@@ -44,8 +44,8 @@ class SortTest(unittest.TestCase):
                    "    show(length(xs + ys) == m + n)\n"
                    "    assert length(xs + ys) == length(xs) + length(ys) == m + n, "
                    "by(L.length_append, (inv_xs, inv_ys))\n")
-        self.assertEqual(str(ct.prop), "length xs = m --> length ys = n --> "
-                         "length (xs @ ys) = m + n")
+        self.assertEqual(str(ct.prop).replace("⟶", "-->"),  # printing depends on global setting
+                         "length xs = m --> length ys = n --> length (xs @ ys) = m + n")
         self.assertEqual(ct.check().hyps, ())
 
     def test_subclass_adds_invariants_to_the_base_ones(self) -> None:
