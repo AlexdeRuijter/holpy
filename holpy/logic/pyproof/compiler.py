@@ -293,8 +293,8 @@ class _Compiler(_Terms, _Discharge, _Rewriting):
             claim = self.chain_claim(t)
         else:
             claim = self.term(t)
-        if self.is_todo(st):  # a deliberate gap, in every mode
-            self.gaps.append(Gap(st.lineno, claim, "by(todo)", kind="todo"))
+        if self.is_sorry(st):  # a deliberate gap, in every mode
+            self.gaps.append(Gap(st.lineno, claim, "by(sorry)", kind="sorry"))
             return ProofTerm.sorry(Thm(claim, tuple(dict.fromkeys(assumed))))
         try:
             if isinstance(t, ast.Compare) and len(t.ops) > 1:
@@ -314,11 +314,11 @@ class _Compiler(_Terms, _Discharge, _Rewriting):
             return ProofTerm.sorry(Thm(claim, hyps))
 
     @staticmethod
-    def is_todo(st: ast.Assert) -> bool:
+    def is_sorry(st: ast.Assert) -> bool:
         m = st.msg
         return (isinstance(m, ast.Call) and isinstance(m.func, ast.Name) and m.func.id == "by"
                 and len(m.args) == 1 and isinstance(m.args[0], ast.Name)
-                and m.args[0].id == "todo")
+                and m.args[0].id == "sorry")
 
     def label(self, st: ast.Assert, pt: ProofTerm) -> None:
         """Register ``by(..., name="h")`` so later steps can cite the fact as ``h``."""

@@ -7,7 +7,7 @@ import sys
 import unittest
 
 from holpy.logic import basic
-from holpy.logic.pyproof import L, PyProofError, by, compile_source, given, report, show, theorem, todo  # noqa: F401
+from holpy.logic.pyproof import L, PyProofError, by, compile_source, given, report, show, theorem, sorry  # noqa: F401
 
 
 @theorem(theory="nat")
@@ -42,9 +42,9 @@ def uses_proved(n: nat):
 
 
 @theorem(theory="nat")
-def with_todo(n: nat):
+def with_sorry(n: nat):
     show(n * 1 == n)
-    assert n * 1 == n, by(todo)
+    assert n * 1 == n, by(sorry)
 
 
 class UnprovedTest(unittest.TestCase):
@@ -72,9 +72,9 @@ class UnprovedTest(unittest.TestCase):
         self.assertEqual((ct.status, ct.cites, ct.rests_on), ("proved", ["proved_alone"], []))
         self.assertEqual(ct.check().hyps, ())
 
-    def test_todo_is_a_gap_in_every_mode(self) -> None:
-        ct = with_todo.compile()  # not keep-going
-        self.assertEqual([(g.kind, g.message) for g in ct.gaps], [("todo", "by(todo)")])
+    def test_sorry_is_a_gap_in_every_mode(self) -> None:
+        ct = with_sorry.compile()  # not keep-going
+        self.assertEqual([(g.kind, g.message) for g in ct.gaps], [("sorry", "by(sorry)")])
         self.assertEqual(ct.status, "conditional")
         ct.check()
 
@@ -93,9 +93,9 @@ class UnprovedTest(unittest.TestCase):
         self.assertEqual({i.name: i.status for i in rep.items},
                          {"zero_right": "unproved", "uses_unproved": "conditional",
                           "uses_conditional": "conditional", "proved_alone": "proved",
-                          "uses_proved": "proved", "with_todo": "conditional"})
+                          "uses_proved": "proved", "with_sorry": "conditional"})
         self.assertEqual(rep["uses_conditional"].rests_on, ["uses_unproved", "zero_right"])
-        self.assertRegex(rep["with_todo"].gaps[0], r"^line \d+: todo$")
+        self.assertRegex(rep["with_sorry"].gaps[0], r"^line \d+: sorry$")
         self.assertIn("unproved    zero_right", str(rep))
 
     def test_each_theorem_appears_once_in_the_report(self) -> None:

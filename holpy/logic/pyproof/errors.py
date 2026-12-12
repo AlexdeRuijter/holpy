@@ -22,7 +22,7 @@ class Gap:
     lineno: int
     claim: Term
     message: str
-    kind: str = "failed"  # "failed" (keep-going), "todo" (by(todo)) or "unproved" (statement only)
+    kind: str = "failed"  # "failed" (keep-going), "sorry" (by(sorry)) or "unproved" (statement only)
 
 
 @dataclass
