@@ -72,7 +72,9 @@ resolver is flagged and listed in ``CompiledTheorem.oracles``.
 
 Sorts (classes with shapes such as ``Seq[n]``, operator stubs, invariants and inheritance)
 are described in :mod:`holpy.logic.pyproof.classes`; sort-typed parameters add their
-invariants as hypotheses ``inv_<param>`` and ``inv_<param>_<Base>``.
+invariants as hypotheses; cite them with ``by(inv(xs))`` (all along the MRO) or
+``by(inv(xs, Seq))``; ``by(inv(xs + ys))`` derives them for a compound value from a
+``@closure(L.lemma)`` declared on the operator.
 
 Not supported yet: three-way ``elif``, inequality solving in ``by(auto)``,
 rewriting with conditional lemmas, oracle steps. Errors are reported as ``file:line``.
@@ -84,19 +86,20 @@ step and currently raises a :class:`PyProofError`.
 from __future__ import annotations
 
 from holpy.logic.pyproof.api import LazyTheorem, compile_function, compile_source, theorem
-from holpy.logic.pyproof.classes import SORTS, Sort, SortInst
+from holpy.logic.pyproof.classes import SORTS, Sort, SortInst, closure
 from holpy.logic.pyproof.errors import CompiledTheorem, Gap, PyProofError
 from holpy.logic.pyproof.registries import (DOMAINS, RESOLVERS, TRANS, Domain, Resolver,
                                             register_domain, register_resolver,
                                             register_transitivity)
 from holpy.logic.pyproof.resolvers import _resolve_auto  # noqa: F401  (registers by(auto))
 from holpy.logic.pyproof.tyvars import equal_up_to_tyvars, rename_tyvars
-from holpy.logic.pyproof.syntax import (L, auto, Fn, Pred, by, choose, given, implies, lemmas, show)
+from holpy.logic.pyproof.syntax import (L, auto, Fn, Pred, by, choose, given, implies, inv,
+                                        lemmas, show)
 
 __all__ = [
     "DOMAINS", "RESOLVERS", "SORTS", "TRANS", "CompiledTheorem", "Domain", "Fn", "Gap", "L",
     "LazyTheorem", "Pred", "PyProofError", "Resolver", "Sort", "SortInst", "auto", "by",
-    "choose", "compile_function", "compile_source", "equal_up_to_tyvars", "given", "implies",
+    "choose", "closure", "compile_function", "compile_source", "equal_up_to_tyvars", "given", "implies", "inv",
     "lemmas", "register_domain", "register_resolver", "register_transitivity",
     "rename_tyvars", "show", "theorem",
 ]

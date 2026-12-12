@@ -5,13 +5,15 @@ from __future__ import annotations
 import ast
 
 from holpy.kernel import theory
+from holpy.kernel.proofterm import ProofTerm
+from holpy.kernel.report import ProofReport
 from holpy.kernel.term import (And, Const, Eq, Exists, Forall, Implies, Not, Or, Term, Var, false,
                                less, less_eq, true)
 from holpy.kernel.type import BoolType, NatType, TFun, TVar, TyInst, Type
 from holpy.syntax import parser
 from holpy.logic.pyproof.classes import (SortInst, defining_sorts, find_method, mro, pattern,
                                          msg_missing_invariant, msg_shape_mismatch,
-                                         msg_undefined, stub_return, stubs)
+                                         msg_undefined, stub_namespace, stub_return, stubs)
 from holpy.logic.pyproof.errors import PyProofError
 from holpy.logic.pyproof.registries import DOMAINS, Domain, _REL
 
@@ -23,6 +25,16 @@ _DUNDER: dict[type, str] = {
 
 
 _ARITH: dict[type, str] = {ast.Add: "plus", ast.Sub: "minus", ast.Mult: "times"}
+
+_CMP: dict[type, str] = {ast.Lt: "__lt__", ast.LtE: "__le__", ast.Gt: "__gt__",
+                         ast.GtE: "__ge__"}
+
+#: An operand already read: its source expression, its term and its sort (if it has one).
+Operand = tuple[ast.expr, Term, "SortInst | None"]
+
+
+def _reflected(op: str) -> str:
+    return "__r" + op[2:]
 
 
 class _Terms:
@@ -67,7 +79,7 @@ class _Terms:
         """Type of a parameter (twice: the second is what the parser's context wants).
         A sort annotation such as ``Seq[n]`` gives the sort's HolPy type; its shape
         expressions are read later, in :meth:`declare_sorts`."""
-        cls, shape = pattern(ann)
+        cls, shape = pattern(ann, self.namespace)
         if cls is not None:
             if len(shape) != len(cls.params):
                 raise PyProofError(f"{self.loc(ann)}: {cls.__name__} has shape parameters "
@@ -103,14 +115,19 @@ class _Terms:
         c = Const(name, sig.subst(tyinst))
         return c(*args) if args else c
 
-    def sort_of(self, e: ast.expr) -> SortInst | None:
-        """Sort of an already-read expression (variables and operator results)."""
-        if isinstance(e, ast.Name):
-            return self.sorts_by_var.get(e.id)
-        return self._sorts.get(id(e))
-
-    def has_sorted(self, e: ast.expr) -> bool:
-        return any(isinstance(n, ast.Name) and n.id in self.sorts_by_var for n in ast.walk(e))
+    def shapes_equal(self, a: Term, b: Term) -> bool:
+        """Equal shape terms: syntactically, else by ``nat_norm`` (a kernel-checked ring
+        normaliser), so that ``m + n`` and ``n + m`` agree."""
+        if a == b:
+            return True
+        if a.get_type() != NatType:
+            return False
+        try:
+            pt = ProofTerm("nat_norm", args=Eq(a, b))
+            pt.check(rpt=ProofReport())
+            return pt.prop == Eq(a, b)
+        except Exception:
+            return False
 
     def eval_in(self, env: dict[str, Term], sorts: dict[str, SortInst], e: ast.expr) -> Term:
         """Read ``e`` with only ``env`` in scope (stubs are hygienic)."""
@@ -123,37 +140,41 @@ class _Terms:
 
     def invariants_of(self, cls: type, term: Term, shape: tuple[Term, ...]
                       ) -> list[tuple[type, Term]]:
-        """Invariants of ``cls`` and its base sorts (base first) for the value ``term``."""
+        """Invariants of ``cls`` and its base sorts (base first) for the value ``term``.
+
+        A sort states one with ``invariant(self)`` or several as ``invariant_<name>(self)``.
+        """
         out = []
         for c in mro(cls):
-            stub = stubs(c).get("invariant")
-            if stub is None:
-                continue
-            _, exprs = pattern(stub.args.args[0].annotation)
-            env = {"self": term}
-            env.update({x.id: t for x, t in zip(exprs, shape) if isinstance(x, ast.Name)})
-            out.append((c, self.eval_in(env, {}, stub_return(stub))))
+            for name, stub in stubs(c).items():
+                if name != "invariant" and not name.startswith("invariant_"):
+                    continue
+                _, exprs = pattern(stub.args.args[0].annotation, stub_namespace(c))
+                env = {"self": term}
+                env.update({x.id: t for x, t in zip(exprs, shape) if isinstance(x, ast.Name)})
+                out.append((c, self.eval_in(env, {}, stub_return(stub))))
         return out
 
-    def dispatch(self, e: ast.expr, recv: ast.expr, op: str, args: list[ast.expr]) -> Term:
-        """Operator or method call ``recv.op(*args)`` through the receiver's sort."""
+    def dispatch(self, e: ast.expr, op: str, operands: list[Operand]) -> tuple[Term, SortInst | None]:
+        """Operator or method ``op`` through the sort of the first operand (the receiver)."""
         shown = ast.unparse(e)
-        operands = [(recv, self.term(recv))] + [(a, self.term(a)) for a in args]
-        sorts = [self.sort_of(x) for x, _ in operands]
+        recv = operands[0]
+        sorts = [s_ for _, _, s_ in operands]
         rs = sorts[0]
         found = find_method(rs.cls, op) if rs is not None else None
         if found is None:
             raise PyProofError(f"{self.loc(e)}: " + msg_undefined(
-                shown, op, str(rs) if rs else f"`{ast.unparse(recv)}` (no sort)",
+                shown, op, str(rs) if rs else f"`{ast.unparse(recv[0])}` (no sort)",
                 defining_sorts(op)))
         definer, stub = found
+        ns = stub_namespace(definer)
         params = stub.args.args
         if len(params) != len(operands):
             raise PyProofError(f"{self.loc(e)}: `{op}` of {definer.__name__} takes "
-                               f"{len(params) - 1} argument(s), got {len(args)}")
+                               f"{len(params) - 1} argument(s), got {len(operands) - 1}")
         env: dict[str, Term] = {}  # shape names -> shapes, then parameter names -> operands
-        for p, (x, t), s_ in zip(params, operands, sorts):
-            pcls, shape_pat = pattern(p.annotation)
+        for p, (x, t, s_) in zip(params, operands):
+            pcls, shape_pat = pattern(p.annotation, ns)
             if pcls is None:
                 continue
             if s_ is None:
@@ -168,19 +189,21 @@ class _Terms:
             for pe, got in zip(shape_pat, s_.shape):
                 if not isinstance(pe, ast.Name):
                     raise PyProofError(f"{self.loc(pe)}: parameter shapes must be names")
-                if pe.id in env and env[pe.id] != got:
+                if pe.id in env and not self.shapes_equal(env[pe.id], got):
                     want = SortInst(pcls, tuple(env.get(q.id, q) for q in shape_pat))  # type: ignore[arg-type]
                     raise PyProofError(f"{self.loc(e)}: " + msg_shape_mismatch(
-                        shown, [(ast.unparse(o), str(so)) for (o, _), so in zip(operands, sorts)
-                                if so is not None], str(want)))
-                env[pe.id] = got
-        pvals = {p.arg: t for p, (_, t) in zip(params, operands)}
+                        shown, [(ast.unparse(o), str(so)) for o, _, so in operands
+                                if so is not None], str(want),
+                        f"{env[pe.id]} and {got} are not equal by normalisation"))
+                env.setdefault(pe.id, got)
+        pvals = {p.arg: t for p, (_, t, _) in zip(params, operands)}
         psorts = {p.arg: s_ for p, s_ in zip(params, sorts) if s_ is not None}
-        result = self.eval_in({**env, **pvals}, psorts, stub_return(stub))
-        rcls, rshape = pattern(stub.returns)
-        self._sorts[id(e)] = (SortInst(rcls, tuple(self.eval_in({**env, **pvals}, psorts, x)
-                                                   for x in rshape)) if rcls else None)
-        return result
+        scope = {**env, **pvals}
+        result = self.eval_in(scope, psorts, stub_return(stub))
+        rcls, rshape = pattern(stub.returns, ns)
+        rsort = SortInst(rcls, tuple(self.eval_in(scope, psorts, x) for x in rshape)) \
+            if rcls else None
+        return result, rsort
 
     def need_invariants(self, e: ast.expr, shown: str, x: ast.expr, t: Term, s_: SortInst,
                         pcls: type) -> None:
@@ -214,100 +237,143 @@ class _Terms:
         return x, (d.bound(x) if d.bound else None)
 
     def term(self, e: ast.expr) -> Term:
+        return self.read(e)[0]
+
+    def operand(self, e: ast.expr) -> Operand:
+        t, s_ = self.read(e)
+        return e, t, s_
+
+    def with_vars(self, names: list[Var], body: ast.expr) -> Term:
+        """Read ``body`` with the variables ``names`` in scope."""
+        saved = {x.name: self.vars.get(x.name) for x in names}
+        self.vars.update({x.name: x for x in names})
+        try:
+            return self.term(body)
+        finally:
+            for n, old in saved.items():
+                if old is None:
+                    del self.vars[n]
+                else:
+                    self.vars[n] = old
+
+    def quantifier(self, e: ast.Call, forall: bool) -> Term:
+        """``all(P for x in D for y in E)`` is ``∀x. ∀y. x∈D ⟶ y∈E ⟶ P`` (binders first,
+        then the conditions, as in the library); ``any`` is ``∃x. ∃y. x∈D ∧ y∈E ∧ P``."""
+        gen = e.args[0]
+        assert isinstance(gen, ast.GeneratorExp)
+        xs: list[Var] = []
+        bounds: list[Term] = []
+        saved = dict(self.vars)
+        try:
+            for g in gen.generators:
+                if g.ifs or g.is_async:
+                    raise PyProofError(f"{self.loc(g)}: `if` in a generator is not supported")
+                x, bound = self.fix(g.target, g.iter)
+                self.vars[x.name] = x
+                xs.append(x)
+                if bound is not None:
+                    bounds.append(bound)
+            body = self.term(gen.elt)
+        finally:
+            self.vars = saved
+        if forall:
+            return Forall(*xs, Implies(*bounds, body)) if bounds else Forall(*xs, body)
+        return Exists(*xs, And(*bounds, body)) if bounds else Exists(*xs, body)
+
+    def read(self, e: ast.expr) -> tuple[Term, SortInst | None]:
+        """Read an expression once: its term and, for sorted values, its sort."""
         if isinstance(e, ast.Name):
             if e.id not in self.vars and theory.thy.has_term_sig(e.id):
-                return self.const_app(e, e.id, [])
+                return self.const_app(e, e.id, []), None
             if e.id not in self.vars:
                 raise PyProofError(
                     f"{self.loc(e)}: unknown variable {e.id!r}; "
                     f"declared: {', '.join(self.vars) or '(none)'}")
-            return self.vars[e.id]
+            return self.vars[e.id], self.sorts_by_var.get(e.id)
         if isinstance(e, ast.Constant) and isinstance(e.value, bool):
-            return true if e.value else false
-        if isinstance(e, ast.BinOp) and self.has_sorted(e) and type(e.op) in _DUNDER:
-            lt, rt = self.term(e.left), self.term(e.right)
-            if self.sort_of(e.left) is None and self.sort_of(e.right) is None:
-                # sorted names only inside, e.g. `length(xs) + length(ys)`: plain arithmetic
-                if type(e.op) in _ARITH:
-                    return self.const_app(e, _ARITH[type(e.op)], [lt, rt])
-            else:
-                return self.dispatch(e, e.left, _DUNDER[type(e.op)], [e.right])
-        if (isinstance(e, ast.UnaryOp) and isinstance(e.op, ast.Invert) and self.has_sorted(e)
-                and (self.term(e.operand) is not None) and self.sort_of(e.operand) is not None):
-            return self.dispatch(e, e.operand, "__invert__", [])
-        if (isinstance(e, ast.Call) and isinstance(e.func, ast.Attribute)
-                and self.has_sorted(e.func.value)):
-            return self.dispatch(e, e.func.value, e.func.attr, list(e.args))
-        if isinstance(e, ast.BinOp) and isinstance(e.op, ast.BitOr):
-            return Or(self.term(e.left), self.term(e.right))
-        if isinstance(e, ast.BinOp) and isinstance(e.op, ast.BitAnd):
-            return And(self.term(e.left), self.term(e.right))
-        if isinstance(e, ast.UnaryOp) and isinstance(e.op, ast.Invert):
-            return Not(self.term(e.operand))
-        if isinstance(e, ast.Compare) and len(e.ops) == 1:
-            l, r = self.term(e.left), self.term(e.comparators[0])
-            op = e.ops[0]
-            if isinstance(op, ast.Eq):
-                return Eq(l, r)
-            if isinstance(op, ast.Lt):
-                return less(l.get_type())(l, r)
-            if isinstance(op, ast.LtE):
-                return less_eq(l.get_type())(l, r)
-            if isinstance(op, ast.Gt):
-                return less(l.get_type())(r, l)
-            if isinstance(op, ast.GtE):
-                return less_eq(l.get_type())(r, l)
-        if (isinstance(e, ast.Call) and isinstance(e.func, ast.Name) and e.func.id == "implies"
-                and len(e.args) == 2):
-            return Implies(self.term(e.args[0]), self.term(e.args[1]))
-        if (isinstance(e, ast.Call) and isinstance(e.func, ast.Name) and e.func.id == "all"
-                and len(e.args) == 1 and isinstance(e.args[0], ast.GeneratorExp)
-                and len(e.args[0].generators) == 1):
-            gen = e.args[0]
-            x, bound = self.fix(gen.generators[0].target, gen.generators[0].iter)
-            saved = self.vars.get(x.name)
-            self.vars[x.name] = x
-            try:
-                body = self.term(gen.elt)
-                return Forall(x, body if bound is None else Implies(bound, body))
-            finally:
-                if saved is None:
-                    del self.vars[x.name]
-                else:
-                    self.vars[x.name] = saved
-        if (isinstance(e, ast.Call) and isinstance(e.func, ast.Name) and e.func.id == "any"
-                and len(e.args) == 1 and isinstance(e.args[0], ast.GeneratorExp)
-                and len(e.args[0].generators) == 1):
-            gen = e.args[0]
-            x, bound = self.fix(gen.generators[0].target, gen.generators[0].iter)
-            saved = self.vars.get(x.name)
-            self.vars[x.name] = x
-            try:
-                body = self.term(gen.elt)
-                return Exists(x, body if bound is None else And(bound, body))
-            finally:
-                if saved is None:
-                    del self.vars[x.name]
-                else:
-                    self.vars[x.name] = saved
-        if (isinstance(e, ast.Call) and isinstance(e.func, ast.Name) and e.func.id in self.vars
-                and self.vars[e.func.id].T.is_fun()):
-            return self.vars[e.func.id](*[self.term(a) for a in e.args])
-        if (isinstance(e, ast.Call) and isinstance(e.func, ast.Name)
-                and e.func.id not in self.vars and theory.thy.has_term_sig(e.func.id)):
-            return self.const_app(e, e.func.id, [self.term(a) for a in e.args])
+            return (true if e.value else false), None
         if isinstance(e, ast.Constant) and isinstance(e.value, int):
-            return parser.parse_term(f"({e.value}::nat)")
+            return parser.parse_term(f"({e.value}::nat)"), None
+        if isinstance(e, ast.BinOp) and type(e.op) in _DUNDER:
+            l, r = self.operand(e.left), self.operand(e.right)
+            op = _DUNDER[type(e.op)]
+            if l[2] is not None:
+                return self.dispatch(e, op, [l, r])
+            if r[2] is not None:  # `2 * A`: the right operand's reflected operator
+                return self.dispatch(e, _reflected(op), [r, l])
+            if isinstance(e.op, ast.BitOr):
+                return Or(l[1], r[1]), None
+            if isinstance(e.op, ast.BitAnd):
+                return And(l[1], r[1]), None
+            if type(e.op) in _ARITH and l[1].get_type() == r[1].get_type():
+                return self.const_app(e, _ARITH[type(e.op)], [l[1], r[1]]), None
+        if isinstance(e, ast.UnaryOp):
+            o = self.operand(e.operand)
+            if isinstance(e.op, ast.Invert):
+                return (self.dispatch(e, "__invert__", [o]) if o[2] is not None
+                        else (Not(o[1]), None))
+            if isinstance(e.op, ast.USub):
+                if o[2] is not None:
+                    return self.dispatch(e, "__neg__", [o])
+                return self.const_app(e, "uminus", [o[1]]), None
+            if isinstance(e.op, ast.Not):
+                raise PyProofError(f"{self.loc(e)}: use `~P` for negation, not `not P`")
+        if isinstance(e, ast.Subscript):
+            o = self.operand(e.value)
+            idx = e.slice.elts if isinstance(e.slice, ast.Tuple) else [e.slice]
+            if o[2] is None:
+                raise PyProofError(f"{self.loc(e)}: `{ast.unparse(e.value)}` has no sort, so "
+                                   "it cannot be indexed; apply functions as f(x)")
+            return self.dispatch(e, "__getitem__", [o, *map(self.operand, idx)])
+        if isinstance(e, ast.Compare) and len(e.ops) == 1:
+            op = e.ops[0]
+            l, r = self.operand(e.left), self.operand(e.comparators[0])
+            if isinstance(op, (ast.Eq, ast.NotEq)):
+                eq = Eq(l[1], r[1])
+                return (eq if isinstance(op, ast.Eq) else Not(eq)), None
+            if type(op) in _CMP and l[2] is not None:
+                return self.dispatch(e, _CMP[type(op)], [l, r])
+            if type(op) in _CMP and r[2] is not None:  # `0 <= A`: A's reflected comparison
+                flip = {"__lt__": "__gt__", "__le__": "__ge__", "__gt__": "__lt__",
+                        "__ge__": "__le__"}
+                return self.dispatch(e, flip[_CMP[type(op)]], [r, l])
+            lt, rt = l[1], r[1]
+            if isinstance(op, ast.Lt):
+                return less(lt.get_type())(lt, rt), None
+            if isinstance(op, ast.LtE):
+                return less_eq(lt.get_type())(lt, rt), None
+            if isinstance(op, ast.Gt):
+                return less(lt.get_type())(rt, lt), None
+            if isinstance(op, ast.GtE):
+                return less_eq(lt.get_type())(rt, lt), None
+        if isinstance(e, ast.Call):
+            f = e.func
+            if isinstance(f, ast.Attribute):  # method of a sorted value
+                o = self.operand(f.value)
+                return self.dispatch(e, f.attr, [o, *map(self.operand, e.args)])
+            if isinstance(f, ast.Name) and f.id == "implies" and len(e.args) == 2:
+                return Implies(self.term(e.args[0]), self.term(e.args[1])), None
+            if (isinstance(f, ast.Name) and f.id in ("all", "any") and len(e.args) == 1
+                    and isinstance(e.args[0], ast.GeneratorExp)):
+                return self.quantifier(e, f.id == "all"), None
+            if isinstance(f, ast.Name) and f.id not in self.vars:
+                if theory.thy.has_term_sig(f.id):
+                    return self.const_app(e, f.id, [self.term(a) for a in e.args]), None
+            elif isinstance(f, (ast.Name, ast.Call)):  # variable or curried application
+                head = self.term(f)
+                if head.get_type().is_fun():
+                    return head(*[self.term(a) for a in e.args]), None
+                raise PyProofError(f"{self.loc(e)}: `{ast.unparse(f)}` is not a function")
         if isinstance(e, ast.BinOp):
-            # Arithmetic: delegate to HolPy's parser, with the declared variables in scope.
+            # Other arithmetic: delegate to HolPy's parser, with the declared variables in scope.
             try:
-                return parser.parse_term(ast.unparse(e))
+                return parser.parse_term(ast.unparse(e)), None
             except Exception as err:
                 raise PyProofError(f"{self.loc(e)}: cannot parse arithmetic "
                                    f"`{ast.unparse(e)}`: {err}") from None
         raise PyProofError(f"{self.loc(e)}: cannot read `{ast.unparse(e)}` as a term "
-                           "(supported: | & ~ == implies(a, b) True False, nat arithmetic, "
-                           "variables)")
+                           "(supported: | & ~ == != < <= implies(a, b) True False, "
+                           "all/any, arithmetic, function application, sorted operators)")
 
     def chain_claim(self, cmp: ast.Compare) -> Term:
         """The relation a chain establishes between its ends: ``<`` if any link is strict,

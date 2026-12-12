@@ -11,14 +11,17 @@ from holpy.kernel.proofterm import ProofTerm
 from holpy.kernel.term import (Not, Or, Term, Var)
 from holpy.kernel.thm import Thm
 from holpy.logic import conv, logic, matcher
+from holpy.logic.pyproof.classes import closure_lemmas, find_method, mro, pattern
 from holpy.logic.pyproof.errors import Gap, PyProofError
 from holpy.logic.pyproof.registries import RESOLVERS, TRANS, _REL
 from holpy.logic.pyproof.syntax import ORACLES
-from holpy.logic.pyproof.terms import _Terms
+from holpy.logic.pyproof.terms import _DUNDER, _Terms
 
 
 class _Compiler(_Terms):
-    def __init__(self, tree: ast.FunctionDef, filename: str, keep_going: bool):
+    def __init__(self, tree: ast.FunctionDef, filename: str, keep_going: bool,
+                 namespace: dict[str, Any] | None = None):
+        self.namespace = namespace  # where sort names in annotations are looked up
         self.name = tree.name
         self.tree = tree
         self.filename = filename
@@ -33,8 +36,7 @@ class _Compiler(_Terms):
         self.scope_facts: list[ProofTerm] = []  # facts visible to the current step
         self.param_sorts: dict[str, tuple[Any, list[ast.expr]]] = {}  # arg -> (sort, shape)
         self.sorts_by_var: dict[str, Any] = {}  # variable -> SortInst
-        self._sorts: dict[int, Any] = {}  # operator-result expression id -> SortInst | None
-        self.pre_givens: list[tuple[str, Term]] = []  # invariants of sort-typed parameters
+        self.pre_givens: list[Term] = []  # invariants of sort-typed parameters
 
     def statement(self) -> tuple[list[Term], Term, list[ast.stmt]]:
         """Leading ``given(...)``* then exactly one ``show(...)``; return the rest."""
@@ -42,9 +44,7 @@ class _Compiler(_Terms):
         if body and isinstance(body[0], ast.Expr) and isinstance(body[0].value, ast.Constant):
             body = body[1:]  # docstring
         givens: list[Term] = []
-        for name, inv in self.pre_givens:  # invariants of sort-typed parameters come first
-            self.given_names[name] = len(givens)
-            givens.append(inv)
+        givens.extend(self.pre_givens)  # invariants of sort-typed parameters come first
 
         def in_scope() -> None:  # facts visible while reading the next term
             self.scope_facts = [ProofTerm.assume(g) for g in givens]
@@ -343,23 +343,32 @@ class _Compiler(_Terms):
                      k: int, where: str) -> ProofTerm:
         """Prove ``lhs == rhs`` by rewriting ``lhs`` with each reason (lemma or equation
         fact) in turn."""
-        link = ProofTerm.reflexive(lhs)
+        eqs = []
         for r in rs:
             if isinstance(r, ast.Name) and r.id in self.names:
-                eq, name = self.names[r.id], r.id
+                eqs.append((r.id, self.names[r.id]))
+            elif self.is_inv(r):
+                eqs += [(str(f.prop), f) for f in
+                        self.inv_facts(st, r, self.scope_facts, where)]
             else:
                 name = self.lemma(st, r, where)
-                eq = ProofTerm.theorem(name)
+                eqs.append((name, ProofTerm.theorem(name)))
+        return self.rewrite_with(lhs, rhs, eqs, where, f"link {k}")
+
+    def rewrite_with(self, lhs: Term, rhs: Term, eqs: list[tuple[str, ProofTerm]], where: str,
+                     label: str) -> ProofTerm:
+        """``lhs = rhs`` by rewriting ``lhs`` with the equations in turn."""
+        link = ProofTerm.reflexive(lhs)
+        for name, eq in eqs:
             cv = conv.then_conv(conv.top_sweep_conv(conv.rewr_conv(eq)), conv.beta_norm_conv())
             try:
                 link = link.transitive(cv.get_proof_term(link.rhs))
             except Exception:
-                raise PyProofError(f"{where}\n  link {k}: {name} does not rewrite "
+                raise PyProofError(f"{where}\n  {label}: {name} does not rewrite "
                                    f"{link.rhs}") from None
         if link.rhs != rhs:
-            raise PyProofError(f"{where}\n  link {k}: rewriting {lhs} with "
-                               f"{', '.join(ast.unparse(r) for r in rs)} gives {link.rhs}, "
-                               f"not {rhs}")
+            raise PyProofError(f"{where}\n  {label}: rewriting {lhs} with "
+                               f"{', '.join(n for n, _ in eqs)} gives {link.rhs}, not {rhs}")
         return link
 
     def combine(self, acc: ProofTerm, rel1: str, link: ProofTerm, rel2: str, k: int,
@@ -446,10 +455,15 @@ class _Compiler(_Terms):
                     and msg.func.id == "by"):
                 raise PyProofError(f"{self.loc(st)}: the justification must look like by(...)")
             by_args = list(msg.args)
-        cited = [self.names[a.id] for a in by_args
-                 if isinstance(a, ast.Name) and a.id in self.names]
-        lemma_args = [a for a in by_args
-                      if not (isinstance(a, ast.Name) and a.id in self.names)]
+        cited: list[ProofTerm] = []
+        lemma_args = []
+        for a in by_args:
+            if isinstance(a, ast.Name) and a.id in self.names:
+                cited.append(self.names[a.id])
+            elif self.is_inv(a):
+                cited.extend(self.inv_facts(st, a, facts, where))
+            else:
+                lemma_args.append(a)
         if len(lemma_args) > 1:
             raise PyProofError(f"{self.loc(st)}: by(...) takes at most one lemma besides facts")
         if not lemma_args:  # only facts: the claim is one of them, or an instance of a ∀ fact
@@ -488,6 +502,70 @@ class _Compiler(_Terms):
         if pt.prop != claim:
             raise PyProofError(f"{where}\n  {lemma} gives {pt.prop} instead")
         return pt
+
+    @staticmethod
+    def is_inv(a: ast.expr) -> bool:
+        return isinstance(a, ast.Call) and isinstance(a.func, ast.Name) and a.func.id == "inv"
+
+    def inv_facts(self, st: ast.stmt, a: ast.Call, facts: list[ProofTerm], where: str
+                  ) -> list[ProofTerm]:
+        """``inv(x)``: the invariant facts of the sorted value ``x`` (all along its MRO);
+        ``inv(x, Seq)``: only those of the sort ``Seq``. For a compound value such as
+        ``xs + ys`` they are derived from the operands' invariants with the closure lemma
+        its operator declares (kernel-checked)."""
+        if not 1 <= len(a.args) <= 2:
+            raise PyProofError(f"{where}\n  inv(x) or inv(x, Sort) takes one or two arguments")
+        t, s_ = self.read(a.args[0])
+        if s_ is None:
+            raise PyProofError(f"{where}\n  inv({ast.unparse(a.args[0])}): the value has no "
+                               "sort, so it has no invariant")
+        only = None
+        if len(a.args) == 2:
+            only, _ = pattern(a.args[1], self.namespace)
+            if only is None or only not in mro(s_.cls):
+                raise PyProofError(f"{where}\n  {ast.unparse(a.args[1])} is not a sort of "
+                                   f"`{ast.unparse(a.args[0])}` ({s_}); sorts: "
+                                   f"{', '.join(c.__name__ for c in mro(s_.cls))}")
+        out = []
+        for c_, inv in self.invariants_of(s_.cls, t, s_.shape):
+            if only is not None and c_ is not only:
+                continue
+            fact = next((f for f in facts if f.prop == inv), None)
+            if fact is None:
+                fact = self.derive_invariant(st, a.args[0], inv, facts, where)
+            out.append(fact)
+        return out
+
+    def derive_invariant(self, st: ast.stmt, e: ast.expr, inv: Term, facts: list[ProofTerm],
+                         where: str) -> ProofTerm:
+        """Invariant ``inv`` of the compound value ``e`` from its operands' invariants:
+        rewrite with the operator's closure lemma, then with the operands' equations."""
+        scope = "\n".join(f"    - {f.prop}" for f in facts) or "    (none)"
+        if not (isinstance(e, ast.BinOp) and type(e.op) in _DUNDER):
+            raise PyProofError(f"{where}\n  the invariant `{inv}` of `{ast.unparse(e)}` is not "
+                               f"a fact in scope\n  facts in scope:\n{scope}")
+        op = _DUNDER[type(e.op)]
+        _, ls = self.read(e.left)
+        found = find_method(ls.cls, op) if ls is not None else None
+        lemma_names = closure_lemmas(found[1]) if found else []
+        if not lemma_names:
+            raise PyProofError(f"{where}\n  no closure lemma declared for "
+                               f"{found[0].__name__ if found else '?'}.{op}; add "
+                               f"@closure(L.<lemma>) to it\n  needed: {inv}")
+        if not inv.is_equals():
+            raise PyProofError(f"{where}\n  only equation invariants can be derived, "
+                               f"`{inv}` is not one")
+        eqs = [(n, ProofTerm.theorem(n)) for n in lemma_names]
+        operand_facts = []
+        for x in (e.left, e.right):
+            _, sx = self.read(x)
+            if sx is not None:
+                for _c, iv in self.invariants_of(sx.cls, self.term(x), sx.shape):
+                    f = next((g for g in facts if g.prop == iv), None)
+                    if f is not None and f.prop.is_equals():
+                        operand_facts.append((str(f.prop), f))
+        link = self.rewrite_with(inv.arg1, inv.arg, eqs + operand_facts, where, "invariant")
+        return link
 
     def find_premises(self, pats: list[Term], facts: list[ProofTerm], inst: Any,
                       depth: int, fail: dict[str, Any]) -> list[ProofTerm] | None:

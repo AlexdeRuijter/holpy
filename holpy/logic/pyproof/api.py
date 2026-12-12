@@ -17,7 +17,8 @@ from holpy.logic.pyproof.errors import CompiledTheorem, PyProofError
 
 def compile_source(text: str, *, name: str | None = None, filename: str = "<proof>",
                    first_line: int = 1, keep_going: bool = False,
-                   theory_name: str | None = None) -> CompiledTheorem:
+                   theory_name: str | None = None,
+                   namespace: dict[str, Any] | None = None) -> CompiledTheorem:
     """Compile the source text of a proof function (never executing it).
 
     Parameters
@@ -34,6 +35,10 @@ def compile_source(text: str, *, name: str | None = None, filename: str = "<proo
         result is marked conditional.
     theory_name : str, optional
         Theory to load before compiling (needed for lemma lookup and term parsing).
+    namespace : dict, optional
+        Where sort names in annotations are looked up (``globals()`` of the proof's module;
+        ``compile_function`` passes the function's own globals). Without it, a sort is
+        found by its simple name if that is unambiguous.
 
     Raises
     ------
@@ -48,7 +53,7 @@ def compile_source(text: str, *, name: str | None = None, filename: str = "<proo
         raise PyProofError(f"{filename}: no function definition"
                            + (f" named {name!r}" if name else ""))
     fn = funcs[0]
-    c = _Compiler(fn, filename, keep_going)
+    c = _Compiler(fn, filename, keep_going, namespace)
     if theory_name is not None:
         context.set_context(theory_name)  # type annotations are parsed against it
     types: dict[str, Type] = {}
@@ -61,9 +66,7 @@ def compile_source(text: str, *, name: str | None = None, filename: str = "<proo
     context.set_context(theory_name, vars=types)
     c.declare_sorts()
     for arg, sort in c.sorts_by_var.items():  # invariants of sort-typed parameters
-        for cls_i, inv in c.invariants_of(sort.cls, c.vars[arg], sort.shape):
-            c.pre_givens.append((f"inv_{arg}" if cls_i is sort.cls
-                                 else f"inv_{arg}_{cls_i.__name__}", inv))
+        c.pre_givens.extend(inv for _, inv in c.invariants_of(sort.cls, c.vars[arg], sort.shape))
     givens, goal, rest = c.statement()
     prop = Implies(*givens, goal)
     pt = c.run(givens, goal, rest)
@@ -76,7 +79,8 @@ def compile_function(fn: Callable[..., Any], *, keep_going: bool = False,
     lines, first = inspect.getsourcelines(fn)
     return compile_source("".join(lines), name=fn.__name__,
                           filename=inspect.getsourcefile(fn) or "<proof>", first_line=first,
-                          keep_going=keep_going, theory_name=theory_name)
+                          keep_going=keep_going, theory_name=theory_name,
+                          namespace=fn.__globals__)
 
 
 class LazyTheorem:
