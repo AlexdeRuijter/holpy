@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import unittest
 
+from holpy.syntax.settings import settings
 from holpy.logic import basic
 from holpy.logic.pyproof import L, PyProofError, Sort, closure, compile_source, inv  # noqa: F401
 
@@ -92,6 +93,9 @@ def build(sig: str, body: str):  # type: ignore[no-untyped-def]
 
 class SortTest(unittest.TestCase):
     def setUp(self) -> None:
+        old = settings.unicode  # message texts are compared: print ASCII whatever ran before
+        settings.unicode = False
+        self.addCleanup(setattr, settings, "unicode", old)
         basic.load_theory("list")
 
     def test_operator_shapes_and_invariants_in_a_proof(self) -> None:
