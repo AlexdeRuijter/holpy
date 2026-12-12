@@ -114,3 +114,33 @@ for _a, _b, _lem in (("<=", "<=", "less_eq_trans"), ("<", "<", "lt_trans"),
 for _a, _b, _lem in (("<=", "<=", "real_le_trans"), ("<", "<", "real_lt_trans"),
                      ("<=", "<", "real_let_trans"), ("<", "<=", "real_lte_trans")):
     register_transitivity("real", _a, _b, _lem)
+
+
+#: Notation for a type: ``(symbol, type) -> constant``, e.g. ``("-", "ereal") -> "ereal_neg"``
+#: makes ``-x`` on an ``ereal`` the constant applied (unary minus otherwise needs ``uminus``).
+UNARY: dict[tuple[str, str], str] = {}
+
+#: Big operators: ``(name, domain head, type or None) -> constant`` taking the size and a
+#: lambda, e.g. ``("max", "range", "ereal") -> "bmax"`` reads ``max(f(k) for k in range(n))``
+#: as ``bmax n (λk. f k)``.
+AGGREGATES: dict[tuple[str, str, str | None], str] = {}
+
+#: Named constants of a type: ``type -> (name, HolPy term)``; a bare integer literal next to
+#: a value of such a type is an error telling the reader the name (``e``, not ``1``).
+UNITS: dict[str, tuple[str, str]] = {}
+
+
+def register_unary(symbol: str, typ: str, const: str) -> None:
+    """``-x`` (symbol ``"-"``) on type ``typ`` is ``const x``."""
+    UNARY[(symbol, typ)] = const
+
+
+def register_aggregate(name: str, domain: str, const: str, typ: str | None = None) -> None:
+    """``name(f for k in domain(n))`` is ``const n (λk. f)`` (for ``typ``, if given)."""
+    AGGREGATES[(name, domain, typ)] = const
+
+
+def register_unit(typ: str, name: str, term: str) -> None:
+    """Name ``name`` for the HolPy term ``term`` of type ``typ``; integer literals on
+    ``typ`` become errors that say so."""
+    UNITS[typ] = (name, term)

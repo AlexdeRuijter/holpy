@@ -86,12 +86,13 @@ step and currently raises a :class:`PyProofError`.
 from __future__ import annotations
 
 from holpy.logic.pyproof.api import LazyTheorem, compile_function, compile_source, theorem
-from holpy.logic.pyproof.classes import SORTS, Sort, SortInst, closure
+from holpy.logic.pyproof.classes import SORTS, Sort, SortInst, closure, sort_function
 from holpy.logic.pyproof.discharge import SIDE_LEMMAS, register_side_condition
 from holpy.logic.pyproof.errors import CompiledTheorem, Gap, PyProofError
 from holpy.logic.pyproof.registries import (DOMAINS, RESOLVERS, TRANS, Domain, Resolver,
-                                            register_domain, register_resolver,
-                                            register_transitivity)
+                                            register_aggregate, register_domain,
+                                            register_resolver, register_transitivity,
+                                            register_unary, register_unit)
 from holpy.logic.pyproof.resolvers import _resolve_auto  # noqa: F401  (registers by(auto))
 from holpy.logic.pyproof.tyvars import equal_up_to_tyvars, rename_tyvars
 from holpy.logic.pyproof.syntax import (L, auto, Fn, Pred, by, choose, given, implies, inv,
@@ -100,7 +101,7 @@ from holpy.logic.pyproof.syntax import (L, auto, Fn, Pred, by, choose, given, im
 __all__ = [
     "DOMAINS", "RESOLVERS", "SIDE_LEMMAS", "SORTS", "TRANS", "CompiledTheorem", "Domain", "Fn", "Gap", "L",
     "LazyTheorem", "Pred", "PyProofError", "Resolver", "Sort", "SortInst", "auto", "by",
-    "choose", "closure", "compile_function", "compile_source", "equal_up_to_tyvars", "given", "implies", "inv",
+    "choose", "closure", "sort_function", "register_aggregate", "register_unary", "register_unit", "compile_function", "compile_source", "equal_up_to_tyvars", "given", "implies", "inv",
     "lemmas", "register_domain", "register_resolver", "register_side_condition", "register_transitivity",
     "rename_tyvars", "show", "theorem",
 ]

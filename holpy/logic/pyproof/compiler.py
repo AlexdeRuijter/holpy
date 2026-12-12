@@ -39,6 +39,7 @@ class _Compiler(_Terms, _Discharge, _Rewriting):
         self.scope_facts: list[ProofTerm] = []  # facts visible to the current step
         self.param_sorts: dict[str, tuple[Any, list[ast.expr]]] = {}  # arg -> (sort, shape)
         self.sorts_by_var: dict[str, Any] = {}  # variable -> SortInst
+        self.expanding: set[str] = set()  # declared functions being expanded
         self.uses: list[str] = []  # facts/lemmas the premise search used
         self.block_names: dict[str, ProofTerm] = {}  # names a block introduced
         self.pre_givens: list[Term] = []  # invariants of sort-typed parameters

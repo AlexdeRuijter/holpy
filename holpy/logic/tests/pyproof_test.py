@@ -306,6 +306,23 @@ class PyProofTest(unittest.TestCase):
                            filename="t.py", theory_name="nat")
         self.assertIn("not m * 1", str(cm.exception))
 
+    def test_notation_registries_unary_unit_and_literal_error(self) -> None:
+        from holpy.logic.pyproof import registries
+        registries.register_unary("-", "nat", "Suc")  # `-n` is `Suc n`, just to see the hook
+        registries.register_unit("nat", "zero", "(0::nat)")
+        try:
+            ct = compile_source("def f(n: nat):\n    show(-n == Suc(n))\n"
+                                "    assert -n == Suc(n), by(auto)\n", filename="t.py",
+                                theory_name="nat")
+            self.assertEqual(ct.check().hyps, ())
+            ct = compile_source("def f(n: nat):\n    show(n + zero == n)\n"
+                                "    assert n + zero == n, by(auto)\n", filename="t.py",
+                                theory_name="nat")
+            self.assertEqual(ct.check().hyps, ())
+        finally:
+            registries.UNARY.clear()
+            registries.UNITS.clear()
+
     def test_rule_form_strips_forall_and_curries_conjunctions(self) -> None:
         from holpy.kernel.proofterm import ProofTerm
         from holpy.logic import matcher

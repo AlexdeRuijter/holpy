@@ -119,6 +119,36 @@ def find_method(cls: type[Sort], name: str) -> tuple[type[Sort], ast.FunctionDef
     return (subs[0], stubs(subs[0])[name]) if subs else None
 
 
+#: Functions with shape patterns, by name (see :func:`sort_function`).
+FUNCTIONS: dict[str, Any] = {}
+
+
+def sort_function(fn: Any) -> Any:
+    """Declare ``fn`` as a proof-source function with shape patterns, like a method::
+
+        @sort_function
+        def xsol(A: Mat[m, n], b: Vec[m]) -> Vec[n]:
+            return xsol(n, A, b)          # the HolPy constant applied
+
+    Never run; its source is read like a method stub (in its own module's namespace)."""
+    FUNCTIONS[fn.__name__] = fn
+    return fn
+
+
+def function_stub(name: str) -> tuple[ast.FunctionDef, dict[str, Any]] | None:
+    """Source and namespace of the declared function ``name``."""
+    fn = FUNCTIONS.get(name)
+    if fn is None:
+        return None
+    lines, first = inspect.getsourcelines(fn)
+    tree = ast.parse(textwrap.dedent("".join(lines)))
+    ast.increment_lineno(tree, first - 1)
+    node = tree.body[0]
+    assert isinstance(node, ast.FunctionDef)
+    node.decorator_list = []
+    return node, dict(vars(sys.modules[fn.__module__]))
+
+
 def closure(*lemmas: Any) -> Any:
     """Decorator for a stub: the equation lemmas (``L.length_append``) from which the
     invariants of its result follow from the operands' invariants (``inv(xs + ys)``).

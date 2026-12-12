@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import ast
 
+from typing import Any
+
 from holpy.kernel import theory
 from holpy.kernel.proofterm import ProofTerm
 from holpy.kernel.report import ProofReport
@@ -13,9 +15,10 @@ from holpy.kernel.type import BoolType, NatType, TFun, TVar, TyInst, Type
 from holpy.syntax import parser
 from holpy.logic.pyproof.classes import (SortInst, defining_sorts, find_method, mro, pattern,
                                          msg_missing_invariant, msg_shape_mismatch,
-                                         msg_undefined, stub_namespace, stub_return, stubs)
+                                         function_stub, msg_undefined, stub_namespace, stub_return,
+                                         stubs)
 from holpy.logic.pyproof.errors import PyProofError
-from holpy.logic.pyproof.registries import DOMAINS, Domain, _REL
+from holpy.logic.pyproof.registries import (AGGREGATES, DOMAINS, UNARY, UNITS, Domain, _REL)
 
 
 _DUNDER: dict[type, str] = {
@@ -155,23 +158,33 @@ class _Terms:
                 out.append((c, self.eval_in(env, {}, stub_return(stub))))
         return out
 
-    def dispatch(self, e: ast.expr, op: str, operands: list[Operand]) -> tuple[Term, SortInst | None]:
-        """Operator or method ``op`` through the sort of the first operand (the receiver)."""
+    def dispatch(self, e: ast.expr, op: str, operands: list[Operand],
+                 func: tuple[ast.FunctionDef, dict[str, Any]] | None = None
+                 ) -> tuple[Term, SortInst | None]:
+        """Operator or method ``op`` through the sort of the first operand (the receiver),
+        or a declared function (``func``: its stub and namespace) on all operands."""
         shown = ast.unparse(e)
         recv = operands[0]
         sorts = [s_ for _, _, s_ in operands]
         rs = sorts[0]
-        found = find_method(rs.cls, op) if rs is not None else None
-        if found is None:
-            raise PyProofError(f"{self.loc(e)}: " + msg_undefined(
-                shown, op, str(rs) if rs else f"`{ast.unparse(recv[0])}` (no sort)",
-                defining_sorts(op)))
-        definer, stub = found
-        ns = stub_namespace(definer)
+        if func is not None:
+            stub, ns = func
+            owner = "function"
+        else:
+            found = find_method(rs.cls, op) if rs is not None else None
+            if found is None:
+                raise PyProofError(f"{self.loc(e)}: " + msg_undefined(
+                    shown, op, str(rs) if rs else f"`{ast.unparse(recv[0])}` (no sort)",
+                    defining_sorts(op)))
+            definer, stub = found
+            ns = stub_namespace(definer)
+            owner = definer.__name__
         params = stub.args.args
         if len(params) != len(operands):
-            raise PyProofError(f"{self.loc(e)}: `{op}` of {definer.__name__} takes "
-                               f"{len(params) - 1} argument(s), got {len(operands) - 1}")
+            extra = 0 if func is not None else 1
+            raise PyProofError(f"{self.loc(e)}: `{op}` of {owner} takes "
+                               f"{len(params) - extra} argument(s), got "
+                               f"{len(operands) - extra}")
         env: dict[str, Term] = {}  # shape names -> shapes, then parameter names -> operands
         for p, (x, t, s_) in zip(params, operands):
             pcls, shape_pat = pattern(p.annotation, ns)
@@ -199,7 +212,12 @@ class _Terms:
         pvals = {p.arg: t for p, (_, t, _) in zip(params, operands)}
         psorts = {p.arg: s_ for p, s_ in zip(params, sorts) if s_ is not None}
         scope = {**env, **pvals}
-        result = self.eval_in(scope, psorts, stub_return(stub))
+        if func is not None:
+            self.expanding.add(op)  # the body names the HolPy constant of the same name
+        try:
+            result = self.eval_in(scope, psorts, stub_return(stub))
+        finally:
+            self.expanding.discard(op)
         rcls, rshape = pattern(stub.returns, ns)
         rsort = SortInst(rcls, tuple(self.eval_in(scope, psorts, x) for x in rshape)) \
             if rcls else None
@@ -258,6 +276,41 @@ class _Terms:
             if bound is not None:
                 bounds.append(bound)
         return xs, bounds
+
+    def check_literals(self, e: ast.expr, l: Operand, r: Operand) -> None:
+        """An integer literal next to a value of a type with a registered unit is an error."""
+        for lit, other in ((l, r), (r, l)):
+            if (isinstance(lit[0], ast.Constant) and isinstance(lit[0].value, int)
+                    and not isinstance(lit[0].value, bool)):
+                T = str(other[1].get_type())
+                if T in UNITS and lit[1].get_type() != other[1].get_type():
+                    name, term = UNITS[T]
+                    raise PyProofError(
+                        f"{self.loc(e)}: the literal {lit[0].value} next to a {T} value in "
+                        f"`{ast.unparse(e)}` is ambiguous: it reads as a number, but the unit "
+                        f"of {T} is written `{name}` ({term}); there are no integer literals "
+                        f"on {T}")
+
+    def aggregate(self, e: ast.Call, name: str) -> Term | None:
+        """``max(f for k in range(n))`` through :data:`AGGREGATES`."""
+        gen = e.args[0]
+        assert isinstance(gen, ast.GeneratorExp)
+        if len(gen.generators) != 1 or gen.generators[0].ifs:
+            return None
+        g = gen.generators[0]
+        dom = g.iter
+        head = dom.func.id if isinstance(dom, ast.Call) and isinstance(dom.func, ast.Name) \
+            else None
+        if head is None or not isinstance(g.target, ast.Name) or len(dom.args) != 1:  # type: ignore[attr-defined]
+            return None
+        x = Var(g.target.id, NatType)
+        body = self.with_vars([x], gen.elt)
+        const = (AGGREGATES.get((name, head, str(body.get_type())))
+                 or AGGREGATES.get((name, head, None)))
+        if const is None:
+            return None
+        n = self.term(dom.args[0])  # type: ignore[attr-defined]
+        return self.const_app(e, const, [n, Lambda(x, body)])
 
     def args_of(self, name: str, args: list[ast.expr]) -> list[Term]:
         """Read the arguments of constant ``name``; a ``lambda`` takes its parameter types
@@ -329,6 +382,10 @@ class _Terms:
     def read(self, e: ast.expr) -> tuple[Term, SortInst | None]:
         """Read an expression once: its term and, for sorted values, its sort."""
         if isinstance(e, ast.Name):
+            if e.id not in self.vars:
+                for name, term in UNITS.values():
+                    if e.id == name:
+                        return parser.parse_term(term), None
             if e.id not in self.vars and theory.thy.has_term_sig(e.id):
                 return self.const_app(e, e.id, []), None
             if e.id not in self.vars:
@@ -342,6 +399,7 @@ class _Terms:
             return parser.parse_term(f"({e.value}::nat)"), None
         if isinstance(e, ast.BinOp) and type(e.op) in _DUNDER:
             l, r = self.operand(e.left), self.operand(e.right)
+            self.check_literals(e, l, r)
             op = _DUNDER[type(e.op)]
             if l[2] is not None:
                 return self.dispatch(e, op, [l, r])
@@ -361,7 +419,8 @@ class _Terms:
             if isinstance(e.op, ast.USub):
                 if o[2] is not None:
                     return self.dispatch(e, "__neg__", [o])
-                return self.const_app(e, "uminus", [o[1]]), None
+                const = UNARY.get(("-", str(o[1].get_type())), "uminus")
+                return self.const_app(e, const, [o[1]]), None
             if isinstance(e.op, ast.Not):
                 raise PyProofError(f"{self.loc(e)}: use `~P` for negation, not `not P`")
         if isinstance(e, ast.Subscript):
@@ -374,6 +433,7 @@ class _Terms:
         if isinstance(e, ast.Compare) and len(e.ops) == 1:
             op = e.ops[0]
             l, r = self.operand(e.left), self.operand(e.comparators[0])
+            self.check_literals(e, l, r)
             if isinstance(op, (ast.Eq, ast.NotEq)):
                 eq = Eq(l[1], r[1])
                 return (eq if isinstance(op, ast.Eq) else Not(eq)), None
@@ -397,6 +457,19 @@ class _Terms:
             if isinstance(f, ast.Attribute):  # method of a sorted value
                 o = self.operand(f.value)
                 return self.dispatch(e, f.attr, [o, *map(self.operand, e.args)])
+            if (isinstance(f, ast.Name) and f.id not in self.vars
+                    and len(e.args) == 1 and isinstance(e.args[0], ast.GeneratorExp)
+                    and any(k[0] == f.id for k in AGGREGATES)):
+                agg = self.aggregate(e, f.id)
+                if agg is not None:
+                    return agg, None
+            if isinstance(f, ast.Name) and f.id not in self.vars:
+                fn = function_stub(f.id) if f.id not in self.expanding else None
+                if (fn is not None and len(fn[0].args.args) != len(e.args)
+                        and theory.thy.has_term_sig(f.id)):
+                    fn = None  # another arity: the HolPy constant of that name
+                if fn is not None:
+                    return self.dispatch(e, f.id, [self.operand(a) for a in e.args], fn)
             if isinstance(f, ast.Name) and f.id == "implies" and len(e.args) == 2:
                 return Implies(self.term(e.args[0]), self.term(e.args[1])), None
             if (isinstance(f, ast.Name) and f.id in ("all", "any") and len(e.args) == 1
