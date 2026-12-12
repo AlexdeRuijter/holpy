@@ -293,6 +293,19 @@ class PyProofTest(unittest.TestCase):
             compile_source(bad, filename="t.py", theory_name="logic")
         self.assertIn("search for it, to the first dead end", str(cm.exception))
 
+    def test_rewriting_both_directions_instances_and_rewrite_then_close(self) -> None:
+        head = "def f(n: nat, m: nat):\n"
+        for body in ("    show(n == 1 * n)\n    assert n == 1 * n, by(L.mult_1_left)\n",  # backward
+                     "    show(n == 1 * n)\n    assert n == 1 * n, by(L.mult_1_left(n=n))\n",
+                     "    given(h=1 * n <= m)\n    show(n <= m)\n"
+                     "    assert n <= m, by(L.mult_1_left, h)\n"):  # rewrite the claim, then close
+            ct = compile_source(head + body, filename="t.py", theory_name="nat")
+            self.assertEqual(ct.check().hyps, ())
+        with self.assertRaises(PyProofError) as cm:
+            compile_source(head + "    show(n == m * 1)\n    assert n == m * 1, by(L.mult_1_left)\n",
+                           filename="t.py", theory_name="nat")
+        self.assertIn("not m * 1", str(cm.exception))
+
     def test_rule_form_strips_forall_and_curries_conjunctions(self) -> None:
         from holpy.kernel.proofterm import ProofTerm
         from holpy.logic import matcher

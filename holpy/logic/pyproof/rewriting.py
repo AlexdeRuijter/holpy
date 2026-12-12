@@ -1,0 +1,172 @@
+"""Rewriting with equations: lemmas, named facts, instances ``L.x(a, b)``.
+
+An equation rewrites at any subterm, in either direction (the one that reaches the other
+side of a chain link is kept); a *conditional* equation (``~(u = ereal_bot) ⟶ ...``)
+discharges its conditions with the premise search (:mod:`discharge`). A step ``by(eq1,
+..., r)`` on a claim that is not an equation rewrites the claim with the equations, then
+closes the result with ``r`` (or a fact in scope).
+"""
+
+from __future__ import annotations
+
+import ast
+from collections.abc import Iterator
+
+from holpy.kernel.proofterm import ProofTerm
+from holpy.kernel.term import Inst, Term
+from holpy.logic import conv, matcher
+from holpy.logic.pyproof.discharge import DEPTH
+from holpy.logic.pyproof.errors import PyProofError
+from holpy.logic.pyproof.registries import RESOLVERS
+from holpy.logic.pyproof.rules import as_rule, beta, beta_pt
+
+
+def subterms(t: Term) -> Iterator[Term]:
+    """Subterms without loose bound variables, outermost and leftmost first."""
+    yield t
+    if t.is_comb():
+        yield from subterms(t.fun)
+        yield from subterms(t.arg)
+
+
+class _Rewriting:
+    """Mixin for the compiler."""
+
+    def reason_pt(self, st: ast.stmt, e: ast.expr, where: str) -> tuple[str, ProofTerm]:
+        """A named fact, a lemma, or an instance ``L.x(a, b)`` / ``L.x(u=a)`` of one."""
+        if isinstance(e, ast.Call) and not self.is_inv(e):  # type: ignore[attr-defined]
+            name = self.lemma(st, e.func, where)  # type: ignore[attr-defined]
+            pt = ProofTerm.theorem(name)
+            kw = {k.arg: self.term(k.value) for k in e.keywords if k.arg}  # type: ignore[attr-defined]
+            if kw:
+                pt = pt.substitution(Inst(**kw))
+            for a in e.args:
+                if not pt.prop.is_forall():
+                    raise PyProofError(f"{where}\n  {name} has no more ∀ binders for "
+                                       f"`{ast.unparse(a)}`: {pt.prop}")
+                pt = pt.forall_elim(self.term(a))  # type: ignore[attr-defined]
+            return ast.unparse(e), beta_pt(pt)
+        if isinstance(e, ast.Name) and e.id in self.names:  # type: ignore[attr-defined]
+            return e.id, self.names[e.id]  # type: ignore[attr-defined]
+        name = self.lemma(st, e, where)  # type: ignore[attr-defined]
+        return name, ProofTerm.theorem(name)
+
+    def is_equation(self, st: ast.stmt, e: ast.expr, where: str) -> bool:
+        """Does the reason's conclusion (under ``∀`` and conditions) state an equation?"""
+        if isinstance(e, ast.Name) and e.id in RESOLVERS:
+            return False
+        try:
+            _, pt = self.reason_pt(st, e, where)
+            return as_rule(pt, curry=True).concl.is_equals()
+        except Exception:
+            return False
+
+    def rewrite_candidates(self, term: Term, pt: ProofTerm, backward: bool
+                           ) -> Iterator[ProofTerm]:
+        """``term = term'`` for each instance of the equation's left (right, if
+        ``backward``) side found in ``term``, rewriting every occurrence of that instance;
+        conditions are discharged, instances that need undischargeable ones are skipped."""
+        rule = as_rule(pt, curry=True)
+        if not rule.concl.is_equals():
+            return
+        side = rule.concl.arg if backward else rule.concl.arg1
+        seen: set[Term] = set()
+        for sub in subterms(term):
+            if sub.is_abs() or sub in seen:
+                continue
+            seen.add(sub)
+            try:
+                inst = matcher.first_order_match(side, sub)
+            except matcher.MatchException:
+                continue
+            if any(v.name not in inst for v in rule.bound):
+                continue
+            pats = [beta(p.subst(inst)) for p in rule.pats]
+            if any(p.get_svars() for p in pats):
+                continue
+            facts = list(self.scope_facts)  # type: ignore[attr-defined]
+            pts = []
+            for p in pats:
+                d = self.discharge(p, facts, DEPTH, [])  # type: ignore[attr-defined]
+                if d is None:
+                    break
+                pts.append(d)
+            else:
+                eq = beta_pt(rule.apply(inst, pts))
+                if backward:
+                    eq = eq.symmetric()
+                if eq.prop.arg1 == eq.prop.arg:
+                    continue
+                cv = conv.then_conv(conv.top_sweep_conv(conv.rewr_conv(eq)),
+                                    conv.beta_norm_conv())
+                try:
+                    res = cv.get_proof_term(term)
+                except Exception:
+                    continue
+                if res.prop.arg != term:
+                    yield res
+
+    def rewrite_step(self, term: Term, pt: ProofTerm, backward: bool,
+                     target: Term | None = None) -> ProofTerm | None:
+        """The first candidate, or the one reaching ``target`` if there is one."""
+        first = None
+        for res in self.rewrite_candidates(term, pt, backward):
+            if target is None or res.prop.arg == target:
+                return res
+            first = first or res
+        return first
+
+    def rewrite_with(self, lhs: Term, rhs: Term | None, eqs: list[tuple[str, ProofTerm]],
+                     where: str, label: str) -> ProofTerm:
+        """``lhs = rhs`` by rewriting ``lhs`` with the equations in turn, each in the
+        direction that applies (the last one: the direction that reaches ``rhs``). A single
+        equation may also rewrite ``rhs`` to ``lhs``. With ``rhs=None`` just rewrite."""
+        if rhs is not None and len(eqs) == 1:  # all four ways of using one equation
+            eq = eqs[0][1]
+            for b in (False, True):
+                res = self.rewrite_step(lhs, eq, b, rhs)
+                if res is not None and res.prop.arg == rhs:
+                    return res
+                res = self.rewrite_step(rhs, eq, b, lhs)
+                if res is not None and res.prop.arg == lhs:
+                    return res.symmetric()
+        link = ProofTerm.reflexive(lhs)
+        for idx, (name, eq) in enumerate(eqs):
+            tgt = rhs if idx == len(eqs) - 1 else None
+            opts = [r for r in (self.rewrite_step(link.rhs, eq, b, tgt) for b in (False, True))
+                    if r is not None]
+            pick = next((r for r in opts if tgt is not None and r.prop.arg == tgt), None) \
+                or (opts[0] if opts else None)
+            if pick is None:
+                raise PyProofError(f"{where}\n  {label}: {name} does not rewrite "
+                                   f"{link.rhs} in either direction (conditions that cannot be "
+                                   "discharged count as not applying)")
+            link = link.transitive(pick)
+        if rhs is not None and link.rhs != rhs:
+            raise PyProofError(f"{where}\n  {label}: rewriting {lhs} with "
+                               f"{', '.join(n for n, _ in eqs)} gives {link.rhs}, not {rhs}")
+        return link
+
+    def close_rewritten(self, st: ast.Assert, claim: Term, facts: list[ProofTerm],
+                        eq_args: list[ast.expr], rest: list[ast.expr], where: str
+                        ) -> ProofTerm:
+        """``by(eq1, ..., r)``: rewrite the claim with the equations, close with ``r``."""
+        eqs = [self.reason_pt(st, e, where) for e in eq_args]
+        link = self.rewrite_with(claim, None, eqs, where, "rewriting the claim")
+        new = link.prop.arg
+        if rest:
+            inner = self.justify(st, new, facts, rest)  # type: ignore[attr-defined]
+        else:
+            inner = next((f for f in facts if beta(f.prop) == new), None)
+            if inner is None:
+                for f in facts:
+                    inner = self.instantiate(f, new, facts)  # type: ignore[attr-defined]
+                    if inner is not None:
+                        break
+            if inner is None:
+                scope = "\n".join(f"    - {f.prop}" for f in facts) or "    (none)"
+                raise PyProofError(f"{where}\n  after rewriting the claim with "
+                                   f"{', '.join(n for n, _ in eqs)} it is {new}, which is not "
+                                   f"a fact in scope\n  facts in scope:\n{scope}")
+        return link.symmetric().equal_elim(inner)
+

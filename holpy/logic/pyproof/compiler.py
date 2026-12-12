@@ -10,17 +10,18 @@ from holpy.kernel import theory
 from holpy.kernel.proofterm import ProofTerm
 from holpy.kernel.term import (Not, Or, SVar, Term, Var)
 from holpy.kernel.thm import Thm
-from holpy.logic import conv, logic, matcher
+from holpy.logic import logic, matcher
 from holpy.logic.pyproof.classes import closure_lemmas, find_method, mro, pattern
 from holpy.logic.pyproof.discharge import DEPTH, _Discharge, _ground
 from holpy.logic.pyproof.errors import Gap, PyProofError
 from holpy.logic.pyproof.rules import as_rule, beta, beta_pt
+from holpy.logic.pyproof.rewriting import _Rewriting
 from holpy.logic.pyproof.registries import RESOLVERS, TRANS, _REL
 from holpy.logic.pyproof.syntax import ORACLES
 from holpy.logic.pyproof.terms import _DUNDER, _Terms
 
 
-class _Compiler(_Terms, _Discharge):
+class _Compiler(_Terms, _Discharge, _Rewriting):
     def __init__(self, tree: ast.FunctionDef, filename: str, keep_going: bool,
                  namespace: dict[str, Any] | None = None):
         self.namespace = namespace  # where sort names in annotations are looked up
@@ -359,33 +360,13 @@ class _Compiler(_Terms, _Discharge):
                      k: int, where: str) -> ProofTerm:
         """Prove ``lhs == rhs`` by rewriting ``lhs`` with each reason (lemma or equation
         fact) in turn."""
-        eqs = []
+        eqs: list[tuple[str, ProofTerm]] = []
         for r in rs:
-            if isinstance(r, ast.Name) and r.id in self.names:
-                eqs.append((r.id, self.names[r.id]))
-            elif self.is_inv(r):
-                eqs += [(str(f.prop), f) for f in
-                        self.inv_facts(st, r, self.scope_facts, where)]
+            if self.is_inv(r):
+                eqs += [(str(f.prop), f) for f in self.inv_facts(st, r, self.scope_facts, where)]
             else:
-                name = self.lemma(st, r, where)
-                eqs.append((name, ProofTerm.theorem(name)))
+                eqs.append(self.reason_pt(st, r, where))
         return self.rewrite_with(lhs, rhs, eqs, where, f"link {k}")
-
-    def rewrite_with(self, lhs: Term, rhs: Term, eqs: list[tuple[str, ProofTerm]], where: str,
-                     label: str) -> ProofTerm:
-        """``lhs = rhs`` by rewriting ``lhs`` with the equations in turn."""
-        link = ProofTerm.reflexive(lhs)
-        for name, eq in eqs:
-            cv = conv.then_conv(conv.top_sweep_conv(conv.rewr_conv(eq)), conv.beta_norm_conv())
-            try:
-                link = link.transitive(cv.get_proof_term(link.rhs))
-            except Exception:
-                raise PyProofError(f"{where}\n  {label}: {name} does not rewrite "
-                                   f"{link.rhs}") from None
-        if link.rhs != rhs:
-            raise PyProofError(f"{where}\n  {label}: rewriting {lhs} with "
-                               f"{', '.join(n for n, _ in eqs)} gives {link.rhs}, not {rhs}")
-        return link
 
     def combine(self, acc: ProofTerm, rel1: str, link: ProofTerm, rel2: str, k: int,
                 where: str) -> tuple[ProofTerm, str]:
@@ -490,6 +471,19 @@ class _Compiler(_Terms, _Discharge):
                 cited.extend(self.inv_facts(st, a, facts, where))
             else:
                 lemma_args.append(a)
+        n_eq = 0  # leading equations rewrite the claim; the rest closes it
+        while n_eq < len(lemma_args) and (
+                n_eq < len(lemma_args) - 1 or not self.matches_claim(st, lemma_args[n_eq], claim,
+                                                                      where)):
+            if not self.is_equation(st, lemma_args[n_eq], where):
+                break
+            n_eq += 1
+        if n_eq and claim.is_equals() and n_eq == len(lemma_args) and not cited:
+            eqs = [self.reason_pt(st, e, where) for e in lemma_args]
+            return self.rewrite_with(claim.arg1, claim.arg, eqs, where, "the claim")
+        if n_eq:
+            rest = lemma_args[n_eq:] + [a for a in by_args if a not in lemma_args]
+            return self.close_rewritten(st, claim, facts, lemma_args[:n_eq], rest, where)
         if len(lemma_args) > 1:
             raise PyProofError(f"{self.loc(st)}: by(...) takes at most one lemma besides facts")
         if not lemma_args:  # only facts: the claim is one of them, or an instance of a ∀ fact
@@ -561,6 +555,15 @@ class _Compiler(_Terms, _Discharge):
         except Exception:
             pass
         return ""
+
+    def matches_claim(self, st: ast.stmt, e: ast.expr, claim: Term, where: str) -> bool:
+        """Is ``e`` an equation lemma whose conclusion matches the claim itself?"""
+        try:
+            _, pt = self.reason_pt(st, e, where)
+            matcher.first_order_match(as_rule(pt, curry=True).concl, claim)
+            return True
+        except Exception:
+            return False
 
     @staticmethod
     def search_note(fail: dict[str, Any]) -> str:
