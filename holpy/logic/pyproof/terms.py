@@ -20,6 +20,7 @@ from holpy.logic.pyproof.classes import (SortInst, defining_sorts, find_method, 
                                          function_stub, msg_undefined, stub_namespace, stub_return,
                                          stubs)
 from holpy.logic.pyproof.errors import PyProofError
+from holpy.logic.pyproof.sets import _Sets, elem_type, is_open_empty, set_type
 from holpy.logic.pyproof.registries import (AGGREGATES, DOMAINS, UNARY, UNITS, Domain, _REL)
 
 
@@ -42,7 +43,7 @@ def _reflected(op: str) -> str:
     return "__r" + op[2:]
 
 
-class _Terms:
+class _Terms(_Sets):
     """Term and type reading; state (``vars``, ``tyvars``, ``tree``, ``filename``) is set by
     the compiler that mixes this in."""
 
@@ -59,6 +60,9 @@ class _Terms:
             if ann.id == "nat":
                 return NatType
             return self.named_type(ann)
+        if (isinstance(ann, ast.Subscript) and isinstance(ann.value, ast.Name)
+                and ann.value.id == "Set" and not isinstance(ann.slice, ast.Tuple)):
+            return set_type(self.ann_type(ann.slice, arg))
         if (isinstance(ann, ast.Subscript) and isinstance(ann.value, ast.Name)
                 and ann.value.id in ("Pred", "Fn")):
             sl = ann.slice
@@ -263,6 +267,17 @@ class _Terms:
             return DOMAINS[head](self, e)
         if isinstance(e, ast.Name) and e.id in self.tyvars:  # `for x in T`, T a type variable
             return Domain(TVar(e.id))
+        if (isinstance(e, ast.Name) and e.id not in self.vars
+                and theory.thy.get_data("type_sig").get(e.id) == 0):  # `for b in real`
+            return Domain(parser.parse_type(e.id))
+        if not (isinstance(e, ast.Call) and isinstance(e.func, ast.Name) and e.func.id in DOMAINS):
+            try:
+                S = self.term(e)
+            except PyProofError:
+                S = None
+            T = elem_type(S.get_type()) if S is not None else None
+            if T is not None:  # `for x in S`, S a set
+                return Domain(T, lambda x, S=S: self.const_app(e, "member", [x, S]), S)
         raise PyProofError(f"{self.loc(e)}: unknown iteration domain `{ast.unparse(e)}`; "
                            f"known: {', '.join(sorted(DOMAINS))}")
 
@@ -317,7 +332,9 @@ class _Terms:
                 and not isinstance(e.value, bool))
 
     def retype(self, l: Operand, r: Operand) -> tuple[Operand, Operand]:
-        """An integer literal takes the type of the term it is combined or compared with."""
+        """An integer literal takes the type of the term it is combined or compared with;
+        an open ``set()`` takes the set type of its neighbour."""
+        l, r = self.retype_sets(l, r)
         for i, (a, b) in enumerate(((l, r), (r, l))):
             if (self.is_lit(a[0]) and b[2] is None
                     and a[1].get_type() != b[1].get_type()):
@@ -334,12 +351,16 @@ class _Terms:
         """``max(f for k in range(n))`` through :data:`AGGREGATES`."""
         gen = e.args[0]
         assert isinstance(gen, ast.GeneratorExp)
-        if len(gen.generators) != 1 or gen.generators[0].ifs:
+        if len(gen.generators) != 1:
             return None
         g = gen.generators[0]
         dom = g.iter
         head = dom.func.id if isinstance(dom, ast.Call) and isinstance(dom.func, ast.Name) \
             else None
+        if head is None or not any(k[:2] == (name, head) for k in AGGREGATES):
+            return self.set_aggregate(e, name, gen)  # `sup(f(x) for x in S)`, S a set
+        if g.ifs:
+            return None
         if head is None or not isinstance(g.target, ast.Name) or len(dom.args) != 1:  # type: ignore[attr-defined]
             return None
         x = Var(g.target.id, NatType)
@@ -366,7 +387,10 @@ class _Terms:
                 except Exception:
                     out.append(self.term(a))
             else:
-                out.append(self.term(a))
+                t = self.term(a)
+                if want is not None and is_open_empty(t):
+                    t = self.fit_empty((a, t, None), want)[1]
+                out.append(t)
             T = T.range_type() if T.is_fun() else T
         return out
 
@@ -427,6 +451,8 @@ class _Terms:
 
     def read(self, e: ast.expr) -> tuple[Term, SortInst | None]:
         """Read an expression once: its term and, for sorted values, its sort."""
+        if self.is_set_syntax(e):
+            return self.read_set_syntax(e), None
         if isinstance(e, ast.Name):
             if e.id not in self.vars:
                 for name, term in UNITS.values():
@@ -443,6 +469,12 @@ class _Terms:
             return (true if e.value else false), None
         if isinstance(e, ast.Constant) and isinstance(e.value, int):
             return parser.parse_term(f"({e.value}::nat)"), None
+        if isinstance(e, ast.BinOp) and isinstance(e.op, ast.Sub):  # `S - T` on sets
+            l, r = self.retype(self.operand(e.left), self.operand(e.right))
+            if l[2] is None and r[2] is None and elem_type(l[1].get_type()) is not None:
+                res = self.set_binop(e, l, r)
+                if res is not None:
+                    return res, None
         if isinstance(e, ast.BinOp) and type(e.op) in _DUNDER:
             l, r = self.operand(e.left), self.operand(e.right)
             self.check_literals(e, l, r)
@@ -452,6 +484,10 @@ class _Terms:
                 return self.dispatch(e, op, [l, r])
             if r[2] is not None:  # `2 * A`: the right operand's reflected operator
                 return self.dispatch(e, _reflected(op), [r, l])
+            if elem_type(l[1].get_type()) is not None:  # sets: | & -
+                res = self.set_binop(e, l, r)
+                if res is not None:
+                    return res, None
             if isinstance(e.op, ast.BitOr):
                 return Or(l[1], r[1]), None
             if isinstance(e.op, ast.BitAnd):
@@ -482,6 +518,9 @@ class _Terms:
                 raise PyProofError(f"{self.loc(e)}: `{ast.unparse(e.value)}` has no sort, so "
                                    "it cannot be indexed; apply functions as f(x)")
             return self.dispatch(e, "__getitem__", [o, *map(self.operand, idx)])
+        if (isinstance(e, ast.Compare) and len(e.ops) == 1
+                and isinstance(e.ops[0], (ast.In, ast.NotIn))):
+            return self.membership(e), None
         if isinstance(e, ast.Compare) and len(e.ops) == 1:
             op = e.ops[0]
             l, r = self.operand(e.left), self.operand(e.comparators[0])
@@ -496,6 +535,11 @@ class _Terms:
             if isinstance(op, (ast.Eq, ast.NotEq)):
                 eq = Eq(l[1], r[1])
                 return (eq if isinstance(op, ast.Eq) else Not(eq)), None
+            if (type(op) in _CMP and l[2] is None and r[2] is None
+                    and elem_type(l[1].get_type()) is not None):  # sets: <= >=
+                res = self.set_compare(e, l, r)
+                if res is not None:
+                    return res, None
             if type(op) in _CMP and l[2] is not None:
                 return self.dispatch(e, _CMP[type(op)], [l, r])
             if type(op) in _CMP and r[2] is not None:  # `0 <= A`: A's reflected comparison

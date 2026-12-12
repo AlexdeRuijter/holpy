@@ -54,6 +54,7 @@ class Domain:
     """
     var_type: Type
     bound: Callable[[Var], Term] | None = None
+    set: Term | None = None  # for a set domain, the set itself (``for x in S``)
 
 
 #: Domain constructors by head name: ``fn(compiler, call_node) -> Domain``. New iterable

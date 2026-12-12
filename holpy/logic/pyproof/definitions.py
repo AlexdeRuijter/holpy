@@ -90,7 +90,7 @@ class LazyDefinition:
         context.set_context(None, vars=types)
         c.ctx_types = types
         c.declare_sorts()  # sort-typed parameters (and result): shapes read, operators usable
-        value = c.term(ret)
+        value = c.no_open_empty(c.term(ret), ret)
         if value.get_type() != result:
             raise PyProofError(f"{filename}:{ret.lineno}: the body has type {value.get_type()} "
                                f"but {name!r} is declared to return {result}")

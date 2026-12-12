@@ -71,13 +71,13 @@ class _Compiler(_Terms, _Discharge, _Rewriting):
             assert call is not None
             in_scope()
             for a in call.args:
-                givens.append(self.term(a))
+                givens.append(self.no_open_empty(self.term(a), a))
                 in_scope()
             for kw in call.keywords:
                 if kw.arg is None:
                     raise PyProofError(f"{self.loc(call)}: given(**...) is not supported")
                 self.given_names[kw.arg] = len(givens)
-                givens.append(self.term(kw.value))
+                givens.append(self.no_open_empty(self.term(kw.value), kw.value))
                 in_scope()
             i += 1
         if i >= len(body) or not self._is(body[i], "show"):
@@ -89,7 +89,7 @@ class _Compiler(_Terms, _Discharge, _Rewriting):
         if len(call.args) != 1:
             raise PyProofError(f"{self.loc(call)}: show(...) takes one claim")
         in_scope()
-        goal = self.term(call.args[0])
+        goal = self.no_open_empty(self.term(call.args[0]), call.args[0])
         rest = body[i + 1:]
         for st in rest:
             if self._is(st, "given") or self._is(st, "show"):
@@ -248,7 +248,7 @@ class _Compiler(_Terms, _Discharge, _Rewriting):
                 and v.func.id == "choose" and len(v.args) == 1
                 and isinstance(v.args[0], ast.Name) and v.args[0].id in self.names):
             raise PyProofError(f"{self.loc(st)}: the only assignment is `k = choose(h)` for a "
-                               "named fact h")
+                               f"named fact h (named facts in scope: {sorted(self.names)})")
         h = self.names[v.args[0].id]
         if not h.prop.is_exists():
             raise PyProofError(f"{self.loc(st)}: choose({v.args[0].id}): {h.prop} is not an "
@@ -295,7 +295,7 @@ class _Compiler(_Terms, _Discharge, _Rewriting):
         if isinstance(t, ast.Compare) and len(t.ops) > 1:  # a R1 b R2 c claims a R c
             claim = self.chain_claim(t)
         else:
-            claim = self.term(t)
+            claim = self.no_open_empty(self.term(t), st)
         if self.is_sorry(st):  # a deliberate gap, in every mode
             self.gaps.append(Gap(st.lineno, claim, "by(sorry)", kind="sorry"))
             return ProofTerm.sorry(Thm(claim, tuple(dict.fromkeys(assumed))))
