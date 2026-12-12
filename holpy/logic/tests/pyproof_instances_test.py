@@ -142,8 +142,11 @@ class InstanceTest(unittest.TestCase):
                     ...
         ''', "inst_noop")
         cm = compile_module(m, theory="nat", name="pp_noop")
-        item = next(i for i in cm.items if i.name == "NoOp")
+        item = next(i for i in cm.items if i.name == "NoOp_add_idem")
         self.assertIn("does not define the operation 'mul'", item.error)
+        # the error is reported once, on the first member
+        errs = [i.name for i in cm.items if i.status == "error" and i.name.startswith("NoOp")]
+        self.assertEqual(sum("does not define" in i.error for i in cm.items), 1, errs)
         m = module_from('''
             class NoAxiom(IdemSemiring[bool]):
                 add = disj
@@ -177,6 +180,136 @@ class InstanceTest(unittest.TestCase):
         item = next(i for i in cm.items if i.name == "BadType_add_idem")
         self.assertIn("BadType.mul = `Suc` has type", item.error)
         self.assertIn("needs bool", item.error)
+
+
+class TwoModuleTest(unittest.TestCase):
+    """Structures in one module, instances in another (the normal layout)."""
+
+    def setUp(self) -> None:
+        old = settings.unicode
+        settings.unicode = False
+        self.addCleanup(setattr, settings, "unicode", old)
+        self.dir = tempfile.mkdtemp()
+        self.names: list[str] = []
+        self.addCleanup(lambda: [sys.modules.pop(n, None) for n in self.names])
+        sys.path.insert(0, self.dir)
+        self.addCleanup(sys.path.remove, self.dir)
+
+    def write(self, name: str, src: str) -> object:
+        with open(os.path.join(self.dir, f"{name}.py"), "w") as f:
+            f.write(textwrap.dedent(src))
+        self.names.append(name)
+        return importlib.import_module(name)
+
+    def base(self) -> None:
+        self.write("tm_base", PRELUDE + '''
+class Dioid(IdemSemiring[T]):
+    def mul_comm(x: T, y: T):
+        show(mul(x, y) == mul(y, x))
+        ...
+
+    @theorem
+    def twice(x: T):
+        show(add(add(x, x), x) == x)
+        assert add(add(x, x), x) == add(x, x) == x, by(add_idem, add_idem)
+''')
+
+    def test_instance_in_another_module(self) -> None:
+        self.base()
+        m = self.write("tm_inst", '''
+            from tm_base import *
+
+            class B(IdemSemiring[bool]):
+                add = disj
+                mul = conj
+                zero = false
+
+                def add_idem(x: bool):
+                    show(x | x == x)
+                    assert x | x == x, by(disj_same_atom)
+
+                def add_comm(x: bool, y: bool):
+                    show(x | y == y | x)
+                    assert x | y == y | x, by(disj_comm)
+        ''')
+        cm = compile_module(m, theory="nat", name="pp_tm")
+        self.assertEqual({i.name: i.status for i in cm.items if i.status != "proved"},
+                         {"IdemSemiring": "defined", "Dioid": "defined"})
+        with cm.active():
+            self.assertEqual(str(cm["B"].result.prop), "IdemSemiring disj conj false")
+        cm.check()
+
+    def test_mismatch_extra_method_and_reuse(self) -> None:
+        self.base()
+        m = self.write("tm_inst2", '''
+            from tm_base import *
+
+            class A(IdemSemiring[bool]):
+                add = disj
+                mul = conj
+                zero = false
+
+                def add_idem(x: bool):
+                    show(x | x == x)
+                    assert x | x == x, by(disj_same_atom)
+
+                def add_comm(x: bool, y: bool):
+                    show(x | y == y | x)
+                    assert x | y == y | x, by(disj_comm)
+
+            class B(Dioid[bool], A):
+                def mul_comm(x: bool, y: bool):
+                    show(x | y == y | x)
+                    assert x | y == y | x, by(disj_comm)
+
+                @theorem
+                def twice_again(x: bool):
+                    show(x | x == x)
+                    assert x | x == x, by(add_idem)
+
+            class C(Dioid[bool], A):
+                def mul_comm(x: bool, y: bool):
+                    show(x & y == y & x)
+                    assert x & y == y & x, by(conj_comm)
+        ''')
+        cm = compile_module(m, theory="nat", name="pp_tm2")
+        st = {i.name: i for i in cm.items}
+        self.assertEqual(st["B_twice_again"].status, "proved")  # a plain theorem of B
+        self.assertNotEqual(st["B_mul_comm"].status, "proved")
+        self.assertIn("x | y <--> y | x", st["B_mul_comm"].error)
+        self.assertIn("x & y <--> y & x", st["B_mul_comm"].error)
+        self.assertNotEqual(st["B"].status, "proved")
+        # C reuses A's operations and its add_idem/add_comm, proving only mul_comm
+        self.assertNotIn("C_add_idem", st)
+        self.assertEqual(st["C_mul_comm"].status, "proved")
+        self.assertEqual(st["C"].status, "proved")
+        with cm.active():
+            self.assertEqual(str(cm["C"].result.prop), "Dioid disj conj false")
+
+    def test_definition_in_an_instance_is_an_error(self) -> None:
+        self.base()
+        m = self.write("tm_inst3", '''
+            from tm_base import *
+
+            class B(IdemSemiring[bool]):
+                add = disj
+                mul = conj
+                zero = false
+
+                def le(x: bool, y: bool) -> bool:
+                    return x | y == y
+
+                def add_idem(x: bool):
+                    show(x | x == x)
+                    ...
+
+                def add_comm(x: bool, y: bool):
+                    show(x | y == y | x)
+                    ...
+        ''')
+        with self.assertRaises(PyProofError) as cx:
+            compile_module(m, theory="nat", name="pp_tm3")
+        self.assertIn("definitions belong in the structure", str(cx.exception))
 
 
 if __name__ == "__main__":

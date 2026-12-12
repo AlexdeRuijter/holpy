@@ -502,8 +502,14 @@ class _Compiler(_Terms, _Discharge, _Rewriting):
         terms = self.chain_terms(cmp)
         reasons = self.reasons(st)
         if len(reasons) != len(terms) - 1:
-            raise PyProofError(f"{where}\n  {len(terms) - 1} links but {len(reasons)} reasons "
-                               "in by(...)")
+            links = "\n".join(
+                f"    link {k + 1}: `{ast.unparse(cmp.comparators[k - 1] if k else cmp.left)}`"
+                f" = `{ast.unparse(cmp.comparators[k])}`"
+                f"  by {ast.unparse(reasons[k]) if k < len(reasons) else '(no reason given)'}"
+                for k in range(min(len(terms) - 1, len(cmp.comparators))))
+            raise PyProofError(f"{where}\n  a chain with {len(terms) - 1} links needs one "
+                               f"reason per link in by(...), but by(...) has {len(reasons)}:"
+                               f"\n{links}")
         facts = list(self.scope_facts)
         pt: ProofTerm | None = None
         rel = "=="

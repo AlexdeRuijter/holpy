@@ -60,3 +60,16 @@ class BoolDioid(Dioid[bool]):
     def mul_comm(x: bool, y: bool):
         show(x & y == y & x)
         assert x & y == y & x, by(conj_comm)
+
+
+class ReusingDioid(Dioid[bool], BoolOrAnd):
+    """Takes the operations and the proofs of add_idem/add_comm from BoolOrAnd."""
+
+    def mul_comm(x: bool, y: bool):
+        show(x & y == y & x)
+        assert x & y == y & x, by(conj_comm)
+
+    @theorem
+    def mul_comm_again(x: bool, y: bool):
+        show(x & y == y & x)
+        assert x & y == y & x, by(mul_comm)

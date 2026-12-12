@@ -76,6 +76,19 @@ class StructureTest(unittest.TestCase):
         self.assertEqual({o for v in verdicts.values() for o in v.oracles}, set())
 
 
+class ChainMessageTest(unittest.TestCase):
+    def test_missing_reason_names_the_links(self) -> None:
+        from holpy.logic.pyproof import compile_source
+        src = ("def f(x: nat):\n    show(x + 0 == x)\n"
+               "    assert x + 0 == x + 0 == x, by(add_zero_right)\n")
+        ct = compile_source(src, filename="t.py", theory_name="nat", keep_going=True,
+                            namespace=globals())
+        msg = ct.gaps[0].message
+        self.assertIn("needs one reason per link", msg)
+        self.assertIn("link 2", msg)
+        self.assertIn("(no reason given)", msg)
+
+
 class BadStructureTest(unittest.TestCase):
     def setUp(self) -> None:
         old = settings.unicode
