@@ -7,7 +7,7 @@ import ast
 from holpy.kernel import theory
 from holpy.kernel.proofterm import ProofTerm
 from holpy.kernel.report import ProofReport
-from holpy.kernel.term import (And, Const, Eq, Exists, Forall, Implies, Not, Or, Term, Var, false,
+from holpy.kernel.term import (And, Const, Eq, Exists, Forall, Implies, Lambda, Not, Or, Term, Var, false,
                                less, less_eq, true)
 from holpy.kernel.type import BoolType, NatType, TFun, TVar, TyInst, Type
 from holpy.syntax import parser
@@ -259,6 +259,30 @@ class _Terms:
                 bounds.append(bound)
         return xs, bounds
 
+    def args_of(self, name: str, args: list[ast.expr]) -> list[Term]:
+        """Read the arguments of constant ``name``; a ``lambda`` takes its parameter types
+        from the constant's declared argument type."""
+        T = theory.thy.get_term_sig(name, stvar=True)
+        out = []
+        for a in args:
+            want = T.domain_type() if T.is_fun() else None
+            out.append(self.lambda_term(a, want) if isinstance(a, ast.Lambda)
+                       else self.term(a))
+            T = T.range_type() if T.is_fun() else T
+        return out
+
+    def lambda_term(self, e: ast.Lambda, want: Type | None) -> Term:
+        """``lambda i, j: body`` against the expected function type ``want``."""
+        names = [a.arg for a in e.args.args]
+        vs, T = [], want
+        for nm in names:
+            if T is None or not T.is_fun():
+                raise PyProofError(f"{self.loc(e)}: cannot infer the parameter types of "
+                                   f"`{ast.unparse(e)}`: expected type {want}")
+            vs.append(Var(nm, T.domain_type()))
+            T = T.range_type()
+        return Lambda(*vs, self.with_vars(vs, e.body))
+
     def term(self, e: ast.expr) -> Term:
         return self.read(e)[0]
 
@@ -380,7 +404,7 @@ class _Terms:
                 return self.quantifier(e, f.id == "all"), None
             if isinstance(f, ast.Name) and f.id not in self.vars:
                 if theory.thy.has_term_sig(f.id):
-                    return self.const_app(e, f.id, [self.term(a) for a in e.args]), None
+                    return self.const_app(e, f.id, self.args_of(f.id, e.args)), None
             elif isinstance(f, (ast.Name, ast.Call)):  # variable or curried application
                 head = self.term(f)
                 if head.get_type().is_fun():
