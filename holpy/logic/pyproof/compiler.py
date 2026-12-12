@@ -381,6 +381,10 @@ class _Compiler(_Terms, _Discharge, _Rewriting):
     def lemma_name(self, e: ast.expr) -> str | None:
         """Lemma named by ``L.x``, ``lemmas.x`` or a bare name that is no variable."""
         if isinstance(e, ast.Attribute) and isinstance(e.value, ast.Name):
+            joined = f"{e.value.id}_{e.attr}"  # `MaxPlus.twice` is the theorem MaxPlus_twice
+            if e.value.id not in ("L", "lemmas") and (
+                    joined in self.aliases or theory.thy.has_theorem(joined)):
+                return joined
             return e.attr
         if isinstance(e, ast.Name) and e.id not in self.vars:
             return e.id

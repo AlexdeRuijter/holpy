@@ -241,6 +241,52 @@ def build_instance_theorem_method(info: Analysis, fn: ast.FunctionDef, keep_goin
     return ct
 
 
+def _pred_proof(info: Analysis, S: Analysis, A: Analysis, values: dict[str, Term],
+                tyinst: TyInst, pt: ProofTerm) -> ProofTerm:
+    """From ``S vals`` (``pt``) the ancestor predicate ``A vals``, through the link theorems."""
+    if S is A:
+        return pt
+    for p in S.parents:
+        if p is A or A in p.ancestors():
+            names = {varname(n) for n, _ in op_types(S)}
+            link = _instantiate(ProofTerm.theorem(f"{S.name}_to_{p.name}"),
+                                {k: v for k, v in values.items() if k in names}, tyinst)
+            return _pred_proof(info, p, A, values, tyinst, rules.beta_pt(link).implies_elim(pt))
+    raise PyProofError(f"{A.name} is not an ancestor of {S.name}")
+
+
+def build_specialised(info: Analysis, A: Analysis, fn: ast.FunctionDef, keep_going: bool
+                      ) -> Any:
+    """``C_thm``: the generic theorem ``A_thm`` at this instance, its premise ``A ops`` met
+    by the instance theorem."""
+    S, _ = _struct(info)
+    s = session.ACTIVE
+    assert s is not None
+    if s.by_name.get(info.name) is None:
+        raise PyProofError(f"{info.filename}:{info.cdef.lineno}: {info.name}.{fn.name}: "
+                           f"{info.name} itself was not proved (see its error)")
+    values, tyinst = _values(info)
+    gen = s.by_name.get(f"{A.name}_{fn.name}")
+    if gen is None or not hasattr(gen, "params"):
+        raise PyProofError(f"{info.filename}:{info.cdef.lineno}: {info.name}.{fn.name}: the "
+                           f"generic theorem {A.name}_{fn.name} was not compiled in this module")
+    opnames = {varname(n) for n, _ in op_types(A)}
+    params = [Var(v.name, v.T.convert_stvar().subst(tyinst)) for v in gen.params
+              if v.name not in opnames]
+    th = _instantiate(ProofTerm.theorem(gen.name),
+                      {k: v for k, v in values.items() if k in opnames}
+                      | {v.name: v for v in params}, tyinst)
+    inst = ProofTerm.theorem(info.name)
+    pt = rules.beta_pt(th.implies_elim(_pred_proof(info, S, A, values, tyinst, inst)))
+    ct = _theorem_result(f"{info.name}_{fn.name}", pt.prop, pt, params)
+    inst_ct = s.by_name.get(info.name)
+    deps = [x for x in (inst_ct, gen) if x is not None]
+    ct.cites = [x.name for x in deps]
+    ct.rests_on = [x.name for x in deps if getattr(x, "conditional", False)]
+    _register_theorem(ct)
+    return ct
+
+
 def _axiom_result(info: Analysis, name: str) -> Any:
     s = session.ACTIVE
     assert s is not None
@@ -290,6 +336,16 @@ def instance_members(info: Analysis) -> list[Member]:
                           axiom_builder(fn)))
     out.append(Member(C, "thm", info, info.cdef.lineno, C,
                       lambda kg: build_instance_theorem(info, kg)))
+    own = {fn.name for fn in info.own_theorems}
+    seen: set[str] = set()
+    for A in [S, *reversed(S.ancestors())]:  # nearest structure first: it overrides
+        for fn in A.own_theorems:
+            if fn.name in own or fn.name in seen:
+                continue
+            seen.add(fn.name)
+            out.append(Member(f"{C}_{fn.name}", "thm", info, info.cdef.lineno,
+                              f"{C}.{fn.name}",
+                              lambda kg, A=A, fn=fn: build_specialised(info, A, fn, kg)))
     for fn in info.own_theorems:  # plain theorems about the instance, cited as `C_name`
         out.append(Member(f"{C}_{fn.name}", "thm", info, fn.lineno, f"{C}.{fn.name}",
                           lambda kg, fn=fn: build_instance_theorem_method(info, fn, kg)))
