@@ -57,6 +57,8 @@ Supported syntax
 ==============================  =====================================================
 
 New iteration domains register with :func:`register_domain` (see ``Domain``).
+New justifications (``by(name)``) register with :func:`register_resolver`; an oracle
+resolver is flagged and listed in ``CompiledTheorem.oracles``.
 
 Not supported yet: ``else``, ∃, inequality solving in ``by(auto)``, classes, fact arguments inside chains,
 rewriting with conditional lemmas, oracle steps. Errors are reported as ``file:line``.
@@ -140,12 +142,15 @@ class CompiledTheorem:
         Number of source-level steps (``assert`` statements).
     gaps : list of Gap
         Failed steps (keep-going mode only).
+    oracles : set of str
+        Names of oracle resolvers used; empty when the kernel checks everything.
     """
     name: str
     prop: Term
     pt: ProofTerm
     steps: int
     gaps: list[Gap] = field(default_factory=list)
+    oracles: set[str] = field(default_factory=set)
 
     @property
     def conditional(self) -> bool:
@@ -164,6 +169,33 @@ class CompiledTheorem:
         end ``rpt.macros_eval`` should be empty.
         """
         return theory.check_proof(self.export(), rpt, no_gaps=not self.conditional)
+
+
+@dataclass
+class Resolver:
+    """A way to justify a step: ``by(name, facts...)``.
+
+    ``fn(compiler, st, claim, cited, facts)`` returns a proof term whose proposition is
+    ``claim`` or raises :class:`PyProofError`. ``cited`` are the facts named in ``by(...)``
+    (empty if none), ``facts`` everything in scope. An ``oracle`` resolver is trusted
+    beyond the kernel: its name is recorded in ``CompiledTheorem.oracles`` and it must be
+    named in the source, never chosen silently.
+    """
+    fn: Callable[..., ProofTerm]
+    oracle: bool = False
+
+
+#: Resolvers by the name written in ``by(...)``. Anything else is a library lemma.
+RESOLVERS: dict[str, Resolver] = {}
+
+
+def register_resolver(name: str, *, oracle: bool = False) -> Callable[[Callable[..., ProofTerm]],
+                                                                       Callable[..., ProofTerm]]:
+    """Register ``by(name)`` as a justification (plugin point; see :class:`Resolver`)."""
+    def deco(fn: Callable[..., ProofTerm]) -> Callable[..., ProofTerm]:
+        RESOLVERS[name] = Resolver(fn, oracle)
+        return fn
+    return deco
 
 
 @dataclass
@@ -236,6 +268,7 @@ class _Compiler:
         self.given_names: dict[str, int] = {}  # given(h=...) name -> index in givens
         self.steps = 0
         self.gaps: list[Gap] = []
+        self.oracles: set[str] = set()
 
     def loc(self, node: ast.AST | None) -> str:
         return f"{self.filename}:{getattr(node, 'lineno', '?')}"
@@ -515,7 +548,7 @@ class _Compiler:
         if name is None:
             raise PyProofError(f"{self.loc(st)}: expected a lemma name in by(...), "
                                f"got `{ast.unparse(e)}`")
-        if name in ORACLES:
+        if name in ORACLES and name not in RESOLVERS:
             raise PyProofError(f"{self.loc(st)}: oracle {name!r} is named explicitly but "
                                "oracle steps are not implemented in this prototype")
         try:
@@ -592,8 +625,15 @@ class _Compiler:
             raise PyProofError(f"{where}\n  none of the cited facts "
                                f"({', '.join(str(f.prop) for f in cited) or 'none'}) is the "
                                f"claim or a ∀ instance of it\n  facts in scope:\n{scope}")
-        if self.lemma_name(lemma_args[0]) == "auto":
-            return self.auto(st, claim, cited or facts, where, scope)
+        head = self.lemma_name(lemma_args[0])
+        if head in RESOLVERS:
+            res = RESOLVERS[head]
+            pt = res.fn(self, st, claim, cited, facts)
+            if pt.prop != claim:
+                raise PyProofError(f"{where}\n  {head} proved {pt.prop} instead")
+            if res.oracle:
+                self.oracles.add(head)
+            return pt
         lemma = self.lemma(st, lemma_args[0], where)
         facts = cited + [f for f in facts if all(f is not c for c in cited)]  # cited first
         th = theory.get_theorem(lemma)
@@ -614,35 +654,6 @@ class _Compiler:
             raise PyProofError(f"{where}\n  {lemma} gives {pt.prop} instead")
         return pt
 
-    def auto(self, st: ast.Assert, claim: Term, facts: list[ProofTerm], where: str,
-             scope: str) -> ProofTerm:
-        """``by(auto)``: HolPy's elementary solvers. Everything is expanded to primitive
-        kernel steps when checked, so none of this is an oracle.
-
-        Tried in order: propositional/condition solver (``auto.solve``) with the facts in
-        scope; for a nat equality, the ring normaliser (``nat_norm``).
-        """
-        errors = []
-        for name, run in (("auto.solve", lambda: auto.solve(claim, list(facts))),
-                          ("nat_norm", lambda: ProofTerm("nat_norm", args=claim))):
-            try:
-                pt = run()
-                # Macros evaluate trustingly when a proof term is built; expanding them to
-                # primitive steps now is what makes a wrong claim fail here, with a message.
-                pt.check(rpt=ProofReport())
-            except Exception as err:  # solvers signal failure in several ways
-                errors.append(f"{name}: {type(err).__name__} {err}".rstrip())
-                continue
-            if pt.prop == claim:
-                return pt
-        shown = [f"    - {f.prop}" for f in facts[:10]]
-        if len(facts) > 10:
-            shown.append(f"    (+{len(facts) - 10} more)")
-        tried = "\n".join(f"    {e}" for e in errors)
-        raise PyProofError(f"{where}\n  by(auto) could not close the claim; solvers tried:\n"
-                           f"{tried}\n  facts given to the solvers:\n"
-                           f"{chr(10).join(shown) or '    (none)'}")
-
     def find_premises(self, pats: list[Term], facts: list[ProofTerm], inst: Any,
                       depth: int, fail: dict[str, Any]) -> list[ProofTerm] | None:
         """Backtracking search: match each premise against some fact in scope.
@@ -662,6 +673,39 @@ class _Compiler:
         if depth > fail["depth"]:
             fail["depth"], fail["pat"] = depth, pats[0].subst(inst)
         return None
+
+
+@register_resolver("auto")
+def _resolve_auto(c: _Compiler, st: ast.Assert, claim: Term, cited: list[ProofTerm],
+                  facts: list[ProofTerm]) -> ProofTerm:
+    """``by(auto)``: HolPy's elementary solvers. Everything is expanded to primitive
+    kernel steps when checked, so none of this is an oracle.
+
+    Tried in order: propositional/condition solver (``auto.solve``) with the facts (the
+    cited ones if any, else all in scope); for a nat equality, the ring normaliser
+    (``nat_norm``).
+    """
+    given = cited or facts
+    errors = []
+    for name, run in (("auto.solve", lambda: auto.solve(claim, list(given))),
+                      ("nat_norm", lambda: ProofTerm("nat_norm", args=claim))):
+        try:
+            pt = run()
+            # Macros evaluate trustingly when a proof term is built; expanding them to
+            # primitive steps now is what makes a wrong claim fail here, with a message.
+            pt.check(rpt=ProofReport())
+        except Exception as err:  # solvers signal failure in several ways
+            errors.append(f"{name}: {type(err).__name__} {err}".rstrip())
+            continue
+        if pt.prop == claim:
+            return pt
+    shown = [f"    - {f.prop}" for f in given[:10]]
+    if len(given) > 10:
+        shown.append(f"    (+{len(given) - 10} more)")
+    tried = "\n".join(f"    {e}" for e in errors)
+    raise PyProofError(f"{c.loc(st)}: cannot show `{ast.unparse(st.test)}`\n  by(auto) could "
+                       f"not close the claim; solvers tried:\n{tried}\n  facts given to "
+                       f"the solvers:\n{chr(10).join(shown) or '    (none)'}")
 
 
 def compile_source(text: str, *, name: str | None = None, filename: str = "<proof>",
@@ -711,7 +755,7 @@ def compile_source(text: str, *, name: str | None = None, filename: str = "<proo
     givens, goal, rest = c.statement()
     prop = Implies(*givens, goal)
     pt = c.run(givens, goal, rest)
-    return CompiledTheorem(fn.name, prop, pt, c.steps, c.gaps)
+    return CompiledTheorem(fn.name, prop, pt, c.steps, c.gaps, c.oracles)
 
 
 def compile_function(fn: Callable[..., Any], *, keep_going: bool = False,

@@ -5,6 +5,7 @@ from __future__ import annotations
 import unittest
 
 from holpy.kernel import theory
+from holpy.kernel.thm import Thm
 from holpy.logic import basic, context
 from holpy.logic.pyproof import PyProofError, compile_source
 from holpy.logic.pyproof_example import all_conj_distrib, all_conj_range, mult_2, resolution_left
@@ -72,6 +73,21 @@ class PyProofTest(unittest.TestCase):
             self.assertEqual(rpt.macros_eval, set(), ct.name)
             self.assertEqual(rpt.gaps, [], ct.name)
             self.assertNotIn("z3", {i.rule for i in ct.export().items}, ct.name)
+
+    def test_oracle_resolver_is_recorded_and_named(self) -> None:
+        from holpy.kernel.proofterm import ProofTerm
+        from holpy.logic.pyproof import RESOLVERS, register_resolver
+
+        @register_resolver("dummy_oracle", oracle=True)
+        def _dummy(c, st, claim, cited, facts):  # type: ignore[no-untyped-def]
+            return ProofTerm.sorry(Thm(claim, ()))
+        try:
+            ct = self.src("    given(A)\n    show(A)\n    assert A, by(dummy_oracle)\n")
+            self.assertEqual(ct.oracles, {"dummy_oracle"})
+            ok = self.src("    given(A)\n    show(A)\n    assert A\n")
+            self.assertEqual(ok.oracles, set())
+        finally:
+            del RESOLVERS["dummy_oracle"]
 
     def test_unknown_domain_lists_known(self) -> None:
         with self.assertRaises(PyProofError) as cm:
