@@ -49,8 +49,12 @@ class ModuleReport:
 def theorems_of(module: types.ModuleType | dict[str, Any]) -> list[Any]:
     """The ``@theorem`` objects of a module, in source order."""
     ns = vars(module) if isinstance(module, types.ModuleType) else module
-    found = [v for v in ns.values() if isinstance(v, LazyTheorem)]
-    return sorted(found, key=lambda t: t.fn.__code__.co_firstlineno)
+    seen: dict[tuple[str, int], LazyTheorem] = {}
+    for v in ns.values():  # one entry per proof, even if bound to several names or wrapped twice
+        if isinstance(v, LazyTheorem):
+            code = v.fn.__code__
+            seen.setdefault((code.co_filename, code.co_firstlineno), v)
+    return sorted(seen.values(), key=lambda t: t.fn.__code__.co_firstlineno)
 
 
 def report(module: types.ModuleType | dict[str, Any]) -> ModuleReport:

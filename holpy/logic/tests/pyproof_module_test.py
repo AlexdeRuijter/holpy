@@ -98,6 +98,14 @@ class UnprovedTest(unittest.TestCase):
         self.assertRegex(rep["with_todo"].gaps[0], r"^line \d+: todo$")
         self.assertIn("unproved    zero_right", str(rep))
 
+    def test_each_theorem_appears_once_in_the_report(self) -> None:
+        ns = dict(vars(sys.modules[__name__]))
+        ns["alias"] = zero_right  # bound under a second name
+        ns["again"] = theorem(theory="nat")(zero_right.fn)  # wrapped a second time
+        names = [i.name for i in report(ns).items]
+        self.assertEqual(len(names), len(set(names)))
+        self.assertEqual(names.count("zero_right"), 1)
+
 
 if __name__ == "__main__":
     unittest.main()
