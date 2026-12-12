@@ -14,6 +14,8 @@ from holpy.logic.pyproof import PyProofError, compile_module, compile_source, re
 from holpy.logic.tests import pyproof_fixture_bad as bad
 from holpy.logic.tests import pyproof_fixture_defs as defs
 from holpy.logic.tests import pyproof_fixture_gaps as gaps
+from holpy.logic.tests import pyproof_fixture_small as small
+from holpy.logic.tests import pyproof_fixture_sorts as sorts
 from holpy.syntax.settings import settings
 
 
@@ -50,9 +52,12 @@ class DefinitionTest(ModuleTestCase):
                           ("thm", "double_is_twice"), ("thm", "double_double")])
         refresh_paths()
         # load_theory trusts the file; recheck_theory has the kernel check every proof
-        self.assertEqual(recheck_theory("pp_defs"),
+        verdicts = recheck_theory("pp_defs")
+        self.assertEqual({k: v.status for k, v in verdicts.items()},
                          {"double_zero": "checked", "double_is_twice": "checked",
                           "double_double": "checked"})
+        # the verdict comes from the reloaded proof: no oracle, no trusted macro anywhere
+        self.assertFalse(any(v.trusted for v in verdicts.values()), verdicts)
 
     def test_saved_names_are_citable_as_L_name_after_loading(self) -> None:
         compile_module(defs, name="pp_defs").save(self.dir.name)
@@ -88,6 +93,16 @@ class DefinitionTest(ModuleTestCase):
         with self.assertRaises(PyProofError) as cm:
             mod.export(allow_unproved=True)
         self.assertIn("mult_comm", str(cm.exception))
+
+    def test_definition_with_sort_typed_parameter_and_result(self) -> None:
+        mod = compile_module(sorts, name="pp_sorts")
+        self.assertEqual([i.status for i in mod.items], ["defined", "proved"])
+        with mod.active():
+            self.assertEqual(str(mod["dup"].result.prop), "dup n xs = xs @ xs")
+        self.assertEqual(mod.check()["dup_is_append"].status, "checked")
+        mod.save(self.dir.name)
+        refresh_paths()
+        self.assertEqual(recheck_theory("pp_sorts")["dup_is_append"].status, "checked")
 
     def test_definition_outside_a_module_says_what_to_do(self) -> None:
         with self.assertRaises(PyProofError) as cm:
@@ -134,7 +149,7 @@ class GapRulesTest(ModuleTestCase):
             self.assertEqual(by_name[name]["num_gaps"], 0)
             self.assertTrue(by_name[name]["proof"])
         refresh_paths()
-        self.assertEqual(recheck_theory("pp_gaps"),
+        self.assertEqual({k: v.status for k, v in recheck_theory("pp_gaps").items()},
                          {"early_cites_late": "checked", "late_proved": "checked",
                           "target_only": "assumed", "with_sorry": "assumed",
                           "rests_only": "assumed"})
@@ -153,6 +168,100 @@ class GapRulesTest(ModuleTestCase):
     def dir_path(self):  # noqa: ANN201
         from pathlib import Path
         return Path(self.dir.name)
+
+
+class VerdictTest(ModuleTestCase):
+    """The trust verdict is computed from the exported, reloaded proof."""
+
+    def test_oracle_and_trusted_macro_in_a_reloaded_proof_are_found(self) -> None:
+        from holpy.logic.pyproof.module import _verdict_of_proof
+        mod = compile_module(small, name="pp_small")
+        it = mod["plus_zero"]
+        self.assertEqual(mod.check()["plus_zero"].trusted, False)
+        z3_proof = [{"id": "0", "th": "⊢ n + 0 = n", "rule": "z3", "args": "n + 0 = n",
+                     "prevs": []}]
+        with mod.active():
+            v = _verdict_of_proof("plus_zero", {"n": it.result.params[0].T}, z3_proof,
+                                  it.result.prop)
+        self.assertEqual((v.oracles, v.macros), (("z3",), ("z3",)))
+
+    def test_check_fails_when_the_export_uses_an_undeclared_oracle(self) -> None:
+        mod = compile_module(small, name="pp_small")
+        mod["plus_zero"].full["proof"] = [
+            {"id": "0", "th": "⊢ n + 0 = n", "rule": "z3", "args": "n + 0 = n", "prevs": []}]
+        with self.assertRaises(PyProofError) as cm:
+            mod.check()
+        self.assertIn("declares none", str(cm.exception))
+
+
+class MisstatementTest(ModuleTestCase):
+    """A proved theorem must say what the source says (statement round trip) and a changed
+    source must not stay proved (mutations)."""
+
+    def test_every_fixture_statement_survives_print_and_parse(self) -> None:
+        from holpy.kernel.proofterm import ProofTerm  # noqa: F401
+        from holpy.logic import context
+        from holpy.syntax import parser
+        from holpy.logic.tests import pyproof_module_test as module_test
+        checked = 0
+        for fixture in (defs, gaps, small, module_test):
+            mod = compile_module(fixture, name="pp_rt")
+            with mod.active():
+                for it in mod.items:
+                    if it.kind != "thm":
+                        continue
+                    stmt = it.statement
+                    with context.fresh_context(vars=stmt["vars"]):
+                        parsed = parser.parse_term(stmt["prop"])
+                    self.assertEqual(parsed, it.result.prop, it.name)
+                    checked += 1
+        self.assertGreaterEqual(checked, 15)
+
+    HEAD = "def f(n: nat):\n"
+
+    def status(self, body: str, theory: str = "nat", head: str = "def f(n: nat):\n") -> str:
+        try:
+            ct = compile_source(head + body, filename="m.py", theory_name=theory,
+                                keep_going=True)
+        except PyProofError:
+            return "error"
+        return ct.status
+
+    def test_chain_error_names_the_failing_link_and_what_was_tried(self) -> None:
+        ct = compile_source(self.HEAD + "    show(n + 0 + 0 == n)\n"
+                            "    assert n + 0 + 0 == n + 0 == n, by(L.add_0_right, L.mult_1_right)\n",
+                            filename="m.py", theory_name="nat", keep_going=True)
+        msg = ct.gaps[0].message
+        self.assertIn("failing link 2", msg)
+        self.assertIn("by(L.mult_1_right)", msg)
+
+    def test_control_is_proved(self) -> None:
+        self.assertEqual(self.status(
+            "    show(n * 1 + 0 == n)\n"
+            "    assert n * 1 + 0 == n * 1 == n, by(L.add_0_right, L.mult_1_right)\n"), "proved")
+
+    def test_mutating_a_lemma_name_is_not_proved(self) -> None:
+        for lemma in ("L.mult_1_left", "L.add_comm", "L.add_0_right_typo"):
+            body = ("    show(n * 1 + 0 == n)\n"
+                    f"    assert n * 1 + 0 == n * 1 == n, by({lemma}, L.mult_1_right)\n")
+            self.assertNotEqual(self.status(body), "proved", lemma)
+
+    def test_mutating_a_term_is_not_proved(self) -> None:
+        for claim in ("n * 1 + 1 == n", "n * 1 + 0 == n + 1", "n * 2 + 0 == n"):
+            body = (f"    show({claim})\n"
+                    f"    assert {claim.split('==')[0]}== n * 1 == n, "
+                    "by(L.add_0_right, L.mult_1_right)\n")
+            self.assertNotEqual(self.status(body), "proved", claim)
+
+    def test_mutating_a_hypothesis_is_not_proved(self) -> None:
+        head = "def f(A: bool, B: bool):\n"
+        ok = ("    given(A | B, ~A)\n    show(B)\n    if A:\n        assert B, by(L.negE_gen)\n"
+              "    if B:\n        assert B\n    assert B, by(L.disjE)\n")
+        self.assertEqual(self.status(ok, "logic_base", head), "proved")
+        for body in (ok.replace("given(A | B, ~A)", "given(A | B)"),      # dropped
+                     ok.replace("given(A | B, ~A)", "given(A | B, A)"),    # changed
+                     ok.replace("show(B)", "show(A)")):                     # wrong conclusion
+            self.assertNotEqual(self.status(body, "logic_base", head), "proved", body)
 
 
 if __name__ == "__main__":

@@ -83,15 +83,13 @@ class LazyDefinition:
         params: list[Var] = []
         for a in fn.args.args:
             T, spelled = c.type_of(a.annotation, a.arg)
-            if a.arg in c.param_sorts:
-                raise PyProofError(f"{filename}:{a.lineno}: parameter {a.arg!r} of a definition "
-                                   "cannot have a sort annotation yet")
             c.vars[a.arg] = Var(a.arg, T)
             params.append(c.vars[a.arg])
             types[a.arg] = spelled
         result, _ = c.type_of(fn.returns, "return")
         context.set_context(None, vars=types)
         c.ctx_types = types
+        c.declare_sorts()  # sort-typed parameters (and result): shapes read, operators usable
         value = c.term(ret)
         if value.get_type() != result:
             raise PyProofError(f"{filename}:{ret.lineno}: the body has type {value.get_type()} "

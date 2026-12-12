@@ -19,9 +19,9 @@ from typing import Any, Iterator
 from holpy.kernel import theory
 from holpy.kernel.proof import Proof
 from holpy.kernel.report import ProofReport
-from holpy.kernel.thm import Thm
 from holpy.logic import basic, context
 from holpy.logic.pyproof import session
+from holpy.proofs import levels
 from holpy.logic.pyproof.api import LazyTheorem
 from holpy.logic.pyproof.definitions import CompiledDefinition, LazyDefinition
 from holpy.logic.pyproof.errors import CompiledTheorem, PyProofError
@@ -95,15 +95,35 @@ class CompiledModule:
         finally:
             theory.thy = saved
 
-    def check(self) -> dict[str, Thm]:
-        """Have the kernel check every theorem of the module, in the module's theory.
-        Conditional theorems are checked with their gaps allowed."""
-        out: dict[str, Thm] = {}
+    def check(self) -> dict[str, "Verdict"]:
+        """Have the kernel check every proved theorem *as exported*: its JSON proof is parsed
+        back and checked in the module's theory, and the verdict (oracles, trusted macros)
+        is computed from that, then compared with this module's own report. Conditional
+        theorems are ``assumed``.
+
+        Raises
+        ------
+        PyProofError
+            If a proof does not check, proves another statement, or uses an oracle or
+            trusted macro that the report does not declare.
+        """
+        out: dict[str, Verdict] = {}
         with self.active():
             for it in self.items:
-                if isinstance(it.result, CompiledTheorem):
-                    th = it.result.check(ProofReport())
-                    out[it.name] = th
+                if not isinstance(it.result, CompiledTheorem):
+                    continue
+                ct = it.result
+                if ct.conditional:
+                    out[it.name] = Verdict("assumed")
+                    continue
+                v = _verdict_of_proof(it.name, {p.name: p.T for p in ct.params},
+                                      it.full["proof"], ct.prop)
+                if (v.oracles or v.macros) and not ct.oracles:
+                    raise PyProofError(
+                        f"{it.name}: the kernel found oracles {list(v.oracles)} / trusted "
+                        f"macros {list(v.macros)} in the exported proof, but the report "
+                        "declares none")
+                out[it.name] = v
         return out
 
     def unsaveable(self) -> list[str]:
@@ -246,12 +266,52 @@ def _report_of(mod: CompiledModule) -> ModuleReport:
     return ModuleReport(rows)
 
 
-def recheck_theory(name: str, *, username: str = "master") -> dict[str, str]:
+@dataclass(frozen=True)
+class Verdict:
+    """What the kernel says about one theorem of a saved theory.
+
+    ``status`` is ``"checked"`` (the proof was parsed back from the file and the kernel
+    accepted it with no gaps, proving exactly the stated proposition) or ``"assumed"``
+    (a statement without proof). ``oracles`` are the oracle rules (``levels.ORACLES``)
+    found in the proof; ``macros`` the macros the kernel evaluated instead of expanding.
+    A theorem is fully kernel-checked iff both are empty.
+    """
+    status: str
+    oracles: tuple[str, ...] = ()
+    macros: tuple[str, ...] = ()
+
+    @property
+    def trusted(self) -> bool:
+        return bool(self.oracles or self.macros)
+
+
+def _verdict_of_proof(name: str, vars_: dict[str, Any], proof: list[dict[str, Any]],
+                      prop: Any) -> Verdict:
+    """Parse ``proof`` (JSON lines) back, check it in the current theory, compare."""
+    with context.fresh_context(vars=vars_):
+        prf = Proof()
+        for line in proof:
+            prf.insert_item(parser.parse_proof_rule(line))
+    rpt = ProofReport()
+    try:
+        th = theory.check_proof(prf, rpt, no_gaps=True)
+    except Exception as err:
+        raise PyProofError(f"{name}: the proof does not check: "
+                           f"{type(err).__name__} {err}") from None
+    if th is None or th.prop != prop:
+        raise PyProofError(f"{name}: the proof proves {th}, not the stated {prop}")
+    found = sorted({rule for _, rule in levels.oracles(proof)})
+    return Verdict("checked", tuple(found), tuple(sorted(rpt.macros_eval)))
+
+
+def recheck_theory(name: str, *, username: str = "master") -> dict[str, Verdict]:
     """Load the saved theory ``name`` and have the kernel check every proof in it.
 
     ``basic.load_theory`` trusts the file; this re-derives each theorem with
     :func:`theory.check_proof` in the theory as it stood before that item. Returns
-    ``{theorem: "checked" | "assumed"}``; ``assumed`` is a statement without proof.
+    ``{theorem: Verdict}``: status ``checked`` or ``assumed`` (a statement without proof),
+    and the oracles and trusted macros found in the *reloaded* proof, so the verdict does
+    not depend on pyproof's own bookkeeping.
 
     Raises
     ------
@@ -267,23 +327,12 @@ def recheck_theory(name: str, *, username: str = "master") -> dict[str, str]:
             raise PyProofError(f"{name}: item {item.name!r} does not load: {item.error}")
         proof = getattr(item, "proof", None)
         if item.ty == "thm" and proof:
-            with context.fresh_context(vars=item.vars):
-                prf = Proof()
-                for line in proof:
-                    prf.insert_item(parser.parse_proof_rule(line))
-            try:
-                th = theory.check_proof(prf, ProofReport(), no_gaps=True)
-            except Exception as err:
-                raise PyProofError(f"{name}: the proof of {item.name!r} does not check: "
-                                   f"{type(err).__name__} {err}") from None
-            if th is None or th.prop != item.prop:
-                raise PyProofError(f"{name}: the proof of {item.name!r} proves {th}, "
-                                   f"not the stated {item.prop}")
-            status[item.name] = "checked"
+            status[item.name] = _verdict_of_proof(f"{name}: {item.name!r}", item.vars, proof,
+                                                  item.prop)
         elif item.ty in ("thm", "thm.ax"):
-            status[item.name] = "assumed"
+            status[item.name] = Verdict("assumed")
         theory.thy.unchecked_extend(item.get_extension())
     return status
 
 
-__all__ = ["CompiledModule", "ModuleItem", "compile_module", "items_of", "recheck_theory"]
+__all__ = ["CompiledModule", "ModuleItem", "Verdict", "compile_module", "items_of", "recheck_theory"]

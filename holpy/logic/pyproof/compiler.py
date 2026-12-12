@@ -24,6 +24,9 @@ from holpy.logic.pyproof.syntax import ORACLES
 from holpy.logic.pyproof.terms import _DUNDER, _Terms
 
 
+_SPELL = {"==": "=", "<": "<", "<=": "<="}
+
+
 class _Compiler(_Terms, _Discharge, _Rewriting):
     def __init__(self, tree: ast.FunctionDef, filename: str, keep_going: bool,
                  namespace: dict[str, Any] | None = None):
@@ -482,10 +485,18 @@ class _Compiler(_Terms, _Discharge, _Rewriting):
         for k, (lhs, rhs, op, rs) in enumerate(zip(terms, terms[1:], cmp.ops, reasons),
                                                start=1):
             lrel = _REL[type(op)]
-            if lrel == "==":
-                link = self.rewrite_link(st, lhs, rhs, rs, k, where)
-            else:
-                link = self.justify(st, self.relation(lrel, lhs, rhs), facts, rs)
+            try:
+                if lrel == "==":
+                    link = self.rewrite_link(st, lhs, rhs, rs, k, where)
+                else:
+                    link = self.justify(st, self.relation(lrel, lhs, rhs), facts, rs)
+            except PyProofError as err:  # name the link that failed and what was tried for it
+                text = str(err)
+                head = (f"{where}\n  failing link {k}: `{lhs} {_SPELL[lrel]} {rhs}` "
+                        f"with by({', '.join(ast.unparse(r) for r in rs)})")
+                detail = text.split("\n", 1)[1] if text.startswith(where) and "\n" in text \
+                    else text
+                raise PyProofError(f"{head}\n{detail}") from None
             pt, rel = (link, lrel) if pt is None else self.combine(pt, rel, link, lrel, k,
                                                                     where)
         assert pt is not None
