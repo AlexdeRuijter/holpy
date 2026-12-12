@@ -27,7 +27,7 @@ from holpy.logic.pyproof.definitions import CompiledDefinition, LazyDefinition
 from holpy.logic.pyproof.errors import CompiledTheorem, PyProofError
 from holpy.logic.pyproof.inherited import Inherited, inherited_of
 from holpy.logic.pyproof.provenance import source_dict
-from holpy.logic.pyproof.structures import Member, Structure, StructureItem
+from holpy.logic.pyproof.structures import Member, Structure, StructureItem, analyse
 from holpy.logic.pyproof.report import ItemReport, ModuleReport
 from holpy.server.items import export_term
 from holpy.syntax import parser, printer
@@ -48,10 +48,15 @@ def items_of(module: types.ModuleType | dict[str, Any]) -> list[Any]:
         if isinstance(v, (LazyTheorem, LazyDefinition)):
             code = v.fn.__code__
             seen.setdefault((code.co_filename, code.co_firstlineno), v)
-        elif (isinstance(v, type) and issubclass(v, Structure) and v is not Structure
-              and v.__module__ == here):
+        elif isinstance(v, type) and issubclass(v, Structure) and v is not Structure:
             seen.setdefault((v.__module__, hash(v)), StructureItem(v))
-    return sorted(seen.values(), key=_line)
+
+    def key(v: Any) -> tuple[int, int, str, int]:
+        if isinstance(v, StructureItem) and v.cls.__module__ != here:
+            # an imported structure comes first, ancestors before descendants
+            return (0, len(analyse(v.cls).ancestors()), v.cls.__module__, v.line)
+        return (1, 0, "", _line(v))
+    return sorted(seen.values(), key=key)
 
 
 @dataclass

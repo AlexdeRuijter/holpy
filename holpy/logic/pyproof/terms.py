@@ -467,8 +467,8 @@ class _Terms(_Sets, _Carriers):
                 return self.const_app(e, e.id, []), None
             if e.id not in self.vars:
                 raise PyProofError(
-                    f"{self.loc(e)}: unknown variable {e.id!r}; "
-                    f"declared: {', '.join(self.vars) or '(none)'}")
+                    f"{self.loc(e)}: {e.id!r} is neither a variable nor a constant of the "
+                    f"theory; variables in scope: {', '.join(self.vars) or '(none)'}")
             return self.vars[e.id], self.sorts_by_var.get(e.id)
         if isinstance(e, ast.Constant) and isinstance(e.value, bool):
             return (true if e.value else false), None
