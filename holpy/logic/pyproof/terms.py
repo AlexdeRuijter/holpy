@@ -458,6 +458,11 @@ class _Terms:
                 return And(l[1], r[1]), None
             if type(e.op) in _ARITH and l[1].get_type() == r[1].get_type():
                 return self.const_app(e, _ARITH[type(e.op)], [l[1], r[1]]), None
+            if type(e.op) in _ARITH:
+                raise PyProofError(
+                    f"{self.loc(e)}: type mismatch in `{ast.unparse(e)}`: "
+                    f"`{ast.unparse(e.left)}` has type {l[1].get_type()}, "
+                    f"`{ast.unparse(e.right)}` has type {r[1].get_type()}")
         if isinstance(e, ast.UnaryOp):
             o = self.operand(e.operand)
             if isinstance(e.op, ast.Invert):
@@ -482,6 +487,12 @@ class _Terms:
             l, r = self.operand(e.left), self.operand(e.comparators[0])
             self.check_literals(e, l, r)
             l, r = self.retype(l, r)
+            if l[1].get_type() != r[1].get_type() and not (
+                    l[2] is not None or r[2] is not None):
+                raise PyProofError(
+                    f"{self.loc(e)}: type mismatch in `{ast.unparse(e)}`: `{ast.unparse(e.left)}` "
+                    f"has type {l[1].get_type()}, `{ast.unparse(e.comparators[0])}` has type "
+                    f"{r[1].get_type()}")
             if isinstance(op, (ast.Eq, ast.NotEq)):
                 eq = Eq(l[1], r[1])
                 return (eq if isinstance(op, ast.Eq) else Not(eq)), None

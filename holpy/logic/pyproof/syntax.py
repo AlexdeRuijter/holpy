@@ -49,3 +49,5 @@ choose = _stub("choose")
 auto = _stub("auto")  # `by(auto)`: the elementary solvers; a name only for editors/linters
 
 inv = _stub("inv")  # `by(inv(xs))`: the invariant facts of a sorted value
+
+todo = _stub("todo")  # `by(todo)`: a deliberate gap; the theorem becomes conditional

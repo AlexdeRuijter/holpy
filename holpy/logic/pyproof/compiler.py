@@ -7,10 +7,11 @@ import difflib
 from typing import Any
 
 from holpy.kernel import theory
+from holpy.logic import context
 from holpy.kernel.proofterm import ProofTerm
 from holpy.kernel.report import ProofReport
 from holpy.kernel.type import BoolType
-from holpy.kernel.term import (Eq, Not, Or, SVar, Term, Var)
+from holpy.kernel.term import Eq, Implies, Not, Or, SVar, Term, Var
 from holpy.kernel.thm import Thm
 from holpy.logic import logic, matcher
 from holpy.logic.pyproof.classes import closure_lemmas, find_method, mro, pattern
@@ -41,6 +42,10 @@ class _Compiler(_Terms, _Discharge, _Rewriting):
         self.scope_facts: list[ProofTerm] = []  # facts visible to the current step
         self.param_sorts: dict[str, tuple[Any, list[ast.expr]]] = {}  # arg -> (sort, shape)
         self.sorts_by_var: dict[str, Any] = {}  # variable -> SortInst
+        self.theory_name: str | None = None  # set by compile_source
+        self.ctx_types: dict[str, Any] = {}
+        self.local_lemmas: dict[str, ProofTerm] = {}  # cited theorems of the module
+        self.cited: dict[str, Any] = {}  # name -> CompiledTheorem
         self.expanding: set[str] = set()  # declared functions being expanded
         self.uses: list[str] = []  # facts/lemmas the premise search used
         self.block_names: dict[str, ProofTerm] = {}  # names a block introduced
@@ -101,6 +106,13 @@ class _Compiler(_Terms, _Discharge, _Rewriting):
         return call is not None and call.func.id == fname  # type: ignore[union-attr]
 
     def run(self, givens: list[Term], goal: Term, rest: list[ast.stmt]) -> ProofTerm:
+        if (len(rest) == 1 and isinstance(rest[0], ast.Expr)
+                and isinstance(rest[0].value, ast.Constant) and rest[0].value.value is ...):
+            # a statement without proof: fully elaborated, one gap of kind "unproved"
+            prop = Implies(*givens, goal)
+            self.gaps.append(Gap(rest[0].lineno, prop, "statement without proof",
+                                 kind="unproved"))
+            return ProofTerm.sorry(Thm(prop))
         facts = [ProofTerm.assume(g) for g in givens]
         self.names = {n: facts[k] for n, k in self.given_names.items()}
         concl, _ = self.block(rest, facts, assumed=list(givens))
@@ -281,6 +293,9 @@ class _Compiler(_Terms, _Discharge, _Rewriting):
             claim = self.chain_claim(t)
         else:
             claim = self.term(t)
+        if self.is_todo(st):  # a deliberate gap, in every mode
+            self.gaps.append(Gap(st.lineno, claim, "by(todo)", kind="todo"))
+            return ProofTerm.sorry(Thm(claim, tuple(dict.fromkeys(assumed))))
         try:
             if isinstance(t, ast.Compare) and len(t.ops) > 1:
                 pt = self.chain(st, t)
@@ -297,6 +312,13 @@ class _Compiler(_Terms, _Discharge, _Rewriting):
             self.gaps.append(Gap(st.lineno, claim, str(err)))
             hyps = tuple(dict.fromkeys(assumed))
             return ProofTerm.sorry(Thm(claim, hyps))
+
+    @staticmethod
+    def is_todo(st: ast.Assert) -> bool:
+        m = st.msg
+        return (isinstance(m, ast.Call) and isinstance(m.func, ast.Name) and m.func.id == "by"
+                and len(m.args) == 1 and isinstance(m.args[0], ast.Name)
+                and m.args[0].id == "todo")
 
     def label(self, st: ast.Assert, pt: ProofTerm) -> None:
         """Register ``by(..., name="h")`` so later steps can cite the fact as ``h``."""
@@ -342,8 +364,41 @@ class _Compiler(_Terms, _Discharge, _Rewriting):
             return e.id
         return None
 
+    def theorem_pt(self, name: str) -> ProofTerm:
+        """A library theorem, or a cited theorem of this module (generalised over its
+        parameters)."""
+        return self.local_lemmas.get(name) or ProofTerm.theorem(name)
+
+    def cite(self, st: ast.stmt, name: str, lazy: Any, where: str) -> None:
+        """Make the module theorem ``name`` (a ``@theorem`` object) usable as a lemma."""
+        if name in self.local_lemmas:
+            return
+        if lazy.theory_name not in (None, self.theory_name):
+            raise PyProofError(f"{where}\n  {name} is stated in theory {lazy.theory_name!r}, "
+                               f"this proof is in {self.theory_name!r}")
+        try:
+            ct = lazy.compile(keep_going=self.keep_going)
+        except PyProofError as err:
+            raise PyProofError(f"{where}\n  the cited theorem {name} does not compile:\n"
+                               f"  {err}") from None
+        finally:  # compiling it reset the parsing context
+            context.set_context(self.theory_name, vars=self.ctx_types)
+        pt = ct.pt
+        for v in reversed(ct.params):
+            pt = pt.forall_intr(v)
+        self.local_lemmas[name] = pt
+        self.cited[name] = ct
+
     def lemma(self, st: ast.stmt, e: ast.expr, where: str) -> str:
         name = self.lemma_name(e)
+        if name in self.local_lemmas:
+            return name
+        if name is not None and self.namespace is not None:
+            obj = self.namespace.get(name)
+            from holpy.logic.pyproof.api import LazyTheorem  # circular at import time
+            if isinstance(obj, LazyTheorem):
+                self.cite(st, name, obj, where)
+                return name
         if name is None:
             raise PyProofError(f"{self.loc(st)}: expected a lemma name in by(...), "
                                f"got `{ast.unparse(e)}`")
@@ -391,7 +446,7 @@ class _Compiler(_Terms, _Discharge, _Rewriting):
         if lemma is None:
             raise PyProofError(f"{where}\n  link {k}: no transitivity lemma registered for "
                                f"`{rel1}` then `{rel2}` on {T}; see register_transitivity")
-        rule = as_rule(ProofTerm.theorem(lemma), curry=True)
+        rule = as_rule(self.theorem_pt(lemma), curry=True)
         try:
             if len(rule.pats) != 2:
                 raise ValueError(f"expected two premises, it has {len(rule.pats)}")
@@ -512,7 +567,7 @@ class _Compiler(_Terms, _Discharge, _Rewriting):
         lemma = self.lemma(st, lemma_args[0], where)
         facts = cited + [f for f in facts if all(f is not c for c in cited)]  # cited first
         for curry in (False, True):  # a conjunctive premise: as a fact, else as two premises
-            rule = as_rule(ProofTerm.theorem(lemma), curry)
+            rule = as_rule(self.theorem_pt(lemma), curry)
             try:
                 inst = matcher.first_order_match(rule.concl, claim)
             except matcher.MatchException:
@@ -532,7 +587,7 @@ class _Compiler(_Terms, _Discharge, _Rewriting):
             fail: dict[str, Any] = {"depth": -1, "pat": None}
             found = self.find_premises(rule.pats, [beta_pt(f) for f in facts], inst, 0, fail)
             if found is not None or not any(p.is_conj() for p in
-                                            as_rule(ProofTerm.theorem(lemma)).pats):
+                                            as_rule(self.theorem_pt(lemma)).pats):
                 break
         if found is None:
             raise PyProofError(f"{where}\n  tried {lemma}: {rule.pt.prop}\n  no fact in scope "

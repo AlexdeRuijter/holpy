@@ -8,6 +8,7 @@ import sys
 import textwrap
 from typing import Any, Callable
 
+from holpy.kernel import theory
 from holpy.kernel.term import (Implies, Var)
 from holpy.kernel.thm import Thm
 from holpy.kernel.type import Type
@@ -57,6 +58,7 @@ def compile_source(text: str, *, name: str | None = None, filename: str = "<proo
                            + (f" named {name!r}" if name else ""))
     fn = funcs[0]
     c = _Compiler(fn, filename, keep_going, namespace)
+    c.theory_name = theory_name
     if theory_name is not None:
         context.set_context(theory_name)  # type annotations are parsed against it
     types: dict[str, Type] = {}
@@ -67,13 +69,22 @@ def compile_source(text: str, *, name: str | None = None, filename: str = "<proo
     # set_context loads the theory; arithmetic terms are read by the HolPy parser, which
     # needs the declared variables in context.
     context.set_context(theory_name, vars=types)
+    c.ctx_types = types
     c.declare_sorts()
     for arg, sort in c.sorts_by_var.items():  # invariants of sort-typed parameters
         c.pre_givens.extend(inv for _, inv in c.invariants_of(sort.cls, c.vars[arg], sort.shape))
     givens, goal, rest = c.statement()
     prop = Implies(*givens, goal)
+    try:  # the statement must be well typed even when nothing is proved
+        theory.thy.check_term(prop)
+    except Exception as err:
+        raise PyProofError(f"{filename}:{fn.lineno}: the statement of {fn.name!r} is not "
+                           f"well typed: {type(err).__name__} {err}") from None
     pt = c.run(givens, goal, rest)
-    return CompiledTheorem(fn.name, prop, pt, c.steps, c.gaps, c.oracles, c.uses)
+    cites = list(c.cited)
+    rests = [n for n, ct in c.cited.items() if ct.conditional]
+    return CompiledTheorem(fn.name, prop, pt, c.steps, c.gaps, c.oracles, c.uses,
+                           [c.vars[a.arg] for a in fn.args.args], cites, rests)
 
 
 def compile_function(fn: Callable[..., Any], *, keep_going: bool = False,
@@ -93,10 +104,23 @@ class LazyTheorem:
         self.fn = fn
         self.theory_name = theory_name
         self.__name__ = fn.__name__
+        self._cache: dict[bool, CompiledTheorem] = {}
+        self._busy = False
 
     def compile(self, *, keep_going: bool = False) -> CompiledTheorem:
-        """Load the theory, compile (never executing the function)."""
-        return compile_function(self.fn, keep_going=keep_going, theory_name=self.theory_name)
+        """Load the theory, compile (never executing the function); cached."""
+        if keep_going not in self._cache:
+            if self._busy:
+                raise PyProofError(f"{self.__name__}: cyclic citation")
+            self._busy = True
+            try:
+                self._cache[keep_going] = compile_function(
+                    self.fn, keep_going=keep_going, theory_name=self.theory_name)
+            finally:
+                self._busy = False
+        if self.theory_name is not None:
+            context.set_context(self.theory_name)  # the result is checked in its theory
+        return self._cache[keep_going]
 
     def check(self, *, keep_going: bool = False) -> Thm:
         """Compile and have the kernel check the result."""
