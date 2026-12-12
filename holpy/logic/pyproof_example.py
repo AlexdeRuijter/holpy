@@ -11,7 +11,7 @@ from __future__ import annotations
 
 from typing import TypeVar
 
-from holpy.logic.pyproof import Fn, L, Pred, by, choose, given, implies, show, theorem
+from holpy.logic.pyproof import Fn, L, Pred, auto, by, choose, given, implies, show, theorem
 
 T = TypeVar("T")
 
@@ -65,7 +65,7 @@ def exists_mono(P: Pred[T], Q: Pred[T]):  # type: ignore[no-untyped-def,valid-ty
           hpq=all(implies(P(x), Q(x)) for x in T))  # noqa: F821
     show(any(Q(x) for x in T))  # noqa: F821
     k = choose(h)  # noqa: F821  # fresh k with P(k) as a fact for the rest of the block
-    assert Q(k), by(hpq)  # instance of a ∀ fact; its condition P(k) is a fact
+    assert Q(k), by(hpq)  # noqa: F821  # instance of a ∀ fact; its condition P(k) is a fact
     assert any(Q(x) for x in T), by(witness=k)  # noqa: F821
 
 
