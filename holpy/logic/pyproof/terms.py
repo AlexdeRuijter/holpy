@@ -405,7 +405,7 @@ class _Terms:
             if isinstance(f, ast.Name) and f.id not in self.vars:
                 if theory.thy.has_term_sig(f.id):
                     return self.const_app(e, f.id, self.args_of(f.id, e.args)), None
-            elif isinstance(f, (ast.Name, ast.Call)):  # variable or curried application
+            elif isinstance(f, (ast.Name, ast.Call, ast.BinOp, ast.Subscript)):  # variable, curried or computed head
                 head = self.term(f)
                 if head.get_type().is_fun():
                     return head(*[self.term(a) for a in e.args]), None
