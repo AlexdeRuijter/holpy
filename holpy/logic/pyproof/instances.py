@@ -129,10 +129,16 @@ def _closed(ct_pt: ProofTerm, params: list[Term]) -> ProofTerm:
 
 def _axiom_owner(info: Analysis, name: str) -> Analysis:
     S, _ = _struct(info)
+    return _axiom_owner_of(S, name, info, None)
+
+
+def _axiom_owner_of(S: Analysis, name: str, info: Analysis,
+                    fn: ast.FunctionDef | None) -> Analysis:
     owner = S.owner_of(name, "axiom")
     if owner is None:
-        raise PyProofError(f"{info.filename}:{info.cdef.lineno}: {info.name} proves "
-                           f"{name!r}, which is not an axiom of {S.name} or its ancestors")
+        line = fn.lineno if fn is not None else info.cdef.lineno
+        raise PyProofError(f"{info.filename}:{line}: {info.name} proves {name!r}, which is "
+                           f"not an axiom of {S.name} or its ancestors")
     return owner
 
 
@@ -266,6 +272,15 @@ def build_specialised(info: Analysis, A: Analysis, fn: ast.FunctionDef, keep_goi
         raise PyProofError(f"{info.filename}:{info.cdef.lineno}: {info.name}.{fn.name}: "
                            f"{info.name} itself was not proved (see its error)")
     values, tyinst = _values(info)
+    return _specialise(info, S, A, fn, values, tyinst)
+
+
+def _specialise(info: Analysis, S: Analysis, A: Analysis, fn: ast.FunctionDef,
+                values: dict[str, Term], tyinst: TyInst) -> Any:
+    """The theorem ``A_fn`` (about any ``A ops``) at ``values``, named ``<info>_<fn>``; the
+    premise comes from the theorem called ``info.name`` (``S values``)."""
+    s = session.ACTIVE
+    assert s is not None
     gen = s.by_name.get(f"{A.name}_{fn.name}")
     if gen is None or not hasattr(gen, "params"):
         raise PyProofError(f"{info.filename}:{info.cdef.lineno}: {info.name}.{fn.name}: the "

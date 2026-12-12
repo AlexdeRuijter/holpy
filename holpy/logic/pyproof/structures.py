@@ -69,6 +69,11 @@ class _Placeholder:
     def __repr__(self) -> str:
         return f"<HolPy name {self.name}>"
 
+    def __getattr__(self, attr: str) -> "_Placeholder":  # `of.le`
+        if attr.startswith("__"):
+            raise AttributeError(attr)
+        return _Placeholder(f"{self.name}.{attr}")
+
 
 class _Namespace(dict):  # type: ignore[type-arg]
     """Class-body namespace in which an unknown name is a placeholder instead of a
@@ -131,6 +136,8 @@ class Analysis:
     own_theorems: list[ast.FunctionDef] = field(default_factory=list)
     dunders: dict[str, str] = field(default_factory=dict)  # dunder -> op or definition name
     assigns: dict[str, ast.expr] = field(default_factory=dict)  # instance: op name -> value
+    of_info: "Analysis | None" = None  # derived instance: the structure it derives from ...
+    of_args: list[ast.expr] = field(default_factory=list)  # ... and its type arguments
 
     # inherited views -------------------------------------------------------------------
     def all_ops(self) -> list[OpDecl]:
@@ -260,7 +267,24 @@ def analyse(cls: type) -> Analysis:
         tyvars = names
     else:
         kind = "structure"
-    info = Analysis(cls, cdef.name, cdef, filename, ns, kind, tyvars, parents, parent_args)
+    of_kw = next((k.value for k in cdef.keywords if k.arg == "of"), None)
+    of_info: Analysis | None = None
+    of_args: list[ast.expr] = []
+    if of_kw is not None:
+        head = of_kw.value if isinstance(of_kw, ast.Subscript) else of_kw
+        obj = ns.get(head.id) if isinstance(head, ast.Name) else None
+        if not (isinstance(obj, type) and issubclass(obj, Structure)):
+            raise PyProofError(f"{filename}:{of_kw.lineno}: of={ast.unparse(of_kw)}: write "
+                               "of=<Structure>[T] (a derived instance) or of=<instance> "
+                               "(applying a derived instance)")
+        of_info = analyse(obj)
+        if isinstance(of_kw, ast.Subscript):
+            of_args = [*of_kw.slice.elts] if isinstance(of_kw.slice, ast.Tuple) else [of_kw.slice]
+            kind = "derived"
+        else:
+            kind = "applied"
+    info = Analysis(cls, cdef.name, cdef, filename, ns, kind, tyvars, parents, parent_args,
+                    of_info=of_info, of_args=of_args)
     for st in cdef.body:
         if isinstance(st, ast.AnnAssign) and isinstance(st.target, ast.Name):
             info.own_ops.append(OpDecl(st.target.id, st.annotation, cdef.name))
@@ -287,7 +311,8 @@ def analyse(cls: type) -> Analysis:
                     f"{filename}:{st.lineno}: in {cdef.name}, `def {st.name}` is none of: an "
                     "operation (body `...`, annotated), an axiom (show(...) then `...`), a "
                     "definition (`return <term>`) or a @theorem")
-        elif isinstance(st, ast.Expr) and isinstance(st.value, ast.Constant):
+        elif isinstance(st, ast.Pass) or (isinstance(st, ast.Expr)
+                                          and isinstance(st.value, ast.Constant)):
             continue  # docstring
         else:
             raise PyProofError(f"{filename}:{st.lineno}: unsupported statement in structure "
@@ -615,6 +640,9 @@ class StructureItem:
         if info.kind == "instance":
             from holpy.logic.pyproof.instances import instance_members
             return instance_members(info)
+        if info.kind in ("derived", "applied"):
+            from holpy.logic.pyproof.derived import derived_members
+            return derived_members(info)
         return members_of(info)
 
 

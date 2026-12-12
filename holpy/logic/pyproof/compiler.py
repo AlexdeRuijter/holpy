@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import ast
+import copy
 import difflib
 from typing import Any
 
@@ -589,7 +590,12 @@ class _Compiler(_Terms, _Discharge, _Rewriting):
             n_eq += 1
         if n_eq and claim.is_equals() and n_eq == len(lemma_args) and not cited:
             eqs = [self.reason_pt(st, e, where) for e in lemma_args]
-            return self.rewrite_with(claim.arg1, claim.arg, eqs, where, "the claim")
+            try:
+                return self.rewrite_with(claim.arg1, claim.arg, eqs, where, "the claim")
+            except PyProofError:
+                if len(lemma_args) != 1 or eqs[0][1].prop.arg1.get_type() != BoolType:
+                    raise
+                n_eq = 0  # a single iff (a definition) may instead be used on the claim itself
         if n_eq:
             rest = lemma_args[n_eq:] + [a for a in by_args if a not in lemma_args]
             return self.close_rewritten(st, claim, facts, lemma_args[:n_eq], rest, where)
@@ -736,6 +742,16 @@ class _Compiler(_Terms, _Discharge, _Rewriting):
             except matcher.MatchException:
                 continue
             need = beta(other.subst(inst))
+            if need.get_svars():  # operands the claim does not fix: bind them from the facts
+                for f in facts:
+                    try:
+                        inst2 = matcher.first_order_match(need, f.prop, copy.deepcopy(inst))
+                    except matcher.MatchException:
+                        continue
+                    inst = inst2
+                    need = beta(other.subst(inst))
+                    if not need.get_svars():
+                        break
             if need.get_svars() or any(v.name not in inst for v in rule.bound):
                 continue
             src = self.discharge(need, list(facts), DEPTH, [])
