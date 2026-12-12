@@ -268,6 +268,18 @@ class PyProofTest(unittest.TestCase):
         self.assertIn("differs only in quantifier order", plain(cm.exception))
         self.assertIn("product(D, E)", plain(cm.exception))
 
+    def test_for_block_exports_every_claim(self) -> None:
+        ct = compile_source(
+            "def f(P: Pred[nat], Q: Pred[nat], n: nat):\n"
+            "    given(h=all(P(i) & Q(i) for i in range(n)))\n"
+            "    show(all(P(i) for i in range(n)))\n"
+            "    for i in range(n):\n"
+            "        assert P(i) & Q(i), by(h)\n"
+            "        assert P(i), by(L.conjD1)\n"
+            "        assert Q(i), by(L.conjD2, name=\"q\")\n"
+            "    assert all(P(i) for i in range(n))\n", filename="t.py", theory_name="nat")
+        self.assertEqual(ct.check().hyps, ())
+
     def test_rule_form_strips_forall_and_curries_conjunctions(self) -> None:
         from holpy.kernel.proofterm import ProofTerm
         from holpy.logic import matcher

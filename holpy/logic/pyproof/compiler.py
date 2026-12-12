@@ -37,6 +37,7 @@ class _Compiler(_Terms):
         self.scope_facts: list[ProofTerm] = []  # facts visible to the current step
         self.param_sorts: dict[str, tuple[Any, list[ast.expr]]] = {}  # arg -> (sort, shape)
         self.sorts_by_var: dict[str, Any] = {}  # variable -> SortInst
+        self.block_names: dict[str, ProofTerm] = {}  # names a block introduced
         self.pre_givens: list[Term] = []  # invariants of sort-typed parameters
 
     def statement(self) -> tuple[list[Term], Term, list[ast.stmt]]:
@@ -127,8 +128,9 @@ class _Compiler(_Terms):
                 saved = {x.name: self.vars.get(x.name) for x in xs}
                 self.vars.update({x.name: x for x in xs})
                 try:
-                    inner, _ = self.block(st.body, facts + [ProofTerm.assume(b) for b in bounds],
-                                          assumed + bounds)
+                    base = facts + [ProofTerm.assume(b) for b in bounds]
+                    inner, inner_facts = self.block(st.body, base, assumed + bounds)
+                    inner_names = self.block_names
                 finally:
                     for name, old in saved.items():
                         if old is None:
@@ -138,12 +140,18 @@ class _Compiler(_Terms):
                 if inner is None:
                     raise PyProofError(f"{self.loc(st)}: `for` block establishes nothing; end "
                                        "it with an assert")
-                for b in reversed(bounds):
-                    inner = inner.implies_intr(b)
-                last = inner
-                for x in reversed(xs):
-                    last = last.forall_intr(x)
-                facts.append(last)
+                # every claim of the body is exported, generalised; names are kept
+                renamed = {id(pt): n for n, pt in inner_names.items()}
+                for g0 in inner_facts[len(base):]:
+                    g = g0
+                    for b in reversed(bounds):
+                        g = g.implies_intr(b)
+                    for x in reversed(xs):
+                        g = g.forall_intr(x)
+                    facts.append(g)
+                    last = g
+                    if id(g0) in renamed:
+                        self.names[renamed[id(g0)]] = g
             elif isinstance(st, ast.If) and st.orelse:
                 last = self.cases(st, facts, assumed)
                 facts.append(last)
@@ -166,6 +174,8 @@ class _Compiler(_Terms):
             else:
                 raise PyProofError(f"{self.loc(st)}: unsupported statement "
                                    f"`{ast.unparse(st).splitlines()[0]}`")
+        self.block_names = {n: pt for n, pt in self.names.items()
+                            if outer_names.get(n) is not pt}
         self.names = outer_names
         return last, facts
 
