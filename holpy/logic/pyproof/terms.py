@@ -311,6 +311,25 @@ class _Terms:
                         f"of {T} is written `{name}` ({term}); there are no integer literals "
                         f"on {T}")
 
+    @staticmethod
+    def is_lit(e: ast.expr) -> bool:
+        return (isinstance(e, ast.Constant) and isinstance(e.value, int)
+                and not isinstance(e.value, bool))
+
+    def retype(self, l: Operand, r: Operand) -> tuple[Operand, Operand]:
+        """An integer literal takes the type of the term it is combined or compared with."""
+        for i, (a, b) in enumerate(((l, r), (r, l))):
+            if (self.is_lit(a[0]) and b[2] is None
+                    and a[1].get_type() != b[1].get_type()):
+                try:
+                    T = b[1].get_type()
+                    t = parser.parse_term(f"({a[0].value}::{T})")  # type: ignore[attr-defined]
+                except Exception:
+                    continue
+                a = (a[0], t, a[2])
+                return (a, r) if i == 0 else (l, a)
+        return l, r
+
     def aggregate(self, e: ast.Call, name: str) -> Term | None:
         """``max(f for k in range(n))`` through :data:`AGGREGATES`."""
         gen = e.args[0]
@@ -339,8 +358,15 @@ class _Terms:
         out = []
         for a in args:
             want = T.domain_type() if T.is_fun() else None
-            out.append(self.lambda_term(a, want) if isinstance(a, ast.Lambda)
-                       else self.term(a))
+            if isinstance(a, ast.Lambda):
+                out.append(self.lambda_term(a, want))
+            elif self.is_lit(a) and want is not None and want != NatType and not want.is_fun():
+                try:  # a literal takes the type the constant expects
+                    out.append(parser.parse_term(f"({a.value}::{want})"))  # type: ignore[attr-defined]
+                except Exception:
+                    out.append(self.term(a))
+            else:
+                out.append(self.term(a))
             T = T.range_type() if T.is_fun() else T
         return out
 
@@ -420,6 +446,7 @@ class _Terms:
         if isinstance(e, ast.BinOp) and type(e.op) in _DUNDER:
             l, r = self.operand(e.left), self.operand(e.right)
             self.check_literals(e, l, r)
+            l, r = self.retype(l, r)
             op = _DUNDER[type(e.op)]
             if l[2] is not None:
                 return self.dispatch(e, op, [l, r])
@@ -454,6 +481,7 @@ class _Terms:
             op = e.ops[0]
             l, r = self.operand(e.left), self.operand(e.comparators[0])
             self.check_literals(e, l, r)
+            l, r = self.retype(l, r)
             if isinstance(op, (ast.Eq, ast.NotEq)):
                 eq = Eq(l[1], r[1])
                 return (eq if isinstance(op, ast.Eq) else Not(eq)), None
@@ -521,7 +549,17 @@ class _Terms:
         if len(ops) != len(cmp.ops):
             raise PyProofError(f"{self.loc(cmp)}: chains may use only ==, <, <=")
         rel = "<" if "<" in ops else "<=" if "<=" in ops else "=="
-        return self.relation(rel, self.term(cmp.left), self.term(cmp.comparators[-1]))
+        ts = self.chain_terms(cmp)
+        return self.relation(rel, ts[0], ts[-1])
+
+    def chain_terms(self, cmp: ast.Compare) -> list[Term]:
+        """The terms of a chain, literals typed from a neighbour."""
+        exprs = [cmp.left, *cmp.comparators]
+        ops = [self.operand(x) for x in exprs]
+        for _ in range(2):  # a literal next to a literal next to a typed term
+            for i in range(len(ops) - 1):
+                ops[i], ops[i + 1] = self.retype(ops[i], ops[i + 1])
+        return [o[1] for o in ops]
 
     @staticmethod
     def relation(rel: str, l: Term, r: Term) -> Term:

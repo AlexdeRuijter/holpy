@@ -8,7 +8,8 @@ from typing import TypeVar
 from holpy.kernel import theory
 from holpy.kernel.thm import Thm
 from holpy.logic import basic, context
-from holpy.logic.pyproof import RESOLVERS, PyProofError, compile_source, equal_up_to_tyvars
+from holpy.logic.pyproof import (RESOLVERS, PyProofError, compile_source, equal_up_to_tyvars,
+                                 register_resolver)
 from holpy.logic.pyproof_example import (all_conj_distrib, all_conj_range, cases_example,
                                          exists_mono, mult_2, resolution_left)
 
@@ -341,6 +342,53 @@ class PyProofTest(unittest.TestCase):
             compile_source("def f(x: S):\n    show(x == x)\n    assert x == x, by(auto)\n",
                            filename="t.py", theory_name="real", namespace={})
         self.assertIn('S = TypeVar("S")', str(cm.exception))
+
+    def test_integer_literals_take_the_type_of_their_neighbour(self) -> None:
+        basic.load_theory("real")
+        ct = compile_source(
+            "def f(u: Fn[nat, real], v: Fn[nat, real], x: real):\n"
+            "    given(h=2 * x <= x + x, k=0 <= u(0) * v(1) - u(1) * v(0))\n"
+            "    show(2 * x <= x + x)\n    assert 2 * x <= x + x\n", filename="t.py",
+            theory_name="real")
+        self.assertEqual(ct.check().hyps, ())
+        types = {str(v.T) for v in ct.prop.get_vars()}
+        self.assertEqual(types, {"real", "nat => real"})
+        ct = compile_source(
+            "def f(u: Fn[nat, real], v: Fn[nat, real]):\n"
+            "    show(0 <= (u(0) * v(1) - u(1) * v(0)) * (u(0) * v(1) - u(1) * v(0)))\n"
+            "    assert 0 <= (u(0) * v(1) - u(1) * v(0)) * (u(0) * v(1) - u(1) * v(0)), "
+            "by(L.real_le_square)\n", filename="t.py", theory_name="real")
+        self.assertEqual(ct.check().hyps, ())
+        self.assertIn("u 0", str(ct.prop))  # the index stays a nat
+
+    def test_cauchy_schwarz_with_a_named_oracle_and_two_spellings(self) -> None:
+        from holpy.logic import auto as hauto
+        basic.load_theory("real")
+
+        @register_resolver("real_arith_test", oracle=True)
+        def _arith(c, st, claim, cited, facts):  # type: ignore[no-untyped-def]
+            return hauto.auto_solve(claim)
+        X = "(u(0) * u(0) + u(1) * u(1)) * (v(0) * v(0) + v(1) * v(1))"
+        Y = "(u(0) * v(0) + u(1) * v(1)) * (u(0) * v(0) + u(1) * v(1))"
+        C = "(u(0) * v(1) - u(1) * v(0)) * (u(0) * v(1) - u(1) * v(0))"
+        head = (f"def f(u: Fn[nat, real], v: Fn[nat, real]):\n    show({Y} <= {X})\n"
+                f"    assert {C} == {X} - {Y}, by(real_arith_test, name=\"lagrange\")\n")
+        tail = f"    assert {Y} <= {X}, by(L.real_sub_le)\n"  # an iff lemma, used one way
+        try:
+            for mid in (f"    assert 0 <= {X} - {Y}, by(lagrange, L.real_le_square)\n",
+                        f"    assert 0 <= {C} == {X} - {Y}, by(L.real_le_square, lagrange)\n"):
+                ct = compile_source(head + mid + tail, filename="t.py", theory_name="real")
+                self.assertEqual(ct.oracles, {"real_arith_test"})
+                ct.check()
+        finally:
+            RESOLVERS.pop("real_arith_test", None)
+
+    def test_instantiating_a_forall_fact_is_recorded(self) -> None:
+        ct = compile_source(
+            "def f(P: Pred[nat], n: nat):\n    given(h=all(P(i) for i in range(n)))\n"
+            "    show(all(P(i) for i in range(n)))\n    for i in range(n):\n"
+            "        assert P(i), by(h)\n", filename="t.py", theory_name="nat")
+        self.assertTrue(any(u.startswith("P i by fact") for u in ct.uses))
 
     def test_rule_form_strips_forall_and_curries_conjunctions(self) -> None:
         from holpy.kernel.proofterm import ProofTerm

@@ -9,6 +9,7 @@ from typing import Any
 from holpy.kernel import theory
 from holpy.kernel.proofterm import ProofTerm
 from holpy.kernel.report import ProofReport
+from holpy.kernel.type import BoolType
 from holpy.kernel.term import (Eq, Not, Or, SVar, Term, Var)
 from holpy.kernel.thm import Thm
 from holpy.logic import logic, matcher
@@ -413,7 +414,7 @@ class _Compiler(_Terms, _Discharge, _Rewriting):
         """
         where = f"{self.loc(st)}: cannot show `{ast.unparse(st.test)}`"
         self.chain_claim(cmp)  # validates the operators
-        terms = [self.term(x) for x in [cmp.left, *cmp.comparators]]
+        terms = self.chain_terms(cmp)
         reasons = self.reasons(st)
         if len(reasons) != len(terms) - 1:
             raise PyProofError(f"{where}\n  {len(terms) - 1} links but {len(reasons)} reasons "
@@ -492,6 +493,8 @@ class _Compiler(_Terms, _Discharge, _Rewriting):
             for f in cited:
                 got = f if f.prop == claim else self.instantiate(f, claim, facts)
                 if got is not None:
+                    if got is not f:
+                        self.uses.append(f"{claim} by fact {f.prop}")
                     return got
             raise PyProofError(f"{where}\n  none of the cited facts "
                                f"({', '.join(str(f.prop) for f in cited) or 'none'}) is the "
@@ -513,6 +516,17 @@ class _Compiler(_Terms, _Discharge, _Rewriting):
             try:
                 inst = matcher.first_order_match(rule.concl, claim)
             except matcher.MatchException:
+                via = self.use_iff(rule, claim, facts)
+                if via is not None:
+                    return via
+                eqs = [(str(f.prop), f) for f in cited if f.prop.is_equals()]
+                if eqs and not lemma_args[1:]:  # by(eq_fact, L.x): rewrite the claim, then L.x
+                    try:
+                        link = self.rewrite_with(claim, None, eqs, where, "rewriting the claim")
+                        inner = self.justify(st, link.prop.arg, facts, [lemma_args[0]])
+                        return link.symmetric().equal_elim(inner)
+                    except PyProofError:
+                        pass
                 raise PyProofError(f"{where}\n  tried {lemma}: {rule.pt.prop}\n  its conclusion "
                                    f"{rule.concl} does not match the claim {claim}") from None
             fail: dict[str, Any] = {"depth": -1, "pat": None}
@@ -557,6 +571,27 @@ class _Compiler(_Terms, _Discharge, _Rewriting):
         except Exception:
             pass
         return ""
+
+    def use_iff(self, rule: Any, claim: Term, facts: list[ProofTerm]) -> ProofTerm | None:
+        """A lemma ``A ⟷ B`` (no premises) proves ``B`` from the fact ``A`` and vice versa."""
+        if not (rule.concl.is_equals() and not rule.pats
+                and rule.concl.arg1.get_type() == BoolType):
+            return None
+        for flip, side, other in ((False, rule.concl.arg, rule.concl.arg1),
+                                  (True, rule.concl.arg1, rule.concl.arg)):
+            try:
+                inst = matcher.first_order_match(side, claim)
+            except matcher.MatchException:
+                continue
+            need = beta(other.subst(inst))
+            if need.get_svars() or any(v.name not in inst for v in rule.bound):
+                continue
+            src = self.discharge(need, list(facts), DEPTH, [])
+            if src is None:
+                continue
+            eq = beta_pt(rule.apply(inst, []))
+            return (eq.symmetric() if flip else eq).equal_elim(src)
+        return None
 
     def matches_claim(self, st: ast.stmt, e: ast.expr, claim: Term, where: str) -> bool:
         """Is ``e`` an equation lemma whose conclusion matches the claim itself?"""
