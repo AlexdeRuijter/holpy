@@ -331,7 +331,7 @@ class PyProofTest(unittest.TestCase):
         ct = compile_source("def f(x: real, u: Fn[nat, real]):\n    given(h=u(0) == x)\n"
                             "    show(u(0) == x)\n    assert u(0) == x\n", filename="t.py",
                             theory_name="real")
-        self.assertEqual({str(v.T) for v in ct.prop.get_vars()}, {"real", "nat => real"})
+        self.assertEqual({str(v.T).replace("⇒", "=>") for v in ct.prop.get_vars()}, {"real", "nat => real"})
         self.assertEqual(ct.check().hyps, ())
         with self.assertRaises(PyProofError) as cm:  # misspelt, and not a TypeVar
             compile_source("def f(x: raal):\n    show(x == x)\n    assert x == x, by(auto)\n",
@@ -351,7 +351,7 @@ class PyProofTest(unittest.TestCase):
             "    show(2 * x <= x + x)\n    assert 2 * x <= x + x\n", filename="t.py",
             theory_name="real")
         self.assertEqual(ct.check().hyps, ())
-        types = {str(v.T) for v in ct.prop.get_vars()}
+        types = {str(v.T).replace("⇒", "=>") for v in ct.prop.get_vars()}
         self.assertEqual(types, {"real", "nat => real"})
         ct = compile_source(
             "def f(u: Fn[nat, real], v: Fn[nat, real]):\n"
