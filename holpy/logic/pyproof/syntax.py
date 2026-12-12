@@ -1,0 +1,53 @@
+"""Names that exist only so proof sources import and lint cleanly; never executed."""
+
+from __future__ import annotations
+
+from typing import Any, Callable
+
+
+ORACLES = {"z3"}
+
+
+class _Lemmas:
+    """Lazy namespace: ``L.disjE`` is just the lemma name (the source is never run)."""
+
+    def __getattr__(self, name: str) -> str:
+        return name
+
+
+L = _Lemmas()
+lemmas = L
+
+
+def _stub(name: str) -> Callable[..., Any]:
+    def f(*args: Any, **kwargs: Any) -> Any:
+        raise RuntimeError(f"{name}(...) is proof syntax, not executable Python")
+    f.__name__ = name
+    return f
+
+given = _stub("given")
+show = _stub("show")
+by = _stub("by")
+implies = _stub("implies")
+
+
+class _TypeForm:
+    """``Pred[T]`` and ``Fn[T, U]`` in annotations; never evaluated by the compiler."""
+
+    def __init__(self, name: str):
+        self.name = name
+
+    def __getitem__(self, item: Any) -> Any:
+        return self
+
+
+#: ``Pred[T]`` is ``T ⇒ bool``; ``Fn[T, U, V]`` is ``T ⇒ U ⇒ V``.
+Pred = _TypeForm("Pred")
+Fn = _TypeForm("Fn")
+choose = _stub("choose")
+
+auto = _stub("auto")  # `by(auto)`: the elementary solvers; a name only for editors/linters
+
+inv = _stub("inv")  # `by(inv(xs))`: the invariant facts of a sorted value
+
+sorry = _stub("sorry")  # `by(sorry)`: a deliberate gap; the theorem becomes conditional

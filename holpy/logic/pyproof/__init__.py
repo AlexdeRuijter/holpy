@@ -1,0 +1,127 @@
+"""Plain-Python front end for HolPy proofs (prototype).
+
+A proof is written as an ordinary Python function whose source is read with
+:mod:`inspect` and parsed with :mod:`ast`. The function is **never executed**:
+the names ``given``, ``show``, ``by`` and ``implies`` below only exist so that
+editors and linters accept the source. The source compiles to a
+:class:`~holpy.kernel.proofterm.ProofTerm`, which the existing kernel checks
+(``theory.check_proof``) after export to the normal linear proof format.
+
+Supported subset::
+
+    @theorem(theory="logic_base")
+    def resolution_left(A: bool, B: bool):
+        given(A | B, ~A)          # hypotheses: leading statements, then one show
+        show(B)                   # the conclusion
+        if A:                     # hypothetical block: yields  A ⟶ <last claim>
+            assert B, by(L.negE_gen)
+        if B:
+            assert B              # no ``by``: the claim is a fact in scope
+        assert B, by(L.disjE)     # a library lemma, premises found among the facts
+
+    @theorem(theory="nat")
+    def mult_2(n: nat):
+        show(2 * n == n + n)
+        # chain: one reason per link, a link may rewrite with several lemmas in turn
+        assert 2 * n == (1 + 1) * n == n + n, by((L.bit0_def, L.nat_of_nat_def),
+                                                  (L.distrib_r, L.mult_1_left))
+
+Supported syntax
+================
+
+==============================  =====================================================
+``def f(A: bool, n: nat)``      variables; type ``bool``, ``nat``, a type variable ``T``
+                                (``T = TypeVar("T")``), ``Pred[T]`` (``T ⇒ bool``),
+                                ``Fn[T, U]`` (``T ⇒ U``); ``for x in T`` ranges over it
+``given(P, Q, h=R)``            hypotheses (leading statements); ``h=`` names one
+``show(P)``                     the conclusion; exactly one, after the ``given`` calls
+``assert P``                    ``P`` is a fact in scope
+``assert P, by(L.lemma)``       apply a library lemma; its premises are matched against
+                                the facts in scope (``L.`` is optional)
+``assert P, by(h, L.lemma)``    same, trying the cited facts ``h`` first
+``assert P, by(h)``             ``P`` is ``h`` or an instance of the ∀ fact ``h``
+``assert P, by(..., name="k")`` name the new fact ``k`` for later ``by(k)``
+``assert a == b <= c < d, by(r1, r2, r3)``  mixed chain, one reason per link. ``==``
+                                link: lemmas/equation facts rewriting in turn, ``(L.x, L.y)``;
+                                order link: ``by``-style arguments (lemma, cited facts,
+                                ``auto``). Joined by ``register_transitivity`` lemmas
+``if P:`` block                 hypothetical: adds the fact ``P ⟶ (last claim)``
+``if A: .. else: ..``         excluded middle on ``A``; both branches end with the same
+                                claim, which becomes a fact
+``if A: .. elif B: ..``         needs the fact ``A | B`` in scope (``disjE``); same rule
+``assert Ex, by(witness=t)``    ``Ex`` is ``any(P(x) for x in D)`` and ``P(t)`` is a fact
+``k = choose(h)``               ``h: any(P(x) ..)`` is a named fact: the rest of the block is
+                                proved for a fresh ``k`` with ``P(k)`` as a fact; its final
+                                claim may not mention ``k``
+``for x in nat:`` block         fresh ``x`` (also ``bool``, ``type(v)``, ``range(n)``):
+                                adds ``∀x. (last claim)``; ``range(n)`` assumes ``x < n``
+                                inside and gives ``∀x. x < n ⟶ (last claim)``
+``assert P, by(auto)``          HolPy's elementary solvers: propositional ``auto.solve`` with
+                                the facts in scope, then ``nat_norm`` for nat equalities;
+                                macros are expanded to kernel steps, not trusted
+``a < b``, ``a <= b``           order on any ordered type (``>``, ``>=`` too)
+``A | B``, ``A & B``, ``~A``    ∨, ∧, ¬
+``implies(A, B)``, ``a == b``   ⟶, =
+``all(P(x) for x in nat)``      ∀x. P x (``f(x)`` is application); ``any(...)`` is ∃
+``2 * n + 1`` (nat)             arithmetic, read by HolPy's term parser
+==============================  =====================================================
+
+New iteration domains register with :func:`register_domain` (see ``Domain``).
+New justifications (``by(name)``) register with :func:`register_resolver`; an oracle
+resolver is flagged and listed in ``CompiledTheorem.oracles``.
+
+Sorts (classes with shapes such as ``Seq[n]``, operator stubs, invariants and inheritance)
+are described in :mod:`holpy.logic.pyproof.classes`; sort-typed parameters add their
+invariants as hypotheses; cite them with ``by(inv(xs))`` (all along the MRO) or
+``by(inv(xs, Seq))``; ``by(inv(xs + ys))`` derives them for a compound value from a
+``@closure(L.lemma)`` declared on the operator.
+
+Statements without proofs and gaps: a body of ``...`` after ``given``/``show`` gives a
+type-checked statement with one gap of kind ``"unproved"``; ``assert P, by(sorry)`` is a
+deliberate gap in every mode (kind ``"sorry"``). Another theorem of the module is cited by
+its Python name, ``by(zero_right)``; a theorem that cites an unproved or conditional one is
+conditional and lists it in ``rests_on``. ``report(module)`` lists proved / conditional /
+unproved with their dependencies.
+
+Definitions and modules: ``@definition(theory="nat")`` on ``def double(n: nat) -> nat:
+return n + n`` adds a constant and the equation ``double_def`` (cited ``L.double_def``).
+``compile_module(module)`` compiles definitions and theorems in source order into one
+theory; ``.save(dir)`` writes a HolPy theory file (same names, so ``L.name`` works after
+loading it), refusing to write theorems with gaps as proved unless ``allow_unproved=True``
+(they become statements without proof). ``recheck_theory(name)`` loads a saved theory and
+has the kernel check every proof in it.
+
+Not supported yet: three-way ``elif``, inequality solving in ``by(auto)``,
+rewriting with conditional lemmas, oracle steps. Errors are reported as ``file:line``.
+
+Oracles are never used silently: ``by(z3)`` is reserved for a future named oracle
+step and currently raises a :class:`PyProofError`.
+"""
+
+from __future__ import annotations
+
+from holpy.logic.pyproof.api import LazyTheorem, compile_function, compile_source, theorem
+from holpy.logic.pyproof.classes import SORTS, Sort, SortInst, closure, sort_function
+from holpy.logic.pyproof.definitions import LazyDefinition, definition
+from holpy.logic.pyproof.discharge import SIDE_LEMMAS, register_side_condition
+from holpy.logic.pyproof.errors import CompiledTheorem, Gap, PyProofError
+from holpy.logic.pyproof.module import CompiledModule, Verdict, compile_module, recheck_theory
+from holpy.logic.pyproof.provenance import item_of, source_of
+from holpy.logic.pyproof.registries import (DOMAINS, RESOLVERS, TRANS, Domain, Resolver,
+                                            register_aggregate, register_domain,
+                                            register_resolver, register_transitivity,
+                                            register_unary, register_unit)
+from holpy.logic.pyproof.report import ItemReport, ModuleReport, report
+from holpy.logic.pyproof.resolvers import _resolve_auto  # noqa: F401  (registers by(auto))
+from holpy.logic.pyproof.tyvars import equal_up_to_tyvars, rename_tyvars
+from holpy.logic.pyproof.syntax import (L, auto, Fn, Pred, by, choose, given, implies, inv,
+                                        lemmas, show, sorry)
+
+__all__ = [
+    "DOMAINS", "RESOLVERS", "SIDE_LEMMAS", "SORTS", "TRANS", "CompiledTheorem", "Domain", "Fn", "Gap", "L",
+    "LazyTheorem", "Pred", "PyProofError", "Resolver", "Sort", "SortInst", "auto", "by",
+    "choose", "closure", "sort_function", "register_aggregate", "register_unary", "register_unit", "compile_function", "compile_source", "equal_up_to_tyvars", "given", "implies", "inv",
+    "lemmas", "register_domain", "register_resolver", "register_side_condition", "register_transitivity",
+    "rename_tyvars", "report", "definition", "LazyDefinition", "compile_module",
+    "CompiledModule", "Verdict", "item_of", "source_of", "recheck_theory", "ItemReport", "ModuleReport", "show", "theorem", "sorry",
+]

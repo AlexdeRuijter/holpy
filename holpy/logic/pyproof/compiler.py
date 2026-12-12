@@ -1,0 +1,842 @@
+"""The proof compiler: statements to proof terms."""
+
+from __future__ import annotations
+
+import ast
+import difflib
+from typing import Any
+
+from holpy.kernel import theory
+from holpy.kernel.proofterm import ProofTerm
+from holpy.kernel.report import ProofReport
+from holpy.kernel.type import BoolType
+from holpy.kernel.term import Eq, Implies, Not, Or, SVar, Term, Var
+from holpy.kernel.thm import Thm
+from holpy.logic import logic, matcher
+from holpy.logic.pyproof.classes import closure_lemmas, find_method, mro, pattern
+from holpy.logic.pyproof.discharge import DEPTH, _Discharge, _ground
+from holpy.logic.pyproof.errors import Gap, PyProofError
+from holpy.logic.pyproof.rules import as_rule, beta, beta_pt
+from holpy.logic.pyproof.rewriting import _Rewriting
+from holpy.logic.pyproof import session
+from holpy.logic.pyproof.registries import INTROS, RESOLVERS, TRANS, _REL
+from holpy.logic.pyproof.syntax import ORACLES
+from holpy.logic.pyproof.terms import _DUNDER, _Terms
+
+
+_SPELL = {"==": "=", "<": "<", "<=": "<="}
+
+
+class _Compiler(_Terms, _Discharge, _Rewriting):
+    def __init__(self, tree: ast.FunctionDef, filename: str, keep_going: bool,
+                 namespace: dict[str, Any] | None = None):
+        self.namespace = namespace  # where sort names in annotations are looked up
+        self.name = tree.name
+        self.tree = tree
+        self.filename = filename
+        self.keep_going = keep_going
+        self.vars: dict[str, Var] = {}
+        self.tyvars: set[str] = set()  # names used as type variables in annotations
+        self.names: dict[str, ProofTerm] = {}  # named facts in scope
+        self.given_names: dict[str, int] = {}  # given(h=...) name -> index in givens
+        self.steps = 0
+        self.gaps: list[Gap] = []
+        self.oracles: set[str] = set()
+        self.scope_facts: list[ProofTerm] = []  # facts visible to the current step
+        self.param_sorts: dict[str, tuple[Any, list[ast.expr]]] = {}  # arg -> (sort, shape)
+        self.sorts_by_var: dict[str, Any] = {}  # variable -> SortInst
+        self.theory_name: str | None = None  # set by compile_source
+        self.ctx_types: dict[str, Any] = {}
+        self.local_lemmas: dict[str, ProofTerm] = {}  # cited theorems of the module
+        self.cited: dict[str, Any] = {}  # name -> CompiledTheorem
+        self.expanding: set[str] = set()  # declared functions being expanded
+        self.uses: list[str] = []  # facts/lemmas the premise search used
+        self.block_names: dict[str, ProofTerm] = {}  # names a block introduced
+        self.pre_givens: list[Term] = []  # invariants of sort-typed parameters
+
+    def statement(self) -> tuple[list[Term], Term, list[ast.stmt]]:
+        """Leading ``given(...)``* then exactly one ``show(...)``; return the rest."""
+        body = list(self.tree.body)
+        if body and isinstance(body[0], ast.Expr) and isinstance(body[0].value, ast.Constant):
+            body = body[1:]  # docstring
+        givens: list[Term] = []
+        givens.extend(self.pre_givens)  # invariants of sort-typed parameters come first
+
+        def in_scope() -> None:  # facts visible while reading the next term
+            self.scope_facts = [ProofTerm.assume(g) for g in givens]
+
+        i = 0
+        while i < len(body) and self._is(body[i], "given"):
+            call = self._call(body[i])
+            assert call is not None
+            in_scope()
+            for a in call.args:
+                givens.append(self.no_open_empty(self.term(a), a))
+                in_scope()
+            for kw in call.keywords:
+                if kw.arg is None:
+                    raise PyProofError(f"{self.loc(call)}: given(**...) is not supported")
+                self.given_names[kw.arg] = len(givens)
+                givens.append(self.no_open_empty(self.term(kw.value), kw.value))
+                in_scope()
+            i += 1
+        if i >= len(body) or not self._is(body[i], "show"):
+            raise PyProofError(f"{self.loc(body[i] if i < len(body) else self.tree)}: "
+                               "expected `given(...)` statements followed by one `show(...)` "
+                               "at the start of the theorem")
+        call = self._call(body[i])
+        assert call is not None
+        if len(call.args) != 1:
+            raise PyProofError(f"{self.loc(call)}: show(...) takes one claim")
+        in_scope()
+        goal = self.no_open_empty(self.term(call.args[0]), call.args[0])
+        self.show_node = call.args[0]
+        rest = body[i + 1:]
+        for st in rest:
+            if self._is(st, "given") or self._is(st, "show"):
+                raise PyProofError(f"{self.loc(st)}: given/show are only allowed at the start "
+                                   "of the theorem")
+        return givens, goal, rest
+
+    @staticmethod
+    def _call(st: ast.stmt) -> ast.Call | None:
+        if (isinstance(st, ast.Expr) and isinstance(st.value, ast.Call)
+                and isinstance(st.value.func, ast.Name)):
+            return st.value
+        return None
+
+    def _is(self, st: ast.stmt, fname: str) -> bool:
+        call = self._call(st)
+        return call is not None and call.func.id == fname  # type: ignore[union-attr]
+
+    def run(self, givens: list[Term], goal: Term, rest: list[ast.stmt]) -> ProofTerm:
+        if (len(rest) == 1 and isinstance(rest[0], ast.Expr)
+                and isinstance(rest[0].value, ast.Constant) and rest[0].value.value is ...):
+            # a statement without proof: fully elaborated, one gap of kind "unproved"
+            prop = Implies(*givens, goal)
+            self.gaps.append(Gap(rest[0].lineno, prop, "statement without proof",
+                                 kind="unproved"))
+            return ProofTerm.sorry(Thm(prop))
+        facts = [ProofTerm.assume(g) for g in givens]
+        self.names = {n: facts[k] for n, k in self.given_names.items()}
+        concl, scope = self.block(rest, facts, assumed=list(givens))
+        if concl is not None and concl.prop != goal:  # the proved statement may be an intro away
+            closed, tried = self.intro(goal, scope)
+        else:
+            closed, tried = None, []
+        if closed is not None:
+            concl = closed
+        if concl is None or concl.prop != goal:
+            got = "nothing" if concl is None else str(concl.prop)
+            last = rest[-1] if rest else self.tree
+            src = ast.unparse(self.show_node) if getattr(self, "show_node", None) else str(goal)
+            raise PyProofError(f"{self.loc(last)}: theorem {self.name!r}: the proof ends "
+                               f"with {got}, but show({src}) claims {goal}"
+                               f" (kernel forms; the last statement is at line "
+                               f"{getattr(last, 'lineno', '?')})" + self.intro_note(tried)
+                               + (self.order_hint(goal, [concl]) if concl is not None else ""))
+        pt = concl
+        for g in reversed(givens):
+            pt = pt.implies_intr(g)
+        if pt.hyps:
+            raise PyProofError(
+                f"{self.loc(self.tree)}: theorem {self.name!r} depends on hypotheses that "
+                f"are not given(...): {', '.join(map(str, pt.hyps))}")
+        return pt
+
+    def block(self, body: list[ast.stmt], facts: list[ProofTerm], assumed: list[Term]
+              ) -> tuple[ProofTerm | None, list[ProofTerm]]:
+        """Run statements; return the last established fact and the facts in scope."""
+        facts = list(facts)
+        last: ProofTerm | None = None
+        outer_names = dict(self.names)  # names introduced in this block stay inside it
+        for idx, st in enumerate(body):
+            if isinstance(st, ast.For) and not st.orelse:
+                xs, bounds = self.fix_many(st.target, st.iter)
+                for x in xs:
+                    if any(h.occurs_var(x) for f in facts for h in f.hyps):
+                        raise PyProofError(f"{self.loc(st)}: variable {x.name!r} is already "
+                                           "free in a hypothesis in scope; pick a fresh name")
+                saved = {x.name: self.vars.get(x.name) for x in xs}
+                self.vars.update({x.name: x for x in xs})
+                try:
+                    base = facts + [ProofTerm.assume(b) for b in bounds]
+                    inner, inner_facts = self.block(st.body, base, assumed + bounds)
+                    inner_names = self.block_names
+                finally:
+                    for name, old in saved.items():
+                        if old is None:
+                            del self.vars[name]
+                        else:
+                            self.vars[name] = old
+                if inner is None:
+                    raise PyProofError(f"{self.loc(st)}: `for` block establishes nothing; end "
+                                       "it with an assert")
+                # every claim of the body is exported, generalised; names are kept
+                renamed = {id(pt): n for n, pt in inner_names.items()}
+                for g0 in inner_facts[len(base):]:
+                    g = g0
+                    for b in reversed(bounds):
+                        g = g.implies_intr(b)
+                    for x in reversed(xs):
+                        g = g.forall_intr(x)
+                    facts.append(g)
+                    last = g
+                    if id(g0) in renamed:
+                        self.names[renamed[id(g0)]] = g
+            elif isinstance(st, ast.If) and st.orelse:
+                last = self.cases(st, facts, assumed)
+                facts.append(last)
+            elif isinstance(st, ast.Assign):
+                last = self.choose(st, body[idx + 1:], facts, assumed)
+                facts.append(last)
+                break  # the rest of the block was the proof under the chosen witness
+            elif isinstance(st, ast.If) and not st.orelse:
+                P = self.term(st.test)
+                inner, _ = self.block(st.body, facts + [ProofTerm.assume(P)], assumed + [P])
+                if inner is None:
+                    raise PyProofError(f"{self.loc(st)}: `if {ast.unparse(st.test)}:` block "
+                                       "establishes nothing; end it with an assert")
+                last = inner.implies_intr(P)
+                facts.append(last)
+            elif isinstance(st, ast.Assert):
+                self.scope_facts = facts
+                last = self.step(st, facts, assumed)
+                facts.append(last)
+            else:
+                raise PyProofError(f"{self.loc(st)}: unsupported statement "
+                                   f"`{ast.unparse(st).splitlines()[0]}`")
+        self.block_names = {n: pt for n, pt in self.names.items()
+                            if outer_names.get(n) is not pt}
+        self.names = outer_names
+        return last, facts
+
+    def branch(self, st: ast.stmt, hyp: Term, body: list[ast.stmt], facts: list[ProofTerm],
+               assumed: list[Term]) -> ProofTerm:
+        inner, _ = self.block(body, facts + [ProofTerm.assume(hyp)], assumed + [hyp])
+        if inner is None:
+            raise PyProofError(f"{self.loc(st)}: the branch under {hyp} establishes nothing; "
+                               "end it with an assert")
+        return inner
+
+    def cases(self, st: ast.If, facts: list[ProofTerm], assumed: list[Term]) -> ProofTerm:
+        """``if A: .. else: ..`` (excluded middle on A) or ``if A: .. elif B: ..`` (needs
+        the fact ``A | B``). Every branch must end with the same claim."""
+        P = self.term(st.test)
+        if len(st.orelse) == 1 and isinstance(st.orelse[0], ast.If):
+            other = st.orelse[0]
+            if other.orelse:
+                raise PyProofError(f"{self.loc(other)}: only `if/elif` (two branches, from a "
+                                   "fact `A | B`) or `if/else` are supported")
+            Q = self.term(other.test)
+            disj = Or(P, Q)
+            fact = next((f for f in facts if f.prop == disj), None)
+            if fact is None:
+                scope = "\n".join(f"    - {f.prop}" for f in facts) or "    (none)"
+                raise PyProofError(f"{self.loc(st)}: `if/elif` needs the fact {disj} in scope"
+                                   f"\n  facts in scope:\n{scope}")
+            b1 = self.branch(st, P, st.body, facts, assumed)
+            b2 = self.branch(other, Q, other.body, facts, assumed)
+            thm, hyps = "disjE", (fact, P, Q)
+        else:
+            Q = Not(P)
+            b1 = self.branch(st, P, st.body, facts, assumed)
+            b2 = self.branch(st.orelse[0], Q, st.orelse, facts, assumed)
+            thm, hyps = "classical_cases", (None, P, Q)
+        if b1.prop != b2.prop:
+            raise PyProofError(f"{self.loc(st)}: the branches end with different claims: "
+                               f"{b1.prop} and {b2.prop}")
+        imps = (b1.implies_intr(hyps[1]), b2.implies_intr(hyps[2]))
+        return logic.apply_theorem(thm, *(imps if hyps[0] is None else (hyps[0], *imps)))
+
+    def choose(self, st: ast.Assign, rest: list[ast.stmt], facts: list[ProofTerm],
+               assumed: list[Term]) -> ProofTerm:
+        """``k = choose(h)`` for a fact ``h: ∃x. B x``: the rest of the block is proved
+        for a fresh ``k`` with ``B k`` as a fact, and must not mention ``k`` in its claim."""
+        v = st.value
+        if not (len(st.targets) == 1 and isinstance(st.targets[0], ast.Name)
+                and isinstance(v, ast.Call) and isinstance(v.func, ast.Name)
+                and v.func.id == "choose" and len(v.args) == 1
+                and isinstance(v.args[0], ast.Name) and v.args[0].id in self.names):
+            raise PyProofError(f"{self.loc(st)}: the only assignment is `k = choose(h)` for a "
+                               f"named fact h (named facts in scope: {sorted(self.names)})")
+        h = self.names[v.args[0].id]
+        if not h.prop.is_exists():
+            raise PyProofError(f"{self.loc(st)}: choose({v.args[0].id}): {h.prop} is not an "
+                               "existential")
+        k = Var(st.targets[0].id, h.prop.arg.var_T)
+        if any(t.occurs_var(k) for f in facts for t in f.hyps):
+            raise PyProofError(f"{self.loc(st)}: {k.name!r} is already free in a hypothesis "
+                               "in scope; pick a fresh name")
+        Bk = h.prop.arg.subst_bound(k)
+        saved = self.vars.get(k.name)
+        self.vars[k.name] = k
+        try:
+            inner, _ = self.block(rest, facts + [ProofTerm.assume(Bk)], assumed + [Bk])
+        finally:
+            if saved is None:
+                del self.vars[k.name]
+            else:
+                self.vars[k.name] = saved
+        if inner is None:
+            raise PyProofError(f"{self.loc(st)}: nothing is established after choose(...)")
+        if inner.prop.occurs_var(k):
+            raise PyProofError(f"{self.loc(st)}: the claim {inner.prop} mentions the chosen "
+                               f"{k.name!r}, which only exists inside the block")
+        second = inner.implies_intr(Bk).forall_intr(k)
+        return logic.apply_theorem("exE", h, second)
+
+    def exists_intro(self, st: ast.Assert, claim: Term, facts: list[ProofTerm],
+                     witness: ast.expr, where: str) -> ProofTerm:
+        """``by(witness=t)``: from the fact ``B t`` in scope, ``∃x. B x``."""
+        if not claim.is_exists():
+            raise PyProofError(f"{where}\n  witness=... needs an existential claim")
+        t = self.term(witness)
+        body = claim.arg.subst_bound(t)
+        for f in facts:
+            if f.prop == body:
+                return logic.apply_theorem("exI", f, concl=claim)
+        scope = "\n".join(f"    - {f.prop}" for f in facts) or "    (none)"
+        raise PyProofError(f"{where}\n  witness {t}: the fact {body} is not in scope\n"
+                           f"  facts in scope:\n{scope}")
+
+    def step(self, st: ast.Assert, facts: list[ProofTerm], assumed: list[Term]) -> ProofTerm:
+        self.steps += 1
+        t = st.test
+        if isinstance(t, ast.Compare) and len(t.ops) > 1:  # a R1 b R2 c claims a R c
+            claim = self.chain_claim(t)
+        else:
+            claim = self.no_open_empty(self.term(t), st)
+        if self.is_sorry(st):  # a deliberate gap, in every mode
+            self.gaps.append(Gap(st.lineno, claim, "by(sorry)", kind="sorry"))
+            return ProofTerm.sorry(Thm(claim, tuple(dict.fromkeys(assumed))))
+        try:
+            if isinstance(t, ast.Compare) and len(t.ops) > 1:
+                pt = self.chain(st, t)
+            else:
+                pt = self.justify(st, claim, facts)
+            self.label(st, pt)
+            return pt
+        except Exception as err:
+            if not isinstance(err, PyProofError):  # nothing from the kernel or a solver escapes
+                err = PyProofError(f"{self.loc(st)}: cannot show `{ast.unparse(st.test)}`\n"
+                                   f"  internal error: {type(err).__name__}: {err}")
+            if not self.keep_going:
+                raise err
+            self.gaps.append(Gap(st.lineno, claim, str(err)))
+            hyps = tuple(dict.fromkeys(assumed))
+            return ProofTerm.sorry(Thm(claim, hyps))
+
+    @staticmethod
+    def is_sorry(st: ast.Assert) -> bool:
+        m = st.msg
+        return (isinstance(m, ast.Call) and isinstance(m.func, ast.Name) and m.func.id == "by"
+                and len(m.args) == 1 and isinstance(m.args[0], ast.Name)
+                and m.args[0].id == "sorry")
+
+    def label(self, st: ast.Assert, pt: ProofTerm) -> None:
+        """Register ``by(..., name="h")`` so later steps can cite the fact as ``h``."""
+        msg = st.msg
+        if isinstance(msg, ast.Call):
+            for kw in msg.keywords:
+                if kw.arg == "name" and isinstance(kw.value, ast.Constant):
+                    self.names[str(kw.value.value)] = pt
+
+    def instantiate(self, f: ProofTerm, claim: Term, facts: list[ProofTerm]
+                    ) -> ProofTerm | None:
+        """Instantiate the ∀ fact ``f`` (any number of ``∀``, any number of conditions) to
+        get ``claim``: the bound variables are matched against the claim's conclusion, and
+        each condition ``B t`` must itself be a fact."""
+        if not f.prop.is_forall():
+            return None
+        body, svs = f.prop, []
+        while body.is_forall():
+            svs.append(SVar(body.arg.var_name, body.arg.var_T))
+            body = body.arg.subst_bound(svs[-1])
+        _, concl = body.strip_implies()
+        try:
+            inst = matcher.first_order_match(concl, claim)
+        except matcher.MatchException:
+            return None
+        if any(v.name not in inst for v in svs):
+            return None
+        pt = f
+        for v in svs:
+            pt = pt.forall_elim(inst[v.name])
+        while pt.prop.is_implies():
+            g = next((g for g in facts if g.prop == pt.prop.arg1), None)
+            if g is None:
+                return None
+            pt = pt.implies_elim(g)
+        return pt if pt.prop == claim else None
+
+    def lemma_name(self, e: ast.expr) -> str | None:
+        """Lemma named by ``L.x``, ``lemmas.x`` or a bare name that is no variable."""
+        if isinstance(e, ast.Attribute) and isinstance(e.value, ast.Name):
+            return e.attr
+        if isinstance(e, ast.Name) and e.id not in self.vars:
+            return e.id
+        return None
+
+    def theorem_pt(self, name: str) -> ProofTerm:
+        """A library theorem, or a cited theorem of this module (generalised over its
+        parameters)."""
+        return self.local_lemmas.get(name) or ProofTerm.theorem(name)
+
+    def cite(self, st: ast.stmt, name: str, lazy: Any, where: str) -> None:
+        """Make the module theorem ``name`` (a ``@theorem`` object) usable as a lemma."""
+        if name in self.cited:
+            return
+        if lazy.theory_name not in (None, self.theory_name, session.ACTIVE and session.ACTIVE.base):
+            raise PyProofError(f"{where}\n  {name} is stated in theory {lazy.theory_name!r}, "
+                               f"this proof is in {self.theory_name!r}")
+        try:
+            ct = lazy.compile(keep_going=self.keep_going)
+        except PyProofError as err:
+            raise PyProofError(f"{where}\n  the cited theorem {name} does not compile:\n"
+                               f"  {err}") from None
+        finally:  # compiling it reset the parsing context
+            session.use_context(self.theory_name, self.ctx_types)
+        self.cited[name] = ct
+        if session.ACTIVE is not None:  # registered in the theory: cited by name, like a library theorem
+            return
+        pt = ct.pt
+        for v in reversed(ct.params):
+            pt = pt.forall_intr(v)
+        self.local_lemmas[name] = pt
+
+    def lemma(self, st: ast.stmt, e: ast.expr, where: str) -> str:
+        name = self.lemma_name(e)
+        if name in self.local_lemmas or name in self.cited:
+            return name
+        if name is not None and self.namespace is not None:
+            obj = self.namespace.get(name)
+            from holpy.logic.pyproof.api import LazyTheorem  # circular at import time
+            if isinstance(obj, LazyTheorem):
+                self.cite(st, name, obj, where)
+                return name
+        if name is None:
+            raise PyProofError(f"{self.loc(st)}: expected a lemma name in by(...), "
+                               f"got `{ast.unparse(e)}`")
+        if name in ORACLES and name not in RESOLVERS:
+            raise PyProofError(f"{self.loc(st)}: oracle {name!r} is named explicitly but "
+                               "oracle steps are not implemented in this prototype")
+        try:
+            theory.get_theorem(name)
+        except Exception:
+            names = list(theory.thy.get_data("theorems"))
+            near = difflib.get_close_matches(name, names, n=3)
+            raise PyProofError(f"{where}\n  unknown lemma {name!r}; nearest: "
+                               f"{', '.join(near) or '(none)'}") from None
+        return name
+
+    def rewrite_link(self, st: ast.Assert, lhs: Term, rhs: Term, rs: list[ast.expr],
+                     k: int, where: str) -> ProofTerm:
+        """Prove ``lhs == rhs`` by rewriting ``lhs`` with each reason (lemma or equation
+        fact) in turn."""
+        eqs: list[tuple[str, ProofTerm]] = []
+        for r in rs:
+            if self.is_inv(r):
+                eqs += [(str(f.prop), f) for f in self.inv_facts(st, r, self.scope_facts, where)]
+            else:
+                eqs.append(self.reason_pt(st, r, where))
+        return self.rewrite_with(lhs, rhs, eqs, where, f"link {k}")
+
+    def combine(self, acc: ProofTerm, rel1: str, link: ProofTerm, rel2: str, k: int,
+                where: str) -> tuple[ProofTerm, str]:
+        """Chain ``a rel1 b`` with ``b rel2 c``: equalities substitute, orders use the
+        transitivity lemma registered for the type in :data:`TRANS`."""
+        if rel1 == "==" and rel2 == "==":
+            return acc.transitive(link), "=="
+        if rel1 == "==":  # a = b, b R c: rewrite a to b in `b R c`
+            R = link.prop.fun.fun
+            eq = ProofTerm.reflexive(R).combination(acc).combination(
+                ProofTerm.reflexive(link.prop.arg))
+            return eq.symmetric().equal_elim(link), rel2
+        if rel2 == "==":  # a R b, b = c
+            R = acc.prop.fun.fun
+            eq = ProofTerm.reflexive(R(acc.prop.fun.arg)).combination(link)
+            return eq.equal_elim(acc), rel1
+        T = str(acc.prop.fun.arg.get_type())
+        lemma = TRANS.get((T, rel1, rel2))
+        if lemma is None:
+            raise PyProofError(f"{where}\n  link {k}: no transitivity lemma registered for "
+                               f"`{rel1}` then `{rel2}` on {T}; see register_transitivity")
+        rule = as_rule(self.theorem_pt(lemma), curry=True)
+        try:
+            if len(rule.pats) != 2:
+                raise ValueError(f"expected two premises, it has {len(rule.pats)}")
+            inst = matcher.first_order_match(rule.pats[0], acc.prop)
+            inst = matcher.first_order_match(rule.pats[1], link.prop, inst)
+            pt = rule.apply(inst, [acc, link])
+        except Exception as err:
+            raise PyProofError(f"{where}\n  link {k}: transitivity lemma {lemma} does not "
+                               f"combine `{acc.prop}` and `{link.prop}`: {err}") from None
+        return pt, "<" if "<" in (rel1, rel2) else "<="
+
+    def chain(self, st: ast.Assert, cmp: ast.Compare) -> ProofTerm:
+        """``a == b <= c < d`` with one reason per link: ``by(r1, r2, r3)``.
+
+        An ``==`` link rewrites with its reason(s): lemmas or equation facts, a tuple
+        applies each in turn. An order link is a step in its own right: its reason is
+        ``by``-style arguments (``L.lemma``, cited facts, ``auto``), with premises found
+        among the facts in scope. Links are chained by equality substitution or the
+        transitivity lemma registered for the pair of relations.
+        """
+        where = f"{self.loc(st)}: cannot show `{ast.unparse(st.test)}`"
+        self.chain_claim(cmp)  # validates the operators
+        terms = self.chain_terms(cmp)
+        reasons = self.reasons(st)
+        if len(reasons) != len(terms) - 1:
+            raise PyProofError(f"{where}\n  {len(terms) - 1} links but {len(reasons)} reasons "
+                               "in by(...)")
+        facts = list(self.scope_facts)
+        pt: ProofTerm | None = None
+        rel = "=="
+        for k, (lhs, rhs, op, rs) in enumerate(zip(terms, terms[1:], cmp.ops, reasons),
+                                               start=1):
+            lrel = _REL[type(op)]
+            try:
+                if lrel == "==":
+                    link = self.rewrite_link(st, lhs, rhs, rs, k, where)
+                else:
+                    link = self.justify(st, self.relation(lrel, lhs, rhs), facts, rs)
+            except PyProofError as err:  # name the link that failed and what was tried for it
+                text = str(err)
+                head = (f"{where}\n  failing link {k}: `{lhs} {_SPELL[lrel]} {rhs}` "
+                        f"with by({', '.join(ast.unparse(r) for r in rs)})")
+                detail = text.split("\n", 1)[1] if text.startswith(where) and "\n" in text \
+                    else text
+                raise PyProofError(f"{head}\n{detail}") from None
+            pt, rel = (link, lrel) if pt is None else self.combine(pt, rel, link, lrel, k,
+                                                                    where)
+        assert pt is not None
+        return pt
+
+    def reasons(self, st: ast.Assert) -> list[list[ast.expr]]:
+        msg = st.msg
+        if not (isinstance(msg, ast.Call) and isinstance(msg.func, ast.Name)
+                and msg.func.id == "by"):
+            raise PyProofError(f"{self.loc(st)}: a chain needs by(reason, ...)")
+        return [list(a.elts) if isinstance(a, ast.Tuple) else [a] for a in msg.args]
+
+    def justify(self, st: ast.Assert, claim: Term, facts: list[ProofTerm],
+                args: list[ast.expr] | None = None) -> ProofTerm:
+        """Prove ``claim`` from ``by(...)`` of ``st``, or from ``args`` (one chain link)."""
+        where = f"{self.loc(st)}: cannot show `{ast.unparse(st.test)}`"
+        scope = "\n".join(f"    - {f.prop}" for f in facts) or "    (none)"
+        msg = st.msg
+        if args is None and isinstance(msg, ast.Call):
+            for kw in msg.keywords:
+                if kw.arg == "witness":
+                    return self.exists_intro(st, claim, facts, kw.value, where)
+        if args is not None:
+            by_args = args
+        elif msg is None:
+            for f in facts:
+                if f.prop == claim:
+                    return f
+            via, tried = self.intro(claim, facts)
+            if via is not None:
+                return via
+            raise PyProofError(f"{where}\n  no `by(...)` given and the claim is not a fact in "
+                               f"scope.\n  claim: {claim}\n  facts in scope:\n{scope}"
+                               + self.intro_note(tried) + self.order_hint(claim, facts))
+        else:
+            if not (isinstance(msg, ast.Call) and isinstance(msg.func, ast.Name)
+                    and msg.func.id == "by"):
+                raise PyProofError(f"{self.loc(st)}: the justification must look like by(...)")
+            by_args = list(msg.args)
+        cited: list[ProofTerm] = []
+        lemma_args = []
+        for a in by_args:
+            if isinstance(a, ast.Name) and a.id in self.names:
+                cited.append(self.names[a.id])
+            elif self.is_inv(a):
+                cited.extend(self.inv_facts(st, a, facts, where))
+            else:
+                lemma_args.append(a)
+        n_eq = 0  # leading equations rewrite the claim; the rest closes it
+        while n_eq < len(lemma_args) and (
+                n_eq < len(lemma_args) - 1 or not self.matches_claim(st, lemma_args[n_eq], claim,
+                                                                      where)):
+            if not self.is_equation(st, lemma_args[n_eq], where):
+                break
+            n_eq += 1
+        if n_eq and claim.is_equals() and n_eq == len(lemma_args) and not cited:
+            eqs = [self.reason_pt(st, e, where) for e in lemma_args]
+            return self.rewrite_with(claim.arg1, claim.arg, eqs, where, "the claim")
+        if n_eq:
+            rest = lemma_args[n_eq:] + [a for a in by_args if a not in lemma_args]
+            return self.close_rewritten(st, claim, facts, lemma_args[:n_eq], rest, where)
+        if len(lemma_args) > 1:
+            raise PyProofError(f"{self.loc(st)}: by(...) takes at most one lemma besides facts")
+        if not lemma_args:  # only facts: the claim is one of them, or an instance of a ∀ fact
+            for f in cited:
+                got = f if f.prop == claim else self.instantiate(f, claim, facts)
+                if got is not None:
+                    if got is not f:
+                        self.uses.append(f"{claim} by fact {f.prop}")
+                    return got
+            raise PyProofError(f"{where}\n  none of the cited facts "
+                               f"({', '.join(str(f.prop) for f in cited) or 'none'}) is the "
+                               f"claim or a ∀ instance of it\n  facts in scope:\n{scope}"
+                               + self.order_hint(claim, facts))
+        head = self.lemma_name(lemma_args[0])
+        if head in RESOLVERS:
+            res = RESOLVERS[head]
+            pt = res.fn(self, st, claim, cited, facts)
+            if pt.prop != claim:
+                raise PyProofError(f"{where}\n  {head} proved {pt.prop} instead")
+            if res.oracle:
+                self.oracles.add(head)
+            return pt
+        lemma = self.lemma(st, lemma_args[0], where)
+        facts = cited + [f for f in facts if all(f is not c for c in cited)]  # cited first
+        for curry in (False, True):  # a conjunctive premise: as a fact, else as two premises
+            rule = as_rule(self.theorem_pt(lemma), curry)
+            try:
+                inst = matcher.first_order_match(rule.concl, claim)
+            except matcher.MatchException:
+                via = self.use_iff(rule, claim, facts)
+                if via is not None:
+                    return via
+                eqs = [(str(f.prop), f) for f in cited if f.prop.is_equals()]
+                if eqs and not lemma_args[1:]:  # by(eq_fact, L.x): rewrite the claim, then L.x
+                    try:
+                        link = self.rewrite_with(claim, None, eqs, where, "rewriting the claim")
+                        inner = self.justify(st, link.prop.arg, facts, [lemma_args[0]])
+                        return link.symmetric().equal_elim(inner)
+                    except PyProofError:
+                        pass
+                raise PyProofError(f"{where}\n  tried {lemma}: {rule.pt.prop}\n  its conclusion "
+                                   f"{rule.concl} does not match the claim {claim}") from None
+            fail: dict[str, Any] = {"depth": -1, "pat": None}
+            found = self.find_premises(rule.pats, [beta_pt(f) for f in facts], inst, 0, fail)
+            if found is not None or not any(p.is_conj() for p in
+                                            as_rule(self.theorem_pt(lemma)).pats):
+                break
+        if found is None:
+            raise PyProofError(f"{where}\n  tried {lemma}: {rule.pt.prop}\n  no fact in scope "
+                               f"matches premise {fail['depth'] + 1} of {len(rule.pats)}: "
+                               f"{fail['pat']}{self.search_note(fail)}\n  facts in scope:\n{scope}")
+        pt = beta_pt(rule.apply(found[1], found[0]))
+        if pt.prop != claim:
+            raise PyProofError(f"{where}\n  {lemma} gives {pt.prop} instead")
+        return pt
+
+    @staticmethod
+    def _flat(t: Term) -> tuple[frozenset[tuple[str, str]], frozenset[Term], Term]:
+        """Binders, conditions and conclusion of ``∀x y. A ⟶ B ⟶ C``, nesting forgotten."""
+        binders: set[tuple[str, str]] = set()
+        conds: set[Term] = set()
+        while True:
+            if t.is_forall():
+                v, t = t.arg.dest_abs(None)
+                binders.add((v.name, str(v.T)))
+            elif t.is_implies():
+                conds.add(t.arg1)
+                t = t.arg
+            else:
+                return frozenset(binders), frozenset(conds), t
+
+    def intro(self, claim: Term, facts: list[ProofTerm], depth: int = 0
+              ) -> tuple[ProofTerm | None, list[str]]:
+        """Prove ``claim`` from facts with a registered introduction lemma (see
+        :func:`register_intro`). Returns the proof (or ``None``) and the forms tried."""
+        tried: list[str] = []
+        for name in INTROS:
+            if not theory.thy.has_theorem(name):
+                continue
+            rule = as_rule(self.theorem_pt(name))
+            tried.append(f"{name}: {rule.pt.prop}")
+            if not rule.pats:
+                via = self.use_iff(rule, claim, facts)
+                if via is not None:
+                    return via, tried
+                continue
+            try:
+                inst = matcher.first_order_match(rule.concl, claim)
+            except matcher.MatchException:
+                continue
+            leaves: list[ProofTerm] = []
+            for pat in rule.pats:
+                for f in facts:
+                    try:
+                        inst = matcher.first_order_match(pat, f.prop, inst)
+                    except matcher.MatchException:
+                        continue
+                    leaves.append(f)
+                    break
+                else:  # a premise that is not a fact: itself an introduction (depth 2)
+                    goal = beta(pat.subst(inst))
+                    sub = self.intro(goal, facts, depth + 1)[0] if depth < 1 and \
+                        not goal.get_svars() else None
+                    if sub is None:
+                        break
+                    leaves.append(sub)
+            else:
+                try:
+                    return rule.apply(inst, leaves), tried
+                except Exception:
+                    continue
+        return None, tried
+
+    def intro_note(self, tried: list[str]) -> str:
+        return ("\n  introduction forms tried (register_intro): " + "; ".join(tried)
+                if tried else "")
+
+    def order_hint(self, claim: Term, facts: list[ProofTerm]) -> str:
+        """If a fact equals ``claim`` up to the order of binders and conditions (nested
+        ``for`` loops versus ``product``), say so."""
+        try:
+            key = self._flat(claim)
+            for f in facts:
+                if f.prop != claim and self._flat(f.prop) == key:
+                    return (f"\n  `{f.prop}` differs only in quantifier order from the claim; "
+                            "nested `for` gives ∀i. i<m ⟶ ∀j. j<n ⟶ P, flat "
+                            "`for i, j in product(D, E)` gives ∀i j. i<m ⟶ j<n ⟶ P")
+        except Exception:
+            pass
+        return ""
+
+    def use_iff(self, rule: Any, claim: Term, facts: list[ProofTerm]) -> ProofTerm | None:
+        """A lemma ``A ⟷ B`` (no premises) proves ``B`` from the fact ``A`` and vice versa."""
+        if not (rule.concl.is_equals() and not rule.pats
+                and rule.concl.arg1.get_type() == BoolType):
+            return None
+        for flip, side, other in ((False, rule.concl.arg, rule.concl.arg1),
+                                  (True, rule.concl.arg1, rule.concl.arg)):
+            try:
+                inst = matcher.first_order_match(side, claim)
+            except matcher.MatchException:
+                continue
+            need = beta(other.subst(inst))
+            if need.get_svars() or any(v.name not in inst for v in rule.bound):
+                continue
+            src = self.discharge(need, list(facts), DEPTH, [])
+            if src is None:
+                continue
+            eq = beta_pt(rule.apply(inst, []))
+            return (eq.symmetric() if flip else eq).equal_elim(src)
+        return None
+
+    def matches_claim(self, st: ast.stmt, e: ast.expr, claim: Term, where: str) -> bool:
+        """Is ``e`` an equation lemma whose conclusion matches the claim itself?"""
+        try:
+            _, pt = self.reason_pt(st, e, where)
+            matcher.first_order_match(as_rule(pt, curry=True).concl, claim)
+            return True
+        except Exception:
+            return False
+
+    @staticmethod
+    def search_note(fail: dict[str, Any]) -> str:
+        t = fail.get("trace") or []
+        return ("\n  search for it, to the first dead end:\n    " + "\n    ".join(t[-8:])) if t else ""
+
+    @staticmethod
+    def is_inv(a: ast.expr) -> bool:
+        return isinstance(a, ast.Call) and isinstance(a.func, ast.Name) and a.func.id == "inv"
+
+    def inv_facts(self, st: ast.stmt, a: ast.Call, facts: list[ProofTerm], where: str
+                  ) -> list[ProofTerm]:
+        """``inv(x)``: the invariant facts of the sorted value ``x`` (all along its MRO);
+        ``inv(x, Seq)``: only those of the sort ``Seq``. For a compound value such as
+        ``xs + ys`` they are derived from the operands' invariants with the closure lemma
+        its operator declares (kernel-checked)."""
+        if not 1 <= len(a.args) <= 2:
+            raise PyProofError(f"{where}\n  inv(x) or inv(x, Sort) takes one or two arguments")
+        t, s_ = self.read(a.args[0])
+        if s_ is None:
+            raise PyProofError(f"{where}\n  inv({ast.unparse(a.args[0])}): the value has no "
+                               "sort, so it has no invariant")
+        only = None
+        if len(a.args) == 2:
+            only, _ = pattern(a.args[1], self.namespace)
+            if only is None or only not in mro(s_.cls):
+                raise PyProofError(f"{where}\n  {ast.unparse(a.args[1])} is not a sort of "
+                                   f"`{ast.unparse(a.args[0])}` ({s_}); sorts: "
+                                   f"{', '.join(c.__name__ for c in mro(s_.cls))}")
+        out = []
+        for c_, inv in self.invariants_of(s_.cls, t, s_.shape):
+            if only is not None and c_ is not only:
+                continue
+            fact = next((f for f in facts if f.prop == inv), None)
+            if fact is None:
+                fact = self.derive_invariant(st, a.args[0], inv, facts, where)
+            out.append(fact)
+        return out
+
+    def derive_invariant(self, st: ast.stmt, e: ast.expr, inv: Term, facts: list[ProofTerm],
+                         where: str) -> ProofTerm:
+        """Invariant ``inv`` of the compound value ``e`` from its operands' invariants:
+        rewrite with the operator's closure lemma, then with the operands' equations."""
+        scope = "\n".join(f"    - {f.prop}" for f in facts) or "    (none)"
+        if not (isinstance(e, ast.BinOp) and type(e.op) in _DUNDER):
+            raise PyProofError(f"{where}\n  the invariant `{inv}` of `{ast.unparse(e)}` is not "
+                               f"a fact in scope\n  facts in scope:\n{scope}")
+        op = _DUNDER[type(e.op)]
+        _, ls = self.read(e.left)
+        found = find_method(ls.cls, op) if ls is not None else None
+        lemma_names = closure_lemmas(found[1]) if found else []
+        if not lemma_names:
+            raise PyProofError(f"{where}\n  no closure lemma declared for "
+                               f"{found[0].__name__ if found else '?'}.{op}; add "
+                               f"@closure(L.<lemma>) to it\n  needed: {inv}")
+        if not inv.is_equals():
+            raise PyProofError(f"{where}\n  only equation invariants can be derived, "
+                               f"`{inv}` is not one")
+        eqs = [(n, ProofTerm.theorem(n)) for n in lemma_names]
+        operand_facts = []
+        for x in (e.left, e.right):  # operands' invariants first; compound ones derived
+            _, sx = self.read(x)
+            if sx is None:
+                continue
+            for _c, iv in self.invariants_of(sx.cls, self.term(x), sx.shape):
+                f = next((g for g in facts if g.prop == iv), None)
+                if f is None and isinstance(x, ast.BinOp):
+                    f = self.derive_invariant(st, x, iv, facts, where)
+                if f is not None and f.prop.is_equals():
+                    operand_facts.append((str(f.prop), f))
+        link = self.rewrite_with(inv.arg1, None, eqs + operand_facts, where, "invariant")
+        if link.rhs != inv.arg:  # the shapes may differ by arithmetic: m + (n + m) vs m + n + m
+            norm = ProofTerm("nat_norm", args=Eq(link.rhs, inv.arg))
+            try:
+                norm.check(rpt=ProofReport())
+            except Exception:
+                raise PyProofError(f"{where}\n  invariant: rewriting gives {link.rhs}, "
+                                   f"not {inv.arg}") from None
+            link = link.transitive(norm)
+        return link
+
+    def find_premises(self, pats: list[Term], facts: list[ProofTerm], inst: Any,
+                      depth: int, fail: dict[str, Any]
+                      ) -> tuple[list[ProofTerm], Any] | None:
+        """Backtracking search: match each premise against some fact in scope.
+
+        ``fail`` records the deepest premise that no fact matched, as instantiated so far.
+        """
+        if not pats:
+            return [], inst
+        pat = beta(pats[0].subst(inst))  # earlier matches may have put lambdas in
+        for f in facts:
+            try:
+                inst2 = matcher.first_order_match(pat, beta(f.prop), inst)
+            except matcher.MatchException:
+                continue
+            rest = self.find_premises(pats[1:], facts, inst2, depth + 1, fail)
+            if rest is not None:
+                return [f] + rest[0], rest[1]
+        if _ground(pat):  # no unknowns left: search for a proof of the premise
+            trace: list[str] = []
+            d = self.discharge(pat, facts, DEPTH, trace)
+            if d is not None:
+                rest = self.find_premises(pats[1:], facts, inst, depth + 1, fail)
+                if rest is not None:
+                    return [d] + rest[0], rest[1]
+            elif depth >= fail["depth"]:
+                fail["trace"] = trace
+        if depth > fail["depth"]:
+            fail["depth"], fail["pat"] = depth, pat
+        return None
