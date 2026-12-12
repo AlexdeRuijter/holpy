@@ -59,6 +59,11 @@ def compile_source(text: str, *, name: str | None = None, filename: str = "<proo
     # set_context loads the theory; arithmetic terms are read by the HolPy parser, which
     # needs the declared variables in context.
     context.set_context(theory_name, vars=types)
+    c.declare_sorts()
+    for arg, sort in c.sorts_by_var.items():  # invariants of sort-typed parameters
+        for cls_i, inv in c.invariants_of(sort.cls, c.vars[arg], sort.shape):
+            c.pre_givens.append((f"inv_{arg}" if cls_i is sort.cls
+                                 else f"inv_{arg}_{cls_i.__name__}", inv))
     givens, goal, rest = c.statement()
     prop = Implies(*givens, goal)
     pt = c.run(givens, goal, rest)

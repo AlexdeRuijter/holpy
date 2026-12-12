@@ -80,6 +80,7 @@ step and currently raises a :class:`PyProofError`.
 from __future__ import annotations
 
 from holpy.logic.pyproof.api import LazyTheorem, compile_function, compile_source, theorem
+from holpy.logic.pyproof.classes import SORTS, Sort, SortInst
 from holpy.logic.pyproof.errors import CompiledTheorem, Gap, PyProofError
 from holpy.logic.pyproof.registries import (DOMAINS, RESOLVERS, TRANS, Domain, Resolver,
                                             register_domain, register_resolver,
@@ -88,7 +89,7 @@ from holpy.logic.pyproof.resolvers import _resolve_auto  # noqa: F401  (register
 from holpy.logic.pyproof.syntax import (L, Fn, Pred, by, choose, given, implies, lemmas, show)
 
 __all__ = [
-    "DOMAINS", "RESOLVERS", "TRANS", "CompiledTheorem", "Domain", "Fn", "Gap", "L",
+    "DOMAINS", "RESOLVERS", "SORTS", "TRANS", "Sort", "SortInst", "CompiledTheorem", "Domain", "Fn", "Gap", "L",
     "LazyTheorem", "Pred", "PyProofError", "Resolver", "by", "choose", "compile_function",
     "compile_source", "given", "implies", "lemmas", "register_domain", "register_resolver",
     "register_transitivity", "show", "theorem",

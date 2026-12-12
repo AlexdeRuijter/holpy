@@ -31,6 +31,10 @@ class _Compiler(_Terms):
         self.gaps: list[Gap] = []
         self.oracles: set[str] = set()
         self.scope_facts: list[ProofTerm] = []  # facts visible to the current step
+        self.param_sorts: dict[str, tuple[Any, list[ast.expr]]] = {}  # arg -> (sort, shape)
+        self.sorts_by_var: dict[str, Any] = {}  # variable -> SortInst
+        self._sorts: dict[int, Any] = {}  # operator-result expression id -> SortInst | None
+        self.pre_givens: list[tuple[str, Term]] = []  # invariants of sort-typed parameters
 
     def statement(self) -> tuple[list[Term], Term, list[ast.stmt]]:
         """Leading ``given(...)``* then exactly one ``show(...)``; return the rest."""
@@ -38,16 +42,27 @@ class _Compiler(_Terms):
         if body and isinstance(body[0], ast.Expr) and isinstance(body[0].value, ast.Constant):
             body = body[1:]  # docstring
         givens: list[Term] = []
+        for name, inv in self.pre_givens:  # invariants of sort-typed parameters come first
+            self.given_names[name] = len(givens)
+            givens.append(inv)
+
+        def in_scope() -> None:  # facts visible while reading the next term
+            self.scope_facts = [ProofTerm.assume(g) for g in givens]
+
         i = 0
         while i < len(body) and self._is(body[i], "given"):
             call = self._call(body[i])
             assert call is not None
-            givens.extend(self.term(a) for a in call.args)
+            in_scope()
+            for a in call.args:
+                givens.append(self.term(a))
+                in_scope()
             for kw in call.keywords:
                 if kw.arg is None:
                     raise PyProofError(f"{self.loc(call)}: given(**...) is not supported")
                 self.given_names[kw.arg] = len(givens)
                 givens.append(self.term(kw.value))
+                in_scope()
             i += 1
         if i >= len(body) or not self._is(body[i], "show"):
             raise PyProofError(f"{self.loc(body[i] if i < len(body) else self.tree)}: "
@@ -57,6 +72,7 @@ class _Compiler(_Terms):
         assert call is not None
         if len(call.args) != 1:
             raise PyProofError(f"{self.loc(call)}: show(...) takes one claim")
+        in_scope()
         goal = self.term(call.args[0])
         rest = body[i + 1:]
         for st in rest:
