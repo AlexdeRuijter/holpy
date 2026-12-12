@@ -41,3 +41,14 @@ def all_conj_distrib(A: "'a ⇒ bool", B: "'a ⇒ bool", a: "'a"):  # type: igno
         assert A(x) & B(x), by(h)  # noqa: F821
         assert B(x), by(L.conjD2)
     assert all(A(x) for x in type(a)) & all(B(x) for x in type(a)), by(L.conjI)  # noqa: F821
+
+
+@theorem(theory="nat")
+def all_conj_range(P: "nat ⇒ bool", Q: "nat ⇒ bool", n: nat):  # noqa: F821, F722
+    """New domain hook (`range`) and the elementary solver (`by(auto)`); no library twin."""
+    given(h=all(P(i) for i in range(n)), g=all(Q(i) for i in range(n)))  # noqa: F821
+    show(all(P(i) & Q(i) for i in range(n)))  # noqa: F821
+    for i in range(n):  # noqa: F821
+        assert P(i), by(h)  # noqa: F821
+        assert Q(i), by(g)  # noqa: F821
+        assert P(i) & Q(i), by(auto)  # noqa: F821

@@ -43,15 +43,22 @@ Supported syntax
 ``assert a == b == c, by(r1, r2)``  equality chain, one reason per link; a reason
                                 ``(L.x, L.y)`` rewrites with ``x`` then ``y``
 ``if P:`` block                 hypothetical: adds the fact ``P ⟶ (last claim)``
-``for x in nat:`` block         fresh ``x`` (also ``bool`` or ``type(v)``): adds the fact
-                                ``∀x. (last claim)``
+``for x in nat:`` block         fresh ``x`` (also ``bool``, ``type(v)``, ``range(n)``):
+                                adds ``∀x. (last claim)``; ``range(n)`` assumes ``x < n``
+                                inside and gives ``∀x. x < n ⟶ (last claim)``
+``assert P, by(auto)``          HolPy's elementary solvers: propositional ``auto.solve`` with
+                                the facts in scope, then ``nat_norm`` for nat equalities;
+                                macros are expanded to kernel steps, not trusted
+``a < b``, ``a <= b``           order on any ordered type (``>``, ``>=`` too)
 ``A | B``, ``A & B``, ``~A``    ∨, ∧, ¬
 ``implies(A, B)``, ``a == b``   ⟶, =
 ``all(P(x) for x in nat)``      ∀x. P x (``f(x)`` is application)
 ``2 * n + 1`` (nat)             arithmetic, read by HolPy's term parser
 ==============================  =====================================================
 
-Not supported yet: ``range(n)`` bounds, ``else``, ∃, classes, fact arguments inside chains,
+New iteration domains register with :func:`register_domain` (see ``Domain``).
+
+Not supported yet: ``else``, ∃, inequality solving in ``by(auto)``, classes, fact arguments inside chains,
 rewriting with conditional lemmas, oracle steps. Errors are reported as ``file:line``.
 
 Oracles are never used silently: ``by(z3)`` is reserved for a future named oracle
@@ -70,10 +77,12 @@ from typing import Any, Callable
 from holpy.kernel import theory
 from holpy.kernel.proof import ItemID, Proof
 from holpy.kernel.proofterm import ProofTerm
-from holpy.kernel.term import And, Eq, Forall, Implies, Not, Or, Term, Var, false, true
+from holpy.kernel.report import ProofReport
+from holpy.kernel.term import (And, Eq, Forall, Implies, Not, Or, Term, Var, false, less,
+                               less_eq, true)
 from holpy.kernel.thm import Thm
 from holpy.kernel.type import BoolType, NatType, Type
-from holpy.logic import context, conv, logic, matcher
+from holpy.logic import auto, context, conv, logic, matcher
 from holpy.syntax import parser
 
 ORACLES = {"z3"}
@@ -152,6 +161,65 @@ class CompiledTheorem:
         return theory.check_proof(self.export(), no_gaps=not self.conditional)
 
 
+@dataclass
+class Domain:
+    """What ``for x in D`` needs to know about ``D``.
+
+    Attributes
+    ----------
+    var_type : Type
+        Type of the fixed variable ``x``.
+    bound : callable or None
+        Maps ``x`` to a hypothesis assumed inside the block (``i < n`` for ``range(n)``),
+        or ``None`` when the domain imposes no condition. A block over a domain with a
+        bound proves ``∀x. bound(x) ⟶ P``; otherwise ``∀x. P``.
+    """
+    var_type: Type
+    bound: Callable[[Var], Term] | None = None
+
+
+#: Domain constructors by head name: ``fn(compiler, call_node) -> Domain``. New iterable
+#: classes register here, like a Python class defining ``__iter__``.
+DOMAINS: dict[str, Callable[[Any, ast.expr], Domain]] = {}
+
+
+def register_domain(name: str) -> Callable[[Callable[[Any, ast.expr], Domain]],
+                                            Callable[[Any, ast.expr], Domain]]:
+    """Register ``name`` (``nat``, ``range(n)``, ``Fin(n)`` ...) as an iteration domain."""
+    def deco(fn: Callable[[Any, ast.expr], Domain]) -> Callable[[Any, ast.expr], Domain]:
+        DOMAINS[name] = fn
+        return fn
+    return deco
+
+
+@register_domain("nat")
+def _dom_nat(c: Any, e: ast.expr) -> Domain:
+    return Domain(NatType)
+
+
+@register_domain("bool")
+def _dom_bool(c: Any, e: ast.expr) -> Domain:
+    return Domain(BoolType)
+
+
+@register_domain("type")
+def _dom_type(c: Any, e: ast.expr) -> Domain:
+    """``type(v)``: the variable ranges over the type of the declared variable ``v``."""
+    if (isinstance(e, ast.Call) and len(e.args) == 1 and isinstance(e.args[0], ast.Name)
+            and e.args[0].id in c.vars):
+        return Domain(c.vars[e.args[0].id].T)
+    raise PyProofError(f"{c.loc(e)}: type(v) needs a declared variable v")
+
+
+@register_domain("range")
+def _dom_range(c: Any, e: ast.expr) -> Domain:
+    """``range(n)``: natural numbers ``i`` with the hypothesis ``i < n``."""
+    if not (isinstance(e, ast.Call) and len(e.args) == 1):
+        raise PyProofError(f"{c.loc(e)}: only range(n) is supported")
+    n = c.term(e.args[0])
+    return Domain(NatType, lambda i: less(NatType)(i, n))
+
+
 class _Compiler:
     def __init__(self, tree: ast.FunctionDef, filename: str, keep_going: bool):
         self.name = tree.name
@@ -181,21 +249,22 @@ class _Compiler:
         raise PyProofError(f"{self.loc(ann or self.tree)}: parameter {arg!r} needs an "
                            "annotation: `bool`, `nat` or a HolPy type in a string")
 
-    def domain(self, e: ast.expr) -> Type:
-        """Domain of ``for x in D``: ``bool``, ``nat`` or ``type(v)`` for a variable ``v``."""
-        if isinstance(e, ast.Name) and e.id in ("bool", "nat"):
-            return BoolType if e.id == "bool" else NatType
-        if (isinstance(e, ast.Call) and isinstance(e.func, ast.Name) and e.func.id == "type"
-                and len(e.args) == 1 and isinstance(e.args[0], ast.Name)
-                and e.args[0].id in self.vars):
-            return self.vars[e.args[0].id].T
-        raise PyProofError(f"{self.loc(e)}: the domain must be `nat`, `bool` or type(v) for a "
-                           "declared variable v")
+    def domain(self, e: ast.expr) -> Domain:
+        """Resolve ``D`` in ``for x in D`` through the :data:`DOMAINS` registry."""
+        head = e.id if isinstance(e, ast.Name) else (
+            e.func.id if isinstance(e, ast.Call) and isinstance(e.func, ast.Name) else None)
+        if head in DOMAINS:
+            return DOMAINS[head](self, e)
+        raise PyProofError(f"{self.loc(e)}: unknown iteration domain `{ast.unparse(e)}`; "
+                           f"known: {', '.join(sorted(DOMAINS))}")
 
-    def fix(self, target: ast.expr, dom: ast.expr) -> Var:
+    def fix(self, target: ast.expr, dom: ast.expr) -> tuple[Var, Term | None]:
+        """Fresh variable for ``for target in dom`` and the hypothesis its domain imposes."""
         if not isinstance(target, ast.Name):
             raise PyProofError(f"{self.loc(target)}: `for` needs a single variable name")
-        return Var(target.id, self.domain(dom))
+        d = self.domain(dom)
+        x = Var(target.id, d.var_type)
+        return x, (d.bound(x) if d.bound else None)
 
     def term(self, e: ast.expr) -> Term:
         if isinstance(e, ast.Name):
@@ -212,8 +281,19 @@ class _Compiler:
             return And(self.term(e.left), self.term(e.right))
         if isinstance(e, ast.UnaryOp) and isinstance(e.op, ast.Invert):
             return Not(self.term(e.operand))
-        if isinstance(e, ast.Compare) and len(e.ops) == 1 and isinstance(e.ops[0], ast.Eq):
-            return Eq(self.term(e.left), self.term(e.comparators[0]))
+        if isinstance(e, ast.Compare) and len(e.ops) == 1:
+            l, r = self.term(e.left), self.term(e.comparators[0])
+            op = e.ops[0]
+            if isinstance(op, ast.Eq):
+                return Eq(l, r)
+            if isinstance(op, ast.Lt):
+                return less(l.get_type())(l, r)
+            if isinstance(op, ast.LtE):
+                return less_eq(l.get_type())(l, r)
+            if isinstance(op, ast.Gt):
+                return less(l.get_type())(r, l)
+            if isinstance(op, ast.GtE):
+                return less_eq(l.get_type())(r, l)
         if (isinstance(e, ast.Call) and isinstance(e.func, ast.Name) and e.func.id == "implies"
                 and len(e.args) == 2):
             return Implies(self.term(e.args[0]), self.term(e.args[1]))
@@ -221,11 +301,12 @@ class _Compiler:
                 and len(e.args) == 1 and isinstance(e.args[0], ast.GeneratorExp)
                 and len(e.args[0].generators) == 1):
             gen = e.args[0]
-            x = self.fix(gen.generators[0].target, gen.generators[0].iter)
+            x, bound = self.fix(gen.generators[0].target, gen.generators[0].iter)
             saved = self.vars.get(x.name)
             self.vars[x.name] = x
             try:
-                return Forall(x, self.term(gen.elt))
+                body = self.term(gen.elt)
+                return Forall(x, body if bound is None else Implies(bound, body))
             finally:
                 if saved is None:
                     del self.vars[x.name]
@@ -316,14 +397,18 @@ class _Compiler:
         outer_names = dict(self.names)  # names introduced in this block stay inside it
         for st in body:
             if isinstance(st, ast.For) and not st.orelse:
-                x = self.fix(st.target, st.iter)
+                x, bound = self.fix(st.target, st.iter)
                 if any(h.occurs_var(x) for f in facts for h in f.hyps):
                     raise PyProofError(f"{self.loc(st)}: variable {x.name!r} is already free "
                                        "in a hypothesis in scope; pick a fresh name")
                 saved = self.vars.get(x.name)
                 self.vars[x.name] = x
                 try:
-                    inner, _ = self.block(st.body, facts, assumed)
+                    if bound is None:
+                        inner, _ = self.block(st.body, facts, assumed)
+                    else:
+                        inner, _ = self.block(st.body, facts + [ProofTerm.assume(bound)],
+                                              assumed + [bound])
                 finally:
                     if saved is None:
                         del self.vars[x.name]
@@ -332,6 +417,8 @@ class _Compiler:
                 if inner is None:
                     raise PyProofError(f"{self.loc(st)}: `for` block establishes nothing; end "
                                        "it with an assert")
+                if bound is not None:
+                    inner = inner.implies_intr(bound)
                 last = inner.forall_intr(x)
                 facts.append(last)
             elif isinstance(st, ast.If) and not st.orelse:
@@ -380,8 +467,12 @@ class _Compiler:
                 if kw.arg == "name" and isinstance(kw.value, ast.Constant):
                     self.names[str(kw.value.value)] = pt
 
-    def instantiate(self, f: ProofTerm, claim: Term) -> ProofTerm | None:
-        """Instantiate the ∀ fact ``f`` at some subterm of ``claim`` to get ``claim``."""
+    def instantiate(self, f: ProofTerm, claim: Term, facts: list[ProofTerm]
+                    ) -> ProofTerm | None:
+        """Instantiate the ∀ fact ``f`` at some subterm of ``claim`` to get ``claim``.
+
+        A condition ``B t ⟶ claim`` (as in ``∀i. i < n ⟶ P i``) is discharged by a fact.
+        """
         if not f.prop.is_forall():
             return None
         T = f.prop.arg.var_T
@@ -400,6 +491,10 @@ class _Compiler:
                 cand = f.forall_elim(t)
                 if cand.prop == claim:
                     return cand
+                if cand.prop.is_implies() and cand.prop.arg == claim:
+                    for g in facts:
+                        if g.prop == cand.prop.arg1:
+                            return cand.implies_elim(g)
         return None
 
     def lemma_name(self, e: ast.expr) -> str | None:
@@ -486,12 +581,14 @@ class _Compiler:
             raise PyProofError(f"{self.loc(st)}: by(...) takes at most one lemma besides facts")
         if not lemma_args:  # only facts: the claim is one of them, or an instance of a ∀ fact
             for f in cited:
-                got = f if f.prop == claim else self.instantiate(f, claim)
+                got = f if f.prop == claim else self.instantiate(f, claim, facts)
                 if got is not None:
                     return got
             raise PyProofError(f"{where}\n  none of the cited facts "
                                f"({', '.join(str(f.prop) for f in cited) or 'none'}) is the "
                                f"claim or a ∀ instance of it\n  facts in scope:\n{scope}")
+        if self.lemma_name(lemma_args[0]) == "auto":
+            return self.auto(st, claim, cited or facts, where, scope)
         lemma = self.lemma(st, lemma_args[0], where)
         facts = cited + [f for f in facts if all(f is not c for c in cited)]  # cited first
         th = theory.get_theorem(lemma)
@@ -511,6 +608,30 @@ class _Compiler:
         if pt.prop != claim:
             raise PyProofError(f"{where}\n  {lemma} gives {pt.prop} instead")
         return pt
+
+    def auto(self, st: ast.Assert, claim: Term, facts: list[ProofTerm], where: str,
+             scope: str) -> ProofTerm:
+        """``by(auto)``: HolPy's elementary solvers. Everything is expanded to primitive
+        kernel steps when checked, so none of this is an oracle.
+
+        Tried in order: propositional/condition solver (``auto.solve``) with the facts in
+        scope; for a nat equality, the ring normaliser (``nat_norm``).
+        """
+        errors = []
+        for name, run in (("auto.solve", lambda: auto.solve(claim, list(facts))),
+                          ("nat_norm", lambda: ProofTerm("nat_norm", args=claim))):
+            try:
+                pt = run()
+                # Macros evaluate trustingly when a proof term is built; expanding them to
+                # primitive steps now is what makes a wrong claim fail here, with a message.
+                pt.check(rpt=ProofReport())
+            except Exception as err:  # solvers signal failure in several ways
+                errors.append(f"{name}: {type(err).__name__} {err}".rstrip())
+                continue
+            if pt.prop == claim:
+                return pt
+        raise PyProofError(f"{where}\n  by(auto) could not close the claim; tried "
+                           f"{'; '.join(errors)}\n  facts in scope:\n{scope}")
 
     def find_premises(self, pats: list[Term], facts: list[ProofTerm], inst: Any,
                       depth: int, fail: dict[str, Any]) -> list[ProofTerm] | None:

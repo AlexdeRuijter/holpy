@@ -7,7 +7,7 @@ import unittest
 from holpy.kernel import theory
 from holpy.logic import basic, context
 from holpy.logic.pyproof import PyProofError, compile_source
-from holpy.logic.pyproof_example import all_conj_distrib, mult_2, resolution_left
+from holpy.logic.pyproof_example import all_conj_distrib, all_conj_range, mult_2, resolution_left
 
 HEADER = "def f(A: bool, B: bool):\n"
 
@@ -41,6 +41,40 @@ class PyProofTest(unittest.TestCase):
             "    show(P(a) & P(a))\n    assert P(a), by(h, name=\"k\")\n"
             "    assert P(a) & P(a), by(L.conjI, k)\n", filename="t.py", theory_name="logic")
         self.assertEqual(ct.check().hyps, ())
+
+    def test_range_domain_and_auto(self) -> None:
+        ct = all_conj_range.compile()
+        self.assertEqual(ct.check().prop, ct.prop)
+        self.assertIn("i < n", str(ct.prop))
+
+    def test_auto_closes_nat_ring_identity_and_reports_failure(self) -> None:
+        ok = compile_source("def f(n: nat):\n    show((n+1)*(n+1) == n*n + 2*n + 1)\n"
+                            "    assert (n+1)*(n+1) == n*n + 2*n + 1, by(auto)\n",
+                            filename="t.py", theory_name="nat")
+        self.assertEqual(ok.check().hyps, ())
+        with self.assertRaises(PyProofError) as cm:
+            compile_source("def f(n: nat):\n    show(n == n + 1)\n"
+                           "    assert n == n + 1, by(auto)\n", filename="t.py",
+                           theory_name="nat")
+        self.assertIn("by(auto) could not close", str(cm.exception))
+
+    def test_unknown_domain_lists_known(self) -> None:
+        with self.assertRaises(PyProofError) as cm:
+            compile_source("def f(n: nat):\n    show(n == n)\n    for i in Fin(n):\n"
+                           "        assert i == i, by(auto)\n", filename="t.py", theory_name="nat")
+        self.assertIn("range", str(cm.exception))
+
+    def test_register_domain_extends_for(self) -> None:
+        from holpy.kernel.type import NatType
+        from holpy.logic.pyproof import DOMAINS, Domain, register_domain
+        register_domain("Pos")(lambda c, e: Domain(NatType))
+        try:
+            ct = compile_source("def f(n: nat):\n    show(all(i == i for i in Pos))\n"
+                                "    for i in Pos:\n        assert i == i, by(auto)\n",
+                                filename="t.py", theory_name="nat")
+            self.assertEqual(ct.check().prop, ct.prop)
+        finally:
+            del DOMAINS["Pos"]
 
     def test_for_variable_must_be_fresh(self) -> None:
         with self.assertRaises(PyProofError):
