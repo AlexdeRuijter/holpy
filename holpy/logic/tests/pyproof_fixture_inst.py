@@ -23,6 +23,11 @@ class IdemSemiring(Structure[T]):
         show(add(x, y) == add(y, x))
         ...
 
+    @theorem
+    def twice(x: T):
+        show(add(add(x, x), x) == x)
+        assert add(add(x, x), x) == add(x, x) == x, by(add_idem, add_idem)
+
 
 class BoolOrAnd(IdemSemiring[bool]):
     add = disj
@@ -73,3 +78,15 @@ class ReusingDioid(Dioid[bool], BoolOrAnd):
     def mul_comm_again(x: bool, y: bool):
         show(x & y == y & x)
         assert x & y == y & x, by(mul_comm)
+
+
+@theorem
+def uses_specialised(x: bool):
+    show((x | x) | x == x)
+    assert (x | x) | x == x, by(BoolOrAnd.twice)
+
+
+@theorem
+def uses_underscore_spelling(x: bool):
+    show((x | x) | x == x)
+    assert (x | x) | x == x, by(ReusingDioid_twice)

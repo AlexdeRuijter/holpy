@@ -69,6 +69,20 @@ class InstanceTest(unittest.TestCase):
         self.assertEqual(self.prop(cm, "BoolOrAnd"), "IdemSemiring disj conj false")
         self.assertEqual(self.prop(cm, "BoolOrAnd_add_idem"), "x | x <--> x")
 
+    def test_generic_theorem_specialised_at_the_instance(self) -> None:
+        cm = compile_module(fixture, theory="nat", name="pp_inst")
+        bad = {i.name: (i.status, i.error) for i in cm.items
+               if i.status not in ("proved", "defined")}
+        self.assertEqual(bad, {})
+        self.assertEqual(self.prop(cm, "BoolOrAnd_twice"), "(x | x) | x <--> x")
+        # the derived structure's instance gets the inherited theorem too
+        self.assertEqual(self.prop(cm, "ReusingDioid_twice"), "(x | x) | x <--> x")
+        # cited from an ordinary theorem, dotted and underscore spelling
+        self.assertEqual(self.prop(cm, "uses_specialised"), "(x | x) | x <--> x")
+        self.assertEqual(self.prop(cm, "uses_underscore_spelling"), "(x | x) | x <--> x")
+        verdicts = cm.check()
+        self.assertFalse(any(v.trusted for v in verdicts.values()), verdicts)
+
     def test_instance_of_a_derived_structure(self) -> None:
         cm = compile_module(fixture, theory="nat", name="pp_inst")
         self.assertEqual(self.prop(cm, "BoolDioid"), "Dioid disj conj false")
