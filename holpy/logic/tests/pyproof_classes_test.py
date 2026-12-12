@@ -9,6 +9,14 @@ from holpy.logic import basic
 from holpy.logic.pyproof import L, PyProofError, Sort, closure, compile_source, inv  # noqa: F401
 
 
+def plain(x: object) -> str:
+    """ASCII spelling of a printed term (the arrow/quantifier style is a global setting)."""
+    out = str(x)
+    for a, b in (("⟷", "<-->"), ("⟶", "-->"), ("∀", "!"), ("¬", "~"), ("≠", "~="), ("≤", "<=")):
+        out = out.replace(a, b)
+    return out
+
+
 class Seq(Sort):
     holpy_type = "nat list"
     params = ("n",)
@@ -91,14 +99,14 @@ class SortTest(unittest.TestCase):
                    "    show(length(xs + ys) == m + n)\n"
                    "    assert length(xs + ys) == length(xs) + length(ys) == m + n, "
                    "by(L.length_append, (inv(xs), inv(ys)))\n")
-        self.assertEqual(str(ct.prop), "length xs = m --> length ys = n --> "
+        self.assertEqual(plain(ct.prop), "length xs = m --> length ys = n --> "
                          "length (xs @ ys) = m + n")
         self.assertEqual(ct.check().hyps, ())
 
     def test_subclass_adds_invariants_to_the_base_ones(self) -> None:
         ct = build("n: nat, xs: NonEmptySeq[n]",
                    "    show(n > 0)\n    assert n > 0, by(inv(xs))\n")
-        self.assertIn("length xs = n", str(ct.prop))
+        self.assertIn("length xs = n", plain(ct.prop))
         self.assertEqual(ct.check().hyps, ())
         ct = build("n: nat, xs: NonEmptySeq[n]",
                    "    show(length(xs) == n)\n    assert length(xs) == n, by(inv(xs, Seq))\n")
@@ -109,14 +117,14 @@ class SortTest(unittest.TestCase):
             build("m: nat, n: nat, xs: Seq[m], ys: Seq[n]",
                   "    show(length(xs | ys) == m + m)\n    assert length(xs | ys) == m + m\n")
         self.assertIn("`xs | ys`: xs is Seq[m], ys is Seq[n]; expected Seq[m]",
-                      str(cm.exception))
+                      plain(cm.exception))
 
     def test_undefined_operator_message(self) -> None:
         with self.assertRaises(PyProofError) as cm:
             build("m: nat, n: nat, xs: Seq[m], ys: Seq[n]",
                   "    show(length(xs - ys) == m)\n    assert length(xs - ys) == m\n")
         self.assertIn("Seq[m] does not define `__sub__`; sorts defining it: (none)",
-                      str(cm.exception))
+                      plain(cm.exception))
 
     def test_missing_invariant_message_and_discharge(self) -> None:
         with self.assertRaises(PyProofError) as cm:
@@ -134,7 +142,7 @@ class SortTest(unittest.TestCase):
         ct = build("n: nat, xs: Seq[n], ys: Seq[n]",
                    "    given(xs <= ys)\n    show(length(xs) <= length(ys))\n"
                    "    assert length(xs) <= length(ys)\n")
-        self.assertIn("length xs <= length ys", str(ct.prop))
+        self.assertIn("length xs <= length ys", plain(ct.prop))
         ct = build("n: nat, xs: Seq[n]",
                    "    show(xs[0] == nth(xs, 0))\n    assert xs[0] == nth(xs, 0), by(auto)\n")
         self.assertEqual(ct.check().hyps, ())
@@ -152,22 +160,22 @@ class SortTest(unittest.TestCase):
             build("m: nat, n: nat, xs: Seq[m], ys: Seq[n]",
                   "    show(length((xs + ys) | (ys + xs)) == (m + n) + (n + m))\n"
                   "    assert n == n, by(auto)\n")
-        self.assertIn("the proof ends with", str(cm.exception))
+        self.assertIn("the proof ends with", plain(cm.exception))
         with self.assertRaises(PyProofError) as cm:
             build("m: nat, n: nat, xs: Seq[m], ys: Seq[n]",
                   "    show(length(xs | ys) == m + m)\n    assert length(xs | ys) == m + m\n")
-        self.assertIn("m and n are not equal by normalisation", str(cm.exception))
+        self.assertIn("m and n are not equal by normalisation", plain(cm.exception))
 
     def test_ambiguous_subclass_method_is_an_error(self) -> None:
         with self.assertRaises(PyProofError) as cm:
             build("n: nat, xs: Seq[n]", "    show(xs.foo() == n)\n    assert xs.foo() == n\n")
-        self.assertIn("defined by several subclasses: A1, A2", str(cm.exception))
+        self.assertIn("defined by several subclasses: A1, A2", plain(cm.exception))
 
     def test_sorts_resolve_through_the_given_namespace(self) -> None:
         with self.assertRaises(PyProofError) as cm:  # Seq is not in this namespace
             compile_source("def f(n: nat, xs: Seq[n]):\n    show(n == n)\n    assert n == n\n",
                            theory_name="list", namespace={})
-        self.assertIn("annotation", str(cm.exception))
+        self.assertIn("annotation", plain(cm.exception))
 
     def test_closure_lemma_derives_the_invariant_of_a_compound_value(self) -> None:
         ct = build("m: nat, n: nat, xs: Seq[m], ys: Seq[n]",
@@ -178,7 +186,7 @@ class SortTest(unittest.TestCase):
             build("n: nat, xs: Seq[n], ys: Seq[n]",
                   "    show(length(xs | ys) == n + n)\n"
                   "    assert length(xs | ys) == n + n, by(inv(xs | ys))\n")
-        self.assertIn("no closure lemma declared for Seq.__or__", str(cm.exception))
+        self.assertIn("no closure lemma declared for Seq.__or__", plain(cm.exception))
 
     def test_quantified_and_several_invariants(self) -> None:
         ct = build("n: nat, xs: PosSeq[n], i: nat",
@@ -197,7 +205,7 @@ class SortTest(unittest.TestCase):
             build("n: nat, P: Fn[nat, nat, bool]",
                   "    show(all(P(i)(j) != ~P(i)(j) for i in range(n) for j in range(n)))\n"
                   "    assert n == n, by(auto)\n")
-        self.assertIn("!i. !j. i < n --> j < n --> ~(P i j <--> ~(P i j))", str(cm.exception))
+        self.assertIn("!i. !j. i < n --> j < n --> ~(P i j <--> ~(P i j))", plain(cm.exception))
 
     def test_eq_is_not_overloadable(self) -> None:
         with self.assertRaises(TypeError):

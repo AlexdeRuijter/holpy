@@ -14,6 +14,14 @@ from holpy.logic.pyproof_example import (all_conj_distrib, all_conj_range, cases
 HEADER = "def f(A: bool, B: bool):\n"
 
 
+def plain(x: object) -> str:
+    """ASCII spelling of a printed term (the arrow/quantifier style is a global setting)."""
+    out = str(x)
+    for a, b in (("⟷", "<-->"), ("⟶", "-->"), ("∀", "!"), ("¬", "~"), ("≠", "~="), ("≤", "<=")):
+        out = out.replace(a, b)
+    return out
+
+
 class PyProofTest(unittest.TestCase):
     def setUp(self) -> None:
         basic.load_theory("logic_base")
@@ -61,7 +69,7 @@ class PyProofTest(unittest.TestCase):
     def test_range_domain_and_auto(self) -> None:
         ct = all_conj_range.compile()
         self.assertEqual(ct.check().prop, ct.prop)
-        self.assertIn("i < n", str(ct.prop))
+        self.assertIn("i < n", plain(ct.prop))
 
     def test_auto_closes_nat_ring_identity_and_reports_failure(self) -> None:
         ok = compile_source("def f(n: nat):\n    show((n+1)*(n+1) == n*n + 2*n + 1)\n"
@@ -72,7 +80,7 @@ class PyProofTest(unittest.TestCase):
             compile_source("def f(n: nat):\n    show(n == n + 1)\n"
                            "    assert n == n + 1, by(auto)\n", filename="t.py",
                            theory_name="nat")
-        self.assertIn("by(auto) could not close", str(cm.exception))
+        self.assertIn("by(auto) could not close", plain(cm.exception))
 
     def test_no_trusted_macros_or_oracles_in_any_example(self) -> None:
         """Every example is accepted with zero evaluated (trusted) macros and no gaps."""
@@ -114,7 +122,7 @@ class PyProofTest(unittest.TestCase):
             compile_source("def f(n: nat, m: nat):\n    show(n < m)\n"
                            "    assert n <= n + m < n + m + 1, by(L.le_add, auto)\n",
                            filename="t.py", theory_name="nat")
-        self.assertIn("t.py:3", str(cm.exception))
+        self.assertIn("t.py:3", plain(cm.exception))
 
     def test_case_splits(self) -> None:
         elif_ = self.src("    given(A | B, implies(A, A & B | ~B), implies(B, A | B))\n"
@@ -127,11 +135,11 @@ class PyProofTest(unittest.TestCase):
         with self.assertRaises(PyProofError) as cm:  # no fact A | B in scope
             self.src("    given(implies(A, B), implies(B, B))\n    show(B)\n    if A:\n"
                      "        assert B, by(auto)\n    elif B:\n        assert B, by(auto)\n")
-        self.assertIn("needs the fact", str(cm.exception))
+        self.assertIn("needs the fact", plain(cm.exception))
         with self.assertRaises(PyProofError) as cm:  # branches disagree
             self.src("    given(A, B)\n    show(A)\n    if A:\n        assert A\n"
                      "    else:\n        assert B\n")
-        self.assertIn("different claims", str(cm.exception))
+        self.assertIn("different claims", plain(cm.exception))
 
     def test_exists_intro_and_choose(self) -> None:
         intro = compile_source(
@@ -152,7 +160,7 @@ class PyProofTest(unittest.TestCase):
                 "def f(P: Pred[T]):\n    given(h=any(P(x) for x in T))\n"
                 "    show(any(P(x) for x in T))\n    k = choose(h)\n    assert P(k)\n",
                 filename="t.py", theory_name="logic")
-        self.assertIn("mentions the chosen", str(cm.exception))
+        self.assertIn("mentions the chosen", plain(cm.exception))
 
     def test_oracle_resolver_is_recorded_and_named(self) -> None:
         from holpy.kernel.proofterm import ProofTerm
@@ -173,7 +181,7 @@ class PyProofTest(unittest.TestCase):
         with self.assertRaises(PyProofError) as cm:
             compile_source("def f(n: nat):\n    show(n == n)\n    for i in Fin(n):\n"
                            "        assert i == i, by(auto)\n", filename="t.py", theory_name="nat")
-        self.assertIn("range", str(cm.exception))
+        self.assertIn("range", plain(cm.exception))
 
     def test_register_domain_extends_for(self) -> None:
         from holpy.kernel.type import NatType
@@ -198,9 +206,9 @@ class PyProofTest(unittest.TestCase):
         with self.assertRaises(PyProofError) as cm:
             compile_source("\n\n" + HEADER + "    given(A | B, ~A)\n    show(B)\n"
                            "    assert B, by(disjEE)\n", filename="t.py")
-        self.assertIn("t.py:6", str(cm.exception))
-        self.assertIn("nearest", str(cm.exception))
-        self.assertIn("disjE", str(cm.exception))
+        self.assertIn("t.py:6", plain(cm.exception))
+        self.assertIn("nearest", plain(cm.exception))
+        self.assertIn("disjE", plain(cm.exception))
 
     def test_missing_premise_is_named(self) -> None:
         with self.assertRaises(PyProofError) as cm:
@@ -212,7 +220,7 @@ class PyProofTest(unittest.TestCase):
     def test_given_show_only_at_start(self) -> None:
         with self.assertRaises(PyProofError) as cm:
             self.src("    given(A)\n    show(A)\n    given(B)\n    assert A\n")
-        self.assertIn("only allowed at the start", str(cm.exception))
+        self.assertIn("only allowed at the start", plain(cm.exception))
         with self.assertRaises(PyProofError):
             self.src("    show(A)\n    given(A)\n    assert A\n")
 
@@ -238,7 +246,7 @@ class PyProofTest(unittest.TestCase):
                            "    assert 2 * n == (1 + 1) * n == n + n, by(\n"
                            "        (L.bit0_def, L.nat_of_nat_def), L.mult_1_left)\n",
                            filename="t.py", theory_name="nat")
-        self.assertIn("link 2", str(cm.exception))
+        self.assertIn("link 2", plain(cm.exception))
 
     def test_oracle_must_be_named_and_is_not_silent(self) -> None:
         with self.assertRaises(PyProofError):
@@ -252,13 +260,13 @@ class PyProofTest(unittest.TestCase):
                             "        assert P(i, j), by(h)\n", filename="t.py",
                             theory_name="nat")
         self.assertEqual(ct.check().hyps, ())
-        self.assertIn("!i. !j. i < m --> j < n -->", str(ct.prop))
+        self.assertIn("!i. !j. i < m --> j < n -->", plain(ct.prop))
         with self.assertRaises(PyProofError) as cm:  # nested for: a different shape
             compile_source(head + flat + "    for i in range(m):\n        for j in range(n):\n"
                            "            assert P(i, j), by(h)\n", filename="t.py",
                            theory_name="nat")
-        self.assertIn("differs only in quantifier order", str(cm.exception))
-        self.assertIn("product(D, E)", str(cm.exception))
+        self.assertIn("differs only in quantifier order", plain(cm.exception))
+        self.assertIn("product(D, E)", plain(cm.exception))
 
 
 if __name__ == "__main__":
