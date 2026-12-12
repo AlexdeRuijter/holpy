@@ -236,6 +236,29 @@ class _Terms:
         x = Var(target.id, d.var_type)
         return x, (d.bound(x) if d.bound else None)
 
+    def fix_many(self, target: ast.expr, dom: ast.expr) -> tuple[list[Var], list[Term]]:
+        """Variables and conditions of ``for target in dom``. ``for i, j in product(D, E)``
+        (``itertools.product``) fixes several at once: the flat form ``∀i j. i∈D ⟶ j∈E ⟶ P``;
+        nested ``for`` loops mean the nested form."""
+        is_product = isinstance(dom, ast.Call) and (
+            (isinstance(dom.func, ast.Name) and dom.func.id == "product")
+            or (isinstance(dom.func, ast.Attribute) and dom.func.attr == "product"))
+        if not is_product:
+            x, bound = self.fix(target, dom)
+            return [x], ([bound] if bound is not None else [])
+        assert isinstance(dom, ast.Call)
+        if not (isinstance(target, ast.Tuple) and len(target.elts) == len(dom.args)):
+            raise PyProofError(f"{self.loc(target)}: product(...) with {len(dom.args)} "
+                               "domains needs a tuple of that many variables: "
+                               "`for i, j in product(D, E)`")
+        xs, bounds = [], []
+        for tg, d in zip(target.elts, dom.args):
+            x, bound = self.fix(tg, d)
+            xs.append(x)
+            if bound is not None:
+                bounds.append(bound)
+        return xs, bounds
+
     def term(self, e: ast.expr) -> Term:
         return self.read(e)[0]
 
@@ -268,11 +291,10 @@ class _Terms:
             for g in gen.generators:
                 if g.ifs or g.is_async:
                     raise PyProofError(f"{self.loc(g)}: `if` in a generator is not supported")
-                x, bound = self.fix(g.target, g.iter)
-                self.vars[x.name] = x
-                xs.append(x)
-                if bound is not None:
-                    bounds.append(bound)
+                gx, gb = self.fix_many(g.target, g.iter)
+                self.vars.update({x.name: x for x in gx})
+                xs += gx
+                bounds += gb
             body = self.term(gen.elt)
         finally:
             self.vars = saved

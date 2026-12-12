@@ -8,7 +8,7 @@ from typing import Any
 
 from holpy.kernel import theory
 from holpy.kernel.proofterm import ProofTerm
-from holpy.kernel.term import (Not, Or, Term, Var)
+from holpy.kernel.term import (Not, Or, SVar, Term, Var)
 from holpy.kernel.thm import Thm
 from holpy.logic import conv, logic, matcher
 from holpy.logic.pyproof.classes import closure_lemmas, find_method, mro, pattern
@@ -99,7 +99,8 @@ class _Compiler(_Terms):
         if concl is None or concl.prop != goal:
             got = "nothing" if concl is None else str(concl.prop)
             raise PyProofError(f"{self.loc(self.tree)}: theorem {self.name!r}: the proof ends "
-                               f"with {got}, but show(...) claims {goal}")
+                               f"with {got}, but show(...) claims {goal}"
+                               + (self.order_hint(goal, [concl]) if concl is not None else ""))
         pt = concl
         for g in reversed(givens):
             pt = pt.implies_intr(g)
@@ -117,29 +118,30 @@ class _Compiler(_Terms):
         outer_names = dict(self.names)  # names introduced in this block stay inside it
         for idx, st in enumerate(body):
             if isinstance(st, ast.For) and not st.orelse:
-                x, bound = self.fix(st.target, st.iter)
-                if any(h.occurs_var(x) for f in facts for h in f.hyps):
-                    raise PyProofError(f"{self.loc(st)}: variable {x.name!r} is already free "
-                                       "in a hypothesis in scope; pick a fresh name")
-                saved = self.vars.get(x.name)
-                self.vars[x.name] = x
+                xs, bounds = self.fix_many(st.target, st.iter)
+                for x in xs:
+                    if any(h.occurs_var(x) for f in facts for h in f.hyps):
+                        raise PyProofError(f"{self.loc(st)}: variable {x.name!r} is already "
+                                           "free in a hypothesis in scope; pick a fresh name")
+                saved = {x.name: self.vars.get(x.name) for x in xs}
+                self.vars.update({x.name: x for x in xs})
                 try:
-                    if bound is None:
-                        inner, _ = self.block(st.body, facts, assumed)
-                    else:
-                        inner, _ = self.block(st.body, facts + [ProofTerm.assume(bound)],
-                                              assumed + [bound])
+                    inner, _ = self.block(st.body, facts + [ProofTerm.assume(b) for b in bounds],
+                                          assumed + bounds)
                 finally:
-                    if saved is None:
-                        del self.vars[x.name]
-                    else:
-                        self.vars[x.name] = saved
+                    for name, old in saved.items():
+                        if old is None:
+                            del self.vars[name]
+                        else:
+                            self.vars[name] = old
                 if inner is None:
                     raise PyProofError(f"{self.loc(st)}: `for` block establishes nothing; end "
                                        "it with an assert")
-                if bound is not None:
-                    inner = inner.implies_intr(bound)
-                last = inner.forall_intr(x)
+                for b in reversed(bounds):
+                    inner = inner.implies_intr(b)
+                last = inner
+                for x in reversed(xs):
+                    last = last.forall_intr(x)
                 facts.append(last)
             elif isinstance(st, ast.If) and st.orelse:
                 last = self.cases(st, facts, assumed)
@@ -286,33 +288,31 @@ class _Compiler(_Terms):
 
     def instantiate(self, f: ProofTerm, claim: Term, facts: list[ProofTerm]
                     ) -> ProofTerm | None:
-        """Instantiate the ∀ fact ``f`` at some subterm of ``claim`` to get ``claim``.
-
-        A condition ``B t ⟶ claim`` (as in ``∀i. i < n ⟶ P i``) is discharged by a fact.
-        """
+        """Instantiate the ∀ fact ``f`` (any number of ``∀``, any number of conditions) to
+        get ``claim``: the bound variables are matched against the claim's conclusion, and
+        each condition ``B t`` must itself be a fact."""
         if not f.prop.is_forall():
             return None
-        T = f.prop.arg.var_T
-        todo = [claim]
-        while todo:
-            t = todo.pop()
-            if t.is_comb():
-                todo += [t.fun, t.arg]
-            elif t.is_abs():
-                todo.append(t.body)
-            try:
-                ok = t.get_type() == T
-            except Exception:
-                ok = False
-            if ok and not t.is_abs():
-                cand = f.forall_elim(t)
-                if cand.prop == claim:
-                    return cand
-                if cand.prop.is_implies() and cand.prop.arg == claim:
-                    for g in facts:
-                        if g.prop == cand.prop.arg1:
-                            return cand.implies_elim(g)
-        return None
+        body, svs = f.prop, []
+        while body.is_forall():
+            svs.append(SVar(body.arg.var_name, body.arg.var_T))
+            body = body.arg.subst_bound(svs[-1])
+        _, concl = body.strip_implies()
+        try:
+            inst = matcher.first_order_match(concl, claim)
+        except matcher.MatchException:
+            return None
+        if any(v.name not in inst for v in svs):
+            return None
+        pt = f
+        for v in svs:
+            pt = pt.forall_elim(inst[v.name])
+        while pt.prop.is_implies():
+            g = next((g for g in facts if g.prop == pt.prop.arg1), None)
+            if g is None:
+                return None
+            pt = pt.implies_elim(g)
+        return pt if pt.prop == claim else None
 
     def lemma_name(self, e: ast.expr) -> str | None:
         """Lemma named by ``L.x``, ``lemmas.x`` or a bare name that is no variable."""
@@ -449,7 +449,8 @@ class _Compiler(_Terms):
                 if f.prop == claim:
                     return f
             raise PyProofError(f"{where}\n  no `by(...)` given and the claim is not a fact in "
-                               f"scope.\n  claim: {claim}\n  facts in scope:\n{scope}")
+                               f"scope.\n  claim: {claim}\n  facts in scope:\n{scope}"
+                               + self.order_hint(claim, facts))
         else:
             if not (isinstance(msg, ast.Call) and isinstance(msg.func, ast.Name)
                     and msg.func.id == "by"):
@@ -473,7 +474,8 @@ class _Compiler(_Terms):
                     return got
             raise PyProofError(f"{where}\n  none of the cited facts "
                                f"({', '.join(str(f.prop) for f in cited) or 'none'}) is the "
-                               f"claim or a ∀ instance of it\n  facts in scope:\n{scope}")
+                               f"claim or a ∀ instance of it\n  facts in scope:\n{scope}"
+                               + self.order_hint(claim, facts))
         head = self.lemma_name(lemma_args[0])
         if head in RESOLVERS:
             res = RESOLVERS[head]
@@ -502,6 +504,35 @@ class _Compiler(_Terms):
         if pt.prop != claim:
             raise PyProofError(f"{where}\n  {lemma} gives {pt.prop} instead")
         return pt
+
+    @staticmethod
+    def _flat(t: Term) -> tuple[frozenset[tuple[str, str]], frozenset[Term], Term]:
+        """Binders, conditions and conclusion of ``∀x y. A ⟶ B ⟶ C``, nesting forgotten."""
+        binders: set[tuple[str, str]] = set()
+        conds: set[Term] = set()
+        while True:
+            if t.is_forall():
+                v, t = t.arg.dest_abs(None)
+                binders.add((v.name, str(v.T)))
+            elif t.is_implies():
+                conds.add(t.arg1)
+                t = t.arg
+            else:
+                return frozenset(binders), frozenset(conds), t
+
+    def order_hint(self, claim: Term, facts: list[ProofTerm]) -> str:
+        """If a fact equals ``claim`` up to the order of binders and conditions (nested
+        ``for`` loops versus ``product``), say so."""
+        try:
+            key = self._flat(claim)
+            for f in facts:
+                if f.prop != claim and self._flat(f.prop) == key:
+                    return (f"\n  `{f.prop}` differs only in quantifier order from the claim; "
+                            "nested `for` gives ∀i. i<m ⟶ ∀j. j<n ⟶ P, flat "
+                            "`for i, j in product(D, E)` gives ∀i j. i<m ⟶ j<n ⟶ P")
+        except Exception:
+            pass
+        return ""
 
     @staticmethod
     def is_inv(a: ast.expr) -> bool:

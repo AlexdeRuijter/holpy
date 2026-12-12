@@ -244,6 +244,22 @@ class PyProofTest(unittest.TestCase):
         with self.assertRaises(PyProofError):
             self.src("    given(A)\n    show(A)\n    assert A, by(z3)\n")
 
+    def test_product_is_the_flat_form_and_nested_for_is_not(self) -> None:
+        head = "def f(P: Fn[nat, nat, bool], n: nat, m: nat):\n"
+        flat = ("    given(h=all(P(i, j) for i in range(m) for j in range(n)))\n"
+                "    show(all(P(i, j) for i in range(m) for j in range(n)))\n")
+        ct = compile_source(head + flat + "    for i, j in product(range(m), range(n)):\n"
+                            "        assert P(i, j), by(h)\n", filename="t.py",
+                            theory_name="nat")
+        self.assertEqual(ct.check().hyps, ())
+        self.assertIn("!i. !j. i < m --> j < n -->", str(ct.prop))
+        with self.assertRaises(PyProofError) as cm:  # nested for: a different shape
+            compile_source(head + flat + "    for i in range(m):\n        for j in range(n):\n"
+                           "            assert P(i, j), by(h)\n", filename="t.py",
+                           theory_name="nat")
+        self.assertIn("differs only in quantifier order", str(cm.exception))
+        self.assertIn("product(D, E)", str(cm.exception))
+
 
 if __name__ == "__main__":
     unittest.main()
