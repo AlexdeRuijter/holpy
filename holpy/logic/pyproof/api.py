@@ -1,0 +1,98 @@
+"""Entry points: compile_source, compile_function, theorem."""
+
+from __future__ import annotations
+
+import ast
+import inspect
+import textwrap
+from typing import Any, Callable
+
+from holpy.kernel.term import (Implies, Var)
+from holpy.kernel.thm import Thm
+from holpy.kernel.type import Type
+from holpy.logic import context
+from holpy.logic.pyproof.compiler import _Compiler
+from holpy.logic.pyproof.errors import CompiledTheorem, PyProofError
+
+
+def compile_source(text: str, *, name: str | None = None, filename: str = "<proof>",
+                   first_line: int = 1, keep_going: bool = False,
+                   theory_name: str | None = None) -> CompiledTheorem:
+    """Compile the source text of a proof function (never executing it).
+
+    Parameters
+    ----------
+    text : str
+        Source containing a ``def`` in the supported subset.
+    name : str, optional
+        Which function to compile; the first one by default.
+    filename, first_line : str, int
+        Used for ``file:line`` in error messages (``first_line`` is the line of the
+        first source line in the file).
+    keep_going : bool
+        A failed step becomes a ``sorry`` gap, remaining steps are still checked, and the
+        result is marked conditional.
+    theory_name : str, optional
+        Theory to load before compiling (needed for lemma lookup and term parsing).
+
+    Raises
+    ------
+    PyProofError
+        When a step fails and ``keep_going`` is false.
+    """
+    tree = ast.parse(textwrap.dedent(text))
+    ast.increment_lineno(tree, first_line - 1)
+    funcs = [n for n in tree.body if isinstance(n, ast.FunctionDef)
+             and (name is None or n.name == name)]
+    if not funcs:
+        raise PyProofError(f"{filename}: no function definition"
+                           + (f" named {name!r}" if name else ""))
+    fn = funcs[0]
+    c = _Compiler(fn, filename, keep_going)
+    if theory_name is not None:
+        context.set_context(theory_name)  # type annotations are parsed against it
+    types: dict[str, Type] = {}
+    for a in fn.args.args:
+        T, spelled = c.type_of(a.annotation, a.arg)
+        c.vars[a.arg] = Var(a.arg, T)
+        types[a.arg] = spelled
+    # set_context loads the theory; arithmetic terms are read by the HolPy parser, which
+    # needs the declared variables in context.
+    context.set_context(theory_name, vars=types)
+    givens, goal, rest = c.statement()
+    prop = Implies(*givens, goal)
+    pt = c.run(givens, goal, rest)
+    return CompiledTheorem(fn.name, prop, pt, c.steps, c.gaps, c.oracles)
+
+
+def compile_function(fn: Callable[..., Any], *, keep_going: bool = False,
+                     theory_name: str | None = None) -> CompiledTheorem:
+    """Compile a function from its source file (see :func:`compile_source`)."""
+    lines, first = inspect.getsourcelines(fn)
+    return compile_source("".join(lines), name=fn.__name__,
+                          filename=inspect.getsourcefile(fn) or "<proof>", first_line=first,
+                          keep_going=keep_going, theory_name=theory_name)
+
+
+class LazyTheorem:
+    """A decorated proof: stores the source, compiles when asked."""
+
+    def __init__(self, fn: Callable[..., Any], theory_name: str | None):
+        self.fn = fn
+        self.theory_name = theory_name
+        self.__name__ = fn.__name__
+
+    def compile(self, *, keep_going: bool = False) -> CompiledTheorem:
+        """Load the theory, compile (never executing the function)."""
+        return compile_function(self.fn, keep_going=keep_going, theory_name=self.theory_name)
+
+    def check(self, *, keep_going: bool = False) -> Thm:
+        """Compile and have the kernel check the result."""
+        return self.compile(keep_going=keep_going).check()
+
+
+def theorem(fn: Callable[..., Any] | None = None, *, theory: str | None = None) -> Any:
+    """Decorator: ``@theorem`` or ``@theorem(theory="logic_base")``; compiled lazily."""
+    if fn is not None:
+        return LazyTheorem(fn, theory)
+    return lambda f: LazyTheorem(f, theory)
