@@ -26,22 +26,31 @@ from holpy.logic.pyproof.api import LazyTheorem
 from holpy.logic.pyproof.definitions import CompiledDefinition, LazyDefinition
 from holpy.logic.pyproof.errors import CompiledTheorem, PyProofError
 from holpy.logic.pyproof.provenance import source_dict
+from holpy.logic.pyproof.structures import Member, Structure, StructureItem
 from holpy.logic.pyproof.report import ItemReport, ModuleReport
 from holpy.server.items import export_term
 from holpy.syntax import parser, printer
 from holpy.syntax.settings import global_setting
 
 
+def _line(v: Any) -> int:
+    return v.line if isinstance(v, StructureItem) else v.fn.__code__.co_firstlineno
+
+
 def items_of(module: types.ModuleType | dict[str, Any]) -> list[Any]:
-    """The ``@definition`` and ``@theorem`` objects of a module, in source order (one entry
-    per item even if it is bound to several names)."""
+    """The ``@definition`` and ``@theorem`` objects and the ``Structure`` classes of a
+    module, in source order (one entry per item even if it is bound to several names)."""
     ns = vars(module) if isinstance(module, types.ModuleType) else module
+    here = ns.get("__name__")
     seen: dict[tuple[str, int], Any] = {}
     for v in ns.values():
         if isinstance(v, (LazyTheorem, LazyDefinition)):
             code = v.fn.__code__
             seen.setdefault((code.co_filename, code.co_firstlineno), v)
-    return sorted(seen.values(), key=lambda t: t.fn.__code__.co_firstlineno)
+        elif (isinstance(v, type) and issubclass(v, Structure) and v is not Structure
+              and v.__module__ == here):
+            seen.setdefault((v.__module__, hash(v)), StructureItem(v))
+    return sorted(seen.values(), key=_line)
 
 
 @dataclass
@@ -211,9 +220,13 @@ def compile_module(module: types.ModuleType | dict[str, Any], *, theory: str | N
             else module.get("__name__", "pyproof_module").rsplit(".", 1)[-1]
     with session.Session(base) as s:
         result = CompiledModule(name, base, s.thy)
-        for it in items:
-            line = it.fn.__code__.co_firstlineno
-            kind = "def" if isinstance(it, LazyDefinition) else "thm"
+        members: list[Any] = []
+        for top in items:
+            members += top.expand() if isinstance(top, StructureItem) else [top]
+        for it in members:
+            line = it.line if isinstance(it, Member) else it.fn.__code__.co_firstlineno
+            kind = it.kind if isinstance(it, Member) else (
+                "def" if isinstance(it, LazyDefinition) else "thm")
             if it.theory_name not in (None, base):
                 result.items.append(ModuleItem(it.__name__, kind, None, line,
                                                error=f"{it.__name__} is stated in theory "
@@ -226,7 +239,8 @@ def compile_module(module: types.ModuleType | dict[str, Any], *, theory: str | N
                 continue
             finally:
                 context.set_context(None)
-            mi = ModuleItem(it.__name__, kind, ct, line, source=source_dict(it.fn))
+            src = it.source() if isinstance(it, Member) else source_dict(it.fn)
+            mi = ModuleItem(ct.name, kind, ct, line, source=src)
             if kind == "thm":
                 mi.full, mi.statement = _theorem_json(ct, line)
             else:
@@ -238,7 +252,7 @@ def compile_module(module: types.ModuleType | dict[str, Any], *, theory: str | N
             if mi.statement:
                 mi.statement["source"] = mi.source
             result.items.append(mi)
-    names = {id(it): it.__name__ for it in items}
+    names = {id(it): it.__name__ for it in members}
     result.order = [names[k] for k in s.done if k in names and not result[names[k]].error]
     result.report = _report_of(result)
     return result

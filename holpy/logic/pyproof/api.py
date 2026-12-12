@@ -57,11 +57,21 @@ def compile_source(text: str, *, name: str | None = None, filename: str = "<proo
     if not funcs:
         raise PyProofError(f"{filename}: no function definition"
                            + (f" named {name!r}" if name else ""))
-    fn = funcs[0]
+    return compile_ast(funcs[0], filename=filename, keep_going=keep_going,
+                       theory_name=theory_name, namespace=namespace)
+
+
+def prepare(fn: ast.FunctionDef, filename: str, keep_going: bool, theory_name: str | None,
+            namespace: dict[str, Any] | None, setup: Callable[[_Compiler], None] | None = None
+            ) -> _Compiler:
+    """A compiler for ``fn`` with its parameters declared (``setup`` may add operator
+    bindings, aliases and class-level definitions before the statement is read)."""
     c = _Compiler(fn, filename, keep_going, namespace)
     c.theory_name = theory_name
     if theory_name is not None:
         session.use_context(theory_name)  # type annotations are parsed against it
+    if setup is not None:
+        setup(c)
     types: dict[str, Type] = {}
     for a in fn.args.args:
         T, spelled = c.type_of(a.annotation, a.arg)
@@ -74,6 +84,14 @@ def compile_source(text: str, *, name: str | None = None, filename: str = "<proo
     c.declare_sorts()
     for arg, sort in c.sorts_by_var.items():  # invariants of sort-typed parameters
         c.pre_givens.extend(inv for _, inv in c.invariants_of(sort.cls, c.vars[arg], sort.shape))
+    return c
+
+
+def compile_ast(fn: ast.FunctionDef, *, filename: str, keep_going: bool = False,
+                theory_name: str | None = None, namespace: dict[str, Any] | None = None,
+                setup: Callable[[_Compiler], None] | None = None) -> CompiledTheorem:
+    """Compile a parsed proof function (see :func:`compile_source`)."""
+    c = prepare(fn, filename, keep_going, theory_name, namespace, setup)
     givens, goal, rest = c.statement()
     prop = Implies(*givens, goal)
     try:  # the statement must be well typed even when nothing is proved
