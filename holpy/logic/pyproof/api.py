@@ -13,6 +13,7 @@ from holpy.kernel.term import (Implies, Var)
 from holpy.kernel.thm import Thm
 from holpy.kernel.type import Type
 from holpy.logic import context
+from holpy.logic.pyproof import session
 from holpy.logic.pyproof.compiler import _Compiler
 from holpy.logic.pyproof.errors import CompiledTheorem, PyProofError
 
@@ -60,7 +61,7 @@ def compile_source(text: str, *, name: str | None = None, filename: str = "<proo
     c = _Compiler(fn, filename, keep_going, namespace)
     c.theory_name = theory_name
     if theory_name is not None:
-        context.set_context(theory_name)  # type annotations are parsed against it
+        session.use_context(theory_name)  # type annotations are parsed against it
     types: dict[str, Type] = {}
     for a in fn.args.args:
         T, spelled = c.type_of(a.annotation, a.arg)
@@ -68,7 +69,7 @@ def compile_source(text: str, *, name: str | None = None, filename: str = "<proo
         types[a.arg] = spelled
     # set_context loads the theory; arithmetic terms are read by the HolPy parser, which
     # needs the declared variables in context.
-    context.set_context(theory_name, vars=types)
+    session.use_context(theory_name, vars=types)
     c.ctx_types = types
     c.declare_sorts()
     for arg, sort in c.sorts_by_var.items():  # invariants of sort-typed parameters
@@ -107,8 +108,24 @@ class LazyTheorem:
         self._cache: dict[bool, CompiledTheorem] = {}
         self._busy = False
 
+    def build(self, keep_going: bool) -> CompiledTheorem:
+        """Compile in the session's theory and add the statement to it under the name."""
+        ct = compile_function(self.fn, keep_going=keep_going, theory_name=self.theory_name)
+        if theory.thy.has_theorem(self.__name__):
+            raise PyProofError(f"{self.__name__}: the theory already has a theorem of this "
+                               "name; rename the proof")
+        theory.thy.add_theorem(self.__name__, Thm(ct.prop))
+        return ct
+
     def compile(self, *, keep_going: bool = False) -> CompiledTheorem:
-        """Load the theory, compile (never executing the function); cached."""
+        """Load the theory, compile (never executing the function); cached.
+
+        Inside a ``compile_module`` session the theory is not reloaded and the result is
+        registered under the theorem's name."""
+        if session.ACTIVE is not None:
+            ct = session.ACTIVE.get(self, keep_going)
+            context.set_context(None)
+            return ct
         if keep_going not in self._cache:
             if self._busy:
                 raise PyProofError(f"{self.__name__}: cyclic citation")

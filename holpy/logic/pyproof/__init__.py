@@ -83,6 +83,14 @@ its Python name, ``by(zero_right)``; a theorem that cites an unproved or conditi
 conditional and lists it in ``rests_on``. ``report(module)`` lists proved / conditional /
 unproved with their dependencies.
 
+Definitions and modules: ``@definition(theory="nat")`` on ``def double(n: nat) -> nat:
+return n + n`` adds a constant and the equation ``double_def`` (cited ``L.double_def``).
+``compile_module(module)`` compiles definitions and theorems in source order into one
+theory; ``.save(dir)`` writes a HolPy theory file (same names, so ``L.name`` works after
+loading it), refusing to write theorems with gaps as proved unless ``allow_unproved=True``
+(they become statements without proof). ``recheck_theory(name)`` loads a saved theory and
+has the kernel check every proof in it.
+
 Not supported yet: three-way ``elif``, inequality solving in ``by(auto)``,
 rewriting with conditional lemmas, oracle steps. Errors are reported as ``file:line``.
 
@@ -94,8 +102,10 @@ from __future__ import annotations
 
 from holpy.logic.pyproof.api import LazyTheorem, compile_function, compile_source, theorem
 from holpy.logic.pyproof.classes import SORTS, Sort, SortInst, closure, sort_function
+from holpy.logic.pyproof.definitions import LazyDefinition, definition
 from holpy.logic.pyproof.discharge import SIDE_LEMMAS, register_side_condition
 from holpy.logic.pyproof.errors import CompiledTheorem, Gap, PyProofError
+from holpy.logic.pyproof.module import CompiledModule, compile_module, recheck_theory
 from holpy.logic.pyproof.registries import (DOMAINS, RESOLVERS, TRANS, Domain, Resolver,
                                             register_aggregate, register_domain,
                                             register_resolver, register_transitivity,
@@ -111,5 +121,6 @@ __all__ = [
     "LazyTheorem", "Pred", "PyProofError", "Resolver", "Sort", "SortInst", "auto", "by",
     "choose", "closure", "sort_function", "register_aggregate", "register_unary", "register_unit", "compile_function", "compile_source", "equal_up_to_tyvars", "given", "implies", "inv",
     "lemmas", "register_domain", "register_resolver", "register_side_condition", "register_transitivity",
-    "rename_tyvars", "report", "ItemReport", "ModuleReport", "show", "theorem", "sorry",
+    "rename_tyvars", "report", "definition", "LazyDefinition", "compile_module",
+    "CompiledModule", "recheck_theory", "ItemReport", "ModuleReport", "show", "theorem", "sorry",
 ]

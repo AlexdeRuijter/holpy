@@ -7,7 +7,6 @@ import difflib
 from typing import Any
 
 from holpy.kernel import theory
-from holpy.logic import context
 from holpy.kernel.proofterm import ProofTerm
 from holpy.kernel.report import ProofReport
 from holpy.kernel.type import BoolType
@@ -19,6 +18,7 @@ from holpy.logic.pyproof.discharge import DEPTH, _Discharge, _ground
 from holpy.logic.pyproof.errors import Gap, PyProofError
 from holpy.logic.pyproof.rules import as_rule, beta, beta_pt
 from holpy.logic.pyproof.rewriting import _Rewriting
+from holpy.logic.pyproof import session
 from holpy.logic.pyproof.registries import RESOLVERS, TRANS, _REL
 from holpy.logic.pyproof.syntax import ORACLES
 from holpy.logic.pyproof.terms import _DUNDER, _Terms
@@ -371,9 +371,9 @@ class _Compiler(_Terms, _Discharge, _Rewriting):
 
     def cite(self, st: ast.stmt, name: str, lazy: Any, where: str) -> None:
         """Make the module theorem ``name`` (a ``@theorem`` object) usable as a lemma."""
-        if name in self.local_lemmas:
+        if name in self.cited:
             return
-        if lazy.theory_name not in (None, self.theory_name):
+        if lazy.theory_name not in (None, self.theory_name, session.ACTIVE and session.ACTIVE.base):
             raise PyProofError(f"{where}\n  {name} is stated in theory {lazy.theory_name!r}, "
                                f"this proof is in {self.theory_name!r}")
         try:
@@ -382,16 +382,18 @@ class _Compiler(_Terms, _Discharge, _Rewriting):
             raise PyProofError(f"{where}\n  the cited theorem {name} does not compile:\n"
                                f"  {err}") from None
         finally:  # compiling it reset the parsing context
-            context.set_context(self.theory_name, vars=self.ctx_types)
+            session.use_context(self.theory_name, self.ctx_types)
+        self.cited[name] = ct
+        if session.ACTIVE is not None:  # registered in the theory: cited by name, like a library theorem
+            return
         pt = ct.pt
         for v in reversed(ct.params):
             pt = pt.forall_intr(v)
         self.local_lemmas[name] = pt
-        self.cited[name] = ct
 
     def lemma(self, st: ast.stmt, e: ast.expr, where: str) -> str:
         name = self.lemma_name(e)
-        if name in self.local_lemmas:
+        if name in self.local_lemmas or name in self.cited:
             return name
         if name is not None and self.namespace is not None:
             obj = self.namespace.get(name)

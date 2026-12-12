@@ -60,6 +60,9 @@ def theorems_of(module: types.ModuleType | dict[str, Any]) -> list[Any]:
 def report(module: types.ModuleType | dict[str, Any]) -> ModuleReport:
     """Compile every theorem of ``module`` (keep-going, so failed steps are listed as
     gaps) and report status and dependencies."""
+    from holpy.logic.pyproof.module import compile_module, items_of
+    if any(i.theory_name for i in items_of(module)):  # names a theory: one session
+        return compile_module(module, keep_going=True).report
     cts: dict[str, CompiledTheorem] = {}
     items: list[ItemReport] = []
     for t in theorems_of(module):
