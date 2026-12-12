@@ -113,6 +113,7 @@ from holpy.logic.pyproof.registries import (DOMAINS, RESOLVERS, TRANS, Domain, R
                                             register_unary, register_unit)
 from holpy.logic.pyproof.report import ItemReport, ModuleReport, report
 from holpy.logic.pyproof.resolvers import _resolve_auto  # noqa: F401  (registers by(auto))
+from holpy.logic.pyproof.structures import Structure, hol_type
 from holpy.logic.pyproof.tyvars import equal_up_to_tyvars, rename_tyvars
 from holpy.logic.pyproof.syntax import (L, auto, Fn, Pred, by, choose, given, implies, inv,
                                         lemmas, show, sorry)
@@ -123,5 +124,5 @@ __all__ = [
     "choose", "closure", "sort_function", "register_aggregate", "register_unary", "register_unit", "compile_function", "compile_source", "equal_up_to_tyvars", "given", "implies", "inv",
     "lemmas", "register_domain", "register_resolver", "register_side_condition", "register_transitivity",
     "rename_tyvars", "report", "definition", "LazyDefinition", "compile_module",
-    "CompiledModule", "Verdict", "item_of", "source_of", "recheck_theory", "ItemReport", "ModuleReport", "show", "theorem", "sorry",
+    "CompiledModule", "Structure", "hol_type", "Verdict", "item_of", "source_of", "recheck_theory", "ItemReport", "ModuleReport", "show", "theorem", "sorry",
 ]

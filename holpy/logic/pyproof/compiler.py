@@ -50,6 +50,12 @@ class _Compiler(_Terms, _Discharge, _Rewriting):
         self.local_lemmas: dict[str, ProofTerm] = {}  # cited theorems of the module
         self.cited: dict[str, Any] = {}  # name -> CompiledTheorem
         self.expanding: set[str] = set()  # declared functions being expanded
+        self.carriers: set[Any] = set()  # carrier types of the structure being read
+        self.operators: dict[str, Any] = {}  # dunder -> (a, b) -> term, inside a structure
+        self.struct_defs: dict[str, Any] = {}  # class-level definitions: name -> reader
+        self.struct_name = ""
+        self.derive_facts: Any = None  # hook: facts derived from the givens
+        self.aliases: dict[str, str] = {}  # python name of an axiom/theorem -> kernel name
         self.uses: list[str] = []  # facts/lemmas the premise search used
         self.block_names: dict[str, ProofTerm] = {}  # names a block introduced
         self.pre_givens: list[Term] = []  # invariants of sort-typed parameters
@@ -118,6 +124,8 @@ class _Compiler(_Terms, _Discharge, _Rewriting):
                                  kind="unproved"))
             return ProofTerm.sorry(Thm(prop))
         facts = [ProofTerm.assume(g) for g in givens]
+        if self.derive_facts is not None:  # e.g. the ancestors of a structure hypothesis
+            facts = facts + self.derive_facts(facts)
         self.names = {n: facts[k] for n, k in self.given_names.items()}
         concl, scope = self.block(rest, facts, assumed=list(givens))
         if concl is not None and concl.prop != goal:  # the proved statement may be an intro away
@@ -408,6 +416,12 @@ class _Compiler(_Terms, _Discharge, _Rewriting):
 
     def lemma(self, st: ast.stmt, e: ast.expr, where: str) -> str:
         name = self.lemma_name(e)
+        if name in self.aliases:  # a member of the structure being read: its kernel name
+            kname = self.aliases[name]
+            res = session.ACTIVE.by_name.get(kname) if session.ACTIVE is not None else None
+            if hasattr(res, "conditional") and kname not in self.cited:
+                self.cited[kname] = res  # a conditional member makes this theorem conditional
+            return kname
         if name in self.local_lemmas or name in self.cited:
             return name
         if name is not None and self.namespace is not None:

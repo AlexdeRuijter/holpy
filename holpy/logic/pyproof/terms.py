@@ -20,6 +20,7 @@ from holpy.logic.pyproof.classes import (SortInst, defining_sorts, find_method, 
                                          function_stub, msg_undefined, stub_namespace, stub_return,
                                          stubs)
 from holpy.logic.pyproof.errors import PyProofError
+from holpy.logic.pyproof.carriers import _Carriers
 from holpy.logic.pyproof.sets import _Sets, elem_type, is_open_empty, set_type
 from holpy.logic.pyproof.registries import (AGGREGATES, DOMAINS, UNARY, UNITS, Domain, _REL)
 
@@ -43,7 +44,7 @@ def _reflected(op: str) -> str:
     return "__r" + op[2:]
 
 
-class _Terms(_Sets):
+class _Terms(_Sets, _Carriers):
     """Term and type reading; state (``vars``, ``tyvars``, ``tree``, ``filename``) is set by
     the compiler that mixes this in."""
 
@@ -453,6 +454,10 @@ class _Terms(_Sets):
         """Read an expression once: its term and, for sorted values, its sort."""
         if self.is_set_syntax(e):
             return self.read_set_syntax(e), None
+        if self.carriers:
+            res = self.struct_operator(e)
+            if res is not None:
+                return res, None
         if isinstance(e, ast.Name):
             if e.id not in self.vars:
                 for name, term in UNITS.values():
@@ -555,6 +560,9 @@ class _Terms(_Sets):
                 return less(lt.get_type())(rt, lt), None
             if isinstance(op, ast.GtE):
                 return less_eq(lt.get_type())(rt, lt), None
+        if (isinstance(e, ast.Call) and isinstance(e.func, ast.Name)
+                and e.func.id in self.struct_defs and e.func.id not in self.vars):
+            return self.struct_defs[e.func.id](self, e), None
         if isinstance(e, ast.Call):
             f = e.func
             if isinstance(f, ast.Attribute):  # method of a sorted value
@@ -616,8 +624,9 @@ class _Terms(_Sets):
                 ops[i], ops[i + 1] = self.retype(ops[i], ops[i + 1])
         return [o[1] for o in ops]
 
-    @staticmethod
-    def relation(rel: str, l: Term, r: Term) -> Term:
+    def relation(self, rel: str, l: Term, r: Term) -> Term:
+        if rel != "==" and self.carriers and l.get_type() in self.carriers:
+            return self.carrier_relation(rel, l, r)
         if rel == "==":
             return Eq(l, r)
         return (less if rel == "<" else less_eq)(l.get_type())(l, r)
