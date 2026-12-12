@@ -74,6 +74,33 @@ class PyProofTest(unittest.TestCase):
             self.assertEqual(rpt.gaps, [], ct.name)
             self.assertNotIn("z3", {i.rule for i in ct.export().items}, ct.name)
 
+    def test_mixed_relation_chains(self) -> None:
+        from holpy.kernel.report import ProofReport
+        cases = {
+            "n + 0 <= n + m": "n + 0 == n <= n + m, by(L.add_0_right, L.le_add)",
+            "n <= n + m + k": "n <= n + m <= n + m + k, by(L.le_add, L.le_add)",
+            "n <= m + n": "n <= n + m == m + n, by(L.le_add, L.add_comm)",
+        }
+        for claim, step in cases.items():
+            ct = compile_source(
+                f"def f(n: nat, m: nat, k: nat):\n    show({claim})\n    assert {step}\n",
+                filename="t.py", theory_name="nat")
+            rpt = ProofReport()
+            self.assertEqual(ct.check(rpt).hyps, (), claim)
+            self.assertEqual(rpt.macros_eval, set(), claim)
+
+    def test_chain_with_fact_reason_and_failing_chain_reports_line(self) -> None:
+        ct = compile_source(
+            "def f(n: nat, m: nat, k: nat):\n    given(h=n == m)\n    show(n <= m + k)\n"
+            "    assert n == m <= m + k, by(h, L.le_add)\n",
+            filename="t.py", theory_name="nat")
+        self.assertEqual(ct.check().prop, ct.prop)
+        with self.assertRaises(PyProofError) as cm:
+            compile_source("def f(n: nat, m: nat):\n    show(n < m)\n"
+                           "    assert n <= n + m < n + m + 1, by(L.le_add, auto)\n",
+                           filename="t.py", theory_name="nat")
+        self.assertIn("t.py:3", str(cm.exception))
+
     def test_oracle_resolver_is_recorded_and_named(self) -> None:
         from holpy.kernel.proofterm import ProofTerm
         from holpy.logic.pyproof import RESOLVERS, register_resolver

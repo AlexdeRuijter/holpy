@@ -40,8 +40,10 @@ Supported syntax
 ``assert P, by(h, L.lemma)``    same, trying the cited facts ``h`` first
 ``assert P, by(h)``             ``P`` is ``h`` or an instance of the ∀ fact ``h``
 ``assert P, by(..., name="k")`` name the new fact ``k`` for later ``by(k)``
-``assert a == b == c, by(r1, r2)``  equality chain, one reason per link; a reason
-                                ``(L.x, L.y)`` rewrites with ``x`` then ``y``
+``assert a == b <= c < d, by(r1, r2, r3)``  mixed chain, one reason per link. ``==``
+                                link: lemmas/equation facts rewriting in turn, ``(L.x, L.y)``;
+                                order link: ``by``-style arguments (lemma, cited facts,
+                                ``auto``). Joined by ``register_transitivity`` lemmas
 ``if P:`` block                 hypothetical: adds the fact ``P ⟶ (last claim)``
 ``for x in nat:`` block         fresh ``x`` (also ``bool``, ``type(v)``, ``range(n)``):
                                 adds ``∀x. (last claim)``; ``range(n)`` assumes ``x < n``
@@ -257,6 +259,26 @@ def _dom_range(c: Any, e: ast.expr) -> Domain:
     return Domain(NatType, lambda i: less(NatType)(i, n))
 
 
+_REL: dict[type, str] = {ast.Eq: "==", ast.Lt: "<", ast.LtE: "<="}
+
+#: Transitivity lemmas for chains: ``(type, rel1, rel2) -> lemma`` proving
+#: ``a rel1 b ⟶ b rel2 c ⟶ a rel c``. Equality links need no lemma.
+TRANS: dict[tuple[str, str, str], str] = {}
+
+
+def register_transitivity(typ: str, rel1: str, rel2: str, lemma: str) -> None:
+    """Teach chains how to combine ``rel1`` then ``rel2`` on type ``typ`` (plugin point)."""
+    TRANS[(typ, rel1, rel2)] = lemma
+
+
+for _a, _b, _lem in (("<=", "<=", "less_eq_trans"), ("<", "<", "lt_trans"),
+                     ("<=", "<", "let_trans"), ("<", "<=", "lte_trans")):
+    register_transitivity("nat", _a, _b, _lem)
+for _a, _b, _lem in (("<=", "<=", "real_le_trans"), ("<", "<", "real_lt_trans"),
+                     ("<=", "<", "real_let_trans"), ("<", "<=", "real_lte_trans")):
+    register_transitivity("real", _a, _b, _lem)
+
+
 class _Compiler:
     def __init__(self, tree: ast.FunctionDef, filename: str, keep_going: bool):
         self.name = tree.name
@@ -269,6 +291,7 @@ class _Compiler:
         self.steps = 0
         self.gaps: list[Gap] = []
         self.oracles: set[str] = set()
+        self.scope_facts: list[ProofTerm] = []  # facts visible to the current step
 
     def loc(self, node: ast.AST | None) -> str:
         return f"{self.filename}:{getattr(node, 'lineno', '?')}"
@@ -468,6 +491,7 @@ class _Compiler:
                 last = inner.implies_intr(P)
                 facts.append(last)
             elif isinstance(st, ast.Assert):
+                self.scope_facts = facts
                 last = self.step(st, facts, assumed)
                 facts.append(last)
             else:
@@ -479,8 +503,8 @@ class _Compiler:
     def step(self, st: ast.Assert, facts: list[ProofTerm], assumed: list[Term]) -> ProofTerm:
         self.steps += 1
         t = st.test
-        if isinstance(t, ast.Compare) and len(t.ops) > 1:  # a == b == c claims a == c
-            claim = Eq(self.term(t.left), self.term(t.comparators[-1]))
+        if isinstance(t, ast.Compare) and len(t.ops) > 1:  # a R1 b R2 c claims a R c
+            claim = self.chain_claim(t)
         else:
             claim = self.term(t)
         try:
@@ -560,34 +584,95 @@ class _Compiler:
                                f"{', '.join(near) or '(none)'}") from None
         return name
 
+    def chain_claim(self, cmp: ast.Compare) -> Term:
+        """The relation a chain establishes between its ends: ``<`` if any link is strict,
+        else ``<=`` if any is, else ``==``."""
+        ops = [_REL[type(o)] for o in cmp.ops if type(o) in _REL]
+        if len(ops) != len(cmp.ops):
+            raise PyProofError(f"{self.loc(cmp)}: chains may use only ==, <, <=")
+        rel = "<" if "<" in ops else "<=" if "<=" in ops else "=="
+        return self.relation(rel, self.term(cmp.left), self.term(cmp.comparators[-1]))
+
+    @staticmethod
+    def relation(rel: str, l: Term, r: Term) -> Term:
+        if rel == "==":
+            return Eq(l, r)
+        return (less if rel == "<" else less_eq)(l.get_type())(l, r)
+
+    def rewrite_link(self, st: ast.Assert, lhs: Term, rhs: Term, rs: list[ast.expr],
+                     k: int, where: str) -> ProofTerm:
+        """Prove ``lhs == rhs`` by rewriting ``lhs`` with each reason (lemma or equation
+        fact) in turn."""
+        link = ProofTerm.reflexive(lhs)
+        for r in rs:
+            if isinstance(r, ast.Name) and r.id in self.names:
+                eq, name = self.names[r.id], r.id
+            else:
+                name = self.lemma(st, r, where)
+                eq = ProofTerm.theorem(name)
+            cv = conv.then_conv(conv.top_sweep_conv(conv.rewr_conv(eq)), conv.beta_norm_conv())
+            try:
+                link = link.transitive(cv.get_proof_term(link.rhs))
+            except Exception:
+                raise PyProofError(f"{where}\n  link {k}: {name} does not rewrite "
+                                   f"{link.rhs}") from None
+        if link.rhs != rhs:
+            raise PyProofError(f"{where}\n  link {k}: rewriting {lhs} with "
+                               f"{', '.join(ast.unparse(r) for r in rs)} gives {link.rhs}, "
+                               f"not {rhs}")
+        return link
+
+    def combine(self, acc: ProofTerm, rel1: str, link: ProofTerm, rel2: str, k: int,
+                where: str) -> tuple[ProofTerm, str]:
+        """Chain ``a rel1 b`` with ``b rel2 c``: equalities substitute, orders use the
+        transitivity lemma registered for the type in :data:`TRANS`."""
+        if rel1 == "==" and rel2 == "==":
+            return acc.transitive(link), "=="
+        if rel1 == "==":  # a = b, b R c: rewrite a to b in `b R c`
+            R = link.prop.fun.fun
+            eq = ProofTerm.reflexive(R).combination(acc).combination(
+                ProofTerm.reflexive(link.prop.arg))
+            return eq.symmetric().equal_elim(link), rel2
+        if rel2 == "==":  # a R b, b = c
+            R = acc.prop.fun.fun
+            eq = ProofTerm.reflexive(R(acc.prop.fun.arg)).combination(link)
+            return eq.equal_elim(acc), rel1
+        T = str(acc.prop.fun.arg.get_type())
+        lemma = TRANS.get((T, rel1, rel2))
+        if lemma is None:
+            raise PyProofError(f"{where}\n  link {k}: no transitivity lemma registered for "
+                               f"`{rel1}` then `{rel2}` on {T}; see register_transitivity")
+        pt = logic.apply_theorem(lemma, acc, link)
+        return pt, "<" if "<" in (rel1, rel2) else "<="
+
     def chain(self, st: ast.Assert, cmp: ast.Compare) -> ProofTerm:
-        """``a == b == c`` with one reason per link: ``by(r1, r2)``; a reason that is a
-        tuple of lemmas rewrites with each in turn."""
+        """``a == b <= c < d`` with one reason per link: ``by(r1, r2, r3)``.
+
+        An ``==`` link rewrites with its reason(s): lemmas or equation facts, a tuple
+        applies each in turn. An order link is a step in its own right: its reason is
+        ``by``-style arguments (``L.lemma``, cited facts, ``auto``), with premises found
+        among the facts in scope. Links are chained by equality substitution or the
+        transitivity lemma registered for the pair of relations.
+        """
         where = f"{self.loc(st)}: cannot show `{ast.unparse(st.test)}`"
-        if not all(isinstance(o, ast.Eq) for o in cmp.ops):
-            raise PyProofError(f"{where}\n  only chains of == are supported")
+        self.chain_claim(cmp)  # validates the operators
         terms = [self.term(x) for x in [cmp.left, *cmp.comparators]]
         reasons = self.reasons(st)
         if len(reasons) != len(terms) - 1:
             raise PyProofError(f"{where}\n  {len(terms) - 1} links but {len(reasons)} reasons "
                                "in by(...)")
+        facts = list(self.scope_facts)
         pt: ProofTerm | None = None
-        for k, (lhs, rhs, rs) in enumerate(zip(terms, terms[1:], reasons), start=1):
-            link = ProofTerm.reflexive(lhs)
-            for r in rs:
-                name = self.lemma(st, r, where)
-                cv = conv.then_conv(conv.top_sweep_conv(conv.rewr_conv(
-                    ProofTerm.theorem(name))), conv.beta_norm_conv())
-                try:
-                    link = link.transitive(cv.get_proof_term(link.rhs))
-                except Exception:
-                    raise PyProofError(f"{where}\n  link {k}: {name} does not rewrite "
-                                       f"{link.rhs}") from None
-            if link.rhs != rhs:
-                raise PyProofError(f"{where}\n  link {k}: rewriting {lhs} with "
-                                   f"{', '.join(ast.unparse(r) for r in rs)} gives {link.rhs}, "
-                                   f"not {rhs}")
-            pt = link if pt is None else pt.transitive(link)
+        rel = "=="
+        for k, (lhs, rhs, op, rs) in enumerate(zip(terms, terms[1:], cmp.ops, reasons),
+                                               start=1):
+            lrel = _REL[type(op)]
+            if lrel == "==":
+                link = self.rewrite_link(st, lhs, rhs, rs, k, where)
+            else:
+                link = self.justify(st, self.relation(lrel, lhs, rhs), facts, rs)
+            pt, rel = (link, lrel) if pt is None else self.combine(pt, rel, link, lrel, k,
+                                                                    where)
         assert pt is not None
         return pt
 
@@ -598,22 +683,28 @@ class _Compiler:
             raise PyProofError(f"{self.loc(st)}: a chain needs by(reason, ...)")
         return [list(a.elts) if isinstance(a, ast.Tuple) else [a] for a in msg.args]
 
-    def justify(self, st: ast.Assert, claim: Term, facts: list[ProofTerm]) -> ProofTerm:
+    def justify(self, st: ast.Assert, claim: Term, facts: list[ProofTerm],
+                args: list[ast.expr] | None = None) -> ProofTerm:
+        """Prove ``claim`` from ``by(...)`` of ``st``, or from ``args`` (one chain link)."""
         where = f"{self.loc(st)}: cannot show `{ast.unparse(st.test)}`"
         scope = "\n".join(f"    - {f.prop}" for f in facts) or "    (none)"
         msg = st.msg
-        if msg is None:
+        if args is not None:
+            by_args = args
+        elif msg is None:
             for f in facts:
                 if f.prop == claim:
                     return f
             raise PyProofError(f"{where}\n  no `by(...)` given and the claim is not a fact in "
                                f"scope.\n  claim: {claim}\n  facts in scope:\n{scope}")
-        if not (isinstance(msg, ast.Call) and isinstance(msg.func, ast.Name)
-                and msg.func.id == "by"):
-            raise PyProofError(f"{self.loc(st)}: the justification must look like by(...)")
-        cited = [self.names[a.id] for a in msg.args
+        else:
+            if not (isinstance(msg, ast.Call) and isinstance(msg.func, ast.Name)
+                    and msg.func.id == "by"):
+                raise PyProofError(f"{self.loc(st)}: the justification must look like by(...)")
+            by_args = list(msg.args)
+        cited = [self.names[a.id] for a in by_args
                  if isinstance(a, ast.Name) and a.id in self.names]
-        lemma_args = [a for a in msg.args
+        lemma_args = [a for a in by_args
                       if not (isinstance(a, ast.Name) and a.id in self.names)]
         if len(lemma_args) > 1:
             raise PyProofError(f"{self.loc(st)}: by(...) takes at most one lemma besides facts")
