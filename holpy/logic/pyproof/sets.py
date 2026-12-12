@@ -28,6 +28,7 @@ from typing import Any
 from holpy.kernel.term import And, Comb, Const, Lambda, Not, Term, Var
 from holpy.kernel.type import BoolType, TConst, TVar, Type
 from holpy.logic.pyproof.errors import PyProofError
+from holpy.logic.pyproof.registries import register_intro, register_simp
 
 PLACEHOLDER = "'_empty_elem"  # element type of a `set()` whose type is not known yet
 
@@ -237,3 +238,11 @@ def eta_lambda(x: Var, body: Term) -> Term:
 def TypeFun(*ts: Type) -> Type:
     from holpy.kernel.type import TFun
     return TFun(*ts)
+
+
+# introduction forms for sets: A ⊆ B from ∀x. x ∈ A ⟶ x ∈ B; A = B from two inclusions or
+# from ∀x. x ∈ A ⟷ x ∈ B
+for _lemma in ("subsetI", "subset_antisym", "set_equal_iff"):
+    register_intro(_lemma)
+for _lemma in ("member_inter_iff", "member_union_iff", "member_diff", "member_insert"):
+    register_simp(_lemma)  # by(auto) unfolds membership in a combined set

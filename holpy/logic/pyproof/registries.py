@@ -136,6 +136,32 @@ def register_unary(symbol: str, typ: str, const: str) -> None:
     UNARY[(symbol, typ)] = const
 
 
+#: Introduction lemmas, tried in order when what a block proved is not literally the claim.
+INTROS: list[str] = []
+
+
+def register_intro(lemma: str) -> None:
+    """Register ``lemma`` as an introduction form. A claim that is not itself a fact is
+    tried against each registered lemma whose conclusion matches it: the lemma's premises
+    must be facts in scope (``A ⊆ B`` from ``∀x. x ∈ A ⟶ x ∈ B``; ``A = B`` from two
+    inclusions); an equivalence lemma ``P ⟷ Q`` serves in either direction. The author
+    names no lemma; the result is kernel-checked like any step."""
+    if lemma not in INTROS:
+        INTROS.append(lemma)
+
+
+#: Unfolding equivalences ``P ⟷ Q`` that ``by(auto)`` may use on facts and claims.
+SIMPS: list[str] = []
+
+
+def register_simp(lemma: str) -> None:
+    """Register an equivalence lemma (no premises) that ``by(auto)`` unfolds: facts matching
+    one side also give the other side, and a claim matching one side is proved through the
+    other (``x ∈ A ∩ B ⟷ x ∈ A ∧ x ∈ B``). Conjunctive facts are split."""
+    if lemma not in SIMPS:
+        SIMPS.append(lemma)
+
+
 def register_aggregate(name: str, domain: str, const: str, typ: str | None = None) -> None:
     """``name(f for k in domain(n))`` is ``const n (λk. f)`` (for ``typ``, if given)."""
     AGGREGATES[(name, domain, typ)] = const

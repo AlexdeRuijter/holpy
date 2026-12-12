@@ -19,7 +19,7 @@ from holpy.logic.pyproof.errors import Gap, PyProofError
 from holpy.logic.pyproof.rules import as_rule, beta, beta_pt
 from holpy.logic.pyproof.rewriting import _Rewriting
 from holpy.logic.pyproof import session
-from holpy.logic.pyproof.registries import RESOLVERS, TRANS, _REL
+from holpy.logic.pyproof.registries import INTROS, RESOLVERS, TRANS, _REL
 from holpy.logic.pyproof.syntax import ORACLES
 from holpy.logic.pyproof.terms import _DUNDER, _Terms
 
@@ -90,6 +90,7 @@ class _Compiler(_Terms, _Discharge, _Rewriting):
             raise PyProofError(f"{self.loc(call)}: show(...) takes one claim")
         in_scope()
         goal = self.no_open_empty(self.term(call.args[0]), call.args[0])
+        self.show_node = call.args[0]
         rest = body[i + 1:]
         for st in rest:
             if self._is(st, "given") or self._is(st, "show"):
@@ -118,11 +119,21 @@ class _Compiler(_Terms, _Discharge, _Rewriting):
             return ProofTerm.sorry(Thm(prop))
         facts = [ProofTerm.assume(g) for g in givens]
         self.names = {n: facts[k] for n, k in self.given_names.items()}
-        concl, _ = self.block(rest, facts, assumed=list(givens))
+        concl, scope = self.block(rest, facts, assumed=list(givens))
+        if concl is not None and concl.prop != goal:  # the proved statement may be an intro away
+            closed, tried = self.intro(goal, scope)
+        else:
+            closed, tried = None, []
+        if closed is not None:
+            concl = closed
         if concl is None or concl.prop != goal:
             got = "nothing" if concl is None else str(concl.prop)
-            raise PyProofError(f"{self.loc(self.tree)}: theorem {self.name!r}: the proof ends "
-                               f"with {got}, but show(...) claims {goal}"
+            last = rest[-1] if rest else self.tree
+            src = ast.unparse(self.show_node) if getattr(self, "show_node", None) else str(goal)
+            raise PyProofError(f"{self.loc(last)}: theorem {self.name!r}: the proof ends "
+                               f"with {got}, but show({src}) claims {goal}"
+                               f" (kernel forms; the last statement is at line "
+                               f"{getattr(last, 'lineno', '?')})" + self.intro_note(tried)
                                + (self.order_hint(goal, [concl]) if concl is not None else ""))
         pt = concl
         for g in reversed(givens):
@@ -525,9 +536,12 @@ class _Compiler(_Terms, _Discharge, _Rewriting):
             for f in facts:
                 if f.prop == claim:
                     return f
+            via, tried = self.intro(claim, facts)
+            if via is not None:
+                return via
             raise PyProofError(f"{where}\n  no `by(...)` given and the claim is not a fact in "
                                f"scope.\n  claim: {claim}\n  facts in scope:\n{scope}"
-                               + self.order_hint(claim, facts))
+                               + self.intro_note(tried) + self.order_hint(claim, facts))
         else:
             if not (isinstance(msg, ast.Call) and isinstance(msg.func, ast.Name)
                     and msg.func.id == "by"):
@@ -625,6 +639,52 @@ class _Compiler(_Terms, _Discharge, _Rewriting):
                 t = t.arg
             else:
                 return frozenset(binders), frozenset(conds), t
+
+    def intro(self, claim: Term, facts: list[ProofTerm], depth: int = 0
+              ) -> tuple[ProofTerm | None, list[str]]:
+        """Prove ``claim`` from facts with a registered introduction lemma (see
+        :func:`register_intro`). Returns the proof (or ``None``) and the forms tried."""
+        tried: list[str] = []
+        for name in INTROS:
+            if not theory.thy.has_theorem(name):
+                continue
+            rule = as_rule(self.theorem_pt(name))
+            tried.append(f"{name}: {rule.pt.prop}")
+            if not rule.pats:
+                via = self.use_iff(rule, claim, facts)
+                if via is not None:
+                    return via, tried
+                continue
+            try:
+                inst = matcher.first_order_match(rule.concl, claim)
+            except matcher.MatchException:
+                continue
+            leaves: list[ProofTerm] = []
+            for pat in rule.pats:
+                for f in facts:
+                    try:
+                        inst = matcher.first_order_match(pat, f.prop, inst)
+                    except matcher.MatchException:
+                        continue
+                    leaves.append(f)
+                    break
+                else:  # a premise that is not a fact: itself an introduction (depth 2)
+                    goal = beta(pat.subst(inst))
+                    sub = self.intro(goal, facts, depth + 1)[0] if depth < 1 and \
+                        not goal.get_svars() else None
+                    if sub is None:
+                        break
+                    leaves.append(sub)
+            else:
+                try:
+                    return rule.apply(inst, leaves), tried
+                except Exception:
+                    continue
+        return None, tried
+
+    def intro_note(self, tried: list[str]) -> str:
+        return ("\n  introduction forms tried (register_intro): " + "; ".join(tried)
+                if tried else "")
 
     def order_hint(self, claim: Term, facts: list[ProofTerm]) -> str:
         """If a fact equals ``claim`` up to the order of binders and conditions (nested

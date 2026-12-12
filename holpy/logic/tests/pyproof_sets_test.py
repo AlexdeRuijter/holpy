@@ -141,6 +141,59 @@ class SetTest(unittest.TestCase):
         finally:
             del AGGREGATES[("size_of", "range", None)]
 
+    # -- introduction forms (register_intro) ----------------------------------------------
+    def test_subset_is_introduced_from_the_pointwise_proof(self) -> None:
+        ct = self.src("A: Set[T], B: Set[T]", "    show(A & B <= A)\n    for x in A & B:\n"
+                      "        assert x in A, by(auto)\n")
+        self.assertEqual(ct.status, "proved")
+        ct.check()
+
+    def test_equality_from_two_pointwise_inclusions(self) -> None:
+        both = ("    show(A & B == B & A)\n    for x in A & B:\n        assert x in B & A, by(auto)\n"
+                "    for y in B & A:\n        assert y in A & B, by(auto)\n")
+        ct = self.src("A: Set[T], B: Set[T]", both)
+        self.assertEqual(ct.status, "proved")
+        ct.check()
+
+    def test_case_split_over_a_union(self) -> None:
+        ct = self.src("A: Set[T], B: Set[T], C: Set[T]",
+                      "    given(A <= C, B <= C)\n    show(A | B <= C)\n    for x in A | B:\n"
+                      "        assert (x in A) | (x in B), by(L.member_union_iff)\n"
+                      "        if x in A:\n            assert x in C, by(L.subsetE)\n"
+                      "        if x in B:\n            assert x in C, by(L.subsetE)\n"
+                      "        assert x in C, by(L.disjE)\n")
+        self.assertEqual(ct.status, "proved")
+        ct.check()
+
+    def test_assert_without_by_is_closed_by_an_introduction(self) -> None:
+        ct = self.src("A: Set[T], B: Set[T]", "    show(A & B <= A)\n    for x in A & B:\n"
+                      "        assert x in A, by(auto)\n    assert A & B <= A\n")
+        self.assertEqual(ct.status, "proved")
+
+    def test_nothing_matches_lists_the_forms_tried_and_both_spellings(self) -> None:
+        with self.assertRaises(PyProofError) as cm:
+            self.src("A: Set[T], B: Set[T]", "    show(A & B == B & A)\n    for x in A & B:\n"
+                     "        assert x in B & A, by(auto)\n")
+        msg = str(cm.exception)
+        self.assertIn("show(A & B == B & A)", msg)  # the source form
+        self.assertIn("A Int B = B Int A", msg)  # the kernel form
+        self.assertIn("introduction forms tried", msg)
+        for name in ("subsetI", "subset_antisym", "set_equal_iff"):
+            self.assertIn(name, msg)
+
+    def test_a_false_claim_reports_the_failing_step_not_the_ending(self) -> None:
+        with self.assertRaises(PyProofError) as cm:
+            self.src("A: Set[T], B: Set[T]", "    show(A <= A & B)\n    for x in A:\n"
+                     "        assert x in A & B, by(auto)\n")
+        self.assertIn("cannot show `x in A & B`", str(cm.exception))
+
+    def test_register_intro_is_a_registry(self) -> None:
+        from holpy.logic.pyproof.registries import INTROS, register_intro
+        self.assertIn("subsetI", INTROS)
+        n = len(INTROS)
+        register_intro("subsetI")  # idempotent
+        self.assertEqual(len(INTROS), n)
+
 
 if __name__ == "__main__":
     unittest.main()
