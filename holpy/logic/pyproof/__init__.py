@@ -70,7 +70,11 @@ New iteration domains register with :func:`register_domain` (see ``Domain``).
 New justifications (``by(name)``) register with :func:`register_resolver`; an oracle
 resolver is flagged and listed in ``CompiledTheorem.oracles``.
 
-Not supported yet: three-way ``elif``, inequality solving in ``by(auto)``, classes,
+Sorts (classes with shapes such as ``Seq[n]``, operator stubs, invariants and inheritance)
+are described in :mod:`holpy.logic.pyproof.classes`; sort-typed parameters add their
+invariants as hypotheses ``inv_<param>`` and ``inv_<param>_<Base>``.
+
+Not supported yet: three-way ``elif``, inequality solving in ``by(auto)``,
 rewriting with conditional lemmas, oracle steps. Errors are reported as ``file:line``.
 
 Oracles are never used silently: ``by(z3)`` is reserved for a future named oracle
@@ -86,11 +90,13 @@ from holpy.logic.pyproof.registries import (DOMAINS, RESOLVERS, TRANS, Domain, R
                                             register_domain, register_resolver,
                                             register_transitivity)
 from holpy.logic.pyproof.resolvers import _resolve_auto  # noqa: F401  (registers by(auto))
-from holpy.logic.pyproof.syntax import (L, Fn, Pred, by, choose, given, implies, lemmas, show)
+from holpy.logic.pyproof.tyvars import equal_up_to_tyvars, rename_tyvars
+from holpy.logic.pyproof.syntax import (L, auto, Fn, Pred, by, choose, given, implies, lemmas, show)
 
 __all__ = [
-    "DOMAINS", "RESOLVERS", "SORTS", "TRANS", "Sort", "SortInst", "CompiledTheorem", "Domain", "Fn", "Gap", "L",
-    "LazyTheorem", "Pred", "PyProofError", "Resolver", "by", "choose", "compile_function",
-    "compile_source", "given", "implies", "lemmas", "register_domain", "register_resolver",
-    "register_transitivity", "show", "theorem",
+    "DOMAINS", "RESOLVERS", "SORTS", "TRANS", "CompiledTheorem", "Domain", "Fn", "Gap", "L",
+    "LazyTheorem", "Pred", "PyProofError", "Resolver", "Sort", "SortInst", "auto", "by",
+    "choose", "compile_function", "compile_source", "equal_up_to_tyvars", "given", "implies",
+    "lemmas", "register_domain", "register_resolver", "register_transitivity",
+    "rename_tyvars", "show", "theorem",
 ]

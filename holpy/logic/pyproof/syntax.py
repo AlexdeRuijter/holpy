@@ -45,3 +45,5 @@ class _TypeForm:
 Pred = _TypeForm("Pred")
 Fn = _TypeForm("Fn")
 choose = _stub("choose")
+
+auto = _stub("auto")  # `by(auto)`: the elementary solvers; a name only for editors/linters
