@@ -156,9 +156,14 @@ class CompiledTheorem:
         """Export the proof term to HolPy's linear proof format."""
         return self.pt.export(prefix=ItemID(0), subproof=False)
 
-    def check(self) -> Thm:
-        """Check with the kernel; gaps are allowed only in conditional results."""
-        return theory.check_proof(self.export(), no_gaps=not self.conditional)
+    def check(self, rpt: ProofReport | None = None) -> Thm:
+        """Check with the kernel; gaps are allowed only in conditional results.
+
+        ``rpt`` (a :class:`ProofReport`) records which macros were *evaluated* (trusted
+        at level 1) rather than expanded to primitive steps; for proofs from this front
+        end ``rpt.macros_eval`` should be empty.
+        """
+        return theory.check_proof(self.export(), rpt, no_gaps=not self.conditional)
 
 
 @dataclass
@@ -630,8 +635,13 @@ class _Compiler:
                 continue
             if pt.prop == claim:
                 return pt
-        raise PyProofError(f"{where}\n  by(auto) could not close the claim; tried "
-                           f"{'; '.join(errors)}\n  facts in scope:\n{scope}")
+        shown = [f"    - {f.prop}" for f in facts[:10]]
+        if len(facts) > 10:
+            shown.append(f"    (+{len(facts) - 10} more)")
+        tried = "\n".join(f"    {e}" for e in errors)
+        raise PyProofError(f"{where}\n  by(auto) could not close the claim; solvers tried:\n"
+                           f"{tried}\n  facts given to the solvers:\n"
+                           f"{chr(10).join(shown) or '    (none)'}")
 
     def find_premises(self, pats: list[Term], facts: list[ProofTerm], inst: Any,
                       depth: int, fail: dict[str, Any]) -> list[ProofTerm] | None:

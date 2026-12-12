@@ -58,6 +58,21 @@ class PyProofTest(unittest.TestCase):
                            theory_name="nat")
         self.assertIn("by(auto) could not close", str(cm.exception))
 
+    def test_no_trusted_macros_or_oracles_in_any_example(self) -> None:
+        """Every example is accepted with zero evaluated (trusted) macros and no gaps."""
+        from holpy.kernel.report import ProofReport
+        ring = compile_source("def f(n: nat):\n    show((n+1)*(n+1) == n*n + 2*n + 1)\n"
+                              "    assert (n+1)*(n+1) == n*n + 2*n + 1, by(auto)\n",
+                              filename="t.py", theory_name="nat")
+        cts = [t.compile() for t in (resolution_left, mult_2, all_conj_distrib,
+                                     all_conj_range)] + [ring]
+        for ct in cts:
+            rpt = ProofReport()
+            ct.check(rpt)
+            self.assertEqual(rpt.macros_eval, set(), ct.name)
+            self.assertEqual(rpt.gaps, [], ct.name)
+            self.assertNotIn("z3", {i.rule for i in ct.export().items}, ct.name)
+
     def test_unknown_domain_lists_known(self) -> None:
         with self.assertRaises(PyProofError) as cm:
             compile_source("def f(n: nat):\n    show(n == n)\n    for i in Fin(n):\n"
