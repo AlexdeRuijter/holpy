@@ -25,6 +25,7 @@ from holpy.proofs import levels
 from holpy.logic.pyproof.api import LazyTheorem
 from holpy.logic.pyproof.definitions import CompiledDefinition, LazyDefinition
 from holpy.logic.pyproof.errors import CompiledTheorem, PyProofError
+from holpy.logic.pyproof.provenance import source_dict
 from holpy.logic.pyproof.report import ItemReport, ModuleReport
 from holpy.server.items import export_term
 from holpy.syntax import parser, printer
@@ -51,6 +52,7 @@ class ModuleItem:
     result: CompiledDefinition | CompiledTheorem | None
     line: int
     error: str = ""
+    source: dict[str, Any] = field(default_factory=dict)  # module, function, line
     full: dict[str, Any] = field(default_factory=dict)  # with proof (theorems) / the definition
     statement: dict[str, Any] = field(default_factory=dict)  # a theorem without its proof
 
@@ -224,7 +226,7 @@ def compile_module(module: types.ModuleType | dict[str, Any], *, theory: str | N
                 continue
             finally:
                 context.set_context(None)
-            mi = ModuleItem(it.__name__, kind, ct, line)
+            mi = ModuleItem(it.__name__, kind, ct, line, source=source_dict(it.fn))
             if kind == "thm":
                 mi.full, mi.statement = _theorem_json(ct, line)
             else:
@@ -232,6 +234,9 @@ def compile_module(module: types.ModuleType | dict[str, Any], *, theory: str | N
                     mi.full = {"ty": "def", "name": ct.name,
                                "type": printer.print_type(ct.type),
                                "prop": export_term(ct.prop)}
+            mi.full["source"] = mi.source
+            if mi.statement:
+                mi.statement["source"] = mi.source
             result.items.append(mi)
     names = {id(it): it.__name__ for it in items}
     result.order = [names[k] for k in s.done if k in names and not result[names[k]].error]

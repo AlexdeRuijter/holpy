@@ -10,7 +10,8 @@ from unittest import mock
 
 from holpy import _paths
 from holpy.logic import basic
-from holpy.logic.pyproof import PyProofError, compile_module, compile_source, recheck_theory
+from holpy.logic.pyproof import (PyProofError, compile_module, compile_source, item_of,
+                                 recheck_theory, source_of)
 from holpy.logic.tests import pyproof_fixture_bad as bad
 from holpy.logic.tests import pyproof_fixture_defs as defs
 from holpy.logic.tests import pyproof_fixture_gaps as gaps
@@ -168,6 +169,39 @@ class GapRulesTest(ModuleTestCase):
     def dir_path(self):  # noqa: ANN201
         from pathlib import Path
         return Path(self.dir.name)
+
+
+class ProvenanceTest(ModuleTestCase):
+    def test_source_survives_load_and_answers_both_ways(self) -> None:
+        import inspect
+        compile_module(defs, name="pp_defs").save(self.dir.name)
+        refresh_paths()
+        basic.load_theory("pp_defs")
+        src = source_of("double_is_twice", theory="pp_defs")
+        self.assertEqual(src["module"], defs.__name__)
+        self.assertEqual(src["function"], "double_is_twice")
+        lines = inspect.getsource(defs).splitlines()
+        self.assertTrue(lines[src["line"] - 1].startswith("def double_is_twice"))
+        self.assertEqual(source_of("double_def", theory="pp_defs")["function"], "double")
+        self.assertEqual(item_of(defs.double_double, theory="pp_defs"), "double_double")
+        self.assertEqual(item_of(defs.double, theory="pp_defs"), "double")
+        with self.assertRaises(KeyError):
+            source_of("no_such_item", theory="pp_defs")
+        self.assertIsNone(source_of("mult_comm", theory="nat"))  # library: no provenance
+
+    def test_statement_only_items_keep_their_source_too(self) -> None:
+        compile_module(gaps, name="pp_gaps").save(self.dir.name, allow_unproved=True)
+        refresh_paths()
+        self.assertEqual(source_of("target_only", theory="pp_gaps")["function"], "target_only")
+
+    def test_kernel_does_not_care_about_the_field(self) -> None:
+        compile_module(defs, name="pp_defs").save(self.dir.name)
+        refresh_paths()
+        self.assertEqual({k: v.status for k, v in recheck_theory("pp_defs").items()},
+                         {"double_zero": "checked", "double_is_twice": "checked",
+                          "double_double": "checked"})
+        items = basic.theory_cache["master"]["pp_defs"]["content"]
+        self.assertTrue(all("source" in i.export_json() for i in items))
 
 
 class VerdictTest(ModuleTestCase):

@@ -169,6 +169,7 @@ class Axiom(Item):
         self.vars = dict()  # variable declarations
         self.prop = None  # proposition
         self.attributes = list()  # list of attributes
+        self.source = None  # optional provenance (module, function, line); ignored by the kernel
         self.error = None
 
     def __eq__(self, other):
@@ -203,7 +204,8 @@ class Axiom(Item):
         
         if 'attributes' in data:
             self.attributes = data['attributes']
-        
+        self.source = data.get('source')
+
     def get_extension(self):
         assert self.error is None, "get_extension"
         res = []
@@ -248,6 +250,8 @@ class Axiom(Item):
             }
         if self.attributes:
             res['attributes'] = self.attributes
+        if self.source:
+            res['source'] = self.source
         return res
 
 class Theorem(Axiom):
@@ -315,6 +319,7 @@ class Definition(Item):
         self.prop = None  # defining proposition
         self.cname = None  # expanded name of the constant (for linking)
         self.attributes = []
+        self.source = None  # optional provenance (module, function, line)
         self.error = None
 
     def __eq__(self, other):
@@ -356,6 +361,7 @@ class Definition(Item):
 
         if 'attributes' in data:
             self.attributes = data['attributes']
+        self.source = data.get('source')
 
     def get_extension(self):
         assert self.error is None, "get_extension"
@@ -395,6 +401,8 @@ class Definition(Item):
             }
         if self.attributes:
             res['attributes'] = self.attributes
+        if self.source:
+            res['source'] = self.source
         return res
 
 class Fun(Item):
