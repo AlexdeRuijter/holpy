@@ -30,6 +30,8 @@ from dataclasses import dataclass, field
 from fractions import Fraction
 from typing import Dict, Iterable, List, Optional, Set, Tuple
 
+from holpy.syntax.settings import global_setting
+
 BOOL = "bool"
 REAL = "real"
 NAT = "nat"
@@ -51,6 +53,12 @@ class OutOfFragment(Exception):
 # ---------------------------------------------------------------------------
 # Term helpers
 # ---------------------------------------------------------------------------
+
+
+def _tystr(T) -> str:
+    """Type as an ASCII string (``real => ereal``), whatever the print settings are."""
+    with global_setting(unicode=False):
+        return str(T)
 
 
 def ty_of(t) -> str:
@@ -112,7 +120,8 @@ def show(t) -> str:
         return f"¬{show(args[0])}"
     if name == "uminus":
         return f"-{show(args[0])}"
-    return f"{name}(" + ", ".join(show(a) for a in args) + ")"
+    parts = [show(a) for a in args]
+    return f"{name} " + " ".join(x if (" " not in x or x.startswith("(")) else f"({x})" for x in parts)
 
 
 def subterms(t):
@@ -226,7 +235,7 @@ class Table:
             f, args = prop.lhs.strip_comb()
             if not f.is_const():
                 continue
-            fty = str(f.T)
+            fty = _tystr(f.T)
             if not any(re.search(rf"\b{re.escape(T)}\b", fty) for T in names):
                 continue
             try:
@@ -253,7 +262,7 @@ def _constructors_from_induct(prop, T: str):
     assums, concl = prop.strip_implies()
     if not concl.is_comb() or not (concl.fun.is_var() or concl.fun.is_svar()):
         return None
-    if str(concl.arg.get_type()) != T:
+    if _tystr(concl.arg.get_type()) != T:
         return None
     res = []
     for a in assums:
@@ -264,7 +273,7 @@ def _constructors_from_induct(prop, T: str):
         c, cargs = b.arg.strip_comb()
         if not c.is_const():
             return None
-        res.append((c.name, str(c.T), [str(x.get_type()) for x in cargs]))
+        res.append((c.name, _tystr(c.T), [_tystr(x.get_type()) for x in cargs]))
     return res
 
 
@@ -281,7 +290,7 @@ def from_hol(t, table: Table, *, pattern: bool = False, opaque_ok: bool = True, 
     printed form). ``∃``, ``λ`` and ``∀`` below the top level raise
     :class:`OutOfFragment`.
     """
-    T = str(t.get_type()) if not t.is_abs() else None
+    T = _tystr(t.get_type()) if not t.is_abs() else None
     if pattern and (t.is_svar() or t.is_var()):
         return ("p", t.name, T)
     if t.is_var() or t.is_svar():
@@ -298,7 +307,7 @@ def from_hol(t, table: Table, *, pattern: bool = False, opaque_ok: bool = True, 
         raise OutOfFragment("∃")
     f, args = t.strip_comb()
     if f.is_const():
-        name, fty = f.name, str(f.T)
+        name, fty = f.name, _tystr(f.T)
         builtin = (name in LOGICAL or name in ARITH or name in COMPARE or name == "equals"
                    or name == "IF")
         if builtin or table.known(name, fty) or (name, fty) in extra_known:

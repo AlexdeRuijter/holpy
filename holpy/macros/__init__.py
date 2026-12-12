@@ -4,7 +4,8 @@ Importing this package registers the macros of ``induct``, ``structural``,
 ``semiring`` and ``transfer``. ``induct`` is also registered when
 ``holpy.logic.logic`` is imported. ``linarith`` depends on ``holpy.data`` and
 is not imported here: it is registered when the real theory is loaded (see
-``holpy.logic.basic.load_theory_cache``).
+``holpy.logic.basic.load_theory_cache``). The same holds for
+``mp_arith``, which builds on ``linarith``.
 """
 
 from holpy.macros import induct  # noqa: F401  (registers the macro)

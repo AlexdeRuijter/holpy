@@ -50,11 +50,12 @@ __all__ = ["LinarithException", "RealLinarithMacro", "NatLinarithMacro",
            "dest_num", "is_num", "num_add", "num_mul", "num_pos",
            "lin_norm", "norm_fact", "push_denom", "to_sign_facts",
            "find_certificate", "py_lin", "py_sign_facts", "check_goal",
-           "can_refute"]
+           "can_refute", "prove_false", "sign_facts_of", "certificate_data",
+           "replay_certificate", "RealLinarithCertMacro"]
 
 from fractions import Fraction
 from math import gcd
-from typing import Callable, Dict, List, Optional, Tuple
+from typing import Callable, Dict, List, Optional, Tuple  # noqa: F401
 
 from holpy.data import nat
 from holpy.kernel import term_ord
@@ -656,28 +657,62 @@ def _refute_const(pt: ProofTerm) -> ProofTerm:
         x=conj.prop.arg1.arg1, y=conj.prop.arg1.arg), conj)
 
 
-def prove_false(pts: List[ProofTerm]) -> ProofTerm:
-    """Derive false from real comparison facts by linear reasoning."""
-    sign_facts = [f for pt in pts for f in to_sign_facts(pt)]
-    if not sign_facts:
-        raise LinarithException("real_linarith: no facts")
-    sign_facts = [norm_fact(f) for f in sign_facts]
+def sign_facts_of(pts: List[ProofTerm]) -> List[ProofTerm]:
+    """The normalised facts ``0 ≤ nf`` / ``0 < nf`` a certificate refers to, in order."""
+    return [norm_fact(f) for pt in pts for f in to_sign_facts(pt)]
+
+
+def certificate_data(sign_facts: List[ProofTerm]):
+    """``(coeffs, const, strict)`` of each normalised sign fact, for :func:`find_certificate`."""
     data = []
     for f in sign_facts:
         coeffs, const = lin_coeffs(f.prop.arg)
         data.append((coeffs, const, f.prop.is_less()))
-    ks = find_certificate(data)
+    return data
 
+
+def replay_certificate(sign_facts: List[ProofTerm], ks: List[int]) -> ProofTerm:
+    """Derive false from normalised sign facts and Farkas multipliers.
+
+    Nothing here trusts ``ks``: the facts are scaled and added with
+    ordered-field lemmas and the sum is normalised in the kernel.  Multipliers
+    that do not combine the facts to a false constant comparison raise
+    :class:`LinarithException`; they cannot produce a theorem.
+    """
+    if len(ks) != len(sign_facts):
+        raise LinarithException("real_linarith: certificate has %d multipliers for %d facts"
+                                % (len(ks), len(sign_facts)))
+    if any(not isinstance(k, int) or k < 0 for k in ks):
+        raise LinarithException("real_linarith: multipliers must be non-negative integers")
     acc = None
     for k, f in zip(ks, sign_facts):
         if k == 0:
             continue
         scaled = _scale_fact(k, f)
         acc = scaled if acc is None else _add_facts(acc, scaled)
+    if acc is None:
+        raise LinarithException("real_linarith: empty certificate")
     acc = acc.on_prop(arg_conv(FunConv(lin_norm)))
-    if not is_num(acc.prop.arg):
+    c = dest_num(acc.prop.arg)
+    if c is None:
         raise LinarithException("real_linarith: certificate did not cancel: %s" % acc.prop)
+    if c > 0 or (c == 0 and not acc.prop.is_less()):
+        raise LinarithException("real_linarith: certificate is not a contradiction: %s" % acc.prop)
     return _refute_const(acc)
+
+
+def prove_false(pts: List[ProofTerm], certificate: Optional[List[int]] = None) -> ProofTerm:
+    """Derive false from real comparison facts by linear reasoning.
+
+    With ``certificate`` (one multiplier per normalised sign fact, in the
+    order of :func:`sign_facts_of`) no search is done; the multipliers are
+    replayed and checked by the kernel steps themselves.
+    """
+    sign_facts = sign_facts_of(pts)
+    if not sign_facts:
+        raise LinarithException("real_linarith: no facts")
+    ks = certificate if certificate is not None else find_certificate(certificate_data(sign_facts))
+    return replay_certificate(sign_facts, list(ks))
 
 
 def _by_contradiction(goal: Term, pts: List[ProofTerm]) -> ProofTerm:
@@ -731,6 +766,39 @@ class RealLinarithMacro(Macro):
                                  _by_contradiction(b <= a, pts))
             return ProofTerm.theorem("real_le_antisym").substitution(x=a, y=b).equal_elim(both)
         return _by_contradiction(goal, pts)
+
+
+@register_macro("real_linarith_cert")
+class RealLinarithCertMacro(Macro):
+    """``real_linarith_cert ks, goal``: as ``real_linarith`` with given Farkas multipliers.
+
+    ``ks`` is a space-separated list of non-negative integers, one per
+    normalised sign fact of the previous facts followed by the negated goal
+    (see :func:`sign_facts_of`).  The goal is ``false`` or a real comparison.
+    The macro is level 1: the multipliers are replayed through primitive
+    steps, so wrong multipliers fail and cannot yield a theorem.
+    """
+
+    def __init__(self) -> None:
+        self.level = 1
+        self.sig = Tuple[str, Term]
+        self.limit = None
+
+    def get_proof_term(self, args, pts) -> ProofTerm:
+        ks_str, goal = args
+        try:
+            ks = [int(k) for k in ks_str.split()]
+        except ValueError:
+            raise LinarithException("real_linarith_cert: bad multipliers %r" % ks_str)
+        pts = list(pts)
+        if goal.is_const("false"):
+            return prove_false(pts, ks)
+        if not _comparison(goal):
+            raise LinarithException("real_linarith_cert: unsupported goal %s" % goal)
+        neg = Not(goal)
+        false_pt = prove_false(pts + [ProofTerm.assume(neg)], ks)
+        goal_pt = apply_theorem("falseE", false_pt, concl=goal)
+        return apply_theorem("contradiction", goal_pt.implies_intr(neg))
 
 
 # ---------------------------------------------------------------------------

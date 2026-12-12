@@ -392,6 +392,29 @@ class Search:
             reason = (reason + "; " if reason else "") + f"{len(goal.dropped_facts)} facts outside the fragment dropped"
         return Result(status, st, self.plan, self.cex, reason)
 
+    def _assignment(self, subst, model) -> Dict[str, str]:
+        """Readable counterexample: each split atom as a constructor term with values filled in."""
+        fresh = set()
+
+        def put(t):
+            if t[0] == "v" and t[2] in NUM_TYPES:
+                fresh.add(t[1])
+                return ("n", model.get(t[1], Fraction(0)), t[2])
+            if t[0] == "a":
+                return ("a", t[1], t[2], tuple(put(a) for a in t[3]), t[4])
+            return t
+
+        res = {}
+        for atom, cterm in subst:
+            if atom[0] == "v" or ty_of(atom) != BOOL:
+                res[show(atom).strip("()")] = show(put(cterm))
+            else:
+                res[show(atom)] = show(cterm)
+        for k, v in sorted(model.items()):
+            if k not in fresh:
+                res[k] = str(v)
+        return res
+
     def _verify_cex(self, goal) -> bool:
         """Evaluate the goal under the model; True when it comes out false."""
         subst, model = self.cex_subst
@@ -660,6 +683,7 @@ class Search:
             model = {k: str(v) for k, v in sorted(out.model.items())}
             self.cex = {"branch": dict(path["branch"]), "choices": list(path["choices"]), "values": model}
             self.cex_subst = (path["subst"], dict(out.model))
+            self.cex["assignment"] = self._assignment(path["subst"], out.model)
             self.cex_possible = bool(opaque) or any(self.atoms_seen.values())
         return False
 
