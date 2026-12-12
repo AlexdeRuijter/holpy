@@ -9,7 +9,11 @@ same statements.
 
 from __future__ import annotations
 
-from holpy.logic.pyproof import L, by, given, show, theorem
+from typing import TypeVar
+
+from holpy.logic.pyproof import Fn, L, Pred, by, given, show, theorem
+
+T = TypeVar("T")
 
 
 @theorem(theory="logic_base")
@@ -31,20 +35,20 @@ def mult_2(n: nat):  # type: ignore[name-defined]  # noqa: F821
 
 
 @theorem(theory="logic")
-def all_conj_distrib(A: "'a ⇒ bool", B: "'a ⇒ bool", a: "'a"):  # type: ignore[no-untyped-def]  # noqa: F722
-    given(h=all(A(x) & B(x) for x in type(a)))  # noqa: F821
-    show(all(A(x) for x in type(a)) & all(B(x) for x in type(a)))  # noqa: F821
-    for x in type(a):  # noqa: F821
+def all_conj_distrib(A: Pred[T], B: Pred[T]):  # type: ignore[no-untyped-def,valid-type]
+    given(h=all(A(x) & B(x) for x in T))  # noqa: F821
+    show(all(A(x) for x in T) & all(B(x) for x in T))  # noqa: F821
+    for x in T:  # noqa: F821
         assert A(x) & B(x), by(h)  # instance of the ∀ fact  # noqa: F821
         assert A(x), by(L.conjD1)
-    for x in type(a):  # noqa: F821
+    for x in T:  # noqa: F821
         assert A(x) & B(x), by(h)  # noqa: F821
         assert B(x), by(L.conjD2)
-    assert all(A(x) for x in type(a)) & all(B(x) for x in type(a)), by(L.conjI)  # noqa: F821
+    assert all(A(x) for x in T) & all(B(x) for x in T), by(L.conjI)  # noqa: F821
 
 
 @theorem(theory="nat")
-def all_conj_range(P: "nat ⇒ bool", Q: "nat ⇒ bool", n: nat):  # noqa: F821, F722
+def all_conj_range(P: Fn[nat, bool], Q: Pred[nat], n: nat):  # noqa: F821
     """New domain hook (`range`) and the elementary solver (`by(auto)`); no library twin."""
     given(h=all(P(i) for i in range(n)), g=all(Q(i) for i in range(n)))  # noqa: F821
     show(all(P(i) & Q(i) for i in range(n)))  # noqa: F821

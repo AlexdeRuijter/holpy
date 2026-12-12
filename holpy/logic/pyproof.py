@@ -30,8 +30,9 @@ Supported syntax
 ================
 
 ==============================  =====================================================
-``def f(A: bool, n: nat)``      variables; type ``bool``, ``nat`` or a HolPy type string
-                                such as ``"'a ⇒ bool"``
+``def f(A: bool, n: nat)``      variables; type ``bool``, ``nat``, a type variable ``T``
+                                (``T = TypeVar("T")``), ``Pred[T]`` (``T ⇒ bool``),
+                                ``Fn[T, U]`` (``T ⇒ U``); ``for x in T`` ranges over it
 ``given(P, Q, h=R)``            hypotheses (leading statements); ``h=`` names one
 ``show(P)``                     the conclusion; exactly one, after the ``given`` calls
 ``assert P``                    ``P`` is a fact in scope
@@ -45,6 +46,13 @@ Supported syntax
                                 order link: ``by``-style arguments (lemma, cited facts,
                                 ``auto``). Joined by ``register_transitivity`` lemmas
 ``if P:`` block                 hypothetical: adds the fact ``P ⟶ (last claim)``
+``if A: .. else: ..``         excluded middle on ``A``; both branches end with the same
+                                claim, which becomes a fact
+``if A: .. elif B: ..``         needs the fact ``A | B`` in scope (``disjE``); same rule
+``assert Ex, by(witness=t)``    ``Ex`` is ``any(P(x) for x in D)`` and ``P(t)`` is a fact
+``k = choose(h)``               ``h: any(P(x) ..)`` is a named fact: the rest of the block is
+                                proved for a fresh ``k`` with ``P(k)`` as a fact; its final
+                                claim may not mention ``k``
 ``for x in nat:`` block         fresh ``x`` (also ``bool``, ``type(v)``, ``range(n)``):
                                 adds ``∀x. (last claim)``; ``range(n)`` assumes ``x < n``
                                 inside and gives ``∀x. x < n ⟶ (last claim)``
@@ -54,7 +62,7 @@ Supported syntax
 ``a < b``, ``a <= b``           order on any ordered type (``>``, ``>=`` too)
 ``A | B``, ``A & B``, ``~A``    ∨, ∧, ¬
 ``implies(A, B)``, ``a == b``   ⟶, =
-``all(P(x) for x in nat)``      ∀x. P x (``f(x)`` is application)
+``all(P(x) for x in nat)``      ∀x. P x (``f(x)`` is application); ``any(...)`` is ∃
 ``2 * n + 1`` (nat)             arithmetic, read by HolPy's term parser
 ==============================  =====================================================
 
@@ -62,7 +70,7 @@ New iteration domains register with :func:`register_domain` (see ``Domain``).
 New justifications (``by(name)``) register with :func:`register_resolver`; an oracle
 resolver is flagged and listed in ``CompiledTheorem.oracles``.
 
-Not supported yet: ``else``, ∃, inequality solving in ``by(auto)``, classes, fact arguments inside chains,
+Not supported yet: three-way ``elif``, inequality solving in ``by(auto)``, classes,
 rewriting with conditional lemmas, oracle steps. Errors are reported as ``file:line``.
 
 Oracles are never used silently: ``by(z3)`` is reserved for a future named oracle
@@ -82,10 +90,10 @@ from holpy.kernel import theory
 from holpy.kernel.proof import ItemID, Proof
 from holpy.kernel.proofterm import ProofTerm
 from holpy.kernel.report import ProofReport
-from holpy.kernel.term import (And, Eq, Forall, Implies, Not, Or, Term, Var, false, less,
-                               less_eq, true)
+from holpy.kernel.term import (And, Eq, Exists, Forall, Implies, Not, Or, Term, Var, false,
+                               less, less_eq, true)
 from holpy.kernel.thm import Thm
-from holpy.kernel.type import BoolType, NatType, Type
+from holpy.kernel.type import BoolType, NatType, TFun, TVar, Type
 from holpy.logic import auto, context, conv, logic, matcher
 from holpy.syntax import parser
 
@@ -114,6 +122,22 @@ given = _stub("given")
 show = _stub("show")
 by = _stub("by")
 implies = _stub("implies")
+
+
+class _TypeForm:
+    """``Pred[T]`` and ``Fn[T, U]`` in annotations; never evaluated by the compiler."""
+
+    def __init__(self, name: str):
+        self.name = name
+
+    def __getitem__(self, item: Any) -> Any:
+        return self
+
+
+#: ``Pred[T]`` is ``T ⇒ bool``; ``Fn[T, U, V]`` is ``T ⇒ U ⇒ V``.
+Pred = _TypeForm("Pred")
+Fn = _TypeForm("Fn")
+choose = _stub("choose")
 
 
 class PyProofError(Exception):
@@ -286,6 +310,7 @@ class _Compiler:
         self.filename = filename
         self.keep_going = keep_going
         self.vars: dict[str, Var] = {}
+        self.tyvars: set[str] = set()  # names used as type variables in annotations
         self.names: dict[str, ProofTerm] = {}  # named facts in scope
         self.given_names: dict[str, int] = {}  # given(h=...) name -> index in givens
         self.steps = 0
@@ -297,18 +322,41 @@ class _Compiler:
         return f"{self.filename}:{getattr(node, 'lineno', '?')}"
 
     # -- terms ---------------------------------------------------------------
-    def type_of(self, ann: ast.expr | None, arg: str) -> tuple[Type, str]:
-        """Type of a parameter and its HolPy spelling: ``bool``, ``nat`` or a string
-        such as ``"'a ⇒ bool"``."""
-        if isinstance(ann, ast.Name) and ann.id in ("bool", "nat"):
-            return (BoolType if ann.id == "bool" else NatType), ann.id
+    def ann_type(self, ann: ast.expr | None, arg: str) -> Type:
+        """Read a parameter annotation: ``bool``, ``nat``, a type variable name such as
+        ``T``, ``Pred[T]`` (``T ⇒ bool``), ``Fn[T, U, ...]`` (``T ⇒ U ⇒ ...``), or a HolPy
+        type string."""
+        if isinstance(ann, ast.Name):
+            if ann.id == "bool":
+                return BoolType
+            if ann.id == "nat":
+                return NatType
+            self.tyvars.add(ann.id)
+            return TVar(ann.id)
+        if (isinstance(ann, ast.Subscript) and isinstance(ann.value, ast.Name)
+                and ann.value.id in ("Pred", "Fn")):
+            sl = ann.slice
+            args = list(sl.elts) if isinstance(sl, ast.Tuple) else [sl]
+            ts = [self.ann_type(a, arg) for a in args]
+            if ann.value.id == "Pred":
+                if len(ts) != 1:
+                    raise PyProofError(f"{self.loc(ann)}: Pred takes one type, Pred[T]")
+                return TFun(ts[0], BoolType)
+            if len(ts) < 2:
+                raise PyProofError(f"{self.loc(ann)}: Fn takes at least two types")
+            return TFun(*ts)
         if isinstance(ann, ast.Constant) and isinstance(ann.value, str):
             try:
-                return parser.parse_type(ann.value), ann.value
+                return parser.parse_type(ann.value)
             except Exception as err:
                 raise PyProofError(f"{self.loc(ann)}: bad type {ann.value!r}: {err}") from None
         raise PyProofError(f"{self.loc(ann or self.tree)}: parameter {arg!r} needs an "
-                           "annotation: `bool`, `nat` or a HolPy type in a string")
+                           "annotation: bool, nat, a type variable, Pred[T] or Fn[T, U]")
+
+    def type_of(self, ann: ast.expr | None, arg: str) -> tuple[Type, Type]:
+        """Type of a parameter (twice: the second is what the parser's context wants)."""
+        T = self.ann_type(ann, arg)
+        return T, T
 
     def domain(self, e: ast.expr) -> Domain:
         """Resolve ``D`` in ``for x in D`` through the :data:`DOMAINS` registry."""
@@ -316,6 +364,8 @@ class _Compiler:
             e.func.id if isinstance(e, ast.Call) and isinstance(e.func, ast.Name) else None)
         if head in DOMAINS:
             return DOMAINS[head](self, e)
+        if isinstance(e, ast.Name) and e.id in self.tyvars:  # `for x in T`, T a type variable
+            return Domain(TVar(e.id))
         raise PyProofError(f"{self.loc(e)}: unknown iteration domain `{ast.unparse(e)}`; "
                            f"known: {', '.join(sorted(DOMAINS))}")
 
@@ -368,6 +418,21 @@ class _Compiler:
             try:
                 body = self.term(gen.elt)
                 return Forall(x, body if bound is None else Implies(bound, body))
+            finally:
+                if saved is None:
+                    del self.vars[x.name]
+                else:
+                    self.vars[x.name] = saved
+        if (isinstance(e, ast.Call) and isinstance(e.func, ast.Name) and e.func.id == "any"
+                and len(e.args) == 1 and isinstance(e.args[0], ast.GeneratorExp)
+                and len(e.args[0].generators) == 1):
+            gen = e.args[0]
+            x, bound = self.fix(gen.generators[0].target, gen.generators[0].iter)
+            saved = self.vars.get(x.name)
+            self.vars[x.name] = x
+            try:
+                body = self.term(gen.elt)
+                return Exists(x, body if bound is None else And(bound, body))
             finally:
                 if saved is None:
                     del self.vars[x.name]
@@ -456,7 +521,7 @@ class _Compiler:
         facts = list(facts)
         last: ProofTerm | None = None
         outer_names = dict(self.names)  # names introduced in this block stay inside it
-        for st in body:
+        for idx, st in enumerate(body):
             if isinstance(st, ast.For) and not st.orelse:
                 x, bound = self.fix(st.target, st.iter)
                 if any(h.occurs_var(x) for f in facts for h in f.hyps):
@@ -482,6 +547,13 @@ class _Compiler:
                     inner = inner.implies_intr(bound)
                 last = inner.forall_intr(x)
                 facts.append(last)
+            elif isinstance(st, ast.If) and st.orelse:
+                last = self.cases(st, facts, assumed)
+                facts.append(last)
+            elif isinstance(st, ast.Assign):
+                last = self.choose(st, body[idx + 1:], facts, assumed)
+                facts.append(last)
+                break  # the rest of the block was the proof under the chosen witness
             elif isinstance(st, ast.If) and not st.orelse:
                 P = self.term(st.test)
                 inner, _ = self.block(st.body, facts + [ProofTerm.assume(P)], assumed + [P])
@@ -499,6 +571,95 @@ class _Compiler:
                                    f"`{ast.unparse(st).splitlines()[0]}`")
         self.names = outer_names
         return last, facts
+
+    def branch(self, st: ast.stmt, hyp: Term, body: list[ast.stmt], facts: list[ProofTerm],
+               assumed: list[Term]) -> ProofTerm:
+        inner, _ = self.block(body, facts + [ProofTerm.assume(hyp)], assumed + [hyp])
+        if inner is None:
+            raise PyProofError(f"{self.loc(st)}: the branch under {hyp} establishes nothing; "
+                               "end it with an assert")
+        return inner
+
+    def cases(self, st: ast.If, facts: list[ProofTerm], assumed: list[Term]) -> ProofTerm:
+        """``if A: .. else: ..`` (excluded middle on A) or ``if A: .. elif B: ..`` (needs
+        the fact ``A | B``). Every branch must end with the same claim."""
+        P = self.term(st.test)
+        if len(st.orelse) == 1 and isinstance(st.orelse[0], ast.If):
+            other = st.orelse[0]
+            if other.orelse:
+                raise PyProofError(f"{self.loc(other)}: only `if/elif` (two branches, from a "
+                                   "fact `A | B`) or `if/else` are supported")
+            Q = self.term(other.test)
+            disj = Or(P, Q)
+            fact = next((f for f in facts if f.prop == disj), None)
+            if fact is None:
+                scope = "\n".join(f"    - {f.prop}" for f in facts) or "    (none)"
+                raise PyProofError(f"{self.loc(st)}: `if/elif` needs the fact {disj} in scope"
+                                   f"\n  facts in scope:\n{scope}")
+            b1 = self.branch(st, P, st.body, facts, assumed)
+            b2 = self.branch(other, Q, other.body, facts, assumed)
+            thm, hyps = "disjE", (fact, P, Q)
+        else:
+            Q = Not(P)
+            b1 = self.branch(st, P, st.body, facts, assumed)
+            b2 = self.branch(st.orelse[0], Q, st.orelse, facts, assumed)
+            thm, hyps = "classical_cases", (None, P, Q)
+        if b1.prop != b2.prop:
+            raise PyProofError(f"{self.loc(st)}: the branches end with different claims: "
+                               f"{b1.prop} and {b2.prop}")
+        imps = (b1.implies_intr(hyps[1]), b2.implies_intr(hyps[2]))
+        return logic.apply_theorem(thm, *(imps if hyps[0] is None else (hyps[0], *imps)))
+
+    def choose(self, st: ast.Assign, rest: list[ast.stmt], facts: list[ProofTerm],
+               assumed: list[Term]) -> ProofTerm:
+        """``k = choose(h)`` for a fact ``h: ∃x. B x``: the rest of the block is proved
+        for a fresh ``k`` with ``B k`` as a fact, and must not mention ``k`` in its claim."""
+        v = st.value
+        if not (len(st.targets) == 1 and isinstance(st.targets[0], ast.Name)
+                and isinstance(v, ast.Call) and isinstance(v.func, ast.Name)
+                and v.func.id == "choose" and len(v.args) == 1
+                and isinstance(v.args[0], ast.Name) and v.args[0].id in self.names):
+            raise PyProofError(f"{self.loc(st)}: the only assignment is `k = choose(h)` for a "
+                               "named fact h")
+        h = self.names[v.args[0].id]
+        if not h.prop.is_exists():
+            raise PyProofError(f"{self.loc(st)}: choose({v.args[0].id}): {h.prop} is not an "
+                               "existential")
+        k = Var(st.targets[0].id, h.prop.arg.var_T)
+        if any(t.occurs_var(k) for f in facts for t in f.hyps):
+            raise PyProofError(f"{self.loc(st)}: {k.name!r} is already free in a hypothesis "
+                               "in scope; pick a fresh name")
+        Bk = h.prop.arg.subst_bound(k)
+        saved = self.vars.get(k.name)
+        self.vars[k.name] = k
+        try:
+            inner, _ = self.block(rest, facts + [ProofTerm.assume(Bk)], assumed + [Bk])
+        finally:
+            if saved is None:
+                del self.vars[k.name]
+            else:
+                self.vars[k.name] = saved
+        if inner is None:
+            raise PyProofError(f"{self.loc(st)}: nothing is established after choose(...)")
+        if inner.prop.occurs_var(k):
+            raise PyProofError(f"{self.loc(st)}: the claim {inner.prop} mentions the chosen "
+                               f"{k.name!r}, which only exists inside the block")
+        second = inner.implies_intr(Bk).forall_intr(k)
+        return logic.apply_theorem("exE", h, second)
+
+    def exists_intro(self, st: ast.Assert, claim: Term, facts: list[ProofTerm],
+                     witness: ast.expr, where: str) -> ProofTerm:
+        """``by(witness=t)``: from the fact ``B t`` in scope, ``∃x. B x``."""
+        if not claim.is_exists():
+            raise PyProofError(f"{where}\n  witness=... needs an existential claim")
+        t = self.term(witness)
+        body = claim.arg.subst_bound(t)
+        for f in facts:
+            if f.prop == body:
+                return logic.apply_theorem("exI", f, concl=claim)
+        scope = "\n".join(f"    - {f.prop}" for f in facts) or "    (none)"
+        raise PyProofError(f"{where}\n  witness {t}: the fact {body} is not in scope\n"
+                           f"  facts in scope:\n{scope}")
 
     def step(self, st: ast.Assert, facts: list[ProofTerm], assumed: list[Term]) -> ProofTerm:
         self.steps += 1
@@ -689,6 +850,10 @@ class _Compiler:
         where = f"{self.loc(st)}: cannot show `{ast.unparse(st.test)}`"
         scope = "\n".join(f"    - {f.prop}" for f in facts) or "    (none)"
         msg = st.msg
+        if args is None and isinstance(msg, ast.Call):
+            for kw in msg.keywords:
+                if kw.arg == "witness":
+                    return self.exists_intro(st, claim, facts, kw.value, where)
         if args is not None:
             by_args = args
         elif msg is None:
@@ -835,7 +1000,7 @@ def compile_source(text: str, *, name: str | None = None, filename: str = "<proo
     c = _Compiler(fn, filename, keep_going)
     if theory_name is not None:
         context.set_context(theory_name)  # type annotations are parsed against it
-    types: dict[str, str] = {}
+    types: dict[str, Type] = {}
     for a in fn.args.args:
         T, spelled = c.type_of(a.annotation, a.arg)
         c.vars[a.arg] = Var(a.arg, T)

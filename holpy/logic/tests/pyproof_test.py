@@ -6,6 +6,7 @@ import unittest
 
 from holpy.kernel import theory
 from holpy.kernel.thm import Thm
+from holpy.kernel.type import TVar
 from holpy.logic import basic, context
 from holpy.logic.pyproof import PyProofError, compile_source
 from holpy.logic.pyproof_example import all_conj_distrib, all_conj_range, mult_2, resolution_left
@@ -27,7 +28,12 @@ class PyProofTest(unittest.TestCase):
             ct = lazy.compile()
             thm = ct.check()
             basic.load_theory(thy)
-            self.assertEqual(thm.prop, theory.get_theorem(lazy.__name__, svar=False).prop)
+            lib = theory.get_theorem(lazy.__name__, svar=False).prop
+            if thy == "logic":  # the library's type variable is 'a, the source's is T
+                self.assertEqual(str(thm.prop), str(lib))
+                self.assertIn(TVar("T"), [thm.prop.arg1.arg.var_T])
+            else:
+                self.assertEqual(thm.prop, lib)
             self.assertEqual(thm.hyps, ())
 
     def test_step_counts(self) -> None:
@@ -38,7 +44,7 @@ class PyProofTest(unittest.TestCase):
 
     def test_named_fact_and_forall_instance(self) -> None:
         ct = compile_source(
-            "def f(P: \"'a ⇒ bool\", a: \"'a\"):\n    given(h=all(P(x) for x in type(a)))\n"
+            "def f(P: Pred[T], a: T):\n    given(h=all(P(x) for x in T))\n"
             "    show(P(a) & P(a))\n    assert P(a), by(h, name=\"k\")\n"
             "    assert P(a) & P(a), by(L.conjI, k)\n", filename="t.py", theory_name="logic")
         self.assertEqual(ct.check().hyps, ())
@@ -101,6 +107,44 @@ class PyProofTest(unittest.TestCase):
                            filename="t.py", theory_name="nat")
         self.assertIn("t.py:3", str(cm.exception))
 
+    def test_case_splits(self) -> None:
+        elif_ = self.src("    given(A | B, implies(A, A & B | ~B), implies(B, A | B))\n"
+                         "    show(A | B)\n    if A:\n        assert A | B, by(auto)\n"
+                         "    elif B:\n        assert A | B, by(auto)\n")
+        self.assertEqual(elif_.check().hyps, ())
+        else_ = self.src("    given(B)\n    show(B)\n    if A:\n        assert B\n"
+                         "    else:\n        assert B\n")
+        self.assertEqual(else_.check().hyps, ())
+        with self.assertRaises(PyProofError) as cm:  # no fact A | B in scope
+            self.src("    given(implies(A, B), implies(B, B))\n    show(B)\n    if A:\n"
+                     "        assert B, by(auto)\n    elif B:\n        assert B, by(auto)\n")
+        self.assertIn("needs the fact", str(cm.exception))
+        with self.assertRaises(PyProofError) as cm:  # branches disagree
+            self.src("    given(A, B)\n    show(A)\n    if A:\n        assert A\n"
+                     "    else:\n        assert B\n")
+        self.assertIn("different claims", str(cm.exception))
+
+    def test_exists_intro_and_choose(self) -> None:
+        intro = compile_source(
+            "def f(P: Pred[T], a: T):\n    given(h=P(a))\n    show(any(P(x) for x in T))\n"
+            "    assert any(P(x) for x in T), by(witness=a)\n",
+            filename="t.py", theory_name="logic")
+        self.assertEqual(intro.check().hyps, ())
+        elim = compile_source(
+            "def f(P: Pred[T], Q: Pred[T]):\n    given(h=any(P(x) for x in T),\n"
+            "          hp=all(implies(P(x), Q(x)) for x in T))\n"
+            "    show(any(Q(x) for x in T))\n    k = choose(h)\n"
+            "    assert Q(k), by(hp)\n"
+            "    assert any(Q(x) for x in T), by(witness=k)\n",
+            filename="t.py", theory_name="logic")
+        self.assertEqual(elim.check().hyps, ())
+        with self.assertRaises(PyProofError) as cm:  # the claim may not mention k
+            compile_source(
+                "def f(P: Pred[T]):\n    given(h=any(P(x) for x in T))\n"
+                "    show(any(P(x) for x in T))\n    k = choose(h)\n    assert P(k)\n",
+                filename="t.py", theory_name="logic")
+        self.assertIn("mentions the chosen", str(cm.exception))
+
     def test_oracle_resolver_is_recorded_and_named(self) -> None:
         from holpy.kernel.proofterm import ProofTerm
         from holpy.logic.pyproof import RESOLVERS, register_resolver
@@ -137,8 +181,8 @@ class PyProofTest(unittest.TestCase):
     def test_for_variable_must_be_fresh(self) -> None:
         with self.assertRaises(PyProofError):
             compile_source(
-                "def f(P: \"'a ⇒ bool\", a: \"'a\"):\n    given(P(a))\n"
-                "    show(all(P(a) for a in type(a)))\n    for a in type(a):\n"
+                "def f(P: Pred[T], a: T):\n    given(P(a))\n"
+                "    show(all(P(a) for a in T))\n    for a in T:\n"
                 "        assert P(a)\n", filename="t.py", theory_name="logic")
 
     def test_error_lines_are_file_lines(self) -> None:
