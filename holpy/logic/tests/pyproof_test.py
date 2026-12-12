@@ -7,6 +7,7 @@ from typing import TypeVar
 
 from holpy.kernel import theory
 from holpy.kernel.thm import Thm
+from holpy.syntax.settings import settings
 from holpy.logic import basic, context
 from holpy.logic.pyproof import (RESOLVERS, PyProofError, compile_source, equal_up_to_tyvars,
                                  register_resolver)
@@ -27,6 +28,9 @@ def plain(x: object) -> str:
 
 class PyProofTest(unittest.TestCase):
     def setUp(self) -> None:
+        old = settings.unicode  # message texts are compared: print ASCII whatever ran before
+        settings.unicode = False
+        self.addCleanup(setattr, settings, "unicode", old)
         basic.load_theory("logic_base")
         context.set_context("logic_base")
 
