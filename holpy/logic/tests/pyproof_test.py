@@ -7,7 +7,7 @@ import unittest
 from holpy.kernel import theory
 from holpy.kernel.thm import Thm
 from holpy.logic import basic, context
-from holpy.logic.pyproof import PyProofError, compile_source, equal_up_to_tyvars
+from holpy.logic.pyproof import RESOLVERS, PyProofError, compile_source, equal_up_to_tyvars
 from holpy.logic.pyproof_example import (all_conj_distrib, all_conj_range, cases_example,
                                          exists_mono, mult_2, resolution_left)
 
@@ -267,6 +267,37 @@ class PyProofTest(unittest.TestCase):
                            theory_name="nat")
         self.assertIn("differs only in quantifier order", plain(cm.exception))
         self.assertIn("product(D, E)", plain(cm.exception))
+
+    def test_rule_form_strips_forall_and_curries_conjunctions(self) -> None:
+        from holpy.kernel.proofterm import ProofTerm
+        from holpy.logic import matcher
+        from holpy.logic.pyproof.rules import as_rule
+        from holpy.syntax import parser
+        basic.load_theory("nat")
+        context.set_context("nat", vars={"a": "nat", "b": "nat", "c": "nat"})
+        trans = ProofTerm.assume(parser.parse_term(
+            "!u::nat. !v. !w. u <= v & v <= w --> u <= w"))
+        rule = as_rule(trans, curry=True)
+        self.assertEqual(len(rule.pats), 2)
+        ab = ProofTerm.assume(parser.parse_term("a <= b"))
+        bc = ProofTerm.assume(parser.parse_term("b <= c"))
+        inst = matcher.first_order_match(rule.pats[0], ab.prop)
+        inst = matcher.first_order_match(rule.pats[1], bc.prop, inst)
+        got = rule.apply(inst, [ab, bc])
+        self.assertEqual(got.prop, parser.parse_term("a <= c"))
+        self.assertEqual(len(as_rule(trans).pats), 1)  # as a fact: one conjunctive premise
+
+    def test_internal_errors_become_step_errors(self) -> None:
+        from holpy.logic.pyproof import register_resolver
+        @register_resolver("boom_test")
+        def _boom(c, st, claim, cited, facts):  # type: ignore[no-untyped-def]
+            raise AssertionError("raw")
+        try:
+            with self.assertRaises(PyProofError) as cm:
+                self.src("    show(A | ~A)\n    assert A | ~A, by(boom_test)\n")
+        finally:
+            RESOLVERS.pop("boom_test", None)
+        self.assertIn("internal error: AssertionError: raw", str(cm.exception))
 
 
 if __name__ == "__main__":

@@ -13,6 +13,7 @@ from holpy.kernel.thm import Thm
 from holpy.logic import conv, logic, matcher
 from holpy.logic.pyproof.classes import closure_lemmas, find_method, mro, pattern
 from holpy.logic.pyproof.errors import Gap, PyProofError
+from holpy.logic.pyproof.rules import as_rule, beta, beta_pt
 from holpy.logic.pyproof.registries import RESOLVERS, TRANS, _REL
 from holpy.logic.pyproof.syntax import ORACLES
 from holpy.logic.pyproof.terms import _DUNDER, _Terms
@@ -271,9 +272,12 @@ class _Compiler(_Terms):
                 pt = self.justify(st, claim, facts)
             self.label(st, pt)
             return pt
-        except PyProofError as err:
+        except Exception as err:
+            if not isinstance(err, PyProofError):  # nothing from the kernel or a solver escapes
+                err = PyProofError(f"{self.loc(st)}: cannot show `{ast.unparse(st.test)}`\n"
+                                   f"  internal error: {type(err).__name__}: {err}")
             if not self.keep_going:
-                raise
+                raise err
             self.gaps.append(Gap(st.lineno, claim, str(err)))
             hyps = tuple(dict.fromkeys(assumed))
             return ProofTerm.sorry(Thm(claim, hyps))
@@ -391,7 +395,16 @@ class _Compiler(_Terms):
         if lemma is None:
             raise PyProofError(f"{where}\n  link {k}: no transitivity lemma registered for "
                                f"`{rel1}` then `{rel2}` on {T}; see register_transitivity")
-        pt = logic.apply_theorem(lemma, acc, link)
+        rule = as_rule(ProofTerm.theorem(lemma), curry=True)
+        try:
+            if len(rule.pats) != 2:
+                raise ValueError(f"expected two premises, it has {len(rule.pats)}")
+            inst = matcher.first_order_match(rule.pats[0], acc.prop)
+            inst = matcher.first_order_match(rule.pats[1], link.prop, inst)
+            pt = rule.apply(inst, [acc, link])
+        except Exception as err:
+            raise PyProofError(f"{where}\n  link {k}: transitivity lemma {lemma} does not "
+                               f"combine `{acc.prop}` and `{link.prop}`: {err}") from None
         return pt, "<" if "<" in (rel1, rel2) else "<="
 
     def chain(self, st: ast.Assert, cmp: ast.Compare) -> ProofTerm:
@@ -487,20 +500,23 @@ class _Compiler(_Terms):
             return pt
         lemma = self.lemma(st, lemma_args[0], where)
         facts = cited + [f for f in facts if all(f is not c for c in cited)]  # cited first
-        th = theory.get_theorem(lemma)
-        premises, concl = th.prop.strip_implies()
-        try:
-            inst = matcher.first_order_match(concl, claim)
-        except matcher.MatchException:
-            raise PyProofError(f"{where}\n  tried {lemma}: {th.prop}\n  its conclusion "
-                               f"{concl} does not match the claim {claim}") from None
-        fail: dict[str, Any] = {"depth": -1, "pat": None}
-        chosen = self.find_premises(premises, facts, inst, 0, fail)
-        if chosen is None:
-            raise PyProofError(f"{where}\n  tried {lemma}: {th.prop}\n  no fact in scope "
-                               f"matches premise {fail['depth'] + 1} of {len(premises)}: "
+        for curry in (False, True):  # a conjunctive premise: as a fact, else as two premises
+            rule = as_rule(ProofTerm.theorem(lemma), curry)
+            try:
+                inst = matcher.first_order_match(rule.concl, claim)
+            except matcher.MatchException:
+                raise PyProofError(f"{where}\n  tried {lemma}: {rule.pt.prop}\n  its conclusion "
+                                   f"{rule.concl} does not match the claim {claim}") from None
+            fail: dict[str, Any] = {"depth": -1, "pat": None}
+            found = self.find_premises(rule.pats, [beta_pt(f) for f in facts], inst, 0, fail)
+            if found is not None or not any(p.is_conj() for p in
+                                            as_rule(ProofTerm.theorem(lemma)).pats):
+                break
+        if found is None:
+            raise PyProofError(f"{where}\n  tried {lemma}: {rule.pt.prop}\n  no fact in scope "
+                               f"matches premise {fail['depth'] + 1} of {len(rule.pats)}: "
                                f"{fail['pat']}\n  facts in scope:\n{scope}")
-        pt = logic.apply_theorem(lemma, *chosen, concl=claim)
+        pt = beta_pt(rule.apply(found[1], found[0]))
         if pt.prop != claim:
             raise PyProofError(f"{where}\n  {lemma} gives {pt.prop} instead")
         return pt
@@ -599,21 +615,23 @@ class _Compiler(_Terms):
         return link
 
     def find_premises(self, pats: list[Term], facts: list[ProofTerm], inst: Any,
-                      depth: int, fail: dict[str, Any]) -> list[ProofTerm] | None:
+                      depth: int, fail: dict[str, Any]
+                      ) -> tuple[list[ProofTerm], Any] | None:
         """Backtracking search: match each premise against some fact in scope.
 
         ``fail`` records the deepest premise that no fact matched, as instantiated so far.
         """
         if not pats:
-            return []
+            return [], inst
+        pat = beta(pats[0].subst(inst))  # earlier matches may have put lambdas in
         for f in facts:
             try:
-                inst2 = matcher.first_order_match(pats[0], f.prop, inst)
+                inst2 = matcher.first_order_match(pat, beta(f.prop), inst)
             except matcher.MatchException:
                 continue
             rest = self.find_premises(pats[1:], facts, inst2, depth + 1, fail)
             if rest is not None:
-                return [f] + rest
+                return [f] + rest[0], rest[1]
         if depth > fail["depth"]:
-            fail["depth"], fail["pat"] = depth, pats[0].subst(inst)
+            fail["depth"], fail["pat"] = depth, pat
         return None
