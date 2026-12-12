@@ -39,6 +39,7 @@ operations declared in it (see :mod:`carriers`); elsewhere operators keep their 
 from __future__ import annotations
 
 import ast
+import builtins
 import copy
 import inspect
 import sys
@@ -59,7 +60,37 @@ from holpy.logic.pyproof.definitions import CompiledDefinition, build_definition
 from holpy.logic.pyproof.errors import CompiledTheorem, Gap, PyProofError
 
 
-class Structure:
+class _Placeholder:
+    """Stands for a HolPy name (``max``, ``disj``) used at class level; never inspected."""
+
+    def __init__(self, name: str):
+        self.name = name
+
+    def __repr__(self) -> str:
+        return f"<HolPy name {self.name}>"
+
+
+class _Namespace(dict):  # type: ignore[type-arg]
+    """Class-body namespace in which an unknown name is a placeholder instead of a
+    ``NameError``: instances write ``add = disj`` and the class is parsed, not executed."""
+
+    def __init__(self, globals_: dict[str, Any]):
+        super().__init__()
+        self._globals = globals_
+
+    def __missing__(self, key: str) -> Any:
+        if key in self._globals or hasattr(builtins, key):
+            raise KeyError(key)
+        return _Placeholder(key)
+
+
+class _StructureMeta(type):
+    @classmethod
+    def __prepare__(mcs, name: str, bases: tuple[type, ...], **kw: Any) -> dict[str, Any]:
+        return _Namespace(sys._getframe(1).f_globals)
+
+
+class Structure(metaclass=_StructureMeta):
     """Base class of structures; ``Structure[T]`` and ``Parent[ereal]`` are annotation-style
     subscripts (the class is parsed, never executed)."""
 
