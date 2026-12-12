@@ -70,7 +70,7 @@ def compile_source(text: str, *, name: str | None = None, filename: str = "<proo
     givens, goal, rest = c.statement()
     prop = Implies(*givens, goal)
     pt = c.run(givens, goal, rest)
-    return CompiledTheorem(fn.name, prop, pt, c.steps, c.gaps, c.oracles)
+    return CompiledTheorem(fn.name, prop, pt, c.steps, c.gaps, c.oracles, c.uses)
 
 
 def compile_function(fn: Callable[..., Any], *, keep_going: bool = False,

@@ -87,6 +87,7 @@ from __future__ import annotations
 
 from holpy.logic.pyproof.api import LazyTheorem, compile_function, compile_source, theorem
 from holpy.logic.pyproof.classes import SORTS, Sort, SortInst, closure
+from holpy.logic.pyproof.discharge import SIDE_LEMMAS, register_side_condition
 from holpy.logic.pyproof.errors import CompiledTheorem, Gap, PyProofError
 from holpy.logic.pyproof.registries import (DOMAINS, RESOLVERS, TRANS, Domain, Resolver,
                                             register_domain, register_resolver,
@@ -97,9 +98,9 @@ from holpy.logic.pyproof.syntax import (L, auto, Fn, Pred, by, choose, given, im
                                         lemmas, show)
 
 __all__ = [
-    "DOMAINS", "RESOLVERS", "SORTS", "TRANS", "CompiledTheorem", "Domain", "Fn", "Gap", "L",
+    "DOMAINS", "RESOLVERS", "SIDE_LEMMAS", "SORTS", "TRANS", "CompiledTheorem", "Domain", "Fn", "Gap", "L",
     "LazyTheorem", "Pred", "PyProofError", "Resolver", "Sort", "SortInst", "auto", "by",
     "choose", "closure", "compile_function", "compile_source", "equal_up_to_tyvars", "given", "implies", "inv",
-    "lemmas", "register_domain", "register_resolver", "register_transitivity",
+    "lemmas", "register_domain", "register_resolver", "register_side_condition", "register_transitivity",
     "rename_tyvars", "show", "theorem",
 ]

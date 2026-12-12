@@ -12,6 +12,7 @@ from holpy.kernel.term import (Not, Or, SVar, Term, Var)
 from holpy.kernel.thm import Thm
 from holpy.logic import conv, logic, matcher
 from holpy.logic.pyproof.classes import closure_lemmas, find_method, mro, pattern
+from holpy.logic.pyproof.discharge import DEPTH, _Discharge, _ground
 from holpy.logic.pyproof.errors import Gap, PyProofError
 from holpy.logic.pyproof.rules import as_rule, beta, beta_pt
 from holpy.logic.pyproof.registries import RESOLVERS, TRANS, _REL
@@ -19,7 +20,7 @@ from holpy.logic.pyproof.syntax import ORACLES
 from holpy.logic.pyproof.terms import _DUNDER, _Terms
 
 
-class _Compiler(_Terms):
+class _Compiler(_Terms, _Discharge):
     def __init__(self, tree: ast.FunctionDef, filename: str, keep_going: bool,
                  namespace: dict[str, Any] | None = None):
         self.namespace = namespace  # where sort names in annotations are looked up
@@ -37,6 +38,7 @@ class _Compiler(_Terms):
         self.scope_facts: list[ProofTerm] = []  # facts visible to the current step
         self.param_sorts: dict[str, tuple[Any, list[ast.expr]]] = {}  # arg -> (sort, shape)
         self.sorts_by_var: dict[str, Any] = {}  # variable -> SortInst
+        self.uses: list[str] = []  # facts/lemmas the premise search used
         self.block_names: dict[str, ProofTerm] = {}  # names a block introduced
         self.pre_givens: list[Term] = []  # invariants of sort-typed parameters
 
@@ -525,7 +527,7 @@ class _Compiler(_Terms):
         if found is None:
             raise PyProofError(f"{where}\n  tried {lemma}: {rule.pt.prop}\n  no fact in scope "
                                f"matches premise {fail['depth'] + 1} of {len(rule.pats)}: "
-                               f"{fail['pat']}\n  facts in scope:\n{scope}")
+                               f"{fail['pat']}{self.search_note(fail)}\n  facts in scope:\n{scope}")
         pt = beta_pt(rule.apply(found[1], found[0]))
         if pt.prop != claim:
             raise PyProofError(f"{where}\n  {lemma} gives {pt.prop} instead")
@@ -559,6 +561,11 @@ class _Compiler(_Terms):
         except Exception:
             pass
         return ""
+
+    @staticmethod
+    def search_note(fail: dict[str, Any]) -> str:
+        t = fail.get("trace") or []
+        return ("\n  search for it, to the first dead end:\n    " + "\n    ".join(t[-8:])) if t else ""
 
     @staticmethod
     def is_inv(a: ast.expr) -> bool:
@@ -642,6 +649,15 @@ class _Compiler(_Terms):
             rest = self.find_premises(pats[1:], facts, inst2, depth + 1, fail)
             if rest is not None:
                 return [f] + rest[0], rest[1]
+        if _ground(pat):  # no unknowns left: search for a proof of the premise
+            trace: list[str] = []
+            d = self.discharge(pat, facts, DEPTH, trace)
+            if d is not None:
+                rest = self.find_premises(pats[1:], facts, inst, depth + 1, fail)
+                if rest is not None:
+                    return [d] + rest[0], rest[1]
+            elif depth >= fail["depth"]:
+                fail["trace"] = trace
         if depth > fail["depth"]:
             fail["depth"], fail["pat"] = depth, pat
         return None

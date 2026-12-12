@@ -280,6 +280,19 @@ class PyProofTest(unittest.TestCase):
             "    assert all(P(i) for i in range(n))\n", filename="t.py", theory_name="nat")
         self.assertEqual(ct.check().hyps, ())
 
+    def test_premise_search_chains_forall_facts_and_reports_dead_ends(self) -> None:
+        head = ("def f(P: Pred[T], Q: Pred[T], R: Pred[T], a: T):\n"
+                "    given(h=all(implies(P(x), Q(x)) for x in T), g=all(implies(Q(x), R(x)) for x in T),"
+                " pa=P(a))\n    show(R(a) & Q(a))\n")
+        ct = compile_source(head + "    assert R(a) & Q(a), by(L.conjI)\n", filename="t.py",
+                            theory_name="logic")
+        self.assertEqual(ct.check().hyps, ())
+        self.assertTrue(any("R a" in u for u in ct.uses))
+        bad = head.replace(", pa=P(a)", "") + "    assert R(a) & Q(a), by(L.conjI)\n"
+        with self.assertRaises(PyProofError) as cm:
+            compile_source(bad, filename="t.py", theory_name="logic")
+        self.assertIn("search for it, to the first dead end", str(cm.exception))
+
     def test_rule_form_strips_forall_and_curries_conjunctions(self) -> None:
         from holpy.kernel.proofterm import ProofTerm
         from holpy.logic import matcher

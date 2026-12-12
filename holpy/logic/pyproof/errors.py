@@ -42,6 +42,8 @@ class CompiledTheorem:
         Failed steps (keep-going mode only).
     oracles : set of str
         Names of oracle resolvers used; empty when the kernel checks everything.
+    uses : list of str
+        Premises the search discharged, and with which fact or side-condition lemma.
     """
     name: str
     prop: Term
@@ -49,6 +51,7 @@ class CompiledTheorem:
     steps: int
     gaps: list[Gap] = field(default_factory=list)
     oracles: set[str] = field(default_factory=set)
+    uses: list[str] = field(default_factory=list)
 
     @property
     def conditional(self) -> bool:
