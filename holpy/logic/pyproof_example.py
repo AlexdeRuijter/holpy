@@ -11,7 +11,7 @@ from __future__ import annotations
 
 from typing import TypeVar
 
-from holpy.logic.pyproof import Fn, L, Pred, by, given, show, theorem
+from holpy.logic.pyproof import Fn, L, Pred, by, choose, given, implies, show, theorem
 
 T = TypeVar("T")
 
@@ -56,3 +56,25 @@ def all_conj_range(P: Fn[nat, bool], Q: Pred[nat], n: nat):  # noqa: F821
         assert P(i), by(h)  # noqa: F821
         assert Q(i), by(g)  # noqa: F821
         assert P(i) & Q(i), by(auto)  # noqa: F821
+
+
+@theorem(theory="logic")
+def exists_mono(P: Pred[T], Q: Pred[T]):  # type: ignore[no-untyped-def,valid-type]
+    """`choose` unpacks an existential, `by(witness=...)` builds one."""
+    given(h=any(P(x) for x in T),  # noqa: F821
+          hpq=all(implies(P(x), Q(x)) for x in T))  # noqa: F821
+    show(any(Q(x) for x in T))  # noqa: F821
+    k = choose(h)  # noqa: F821  # fresh k with P(k) as a fact for the rest of the block
+    assert Q(k), by(hpq)  # instance of a ∀ fact; its condition P(k) is a fact
+    assert any(Q(x) for x in T), by(witness=k)  # noqa: F821
+
+
+@theorem(theory="logic_base")
+def cases_example(A: bool, B: bool, C: bool):  # type: ignore[no-untyped-def]
+    """`if/elif` splits a disjunction that is a fact; each branch ends with the same claim."""
+    given(A | B, implies(A, C), implies(B, C))
+    show(C)
+    if A:
+        assert C, by(auto)
+    elif B:
+        assert C, by(auto)

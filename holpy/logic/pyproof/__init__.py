@@ -85,11 +85,12 @@ from holpy.logic.pyproof.registries import (DOMAINS, RESOLVERS, TRANS, Domain, R
                                             register_domain, register_resolver,
                                             register_transitivity)
 from holpy.logic.pyproof.resolvers import _resolve_auto  # noqa: F401  (registers by(auto))
+from holpy.logic.pyproof.tyvars import equal_up_to_tyvars, rename_tyvars
 from holpy.logic.pyproof.syntax import (L, Fn, Pred, by, choose, given, implies, lemmas, show)
 
 __all__ = [
     "DOMAINS", "RESOLVERS", "TRANS", "CompiledTheorem", "Domain", "Fn", "Gap", "L",
     "LazyTheorem", "Pred", "PyProofError", "Resolver", "by", "choose", "compile_function",
-    "compile_source", "given", "implies", "lemmas", "register_domain", "register_resolver",
-    "register_transitivity", "show", "theorem",
+    "compile_source", "equal_up_to_tyvars", "given", "implies", "lemmas", "register_domain", "register_resolver",
+    "register_transitivity", "rename_tyvars", "show", "theorem",
 ]

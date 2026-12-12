@@ -6,10 +6,10 @@ import unittest
 
 from holpy.kernel import theory
 from holpy.kernel.thm import Thm
-from holpy.kernel.type import TVar
 from holpy.logic import basic, context
-from holpy.logic.pyproof import PyProofError, compile_source
-from holpy.logic.pyproof_example import all_conj_distrib, all_conj_range, mult_2, resolution_left
+from holpy.logic.pyproof import PyProofError, compile_source, equal_up_to_tyvars
+from holpy.logic.pyproof_example import (all_conj_distrib, all_conj_range, cases_example,
+                                         exists_mono, mult_2, resolution_left)
 
 HEADER = "def f(A: bool, B: bool):\n"
 
@@ -29,12 +29,21 @@ class PyProofTest(unittest.TestCase):
             thm = ct.check()
             basic.load_theory(thy)
             lib = theory.get_theorem(lazy.__name__, svar=False).prop
-            if thy == "logic":  # the library's type variable is 'a, the source's is T
-                self.assertEqual(str(thm.prop), str(lib))
-                self.assertIn(TVar("T"), [thm.prop.arg1.arg.var_T])
-            else:
-                self.assertEqual(thm.prop, lib)
+            self.assertTrue(equal_up_to_tyvars(thm.prop, lib), lazy.__name__)
             self.assertEqual(thm.hyps, ())
+
+    def test_new_construct_examples_check(self) -> None:
+        for lazy in (exists_mono, cases_example):
+            ct = lazy.compile()
+            self.assertEqual(ct.check().hyps, (), lazy.__name__)
+            self.assertEqual(ct.oracles, set())
+
+    def test_equal_up_to_tyvars_distinguishes_structure(self) -> None:
+        basic.load_theory("logic")
+        lib = theory.get_theorem("all_conj_distrib", svar=False).prop
+        other = theory.get_theorem("forall_elim", svar=False).prop
+        self.assertTrue(equal_up_to_tyvars(lib, lib))
+        self.assertFalse(equal_up_to_tyvars(lib, other))
 
     def test_step_counts(self) -> None:
         self.assertEqual(resolution_left.compile().steps, 3)

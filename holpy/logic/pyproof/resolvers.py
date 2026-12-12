@@ -13,6 +13,26 @@ from holpy.logic.pyproof.errors import PyProofError
 from holpy.logic.pyproof.registries import register_resolver
 
 
+def _saturate(facts: list[ProofTerm], limit: int = 40) -> list[ProofTerm]:
+    """Close the facts under modus ponens (``P ⟶ Q`` with ``P`` gives ``Q``): the library
+    solver ``auto.solve`` does not eliminate implications in hypotheses."""
+    out = list(facts)
+    props = {f.prop for f in out}
+    changed = True
+    while changed and len(out) < limit:
+        changed = False
+        for imp in list(out):
+            if not imp.prop.is_implies():
+                continue
+            for f in list(out):
+                if f.prop == imp.prop.arg1 and imp.prop.arg not in props:
+                    new = imp.implies_elim(f)
+                    out.append(new)
+                    props.add(new.prop)
+                    changed = True
+    return out
+
+
 @register_resolver("auto")
 def _resolve_auto(c: _Compiler, st: ast.Assert, claim: Term, cited: list[ProofTerm],
                   facts: list[ProofTerm]) -> ProofTerm:
@@ -20,10 +40,10 @@ def _resolve_auto(c: _Compiler, st: ast.Assert, claim: Term, cited: list[ProofTe
     kernel steps when checked, so none of this is an oracle.
 
     Tried in order: propositional/condition solver (``auto.solve``) with the facts (the
-    cited ones if any, else all in scope); for a nat equality, the ring normaliser
+    cited ones if any, else all in scope), first closed under modus ponens; for a nat equality, the ring normaliser
     (``nat_norm``).
     """
-    given = cited or facts
+    given = _saturate(cited or facts)
     errors = []
     for name, run in (("auto.solve", lambda: auto.solve(claim, list(given))),
                       ("nat_norm", lambda: ProofTerm("nat_norm", args=claim))):
