@@ -7,7 +7,7 @@ import unittest
 from holpy.kernel import theory
 from holpy.logic import basic, context
 from holpy.logic.pyproof import PyProofError, compile_source
-from holpy.logic.pyproof_example import mult_2, resolution_left
+from holpy.logic.pyproof_example import all_conj_distrib, mult_2, resolution_left
 
 HEADER = "def f(A: bool, B: bool):\n"
 
@@ -21,7 +21,8 @@ class PyProofTest(unittest.TestCase):
         return compile_source(HEADER + body, filename="t.py", **kw)
 
     def test_examples_check_and_match_library(self) -> None:
-        for lazy, thy in ((resolution_left, "logic_base"), (mult_2, "nat")):
+        for lazy, thy in ((resolution_left, "logic_base"), (mult_2, "nat"),
+                           (all_conj_distrib, "logic")):
             ct = lazy.compile()
             thm = ct.check()
             basic.load_theory(thy)
@@ -31,6 +32,22 @@ class PyProofTest(unittest.TestCase):
     def test_step_counts(self) -> None:
         self.assertEqual(resolution_left.compile().steps, 3)
         self.assertEqual(mult_2.compile().steps, 1)
+        ct = all_conj_distrib.compile()
+        self.assertEqual((ct.steps, len(ct.export().items)), (5, 8))  # library proof: 13
+
+    def test_named_fact_and_forall_instance(self) -> None:
+        ct = compile_source(
+            "def f(P: \"'a ⇒ bool\", a: \"'a\"):\n    given(h=all(P(x) for x in type(a)))\n"
+            "    show(P(a) & P(a))\n    assert P(a), by(h, name=\"k\")\n"
+            "    assert P(a) & P(a), by(L.conjI, k)\n", filename="t.py", theory_name="logic")
+        self.assertEqual(ct.check().hyps, ())
+
+    def test_for_variable_must_be_fresh(self) -> None:
+        with self.assertRaises(PyProofError):
+            compile_source(
+                "def f(P: \"'a ⇒ bool\", a: \"'a\"):\n    given(P(a))\n"
+                "    show(all(P(a) for a in type(a)))\n    for a in type(a):\n"
+                "        assert P(a)\n", filename="t.py", theory_name="logic")
 
     def test_error_lines_are_file_lines(self) -> None:
         with self.assertRaises(PyProofError) as cm:
