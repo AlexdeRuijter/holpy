@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import unittest
+from typing import TypeVar
 
 from holpy.kernel import theory
 from holpy.kernel.thm import Thm
@@ -11,6 +12,7 @@ from holpy.logic.pyproof import RESOLVERS, PyProofError, compile_source, equal_u
 from holpy.logic.pyproof_example import (all_conj_distrib, all_conj_range, cases_example,
                                          exists_mono, mult_2, resolution_left)
 
+T = TypeVar("T")
 HEADER = "def f(A: bool, B: bool):\n"
 
 
@@ -322,6 +324,23 @@ class PyProofTest(unittest.TestCase):
         finally:
             registries.UNARY.clear()
             registries.UNITS.clear()
+
+    def test_annotation_names_are_typevars_theory_types_or_errors(self) -> None:
+        basic.load_theory("real")
+        ct = compile_source("def f(x: real, u: Fn[nat, real]):\n    given(h=u(0) == x)\n"
+                            "    show(u(0) == x)\n    assert u(0) == x\n", filename="t.py",
+                            theory_name="real")
+        self.assertEqual({str(v.T) for v in ct.prop.get_vars()}, {"real", "nat => real"})
+        self.assertEqual(ct.check().hyps, ())
+        with self.assertRaises(PyProofError) as cm:  # misspelt, and not a TypeVar
+            compile_source("def f(x: raal):\n    show(x == x)\n    assert x == x, by(auto)\n",
+                           filename="t.py", theory_name="real")
+        self.assertIn("unknown type 'raal'", str(cm.exception))
+        self.assertIn("real", str(cm.exception).split("nearest:")[1])
+        with self.assertRaises(PyProofError) as cm:  # a type variable must be declared
+            compile_source("def f(x: S):\n    show(x == x)\n    assert x == x, by(auto)\n",
+                           filename="t.py", theory_name="real", namespace={})
+        self.assertIn('S = TypeVar("S")', str(cm.exception))
 
     def test_rule_form_strips_forall_and_curries_conjunctions(self) -> None:
         from holpy.kernel.proofterm import ProofTerm

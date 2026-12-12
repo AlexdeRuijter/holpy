@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import ast
+import difflib
+from typing import TypeVar
 
 from typing import Any
 
@@ -56,8 +58,7 @@ class _Terms:
                 return BoolType
             if ann.id == "nat":
                 return NatType
-            self.tyvars.add(ann.id)
-            return TVar(ann.id)
+            return self.named_type(ann)
         if (isinstance(ann, ast.Subscript) and isinstance(ann.value, ast.Name)
                 and ann.value.id in ("Pred", "Fn")):
             sl = ann.slice
@@ -77,6 +78,25 @@ class _Terms:
                 raise PyProofError(f"{self.loc(ann)}: bad type {ann.value!r}: {err}") from None
         raise PyProofError(f"{self.loc(ann or self.tree)}: parameter {arg!r} needs an "
                            "annotation: bool, nat, a type variable, Pred[T] or Fn[T, U]")
+
+    def named_type(self, ann: ast.Name) -> Type:
+        """A bare annotation name: a module-level ``TypeVar`` of the namespace, else a type
+        constructor of the loaded theory (``real``, ``int``, ``ereal``, ...); never an
+        implicit type variable."""
+        name = ann.id
+        ns = self.namespace or {}
+        if isinstance(ns.get(name), TypeVar):
+            self.tyvars.add(name)
+            return TVar(name)
+        sigs = theory.thy.get_data("type_sig")
+        if name in sigs and sigs[name] == 0:
+            return parser.parse_type(name)
+        known = [n for n, k in sigs.items() if k == 0]
+        known += [n for n, v in ns.items() if isinstance(v, TypeVar)]
+        near = difflib.get_close_matches(name, known, n=4)
+        raise PyProofError(f"{self.loc(ann)}: unknown type {name!r}; a type variable needs "
+                           f"`{name} = TypeVar(\"{name}\")` at module level; nearest: "
+                           f"{', '.join(near) or '(none)'}")
 
     def type_of(self, ann: ast.expr | None, arg: str) -> tuple[Type, Type]:
         """Type of a parameter (twice: the second is what the parser's context wants).

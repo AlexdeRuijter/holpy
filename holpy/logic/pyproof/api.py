@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import ast
 import inspect
+import sys
 import textwrap
 from typing import Any, Callable
 
@@ -38,13 +39,15 @@ def compile_source(text: str, *, name: str | None = None, filename: str = "<proo
     namespace : dict, optional
         Where sort names in annotations are looked up (``globals()`` of the proof's module;
         ``compile_function`` passes the function's own globals). Without it, a sort is
-        found by its simple name if that is unambiguous.
+        found by its simple name if that is unambiguous. By default the caller's globals.
 
     Raises
     ------
     PyProofError
         When a step fails and ``keep_going`` is false.
     """
+    if namespace is None:  # names (type variables, sorts) come from the caller's module
+        namespace = sys._getframe(1).f_globals
     tree = ast.parse(textwrap.dedent(text))
     ast.increment_lineno(tree, first_line - 1)
     funcs = [n for n in tree.body if isinstance(n, ast.FunctionDef)

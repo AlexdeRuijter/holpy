@@ -182,6 +182,14 @@ class SortTest(unittest.TestCase):
                    "    show(length(xs + ys) == m + n)\n"
                    "    assert length(xs + ys) == m + n, by(inv(xs + ys))\n")
         self.assertEqual(ct.check().hyps, ())
+        ct = build("m: nat, n: nat, xs: Seq[m], ys: Seq[n]",  # nested: inner closure first
+                   "    show(length(xs + ys + xs) == m + n + m)\n"
+                   "    assert length(xs + ys + xs) == m + n + m, by(inv(xs + ys + xs))\n")
+        self.assertEqual(ct.check().hyps, ())
+        ct = build("m: nat, n: nat, xs: Seq[m], ys: Seq[n]",  # shapes compared up to nat_norm
+                   "    show(length(xs + (ys + xs)) == m + (n + m))\n"
+                   "    assert length(xs + (ys + xs)) == m + (n + m), by(inv(xs + (ys + xs)))\n")
+        self.assertEqual(ct.check().hyps, ())
         with self.assertRaises(PyProofError) as cm:  # no @closure on __or__
             build("n: nat, xs: Seq[n], ys: Seq[n]",
                   "    show(length(xs | ys) == n + n)\n"

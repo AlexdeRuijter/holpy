@@ -8,7 +8,8 @@ from typing import Any
 
 from holpy.kernel import theory
 from holpy.kernel.proofterm import ProofTerm
-from holpy.kernel.term import (Not, Or, SVar, Term, Var)
+from holpy.kernel.report import ProofReport
+from holpy.kernel.term import (Eq, Not, Or, SVar, Term, Var)
 from holpy.kernel.thm import Thm
 from holpy.logic import logic, matcher
 from holpy.logic.pyproof.classes import closure_lemmas, find_method, mro, pattern
@@ -625,14 +626,25 @@ class _Compiler(_Terms, _Discharge, _Rewriting):
                                f"`{inv}` is not one")
         eqs = [(n, ProofTerm.theorem(n)) for n in lemma_names]
         operand_facts = []
-        for x in (e.left, e.right):
+        for x in (e.left, e.right):  # operands' invariants first; compound ones derived
             _, sx = self.read(x)
-            if sx is not None:
-                for _c, iv in self.invariants_of(sx.cls, self.term(x), sx.shape):
-                    f = next((g for g in facts if g.prop == iv), None)
-                    if f is not None and f.prop.is_equals():
-                        operand_facts.append((str(f.prop), f))
-        link = self.rewrite_with(inv.arg1, inv.arg, eqs + operand_facts, where, "invariant")
+            if sx is None:
+                continue
+            for _c, iv in self.invariants_of(sx.cls, self.term(x), sx.shape):
+                f = next((g for g in facts if g.prop == iv), None)
+                if f is None and isinstance(x, ast.BinOp):
+                    f = self.derive_invariant(st, x, iv, facts, where)
+                if f is not None and f.prop.is_equals():
+                    operand_facts.append((str(f.prop), f))
+        link = self.rewrite_with(inv.arg1, None, eqs + operand_facts, where, "invariant")
+        if link.rhs != inv.arg:  # the shapes may differ by arithmetic: m + (n + m) vs m + n + m
+            norm = ProofTerm("nat_norm", args=Eq(link.rhs, inv.arg))
+            try:
+                norm.check(rpt=ProofReport())
+            except Exception:
+                raise PyProofError(f"{where}\n  invariant: rewriting gives {link.rhs}, "
+                                   f"not {inv.arg}") from None
+            link = link.transitive(norm)
         return link
 
     def find_premises(self, pats: list[Term], facts: list[ProofTerm], inst: Any,
