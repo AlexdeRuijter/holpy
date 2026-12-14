@@ -21,6 +21,7 @@ from holpy.logic.pyproof.classes import (SortInst, defining_sorts, find_method, 
                                          function_stub, msg_undefined, stub_namespace, stub_return,
                                          stubs)
 from holpy.logic.pyproof.errors import PyProofError
+from holpy.logic.pyproof.eventually import build as ev_build
 from holpy.logic.pyproof.carriers import _Carriers
 from holpy.logic.pyproof.sets import _Sets, elem_type, is_open_empty, set_type
 from holpy.logic.pyproof.registries import (AGGREGATES, DOMAINS, UNARY, UNITS, Domain, _REL)
@@ -506,6 +507,23 @@ class _Terms(_Sets, _Carriers):
                 else:
                     self.vars[n] = old
 
+    def eventually(self, e: ast.Call) -> Term:
+        """``eventually(P(n) for n in nat)``: ``∃N. ∀n. N ≤ n ⟶ P n``, or the constant the
+        theory registered for it (``register_eventually``)."""
+        gen = e.args[0]
+        assert isinstance(gen, ast.GeneratorExp)
+        g = gen.generators[0]
+        if (len(gen.generators) != 1 or g.ifs or not isinstance(g.target, ast.Name)
+                or not (isinstance(g.iter, ast.Name) and g.iter.id == "nat")):
+            raise PyProofError(f"{self.loc(e)}: eventually takes one generator over nat, "
+                               "`eventually(P(n) for n in nat)`")
+        n = Var(g.target.id, NatType)
+        body = self.with_vars([n], gen.elt)
+        if body.get_type() != BoolType:
+            raise PyProofError(f"{self.loc(gen.elt)}: `{ast.unparse(gen.elt)}` is not a "
+                               "proposition")
+        return ev_build(n, body)
+
     def quantifier(self, e: ast.Call, forall: bool) -> Term:
         """``all(P for x in D for y in E)`` is ``∀x. ∀y. x∈D ⟶ y∈E ⟶ P`` (binders first,
         then the conditions, as in the library); ``any`` is ``∃x. ∃y. x∈D ∧ y∈E ∧ P``."""
@@ -671,6 +689,9 @@ class _Terms(_Sets, _Carriers):
                     fn = None  # another arity: the HolPy constant of that name
                 if fn is not None:
                     return self.dispatch(e, f.id, [self.operand(a) for a in e.args], fn)
+            if (isinstance(f, ast.Name) and f.id == "eventually" and f.id not in self.vars
+                    and len(e.args) == 1 and isinstance(e.args[0], ast.GeneratorExp)):
+                return self.eventually(e), None
             if isinstance(f, ast.Name) and f.id == "implies" and len(e.args) == 2:
                 return Implies(self.term(e.args[0]), self.term(e.args[1])), None
             if (isinstance(f, ast.Name) and f.id in ("all", "any") and len(e.args) == 1

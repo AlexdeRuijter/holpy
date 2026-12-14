@@ -13,7 +13,8 @@ from holpy.logic import auto, logic, matcher
 from holpy.logic.conv import beta_norm_conv
 import holpy.macros.linarith  # noqa: F401  (registers nat_linarith, real_linarith)
 import holpy.macros.semiring  # noqa: F401  (registers semiring_norm)
-from holpy.logic.pyproof.rules import as_rule
+from holpy.logic.pyproof import eventually
+from holpy.logic.pyproof.rules import as_rule, beta, beta_pt
 from holpy.logic.pyproof.compiler import _Compiler
 from holpy.logic.pyproof.errors import PyProofError
 from holpy.logic.pyproof.registries import (AUTO_SOLVERS, SIMPS, register_auto_solver,
@@ -364,12 +365,68 @@ def _beta_run(c: _Compiler, st: ast.Assert, claim: Term, cited: list[ProofTerm],
 
 
 register_auto_solver("beta", _beta_applies, _beta_run)
+def _arith_condition(c: _Compiler, need: Term, facts: list[ProofTerm]) -> ProofTerm | None:
+    """A premise of an instantiated ``∀`` fact: from the facts, or by linear arithmetic."""
+    got = c.discharge(need, facts, 1, [])
+    if got is not None:
+        return got
+    macro = {"nat": "nat_linarith", "real": "real_linarith"}.get(_tname(need))
+    if macro is None or not (need.is_less_eq() or need.is_less() or need.is_equals()):
+        return None
+    try:
+        used = [f for f in facts if _tname(f.prop) == _tname(need)]
+        pt = _linarith_split(macro, need, used)
+        pt.check(rpt=ProofReport())
+        return pt
+    except Exception:
+        return None
+
+
+def _instance_run(c: _Compiler, st: ast.Assert, claim: Term, cited: list[ProofTerm],
+                  facts: list[ProofTerm]) -> ProofTerm:
+    """An instance of a ``∀``/``⟶`` fact, e.g. ``P(m)`` from ``∀n. N <= n ⟶ P n``: the
+    claim fixes the variables, each condition comes from the facts or by linear arithmetic
+    (``N <= N + 1``)."""
+    for f in (cited or facts):
+        if not (f.prop.is_forall() or f.prop.is_implies()):
+            continue
+        rule = as_rule(f, curry=True)
+        try:
+            inst = matcher.first_order_match(rule.concl, claim)
+        except matcher.MatchException:
+            continue
+        if any(v.name not in inst for v in rule.bound):
+            continue
+        leaves = []
+        for pat in rule.pats:
+            need = beta(pat.subst(inst))
+            leaf = _arith_condition(c, need, facts) if not need.get_svars() else None
+            if leaf is None:
+                break
+            leaves.append(leaf)
+        else:
+            return beta_pt(rule.apply(inst, leaves))
+    raise PyProofError("no ∀ fact has the claim as an instance with provable conditions")
+
+
 register_auto_solver("simp", lambda c, claim, facts: True, _simp_run)
 register_auto_solver("auto.solve", lambda c, claim, facts: True, _solve_run)
 register_auto_solver("ring", lambda c, claim, facts: claim.is_equals() and _tname(claim) in ("nat", "real"),
                      _resolve_ring)
 register_auto_solver("linarith", lambda c, claim, facts: _tname(claim) in ("nat", "real"),
                      _resolve_linarith)
+def _eventually_run(c: _Compiler, st: ast.Assert, claim: Term, cited: list[ProofTerm],
+                    facts: list[ProofTerm]) -> ProofTerm:
+    got = eventually.intro(claim, cited or facts)
+    if got is None:
+        raise PyProofError("no ∀ fact or eventually facts give it")
+    return got
+
+
+register_auto_solver("eventually", lambda c, claim, facts: eventually.is_ev(claim),
+                     _eventually_run)
+register_auto_solver("instance", lambda c, claim, facts: any(
+    f.prop.is_forall() or f.prop.is_implies() for f in facts), _instance_run)
 
 
 def _relevant(claim: Term, facts: list[ProofTerm]) -> list[ProofTerm]:

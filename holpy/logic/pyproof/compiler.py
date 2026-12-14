@@ -21,6 +21,7 @@ from holpy.logic.pyproof.rules import as_rule, beta, beta_pt
 from holpy.logic.pyproof.matching import _Matching
 from holpy.logic.pyproof.rewriting import _Rewriting
 from holpy.logic.pyproof import session
+from holpy.logic.pyproof import eventually
 from holpy.logic.pyproof.registries import INTROS, RESOLVERS, TRANS, _REL
 from holpy.logic.pyproof.syntax import ORACLES
 from holpy.logic.pyproof.terms import _DUNDER, _Terms
@@ -295,6 +296,8 @@ class _Compiler(_Terms, _Discharge, _Rewriting, _Matching):
             raise PyProofError(f"{self.loc(st)}: the only assignment is `k = choose(h)` for a "
                                f"named fact h (named facts in scope: {sorted(self.names)})")
         h = self.names[v.args[0].id]
+        if not h.prop.is_exists() and eventually.is_ev(h.prop):
+            h = eventually.unpack(h)  # "from some N on": ∃N. ∀n. N ≤ n ⟶ P n
         if not h.prop.is_exists():
             raise PyProofError(f"{self.loc(st)}: choose({v.args[0].id}): {h.prop} is not an "
                                "existential")
@@ -764,6 +767,9 @@ class _Compiler(_Terms, _Discharge, _Rewriting, _Matching):
         """Prove ``claim`` from facts with a registered introduction lemma (see
         :func:`register_intro`). Returns the proof (or ``None``) and the forms tried."""
         tried: list[str] = []
+        got = eventually.intro(claim, facts)
+        if got is not None:
+            return got, tried
         for name in INTROS:
             if not theory.thy.has_theorem(name):
                 continue

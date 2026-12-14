@@ -45,7 +45,7 @@ def _record(apply: Callable[[], None]) -> None:
 def _tables() -> list[Any]:
     from holpy.logic.pyproof import discharge
     return [RESOLVERS, AUTO_SOLVERS, DOMAINS, TRANS, UNARY, AGGREGATES, UNITS, INTROS, SIMPS,
-            discharge.SIDE_LEMMAS]
+            EVENTUALLY, discharge.SIDE_LEMMAS]
 
 
 _IMPORTS: dict[tuple[str, float], list[str]] = {}  # (file, mtime) -> imported module names
@@ -346,3 +346,16 @@ def register_unit(typ: str, name: str, term: str) -> None:
     """Name ``name`` for the HolPy term ``term`` of type ``typ``; integer literals on
     ``typ`` become errors that say so."""
     _record(lambda: UNITS.__setitem__(typ, (name, term)))
+
+
+#: The constant a theory uses for "from some N on": ``(constant, definition lemma)``. The
+#: constant takes a predicate on nat, the lemma is ``const P ⟷ ∃N. ∀n. N ≤ n ⟶ P n``.
+EVENTUALLY: list[tuple[str, str]] = []
+
+
+def register_eventually(const: str, definition: str) -> None:
+    """``eventually(P(n) for n in nat)`` is ``const (λn. P n)`` in this theory (max-plus:
+    ``eseq_ev`` with ``eseq_ev_def``), so library theorems with that premise match. Without
+    a registration it is written out, ``∃N. ∀n. N ≤ n ⟶ P n``."""
+    _record(lambda: EVENTUALLY.append((const, definition)) if (const, definition)
+            not in EVENTUALLY else None)
