@@ -59,6 +59,15 @@ Supported syntax
 ``assert P, by(auto)``          HolPy's elementary solvers: propositional ``auto.solve`` with
                                 the facts in scope, then ``nat_norm`` for nat equalities;
                                 macros are expanded to kernel steps, not trusted
+``(a == b) == (c == d)``        an iff between equations needs the brackets: unbracketed,
+                                ``a == b == c`` is a chain (a justification, not a term)
+``f(x)``, ``lambda y: ..``      function application; ``(lambda y: f(g(y)))(x)`` is a beta
+                                redex that ``by(auto)`` normalises; ``f == g`` is introduced
+                                from ``for x in T: assert f(x) == g(x)``
+``all(P for b in D if C)``      ∀b. b∈D ⟶ C ⟶ P; ``any`` gives ∃b. b∈D ∧ C ∧ P
+``by(all(P(x) for x in T))``    a reason written as a proposition: the fact in scope that
+                                states it (no name needed); ``by(auto)`` also closes an
+                                ``==`` link of a chain
 ``a < b``, ``a <= b``           order on any ordered type (``>``, ``>=`` too)
 ``A | B``, ``A & B``, ``~A``    ∨, ∧, ¬
 ``implies(A, B)``, ``a == b``   ⟶, =
@@ -76,6 +85,21 @@ invariants as hypotheses; cite them with ``by(inv(xs))`` (all along the MRO) or
 ``by(inv(xs, Seq))``; ``by(inv(xs + ys))`` derives them for a compound value from a
 ``@closure(L.lemma)`` declared on the operator.
 
+Statements without proofs and gaps: a body of ``...`` after ``given``/``show`` gives a
+type-checked statement with one gap of kind ``"unproved"``; ``assert P, by(sorry)`` is a
+deliberate gap in every mode (kind ``"sorry"``). Another theorem of the module is cited by
+its Python name, ``by(zero_right)``; a theorem that cites an unproved or conditional one is
+conditional and lists it in ``rests_on``. ``report(module)`` lists proved / conditional /
+unproved with their dependencies.
+
+Definitions and modules: ``@definition(theory="nat")`` on ``def double(n: nat) -> nat:
+return n + n`` adds a constant and the equation ``double_def`` (cited ``L.double_def``).
+``compile_module(module)`` compiles definitions and theorems in source order into one
+theory; ``.save(dir)`` writes a HolPy theory file (same names, so ``L.name`` works after
+loading it), refusing to write theorems with gaps as proved unless ``allow_unproved=True``
+(they become statements without proof). ``recheck_theory(name)`` loads a saved theory and
+has the kernel check every proof in it.
+
 Not supported yet: three-way ``elif``, inequality solving in ``by(auto)``,
 rewriting with conditional lemmas, oracle steps. Errors are reported as ``file:line``.
 
@@ -87,21 +111,34 @@ from __future__ import annotations
 
 from holpy.logic.pyproof.api import LazyTheorem, compile_function, compile_source, theorem
 from holpy.logic.pyproof.classes import SORTS, Sort, SortInst, closure, sort_function
+from holpy.logic.pyproof.definitions import LazyDefinition, definition
 from holpy.logic.pyproof.discharge import SIDE_LEMMAS, register_side_condition
 from holpy.logic.pyproof.errors import CompiledTheorem, Gap, PyProofError
+from holpy.logic.pyproof.module import (CompiledModule, Verdict, compare_sizes, compile_module,
+                                        library_sizes, recheck_theory)
+from holpy.logic.pyproof.provenance import item_of, source_of
 from holpy.logic.pyproof.registries import (DOMAINS, RESOLVERS, TRANS, Domain, Resolver,
                                             register_aggregate, register_domain,
                                             register_resolver, register_transitivity,
                                             register_unary, register_unit)
+from holpy.logic.pyproof.report import ItemReport, ModuleReport, report
+from holpy.logic.pyproof import functions  # noqa: F401  (registers the function-equality introduction)
+from holpy.logic.pyproof.check import check_module
 from holpy.logic.pyproof.resolvers import _resolve_auto  # noqa: F401  (registers by(auto))
+from holpy.logic.pyproof.structures import Structure, hol_type
 from holpy.logic.pyproof.tyvars import equal_up_to_tyvars, rename_tyvars
 from holpy.logic.pyproof.syntax import (L, auto, Fn, Pred, by, choose, given, implies, inv,
-                                        lemmas, show)
+                                        decreasing, induct, lemmas, linarith, ring, show, simp, sorry)
+
+# type names usable as type arguments at class level: ``class NatLe(TotalOrder[nat])``
+nat = hol_type("nat")
+real = hol_type("real")
 
 __all__ = [
     "DOMAINS", "RESOLVERS", "SIDE_LEMMAS", "SORTS", "TRANS", "CompiledTheorem", "Domain", "Fn", "Gap", "L",
-    "LazyTheorem", "Pred", "PyProofError", "Resolver", "Sort", "SortInst", "auto", "by",
+    "LazyTheorem", "Pred", "PyProofError", "Resolver", "Sort", "SortInst", "auto", "decreasing", "induct", "linarith", "ring", "simp", "by",
     "choose", "closure", "sort_function", "register_aggregate", "register_unary", "register_unit", "compile_function", "compile_source", "equal_up_to_tyvars", "given", "implies", "inv",
     "lemmas", "register_domain", "register_resolver", "register_side_condition", "register_transitivity",
-    "rename_tyvars", "show", "theorem",
+    "rename_tyvars", "report", "definition", "LazyDefinition", "compile_module",
+    "CompiledModule", "check_module", "compare_sizes", "library_sizes", "Structure", "hol_type", "nat", "real", "Verdict", "item_of", "source_of", "recheck_theory", "ItemReport", "ModuleReport", "show", "theorem", "sorry",
 ]

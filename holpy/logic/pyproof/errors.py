@@ -8,7 +8,7 @@ from holpy.kernel import theory
 from holpy.kernel.proof import ItemID, Proof
 from holpy.kernel.proofterm import ProofTerm
 from holpy.kernel.report import ProofReport
-from holpy.kernel.term import (Term)
+from holpy.kernel.term import Term, Var
 from holpy.kernel.thm import Thm
 
 
@@ -22,6 +22,7 @@ class Gap:
     lineno: int
     claim: Term
     message: str
+    kind: str = "failed"  # "failed" (keep-going), "sorry" (by(sorry)) or "unproved" (statement only)
 
 
 @dataclass
@@ -40,8 +41,16 @@ class CompiledTheorem:
         Number of source-level steps (``assert`` statements).
     gaps : list of Gap
         Failed steps (keep-going mode only).
+    params : list of Var
+        The statement's parameters, in order (to cite the theorem as a lemma).
+    cites : list of str
+        Theorems of the same module this one cites.
+    rests_on : list of str
+        Cited theorems that are themselves conditional or unproved.
     oracles : set of str
         Names of oracle resolvers used; empty when the kernel checks everything.
+    auto_steps : list of (line, solver)
+        The solver that closed each ``by(auto)`` step.
     uses : list of str
         Premises the search discharged, and with which fact or side-condition lemma.
     """
@@ -52,11 +61,23 @@ class CompiledTheorem:
     gaps: list[Gap] = field(default_factory=list)
     oracles: set[str] = field(default_factory=set)
     uses: list[str] = field(default_factory=list)
+    params: list[Var] = field(default_factory=list)
+    cites: list[str] = field(default_factory=list)
+    rests_on: list[str] = field(default_factory=list)
+    auto_steps: list[tuple[int, str]] = field(default_factory=list)  # (line, solver) of by(auto)
 
     @property
     def conditional(self) -> bool:
-        """True when the result depends on unproven gaps."""
-        return bool(self.gaps)
+        """True when the result depends on unproven gaps or on a conditional theorem."""
+        return bool(self.gaps) or bool(self.rests_on)
+
+    @property
+    def status(self) -> str:
+        """``"proved"``, ``"conditional"`` (gaps or conditional dependencies) or
+        ``"unproved"`` (a statement without proof)."""
+        if any(g.kind == "unproved" for g in self.gaps):
+            return "unproved"
+        return "conditional" if self.conditional else "proved"
 
     def export(self) -> Proof:
         """Export the proof term to HolPy's linear proof format."""

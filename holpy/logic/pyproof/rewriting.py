@@ -36,7 +36,7 @@ class _Rewriting:
         """A named fact, a lemma, or an instance ``L.x(a, b)`` / ``L.x(u=a)`` of one."""
         if isinstance(e, ast.Call) and not self.is_inv(e):  # type: ignore[attr-defined]
             name = self.lemma(st, e.func, where)  # type: ignore[attr-defined]
-            pt = ProofTerm.theorem(name)
+            pt = self.theorem_pt(name)  # type: ignore[attr-defined]
             kw = {k.arg: self.term(k.value) for k in e.keywords if k.arg}  # type: ignore[attr-defined]
             if kw:
                 pt = pt.substitution(Inst(**kw))
@@ -49,7 +49,7 @@ class _Rewriting:
         if isinstance(e, ast.Name) and e.id in self.names:  # type: ignore[attr-defined]
             return e.id, self.names[e.id]  # type: ignore[attr-defined]
         name = self.lemma(st, e, where)  # type: ignore[attr-defined]
-        return name, ProofTerm.theorem(name)
+        return name, self.theorem_pt(name)  # type: ignore[attr-defined]
 
     def is_equation(self, st: ast.stmt, e: ast.expr, where: str) -> bool:
         """Does the reason's conclusion (under ``∀`` and conditions) state an equation?"""
@@ -81,10 +81,18 @@ class _Rewriting:
                 continue
             if any(v.name not in inst for v in rule.bound):
                 continue
+            facts = list(self.scope_facts)  # type: ignore[attr-defined]
+            for p0 in rule.pats:  # variables only the conditions mention: bind them from a fact
+                if beta(p0.subst(inst)).get_svars():
+                    for f in facts:
+                        try:
+                            inst = matcher.first_order_match(p0, f.prop, inst)
+                        except matcher.MatchException:
+                            continue
+                        break
             pats = [beta(p.subst(inst)) for p in rule.pats]
             if any(p.get_svars() for p in pats):
                 continue
-            facts = list(self.scope_facts)  # type: ignore[attr-defined]
             pts = []
             for p in pats:
                 d = self.discharge(p, facts, DEPTH, [])  # type: ignore[attr-defined]
