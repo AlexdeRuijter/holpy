@@ -245,6 +245,39 @@ def f(n: nat, k: nat):
         self.assertEqual(ct.check().hyps, ())
 
 
+BYINDUCT = '''
+def f(n: nat):
+    show(n + 0 == n)
+    assert 0 + 0 == 0, by(auto)
+    for m in nat:
+        if m + 0 == m:
+            assert m + 1 + 0 == m + 1, by(auto)
+    assert n + 0 == n, by({how})
+'''
+
+
+class ByInductTest(unittest.TestCase):
+    def test_default_rule_and_named_rule(self) -> None:
+        for how in ("induct(n)", "induct(L.nat_induct, n)"):
+            ct = build(BYINDUCT.format(how=how), "real")
+            self.assertEqual(ct.check().hyps, (), how)
+
+    def test_a_missing_premise_is_printed(self) -> None:
+        with self.assertRaises(PyProofError) as cm:
+            build(BYINDUCT.format(how="induct(n)").replace(
+                "    for m in nat:\n        if m + 0 == m:\n            assert m + 1 + 0 == m + 1, by(auto)\n", ""),
+                "real")
+        self.assertIn("needs the premise", str(cm.exception))
+
+    def test_the_variable_must_be_in_the_claim_and_a_variable(self) -> None:
+        with self.assertRaises(PyProofError) as cm:
+            build(BYINDUCT.format(how="induct(k)").replace("(n: nat)", "(n: nat, k: nat)"), "real")
+        self.assertIn("does not mention 'k'", str(cm.exception))
+        with self.assertRaises(PyProofError) as cm:
+            build(BYINDUCT.format(how="induct(n + 1)"), "real")
+        self.assertIn("is not one", str(cm.exception))
+
+
 class ExportTest(unittest.TestCase):
     def test_inductions_survive_export_and_reload(self) -> None:
         import importlib
@@ -253,6 +286,7 @@ class ExportTest(unittest.TestCase):
         cm = compile_module(importlib.import_module("holpy.logic.tests.pyproof_fixture_match"))
         verdicts = cm.check()  # the exported JSON proofs are parsed back and kernel-checked
         self.assertIn("plus_zero_strong", verdicts)
+        self.assertIn("by_induct_rule", verdicts)
         self.assertEqual({v.status for v in verdicts.values()}, {"checked"})
         self.assertTrue(all(not v.trusted for v in verdicts.values()))
         with tempfile.TemporaryDirectory() as d:

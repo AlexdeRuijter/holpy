@@ -47,3 +47,13 @@ def carries_the_assumption(n: nat, k: nat):
             assert k <= 0 + 1, by(linarith, h)
         case Suc(m):
             assert k <= m + 1 + 1, by(linarith, h)
+
+
+@theorem(theory="real")
+def by_induct_rule(n: nat):
+    show(n + 0 == n)
+    assert 0 + 0 == 0, by(auto)
+    for m in nat:
+        if m + 0 == m:
+            assert m + 1 + 0 == m + 1, by(auto)
+    assert n + 0 == n, by(induct(n))
