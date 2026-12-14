@@ -13,7 +13,7 @@ from holpy.kernel.term import (Implies, Var)
 from holpy.kernel.thm import Thm
 from holpy.kernel.type import Type
 from holpy.logic import context
-from holpy.logic.pyproof import session
+from holpy.logic.pyproof import optimise, session
 from holpy.logic.pyproof.compiler import _Compiler
 from holpy.logic.pyproof.errors import CompiledTheorem, PyProofError
 
@@ -100,6 +100,8 @@ def compile_ast(fn: ast.FunctionDef, *, filename: str, keep_going: bool = False,
         raise PyProofError(f"{filename}:{fn.lineno}: the statement of {fn.name!r} is not "
                            f"well typed: {type(err).__name__} {err}") from None
     pt = c.run(givens, goal, rest)
+    if optimise.ENABLED:
+        pt = optimise.optimise(pt)
     cites = list(c.cited)
     rests = [n for n, ct in c.cited.items() if ct.conditional]
     return CompiledTheorem(fn.name, prop, pt, c.steps, c.gaps, c.oracles, c.uses,
