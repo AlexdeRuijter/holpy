@@ -494,14 +494,39 @@ class _Compiler(_Terms, _Discharge, _Rewriting, _Matching):
             # instance's theorem): conditional if it is, so this theorem is too
         return name
 
+    def is_inline_fact(self, a: ast.expr) -> bool:
+        """A reason written as a proposition, ``by(all(h(x) == f(g(x)) for x in real))``."""
+        return (isinstance(a, (ast.Compare, ast.BoolOp))
+                or (isinstance(a, ast.UnaryOp) and isinstance(a.op, (ast.Not, ast.Invert)))
+                or (isinstance(a, ast.BinOp) and isinstance(a.op, (ast.BitOr, ast.BitAnd)))
+                or (isinstance(a, ast.Call) and isinstance(a.func, ast.Name)
+                    and a.func.id in ("all", "any", "implies") and a.func.id not in self.vars))
+
+    def inline_fact(self, st: ast.Assert, a: ast.expr, facts: list[ProofTerm], where: str
+                    ) -> ProofTerm:
+        """The fact in scope that the proposition ``a`` states (no name needed)."""
+        prop = self.term(a)
+        for f in facts:
+            if f.prop == prop:
+                return f
+        shown = "\n".join(f"    - {f.prop}" for f in facts) or "    (none)"
+        raise PyProofError(f"{where}\n  the reason `{ast.unparse(a)}` is not a fact in scope; "
+                           f"it reads as `{prop}`\n  facts in scope:\n{shown}")
+
     def rewrite_link(self, st: ast.Assert, lhs: Term, rhs: Term, rs: list[ast.expr],
                      k: int, where: str) -> ProofTerm:
         """Prove ``lhs == rhs`` by rewriting ``lhs`` with each reason (lemma or equation
         fact) in turn."""
+        if any(isinstance(r, ast.Name) and r.id in RESOLVERS for r in rs):
+            # a solver closes the link as a step of its own: `by(auto)`, `by(ring)`, ...
+            return self.justify(st, Eq(lhs, rhs), list(self.scope_facts), rs)
         eqs: list[tuple[str, ProofTerm]] = []
         for r in rs:
             if self.is_inv(r):
                 eqs += [(str(f.prop), f) for f in self.inv_facts(st, r, self.scope_facts, where)]
+            elif self.is_inline_fact(r):
+                f = self.inline_fact(st, r, list(self.scope_facts), where)
+                eqs.append((str(f.prop), f))
             else:
                 eqs.append(self.reason_pt(st, r, where))
         return self.rewrite_with(lhs, rhs, eqs, where, f"link {k}")
@@ -626,6 +651,8 @@ class _Compiler(_Terms, _Discharge, _Rewriting, _Matching):
                 cited.append(self.self_fact(a, facts))
             elif self.is_inv(a):
                 cited.extend(self.inv_facts(st, a, facts, where))
+            elif self.is_inline_fact(a):
+                cited.append(self.inline_fact(st, a, facts, where))
             else:
                 lemma_args.append(a)
         n_eq = 0  # leading equations rewrite the claim; the rest closes it
