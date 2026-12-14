@@ -60,6 +60,11 @@ class SwitchTest(unittest.TestCase):
         self.assertEqual(opt.check().hyps, ())
         self.assertLessEqual(kernel_steps(opt), kernel_steps(raw))
 
+    def test_inlining_switch(self) -> None:
+        with optimise.inlining(False):
+            self.assertFalse(optimise.INLINE)
+        self.assertTrue(optimise.INLINE)
+
     def test_switch_restores(self) -> None:
         self.assertTrue(optimise.ENABLED)
         with optimise.disabled():

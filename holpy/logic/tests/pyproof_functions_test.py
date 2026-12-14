@@ -85,6 +85,80 @@ def f(x: real, y: real):
         self.assertTrue(ct.prop.arg1.is_equals())
 
 
+class LambdaTest(unittest.TestCase):
+    def test_nested_lambda_is_a_term(self) -> None:
+        ct = build('''
+def f(g: Fn[real, Fn[real, real]], x: real, y: real):
+    show((lambda x: (lambda y: g(x)(y)))(y)(x) == g(y)(x))
+    assert (lambda x: (lambda y: g(x)(y)))(y)(x) == g(y)(x), by(auto)
+''')
+        self.assertEqual(ct.check().hyps, ())
+
+    def test_eta_pointwise(self) -> None:
+        ct = build('''
+def f(g: Fn[real, real]):
+    show(g == (lambda y: g(y)))
+    for x in real:
+        assert g(x) == (lambda y: g(y))(x), by(auto)
+''')
+        self.assertEqual(ct.check().hyps, ())
+
+    def test_equation_between_two_lambdas_infers_the_parameter(self) -> None:
+        ct = build('''
+def f(a: Fn[real, real], b: Fn[real, real]):
+    show((lambda x: a(b(x))) == (lambda y: a(b(y))))
+    for x in real:
+        assert (lambda x: a(b(x)))(x) == (lambda y: a(b(y)))(x), by(auto)
+''')
+        self.assertEqual(ct.check().hyps, ())
+
+    def test_untypable_lambda_says_why(self) -> None:
+        with self.assertRaises(PyProofError) as cm:
+            build('''
+def f(a: Fn[real, real]):
+    show((lambda x: x) == (lambda y: y))
+    ...
+''')
+        self.assertIn("cannot infer the type of `x`", str(cm.exception))
+
+
+class SorryNameTest(unittest.TestCase):
+    def test_sorry_with_name_can_be_cited(self) -> None:
+        ct = compile_source('''
+def f(x: real):
+    show(x + 0 == x)
+    assert x + 0 == x, by(sorry, name="e")
+    assert x + 0 == x, by(e)
+''', filename="t.py", theory_name="real")
+        self.assertEqual([g.kind for g in ct.gaps], ["sorry"])
+
+    def test_sorry_as_one_link_of_a_chain(self) -> None:
+        ct = compile_source('''
+def f(x: real, y: real):
+    given(x == y)
+    show(x + 0 == y)
+    assert x + 0 == x == y, by(sorry, auto)
+''', filename="t.py", theory_name="real")
+        self.assertEqual([g.kind for g in ct.gaps], ["sorry"])
+        self.assertEqual(ct.status, "conditional")
+
+
+class NatSubtractionTest(unittest.TestCase):
+    def test_truncated_subtraction_is_split(self) -> None:
+        for src in ("show(t - 1 <= t)\n    assert t - 1 <= t, by(linarith)",
+                    "given(~(t == 0))\n    show(t - 1 < t)\n    assert t - 1 < t, by(linarith)",
+                    "show(t - u - 1 <= t)\n    assert t - u - 1 <= t, by(linarith)",
+                    "given(u <= t)\n    show(u + (t - u) == t)\n"
+                    "    assert u + (t - u) == t, by(linarith)"):
+            ct = build(f"def f(t: nat, u: nat):\n    {src}\n")
+            self.assertEqual(ct.check().hyps, (), src)
+
+    def test_false_claim_is_still_refused(self) -> None:
+        with self.assertRaises(PyProofError):
+            build("def f(t: nat, u: nat):\n    show(u + (t - u) == t)\n"
+                  "    assert u + (t - u) == t, by(linarith)\n")
+
+
 class OperatorSortTest(unittest.TestCase):
     def test_monotone_maps_and_composition(self) -> None:
         mod = importlib.import_module("holpy.logic.tests.pyproof_fixture_functions")

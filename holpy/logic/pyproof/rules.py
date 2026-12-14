@@ -56,7 +56,9 @@ class Rule:
         if (self.name is not None and not self.bound
                 and all(isinstance(n, int) for n in self._tree)):
             # a plain lemma: one compact macro step, as before
-            return logic.apply_theorem(self.name, *leaves, concl=beta(self.concl.subst(inst)))
+            # (the macro beta-normalises the instantiated premises: so must the leaves)
+            return logic.apply_theorem(self.name, *[beta_pt(l) for l in leaves],
+                                       concl=beta(self.concl.subst(inst)))
         pt = self.pt.substitution(inst)
         for v in self.bound:
             pt = pt.forall_elim(inst[v.name])

@@ -6,7 +6,7 @@ import ast
 
 from holpy.kernel.proofterm import ProofTerm
 from holpy.kernel.report import ProofReport
-from holpy.kernel.term import Nat, Term
+from holpy.kernel.term import Nat, Not, Term
 from holpy.kernel.type import NatType
 from holpy.kernel import theory
 from holpy.logic import auto, logic, matcher
@@ -108,6 +108,11 @@ def _tname(t: Term):
 
 
 def _nat_extras(claim: Term, used: list[ProofTerm]) -> list[ProofTerm]:
+    return _nat_extras_open(claim, used)[0]
+
+
+def _nat_extras_open(claim: Term, used: list[ProofTerm]
+                     ) -> tuple[list[ProofTerm], list[Term]]:
     """Facts that let ``nat_linarith`` read what it cannot: ``¬(x = 0)`` gives ``1 ≤ x`` and
     ``0 < x``, and for each truncated subtraction ``a - b`` in the claim or the facts whose
     ``b ≤ a`` follows linearly, ``a - b + b = a``; the subtraction is then an atom."""
@@ -131,6 +136,7 @@ def _nat_extras(claim: Term, used: list[ProofTerm]) -> list[ProofTerm]:
             walk(t.body)
     for t in [claim] + [f.prop for f in used]:
         walk(t)
+    unresolved: list[Term] = []
     for sub in subs:
         a, b = sub.arg1, sub.arg
         try:
@@ -138,9 +144,41 @@ def _nat_extras(claim: Term, used: list[ProofTerm]) -> list[ProofTerm]:
             le = ProofTerm("nat_linarith", args=b <= a, prevs=pool + extras)
             le.check(rpt=ProofReport())
         except Exception:
+            unresolved.append(sub)
             continue
         extras.append(ProofTerm.theorem("sub_add").substitution(x=a, y=b).implies_elim(le))
-    return extras
+    return extras, unresolved
+
+
+#: Most truncated subtractions ``by(linarith)`` splits into cases (``2 ** n`` branches).
+SPLIT_SUBTRACTIONS = 3
+
+
+def _nat_linarith(claim: Term, used: list[ProofTerm], depth: int = 0) -> ProofTerm:
+    """``nat_linarith`` with the truncated subtractions it cannot read: when ``b ≤ a`` does
+    not follow for ``a - b``, split on it: ``b ≤ a`` gives ``a - b + b = a``, and
+    ``¬(b ≤ a)`` gives ``a < b`` and ``a - b = 0``. The branches are joined with
+    ``classical_cases``; every step is kernel-checked."""
+    pool = [f for f in used if not (f.prop.is_not() and f.prop.arg.is_equals())]
+    extras, unresolved = _nat_extras_open(claim, used)
+    try:
+        pt = ProofTerm("nat_linarith", args=claim, prevs=pool + extras)
+        pt.check(rpt=ProofReport())
+        return pt
+    except Exception:
+        if not unresolved or depth >= SPLIT_SUBTRACTIONS:
+            raise
+    sub = unresolved[0]
+    a, b = sub.arg1, sub.arg
+    case = b <= a
+    h1 = ProofTerm.assume(case)
+    p1 = _nat_linarith(claim, used + [h1], depth + 1).implies_intr(case)
+    h2 = ProofTerm.assume(Not(case))
+    lt = ProofTerm.theorem("not_le").substitution(m=b, n=a).equal_elim(h2)  # a < b
+    le = logic.apply_theorem("lt_imp_le", lt)
+    zero = ProofTerm.theorem("sub_eq_0").substitution(x=a, y=b).symmetric().equal_elim(le)
+    p2 = _nat_linarith(claim, used + [lt, zero], depth + 1).implies_intr(Not(case))
+    return logic.apply_theorem("classical_cases", p1, p2, concl=claim)
 
 
 def _resolve_linarith(c: _Compiler, st: ast.Assert, claim: Term, cited: list[ProofTerm],
@@ -151,11 +189,11 @@ def _resolve_linarith(c: _Compiler, st: ast.Assert, claim: Term, cited: list[Pro
         raise PyProofError(f"{c.loc(st)}: by(linarith) proves nat or real comparisons, not "
                            f"`{ast.unparse(st.test)}`")
     used = [f for f in (cited or facts) if _tname(f.prop) == _tname(claim)]
-    if macro == "nat_linarith":
-        used = [f for f in used if not (f.prop.is_not() and f.prop.arg.is_equals())] \
-            + _nat_extras(claim, used)  # the macro cannot read a disequality itself
     try:
-        pt = ProofTerm(macro, args=claim, prevs=used)
+        if macro == "nat_linarith":  # disequalities and truncated subtraction handled here
+            pt = _nat_linarith(claim, used)
+        else:
+            pt = ProofTerm(macro, args=claim, prevs=used)
         pt.check(rpt=ProofReport())
     except Exception as err:
         raise PyProofError(f"{c.loc(st)}: by(linarith) failed on `{ast.unparse(st.test)}`: "
