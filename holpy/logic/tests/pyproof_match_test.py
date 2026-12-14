@@ -225,6 +225,35 @@ class DecreasingTest(unittest.TestCase):
         self.assertIn("must decrease the measure", str(cm.exception))
         self.assertIn("m + 1 < k", str(cm.exception))
 
+    def test_the_natural_recursion_on_n_minus_one(self) -> None:
+        for decl in ("assert 0 < n, by(linarith)\n        ", ""):
+            ct = build('''
+def strong_ok(n: nat):
+    show(0 <= n)
+    decreasing(n)
+    if n == 0:
+        assert 0 <= n, by(linarith)
+    else:
+        %sih = strong_ok(n - 1)
+        assert 0 <= n, by(linarith)
+''' % decl, "real")
+            self.assertEqual(ct.check().hyps, ())
+
+    def test_the_reason_can_be_given_on_the_call(self) -> None:
+        ct = build(STRONG.replace("ih = f(m)", "ih = f(m, by(linarith))"), "real")
+        self.assertEqual(ct.check().hyps, ())
+        with self.assertRaises(PyProofError) as cm:
+            build(STRONG.replace("ih = f(m)", "ih = f(m + 1, by(linarith))"), "real")
+        self.assertIn("by(linarith) failed", str(cm.exception))
+
+    def test_the_refusal_is_stated_in_the_authors_terms(self) -> None:
+        with self.assertRaises(PyProofError) as cm:
+            build(STRONG.replace("f(m)", "f(m + 1)"), "real")
+        msg = str(cm.exception)
+        self.assertIn("to show: m + 1 < n", msg.replace("n + 1", "n + 1"))  # not in terms of k
+        self.assertIn("facts tried", msg)
+        self.assertIn("f(..., by(...))", msg)
+
     def test_the_measure_is_nat(self) -> None:
         with self.assertRaises(PyProofError) as cm:
             build(STRONG.replace("decreasing(n)", "decreasing(n == 0)"), "real")

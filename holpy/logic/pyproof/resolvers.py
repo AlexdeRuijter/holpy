@@ -6,7 +6,8 @@ import ast
 
 from holpy.kernel.proofterm import ProofTerm
 from holpy.kernel.report import ProofReport
-from holpy.kernel.term import (Term)
+from holpy.kernel.term import Nat, Term
+from holpy.kernel.type import NatType
 from holpy.kernel import theory
 from holpy.logic import auto, logic, matcher
 import holpy.macros.linarith  # noqa: F401  (registers nat_linarith, real_linarith)
@@ -105,6 +106,42 @@ def _tname(t: Term):
     return getattr(_cmp_type(t), "name", None)
 
 
+def _nat_extras(claim: Term, used: list[ProofTerm]) -> list[ProofTerm]:
+    """Facts that let ``nat_linarith`` read what it cannot: ``¬(x = 0)`` gives ``1 ≤ x`` and
+    ``0 < x``, and for each truncated subtraction ``a - b`` in the claim or the facts whose
+    ``b ≤ a`` follows linearly, ``a - b + b = a``; the subtraction is then an atom."""
+    extras: list[ProofTerm] = []
+    for f in used:
+        p = f.prop
+        if p.is_not() and p.arg.is_equals() and p.arg.arg == Nat(0) \
+                and p.arg.arg1.get_type() == NatType:
+            for lem in ("le_1_2", "le_1_1"):
+                if theory.thy.has_theorem(lem):
+                    extras.append(logic.apply_theorem(lem, f))
+    subs: list[Term] = []
+
+    def walk(t: Term) -> None:
+        if t.is_comb():
+            if t.is_minus() and t.arg1.get_type() == NatType and t not in subs:
+                subs.append(t)
+            walk(t.fun)
+            walk(t.arg)
+        elif t.is_abs():
+            walk(t.body)
+    for t in [claim] + [f.prop for f in used]:
+        walk(t)
+    for sub in subs:
+        a, b = sub.arg1, sub.arg
+        try:
+            pool = [f for f in used if not (f.prop.is_not() and f.prop.arg.is_equals())]
+            le = ProofTerm("nat_linarith", args=b <= a, prevs=pool + extras)
+            le.check(rpt=ProofReport())
+        except Exception:
+            continue
+        extras.append(ProofTerm.theorem("sub_add").substitution(x=a, y=b).implies_elim(le))
+    return extras
+
+
 def _resolve_linarith(c: _Compiler, st: ast.Assert, claim: Term, cited: list[ProofTerm],
                       facts: list[ProofTerm]) -> ProofTerm:
     """``by(linarith, facts...)``: linear arithmetic over nat or real (kernel-checked)."""
@@ -113,6 +150,9 @@ def _resolve_linarith(c: _Compiler, st: ast.Assert, claim: Term, cited: list[Pro
         raise PyProofError(f"{c.loc(st)}: by(linarith) proves nat or real comparisons, not "
                            f"`{ast.unparse(st.test)}`")
     used = [f for f in (cited or facts) if _tname(f.prop) == _tname(claim)]
+    if macro == "nat_linarith":
+        used = [f for f in used if not (f.prop.is_not() and f.prop.arg.is_equals())] \
+            + _nat_extras(claim, used)  # the macro cannot read a disequality itself
     try:
         pt = ProofTerm(macro, args=claim, prevs=used)
         pt.check(rpt=ProofReport())
