@@ -43,6 +43,13 @@ class AutoSolverTest(unittest.TestCase):
                            filename="t.py", theory_name="real")
         self.assertIn("by(ring) failed", str(cm.exception))
 
+    def test_ring_on_real_with_coefficients_and_subtraction(self) -> None:
+        for stmt in ("3 * x * y + x * y * 2 == 5 * (y * x)", "(x - y) * (x + y) == x * x - y * y",
+                     "x - x == 0", "-(x + y) == -x - y"):
+            src = f"def f(x: real, y: real):\n    show({stmt})\n    assert {stmt}, by(ring)\n"
+            ct = compile_source(src, filename="t.py", theory_name="real")
+            self.assertEqual(ct.check().hyps, (), stmt)
+
     def test_every_by_name_is_importable(self) -> None:
         from holpy.logic.pyproof import auto, linarith, ring, simp, sorry  # noqa: F401
 
