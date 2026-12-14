@@ -1,6 +1,7 @@
 """Premise discharge: one bounded search for a proof of a premise.
 
-``discharge(goal)`` tries, in order: a fact in scope; for a ``∀``/``⟶`` goal, fixing the
+``discharge(goal)`` tries, in order: a fact in scope; for a nat or real comparison (an
+index bound), linear arithmetic from the comparisons in scope; for a ``∀``/``⟶`` goal, fixing the
 variable / assuming the condition and proving the rest; an instance of a ``∀``/``⟶`` fact
 in rule form, discharging its conditions recursively; and the registered side-condition
 lemmas (:data:`SIDE_LEMMAS`, e.g. ``neg_neq_bot``), as rules. Depth (nested rule
@@ -43,6 +44,42 @@ def _fresh(name: str, T: Any, facts: list[ProofTerm]) -> Var:
     return v
 
 
+def _comparison_type(t: Term) -> Any:
+    """The type compared in ``a < b``, ``a ≤ b``, ``a = b`` or a negation of one, else None."""
+    if t.is_not():
+        t = t.arg
+    if t.is_equals() or t.is_less_eq() or t.is_less() or t.is_greater_eq() or t.is_greater():
+        return t.arg.get_type()
+    return None
+
+
+def linear_bound(goal: Term, facts: list[ProofTerm]) -> ProofTerm | None:
+    """Prove a nat or real comparison from the comparisons among ``facts``, or None.
+
+    This is how an index condition such as ``j < n`` or ``i + 1 ≤ n`` is discharged when
+    it is not itself a fact in scope: by ``nat_linarith`` (``real_linarith`` on real)
+    from the comparisons at the same type that are.  Quantified facts are not used.
+    """
+    import holpy.macros.linarith  # noqa: F401  (registers the macros)
+    from holpy.kernel.term import NatType, RealType
+
+    T = _comparison_type(goal)
+    if T not in (NatType, RealType) or goal.get_svars():
+        return None
+    pool = [f for f in facts if _comparison_type(f.prop) == T]
+    try:
+        if T == NatType:
+            try:  # by(linarith)'s engine, where present: disequalities with 0, subtraction
+                from holpy.logic.pyproof.resolvers import _nat_linarith
+            except ImportError:
+                return ProofTerm("nat_linarith", args=goal, prevs=[
+                    f for f in pool if not (f.prop.is_not() and f.prop.arg.is_equals())])
+            return _nat_linarith(goal, pool)
+        return ProofTerm("real_linarith", args=goal, prevs=pool)
+    except Exception:  # no linear proof from these facts
+        return None
+
+
 class _Discharge:
     """Mixin for the compiler: ``discharge(goal, facts, budget, trace)``."""
 
@@ -55,6 +92,10 @@ class _Discharge:
         for f in facts:
             if beta(f.prop) == goal:
                 return f
+        bound = linear_bound(goal, facts)
+        if bound is not None:
+            self.uses.append(f"{goal} by linear arithmetic from the comparisons in scope")
+            return bound
         if goal.is_forall():
             v0, body = goal.arg.dest_abs(None)
             v = _fresh(v0.name, v0.T, facts)
