@@ -54,6 +54,9 @@ class Sort:
 
     holpy_type: ClassVar[str]
     params: ClassVar[tuple[str, ...]] = ()
+    #: Names in ``params`` that are *types* (``Operator[real]``); ``holpy_type`` mentions
+    #: them as type variables (``"'X => 'X"``), the annotation's type arguments replace them.
+    type_params: ClassVar[tuple[str, ...]] = ()
 
     def __init_subclass__(cls, **kwargs: Any) -> None:
         super().__init_subclass__(**kwargs)
@@ -76,8 +79,22 @@ class SortInst:
     shape: tuple[Term, ...] = ()
 
     def __str__(self) -> str:
-        return f"{self.cls.__name__}[{', '.join(map(str, self.shape))}]" if self.shape \
-            else self.cls.__name__
+        shown = [str(t.get_type()) if is_type_arg(t) else str(t) for t in self.shape]
+        return f"{self.cls.__name__}[{', '.join(shown)}]" if self.shape else self.cls.__name__
+
+
+TYPE_ARG = "'type"
+
+
+def type_arg(T: Any) -> Term:
+    """A type argument of a sort carried in its shape tuple: a placeholder variable whose
+    type is the argument (never part of a statement)."""
+    from holpy.kernel.term import Var
+    return Var(TYPE_ARG, T)
+
+
+def is_type_arg(t: Term) -> bool:
+    return t.is_var() and t.name == TYPE_ARG
 
 
 def mro(cls: type[Sort]) -> list[type[Sort]]:

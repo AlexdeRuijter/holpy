@@ -59,6 +59,15 @@ Supported syntax
 ``assert P, by(auto)``          HolPy's elementary solvers: propositional ``auto.solve`` with
                                 the facts in scope, then ``nat_norm`` for nat equalities;
                                 macros are expanded to kernel steps, not trusted
+``(a == b) == (c == d)``        an iff between equations needs the brackets: unbracketed,
+                                ``a == b == c`` is a chain (a justification, not a term)
+``f(x)``, ``lambda y: ..``      function application; ``(lambda y: f(g(y)))(x)`` is a beta
+                                redex that ``by(auto)`` normalises; ``f == g`` is introduced
+                                from ``for x in T: assert f(x) == g(x)``
+``all(P for b in D if C)``      ∀b. b∈D ⟶ C ⟶ P; ``any`` gives ∃b. b∈D ∧ C ∧ P
+``by(all(P(x) for x in T))``    a reason written as a proposition: the fact in scope that
+                                states it (no name needed); ``by(auto)`` also closes an
+                                ``==`` link of a chain
 ``a < b``, ``a <= b``           order on any ordered type (``>``, ``>=`` too)
 ``A | B``, ``A & B``, ``~A``    ∨, ∧, ¬
 ``implies(A, B)``, ``a == b``   ⟶, =
@@ -113,6 +122,7 @@ from holpy.logic.pyproof.registries import (DOMAINS, RESOLVERS, TRANS, Domain, R
                                             register_resolver, register_transitivity,
                                             register_unary, register_unit)
 from holpy.logic.pyproof.report import ItemReport, ModuleReport, report
+from holpy.logic.pyproof import functions  # noqa: F401  (registers the function-equality introduction)
 from holpy.logic.pyproof.check import check_module
 from holpy.logic.pyproof.resolvers import _resolve_auto  # noqa: F401  (registers by(auto))
 from holpy.logic.pyproof.structures import Structure, hol_type

@@ -10,6 +10,7 @@ from holpy.kernel.term import Nat, Term
 from holpy.kernel.type import NatType
 from holpy.kernel import theory
 from holpy.logic import auto, logic, matcher
+from holpy.logic.conv import beta_norm_conv
 import holpy.macros.linarith  # noqa: F401  (registers nat_linarith, real_linarith)
 import holpy.macros.semiring  # noqa: F401  (registers semiring_norm)
 from holpy.logic.pyproof.rules import as_rule
@@ -249,6 +250,24 @@ def _solve_run(c, st, claim, cited, facts):
     return pt
 
 
+def _beta_applies(c: _Compiler, claim: Term, facts: list[ProofTerm]) -> bool:
+    return beta_norm_conv().get_proof_term(claim).th.concl.arg != claim
+
+
+def _beta_run(c: _Compiler, st: ast.Assert, claim: Term, cited: list[ProofTerm],
+              facts: list[ProofTerm]) -> ProofTerm:
+    """A claim with beta redexes, ``(lambda y: f(g(y)))(x) == f(g(x))``: prove its beta
+    normal form with the other solvers, then rewrite back."""
+    eq = beta_norm_conv().get_proof_term(claim)  # claim = normal form
+    norm = eq.th.concl.arg
+    errors: list[str] = []
+    sub = _try_solvers(c, st, norm, cited, facts, errors, record=False)
+    if sub is None:
+        raise PyProofError(f"{norm} is not closed by the other solvers")
+    return eq.symmetric().equal_elim(sub)
+
+
+register_auto_solver("beta", _beta_applies, _beta_run)
 register_auto_solver("simp", lambda c, claim, facts: True, _simp_run)
 register_auto_solver("auto.solve", lambda c, claim, facts: True, _solve_run)
 register_auto_solver("ring", lambda c, claim, facts: claim.is_equals() and _tname(claim) in ("nat", "real"),
