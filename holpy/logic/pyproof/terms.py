@@ -130,16 +130,30 @@ class _Terms(_Sets, _Carriers):
             raise PyProofError(f"{self.loc(e)}: unknown function or constant {name!r}")
         sig = theory.thy.get_term_sig(name, stvar=True)
         tyinst = TyInst()
+        doms: list[Type] = []
         T = sig
-        for a in args:
+        for _ in args:
             if not T.is_fun():
                 raise PyProofError(f"{self.loc(e)}: {name} takes fewer arguments")
+            doms.append(T.domain_type())
+            T = T.range_type()
+        args = list(args)
+        # arguments of a determined type first; a polymorphic one (`plus`) then takes the
+        # type the others fix, e.g. IdemSemiring_le(ereal_max, plus, ...)
+        order = sorted(range(len(args)), key=lambda k: bool(args[k].get_type().get_stvars()))
+        for k in order:
+            a = args[k]
+            if a.get_type().get_stvars():
+                try:
+                    a = a.subst_type(a.get_type().match(doms[k].subst(tyinst)))
+                except Exception:
+                    pass
+                args[k] = a
             try:
-                T.domain_type().match_incr(a.get_type(), tyinst)
+                doms[k].match_incr(a.get_type(), tyinst)
             except Exception:
                 raise PyProofError(f"{self.loc(e)}: argument `{a}` has type {a.get_type()}, "
-                                   f"{name} expects {T.domain_type()}") from None
-            T = T.range_type()
+                                   f"{name} expects {doms[k]}") from None
         c = Const(name, sig.subst(tyinst))
         return c(*args) if args else c
 
@@ -336,6 +350,14 @@ class _Terms(_Sets, _Carriers):
         """An integer literal takes the type of the term it is combined or compared with;
         an open ``set()`` takes the set type of its neighbour."""
         l, r = self.retype_sets(l, r)
+        for i, (a, b) in enumerate(((l, r), (r, l))):  # a polymorphic constant (`one`)
+            ta, tb = a[1].get_type(), b[1].get_type()
+            if a[2] is None and b[2] is None and ta.get_stvars() and not tb.get_stvars():
+                try:
+                    a = (a[0], a[1].subst_type(ta.match(tb)), a[2])
+                except Exception:
+                    continue
+                return (a, r) if i == 0 else (l, a)
         for i, (a, b) in enumerate(((l, r), (r, l))):
             if (self.is_lit(a[0]) and b[2] is None
                     and a[1].get_type() != b[1].get_type()):

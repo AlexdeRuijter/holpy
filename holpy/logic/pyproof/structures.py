@@ -422,7 +422,8 @@ def synth(fn: ast.FunctionDef, name: str, info: Analysis, prefix: list[ast.stmt]
     new.decorator_list = []
     ops = [(varname(o.name), o.ann) for o in info.all_ops()] if with_ops else []
     new.args = _params_ast(ops, new.args)
-    renames = {o.name: varname(o.name) for o in info.all_ops() if varname(o.name) != o.name}
+    renames = {o.name: varname(o.name) for o in info.all_ops()
+               if with_ops and varname(o.name) != o.name}
     if renames:
         new.body = [_Rename(renames).visit(st) for st in new.body]
     new.body = (prefix or []) + new.body

@@ -50,6 +50,9 @@ def items_of(module: types.ModuleType | dict[str, Any]) -> list[Any]:
             seen.setdefault((code.co_filename, code.co_firstlineno), v)
         elif isinstance(v, type) and issubclass(v, Structure) and v is not Structure:
             seen.setdefault((v.__module__, hash(v)), StructureItem(v))
+    for item in [v for v in seen.values() if isinstance(v, StructureItem)]:
+        for anc in analyse(item.cls).ancestors():  # an imported structure brings its bases
+            seen.setdefault((anc.cls.__module__, hash(anc.cls)), StructureItem(anc.cls))
 
     def key(v: Any) -> tuple[int, int, str, int]:
         if isinstance(v, StructureItem) and v.cls.__module__ != here:
