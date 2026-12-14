@@ -1,0 +1,148 @@
+"""Size optimiser for compiled proofs.
+
+The compiler builds proofs step by step and leaves some local redundancy behind: congruence
+chains made of ``reflexive`` and ``combination`` for rewriting, reflexive links in
+``transitive``, double ``symmetric``.  :func:`optimise` rebuilds a proof term bottom-up,
+sharing identical subproofs and applying peephole rules that keep the proved sequent
+unchanged.  The kernel still re-checks the result, so the pass is untrusted.
+
+``ENABLED`` (or the :func:`disabled` context manager) switches the pass off, which is
+useful when comparing against the raw compiler output.
+"""
+
+from __future__ import annotations
+
+from contextlib import contextmanager
+from typing import Iterator
+
+from holpy.kernel import theory
+from holpy.kernel.proofterm import ProofTerm
+from holpy.kernel.thm import primitive_deriv
+
+ENABLED = True
+
+
+@contextmanager
+def disabled() -> Iterator[None]:
+    """Compile without the optimising pass inside the ``with`` block."""
+    global ENABLED
+    old, ENABLED = ENABLED, False
+    try:
+        yield
+    finally:
+        ENABLED = old
+
+
+@contextmanager
+def enabled() -> Iterator[None]:
+    """Compile with the optimising pass inside the ``with`` block."""
+    global ENABLED
+    old, ENABLED = ENABLED, True
+    try:
+        yield
+    finally:
+        ENABLED = old
+
+
+def _is_refl(pt: ProofTerm) -> bool:
+    return pt.rule == "reflexive"
+
+
+def _peephole(rule: str, args, prevs: list[ProofTerm], th) -> ProofTerm | None:
+    """A smaller proof of the same sequent, or None."""
+    if rule == "combination" and _is_refl(prevs[0]) and _is_refl(prevs[1]):
+        return ProofTerm.reflexive(th.concl.lhs)
+    if rule == "transitive":
+        if _is_refl(prevs[0]) and prevs[1].th == th:
+            return prevs[1]
+        if _is_refl(prevs[1]) and prevs[0].th == th:
+            return prevs[0]
+    if rule == "symmetric":
+        if _is_refl(prevs[0]):
+            return prevs[0]
+        if prevs[0].rule == "symmetric" and prevs[0].prevs[0].th == th:
+            return prevs[0].prevs[0]
+    if rule == "equal_elim" and _is_refl(prevs[0]) and prevs[1].th == th:
+        return prevs[1]
+    if rule == "forall_elim" and prevs[0].rule == "forall_intr" \
+            and prevs[0].prevs[0].th == th:
+        return prevs[0].prevs[0]
+    if rule == "implies_elim" and prevs[0].rule == "implies_intr" \
+            and prevs[0].prevs[0].th == th and prevs[1].th.prop == prevs[0].args \
+            and not prevs[1].th.hyps:
+        return prevs[0].prevs[0]
+    return None
+
+
+_THEOREM_MACROS = ("apply_theorem", "apply_theorem_for")
+
+
+def _has_beta(pt: ProofTerm, stop: set[int]) -> bool:
+    """Does the expansion ``pt`` normalise beta redexes (its inputs ``stop`` excluded)?"""
+    seen: set[int] = set()
+    todo = [pt]
+    while todo:
+        q = todo.pop()
+        if id(q) in stop or id(q) in seen:
+            continue
+        seen.add(id(q))
+        if q.rule == "beta_conv":
+            return True
+        todo.extend(q.prevs)
+    return False
+
+
+def optimise(pt: ProofTerm) -> ProofTerm:
+    """Rebuild ``pt`` with identical sub-proofs shared and redundant steps removed.
+
+    The result proves the same sequent; gaps (``sorry`` nodes) and macros are kept as
+    they are (a macro's sequent is reused, not recomputed).
+    """
+    by_node: dict[int, ProofTerm] = {}
+    by_th: dict[object, ProofTerm] = {}
+    keep: list[ProofTerm] = []  # keeps ids stable
+
+    def _inline(p: ProofTerm, prevs: list[ProofTerm]) -> ProofTerm | None:
+        """Expand a theorem application whose instance needs beta-normalising, so that
+        the congruence proof of the normalisation can lose its reflexive parts."""
+        try:
+            e = theory.get_macro(p.rule).get_proof_term(p.args, prevs)
+        except Exception:
+            return None
+        stop = {id(q) for q in prevs}
+        if not _has_beta(e, stop):
+            return None
+        for q in prevs:
+            by_node[id(q)] = q
+        return rec(e)
+
+    def rec(p: ProofTerm) -> ProofTerm:
+        key = id(p)
+        if key in by_node:
+            return by_node[key]
+        keep.append(p)
+        if p.rule in ("atom", "sorry", "variable", "theorem") or not p.prevs:
+            out = p
+        else:
+            prevs = [rec(q) for q in p.prevs]
+            out = _peephole(p.rule, p.args, prevs, p.th)
+            if out is None and p.rule in _THEOREM_MACROS:
+                out = _inline(p, prevs)
+            if out is None:
+                if all(a is b for a, b in zip(prevs, p.prevs)):
+                    out = p
+                elif p.rule in primitive_deriv:
+                    out = ProofTerm(p.rule, p.args, prevs)
+                else:
+                    out = ProofTerm(p.rule, p.args, prevs, th=p.th)
+        if out.th != p.th:  # never trade the sequent
+            out = p
+        shared = by_th.get(out.th)
+        if shared is not None and not (shared.gaps and not out.gaps):
+            out = shared
+        else:
+            by_th[out.th] = out
+        by_node[key] = out
+        return out
+
+    return rec(pt)
