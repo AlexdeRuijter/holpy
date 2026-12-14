@@ -86,15 +86,15 @@ class BoolOrAnd(IdemSemiring[bool]):
 
     def add_idem(x: bool):
         show(x | x == x)
-        assert x | x == x, by(disj_same_atom)
+        assert x | x == x, by(L.disj_same_atom)
 
     def add_comm(x: bool, y: bool):
         show(x | y == y | x)
-        assert x | y == y | x, by(disj_comm)
+        assert x | y == y | x, by(L.disj_comm)
 
     def add_assoc(x: bool, y: bool, z: bool):
         show((x | y) | z == x | (y | z))
-        assert (x | y) | z == x | (y | z), by(disj_assoc_eq)
+        assert (x | y) | z == x | (y | z), by(L.disj_assoc_eq)
 
 
 class BoolOrder(IdemSemiringOrder, of=BoolOrAnd):

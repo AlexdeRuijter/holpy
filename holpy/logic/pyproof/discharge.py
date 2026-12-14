@@ -16,7 +16,7 @@ from typing import Any
 
 from holpy.kernel.proofterm import ProofTerm
 from holpy.kernel.term import Term, Var
-from holpy.logic import matcher
+from holpy.logic import logic, matcher
 from holpy.logic.pyproof.rules import as_rule, beta, beta_pt
 
 #: Lemmas whose conclusion is a side condition (``x != ereal_bot``) that the search may
@@ -140,6 +140,12 @@ class _Discharge:
             hyp = ProofTerm.assume(goal.arg1)
             r = self.discharge(goal.arg, facts + [hyp], budget, trace, indent)
             return r.implies_intr(goal.arg1) if r is not None else None
+        if goal.is_conj():  # both sides from the facts
+            left = self.discharge(goal.arg1, facts, budget, trace, indent)
+            right = self.discharge(goal.arg, facts, budget, trace, indent) \
+                if left is not None else None
+            if left is not None and right is not None:
+                return logic.apply_theorem("conjI", left, right)
         if budget <= 0:
             trace.append(f"{pad}{goal}: depth limit reached")
             return None

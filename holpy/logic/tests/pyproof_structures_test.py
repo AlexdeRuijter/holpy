@@ -76,6 +76,26 @@ class StructureTest(unittest.TestCase):
         self.assertEqual({o for v in verdicts.values() for o in v.oracles}, set())
 
 
+class DeepChainTest(unittest.TestCase):
+    def setUp(self) -> None:
+        old = settings.unicode
+        settings.unicode = False
+        self.addCleanup(setattr, settings, "unicode", old)
+
+    def test_depth_four_chain_and_a_diamond(self) -> None:
+        from holpy.logic.tests import pyproof_fixture_chain as chain
+        cm = compile_module(chain, theory="nat", name="pp_chain")
+        bad = {i.name: (i.status, i.error) for i in cm.items
+               if i.status not in ("proved", "defined")}
+        self.assertEqual(bad, {})
+        with cm.active():
+            self.assertEqual(str(cm["WellOrder_at_depth_four"].result.prop),
+                             "WellOrder le --> le x x")
+            self.assertIn("le x y | le y x", str(cm["TotalOrder"].result.prop))
+        verdicts = cm.check()
+        self.assertFalse(any(v.trusted for v in verdicts.values()), verdicts)
+
+
 class ChainMessageTest(unittest.TestCase):
     def test_missing_reason_names_the_links(self) -> None:
         from holpy.logic.pyproof import compile_source
