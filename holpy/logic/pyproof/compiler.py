@@ -134,7 +134,10 @@ class _Compiler(_Terms, _Discharge, _Rewriting, _Matching):
             facts = facts + self.derive_facts(facts)
         self.names = {n: facts[k] for n, k in self.given_names.items()}
         self.theorem_goal = goal
-        concl, scope = self.block(rest, facts, assumed=list(givens), goal=goal)
+        if rest and self._is(rest[0], "decreasing"):
+            concl, scope = self.run_measure(rest[0], rest[1:], facts, givens, goal)
+        else:
+            concl, scope = self.block(rest, facts, assumed=list(givens), goal=goal)
         if concl is not None and concl.prop != goal:  # the proved statement may be an intro away
             closed, tried = self.intro(goal, scope)
         else:

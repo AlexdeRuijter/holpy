@@ -24,12 +24,16 @@ from typing import Any
 
 from holpy.kernel import theory
 from holpy.kernel.proofterm import ProofTerm
-from holpy.kernel.term import Forall, Implies, Inst, Term, Var
+from holpy.kernel.term import Eq, Forall, Implies, Inst, Term, Var, less
 from holpy.logic import matcher
 from holpy.logic.conv import rewr_conv, top_conv, try_conv
 from holpy.logic.pyproof.discharge import DEPTH
 from holpy.logic.pyproof.errors import PyProofError
 from holpy.macros.induct import InductException, default_rule, induct_cases, rule_shape
+
+
+def _lt(a: Term, b: Term) -> Term:
+    return less(a.get_type())(a, b)
 
 
 class _Ctor:
@@ -150,7 +154,7 @@ class _Matching:
         except InductException as err:
             raise PyProofError(f"{self.loc(st)}: match on {subj.id!r}: {T} has no datatype "
                                f"case rule ({err})") from None
-        calls = self.self_calls(st)
+        calls = [] if (self.ih_ctx or {}).get("mode") == "measure" else self.self_calls(st)
         ys: list[Var] = []
         if calls:
             if goal is not getattr(self, "theorem_goal", None) or self.match_index != 0:
@@ -243,12 +247,24 @@ class _Matching:
             goal_pat = back.rhs
 
         def move(f: ProofTerm) -> ProofTerm:  # a fact, now about the pattern
-            g = f.substitution(inst)
+            # By quantifying over x and instantiating (a stored proof has no substitution
+            # of ordinary variables): discharge the hypotheses that mention x, generalise,
+            # instantiate with the pattern, and assume the instantiated hypotheses again.
+            hs_f = [h for h in f.hyps if h.occurs_var(x)]
+            if hs_f or f.prop.occurs_var(x):
+                g = f
+                for h in reversed(hs_f):
+                    g = g.implies_intr(h)
+                g = g.forall_intr(x).forall_elim(pat)
+                for _ in hs_f:
+                    g = g.implies_elim(ProofTerm.assume(g.prop.arg1))
+            else:
+                g = f
             return g.on_prop(conv) if conv is not None else g
         local = [move(f) for f in facts]
         saved_ih = self.ih_ctx
         self.ih_ctx = {"x": x, "ih": ih, "ys": ys, "Hs": Hs, "xs": xs, "T": T,
-                       "motive": motive} if inductive else None
+                       "motive": motive} if inductive else saved_ih
         saved_names = self.names
         self.names = {n: move(f) for n, f in self.names.items()}
         saved = {v.name: self.vars.get(v.name) for v in xs}
@@ -335,6 +351,8 @@ class _Matching:
         """The induction hypothesis at the call's arguments, its premises discharged from
         the facts in scope."""
         ctx = self.ih_ctx
+        if ctx is not None and ctx.get("mode") == "measure":
+            return self.measure_fact(call, facts)
         forms = ("a self-call is accepted in two forms: on a variable bound by a `match` "
                  "pattern (structural induction), or after `decreasing(measure)`")
         if ctx is None:
@@ -371,3 +389,108 @@ class _Matching:
             pt = pt.implies_elim(got)
         del body
         return pt
+
+    # -- decreasing(measure): strong induction on a nat measure ---------------------------
+    def run_measure(self, dec: ast.stmt, rest: list[ast.stmt], facts: list[ProofTerm],
+                    givens: list[Term], goal: Term) -> tuple[ProofTerm | None, list[ProofTerm]]:
+        """``decreasing(m(args))``: prove the theorem by well-founded induction (``nat_WF``) on
+        the value ``k`` of the measure, generalised over every parameter; a self-call
+        ``thm(args2)`` is then the hypothesis at ``m(args2) < m(args)``, an obligation closed
+        from the facts in scope or by the registered solvers."""
+        call = dec.value  # type: ignore[attr-defined]
+        if len(call.args) != 1 or call.keywords:
+            raise PyProofError(f"{self.loc(dec)}: decreasing(measure) takes one nat-valued "
+                               "expression of the parameters")
+        mu = self.term(call.args[0])
+        if str(mu.get_type()) != "nat":
+            raise PyProofError(f"{self.loc(dec)}: the measure {ast.unparse(call.args[0])} has "
+                               f"type {mu.get_type()}, it must be nat")
+        ps = [self.vars[a.arg] for a in self.tree.args.args]
+        used = {v.name for v in self.vars.values()}
+        nm = "k"
+        while nm in used:
+            nm += "_"
+        k = Var(nm, mu.get_type())
+        Hs = [g for g in givens if any(g.occurs_var(p) for p in ps)]
+        def mkQ(kt: Term) -> Term:
+            body = Implies(Eq(mu, kt), *Hs, goal)
+            return Forall(*ps, body) if ps else body
+        Q = mkQ(k)
+        jv = Var("j", k.T)
+        wf_term = Forall(jv, Implies(_lt(jv, k), mkQ(jv)))
+        wf = ProofTerm.assume(wf_term)
+        eq = ProofTerm.assume(Eq(mu, k))
+        saved_ctx = self.ih_ctx
+        self.ih_ctx = {"mode": "measure", "k": k, "mu": mu, "ps": ps, "Hs": Hs, "wf": wf,
+                       "Q": Q, "dec": dec, "mu_ast": call.args[0]}
+        try:
+            concl, scope = self.block(rest, list(facts) + [eq, wf], list(givens) + [Eq(mu, k)],
+                                      goal=goal)
+        finally:
+            self.ih_ctx = saved_ctx
+        if concl is None or concl.prop != goal:
+            return concl, scope  # run() reports it
+        pt = concl
+        for h in reversed(Hs):
+            pt = pt.implies_intr(h)
+        pt = pt.implies_intr(Eq(mu, k))
+        for p in reversed(ps):
+            pt = pt.forall_intr(p)
+        pt = pt.implies_intr(wf_term).forall_intr(k)
+        ind = ProofTerm("induct", ("nat_WF", k, Q), [pt])
+        out = ind.forall_intr(k).forall_elim(mu)  # k := the measure (a stored proof cannot
+        # carry an ordinary-variable substitution)
+        for p in ps:
+            out = out.forall_elim(p)
+        out = out.implies_elim(ProofTerm("reflexive", mu, []))
+        for h in Hs:
+            out = out.implies_elim(ProofTerm.assume(h))
+        return out, scope
+
+    def measure_fact(self, call: ast.Call, facts: list[ProofTerm]) -> ProofTerm:
+        ctx = self.ih_ctx
+        assert ctx is not None
+        args = self.call_args(call)
+        ps: list[Var] = ctx["ps"]
+        vals = {p.name: (self.term(args[p.name]) if p.name in args else p) for p in ps}
+        inst = Inst()
+        inst.var_inst = dict(vals)
+        mu_a = ctx["mu"].subst(inst)
+        obligation = _lt(mu_a, ctx["k"])  # the facts in scope say what k is: mu(params) = k
+        proof = next((f for f in facts if f.prop == obligation), None)
+        if proof is None:
+            proof = self._prove_decrease(call, obligation, facts)
+        j = mu_a
+        pt = ctx["wf"].forall_elim(j).implies_elim(proof)
+        for p in ps:
+            pt = pt.forall_elim(vals[p.name])
+        pt = pt.implies_elim(ProofTerm("reflexive", j, []))
+        for _ in ctx["Hs"]:
+            prem = pt.prop.arg1
+            got = self.discharge(prem, list(facts), DEPTH, [])
+            if got is None:
+                raise PyProofError(f"{self.loc(call)}: the induction hypothesis\n    {pt.prop}\n"
+                                   f"  needs {prem}, which is not provable from the facts in scope")
+            pt = pt.implies_elim(got)
+        return pt
+
+    def _prove_decrease(self, call: ast.Call, obligation: Term, facts: list[ProofTerm]
+                        ) -> ProofTerm:
+        from holpy.logic.pyproof.registries import AUTO_SOLVERS
+        st = ast.Assert(test=call, msg=None)
+        ast.copy_location(st, call)
+        errors = []
+        for solver in AUTO_SOLVERS:
+            if solver.name in ("simp",) or not solver.applies(self, obligation, facts):
+                continue
+            try:
+                pt = solver.run(self, st, obligation, [], facts)
+                if pt.prop == obligation:
+                    return pt
+            except Exception as err:
+                errors.append(f"{solver.name}: {type(err).__name__} {err}")
+        shown = "\n".join(f"    - {f.prop}" for f in facts[-8:]) or "    (none)"
+        raise PyProofError(f"{self.loc(call)}: the self-call must decrease the measure; cannot "
+                           f"show {obligation}\n  state it as a step before the call "
+                           f"(assert ..., by(...)) or make it follow from the facts in scope:\n"
+                           f"{shown}")

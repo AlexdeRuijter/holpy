@@ -53,4 +53,5 @@ simp = _stub("simp")  # `by(simp)`: the registered unfolding equivalences
 
 inv = _stub("inv")  # `by(inv(xs))`: the invariant facts of a sorted value
 
+decreasing = _stub("decreasing")  # `decreasing(m(args))`: strong induction on a nat measure
 sorry = _stub("sorry")  # `by(sorry)`: a deliberate gap; the theorem becomes conditional
