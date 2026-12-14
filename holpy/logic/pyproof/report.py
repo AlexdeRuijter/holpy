@@ -20,6 +20,7 @@ class ItemReport:
     cites: list[str] = field(default_factory=list)
     rests_on: list[str] = field(default_factory=list)  # conditional citations, transitively
     oracles: list[str] = field(default_factory=list)
+    auto: list[str] = field(default_factory=list)  # "line N: solver" for each by(auto) step
     error: str = ""
 
 
@@ -40,6 +41,8 @@ class ModuleReport:
                 line += f"  rests on: {', '.join(i.rests_on)}"
             if i.oracles:
                 line += f"  oracles: {', '.join(i.oracles)}"
+            if i.auto:
+                line += f"  auto: {', '.join(i.auto)}"
             if i.error:
                 line += f"  {i.error.splitlines()[0]}"
             out.append(line)
@@ -76,7 +79,7 @@ def report(module: types.ModuleType | dict[str, Any]) -> ModuleReport:
         items.append(ItemReport(
             t.__name__, ct.status, line,
             gaps=[f"line {g.lineno}: {g.kind}" for g in ct.gaps], cites=list(ct.cites),
-            oracles=sorted(ct.oracles)))
+            oracles=sorted(ct.oracles), auto=[f"line {n}: {sv}" for n, sv in ct.auto_steps]))
 
     def roots(name: str, seen: set[str]) -> list[str]:
         ct = cts.get(name)

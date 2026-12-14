@@ -23,6 +23,7 @@ from holpy.logic import basic, context
 from holpy.logic.pyproof import session
 from holpy.proofs import levels
 from holpy.logic.pyproof.api import LazyTheorem
+from holpy.logic.pyproof.registries import reachable, scoped
 from holpy.logic.pyproof.definitions import CompiledDefinition, LazyDefinition
 from holpy.logic.pyproof.errors import CompiledTheorem, PyProofError
 from holpy.logic.pyproof.provenance import source_dict
@@ -184,6 +185,7 @@ class CompiledModule:
         """Write ``<directory>/<name>.json`` (see :meth:`export`)."""
         data = self.export(allow_unproved=allow_unproved)
         path = Path(directory) / f"{self.name}.json"
+        path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
         return path
 
@@ -202,6 +204,12 @@ def _theorem_json(ct: CompiledTheorem, line: int) -> tuple[dict[str, Any], dict[
 
 def compile_module(module: types.ModuleType | dict[str, Any], *, theory: str | None = None,
                    name: str | None = None, keep_going: bool = True) -> CompiledModule:
+    with scoped(reachable(module)):  # only this module's registrations (and its imports')
+        return _compile_module(module, theory=theory, name=name, keep_going=keep_going)
+
+
+def _compile_module(module: types.ModuleType | dict[str, Any], *, theory: str | None = None,
+                    name: str | None = None, keep_going: bool = True) -> CompiledModule:
     """Compile the definitions and theorems of ``module`` into one theory.
 
     Parameters
@@ -257,6 +265,9 @@ def compile_module(module: types.ModuleType | dict[str, Any], *, theory: str | N
                                "type": printer.print_type(ct.type),
                                "prop": export_term(ct.prop)}
             mi.full["source"] = mi.source
+            if kind == "thm" and ct.auto_steps:  # steps by(auto) closed: the proof stores the
+                # solver's result; the source keeps by(auto)
+                mi.full["auto"] = [{"line": n, "solver": sv} for n, sv in ct.auto_steps]
             if mi.statement:
                 mi.statement["source"] = mi.source
             result.items.append(mi)
@@ -285,6 +296,7 @@ def _report_of(mod: CompiledModule) -> ModuleReport:
             rows.append(ItemReport(i.name, ct.status, i.line,
                                    gaps=[f"line {g.lineno}: {g.kind}" for g in ct.gaps],
                                    cites=list(ct.cites), oracles=sorted(ct.oracles),
+                                   auto=[f"line {n}: {sv}" for n, sv in ct.auto_steps],
                                    rests_on=roots(i.name, {i.name})))
         elif i.result is not None:
             rows.append(ItemReport(i.name, "defined", i.line))

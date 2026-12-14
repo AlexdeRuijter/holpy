@@ -263,22 +263,23 @@ def _pred_proof(info: Analysis, S: Analysis, A: Analysis, values: dict[str, Term
 
 def build_specialised(info: Analysis, A: Analysis, fn: ast.FunctionDef, keep_going: bool
                       ) -> Any:
-    """``C_thm``: the generic theorem ``A_thm`` at this instance, its premise ``A ops`` met
-    by the instance theorem."""
+    """``C_thm``: the generic theorem ``A_thm`` at this instance. Its premise ``A ops`` is
+    proved from the axioms of ``A`` and its ancestors only (not from the whole instance), so
+    the theorem is conditional only if one of *those* axioms is unproved."""
     S, _ = _struct(info)
-    s = session.ACTIVE
-    assert s is not None
-    if s.by_name.get(info.name) is None:
-        raise PyProofError(f"{info.filename}:{info.cdef.lineno}: {info.name}.{fn.name}: "
-                           f"{info.name} itself was not proved (see its error)")
     values, tyinst = _values(info)
-    return _specialise(info, S, A, fn, values, tyinst)
+    axioms: dict[str, tuple[ProofTerm, list[Term], Any]] = {}
+    for ax in [a for anc in [*A.ancestors(), A] for a in anc.own_axioms]:
+        ct = _axiom_result(info, ax.name)
+        axioms[ax.name] = (ProofTerm.theorem(ct.name), ct.params, ct)
+    pred = _prove_pred(info, A, values, tyinst, axioms)
+    return _specialise(info, A, fn, values, tyinst, pred, [a[2] for a in axioms.values()])
 
 
-def _specialise(info: Analysis, S: Analysis, A: Analysis, fn: ast.FunctionDef,
-                values: dict[str, Term], tyinst: TyInst) -> Any:
-    """The theorem ``A_fn`` (about any ``A ops``) at ``values``, named ``<info>_<fn>``; the
-    premise comes from the theorem called ``info.name`` (``S values``)."""
+def _specialise(info: Analysis, A: Analysis, fn: ast.FunctionDef, values: dict[str, Term],
+                tyinst: TyInst, pred: ProofTerm, deps: list[Any]) -> Any:
+    """The theorem ``A_fn`` (about any ``A ops``) at ``values``, named ``<info>_<fn>``, its
+    premise met by ``pred : A values``; ``deps`` are the compiled theorems ``pred`` rests on."""
     s = session.ACTIVE
     assert s is not None
     gen = s.by_name.get(f"{A.name}_{fn.name}")
@@ -291,13 +292,11 @@ def _specialise(info: Analysis, S: Analysis, A: Analysis, fn: ast.FunctionDef,
     th = _instantiate(ProofTerm.theorem(gen.name),
                       {k: v for k, v in values.items() if k in opnames}
                       | {v.name: v for v in params}, tyinst)
-    inst = ProofTerm.theorem(info.name)
-    pt = rules.beta_pt(th.implies_elim(_pred_proof(info, S, A, values, tyinst, inst)))
+    pt = rules.beta_pt(th.implies_elim(pred))
     ct = _theorem_result(f"{info.name}_{fn.name}", pt.prop, pt, params)
-    inst_ct = s.by_name.get(info.name)
-    deps = [x for x in (inst_ct, gen) if x is not None]
-    ct.cites = [x.name for x in deps]
-    ct.rests_on = [x.name for x in deps if getattr(x, "conditional", False)]
+    used = [x for x in (*deps, gen) if x is not None]
+    ct.cites = [x.name for x in used]
+    ct.rests_on = [x.name for x in used if getattr(x, "conditional", False)]
     _register_theorem(ct)
     return ct
 

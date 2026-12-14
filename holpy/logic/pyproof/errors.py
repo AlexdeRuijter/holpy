@@ -49,6 +49,8 @@ class CompiledTheorem:
         Cited theorems that are themselves conditional or unproved.
     oracles : set of str
         Names of oracle resolvers used; empty when the kernel checks everything.
+    auto_steps : list of (line, solver)
+        The solver that closed each ``by(auto)`` step.
     uses : list of str
         Premises the search discharged, and with which fact or side-condition lemma.
     """
@@ -62,6 +64,7 @@ class CompiledTheorem:
     params: list[Var] = field(default_factory=list)
     cites: list[str] = field(default_factory=list)
     rests_on: list[str] = field(default_factory=list)
+    auto_steps: list[tuple[int, str]] = field(default_factory=list)  # (line, solver) of by(auto)
 
     @property
     def conditional(self) -> bool:

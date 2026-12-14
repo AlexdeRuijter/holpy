@@ -1,0 +1,69 @@
+"""Strict checking of a pyproof module, for CI: ``python -m holpy.logic.pyproof check mod``.
+
+Exits non-zero when any item does not compile, any step failed, or (unless
+``--allow-unproved``) any theorem rests on ``by(sorry)`` or is a statement only; the
+exported proofs are then re-checked by the kernel.
+"""
+
+from __future__ import annotations
+
+import argparse
+import importlib
+import sys
+from typing import Any
+
+from holpy.logic.pyproof.errors import PyProofError
+from holpy.logic.pyproof.module import compile_module
+
+
+def check_module(module: Any, *, theory: str | None = None,
+                 allow_unproved: bool = False) -> list[str]:
+    """Problems with ``module`` (empty when it passes): items that do not compile, failed
+    steps, unproved items (unless allowed), and anything the kernel rejects on re-checking
+    the exported proofs."""
+    problems: list[str] = []
+    cm = compile_module(module, theory=theory)
+    for it in cm.items:
+        if it.error:
+            problems.append(f"{it.name}: does not compile: {it.error.splitlines()[0]}")
+            continue
+        gaps = getattr(it.result, "gaps", [])
+        for g in gaps:
+            if g.kind == "failed" or not allow_unproved:
+                problems.append(f"{it.name}: line {g.lineno}: {g.kind}: "
+                                f"{g.message.splitlines()[0] if g.message else ''}".rstrip(": "))
+        if not gaps and not allow_unproved and getattr(it.result, "conditional", False):
+            problems.append(f"{it.name}: rests on {', '.join(it.result.rests_on) or 'unproved items'}")
+    try:
+        cm.check()
+    except PyProofError as err:
+        problems.append(f"kernel re-check: {str(err).splitlines()[0]}")
+    return problems
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(prog="python -m holpy.logic.pyproof")
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    ck = sub.add_parser("check", help="compile a module and fail on any gap")
+    ck.add_argument("module", help="importable module name, e.g. max_plus.pyproofs.semirings")
+    ck.add_argument("--theory", help="the theory the module extends")
+    ck.add_argument("--allow-unproved", action="store_true",
+                    help="accept by(sorry) and statement-only theorems")
+    args = ap.parse_args(argv)
+    try:
+        mod = importlib.import_module(args.module)
+    except NameError as err:
+        print(f"{args.module}: {err}\n  (a proof module needs `from __future__ import "
+              "annotations` as its first statement: annotations such as Mat[n, n] are never "
+              "evaluated)", file=sys.stderr)
+        return 2
+    problems = check_module(mod, theory=args.theory, allow_unproved=args.allow_unproved)
+    for p in problems:
+        print(p, file=sys.stderr)
+    print(f"{args.module}: {'FAILED' if problems else 'ok'}"
+          f"{f' ({len(problems)} problem(s))' if problems else ''}")
+    return 1 if problems else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
