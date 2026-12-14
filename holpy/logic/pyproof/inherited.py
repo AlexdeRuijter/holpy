@@ -53,7 +53,8 @@ def _status(item) -> str:
     proof = getattr(item, "proof", None)
     if not proof:
         return "no proof"
-    if any(line.get("rule") == "sorry" for line in proof) or getattr(item, "num_gaps", 0):
+    # the proof lines decide; a stored ``num_gaps`` count can be stale
+    if any(line.get("rule") == "sorry" for line in proof):
         return "gap"
     found = sorted({rule for _, rule in levels.oracles(proof)})
     return "oracle: " + ", ".join(found) if found else "proved"
