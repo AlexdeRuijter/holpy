@@ -86,5 +86,18 @@ class CheckEntryPointTest(unittest.TestCase):
                                "--theory", "nat"]), 0)
 
 
+class SizeReportTest(unittest.TestCase):
+    def test_report_lists_source_stored_and_kernel_steps(self) -> None:
+        import importlib
+        from holpy.logic.pyproof import compile_module
+        cm = compile_module(importlib.import_module("holpy.logic.tests.pyproof_fixture_scope_a"))
+        z = cm.report["own"].sizes
+        self.assertEqual(z["source"], 1)
+        self.assertGreaterEqual(z["kernel"], z["stored"] > 0 and 1)
+        self.assertEqual(z["macro"], 0)
+        self.assertEqual(z["thm"] + z["prim"] + z["macro"], z["kernel"])
+        self.assertIn("own", cm.report.size_table())
+
+
 if __name__ == "__main__":
     unittest.main()
