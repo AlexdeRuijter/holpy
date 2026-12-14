@@ -81,7 +81,8 @@ class PyProofTutorialTest(unittest.TestCase):
             finally:
                 os.chdir(cwd)
                 sys.path.remove(tmp)
-                sys.modules.pop("tutorial_sorts", None)
+                for name in [m for m in sys.modules if m.startswith("tutorial_")]:
+                    del sys.modules[name]
                 settings.unicode = unicode_before
 
 
