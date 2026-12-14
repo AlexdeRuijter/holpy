@@ -146,6 +146,30 @@ class CompiledModule:
                 out[it.name] = v
         return out
 
+    def size_comparison(self, library: dict[str, str]) -> str:
+        """Table of this module's theorems against the stored library proofs of the same
+        facts: ``library`` maps the name of an item here to the library theorem it re-proves.
+        Columns: stored proof lines and kernel steps for both, and the ratio of kernel steps
+        (pyproof / library); a library proof that uses an oracle says which."""
+        rows = [f"{'theorem':<30}{'pyproof':>16}{'library':>16}{'ratio':>7}  library trust",
+                f"{'':<30}{'stored/kernel':>16}{'stored/kernel':>16}"]
+        with self.active():
+            for it in self.items:
+                lib_name = library.get(it.name)
+                z = self.report[it.name].sizes if lib_name else None
+                if not (lib_name and z):
+                    continue
+                lib = library_sizes(lib_name)
+                if lib is None:
+                    rows.append(f"{it.name:<30}{z['stored']:>8}/{z['kernel']:<7}"
+                                f"{'(not re-checkable)':>16}")
+                    continue
+                trust = _trust(lib)
+                rows.append(f"{it.name:<30}{z['stored']:>8}/{z['kernel']:<7}"
+                            f"{lib['stored']:>8}/{lib['kernel']:<7}"
+                            f"{z['kernel'] / max(lib['kernel'], 1):>7.2f}  {trust}")
+        return "\n".join(rows)
+
     def unsaveable(self) -> list[str]:
         """Items that cannot be written as proved theorems, with the reason."""
         out = []
@@ -322,6 +346,62 @@ def _report_of(mod: CompiledModule) -> ModuleReport:
     return ModuleReport(rows)
 
 
+def library_sizes(name: str, username: str = "master") -> dict[str, Any] | None:
+    """Size of the stored library proof of the theorem ``name`` (any loaded theory), in the
+    units of the module report: stored proof lines, kernel steps with its split, the oracle
+    rules found in it. ``None`` if no loaded theory has a proof for ``name``."""
+    for entry in basic.theory_cache.get(username, {}).values():
+        for item in entry.get("content", []):
+            proof = getattr(item, "proof", None)
+            if getattr(item, "ty", None) == "thm" and item.name == name and proof:
+                rpt = ProofReport()
+                try:
+                    from holpy.server.server import parse_proof  # handles subproofs, variables
+                    with context.fresh_context(vars=item.vars):
+                        prf = parse_proof(proof, check=False).prf
+                    theory.check_proof(prf, rpt, no_gaps=False)
+                except Exception:  # e.g. a proof that only parses in the theory before it
+                    return None
+                from collections import Counter
+                return {"stored": len(proof), "kernel": rpt.steps, "thm": rpt.thm_steps,
+                        "prim": rpt.prim_steps, "macro": rpt.macro_steps,
+                        "oracles": sorted({r for _, r in levels.oracles(proof)}),
+                        "rules": dict(Counter(line["rule"] for line in proof))}
+    return None
+
+
+def _trust(lib: dict[str, Any]) -> str:
+    """What a library proof relies on beyond the kernel's primitive rules."""
+    parts = list(lib["oracles"])
+    if lib["macro"]:
+        parts.append(f"{lib['macro']} macro step(s) evaluated")
+    return ", ".join(parts) or "-"
+
+
+def compare_sizes(pairs: dict[str, tuple[Any, str]]) -> str:
+    """Table of single pyproofs against the stored library proofs of the same theorems.
+
+    ``pairs`` maps a label to ``(theorem, library_name)`` where ``theorem`` is a
+    ``@theorem`` object (compiled here in its own theory) or a :class:`CompiledTheorem`; the
+    theory it states must be the one the library theorem lives in or extend it."""
+    rows = [f"{'theorem':<30}{'pyproof':>16}{'library':>16}{'ratio':>7}  library trust",
+            f"{'':<30}{'stored/kernel':>16}{'stored/kernel':>16}"]
+    for label, (th, lib_name) in pairs.items():
+        ct = th.compile() if hasattr(th, "compile") else th
+        rpt = ProofReport()
+        ct.check(rpt)
+        stored = len(ct.export().items)
+        lib = library_sizes(lib_name)
+        mine = f"{stored:>8}/{rpt.steps:<7}"
+        if lib is None:
+            rows.append(f"{label:<30}{mine}{'(not re-checkable)':>16}")
+            continue
+        rows.append(f"{label:<30}{mine}{lib['stored']:>8}/{lib['kernel']:<7}"
+                    f"{rpt.steps / max(lib['kernel'], 1):>7.2f}  "
+                    f"{_trust(lib)}")
+    return "\n".join(rows)
+
+
 @dataclass(frozen=True)
 class Verdict:
     """What the kernel says about one theorem of a saved theory.
@@ -391,4 +471,5 @@ def recheck_theory(name: str, *, username: str = "master") -> dict[str, Verdict]
     return status
 
 
-__all__ = ["CompiledModule", "ModuleItem", "Verdict", "compile_module", "items_of", "recheck_theory"]
+__all__ = ["CompiledModule", "ModuleItem", "Verdict", "compile_module", "compare_sizes", "items_of", "library_sizes",
+           "recheck_theory"]

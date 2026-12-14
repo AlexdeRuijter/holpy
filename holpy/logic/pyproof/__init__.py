@@ -105,7 +105,8 @@ from holpy.logic.pyproof.classes import SORTS, Sort, SortInst, closure, sort_fun
 from holpy.logic.pyproof.definitions import LazyDefinition, definition
 from holpy.logic.pyproof.discharge import SIDE_LEMMAS, register_side_condition
 from holpy.logic.pyproof.errors import CompiledTheorem, Gap, PyProofError
-from holpy.logic.pyproof.module import CompiledModule, Verdict, compile_module, recheck_theory
+from holpy.logic.pyproof.module import (CompiledModule, Verdict, compare_sizes, compile_module,
+                                        library_sizes, recheck_theory)
 from holpy.logic.pyproof.provenance import item_of, source_of
 from holpy.logic.pyproof.registries import (DOMAINS, RESOLVERS, TRANS, Domain, Resolver,
                                             register_aggregate, register_domain,
@@ -129,5 +130,5 @@ __all__ = [
     "choose", "closure", "sort_function", "register_aggregate", "register_unary", "register_unit", "compile_function", "compile_source", "equal_up_to_tyvars", "given", "implies", "inv",
     "lemmas", "register_domain", "register_resolver", "register_side_condition", "register_transitivity",
     "rename_tyvars", "report", "definition", "LazyDefinition", "compile_module",
-    "CompiledModule", "check_module", "Structure", "hol_type", "nat", "real", "Verdict", "item_of", "source_of", "recheck_theory", "ItemReport", "ModuleReport", "show", "theorem", "sorry",
+    "CompiledModule", "check_module", "compare_sizes", "library_sizes", "Structure", "hol_type", "nat", "real", "Verdict", "item_of", "source_of", "recheck_theory", "ItemReport", "ModuleReport", "show", "theorem", "sorry",
 ]
