@@ -101,32 +101,7 @@
                 "hint_rewrite_sym"
             ],
             "name": "real_add_assoc",
-            "num_gaps": 0,
-            "proof": [
-                {
-                    "args": "x + (y + z) = x + y + z",
-                    "id": "0",
-                    "prevs": [],
-                    "rule": "z3",
-                    "th": "⊢ x + (y + z) = x + y + z"
-                },
-                {
-                    "args": "",
-                    "id": "1",
-                    "prevs": [
-                        "0"
-                    ],
-                    "rule": "intros",
-                    "th": "⊢ x + (y + z) = x + y + z"
-                }
-            ],
             "prop": "x + (y + z) = x + y + z",
-            "steps": [
-                {
-                    "goal_id": "0",
-                    "method_name": "z3"
-                }
-            ],
             "ty": "thm",
             "vars": {
                 "x": "real",
@@ -140,32 +115,7 @@
                 "hint_resolve"
             ],
             "name": "real_add_comm",
-            "num_gaps": 0,
-            "proof": [
-                {
-                    "args": "x + y = y + x",
-                    "id": "0",
-                    "prevs": [],
-                    "rule": "z3",
-                    "th": "⊢ x + y = y + x"
-                },
-                {
-                    "args": "",
-                    "id": "1",
-                    "prevs": [
-                        "0"
-                    ],
-                    "rule": "intros",
-                    "th": "⊢ x + y = y + x"
-                }
-            ],
             "prop": "x + y = y + x",
-            "steps": [
-                {
-                    "goal_id": "0",
-                    "method_name": "z3"
-                }
-            ],
             "ty": "thm",
             "vars": {
                 "x": "real",
@@ -177,32 +127,7 @@
                 "hint_rewrite"
             ],
             "name": "real_add_lid",
-            "num_gaps": 0,
-            "proof": [
-                {
-                    "args": "0 + x = x",
-                    "id": "0",
-                    "prevs": [],
-                    "rule": "z3",
-                    "th": "⊢ 0 + x = x"
-                },
-                {
-                    "args": "",
-                    "id": "1",
-                    "prevs": [
-                        "0"
-                    ],
-                    "rule": "intros",
-                    "th": "⊢ 0 + x = x"
-                }
-            ],
             "prop": "0 + x = x",
-            "steps": [
-                {
-                    "goal_id": "0",
-                    "method_name": "z3"
-                }
-            ],
             "ty": "thm",
             "vars": {
                 "x": "real"
@@ -266,32 +191,7 @@
                 "hint_rewrite"
             ],
             "name": "real_add_linv",
-            "num_gaps": 0,
-            "proof": [
-                {
-                    "args": "-x + x = 0",
-                    "id": "0",
-                    "prevs": [],
-                    "rule": "z3",
-                    "th": "⊢ -x + x = 0"
-                },
-                {
-                    "args": "",
-                    "id": "1",
-                    "prevs": [
-                        "0"
-                    ],
-                    "rule": "intros",
-                    "th": "⊢ -x + x = 0"
-                }
-            ],
             "prop": "-x + x = 0",
-            "steps": [
-                {
-                    "goal_id": "0",
-                    "method_name": "z3"
-                }
-            ],
             "ty": "thm",
             "vars": {
                 "x": "real"
@@ -303,32 +203,7 @@
                 "hint_rewrite_sym"
             ],
             "name": "real_mult_assoc",
-            "num_gaps": 0,
-            "proof": [
-                {
-                    "args": "x * (y * z) = x * y * z",
-                    "id": "0",
-                    "prevs": [],
-                    "rule": "z3",
-                    "th": "⊢ x * (y * z) = x * y * z"
-                },
-                {
-                    "args": "",
-                    "id": "1",
-                    "prevs": [
-                        "0"
-                    ],
-                    "rule": "intros",
-                    "th": "⊢ x * (y * z) = x * y * z"
-                }
-            ],
             "prop": "x * (y * z) = x * y * z",
-            "steps": [
-                {
-                    "goal_id": "0",
-                    "method_name": "z3"
-                }
-            ],
             "ty": "thm",
             "vars": {
                 "x": "real",
@@ -380,32 +255,7 @@
                 "hint_backward"
             ],
             "name": "real_le_refl",
-            "num_gaps": 0,
-            "proof": [
-                {
-                    "args": "x ≤ x",
-                    "id": "0",
-                    "prevs": [],
-                    "rule": "z3",
-                    "th": "⊢ x ≤ x"
-                },
-                {
-                    "args": "",
-                    "id": "1",
-                    "prevs": [
-                        "0"
-                    ],
-                    "rule": "intros",
-                    "th": "⊢ x ≤ x"
-                }
-            ],
             "prop": "x ≤ x",
-            "steps": [
-                {
-                    "goal_id": "0",
-                    "method_name": "z3"
-                }
-            ],
             "ty": "thm",
             "vars": {
                 "x": "real"
@@ -417,32 +267,7 @@
                 "hint_rewrite_sym"
             ],
             "name": "real_le_antisym",
-            "num_gaps": 0,
-            "proof": [
-                {
-                    "args": "x ≤ y ∧ y ≤ x ⟷ x = y",
-                    "id": "0",
-                    "prevs": [],
-                    "rule": "z3",
-                    "th": "⊢ x ≤ y ∧ y ≤ x ⟷ x = y"
-                },
-                {
-                    "args": "",
-                    "id": "1",
-                    "prevs": [
-                        "0"
-                    ],
-                    "rule": "intros",
-                    "th": "⊢ x ≤ y ∧ y ≤ x ⟷ x = y"
-                }
-            ],
             "prop": "x ≤ y ∧ y ≤ x ⟷ x = y",
-            "steps": [
-                {
-                    "goal_id": "0",
-                    "method_name": "z3"
-                }
-            ],
             "ty": "thm",
             "vars": {
                 "x": "real",
@@ -470,32 +295,7 @@
                 "hint_backward"
             ],
             "name": "real_le_total",
-            "num_gaps": 0,
-            "proof": [
-                {
-                    "args": "x ≤ y ∨ y ≤ x",
-                    "id": "0",
-                    "prevs": [],
-                    "rule": "z3",
-                    "th": "⊢ x ≤ y ∨ y ≤ x"
-                },
-                {
-                    "args": "",
-                    "id": "1",
-                    "prevs": [
-                        "0"
-                    ],
-                    "rule": "intros",
-                    "th": "⊢ x ≤ y ∨ y ≤ x"
-                }
-            ],
             "prop": "x ≤ y ∨ y ≤ x",
-            "steps": [
-                {
-                    "goal_id": "0",
-                    "method_name": "z3"
-                }
-            ],
             "ty": "thm",
             "vars": {
                 "x": "real",

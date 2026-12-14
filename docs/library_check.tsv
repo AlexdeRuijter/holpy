@@ -649,19 +649,19 @@ rat	rat_add_assoc	noproof		x + (y + z) = x + y + z	0		0.00
 rat	rat_add_comm	noproof		x + y = y + x	0		0.00	
 rat	rat_mult_assoc	noproof		x * (y * z) = x * y * z	0		0.00	
 rat	rat_mult_comm	noproof		x * y = y * x	0		0.00	
-real	real_add_assoc	ok		x + (y + z) = x + y + z	4	z3	0.01	
-real	real_add_comm	ok		x + y = y + x	4	z3	0.01	
-real	real_add_lid	ok		0 + x = x	4	z3	0.01	
+real	real_add_assoc	noproof		x + (y + z) = x + y + z	0		0.00	
+real	real_add_comm	noproof		x + y = y + x	0		0.00	
+real	real_add_lid	noproof		0 + x = x	0		0.00	
 real	real_add_rid	ok		x + 0 = x	19		0.00	
-real	real_add_linv	ok		-x + x = 0	4	z3	0.01	
-real	real_mult_assoc	ok		x * (y * z) = x * y * z	4	z3	0.01	
+real	real_add_linv	noproof		-x + x = 0	0		0.00	
+real	real_mult_assoc	noproof		x * (y * z) = x * y * z	0		0.00	
 real	real_mult_comm	noproof		x * y = y * x	0		0.00	
 real	real_mul_lid	noproof		1 * x = x	0		0.00	
 real	real_add_ldistrib	noproof		x * (y + z) = x * y + x * z	0		0.00	
-real	real_le_refl	ok		x ≤ x	4	z3	0.00	
-real	real_le_antisym	ok		x ≤ y ∧ y ≤ x ⟷ x = y	4	z3	0.01	
+real	real_le_refl	noproof		x ≤ x	0		0.00	
+real	real_le_antisym	noproof		x ≤ y ∧ y ≤ x ⟷ x = y	0		0.00	
 real	real_le_trans	noproof		x ≤ y ⟶ y ≤ z ⟶ x ≤ z	0		0.00	
-real	real_le_total	ok		x ≤ y ∨ y ≤ x	4	z3	0.01	
+real	real_le_total	noproof		x ≤ y ∨ y ≤ x	0		0.00	
 real	real_le_ladd_imp	noproof		y ≤ z ⟶ x + y ≤ x + z	0		0.00	
 real	real_le_mul	noproof		0 ≤ x ⟶ 0 ≤ y ⟶ 0 ≤ x * y	0		0.00	
 real	real_ge_add	noproof		x ≥ 0 ⟶ y ≥ 0 ⟶ x + y ≥ 0	0		0.00	
