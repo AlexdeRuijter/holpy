@@ -277,6 +277,22 @@ def _compile_module(module: types.ModuleType | dict[str, Any], *, theory: str | 
     return result
 
 
+def _sizes(mod: CompiledModule, ct: CompiledTheorem) -> dict[str, Any]:
+    """Size of a proof at each level: source steps, stored proof items, kernel steps."""
+    from collections import Counter
+    from holpy.kernel.report import ProofReport
+    rpt = ProofReport()
+    try:
+        with mod.active():
+            ct.check(rpt)
+    except Exception:  # a failed check is reported elsewhere; sizes stay empty
+        return {}
+    items = ct.export().items
+    return {"source": ct.steps, "stored": len(items), "kernel": rpt.steps,
+            "thm": rpt.thm_steps, "prim": rpt.prim_steps, "macro": rpt.macro_steps,
+            "rules": dict(Counter(it.rule for it in items))}
+
+
 def _report_of(mod: CompiledModule) -> ModuleReport:
     cts = {i.name: i.result for i in mod.items if isinstance(i.result, CompiledTheorem)}
 
@@ -297,7 +313,8 @@ def _report_of(mod: CompiledModule) -> ModuleReport:
                                    gaps=[f"line {g.lineno}: {g.kind}" for g in ct.gaps],
                                    cites=list(ct.cites), oracles=sorted(ct.oracles),
                                    auto=[f"line {n}: {sv}" for n, sv in ct.auto_steps],
-                                   rests_on=roots(i.name, {i.name})))
+                                   rests_on=roots(i.name, {i.name}),
+                                   sizes=_sizes(mod, ct) if i.kind == "thm" else {}))
         elif i.result is not None:
             rows.append(ItemReport(i.name, "defined", i.line))
         else:
