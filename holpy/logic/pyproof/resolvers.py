@@ -10,6 +10,7 @@ from holpy.kernel.term import (Term)
 from holpy.kernel import theory
 from holpy.logic import auto, logic, matcher
 import holpy.macros.linarith  # noqa: F401  (registers nat_linarith, real_linarith)
+import holpy.macros.semiring  # noqa: F401  (registers semiring_norm)
 from holpy.logic.pyproof.rules import as_rule
 from holpy.logic.pyproof.compiler import _Compiler
 from holpy.logic.pyproof.errors import PyProofError
@@ -121,18 +122,50 @@ def _resolve_linarith(c: _Compiler, st: ast.Assert, claim: Term, cited: list[Pro
     return pt
 
 
+#: Laws of the real field that ``by(ring)`` hands to ``semiring_norm``.
+REAL_RING_LAWS = ("real_add_comm", "real_add_assoc", "real_mult_comm", "real_mult_assoc",
+                  "real_add_ldistrib", "real_add_rdistrib")
+
+
+def _real_ring(claim: Term) -> ProofTerm:
+    """Real equation by ``semiring_norm``. The normaliser does not collect like terms, so a
+    literal ``2`` is first unfolded to a sum (``2 * a`` becomes ``a + a``, by ``real_mul_2``),
+    which distributivity then spreads out."""
+    from holpy.kernel.term import Eq
+    from holpy.logic.conv import Conv, rewr_conv, top_conv
+    laws = " ".join(n for n in REAL_RING_LAWS if theory.thy.has_theorem(n))
+    unfold: Conv = top_conv(rewr_conv("real_mul_2"))
+    pl, pr = unfold.get_proof_term(claim.lhs), unfold.get_proof_term(claim.rhs)
+    mid = ProofTerm("semiring_norm", args=(laws, Eq(pl.rhs, pr.rhs)))
+    return pl.transitive(mid).transitive(pr.symmetric())
+
+
 def _resolve_ring(c: _Compiler, st: ast.Assert, claim: Term, cited: list[ProofTerm],
                   facts: list[ProofTerm]) -> ProofTerm:
-    """``by(ring)``: a nat equality by the ring normaliser; real equalities by linarith."""
-    if claim.is_equals() and _tname(claim) == "nat":
-        try:
+    """``by(ring)``: an equation of nat by the ring normaliser ``nat_norm``, of real by
+    ``semiring_norm`` with the commutativity, associativity and distributivity laws
+    (``REAL_RING_LAWS``, those the theory has). Both bring the two sides to a normal form
+    and expand to primitive steps. For real only the literal ``2`` is unfolded (``2*a`` is
+    ``a + a``); other coefficients are not collected, and such an identity is reported as not
+    closed, not passed on to linarith. Laws inherited from the real theory: ``real_mult_comm``
+    and ``real_add_ldistrib`` have no proof there (axioms of the library)."""
+    shown = ast.unparse(st.test)
+    if not (claim.is_equals() and _tname(claim) in ("nat", "real")):
+        raise PyProofError(f"{c.loc(st)}: by(ring) proves equations of nat or real, not `{shown}`")
+    try:
+        if _tname(claim) == "nat":
             pt = ProofTerm("nat_norm", args=claim)
-            pt.check(rpt=ProofReport())
-            return pt
-        except Exception as err:
-            raise PyProofError(f"{c.loc(st)}: by(ring) failed on `{ast.unparse(st.test)}`: "
-                               f"{type(err).__name__} {err}") from None
-    return _resolve_linarith(c, st, claim, cited, facts)
+        else:
+            pt = _real_ring(claim)
+        pt.check(rpt=ProofReport())
+    except Exception as err:
+        extra = ("\n  (for real, by(ring) normalises with commutativity, associativity and "
+                 "distributivity and unfolds the literal 2; other coefficients are not "
+                 "collected: write them as sums, or use by(linarith) for linear steps)"
+                 if _tname(claim) == "real" else "")
+        raise PyProofError(f"{c.loc(st)}: by(ring) failed on `{shown}`: "
+                           f"{type(err).__name__} {err}{extra}") from None
+    return pt
 
 
 def _given(c: _Compiler, cited, facts):
@@ -154,7 +187,7 @@ def _solve_run(c, st, claim, cited, facts):
 
 register_auto_solver("simp", lambda c, claim, facts: True, _simp_run)
 register_auto_solver("auto.solve", lambda c, claim, facts: True, _solve_run)
-register_auto_solver("ring", lambda c, claim, facts: claim.is_equals() and _tname(claim) == "nat",
+register_auto_solver("ring", lambda c, claim, facts: claim.is_equals() and _tname(claim) in ("nat", "real"),
                      _resolve_ring)
 register_auto_solver("linarith", lambda c, claim, facts: _tname(claim) in ("nat", "real"),
                      _resolve_linarith)
