@@ -76,6 +76,11 @@ class ScopedRegistriesTest(unittest.TestCase):
             self.assertEqual([g.kind for g in gaps], ["failed"])
             self.assertIn("res_" + ("b" if own == "a" else "a"), gaps[0].message)
 
+    def test_dotted_import_form_counts_as_imported(self) -> None:
+        """`import a.b.c` binds only `a`; the registrations of a.b.c still apply."""
+        cm = self._compile("pyproof_fixture_scope_c")
+        self.assertEqual(cm["via_import"].status, "proved")
+
     def test_a_then_b(self) -> None:
         self.check_order("pyproof_fixture_scope_a", "pyproof_fixture_scope_b")
 

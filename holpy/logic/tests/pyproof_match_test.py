@@ -57,6 +57,19 @@ def f(n: nat, k: nat):
 ''')
         self.assertEqual(ct.check().hyps, ())
 
+    def test_auto_closes_a_disjunction_by_one_disjunct(self) -> None:
+        ct = build('''
+def f(n: nat):
+    show(n == 0 or 0 < n)
+    match n:
+        case 0:
+            assert 0 == 0 or 0 < 0, by(auto)
+        case Suc(m):
+            assert m + 1 == 0 or 0 < m + 1, by(auto)
+''', "real")
+        self.assertEqual(ct.check().hyps, ())
+        self.assertIn("disjunct", [sv for _, sv in ct.auto_steps])
+
     def test_missing_case_is_named(self) -> None:
         with self.assertRaises(PyProofError) as cm:
             build(PLUS0.split("        case Suc")[0])

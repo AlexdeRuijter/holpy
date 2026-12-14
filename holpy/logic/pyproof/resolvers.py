@@ -211,16 +211,12 @@ def _relevant(claim: Term, facts: list[ProofTerm]) -> list[ProofTerm]:
     return [f for f in facts if names(f.prop) & want]
 
 
-@register_resolver("auto")
-def _resolve_auto(c: _Compiler, st: ast.Assert, claim: Term, cited: list[ProofTerm],
-                  facts: list[ProofTerm]) -> ProofTerm:
-    """``by(auto)``: the registered elementary solvers in order (``simp``, ``auto.solve``,
-    ``ring``, ``linarith``). Everything is expanded to primitive kernel steps when checked,
-    so none of this is an oracle. The solver that closes the step is recorded and shown in
-    the report. With no cited facts, the facts sharing a name with the claim are tried
-    first, then all facts in scope."""
+def _try_solvers(c: _Compiler, st: ast.Assert, claim: Term, cited: list[ProofTerm],
+                 facts: list[ProofTerm], errors: list[str], record: bool = True
+                 ) -> ProofTerm | None:
+    """The first registered solver that closes ``claim`` (relevant facts first, then all).
+    The solvers read the sort invariants of the scope from ``c.scope_facts``."""
     pools = [cited] if cited else [_relevant(claim, facts), facts]
-    errors = []
     for pool in pools:
         for solver in AUTO_SOLVERS:
             if not solver.applies(c, claim, pool):
@@ -232,8 +228,32 @@ def _resolve_auto(c: _Compiler, st: ast.Assert, claim: Term, cited: list[ProofTe
             except Exception as err:  # solvers signal failure in several ways
                 errors.append(f"{solver.name}: {type(err).__name__} {err}".rstrip())
                 continue
-            c.auto_steps.append((st.lineno, solver.name))
+            if record:
+                c.auto_steps.append((st.lineno, solver.name))
             return pt
+    return None
+
+
+@register_resolver("auto")
+def _resolve_auto(c: _Compiler, st: ast.Assert, claim: Term, cited: list[ProofTerm],
+                  facts: list[ProofTerm]) -> ProofTerm:
+    """``by(auto)``: the registered elementary solvers in order (``simp``, ``auto.solve``,
+    ``ring``, ``linarith``). Everything is expanded to primitive kernel steps when checked,
+    so none of this is an oracle. The solver that closes the step is recorded and shown in
+    the report. With no cited facts, the facts sharing a name with the claim are tried
+    first, then all facts in scope."""
+    errors: list[str] = []
+    got = _try_solvers(c, st, claim, cited, facts, errors)
+    if got is None and claim.is_disj():  # one level: any disjunct a solver closes
+        for k, side in enumerate((claim.arg1, claim.arg)):
+            sub = _try_solvers(c, st, side, cited, facts, [], record=False)
+            if sub is not None:
+                lem = "disjI1" if k == 0 else "disjI2"
+                got = logic.apply_theorem(lem, sub, concl=claim)
+                c.auto_steps.append((st.lineno, "disjunct"))
+                break
+    if got is not None:
+        return got
     given = _given(c, cited, facts)
     shown = [f"    - {f.prop}" for f in given[:10]]
     if len(given) > 10:

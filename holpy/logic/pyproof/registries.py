@@ -47,33 +47,64 @@ def _tables() -> list[Any]:
             discharge.SIDE_LEMMAS]
 
 
+def _imported_names(d: dict[str, Any]) -> list[str]:
+    """Modules named by the import statements of the module whose namespace is ``d``
+    (``import a.b.c`` names ``a.b.c``, which binds only ``a``; ``from a import b`` names
+    ``a`` and ``a.b``)."""
+    import ast
+    import sys
+    mod = sys.modules.get(d.get("__name__") or "")
+    path = getattr(mod, "__file__", None) or d.get("__file__")
+    if not path or not str(path).endswith(".py"):
+        return []
+    try:
+        with open(path, encoding="utf-8") as fh:
+            tree = ast.parse(fh.read())
+    except (OSError, SyntaxError, ValueError):
+        return []
+    out: list[str] = []
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            out += [a.name for a in node.names]
+        elif isinstance(node, ast.ImportFrom) and node.module and not node.level:
+            out.append(node.module)
+            out += [f"{node.module}.{a.name}" for a in node.names]
+    return out
+
+
 def reachable(ns: Any) -> set[str]:
     """Names of the modules whose registrations apply when compiling in the namespace
-    ``ns`` (a module or dict): the module itself and everything it imports, transitively,
-    as modules or through objects defined elsewhere."""
+    ``ns`` (a module or dict): the module itself and everything it imports, transitively:
+    through its import statements (so ``import a.b.c`` counts ``a.b.c``), the modules bound
+    in its namespace, and the modules that objects it holds were defined in."""
     import sys
     import types
     todo = [vars(ns) if isinstance(ns, types.ModuleType) else ns]
     seen: set[str] = set()
+
+    def visit(mod: Any) -> None:
+        if mod is None or mod.__name__ in seen:
+            return
+        seen.add(mod.__name__)
+        # not into the library, nor into a package (its attributes include every
+        # submodule imported anywhere, which would defeat the scoping)
+        if not (mod.__name__ == _LIBRARY or mod.__name__.startswith(_LIBRARY + ".")
+                or hasattr(mod, "__path__")):
+            todo.append(vars(mod))
+
     while todo:
         d = todo.pop()
         me = d.get("__name__")
         if me:
             seen.add(me)
+        for name in _imported_names(d):
+            visit(sys.modules.get(name))
         for v in list(d.values()):
             if isinstance(v, types.ModuleType):
-                mod = v
+                visit(v)
             else:
                 fn = getattr(v, "__dict__", {}).get("fn", v)
-                mod = sys.modules.get(getattr(fn, "__module__", None) or "")
-            if mod is None or mod.__name__ in seen:
-                continue
-            seen.add(mod.__name__)
-            # not into the library, nor into a package (its attributes include every
-            # submodule imported anywhere, which would defeat the scoping)
-            if not (mod.__name__ == _LIBRARY or mod.__name__.startswith(_LIBRARY + ".")
-                    or hasattr(mod, "__path__")):
-                todo.append(vars(mod))
+                visit(sys.modules.get(getattr(fn, "__module__", None) or ""))
     return seen
 
 
@@ -133,7 +164,10 @@ def register_resolver(name: str, *, oracle: bool = False) -> Callable[[Callable[
 @dataclass
 class AutoSolver:
     """A solver ``by(auto)`` may try: ``applies(compiler, claim, facts)`` says whether the
-    claim has the shape and type it handles; ``run`` has the signature of a resolver."""
+    claim has the shape and type it handles; ``run(compiler, st, claim, cited, facts)`` has
+    the signature of a resolver. Besides the fact pool it is given, a solver may read the
+    facts in scope (sort invariants among them) from ``compiler.scope_facts``: this attribute
+    is supported API."""
     name: str
     applies: Callable[..., bool]
     run: Callable[..., ProofTerm]
