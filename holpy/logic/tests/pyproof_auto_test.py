@@ -125,5 +125,14 @@ class SizeReportTest(unittest.TestCase):
         self.assertIn("own", cm.report.size_table())
 
 
+class LibraryComparisonTest(unittest.TestCase):
+    def test_size_comparison_against_the_stored_library_proof(self) -> None:
+        from holpy.logic.pyproof import compare_sizes
+        from holpy.logic.pyproof_example import mult_2
+        table = compare_sizes({"mult_2": (mult_2, "mult_2")})
+        row = next(ln for ln in table.splitlines() if ln.startswith("mult_2"))
+        self.assertRegex(row, r"\d+/\d+\s+\d+/\d+\s+\d+\.\d+")
+
+
 if __name__ == "__main__":
     unittest.main()
