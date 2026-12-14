@@ -663,6 +663,8 @@ class _Compiler(_Terms, _Discharge, _Rewriting, _Matching):
                                f"({', '.join(str(f.prop) for f in cited) or 'none'}) is the "
                                f"claim or a ∀ instance of it\n  facts in scope:\n{scope}"
                                + self.order_hint(claim, facts))
+        if self.is_induct_call(lemma_args[0]):
+            return self.by_induct(st, claim, cited, facts, lemma_args[0], where)
         head = self.lemma_name(lemma_args[0])
         if head in RESOLVERS:
             res = RESOLVERS[head]

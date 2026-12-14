@@ -494,3 +494,58 @@ class _Matching:
                            f"show {obligation}\n  state it as a step before the call "
                            f"(assert ..., by(...)) or make it follow from the facts in scope:\n"
                            f"{shown}")
+
+    # -- by(induct(x)) and by(induct(L.rule, x)): the rule applied to premises in scope -----
+    @staticmethod
+    def is_induct_call(e: ast.expr) -> bool:
+        return (isinstance(e, ast.Call) and isinstance(e.func, ast.Name)
+                and e.func.id == "induct")
+
+    def by_induct(self, st: ast.Assert, claim: Term, cited: list[ProofTerm],
+                  facts: list[ProofTerm], call: ast.Call, where: str) -> ProofTerm:
+        """``by(induct(x))`` (the default rule of x's type) or ``by(induct(L.rule, x))``: the
+        claim follows from the rule once each of its premises (the base case, the step ...)
+        is a fact in scope, or provable from them by the bounded premise search. The motive
+        is the claim with ``x`` abstracted. Nothing is guessed: a missing premise is
+        printed."""
+        if call.keywords or len(call.args) not in (1, 2):
+            raise PyProofError(f"{where}\n  induct takes a variable, `induct(x)`, or a rule and "
+                               "a variable, `induct(L.rule, x)`")
+        var_e = call.args[-1]
+        if not (isinstance(var_e, ast.Name) and var_e.id in self.vars):
+            raise PyProofError(f"{where}\n  induct(...) is on a variable of the proof, "
+                               f"`{ast.unparse(var_e)}` is not one")
+        x = self.vars[var_e.id]
+        if not claim.occurs_var(x):
+            raise PyProofError(f"{where}\n  the claim does not mention {x.name!r}")
+        try:
+            if len(call.args) == 2:
+                rule = self.lemma_name(call.args[0])
+                if rule is None or not theory.thy.has_theorem(rule):
+                    raise PyProofError(f"{where}\n  {ast.unparse(call.args[0])} is not a "
+                                       "theorem of the theory")
+            else:
+                rule = default_rule(x.T)
+            prems = induct_cases(rule, x, claim)
+        except InductException as err:
+            raise PyProofError(f"{where}\n  rule does not apply: {err}") from None
+        pool = list(cited) + [f for f in facts if all(f is not c for c in cited)]
+        proved: list[ProofTerm] = []
+        for p in prems:
+            got = self.discharge(p, pool, DEPTH, [])
+            if got is None and theory.thy.has_theorem("add_1_right"):
+                conv = top_conv(try_conv(rewr_conv("add_1_right", sym=True)))  # Suc m as m + 1
+                eq = conv.get_proof_term(p)
+                alt = self.discharge(eq.rhs, pool, DEPTH, [])
+                got = eq.symmetric().equal_elim(alt) if alt is not None else None
+            if got is None:
+                shown = "\n".join(f"    - {f.prop}" for f in pool[-8:]) or "    (none)"
+                raise PyProofError(f"{where}\n  induct({', '.join(ast.unparse(a) for a in call.args)}) "
+                                   f"with the rule {rule} needs the premise\n    {p}\n  which "
+                                   f"is not a fact in scope; state it first (a `for` block gives "
+                                   f"a step case):\n{shown}")
+            proved.append(got)
+        pt = ProofTerm("induct", (rule, x, claim), proved)
+        if pt.prop != claim:
+            raise PyProofError(f"{where}\n  induct proved {pt.prop} instead")
+        return pt
