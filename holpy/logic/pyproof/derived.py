@@ -274,7 +274,8 @@ def build_applied_specialised(info: Analysis, A: Analysis, fn: ast.FunctionDef,
         raise PyProofError(f"{info.filename}:{info.cdef.lineno}: {info.name}.{fn.name}: "
                            f"{info.name} itself was not proved (see its error)")
     Pvals, ptyinst, P = got
-    return _specialise(info, P, A, fn, Pvals, ptyinst)
+    pred = _pred_proof(info, P, A, Pvals, ptyinst, ProofTerm.theorem(info.name))
+    return _specialise(info, A, fn, Pvals, ptyinst, pred, [s.by_name.get(info.name)])
 
 
 def derived_members(info: Analysis) -> list[Member]:

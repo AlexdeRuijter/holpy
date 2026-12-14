@@ -29,9 +29,9 @@ DEPTH = 3
 
 def register_side_condition(*lemmas: str) -> None:
     """Allow the premise search to use these lemmas as rules."""
+    from holpy.logic.pyproof.registries import _record
     for lem in lemmas:
-        if lem not in SIDE_LEMMAS:
-            SIDE_LEMMAS.append(lem)
+        _record(lambda lem=lem: SIDE_LEMMAS.append(lem) if lem not in SIDE_LEMMAS else None)
 
 
 def _ground(t: Term) -> bool:

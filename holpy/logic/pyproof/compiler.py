@@ -58,6 +58,7 @@ class _Compiler(_Terms, _Discharge, _Rewriting):
         self.derive_facts: Any = None  # hook: facts derived from the givens
         self.aliases: dict[str, str] = {}  # python name of an axiom/theorem -> kernel name
         self.uses: list[str] = []  # facts/lemmas the premise search used
+        self.auto_steps: list[tuple[int, str]] = []  # (line, solver) of each by(auto) step
         self.block_names: dict[str, ProofTerm] = {}  # names a block introduced
         self.pre_givens: list[Term] = []  # invariants of sort-typed parameters
 
@@ -462,6 +463,10 @@ class _Compiler(_Terms, _Discharge, _Rewriting):
             near = difflib.get_close_matches(name, names, n=3)
             raise PyProofError(f"{where}\n  unknown lemma {name!r}; nearest: "
                                f"{', '.join(near) or '(none)'}") from None
+        res = session.ACTIVE.by_name.get(name) if session.ACTIVE is not None else None
+        if hasattr(res, "conditional") and name not in self.cited:
+            self.cited[name] = res  # a member of this module (a structure's or an
+            # instance's theorem): conditional if it is, so this theorem is too
         return name
 
     def rewrite_link(self, st: ast.Assert, lhs: Term, rhs: Term, rs: list[ast.expr],

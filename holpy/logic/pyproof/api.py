@@ -103,7 +103,8 @@ def compile_ast(fn: ast.FunctionDef, *, filename: str, keep_going: bool = False,
     cites = list(c.cited)
     rests = [n for n, ct in c.cited.items() if ct.conditional]
     return CompiledTheorem(fn.name, prop, pt, c.steps, c.gaps, c.oracles, c.uses,
-                           [c.vars[a.arg] for a in fn.args.args], cites, rests)
+                           [c.vars[a.arg] for a in fn.args.args], cites, rests,
+                           auto_steps=list(c.auto_steps))
 
 
 def compile_function(fn: Callable[..., Any], *, keep_going: bool = False,
@@ -149,8 +150,10 @@ class LazyTheorem:
                 raise PyProofError(f"{self.__name__}: cyclic citation")
             self._busy = True
             try:
-                self._cache[keep_going] = compile_function(
-                    self.fn, keep_going=keep_going, theory_name=self.theory_name)
+                from holpy.logic.pyproof.registries import reachable, scoped
+                with scoped(reachable(self.fn.__globals__)):
+                    self._cache[keep_going] = compile_function(
+                        self.fn, keep_going=keep_going, theory_name=self.theory_name)
             finally:
                 self._busy = False
         if self.theory_name is not None:

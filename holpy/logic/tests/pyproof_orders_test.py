@@ -50,5 +50,34 @@ class OrdersTest(unittest.TestCase):
                          {"Preorder", "PartialOrder", "PartialOrder_lt", "TotalOrder"})
 
 
+class OpenAxiomTest(unittest.TestCase):
+    """A specialised theorem depends only on the axioms of the structure it comes from."""
+
+    def setUp(self) -> None:
+        old = settings.unicode
+        settings.unicode = False
+        self.addCleanup(setattr, settings, "unicode", old)
+        from holpy.logic.tests import pyproof_fixture_orders_open as open_fixture
+        self.cm = compile_module(open_fixture, theory="nat", name="pp_orders_open")
+
+    def test_status_follows_the_axioms_each_theorem_uses(self) -> None:
+        status = {i.name: i.status for i in self.cm.items if i.name.startswith(("NatLe", "uses"))}
+        self.assertEqual(status["NatLe_total"], "unproved")
+        self.assertEqual(status["NatLe"], "conditional")
+        self.assertEqual(status["NatLe_trans3"], "proved")  # a Preorder theorem: refl, trans only
+        self.assertEqual(status["uses_preorder_theorem"], "proved")
+        self.assertEqual(status["NatLe_uses_pre"], "conditional")  # a TotalOrder theorem
+        self.assertEqual(status["uses_total_order_theorem"], "conditional")
+        self.assertEqual(self.cm["uses_total_order_theorem"].result.rests_on, ["NatLe_uses_pre"])
+
+    def test_kernel_verdict_agrees(self) -> None:
+        verdict = {k: v.status for k, v in self.cm.check().items()}
+        self.assertEqual(verdict["uses_preorder_theorem"], "checked")
+        self.assertEqual(verdict["NatLe_trans3"], "checked")
+        # a proof that contains the sorry of NatLe_total is never reported proved
+        for name in ("NatLe", "NatLe_uses_pre", "uses_total_order_theorem"):
+            self.assertEqual(verdict[name], "assumed", name)
+
+
 if __name__ == "__main__":
     unittest.main()
