@@ -128,16 +128,41 @@ REAL_RING_LAWS = ("real_add_comm", "real_add_assoc", "real_mult_comm", "real_mul
 
 
 def _real_ring(claim: Term) -> ProofTerm:
-    """Real equation by ``semiring_norm``. The normaliser does not collect like terms, so a
-    literal ``2`` is first unfolded to a sum (``2 * a`` becomes ``a + a``, by ``real_mul_2``),
-    which distributivity then spreads out."""
+    """Real equation: subtraction and negation are first written with the coefficient ``-1``
+    (``real_poly_neg2``, ``real_poly_neg1``), both sides are then brought to sums of sorted
+    products by ``semiring_norm``'s normaliser (commutativity, associativity, distributivity),
+    and the two sums, which differ only in numeral coefficients, are equated by
+    ``real_linarith`` with each product as an atom."""
     from holpy.kernel.term import Eq
-    from holpy.logic.conv import Conv, rewr_conv, top_conv
+    from holpy.logic.conv import rewr_conv, top_conv, try_conv
+    from holpy.macros.semiring import Normaliser, _laws
     laws = " ".join(n for n in REAL_RING_LAWS if theory.thy.has_theorem(n))
-    unfold: Conv = top_conv(rewr_conv("real_mul_2"))
-    pl, pr = unfold.get_proof_term(claim.lhs), unfold.get_proof_term(claim.rhs)
-    mid = ProofTerm("semiring_norm", args=(laws, Eq(pl.rhs, pr.rhs)))
-    return pl.transitive(mid).transitive(pr.symmetric())
+    unfold = top_conv(try_conv(rewr_conv("real_poly_neg2")))
+    from holpy.logic.conv import Conv, ConvException
+    from holpy.macros.linarith import is_num
+
+    class NegConv(Conv):  # `-t` to `-1 * t`, but never the numeral `-1` itself
+        def get_proof_term(self, t: Term) -> ProofTerm:
+            if not (t.is_uminus() and not is_num(t)):
+                raise ConvException("not a negation of a non-numeral")
+            return rewr_conv("real_poly_neg1").get_proof_term(t)
+
+    unfold2 = top_conv(try_conv(NegConv()))
+    norm = Normaliser(_laws(laws, []))
+
+    def side(t: Term) -> ProofTerm:
+        p1 = unfold.get_proof_term(t)
+        p2 = unfold2.get_proof_term(p1.rhs)
+        p3 = norm.norm(p2.rhs)
+        return p1.transitive(p2).transitive(p3)
+
+    pl, pr = side(claim.lhs), side(claim.rhs)
+    mid = pl.rhs if pl.rhs == pr.rhs else None
+    if mid is None:
+        eq = ProofTerm("real_linarith", args=Eq(pl.rhs, pr.rhs), prevs=[])
+    else:
+        eq = ProofTerm.reflexive(mid)
+    return pl.transitive(eq).transitive(pr.symmetric())
 
 
 def _resolve_ring(c: _Compiler, st: ast.Assert, claim: Term, cited: list[ProofTerm],
@@ -145,10 +170,10 @@ def _resolve_ring(c: _Compiler, st: ast.Assert, claim: Term, cited: list[ProofTe
     """``by(ring)``: an equation of nat by the ring normaliser ``nat_norm``, of real by
     ``semiring_norm`` with the commutativity, associativity and distributivity laws
     (``REAL_RING_LAWS``, those the theory has). Both bring the two sides to a normal form
-    and expand to primitive steps. For real only the literal ``2`` is unfolded (``2*a`` is
-    ``a + a``); other coefficients are not collected, and such an identity is reported as not
-    closed, not passed on to linarith. Laws inherited from the real theory: ``real_mult_comm``
-    and ``real_add_ldistrib`` have no proof there (axioms of the library)."""
+    and expand to primitive steps. For real, numeral coefficients and subtraction are handled
+    (``3*x``, ``x*2``, ``x - y``); an identity that is false as a polynomial identity is
+    reported as not closed, not passed on to linarith. Laws inherited from the real theory:
+    ``real_mult_comm`` and ``real_add_ldistrib`` have no proof there (axioms of the library)."""
     shown = ast.unparse(st.test)
     if not (claim.is_equals() and _tname(claim) in ("nat", "real")):
         raise PyProofError(f"{c.loc(st)}: by(ring) proves equations of nat or real, not `{shown}`")
@@ -159,9 +184,8 @@ def _resolve_ring(c: _Compiler, st: ast.Assert, claim: Term, cited: list[ProofTe
             pt = _real_ring(claim)
         pt.check(rpt=ProofReport())
     except Exception as err:
-        extra = ("\n  (for real, by(ring) normalises with commutativity, associativity and "
-                 "distributivity and unfolds the literal 2; other coefficients are not "
-                 "collected: write them as sums, or use by(linarith) for linear steps)"
+        extra = ("\n  (for real, by(ring) proves identities of commutative-ring arithmetic with "
+                 "numeral coefficients; the two sides must agree as polynomials)"
                  if _tname(claim) == "real" else "")
         raise PyProofError(f"{c.loc(st)}: by(ring) failed on `{shown}`: "
                            f"{type(err).__name__} {err}{extra}") from None
