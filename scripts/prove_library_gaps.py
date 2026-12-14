@@ -7,9 +7,10 @@ each of them from theorems that precede it in its theory file, checks the export
 exactly as the library loader will (re-parsed, ``no_gaps=True``, no macro evaluated on
 trust) and stores it in the JSON.
 
-The real lemmas about ``max`` and ``min`` are reduced to the order facts of ``real``
-(``real_le_refl``, ``real_le_total``, ``real_le_trans``, ``real_lte_antisym``); those stay
-as they are in ``real.json``.
+The real lemmas are reduced to the ordered-field axioms that ``real.json`` states as
+HOL Light does (``real_add_comm``, ``real_le_total``, ``real_le_trans``,
+``real_le_ladd_imp`` ...) and to the definition of ``<`` as ``¬(y ≤ x)``. Those axioms
+stay as they are: nothing in the file is more basic.
 
 Usage, from the repository root::
 
@@ -257,6 +258,177 @@ def real_greater_min() -> ProofTerm:
                  lambda c: by_rewriting(goal, [ge] + _unfold("min", c), lambda g: _yx_of_not_xy(c)))
 
 
+# --- real: order and arithmetic lemmas derived from the field and order axioms ------------
+#
+# ``real.json`` states the axioms of an ordered field as HOL Light does (``real_add_comm``,
+# ``real_le_total``, ``real_le_ladd_imp`` ...) and defines ``x < y`` as ``¬(y ≤ x)``. The
+# lemmas below follow from those; each proof uses only items that precede the lemma.
+
+
+def _less_def() -> list:
+    return [top_conv(rewr_conv("real_less_def"))]
+
+
+def _cong2(op_pt: ProofTerm, e1: ProofTerm, e2: ProofTerm) -> ProofTerm:
+    return op_pt.combination(e1).combination(e2)
+
+
+def _comm(a: Term, b: Term) -> ProofTerm:
+    return apply_theorem("real_add_comm", inst=_inst(x=a, y=b))
+
+
+def _le_rhs(pt: ProofTerm, eq: ProofTerm) -> ProofTerm:
+    """``a ≤ c`` from ``a ≤ b`` and ``b = c``."""
+    return ProofTerm.reflexive(pt.prop.fun).combination(eq).equal_elim(pt)
+
+
+def _ladd(x: Term, pt: ProofTerm) -> ProofTerm:
+    """``x + y ≤ x + z`` from ``y ≤ z``."""
+    return apply_theorem("real_le_ladd_imp", pt, inst=_inst(x=x))
+
+
+def _radd(pt: ProofTerm, z: Term) -> ProofTerm:
+    """``w + z ≤ x + z`` from ``w ≤ x``."""
+    w, x = pt.prop.arg1, pt.prop.arg
+    step = _ladd(z, pt)  # z + w ≤ z + x
+    return _cong2(ProofTerm.reflexive(step.prop.head), _comm(z, w), _comm(z, x)).equal_elim(step)
+
+
+def _le_add2(a: ProofTerm, b: ProofTerm) -> ProofTerm:
+    """``w + y ≤ x + z`` from ``w ≤ x`` and ``y ≤ z``."""
+    w, z = a.prop.arg1, b.prop.arg
+    return _trans(_ladd(w, b), _radd(a, z))
+
+
+def _antisym(p: ProofTerm, q: ProofTerm) -> ProofTerm:
+    """``a = b`` from ``a ≤ b`` and ``b ≤ a``."""
+    a, b = p.prop.arg1, p.prop.arg
+    return apply_theorem("real_le_antisym", inst=_inst(x=a, y=b)).equal_elim(apply_theorem("conjI", p, q))
+
+
+def _lt_parts(pt: ProofTerm):
+    """``a ≤ b`` and ``¬(a = b)`` from ``a < b``."""
+    both = pt.on_prop(rewr_conv("real_lt_le"))
+    return apply_theorem("conjD1", both), apply_theorem("conjD2", both)
+
+
+def _lt_from(le: ProofTerm, f) -> ProofTerm:
+    """``a < b`` from ``a ≤ b`` and a function deriving ``false`` from ``a = b``."""
+    a, b = le.prop.arg1, le.prop.arg
+    from holpy.kernel.term import Eq
+
+    both = apply_theorem("conjI", le, neg_intro(Eq(a, b), f))
+    return both.on_prop(rewr_conv("real_lt_le", sym=True))
+
+
+def _strict_right(a: ProofTerm, b: ProofTerm, nyz: ProofTerm) -> ProofTerm:
+    """``w + y < x + z`` from ``w ≤ x``, ``y ≤ z`` and ``¬(y = z)``."""
+    w, y, z = a.prop.arg1, b.prop.arg1, b.prop.arg
+    low, high = _ladd(w, b), _radd(a, z)  # w + y ≤ w + z, w + z ≤ x + z
+
+    def contra(e):  # e: w + y = x + z
+        mid = _antisym(low, _le_rhs(high, e.symmetric()))  # w + y = w + z
+        yz = apply_theorem("real_eq_add_lcancel", inst=_inst(x=w, y=y, z=z)).equal_elim(mid)
+        return apply_theorem("negE", nyz, yz)
+
+    return _lt_from(_trans(low, high), contra)
+
+
+def _strict_left(a: ProofTerm, b: ProofTerm, nwx: ProofTerm) -> ProofTerm:
+    """``w + y < x + z`` from ``w ≤ x``, ``y ≤ z`` and ``¬(w = x)``."""
+    w, x, y = a.prop.arg1, a.prop.arg, b.prop.arg1
+    low, high = _radd(a, y), _ladd(x, b)  # w + y ≤ x + y, x + y ≤ x + z
+
+    def contra(e):  # e: w + y = x + z
+        mid = _antisym(low, _le_rhs(high, e.symmetric()))  # w + y = x + y
+        wx = apply_theorem("real_eq_add_rcancel", inst=_inst(x=w, y=x, z=y)).equal_elim(mid)
+        return apply_theorem("negE", nwx, wx)
+
+    return _lt_from(_trans(low, high), contra)
+
+
+def real_lt_le() -> ProofTerm:
+    goal, xy, yx = T("x < y ⟷ x ≤ y ∧ ¬(x = y)"), T("x ≤ y"), T("y ≤ x")
+
+    def prove(g):
+        def fwd(n):  # ¬(y ≤ x)
+            le = disj_elim(_le_total("x", "y"), xy, lambda a: a, lambda b: absurd(n, b, xy))
+            refl_y = apply_theorem("real_le_refl", inst=_inst(x=T("y")))
+            ne = neg_intro(T("x = y"), lambda e: apply_theorem("negE", n, _le_rhs(refl_y, e.symmetric())))
+            return apply_theorem("conjI", le, ne)
+
+        def bwd(h):
+            le, ne = apply_theorem("conjD1", h), apply_theorem("conjD2", h)
+            return neg_intro(yx, lambda b: apply_theorem("negE", ne, _antisym(le, b)))
+
+        return iff(Not(yx), T("x ≤ y ∧ ¬(x = y)"), fwd, bwd)
+
+    return by_rewriting(goal, _less_def(), prove)
+
+
+def real_not_lt() -> ProofTerm:
+    return by_rewriting(T("¬(x < y) ⟷ y ≤ x"), _less_def(),
+                        lambda g: apply_theorem("double_neg", inst=_inst(A=T("y ≤ x"))))
+
+
+def real_not_leq() -> ProofTerm:
+    return by_rewriting(T("¬(x ≤ y) ⟷ x > y"), [top_conv(rewr_conv("greater_def"))] + _less_def(),
+                        lambda g: ProofTerm.reflexive(T("¬(x ≤ y)")))
+
+
+def real_le_add2() -> ProofTerm:
+    return imp(T("w ≤ x"), lambda a: imp(T("y ≤ z"), lambda b: _le_add2(a, b)))
+
+
+def real_lt_add2() -> ProofTerm:
+    def body(a, b):
+        (ale, _), (ble, bne) = _lt_parts(a), _lt_parts(b)
+        return _strict_right(ale, ble, bne)
+
+    return imp(T("w < x"), lambda a: imp(T("y < z"), lambda b: body(a, b)))
+
+
+def real_let_add2() -> ProofTerm:
+    def body(a, b):
+        ble, bne = _lt_parts(b)
+        return _strict_right(a, ble, bne)
+
+    return imp(T("w ≤ x"), lambda a: imp(T("y < z"), lambda b: body(a, b)))
+
+
+def real_lte_add2() -> ProofTerm:
+    def body(a, b):
+        ale, ane = _lt_parts(a)
+        return _strict_left(ale, b, ane)
+
+    return imp(T("w < x"), lambda a: imp(T("y ≤ z"), lambda b: body(a, b)))
+
+
+def _minus() -> list:
+    return [top_conv(rewr_conv("real_minus_def"))]
+
+
+def real_neg_sub() -> ProofTerm:
+    cvs = _minus() + [top_conv(rewr_conv("real_neg_add")), top_conv(rewr_conv("real_neg_neg"))]
+    return by_rewriting(T("-(x - y) = y - x"), cvs, lambda g: _comm(T("-x"), T("y")))
+
+
+def real_sub_lt() -> ProofTerm:
+    cvs = _less_def() + _minus() + [top_conv(rewr_conv("real_le_rneg", sym=True)),
+                                    top_conv(rewr_conv("real_neg_neg"))]
+    return by_rewriting(T("0 < x - y ⟷ y < x"), cvs, lambda g: ProofTerm.reflexive(g.lhs))
+
+
+def real_poly_neg1() -> ProofTerm:
+    cvs = [top_conv(rewr_conv("real_mul_lneg")), top_conv(rewr_conv("real_mul_lid"))]
+    return by_rewriting(T("-x = -1 * x"), cvs, lambda g: ProofTerm.reflexive(g.lhs))
+
+
+def real_poly_neg2() -> ProofTerm:
+    cvs = _minus() + [top_conv(rewr_conv("real_mul_lneg")), top_conv(rewr_conv("real_mul_lid"))]
+    return by_rewriting(T("x - y = x + -1 * y"), cvs, lambda g: ProofTerm.reflexive(g.lhs))
+
+
 TARGETS: Dict[str, Dict[str, Callable[[], ProofTerm]]] = {
     "logic": {
         "de_morgan_thm1": de_morgan_thm1,
@@ -267,6 +439,17 @@ TARGETS: Dict[str, Dict[str, Callable[[], ProofTerm]]] = {
         "imp_disj_eq": imp_disj_eq,
     },
     "real": {
+        "real_lt_le": real_lt_le,
+        "real_lt_add2": real_lt_add2,
+        "real_le_add2": real_le_add2,
+        "real_neg_sub": real_neg_sub,
+        "real_sub_lt": real_sub_lt,
+        "real_not_lt": real_not_lt,
+        "real_poly_neg1": real_poly_neg1,
+        "real_poly_neg2": real_poly_neg2,
+        "real_let_add2": real_let_add2,
+        "real_lte_add2": real_lte_add2,
+        "real_not_leq": real_not_leq,
         "real_le_max": real_le_max,
         "real_min_le": real_min_le,
         "real_max_eq_left": real_max_eq_left,

@@ -606,6 +606,455 @@
                 "hint_rewrite"
             ],
             "name": "real_lt_le",
+            "num_gaps": 0,
+            "proof": [
+                {
+                    "args": "(equals::bool ⇒ bool ⇒ bool)",
+                    "id": "0",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ (equals::bool ⇒ bool ⇒ bool) = equals"
+                },
+                {
+                    "args": "real_less_def",
+                    "id": "1",
+                    "prevs": [],
+                    "rule": "theorem",
+                    "th": ""
+                },
+                {
+                    "args": "{x: x, y: y}",
+                    "id": "2",
+                    "prevs": [
+                        "1"
+                    ],
+                    "rule": "substitution",
+                    "th": "⊢ x < y ⟷ ¬(y ≤ x)"
+                },
+                {
+                    "args": "",
+                    "id": "3",
+                    "prevs": [
+                        "0",
+                        "2"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ (equals (x < y)) = (equals (¬(y ≤ x)))"
+                },
+                {
+                    "args": "conj",
+                    "id": "4",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ conj = conj"
+                },
+                {
+                    "args": "(less_eq::real ⇒ real ⇒ bool)",
+                    "id": "5",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ (less_eq::real ⇒ real ⇒ bool) = less_eq"
+                },
+                {
+                    "args": "x",
+                    "id": "6",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ x = x"
+                },
+                {
+                    "args": "",
+                    "id": "7",
+                    "prevs": [
+                        "5",
+                        "6"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ less_eq x = (less_eq x)"
+                },
+                {
+                    "args": "y",
+                    "id": "8",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ y = y"
+                },
+                {
+                    "args": "",
+                    "id": "9",
+                    "prevs": [
+                        "7",
+                        "8"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ x ≤ y ⟷ x ≤ y"
+                },
+                {
+                    "args": "",
+                    "id": "10",
+                    "prevs": [
+                        "4",
+                        "9"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ (conj (x ≤ y)) = (conj (x ≤ y))"
+                },
+                {
+                    "args": "neg",
+                    "id": "11",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ neg = neg"
+                },
+                {
+                    "args": "(equals::real ⇒ real ⇒ bool)",
+                    "id": "12",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ (equals::real ⇒ real ⇒ bool) = equals"
+                },
+                {
+                    "args": "",
+                    "id": "13",
+                    "prevs": [
+                        "12",
+                        "6"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ equals x = (equals x)"
+                },
+                {
+                    "args": "",
+                    "id": "14",
+                    "prevs": [
+                        "13",
+                        "8"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ x = y ⟷ x = y"
+                },
+                {
+                    "args": "",
+                    "id": "15",
+                    "prevs": [
+                        "11",
+                        "14"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ ¬(x = y) ⟷ ¬(x = y)"
+                },
+                {
+                    "args": "",
+                    "id": "16",
+                    "prevs": [
+                        "10",
+                        "15"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ x ≤ y ∧ ¬(x = y) ⟷ x ≤ y ∧ ¬(x = y)"
+                },
+                {
+                    "args": "",
+                    "id": "17",
+                    "prevs": [
+                        "3",
+                        "16"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ (x < y ⟷ x ≤ y ∧ ¬(x = y)) ⟷ ¬(y ≤ x) ⟷ x ≤ y ∧ ¬(x = y)"
+                },
+                {
+                    "args": "",
+                    "id": "18",
+                    "prevs": [
+                        "17"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ (¬(y ≤ x) ⟷ x ≤ y ∧ ¬(x = y)) ⟷ x < y ⟷ x ≤ y ∧ ¬(x = y)"
+                },
+                {
+                    "args": "real_le_total, {x: x, y: y}",
+                    "id": "19",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ x ≤ y ∨ y ≤ x"
+                },
+                {
+                    "args": "x ≤ y",
+                    "id": "20",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "x ≤ y ⊢ x ≤ y"
+                },
+                {
+                    "args": "x ≤ y",
+                    "id": "21",
+                    "prevs": [
+                        "20"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ x ≤ y ⟶ x ≤ y"
+                },
+                {
+                    "args": "¬(y ≤ x)",
+                    "id": "22",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "¬(y ≤ x) ⊢ ¬(y ≤ x)"
+                },
+                {
+                    "args": "y ≤ x",
+                    "id": "23",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "y ≤ x ⊢ y ≤ x"
+                },
+                {
+                    "args": "negE",
+                    "id": "24",
+                    "prevs": [
+                        "22",
+                        "23"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬(y ≤ x), y ≤ x ⊢ false"
+                },
+                {
+                    "args": "falseE, {A: x ≤ y}",
+                    "id": "25",
+                    "prevs": [
+                        "24"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(y ≤ x), y ≤ x ⊢ x ≤ y"
+                },
+                {
+                    "args": "y ≤ x",
+                    "id": "26",
+                    "prevs": [
+                        "25"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(y ≤ x) ⊢ y ≤ x ⟶ x ≤ y"
+                },
+                {
+                    "args": "disjE, {A: x ≤ y, B: y ≤ x, C: x ≤ y}",
+                    "id": "27",
+                    "prevs": [
+                        "19",
+                        "21",
+                        "26"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(y ≤ x) ⊢ x ≤ y"
+                },
+                {
+                    "args": "less_eq y",
+                    "id": "28",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ less_eq y = (less_eq y)"
+                },
+                {
+                    "args": "x = y",
+                    "id": "29",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "x = y ⊢ x = y"
+                },
+                {
+                    "args": "",
+                    "id": "30",
+                    "prevs": [
+                        "29"
+                    ],
+                    "rule": "symmetric",
+                    "th": "x = y ⊢ y = x"
+                },
+                {
+                    "args": "",
+                    "id": "31",
+                    "prevs": [
+                        "28",
+                        "30"
+                    ],
+                    "rule": "combination",
+                    "th": "x = y ⊢ y ≤ y ⟷ y ≤ x"
+                },
+                {
+                    "args": "real_le_refl, {x: y}",
+                    "id": "32",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ y ≤ y"
+                },
+                {
+                    "args": "",
+                    "id": "33",
+                    "prevs": [
+                        "31",
+                        "32"
+                    ],
+                    "rule": "equal_elim",
+                    "th": "x = y ⊢ y ≤ x"
+                },
+                {
+                    "args": "negE",
+                    "id": "34",
+                    "prevs": [
+                        "22",
+                        "33"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬(y ≤ x), x = y ⊢ false"
+                },
+                {
+                    "args": "x = y",
+                    "id": "35",
+                    "prevs": [
+                        "34"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(y ≤ x) ⊢ x = y ⟶ false"
+                },
+                {
+                    "args": "negI",
+                    "id": "36",
+                    "prevs": [
+                        "35"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬(y ≤ x) ⊢ ¬(x = y)"
+                },
+                {
+                    "args": "conjI",
+                    "id": "37",
+                    "prevs": [
+                        "27",
+                        "36"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬(y ≤ x) ⊢ x ≤ y ∧ ¬(x = y)"
+                },
+                {
+                    "args": "¬(y ≤ x)",
+                    "id": "38",
+                    "prevs": [
+                        "37"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ ¬(y ≤ x) ⟶ x ≤ y ∧ ¬(x = y)"
+                },
+                {
+                    "args": "x ≤ y ∧ ¬(x = y)",
+                    "id": "39",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "x ≤ y ∧ ¬(x = y) ⊢ x ≤ y ∧ ¬(x = y)"
+                },
+                {
+                    "args": "conjD2",
+                    "id": "40",
+                    "prevs": [
+                        "39"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "x ≤ y ∧ ¬(x = y) ⊢ ¬(x = y)"
+                },
+                {
+                    "args": "real_le_antisym, {x: x, y: y}",
+                    "id": "41",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ x ≤ y ∧ y ≤ x ⟷ x = y"
+                },
+                {
+                    "args": "conjD1",
+                    "id": "42",
+                    "prevs": [
+                        "39"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "x ≤ y ∧ ¬(x = y) ⊢ x ≤ y"
+                },
+                {
+                    "args": "conjI",
+                    "id": "43",
+                    "prevs": [
+                        "42",
+                        "23"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "x ≤ y ∧ ¬(x = y), y ≤ x ⊢ x ≤ y ∧ y ≤ x"
+                },
+                {
+                    "args": "",
+                    "id": "44",
+                    "prevs": [
+                        "41",
+                        "43"
+                    ],
+                    "rule": "equal_elim",
+                    "th": "x ≤ y ∧ ¬(x = y), y ≤ x ⊢ x = y"
+                },
+                {
+                    "args": "negE",
+                    "id": "45",
+                    "prevs": [
+                        "40",
+                        "44"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "x ≤ y ∧ ¬(x = y), y ≤ x ⊢ false"
+                },
+                {
+                    "args": "y ≤ x",
+                    "id": "46",
+                    "prevs": [
+                        "45"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "x ≤ y ∧ ¬(x = y) ⊢ y ≤ x ⟶ false"
+                },
+                {
+                    "args": "negI",
+                    "id": "47",
+                    "prevs": [
+                        "46"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "x ≤ y ∧ ¬(x = y) ⊢ ¬(y ≤ x)"
+                },
+                {
+                    "args": "x ≤ y ∧ ¬(x = y)",
+                    "id": "48",
+                    "prevs": [
+                        "47"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ x ≤ y ∧ ¬(x = y) ⟶ ¬(y ≤ x)"
+                },
+                {
+                    "args": "iffI",
+                    "id": "49",
+                    "prevs": [
+                        "38",
+                        "48"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "⊢ ¬(y ≤ x) ⟷ x ≤ y ∧ ¬(x = y)"
+                },
+                {
+                    "args": "",
+                    "id": "50",
+                    "prevs": [
+                        "18",
+                        "49"
+                    ],
+                    "rule": "equal_elim",
+                    "th": "⊢ x < y ⟷ x ≤ y ∧ ¬(x = y)"
+                }
+            ],
             "prop": "x < y ⟷ x ≤ y ∧ ¬(x = y)",
             "ty": "thm",
             "vars": {
@@ -1491,52 +1940,343 @@
             "num_gaps": 0,
             "proof": [
                 {
-                    "args": "w < x",
+                    "args": "real_lt_le",
                     "id": "0",
                     "prevs": [],
-                    "rule": "assume",
-                    "th": "w < x ⊢ w < x"
+                    "rule": "theorem",
+                    "th": ""
+                },
+                {
+                    "args": "{x: w + y, y: x + z}",
+                    "id": "1",
+                    "prevs": [
+                        "0"
+                    ],
+                    "rule": "substitution",
+                    "th": "⊢ w + y < x + z ⟷ w + y ≤ x + z ∧ ¬(w + y = x + z)"
+                },
+                {
+                    "args": "",
+                    "id": "2",
+                    "prevs": [
+                        "1"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ w + y ≤ x + z ∧ ¬(w + y = x + z) ⟷ w + y < x + z"
+                },
+                {
+                    "args": "{x: y, y: z}",
+                    "id": "3",
+                    "prevs": [
+                        "0"
+                    ],
+                    "rule": "substitution",
+                    "th": "⊢ y < z ⟷ y ≤ z ∧ ¬(y = z)"
                 },
                 {
                     "args": "y < z",
-                    "id": "1",
+                    "id": "4",
                     "prevs": [],
                     "rule": "assume",
                     "th": "y < z ⊢ y < z"
                 },
                 {
-                    "args": "w + y < x + z",
-                    "id": "2",
+                    "args": "",
+                    "id": "5",
                     "prevs": [
-                        "1",
-                        "0"
+                        "3",
+                        "4"
                     ],
-                    "rule": "z3",
-                    "th": "w < x, y < z ⊢ w + y < x + z"
+                    "rule": "equal_elim",
+                    "th": "y < z ⊢ y ≤ z ∧ ¬(y = z)"
+                },
+                {
+                    "args": "conjD1",
+                    "id": "6",
+                    "prevs": [
+                        "5"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "y < z ⊢ y ≤ z"
+                },
+                {
+                    "args": "real_le_ladd_imp, {x: w, y: y, z: z}",
+                    "id": "7",
+                    "prevs": [
+                        "6"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "y < z ⊢ w + y ≤ w + z"
+                },
+                {
+                    "args": "(less_eq::real ⇒ real ⇒ bool)",
+                    "id": "8",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ (less_eq::real ⇒ real ⇒ bool) = less_eq"
+                },
+                {
+                    "args": "real_add_comm, {x: z, y: w}",
+                    "id": "9",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ z + w = w + z"
                 },
                 {
                     "args": "",
-                    "id": "3",
+                    "id": "10",
                     "prevs": [
-                        "0",
-                        "1",
-                        "2"
+                        "8",
+                        "9"
                     ],
-                    "rule": "intros",
+                    "rule": "combination",
+                    "th": "⊢ less_eq (z + w) = (less_eq (w + z))"
+                },
+                {
+                    "args": "real_add_comm, {x: z, y: x}",
+                    "id": "11",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ z + x = x + z"
+                },
+                {
+                    "args": "",
+                    "id": "12",
+                    "prevs": [
+                        "10",
+                        "11"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ z + w ≤ z + x ⟷ w + z ≤ x + z"
+                },
+                {
+                    "args": "{x: w, y: x}",
+                    "id": "13",
+                    "prevs": [
+                        "0"
+                    ],
+                    "rule": "substitution",
+                    "th": "⊢ w < x ⟷ w ≤ x ∧ ¬(w = x)"
+                },
+                {
+                    "args": "w < x",
+                    "id": "14",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "w < x ⊢ w < x"
+                },
+                {
+                    "args": "",
+                    "id": "15",
+                    "prevs": [
+                        "13",
+                        "14"
+                    ],
+                    "rule": "equal_elim",
+                    "th": "w < x ⊢ w ≤ x ∧ ¬(w = x)"
+                },
+                {
+                    "args": "conjD1",
+                    "id": "16",
+                    "prevs": [
+                        "15"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "w < x ⊢ w ≤ x"
+                },
+                {
+                    "args": "real_le_ladd_imp, {x: z, y: w, z: x}",
+                    "id": "17",
+                    "prevs": [
+                        "16"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "w < x ⊢ z + w ≤ z + x"
+                },
+                {
+                    "args": "",
+                    "id": "18",
+                    "prevs": [
+                        "12",
+                        "17"
+                    ],
+                    "rule": "equal_elim",
+                    "th": "w < x ⊢ w + z ≤ x + z"
+                },
+                {
+                    "args": "real_le_trans",
+                    "id": "19",
+                    "prevs": [
+                        "7",
+                        "18"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "y < z, w < x ⊢ w + y ≤ x + z"
+                },
+                {
+                    "args": "conjD2",
+                    "id": "20",
+                    "prevs": [
+                        "5"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "y < z ⊢ ¬(y = z)"
+                },
+                {
+                    "args": "real_eq_add_lcancel, {x: w, y: y, z: z}",
+                    "id": "21",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ w + y = w + z ⟷ y = z"
+                },
+                {
+                    "args": "real_le_antisym, {x: w + y, y: w + z}",
+                    "id": "22",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ w + y ≤ w + z ∧ w + z ≤ w + y ⟷ w + y = w + z"
+                },
+                {
+                    "args": "less_eq (w + z)",
+                    "id": "23",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ less_eq (w + z) = (less_eq (w + z))"
+                },
+                {
+                    "args": "w + y = x + z",
+                    "id": "24",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "w + y = x + z ⊢ w + y = x + z"
+                },
+                {
+                    "args": "",
+                    "id": "25",
+                    "prevs": [
+                        "24"
+                    ],
+                    "rule": "symmetric",
+                    "th": "w + y = x + z ⊢ x + z = w + y"
+                },
+                {
+                    "args": "",
+                    "id": "26",
+                    "prevs": [
+                        "23",
+                        "25"
+                    ],
+                    "rule": "combination",
+                    "th": "w + y = x + z ⊢ w + z ≤ x + z ⟷ w + z ≤ w + y"
+                },
+                {
+                    "args": "",
+                    "id": "27",
+                    "prevs": [
+                        "26",
+                        "18"
+                    ],
+                    "rule": "equal_elim",
+                    "th": "w + y = x + z, w < x ⊢ w + z ≤ w + y"
+                },
+                {
+                    "args": "conjI",
+                    "id": "28",
+                    "prevs": [
+                        "7",
+                        "27"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "y < z, w + y = x + z, w < x ⊢ w + y ≤ w + z ∧ w + z ≤ w + y"
+                },
+                {
+                    "args": "",
+                    "id": "29",
+                    "prevs": [
+                        "22",
+                        "28"
+                    ],
+                    "rule": "equal_elim",
+                    "th": "y < z, w + y = x + z, w < x ⊢ w + y = w + z"
+                },
+                {
+                    "args": "",
+                    "id": "30",
+                    "prevs": [
+                        "21",
+                        "29"
+                    ],
+                    "rule": "equal_elim",
+                    "th": "y < z, w + y = x + z, w < x ⊢ y = z"
+                },
+                {
+                    "args": "negE",
+                    "id": "31",
+                    "prevs": [
+                        "20",
+                        "30"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "y < z, w + y = x + z, w < x ⊢ false"
+                },
+                {
+                    "args": "w + y = x + z",
+                    "id": "32",
+                    "prevs": [
+                        "31"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "y < z, w < x ⊢ w + y = x + z ⟶ false"
+                },
+                {
+                    "args": "negI",
+                    "id": "33",
+                    "prevs": [
+                        "32"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "y < z, w < x ⊢ ¬(w + y = x + z)"
+                },
+                {
+                    "args": "conjI",
+                    "id": "34",
+                    "prevs": [
+                        "19",
+                        "33"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "y < z, w < x ⊢ w + y ≤ x + z ∧ ¬(w + y = x + z)"
+                },
+                {
+                    "args": "",
+                    "id": "35",
+                    "prevs": [
+                        "2",
+                        "34"
+                    ],
+                    "rule": "equal_elim",
+                    "th": "y < z, w < x ⊢ w + y < x + z"
+                },
+                {
+                    "args": "y < z",
+                    "id": "36",
+                    "prevs": [
+                        "35"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "w < x ⊢ y < z ⟶ w + y < x + z"
+                },
+                {
+                    "args": "w < x",
+                    "id": "37",
+                    "prevs": [
+                        "36"
+                    ],
+                    "rule": "implies_intr",
                     "th": "⊢ w < x ⟶ y < z ⟶ w + y < x + z"
                 }
             ],
             "prop": "w < x ⟶ y < z ⟶ w + y < x + z",
-            "steps": [
-                {
-                    "fact_ids": [
-                        "1",
-                        "0"
-                    ],
-                    "goal_id": "2",
-                    "method_name": "z3"
-                }
-            ],
             "ty": "thm",
             "vars": {
                 "w": "real",
@@ -1554,52 +2294,118 @@
             "num_gaps": 0,
             "proof": [
                 {
-                    "args": "w ≤ x",
-                    "id": "0",
-                    "prevs": [],
-                    "rule": "assume",
-                    "th": "w ≤ x ⊢ w ≤ x"
-                },
-                {
                     "args": "y ≤ z",
-                    "id": "1",
+                    "id": "0",
                     "prevs": [],
                     "rule": "assume",
                     "th": "y ≤ z ⊢ y ≤ z"
                 },
                 {
-                    "args": "w + y ≤ x + z",
-                    "id": "2",
+                    "args": "real_le_ladd_imp, {x: w, y: y, z: z}",
+                    "id": "1",
                     "prevs": [
-                        "0",
-                        "1"
+                        "0"
                     ],
-                    "rule": "z3",
-                    "th": "w ≤ x, y ≤ z ⊢ w + y ≤ x + z"
+                    "rule": "apply_theorem_for",
+                    "th": "y ≤ z ⊢ w + y ≤ w + z"
+                },
+                {
+                    "args": "(less_eq::real ⇒ real ⇒ bool)",
+                    "id": "2",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ (less_eq::real ⇒ real ⇒ bool) = less_eq"
+                },
+                {
+                    "args": "real_add_comm, {x: z, y: w}",
+                    "id": "3",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ z + w = w + z"
                 },
                 {
                     "args": "",
-                    "id": "3",
+                    "id": "4",
                     "prevs": [
-                        "0",
-                        "1",
-                        "2"
+                        "2",
+                        "3"
                     ],
-                    "rule": "intros",
+                    "rule": "combination",
+                    "th": "⊢ less_eq (z + w) = (less_eq (w + z))"
+                },
+                {
+                    "args": "real_add_comm, {x: z, y: x}",
+                    "id": "5",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ z + x = x + z"
+                },
+                {
+                    "args": "",
+                    "id": "6",
+                    "prevs": [
+                        "4",
+                        "5"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ z + w ≤ z + x ⟷ w + z ≤ x + z"
+                },
+                {
+                    "args": "w ≤ x",
+                    "id": "7",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "w ≤ x ⊢ w ≤ x"
+                },
+                {
+                    "args": "real_le_ladd_imp, {x: z, y: w, z: x}",
+                    "id": "8",
+                    "prevs": [
+                        "7"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "w ≤ x ⊢ z + w ≤ z + x"
+                },
+                {
+                    "args": "",
+                    "id": "9",
+                    "prevs": [
+                        "6",
+                        "8"
+                    ],
+                    "rule": "equal_elim",
+                    "th": "w ≤ x ⊢ w + z ≤ x + z"
+                },
+                {
+                    "args": "real_le_trans",
+                    "id": "10",
+                    "prevs": [
+                        "1",
+                        "9"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "y ≤ z, w ≤ x ⊢ w + y ≤ x + z"
+                },
+                {
+                    "args": "y ≤ z",
+                    "id": "11",
+                    "prevs": [
+                        "10"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "w ≤ x ⊢ y ≤ z ⟶ w + y ≤ x + z"
+                },
+                {
+                    "args": "w ≤ x",
+                    "id": "12",
+                    "prevs": [
+                        "11"
+                    ],
+                    "rule": "implies_intr",
                     "th": "⊢ w ≤ x ⟶ y ≤ z ⟶ w + y ≤ x + z"
                 }
             ],
             "prop": "w ≤ x ⟶ y ≤ z ⟶ w + y ≤ x + z",
-            "steps": [
-                {
-                    "fact_ids": [
-                        "0",
-                        "1"
-                    ],
-                    "goal_id": "2",
-                    "method_name": "z3"
-                }
-            ],
             "ty": "thm",
             "vars": {
                 "w": "real",
@@ -5452,70 +6258,268 @@
                 "hint_rewrite"
             ],
             "name": "real_neg_sub",
-            "num_gaps": 1,
+            "num_gaps": 0,
             "proof": [
                 {
-                    "args": "",
+                    "args": "(equals::real ⇒ real ⇒ bool)",
                     "id": "0",
                     "prevs": [],
-                    "rule": "sorry",
-                    "th": "⊢ -x + y = y + -x"
+                    "rule": "reflexive",
+                    "th": "⊢ (equals::real ⇒ real ⇒ bool) = equals"
                 },
                 {
-                    "args": "real_neg_neg, -x + --y = y + -x",
+                    "args": "(uminus::real ⇒ real)",
                     "id": "1",
-                    "prevs": [
-                        "0"
-                    ],
-                    "rule": "rewrite_goal",
-                    "th": "⊢ -x + --y = y + -x"
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ (uminus::real ⇒ real) = uminus"
                 },
                 {
-                    "args": "real_neg_add, -(x + -y) = y + -x",
+                    "args": "real_minus_def",
                     "id": "2",
-                    "prevs": [
-                        "1"
-                    ],
-                    "rule": "rewrite_goal",
-                    "th": "⊢ -(x + -y) = y + -x"
+                    "prevs": [],
+                    "rule": "theorem",
+                    "th": ""
                 },
                 {
-                    "args": "real_minus_def, -(x - y) = y - x",
+                    "args": "{x: x, y: y}",
                     "id": "3",
                     "prevs": [
                         "2"
                     ],
-                    "rule": "rewrite_goal",
-                    "th": "⊢ -(x - y) = y - x"
+                    "rule": "substitution",
+                    "th": "⊢ x - y = x + -y"
                 },
                 {
                     "args": "",
                     "id": "4",
                     "prevs": [
+                        "1",
                         "3"
                     ],
-                    "rule": "intros",
+                    "rule": "combination",
+                    "th": "⊢ -(x - y) = -(x + -y)"
+                },
+                {
+                    "args": "",
+                    "id": "5",
+                    "prevs": [
+                        "0",
+                        "4"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ equals (-(x - y)) = (equals (-(x + -y)))"
+                },
+                {
+                    "args": "{x: y, y: x}",
+                    "id": "6",
+                    "prevs": [
+                        "2"
+                    ],
+                    "rule": "substitution",
+                    "th": "⊢ y - x = y + -x"
+                },
+                {
+                    "args": "",
+                    "id": "7",
+                    "prevs": [
+                        "5",
+                        "6"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ -(x - y) = y - x ⟷ -(x + -y) = y + -x"
+                },
+                {
+                    "args": "real_neg_add",
+                    "id": "8",
+                    "prevs": [],
+                    "rule": "theorem",
+                    "th": ""
+                },
+                {
+                    "args": "{x: x, y: -y}",
+                    "id": "9",
+                    "prevs": [
+                        "8"
+                    ],
+                    "rule": "substitution",
+                    "th": "⊢ -(x + -y) = -x + --y"
+                },
+                {
+                    "args": "",
+                    "id": "10",
+                    "prevs": [
+                        "0",
+                        "9"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ equals (-(x + -y)) = (equals (-x + --y))"
+                },
+                {
+                    "args": "(plus::real ⇒ real ⇒ real)",
+                    "id": "11",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ (plus::real ⇒ real ⇒ real) = plus"
+                },
+                {
+                    "args": "y",
+                    "id": "12",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ y = y"
+                },
+                {
+                    "args": "",
+                    "id": "13",
+                    "prevs": [
+                        "11",
+                        "12"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ plus y = plus y"
+                },
+                {
+                    "args": "x",
+                    "id": "14",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ x = x"
+                },
+                {
+                    "args": "",
+                    "id": "15",
+                    "prevs": [
+                        "1",
+                        "14"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ -x = -x"
+                },
+                {
+                    "args": "",
+                    "id": "16",
+                    "prevs": [
+                        "13",
+                        "15"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ y + -x = y + -x"
+                },
+                {
+                    "args": "",
+                    "id": "17",
+                    "prevs": [
+                        "10",
+                        "16"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ -(x + -y) = y + -x ⟷ -x + --y = y + -x"
+                },
+                {
+                    "args": "",
+                    "id": "18",
+                    "prevs": [
+                        "7",
+                        "17"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ -(x - y) = y - x ⟷ -x + --y = y + -x"
+                },
+                {
+                    "args": "",
+                    "id": "19",
+                    "prevs": [
+                        "11",
+                        "15"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ plus (-x) = plus (-x)"
+                },
+                {
+                    "args": "real_neg_neg",
+                    "id": "20",
+                    "prevs": [],
+                    "rule": "theorem",
+                    "th": ""
+                },
+                {
+                    "args": "{x: y}",
+                    "id": "21",
+                    "prevs": [
+                        "20"
+                    ],
+                    "rule": "substitution",
+                    "th": "⊢ --y = y"
+                },
+                {
+                    "args": "",
+                    "id": "22",
+                    "prevs": [
+                        "19",
+                        "21"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ -x + --y = -x + y"
+                },
+                {
+                    "args": "",
+                    "id": "23",
+                    "prevs": [
+                        "0",
+                        "22"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ equals (-x + --y) = (equals (-x + y))"
+                },
+                {
+                    "args": "",
+                    "id": "24",
+                    "prevs": [
+                        "23",
+                        "16"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ -x + --y = y + -x ⟷ -x + y = y + -x"
+                },
+                {
+                    "args": "",
+                    "id": "25",
+                    "prevs": [
+                        "18",
+                        "24"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ -(x - y) = y - x ⟷ -x + y = y + -x"
+                },
+                {
+                    "args": "",
+                    "id": "26",
+                    "prevs": [
+                        "25"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ -x + y = y + -x ⟷ -(x - y) = y - x"
+                },
+                {
+                    "args": "real_add_comm, {x: -x, y: y}",
+                    "id": "27",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ -x + y = y + -x"
+                },
+                {
+                    "args": "",
+                    "id": "28",
+                    "prevs": [
+                        "26",
+                        "27"
+                    ],
+                    "rule": "equal_elim",
                     "th": "⊢ -(x - y) = y - x"
                 }
             ],
             "prop": "-(x - y) = y - x",
-            "steps": [
-                {
-                    "goal_id": "0",
-                    "method_name": "rewrite_goal",
-                    "theorem": "real_minus_def"
-                },
-                {
-                    "goal_id": "0",
-                    "method_name": "rewrite_goal",
-                    "theorem": "real_neg_add"
-                },
-                {
-                    "goal_id": "0",
-                    "method_name": "rewrite_goal",
-                    "theorem": "real_neg_neg"
-                }
-            ],
             "ty": "thm",
             "vars": {
                 "x": "real",
@@ -5539,90 +6543,353 @@
                 "hint_rewrite"
             ],
             "name": "real_sub_lt",
-            "num_gaps": 1,
+            "num_gaps": 0,
             "proof": [
                 {
-                    "args": "real_neg_sub, x - y = -(y - x)",
+                    "args": "(equals::bool ⇒ bool ⇒ bool)",
                     "id": "0",
                     "prevs": [],
-                    "rule": "rewrite_goal",
-                    "th": "⊢ x - y = -(y - x)"
+                    "rule": "reflexive",
+                    "th": "⊢ (equals::bool ⇒ bool ⇒ bool) = equals"
                 },
                 {
-                    "args": "",
+                    "args": "real_less_def",
                     "id": "1",
                     "prevs": [],
-                    "rule": "sorry",
-                    "th": "⊢ ¬(0 ≤ y - x + 0) ⟷ ¬(x ≤ y)"
+                    "rule": "theorem",
+                    "th": ""
                 },
                 {
-                    "args": "real_le_lneg, ¬(-(y - x) ≤ 0) ⟷ ¬(x ≤ y)",
+                    "args": "{x: (0::real), y: x - y}",
                     "id": "2",
                     "prevs": [
                         "1"
                     ],
-                    "rule": "rewrite_goal",
-                    "th": "⊢ ¬(-(y - x) ≤ 0) ⟷ ¬(x ≤ y)"
+                    "rule": "substitution",
+                    "th": "⊢ 0 < x - y ⟷ ¬(x - y ≤ 0)"
                 },
                 {
-                    "args": "¬(x - y ≤ 0) ⟷ ¬(x ≤ y)",
+                    "args": "",
                     "id": "3",
                     "prevs": [
                         "0",
                         "2"
                     ],
-                    "rule": "rewrite_goal_with_prev",
-                    "th": "⊢ ¬(x - y ≤ 0) ⟷ ¬(x ≤ y)"
+                    "rule": "combination",
+                    "th": "⊢ (equals (0 < x - y)) = (equals (¬(x - y ≤ 0)))"
                 },
                 {
-                    "args": "real_less_def, 0 < x - y ⟷ y < x",
+                    "args": "{x: y, y: x}",
                     "id": "4",
                     "prevs": [
-                        "3"
+                        "1"
                     ],
-                    "rule": "rewrite_goal",
-                    "th": "⊢ 0 < x - y ⟷ y < x"
+                    "rule": "substitution",
+                    "th": "⊢ y < x ⟷ ¬(x ≤ y)"
                 },
                 {
                     "args": "",
                     "id": "5",
                     "prevs": [
+                        "3",
                         "4"
                     ],
-                    "rule": "intros",
+                    "rule": "combination",
+                    "th": "⊢ (0 < x - y ⟷ y < x) ⟷ ¬(x - y ≤ 0) ⟷ ¬(x ≤ y)"
+                },
+                {
+                    "args": "neg",
+                    "id": "6",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ neg = neg"
+                },
+                {
+                    "args": "(less_eq::real ⇒ real ⇒ bool)",
+                    "id": "7",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ (less_eq::real ⇒ real ⇒ bool) = less_eq"
+                },
+                {
+                    "args": "real_minus_def",
+                    "id": "8",
+                    "prevs": [],
+                    "rule": "theorem",
+                    "th": ""
+                },
+                {
+                    "args": "{x: x, y: y}",
+                    "id": "9",
+                    "prevs": [
+                        "8"
+                    ],
+                    "rule": "substitution",
+                    "th": "⊢ x - y = x + -y"
+                },
+                {
+                    "args": "",
+                    "id": "10",
+                    "prevs": [
+                        "7",
+                        "9"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ less_eq (x - y) = (less_eq (x + -y))"
+                },
+                {
+                    "args": "(0::real)",
+                    "id": "11",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ (0::real) = 0"
+                },
+                {
+                    "args": "",
+                    "id": "12",
+                    "prevs": [
+                        "10",
+                        "11"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ x - y ≤ 0 ⟷ x + -y ≤ 0"
+                },
+                {
+                    "args": "",
+                    "id": "13",
+                    "prevs": [
+                        "6",
+                        "12"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ ¬(x - y ≤ 0) ⟷ ¬(x + -y ≤ 0)"
+                },
+                {
+                    "args": "",
+                    "id": "14",
+                    "prevs": [
+                        "0",
+                        "13"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ (equals (¬(x - y ≤ 0))) = (equals (¬(x + -y ≤ 0)))"
+                },
+                {
+                    "args": "x",
+                    "id": "15",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ x = x"
+                },
+                {
+                    "args": "",
+                    "id": "16",
+                    "prevs": [
+                        "7",
+                        "15"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ less_eq x = (less_eq x)"
+                },
+                {
+                    "args": "y",
+                    "id": "17",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ y = y"
+                },
+                {
+                    "args": "",
+                    "id": "18",
+                    "prevs": [
+                        "16",
+                        "17"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ x ≤ y ⟷ x ≤ y"
+                },
+                {
+                    "args": "",
+                    "id": "19",
+                    "prevs": [
+                        "6",
+                        "18"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ ¬(x ≤ y) ⟷ ¬(x ≤ y)"
+                },
+                {
+                    "args": "",
+                    "id": "20",
+                    "prevs": [
+                        "14",
+                        "19"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ (¬(x - y ≤ 0) ⟷ ¬(x ≤ y)) ⟷ ¬(x + -y ≤ 0) ⟷ ¬(x ≤ y)"
+                },
+                {
+                    "args": "",
+                    "id": "21",
+                    "prevs": [
+                        "5",
+                        "20"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ (0 < x - y ⟷ y < x) ⟷ ¬(x + -y ≤ 0) ⟷ ¬(x ≤ y)"
+                },
+                {
+                    "args": "real_le_rneg",
+                    "id": "22",
+                    "prevs": [],
+                    "rule": "theorem",
+                    "th": ""
+                },
+                {
+                    "args": "{x: x, y: -y}",
+                    "id": "23",
+                    "prevs": [
+                        "22"
+                    ],
+                    "rule": "substitution",
+                    "th": "⊢ x ≤ --y ⟷ x + -y ≤ 0"
+                },
+                {
+                    "args": "",
+                    "id": "24",
+                    "prevs": [
+                        "23"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ x + -y ≤ 0 ⟷ x ≤ --y"
+                },
+                {
+                    "args": "",
+                    "id": "25",
+                    "prevs": [
+                        "6",
+                        "24"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ ¬(x + -y ≤ 0) ⟷ ¬(x ≤ --y)"
+                },
+                {
+                    "args": "",
+                    "id": "26",
+                    "prevs": [
+                        "0",
+                        "25"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ (equals (¬(x + -y ≤ 0))) = (equals (¬(x ≤ --y)))"
+                },
+                {
+                    "args": "",
+                    "id": "27",
+                    "prevs": [
+                        "26",
+                        "19"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ (¬(x + -y ≤ 0) ⟷ ¬(x ≤ y)) ⟷ ¬(x ≤ --y) ⟷ ¬(x ≤ y)"
+                },
+                {
+                    "args": "",
+                    "id": "28",
+                    "prevs": [
+                        "21",
+                        "27"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ (0 < x - y ⟷ y < x) ⟷ ¬(x ≤ --y) ⟷ ¬(x ≤ y)"
+                },
+                {
+                    "args": "real_neg_neg",
+                    "id": "29",
+                    "prevs": [],
+                    "rule": "theorem",
+                    "th": ""
+                },
+                {
+                    "args": "{x: y}",
+                    "id": "30",
+                    "prevs": [
+                        "29"
+                    ],
+                    "rule": "substitution",
+                    "th": "⊢ --y = y"
+                },
+                {
+                    "args": "",
+                    "id": "31",
+                    "prevs": [
+                        "16",
+                        "30"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ x ≤ --y ⟷ x ≤ y"
+                },
+                {
+                    "args": "",
+                    "id": "32",
+                    "prevs": [
+                        "6",
+                        "31"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ ¬(x ≤ --y) ⟷ ¬(x ≤ y)"
+                },
+                {
+                    "args": "",
+                    "id": "33",
+                    "prevs": [
+                        "0",
+                        "32"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ (equals (¬(x ≤ --y))) = (equals (¬(x ≤ y)))"
+                },
+                {
+                    "args": "",
+                    "id": "34",
+                    "prevs": [
+                        "33",
+                        "19"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ (¬(x ≤ --y) ⟷ ¬(x ≤ y)) ⟷ ¬(x ≤ y) ⟷ ¬(x ≤ y)"
+                },
+                {
+                    "args": "",
+                    "id": "35",
+                    "prevs": [
+                        "28",
+                        "34"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ (0 < x - y ⟷ y < x) ⟷ ¬(x ≤ y) ⟷ ¬(x ≤ y)"
+                },
+                {
+                    "args": "",
+                    "id": "36",
+                    "prevs": [
+                        "35"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ (¬(x ≤ y) ⟷ ¬(x ≤ y)) ⟷ 0 < x - y ⟷ y < x"
+                },
+                {
+                    "args": "",
+                    "id": "37",
+                    "prevs": [
+                        "36",
+                        "19"
+                    ],
+                    "rule": "equal_elim",
                     "th": "⊢ 0 < x - y ⟷ y < x"
                 }
             ],
             "prop": "0 < x - y ⟷ y < x",
-            "steps": [
-                {
-                    "goal_id": "0",
-                    "method_name": "rewrite_goal",
-                    "theorem": "real_less_def"
-                },
-                {
-                    "goal": "x - y = -(y - x)",
-                    "goal_id": "0",
-                    "method_name": "cut"
-                },
-                {
-                    "goal_id": "0",
-                    "method_name": "rewrite_goal",
-                    "theorem": "real_neg_sub"
-                },
-                {
-                    "fact_ids": [
-                        "0"
-                    ],
-                    "goal_id": "1",
-                    "method_name": "rewrite_goal_with_prev"
-                },
-                {
-                    "goal_id": "1",
-                    "method_name": "rewrite_goal",
-                    "theorem": "real_le_lneg"
-                }
-            ],
             "ty": "thm",
             "vars": {
                 "x": "real",
@@ -5635,6 +6902,136 @@
                 "hint_rewrite_sym"
             ],
             "name": "real_not_lt",
+            "num_gaps": 0,
+            "proof": [
+                {
+                    "args": "(equals::bool ⇒ bool ⇒ bool)",
+                    "id": "0",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ (equals::bool ⇒ bool ⇒ bool) = equals"
+                },
+                {
+                    "args": "neg",
+                    "id": "1",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ neg = neg"
+                },
+                {
+                    "args": "real_less_def",
+                    "id": "2",
+                    "prevs": [],
+                    "rule": "theorem",
+                    "th": ""
+                },
+                {
+                    "args": "{x: x, y: y}",
+                    "id": "3",
+                    "prevs": [
+                        "2"
+                    ],
+                    "rule": "substitution",
+                    "th": "⊢ x < y ⟷ ¬(y ≤ x)"
+                },
+                {
+                    "args": "",
+                    "id": "4",
+                    "prevs": [
+                        "1",
+                        "3"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ ¬(x < y) ⟷ ¬¬(y ≤ x)"
+                },
+                {
+                    "args": "",
+                    "id": "5",
+                    "prevs": [
+                        "0",
+                        "4"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ (equals (¬(x < y))) = (equals (¬¬(y ≤ x)))"
+                },
+                {
+                    "args": "(less_eq::real ⇒ real ⇒ bool)",
+                    "id": "6",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ (less_eq::real ⇒ real ⇒ bool) = less_eq"
+                },
+                {
+                    "args": "y",
+                    "id": "7",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ y = y"
+                },
+                {
+                    "args": "",
+                    "id": "8",
+                    "prevs": [
+                        "6",
+                        "7"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ less_eq y = (less_eq y)"
+                },
+                {
+                    "args": "x",
+                    "id": "9",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ x = x"
+                },
+                {
+                    "args": "",
+                    "id": "10",
+                    "prevs": [
+                        "8",
+                        "9"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ y ≤ x ⟷ y ≤ x"
+                },
+                {
+                    "args": "",
+                    "id": "11",
+                    "prevs": [
+                        "5",
+                        "10"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ (¬(x < y) ⟷ y ≤ x) ⟷ ¬¬(y ≤ x) ⟷ y ≤ x"
+                },
+                {
+                    "args": "",
+                    "id": "12",
+                    "prevs": [
+                        "11"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ (¬¬(y ≤ x) ⟷ y ≤ x) ⟷ ¬(x < y) ⟷ y ≤ x"
+                },
+                {
+                    "args": "double_neg, {A: y ≤ x}",
+                    "id": "13",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ ¬¬(y ≤ x) ⟷ y ≤ x"
+                },
+                {
+                    "args": "",
+                    "id": "14",
+                    "prevs": [
+                        "12",
+                        "13"
+                    ],
+                    "rule": "equal_elim",
+                    "th": "⊢ ¬(x < y) ⟷ y ≤ x"
+                }
+            ],
             "prop": "¬(x < y) ⟷ y ≤ x",
             "ty": "thm",
             "vars": {
@@ -5795,6 +7192,141 @@
                 "hint_rewrite"
             ],
             "name": "real_poly_neg1",
+            "num_gaps": 0,
+            "proof": [
+                {
+                    "args": "(equals::real ⇒ real ⇒ bool)",
+                    "id": "0",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ (equals::real ⇒ real ⇒ bool) = equals"
+                },
+                {
+                    "args": "(uminus::real ⇒ real)",
+                    "id": "1",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ (uminus::real ⇒ real) = uminus"
+                },
+                {
+                    "args": "x",
+                    "id": "2",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ x = x"
+                },
+                {
+                    "args": "",
+                    "id": "3",
+                    "prevs": [
+                        "1",
+                        "2"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ -x = -x"
+                },
+                {
+                    "args": "",
+                    "id": "4",
+                    "prevs": [
+                        "0",
+                        "3"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ equals (-x) = (equals (-x))"
+                },
+                {
+                    "args": "real_mul_lneg",
+                    "id": "5",
+                    "prevs": [],
+                    "rule": "theorem",
+                    "th": ""
+                },
+                {
+                    "args": "{x: (1::real), y: x}",
+                    "id": "6",
+                    "prevs": [
+                        "5"
+                    ],
+                    "rule": "substitution",
+                    "th": "⊢ -1 * x = -(1 * x)"
+                },
+                {
+                    "args": "",
+                    "id": "7",
+                    "prevs": [
+                        "4",
+                        "6"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ -x = -1 * x ⟷ -x = -(1 * x)"
+                },
+                {
+                    "args": "real_mul_lid",
+                    "id": "8",
+                    "prevs": [],
+                    "rule": "theorem",
+                    "th": ""
+                },
+                {
+                    "args": "{x: x}",
+                    "id": "9",
+                    "prevs": [
+                        "8"
+                    ],
+                    "rule": "substitution",
+                    "th": "⊢ 1 * x = x"
+                },
+                {
+                    "args": "",
+                    "id": "10",
+                    "prevs": [
+                        "1",
+                        "9"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ -(1 * x) = -x"
+                },
+                {
+                    "args": "",
+                    "id": "11",
+                    "prevs": [
+                        "4",
+                        "10"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ -x = -(1 * x) ⟷ -x = -x"
+                },
+                {
+                    "args": "",
+                    "id": "12",
+                    "prevs": [
+                        "7",
+                        "11"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ -x = -1 * x ⟷ -x = -x"
+                },
+                {
+                    "args": "",
+                    "id": "13",
+                    "prevs": [
+                        "12"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ -x = -x ⟷ -x = -1 * x"
+                },
+                {
+                    "args": "",
+                    "id": "14",
+                    "prevs": [
+                        "13",
+                        "3"
+                    ],
+                    "rule": "equal_elim",
+                    "th": "⊢ -x = -1 * x"
+                }
+            ],
             "prop": "-x = -1 * x",
             "ty": "thm",
             "vars": {
@@ -5806,6 +7338,295 @@
                 "hint_rewrite"
             ],
             "name": "real_poly_neg2",
+            "num_gaps": 0,
+            "proof": [
+                {
+                    "args": "(equals::real ⇒ real ⇒ bool)",
+                    "id": "0",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ (equals::real ⇒ real ⇒ bool) = equals"
+                },
+                {
+                    "args": "real_minus_def",
+                    "id": "1",
+                    "prevs": [],
+                    "rule": "theorem",
+                    "th": ""
+                },
+                {
+                    "args": "{x: x, y: y}",
+                    "id": "2",
+                    "prevs": [
+                        "1"
+                    ],
+                    "rule": "substitution",
+                    "th": "⊢ x - y = x + -y"
+                },
+                {
+                    "args": "",
+                    "id": "3",
+                    "prevs": [
+                        "0",
+                        "2"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ equals (x - y) = (equals (x + -y))"
+                },
+                {
+                    "args": "(plus::real ⇒ real ⇒ real)",
+                    "id": "4",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ (plus::real ⇒ real ⇒ real) = plus"
+                },
+                {
+                    "args": "x",
+                    "id": "5",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ x = x"
+                },
+                {
+                    "args": "",
+                    "id": "6",
+                    "prevs": [
+                        "4",
+                        "5"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ plus x = plus x"
+                },
+                {
+                    "args": "(times::real ⇒ real ⇒ real)",
+                    "id": "7",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ (times::real ⇒ real ⇒ real) = times"
+                },
+                {
+                    "args": "(uminus::real ⇒ real)",
+                    "id": "8",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ (uminus::real ⇒ real) = uminus"
+                },
+                {
+                    "args": "(1::real)",
+                    "id": "9",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ (1::real) = 1"
+                },
+                {
+                    "args": "",
+                    "id": "10",
+                    "prevs": [
+                        "8",
+                        "9"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ -(1::real) = -1"
+                },
+                {
+                    "args": "",
+                    "id": "11",
+                    "prevs": [
+                        "7",
+                        "10"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ times (-(1::real)) = times (-1)"
+                },
+                {
+                    "args": "y",
+                    "id": "12",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ y = y"
+                },
+                {
+                    "args": "",
+                    "id": "13",
+                    "prevs": [
+                        "11",
+                        "12"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ -1 * y = -1 * y"
+                },
+                {
+                    "args": "",
+                    "id": "14",
+                    "prevs": [
+                        "6",
+                        "13"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ x + -1 * y = x + -1 * y"
+                },
+                {
+                    "args": "",
+                    "id": "15",
+                    "prevs": [
+                        "3",
+                        "14"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ x - y = x + -1 * y ⟷ x + -y = x + -1 * y"
+                },
+                {
+                    "args": "",
+                    "id": "16",
+                    "prevs": [
+                        "8",
+                        "12"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ -y = -y"
+                },
+                {
+                    "args": "",
+                    "id": "17",
+                    "prevs": [
+                        "6",
+                        "16"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ x + -y = x + -y"
+                },
+                {
+                    "args": "",
+                    "id": "18",
+                    "prevs": [
+                        "0",
+                        "17"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ equals (x + -y) = (equals (x + -y))"
+                },
+                {
+                    "args": "real_mul_lneg",
+                    "id": "19",
+                    "prevs": [],
+                    "rule": "theorem",
+                    "th": ""
+                },
+                {
+                    "args": "{x: (1::real), y: y}",
+                    "id": "20",
+                    "prevs": [
+                        "19"
+                    ],
+                    "rule": "substitution",
+                    "th": "⊢ -1 * y = -(1 * y)"
+                },
+                {
+                    "args": "",
+                    "id": "21",
+                    "prevs": [
+                        "6",
+                        "20"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ x + -1 * y = x + -(1 * y)"
+                },
+                {
+                    "args": "",
+                    "id": "22",
+                    "prevs": [
+                        "18",
+                        "21"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ x + -y = x + -1 * y ⟷ x + -y = x + -(1 * y)"
+                },
+                {
+                    "args": "",
+                    "id": "23",
+                    "prevs": [
+                        "15",
+                        "22"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ x - y = x + -1 * y ⟷ x + -y = x + -(1 * y)"
+                },
+                {
+                    "args": "real_mul_lid",
+                    "id": "24",
+                    "prevs": [],
+                    "rule": "theorem",
+                    "th": ""
+                },
+                {
+                    "args": "{x: y}",
+                    "id": "25",
+                    "prevs": [
+                        "24"
+                    ],
+                    "rule": "substitution",
+                    "th": "⊢ 1 * y = y"
+                },
+                {
+                    "args": "",
+                    "id": "26",
+                    "prevs": [
+                        "8",
+                        "25"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ -(1 * y) = -y"
+                },
+                {
+                    "args": "",
+                    "id": "27",
+                    "prevs": [
+                        "6",
+                        "26"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ x + -(1 * y) = x + -y"
+                },
+                {
+                    "args": "",
+                    "id": "28",
+                    "prevs": [
+                        "18",
+                        "27"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ x + -y = x + -(1 * y) ⟷ x + -y = x + -y"
+                },
+                {
+                    "args": "",
+                    "id": "29",
+                    "prevs": [
+                        "23",
+                        "28"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ x - y = x + -1 * y ⟷ x + -y = x + -y"
+                },
+                {
+                    "args": "",
+                    "id": "30",
+                    "prevs": [
+                        "29"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ x + -y = x + -y ⟷ x - y = x + -1 * y"
+                },
+                {
+                    "args": "",
+                    "id": "31",
+                    "prevs": [
+                        "30",
+                        "17"
+                    ],
+                    "rule": "equal_elim",
+                    "th": "⊢ x - y = x + -1 * y"
+                }
+            ],
             "prop": "x - y = x + -1 * y",
             "ty": "thm",
             "vars": {
@@ -5890,52 +7711,315 @@
             "num_gaps": 0,
             "proof": [
                 {
-                    "args": "w ≤ x",
+                    "args": "real_lt_le",
                     "id": "0",
                     "prevs": [],
-                    "rule": "assume",
-                    "th": "w ≤ x ⊢ w ≤ x"
+                    "rule": "theorem",
+                    "th": ""
+                },
+                {
+                    "args": "{x: w + y, y: x + z}",
+                    "id": "1",
+                    "prevs": [
+                        "0"
+                    ],
+                    "rule": "substitution",
+                    "th": "⊢ w + y < x + z ⟷ w + y ≤ x + z ∧ ¬(w + y = x + z)"
+                },
+                {
+                    "args": "",
+                    "id": "2",
+                    "prevs": [
+                        "1"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ w + y ≤ x + z ∧ ¬(w + y = x + z) ⟷ w + y < x + z"
+                },
+                {
+                    "args": "{x: y, y: z}",
+                    "id": "3",
+                    "prevs": [
+                        "0"
+                    ],
+                    "rule": "substitution",
+                    "th": "⊢ y < z ⟷ y ≤ z ∧ ¬(y = z)"
                 },
                 {
                     "args": "y < z",
-                    "id": "1",
+                    "id": "4",
                     "prevs": [],
                     "rule": "assume",
                     "th": "y < z ⊢ y < z"
                 },
                 {
-                    "args": "w + y < x + z",
-                    "id": "2",
+                    "args": "",
+                    "id": "5",
                     "prevs": [
-                        "0",
-                        "1"
+                        "3",
+                        "4"
                     ],
-                    "rule": "z3",
-                    "th": "y < z, w ≤ x ⊢ w + y < x + z"
+                    "rule": "equal_elim",
+                    "th": "y < z ⊢ y ≤ z ∧ ¬(y = z)"
+                },
+                {
+                    "args": "conjD1",
+                    "id": "6",
+                    "prevs": [
+                        "5"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "y < z ⊢ y ≤ z"
+                },
+                {
+                    "args": "real_le_ladd_imp, {x: w, y: y, z: z}",
+                    "id": "7",
+                    "prevs": [
+                        "6"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "y < z ⊢ w + y ≤ w + z"
+                },
+                {
+                    "args": "(less_eq::real ⇒ real ⇒ bool)",
+                    "id": "8",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ (less_eq::real ⇒ real ⇒ bool) = less_eq"
+                },
+                {
+                    "args": "real_add_comm, {x: z, y: w}",
+                    "id": "9",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ z + w = w + z"
                 },
                 {
                     "args": "",
-                    "id": "3",
+                    "id": "10",
                     "prevs": [
-                        "0",
-                        "1",
-                        "2"
+                        "8",
+                        "9"
                     ],
-                    "rule": "intros",
+                    "rule": "combination",
+                    "th": "⊢ less_eq (z + w) = (less_eq (w + z))"
+                },
+                {
+                    "args": "real_add_comm, {x: z, y: x}",
+                    "id": "11",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ z + x = x + z"
+                },
+                {
+                    "args": "",
+                    "id": "12",
+                    "prevs": [
+                        "10",
+                        "11"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ z + w ≤ z + x ⟷ w + z ≤ x + z"
+                },
+                {
+                    "args": "w ≤ x",
+                    "id": "13",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "w ≤ x ⊢ w ≤ x"
+                },
+                {
+                    "args": "real_le_ladd_imp, {x: z, y: w, z: x}",
+                    "id": "14",
+                    "prevs": [
+                        "13"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "w ≤ x ⊢ z + w ≤ z + x"
+                },
+                {
+                    "args": "",
+                    "id": "15",
+                    "prevs": [
+                        "12",
+                        "14"
+                    ],
+                    "rule": "equal_elim",
+                    "th": "w ≤ x ⊢ w + z ≤ x + z"
+                },
+                {
+                    "args": "real_le_trans",
+                    "id": "16",
+                    "prevs": [
+                        "7",
+                        "15"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "y < z, w ≤ x ⊢ w + y ≤ x + z"
+                },
+                {
+                    "args": "conjD2",
+                    "id": "17",
+                    "prevs": [
+                        "5"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "y < z ⊢ ¬(y = z)"
+                },
+                {
+                    "args": "real_eq_add_lcancel, {x: w, y: y, z: z}",
+                    "id": "18",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ w + y = w + z ⟷ y = z"
+                },
+                {
+                    "args": "real_le_antisym, {x: w + y, y: w + z}",
+                    "id": "19",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ w + y ≤ w + z ∧ w + z ≤ w + y ⟷ w + y = w + z"
+                },
+                {
+                    "args": "less_eq (w + z)",
+                    "id": "20",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ less_eq (w + z) = (less_eq (w + z))"
+                },
+                {
+                    "args": "w + y = x + z",
+                    "id": "21",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "w + y = x + z ⊢ w + y = x + z"
+                },
+                {
+                    "args": "",
+                    "id": "22",
+                    "prevs": [
+                        "21"
+                    ],
+                    "rule": "symmetric",
+                    "th": "w + y = x + z ⊢ x + z = w + y"
+                },
+                {
+                    "args": "",
+                    "id": "23",
+                    "prevs": [
+                        "20",
+                        "22"
+                    ],
+                    "rule": "combination",
+                    "th": "w + y = x + z ⊢ w + z ≤ x + z ⟷ w + z ≤ w + y"
+                },
+                {
+                    "args": "",
+                    "id": "24",
+                    "prevs": [
+                        "23",
+                        "15"
+                    ],
+                    "rule": "equal_elim",
+                    "th": "w + y = x + z, w ≤ x ⊢ w + z ≤ w + y"
+                },
+                {
+                    "args": "conjI",
+                    "id": "25",
+                    "prevs": [
+                        "7",
+                        "24"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "y < z, w + y = x + z, w ≤ x ⊢ w + y ≤ w + z ∧ w + z ≤ w + y"
+                },
+                {
+                    "args": "",
+                    "id": "26",
+                    "prevs": [
+                        "19",
+                        "25"
+                    ],
+                    "rule": "equal_elim",
+                    "th": "y < z, w + y = x + z, w ≤ x ⊢ w + y = w + z"
+                },
+                {
+                    "args": "",
+                    "id": "27",
+                    "prevs": [
+                        "18",
+                        "26"
+                    ],
+                    "rule": "equal_elim",
+                    "th": "y < z, w + y = x + z, w ≤ x ⊢ y = z"
+                },
+                {
+                    "args": "negE",
+                    "id": "28",
+                    "prevs": [
+                        "17",
+                        "27"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "y < z, w + y = x + z, w ≤ x ⊢ false"
+                },
+                {
+                    "args": "w + y = x + z",
+                    "id": "29",
+                    "prevs": [
+                        "28"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "y < z, w ≤ x ⊢ w + y = x + z ⟶ false"
+                },
+                {
+                    "args": "negI",
+                    "id": "30",
+                    "prevs": [
+                        "29"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "y < z, w ≤ x ⊢ ¬(w + y = x + z)"
+                },
+                {
+                    "args": "conjI",
+                    "id": "31",
+                    "prevs": [
+                        "16",
+                        "30"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "y < z, w ≤ x ⊢ w + y ≤ x + z ∧ ¬(w + y = x + z)"
+                },
+                {
+                    "args": "",
+                    "id": "32",
+                    "prevs": [
+                        "2",
+                        "31"
+                    ],
+                    "rule": "equal_elim",
+                    "th": "y < z, w ≤ x ⊢ w + y < x + z"
+                },
+                {
+                    "args": "y < z",
+                    "id": "33",
+                    "prevs": [
+                        "32"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "w ≤ x ⊢ y < z ⟶ w + y < x + z"
+                },
+                {
+                    "args": "w ≤ x",
+                    "id": "34",
+                    "prevs": [
+                        "33"
+                    ],
+                    "rule": "implies_intr",
                     "th": "⊢ w ≤ x ⟶ y < z ⟶ w + y < x + z"
                 }
             ],
             "prop": "w ≤ x ⟶ y < z ⟶ w + y < x + z",
-            "steps": [
-                {
-                    "fact_ids": [
-                        "0",
-                        "1"
-                    ],
-                    "goal_id": "2",
-                    "method_name": "z3"
-                }
-            ],
             "ty": "thm",
             "vars": {
                 "w": "real",
@@ -5953,52 +8037,315 @@
             "num_gaps": 0,
             "proof": [
                 {
-                    "args": "w < x",
+                    "args": "real_lt_le",
                     "id": "0",
+                    "prevs": [],
+                    "rule": "theorem",
+                    "th": ""
+                },
+                {
+                    "args": "{x: w + y, y: x + z}",
+                    "id": "1",
+                    "prevs": [
+                        "0"
+                    ],
+                    "rule": "substitution",
+                    "th": "⊢ w + y < x + z ⟷ w + y ≤ x + z ∧ ¬(w + y = x + z)"
+                },
+                {
+                    "args": "",
+                    "id": "2",
+                    "prevs": [
+                        "1"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ w + y ≤ x + z ∧ ¬(w + y = x + z) ⟷ w + y < x + z"
+                },
+                {
+                    "args": "(less_eq::real ⇒ real ⇒ bool)",
+                    "id": "3",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ (less_eq::real ⇒ real ⇒ bool) = less_eq"
+                },
+                {
+                    "args": "real_add_comm, {x: y, y: w}",
+                    "id": "4",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ y + w = w + y"
+                },
+                {
+                    "args": "",
+                    "id": "5",
+                    "prevs": [
+                        "3",
+                        "4"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ less_eq (y + w) = (less_eq (w + y))"
+                },
+                {
+                    "args": "real_add_comm, {x: y, y: x}",
+                    "id": "6",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ y + x = x + y"
+                },
+                {
+                    "args": "",
+                    "id": "7",
+                    "prevs": [
+                        "5",
+                        "6"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ y + w ≤ y + x ⟷ w + y ≤ x + y"
+                },
+                {
+                    "args": "{x: w, y: x}",
+                    "id": "8",
+                    "prevs": [
+                        "0"
+                    ],
+                    "rule": "substitution",
+                    "th": "⊢ w < x ⟷ w ≤ x ∧ ¬(w = x)"
+                },
+                {
+                    "args": "w < x",
+                    "id": "9",
                     "prevs": [],
                     "rule": "assume",
                     "th": "w < x ⊢ w < x"
                 },
                 {
+                    "args": "",
+                    "id": "10",
+                    "prevs": [
+                        "8",
+                        "9"
+                    ],
+                    "rule": "equal_elim",
+                    "th": "w < x ⊢ w ≤ x ∧ ¬(w = x)"
+                },
+                {
+                    "args": "conjD1",
+                    "id": "11",
+                    "prevs": [
+                        "10"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "w < x ⊢ w ≤ x"
+                },
+                {
+                    "args": "real_le_ladd_imp, {x: y, y: w, z: x}",
+                    "id": "12",
+                    "prevs": [
+                        "11"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "w < x ⊢ y + w ≤ y + x"
+                },
+                {
+                    "args": "",
+                    "id": "13",
+                    "prevs": [
+                        "7",
+                        "12"
+                    ],
+                    "rule": "equal_elim",
+                    "th": "w < x ⊢ w + y ≤ x + y"
+                },
+                {
                     "args": "y ≤ z",
-                    "id": "1",
+                    "id": "14",
                     "prevs": [],
                     "rule": "assume",
                     "th": "y ≤ z ⊢ y ≤ z"
                 },
                 {
-                    "args": "w + y < x + z",
-                    "id": "2",
+                    "args": "real_le_ladd_imp, {x: x, y: y, z: z}",
+                    "id": "15",
                     "prevs": [
-                        "0",
-                        "1"
+                        "14"
                     ],
-                    "rule": "z3",
-                    "th": "w < x, y ≤ z ⊢ w + y < x + z"
+                    "rule": "apply_theorem_for",
+                    "th": "y ≤ z ⊢ x + y ≤ x + z"
+                },
+                {
+                    "args": "real_le_trans",
+                    "id": "16",
+                    "prevs": [
+                        "13",
+                        "15"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "w < x, y ≤ z ⊢ w + y ≤ x + z"
+                },
+                {
+                    "args": "conjD2",
+                    "id": "17",
+                    "prevs": [
+                        "10"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "w < x ⊢ ¬(w = x)"
+                },
+                {
+                    "args": "real_eq_add_rcancel, {x: w, y: x, z: y}",
+                    "id": "18",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ w + y = x + y ⟷ w = x"
+                },
+                {
+                    "args": "real_le_antisym, {x: w + y, y: x + y}",
+                    "id": "19",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ w + y ≤ x + y ∧ x + y ≤ w + y ⟷ w + y = x + y"
+                },
+                {
+                    "args": "less_eq (x + y)",
+                    "id": "20",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ less_eq (x + y) = (less_eq (x + y))"
+                },
+                {
+                    "args": "w + y = x + z",
+                    "id": "21",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "w + y = x + z ⊢ w + y = x + z"
                 },
                 {
                     "args": "",
-                    "id": "3",
+                    "id": "22",
                     "prevs": [
-                        "0",
-                        "1",
-                        "2"
+                        "21"
                     ],
-                    "rule": "intros",
+                    "rule": "symmetric",
+                    "th": "w + y = x + z ⊢ x + z = w + y"
+                },
+                {
+                    "args": "",
+                    "id": "23",
+                    "prevs": [
+                        "20",
+                        "22"
+                    ],
+                    "rule": "combination",
+                    "th": "w + y = x + z ⊢ x + y ≤ x + z ⟷ x + y ≤ w + y"
+                },
+                {
+                    "args": "",
+                    "id": "24",
+                    "prevs": [
+                        "23",
+                        "15"
+                    ],
+                    "rule": "equal_elim",
+                    "th": "w + y = x + z, y ≤ z ⊢ x + y ≤ w + y"
+                },
+                {
+                    "args": "conjI",
+                    "id": "25",
+                    "prevs": [
+                        "13",
+                        "24"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "w < x, w + y = x + z, y ≤ z ⊢ w + y ≤ x + y ∧ x + y ≤ w + y"
+                },
+                {
+                    "args": "",
+                    "id": "26",
+                    "prevs": [
+                        "19",
+                        "25"
+                    ],
+                    "rule": "equal_elim",
+                    "th": "w < x, w + y = x + z, y ≤ z ⊢ w + y = x + y"
+                },
+                {
+                    "args": "",
+                    "id": "27",
+                    "prevs": [
+                        "18",
+                        "26"
+                    ],
+                    "rule": "equal_elim",
+                    "th": "w < x, w + y = x + z, y ≤ z ⊢ w = x"
+                },
+                {
+                    "args": "negE",
+                    "id": "28",
+                    "prevs": [
+                        "17",
+                        "27"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "w < x, w + y = x + z, y ≤ z ⊢ false"
+                },
+                {
+                    "args": "w + y = x + z",
+                    "id": "29",
+                    "prevs": [
+                        "28"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "w < x, y ≤ z ⊢ w + y = x + z ⟶ false"
+                },
+                {
+                    "args": "negI",
+                    "id": "30",
+                    "prevs": [
+                        "29"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "w < x, y ≤ z ⊢ ¬(w + y = x + z)"
+                },
+                {
+                    "args": "conjI",
+                    "id": "31",
+                    "prevs": [
+                        "16",
+                        "30"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "w < x, y ≤ z ⊢ w + y ≤ x + z ∧ ¬(w + y = x + z)"
+                },
+                {
+                    "args": "",
+                    "id": "32",
+                    "prevs": [
+                        "2",
+                        "31"
+                    ],
+                    "rule": "equal_elim",
+                    "th": "w < x, y ≤ z ⊢ w + y < x + z"
+                },
+                {
+                    "args": "y ≤ z",
+                    "id": "33",
+                    "prevs": [
+                        "32"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "w < x ⊢ y ≤ z ⟶ w + y < x + z"
+                },
+                {
+                    "args": "w < x",
+                    "id": "34",
+                    "prevs": [
+                        "33"
+                    ],
+                    "rule": "implies_intr",
                     "th": "⊢ w < x ⟶ y ≤ z ⟶ w + y < x + z"
                 }
             ],
             "prop": "w < x ⟶ y ≤ z ⟶ w + y < x + z",
-            "steps": [
-                {
-                    "fact_ids": [
-                        "0",
-                        "1"
-                    ],
-                    "goal_id": "2",
-                    "method_name": "z3"
-                }
-            ],
             "ty": "thm",
             "vars": {
                 "w": "real",
@@ -32736,6 +35083,165 @@
         },
         {
             "name": "real_not_leq",
+            "num_gaps": 0,
+            "proof": [
+                {
+                    "args": "(equals::bool ⇒ bool ⇒ bool)",
+                    "id": "0",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ (equals::bool ⇒ bool ⇒ bool) = equals"
+                },
+                {
+                    "args": "neg",
+                    "id": "1",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ neg = neg"
+                },
+                {
+                    "args": "(less_eq::real ⇒ real ⇒ bool)",
+                    "id": "2",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ (less_eq::real ⇒ real ⇒ bool) = less_eq"
+                },
+                {
+                    "args": "x",
+                    "id": "3",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ x = x"
+                },
+                {
+                    "args": "",
+                    "id": "4",
+                    "prevs": [
+                        "2",
+                        "3"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ less_eq x = (less_eq x)"
+                },
+                {
+                    "args": "y",
+                    "id": "5",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ y = y"
+                },
+                {
+                    "args": "",
+                    "id": "6",
+                    "prevs": [
+                        "4",
+                        "5"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ x ≤ y ⟷ x ≤ y"
+                },
+                {
+                    "args": "",
+                    "id": "7",
+                    "prevs": [
+                        "1",
+                        "6"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ ¬(x ≤ y) ⟷ ¬(x ≤ y)"
+                },
+                {
+                    "args": "",
+                    "id": "8",
+                    "prevs": [
+                        "0",
+                        "7"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ (equals (¬(x ≤ y))) = (equals (¬(x ≤ y)))"
+                },
+                {
+                    "args": "greater_def",
+                    "id": "9",
+                    "prevs": [],
+                    "rule": "theorem",
+                    "th": ""
+                },
+                {
+                    "args": "{'a: real, m: x, n: y}",
+                    "id": "10",
+                    "prevs": [
+                        "9"
+                    ],
+                    "rule": "substitution",
+                    "th": "⊢ x > y ⟷ y < x"
+                },
+                {
+                    "args": "",
+                    "id": "11",
+                    "prevs": [
+                        "8",
+                        "10"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ (¬(x ≤ y) ⟷ x > y) ⟷ ¬(x ≤ y) ⟷ y < x"
+                },
+                {
+                    "args": "real_less_def",
+                    "id": "12",
+                    "prevs": [],
+                    "rule": "theorem",
+                    "th": ""
+                },
+                {
+                    "args": "{x: y, y: x}",
+                    "id": "13",
+                    "prevs": [
+                        "12"
+                    ],
+                    "rule": "substitution",
+                    "th": "⊢ y < x ⟷ ¬(x ≤ y)"
+                },
+                {
+                    "args": "",
+                    "id": "14",
+                    "prevs": [
+                        "8",
+                        "13"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ (¬(x ≤ y) ⟷ y < x) ⟷ ¬(x ≤ y) ⟷ ¬(x ≤ y)"
+                },
+                {
+                    "args": "",
+                    "id": "15",
+                    "prevs": [
+                        "11",
+                        "14"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ (¬(x ≤ y) ⟷ x > y) ⟷ ¬(x ≤ y) ⟷ ¬(x ≤ y)"
+                },
+                {
+                    "args": "",
+                    "id": "16",
+                    "prevs": [
+                        "15"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ (¬(x ≤ y) ⟷ ¬(x ≤ y)) ⟷ ¬(x ≤ y) ⟷ x > y"
+                },
+                {
+                    "args": "",
+                    "id": "17",
+                    "prevs": [
+                        "16",
+                        "7"
+                    ],
+                    "rule": "equal_elim",
+                    "th": "⊢ ¬(x ≤ y) ⟷ x > y"
+                }
+            ],
             "prop": "¬(x ≤ y) ⟷ x > y",
             "ty": "thm",
             "vars": {
