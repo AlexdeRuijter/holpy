@@ -7210,29 +7210,600 @@
             "num_gaps": 0,
             "proof": [
                 {
-                    "args": "z ≤ max x y ⟷ z ≤ x ∨ z ≤ y",
+                    "args": "classical, {A: x ≤ y}",
                     "id": "0",
                     "prevs": [],
-                    "rule": "z3",
-                    "th": "⊢ z ≤ max x y ⟷ z ≤ x ∨ z ≤ y"
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ x ≤ y ∨ ¬(x ≤ y)"
+                },
+                {
+                    "args": "(equals::bool ⇒ bool ⇒ bool)",
+                    "id": "1",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ (equals::bool ⇒ bool ⇒ bool) = equals"
+                },
+                {
+                    "args": "(less_eq::real ⇒ real ⇒ bool)",
+                    "id": "2",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ (less_eq::real ⇒ real ⇒ bool) = less_eq"
+                },
+                {
+                    "args": "z",
+                    "id": "3",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ z = z"
                 },
                 {
                     "args": "",
-                    "id": "1",
+                    "id": "4",
                     "prevs": [
-                        "0"
+                        "2",
+                        "3"
                     ],
-                    "rule": "intros",
+                    "rule": "combination",
+                    "th": "⊢ less_eq z = (less_eq z)"
+                },
+                {
+                    "args": "max_def",
+                    "id": "5",
+                    "prevs": [],
+                    "rule": "theorem",
+                    "th": ""
+                },
+                {
+                    "args": "{'a: real, m: x, n: y}",
+                    "id": "6",
+                    "prevs": [
+                        "5"
+                    ],
+                    "rule": "substitution",
+                    "th": "⊢ max x y = (if x ≤ y then y else x)"
+                },
+                {
+                    "args": "",
+                    "id": "7",
+                    "prevs": [
+                        "4",
+                        "6"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ z ≤ max x y ⟷ z ≤ (if x ≤ y then y else x)"
+                },
+                {
+                    "args": "",
+                    "id": "8",
+                    "prevs": [
+                        "1",
+                        "7"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ (equals (z ≤ max x y)) = (equals (z ≤ (if x ≤ y then y else x)))"
+                },
+                {
+                    "args": "disj",
+                    "id": "9",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ disj = disj"
+                },
+                {
+                    "args": "x",
+                    "id": "10",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ x = x"
+                },
+                {
+                    "args": "",
+                    "id": "11",
+                    "prevs": [
+                        "4",
+                        "10"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ z ≤ x ⟷ z ≤ x"
+                },
+                {
+                    "args": "",
+                    "id": "12",
+                    "prevs": [
+                        "9",
+                        "11"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ (disj (z ≤ x)) = (disj (z ≤ x))"
+                },
+                {
+                    "args": "y",
+                    "id": "13",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ y = y"
+                },
+                {
+                    "args": "",
+                    "id": "14",
+                    "prevs": [
+                        "4",
+                        "13"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ z ≤ y ⟷ z ≤ y"
+                },
+                {
+                    "args": "",
+                    "id": "15",
+                    "prevs": [
+                        "12",
+                        "14"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ z ≤ x ∨ z ≤ y ⟷ z ≤ x ∨ z ≤ y"
+                },
+                {
+                    "args": "",
+                    "id": "16",
+                    "prevs": [
+                        "8",
+                        "15"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ (z ≤ max x y ⟷ z ≤ x ∨ z ≤ y) ⟷ z ≤ (if x ≤ y then y else x) ⟷ z ≤ x ∨ z ≤ y"
+                },
+                {
+                    "args": "if_P",
+                    "id": "17",
+                    "prevs": [],
+                    "rule": "theorem",
+                    "th": ""
+                },
+                {
+                    "args": "{'a: real, P: x ≤ y, x: y, y: x}",
+                    "id": "18",
+                    "prevs": [
+                        "17"
+                    ],
+                    "rule": "substitution",
+                    "th": "⊢ x ≤ y ⟶ (if x ≤ y then y else x) = y"
+                },
+                {
+                    "args": "x ≤ y",
+                    "id": "19",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "x ≤ y ⊢ x ≤ y"
+                },
+                {
+                    "args": "",
+                    "id": "20",
+                    "prevs": [
+                        "18",
+                        "19"
+                    ],
+                    "rule": "implies_elim",
+                    "th": "x ≤ y ⊢ (if x ≤ y then y else x) = y"
+                },
+                {
+                    "args": "",
+                    "id": "21",
+                    "prevs": [
+                        "4",
+                        "20"
+                    ],
+                    "rule": "combination",
+                    "th": "x ≤ y ⊢ z ≤ (if x ≤ y then y else x) ⟷ z ≤ y"
+                },
+                {
+                    "args": "",
+                    "id": "22",
+                    "prevs": [
+                        "1",
+                        "21"
+                    ],
+                    "rule": "combination",
+                    "th": "x ≤ y ⊢ (equals (z ≤ (if x ≤ y then y else x))) = (equals (z ≤ y))"
+                },
+                {
+                    "args": "",
+                    "id": "23",
+                    "prevs": [
+                        "22",
+                        "15"
+                    ],
+                    "rule": "combination",
+                    "th": "x ≤ y ⊢ (z ≤ (if x ≤ y then y else x) ⟷ z ≤ x ∨ z ≤ y) ⟷ z ≤ y ⟷ z ≤ x ∨ z ≤ y"
+                },
+                {
+                    "args": "",
+                    "id": "24",
+                    "prevs": [
+                        "16",
+                        "23"
+                    ],
+                    "rule": "transitive",
+                    "th": "x ≤ y ⊢ (z ≤ max x y ⟷ z ≤ x ∨ z ≤ y) ⟷ z ≤ y ⟷ z ≤ x ∨ z ≤ y"
+                },
+                {
+                    "args": "",
+                    "id": "25",
+                    "prevs": [
+                        "24"
+                    ],
+                    "rule": "symmetric",
+                    "th": "x ≤ y ⊢ (z ≤ y ⟷ z ≤ x ∨ z ≤ y) ⟷ z ≤ max x y ⟷ z ≤ x ∨ z ≤ y"
+                },
+                {
+                    "args": "z ≤ y",
+                    "id": "26",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "z ≤ y ⊢ z ≤ y"
+                },
+                {
+                    "args": "disjI2, {A: z ≤ x, B: z ≤ y}",
+                    "id": "27",
+                    "prevs": [
+                        "26"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "z ≤ y ⊢ z ≤ x ∨ z ≤ y"
+                },
+                {
+                    "args": "z ≤ y",
+                    "id": "28",
+                    "prevs": [
+                        "27"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ z ≤ y ⟶ z ≤ x ∨ z ≤ y"
+                },
+                {
+                    "args": "z ≤ x ∨ z ≤ y",
+                    "id": "29",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "z ≤ x ∨ z ≤ y ⊢ z ≤ x ∨ z ≤ y"
+                },
+                {
+                    "args": "z ≤ x",
+                    "id": "30",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "z ≤ x ⊢ z ≤ x"
+                },
+                {
+                    "args": "real_le_trans",
+                    "id": "31",
+                    "prevs": [
+                        "30",
+                        "19"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "z ≤ x, x ≤ y ⊢ z ≤ y"
+                },
+                {
+                    "args": "z ≤ x",
+                    "id": "32",
+                    "prevs": [
+                        "31"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "x ≤ y ⊢ z ≤ x ⟶ z ≤ y"
+                },
+                {
+                    "args": "z ≤ y",
+                    "id": "33",
+                    "prevs": [
+                        "26"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ z ≤ y ⟶ z ≤ y"
+                },
+                {
+                    "args": "disjE, {A: z ≤ x, B: z ≤ y, C: z ≤ y}",
+                    "id": "34",
+                    "prevs": [
+                        "29",
+                        "32",
+                        "33"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "z ≤ x ∨ z ≤ y, x ≤ y ⊢ z ≤ y"
+                },
+                {
+                    "args": "z ≤ x ∨ z ≤ y",
+                    "id": "35",
+                    "prevs": [
+                        "34"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "x ≤ y ⊢ z ≤ x ∨ z ≤ y ⟶ z ≤ y"
+                },
+                {
+                    "args": "iffI",
+                    "id": "36",
+                    "prevs": [
+                        "28",
+                        "35"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "x ≤ y ⊢ z ≤ y ⟷ z ≤ x ∨ z ≤ y"
+                },
+                {
+                    "args": "",
+                    "id": "37",
+                    "prevs": [
+                        "25",
+                        "36"
+                    ],
+                    "rule": "equal_elim",
+                    "th": "x ≤ y ⊢ z ≤ max x y ⟷ z ≤ x ∨ z ≤ y"
+                },
+                {
+                    "args": "x ≤ y",
+                    "id": "38",
+                    "prevs": [
+                        "37"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ x ≤ y ⟶ z ≤ max x y ⟷ z ≤ x ∨ z ≤ y"
+                },
+                {
+                    "args": "if_not_P",
+                    "id": "39",
+                    "prevs": [],
+                    "rule": "theorem",
+                    "th": ""
+                },
+                {
+                    "args": "{'a: real, P: x ≤ y, x: y, y: x}",
+                    "id": "40",
+                    "prevs": [
+                        "39"
+                    ],
+                    "rule": "substitution",
+                    "th": "⊢ ¬(x ≤ y) ⟶ (if x ≤ y then y else x) = x"
+                },
+                {
+                    "args": "¬(x ≤ y)",
+                    "id": "41",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "¬(x ≤ y) ⊢ ¬(x ≤ y)"
+                },
+                {
+                    "args": "",
+                    "id": "42",
+                    "prevs": [
+                        "40",
+                        "41"
+                    ],
+                    "rule": "implies_elim",
+                    "th": "¬(x ≤ y) ⊢ (if x ≤ y then y else x) = x"
+                },
+                {
+                    "args": "",
+                    "id": "43",
+                    "prevs": [
+                        "4",
+                        "42"
+                    ],
+                    "rule": "combination",
+                    "th": "¬(x ≤ y) ⊢ z ≤ (if x ≤ y then y else x) ⟷ z ≤ x"
+                },
+                {
+                    "args": "",
+                    "id": "44",
+                    "prevs": [
+                        "1",
+                        "43"
+                    ],
+                    "rule": "combination",
+                    "th": "¬(x ≤ y) ⊢ (equals (z ≤ (if x ≤ y then y else x))) = (equals (z ≤ x))"
+                },
+                {
+                    "args": "",
+                    "id": "45",
+                    "prevs": [
+                        "44",
+                        "15"
+                    ],
+                    "rule": "combination",
+                    "th": "¬(x ≤ y) ⊢ (z ≤ (if x ≤ y then y else x) ⟷ z ≤ x ∨ z ≤ y) ⟷ z ≤ x ⟷ z ≤ x ∨ z ≤ y"
+                },
+                {
+                    "args": "",
+                    "id": "46",
+                    "prevs": [
+                        "16",
+                        "45"
+                    ],
+                    "rule": "transitive",
+                    "th": "¬(x ≤ y) ⊢ (z ≤ max x y ⟷ z ≤ x ∨ z ≤ y) ⟷ z ≤ x ⟷ z ≤ x ∨ z ≤ y"
+                },
+                {
+                    "args": "",
+                    "id": "47",
+                    "prevs": [
+                        "46"
+                    ],
+                    "rule": "symmetric",
+                    "th": "¬(x ≤ y) ⊢ (z ≤ x ⟷ z ≤ x ∨ z ≤ y) ⟷ z ≤ max x y ⟷ z ≤ x ∨ z ≤ y"
+                },
+                {
+                    "args": "disjI1, {A: z ≤ x, B: z ≤ y}",
+                    "id": "48",
+                    "prevs": [
+                        "30"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "z ≤ x ⊢ z ≤ x ∨ z ≤ y"
+                },
+                {
+                    "args": "z ≤ x",
+                    "id": "49",
+                    "prevs": [
+                        "48"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ z ≤ x ⟶ z ≤ x ∨ z ≤ y"
+                },
+                {
+                    "args": "z ≤ x",
+                    "id": "50",
+                    "prevs": [
+                        "30"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ z ≤ x ⟶ z ≤ x"
+                },
+                {
+                    "args": "real_le_total, {x: x, y: y}",
+                    "id": "51",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ x ≤ y ∨ y ≤ x"
+                },
+                {
+                    "args": "negE",
+                    "id": "52",
+                    "prevs": [
+                        "41",
+                        "19"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬(x ≤ y), x ≤ y ⊢ false"
+                },
+                {
+                    "args": "falseE, {A: y ≤ x}",
+                    "id": "53",
+                    "prevs": [
+                        "52"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(x ≤ y), x ≤ y ⊢ y ≤ x"
+                },
+                {
+                    "args": "x ≤ y",
+                    "id": "54",
+                    "prevs": [
+                        "53"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(x ≤ y) ⊢ x ≤ y ⟶ y ≤ x"
+                },
+                {
+                    "args": "y ≤ x",
+                    "id": "55",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "y ≤ x ⊢ y ≤ x"
+                },
+                {
+                    "args": "y ≤ x",
+                    "id": "56",
+                    "prevs": [
+                        "55"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ y ≤ x ⟶ y ≤ x"
+                },
+                {
+                    "args": "disjE, {A: x ≤ y, B: y ≤ x, C: y ≤ x}",
+                    "id": "57",
+                    "prevs": [
+                        "51",
+                        "54",
+                        "56"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(x ≤ y) ⊢ y ≤ x"
+                },
+                {
+                    "args": "real_le_trans",
+                    "id": "58",
+                    "prevs": [
+                        "26",
+                        "57"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "z ≤ y, ¬(x ≤ y) ⊢ z ≤ x"
+                },
+                {
+                    "args": "z ≤ y",
+                    "id": "59",
+                    "prevs": [
+                        "58"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(x ≤ y) ⊢ z ≤ y ⟶ z ≤ x"
+                },
+                {
+                    "args": "disjE, {A: z ≤ x, B: z ≤ y, C: z ≤ x}",
+                    "id": "60",
+                    "prevs": [
+                        "29",
+                        "50",
+                        "59"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "z ≤ x ∨ z ≤ y, ¬(x ≤ y) ⊢ z ≤ x"
+                },
+                {
+                    "args": "z ≤ x ∨ z ≤ y",
+                    "id": "61",
+                    "prevs": [
+                        "60"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(x ≤ y) ⊢ z ≤ x ∨ z ≤ y ⟶ z ≤ x"
+                },
+                {
+                    "args": "iffI",
+                    "id": "62",
+                    "prevs": [
+                        "49",
+                        "61"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬(x ≤ y) ⊢ z ≤ x ⟷ z ≤ x ∨ z ≤ y"
+                },
+                {
+                    "args": "",
+                    "id": "63",
+                    "prevs": [
+                        "47",
+                        "62"
+                    ],
+                    "rule": "equal_elim",
+                    "th": "¬(x ≤ y) ⊢ z ≤ max x y ⟷ z ≤ x ∨ z ≤ y"
+                },
+                {
+                    "args": "¬(x ≤ y)",
+                    "id": "64",
+                    "prevs": [
+                        "63"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ ¬(x ≤ y) ⟶ z ≤ max x y ⟷ z ≤ x ∨ z ≤ y"
+                },
+                {
+                    "args": "disjE, {A: x ≤ y, B: ¬(x ≤ y), C: z ≤ max x y ⟷ z ≤ x ∨ z ≤ y}",
+                    "id": "65",
+                    "prevs": [
+                        "0",
+                        "38",
+                        "64"
+                    ],
+                    "rule": "apply_theorem_for",
                     "th": "⊢ z ≤ max x y ⟷ z ≤ x ∨ z ≤ y"
                 }
             ],
             "prop": "z ≤ max x y ⟷ z ≤ x ∨ z ≤ y",
-            "steps": [
-                {
-                    "goal_id": "0",
-                    "method_name": "z3"
-                }
-            ],
             "ty": "thm",
             "vars": {
                 "x": "real",
@@ -7324,29 +7895,640 @@
             "num_gaps": 0,
             "proof": [
                 {
-                    "args": "min x y ≤ z ⟷ x ≤ z ∨ y ≤ z",
+                    "args": "classical, {A: x ≤ y}",
                     "id": "0",
                     "prevs": [],
-                    "rule": "z3",
-                    "th": "⊢ min x y ≤ z ⟷ x ≤ z ∨ y ≤ z"
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ x ≤ y ∨ ¬(x ≤ y)"
+                },
+                {
+                    "args": "(equals::bool ⇒ bool ⇒ bool)",
+                    "id": "1",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ (equals::bool ⇒ bool ⇒ bool) = equals"
+                },
+                {
+                    "args": "(less_eq::real ⇒ real ⇒ bool)",
+                    "id": "2",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ (less_eq::real ⇒ real ⇒ bool) = less_eq"
+                },
+                {
+                    "args": "min_def",
+                    "id": "3",
+                    "prevs": [],
+                    "rule": "theorem",
+                    "th": ""
+                },
+                {
+                    "args": "{'a: real, m: x, n: y}",
+                    "id": "4",
+                    "prevs": [
+                        "3"
+                    ],
+                    "rule": "substitution",
+                    "th": "⊢ min x y = (if x ≤ y then x else y)"
                 },
                 {
                     "args": "",
-                    "id": "1",
+                    "id": "5",
                     "prevs": [
-                        "0"
+                        "2",
+                        "4"
                     ],
-                    "rule": "intros",
+                    "rule": "combination",
+                    "th": "⊢ less_eq (min x y) = (less_eq (if x ≤ y then x else y))"
+                },
+                {
+                    "args": "z",
+                    "id": "6",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ z = z"
+                },
+                {
+                    "args": "",
+                    "id": "7",
+                    "prevs": [
+                        "5",
+                        "6"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ min x y ≤ z ⟷ (if x ≤ y then x else y) ≤ z"
+                },
+                {
+                    "args": "",
+                    "id": "8",
+                    "prevs": [
+                        "1",
+                        "7"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ (equals (min x y ≤ z)) = (equals ((if x ≤ y then x else y) ≤ z))"
+                },
+                {
+                    "args": "disj",
+                    "id": "9",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ disj = disj"
+                },
+                {
+                    "args": "x",
+                    "id": "10",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ x = x"
+                },
+                {
+                    "args": "",
+                    "id": "11",
+                    "prevs": [
+                        "2",
+                        "10"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ less_eq x = (less_eq x)"
+                },
+                {
+                    "args": "",
+                    "id": "12",
+                    "prevs": [
+                        "11",
+                        "6"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ x ≤ z ⟷ x ≤ z"
+                },
+                {
+                    "args": "",
+                    "id": "13",
+                    "prevs": [
+                        "9",
+                        "12"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ (disj (x ≤ z)) = (disj (x ≤ z))"
+                },
+                {
+                    "args": "y",
+                    "id": "14",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ y = y"
+                },
+                {
+                    "args": "",
+                    "id": "15",
+                    "prevs": [
+                        "2",
+                        "14"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ less_eq y = (less_eq y)"
+                },
+                {
+                    "args": "",
+                    "id": "16",
+                    "prevs": [
+                        "15",
+                        "6"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ y ≤ z ⟷ y ≤ z"
+                },
+                {
+                    "args": "",
+                    "id": "17",
+                    "prevs": [
+                        "13",
+                        "16"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ x ≤ z ∨ y ≤ z ⟷ x ≤ z ∨ y ≤ z"
+                },
+                {
+                    "args": "",
+                    "id": "18",
+                    "prevs": [
+                        "8",
+                        "17"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ (min x y ≤ z ⟷ x ≤ z ∨ y ≤ z) ⟷ (if x ≤ y then x else y) ≤ z ⟷ x ≤ z ∨ y ≤ z"
+                },
+                {
+                    "args": "if_P",
+                    "id": "19",
+                    "prevs": [],
+                    "rule": "theorem",
+                    "th": ""
+                },
+                {
+                    "args": "{'a: real, P: x ≤ y, x: x, y: y}",
+                    "id": "20",
+                    "prevs": [
+                        "19"
+                    ],
+                    "rule": "substitution",
+                    "th": "⊢ x ≤ y ⟶ (if x ≤ y then x else y) = x"
+                },
+                {
+                    "args": "x ≤ y",
+                    "id": "21",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "x ≤ y ⊢ x ≤ y"
+                },
+                {
+                    "args": "",
+                    "id": "22",
+                    "prevs": [
+                        "20",
+                        "21"
+                    ],
+                    "rule": "implies_elim",
+                    "th": "x ≤ y ⊢ (if x ≤ y then x else y) = x"
+                },
+                {
+                    "args": "",
+                    "id": "23",
+                    "prevs": [
+                        "2",
+                        "22"
+                    ],
+                    "rule": "combination",
+                    "th": "x ≤ y ⊢ less_eq (if x ≤ y then x else y) = (less_eq x)"
+                },
+                {
+                    "args": "",
+                    "id": "24",
+                    "prevs": [
+                        "23",
+                        "6"
+                    ],
+                    "rule": "combination",
+                    "th": "x ≤ y ⊢ (if x ≤ y then x else y) ≤ z ⟷ x ≤ z"
+                },
+                {
+                    "args": "",
+                    "id": "25",
+                    "prevs": [
+                        "1",
+                        "24"
+                    ],
+                    "rule": "combination",
+                    "th": "x ≤ y ⊢ (equals ((if x ≤ y then x else y) ≤ z)) = (equals (x ≤ z))"
+                },
+                {
+                    "args": "",
+                    "id": "26",
+                    "prevs": [
+                        "25",
+                        "17"
+                    ],
+                    "rule": "combination",
+                    "th": "x ≤ y ⊢ ((if x ≤ y then x else y) ≤ z ⟷ x ≤ z ∨ y ≤ z) ⟷ x ≤ z ⟷ x ≤ z ∨ y ≤ z"
+                },
+                {
+                    "args": "",
+                    "id": "27",
+                    "prevs": [
+                        "18",
+                        "26"
+                    ],
+                    "rule": "transitive",
+                    "th": "x ≤ y ⊢ (min x y ≤ z ⟷ x ≤ z ∨ y ≤ z) ⟷ x ≤ z ⟷ x ≤ z ∨ y ≤ z"
+                },
+                {
+                    "args": "",
+                    "id": "28",
+                    "prevs": [
+                        "27"
+                    ],
+                    "rule": "symmetric",
+                    "th": "x ≤ y ⊢ (x ≤ z ⟷ x ≤ z ∨ y ≤ z) ⟷ min x y ≤ z ⟷ x ≤ z ∨ y ≤ z"
+                },
+                {
+                    "args": "x ≤ z",
+                    "id": "29",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "x ≤ z ⊢ x ≤ z"
+                },
+                {
+                    "args": "disjI1, {A: x ≤ z, B: y ≤ z}",
+                    "id": "30",
+                    "prevs": [
+                        "29"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "x ≤ z ⊢ x ≤ z ∨ y ≤ z"
+                },
+                {
+                    "args": "x ≤ z",
+                    "id": "31",
+                    "prevs": [
+                        "30"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ x ≤ z ⟶ x ≤ z ∨ y ≤ z"
+                },
+                {
+                    "args": "x ≤ z ∨ y ≤ z",
+                    "id": "32",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "x ≤ z ∨ y ≤ z ⊢ x ≤ z ∨ y ≤ z"
+                },
+                {
+                    "args": "x ≤ z",
+                    "id": "33",
+                    "prevs": [
+                        "29"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ x ≤ z ⟶ x ≤ z"
+                },
+                {
+                    "args": "y ≤ z",
+                    "id": "34",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "y ≤ z ⊢ y ≤ z"
+                },
+                {
+                    "args": "real_le_trans",
+                    "id": "35",
+                    "prevs": [
+                        "21",
+                        "34"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "x ≤ y, y ≤ z ⊢ x ≤ z"
+                },
+                {
+                    "args": "y ≤ z",
+                    "id": "36",
+                    "prevs": [
+                        "35"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "x ≤ y ⊢ y ≤ z ⟶ x ≤ z"
+                },
+                {
+                    "args": "disjE, {A: x ≤ z, B: y ≤ z, C: x ≤ z}",
+                    "id": "37",
+                    "prevs": [
+                        "32",
+                        "33",
+                        "36"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "x ≤ z ∨ y ≤ z, x ≤ y ⊢ x ≤ z"
+                },
+                {
+                    "args": "x ≤ z ∨ y ≤ z",
+                    "id": "38",
+                    "prevs": [
+                        "37"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "x ≤ y ⊢ x ≤ z ∨ y ≤ z ⟶ x ≤ z"
+                },
+                {
+                    "args": "iffI",
+                    "id": "39",
+                    "prevs": [
+                        "31",
+                        "38"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "x ≤ y ⊢ x ≤ z ⟷ x ≤ z ∨ y ≤ z"
+                },
+                {
+                    "args": "",
+                    "id": "40",
+                    "prevs": [
+                        "28",
+                        "39"
+                    ],
+                    "rule": "equal_elim",
+                    "th": "x ≤ y ⊢ min x y ≤ z ⟷ x ≤ z ∨ y ≤ z"
+                },
+                {
+                    "args": "x ≤ y",
+                    "id": "41",
+                    "prevs": [
+                        "40"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ x ≤ y ⟶ min x y ≤ z ⟷ x ≤ z ∨ y ≤ z"
+                },
+                {
+                    "args": "if_not_P",
+                    "id": "42",
+                    "prevs": [],
+                    "rule": "theorem",
+                    "th": ""
+                },
+                {
+                    "args": "{'a: real, P: x ≤ y, x: x, y: y}",
+                    "id": "43",
+                    "prevs": [
+                        "42"
+                    ],
+                    "rule": "substitution",
+                    "th": "⊢ ¬(x ≤ y) ⟶ (if x ≤ y then x else y) = y"
+                },
+                {
+                    "args": "¬(x ≤ y)",
+                    "id": "44",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "¬(x ≤ y) ⊢ ¬(x ≤ y)"
+                },
+                {
+                    "args": "",
+                    "id": "45",
+                    "prevs": [
+                        "43",
+                        "44"
+                    ],
+                    "rule": "implies_elim",
+                    "th": "¬(x ≤ y) ⊢ (if x ≤ y then x else y) = y"
+                },
+                {
+                    "args": "",
+                    "id": "46",
+                    "prevs": [
+                        "2",
+                        "45"
+                    ],
+                    "rule": "combination",
+                    "th": "¬(x ≤ y) ⊢ less_eq (if x ≤ y then x else y) = (less_eq y)"
+                },
+                {
+                    "args": "",
+                    "id": "47",
+                    "prevs": [
+                        "46",
+                        "6"
+                    ],
+                    "rule": "combination",
+                    "th": "¬(x ≤ y) ⊢ (if x ≤ y then x else y) ≤ z ⟷ y ≤ z"
+                },
+                {
+                    "args": "",
+                    "id": "48",
+                    "prevs": [
+                        "1",
+                        "47"
+                    ],
+                    "rule": "combination",
+                    "th": "¬(x ≤ y) ⊢ (equals ((if x ≤ y then x else y) ≤ z)) = (equals (y ≤ z))"
+                },
+                {
+                    "args": "",
+                    "id": "49",
+                    "prevs": [
+                        "48",
+                        "17"
+                    ],
+                    "rule": "combination",
+                    "th": "¬(x ≤ y) ⊢ ((if x ≤ y then x else y) ≤ z ⟷ x ≤ z ∨ y ≤ z) ⟷ y ≤ z ⟷ x ≤ z ∨ y ≤ z"
+                },
+                {
+                    "args": "",
+                    "id": "50",
+                    "prevs": [
+                        "18",
+                        "49"
+                    ],
+                    "rule": "transitive",
+                    "th": "¬(x ≤ y) ⊢ (min x y ≤ z ⟷ x ≤ z ∨ y ≤ z) ⟷ y ≤ z ⟷ x ≤ z ∨ y ≤ z"
+                },
+                {
+                    "args": "",
+                    "id": "51",
+                    "prevs": [
+                        "50"
+                    ],
+                    "rule": "symmetric",
+                    "th": "¬(x ≤ y) ⊢ (y ≤ z ⟷ x ≤ z ∨ y ≤ z) ⟷ min x y ≤ z ⟷ x ≤ z ∨ y ≤ z"
+                },
+                {
+                    "args": "disjI2, {A: x ≤ z, B: y ≤ z}",
+                    "id": "52",
+                    "prevs": [
+                        "34"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "y ≤ z ⊢ x ≤ z ∨ y ≤ z"
+                },
+                {
+                    "args": "y ≤ z",
+                    "id": "53",
+                    "prevs": [
+                        "52"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ y ≤ z ⟶ x ≤ z ∨ y ≤ z"
+                },
+                {
+                    "args": "real_le_total, {x: x, y: y}",
+                    "id": "54",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ x ≤ y ∨ y ≤ x"
+                },
+                {
+                    "args": "negE",
+                    "id": "55",
+                    "prevs": [
+                        "44",
+                        "21"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬(x ≤ y), x ≤ y ⊢ false"
+                },
+                {
+                    "args": "falseE, {A: y ≤ x}",
+                    "id": "56",
+                    "prevs": [
+                        "55"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(x ≤ y), x ≤ y ⊢ y ≤ x"
+                },
+                {
+                    "args": "x ≤ y",
+                    "id": "57",
+                    "prevs": [
+                        "56"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(x ≤ y) ⊢ x ≤ y ⟶ y ≤ x"
+                },
+                {
+                    "args": "y ≤ x",
+                    "id": "58",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "y ≤ x ⊢ y ≤ x"
+                },
+                {
+                    "args": "y ≤ x",
+                    "id": "59",
+                    "prevs": [
+                        "58"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ y ≤ x ⟶ y ≤ x"
+                },
+                {
+                    "args": "disjE, {A: x ≤ y, B: y ≤ x, C: y ≤ x}",
+                    "id": "60",
+                    "prevs": [
+                        "54",
+                        "57",
+                        "59"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(x ≤ y) ⊢ y ≤ x"
+                },
+                {
+                    "args": "real_le_trans",
+                    "id": "61",
+                    "prevs": [
+                        "60",
+                        "29"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬(x ≤ y), x ≤ z ⊢ y ≤ z"
+                },
+                {
+                    "args": "x ≤ z",
+                    "id": "62",
+                    "prevs": [
+                        "61"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(x ≤ y) ⊢ x ≤ z ⟶ y ≤ z"
+                },
+                {
+                    "args": "y ≤ z",
+                    "id": "63",
+                    "prevs": [
+                        "34"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ y ≤ z ⟶ y ≤ z"
+                },
+                {
+                    "args": "disjE, {A: x ≤ z, B: y ≤ z, C: y ≤ z}",
+                    "id": "64",
+                    "prevs": [
+                        "32",
+                        "62",
+                        "63"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "x ≤ z ∨ y ≤ z, ¬(x ≤ y) ⊢ y ≤ z"
+                },
+                {
+                    "args": "x ≤ z ∨ y ≤ z",
+                    "id": "65",
+                    "prevs": [
+                        "64"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(x ≤ y) ⊢ x ≤ z ∨ y ≤ z ⟶ y ≤ z"
+                },
+                {
+                    "args": "iffI",
+                    "id": "66",
+                    "prevs": [
+                        "53",
+                        "65"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬(x ≤ y) ⊢ y ≤ z ⟷ x ≤ z ∨ y ≤ z"
+                },
+                {
+                    "args": "",
+                    "id": "67",
+                    "prevs": [
+                        "51",
+                        "66"
+                    ],
+                    "rule": "equal_elim",
+                    "th": "¬(x ≤ y) ⊢ min x y ≤ z ⟷ x ≤ z ∨ y ≤ z"
+                },
+                {
+                    "args": "¬(x ≤ y)",
+                    "id": "68",
+                    "prevs": [
+                        "67"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ ¬(x ≤ y) ⟶ min x y ≤ z ⟷ x ≤ z ∨ y ≤ z"
+                },
+                {
+                    "args": "disjE, {A: x ≤ y, B: ¬(x ≤ y), C: min x y ≤ z ⟷ x ≤ z ∨ y ≤ z}",
+                    "id": "69",
+                    "prevs": [
+                        "0",
+                        "41",
+                        "68"
+                    ],
+                    "rule": "apply_theorem_for",
                     "th": "⊢ min x y ≤ z ⟷ x ≤ z ∨ y ≤ z"
                 }
             ],
             "prop": "min x y ≤ z ⟷ x ≤ z ∨ y ≤ z",
-            "steps": [
-                {
-                    "goal_id": "0",
-                    "method_name": "z3"
-                }
-            ],
             "ty": "thm",
             "vars": {
                 "x": "real",
@@ -7601,71 +8783,226 @@
             "num_gaps": 0,
             "proof": [
                 {
-                    "args": "x > y",
+                    "args": "(equals::real ⇒ real ⇒ bool)",
                     "id": "0",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ (equals::real ⇒ real ⇒ bool) = equals"
+                },
+                {
+                    "args": "max_def",
+                    "id": "1",
+                    "prevs": [],
+                    "rule": "theorem",
+                    "th": ""
+                },
+                {
+                    "args": "{'a: real, m: x, n: y}",
+                    "id": "2",
+                    "prevs": [
+                        "1"
+                    ],
+                    "rule": "substitution",
+                    "th": "⊢ max x y = (if x ≤ y then y else x)"
+                },
+                {
+                    "args": "",
+                    "id": "3",
+                    "prevs": [
+                        "0",
+                        "2"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ equals (max x y) = (equals (if x ≤ y then y else x))"
+                },
+                {
+                    "args": "x",
+                    "id": "4",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ x = x"
+                },
+                {
+                    "args": "",
+                    "id": "5",
+                    "prevs": [
+                        "3",
+                        "4"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ max x y = x ⟷ (if x ≤ y then y else x) = x"
+                },
+                {
+                    "args": "if_not_P",
+                    "id": "6",
+                    "prevs": [],
+                    "rule": "theorem",
+                    "th": ""
+                },
+                {
+                    "args": "{'a: real, P: x ≤ y, x: y, y: x}",
+                    "id": "7",
+                    "prevs": [
+                        "6"
+                    ],
+                    "rule": "substitution",
+                    "th": "⊢ ¬(x ≤ y) ⟶ (if x ≤ y then y else x) = x"
+                },
+                {
+                    "args": "real_lte_antisym, {x: y, y: x}",
+                    "id": "8",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ ¬(y < x ∧ x ≤ y)"
+                },
+                {
+                    "args": "greater_def",
+                    "id": "9",
+                    "prevs": [],
+                    "rule": "theorem",
+                    "th": ""
+                },
+                {
+                    "args": "{'a: real, m: x, n: y}",
+                    "id": "10",
+                    "prevs": [
+                        "9"
+                    ],
+                    "rule": "substitution",
+                    "th": "⊢ x > y ⟷ y < x"
+                },
+                {
+                    "args": "x > y",
+                    "id": "11",
                     "prevs": [],
                     "rule": "assume",
                     "th": "x > y ⊢ x > y"
                 },
                 {
-                    "args": "¬(x ≤ y)",
-                    "id": "1",
+                    "args": "",
+                    "id": "12",
                     "prevs": [
-                        "0"
+                        "10",
+                        "11"
                     ],
-                    "rule": "z3",
+                    "rule": "equal_elim",
+                    "th": "x > y ⊢ y < x"
+                },
+                {
+                    "args": "x ≤ y",
+                    "id": "13",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "x ≤ y ⊢ x ≤ y"
+                },
+                {
+                    "args": "conjI",
+                    "id": "14",
+                    "prevs": [
+                        "12",
+                        "13"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "x > y, x ≤ y ⊢ y < x ∧ x ≤ y"
+                },
+                {
+                    "args": "negE",
+                    "id": "15",
+                    "prevs": [
+                        "8",
+                        "14"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "x > y, x ≤ y ⊢ false"
+                },
+                {
+                    "args": "x ≤ y",
+                    "id": "16",
+                    "prevs": [
+                        "15"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "x > y ⊢ x ≤ y ⟶ false"
+                },
+                {
+                    "args": "negI",
+                    "id": "17",
+                    "prevs": [
+                        "16"
+                    ],
+                    "rule": "apply_theorem",
                     "th": "x > y ⊢ ¬(x ≤ y)"
                 },
                 {
-                    "args": "if_not_P1, {P: x ≤ y, a: y, b: x}",
-                    "id": "2",
+                    "args": "",
+                    "id": "18",
                     "prevs": [
-                        "1"
+                        "7",
+                        "17"
                     ],
-                    "rule": "apply_theorem_for",
+                    "rule": "implies_elim",
                     "th": "x > y ⊢ (if x ≤ y then y else x) = x"
                 },
                 {
-                    "args": "max_def, max x y = x",
-                    "id": "3",
+                    "args": "",
+                    "id": "19",
                     "prevs": [
-                        "2"
+                        "0",
+                        "18"
                     ],
-                    "rule": "rewrite_goal",
-                    "th": "x > y ⊢ max x y = x"
+                    "rule": "combination",
+                    "th": "x > y ⊢ equals (if x ≤ y then y else x) = (equals x)"
                 },
                 {
                     "args": "",
-                    "id": "4",
+                    "id": "20",
                     "prevs": [
-                        "0",
-                        "3"
+                        "19",
+                        "4"
                     ],
-                    "rule": "intros",
+                    "rule": "combination",
+                    "th": "x > y ⊢ (if x ≤ y then y else x) = x ⟷ x = x"
+                },
+                {
+                    "args": "",
+                    "id": "21",
+                    "prevs": [
+                        "5",
+                        "20"
+                    ],
+                    "rule": "transitive",
+                    "th": "x > y ⊢ max x y = x ⟷ x = x"
+                },
+                {
+                    "args": "",
+                    "id": "22",
+                    "prevs": [
+                        "21"
+                    ],
+                    "rule": "symmetric",
+                    "th": "x > y ⊢ x = x ⟷ max x y = x"
+                },
+                {
+                    "args": "",
+                    "id": "23",
+                    "prevs": [
+                        "22",
+                        "4"
+                    ],
+                    "rule": "equal_elim",
+                    "th": "x > y ⊢ max x y = x"
+                },
+                {
+                    "args": "x > y",
+                    "id": "24",
+                    "prevs": [
+                        "23"
+                    ],
+                    "rule": "implies_intr",
                     "th": "⊢ x > y ⟶ max x y = x"
                 }
             ],
             "prop": "x > y ⟶ max x y = x",
-            "steps": [
-                {
-                    "goal_id": "1",
-                    "method_name": "rewrite_goal",
-                    "sym": "false",
-                    "theorem": "max_def"
-                },
-                {
-                    "goal_id": "1",
-                    "method_name": "apply_backward_step",
-                    "theorem": "if_not_P1"
-                },
-                {
-                    "fact_ids": [
-                        "0"
-                    ],
-                    "goal_id": "1",
-                    "method_name": "z3"
-                }
-            ],
             "ty": "thm",
             "vars": {
                 "x": "real",
@@ -31860,6 +33197,354 @@
         },
         {
             "name": "real_greater_min",
+            "num_gaps": 0,
+            "proof": [
+                {
+                    "args": "classical, {A: x ≤ y}",
+                    "id": "0",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ x ≤ y ∨ ¬(x ≤ y)"
+                },
+                {
+                    "args": "greater_eq_def",
+                    "id": "1",
+                    "prevs": [],
+                    "rule": "theorem",
+                    "th": ""
+                },
+                {
+                    "args": "{'a: real, m: x, n: min x y}",
+                    "id": "2",
+                    "prevs": [
+                        "1"
+                    ],
+                    "rule": "substitution",
+                    "th": "⊢ x ≥ min x y ⟷ min x y ≤ x"
+                },
+                {
+                    "args": "(less_eq::real ⇒ real ⇒ bool)",
+                    "id": "3",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ (less_eq::real ⇒ real ⇒ bool) = less_eq"
+                },
+                {
+                    "args": "min_def",
+                    "id": "4",
+                    "prevs": [],
+                    "rule": "theorem",
+                    "th": ""
+                },
+                {
+                    "args": "{'a: real, m: x, n: y}",
+                    "id": "5",
+                    "prevs": [
+                        "4"
+                    ],
+                    "rule": "substitution",
+                    "th": "⊢ min x y = (if x ≤ y then x else y)"
+                },
+                {
+                    "args": "",
+                    "id": "6",
+                    "prevs": [
+                        "3",
+                        "5"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ less_eq (min x y) = (less_eq (if x ≤ y then x else y))"
+                },
+                {
+                    "args": "x",
+                    "id": "7",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ x = x"
+                },
+                {
+                    "args": "",
+                    "id": "8",
+                    "prevs": [
+                        "6",
+                        "7"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ min x y ≤ x ⟷ (if x ≤ y then x else y) ≤ x"
+                },
+                {
+                    "args": "",
+                    "id": "9",
+                    "prevs": [
+                        "2",
+                        "8"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ x ≥ min x y ⟷ (if x ≤ y then x else y) ≤ x"
+                },
+                {
+                    "args": "if_P",
+                    "id": "10",
+                    "prevs": [],
+                    "rule": "theorem",
+                    "th": ""
+                },
+                {
+                    "args": "{'a: real, P: x ≤ y, x: x, y: y}",
+                    "id": "11",
+                    "prevs": [
+                        "10"
+                    ],
+                    "rule": "substitution",
+                    "th": "⊢ x ≤ y ⟶ (if x ≤ y then x else y) = x"
+                },
+                {
+                    "args": "x ≤ y",
+                    "id": "12",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "x ≤ y ⊢ x ≤ y"
+                },
+                {
+                    "args": "",
+                    "id": "13",
+                    "prevs": [
+                        "11",
+                        "12"
+                    ],
+                    "rule": "implies_elim",
+                    "th": "x ≤ y ⊢ (if x ≤ y then x else y) = x"
+                },
+                {
+                    "args": "",
+                    "id": "14",
+                    "prevs": [
+                        "3",
+                        "13"
+                    ],
+                    "rule": "combination",
+                    "th": "x ≤ y ⊢ less_eq (if x ≤ y then x else y) = (less_eq x)"
+                },
+                {
+                    "args": "",
+                    "id": "15",
+                    "prevs": [
+                        "14",
+                        "7"
+                    ],
+                    "rule": "combination",
+                    "th": "x ≤ y ⊢ (if x ≤ y then x else y) ≤ x ⟷ x ≤ x"
+                },
+                {
+                    "args": "",
+                    "id": "16",
+                    "prevs": [
+                        "9",
+                        "15"
+                    ],
+                    "rule": "transitive",
+                    "th": "x ≤ y ⊢ x ≥ min x y ⟷ x ≤ x"
+                },
+                {
+                    "args": "",
+                    "id": "17",
+                    "prevs": [
+                        "16"
+                    ],
+                    "rule": "symmetric",
+                    "th": "x ≤ y ⊢ x ≤ x ⟷ x ≥ min x y"
+                },
+                {
+                    "args": "real_le_refl, {x: x}",
+                    "id": "18",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ x ≤ x"
+                },
+                {
+                    "args": "",
+                    "id": "19",
+                    "prevs": [
+                        "17",
+                        "18"
+                    ],
+                    "rule": "equal_elim",
+                    "th": "x ≤ y ⊢ x ≥ min x y"
+                },
+                {
+                    "args": "x ≤ y",
+                    "id": "20",
+                    "prevs": [
+                        "19"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ x ≤ y ⟶ x ≥ min x y"
+                },
+                {
+                    "args": "if_not_P",
+                    "id": "21",
+                    "prevs": [],
+                    "rule": "theorem",
+                    "th": ""
+                },
+                {
+                    "args": "{'a: real, P: x ≤ y, x: x, y: y}",
+                    "id": "22",
+                    "prevs": [
+                        "21"
+                    ],
+                    "rule": "substitution",
+                    "th": "⊢ ¬(x ≤ y) ⟶ (if x ≤ y then x else y) = y"
+                },
+                {
+                    "args": "¬(x ≤ y)",
+                    "id": "23",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "¬(x ≤ y) ⊢ ¬(x ≤ y)"
+                },
+                {
+                    "args": "",
+                    "id": "24",
+                    "prevs": [
+                        "22",
+                        "23"
+                    ],
+                    "rule": "implies_elim",
+                    "th": "¬(x ≤ y) ⊢ (if x ≤ y then x else y) = y"
+                },
+                {
+                    "args": "",
+                    "id": "25",
+                    "prevs": [
+                        "3",
+                        "24"
+                    ],
+                    "rule": "combination",
+                    "th": "¬(x ≤ y) ⊢ less_eq (if x ≤ y then x else y) = (less_eq y)"
+                },
+                {
+                    "args": "",
+                    "id": "26",
+                    "prevs": [
+                        "25",
+                        "7"
+                    ],
+                    "rule": "combination",
+                    "th": "¬(x ≤ y) ⊢ (if x ≤ y then x else y) ≤ x ⟷ y ≤ x"
+                },
+                {
+                    "args": "",
+                    "id": "27",
+                    "prevs": [
+                        "9",
+                        "26"
+                    ],
+                    "rule": "transitive",
+                    "th": "¬(x ≤ y) ⊢ x ≥ min x y ⟷ y ≤ x"
+                },
+                {
+                    "args": "",
+                    "id": "28",
+                    "prevs": [
+                        "27"
+                    ],
+                    "rule": "symmetric",
+                    "th": "¬(x ≤ y) ⊢ y ≤ x ⟷ x ≥ min x y"
+                },
+                {
+                    "args": "real_le_total, {x: x, y: y}",
+                    "id": "29",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ x ≤ y ∨ y ≤ x"
+                },
+                {
+                    "args": "negE",
+                    "id": "30",
+                    "prevs": [
+                        "23",
+                        "12"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬(x ≤ y), x ≤ y ⊢ false"
+                },
+                {
+                    "args": "falseE, {A: y ≤ x}",
+                    "id": "31",
+                    "prevs": [
+                        "30"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(x ≤ y), x ≤ y ⊢ y ≤ x"
+                },
+                {
+                    "args": "x ≤ y",
+                    "id": "32",
+                    "prevs": [
+                        "31"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(x ≤ y) ⊢ x ≤ y ⟶ y ≤ x"
+                },
+                {
+                    "args": "y ≤ x",
+                    "id": "33",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "y ≤ x ⊢ y ≤ x"
+                },
+                {
+                    "args": "y ≤ x",
+                    "id": "34",
+                    "prevs": [
+                        "33"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ y ≤ x ⟶ y ≤ x"
+                },
+                {
+                    "args": "disjE, {A: x ≤ y, B: y ≤ x, C: y ≤ x}",
+                    "id": "35",
+                    "prevs": [
+                        "29",
+                        "32",
+                        "34"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(x ≤ y) ⊢ y ≤ x"
+                },
+                {
+                    "args": "",
+                    "id": "36",
+                    "prevs": [
+                        "28",
+                        "35"
+                    ],
+                    "rule": "equal_elim",
+                    "th": "¬(x ≤ y) ⊢ x ≥ min x y"
+                },
+                {
+                    "args": "¬(x ≤ y)",
+                    "id": "37",
+                    "prevs": [
+                        "36"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ ¬(x ≤ y) ⟶ x ≥ min x y"
+                },
+                {
+                    "args": "disjE, {A: x ≤ y, B: ¬(x ≤ y), C: x ≥ min x y}",
+                    "id": "38",
+                    "prevs": [
+                        "0",
+                        "20",
+                        "37"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ x ≥ min x y"
+                }
+            ],
             "prop": "x ≥ min x y",
             "ty": "thm",
             "vars": {
@@ -31878,6 +33563,246 @@
         },
         {
             "name": "real_less_max",
+            "num_gaps": 0,
+            "proof": [
+                {
+                    "args": "classical, {A: x ≤ y}",
+                    "id": "0",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ x ≤ y ∨ ¬(x ≤ y)"
+                },
+                {
+                    "args": "(less_eq::real ⇒ real ⇒ bool)",
+                    "id": "1",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ (less_eq::real ⇒ real ⇒ bool) = less_eq"
+                },
+                {
+                    "args": "x",
+                    "id": "2",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ x = x"
+                },
+                {
+                    "args": "",
+                    "id": "3",
+                    "prevs": [
+                        "1",
+                        "2"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ less_eq x = (less_eq x)"
+                },
+                {
+                    "args": "max_def",
+                    "id": "4",
+                    "prevs": [],
+                    "rule": "theorem",
+                    "th": ""
+                },
+                {
+                    "args": "{'a: real, m: x, n: y}",
+                    "id": "5",
+                    "prevs": [
+                        "4"
+                    ],
+                    "rule": "substitution",
+                    "th": "⊢ max x y = (if x ≤ y then y else x)"
+                },
+                {
+                    "args": "",
+                    "id": "6",
+                    "prevs": [
+                        "3",
+                        "5"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ x ≤ max x y ⟷ x ≤ (if x ≤ y then y else x)"
+                },
+                {
+                    "args": "if_P",
+                    "id": "7",
+                    "prevs": [],
+                    "rule": "theorem",
+                    "th": ""
+                },
+                {
+                    "args": "{'a: real, P: x ≤ y, x: y, y: x}",
+                    "id": "8",
+                    "prevs": [
+                        "7"
+                    ],
+                    "rule": "substitution",
+                    "th": "⊢ x ≤ y ⟶ (if x ≤ y then y else x) = y"
+                },
+                {
+                    "args": "x ≤ y",
+                    "id": "9",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "x ≤ y ⊢ x ≤ y"
+                },
+                {
+                    "args": "",
+                    "id": "10",
+                    "prevs": [
+                        "8",
+                        "9"
+                    ],
+                    "rule": "implies_elim",
+                    "th": "x ≤ y ⊢ (if x ≤ y then y else x) = y"
+                },
+                {
+                    "args": "",
+                    "id": "11",
+                    "prevs": [
+                        "3",
+                        "10"
+                    ],
+                    "rule": "combination",
+                    "th": "x ≤ y ⊢ x ≤ (if x ≤ y then y else x) ⟷ x ≤ y"
+                },
+                {
+                    "args": "",
+                    "id": "12",
+                    "prevs": [
+                        "6",
+                        "11"
+                    ],
+                    "rule": "transitive",
+                    "th": "x ≤ y ⊢ x ≤ max x y ⟷ x ≤ y"
+                },
+                {
+                    "args": "",
+                    "id": "13",
+                    "prevs": [
+                        "12"
+                    ],
+                    "rule": "symmetric",
+                    "th": "x ≤ y ⊢ x ≤ y ⟷ x ≤ max x y"
+                },
+                {
+                    "args": "",
+                    "id": "14",
+                    "prevs": [
+                        "13",
+                        "9"
+                    ],
+                    "rule": "equal_elim",
+                    "th": "x ≤ y ⊢ x ≤ max x y"
+                },
+                {
+                    "args": "x ≤ y",
+                    "id": "15",
+                    "prevs": [
+                        "14"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ x ≤ y ⟶ x ≤ max x y"
+                },
+                {
+                    "args": "if_not_P",
+                    "id": "16",
+                    "prevs": [],
+                    "rule": "theorem",
+                    "th": ""
+                },
+                {
+                    "args": "{'a: real, P: x ≤ y, x: y, y: x}",
+                    "id": "17",
+                    "prevs": [
+                        "16"
+                    ],
+                    "rule": "substitution",
+                    "th": "⊢ ¬(x ≤ y) ⟶ (if x ≤ y then y else x) = x"
+                },
+                {
+                    "args": "¬(x ≤ y)",
+                    "id": "18",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "¬(x ≤ y) ⊢ ¬(x ≤ y)"
+                },
+                {
+                    "args": "",
+                    "id": "19",
+                    "prevs": [
+                        "17",
+                        "18"
+                    ],
+                    "rule": "implies_elim",
+                    "th": "¬(x ≤ y) ⊢ (if x ≤ y then y else x) = x"
+                },
+                {
+                    "args": "",
+                    "id": "20",
+                    "prevs": [
+                        "3",
+                        "19"
+                    ],
+                    "rule": "combination",
+                    "th": "¬(x ≤ y) ⊢ x ≤ (if x ≤ y then y else x) ⟷ x ≤ x"
+                },
+                {
+                    "args": "",
+                    "id": "21",
+                    "prevs": [
+                        "6",
+                        "20"
+                    ],
+                    "rule": "transitive",
+                    "th": "¬(x ≤ y) ⊢ x ≤ max x y ⟷ x ≤ x"
+                },
+                {
+                    "args": "",
+                    "id": "22",
+                    "prevs": [
+                        "21"
+                    ],
+                    "rule": "symmetric",
+                    "th": "¬(x ≤ y) ⊢ x ≤ x ⟷ x ≤ max x y"
+                },
+                {
+                    "args": "real_le_refl, {x: x}",
+                    "id": "23",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ x ≤ x"
+                },
+                {
+                    "args": "",
+                    "id": "24",
+                    "prevs": [
+                        "22",
+                        "23"
+                    ],
+                    "rule": "equal_elim",
+                    "th": "¬(x ≤ y) ⊢ x ≤ max x y"
+                },
+                {
+                    "args": "¬(x ≤ y)",
+                    "id": "25",
+                    "prevs": [
+                        "24"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ ¬(x ≤ y) ⟶ x ≤ max x y"
+                },
+                {
+                    "args": "disjE, {A: x ≤ y, B: ¬(x ≤ y), C: x ≤ max x y}",
+                    "id": "26",
+                    "prevs": [
+                        "0",
+                        "15",
+                        "25"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ x ≤ max x y"
+                }
+            ],
             "prop": "x ≤ max x y",
             "ty": "thm",
             "vars": {
