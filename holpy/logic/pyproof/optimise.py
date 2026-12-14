@@ -20,6 +20,20 @@ from holpy.kernel.proofterm import ProofTerm
 from holpy.kernel.thm import primitive_deriv
 
 ENABLED = True
+#: Expand theorem applications that need beta-normalising (fewer kernel steps, more stored
+#: lines). Off: only sharing and peepholes (stored lines as the compiler wrote them, fewer).
+INLINE = True
+
+
+@contextmanager
+def inlining(on: bool) -> Iterator[None]:
+    """Switch the inlining of beta-normalising applications inside the ``with`` block."""
+    global INLINE
+    old, INLINE = INLINE, on
+    try:
+        yield
+    finally:
+        INLINE = old
 
 
 @contextmanager
@@ -126,7 +140,7 @@ def optimise(pt: ProofTerm) -> ProofTerm:
         else:
             prevs = [rec(q) for q in p.prevs]
             out = _peephole(p.rule, p.args, prevs, p.th)
-            if out is None and p.rule in _THEOREM_MACROS:
+            if out is None and INLINE and p.rule in _THEOREM_MACROS:
                 out = _inline(p, prevs)
             if out is None:
                 if all(a is b for a, b in zip(prevs, p.prevs)):

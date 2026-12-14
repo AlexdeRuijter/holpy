@@ -344,9 +344,12 @@ class _Compiler(_Terms, _Discharge, _Rewriting, _Matching):
             claim = self.no_open_empty(self.term(t), st)
         if self.is_sorry(st):  # a deliberate gap, in every mode
             self.gaps.append(Gap(st.lineno, claim, "by(sorry)", kind="sorry"))
-            return ProofTerm.sorry(Thm(claim, tuple(dict.fromkeys(assumed))))
+            pt = ProofTerm.sorry(Thm(claim, tuple(dict.fromkeys(assumed))))
+            self.label(st, pt)
+            return pt
         try:
             if isinstance(t, ast.Compare) and len(t.ops) > 1:
+                self.chain_assumed = assumed
                 pt = self.chain(st, t)
             else:
                 pt = self.justify(st, claim, facts)
@@ -592,7 +595,13 @@ class _Compiler(_Terms, _Discharge, _Rewriting, _Matching):
                                                start=1):
             lrel = _REL[type(op)]
             try:
-                if lrel == "==":
+                if len(rs) == 1 and isinstance(rs[0], ast.Name) and rs[0].id == "sorry":
+                    gap = self.relation(lrel, lhs, rhs)  # a deliberate gap in this link only
+                    self.gaps.append(Gap(st.lineno, gap, f"by(sorry) on link {k}",
+                                         kind="sorry"))
+                    link = ProofTerm.sorry(Thm(gap, tuple(dict.fromkeys(
+                        getattr(self, "chain_assumed", [])))))
+                elif lrel == "==":
                     link = self.rewrite_link(st, lhs, rhs, rs, k, where)
                 else:
                     link = self.justify(st, self.relation(lrel, lhs, rhs), facts, rs)

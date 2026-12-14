@@ -428,16 +428,49 @@ class _Terms(_Sets, _Carriers):
         return out
 
     def lambda_term(self, e: ast.Lambda, want: Type | None) -> Term:
-        """``lambda i, j: body`` against the expected function type ``want``."""
+        """``lambda i, j: body`` against the expected function type ``want``; without one,
+        each parameter's type is read off the body (:meth:`infer_param`)."""
         names = [a.arg for a in e.args.args]
         vs, T = [], want
         for nm in names:
-            if T is None or not T.is_fun():
-                raise PyProofError(f"{self.loc(e)}: cannot infer the parameter types of "
-                                   f"`{ast.unparse(e)}`: expected type {want}")
-            vs.append(Var(nm, T.domain_type()))
-            T = T.range_type()
+            if T is not None and T.is_fun():
+                vs.append(Var(nm, T.domain_type()))
+                T = T.range_type()
+                continue
+            dom = self.infer_param(nm, e.body, vs)
+            if dom is None:
+                raise PyProofError(f"{self.loc(e)}: cannot infer the type of `{nm}` in "
+                                   f"`{ast.unparse(e)}`: it is not passed to a function "
+                                   "of known type"
+                                   + (f" (expected type {want})" if want is not None else ""))
+            vs.append(Var(nm, dom))
+            T = None
         return Lambda(*vs, self.with_vars(vs, e.body))
+
+    def infer_param(self, name: str, body: ast.expr, earlier: list[Var]) -> Type | None:
+        """Type of the lambda parameter ``name``: the domain of a function of known type it
+        is passed to somewhere in ``body`` (``b(x)``, ``g(x)(y)``)."""
+        for c in ast.walk(body):
+            if not isinstance(c, ast.Call):
+                continue
+            for i, a in enumerate(c.args):
+                if not (isinstance(a, ast.Name) and a.id == name):
+                    continue
+                try:
+                    head = self.with_vars(earlier, c.func).get_type() if earlier \
+                        else self.term(c.func).get_type()
+                except Exception:
+                    continue
+                for _ in range(i):
+                    if not head.is_fun():
+                        break
+                    head = head.range_type()
+                if head.is_fun():
+                    return head.domain_type()
+        return None
+
+    def read_lambda(self, e: ast.Lambda) -> Term:
+        return self.lambda_term(e, None)
 
     def term(self, e: ast.expr) -> Term:
         return self.read(e)[0]
@@ -456,11 +489,8 @@ class _Terms(_Sets, _Carriers):
                 near = next((o for o in (out[i - 1] if i else None,
                                          out[i + 1] if i + 1 < len(out) else None)
                              if o is not None), None)
-                if near is None:
-                    raise PyProofError(f"{self.loc(x)}: cannot infer the type of "
-                                       f"`{ast.unparse(x)}`; compare it with a function")
                 assert isinstance(x, ast.Lambda)
-                out[i] = (x, self.lambda_term(x, near[1].get_type()), None)
+                out[i] = (x, self.lambda_term(x, near[1].get_type() if near else None), None)
         return out  # type: ignore[return-value]
 
     def with_vars(self, names: list[Var], body: ast.expr) -> Term:
@@ -513,6 +543,8 @@ class _Terms(_Sets, _Carriers):
             res = self.struct_operator(e)
             if res is not None:
                 return res, None
+        if isinstance(e, ast.Lambda):
+            return self.read_lambda(e), None
         if isinstance(e, ast.Name):
             if e.id not in self.vars:
                 for name, term in UNITS.values():
