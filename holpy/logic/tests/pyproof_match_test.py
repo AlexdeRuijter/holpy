@@ -201,6 +201,50 @@ def f(n: nat, k: nat):
         self.assertIn("induct", rpt.macros_expand)
 
 
+STRONG = '''
+def f(n: nat):
+    show(n + 0 == n)
+    decreasing(n)
+    match n:
+        case 0:
+            assert 0 + 0 == 0, by(auto)
+        case Suc(m):
+            ih = f(m)
+            assert m + 1 + 0 == m + 1, by(auto, ih)
+'''
+
+
+class DecreasingTest(unittest.TestCase):
+    def test_strong_induction_on_a_measure(self) -> None:
+        ct = build(STRONG, "real")
+        self.assertEqual(ct.check().hyps, ())
+
+    def test_a_self_call_that_does_not_decrease_is_refused(self) -> None:
+        with self.assertRaises(PyProofError) as cm:
+            build(STRONG.replace("f(m)", "f(m + 1)"), "real")
+        self.assertIn("must decrease the measure", str(cm.exception))
+        self.assertIn("m + 1 < k", str(cm.exception))
+
+    def test_the_measure_is_nat(self) -> None:
+        with self.assertRaises(PyProofError) as cm:
+            build(STRONG.replace("decreasing(n)", "decreasing(n == 0)"), "real")
+        self.assertIn("must be nat", str(cm.exception))
+
+    def test_other_parameters_are_generalised(self) -> None:
+        ct = build('''
+def f(n: nat, k: nat):
+    show(n + k == k + n)
+    decreasing(n)
+    match n:
+        case 0:
+            assert 0 + k == k + 0, by(auto)
+        case Suc(m):
+            ih = f(m, k + 1)
+            assert m + 1 + k == k + (m + 1), by(linarith, ih)
+''', "real")
+        self.assertEqual(ct.check().hyps, ())
+
+
 class ExportTest(unittest.TestCase):
     def test_inductions_survive_export_and_reload(self) -> None:
         import importlib
@@ -208,6 +252,7 @@ class ExportTest(unittest.TestCase):
         from holpy.logic.pyproof import compile_module
         cm = compile_module(importlib.import_module("holpy.logic.tests.pyproof_fixture_match"))
         verdicts = cm.check()  # the exported JSON proofs are parsed back and kernel-checked
+        self.assertIn("plus_zero_strong", verdicts)
         self.assertEqual({v.status for v in verdicts.values()}, {"checked"})
         self.assertTrue(all(not v.trusted for v in verdicts.values()))
         with tempfile.TemporaryDirectory() as d:
