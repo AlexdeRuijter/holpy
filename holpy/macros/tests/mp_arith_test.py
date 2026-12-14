@@ -54,6 +54,12 @@ ITEMS = [
     {"ty": "def.ind", "name": "pick", "type": "nat ⇒ ereal ⇒ ereal", "rules": [
         {"prop": "pick k ereal_bot = ereal_bot"},
         {"prop": "pick k (ereal_real x) = (if k = 0 then ereal_bot else ereal_real x)"}]},
+    {"ty": "def.ind", "name": "epow", "type": "ereal ⇒ nat ⇒ ereal", "rules": [
+        {"prop": "epow a 0 = one"},
+        {"prop": "epow a (Suc k) = a + epow a k"}]},
+    {"ty": "def.ind", "name": "ediv", "type": "nat ⇒ ereal ⇒ ereal", "rules": [
+        {"prop": "ediv k ereal_bot = ereal_bot"},
+        {"prop": "ediv k (ereal_real r) = (if k = 0 then ereal_bot else ereal_real (r / of_nat k))"}]},
     {"ty": "type.ind", "name": "rhat", "args": [], "constrs": [
         {"name": "rhat_bot", "args": [], "type": "rhat"},
         {"name": "rhat_real", "args": ["r"], "type": "real ⇒ rhat"},
@@ -120,6 +126,20 @@ PROVABLE = [
     (["¬(A i j = ereal_bot)", "¬(b i = ereal_bot)", "A i j + c j ≤ b i"],
      "c j ≤ ereal_neg (A i j + ereal_neg (b i))"),
     (["¬(k = 0)"], "pick k u = u"),
+    # nat numerals: compared at the leaves and in IF conditions
+    ([], "pick 2 u = u"),
+    ([], "pick 0 u = ereal_bot"),
+    ([], "(2::nat) ≤ 3 ∧ ¬((3::nat) < 2) ∧ ¬((1::nat) = 0) ⟶ u ≤ u"),
+    ([], "ediv 1 u = u"),
+    ([], "ediv 2 (u + u) = u"),
+    ([], "ediv 0 u = 0"),
+    # numeral exponents: 3 is read as Suc 2 where the rows match on Suc
+    ([], "epow u 0 = 1"),
+    ([], "epow u 1 = u"),
+    ([], "epow u 3 = u + u + u"),
+    ([], "epow (ereal_real x) 3 = ereal_real (3 * x)"),
+    ([], "ediv 3 (epow u 3) = u"),
+    ([], "epow u 2 ≤ epow v 2 ⟷ u ≤ v"),
     ([], "p ≤ q ∨ q ≤ p"),
     ([], "p ≤ q ∧ q ≤ s ⟶ p ≤ s"),
     ([], "max x y = max y x"),
@@ -263,6 +283,13 @@ class FailureTest(unittest.TestCase):
 
     def testOutOfFragment(self):
         self.fail([], "∃t::ereal. t = u", "out_of_fragment")
+
+    def testSymbolicExponentStaysOut(self):
+        # needs induction on k: not a case split, so not this procedure
+        e = self.fail([], "epow 1 k = 1", "out_of_fragment")
+        self.assertIn("no table row applies to epow", str(e))
+        e = self.fail([], "epow u 2 = u", "counterexample")
+        self.assertIn("u = ereal_real", str(e))
 
     def testEval(self):
         macro = theory.get_macro("mp_arith")

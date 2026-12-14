@@ -198,7 +198,7 @@ def prove(goal: Term, pts: List[ProofTerm], *, plan: Optional[str] = None,
     except K.NoProof as e:
         raise MpArithFailure(
             "out_of_fragment", "the search closes this goal with facts the kernel engine does not "
-            "use yet (nat arithmetic or numeral exponents): " + str(e))
+            "use (nat arithmetic beyond comparing numerals): " + str(e))
     return pt, PLAN_PREFIX + " " + " ".join(eng.log)
 
 

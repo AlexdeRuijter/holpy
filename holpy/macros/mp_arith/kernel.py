@@ -37,9 +37,11 @@ from typing import Dict, List, Optional
 
 from holpy.kernel.proofterm import ProofTerm, refl
 from holpy.kernel.term import Eq, Implies, Lambda, Not, Or, Term, Var, false, true
-from holpy.kernel.type import BoolType, RealType
+from holpy.kernel.type import BoolType, NatType, RealType
+from holpy.data import nat
+from holpy.kernel.term import Binary
 from holpy.logic import matcher
-from holpy.logic.conv import ConvException, beta_norm_conv, rewr_conv
+from holpy.logic.conv import ConvException, arg_conv, beta_norm_conv, rewr_conv
 from holpy.logic.logic import apply_theorem
 from holpy.macros import linarith as L
 from holpy.macros.mp_arith.shadow import Table
@@ -218,9 +220,9 @@ class Engine:
         pt = pt.transitive(step) if not pt.is_reflexive() else step
         return pt.transitive(self.norm(pt.rhs))
 
-    def _rw(self, t: Term, name: str, conds=None) -> Optional[ProofTerm]:
+    def _rw(self, t: Term, name: str, conds=None, sym: bool = False) -> Optional[ProofTerm]:
         try:
-            return rewr_conv(name, conds=conds).get_proof_term(t)
+            return rewr_conv(name, conds=conds, sym=sym).get_proof_term(t)
         except (ConvException, matcher.MatchException, AssertionError):
             return None
 
@@ -232,6 +234,13 @@ class Engine:
                 pt = self._rw(t, name)
                 if pt is not None and pt.rhs != t:
                     return pt
+            if head.name in self.rows_by_head:
+                pt = self._numeral_as_suc(t)
+                if pt is not None:
+                    return pt
+        pt = self._nat_literals(t)
+        if pt is not None:
+            return pt
         if t.is_not():
             a = t.arg
             if a == true:
@@ -279,6 +288,57 @@ class Engine:
         if t.is_equals():
             return self._root_eq(t)
         return None
+
+    def _numeral_as_suc(self, t: Term) -> Optional[ProofTerm]:
+        """Write a nat numeral argument ``n ≥ 1`` as ``Suc (n - 1)`` when a row then applies.
+
+        The rows of a function defined by recursion on ``nat`` match ``0`` and ``Suc k``;
+        a numeral such as ``2`` matches neither until it is written ``Suc 1``.
+        """
+        f, args = t.strip_comb()
+        for i, a in enumerate(args):
+            if not (a.get_type() == NatType and a.is_number() and a.dest_number() >= 1):
+                continue
+            # Suc (n - 1) = n, both sides as numerals (the conversion works on bit strings)
+            eq = nat.Suc_conv().get_proof_term(nat.Suc(Binary(a.dest_number() - 1)))
+            eq = eq.on_rhs(nat.rewr_of_nat_conv(sym=True)).on_lhs(arg_conv(nat.rewr_of_nat_conv(sym=True)))
+            if eq.rhs != a:
+                continue
+            pt = refl(f)
+            for j, b in enumerate(args):
+                pt = pt.combination(eq.symmetric() if j == i else refl(b))
+            if any(self._rw(pt.rhs, name) is not None for name in self.rows_by_head[f.name]):
+                return pt
+        return None
+
+    def _nat_literals(self, t: Term) -> Optional[ProofTerm]:
+        """Decide a comparison of two nat numerals; move ``of_nat`` of a numeral to ``real``."""
+        if t.is_comb("of_nat", 1) and t.arg.get_type() == NatType and t.arg.is_number() \
+                and t.get_type() == RealType:
+            if t.arg.is_zero():
+                return self._rw(t, "real_zero_def", sym=True)
+            if t.arg.is_one():
+                return self._rw(t, "real_one_def", sym=True)
+            return self._rw(t, "real_of_nat_id")
+        if t.is_comb("real_divide", 2) and t.arg.is_one():
+            return self._rw(t, "real_div_1")  # linarith does not divide by the constant one
+        if not (t.is_equals() or t.is_less_eq() or t.is_less()):
+            return None
+        a, b = t.args
+        if not (a.get_type() == NatType and a.is_number() and b.is_number()):
+            return None
+        m, n = a.dest_number(), b.dest_number()
+        if t.is_equals():
+            if m == n:
+                return None  # reflexive: handled with the other equalities
+            return nat.nat_const_ineq(a, b).on_prop(rewr_conv("eq_false"))
+        if t.is_less_eq():
+            if m <= n:
+                return nat.nat_less_eq(a, b).on_prop(rewr_conv("eq_true"))
+            return nat.nat_less(b, a).on_prop(rewr_conv("not_le", sym=True), rewr_conv("eq_false"))
+        if m < n:
+            return nat.nat_less(a, b).on_prop(rewr_conv("eq_true"))
+        return nat.nat_less_eq(b, a).on_prop(rewr_conv("not_lt", sym=True), rewr_conv("eq_false"))
 
     def _root_eq(self, t: Term) -> Optional[ProofTerm]:
         a, b = t.lhs, t.rhs
