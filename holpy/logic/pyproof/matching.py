@@ -447,9 +447,22 @@ class _Matching:
             out = out.implies_elim(ProofTerm.assume(h))
         return out, scope
 
+    @staticmethod
+    def _split_by(call: ast.Call) -> tuple[ast.Call, ast.Call | None]:
+        """A self-call without its trailing ``by(...)`` justification, and that justification."""
+        just = None
+        args = list(call.args)
+        if args and isinstance(args[-1], ast.Call) and isinstance(args[-1].func, ast.Name) \
+                and args[-1].func.id == "by":
+            just = args.pop()
+        plain = ast.Call(func=call.func, args=args, keywords=call.keywords)
+        ast.copy_location(plain, call)
+        return plain, just  # type: ignore[return-value]
+
     def measure_fact(self, call: ast.Call, facts: list[ProofTerm]) -> ProofTerm:
         ctx = self.ih_ctx
         assert ctx is not None
+        call, just = self._split_by(call)
         args = self.call_args(call)
         ps: list[Var] = ctx["ps"]
         vals = {p.name: (self.term(args[p.name]) if p.name in args else p) for p in ps}
@@ -459,7 +472,7 @@ class _Matching:
         obligation = _lt(mu_a, ctx["k"])  # the facts in scope say what k is: mu(params) = k
         proof = next((f for f in facts if f.prop == obligation), None)
         if proof is None:
-            proof = self._prove_decrease(call, obligation, facts)
+            proof = self._prove_decrease(call, obligation, facts, mu_a, just)
         j = mu_a
         pt = ctx["wf"].forall_elim(j).implies_elim(proof)
         for p in ps:
@@ -474,11 +487,20 @@ class _Matching:
             pt = pt.implies_elim(got)
         return pt
 
-    def _prove_decrease(self, call: ast.Call, obligation: Term, facts: list[ProofTerm]
-                        ) -> ProofTerm:
+    def _prove_decrease(self, call: ast.Call, obligation: Term, facts: list[ProofTerm],
+                        mu_a: Term, just: ast.Call | None) -> ProofTerm:
         from holpy.logic.pyproof.registries import AUTO_SOLVERS
-        st = ast.Assert(test=call, msg=None)
+        ctx = self.ih_ctx
+        assert ctx is not None
+        try:  # the obligation in the author's terms, for the solvers' messages
+            test = ast.parse(f"({mu_a}) < ({ctx['mu']})", mode="eval").body
+        except SyntaxError:
+            test = ast.Compare(left=ctx["mu_ast"], ops=[ast.Lt()], comparators=[ctx["mu_ast"]])
+        st = ast.Assert(test=test, msg=just)
         ast.copy_location(st, call)
+        ast.fix_missing_locations(st)
+        if just is not None:  # `thm(args, by(...))`: the author's own justification
+            return self.justify(st, obligation, facts, list(just.args))
         errors = []
         for solver in AUTO_SOLVERS:
             if solver.name in ("simp",) or not solver.applies(self, obligation, facts):
@@ -488,12 +510,16 @@ class _Matching:
                 if pt.prop == obligation:
                     return pt
             except Exception as err:
-                errors.append(f"{solver.name}: {type(err).__name__} {err}")
+                errors.append(f"{solver.name}: {type(err).__name__} {str(err).splitlines()[0]}")
         shown = "\n".join(f"    - {f.prop}" for f in facts[-8:]) or "    (none)"
-        raise PyProofError(f"{self.loc(call)}: the self-call must decrease the measure; cannot "
-                           f"show {obligation}\n  state it as a step before the call "
-                           f"(assert ..., by(...)) or make it follow from the facts in scope:\n"
-                           f"{shown}")
+        tried = "".join(f"\n    {e}" for e in dict.fromkeys(errors)) or " (no solver applies)"
+        raise PyProofError(
+            f"{self.loc(call)}: the self-call must decrease the measure, but "
+            f"`{ast.unparse(call)}` does not obviously give a smaller `{ast.unparse(ctx['mu_ast'])}`"
+            f"\n  to show: {mu_a} < {ctx['mu']}  (internally {obligation}, where k is the "
+            f"measure of the parameters)\n  solvers tried:{tried}\n  facts tried:\n{shown}\n"
+            f"  give the reason on the call, `{call.func.id}(..., by(...))`, or state the "  # type: ignore[attr-defined]
+            f"decrease as a step before it")
 
     # -- by(induct(x)) and by(induct(L.rule, x)): the rule applied to premises in scope -----
     @staticmethod
