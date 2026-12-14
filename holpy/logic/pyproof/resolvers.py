@@ -150,35 +150,96 @@ def _nat_extras_open(claim: Term, used: list[ProofTerm]
     return extras, unresolved
 
 
-#: Most truncated subtractions ``by(linarith)`` splits into cases (``2 ** n`` branches).
+#: Most case splits ``by(linarith)`` makes (``2 ** n`` branches): truncated subtractions on
+#: nat, and ``abs``, ``max``, ``min`` terms.
 SPLIT_SUBTRACTIONS = 3
 
+#: Functions defined by an ``if``: the equation lemma that unfolds each.
+IF_DEFINED = {"abs": "abs_def", "max": "max_def", "min": "min_def"}
 
-def _nat_linarith(claim: Term, used: list[ProofTerm], depth: int = 0) -> ProofTerm:
-    """``nat_linarith`` with the truncated subtractions it cannot read: when ``b ≤ a`` does
-    not follow for ``a - b``, split on it: ``b ≤ a`` gives ``a - b + b = a``, and
-    ``¬(b ≤ a)`` gives ``a < b`` and ``a - b = 0``. The branches are joined with
-    ``classical_cases``; every step is kernel-checked."""
+
+def _if_defined(claim: Term, used: list[ProofTerm], T: str) -> list[Term]:
+    """Terms ``abs x``, ``max a b``, ``min a b`` of type ``T`` in the claim and facts."""
+    out: list[Term] = []
+
+    def walk(t: Term) -> None:
+        if t.is_comb():
+            for name in IF_DEFINED:
+                if t.head.is_const(name) and str(t.get_type()) == T and t not in out:
+                    out.append(t)
+            walk(t.fun)
+            walk(t.arg)
+        elif t.is_abs():
+            walk(t.body)
+    for t in [claim] + [f.prop for f in used]:
+        walk(t)
+    return out
+
+
+def _unfold_if(t: Term, positive: bool, h: ProofTerm) -> ProofTerm:
+    """``t = value`` for ``t`` = ``abs x`` / ``max a b`` / ``min a b`` given ``h``: the
+    condition of its ``if`` definition (``positive``) or its negation."""
+    from holpy.kernel.term import Eq
+    lemma = ProofTerm.theorem(IF_DEFINED[t.head.name])
+    inst = matcher.first_order_match(lemma.prop.lhs, t)
+    eq = lemma.subst_type(inst.tyinst).substitution(inst)  # t = if c then x else y
+    ite = eq.prop.rhs
+    then_, else_ = ite.fun.arg, ite.arg
+    if positive:
+        link = logic.apply_theorem("if_P", h, concl=Eq(ite, then_))
+    else:
+        link = logic.apply_theorem("if_not_P", h, concl=Eq(ite, else_))
+    return eq.transitive(link)
+
+
+def _linarith_split(macro: str, claim: Term, used: list[ProofTerm], depth: int = 0,
+                    done: tuple[Term, ...] = ()) -> ProofTerm:
+    """``nat_linarith`` / ``real_linarith`` with what the macros cannot read, by case split.
+    Truncated subtraction (nat): when ``b ≤ a`` does not follow for ``a - b``, ``b ≤ a``
+    gives ``a - b + b = a`` and ``¬(b ≤ a)`` gives ``a < b`` and ``a - b = 0``. ``abs x``,
+    ``max a b`` and ``min a b`` are unfolded under the condition of their ``if`` definition
+    and under its negation. The branches are joined with ``classical_cases``; every step is
+    kernel-checked, and at most ``SPLIT_SUBTRACTIONS`` splits are made on a branch."""
+    nat = macro == "nat_linarith"
     pool = [f for f in used if not (f.prop.is_not() and f.prop.arg.is_equals())]
-    extras, unresolved = _nat_extras_open(claim, used)
+    extras, unresolved = _nat_extras_open(claim, used) if nat else ([], [])
     try:
-        pt = ProofTerm("nat_linarith", args=claim, prevs=pool + extras)
+        pt = ProofTerm(macro, args=claim, prevs=pool + extras)
         pt.check(rpt=ProofReport())
         return pt
     except Exception:
-        if not unresolved or depth >= SPLIT_SUBTRACTIONS:
+        ifs = [t for t in _if_defined(claim, used, "nat" if nat else "real") if t not in done]
+        if (not unresolved and not ifs) or depth >= SPLIT_SUBTRACTIONS:
             raise
-    sub = unresolved[0]
-    a, b = sub.arg1, sub.arg
-    case = b <= a
-    h1 = ProofTerm.assume(case)
-    p1 = _nat_linarith(claim, used + [h1], depth + 1).implies_intr(case)
-    h2 = ProofTerm.assume(Not(case))
-    lt = ProofTerm.theorem("not_le").substitution(m=b, n=a).equal_elim(h2)  # a < b
-    le = logic.apply_theorem("lt_imp_le", lt)
-    zero = ProofTerm.theorem("sub_eq_0").substitution(x=a, y=b).symmetric().equal_elim(le)
-    p2 = _nat_linarith(claim, used + [lt, zero], depth + 1).implies_intr(Not(case))
+    if unresolved:
+        sub = unresolved[0]
+        a, b = sub.arg1, sub.arg
+        case = b <= a
+        h1 = ProofTerm.assume(case)
+        p1 = _linarith_split(macro, claim, used + [h1], depth + 1, done).implies_intr(case)
+        h2 = ProofTerm.assume(Not(case))
+        lt = ProofTerm.theorem("not_le").substitution(m=b, n=a).equal_elim(h2)  # a < b
+        le = logic.apply_theorem("lt_imp_le", lt)
+        zero = ProofTerm.theorem("sub_eq_0").substitution(x=a, y=b).symmetric().equal_elim(le)
+        p2 = _linarith_split(macro, claim, used + [lt, zero], depth + 1, done) \
+            .implies_intr(Not(case))
+        return logic.apply_theorem("classical_cases", p1, p2, concl=claim)
+    t = ifs[0]
+    cond = _condition(t)
+    h1 = ProofTerm.assume(cond)
+    p1 = _linarith_split(macro, claim, used + [h1, _unfold_if(t, True, h1)], depth + 1,
+                         done + (t,)).implies_intr(cond)
+    h2 = ProofTerm.assume(Not(cond))
+    p2 = _linarith_split(macro, claim, used + [h2, _unfold_if(t, False, h2)], depth + 1,
+                         done + (t,)).implies_intr(Not(cond))
     return logic.apply_theorem("classical_cases", p1, p2, concl=claim)
+
+
+def _condition(t: Term) -> Term:
+    """The condition ``c`` of the ``if`` in the definition of ``t`` (``0 ≤ x``, ``a ≤ b``)."""
+    lemma = ProofTerm.theorem(IF_DEFINED[t.head.name])
+    inst = matcher.first_order_match(lemma.prop.lhs, t)
+    return lemma.prop.rhs.subst(inst).fun.fun.arg
 
 
 def _resolve_linarith(c: _Compiler, st: ast.Assert, claim: Term, cited: list[ProofTerm],
@@ -190,10 +251,7 @@ def _resolve_linarith(c: _Compiler, st: ast.Assert, claim: Term, cited: list[Pro
                            f"`{ast.unparse(st.test)}`")
     used = [f for f in (cited or facts) if _tname(f.prop) == _tname(claim)]
     try:
-        if macro == "nat_linarith":  # disequalities and truncated subtraction handled here
-            pt = _nat_linarith(claim, used)
-        else:
-            pt = ProofTerm(macro, args=claim, prevs=used)
+        pt = _linarith_split(macro, claim, used)  # case splits for what the macros cannot read
         pt.check(rpt=ProofReport())
     except Exception as err:
         raise PyProofError(f"{c.loc(st)}: by(linarith) failed on `{ast.unparse(st.test)}`: "
