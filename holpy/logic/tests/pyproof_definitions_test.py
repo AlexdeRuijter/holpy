@@ -235,9 +235,10 @@ class InheritedTest(unittest.TestCase):
         from holpy.logic.pyproof.inherited import inherited_of
         from holpy.logic.pyproof.module import Verdict
         basic.load_theory("real")
-        deps = {d.name: d for d in inherited_of({"real_le_max", "real_lt_le", "conjI"})}
-        # cited and stored without a proof
-        self.assertEqual((deps["real_lt_le"].status, deps["real_lt_le"].via), ("no proof", "direct"))
+        deps = {d.name: d for d in inherited_of({"real_le_max", "real_le_ladd_imp", "conjI"})}
+        # cited and stored without a proof (an ordered-field axiom)
+        self.assertEqual((deps["real_le_ladd_imp"].status, deps["real_le_ladd_imp"].via),
+                         ("no proof", "direct"))
         # real_le_max is proved, from order facts that the library proves with z3
         self.assertNotIn("real_le_max", deps)
         self.assertEqual((deps["real_le_total"].status, deps["real_le_total"].via),
