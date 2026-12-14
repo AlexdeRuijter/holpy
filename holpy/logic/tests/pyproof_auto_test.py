@@ -32,6 +32,20 @@ class AutoSolverTest(unittest.TestCase):
                             filename="t.py", theory_name="nat")
         self.assertEqual(ct.check().hyps, ())
 
+    def test_ring_on_real(self) -> None:
+        stmt = "(x + y) * (x + y) == x * x + 2 * x * y + y * y"
+        src = f"def f(x: real, y: real):\n    show({stmt})\n    assert {stmt}, by(ring)\n"
+        ct = compile_source(src, filename="t.py", theory_name="real")
+        self.assertEqual(ct.check().hyps, ())
+        bad = "(x + y) * (x + y) == x * x + y * y"
+        with self.assertRaises(PyProofError) as cm:
+            compile_source(f"def f(x: real, y: real):\n    show({bad})\n    assert {bad}, by(ring)\n",
+                           filename="t.py", theory_name="real")
+        self.assertIn("by(ring) failed", str(cm.exception))
+
+    def test_every_by_name_is_importable(self) -> None:
+        from holpy.logic.pyproof import auto, linarith, ring, simp, sorry  # noqa: F401
+
     def test_auto_step_is_recorded(self) -> None:
         ct = compile_source("def f(n: nat):\n    show((n+1)*(n+1) == n*n + 2*n + 1)\n"
                             "    assert (n+1)*(n+1) == n*n + 2*n + 1, by(auto)\n",
