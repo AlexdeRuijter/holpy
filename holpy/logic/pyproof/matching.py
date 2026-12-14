@@ -24,9 +24,10 @@ from typing import Any
 
 from holpy.kernel import theory
 from holpy.kernel.proofterm import ProofTerm
-from holpy.kernel.term import Implies, Inst, Term, Var
+from holpy.kernel.term import Forall, Implies, Inst, Term, Var
 from holpy.logic import matcher
 from holpy.logic.conv import rewr_conv, top_conv, try_conv
+from holpy.logic.pyproof.discharge import DEPTH
 from holpy.logic.pyproof.errors import PyProofError
 from holpy.macros.induct import InductException, default_rule, induct_cases, rule_shape
 
@@ -149,8 +150,19 @@ class _Matching:
         except InductException as err:
             raise PyProofError(f"{self.loc(st)}: match on {subj.id!r}: {T} has no datatype "
                                f"case rule ({err})") from None
-        Hs = [a for a in assumed if a.occurs_var(x)]
+        calls = self.self_calls(st)
+        ys: list[Var] = []
+        if calls:
+            if goal is not getattr(self, "theorem_goal", None) or self.match_index != 0:
+                raise PyProofError(f"{self.loc(calls[0])}: a match with a self-call is an "
+                                   "induction on the whole theorem, so it must be the first "
+                                   "statement of the proof; for an induction inside a proof state "
+                                   "a lemma, or use by(induct(x))")
+            ys = self.varying_params(calls, subj.id)
+        Hs = [a for a in assumed if a.occurs_var(x) or any(a.occurs_var(y) for y in ys)]
         motive = Implies(*Hs, goal) if Hs else goal
+        if ys:
+            motive = Forall(*ys, motive)
         As, _, Bs, _, _ = rule_shape(theory.get_theorem(rule).prop)
         if Bs:
             raise PyProofError(f"{self.loc(st)}: the rule {rule} has side conditions")
@@ -175,10 +187,13 @@ class _Matching:
         try:
             for k, c in enumerate(ctors):
                 case, names = chosen[k]
-                premises.append(self._case(case, c, names, x, Hs, facts, assumed, motive, T))
+                premises.append(self._case(case, c, names, x, Hs, facts, assumed, motive, T,
+                                           ys, bool(calls)))
         finally:
             self.vars[subj.id] = saved_x
         pt = ProofTerm("induct", (rule, x, motive), premises)
+        for y in ys:
+            pt = pt.forall_elim(y)
         for h in Hs:
             pt = pt.implies_elim(ProofTerm.assume(h))
         if pt.prop != goal:
@@ -186,7 +201,8 @@ class _Matching:
         return pt
 
     def _case(self, case: ast.match_case, c: _Ctor, names: list[str], x: Var, Hs: list[Term],
-              facts: list[ProofTerm], assumed: list[Term], motive: Term, T: str) -> ProofTerm:
+              facts: list[ProofTerm], assumed: list[Term], motive: Term, T: str,
+              ys: list[Var], inductive: bool) -> ProofTerm:
         body = c.prem
         xs: list[Var] = []
         used = {v for v in self.vars}
@@ -209,6 +225,8 @@ class _Matching:
         for v in xs:
             raw_body = raw_body.arg.subst_bound(v)
         pat = raw_body.strip_implies()[1].arg
+        for y in ys:
+            body = body.arg.subst_bound(y)
         hs_pat: list[Term] = []
         for _ in Hs:
             hs_pat.append(body.arg1)
@@ -228,6 +246,9 @@ class _Matching:
             g = f.substitution(inst)
             return g.on_prop(conv) if conv is not None else g
         local = [move(f) for f in facts]
+        saved_ih = self.ih_ctx
+        self.ih_ctx = {"x": x, "ih": ih, "ys": ys, "Hs": Hs, "xs": xs, "T": T,
+                       "motive": motive} if inductive else None
         saved_names = self.names
         self.names = {n: move(f) for n, f in self.names.items()}
         saved = {v.name: self.vars.get(v.name) for v in xs}
@@ -236,6 +257,7 @@ class _Matching:
             new_assumed = [a for a in assumed if a not in Hs] + hs_pat
             concl, scope = self.block(case.body, local, new_assumed, goal=goal_pat)
         finally:
+            self.ih_ctx = saved_ih
             self.names = saved_names
             for name, old in saved.items():
                 if old is None:
@@ -264,6 +286,8 @@ class _Matching:
             hs_pat = [h0 for h0 in orig_hs]
         for h in reversed(hs_pat):
             pt = pt.implies_intr(h)
+        for y in reversed(ys):
+            pt = pt.forall_intr(y)
         for h in reversed(ih):
             pt = pt.implies_intr(h)
         for v in reversed(xs):
@@ -271,4 +295,79 @@ class _Matching:
         if pt.prop != c.prem:
             raise PyProofError(f"{self.loc(case.pattern)}: the case {c.shown(T)} proved "
                                f"{pt.prop}, expected {c.prem}")
+        return pt
+
+    # -- self-calls: the induction hypothesis --------------------------------------------
+    def is_self_call(self, e: ast.expr) -> bool:
+        return (isinstance(e, ast.Call) and isinstance(e.func, ast.Name)
+                and e.func.id == self.name)
+
+    def self_calls(self, st: ast.stmt) -> list[ast.Call]:
+        return [n for n in ast.walk(st) if self.is_self_call(n)]  # type: ignore[misc]
+
+    def call_args(self, call: ast.Call) -> dict[str, ast.expr]:
+        """The arguments of a self-call by parameter name (positional or keyword)."""
+        params = [a.arg for a in self.tree.args.args]
+        if len(call.args) > len(params):
+            raise PyProofError(f"{self.loc(call)}: {self.name} takes {len(params)} argument(s) "
+                               f"({', '.join(params)}), the call has {len(call.args)}")
+        out = dict(zip(params, call.args))
+        for kw in call.keywords:
+            if kw.arg not in params:
+                raise PyProofError(f"{self.loc(call)}: {self.name} has no parameter {kw.arg!r}; "
+                                   f"its parameters are {', '.join(params)}")
+            if kw.arg in out:
+                raise PyProofError(f"{self.loc(call)}: parameter {kw.arg!r} given twice")
+            out[kw.arg] = kw.value
+        return out
+
+    def varying_params(self, calls: list[ast.Call], matched: str) -> list[Var]:
+        """The parameters (other than the matched one) that some self-call changes: the
+        induction is generalised over them."""
+        varies: set[str] = set()
+        for call in calls:
+            for name, e in self.call_args(call).items():
+                if name != matched and not (isinstance(e, ast.Name) and e.id == name):
+                    varies.add(name)
+        return [self.vars[a.arg] for a in self.tree.args.args if a.arg in varies]
+
+    def self_fact(self, call: ast.Call, facts: list[ProofTerm]) -> ProofTerm:
+        """The induction hypothesis at the call's arguments, its premises discharged from
+        the facts in scope."""
+        ctx = self.ih_ctx
+        forms = ("a self-call is accepted in two forms: on a variable bound by a `match` "
+                 "pattern (structural induction), or after `decreasing(measure)`")
+        if ctx is None:
+            raise PyProofError(f"{self.loc(call)}: {self.name}(...) cannot be called here; "
+                               f"{forms}")
+        args = self.call_args(call)
+        x: Var = ctx["x"]
+        if x.name not in args:
+            raise PyProofError(f"{self.loc(call)}: the call must give the matched argument "
+                               f"{x.name!r}")
+        arg = args[x.name]
+        rec = [v for v in ctx["xs"] if isinstance(arg, ast.Name) and arg.id == v.name]
+        ih_terms = [h for v in rec for h in ctx["ih"] if h.occurs_var(v)]
+        if not (rec and ih_terms):
+            raise PyProofError(f"{self.loc(call)}: {self.name}({ast.unparse(arg)}, ...) is not "
+                               "on a recursive argument bound by the pattern of this case; "
+                               f"{forms}")
+        ih = ih_terms[0]
+        body = ih
+        pt = ProofTerm.assume(ih)
+        for y in ctx["ys"]:
+            e = args.get(y.name)
+            a = self.term(e) if e is not None else y
+            pt = pt.forall_elim(a)
+        shown = pt.prop
+        scope = list(facts)
+        for _ in ctx["Hs"]:
+            prem = pt.prop.arg1
+            got = self.discharge(prem, scope, DEPTH, [])
+            if got is None:
+                raise PyProofError(f"{self.loc(call)}: the induction hypothesis\n    {shown}\n"
+                                   f"  needs {prem}, which is not provable from the facts in "
+                                   f"scope (the motive is {ctx['motive']})")
+            pt = pt.implies_elim(got)
+        del body
         return pt

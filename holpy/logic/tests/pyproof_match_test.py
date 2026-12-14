@@ -105,5 +105,101 @@ def f(xs: "nat list"):
         self.assertIn("append_def_2", str(cm.exception))
 
 
+class SelfCallTest(unittest.TestCase):
+    """A self-call on a variable bound by the pattern is the induction hypothesis."""
+
+    def test_structural_induction_on_nat(self) -> None:
+        ct = build(PLUS0.replace("assert m + 1 + 0 == m + 1, by(auto)",
+                                 "ih = f(m)\n            assert m + 1 + 0 == m + 1, by(auto, ih)"))
+        self.assertEqual(ct.check().hyps, ())
+
+    def test_induction_on_a_list(self) -> None:
+        ct = build('''
+def f(xs: "nat list"):
+    show(append(xs, nil) == xs)
+    match xs:
+        case []:
+            assert append(nil, nil) == nil, by(L.append_def_1)
+        case [h, *t]:
+            ih = f(t)
+            assert append(cons(h, t), nil) == cons(h, append(t, nil)) == cons(h, t), by(L.append_def_2, ih)
+''', "list")
+        self.assertEqual(ct.check().hyps, ())
+
+    def test_generalised_argument(self) -> None:
+        ct = build('''
+def f(n: nat, k: nat):
+    show(n + k == k + n)
+    match n:
+        case 0:
+            assert 0 + k == k + 0, by(auto)
+        case Suc(m):
+            ih = f(m, k + 1)
+            assert m + 1 + k == k + (m + 1), by(linarith, ih)
+''', "real")
+        self.assertEqual(ct.check().hyps, ())
+
+    def test_the_hypothesis_premise_is_reported_when_missing(self) -> None:
+        with self.assertRaises(PyProofError) as cm:
+            build('''
+def f(n: nat, k: nat):
+    given(h=k <= n)
+    show(k <= n + 1)
+    match n:
+        case 0:
+            assert k <= 0 + 1, by(linarith, h)
+        case Suc(m):
+            ih = f(m, k)
+            assert k <= m + 1 + 1, by(linarith, h)
+''', "real")
+        self.assertIn("the induction hypothesis", str(cm.exception))
+        self.assertIn("needs k <= m", str(cm.exception))
+
+    def test_a_self_call_must_be_on_a_pattern_variable(self) -> None:
+        with self.assertRaises(PyProofError) as cm:
+            build(PLUS0.replace("assert m + 1 + 0 == m + 1, by(auto)",
+                                "ih = f(n)\n            assert m + 1 + 0 == m + 1, by(auto, ih)"))
+        self.assertIn("two forms", str(cm.exception))
+
+    def test_a_self_call_outside_a_match_is_refused_with_the_forms(self) -> None:
+        with self.assertRaises(PyProofError) as cm:
+            build("def f(n: nat):\n    show(n + 0 == n)\n    ih = f(n)\n    assert n + 0 == n, by(ih)\n")
+        self.assertIn("two forms", str(cm.exception))
+
+    def test_citing_the_theorem_by_name_is_refused(self) -> None:
+        with self.assertRaises(PyProofError) as cm:
+            build("def f(n: nat):\n    show(n + 0 == n)\n    assert n + 0 == n, by(f)\n")
+        self.assertIn("cannot cite itself", str(cm.exception))
+
+    def test_the_inductive_match_is_the_first_statement(self) -> None:
+        with self.assertRaises(PyProofError) as cm:
+            build(PLUS0.replace("    match n:", "    assert 0 == 0, by(auto)\n    match n:")
+                  .replace("assert m + 1 + 0 == m + 1, by(auto)",
+                           "ih = f(m)\n            assert m + 1 + 0 == m + 1, by(auto, ih)"))
+        self.assertIn("first statement", str(cm.exception))
+
+    def test_unsound_looking_proofs_are_still_rechecked_by_the_kernel(self) -> None:
+        ct = build(PLUS0.replace("assert m + 1 + 0 == m + 1, by(auto)",
+                                 "ih = f(m)\n            assert m + 1 + 0 == m + 1, by(auto, ih)"))
+        from holpy.kernel.report import ProofReport
+        rpt = ProofReport()
+        ct.check(rpt)
+        self.assertEqual(rpt.macros_eval, set())
+        self.assertIn("induct", rpt.macros_expand)
+
+
+class ExportTest(unittest.TestCase):
+    def test_inductions_survive_export_and_reload(self) -> None:
+        import importlib
+        import tempfile
+        from holpy.logic.pyproof import compile_module
+        cm = compile_module(importlib.import_module("holpy.logic.tests.pyproof_fixture_match"))
+        verdicts = cm.check()  # the exported JSON proofs are parsed back and kernel-checked
+        self.assertEqual({v.status for v in verdicts.values()}, {"checked"})
+        self.assertTrue(all(not v.trusted for v in verdicts.values()))
+        with tempfile.TemporaryDirectory() as d:
+            self.assertTrue(cm.save(d).exists())
+
+
 if __name__ == "__main__":
     unittest.main()

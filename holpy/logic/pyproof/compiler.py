@@ -61,6 +61,9 @@ class _Compiler(_Terms, _Discharge, _Rewriting, _Matching):
         self.uses: list[str] = []  # facts/lemmas the premise search used
         self.auto_steps: list[tuple[int, str]] = []  # (line, solver) of each by(auto) step
         self.block_names: dict[str, ProofTerm] = {}  # names a block introduced
+        self.ih_ctx: dict[str, Any] | None = None  # inside an inductive match case
+        self.match_index = -1  # position of the statement being run in its block
+        self.theorem_goal: Term | None = None
         self.pre_givens: list[Term] = []  # invariants of sort-typed parameters
 
     def statement(self) -> tuple[list[Term], Term, list[ast.stmt]]:
@@ -130,6 +133,7 @@ class _Compiler(_Terms, _Discharge, _Rewriting, _Matching):
         if self.derive_facts is not None:  # e.g. the ancestors of a structure hypothesis
             facts = facts + self.derive_facts(facts)
         self.names = {n: facts[k] for n, k in self.given_names.items()}
+        self.theorem_goal = goal
         concl, scope = self.block(rest, facts, assumed=list(givens), goal=goal)
         if concl is not None and concl.prop != goal:  # the proved statement may be an intro away
             closed, tried = self.intro(goal, scope)
@@ -202,6 +206,11 @@ class _Compiler(_Terms, _Discharge, _Rewriting, _Matching):
             elif isinstance(st, ast.If) and st.orelse:
                 last = self.cases(st, facts, assumed)
                 facts.append(last)
+            elif (isinstance(st, ast.Assign) and self.is_self_call(st.value)
+                  and len(st.targets) == 1 and isinstance(st.targets[0], ast.Name)):
+                last = self.self_fact(st.value, facts)
+                self.names[st.targets[0].id] = last
+                facts.append(last)
             elif isinstance(st, ast.Assign):
                 last = self.choose(st, body[idx + 1:], facts, assumed, goal)
                 facts.append(last)
@@ -218,6 +227,7 @@ class _Compiler(_Terms, _Discharge, _Rewriting, _Matching):
                 if idx != len(body) - 1:
                     raise PyProofError(f"{self.loc(st)}: match must be the last statement of "
                                        "its block (its cases prove the claim of the block)")
+                self.match_index = idx
                 last = self.match_cases(st, facts, assumed, goal, None)
                 facts.append(last)
             elif isinstance(st, ast.Assert):
@@ -434,6 +444,11 @@ class _Compiler(_Terms, _Discharge, _Rewriting, _Matching):
 
     def lemma(self, st: ast.stmt, e: ast.expr, where: str) -> str:
         name = self.lemma_name(e)
+        if name == self.name and not (isinstance(e, ast.Attribute)
+                                      and isinstance(e.value, ast.Name) and e.value.id == "L"):
+            raise PyProofError(f"{self.loc(st)}: a theorem cannot cite itself by name; the "
+                               "induction hypothesis is a self-call on a variable bound by a "
+                               f"`match` pattern: `ih = {self.name}(...)`")
         if name in self.aliases:  # a member of the structure being read: its kernel name
             kname = self.aliases[name]
             res = session.ACTIVE.by_name.get(kname) if session.ACTIVE is not None else None
@@ -605,6 +620,8 @@ class _Compiler(_Terms, _Discharge, _Rewriting, _Matching):
         for a in by_args:
             if isinstance(a, ast.Name) and a.id in self.names:
                 cited.append(self.names[a.id])
+            elif self.is_self_call(a):
+                cited.append(self.self_fact(a, facts))
             elif self.is_inv(a):
                 cited.extend(self.inv_facts(st, a, facts, where))
             else:
