@@ -42,6 +42,13 @@ class OrdersTest(unittest.TestCase):
         self.assertEqual(self.prop("use_at_instance"),
                          "a <= b --> b <= c --> c <= d --> a <= d")
 
+    def test_importing_one_structure_brings_its_bases(self) -> None:
+        from holpy.logic.pyproof.orders import TotalOrder
+        cm = compile_module({"__name__": "user_module", "TotalOrder": TotalOrder},
+                            theory="nat", name="pp_orders_one")
+        self.assertEqual({i.name for i in cm.items if i.status == "defined"},
+                         {"Preorder", "PartialOrder", "PartialOrder_lt", "TotalOrder"})
+
 
 if __name__ == "__main__":
     unittest.main()

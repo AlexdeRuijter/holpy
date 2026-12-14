@@ -13,6 +13,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from holpy.kernel import theory
 from holpy.kernel.proofterm import ProofTerm
 from holpy.kernel.term import Term, Var
 from holpy.logic import logic, matcher
@@ -75,7 +76,8 @@ class _Discharge:
             trace.append(f"{pad}{goal}: depth limit reached")
             return None
         cands = [(f, "fact") for f in facts if f.prop.is_forall() or f.prop.is_implies()]
-        cands += [(ProofTerm.theorem(n), "lemma") for n in SIDE_LEMMAS]
+        cands += [(ProofTerm.theorem(n), "lemma") for n in SIDE_LEMMAS
+                  if theory.thy.has_theorem(n)]  # registered globally, absent from this theory
         for cand, kind in cands:
             rule = as_rule(cand, curry=True)
             try:

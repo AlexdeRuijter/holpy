@@ -446,8 +446,10 @@ class _Compiler(_Terms, _Discharge, _Rewriting):
                                "oracle steps are not implemented in this prototype")
         try:
             theory.get_theorem(name)
-            if (isinstance(e, ast.Name) and not (
-                    session.ACTIVE is not None and name in session.ACTIVE.by_name)):
+            mine = session.ACTIVE is not None and (
+                name in session.ACTIVE.by_name
+                or (name.endswith("_def") and name[:-4] in session.ACTIVE.by_name))
+            if isinstance(e, ast.Name) and not mine:
                 raise PyProofError(
                     f"{where}\n  `{name}` is a theorem of the library: cite library facts as "
                     f"`L.{name}`; bare names are for theorems and structure members of this "

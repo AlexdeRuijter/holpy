@@ -210,6 +210,10 @@ def build_applied(info: Analysis, keep_going: bool) -> Any:
     if D is None or inst is None or inst.kind not in ("instance",):
         raise PyProofError(f"{info.filename}:{info.cdef.lineno}: {info.name}: write "
                            "class X(<derived instance>, of=<concrete instance>)")
+    for needed in (inst.name, D.name):
+        if s.by_name.get(needed) is None:
+            raise PyProofError(f"{info.filename}:{info.cdef.lineno}: {info.name}: {needed} "
+                               "was not proved (see its own error)")
     dvalues, dtyinst, P, B = _derived_values(D)
     ivalues, itinst = _values(inst)
     from holpy.logic.pyproof.instances import _struct
