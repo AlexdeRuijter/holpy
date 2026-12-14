@@ -79,6 +79,19 @@ def f(P: Pred[nat], Q: Pred[nat]):
     assert eventually(P(n) and Q(n) for n in nat), by(auto)
 ''')
 
+    def test_theory_metric_keeps_its_own_constant_out_of_the_way(self) -> None:
+        # `metric` has a constant `eventually` on nets; the surface word still reads the
+        # generator form
+        ct = compile_source('''
+def f(P: Pred[nat]):
+    given(all(P(n) for n in nat))
+    show(eventually(P(n) for n in nat))
+    for n in nat:
+        assert P(n), by(auto)
+''', filename="t.py", theory_name="metric")
+        self.assertEqual(str(ct.prop.arg), "?N. !n. N <= n --> P n")
+        self.assertEqual(ct.check().hyps, ())
+
     def test_only_nat_generators(self) -> None:
         with self.assertRaises(PyProofError):
             build('''
