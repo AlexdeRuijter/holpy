@@ -228,6 +228,37 @@ class VerdictTest(ModuleTestCase):
         self.assertIn("declares none", str(cm.exception))
 
 
+class InheritedTest(unittest.TestCase):
+    """A checked proof still rests on what the library theorems it cites rest on."""
+
+    def test_unproved_and_oracle_backed_library_theorems_are_listed(self) -> None:
+        from holpy.logic.pyproof.inherited import inherited_of
+        from holpy.logic.pyproof.module import Verdict
+        basic.load_theory("real")
+        deps = {d.name: d for d in inherited_of({"real_le_max", "real_lt_le", "conjI"})}
+        # cited and stored without a proof
+        self.assertEqual((deps["real_lt_le"].status, deps["real_lt_le"].via), ("no proof", "direct"))
+        # real_le_max is proved, from order facts that the library proves with z3
+        self.assertNotIn("real_le_max", deps)
+        self.assertEqual((deps["real_le_total"].status, deps["real_le_total"].via),
+                         ("oracle: z3", "real_le_max"))
+        self.assertTrue(deps["real_le_total"].oracle)
+        self.assertNotIn("conjI", deps)  # an axiom of the logic is not a gap
+        v = Verdict("checked", inherited=tuple(deps.values()))
+        self.assertFalse(v.trusted)
+        self.assertFalse(v.self_contained)
+        self.assertIn("real_le_total", [d.name for d in v.inherited_oracles])
+        self.assertIn("[oracle] real_le_total (real): oracle: z3, through real_le_max", v.describe())
+
+    def test_a_proof_from_proved_theorems_only_is_self_contained(self) -> None:
+        from holpy.logic.pyproof.inherited import inherited_of
+        from holpy.logic.pyproof.module import Verdict
+        basic.load_theory("logic")
+        self.assertEqual(inherited_of({"de_morgan_thm1", "conj_true_left", "imp_disj_eq"}), ())
+        self.assertTrue(Verdict("checked").self_contained)
+        self.assertIn("every library theorem it rests on is proved", Verdict("checked").describe())
+
+
 class MisstatementTest(ModuleTestCase):
     """A proved theorem must say what the source says (statement round trip) and a changed
     source must not stay proved (mutations)."""

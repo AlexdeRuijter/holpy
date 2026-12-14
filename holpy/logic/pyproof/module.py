@@ -14,7 +14,7 @@ import types
 from contextlib import contextmanager
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Iterator
+from typing import Any, Iterable, Iterator
 
 from holpy.kernel import theory
 from holpy.kernel.proof import Proof
@@ -25,6 +25,7 @@ from holpy.proofs import levels
 from holpy.logic.pyproof.api import LazyTheorem
 from holpy.logic.pyproof.definitions import CompiledDefinition, LazyDefinition
 from holpy.logic.pyproof.errors import CompiledTheorem, PyProofError
+from holpy.logic.pyproof.inherited import Inherited, inherited_of
 from holpy.logic.pyproof.provenance import source_dict
 from holpy.logic.pyproof.report import ItemReport, ModuleReport
 from holpy.server.items import export_term
@@ -284,14 +285,44 @@ class Verdict:
     status: str
     oracles: tuple[str, ...] = ()
     macros: tuple[str, ...] = ()
+    #: Library theorems the proof rests on that the library does not fully prove
+    #: (:class:`~holpy.logic.pyproof.inherited.Inherited`), cited directly or reached
+    #: through cited theorems. Empty ``oracles`` and ``macros`` say the proof itself
+    #: trusts nothing; this says what the theorems it cites trust.
+    inherited: tuple[Inherited, ...] = ()
 
     @property
     def trusted(self) -> bool:
         return bool(self.oracles or self.macros)
 
+    @property
+    def inherited_oracles(self) -> tuple[Inherited, ...]:
+        """The inherited theorems that are backed by an oracle such as ``z3``."""
+        return tuple(d for d in self.inherited if d.oracle)
+
+    @property
+    def self_contained(self) -> bool:
+        """Checked, nothing trusted, and nothing unproved inherited from the library."""
+        return self.status == "checked" and not self.trusted and not self.inherited
+
+    def describe(self) -> str:
+        """The verdict in words, inherited dependencies included (oracle-backed marked)."""
+        if self.status != "checked":
+            return "assumed: a statement without proof"
+        own = "kernel-checked, no oracle and no trusted macro in the proof" if not self.trusted else (
+            "kernel-checked, but the proof uses " + ", ".join(
+                [f"oracle {o}" for o in self.oracles]
+                + [f"trusted macro {m}" for m in self.macros if m not in self.oracles]))
+        if not self.inherited:
+            return own + "; every library theorem it rests on is proved"
+        lines = [own + f"; rests on {len(self.inherited)} library theorems that are not fully "
+                 f"proved ({len(self.inherited_oracles)} backed by an oracle):"]
+        lines += [f"  {'[oracle] ' if d.oracle else ''}{d}" for d in self.inherited]
+        return "\n".join(lines)
+
 
 def _verdict_of_proof(name: str, vars_: dict[str, Any], proof: list[dict[str, Any]],
-                      prop: Any) -> Verdict:
+                      prop: Any, exclude: Iterable[str] = ()) -> Verdict:
     """Parse ``proof`` (JSON lines) back, check it in the current theory, compare."""
     with context.fresh_context(vars=vars_):
         prf = Proof()
@@ -306,7 +337,8 @@ def _verdict_of_proof(name: str, vars_: dict[str, Any], proof: list[dict[str, An
     if th is None or th.prop != prop:
         raise PyProofError(f"{name}: the proof proves {th}, not the stated {prop}")
     found = sorted({rule for _, rule in levels.oracles(proof)})
-    return Verdict("checked", tuple(found), tuple(sorted(rpt.macros_eval)))
+    return Verdict("checked", tuple(found), tuple(sorted(rpt.macros_eval)),
+                   inherited_of(rpt.th_names, exclude=exclude))
 
 
 def recheck_theory(name: str, *, username: str = "master") -> dict[str, Verdict]:
