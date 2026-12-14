@@ -392,6 +392,9 @@ def pred_app(info: Analysis) -> Term:
 
 def use_thm(name: str, vars_: list[Var]) -> ProofTerm:
     """The theorem ``name`` with its (schematic) variables instantiated to ``vars_``."""
+    if not theory.thy.has_theorem(name):
+        raise PyProofError(f"{name} does not exist: the item it comes from failed to compile "
+                           "(see its own error)")
     return ProofTerm.theorem(name).substitution(Inst({v.name: v for v in vars_}))
 
 
@@ -573,6 +576,10 @@ def build_projection(info: Analysis, index: int, n: int, name: str, concl: Term,
 
 def build_axiom_projection(info: Analysis, fn: ast.FunctionDef) -> CompiledTheorem:
     st = state(info)
+    if fn.name not in st.axioms:
+        raise PyProofError(f"{info.filename}:{fn.lineno}: axiom {fn.name!r} of {info.name} was "
+                           f"not read because {info.name} itself failed to compile "
+                           "(see its own error)")
     params, givens, goal = st.axioms[fn.name]
     n = len(info.parents) + len(info.own_axioms)
     k = len(info.parents) + [a.name for a in info.own_axioms].index(fn.name)

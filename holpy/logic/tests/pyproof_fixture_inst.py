@@ -36,11 +36,11 @@ class BoolOrAnd(IdemSemiring[bool]):
 
     def add_idem(x: bool):
         show(disj(x, x) == x)
-        assert disj(x, x) == x, by(disj_same_atom)
+        assert disj(x, x) == x, by(L.disj_same_atom)
 
     def add_comm(x: bool, y: bool):
         show(disj(x, y) == disj(y, x))
-        assert disj(x, y) == disj(y, x), by(disj_comm)
+        assert disj(x, y) == disj(y, x), by(L.disj_comm)
 
 
 class Dioid(IdemSemiring[T]):
@@ -56,15 +56,15 @@ class BoolDioid(Dioid[bool]):
 
     def add_idem(x: bool):
         show(x | x == x)
-        assert x | x == x, by(disj_same_atom)
+        assert x | x == x, by(L.disj_same_atom)
 
     def add_comm(x: bool, y: bool):
         show(x | y == y | x)
-        assert x | y == y | x, by(disj_comm)
+        assert x | y == y | x, by(L.disj_comm)
 
     def mul_comm(x: bool, y: bool):
         show(x & y == y & x)
-        assert x & y == y & x, by(conj_comm)
+        assert x & y == y & x, by(L.conj_comm)
 
 
 class ReusingDioid(Dioid[bool], BoolOrAnd):
@@ -72,7 +72,7 @@ class ReusingDioid(Dioid[bool], BoolOrAnd):
 
     def mul_comm(x: bool, y: bool):
         show(x & y == y & x)
-        assert x & y == y & x, by(conj_comm)
+        assert x & y == y & x, by(L.conj_comm)
 
     @theorem
     def mul_comm_again(x: bool, y: bool):

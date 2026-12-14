@@ -219,7 +219,7 @@ class PyProofTest(unittest.TestCase):
 
     def test_missing_premise_is_named(self) -> None:
         with self.assertRaises(PyProofError) as cm:
-            self.src("    given(A | B)\n    show(B)\n    assert B, by(disjE)\n")
+            self.src("    given(A | B)\n    show(B)\n    assert B, by(L.disjE)\n")
         msg = str(cm.exception)
         self.assertIn("premise 2 of 3", msg)
         self.assertIn("facts in scope", msg)
@@ -231,15 +231,30 @@ class PyProofTest(unittest.TestCase):
         with self.assertRaises(PyProofError):
             self.src("    show(A)\n    given(A)\n    assert A\n")
 
-    def test_bare_lemma_names_still_work(self) -> None:
+    def test_library_facts_are_cited_as_L_name(self) -> None:
         ct = self.src("    given(A | B, ~A)\n    show(B)\n    if A:\n"
-                      "        assert B, by(negE_gen)\n    if B:\n        assert B\n"
-                      "    assert B, by(disjE)\n")
+                      "        assert B, by(L.negE_gen)\n    if B:\n        assert B\n"
+                      "    assert B, by(L.disjE)\n")
         self.assertEqual(ct.check().hyps, ())
+
+    def test_equation_closes_by_symmetry(self) -> None:
+        ct = compile_source("def f(n: nat):\n    show(n == n + 0)\n"
+                            "    assert n + 0 == n, by(L.add_0_right)\n", filename="t.py",
+                            theory_name="nat")
+        self.assertEqual(ct.check().hyps, ())
+
+    def test_and_or_not_are_read_as_terms(self) -> None:
+        ct = self.src("    given(A and B)\n    show(not (not A) or B)\n    ...\n")
+        self.assertEqual(plain(ct.prop), "A & B --> ~~A | B")
+
+    def test_bare_library_name_is_rejected_with_the_L_spelling(self) -> None:
+        with self.assertRaises(PyProofError) as cm:
+            self.src("    given(A | B)\n    show(B)\n    assert B, by(disjE)\n")
+        self.assertIn("cite library facts as `L.disjE`", str(cm.exception))
 
     def test_keep_going_gives_conditional_result(self) -> None:
         ct = self.src("    given(A | B, ~A)\n    show(B)\n    if A:\n        assert B\n"
-                      "    if B:\n        assert B\n    assert B, by(disjE)\n",
+                      "    if B:\n        assert B\n    assert B, by(L.disjE)\n",
                       keep_going=True)
         self.assertTrue(ct.conditional)
         self.assertEqual(len(ct.gaps), 1)

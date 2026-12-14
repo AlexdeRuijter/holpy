@@ -135,6 +135,10 @@ class _Compiler(_Terms, _Discharge, _Rewriting):
             closed, tried = None, []
         if closed is not None:
             concl = closed
+        if (concl is not None and concl.prop != goal and concl.prop.is_equals()
+                and goal.is_equals() and concl.prop.arg1 == goal.arg
+                and concl.prop.arg == goal.arg1):
+            concl = concl.symmetric()  # proved `a = b` where `b = a` is claimed
         if concl is None or concl.prop != goal:
             got = "nothing" if concl is None else str(concl.prop)
             last = rest[-1] if rest else self.tree
@@ -442,6 +446,14 @@ class _Compiler(_Terms, _Discharge, _Rewriting):
                                "oracle steps are not implemented in this prototype")
         try:
             theory.get_theorem(name)
+            if (isinstance(e, ast.Name) and not (
+                    session.ACTIVE is not None and name in session.ACTIVE.by_name)):
+                raise PyProofError(
+                    f"{where}\n  `{name}` is a theorem of the library: cite library facts as "
+                    f"`L.{name}`; bare names are for theorems and structure members of this "
+                    "module")
+        except PyProofError:
+            raise
         except Exception:
             names = list(theory.thy.get_data("theorems"))
             near = difflib.get_close_matches(name, names, n=3)
@@ -607,6 +619,10 @@ class _Compiler(_Terms, _Discharge, _Rewriting):
                 if got is not None:
                     if got is not f:
                         self.uses.append(f"{claim} by fact {f.prop}")
+                    return got
+            if claim.is_conj() and cited:  # a conjunction of cited facts
+                got = self.discharge(claim, list(cited), DEPTH, [])
+                if got is not None:
                     return got
             raise PyProofError(f"{where}\n  none of the cited facts "
                                f"({', '.join(str(f.prop) for f in cited) or 'none'}) is the "

@@ -504,6 +504,9 @@ class _Terms(_Sets, _Carriers):
                     f"{self.loc(e)}: type mismatch in `{ast.unparse(e)}`: "
                     f"`{ast.unparse(e.left)}` has type {l[1].get_type()}, "
                     f"`{ast.unparse(e.right)}` has type {r[1].get_type()}")
+        if isinstance(e, ast.BoolOp):  # `a and b`, `a or b` (a chained comparison is a Compare)
+            parts = [self.operand(v)[1] for v in e.values]
+            return (And(*parts) if isinstance(e.op, ast.And) else Or(*parts)), None
         if isinstance(e, ast.UnaryOp):
             o = self.operand(e.operand)
             if isinstance(e.op, ast.Invert):
@@ -515,7 +518,7 @@ class _Terms(_Sets, _Carriers):
                 const = UNARY.get(("-", str(o[1].get_type())), "uminus")
                 return self.const_app(e, const, [o[1]]), None
             if isinstance(e.op, ast.Not):
-                raise PyProofError(f"{self.loc(e)}: use `~P` for negation, not `not P`")
+                return Not(o[1]), None
         if isinstance(e, ast.Subscript):
             o = self.operand(e.value)
             idx = e.slice.elts if isinstance(e.slice, ast.Tuple) else [e.slice]
@@ -602,7 +605,7 @@ class _Terms(_Sets, _Carriers):
                 raise PyProofError(f"{self.loc(e)}: cannot parse arithmetic "
                                    f"`{ast.unparse(e)}`: {err}") from None
         raise PyProofError(f"{self.loc(e)}: cannot read `{ast.unparse(e)}` as a term "
-                           "(supported: | & ~ == != < <= implies(a, b) True False, "
+                           "(supported: and or not | & ~ == != < <= implies(a, b) True False, "
                            "all/any, arithmetic, function application, sorted operators)")
 
     def chain_claim(self, cmp: ast.Compare) -> Term:

@@ -111,7 +111,7 @@ class InstanceTest(unittest.TestCase):
 
                 def add_comm(x: bool, y: bool):
                     show(x | y == y | x)
-                    assert x | y == y | x, by(disj_comm)
+                    assert x | y == y | x, by(L.disj_comm)
         ''', "inst_lax")
         cm = compile_module(m, theory="nat", name="pp_lax")
         status = {i.name: i.status for i in cm.items}
@@ -128,11 +128,11 @@ class InstanceTest(unittest.TestCase):
 
                 def add_idem(x: bool):
                     show(x & x == x)
-                    assert x & x == x, by(conj_same_atom)
+                    assert x & x == x, by(L.conj_same_atom)
 
                 def add_comm(x: bool, y: bool):
                     show(x | y == y | x)
-                    assert x | y == y | x, by(disj_comm)
+                    assert x | y == y | x, by(L.disj_comm)
         ''', "inst_wrong")
         cm = compile_module(m, theory="nat", name="pp_wrong")
         item = next(i for i in cm.items if i.name == "Wrong_add_idem")
@@ -240,11 +240,11 @@ class Dioid(IdemSemiring[T]):
 
                 def add_idem(x: bool):
                     show(x | x == x)
-                    assert x | x == x, by(disj_same_atom)
+                    assert x | x == x, by(L.disj_same_atom)
 
                 def add_comm(x: bool, y: bool):
                     show(x | y == y | x)
-                    assert x | y == y | x, by(disj_comm)
+                    assert x | y == y | x, by(L.disj_comm)
         ''')
         cm = compile_module(m, theory="nat", name="pp_tm")
         self.assertEqual({i.name: i.status for i in cm.items if i.status != "proved"},
@@ -265,16 +265,16 @@ class Dioid(IdemSemiring[T]):
 
                 def add_idem(x: bool):
                     show(x | x == x)
-                    assert x | x == x, by(disj_same_atom)
+                    assert x | x == x, by(L.disj_same_atom)
 
                 def add_comm(x: bool, y: bool):
                     show(x | y == y | x)
-                    assert x | y == y | x, by(disj_comm)
+                    assert x | y == y | x, by(L.disj_comm)
 
             class B(Dioid[bool], A):
                 def mul_comm(x: bool, y: bool):
                     show(x | y == y | x)
-                    assert x | y == y | x, by(disj_comm)
+                    assert x | y == y | x, by(L.disj_comm)
 
                 @theorem
                 def twice_again(x: bool):
@@ -284,7 +284,7 @@ class Dioid(IdemSemiring[T]):
             class C(Dioid[bool], A):
                 def mul_comm(x: bool, y: bool):
                     show(x & y == y & x)
-                    assert x & y == y & x, by(conj_comm)
+                    assert x & y == y & x, by(L.conj_comm)
         ''')
         cm = compile_module(m, theory="nat", name="pp_tm2")
         st = {i.name: i for i in cm.items}
