@@ -24,15 +24,16 @@ _LOG: list[tuple[str, Callable[[], None]]] = []
 
 
 def _owner() -> str:
+    """The module that made the registration: the first caller outside the ``register_*``
+    functions (and the decorators they return). A library module registering at import time
+    is the library, whoever imported it."""
     import sys
-    f = sys._getframe(2)
-    while f is not None:
-        name = f.f_globals.get("__name__", "")
-        if not (name == _LIBRARY or name.startswith(_LIBRARY + ".")) or \
-                name.startswith(_LIBRARY + ".tests"):
-            return name or _LIBRARY
+    f = sys._getframe(1)
+    while f is not None and ((f.f_code.co_filename == __file__ and f.f_code.co_name != "<module>")
+                             or f.f_code.co_name.startswith("register_")
+                             or f.f_code.co_name == "deco"):
         f = f.f_back
-    return _LIBRARY
+    return (f.f_globals.get("__name__") if f is not None else None) or _LIBRARY
 
 
 def _record(apply: Callable[[], None]) -> None:
@@ -47,6 +48,19 @@ def _tables() -> list[Any]:
             discharge.SIDE_LEMMAS]
 
 
+_IMPORTS: dict[tuple[str, float], list[str]] = {}  # (file, mtime) -> imported module names
+
+
+def _followable(name: str) -> bool:
+    """Whether registrations can come from module ``name``: not the standard library, not
+    holpy's own code (the library's registrations are always on), not the test runner."""
+    import sys
+    top = name.split(".", 1)[0]
+    if top in sys.stdlib_module_names or top in ("pytest", "_pytest", "pluggy", "ruff"):
+        return False
+    return not (name.startswith("holpy.") and not name.startswith("holpy.logic.tests"))
+
+
 def _imported_names(d: dict[str, Any]) -> list[str]:
     """Modules named by the import statements of the module whose namespace is ``d``
     (``import a.b.c`` names ``a.b.c``, which binds only ``a``; ``from a import b`` names
@@ -57,6 +71,13 @@ def _imported_names(d: dict[str, Any]) -> list[str]:
     path = getattr(mod, "__file__", None) or d.get("__file__")
     if not path or not str(path).endswith(".py"):
         return []
+    import os
+    try:
+        key = (str(path), os.path.getmtime(path))
+    except OSError:
+        return []
+    if key in _IMPORTS:
+        return _IMPORTS[key]
     try:
         with open(path, encoding="utf-8") as fh:
             tree = ast.parse(fh.read())
@@ -69,6 +90,7 @@ def _imported_names(d: dict[str, Any]) -> list[str]:
         elif isinstance(node, ast.ImportFrom) and node.module and not node.level:
             out.append(node.module)
             out += [f"{node.module}.{a.name}" for a in node.names]
+    _IMPORTS[key] = out
     return out
 
 
@@ -83,7 +105,7 @@ def reachable(ns: Any) -> set[str]:
     seen: set[str] = set()
 
     def visit(mod: Any) -> None:
-        if mod is None or mod.__name__ in seen:
+        if mod is None or mod.__name__ in seen or not _followable(mod.__name__):
             return
         seen.add(mod.__name__)
         # not into the library, nor into a package (its attributes include every
