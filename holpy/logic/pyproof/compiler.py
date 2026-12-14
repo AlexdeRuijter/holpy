@@ -18,6 +18,7 @@ from holpy.logic.pyproof.classes import closure_lemmas, find_method, mro, patter
 from holpy.logic.pyproof.discharge import DEPTH, _Discharge, _ground
 from holpy.logic.pyproof.errors import Gap, PyProofError
 from holpy.logic.pyproof.rules import as_rule, beta, beta_pt
+from holpy.logic.pyproof.matching import _Matching
 from holpy.logic.pyproof.rewriting import _Rewriting
 from holpy.logic.pyproof import session
 from holpy.logic.pyproof.registries import INTROS, RESOLVERS, TRANS, _REL
@@ -28,7 +29,7 @@ from holpy.logic.pyproof.terms import _DUNDER, _Terms
 _SPELL = {"==": "=", "<": "<", "<=": "<="}
 
 
-class _Compiler(_Terms, _Discharge, _Rewriting):
+class _Compiler(_Terms, _Discharge, _Rewriting, _Matching):
     def __init__(self, tree: ast.FunctionDef, filename: str, keep_going: bool,
                  namespace: dict[str, Any] | None = None):
         self.namespace = namespace  # where sort names in annotations are looked up
@@ -129,7 +130,7 @@ class _Compiler(_Terms, _Discharge, _Rewriting):
         if self.derive_facts is not None:  # e.g. the ancestors of a structure hypothesis
             facts = facts + self.derive_facts(facts)
         self.names = {n: facts[k] for n, k in self.given_names.items()}
-        concl, scope = self.block(rest, facts, assumed=list(givens))
+        concl, scope = self.block(rest, facts, assumed=list(givens), goal=goal)
         if concl is not None and concl.prop != goal:  # the proved statement may be an intro away
             closed, tried = self.intro(goal, scope)
         else:
@@ -158,8 +159,8 @@ class _Compiler(_Terms, _Discharge, _Rewriting):
                 f"are not given(...): {', '.join(map(str, pt.hyps))}")
         return pt
 
-    def block(self, body: list[ast.stmt], facts: list[ProofTerm], assumed: list[Term]
-              ) -> tuple[ProofTerm | None, list[ProofTerm]]:
+    def block(self, body: list[ast.stmt], facts: list[ProofTerm], assumed: list[Term],
+              goal: Term | None = None) -> tuple[ProofTerm | None, list[ProofTerm]]:
         """Run statements; return the last established fact and the facts in scope."""
         facts = list(facts)
         last: ProofTerm | None = None
@@ -202,7 +203,7 @@ class _Compiler(_Terms, _Discharge, _Rewriting):
                 last = self.cases(st, facts, assumed)
                 facts.append(last)
             elif isinstance(st, ast.Assign):
-                last = self.choose(st, body[idx + 1:], facts, assumed)
+                last = self.choose(st, body[idx + 1:], facts, assumed, goal)
                 facts.append(last)
                 break  # the rest of the block was the proof under the chosen witness
             elif isinstance(st, ast.If) and not st.orelse:
@@ -212,6 +213,12 @@ class _Compiler(_Terms, _Discharge, _Rewriting):
                     raise PyProofError(f"{self.loc(st)}: `if {ast.unparse(st.test)}:` block "
                                        "establishes nothing; end it with an assert")
                 last = inner.implies_intr(P)
+                facts.append(last)
+            elif isinstance(st, ast.Match):
+                if idx != len(body) - 1:
+                    raise PyProofError(f"{self.loc(st)}: match must be the last statement of "
+                                       "its block (its cases prove the claim of the block)")
+                last = self.match_cases(st, facts, assumed, goal, None)
                 facts.append(last)
             elif isinstance(st, ast.Assert):
                 self.scope_facts = facts
@@ -264,7 +271,7 @@ class _Compiler(_Terms, _Discharge, _Rewriting):
         return logic.apply_theorem(thm, *(imps if hyps[0] is None else (hyps[0], *imps)))
 
     def choose(self, st: ast.Assign, rest: list[ast.stmt], facts: list[ProofTerm],
-               assumed: list[Term]) -> ProofTerm:
+               assumed: list[Term], goal: Term | None = None) -> ProofTerm:
         """``k = choose(h)`` for a fact ``h: ∃x. B x``: the rest of the block is proved
         for a fresh ``k`` with ``B k`` as a fact, and must not mention ``k`` in its claim."""
         v = st.value
@@ -286,7 +293,8 @@ class _Compiler(_Terms, _Discharge, _Rewriting):
         saved = self.vars.get(k.name)
         self.vars[k.name] = k
         try:
-            inner, _ = self.block(rest, facts + [ProofTerm.assume(Bk)], assumed + [Bk])
+            inner, _ = self.block(rest, facts + [ProofTerm.assume(Bk)], assumed + [Bk],
+                                  goal=goal)
         finally:
             if saved is None:
                 del self.vars[k.name]
