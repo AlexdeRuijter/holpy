@@ -60,7 +60,7 @@ class NoProof(EngineError):
 
 
 class BudgetExceeded(EngineError):
-    """More arithmetic leaves than the budget allows."""
+    """More leaves (closed branches of every kind) than the budget allows."""
 
 
 class PlanMismatch(EngineError):
@@ -190,6 +190,12 @@ class Engine:
         return t.head.is_const() and t.head.name in self.constrs[T]
 
     # -- step 1: normalisation --------------------------------------------------
+    def _count_leaf(self) -> None:
+        """Count one closed branch, of any kind, against the budget."""
+        self.leaves += 1
+        if self.budget is not None and self.leaves > self.budget:
+            raise BudgetExceeded("mp_arith: more than %d leaves" % self.budget)
+
     def norm(self, t: Term) -> ProofTerm:
         """Proof of ``t = nf``."""
         pt = self.memo.get(t)
@@ -338,6 +344,7 @@ class Engine:
             p = pt.prop
             if p == false:
                 self._forced("X")
+                self._count_leaf()
                 return pt
             if p == true or p in seen:
                 continue
@@ -351,6 +358,7 @@ class Engine:
         for pt in lits:
             if pt.prop.is_not() and pt.prop.arg in by_prop:
                 self._forced("X")
+                self._count_leaf()
                 return apply_theorem("negE", pt, by_prop[pt.prop.arg])
         # 3. IF with an open condition
         for pt in lits:
@@ -516,9 +524,7 @@ class Engine:
                 except L.LinarithException:
                     ks = None
                 if ks is not None:
-                    self.leaves += 1
-                    if self.budget is not None and self.leaves > self.budget:
-                        raise BudgetExceeded("mp_arith: more than %d leaves" % self.budget)
+                    self._count_leaf()
                     self.counts["F"] += 1
                     self.log.append("F" + ".".join(str(k) for k in ks))
                     return L.replay_certificate(sign_facts, ks)

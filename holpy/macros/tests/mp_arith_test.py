@@ -244,6 +244,23 @@ class FailureTest(unittest.TestCase):
             self.fail([], goal, "budget")
         self.assertEqual(M.settings.budget, 64)
 
+    def testBudgetCountsEveryLeaf(self):
+        # no arithmetic here: both branches close on the table rows alone
+        goal = "ereal_bot ≤ u"
+        _, plan = M.prove(term(goal), [])
+        tokens = plan.split(":", 1)[1].split()
+        self.assertFalse(any(t.startswith("F") for t in tokens))
+        leaves = sum(t == "X" for t in tokens)
+        self.assertGreater(leaves, 0)
+        e = self.fail([], goal, "budget", budget=leaves - 1)
+        self.assertEqual(e.leaves_needed, leaves)
+        # the leaves of a plan are its X and F tokens
+        goal = "ereal_max u v = ereal_max v u"
+        _, plan = M.prove(term(goal), [])
+        tokens = plan.split(":", 1)[1].split()
+        leaves = sum(t == "X" or t.startswith("F") for t in tokens)
+        self.assertEqual(self.fail([], goal, "budget", budget=1).leaves_needed, leaves)
+
     def testOutOfFragment(self):
         self.fail([], "∃t::ereal. t = u", "out_of_fragment")
 

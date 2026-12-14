@@ -40,6 +40,19 @@ from holpy.macros.mp_arith.shadow import (
 MAX_ROWS = 4000  # same limit as holpy.macros.linarith
 
 
+def _unparen(s: str) -> str:
+    """Drop one pair of parentheses that encloses the whole string."""
+    if not (s.startswith("(") and s.endswith(")")):
+        return s
+    depth = 0
+    for k, ch in enumerate(s):
+        depth += ch == "("
+        depth -= ch == ")"
+        if depth == 0 and k < len(s) - 1:
+            return s
+    return s[1:-1]
+
+
 class Budget(Exception):
     """The leaf budget was exhausted."""
 
@@ -407,7 +420,7 @@ class Search:
         res = {}
         for atom, cterm in subst:
             if atom[0] == "v" or ty_of(atom) != BOOL:
-                res[show(atom).strip("()")] = show(put(cterm))
+                res[_unparen(show(atom))] = show(put(cterm))
             else:
                 res[show(atom)] = show(cterm)
         for k, v in sorted(model.items()):
