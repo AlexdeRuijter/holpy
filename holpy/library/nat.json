@@ -7104,94 +7104,88 @@
             "num_gaps": 0,
             "proof": [
                 {
-                    "args": "¬(m = n)",
+                    "args": "classical, {A: ¬(m = n) ⟶ ¬(bit1 m = bit1 n)}",
                     "id": "0",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ (¬(m = n) ⟶ ¬(bit1 m = bit1 n)) ∨ ¬(¬(m = n) ⟶ ¬(bit1 m = bit1 n))"
+                },
+                {
+                    "args": "¬(m = n) ⟶ ¬(bit1 m = bit1 n)",
+                    "id": "1",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "¬(m = n) ⟶ ¬(bit1 m = bit1 n) ⊢ ¬(m = n) ⟶ ¬(bit1 m = bit1 n)"
+                },
+                {
+                    "args": "¬(m = n) ⟶ ¬(bit1 m = bit1 n)",
+                    "id": "2",
+                    "prevs": [
+                        "1"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ (¬(m = n) ⟶ ¬(bit1 m = bit1 n)) ⟶ ¬(m = n) ⟶ ¬(bit1 m = bit1 n)"
+                },
+                {
+                    "args": "classical, {A: bit1 m = bit1 n}",
+                    "id": "3",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ bit1 m = bit1 n ∨ ¬(bit1 m = bit1 n)"
+                },
+                {
+                    "args": "classical, {A: ¬(m = n)}",
+                    "id": "4",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ ¬(m = n) ∨ ¬¬(m = n)"
+                },
+                {
+                    "args": "¬(m = n)",
+                    "id": "5",
                     "prevs": [],
                     "rule": "assume",
                     "th": "¬(m = n) ⊢ ¬(m = n)"
                 },
                 {
                     "args": "bit0_neq, {m: m, n: n}",
-                    "id": "1",
+                    "id": "6",
                     "prevs": [
-                        "0"
+                        "5"
                     ],
                     "rule": "apply_theorem_for",
                     "th": "¬(m = n) ⊢ ¬(bit0 m = bit0 n)"
                 },
                 {
                     "args": "(plus::nat ⇒ nat ⇒ nat)",
-                    "id": "2",
+                    "id": "7",
                     "prevs": [],
                     "rule": "reflexive",
                     "th": "⊢ (plus::nat ⇒ nat ⇒ nat) = plus"
                 },
                 {
                     "args": "bit0_def, {n: m}",
-                    "id": "3",
+                    "id": "8",
                     "prevs": [],
                     "rule": "apply_theorem_for",
                     "th": "⊢ bit0 m = m + m"
                 },
                 {
                     "args": "",
-                    "id": "4",
+                    "id": "9",
                     "prevs": [
-                        "2",
-                        "3"
+                        "7",
+                        "8"
                     ],
                     "rule": "combination",
                     "th": "⊢ plus (bit0 m) = plus (m + m)"
                 },
                 {
                     "args": "(1::nat)",
-                    "id": "5",
+                    "id": "10",
                     "prevs": [],
                     "rule": "reflexive",
                     "th": "⊢ (1::nat) = 1"
-                },
-                {
-                    "args": "",
-                    "id": "6",
-                    "prevs": [
-                        "4",
-                        "5"
-                    ],
-                    "rule": "combination",
-                    "th": "⊢ bit0 m + 1 = m + m + 1"
-                },
-                {
-                    "args": "bit1_def, {n: m}",
-                    "id": "7",
-                    "prevs": [],
-                    "rule": "apply_theorem_for",
-                    "th": "⊢ bit1 m = m + m + 1"
-                },
-                {
-                    "args": "",
-                    "id": "8",
-                    "prevs": [
-                        "7"
-                    ],
-                    "rule": "symmetric",
-                    "th": "⊢ m + m + 1 = bit1 m"
-                },
-                {
-                    "args": "",
-                    "id": "9",
-                    "prevs": [
-                        "6",
-                        "8"
-                    ],
-                    "rule": "transitive",
-                    "th": "⊢ bit0 m + 1 = bit1 m"
-                },
-                {
-                    "args": "bit1 m = bit1 n",
-                    "id": "10",
-                    "prevs": [],
-                    "rule": "assume",
-                    "th": "bit1 m = bit1 n ⊢ bit1 m = bit1 n"
                 },
                 {
                     "args": "",
@@ -7200,116 +7194,345 @@
                         "9",
                         "10"
                     ],
+                    "rule": "combination",
+                    "th": "⊢ bit0 m + 1 = m + m + 1"
+                },
+                {
+                    "args": "bit1_def, {n: m}",
+                    "id": "12",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ bit1 m = m + m + 1"
+                },
+                {
+                    "args": "",
+                    "id": "13",
+                    "prevs": [
+                        "12"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ m + m + 1 = bit1 m"
+                },
+                {
+                    "args": "",
+                    "id": "14",
+                    "prevs": [
+                        "11",
+                        "13"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ bit0 m + 1 = bit1 m"
+                },
+                {
+                    "args": "bit1 m = bit1 n",
+                    "id": "15",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "bit1 m = bit1 n ⊢ bit1 m = bit1 n"
+                },
+                {
+                    "args": "",
+                    "id": "16",
+                    "prevs": [
+                        "14",
+                        "15"
+                    ],
                     "rule": "transitive",
                     "th": "bit1 m = bit1 n ⊢ bit0 m + 1 = bit1 n"
                 },
                 {
                     "args": "bit1_def, {n: n}",
-                    "id": "12",
+                    "id": "17",
                     "prevs": [],
                     "rule": "apply_theorem_for",
                     "th": "⊢ bit1 n = n + n + 1"
                 },
                 {
                     "args": "",
-                    "id": "13",
+                    "id": "18",
                     "prevs": [
-                        "11",
-                        "12"
+                        "16",
+                        "17"
                     ],
                     "rule": "transitive",
                     "th": "bit1 m = bit1 n ⊢ bit0 m + 1 = n + n + 1"
                 },
                 {
                     "args": "bit0_def, {n: n}",
-                    "id": "14",
+                    "id": "19",
                     "prevs": [],
                     "rule": "apply_theorem_for",
                     "th": "⊢ bit0 n = n + n"
                 },
                 {
                     "args": "",
-                    "id": "15",
+                    "id": "20",
                     "prevs": [
-                        "2",
-                        "14"
+                        "7",
+                        "19"
                     ],
                     "rule": "combination",
                     "th": "⊢ plus (bit0 n) = plus (n + n)"
                 },
                 {
                     "args": "",
-                    "id": "16",
+                    "id": "21",
                     "prevs": [
-                        "15",
-                        "5"
+                        "20",
+                        "10"
                     ],
                     "rule": "combination",
                     "th": "⊢ bit0 n + 1 = n + n + 1"
                 },
                 {
                     "args": "",
-                    "id": "17",
+                    "id": "22",
                     "prevs": [
-                        "16"
+                        "21"
                     ],
                     "rule": "symmetric",
                     "th": "⊢ n + n + 1 = bit0 n + 1"
                 },
                 {
                     "args": "",
-                    "id": "18",
+                    "id": "23",
                     "prevs": [
-                        "13",
-                        "17"
+                        "18",
+                        "22"
                     ],
                     "rule": "transitive",
                     "th": "bit1 m = bit1 n ⊢ bit0 m + 1 = bit0 n + 1"
                 },
                 {
                     "args": "add_cancel_right, {x: bit0 m, y: bit0 n, z: (1::nat)}",
-                    "id": "19",
+                    "id": "24",
                     "prevs": [
-                        "18"
+                        "23"
                     ],
                     "rule": "apply_theorem_for",
                     "th": "bit1 m = bit1 n ⊢ bit0 m = bit0 n"
                 },
                 {
-                    "args": "negE, {A: bit0 m = bit0 n}",
-                    "id": "20",
+                    "args": "negE",
+                    "id": "25",
                     "prevs": [
-                        "1",
-                        "19"
+                        "6",
+                        "24"
                     ],
-                    "rule": "apply_theorem_for",
+                    "rule": "apply_theorem",
                     "th": "¬(m = n), bit1 m = bit1 n ⊢ false"
                 },
                 {
-                    "args": "bit1 m = bit1 n",
-                    "id": "21",
+                    "args": "¬(m = n)",
+                    "id": "26",
                     "prevs": [
-                        "20"
+                        "25"
                     ],
                     "rule": "implies_intr",
-                    "th": "¬(m = n) ⊢ bit1 m = bit1 n ⟶ false"
+                    "th": "bit1 m = bit1 n ⊢ ¬(m = n) ⟶ false"
                 },
                 {
-                    "args": "negI, {A: bit1 m = bit1 n}",
-                    "id": "22",
-                    "prevs": [
-                        "21"
-                    ],
-                    "rule": "apply_theorem_for",
-                    "th": "¬(m = n) ⊢ ¬(bit1 m = bit1 n)"
+                    "args": "¬¬(m = n)",
+                    "id": "27",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "¬¬(m = n) ⊢ ¬¬(m = n)"
                 },
                 {
                     "args": "¬(m = n)",
-                    "id": "23",
+                    "id": "28",
                     "prevs": [
-                        "22"
+                        "5"
                     ],
                     "rule": "implies_intr",
+                    "th": "⊢ ¬(m = n) ⟶ ¬(m = n)"
+                },
+                {
+                    "args": "¬(¬(m = n) ⟶ ¬(bit1 m = bit1 n))",
+                    "id": "29",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "¬(¬(m = n) ⟶ ¬(bit1 m = bit1 n)) ⊢ ¬(¬(m = n) ⟶ ¬(bit1 m = bit1 n))"
+                },
+                {
+                    "args": "negE",
+                    "id": "30",
+                    "prevs": [
+                        "27",
+                        "5"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬¬(m = n), ¬(m = n) ⊢ false"
+                },
+                {
+                    "args": "falseE, {A: ¬(bit1 m = bit1 n)}",
+                    "id": "31",
+                    "prevs": [
+                        "30"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬¬(m = n), ¬(m = n) ⊢ ¬(bit1 m = bit1 n)"
+                },
+                {
+                    "args": "¬(m = n)",
+                    "id": "32",
+                    "prevs": [
+                        "31"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬¬(m = n) ⊢ ¬(m = n) ⟶ ¬(bit1 m = bit1 n)"
+                },
+                {
+                    "args": "negE",
+                    "id": "33",
+                    "prevs": [
+                        "29",
+                        "32"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬(¬(m = n) ⟶ ¬(bit1 m = bit1 n)), ¬¬(m = n) ⊢ false"
+                },
+                {
+                    "args": "falseE, {A: ¬(m = n)}",
+                    "id": "34",
+                    "prevs": [
+                        "33"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(¬(m = n) ⟶ ¬(bit1 m = bit1 n)), ¬¬(m = n) ⊢ ¬(m = n)"
+                },
+                {
+                    "args": "¬¬(m = n)",
+                    "id": "35",
+                    "prevs": [
+                        "34"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(¬(m = n) ⟶ ¬(bit1 m = bit1 n)) ⊢ ¬¬(m = n) ⟶ ¬(m = n)"
+                },
+                {
+                    "args": "disjE, {A: ¬(m = n), B: ¬¬(m = n), C: ¬(m = n)}",
+                    "id": "36",
+                    "prevs": [
+                        "4",
+                        "28",
+                        "35"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(¬(m = n) ⟶ ¬(bit1 m = bit1 n)) ⊢ ¬(m = n)"
+                },
+                {
+                    "args": "negE",
+                    "id": "37",
+                    "prevs": [
+                        "27",
+                        "36"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬¬(m = n), ¬(¬(m = n) ⟶ ¬(bit1 m = bit1 n)) ⊢ false"
+                },
+                {
+                    "args": "¬¬(m = n)",
+                    "id": "38",
+                    "prevs": [
+                        "37"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(¬(m = n) ⟶ ¬(bit1 m = bit1 n)) ⊢ ¬¬(m = n) ⟶ false"
+                },
+                {
+                    "args": "disjE, {A: ¬(m = n), B: ¬¬(m = n), C: false}",
+                    "id": "39",
+                    "prevs": [
+                        "4",
+                        "26",
+                        "38"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "bit1 m = bit1 n, ¬(¬(m = n) ⟶ ¬(bit1 m = bit1 n)) ⊢ false"
+                },
+                {
+                    "args": "bit1 m = bit1 n",
+                    "id": "40",
+                    "prevs": [
+                        "39"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(¬(m = n) ⟶ ¬(bit1 m = bit1 n)) ⊢ bit1 m = bit1 n ⟶ false"
+                },
+                {
+                    "args": "¬(bit1 m = bit1 n)",
+                    "id": "41",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "¬(bit1 m = bit1 n) ⊢ ¬(bit1 m = bit1 n)"
+                },
+                {
+                    "args": "¬(m = n)",
+                    "id": "42",
+                    "prevs": [
+                        "41"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(bit1 m = bit1 n) ⊢ ¬(m = n) ⟶ ¬(bit1 m = bit1 n)"
+                },
+                {
+                    "args": "negE",
+                    "id": "43",
+                    "prevs": [
+                        "29",
+                        "42"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬(¬(m = n) ⟶ ¬(bit1 m = bit1 n)), ¬(bit1 m = bit1 n) ⊢ false"
+                },
+                {
+                    "args": "¬(bit1 m = bit1 n)",
+                    "id": "44",
+                    "prevs": [
+                        "43"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(¬(m = n) ⟶ ¬(bit1 m = bit1 n)) ⊢ ¬(bit1 m = bit1 n) ⟶ false"
+                },
+                {
+                    "args": "disjE, {A: bit1 m = bit1 n, B: ¬(bit1 m = bit1 n), C: false}",
+                    "id": "45",
+                    "prevs": [
+                        "3",
+                        "40",
+                        "44"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(¬(m = n) ⟶ ¬(bit1 m = bit1 n)) ⊢ false"
+                },
+                {
+                    "args": "falseE, {A: ¬(m = n) ⟶ ¬(bit1 m = bit1 n)}",
+                    "id": "46",
+                    "prevs": [
+                        "45"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(¬(m = n) ⟶ ¬(bit1 m = bit1 n)) ⊢ ¬(m = n) ⟶ ¬(bit1 m = bit1 n)"
+                },
+                {
+                    "args": "¬(¬(m = n) ⟶ ¬(bit1 m = bit1 n))",
+                    "id": "47",
+                    "prevs": [
+                        "46"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ ¬(¬(m = n) ⟶ ¬(bit1 m = bit1 n)) ⟶ ¬(m = n) ⟶ ¬(bit1 m = bit1 n)"
+                },
+                {
+                    "args": "disjE, {A: ¬(m = n) ⟶ ¬(bit1 m = bit1 n), B: ¬(¬(m = n) ⟶ ¬(bit1 m = bit1 n)), C: ¬(m = n) ⟶ ¬(bit1 m = bit1 n)}",
+                    "id": "48",
+                    "prevs": [
+                        "0",
+                        "2",
+                        "47"
+                    ],
+                    "rule": "apply_theorem_for",
                     "th": "⊢ ¬(m = n) ⟶ ¬(bit1 m = bit1 n)"
                 }
             ],
@@ -8196,139 +8419,163 @@
             "num_gaps": 0,
             "proof": [
                 {
-                    "args": "bit0_bit1_neq, {m: m, n: (0::nat)}",
+                    "args": "(equals::bool ⇒ bool ⇒ bool)",
                     "id": "0",
                     "prevs": [],
-                    "rule": "apply_theorem_for",
-                    "th": "⊢ ¬(bit0 m = bit1 0)"
+                    "rule": "reflexive",
+                    "th": "⊢ (equals::bool ⇒ bool ⇒ bool) = equals"
                 },
                 {
-                    "args": "bit0 m = 1",
+                    "args": "(λ_taut_z. ¬(bit0 m = _taut_z)) (bit1 0)",
                     "id": "1",
                     "prevs": [],
-                    "rule": "assume",
-                    "th": "bit0 m = 1 ⊢ bit0 m = 1"
+                    "rule": "beta_conv",
+                    "th": "⊢ (λ_taut_z. ¬(bit0 m = _taut_z)) (bit1 0) ⟷ ¬(bit0 m = bit1 0)"
+                },
+                {
+                    "args": "",
+                    "id": "2",
+                    "prevs": [
+                        "0",
+                        "1"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ (equals ((λ_taut_z. ¬(bit0 m = _taut_z)) (bit1 0))) = (equals (¬(bit0 m = bit1 0)))"
+                },
+                {
+                    "args": "(λ_taut_z. ¬(bit0 m = _taut_z)) 1",
+                    "id": "3",
+                    "prevs": [],
+                    "rule": "beta_conv",
+                    "th": "⊢ (λ_taut_z. ¬(bit0 m = _taut_z)) 1 ⟷ ¬(bit0 m = 1)"
+                },
+                {
+                    "args": "",
+                    "id": "4",
+                    "prevs": [
+                        "2",
+                        "3"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ ((λ_taut_z. ¬(bit0 m = _taut_z)) (bit1 0) ⟷ (λ_taut_z. ¬(bit0 m = _taut_z)) 1) ⟷ ¬(bit0 m = bit1 0) ⟷ ¬(bit0 m = 1)"
+                },
+                {
+                    "args": "λ_taut_z. ¬(bit0 m = _taut_z)",
+                    "id": "5",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ (λ_taut_z. ¬(bit0 m = _taut_z)) = (λ_taut_z. ¬(bit0 m = _taut_z))"
                 },
                 {
                     "args": "bit1_def, {n: (0::nat)}",
-                    "id": "2",
+                    "id": "6",
                     "prevs": [],
                     "rule": "apply_theorem_for",
                     "th": "⊢ bit1 0 = 0 + 0 + 1"
                 },
                 {
                     "args": "(plus::nat ⇒ nat ⇒ nat)",
-                    "id": "3",
+                    "id": "7",
                     "prevs": [],
                     "rule": "reflexive",
                     "th": "⊢ (plus::nat ⇒ nat ⇒ nat) = plus"
                 },
                 {
                     "args": "nat_plus_def_1, {n: (0::nat)}",
-                    "id": "4",
+                    "id": "8",
                     "prevs": [],
                     "rule": "apply_theorem_for",
                     "th": "⊢ (0::nat) + 0 = 0"
                 },
                 {
                     "args": "",
-                    "id": "5",
+                    "id": "9",
                     "prevs": [
-                        "3",
-                        "4"
+                        "7",
+                        "8"
                     ],
                     "rule": "combination",
                     "th": "⊢ plus ((0::nat) + 0) = plus 0"
                 },
                 {
                     "args": "(1::nat)",
-                    "id": "6",
+                    "id": "10",
                     "prevs": [],
                     "rule": "reflexive",
                     "th": "⊢ (1::nat) = 1"
                 },
                 {
                     "args": "",
-                    "id": "7",
+                    "id": "11",
                     "prevs": [
-                        "5",
-                        "6"
+                        "9",
+                        "10"
                     ],
                     "rule": "combination",
                     "th": "⊢ (0::nat) + 0 + 1 = 0 + 1"
                 },
                 {
                     "args": "",
-                    "id": "8",
+                    "id": "12",
                     "prevs": [
-                        "2",
-                        "7"
+                        "6",
+                        "11"
                     ],
                     "rule": "transitive",
                     "th": "⊢ bit1 0 = 0 + 1"
                 },
                 {
                     "args": "nat_plus_def_1, {n: (1::nat)}",
-                    "id": "9",
+                    "id": "13",
                     "prevs": [],
                     "rule": "apply_theorem_for",
                     "th": "⊢ (0::nat) + 1 = 1"
                 },
                 {
                     "args": "",
-                    "id": "10",
+                    "id": "14",
                     "prevs": [
-                        "8",
-                        "9"
+                        "12",
+                        "13"
                     ],
                     "rule": "transitive",
                     "th": "⊢ bit1 0 = 1"
                 },
                 {
                     "args": "",
-                    "id": "11",
+                    "id": "15",
                     "prevs": [
-                        "10"
+                        "5",
+                        "14"
                     ],
-                    "rule": "symmetric",
-                    "th": "⊢ 1 = bit1 0"
+                    "rule": "combination",
+                    "th": "⊢ (λ_taut_z. ¬(bit0 m = _taut_z)) (bit1 0) ⟷ (λ_taut_z. ¬(bit0 m = _taut_z)) 1"
                 },
                 {
                     "args": "",
-                    "id": "12",
+                    "id": "16",
                     "prevs": [
-                        "1",
-                        "11"
+                        "4",
+                        "15"
                     ],
-                    "rule": "transitive",
-                    "th": "bit0 m = 1 ⊢ bit0 m = bit1 0"
+                    "rule": "equal_elim",
+                    "th": "⊢ ¬(bit0 m = bit1 0) ⟷ ¬(bit0 m = 1)"
                 },
                 {
-                    "args": "negE, {A: bit0 m = bit1 0}",
-                    "id": "13",
-                    "prevs": [
-                        "0",
-                        "12"
-                    ],
+                    "args": "bit0_bit1_neq, {m: m, n: (0::nat)}",
+                    "id": "17",
+                    "prevs": [],
                     "rule": "apply_theorem_for",
-                    "th": "bit0 m = 1 ⊢ false"
+                    "th": "⊢ ¬(bit0 m = bit1 0)"
                 },
                 {
-                    "args": "bit0 m = 1",
-                    "id": "14",
+                    "args": "",
+                    "id": "18",
                     "prevs": [
-                        "13"
+                        "16",
+                        "17"
                     ],
-                    "rule": "implies_intr",
-                    "th": "⊢ bit0 m = 1 ⟶ false"
-                },
-                {
-                    "args": "negI, {A: bit0 m = 1}",
-                    "id": "15",
-                    "prevs": [
-                        "14"
-                    ],
-                    "rule": "apply_theorem_for",
+                    "rule": "equal_elim",
                     "th": "⊢ ¬(bit0 m = 1)"
                 }
             ],
@@ -8343,133 +8590,377 @@
             "num_gaps": 0,
             "proof": [
                 {
-                    "args": "¬(m = 0)",
+                    "args": "classical, {A: ¬(m = 0) ⟶ ¬(bit1 m = 1)}",
                     "id": "0",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ (¬(m = 0) ⟶ ¬(bit1 m = 1)) ∨ ¬(¬(m = 0) ⟶ ¬(bit1 m = 1))"
+                },
+                {
+                    "args": "¬(m = 0) ⟶ ¬(bit1 m = 1)",
+                    "id": "1",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "¬(m = 0) ⟶ ¬(bit1 m = 1) ⊢ ¬(m = 0) ⟶ ¬(bit1 m = 1)"
+                },
+                {
+                    "args": "¬(m = 0) ⟶ ¬(bit1 m = 1)",
+                    "id": "2",
+                    "prevs": [
+                        "1"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ (¬(m = 0) ⟶ ¬(bit1 m = 1)) ⟶ ¬(m = 0) ⟶ ¬(bit1 m = 1)"
+                },
+                {
+                    "args": "classical, {A: bit1 m = 1}",
+                    "id": "3",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ bit1 m = 1 ∨ ¬(bit1 m = 1)"
+                },
+                {
+                    "args": "classical, {A: m + m = 0}",
+                    "id": "4",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ m + m = 0 ∨ ¬(m + m = 0)"
+                },
+                {
+                    "args": "classical, {A: ¬(m = 0)}",
+                    "id": "5",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ ¬(m = 0) ∨ ¬¬(m = 0)"
+                },
+                {
+                    "args": "¬(m = 0)",
+                    "id": "6",
                     "prevs": [],
                     "rule": "assume",
                     "th": "¬(m = 0) ⊢ ¬(m = 0)"
                 },
                 {
+                    "args": "¬(m = 0)",
+                    "id": "7",
+                    "prevs": [
+                        "6"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ ¬(m = 0) ⟶ ¬(m = 0)"
+                },
+                {
+                    "args": "¬(¬(m = 0) ⟶ ¬(bit1 m = 1))",
+                    "id": "8",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "¬(¬(m = 0) ⟶ ¬(bit1 m = 1)) ⊢ ¬(¬(m = 0) ⟶ ¬(bit1 m = 1))"
+                },
+                {
+                    "args": "¬¬(m = 0)",
+                    "id": "9",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "¬¬(m = 0) ⊢ ¬¬(m = 0)"
+                },
+                {
+                    "args": "negE",
+                    "id": "10",
+                    "prevs": [
+                        "9",
+                        "6"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬¬(m = 0), ¬(m = 0) ⊢ false"
+                },
+                {
+                    "args": "falseE, {A: ¬(bit1 m = 1)}",
+                    "id": "11",
+                    "prevs": [
+                        "10"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬¬(m = 0), ¬(m = 0) ⊢ ¬(bit1 m = 1)"
+                },
+                {
+                    "args": "¬(m = 0)",
+                    "id": "12",
+                    "prevs": [
+                        "11"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬¬(m = 0) ⊢ ¬(m = 0) ⟶ ¬(bit1 m = 1)"
+                },
+                {
+                    "args": "negE",
+                    "id": "13",
+                    "prevs": [
+                        "8",
+                        "12"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬(¬(m = 0) ⟶ ¬(bit1 m = 1)), ¬¬(m = 0) ⊢ false"
+                },
+                {
+                    "args": "falseE, {A: ¬(m = 0)}",
+                    "id": "14",
+                    "prevs": [
+                        "13"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(¬(m = 0) ⟶ ¬(bit1 m = 1)), ¬¬(m = 0) ⊢ ¬(m = 0)"
+                },
+                {
+                    "args": "¬¬(m = 0)",
+                    "id": "15",
+                    "prevs": [
+                        "14"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(¬(m = 0) ⟶ ¬(bit1 m = 1)) ⊢ ¬¬(m = 0) ⟶ ¬(m = 0)"
+                },
+                {
+                    "args": "disjE, {A: ¬(m = 0), B: ¬¬(m = 0), C: ¬(m = 0)}",
+                    "id": "16",
+                    "prevs": [
+                        "5",
+                        "7",
+                        "15"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(¬(m = 0) ⟶ ¬(bit1 m = 1)) ⊢ ¬(m = 0)"
+                },
+                {
+                    "args": "m + m = 0",
+                    "id": "17",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "m + m = 0 ⊢ m + m = 0"
+                },
+                {
+                    "args": "add_is_zero, {x: m, y: m}",
+                    "id": "18",
+                    "prevs": [
+                        "17"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "m + m = 0 ⊢ m = 0 ∧ m = 0"
+                },
+                {
+                    "args": "conjD1",
+                    "id": "19",
+                    "prevs": [
+                        "18"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "m + m = 0 ⊢ m = 0"
+                },
+                {
+                    "args": "negE",
+                    "id": "20",
+                    "prevs": [
+                        "16",
+                        "19"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬(¬(m = 0) ⟶ ¬(bit1 m = 1)), m + m = 0 ⊢ false"
+                },
+                {
+                    "args": "m + m = 0",
+                    "id": "21",
+                    "prevs": [
+                        "20"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(¬(m = 0) ⟶ ¬(bit1 m = 1)) ⊢ m + m = 0 ⟶ false"
+                },
+                {
+                    "args": "¬(m + m = 0)",
+                    "id": "22",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "¬(m + m = 0) ⊢ ¬(m + m = 0)"
+                },
+                {
                     "args": "bit1_def, {n: m}",
-                    "id": "1",
+                    "id": "23",
                     "prevs": [],
                     "rule": "apply_theorem_for",
                     "th": "⊢ bit1 m = m + m + 1"
                 },
                 {
                     "args": "",
-                    "id": "2",
+                    "id": "24",
                     "prevs": [
-                        "1"
+                        "23"
                     ],
                     "rule": "symmetric",
                     "th": "⊢ m + m + 1 = bit1 m"
                 },
                 {
                     "args": "bit1 m = 1",
-                    "id": "3",
+                    "id": "25",
                     "prevs": [],
                     "rule": "assume",
                     "th": "bit1 m = 1 ⊢ bit1 m = 1"
                 },
                 {
                     "args": "",
-                    "id": "4",
+                    "id": "26",
                     "prevs": [
-                        "2",
-                        "3"
+                        "24",
+                        "25"
                     ],
                     "rule": "transitive",
                     "th": "bit1 m = 1 ⊢ m + m + 1 = 1"
                 },
                 {
                     "args": "nat_plus_def_1, {n: (1::nat)}",
-                    "id": "5",
+                    "id": "27",
                     "prevs": [],
                     "rule": "apply_theorem_for",
                     "th": "⊢ (0::nat) + 1 = 1"
                 },
                 {
                     "args": "",
-                    "id": "6",
+                    "id": "28",
                     "prevs": [
-                        "5"
+                        "27"
                     ],
                     "rule": "symmetric",
                     "th": "⊢ (1::nat) = 0 + 1"
                 },
                 {
                     "args": "",
-                    "id": "7",
+                    "id": "29",
                     "prevs": [
-                        "4",
-                        "6"
+                        "26",
+                        "28"
                     ],
                     "rule": "transitive",
                     "th": "bit1 m = 1 ⊢ m + m + 1 = 0 + 1"
                 },
                 {
                     "args": "add_cancel_right, {x: m + m, y: (0::nat), z: (1::nat)}",
-                    "id": "8",
+                    "id": "30",
                     "prevs": [
-                        "7"
+                        "29"
                     ],
                     "rule": "apply_theorem_for",
                     "th": "bit1 m = 1 ⊢ m + m = 0"
                 },
                 {
-                    "args": "add_is_zero, {x: m, y: m}",
-                    "id": "9",
+                    "args": "negE",
+                    "id": "31",
                     "prevs": [
-                        "8"
+                        "22",
+                        "30"
                     ],
-                    "rule": "apply_theorem_for",
-                    "th": "bit1 m = 1 ⊢ m = 0 ∧ m = 0"
+                    "rule": "apply_theorem",
+                    "th": "¬(m + m = 0), bit1 m = 1 ⊢ false"
                 },
                 {
-                    "args": "conjD1, {A: m = 0, B: m = 0}",
-                    "id": "10",
+                    "args": "¬(m + m = 0)",
+                    "id": "32",
                     "prevs": [
-                        "9"
+                        "31"
                     ],
-                    "rule": "apply_theorem_for",
-                    "th": "bit1 m = 1 ⊢ m = 0"
+                    "rule": "implies_intr",
+                    "th": "bit1 m = 1 ⊢ ¬(m + m = 0) ⟶ false"
                 },
                 {
-                    "args": "negE, {A: m = 0}",
-                    "id": "11",
+                    "args": "disjE, {A: m + m = 0, B: ¬(m + m = 0), C: false}",
+                    "id": "33",
                     "prevs": [
-                        "0",
-                        "10"
+                        "4",
+                        "21",
+                        "32"
                     ],
                     "rule": "apply_theorem_for",
-                    "th": "¬(m = 0), bit1 m = 1 ⊢ false"
+                    "th": "¬(¬(m = 0) ⟶ ¬(bit1 m = 1)), bit1 m = 1 ⊢ false"
                 },
                 {
                     "args": "bit1 m = 1",
-                    "id": "12",
+                    "id": "34",
                     "prevs": [
-                        "11"
+                        "33"
                     ],
                     "rule": "implies_intr",
-                    "th": "¬(m = 0) ⊢ bit1 m = 1 ⟶ false"
+                    "th": "¬(¬(m = 0) ⟶ ¬(bit1 m = 1)) ⊢ bit1 m = 1 ⟶ false"
                 },
                 {
-                    "args": "negI, {A: bit1 m = 1}",
-                    "id": "13",
-                    "prevs": [
-                        "12"
-                    ],
-                    "rule": "apply_theorem_for",
-                    "th": "¬(m = 0) ⊢ ¬(bit1 m = 1)"
+                    "args": "¬(bit1 m = 1)",
+                    "id": "35",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "¬(bit1 m = 1) ⊢ ¬(bit1 m = 1)"
                 },
                 {
                     "args": "¬(m = 0)",
-                    "id": "14",
+                    "id": "36",
                     "prevs": [
-                        "13"
+                        "35"
                     ],
                     "rule": "implies_intr",
+                    "th": "¬(bit1 m = 1) ⊢ ¬(m = 0) ⟶ ¬(bit1 m = 1)"
+                },
+                {
+                    "args": "negE",
+                    "id": "37",
+                    "prevs": [
+                        "8",
+                        "36"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬(¬(m = 0) ⟶ ¬(bit1 m = 1)), ¬(bit1 m = 1) ⊢ false"
+                },
+                {
+                    "args": "¬(bit1 m = 1)",
+                    "id": "38",
+                    "prevs": [
+                        "37"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(¬(m = 0) ⟶ ¬(bit1 m = 1)) ⊢ ¬(bit1 m = 1) ⟶ false"
+                },
+                {
+                    "args": "disjE, {A: bit1 m = 1, B: ¬(bit1 m = 1), C: false}",
+                    "id": "39",
+                    "prevs": [
+                        "3",
+                        "34",
+                        "38"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(¬(m = 0) ⟶ ¬(bit1 m = 1)) ⊢ false"
+                },
+                {
+                    "args": "falseE, {A: ¬(m = 0) ⟶ ¬(bit1 m = 1)}",
+                    "id": "40",
+                    "prevs": [
+                        "39"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(¬(m = 0) ⟶ ¬(bit1 m = 1)) ⊢ ¬(m = 0) ⟶ ¬(bit1 m = 1)"
+                },
+                {
+                    "args": "¬(¬(m = 0) ⟶ ¬(bit1 m = 1))",
+                    "id": "41",
+                    "prevs": [
+                        "40"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ ¬(¬(m = 0) ⟶ ¬(bit1 m = 1)) ⟶ ¬(m = 0) ⟶ ¬(bit1 m = 1)"
+                },
+                {
+                    "args": "disjE, {A: ¬(m = 0) ⟶ ¬(bit1 m = 1), B: ¬(¬(m = 0) ⟶ ¬(bit1 m = 1)), C: ¬(m = 0) ⟶ ¬(bit1 m = 1)}",
+                    "id": "42",
+                    "prevs": [
+                        "0",
+                        "2",
+                        "41"
+                    ],
+                    "rule": "apply_theorem_for",
                     "th": "⊢ ¬(m = 0) ⟶ ¬(bit1 m = 1)"
                 }
             ],
@@ -12386,632 +12877,1068 @@
             "num_gaps": 0,
             "proof": [
                 {
-                    "args": "less_exist, {m: m, n: n}",
+                    "args": "classical, {A: m < n ⟷ m ≤ n ∧ ¬(m = n)}",
                     "id": "0",
                     "prevs": [],
                     "rule": "apply_theorem_for",
-                    "th": "⊢ m < n ⟷ (∃d. n = m + Suc d)"
+                    "th": "⊢ (m < n ⟷ m ≤ n ∧ ¬(m = n)) ∨ ¬(m < n ⟷ m ≤ n ∧ ¬(m = n))"
+                },
+                {
+                    "args": "m < n ⟷ m ≤ n ∧ ¬(m = n)",
+                    "id": "1",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "m < n ⟷ m ≤ n ∧ ¬(m = n) ⊢ m < n ⟷ m ≤ n ∧ ¬(m = n)"
+                },
+                {
+                    "args": "m < n ⟷ m ≤ n ∧ ¬(m = n)",
+                    "id": "2",
+                    "prevs": [
+                        "1"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ m < n ⟷ m ≤ n ∧ ¬(m = n) ⟶ m < n ⟷ m ≤ n ∧ ¬(m = n)"
+                },
+                {
+                    "args": "classical, {A: m < n}",
+                    "id": "3",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ m < n ∨ ¬(m < n)"
+                },
+                {
+                    "args": "¬(m < n ⟷ m ≤ n ∧ ¬(m = n))",
+                    "id": "4",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "¬(m < n ⟷ m ≤ n ∧ ¬(m = n)) ⊢ ¬(m < n ⟷ m ≤ n ∧ ¬(m = n))"
+                },
+                {
+                    "args": "m ≤ n ∧ ¬(m = n)",
+                    "id": "5",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "m ≤ n ∧ ¬(m = n) ⊢ m ≤ n ∧ ¬(m = n)"
                 },
                 {
                     "args": "m < n",
-                    "id": "1",
+                    "id": "6",
+                    "prevs": [
+                        "5"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "m ≤ n ∧ ¬(m = n) ⊢ m < n ⟶ m ≤ n ∧ ¬(m = n)"
+                },
+                {
+                    "args": "m < n",
+                    "id": "7",
                     "prevs": [],
                     "rule": "assume",
                     "th": "m < n ⊢ m < n"
                 },
                 {
-                    "args": "",
-                    "id": "2",
-                    "prevs": [
-                        "0",
-                        "1"
-                    ],
-                    "rule": "equal_elim",
-                    "th": "m < n ⊢ ∃d. n = m + Suc d"
-                },
-                {
-                    "args": "lt_imp_le, {m: m, n: n}",
-                    "id": "3",
-                    "prevs": [
-                        "1"
-                    ],
-                    "rule": "apply_theorem_for",
-                    "th": "m < n ⊢ m ≤ n"
-                },
-                {
-                    "args": "nat_zero_Suc_neq, {n: (k::nat)}",
-                    "id": "4",
-                    "prevs": [],
-                    "rule": "apply_theorem_for",
-                    "th": "⊢ ¬(0 = Suc k)"
-                },
-                {
-                    "args": "eq_sym_eq, {'a: nat, x: Suc k, y: (0::nat)}",
-                    "id": "5",
-                    "prevs": [],
-                    "rule": "apply_theorem_for",
-                    "th": "⊢ Suc k = 0 ⟷ 0 = Suc k"
-                },
-                {
-                    "args": "Suc k = 0",
-                    "id": "6",
-                    "prevs": [],
-                    "rule": "assume",
-                    "th": "Suc k = 0 ⊢ Suc k = 0"
-                },
-                {
-                    "args": "",
-                    "id": "7",
-                    "prevs": [
-                        "5",
-                        "6"
-                    ],
-                    "rule": "equal_elim",
-                    "th": "Suc k = 0 ⊢ 0 = Suc k"
-                },
-                {
-                    "args": "Suc k = 0",
+                    "args": "m ≤ n ∧ ¬(m = n)",
                     "id": "8",
                     "prevs": [
                         "7"
                     ],
                     "rule": "implies_intr",
-                    "th": "⊢ Suc k = 0 ⟶ 0 = Suc k"
+                    "th": "m < n ⊢ m ≤ n ∧ ¬(m = n) ⟶ m < n"
+                },
+                {
+                    "args": "iffI",
+                    "id": "9",
+                    "prevs": [
+                        "6",
+                        "8"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "m ≤ n ∧ ¬(m = n), m < n ⊢ m < n ⟷ m ≤ n ∧ ¬(m = n)"
+                },
+                {
+                    "args": "negE",
+                    "id": "10",
+                    "prevs": [
+                        "4",
+                        "9"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬(m < n ⟷ m ≤ n ∧ ¬(m = n)), m ≤ n ∧ ¬(m = n), m < n ⊢ false"
+                },
+                {
+                    "args": "m ≤ n ∧ ¬(m = n)",
+                    "id": "11",
+                    "prevs": [
+                        "10"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(m < n ⟷ m ≤ n ∧ ¬(m = n)), m < n ⊢ m ≤ n ∧ ¬(m = n) ⟶ false"
+                },
+                {
+                    "args": "negI",
+                    "id": "12",
+                    "prevs": [
+                        "11"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬(m < n ⟷ m ≤ n ∧ ¬(m = n)), m < n ⊢ ¬(m ≤ n ∧ ¬(m = n))"
+                },
+                {
+                    "args": "less_exist, {m: m, n: n}",
+                    "id": "13",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ m < n ⟷ (∃d. n = m + Suc d)"
+                },
+                {
+                    "args": "",
+                    "id": "14",
+                    "prevs": [
+                        "13",
+                        "7"
+                    ],
+                    "rule": "equal_elim",
+                    "th": "m < n ⊢ ∃d. n = m + Suc d"
+                },
+                {
+                    "args": "classical, {A: m ≤ n ∧ ¬(m = n)}",
+                    "id": "15",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ m ≤ n ∧ ¬(m = n) ∨ ¬(m ≤ n ∧ ¬(m = n))"
+                },
+                {
+                    "args": "m ≤ n ∧ ¬(m = n)",
+                    "id": "16",
+                    "prevs": [
+                        "5"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ m ≤ n ∧ ¬(m = n) ⟶ m ≤ n ∧ ¬(m = n)"
+                },
+                {
+                    "args": "classical, {A: m = n}",
+                    "id": "17",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ m = n ∨ ¬(m = n)"
+                },
+                {
+                    "args": "classical, {A: m + Suc k = m}",
+                    "id": "18",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ m + Suc k = m ∨ ¬(m + Suc k = m)"
+                },
+                {
+                    "args": "nat_zero_Suc_neq, {n: (k::nat)}",
+                    "id": "19",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ ¬(0 = Suc k)"
                 },
                 {
                     "args": "eq_add_lcancel_0, {m: m, n: Suc k}",
-                    "id": "9",
+                    "id": "20",
                     "prevs": [],
                     "rule": "apply_theorem_for",
                     "th": "⊢ m + Suc k = m ⟷ Suc k = 0"
                 },
                 {
                     "args": "m + Suc k = m",
-                    "id": "10",
+                    "id": "21",
                     "prevs": [],
                     "rule": "assume",
                     "th": "m + Suc k = m ⊢ m + Suc k = m"
                 },
                 {
                     "args": "",
-                    "id": "11",
+                    "id": "22",
                     "prevs": [
-                        "9",
-                        "10"
+                        "20",
+                        "21"
                     ],
                     "rule": "equal_elim",
                     "th": "m + Suc k = m ⊢ Suc k = 0"
                 },
                 {
-                    "args": "m + Suc k = m",
-                    "id": "12",
-                    "prevs": [
-                        "11"
-                    ],
-                    "rule": "implies_intr",
-                    "th": "⊢ m + Suc k = m ⟶ Suc k = 0"
-                },
-                {
-                    "args": "eq_sym_eq, {'a: nat, x: m + Suc k, y: m}",
-                    "id": "13",
-                    "prevs": [],
-                    "rule": "apply_theorem_for",
-                    "th": "⊢ m + Suc k = m ⟷ m = m + Suc k"
-                },
-                {
                     "args": "",
-                    "id": "14",
+                    "id": "23",
                     "prevs": [
-                        "13"
+                        "22"
                     ],
                     "rule": "symmetric",
-                    "th": "⊢ m = m + Suc k ⟷ m + Suc k = m"
+                    "th": "m + Suc k = m ⊢ 0 = Suc k"
                 },
                 {
-                    "args": "m = m + Suc k",
-                    "id": "15",
-                    "prevs": [],
-                    "rule": "assume",
-                    "th": "m = m + Suc k ⊢ m = m + Suc k"
-                },
-                {
-                    "args": "",
-                    "id": "16",
+                    "args": "negE",
+                    "id": "24",
                     "prevs": [
-                        "14",
-                        "15"
+                        "19",
+                        "23"
                     ],
-                    "rule": "rewrite_fact_with_prev",
-                    "th": "m = m + Suc k ⊢ m + Suc k = m"
+                    "rule": "apply_theorem",
+                    "th": "m + Suc k = m ⊢ false"
                 },
                 {
-                    "args": "m = m + Suc k",
-                    "id": "17",
+                    "args": "m + Suc k = m",
+                    "id": "25",
                     "prevs": [
-                        "16"
+                        "24"
                     ],
                     "rule": "implies_intr",
-                    "th": "⊢ m = m + Suc k ⟶ m + Suc k = m"
+                    "th": "⊢ m + Suc k = m ⟶ false"
                 },
                 {
-                    "args": "m = n",
-                    "id": "18",
+                    "args": "¬(m + Suc k = m)",
+                    "id": "26",
                     "prevs": [],
                     "rule": "assume",
-                    "th": "m = n ⊢ m = n"
+                    "th": "¬(m + Suc k = m) ⊢ ¬(m + Suc k = m)"
                 },
                 {
                     "args": "n = m + Suc k",
-                    "id": "19",
+                    "id": "27",
                     "prevs": [],
                     "rule": "assume",
                     "th": "n = m + Suc k ⊢ n = m + Suc k"
                 },
                 {
                     "args": "",
-                    "id": "20",
+                    "id": "28",
                     "prevs": [
-                        "18",
-                        "19"
+                        "27"
                     ],
-                    "rule": "transitive",
-                    "th": "m = n, n = m + Suc k ⊢ m = m + Suc k"
-                },
-                {
-                    "args": "",
-                    "id": "21",
-                    "prevs": [
-                        "17",
-                        "20"
-                    ],
-                    "rule": "implies_elim",
-                    "th": "m = n, n = m + Suc k ⊢ m + Suc k = m"
-                },
-                {
-                    "args": "",
-                    "id": "22",
-                    "prevs": [
-                        "12",
-                        "21"
-                    ],
-                    "rule": "implies_elim",
-                    "th": "m = n, n = m + Suc k ⊢ Suc k = 0"
-                },
-                {
-                    "args": "",
-                    "id": "23",
-                    "prevs": [
-                        "8",
-                        "22"
-                    ],
-                    "rule": "implies_elim",
-                    "th": "m = n, n = m + Suc k ⊢ 0 = Suc k"
-                },
-                {
-                    "args": "negE, {A: 0 = Suc k}",
-                    "id": "24",
-                    "prevs": [
-                        "4",
-                        "23"
-                    ],
-                    "rule": "apply_theorem_for",
-                    "th": "m = n, n = m + Suc k ⊢ false"
+                    "rule": "symmetric",
+                    "th": "n = m + Suc k ⊢ m + Suc k = n"
                 },
                 {
                     "args": "m = n",
-                    "id": "25",
+                    "id": "29",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "m = n ⊢ m = n"
+                },
+                {
+                    "args": "",
+                    "id": "30",
                     "prevs": [
-                        "24"
+                        "29"
+                    ],
+                    "rule": "symmetric",
+                    "th": "m = n ⊢ n = m"
+                },
+                {
+                    "args": "",
+                    "id": "31",
+                    "prevs": [
+                        "28",
+                        "30"
+                    ],
+                    "rule": "transitive",
+                    "th": "n = m + Suc k, m = n ⊢ m + Suc k = m"
+                },
+                {
+                    "args": "negE",
+                    "id": "32",
+                    "prevs": [
+                        "26",
+                        "31"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬(m + Suc k = m), n = m + Suc k, m = n ⊢ false"
+                },
+                {
+                    "args": "¬(m + Suc k = m)",
+                    "id": "33",
+                    "prevs": [
+                        "32"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "n = m + Suc k, m = n ⊢ ¬(m + Suc k = m) ⟶ false"
+                },
+                {
+                    "args": "disjE, {A: m + Suc k = m, B: ¬(m + Suc k = m), C: false}",
+                    "id": "34",
+                    "prevs": [
+                        "18",
+                        "25",
+                        "33"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "n = m + Suc k, m = n ⊢ false"
+                },
+                {
+                    "args": "m = n",
+                    "id": "35",
+                    "prevs": [
+                        "34"
                     ],
                     "rule": "implies_intr",
                     "th": "n = m + Suc k ⊢ m = n ⟶ false"
                 },
                 {
-                    "args": "negI, {A: m = n}",
-                    "id": "26",
-                    "prevs": [
-                        "25"
-                    ],
+                    "args": "classical, {A: m ≤ n}",
+                    "id": "36",
+                    "prevs": [],
                     "rule": "apply_theorem_for",
-                    "th": "n = m + Suc k ⊢ ¬(m = n)"
+                    "th": "⊢ m ≤ n ∨ ¬(m ≤ n)"
                 },
                 {
-                    "args": "conjI, {A: m ≤ n, B: ¬(m = n)}",
-                    "id": "27",
+                    "args": "¬(m ≤ n ∧ ¬(m = n))",
+                    "id": "37",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "¬(m ≤ n ∧ ¬(m = n)) ⊢ ¬(m ≤ n ∧ ¬(m = n))"
+                },
+                {
+                    "args": "m ≤ n",
+                    "id": "38",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "m ≤ n ⊢ m ≤ n"
+                },
+                {
+                    "args": "¬(m = n)",
+                    "id": "39",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "¬(m = n) ⊢ ¬(m = n)"
+                },
+                {
+                    "args": "conjI",
+                    "id": "40",
                     "prevs": [
-                        "3",
-                        "26"
+                        "38",
+                        "39"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "m ≤ n, ¬(m = n) ⊢ m ≤ n ∧ ¬(m = n)"
+                },
+                {
+                    "args": "negE",
+                    "id": "41",
+                    "prevs": [
+                        "37",
+                        "40"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬(m ≤ n ∧ ¬(m = n)), m ≤ n, ¬(m = n) ⊢ false"
+                },
+                {
+                    "args": "m ≤ n",
+                    "id": "42",
+                    "prevs": [
+                        "41"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(m ≤ n ∧ ¬(m = n)), ¬(m = n) ⊢ m ≤ n ⟶ false"
+                },
+                {
+                    "args": "¬(m ≤ n)",
+                    "id": "43",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "¬(m ≤ n) ⊢ ¬(m ≤ n)"
+                },
+                {
+                    "args": "lt_imp_le, {m: m, n: n}",
+                    "id": "44",
+                    "prevs": [
+                        "7"
                     ],
                     "rule": "apply_theorem_for",
-                    "th": "m < n, n = m + Suc k ⊢ m ≤ n ∧ ¬(m = n)"
+                    "th": "m < n ⊢ m ≤ n"
+                },
+                {
+                    "args": "negE",
+                    "id": "45",
+                    "prevs": [
+                        "43",
+                        "44"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬(m ≤ n), m < n ⊢ false"
+                },
+                {
+                    "args": "¬(m ≤ n)",
+                    "id": "46",
+                    "prevs": [
+                        "45"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "m < n ⊢ ¬(m ≤ n) ⟶ false"
+                },
+                {
+                    "args": "disjE, {A: m ≤ n, B: ¬(m ≤ n), C: false}",
+                    "id": "47",
+                    "prevs": [
+                        "36",
+                        "42",
+                        "46"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(m ≤ n ∧ ¬(m = n)), ¬(m = n), m < n ⊢ false"
+                },
+                {
+                    "args": "¬(m = n)",
+                    "id": "48",
+                    "prevs": [
+                        "47"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(m ≤ n ∧ ¬(m = n)), m < n ⊢ ¬(m = n) ⟶ false"
+                },
+                {
+                    "args": "disjE, {A: m = n, B: ¬(m = n), C: false}",
+                    "id": "49",
+                    "prevs": [
+                        "17",
+                        "35",
+                        "48"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "n = m + Suc k, ¬(m ≤ n ∧ ¬(m = n)), m < n ⊢ false"
+                },
+                {
+                    "args": "falseE, {A: m ≤ n ∧ ¬(m = n)}",
+                    "id": "50",
+                    "prevs": [
+                        "49"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "n = m + Suc k, ¬(m ≤ n ∧ ¬(m = n)), m < n ⊢ m ≤ n ∧ ¬(m = n)"
+                },
+                {
+                    "args": "¬(m ≤ n ∧ ¬(m = n))",
+                    "id": "51",
+                    "prevs": [
+                        "50"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "n = m + Suc k, m < n ⊢ ¬(m ≤ n ∧ ¬(m = n)) ⟶ m ≤ n ∧ ¬(m = n)"
+                },
+                {
+                    "args": "disjE, {A: m ≤ n ∧ ¬(m = n), B: ¬(m ≤ n ∧ ¬(m = n)), C: m ≤ n ∧ ¬(m = n)}",
+                    "id": "52",
+                    "prevs": [
+                        "15",
+                        "16",
+                        "51"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "n = m + Suc k, m < n ⊢ m ≤ n ∧ ¬(m = n)"
                 },
                 {
                     "args": "n = m + Suc k",
-                    "id": "28",
+                    "id": "53",
                     "prevs": [
-                        "27"
+                        "52"
                     ],
                     "rule": "implies_intr",
                     "th": "m < n ⊢ n = m + Suc k ⟶ m ≤ n ∧ ¬(m = n)"
                 },
                 {
                     "args": "(k::nat)",
-                    "id": "29",
+                    "id": "54",
                     "prevs": [
-                        "28"
+                        "53"
                     ],
                     "rule": "forall_intr",
                     "th": "m < n ⊢ ∀k. n = m + Suc k ⟶ m ≤ n ∧ ¬(m = n)"
                 },
                 {
                     "args": "exE",
-                    "id": "30",
+                    "id": "55",
                     "prevs": [
-                        "2",
-                        "29"
+                        "14",
+                        "54"
                     ],
                     "rule": "apply_theorem",
                     "th": "m < n ⊢ m ≤ n ∧ ¬(m = n)"
                 },
                 {
-                    "args": "m < n",
-                    "id": "31",
+                    "args": "negE",
+                    "id": "56",
                     "prevs": [
-                        "30"
+                        "12",
+                        "55"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬(m < n ⟷ m ≤ n ∧ ¬(m = n)), m < n ⊢ false"
+                },
+                {
+                    "args": "m < n",
+                    "id": "57",
+                    "prevs": [
+                        "56"
                     ],
                     "rule": "implies_intr",
-                    "th": "⊢ m < n ⟶ m ≤ n ∧ ¬(m = n)"
+                    "th": "¬(m < n ⟷ m ≤ n ∧ ¬(m = n)) ⊢ m < n ⟶ false"
+                },
+                {
+                    "args": "¬(m < n)",
+                    "id": "58",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "¬(m < n) ⊢ ¬(m < n)"
                 },
                 {
                     "args": "less_eq_exist, {m: m, n: n}",
-                    "id": "32",
+                    "id": "59",
                     "prevs": [],
                     "rule": "apply_theorem_for",
                     "th": "⊢ m ≤ n ⟷ (∃p. n = m + p)"
                 },
                 {
-                    "args": "m ≤ n ∧ ¬(m = n)",
-                    "id": "33",
-                    "prevs": [],
-                    "rule": "assume",
-                    "th": "m ≤ n ∧ ¬(m = n) ⊢ m ≤ n ∧ ¬(m = n)"
-                },
-                {
-                    "args": "conjD1, {A: m ≤ n, B: ¬(m = n)}",
-                    "id": "34",
+                    "args": "conjD1",
+                    "id": "60",
                     "prevs": [
-                        "33"
+                        "5"
                     ],
-                    "rule": "apply_theorem_for",
+                    "rule": "apply_theorem",
                     "th": "m ≤ n ∧ ¬(m = n) ⊢ m ≤ n"
                 },
                 {
                     "args": "",
-                    "id": "35",
+                    "id": "61",
                     "prevs": [
-                        "32",
-                        "34"
+                        "59",
+                        "60"
                     ],
                     "rule": "equal_elim",
                     "th": "m ≤ n ∧ ¬(m = n) ⊢ ∃p. n = m + p"
                 },
                 {
-                    "args": "conjD2, {A: m ≤ n, B: ¬(m = n)}",
-                    "id": "36",
+                    "args": "conjD2",
+                    "id": "62",
                     "prevs": [
-                        "33"
+                        "5"
                     ],
-                    "rule": "apply_theorem_for",
+                    "rule": "apply_theorem",
                     "th": "m ≤ n ∧ ¬(m = n) ⊢ ¬(m = n)"
                 },
                 {
                     "args": "add_0_right, {x: m}",
-                    "id": "37",
+                    "id": "63",
                     "prevs": [],
                     "rule": "apply_theorem_for",
                     "th": "⊢ m + 0 = m"
                 },
                 {
                     "args": "",
-                    "id": "38",
+                    "id": "64",
                     "prevs": [
-                        "37"
+                        "63"
                     ],
                     "rule": "symmetric",
                     "th": "⊢ m = m + 0"
                 },
                 {
                     "args": "plus m",
-                    "id": "39",
+                    "id": "65",
                     "prevs": [],
                     "rule": "reflexive",
                     "th": "⊢ plus m = plus m"
                 },
                 {
                     "args": "(q::nat) = 0",
-                    "id": "40",
+                    "id": "66",
                     "prevs": [],
                     "rule": "assume",
                     "th": "(q::nat) = 0 ⊢ (q::nat) = 0"
                 },
                 {
                     "args": "",
-                    "id": "41",
+                    "id": "67",
                     "prevs": [
-                        "39",
-                        "40"
+                        "65",
+                        "66"
                     ],
                     "rule": "combination",
                     "th": "(q::nat) = 0 ⊢ m + q = m + 0"
                 },
                 {
                     "args": "",
-                    "id": "42",
+                    "id": "68",
                     "prevs": [
-                        "41"
+                        "67"
                     ],
                     "rule": "symmetric",
                     "th": "(q::nat) = 0 ⊢ m + 0 = m + q"
                 },
                 {
                     "args": "",
-                    "id": "43",
+                    "id": "69",
                     "prevs": [
-                        "38",
-                        "42"
+                        "64",
+                        "68"
                     ],
                     "rule": "transitive",
                     "th": "(q::nat) = 0 ⊢ m = m + q"
                 },
                 {
                     "args": "n = m + q",
-                    "id": "44",
+                    "id": "70",
                     "prevs": [],
                     "rule": "assume",
                     "th": "n = m + q ⊢ n = m + q"
                 },
                 {
                     "args": "",
-                    "id": "45",
+                    "id": "71",
                     "prevs": [
-                        "44"
+                        "70"
                     ],
                     "rule": "symmetric",
                     "th": "n = m + q ⊢ m + q = n"
                 },
                 {
                     "args": "",
-                    "id": "46",
+                    "id": "72",
                     "prevs": [
-                        "43",
-                        "45"
+                        "69",
+                        "71"
                     ],
                     "rule": "transitive",
                     "th": "(q::nat) = 0, n = m + q ⊢ m = n"
                 },
                 {
-                    "args": "negE, {A: m = n}",
-                    "id": "47",
+                    "args": "negE",
+                    "id": "73",
                     "prevs": [
-                        "36",
-                        "46"
+                        "62",
+                        "72"
                     ],
-                    "rule": "apply_theorem_for",
+                    "rule": "apply_theorem",
                     "th": "m ≤ n ∧ ¬(m = n), (q::nat) = 0, n = m + q ⊢ false"
                 },
                 {
                     "args": "falseE, {A: m < n}",
-                    "id": "48",
+                    "id": "74",
                     "prevs": [
-                        "47"
+                        "73"
                     ],
                     "rule": "apply_theorem_for",
                     "th": "m ≤ n ∧ ¬(m = n), (q::nat) = 0, n = m + q ⊢ m < n"
                 },
                 {
                     "args": "(q::nat) = 0",
-                    "id": "49",
+                    "id": "75",
                     "prevs": [
-                        "48"
+                        "74"
                     ],
                     "rule": "implies_intr",
                     "th": "m ≤ n ∧ ¬(m = n), n = m + q ⊢ (q::nat) = 0 ⟶ m < n"
                 },
                 {
                     "args": "less_exist, {m: (0::nat), n: (q::nat)}",
-                    "id": "50",
+                    "id": "76",
                     "prevs": [],
                     "rule": "apply_theorem_for",
                     "th": "⊢ 0 < q ⟷ (∃d. q = 0 + Suc d)"
                 },
                 {
                     "args": "¬((q::nat) = 0)",
-                    "id": "51",
+                    "id": "77",
                     "prevs": [],
                     "rule": "assume",
                     "th": "¬((q::nat) = 0) ⊢ ¬((q::nat) = 0)"
                 },
                 {
                     "args": "le_1_1, {n: (q::nat)}",
-                    "id": "52",
+                    "id": "78",
                     "prevs": [
-                        "51"
+                        "77"
                     ],
                     "rule": "apply_theorem_for",
                     "th": "¬((q::nat) = 0) ⊢ (0::nat) < q"
                 },
                 {
                     "args": "",
-                    "id": "53",
+                    "id": "79",
                     "prevs": [
-                        "50",
-                        "52"
+                        "76",
+                        "78"
                     ],
                     "rule": "equal_elim",
                     "th": "¬((q::nat) = 0) ⊢ ∃d. q = 0 + Suc d"
                 },
                 {
                     "args": "",
-                    "id": "54",
+                    "id": "80",
                     "prevs": [
-                        "0"
+                        "13"
                     ],
                     "rule": "symmetric",
                     "th": "⊢ (∃d. n = m + Suc d) ⟷ m < n"
                 },
                 {
                     "args": "q = 0 + Suc j",
-                    "id": "55",
+                    "id": "81",
                     "prevs": [],
                     "rule": "assume",
                     "th": "q = 0 + Suc j ⊢ q = 0 + Suc j"
                 },
                 {
                     "args": "",
-                    "id": "56",
+                    "id": "82",
                     "prevs": [
-                        "39",
-                        "55"
+                        "65",
+                        "81"
                     ],
                     "rule": "combination",
                     "th": "q = 0 + Suc j ⊢ m + q = m + (0 + Suc j)"
                 },
                 {
                     "args": "",
-                    "id": "57",
+                    "id": "83",
                     "prevs": [
-                        "44",
-                        "56"
+                        "70",
+                        "82"
                     ],
                     "rule": "transitive",
                     "th": "n = m + q, q = 0 + Suc j ⊢ n = m + (0 + Suc j)"
                 },
                 {
                     "args": "m + (0 + Suc j) = m + Suc j",
-                    "id": "58",
+                    "id": "84",
                     "prevs": [],
                     "rule": "nat_norm",
                     "th": "⊢ m + (0 + Suc j) = m + Suc j"
                 },
                 {
                     "args": "",
-                    "id": "59",
+                    "id": "85",
                     "prevs": [
-                        "57",
-                        "58"
+                        "83",
+                        "84"
                     ],
                     "rule": "transitive",
                     "th": "n = m + q, q = 0 + Suc j ⊢ n = m + Suc j"
                 },
                 {
                     "args": "exI, {'a: nat, P: λa1. n = m + Suc a1, a: (j::nat)}",
-                    "id": "60",
+                    "id": "86",
                     "prevs": [
-                        "59"
+                        "85"
                     ],
                     "rule": "apply_theorem_for",
                     "th": "n = m + q, q = 0 + Suc j ⊢ ∃d. n = m + Suc d"
                 },
                 {
                     "args": "",
-                    "id": "61",
+                    "id": "87",
                     "prevs": [
-                        "54",
-                        "60"
+                        "80",
+                        "86"
                     ],
                     "rule": "rewrite_fact_with_prev",
                     "th": "n = m + q, q = 0 + Suc j ⊢ m < n"
                 },
                 {
                     "args": "q = 0 + Suc j",
-                    "id": "62",
+                    "id": "88",
                     "prevs": [
-                        "61"
+                        "87"
                     ],
                     "rule": "implies_intr",
                     "th": "n = m + q ⊢ q = 0 + Suc j ⟶ m < n"
                 },
                 {
                     "args": "(j::nat)",
-                    "id": "63",
+                    "id": "89",
                     "prevs": [
-                        "62"
+                        "88"
                     ],
                     "rule": "forall_intr",
                     "th": "n = m + q ⊢ ∀j. q = 0 + Suc j ⟶ m < n"
                 },
                 {
                     "args": "exE",
-                    "id": "64",
+                    "id": "90",
                     "prevs": [
-                        "53",
-                        "63"
+                        "79",
+                        "89"
                     ],
                     "rule": "apply_theorem",
                     "th": "¬((q::nat) = 0), n = m + q ⊢ m < n"
                 },
                 {
                     "args": "¬((q::nat) = 0)",
-                    "id": "65",
+                    "id": "91",
                     "prevs": [
-                        "64"
+                        "90"
                     ],
                     "rule": "implies_intr",
                     "th": "n = m + q ⊢ ¬((q::nat) = 0) ⟶ m < n"
                 },
                 {
                     "args": "classical_cases",
-                    "id": "66",
+                    "id": "92",
                     "prevs": [
-                        "49",
-                        "65"
+                        "75",
+                        "91"
                     ],
                     "rule": "apply_theorem",
                     "th": "m ≤ n ∧ ¬(m = n), n = m + q ⊢ m < n"
                 },
                 {
                     "args": "n = m + q",
-                    "id": "67",
+                    "id": "93",
                     "prevs": [
-                        "66"
+                        "92"
                     ],
                     "rule": "implies_intr",
                     "th": "m ≤ n ∧ ¬(m = n) ⊢ n = m + q ⟶ m < n"
                 },
                 {
                     "args": "(q::nat)",
-                    "id": "68",
+                    "id": "94",
                     "prevs": [
-                        "67"
+                        "93"
                     ],
                     "rule": "forall_intr",
                     "th": "m ≤ n ∧ ¬(m = n) ⊢ ∀q. n = m + q ⟶ m < n"
                 },
                 {
                     "args": "exE",
-                    "id": "69",
+                    "id": "95",
                     "prevs": [
-                        "35",
-                        "68"
+                        "61",
+                        "94"
                     ],
                     "rule": "apply_theorem",
                     "th": "m ≤ n ∧ ¬(m = n) ⊢ m < n"
                 },
                 {
-                    "args": "m ≤ n ∧ ¬(m = n)",
-                    "id": "70",
+                    "args": "negE",
+                    "id": "96",
                     "prevs": [
-                        "69"
+                        "58",
+                        "95"
                     ],
-                    "rule": "implies_intr",
-                    "th": "⊢ m ≤ n ∧ ¬(m = n) ⟶ m < n"
+                    "rule": "apply_theorem",
+                    "th": "¬(m < n), m ≤ n ∧ ¬(m = n) ⊢ false"
                 },
                 {
-                    "args": "iffI, {A: m < n, B: m ≤ n ∧ ¬(m = n)}",
-                    "id": "71",
+                    "args": "m ≤ n ∧ ¬(m = n)",
+                    "id": "97",
                     "prevs": [
-                        "31",
-                        "70"
+                        "96"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(m < n) ⊢ m ≤ n ∧ ¬(m = n) ⟶ false"
+                },
+                {
+                    "args": "negE",
+                    "id": "98",
+                    "prevs": [
+                        "58",
+                        "7"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬(m < n), m < n ⊢ false"
+                },
+                {
+                    "args": "m < n",
+                    "id": "99",
+                    "prevs": [
+                        "98"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(m < n) ⊢ m < n ⟶ false"
+                },
+                {
+                    "args": "falseE, {A: m ≤ n ∧ ¬(m = n)}",
+                    "id": "100",
+                    "prevs": [
+                        "98"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(m < n), m < n ⊢ m ≤ n ∧ ¬(m = n)"
+                },
+                {
+                    "args": "m < n",
+                    "id": "101",
+                    "prevs": [
+                        "100"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(m < n) ⊢ m < n ⟶ m ≤ n ∧ ¬(m = n)"
+                },
+                {
+                    "args": "negE",
+                    "id": "102",
+                    "prevs": [
+                        "37",
+                        "5"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬(m ≤ n ∧ ¬(m = n)), m ≤ n ∧ ¬(m = n) ⊢ false"
+                },
+                {
+                    "args": "falseE, {A: m < n}",
+                    "id": "103",
+                    "prevs": [
+                        "102"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(m ≤ n ∧ ¬(m = n)), m ≤ n ∧ ¬(m = n) ⊢ m < n"
+                },
+                {
+                    "args": "m ≤ n ∧ ¬(m = n)",
+                    "id": "104",
+                    "prevs": [
+                        "103"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(m ≤ n ∧ ¬(m = n)) ⊢ m ≤ n ∧ ¬(m = n) ⟶ m < n"
+                },
+                {
+                    "args": "iffI",
+                    "id": "105",
+                    "prevs": [
+                        "101",
+                        "104"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬(m < n), ¬(m ≤ n ∧ ¬(m = n)) ⊢ m < n ⟷ m ≤ n ∧ ¬(m = n)"
+                },
+                {
+                    "args": "negE",
+                    "id": "106",
+                    "prevs": [
+                        "4",
+                        "105"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬(m < n ⟷ m ≤ n ∧ ¬(m = n)), ¬(m < n), ¬(m ≤ n ∧ ¬(m = n)) ⊢ false"
+                },
+                {
+                    "args": "falseE, {A: m ≤ n ∧ ¬(m = n)}",
+                    "id": "107",
+                    "prevs": [
+                        "106"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(m < n ⟷ m ≤ n ∧ ¬(m = n)), ¬(m < n), ¬(m ≤ n ∧ ¬(m = n)) ⊢ m ≤ n ∧ ¬(m = n)"
+                },
+                {
+                    "args": "¬(m ≤ n ∧ ¬(m = n))",
+                    "id": "108",
+                    "prevs": [
+                        "107"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(m < n ⟷ m ≤ n ∧ ¬(m = n)), ¬(m < n) ⊢ ¬(m ≤ n ∧ ¬(m = n)) ⟶ m ≤ n ∧ ¬(m = n)"
+                },
+                {
+                    "args": "disjE, {A: m ≤ n ∧ ¬(m = n), B: ¬(m ≤ n ∧ ¬(m = n)), C: m ≤ n ∧ ¬(m = n)}",
+                    "id": "109",
+                    "prevs": [
+                        "15",
+                        "16",
+                        "108"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(m < n ⟷ m ≤ n ∧ ¬(m = n)), ¬(m < n) ⊢ m ≤ n ∧ ¬(m = n)"
+                },
+                {
+                    "args": "negE",
+                    "id": "110",
+                    "prevs": [
+                        "37",
+                        "109"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬(m ≤ n ∧ ¬(m = n)), ¬(m < n ⟷ m ≤ n ∧ ¬(m = n)), ¬(m < n) ⊢ false"
+                },
+                {
+                    "args": "¬(m < n)",
+                    "id": "111",
+                    "prevs": [
+                        "110"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(m ≤ n ∧ ¬(m = n)), ¬(m < n ⟷ m ≤ n ∧ ¬(m = n)) ⊢ ¬(m < n) ⟶ false"
+                },
+                {
+                    "args": "disjE, {A: m < n, B: ¬(m < n), C: false}",
+                    "id": "112",
+                    "prevs": [
+                        "3",
+                        "99",
+                        "111"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(m < n), ¬(m ≤ n ∧ ¬(m = n)), ¬(m < n ⟷ m ≤ n ∧ ¬(m = n)) ⊢ false"
+                },
+                {
+                    "args": "¬(m ≤ n ∧ ¬(m = n))",
+                    "id": "113",
+                    "prevs": [
+                        "112"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(m < n), ¬(m < n ⟷ m ≤ n ∧ ¬(m = n)) ⊢ ¬(m ≤ n ∧ ¬(m = n)) ⟶ false"
+                },
+                {
+                    "args": "disjE, {A: m ≤ n ∧ ¬(m = n), B: ¬(m ≤ n ∧ ¬(m = n)), C: false}",
+                    "id": "114",
+                    "prevs": [
+                        "15",
+                        "97",
+                        "113"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(m < n), ¬(m < n ⟷ m ≤ n ∧ ¬(m = n)) ⊢ false"
+                },
+                {
+                    "args": "¬(m < n)",
+                    "id": "115",
+                    "prevs": [
+                        "114"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(m < n ⟷ m ≤ n ∧ ¬(m = n)) ⊢ ¬(m < n) ⟶ false"
+                },
+                {
+                    "args": "disjE, {A: m < n, B: ¬(m < n), C: false}",
+                    "id": "116",
+                    "prevs": [
+                        "3",
+                        "57",
+                        "115"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(m < n ⟷ m ≤ n ∧ ¬(m = n)) ⊢ false"
+                },
+                {
+                    "args": "falseE, {A: m < n ⟷ m ≤ n ∧ ¬(m = n)}",
+                    "id": "117",
+                    "prevs": [
+                        "116"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(m < n ⟷ m ≤ n ∧ ¬(m = n)) ⊢ m < n ⟷ m ≤ n ∧ ¬(m = n)"
+                },
+                {
+                    "args": "¬(m < n ⟷ m ≤ n ∧ ¬(m = n))",
+                    "id": "118",
+                    "prevs": [
+                        "117"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ ¬(m < n ⟷ m ≤ n ∧ ¬(m = n)) ⟶ m < n ⟷ m ≤ n ∧ ¬(m = n)"
+                },
+                {
+                    "args": "disjE, {A: m < n ⟷ m ≤ n ∧ ¬(m = n), B: ¬(m < n ⟷ m ≤ n ∧ ¬(m = n)), C: m < n ⟷ m ≤ n ∧ ¬(m = n)}",
+                    "id": "119",
+                    "prevs": [
+                        "0",
+                        "2",
+                        "118"
                     ],
                     "rule": "apply_theorem_for",
                     "th": "⊢ m < n ⟷ m ≤ n ∧ ¬(m = n)"
@@ -15290,125 +16217,775 @@
             "num_gaps": 0,
             "proof": [
                 {
-                    "args": "less_lesseq, {m: m, n: n}",
+                    "args": "classical, {A: ¬(m < n ∧ n < m)}",
                     "id": "0",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ ¬(m < n ∧ n < m) ∨ ¬¬(m < n ∧ n < m)"
+                },
+                {
+                    "args": "¬(m < n ∧ n < m)",
+                    "id": "1",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "¬(m < n ∧ n < m) ⊢ ¬(m < n ∧ n < m)"
+                },
+                {
+                    "args": "¬(m < n ∧ n < m)",
+                    "id": "2",
+                    "prevs": [
+                        "1"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ ¬(m < n ∧ n < m) ⟶ ¬(m < n ∧ n < m)"
+                },
+                {
+                    "args": "classical, {A: m ≤ m ∧ m ≤ m}",
+                    "id": "3",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ m ≤ m ∧ m ≤ m ∨ ¬(m ≤ m ∧ m ≤ m)"
+                },
+                {
+                    "args": "classical, {A: m ≤ n ∧ n ≤ m}",
+                    "id": "4",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ m ≤ n ∧ n ≤ m ∨ ¬(m ≤ n ∧ n ≤ m)"
+                },
+                {
+                    "args": "classical, {A: n ≤ n ∧ n ≤ n}",
+                    "id": "5",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ n ≤ n ∧ n ≤ n ∨ ¬(n ≤ n ∧ n ≤ n)"
+                },
+                {
+                    "args": "classical, {A: m < n}",
+                    "id": "6",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ m < n ∨ ¬(m < n)"
+                },
+                {
+                    "args": "less_lesseq, {m: m, n: n}",
+                    "id": "7",
                     "prevs": [],
                     "rule": "apply_theorem_for",
                     "th": "⊢ m < n ⟷ m ≤ n ∧ ¬(m = n)"
                 },
                 {
-                    "args": "m < n ∧ n < m",
-                    "id": "1",
+                    "args": "m < n",
+                    "id": "8",
                     "prevs": [],
                     "rule": "assume",
-                    "th": "m < n ∧ n < m ⊢ m < n ∧ n < m"
+                    "th": "m < n ⊢ m < n"
                 },
                 {
-                    "args": "conjD1, {A: m < n, B: n < m}",
-                    "id": "2",
+                    "args": "",
+                    "id": "9",
                     "prevs": [
-                        "1"
+                        "7",
+                        "8"
                     ],
-                    "rule": "apply_theorem_for",
-                    "th": "m < n ∧ n < m ⊢ m < n"
+                    "rule": "equal_elim",
+                    "th": "m < n ⊢ m ≤ n ∧ ¬(m = n)"
                 },
                 {
-                    "args": "eq_implies1, {A: m < n, B: m ≤ n ∧ ¬(m = n)}",
-                    "id": "3",
+                    "args": "conjD2",
+                    "id": "10",
                     "prevs": [
-                        "0",
-                        "2"
+                        "9"
                     ],
-                    "rule": "apply_theorem_for",
-                    "th": "m < n ∧ n < m ⊢ m ≤ n ∧ ¬(m = n)"
-                },
-                {
-                    "args": "conjD2, {A: m ≤ n, B: ¬(m = n)}",
-                    "id": "4",
-                    "prevs": [
-                        "3"
-                    ],
-                    "rule": "apply_theorem_for",
-                    "th": "m < n ∧ n < m ⊢ ¬(m = n)"
+                    "rule": "apply_theorem",
+                    "th": "m < n ⊢ ¬(m = n)"
                 },
                 {
                     "args": "le_antisym, {m: m, n: n}",
-                    "id": "5",
+                    "id": "11",
                     "prevs": [],
                     "rule": "apply_theorem_for",
                     "th": "⊢ m ≤ n ∧ n ≤ m ⟷ m = n"
                 },
                 {
-                    "args": "lt_imp_le, {m: m, n: n}",
-                    "id": "6",
-                    "prevs": [
-                        "2"
-                    ],
-                    "rule": "apply_theorem_for",
-                    "th": "m < n ∧ n < m ⊢ m ≤ n"
+                    "args": "m ≤ n ∧ n ≤ m",
+                    "id": "12",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "m ≤ n ∧ n ≤ m ⊢ m ≤ n ∧ n ≤ m"
                 },
                 {
-                    "args": "conjD2, {A: m < n, B: n < m}",
-                    "id": "7",
+                    "args": "",
+                    "id": "13",
                     "prevs": [
-                        "1"
+                        "11",
+                        "12"
                     ],
-                    "rule": "apply_theorem_for",
-                    "th": "m < n ∧ n < m ⊢ n < m"
+                    "rule": "equal_elim",
+                    "th": "m ≤ n ∧ n ≤ m ⊢ m = n"
                 },
                 {
-                    "args": "lt_imp_le, {m: n, n: m}",
-                    "id": "8",
+                    "args": "negE",
+                    "id": "14",
                     "prevs": [
-                        "7"
+                        "10",
+                        "13"
                     ],
-                    "rule": "apply_theorem_for",
-                    "th": "m < n ∧ n < m ⊢ n ≤ m"
+                    "rule": "apply_theorem",
+                    "th": "m < n, m ≤ n ∧ n ≤ m ⊢ false"
                 },
                 {
-                    "args": "conjI, {A: m ≤ n, B: n ≤ m}",
-                    "id": "9",
+                    "args": "m < n",
+                    "id": "15",
                     "prevs": [
-                        "6",
-                        "8"
+                        "14"
                     ],
-                    "rule": "apply_theorem_for",
-                    "th": "m < n ∧ n < m ⊢ m ≤ n ∧ n ≤ m"
+                    "rule": "implies_intr",
+                    "th": "m ≤ n ∧ n ≤ m ⊢ m < n ⟶ false"
                 },
                 {
-                    "args": "eq_implies1, {A: m ≤ n ∧ n ≤ m, B: m = n}",
-                    "id": "10",
-                    "prevs": [
-                        "5",
-                        "9"
-                    ],
-                    "rule": "apply_theorem_for",
-                    "th": "m < n ∧ n < m ⊢ m = n"
+                    "args": "¬(m < n)",
+                    "id": "16",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "¬(m < n) ⊢ ¬(m < n)"
                 },
                 {
-                    "args": "negE, {A: m = n}",
-                    "id": "11",
-                    "prevs": [
-                        "4",
-                        "10"
-                    ],
+                    "args": "classical, {A: m < n ∧ n < m}",
+                    "id": "17",
+                    "prevs": [],
                     "rule": "apply_theorem_for",
-                    "th": "m < n ∧ n < m ⊢ false"
+                    "th": "⊢ m < n ∧ n < m ∨ ¬(m < n ∧ n < m)"
                 },
                 {
                     "args": "m < n ∧ n < m",
-                    "id": "12",
-                    "prevs": [
-                        "11"
-                    ],
-                    "rule": "implies_intr",
-                    "th": "⊢ m < n ∧ n < m ⟶ false"
+                    "id": "18",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "m < n ∧ n < m ⊢ m < n ∧ n < m"
                 },
                 {
-                    "args": "negI, {A: m < n ∧ n < m}",
-                    "id": "13",
+                    "args": "m < n ∧ n < m",
+                    "id": "19",
                     "prevs": [
-                        "12"
+                        "18"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ m < n ∧ n < m ⟶ m < n ∧ n < m"
+                },
+                {
+                    "args": "¬¬(m < n ∧ n < m)",
+                    "id": "20",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "¬¬(m < n ∧ n < m) ⊢ ¬¬(m < n ∧ n < m)"
+                },
+                {
+                    "args": "negE",
+                    "id": "21",
+                    "prevs": [
+                        "20",
+                        "1"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬¬(m < n ∧ n < m), ¬(m < n ∧ n < m) ⊢ false"
+                },
+                {
+                    "args": "falseE, {A: m < n ∧ n < m}",
+                    "id": "22",
+                    "prevs": [
+                        "21"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬¬(m < n ∧ n < m), ¬(m < n ∧ n < m) ⊢ m < n ∧ n < m"
+                },
+                {
+                    "args": "¬(m < n ∧ n < m)",
+                    "id": "23",
+                    "prevs": [
+                        "22"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬¬(m < n ∧ n < m) ⊢ ¬(m < n ∧ n < m) ⟶ m < n ∧ n < m"
+                },
+                {
+                    "args": "disjE, {A: m < n ∧ n < m, B: ¬(m < n ∧ n < m), C: m < n ∧ n < m}",
+                    "id": "24",
+                    "prevs": [
+                        "17",
+                        "19",
+                        "23"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬¬(m < n ∧ n < m) ⊢ m < n ∧ n < m"
+                },
+                {
+                    "args": "conjD1",
+                    "id": "25",
+                    "prevs": [
+                        "24"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬¬(m < n ∧ n < m) ⊢ m < n"
+                },
+                {
+                    "args": "negE",
+                    "id": "26",
+                    "prevs": [
+                        "16",
+                        "25"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬(m < n), ¬¬(m < n ∧ n < m) ⊢ false"
+                },
+                {
+                    "args": "¬(m < n)",
+                    "id": "27",
+                    "prevs": [
+                        "26"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬¬(m < n ∧ n < m) ⊢ ¬(m < n) ⟶ false"
+                },
+                {
+                    "args": "disjE, {A: m < n, B: ¬(m < n), C: false}",
+                    "id": "28",
+                    "prevs": [
+                        "6",
+                        "15",
+                        "27"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "m ≤ n ∧ n ≤ m, ¬¬(m < n ∧ n < m) ⊢ false"
+                },
+                {
+                    "args": "n ≤ n ∧ n ≤ n",
+                    "id": "29",
+                    "prevs": [
+                        "28"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "m ≤ n ∧ n ≤ m, ¬¬(m < n ∧ n < m) ⊢ n ≤ n ∧ n ≤ n ⟶ false"
+                },
+                {
+                    "args": "¬(n ≤ n ∧ n ≤ n)",
+                    "id": "30",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "¬(n ≤ n ∧ n ≤ n) ⊢ ¬(n ≤ n ∧ n ≤ n)"
+                },
+                {
+                    "args": "(equals::bool ⇒ bool ⇒ bool)",
+                    "id": "31",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ (equals::bool ⇒ bool ⇒ bool) = equals"
+                },
+                {
+                    "args": "(λ_taut_z. _taut_z ≤ _taut_z ∧ _taut_z ≤ _taut_z) m",
+                    "id": "32",
+                    "prevs": [],
+                    "rule": "beta_conv",
+                    "th": "⊢ (λ_taut_z. _taut_z ≤ _taut_z ∧ _taut_z ≤ _taut_z) m ⟷ m ≤ m ∧ m ≤ m"
+                },
+                {
+                    "args": "",
+                    "id": "33",
+                    "prevs": [
+                        "31",
+                        "32"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ (equals ((λ_taut_z. _taut_z ≤ _taut_z ∧ _taut_z ≤ _taut_z) m)) = (equals (m ≤ m ∧ m ≤ m))"
+                },
+                {
+                    "args": "(λ_taut_z. _taut_z ≤ _taut_z ∧ _taut_z ≤ _taut_z) n",
+                    "id": "34",
+                    "prevs": [],
+                    "rule": "beta_conv",
+                    "th": "⊢ (λ_taut_z. _taut_z ≤ _taut_z ∧ _taut_z ≤ _taut_z) n ⟷ n ≤ n ∧ n ≤ n"
+                },
+                {
+                    "args": "",
+                    "id": "35",
+                    "prevs": [
+                        "33",
+                        "34"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ ((λ_taut_z. _taut_z ≤ _taut_z ∧ _taut_z ≤ _taut_z) m ⟷ (λ_taut_z. _taut_z ≤ _taut_z ∧ _taut_z ≤ _taut_z) n) ⟷ m ≤ m ∧ m ≤ m ⟷ n ≤ n ∧ n ≤ n"
+                },
+                {
+                    "args": "λ_taut_z::nat. _taut_z ≤ _taut_z ∧ _taut_z ≤ _taut_z",
+                    "id": "36",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ (λ_taut_z::nat. _taut_z ≤ _taut_z ∧ _taut_z ≤ _taut_z) = (λ_taut_z. _taut_z ≤ _taut_z ∧ _taut_z ≤ _taut_z)"
+                },
+                {
+                    "args": "",
+                    "id": "37",
+                    "prevs": [
+                        "36",
+                        "13"
+                    ],
+                    "rule": "combination",
+                    "th": "m ≤ n ∧ n ≤ m ⊢ (λ_taut_z. _taut_z ≤ _taut_z ∧ _taut_z ≤ _taut_z) m ⟷ (λ_taut_z. _taut_z ≤ _taut_z ∧ _taut_z ≤ _taut_z) n"
+                },
+                {
+                    "args": "",
+                    "id": "38",
+                    "prevs": [
+                        "35",
+                        "37"
+                    ],
+                    "rule": "equal_elim",
+                    "th": "m ≤ n ∧ n ≤ m ⊢ m ≤ m ∧ m ≤ m ⟷ n ≤ n ∧ n ≤ n"
+                },
+                {
+                    "args": "m ≤ m ∧ m ≤ m",
+                    "id": "39",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "m ≤ m ∧ m ≤ m ⊢ m ≤ m ∧ m ≤ m"
+                },
+                {
+                    "args": "",
+                    "id": "40",
+                    "prevs": [
+                        "38",
+                        "39"
+                    ],
+                    "rule": "equal_elim",
+                    "th": "m ≤ n ∧ n ≤ m, m ≤ m ∧ m ≤ m ⊢ n ≤ n ∧ n ≤ n"
+                },
+                {
+                    "args": "negE",
+                    "id": "41",
+                    "prevs": [
+                        "30",
+                        "40"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬(n ≤ n ∧ n ≤ n), m ≤ n ∧ n ≤ m, m ≤ m ∧ m ≤ m ⊢ false"
+                },
+                {
+                    "args": "¬(n ≤ n ∧ n ≤ n)",
+                    "id": "42",
+                    "prevs": [
+                        "41"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "m ≤ n ∧ n ≤ m, m ≤ m ∧ m ≤ m ⊢ ¬(n ≤ n ∧ n ≤ n) ⟶ false"
+                },
+                {
+                    "args": "disjE, {A: n ≤ n ∧ n ≤ n, B: ¬(n ≤ n ∧ n ≤ n), C: false}",
+                    "id": "43",
+                    "prevs": [
+                        "5",
+                        "29",
+                        "42"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "m ≤ n ∧ n ≤ m, ¬¬(m < n ∧ n < m), m ≤ m ∧ m ≤ m ⊢ false"
+                },
+                {
+                    "args": "m ≤ n ∧ n ≤ m",
+                    "id": "44",
+                    "prevs": [
+                        "43"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬¬(m < n ∧ n < m), m ≤ m ∧ m ≤ m ⊢ m ≤ n ∧ n ≤ m ⟶ false"
+                },
+                {
+                    "args": "classical, {A: n < m}",
+                    "id": "45",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ n < m ∨ ¬(n < m)"
+                },
+                {
+                    "args": "classical, {A: m ≤ n}",
+                    "id": "46",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ m ≤ n ∨ ¬(m ≤ n)"
+                },
+                {
+                    "args": "¬(m ≤ n ∧ n ≤ m)",
+                    "id": "47",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "¬(m ≤ n ∧ n ≤ m) ⊢ ¬(m ≤ n ∧ n ≤ m)"
+                },
+                {
+                    "args": "m ≤ n",
+                    "id": "48",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "m ≤ n ⊢ m ≤ n"
+                },
+                {
+                    "args": "n ≤ m",
+                    "id": "49",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "n ≤ m ⊢ n ≤ m"
+                },
+                {
+                    "args": "conjI",
+                    "id": "50",
+                    "prevs": [
+                        "48",
+                        "49"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "m ≤ n, n ≤ m ⊢ m ≤ n ∧ n ≤ m"
+                },
+                {
+                    "args": "negE",
+                    "id": "51",
+                    "prevs": [
+                        "47",
+                        "50"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬(m ≤ n ∧ n ≤ m), m ≤ n, n ≤ m ⊢ false"
+                },
+                {
+                    "args": "n ≤ m",
+                    "id": "52",
+                    "prevs": [
+                        "51"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(m ≤ n ∧ n ≤ m), m ≤ n ⊢ n ≤ m ⟶ false"
+                },
+                {
+                    "args": "negI",
+                    "id": "53",
+                    "prevs": [
+                        "52"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬(m ≤ n ∧ n ≤ m), m ≤ n ⊢ ¬(n ≤ m)"
+                },
+                {
+                    "args": "n < m",
+                    "id": "54",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "n < m ⊢ n < m"
+                },
+                {
+                    "args": "lt_imp_le, {m: n, n: m}",
+                    "id": "55",
+                    "prevs": [
+                        "54"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "n < m ⊢ n ≤ m"
+                },
+                {
+                    "args": "negE",
+                    "id": "56",
+                    "prevs": [
+                        "53",
+                        "55"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬(m ≤ n ∧ n ≤ m), m ≤ n, n < m ⊢ false"
+                },
+                {
+                    "args": "m ≤ n",
+                    "id": "57",
+                    "prevs": [
+                        "56"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(m ≤ n ∧ n ≤ m), n < m ⊢ m ≤ n ⟶ false"
+                },
+                {
+                    "args": "¬(m ≤ n)",
+                    "id": "58",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "¬(m ≤ n) ⊢ ¬(m ≤ n)"
+                },
+                {
+                    "args": "lt_imp_le, {m: m, n: n}",
+                    "id": "59",
+                    "prevs": [
+                        "8"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "m < n ⊢ m ≤ n"
+                },
+                {
+                    "args": "negE",
+                    "id": "60",
+                    "prevs": [
+                        "58",
+                        "59"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬(m ≤ n), m < n ⊢ false"
+                },
+                {
+                    "args": "¬(m ≤ n)",
+                    "id": "61",
+                    "prevs": [
+                        "60"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "m < n ⊢ ¬(m ≤ n) ⟶ false"
+                },
+                {
+                    "args": "disjE, {A: m ≤ n, B: ¬(m ≤ n), C: false}",
+                    "id": "62",
+                    "prevs": [
+                        "46",
+                        "57",
+                        "61"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(m ≤ n ∧ n ≤ m), n < m, m < n ⊢ false"
+                },
+                {
+                    "args": "n < m",
+                    "id": "63",
+                    "prevs": [
+                        "62"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(m ≤ n ∧ n ≤ m), m < n ⊢ n < m ⟶ false"
+                },
+                {
+                    "args": "¬(n < m)",
+                    "id": "64",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "¬(n < m) ⊢ ¬(n < m)"
+                },
+                {
+                    "args": "conjD2",
+                    "id": "65",
+                    "prevs": [
+                        "24"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬¬(m < n ∧ n < m) ⊢ n < m"
+                },
+                {
+                    "args": "negE",
+                    "id": "66",
+                    "prevs": [
+                        "64",
+                        "65"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬(n < m), ¬¬(m < n ∧ n < m) ⊢ false"
+                },
+                {
+                    "args": "¬(n < m)",
+                    "id": "67",
+                    "prevs": [
+                        "66"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬¬(m < n ∧ n < m) ⊢ ¬(n < m) ⟶ false"
+                },
+                {
+                    "args": "disjE, {A: n < m, B: ¬(n < m), C: false}",
+                    "id": "68",
+                    "prevs": [
+                        "45",
+                        "63",
+                        "67"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(m ≤ n ∧ n ≤ m), m < n, ¬¬(m < n ∧ n < m) ⊢ false"
+                },
+                {
+                    "args": "m < n",
+                    "id": "69",
+                    "prevs": [
+                        "68"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(m ≤ n ∧ n ≤ m), ¬¬(m < n ∧ n < m) ⊢ m < n ⟶ false"
+                },
+                {
+                    "args": "disjE, {A: m < n, B: ¬(m < n), C: false}",
+                    "id": "70",
+                    "prevs": [
+                        "6",
+                        "69",
+                        "27"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(m ≤ n ∧ n ≤ m), ¬¬(m < n ∧ n < m) ⊢ false"
+                },
+                {
+                    "args": "¬(m ≤ n ∧ n ≤ m)",
+                    "id": "71",
+                    "prevs": [
+                        "70"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬¬(m < n ∧ n < m) ⊢ ¬(m ≤ n ∧ n ≤ m) ⟶ false"
+                },
+                {
+                    "args": "disjE, {A: m ≤ n ∧ n ≤ m, B: ¬(m ≤ n ∧ n ≤ m), C: false}",
+                    "id": "72",
+                    "prevs": [
+                        "4",
+                        "44",
+                        "71"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬¬(m < n ∧ n < m), m ≤ m ∧ m ≤ m ⊢ false"
+                },
+                {
+                    "args": "m ≤ m ∧ m ≤ m",
+                    "id": "73",
+                    "prevs": [
+                        "72"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬¬(m < n ∧ n < m) ⊢ m ≤ m ∧ m ≤ m ⟶ false"
+                },
+                {
+                    "args": "¬(m ≤ m ∧ m ≤ m)",
+                    "id": "74",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "¬(m ≤ m ∧ m ≤ m) ⊢ ¬(m ≤ m ∧ m ≤ m)"
+                },
+                {
+                    "args": "le_antisym, {m: m, n: m}",
+                    "id": "75",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ m ≤ m ∧ m ≤ m ⟷ m = m"
+                },
+                {
+                    "args": "",
+                    "id": "76",
+                    "prevs": [
+                        "75"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ m = m ⟷ m ≤ m ∧ m ≤ m"
+                },
+                {
+                    "args": "m = m",
+                    "id": "77",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "m = m ⊢ m = m"
+                },
+                {
+                    "args": "",
+                    "id": "78",
+                    "prevs": [
+                        "76",
+                        "77"
+                    ],
+                    "rule": "rewrite_fact_with_prev",
+                    "th": "m = m ⊢ m ≤ m ∧ m ≤ m"
+                },
+                {
+                    "args": "negE",
+                    "id": "79",
+                    "prevs": [
+                        "74",
+                        "78"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬(m ≤ m ∧ m ≤ m), m = m ⊢ false"
+                },
+                {
+                    "args": "m = m",
+                    "id": "80",
+                    "prevs": [
+                        "79"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(m ≤ m ∧ m ≤ m) ⊢ m = m ⟶ false"
+                },
+                {
+                    "args": "negI",
+                    "id": "81",
+                    "prevs": [
+                        "80"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬(m ≤ m ∧ m ≤ m) ⊢ ¬(m = m)"
+                },
+                {
+                    "args": "m",
+                    "id": "82",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ m = m"
+                },
+                {
+                    "args": "negE",
+                    "id": "83",
+                    "prevs": [
+                        "81",
+                        "82"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬(m ≤ m ∧ m ≤ m) ⊢ false"
+                },
+                {
+                    "args": "¬(m ≤ m ∧ m ≤ m)",
+                    "id": "84",
+                    "prevs": [
+                        "83"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ ¬(m ≤ m ∧ m ≤ m) ⟶ false"
+                },
+                {
+                    "args": "disjE, {A: m ≤ m ∧ m ≤ m, B: ¬(m ≤ m ∧ m ≤ m), C: false}",
+                    "id": "85",
+                    "prevs": [
+                        "3",
+                        "73",
+                        "84"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬¬(m < n ∧ n < m) ⊢ false"
+                },
+                {
+                    "args": "falseE, {A: ¬(m < n ∧ n < m)}",
+                    "id": "86",
+                    "prevs": [
+                        "85"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬¬(m < n ∧ n < m) ⊢ ¬(m < n ∧ n < m)"
+                },
+                {
+                    "args": "¬¬(m < n ∧ n < m)",
+                    "id": "87",
+                    "prevs": [
+                        "86"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ ¬¬(m < n ∧ n < m) ⟶ ¬(m < n ∧ n < m)"
+                },
+                {
+                    "args": "disjE, {A: ¬(m < n ∧ n < m), B: ¬¬(m < n ∧ n < m), C: ¬(m < n ∧ n < m)}",
+                    "id": "88",
+                    "prevs": [
+                        "0",
+                        "2",
+                        "87"
                     ],
                     "rule": "apply_theorem_for",
                     "th": "⊢ ¬(m < n ∧ n < m)"
@@ -15429,133 +17006,456 @@
             "num_gaps": 0,
             "proof": [
                 {
-                    "args": "less_lesseq, {m: n, n: m}",
+                    "args": "classical, {A: ¬(m ≤ n ∧ n < m)}",
                     "id": "0",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ ¬(m ≤ n ∧ n < m) ∨ ¬¬(m ≤ n ∧ n < m)"
+                },
+                {
+                    "args": "¬(m ≤ n ∧ n < m)",
+                    "id": "1",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "¬(m ≤ n ∧ n < m) ⊢ ¬(m ≤ n ∧ n < m)"
+                },
+                {
+                    "args": "¬(m ≤ n ∧ n < m)",
+                    "id": "2",
+                    "prevs": [
+                        "1"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ ¬(m ≤ n ∧ n < m) ⟶ ¬(m ≤ n ∧ n < m)"
+                },
+                {
+                    "args": "classical, {A: m ≤ n ∧ n ≤ m}",
+                    "id": "3",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ m ≤ n ∧ n ≤ m ∨ ¬(m ≤ n ∧ n ≤ m)"
+                },
+                {
+                    "args": "classical, {A: n < m}",
+                    "id": "4",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ n < m ∨ ¬(n < m)"
+                },
+                {
+                    "args": "less_lesseq, {m: n, n: m}",
+                    "id": "5",
                     "prevs": [],
                     "rule": "apply_theorem_for",
                     "th": "⊢ n < m ⟷ n ≤ m ∧ ¬(n = m)"
                 },
                 {
-                    "args": "m ≤ n ∧ n < m",
-                    "id": "1",
+                    "args": "n < m",
+                    "id": "6",
                     "prevs": [],
                     "rule": "assume",
-                    "th": "m ≤ n ∧ n < m ⊢ m ≤ n ∧ n < m"
+                    "th": "n < m ⊢ n < m"
                 },
                 {
-                    "args": "conjD2, {A: m ≤ n, B: n < m}",
-                    "id": "2",
+                    "args": "",
+                    "id": "7",
                     "prevs": [
-                        "1"
+                        "5",
+                        "6"
                     ],
-                    "rule": "apply_theorem_for",
-                    "th": "m ≤ n ∧ n < m ⊢ n < m"
+                    "rule": "equal_elim",
+                    "th": "n < m ⊢ n ≤ m ∧ ¬(n = m)"
                 },
                 {
-                    "args": "eq_implies1, {A: n < m, B: n ≤ m ∧ ¬(n = m)}",
-                    "id": "3",
+                    "args": "conjD2",
+                    "id": "8",
                     "prevs": [
-                        "0",
-                        "2"
+                        "7"
                     ],
-                    "rule": "apply_theorem_for",
-                    "th": "m ≤ n ∧ n < m ⊢ n ≤ m ∧ ¬(n = m)"
-                },
-                {
-                    "args": "conjD2, {A: n ≤ m, B: ¬(n = m)}",
-                    "id": "4",
-                    "prevs": [
-                        "3"
-                    ],
-                    "rule": "apply_theorem_for",
-                    "th": "m ≤ n ∧ n < m ⊢ ¬(n = m)"
-                },
-                {
-                    "args": "eq_sym_eq, {'a: nat, x: m, y: n}",
-                    "id": "5",
-                    "prevs": [],
-                    "rule": "apply_theorem_for",
-                    "th": "⊢ m = n ⟷ n = m"
+                    "rule": "apply_theorem",
+                    "th": "n < m ⊢ ¬(n = m)"
                 },
                 {
                     "args": "le_antisym, {m: m, n: n}",
-                    "id": "6",
+                    "id": "9",
                     "prevs": [],
                     "rule": "apply_theorem_for",
                     "th": "⊢ m ≤ n ∧ n ≤ m ⟷ m = n"
                 },
                 {
-                    "args": "conjD1, {A: m ≤ n, B: n < m}",
-                    "id": "7",
-                    "prevs": [
-                        "1"
-                    ],
-                    "rule": "apply_theorem_for",
-                    "th": "m ≤ n ∧ n < m ⊢ m ≤ n"
-                },
-                {
-                    "args": "lt_imp_le, {m: n, n: m}",
-                    "id": "8",
-                    "prevs": [
-                        "2"
-                    ],
-                    "rule": "apply_theorem_for",
-                    "th": "m ≤ n ∧ n < m ⊢ n ≤ m"
-                },
-                {
-                    "args": "conjI, {A: m ≤ n, B: n ≤ m}",
-                    "id": "9",
-                    "prevs": [
-                        "7",
-                        "8"
-                    ],
-                    "rule": "apply_theorem_for",
-                    "th": "m ≤ n ∧ n < m ⊢ m ≤ n ∧ n ≤ m"
-                },
-                {
-                    "args": "eq_implies1, {A: m ≤ n ∧ n ≤ m, B: m = n}",
+                    "args": "m ≤ n ∧ n ≤ m",
                     "id": "10",
-                    "prevs": [
-                        "6",
-                        "9"
-                    ],
-                    "rule": "apply_theorem_for",
-                    "th": "m ≤ n ∧ n < m ⊢ m = n"
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "m ≤ n ∧ n ≤ m ⊢ m ≤ n ∧ n ≤ m"
                 },
                 {
-                    "args": "eq_implies1, {A: m = n, B: n = m}",
+                    "args": "",
                     "id": "11",
                     "prevs": [
-                        "5",
+                        "9",
                         "10"
                     ],
-                    "rule": "apply_theorem_for",
-                    "th": "m ≤ n ∧ n < m ⊢ n = m"
+                    "rule": "equal_elim",
+                    "th": "m ≤ n ∧ n ≤ m ⊢ m = n"
                 },
                 {
-                    "args": "negE, {A: n = m}",
+                    "args": "",
                     "id": "12",
                     "prevs": [
-                        "4",
                         "11"
                     ],
-                    "rule": "apply_theorem_for",
-                    "th": "m ≤ n ∧ n < m ⊢ false"
+                    "rule": "symmetric",
+                    "th": "m ≤ n ∧ n ≤ m ⊢ n = m"
                 },
                 {
-                    "args": "m ≤ n ∧ n < m",
+                    "args": "negE",
                     "id": "13",
                     "prevs": [
+                        "8",
                         "12"
                     ],
-                    "rule": "implies_intr",
-                    "th": "⊢ m ≤ n ∧ n < m ⟶ false"
+                    "rule": "apply_theorem",
+                    "th": "n < m, m ≤ n ∧ n ≤ m ⊢ false"
                 },
                 {
-                    "args": "negI, {A: m ≤ n ∧ n < m}",
+                    "args": "n < m",
                     "id": "14",
                     "prevs": [
                         "13"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "m ≤ n ∧ n ≤ m ⊢ n < m ⟶ false"
+                },
+                {
+                    "args": "¬(n < m)",
+                    "id": "15",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "¬(n < m) ⊢ ¬(n < m)"
+                },
+                {
+                    "args": "classical, {A: m ≤ n ∧ n < m}",
+                    "id": "16",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ m ≤ n ∧ n < m ∨ ¬(m ≤ n ∧ n < m)"
+                },
+                {
+                    "args": "m ≤ n ∧ n < m",
+                    "id": "17",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "m ≤ n ∧ n < m ⊢ m ≤ n ∧ n < m"
+                },
+                {
+                    "args": "m ≤ n ∧ n < m",
+                    "id": "18",
+                    "prevs": [
+                        "17"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ m ≤ n ∧ n < m ⟶ m ≤ n ∧ n < m"
+                },
+                {
+                    "args": "¬¬(m ≤ n ∧ n < m)",
+                    "id": "19",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "¬¬(m ≤ n ∧ n < m) ⊢ ¬¬(m ≤ n ∧ n < m)"
+                },
+                {
+                    "args": "negE",
+                    "id": "20",
+                    "prevs": [
+                        "19",
+                        "1"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬¬(m ≤ n ∧ n < m), ¬(m ≤ n ∧ n < m) ⊢ false"
+                },
+                {
+                    "args": "falseE, {A: m ≤ n ∧ n < m}",
+                    "id": "21",
+                    "prevs": [
+                        "20"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬¬(m ≤ n ∧ n < m), ¬(m ≤ n ∧ n < m) ⊢ m ≤ n ∧ n < m"
+                },
+                {
+                    "args": "¬(m ≤ n ∧ n < m)",
+                    "id": "22",
+                    "prevs": [
+                        "21"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬¬(m ≤ n ∧ n < m) ⊢ ¬(m ≤ n ∧ n < m) ⟶ m ≤ n ∧ n < m"
+                },
+                {
+                    "args": "disjE, {A: m ≤ n ∧ n < m, B: ¬(m ≤ n ∧ n < m), C: m ≤ n ∧ n < m}",
+                    "id": "23",
+                    "prevs": [
+                        "16",
+                        "18",
+                        "22"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬¬(m ≤ n ∧ n < m) ⊢ m ≤ n ∧ n < m"
+                },
+                {
+                    "args": "conjD2",
+                    "id": "24",
+                    "prevs": [
+                        "23"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬¬(m ≤ n ∧ n < m) ⊢ n < m"
+                },
+                {
+                    "args": "negE",
+                    "id": "25",
+                    "prevs": [
+                        "15",
+                        "24"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬(n < m), ¬¬(m ≤ n ∧ n < m) ⊢ false"
+                },
+                {
+                    "args": "¬(n < m)",
+                    "id": "26",
+                    "prevs": [
+                        "25"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬¬(m ≤ n ∧ n < m) ⊢ ¬(n < m) ⟶ false"
+                },
+                {
+                    "args": "disjE, {A: n < m, B: ¬(n < m), C: false}",
+                    "id": "27",
+                    "prevs": [
+                        "4",
+                        "14",
+                        "26"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "m ≤ n ∧ n ≤ m, ¬¬(m ≤ n ∧ n < m) ⊢ false"
+                },
+                {
+                    "args": "m ≤ n ∧ n ≤ m",
+                    "id": "28",
+                    "prevs": [
+                        "27"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬¬(m ≤ n ∧ n < m) ⊢ m ≤ n ∧ n ≤ m ⟶ false"
+                },
+                {
+                    "args": "classical, {A: m ≤ n}",
+                    "id": "29",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ m ≤ n ∨ ¬(m ≤ n)"
+                },
+                {
+                    "args": "¬(m ≤ n ∧ n ≤ m)",
+                    "id": "30",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "¬(m ≤ n ∧ n ≤ m) ⊢ ¬(m ≤ n ∧ n ≤ m)"
+                },
+                {
+                    "args": "m ≤ n",
+                    "id": "31",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "m ≤ n ⊢ m ≤ n"
+                },
+                {
+                    "args": "n ≤ m",
+                    "id": "32",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "n ≤ m ⊢ n ≤ m"
+                },
+                {
+                    "args": "conjI",
+                    "id": "33",
+                    "prevs": [
+                        "31",
+                        "32"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "m ≤ n, n ≤ m ⊢ m ≤ n ∧ n ≤ m"
+                },
+                {
+                    "args": "negE",
+                    "id": "34",
+                    "prevs": [
+                        "30",
+                        "33"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬(m ≤ n ∧ n ≤ m), m ≤ n, n ≤ m ⊢ false"
+                },
+                {
+                    "args": "n ≤ m",
+                    "id": "35",
+                    "prevs": [
+                        "34"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(m ≤ n ∧ n ≤ m), m ≤ n ⊢ n ≤ m ⟶ false"
+                },
+                {
+                    "args": "negI",
+                    "id": "36",
+                    "prevs": [
+                        "35"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬(m ≤ n ∧ n ≤ m), m ≤ n ⊢ ¬(n ≤ m)"
+                },
+                {
+                    "args": "lt_imp_le, {m: n, n: m}",
+                    "id": "37",
+                    "prevs": [
+                        "6"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "n < m ⊢ n ≤ m"
+                },
+                {
+                    "args": "negE",
+                    "id": "38",
+                    "prevs": [
+                        "36",
+                        "37"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬(m ≤ n ∧ n ≤ m), m ≤ n, n < m ⊢ false"
+                },
+                {
+                    "args": "m ≤ n",
+                    "id": "39",
+                    "prevs": [
+                        "38"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(m ≤ n ∧ n ≤ m), n < m ⊢ m ≤ n ⟶ false"
+                },
+                {
+                    "args": "¬(m ≤ n)",
+                    "id": "40",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "¬(m ≤ n) ⊢ ¬(m ≤ n)"
+                },
+                {
+                    "args": "conjD1",
+                    "id": "41",
+                    "prevs": [
+                        "23"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬¬(m ≤ n ∧ n < m) ⊢ m ≤ n"
+                },
+                {
+                    "args": "negE",
+                    "id": "42",
+                    "prevs": [
+                        "40",
+                        "41"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬(m ≤ n), ¬¬(m ≤ n ∧ n < m) ⊢ false"
+                },
+                {
+                    "args": "¬(m ≤ n)",
+                    "id": "43",
+                    "prevs": [
+                        "42"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬¬(m ≤ n ∧ n < m) ⊢ ¬(m ≤ n) ⟶ false"
+                },
+                {
+                    "args": "disjE, {A: m ≤ n, B: ¬(m ≤ n), C: false}",
+                    "id": "44",
+                    "prevs": [
+                        "29",
+                        "39",
+                        "43"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(m ≤ n ∧ n ≤ m), n < m, ¬¬(m ≤ n ∧ n < m) ⊢ false"
+                },
+                {
+                    "args": "n < m",
+                    "id": "45",
+                    "prevs": [
+                        "44"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(m ≤ n ∧ n ≤ m), ¬¬(m ≤ n ∧ n < m) ⊢ n < m ⟶ false"
+                },
+                {
+                    "args": "disjE, {A: n < m, B: ¬(n < m), C: false}",
+                    "id": "46",
+                    "prevs": [
+                        "4",
+                        "45",
+                        "26"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(m ≤ n ∧ n ≤ m), ¬¬(m ≤ n ∧ n < m) ⊢ false"
+                },
+                {
+                    "args": "¬(m ≤ n ∧ n ≤ m)",
+                    "id": "47",
+                    "prevs": [
+                        "46"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬¬(m ≤ n ∧ n < m) ⊢ ¬(m ≤ n ∧ n ≤ m) ⟶ false"
+                },
+                {
+                    "args": "disjE, {A: m ≤ n ∧ n ≤ m, B: ¬(m ≤ n ∧ n ≤ m), C: false}",
+                    "id": "48",
+                    "prevs": [
+                        "3",
+                        "28",
+                        "47"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬¬(m ≤ n ∧ n < m) ⊢ false"
+                },
+                {
+                    "args": "falseE, {A: ¬(m ≤ n ∧ n < m)}",
+                    "id": "49",
+                    "prevs": [
+                        "48"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬¬(m ≤ n ∧ n < m) ⊢ ¬(m ≤ n ∧ n < m)"
+                },
+                {
+                    "args": "¬¬(m ≤ n ∧ n < m)",
+                    "id": "50",
+                    "prevs": [
+                        "49"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ ¬¬(m ≤ n ∧ n < m) ⟶ ¬(m ≤ n ∧ n < m)"
+                },
+                {
+                    "args": "disjE, {A: ¬(m ≤ n ∧ n < m), B: ¬¬(m ≤ n ∧ n < m), C: ¬(m ≤ n ∧ n < m)}",
+                    "id": "51",
+                    "prevs": [
+                        "0",
+                        "2",
+                        "50"
                     ],
                     "rule": "apply_theorem_for",
                     "th": "⊢ ¬(m ≤ n ∧ n < m)"
