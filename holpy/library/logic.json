@@ -8664,6 +8664,51 @@
         },
         {
             "name": "eq_implies1",
+            "num_gaps": 0,
+            "proof": [
+                {
+                    "args": "A ⟷ B",
+                    "id": "0",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "A ⟷ B ⊢ A ⟷ B"
+                },
+                {
+                    "args": "A",
+                    "id": "1",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "A ⊢ A"
+                },
+                {
+                    "args": "",
+                    "id": "2",
+                    "prevs": [
+                        "0",
+                        "1"
+                    ],
+                    "rule": "equal_elim",
+                    "th": "A ⟷ B, A ⊢ B"
+                },
+                {
+                    "args": "A",
+                    "id": "3",
+                    "prevs": [
+                        "2"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "A ⟷ B ⊢ A ⟶ B"
+                },
+                {
+                    "args": "A ⟷ B",
+                    "id": "4",
+                    "prevs": [
+                        "3"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ A ⟷ B ⟶ A ⟶ B"
+                }
+            ],
             "prop": "A ⟷ B ⟶ A ⟶ B",
             "ty": "thm",
             "vars": {

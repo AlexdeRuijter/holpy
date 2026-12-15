@@ -1008,6 +1008,11 @@ def real_pow_eq_odd_eq() -> ProofTerm:
     return imp(T("odd n"), body)
 
 
+def eq_implies1() -> ProofTerm:
+    return imp(T("A ⟷ B"), lambda h: imp(T("A"), lambda a: h.equal_elim(a)))
+
+
+
 _FB = {"f": "'a ⇒ 'b ⇒ 'b", "b": "'b"}
 _LC_PROP = "(∀x. ∀y. ∀s. ¬(x = y) ⟶ f x (f y s) = f y (f x s))"
 
@@ -1051,6 +1056,7 @@ TARGETS: Dict[str, Dict[str, Callable[[], ProofTerm]]] = {
     "logic": {
         "not_imp": _pyproof(foundation_proofs.not_imp),
         "imply_neg": _pyproof(foundation_proofs.imply_neg),
+        "eq_implies1": eq_implies1,
     },
     "nat": {
         "eq_mult_lcancel": eq_mult_lcancel,
