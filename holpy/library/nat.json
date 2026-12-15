@@ -3354,130 +3354,121 @@
                     "th": "⊢ (equals::nat ⇒ nat ⇒ bool) = equals"
                 },
                 {
-                    "args": "mult_0_right",
+                    "args": "mult_0_right, {x: m}",
                     "id": "6",
                     "prevs": [],
-                    "rule": "theorem",
-                    "th": ""
-                },
-                {
-                    "args": "{x: m}",
-                    "id": "7",
-                    "prevs": [
-                        "6"
-                    ],
-                    "rule": "substitution",
+                    "rule": "apply_theorem_for",
                     "th": "⊢ m * 0 = 0"
                 },
                 {
                     "args": "",
-                    "id": "8",
+                    "id": "7",
                     "prevs": [
                         "5",
-                        "7"
+                        "6"
                     ],
                     "rule": "combination",
                     "th": "⊢ equals (m * 0) = (equals 0)"
                 },
                 {
                     "args": "(times::nat ⇒ nat ⇒ nat)",
-                    "id": "9",
+                    "id": "8",
                     "prevs": [],
                     "rule": "reflexive",
                     "th": "⊢ (times::nat ⇒ nat ⇒ nat) = times"
                 },
                 {
                     "args": "m",
-                    "id": "10",
+                    "id": "9",
                     "prevs": [],
                     "rule": "reflexive",
                     "th": "⊢ m = m"
                 },
                 {
                     "args": "",
-                    "id": "11",
+                    "id": "10",
                     "prevs": [
-                        "9",
-                        "10"
+                        "8",
+                        "9"
                     ],
                     "rule": "combination",
                     "th": "⊢ times m = times m"
                 },
                 {
                     "args": "p",
-                    "id": "12",
+                    "id": "11",
                     "prevs": [],
                     "rule": "reflexive",
                     "th": "⊢ p = p"
                 },
                 {
                     "args": "",
-                    "id": "13",
+                    "id": "12",
                     "prevs": [
-                        "11",
-                        "12"
+                        "10",
+                        "11"
                     ],
                     "rule": "combination",
                     "th": "⊢ m * p = m * p"
                 },
                 {
                     "args": "",
-                    "id": "14",
+                    "id": "13",
                     "prevs": [
-                        "8",
-                        "13"
+                        "7",
+                        "12"
                     ],
                     "rule": "combination",
                     "th": "⊢ m * 0 = m * p ⟷ 0 = m * p"
                 },
                 {
                     "args": "m * 0 = m * p",
-                    "id": "15",
+                    "id": "14",
                     "prevs": [],
                     "rule": "assume",
                     "th": "m * 0 = m * p ⊢ m * 0 = m * p"
                 },
                 {
                     "args": "",
-                    "id": "16",
+                    "id": "15",
                     "prevs": [
-                        "14",
-                        "15"
+                        "13",
+                        "14"
                     ],
                     "rule": "equal_elim",
                     "th": "m * 0 = m * p ⊢ 0 = m * p"
                 },
                 {
                     "args": "",
-                    "id": "17",
+                    "id": "16",
                     "prevs": [
-                        "16"
+                        "15"
                     ],
                     "rule": "symmetric",
                     "th": "m * 0 = m * p ⊢ m * p = 0"
                 },
                 {
                     "args": "",
-                    "id": "18",
+                    "id": "17",
                     "prevs": [
                         "4",
-                        "17"
+                        "16"
                     ],
                     "rule": "equal_elim",
                     "th": "m * 0 = m * p ⊢ m = 0 ∨ p = 0"
                 },
                 {
                     "args": "¬(m = 0)",
-                    "id": "19",
+                    "id": "18",
                     "prevs": [],
                     "rule": "assume",
                     "th": "¬(m = 0) ⊢ ¬(m = 0)"
                 },
                 {
                     "args": "negE",
-                    "id": "20",
+                    "id": "19",
                     "prevs": [
-                        "19",
+                        "18",
                         "1"
                     ],
                     "rule": "apply_theorem",
@@ -3485,268 +3476,274 @@
                 },
                 {
                     "args": "falseE, {A: 0 = p}",
-                    "id": "21",
+                    "id": "20",
                     "prevs": [
-                        "20"
+                        "19"
                     ],
                     "rule": "apply_theorem_for",
                     "th": "¬(m = 0), m = 0 ⊢ 0 = p"
                 },
                 {
                     "args": "m = 0",
-                    "id": "22",
+                    "id": "21",
                     "prevs": [
-                        "21"
+                        "20"
                     ],
                     "rule": "implies_intr",
                     "th": "¬(m = 0) ⊢ m = 0 ⟶ 0 = p"
                 },
                 {
                     "args": "p = 0",
-                    "id": "23",
+                    "id": "22",
                     "prevs": [],
                     "rule": "assume",
                     "th": "p = 0 ⊢ p = 0"
                 },
                 {
                     "args": "",
-                    "id": "24",
+                    "id": "23",
                     "prevs": [
-                        "23"
+                        "22"
                     ],
                     "rule": "symmetric",
                     "th": "p = 0 ⊢ 0 = p"
                 },
                 {
                     "args": "p = 0",
-                    "id": "25",
+                    "id": "24",
                     "prevs": [
-                        "24"
+                        "23"
                     ],
                     "rule": "implies_intr",
                     "th": "⊢ p = 0 ⟶ 0 = p"
                 },
                 {
                     "args": "disjE, {A: m = 0, B: p = 0, C: 0 = p}",
-                    "id": "26",
+                    "id": "25",
                     "prevs": [
-                        "18",
-                        "22",
-                        "25"
+                        "17",
+                        "21",
+                        "24"
                     ],
                     "rule": "apply_theorem_for",
                     "th": "m * 0 = m * p, ¬(m = 0) ⊢ 0 = p"
                 },
                 {
                     "args": "m * 0 = m * p",
-                    "id": "27",
+                    "id": "26",
                     "prevs": [
-                        "26"
+                        "25"
                     ],
                     "rule": "implies_intr",
                     "th": "¬(m = 0) ⊢ m * 0 = m * p ⟶ 0 = p"
                 },
                 {
                     "args": "p",
-                    "id": "28",
+                    "id": "27",
                     "prevs": [
-                        "27"
+                        "26"
                     ],
                     "rule": "forall_intr",
                     "th": "¬(m = 0) ⊢ ∀p. m * 0 = m * p ⟶ 0 = p"
                 },
                 {
                     "args": "mult_eq_0, {x: m, y: Suc k_}",
-                    "id": "29",
+                    "id": "28",
                     "prevs": [],
                     "rule": "apply_theorem_for",
                     "th": "⊢ m * Suc k_ = 0 ⟷ m = 0 ∨ Suc k_ = 0"
                 },
                 {
                     "args": "Suc",
-                    "id": "30",
+                    "id": "29",
                     "prevs": [],
                     "rule": "reflexive",
                     "th": "⊢ Suc = Suc"
                 },
                 {
                     "args": "(k_::nat)",
-                    "id": "31",
+                    "id": "30",
                     "prevs": [],
                     "rule": "reflexive",
                     "th": "⊢ (k_::nat) = k_"
                 },
                 {
                     "args": "",
-                    "id": "32",
+                    "id": "31",
                     "prevs": [
-                        "30",
-                        "31"
+                        "29",
+                        "30"
                     ],
                     "rule": "combination",
                     "th": "⊢ Suc k_ = Suc k_"
                 },
                 {
                     "args": "",
-                    "id": "33",
+                    "id": "32",
                     "prevs": [
-                        "11",
-                        "32"
+                        "10",
+                        "31"
                     ],
                     "rule": "combination",
                     "th": "⊢ m * Suc k_ = m * Suc k_"
                 },
                 {
                     "args": "",
-                    "id": "34",
+                    "id": "33",
                     "prevs": [
                         "5",
-                        "33"
+                        "32"
                     ],
                     "rule": "combination",
                     "th": "⊢ equals (m * Suc k_) = (equals (m * Suc k_))"
                 },
                 {
                     "args": "",
-                    "id": "35",
+                    "id": "34",
                     "prevs": [
-                        "34",
-                        "7"
+                        "33",
+                        "6"
                     ],
                     "rule": "combination",
                     "th": "⊢ m * Suc k_ = m * 0 ⟷ m * Suc k_ = 0"
                 },
                 {
                     "args": "m * Suc k_ = m * 0",
-                    "id": "36",
+                    "id": "35",
                     "prevs": [],
                     "rule": "assume",
                     "th": "m * Suc k_ = m * 0 ⊢ m * Suc k_ = m * 0"
                 },
                 {
                     "args": "",
-                    "id": "37",
+                    "id": "36",
                     "prevs": [
-                        "35",
-                        "36"
+                        "34",
+                        "35"
                     ],
                     "rule": "equal_elim",
                     "th": "m * Suc k_ = m * 0 ⊢ m * Suc k_ = 0"
                 },
                 {
                     "args": "",
-                    "id": "38",
+                    "id": "37",
                     "prevs": [
-                        "29",
-                        "37"
+                        "28",
+                        "36"
                     ],
                     "rule": "equal_elim",
                     "th": "m * Suc k_ = m * 0 ⊢ m = 0 ∨ Suc k_ = 0"
                 },
                 {
                     "args": "falseE, {A: Suc k_ = 0}",
-                    "id": "39",
+                    "id": "38",
                     "prevs": [
-                        "20"
+                        "19"
                     ],
                     "rule": "apply_theorem_for",
                     "th": "¬(m = 0), m = 0 ⊢ Suc k_ = 0"
                 },
                 {
                     "args": "m = 0",
-                    "id": "40",
+                    "id": "39",
                     "prevs": [
-                        "39"
+                        "38"
                     ],
                     "rule": "implies_intr",
                     "th": "¬(m = 0) ⊢ m = 0 ⟶ Suc k_ = 0"
                 },
                 {
                     "args": "Suc k_ = 0",
-                    "id": "41",
+                    "id": "40",
                     "prevs": [],
                     "rule": "assume",
                     "th": "Suc k_ = 0 ⊢ Suc k_ = 0"
                 },
                 {
                     "args": "Suc k_ = 0",
-                    "id": "42",
+                    "id": "41",
                     "prevs": [
-                        "41"
+                        "40"
                     ],
                     "rule": "implies_intr",
                     "th": "⊢ Suc k_ = 0 ⟶ Suc k_ = 0"
                 },
                 {
                     "args": "disjE, {A: m = 0, B: Suc k_ = 0, C: Suc k_ = 0}",
-                    "id": "43",
+                    "id": "42",
                     "prevs": [
-                        "38",
-                        "40",
-                        "42"
+                        "37",
+                        "39",
+                        "41"
                     ],
                     "rule": "apply_theorem_for",
                     "th": "m * Suc k_ = m * 0, ¬(m = 0) ⊢ Suc k_ = 0"
                 },
                 {
                     "args": "m * Suc k_ = m * 0",
-                    "id": "44",
+                    "id": "43",
                     "prevs": [
-                        "43"
+                        "42"
                     ],
                     "rule": "implies_intr",
                     "th": "¬(m = 0) ⊢ m * Suc k_ = m * 0 ⟶ Suc k_ = 0"
                 },
                 {
                     "args": "∀p. m * k_ = m * p ⟶ k_ = p",
-                    "id": "45",
+                    "id": "44",
                     "prevs": [],
                     "rule": "assume",
                     "th": "∀p. m * k_ = m * p ⟶ k_ = p ⊢ ∀p. m * k_ = m * p ⟶ k_ = p"
                 },
                 {
                     "args": "(q_::nat)",
-                    "id": "46",
+                    "id": "45",
                     "prevs": [
-                        "45"
+                        "44"
                     ],
                     "rule": "forall_elim",
                     "th": "∀p. m * k_ = m * p ⟶ k_ = p ⊢ m * k_ = m * q_ ⟶ k_ = q_"
                 },
                 {
-                    "args": "mult_Suc_right",
-                    "id": "47",
+                    "args": "mult_Suc_right, {x: m, y: (k_::nat)}",
+                    "id": "46",
                     "prevs": [],
-                    "rule": "theorem",
-                    "th": ""
-                },
-                {
-                    "args": "{x: m, y: (k_::nat)}",
-                    "id": "48",
-                    "prevs": [
-                        "47"
-                    ],
-                    "rule": "substitution",
+                    "rule": "apply_theorem_for",
                     "th": "⊢ m * Suc k_ = m + m * k_"
                 },
                 {
                     "args": "",
-                    "id": "49",
+                    "id": "47",
                     "prevs": [
                         "5",
-                        "48"
+                        "46"
                     ],
                     "rule": "combination",
                     "th": "⊢ equals (m * Suc k_) = (equals (m + m * k_))"
                 },
                 {
-                    "args": "{x: m, y: (q_::nat)}",
-                    "id": "50",
-                    "prevs": [
-                        "47"
-                    ],
-                    "rule": "substitution",
+                    "args": "mult_Suc_right, {x: m, y: (q_::nat)}",
+                    "id": "48",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
                     "th": "⊢ m * Suc q_ = m + m * q_"
+                },
+                {
+                    "args": "",
+                    "id": "49",
+                    "prevs": [
+                        "47",
+                        "48"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ m * Suc k_ = m * Suc q_ ⟷ m + m * k_ = m + m * q_"
+                },
+                {
+                    "args": "m * Suc k_ = m * Suc q_",
+                    "id": "50",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "m * Suc k_ = m * Suc q_ ⊢ m * Suc k_ = m * Suc q_"
                 },
                 {
                     "args": "",
@@ -3755,205 +3752,188 @@
                         "49",
                         "50"
                     ],
-                    "rule": "combination",
-                    "th": "⊢ m * Suc k_ = m * Suc q_ ⟷ m + m * k_ = m + m * q_"
-                },
-                {
-                    "args": "m * Suc k_ = m * Suc q_",
-                    "id": "52",
-                    "prevs": [],
-                    "rule": "assume",
-                    "th": "m * Suc k_ = m * Suc q_ ⊢ m * Suc k_ = m * Suc q_"
-                },
-                {
-                    "args": "",
-                    "id": "53",
-                    "prevs": [
-                        "51",
-                        "52"
-                    ],
                     "rule": "equal_elim",
                     "th": "m * Suc k_ = m * Suc q_ ⊢ m + m * k_ = m + m * q_"
                 },
                 {
                     "args": "add_cancel_left",
-                    "id": "54",
+                    "id": "52",
                     "prevs": [
-                        "53"
+                        "51"
                     ],
                     "rule": "apply_theorem",
                     "th": "m * Suc k_ = m * Suc q_ ⊢ m * k_ = m * q_"
                 },
                 {
                     "args": "",
-                    "id": "55",
+                    "id": "53",
                     "prevs": [
-                        "46",
-                        "54"
+                        "45",
+                        "52"
                     ],
                     "rule": "implies_elim",
                     "th": "∀p. m * k_ = m * p ⟶ k_ = p, m * Suc k_ = m * Suc q_ ⊢ (k_::nat) = q_"
                 },
                 {
                     "args": "",
-                    "id": "56",
+                    "id": "54",
                     "prevs": [
-                        "30",
-                        "55"
+                        "29",
+                        "53"
                     ],
                     "rule": "combination",
                     "th": "∀p. m * k_ = m * p ⟶ k_ = p, m * Suc k_ = m * Suc q_ ⊢ Suc k_ = Suc q_"
                 },
                 {
                     "args": "m * Suc k_ = m * Suc q_",
-                    "id": "57",
+                    "id": "55",
                     "prevs": [
-                        "56"
+                        "54"
                     ],
                     "rule": "implies_intr",
                     "th": "∀p. m * k_ = m * p ⟶ k_ = p ⊢ m * Suc k_ = m * Suc q_ ⟶ Suc k_ = Suc q_"
                 },
                 {
                     "args": "m * Suc k_ = m * q_ ⟶ Suc k_ = q_",
-                    "id": "58",
+                    "id": "56",
                     "prevs": [
-                        "57"
+                        "55"
                     ],
                     "rule": "implies_intr",
                     "th": "∀p. m * k_ = m * p ⟶ k_ = p ⊢ (m * Suc k_ = m * q_ ⟶ Suc k_ = q_) ⟶ m * Suc k_ = m * Suc q_ ⟶ Suc k_ = Suc q_"
                 },
                 {
                     "args": "(q_::nat)",
-                    "id": "59",
+                    "id": "57",
                     "prevs": [
-                        "58"
+                        "56"
                     ],
                     "rule": "forall_intr",
                     "th": "∀p. m * k_ = m * p ⟶ k_ = p ⊢ ∀q_. (m * Suc k_ = m * q_ ⟶ Suc k_ = q_) ⟶ m * Suc k_ = m * Suc q_ ⟶ Suc k_ = Suc q_"
                 },
                 {
                     "args": "nat_induct, {P: λp. m * Suc k_ = m * p ⟶ Suc k_ = p, x: p}",
-                    "id": "60",
+                    "id": "58",
                     "prevs": [
-                        "44",
-                        "59"
+                        "43",
+                        "57"
                     ],
                     "rule": "apply_theorem_for",
                     "th": "¬(m = 0), ∀p. m * k_ = m * p ⟶ k_ = p ⊢ m * Suc k_ = m * p ⟶ Suc k_ = p"
                 },
                 {
                     "args": "p",
-                    "id": "61",
+                    "id": "59",
                     "prevs": [
-                        "60"
+                        "58"
                     ],
                     "rule": "forall_intr",
                     "th": "¬(m = 0), ∀p. m * k_ = m * p ⟶ k_ = p ⊢ ∀p. m * Suc k_ = m * p ⟶ Suc k_ = p"
                 },
                 {
                     "args": "∀p. m * k_ = m * p ⟶ k_ = p",
-                    "id": "62",
+                    "id": "60",
                     "prevs": [
-                        "61"
+                        "59"
                     ],
                     "rule": "implies_intr",
                     "th": "¬(m = 0) ⊢ (∀p. m * k_ = m * p ⟶ k_ = p) ⟶ (∀p. m * Suc k_ = m * p ⟶ Suc k_ = p)"
                 },
                 {
                     "args": "(k_::nat)",
-                    "id": "63",
+                    "id": "61",
                     "prevs": [
-                        "62"
+                        "60"
                     ],
                     "rule": "forall_intr",
                     "th": "¬(m = 0) ⊢ ∀k_. (∀p. m * k_ = m * p ⟶ k_ = p) ⟶ (∀p. m * Suc k_ = m * p ⟶ Suc k_ = p)"
                 },
                 {
                     "args": "nat_induct, {P: λn. ∀p. m * n = m * p ⟶ n = p, x: n}",
-                    "id": "64",
+                    "id": "62",
                     "prevs": [
-                        "28",
-                        "63"
+                        "27",
+                        "61"
                     ],
                     "rule": "apply_theorem_for",
                     "th": "¬(m = 0) ⊢ ∀p. m * n = m * p ⟶ n = p"
                 },
                 {
                     "args": "p",
-                    "id": "65",
+                    "id": "63",
                     "prevs": [
-                        "64"
+                        "62"
                     ],
                     "rule": "forall_elim",
                     "th": "¬(m = 0) ⊢ m * n = m * p ⟶ n = p"
                 },
                 {
                     "args": "m * n = m * p",
-                    "id": "66",
+                    "id": "64",
                     "prevs": [],
                     "rule": "assume",
                     "th": "m * n = m * p ⊢ m * n = m * p"
                 },
                 {
                     "args": "",
-                    "id": "67",
+                    "id": "65",
                     "prevs": [
-                        "65",
-                        "66"
+                        "63",
+                        "64"
                     ],
                     "rule": "implies_elim",
                     "th": "¬(m = 0), m * n = m * p ⊢ n = p"
                 },
                 {
                     "args": "disjI2, {A: m = 0, B: n = p}",
-                    "id": "68",
+                    "id": "66",
                     "prevs": [
-                        "67"
+                        "65"
                     ],
                     "rule": "apply_theorem_for",
                     "th": "¬(m = 0), m * n = m * p ⊢ m = 0 ∨ n = p"
                 },
                 {
                     "args": "¬(m = 0)",
-                    "id": "69",
+                    "id": "67",
                     "prevs": [
-                        "68"
+                        "66"
                     ],
                     "rule": "implies_intr",
                     "th": "m * n = m * p ⊢ ¬(m = 0) ⟶ m = 0 ∨ n = p"
                 },
                 {
                     "args": "disjE, {A: m = 0, B: ¬(m = 0), C: m = 0 ∨ n = p}",
-                    "id": "70",
+                    "id": "68",
                     "prevs": [
                         "0",
                         "3",
-                        "69"
+                        "67"
                     ],
                     "rule": "apply_theorem_for",
                     "th": "m * n = m * p ⊢ m = 0 ∨ n = p"
                 },
                 {
                     "args": "m * n = m * p",
-                    "id": "71",
+                    "id": "69",
                     "prevs": [
-                        "70"
+                        "68"
                     ],
                     "rule": "implies_intr",
                     "th": "⊢ m * n = m * p ⟶ m = 0 ∨ n = p"
                 },
                 {
                     "args": "m = 0 ∨ n = p",
-                    "id": "72",
+                    "id": "70",
                     "prevs": [],
                     "rule": "assume",
                     "th": "m = 0 ∨ n = p ⊢ m = 0 ∨ n = p"
                 },
                 {
                     "args": "",
-                    "id": "73",
+                    "id": "71",
                     "prevs": [
-                        "9",
+                        "8",
                         "1"
                     ],
                     "rule": "combination",
@@ -3961,232 +3941,221 @@
                 },
                 {
                     "args": "n",
-                    "id": "74",
+                    "id": "72",
                     "prevs": [],
                     "rule": "reflexive",
                     "th": "⊢ n = n"
                 },
                 {
                     "args": "",
-                    "id": "75",
+                    "id": "73",
                     "prevs": [
-                        "73",
-                        "74"
+                        "71",
+                        "72"
                     ],
                     "rule": "combination",
                     "th": "m = 0 ⊢ m * n = 0 * n"
                 },
                 {
                     "args": "",
-                    "id": "76",
+                    "id": "74",
                     "prevs": [
                         "5",
-                        "75"
+                        "73"
                     ],
                     "rule": "combination",
                     "th": "m = 0 ⊢ equals (m * n) = (equals (0 * n))"
                 },
                 {
                     "args": "",
-                    "id": "77",
+                    "id": "75",
                     "prevs": [
-                        "73",
-                        "12"
+                        "71",
+                        "11"
                     ],
                     "rule": "combination",
                     "th": "m = 0 ⊢ m * p = 0 * p"
                 },
                 {
                     "args": "",
-                    "id": "78",
+                    "id": "76",
                     "prevs": [
-                        "76",
-                        "77"
+                        "74",
+                        "75"
                     ],
                     "rule": "combination",
                     "th": "m = 0 ⊢ m * n = m * p ⟷ 0 * n = 0 * p"
                 },
                 {
-                    "args": "nat_times_def_1",
-                    "id": "79",
+                    "args": "nat_times_def_1, {n: n}",
+                    "id": "77",
                     "prevs": [],
-                    "rule": "theorem",
-                    "th": ""
-                },
-                {
-                    "args": "{n: n}",
-                    "id": "80",
-                    "prevs": [
-                        "79"
-                    ],
-                    "rule": "substitution",
+                    "rule": "apply_theorem_for",
                     "th": "⊢ 0 * n = 0"
                 },
                 {
                     "args": "",
-                    "id": "81",
+                    "id": "78",
                     "prevs": [
                         "5",
-                        "80"
+                        "77"
                     ],
                     "rule": "combination",
                     "th": "⊢ equals (0 * n) = (equals 0)"
                 },
                 {
-                    "args": "{n: p}",
-                    "id": "82",
-                    "prevs": [
-                        "79"
-                    ],
-                    "rule": "substitution",
+                    "args": "nat_times_def_1, {n: p}",
+                    "id": "79",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
                     "th": "⊢ 0 * p = 0"
                 },
                 {
                     "args": "",
-                    "id": "83",
+                    "id": "80",
                     "prevs": [
-                        "81",
-                        "82"
+                        "78",
+                        "79"
                     ],
                     "rule": "combination",
                     "th": "⊢ 0 * n = 0 * p ⟷ (0::nat) = 0"
                 },
                 {
                     "args": "",
-                    "id": "84",
+                    "id": "81",
                     "prevs": [
-                        "78",
-                        "83"
+                        "76",
+                        "80"
                     ],
                     "rule": "transitive",
                     "th": "m = 0 ⊢ m * n = m * p ⟷ (0::nat) = 0"
                 },
                 {
                     "args": "",
-                    "id": "85",
+                    "id": "82",
                     "prevs": [
-                        "84"
+                        "81"
                     ],
                     "rule": "symmetric",
                     "th": "m = 0 ⊢ (0::nat) = 0 ⟷ m * n = m * p"
                 },
                 {
                     "args": "(0::nat)",
-                    "id": "86",
+                    "id": "83",
                     "prevs": [],
                     "rule": "reflexive",
                     "th": "⊢ (0::nat) = 0"
                 },
                 {
                     "args": "",
-                    "id": "87",
+                    "id": "84",
                     "prevs": [
-                        "85",
-                        "86"
+                        "82",
+                        "83"
                     ],
                     "rule": "equal_elim",
                     "th": "m = 0 ⊢ m * n = m * p"
                 },
                 {
                     "args": "m = 0",
-                    "id": "88",
+                    "id": "85",
                     "prevs": [
-                        "87"
+                        "84"
                     ],
                     "rule": "implies_intr",
                     "th": "⊢ m = 0 ⟶ m * n = m * p"
                 },
                 {
                     "args": "n = p",
-                    "id": "89",
+                    "id": "86",
                     "prevs": [],
                     "rule": "assume",
                     "th": "n = p ⊢ n = p"
                 },
                 {
                     "args": "",
-                    "id": "90",
+                    "id": "87",
                     "prevs": [
-                        "11",
-                        "89"
+                        "10",
+                        "86"
                     ],
                     "rule": "combination",
                     "th": "n = p ⊢ m * n = m * p"
                 },
                 {
                     "args": "",
-                    "id": "91",
+                    "id": "88",
                     "prevs": [
                         "5",
-                        "90"
+                        "87"
                     ],
                     "rule": "combination",
                     "th": "n = p ⊢ equals (m * n) = (equals (m * p))"
                 },
                 {
                     "args": "",
-                    "id": "92",
+                    "id": "89",
                     "prevs": [
-                        "91",
-                        "13"
+                        "88",
+                        "12"
                     ],
                     "rule": "combination",
                     "th": "n = p ⊢ m * n = m * p ⟷ m * p = m * p"
                 },
                 {
                     "args": "",
-                    "id": "93",
+                    "id": "90",
                     "prevs": [
-                        "92"
+                        "89"
                     ],
                     "rule": "symmetric",
                     "th": "n = p ⊢ m * p = m * p ⟷ m * n = m * p"
                 },
                 {
                     "args": "",
-                    "id": "94",
+                    "id": "91",
                     "prevs": [
-                        "93",
-                        "13"
+                        "90",
+                        "12"
                     ],
                     "rule": "equal_elim",
                     "th": "n = p ⊢ m * n = m * p"
                 },
                 {
                     "args": "n = p",
-                    "id": "95",
+                    "id": "92",
                     "prevs": [
-                        "94"
+                        "91"
                     ],
                     "rule": "implies_intr",
                     "th": "⊢ n = p ⟶ m * n = m * p"
                 },
                 {
                     "args": "disjE, {A: m = 0, B: n = p, C: m * n = m * p}",
-                    "id": "96",
+                    "id": "93",
                     "prevs": [
-                        "72",
-                        "88",
-                        "95"
+                        "70",
+                        "85",
+                        "92"
                     ],
                     "rule": "apply_theorem_for",
                     "th": "m = 0 ∨ n = p ⊢ m * n = m * p"
                 },
                 {
                     "args": "m = 0 ∨ n = p",
-                    "id": "97",
+                    "id": "94",
                     "prevs": [
-                        "96"
+                        "93"
                     ],
                     "rule": "implies_intr",
                     "th": "⊢ m = 0 ∨ n = p ⟶ m * n = m * p"
                 },
                 {
                     "args": "iffI",
-                    "id": "98",
+                    "id": "95",
                     "prevs": [
-                        "71",
-                        "97"
+                        "69",
+                        "94"
                     ],
                     "rule": "apply_theorem",
                     "th": "⊢ m * n = m * p ⟷ m = 0 ∨ n = p"
@@ -4340,228 +4309,228 @@
                     "th": "⊢ (equals::nat ⇒ nat ⇒ bool) = equals"
                 },
                 {
-                    "args": "nat_times_def_1",
+                    "args": "nat_times_def_1, {n: n}",
                     "id": "2",
                     "prevs": [],
-                    "rule": "theorem",
-                    "th": ""
-                },
-                {
-                    "args": "{n: n}",
-                    "id": "3",
-                    "prevs": [
-                        "2"
-                    ],
-                    "rule": "substitution",
+                    "rule": "apply_theorem_for",
                     "th": "⊢ 0 * n = 0"
                 },
                 {
                     "args": "",
-                    "id": "4",
+                    "id": "3",
                     "prevs": [
                         "1",
-                        "3"
+                        "2"
                     ],
                     "rule": "combination",
                     "th": "⊢ equals (0 * n) = (equals 0)"
                 },
                 {
                     "args": "(1::nat)",
-                    "id": "5",
+                    "id": "4",
                     "prevs": [],
                     "rule": "reflexive",
                     "th": "⊢ (1::nat) = 1"
                 },
                 {
                     "args": "",
-                    "id": "6",
+                    "id": "5",
                     "prevs": [
-                        "4",
-                        "5"
+                        "3",
+                        "4"
                     ],
                     "rule": "combination",
                     "th": "⊢ 0 * n = 1 ⟷ (0::nat) = 1"
                 },
                 {
                     "args": "0 * n = 1",
-                    "id": "7",
+                    "id": "6",
                     "prevs": [],
                     "rule": "assume",
                     "th": "0 * n = 1 ⊢ 0 * n = 1"
                 },
                 {
                     "args": "",
-                    "id": "8",
+                    "id": "7",
                     "prevs": [
-                        "6",
-                        "7"
+                        "5",
+                        "6"
                     ],
                     "rule": "equal_elim",
                     "th": "0 * n = 1 ⊢ (0::nat) = 1"
                 },
                 {
                     "args": "",
-                    "id": "9",
+                    "id": "8",
                     "prevs": [
-                        "8"
+                        "7"
                     ],
                     "rule": "symmetric",
                     "th": "0 * n = 1 ⊢ (1::nat) = 0"
                 },
                 {
                     "args": "negE",
-                    "id": "10",
+                    "id": "9",
                     "prevs": [
                         "0",
-                        "9"
+                        "8"
                     ],
                     "rule": "apply_theorem",
                     "th": "0 * n = 1 ⊢ false"
                 },
                 {
                     "args": "falseE, {A: (0::nat) = 1 ∧ n = 1}",
-                    "id": "11",
+                    "id": "10",
                     "prevs": [
-                        "10"
+                        "9"
                     ],
                     "rule": "apply_theorem_for",
                     "th": "0 * n = 1 ⊢ (0::nat) = 1 ∧ n = 1"
                 },
                 {
                     "args": "0 * n = 1",
-                    "id": "12",
+                    "id": "11",
                     "prevs": [
-                        "11"
+                        "10"
                     ],
                     "rule": "implies_intr",
                     "th": "⊢ 0 * n = 1 ⟶ (0::nat) = 1 ∧ n = 1"
                 },
                 {
-                    "args": "mult_0_right",
-                    "id": "13",
+                    "args": "mult_0_right, {x: Suc a_}",
+                    "id": "12",
                     "prevs": [],
-                    "rule": "theorem",
-                    "th": ""
-                },
-                {
-                    "args": "{x: Suc a_}",
-                    "id": "14",
-                    "prevs": [
-                        "13"
-                    ],
-                    "rule": "substitution",
+                    "rule": "apply_theorem_for",
                     "th": "⊢ Suc a_ * 0 = 0"
                 },
                 {
                     "args": "",
-                    "id": "15",
+                    "id": "13",
                     "prevs": [
                         "1",
-                        "14"
+                        "12"
                     ],
                     "rule": "combination",
                     "th": "⊢ equals (Suc a_ * 0) = (equals 0)"
                 },
                 {
                     "args": "",
-                    "id": "16",
+                    "id": "14",
                     "prevs": [
-                        "15",
-                        "5"
+                        "13",
+                        "4"
                     ],
                     "rule": "combination",
                     "th": "⊢ Suc a_ * 0 = 1 ⟷ (0::nat) = 1"
                 },
                 {
                     "args": "Suc a_ * 0 = 1",
-                    "id": "17",
+                    "id": "15",
                     "prevs": [],
                     "rule": "assume",
                     "th": "Suc a_ * 0 = 1 ⊢ Suc a_ * 0 = 1"
                 },
                 {
                     "args": "",
-                    "id": "18",
+                    "id": "16",
                     "prevs": [
-                        "16",
-                        "17"
+                        "14",
+                        "15"
                     ],
                     "rule": "equal_elim",
                     "th": "Suc a_ * 0 = 1 ⊢ (0::nat) = 1"
                 },
                 {
                     "args": "",
-                    "id": "19",
+                    "id": "17",
                     "prevs": [
-                        "18"
+                        "16"
                     ],
                     "rule": "symmetric",
                     "th": "Suc a_ * 0 = 1 ⊢ (1::nat) = 0"
                 },
                 {
                     "args": "negE",
-                    "id": "20",
+                    "id": "18",
                     "prevs": [
                         "0",
-                        "19"
+                        "17"
                     ],
                     "rule": "apply_theorem",
                     "th": "Suc a_ * 0 = 1 ⊢ false"
                 },
                 {
                     "args": "falseE, {A: Suc a_ = 1 ∧ (0::nat) = 1}",
-                    "id": "21",
+                    "id": "19",
                     "prevs": [
-                        "20"
+                        "18"
                     ],
                     "rule": "apply_theorem_for",
                     "th": "Suc a_ * 0 = 1 ⊢ Suc a_ = 1 ∧ (0::nat) = 1"
                 },
                 {
                     "args": "Suc a_ * 0 = 1",
-                    "id": "22",
+                    "id": "20",
                     "prevs": [
-                        "21"
+                        "19"
                     ],
                     "rule": "implies_intr",
                     "th": "⊢ Suc a_ * 0 = 1 ⟶ Suc a_ = 1 ∧ (0::nat) = 1"
                 },
                 {
                     "args": "conj",
-                    "id": "23",
+                    "id": "21",
                     "prevs": [],
                     "rule": "reflexive",
                     "th": "⊢ conj = conj"
                 },
                 {
                     "args": "Suc",
-                    "id": "24",
+                    "id": "22",
                     "prevs": [],
                     "rule": "reflexive",
                     "th": "⊢ Suc = Suc"
                 },
                 {
                     "args": "mult_eq_0, {x: (a_::nat), y: Suc b_}",
-                    "id": "25",
+                    "id": "23",
                     "prevs": [],
                     "rule": "apply_theorem_for",
                     "th": "⊢ a_ * Suc b_ = 0 ⟷ a_ = 0 ∨ Suc b_ = 0"
                 },
                 {
-                    "args": "nat_times_def_2",
-                    "id": "26",
+                    "args": "nat_times_def_2, {m: (a_::nat), n: Suc b_}",
+                    "id": "24",
                     "prevs": [],
-                    "rule": "theorem",
-                    "th": ""
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ Suc a_ * Suc b_ = Suc b_ + a_ * Suc b_"
                 },
                 {
-                    "args": "{m: (a_::nat), n: Suc b_}",
-                    "id": "27",
+                    "args": "",
+                    "id": "25",
                     "prevs": [
-                        "26"
+                        "1",
+                        "24"
                     ],
-                    "rule": "substitution",
-                    "th": "⊢ Suc a_ * Suc b_ = Suc b_ + a_ * Suc b_"
+                    "rule": "combination",
+                    "th": "⊢ equals (Suc a_ * Suc b_) = (equals (Suc b_ + a_ * Suc b_))"
+                },
+                {
+                    "args": "",
+                    "id": "26",
+                    "prevs": [
+                        "25",
+                        "4"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ Suc a_ * Suc b_ = 1 ⟷ Suc b_ + a_ * Suc b_ = 1"
+                },
+                {
+                    "args": "nat_plus_def_2, {m: (b_::nat), n: a_ * Suc b_}",
+                    "id": "27",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ Suc b_ + a_ * Suc b_ = Suc (b_ + a_ * Suc b_)"
                 },
                 {
                     "args": "",
@@ -4571,767 +4540,768 @@
                         "27"
                     ],
                     "rule": "combination",
-                    "th": "⊢ equals (Suc a_ * Suc b_) = (equals (Suc b_ + a_ * Suc b_))"
+                    "th": "⊢ equals (Suc b_ + a_ * Suc b_) = (equals (Suc (b_ + a_ * Suc b_)))"
                 },
                 {
                     "args": "",
                     "id": "29",
                     "prevs": [
                         "28",
-                        "5"
-                    ],
-                    "rule": "combination",
-                    "th": "⊢ Suc a_ * Suc b_ = 1 ⟷ Suc b_ + a_ * Suc b_ = 1"
-                },
-                {
-                    "args": "nat_plus_def_2",
-                    "id": "30",
-                    "prevs": [],
-                    "rule": "theorem",
-                    "th": ""
-                },
-                {
-                    "args": "{m: (b_::nat), n: a_ * Suc b_}",
-                    "id": "31",
-                    "prevs": [
-                        "30"
-                    ],
-                    "rule": "substitution",
-                    "th": "⊢ Suc b_ + a_ * Suc b_ = Suc (b_ + a_ * Suc b_)"
-                },
-                {
-                    "args": "",
-                    "id": "32",
-                    "prevs": [
-                        "1",
-                        "31"
-                    ],
-                    "rule": "combination",
-                    "th": "⊢ equals (Suc b_ + a_ * Suc b_) = (equals (Suc (b_ + a_ * Suc b_)))"
-                },
-                {
-                    "args": "",
-                    "id": "33",
-                    "prevs": [
-                        "32",
-                        "5"
+                        "4"
                     ],
                     "rule": "combination",
                     "th": "⊢ Suc b_ + a_ * Suc b_ = 1 ⟷ Suc (b_ + a_ * Suc b_) = 1"
                 },
                 {
                     "args": "",
-                    "id": "34",
+                    "id": "30",
                     "prevs": [
-                        "29",
-                        "33"
+                        "26",
+                        "29"
                     ],
                     "rule": "transitive",
                     "th": "⊢ Suc a_ * Suc b_ = 1 ⟷ Suc (b_ + a_ * Suc b_) = 1"
                 },
                 {
                     "args": "(plus::nat ⇒ nat ⇒ nat)",
-                    "id": "35",
+                    "id": "31",
                     "prevs": [],
                     "rule": "reflexive",
                     "th": "⊢ (plus::nat ⇒ nat ⇒ nat) = plus"
                 },
                 {
                     "args": "(b_::nat)",
-                    "id": "36",
+                    "id": "32",
                     "prevs": [],
                     "rule": "reflexive",
                     "th": "⊢ (b_::nat) = b_"
                 },
                 {
                     "args": "",
-                    "id": "37",
+                    "id": "33",
                     "prevs": [
-                        "35",
-                        "36"
+                        "31",
+                        "32"
                     ],
                     "rule": "combination",
                     "th": "⊢ plus (b_::nat) = plus b_"
                 },
                 {
                     "args": "(times::nat ⇒ nat ⇒ nat)",
-                    "id": "38",
+                    "id": "34",
                     "prevs": [],
                     "rule": "reflexive",
                     "th": "⊢ (times::nat ⇒ nat ⇒ nat) = times"
                 },
                 {
                     "args": "(a_::nat)",
-                    "id": "39",
+                    "id": "35",
                     "prevs": [],
                     "rule": "reflexive",
                     "th": "⊢ (a_::nat) = a_"
                 },
                 {
                     "args": "",
-                    "id": "40",
+                    "id": "36",
                     "prevs": [
-                        "38",
-                        "39"
+                        "34",
+                        "35"
                     ],
                     "rule": "combination",
                     "th": "⊢ times (a_::nat) = times a_"
                 },
                 {
                     "args": "",
-                    "id": "41",
+                    "id": "37",
                     "prevs": [
-                        "24",
-                        "36"
+                        "22",
+                        "32"
                     ],
                     "rule": "combination",
                     "th": "⊢ Suc b_ = Suc b_"
                 },
                 {
                     "args": "",
-                    "id": "42",
+                    "id": "38",
                     "prevs": [
-                        "40",
-                        "41"
+                        "36",
+                        "37"
                     ],
                     "rule": "combination",
                     "th": "⊢ a_ * Suc b_ = a_ * Suc b_"
                 },
                 {
                     "args": "",
-                    "id": "43",
+                    "id": "39",
                     "prevs": [
-                        "37",
-                        "42"
+                        "33",
+                        "38"
                     ],
                     "rule": "combination",
                     "th": "⊢ b_ + a_ * Suc b_ = b_ + a_ * Suc b_"
                 },
                 {
                     "args": "",
-                    "id": "44",
+                    "id": "40",
                     "prevs": [
-                        "24",
-                        "43"
+                        "22",
+                        "39"
                     ],
                     "rule": "combination",
                     "th": "⊢ Suc (b_ + a_ * Suc b_) = Suc (b_ + a_ * Suc b_)"
                 },
                 {
                     "args": "",
-                    "id": "45",
+                    "id": "41",
                     "prevs": [
                         "1",
-                        "44"
+                        "40"
                     ],
                     "rule": "combination",
                     "th": "⊢ equals (Suc (b_ + a_ * Suc b_)) = (equals (Suc (b_ + a_ * Suc b_)))"
                 },
                 {
-                    "args": "nat_one_def",
-                    "id": "46",
+                    "args": "nat_one_def, {}",
+                    "id": "42",
                     "prevs": [],
-                    "rule": "theorem",
-                    "th": ""
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ 1 = Suc 0"
                 },
                 {
                     "args": "",
-                    "id": "47",
+                    "id": "43",
                     "prevs": [
-                        "45",
-                        "46"
+                        "41",
+                        "42"
                     ],
                     "rule": "combination",
                     "th": "⊢ Suc (b_ + a_ * Suc b_) = 1 ⟷ Suc (b_ + a_ * Suc b_) = Suc 0"
                 },
                 {
                     "args": "",
-                    "id": "48",
+                    "id": "44",
                     "prevs": [
-                        "34",
-                        "47"
+                        "30",
+                        "43"
                     ],
                     "rule": "transitive",
                     "th": "⊢ Suc a_ * Suc b_ = 1 ⟷ Suc (b_ + a_ * Suc b_) = Suc 0"
                 },
                 {
                     "args": "Suc a_ * Suc b_ = 1",
-                    "id": "49",
+                    "id": "45",
                     "prevs": [],
                     "rule": "assume",
                     "th": "Suc a_ * Suc b_ = 1 ⊢ Suc a_ * Suc b_ = 1"
                 },
                 {
                     "args": "",
-                    "id": "50",
+                    "id": "46",
                     "prevs": [
-                        "48",
-                        "49"
+                        "44",
+                        "45"
                     ],
                     "rule": "equal_elim",
                     "th": "Suc a_ * Suc b_ = 1 ⊢ Suc (b_ + a_ * Suc b_) = Suc 0"
                 },
                 {
                     "args": "nat_Suc_inject",
-                    "id": "51",
+                    "id": "47",
                     "prevs": [
-                        "50"
+                        "46"
                     ],
                     "rule": "apply_theorem",
                     "th": "Suc a_ * Suc b_ = 1 ⊢ b_ + a_ * Suc b_ = 0"
                 },
                 {
                     "args": "add_is_zero",
-                    "id": "52",
+                    "id": "48",
                     "prevs": [
-                        "51"
+                        "47"
                     ],
                     "rule": "apply_theorem",
                     "th": "Suc a_ * Suc b_ = 1 ⊢ b_ = 0 ∧ a_ * Suc b_ = 0"
                 },
                 {
                     "args": "conjD2",
-                    "id": "53",
+                    "id": "49",
                     "prevs": [
-                        "52"
+                        "48"
                     ],
                     "rule": "apply_theorem",
                     "th": "Suc a_ * Suc b_ = 1 ⊢ a_ * Suc b_ = 0"
                 },
                 {
                     "args": "",
-                    "id": "54",
+                    "id": "50",
                     "prevs": [
-                        "25",
-                        "53"
+                        "23",
+                        "49"
                     ],
                     "rule": "equal_elim",
                     "th": "Suc a_ * Suc b_ = 1 ⊢ (a_::nat) = 0 ∨ Suc b_ = 0"
                 },
                 {
                     "args": "(a_::nat) = 0",
-                    "id": "55",
+                    "id": "51",
                     "prevs": [],
                     "rule": "assume",
                     "th": "(a_::nat) = 0 ⊢ (a_::nat) = 0"
                 },
                 {
                     "args": "(a_::nat) = 0",
-                    "id": "56",
+                    "id": "52",
                     "prevs": [
-                        "55"
+                        "51"
                     ],
                     "rule": "implies_intr",
                     "th": "⊢ (a_::nat) = 0 ⟶ (a_::nat) = 0"
                 },
                 {
                     "args": "nat_zero_Suc_neq, {n: (b_::nat)}",
-                    "id": "57",
+                    "id": "53",
                     "prevs": [],
                     "rule": "apply_theorem_for",
                     "th": "⊢ ¬(0 = Suc b_)"
                 },
                 {
                     "args": "Suc b_ = 0",
-                    "id": "58",
+                    "id": "54",
                     "prevs": [],
                     "rule": "assume",
                     "th": "Suc b_ = 0 ⊢ Suc b_ = 0"
                 },
                 {
                     "args": "",
-                    "id": "59",
+                    "id": "55",
                     "prevs": [
-                        "58"
+                        "54"
                     ],
                     "rule": "symmetric",
                     "th": "Suc b_ = 0 ⊢ 0 = Suc b_"
                 },
                 {
                     "args": "negE",
-                    "id": "60",
+                    "id": "56",
                     "prevs": [
-                        "57",
-                        "59"
+                        "53",
+                        "55"
                     ],
                     "rule": "apply_theorem",
                     "th": "Suc b_ = 0 ⊢ false"
                 },
                 {
                     "args": "falseE, {A: (a_::nat) = 0}",
-                    "id": "61",
+                    "id": "57",
                     "prevs": [
-                        "60"
+                        "56"
                     ],
                     "rule": "apply_theorem_for",
                     "th": "Suc b_ = 0 ⊢ (a_::nat) = 0"
                 },
                 {
                     "args": "Suc b_ = 0",
-                    "id": "62",
+                    "id": "58",
                     "prevs": [
-                        "61"
+                        "57"
                     ],
                     "rule": "implies_intr",
                     "th": "⊢ Suc b_ = 0 ⟶ (a_::nat) = 0"
                 },
                 {
                     "args": "disjE, {A: (a_::nat) = 0, B: Suc b_ = 0, C: (a_::nat) = 0}",
-                    "id": "63",
+                    "id": "59",
                     "prevs": [
-                        "54",
-                        "56",
-                        "62"
+                        "50",
+                        "52",
+                        "58"
                     ],
                     "rule": "apply_theorem_for",
                     "th": "Suc a_ * Suc b_ = 1 ⊢ (a_::nat) = 0"
                 },
                 {
                     "args": "",
-                    "id": "64",
+                    "id": "60",
                     "prevs": [
-                        "24",
-                        "63"
+                        "22",
+                        "59"
                     ],
                     "rule": "combination",
                     "th": "Suc a_ * Suc b_ = 1 ⊢ Suc a_ = Suc 0"
                 },
                 {
                     "args": "",
-                    "id": "65",
+                    "id": "61",
                     "prevs": [
                         "1",
-                        "64"
+                        "60"
                     ],
                     "rule": "combination",
                     "th": "Suc a_ * Suc b_ = 1 ⊢ equals (Suc a_) = (equals (Suc 0))"
                 },
                 {
                     "args": "",
-                    "id": "66",
+                    "id": "62",
                     "prevs": [
-                        "65",
-                        "5"
+                        "61",
+                        "4"
                     ],
                     "rule": "combination",
                     "th": "Suc a_ * Suc b_ = 1 ⊢ Suc a_ = 1 ⟷ Suc 0 = 1"
                 },
                 {
                     "args": "",
-                    "id": "67",
+                    "id": "63",
                     "prevs": [
-                        "23",
-                        "66"
+                        "21",
+                        "62"
                     ],
                     "rule": "combination",
                     "th": "Suc a_ * Suc b_ = 1 ⊢ (conj (Suc a_ = 1)) = (conj (Suc 0 = 1))"
                 },
                 {
                     "args": "",
-                    "id": "68",
+                    "id": "64",
                     "prevs": [
                         "1",
-                        "41"
+                        "37"
                     ],
                     "rule": "combination",
                     "th": "⊢ equals (Suc b_) = (equals (Suc b_))"
                 },
                 {
                     "args": "",
-                    "id": "69",
+                    "id": "65",
                     "prevs": [
-                        "68",
-                        "5"
+                        "64",
+                        "4"
                     ],
                     "rule": "combination",
                     "th": "⊢ Suc b_ = 1 ⟷ Suc b_ = 1"
                 },
                 {
                     "args": "",
-                    "id": "70",
+                    "id": "66",
                     "prevs": [
-                        "67",
-                        "69"
+                        "63",
+                        "65"
                     ],
                     "rule": "combination",
                     "th": "Suc a_ * Suc b_ = 1 ⊢ Suc a_ = 1 ∧ Suc b_ = 1 ⟷ Suc 0 = 1 ∧ Suc b_ = 1"
                 },
                 {
                     "args": "(0::nat)",
-                    "id": "71",
+                    "id": "67",
                     "prevs": [],
                     "rule": "reflexive",
                     "th": "⊢ (0::nat) = 0"
                 },
                 {
                     "args": "",
-                    "id": "72",
+                    "id": "68",
                     "prevs": [
-                        "24",
-                        "71"
+                        "22",
+                        "67"
                     ],
                     "rule": "combination",
                     "th": "⊢ Suc 0 = Suc 0"
                 },
                 {
                     "args": "",
-                    "id": "73",
+                    "id": "69",
                     "prevs": [
                         "1",
-                        "72"
+                        "68"
                     ],
                     "rule": "combination",
                     "th": "⊢ equals (Suc 0) = (equals (Suc 0))"
                 },
                 {
                     "args": "",
-                    "id": "74",
+                    "id": "70",
                     "prevs": [
-                        "73",
-                        "5"
+                        "69",
+                        "4"
                     ],
                     "rule": "combination",
                     "th": "⊢ Suc 0 = 1 ⟷ Suc 0 = 1"
                 },
                 {
                     "args": "",
-                    "id": "75",
+                    "id": "71",
                     "prevs": [
-                        "23",
-                        "74"
+                        "21",
+                        "70"
                     ],
                     "rule": "combination",
                     "th": "⊢ (conj (Suc 0 = 1)) = (conj (Suc 0 = 1))"
                 },
                 {
                     "args": "conjD1",
-                    "id": "76",
+                    "id": "72",
                     "prevs": [
-                        "52"
+                        "48"
                     ],
                     "rule": "apply_theorem",
                     "th": "Suc a_ * Suc b_ = 1 ⊢ (b_::nat) = 0"
                 },
                 {
                     "args": "",
-                    "id": "77",
+                    "id": "73",
                     "prevs": [
-                        "24",
-                        "76"
+                        "22",
+                        "72"
                     ],
                     "rule": "combination",
                     "th": "Suc a_ * Suc b_ = 1 ⊢ Suc b_ = Suc 0"
                 },
                 {
                     "args": "",
-                    "id": "78",
+                    "id": "74",
                     "prevs": [
                         "1",
-                        "77"
+                        "73"
                     ],
                     "rule": "combination",
                     "th": "Suc a_ * Suc b_ = 1 ⊢ equals (Suc b_) = (equals (Suc 0))"
                 },
                 {
                     "args": "",
-                    "id": "79",
+                    "id": "75",
                     "prevs": [
-                        "78",
-                        "5"
+                        "74",
+                        "4"
                     ],
                     "rule": "combination",
                     "th": "Suc a_ * Suc b_ = 1 ⊢ Suc b_ = 1 ⟷ Suc 0 = 1"
                 },
                 {
                     "args": "",
-                    "id": "80",
+                    "id": "76",
                     "prevs": [
-                        "75",
-                        "79"
+                        "71",
+                        "75"
                     ],
                     "rule": "combination",
                     "th": "Suc a_ * Suc b_ = 1 ⊢ Suc 0 = 1 ∧ Suc b_ = 1 ⟷ Suc 0 = 1 ∧ Suc 0 = 1"
                 },
                 {
                     "args": "",
-                    "id": "81",
+                    "id": "77",
                     "prevs": [
-                        "70",
-                        "80"
+                        "66",
+                        "76"
                     ],
                     "rule": "transitive",
                     "th": "Suc a_ * Suc b_ = 1 ⊢ Suc a_ = 1 ∧ Suc b_ = 1 ⟷ Suc 0 = 1 ∧ Suc 0 = 1"
                 },
                 {
                     "args": "",
-                    "id": "82",
+                    "id": "78",
                     "prevs": [
-                        "46"
+                        "42"
                     ],
                     "rule": "symmetric",
                     "th": "⊢ Suc 0 = 1"
                 },
                 {
                     "args": "",
-                    "id": "83",
+                    "id": "79",
                     "prevs": [
                         "1",
-                        "82"
+                        "78"
                     ],
                     "rule": "combination",
                     "th": "⊢ equals (Suc 0) = (equals 1)"
                 },
                 {
                     "args": "",
-                    "id": "84",
+                    "id": "80",
                     "prevs": [
-                        "83",
-                        "5"
+                        "79",
+                        "4"
                     ],
                     "rule": "combination",
                     "th": "⊢ Suc 0 = 1 ⟷ (1::nat) = 1"
                 },
                 {
                     "args": "",
-                    "id": "85",
+                    "id": "81",
                     "prevs": [
-                        "23",
-                        "84"
+                        "21",
+                        "80"
                     ],
                     "rule": "combination",
                     "th": "⊢ (conj (Suc 0 = 1)) = (conj ((1::nat) = 1))"
                 },
                 {
                     "args": "",
-                    "id": "86",
+                    "id": "82",
                     "prevs": [
-                        "85",
-                        "84"
+                        "81",
+                        "80"
                     ],
                     "rule": "combination",
                     "th": "⊢ Suc 0 = 1 ∧ Suc 0 = 1 ⟷ (1::nat) = 1 ∧ (1::nat) = 1"
                 },
                 {
                     "args": "",
-                    "id": "87",
+                    "id": "83",
                     "prevs": [
-                        "81",
-                        "86"
+                        "77",
+                        "82"
                     ],
                     "rule": "transitive",
                     "th": "Suc a_ * Suc b_ = 1 ⊢ Suc a_ = 1 ∧ Suc b_ = 1 ⟷ (1::nat) = 1 ∧ (1::nat) = 1"
                 },
                 {
                     "args": "",
-                    "id": "88",
+                    "id": "84",
                     "prevs": [
-                        "87"
+                        "83"
                     ],
                     "rule": "symmetric",
                     "th": "Suc a_ * Suc b_ = 1 ⊢ (1::nat) = 1 ∧ (1::nat) = 1 ⟷ Suc a_ = 1 ∧ Suc b_ = 1"
                 },
                 {
                     "args": "conjI",
-                    "id": "89",
+                    "id": "85",
                     "prevs": [
-                        "5",
-                        "5"
+                        "4",
+                        "4"
                     ],
                     "rule": "apply_theorem",
                     "th": "⊢ (1::nat) = 1 ∧ (1::nat) = 1"
                 },
                 {
                     "args": "",
-                    "id": "90",
+                    "id": "86",
                     "prevs": [
-                        "88",
-                        "89"
+                        "84",
+                        "85"
                     ],
                     "rule": "equal_elim",
                     "th": "Suc a_ * Suc b_ = 1 ⊢ Suc a_ = 1 ∧ Suc b_ = 1"
                 },
                 {
                     "args": "Suc a_ * Suc b_ = 1",
-                    "id": "91",
+                    "id": "87",
                     "prevs": [
-                        "90"
+                        "86"
                     ],
                     "rule": "implies_intr",
                     "th": "⊢ Suc a_ * Suc b_ = 1 ⟶ Suc a_ = 1 ∧ Suc b_ = 1"
                 },
                 {
                     "args": "Suc a_ * b_ = 1 ⟶ Suc a_ = 1 ∧ b_ = 1",
-                    "id": "92",
+                    "id": "88",
                     "prevs": [
-                        "91"
+                        "87"
                     ],
                     "rule": "implies_intr",
                     "th": "⊢ (Suc a_ * b_ = 1 ⟶ Suc a_ = 1 ∧ b_ = 1) ⟶ Suc a_ * Suc b_ = 1 ⟶ Suc a_ = 1 ∧ Suc b_ = 1"
                 },
                 {
                     "args": "(b_::nat)",
-                    "id": "93",
+                    "id": "89",
                     "prevs": [
-                        "92"
+                        "88"
                     ],
                     "rule": "forall_intr",
                     "th": "⊢ ∀b_. (Suc a_ * b_ = 1 ⟶ Suc a_ = 1 ∧ b_ = 1) ⟶ Suc a_ * Suc b_ = 1 ⟶ Suc a_ = 1 ∧ Suc b_ = 1"
                 },
                 {
                     "args": "nat_induct, {P: λn. Suc a_ * n = 1 ⟶ Suc a_ = 1 ∧ n = 1, x: n}",
-                    "id": "94",
+                    "id": "90",
                     "prevs": [
-                        "22",
-                        "93"
+                        "20",
+                        "89"
                     ],
                     "rule": "apply_theorem_for",
                     "th": "⊢ Suc a_ * n = 1 ⟶ Suc a_ = 1 ∧ n = 1"
                 },
                 {
                     "args": "a_ * n = 1 ⟶ a_ = 1 ∧ n = 1",
-                    "id": "95",
+                    "id": "91",
                     "prevs": [
-                        "94"
+                        "90"
                     ],
                     "rule": "implies_intr",
                     "th": "⊢ (a_ * n = 1 ⟶ a_ = 1 ∧ n = 1) ⟶ Suc a_ * n = 1 ⟶ Suc a_ = 1 ∧ n = 1"
                 },
                 {
                     "args": "(a_::nat)",
-                    "id": "96",
+                    "id": "92",
                     "prevs": [
-                        "95"
+                        "91"
                     ],
                     "rule": "forall_intr",
                     "th": "⊢ ∀a_. (a_ * n = 1 ⟶ a_ = 1 ∧ n = 1) ⟶ Suc a_ * n = 1 ⟶ Suc a_ = 1 ∧ n = 1"
                 },
                 {
                     "args": "nat_induct, {P: λm. m * n = 1 ⟶ m = 1 ∧ n = 1, x: m}",
-                    "id": "97",
+                    "id": "93",
                     "prevs": [
-                        "12",
-                        "96"
+                        "11",
+                        "92"
                     ],
                     "rule": "apply_theorem_for",
                     "th": "⊢ m * n = 1 ⟶ m = 1 ∧ n = 1"
                 },
                 {
                     "args": "m * n = 1",
-                    "id": "98",
+                    "id": "94",
                     "prevs": [],
                     "rule": "assume",
                     "th": "m * n = 1 ⊢ m * n = 1"
                 },
                 {
                     "args": "",
-                    "id": "99",
+                    "id": "95",
                     "prevs": [
-                        "97",
-                        "98"
+                        "93",
+                        "94"
                     ],
                     "rule": "implies_elim",
                     "th": "m * n = 1 ⊢ m = 1 ∧ n = 1"
                 },
                 {
                     "args": "m * n = 1",
-                    "id": "100",
+                    "id": "96",
                     "prevs": [
-                        "99"
+                        "95"
                     ],
                     "rule": "implies_intr",
                     "th": "⊢ m * n = 1 ⟶ m = 1 ∧ n = 1"
                 },
                 {
                     "args": "m = 1 ∧ n = 1",
-                    "id": "101",
+                    "id": "97",
                     "prevs": [],
                     "rule": "assume",
                     "th": "m = 1 ∧ n = 1 ⊢ m = 1 ∧ n = 1"
                 },
                 {
                     "args": "conjD1",
-                    "id": "102",
+                    "id": "98",
                     "prevs": [
-                        "101"
+                        "97"
                     ],
                     "rule": "apply_theorem",
                     "th": "m = 1 ∧ n = 1 ⊢ m = 1"
                 },
                 {
                     "args": "",
-                    "id": "103",
+                    "id": "99",
                     "prevs": [
-                        "38",
-                        "102"
+                        "34",
+                        "98"
                     ],
                     "rule": "combination",
                     "th": "m = 1 ∧ n = 1 ⊢ times m = times 1"
                 },
                 {
                     "args": "n",
-                    "id": "104",
+                    "id": "100",
                     "prevs": [],
                     "rule": "reflexive",
                     "th": "⊢ n = n"
                 },
                 {
                     "args": "",
-                    "id": "105",
+                    "id": "101",
                     "prevs": [
-                        "103",
-                        "104"
+                        "99",
+                        "100"
                     ],
                     "rule": "combination",
                     "th": "m = 1 ∧ n = 1 ⊢ m * n = 1 * n"
                 },
                 {
                     "args": "",
-                    "id": "106",
+                    "id": "102",
                     "prevs": [
                         "1",
-                        "105"
+                        "101"
                     ],
                     "rule": "combination",
                     "th": "m = 1 ∧ n = 1 ⊢ equals (m * n) = (equals (1 * n))"
                 },
                 {
                     "args": "",
-                    "id": "107",
+                    "id": "103",
                     "prevs": [
-                        "106",
-                        "5"
+                        "102",
+                        "4"
                     ],
                     "rule": "combination",
                     "th": "m = 1 ∧ n = 1 ⊢ m * n = 1 ⟷ 1 * n = 1"
                 },
                 {
                     "args": "",
-                    "id": "108",
+                    "id": "104",
                     "prevs": [
-                        "38",
-                        "5"
+                        "34",
+                        "4"
                     ],
                     "rule": "combination",
                     "th": "⊢ times (1::nat) = times 1"
                 },
                 {
                     "args": "conjD2",
-                    "id": "109",
+                    "id": "105",
                     "prevs": [
-                        "101"
+                        "97"
                     ],
                     "rule": "apply_theorem",
                     "th": "m = 1 ∧ n = 1 ⊢ n = 1"
                 },
                 {
                     "args": "",
-                    "id": "110",
+                    "id": "106",
                     "prevs": [
-                        "108",
-                        "109"
+                        "104",
+                        "105"
                     ],
                     "rule": "combination",
                     "th": "m = 1 ∧ n = 1 ⊢ 1 * n = 1 * 1"
+                },
+                {
+                    "args": "",
+                    "id": "107",
+                    "prevs": [
+                        "1",
+                        "106"
+                    ],
+                    "rule": "combination",
+                    "th": "m = 1 ∧ n = 1 ⊢ equals (1 * n) = (equals (1 * 1))"
+                },
+                {
+                    "args": "",
+                    "id": "108",
+                    "prevs": [
+                        "107",
+                        "4"
+                    ],
+                    "rule": "combination",
+                    "th": "m = 1 ∧ n = 1 ⊢ 1 * n = 1 ⟷ (1::nat) * 1 = 1"
+                },
+                {
+                    "args": "",
+                    "id": "109",
+                    "prevs": [
+                        "103",
+                        "108"
+                    ],
+                    "rule": "transitive",
+                    "th": "m = 1 ∧ n = 1 ⊢ m * n = 1 ⟷ (1::nat) * 1 = 1"
+                },
+                {
+                    "args": "mult_1_left, {x: (1::nat)}",
+                    "id": "110",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ (1::nat) * 1 = 1"
                 },
                 {
                     "args": "",
@@ -5341,108 +5311,62 @@
                         "110"
                     ],
                     "rule": "combination",
-                    "th": "m = 1 ∧ n = 1 ⊢ equals (1 * n) = (equals (1 * 1))"
+                    "th": "⊢ equals ((1::nat) * 1) = (equals 1)"
                 },
                 {
                     "args": "",
                     "id": "112",
                     "prevs": [
                         "111",
-                        "5"
-                    ],
-                    "rule": "combination",
-                    "th": "m = 1 ∧ n = 1 ⊢ 1 * n = 1 ⟷ (1::nat) * 1 = 1"
-                },
-                {
-                    "args": "",
-                    "id": "113",
-                    "prevs": [
-                        "107",
-                        "112"
-                    ],
-                    "rule": "transitive",
-                    "th": "m = 1 ∧ n = 1 ⊢ m * n = 1 ⟷ (1::nat) * 1 = 1"
-                },
-                {
-                    "args": "mult_1_left",
-                    "id": "114",
-                    "prevs": [],
-                    "rule": "theorem",
-                    "th": ""
-                },
-                {
-                    "args": "{x: (1::nat)}",
-                    "id": "115",
-                    "prevs": [
-                        "114"
-                    ],
-                    "rule": "substitution",
-                    "th": "⊢ (1::nat) * 1 = 1"
-                },
-                {
-                    "args": "",
-                    "id": "116",
-                    "prevs": [
-                        "1",
-                        "115"
-                    ],
-                    "rule": "combination",
-                    "th": "⊢ equals ((1::nat) * 1) = (equals 1)"
-                },
-                {
-                    "args": "",
-                    "id": "117",
-                    "prevs": [
-                        "116",
-                        "5"
+                        "4"
                     ],
                     "rule": "combination",
                     "th": "⊢ (1::nat) * 1 = 1 ⟷ (1::nat) = 1"
                 },
                 {
                     "args": "",
-                    "id": "118",
+                    "id": "113",
                     "prevs": [
-                        "113",
-                        "117"
+                        "109",
+                        "112"
                     ],
                     "rule": "transitive",
                     "th": "m = 1 ∧ n = 1 ⊢ m * n = 1 ⟷ (1::nat) = 1"
                 },
                 {
                     "args": "",
-                    "id": "119",
+                    "id": "114",
                     "prevs": [
-                        "118"
+                        "113"
                     ],
                     "rule": "symmetric",
                     "th": "m = 1 ∧ n = 1 ⊢ (1::nat) = 1 ⟷ m * n = 1"
                 },
                 {
                     "args": "",
-                    "id": "120",
+                    "id": "115",
                     "prevs": [
-                        "119",
-                        "5"
+                        "114",
+                        "4"
                     ],
                     "rule": "equal_elim",
                     "th": "m = 1 ∧ n = 1 ⊢ m * n = 1"
                 },
                 {
                     "args": "m = 1 ∧ n = 1",
-                    "id": "121",
+                    "id": "116",
                     "prevs": [
-                        "120"
+                        "115"
                     ],
                     "rule": "implies_intr",
                     "th": "⊢ m = 1 ∧ n = 1 ⟶ m * n = 1"
                 },
                 {
                     "args": "iffI",
-                    "id": "122",
+                    "id": "117",
                     "prevs": [
-                        "100",
-                        "121"
+                        "96",
+                        "116"
                     ],
                     "rule": "apply_theorem",
                     "th": "⊢ m * n = 1 ⟷ m = 1 ∧ n = 1"
@@ -7415,432 +7339,434 @@
                     "th": "⊢ (equals::nat ⇒ nat ⇒ bool) = equals"
                 },
                 {
-                    "args": "bit0_def",
+                    "args": "bit0_def, {n: m}",
                     "id": "2",
                     "prevs": [],
-                    "rule": "theorem",
-                    "th": ""
-                },
-                {
-                    "args": "{n: m}",
-                    "id": "3",
-                    "prevs": [
-                        "2"
-                    ],
-                    "rule": "substitution",
+                    "rule": "apply_theorem_for",
                     "th": "⊢ bit0 m = m + m"
                 },
                 {
                     "args": "",
-                    "id": "4",
+                    "id": "3",
                     "prevs": [
                         "1",
-                        "3"
+                        "2"
                     ],
                     "rule": "combination",
                     "th": "⊢ equals (bit0 m) = (equals (m + m))"
                 },
                 {
                     "args": "bit1",
-                    "id": "5",
+                    "id": "4",
                     "prevs": [],
                     "rule": "reflexive",
                     "th": "⊢ bit1 = bit1"
                 },
                 {
                     "args": "n",
-                    "id": "6",
+                    "id": "5",
                     "prevs": [],
                     "rule": "reflexive",
                     "th": "⊢ n = n"
                 },
                 {
                     "args": "",
-                    "id": "7",
+                    "id": "6",
                     "prevs": [
-                        "5",
-                        "6"
+                        "4",
+                        "5"
                     ],
                     "rule": "combination",
                     "th": "⊢ bit1 n = bit1 n"
                 },
                 {
                     "args": "",
-                    "id": "8",
+                    "id": "7",
                     "prevs": [
-                        "4",
-                        "7"
+                        "3",
+                        "6"
                     ],
                     "rule": "combination",
                     "th": "⊢ bit0 m = bit1 n ⟷ m + m = bit1 n"
                 },
                 {
                     "args": "",
-                    "id": "9",
+                    "id": "8",
                     "prevs": [
                         "0",
-                        "8"
+                        "7"
                     ],
                     "rule": "combination",
                     "th": "⊢ ¬(bit0 m = bit1 n) ⟷ ¬(m + m = bit1 n)"
                 },
                 {
                     "args": "(plus::nat ⇒ nat ⇒ nat)",
-                    "id": "10",
+                    "id": "9",
                     "prevs": [],
                     "rule": "reflexive",
                     "th": "⊢ (plus::nat ⇒ nat ⇒ nat) = plus"
                 },
                 {
                     "args": "m",
-                    "id": "11",
+                    "id": "10",
                     "prevs": [],
                     "rule": "reflexive",
                     "th": "⊢ m = m"
                 },
                 {
                     "args": "",
-                    "id": "12",
+                    "id": "11",
                     "prevs": [
-                        "10",
-                        "11"
+                        "9",
+                        "10"
                     ],
                     "rule": "combination",
                     "th": "⊢ plus m = plus m"
                 },
                 {
                     "args": "",
-                    "id": "13",
+                    "id": "12",
                     "prevs": [
-                        "12",
-                        "11"
+                        "11",
+                        "10"
                     ],
                     "rule": "combination",
                     "th": "⊢ m + m = m + m"
                 },
                 {
                     "args": "",
-                    "id": "14",
+                    "id": "13",
                     "prevs": [
                         "1",
-                        "13"
+                        "12"
                     ],
                     "rule": "combination",
                     "th": "⊢ equals (m + m) = (equals (m + m))"
                 },
                 {
-                    "args": "bit1_def",
-                    "id": "15",
+                    "args": "bit1_def, {n: n}",
+                    "id": "14",
                     "prevs": [],
-                    "rule": "theorem",
-                    "th": ""
-                },
-                {
-                    "args": "{n: n}",
-                    "id": "16",
-                    "prevs": [
-                        "15"
-                    ],
-                    "rule": "substitution",
+                    "rule": "apply_theorem_for",
                     "th": "⊢ bit1 n = n + n + 1"
                 },
                 {
                     "args": "",
-                    "id": "17",
+                    "id": "15",
                     "prevs": [
-                        "14",
-                        "16"
+                        "13",
+                        "14"
                     ],
                     "rule": "combination",
                     "th": "⊢ m + m = bit1 n ⟷ m + m = n + n + 1"
                 },
                 {
                     "args": "",
-                    "id": "18",
+                    "id": "16",
                     "prevs": [
                         "0",
-                        "17"
+                        "15"
                     ],
                     "rule": "combination",
                     "th": "⊢ ¬(m + m = bit1 n) ⟷ ¬(m + m = n + n + 1)"
                 },
                 {
                     "args": "",
-                    "id": "19",
+                    "id": "17",
                     "prevs": [
-                        "9",
-                        "18"
+                        "8",
+                        "16"
                     ],
                     "rule": "transitive",
                     "th": "⊢ ¬(bit0 m = bit1 n) ⟷ ¬(m + m = n + n + 1)"
                 },
                 {
-                    "args": "add_1_right",
-                    "id": "20",
+                    "args": "add_1_right, {x: n + n}",
+                    "id": "18",
                     "prevs": [],
-                    "rule": "theorem",
-                    "th": ""
-                },
-                {
-                    "args": "{x: n + n}",
-                    "id": "21",
-                    "prevs": [
-                        "20"
-                    ],
-                    "rule": "substitution",
+                    "rule": "apply_theorem_for",
                     "th": "⊢ n + n + 1 = Suc (n + n)"
                 },
                 {
                     "args": "",
-                    "id": "22",
+                    "id": "19",
                     "prevs": [
-                        "14",
-                        "21"
+                        "13",
+                        "18"
                     ],
                     "rule": "combination",
                     "th": "⊢ m + m = n + n + 1 ⟷ m + m = Suc (n + n)"
                 },
                 {
                     "args": "",
-                    "id": "23",
+                    "id": "20",
                     "prevs": [
                         "0",
-                        "22"
+                        "19"
                     ],
                     "rule": "combination",
                     "th": "⊢ ¬(m + m = n + n + 1) ⟷ ¬(m + m = Suc (n + n))"
                 },
                 {
                     "args": "",
-                    "id": "24",
+                    "id": "21",
                     "prevs": [
-                        "19",
-                        "23"
+                        "17",
+                        "20"
                     ],
                     "rule": "transitive",
                     "th": "⊢ ¬(bit0 m = bit1 n) ⟷ ¬(m + m = Suc (n + n))"
                 },
                 {
                     "args": "",
-                    "id": "25",
+                    "id": "22",
                     "prevs": [
-                        "24"
+                        "21"
                     ],
                     "rule": "symmetric",
                     "th": "⊢ ¬(m + m = Suc (n + n)) ⟷ ¬(bit0 m = bit1 n)"
                 },
                 {
                     "args": "nat_zero_Suc_neq, {n: n + n}",
-                    "id": "26",
+                    "id": "23",
                     "prevs": [],
                     "rule": "apply_theorem_for",
                     "th": "⊢ ¬(0 = Suc (n + n))"
                 },
                 {
-                    "args": "nat_plus_def_1",
-                    "id": "27",
+                    "args": "nat_plus_def_1, {n: (0::nat)}",
+                    "id": "24",
                     "prevs": [],
-                    "rule": "theorem",
-                    "th": ""
-                },
-                {
-                    "args": "{n: (0::nat)}",
-                    "id": "28",
-                    "prevs": [
-                        "27"
-                    ],
-                    "rule": "substitution",
+                    "rule": "apply_theorem_for",
                     "th": "⊢ (0::nat) + 0 = 0"
                 },
                 {
                     "args": "",
-                    "id": "29",
+                    "id": "25",
                     "prevs": [
                         "1",
-                        "28"
+                        "24"
                     ],
                     "rule": "combination",
                     "th": "⊢ equals ((0::nat) + 0) = (equals 0)"
                 },
                 {
                     "args": "Suc",
-                    "id": "30",
+                    "id": "26",
                     "prevs": [],
                     "rule": "reflexive",
                     "th": "⊢ Suc = Suc"
                 },
                 {
                     "args": "",
-                    "id": "31",
+                    "id": "27",
                     "prevs": [
-                        "10",
-                        "6"
+                        "9",
+                        "5"
                     ],
                     "rule": "combination",
                     "th": "⊢ plus n = plus n"
                 },
                 {
                     "args": "",
-                    "id": "32",
+                    "id": "28",
                     "prevs": [
-                        "31",
-                        "6"
+                        "27",
+                        "5"
                     ],
                     "rule": "combination",
                     "th": "⊢ n + n = n + n"
                 },
                 {
                     "args": "",
-                    "id": "33",
+                    "id": "29",
                     "prevs": [
-                        "30",
-                        "32"
+                        "26",
+                        "28"
                     ],
                     "rule": "combination",
                     "th": "⊢ Suc (n + n) = Suc (n + n)"
                 },
                 {
                     "args": "",
-                    "id": "34",
+                    "id": "30",
                     "prevs": [
-                        "29",
-                        "33"
+                        "25",
+                        "29"
                     ],
                     "rule": "combination",
                     "th": "⊢ 0 + 0 = Suc (n + n) ⟷ 0 = Suc (n + n)"
                 },
                 {
                     "args": "0 + 0 = Suc (n + n)",
-                    "id": "35",
+                    "id": "31",
                     "prevs": [],
                     "rule": "assume",
                     "th": "0 + 0 = Suc (n + n) ⊢ 0 + 0 = Suc (n + n)"
                 },
                 {
                     "args": "",
-                    "id": "36",
+                    "id": "32",
                     "prevs": [
-                        "34",
-                        "35"
+                        "30",
+                        "31"
                     ],
                     "rule": "equal_elim",
                     "th": "0 + 0 = Suc (n + n) ⊢ 0 = Suc (n + n)"
                 },
                 {
                     "args": "negE",
-                    "id": "37",
+                    "id": "33",
                     "prevs": [
-                        "26",
-                        "36"
+                        "23",
+                        "32"
                     ],
                     "rule": "apply_theorem",
                     "th": "0 + 0 = Suc (n + n) ⊢ false"
                 },
                 {
                     "args": "falseE, {A: false}",
-                    "id": "38",
+                    "id": "34",
                     "prevs": [
-                        "37"
+                        "33"
                     ],
                     "rule": "apply_theorem_for",
                     "th": "0 + 0 = Suc (n + n) ⊢ false"
                 },
                 {
                     "args": "0 + 0 = Suc (n + n)",
-                    "id": "39",
+                    "id": "35",
                     "prevs": [
-                        "38"
+                        "34"
                     ],
                     "rule": "implies_intr",
                     "th": "⊢ 0 + 0 = Suc (n + n) ⟶ false"
                 },
                 {
                     "args": "negI",
-                    "id": "40",
+                    "id": "36",
                     "prevs": [
-                        "39"
+                        "35"
                     ],
                     "rule": "apply_theorem",
                     "th": "⊢ ¬(0 + 0 = Suc (n + n))"
                 },
                 {
                     "args": "n",
-                    "id": "41",
+                    "id": "37",
                     "prevs": [
-                        "40"
+                        "36"
                     ],
                     "rule": "forall_intr",
                     "th": "⊢ ∀n. ¬(0 + 0 = Suc (n + n))"
                 },
                 {
                     "args": "nat_zero_Suc_neq, {n: (a_::nat) + a_}",
-                    "id": "42",
+                    "id": "38",
                     "prevs": [],
                     "rule": "apply_theorem_for",
                     "th": "⊢ ¬(0 = Suc (a_ + a_))"
                 },
                 {
-                    "args": "nat_plus_def_2",
-                    "id": "43",
+                    "args": "nat_plus_def_2, {m: (a_::nat), n: Suc a_}",
+                    "id": "39",
                     "prevs": [],
-                    "rule": "theorem",
-                    "th": ""
-                },
-                {
-                    "args": "{m: (a_::nat), n: Suc a_}",
-                    "id": "44",
-                    "prevs": [
-                        "43"
-                    ],
-                    "rule": "substitution",
+                    "rule": "apply_theorem_for",
                     "th": "⊢ Suc a_ + Suc a_ = Suc (a_ + Suc a_)"
                 },
                 {
                     "args": "",
-                    "id": "45",
+                    "id": "40",
                     "prevs": [
                         "1",
-                        "44"
+                        "39"
                     ],
                     "rule": "combination",
                     "th": "⊢ equals (Suc a_ + Suc a_) = (equals (Suc (a_ + Suc a_)))"
                 },
                 {
                     "args": "(0::nat)",
-                    "id": "46",
+                    "id": "41",
                     "prevs": [],
                     "rule": "reflexive",
                     "th": "⊢ (0::nat) = 0"
                 },
                 {
                     "args": "",
-                    "id": "47",
+                    "id": "42",
                     "prevs": [
-                        "10",
-                        "46"
+                        "9",
+                        "41"
                     ],
                     "rule": "combination",
                     "th": "⊢ plus (0::nat) = plus 0"
                 },
                 {
                     "args": "",
-                    "id": "48",
+                    "id": "43",
                     "prevs": [
-                        "47",
-                        "46"
+                        "42",
+                        "41"
                     ],
                     "rule": "combination",
                     "th": "⊢ (0::nat) + 0 = 0 + 0"
                 },
                 {
                     "args": "",
-                    "id": "49",
+                    "id": "44",
                     "prevs": [
-                        "30",
-                        "48"
+                        "26",
+                        "43"
                     ],
                     "rule": "combination",
                     "th": "⊢ Suc (0 + 0) = Suc (0 + 0)"
+                },
+                {
+                    "args": "",
+                    "id": "45",
+                    "prevs": [
+                        "40",
+                        "44"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ Suc a_ + Suc a_ = Suc (0 + 0) ⟷ Suc (a_ + Suc a_) = Suc (0 + 0)"
+                },
+                {
+                    "args": "add_Suc_right, {x: (a_::nat), y: (a_::nat)}",
+                    "id": "46",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ a_ + Suc a_ = Suc (a_ + a_)"
+                },
+                {
+                    "args": "",
+                    "id": "47",
+                    "prevs": [
+                        "26",
+                        "46"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ Suc (a_ + Suc a_) = Suc (Suc (a_ + a_))"
+                },
+                {
+                    "args": "",
+                    "id": "48",
+                    "prevs": [
+                        "1",
+                        "47"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ equals (Suc (a_ + Suc a_)) = (equals (Suc (Suc (a_ + a_))))"
+                },
+                {
+                    "args": "",
+                    "id": "49",
+                    "prevs": [
+                        "48",
+                        "44"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ Suc (a_ + Suc a_) = Suc (0 + 0) ⟷ Suc (Suc (a_ + a_)) = Suc (0 + 0)"
                 },
                 {
                     "args": "",
@@ -7849,470 +7775,410 @@
                         "45",
                         "49"
                     ],
-                    "rule": "combination",
-                    "th": "⊢ Suc a_ + Suc a_ = Suc (0 + 0) ⟷ Suc (a_ + Suc a_) = Suc (0 + 0)"
-                },
-                {
-                    "args": "add_Suc_right",
-                    "id": "51",
-                    "prevs": [],
-                    "rule": "theorem",
-                    "th": ""
-                },
-                {
-                    "args": "{x: (a_::nat), y: (a_::nat)}",
-                    "id": "52",
-                    "prevs": [
-                        "51"
-                    ],
-                    "rule": "substitution",
-                    "th": "⊢ a_ + Suc a_ = Suc (a_ + a_)"
-                },
-                {
-                    "args": "",
-                    "id": "53",
-                    "prevs": [
-                        "30",
-                        "52"
-                    ],
-                    "rule": "combination",
-                    "th": "⊢ Suc (a_ + Suc a_) = Suc (Suc (a_ + a_))"
-                },
-                {
-                    "args": "",
-                    "id": "54",
-                    "prevs": [
-                        "1",
-                        "53"
-                    ],
-                    "rule": "combination",
-                    "th": "⊢ equals (Suc (a_ + Suc a_)) = (equals (Suc (Suc (a_ + a_))))"
-                },
-                {
-                    "args": "",
-                    "id": "55",
-                    "prevs": [
-                        "54",
-                        "49"
-                    ],
-                    "rule": "combination",
-                    "th": "⊢ Suc (a_ + Suc a_) = Suc (0 + 0) ⟷ Suc (Suc (a_ + a_)) = Suc (0 + 0)"
-                },
-                {
-                    "args": "",
-                    "id": "56",
-                    "prevs": [
-                        "50",
-                        "55"
-                    ],
                     "rule": "transitive",
                     "th": "⊢ Suc a_ + Suc a_ = Suc (0 + 0) ⟷ Suc (Suc (a_ + a_)) = Suc (0 + 0)"
                 },
                 {
                     "args": "(a_::nat)",
-                    "id": "57",
+                    "id": "51",
                     "prevs": [],
                     "rule": "reflexive",
                     "th": "⊢ (a_::nat) = a_"
                 },
                 {
                     "args": "",
-                    "id": "58",
+                    "id": "52",
                     "prevs": [
-                        "10",
-                        "57"
+                        "9",
+                        "51"
                     ],
                     "rule": "combination",
                     "th": "⊢ plus (a_::nat) = plus a_"
                 },
                 {
                     "args": "",
-                    "id": "59",
+                    "id": "53",
                     "prevs": [
-                        "58",
-                        "57"
+                        "52",
+                        "51"
                     ],
                     "rule": "combination",
                     "th": "⊢ (a_::nat) + a_ = a_ + a_"
                 },
                 {
                     "args": "",
-                    "id": "60",
+                    "id": "54",
                     "prevs": [
-                        "30",
-                        "59"
+                        "26",
+                        "53"
                     ],
                     "rule": "combination",
                     "th": "⊢ Suc (a_ + a_) = Suc (a_ + a_)"
                 },
                 {
                     "args": "",
-                    "id": "61",
+                    "id": "55",
                     "prevs": [
-                        "30",
-                        "60"
+                        "26",
+                        "54"
                     ],
                     "rule": "combination",
                     "th": "⊢ Suc (Suc (a_ + a_)) = Suc (Suc (a_ + a_))"
                 },
                 {
                     "args": "",
-                    "id": "62",
+                    "id": "56",
                     "prevs": [
                         "1",
-                        "61"
+                        "55"
                     ],
                     "rule": "combination",
                     "th": "⊢ equals (Suc (Suc (a_ + a_))) = (equals (Suc (Suc (a_ + a_))))"
                 },
                 {
                     "args": "",
-                    "id": "63",
+                    "id": "57",
                     "prevs": [
-                        "30",
-                        "28"
+                        "26",
+                        "24"
                     ],
                     "rule": "combination",
                     "th": "⊢ Suc (0 + 0) = Suc 0"
                 },
                 {
                     "args": "",
-                    "id": "64",
+                    "id": "58",
                     "prevs": [
-                        "62",
-                        "63"
+                        "56",
+                        "57"
                     ],
                     "rule": "combination",
                     "th": "⊢ Suc (Suc (a_ + a_)) = Suc (0 + 0) ⟷ Suc (Suc (a_ + a_)) = Suc 0"
                 },
                 {
                     "args": "",
-                    "id": "65",
+                    "id": "59",
                     "prevs": [
-                        "56",
-                        "64"
+                        "50",
+                        "58"
                     ],
                     "rule": "transitive",
                     "th": "⊢ Suc a_ + Suc a_ = Suc (0 + 0) ⟷ Suc (Suc (a_ + a_)) = Suc 0"
                 },
                 {
                     "args": "Suc a_ + Suc a_ = Suc (0 + 0)",
-                    "id": "66",
+                    "id": "60",
                     "prevs": [],
                     "rule": "assume",
                     "th": "Suc a_ + Suc a_ = Suc (0 + 0) ⊢ Suc a_ + Suc a_ = Suc (0 + 0)"
                 },
                 {
                     "args": "",
-                    "id": "67",
+                    "id": "61",
                     "prevs": [
-                        "65",
-                        "66"
+                        "59",
+                        "60"
                     ],
                     "rule": "equal_elim",
                     "th": "Suc a_ + Suc a_ = Suc (0 + 0) ⊢ Suc (Suc (a_ + a_)) = Suc 0"
                 },
                 {
                     "args": "nat_Suc_inject",
-                    "id": "68",
+                    "id": "62",
                     "prevs": [
-                        "67"
+                        "61"
                     ],
                     "rule": "apply_theorem",
                     "th": "Suc a_ + Suc a_ = Suc (0 + 0) ⊢ Suc (a_ + a_) = 0"
                 },
                 {
                     "args": "",
-                    "id": "69",
+                    "id": "63",
                     "prevs": [
-                        "68"
+                        "62"
                     ],
                     "rule": "symmetric",
                     "th": "Suc a_ + Suc a_ = Suc (0 + 0) ⊢ 0 = Suc (a_ + a_)"
                 },
                 {
                     "args": "negE",
-                    "id": "70",
+                    "id": "64",
                     "prevs": [
-                        "42",
-                        "69"
+                        "38",
+                        "63"
                     ],
                     "rule": "apply_theorem",
                     "th": "Suc a_ + Suc a_ = Suc (0 + 0) ⊢ false"
                 },
                 {
                     "args": "falseE, {A: false}",
-                    "id": "71",
+                    "id": "65",
                     "prevs": [
-                        "70"
+                        "64"
                     ],
                     "rule": "apply_theorem_for",
                     "th": "Suc a_ + Suc a_ = Suc (0 + 0) ⊢ false"
                 },
                 {
                     "args": "Suc a_ + Suc a_ = Suc (0 + 0)",
-                    "id": "72",
+                    "id": "66",
                     "prevs": [
-                        "71"
+                        "65"
                     ],
                     "rule": "implies_intr",
                     "th": "⊢ Suc a_ + Suc a_ = Suc (0 + 0) ⟶ false"
                 },
                 {
                     "args": "negI",
-                    "id": "73",
+                    "id": "67",
                     "prevs": [
-                        "72"
+                        "66"
                     ],
                     "rule": "apply_theorem",
                     "th": "⊢ ¬(Suc a_ + Suc a_ = Suc (0 + 0))"
                 },
                 {
                     "args": "∀n. ¬(a_ + a_ = Suc (n + n))",
-                    "id": "74",
+                    "id": "68",
                     "prevs": [],
                     "rule": "assume",
                     "th": "∀n. ¬(a_ + a_ = Suc (n + n)) ⊢ ∀n. ¬(a_ + a_ = Suc (n + n))"
                 },
                 {
                     "args": "(b_::nat)",
-                    "id": "75",
+                    "id": "69",
                     "prevs": [
-                        "74"
+                        "68"
                     ],
                     "rule": "forall_elim",
                     "th": "∀n. ¬(a_ + a_ = Suc (n + n)) ⊢ ¬(a_ + a_ = Suc (b_ + b_))"
                 },
                 {
-                    "args": "{m: (b_::nat), n: Suc b_}",
-                    "id": "76",
-                    "prevs": [
-                        "43"
-                    ],
-                    "rule": "substitution",
+                    "args": "nat_plus_def_2, {m: (b_::nat), n: Suc b_}",
+                    "id": "70",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
                     "th": "⊢ Suc b_ + Suc b_ = Suc (b_ + Suc b_)"
                 },
                 {
                     "args": "",
-                    "id": "77",
+                    "id": "71",
                     "prevs": [
-                        "30",
-                        "76"
+                        "26",
+                        "70"
                     ],
                     "rule": "combination",
                     "th": "⊢ Suc (Suc b_ + Suc b_) = Suc (Suc (b_ + Suc b_))"
                 },
                 {
                     "args": "",
-                    "id": "78",
+                    "id": "72",
                     "prevs": [
-                        "45",
-                        "77"
+                        "40",
+                        "71"
                     ],
                     "rule": "combination",
                     "th": "⊢ Suc a_ + Suc a_ = Suc (Suc b_ + Suc b_) ⟷ Suc (a_ + Suc a_) = Suc (Suc (b_ + Suc b_))"
                 },
                 {
-                    "args": "{x: (b_::nat), y: (b_::nat)}",
-                    "id": "79",
-                    "prevs": [
-                        "51"
-                    ],
-                    "rule": "substitution",
+                    "args": "add_Suc_right, {x: (b_::nat), y: (b_::nat)}",
+                    "id": "73",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
                     "th": "⊢ b_ + Suc b_ = Suc (b_ + b_)"
                 },
                 {
                     "args": "",
-                    "id": "80",
+                    "id": "74",
                     "prevs": [
-                        "30",
-                        "79"
+                        "26",
+                        "73"
                     ],
                     "rule": "combination",
                     "th": "⊢ Suc (b_ + Suc b_) = Suc (Suc (b_ + b_))"
                 },
                 {
                     "args": "",
-                    "id": "81",
+                    "id": "75",
                     "prevs": [
-                        "30",
-                        "80"
+                        "26",
+                        "74"
                     ],
                     "rule": "combination",
                     "th": "⊢ Suc (Suc (b_ + Suc b_)) = Suc (Suc (Suc (b_ + b_)))"
                 },
                 {
                     "args": "",
-                    "id": "82",
+                    "id": "76",
                     "prevs": [
-                        "54",
-                        "81"
+                        "48",
+                        "75"
                     ],
                     "rule": "combination",
                     "th": "⊢ Suc (a_ + Suc a_) = Suc (Suc (b_ + Suc b_)) ⟷ Suc (Suc (a_ + a_)) = Suc (Suc (Suc (b_ + b_)))"
                 },
                 {
                     "args": "",
-                    "id": "83",
+                    "id": "77",
                     "prevs": [
-                        "78",
-                        "82"
+                        "72",
+                        "76"
                     ],
                     "rule": "transitive",
                     "th": "⊢ Suc a_ + Suc a_ = Suc (Suc b_ + Suc b_) ⟷ Suc (Suc (a_ + a_)) = Suc (Suc (Suc (b_ + b_)))"
                 },
                 {
                     "args": "Suc a_ + Suc a_ = Suc (Suc b_ + Suc b_)",
-                    "id": "84",
+                    "id": "78",
                     "prevs": [],
                     "rule": "assume",
                     "th": "Suc a_ + Suc a_ = Suc (Suc b_ + Suc b_) ⊢ Suc a_ + Suc a_ = Suc (Suc b_ + Suc b_)"
                 },
                 {
                     "args": "",
-                    "id": "85",
+                    "id": "79",
                     "prevs": [
-                        "83",
-                        "84"
+                        "77",
+                        "78"
                     ],
                     "rule": "equal_elim",
                     "th": "Suc a_ + Suc a_ = Suc (Suc b_ + Suc b_) ⊢ Suc (Suc (a_ + a_)) = Suc (Suc (Suc (b_ + b_)))"
                 },
                 {
                     "args": "nat_Suc_inject",
-                    "id": "86",
+                    "id": "80",
                     "prevs": [
-                        "85"
+                        "79"
                     ],
                     "rule": "apply_theorem",
                     "th": "Suc a_ + Suc a_ = Suc (Suc b_ + Suc b_) ⊢ Suc (a_ + a_) = Suc (Suc (b_ + b_))"
                 },
                 {
                     "args": "nat_Suc_inject",
-                    "id": "87",
+                    "id": "81",
                     "prevs": [
-                        "86"
+                        "80"
                     ],
                     "rule": "apply_theorem",
                     "th": "Suc a_ + Suc a_ = Suc (Suc b_ + Suc b_) ⊢ a_ + a_ = Suc (b_ + b_)"
                 },
                 {
                     "args": "negE",
-                    "id": "88",
+                    "id": "82",
                     "prevs": [
-                        "75",
-                        "87"
+                        "69",
+                        "81"
                     ],
                     "rule": "apply_theorem",
                     "th": "∀n. ¬(a_ + a_ = Suc (n + n)), Suc a_ + Suc a_ = Suc (Suc b_ + Suc b_) ⊢ false"
                 },
                 {
                     "args": "falseE, {A: false}",
-                    "id": "89",
+                    "id": "83",
                     "prevs": [
-                        "88"
+                        "82"
                     ],
                     "rule": "apply_theorem_for",
                     "th": "∀n. ¬(a_ + a_ = Suc (n + n)), Suc a_ + Suc a_ = Suc (Suc b_ + Suc b_) ⊢ false"
                 },
                 {
                     "args": "Suc a_ + Suc a_ = Suc (Suc b_ + Suc b_)",
-                    "id": "90",
+                    "id": "84",
                     "prevs": [
-                        "89"
+                        "83"
                     ],
                     "rule": "implies_intr",
                     "th": "∀n. ¬(a_ + a_ = Suc (n + n)) ⊢ Suc a_ + Suc a_ = Suc (Suc b_ + Suc b_) ⟶ false"
                 },
                 {
                     "args": "negI",
-                    "id": "91",
+                    "id": "85",
                     "prevs": [
-                        "90"
+                        "84"
                     ],
                     "rule": "apply_theorem",
                     "th": "∀n. ¬(a_ + a_ = Suc (n + n)) ⊢ ¬(Suc a_ + Suc a_ = Suc (Suc b_ + Suc b_))"
                 },
                 {
                     "args": "¬(Suc a_ + Suc a_ = Suc (b_ + b_))",
-                    "id": "92",
+                    "id": "86",
                     "prevs": [
-                        "91"
+                        "85"
                     ],
                     "rule": "implies_intr",
                     "th": "∀n. ¬(a_ + a_ = Suc (n + n)) ⊢ ¬(Suc a_ + Suc a_ = Suc (b_ + b_)) ⟶ ¬(Suc a_ + Suc a_ = Suc (Suc b_ + Suc b_))"
                 },
                 {
                     "args": "(b_::nat)",
-                    "id": "93",
+                    "id": "87",
                     "prevs": [
-                        "92"
+                        "86"
                     ],
                     "rule": "forall_intr",
                     "th": "∀n. ¬(a_ + a_ = Suc (n + n)) ⊢ ∀b_. ¬(Suc a_ + Suc a_ = Suc (b_ + b_)) ⟶ ¬(Suc a_ + Suc a_ = Suc (Suc b_ + Suc b_))"
                 },
                 {
                     "args": "nat_induct, {P: λn. ¬(Suc a_ + Suc a_ = Suc (n + n)), x: n}",
-                    "id": "94",
+                    "id": "88",
                     "prevs": [
-                        "73",
-                        "93"
+                        "67",
+                        "87"
                     ],
                     "rule": "apply_theorem_for",
                     "th": "∀n. ¬(a_ + a_ = Suc (n + n)) ⊢ ¬(Suc a_ + Suc a_ = Suc (n + n))"
                 },
                 {
                     "args": "n",
-                    "id": "95",
+                    "id": "89",
                     "prevs": [
-                        "94"
+                        "88"
                     ],
                     "rule": "forall_intr",
                     "th": "∀n. ¬(a_ + a_ = Suc (n + n)) ⊢ ∀n. ¬(Suc a_ + Suc a_ = Suc (n + n))"
                 },
                 {
                     "args": "∀n. ¬(a_ + a_ = Suc (n + n))",
-                    "id": "96",
+                    "id": "90",
                     "prevs": [
-                        "95"
+                        "89"
                     ],
                     "rule": "implies_intr",
                     "th": "⊢ (∀n. ¬(a_ + a_ = Suc (n + n))) ⟶ (∀n. ¬(Suc a_ + Suc a_ = Suc (n + n)))"
                 },
                 {
                     "args": "(a_::nat)",
-                    "id": "97",
+                    "id": "91",
                     "prevs": [
-                        "96"
+                        "90"
                     ],
                     "rule": "forall_intr",
                     "th": "⊢ ∀a_. (∀n. ¬(a_ + a_ = Suc (n + n))) ⟶ (∀n. ¬(Suc a_ + Suc a_ = Suc (n + n)))"
                 },
                 {
                     "args": "nat_induct, {P: λm. ∀n. ¬(m + m = Suc (n + n)), x: m}",
-                    "id": "98",
+                    "id": "92",
                     "prevs": [
-                        "41",
-                        "97"
+                        "37",
+                        "91"
                     ],
                     "rule": "apply_theorem_for",
                     "th": "⊢ ∀n. ¬(m + m = Suc (n + n))"
                 },
                 {
                     "args": "n",
-                    "id": "99",
+                    "id": "93",
                     "prevs": [
-                        "98"
+                        "92"
                     ],
                     "rule": "forall_elim",
                     "th": "⊢ ¬(m + m = Suc (n + n))"
                 },
                 {
                     "args": "",
-                    "id": "100",
+                    "id": "94",
                     "prevs": [
-                        "25",
-                        "99"
+                        "22",
+                        "93"
                     ],
                     "rule": "equal_elim",
                     "th": "⊢ ¬(bit0 m = bit1 n)"
@@ -17775,429 +17641,411 @@
                     "th": "⊢ disj = disj"
                 },
                 {
-                    "args": "le_suc",
+                    "args": "le_suc, {m: (a_::nat), n: (b_::nat)}",
                     "id": "6",
                     "prevs": [],
-                    "rule": "theorem",
-                    "th": ""
-                },
-                {
-                    "args": "{m: (a_::nat), n: (b_::nat)}",
-                    "id": "7",
-                    "prevs": [
-                        "6"
-                    ],
-                    "rule": "substitution",
+                    "rule": "apply_theorem_for",
                     "th": "⊢ Suc a_ ≤ Suc b_ ⟷ a_ ≤ b_"
                 },
                 {
                     "args": "",
-                    "id": "8",
+                    "id": "7",
                     "prevs": [
                         "5",
-                        "7"
+                        "6"
                     ],
                     "rule": "combination",
                     "th": "⊢ (disj (Suc a_ ≤ Suc b_)) = (disj (a_ ≤ b_))"
                 },
                 {
                     "args": "(less::nat ⇒ nat ⇒ bool)",
-                    "id": "9",
+                    "id": "8",
                     "prevs": [],
                     "rule": "reflexive",
                     "th": "⊢ (less::nat ⇒ nat ⇒ bool) = less"
                 },
                 {
                     "args": "Suc",
-                    "id": "10",
+                    "id": "9",
                     "prevs": [],
                     "rule": "reflexive",
                     "th": "⊢ Suc = Suc"
                 },
                 {
                     "args": "(b_::nat)",
-                    "id": "11",
+                    "id": "10",
                     "prevs": [],
                     "rule": "reflexive",
                     "th": "⊢ (b_::nat) = b_"
                 },
                 {
                     "args": "",
-                    "id": "12",
+                    "id": "11",
                     "prevs": [
-                        "10",
-                        "11"
+                        "9",
+                        "10"
                     ],
                     "rule": "combination",
                     "th": "⊢ Suc b_ = Suc b_"
                 },
                 {
                     "args": "",
-                    "id": "13",
+                    "id": "12",
                     "prevs": [
-                        "9",
-                        "12"
+                        "8",
+                        "11"
                     ],
                     "rule": "combination",
                     "th": "⊢ less (Suc b_) = (less (Suc b_))"
                 },
                 {
                     "args": "(a_::nat)",
-                    "id": "14",
+                    "id": "13",
                     "prevs": [],
                     "rule": "reflexive",
                     "th": "⊢ (a_::nat) = a_"
                 },
                 {
                     "args": "",
-                    "id": "15",
+                    "id": "14",
                     "prevs": [
-                        "10",
-                        "14"
+                        "9",
+                        "13"
                     ],
                     "rule": "combination",
                     "th": "⊢ Suc a_ = Suc a_"
                 },
                 {
                     "args": "",
-                    "id": "16",
+                    "id": "15",
                     "prevs": [
-                        "13",
-                        "15"
+                        "12",
+                        "14"
                     ],
                     "rule": "combination",
                     "th": "⊢ Suc b_ < Suc a_ ⟷ Suc b_ < Suc a_"
                 },
                 {
                     "args": "",
-                    "id": "17",
+                    "id": "16",
                     "prevs": [
-                        "8",
-                        "16"
+                        "7",
+                        "15"
                     ],
                     "rule": "combination",
                     "th": "⊢ Suc a_ ≤ Suc b_ ∨ Suc b_ < Suc a_ ⟷ a_ ≤ b_ ∨ Suc b_ < Suc a_"
                 },
                 {
                     "args": "(less_eq::nat ⇒ nat ⇒ bool)",
-                    "id": "18",
+                    "id": "17",
                     "prevs": [],
                     "rule": "reflexive",
                     "th": "⊢ (less_eq::nat ⇒ nat ⇒ bool) = less_eq"
                 },
                 {
                     "args": "",
-                    "id": "19",
+                    "id": "18",
                     "prevs": [
-                        "18",
-                        "14"
+                        "17",
+                        "13"
                     ],
                     "rule": "combination",
                     "th": "⊢ less_eq (a_::nat) = (less_eq a_)"
                 },
                 {
                     "args": "",
-                    "id": "20",
+                    "id": "19",
                     "prevs": [
-                        "19",
-                        "11"
+                        "18",
+                        "10"
                     ],
                     "rule": "combination",
                     "th": "⊢ (a_::nat) ≤ b_ ⟷ a_ ≤ b_"
                 },
                 {
                     "args": "",
-                    "id": "21",
+                    "id": "20",
                     "prevs": [
                         "5",
-                        "20"
+                        "19"
                     ],
                     "rule": "combination",
                     "th": "⊢ (disj ((a_::nat) ≤ b_)) = (disj (a_ ≤ b_))"
                 },
                 {
-                    "args": "lt_suc",
-                    "id": "22",
+                    "args": "lt_suc, {m: (b_::nat), n: (a_::nat)}",
+                    "id": "21",
                     "prevs": [],
-                    "rule": "theorem",
-                    "th": ""
-                },
-                {
-                    "args": "{m: (b_::nat), n: (a_::nat)}",
-                    "id": "23",
-                    "prevs": [
-                        "22"
-                    ],
-                    "rule": "substitution",
+                    "rule": "apply_theorem_for",
                     "th": "⊢ Suc b_ < Suc a_ ⟷ b_ < a_"
                 },
                 {
                     "args": "",
-                    "id": "24",
+                    "id": "22",
                     "prevs": [
-                        "21",
-                        "23"
+                        "20",
+                        "21"
                     ],
                     "rule": "combination",
                     "th": "⊢ a_ ≤ b_ ∨ Suc b_ < Suc a_ ⟷ a_ ≤ b_ ∨ b_ < a_"
                 },
                 {
                     "args": "",
-                    "id": "25",
+                    "id": "23",
                     "prevs": [
-                        "17",
-                        "24"
+                        "16",
+                        "22"
                     ],
                     "rule": "transitive",
                     "th": "⊢ Suc a_ ≤ Suc b_ ∨ Suc b_ < Suc a_ ⟷ a_ ≤ b_ ∨ b_ < a_"
                 },
                 {
                     "args": "",
-                    "id": "26",
+                    "id": "24",
                     "prevs": [
-                        "25"
+                        "23"
                     ],
                     "rule": "symmetric",
                     "th": "⊢ a_ ≤ b_ ∨ b_ < a_ ⟷ Suc a_ ≤ Suc b_ ∨ Suc b_ < Suc a_"
                 },
                 {
                     "args": "∀n::nat. a_ ≤ n ∨ n < a_",
-                    "id": "27",
+                    "id": "25",
                     "prevs": [],
                     "rule": "assume",
                     "th": "∀n::nat. a_ ≤ n ∨ n < a_ ⊢ ∀n::nat. a_ ≤ n ∨ n < a_"
                 },
                 {
                     "args": "(b_::nat)",
-                    "id": "28",
+                    "id": "26",
                     "prevs": [
-                        "27"
+                        "25"
                     ],
                     "rule": "forall_elim",
                     "th": "∀n::nat. a_ ≤ n ∨ n < a_ ⊢ (a_::nat) ≤ b_ ∨ b_ < a_"
                 },
                 {
                     "args": "",
-                    "id": "29",
+                    "id": "27",
                     "prevs": [
-                        "26",
-                        "28"
+                        "24",
+                        "26"
                     ],
                     "rule": "equal_elim",
                     "th": "∀n::nat. a_ ≤ n ∨ n < a_ ⊢ Suc a_ ≤ Suc b_ ∨ Suc b_ < Suc a_"
                 },
                 {
                     "args": "Suc a_ ≤ b_ ∨ b_ < Suc a_",
-                    "id": "30",
+                    "id": "28",
                     "prevs": [
-                        "29"
+                        "27"
                     ],
                     "rule": "implies_intr",
                     "th": "∀n::nat. a_ ≤ n ∨ n < a_ ⊢ Suc a_ ≤ b_ ∨ b_ < Suc a_ ⟶ Suc a_ ≤ Suc b_ ∨ Suc b_ < Suc a_"
                 },
                 {
                     "args": "(b_::nat)",
-                    "id": "31",
+                    "id": "29",
                     "prevs": [
-                        "30"
+                        "28"
                     ],
                     "rule": "forall_intr",
                     "th": "∀n::nat. a_ ≤ n ∨ n < a_ ⊢ ∀b_. Suc a_ ≤ b_ ∨ b_ < Suc a_ ⟶ Suc a_ ≤ Suc b_ ∨ Suc b_ < Suc a_"
                 },
                 {
                     "args": "nat_induct, {P: λn. Suc a_ ≤ n ∨ n < Suc a_, x: n}",
-                    "id": "32",
+                    "id": "30",
                     "prevs": [
                         "4",
-                        "31"
+                        "29"
                     ],
                     "rule": "apply_theorem_for",
                     "th": "∀n::nat. a_ ≤ n ∨ n < a_ ⊢ Suc a_ ≤ n ∨ n < Suc a_"
                 },
                 {
                     "args": "n",
-                    "id": "33",
+                    "id": "31",
                     "prevs": [
-                        "32"
+                        "30"
                     ],
                     "rule": "forall_intr",
                     "th": "∀n::nat. a_ ≤ n ∨ n < a_ ⊢ ∀n. Suc a_ ≤ n ∨ n < Suc a_"
                 },
                 {
                     "args": "∀n::nat. a_ ≤ n ∨ n < a_",
-                    "id": "34",
+                    "id": "32",
                     "prevs": [
-                        "33"
+                        "31"
                     ],
                     "rule": "implies_intr",
                     "th": "⊢ (∀n. a_ ≤ n ∨ n < a_) ⟶ (∀n. Suc a_ ≤ n ∨ n < Suc a_)"
                 },
                 {
                     "args": "(a_::nat)",
-                    "id": "35",
+                    "id": "33",
                     "prevs": [
-                        "34"
+                        "32"
                     ],
                     "rule": "forall_intr",
                     "th": "⊢ ∀a_. (∀n. a_ ≤ n ∨ n < a_) ⟶ (∀n. Suc a_ ≤ n ∨ n < Suc a_)"
                 },
                 {
                     "args": "nat_induct, {P: λm::nat. ∀n. m ≤ n ∨ n < m, x: m}",
-                    "id": "36",
+                    "id": "34",
                     "prevs": [
                         "2",
-                        "35"
+                        "33"
                     ],
                     "rule": "apply_theorem_for",
                     "th": "⊢ ∀n. m ≤ n ∨ n < m"
                 },
                 {
                     "args": "n",
-                    "id": "37",
+                    "id": "35",
                     "prevs": [
-                        "36"
+                        "34"
                     ],
                     "rule": "forall_elim",
                     "th": "⊢ m ≤ n ∨ n < m"
                 },
                 {
                     "args": "¬(m ≤ n)",
-                    "id": "38",
+                    "id": "36",
                     "prevs": [],
                     "rule": "assume",
                     "th": "¬(m ≤ n) ⊢ ¬(m ≤ n)"
                 },
                 {
                     "args": "m ≤ n",
-                    "id": "39",
+                    "id": "37",
                     "prevs": [],
                     "rule": "assume",
                     "th": "m ≤ n ⊢ m ≤ n"
                 },
                 {
                     "args": "negE",
-                    "id": "40",
+                    "id": "38",
                     "prevs": [
-                        "38",
-                        "39"
+                        "36",
+                        "37"
                     ],
                     "rule": "apply_theorem",
                     "th": "¬(m ≤ n), m ≤ n ⊢ false"
                 },
                 {
                     "args": "falseE, {A: n < m}",
-                    "id": "41",
+                    "id": "39",
                     "prevs": [
-                        "40"
+                        "38"
                     ],
                     "rule": "apply_theorem_for",
                     "th": "¬(m ≤ n), m ≤ n ⊢ n < m"
                 },
                 {
                     "args": "m ≤ n",
-                    "id": "42",
+                    "id": "40",
                     "prevs": [
-                        "41"
+                        "39"
                     ],
                     "rule": "implies_intr",
                     "th": "¬(m ≤ n) ⊢ m ≤ n ⟶ n < m"
                 },
                 {
                     "args": "n < m",
-                    "id": "43",
+                    "id": "41",
                     "prevs": [],
                     "rule": "assume",
                     "th": "n < m ⊢ n < m"
                 },
                 {
                     "args": "n < m",
-                    "id": "44",
+                    "id": "42",
                     "prevs": [
-                        "43"
+                        "41"
                     ],
                     "rule": "implies_intr",
                     "th": "⊢ n < m ⟶ n < m"
                 },
                 {
                     "args": "disjE, {A: m ≤ n, B: n < m, C: n < m}",
-                    "id": "45",
+                    "id": "43",
                     "prevs": [
-                        "37",
-                        "42",
-                        "44"
+                        "35",
+                        "40",
+                        "42"
                     ],
                     "rule": "apply_theorem_for",
                     "th": "¬(m ≤ n) ⊢ n < m"
                 },
                 {
                     "args": "¬(m ≤ n)",
-                    "id": "46",
+                    "id": "44",
                     "prevs": [
-                        "45"
+                        "43"
                     ],
                     "rule": "implies_intr",
                     "th": "⊢ ¬(m ≤ n) ⟶ n < m"
                 },
                 {
                     "args": "let_antisym, {m: m, n: n}",
-                    "id": "47",
+                    "id": "45",
                     "prevs": [],
                     "rule": "apply_theorem_for",
                     "th": "⊢ ¬(m ≤ n ∧ n < m)"
                 },
                 {
                     "args": "conjI",
-                    "id": "48",
+                    "id": "46",
                     "prevs": [
-                        "39",
-                        "43"
+                        "37",
+                        "41"
                     ],
                     "rule": "apply_theorem",
                     "th": "m ≤ n, n < m ⊢ m ≤ n ∧ n < m"
                 },
                 {
                     "args": "negE",
-                    "id": "49",
+                    "id": "47",
                     "prevs": [
-                        "47",
-                        "48"
+                        "45",
+                        "46"
                     ],
                     "rule": "apply_theorem",
                     "th": "m ≤ n, n < m ⊢ false"
                 },
                 {
                     "args": "m ≤ n",
-                    "id": "50",
+                    "id": "48",
                     "prevs": [
-                        "49"
+                        "47"
                     ],
                     "rule": "implies_intr",
                     "th": "n < m ⊢ m ≤ n ⟶ false"
                 },
                 {
                     "args": "negI",
-                    "id": "51",
+                    "id": "49",
                     "prevs": [
-                        "50"
+                        "48"
                     ],
                     "rule": "apply_theorem",
                     "th": "n < m ⊢ ¬(m ≤ n)"
                 },
                 {
                     "args": "n < m",
-                    "id": "52",
+                    "id": "50",
                     "prevs": [
-                        "51"
+                        "49"
                     ],
                     "rule": "implies_intr",
                     "th": "⊢ n < m ⟶ ¬(m ≤ n)"
                 },
                 {
                     "args": "iffI",
-                    "id": "53",
+                    "id": "51",
                     "prevs": [
-                        "46",
-                        "52"
+                        "44",
+                        "50"
                     ],
                     "rule": "apply_theorem",
                     "th": "⊢ ¬(m ≤ n) ⟷ n < m"
@@ -40193,686 +40041,668 @@
                     "th": "⊢ P = P"
                 },
                 {
-                    "args": "nat_less_eq_def_1",
+                    "args": "nat_less_eq_def_1, {m: (a_::nat)}",
                     "id": "6",
                     "prevs": [],
-                    "rule": "theorem",
-                    "th": ""
-                },
-                {
-                    "args": "{m: (a_::nat)}",
-                    "id": "7",
-                    "prevs": [
-                        "6"
-                    ],
-                    "rule": "substitution",
+                    "rule": "apply_theorem_for",
                     "th": "⊢ (a_::nat) ≤ 0 ⟷ (a_::nat) = 0"
                 },
                 {
                     "args": "∀x. P x ⟶ x ≤ 0",
-                    "id": "8",
+                    "id": "7",
                     "prevs": [],
                     "rule": "assume",
                     "th": "∀x. P x ⟶ x ≤ 0 ⊢ ∀x. P x ⟶ x ≤ 0"
                 },
                 {
                     "args": "(a_::nat)",
-                    "id": "9",
+                    "id": "8",
                     "prevs": [
-                        "8"
+                        "7"
                     ],
                     "rule": "forall_elim",
                     "th": "∀x. P x ⟶ x ≤ 0 ⊢ P a_ ⟶ a_ ≤ 0"
                 },
                 {
                     "args": "P a_",
-                    "id": "10",
+                    "id": "9",
                     "prevs": [],
                     "rule": "assume",
                     "th": "P a_ ⊢ P a_"
                 },
                 {
                     "args": "",
-                    "id": "11",
+                    "id": "10",
                     "prevs": [
-                        "9",
-                        "10"
+                        "8",
+                        "9"
                     ],
                     "rule": "implies_elim",
                     "th": "∀x. P x ⟶ x ≤ 0, P a_ ⊢ (a_::nat) ≤ 0"
                 },
                 {
                     "args": "",
-                    "id": "12",
+                    "id": "11",
                     "prevs": [
-                        "7",
-                        "11"
+                        "6",
+                        "10"
                     ],
                     "rule": "equal_elim",
                     "th": "∀x. P x ⟶ x ≤ 0, P a_ ⊢ (a_::nat) = 0"
                 },
                 {
                     "args": "",
-                    "id": "13",
+                    "id": "12",
                     "prevs": [
                         "5",
-                        "12"
+                        "11"
                     ],
                     "rule": "combination",
                     "th": "∀x. P x ⟶ x ≤ 0, P a_ ⊢ P a_ ⟷ P 0"
                 },
                 {
                     "args": "",
-                    "id": "14",
+                    "id": "13",
                     "prevs": [
-                        "13",
-                        "10"
+                        "12",
+                        "9"
                     ],
                     "rule": "equal_elim",
                     "th": "∀x. P x ⟶ x ≤ 0, P a_ ⊢ P 0"
                 },
                 {
                     "args": "conjI",
-                    "id": "15",
+                    "id": "14",
                     "prevs": [
-                        "14",
-                        "8"
+                        "13",
+                        "7"
                     ],
                     "rule": "apply_theorem",
                     "th": "∀x. P x ⟶ x ≤ 0, P a_ ⊢ P 0 ∧ (∀x. P x ⟶ x ≤ 0)"
                 },
                 {
                     "args": "exI, {'a: nat, P: λm. P m ∧ (∀x. P x ⟶ x ≤ m), a: (0::nat)}",
-                    "id": "16",
+                    "id": "15",
                     "prevs": [
-                        "15"
+                        "14"
                     ],
                     "rule": "apply_theorem_for",
                     "th": "∀x. P x ⟶ x ≤ 0, P a_ ⊢ ∃a1. P a1 ∧ (∀x. P x ⟶ x ≤ a1)"
                 },
                 {
                     "args": "P a_",
-                    "id": "17",
+                    "id": "16",
                     "prevs": [
-                        "16"
+                        "15"
                     ],
                     "rule": "implies_intr",
                     "th": "∀x. P x ⟶ x ≤ 0 ⊢ P a_ ⟶ (∃a1. P a1 ∧ (∀x. P x ⟶ x ≤ a1))"
                 },
                 {
                     "args": "(a_::nat)",
-                    "id": "18",
+                    "id": "17",
                     "prevs": [
-                        "17"
+                        "16"
                     ],
                     "rule": "forall_intr",
                     "th": "∀x. P x ⟶ x ≤ 0 ⊢ ∀a_. P a_ ⟶ (∃a1. P a1 ∧ (∀x. P x ⟶ x ≤ a1))"
                 },
                 {
                     "args": "exE, {'a: nat, C: ∃m. P m ∧ (∀x. P x ⟶ x ≤ m), P: P}",
-                    "id": "19",
+                    "id": "18",
                     "prevs": [
                         "4",
-                        "18"
+                        "17"
                     ],
                     "rule": "apply_theorem_for",
                     "th": "(∃x. P x) ∧ (∃M. ∀x. P x ⟶ x ≤ M), ∀x. P x ⟶ x ≤ 0 ⊢ ∃m. P m ∧ (∀x. P x ⟶ x ≤ m)"
                 },
                 {
                     "args": "∀m. m < 0 ⟶ ¬(∀x. P x ⟶ x ≤ m)",
-                    "id": "20",
+                    "id": "19",
                     "prevs": [
-                        "19"
+                        "18"
                     ],
                     "rule": "implies_intr",
                     "th": "(∃x. P x) ∧ (∃M. ∀x. P x ⟶ x ≤ M), ∀x. P x ⟶ x ≤ 0 ⊢ (∀m. m < 0 ⟶ ¬(∀x. P x ⟶ x ≤ m)) ⟶ (∃m. P m ∧ (∀x. P x ⟶ x ≤ m))"
                 },
                 {
                     "args": "∀x. P x ⟶ x ≤ 0",
-                    "id": "21",
+                    "id": "20",
                     "prevs": [
-                        "20"
+                        "19"
                     ],
                     "rule": "implies_intr",
                     "th": "(∃x. P x) ∧ (∃M. ∀x. P x ⟶ x ≤ M) ⊢ (∀x. P x ⟶ x ≤ 0) ⟶ (∀m. m < 0 ⟶ ¬(∀x. P x ⟶ x ≤ m)) ⟶ (∃m. P m ∧ (∀x. P x ⟶ x ≤ m))"
                 },
                 {
                     "args": "classical, {A: P (Suc k_)}",
-                    "id": "22",
+                    "id": "21",
                     "prevs": [],
                     "rule": "apply_theorem_for",
                     "th": "⊢ P (Suc k_) ∨ ¬(P (Suc k_))"
                 },
                 {
                     "args": "P (Suc k_)",
-                    "id": "23",
+                    "id": "22",
                     "prevs": [],
                     "rule": "assume",
                     "th": "P (Suc k_) ⊢ P (Suc k_)"
                 },
                 {
                     "args": "P (Suc k_)",
-                    "id": "24",
+                    "id": "23",
                     "prevs": [
-                        "23"
+                        "22"
                     ],
                     "rule": "implies_intr",
                     "th": "⊢ P (Suc k_) ⟶ P (Suc k_)"
                 },
                 {
                     "args": "∀m. m < Suc k_ ⟶ ¬(∀x. P x ⟶ x ≤ m)",
-                    "id": "25",
+                    "id": "24",
                     "prevs": [],
                     "rule": "assume",
                     "th": "∀m. m < Suc k_ ⟶ ¬(∀x. P x ⟶ x ≤ m) ⊢ ∀m. m < Suc k_ ⟶ ¬(∀x. P x ⟶ x ≤ m)"
                 },
                 {
                     "args": "(k_::nat)",
-                    "id": "26",
+                    "id": "25",
                     "prevs": [
-                        "25"
+                        "24"
                     ],
                     "rule": "forall_elim",
                     "th": "∀m. m < Suc k_ ⟶ ¬(∀x. P x ⟶ x ≤ m) ⊢ k_ < Suc k_ ⟶ ¬(∀x. P x ⟶ x ≤ k_)"
                 },
                 {
                     "args": "less_Suc_lesseq, {m: (k_::nat), n: (k_::nat)}",
-                    "id": "27",
+                    "id": "26",
                     "prevs": [],
                     "rule": "apply_theorem_for",
                     "th": "⊢ k_ < Suc k_ ⟷ k_ ≤ k_"
                 },
                 {
                     "args": "",
-                    "id": "28",
+                    "id": "27",
                     "prevs": [
-                        "27"
+                        "26"
                     ],
                     "rule": "symmetric",
                     "th": "⊢ k_ ≤ k_ ⟷ k_ < Suc k_"
                 },
                 {
                     "args": "less_eq_refl, {n: (k_::nat)}",
-                    "id": "29",
+                    "id": "28",
                     "prevs": [],
                     "rule": "apply_theorem_for",
                     "th": "⊢ (k_::nat) ≤ k_"
                 },
                 {
                     "args": "",
-                    "id": "30",
+                    "id": "29",
                     "prevs": [
-                        "28",
-                        "29"
+                        "27",
+                        "28"
                     ],
                     "rule": "equal_elim",
                     "th": "⊢ k_ < Suc k_"
                 },
                 {
                     "args": "",
-                    "id": "31",
+                    "id": "30",
                     "prevs": [
-                        "26",
-                        "30"
+                        "25",
+                        "29"
                     ],
                     "rule": "implies_elim",
                     "th": "∀m. m < Suc k_ ⟶ ¬(∀x. P x ⟶ x ≤ m) ⊢ ¬(∀x. P x ⟶ x ≤ k_)"
                 },
                 {
-                    "args": "nat_less_eq_def_2",
-                    "id": "32",
+                    "args": "nat_less_eq_def_2, {m: (x::nat), n: (k_::nat)}",
+                    "id": "31",
                     "prevs": [],
-                    "rule": "theorem",
-                    "th": ""
-                },
-                {
-                    "args": "{m: (x::nat), n: (k_::nat)}",
-                    "id": "33",
-                    "prevs": [
-                        "32"
-                    ],
-                    "rule": "substitution",
+                    "rule": "apply_theorem_for",
                     "th": "⊢ x ≤ Suc k_ ⟷ x = Suc k_ ∨ x ≤ k_"
                 },
                 {
                     "args": "∀x. P x ⟶ x ≤ Suc k_",
-                    "id": "34",
+                    "id": "32",
                     "prevs": [],
                     "rule": "assume",
                     "th": "∀x. P x ⟶ x ≤ Suc k_ ⊢ ∀x. P x ⟶ x ≤ Suc k_"
                 },
                 {
                     "args": "(x::nat)",
-                    "id": "35",
+                    "id": "33",
                     "prevs": [
-                        "34"
+                        "32"
                     ],
                     "rule": "forall_elim",
                     "th": "∀x. P x ⟶ x ≤ Suc k_ ⊢ P x ⟶ x ≤ Suc k_"
                 },
                 {
                     "args": "P x",
-                    "id": "36",
+                    "id": "34",
                     "prevs": [],
                     "rule": "assume",
                     "th": "P x ⊢ P x"
                 },
                 {
                     "args": "",
-                    "id": "37",
+                    "id": "35",
                     "prevs": [
-                        "35",
-                        "36"
+                        "33",
+                        "34"
                     ],
                     "rule": "implies_elim",
                     "th": "∀x. P x ⟶ x ≤ Suc k_, P x ⊢ x ≤ Suc k_"
                 },
                 {
                     "args": "",
-                    "id": "38",
+                    "id": "36",
                     "prevs": [
-                        "33",
-                        "37"
+                        "31",
+                        "35"
                     ],
                     "rule": "equal_elim",
                     "th": "∀x. P x ⟶ x ≤ Suc k_, P x ⊢ x = Suc k_ ∨ x ≤ k_"
                 },
                 {
                     "args": "¬(P (Suc k_))",
-                    "id": "39",
+                    "id": "37",
                     "prevs": [],
                     "rule": "assume",
                     "th": "¬(P (Suc k_)) ⊢ ¬(P (Suc k_))"
                 },
                 {
                     "args": "x = Suc k_",
-                    "id": "40",
+                    "id": "38",
                     "prevs": [],
                     "rule": "assume",
                     "th": "x = Suc k_ ⊢ x = Suc k_"
                 },
                 {
                     "args": "",
-                    "id": "41",
+                    "id": "39",
                     "prevs": [
                         "5",
-                        "40"
+                        "38"
                     ],
                     "rule": "combination",
                     "th": "x = Suc k_ ⊢ P x ⟷ P (Suc k_)"
                 },
                 {
                     "args": "",
-                    "id": "42",
+                    "id": "40",
                     "prevs": [
-                        "41",
-                        "36"
+                        "39",
+                        "34"
                     ],
                     "rule": "equal_elim",
                     "th": "x = Suc k_, P x ⊢ P (Suc k_)"
                 },
                 {
                     "args": "negE",
-                    "id": "43",
+                    "id": "41",
                     "prevs": [
-                        "39",
-                        "42"
+                        "37",
+                        "40"
                     ],
                     "rule": "apply_theorem",
                     "th": "¬(P (Suc k_)), x = Suc k_, P x ⊢ false"
                 },
                 {
                     "args": "falseE, {A: (x::nat) ≤ k_}",
-                    "id": "44",
+                    "id": "42",
                     "prevs": [
-                        "43"
+                        "41"
                     ],
                     "rule": "apply_theorem_for",
                     "th": "¬(P (Suc k_)), x = Suc k_, P x ⊢ (x::nat) ≤ k_"
                 },
                 {
                     "args": "x = Suc k_",
-                    "id": "45",
+                    "id": "43",
                     "prevs": [
-                        "44"
+                        "42"
                     ],
                     "rule": "implies_intr",
                     "th": "¬(P (Suc k_)), P x ⊢ x = Suc k_ ⟶ x ≤ k_"
                 },
                 {
                     "args": "(x::nat) ≤ k_",
-                    "id": "46",
+                    "id": "44",
                     "prevs": [],
                     "rule": "assume",
                     "th": "(x::nat) ≤ k_ ⊢ (x::nat) ≤ k_"
                 },
                 {
                     "args": "(x::nat) ≤ k_",
-                    "id": "47",
+                    "id": "45",
                     "prevs": [
-                        "46"
+                        "44"
                     ],
                     "rule": "implies_intr",
                     "th": "⊢ (x::nat) ≤ k_ ⟶ x ≤ k_"
                 },
                 {
                     "args": "disjE, {A: x = Suc k_, B: (x::nat) ≤ k_, C: (x::nat) ≤ k_}",
-                    "id": "48",
+                    "id": "46",
                     "prevs": [
-                        "38",
-                        "45",
-                        "47"
+                        "36",
+                        "43",
+                        "45"
                     ],
                     "rule": "apply_theorem_for",
                     "th": "∀x. P x ⟶ x ≤ Suc k_, P x, ¬(P (Suc k_)) ⊢ (x::nat) ≤ k_"
                 },
                 {
                     "args": "P x",
-                    "id": "49",
+                    "id": "47",
                     "prevs": [
-                        "48"
+                        "46"
                     ],
                     "rule": "implies_intr",
                     "th": "∀x. P x ⟶ x ≤ Suc k_, ¬(P (Suc k_)) ⊢ P x ⟶ x ≤ k_"
                 },
                 {
                     "args": "(x::nat)",
-                    "id": "50",
+                    "id": "48",
                     "prevs": [
-                        "49"
+                        "47"
                     ],
                     "rule": "forall_intr",
                     "th": "∀x. P x ⟶ x ≤ Suc k_, ¬(P (Suc k_)) ⊢ ∀x. P x ⟶ x ≤ k_"
                 },
                 {
                     "args": "negE",
-                    "id": "51",
+                    "id": "49",
                     "prevs": [
-                        "31",
-                        "50"
+                        "30",
+                        "48"
                     ],
                     "rule": "apply_theorem",
                     "th": "∀m. m < Suc k_ ⟶ ¬(∀x. P x ⟶ x ≤ m), ∀x. P x ⟶ x ≤ Suc k_, ¬(P (Suc k_)) ⊢ false"
                 },
                 {
                     "args": "falseE, {A: P (Suc k_)}",
-                    "id": "52",
+                    "id": "50",
                     "prevs": [
-                        "51"
+                        "49"
                     ],
                     "rule": "apply_theorem_for",
                     "th": "∀m. m < Suc k_ ⟶ ¬(∀x. P x ⟶ x ≤ m), ∀x. P x ⟶ x ≤ Suc k_, ¬(P (Suc k_)) ⊢ P (Suc k_)"
                 },
                 {
                     "args": "¬(P (Suc k_))",
-                    "id": "53",
+                    "id": "51",
                     "prevs": [
-                        "52"
+                        "50"
                     ],
                     "rule": "implies_intr",
                     "th": "∀m. m < Suc k_ ⟶ ¬(∀x. P x ⟶ x ≤ m), ∀x. P x ⟶ x ≤ Suc k_ ⊢ ¬(P (Suc k_)) ⟶ P (Suc k_)"
                 },
                 {
                     "args": "disjE, {A: P (Suc k_), B: ¬(P (Suc k_)), C: P (Suc k_)}",
-                    "id": "54",
+                    "id": "52",
                     "prevs": [
-                        "22",
-                        "24",
-                        "53"
+                        "21",
+                        "23",
+                        "51"
                     ],
                     "rule": "apply_theorem_for",
                     "th": "∀m. m < Suc k_ ⟶ ¬(∀x. P x ⟶ x ≤ m), ∀x. P x ⟶ x ≤ Suc k_ ⊢ P (Suc k_)"
                 },
                 {
                     "args": "conjI",
-                    "id": "55",
+                    "id": "53",
                     "prevs": [
-                        "54",
-                        "34"
+                        "52",
+                        "32"
                     ],
                     "rule": "apply_theorem",
                     "th": "∀m. m < Suc k_ ⟶ ¬(∀x. P x ⟶ x ≤ m), ∀x. P x ⟶ x ≤ Suc k_ ⊢ P (Suc k_) ∧ (∀x. P x ⟶ x ≤ Suc k_)"
                 },
                 {
                     "args": "exI, {'a: nat, P: λm. P m ∧ (∀x. P x ⟶ x ≤ m), a: Suc k_}",
-                    "id": "56",
+                    "id": "54",
                     "prevs": [
-                        "55"
+                        "53"
                     ],
                     "rule": "apply_theorem_for",
                     "th": "∀m. m < Suc k_ ⟶ ¬(∀x. P x ⟶ x ≤ m), ∀x. P x ⟶ x ≤ Suc k_ ⊢ ∃a1. P a1 ∧ (∀x. P x ⟶ x ≤ a1)"
                 },
                 {
                     "args": "∀m. m < Suc k_ ⟶ ¬(∀x. P x ⟶ x ≤ m)",
-                    "id": "57",
+                    "id": "55",
                     "prevs": [
-                        "56"
+                        "54"
                     ],
                     "rule": "implies_intr",
                     "th": "∀x. P x ⟶ x ≤ Suc k_ ⊢ (∀m. m < Suc k_ ⟶ ¬(∀x. P x ⟶ x ≤ m)) ⟶ (∃a1. P a1 ∧ (∀x. P x ⟶ x ≤ a1))"
                 },
                 {
                     "args": "∀x. P x ⟶ x ≤ Suc k_",
-                    "id": "58",
+                    "id": "56",
                     "prevs": [
-                        "57"
+                        "55"
                     ],
                     "rule": "implies_intr",
                     "th": "⊢ (∀x. P x ⟶ x ≤ Suc k_) ⟶ (∀m. m < Suc k_ ⟶ ¬(∀x. P x ⟶ x ≤ m)) ⟶ (∃a1. P a1 ∧ (∀x. P x ⟶ x ≤ a1))"
                 },
                 {
                     "args": "(∀x. P x ⟶ x ≤ k_) ⟶ (∀m. m < k_ ⟶ ¬(∀x. P x ⟶ x ≤ m)) ⟶ (∃m. P m ∧ (∀x. P x ⟶ x ≤ m))",
-                    "id": "59",
+                    "id": "57",
                     "prevs": [
-                        "58"
+                        "56"
                     ],
                     "rule": "implies_intr",
                     "th": "⊢ ((∀x. P x ⟶ x ≤ k_) ⟶ (∀m. m < k_ ⟶ ¬(∀x. P x ⟶ x ≤ m)) ⟶ (∃m. P m ∧ (∀x. P x ⟶ x ≤ m))) ⟶ (∀x. P x ⟶ x ≤ Suc k_) ⟶ (∀m. m < Suc k_ ⟶ ¬(∀x. P x ⟶ x ≤ m)) ⟶ (∃a1. P a1 ∧ (∀x. P x ⟶ x ≤ a1))"
                 },
                 {
                     "args": "(k_::nat)",
-                    "id": "60",
+                    "id": "58",
                     "prevs": [
-                        "59"
+                        "57"
                     ],
                     "rule": "forall_intr",
                     "th": "⊢ ∀k_. ((∀x. P x ⟶ x ≤ k_) ⟶ (∀m. m < k_ ⟶ ¬(∀x. P x ⟶ x ≤ m)) ⟶ (∃m. P m ∧ (∀x. P x ⟶ x ≤ m))) ⟶ (∀x. P x ⟶ x ≤ Suc k_) ⟶ (∀m. m < Suc k_ ⟶ ¬(∀x. P x ⟶ x ≤ m)) ⟶ (∃a1. P a1 ∧ (∀x. P x ⟶ x ≤ a1))"
                 },
                 {
                     "args": "nat_induct, {P: λn. (∀x. P x ⟶ x ≤ n) ⟶ (∀m. m < n ⟶ ¬(∀x. P x ⟶ x ≤ m)) ⟶ (∃m. P m ∧ (∀x. P x ⟶ x ≤ m)), x: (n_::nat)}",
-                    "id": "61",
+                    "id": "59",
                     "prevs": [
-                        "21",
-                        "60"
+                        "20",
+                        "58"
                     ],
                     "rule": "apply_theorem_for",
                     "th": "(∃x. P x) ∧ (∃M. ∀x. P x ⟶ x ≤ M) ⊢ (∀x. P x ⟶ x ≤ n_) ⟶ (∀m. m < n_ ⟶ ¬(∀x. P x ⟶ x ≤ m)) ⟶ (∃m. P m ∧ (∀x. P x ⟶ x ≤ m))"
                 },
                 {
                     "args": "(∀x. P x ⟶ x ≤ n_) ∧ (∀m. m < n_ ⟶ ¬(∀x. P x ⟶ x ≤ m))",
-                    "id": "62",
+                    "id": "60",
                     "prevs": [],
                     "rule": "assume",
                     "th": "(∀x. P x ⟶ x ≤ n_) ∧ (∀m. m < n_ ⟶ ¬(∀x. P x ⟶ x ≤ m)) ⊢ (∀x. P x ⟶ x ≤ n_) ∧ (∀m. m < n_ ⟶ ¬(∀x. P x ⟶ x ≤ m))"
                 },
                 {
                     "args": "conjD1",
-                    "id": "63",
+                    "id": "61",
                     "prevs": [
-                        "62"
+                        "60"
                     ],
                     "rule": "apply_theorem",
                     "th": "(∀x. P x ⟶ x ≤ n_) ∧ (∀m. m < n_ ⟶ ¬(∀x. P x ⟶ x ≤ m)) ⊢ ∀x. P x ⟶ x ≤ n_"
                 },
                 {
                     "args": "",
-                    "id": "64",
+                    "id": "62",
                     "prevs": [
-                        "61",
-                        "63"
+                        "59",
+                        "61"
                     ],
                     "rule": "implies_elim",
                     "th": "(∃x. P x) ∧ (∃M. ∀x. P x ⟶ x ≤ M), (∀x. P x ⟶ x ≤ n_) ∧ (∀m. m < n_ ⟶ ¬(∀x. P x ⟶ x ≤ m)) ⊢ (∀m. m < n_ ⟶ ¬(∀x. P x ⟶ x ≤ m)) ⟶ (∃m. P m ∧ (∀x. P x ⟶ x ≤ m))"
                 },
                 {
                     "args": "conjD2",
-                    "id": "65",
+                    "id": "63",
                     "prevs": [
-                        "62"
+                        "60"
                     ],
                     "rule": "apply_theorem",
                     "th": "(∀x. P x ⟶ x ≤ n_) ∧ (∀m. m < n_ ⟶ ¬(∀x. P x ⟶ x ≤ m)) ⊢ ∀m. m < n_ ⟶ ¬(∀x. P x ⟶ x ≤ m)"
                 },
                 {
                     "args": "",
-                    "id": "66",
+                    "id": "64",
                     "prevs": [
-                        "64",
-                        "65"
+                        "62",
+                        "63"
                     ],
                     "rule": "implies_elim",
                     "th": "(∃x. P x) ∧ (∃M. ∀x. P x ⟶ x ≤ M), (∀x. P x ⟶ x ≤ n_) ∧ (∀m. m < n_ ⟶ ¬(∀x. P x ⟶ x ≤ m)) ⊢ ∃m. P m ∧ (∀x. P x ⟶ x ≤ m)"
                 },
                 {
                     "args": "(∀x. P x ⟶ x ≤ n_) ∧ (∀m. m < n_ ⟶ ¬(∀x. P x ⟶ x ≤ m))",
-                    "id": "67",
+                    "id": "65",
                     "prevs": [
-                        "66"
+                        "64"
                     ],
                     "rule": "implies_intr",
                     "th": "(∃x. P x) ∧ (∃M. ∀x. P x ⟶ x ≤ M) ⊢ (∀x. P x ⟶ x ≤ n_) ∧ (∀m. m < n_ ⟶ ¬(∀x. P x ⟶ x ≤ m)) ⟶ (∃m. P m ∧ (∀x. P x ⟶ x ≤ m))"
                 },
                 {
                     "args": "(n_::nat)",
-                    "id": "68",
+                    "id": "66",
                     "prevs": [
-                        "67"
+                        "65"
                     ],
                     "rule": "forall_intr",
                     "th": "(∃x. P x) ∧ (∃M. ∀x. P x ⟶ x ≤ M) ⊢ ∀n_. (∀x. P x ⟶ x ≤ n_) ∧ (∀m. m < n_ ⟶ ¬(∀x. P x ⟶ x ≤ m)) ⟶ (∃m. P m ∧ (∀x. P x ⟶ x ≤ m))"
                 },
                 {
                     "args": "exE, {'a: nat, C: ∃m. P m ∧ (∀x. P x ⟶ x ≤ m), P: λa. (∀x. P x ⟶ x ≤ a) ∧ (∀m. m < a ⟶ ¬(∀x. P x ⟶ x ≤ m))}",
-                    "id": "69",
+                    "id": "67",
                     "prevs": [
                         "3",
-                        "68"
+                        "66"
                     ],
                     "rule": "apply_theorem_for",
                     "th": "(∃x. P x) ∧ (∃M. ∀x. P x ⟶ x ≤ M) ⊢ ∃m. P m ∧ (∀x. P x ⟶ x ≤ m)"
                 },
                 {
                     "args": "(∃x. P x) ∧ (∃M. ∀x. P x ⟶ x ≤ M)",
-                    "id": "70",
+                    "id": "68",
                     "prevs": [
-                        "69"
+                        "67"
                     ],
                     "rule": "implies_intr",
                     "th": "⊢ (∃x. P x) ∧ (∃M. ∀x. P x ⟶ x ≤ M) ⟶ (∃m. P m ∧ (∀x. P x ⟶ x ≤ m))"
                 },
                 {
                     "args": "∃m. P m ∧ (∀x. P x ⟶ x ≤ m)",
-                    "id": "71",
+                    "id": "69",
                     "prevs": [],
                     "rule": "assume",
                     "th": "∃m. P m ∧ (∀x. P x ⟶ x ≤ m) ⊢ ∃m. P m ∧ (∀x. P x ⟶ x ≤ m)"
                 },
                 {
                     "args": "P m_ ∧ (∀x. P x ⟶ x ≤ m_)",
-                    "id": "72",
+                    "id": "70",
                     "prevs": [],
                     "rule": "assume",
                     "th": "P m_ ∧ (∀x. P x ⟶ x ≤ m_) ⊢ P m_ ∧ (∀x. P x ⟶ x ≤ m_)"
                 },
                 {
                     "args": "conjD1",
-                    "id": "73",
+                    "id": "71",
                     "prevs": [
-                        "72"
+                        "70"
                     ],
                     "rule": "apply_theorem",
                     "th": "P m_ ∧ (∀x. P x ⟶ x ≤ m_) ⊢ P m_"
                 },
                 {
                     "args": "exI, {'a: nat, P: λx. P x, a: (m_::nat)}",
-                    "id": "74",
+                    "id": "72",
                     "prevs": [
-                        "73"
+                        "71"
                     ],
                     "rule": "apply_theorem_for",
                     "th": "P m_ ∧ (∀x. P x ⟶ x ≤ m_) ⊢ ∃a1. P a1"
                 },
                 {
                     "args": "conjD2",
-                    "id": "75",
+                    "id": "73",
                     "prevs": [
-                        "72"
+                        "70"
                     ],
                     "rule": "apply_theorem",
                     "th": "P m_ ∧ (∀x. P x ⟶ x ≤ m_) ⊢ ∀x. P x ⟶ x ≤ m_"
                 },
                 {
                     "args": "exI, {'a: nat, P: λM. ∀x. P x ⟶ x ≤ M, a: (m_::nat)}",
-                    "id": "76",
+                    "id": "74",
                     "prevs": [
-                        "75"
+                        "73"
                     ],
                     "rule": "apply_theorem_for",
                     "th": "P m_ ∧ (∀x. P x ⟶ x ≤ m_) ⊢ ∃a1. ∀x. P x ⟶ x ≤ a1"
                 },
                 {
                     "args": "conjI",
-                    "id": "77",
+                    "id": "75",
                     "prevs": [
-                        "74",
-                        "76"
+                        "72",
+                        "74"
                     ],
                     "rule": "apply_theorem",
                     "th": "P m_ ∧ (∀x. P x ⟶ x ≤ m_) ⊢ (∃a1. P a1) ∧ (∃a1. ∀x. P x ⟶ x ≤ a1)"
                 },
                 {
                     "args": "P m_ ∧ (∀x. P x ⟶ x ≤ m_)",
-                    "id": "78",
+                    "id": "76",
                     "prevs": [
-                        "77"
+                        "75"
                     ],
                     "rule": "implies_intr",
                     "th": "⊢ P m_ ∧ (∀x. P x ⟶ x ≤ m_) ⟶ (∃a1. P a1) ∧ (∃a1. ∀x. P x ⟶ x ≤ a1)"
                 },
                 {
                     "args": "(m_::nat)",
-                    "id": "79",
+                    "id": "77",
                     "prevs": [
-                        "78"
+                        "76"
                     ],
                     "rule": "forall_intr",
                     "th": "⊢ ∀m_. P m_ ∧ (∀x. P x ⟶ x ≤ m_) ⟶ (∃a1. P a1) ∧ (∃a1. ∀x. P x ⟶ x ≤ a1)"
                 },
                 {
                     "args": "exE, {'a: nat, C: (∃x. P x) ∧ (∃M. ∀x. P x ⟶ x ≤ M), P: λa. P a ∧ (∀x. P x ⟶ x ≤ a)}",
-                    "id": "80",
+                    "id": "78",
                     "prevs": [
-                        "71",
-                        "79"
+                        "69",
+                        "77"
                     ],
                     "rule": "apply_theorem_for",
                     "th": "∃m. P m ∧ (∀x. P x ⟶ x ≤ m) ⊢ (∃x. P x) ∧ (∃M. ∀x. P x ⟶ x ≤ M)"
                 },
                 {
                     "args": "∃m. P m ∧ (∀x. P x ⟶ x ≤ m)",
-                    "id": "81",
+                    "id": "79",
                     "prevs": [
-                        "80"
+                        "78"
                     ],
                     "rule": "implies_intr",
                     "th": "⊢ (∃m. P m ∧ (∀x. P x ⟶ x ≤ m)) ⟶ (∃x. P x) ∧ (∃M. ∀x. P x ⟶ x ≤ M)"
                 },
                 {
                     "args": "iffI",
-                    "id": "82",
+                    "id": "80",
                     "prevs": [
-                        "70",
-                        "81"
+                        "68",
+                        "79"
                     ],
                     "rule": "apply_theorem",
                     "th": "⊢ (∃x. P x) ∧ (∃M. ∀x. P x ⟶ x ≤ M) ⟷ (∃m. P m ∧ (∀x. P x ⟶ x ≤ m))"
@@ -45946,36 +45776,27 @@
                     "th": "n = 0 ⊢ m DIV n ≤ m ⟷ m DIV 0 ≤ m"
                 },
                 {
-                    "args": "div_zero",
+                    "args": "div_zero, {n: m}",
                     "id": "9",
                     "prevs": [],
-                    "rule": "theorem",
-                    "th": ""
-                },
-                {
-                    "args": "{n: m}",
-                    "id": "10",
-                    "prevs": [
-                        "9"
-                    ],
-                    "rule": "substitution",
+                    "rule": "apply_theorem_for",
                     "th": "⊢ m DIV 0 = 0"
                 },
                 {
                     "args": "",
-                    "id": "11",
+                    "id": "10",
                     "prevs": [
                         "1",
-                        "10"
+                        "9"
                     ],
                     "rule": "combination",
                     "th": "⊢ less_eq (m DIV 0) = (less_eq 0)"
                 },
                 {
                     "args": "",
-                    "id": "12",
+                    "id": "11",
                     "prevs": [
-                        "11",
+                        "10",
                         "3"
                     ],
                     "rule": "combination",
@@ -45983,222 +45804,213 @@
                 },
                 {
                     "args": "",
-                    "id": "13",
+                    "id": "12",
                     "prevs": [
                         "8",
-                        "12"
+                        "11"
                     ],
                     "rule": "transitive",
                     "th": "n = 0 ⊢ m DIV n ≤ m ⟷ 0 ≤ m"
                 },
                 {
                     "args": "",
-                    "id": "14",
+                    "id": "13",
                     "prevs": [
-                        "13"
+                        "12"
                     ],
                     "rule": "symmetric",
                     "th": "n = 0 ⊢ 0 ≤ m ⟷ m DIV n ≤ m"
                 },
                 {
                     "args": "le_0, {n: m}",
-                    "id": "15",
+                    "id": "14",
                     "prevs": [],
                     "rule": "apply_theorem_for",
                     "th": "⊢ 0 ≤ m"
                 },
                 {
                     "args": "",
-                    "id": "16",
+                    "id": "15",
                     "prevs": [
-                        "14",
-                        "15"
+                        "13",
+                        "14"
                     ],
                     "rule": "equal_elim",
                     "th": "n = 0 ⊢ m DIV n ≤ m"
                 },
                 {
                     "args": "n = 0",
-                    "id": "17",
+                    "id": "16",
                     "prevs": [
-                        "16"
+                        "15"
                     ],
                     "rule": "implies_intr",
                     "th": "⊢ n = 0 ⟶ m DIV n ≤ m"
                 },
                 {
-                    "args": "mult_1_right",
-                    "id": "18",
+                    "args": "mult_1_right, {x: m DIV n}",
+                    "id": "17",
                     "prevs": [],
-                    "rule": "theorem",
-                    "th": ""
-                },
-                {
-                    "args": "{x: m DIV n}",
-                    "id": "19",
-                    "prevs": [
-                        "18"
-                    ],
-                    "rule": "substitution",
+                    "rule": "apply_theorem_for",
                     "th": "⊢ m DIV n * 1 = m DIV n"
                 },
                 {
                     "args": "",
-                    "id": "20",
+                    "id": "18",
                     "prevs": [
                         "1",
-                        "19"
+                        "17"
                     ],
                     "rule": "combination",
                     "th": "⊢ less_eq (m DIV n * 1) = (less_eq (m DIV n))"
                 },
                 {
                     "args": "m DIV n * n",
-                    "id": "21",
+                    "id": "19",
                     "prevs": [],
                     "rule": "reflexive",
                     "th": "⊢ m DIV n * n = m DIV n * n"
                 },
                 {
                     "args": "",
-                    "id": "22",
+                    "id": "20",
                     "prevs": [
-                        "20",
-                        "21"
+                        "18",
+                        "19"
                     ],
                     "rule": "combination",
                     "th": "⊢ m DIV n * 1 ≤ m DIV n * n ⟷ m DIV n ≤ m DIV n * n"
                 },
                 {
                     "args": "less_eq_refl, {n: m DIV n}",
-                    "id": "23",
+                    "id": "21",
                     "prevs": [],
                     "rule": "apply_theorem_for",
                     "th": "⊢ m DIV n ≤ m DIV n"
                 },
                 {
                     "args": "¬(n = 0)",
-                    "id": "24",
+                    "id": "22",
                     "prevs": [],
                     "rule": "assume",
                     "th": "¬(n = 0) ⊢ ¬(n = 0)"
                 },
                 {
                     "args": "le_1_2",
-                    "id": "25",
+                    "id": "23",
                     "prevs": [
-                        "24"
+                        "22"
                     ],
                     "rule": "apply_theorem",
                     "th": "¬(n = 0) ⊢ 1 ≤ n"
                 },
                 {
                     "args": "le_mult2",
-                    "id": "26",
+                    "id": "24",
                     "prevs": [
-                        "23",
-                        "25"
+                        "21",
+                        "23"
                     ],
                     "rule": "apply_theorem",
                     "th": "¬(n = 0) ⊢ m DIV n * 1 ≤ m DIV n * n"
                 },
                 {
                     "args": "",
-                    "id": "27",
+                    "id": "25",
                     "prevs": [
-                        "22",
-                        "26"
+                        "20",
+                        "24"
                     ],
                     "rule": "equal_elim",
                     "th": "¬(n = 0) ⊢ m DIV n ≤ m DIV n * n"
                 },
                 {
                     "args": "less_eq (m DIV n * n)",
-                    "id": "28",
+                    "id": "26",
                     "prevs": [],
                     "rule": "reflexive",
                     "th": "⊢ less_eq (m DIV n * n) = (less_eq (m DIV n * n))"
                 },
                 {
                     "args": "division, {m: m, n: n}",
-                    "id": "29",
+                    "id": "27",
                     "prevs": [
-                        "24"
+                        "22"
                     ],
                     "rule": "apply_theorem_for",
                     "th": "¬(n = 0) ⊢ m = m DIV n * n + m MOD n ∧ m MOD n < n"
                 },
                 {
                     "args": "conjD1",
-                    "id": "30",
+                    "id": "28",
                     "prevs": [
-                        "29"
+                        "27"
                     ],
                     "rule": "apply_theorem",
                     "th": "¬(n = 0) ⊢ m = m DIV n * n + m MOD n"
                 },
                 {
                     "args": "",
-                    "id": "31",
+                    "id": "29",
                     "prevs": [
-                        "30"
+                        "28"
                     ],
                     "rule": "symmetric",
                     "th": "¬(n = 0) ⊢ m DIV n * n + m MOD n = m"
                 },
                 {
                     "args": "",
-                    "id": "32",
+                    "id": "30",
                     "prevs": [
-                        "28",
-                        "31"
+                        "26",
+                        "29"
                     ],
                     "rule": "combination",
                     "th": "¬(n = 0) ⊢ m DIV n * n ≤ m DIV n * n + m MOD n ⟷ m DIV n * n ≤ m"
                 },
                 {
                     "args": "le_add, {m: m DIV n * n, n: m MOD n}",
-                    "id": "33",
+                    "id": "31",
                     "prevs": [],
                     "rule": "apply_theorem_for",
                     "th": "⊢ m DIV n * n ≤ m DIV n * n + m MOD n"
                 },
                 {
                     "args": "",
-                    "id": "34",
+                    "id": "32",
                     "prevs": [
-                        "32",
-                        "33"
+                        "30",
+                        "31"
                     ],
                     "rule": "equal_elim",
                     "th": "¬(n = 0) ⊢ m DIV n * n ≤ m"
                 },
                 {
                     "args": "less_eq_trans",
-                    "id": "35",
+                    "id": "33",
                     "prevs": [
-                        "27",
-                        "34"
+                        "25",
+                        "32"
                     ],
                     "rule": "apply_theorem",
                     "th": "¬(n = 0) ⊢ m DIV n ≤ m"
                 },
                 {
                     "args": "¬(n = 0)",
-                    "id": "36",
+                    "id": "34",
                     "prevs": [
-                        "35"
+                        "33"
                     ],
                     "rule": "implies_intr",
                     "th": "⊢ ¬(n = 0) ⟶ m DIV n ≤ m"
                 },
                 {
                     "args": "disjE, {A: n = 0, B: ¬(n = 0), C: m DIV n ≤ m}",
-                    "id": "37",
+                    "id": "35",
                     "prevs": [
                         "0",
-                        "17",
-                        "36"
+                        "16",
+                        "34"
                     ],
                     "rule": "apply_theorem_for",
                     "th": "⊢ m DIV n ≤ m"

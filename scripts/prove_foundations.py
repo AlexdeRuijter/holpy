@@ -38,7 +38,9 @@ from prove_library_gaps import (T, absurd, cases, disj_elim, iff, imp, neg_intro
 from holpy.kernel.proofterm import ProofTerm  # noqa: E402
 from holpy.kernel.term import Inst, Term, Var, false  # noqa: E402
 from holpy.kernel.type import NatType  # noqa: E402
+from holpy.kernel import theory  # noqa: E402
 from holpy.logic import context  # noqa: E402
+from holpy.logic.matcher import first_order_match  # noqa: E402
 from holpy.logic.conv import (Conv, arg1_conv, arg_conv, beta_norm, beta_norm_conv,  # noqa: E402
                               rewr_conv, top_sweep_conv)
 from holpy.logic.logic import apply_theorem, conj_thms  # noqa: E402
@@ -686,13 +688,46 @@ TARGETS: Dict[str, Dict[str, Callable[[], ProofTerm]]] = {
 }
 
 
+def _cite_via_macros(pt: ProofTerm) -> ProofTerm:
+    """``pt`` with every bare ``theorem`` citation (with its ``substitution``/``subst_type``
+    instances) replaced by one ``apply_theorem`` line, so the stored proof cites theorems
+    only through macros: a bare ``theorem`` line has no stored statement, which the proof
+    levels (``holpy.proofs.levels``) cannot round-trip."""
+    memo: Dict[int, ProofTerm] = {}
+
+    def base_thm(p: ProofTerm):
+        while p.rule in ("substitution", "subst_type"):
+            p = p.prevs[0]
+        return p.args if p.rule == "theorem" else None
+
+    def rec(p: ProofTerm) -> ProofTerm:
+        if id(p) in memo:
+            return memo[id(p)]
+        name = base_thm(p)
+        if name is not None:
+            inst = first_order_match(theory.get_theorem(name).prop, p.prop)
+            new = apply_theorem(name, inst=inst)
+            if new.prop != p.prop:  # apply_theorem beta-normalises the instance
+                new = beta_norm_conv().get_proof_term(p.prop).symmetric().equal_elim(new)
+            assert new.prop == p.prop and not p.hyps, (name, str(p.prop))
+        elif p.prevs:
+            prevs = [rec(q) for q in p.prevs]
+            new = p if all(a is b for a, b in zip(prevs, p.prevs)) else ProofTerm(p.rule, p.args, prevs, th=None if p.rule not in ("atom", "sorry") else p.th)
+            assert new.th == p.th, (p.rule, str(p.th))
+        else:
+            new = p
+        memo[id(p)] = new
+        return new
+    return rec(pt)
+
+
 def _scoped(build: Callable[[], ProofTerm]) -> Callable[[], ProofTerm]:
     """Run ``build`` in a copy of the parsing context, so that the variables it declares
     do not leak into the context in which the proof is exported and re-parsed (the loader
     parses the stored lines with the theorem's own variables only)."""
     def run() -> ProofTerm:
         with context.fresh_context(vars=dict(context.ctxt.vars)):
-            return build()
+            return _cite_via_macros(build())
     return run
 
 
