@@ -87,6 +87,14 @@ class InductTest(unittest.TestCase):
             ["m ≤ 0 ⟶ m ≤ 0 + k", "∀n. (m ≤ n ⟶ m ≤ n + k) ⟶ m ≤ Suc n ⟶ m ≤ Suc n + k"],
             vars={"n": "nat", "m": "nat", "k": "nat"})
 
+    def testNatLessInduct(self):
+        # Strong induction through the library rule nat_less_induct.
+        basic.load_theory("nat")
+        self.run_induct(
+            "nat_less_induct", "n", "n + 0 = n",
+            ["∀n::nat. (∀m. m < n ⟶ m + 0 = m) ⟶ n + 0 = n"],
+            vars={"n": "nat"})
+
     def testLegacyApplyInduct(self):
         basic.load_theory("nat")
         with context.fresh_context(vars={"n": "nat"}):

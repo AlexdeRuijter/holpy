@@ -35347,6 +35347,291 @@
             }
         },
         {
+            "name": "nat_less_induct",
+            "num_gaps": 0,
+            "proof": [
+                {
+                    "args": "∀n. (∀m. m < n ⟶ P m) ⟶ P n",
+                    "id": "0",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "∀n. (∀m. m < n ⟶ P m) ⟶ P n ⊢ ∀n. (∀m. m < n ⟶ P m) ⟶ P n"
+                },
+                {
+                    "args": "nat_WF",
+                    "id": "1",
+                    "prevs": [
+                        "0"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "∀n. (∀m. m < n ⟶ P m) ⟶ P n ⊢ ∀n. P n"
+                },
+                {
+                    "args": "n",
+                    "id": "2",
+                    "prevs": [
+                        "1"
+                    ],
+                    "rule": "forall_elim",
+                    "th": "∀n. (∀m. m < n ⟶ P m) ⟶ P n ⊢ P n"
+                },
+                {
+                    "args": "∀n. (∀m. m < n ⟶ P m) ⟶ P n",
+                    "id": "3",
+                    "prevs": [
+                        "2"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ (∀n1. (∀m. m < n1 ⟶ P m) ⟶ P n1) ⟶ P n"
+                }
+            ],
+            "prop": "(∀n. (∀m. m < n ⟶ P m) ⟶ P n) ⟶ P n",
+            "ty": "thm",
+            "vars": {
+                "P": "nat ⇒ bool",
+                "n": "nat"
+            }
+        },
+        {
+            "name": "nat_measure_induct",
+            "num_gaps": 0,
+            "proof": [
+                {
+                    "args": "∀x. (∀y. f y < f x ⟶ P y) ⟶ P x",
+                    "id": "0",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "∀x. (∀y. f y < f x ⟶ P y) ⟶ P x ⊢ ∀x. (∀y. f y < f x ⟶ P y) ⟶ P x"
+                },
+                {
+                    "args": "x",
+                    "id": "1",
+                    "prevs": [
+                        "0"
+                    ],
+                    "rule": "forall_elim",
+                    "th": "∀x. (∀y. f y < f x ⟶ P y) ⟶ P x ⊢ (∀y. f y < f x ⟶ P y) ⟶ P x"
+                },
+                {
+                    "args": "∀m. m < n ⟶ (∀x. f x = m ⟶ P x)",
+                    "id": "2",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "∀m. m < n ⟶ (∀x. f x = m ⟶ P x) ⊢ ∀m. m < n ⟶ (∀x. f x = m ⟶ P x)"
+                },
+                {
+                    "args": "f y",
+                    "id": "3",
+                    "prevs": [
+                        "2"
+                    ],
+                    "rule": "forall_elim",
+                    "th": "∀m. m < n ⟶ (∀x. f x = m ⟶ P x) ⊢ f y < n ⟶ (∀x. f x = f y ⟶ P x)"
+                },
+                {
+                    "args": "less (f y)",
+                    "id": "4",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ less (f y) = (less (f y))"
+                },
+                {
+                    "args": "f x = n",
+                    "id": "5",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "f x = n ⊢ f x = n"
+                },
+                {
+                    "args": "",
+                    "id": "6",
+                    "prevs": [
+                        "4",
+                        "5"
+                    ],
+                    "rule": "combination",
+                    "th": "f x = n ⊢ f y < f x ⟷ f y < n"
+                },
+                {
+                    "args": "f y < f x",
+                    "id": "7",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "f y < f x ⊢ f y < f x"
+                },
+                {
+                    "args": "",
+                    "id": "8",
+                    "prevs": [
+                        "6",
+                        "7"
+                    ],
+                    "rule": "equal_elim",
+                    "th": "f x = n, f y < f x ⊢ f y < n"
+                },
+                {
+                    "args": "",
+                    "id": "9",
+                    "prevs": [
+                        "3",
+                        "8"
+                    ],
+                    "rule": "implies_elim",
+                    "th": "∀m. m < n ⟶ (∀x. f x = m ⟶ P x), f x = n, f y < f x ⊢ ∀x. f x = f y ⟶ P x"
+                },
+                {
+                    "args": "(y::'a)",
+                    "id": "10",
+                    "prevs": [
+                        "9"
+                    ],
+                    "rule": "forall_elim",
+                    "th": "∀m. m < n ⟶ (∀x. f x = m ⟶ P x), f x = n, f y < f x ⊢ f y = f y ⟶ P y"
+                },
+                {
+                    "args": "f y",
+                    "id": "11",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ f y = f y"
+                },
+                {
+                    "args": "",
+                    "id": "12",
+                    "prevs": [
+                        "10",
+                        "11"
+                    ],
+                    "rule": "implies_elim",
+                    "th": "∀m. m < n ⟶ (∀x. f x = m ⟶ P x), f x = n, f y < f x ⊢ P y"
+                },
+                {
+                    "args": "f y < f x",
+                    "id": "13",
+                    "prevs": [
+                        "12"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "∀m. m < n ⟶ (∀x. f x = m ⟶ P x), f x = n ⊢ f y < f x ⟶ P y"
+                },
+                {
+                    "args": "(y::'a)",
+                    "id": "14",
+                    "prevs": [
+                        "13"
+                    ],
+                    "rule": "forall_intr",
+                    "th": "∀m. m < n ⟶ (∀x. f x = m ⟶ P x), f x = n ⊢ ∀y. f y < f x ⟶ P y"
+                },
+                {
+                    "args": "",
+                    "id": "15",
+                    "prevs": [
+                        "1",
+                        "14"
+                    ],
+                    "rule": "implies_elim",
+                    "th": "∀x. (∀y. f y < f x ⟶ P y) ⟶ P x, ∀m. m < n ⟶ (∀x. f x = m ⟶ P x), f x = n ⊢ P x"
+                },
+                {
+                    "args": "f x = n",
+                    "id": "16",
+                    "prevs": [
+                        "15"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "∀x. (∀y. f y < f x ⟶ P y) ⟶ P x, ∀m. m < n ⟶ (∀x. f x = m ⟶ P x) ⊢ f x = n ⟶ P x"
+                },
+                {
+                    "args": "x",
+                    "id": "17",
+                    "prevs": [
+                        "16"
+                    ],
+                    "rule": "forall_intr",
+                    "th": "∀x. (∀y. f y < f x ⟶ P y) ⟶ P x, ∀m. m < n ⟶ (∀x. f x = m ⟶ P x) ⊢ ∀x. f x = n ⟶ P x"
+                },
+                {
+                    "args": "∀m. m < n ⟶ (∀x. f x = m ⟶ P x)",
+                    "id": "18",
+                    "prevs": [
+                        "17"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "∀x. (∀y. f y < f x ⟶ P y) ⟶ P x ⊢ (∀m. m < n ⟶ (∀x. f x = m ⟶ P x)) ⟶ (∀x. f x = n ⟶ P x)"
+                },
+                {
+                    "args": "(n::nat)",
+                    "id": "19",
+                    "prevs": [
+                        "18"
+                    ],
+                    "rule": "forall_intr",
+                    "th": "∀x. (∀y. f y < f x ⟶ P y) ⟶ P x ⊢ ∀n. (∀m. m < n ⟶ (∀x. f x = m ⟶ P x)) ⟶ (∀x. f x = n ⟶ P x)"
+                },
+                {
+                    "args": "nat_WF, {P: λk. ∀x. f x = k ⟶ P x}",
+                    "id": "20",
+                    "prevs": [
+                        "19"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "∀x. (∀y. f y < f x ⟶ P y) ⟶ P x ⊢ ∀n. ∀x. f x = n ⟶ P x"
+                },
+                {
+                    "args": "f x",
+                    "id": "21",
+                    "prevs": [
+                        "20"
+                    ],
+                    "rule": "forall_elim",
+                    "th": "∀x. (∀y. f y < f x ⟶ P y) ⟶ P x ⊢ ∀x1. f x1 = f x ⟶ P x1"
+                },
+                {
+                    "args": "x",
+                    "id": "22",
+                    "prevs": [
+                        "21"
+                    ],
+                    "rule": "forall_elim",
+                    "th": "∀x. (∀y. f y < f x ⟶ P y) ⟶ P x ⊢ f x = f x ⟶ P x"
+                },
+                {
+                    "args": "f x",
+                    "id": "23",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ f x = f x"
+                },
+                {
+                    "args": "",
+                    "id": "24",
+                    "prevs": [
+                        "22",
+                        "23"
+                    ],
+                    "rule": "implies_elim",
+                    "th": "∀x. (∀y. f y < f x ⟶ P y) ⟶ P x ⊢ P x"
+                },
+                {
+                    "args": "∀x. (∀y. f y < f x ⟶ P y) ⟶ P x",
+                    "id": "25",
+                    "prevs": [
+                        "24"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ (∀x1. (∀y. f y < f x1 ⟶ P y) ⟶ P x1) ⟶ P x"
+                }
+            ],
+            "prop": "(∀x. (∀y. f y < f x ⟶ P y) ⟶ P x) ⟶ P x",
+            "ty": "thm",
+            "vars": {
+                "P": "'a ⇒ bool",
+                "f": "'a ⇒ nat",
+                "x": "'a"
+            }
+        },
+        {
             "name": "nat_WOP",
             "num_gaps": 0,
             "proof": [

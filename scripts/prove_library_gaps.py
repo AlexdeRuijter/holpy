@@ -485,6 +485,35 @@ def image_collect_forall() -> ProofTerm:
     return iff(T("∀y. y ∈ image f {x. P x} ⟶ Q y"), T("∀x. P x ⟶ Q (f x)"), fwd, bwd)
 
 
+# --- nat ---------------------------------------------------------------------------
+# Induction on a measure, from the strong induction rule nat_WF.
+
+
+def nat_less_induct() -> ProofTerm:
+    step = T("∀n. (∀m. m < n ⟶ P m) ⟶ P n")
+    return imp(step, lambda h: apply_theorem("nat_WF", h).forall_elim(T("n")))
+
+
+def nat_measure_induct() -> ProofTerm:
+    # Strong induction on k with the motive λk. ∀x. f x = k ⟶ P x.
+    step = T("∀x. (∀y. f y < f x ⟶ P y) ⟶ P x")
+    motive = T("λk. ∀x. f x = k ⟶ P x")
+
+    def body(h):
+        n, x, y = T("(n::nat)"), T("(x::'a)"), T("(y::'a)")
+        ih_t, e_t, lt_t = T("∀m. m < n ⟶ (∀x. f x = m ⟶ P x)"), T("f x = n"), T("f y < f x")
+        ih, e, lt = ProofTerm.assume(ih_t), ProofTerm.assume(e_t), ProofTerm.assume(lt_t)
+        lt_n = lt.on_prop(arg_conv(rewr_conv(e)))
+        p_y = ih.forall_elim(T("f y")).implies_elim(lt_n).forall_elim(y) \
+            .implies_elim(ProofTerm.reflexive(T("f y")))
+        smaller = p_y.implies_intr(lt_t).forall_intr(y)
+        q_n = h.forall_elim(x).implies_elim(smaller).implies_intr(e_t).forall_intr(x)
+        wf = apply_theorem("nat_WF", q_n.implies_intr(ih_t).forall_intr(n), inst=_inst(P=motive))
+        return wf.forall_elim(T("f x")).forall_elim(x).implies_elim(ProofTerm.reflexive(T("f x")))
+
+    return imp(step, body)
+
+
 TARGETS: Dict[str, Dict[str, Callable[[], ProofTerm]]] = {
     "logic": {
         "de_morgan_thm1": de_morgan_thm1,
@@ -512,6 +541,10 @@ TARGETS: Dict[str, Dict[str, Callable[[], ProofTerm]]] = {
         "real_greater_min": real_greater_min,
         "real_less_max": real_less_max,
     },
+    "nat": {
+        "nat_less_induct": nat_less_induct,
+        "nat_measure_induct": nat_measure_induct,
+    },
     "set": {
         "in_image_collect": in_image_collect,
         "image_collectI": image_collectI,
@@ -521,6 +554,14 @@ TARGETS: Dict[str, Dict[str, Callable[[], ProofTerm]]] = {
 
 # Theorems the library does not have yet: (theory, theorem it follows, item without proof).
 NEW: List[Tuple[str, str, dict]] = [
+    ("nat", "nat_WF", {
+        "name": "nat_less_induct", "ty": "thm",
+        "vars": {"P": "nat ⇒ bool", "n": "nat"},
+        "prop": "(∀n. (∀m. m < n ⟶ P m) ⟶ P n) ⟶ P n"}),
+    ("nat", "nat_less_induct", {
+        "name": "nat_measure_induct", "ty": "thm",
+        "vars": {"f": "'a ⇒ nat", "P": "'a ⇒ bool", "x": "'a"},
+        "prop": "(∀x. (∀y. f y < f x ⟶ P y) ⟶ P x) ⟶ P x"}),
     ("set", "in_image", {
         "name": "in_image_collect", "ty": "thm",
         "vars": {"f": "'a ⇒ 'b", "P": "'a ⇒ bool", "y": "'b"},
