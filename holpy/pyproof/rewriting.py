@@ -13,7 +13,7 @@ import ast
 from collections.abc import Iterator
 
 from holpy.kernel.proofterm import ProofTerm
-from holpy.kernel.term import Inst, Term
+from holpy.kernel.term import Inst, SVar, Term
 from holpy.logic import conv, logic, matcher
 from holpy.pyproof.discharge import DEPTH
 from holpy.pyproof.errors import PyProofError
@@ -40,16 +40,33 @@ class _Rewriting:
             kw = {k.arg: self.term(k.value) for k in e.keywords if k.arg}  # type: ignore[attr-defined]
             if kw:
                 pt = pt.substitution(Inst(**kw))
-            for a in e.args:
-                if not pt.prop.is_forall():
+            params = self.theorem_params(name, pt)
+            for i, a in enumerate(e.args):
+                if pt.prop.is_forall():
+                    pt = pt.forall_elim(self.term(a))  # type: ignore[attr-defined]
+                elif params is not None and i < len(params) and params[i].name in {
+                        v.name for v in pt.prop.get_svars()}:
+                    pt = pt.substitution(Inst(**{params[i].name: self.term(a)}))  # type: ignore[attr-defined]
+                else:
                     raise PyProofError(f"{where}\n  {name} has no more ∀ binders for "
                                        f"`{ast.unparse(a)}`: {pt.prop}")
-                pt = pt.forall_elim(self.term(a))  # type: ignore[attr-defined]
             return ast.unparse(e), beta_pt(pt)
         if isinstance(e, ast.Name) and e.id in self.names:  # type: ignore[attr-defined]
             return e.id, self.names[e.id]  # type: ignore[attr-defined]
         name = self.lemma(st, e, where)  # type: ignore[attr-defined]
         return name, self.theorem_pt(name)  # type: ignore[attr-defined]
+
+    def theorem_params(self, name: str, pt: ProofTerm) -> list[SVar] | None:
+        """The schematic variables that positional arguments of ``name(a, b)`` fill, in
+        order: a cited module theorem's parameters, else the statement's variables in order
+        of appearance (positional arguments of a ``∀`` statement fill its binders instead)."""
+        if pt.prop.is_forall():
+            return None
+        ct = self.cited.get(name)  # type: ignore[attr-defined]
+        params = getattr(ct, "params", None)
+        if params:
+            return [SVar(v.name, v.T) for v in params]
+        return list(pt.prop.get_svars())
 
     def is_equation(self, st: ast.stmt, e: ast.expr, where: str) -> bool:
         """Does the reason's conclusion (under ``∀`` and conditions) state an equation?"""

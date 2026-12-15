@@ -226,6 +226,11 @@ class _Compiler(_Terms, _Discharge, _Rewriting, _Matching):
                 last = self.self_fact(st.value, facts)
                 self.names[st.targets[0].id] = last
                 facts.append(last)
+            elif (isinstance(st, ast.Assign) and self.is_instance_call(st.value)
+                  and len(st.targets) == 1 and isinstance(st.targets[0], ast.Name)):
+                last = self.instance_fact(st, st.value, facts)
+                self.names[st.targets[0].id] = last
+                facts.append(last)
             elif isinstance(st, ast.Assign):
                 last = self.choose(st, body[idx + 1:], facts, assumed, goal)
                 facts.append(last)
@@ -294,6 +299,36 @@ class _Compiler(_Terms, _Discharge, _Rewriting, _Matching):
                                f"{b1.prop} and {b2.prop}")
         imps = (b1.implies_intr(hyps[1]), b2.implies_intr(hyps[2]))
         return logic.apply_theorem(thm, *(imps if hyps[0] is None else (hyps[0], *imps)))
+
+    def is_instance_call(self, e: ast.expr) -> bool:
+        """``other(u, v)`` or ``L.name(u, v)``: an instance of a theorem, not ``choose``."""
+        return (isinstance(e, ast.Call) and not self.is_inv(e)
+                and not (isinstance(e.func, ast.Name)
+                         and (e.func.id in ("choose", self.name) or e.func.id in self.vars)))
+
+    def instance_fact(self, st: ast.Assign, call: ast.Call, facts: list[ProofTerm]
+                      ) -> ProofTerm:
+        """``pm = other(u, v)``: the theorem at these arguments, a named fact. Its premises
+        are discharged from the facts in scope, as for a self-call (without the induction
+        check)."""
+        where = f"{self.loc(st)}: `{ast.unparse(st)}`"
+        _, pt = self.reason_pt(st, call, where)
+        shown = pt.prop
+        while pt.prop.is_implies():
+            prem = pt.prop.arg1
+            if prem.get_svars():
+                raise PyProofError(f"{where}\n  the premise {prem} is not fixed by the "
+                                   "arguments; give the missing ones (by keyword if needed)")
+            got = self.discharge(prem, list(facts), DEPTH, [])
+            if got is None:
+                raise PyProofError(f"{where}\n  the instance\n    {shown}\n  needs {prem}, "
+                                   "which is not provable from the facts in scope")
+            pt = pt.implies_elim(got)
+        if pt.prop.get_svars():
+            raise PyProofError(f"{where}\n  the instance {pt.prop} still has unknowns "
+                               f"{', '.join(str(v) for v in pt.prop.get_svars())}; give "
+                               "them as arguments")
+        return pt
 
     def choose(self, st: ast.Assign, rest: list[ast.stmt], facts: list[ProofTerm],
                assumed: list[Term], goal: Term | None = None) -> ProofTerm:
