@@ -799,9 +799,18 @@ class _Terms(_Sets, _Carriers, _Limits):
         """The terms of a chain, literals typed from a neighbour."""
         exprs = [cmp.left, *cmp.comparators]
         ops = self.operand_list(exprs)
-        for _ in range(2):  # a literal next to a literal next to a typed term
+        for _ in range(len(ops)):  # a literal next to a literal next to a typed term
             for i in range(len(ops) - 1):
                 ops[i], ops[i + 1] = self.retype(ops[i], ops[i + 1])
+            for i in reversed(range(len(ops) - 1)):
+                ops[i], ops[i + 1] = self.retype(ops[i], ops[i + 1])
+        for i in range(len(ops) - 1):
+            ta, tb = ops[i][1].get_type(), ops[i + 1][1].get_type()
+            if ta != tb and ops[i][2] is None and ops[i + 1][2] is None:
+                raise PyProofError(
+                    f"{self.loc(cmp)}: type mismatch in the chain `{ast.unparse(cmp)}`: "
+                    f"`{ast.unparse(exprs[i])}` has type {ta}, `{ast.unparse(exprs[i + 1])}` "
+                    f"has type {tb}; every term of a chain must have the same type")
         return [o[1] for o in ops]
 
     def relation(self, rel: str, l: Term, r: Term) -> Term:

@@ -80,5 +80,17 @@ class PilotTest(unittest.TestCase):
                                "    assert real_plus(x, 1) == x + 1, by(auto)\n")
 
 
+    def test_chain_literals_take_the_type_of_the_chain(self) -> None:
+        ct = compile_in("real", "def f(x: real):\n    given(h=x <= 2)\n    show(x <= 1 + 1)\n"
+                                "    assert x <= 2 == 1 + 1, by(h, auto)\n")
+        self.assertEqual(str(ct.prop), "x <= 2 --> x <= 1 + 1")
+
+    def test_chain_of_terms_of_different_types_is_reported_not_a_kernel_error(self) -> None:
+        with self.assertRaisesRegex(PyProofError, r"t.py:3: type mismatch in the chain "
+                                                  r"`x <= n == 2`: `x` has type real, `n` has type nat"):
+            compile_in("real", "def f(x: real, n: nat):\n    show(x <= 2)\n"
+                               "    assert x <= n == 2, by(sorry, sorry)\n")
+
+
 if __name__ == "__main__":
     unittest.main()
