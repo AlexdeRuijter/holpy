@@ -248,6 +248,23 @@ def real_le_max() -> ProofTerm:
     return cases(xy, goal, pos, neg)
 
 
+def real_le_min() -> ProofTerm:
+    goal, xy = T("z ≤ min x y ⟷ z ≤ x ∧ z ≤ y"), T("x ≤ y")
+    zx, zy, C = T("z ≤ x"), T("z ≤ y"), T("z ≤ x ∧ z ≤ y")
+
+    def pos(c):  # min x y = x
+        return by_rewriting(goal, _unfold("min", c), lambda g: iff(
+            zx, C, lambda h: apply_theorem("conjI", h, _trans(h, c)),
+            lambda h: apply_theorem("conjD1", h)))
+
+    def neg(c):  # min x y = y
+        return by_rewriting(goal, _unfold("min", c), lambda g: iff(
+            zy, C, lambda h: apply_theorem("conjI", _trans(h, _yx_of_not_xy(c)), h),
+            lambda h: apply_theorem("conjD2", h)))
+
+    return cases(xy, goal, pos, neg)
+
+
 def real_min_le() -> ProofTerm:
     goal, xy = T("min x y ≤ z ⟷ x ≤ z ∨ y ≤ z"), T("x ≤ y")
     xz, yz, D = T("x ≤ z"), T("y ≤ z"), T("x ≤ z ∨ y ≤ z")
@@ -645,6 +662,7 @@ TARGETS: Dict[str, Dict[str, Callable[[], ProofTerm]]] = {
         "real_lte_add2": real_lte_add2,
         "real_not_leq": real_not_leq,
         "real_le_max": real_le_max,
+        "real_le_min": real_le_min,
         "real_min_le": real_min_le,
         "real_max_eq_left": real_max_eq_left,
         "real_greater_min": real_greater_min,
