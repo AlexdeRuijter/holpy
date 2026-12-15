@@ -129,9 +129,12 @@ grammar = r"""
 
     tvar_pair: "'" CNAME ":" type
 
+    var_pair: CNAME ":=" term   // instance of an ordinary (non-schematic) variable
+
+    ?inst_pair: tvar_pair | term_pair | var_pair
+
     inst: "{}"
-        | "{" (tvar_pair ("," tvar_pair)*)? ("," term_pair ("," term_pair)*)? "}"
-        | "{" term_pair ("," term_pair)* "}"
+        | "{" inst_pair ("," inst_pair)* "}"
 
     type_pair: CNAME ":" type
 
@@ -396,19 +399,21 @@ class HOLTransformer(Transformer):
     def type_pair(self, name, T):
         return (str(name), T)
 
+    def var_pair(self, name, t):
+        return (str(name), t, ":=")
+
     def inst(self, *args):
         term_dict = {}
         type_dict = {}
+        var_dict = {}
         for arg in args:
-            if isinstance(arg, tuple) and len(arg) == 2:
-                k, v = arg
-                if isinstance(v, Type):
-                    type_dict[str(k)] = v
-                else:
-                    term_dict[str(k)] = v
-        if not args:
-            return ({}, {})
-        return (term_dict, type_dict)
+            if len(arg) == 3:
+                var_dict[arg[0]] = arg[1]
+            elif isinstance(arg[1], Type):
+                type_dict[arg[0]] = arg[1]
+            else:
+                term_dict[arg[0]] = arg[1]
+        return (term_dict, type_dict, var_dict)
 
     def tyinst(self, *args):
         return dict(args)
@@ -513,13 +518,9 @@ def parse_thm(s: str) -> Thm:
 
 def parse_inst(s):
     """Parse a term instantiation."""
-    res = inst_parser.parse(s)
-    if isinstance(res, tuple):
-        term_dict, type_dict = res
-    else:
-        term_dict = res
-        type_dict = {}
+    term_dict, type_dict, var_dict = inst_parser.parse(s)
     inst_obj = Inst(term_dict)
+    inst_obj.var_inst = {k: infertype.type_infer(v) for k, v in var_dict.items()}
     if type_dict:
         from holpy.kernel.type import TyInst
         # Keys for type pairs are like "'a"; strip leading quote for TyInst keys
