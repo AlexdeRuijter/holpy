@@ -171,6 +171,24 @@ class InductTest(unittest.TestCase):
             ["(2::nat) * 2 ≥ 2", "∀n::nat. 1 < n ⟶ n * n ≥ n ⟶ (n + 1) * (n + 1) ≥ n + 1", "1 < m"],
             vars={"m": "nat"})
 
+    def testRuleInductionTwoArguments(self):
+        # A def.pred with a two-argument predicate; the loader generates
+        # le2_rule_induct with the motive P applied to two arguments.
+        basic.load_theory("nat")
+        add_items({"ty": "def.pred", "name": "le2", "type": "nat ⇒ nat ⇒ bool", "rules": [
+            {"name": "le2_refl", "prop": "le2 n n"},
+            {"name": "le2_step", "prop": "le2 m n ⟶ le2 m (Suc n)"}]})
+        self.run_induct(
+            "le2_rule_induct", "le2 m n", "m ≤ n",
+            ["∀n::nat. n ≤ n", "∀m::nat. ∀n. le2 m n ⟶ m ≤ n ⟶ m ≤ Suc n", "le2 m n"],
+            vars={"m": "nat", "n": "nat"})
+        with context.fresh_context(vars={"m": "nat", "n": "nat"}):
+            goal = parser.parse_term("m ≤ n")
+            with self.assertRaises(InductException):
+                induct_cases("le2_rule_induct", parser.parse_term("n"), goal)
+            with self.assertRaises(InductException):
+                induct_cases("le2_rule_induct", parser.parse_term("le2 n n"), goal)
+
     def testErrors(self):
         basic.load_theory("nat")
         with context.fresh_context(vars={"n": "nat"}):

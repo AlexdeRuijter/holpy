@@ -12,6 +12,12 @@ one case.  Case-analysis rules are induction rules whose case proofs ignore
 the hypotheses, so they are covered too, and so are rules registered for
 types without structural induction, such as sign cases on ``real``.
 
+The motive may also take several arguments, ``?P t1 ... tn``, as in the
+rule induction theorems ``<name>_rule_induct`` that ``def.pred`` items
+generate.  Then ``var`` is an application ``h x1 ... xn`` to distinct
+variables, for example ``avalI s a n``, and the motive is
+``λx1 ... xn. goal`` (see :func:`induction_vars`).
+
 Arguments are ``(rule, var, goal)`` with ``sig = Tuple[str, Term, Term]``;
 they print as ``rule, var, goal`` and parse back with
 :func:`holpy.syntax.parser.parse_args`.  The previous facts are proofs of the
@@ -27,7 +33,8 @@ mechanically to primitive kernel steps.
 
 from __future__ import annotations
 
-__all__ = ["InductException", "rule_shape", "induct_cases", "default_rule", "InductMacro"]
+__all__ = ["InductException", "rule_shape", "induction_vars", "induct_cases", "default_rule",
+           "InductMacro"]
 
 from copy import copy
 from typing import List, Tuple
@@ -46,7 +53,7 @@ class InductException(Exception):
     """Raised when ``induct`` cannot apply a rule to a goal."""
 
 
-def rule_shape(prop: Term) -> Tuple[List[Term], List[Term], List[Term], Term, Term]:
+def _shape(prop: Term) -> Tuple[List[Term], List[Term], List[Term], Term, List[Term]]:
     """Split an induction rule into its parts.
 
     Parameters
@@ -57,14 +64,14 @@ def rule_shape(prop: Term) -> Tuple[List[Term], List[Term], List[Term], Term, Te
     Returns
     -------
     tuple
-        ``(As, zs, Bs, P, t)``: the outer premises, the conclusion's
+        ``(As, zs, Bs, P, ts)``: the outer premises, the conclusion's
         quantified variables (as fresh schematic variables), the inner
-        premises, the motive and the pattern it is applied to.
+        premises, the motive and the patterns it is applied to.
 
     Raises
     ------
     InductException
-        If the conclusion is not ``?P t`` under quantifiers and premises.
+        If the conclusion is not ``?P t1 ... tn`` under quantifiers and premises.
     """
     As, C = prop.strip_implies()
     zs = []
@@ -81,9 +88,49 @@ def rule_shape(prop: Term) -> Tuple[List[Term], List[Term], List[Term], Term, Te
         C = C.arg.subst_bound(z)
     Bs, C = C.strip_implies()
     P, ts = C.strip_comb()
-    if not P.is_svar() or len(ts) != 1:
-        raise InductException("induct: conclusion must have the form ?P t, found %s" % C)
+    if not P.is_svar() or len(ts) == 0:
+        raise InductException("induct: conclusion must have the form ?P t1 ... tn, found %s" % C)
+    return As, zs, Bs, P, ts
+
+
+def rule_shape(prop: Term) -> Tuple[List[Term], List[Term], List[Term], Term, Term]:
+    """Split an induction rule whose motive takes one argument into its parts.
+
+    Returns ``(As, zs, Bs, P, t)`` as :func:`_shape` does, with the single
+    pattern ``t``.
+
+    Raises
+    ------
+    InductException
+        If the conclusion is not ``?P t`` under quantifiers and premises.
+    """
+    As, zs, Bs, P, ts = _shape(prop)
+    if len(ts) != 1:
+        raise InductException("induct: conclusion must have the form ?P t, found %s"
+                              % P(*ts))
     return As, zs, Bs, P, ts[0]
+
+
+def induction_vars(var: Term) -> List[Term]:
+    """The induction variables named by the ``var`` argument of ``induct``.
+
+    ``var`` is a variable, for a motive with one argument, or an application
+    ``h x1 ... xn`` to distinct variables, for a motive with ``n`` arguments
+    (rule induction on a ``def.pred`` such as ``avalI s a n``). Only the
+    variables are used; ``h`` documents which premise is inducted on.
+
+    Raises
+    ------
+    InductException
+        If ``var`` is neither.
+    """
+    if var.is_var():
+        return [var]
+    _, args = var.strip_comb()
+    if var.is_comb() and all(a.is_var() for a in args) and len(set(args)) == len(args):
+        return list(args)
+    raise InductException("induct: induction variable must be a variable or an application to "
+                          "distinct variables, found %s" % var)
 
 
 def _instantiate(rule: str, var: Term, goal: Term) -> Tuple[Inst, List[Term], List[Term], List[Term]]:
@@ -102,19 +149,23 @@ def _instantiate(rule: str, var: Term, goal: Term) -> Tuple[Inst, List[Term], Li
     InductException
         If ``var`` is not a variable, or the rule does not fit the goal.
     """
-    if not var.is_var():
-        raise InductException("induct: induction variable must be a variable, found %s" % var)
+    vs = induction_vars(var)
     th = theory.get_theorem(rule)
-    As, zs, Bs, P, t = rule_shape(th.prop)
+    As, zs, Bs, P, ts = _shape(th.prop)
+    if len(ts) != len(vs):
+        raise InductException("induct: rule %s has a motive with %d arguments, given %d variables"
+                              % (rule, len(ts), len(vs)))
 
+    motive = Lambda(*vs, goal)
     inst = Inst()
     try:
-        P.T.match_incr(Lambda(var, goal).get_type(), inst.tyinst)
+        P.T.match_incr(motive.get_type(), inst.tyinst)
     except TypeMatchException:
-        raise InductException("induct: rule %s does not apply to %s of type %s" % (rule, var, var.T))
-    inst[P.name] = Lambda(var, goal)
+        raise InductException("induct: rule %s does not apply to %s of type %s"
+                              % (rule, var, var.get_type()))
+    inst[P.name] = motive
     try:
-        inst = matcher.first_order_match(t, var, inst)
+        inst = matcher.first_order_match_list(ts, vs, inst)
     except matcher.MatchException:
         raise InductException("induct: rule %s cannot be applied to variable %s" % (rule, var))
 
