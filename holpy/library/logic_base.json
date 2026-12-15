@@ -1303,53 +1303,63 @@
                     "th": "⊢ ((λx1. P x1) x ⟶ (λx1. P x1) (SOME x1. P x1)) ⟷ (P x ⟶ P (SOME x1. P x1))"
                 },
                 {
-                    "args": "some_AX",
+                    "args": "",
                     "id": "5",
-                    "prevs": [],
-                    "rule": "theorem",
-                    "th": ""
+                    "prevs": [
+                        "4"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ (P x ⟶ P (SOME x1. P x1)) ⟷ ((λx1. P x1) x ⟶ (λx1. P x1) (SOME x1. P x1))"
                 },
                 {
-                    "args": "{'a: 'a, P: λx1. P x1, x: x}",
+                    "args": "some_AX, {'a: 'a, P: λx1. P x1, x: x}",
                     "id": "6",
-                    "prevs": [
-                        "5"
-                    ],
-                    "rule": "substitution",
-                    "th": "⊢ (λx1. P x1) x ⟶ (λx1. P x1) (SOME x1. P x1)"
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ P x ⟶ P (SOME x1. P x1)"
                 },
                 {
                     "args": "",
                     "id": "7",
                     "prevs": [
-                        "4",
+                        "5",
                         "6"
+                    ],
+                    "rule": "equal_elim",
+                    "th": "⊢ (λx1. P x1) x ⟶ (λx1. P x1) (SOME x1. P x1)"
+                },
+                {
+                    "args": "",
+                    "id": "8",
+                    "prevs": [
+                        "4",
+                        "7"
                     ],
                     "rule": "equal_elim",
                     "th": "⊢ P x ⟶ P (SOME x1. P x1)"
                 },
                 {
                     "args": "P x",
-                    "id": "8",
+                    "id": "9",
                     "prevs": [],
                     "rule": "assume",
                     "th": "P x ⊢ P x"
                 },
                 {
                     "args": "",
-                    "id": "9",
+                    "id": "10",
                     "prevs": [
-                        "7",
-                        "8"
+                        "8",
+                        "9"
                     ],
                     "rule": "implies_elim",
                     "th": "P x ⊢ P (SOME x1. P x1)"
                 },
                 {
                     "args": "P x",
-                    "id": "10",
+                    "id": "11",
                     "prevs": [
-                        "9"
+                        "10"
                     ],
                     "rule": "implies_intr",
                     "th": "⊢ P x ⟶ P (SOME x1. P x1)"
