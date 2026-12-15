@@ -8,6 +8,12 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- **`mp_arith` multiplies through by a nonnegative factor** (plan token `P`,
+  `holpy.macros.mp_arith.field.refute_products`). A real leaf with a product of two
+  terms that are not numerals, such as `of_nat k * r ≤ of_nat k * s` from `r ≤ s`, is
+  closed by multiplying the literals by the factors that are nonnegative by the linear
+  facts (a cast `of_nat n` always is), then linear arithmetic. Kernel-expanded, no
+  oracle. When no factor has a known sign the failure says so.
 - **`by(mp_arith, facts...)` in pyproof** (`holpy.pyproof.mp_arith_resolver`), registered
   by default like `by(linarith)`. It stores one `mp_arith_plan` step, which the kernel
   replays and expands; it is not an oracle. The cited facts are tried alone first. If
