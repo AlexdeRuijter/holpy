@@ -116,12 +116,16 @@ class _Tableau:
                 return f
             if p.is_not() and p.arg == true:
                 return _contra(f, _app("trueI"))
+            if p.is_not() and p.arg.is_equals() and p.arg.lhs == p.arg.rhs:  # ¬(a = a)
+                return _contra(f, ProofTerm.reflexive(p.arg.lhs))
             neg = Not(p)
             if neg in props:
                 return _contra(props[neg], f)
             if p.is_not() and p.arg in props:
                 return _contra(f, props[p.arg])
             todo.append(f)
+            if p.is_equals() and not _is_iff(p) and p.lhs != p.rhs:  # also as b = a
+                return add(f.symmetric())
             return None
 
         while True:
@@ -187,14 +191,15 @@ class _Tableau:
                     _imp(Not(A), lambda h: _app("falseE", f(h), concl=A)), concl=A)
 
     def substitute(self, pool: list[ProofTerm], eqs: list[ProofTerm], add):
-        """Each equation ``a = b`` once, both ways: rewrite the literals that contain a side."""
+        """Each equation ``a = b`` once, both ways: rewrite the literals (not the other
+        equations) that contain a side. One pass per equation, so it terminates."""
         while eqs:
             e = eqs.pop(0)
             for d in (e, e.symmetric()):
                 b = d.prop.lhs
                 for f in list(pool):
-                    if f is e or f.prop.is_equals() and not _is_iff(f.prop) and f.prop.lhs == b:
-                        continue
+                    if f.prop.is_equals() and not _is_iff(f.prop):
+                        continue  # only literals, not equations: keeps the closure finite
                     if _occurs(f.prop, b):
                         try:
                             g = _rewrite(d, f)
