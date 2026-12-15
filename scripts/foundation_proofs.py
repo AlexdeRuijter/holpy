@@ -363,3 +363,35 @@ def sub_eq_0(x: nat, y: nat):
                 assert (Suc(Pre(x)) <= Suc(b)) == (x <= Suc(b)) == (x <= b + 1), by(hsp, L.add_1_right, name="f0")
                 assert (x <= b + 1) == (Suc(Pre(x)) <= Suc(b)) == (Pre(x) <= b), by(f0, L.le_suc, name="e2")
                 assert (x - (b + 1) == 0) == (Pre(x) - b == 0) == (Pre(x) <= b) == (x <= b + 1), by(e1, ih, e2)
+
+
+# --- real ---------------------------------------------------------------------
+
+
+def real_le_lt(x: real, y: real):
+    show((x <= y) == ((x < y) | (x == y)))
+    if x <= y:
+        if x == y:
+            assert (x < y) | (x == y), by(L.disjI2)
+        else:
+            assert (x <= y) & ~(x == y), by(L.conjI)
+            assert x < y, by(L.real_lt_le)
+            assert (x < y) | (x == y), by(L.disjI1)
+    if (x < y) | (x == y):
+        if x < y:
+            assert (x <= y) & ~(x == y), by(L.real_lt_le)
+            assert x <= y, by(L.conjD1)
+        if x == y:
+            assert x == y <= y, by(x == y, L.real_le_refl)
+        assert x <= y, by(L.disjE)
+    assert (x <= y) == ((x < y) | (x == y)), by(L.iffI)
+
+
+def real_inv_neg(x: real):
+    show(real_inverse(-x) == -real_inverse(x))
+    if x == 0:
+        assert real_inverse(-x) == real_inverse(-0) == real_inverse(0) == 0 == -0 == -real_inverse(0) == -real_inverse(x), by(x == 0, L.real_neg_0, L.real_inv_0, L.real_neg_0, L.real_inv_0, x == 0)
+    else:
+        assert real_inverse(x) * x == 1, by(L.real_mul_linv)
+        assert -real_inverse(x) * -x == -(real_inverse(x) * -x) == --(real_inverse(x) * x) == real_inverse(x) * x == 1, by(L.real_mul_lneg, L.real_mul_rneg, L.real_neg_neg, L.real_mul_linv)
+        assert real_inverse(-x) == -real_inverse(x), by(L.real_mul_linv_uniq)

@@ -646,6 +646,58 @@ def iterate_closed() -> ProofTerm:
     return imp(hyps[0], lambda a: imp(hyps[1], lambda b: imp(hyps[2], lambda c: imp(hyps[3], lambda d: body(a, b, c, d)))))
 
 
+
+# --- real -------------------------------------------------------------------
+
+
+def _abs_one() -> ProofTerm:
+    """abs 1 = 1."""
+    one = thm("real_one_def")  # 1 = of_nat 1
+    return ProofTerm.reflexive(T("abs (1::real)")).on_rhs(arg_conv(rewr_conv(one))) \
+        .transitive(thm("real_abs_nat", n="(1::nat)")).transitive(one.symmetric())
+
+
+def real_abs_pow() -> ProofTerm:
+    declare(n="nat")
+    base = ProofTerm.reflexive(T("abs (x ^ (0::nat))")).on_rhs(arg_conv(rewr_conv("real_nat_power_def_1"))) \
+        .transitive(_abs_one()).transitive(thm("real_nat_power_def_1", x="abs x").symmetric())
+    def step(k, ih):  # ih: abs (x ^ k) = abs x ^ k
+        l = ProofTerm.reflexive(T("abs (x ^ Suc k_)")).on_rhs(arg_conv(rewr_conv("real_nat_power_def_2")))
+        l = l.on_rhs(rewr_conv("real_abs_mul")).on_rhs(arg_conv(rewr_conv(ih)))
+        return l.transitive(thm("real_nat_power_def_2", x="abs x", m=k).symmetric())
+    return induct("n", "λn::nat. abs (x ^ n) = abs x ^ n", base, step)
+
+
+def real_pow_eq_1_imp() -> ProofTerm:
+    def body(nz, h):
+        e = h.transitive(thm("real_pow_one", n="n").symmetric())  # x ^ n = 1 ^ n
+        a = apply_theorem("real_pow_eq_abs", nz, e)  # abs x = abs 1
+        return a.transitive(_abs_one())
+    return imp(T("¬(n = 0)"), lambda nz: imp(T("x ^ n = 1"), lambda h: body(nz, h)))
+
+
+def real_pow_eq_odd_eq() -> ProofTerm:
+    lhs, rhs = T("x ^ n = y ^ n"), T("x = y")
+    def body(od):
+        def fwd(h):
+            def ne_case(ne):
+                def lt_contra(lt, eq):  # a^n < b^n and a^n = b^n
+                    return apply_theorem("negE", apply_theorem("conjD2", lt.on_prop(rewr_conv("real_lt_le"))), eq)
+                def c1(xy):
+                    return lt_contra(apply_theorem("real_pow_lt2_odd", xy, od), h)
+                def c2(yx_le):
+                    nyx = neg_intro(T("y = x"), lambda e: apply_theorem("negE", ne, e.symmetric()))
+                    yx = thm("real_lt_le", x="y", y="x").symmetric().equal_elim(conjI(yx_le, nyx))
+                    return lt_contra(apply_theorem("real_pow_lt2_odd", yx, od), h.symmetric())
+                f = disj_elim(thm("real_lte_total", x="x", y="y"), false, c1, c2)
+                return apply_theorem("falseE", f, concl=rhs)
+            return cases(rhs, rhs, lambda e: e, ne_case)
+        def bwd(e):
+            return ProofTerm.reflexive(T("x ^ n")).on_rhs(arg1_conv(rewr_conv(e)))
+        return iff(lhs, rhs, fwd, bwd)
+    return imp(T("odd n"), body)
+
+
 TARGETS: Dict[str, Dict[str, Callable[[], ProofTerm]]] = {
     "logic_base": {
         "someI": someI,
@@ -683,6 +735,13 @@ TARGETS: Dict[str, Dict[str, Callable[[], ProofTerm]]] = {
     "iterate": {
         "iterate_insert_gen": iterate_insert_gen,
         "iterate_closed": iterate_closed,
+    },
+    "real": {
+        "real_le_lt": _pyproof(foundation_proofs.real_le_lt),
+        "real_inv_neg": _pyproof(foundation_proofs.real_inv_neg),
+        "real_pow_eq_1_imp": real_pow_eq_1_imp,
+        "real_abs_pow": real_abs_pow,
+        "real_pow_eq_odd_eq": real_pow_eq_odd_eq,
     },
 }
 
