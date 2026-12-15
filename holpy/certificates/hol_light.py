@@ -193,49 +193,34 @@ def _fresh(name: str, names: list[str]) -> str:
     return name
 
 
-_TACTIC_WORD = re.compile(r"[A-Za-z_][A-Za-z_0-9']*")
-_TACTIC_OK = re.compile(r"[A-Za-z_0-9'\[\];() ]*")
+_NAME = re.compile(r"[A-Za-z_][A-Za-z_0-9']*")
 
 
-def check_tactic(text: str) -> None:
-    """Refuse a tactic that could do more than prove: only upper-case names (HOL Light's
-    theorems and tactics), brackets, ``;`` and spaces. That leaves no strings, no printing
-    and none of the lower-case OCaml and HOL Light functions (``new_axiom``, ``mk_thm``)."""
-    if not _TACTIC_OK.fullmatch(text):
-        raise ValueError(f"tactic has a character outside the allowed set: {text!r}")
-    for w in _TACTIC_WORD.findall(text):
-        if w != w.upper() or w == "CHEAT_TAC":
-            raise ValueError(f"tactic uses {w!r}; only upper-case theorem and tactic names")
+def tactic(name: str = "", follows: list[str] | None = None) -> str:
+    """The proof line of a certificate. There are two kinds and no free text.
 
-
-def tactic(name: str, bridge: str, text: str = "") -> str:
-    """The proof line of a certificate.
-
-    ``exact``: the statement is the HOL Light theorem ``name`` (up to the order of its
-    variables). ``curried``: the same after HolPy's chained premises ``A ⟶ B ⟶ C`` are
-    joined into HOL Light's ``A /\\ B ==> C``. ``derived``: ``text`` is a tactic that proves
-    the statement, citing ``name`` if one is given.
+    ``name``: the statement is the HOL Light theorem ``name`` as it stands, up to the order
+    of its variables. ``follows``: the statement follows from the listed HOL Light theorems
+    by HOL Light's automatic prover; an empty list means by logic alone. Only theorem names
+    ever reach the script, so a table entry cannot make HOL Light do anything but prove.
     """
-    if name and not _TACTIC_WORD.fullmatch(name):
-        raise ValueError(f"not a theorem name: {name!r}")
-    if bridge == "exact" and name:
+    for n in [name] if name else (follows or []):
+        if not _NAME.fullmatch(n):
+            raise ValueError(f"not a theorem name: {n!r}")
+    if name and follows is None:
         return f"REPEAT GEN_TAC THEN MATCH_ACCEPT_TAC {name}"
-    if bridge == "curried" and name:
-        return f"REWRITE_TAC[IMP_IMP] THEN REPEAT GEN_TAC THEN MATCH_ACCEPT_TAC {name}"
-    if bridge == "derived" and text:
-        check_tactic(text)
-        if name and name not in _TACTIC_WORD.findall(text):
-            raise ValueError(f"a derived bridge must cite {name}")
-        return text
-    raise ValueError(f"bridge {bridge!r} needs a theorem name (exact, curried) or a tactic (derived)")
+    if not name and follows is not None:
+        return f"MESON_TAC[{'; '.join(follows)}]"
+    raise ValueError("a certificate names one theorem (name) or lists theorems it follows from")
 
 
-def script_line(key: str, prop: Term, cmap: ConstMap, name: str, bridge: str, text: str = "") -> str:
+def script_line(key: str, prop: Term, cmap: ConstMap, name: str = "",
+                follows: list[str] | None = None) -> str:
     """One self-contained line of a certificate script."""
     if not re.fullmatch(r"[A-Za-z_0-9.]+", key):
         raise ValueError(f"bad key {key!r}")
-    return f'cert_run "{key}" `{syntax(translate(prop, cmap))}` (fun () -> {tactic(name, bridge, text)});;'
+    return f'cert_run "{key}" `{syntax(translate(prop, cmap))}` (fun () -> {tactic(name, follows)});;'
 
 
-__all__ = ["ConstMap", "TranslationError", "check_tactic", "raw", "script_line", "syntax",
+__all__ = ["ConstMap", "TranslationError", "raw", "script_line", "syntax",
            "tactic", "translate", "type_syntax"]

@@ -1,15 +1,13 @@
 """Import certificates: canonical hash, HOL Light reading, recheck, manifest.
 
 Only the last class needs HOL Light (``HOLLIGHT_DIR``); the others use the output of a real
-run stored in ``data/hol_light_run.txt``.
+run stored in ``certificates/hol_light/run_output.txt`` of the repository.
 """
 
 from __future__ import annotations
 
-import copy
 import json
 import unittest
-from pathlib import Path
 
 from holpy.certificates import build, canon, hol_light, record, runner
 from holpy.kernel import term as T
@@ -17,7 +15,7 @@ from holpy.kernel.type import NatType, RealType
 from holpy.logic import basic
 from holpy.syntax import settings
 
-RUN = (Path(__file__).parent / "data" / "hol_light_run.txt").read_text(encoding="utf-8")
+RUN = build.RUN_OUTPUT_PATH.read_text(encoding="utf-8")
 
 
 def setUpModule() -> None:
@@ -63,11 +61,11 @@ class TranslationTest(unittest.TestCase):
         self.cmap = hol_light.ConstMap()
 
     def test_readable_script_text(self):
-        t = hol_light.translate(prop("realset.has_sup_approach"), self.cmap)
+        t = hol_light.translate(prop("realset.has_sup_approach_conj"), self.cmap)
         self.assertEqual(
             hol_light.syntax(t),
-            "(!c:real. (!l:real. (!s:(real->bool). ((s has_sup l) ==> ((c < l) ==> "
-            "(?x:real. ((x IN s) /\\ (c < x))))))))")
+            "(!c:real. (!l:real. (!s:(real->bool). (((s has_sup l) /\\ (c < l)) ==> "
+            "(?x:real. ((x IN s) /\\ (c < x)))))))")
 
     def test_every_translation_is_what_hol_light_printed_back(self):
         results = runner.parse_output(RUN)
@@ -90,34 +88,44 @@ class TranslationTest(unittest.TestCase):
             hol_light.translate(T.Var("n", NatType) <= T.Var("n", NatType), self.cmap)
 
     def test_obligations_of_a_statement(self):
-        self.assertIn("realset.sup_def", self.cmap.obligations(prop("realset.sup")))
+        self.assertIn("realset.sup_def", self.cmap.obligations(prop("realset.sup_conj")))
         self.assertEqual(self.cmap.obligations(prop("real.real_add_comm")), [])
 
 
 class TacticTest(unittest.TestCase):
-    def test_fixed_bridges(self):
-        self.assertEqual(hol_light.tactic("REAL_LE_REFL", "exact"),
+    """A table entry can only name HOL Light theorems; there is no free tactic text."""
+
+    def test_the_two_kinds(self):
+        self.assertEqual(hol_light.tactic("REAL_LE_REFL"),
                          "REPEAT GEN_TAC THEN MATCH_ACCEPT_TAC REAL_LE_REFL")
-        self.assertIn("IMP_IMP", hol_light.tactic("REAL_LE_TRANS", "curried"))
+        self.assertEqual(hol_light.tactic(follows=["FINITE_CASES"]), "MESON_TAC[FINITE_CASES]")
+        self.assertEqual(hol_light.tactic(follows=[]), "MESON_TAC[]")
 
-    def test_derived_must_cite_its_theorem(self):
-        self.assertEqual(hol_light.tactic("SUP", "derived", "MESON_TAC[SUP]"), "MESON_TAC[SUP]")
-        with self.assertRaises(ValueError):
-            hol_light.tactic("SUP", "derived", "MESON_TAC[INF]")
+    def test_one_kind_at_a_time(self):
+        for args in ({}, {"name": "SUP", "follows": ["INF"]}):
+            with self.subTest(args=args), self.assertRaises(ValueError):
+                hol_light.tactic(**args)
 
-    def test_tactics_that_could_do_more_than_prove_are_refused(self):
-        for bad in ("ACCEPT_TAC(new_axiom X)", "ACCEPT_TAC(mk_thm([],X))", "CHEAT_TAC",
-                    '(Printf.printf "CERT a OK"; ALL_TAC)', "MESON_TAC[`x = y`]",
-                    "ALL_TAC);; let x = 1;;"):
-            with self.subTest(bad=bad), self.assertRaises(ValueError):
-                hol_light.check_tactic(bad)
+    def test_anything_but_a_theorem_name_is_refused(self):
+        for bad in ("SUP THEN CHEAT_TAC", "new_axiom X", "mk_thm([],X)", 'X"; print "CERT a OK',
+                    "`x = y`", "X];; let y = [Y"):
+            with self.subTest(bad=bad):
+                with self.assertRaises(ValueError):
+                    hol_light.tactic(bad)
+                with self.assertRaises(ValueError):
+                    hol_light.tactic(follows=["SUP", bad])
 
-    def test_a_name_is_one_identifier(self):
-        with self.assertRaises(ValueError):
-            hol_light.tactic("SUP THEN CHEAT_TAC", "exact")
+    def test_key_is_checked(self):
         with self.assertRaises(ValueError):
             hol_light.script_line('a" `T` x;; cert_run "b', prop("real.real_le_refl"),
-                                  hol_light.ConstMap(), "REAL_LE_REFL", "exact")
+                                  hol_light.ConstMap(), "REAL_LE_REFL")
+
+    def test_no_import_needs_more_than_its_theorem(self):
+        imports = json.loads(build.IMPORTS_PATH.read_text(encoding="utf-8"))
+        for key, e in imports.items():
+            if not key.startswith("_"):
+                self.assertTrue(e["name"], key)
+                self.assertNotIn("from", e)
 
 
 class OutputTest(unittest.TestCase):
@@ -139,74 +147,102 @@ class OutputTest(unittest.TestCase):
 class RecheckTest(unittest.TestCase):
     def setUp(self):
         self.cmap = hol_light.ConstMap()
-        self.records = record.load_records()
+        self.certified = record.load_certified()
 
-    def status(self, key, lookup=build.library_lookup, records=None, cmap=None):
-        return record.recheck(key, lookup, self.records if records is None else records,
+    def status(self, key, lookup=build.library_lookup, certified=None, cmap=None):
+        return record.recheck(key, lookup, self.certified if certified is None else certified,
                               cmap or self.cmap)
 
     def test_every_library_import_is_verified(self):
         imports = json.loads(build.IMPORTS_PATH.read_text(encoding="utf-8"))
         keys = [k for k in imports if not k.startswith("_")]
         self.assertEqual(len(keys), 24)
+        memo: dict = {}
         for key in keys:
             with self.subTest(key=key):
-                self.assertTrue(imports[key]["name"] and imports[key]["bridge"] in record.BRIDGES)
-                self.assertEqual(self.status(key), ("verified", ""))
+                self.assertEqual(record.recheck(key, build.library_lookup, self.certified,
+                                                self.cmap, memo), ("verified", ""))
 
-    def test_no_record(self):
-        self.assertEqual(self.status("real.real_le_refl", records={})[0], "unverified")
+    def test_no_certificate(self):
+        self.assertEqual(self.status("real.real_le_refl", certified={})[0], "unverified")
 
     def test_changed_statement_is_stale(self):
         other = prop("real.real_le_total")
-        status, why = self.status("real.real_le_refl", lookup=lambda key: other)
-        self.assertEqual(status, "stale")
-        self.assertIn("statement changed", why)
+        self.assertEqual(self.status("real.real_le_refl", lookup=lambda key: other)[0], "stale")
 
     def test_changed_map_is_stale(self):
         data = json.loads(hol_light.MAP_PATH.read_text(encoding="utf-8"))
         for e in data["constants"]:
             if e.get("const") == "real_le":
                 e["const"] = "real_lt"
-        status, why = self.status("real.real_le_refl", cmap=hol_light.ConstMap(data))
-        self.assertEqual(status, "stale")
-        self.assertIn("map", why)
+        self.assertEqual(self.status("real.real_le_refl", cmap=hol_light.ConstMap(data))[0],
+                         "stale")
 
     def test_changed_definition_of_a_constant_makes_its_users_incomplete(self):
         # as if the definition of sup had been edited after the run
         other = prop("realset.inf_def")
-        lookup = lambda key: other if key == "realset.sup_def" else build.library_lookup(key)
-        status, why = self.status("realset.sup", lookup=lookup)
+        lookup = lambda key: other if key == "realset.sup_def" else build.library_lookup(key)  # noqa: E731
+        status, why = self.status("realset.sup_conj", lookup=lookup)
         self.assertEqual(status, "incomplete")
         self.assertIn("realset.sup_def", why)
-        self.assertEqual(self.status("realset.inf", lookup=lookup), ("verified", ""))
+        self.assertEqual(self.status("realset.inf_conj", lookup=lookup), ("verified", ""))
 
-    def test_missing_obligation_record_is_incomplete(self):
-        records = copy.deepcopy(self.records)
-        del records["logic_base.the_equality"]
-        self.assertEqual(self.status("realset.sup_def", records=records)[0], "incomplete")
+    def test_missing_obligation_is_incomplete_also_through_another_obligation(self):
+        certified = dict(self.certified)
+        del certified["logic_base.the_equality"]
+        self.assertEqual(self.status("realset.sup_def", certified=certified)[0], "incomplete")
+        status, why = self.status("realset.sup_conj", certified=certified)
+        self.assertEqual((status, why), ("incomplete", "obligation logic_base.the_equality: no certificate"))
+
+    def test_what_an_install_carries_is_small(self):
+        size = record.CERTIFIED_PATH.stat().st_size + hol_light.MAP_PATH.stat().st_size
+        self.assertLess(size, 12_000)
+
+
+class LibraryTest(unittest.TestCase):
+    """The seven statements HolPy writes with chained premises are proved, in the library,
+    from imports that are HOL Light's statements as they stand."""
+
+    SEVEN = ("realset.sup", "realset.inf", "realset.inf_finite_lemma", "realset.inf_finite",
+             "realset.has_inf_approach", "realset.has_sup_approach", "real.real_le_trans")
+
+    def test_chained_forms_have_a_stored_proof_from_the_import(self):
+        for key in self.SEVEN:
+            thy_name, name = key.split(".")
+            with open(hol_light.MAP_PATH.parents[1] / f"{thy_name}.json", encoding="utf-8") as f:
+                items = {i.get("name"): i for i in json.load(f)["content"] if i["ty"] == "thm"}
+            with self.subTest(key=key):
+                self.assertEqual(items[name]["num_gaps"], 0)
+                self.assertIn(name + "_conj", [ln["args"] for ln in items[name]["proof"]])
+                self.assertNotIn("proof", items[name + "_conj"])
+                self.assertNotIn(key, record.load_certified())
+                self.assertIn(key + "_conj", record.load_certified())
 
 
 class ManifestTest(unittest.TestCase):
     def test_stored_files_agree(self):
-        stored = json.loads(record.MANIFEST_PATH.read_text(encoding="utf-8"))
-        self.assertEqual(record.check_manifest(stored), [])
+        self.assertEqual(build.check_manifest(), [])
 
     def test_script_is_what_the_generator_writes(self):
         lines = build.script_lines(hol_light.ConstMap())
-        stored = [ln for ln in record.SCRIPT_PATH.read_text(encoding="utf-8").splitlines()
+        stored = [ln for ln in build.SCRIPT_PATH.read_text(encoding="utf-8").splitlines()
                   if ln.startswith("cert_run")]
         self.assertEqual(list(lines.values()), stored)
-        records = record.load_records()
+        records = json.loads(build.RECORDS_PATH.read_text(encoding="utf-8"))
         for key, line in lines.items():
             self.assertEqual(records[key]["script_sha256"], canon.sha256_text(line))
 
-    def test_edited_record_is_reported(self):
-        stored = json.loads(record.MANIFEST_PATH.read_text(encoding="utf-8"))
-        records = record.load_records()
-        records["real.real_le_refl"]["name"] = "REAL_LE_TOTAL"
-        self.assertEqual(record.check_manifest(stored, records=records),
-                         ["real.real_le_refl: record changed"])
+    def test_shipped_hashes_are_those_of_the_records(self):
+        records = json.loads(build.RECORDS_PATH.read_text(encoding="utf-8"))
+        certified = record.load_certified()
+        self.assertEqual(sorted(records), sorted(certified))
+        for key, rec in records.items():
+            self.assertEqual(certified[key], canon.sha256_text(
+                rec["statement_sha256"] + "\n" + rec["target_sha256"]))
+
+    def test_pinned_commit(self):
+        data = json.loads(record.CERTIFIED_PATH.read_text(encoding="utf-8"))
+        self.assertEqual(data["tool"]["commit"], runner.PINNED_COMMIT)
 
 
 class ReportTest(unittest.TestCase):
@@ -235,10 +271,10 @@ class HolLightTest(unittest.TestCase):
         false = 'cert_run "t.false" `!x:real. x = &0` (fun () -> MESON_TAC[]);;'
         axiom = 'cert_run "t.axiom" `!x:real. x = &0` (fun () -> ACCEPT_TAC(new_axiom `!x:real. x = &0`));;'
         unparsed = 'cert_run "t.unparsed" `inv &0 = &0` (fun () -> ALL_TAC);;'
-        good = [lines["real.real_le_trans"], lines["logic_base.the_equality"]]
+        good = [lines["real.real_le_trans_conj"], lines["logic_base.the_equality"]]
         res = runner.run([good[0], false, unparsed, good[1], axiom, lines["real.real_le_refl"]],
                          runner.hol_light_dir())
-        self.assertTrue(res["real.real_le_trans"]["ok"] and res["logic_base.the_equality"]["ok"])
+        self.assertTrue(res["real.real_le_trans_conj"]["ok"] and res["logic_base.the_equality"]["ok"])
         self.assertFalse(res["t.false"]["ok"])
         self.assertNotIn("t.unparsed", res)
         self.assertEqual(res["t.axiom"]["error"], "axioms-changed")

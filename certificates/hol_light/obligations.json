@@ -1,107 +1,75 @@
 {
-  "_about": "Statements that fix what a mapped constant means (the 'obligations' of hol_light_map.json): HolPy axioms and definitions that must hold in HOL Light under the map. Same fields as imports.json. They are not imports: HolPy does not take them from HOL Light, it checks its own reading against them.",
+  "_about": "Statements that fix what a mapped constant means (the 'obligations' of hol_light_map.json): HolPy axioms and definitions that must hold in HOL Light under the map. 'name': the statement is that HOL Light theorem as it stands. 'from': the statement follows from the listed HOL Light theorems by HOL Light's automatic prover (an empty list: by logic alone). They are not imports: HolPy does not take them from HOL Light, it checks its own reading against them.",
   "logic_base.the_equality": {
-    "name": "",
-    "bridge": "derived",
-    "tactic": "MESON_TAC[]"
+    "from": []
   },
   "realset.sup_def": {
-    "name": "sup",
-    "bridge": "exact"
+    "name": "sup"
   },
   "realset.inf_def": {
-    "name": "inf",
-    "bridge": "exact"
+    "name": "inf"
   },
   "realset.has_sup_def": {
-    "name": "has_sup",
-    "bridge": "exact"
+    "name": "has_sup"
   },
   "realset.has_inf_def": {
-    "name": "has_inf",
-    "bridge": "exact"
+    "name": "has_inf"
   },
   "real.real_less_def": {
-    "name": "real_lt",
-    "bridge": "exact"
+    "name": "real_lt"
   },
   "set.finite_empty": {
-    "name": "FINITE_EMPTY",
-    "bridge": "exact"
+    "name": "FINITE_EMPTY"
   },
   "set.finite_insert": {
-    "name": "FINITE_INSERT",
-    "bridge": "derived",
-    "tactic": "MESON_TAC[FINITE_INSERT]"
+    "from": [
+      "FINITE_INSERT"
+    ]
   },
   "logic_base.conjI": {
-    "name": "",
-    "bridge": "derived",
-    "tactic": "MESON_TAC[]"
+    "from": []
   },
   "logic_base.conjD1": {
-    "name": "",
-    "bridge": "derived",
-    "tactic": "MESON_TAC[]"
+    "from": []
   },
   "logic_base.conjD2": {
-    "name": "",
-    "bridge": "derived",
-    "tactic": "MESON_TAC[]"
+    "from": []
   },
   "logic_base.disjI1": {
-    "name": "",
-    "bridge": "derived",
-    "tactic": "MESON_TAC[]"
+    "from": []
   },
   "logic_base.disjI2": {
-    "name": "",
-    "bridge": "derived",
-    "tactic": "MESON_TAC[]"
+    "from": []
   },
   "logic_base.disjE": {
-    "name": "",
-    "bridge": "derived",
-    "tactic": "MESON_TAC[]"
+    "from": []
   },
   "logic_base.negI": {
-    "name": "",
-    "bridge": "derived",
-    "tactic": "MESON_TAC[]"
+    "from": []
   },
   "logic_base.negE": {
-    "name": "",
-    "bridge": "derived",
-    "tactic": "MESON_TAC[]"
+    "from": []
   },
   "logic_base.trueI": {
-    "name": "",
-    "bridge": "derived",
-    "tactic": "MESON_TAC[]"
+    "from": []
   },
   "logic_base.falseE": {
-    "name": "",
-    "bridge": "derived",
-    "tactic": "MESON_TAC[]"
+    "from": []
   },
   "logic_base.exI": {
-    "name": "",
-    "bridge": "derived",
-    "tactic": "MESON_TAC[]"
+    "from": []
   },
   "logic_base.exE": {
-    "name": "",
-    "bridge": "derived",
-    "tactic": "MESON_TAC[]"
+    "from": []
   },
   "set.finite_cases": {
-    "name": "FINITE_CASES",
-    "bridge": "derived",
-    "tactic": "MESON_TAC[FINITE_CASES]"
+    "from": [
+      "FINITE_CASES"
+    ]
   },
   "set.finite_rule_induct": {
-    "name": "FINITE_INDUCT_STRONG",
-    "bridge": "derived",
-    "tactic": "MESON_TAC[FINITE_INDUCT_STRONG]"
+    "from": [
+      "FINITE_INDUCT_STRONG"
+    ]
   }
 }

@@ -61,7 +61,7 @@ def _certificate(theory_name: str, name: str) -> tuple[str, str]:
     from holpy.certificates import hol_light, record
     global _CERTS
     if _CERTS is None:
-        _CERTS = (record.load_records(), hol_light.ConstMap())
+        _CERTS = (record.load_certified(), hol_light.ConstMap())
     return record.recheck(f"{theory_name}.{name}", record.library_lookup, *_CERTS)
 
 
