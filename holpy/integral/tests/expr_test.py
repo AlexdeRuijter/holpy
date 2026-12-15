@@ -15,6 +15,11 @@ basic.load_theory('transcendentals')
 
 
 class ExprTest(unittest.TestCase):
+    def setUp(self):
+        # Reload per test: the theory is process-wide and other test
+        # modules load theirs after this one is imported.
+        basic.load_theory('transcendentals')
+
     def testPrintExpr(self):
         x, y, z, k = Var("x"), Var("y"), Var("z"), Var("k")
         test_data = [

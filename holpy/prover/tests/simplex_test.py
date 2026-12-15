@@ -3,17 +3,19 @@ from holpy.logic import context
 from holpy.syntax import parser
 from holpy.prover import simplex
 
-context.set_context('real', vars={
-    "x9_plus": "real", "x9_minus": "real", "x6_plus": "real", "x6_minus": "real", "x5_plus": "real", "x5_minus": "real", "x4_plus": "real", "x4_minus": "real",
-    "x3_plus": "real", "x3_minus": "real", "x2_plus": "real", "x2_minus": "real", "x0_plus": "real", "x0_minus": "real", "x7_plus": "real", "x7_minus": "real",
-    "x1_plus": "real", "x1_minus": "real", "x8_plus": "real", "x8_minus": "real",
-    "x14_plus": "real", "x14_minus": "real", "x12_plus": "real", "x12_minus": "real", "x10_plus": "real", "x10_minus": "real",
-    "x13_plus": "real", "x13_minus": "real", "x19_plus": "real", "x19_minus": "real", "x18_plus": "real", "x18_minus": "real",
-    "x17_plus": "real", "x17_minus": "real", "x16_plus": "real", "x16_minus": "real", "x15_plus": "real", "x15_minus": "real",
-    'x': 'real', 'y': 'real', 'z': 'real'
-})
-
 class SimplexTest(unittest.TestCase):
+    def setUp(self):
+        # Set per test, not at import: the context is process-wide, and a
+        # module-level x : real here broke unrelated tests in the same process.
+        context.set_context('real', vars={
+            "x9_plus": "real", "x9_minus": "real", "x6_plus": "real", "x6_minus": "real", "x5_plus": "real", "x5_minus": "real", "x4_plus": "real", "x4_minus": "real",
+            "x3_plus": "real", "x3_minus": "real", "x2_plus": "real", "x2_minus": "real", "x0_plus": "real", "x0_minus": "real", "x7_plus": "real", "x7_minus": "real",
+            "x1_plus": "real", "x1_minus": "real", "x8_plus": "real", "x8_minus": "real",
+            "x14_plus": "real", "x14_minus": "real", "x12_plus": "real", "x12_minus": "real", "x10_plus": "real", "x10_minus": "real",
+            "x13_plus": "real", "x13_minus": "real", "x19_plus": "real", "x19_minus": "real", "x18_plus": "real", "x18_minus": "real",
+            "x17_plus": "real", "x17_minus": "real", "x16_plus": "real", "x16_minus": "real", "x15_plus": "real", "x15_minus": "real",
+            'x': 'real', 'y': 'real', 'z': 'real'
+        })
 
     # def test10Vars(self):
     #     test_data = [
