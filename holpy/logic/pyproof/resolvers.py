@@ -6,7 +6,7 @@ import ast
 
 from holpy.kernel.proofterm import ProofTerm
 from holpy.kernel.report import ProofReport
-from holpy.kernel.term import Nat, Not, Term
+from holpy.kernel.term import Nat, Not, Term, Var
 from holpy.kernel.type import BoolType, NatType
 from holpy.kernel import theory
 from holpy.logic import auto, logic, matcher
@@ -243,6 +243,18 @@ def _condition(t: Term) -> Term:
     return lemma.prop.rhs.subst(inst).fun.fun.arg
 
 
+def _conjuncts(facts: list[ProofTerm]) -> list[ProofTerm]:
+    """The facts with every conjunction replaced by its parts (``∃k. a ∧ b`` unpacked by
+    ``choose`` gives one fact ``a ∧ b``, and arithmetic wants ``a``)."""
+    out: list[ProofTerm] = []
+    for f in facts:
+        if f.prop.is_conj():
+            out += _conjuncts([logic.apply_theorem(lem, f) for lem in ("conjD1", "conjD2")])
+        else:
+            out.append(f)
+    return out
+
+
 def _resolve_linarith(c: _Compiler, st: ast.Assert, claim: Term, cited: list[ProofTerm],
                       facts: list[ProofTerm]) -> ProofTerm:
     """``by(linarith, facts...)``: linear arithmetic over nat or real (kernel-checked)."""
@@ -250,7 +262,7 @@ def _resolve_linarith(c: _Compiler, st: ast.Assert, claim: Term, cited: list[Pro
     if macro is None:
         raise PyProofError(f"{c.loc(st)}: by(linarith) proves nat or real comparisons, not "
                            f"`{ast.unparse(st.test)}`")
-    used = [f for f in (cited or facts) if _tname(f.prop) == _tname(claim)]
+    used = [f for f in _conjuncts(cited or facts) if _tname(f.prop) == _tname(claim)]
     try:
         pt = _linarith_split(macro, claim, used)  # case splits for what the macros cannot read
         pt.check(rpt=ProofReport())
@@ -382,6 +394,40 @@ def _arith_condition(c: _Compiler, need: Term, facts: list[ProofTerm]) -> ProofT
         return None
 
 
+def _needs_prenex(t: Term) -> bool:
+    _, body = t.strip_forall()
+    prems, concl = body.strip_implies()
+    return bool(prems) and concl.is_forall()
+
+
+def _prenex(f: ProofTerm) -> ProofTerm:
+    """``∀xs. P ⟶ ∀i. Q`` as ``∀xs i. P ⟶ Q`` (``i`` is fresh, so not free in ``P``), by
+    kernel steps; applied until the fact is in prenex form."""
+    while _needs_prenex(f.prop):
+        xs, body = f.prop.strip_forall()
+        prems, concl = body.strip_implies()
+        taken = {v.name for v in f.prop.get_vars()} | {v.name for v in xs}
+        pt = f
+        for x in xs:
+            pt = pt.forall_elim(x)
+        hyps = [ProofTerm.assume(p) for p in prems]
+        for h in hyps:
+            pt = pt.implies_elim(h)
+        i0 = concl.arg.var_name
+        name = i0
+        while name in taken:
+            name += "'"
+        i = Var(name, concl.arg.var_T)
+        pt = pt.forall_elim(i)
+        for p in reversed(prems):
+            pt = pt.implies_intr(p)
+        pt = pt.forall_intr(i)
+        for x in reversed(xs):
+            pt = pt.forall_intr(x)
+        f = pt
+    return f
+
+
 def _is_iff(f: ProofTerm) -> bool:
     body = f.prop.strip_forall()[1]
     return body.is_equals() and body.lhs.get_type() == BoolType
@@ -410,7 +456,26 @@ def _instance_run(c: _Compiler, st: ast.Assert, claim: Term, cited: list[ProofTe
     """An instance of a ``∀``/``⟶`` fact, e.g. ``P(m)`` from ``∀n. N <= n ⟶ P n``: the
     claim fixes the variables, each condition comes from the facts or by linear arithmetic
     (``N <= N + 1``)."""
-    pool = list(cited or facts)
+    if claim.is_forall():  # `∀x. Q`: prove Q for a fresh x
+        x = Var(claim.arg.var_name, claim.arg.var_T)
+        taken = {v.name for f in facts for v in f.prop.get_vars()} | {
+            v.name for v in claim.get_vars()}
+        while x.name in taken:
+            x = Var(x.name + "'", x.T)
+        return _instance_run(c, st, claim.arg.subst_bound(x), cited, facts).forall_intr(x)
+    if claim.is_implies():  # `P ⟶ Q`: prove Q with P assumed
+        hyp = ProofTerm.assume(claim.arg1)
+        old_scope = getattr(c, "scope_facts", None)
+        c.scope_facts = list(old_scope or []) + [hyp]
+        try:
+            return _instance_run(c, st, claim.arg, cited, list(facts) + [hyp]).implies_intr(
+                claim.arg1)
+        finally:
+            c.scope_facts = old_scope
+    pool = list(_given(c, cited, facts))  # conjunctions split, modus ponens saturated
+    # conditions may come from any fact in scope, not only from the cited ones
+    everything = list(_given(c, [], list(getattr(c, 'scope_facts', None) or []) + list(facts)))
+    pool = [_prenex(f) if _needs_prenex(f.prop) else f for f in pool]
     for f in list(pool):
         pool += _iff_halves(f)  # `∀x. P ⟷ Q` also serves as `P ⟶ Q` and `Q ⟶ P`
     for f in pool:
@@ -426,7 +491,7 @@ def _instance_run(c: _Compiler, st: ast.Assert, claim: Term, cited: list[ProofTe
         leaves = []
         for pat in rule.pats:
             need = beta(pat.subst(inst))
-            leaf = _arith_condition(c, need, facts) if not need.get_svars() else None
+            leaf = _arith_condition(c, need, everything) if not need.get_svars() else None
             if leaf is None:
                 break
             leaves.append(leaf)
@@ -452,7 +517,8 @@ def _eventually_run(c: _Compiler, st: ast.Assert, claim: Term, cited: list[Proof
 register_auto_solver("eventually", lambda c, claim, facts: eventually.is_ev(claim),
                      _eventually_run)
 register_auto_solver("instance", lambda c, claim, facts: any(
-    f.prop.is_forall() or f.prop.is_implies() or _is_iff(f) for f in facts), _instance_run)
+    f.prop.is_forall() or f.prop.is_implies() or f.prop.is_conj() or _is_iff(f)
+    for f in facts), _instance_run)
 
 
 def _relevant(claim: Term, facts: list[ProofTerm]) -> list[ProofTerm]:
