@@ -326,7 +326,7 @@ class PyProofTest(unittest.TestCase):
         with self.assertRaises(PyProofError) as cm:
             compile_source(head + "    show(n == m * 1)\n    assert n == m * 1, by(L.mult_1_left)\n",
                            filename="t.py", theory_name="nat")
-        self.assertIn("not m * 1", str(cm.exception))
+        self.assertIn("mult_1_left does not rewrite n in either direction", str(cm.exception))
 
     def test_notation_registries_unary_unit_and_literal_error(self) -> None:
         from holpy.pyproof import registries

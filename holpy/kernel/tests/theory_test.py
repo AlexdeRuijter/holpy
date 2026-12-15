@@ -135,6 +135,14 @@ class TheoryTest(unittest.TestCase):
         self.assertEqual(theory.check_proof(prf, rpt), th)
         self.assertEqual(rpt.steps, 2)
 
+    def testAddTheoremTwice(self):
+        """A name keeps meaning one statement."""
+        theory.thy.add_theorem("trivial", Thm(Implies(A,A)))
+        theory.thy.add_theorem("trivial", Thm(Implies(A,A)))  # the same statement: no change
+        with self.assertRaises(TheoryException):
+            theory.thy.add_theorem("trivial", Thm(Implies(A,B)))
+        self.assertEqual(theory.get_theorem("trivial", svar=False), Thm(Implies(A,A)))
+
     def testCheckProof5(self):
         """Empty instantiation."""
         theory.thy.add_theorem("trivial", Thm(Implies(A,A)))

@@ -55,6 +55,8 @@ grammar = r"""
         | "{" term ("," term)* "}" -> literal_set   // Set
         | "{" CNAME "::" type ". " term "}" -> collect_set
         | "{" CNAME ". " term "}"          -> collect_set_notype
+        | "{" term "for" CNAME "::" type ". " term "}" -> set_of   // image (λx. t) {x. P}
+        | "{" term "for" CNAME ". " term "}"          -> set_of_notype
         | "'" ("_"|LETTER|DIGIT) "'"  -> char
         | "\"" CNAME "\""               -> string
         | "if" term "then" term "else" term  -> if_expr // if expression
@@ -127,9 +129,12 @@ grammar = r"""
 
     tvar_pair: "'" CNAME ":" type
 
+    var_pair: CNAME ":=" term   // instance of an ordinary (non-schematic) variable
+
+    ?inst_pair: tvar_pair | term_pair | var_pair
+
     inst: "{}"
-        | "{" (tvar_pair ("," tvar_pair)*)? ("," term_pair ("," term_pair)*)? "}"
-        | "{" term_pair ("," term_pair)* "}"
+        | "{" inst_pair ("," inst_pair)* "}"
 
     type_pair: CNAME ":" type
 
@@ -285,6 +290,14 @@ class HOLTransformer(Transformer):
         from holpy.data import set
         return set.collect(None)(Abs(str(var_name), None, body.abstract_over(Var(var_name, None))))
 
+    def set_of(self, value, var_name, T, cond):
+        from holpy.data import set
+        return set.mk_set_of(str(var_name), T, value, cond)
+
+    def set_of_notype(self, value, var_name, cond):
+        from holpy.data import set
+        return set.mk_set_of(str(var_name), None, value, cond)
+
     def power(self, lhs, rhs):
         return Const("power", None)(lhs, rhs)
 
@@ -386,19 +399,21 @@ class HOLTransformer(Transformer):
     def type_pair(self, name, T):
         return (str(name), T)
 
+    def var_pair(self, name, t):
+        return (str(name), t, ":=")
+
     def inst(self, *args):
         term_dict = {}
         type_dict = {}
+        var_dict = {}
         for arg in args:
-            if isinstance(arg, tuple) and len(arg) == 2:
-                k, v = arg
-                if isinstance(v, Type):
-                    type_dict[str(k)] = v
-                else:
-                    term_dict[str(k)] = v
-        if not args:
-            return ({}, {})
-        return (term_dict, type_dict)
+            if len(arg) == 3:
+                var_dict[arg[0]] = arg[1]
+            elif isinstance(arg[1], Type):
+                type_dict[arg[0]] = arg[1]
+            else:
+                term_dict[arg[0]] = arg[1]
+        return (term_dict, type_dict, var_dict)
 
     def tyinst(self, *args):
         return dict(args)
@@ -457,15 +472,27 @@ var_decl_parser = get_parser_for("var_decl")
 ind_constr_parser = get_parser_for("ind_constr")
 term_list_parser = get_parser_for("term_list")
 
+def _require_theory(what: str) -> None:
+    """Raise a clear error when no theory is loaded.
+
+    Without this check the parser fails deep inside with an AttributeError
+    on ``None``, which does not say what is missing.
+    """
+    if theory.thy is None:
+        raise theory.TheoryException(
+            "%s: no theory loaded, call context.set_context(<theory name>) first" % what)
+
 def parse_type(s: str, *, check_type: bool = True) -> Type:
     """Parse a type."""
     T = type_parser.parse(s)
     if check_type:
+        _require_theory("parse_type")
         theory.thy.check_type(T)
     return T
 
 def parse_term(s: Union[str, List[str]]) -> Term:
     """Parse a term."""
+    _require_theory("parse_term")
     # Permit parsing a list of strings by concatenating them.
     if isinstance(s, list):
         s = " ".join(s)
@@ -491,13 +518,9 @@ def parse_thm(s: str) -> Thm:
 
 def parse_inst(s):
     """Parse a term instantiation."""
-    res = inst_parser.parse(s)
-    if isinstance(res, tuple):
-        term_dict, type_dict = res
-    else:
-        term_dict = res
-        type_dict = {}
+    term_dict, type_dict, var_dict = inst_parser.parse(s)
     inst_obj = Inst(term_dict)
+    inst_obj.var_inst = {k: infertype.type_infer(v) for k, v in var_dict.items()}
     if type_dict:
         from holpy.kernel.type import TyInst
         # Keys for type pairs are like "'a"; strip leading quote for TyInst keys

@@ -100,7 +100,8 @@ def print_type_constr(constr):
 def print_str_args(rule, args, th, *, proof: bool = False):
     def str_val(val):
         if isinstance(val, Inst):
-            # Print combined form: type variables first (with leading quote), sorted, then term variables, sorted
+            # Print combined form: type variables first (with leading quote), sorted, then
+            # schematic variables (x: t), sorted, then ordinary variables (x := t), sorted
             pairs = []
             if val.tyinst:
                 for k in sorted(val.tyinst):
@@ -108,6 +109,8 @@ def print_str_args(rule, args, th, *, proof: bool = False):
                     pairs.append(pprint.N(key_str + ': ') + str_val(val.tyinst[k]))
             for key, v in sorted(val.items(), key=lambda pair: pair[0]):
                 pairs.append(pprint.N(key + ': ') + str_val(v))
+            for key, v in sorted(val.var_inst.items(), key=lambda pair: pair[0]):
+                pairs.append(pprint.N(key + ' := ') + str_val(v))
             return pprint.N('{') + commas_join(pairs) + pprint.N('}')
         elif isinstance(val, Term):
             if th and val == th.prop and rule != 'assume' and settings.highlight:

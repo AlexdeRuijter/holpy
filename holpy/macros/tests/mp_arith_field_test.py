@@ -104,6 +104,46 @@ class FieldTest(unittest.TestCase):
         self.assertEqual(len(F.quotients([term("x / d ≤ y / d")])), 2)
 
 
+# products: a comparison multiplied by a nonnegative factor
+PRODUCT_LEAVES = [
+    (["0 ≤ d", "r ≤ s"], "d * r ≤ d * s"),
+    (["0 < d", "r < s"], "d * r < d * s"),
+    (["r ≤ s"], "of_nat k * r ≤ of_nat k * s"),      # a cast is nonnegative by itself
+    (["r ≤ 0"], "of_nat k * r ≤ 0"),
+    (["0 ≤ d", "0 ≤ r"], "0 ≤ d * r"),
+    (["d = 0"], "d * r = 0"),                          # an equation times a factor of any sign
+    (["0 ≤ d", "r ≤ s", "s ≤ t"], "d * r ≤ d * t"),
+]
+
+PRODUCT_NOT_PROVED = [
+    (["r ≤ s"], "d * r ≤ d * s", "is known to be nonnegative"),         # the sign of d is unknown
+    (["0 ≤ d", "r < s"], "d * r < d * s", "no linear refutation"),  # d may be 0
+    (["0 ≤ d", "r ≤ s"], "d + r ≤ d + s + 1", "no product"),        # nothing to multiply
+]
+
+
+class ProductTest(unittest.TestCase):
+    def testLeaves(self):
+        for hyps, goal in PRODUCT_LEAVES:
+            with self.subTest(goal=goal):
+                g = term(goal)
+                pt = F.prove(g, facts(*hyps), F.refute_products)
+                self.assertEqual(pt.prop, g)
+                self.assertLessEqual(set(pt.hyps), {term(h) for h in hyps})
+                self.assertEqual(full_check(self, pt).prop, g)
+
+    def testNotProved(self):
+        for hyps, goal, why in PRODUCT_NOT_PROVED:
+            with self.subTest(goal=goal):
+                with self.assertRaises(F.NoFieldProof) as err:
+                    F.prove(term(goal), facts(*hyps), F.refute_products)
+                self.assertIn(why, str(err.exception))
+
+    def testProductsFound(self):
+        self.assertEqual(F.products([term("2 * x ≤ y")]), [])
+        self.assertEqual(F.products([term("d * x ≤ 3 * (y * d)")]), [term("d * x"), term("3 * (y * d)")])
+
+
 PROVABLE = [
     # division by a positive index, the index fact used at the real leaf
     (["0 < k"], "u ≤ v ⟶ ediv k u ≤ ediv k v"),
@@ -116,6 +156,10 @@ PROVABLE = [
     (["0 < k", "¬(u = ereal_bot)"], "ediv k (epow u k) = u"),
     (["0 < k"], "ediv k (u + epow (ereal_real x) k) = ediv k u + ereal_real x"),
     (["0 < m"], "ediv m (epow u k) = epow (ediv m u) k"),
+    # products: monotonicity of a power in its base, without induction on the exponent
+    ([], "u ≤ v ⟶ epow u k ≤ epow v k"),
+    ([], "u ≤ 1 ⟶ epow u k ≤ 1"),
+    ([], "epow (ereal_max u v) k = ereal_max (epow u k) (epow v k)"),
 ]
 
 
@@ -134,6 +178,25 @@ class StepTest(unittest.TestCase):
         plan = pt.args[0]
         self.assertIn(" Q", plan)
         self.assertEqual(full_check(self, pt).prop, pt.prop)
+
+    def testPlanRecordsTheProductStep(self):
+        g = term("u ≤ v ⟶ epow u k ≤ epow v k")
+        pt = M.mp_arith_step(g, [])
+        plan = pt.args[0]
+        self.assertIn("P", plan.split(" "))
+        # replay of the stored plan, and of the same plan with the product step taken away
+        self.assertEqual(full_check(self, ProofTerm("mp_arith_plan", (plan, g), [])).prop, g)
+        toks = plan.split(" ")
+        toks[len(toks) - 1 - toks[::-1].index("P")] = "F1.1"
+        with self.assertRaises(Exception):
+            full_check(self, ProofTerm("mp_arith_plan", (" ".join(toks), g), []))
+
+    def testUnknownSignIsReported(self):
+        # ε-free version over real factors: x * (y - z) with nothing known about x
+        with self.assertRaises(M.MpArithFailure) as err:
+            M.mp_arith_step(term("ereal_real (x * y) ≤ ereal_real (x * z)"), facts("y ≤ z"))
+        self.assertEqual(err.exception.kind, "possible_counterexample")
+        self.assertIn("none of the factors x, z, y is known to be nonnegative", str(err.exception))
 
     def testWrongDivisionStepFailsInKernel(self):
         g = term("u ≤ v ∨ v ≤ u")

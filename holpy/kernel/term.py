@@ -486,8 +486,18 @@ class Term:
         inst : Inst
             Instantiation to be substituted.
 
+        **kwargs : Term
+            Used when ``inst`` is not given: values for *schematic* variables
+            by name, as in ``Inst(**kwargs)``.
+
         Notes
         =====
+        The keys of ``inst``, and so the keyword form ``t.subst(x=s)``, name
+        schematic variables only. An ordinary variable ``x`` is left as it is
+        unless ``inst.var_inst`` has an entry for it; a name that does not
+        occur is ignored in both cases. Bound variables are de Bruijn indices,
+        so a value is never captured by a binder of ``self``.
+
         Values in ``inst.var_inst`` are used as given: they are currently not
         checked for closedness or for having the variable's type (issue #4).
         Callers that need those guarantees must check beforehand.

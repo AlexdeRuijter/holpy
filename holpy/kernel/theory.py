@@ -182,9 +182,19 @@ class Theory:
             return data[name]
 
     def add_theorem(self, name: str, th: Thm):
-        """Register ``th`` under ``name``."""
+        """Register ``th`` under ``name``.
+
+        Raises
+        ------
+        TheoryException
+            If ``name`` already names a different theorem. A name is how
+            proofs cite a theorem, so it must keep meaning one statement.
+        """
         if not isinstance(th, Thm):
             raise TypeError
+
+        if self.has_theorem(name) and self.get_data("theorems")[name] != th:
+            raise TheoryException("Theorem %s already exists with another statement" % name)
 
         self.add_data("theorems", name, th)
 

@@ -25,7 +25,9 @@ One round of :meth:`Engine.refute`:
    the facts are moved to ``real`` through ``of_nat`` and join the real
    literals.  A leaf with no ``max``/``min`` term and no disequality left
    whose literals divide by a term that is not a numeral is closed by
-   clearing the denominators (token ``Q``, see :mod:`.field`).
+   clearing the denominators (token ``Q``, see :mod:`.field`).  Such a leaf
+   with a product of two terms that are not numerals is closed by multiplying
+   the literals by the factors that are nonnegative (token ``P``).
 
 The table rows are the defining equations and, after them, the proved
 equations a theory marks with the attribute ``mp_arith_row`` (a closed form
@@ -35,8 +37,8 @@ The tokens, in the order the steps happen, are the *plan*.  ``S``, ``D``,
 ``I`` and ``X`` are forced by the facts and are recorded for validation;
 ``F``, ``M`` and ``N`` are the choices the search made.  Replaying a plan
 does no search: no trial refutation and no Fourier-Motzkin elimination.
-The one exception is ``Q``, which records only that the step was taken:
-its linear refutation is found again on replay.
+The exceptions are ``Q`` and ``P``, which record only that the step was
+taken: their linear refutation is found again on replay.
 A plan that does not fit raises :class:`PlanMismatch`; wrong multipliers
 raise ``LinarithException``.  Neither can produce a theorem.
 """
@@ -166,7 +168,8 @@ class Engine:
         self.memo: Dict[Term, ProofTerm] = {}
         self.sign_cache: Dict[int, tuple] = {}
         self.bound_cache: Dict[Term, List[ProofTerm]] = {}
-        self.counts = {"S": 0, "D": 0, "I": 0, "X": 0, "F": 0, "M": 0, "N": 0, "Q": 0}
+        self.counts = {"S": 0, "D": 0, "I": 0, "X": 0, "F": 0, "M": 0, "N": 0, "Q": 0, "P": 0}
+        self.notes: List[str] = []  # why a division or product step did not close a leaf
 
     # -- plan tokens ----------------------------------------------------------
     def _forced(self, tok: str) -> None:
@@ -637,11 +640,26 @@ class Engine:
             except field.NoFieldProof as e:
                 if kind == "Q":
                     raise PlanMismatch("mp_arith: plan clears denominators where that does not close the leaf (%s)" % e)
+                self.notes.append(str(e))
             else:
                 self.counts["Q"] += 1
                 if kind is None:
                     self._count_leaf()
                     self.log.append("Q")
+                return pt
+        # multiply through by the nonnegative factors of products, then linear arithmetic again
+        if kind == "P" or (kind is None and not mm and not nes and field.products([pt.prop for pt in base])):
+            try:
+                pt = field.refute_products(base + nat_real)
+            except field.NoFieldProof as e:
+                if kind == "P":
+                    raise PlanMismatch("mp_arith: plan multiplies through where that does not close the leaf (%s)" % e)
+                self.notes.append(str(e))
+            else:
+                self.counts["P"] += 1
+                if kind is None:
+                    self._count_leaf()
+                    self.log.append("P")
                 return pt
         # split a max/min term
         if kind == "M" or (kind is None and mm):

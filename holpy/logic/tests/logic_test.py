@@ -59,6 +59,17 @@ def run_macro(self: unittest.TestCase, thy_name: str, macro: Macro, *,
         self.assertEqual(theory.check_proof(prf), Thm(res, assms))
 
 class LogicTest(unittest.TestCase):
+    def testSubstVar(self):
+        from holpy.data import nat
+        k, m, n = [Var(nm, nat.NatType) for nm in ("k", "m", "n")]
+        t = Forall(n, Eq(nat.plus(n, k), k))
+        # the keyword form of Term.subst names schematic variables: k stays
+        self.assertEqual(t.subst(k=m), t)
+        self.assertEqual(logic.subst_var(t, k=m), Forall(n, Eq(nat.plus(n, m), m)))
+        # no capture by the binder of the same name
+        n1 = Var("n1", nat.NatType)
+        self.assertEqual(logic.subst_var(t, k=n), Forall(n1, Eq(nat.plus(n1, n), n)))
+
     def testGetForallName(self):
         test_data = [
             (Forall(x, Forall(y, Eq(x, y))), ["x", "y"]),
@@ -122,6 +133,45 @@ class LogicTest(unittest.TestCase):
             args="subset_trans, {A: A}",
             res="!B. !C. A Sub B --> B Sub C --> A Sub C"
         )
+
+    def testApplyTheoremBetaFact(self):
+        # A fact that equals the premise only up to beta (gap 4).
+        run_macro(
+            self, 'logic_base', 'apply_theorem',
+            vars={'P': "'a => bool", 'a': "'a"},
+            assms=["(%x. P x) a"],
+            args="exI",
+            res="?a1. P a1"
+        )
+
+    def testApplyTheoremBetaFactWithInst(self):
+        run_macro(
+            self, 'logic_base', 'apply_theorem_for',
+            vars={'P': "'a => bool", 'a': "'a"},
+            assms=["(%x. P x) a"],
+            args="exI, {P: %x. P x, a: a}",
+            res="?x. P x"
+        )
+
+    def testApplyTheoremMismatch(self):
+        # A user instantiation that contradicts the fact is refused by both
+        # eval and get_proof_term, instead of building a wrong result.
+        run_macro(
+            self, 'logic_base', 'apply_theorem_for',
+            vars={'A': 'bool', 'B': 'bool', 'C': 'bool'},
+            assms=["A & B"],
+            args="conjD1, {A: C}",
+            failed=Exception
+        )
+
+    def testRewriteFactWithPrevSym(self):
+        # The equality a = b rewrites b to a in the second fact.
+        context.set_context('nat', vars={'a': 'nat', 'b': 'nat', 'c': 'nat'})
+        macro = theory.global_macros['rewrite_fact_with_prev_sym']
+        eq, fact = parser.parse_term("a = b"), parser.parse_term("b + c = c")
+        pt = macro.get_proof_term(None, [ProofTerm.assume(eq), ProofTerm.assume(fact)])
+        self.assertEqual(pt.prop, parser.parse_term("a + c = c"))
+        self.assertEqual(theory.check_proof(pt.export()).prop, pt.prop)
 
     def testIntro(self):
         basic.load_theory('logic_base')
