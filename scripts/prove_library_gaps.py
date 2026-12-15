@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""Write kernel-checked proofs for a few library theorems that had none.
+"""Write kernel-checked proofs for a few library theorems that had none, and add new ones.
 
 ``mp_arith`` and ``real_linarith`` cite these theorems of ``logic`` and ``real``.  They
 were stored without a proof, with a ``sorry``, or with a ``z3`` step.  This script proves
@@ -17,6 +17,9 @@ Usage, from the repository root::
     python scripts/prove_library_gaps.py [--check]
 
 ``--check`` builds and checks every proof but leaves the files untouched.
+
+Theorems listed in ``NEW`` are not in the library yet. The script inserts each after the
+theorem it names, then proves it like the others, so a later theorem may cite it.
 """
 
 from __future__ import annotations
@@ -26,7 +29,7 @@ import copy
 import json
 import sys
 from pathlib import Path
-from typing import Callable, Dict
+from typing import Callable, Dict, List, Tuple
 
 _REPO_ROOT = Path(__file__).resolve().parents[1]
 if str(_REPO_ROOT) not in sys.path:
@@ -38,7 +41,7 @@ from holpy.kernel.proofterm import ProofTerm  # noqa: E402
 from holpy.kernel.report import ProofReport  # noqa: E402
 from holpy.kernel.term import Not, Term, false  # noqa: E402
 from holpy.logic import basic, context  # noqa: E402
-from holpy.logic.conv import rewr_conv, top_conv  # noqa: E402
+from holpy.logic.conv import arg_conv, beta_norm_conv, rewr_conv, top_conv  # noqa: E402
 from holpy.logic.logic import apply_theorem  # noqa: E402
 from holpy.server import items, server  # noqa: E402
 from holpy.syntax import parser, printer  # noqa: E402
@@ -86,6 +89,20 @@ def _inst(**kw: Term):
     from holpy.kernel.term import Inst
 
     return Inst(**kw)
+
+
+def thm(name: str, **kw: str) -> ProofTerm:
+    """Instance of a library theorem; ``kw`` maps its schematic variables to terms."""
+    return ProofTerm.theorem(name).substitution(_inst(**{k: T(v) for k, v in kw.items()}))
+
+
+def rewrite_to(lhs: Term, rhs: Term, cvs: list) -> ProofTerm:
+    """``lhs = rhs``, by rewriting ``lhs`` with ``cvs`` until it is ``rhs``."""
+    eq = ProofTerm.reflexive(lhs)
+    for cv in cvs:
+        eq = eq.transitive(cv.get_proof_term(eq.prop.rhs))
+    assert eq.prop.rhs == rhs, str(eq.prop.rhs)
+    return eq
 
 
 def by_rewriting(goal: Term, cvs: list, prove) -> ProofTerm:
@@ -429,6 +446,45 @@ def real_poly_neg2() -> ProofTerm:
     return by_rewriting(T("x - y = x + -1 * y"), cvs, lambda g: ProofTerm.reflexive(g.lhs))
 
 
+# --- set ---------------------------------------------------------------------------
+# Membership in ``image f {x. P x}``, the term a set of values ``f x`` with ``P x`` denotes.
+
+
+def in_image_collect() -> ProofTerm:
+    goal = T("y ∈ image f {x. P x} ⟷ (∃x. P x ∧ y = f x)")
+    cvs = [top_conv(rewr_conv("in_image")), top_conv(rewr_conv("member_collect")),
+           beta_norm_conv(), top_conv(rewr_conv("conj_comm"))]
+    return rewrite_to(goal.lhs, goal.rhs, cvs)
+
+
+def image_collectI() -> ProofTerm:
+    def body(h):
+        ex = apply_theorem("exI", apply_theorem("conjI", h, ProofTerm.reflexive(T("f x"))),
+                           concl=T("∃x1. P x1 ∧ f x = f x1"))
+        return thm("in_image_collect", y="f x", f="f", P="P").symmetric().equal_elim(ex)
+
+    return imp(T("P x"), body)
+
+
+def image_collect_forall() -> ProofTerm:
+    def fwd(h):
+        x, px = T("(x::'a)"), T("P (x::'a)")
+        mem = apply_theorem("image_collectI", ProofTerm.assume(px), concl=T("f x ∈ image f {x. P x}"))
+        return h.forall_elim(T("f x")).implies_elim(mem).implies_intr(px).forall_intr(x)
+
+    def bwd(h):
+        y, x = T("(y::'b)"), T("(x::'a)")
+        mem, c = T("(y::'b) ∈ image f {x. P x}"), T("P x ∧ (y::'b) = f x")
+        ex = thm("in_image_collect", y="(y::'b)", f="f", P="P").equal_elim(ProofTerm.assume(mem))
+        hc = ProofTerm.assume(c)
+        q_fx = h.forall_elim(x).implies_elim(apply_theorem("conjD1", hc))
+        q_y = q_fx.on_prop(arg_conv(rewr_conv(apply_theorem("conjD2", hc), sym=True)))
+        q = apply_theorem("exE", ex, q_y.implies_intr(c).forall_intr(x))
+        return q.implies_intr(mem).forall_intr(y)
+
+    return iff(T("∀y. y ∈ image f {x. P x} ⟶ Q y"), T("∀x. P x ⟶ Q (f x)"), fwd, bwd)
+
+
 TARGETS: Dict[str, Dict[str, Callable[[], ProofTerm]]] = {
     "logic": {
         "de_morgan_thm1": de_morgan_thm1,
@@ -456,7 +512,36 @@ TARGETS: Dict[str, Dict[str, Callable[[], ProofTerm]]] = {
         "real_greater_min": real_greater_min,
         "real_less_max": real_less_max,
     },
+    "set": {
+        "in_image_collect": in_image_collect,
+        "image_collectI": image_collectI,
+        "image_collect_forall": image_collect_forall,
+    },
 }
+
+# Theorems the library does not have yet: (theory, theorem it follows, item without proof).
+NEW: List[Tuple[str, str, dict]] = [
+    ("set", "in_image", {
+        "name": "in_image_collect", "ty": "thm",
+        "vars": {"f": "'a ⇒ 'b", "P": "'a ⇒ bool", "y": "'b"},
+        "prop": "y ∈ image f {x. P x} ⟷ (∃x. P x ∧ y = f x)"}),
+    ("set", "in_image_collect", {
+        "name": "image_collectI", "ty": "thm",
+        "vars": {"f": "'a ⇒ 'b", "P": "'a ⇒ bool", "x": "'a"},
+        "prop": "P x ⟶ f x ∈ image f {x. P x}"}),
+    ("set", "image_collectI", {
+        "name": "image_collect_forall", "ty": "thm",
+        "vars": {"f": "'a ⇒ 'b", "P": "'a ⇒ bool", "Q": "'b ⇒ bool"},
+        "prop": "(∀y. y ∈ image f {x. P x} ⟶ Q y) ⟷ (∀x. P x ⟶ Q (f x))"}),
+]
+
+
+def insert_new(thy_name: str, content: list) -> None:
+    """Insert the ``NEW`` theorems of a theory that ``content`` does not have yet."""
+    for thy, after, item in NEW:
+        names = [raw.get("name") for raw in content]
+        if thy == thy_name and item["name"] not in names:
+            content.insert(names.index(after) + 1, dict(item))
 
 
 def export_lines(pt: ProofTerm) -> list:
@@ -480,6 +565,7 @@ def process(thy_name: str, write: bool) -> int:
     """Prove the targets of one theory file; return the number of proofs stored."""
     path = Path(library_dir()) / (thy_name + ".json")
     data = json.loads(path.read_text(encoding="utf-8"))
+    insert_new(thy_name, data["content"])
     depend = basic.get_import_order(data["imports"])
     if thy_name == "real":
         basic.load_theory_cache("real")  # registers the real macros before the replay

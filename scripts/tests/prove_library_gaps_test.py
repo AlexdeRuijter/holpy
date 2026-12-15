@@ -1,0 +1,37 @@
+"""Tests for scripts/prove_library_gaps.py and the theorems it stores."""
+
+from __future__ import annotations
+
+import json
+import unittest
+
+import scripts.check_library as check_library
+import scripts.prove_library_gaps as prove_library_gaps
+from holpy._paths import library_dir
+
+
+class ProveLibraryGapsTest(unittest.TestCase):
+    """The stored proofs are the ones the script builds, and they check."""
+
+    def test_new_theorems_are_stored_after_their_anchor(self) -> None:
+        """Every theorem in NEW is in its theory file, right after the theorem it follows."""
+        for thy, after, item in prove_library_gaps.NEW:
+            with open(f"{library_dir()}/{thy}.json", encoding="utf-8") as f:
+                names = [raw.get("name") for raw in json.load(f)["content"]]
+            self.assertIn(item["name"], names)
+            self.assertLess(names.index(after), names.index(item["name"]))
+
+    def test_new_theorems_check_without_gaps(self) -> None:
+        """The checker replays the stored proofs of the new theorems with status ok."""
+        by_theory: dict[str, set[str]] = {}
+        for thy, _after, item in prove_library_gaps.NEW:
+            by_theory.setdefault(thy, set()).add(item["name"])
+        for thy, names in by_theory.items():
+            rows = [row for row in check_library.process_theory(thy) if row.name in names]
+            self.assertEqual(sorted(row.name for row in rows), sorted(names))
+            for row in rows:
+                self.assertEqual(row.status, "ok", (thy, row.name, row.error_type))
+
+
+if __name__ == "__main__":
+    unittest.main()
