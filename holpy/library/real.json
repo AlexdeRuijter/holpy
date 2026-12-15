@@ -275,13 +275,79 @@
             }
         },
         {
+            "attributes": [],
+            "name": "real_le_trans_conj",
+            "prop": "x ≤ y ∧ y ≤ z ⟶ x ≤ z",
+            "ty": "thm",
+            "vars": {
+                "x": "real",
+                "y": "real",
+                "z": "real"
+            }
+        },
+        {
             "attributes": [
                 "hint_backward",
                 "hint_forward",
                 "hint_backward1"
             ],
             "name": "real_le_trans",
+            "num_gaps": 0,
+            "proof": [
+                {
+                    "args": "x ≤ y",
+                    "id": "0",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "x ≤ y ⊢ x ≤ y"
+                },
+                {
+                    "args": "y ≤ z",
+                    "id": "1",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "y ≤ z ⊢ y ≤ z"
+                },
+                {
+                    "args": "conjI",
+                    "id": "2",
+                    "prevs": [
+                        "0",
+                        "1"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "x ≤ y, y ≤ z ⊢ x ≤ y ∧ y ≤ z"
+                },
+                {
+                    "args": "real_le_trans_conj",
+                    "id": "3",
+                    "prevs": [
+                        "2"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "x ≤ y, y ≤ z ⊢ x ≤ z"
+                },
+                {
+                    "args": "y ≤ z",
+                    "id": "4",
+                    "prevs": [
+                        "3"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "x ≤ y ⊢ y ≤ z ⟶ x ≤ z"
+                },
+                {
+                    "args": "x ≤ y",
+                    "id": "5",
+                    "prevs": [
+                        "4"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ x ≤ y ⟶ y ≤ z ⟶ x ≤ z"
+                }
+            ],
             "prop": "x ≤ y ⟶ y ≤ z ⟶ x ≤ z",
+            "steps": [],
             "ty": "thm",
             "vars": {
                 "x": "real",
