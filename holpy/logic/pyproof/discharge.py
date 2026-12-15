@@ -53,20 +53,10 @@ def _comparison_type(t: Term) -> Any:
     return None
 
 
-def linear_bound(goal: Term, facts: list[ProofTerm]) -> ProofTerm | None:
-    """Prove a nat or real comparison from the comparisons among ``facts``, or None.
-
-    This is how an index condition such as ``j < n`` or ``i + 1 ≤ n`` is discharged when
-    it is not itself a fact in scope: by ``nat_linarith`` (``real_linarith`` on real)
-    from the comparisons at the same type that are.  Quantified facts are not used.
-    """
+def _linear_proof(goal: Term, pool: list[ProofTerm], T) -> ProofTerm | None:
     import holpy.macros.linarith  # noqa: F401  (registers the macros)
-    from holpy.kernel.term import NatType, RealType
+    from holpy.kernel.term import NatType
 
-    T = _comparison_type(goal)
-    if T not in (NatType, RealType) or goal.get_svars():
-        return None
-    pool = [f for f in facts if _comparison_type(f.prop) == T]
     try:
         if T == NatType:
             try:  # by(linarith)'s engine, where present: disequalities with 0, subtraction
@@ -78,6 +68,41 @@ def linear_bound(goal: Term, facts: list[ProofTerm]) -> ProofTerm | None:
         return ProofTerm("real_linarith", args=goal, prevs=pool)
     except Exception:  # no linear proof from these facts
         return None
+
+
+def linear_bound_from(goal: Term, facts: list[ProofTerm]) -> tuple[ProofTerm, list[ProofTerm]] | None:
+    """A linear-arithmetic proof of a nat or real comparison and the facts it needs, or None.
+
+    This is how an index condition such as ``j < n`` or ``i + 1 ≤ n`` is discharged when
+    it is not itself a fact in scope: by ``nat_linarith`` (``real_linarith`` on real)
+    from the comparisons at the same type that are.  Quantified facts are not used.
+
+    The proof is found once from all those comparisons and then built again from a
+    smallest sufficient subset of them (facts are dropped one at a time while a proof
+    remains).  The step that ends up in the stored proof therefore names exactly the
+    facts it uses, and the caller can report them.
+    """
+    from holpy.kernel.term import NatType, RealType
+
+    T = _comparison_type(goal)
+    if T not in (NatType, RealType) or goal.get_svars():
+        return None
+    pool = [f for f in facts if _comparison_type(f.prop) == T]
+    pt = _linear_proof(goal, pool, T)
+    if pt is None:
+        return None
+    for f in list(pool):
+        fewer = [g for g in pool if g is not f]
+        smaller = _linear_proof(goal, fewer, T)
+        if smaller is not None:
+            pool, pt = fewer, smaller
+    return pt, pool
+
+
+def linear_bound(goal: Term, facts: list[ProofTerm]) -> ProofTerm | None:
+    """The proof of :func:`linear_bound_from` alone, or None."""
+    found = linear_bound_from(goal, facts)
+    return found[0] if found is not None else None
 
 
 class _Discharge:
@@ -92,9 +117,18 @@ class _Discharge:
         for f in facts:
             if beta(f.prop) == goal:
                 return f
-        bound = linear_bound(goal, facts)
-        if bound is not None:
-            self.uses.append(f"{goal} by linear arithmetic from the comparisons in scope")
+        found = linear_bound_from(goal, facts)
+        if found is not None:
+            # a step the search found, like a by(auto) step: say what it is and what it
+            # rests on, and list it with the steps that were found automatically
+            bound, used = found
+            given = ", ".join(str(f.prop) for f in used) or "no facts"
+            self.uses.append(f"{goal} by linear arithmetic from {given}")
+            auto_steps = getattr(self, "auto_steps", None)
+            if auto_steps is not None:
+                entry = (getattr(self, "step_line", 0), "linarith (premise)")
+                if entry not in auto_steps:
+                    auto_steps.append(entry)
             return bound
         if goal.is_forall():
             v0, body = goal.arg.dest_abs(None)

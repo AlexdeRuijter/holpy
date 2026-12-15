@@ -8,7 +8,7 @@ from holpy.kernel import theory
 from holpy.kernel.proofterm import ProofTerm
 from holpy.kernel.report import ProofReport
 from holpy.logic import basic, context
-from holpy.logic.pyproof.discharge import DEPTH, _Discharge, linear_bound
+from holpy.logic.pyproof.discharge import DEPTH, _Discharge, linear_bound, linear_bound_from
 from holpy.syntax import parser
 
 
@@ -39,6 +39,30 @@ class LinearBoundTest(unittest.TestCase):
         pt = linear_bound(parser.parse_term("i < n"), facts)
         self.assertIsNotNone(pt)
         self.assertEqual(_checked(pt).prop, parser.parse_term("i < n"))
+
+    def test_stored_step_names_only_the_facts_it_uses(self) -> None:
+        facts = [self.fact("j + 1 < n"), self.fact("i <= j"), self.fact("n <= 100"), self.fact("0 < j")]
+        goal = parser.parse_term("i < n")
+        pt, used = linear_bound_from(goal, facts)
+        self.assertEqual([f.prop for f in used], [facts[0].prop, facts[1].prop])
+        self.assertEqual(set(pt.hyps), {f.prop for f in used})
+        rpt = ProofReport()
+        self.assertEqual(theory.check_proof(pt.export(), rpt=rpt, no_gaps=True).prop, goal)
+        self.assertEqual(rpt.macros_eval, set())  # expanded by the kernel, nothing trusted
+        # the step is in the stored proof as a named macro step over those two facts
+        steps = [it for it in pt.export().items if "linarith" in it.rule]
+        self.assertTrue(steps)
+
+    def test_premise_proved_by_arithmetic_is_reported_like_an_auto_step(self) -> None:
+        inv = self.fact("!k. k < n --> P k")
+        search = _Search()
+        search.auto_steps, search.step_line = [], 7
+        pt = search.discharge(parser.parse_term("P i"), [inv, self.fact("i + 2 <= n"), self.fact("j < n")],
+                              DEPTH, [])
+        self.assertIsNotNone(pt)
+        bound = parser.parse_term("i + 2 <= n")
+        self.assertIn(f"{parser.parse_term('i < n')} by linear arithmetic from {bound}", search.uses)
+        self.assertEqual(search.auto_steps, [(7, "linarith (premise)")])
 
     def test_real_comparison(self) -> None:
         pt = linear_bound(parser.parse_term("x < y + 1"), [self.fact("x <= y")])
