@@ -17,7 +17,7 @@ from typing import Any, Iterable
 from holpy.logic.pyproof.errors import Gap
 
 #: the order groups are shown in: gaps first, then sources of decreasing trust
-ORDER = ("failed", "sorry", "unproved")
+ORDER = ("failed", "sorry", "unproved", "axiom")
 
 
 def group_of_status(status: str, source: str = "") -> list[str]:
@@ -28,6 +28,8 @@ def group_of_status(status: str, source: str = "") -> list[str]:
         return [f"import:{source}" if source else "unproved"]
     if status == "gap":
         return ["sorry"]
+    if status == "axiom":
+        return ["axiom"]
     return [status]
 
 
@@ -81,7 +83,7 @@ def describe(groups: dict[str, list[dict[str, Any]]]) -> list[str]:
         parts = []
         for e in entries:
             if e["where"].startswith("gap"):
-                label = e.get("name") or "gap"
+                label = e.get("name") or e.get("through") or "gap"
                 if e.get("file"):
                     label += f" ({e['file']})"
                 tail = f"line {e['line']}" + (f", in {e['through']}" if e.get("through") else "")

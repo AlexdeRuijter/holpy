@@ -87,7 +87,11 @@ invariants as hypotheses; cite them with ``by(inv(xs))`` (all along the MRO) or
 
 Statements without proofs and gaps: a body of ``...`` after ``given``/``show`` gives a
 type-checked statement with one gap of kind ``"unproved"``; ``assert P, by(sorry)`` is a
-deliberate gap in every mode (kind ``"sorry"``); ``by(hol_light("NAME"))`` is a named import from another prover (kind
+deliberate gap in every mode (kind ``"sorry"``: a proof is owed); ``by(axiom)`` as the single step of a whole statement
+(``assert <the claim>, by(axiom)``) is an axiom: no proof is intended, the status is ``"axiom"``,
+the JSON item is ``thm.ax``, and everything that cites it lists it under its own group
+``axiom``. A structure's axioms are hypotheses and cannot make a theory inconsistent; a global
+axiom can, which is why it is always listed. ``by(hol_light("NAME"))`` is a named import from another prover (kind
 ``"import"``, listed per source, never counted as proved; the step's claim must be that
 theorem itself, nothing derived; see ``imports.py``). Another theorem of the module is cited by
 its Python name, ``by(zero_right)``; a theorem that cites an unproved or conditional one is
@@ -143,6 +147,7 @@ from holpy.logic.pyproof.structures import Structure, hol_type
 from holpy.logic.pyproof.tyvars import equal_up_to_tyvars, rename_tyvars
 from holpy.logic.pyproof.syntax import (L, auto, Fn, Pred, by, choose, given, implies, inv,
                                         decreasing, eventually, induct, limit, lemmas, linarith, ring, show, simp, sorry)
+from holpy.logic.pyproof.syntax import axiom
 
 # type names usable as type arguments at class level: ``class NatLe(TotalOrder[nat])``
 nat = hol_type("nat")
@@ -155,5 +160,5 @@ __all__ = [
     "lemmas", "register_domain", "register_resolver", "register_side_condition", "register_transitivity",
     "rename_tyvars", "report", "definition", "LazyDefinition", "compile_module",
     "CompiledModule", "check_module", "compare_sizes", "library_sizes", "Structure", "hol_type", "nat", "real", "Verdict", "item_of", "source_of", "recheck_theory", "ItemReport", "ModuleReport", "show", "theorem", "sorry",
-    "hol_light", "register_import_source",
+    "hol_light", "register_import_source", "axiom",
 ]
