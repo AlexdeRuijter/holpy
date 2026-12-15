@@ -55,6 +55,7 @@ inv = _stub("inv")  # `by(inv(xs))`: the invariant facts of a sorted value
 
 induct = _stub("induct")  # `by(induct(x))`, `by(induct(L.rule, x))`: apply an induction rule
 decreasing = _stub("decreasing")  # `decreasing(m(args))`: strong induction on a nat measure
+axiom = _stub("axiom")  # `by(axiom)`: the whole statement is an axiom, no proof intended
 sorry = _stub("sorry")  # `by(sorry)`: a deliberate gap; the theorem becomes conditional
 limit = _stub("limit")  # `limit(u(n) for n in nat) == l`: a registered relation, never a value
 eventually = _stub("eventually")  # `eventually(P(n) for n in nat)`: ∃N. ∀n. N ≤ n ⟶ P n

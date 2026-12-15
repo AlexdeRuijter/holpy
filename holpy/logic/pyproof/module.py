@@ -135,7 +135,7 @@ class CompiledModule:
                 if not isinstance(it.result, CompiledTheorem):
                     continue
                 ct = it.result
-                if ct.conditional:
+                if ct.conditional or ct.is_axiom:
                     out[it.name] = Verdict("assumed")
                     continue
                 v = _verdict_of_proof(it.name, {p.name: p.T for p in ct.params},
@@ -224,6 +224,9 @@ def _theorem_json(ct: CompiledTheorem, line: int) -> tuple[dict[str, Any], dict[
         vars_ = {v.name: printer.print_type(v.T) for v in ct.params}
         statement = {"ty": "thm", "name": ct.name, "vars": vars_, "prop": export_term(ct.prop)}
         proof = sum((printer.export_proof_item(i) for i in ct.export().items), [])
+    if ct.is_axiom:  # no proof is intended: a library axiom item, listed by every report
+        axiom = dict(statement, ty="thm.ax")
+        return axiom, axiom
     full = dict(statement, proof=proof, num_gaps=0)
     return full, statement
 

@@ -133,6 +133,14 @@ class _Compiler(_Terms, _Discharge, _Rewriting, _Matching):
             self.gaps.append(Gap(rest[0].lineno, prop, "statement without proof",
                                  kind="unproved"))
             return ProofTerm.sorry(Thm(prop))
+        if len(rest) == 1 and self.is_axiom_step(rest[0]):  # the whole statement is an axiom
+            claim = self.no_open_empty(self.term(rest[0].test), rest[0])
+            if claim != goal:
+                raise PyProofError(f"{self.loc(rest[0])}: the claim of by(axiom) must be the "
+                                   f"statement shown: {goal}, not {claim}")
+            prop = Implies(*givens, goal)
+            self.gaps.append(Gap(rest[0].lineno, prop, "axiom", kind="axiom"))
+            return ProofTerm.sorry(Thm(prop))
         facts = [ProofTerm.assume(g) for g in givens]
         if self.derive_facts is not None:  # e.g. the ancestors of a structure hypothesis
             facts = facts + self.derive_facts(facts)
@@ -348,6 +356,11 @@ class _Compiler(_Terms, _Discharge, _Rewriting, _Matching):
             claim = self.chain_claim(t)
         else:
             claim = self.no_open_empty(self.term(t), st)
+        if self.is_axiom_step(st):
+            raise PyProofError(f"{self.loc(st)}: an axiom is a whole statement, not a step of a "
+                               "proof: use by(sorry) for a proof you owe, by(hol_light(...)) "
+                               "for a statement another prover has proved; by(axiom) is only "
+                               "the single step of a theorem that is given/show/assert")
         if self.is_sorry(st):  # a deliberate gap, in every mode
             self.gaps.append(Gap(st.lineno, claim, "by(sorry)", kind="sorry"))
             pt = ProofTerm.sorry(Thm(claim, tuple(dict.fromkeys(assumed))))
@@ -377,6 +390,14 @@ class _Compiler(_Terms, _Discharge, _Rewriting, _Matching):
             self.gaps.append(Gap(st.lineno, claim, str(err)))
             hyps = tuple(dict.fromkeys(assumed))
             return ProofTerm.sorry(Thm(claim, hyps))
+
+    @staticmethod
+    def is_axiom_step(st: ast.stmt) -> bool:
+        m = getattr(st, "msg", None)
+        return (isinstance(st, ast.Assert) and isinstance(m, ast.Call)
+                and isinstance(m.func, ast.Name) and m.func.id == "by"
+                and len(m.args) == 1 and isinstance(m.args[0], ast.Name)
+                and m.args[0].id == "axiom")
 
     @staticmethod
     def is_sorry(st: ast.Assert) -> bool:

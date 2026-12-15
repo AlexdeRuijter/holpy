@@ -1,7 +1,8 @@
 """Strict checking of a pyproof module, for CI: ``python -m holpy.logic.pyproof check mod``.
 
 Exits non-zero when any item does not compile, any step failed, or (unless
-``--allow-unproved``) any theorem rests on ``by(sorry)`` or is a statement only; the
+``--allow-unproved``) any theorem rests on ``by(sorry)`` or is a statement only (axioms
+declared with ``by(axiom)`` pass but are listed; ``--no-assumptions`` fails on them); the
 exported proofs are then re-checked by the kernel.
 """
 
@@ -44,8 +45,14 @@ def check_module(module: Any, *, theory: str | None = None,
                 info.append(line)
         if info is not None and it.name in cm.report.names():
             info += [f"{it.name}: rests on {d}" for d in describe(cm.report[it.name].groups)]
+        if no_assumptions and it.name in cm.report.names():  # library axioms are listed above
+            for e in cm.report[it.name].groups.get("axiom", []):
+                if e["where"].startswith("gap"):
+                    problems.append(f"{it.name}: assumes axiom {e.get('through') or it.name} (module)")
         gaps = getattr(it.result, "gaps", [])
         for g in gaps:
+            if g.kind == "axiom":  # no proof is intended; listed, never a problem by itself
+                continue
             if g.kind == "import":
                 if g.info["source"] not in allow_import:
                     problems.append(f"{it.name}: line {g.lineno}: import:{g.info['source']}: "

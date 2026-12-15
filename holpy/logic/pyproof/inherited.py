@@ -22,6 +22,9 @@ from holpy.logic import basic
 from holpy.logic.pyproof.imports import import_of
 from holpy.proofs import levels
 
+#: theories whose axioms are the logic itself (inference rules); not listed
+BASE_LOGIC = {"logic_base"}
+
 _WORD = re.compile(r"[A-Za-z_][A-Za-z0-9_']*")
 
 
@@ -29,8 +32,8 @@ _WORD = re.compile(r"[A-Za-z_][A-Za-z0-9_']*")
 class Inherited:
     """A library theorem a proof rests on that the library does not fully prove.
 
-    ``status`` is ``"no proof"`` (a bare statement), ``"gap"`` (its proof has a ``sorry``)
-    or ``"oracle: z3"`` (its proof has that oracle step). ``source`` is set for a bare
+    ``status`` is ``"no proof"`` (a bare statement), ``"axiom"`` (declared as an axiom
+    outside the base logic), ``"gap"`` (its proof has a ``sorry``) or ``"oracle: z3"`` (its proof has that oracle step). ``source`` is set for a bare
     statement the library records as imported from another prover. ``via`` is ``"direct"`` when the
     checked proof cites it, otherwise the cited theorem whose stored proof leads to it.
     """
@@ -97,7 +100,7 @@ def inherited_of(cited: Iterable[str], *, username: str = "master",
                  exclude: Iterable[str] = ()) -> tuple[Inherited, ...]:
     """The not fully proved library theorems reachable from the cited theorem names.
 
-    Axioms (``thm.ax``) are the logic itself and are not listed. ``exclude`` names
+    Axioms (``thm.ax``) are listed, except those of the base logic (``logic_base``). ``exclude`` names
     theorems to leave out (the theorems of the module being checked, which carry their
     own verdicts). Directly cited theorems come first, then by name.
     """
@@ -112,7 +115,7 @@ def inherited_of(cited: Iterable[str], *, username: str = "master",
                 continue
             seen.add(name)
             thy_name, status, mentioned = index[name]
-            if status not in ("proved", "axiom"):
+            if status != "proved" and not (status == "axiom" and thy_name in BASE_LOGIC):
                 via = "direct" if name == root else root
                 if name not in found or (via == "direct" and found[name].via != "direct"):
                     rec = import_of(thy_name, name) if status == "no proof" else None

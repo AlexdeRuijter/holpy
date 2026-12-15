@@ -23,7 +23,7 @@ class Gap:
     lineno: int
     claim: Term
     message: str
-    kind: str = "failed"  # "failed" (keep-going), "sorry", "import" (by(hol_light(...))) or "unproved"
+    kind: str = "failed"  # "failed" (keep-going), "sorry", "import" (by(hol_light(...))), "axiom" or "unproved"
     #: for kind "import": the source, the name there, file, commit, ``verified`` and the
     #: (empty) certificate; see :mod:`holpy.logic.pyproof.imports`
     info: dict[str, Any] = field(default_factory=dict)
@@ -71,9 +71,15 @@ class CompiledTheorem:
     auto_steps: list[tuple[int, str]] = field(default_factory=list)  # (line, solver) of by(auto)
 
     @property
+    def is_axiom(self) -> bool:
+        """True for a statement declared with ``by(axiom)``: no proof is intended."""
+        return bool(self.gaps) and all(g.kind == "axiom" for g in self.gaps)
+
+    @property
     def conditional(self) -> bool:
-        """True when the result depends on unproven gaps or on a conditional theorem."""
-        return bool(self.gaps) or bool(self.rests_on)
+        """True when the result depends on unproven gaps or on a conditional theorem. An
+        axiom is not conditional (nothing is owed); it has its own status."""
+        return (bool(self.gaps) and not self.is_axiom) or bool(self.rests_on)
 
     def rests_by_source(self) -> dict[str, list[dict[str, Any]]]:
         """What this result rests on, grouped by source: its own gaps and the library
@@ -83,8 +89,10 @@ class CompiledTheorem:
 
     @property
     def status(self) -> str:
-        """``"proved"``, ``"conditional"`` (gaps or conditional dependencies) or
-        ``"unproved"`` (a statement without proof)."""
+        """``"proved"``, ``"conditional"`` (gaps or conditional dependencies),
+        ``"unproved"`` (a statement without proof) or ``"axiom"`` (declared, no proof)."""
+        if self.is_axiom:
+            return "axiom"
         if any(g.kind == "unproved" for g in self.gaps):
             return "unproved"
         return "conditional" if self.conditional else "proved"
@@ -115,4 +123,4 @@ class CompiledTheorem:
         at level 1) rather than expanded to primitive steps; for proofs from this front
         end ``rpt.macros_eval`` should be empty.
         """
-        return theory.check_proof(self.export(), rpt, no_gaps=not self.conditional)
+        return theory.check_proof(self.export(), rpt, no_gaps=not (self.conditional or self.is_axiom))
