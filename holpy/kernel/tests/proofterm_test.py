@@ -78,5 +78,24 @@ class ProofTermTest(unittest.TestCase):
         self.assertGreater(rpt.prim_steps, 0)
 
 
+    def testCheckCountsDistinctSteps(self):
+        """A lemma cited in two macro expansions is two steps, one distinct step."""
+        basic.load_theory('logic_base')
+        context.set_context('logic_base', vars={'A': 'bool', 'B': 'bool'})
+        ab = ProofTerm.sorry(Thm(parser.parse_term('A & B')))
+        aba = ProofTerm.sorry(Thm(parser.parse_term('(A & B) & A')))
+        pt = ProofTerm('apply_theorem', 'conjI', [
+            ProofTerm('apply_theorem', 'conjD1', [ab]),
+            ProofTerm('apply_theorem', 'conjD1', [aba])])
+
+        rpt = ProofReport()
+        pt.check(rpt=rpt)
+
+        self.assertEqual(rpt.thm_steps, 3)
+        self.assertEqual(len([step for step in rpt.distinct if step[0] == 'theorem']), 2)
+        self.assertLess(len(rpt.distinct), rpt.steps)
+        self.assertEqual(rpt.json_data()['distinct_steps'], len(rpt.distinct))
+
+
 if __name__ == "__main__":
     unittest.main()
