@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from typing import Any, Iterable
 
 from holpy.kernel import theory
 from holpy.kernel.proof import ItemID, Proof
@@ -22,7 +23,10 @@ class Gap:
     lineno: int
     claim: Term
     message: str
-    kind: str = "failed"  # "failed" (keep-going), "sorry" (by(sorry)) or "unproved" (statement only)
+    kind: str = "failed"  # "failed" (keep-going), "sorry", "import" (by(hol_light(...))) or "unproved"
+    #: for kind "import": the source, the name there, file, commit, ``verified`` and the
+    #: (empty) certificate; see :mod:`holpy.logic.pyproof.imports`
+    info: dict[str, Any] = field(default_factory=dict)
 
 
 @dataclass
@@ -71,6 +75,12 @@ class CompiledTheorem:
         """True when the result depends on unproven gaps or on a conditional theorem."""
         return bool(self.gaps) or bool(self.rests_on)
 
+    def rests_by_source(self) -> dict[str, list[dict[str, Any]]]:
+        """What this result rests on, grouped by source: its own gaps and the library
+        statements it cites (see :mod:`holpy.logic.pyproof.trust`)."""
+        from holpy.logic.pyproof.trust import groups_of
+        return groups_of(self.gaps, self.assumptions())
+
     @property
     def status(self) -> str:
         """``"proved"``, ``"conditional"`` (gaps or conditional dependencies) or
@@ -78,6 +88,21 @@ class CompiledTheorem:
         if any(g.kind == "unproved" for g in self.gaps):
             return "unproved"
         return "conditional" if self.conditional else "proved"
+
+    def assumptions(self, exclude: Iterable[str] = ()) -> tuple[Any, ...]:
+        """Library theorems this proof rests on that the library does not fully prove
+        (stored without a proof, with a ``sorry``, or with an oracle step), through
+        everything the kernel applies when it checks the proof, macros expanded, and
+        through the stored proofs of those theorems. ``exclude`` leaves out theorems of the
+        module being compiled, which carry their own status. Empty for a self-contained
+        proof. See :mod:`holpy.logic.pyproof.inherited`."""
+        from holpy.logic.pyproof.inherited import inherited_of
+        rpt = ProofReport()
+        try:
+            self.check(rpt)
+        except Exception:  # a proof the kernel rejects has nothing to report here
+            return ()
+        return inherited_of(rpt.th_names, exclude=exclude)
 
     def export(self) -> Proof:
         """Export the proof term to HolPy's linear proof format."""

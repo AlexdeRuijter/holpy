@@ -26,9 +26,11 @@ from holpy.logic.pyproof.api import LazyTheorem
 from holpy.logic.pyproof.registries import reachable, scoped
 from holpy.logic.pyproof.definitions import CompiledDefinition, LazyDefinition
 from holpy.logic.pyproof.errors import CompiledTheorem, PyProofError
+from holpy.logic.pyproof.inherited import Inherited
 from holpy.logic.pyproof.provenance import source_dict
 from holpy.logic.pyproof.structures import Member, Structure, StructureItem, analyse
 from holpy.logic.pyproof.report import ItemReport, ModuleReport
+from holpy.logic.pyproof.trust import groups_of, merge
 from holpy.server.items import export_term
 from holpy.syntax import parser, printer
 from holpy.syntax.settings import global_setting
@@ -226,6 +228,13 @@ def _theorem_json(ct: CompiledTheorem, line: int) -> tuple[dict[str, Any], dict[
     return full, statement
 
 
+def _assumptions_json(a: Any) -> dict[str, str]:
+    out = {"name": a.name, "theory": a.theory, "status": a.status, "via": a.via}
+    if a.source:
+        out.update(source=a.source, ref=a.ref, file=a.file)
+    return out
+
+
 def compile_module(module: types.ModuleType | dict[str, Any], *, theory: str | None = None,
                    name: str | None = None, keep_going: bool = True) -> CompiledModule:
     with scoped(reachable(module)):  # only this module's registrations (and its imports')
@@ -285,10 +294,19 @@ def _compile_module(module: types.ModuleType | dict[str, Any], *, theory: str | 
                 mi.full, mi.statement = _theorem_json(ct, line)
             else:
                 with global_setting(unicode=True):
-                    mi.full = {"ty": "def", "name": ct.name,
-                               "type": printer.print_type(ct.type),
-                               "prop": export_term(ct.prop)}
+                    if ct.equations:  # recursive: a library `fun` item
+                        mi.full = {"ty": "def.ind", "name": ct.name,
+                                   "type": printer.print_type(ct.type),
+                                   "rules": [{"prop": export_term(e)} for e in ct.equations]}
+                    else:
+                        mi.full = {"ty": "def", "name": ct.name,
+                                   "type": printer.print_type(ct.type),
+                                   "prop": export_term(ct.prop)}
             mi.full["source"] = mi.source
+            if kind == "thm":
+                with result.active():
+                    mi.full["assumptions"] = [_assumptions_json(a) for a in ct.assumptions(
+                        exclude={x.__name__ for x in members})]
             if kind == "thm" and ct.auto_steps:  # steps by(auto) closed: the proof stores the
                 # solver's result; the source keeps by(auto)
                 mi.full["auto"] = [{"line": n, "solver": sv} for n, sv in ct.auto_steps]
@@ -320,24 +338,38 @@ def _sizes(mod: CompiledModule, ct: CompiledTheorem) -> dict[str, Any]:
 def _report_of(mod: CompiledModule) -> ModuleReport:
     cts = {i.name: i.result for i in mod.items if isinstance(i.result, CompiledTheorem)}
 
-    def roots(name: str, seen: set[str]) -> list[str]:
+    def reach(field_: str, name: str, seen: set[str]) -> list[str]:
         out: list[str] = []
-        for dep in (cts[name].rests_on if name in cts else []):
+        for dep in (getattr(cts[name], field_) if name in cts else []):
             if dep not in seen:
                 seen.add(dep)
                 out.append(dep)
-                out += roots(dep, seen)
+                out += reach(field_, dep, seen)
         return out
 
+    def roots(name: str, seen: set[str]) -> list[str]:
+        return reach("rests_on", name, seen)
+
+    own = {i.name: groups_of(i.result.gaps, [Inherited(**a) for a in (i.full or {}).get(
+        "assumptions", [])]) for i in mod.items if isinstance(i.result, CompiledTheorem)}
     rows = []
     for i in mod.items:
         if isinstance(i.result, CompiledTheorem):
             ct = i.result
-            rows.append(ItemReport(i.name, ct.status, i.line,
+            assumed = [Inherited(**a) for a in (i.full or {}).get("assumptions", [])]
+            deps = roots(i.name, {i.name})
+            # what it rests on includes what every theorem it cites rests on, proved or not
+            groups = merge(own[i.name], *((d, own[d]) for d in reach("cites", i.name, {i.name})
+                                          if d in own))
+            if groups and i.kind == "thm":  # the saved JSON says what the result rests on
+                i.full["rests_on_sources"] = groups
+                if i.statement:
+                    i.statement["rests_on_sources"] = groups
+            rows.append(ItemReport(i.name, ct.status, i.line, groups=groups,
                                    gaps=[f"line {g.lineno}: {g.kind}" for g in ct.gaps],
                                    cites=list(ct.cites), oracles=sorted(ct.oracles),
                                    auto=[f"line {n}: {sv}" for n, sv in ct.auto_steps],
-                                   rests_on=roots(i.name, {i.name}),
+                                   rests_on=deps, assumptions=assumed,
                                    sizes=_sizes(mod, ct) if i.kind == "thm" else {}))
         elif i.result is not None:
             rows.append(ItemReport(i.name, "defined", i.line))

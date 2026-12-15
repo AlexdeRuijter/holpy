@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import ast
+import re
 import copy
 import difflib
 from typing import Any
@@ -14,13 +15,16 @@ from holpy.kernel.type import BoolType
 from holpy.kernel.term import Eq, Implies, Not, Or, SVar, Term, Var
 from holpy.kernel.thm import Thm
 from holpy.logic import logic, matcher
+from holpy.logic.conv import rewr_conv, top_conv, try_conv
 from holpy.logic.pyproof.classes import closure_lemmas, find_method, mro, pattern
 from holpy.logic.pyproof.discharge import DEPTH, _Discharge, _ground
 from holpy.logic.pyproof.errors import Gap, PyProofError
+from holpy.logic.pyproof.imports import parse_import
 from holpy.logic.pyproof.rules import as_rule, beta, beta_pt
 from holpy.logic.pyproof.matching import _Matching
 from holpy.logic.pyproof.rewriting import _Rewriting
 from holpy.logic.pyproof import session
+from holpy.logic.pyproof import eventually
 from holpy.logic.pyproof.registries import INTROS, RESOLVERS, TRANS, _REL
 from holpy.logic.pyproof.syntax import ORACLES
 from holpy.logic.pyproof.terms import _DUNDER, _Terms
@@ -295,6 +299,8 @@ class _Compiler(_Terms, _Discharge, _Rewriting, _Matching):
             raise PyProofError(f"{self.loc(st)}: the only assignment is `k = choose(h)` for a "
                                f"named fact h (named facts in scope: {sorted(self.names)})")
         h = self.names[v.args[0].id]
+        if not h.prop.is_exists() and eventually.is_ev(h.prop):
+            h = eventually.unpack(h)  # "from some N on": ∃N. ∀n. N ≤ n ⟶ P n
         if not h.prop.is_exists():
             raise PyProofError(f"{self.loc(st)}: choose({v.args[0].id}): {h.prop} is not an "
                                "existential")
@@ -328,9 +334,9 @@ class _Compiler(_Terms, _Discharge, _Rewriting, _Matching):
             raise PyProofError(f"{where}\n  witness=... needs an existential claim")
         t = self.term(witness)
         body = claim.arg.subst_bound(t)
-        for f in facts:
-            if f.prop == body:
-                return logic.apply_theorem("exI", f, concl=claim)
+        for f in facts:  # the macro takes the instance beta-normal (a lambda witness has redexes)
+            if beta(f.prop) == beta(body):
+                return logic.apply_theorem("exI", beta_pt(f), concl=claim)
         scope = "\n".join(f"    - {f.prop}" for f in facts) or "    (none)"
         raise PyProofError(f"{where}\n  witness {t}: the fact {body} is not in scope\n"
                            f"  facts in scope:\n{scope}")
@@ -344,6 +350,13 @@ class _Compiler(_Terms, _Discharge, _Rewriting, _Matching):
             claim = self.no_open_empty(self.term(t), st)
         if self.is_sorry(st):  # a deliberate gap, in every mode
             self.gaps.append(Gap(st.lineno, claim, "by(sorry)", kind="sorry"))
+            pt = ProofTerm.sorry(Thm(claim, tuple(dict.fromkeys(assumed))))
+            self.label(st, pt)
+            return pt
+        reason = parse_import(st.msg)
+        if reason is not None:  # taken from another prover: a gap of its own kind, never proved
+            self.gaps.append(Gap(st.lineno, claim, f"by({reason.source}({reason.name!r}))",
+                                 kind="import", info=reason.info()))
             pt = ProofTerm.sorry(Thm(claim, tuple(dict.fromkeys(assumed))))
             self.label(st, pt)
             return pt
@@ -423,7 +436,13 @@ class _Compiler(_Terms, _Discharge, _Rewriting, _Matching):
     def theorem_pt(self, name: str) -> ProofTerm:
         """A library theorem, or a cited theorem of this module (generalised over its
         parameters)."""
-        return self.local_lemmas.get(name) or ProofTerm.theorem(name)
+        pt = self.local_lemmas.get(name) or ProofTerm.theorem(name)
+        if session.ACTIVE is not None and name in session.ACTIVE.extra.get("suc_equations", ()):
+            # a recursive definition's equation is stored in the library's form
+            # (`f (Suc m) = ...`); proofs write `m + 1`, so cite it in that form
+            conv = top_conv(try_conv(rewr_conv("add_1_right", sym=True)))
+            pt = pt.on_prop(conv)
+        return pt
 
     def cite(self, st: ast.stmt, name: str, lazy: Any, where: str) -> None:
         """Make the module theorem ``name`` (a ``@theorem`` object) usable as a lemma."""
@@ -478,7 +497,8 @@ class _Compiler(_Terms, _Discharge, _Rewriting, _Matching):
             theory.get_theorem(name)
             mine = session.ACTIVE is not None and (
                 name in session.ACTIVE.by_name
-                or (name.endswith("_def") and name[:-4] in session.ACTIVE.by_name))
+                or (re.sub(r"_def(_\d+)?$", "", name) in session.ACTIVE.by_name
+                     and re.search(r"_def(_\d+)?$", name) is not None))
             if isinstance(e, ast.Name) and not mine:
                 raise PyProofError(
                     f"{where}\n  `{name}` is a theorem of the library: cite library facts as "
@@ -764,6 +784,9 @@ class _Compiler(_Terms, _Discharge, _Rewriting, _Matching):
         """Prove ``claim`` from facts with a registered introduction lemma (see
         :func:`register_intro`). Returns the proof (or ``None``) and the forms tried."""
         tried: list[str] = []
+        got = eventually.intro(claim, facts)
+        if got is not None:
+            return got, tried
         for name in INTROS:
             if not theory.thy.has_theorem(name):
                 continue

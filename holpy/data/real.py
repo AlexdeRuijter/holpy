@@ -2,7 +2,6 @@
 
 from fractions import Fraction
 import math
-from sympy.ntheory.factor_ import factorint
 import typing
 
 from holpy.kernel.type import TFun, RealType
@@ -658,6 +657,7 @@ class real_power_conv(Conv):
             raise ConvException
 
         # Case 1: base is a composite number
+        from sympy.ntheory.factor_ import factorint  # imported on use: costs ~60 MB
         factors = factorint(a)
         keys = list(factors.keys())
         if len(keys) > 1 or (len(keys) == 1 and keys[0] != a):
