@@ -16,21 +16,9 @@ git -C "$hol_dir" checkout --quiet "$pin"
 cd "$repo"
 export HOLLIGHT_DIR="$hol_dir"
 python3 -m holpy.certificates.build          # non-zero if any statement is not proved or differs
-# Compare with the committed files. Left out: run_output.txt (a log with timings), MANIFEST.json
-# (hashes of the files compared here, so it would only repeat a difference in the OCaml version)
-# and the OCaml version inside hol_light_certificates.json (the runner's OCaml may be newer
-# than the one the certificates were made with; HOL Light and its axioms are pinned instead).
-cert=holpy/library/meta/hol_light_certificates.json
-python3 - "$cert" <<'PY'
-import json, subprocess, sys
-path = sys.argv[1]
-old = json.loads(subprocess.check_output(["git", "show", f"HEAD:{path}"]))
-new = json.load(open(path))
-for d in (old, new):
-    d["tool"].pop("ocaml", None)
-if old != new:
-    sys.exit("certified statements differ from a fresh run: commit the regenerated " + path)
-PY
-git checkout --quiet -- "$cert"
-git diff --exit-code -- certificates holpy/library/meta ':!certificates/hol_light/run_output.txt' ':!certificates/hol_light/MANIFEST.json' \
-  || { echo "certificate files differ from a fresh run: commit the regenerated files" >&2; exit 1; }
+# Compare with the committed files. Only run_output.txt (a log with timings) is left out.
+# The OCaml version is part of the comparison: the certificates were made with the OCaml that
+# the pinned runner image installs (Ubuntu 24.04: 4.14.1), so another version fails here
+# instead of being silently accepted. Moving it is a change of its own that re-runs every certificate.
+git diff --exit-code -- certificates holpy/library/meta ':!certificates/hol_light/run_output.txt' \
+  || { echo "certificate files differ from a fresh run (or OCaml is not the pinned version): commit the regenerated files" >&2; exit 1; }

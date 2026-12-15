@@ -15,7 +15,8 @@ permissions:
 jobs:
   check:
     name: ${{ matrix.checker }}
-    runs-on: ubuntu-latest
+    # Pinned, not ubuntu-latest: its apt OCaml (24.04: 4.14.1) is part of what the certificates record.
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     strategy:
       fail-fast: false
