@@ -170,10 +170,10 @@ class ParaSystem():
         """
         goal = self.get_subgoal(inv_id, rule_id, case_id, hint)
         goal = self.replace_states(goal)
-        if z3wrapper.z3_loaded:
-            ans = z3wrapper.solve(goal)
-        else:
-            ans = True
+        if not z3wrapper.z3_loaded:  # never report a subgoal as verified unchecked
+            raise z3wrapper.Z3Exception("paraverifier: the Z3 solver is not installed "
+                                        "(pip install z3-solver)")
+        ans = z3wrapper.solve(goal)
         return goal, ans
 
     def add_invariant(self):

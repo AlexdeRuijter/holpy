@@ -8,9 +8,9 @@ named in the source, and every theorem that uses it lists ``z3`` in
 Z3 (``pip install z3-solver``) is imported lazily: nothing here imports it until a ``by(z3)``
 step is compiled; without it that step fails with a :class:`PyProofError` that says so.
 
-Facts: the facts named in ``by(z3, h1, h2)``, or else every fact in scope.  Facts and
-parts of the claim that Z3 cannot read (sets of sets, higher-order terms, ...) are left
-out of the query, so such a step fails rather than being decided on a wrong translation.
+Facts: the facts named in ``by(z3, h1, h2)``, or else every fact in scope.  Facts that
+Z3 cannot read (sets of sets, higher-order terms, ...) are left out of the query; if the
+step then fails, or the claim itself cannot be read, the error lists what was left out.
 """
 
 from __future__ import annotations
@@ -35,21 +35,23 @@ def z3_available() -> bool:
     return z3wrapper.z3_loaded
 
 
-def _query(goal: Term) -> tuple[str, str]:
-    """Ask Z3 whether ``goal`` is valid: ``("unsat", "")`` means proved; otherwise the
-    answer (``sat``/``unknown``) and a model or Z3's reason."""
+def _query(goal: Term) -> tuple[str, str, list[tuple[str, Term, str]]]:
+    """Ask Z3 whether ``goal`` is valid: ``"unsat"`` means proved; otherwise the answer
+    (``sat``/``unknown``) and a model or Z3's reason.  Also the parts of the goal Z3
+    could not read, which were left out of the query."""
     from holpy.prover import z3wrapper
     z3 = z3wrapper.z3
     s = z3.Solver()
     if TIMEOUT_MS is not None:
         s.set("timeout", TIMEOUT_MS)
-    s = z3wrapper.solve_core(s, goal)
+    dropped: list[tuple[str, Term, str]] = []
+    s = z3wrapper.solve_core(s, goal, dropped=dropped)
     res = str(s.check())
     if res == "sat":
-        return res, str(s.model())
+        return res, str(s.model()), dropped
     if res == "unknown":
-        return res, s.reason_unknown()
-    return res, ""
+        return res, s.reason_unknown(), dropped
+    return res, "", dropped
 
 
 @register_resolver("z3", oracle=True)
@@ -62,15 +64,21 @@ def _resolve_z3(c, st: ast.Assert, claim: Term, cited: list[ProofTerm],
     used = list(cited or facts)
     goal = Implies(*([f.prop for f in used] + [claim]))
     try:
-        res, detail = _query(goal)
+        res, detail, dropped = _query(goal)
     except Exception as err:  # z3 raised on the query itself
         raise PyProofError(f"{where}: by(z3) could not pose `{ast.unparse(st.test)}` to Z3: "
                            f"{type(err).__name__} {err}") from None
     if res != "unsat":
-        what = {"sat": "Z3 found a counterexample", "unknown": "Z3 gave up"}[res]
         shown = "\n".join(f"    - {f.prop}" for f in used) or "    (none)"
+        left = "".join(f"\n  left out ({role} Z3 cannot read): {u}: {err}"
+                       for role, u, err in dropped)
+        if any(role == "conclusion" for role, _, _ in dropped):
+            what = "Z3 cannot read the claim"
+        else:
+            what = {"sat": "Z3 found a counterexample: ",
+                    "unknown": "Z3 gave up: "}[res] + detail
         raise PyProofError(f"{where}: by(z3) did not prove `{ast.unparse(st.test)}`: "
-                           f"{what}: {detail}\n  facts given to Z3:\n{shown}")
+                           f"{what}{left}\n  facts given to Z3:\n{shown}")
     return ProofTerm("z3", args=claim, prevs=used)
 
 

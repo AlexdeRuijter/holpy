@@ -42,6 +42,13 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Fixed
 
+- **Z3 no longer drops a goal it cannot read without saying so** (#32).
+  `z3wrapper.solve` raises `Z3Exception` naming the term when the conclusion cannot be
+  translated (unless the hypotheses alone are contradictory), instead of returning a
+  silent `False`. Hypotheses that cannot be translated are still left out (sound) and
+  are now listed through the new `dropped` argument of `solve`/`solve_core`, in the `z3`
+  macro's failure message and in `by(z3)` errors. `paraverifier` no longer reports a
+  subgoal as verified when Z3 is not installed; it raises.
 - **A stored `z3` line is no longer accepted unchecked when Z3 is missing.** The `z3`
   macro printed "Warning: Z3 is not installed" and returned the claim as a theorem; it
   now raises `Z3Exception`. (`z3wrapper.check_z3 = False` still skips the check on
