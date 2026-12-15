@@ -173,7 +173,7 @@ nat	le_1_2	ok		¬(n = 0) ⟶ 1 ≤ n	16		0.00
 nat	less_eq_exist	ok		m ≤ n ⟷ (∃p. n = m + p)	350		0.18	
 nat	less_exist	ok		m < n ⟷ (∃d. n = m + Suc d)	418		0.30	
 nat	less_lesseq	gaps		m < n ⟷ m ≤ n ∧ ¬(m = n)	47	z3	0.02	
-nat	less_lesseqI	noproof		m ≤ n ⟶ ¬(m = n) ⟶ m < n	0		0.00	
+nat	less_lesseqI	ok		m ≤ n ⟶ ¬(m = n) ⟶ m < n	117		0.05	
 nat	le_0	ok		0 ≤ n	36		0.01	
 nat	less_0	ok		0 < Suc n	9		0.00	
 nat	less_eq_refl	ok		n ≤ n	23		0.01	
@@ -670,7 +670,7 @@ real	real_ge_mul	noproof		x ≥ 0 ⟶ y ≥ 0 ⟶ x * y ≥ 0	0		0.00
 real	real_ge_divide	noproof		x ≥ 0 ⟶ y > 0 ⟶ x / y ≥ 0	0		0.00	
 real	real_gt_add	noproof		x > 0 ⟶ y > 0 ⟶ x + y > 0	0		0.00	
 real	real_gt_mul	noproof		x > 0 ⟶ y > 0 ⟶ x * y > 0	0		0.00	
-real	real_lt_neq	noproof		x < y ⟶ ¬(x = y)	0		0.00	
+real	real_lt_neq	ok		x < y ⟶ ¬(x = y)	20		0.01	
 real	real_gt_neq	noproof		x > y ⟶ ¬(x = y)	0		0.00	
 real	real_gt_to_neq	noproof		x > 0 ⟶ ¬(x = 0)	0		0.00	
 real	real_lt_le	ok		x < y ⟷ x ≤ y ∧ ¬(x = y)	86		0.03	
@@ -749,7 +749,7 @@ real	real_abs_mul	ok		abs (x * y) = abs x * abs y	23	z3	0.05
 real	real_min_max	ok		min x y = -(max (-x) (-y))	4	z3	0.01	
 real	real_max_min	ok		max x y = -(min (-x) (-y))	4	z3	0.05	
 real	real_le_max	ok		z ≤ max x y ⟷ z ≤ x ∨ z ≤ y	105		0.03	
-real	real_le_min	ok		z ≤ min x y ⟷ z ≤ x ∧ z ≤ y	4	z3	0.03	
+real	real_le_min	ok		z ≤ min x y ⟷ z ≤ x ∧ z ≤ y	99		0.04	
 real	real_lt_min	ok		z < min x y ⟷ z < x ∧ z < y	4	z3	0.06	
 real	real_min_le	ok		min x y ≤ z ⟷ x ≤ z ∨ y ≤ z	109		0.04	
 real	real_max_lt	ok		max x y < z ⟷ x < z ∧ y < z	4	z3	0.01	
@@ -760,7 +760,7 @@ real	real_max_eq_left	ok		x > y ⟶ max x y = x	34		0.01
 real	real_pow_le	ok		0 ≤ x ⟶ 0 ≤ x ^ n	44	z3	0.02	
 real	real_pow_lt	ok		0 < x ⟶ 0 < x ^ n	44	z3	0.02	
 real	real_abs_pow	fail	TypeInferenceException	abs (x ^ n) = abs x ^ n	0		0.00	Unable to unify real with nat => ?'_t1
-real	real_le_lmul	ok		0 ≤ x ⟶ y ≤ z ⟶ x * y ≤ x * z	5	z3	0.02	
+real	real_le_lmul	ok		0 ≤ x ⟶ y ≤ z ⟶ x * y ≤ x * z	79		0.03	
 real	real_lt_lmul:	ok		0 < x ⟶ y < z ⟶ x * y < x * z	5	z3	0.02	
 real	real_inverse_divide	ok		real_inverse x = 1 / x	23		0.00	
 real	real_mul_linv_uniq	ok		x * y = 1 ⟶ real_inverse y = x	3	z3	0.02	
@@ -3342,9 +3342,9 @@ lcm	lcm_eq_mult	ok		lcm m n = m * n ⟷ m = 0 ∨ n = 0 ∨ coprime m n	301		0.1
 lcm	max_le_lcm_eq	ok		max m n ≤ lcm m n ⟷ m = 0 ⟷ n = 0	172		0.06	
 lcm	max_le_lcm	ok		m = 0 ⟷ n = 0 ⟶ max m n ≤ lcm m n	6		0.00	
 limits	has_limit_D1	ok		has_limit f x ⟶ 0 < e ⟶ (∃N. ∀n. N ≤ n ⟶ abs (f n - x) < e)	9		0.01	
-limits	has_limit_D2	gaps		has_limit f x ⟶ 0 < e ⟶ (∃n. abs (f n - x) < e)	48		0.02	
-limits	has_limit_unique	gaps		has_limit f x ⟶ has_limit f y ⟶ x = y	15		0.01	
-limits	has_limit_add	gaps		has_limit f x ⟶ has_limit g y ⟶ has_limit (λn. f n + g n) (x + y)	56		0.01	
+limits	has_limit_D2	ok		has_limit f x ⟶ 0 < e ⟶ (∃n. abs (f n - x) < e)	50		0.02	
+limits	has_limit_unique	ok		has_limit f x ⟶ has_limit f y ⟶ x = y	5887		2.81	
+limits	has_limit_add	ok		has_limit f x ⟶ has_limit g y ⟶ has_limit (λn. f n + g n) (x + y)	7575		2.73	
 sat	encode_conj	noproof		(l ⟷ r1 ∧ r2) ⟷ (¬l ∨ r1) ∧ (¬l ∨ r2) ∧ (¬r1 ∨ ¬r2 ∨ l)	0		0.00	
 sat	encode_disj	noproof		(l ⟷ r1 ∨ r2) ⟷ (¬l ∨ r1 ∨ r2) ∧ (¬r1 ∨ l) ∧ (¬r2 ∨ l)	0		0.00	
 sat	encode_imp	noproof		(l ⟷ (r1 ⟶ r2)) ⟷ (¬l ∨ ¬r1 ∨ r2) ∧ (r1 ∨ l) ∧ (¬r2 ∨ l)	0		0.00	
