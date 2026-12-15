@@ -47,7 +47,8 @@
         },
         {
             "name": "The",
-            "ty": "def.ax",
+            "prop": "The P = Some P",
+            "ty": "def",
             "type": "('a ⇒ bool) ⇒ 'a"
         },
         {
@@ -258,8 +259,132 @@
         },
         {
             "name": "the_equality",
+            "num_gaps": 0,
+            "proof": [
+                {
+                    "args": "(The::('a ⇒ bool) ⇒ 'a)",
+                    "id": "0",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ (The::('a ⇒ bool) ⇒ 'a) = The"
+                },
+                {
+                    "args": "eta_conversion, {'a: 'a, 'b: bool, f: P}",
+                    "id": "1",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ (λx. P x) = P"
+                },
+                {
+                    "args": "",
+                    "id": "2",
+                    "prevs": [
+                        "0",
+                        "1"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ (THE x. P x) = (The P)"
+                },
+                {
+                    "args": "The_def",
+                    "id": "3",
+                    "prevs": [],
+                    "rule": "theorem",
+                    "th": "⊢ (The (?P::?'a ⇒ bool)) = (Some ?P)"
+                },
+                {
+                    "args": "{'a: 'a, P: P}",
+                    "id": "4",
+                    "prevs": [
+                        "3"
+                    ],
+                    "rule": "substitution",
+                    "th": "⊢ (The P) = (Some P)"
+                },
+                {
+                    "args": "",
+                    "id": "5",
+                    "prevs": [
+                        "2",
+                        "4"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ (THE x. P x) = (Some P)"
+                },
+                {
+                    "args": "∀x. P x ⟶ x = a",
+                    "id": "6",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "∀x. P x ⟶ x = a ⊢ ∀x. P x ⟶ x = a"
+                },
+                {
+                    "args": "Some P",
+                    "id": "7",
+                    "prevs": [
+                        "6"
+                    ],
+                    "rule": "forall_elim",
+                    "th": "∀x. P x ⟶ x = a ⊢ P (Some P) ⟶ (Some P) = a"
+                },
+                {
+                    "args": "P a",
+                    "id": "8",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "P a ⊢ P a"
+                },
+                {
+                    "args": "some_AX",
+                    "id": "9",
+                    "prevs": [
+                        "8"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "P a ⊢ P (Some P)"
+                },
+                {
+                    "args": "",
+                    "id": "10",
+                    "prevs": [
+                        "7",
+                        "9"
+                    ],
+                    "rule": "implies_elim",
+                    "th": "∀x. P x ⟶ x = a, P a ⊢ (Some P) = a"
+                },
+                {
+                    "args": "",
+                    "id": "11",
+                    "prevs": [
+                        "5",
+                        "10"
+                    ],
+                    "rule": "transitive",
+                    "th": "∀x. P x ⟶ x = a, P a ⊢ (THE x. P x) = a"
+                },
+                {
+                    "args": "∀x. P x ⟶ x = a",
+                    "id": "12",
+                    "prevs": [
+                        "11"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "P a ⊢ (∀x. P x ⟶ x = a) ⟶ (THE x. P x) = a"
+                },
+                {
+                    "args": "P a",
+                    "id": "13",
+                    "prevs": [
+                        "12"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ P a ⟶ (∀x. P x ⟶ x = a) ⟶ (THE x. P x) = a"
+                }
+            ],
             "prop": "P a ⟶ (∀x. P x ⟶ x = a) ⟶ (THE x. P x) = a",
-            "ty": "thm.ax",
+            "steps": [],
+            "ty": "thm",
             "vars": {
                 "P": "'a ⇒ bool",
                 "a": "'a"

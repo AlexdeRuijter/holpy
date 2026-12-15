@@ -75,16 +75,80 @@
             }
         },
         {
+            "attributes": [],
+            "name": "sup_conj",
+            "prop": "¬(s = ∅) ∧ (∃b. ∀x. x ∈ s ⟶ x ≤ b) ⟶ (∀x. x ∈ s ⟶ x ≤ sup s) ∧ (∀b. (∀x. x ∈ s ⟶ x ≤ b) ⟶ sup s ≤ b)",
+            "ty": "thm",
+            "vars": {
+                "s": "real set"
+            }
+        },
+        {
             "attributes": [
                 "hint_backward",
                 "hint_backward1"
             ],
             "name": "sup",
+            "num_gaps": 0,
+            "proof": [
+                {
+                    "args": "¬(s = ∅)",
+                    "id": "0",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "¬(s = ∅) ⊢ ¬(s = ∅)"
+                },
+                {
+                    "args": "∃b. ∀x. x ∈ s ⟶ x ≤ b",
+                    "id": "1",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "∃b. ∀x. x ∈ s ⟶ x ≤ b ⊢ ∃b. ∀x. x ∈ s ⟶ x ≤ b"
+                },
+                {
+                    "args": "conjI",
+                    "id": "2",
+                    "prevs": [
+                        "0",
+                        "1"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬(s = ∅), ∃b. ∀x. x ∈ s ⟶ x ≤ b ⊢ ¬(s = ∅) ∧ (∃b. ∀x. x ∈ s ⟶ x ≤ b)"
+                },
+                {
+                    "args": "sup_conj",
+                    "id": "3",
+                    "prevs": [
+                        "2"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬(s = ∅), ∃b. ∀x. x ∈ s ⟶ x ≤ b ⊢ (∀x. x ∈ s ⟶ x ≤ sup s) ∧ (∀b. (∀x. x ∈ s ⟶ x ≤ b) ⟶ sup s ≤ b)"
+                },
+                {
+                    "args": "∃b. ∀x. x ∈ s ⟶ x ≤ b",
+                    "id": "4",
+                    "prevs": [
+                        "3"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(s = ∅) ⊢ (∃b. ∀x. x ∈ s ⟶ x ≤ b) ⟶ (∀x. x ∈ s ⟶ x ≤ sup s) ∧ (∀b. (∀x. x ∈ s ⟶ x ≤ b) ⟶ sup s ≤ b)"
+                },
+                {
+                    "args": "¬(s = ∅)",
+                    "id": "5",
+                    "prevs": [
+                        "4"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ ¬(s = ∅) ⟶ (∃b. ∀x. x ∈ s ⟶ x ≤ b) ⟶ (∀x. x ∈ s ⟶ x ≤ sup s) ∧ (∀b. (∀x. x ∈ s ⟶ x ≤ b) ⟶ sup s ≤ b)"
+                }
+            ],
             "prop": [
                 "¬(s = ∅) ",
                 "⟶ (∃b. ∀x. x ∈ s ⟶ x ≤ b) ",
                 "   ⟶ (∀x. x ∈ s ⟶ x ≤ sup s) ∧ (∀b. (∀x. x ∈ s ⟶ x ≤ b) ⟶ sup s ≤ b)"
             ],
+            "steps": [],
             "ty": "thm",
             "vars": {
                 "s": "real set"
@@ -1805,16 +1869,89 @@
             }
         },
         {
+            "attributes": [],
+            "name": "inf_conj",
+            "prop": "¬(s = ∅) ∧ (∃b. ∀x. x ∈ s ⟶ b ≤ x) ⟶ (∀x. x ∈ s ⟶ inf s ≤ x) ∧ (∀b. (∀x. x ∈ s ⟶ b ≤ x) ⟶ b ≤ inf s)",
+            "ty": "thm",
+            "vars": {
+                "s": "real set"
+            }
+        },
+        {
             "attributes": [
                 "hint_backward",
                 "hint_backward1"
             ],
             "name": "inf",
+            "num_gaps": 0,
+            "proof": [
+                {
+                    "args": "¬(s = ∅)",
+                    "id": "0",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "¬(s = ∅) ⊢ ¬(s = ∅)"
+                },
+                {
+                    "args": "∃b. ∀x. x ∈ s ⟶ b ≤ x",
+                    "id": "1",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "∃b. ∀x. x ∈ s ⟶ b ≤ x ⊢ ∃b. ∀x. x ∈ s ⟶ b ≤ x"
+                },
+                {
+                    "args": "conjI",
+                    "id": "2",
+                    "prevs": [
+                        "0",
+                        "1"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬(s = ∅), ∃b. ∀x. x ∈ s ⟶ b ≤ x ⊢ ¬(s = ∅) ∧ (∃b. ∀x. x ∈ s ⟶ b ≤ x)"
+                },
+                {
+                    "args": "inf_conj",
+                    "id": "3",
+                    "prevs": [
+                        "2"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬(s = ∅), ∃b. ∀x. x ∈ s ⟶ b ≤ x ⊢ (∀x. x ∈ s ⟶ inf s ≤ x) ∧ (∀b. (∀x. x ∈ s ⟶ b ≤ x) ⟶ b ≤ inf s)"
+                },
+                {
+                    "args": "∃b. ∀x. x ∈ s ⟶ b ≤ x",
+                    "id": "4",
+                    "prevs": [
+                        "3"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(s = ∅) ⊢ (∃b. ∀x. x ∈ s ⟶ b ≤ x) ⟶ (∀x. x ∈ s ⟶ inf s ≤ x) ∧ (∀b. (∀x. x ∈ s ⟶ b ≤ x) ⟶ b ≤ inf s)"
+                },
+                {
+                    "args": "¬(s = ∅)",
+                    "id": "5",
+                    "prevs": [
+                        "4"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ ¬(s = ∅) ⟶ (∃b. ∀x. x ∈ s ⟶ b ≤ x) ⟶ (∀x. x ∈ s ⟶ inf s ≤ x) ∧ (∀b. (∀x. x ∈ s ⟶ b ≤ x) ⟶ b ≤ inf s)"
+                }
+            ],
             "prop": [
                 "¬(s = ∅) ",
                 "⟶ (∃b. ∀x. x ∈ s ⟶ b ≤ x) ",
                 "   ⟶ (∀x. x ∈ s ⟶ inf s ≤ x) ∧ (∀b. (∀x. x ∈ s ⟶ b ≤ x) ⟶ b ≤ inf s)"
             ],
+            "steps": [],
+            "ty": "thm",
+            "vars": {
+                "s": "real set"
+            }
+        },
+        {
+            "attributes": [],
+            "name": "inf_finite_lemma_conj",
+            "prop": "finite s ∧ ¬(s = ∅) ⟶ (∃b. b ∈ s ∧ (∀x. x ∈ s ⟶ b ≤ x))",
             "ty": "thm",
             "vars": {
                 "s": "real set"
@@ -1826,7 +1963,71 @@
                 "hint_backward1"
             ],
             "name": "inf_finite_lemma",
+            "num_gaps": 0,
+            "proof": [
+                {
+                    "args": "finite s",
+                    "id": "0",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "finite s ⊢ finite s"
+                },
+                {
+                    "args": "¬(s = ∅)",
+                    "id": "1",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "¬(s = ∅) ⊢ ¬(s = ∅)"
+                },
+                {
+                    "args": "conjI",
+                    "id": "2",
+                    "prevs": [
+                        "0",
+                        "1"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "finite s, ¬(s = ∅) ⊢ finite s ∧ ¬(s = ∅)"
+                },
+                {
+                    "args": "inf_finite_lemma_conj",
+                    "id": "3",
+                    "prevs": [
+                        "2"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "finite s, ¬(s = ∅) ⊢ ∃b. b ∈ s ∧ (∀x. x ∈ s ⟶ b ≤ x)"
+                },
+                {
+                    "args": "¬(s = ∅)",
+                    "id": "4",
+                    "prevs": [
+                        "3"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "finite s ⊢ ¬(s = ∅) ⟶ (∃b. b ∈ s ∧ (∀x. x ∈ s ⟶ b ≤ x))"
+                },
+                {
+                    "args": "finite s",
+                    "id": "5",
+                    "prevs": [
+                        "4"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ finite s ⟶ ¬(s = ∅) ⟶ (∃b. b ∈ s ∧ (∀x. x ∈ s ⟶ b ≤ x))"
+                }
+            ],
             "prop": "finite s ⟶ ¬(s = ∅) ⟶ (∃b. b ∈ s ∧ (∀x. x ∈ s ⟶ b ≤ x))",
+            "steps": [],
+            "ty": "thm",
+            "vars": {
+                "s": "real set"
+            }
+        },
+        {
+            "attributes": [],
+            "name": "inf_finite_conj",
+            "prop": "finite s ∧ ¬(s = ∅) ⟶ inf s ∈ s ∧ (∀x. x ∈ s ⟶ inf s ≤ x)",
             "ty": "thm",
             "vars": {
                 "s": "real set"
@@ -1838,7 +2039,62 @@
                 "hint_backward1"
             ],
             "name": "inf_finite",
+            "num_gaps": 0,
+            "proof": [
+                {
+                    "args": "finite s",
+                    "id": "0",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "finite s ⊢ finite s"
+                },
+                {
+                    "args": "¬(s = ∅)",
+                    "id": "1",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "¬(s = ∅) ⊢ ¬(s = ∅)"
+                },
+                {
+                    "args": "conjI",
+                    "id": "2",
+                    "prevs": [
+                        "0",
+                        "1"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "finite s, ¬(s = ∅) ⊢ finite s ∧ ¬(s = ∅)"
+                },
+                {
+                    "args": "inf_finite_conj",
+                    "id": "3",
+                    "prevs": [
+                        "2"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "finite s, ¬(s = ∅) ⊢ inf s ∈ s ∧ (∀x. x ∈ s ⟶ inf s ≤ x)"
+                },
+                {
+                    "args": "¬(s = ∅)",
+                    "id": "4",
+                    "prevs": [
+                        "3"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "finite s ⊢ ¬(s = ∅) ⟶ inf s ∈ s ∧ (∀x. x ∈ s ⟶ inf s ≤ x)"
+                },
+                {
+                    "args": "finite s",
+                    "id": "5",
+                    "prevs": [
+                        "4"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ finite s ⟶ ¬(s = ∅) ⟶ inf s ∈ s ∧ (∀x. x ∈ s ⟶ inf s ≤ x)"
+                }
+            ],
             "prop": "finite s ⟶ ¬(s = ∅) ⟶ inf s ∈ s ∧ (∀x. x ∈ s ⟶ inf s ≤ x)",
+            "steps": [],
             "ty": "thm",
             "vars": {
                 "s": "real set"
@@ -3885,13 +4141,90 @@
             }
         },
         {
+            "attributes": [],
+            "name": "has_inf_approach_conj",
+            "prop": "has_inf s l ∧ l < c ⟶ (∃x. x ∈ s ∧ x < c)",
+            "ty": "thm",
+            "vars": {
+                "c": "real",
+                "l": "real",
+                "s": "real set"
+            }
+        },
+        {
             "attributes": [
                 "hint_backward",
                 "hint_backward1",
                 "hint_forward"
             ],
             "name": "has_inf_approach",
+            "num_gaps": 0,
+            "proof": [
+                {
+                    "args": "has_inf s l",
+                    "id": "0",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "has_inf s l ⊢ has_inf s l"
+                },
+                {
+                    "args": "l < c",
+                    "id": "1",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "l < c ⊢ l < c"
+                },
+                {
+                    "args": "conjI",
+                    "id": "2",
+                    "prevs": [
+                        "0",
+                        "1"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "has_inf s l, l < c ⊢ has_inf s l ∧ l < c"
+                },
+                {
+                    "args": "has_inf_approach_conj",
+                    "id": "3",
+                    "prevs": [
+                        "2"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "has_inf s l, l < c ⊢ ∃x. x ∈ s ∧ x < c"
+                },
+                {
+                    "args": "l < c",
+                    "id": "4",
+                    "prevs": [
+                        "3"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "has_inf s l ⊢ l < c ⟶ (∃x. x ∈ s ∧ x < c)"
+                },
+                {
+                    "args": "has_inf s l",
+                    "id": "5",
+                    "prevs": [
+                        "4"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ has_inf s l ⟶ l < c ⟶ (∃x. x ∈ s ∧ x < c)"
+                }
+            ],
             "prop": "has_inf s l ⟶ l < c ⟶ (∃x. x ∈ s ∧ x < c)",
+            "steps": [],
+            "ty": "thm",
+            "vars": {
+                "c": "real",
+                "l": "real",
+                "s": "real set"
+            }
+        },
+        {
+            "attributes": [],
+            "name": "has_sup_approach_conj",
+            "prop": "has_sup s l ∧ c < l ⟶ (∃x. x ∈ s ∧ c < x)",
             "ty": "thm",
             "vars": {
                 "c": "real",
@@ -3905,7 +4238,62 @@
                 "hint_backward1"
             ],
             "name": "has_sup_approach",
+            "num_gaps": 0,
+            "proof": [
+                {
+                    "args": "has_sup s l",
+                    "id": "0",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "has_sup s l ⊢ has_sup s l"
+                },
+                {
+                    "args": "c < l",
+                    "id": "1",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "c < l ⊢ c < l"
+                },
+                {
+                    "args": "conjI",
+                    "id": "2",
+                    "prevs": [
+                        "0",
+                        "1"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "has_sup s l, c < l ⊢ has_sup s l ∧ c < l"
+                },
+                {
+                    "args": "has_sup_approach_conj",
+                    "id": "3",
+                    "prevs": [
+                        "2"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "has_sup s l, c < l ⊢ ∃x. x ∈ s ∧ c < x"
+                },
+                {
+                    "args": "c < l",
+                    "id": "4",
+                    "prevs": [
+                        "3"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "has_sup s l ⊢ c < l ⟶ (∃x. x ∈ s ∧ c < x)"
+                },
+                {
+                    "args": "has_sup s l",
+                    "id": "5",
+                    "prevs": [
+                        "4"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ has_sup s l ⟶ c < l ⟶ (∃x. x ∈ s ∧ c < x)"
+                }
+            ],
             "prop": "has_sup s l ⟶ c < l ⟶ (∃x. x ∈ s ∧ c < x)",
+            "steps": [],
             "ty": "thm",
             "vars": {
                 "c": "real",

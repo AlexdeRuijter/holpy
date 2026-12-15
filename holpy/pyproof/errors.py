@@ -55,6 +55,8 @@ class CompiledTheorem:
         Names of oracle resolvers used; empty when the kernel checks everything.
     auto_steps : list of (line, solver)
         The solver that closed each ``by(auto)`` step.
+    oracle_steps : list of (line, oracle)
+        Each step an oracle decided (``by(z3)``), with its source line.
     uses : list of str
         Premises the search discharged, and with which fact or side-condition lemma.
     """
@@ -69,6 +71,7 @@ class CompiledTheorem:
     cites: list[str] = field(default_factory=list)
     rests_on: list[str] = field(default_factory=list)
     auto_steps: list[tuple[int, str]] = field(default_factory=list)  # (line, solver) of by(auto)
+    oracle_steps: list[tuple[int, str]] = field(default_factory=list)  # (line, oracle)
 
     @property
     def is_axiom(self) -> bool:
@@ -85,7 +88,7 @@ class CompiledTheorem:
         """What this result rests on, grouped by source: its own gaps and the library
         statements it cites (see :mod:`holpy.pyproof.trust`)."""
         from holpy.pyproof.trust import groups_of
-        return groups_of(self.gaps, self.assumptions())
+        return groups_of(self.gaps, self.assumptions(), self.oracle_steps)
 
     @property
     def status(self) -> str:

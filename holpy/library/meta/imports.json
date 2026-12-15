@@ -1,132 +1,108 @@
 {
-  "_about": "Library theorems stored without a proof, and the outside system they are taken from. Key: theory.theorem. 'name' is the theorem's name there and stays empty unless the library's own naming or comments establish it; 'file' is the source file the library's description points to. Read by holpy.pyproof.imports; not trusted code.",
-  "realset.sup": {
+  "_about": "Library theorems stored without a proof, and the outside system they are taken from. Key: theory.theorem. 'name' is the theorem's name there: the HolPy statement is that theorem as the source states it, up to notation and the order of its variables. 'file' is the source file the library's description points to. Read by holpy.pyproof.imports; not trusted code.",
+  "realset.sup_conj": {
     "source": "hol_light",
-    "name": "",
+    "name": "SUP",
     "file": "sets.ml"
   },
-  "realset.inf": {
+  "realset.inf_conj": {
     "source": "hol_light",
-    "name": "",
+    "name": "INF",
     "file": "sets.ml"
   },
-  "realset.inf_finite_lemma": {
+  "realset.inf_finite_lemma_conj": {
     "source": "hol_light",
-    "name": "",
+    "name": "INF_FINITE_LEMMA",
     "file": "sets.ml"
   },
-  "realset.inf_finite": {
+  "realset.inf_finite_conj": {
     "source": "hol_light",
-    "name": "",
+    "name": "INF_FINITE",
     "file": "sets.ml"
   },
   "realset.has_sup_sup": {
     "source": "hol_light",
-    "name": "",
+    "name": "HAS_SUP_SUP",
     "file": "sets.ml"
   },
   "realset.sup_exists": {
     "source": "hol_light",
-    "name": "",
+    "name": "SUP_EXISTS",
     "file": "sets.ml"
   },
-  "realset.has_inf_approach": {
+  "realset.has_inf_approach_conj": {
     "source": "hol_light",
-    "name": "",
+    "name": "HAS_INF_APPROACH",
     "file": "sets.ml"
   },
-  "realset.has_sup_approach": {
+  "realset.has_sup_approach_conj": {
     "source": "hol_light",
-    "name": "",
+    "name": "HAS_SUP_APPROACH",
     "file": "sets.ml"
   },
   "realset.has_sup": {
     "source": "hol_light",
-    "name": "",
+    "name": "HAS_SUP",
     "file": "sets.ml"
   },
   "real.real_arch_simple": {
     "source": "hol_light",
-    "name": ""
+    "name": "REAL_ARCH_SIMPLE"
   },
   "real.real_add_assoc": {
     "source": "hol_light",
-    "name": ""
+    "name": "REAL_ADD_ASSOC"
   },
   "real.real_add_comm": {
     "source": "hol_light",
-    "name": ""
+    "name": "REAL_ADD_SYM"
   },
   "real.real_add_lid": {
     "source": "hol_light",
-    "name": ""
+    "name": "REAL_ADD_LID"
   },
   "real.real_add_linv": {
     "source": "hol_light",
-    "name": ""
+    "name": "REAL_ADD_LINV"
   },
   "real.real_mult_assoc": {
     "source": "hol_light",
-    "name": ""
+    "name": "REAL_MUL_ASSOC"
   },
   "real.real_mult_comm": {
     "source": "hol_light",
-    "name": ""
+    "name": "REAL_MUL_SYM"
   },
   "real.real_mul_lid": {
     "source": "hol_light",
-    "name": ""
+    "name": "REAL_MUL_LID"
   },
   "real.real_mul_linv": {
     "source": "hol_light",
-    "name": ""
+    "name": "REAL_MUL_LINV"
   },
   "real.real_add_ldistrib": {
     "source": "hol_light",
-    "name": ""
+    "name": "REAL_ADD_LDISTRIB"
   },
   "real.real_inv_0": {
     "source": "hol_light",
-    "name": ""
+    "name": "REAL_INV_0"
   },
   "real.real_le_refl": {
     "source": "hol_light",
-    "name": ""
+    "name": "REAL_LE_REFL"
   },
   "real.real_le_antisym": {
     "source": "hol_light",
-    "name": ""
+    "name": "REAL_LE_ANTISYM"
   },
-  "real.real_le_trans": {
+  "real.real_le_trans_conj": {
     "source": "hol_light",
-    "name": ""
+    "name": "REAL_LE_TRANS"
   },
   "real.real_le_total": {
     "source": "hol_light",
-    "name": ""
-  },
-  "real.real_le_ladd_imp": {
-    "source": "hol_light",
-    "name": ""
-  },
-  "real.real_le_mul": {
-    "source": "hol_light",
-    "name": ""
-  },
-  "real.real_of_nat_le": {
-    "source": "hol_light",
-    "name": ""
-  },
-  "real.real_of_nat_lt": {
-    "source": "hol_light",
-    "name": ""
-  },
-  "real.real_of_nat_add": {
-    "source": "hol_light",
-    "name": ""
-  },
-  "real.real_of_nat_mul": {
-    "source": "hol_light",
-    "name": ""
+    "name": "REAL_LE_TOTAL"
   }
 }

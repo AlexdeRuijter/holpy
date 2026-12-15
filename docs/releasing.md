@@ -5,6 +5,12 @@ tests on Python 3.10–3.13, build of sdist and wheel, a clean-install smoke tes
 upload to PyPI. The tag must equal `v` + the `version` in `pyproject.toml`, otherwise
 the build job fails before anything is published.
 
+The release also needs the external checkers to pass (`.github/workflows/external-checkers.yml`,
+also run in CI): today HOL Light re-proves every certified import
+(`scripts/external_checkers/hol_light.sh`, pinned in `holpy/certificates/runner.py`) and the
+committed certificate files must equal a fresh run. A statement that does not reproduce
+blocks publishing. To add a checker, add a script next to that one and a matrix entry.
+
 ## One-time setup
 
 1. On pypi.org, log in and go to *Your projects → Publishing* (for a name that does not

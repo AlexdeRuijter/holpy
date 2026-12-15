@@ -354,7 +354,8 @@ def _report_of(mod: CompiledModule) -> ModuleReport:
         return reach("rests_on", name, seen)
 
     own = {i.name: groups_of(i.result.gaps, [Inherited(**a) for a in (i.full or {}).get(
-        "assumptions", [])]) for i in mod.items if isinstance(i.result, CompiledTheorem)}
+        "assumptions", [])], i.result.oracle_steps)
+           for i in mod.items if isinstance(i.result, CompiledTheorem)}
     rows = []
     for i in mod.items:
         if isinstance(i.result, CompiledTheorem):
