@@ -9,7 +9,7 @@ remain in the git history of the repository and of upstream HolPy.
 
 ## Status and limits
 
-holpy 0.1.0 is an alpha release and its public API may change before 1.0. Not
+holpy 0.2.0 is an alpha release and its public API may change before 1.0. Not
 every bundled theorem has a proof that replays: on `main` at `880edb89` (measured 2026-11-13), 2,047
 of 3,763 library theorems replay in the kernel, 81 check but contain `sorry`,
 1,587 have no stored proof at all, and 48 fail to replay. Some proof steps are
@@ -23,7 +23,7 @@ section for the list and for the remaining known failures.
 pip install holpy
 ```
 
-holpy 0.1.0 is an alpha release. It supports Python 3.10 to 3.13. The package
+holpy 0.2.0 is an alpha release. It supports Python 3.10 to 3.13. The package
 bundles its theory library, so no extra data download is needed. `z3-solver` is
 a core dependency.
 
@@ -52,6 +52,35 @@ Output:
 
 The bundled theories live in `holpy/library`; the next section explains where
 holpy looks for yours.
+
+## Proofs in plain Python
+
+`holpy.logic.pyproof` (new in 0.2.0) reads a proof written as a Python function
+and compiles it to an ordinary HolPy proof, which the kernel checks. The
+function is parsed with `ast` and never executed, so it must live in a file:
+
+```python
+from holpy.logic.pyproof import L, by, given, show, theorem
+
+@theorem(theory="logic_base")
+def resolution_left(A: bool, B: bool):
+    given(A | B, ~A)
+    show(B)
+    if A:
+        assert B, by(L.negE_gen)
+    if B:
+        assert B
+    assert B, by(L.disjE)
+
+print(resolution_left.check())   # |- A | B --> ~A --> B
+```
+
+`report(module)` lists each theorem of a module as proved, conditional,
+unproved or axiom, with every `sorry`, axiom, import from another prover and
+oracle it rests on, and `python -m holpy.logic.pyproof check <module>` exits
+non-zero when a proof fails or has a gap. The tutorial
+[`docs/tutorial/pyproof.ipynb`](docs/tutorial/pyproof.ipynb) walks through the
+language, and the docstring of `holpy.logic.pyproof` holds its syntax table.
 
 ## Your own theories
 
@@ -156,7 +185,7 @@ replay.
 
 ## Experimental
 
-`holpy.integral` (symbolic integration) is experimental in 0.1.0. Some of its
+`holpy.integral` (symbolic integration) is experimental in 0.2.0. Some of its
 tests are marked as expected failures, and its API may change.
 
 ## Development
