@@ -571,6 +571,10 @@ def _resolve_auto(c: _Compiler, st: ast.Assert, claim: Term, cited: list[ProofTe
     the report. With no cited facts, the facts sharing a name with the claim are tried
     first, then all facts in scope."""
     errors: list[str] = []
+    got = c.from_false(claim, cited or facts)  # ex falso: a False fact proves any claim
+    if got is not None:
+        c.auto_steps.append((st.lineno, "false"))
+        return got
     got = _try_solvers(c, st, claim, cited, facts, errors)
     if got is None and claim.is_disj():  # one level: any disjunct a solver closes
         for k, side in enumerate((claim.arg1, claim.arg)):

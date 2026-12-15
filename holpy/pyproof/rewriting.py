@@ -14,7 +14,7 @@ from collections.abc import Iterator
 
 from holpy.kernel.proofterm import ProofTerm
 from holpy.kernel.term import Inst, Term
-from holpy.logic import conv, matcher
+from holpy.logic import conv, logic, matcher
 from holpy.pyproof.discharge import DEPTH
 from holpy.pyproof.errors import PyProofError
 from holpy.pyproof.registries import RESOLVERS
@@ -155,10 +155,53 @@ class _Rewriting:
                                f"{', '.join(n for n, _ in eqs)} gives {link.rhs}, not {rhs}")
         return link
 
+    def from_false(self, claim: Term, facts: list[ProofTerm]) -> ProofTerm | None:
+        """``claim`` from a fact ``False`` among ``facts`` (ex falso), else None."""
+        for f in facts:
+            if f.prop.is_const("false"):
+                return f if claim.is_const("false") else \
+                    logic.apply_theorem("falseE", f, concl=claim)
+        return None
+
+    def rewrite_facts(self, claim: Term, cited: list[ProofTerm],
+                      eqs: list[tuple[str, ProofTerm]]) -> ProofTerm | None:
+        """``claim`` from a cited fact rewritten with the equations: the rewritten fact is
+        the claim, or it is ``False`` and the claim follows from it. None if neither."""
+        for f in cited:
+            try:
+                link = self.rewrite_with(f.prop, None, eqs, "", "")
+            except PyProofError:
+                continue
+            new = beta_pt(link.equal_elim(f))
+            if new.prop == claim:
+                return new
+            got = self.from_false(claim, [new])
+            if got is not None:
+                return got
+        return None
+
     def close_rewritten(self, st: ast.Assert, claim: Term, facts: list[ProofTerm],
                         eq_args: list[ast.expr], rest: list[ast.expr], where: str
                         ) -> ProofTerm:
-        """``by(eq1, ..., r)``: rewrite the claim with the equations, close with ``r``."""
+        """``by(eq1, ..., r)``: rewrite the claim with the equations, close with ``r``.
+
+        If that fails, the equations rewrite each cited fact instead; a fact that becomes the
+        claim, or ``False``, closes the step."""
+        try:
+            return self._close_rewritten(st, claim, facts, eq_args, rest, where)
+        except PyProofError:
+            cited = [self.names[a.id] for a in rest  # type: ignore[attr-defined]
+                     if isinstance(a, ast.Name) and a.id in self.names]  # type: ignore[attr-defined]
+            if cited and len(cited) == len(rest):
+                eqs = [self.reason_pt(st, e, where) for e in eq_args]
+                got = self.rewrite_facts(claim, cited, eqs)
+                if got is not None:
+                    return got
+            raise
+
+    def _close_rewritten(self, st: ast.Assert, claim: Term, facts: list[ProofTerm],
+                         eq_args: list[ast.expr], rest: list[ast.expr], where: str
+                         ) -> ProofTerm:
         eqs = [self.reason_pt(st, e, where) for e in eq_args]
         link = self.rewrite_with(claim, None, eqs, where, "rewriting the claim")
         new = link.prop.arg

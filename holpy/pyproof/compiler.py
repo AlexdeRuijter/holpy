@@ -682,6 +682,10 @@ class _Compiler(_Terms, _Discharge, _Rewriting, _Matching):
             for f in facts:
                 if f.prop == claim:
                     return f
+            got = self.from_false(claim, facts)  # ex falso: False in scope proves any claim
+            if got is not None:
+                self.uses.append(f"{claim} from False in scope")
+                return got
             via, tried = self.intro(claim, facts)
             if via is not None:
                 return via
