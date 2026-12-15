@@ -113,7 +113,7 @@ def report(module: types.ModuleType | dict[str, Any]) -> ModuleReport:
             t.__name__, ct.status, line,
             gaps=[f"line {g.lineno}: {g.kind}" for g in ct.gaps], cites=list(ct.cites),
             oracles=sorted(ct.oracles), auto=[f"line {n}: {sv}" for n, sv in ct.auto_steps],
-            groups=groups_of(ct.gaps, ())))
+            groups=groups_of(ct.gaps, (), ct.oracle_steps)))
 
     def roots(name: str, seen: set[str]) -> list[str]:
         ct = cts.get(name)
