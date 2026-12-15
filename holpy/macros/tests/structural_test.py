@@ -48,6 +48,19 @@ class StructuralTest(unittest.TestCase):
         self.check("exI_list", ["∃x. x ≤ (n::nat)", "n"], ["n ≤ (n::nat)"],
                    "∃x. x ≤ (n::nat)", {"n": "nat"})
 
+    def testForallElimList(self):
+        basic.load_theory("nat")
+        self.check("forall_elim_list", ["(1::nat)", "(2::nat)"], ["∀x::nat. ∀y. x + y = y + x"],
+                   "(1::nat) + 2 = 2 + 1", {})
+        # A lambda instance is beta-normalised, as forall_elim_gen does.
+        self.check("forall_elim_list", ["λx::nat. x + 1"], ["∀f::nat ⇒ nat. f 0 = f 0"],
+                   "(0::nat) + 1 = 0 + 1", {})
+        with context.fresh_context():
+            fact = ProofTerm.sorry(Thm(parser.parse_term("∀x::nat. x = x")))
+            with self.assertRaises(StructuralException):
+                ProofTerm("forall_elim_list", [parser.parse_term("(1::nat)"),
+                                               parser.parse_term("(2::nat)")], [fact])
+
     def testConj(self):
         basic.load_theory("logic")
         vars = {"A": "bool", "B": "bool", "C": "bool"}

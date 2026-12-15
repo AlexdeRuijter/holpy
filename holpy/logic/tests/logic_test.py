@@ -153,6 +153,15 @@ class LogicTest(unittest.TestCase):
             failed=Exception
         )
 
+    def testRewriteFactWithPrevSym(self):
+        # The equality a = b rewrites b to a in the second fact.
+        context.set_context('nat', vars={'a': 'nat', 'b': 'nat', 'c': 'nat'})
+        macro = theory.global_macros['rewrite_fact_with_prev_sym']
+        eq, fact = parser.parse_term("a = b"), parser.parse_term("b + c = c")
+        pt = macro.get_proof_term(None, [ProofTerm.assume(eq), ProofTerm.assume(fact)])
+        self.assertEqual(pt.prop, parser.parse_term("a + c = c"))
+        self.assertEqual(theory.check_proof(pt.export()).prop, pt.prop)
+
     def testIntro(self):
         basic.load_theory('logic_base')
         macro = logic.intros_macro()

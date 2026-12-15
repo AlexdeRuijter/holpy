@@ -585,11 +585,12 @@ class rewrite_goal_with_prev_macro(Macro):
 class rewrite_fact_with_prev_macro(Macro):
     """This macro is provided with two input theorems. The first input
     theorem is an equality, which is used to rewrite the second input
-    theorem.
+    theorem. If sym is set, the equality is used from right to left.
 
     """
-    def __init__(self):
+    def __init__(self, *, sym=False):
         self.level = 1
+        self.sym = sym
         self.sig = None
         self.limit = None
 
@@ -610,7 +611,7 @@ class rewrite_fact_with_prev_macro(Macro):
             eq_pt = eq_pt.forall_elim(new_var)
 
         # Check rewriting using eq_pt has an effect
-        cv1 = top_sweep_conv(rewr_conv(eq_pt))
+        cv1 = top_sweep_conv(rewr_conv(eq_pt, sym=self.sym))
         assert not cv1.eval(pt.prop).is_reflexive(), "rewrite_fact_with_prev"
 
         cv = then_conv(cv1, beta_norm_conv())
@@ -943,6 +944,7 @@ theory.global_macros.update({
     "rewrite_fact": rewrite_fact_macro(),
     "rewrite_fact_sym": rewrite_fact_macro(sym=True),
     "rewrite_fact_with_prev": rewrite_fact_with_prev_macro(),
+    "rewrite_fact_with_prev_sym": rewrite_fact_with_prev_macro(sym=True),
     "forall_elim_gen": forall_elim_gen_macro(),
     "trivial": trivial_macro(),
 })
