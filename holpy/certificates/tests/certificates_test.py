@@ -209,6 +209,25 @@ class ManifestTest(unittest.TestCase):
                          ["real.real_le_refl: record changed"])
 
 
+class ReportTest(unittest.TestCase):
+    """A pyproof report says per library import whether its certificate still holds."""
+
+    def test_library_import_is_reported_as_verified(self):
+        from holpy.logic.pyproof import compile_module
+        from holpy.logic.tests import pyproof_fixture_imports as fx
+        cm = compile_module(fx)
+        from holpy.logic.pyproof import trust
+        groups = cm.report["sup_vector"].groups
+        entry = next(e for e in groups["import:hol_light"] if e["name"] == "has_sup_sup")
+        self.assertEqual((entry["verified"], entry["certificate"], entry["ref"]),
+                         (True, "verified", "HAS_SUP_SUP"))
+        self.assertEqual(trust.describe(groups),
+                         ["import:hol_light: has_sup_sup = HAS_SUP_SUP [verified] (realset)"])
+        # a step imported inside a proof has no certificate yet and says so
+        step = cm.report["complete"].groups["import:hol_light"][0]
+        self.assertIs(step["verified"], False)
+
+
 @unittest.skipUnless(runner.hol_light_dir(), "needs HOLLIGHT_DIR (a built HOL Light checkout)")
 class HolLightTest(unittest.TestCase):
     def test_run(self):
