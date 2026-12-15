@@ -123,6 +123,36 @@ class LogicTest(unittest.TestCase):
             res="!B. !C. A Sub B --> B Sub C --> A Sub C"
         )
 
+    def testApplyTheoremBetaFact(self):
+        # A fact that equals the premise only up to beta (gap 4).
+        run_macro(
+            self, 'logic_base', 'apply_theorem',
+            vars={'P': "'a => bool", 'a': "'a"},
+            assms=["(%x. P x) a"],
+            args="exI",
+            res="?a1. P a1"
+        )
+
+    def testApplyTheoremBetaFactWithInst(self):
+        run_macro(
+            self, 'logic_base', 'apply_theorem_for',
+            vars={'P': "'a => bool", 'a': "'a"},
+            assms=["(%x. P x) a"],
+            args="exI, {P: %x. P x, a: a}",
+            res="?x. P x"
+        )
+
+    def testApplyTheoremMismatch(self):
+        # A user instantiation that contradicts the fact is refused by both
+        # eval and get_proof_term, instead of building a wrong result.
+        run_macro(
+            self, 'logic_base', 'apply_theorem_for',
+            vars={'A': 'bool', 'B': 'bool', 'C': 'bool'},
+            assms=["A & B"],
+            args="conjD1, {A: C}",
+            failed=Exception
+        )
+
     def testIntro(self):
         basic.load_theory('logic_base')
         macro = logic.intros_macro()

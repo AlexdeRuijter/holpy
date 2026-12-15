@@ -287,6 +287,55 @@ class intros_macro(Macro):
                 pt = pt.implies_intr(intro.prop)
         return pt
 
+def _match_theorem(name, inst, facts):
+    """Match the first premises of theorem `name` against `facts`.
+
+    Shared by `apply_theorem_macro.eval` and `get_proof_term`, so that the
+    two cannot disagree on the instantiation.
+
+    Parameters
+    ----------
+    name : str
+        Name of the theorem in the current theory.
+    inst : Inst
+        Instantiation given by the user; it is extended, not replaced.
+    facts : list of Term
+        Propositions of the given facts, matched against the first
+        ``len(facts)`` premises of the theorem.
+
+    Returns
+    -------
+    th : Thm
+        The theorem as stored.
+    inst : Inst
+        The full instantiation of type and schematic variables.
+    svars : list of Term
+        Schematic variables of the theorem, before instantiation.
+
+    """
+    th = theory.get_theorem(name)
+    As, _ = th.prop.strip_implies()
+    assert len(facts) <= len(As), "apply_theorem: too many prevs."
+
+    # First attempt to match type variables
+    svars = th.prop.get_svars()
+    for v in svars:
+        if v.name in inst:
+            v.T.match_incr(inst[v.name].get_type(), inst.tyinst)
+
+    inst = matcher.first_order_match_list(As[:len(facts)], facts, inst)
+
+    # Check that all type variables are instantiated
+    for stvar in th.prop.get_stvars():
+        assert stvar.name in inst.tyinst, "apply_theorem: unmatched type variable %s" % stvar
+    return th, inst, svars
+
+def _premise_mismatch(name, premise, fact):
+    """Return an error message unless `fact` equals `premise` up to beta."""
+    if fact == premise or fact.beta_norm() == premise.beta_norm():
+        return None
+    return "apply_theorem %s: fact %s does not match premise %s" % (name, fact, premise)
+
 class apply_theorem_macro(Macro):
     """Apply existing theorem in the theory to a list of current
     results in the proof.
@@ -298,6 +347,10 @@ class apply_theorem_macro(Macro):
     If with_inst is not set, the signature is th_name, where th_name
     is the name of the theorem.
 
+    A given fact needs to equal the instantiated premise only up to beta
+    conversion: when the theorem is a higher-order pattern its instance is
+    beta-normalised, and the fact is beta-normalised to match.
+
     """
     def __init__(self, *, with_inst=False):
         self.level = 1
@@ -306,35 +359,17 @@ class apply_theorem_macro(Macro):
         self.limit = None
 
     def eval(self, args, prevs):
-        if self.with_inst:
-            name, inst = args
-        else:
-            name = args
-            inst = Inst()
-        th = theory.get_theorem(name)
-        As, C = th.prop.strip_implies()
-
-        assert len(prevs) <= len(As), "apply_theorem: too many prevs."
-
-        # First attempt to match type variables
-        svars = th.prop.get_svars()
-        for v in svars:
-            if v.name in inst:
-                v.T.match_incr(inst[v.name].get_type(), inst.tyinst)
-
-        pats = As[:len(prevs)]
-        ts = [prev_th.prop for prev_th in prevs]
-        inst = matcher.first_order_match_list(pats, ts, inst)
-
-        # Check that all type variables are instantiated
-        for stvar in th.prop.get_stvars():
-            assert stvar.name in inst.tyinst, "apply_theorem: unmatched type variable %s" % stvar
+        name, inst = args if self.with_inst else (args, Inst())
+        th, inst, svars = _match_theorem(name, inst, [prev.prop for prev in prevs])
 
         # If theorem is a first-order pattern, there is no need for beta_norm.
         if matcher.is_fo_pattern(th.prop):
             As, C = th.prop.subst(inst).strip_implies()
         else:
             As, C = th.prop.subst_norm(inst).strip_implies()
+        for A, prev in zip(As, prevs):
+            msg = _premise_mismatch(name, A, prev.prop)
+            assert msg is None, msg
         new_prop = Implies(*(As[len(prevs):] + [C]))
 
         th = Thm(new_prop, th.hyps, *(prev.hyps for prev in prevs))
@@ -346,37 +381,29 @@ class apply_theorem_macro(Macro):
         return th
 
     def get_proof_term(self, args, pts):
-        if self.with_inst:
-            name, inst = args
-        else:
-            name = args
-            inst = Inst()
-        th = theory.get_theorem(name)
-        As, C = th.prop.strip_implies()
-
-        assert len(pts) <= len(As), "apply_theorem: too many prevs."
-
-        # First attempt to match type variables
-        svars = th.prop.get_svars()
-        for v in svars:
-            if v.name in inst:
-                v.T.match_incr(inst[v.name].get_type(), inst.tyinst)
-
-        pats = As[:len(pts)]
-        ts = [pt.prop for pt in pts]
-        inst = matcher.first_order_match_list(pats, ts, inst)
+        name, inst = args if self.with_inst else (args, Inst())
+        th, inst, svars = _match_theorem(name, inst, [pt.prop for pt in pts])
 
         pt = ProofTerm.theorem(name)
         pt = pt.subst_type(inst.tyinst).substitution(inst)
 
-        # Apply beta_norm when theorem is a first-order pattern.
+        # Apply beta_norm when theorem is not a first-order pattern.
         if not matcher.is_fo_pattern(th.prop):
             pt = pt.on_prop(beta_norm_conv())
-        pt = pt.implies_elim(*pts)
 
-        # Check that all type variables are instantiated
-        for stvar in th.prop.get_stvars():
-            assert stvar.name in inst.tyinst, "apply_theorem: unmatched type variable %s" % stvar
+        # implies_elim needs exact equality, so bring each fact that equals
+        # its premise only up to beta into beta-normal form first.
+        As, _ = pt.prop.strip_implies()
+        facts = []
+        for A, fact in zip(As, pts):
+            msg = _premise_mismatch(name, A, fact.prop)
+            assert msg is None, msg
+            if fact.prop != A:
+                fact = fact.on_prop(beta_norm_conv())
+                assert fact.prop == A, \
+                    "apply_theorem %s: premise %s is not in beta-normal form" % (name, A)
+            facts.append(fact)
+        pt = pt.implies_elim(*facts)
 
         remain_svars = [t.subst_type(inst.tyinst) for t in svars if t.name not in inst]
         for v in reversed(remain_svars):
