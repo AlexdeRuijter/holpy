@@ -8,6 +8,14 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- **Propositional solver `taut` in `by(auto)`, and `by(auto, L.a, L.b)`**
+  (`holpy.pyproof.taut`). A classical tableau over the facts in scope: iff, negation,
+  case splits on disjunctions, implications and iffs, and ground equations substituted
+  into literals, bounded at 256 branches. It builds kernel proofs from `logic_base` rules,
+  so it is not trusted. `by(auto, L.a, L.b)` adds instances of the lemmas, found by
+  matching their atoms against the claim and the facts (bounded), and names them in
+  `uses`. `¬(A ⟶ B) ⟷ A ∧ ¬B` and `x ≤ y ⟷ x < y ∨ x = y` (with `L.real_lt_le`,
+  `L.real_le_refl`) are now one line each.
 - **`by(z3, facts...)` in pyproof** (`holpy.pyproof.z3_resolver`). Before, naming
   `by(z3)` always raised "not implemented". The step asks Z3 (10 s limit) and stores one
   `z3` line. It is an oracle: never used by `by(auto)`, listed in
@@ -42,6 +50,13 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Fixed
 
+- **Z3 no longer drops a goal it cannot read without saying so** (#32).
+  `z3wrapper.solve` raises `Z3Exception` naming the term when the conclusion cannot be
+  translated (unless the hypotheses alone are contradictory), instead of returning a
+  silent `False`. Hypotheses that cannot be translated are still left out (sound) and
+  are now listed through the new `dropped` argument of `solve`/`solve_core`, in the `z3`
+  macro's failure message and in `by(z3)` errors. `paraverifier` no longer reports a
+  subgoal as verified when Z3 is not installed; it raises.
 - **A stored `z3` line is no longer accepted unchecked when Z3 is missing.** The `z3`
   macro printed "Warning: Z3 is not installed" and returned the claim as a theorem; it
   now raises `Z3Exception`. (`z3wrapper.check_z3 = False` still skips the check on
