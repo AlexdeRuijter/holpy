@@ -1,0 +1,97 @@
+{
+  "_about": "Statements that fix what a mapped constant means (the 'obligations' of hol_light_map.json): HolPy axioms and definitions that must hold in HOL Light under the map. Same fields as imports.json. They are not imports: HolPy does not take them from HOL Light, it checks its own reading against them.",
+  "logic_base.the_equality": {
+    "name": "",
+    "bridge": "derived",
+    "tactic": "MESON_TAC[]"
+  },
+  "realset.sup_def": {
+    "name": "sup",
+    "bridge": "exact"
+  },
+  "realset.inf_def": {
+    "name": "inf",
+    "bridge": "exact"
+  },
+  "realset.has_sup_def": {
+    "name": "has_sup",
+    "bridge": "exact"
+  },
+  "realset.has_inf_def": {
+    "name": "has_inf",
+    "bridge": "exact"
+  },
+  "real.real_less_def": {
+    "name": "real_lt",
+    "bridge": "exact"
+  },
+  "set.finite_empty": {
+    "name": "FINITE_EMPTY",
+    "bridge": "exact"
+  },
+  "set.finite_insert": {
+    "name": "FINITE_INSERT",
+    "bridge": "derived",
+    "tactic": "MESON_TAC[FINITE_INSERT]"
+  },
+  "logic_base.conjI": {
+    "name": "",
+    "bridge": "derived",
+    "tactic": "MESON_TAC[]"
+  },
+  "logic_base.conjD1": {
+    "name": "",
+    "bridge": "derived",
+    "tactic": "MESON_TAC[]"
+  },
+  "logic_base.conjD2": {
+    "name": "",
+    "bridge": "derived",
+    "tactic": "MESON_TAC[]"
+  },
+  "logic_base.disjI1": {
+    "name": "",
+    "bridge": "derived",
+    "tactic": "MESON_TAC[]"
+  },
+  "logic_base.disjI2": {
+    "name": "",
+    "bridge": "derived",
+    "tactic": "MESON_TAC[]"
+  },
+  "logic_base.disjE": {
+    "name": "",
+    "bridge": "derived",
+    "tactic": "MESON_TAC[]"
+  },
+  "logic_base.negI": {
+    "name": "",
+    "bridge": "derived",
+    "tactic": "MESON_TAC[]"
+  },
+  "logic_base.negE": {
+    "name": "",
+    "bridge": "derived",
+    "tactic": "MESON_TAC[]"
+  },
+  "logic_base.trueI": {
+    "name": "",
+    "bridge": "derived",
+    "tactic": "MESON_TAC[]"
+  },
+  "logic_base.falseE": {
+    "name": "",
+    "bridge": "derived",
+    "tactic": "MESON_TAC[]"
+  },
+  "logic_base.exI": {
+    "name": "",
+    "bridge": "derived",
+    "tactic": "MESON_TAC[]"
+  },
+  "logic_base.exE": {
+    "name": "",
+    "bridge": "derived",
+    "tactic": "MESON_TAC[]"
+  }
+}

@@ -1,0 +1,960 @@
+{
+ "logic_base.conjD1": {
+  "bridge": "derived",
+  "file": "",
+  "hash_format": "holpy-sexp-1",
+  "name": "",
+  "obligations": [
+   "logic_base.conjD1",
+   "logic_base.conjD2",
+   "logic_base.conjI"
+  ],
+  "result": "proved",
+  "script_sha256": "d117e3974840064ddd04b5c404e496427c8aab6e12bc6d934751014a573386c0",
+  "source": "hol_light",
+  "statement_sha256": "45fa4cbe3dd700d5b2dca6c86ec8302de3561e88dffb0e2461b89104b8291cb2",
+  "target_sha256": "1cc39aae729b155bb1f0f9458167b4ef0e99533bfc04b95cb312cc5af112bb22",
+  "tool": {
+   "axioms_sha256": "b1df8bc4d3f3e696cbeee1baa9d308ab962e25269f00fd4770d368fea69841f6",
+   "commit": "18bf208633d206f69a63d7691630ed5ade0626fb",
+   "name": "hol_light",
+   "ocaml": "4.14.1"
+  }
+ },
+ "logic_base.conjD2": {
+  "bridge": "derived",
+  "file": "",
+  "hash_format": "holpy-sexp-1",
+  "name": "",
+  "obligations": [
+   "logic_base.conjD1",
+   "logic_base.conjD2",
+   "logic_base.conjI"
+  ],
+  "result": "proved",
+  "script_sha256": "a9587f5e4d9b7a8ae7ead4e4ef30372775d00bf85923b06732fc09b2a81f8603",
+  "source": "hol_light",
+  "statement_sha256": "b5d9b5f65d40b3b11ad166969e735db3d7fa5e5af7c1c860925cef9639c42d84",
+  "target_sha256": "f735a0d774429546341bd4683dc310f13890344547ac70edf4fc744602873b1a",
+  "tool": {
+   "axioms_sha256": "b1df8bc4d3f3e696cbeee1baa9d308ab962e25269f00fd4770d368fea69841f6",
+   "commit": "18bf208633d206f69a63d7691630ed5ade0626fb",
+   "name": "hol_light",
+   "ocaml": "4.14.1"
+  }
+ },
+ "logic_base.conjI": {
+  "bridge": "derived",
+  "file": "",
+  "hash_format": "holpy-sexp-1",
+  "name": "",
+  "obligations": [
+   "logic_base.conjD1",
+   "logic_base.conjD2",
+   "logic_base.conjI"
+  ],
+  "result": "proved",
+  "script_sha256": "92359f19e56be62d2b5f73129f4458a9b370f6b6848e0b84378a5bc3d55fca92",
+  "source": "hol_light",
+  "statement_sha256": "1a636d26c0c1cd7f7df2e8aae32cff41837fffa3676a2296925b792348660b48",
+  "target_sha256": "6b64a2bfeb8cf5eaa1884ac37f099d659d2d899926a972838b0b6ab1f0b47e35",
+  "tool": {
+   "axioms_sha256": "b1df8bc4d3f3e696cbeee1baa9d308ab962e25269f00fd4770d368fea69841f6",
+   "commit": "18bf208633d206f69a63d7691630ed5ade0626fb",
+   "name": "hol_light",
+   "ocaml": "4.14.1"
+  }
+ },
+ "logic_base.disjE": {
+  "bridge": "derived",
+  "file": "",
+  "hash_format": "holpy-sexp-1",
+  "name": "",
+  "obligations": [
+   "logic_base.disjE",
+   "logic_base.disjI1",
+   "logic_base.disjI2"
+  ],
+  "result": "proved",
+  "script_sha256": "21bbff4d66114f5c188d439689f73f57860d52902815e977fc2b29add7ba1c0a",
+  "source": "hol_light",
+  "statement_sha256": "08d922196da15be54a312882b09e7fe14533405c545ae929263003c9761d1628",
+  "target_sha256": "85c03440aaf34e255f0a83bca2b9235ea280f0c3d222c5ae92fa9acbb229c584",
+  "tool": {
+   "axioms_sha256": "b1df8bc4d3f3e696cbeee1baa9d308ab962e25269f00fd4770d368fea69841f6",
+   "commit": "18bf208633d206f69a63d7691630ed5ade0626fb",
+   "name": "hol_light",
+   "ocaml": "4.14.1"
+  }
+ },
+ "logic_base.disjI1": {
+  "bridge": "derived",
+  "file": "",
+  "hash_format": "holpy-sexp-1",
+  "name": "",
+  "obligations": [
+   "logic_base.disjE",
+   "logic_base.disjI1",
+   "logic_base.disjI2"
+  ],
+  "result": "proved",
+  "script_sha256": "cd5a920da7da2f5e402a0a7ef40eab48692d99181c589844a3e005044a6c999f",
+  "source": "hol_light",
+  "statement_sha256": "8c111b31c572dcc4e4dc6d83436aef3f138ca0b60960ea0586966a13b651b3e4",
+  "target_sha256": "c2613a3e0c35c8e1ff30b780f439b70eaed9f78882058db3158eecb80c20d18a",
+  "tool": {
+   "axioms_sha256": "b1df8bc4d3f3e696cbeee1baa9d308ab962e25269f00fd4770d368fea69841f6",
+   "commit": "18bf208633d206f69a63d7691630ed5ade0626fb",
+   "name": "hol_light",
+   "ocaml": "4.14.1"
+  }
+ },
+ "logic_base.disjI2": {
+  "bridge": "derived",
+  "file": "",
+  "hash_format": "holpy-sexp-1",
+  "name": "",
+  "obligations": [
+   "logic_base.disjE",
+   "logic_base.disjI1",
+   "logic_base.disjI2"
+  ],
+  "result": "proved",
+  "script_sha256": "981f2864a7ca7a5599b0879409bbf24569176ea6720642ff6620e2a460d8e464",
+  "source": "hol_light",
+  "statement_sha256": "77e380018128cbd69db5a16b6ad91b0f758a3738fbbd38f559f070d441ee83e2",
+  "target_sha256": "790f7d7f8317e9c9f13d9c46caea6c8a512006a1b14812f7b15d598ddaceb568",
+  "tool": {
+   "axioms_sha256": "b1df8bc4d3f3e696cbeee1baa9d308ab962e25269f00fd4770d368fea69841f6",
+   "commit": "18bf208633d206f69a63d7691630ed5ade0626fb",
+   "name": "hol_light",
+   "ocaml": "4.14.1"
+  }
+ },
+ "logic_base.exE": {
+  "bridge": "derived",
+  "file": "",
+  "hash_format": "holpy-sexp-1",
+  "name": "",
+  "obligations": [
+   "logic_base.exE",
+   "logic_base.exI"
+  ],
+  "result": "proved",
+  "script_sha256": "18d01efaf62afb909edffa5429237841cd302ddd53c5529f803af05f974bdbfc",
+  "source": "hol_light",
+  "statement_sha256": "192eaf983171b0713b5595379f52aba7ae68b89c8b462eab8de17d6f9cdb5da7",
+  "target_sha256": "33ee8f0ae2cf28e7a0b8bd7b17984a4a32a8d020d4188874319f9b2556415347",
+  "tool": {
+   "axioms_sha256": "b1df8bc4d3f3e696cbeee1baa9d308ab962e25269f00fd4770d368fea69841f6",
+   "commit": "18bf208633d206f69a63d7691630ed5ade0626fb",
+   "name": "hol_light",
+   "ocaml": "4.14.1"
+  }
+ },
+ "logic_base.exI": {
+  "bridge": "derived",
+  "file": "",
+  "hash_format": "holpy-sexp-1",
+  "name": "",
+  "obligations": [
+   "logic_base.exE",
+   "logic_base.exI"
+  ],
+  "result": "proved",
+  "script_sha256": "c67a7af12aa399af5bd413ed8f2f23a6eb59abb70a4e9757d31ebf5023780d4d",
+  "source": "hol_light",
+  "statement_sha256": "92ed5c2ce4a323e6c46d4512d2945ed8a11cef45181f095f8015ae5216c34656",
+  "target_sha256": "e3ddee68da754c32315f4b88e0c45f0c579d4c9fbcfb5d8800df51ca366f8033",
+  "tool": {
+   "axioms_sha256": "b1df8bc4d3f3e696cbeee1baa9d308ab962e25269f00fd4770d368fea69841f6",
+   "commit": "18bf208633d206f69a63d7691630ed5ade0626fb",
+   "name": "hol_light",
+   "ocaml": "4.14.1"
+  }
+ },
+ "logic_base.falseE": {
+  "bridge": "derived",
+  "file": "",
+  "hash_format": "holpy-sexp-1",
+  "name": "",
+  "obligations": [
+   "logic_base.falseE"
+  ],
+  "result": "proved",
+  "script_sha256": "4ad4016ac6563c592aba143ca87f7d9159e10738c35c0fc0e815c8eaa16b07cb",
+  "source": "hol_light",
+  "statement_sha256": "0469c797e69daadf0e3a9a57392bd61fc57ba6baf9a0819de6776ff03f948fb6",
+  "target_sha256": "3828e393f4e67ee46fecea1a0735f0972acebed57f228968ee9364a308025e39",
+  "tool": {
+   "axioms_sha256": "b1df8bc4d3f3e696cbeee1baa9d308ab962e25269f00fd4770d368fea69841f6",
+   "commit": "18bf208633d206f69a63d7691630ed5ade0626fb",
+   "name": "hol_light",
+   "ocaml": "4.14.1"
+  }
+ },
+ "logic_base.negE": {
+  "bridge": "derived",
+  "file": "",
+  "hash_format": "holpy-sexp-1",
+  "name": "",
+  "obligations": [
+   "logic_base.falseE",
+   "logic_base.negE",
+   "logic_base.negI"
+  ],
+  "result": "proved",
+  "script_sha256": "3ee110a2fd1fba116fcd00661f1fee0953f3f5a23822fe62a2acf7ae7c0b702c",
+  "source": "hol_light",
+  "statement_sha256": "2a960ab803f33ad66413fa5e92e87a463dd9993fcfed2d694669ded6146226df",
+  "target_sha256": "45b069d4f1251ecaa96c8e0a971949f758deea645e7e144f1bf25e5215a572c7",
+  "tool": {
+   "axioms_sha256": "b1df8bc4d3f3e696cbeee1baa9d308ab962e25269f00fd4770d368fea69841f6",
+   "commit": "18bf208633d206f69a63d7691630ed5ade0626fb",
+   "name": "hol_light",
+   "ocaml": "4.14.1"
+  }
+ },
+ "logic_base.negI": {
+  "bridge": "derived",
+  "file": "",
+  "hash_format": "holpy-sexp-1",
+  "name": "",
+  "obligations": [
+   "logic_base.falseE",
+   "logic_base.negE",
+   "logic_base.negI"
+  ],
+  "result": "proved",
+  "script_sha256": "bfec638a7679094421cd1550c18e9a86a24c4f3cd3c291f71cdb9f1916cf4f6e",
+  "source": "hol_light",
+  "statement_sha256": "2f701d42548b46fbd30fe9daf45b2ea549d08ee510d8079f0b9f1fdc311c17f9",
+  "target_sha256": "18a321163bd21ee3cdae1af3691fab8d6da060d68152377ac4607e62b02c9e2b",
+  "tool": {
+   "axioms_sha256": "b1df8bc4d3f3e696cbeee1baa9d308ab962e25269f00fd4770d368fea69841f6",
+   "commit": "18bf208633d206f69a63d7691630ed5ade0626fb",
+   "name": "hol_light",
+   "ocaml": "4.14.1"
+  }
+ },
+ "logic_base.the_equality": {
+  "bridge": "derived",
+  "file": "",
+  "hash_format": "holpy-sexp-1",
+  "name": "",
+  "obligations": [
+   "logic_base.the_equality"
+  ],
+  "result": "proved",
+  "script_sha256": "6f428c87adb31a157e37f4731fd52ab836ba35c8977a88c5089cfa631ce2dd36",
+  "source": "hol_light",
+  "statement_sha256": "f5dfd68b71769434593f8d49e5d334570c5d7cec9da5a44a12d04f176ddf3670",
+  "target_sha256": "4ec1b409d32f462ead448bbe2f24c13d8d53ff501534c645847d0c75704e4ee3",
+  "tool": {
+   "axioms_sha256": "b1df8bc4d3f3e696cbeee1baa9d308ab962e25269f00fd4770d368fea69841f6",
+   "commit": "18bf208633d206f69a63d7691630ed5ade0626fb",
+   "name": "hol_light",
+   "ocaml": "4.14.1"
+  }
+ },
+ "logic_base.trueI": {
+  "bridge": "derived",
+  "file": "",
+  "hash_format": "holpy-sexp-1",
+  "name": "",
+  "obligations": [
+   "logic_base.trueI"
+  ],
+  "result": "proved",
+  "script_sha256": "9c56eac6a8d088be6117b5a19767bf9add97ddef08d83e7166f6cb381e07536a",
+  "source": "hol_light",
+  "statement_sha256": "f18b7db3d213b1a3699979affc1da576db2a868d145e5d6ff79c980499bba3f5",
+  "target_sha256": "08225111e528088ef5f4305c4f492d900e3ea5084002e4b81441fe4ca8deb915",
+  "tool": {
+   "axioms_sha256": "b1df8bc4d3f3e696cbeee1baa9d308ab962e25269f00fd4770d368fea69841f6",
+   "commit": "18bf208633d206f69a63d7691630ed5ade0626fb",
+   "name": "hol_light",
+   "ocaml": "4.14.1"
+  }
+ },
+ "real.real_add_assoc": {
+  "bridge": "exact",
+  "file": "",
+  "hash_format": "holpy-sexp-1",
+  "name": "REAL_ADD_ASSOC",
+  "obligations": [],
+  "result": "proved",
+  "script_sha256": "285bafb21978988a54b8a58d1cb70da858e5e18ba5ec24c01d673ac1c41efea2",
+  "source": "hol_light",
+  "statement_sha256": "4e1e5155a63db4d756a20ebbd5f47a83b1a0f79c5b3f3563c1c2f9a91ed70a12",
+  "target_sha256": "34b8c42a7746524c8d12292e34769aad9d8d4246f4e6e21d8b751a256c3c4c4c",
+  "tool": {
+   "axioms_sha256": "b1df8bc4d3f3e696cbeee1baa9d308ab962e25269f00fd4770d368fea69841f6",
+   "commit": "18bf208633d206f69a63d7691630ed5ade0626fb",
+   "name": "hol_light",
+   "ocaml": "4.14.1"
+  }
+ },
+ "real.real_add_comm": {
+  "bridge": "exact",
+  "file": "",
+  "hash_format": "holpy-sexp-1",
+  "name": "REAL_ADD_SYM",
+  "obligations": [],
+  "result": "proved",
+  "script_sha256": "4d0fae83da4c3198b1dd4475938954f3b2243f900f2d00dc5909b0578f858782",
+  "source": "hol_light",
+  "statement_sha256": "1ae448e68c518ff4d0f01b890995e7ce90e60425b1012aa8550b96ad849b9fa7",
+  "target_sha256": "a6e72decad8b335e730e57f69d8c31289dc514b538a95e32ff7575571fa8136f",
+  "tool": {
+   "axioms_sha256": "b1df8bc4d3f3e696cbeee1baa9d308ab962e25269f00fd4770d368fea69841f6",
+   "commit": "18bf208633d206f69a63d7691630ed5ade0626fb",
+   "name": "hol_light",
+   "ocaml": "4.14.1"
+  }
+ },
+ "real.real_add_ldistrib": {
+  "bridge": "exact",
+  "file": "",
+  "hash_format": "holpy-sexp-1",
+  "name": "REAL_ADD_LDISTRIB",
+  "obligations": [],
+  "result": "proved",
+  "script_sha256": "aa5ac00e55fcfca6b56ee760879c3ac711b53b2cbd15470192288e87318be73d",
+  "source": "hol_light",
+  "statement_sha256": "ea0e1fa5a7408d33b8632246942ac361b80b377f82e62c98d67171446cec566c",
+  "target_sha256": "e4aa5dfb1869b1090f574cf3a18f15e96893890cea776cfec28683af13921359",
+  "tool": {
+   "axioms_sha256": "b1df8bc4d3f3e696cbeee1baa9d308ab962e25269f00fd4770d368fea69841f6",
+   "commit": "18bf208633d206f69a63d7691630ed5ade0626fb",
+   "name": "hol_light",
+   "ocaml": "4.14.1"
+  }
+ },
+ "real.real_add_lid": {
+  "bridge": "exact",
+  "file": "",
+  "hash_format": "holpy-sexp-1",
+  "name": "REAL_ADD_LID",
+  "obligations": [],
+  "result": "proved",
+  "script_sha256": "333cc1b33e1505484dccb331a215a0d934602bccf0a7da8b167f4ba92162528c",
+  "source": "hol_light",
+  "statement_sha256": "503d5c26842b3730ef0f344e94782c12d3e4523f49edcede1b6532a0d223e19c",
+  "target_sha256": "7d38cff18c3fcdbe9535202a337782a24822a8b2ff5e71a241dd9158fb4d407a",
+  "tool": {
+   "axioms_sha256": "b1df8bc4d3f3e696cbeee1baa9d308ab962e25269f00fd4770d368fea69841f6",
+   "commit": "18bf208633d206f69a63d7691630ed5ade0626fb",
+   "name": "hol_light",
+   "ocaml": "4.14.1"
+  }
+ },
+ "real.real_add_linv": {
+  "bridge": "exact",
+  "file": "",
+  "hash_format": "holpy-sexp-1",
+  "name": "REAL_ADD_LINV",
+  "obligations": [],
+  "result": "proved",
+  "script_sha256": "9fe5fd9249f2871901f8c654ee2b08dcaa2996b8e538c0293b6c35e3544c4026",
+  "source": "hol_light",
+  "statement_sha256": "637d4f846e3b216cc560b1d656ee9b60c39d3ace9f965ba5f16048b0a7218d68",
+  "target_sha256": "9e03a029650eb0a226638c9cac6fb621e1948f5d4f47b472d910f944ee545d68",
+  "tool": {
+   "axioms_sha256": "b1df8bc4d3f3e696cbeee1baa9d308ab962e25269f00fd4770d368fea69841f6",
+   "commit": "18bf208633d206f69a63d7691630ed5ade0626fb",
+   "name": "hol_light",
+   "ocaml": "4.14.1"
+  }
+ },
+ "real.real_arch_simple": {
+  "bridge": "exact",
+  "file": "",
+  "hash_format": "holpy-sexp-1",
+  "name": "REAL_ARCH_SIMPLE",
+  "obligations": [
+   "logic_base.exE",
+   "logic_base.exI"
+  ],
+  "result": "proved",
+  "script_sha256": "238733ea69beca0bf552e7f6cdceab50a251c7b1d94663683783267c67cfbd0b",
+  "source": "hol_light",
+  "statement_sha256": "e3d95941deee8fa1b8257d96771f3da802fb248df5c2fb293edf38493f86af29",
+  "target_sha256": "132ebae962db69f97b157c3fc249e0aae4e4e151eb2bed7920e27218da8a3369",
+  "tool": {
+   "axioms_sha256": "b1df8bc4d3f3e696cbeee1baa9d308ab962e25269f00fd4770d368fea69841f6",
+   "commit": "18bf208633d206f69a63d7691630ed5ade0626fb",
+   "name": "hol_light",
+   "ocaml": "4.14.1"
+  }
+ },
+ "real.real_inv_0": {
+  "bridge": "exact",
+  "file": "",
+  "hash_format": "holpy-sexp-1",
+  "name": "REAL_INV_0",
+  "obligations": [],
+  "result": "proved",
+  "script_sha256": "b2086ef79028990c688c9eef035cb271905547b3562e849e95530f989aab0235",
+  "source": "hol_light",
+  "statement_sha256": "71e4ae88578c4e81e861ee635ec0b51ad4bc9906301b9ab76a60b703f3a3862d",
+  "target_sha256": "59bce9df6b8f2c70f834bba4795418623638e3ee9175be08a585f32d057c4b5d",
+  "tool": {
+   "axioms_sha256": "b1df8bc4d3f3e696cbeee1baa9d308ab962e25269f00fd4770d368fea69841f6",
+   "commit": "18bf208633d206f69a63d7691630ed5ade0626fb",
+   "name": "hol_light",
+   "ocaml": "4.14.1"
+  }
+ },
+ "real.real_le_antisym": {
+  "bridge": "exact",
+  "file": "",
+  "hash_format": "holpy-sexp-1",
+  "name": "REAL_LE_ANTISYM",
+  "obligations": [
+   "logic_base.conjD1",
+   "logic_base.conjD2",
+   "logic_base.conjI"
+  ],
+  "result": "proved",
+  "script_sha256": "a7b2ab9195a67787c2af1f05f69ce75be67fdfd82f9e9f6139a1361260b9c522",
+  "source": "hol_light",
+  "statement_sha256": "2445f1590757d039836672c4da1bf414b1aba8f372ffaaa1ff7aecc18f253280",
+  "target_sha256": "37164b1201053f2faab5bb3d5ba8387c0969bbe0af085625d7fba1924b00d57b",
+  "tool": {
+   "axioms_sha256": "b1df8bc4d3f3e696cbeee1baa9d308ab962e25269f00fd4770d368fea69841f6",
+   "commit": "18bf208633d206f69a63d7691630ed5ade0626fb",
+   "name": "hol_light",
+   "ocaml": "4.14.1"
+  }
+ },
+ "real.real_le_refl": {
+  "bridge": "exact",
+  "file": "",
+  "hash_format": "holpy-sexp-1",
+  "name": "REAL_LE_REFL",
+  "obligations": [],
+  "result": "proved",
+  "script_sha256": "8120a948a24720e6c2bd92cfdb4297ea7b1d27aa60a3576c56c585de7bca51fa",
+  "source": "hol_light",
+  "statement_sha256": "629e3ab8238240512c5a547049c9ba1c9b092fa4d0cb33a79d73534bb9506d4d",
+  "target_sha256": "ba90307b1e38a02c7ee64e3c74ab22a0984ac4bafa2b04f3fa8a760ab43029f0",
+  "tool": {
+   "axioms_sha256": "b1df8bc4d3f3e696cbeee1baa9d308ab962e25269f00fd4770d368fea69841f6",
+   "commit": "18bf208633d206f69a63d7691630ed5ade0626fb",
+   "name": "hol_light",
+   "ocaml": "4.14.1"
+  }
+ },
+ "real.real_le_total": {
+  "bridge": "exact",
+  "file": "",
+  "hash_format": "holpy-sexp-1",
+  "name": "REAL_LE_TOTAL",
+  "obligations": [
+   "logic_base.disjE",
+   "logic_base.disjI1",
+   "logic_base.disjI2"
+  ],
+  "result": "proved",
+  "script_sha256": "51e7b18e6f813a5e3d74e542c299ccf2b332035642807604ee94a14521b03bc5",
+  "source": "hol_light",
+  "statement_sha256": "4e5f4a51b1820f1cea8ff127ab761a1e86cccd2054d181251d4eea843526776d",
+  "target_sha256": "ff5116fb5d26af2708d919772080fa6f870b49c13981fd36b609b7c1af8a8d0d",
+  "tool": {
+   "axioms_sha256": "b1df8bc4d3f3e696cbeee1baa9d308ab962e25269f00fd4770d368fea69841f6",
+   "commit": "18bf208633d206f69a63d7691630ed5ade0626fb",
+   "name": "hol_light",
+   "ocaml": "4.14.1"
+  }
+ },
+ "real.real_le_trans": {
+  "bridge": "curried",
+  "file": "",
+  "hash_format": "holpy-sexp-1",
+  "name": "REAL_LE_TRANS",
+  "obligations": [],
+  "result": "proved",
+  "script_sha256": "0321a4cc6e12d239059a87d2e2c2ee5103c66a52ac3f86fd67b65de02083bcd8",
+  "source": "hol_light",
+  "statement_sha256": "cc4a6ac03254e6cc7151bf54fc2d777168b2f42903e1ca41d490ee4135e4a373",
+  "target_sha256": "aa1bcd42c2121bfa5410d41560772c1f3e9eb4b214f07ff04c4337f76ec292be",
+  "tool": {
+   "axioms_sha256": "b1df8bc4d3f3e696cbeee1baa9d308ab962e25269f00fd4770d368fea69841f6",
+   "commit": "18bf208633d206f69a63d7691630ed5ade0626fb",
+   "name": "hol_light",
+   "ocaml": "4.14.1"
+  }
+ },
+ "real.real_less_def": {
+  "bridge": "exact",
+  "file": "",
+  "hash_format": "holpy-sexp-1",
+  "name": "real_lt",
+  "obligations": [
+   "logic_base.negE",
+   "logic_base.negI",
+   "real.real_less_def"
+  ],
+  "result": "proved",
+  "script_sha256": "fd6d9da93728d6ed70ef407850b394004bac53c4475a3dd4000b3e5465184b01",
+  "source": "hol_light",
+  "statement_sha256": "a4a7d99154e8f0ee6c9d35d9357c31a13502229eb3820b828c0410490e212aca",
+  "target_sha256": "f5bb8af1e089e29cdc21560e3f3fd7a9a97df302a04ddfdd4af11611de1d5102",
+  "tool": {
+   "axioms_sha256": "b1df8bc4d3f3e696cbeee1baa9d308ab962e25269f00fd4770d368fea69841f6",
+   "commit": "18bf208633d206f69a63d7691630ed5ade0626fb",
+   "name": "hol_light",
+   "ocaml": "4.14.1"
+  }
+ },
+ "real.real_mul_lid": {
+  "bridge": "exact",
+  "file": "",
+  "hash_format": "holpy-sexp-1",
+  "name": "REAL_MUL_LID",
+  "obligations": [],
+  "result": "proved",
+  "script_sha256": "dd88e4898578d674b88e92f1cffa6ed496402366c6f30f37536105b7b54eaf9d",
+  "source": "hol_light",
+  "statement_sha256": "dcff5ff73d52f5a910d5937fe287fce063880b90e99783e6b20f5b611fca4ec9",
+  "target_sha256": "8110c088dffffb5a7a28da2bc32a70db09064aa8fb05fdf8679db3a6867b4534",
+  "tool": {
+   "axioms_sha256": "b1df8bc4d3f3e696cbeee1baa9d308ab962e25269f00fd4770d368fea69841f6",
+   "commit": "18bf208633d206f69a63d7691630ed5ade0626fb",
+   "name": "hol_light",
+   "ocaml": "4.14.1"
+  }
+ },
+ "real.real_mul_linv": {
+  "bridge": "exact",
+  "file": "",
+  "hash_format": "holpy-sexp-1",
+  "name": "REAL_MUL_LINV",
+  "obligations": [
+   "logic_base.negE",
+   "logic_base.negI"
+  ],
+  "result": "proved",
+  "script_sha256": "9e5504f8f04b28e50a6f344f69bd34a0f099b683f34618f9edac48550c183d71",
+  "source": "hol_light",
+  "statement_sha256": "445281141ce2502feca8bad315fa5433f77512d8986cfb68d7dab62736b137be",
+  "target_sha256": "2a9445a6c646db3feaf723635f58cc2f3d1ce9ec6a458b31e0b18f16298e1020",
+  "tool": {
+   "axioms_sha256": "b1df8bc4d3f3e696cbeee1baa9d308ab962e25269f00fd4770d368fea69841f6",
+   "commit": "18bf208633d206f69a63d7691630ed5ade0626fb",
+   "name": "hol_light",
+   "ocaml": "4.14.1"
+  }
+ },
+ "real.real_mult_assoc": {
+  "bridge": "exact",
+  "file": "",
+  "hash_format": "holpy-sexp-1",
+  "name": "REAL_MUL_ASSOC",
+  "obligations": [],
+  "result": "proved",
+  "script_sha256": "66f2c69dee0addc9f2b58a468e74ea921534b1a24553120012cf5675c06f6352",
+  "source": "hol_light",
+  "statement_sha256": "2e1ea587869b9cf570a34216b4bc537ba9cfb6f4dce46e931929093a43a20500",
+  "target_sha256": "407dde460f9c4b92891411a563061fbe811abb644c0dd01869b49033c5f47fc9",
+  "tool": {
+   "axioms_sha256": "b1df8bc4d3f3e696cbeee1baa9d308ab962e25269f00fd4770d368fea69841f6",
+   "commit": "18bf208633d206f69a63d7691630ed5ade0626fb",
+   "name": "hol_light",
+   "ocaml": "4.14.1"
+  }
+ },
+ "real.real_mult_comm": {
+  "bridge": "exact",
+  "file": "",
+  "hash_format": "holpy-sexp-1",
+  "name": "REAL_MUL_SYM",
+  "obligations": [],
+  "result": "proved",
+  "script_sha256": "2d7fdf7c5a441865c8b198f677a6581bee1717687083f1b6d9eae75a0e5c0d13",
+  "source": "hol_light",
+  "statement_sha256": "a4fa8feba221d6ed1a3ec09aa537e8e86b1358d215b038f3ceb2f3b28c2ace8e",
+  "target_sha256": "a85a1a3a8684403c1acffebd64f84a962410bb8c8dbe316e176cf87045255a1a",
+  "tool": {
+   "axioms_sha256": "b1df8bc4d3f3e696cbeee1baa9d308ab962e25269f00fd4770d368fea69841f6",
+   "commit": "18bf208633d206f69a63d7691630ed5ade0626fb",
+   "name": "hol_light",
+   "ocaml": "4.14.1"
+  }
+ },
+ "realset.has_inf_approach": {
+  "bridge": "curried",
+  "file": "sets.ml",
+  "hash_format": "holpy-sexp-1",
+  "name": "HAS_INF_APPROACH",
+  "obligations": [
+   "logic_base.conjD1",
+   "logic_base.conjD2",
+   "logic_base.conjI",
+   "logic_base.exE",
+   "logic_base.exI",
+   "real.real_less_def",
+   "realset.has_inf_def"
+  ],
+  "result": "proved",
+  "script_sha256": "38283b2b5c00e45817b12123309b7bb74fd8d548ca15b4c88d39fb67d4deee63",
+  "source": "hol_light",
+  "statement_sha256": "a56e043de868f6073f5b93bb3b6863d22d2aa503ff9f7e6f15828f350fce0dc4",
+  "target_sha256": "841a045d9048d7af86193923fe597e2d9e303160b8452b3ba39bb0a2e9545a10",
+  "tool": {
+   "axioms_sha256": "b1df8bc4d3f3e696cbeee1baa9d308ab962e25269f00fd4770d368fea69841f6",
+   "commit": "18bf208633d206f69a63d7691630ed5ade0626fb",
+   "name": "hol_light",
+   "ocaml": "4.14.1"
+  }
+ },
+ "realset.has_inf_def": {
+  "bridge": "exact",
+  "file": "",
+  "hash_format": "holpy-sexp-1",
+  "name": "has_inf",
+  "obligations": [
+   "realset.has_inf_def"
+  ],
+  "result": "proved",
+  "script_sha256": "00f9afc84dddd3518b70bd5fccebfa04af729143a3e7c8ce9b28459401e029cb",
+  "source": "hol_light",
+  "statement_sha256": "fb61f57e460c3ea685b3011847e77741d1a69576920b85b126cba2dad4782113",
+  "target_sha256": "d682a0db8b10e4d5651ca8c1073058e365cbc06718c614e1d55b157f6ab52c9e",
+  "tool": {
+   "axioms_sha256": "b1df8bc4d3f3e696cbeee1baa9d308ab962e25269f00fd4770d368fea69841f6",
+   "commit": "18bf208633d206f69a63d7691630ed5ade0626fb",
+   "name": "hol_light",
+   "ocaml": "4.14.1"
+  }
+ },
+ "realset.has_sup": {
+  "bridge": "exact",
+  "file": "sets.ml",
+  "hash_format": "holpy-sexp-1",
+  "name": "HAS_SUP",
+  "obligations": [
+   "logic_base.conjD1",
+   "logic_base.conjD2",
+   "logic_base.conjI",
+   "logic_base.exE",
+   "logic_base.exI",
+   "logic_base.negE",
+   "logic_base.negI",
+   "real.real_less_def",
+   "realset.has_sup_def"
+  ],
+  "result": "proved",
+  "script_sha256": "5ead22c029539c047535a7ff970eae16e2091db6bd2ee65fc76995e4c113d839",
+  "source": "hol_light",
+  "statement_sha256": "631cd879ec92826d14b86ccef702b480dd6062fa25495966a4ae2a4a1a4aa203",
+  "target_sha256": "eab4178ffd6db36aa7b27676738fefff7d752765b8a13b57132158225c126bea",
+  "tool": {
+   "axioms_sha256": "b1df8bc4d3f3e696cbeee1baa9d308ab962e25269f00fd4770d368fea69841f6",
+   "commit": "18bf208633d206f69a63d7691630ed5ade0626fb",
+   "name": "hol_light",
+   "ocaml": "4.14.1"
+  }
+ },
+ "realset.has_sup_approach": {
+  "bridge": "curried",
+  "file": "sets.ml",
+  "hash_format": "holpy-sexp-1",
+  "name": "HAS_SUP_APPROACH",
+  "obligations": [
+   "logic_base.conjD1",
+   "logic_base.conjD2",
+   "logic_base.conjI",
+   "logic_base.exE",
+   "logic_base.exI",
+   "real.real_less_def",
+   "realset.has_sup_def"
+  ],
+  "result": "proved",
+  "script_sha256": "80f5e7a45579049eb3a242cd08aba09d0f54215e219a20bea3cd060e91afd46d",
+  "source": "hol_light",
+  "statement_sha256": "ed77ff428fddda7cab744ddc2095a98db9f77afa6ea75c7fddf4e1fb1590c575",
+  "target_sha256": "98599e090546dd3fc8ac4fef33c4c81a929374399f02d43868b7b37ab3f43068",
+  "tool": {
+   "axioms_sha256": "b1df8bc4d3f3e696cbeee1baa9d308ab962e25269f00fd4770d368fea69841f6",
+   "commit": "18bf208633d206f69a63d7691630ed5ade0626fb",
+   "name": "hol_light",
+   "ocaml": "4.14.1"
+  }
+ },
+ "realset.has_sup_def": {
+  "bridge": "exact",
+  "file": "",
+  "hash_format": "holpy-sexp-1",
+  "name": "has_sup",
+  "obligations": [
+   "realset.has_sup_def"
+  ],
+  "result": "proved",
+  "script_sha256": "557031094612c386f571cdbea76046a3d905539650924052c0813f0f3f603d2f",
+  "source": "hol_light",
+  "statement_sha256": "34a0fc4fc7fedc1e5238f9c2db111d56082e0625a12fb7efab937160dbe483c4",
+  "target_sha256": "f33f4461167bc2e2cb39c3f76d1de4b554d35e6e794e8c54f2608c0a634ec3db",
+  "tool": {
+   "axioms_sha256": "b1df8bc4d3f3e696cbeee1baa9d308ab962e25269f00fd4770d368fea69841f6",
+   "commit": "18bf208633d206f69a63d7691630ed5ade0626fb",
+   "name": "hol_light",
+   "ocaml": "4.14.1"
+  }
+ },
+ "realset.has_sup_sup": {
+  "bridge": "exact",
+  "file": "sets.ml",
+  "hash_format": "holpy-sexp-1",
+  "name": "HAS_SUP_SUP",
+  "obligations": [
+   "logic_base.conjD1",
+   "logic_base.conjD2",
+   "logic_base.conjI",
+   "logic_base.exE",
+   "logic_base.exI",
+   "logic_base.negE",
+   "logic_base.negI",
+   "realset.has_sup_def",
+   "realset.sup_def"
+  ],
+  "result": "proved",
+  "script_sha256": "508cd778c656f747f18875cd5305c3ecd411753e8d48dfb48e2269c40b58eaa6",
+  "source": "hol_light",
+  "statement_sha256": "2a38d7b6261d92bfd1373c0b8d6333b9247d64b909c88ef26d4468c3be53be7e",
+  "target_sha256": "1a57c465410136ff18ce4cd9746df15e35d2c4d0b7e521d3b60a3ad11f4b3eee",
+  "tool": {
+   "axioms_sha256": "b1df8bc4d3f3e696cbeee1baa9d308ab962e25269f00fd4770d368fea69841f6",
+   "commit": "18bf208633d206f69a63d7691630ed5ade0626fb",
+   "name": "hol_light",
+   "ocaml": "4.14.1"
+  }
+ },
+ "realset.inf": {
+  "bridge": "curried",
+  "file": "sets.ml",
+  "hash_format": "holpy-sexp-1",
+  "name": "INF",
+  "obligations": [
+   "logic_base.conjD1",
+   "logic_base.conjD2",
+   "logic_base.conjI",
+   "logic_base.exE",
+   "logic_base.exI",
+   "logic_base.negE",
+   "logic_base.negI",
+   "realset.inf_def"
+  ],
+  "result": "proved",
+  "script_sha256": "9205a0adadd25ab36e3a0e759cab610504096a570b5ad8aad8c06217632d6a79",
+  "source": "hol_light",
+  "statement_sha256": "5a9435785825d2c5d9f960e5e0475497f7291c6b468a1703061f324aa29cee2b",
+  "target_sha256": "a311e20c7b0023297d34ab702376f429b4a5ecba541043373fed43cc1b2b5542",
+  "tool": {
+   "axioms_sha256": "b1df8bc4d3f3e696cbeee1baa9d308ab962e25269f00fd4770d368fea69841f6",
+   "commit": "18bf208633d206f69a63d7691630ed5ade0626fb",
+   "name": "hol_light",
+   "ocaml": "4.14.1"
+  }
+ },
+ "realset.inf_def": {
+  "bridge": "exact",
+  "file": "",
+  "hash_format": "holpy-sexp-1",
+  "name": "inf",
+  "obligations": [
+   "logic_base.conjD1",
+   "logic_base.conjD2",
+   "logic_base.conjI",
+   "logic_base.the_equality",
+   "realset.inf_def"
+  ],
+  "result": "proved",
+  "script_sha256": "c0fbf1b54060cf7af27ba861d0085139dc555be6931f5a67186fd043df717e14",
+  "source": "hol_light",
+  "statement_sha256": "ae8687101acd3c9342db060f2833f8ef11b0e4c0f4f6328434bf7c218b65ea45",
+  "target_sha256": "f351a576a79df4a566965b5c82d375d87307c59cfa950e634926d6856758a604",
+  "tool": {
+   "axioms_sha256": "b1df8bc4d3f3e696cbeee1baa9d308ab962e25269f00fd4770d368fea69841f6",
+   "commit": "18bf208633d206f69a63d7691630ed5ade0626fb",
+   "name": "hol_light",
+   "ocaml": "4.14.1"
+  }
+ },
+ "realset.inf_finite": {
+  "bridge": "curried",
+  "file": "sets.ml",
+  "hash_format": "holpy-sexp-1",
+  "name": "INF_FINITE",
+  "obligations": [
+   "logic_base.conjD1",
+   "logic_base.conjD2",
+   "logic_base.conjI",
+   "logic_base.negE",
+   "logic_base.negI",
+   "realset.inf_def",
+   "set.finite_empty",
+   "set.finite_insert"
+  ],
+  "result": "proved",
+  "script_sha256": "5c414546d6bedb381bfd019754ee4f75a2a3aeb5ece459e83d355135cf762611",
+  "source": "hol_light",
+  "statement_sha256": "9a94bb568d84645440fdde59c2d457159eba7d20e697c8f2a4cf4a1b73cb8da9",
+  "target_sha256": "33724fc68f2d02ad3840e3dbe411fdebbe6dcfe4109b5ec6d5be6f505c744a35",
+  "tool": {
+   "axioms_sha256": "b1df8bc4d3f3e696cbeee1baa9d308ab962e25269f00fd4770d368fea69841f6",
+   "commit": "18bf208633d206f69a63d7691630ed5ade0626fb",
+   "name": "hol_light",
+   "ocaml": "4.14.1"
+  }
+ },
+ "realset.inf_finite_lemma": {
+  "bridge": "curried",
+  "file": "sets.ml",
+  "hash_format": "holpy-sexp-1",
+  "name": "INF_FINITE_LEMMA",
+  "obligations": [
+   "logic_base.conjD1",
+   "logic_base.conjD2",
+   "logic_base.conjI",
+   "logic_base.exE",
+   "logic_base.exI",
+   "logic_base.negE",
+   "logic_base.negI",
+   "set.finite_empty",
+   "set.finite_insert"
+  ],
+  "result": "proved",
+  "script_sha256": "379e2383fa25f93464f943e5bacecfe32ecaccb21c78d2c41476fa88b8ffa049",
+  "source": "hol_light",
+  "statement_sha256": "ebed66e2fe39415fc9e2e5b7cc0fb25bf5364e7972649799b973876032ab087a",
+  "target_sha256": "e9334ca093bbf03ca96fef03194c5da7c38171f132e539f8b7aac3d6b4bd7e0f",
+  "tool": {
+   "axioms_sha256": "b1df8bc4d3f3e696cbeee1baa9d308ab962e25269f00fd4770d368fea69841f6",
+   "commit": "18bf208633d206f69a63d7691630ed5ade0626fb",
+   "name": "hol_light",
+   "ocaml": "4.14.1"
+  }
+ },
+ "realset.sup": {
+  "bridge": "curried",
+  "file": "sets.ml",
+  "hash_format": "holpy-sexp-1",
+  "name": "SUP",
+  "obligations": [
+   "logic_base.conjD1",
+   "logic_base.conjD2",
+   "logic_base.conjI",
+   "logic_base.exE",
+   "logic_base.exI",
+   "logic_base.negE",
+   "logic_base.negI",
+   "realset.sup_def"
+  ],
+  "result": "proved",
+  "script_sha256": "8dab4e955a6397db246cd1d188d0554ad04f063ddf208e5d1e282273270e4d16",
+  "source": "hol_light",
+  "statement_sha256": "f687fe7cb52feeb075ffed247f6c20fb19defef6d092b59194d6dbb157e8c654",
+  "target_sha256": "37b422f02947196529f2e2ce4f6454e319d0f91bccb9b2f6556ccb6dc2d78d89",
+  "tool": {
+   "axioms_sha256": "b1df8bc4d3f3e696cbeee1baa9d308ab962e25269f00fd4770d368fea69841f6",
+   "commit": "18bf208633d206f69a63d7691630ed5ade0626fb",
+   "name": "hol_light",
+   "ocaml": "4.14.1"
+  }
+ },
+ "realset.sup_def": {
+  "bridge": "exact",
+  "file": "",
+  "hash_format": "holpy-sexp-1",
+  "name": "sup",
+  "obligations": [
+   "logic_base.conjD1",
+   "logic_base.conjD2",
+   "logic_base.conjI",
+   "logic_base.the_equality",
+   "realset.sup_def"
+  ],
+  "result": "proved",
+  "script_sha256": "512aaa9e1cb17ed7fd313d1f17b8bffbb2d40fe81fad8a0adc7a3a0d8f2d9483",
+  "source": "hol_light",
+  "statement_sha256": "aea3a1e5ee724823f05763c33deb27a94e7a365109092d1704eae79bada02278",
+  "target_sha256": "58652b201a875654e12d783fcdf2af9d614780dc25fe402c94c66c5d47a8bdbf",
+  "tool": {
+   "axioms_sha256": "b1df8bc4d3f3e696cbeee1baa9d308ab962e25269f00fd4770d368fea69841f6",
+   "commit": "18bf208633d206f69a63d7691630ed5ade0626fb",
+   "name": "hol_light",
+   "ocaml": "4.14.1"
+  }
+ },
+ "realset.sup_exists": {
+  "bridge": "exact",
+  "file": "sets.ml",
+  "hash_format": "holpy-sexp-1",
+  "name": "SUP_EXISTS",
+  "obligations": [
+   "logic_base.conjD1",
+   "logic_base.conjD2",
+   "logic_base.conjI",
+   "logic_base.exE",
+   "logic_base.exI",
+   "logic_base.negE",
+   "logic_base.negI",
+   "realset.has_sup_def"
+  ],
+  "result": "proved",
+  "script_sha256": "a5beb45ba96036ab054518601712fab263ffd2341737bd1899dd180b9ef48998",
+  "source": "hol_light",
+  "statement_sha256": "efde1b2ccb2c10bb06d238065b824d44461d6f3ef41240ff833bf1cbd8838964",
+  "target_sha256": "d78dfdbfe090f519abaa052ee13adbf6de6984f52d5dbed00a82639d6e8e4283",
+  "tool": {
+   "axioms_sha256": "b1df8bc4d3f3e696cbeee1baa9d308ab962e25269f00fd4770d368fea69841f6",
+   "commit": "18bf208633d206f69a63d7691630ed5ade0626fb",
+   "name": "hol_light",
+   "ocaml": "4.14.1"
+  }
+ },
+ "set.finite_empty": {
+  "bridge": "exact",
+  "file": "",
+  "hash_format": "holpy-sexp-1",
+  "name": "FINITE_EMPTY",
+  "obligations": [
+   "set.finite_empty",
+   "set.finite_insert"
+  ],
+  "result": "proved",
+  "script_sha256": "167156293c1d30b890975ff3bbfb4ce49788cf0f57f4af341c448a819b4529f3",
+  "source": "hol_light",
+  "statement_sha256": "c0ce6f20812e0134d68f9b4df9905b46ea29afefb00c2f872a8891b5d7b607ac",
+  "target_sha256": "bc7487e31442bc8e480d948fee793931c014216433c3b52162e4f40f4f23d8e7",
+  "tool": {
+   "axioms_sha256": "b1df8bc4d3f3e696cbeee1baa9d308ab962e25269f00fd4770d368fea69841f6",
+   "commit": "18bf208633d206f69a63d7691630ed5ade0626fb",
+   "name": "hol_light",
+   "ocaml": "4.14.1"
+  }
+ },
+ "set.finite_insert": {
+  "bridge": "derived",
+  "file": "",
+  "hash_format": "holpy-sexp-1",
+  "name": "FINITE_INSERT",
+  "obligations": [
+   "set.finite_empty",
+   "set.finite_insert"
+  ],
+  "result": "proved",
+  "script_sha256": "5f9c1827009d369621eb917c6eeba454f43bfe0d9f8656a15817cbdf706d9201",
+  "source": "hol_light",
+  "statement_sha256": "5a4b2fbb0e637f3d0fd30e9725690224ff7a476eff5ab816d7f2c816266fa575",
+  "target_sha256": "f4d3f600ddef276b65e1a1f9b25ea67f52265f01b124f551aca432046725b378",
+  "tool": {
+   "axioms_sha256": "b1df8bc4d3f3e696cbeee1baa9d308ab962e25269f00fd4770d368fea69841f6",
+   "commit": "18bf208633d206f69a63d7691630ed5ade0626fb",
+   "name": "hol_light",
+   "ocaml": "4.14.1"
+  }
+ }
+}

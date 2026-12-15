@@ -1,0 +1,41 @@
+{
+  "_about": "How HolPy types and constants are read in HOL Light when an import certificate is made or rechecked. 'type' is the canonical text of the HolPy constant's type (holpy.certificates.canon) and is left out for a polymorphic constant, whose HOL Light type is then the translation of the type it has in the statement. 'const' names a HOL Light constant; 'term' gives a closed HOL Light term in the raw form. 'syntax' only shapes the readable script and is not relied on: HOL Light prints back the raw term it proved, and that is compared. 'obligations' are the HolPy axioms or definitions that say what the constant means; each must itself hold in HOL Light under this map.",
+  "types": {
+    "bool": "(T bool)",
+    "fun": "(T fun $0 $1)",
+    "nat": "(T num)",
+    "real": "(T real)",
+    "set": "(T fun $0 (T bool))"
+  },
+  "constants": [
+    {"holpy": "equals", "const": "=", "syntax": ["infix", "="]},
+    {"holpy": "implies", "const": "==>", "syntax": ["infix", "==>"]},
+    {"holpy": "conj", "const": "/\\", "syntax": ["infix", "/\\"], "obligations": ["logic_base.conjI", "logic_base.conjD1", "logic_base.conjD2"]},
+    {"holpy": "disj", "const": "\\/", "syntax": ["infix", "\\/"], "obligations": ["logic_base.disjI1", "logic_base.disjI2", "logic_base.disjE"]},
+    {"holpy": "neg", "const": "~", "syntax": ["prefix", "~"], "obligations": ["logic_base.negI", "logic_base.negE"]},
+    {"holpy": "true", "const": "T", "syntax": ["atom", "T"], "obligations": ["logic_base.trueI"]},
+    {"holpy": "false", "const": "F", "syntax": ["atom", "F"], "obligations": ["logic_base.falseE"]},
+    {"holpy": "all", "const": "!", "syntax": ["binder", "!"]},
+    {"holpy": "exists", "const": "?", "syntax": ["binder", "?"], "obligations": ["logic_base.exI", "logic_base.exE"]},
+    {"holpy": "The", "const": "@", "syntax": ["binder", "@"], "obligations": ["logic_base.the_equality"]},
+    {"holpy": "member", "const": "IN", "syntax": ["infix", "IN"]},
+    {"holpy": "empty_set", "const": "EMPTY", "syntax": ["atom", "{}"]},
+    {"holpy": "finite", "const": "FINITE", "syntax": ["prefix", "FINITE"], "obligations": ["set.finite_empty", "set.finite_insert"]},
+    {"holpy": "insert", "const": "INSERT", "syntax": ["infix", "INSERT"]},
+    {"holpy": "zero", "type": "(T real)", "syntax": ["atom", "(&0)"],
+     "term": "(A (C real_of_num (T fun (T num) (T real))) (A (C NUMERAL (T fun (T num) (T num))) (C _0 (T num))))"},
+    {"holpy": "one", "type": "(T real)", "syntax": ["atom", "(&1)"],
+     "term": "(A (C real_of_num (T fun (T num) (T real))) (A (C NUMERAL (T fun (T num) (T num))) (A (C BIT1 (T fun (T num) (T num))) (C _0 (T num)))))"},
+    {"holpy": "of_nat", "type": "(T fun (T nat) (T real))", "const": "real_of_num", "syntax": ["prefix", "&"]},
+    {"holpy": "plus", "type": "(T fun (T real) (T fun (T real) (T real)))", "const": "real_add", "syntax": ["infix", "+"]},
+    {"holpy": "times", "type": "(T fun (T real) (T fun (T real) (T real)))", "const": "real_mul", "syntax": ["infix", "*"]},
+    {"holpy": "uminus", "type": "(T fun (T real) (T real))", "const": "real_neg", "syntax": ["prefix", "--"]},
+    {"holpy": "real_inverse", "type": "(T fun (T real) (T real))", "const": "real_inv", "syntax": ["prefix", "inv"]},
+    {"holpy": "less_eq", "type": "(T fun (T real) (T fun (T real) (T bool)))", "const": "real_le", "syntax": ["infix", "<="]},
+    {"holpy": "less", "type": "(T fun (T real) (T fun (T real) (T bool)))", "const": "real_lt", "syntax": ["infix", "<"], "obligations": ["real.real_less_def"]},
+    {"holpy": "sup", "type": "(T fun (T set (T real)) (T real))", "const": "sup", "syntax": ["prefix", "sup"], "obligations": ["realset.sup_def"]},
+    {"holpy": "inf", "type": "(T fun (T set (T real)) (T real))", "const": "inf", "syntax": ["prefix", "inf"], "obligations": ["realset.inf_def"]},
+    {"holpy": "has_sup", "type": "(T fun (T set (T real)) (T fun (T real) (T bool)))", "const": "has_sup", "syntax": ["infix", "has_sup"], "obligations": ["realset.has_sup_def"]},
+    {"holpy": "has_inf", "type": "(T fun (T set (T real)) (T fun (T real) (T bool)))", "const": "has_inf", "syntax": ["infix", "has_inf"], "obligations": ["realset.has_inf_def"]}
+  ]
+}
