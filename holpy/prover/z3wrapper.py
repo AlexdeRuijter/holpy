@@ -2,6 +2,9 @@
 
 import importlib
 import importlib.util
+import logging
+
+logger = logging.getLogger(__name__)
 
 
 class _LazyModule:
@@ -230,7 +233,16 @@ def norm_term(t):
             t = rhs
     return fologic.simplify(t)
 
-def solve_core(s, t, debug=False):
+def solve_core(s, t, debug=False, dropped=None):
+    """Add the negation of goal ``t`` (hypotheses and conclusion) to solver ``s``.
+
+    A hypothesis that cannot be translated is left out (sound: fewer premises), and
+    so is an untranslatable conclusion, which leaves only the hypotheses: ``s`` is
+    then unsatisfiable only if they contradict each other.  Every term left out is
+    appended to ``dropped`` (when a list is given) as ``(role, term, error)`` with
+    ``role`` ``"hypothesis"`` or ``"conclusion"``, and logged at debug level; callers
+    use it to explain a failure (see :func:`solve`).
+    """
     # First strip foralls from t.
     t = norm_term(t)
     new_names = logic.get_forall_names(t, svar=False)
@@ -239,6 +251,12 @@ def solve_core(s, t, debug=False):
     def print_debug(*args):
         if debug:
             print(*args)
+
+    def drop(role, u, e):
+        print_debug(e)
+        logger.debug("z3: %s left out: %s (%s)", role, u, e)
+        if dropped is not None:
+            dropped.append((role, u, str(e)))
 
     var_names = [v.name for v in term.get_vars(As + [C])]
     assms = dict()
@@ -249,13 +267,13 @@ def solve_core(s, t, debug=False):
             print_debug('A', z3_A)
             s.add(z3_A)
         except Z3Exception as e:
-            print_debug(e)
+            drop("hypothesis", A, e)
     try:
         z3_C = convert(C, var_names, assms, to_real, s.ctx)
         print_debug('C', z3_C)
         s.add(z3.Not(z3_C))
     except Z3Exception as e:
-        print_debug(e)
+        drop("conclusion", C, e)
 
     for nm, A in assms.items():
         print_debug('A', A)
@@ -263,14 +281,28 @@ def solve_core(s, t, debug=False):
     
     return s
 
-def solve(t, debug=False):
+def _untranslated(dropped):
+    """Error text for the terms :func:`solve_core` left out."""
+    return "; ".join(f"{role} `{u}`: {err}" for role, u, err in dropped)
+
+def solve(t, debug=False, dropped=None):
     """Solve the given goal using Z3.
 
     Returns True if Z3 proves the goal.  Runs in Z3's default context with
     proof generation off; use solve_and_proof when a proof is needed.
+
+    Raises Z3Exception when the conclusion cannot be translated and the
+    hypotheses alone are not contradictory: the answer would otherwise be a
+    silent ``False``.  Hypotheses that cannot be translated are left out; pass a
+    list as ``dropped`` to receive them (see :func:`solve_core`).
     """
-    s = solve_core(z3.Solver(), t, debug)
-    return str(s.check()) == 'unsat'
+    dropped = [] if dropped is None else dropped
+    s = solve_core(z3.Solver(), t, debug, dropped)
+    if str(s.check()) == 'unsat':
+        return True
+    if any(role == "conclusion" for role, _, _ in dropped):
+        raise Z3Exception("Z3: cannot translate the goal: " + _untranslated(dropped))
+    return False
  
 
 def solve_and_proof(t, debug=False):
@@ -281,8 +313,10 @@ def solve_and_proof(t, debug=False):
     returned proof and assertions belong to that context, so they cannot be
     mixed with terms of Z3's default context.  See docs/z3.md.
     """
-    s = solve_core(z3.Solver(ctx=z3.Context(proof=True)) ,t, debug)
-    assert str(s.check()) == 'unsat'
+    dropped = []
+    s = solve_core(z3.Solver(ctx=z3.Context(proof=True)), t, debug, dropped)
+    assert str(s.check()) == 'unsat', (
+        "Z3: not solved" + (" (left out: " + _untranslated(dropped) + ")" if dropped else ""))
     return s.proof(), s.assertions()
 
 @register_macro('z3')
@@ -294,12 +328,16 @@ class Z3Macro(Macro):
         self.limit = None
 
     def eval(self, args, prevs):
-        if z3_loaded:
+        if check_z3:
+            if not z3_loaded:
+                # Accepting the step unchecked would turn every z3 line into an axiom.
+                raise Z3Exception("Z3: a proof step uses the z3 oracle, but the Z3 solver "
+                                  "is not installed (pip install z3-solver)")
             assms = [prev.prop for prev in prevs]
-            if check_z3:
-                assert solve(Implies(*(assms + [args]))), "Z3: not solved."
-        else:
-            print("Warning: Z3 is not installed")
+            dropped = []
+            assert solve(Implies(*(assms + [args])), dropped=dropped), (
+                "Z3: not solved" + (" (left out: " + _untranslated(dropped) + ")"
+                                    if dropped else ""))
 
         return Thm(args, *(th.hyps for th in prevs))
 

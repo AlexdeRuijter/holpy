@@ -6,7 +6,8 @@ prover (``import:hol_light``), a step an oracle decided (``oracle:z3``). This mo
 sorts them into one group per source so a reader can judge each source on its own.
 
 A group maps to entries ``{"name", "where", "via", ...}``: ``where`` is ``"gap"`` for a step
-of the result itself (with its ``line``), ``"library"`` for a library theorem it cites
+of the result itself (with its ``line``), ``"oracle step"`` for a step of the result an
+oracle decided (group ``oracle:<name>``, with its ``line``), ``"library"`` for a library theorem it cites
 (``via`` is ``"direct"`` or the cited theorem whose stored proof leads to it).
 """
 
@@ -33,9 +34,14 @@ def group_of_status(status: str, source: str = "") -> list[str]:
     return [status]
 
 
-def groups_of(gaps: Iterable[Gap], assumptions: Iterable[Any]) -> dict[str, list[dict[str, Any]]]:
-    """Group the gaps of a result and the library theorems it rests on by source."""
+def groups_of(gaps: Iterable[Gap], assumptions: Iterable[Any],
+              oracle_steps: Iterable[tuple[int, str]] = ()) -> dict[str, list[dict[str, Any]]]:
+    """Group the gaps of a result, its oracle steps ``(line, oracle)`` and the library
+    theorems it rests on by source."""
     out: dict[str, list[dict[str, Any]]] = {}
+    for line, oracle in oracle_steps:
+        out.setdefault("oracle:" + oracle, []).append(
+            {"where": "oracle step", "line": line, "name": ""})
     for g in gaps:
         if g.kind == "import":
             out.setdefault("import:" + g.info["source"], []).append(
@@ -81,8 +87,8 @@ def merge(own: dict[str, list[dict[str, Any]]],
         for grp, entries in groups.items():
             have = out.setdefault(grp, [])
             for e in entries:
-                if e.get("through") is None and e.get("where") == "gap":
-                    e = dict(e, through=dep, where="gap in " + dep)
+                if e.get("through") is None and e.get("where") in ("gap", "oracle step"):
+                    e = dict(e, through=dep, where=f"{e['where']} in {dep}")
                 else:
                     e = dict(e, through=e.get("through") or dep)
                 if all((x.get("name"), x.get("line"), x.get("through"), x.get("where"))
@@ -98,8 +104,8 @@ def describe(groups: dict[str, list[dict[str, Any]]]) -> list[str]:
     for grp, entries in groups.items():
         parts = []
         for e in entries:
-            if e["where"].startswith("gap"):
-                label = e.get("name") or e.get("through") or "gap"
+            if e["where"].startswith(("gap", "oracle step")):
+                label = e.get("name") or e.get("through") or e["where"].split(" in ")[0]
                 if e.get("file"):
                     label += f" ({e['file']})"
                 tail = f"line {e['line']}" + (f", in {e['through']}" if e.get("through") else "")

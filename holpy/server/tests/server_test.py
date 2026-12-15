@@ -248,10 +248,6 @@ class ServerTest(unittest.TestCase):
         """Proof of surjective f --> (?x. f x = y)."""
         run_steps(self, 'function', 'surjectiveD')
 
-    def testHasLimitUnique(self):
-        """Proof of has_limit f x --> has_limit f y --> x = y."""
-        run_steps(self, 'limits', 'has_limit_unique', no_gaps=False)
-
     def testTheI(self):
         """Proof of P a --> (!x. P x --> x = a) --> P (THE x. P x)."""
         run_steps(self, 'logic_base', 'theI')

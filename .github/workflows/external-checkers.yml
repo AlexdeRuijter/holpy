@@ -1,0 +1,45 @@
+name: External checkers
+
+# Re-runs statements that HolPy takes on trust from other proof checkers and fails if any
+# of them does not reproduce. Called by release.yml (a release is published only if this
+# passes) and by ci.yml. To add a checker: add a script scripts/external_checkers/<name>.sh
+# that exits non-zero on any mismatch, and one entry to the matrix below.
+
+on:
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: ${{ matrix.checker }}
+    # Pinned, not ubuntu-latest: its apt OCaml (24.04: 4.14.1) is part of what the certificates record.
+    runs-on: ubuntu-24.04
+    # the analysis session loads Multivariate/realanalysis.ml first (about 15 minutes)
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - checker: hol_light
+            # Packages the checker needs; its checkout is cached by the script's pin.
+            apt: ocaml camlp5 ocaml-findlib libzarith-ocaml-dev
+            pin_file: holpy/certificates/runner.py
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: pip install -e .
+      - name: Install system packages
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ${{ matrix.apt }}
+      - name: Cache the checker build
+        uses: actions/cache@v5
+        with:
+          path: ${{ runner.temp }}/hol-light
+          # the build is OCaml bytecode: key it by the runner image, or an OCaml 5 build gets restored on 4.14
+          key: hol-light-${{ hashFiles(matrix.pin_file) }}-ubuntu-24.04
+      - name: Re-run ${{ matrix.checker }}
+        run: scripts/external_checkers/${{ matrix.checker }}.sh

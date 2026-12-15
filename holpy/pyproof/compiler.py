@@ -81,6 +81,7 @@ class _Compiler(_Terms, _Discharge, _Rewriting, _Matching):
         self.aliases: dict[str, str] = {}  # python name of an axiom/theorem -> kernel name
         self.uses: list[str] = []  # facts/lemmas the premise search used
         self.auto_steps: list[tuple[int, str]] = []  # (line, solver) of each by(auto) step
+        self.oracle_steps: list[tuple[int, str]] = []  # (line, oracle) of each oracle step
         self.block_names: dict[str, ProofTerm] = {}  # names a block introduced
         self.ih_ctx: dict[str, Any] | None = None  # inside an inductive match case
         self.match_index = -1  # position of the statement being run in its block
@@ -591,8 +592,8 @@ class _Compiler(_Terms, _Discharge, _Rewriting, _Matching):
             raise PyProofError(f"{self.loc(st)}: expected a lemma name in by(...), "
                                f"got `{ast.unparse(e)}`")
         if name in ORACLES and name not in RESOLVERS:
-            raise PyProofError(f"{self.loc(st)}: oracle {name!r} is named explicitly but "
-                               "oracle steps are not implemented in this prototype")
+            raise PyProofError(f"{self.loc(st)}: oracle {name!r} has no resolver registered "
+                               "(import holpy.pyproof to register by(z3))")
         try:
             theory.get_theorem(name)
             mine = session.ACTIVE is not None and (
@@ -862,6 +863,7 @@ class _Compiler(_Terms, _Discharge, _Rewriting, _Matching):
                 raise PyProofError(f"{where}\n  {head} proved {pt.prop} instead")
             if res.oracle:
                 self.oracles.add(head)
+                self.oracle_steps.append((st.lineno, head))
             return pt
         lemma = self.lemma(st, lemma_args[0], where)
         facts = cited + [f for f in facts if all(f is not c for c in cited)]  # cited first
