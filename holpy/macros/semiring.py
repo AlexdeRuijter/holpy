@@ -38,16 +38,18 @@ given laws, so it is mechanically expandable to primitive steps.
 from __future__ import annotations
 
 __all__ = ["SemiringException", "SemiringNormMacro", "Normaliser",
-           "Laws", "OpLaws", "parse_names", "semiring_norm_conv"]
+           "Laws", "OpLaws", "parse_names", "semiring_norm_conv",
+           "REAL_RING_LAWS", "RealRingMacro"]
 
 from typing import Dict, List, Optional, Tuple
 
-from holpy.kernel import term_ord
+from holpy.kernel import term_ord, theory
 from holpy.kernel.macro import Macro
 from holpy.kernel.proofterm import ProofTerm, refl
 from holpy.kernel.term import SVar, Term
 from holpy.kernel.theory import register_macro
-from holpy.logic.conv import Conv, ConvException, arg1_conv, arg_conv, binop_conv, rewr_conv
+from holpy.logic.conv import Conv, ConvException, arg1_conv, arg_conv, binop_conv, rewr_conv, \
+    top_conv, try_conv
 
 
 class SemiringException(Exception):
@@ -345,3 +347,75 @@ class SemiringNormMacro(Macro):
             raise SemiringException("semiring_norm: normal forms differ:\n  %s\n  %s"
                                     % (pt1.rhs, pt2.rhs))
         return pt1.transitive(pt2.symmetric())
+
+
+#: The laws of the real field that ``real_ring`` normalises with. real_mult_comm and
+#: real_add_ldistrib are field axioms of the library (HOL Light imports), not proved.
+REAL_RING_LAWS = ("real_add_comm", "real_add_assoc", "real_mult_comm", "real_mult_assoc",
+                  "real_add_ldistrib", "real_add_rdistrib")
+
+
+class _NegConv(Conv):
+    """``-t`` to ``-1 * t`` (real_poly_neg1), but never the numeral ``-1`` itself."""
+
+    def get_proof_term(self, t: Term) -> ProofTerm:
+        from holpy.macros.linarith import is_num
+        if not (t.is_uminus() and not is_num(t)):
+            raise ConvException("not a negation of a non-numeral")
+        return rewr_conv("real_poly_neg1").get_proof_term(t)
+
+
+@register_macro("real_ring")
+class RealRingMacro(Macro):
+    """``real_ring lhs = rhs``: an identity of commutative-ring arithmetic on real.
+
+    Subtraction and negation are first written with the coefficient ``-1``
+    (``real_poly_neg2``, ``real_poly_neg1``). Both sides are then brought to
+    sums of sorted products by the normaliser of ``semiring_norm`` with the
+    laws ``REAL_RING_LAWS``. Two sums that differ only in numeral coefficients
+    (``3 * x`` against ``x + 2 * x``) are equated by ``real_linarith`` with
+    each product as an atom. The macro is level 1 and expands to rewrites with
+    those laws and the expansion of ``real_linarith``.
+    """
+
+    def __init__(self) -> None:
+        self.level = 1
+        self.sig = Term
+        self.limit = None
+
+    def get_proof_term(self, goal: Term, pts) -> ProofTerm:
+        # Imported here: linarith pulls in the nat data module, which plain
+        # semiring_norm users do not need.
+        import holpy.macros.linarith  # noqa: F401  (registers real_linarith)
+        from holpy.kernel.type import RealType
+
+        if not (goal.is_equals() and goal.lhs.get_type() == RealType):
+            raise SemiringException("real_ring: goal is not an equation of reals: %s" % goal)
+        missing = [n for n in REAL_RING_LAWS + ("real_poly_neg1", "real_poly_neg2")
+                   if not theory.thy.has_theorem(n)]
+        if missing:
+            raise SemiringException("real_ring needs the theory real (missing %s)"
+                                    % ", ".join(missing))
+        unfold_sub = top_conv(try_conv(rewr_conv("real_poly_neg2")))
+        unfold_neg = top_conv(try_conv(_NegConv()))
+        norm = Normaliser(_laws(" ".join(REAL_RING_LAWS), []))
+
+        def side(t: Term) -> ProofTerm:
+            try:
+                p1 = unfold_sub.get_proof_term(t)
+                p2 = unfold_neg.get_proof_term(p1.rhs)
+                return p1.transitive(p2).transitive(norm.norm(p2.rhs))
+            except ConvException as e:
+                raise SemiringException("real_ring: %s" % e.str)
+
+        pl, pr = side(goal.lhs), side(goal.rhs)
+        if pl.rhs == pr.rhs:
+            return pl.transitive(pr.symmetric())
+        from holpy.kernel.term import Eq
+        from holpy.macros.linarith import LinarithException
+        try:
+            mid = ProofTerm("real_linarith", Eq(pl.rhs, pr.rhs), [])
+        except LinarithException:
+            raise SemiringException("real_ring: the sides are not equal as polynomials:\n  %s\n  %s"
+                                    % (pl.rhs, pr.rhs))
+        return pl.transitive(mid).transitive(pr.symmetric())
