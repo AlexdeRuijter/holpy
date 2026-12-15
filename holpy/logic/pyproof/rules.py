@@ -68,7 +68,11 @@ class Rule:
                 return leaves[node]
             return logic.apply_theorem("conjI", build(node[1]), build(node[2]))
         for node in self._tree:
-            pt = pt.implies_elim(build(node))
+            leaf = build(node)
+            need = pt.prop.arg1
+            if leaf.prop != need and beta(need) == leaf.prop:  # premises found beta-normal
+                leaf = conv.beta_norm_conv().get_proof_term(need).symmetric().equal_elim(leaf)
+            pt = pt.implies_elim(leaf)
         return pt
 
 

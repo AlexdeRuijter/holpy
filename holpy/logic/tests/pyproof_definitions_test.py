@@ -83,7 +83,7 @@ class DefinitionTest(ModuleTestCase):
     def test_recursive_and_malformed_definitions_are_rejected_with_a_reason(self) -> None:
         mod = compile_module(bad, name="pp_bad")
         self.assertIn("refers to itself", mod["loop"].error)
-        self.assertIn("recursive definitions are not supported", mod["loop"].error)
+        self.assertIn("a recursive definition is a `match`", mod["loop"].error)
         self.assertIn("return annotation", mod["no_result"].error)
         self.assertIn("single `return", mod["two_statements"].error)
 

@@ -45,7 +45,7 @@ def _record(apply: Callable[[], None]) -> None:
 def _tables() -> list[Any]:
     from holpy.logic.pyproof import discharge
     return [RESOLVERS, AUTO_SOLVERS, DOMAINS, TRANS, UNARY, AGGREGATES, UNITS, INTROS, SIMPS,
-            discharge.SIDE_LEMMAS]
+            EVENTUALLY, RELATIONS, discharge.SIDE_LEMMAS]
 
 
 _IMPORTS: dict[tuple[str, float], list[str]] = {}  # (file, mtime) -> imported module names
@@ -346,3 +346,54 @@ def register_unit(typ: str, name: str, term: str) -> None:
     """Name ``name`` for the HolPy term ``term`` of type ``typ``; integer literals on
     ``typ`` become errors that say so."""
     _record(lambda: UNITS.__setitem__(typ, (name, term)))
+
+
+#: The constant a theory uses for "from some N on": ``(constant, definition lemma)``. The
+#: constant takes a predicate on nat, the lemma is ``const P ⟷ ∃N. ∀n. N ≤ n ⟶ P n``.
+EVENTUALLY: list[tuple[str, str]] = []
+
+
+def register_eventually(const: str, definition: str) -> None:
+    """``eventually(P(n) for n in nat)`` is ``const (λn. P n)`` in this theory (max-plus:
+    ``eseq_ev`` with ``eseq_ev_def``), so library theorems with that premise match. Without
+    a registration it is written out, ``∃N. ∀n. N ≤ n ⟶ P n``."""
+    _record(lambda: EVENTUALLY.append((const, definition)) if (const, definition)
+            not in EVENTUALLY else None)
+
+
+#: ``(kind, element type) -> (relation, uniqueness theorem)`` for ``limit``, ``sup``, ``inf``.
+RELATIONS: dict[tuple[str, str], tuple[str, str]] = {}
+
+
+def _register_relation(kind: str, typ: str, relation: str, unique: str) -> None:
+    if not unique:
+        raise ValueError(f"register_{kind}({typ!r}, {relation!r}): name the relation's "
+                         "uniqueness theorem; `== l` presumes there is one limit, so a "
+                         "relation without one is reachable only as a predicate call")
+    have = RELATIONS.get((kind, typ))
+    if have is not None and have != (relation, unique):
+        raise ValueError(f"{kind} for {typ} is already registered as {have[0]} "
+                         f"(unique: {have[1]}); one type has one relation, add a bridge "
+                         "lemma instead of a second registration")
+    _record(lambda: RELATIONS.__setitem__((kind, typ), (relation, unique)))
+
+
+def register_limit(typ: str, relation: str, unique: str) -> None:
+    """``limit(E for n in nat) == l`` with ``E`` of type ``typ`` is ``relation (λn. E) l``;
+    ``unique`` names ``relation f a ⟶ relation f b ⟶ a = b``."""
+    _register_relation("limit", typ, relation, unique)
+
+
+def register_sup(typ: str, relation: str, unique: str) -> None:
+    """``sup(E for x in A) == s`` with ``E`` of type ``typ`` is ``relation {E | x ∈ A} s``
+    (``s`` is the least upper bound); ``unique`` names ``relation S a ⟶ relation S b ⟶ a = b``."""
+    _register_relation("sup", typ, relation, unique)
+
+
+def register_inf(typ: str, relation: str, unique: str) -> None:
+    """The greatest lower bound, as :func:`register_sup`."""
+    _register_relation("inf", typ, relation, unique)
+
+
+# The real sequences' limit is the library's `has_limit` (theory `limits`)
+register_limit("real", "has_limit", "has_limit_unique")
