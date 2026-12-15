@@ -17,6 +17,7 @@ from holpy.kernel.report import ProofReport
 from holpy.kernel.term import Real
 from holpy.kernel.thm import Thm
 from holpy.logic import basic, context
+from holpy.macros.linarith import LinarithException
 from holpy.syntax import parser, printer
 
 VARS = {"x": "real", "y": "real", "z": "real", "a": "real", "s": "real", "e": "real"}
@@ -112,6 +113,10 @@ class RealLinarithTest(unittest.TestCase):
     def testNegatedHypothesis(self):
         self.prove(["¬(x ≤ y)", "y ≥ 5"], "x > 5")
 
+    def testDisequalityLeftOut(self):
+        # A disequality is a disjunction; it is left out instead of refused.
+        self.prove(["x < y", "¬(x = z)"], "x ≤ y")
+
     def testAtoms(self):
         # Non-linear terms are opaque atoms.
         self.prove(["x * y ≤ 1", "max x y ≥ x * y"], "x * y < max x y + 1")
@@ -135,7 +140,6 @@ class RealLinarithTest(unittest.TestCase):
         full_check(self, pt)
 
     def testEvalMatchesExpansion(self):
-        from holpy.macros.linarith import LinarithException
         with context.fresh_context(vars=VARS):
             g = parser.parse_term("x < 1 / 2")
             h = parser.parse_term("2 * x ≤ 1")
@@ -143,7 +147,6 @@ class RealLinarithTest(unittest.TestCase):
             ProofTerm("real_linarith", g, [ProofTerm.assume(h)])
 
     def testFailure(self):
-        from holpy.macros.linarith import LinarithException
         with context.fresh_context(vars=VARS):
             g = parser.parse_term("x < y")
             h = parser.parse_term("x ≤ y")
@@ -177,6 +180,31 @@ class NatLinarithTest(unittest.TestCase):
         self.prove(["m ≤ n", "n ≤ m"], "m = n")
         self.prove(["m = n + 1"], "n < m")
         self.prove(["m ≥ n", "m > n + k"], "k < m")
+
+    def testDisequalities(self):
+        # ¬(x = 0) is read as 1 ≤ x; other disequalities are left out.
+        self.prove(["¬(n = 0)"], "1 ≤ n")
+        self.prove(["¬(0 = n)"], "0 < n")
+        self.prove(["¬(m = n)", "m ≤ n"], "m ≤ n + 1")
+
+    def testTruncatedSubtraction(self):
+        # a - b is split on b ≤ a when it is not an atom the search can use.
+        self.prove([], "m - n ≤ m")
+        self.prove(["n ≤ m"], "m - n + n = m")
+        self.prove(["m < n"], "m - n = 0")
+        self.prove(["k ≤ n"], "m - n ≤ m - k")
+
+    def testNeedsRealTheory(self):
+        # In a theory without real the macro says so, instead of failing
+        # with "theorem real_of_nat_le not found".
+        basic.load_theory("nat")
+        try:
+            with context.fresh_context(vars=NAT_VARS):
+                g = parser.parse_term("m ≤ m + k")
+            with self.assertRaisesRegex(LinarithException, "needs the theory real"):
+                ProofTerm("nat_linarith", g, [])
+        finally:
+            basic.load_theory("real")
 
 
 if __name__ == "__main__":

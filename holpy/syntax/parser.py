@@ -55,6 +55,8 @@ grammar = r"""
         | "{" term ("," term)* "}" -> literal_set   // Set
         | "{" CNAME "::" type ". " term "}" -> collect_set
         | "{" CNAME ". " term "}"          -> collect_set_notype
+        | "{" term "for" CNAME "::" type ". " term "}" -> set_of   // image (λx. t) {x. P}
+        | "{" term "for" CNAME ". " term "}"          -> set_of_notype
         | "'" ("_"|LETTER|DIGIT) "'"  -> char
         | "\"" CNAME "\""               -> string
         | "if" term "then" term "else" term  -> if_expr // if expression
@@ -288,6 +290,14 @@ class HOLTransformer(Transformer):
         from holpy.data import set
         return set.collect(None)(Abs(str(var_name), None, body.abstract_over(Var(var_name, None))))
 
+    def set_of(self, value, var_name, T, cond):
+        from holpy.data import set
+        return set.mk_set_of(str(var_name), T, value, cond)
+
+    def set_of_notype(self, value, var_name, cond):
+        from holpy.data import set
+        return set.mk_set_of(str(var_name), None, value, cond)
+
     def power(self, lhs, rhs):
         return Const("power", None)(lhs, rhs)
 
@@ -462,15 +472,27 @@ var_decl_parser = get_parser_for("var_decl")
 ind_constr_parser = get_parser_for("ind_constr")
 term_list_parser = get_parser_for("term_list")
 
+def _require_theory(what: str) -> None:
+    """Raise a clear error when no theory is loaded.
+
+    Without this check the parser fails deep inside with an AttributeError
+    on ``None``, which does not say what is missing.
+    """
+    if theory.thy is None:
+        raise theory.TheoryException(
+            "%s: no theory loaded, call context.set_context(<theory name>) first" % what)
+
 def parse_type(s: str, *, check_type: bool = True) -> Type:
     """Parse a type."""
     T = type_parser.parse(s)
     if check_type:
+        _require_theory("parse_type")
         theory.thy.check_type(T)
     return T
 
 def parse_term(s: Union[str, List[str]]) -> Term:
     """Parse a term."""
+    _require_theory("parse_term")
     # Permit parsing a list of strings by concatenating them.
     if isinstance(s, list):
         s = " ".join(s)
