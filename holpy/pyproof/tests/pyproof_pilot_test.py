@@ -102,5 +102,26 @@ class PilotTest(unittest.TestCase):
             compile_in("real", src)
 
 
+    def test_an_elif_body_left_as_ellipsis_is_an_unproved_gap(self) -> None:
+        ct = compile_in("real", "def f(u: real, v: real):\n    given(t=(u <= v) | (v <= u))\n"
+                                "    show((u <= v) | (v <= u))\n    if u <= v:\n"
+                                "        assert (u <= v) | (v <= u), by(auto)\n"
+                                "    elif v <= u:\n        ...\n")
+        self.assertEqual(ct.status, "unproved")
+        self.assertEqual([(g.lineno, g.kind, str(g.claim)) for g in ct.gaps],
+                         [(7, "unproved", "v <= u --> u <= v | v <= u")])
+
+    def test_an_else_body_left_as_ellipsis_is_an_unproved_gap(self) -> None:
+        ct = compile_in("real", "def f(u: real, v: real):\n    show((u <= v) | (v <= u))\n"
+                                "    if u <= v:\n        assert (u <= v) | (v <= u), by(auto)\n"
+                                "    else:\n        ...\n")
+        self.assertEqual([g.kind for g in ct.gaps], ["unproved"])
+
+    def test_both_branches_as_ellipsis_is_an_error(self) -> None:
+        with self.assertRaisesRegex(PyProofError, "both branches are `...`"):
+            compile_in("real", "def f(u: real, v: real):\n    show((u <= v) | (v <= u))\n"
+                               "    if u <= v:\n        ...\n    else:\n        ...\n")
+
+
 if __name__ == "__main__":
     unittest.main()

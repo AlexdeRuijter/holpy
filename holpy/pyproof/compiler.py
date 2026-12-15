@@ -270,6 +270,32 @@ class _Compiler(_Terms, _Discharge, _Rewriting, _Matching):
                                "end it with an assert")
         return inner
 
+    @staticmethod
+    def is_ellipsis(body: list[ast.stmt]) -> bool:
+        return (len(body) == 1 and isinstance(body[0], ast.Expr)
+                and isinstance(body[0].value, ast.Constant) and body[0].value.value is ...)
+
+    def branches(self, st: ast.If, one: tuple[Term, list[ast.stmt], ast.stmt],
+                 two: tuple[Term, list[ast.stmt], ast.stmt], facts: list[ProofTerm],
+                 assumed: list[Term]) -> tuple[ProofTerm, ProofTerm]:
+        """Both branches of a case split. A branch whose body is ``...`` is unproved: it
+        owes the claim the other branch ends with, recorded as a gap."""
+        open_ = [self.is_ellipsis(b[1]) for b in (one, two)]
+        if all(open_):
+            raise PyProofError(f"{self.loc(st)}: both branches are `...`, so nothing says "
+                               "what they prove; prove one of them, or leave the whole "
+                               "proof as `...`")
+        done = [None if o else self.branch(b[2], b[0], b[1], facts, assumed)
+                for o, b in zip(open_, (one, two))]
+        claim = next(d for d in done if d is not None).prop
+        for k, b in enumerate((one, two)):
+            if done[k] is None:
+                hyp, body = b[0], b[1]
+                self.gaps.append(Gap(body[0].lineno, Implies(hyp, claim),
+                                     "branch without proof", kind="unproved"))
+                done[k] = ProofTerm.sorry(Thm(claim, tuple(dict.fromkeys(assumed + [hyp]))))
+        return done[0], done[1]  # type: ignore[return-value]
+
     def cases(self, st: ast.If, facts: list[ProofTerm], assumed: list[Term]) -> ProofTerm:
         """``if A: .. else: ..`` (excluded middle on A) or ``if A: .. elif B: ..`` (needs
         the fact ``A | B``). Every branch must end with the same claim."""
@@ -286,13 +312,13 @@ class _Compiler(_Terms, _Discharge, _Rewriting, _Matching):
                 scope = "\n".join(f"    - {f.prop}" for f in facts) or "    (none)"
                 raise PyProofError(f"{self.loc(st)}: `if/elif` needs the fact {disj} in scope"
                                    f"\n  facts in scope:\n{scope}")
-            b1 = self.branch(st, P, st.body, facts, assumed)
-            b2 = self.branch(other, Q, other.body, facts, assumed)
+            b1, b2 = self.branches(st, (P, st.body, st), (Q, other.body, other),
+                                   facts, assumed)
             thm, hyps = "disjE", (fact, P, Q)
         else:
             Q = Not(P)
-            b1 = self.branch(st, P, st.body, facts, assumed)
-            b2 = self.branch(st.orelse[0], Q, st.orelse, facts, assumed)
+            b1, b2 = self.branches(st, (P, st.body, st), (Q, st.orelse, st.orelse[0]),
+                                   facts, assumed)
             thm, hyps = "classical_cases", (None, P, Q)
         if b1.prop != b2.prop:
             raise PyProofError(f"{self.loc(st)}: the branches end with different claims: "
