@@ -128,7 +128,7 @@ class SetTest(unittest.TestCase):
             self.assertEqual(self.prop("S: Set[nat]", "size_of(x for x in S) == 0"),
                              "card S = 0")
             self.assertEqual(self.prop("S: Set[nat]", "size_of(x + 1 for x in S if x < 3) == 0"),
-                             "card (image (%x. x + 1) ({x. x Mem S & x < 3})) = 0")
+                             "card {x + 1 for x. x Mem S & x < 3} = 0")
         finally:
             del AGGREGATES[("size_of", "set", None)]
 
