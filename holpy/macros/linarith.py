@@ -51,7 +51,8 @@ __all__ = ["LinarithException", "RealLinarithMacro", "NatLinarithMacro",
            "lin_norm", "norm_fact", "push_denom", "to_sign_facts",
            "find_certificate", "py_lin", "py_sign_facts", "check_goal",
            "can_refute", "prove_false", "sign_facts_of", "certificate_data",
-           "replay_certificate", "RealLinarithCertMacro"]
+           "replay_certificate", "RealLinarithCertMacro", "is_disequality",
+           "nat_preprocess", "nat_subtractions"]
 
 from fractions import Fraction
 from math import gcd
@@ -724,6 +725,15 @@ def _by_contradiction(goal: Term, pts: List[ProofTerm]) -> ProofTerm:
     return apply_theorem("contradiction", goal_pt.implies_intr(neg))
 
 
+def is_disequality(t: Term) -> bool:
+    """Whether ``t`` is ``¬(a = b)``.
+
+    Linear arithmetic cannot use a disequality (it is a disjunction of two
+    strict facts), so the macros leave such facts out instead of failing.
+    """
+    return t.is_not() and t.arg.is_equals()
+
+
 def check_goal(goal: Term) -> None:
     """Raise unless goal is false, a real comparison, or a real equality."""
     if goal.is_const("false") or _comparison(goal):
@@ -744,7 +754,7 @@ class RealLinarithMacro(Macro):
 
     def eval(self, goal: Term, prevs) -> Thm:
         check_goal(goal)
-        props = [prev.prop for prev in prevs]
+        props = [prev.prop for prev in prevs if not is_disequality(prev.prop)]
         if goal.is_const("false"):
             goals = [props]
         elif goal.is_equals():
@@ -756,7 +766,7 @@ class RealLinarithMacro(Macro):
         return Thm(goal, *(prev.hyps for prev in prevs))
 
     def get_proof_term(self, goal: Term, pts) -> ProofTerm:
-        pts = list(pts)
+        pts = [pt for pt in pts if not is_disequality(pt.prop)]
         check_goal(goal)
         if goal.is_const("false"):
             return prove_false(pts)
@@ -904,19 +914,88 @@ class NatLinarithMacro(Macro):
             p = pt.prop.arg if pt.prop.is_not() else pt.prop
             if not _nat_comparison(p):
                 raise LinarithException("nat_linarith: not a nat comparison: %s" % pt.prop)
-        if goal.is_const("false"):
-            return nat_prove_false(pts)
-        if not _nat_comparison(goal):
+        if not (goal.is_const("false") or _nat_comparison(goal)):
             raise LinarithException("nat_linarith: unsupported goal %s" % goal)
+        return _nat_split(goal, nat_preprocess(pts), [])
 
-        def by_contradiction(g):
-            neg = Not(g)
-            false_pt = nat_prove_false(pts + [ProofTerm.assume(neg)])
-            g_pt = apply_theorem("falseE", false_pt, concl=g)
-            return apply_theorem("contradiction", g_pt.implies_intr(neg))
 
-        if goal.is_equals():
-            a, b = goal.args
-            both = apply_theorem("conjI", by_contradiction(a <= b), by_contradiction(b <= a))
-            return ProofTerm.theorem("le_antisym").substitution(m=a, n=b).equal_elim(both)
-        return by_contradiction(goal)
+def nat_preprocess(pts: List[ProofTerm]) -> List[ProofTerm]:
+    """Facts ``nat_linarith`` can read: ``¬(x = 0)`` and ``¬(0 = x)`` become
+    ``1 ≤ x`` (``le_1_2``); other disequalities are left out."""
+    out = []
+    for pt in pts:
+        if is_disequality(pt.prop):
+            a, b = pt.prop.arg.args
+            if b.is_zero():
+                out.append(apply_theorem("le_1_2", pt))
+            elif a.is_zero():
+                out.append(apply_theorem("le_1_2", pt.on_prop(arg_conv(rewr_conv("eq_sym_eq")))))
+        else:
+            out.append(pt)
+    return out
+
+
+#: Most truncated subtractions ``nat_linarith`` splits on (``2 ** n`` branches).
+NAT_SPLIT_SUBTRACTIONS = 3
+
+
+def nat_subtractions(ts: List[Term]) -> List[Term]:
+    """The truncated subtractions ``a - b`` on nat in ``ts``, innermost first."""
+    out: List[Term] = []
+
+    def walk(t: Term) -> None:
+        if t.is_comb():
+            walk(t.fun)
+            walk(t.arg)
+            if t.is_minus() and t.arg1.get_type() == NatType and t not in out:
+                out.append(t)
+        elif t.is_abs():
+            walk(t.body)
+    for t in ts:
+        walk(t)
+    return out
+
+
+def _nat_split(goal: Term, pts: List[ProofTerm], done: List[Term]) -> ProofTerm:
+    """Prove ``goal`` by ``nat_linarith``, splitting on truncated subtractions.
+
+    The search treats ``a - b`` as an atom. When that fails, the proof splits
+    on ``b ≤ a``: then ``a - b + b = a`` (``sub_add``); otherwise ``a < b``
+    and ``a - b = 0`` (``sub_eq_0``). The two branches are joined with
+    ``classical_cases``.
+    """
+    try:
+        return _nat_linarith(goal, pts)
+    except LinarithException:
+        subs = [t for t in nat_subtractions([goal] + [pt.prop for pt in pts]) if t not in done]
+        if not subs or len(done) >= NAT_SPLIT_SUBTRACTIONS:
+            raise
+    a, b = subs[0].arg1, subs[0].arg
+    case = b <= a
+    h1 = ProofTerm.assume(case)
+    p1 = _nat_split(goal, pts + [apply_theorem("sub_add", h1)], done + [subs[0]])
+    h2 = ProofTerm.assume(Not(case))
+    lt = ProofTerm.theorem("not_le").substitution(m=b, n=a).equal_elim(h2)  # a < b
+    le = apply_theorem("lt_imp_le", lt)
+    zero = ProofTerm.theorem("sub_eq_0").substitution(x=a, y=b).symmetric().equal_elim(le)
+    p2 = _nat_split(goal, pts + [lt, zero], done + [subs[0]])
+    return apply_theorem("classical_cases", p1.implies_intr(case), p2.implies_intr(Not(case)),
+                         concl=goal)
+
+
+def _nat_linarith(goal: Term, pts: List[ProofTerm]) -> ProofTerm:
+    """``goal`` (``false`` or a nat comparison) from nat comparison facts."""
+    if goal.is_const("false"):
+        return nat_prove_false(pts)
+
+    def by_contradiction(g):
+        neg = Not(g)
+        false_pt = nat_prove_false(pts + [ProofTerm.assume(neg)])
+        g_pt = apply_theorem("falseE", false_pt, concl=g)
+        return apply_theorem("contradiction", g_pt.implies_intr(neg))
+
+    if goal.is_equals():
+        a, b = goal.args
+        both = apply_theorem("conjI", by_contradiction(a <= b), by_contradiction(b <= a))
+        return ProofTerm.theorem("le_antisym").substitution(m=a, n=b).equal_elim(both)
+    return by_contradiction(goal)

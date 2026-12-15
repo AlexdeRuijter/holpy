@@ -113,6 +113,10 @@ class RealLinarithTest(unittest.TestCase):
     def testNegatedHypothesis(self):
         self.prove(["¬(x ≤ y)", "y ≥ 5"], "x > 5")
 
+    def testDisequalityLeftOut(self):
+        # A disequality is a disjunction; it is left out instead of refused.
+        self.prove(["x < y", "¬(x = z)"], "x ≤ y")
+
     def testAtoms(self):
         # Non-linear terms are opaque atoms.
         self.prove(["x * y ≤ 1", "max x y ≥ x * y"], "x * y < max x y + 1")
@@ -176,6 +180,19 @@ class NatLinarithTest(unittest.TestCase):
         self.prove(["m ≤ n", "n ≤ m"], "m = n")
         self.prove(["m = n + 1"], "n < m")
         self.prove(["m ≥ n", "m > n + k"], "k < m")
+
+    def testDisequalities(self):
+        # ¬(x = 0) is read as 1 ≤ x; other disequalities are left out.
+        self.prove(["¬(n = 0)"], "1 ≤ n")
+        self.prove(["¬(0 = n)"], "0 < n")
+        self.prove(["¬(m = n)", "m ≤ n"], "m ≤ n + 1")
+
+    def testTruncatedSubtraction(self):
+        # a - b is split on b ≤ a when it is not an atom the search can use.
+        self.prove([], "m - n ≤ m")
+        self.prove(["n ≤ m"], "m - n + n = m")
+        self.prove(["m < n"], "m - n = 0")
+        self.prove(["k ≤ n"], "m - n ≤ m - k")
 
     def testNeedsRealTheory(self):
         # In a theory without real the macro says so, instead of failing
