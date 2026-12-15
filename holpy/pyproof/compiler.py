@@ -33,6 +33,23 @@ from holpy.pyproof.terms import _DUNDER, _Terms
 _SPELL = {"==": "=", "<": "<", "<=": "<="}
 
 
+def transitivity_candidate(shape: Term) -> str | None:
+    """A library theorem that states ``shape`` (``a R b ⟶ b S c ⟶ a T c``) up to the names
+    of its variables, if there is one."""
+    for name, th in theory.thy.get_data("theorems").items():
+        try:
+            rule = as_rule(ProofTerm.theorem(name), curry=True)
+            if len(rule.pats) != 2:
+                continue
+            inst = matcher.first_order_match(rule.concl, shape.strip_implies()[1])
+            for p, q in zip(rule.pats, shape.strip_implies()[0]):
+                inst = matcher.first_order_match(p, q, inst)
+        except Exception:
+            continue
+        return name
+    return None
+
+
 class _Compiler(_Terms, _Discharge, _Rewriting, _Matching):
     def __init__(self, tree: ast.FunctionDef, filename: str, keep_going: bool,
                  namespace: dict[str, Any] | None = None):
@@ -635,7 +652,15 @@ class _Compiler(_Terms, _Discharge, _Rewriting, _Matching):
                 eqs.append((str(f.prop), f))
             else:
                 eqs.append(self.reason_pt(st, r, where))
-        return self.rewrite_with(lhs, rhs, eqs, where, f"link {k}")
+        try:
+            return self.rewrite_with(lhs, rhs, eqs, where, f"link {k}")
+        except PyProofError as err:
+            # not a rewrite: the link as a step of its own, as an assert would prove it
+            # (`by(L.le_antisym, h1, h2)` for `a == b` with h1: a <= b, h2: b <= a)
+            try:
+                return self.justify(st, Eq(lhs, rhs), list(self.scope_facts), rs)
+            except PyProofError:
+                raise err from None
 
     def combine(self, acc: ProofTerm, rel1: str, link: ProofTerm, rel2: str, k: int,
                 where: str) -> tuple[ProofTerm, str]:
@@ -655,8 +680,19 @@ class _Compiler(_Terms, _Discharge, _Rewriting, _Matching):
         T = str(acc.prop.fun.arg.get_type())
         lemma = TRANS.get((T, rel1, rel2))
         if lemma is None:
+            a, b, c = (Var(n, acc.prop.fun.arg.get_type()) for n in ("a", "b", "c"))
+            rel = "<" if "<" in (rel1, rel2) else "<="
+            shape = Implies(self.relation(rel1, a, b), self.relation(rel2, b, c),
+                            self.relation(rel, a, c))
+            fit = transitivity_candidate(shape)
+            how = (f"the library lemma {fit} fits: register it in the module with\n"
+                   f"    register_transitivity({T!r}, {rel1!r}, {rel2!r}, {fit!r})"
+                   if fit is not None else
+                   f"prove `{shape}` as a lemma and register it in the module with\n"
+                   f"    register_transitivity({T!r}, {rel1!r}, {rel2!r}, \"<lemma name>\")")
             raise PyProofError(f"{where}\n  link {k}: no transitivity lemma registered for "
-                               f"`{rel1}` then `{rel2}` on {T}; see register_transitivity")
+                               f"`{rel1}` then `{rel2}` on {T}, so the links cannot be "
+                               f"combined; {how}\n  (from holpy.pyproof import register_transitivity)")
         rule = as_rule(self.theorem_pt(lemma), curry=True)
         try:
             if len(rule.pats) != 2:

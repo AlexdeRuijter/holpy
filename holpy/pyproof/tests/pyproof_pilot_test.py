@@ -170,5 +170,24 @@ class PilotTest(unittest.TestCase):
         self.assertEqual(ct.status, "proved")
 
 
+    def test_a_missing_transitivity_registration_says_how_to_register(self) -> None:
+        src = ("def f(u: int, v: int, w: int):\n    given(h1=u <= v, h2=v <= w)\n"
+               "    show(u <= w)\n    assert u <= v <= w, by(h1, h2)\n")
+        with self.assertRaisesRegex(PyProofError, r"no transitivity lemma registered for "
+                                                  r"`<=` then `<=` on int.*\n.*"
+                                                  r"register_transitivity\('int', '<=', '<='"):
+            compile_in("int", src)
+
+
+    def test_a_chain_link_that_is_no_rewrite_is_proved_as_a_step(self) -> None:
+        # `==` link by an antisymmetry lemma and two facts, between compound terms
+        ct = compile_in("real", "def f(x: real, y: real):\n"
+                                "    given(h1=min(x, y) <= min(y, x), h2=min(y, x) <= min(x, y))\n"
+                                "    show(min(x, y) == min(y, x) + 0)\n"
+                                "    assert min(x, y) == min(y, x) == min(y, x) + 0, "
+                                "by((L.real_le_antisym, h1, h2), L.real_add_rid)\n")
+        self.assertEqual(ct.status, "proved")
+
+
 if __name__ == "__main__":
     unittest.main()
