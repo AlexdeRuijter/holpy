@@ -133,11 +133,69 @@ class ItemsTest(unittest.TestCase):
             "Attribute even_zero [hint_backward]",
             "Theorem even_Suc: even n --> even (Suc (Suc n))",
             "Attribute even_Suc [hint_backward]",
-            "Theorem even_cases: even _a1 --> (_a1 = 0 --> P) --> (!n. _a1 = Suc (Suc n) --> even n --> P) --> P"
+            "Theorem even_cases: even _a1 --> (_a1 = 0 --> P) --> (!n. _a1 = Suc (Suc n) --> even n --> P) --> P",
+            "Theorem even_rule_induct: P 0 --> (!n. even n --> P n --> P (Suc (Suc n))) --> even _a1 --> P _a1"
         ]
 
         with global_setting(unicode=False):
             self.assertEqual(printer.print_extensions(ext), '\n'.join(ext_output))
+
+    def parsePred(self, type, *props):
+        """Parse a def.pred item named p in theory nat; return its error as a string."""
+        basic.load_theory('nat')
+        item = items.parse_item({
+            "name": "p", "ty": "def.pred", "type": type,
+            "rules": [{"name": "p_%d" % i, "prop": prop} for i, prop in enumerate(props)]})
+        return str(item.error)
+
+    def testPredAcceptsSideConditions(self):
+        self.assertEqual(self.parsePred(
+            "nat => nat => bool", "p 0 n", "m < n --> p m n --> ~(m = 0) --> p (Suc m) n"), "None")
+
+    def testPredRejectsNonPositive(self):
+        for prop in ["~(p n) --> p n",
+                     "(p n --> false) --> p n",
+                     "(!m. p m) --> p n",
+                     "p (if p 0 then 0 else 1) --> p n"]:
+            self.assertRegex(self.parsePred("nat => bool", prop),
+                             "a premise must be|occurs in an argument")
+
+    def testPredRejectsExtraTypeVariable(self):
+        self.assertIn("type variables not in", self.parsePred(
+            "nat => bool", "(!x::'a. !y. x = y) --> p n"))
+
+    def testPredRejectsReservedNames(self):
+        self.assertIn("reserved variable name", self.parsePred("nat => bool", "p P"))
+        self.assertIn("wrong number of arguments", self.parsePred("nat => nat => bool", "p n"))
+
+    def testDefinitionRejectsSelfReference(self):
+        basic.load_theory('logic_base')
+        item = items.parse_item({
+            "name": "badc", "prop": "badc <--> ~badc", "ty": "def", "type": "bool"})
+        self.assertIn("occurs in its own definition", str(item.error))
+
+    def testDefinitionRejectsSelfReferenceAtInstance(self):
+        basic.load_theory('nat')
+        item = items.parse_item({
+            "name": "badp", "prop": "badp x <--> ~(badp (0::nat))", "ty": "def",
+            "type": "'a => bool"})
+        # The constant has its declared type while its definition is read, so a
+        # use at another instance does not even type-check.
+        self.assertIsNotNone(item.error)
+
+    def testDefinitionRejectsExtraTypeVariable(self):
+        basic.load_theory('logic_base')
+        item = items.parse_item({
+            "name": "badt", "prop": "badt <--> (!x::'a. !y. x = y)", "ty": "def",
+            "type": "bool"})
+        self.assertIn("type variables in rhs", str(item.error))
+
+    def testDefinitionAcceptsPolymorphic(self):
+        basic.load_theory('logic_base')
+        item = items.parse_item({
+            "name": "all_eq", "prop": "all_eq x <--> (!y. x = y)", "ty": "def",
+            "type": "'a => bool"})
+        self.assertIsNone(item.error)
 
 
 if __name__ == "__main__":

@@ -25,6 +25,22 @@ class ItemException(Exception):
         return self.err
 
 
+def subterm_types(t):
+    """Yield the type of every variable, constant and binder in ``t``."""
+    if t.is_comb():
+        yield from subterm_types(t.fun)
+        yield from subterm_types(t.arg)
+    elif t.is_abs():
+        yield t.var_T
+        yield from subterm_types(t.body)
+    elif not t.is_bound():
+        yield t.T
+
+def term_tvars(t):
+    """Return the set of type variables occurring anywhere in ``t``."""
+    return set(tv for T in subterm_types(t) for tv in T.get_tvars())
+
+
 class Item:
     """Base class for different types of items."""
     def __init__(self, data):
@@ -353,6 +369,19 @@ class Definition(Item):
                     "Definition %s: extra variables in rhs: %s" % (
                         self.name, ", ".join(v for v in rhs_vars - lhs_vars)))
 
+            # The equation is added as an axiom, so it must be a definition:
+            # a right side that mentions the constant (c <--> ~c) or a type
+            # variable the constant's type does not fix (c <--> !x::'a. !y. x = y,
+            # true at some 'a and false at others) makes the theory inconsistent.
+            if Const(self.name, self.type) in self.prop.rhs.get_consts():
+                raise ItemException(
+                    "Definition %s: the constant occurs in its own definition" % self.name)
+            extra_tvars = term_tvars(self.prop.rhs) - set(self.type.get_tvars())
+            if extra_tvars:
+                raise ItemException(
+                    "Definition %s: type variables in rhs not in the type of the constant: %s" % (
+                        self.name, ", ".join(sorted(str(T) for T in extra_tvars))))
+
         except Exception as error:
             self.type = data['type']
             self.prop = data['prop']
@@ -545,10 +574,39 @@ class Inductive(Item):
                     prop = parser.parse_term(rule['prop'])
 
                 # Test conclusion of the prop
-                _, concl = prop.strip_implies()
-                f, _ = concl.strip_comb()
+                assums, concl = prop.strip_implies()
+                f, args = concl.strip_comb()
                 if f != Const(self.name, self.type):
                     raise ItemException("Inductive %s: wrong head of conclusion" % self.name)
+
+                # The rules and the case and induction rules made from them are
+                # added as axioms. They hold of the least predicate closed under
+                # the rules, which exists when the rules are monotone: each
+                # premise is the predicate applied to arguments, or is free of it.
+                if len(args) != len(self.type.strip_type()[0]):
+                    raise ItemException(
+                        "Inductive %s: wrong number of arguments in conclusion" % self.name)
+                for assum in assums:
+                    if assum.head == f:
+                        args = args + assum.args
+                    elif f in assum.get_consts():
+                        raise ItemException(
+                            "Inductive %s: a premise must be %s applied to arguments, "
+                            "or not contain it" % (self.name, self.name))
+                if any(f in arg.get_consts() for arg in args):
+                    raise ItemException(
+                        "Inductive %s: occurs in an argument of itself" % self.name)
+                extra_tvars = term_tvars(prop) - set(self.type.get_tvars())
+                if extra_tvars:
+                    raise ItemException(
+                        "Inductive %s: type variables not in the type of the constant: %s" % (
+                            self.name, ", ".join(sorted(str(T) for T in extra_tvars))))
+                # P and _a1, _a2, ... are the variables of the generated rules.
+                reserved = [v.name for v in prop.get_vars()
+                            if v.name == "P" or v.name.startswith("_a")]
+                if reserved:
+                    raise ItemException("Inductive %s: reserved variable name: %s" % (
+                        self.name, ", ".join(reserved)))
 
                 self.rules.append({'name': rule['name'], 'prop': prop})
 
@@ -588,6 +646,27 @@ class Inductive(Item):
 
         prop = Implies(*([assum0] + assums + [P]))
         res.append(extension.Theorem(self.cname + "_cases", Thm(prop)))
+
+        # Induction rule: a predicate Q closed under the rules holds wherever
+        # the defined predicate does. In the case for a rule, each premise
+        # `pred us` is followed by the induction hypothesis `Q us`.
+        Q = Var("P", self.type)
+        cases = []
+        for rule in self.rules:
+            prop = rule['prop']
+            As, C = prop.strip_implies()
+            hyps = []
+            for A in As:
+                hyps.append(A)
+                if A.head == pred:
+                    hyps.append(Q(*A.args))
+            case = Implies(*hyps, Q(*C.args))
+            for var in reversed(prop.get_vars()):
+                case = Forall(var, case)
+            cases.append(case)
+
+        prop = Implies(*cases, assum0, Q(*vars))
+        res.append(extension.Theorem(self.cname + "_rule_induct", Thm(prop)))
 
         return res
 
