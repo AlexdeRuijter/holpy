@@ -4,7 +4,131 @@ All notable changes to holpy are documented in this file. The format is based
 on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project
 uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [0.1.0] - Unreleased
+## [0.2.0] - 2026-12-15
+
+The main addition is `holpy.logic.pyproof`, a proof language written as plain
+Python. Its proofs compile to ordinary HolPy proofs that the unchanged kernel
+checks, and every step that the kernel does not check (a `sorry`, an axiom, an
+import from another prover, an oracle) is listed in the report, grouped by
+source. No file under `holpy/kernel` changed in this release.
+
+### Added
+
+- **pyproof, a plain-Python proof language** (`holpy.logic.pyproof`, PRs #79-#87,
+  #90-#93, #95-#120). A proof is a Python function decorated with `@theorem`
+  whose source is read with `ast` and never executed. Hypotheses are `given(...)`,
+  the goal is `show(...)`, and each step is `assert claim, by(reason)`. The
+  result is a `ProofTerm`, exported to the normal linear proof format and checked
+  by `theory.check_proof`. Errors are reported as `file:line` with the failing
+  step or chain link named, and a keep-going mode continues past a failed step.
+  The package docstring holds a syntax table. PRs #110-#120 reached `main`
+  together with the tutorial through PR #124.
+  - Steps: library lemmas cited as `L.name` with premises found among the facts
+    in scope, bounded premise discharge (facts, ∀/⟶ instances, side-condition
+    lemmas), rewriting in both directions with conditional equations, mixed
+    `==`/`<=`/`<` chains with one reason per link and a transitivity registry,
+    `if`/`elif`/`else` case splits, `for` blocks for ∀ (including `range(n)`),
+    ∃ introduction (`by(witness=t)`) and elimination (`choose`), `all`/`any`
+    generators, lambdas and functions as values, and `match` as case analysis on
+    a datatype (`nat`, `list`, `ereal`).
+  - Induction: structural induction by `match` with a self-call, strong
+    induction with `decreasing(measure)`, and `by(induct(x))` /
+    `by(induct(L.rule, x))` (PRs #103-#106).
+  - Automation, all expanded to kernel steps: `by(auto)` dispatches through a
+    solver registry (simp, propositional `auto.solve`, ring, linarith, an
+    instance solver for quantified facts) and records which solver closed each
+    step; `by(linarith)` on `nat` and `real` including `abs`, `max`, `min` and
+    nat subtraction; `by(ring)` on `real` with numeral coefficients (PRs #102,
+    #107, #112, #118). A premise that is a nat or real comparison not among the
+    facts is proved by linear arithmetic from the comparisons in scope, and the
+    facts it used are recorded (PR #94).
+  - Types and structures: `TypeVar`, `Pred[T]`, `Fn[T, U]`; sorts (classes with
+    shapes such as `Mat[n, n]`, operator stubs, invariants cited with `inv(...)`,
+    closure lemmas and inheritance); structure classes with axioms, inheritance,
+    concrete and derived instances (`of=`), and generic theorems specialised at
+    an instance; an order library (`Preorder`, `PartialOrder`, `TotalOrder`)
+    (PRs #97-#101); sets (`Set[T]`, `in`, comprehensions, `| & - <=`) and set
+    aggregates (PR #95).
+  - Analysis notation: `eventually(...)` for sequences, and `limit`, `sup`, `inf`
+    read as registered relations (`has_limit`, `has_sup`, `has_inf` on `real`),
+    never as values (PRs #113, #117).
+  - Definitions and modules: `@definition`, recursive definitions by `match`
+    saved as `fun` items (PR #115), `compile_module(...).save(dir)` writing a
+    HolPy theory file, `recheck_theory(name)`, and `source_of` / `item_of` with a
+    `source` provenance field on saved items (ignored by the kernel).
+  - Trust reporting: `report(module)` lists each theorem as proved, conditional,
+    unproved or axiom, with what it rests on. Gaps have kinds: `by(sorry)` (a
+    proof is owed), a statement with body `...` (unproved), `by(axiom)` (a whole
+    statement with no proof intended, PR #120), and named imports from another
+    prover such as `by(hol_light("NAME"))` (PR #119). Library theorems a proof
+    rests on that have no proof or an oracle proof are listed per source (PR
+    #114), using the new table `holpy/library/meta/imports.json` of library
+    statements taken from HOL Light.
+  - Size: size statistics in the module report (PR #102), `compare_sizes`
+    against stored library proofs (PR #107), a size optimiser that can be
+    switched off (PR #108), and the smallest stored proof as the default
+    objective (PR #111).
+  - `python -m holpy.logic.pyproof check <module>` for CI: exits non-zero when an
+    item does not compile, a step fails, or (unless `--allow-unproved`) a theorem
+    has a gap; `--no-assumptions` also fails on unproved library dependencies.
+- **Tutorial** `docs/tutorial/pyproof.ipynb` (PR #89): from a three-step
+  propositional proof through case splits, chains, quantifiers, induction, sets,
+  structures and sorts to Cauchy-Schwarz on vectors and the max-plus lemma
+  `xsol_greatest`. A test runs its cells and compares them with the stored
+  outputs.
+- **`mp_arith`**, a decision procedure for linear arithmetic over definitions
+  (PR #94): it derives a rewrite table from the stored datatype and function
+  definitions (and from equations marked `mp_arith_row`), splits on
+  constructors, disjunctions, `IF`, `max`/`min` and disequalities, clears
+  positive denominators, and closes each branch with a Farkas certificate. The
+  macros `mp_arith`, `mp_arith_plan` (replays a saved plan without searching)
+  and `real_linarith_cert` (replays given Farkas multipliers) are level 1: they
+  expand to kernel steps and nothing is trusted. Failures are reported as
+  counterexample, possible counterexample, budget, too large or out of fragment.
+- `scripts/prove_library_gaps.py`, which builds library proofs from preceding
+  theorems, checks them as the loader does and stores them.
+
+### Changed
+
+- **Library proofs** (PR #94): 22 theorems in `logic` and `real` that had no
+  proof, a `sorry` or a single `z3` step now have kernel-checked proofs from
+  earlier theorems (among them `de_morgan_thm1`, `real_le_add2`, `real_le_max`,
+  `real_min_le`); the max/min lemmas now rest only on the order facts of `real`.
+- The eight ordered-field axioms of `real` (`real_add_assoc`, `real_add_comm`,
+  `real_add_lid`, `real_add_linv`, `real_mult_assoc`, `real_le_refl`,
+  `real_le_antisym`, `real_le_total`) are stored without a proof, like the other
+  axioms imported from HOL Light's construction of the reals. Their stored proof
+  was a single `z3` step, so the library reported them as proved with an oracle
+  (PR #94).
+- `sympy` and `z3` are imported on first use (PR #116). Loading a theory no
+  longer pulls in sympy, mpmath and z3, which saves about 40 MB and 0.2 s for a
+  proof that uses none of them. `holpy.prover.z3wrapper.z3` is now a lazy module
+  proxy; `z3_loaded` still says whether z3 is installed.
+- `first_order_match` matches a schematic head applied to repeated arguments,
+  such as `?f ?x ?x`, argument by argument (PR #97).
+
+### Fixed
+
+- `semiring_norm` no longer rejects the second distributivity law of the same
+  operations (PR #102).
+
+### Known issues
+
+- Measured on `main` at `1c651a8` (2026-12-15, Python 3.13): the test suite gives
+  1 failed, 1115 passed, 1 skipped and 59 xfailed; the failure is the baseline
+  entry `proofrec_test.py::ProofrecTest::testRecSolveSet`, and
+  `compare_test_baseline.py` exits 0. Library replay of all 3,763 theorem rows
+  (`docs/library_check.tsv`) gives `ok` 2053, `gaps` 78, `noproof` 1584 and
+  `fail` 48; a fresh run differs only in the Z3-brittle `set.nat_finite`.
+- pyproof is new and its API may change. Not supported yet: three-way `elif`,
+  oracle steps (`by(z3)` raises an error), and a script that checks the
+  `by(hol_light(...))` imports against HOL Light; imports are listed per source
+  but never counted as proved.
+- The other known issues of 0.1.0 below still apply: the trusted oracle
+  macros, the experimental `holpy.integral`, `Level.PRIMITIVE` on
+  self-citing proofs, and geometry issues #17 and #18.
+
+## [0.1.0] - 2026-11-13
 
 First alpha release. The public API may change before 1.0.
 
@@ -149,3 +273,6 @@ First alpha release. The public API may change before 1.0.
 - Open geometry issues #17 and #18 (`holpy/geometry/expr.py`): `Circle.__eq__`
   reads `other.center` before its `isinstance` check, and `Fact.__init__`
   ignores `tail` (always `False`).
+
+[0.2.0]: https://github.com/AlexdeRuijter/holpy/compare/v0.1.0...v0.2.0
+[0.1.0]: https://github.com/AlexdeRuijter/holpy/releases/tag/v0.1.0

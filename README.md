@@ -9,10 +9,10 @@ remain in the git history of the repository and of upstream HolPy.
 
 ## Status and limits
 
-holpy 0.1.0 is an alpha release and its public API may change before 1.0. Not
-every bundled theorem has a proof that replays: on `main` at `880edb89` (measured 2026-11-13), 2,047
-of 3,763 library theorems replay in the kernel, 81 check but contain `sorry`,
-1,587 have no stored proof at all, and 48 fail to replay. Some proof steps are
+holpy 0.2.0 is an alpha release and its public API may change before 1.0. Not
+every bundled theorem has a proof that replays: on `main` at `1c651a8` (measured 2026-12-15), 2,053
+of 3,763 library theorems replay in the kernel, 78 check but contain `sorry`,
+1,584 have no stored proof at all, and 48 fail to replay. Some proof steps are
 decided by trusted oracles that expand to no kernel inferences (Z3, sympy and
 numerical evaluation of real constants); see the `CHANGELOG.md` "Known issues"
 section for the list and for the remaining known failures.
@@ -23,7 +23,7 @@ section for the list and for the remaining known failures.
 pip install holpy
 ```
 
-holpy 0.1.0 is an alpha release. It supports Python 3.10 to 3.13. The package
+holpy 0.2.0 is an alpha release. It supports Python 3.10 to 3.13. The package
 bundles its theory library, so no extra data download is needed. `z3-solver` is
 a core dependency.
 
@@ -52,6 +52,35 @@ Output:
 
 The bundled theories live in `holpy/library`; the next section explains where
 holpy looks for yours.
+
+## Proofs in plain Python
+
+`holpy.logic.pyproof` (new in 0.2.0) reads a proof written as a Python function
+and compiles it to an ordinary HolPy proof, which the kernel checks. The
+function is parsed with `ast` and never executed, so it must live in a file:
+
+```python
+from holpy.logic.pyproof import L, by, given, show, theorem
+
+@theorem(theory="logic_base")
+def resolution_left(A: bool, B: bool):
+    given(A | B, ~A)
+    show(B)
+    if A:
+        assert B, by(L.negE_gen)
+    if B:
+        assert B
+    assert B, by(L.disjE)
+
+print(resolution_left.check())   # |- A | B --> ~A --> B
+```
+
+`report(module)` lists each theorem of a module as proved, conditional,
+unproved or axiom, with every `sorry`, axiom, import from another prover and
+oracle it rests on, and `python -m holpy.logic.pyproof check <module>` exits
+non-zero when a proof fails or has a gap. The tutorial
+[`docs/tutorial/pyproof.ipynb`](docs/tutorial/pyproof.ipynb) walks through the
+language, and the docstring of `holpy.logic.pyproof` holds its syntax table.
 
 ## Your own theories
 
@@ -146,17 +175,17 @@ python scripts/check_library.py logic --out /tmp/logic_check.tsv
 ```
 
 Not every bundled theorem currently checks: some are known to fail. A recorded
-run is in `docs/library_check.tsv`; the numbers measured on `main` at `880edb89` and the remaining
+run is in `docs/library_check.tsv`; the numbers measured on `main` at `1c651a8` and the remaining
 failures are in the `CHANGELOG.md` "Known issues" section. Replaying all 3,763
-theorem rows on `main` at `880edb89` (2026-11-13, Python 3.14.4,
-`scripts/check_library.py --jobs 1`) gave `ok` 2047, `gaps` 81, `noproof` 1587
-and `fail` 48. `ok` means the stored proof replays in this kernel; 1,587 of the
+theorem rows on `main` at `1c651a8` (2026-12-15, Python 3.13,
+`scripts/check_library.py`) gave `ok` 2053, `gaps` 78, `noproof` 1584
+and `fail` 48. `ok` means the stored proof replays in this kernel; 1,584 of the
 theorems have no stored proof at all and are not verified, and 48 fail to
 replay.
 
 ## Experimental
 
-`holpy.integral` (symbolic integration) is experimental in 0.1.0. Some of its
+`holpy.integral` (symbolic integration) is experimental in 0.2.0. Some of its
 tests are marked as expected failures, and its API may change.
 
 ## Development

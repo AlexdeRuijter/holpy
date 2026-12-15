@@ -22,8 +22,8 @@ the build job fails before anything is published.
 
 ```
 # bump version in pyproject.toml (and holpy/__init__.py if it is duplicated), merge to main
-git tag v0.1.0
-git push origin v0.1.0
+git tag -s v0.2.0 -m "holpy 0.2.0"
+git push origin v0.2.0
 ```
 
 PyPI versions can never be re-uploaded. If a release fails after upload, bump the version.
