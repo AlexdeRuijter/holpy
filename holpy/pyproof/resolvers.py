@@ -153,7 +153,11 @@ def _nat_extras_open(claim: Term, used: list[ProofTerm]
 
 #: Most case splits ``by(linarith)`` makes (``2 ** n`` branches): truncated subtractions on
 #: nat, and ``abs``, ``max``, ``min`` terms.
-SPLIT_SUBTRACTIONS = 3
+SPLIT_SUBTRACTIONS = 5
+
+
+class SplitBound(Exception):
+    """``by(linarith)`` reached :data:`SPLIT_SUBTRACTIONS` case splits on a branch."""
 
 #: Functions defined by an ``if``: the equation lemma that unfolds each.
 IF_DEFINED = {"abs": "abs_def", "max": "max_def", "min": "min_def"}
@@ -210,8 +214,22 @@ def _linarith_split(macro: str, claim: Term, used: list[ProofTerm], depth: int =
         return pt
     except Exception:
         ifs = [t for t in _if_defined(claim, used, "nat" if nat else "real") if t not in done]
-        if (not unresolved and not ifs) or depth >= SPLIT_SUBTRACTIONS:
+        if not unresolved and not ifs:
             raise
+        known = {f.prop: f for f in used}
+        for t in ifs:  # a condition already decided on this branch needs no split
+            cond = _condition(t)
+            for positive, prop in ((True, cond), (False, Not(cond))):
+                if prop in known:
+                    return _linarith_split(macro, claim,
+                                           used + [_unfold_if(t, positive, known[prop])],
+                                           depth, done + (t,))
+        if depth >= SPLIT_SUBTRACTIONS:
+            left = [str(t) for t in unresolved] + [str(t) for t in ifs]
+            raise SplitBound(f"gave up after {SPLIT_SUBTRACTIONS} nested case splits (on "
+                             f"min/max/abs and truncated subtraction); still to split: "
+                             f"{', '.join(left)}. Prove an intermediate step, or split a "
+                             "case yourself with `if a <= b: ... else: ...`") from None
     if unresolved:
         sub = unresolved[0]
         a, b = sub.arg1, sub.arg

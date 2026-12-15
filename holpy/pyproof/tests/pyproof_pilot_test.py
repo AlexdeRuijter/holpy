@@ -123,5 +123,23 @@ class PilotTest(unittest.TestCase):
                                "    if u <= v:\n        ...\n    else:\n        ...\n")
 
 
+    def test_linarith_splits_nested_min_and_max(self) -> None:
+        ct = compile_in("real", "def f(x: real, y: real, z: real):\n"
+                                "    show(min(min(x, y), z) <= min(x, min(y, z)))\n"
+                                "    assert min(min(x, y), z) <= min(x, min(y, z)), by(linarith)\n")
+        self.assertEqual(ct.status, "proved")
+        ct = compile_in("real", "def f(x: real, y: real):\n"
+                                "    show(abs(abs(x) - abs(y)) <= abs(x - y))\n"
+                                "    assert abs(abs(x) - abs(y)) <= abs(x - y), by(linarith)\n")
+        self.assertEqual(ct.status, "proved")
+
+    def test_linarith_says_when_it_reaches_the_split_bound(self) -> None:
+        terms = " + ".join(f"min(a{i}, b{i})" for i in range(7))
+        params = ", ".join(f"a{i}: real, b{i}: real" for i in range(7))
+        with self.assertRaisesRegex(PyProofError, "gave up after 5 nested case splits"):
+            compile_in("real", f"def f({params}):\n    show({terms} <= 0)\n"
+                               f"    assert {terms} <= 0, by(linarith)\n")
+
+
 if __name__ == "__main__":
     unittest.main()
