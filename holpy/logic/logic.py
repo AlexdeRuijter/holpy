@@ -28,6 +28,30 @@ from holpy.util import typecheck
 
 """Utility functions for logic."""
 
+def subst_var(t: Term, **vals: Term) -> Term:
+    """Replace ordinary variables of ``t`` by name.
+
+    ``Term.subst(x=s)`` addresses schematic variables only, and leaves a
+    variable ``x`` untouched without any error; this is the same call for
+    ordinary variables.
+
+    Parameters
+    ----------
+    t : Term
+        Term to substitute in.
+    **vals : Term
+        Value for each variable name. Values must be closed and of the
+        variable's type; they are not checked here.
+
+    Returns
+    -------
+    Term
+        ``t`` with each named variable replaced, also under binders.
+    """
+    inst = Inst()
+    inst.var_inst = dict(vals)
+    return t.subst(inst)
+
 def is_exists1(t):
     """Whether t is of the form ?!x. P x."""
     return t.is_comb('exists1', 1)

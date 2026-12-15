@@ -59,6 +59,17 @@ def run_macro(self: unittest.TestCase, thy_name: str, macro: Macro, *,
         self.assertEqual(theory.check_proof(prf), Thm(res, assms))
 
 class LogicTest(unittest.TestCase):
+    def testSubstVar(self):
+        from holpy.data import nat
+        k, m, n = [Var(nm, nat.NatType) for nm in ("k", "m", "n")]
+        t = Forall(n, Eq(nat.plus(n, k), k))
+        # the keyword form of Term.subst names schematic variables: k stays
+        self.assertEqual(t.subst(k=m), t)
+        self.assertEqual(logic.subst_var(t, k=m), Forall(n, Eq(nat.plus(n, m), m)))
+        # no capture by the binder of the same name
+        n1 = Var("n1", nat.NatType)
+        self.assertEqual(logic.subst_var(t, k=n), Forall(n1, Eq(nat.plus(n1, n), n)))
+
     def testGetForallName(self):
         test_data = [
             (Forall(x, Forall(y, Eq(x, y))), ["x", "y"]),
