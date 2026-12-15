@@ -41,6 +41,7 @@ import holpy.logic.logic
 import holpy.logic.tactic
 import holpy.macros.induct
 import holpy.macros.linarith
+import holpy.macros.mp_arith.macro
 import holpy.macros.semiring
 import holpy.macros.structural
 import holpy.macros.transfer
@@ -146,6 +147,15 @@ TEST_SAMPLES: dict[str, tuple[str, dict[str, str], str]] = {
         "real",
         {"x": "real", "y": "real", "z": "real", "a": "real", "s": "real", "e": "real"},
         "x < z",
+    ),
+    # holpy/macros/tests/mp_arith_test.py::LinarithCertTest
+    "real_linarith_cert": ("real", {"x": "real", "y": "real"}, "1 1, false"),
+    # holpy/macros/tests/mp_arith_test.py::PlanTest
+    "mp_arith": ("real", {"x": "real", "y": "real"}, "x ≤ y ∨ y ≤ x"),
+    "mp_arith_plan": (
+        "real",
+        {"x": "real", "y": "real"},
+        "auto-generated mp1: N F1.1 F1.1, x ≤ y ∨ y ≤ x",
     ),
     # holpy/data/tests/real_test.py::testRelaxSimplexMacro
     "non_strict_simplex": ("real", {"x": "real", "y": "real"}, "x > 0, y > 0"),

@@ -168,6 +168,7 @@ def load_theory_cache(filename, username="master"):
     if filename == 'real':
         from holpy.data import real  # noqa: F401  (registers macros)
         from holpy.macros import linarith  # noqa: F401  (registers macros)
+        from holpy.macros.mp_arith import macro as _mp_arith  # noqa: F401  (registers mp_arith)
     if filename == 'hoare':
         from holpy.imperative import imp  # noqa: F401  (registers methods)
 
