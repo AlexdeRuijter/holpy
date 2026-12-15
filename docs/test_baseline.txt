@@ -1,1 +1,0 @@
-holpy/prover/tests/proofrec_test.py::ProofrecTest::testRecSolveSet	FAILED	NotImplementedError
