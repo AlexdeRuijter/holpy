@@ -209,6 +209,9 @@ def prove(goal: Term, pts: List[ProofTerm], *, plan: Optional[str] = None,
             leaves_needed=needed)
     except K.NoProof as e:
         if doubt is not None:
+            if eng.notes:  # say why the division or product step did not help
+                doubt = MpArithFailure(doubt.kind, str(doubt).split(": ", 1)[-1] + "; " + eng.notes[-1],
+                                       counterexample=getattr(doubt, "counterexample", None))
             raise doubt
         raise MpArithFailure(
             "out_of_fragment", "the search closes this goal with facts the kernel engine does not "
