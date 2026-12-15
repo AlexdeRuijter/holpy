@@ -351,6 +351,7 @@ class _Compiler(_Terms, _Discharge, _Rewriting, _Matching):
 
     def step(self, st: ast.Assert, facts: list[ProofTerm], assumed: list[Term]) -> ProofTerm:
         self.steps += 1
+        self.step_line = st.lineno  # for premises the search proves on this step's behalf
         t = st.test
         if isinstance(t, ast.Compare) and len(t.ops) > 1:  # a R1 b R2 c claims a R c
             claim = self.chain_claim(t)

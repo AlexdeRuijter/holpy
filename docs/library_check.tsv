@@ -47,8 +47,8 @@ logic	all_conj_distrib	ok		(∀x. A x ∧ B x) ⟶ (∀x. A x) ∧ (∀x. B x)	1
 logic	conj_disj_distribL1	ok		A ∧ (B ∨ C) ⟷ A ∧ B ∨ A ∧ C	75		0.07	
 logic	disj_conj_distribL1	ok		A ∨ B ∧ C ⟷ (A ∨ B) ∧ (A ∨ C)	78		0.03	
 logic	disj_conj_distribL2	noproof		A ∧ B ∨ C ⟷ (A ∨ C) ∧ (B ∨ C)	0		0.00	
-logic	de_morgan_thm1	gaps		¬(A ∧ B) ⟷ ¬A ∨ ¬B	14		0.00	
-logic	de_morgan_thm2	ok		¬(A ∨ B) ⟷ ¬A ∧ ¬B	4	z3	0.01	
+logic	de_morgan_thm1	ok		¬(A ∧ B) ⟷ ¬A ∨ ¬B	73		0.01	
+logic	de_morgan_thm2	ok		¬(A ∨ B) ⟷ ¬A ∧ ¬B	62		0.01	
 logic	not_imp	gaps		¬(A ⟶ B) ⟷ A ∧ ¬B	21		0.01	
 logic	eq_true	ok		A ⟷ A ⟷ true	22		0.01	
 logic	eq_false	ok		¬A ⟷ A ⟷ false	37		0.01	
@@ -83,9 +83,9 @@ logic	conj_false_left	ok		P ∧ false ⟷ false	19		0.00
 logic	imply_neg	gaps		(P ⟶ Q) ⟷ (¬Q ⟶ ¬P)	19		0.01	
 logic	not_or_elim1	noproof		¬(p ∨ q) ⟶ ¬p	0		0.00	
 logic	not_or_elim2	noproof		¬(p ∨ q) ⟶ ¬q	0		0.00	
-logic	conj_true_left	noproof		true ∧ P ⟷ P	0		0.00	
-logic	conj_true_right	noproof		P ∧ true ⟷ P	0		0.00	
-logic	disj_true_left	noproof		true ∨ P ⟷ true	0		0.00	
+logic	conj_true_left	ok		true ∧ P ⟷ P	16		0.00	
+logic	conj_true_right	ok		P ∧ true ⟷ P	16		0.00	
+logic	disj_true_left	ok		true ∨ P ⟷ true	11		0.00	
 logic	disj_true_right	noproof		P ∨ true ⟷ true	0		0.00	
 logic	conj_pos_neg	noproof		P ∧ ¬P ⟷ false	0		0.00	
 logic	conj_neg_pos	noproof		¬P ∧ P ⟷ false	0		0.00	
@@ -111,7 +111,7 @@ logic	conj_extend_exists1	noproof		R ⟶ (∃t. Q t ⟶ P t) ⟶ (∃t. Q t ⟶ 
 logic	implies_or_assm	noproof		(A ⟶ B) ∨ A	0		0.00	
 logic	implies_or_neg_concl	noproof		(A ⟶ B) ∨ ¬B	0		0.00	
 logic	forall_exists	noproof		(∀t. P t) ⟷ ¬(∃t1. ¬(P t1))	0		0.00	
-logic	imp_disj_eq	noproof		(A ⟶ B) ⟷ ¬A ∨ B	0		0.00	
+logic	imp_disj_eq	ok		(A ⟶ B) ⟷ ¬A ∨ B	3		0.00	
 logic	eq_implies1	noproof		A ⟷ B ⟶ A ⟶ B	0		0.00	
 logic	disjI1_syllogism	noproof		(P ∨ Q ⟶ R) ⟶ P ⟶ R	0		0.00	
 logic	disjI2_syllogism	noproof		(P ∨ Q ⟶ R) ⟶ Q ⟶ R	0		0.00	
@@ -649,19 +649,19 @@ rat	rat_add_assoc	noproof		x + (y + z) = x + y + z	0		0.00
 rat	rat_add_comm	noproof		x + y = y + x	0		0.00	
 rat	rat_mult_assoc	noproof		x * (y * z) = x * y * z	0		0.00	
 rat	rat_mult_comm	noproof		x * y = y * x	0		0.00	
-real	real_add_assoc	ok		x + (y + z) = x + y + z	4	z3	0.01	
-real	real_add_comm	ok		x + y = y + x	4	z3	0.01	
-real	real_add_lid	ok		0 + x = x	4	z3	0.01	
+real	real_add_assoc	noproof		x + (y + z) = x + y + z	0		0.00	
+real	real_add_comm	noproof		x + y = y + x	0		0.00	
+real	real_add_lid	noproof		0 + x = x	0		0.00	
 real	real_add_rid	ok		x + 0 = x	19		0.00	
-real	real_add_linv	ok		-x + x = 0	4	z3	0.01	
-real	real_mult_assoc	ok		x * (y * z) = x * y * z	4	z3	0.01	
+real	real_add_linv	noproof		-x + x = 0	0		0.00	
+real	real_mult_assoc	noproof		x * (y * z) = x * y * z	0		0.00	
 real	real_mult_comm	noproof		x * y = y * x	0		0.00	
 real	real_mul_lid	noproof		1 * x = x	0		0.00	
 real	real_add_ldistrib	noproof		x * (y + z) = x * y + x * z	0		0.00	
-real	real_le_refl	ok		x ≤ x	4	z3	0.00	
-real	real_le_antisym	ok		x ≤ y ∧ y ≤ x ⟷ x = y	4	z3	0.01	
+real	real_le_refl	noproof		x ≤ x	0		0.00	
+real	real_le_antisym	noproof		x ≤ y ∧ y ≤ x ⟷ x = y	0		0.00	
 real	real_le_trans	noproof		x ≤ y ⟶ y ≤ z ⟶ x ≤ z	0		0.00	
-real	real_le_total	ok		x ≤ y ∨ y ≤ x	4	z3	0.01	
+real	real_le_total	noproof		x ≤ y ∨ y ≤ x	0		0.00	
 real	real_le_ladd_imp	noproof		y ≤ z ⟶ x + y ≤ x + z	0		0.00	
 real	real_le_mul	noproof		0 ≤ x ⟶ 0 ≤ y ⟶ 0 ≤ x * y	0		0.00	
 real	real_ge_add	noproof		x ≥ 0 ⟶ y ≥ 0 ⟶ x + y ≥ 0	0		0.00	
@@ -672,7 +672,7 @@ real	real_gt_mul	noproof		x > 0 ⟶ y > 0 ⟶ x * y > 0	0		0.00
 real	real_lt_neq	noproof		x < y ⟶ ¬(x = y)	0		0.00	
 real	real_gt_neq	noproof		x > y ⟶ ¬(x = y)	0		0.00	
 real	real_gt_to_neq	noproof		x > 0 ⟶ ¬(x = 0)	0		0.00	
-real	real_lt_le	noproof		x < y ⟷ x ≤ y ∧ ¬(x = y)	0		0.00	
+real	real_lt_le	ok		x < y ⟷ x ≤ y ∧ ¬(x = y)	86		0.03	
 real	real_inv_0	noproof		real_inverse 0 = 0	0		0.00	
 real	real_mul_linv	noproof		¬(x = 0) ⟶ real_inverse x * x = 1	0		0.00	
 real	real_of_nat_eq	noproof		(of_nat::nat ⇒ real) m = of_nat n ⟷ m = n	0		0.00	
@@ -691,8 +691,8 @@ real	real_mul_lzero	ok		0 * x = 0	19		0.00
 real	real_neg_neg	ok		--x = x	27		0.01	
 real	real_mul_rneg	ok		x * -y = -(x * y)	42		0.01	
 real	real_mul_lneg	ok		-x * y = -(x * y)	27		0.01	
-real	real_lt_add2	ok		w < x ⟶ y < z ⟶ w + y < x + z	5	z3	0.05	
-real	real_le_add2	ok		w ≤ x ⟶ y ≤ z ⟶ w + y ≤ x + z	5	z3	0.02	
+real	real_lt_add2	ok		w < x ⟶ y < z ⟶ w + y < x + z	66		0.02	
+real	real_le_add2	ok		w ≤ x ⟶ y ≤ z ⟶ w + y ≤ x + z	22		0.01	
 real	real_neg_add	ok		-(x + y) = -x + -y	82		0.03	
 real	real_neg_0	ok		-(0::real) = 0	25		0.01	
 real	real_le_lneg	ok		-x ≤ y ⟷ 0 ≤ x + y	87		0.06	
@@ -720,16 +720,16 @@ real	real_geq_trans	noproof		x ≥ y ⟶ y ≥ z ⟶ x ≥ z	0		0.00
 real	real_le_add	ok		0 ≤ x ⟶ 0 ≤ y ⟶ 0 ≤ x + y	19		0.01	
 real	real_lte_antisym	ok		¬(x < y ∧ y ≤ x)	32		0.01	
 real	real_sub_le	ok		0 ≤ x - y ⟷ y ≤ x	58		0.06	
-real	real_neg_sub	gaps		-(x - y) = y - x	43		0.01	
+real	real_neg_sub	ok		-(x - y) = y - x	30		0.01	
 real	real_le_lt	noproof		x ≤ y ⟷ x < y ∨ x = y	0		0.00	
-real	real_sub_lt	gaps		0 < x - y ⟷ y < x	54		0.01	
-real	real_not_lt	noproof		¬(x < y) ⟷ y ≤ x	0		0.00	
+real	real_sub_lt	ok		0 < x - y ⟷ y < x	38		0.01	
+real	real_not_lt	ok		¬(x < y) ⟷ y ≤ x	16		0.00	
 real	real_sub_0	ok		x - y = 0 ⟷ x = y	133		0.05	
-real	real_poly_neg1	noproof		-x = -1 * x	0		0.00	
-real	real_poly_neg2	noproof		x - y = x + -1 * y	0		0.00	
+real	real_poly_neg1	ok		-x = -1 * x	15		0.01	
+real	real_poly_neg2	ok		x - y = x + -1 * y	32		0.01	
 real	real_sub_rzero	ok		x - 0 = x	29		0.05	
-real	real_let_add2	ok		w ≤ x ⟶ y < z ⟶ w + y < x + z	5	z3	0.02	
-real	real_lte_add2	ok		w < x ⟶ y ≤ z ⟶ w + y < x + z	5	z3	0.02	
+real	real_let_add2	ok		w ≤ x ⟶ y < z ⟶ w + y < x + z	61		0.02	
+real	real_lte_add2	ok		w < x ⟶ y ≤ z ⟶ w + y < x + z	61		0.02	
 real	real_add_rdistrib	ok		(x + y) * z = x * z + y * z	32		0.01	
 real	real_eq_neg2	ok		-x = -y ⟷ x = y	4	z3	0.01	
 real	real_sub_refl	ok		x - x = 0	8		0.00	
@@ -747,15 +747,15 @@ real	real_abs_lt	ok		abs x < k ⟷ -k < x ∧ x < k	4	z3	0.20
 real	real_abs_mul	ok		abs (x * y) = abs x * abs y	23	z3	0.05	
 real	real_min_max	ok		min x y = -(max (-x) (-y))	4	z3	0.01	
 real	real_max_min	ok		max x y = -(min (-x) (-y))	4	z3	0.05	
-real	real_le_max	ok		z ≤ max x y ⟷ z ≤ x ∨ z ≤ y	4	z3	0.01	
+real	real_le_max	ok		z ≤ max x y ⟷ z ≤ x ∨ z ≤ y	105		0.03	
 real	real_le_min	ok		z ≤ min x y ⟷ z ≤ x ∧ z ≤ y	4	z3	0.03	
 real	real_lt_min	ok		z < min x y ⟷ z < x ∧ z < y	4	z3	0.06	
-real	real_min_le	ok		min x y ≤ z ⟷ x ≤ z ∨ y ≤ z	4	z3	0.01	
+real	real_min_le	ok		min x y ≤ z ⟷ x ≤ z ∨ y ≤ z	109		0.04	
 real	real_max_lt	ok		max x y < z ⟷ x < z ∧ y < z	4	z3	0.01	
 real	real_min_eq_left	ok		x ≤ y ⟶ min x y = x	19		0.01	
 real	real_min_eq_right	ok		x > y ⟶ min x y = y	15	z3	0.01	
 real	real_max_eq_right	ok		x ≤ y ⟶ max x y = y	19		0.00	
-real	real_max_eq_left	ok		x > y ⟶ max x y = x	15	z3	0.01	
+real	real_max_eq_left	ok		x > y ⟶ max x y = x	34		0.01	
 real	real_pow_le	ok		0 ≤ x ⟶ 0 ≤ x ^ n	44	z3	0.02	
 real	real_pow_lt	ok		0 < x ⟶ 0 < x ^ n	44	z3	0.02	
 real	real_abs_pow	fail	TypeInferenceException	abs (x ^ n) = abs x ^ n	0		0.00	Unable to unify real with nat => ?'_t1
@@ -929,7 +929,7 @@ real	real_of_int_minus	noproof		of_int m - of_int n = of_int (m - n)	0		0.00
 real	real_of_int_mul	noproof		of_int m * of_int n = of_int (m * n)	0		0.00	
 real	real_ge_to_le	ok		x > y ⟷ y < x	15		0.00	
 real	real_geq_to_leq	ok		x ≥ y ⟷ y ≤ x	15		0.00	
-real	real_not_leq	noproof		¬(x ≤ y) ⟷ x > y	0		0.00	
+real	real_not_leq	ok		¬(x ≤ y) ⟷ x > y	18		0.01	
 real	real_ge_le_same_num	noproof		x = y ⟷ x ≤ y ∧ x ≥ y	0		0.00	
 real	real_of_int_0	noproof		of_int 0 = 0	0		0.00	
 real	real_of_int_1	noproof		of_int 1 = 1	0		0.00	
@@ -978,9 +978,9 @@ real	max_less_0	noproof		x < 0 ⟶ y < 0 ⟶ max x y < 0	0		0.00
 real	real_neg_divides_larger_1	noproof		y ≥ 1 ⟶ x < 0 ⟶ x ≤ x / y	0		0.00	
 real	both_leq_max	noproof		max x y ≤ z ⟶ x ≤ z ∧ y ≤ z	0		0.00	
 real	real_neg_div_pos	noproof		x < 0 ⟶ y > 0 ⟶ x / y < 0	0		0.00	
-real	real_greater_min	noproof		x ≥ min x y	0		0.00	
+real	real_greater_min	ok		x ≥ min x y	55		0.02	
 real	max_min	noproof		max (-y) (-x) = -(min x y)	0		0.00	
-real	real_less_max	noproof		x ≤ max x y	0		0.00	
+real	real_less_max	ok		x ≤ max x y	33		0.01	
 real	min_pos	noproof		x > 0 ⟶ y > 0 ⟶ min x y > 0	0		0.00	
 real	real_zero_minus	noproof		0 - x = -x	0		0.00	
 iterate	finite_natseg	ok		finite ({m..n})	21	z3	0.03	
