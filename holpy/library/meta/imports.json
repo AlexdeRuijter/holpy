@@ -137,10 +137,6 @@
     "source": "hol_light",
     "name": "REAL_LE_LADD_IMP"
   },
-  "real.real_le_lt": {
-    "source": "hol_light",
-    "name": "REAL_LE_LT"
-  },
   "real.real_of_nat_add": {
     "source": "hol_light",
     "name": "REAL_OF_NUM_ADD"
@@ -160,10 +156,6 @@
   "real.real_of_nat_mul": {
     "source": "hol_light",
     "name": "REAL_OF_NUM_MUL"
-  },
-  "real.real_pow_eq_odd_eq": {
-    "source": "hol_light",
-    "name": "REAL_POW_EQ_ODD_EQ"
   },
   "real.real_sgn_sqrt": {
     "source": "hol_light",

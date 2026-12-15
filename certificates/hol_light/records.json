@@ -1193,20 +1193,6 @@
   "statement_sha256": "ac2e1fc27b92243546592f66b171a581287a176a04aaaddc6f3c5e91a8b5c7c9",
   "target_sha256": "d8ab8f8ddbc4e4106cf9ce16195c3407ec6ca93fc63eb8c7894346ecffa4b642"
  },
- "real.real_le_lt": {
-  "name": "REAL_LE_LT",
-  "obligations": [
-   "logic_base.disjE",
-   "logic_base.disjI1",
-   "logic_base.disjI2",
-   "real.real_less_def"
-  ],
-  "result": "proved",
-  "script_sha256": "70a686630ee1566b0a60eda7047d1511ce9aa1fb5980be5fb0acb51cbe2d1840",
-  "source": "hol_light",
-  "statement_sha256": "dfaff7b8a2d1edd69870c294046838f1122b5b9ddf9cc98f2ceeff806e369cd8",
-  "target_sha256": "c9819d19dff435a9b0e47cdf4734f9813df1baadc9e74a6fd3dc9a6b0ed4dfab"
- },
  "real.real_le_mul_conj": {
   "name": "REAL_LE_MUL",
   "obligations": [
@@ -1432,20 +1418,6 @@
   "source": "hol_light",
   "statement_sha256": "36552630c5475293e5b07a56498e857893e0232cba6631ce731058b24a30dc13",
   "target_sha256": "16c2884b8dbe431a1115b5fb283f878e1ddcbcef92bd8a1b7311770b616648bd"
- },
- "real.real_pow_eq_odd_eq": {
-  "name": "REAL_POW_EQ_ODD_EQ",
-  "obligations": [
-   "nat.odd_def_1",
-   "nat.odd_def_2",
-   "real.real_nat_power_def_1",
-   "real.real_nat_power_def_2"
-  ],
-  "result": "proved",
-  "script_sha256": "a09040e3ab848ebe88cc7961f4ed2f78ca08b05950be34a165be86d608b055c3",
-  "source": "hol_light",
-  "statement_sha256": "4d4b512f161673c4cf5a28594ee2a0ce65ec22a85e0926da42fa8662a37ab797",
-  "target_sha256": "be20ca9f67daf8d1673c3f056b1892d1ccaffd41c0359ed19d3ff0b2a501dd60"
  },
  "real.real_sgn_def": {
   "name": "real_sgn",

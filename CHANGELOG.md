@@ -8,10 +8,10 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
-- **113 more library statements are certified HOL Light imports** (real arithmetic,
+- **111 more library statements are certified HOL Light imports** (real arithmetic,
   limits, series, continuity, derivatives, integrals and measure in `real`, `floor`,
   `metric`, `realanalysis`, `realderivative`, `realintegral`, `realseries`). Each is a
-  statement other proofs cite that was stored without proof. 66 are HOL Light theorems as
+  statement other proofs cite that was stored without proof. 64 are HOL Light theorems as
   they stand; 47 chain their premises where HOL Light joins them with a conjunction, and
   get a `<name>_conj` import that is HOL Light's statement plus a stored proof of the
   chained form from it. `real_sgn_sqrt` is now the import `REAL_SGN_SQRT` instead of a

@@ -179,7 +179,7 @@ class RecheckTest(unittest.TestCase):
     def test_every_library_import_is_verified(self):
         imports = json.loads(build.IMPORTS_PATH.read_text(encoding="utf-8"))
         keys = [k for k in imports if not k.startswith("_")]
-        self.assertEqual(len(keys), 137)
+        self.assertEqual(len(keys), 135)
         memo: dict = {}
         for key in keys:
             with self.subTest(key=key):

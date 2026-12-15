@@ -33,13 +33,11 @@ cert_run "metric.real_compact_interval" `(!a:real. (!b:real. (real_compact (real
 cert_run "metric.within_within" `(!net:(A)net. (!s:(A->bool). (!t:(A->bool). (((net within s) within t) = (net within (s INTER t))))))` (fun () -> REPEAT GEN_TAC THEN MATCH_ACCEPT_TAC WITHIN_WITHIN);;
 cert_run "real.real_eq_inv2" `(!x:real. (!y:real. (((inv x) = (inv y)) = (x = y))))` (fun () -> REPEAT GEN_TAC THEN MATCH_ACCEPT_TAC REAL_EQ_INV2);;
 cert_run "real.real_le_ladd_imp" `(!x:real. (!y:real. (!z:real. ((y <= z) ==> ((x + y) <= (x + z))))))` (fun () -> REPEAT GEN_TAC THEN MATCH_ACCEPT_TAC REAL_LE_LADD_IMP);;
-cert_run "real.real_le_lt" `(!x:real. (!y:real. ((x <= y) = ((x < y) \/ (x = y)))))` (fun () -> REPEAT GEN_TAC THEN MATCH_ACCEPT_TAC REAL_LE_LT);;
 cert_run "real.real_of_nat_add" `(!m:num. (!n:num. (((& m) + (& n)) = (& (m + n)))))` (fun () -> REPEAT GEN_TAC THEN MATCH_ACCEPT_TAC REAL_OF_NUM_ADD);;
 cert_run "real.real_of_nat_eq" `(!m:num. (!n:num. (((& m) = (& n)) = (m = n))))` (fun () -> REPEAT GEN_TAC THEN MATCH_ACCEPT_TAC REAL_OF_NUM_EQ);;
 cert_run "real.real_of_nat_le" `(!m:num. (!n:num. (((& m) <= (& n)) = (m <= n))))` (fun () -> REPEAT GEN_TAC THEN MATCH_ACCEPT_TAC REAL_OF_NUM_LE);;
 cert_run "real.real_of_nat_lt" `(!m:num. (!n:num. (((& m) < (& n)) = (m < n))))` (fun () -> REPEAT GEN_TAC THEN MATCH_ACCEPT_TAC REAL_OF_NUM_LT);;
 cert_run "real.real_of_nat_mul" `(!m:num. (!n:num. (((& m) * (& n)) = (& (m * n)))))` (fun () -> REPEAT GEN_TAC THEN MATCH_ACCEPT_TAC REAL_OF_NUM_MUL);;
-cert_run "real.real_pow_eq_odd_eq" `(!n:num. (!x:real. (!y:real. ((ODD n) ==> (((x pow n) = (y pow n)) = (x = y))))))` (fun () -> REPEAT GEN_TAC THEN MATCH_ACCEPT_TAC REAL_POW_EQ_ODD_EQ);;
 cert_run "real.real_sgn_sqrt" `(!x:real. ((real_sgn (sqrt x)) = (real_sgn x)))` (fun () -> REPEAT GEN_TAC THEN MATCH_ACCEPT_TAC REAL_SGN_SQRT);;
 cert_run "real.sqrt_works_gen_2" `(!x:real. (((sqrt x) pow 2) = (abs x)))` (fun () -> REPEAT GEN_TAC THEN MATCH_ACCEPT_TAC REAL_SQRT_POW_2);;
 cert_run "realanalysis.real_continuous_at_id" `(!x:real. ((\x1:real. x1) real_continuous (atreal x)))` (fun () -> REPEAT GEN_TAC THEN MATCH_ACCEPT_TAC REAL_CONTINUOUS_AT_ID);;
