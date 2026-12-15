@@ -47,6 +47,10 @@ def _reflected(op: str) -> str:
     return "__r" + op[2:]
 
 
+_OPSYM = {ast.Eq: "==", ast.NotEq: "!=", ast.Lt: "<", ast.LtE: "<=", ast.Gt: ">",
+          ast.GtE: ">=", ast.In: "in", ast.NotIn: "not in", ast.Is: "is", ast.IsNot: "is not"}
+
+
 class _Terms(_Sets, _Carriers, _Limits):
     """Term and type reading; state (``vars``, ``tyvars``, ``tree``, ``filename``) is set by
     the compiler that mixes this in."""
@@ -763,6 +767,7 @@ class _Terms(_Sets, _Carriers, _Limits):
                 raise PyProofError(f"{self.loc(e)}: cannot parse arithmetic "
                                    f"`{ast.unparse(e)}`: {err}") from None
         if isinstance(e, ast.Compare) and len(e.ops) > 1:
+            self.reject_bitop_chain(e)
             raise PyProofError(
                 f"{self.loc(e)}: `{ast.unparse(e)}` is a chain, which is a way to justify an "
                 "`assert` (one reason per link), not a term. In a statement write the claim "
@@ -785,9 +790,26 @@ class _Terms(_Sets, _Carriers, _Limits):
                            "(supported: and or not | & ~ == != < <= implies(a, b) True False, "
                            "all/any, arithmetic, function application, sorted operators)")
 
+    def reject_bitop_chain(self, cmp: ast.Compare) -> None:
+        """``u <= v | v <= u`` is Python's chain ``u <= (v | v) <= u`` (``|`` and ``&``
+        bind tighter than comparisons): say so and give the bracketed form."""
+        exprs = [cmp.left, *cmp.comparators]
+        for i, m in enumerate(exprs[1:-1], start=1):
+            if isinstance(m, ast.BinOp) and isinstance(m.op, (ast.BitOr, ast.BitAnd)):
+                sym = "|" if isinstance(m.op, ast.BitOr) else "&"
+                left = ast.Compare(exprs[i - 1], [cmp.ops[i - 1]], [m.left])
+                right = ast.Compare(m.right, [cmp.ops[i]], [exprs[i + 1]])
+                raise PyProofError(
+                    f"{self.loc(cmp)}: Python reads `{ast.unparse(cmp)}` as the chain "
+                    f"`{ast.unparse(exprs[i - 1])} {_OPSYM[type(cmp.ops[i - 1])]} "
+                    f"({ast.unparse(m)}) {_OPSYM[type(cmp.ops[i])]} "
+                    f"{ast.unparse(exprs[i + 1])}`, since `{sym}` binds tighter than a "
+                    f"comparison; write `({ast.unparse(left)}) {sym} ({ast.unparse(right)})`")
+
     def chain_claim(self, cmp: ast.Compare) -> Term:
         """The relation a chain establishes between its ends: ``<`` if any link is strict,
         else ``<=`` if any is, else ``==``."""
+        self.reject_bitop_chain(cmp)
         ops = [_REL[type(o)] for o in cmp.ops if type(o) in _REL]
         if len(ops) != len(cmp.ops):
             raise PyProofError(f"{self.loc(cmp)}: chains may use only ==, <, <=")

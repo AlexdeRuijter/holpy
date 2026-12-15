@@ -92,5 +92,15 @@ class PilotTest(unittest.TestCase):
                                "    assert x <= n == 2, by(sorry, sorry)\n")
 
 
+    def test_unbracketed_disjunction_of_comparisons_gets_the_bracketed_form(self) -> None:
+        src = ("def f(u: real, v: real):\n    given(t=(u <= v) | (v <= u))\n"
+               "    show(min(u, v) <= max(u, v))\n    if u <= v | v <= u:\n"
+               "        assert min(u, v) <= max(u, v), by(sorry)\n")
+        with self.assertRaisesRegex(PyProofError, r"t.py:4: Python reads `u <= v \| v <= u` as "
+                                                  r"the chain `u <= \(v \| v\) <= u`.*write "
+                                                  r"`\(u <= v\) \| \(v <= u\)`"):
+            compile_in("real", src)
+
+
 if __name__ == "__main__":
     unittest.main()
