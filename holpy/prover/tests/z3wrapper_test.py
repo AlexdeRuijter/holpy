@@ -226,5 +226,34 @@ class Z3WrapperTest(unittest.TestCase):
         )
 
 
+    def testUntranslatableConclusionRaises(self):
+        if not z3wrapper.z3_loaded:
+            return
+        context.set_context('set', vars={'S': 'nat set', 'x': 'nat'})
+        # `finite` has no Z3 translation: the conclusion is left out, so the answer
+        # would be a silent False; it raises and names the term instead (issue #32).
+        t = parser.parse_term('x > 0 --> finite S')
+        with self.assertRaises(z3wrapper.Z3Exception) as cm:
+            z3wrapper.solve(t)
+        self.assertIn('conclusion', str(cm.exception))
+        self.assertIn('finite', str(cm.exception))
+        # contradictory hypotheses still prove anything, readable conclusion or not
+        self.assertTrue(z3wrapper.solve(parser.parse_term('x > 0 --> x < 0 --> finite S')))
+
+    def testUntranslatableHypothesisIsReported(self):
+        if not z3wrapper.z3_loaded:
+            return
+        context.set_context('set', vars={'S': 'nat set', 'x': 'nat'})
+        dropped = []
+        self.assertFalse(z3wrapper.solve(parser.parse_term('finite S --> x > 0'),
+                                         dropped=dropped))
+        self.assertEqual([(role, str(u)) for role, u, _ in dropped],
+                         [('hypothesis', str(parser.parse_term('finite S')))])
+        dropped = []
+        self.assertTrue(z3wrapper.solve(parser.parse_term('finite S --> x >= 0'),
+                                        dropped=dropped))
+        self.assertEqual(len(dropped), 1)
+
+
 if __name__ == "__main__":
     unittest.main()
