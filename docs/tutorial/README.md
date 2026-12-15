@@ -45,3 +45,7 @@ This is a tutorial on backend programming for holpy, which can also serve as an 
 19. [Tactics I](tactics.ipynb)
 
 20. [Tactics II](tactics2.ipynb)
+
+### Writing proofs as plain Python
+
+[Proofs as plain Python](pyproof.ipynb): the `holpy.logic.pyproof` front end, from a three-step propositional proof to Cauchy–Schwarz and a max-plus residuation lemma, then arithmetic, induction, sets, modules, structures and functions. Its code cells are run by `holpy/logic/tests/pyproof_tutorial_test.py`.

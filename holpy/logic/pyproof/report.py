@@ -8,11 +8,12 @@ from typing import Any
 
 from holpy.logic.pyproof.api import LazyTheorem
 from holpy.logic.pyproof.errors import CompiledTheorem, PyProofError
+from holpy.logic.pyproof.trust import describe, groups_of
 
 
 @dataclass
 class ItemReport:
-    """One theorem: ``status`` is proved / conditional / unproved / error."""
+    """One theorem: ``status`` is proved / conditional / unproved / axiom / error."""
     name: str
     status: str
     line: int
@@ -22,6 +23,13 @@ class ItemReport:
     oracles: list[str] = field(default_factory=list)
     auto: list[str] = field(default_factory=list)  # "line N: solver" for each by(auto) step
     error: str = ""
+    #: library theorems the proof rests on that the library does not fully prove
+    #: (``inherited.Inherited``), transitively; empty for a self-contained proof
+    assumptions: list[Any] = field(default_factory=list)
+    #: what the result rests on, grouped by source (``sorry``, ``unproved``, ``import:hol_light``,
+    #: ``oracle:z3``, ...): its own gaps and the library theorems it cites, directly and
+    #: through the theorems of the module it cites; see :mod:`holpy.logic.pyproof.trust`
+    groups: dict[str, list[dict[str, Any]]] = field(default_factory=dict)
     #: size statistics (theorems only): source ``assert`` steps, stored proof items, steps the
     #: kernel counts when it checks the proof (macros expanded), the split of those, and the
     #: stored items by rule
@@ -34,6 +42,9 @@ class ModuleReport:
 
     def __getitem__(self, name: str) -> ItemReport:
         return next(i for i in self.items if i.name == name)
+
+    def names(self) -> list[str]:
+        return [i.name for i in self.items]
 
     def size_table(self) -> str:
         """One line per theorem: source steps, stored items, kernel steps (theorem
@@ -62,9 +73,12 @@ class ModuleReport:
                 line += f"  oracles: {', '.join(i.oracles)}"
             if i.auto:
                 line += f"  auto: {', '.join(i.auto)}"
+            if i.assumptions:
+                line += f"  assumes: {', '.join(a.name for a in i.assumptions)}"
             if i.error:
                 line += f"  {i.error.splitlines()[0]}"
             out.append(line)
+            out += [f"    rests on {d}" for d in describe(i.groups)]
         return "\n".join(out)
 
 
@@ -98,7 +112,8 @@ def report(module: types.ModuleType | dict[str, Any]) -> ModuleReport:
         items.append(ItemReport(
             t.__name__, ct.status, line,
             gaps=[f"line {g.lineno}: {g.kind}" for g in ct.gaps], cites=list(ct.cites),
-            oracles=sorted(ct.oracles), auto=[f"line {n}: {sv}" for n, sv in ct.auto_steps]))
+            oracles=sorted(ct.oracles), auto=[f"line {n}: {sv}" for n, sv in ct.auto_steps],
+            groups=groups_of(ct.gaps, ())))
 
     def roots(name: str, seen: set[str]) -> list[str]:
         ct = cts.get(name)

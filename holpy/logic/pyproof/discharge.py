@@ -18,6 +18,7 @@ from holpy.kernel import theory
 from holpy.kernel.proofterm import ProofTerm
 from holpy.kernel.term import Term, Var
 from holpy.logic import logic, matcher
+from holpy.logic.pyproof import eventually
 from holpy.logic.pyproof.rules import as_rule, beta, beta_pt
 
 #: Lemmas whose conclusion is a side condition (``x != ereal_bot``) that the search may
@@ -147,6 +148,11 @@ class _Discharge:
                 if left is not None else None
             if left is not None and right is not None:
                 return logic.apply_theorem("conjI", left, right)
+        if eventually.is_ev(goal):  # "from some N on" from ∀ facts and other such facts
+            got = eventually.intro(goal, facts)
+            if got is not None:
+                self.uses.append(f"{goal} by eventually")
+                return got
         if budget <= 0:
             trace.append(f"{pad}{goal}: depth limit reached")
             return None
