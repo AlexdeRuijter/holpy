@@ -39,9 +39,25 @@ class PilotTest(unittest.TestCase):
 
     def test_single_forall_lemma_that_does_not_close_gives_an_error_not_a_crash(self) -> None:
         basic.load_theory("nat")
-        with self.assertRaisesRegex(PyProofError, "rewriting n \\+ 0 with zero_plus") as cm:
+        with self.assertRaisesRegex(PyProofError, "zero_plus does not rewrite n \\+ 0") as cm:
             uses_zero_plus.compile()
         self.assertNotIn("internal error", str(cm.exception))
+
+
+    def test_no_backward_rewrite_with_a_bare_variable_on_the_right(self) -> None:
+        # `0 + ?n = ?n` backwards would rewrite every subterm t to 0 + t
+        src = ("def f(n: nat, m: nat):\n    show(n * m == m * n)\n"
+               "    assert n * m == m * n, by(L.nat_plus_def_1)\n")
+        with self.assertRaisesRegex(PyProofError, "nat_plus_def_1 does not rewrite n \\* m"):
+            compile_in("nat", src)
+
+    def test_a_numeral_definition_is_named_when_a_pattern_fails(self) -> None:
+        head = "def f(n: nat):\n    show(1 + n == Suc(0 + n))\n"
+        with self.assertRaisesRegex(PyProofError, r"defined by nat_one_def"):
+            compile_in("nat", head + "    assert 1 + n == Suc(0 + n), by(L.nat_plus_def_2)\n")
+        ct = compile_in("nat", head + "    assert 1 + n == Suc(0 + n), "
+                                      "by(L.nat_one_def, L.nat_plus_def_2)\n")
+        self.assertEqual(str(ct.prop), "1 + n = Suc (0 + n)")
 
 
 if __name__ == "__main__":

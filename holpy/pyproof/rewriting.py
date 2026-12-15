@@ -11,9 +11,11 @@ from __future__ import annotations
 
 import ast
 from collections.abc import Iterator
+from typing import Any
 
 from holpy.kernel.proofterm import ProofTerm
 from holpy.kernel.term import Inst, SVar, Term
+from holpy.kernel import theory
 from holpy.logic import conv, logic, matcher
 from holpy.pyproof.discharge import DEPTH
 from holpy.pyproof.errors import PyProofError
@@ -27,6 +29,42 @@ def subterms(t: Term) -> Iterator[Term]:
     if t.is_comb():
         yield from subterms(t.fun)
         yield from subterms(t.arg)
+
+
+def numeral_defs(T: Any) -> dict[Term, str]:
+    """Library theorems ``n = t`` stating what a numeral ``n`` of type ``T`` is (such as
+    ``ereal_one_def: 1 = ereal_real 0``), by numeral."""
+    key = (id(theory.thy), str(T), len(theory.thy.get_data("theorems")))
+    if key not in _NUMERAL_DEFS:
+        found: dict[Term, str] = {}
+        for name, th in theory.thy.get_data("theorems").items():
+            p = th.prop
+            if (name.endswith("_def") and p.is_equals() and p.arg1.is_number()
+                    and p.arg1.get_type() == T and not p.arg.is_number()):
+                found.setdefault(p.arg1, name)
+        _NUMERAL_DEFS[key] = found
+    return _NUMERAL_DEFS[key]
+
+
+_NUMERAL_DEFS: dict[Any, dict[Term, str]] = {}
+
+
+def numeral_hint(*terms: Term) -> str:
+    """A note naming the definition of each numeral in ``terms`` that has one: lemma
+    patterns match the defined form, not the numeral."""
+    notes = []
+    for t in terms:
+        for sub in subterms(t):
+            if sub.is_number() and not sub.get_type().is_tvar():
+                name = numeral_defs(sub.get_type()).get(sub)
+                note = f"`{sub}` (of type {sub.get_type()}) is defined by {name}"
+                if name is not None and note not in notes:
+                    notes.append(note)
+    if not notes:
+        return ""
+    return ("\n  numerals: " + "; ".join(notes) + ". Lemma patterns match the defined form, "
+            "not the numeral: unfold it first, e.g. by(L." + notes[0].split(" by ")[1]
+            + ", ...)")
 
 
 class _Rewriting:
@@ -87,6 +125,8 @@ class _Rewriting:
         if not rule.concl.is_equals():
             return
         side = rule.concl.arg if backward else rule.concl.arg1
+        if backward and (side.is_svar() or side.is_var() or side.is_number()):
+            return  # `t = x` or `t = 1` backwards would rewrite every x (every 1) to t
         seen: set[Term] = set()
         for sub in subterms(term):
             if sub.is_abs() or sub in seen:
@@ -165,11 +205,13 @@ class _Rewriting:
             if pick is None:
                 raise PyProofError(f"{where}\n  {label}: {name} does not rewrite "
                                    f"{link.rhs} in either direction (conditions that cannot be "
-                                   "discharged count as not applying)")
+                                   "discharged count as not applying)"
+                                   + numeral_hint(link.rhs))
             link = link.transitive(pick)
         if rhs is not None and link.rhs != rhs:
             raise PyProofError(f"{where}\n  {label}: rewriting {lhs} with "
-                               f"{', '.join(n for n, _ in eqs)} gives {link.rhs}, not {rhs}")
+                               f"{', '.join(n for n, _ in eqs)} gives {link.rhs}, not {rhs}"
+                               + numeral_hint(link.rhs, rhs))
         return link
 
     def from_false(self, claim: Term, facts: list[ProofTerm]) -> ProofTerm | None:
