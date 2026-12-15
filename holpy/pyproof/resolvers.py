@@ -580,6 +580,80 @@ def _try_solvers(c: _Compiler, st: ast.Assert, claim: Term, cited: list[ProofTer
     return None
 
 
+#: Most case splits ``by(auto)`` makes on disjunctive facts, nested.
+AUTO_DISJ_SPLITS = 2
+
+
+def _negation_of(a: Term, b: Term) -> bool:
+    return (b.is_not() and b.arg == a) or (a.is_not() and a.arg == b)
+
+
+def _resolve_units(pool: list[ProofTerm]) -> list[ProofTerm]:
+    """Unit resolution: from a fact ``A | B`` and a fact that negates ``A`` (``¬A``, or
+    ``X`` for ``A = ¬X``), the fact ``B``; and the same for ``B``. Repeated until nothing
+    new follows. Returns the new facts."""
+    new: list[ProofTerm] = []
+    props = {f.prop for f in pool}
+    changed = True
+    while changed:
+        changed = False
+        for f in pool + new:
+            if not f.prop.is_disj():
+                continue
+            for k, (side, other) in enumerate(((f.prop.arg1, f.prop.arg),
+                                               (f.prop.arg, f.prop.arg1))):
+                if other in props:
+                    continue
+                neg = next((g for g in pool + new if _negation_of(side, g.prop)), None)
+                if neg is None:
+                    continue
+                h = ProofTerm.assume(side)
+                false_ = (logic.apply_theorem("negE", neg, h) if neg.prop.is_not()
+                          else logic.apply_theorem("negE", h, neg))
+                dead = logic.apply_theorem("falseE", false_, concl=other).implies_intr(side)
+                keep = ProofTerm.assume(other).implies_intr(other)
+                imps = (dead, keep) if k == 0 else (keep, dead)
+                got = logic.apply_theorem("disjE", f, *imps, concl=other)
+                new.append(got)
+                props.add(other)
+                changed = True
+    return new
+
+
+def _auto_disjunctions(c: _Compiler, st: ast.Assert, claim: Term, cited: list[ProofTerm],
+                       facts: list[ProofTerm], depth: int = 0) -> ProofTerm | None:
+    """``claim`` from the facts with their disjunctions used: first by unit resolution,
+    then by a case split on a disjunctive fact (at most :data:`AUTO_DISJ_SPLITS` nested),
+    each branch closed by the solvers."""
+    pool = list(cited or facts)
+    units = _resolve_units(pool)
+    if units:
+        more = pool + units
+        got = c.from_false(claim, more) or next((u for u in units if u.prop == claim), None) \
+            or _try_solvers(c, st, claim, more if cited else [], more, [], record=False)
+        if got is not None:
+            return got
+        pool = more
+    if depth >= AUTO_DISJ_SPLITS:
+        return None
+    for f in pool:
+        if not f.prop.is_disj():
+            continue
+        branches = []
+        for side in (f.prop.arg1, f.prop.arg):
+            h = ProofTerm.assume(side)
+            rest = [g for g in pool if g is not f] + [h]
+            got = c.from_false(claim, rest) or (h if side == claim else None) \
+                or _try_solvers(c, st, claim, rest if cited else [], rest, [], record=False) \
+                or _auto_disjunctions(c, st, claim, rest if cited else [], rest, depth + 1)
+            if got is None:
+                break
+            branches.append(got.implies_intr(side))
+        else:
+            return logic.apply_theorem("disjE", f, *branches, concl=claim)
+    return None
+
+
 @register_resolver("auto")
 def _resolve_auto(c: _Compiler, st: ast.Assert, claim: Term, cited: list[ProofTerm],
                   facts: list[ProofTerm]) -> ProofTerm:
@@ -602,6 +676,10 @@ def _resolve_auto(c: _Compiler, st: ast.Assert, claim: Term, cited: list[ProofTe
                 got = logic.apply_theorem(lem, sub, concl=claim)
                 c.auto_steps.append((st.lineno, "disjunct"))
                 break
+    if got is None and any(f.prop.is_disj() for f in (cited or facts)):
+        got = _auto_disjunctions(c, st, claim, cited, facts)
+        if got is not None:
+            c.auto_steps.append((st.lineno, "disjunction"))
     if got is not None:
         return got
     given = _given(c, cited, facts)

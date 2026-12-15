@@ -141,5 +141,18 @@ class PilotTest(unittest.TestCase):
                                f"    assert {terms} <= 0, by(linarith)\n")
 
 
+    def test_auto_uses_a_disjunction_with_the_negation_of_one_side(self) -> None:
+        ct = compile_in("real", "def f(u: real, v: real, w: real):\n"
+                                "    given(h1=(u <= v) | (w <= u), h2=~(u <= v))\n"
+                                "    show(w <= u)\n    assert w <= u, by(auto)\n")
+        self.assertEqual(ct.status, "proved")
+
+    def test_auto_splits_on_a_disjunctive_fact(self) -> None:
+        ct = compile_in("real", "def f(x: real, y: real, z: real):\n"
+                                "    given(h=(x <= y) | (x <= z))\n"
+                                "    show(x <= max(y, z))\n    assert x <= max(y, z), by(auto)\n")
+        self.assertEqual(ct.status, "proved")
+
+
 if __name__ == "__main__":
     unittest.main()
