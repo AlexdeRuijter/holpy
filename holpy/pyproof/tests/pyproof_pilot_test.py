@@ -154,5 +154,21 @@ class PilotTest(unittest.TestCase):
         self.assertEqual(ct.status, "proved")
 
 
+    def test_real_min_and_max_lemmas(self) -> None:
+        ct = compile_in("real", "def f(x: real, y: real, z: real):\n"
+                                "    show(min(min(x, y), z) == min(z, min(x, y)))\n"
+                                "    assert min(min(x, y), z) == min(z, min(x, y)), "
+                                "by(L.real_min_comm)\n")
+        self.assertEqual(ct.status, "proved")
+        for name in ("real_max_comm", "real_min_assoc", "real_max_assoc", "real_max_le"):
+            from holpy.kernel import theory
+            self.assertTrue(theory.thy.has_theorem(name), name)
+
+    def test_a_cited_equation_is_accepted_either_way_round(self) -> None:
+        ct = compile_in("real", "def f(x: real, y: real):\n    given(h=x == y)\n"
+                                "    show(y == x)\n    assert y == x, by(h)\n")
+        self.assertEqual(ct.status, "proved")
+
+
 if __name__ == "__main__":
     unittest.main()

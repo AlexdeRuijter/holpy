@@ -801,6 +801,13 @@ class _Compiler(_Terms, _Discharge, _Rewriting, _Matching):
                     if got is not f:
                         self.uses.append(f"{claim} by fact {f.prop}")
                     return got
+            if claim.is_equals():  # an equation is accepted either way round
+                flipped = Eq(claim.rhs, claim.lhs)
+                for f in cited:
+                    got = f if f.prop == flipped else self.instantiate(f, flipped, facts)
+                    if got is not None:
+                        self.uses.append(f"{claim} by fact {f.prop}, reversed")
+                        return got.symmetric()
             if claim.is_conj() and cited:  # a conjunction of cited facts
                 got = self.discharge(claim, list(cited), DEPTH, [])
                 if got is not None:

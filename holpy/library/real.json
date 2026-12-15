@@ -36126,6 +36126,2688 @@
             }
         },
         {
+            "name": "real_min_comm",
+            "num_gaps": 0,
+            "proof": [
+                {
+                    "args": "x ≤ y",
+                    "id": "0",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "x ≤ y ⊢ x ≤ y"
+                },
+                {
+                    "args": "min_def",
+                    "id": "1",
+                    "prevs": [],
+                    "rule": "theorem",
+                    "th": ""
+                },
+                {
+                    "args": "{a: real}",
+                    "id": "2",
+                    "prevs": [
+                        "1"
+                    ],
+                    "rule": "subst_type",
+                    "th": ""
+                },
+                {
+                    "args": "{'a: real, m: x, n: y}",
+                    "id": "3",
+                    "prevs": [
+                        "2"
+                    ],
+                    "rule": "substitution",
+                    "th": "⊢ min x y = (if x ≤ y then x else y)"
+                },
+                {
+                    "args": "if_P, {'a: real, P: x ≤ y, x: x, y: y}",
+                    "id": "4",
+                    "prevs": [
+                        "0"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "x ≤ y ⊢ (if x ≤ y then x else y) = x"
+                },
+                {
+                    "args": "",
+                    "id": "5",
+                    "prevs": [
+                        "3",
+                        "4"
+                    ],
+                    "rule": "transitive",
+                    "th": "x ≤ y ⊢ min x y = x"
+                },
+                {
+                    "args": "y ≤ x",
+                    "id": "6",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "y ≤ x ⊢ y ≤ x"
+                },
+                {
+                    "args": "{'a: real, m: y, n: x}",
+                    "id": "7",
+                    "prevs": [
+                        "2"
+                    ],
+                    "rule": "substitution",
+                    "th": "⊢ min y x = (if y ≤ x then y else x)"
+                },
+                {
+                    "args": "if_P, {'a: real, P: y ≤ x, x: y, y: x}",
+                    "id": "8",
+                    "prevs": [
+                        "6"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "y ≤ x ⊢ (if y ≤ x then y else x) = y"
+                },
+                {
+                    "args": "",
+                    "id": "9",
+                    "prevs": [
+                        "7",
+                        "8"
+                    ],
+                    "rule": "transitive",
+                    "th": "y ≤ x ⊢ min y x = y"
+                },
+                {
+                    "args": "min x y = min y x",
+                    "id": "10",
+                    "prevs": [
+                        "0",
+                        "5",
+                        "6",
+                        "9"
+                    ],
+                    "rule": "real_linarith",
+                    "th": "x ≤ y, y ≤ x ⊢ min x y = min y x"
+                },
+                {
+                    "args": "y ≤ x",
+                    "id": "11",
+                    "prevs": [
+                        "10"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "x ≤ y ⊢ y ≤ x ⟶ min x y = min y x"
+                },
+                {
+                    "args": "¬(y ≤ x)",
+                    "id": "12",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "¬(y ≤ x) ⊢ ¬(y ≤ x)"
+                },
+                {
+                    "args": "if_not_P, {'a: real, P: y ≤ x, x: y, y: x}",
+                    "id": "13",
+                    "prevs": [
+                        "12"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(y ≤ x) ⊢ (if y ≤ x then y else x) = x"
+                },
+                {
+                    "args": "",
+                    "id": "14",
+                    "prevs": [
+                        "7",
+                        "13"
+                    ],
+                    "rule": "transitive",
+                    "th": "¬(y ≤ x) ⊢ min y x = x"
+                },
+                {
+                    "args": "min x y = min y x",
+                    "id": "15",
+                    "prevs": [
+                        "0",
+                        "5",
+                        "12",
+                        "14"
+                    ],
+                    "rule": "real_linarith",
+                    "th": "x ≤ y, ¬(y ≤ x) ⊢ min x y = min y x"
+                },
+                {
+                    "args": "¬(y ≤ x)",
+                    "id": "16",
+                    "prevs": [
+                        "15"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "x ≤ y ⊢ ¬(y ≤ x) ⟶ min x y = min y x"
+                },
+                {
+                    "args": "classical_cases, {A: y ≤ x, C: min x y = min y x}",
+                    "id": "17",
+                    "prevs": [
+                        "11",
+                        "16"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "x ≤ y ⊢ min x y = min y x"
+                },
+                {
+                    "args": "x ≤ y",
+                    "id": "18",
+                    "prevs": [
+                        "17"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ x ≤ y ⟶ min x y = min y x"
+                },
+                {
+                    "args": "¬(x ≤ y)",
+                    "id": "19",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "¬(x ≤ y) ⊢ ¬(x ≤ y)"
+                },
+                {
+                    "args": "if_not_P, {'a: real, P: x ≤ y, x: x, y: y}",
+                    "id": "20",
+                    "prevs": [
+                        "19"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(x ≤ y) ⊢ (if x ≤ y then x else y) = y"
+                },
+                {
+                    "args": "",
+                    "id": "21",
+                    "prevs": [
+                        "3",
+                        "20"
+                    ],
+                    "rule": "transitive",
+                    "th": "¬(x ≤ y) ⊢ min x y = y"
+                },
+                {
+                    "args": "min x y = min y x",
+                    "id": "22",
+                    "prevs": [
+                        "19",
+                        "21",
+                        "6",
+                        "9"
+                    ],
+                    "rule": "real_linarith",
+                    "th": "¬(x ≤ y), y ≤ x ⊢ min x y = min y x"
+                },
+                {
+                    "args": "y ≤ x",
+                    "id": "23",
+                    "prevs": [
+                        "22"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(x ≤ y) ⊢ y ≤ x ⟶ min x y = min y x"
+                },
+                {
+                    "args": "min x y = min y x",
+                    "id": "24",
+                    "prevs": [
+                        "19",
+                        "21",
+                        "12",
+                        "14"
+                    ],
+                    "rule": "real_linarith",
+                    "th": "¬(x ≤ y), ¬(y ≤ x) ⊢ min x y = min y x"
+                },
+                {
+                    "args": "¬(y ≤ x)",
+                    "id": "25",
+                    "prevs": [
+                        "24"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(x ≤ y) ⊢ ¬(y ≤ x) ⟶ min x y = min y x"
+                },
+                {
+                    "args": "classical_cases, {A: y ≤ x, C: min x y = min y x}",
+                    "id": "26",
+                    "prevs": [
+                        "23",
+                        "25"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(x ≤ y) ⊢ min x y = min y x"
+                },
+                {
+                    "args": "¬(x ≤ y)",
+                    "id": "27",
+                    "prevs": [
+                        "26"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ ¬(x ≤ y) ⟶ min x y = min y x"
+                },
+                {
+                    "args": "classical_cases, {A: x ≤ y, C: min x y = min y x}",
+                    "id": "28",
+                    "prevs": [
+                        "18",
+                        "27"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ min x y = min y x"
+                }
+            ],
+            "prop": "min x y = min y x",
+            "ty": "thm",
+            "vars": {
+                "x": "real",
+                "y": "real"
+            }
+        },
+        {
+            "name": "real_max_comm",
+            "num_gaps": 0,
+            "proof": [
+                {
+                    "args": "x ≤ y",
+                    "id": "0",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "x ≤ y ⊢ x ≤ y"
+                },
+                {
+                    "args": "max_def",
+                    "id": "1",
+                    "prevs": [],
+                    "rule": "theorem",
+                    "th": ""
+                },
+                {
+                    "args": "{a: real}",
+                    "id": "2",
+                    "prevs": [
+                        "1"
+                    ],
+                    "rule": "subst_type",
+                    "th": ""
+                },
+                {
+                    "args": "{'a: real, m: x, n: y}",
+                    "id": "3",
+                    "prevs": [
+                        "2"
+                    ],
+                    "rule": "substitution",
+                    "th": "⊢ max x y = (if x ≤ y then y else x)"
+                },
+                {
+                    "args": "if_P, {'a: real, P: x ≤ y, x: y, y: x}",
+                    "id": "4",
+                    "prevs": [
+                        "0"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "x ≤ y ⊢ (if x ≤ y then y else x) = y"
+                },
+                {
+                    "args": "",
+                    "id": "5",
+                    "prevs": [
+                        "3",
+                        "4"
+                    ],
+                    "rule": "transitive",
+                    "th": "x ≤ y ⊢ max x y = y"
+                },
+                {
+                    "args": "y ≤ x",
+                    "id": "6",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "y ≤ x ⊢ y ≤ x"
+                },
+                {
+                    "args": "{'a: real, m: y, n: x}",
+                    "id": "7",
+                    "prevs": [
+                        "2"
+                    ],
+                    "rule": "substitution",
+                    "th": "⊢ max y x = (if y ≤ x then x else y)"
+                },
+                {
+                    "args": "if_P, {'a: real, P: y ≤ x, x: x, y: y}",
+                    "id": "8",
+                    "prevs": [
+                        "6"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "y ≤ x ⊢ (if y ≤ x then x else y) = x"
+                },
+                {
+                    "args": "",
+                    "id": "9",
+                    "prevs": [
+                        "7",
+                        "8"
+                    ],
+                    "rule": "transitive",
+                    "th": "y ≤ x ⊢ max y x = x"
+                },
+                {
+                    "args": "max x y = max y x",
+                    "id": "10",
+                    "prevs": [
+                        "0",
+                        "5",
+                        "6",
+                        "9"
+                    ],
+                    "rule": "real_linarith",
+                    "th": "x ≤ y, y ≤ x ⊢ max x y = max y x"
+                },
+                {
+                    "args": "y ≤ x",
+                    "id": "11",
+                    "prevs": [
+                        "10"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "x ≤ y ⊢ y ≤ x ⟶ max x y = max y x"
+                },
+                {
+                    "args": "¬(y ≤ x)",
+                    "id": "12",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "¬(y ≤ x) ⊢ ¬(y ≤ x)"
+                },
+                {
+                    "args": "if_not_P, {'a: real, P: y ≤ x, x: x, y: y}",
+                    "id": "13",
+                    "prevs": [
+                        "12"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(y ≤ x) ⊢ (if y ≤ x then x else y) = y"
+                },
+                {
+                    "args": "",
+                    "id": "14",
+                    "prevs": [
+                        "7",
+                        "13"
+                    ],
+                    "rule": "transitive",
+                    "th": "¬(y ≤ x) ⊢ max y x = y"
+                },
+                {
+                    "args": "max x y = max y x",
+                    "id": "15",
+                    "prevs": [
+                        "0",
+                        "5",
+                        "12",
+                        "14"
+                    ],
+                    "rule": "real_linarith",
+                    "th": "x ≤ y, ¬(y ≤ x) ⊢ max x y = max y x"
+                },
+                {
+                    "args": "¬(y ≤ x)",
+                    "id": "16",
+                    "prevs": [
+                        "15"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "x ≤ y ⊢ ¬(y ≤ x) ⟶ max x y = max y x"
+                },
+                {
+                    "args": "classical_cases, {A: y ≤ x, C: max x y = max y x}",
+                    "id": "17",
+                    "prevs": [
+                        "11",
+                        "16"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "x ≤ y ⊢ max x y = max y x"
+                },
+                {
+                    "args": "x ≤ y",
+                    "id": "18",
+                    "prevs": [
+                        "17"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ x ≤ y ⟶ max x y = max y x"
+                },
+                {
+                    "args": "¬(x ≤ y)",
+                    "id": "19",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "¬(x ≤ y) ⊢ ¬(x ≤ y)"
+                },
+                {
+                    "args": "if_not_P, {'a: real, P: x ≤ y, x: y, y: x}",
+                    "id": "20",
+                    "prevs": [
+                        "19"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(x ≤ y) ⊢ (if x ≤ y then y else x) = x"
+                },
+                {
+                    "args": "",
+                    "id": "21",
+                    "prevs": [
+                        "3",
+                        "20"
+                    ],
+                    "rule": "transitive",
+                    "th": "¬(x ≤ y) ⊢ max x y = x"
+                },
+                {
+                    "args": "max x y = max y x",
+                    "id": "22",
+                    "prevs": [
+                        "19",
+                        "21",
+                        "6",
+                        "9"
+                    ],
+                    "rule": "real_linarith",
+                    "th": "¬(x ≤ y), y ≤ x ⊢ max x y = max y x"
+                },
+                {
+                    "args": "y ≤ x",
+                    "id": "23",
+                    "prevs": [
+                        "22"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(x ≤ y) ⊢ y ≤ x ⟶ max x y = max y x"
+                },
+                {
+                    "args": "max x y = max y x",
+                    "id": "24",
+                    "prevs": [
+                        "19",
+                        "21",
+                        "12",
+                        "14"
+                    ],
+                    "rule": "real_linarith",
+                    "th": "¬(x ≤ y), ¬(y ≤ x) ⊢ max x y = max y x"
+                },
+                {
+                    "args": "¬(y ≤ x)",
+                    "id": "25",
+                    "prevs": [
+                        "24"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(x ≤ y) ⊢ ¬(y ≤ x) ⟶ max x y = max y x"
+                },
+                {
+                    "args": "classical_cases, {A: y ≤ x, C: max x y = max y x}",
+                    "id": "26",
+                    "prevs": [
+                        "23",
+                        "25"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(x ≤ y) ⊢ max x y = max y x"
+                },
+                {
+                    "args": "¬(x ≤ y)",
+                    "id": "27",
+                    "prevs": [
+                        "26"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ ¬(x ≤ y) ⟶ max x y = max y x"
+                },
+                {
+                    "args": "classical_cases, {A: x ≤ y, C: max x y = max y x}",
+                    "id": "28",
+                    "prevs": [
+                        "18",
+                        "27"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ max x y = max y x"
+                }
+            ],
+            "prop": "max x y = max y x",
+            "ty": "thm",
+            "vars": {
+                "x": "real",
+                "y": "real"
+            }
+        },
+        {
+            "name": "real_min_assoc",
+            "num_gaps": 0,
+            "proof": [
+                {
+                    "args": "min x y ≤ z",
+                    "id": "0",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "min x y ≤ z ⊢ min x y ≤ z"
+                },
+                {
+                    "args": "min_def",
+                    "id": "1",
+                    "prevs": [],
+                    "rule": "theorem",
+                    "th": ""
+                },
+                {
+                    "args": "{a: real}",
+                    "id": "2",
+                    "prevs": [
+                        "1"
+                    ],
+                    "rule": "subst_type",
+                    "th": ""
+                },
+                {
+                    "args": "{'a: real, m: min x y, n: z}",
+                    "id": "3",
+                    "prevs": [
+                        "2"
+                    ],
+                    "rule": "substitution",
+                    "th": "⊢ min (min x y) z = (if min x y ≤ z then min x y else z)"
+                },
+                {
+                    "args": "if_P, {'a: real, P: min x y ≤ z, x: min x y, y: z}",
+                    "id": "4",
+                    "prevs": [
+                        "0"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "min x y ≤ z ⊢ (if min x y ≤ z then min x y else z) = min x y"
+                },
+                {
+                    "args": "",
+                    "id": "5",
+                    "prevs": [
+                        "3",
+                        "4"
+                    ],
+                    "rule": "transitive",
+                    "th": "min x y ≤ z ⊢ min (min x y) z = min x y"
+                },
+                {
+                    "args": "x ≤ y",
+                    "id": "6",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "x ≤ y ⊢ x ≤ y"
+                },
+                {
+                    "args": "{'a: real, m: x, n: y}",
+                    "id": "7",
+                    "prevs": [
+                        "2"
+                    ],
+                    "rule": "substitution",
+                    "th": "⊢ min x y = (if x ≤ y then x else y)"
+                },
+                {
+                    "args": "if_P, {'a: real, P: x ≤ y, x: x, y: y}",
+                    "id": "8",
+                    "prevs": [
+                        "6"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "x ≤ y ⊢ (if x ≤ y then x else y) = x"
+                },
+                {
+                    "args": "",
+                    "id": "9",
+                    "prevs": [
+                        "7",
+                        "8"
+                    ],
+                    "rule": "transitive",
+                    "th": "x ≤ y ⊢ min x y = x"
+                },
+                {
+                    "args": "x ≤ min y z",
+                    "id": "10",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "x ≤ min y z ⊢ x ≤ min y z"
+                },
+                {
+                    "args": "{'a: real, m: x, n: min y z}",
+                    "id": "11",
+                    "prevs": [
+                        "2"
+                    ],
+                    "rule": "substitution",
+                    "th": "⊢ min x (min y z) = (if x ≤ min y z then x else min y z)"
+                },
+                {
+                    "args": "if_P, {'a: real, P: x ≤ min y z, x: x, y: min y z}",
+                    "id": "12",
+                    "prevs": [
+                        "10"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "x ≤ min y z ⊢ (if x ≤ min y z then x else min y z) = x"
+                },
+                {
+                    "args": "",
+                    "id": "13",
+                    "prevs": [
+                        "11",
+                        "12"
+                    ],
+                    "rule": "transitive",
+                    "th": "x ≤ min y z ⊢ min x (min y z) = x"
+                },
+                {
+                    "args": "min (min x y) z = min x (min y z)",
+                    "id": "14",
+                    "prevs": [
+                        "0",
+                        "5",
+                        "6",
+                        "9",
+                        "10",
+                        "13"
+                    ],
+                    "rule": "real_linarith",
+                    "th": "min x y ≤ z, x ≤ y, x ≤ min y z ⊢ min (min x y) z = min x (min y z)"
+                },
+                {
+                    "args": "x ≤ min y z",
+                    "id": "15",
+                    "prevs": [
+                        "14"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "min x y ≤ z, x ≤ y ⊢ x ≤ min y z ⟶ min (min x y) z = min x (min y z)"
+                },
+                {
+                    "args": "¬(x ≤ min y z)",
+                    "id": "16",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "¬(x ≤ min y z) ⊢ ¬(x ≤ min y z)"
+                },
+                {
+                    "args": "if_not_P, {'a: real, P: x ≤ min y z, x: x, y: min y z}",
+                    "id": "17",
+                    "prevs": [
+                        "16"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(x ≤ min y z) ⊢ (if x ≤ min y z then x else min y z) = min y z"
+                },
+                {
+                    "args": "",
+                    "id": "18",
+                    "prevs": [
+                        "11",
+                        "17"
+                    ],
+                    "rule": "transitive",
+                    "th": "¬(x ≤ min y z) ⊢ min x (min y z) = min y z"
+                },
+                {
+                    "args": "y ≤ z",
+                    "id": "19",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "y ≤ z ⊢ y ≤ z"
+                },
+                {
+                    "args": "{'a: real, m: y, n: z}",
+                    "id": "20",
+                    "prevs": [
+                        "2"
+                    ],
+                    "rule": "substitution",
+                    "th": "⊢ min y z = (if y ≤ z then y else z)"
+                },
+                {
+                    "args": "if_P, {'a: real, P: y ≤ z, x: y, y: z}",
+                    "id": "21",
+                    "prevs": [
+                        "19"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "y ≤ z ⊢ (if y ≤ z then y else z) = y"
+                },
+                {
+                    "args": "",
+                    "id": "22",
+                    "prevs": [
+                        "20",
+                        "21"
+                    ],
+                    "rule": "transitive",
+                    "th": "y ≤ z ⊢ min y z = y"
+                },
+                {
+                    "args": "min (min x y) z = min x (min y z)",
+                    "id": "23",
+                    "prevs": [
+                        "0",
+                        "5",
+                        "6",
+                        "9",
+                        "16",
+                        "18",
+                        "19",
+                        "22"
+                    ],
+                    "rule": "real_linarith",
+                    "th": "min x y ≤ z, x ≤ y, ¬(x ≤ min y z), y ≤ z ⊢ min (min x y) z = min x (min y z)"
+                },
+                {
+                    "args": "y ≤ z",
+                    "id": "24",
+                    "prevs": [
+                        "23"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "min x y ≤ z, x ≤ y, ¬(x ≤ min y z) ⊢ y ≤ z ⟶ min (min x y) z = min x (min y z)"
+                },
+                {
+                    "args": "¬(y ≤ z)",
+                    "id": "25",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "¬(y ≤ z) ⊢ ¬(y ≤ z)"
+                },
+                {
+                    "args": "if_not_P, {'a: real, P: y ≤ z, x: y, y: z}",
+                    "id": "26",
+                    "prevs": [
+                        "25"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(y ≤ z) ⊢ (if y ≤ z then y else z) = z"
+                },
+                {
+                    "args": "",
+                    "id": "27",
+                    "prevs": [
+                        "20",
+                        "26"
+                    ],
+                    "rule": "transitive",
+                    "th": "¬(y ≤ z) ⊢ min y z = z"
+                },
+                {
+                    "args": "min (min x y) z = min x (min y z)",
+                    "id": "28",
+                    "prevs": [
+                        "0",
+                        "5",
+                        "6",
+                        "9",
+                        "16",
+                        "18",
+                        "25",
+                        "27"
+                    ],
+                    "rule": "real_linarith",
+                    "th": "min x y ≤ z, x ≤ y, ¬(x ≤ min y z), ¬(y ≤ z) ⊢ min (min x y) z = min x (min y z)"
+                },
+                {
+                    "args": "¬(y ≤ z)",
+                    "id": "29",
+                    "prevs": [
+                        "28"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "min x y ≤ z, x ≤ y, ¬(x ≤ min y z) ⊢ ¬(y ≤ z) ⟶ min (min x y) z = min x (min y z)"
+                },
+                {
+                    "args": "classical_cases, {A: y ≤ z, C: min (min x y) z = min x (min y z)}",
+                    "id": "30",
+                    "prevs": [
+                        "24",
+                        "29"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "min x y ≤ z, x ≤ y, ¬(x ≤ min y z) ⊢ min (min x y) z = min x (min y z)"
+                },
+                {
+                    "args": "¬(x ≤ min y z)",
+                    "id": "31",
+                    "prevs": [
+                        "30"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "min x y ≤ z, x ≤ y ⊢ ¬(x ≤ min y z) ⟶ min (min x y) z = min x (min y z)"
+                },
+                {
+                    "args": "classical_cases, {A: x ≤ min y z, C: min (min x y) z = min x (min y z)}",
+                    "id": "32",
+                    "prevs": [
+                        "15",
+                        "31"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "min x y ≤ z, x ≤ y ⊢ min (min x y) z = min x (min y z)"
+                },
+                {
+                    "args": "x ≤ y",
+                    "id": "33",
+                    "prevs": [
+                        "32"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "min x y ≤ z ⊢ x ≤ y ⟶ min (min x y) z = min x (min y z)"
+                },
+                {
+                    "args": "¬(x ≤ y)",
+                    "id": "34",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "¬(x ≤ y) ⊢ ¬(x ≤ y)"
+                },
+                {
+                    "args": "if_not_P, {'a: real, P: x ≤ y, x: x, y: y}",
+                    "id": "35",
+                    "prevs": [
+                        "34"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(x ≤ y) ⊢ (if x ≤ y then x else y) = y"
+                },
+                {
+                    "args": "",
+                    "id": "36",
+                    "prevs": [
+                        "7",
+                        "35"
+                    ],
+                    "rule": "transitive",
+                    "th": "¬(x ≤ y) ⊢ min x y = y"
+                },
+                {
+                    "args": "min (min x y) z = min x (min y z)",
+                    "id": "37",
+                    "prevs": [
+                        "0",
+                        "5",
+                        "34",
+                        "36",
+                        "10",
+                        "13",
+                        "19",
+                        "22"
+                    ],
+                    "rule": "real_linarith",
+                    "th": "min x y ≤ z, ¬(x ≤ y), x ≤ min y z, y ≤ z ⊢ min (min x y) z = min x (min y z)"
+                },
+                {
+                    "args": "y ≤ z",
+                    "id": "38",
+                    "prevs": [
+                        "37"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "min x y ≤ z, ¬(x ≤ y), x ≤ min y z ⊢ y ≤ z ⟶ min (min x y) z = min x (min y z)"
+                },
+                {
+                    "args": "min (min x y) z = min x (min y z)",
+                    "id": "39",
+                    "prevs": [
+                        "0",
+                        "5",
+                        "34",
+                        "36",
+                        "10",
+                        "13",
+                        "25",
+                        "27"
+                    ],
+                    "rule": "real_linarith",
+                    "th": "min x y ≤ z, ¬(x ≤ y), x ≤ min y z, ¬(y ≤ z) ⊢ min (min x y) z = min x (min y z)"
+                },
+                {
+                    "args": "¬(y ≤ z)",
+                    "id": "40",
+                    "prevs": [
+                        "39"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "min x y ≤ z, ¬(x ≤ y), x ≤ min y z ⊢ ¬(y ≤ z) ⟶ min (min x y) z = min x (min y z)"
+                },
+                {
+                    "args": "classical_cases, {A: y ≤ z, C: min (min x y) z = min x (min y z)}",
+                    "id": "41",
+                    "prevs": [
+                        "38",
+                        "40"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "min x y ≤ z, ¬(x ≤ y), x ≤ min y z ⊢ min (min x y) z = min x (min y z)"
+                },
+                {
+                    "args": "x ≤ min y z",
+                    "id": "42",
+                    "prevs": [
+                        "41"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "min x y ≤ z, ¬(x ≤ y) ⊢ x ≤ min y z ⟶ min (min x y) z = min x (min y z)"
+                },
+                {
+                    "args": "min (min x y) z = min x (min y z)",
+                    "id": "43",
+                    "prevs": [
+                        "0",
+                        "5",
+                        "34",
+                        "36",
+                        "16",
+                        "18",
+                        "19",
+                        "22"
+                    ],
+                    "rule": "real_linarith",
+                    "th": "min x y ≤ z, ¬(x ≤ y), ¬(x ≤ min y z), y ≤ z ⊢ min (min x y) z = min x (min y z)"
+                },
+                {
+                    "args": "y ≤ z",
+                    "id": "44",
+                    "prevs": [
+                        "43"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "min x y ≤ z, ¬(x ≤ y), ¬(x ≤ min y z) ⊢ y ≤ z ⟶ min (min x y) z = min x (min y z)"
+                },
+                {
+                    "args": "min (min x y) z = min x (min y z)",
+                    "id": "45",
+                    "prevs": [
+                        "0",
+                        "5",
+                        "34",
+                        "36",
+                        "16",
+                        "18",
+                        "25",
+                        "27"
+                    ],
+                    "rule": "real_linarith",
+                    "th": "min x y ≤ z, ¬(x ≤ y), ¬(x ≤ min y z), ¬(y ≤ z) ⊢ min (min x y) z = min x (min y z)"
+                },
+                {
+                    "args": "¬(y ≤ z)",
+                    "id": "46",
+                    "prevs": [
+                        "45"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "min x y ≤ z, ¬(x ≤ y), ¬(x ≤ min y z) ⊢ ¬(y ≤ z) ⟶ min (min x y) z = min x (min y z)"
+                },
+                {
+                    "args": "classical_cases, {A: y ≤ z, C: min (min x y) z = min x (min y z)}",
+                    "id": "47",
+                    "prevs": [
+                        "44",
+                        "46"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "min x y ≤ z, ¬(x ≤ y), ¬(x ≤ min y z) ⊢ min (min x y) z = min x (min y z)"
+                },
+                {
+                    "args": "¬(x ≤ min y z)",
+                    "id": "48",
+                    "prevs": [
+                        "47"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "min x y ≤ z, ¬(x ≤ y) ⊢ ¬(x ≤ min y z) ⟶ min (min x y) z = min x (min y z)"
+                },
+                {
+                    "args": "classical_cases, {A: x ≤ min y z, C: min (min x y) z = min x (min y z)}",
+                    "id": "49",
+                    "prevs": [
+                        "42",
+                        "48"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "min x y ≤ z, ¬(x ≤ y) ⊢ min (min x y) z = min x (min y z)"
+                },
+                {
+                    "args": "¬(x ≤ y)",
+                    "id": "50",
+                    "prevs": [
+                        "49"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "min x y ≤ z ⊢ ¬(x ≤ y) ⟶ min (min x y) z = min x (min y z)"
+                },
+                {
+                    "args": "classical_cases, {A: x ≤ y, C: min (min x y) z = min x (min y z)}",
+                    "id": "51",
+                    "prevs": [
+                        "33",
+                        "50"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "min x y ≤ z ⊢ min (min x y) z = min x (min y z)"
+                },
+                {
+                    "args": "min x y ≤ z",
+                    "id": "52",
+                    "prevs": [
+                        "51"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ min x y ≤ z ⟶ min (min x y) z = min x (min y z)"
+                },
+                {
+                    "args": "¬(min x y ≤ z)",
+                    "id": "53",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "¬(min x y ≤ z) ⊢ ¬(min x y ≤ z)"
+                },
+                {
+                    "args": "if_not_P, {'a: real, P: min x y ≤ z, x: min x y, y: z}",
+                    "id": "54",
+                    "prevs": [
+                        "53"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(min x y ≤ z) ⊢ (if min x y ≤ z then min x y else z) = z"
+                },
+                {
+                    "args": "",
+                    "id": "55",
+                    "prevs": [
+                        "3",
+                        "54"
+                    ],
+                    "rule": "transitive",
+                    "th": "¬(min x y ≤ z) ⊢ min (min x y) z = z"
+                },
+                {
+                    "args": "min (min x y) z = min x (min y z)",
+                    "id": "56",
+                    "prevs": [
+                        "53",
+                        "55",
+                        "6",
+                        "9",
+                        "10",
+                        "13",
+                        "19",
+                        "22"
+                    ],
+                    "rule": "real_linarith",
+                    "th": "¬(min x y ≤ z), x ≤ y, x ≤ min y z, y ≤ z ⊢ min (min x y) z = min x (min y z)"
+                },
+                {
+                    "args": "y ≤ z",
+                    "id": "57",
+                    "prevs": [
+                        "56"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(min x y ≤ z), x ≤ y, x ≤ min y z ⊢ y ≤ z ⟶ min (min x y) z = min x (min y z)"
+                },
+                {
+                    "args": "min (min x y) z = min x (min y z)",
+                    "id": "58",
+                    "prevs": [
+                        "53",
+                        "55",
+                        "6",
+                        "9",
+                        "10",
+                        "13",
+                        "25",
+                        "27"
+                    ],
+                    "rule": "real_linarith",
+                    "th": "¬(min x y ≤ z), x ≤ y, x ≤ min y z, ¬(y ≤ z) ⊢ min (min x y) z = min x (min y z)"
+                },
+                {
+                    "args": "¬(y ≤ z)",
+                    "id": "59",
+                    "prevs": [
+                        "58"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(min x y ≤ z), x ≤ y, x ≤ min y z ⊢ ¬(y ≤ z) ⟶ min (min x y) z = min x (min y z)"
+                },
+                {
+                    "args": "classical_cases, {A: y ≤ z, C: min (min x y) z = min x (min y z)}",
+                    "id": "60",
+                    "prevs": [
+                        "57",
+                        "59"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(min x y ≤ z), x ≤ y, x ≤ min y z ⊢ min (min x y) z = min x (min y z)"
+                },
+                {
+                    "args": "x ≤ min y z",
+                    "id": "61",
+                    "prevs": [
+                        "60"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(min x y ≤ z), x ≤ y ⊢ x ≤ min y z ⟶ min (min x y) z = min x (min y z)"
+                },
+                {
+                    "args": "min (min x y) z = min x (min y z)",
+                    "id": "62",
+                    "prevs": [
+                        "53",
+                        "55",
+                        "6",
+                        "9",
+                        "16",
+                        "18",
+                        "19",
+                        "22"
+                    ],
+                    "rule": "real_linarith",
+                    "th": "¬(min x y ≤ z), x ≤ y, ¬(x ≤ min y z), y ≤ z ⊢ min (min x y) z = min x (min y z)"
+                },
+                {
+                    "args": "y ≤ z",
+                    "id": "63",
+                    "prevs": [
+                        "62"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(min x y ≤ z), x ≤ y, ¬(x ≤ min y z) ⊢ y ≤ z ⟶ min (min x y) z = min x (min y z)"
+                },
+                {
+                    "args": "min (min x y) z = min x (min y z)",
+                    "id": "64",
+                    "prevs": [
+                        "53",
+                        "55",
+                        "6",
+                        "9",
+                        "16",
+                        "18",
+                        "25",
+                        "27"
+                    ],
+                    "rule": "real_linarith",
+                    "th": "¬(min x y ≤ z), x ≤ y, ¬(x ≤ min y z), ¬(y ≤ z) ⊢ min (min x y) z = min x (min y z)"
+                },
+                {
+                    "args": "¬(y ≤ z)",
+                    "id": "65",
+                    "prevs": [
+                        "64"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(min x y ≤ z), x ≤ y, ¬(x ≤ min y z) ⊢ ¬(y ≤ z) ⟶ min (min x y) z = min x (min y z)"
+                },
+                {
+                    "args": "classical_cases, {A: y ≤ z, C: min (min x y) z = min x (min y z)}",
+                    "id": "66",
+                    "prevs": [
+                        "63",
+                        "65"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(min x y ≤ z), x ≤ y, ¬(x ≤ min y z) ⊢ min (min x y) z = min x (min y z)"
+                },
+                {
+                    "args": "¬(x ≤ min y z)",
+                    "id": "67",
+                    "prevs": [
+                        "66"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(min x y ≤ z), x ≤ y ⊢ ¬(x ≤ min y z) ⟶ min (min x y) z = min x (min y z)"
+                },
+                {
+                    "args": "classical_cases, {A: x ≤ min y z, C: min (min x y) z = min x (min y z)}",
+                    "id": "68",
+                    "prevs": [
+                        "61",
+                        "67"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(min x y ≤ z), x ≤ y ⊢ min (min x y) z = min x (min y z)"
+                },
+                {
+                    "args": "x ≤ y",
+                    "id": "69",
+                    "prevs": [
+                        "68"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(min x y ≤ z) ⊢ x ≤ y ⟶ min (min x y) z = min x (min y z)"
+                },
+                {
+                    "args": "min (min x y) z = min x (min y z)",
+                    "id": "70",
+                    "prevs": [
+                        "53",
+                        "55",
+                        "34",
+                        "36",
+                        "10",
+                        "13",
+                        "19",
+                        "22"
+                    ],
+                    "rule": "real_linarith",
+                    "th": "¬(min x y ≤ z), ¬(x ≤ y), x ≤ min y z, y ≤ z ⊢ min (min x y) z = min x (min y z)"
+                },
+                {
+                    "args": "y ≤ z",
+                    "id": "71",
+                    "prevs": [
+                        "70"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(min x y ≤ z), ¬(x ≤ y), x ≤ min y z ⊢ y ≤ z ⟶ min (min x y) z = min x (min y z)"
+                },
+                {
+                    "args": "min (min x y) z = min x (min y z)",
+                    "id": "72",
+                    "prevs": [
+                        "53",
+                        "55",
+                        "34",
+                        "36",
+                        "10",
+                        "13",
+                        "25",
+                        "27"
+                    ],
+                    "rule": "real_linarith",
+                    "th": "¬(min x y ≤ z), ¬(x ≤ y), x ≤ min y z, ¬(y ≤ z) ⊢ min (min x y) z = min x (min y z)"
+                },
+                {
+                    "args": "¬(y ≤ z)",
+                    "id": "73",
+                    "prevs": [
+                        "72"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(min x y ≤ z), ¬(x ≤ y), x ≤ min y z ⊢ ¬(y ≤ z) ⟶ min (min x y) z = min x (min y z)"
+                },
+                {
+                    "args": "classical_cases, {A: y ≤ z, C: min (min x y) z = min x (min y z)}",
+                    "id": "74",
+                    "prevs": [
+                        "71",
+                        "73"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(min x y ≤ z), ¬(x ≤ y), x ≤ min y z ⊢ min (min x y) z = min x (min y z)"
+                },
+                {
+                    "args": "x ≤ min y z",
+                    "id": "75",
+                    "prevs": [
+                        "74"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(min x y ≤ z), ¬(x ≤ y) ⊢ x ≤ min y z ⟶ min (min x y) z = min x (min y z)"
+                },
+                {
+                    "args": "min (min x y) z = min x (min y z)",
+                    "id": "76",
+                    "prevs": [
+                        "53",
+                        "55",
+                        "34",
+                        "36",
+                        "16",
+                        "18",
+                        "19",
+                        "22"
+                    ],
+                    "rule": "real_linarith",
+                    "th": "¬(min x y ≤ z), ¬(x ≤ y), ¬(x ≤ min y z), y ≤ z ⊢ min (min x y) z = min x (min y z)"
+                },
+                {
+                    "args": "y ≤ z",
+                    "id": "77",
+                    "prevs": [
+                        "76"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(min x y ≤ z), ¬(x ≤ y), ¬(x ≤ min y z) ⊢ y ≤ z ⟶ min (min x y) z = min x (min y z)"
+                },
+                {
+                    "args": "min (min x y) z = min x (min y z)",
+                    "id": "78",
+                    "prevs": [
+                        "53",
+                        "55",
+                        "34",
+                        "36",
+                        "16",
+                        "18",
+                        "25",
+                        "27"
+                    ],
+                    "rule": "real_linarith",
+                    "th": "¬(min x y ≤ z), ¬(x ≤ y), ¬(x ≤ min y z), ¬(y ≤ z) ⊢ min (min x y) z = min x (min y z)"
+                },
+                {
+                    "args": "¬(y ≤ z)",
+                    "id": "79",
+                    "prevs": [
+                        "78"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(min x y ≤ z), ¬(x ≤ y), ¬(x ≤ min y z) ⊢ ¬(y ≤ z) ⟶ min (min x y) z = min x (min y z)"
+                },
+                {
+                    "args": "classical_cases, {A: y ≤ z, C: min (min x y) z = min x (min y z)}",
+                    "id": "80",
+                    "prevs": [
+                        "77",
+                        "79"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(min x y ≤ z), ¬(x ≤ y), ¬(x ≤ min y z) ⊢ min (min x y) z = min x (min y z)"
+                },
+                {
+                    "args": "¬(x ≤ min y z)",
+                    "id": "81",
+                    "prevs": [
+                        "80"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(min x y ≤ z), ¬(x ≤ y) ⊢ ¬(x ≤ min y z) ⟶ min (min x y) z = min x (min y z)"
+                },
+                {
+                    "args": "classical_cases, {A: x ≤ min y z, C: min (min x y) z = min x (min y z)}",
+                    "id": "82",
+                    "prevs": [
+                        "75",
+                        "81"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(min x y ≤ z), ¬(x ≤ y) ⊢ min (min x y) z = min x (min y z)"
+                },
+                {
+                    "args": "¬(x ≤ y)",
+                    "id": "83",
+                    "prevs": [
+                        "82"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(min x y ≤ z) ⊢ ¬(x ≤ y) ⟶ min (min x y) z = min x (min y z)"
+                },
+                {
+                    "args": "classical_cases, {A: x ≤ y, C: min (min x y) z = min x (min y z)}",
+                    "id": "84",
+                    "prevs": [
+                        "69",
+                        "83"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(min x y ≤ z) ⊢ min (min x y) z = min x (min y z)"
+                },
+                {
+                    "args": "¬(min x y ≤ z)",
+                    "id": "85",
+                    "prevs": [
+                        "84"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ ¬(min x y ≤ z) ⟶ min (min x y) z = min x (min y z)"
+                },
+                {
+                    "args": "classical_cases, {A: min x y ≤ z, C: min (min x y) z = min x (min y z)}",
+                    "id": "86",
+                    "prevs": [
+                        "52",
+                        "85"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ min (min x y) z = min x (min y z)"
+                }
+            ],
+            "prop": "min (min x y) z = min x (min y z)",
+            "ty": "thm",
+            "vars": {
+                "x": "real",
+                "y": "real",
+                "z": "real"
+            }
+        },
+        {
+            "name": "real_max_assoc",
+            "num_gaps": 0,
+            "proof": [
+                {
+                    "args": "max x y ≤ z",
+                    "id": "0",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "max x y ≤ z ⊢ max x y ≤ z"
+                },
+                {
+                    "args": "max_def",
+                    "id": "1",
+                    "prevs": [],
+                    "rule": "theorem",
+                    "th": ""
+                },
+                {
+                    "args": "{a: real}",
+                    "id": "2",
+                    "prevs": [
+                        "1"
+                    ],
+                    "rule": "subst_type",
+                    "th": ""
+                },
+                {
+                    "args": "{'a: real, m: max x y, n: z}",
+                    "id": "3",
+                    "prevs": [
+                        "2"
+                    ],
+                    "rule": "substitution",
+                    "th": "⊢ max (max x y) z = (if max x y ≤ z then z else max x y)"
+                },
+                {
+                    "args": "if_P, {'a: real, P: max x y ≤ z, x: z, y: max x y}",
+                    "id": "4",
+                    "prevs": [
+                        "0"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "max x y ≤ z ⊢ (if max x y ≤ z then z else max x y) = z"
+                },
+                {
+                    "args": "",
+                    "id": "5",
+                    "prevs": [
+                        "3",
+                        "4"
+                    ],
+                    "rule": "transitive",
+                    "th": "max x y ≤ z ⊢ max (max x y) z = z"
+                },
+                {
+                    "args": "x ≤ y",
+                    "id": "6",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "x ≤ y ⊢ x ≤ y"
+                },
+                {
+                    "args": "{'a: real, m: x, n: y}",
+                    "id": "7",
+                    "prevs": [
+                        "2"
+                    ],
+                    "rule": "substitution",
+                    "th": "⊢ max x y = (if x ≤ y then y else x)"
+                },
+                {
+                    "args": "if_P, {'a: real, P: x ≤ y, x: y, y: x}",
+                    "id": "8",
+                    "prevs": [
+                        "6"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "x ≤ y ⊢ (if x ≤ y then y else x) = y"
+                },
+                {
+                    "args": "",
+                    "id": "9",
+                    "prevs": [
+                        "7",
+                        "8"
+                    ],
+                    "rule": "transitive",
+                    "th": "x ≤ y ⊢ max x y = y"
+                },
+                {
+                    "args": "x ≤ max y z",
+                    "id": "10",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "x ≤ max y z ⊢ x ≤ max y z"
+                },
+                {
+                    "args": "{'a: real, m: x, n: max y z}",
+                    "id": "11",
+                    "prevs": [
+                        "2"
+                    ],
+                    "rule": "substitution",
+                    "th": "⊢ max x (max y z) = (if x ≤ max y z then max y z else x)"
+                },
+                {
+                    "args": "if_P, {'a: real, P: x ≤ max y z, x: max y z, y: x}",
+                    "id": "12",
+                    "prevs": [
+                        "10"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "x ≤ max y z ⊢ (if x ≤ max y z then max y z else x) = max y z"
+                },
+                {
+                    "args": "",
+                    "id": "13",
+                    "prevs": [
+                        "11",
+                        "12"
+                    ],
+                    "rule": "transitive",
+                    "th": "x ≤ max y z ⊢ max x (max y z) = max y z"
+                },
+                {
+                    "args": "y ≤ z",
+                    "id": "14",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "y ≤ z ⊢ y ≤ z"
+                },
+                {
+                    "args": "{'a: real, m: y, n: z}",
+                    "id": "15",
+                    "prevs": [
+                        "2"
+                    ],
+                    "rule": "substitution",
+                    "th": "⊢ max y z = (if y ≤ z then z else y)"
+                },
+                {
+                    "args": "if_P, {'a: real, P: y ≤ z, x: z, y: y}",
+                    "id": "16",
+                    "prevs": [
+                        "14"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "y ≤ z ⊢ (if y ≤ z then z else y) = z"
+                },
+                {
+                    "args": "",
+                    "id": "17",
+                    "prevs": [
+                        "15",
+                        "16"
+                    ],
+                    "rule": "transitive",
+                    "th": "y ≤ z ⊢ max y z = z"
+                },
+                {
+                    "args": "max (max x y) z = max x (max y z)",
+                    "id": "18",
+                    "prevs": [
+                        "0",
+                        "5",
+                        "6",
+                        "9",
+                        "10",
+                        "13",
+                        "14",
+                        "17"
+                    ],
+                    "rule": "real_linarith",
+                    "th": "max x y ≤ z, x ≤ y, x ≤ max y z, y ≤ z ⊢ max (max x y) z = max x (max y z)"
+                },
+                {
+                    "args": "y ≤ z",
+                    "id": "19",
+                    "prevs": [
+                        "18"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "max x y ≤ z, x ≤ y, x ≤ max y z ⊢ y ≤ z ⟶ max (max x y) z = max x (max y z)"
+                },
+                {
+                    "args": "¬(y ≤ z)",
+                    "id": "20",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "¬(y ≤ z) ⊢ ¬(y ≤ z)"
+                },
+                {
+                    "args": "if_not_P, {'a: real, P: y ≤ z, x: z, y: y}",
+                    "id": "21",
+                    "prevs": [
+                        "20"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(y ≤ z) ⊢ (if y ≤ z then z else y) = y"
+                },
+                {
+                    "args": "",
+                    "id": "22",
+                    "prevs": [
+                        "15",
+                        "21"
+                    ],
+                    "rule": "transitive",
+                    "th": "¬(y ≤ z) ⊢ max y z = y"
+                },
+                {
+                    "args": "max (max x y) z = max x (max y z)",
+                    "id": "23",
+                    "prevs": [
+                        "0",
+                        "5",
+                        "6",
+                        "9",
+                        "10",
+                        "13",
+                        "20",
+                        "22"
+                    ],
+                    "rule": "real_linarith",
+                    "th": "max x y ≤ z, x ≤ y, x ≤ max y z, ¬(y ≤ z) ⊢ max (max x y) z = max x (max y z)"
+                },
+                {
+                    "args": "¬(y ≤ z)",
+                    "id": "24",
+                    "prevs": [
+                        "23"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "max x y ≤ z, x ≤ y, x ≤ max y z ⊢ ¬(y ≤ z) ⟶ max (max x y) z = max x (max y z)"
+                },
+                {
+                    "args": "classical_cases, {A: y ≤ z, C: max (max x y) z = max x (max y z)}",
+                    "id": "25",
+                    "prevs": [
+                        "19",
+                        "24"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "max x y ≤ z, x ≤ y, x ≤ max y z ⊢ max (max x y) z = max x (max y z)"
+                },
+                {
+                    "args": "x ≤ max y z",
+                    "id": "26",
+                    "prevs": [
+                        "25"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "max x y ≤ z, x ≤ y ⊢ x ≤ max y z ⟶ max (max x y) z = max x (max y z)"
+                },
+                {
+                    "args": "¬(x ≤ max y z)",
+                    "id": "27",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "¬(x ≤ max y z) ⊢ ¬(x ≤ max y z)"
+                },
+                {
+                    "args": "if_not_P, {'a: real, P: x ≤ max y z, x: max y z, y: x}",
+                    "id": "28",
+                    "prevs": [
+                        "27"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(x ≤ max y z) ⊢ (if x ≤ max y z then max y z else x) = x"
+                },
+                {
+                    "args": "",
+                    "id": "29",
+                    "prevs": [
+                        "11",
+                        "28"
+                    ],
+                    "rule": "transitive",
+                    "th": "¬(x ≤ max y z) ⊢ max x (max y z) = x"
+                },
+                {
+                    "args": "max (max x y) z = max x (max y z)",
+                    "id": "30",
+                    "prevs": [
+                        "0",
+                        "5",
+                        "6",
+                        "9",
+                        "27",
+                        "29",
+                        "14",
+                        "17"
+                    ],
+                    "rule": "real_linarith",
+                    "th": "max x y ≤ z, x ≤ y, ¬(x ≤ max y z), y ≤ z ⊢ max (max x y) z = max x (max y z)"
+                },
+                {
+                    "args": "y ≤ z",
+                    "id": "31",
+                    "prevs": [
+                        "30"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "max x y ≤ z, x ≤ y, ¬(x ≤ max y z) ⊢ y ≤ z ⟶ max (max x y) z = max x (max y z)"
+                },
+                {
+                    "args": "max (max x y) z = max x (max y z)",
+                    "id": "32",
+                    "prevs": [
+                        "0",
+                        "5",
+                        "6",
+                        "9",
+                        "27",
+                        "29",
+                        "20",
+                        "22"
+                    ],
+                    "rule": "real_linarith",
+                    "th": "max x y ≤ z, x ≤ y, ¬(x ≤ max y z), ¬(y ≤ z) ⊢ max (max x y) z = max x (max y z)"
+                },
+                {
+                    "args": "¬(y ≤ z)",
+                    "id": "33",
+                    "prevs": [
+                        "32"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "max x y ≤ z, x ≤ y, ¬(x ≤ max y z) ⊢ ¬(y ≤ z) ⟶ max (max x y) z = max x (max y z)"
+                },
+                {
+                    "args": "classical_cases, {A: y ≤ z, C: max (max x y) z = max x (max y z)}",
+                    "id": "34",
+                    "prevs": [
+                        "31",
+                        "33"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "max x y ≤ z, x ≤ y, ¬(x ≤ max y z) ⊢ max (max x y) z = max x (max y z)"
+                },
+                {
+                    "args": "¬(x ≤ max y z)",
+                    "id": "35",
+                    "prevs": [
+                        "34"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "max x y ≤ z, x ≤ y ⊢ ¬(x ≤ max y z) ⟶ max (max x y) z = max x (max y z)"
+                },
+                {
+                    "args": "classical_cases, {A: x ≤ max y z, C: max (max x y) z = max x (max y z)}",
+                    "id": "36",
+                    "prevs": [
+                        "26",
+                        "35"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "max x y ≤ z, x ≤ y ⊢ max (max x y) z = max x (max y z)"
+                },
+                {
+                    "args": "x ≤ y",
+                    "id": "37",
+                    "prevs": [
+                        "36"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "max x y ≤ z ⊢ x ≤ y ⟶ max (max x y) z = max x (max y z)"
+                },
+                {
+                    "args": "¬(x ≤ y)",
+                    "id": "38",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "¬(x ≤ y) ⊢ ¬(x ≤ y)"
+                },
+                {
+                    "args": "if_not_P, {'a: real, P: x ≤ y, x: y, y: x}",
+                    "id": "39",
+                    "prevs": [
+                        "38"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(x ≤ y) ⊢ (if x ≤ y then y else x) = x"
+                },
+                {
+                    "args": "",
+                    "id": "40",
+                    "prevs": [
+                        "7",
+                        "39"
+                    ],
+                    "rule": "transitive",
+                    "th": "¬(x ≤ y) ⊢ max x y = x"
+                },
+                {
+                    "args": "max (max x y) z = max x (max y z)",
+                    "id": "41",
+                    "prevs": [
+                        "0",
+                        "5",
+                        "38",
+                        "40",
+                        "10",
+                        "13",
+                        "14",
+                        "17"
+                    ],
+                    "rule": "real_linarith",
+                    "th": "max x y ≤ z, ¬(x ≤ y), x ≤ max y z, y ≤ z ⊢ max (max x y) z = max x (max y z)"
+                },
+                {
+                    "args": "y ≤ z",
+                    "id": "42",
+                    "prevs": [
+                        "41"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "max x y ≤ z, ¬(x ≤ y), x ≤ max y z ⊢ y ≤ z ⟶ max (max x y) z = max x (max y z)"
+                },
+                {
+                    "args": "max (max x y) z = max x (max y z)",
+                    "id": "43",
+                    "prevs": [
+                        "0",
+                        "5",
+                        "38",
+                        "40",
+                        "10",
+                        "13",
+                        "20",
+                        "22"
+                    ],
+                    "rule": "real_linarith",
+                    "th": "max x y ≤ z, ¬(x ≤ y), x ≤ max y z, ¬(y ≤ z) ⊢ max (max x y) z = max x (max y z)"
+                },
+                {
+                    "args": "¬(y ≤ z)",
+                    "id": "44",
+                    "prevs": [
+                        "43"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "max x y ≤ z, ¬(x ≤ y), x ≤ max y z ⊢ ¬(y ≤ z) ⟶ max (max x y) z = max x (max y z)"
+                },
+                {
+                    "args": "classical_cases, {A: y ≤ z, C: max (max x y) z = max x (max y z)}",
+                    "id": "45",
+                    "prevs": [
+                        "42",
+                        "44"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "max x y ≤ z, ¬(x ≤ y), x ≤ max y z ⊢ max (max x y) z = max x (max y z)"
+                },
+                {
+                    "args": "x ≤ max y z",
+                    "id": "46",
+                    "prevs": [
+                        "45"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "max x y ≤ z, ¬(x ≤ y) ⊢ x ≤ max y z ⟶ max (max x y) z = max x (max y z)"
+                },
+                {
+                    "args": "max (max x y) z = max x (max y z)",
+                    "id": "47",
+                    "prevs": [
+                        "0",
+                        "5",
+                        "38",
+                        "40",
+                        "27",
+                        "29",
+                        "14",
+                        "17"
+                    ],
+                    "rule": "real_linarith",
+                    "th": "max x y ≤ z, ¬(x ≤ y), ¬(x ≤ max y z), y ≤ z ⊢ max (max x y) z = max x (max y z)"
+                },
+                {
+                    "args": "y ≤ z",
+                    "id": "48",
+                    "prevs": [
+                        "47"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "max x y ≤ z, ¬(x ≤ y), ¬(x ≤ max y z) ⊢ y ≤ z ⟶ max (max x y) z = max x (max y z)"
+                },
+                {
+                    "args": "max (max x y) z = max x (max y z)",
+                    "id": "49",
+                    "prevs": [
+                        "0",
+                        "5",
+                        "38",
+                        "40",
+                        "27",
+                        "29",
+                        "20",
+                        "22"
+                    ],
+                    "rule": "real_linarith",
+                    "th": "max x y ≤ z, ¬(x ≤ y), ¬(x ≤ max y z), ¬(y ≤ z) ⊢ max (max x y) z = max x (max y z)"
+                },
+                {
+                    "args": "¬(y ≤ z)",
+                    "id": "50",
+                    "prevs": [
+                        "49"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "max x y ≤ z, ¬(x ≤ y), ¬(x ≤ max y z) ⊢ ¬(y ≤ z) ⟶ max (max x y) z = max x (max y z)"
+                },
+                {
+                    "args": "classical_cases, {A: y ≤ z, C: max (max x y) z = max x (max y z)}",
+                    "id": "51",
+                    "prevs": [
+                        "48",
+                        "50"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "max x y ≤ z, ¬(x ≤ y), ¬(x ≤ max y z) ⊢ max (max x y) z = max x (max y z)"
+                },
+                {
+                    "args": "¬(x ≤ max y z)",
+                    "id": "52",
+                    "prevs": [
+                        "51"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "max x y ≤ z, ¬(x ≤ y) ⊢ ¬(x ≤ max y z) ⟶ max (max x y) z = max x (max y z)"
+                },
+                {
+                    "args": "classical_cases, {A: x ≤ max y z, C: max (max x y) z = max x (max y z)}",
+                    "id": "53",
+                    "prevs": [
+                        "46",
+                        "52"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "max x y ≤ z, ¬(x ≤ y) ⊢ max (max x y) z = max x (max y z)"
+                },
+                {
+                    "args": "¬(x ≤ y)",
+                    "id": "54",
+                    "prevs": [
+                        "53"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "max x y ≤ z ⊢ ¬(x ≤ y) ⟶ max (max x y) z = max x (max y z)"
+                },
+                {
+                    "args": "classical_cases, {A: x ≤ y, C: max (max x y) z = max x (max y z)}",
+                    "id": "55",
+                    "prevs": [
+                        "37",
+                        "54"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "max x y ≤ z ⊢ max (max x y) z = max x (max y z)"
+                },
+                {
+                    "args": "max x y ≤ z",
+                    "id": "56",
+                    "prevs": [
+                        "55"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ max x y ≤ z ⟶ max (max x y) z = max x (max y z)"
+                },
+                {
+                    "args": "¬(max x y ≤ z)",
+                    "id": "57",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "¬(max x y ≤ z) ⊢ ¬(max x y ≤ z)"
+                },
+                {
+                    "args": "if_not_P, {'a: real, P: max x y ≤ z, x: z, y: max x y}",
+                    "id": "58",
+                    "prevs": [
+                        "57"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(max x y ≤ z) ⊢ (if max x y ≤ z then z else max x y) = max x y"
+                },
+                {
+                    "args": "",
+                    "id": "59",
+                    "prevs": [
+                        "3",
+                        "58"
+                    ],
+                    "rule": "transitive",
+                    "th": "¬(max x y ≤ z) ⊢ max (max x y) z = max x y"
+                },
+                {
+                    "args": "max (max x y) z = max x (max y z)",
+                    "id": "60",
+                    "prevs": [
+                        "57",
+                        "59",
+                        "6",
+                        "9",
+                        "10",
+                        "13",
+                        "14",
+                        "17"
+                    ],
+                    "rule": "real_linarith",
+                    "th": "¬(max x y ≤ z), x ≤ y, x ≤ max y z, y ≤ z ⊢ max (max x y) z = max x (max y z)"
+                },
+                {
+                    "args": "y ≤ z",
+                    "id": "61",
+                    "prevs": [
+                        "60"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(max x y ≤ z), x ≤ y, x ≤ max y z ⊢ y ≤ z ⟶ max (max x y) z = max x (max y z)"
+                },
+                {
+                    "args": "max (max x y) z = max x (max y z)",
+                    "id": "62",
+                    "prevs": [
+                        "57",
+                        "59",
+                        "6",
+                        "9",
+                        "10",
+                        "13",
+                        "20",
+                        "22"
+                    ],
+                    "rule": "real_linarith",
+                    "th": "¬(max x y ≤ z), x ≤ y, x ≤ max y z, ¬(y ≤ z) ⊢ max (max x y) z = max x (max y z)"
+                },
+                {
+                    "args": "¬(y ≤ z)",
+                    "id": "63",
+                    "prevs": [
+                        "62"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(max x y ≤ z), x ≤ y, x ≤ max y z ⊢ ¬(y ≤ z) ⟶ max (max x y) z = max x (max y z)"
+                },
+                {
+                    "args": "classical_cases, {A: y ≤ z, C: max (max x y) z = max x (max y z)}",
+                    "id": "64",
+                    "prevs": [
+                        "61",
+                        "63"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(max x y ≤ z), x ≤ y, x ≤ max y z ⊢ max (max x y) z = max x (max y z)"
+                },
+                {
+                    "args": "x ≤ max y z",
+                    "id": "65",
+                    "prevs": [
+                        "64"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(max x y ≤ z), x ≤ y ⊢ x ≤ max y z ⟶ max (max x y) z = max x (max y z)"
+                },
+                {
+                    "args": "max (max x y) z = max x (max y z)",
+                    "id": "66",
+                    "prevs": [
+                        "57",
+                        "59",
+                        "6",
+                        "9",
+                        "27",
+                        "29",
+                        "14",
+                        "17"
+                    ],
+                    "rule": "real_linarith",
+                    "th": "¬(max x y ≤ z), x ≤ y, ¬(x ≤ max y z), y ≤ z ⊢ max (max x y) z = max x (max y z)"
+                },
+                {
+                    "args": "y ≤ z",
+                    "id": "67",
+                    "prevs": [
+                        "66"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(max x y ≤ z), x ≤ y, ¬(x ≤ max y z) ⊢ y ≤ z ⟶ max (max x y) z = max x (max y z)"
+                },
+                {
+                    "args": "max (max x y) z = max x (max y z)",
+                    "id": "68",
+                    "prevs": [
+                        "57",
+                        "59",
+                        "6",
+                        "9",
+                        "27",
+                        "29",
+                        "20",
+                        "22"
+                    ],
+                    "rule": "real_linarith",
+                    "th": "¬(max x y ≤ z), x ≤ y, ¬(x ≤ max y z), ¬(y ≤ z) ⊢ max (max x y) z = max x (max y z)"
+                },
+                {
+                    "args": "¬(y ≤ z)",
+                    "id": "69",
+                    "prevs": [
+                        "68"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(max x y ≤ z), x ≤ y, ¬(x ≤ max y z) ⊢ ¬(y ≤ z) ⟶ max (max x y) z = max x (max y z)"
+                },
+                {
+                    "args": "classical_cases, {A: y ≤ z, C: max (max x y) z = max x (max y z)}",
+                    "id": "70",
+                    "prevs": [
+                        "67",
+                        "69"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(max x y ≤ z), x ≤ y, ¬(x ≤ max y z) ⊢ max (max x y) z = max x (max y z)"
+                },
+                {
+                    "args": "¬(x ≤ max y z)",
+                    "id": "71",
+                    "prevs": [
+                        "70"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(max x y ≤ z), x ≤ y ⊢ ¬(x ≤ max y z) ⟶ max (max x y) z = max x (max y z)"
+                },
+                {
+                    "args": "classical_cases, {A: x ≤ max y z, C: max (max x y) z = max x (max y z)}",
+                    "id": "72",
+                    "prevs": [
+                        "65",
+                        "71"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(max x y ≤ z), x ≤ y ⊢ max (max x y) z = max x (max y z)"
+                },
+                {
+                    "args": "x ≤ y",
+                    "id": "73",
+                    "prevs": [
+                        "72"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(max x y ≤ z) ⊢ x ≤ y ⟶ max (max x y) z = max x (max y z)"
+                },
+                {
+                    "args": "max (max x y) z = max x (max y z)",
+                    "id": "74",
+                    "prevs": [
+                        "57",
+                        "59",
+                        "38",
+                        "40",
+                        "10",
+                        "13",
+                        "14",
+                        "17"
+                    ],
+                    "rule": "real_linarith",
+                    "th": "¬(max x y ≤ z), ¬(x ≤ y), x ≤ max y z, y ≤ z ⊢ max (max x y) z = max x (max y z)"
+                },
+                {
+                    "args": "y ≤ z",
+                    "id": "75",
+                    "prevs": [
+                        "74"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(max x y ≤ z), ¬(x ≤ y), x ≤ max y z ⊢ y ≤ z ⟶ max (max x y) z = max x (max y z)"
+                },
+                {
+                    "args": "max (max x y) z = max x (max y z)",
+                    "id": "76",
+                    "prevs": [
+                        "57",
+                        "59",
+                        "38",
+                        "40",
+                        "10",
+                        "13",
+                        "20",
+                        "22"
+                    ],
+                    "rule": "real_linarith",
+                    "th": "¬(max x y ≤ z), ¬(x ≤ y), x ≤ max y z, ¬(y ≤ z) ⊢ max (max x y) z = max x (max y z)"
+                },
+                {
+                    "args": "¬(y ≤ z)",
+                    "id": "77",
+                    "prevs": [
+                        "76"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(max x y ≤ z), ¬(x ≤ y), x ≤ max y z ⊢ ¬(y ≤ z) ⟶ max (max x y) z = max x (max y z)"
+                },
+                {
+                    "args": "classical_cases, {A: y ≤ z, C: max (max x y) z = max x (max y z)}",
+                    "id": "78",
+                    "prevs": [
+                        "75",
+                        "77"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(max x y ≤ z), ¬(x ≤ y), x ≤ max y z ⊢ max (max x y) z = max x (max y z)"
+                },
+                {
+                    "args": "x ≤ max y z",
+                    "id": "79",
+                    "prevs": [
+                        "78"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(max x y ≤ z), ¬(x ≤ y) ⊢ x ≤ max y z ⟶ max (max x y) z = max x (max y z)"
+                },
+                {
+                    "args": "max (max x y) z = max x (max y z)",
+                    "id": "80",
+                    "prevs": [
+                        "57",
+                        "59",
+                        "38",
+                        "40",
+                        "27",
+                        "29"
+                    ],
+                    "rule": "real_linarith",
+                    "th": "¬(max x y ≤ z), ¬(x ≤ y), ¬(x ≤ max y z) ⊢ max (max x y) z = max x (max y z)"
+                },
+                {
+                    "args": "¬(x ≤ max y z)",
+                    "id": "81",
+                    "prevs": [
+                        "80"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(max x y ≤ z), ¬(x ≤ y) ⊢ ¬(x ≤ max y z) ⟶ max (max x y) z = max x (max y z)"
+                },
+                {
+                    "args": "classical_cases, {A: x ≤ max y z, C: max (max x y) z = max x (max y z)}",
+                    "id": "82",
+                    "prevs": [
+                        "79",
+                        "81"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(max x y ≤ z), ¬(x ≤ y) ⊢ max (max x y) z = max x (max y z)"
+                },
+                {
+                    "args": "¬(x ≤ y)",
+                    "id": "83",
+                    "prevs": [
+                        "82"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(max x y ≤ z) ⊢ ¬(x ≤ y) ⟶ max (max x y) z = max x (max y z)"
+                },
+                {
+                    "args": "classical_cases, {A: x ≤ y, C: max (max x y) z = max x (max y z)}",
+                    "id": "84",
+                    "prevs": [
+                        "73",
+                        "83"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(max x y ≤ z) ⊢ max (max x y) z = max x (max y z)"
+                },
+                {
+                    "args": "¬(max x y ≤ z)",
+                    "id": "85",
+                    "prevs": [
+                        "84"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ ¬(max x y ≤ z) ⟶ max (max x y) z = max x (max y z)"
+                },
+                {
+                    "args": "classical_cases, {A: max x y ≤ z, C: max (max x y) z = max x (max y z)}",
+                    "id": "86",
+                    "prevs": [
+                        "56",
+                        "85"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ max (max x y) z = max x (max y z)"
+                }
+            ],
+            "prop": "max (max x y) z = max x (max y z)",
+            "ty": "thm",
+            "vars": {
+                "x": "real",
+                "y": "real",
+                "z": "real"
+            }
+        },
+        {
+            "name": "real_max_le",
+            "num_gaps": 0,
+            "proof": [
+                {
+                    "args": "max x y ≤ z",
+                    "id": "0",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "max x y ≤ z ⊢ max x y ≤ z"
+                },
+                {
+                    "args": "x ≤ y",
+                    "id": "1",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "x ≤ y ⊢ x ≤ y"
+                },
+                {
+                    "args": "max_def",
+                    "id": "2",
+                    "prevs": [],
+                    "rule": "theorem",
+                    "th": ""
+                },
+                {
+                    "args": "{a: real}",
+                    "id": "3",
+                    "prevs": [
+                        "2"
+                    ],
+                    "rule": "subst_type",
+                    "th": ""
+                },
+                {
+                    "args": "{'a: real, m: x, n: y}",
+                    "id": "4",
+                    "prevs": [
+                        "3"
+                    ],
+                    "rule": "substitution",
+                    "th": "⊢ max x y = (if x ≤ y then y else x)"
+                },
+                {
+                    "args": "if_P, {'a: real, P: x ≤ y, x: y, y: x}",
+                    "id": "5",
+                    "prevs": [
+                        "1"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "x ≤ y ⊢ (if x ≤ y then y else x) = y"
+                },
+                {
+                    "args": "",
+                    "id": "6",
+                    "prevs": [
+                        "4",
+                        "5"
+                    ],
+                    "rule": "transitive",
+                    "th": "x ≤ y ⊢ max x y = y"
+                },
+                {
+                    "args": "x ≤ z",
+                    "id": "7",
+                    "prevs": [
+                        "0",
+                        "1",
+                        "6"
+                    ],
+                    "rule": "real_linarith",
+                    "th": "max x y ≤ z, x ≤ y ⊢ x ≤ z"
+                },
+                {
+                    "args": "x ≤ y",
+                    "id": "8",
+                    "prevs": [
+                        "7"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "max x y ≤ z ⊢ x ≤ y ⟶ x ≤ z"
+                },
+                {
+                    "args": "¬(x ≤ y)",
+                    "id": "9",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "¬(x ≤ y) ⊢ ¬(x ≤ y)"
+                },
+                {
+                    "args": "if_not_P, {'a: real, P: x ≤ y, x: y, y: x}",
+                    "id": "10",
+                    "prevs": [
+                        "9"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(x ≤ y) ⊢ (if x ≤ y then y else x) = x"
+                },
+                {
+                    "args": "",
+                    "id": "11",
+                    "prevs": [
+                        "4",
+                        "10"
+                    ],
+                    "rule": "transitive",
+                    "th": "¬(x ≤ y) ⊢ max x y = x"
+                },
+                {
+                    "args": "x ≤ z",
+                    "id": "12",
+                    "prevs": [
+                        "0",
+                        "9",
+                        "11"
+                    ],
+                    "rule": "real_linarith",
+                    "th": "max x y ≤ z, ¬(x ≤ y) ⊢ x ≤ z"
+                },
+                {
+                    "args": "¬(x ≤ y)",
+                    "id": "13",
+                    "prevs": [
+                        "12"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "max x y ≤ z ⊢ ¬(x ≤ y) ⟶ x ≤ z"
+                },
+                {
+                    "args": "classical_cases, {A: x ≤ y, C: x ≤ z}",
+                    "id": "14",
+                    "prevs": [
+                        "8",
+                        "13"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "max x y ≤ z ⊢ x ≤ z"
+                },
+                {
+                    "args": "y ≤ z",
+                    "id": "15",
+                    "prevs": [
+                        "0",
+                        "1",
+                        "6"
+                    ],
+                    "rule": "real_linarith",
+                    "th": "max x y ≤ z, x ≤ y ⊢ y ≤ z"
+                },
+                {
+                    "args": "x ≤ y",
+                    "id": "16",
+                    "prevs": [
+                        "15"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "max x y ≤ z ⊢ x ≤ y ⟶ y ≤ z"
+                },
+                {
+                    "args": "y ≤ z",
+                    "id": "17",
+                    "prevs": [
+                        "0",
+                        "9",
+                        "11"
+                    ],
+                    "rule": "real_linarith",
+                    "th": "max x y ≤ z, ¬(x ≤ y) ⊢ y ≤ z"
+                },
+                {
+                    "args": "¬(x ≤ y)",
+                    "id": "18",
+                    "prevs": [
+                        "17"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "max x y ≤ z ⊢ ¬(x ≤ y) ⟶ y ≤ z"
+                },
+                {
+                    "args": "classical_cases, {A: x ≤ y, C: y ≤ z}",
+                    "id": "19",
+                    "prevs": [
+                        "16",
+                        "18"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "max x y ≤ z ⊢ y ≤ z"
+                },
+                {
+                    "args": "conjI",
+                    "id": "20",
+                    "prevs": [
+                        "14",
+                        "19"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "max x y ≤ z ⊢ x ≤ z ∧ y ≤ z"
+                },
+                {
+                    "args": "max x y ≤ z",
+                    "id": "21",
+                    "prevs": [
+                        "20"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ max x y ≤ z ⟶ x ≤ z ∧ y ≤ z"
+                },
+                {
+                    "args": "x ≤ z ∧ y ≤ z",
+                    "id": "22",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "x ≤ z ∧ y ≤ z ⊢ x ≤ z ∧ y ≤ z"
+                },
+                {
+                    "args": "conjD1",
+                    "id": "23",
+                    "prevs": [
+                        "22"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "x ≤ z ∧ y ≤ z ⊢ x ≤ z"
+                },
+                {
+                    "args": "conjD2",
+                    "id": "24",
+                    "prevs": [
+                        "22"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "x ≤ z ∧ y ≤ z ⊢ y ≤ z"
+                },
+                {
+                    "args": "max x y ≤ z",
+                    "id": "25",
+                    "prevs": [
+                        "23",
+                        "24",
+                        "1",
+                        "6"
+                    ],
+                    "rule": "real_linarith",
+                    "th": "x ≤ z ∧ y ≤ z, x ≤ y ⊢ max x y ≤ z"
+                },
+                {
+                    "args": "x ≤ y",
+                    "id": "26",
+                    "prevs": [
+                        "25"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "x ≤ z ∧ y ≤ z ⊢ x ≤ y ⟶ max x y ≤ z"
+                },
+                {
+                    "args": "max x y ≤ z",
+                    "id": "27",
+                    "prevs": [
+                        "23",
+                        "24",
+                        "9",
+                        "11"
+                    ],
+                    "rule": "real_linarith",
+                    "th": "x ≤ z ∧ y ≤ z, ¬(x ≤ y) ⊢ max x y ≤ z"
+                },
+                {
+                    "args": "¬(x ≤ y)",
+                    "id": "28",
+                    "prevs": [
+                        "27"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "x ≤ z ∧ y ≤ z ⊢ ¬(x ≤ y) ⟶ max x y ≤ z"
+                },
+                {
+                    "args": "classical_cases, {A: x ≤ y, C: max x y ≤ z}",
+                    "id": "29",
+                    "prevs": [
+                        "26",
+                        "28"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "x ≤ z ∧ y ≤ z ⊢ max x y ≤ z"
+                },
+                {
+                    "args": "x ≤ z ∧ y ≤ z",
+                    "id": "30",
+                    "prevs": [
+                        "29"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ x ≤ z ∧ y ≤ z ⟶ max x y ≤ z"
+                },
+                {
+                    "args": "iffI",
+                    "id": "31",
+                    "prevs": [
+                        "21",
+                        "30"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "⊢ max x y ≤ z ⟷ x ≤ z ∧ y ≤ z"
+                }
+            ],
+            "prop": "max x y ≤ z ⟷ x ≤ z ∧ y ≤ z",
+            "ty": "thm",
+            "vars": {
+                "x": "real",
+                "y": "real",
+                "z": "real"
+            }
+        },
+        {
             "name": "real_zero_minus",
             "prop": "0 - x = -x",
             "ty": "thm",

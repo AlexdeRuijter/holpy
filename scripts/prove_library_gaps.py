@@ -588,6 +588,41 @@ def nat_measure_induct() -> ProofTerm:
     return imp(step, body)
 
 
+# --- real: min and max, by linear arithmetic with case splits ------------------------------
+#
+# ``real_linarith`` with the ``if`` of ``min_def`` / ``max_def`` unfolded under each case
+# (the splitting of ``by(linarith)`` in pyproof); every step expands to primitive ones.
+
+
+def _linarith(goal: Term, facts: list = ()) -> ProofTerm:
+    from holpy.pyproof.resolvers import _linarith_split
+    return _linarith_split("real_linarith", goal, list(facts))
+
+
+def real_min_comm() -> ProofTerm:
+    return _linarith(T("min x y = min y x"))
+
+
+def real_max_comm() -> ProofTerm:
+    return _linarith(T("max x y = max y x"))
+
+
+def real_min_assoc() -> ProofTerm:
+    return _linarith(T("min (min x y) z = min x (min y z)"))
+
+
+def real_max_assoc() -> ProofTerm:
+    return _linarith(T("max (max x y) z = max x (max y z)"))
+
+
+def real_max_le() -> ProofTerm:
+    xz, yz, C = T("x ≤ z"), T("y ≤ z"), T("x ≤ z ∧ y ≤ z")
+    return iff(T("max x y ≤ z"), C,
+               lambda h: apply_theorem("conjI", _linarith(xz, [h]), _linarith(yz, [h])),
+               lambda h: _linarith(T("max x y ≤ z"), [apply_theorem("conjD1", h),
+                                                      apply_theorem("conjD2", h)]))
+
+
 TARGETS: Dict[str, Dict[str, Callable[[], ProofTerm]]] = {
     "logic": {
         "de_morgan_thm1": de_morgan_thm1,
@@ -614,6 +649,11 @@ TARGETS: Dict[str, Dict[str, Callable[[], ProofTerm]]] = {
         "real_max_eq_left": real_max_eq_left,
         "real_greater_min": real_greater_min,
         "real_less_max": real_less_max,
+        "real_min_comm": real_min_comm,
+        "real_max_comm": real_max_comm,
+        "real_min_assoc": real_min_assoc,
+        "real_max_assoc": real_max_assoc,
+        "real_max_le": real_max_le,
     },
     "nat": {
         "nat_induct_add1": nat_induct_add1,
@@ -634,6 +674,21 @@ TARGETS: Dict[str, Dict[str, Callable[[], ProofTerm]]] = {
 
 # Theorems the library does not have yet: (theory, theorem it follows, item without proof).
 NEW: List[Tuple[str, str, dict]] = [
+    ("real", "min_pos", {
+        "name": "real_min_comm", "ty": "thm", "vars": {"x": "real", "y": "real"},
+        "prop": "min x y = min y x"}),
+    ("real", "real_min_comm", {
+        "name": "real_max_comm", "ty": "thm", "vars": {"x": "real", "y": "real"},
+        "prop": "max x y = max y x"}),
+    ("real", "real_max_comm", {
+        "name": "real_min_assoc", "ty": "thm", "vars": {"x": "real", "y": "real", "z": "real"},
+        "prop": "min (min x y) z = min x (min y z)"}),
+    ("real", "real_min_assoc", {
+        "name": "real_max_assoc", "ty": "thm", "vars": {"x": "real", "y": "real", "z": "real"},
+        "prop": "max (max x y) z = max x (max y z)"}),
+    ("real", "real_max_assoc", {
+        "name": "real_max_le", "ty": "thm", "vars": {"x": "real", "y": "real", "z": "real"},
+        "prop": "max x y ≤ z ⟷ x ≤ z ∧ y ≤ z"}),
     ("nat", "add_1_right", {
         "name": "nat_induct_add1", "ty": "thm",
         "vars": {"P": "nat ⇒ bool", "x": "nat"},
