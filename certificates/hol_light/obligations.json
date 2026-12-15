@@ -1,0 +1,78 @@
+{
+  "_about": "Statements that fix what a mapped constant means (the 'obligations' of hol_light_map.json): HolPy axioms and definitions that must hold in HOL Light under the map. 'name': the statement is that HOL Light theorem as it stands. 'from': the statement follows from the listed HOL Light theorems by HOL Light's automatic prover (an empty list: by logic alone). They are not imports: HolPy does not take them from HOL Light, it checks its own reading against them.",
+  "logic_base.some_AX": {
+    "name": "SELECT_AX"
+  },
+  "logic_base.The_def": {
+    "from": []
+  },
+  "realset.sup_def": {
+    "name": "sup"
+  },
+  "realset.inf_def": {
+    "name": "inf"
+  },
+  "realset.has_sup_def": {
+    "name": "has_sup"
+  },
+  "realset.has_inf_def": {
+    "name": "has_inf"
+  },
+  "real.real_less_def": {
+    "name": "real_lt"
+  },
+  "set.finite_empty": {
+    "name": "FINITE_EMPTY"
+  },
+  "set.finite_insert": {
+    "from": [
+      "FINITE_INSERT"
+    ]
+  },
+  "logic_base.conjI": {
+    "from": []
+  },
+  "logic_base.conjD1": {
+    "from": []
+  },
+  "logic_base.conjD2": {
+    "from": []
+  },
+  "logic_base.disjI1": {
+    "from": []
+  },
+  "logic_base.disjI2": {
+    "from": []
+  },
+  "logic_base.disjE": {
+    "from": []
+  },
+  "logic_base.negI": {
+    "from": []
+  },
+  "logic_base.negE": {
+    "from": []
+  },
+  "logic_base.trueI": {
+    "from": []
+  },
+  "logic_base.falseE": {
+    "from": []
+  },
+  "logic_base.exI": {
+    "from": []
+  },
+  "logic_base.exE": {
+    "from": []
+  },
+  "set.finite_cases": {
+    "from": [
+      "FINITE_CASES"
+    ]
+  },
+  "set.finite_rule_induct": {
+    "from": [
+      "FINITE_INDUCT_STRONG"
+    ]
+  }
+}

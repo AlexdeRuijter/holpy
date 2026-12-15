@@ -5,7 +5,8 @@
 were stored without a proof, with a ``sorry``, or with a ``z3`` step.  This script proves
 each of them from theorems that precede it in its theory file, checks the exported proof
 exactly as the library loader will (re-parsed, ``no_gaps=True``, no macro evaluated on
-trust) and stores it in the JSON.
+trust) and stores it in the JSON. The ``limits`` theorems (``has_limit_unique``, on which
+pyproof registers ``limit(...) == l``) are proved the same way.
 
 The real lemmas are reduced to the ordered-field axioms that ``real.json`` states as
 HOL Light does (``real_add_comm``, ``real_le_total``, ``real_le_trans``,
@@ -771,6 +772,33 @@ def export_lines(pt: ProofTerm) -> list:
     return lines
 
 
+# Theories with pyproof sources in scripts/library_pyproofs/<theory>.py (see its __init__).
+PYPROOF_THEORIES = ["nat", "real", "limits"]
+SOURCES: Dict[Tuple[str, str], dict] = {}  # (theory, theorem): where its pyproof source is
+
+
+def compile_pyproofs() -> None:
+    """Compile the pyproof sources and add each proof to ``TARGETS``.
+
+    Every theorem must compile without gaps and without an oracle; the replay in
+    :func:`process` then checks it at its own place in the theory file.
+    """
+    import importlib
+
+    from holpy.pyproof import compile_module
+
+    for thy in PYPROOF_THEORIES:
+        mod = importlib.import_module("scripts.library_pyproofs." + thy)
+        for it in compile_module(mod, theory=thy).items:
+            if it.error or it.status != "proved" or it.result.oracles:
+                raise SystemExit("%s.%s: not proved in pyproof: %s" % (
+                    thy, it.name, it.error or it.status))
+            assert it.name.endswith("_pp"), it.name
+            name = it.name[:-len("_pp")]
+            TARGETS.setdefault(thy, {})[name] = (lambda pt=it.result.pt: pt)
+            SOURCES[(thy, name)] = dict(it.source, module="scripts.library_pyproofs." + thy)
+
+
 def process(thy_name: str, write: bool, targets: Dict[str, Dict[str, Callable[[], ProofTerm]]] = None,
             new: List[Tuple[str, str, dict]] = None) -> int:
     """Prove the targets of one theory file; return the number of proofs stored.
@@ -806,6 +834,8 @@ def process(thy_name: str, write: bool, targets: Dict[str, Dict[str, Callable[[]
                 assert res.prop == prop and not res.hyps, raw["name"]
                 assert rpt.macros_eval == set() and not rpt.gaps, (raw["name"], rpt.macros_eval)
             raw["proof"], raw["num_gaps"] = lines, 0
+            if (thy_name, raw["name"]) in SOURCES:
+                raw["source"] = SOURCES[(thy_name, raw["name"])]
             raw.pop("steps", None)
             done += 1
             print("%s.%s: proved, %d lines, cites %s" % (thy_name, raw["name"], len(lines), ", ".join(sorted(rpt.th_names))))
@@ -823,6 +853,7 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--check", action="store_true", help="check the proofs, change nothing")
     args = ap.parse_args()
+    compile_pyproofs()
     total = sum(process(name, not args.check) for name in TARGETS)
     print("%d proofs %s" % (total, "checked" if args.check else "stored"))
     return 0

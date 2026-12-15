@@ -203,14 +203,6 @@ def less_lesseq(m: nat, n: nat):
     assert (m < n) == ((m <= n) & ~(m == n)), by(L.iffI)
 
 
-def less_lesseqI(m: nat, n: nat):
-    show(implies(m <= n, implies(~(m == n), m < n)))
-    if m <= n:
-        if ~(m == n):
-            assert (m <= n) & ~(m == n), by(L.conjI)
-            assert m < n, by(L.less_lesseq)
-
-
 def le_antisym(m: nat, n: nat):
     show(((m <= n) & (n <= m)) == (m == n))
     match m:

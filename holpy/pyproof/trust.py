@@ -6,7 +6,8 @@ prover (``import:hol_light``), a step an oracle decided (``oracle:z3``). This mo
 sorts them into one group per source so a reader can judge each source on its own.
 
 A group maps to entries ``{"name", "where", "via", ...}``: ``where`` is ``"gap"`` for a step
-of the result itself (with its ``line``), ``"library"`` for a library theorem it cites
+of the result itself (with its ``line``), ``"oracle step"`` for a step of the result an
+oracle decided (group ``oracle:<name>``, with its ``line``), ``"library"`` for a library theorem it cites
 (``via`` is ``"direct"`` or the cited theorem whose stored proof leads to it).
 """
 
@@ -33,9 +34,14 @@ def group_of_status(status: str, source: str = "") -> list[str]:
     return [status]
 
 
-def groups_of(gaps: Iterable[Gap], assumptions: Iterable[Any]) -> dict[str, list[dict[str, Any]]]:
-    """Group the gaps of a result and the library theorems it rests on by source."""
+def groups_of(gaps: Iterable[Gap], assumptions: Iterable[Any],
+              oracle_steps: Iterable[tuple[int, str]] = ()) -> dict[str, list[dict[str, Any]]]:
+    """Group the gaps of a result, its oracle steps ``(line, oracle)`` and the library
+    theorems it rests on by source."""
     out: dict[str, list[dict[str, Any]]] = {}
+    for line, oracle in oracle_steps:
+        out.setdefault("oracle:" + oracle, []).append(
+            {"where": "oracle step", "line": line, "name": ""})
     for g in gaps:
         if g.kind == "import":
             out.setdefault("import:" + g.info["source"], []).append(
@@ -46,10 +52,26 @@ def groups_of(gaps: Iterable[Gap], assumptions: Iterable[Any]) -> dict[str, list
         entry = {"name": a.name, "theory": a.theory, "where": "library", "via": a.via,
                  "status": a.status}
         if a.source:
-            entry.update(source=a.source, ref=a.ref, file=a.file, verified=False)
+            status, why = _certificate(a.theory, a.name) if a.source == "hol_light" else (
+                "unverified", "no certificates for this source")
+            entry.update(source=a.source, ref=a.ref, file=a.file, verified=status == "verified",
+                         certificate=status, certificate_note=why)
         for grp in group_of_status(a.status, a.source):
             out.setdefault(grp, []).append(entry)
     return dict(sorted(out.items(), key=lambda kv: (_rank(kv[0]), kv[0])))
+
+
+def _certificate(theory_name: str, name: str) -> tuple[str, str]:
+    """What the stored certificate of a library import is worth now (hashes only; HOL Light
+    is not run). Imported here so that proofs without imports never load the package."""
+    from holpy.certificates import hol_light, record
+    global _CERTS
+    if _CERTS is None:
+        _CERTS = (record.load_certified(), hol_light.ConstMap())
+    return record.recheck(f"{theory_name}.{name}", record.library_lookup, *_CERTS)
+
+
+_CERTS = None
 
 
 def _rank(group: str) -> int:
@@ -65,8 +87,8 @@ def merge(own: dict[str, list[dict[str, Any]]],
         for grp, entries in groups.items():
             have = out.setdefault(grp, [])
             for e in entries:
-                if e.get("through") is None and e.get("where") == "gap":
-                    e = dict(e, through=dep, where="gap in " + dep)
+                if e.get("through") is None and e.get("where") in ("gap", "oracle step"):
+                    e = dict(e, through=dep, where=f"{e['where']} in {dep}")
                 else:
                     e = dict(e, through=e.get("through") or dep)
                 if all((x.get("name"), x.get("line"), x.get("through"), x.get("where"))
@@ -82,14 +104,16 @@ def describe(groups: dict[str, list[dict[str, Any]]]) -> list[str]:
     for grp, entries in groups.items():
         parts = []
         for e in entries:
-            if e["where"].startswith("gap"):
-                label = e.get("name") or e.get("through") or "gap"
+            if e["where"].startswith(("gap", "oracle step")):
+                label = e.get("name") or e.get("through") or e["where"].split(" in ")[0]
                 if e.get("file"):
                     label += f" ({e['file']})"
                 tail = f"line {e['line']}" + (f", in {e['through']}" if e.get("through") else "")
                 parts.append(f"{label} ({tail})")
             else:
                 ref = f" = {e['ref']}" if e.get("ref") else ""
+                if e.get("certificate"):
+                    ref += " [verified]" if e["verified"] else f" [{e['certificate']}: {e['certificate_note']}]"
                 tail = e["theory"] + ("" if e["via"] == "direct" else f", through {e['via']}")
                 parts.append(f"{e['name']}{ref} ({tail})" + (
                     f" in {e['through']}" if e.get("through") else ""))

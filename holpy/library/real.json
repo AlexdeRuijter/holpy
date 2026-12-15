@@ -275,13 +275,79 @@
             }
         },
         {
+            "attributes": [],
+            "name": "real_le_trans_conj",
+            "prop": "x ≤ y ∧ y ≤ z ⟶ x ≤ z",
+            "ty": "thm",
+            "vars": {
+                "x": "real",
+                "y": "real",
+                "z": "real"
+            }
+        },
+        {
             "attributes": [
                 "hint_backward",
                 "hint_forward",
                 "hint_backward1"
             ],
             "name": "real_le_trans",
+            "num_gaps": 0,
+            "proof": [
+                {
+                    "args": "x ≤ y",
+                    "id": "0",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "x ≤ y ⊢ x ≤ y"
+                },
+                {
+                    "args": "y ≤ z",
+                    "id": "1",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "y ≤ z ⊢ y ≤ z"
+                },
+                {
+                    "args": "conjI",
+                    "id": "2",
+                    "prevs": [
+                        "0",
+                        "1"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "x ≤ y, y ≤ z ⊢ x ≤ y ∧ y ≤ z"
+                },
+                {
+                    "args": "real_le_trans_conj",
+                    "id": "3",
+                    "prevs": [
+                        "2"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "x ≤ y, y ≤ z ⊢ x ≤ z"
+                },
+                {
+                    "args": "y ≤ z",
+                    "id": "4",
+                    "prevs": [
+                        "3"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "x ≤ y ⊢ y ≤ z ⟶ x ≤ z"
+                },
+                {
+                    "args": "x ≤ y",
+                    "id": "5",
+                    "prevs": [
+                        "4"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ x ≤ y ⟶ y ≤ z ⟶ x ≤ z"
+                }
+            ],
             "prop": "x ≤ y ⟶ y ≤ z ⟶ x ≤ z",
+            "steps": [],
             "ty": "thm",
             "vars": {
                 "x": "real",
@@ -377,7 +443,126 @@
         },
         {
             "name": "real_lt_neq",
+            "num_gaps": 0,
+            "proof": [
+                {
+                    "args": "real_less_def, {x: x, y: y}",
+                    "id": "0",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ x < y ⟷ ¬(y ≤ x)"
+                },
+                {
+                    "args": "x < y",
+                    "id": "1",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "x < y ⊢ x < y"
+                },
+                {
+                    "args": "",
+                    "id": "2",
+                    "prevs": [
+                        "0",
+                        "1"
+                    ],
+                    "rule": "equal_elim",
+                    "th": "x < y ⊢ ¬(y ≤ x)"
+                },
+                {
+                    "args": "less_eq y",
+                    "id": "3",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ less_eq y = (less_eq y)"
+                },
+                {
+                    "args": "x = y",
+                    "id": "4",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "x = y ⊢ x = y"
+                },
+                {
+                    "args": "",
+                    "id": "5",
+                    "prevs": [
+                        "4"
+                    ],
+                    "rule": "symmetric",
+                    "th": "x = y ⊢ y = x"
+                },
+                {
+                    "args": "",
+                    "id": "6",
+                    "prevs": [
+                        "3",
+                        "5"
+                    ],
+                    "rule": "combination",
+                    "th": "x = y ⊢ y ≤ y ⟷ y ≤ x"
+                },
+                {
+                    "args": "real_le_refl, {x: y}",
+                    "id": "7",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ y ≤ y"
+                },
+                {
+                    "args": "",
+                    "id": "8",
+                    "prevs": [
+                        "6",
+                        "7"
+                    ],
+                    "rule": "equal_elim",
+                    "th": "x = y ⊢ y ≤ x"
+                },
+                {
+                    "args": "negE, {A: y ≤ x}",
+                    "id": "9",
+                    "prevs": [
+                        "2",
+                        "8"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "x < y, x = y ⊢ false"
+                },
+                {
+                    "args": "x = y",
+                    "id": "10",
+                    "prevs": [
+                        "9"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "x < y ⊢ x = y ⟶ false"
+                },
+                {
+                    "args": "negI, {A: x = y}",
+                    "id": "11",
+                    "prevs": [
+                        "10"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "x < y ⊢ ¬(x = y)"
+                },
+                {
+                    "args": "x < y",
+                    "id": "12",
+                    "prevs": [
+                        "11"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ x < y ⟶ ¬(x = y)"
+                }
+            ],
             "prop": "x < y ⟶ ¬(x = y)",
+            "source": {
+                "function": "real_lt_neq_pp",
+                "line": 13,
+                "module": "scripts.library_pyproofs.real"
+            },
             "ty": "thm",
             "vars": {
                 "x": "real",
@@ -12521,52 +12706,272 @@
             "num_gaps": 0,
             "proof": [
                 {
-                    "args": "0 ≤ x",
+                    "args": "plus (x * y)",
                     "id": "0",
                     "prevs": [],
-                    "rule": "assume",
-                    "th": "0 ≤ x ⊢ 0 ≤ x"
+                    "rule": "reflexive",
+                    "th": "⊢ plus (x * y) = plus (x * y)"
                 },
                 {
-                    "args": "y ≤ z",
+                    "args": "real_add_ldistrib, {x: x, y: -y, z: z}",
                     "id": "1",
                     "prevs": [],
-                    "rule": "assume",
-                    "th": "y ≤ z ⊢ y ≤ z"
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ x * (-y + z) = x * -y + x * z"
                 },
                 {
-                    "args": "x * y ≤ x * z",
+                    "args": "",
                     "id": "2",
                     "prevs": [
                         "0",
                         "1"
                     ],
-                    "rule": "z3",
-                    "th": "0 ≤ x, y ≤ z ⊢ x * y ≤ x * z"
+                    "rule": "combination",
+                    "th": "⊢ x * y + x * (-y + z) = x * y + (x * -y + x * z)"
+                },
+                {
+                    "args": "(plus::real ⇒ real ⇒ real)",
+                    "id": "3",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ (plus::real ⇒ real ⇒ real) = plus"
+                },
+                {
+                    "args": "real_mul_rneg, {x: x, y: y}",
+                    "id": "4",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ x * -y = -(x * y)"
                 },
                 {
                     "args": "",
-                    "id": "3",
+                    "id": "5",
+                    "prevs": [
+                        "3",
+                        "4"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ plus (x * -y) = plus (-(x * y))"
+                },
+                {
+                    "args": "x * z",
+                    "id": "6",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ x * z = x * z"
+                },
+                {
+                    "args": "",
+                    "id": "7",
+                    "prevs": [
+                        "5",
+                        "6"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ x * -y + x * z = -(x * y) + x * z"
+                },
+                {
+                    "args": "",
+                    "id": "8",
                     "prevs": [
                         "0",
-                        "1",
-                        "2"
+                        "7"
                     ],
-                    "rule": "intros",
+                    "rule": "combination",
+                    "th": "⊢ x * y + (x * -y + x * z) = x * y + (-(x * y) + x * z)"
+                },
+                {
+                    "args": "",
+                    "id": "9",
+                    "prevs": [
+                        "2",
+                        "8"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ x * y + x * (-y + z) = x * y + (-(x * y) + x * z)"
+                },
+                {
+                    "args": "real_add_assoc, {x: x * y, y: -(x * y), z: x * z}",
+                    "id": "10",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ x * y + (-(x * y) + x * z) = x * y + -(x * y) + x * z"
+                },
+                {
+                    "args": "",
+                    "id": "11",
+                    "prevs": [
+                        "9",
+                        "10"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ x * y + x * (-y + z) = x * y + -(x * y) + x * z"
+                },
+                {
+                    "args": "real_add_rinv, {x: x * y}",
+                    "id": "12",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ x * y + -(x * y) = 0"
+                },
+                {
+                    "args": "",
+                    "id": "13",
+                    "prevs": [
+                        "3",
+                        "12"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ plus (x * y + -(x * y)) = plus 0"
+                },
+                {
+                    "args": "",
+                    "id": "14",
+                    "prevs": [
+                        "13",
+                        "6"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ x * y + -(x * y) + x * z = 0 + x * z"
+                },
+                {
+                    "args": "",
+                    "id": "15",
+                    "prevs": [
+                        "11",
+                        "14"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ x * y + x * (-y + z) = 0 + x * z"
+                },
+                {
+                    "args": "real_add_lid, {x: x * z}",
+                    "id": "16",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ 0 + x * z = x * z"
+                },
+                {
+                    "args": "",
+                    "id": "17",
+                    "prevs": [
+                        "15",
+                        "16"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ x * y + x * (-y + z) = x * z"
+                },
+                {
+                    "args": "real_add_rid, {x: x * y}",
+                    "id": "18",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ x * y + 0 = x * y"
+                },
+                {
+                    "args": "0 ≤ x",
+                    "id": "19",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "0 ≤ x ⊢ 0 ≤ x"
+                },
+                {
+                    "args": "real_add_linv, {x: y}",
+                    "id": "20",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ -y + y = 0"
+                },
+                {
+                    "args": "y ≤ z",
+                    "id": "21",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "y ≤ z ⊢ y ≤ z"
+                },
+                {
+                    "args": "real_le_ladd_imp, {x: -y, y: y, z: z}",
+                    "id": "22",
+                    "prevs": [
+                        "21"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "y ≤ z ⊢ -y + y ≤ -y + z"
+                },
+                {
+                    "args": "",
+                    "id": "23",
+                    "prevs": [
+                        "20",
+                        "22"
+                    ],
+                    "rule": "rewrite_fact_with_prev",
+                    "th": "y ≤ z ⊢ 0 ≤ -y + z"
+                },
+                {
+                    "args": "real_le_mul, {x: x, y: -y + z}",
+                    "id": "24",
+                    "prevs": [
+                        "19",
+                        "23"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "0 ≤ x, y ≤ z ⊢ 0 ≤ x * (-y + z)"
+                },
+                {
+                    "args": "real_le_ladd_imp, {x: x * y, y: (0::real), z: x * (-y + z)}",
+                    "id": "25",
+                    "prevs": [
+                        "24"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "0 ≤ x, y ≤ z ⊢ x * y + 0 ≤ x * y + x * (-y + z)"
+                },
+                {
+                    "args": "",
+                    "id": "26",
+                    "prevs": [
+                        "18",
+                        "25"
+                    ],
+                    "rule": "rewrite_fact_with_prev",
+                    "th": "0 ≤ x, y ≤ z ⊢ x * y ≤ x * y + x * (-y + z)"
+                },
+                {
+                    "args": "",
+                    "id": "27",
+                    "prevs": [
+                        "17",
+                        "26"
+                    ],
+                    "rule": "rewrite_fact_with_prev",
+                    "th": "0 ≤ x, y ≤ z ⊢ x * y ≤ x * z"
+                },
+                {
+                    "args": "y ≤ z",
+                    "id": "28",
+                    "prevs": [
+                        "27"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "0 ≤ x ⊢ y ≤ z ⟶ x * y ≤ x * z"
+                },
+                {
+                    "args": "0 ≤ x",
+                    "id": "29",
+                    "prevs": [
+                        "28"
+                    ],
+                    "rule": "implies_intr",
                     "th": "⊢ 0 ≤ x ⟶ y ≤ z ⟶ x * y ≤ x * z"
                 }
             ],
             "prop": "0 ≤ x ⟶ y ≤ z ⟶ x * y ≤ x * z",
-            "steps": [
-                {
-                    "fact_ids": [
-                        "0",
-                        "1"
-                    ],
-                    "goal_id": "2",
-                    "method_name": "z3"
-                }
-            ],
+            "source": {
+                "function": "real_le_lmul_pp",
+                "line": 24,
+                "module": "scripts.library_pyproofs.real"
+            },
             "ty": "thm",
             "vars": {
                 "x": "real",

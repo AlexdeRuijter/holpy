@@ -13,9 +13,12 @@ from holpy.imperative import imp
 from holpy.server import server
 from holpy.server import method
 
-basic.load_theory('hoare')
-
 class ComTest(unittest.TestCase):
+    def setUp(self):
+        # Load per test, not at import: the loaded theory is process-wide and
+        # other test modules load their own theory after this one is imported.
+        basic.load_theory('hoare')
+
     def testPrintCom(self):
         x = Var('x')
         test_data = [

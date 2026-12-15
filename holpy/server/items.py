@@ -902,7 +902,16 @@ class Datatype(Item):
             argT1, _ = constr1['type'].strip_type()
             argT2, _ = constr2['type'].strip_type()
             lhs_vars = [Var(nm, T) for nm, T in zip(constr1['args'], argT1)]
-            rhs_vars = [Var(nm, T) for nm, T in zip(constr2['args'], argT2)]
+            # Rename B's arguments apart from A's: a shared name would state
+            # only ~ A x = B x, weaker than the intended ~ A x = B y.
+            used = set(constr1['args'])
+            rhs_names = []
+            for nm in constr2['args']:
+                while nm in used:
+                    nm += "1"
+                used.add(nm)
+                rhs_names.append(nm)
+            rhs_vars = [Var(nm, T) for nm, T in zip(rhs_names, argT2)]
             A = Const(constr1['name'], constr1['type'])
             B = Const(constr2['name'], constr2['type'])
             lhs = A(*lhs_vars)

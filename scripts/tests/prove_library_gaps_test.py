@@ -34,6 +34,19 @@ class ProveLibraryGapsTest(unittest.TestCase):
             for row in rows:
                 self.assertEqual(row.status, "ok", (thy, row.name, row.error_type))
 
+    def test_pyproof_sourced_theorems_check_without_gaps(self) -> None:
+        """Library theorems whose stored proof was compiled from scripts/library_pyproofs
+        replay with status ok, and every one of them has its source there."""
+        for thy in prove_library_gaps.PYPROOF_THEORIES:
+            with open(f"{library_dir()}/{thy}.json", encoding="utf-8") as f:
+                names = {raw["name"] for raw in json.load(f)["content"]
+                         if raw.get("source", {}).get("module") == "scripts.library_pyproofs." + thy}
+            self.assertTrue(names, thy)
+            rows = [row for row in check_library.process_theory(thy) if row.name in names]
+            self.assertEqual(sorted(row.name for row in rows), sorted(names))
+            for row in rows:
+                self.assertEqual((row.status, row.macros_eval), ("ok", ""), (thy, row.name))
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -168,6 +168,18 @@ class ItemsTest(unittest.TestCase):
         self.assertIn("reserved variable name", self.parsePred("nat => bool", "p P"))
         self.assertIn("wrong number of arguments", self.parsePred("nat => nat => bool", "p n"))
 
+    def testDatatypeDistinctnessSharedArgNames(self):
+        basic.load_theory('logic_base')
+        item = items.parse_item({
+            "ty": "type.ind", "name": "t2", "args": [], "constrs": [
+                {"name": "A", "args": ["x", "y"], "type": "bool => bool => t2"},
+                {"name": "B", "args": ["x", "x1"], "type": "bool => bool => t2"}]})
+        self.assertIsNone(item.error)
+        theory.thy.unchecked_extend(item.get_extension())
+        with global_setting(unicode=False):
+            self.assertEqual(str(theory.thy.get_theorem("t2_A_B_neq", svar=False)),
+                             "|- ~(A x y = B x1 x11)")
+
     def testDefinitionRejectsSelfReference(self):
         basic.load_theory('logic_base')
         item = items.parse_item({

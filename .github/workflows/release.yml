@@ -28,8 +28,12 @@ jobs:
       - run: python scripts/compare_test_baseline.py pytest.txt docs/test_baseline.txt
       # macOS and Windows are deliberately not part of the release gate; they run in CI.
 
+  # Statements taken from other proof checkers must reproduce, or nothing is published.
+  external-checkers:
+    uses: ./.github/workflows/external-checkers.yml
+
   build:
-    needs: test
+    needs: [test, external-checkers]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
