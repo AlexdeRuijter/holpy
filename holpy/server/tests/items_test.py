@@ -139,6 +139,34 @@ class ItemsTest(unittest.TestCase):
         with global_setting(unicode=False):
             self.assertEqual(printer.print_extensions(ext), '\n'.join(ext_output))
 
+    def parsePred(self, type, *props):
+        """Parse a def.pred item named p in theory nat; return its error as a string."""
+        basic.load_theory('nat')
+        item = items.parse_item({
+            "name": "p", "ty": "def.pred", "type": type,
+            "rules": [{"name": "p_%d" % i, "prop": prop} for i, prop in enumerate(props)]})
+        return str(item.error)
+
+    def testPredAcceptsSideConditions(self):
+        self.assertEqual(self.parsePred(
+            "nat => nat => bool", "p 0 n", "m < n --> p m n --> ~(m = 0) --> p (Suc m) n"), "None")
+
+    def testPredRejectsNonPositive(self):
+        for prop in ["~(p n) --> p n",
+                     "(p n --> false) --> p n",
+                     "(!m. p m) --> p n",
+                     "p (if p 0 then 0 else 1) --> p n"]:
+            self.assertRegex(self.parsePred("nat => bool", prop),
+                             "a premise must be|occurs in an argument")
+
+    def testPredRejectsExtraTypeVariable(self):
+        self.assertIn("type variables not in", self.parsePred(
+            "nat => bool", "(!x::'a. !y. x = y) --> p n"))
+
+    def testPredRejectsReservedNames(self):
+        self.assertIn("reserved variable name", self.parsePred("nat => bool", "p P"))
+        self.assertIn("wrong number of arguments", self.parsePred("nat => nat => bool", "p n"))
+
     def testDefinitionRejectsSelfReference(self):
         basic.load_theory('logic_base')
         item = items.parse_item({

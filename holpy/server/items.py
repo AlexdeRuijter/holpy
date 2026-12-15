@@ -574,10 +574,39 @@ class Inductive(Item):
                     prop = parser.parse_term(rule['prop'])
 
                 # Test conclusion of the prop
-                _, concl = prop.strip_implies()
-                f, _ = concl.strip_comb()
+                assums, concl = prop.strip_implies()
+                f, args = concl.strip_comb()
                 if f != Const(self.name, self.type):
                     raise ItemException("Inductive %s: wrong head of conclusion" % self.name)
+
+                # The rules and the case rule made from them are added as
+                # axioms. They hold of the least predicate closed under
+                # the rules, which exists when the rules are monotone: each
+                # premise is the predicate applied to arguments, or is free of it.
+                if len(args) != len(self.type.strip_type()[0]):
+                    raise ItemException(
+                        "Inductive %s: wrong number of arguments in conclusion" % self.name)
+                for assum in assums:
+                    if assum.head == f:
+                        args = args + assum.args
+                    elif f in assum.get_consts():
+                        raise ItemException(
+                            "Inductive %s: a premise must be %s applied to arguments, "
+                            "or not contain it" % (self.name, self.name))
+                if any(f in arg.get_consts() for arg in args):
+                    raise ItemException(
+                        "Inductive %s: occurs in an argument of itself" % self.name)
+                extra_tvars = term_tvars(prop) - set(self.type.get_tvars())
+                if extra_tvars:
+                    raise ItemException(
+                        "Inductive %s: type variables not in the type of the constant: %s" % (
+                            self.name, ", ".join(sorted(str(T) for T in extra_tvars))))
+                # P and _a1, _a2, ... are the variables of the generated rule.
+                reserved = [v.name for v in prop.get_vars()
+                            if v.name == "P" or v.name.startswith("_a")]
+                if reserved:
+                    raise ItemException("Inductive %s: reserved variable name: %s" % (
+                        self.name, ", ".join(reserved)))
 
                 self.rules.append({'name': rule['name'], 'prop': prop})
 
