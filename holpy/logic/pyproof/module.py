@@ -30,6 +30,7 @@ from holpy.logic.pyproof.inherited import Inherited
 from holpy.logic.pyproof.provenance import source_dict
 from holpy.logic.pyproof.structures import Member, Structure, StructureItem, analyse
 from holpy.logic.pyproof.report import ItemReport, ModuleReport
+from holpy.logic.pyproof.trust import groups_of, merge
 from holpy.server.items import export_term
 from holpy.syntax import parser, printer
 from holpy.syntax.settings import global_setting
@@ -228,7 +229,10 @@ def _theorem_json(ct: CompiledTheorem, line: int) -> tuple[dict[str, Any], dict[
 
 
 def _assumptions_json(a: Any) -> dict[str, str]:
-    return {"name": a.name, "theory": a.theory, "status": a.status, "via": a.via}
+    out = {"name": a.name, "theory": a.theory, "status": a.status, "via": a.via}
+    if a.source:
+        out.update(source=a.source, ref=a.ref, file=a.file)
+    return out
 
 
 def compile_module(module: types.ModuleType | dict[str, Any], *, theory: str | None = None,
@@ -343,16 +347,24 @@ def _report_of(mod: CompiledModule) -> ModuleReport:
                 out += roots(dep, seen)
         return out
 
+    own = {i.name: groups_of(i.result.gaps, [Inherited(**a) for a in (i.full or {}).get(
+        "assumptions", [])]) for i in mod.items if isinstance(i.result, CompiledTheorem)}
     rows = []
     for i in mod.items:
         if isinstance(i.result, CompiledTheorem):
             ct = i.result
             assumed = [Inherited(**a) for a in (i.full or {}).get("assumptions", [])]
-            rows.append(ItemReport(i.name, ct.status, i.line,
+            deps = roots(i.name, {i.name})
+            groups = merge(own[i.name], *((d, own[d]) for d in deps if d in own))
+            if groups and i.kind == "thm":  # the saved JSON says what the result rests on
+                i.full["rests_on_sources"] = groups
+                if i.statement:
+                    i.statement["rests_on_sources"] = groups
+            rows.append(ItemReport(i.name, ct.status, i.line, groups=groups,
                                    gaps=[f"line {g.lineno}: {g.kind}" for g in ct.gaps],
                                    cites=list(ct.cites), oracles=sorted(ct.oracles),
                                    auto=[f"line {n}: {sv}" for n, sv in ct.auto_steps],
-                                   rests_on=roots(i.name, {i.name}), assumptions=assumed,
+                                   rests_on=deps, assumptions=assumed,
                                    sizes=_sizes(mod, ct) if i.kind == "thm" else {}))
         elif i.result is not None:
             rows.append(ItemReport(i.name, "defined", i.line))

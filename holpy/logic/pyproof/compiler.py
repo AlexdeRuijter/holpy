@@ -19,6 +19,7 @@ from holpy.logic.conv import rewr_conv, top_conv, try_conv
 from holpy.logic.pyproof.classes import closure_lemmas, find_method, mro, pattern
 from holpy.logic.pyproof.discharge import DEPTH, _Discharge, _ground
 from holpy.logic.pyproof.errors import Gap, PyProofError
+from holpy.logic.pyproof.imports import parse_import
 from holpy.logic.pyproof.rules import as_rule, beta, beta_pt
 from holpy.logic.pyproof.matching import _Matching
 from holpy.logic.pyproof.rewriting import _Rewriting
@@ -349,6 +350,13 @@ class _Compiler(_Terms, _Discharge, _Rewriting, _Matching):
             claim = self.no_open_empty(self.term(t), st)
         if self.is_sorry(st):  # a deliberate gap, in every mode
             self.gaps.append(Gap(st.lineno, claim, "by(sorry)", kind="sorry"))
+            pt = ProofTerm.sorry(Thm(claim, tuple(dict.fromkeys(assumed))))
+            self.label(st, pt)
+            return pt
+        reason = parse_import(st.msg)
+        if reason is not None:  # taken from another prover: a gap of its own kind, never proved
+            self.gaps.append(Gap(st.lineno, claim, f"by({reason.source}({reason.name!r}))",
+                                 kind="import", info=reason.info()))
             pt = ProofTerm.sorry(Thm(claim, tuple(dict.fromkeys(assumed))))
             self.label(st, pt)
             return pt

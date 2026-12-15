@@ -19,6 +19,7 @@ from dataclasses import dataclass
 from typing import Iterable
 
 from holpy.logic import basic
+from holpy.logic.pyproof.imports import import_of
 from holpy.proofs import levels
 
 _WORD = re.compile(r"[A-Za-z_][A-Za-z0-9_']*")
@@ -29,13 +30,19 @@ class Inherited:
     """A library theorem a proof rests on that the library does not fully prove.
 
     ``status`` is ``"no proof"`` (a bare statement), ``"gap"`` (its proof has a ``sorry``)
-    or ``"oracle: z3"`` (its proof has that oracle step). ``via`` is ``"direct"`` when the
+    or ``"oracle: z3"`` (its proof has that oracle step). ``source`` is set for a bare
+    statement the library records as imported from another prover. ``via`` is ``"direct"`` when the
     checked proof cites it, otherwise the cited theorem whose stored proof leads to it.
     """
     name: str
     theory: str
     status: str
     via: str = "direct"
+    #: where an unproved statement comes from (``holpy/library/meta/imports.json``), else empty;
+    #: ``ref`` is its name there (empty unless the library establishes it), ``file`` the file
+    source: str = ""
+    ref: str = ""
+    file: str = ""
 
     @property
     def oracle(self) -> bool:
@@ -44,7 +51,8 @@ class Inherited:
 
     def __str__(self) -> str:
         how = "cited" if self.via == "direct" else f"through {self.via}"
-        return f"{self.name} ({self.theory}): {self.status}, {how}"
+        what = f"{self.status} [import:{self.source}]" if self.source else self.status
+        return f"{self.name} ({self.theory}): {what}, {how}"
 
 
 def _status(item) -> str:
@@ -107,7 +115,10 @@ def inherited_of(cited: Iterable[str], *, username: str = "master",
             if status not in ("proved", "axiom"):
                 via = "direct" if name == root else root
                 if name not in found or (via == "direct" and found[name].via != "direct"):
-                    found[name] = Inherited(name, thy_name, status, via)
+                    rec = import_of(thy_name, name) if status == "no proof" else None
+                    found[name] = Inherited(name, thy_name, status, via,
+                                            *((rec["source"], rec.get("name", ""), rec.get("file", ""))
+                                              if rec else ()))
             todo.extend(mentioned)
     return tuple(sorted(found.values(), key=lambda d: (d.via != "direct", d.name)))
 

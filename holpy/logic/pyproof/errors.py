@@ -23,7 +23,10 @@ class Gap:
     lineno: int
     claim: Term
     message: str
-    kind: str = "failed"  # "failed" (keep-going), "sorry" (by(sorry)) or "unproved" (statement only)
+    kind: str = "failed"  # "failed" (keep-going), "sorry", "import" (by(hol_light(...))) or "unproved"
+    #: for kind "import": the source, the name there, file, commit, ``verified`` and the
+    #: (empty) certificate; see :mod:`holpy.logic.pyproof.imports`
+    info: dict[str, Any] = field(default_factory=dict)
 
 
 @dataclass
@@ -71,6 +74,12 @@ class CompiledTheorem:
     def conditional(self) -> bool:
         """True when the result depends on unproven gaps or on a conditional theorem."""
         return bool(self.gaps) or bool(self.rests_on)
+
+    def rests_by_source(self) -> dict[str, list[dict[str, Any]]]:
+        """What this result rests on, grouped by source: its own gaps and the library
+        statements it cites (see :mod:`holpy.logic.pyproof.trust`)."""
+        from holpy.logic.pyproof.trust import groups_of
+        return groups_of(self.gaps, self.assumptions())
 
     @property
     def status(self) -> str:

@@ -1,0 +1,108 @@
+{
+  "_about": "Library theorems stored without a proof, and the outside system they are taken from. Key: theory.theorem. 'name' is the theorem's name there and stays empty unless the library's own naming or comments establish it; 'file' is the source file the library's description points to. Read by holpy.logic.pyproof.imports; not trusted code.",
+  "realset.sup": {
+    "source": "hol_light",
+    "name": "",
+    "file": "sets.ml"
+  },
+  "realset.inf": {
+    "source": "hol_light",
+    "name": "",
+    "file": "sets.ml"
+  },
+  "realset.inf_finite_lemma": {
+    "source": "hol_light",
+    "name": "",
+    "file": "sets.ml"
+  },
+  "realset.inf_finite": {
+    "source": "hol_light",
+    "name": "",
+    "file": "sets.ml"
+  },
+  "realset.has_sup_sup": {
+    "source": "hol_light",
+    "name": "",
+    "file": "sets.ml"
+  },
+  "realset.sup_exists": {
+    "source": "hol_light",
+    "name": "",
+    "file": "sets.ml"
+  },
+  "realset.has_inf_approach": {
+    "source": "hol_light",
+    "name": "",
+    "file": "sets.ml"
+  },
+  "realset.has_sup_approach": {
+    "source": "hol_light",
+    "name": "",
+    "file": "sets.ml"
+  },
+  "realset.has_sup": {
+    "source": "hol_light",
+    "name": "",
+    "file": "sets.ml"
+  },
+  "real.real_arch_simple": {
+    "source": "hol_light",
+    "name": ""
+  },
+  "real.real_add_assoc": {
+    "source": "hol_light",
+    "name": ""
+  },
+  "real.real_add_comm": {
+    "source": "hol_light",
+    "name": ""
+  },
+  "real.real_add_lid": {
+    "source": "hol_light",
+    "name": ""
+  },
+  "real.real_add_linv": {
+    "source": "hol_light",
+    "name": ""
+  },
+  "real.real_mult_assoc": {
+    "source": "hol_light",
+    "name": ""
+  },
+  "real.real_mult_comm": {
+    "source": "hol_light",
+    "name": ""
+  },
+  "real.real_mul_lid": {
+    "source": "hol_light",
+    "name": ""
+  },
+  "real.real_mul_linv": {
+    "source": "hol_light",
+    "name": ""
+  },
+  "real.real_add_ldistrib": {
+    "source": "hol_light",
+    "name": ""
+  },
+  "real.real_inv_0": {
+    "source": "hol_light",
+    "name": ""
+  },
+  "real.real_le_refl": {
+    "source": "hol_light",
+    "name": ""
+  },
+  "real.real_le_antisym": {
+    "source": "hol_light",
+    "name": ""
+  },
+  "real.real_le_trans": {
+    "source": "hol_light",
+    "name": ""
+  },
+  "real.real_le_total": {
+    "source": "hol_light",
+    "name": ""
+  }
+}
