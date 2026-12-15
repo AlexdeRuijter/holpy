@@ -19,7 +19,11 @@ from dataclasses import dataclass
 from typing import Iterable
 
 from holpy.logic import basic
+from holpy.logic.pyproof.imports import import_of
 from holpy.proofs import levels
+
+#: theories whose axioms are the logic itself (inference rules); not listed
+BASE_LOGIC = {"logic_base"}
 
 _WORD = re.compile(r"[A-Za-z_][A-Za-z0-9_']*")
 
@@ -28,14 +32,20 @@ _WORD = re.compile(r"[A-Za-z_][A-Za-z0-9_']*")
 class Inherited:
     """A library theorem a proof rests on that the library does not fully prove.
 
-    ``status`` is ``"no proof"`` (a bare statement), ``"gap"`` (its proof has a ``sorry``)
-    or ``"oracle: z3"`` (its proof has that oracle step). ``via`` is ``"direct"`` when the
+    ``status`` is ``"no proof"`` (a bare statement), ``"axiom"`` (declared as an axiom
+    outside the base logic), ``"gap"`` (its proof has a ``sorry``) or ``"oracle: z3"`` (its proof has that oracle step). ``source`` is set for a bare
+    statement the library records as imported from another prover. ``via`` is ``"direct"`` when the
     checked proof cites it, otherwise the cited theorem whose stored proof leads to it.
     """
     name: str
     theory: str
     status: str
     via: str = "direct"
+    #: where an unproved statement comes from (``holpy/library/meta/imports.json``), else empty;
+    #: ``ref`` is its name there (empty unless the library establishes it), ``file`` the file
+    source: str = ""
+    ref: str = ""
+    file: str = ""
 
     @property
     def oracle(self) -> bool:
@@ -44,7 +54,8 @@ class Inherited:
 
     def __str__(self) -> str:
         how = "cited" if self.via == "direct" else f"through {self.via}"
-        return f"{self.name} ({self.theory}): {self.status}, {how}"
+        what = f"{self.status} [import:{self.source}]" if self.source else self.status
+        return f"{self.name} ({self.theory}): {what}, {how}"
 
 
 def _status(item) -> str:
@@ -89,7 +100,7 @@ def inherited_of(cited: Iterable[str], *, username: str = "master",
                  exclude: Iterable[str] = ()) -> tuple[Inherited, ...]:
     """The not fully proved library theorems reachable from the cited theorem names.
 
-    Axioms (``thm.ax``) are the logic itself and are not listed. ``exclude`` names
+    Axioms (``thm.ax``) are listed, except those of the base logic (``logic_base``). ``exclude`` names
     theorems to leave out (the theorems of the module being checked, which carry their
     own verdicts). Directly cited theorems come first, then by name.
     """
@@ -104,10 +115,13 @@ def inherited_of(cited: Iterable[str], *, username: str = "master",
                 continue
             seen.add(name)
             thy_name, status, mentioned = index[name]
-            if status not in ("proved", "axiom"):
+            if status != "proved" and not (status == "axiom" and thy_name in BASE_LOGIC):
                 via = "direct" if name == root else root
                 if name not in found or (via == "direct" and found[name].via != "direct"):
-                    found[name] = Inherited(name, thy_name, status, via)
+                    rec = import_of(thy_name, name) if status == "no proof" else None
+                    found[name] = Inherited(name, thy_name, status, via,
+                                            *((rec["source"], rec.get("name", ""), rec.get("file", ""))
+                                              if rec else ()))
             todo.extend(mentioned)
     return tuple(sorted(found.values(), key=lambda d: (d.via != "direct", d.name)))
 

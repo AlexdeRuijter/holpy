@@ -23,26 +23,45 @@ from holpy.logic import basic, context
 from holpy.logic.pyproof import session
 from holpy.proofs import levels
 from holpy.logic.pyproof.api import LazyTheorem
+from holpy.logic.pyproof.registries import reachable, scoped
 from holpy.logic.pyproof.definitions import CompiledDefinition, LazyDefinition
 from holpy.logic.pyproof.errors import CompiledTheorem, PyProofError
 from holpy.logic.pyproof.inherited import Inherited, inherited_of
 from holpy.logic.pyproof.provenance import source_dict
+from holpy.logic.pyproof.structures import Member, Structure, StructureItem, analyse
 from holpy.logic.pyproof.report import ItemReport, ModuleReport
+from holpy.logic.pyproof.trust import groups_of, merge
 from holpy.server.items import export_term
 from holpy.syntax import parser, printer
 from holpy.syntax.settings import global_setting
 
 
+def _line(v: Any) -> int:
+    return v.line if isinstance(v, StructureItem) else v.fn.__code__.co_firstlineno
+
+
 def items_of(module: types.ModuleType | dict[str, Any]) -> list[Any]:
-    """The ``@definition`` and ``@theorem`` objects of a module, in source order (one entry
-    per item even if it is bound to several names)."""
+    """The ``@definition`` and ``@theorem`` objects and the ``Structure`` classes of a
+    module, in source order (one entry per item even if it is bound to several names)."""
     ns = vars(module) if isinstance(module, types.ModuleType) else module
+    here = ns.get("__name__")
     seen: dict[tuple[str, int], Any] = {}
     for v in ns.values():
         if isinstance(v, (LazyTheorem, LazyDefinition)):
             code = v.fn.__code__
             seen.setdefault((code.co_filename, code.co_firstlineno), v)
-    return sorted(seen.values(), key=lambda t: t.fn.__code__.co_firstlineno)
+        elif isinstance(v, type) and issubclass(v, Structure) and v is not Structure:
+            seen.setdefault((v.__module__, hash(v)), StructureItem(v))
+    for item in [v for v in seen.values() if isinstance(v, StructureItem)]:
+        for anc in analyse(item.cls).ancestors():  # an imported structure brings its bases
+            seen.setdefault((anc.cls.__module__, hash(anc.cls)), StructureItem(anc.cls))
+
+    def key(v: Any) -> tuple[int, int, str, int]:
+        if isinstance(v, StructureItem) and v.cls.__module__ != here:
+            # an imported structure comes first, ancestors before descendants
+            return (0, len(analyse(v.cls).ancestors()), v.cls.__module__, v.line)
+        return (1, 0, "", _line(v))
+    return sorted(seen.values(), key=key)
 
 
 @dataclass
@@ -116,7 +135,7 @@ class CompiledModule:
                 if not isinstance(it.result, CompiledTheorem):
                     continue
                 ct = it.result
-                if ct.conditional:
+                if ct.conditional or ct.is_axiom:
                     out[it.name] = Verdict("assumed")
                     continue
                 v = _verdict_of_proof(it.name, {p.name: p.T for p in ct.params},
@@ -128,6 +147,30 @@ class CompiledModule:
                         "declares none")
                 out[it.name] = v
         return out
+
+    def size_comparison(self, library: dict[str, str]) -> str:
+        """Table of this module's theorems against the stored library proofs of the same
+        facts: ``library`` maps the name of an item here to the library theorem it re-proves.
+        Columns: stored proof lines and kernel steps for both, and the ratio of kernel steps
+        (pyproof / library); a library proof that uses an oracle says which."""
+        rows = [f"{'theorem':<30}{'pyproof':>16}{'library':>16}{'ratio':>7}  library trust",
+                f"{'':<30}{'stored/kernel':>16}{'stored/kernel':>16}"]
+        with self.active():
+            for it in self.items:
+                lib_name = library.get(it.name)
+                z = self.report[it.name].sizes if lib_name else None
+                if not (lib_name and z):
+                    continue
+                lib = library_sizes(lib_name)
+                if lib is None:
+                    rows.append(f"{it.name:<30}{z['stored']:>8}/{z['kernel']:<7}"
+                                f"{'(not re-checkable)':>16}")
+                    continue
+                trust = _trust(lib)
+                rows.append(f"{it.name:<30}{z['stored']:>8}/{z['kernel']:<7}"
+                            f"{lib['stored']:>8}/{lib['kernel']:<7}"
+                            f"{z['kernel'] / max(lib['kernel'], 1):>7.2f}  {trust}")
+        return "\n".join(rows)
 
     def unsaveable(self) -> list[str]:
         """Items that cannot be written as proved theorems, with the reason."""
@@ -168,6 +211,7 @@ class CompiledModule:
         """Write ``<directory>/<name>.json`` (see :meth:`export`)."""
         data = self.export(allow_unproved=allow_unproved)
         path = Path(directory) / f"{self.name}.json"
+        path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
         return path
 
@@ -180,12 +224,28 @@ def _theorem_json(ct: CompiledTheorem, line: int) -> tuple[dict[str, Any], dict[
         vars_ = {v.name: printer.print_type(v.T) for v in ct.params}
         statement = {"ty": "thm", "name": ct.name, "vars": vars_, "prop": export_term(ct.prop)}
         proof = sum((printer.export_proof_item(i) for i in ct.export().items), [])
+    if ct.is_axiom:  # no proof is intended: a library axiom item, listed by every report
+        axiom = dict(statement, ty="thm.ax")
+        return axiom, axiom
     full = dict(statement, proof=proof, num_gaps=0)
     return full, statement
 
 
+def _assumptions_json(a: Any) -> dict[str, str]:
+    out = {"name": a.name, "theory": a.theory, "status": a.status, "via": a.via}
+    if a.source:
+        out.update(source=a.source, ref=a.ref, file=a.file)
+    return out
+
+
 def compile_module(module: types.ModuleType | dict[str, Any], *, theory: str | None = None,
                    name: str | None = None, keep_going: bool = True) -> CompiledModule:
+    with scoped(reachable(module)):  # only this module's registrations (and its imports')
+        return _compile_module(module, theory=theory, name=name, keep_going=keep_going)
+
+
+def _compile_module(module: types.ModuleType | dict[str, Any], *, theory: str | None = None,
+                    name: str | None = None, keep_going: bool = True) -> CompiledModule:
     """Compile the definitions and theorems of ``module`` into one theory.
 
     Parameters
@@ -212,9 +272,13 @@ def compile_module(module: types.ModuleType | dict[str, Any], *, theory: str | N
             else module.get("__name__", "pyproof_module").rsplit(".", 1)[-1]
     with session.Session(base) as s:
         result = CompiledModule(name, base, s.thy)
-        for it in items:
-            line = it.fn.__code__.co_firstlineno
-            kind = "def" if isinstance(it, LazyDefinition) else "thm"
+        members: list[Any] = []
+        for top in items:
+            members += top.expand() if isinstance(top, StructureItem) else [top]
+        for it in members:
+            line = it.line if isinstance(it, Member) else it.fn.__code__.co_firstlineno
+            kind = it.kind if isinstance(it, Member) else (
+                "def" if isinstance(it, LazyDefinition) else "thm")
             if it.theory_name not in (None, base):
                 result.items.append(ModuleItem(it.__name__, kind, None, line,
                                                error=f"{it.__name__} is stated in theory "
@@ -227,49 +291,150 @@ def compile_module(module: types.ModuleType | dict[str, Any], *, theory: str | N
                 continue
             finally:
                 context.set_context(None)
-            mi = ModuleItem(it.__name__, kind, ct, line, source=source_dict(it.fn))
+            src = it.source() if isinstance(it, Member) else source_dict(it.fn)
+            mi = ModuleItem(ct.name, kind, ct, line, source=src)
             if kind == "thm":
                 mi.full, mi.statement = _theorem_json(ct, line)
             else:
                 with global_setting(unicode=True):
-                    mi.full = {"ty": "def", "name": ct.name,
-                               "type": printer.print_type(ct.type),
-                               "prop": export_term(ct.prop)}
+                    if ct.equations:  # recursive: a library `fun` item
+                        mi.full = {"ty": "def.ind", "name": ct.name,
+                                   "type": printer.print_type(ct.type),
+                                   "rules": [{"prop": export_term(e)} for e in ct.equations]}
+                    else:
+                        mi.full = {"ty": "def", "name": ct.name,
+                                   "type": printer.print_type(ct.type),
+                                   "prop": export_term(ct.prop)}
             mi.full["source"] = mi.source
+            if kind == "thm":
+                with result.active():
+                    mi.full["assumptions"] = [_assumptions_json(a) for a in ct.assumptions(
+                        exclude={x.__name__ for x in members})]
+            if kind == "thm" and ct.auto_steps:  # steps by(auto) closed: the proof stores the
+                # solver's result; the source keeps by(auto)
+                mi.full["auto"] = [{"line": n, "solver": sv} for n, sv in ct.auto_steps]
             if mi.statement:
                 mi.statement["source"] = mi.source
             result.items.append(mi)
-    names = {id(it): it.__name__ for it in items}
+    names = {id(it): it.__name__ for it in members}
     result.order = [names[k] for k in s.done if k in names and not result[names[k]].error]
     result.report = _report_of(result)
     return result
 
 
+def _sizes(mod: CompiledModule, ct: CompiledTheorem) -> dict[str, Any]:
+    """Size of a proof at each level: source steps, stored proof items, kernel steps."""
+    from collections import Counter
+    from holpy.kernel.report import ProofReport
+    rpt = ProofReport()
+    try:
+        with mod.active():
+            ct.check(rpt)
+    except Exception:  # a failed check is reported elsewhere; sizes stay empty
+        return {}
+    items = ct.export().items
+    return {"source": ct.steps, "stored": len(items), "kernel": rpt.steps,
+            "thm": rpt.thm_steps, "prim": rpt.prim_steps, "macro": rpt.macro_steps,
+            "rules": dict(Counter(it.rule for it in items))}
+
+
 def _report_of(mod: CompiledModule) -> ModuleReport:
     cts = {i.name: i.result for i in mod.items if isinstance(i.result, CompiledTheorem)}
 
-    def roots(name: str, seen: set[str]) -> list[str]:
+    def reach(field_: str, name: str, seen: set[str]) -> list[str]:
         out: list[str] = []
-        for dep in (cts[name].rests_on if name in cts else []):
+        for dep in (getattr(cts[name], field_) if name in cts else []):
             if dep not in seen:
                 seen.add(dep)
                 out.append(dep)
-                out += roots(dep, seen)
+                out += reach(field_, dep, seen)
         return out
 
+    def roots(name: str, seen: set[str]) -> list[str]:
+        return reach("rests_on", name, seen)
+
+    own = {i.name: groups_of(i.result.gaps, [Inherited(**a) for a in (i.full or {}).get(
+        "assumptions", [])]) for i in mod.items if isinstance(i.result, CompiledTheorem)}
     rows = []
     for i in mod.items:
         if isinstance(i.result, CompiledTheorem):
             ct = i.result
-            rows.append(ItemReport(i.name, ct.status, i.line,
+            assumed = [Inherited(**a) for a in (i.full or {}).get("assumptions", [])]
+            deps = roots(i.name, {i.name})
+            # what it rests on includes what every theorem it cites rests on, proved or not
+            groups = merge(own[i.name], *((d, own[d]) for d in reach("cites", i.name, {i.name})
+                                          if d in own))
+            if groups and i.kind == "thm":  # the saved JSON says what the result rests on
+                i.full["rests_on_sources"] = groups
+                if i.statement:
+                    i.statement["rests_on_sources"] = groups
+            rows.append(ItemReport(i.name, ct.status, i.line, groups=groups,
                                    gaps=[f"line {g.lineno}: {g.kind}" for g in ct.gaps],
                                    cites=list(ct.cites), oracles=sorted(ct.oracles),
-                                   rests_on=roots(i.name, {i.name})))
+                                   auto=[f"line {n}: {sv}" for n, sv in ct.auto_steps],
+                                   rests_on=deps, assumptions=assumed,
+                                   sizes=_sizes(mod, ct) if i.kind == "thm" else {}))
         elif i.result is not None:
             rows.append(ItemReport(i.name, "defined", i.line))
         else:
             rows.append(ItemReport(i.name, "error", i.line, error=i.error))
     return ModuleReport(rows)
+
+
+def library_sizes(name: str, username: str = "master") -> dict[str, Any] | None:
+    """Size of the stored library proof of the theorem ``name`` (any loaded theory), in the
+    units of the module report: stored proof lines, kernel steps with its split, the oracle
+    rules found in it. ``None`` if no loaded theory has a proof for ``name``."""
+    for entry in basic.theory_cache.get(username, {}).values():
+        for item in entry.get("content", []):
+            proof = getattr(item, "proof", None)
+            if getattr(item, "ty", None) == "thm" and item.name == name and proof:
+                rpt = ProofReport()
+                try:
+                    from holpy.server.server import parse_proof  # handles subproofs, variables
+                    with context.fresh_context(vars=item.vars):
+                        prf = parse_proof(proof, check=False).prf
+                    theory.check_proof(prf, rpt, no_gaps=False)
+                except Exception:  # e.g. a proof that only parses in the theory before it
+                    return None
+                from collections import Counter
+                return {"stored": len(proof), "kernel": rpt.steps, "thm": rpt.thm_steps,
+                        "prim": rpt.prim_steps, "macro": rpt.macro_steps,
+                        "oracles": sorted({r for _, r in levels.oracles(proof)}),
+                        "rules": dict(Counter(line["rule"] for line in proof))}
+    return None
+
+
+def _trust(lib: dict[str, Any]) -> str:
+    """What a library proof relies on beyond the kernel's primitive rules."""
+    parts = list(lib["oracles"])
+    if lib["macro"]:
+        parts.append(f"{lib['macro']} macro step(s) evaluated")
+    return ", ".join(parts) or "-"
+
+
+def compare_sizes(pairs: dict[str, tuple[Any, str]]) -> str:
+    """Table of single pyproofs against the stored library proofs of the same theorems.
+
+    ``pairs`` maps a label to ``(theorem, library_name)`` where ``theorem`` is a
+    ``@theorem`` object (compiled here in its own theory) or a :class:`CompiledTheorem`; the
+    theory it states must be the one the library theorem lives in or extend it."""
+    rows = [f"{'theorem':<30}{'pyproof':>16}{'library':>16}{'ratio':>7}  library trust",
+            f"{'':<30}{'stored/kernel':>16}{'stored/kernel':>16}"]
+    for label, (th, lib_name) in pairs.items():
+        ct = th.compile() if hasattr(th, "compile") else th
+        rpt = ProofReport()
+        ct.check(rpt)
+        stored = len(ct.export().items)
+        lib = library_sizes(lib_name)
+        mine = f"{stored:>8}/{rpt.steps:<7}"
+        if lib is None:
+            rows.append(f"{label:<30}{mine}{'(not re-checkable)':>16}")
+            continue
+        rows.append(f"{label:<30}{mine}{lib['stored']:>8}/{lib['kernel']:<7}"
+                    f"{rpt.steps / max(lib['kernel'], 1):>7.2f}  "
+                    f"{_trust(lib)}")
+    return "\n".join(rows)
 
 
 @dataclass(frozen=True)
@@ -372,4 +537,5 @@ def recheck_theory(name: str, *, username: str = "master") -> dict[str, Verdict]
     return status
 
 
-__all__ = ["CompiledModule", "ModuleItem", "Verdict", "compile_module", "items_of", "recheck_theory"]
+__all__ = ["CompiledModule", "ModuleItem", "Verdict", "compile_module", "compare_sizes", "items_of", "library_sizes",
+           "recheck_theory"]

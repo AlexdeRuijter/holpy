@@ -15,11 +15,15 @@ from holpy.kernel.term import (And, Const, Eq, Exists, Forall, Implies, Lambda, 
                                less, less_eq, true)
 from holpy.kernel.type import BoolType, NatType, TFun, TVar, TyInst, Type
 from holpy.syntax import parser
-from holpy.logic.pyproof.classes import (SortInst, defining_sorts, find_method, mro, pattern,
+from holpy.logic.pyproof.classes import (SortInst, defining_sorts, find_method, is_type_arg, mro,
+                                         pattern, type_arg,
                                          msg_missing_invariant, msg_shape_mismatch,
                                          function_stub, msg_undefined, stub_namespace, stub_return,
                                          stubs)
 from holpy.logic.pyproof.errors import PyProofError
+from holpy.logic.pyproof.eventually import build as ev_build
+from holpy.logic.pyproof.carriers import _Carriers
+from holpy.logic.pyproof.limits import _Limits
 from holpy.logic.pyproof.sets import _Sets, elem_type, is_open_empty, set_type
 from holpy.logic.pyproof.registries import (AGGREGATES, DOMAINS, UNARY, UNITS, Domain, _REL)
 
@@ -43,7 +47,7 @@ def _reflected(op: str) -> str:
     return "__r" + op[2:]
 
 
-class _Terms(_Sets):
+class _Terms(_Sets, _Carriers, _Limits):
     """Term and type reading; state (``vars``, ``tyvars``, ``tree``, ``filename``) is set by
     the compiler that mixes this in."""
 
@@ -113,6 +117,10 @@ class _Terms(_Sets):
                                    f"{cls.params or '()'} but {len(shape)} were given")
             self.param_sorts[arg] = (cls, shape)
             T = parser.parse_type(cls.holpy_type)
+            tys = {n: self.ann_type(x, arg) for n, x in zip(cls.params, shape)
+                   if n in cls.type_params}
+            if tys:
+                T = T.convert_stvar().subst(**tys)
             return T, T
         T = self.ann_type(ann, arg)
         return T, T
@@ -120,7 +128,9 @@ class _Terms(_Sets):
     def declare_sorts(self) -> None:
         """Read the shape expressions of sort-typed parameters (variables are declared)."""
         for arg, (cls, shape) in self.param_sorts.items():
-            self.sorts_by_var[arg] = SortInst(cls, tuple(self.term(x) for x in shape))
+            self.sorts_by_var[arg] = SortInst(cls, tuple(
+                type_arg(self.ann_type(x, arg)) if n in cls.type_params else self.term(x)
+                for n, x in zip(cls.params, shape)))
 
     # -- constants, sorts and operators -----------------------------------------------
     def const_app(self, e: ast.expr, name: str, args: list[Term]) -> Term:
@@ -129,16 +139,30 @@ class _Terms(_Sets):
             raise PyProofError(f"{self.loc(e)}: unknown function or constant {name!r}")
         sig = theory.thy.get_term_sig(name, stvar=True)
         tyinst = TyInst()
+        doms: list[Type] = []
         T = sig
-        for a in args:
+        for _ in args:
             if not T.is_fun():
                 raise PyProofError(f"{self.loc(e)}: {name} takes fewer arguments")
+            doms.append(T.domain_type())
+            T = T.range_type()
+        args = list(args)
+        # arguments of a determined type first; a polymorphic one (`plus`) then takes the
+        # type the others fix, e.g. IdemSemiring_le(ereal_max, plus, ...)
+        order = sorted(range(len(args)), key=lambda k: bool(args[k].get_type().get_stvars()))
+        for k in order:
+            a = args[k]
+            if a.get_type().get_stvars():
+                try:
+                    a = a.subst_type(a.get_type().match(doms[k].subst(tyinst)))
+                except Exception:
+                    pass
+                args[k] = a
             try:
-                T.domain_type().match_incr(a.get_type(), tyinst)
+                doms[k].match_incr(a.get_type(), tyinst)
             except Exception:
                 raise PyProofError(f"{self.loc(e)}: argument `{a}` has type {a.get_type()}, "
-                                   f"{name} expects {T.domain_type()}") from None
-            T = T.range_type()
+                                   f"{name} expects {doms[k]}") from None
         c = Const(name, sig.subst(tyinst))
         return c(*args) if args else c
 
@@ -265,6 +289,9 @@ class _Terms(_Sets):
             e.func.id if isinstance(e, ast.Call) and isinstance(e.func, ast.Name) else None)
         if head in DOMAINS:
             return DOMAINS[head](self, e)
+        if (isinstance(e, ast.Name) and e.id in self.vars
+                and is_type_arg(self.vars[e.id])):  # `for x in X`, X a sort's type argument
+            return Domain(self.vars[e.id].get_type())
         if isinstance(e, ast.Name) and e.id in self.tyvars:  # `for x in T`, T a type variable
             return Domain(TVar(e.id))
         if (isinstance(e, ast.Name) and e.id not in self.vars
@@ -335,6 +362,14 @@ class _Terms(_Sets):
         """An integer literal takes the type of the term it is combined or compared with;
         an open ``set()`` takes the set type of its neighbour."""
         l, r = self.retype_sets(l, r)
+        for i, (a, b) in enumerate(((l, r), (r, l))):  # a polymorphic constant (`one`)
+            ta, tb = a[1].get_type(), b[1].get_type()
+            if a[2] is None and b[2] is None and ta.get_stvars() and not tb.get_stvars():
+                try:
+                    a = (a[0], a[1].subst_type(ta.match(tb)), a[2])
+                except Exception:
+                    continue
+                return (a, r) if i == 0 else (l, a)
         for i, (a, b) in enumerate(((l, r), (r, l))):
             if (self.is_lit(a[0]) and b[2] is None
                     and a[1].get_type() != b[1].get_type()):
@@ -395,16 +430,49 @@ class _Terms(_Sets):
         return out
 
     def lambda_term(self, e: ast.Lambda, want: Type | None) -> Term:
-        """``lambda i, j: body`` against the expected function type ``want``."""
+        """``lambda i, j: body`` against the expected function type ``want``; without one,
+        each parameter's type is read off the body (:meth:`infer_param`)."""
         names = [a.arg for a in e.args.args]
         vs, T = [], want
         for nm in names:
-            if T is None or not T.is_fun():
-                raise PyProofError(f"{self.loc(e)}: cannot infer the parameter types of "
-                                   f"`{ast.unparse(e)}`: expected type {want}")
-            vs.append(Var(nm, T.domain_type()))
-            T = T.range_type()
+            if T is not None and T.is_fun():
+                vs.append(Var(nm, T.domain_type()))
+                T = T.range_type()
+                continue
+            dom = self.infer_param(nm, e.body, vs)
+            if dom is None:
+                raise PyProofError(f"{self.loc(e)}: cannot infer the type of `{nm}` in "
+                                   f"`{ast.unparse(e)}`: it is not passed to a function "
+                                   "of known type"
+                                   + (f" (expected type {want})" if want is not None else ""))
+            vs.append(Var(nm, dom))
+            T = None
         return Lambda(*vs, self.with_vars(vs, e.body))
+
+    def infer_param(self, name: str, body: ast.expr, earlier: list[Var]) -> Type | None:
+        """Type of the lambda parameter ``name``: the domain of a function of known type it
+        is passed to somewhere in ``body`` (``b(x)``, ``g(x)(y)``)."""
+        for c in ast.walk(body):
+            if not isinstance(c, ast.Call):
+                continue
+            for i, a in enumerate(c.args):
+                if not (isinstance(a, ast.Name) and a.id == name):
+                    continue
+                try:
+                    head = self.with_vars(earlier, c.func).get_type() if earlier \
+                        else self.term(c.func).get_type()
+                except Exception:
+                    continue
+                for _ in range(i):
+                    if not head.is_fun():
+                        break
+                    head = head.range_type()
+                if head.is_fun():
+                    return head.domain_type()
+        return None
+
+    def read_lambda(self, e: ast.Lambda) -> Term:
+        return self.lambda_term(e, None)
 
     def term(self, e: ast.expr) -> Term:
         return self.read(e)[0]
@@ -412,6 +480,20 @@ class _Terms(_Sets):
     def operand(self, e: ast.expr) -> Operand:
         t, s_ = self.read(e)
         return e, t, s_
+
+    def operand_list(self, exprs: list[ast.expr]) -> list[Operand]:
+        """Operands of a comparison; a bare ``lambda`` takes its type from a neighbour
+        (``h == (lambda y: f(g(y)))``)."""
+        out: list[Operand | None] = [None if isinstance(x, ast.Lambda) else self.operand(x)
+                                     for x in exprs]
+        for i, x in enumerate(exprs):
+            if out[i] is None:
+                near = next((o for o in (out[i - 1] if i else None,
+                                         out[i + 1] if i + 1 < len(out) else None)
+                             if o is not None), None)
+                assert isinstance(x, ast.Lambda)
+                out[i] = (x, self.lambda_term(x, near[1].get_type() if near else None), None)
+        return out  # type: ignore[return-value]
 
     def with_vars(self, names: list[Var], body: ast.expr) -> Term:
         """Read ``body`` with the variables ``names`` in scope."""
@@ -426,6 +508,23 @@ class _Terms(_Sets):
                 else:
                     self.vars[n] = old
 
+    def eventually(self, e: ast.Call) -> Term:
+        """``eventually(P(n) for n in nat)``: ``∃N. ∀n. N ≤ n ⟶ P n``, or the constant the
+        theory registered for it (``register_eventually``)."""
+        gen = e.args[0]
+        assert isinstance(gen, ast.GeneratorExp)
+        g = gen.generators[0]
+        if (len(gen.generators) != 1 or g.ifs or not isinstance(g.target, ast.Name)
+                or not (isinstance(g.iter, ast.Name) and g.iter.id == "nat")):
+            raise PyProofError(f"{self.loc(e)}: eventually takes one generator over nat, "
+                               "`eventually(P(n) for n in nat)`")
+        n = Var(g.target.id, NatType)
+        body = self.with_vars([n], gen.elt)
+        if body.get_type() != BoolType:
+            raise PyProofError(f"{self.loc(gen.elt)}: `{ast.unparse(gen.elt)}` is not a "
+                               "proposition")
+        return ev_build(n, body)
+
     def quantifier(self, e: ast.Call, forall: bool) -> Term:
         """``all(P for x in D for y in E)`` is ``∀x. ∀y. x∈D ⟶ y∈E ⟶ P`` (binders first,
         then the conditions, as in the library); ``any`` is ``∃x. ∃y. x∈D ∧ y∈E ∧ P``."""
@@ -436,12 +535,18 @@ class _Terms(_Sets):
         saved = dict(self.vars)
         try:
             for g in gen.generators:
-                if g.ifs or g.is_async:
-                    raise PyProofError(f"{self.loc(g)}: `if` in a generator is not supported")
+                if g.is_async:
+                    raise PyProofError(f"{self.loc(g)}: `async` in a generator is not supported")
                 gx, gb = self.fix_many(g.target, g.iter)
                 self.vars.update({x.name: x for x in gx})
                 xs += gx
                 bounds += gb
+                for cond in g.ifs:  # `for b in D if C`: the condition follows the bound
+                    c = self.term(cond)
+                    if c.get_type() != BoolType:
+                        raise PyProofError(f"{self.loc(cond)}: the condition "
+                                           f"`{ast.unparse(cond)}` is not a proposition")
+                    bounds.append(c)
             body = self.term(gen.elt)
         finally:
             self.vars = saved
@@ -453,6 +558,12 @@ class _Terms(_Sets):
         """Read an expression once: its term and, for sorted values, its sort."""
         if self.is_set_syntax(e):
             return self.read_set_syntax(e), None
+        if self.carriers:
+            res = self.struct_operator(e)
+            if res is not None:
+                return res, None
+        if isinstance(e, ast.Lambda):
+            return self.read_lambda(e), None
         if isinstance(e, ast.Name):
             if e.id not in self.vars:
                 for name, term in UNITS.values():
@@ -462,8 +573,8 @@ class _Terms(_Sets):
                 return self.const_app(e, e.id, []), None
             if e.id not in self.vars:
                 raise PyProofError(
-                    f"{self.loc(e)}: unknown variable {e.id!r}; "
-                    f"declared: {', '.join(self.vars) or '(none)'}")
+                    f"{self.loc(e)}: {e.id!r} is neither a variable nor a constant of the "
+                    f"theory; variables in scope: {', '.join(self.vars) or '(none)'}")
             return self.vars[e.id], self.sorts_by_var.get(e.id)
         if isinstance(e, ast.Constant) and isinstance(e.value, bool):
             return (true if e.value else false), None
@@ -499,6 +610,9 @@ class _Terms(_Sets):
                     f"{self.loc(e)}: type mismatch in `{ast.unparse(e)}`: "
                     f"`{ast.unparse(e.left)}` has type {l[1].get_type()}, "
                     f"`{ast.unparse(e.right)}` has type {r[1].get_type()}")
+        if isinstance(e, ast.BoolOp):  # `a and b`, `a or b` (a chained comparison is a Compare)
+            parts = [self.operand(v)[1] for v in e.values]
+            return (And(*parts) if isinstance(e.op, ast.And) else Or(*parts)), None
         if isinstance(e, ast.UnaryOp):
             o = self.operand(e.operand)
             if isinstance(e.op, ast.Invert):
@@ -510,7 +624,7 @@ class _Terms(_Sets):
                 const = UNARY.get(("-", str(o[1].get_type())), "uminus")
                 return self.const_app(e, const, [o[1]]), None
             if isinstance(e.op, ast.Not):
-                raise PyProofError(f"{self.loc(e)}: use `~P` for negation, not `not P`")
+                return Not(o[1]), None
         if isinstance(e, ast.Subscript):
             o = self.operand(e.value)
             idx = e.slice.elts if isinstance(e.slice, ast.Tuple) else [e.slice]
@@ -521,9 +635,14 @@ class _Terms(_Sets):
         if (isinstance(e, ast.Compare) and len(e.ops) == 1
                 and isinstance(e.ops[0], (ast.In, ast.NotIn))):
             return self.membership(e), None
+        if (isinstance(e, ast.Compare) and len(e.ops) == 1
+                and isinstance(e.ops[0], (ast.Eq, ast.NotEq))):
+            rel = self.relation_compare(e)  # `limit(...) == l`: a registered relation
+            if rel is not None:
+                return rel, None
         if isinstance(e, ast.Compare) and len(e.ops) == 1:
             op = e.ops[0]
-            l, r = self.operand(e.left), self.operand(e.comparators[0])
+            l, r = self.operand_list([e.left, e.comparators[0]])
             self.check_literals(e, l, r)
             l, r = self.retype(l, r)
             if l[1].get_type() != r[1].get_type() and not (
@@ -555,8 +674,12 @@ class _Terms(_Sets):
                 return less(lt.get_type())(rt, lt), None
             if isinstance(op, ast.GtE):
                 return less_eq(lt.get_type())(rt, lt), None
+        if (isinstance(e, ast.Call) and isinstance(e.func, ast.Name)
+                and e.func.id in self.struct_defs and e.func.id not in self.vars):
+            return self.struct_defs[e.func.id](self, e), None
         if isinstance(e, ast.Call):
             f = e.func
+            self.reject_relation_value(e)
             if isinstance(f, ast.Attribute):  # method of a sorted value
                 o = self.operand(f.value)
                 return self.dispatch(e, f.attr, [o, *map(self.operand, e.args)])
@@ -573,6 +696,9 @@ class _Terms(_Sets):
                     fn = None  # another arity: the HolPy constant of that name
                 if fn is not None:
                     return self.dispatch(e, f.id, [self.operand(a) for a in e.args], fn)
+            if (isinstance(f, ast.Name) and f.id == "eventually" and f.id not in self.vars
+                    and len(e.args) == 1 and isinstance(e.args[0], ast.GeneratorExp)):
+                return self.eventually(e), None
             if isinstance(f, ast.Name) and f.id == "implies" and len(e.args) == 2:
                 return Implies(self.term(e.args[0]), self.term(e.args[1])), None
             if (isinstance(f, ast.Name) and f.id in ("all", "any") and len(e.args) == 1
@@ -581,6 +707,14 @@ class _Terms(_Sets):
             if isinstance(f, ast.Name) and f.id not in self.vars:
                 if theory.thy.has_term_sig(f.id):
                     return self.const_app(e, f.id, self.args_of(f.id, e.args)), None
+            elif isinstance(f, ast.Lambda):  # `(lambda y: ...)(x)`: parameter types from the arguments
+                args = [self.term(a) for a in e.args]
+                names = [a.arg for a in f.args.args]
+                if len(names) != len(args):
+                    raise PyProofError(f"{self.loc(e)}: the lambda takes {len(names)} "
+                                       f"argument(s), {len(args)} given")
+                vs = [Var(n, a.get_type()) for n, a in zip(names, args)]
+                return Lambda(*vs, self.with_vars(vs, f.body))(*args), None
             elif isinstance(f, (ast.Name, ast.Call, ast.BinOp, ast.Subscript)):  # variable, curried or computed head
                 head = self.term(f)
                 if head.get_type().is_fun():
@@ -593,8 +727,15 @@ class _Terms(_Sets):
             except Exception as err:
                 raise PyProofError(f"{self.loc(e)}: cannot parse arithmetic "
                                    f"`{ast.unparse(e)}`: {err}") from None
+        if isinstance(e, ast.Compare) and len(e.ops) > 1:
+            raise PyProofError(
+                f"{self.loc(e)}: `{ast.unparse(e)}` is a chain, which is a way to justify an "
+                "`assert` (one reason per link), not a term. In a statement write the claim "
+                "between its ends; for an iff between two equations use brackets, "
+                "`(a == b) == (c == d)`, since without them Python reads `a == b == c == d` "
+                "as a chain")
         raise PyProofError(f"{self.loc(e)}: cannot read `{ast.unparse(e)}` as a term "
-                           "(supported: | & ~ == != < <= implies(a, b) True False, "
+                           "(supported: and or not | & ~ == != < <= implies(a, b) True False, "
                            "all/any, arithmetic, function application, sorted operators)")
 
     def chain_claim(self, cmp: ast.Compare) -> Term:
@@ -610,14 +751,15 @@ class _Terms(_Sets):
     def chain_terms(self, cmp: ast.Compare) -> list[Term]:
         """The terms of a chain, literals typed from a neighbour."""
         exprs = [cmp.left, *cmp.comparators]
-        ops = [self.operand(x) for x in exprs]
+        ops = self.operand_list(exprs)
         for _ in range(2):  # a literal next to a literal next to a typed term
             for i in range(len(ops) - 1):
                 ops[i], ops[i + 1] = self.retype(ops[i], ops[i + 1])
         return [o[1] for o in ops]
 
-    @staticmethod
-    def relation(rel: str, l: Term, r: Term) -> Term:
+    def relation(self, rel: str, l: Term, r: Term) -> Term:
+        if rel != "==" and self.carriers and l.get_type() in self.carriers:
+            return self.carrier_relation(rel, l, r)
         if rel == "==":
             return Eq(l, r)
         return (less if rel == "<" else less_eq)(l.get_type())(l, r)

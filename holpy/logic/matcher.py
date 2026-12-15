@@ -145,8 +145,20 @@ def first_order_match(pat, t, inst=None):
                     heuristic_match = True
 
                 if heuristic_match:
-                    # Heuristic matching: just assign pat.fun to t.fun.
-                    if t.is_comb():
+                    # Heuristic matching: assign the head to the head of t and match the
+                    # arguments pairwise (a head applied to repeated arguments, such as
+                    # ``?f ?x ?x``, is not a higher-order pattern); with fewer arguments in
+                    # t than in pat, assign pat.fun to t.fun.
+                    t_head, t_args = t.strip_comb()
+                    if t.is_comb() and len(t_args) == len(pat.args):
+                        try:
+                            pat.head.T.match_incr(t_head.get_type(), inst.tyinst)
+                        except TypeMatchException:
+                            raise MatchException(trace)
+                        inst[pat.head.name] = t_head
+                        for pa, ta in zip(pat.args, t_args):
+                            match(pa, ta)
+                    elif t.is_comb():
                         try:
                             pat.head.T.match_incr(t.fun.get_type(), inst.tyinst)
                         except TypeMatchException:

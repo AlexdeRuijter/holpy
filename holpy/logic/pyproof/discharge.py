@@ -14,9 +14,11 @@ from __future__ import annotations
 
 from typing import Any
 
+from holpy.kernel import theory
 from holpy.kernel.proofterm import ProofTerm
 from holpy.kernel.term import Term, Var
-from holpy.logic import matcher
+from holpy.logic import logic, matcher
+from holpy.logic.pyproof import eventually
 from holpy.logic.pyproof.rules import as_rule, beta, beta_pt
 
 #: Lemmas whose conclusion is a side condition (``x != ereal_bot``) that the search may
@@ -28,9 +30,9 @@ DEPTH = 3
 
 def register_side_condition(*lemmas: str) -> None:
     """Allow the premise search to use these lemmas as rules."""
+    from holpy.logic.pyproof.registries import _record
     for lem in lemmas:
-        if lem not in SIDE_LEMMAS:
-            SIDE_LEMMAS.append(lem)
+        _record(lambda lem=lem: SIDE_LEMMAS.append(lem) if lem not in SIDE_LEMMAS else None)
 
 
 def _ground(t: Term) -> bool:
@@ -140,11 +142,23 @@ class _Discharge:
             hyp = ProofTerm.assume(goal.arg1)
             r = self.discharge(goal.arg, facts + [hyp], budget, trace, indent)
             return r.implies_intr(goal.arg1) if r is not None else None
+        if goal.is_conj():  # both sides from the facts
+            left = self.discharge(goal.arg1, facts, budget, trace, indent)
+            right = self.discharge(goal.arg, facts, budget, trace, indent) \
+                if left is not None else None
+            if left is not None and right is not None:
+                return logic.apply_theorem("conjI", left, right)
+        if eventually.is_ev(goal):  # "from some N on" from ∀ facts and other such facts
+            got = eventually.intro(goal, facts)
+            if got is not None:
+                self.uses.append(f"{goal} by eventually")
+                return got
         if budget <= 0:
             trace.append(f"{pad}{goal}: depth limit reached")
             return None
         cands = [(f, "fact") for f in facts if f.prop.is_forall() or f.prop.is_implies()]
-        cands += [(ProofTerm.theorem(n), "lemma") for n in SIDE_LEMMAS]
+        cands += [(ProofTerm.theorem(n), "lemma") for n in SIDE_LEMMAS
+                  if theory.thy.has_theorem(n)]  # registered globally, absent from this theory
         for cand, kind in cands:
             rule = as_rule(cand, curry=True)
             try:

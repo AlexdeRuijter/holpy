@@ -1,17 +1,31 @@
 # Author: Bohua Zhan
 
 import importlib
+import importlib.util
 
-if importlib.util.find_spec("z3"):
-    import z3
-    z3_loaded = True
-    # Do not call z3.set_param(proof=True) here.  Proof generation is a global
-    # Z3 setting, so it would apply to every query in the process, but only
-    # solve_and_proof needs proofs (it uses its own z3.Context(proof=True)).
-    # With z3-solver 5.3.3.0 proof mode also makes quantified queries return
-    # `unknown` depending on the random seed.  See docs/z3.md.
-else:
-    z3_loaded = False
+
+class _LazyModule:
+    """Stands for a module that is imported when first used: z3 costs about 15 MB and
+    10 ms, and a proof that has no z3 step never needs it, though loading a theory has to
+    register the macro."""
+
+    def __init__(self, name: str):
+        self._name = name
+        self._module = None
+
+    def __getattr__(self, attr):
+        if self._module is None:
+            self._module = importlib.import_module(self._name)
+        return getattr(self._module, attr)
+
+
+# Do not call z3.set_param(proof=True) when z3 is imported.  Proof generation is a global
+# Z3 setting, so it would apply to every query in the process, but only
+# solve_and_proof needs proofs (it uses its own z3.Context(proof=True)).
+# With z3-solver 5.3.3.0 proof mode also makes quantified queries return
+# `unknown` depending on the random seed.  See docs/z3.md.
+z3_loaded = importlib.util.find_spec("z3") is not None
+z3 = _LazyModule("z3")
 
 # Whether to check using z3.
 check_z3 = True

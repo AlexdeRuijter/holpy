@@ -164,7 +164,7 @@ class Laws:
         raise SemiringException("semiring_norm: unrecognised law %s" % p)
 
     def _set_ring(self, f: Term, g: Term) -> None:
-        if (self.add, self.mul) not in ((None, None), (f, g)):
+        if self.add is not None and (self.add != f or self.mul != g):
             raise SemiringException("semiring_norm: laws distribute different operations")
         self.add, self.mul = f, g
 
