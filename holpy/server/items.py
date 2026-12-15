@@ -579,8 +579,8 @@ class Inductive(Item):
                 if f != Const(self.name, self.type):
                     raise ItemException("Inductive %s: wrong head of conclusion" % self.name)
 
-                # The rules and the case rule made from them are added as
-                # axioms. They hold of the least predicate closed under
+                # The rules and the case and induction rules made from them are
+                # added as axioms. They hold of the least predicate closed under
                 # the rules, which exists when the rules are monotone: each
                 # premise is the predicate applied to arguments, or is free of it.
                 if len(args) != len(self.type.strip_type()[0]):
@@ -601,7 +601,7 @@ class Inductive(Item):
                     raise ItemException(
                         "Inductive %s: type variables not in the type of the constant: %s" % (
                             self.name, ", ".join(sorted(str(T) for T in extra_tvars))))
-                # P and _a1, _a2, ... are the variables of the generated rule.
+                # P and _a1, _a2, ... are the variables of the generated rules.
                 reserved = [v.name for v in prop.get_vars()
                             if v.name == "P" or v.name.startswith("_a")]
                 if reserved:
@@ -646,6 +646,27 @@ class Inductive(Item):
 
         prop = Implies(*([assum0] + assums + [P]))
         res.append(extension.Theorem(self.cname + "_cases", Thm(prop)))
+
+        # Induction rule: a predicate Q closed under the rules holds wherever
+        # the defined predicate does. In the case for a rule, each premise
+        # `pred us` is followed by the induction hypothesis `Q us`.
+        Q = Var("P", self.type)
+        cases = []
+        for rule in self.rules:
+            prop = rule['prop']
+            As, C = prop.strip_implies()
+            hyps = []
+            for A in As:
+                hyps.append(A)
+                if A.head == pred:
+                    hyps.append(Q(*A.args))
+            case = Implies(*hyps, Q(*C.args))
+            for var in reversed(prop.get_vars()):
+                case = Forall(var, case)
+            cases.append(case)
+
+        prop = Implies(*cases, assum0, Q(*vars))
+        res.append(extension.Theorem(self.cname + "_rule_induct", Thm(prop)))
 
         return res
 
