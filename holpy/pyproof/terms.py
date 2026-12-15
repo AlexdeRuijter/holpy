@@ -358,6 +358,30 @@ class _Terms(_Sets, _Carriers, _Limits):
         return (isinstance(e, ast.Constant) and isinstance(e.value, int)
                 and not isinstance(e.value, bool))
 
+    @classmethod
+    def is_lit_expr(cls, e: ast.expr) -> bool:
+        """An integer literal, or arithmetic on literals only (``1 + 1``, ``-2``)."""
+        if isinstance(e, ast.UnaryOp) and isinstance(e.op, ast.USub):
+            return cls.is_lit_expr(e.operand)
+        if isinstance(e, ast.BinOp) and type(e.op) in _ARITH:
+            return cls.is_lit_expr(e.left) and cls.is_lit_expr(e.right)
+        return cls.is_lit(e)
+
+    def lit_at(self, e: ast.expr, T: Type) -> Term | None:
+        """Read the literal expression ``e`` with its numerals of type ``T``, or None if
+        ``T`` has no such numerals or operators."""
+        if T == NatType or T.is_fun() or T.get_stvars():
+            return None
+        saved = getattr(self, "lit_type", None)
+        self.lit_type = T
+        try:
+            t = self.term(e)  # type: ignore[attr-defined]
+        except Exception:
+            return None
+        finally:
+            self.lit_type = saved
+        return t if t.get_type() == T else None
+
     def retype(self, l: Operand, r: Operand) -> tuple[Operand, Operand]:
         """An integer literal takes the type of the term it is combined or compared with;
         an open ``set()`` takes the set type of its neighbour."""
@@ -371,12 +395,10 @@ class _Terms(_Sets, _Carriers, _Limits):
                     continue
                 return (a, r) if i == 0 else (l, a)
         for i, (a, b) in enumerate(((l, r), (r, l))):
-            if (self.is_lit(a[0]) and b[2] is None
+            if (self.is_lit_expr(a[0]) and b[2] is None
                     and a[1].get_type() != b[1].get_type()):
-                try:
-                    T = b[1].get_type()
-                    t = parser.parse_term(f"({a[0].value}::{T})")  # type: ignore[attr-defined]
-                except Exception:
+                t = self.lit_at(a[0], b[1].get_type())
+                if t is None:
                     continue
                 a = (a[0], t, a[2])
                 return (a, r) if i == 0 else (l, a)
@@ -409,25 +431,37 @@ class _Terms(_Sets, _Carriers, _Limits):
 
     def args_of(self, name: str, args: list[ast.expr]) -> list[Term]:
         """Read the arguments of constant ``name``; a ``lambda`` takes its parameter types
-        from the constant's declared argument type."""
+        from the constant's declared argument type, and a literal (or ``1 + 1``) the type
+        the constant expects there, after the other arguments fixed its type variables
+        (``plus(u, 1)`` with ``u: ereal``)."""
         T = theory.thy.get_term_sig(name, stvar=True)
-        out = []
-        for a in args:
-            want = T.domain_type() if T.is_fun() else None
+        wants: list[Type | None] = []
+        for _ in args:
+            wants.append(T.domain_type() if T.is_fun() else None)
+            T = T.range_type() if T.is_fun() else T
+        out: list[Term | None] = []
+        tyinst = TyInst()
+        for a, want in zip(args, wants):
             if isinstance(a, ast.Lambda):
                 out.append(self.lambda_term(a, want))
-            elif self.is_lit(a) and want is not None and want != NatType and not want.is_fun():
-                try:  # a literal takes the type the constant expects
-                    out.append(parser.parse_term(f"({a.value}::{want})"))  # type: ignore[attr-defined]
-                except Exception:
-                    out.append(self.term(a))
+            elif self.is_lit_expr(a) and want is not None:
+                out.append(None)  # read once the other arguments are known
+                continue
             else:
                 t = self.term(a)
                 if want is not None and is_open_empty(t):
                     t = self.fit_empty((a, t, None), want)[1]
                 out.append(t)
-            T = T.range_type() if T.is_fun() else T
-        return out
+            if want is not None:
+                try:
+                    want.match_incr(out[-1].get_type(), tyinst)  # type: ignore[union-attr]
+                except Exception:
+                    pass  # reported where the constant is applied
+        for k, (a, want) in enumerate(zip(args, wants)):
+            if out[k] is None:
+                assert want is not None
+                out[k] = self.lit_at(a, want.subst(tyinst)) or self.term(a)
+        return out  # type: ignore[return-value]
 
     def lambda_term(self, e: ast.Lambda, want: Type | None) -> Term:
         """``lambda i, j: body`` against the expected function type ``want``; without one,
@@ -579,7 +613,8 @@ class _Terms(_Sets, _Carriers, _Limits):
         if isinstance(e, ast.Constant) and isinstance(e.value, bool):
             return (true if e.value else false), None
         if isinstance(e, ast.Constant) and isinstance(e.value, int):
-            return parser.parse_term(f"({e.value}::nat)"), None
+            T = getattr(self, "lit_type", None) or NatType  # nat unless the context says
+            return parser.parse_term(f"({e.value}::{T})"), None
         if isinstance(e, ast.BinOp) and isinstance(e.op, ast.Sub):  # `S - T` on sets
             l, r = self.retype(self.operand(e.left), self.operand(e.right))
             if l[2] is None and r[2] is None and elem_type(l[1].get_type()) is not None:
@@ -734,6 +769,18 @@ class _Terms(_Sets, _Carriers, _Limits):
                 "between its ends; for an iff between two equations use brackets, "
                 "`(a == b) == (c == d)`, since without them Python reads `a == b == c == d` "
                 "as a chain")
+        if (isinstance(e, ast.Call) and isinstance(e.func, ast.Name)
+                and e.func.id not in self.vars and not theory.thy.has_term_sig(e.func.id)):
+            consts = list(theory.thy.get_data("term_sig"))
+            near = difflib.get_close_matches(e.func.id, consts, n=3)
+            lemma = any(n.startswith(e.func.id + "_def")
+                        for n in theory.thy.get_data("theorems"))
+            raise PyProofError(
+                f"{self.loc(e)}: `{e.func.id}` is not a constant of the theory (nearest: "
+                f"{', '.join(near) or '(none)'}); an operation on a type is usually written "
+                "with its operator (`u + v`, `u * v`, `u <= v`)"
+                + (f", and the lemmas `{e.func.id}_def...` are about that operator"
+                   if lemma else ""))
         raise PyProofError(f"{self.loc(e)}: cannot read `{ast.unparse(e)}` as a term "
                            "(supported: and or not | & ~ == != < <= implies(a, b) True False, "
                            "all/any, arithmetic, function application, sorted operators)")

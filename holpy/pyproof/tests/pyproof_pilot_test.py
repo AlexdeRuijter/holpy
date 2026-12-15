@@ -60,5 +60,25 @@ class PilotTest(unittest.TestCase):
         self.assertEqual(str(ct.prop), "1 + n = Suc (0 + n)")
 
 
+    def test_literal_arithmetic_takes_the_type_of_its_neighbour(self) -> None:
+        ct = compile_in("real", "def f(x: real):\n    show(x + (1 + 1) == x + 2)\n"
+                                "    assert x + (1 + 1) == x + 2, by(auto)\n")
+        self.assertEqual(str(ct.prop), "x + (1 + 1) = x + 2")
+
+    def test_literal_argument_takes_the_type_fixed_by_the_other_arguments(self) -> None:
+        ct = compile_in("real", "def f(x: real):\n    show(plus(x, 1) == x + 1)\n"
+                                "    assert plus(x, 1) == x + 1, by(auto)\n")
+        self.assertEqual(str(ct.prop), "x + 1 = x + 1")
+
+    def test_a_literal_alone_is_nat(self) -> None:
+        ct = compile_in("nat", "def f():\n    show(1 + 1 == 2)\n    assert 1 + 1 == 2, by(auto)\n")
+        self.assertEqual(str(ct.prop), "(1::nat) + 1 = 2")
+
+    def test_an_unknown_function_name_is_reported_with_the_nearest_constants(self) -> None:
+        with self.assertRaisesRegex(PyProofError, "`real_plus` is not a constant"):
+            compile_in("real", "def f(x: real):\n    show(real_plus(x, 1) == x + 1)\n"
+                               "    assert real_plus(x, 1) == x + 1, by(auto)\n")
+
+
 if __name__ == "__main__":
     unittest.main()
