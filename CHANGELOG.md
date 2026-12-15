@@ -4,6 +4,18 @@ All notable changes to holpy are documented in this file. The format is based
 on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project
 uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+
+- **pyproof moved to its own package**, `holpy.pyproof` (was `holpy.logic.pyproof`):
+  it is a front end that compiles to proofs, not part of the logic. Its tests moved
+  to `holpy/pyproof/tests/` and the examples to `holpy.pyproof.example`. Only imports
+  changed; no file under `holpy/kernel` or `holpy/logic` changed behaviour. The old
+  import path still works through a shim that raises a `DeprecationWarning` and
+  forwards `import`, submodules and `python -m holpy.logic.pyproof`; it will be
+  removed in a later release.
+
 ## [0.2.0] - 2026-12-15
 
 The main addition is `holpy.logic.pyproof`, a proof language written as plain
