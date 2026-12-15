@@ -434,6 +434,90 @@ class Definition(Item):
             res['source'] = self.source
         return res
 
+def constructors(T):
+    """Return the names of the constructors of datatype ``T`` (empty if it is none).
+
+    They are read off the induction rule that the datatype item generates,
+    ``... --> (!xs. ... --> P (C xs)) --> ... --> P x``.
+    """
+    if not T.is_tconst() or not theory.thy.has_theorem(T.name + "_induct"):
+        return set()
+    cases, _ = theory.thy.get_theorem(T.name + "_induct", svar=False).prop.strip_implies()
+    res = set()
+    for case in cases:
+        while case.is_forall():
+            case = case.arg.body
+        res.add(case.strip_implies()[1].arg.head.name)
+    return res
+
+def is_pattern(t):
+    """Whether ``t`` is built from variables and datatype constructors only."""
+    return t.is_var() or (t.head.is_const() and t.head.name in constructors(t.get_type())
+                          and all(is_pattern(arg) for arg in t.args))
+
+def pattern_vars(t):
+    """Return the variables of a pattern, one entry per occurrence."""
+    return [t] if t.is_var() else [v for arg in t.args for v in pattern_vars(arg)]
+
+def overlap(p, q):
+    """Whether two linear patterns have a common instance."""
+    if p.is_var() or q.is_var():
+        return True
+    return p.head == q.head and all(overlap(a, b) for a, b in zip(p.args, q.args))
+
+def check_primitive_recursion(name, f, props):
+    """Check that the equations ``props`` define the constant ``f``.
+
+    The equations are added as axioms, so they must have a solution. That holds
+    when the left sides are linear constructor patterns of which no two overlap
+    (each argument tuple is covered at most once), and every recursive call is
+    on a strict part of one fixed argument (the recursion ends).
+
+    Raises
+    ------
+    ItemException
+        If the equations are not of that form.
+    """
+    lhs_args = [prop.lhs.args for prop in props]
+    for prop, args in zip(props, lhs_args):
+        if not all(is_pattern(arg) for arg in args):
+            raise ItemException("Fun %s: arguments of lhs must be constructor patterns" % name)
+        lhs_vars = [v for arg in args for v in pattern_vars(arg)]
+        if len(lhs_vars) != len(set(lhs_vars)):
+            raise ItemException("Fun %s: variables on lhs must be distinct" % name)
+        extra_tvars = term_tvars(prop.rhs) - set(f.T.get_tvars())
+        if extra_tvars:
+            raise ItemException(
+                "Fun %s: type variables in rhs not in the type of the constant: %s" % (
+                    name, ", ".join(sorted(str(T) for T in extra_tvars))))
+    for args1, args2 in itertools.combinations(lhs_args, 2):
+        if all(overlap(p, q) for p, q in zip(args1, args2)):
+            raise ItemException("Fun %s: two rules apply to the same arguments" % name)
+
+    def calls(t):
+        """Yield the argument list of every occurrence of ``f`` in ``t``."""
+        head, args = t.strip_comb()
+        if head == f:
+            yield args
+        if head.is_abs():
+            yield from calls(head.body)
+        for arg in args:
+            yield from calls(arg)
+
+    # Pairs (arguments on the left, arguments of a recursive call on the right).
+    rec_calls = [(args, call) for prop, args in zip(props, lhs_args) for call in calls(prop.rhs)]
+
+    def decreases(i):
+        """Whether every recursive call is on a strict part of argument ``i``."""
+        return all(len(args) > i and len(call) > i and call[i].is_var()
+                   and call[i] != args[i] and args[i].occurs_var(call[i])
+                   for args, call in rec_calls)
+
+    if rec_calls and not any(decreases(i) for i in range(len(f.T.strip_type()[0]))):
+        raise ItemException(
+            "Fun %s: recursive calls must be on a part of one fixed argument" % name)
+
+
 class Fun(Item):
     """Inductively defined functions.
     
@@ -491,7 +575,10 @@ class Fun(Item):
                             self.name, ", ".join(v for v in rhs_vars - lhs_vars)))
 
                 self.rules.append({'prop': prop})
-            
+
+            check_primitive_recursion(self.name, Const(self.name, self.type),
+                                      [rule['prop'] for rule in self.rules])
+
         except Exception as error:
             self.type = data['type']
             self.rules = data['rules']

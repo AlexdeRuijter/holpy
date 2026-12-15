@@ -168,6 +168,50 @@ class ItemsTest(unittest.TestCase):
             "type": "'a => bool"})
         self.assertIsNone(item.error)
 
+    def parseFun(self, type, *props):
+        """Parse a def.ind item named f in theory list; return its error as a string."""
+        basic.load_theory('list')
+        item = items.parse_item({
+            "name": "f", "rules": [{"prop": prop} for prop in props], "ty": "def.ind",
+            "type": type})
+        return str(item.error)
+
+    def testFunAcceptsPrimitiveRecursion(self):
+        self.assertEqual(self.parseFun("nat => nat", "f 0 = 1", "f (Suc n) = f n + f n"), "None")
+        # patterns on two arguments, recursion on either
+        self.assertEqual(self.parseFun(
+            "nat list => nat => nat", "f (x # xs) 0 = x", "f (x # xs) (Suc n) = f xs n"), "None")
+        # a part two constructors deep, and a call under a binder
+        self.assertEqual(self.parseFun(
+            "nat => bool", "f 0 <--> true", "f (Suc 0) <--> false",
+            "f (Suc (Suc n)) <--> (!m::nat. f n)"), "None")
+        # no recursion at all
+        self.assertEqual(self.parseFun("nat => nat => nat", "f m n = m + n"), "None")
+
+    def testFunRejectsNonTerminating(self):
+        for props in [("f n = Suc (f n)",),
+                      ("f 0 = 0", "f (Suc n) = f (Suc n)"),
+                      ("f 0 = 0", "f (Suc n) = f (n + 1)"),
+                      ("f 0 = 0", "f (Suc n) = f (f n)")]:
+            self.assertIn("recursive calls must be", self.parseFun("nat => nat", *props))
+        # each call decreases some argument, but not the same one
+        self.assertIn("recursive calls must be", self.parseFun(
+            "nat => nat => nat", "f 0 n = 0", "f (Suc m) 0 = 0",
+            "f (Suc m) (Suc n) = f m (Suc (Suc n)) + f (Suc (Suc m)) n"))
+
+    def testFunRejectsOverlap(self):
+        self.assertIn("two rules apply", self.parseFun("nat => nat", "f n = 0", "f 0 = 1"))
+        self.assertIn("two rules apply", self.parseFun(
+            "nat => nat => nat", "f 0 = (%n. 0)", "f m n = 1"))
+
+    def testFunRejectsNonPattern(self):
+        self.assertIn("constructor patterns", self.parseFun("nat => nat", "f (m + n) = m"))
+        self.assertIn("must be distinct", self.parseFun("nat => nat => nat", "f n n = 0"))
+
+    def testFunRejectsExtraTypeVariable(self):
+        self.assertIn("type variables in rhs", self.parseFun(
+            "nat => bool", "f n <--> (!x::'a. !y. x = y)"))
+
 
 if __name__ == "__main__":
     unittest.main()
