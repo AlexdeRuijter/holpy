@@ -36,6 +36,10 @@ class ProofReport:
         Names of macros expanded into primitive steps.
     gaps : list of Thm
         Statements accepted as gaps (``sorry``).
+    distinct : set of tuple
+        The counted steps as ``(rule, hyps, prop)``, when the checker reports
+        them with :meth:`count_distinct`. A step that derives the same
+        sequent by the same rule is in ``steps`` each time and here once.
     """
 
     def __init__(self):
@@ -47,10 +51,12 @@ class ProofReport:
         self.macros_eval: set[str] = set()
         self.macros_expand: set[str] = set()
         self.gaps: list[Thm] = []
+        self.distinct: set[tuple] = set()
 
     def __str__(self) -> str:
         return "\n".join([
             "Steps: " + str(self.steps),
+            "  Distinct:  " + str(len(self.distinct)),
             "  Theorems:  " + str(self.thm_steps),
             "  Primitive: " + str(self.prim_steps),
             "  Macro:     " + str(self.macro_steps),
@@ -66,6 +72,7 @@ class ProofReport:
         """Return the report as a JSON-serializable dictionary."""
         return {
             "steps": self.steps,
+            "distinct_steps": len(self.distinct),
             "thm_steps": self.thm_steps,
             "prim_steps": self.prim_steps,
             "macro_steps": self.macro_steps,
@@ -91,6 +98,10 @@ class ProofReport:
         self.steps += 1
         self.macro_steps += 1
         self.macros_eval.add(macro_name)
+
+    def count_distinct(self, rule: str, th: Thm):
+        """Record the sequent ``th`` derived by ``rule`` for the distinct count."""
+        self.distinct.add((rule, frozenset(th.hyps), th.prop))
 
     def expand_macro(self, macro_name: str):
         """Record a macro that was expanded into primitive steps."""
