@@ -197,6 +197,47 @@ class ItemsTest(unittest.TestCase):
             "type": "'a => bool"})
         self.assertIsNone(item.error)
 
+    def parseTypedef(self, pred, witness_prop, *, args=(), rep_type="nat", name="small"):
+        """Parse a type.def item in theory nat whose witness states witness_prop."""
+        from holpy.kernel.thm import Thm
+        from holpy.syntax import parser
+        basic.load_theory('nat')
+        theory.thy.add_theorem("small_ex", Thm(parser.parse_term(witness_prop)))
+        return items.parse_item({
+            "ty": "type.def", "name": name, "args": list(args), "rep_type": rep_type,
+            "pred": pred, "witness": "small_ex", "abs": "Abs_" + name, "rep": "Rep_" + name})
+
+    def testTypedefAccepts(self):
+        item = self.parseTypedef("%n::nat. n <= 2", "?n::nat. n <= 2")
+        self.assertIsNone(item.error)
+        theory.thy.unchecked_extend(item.get_extension())
+        self.assertEqual(str(theory.thy.get_theorem("small_abs_rep", svar=False)),
+                         "|- Abs_small (Rep_small a) = a")
+        self.assertEqual(str(theory.thy.get_theorem("small_rep_abs", svar=False)),
+                         "|- r <= 2 <--> Rep_small (Abs_small r) = r")
+
+    def testTypedefAcceptsTypeArgument(self):
+        item = self.parseTypedef("%s::'a => bool. s = s", "?s::'a => bool. s = s",
+                                 args=["a"], rep_type="'a => bool")
+        self.assertIsNone(item.error)
+
+    def testTypedefRejectsWrongWitness(self):
+        item = self.parseTypedef("%n::nat. n = 0", "?n::nat. n <= 2")
+        self.assertIn("witness small_ex must state", str(item.error))
+
+    def testTypedefRejectsFreeVariable(self):
+        item = self.parseTypedef("%n::nat. n <= m", "?n::nat. n <= m")
+        self.assertIn("free variables", str(item.error))
+
+    def testTypedefRejectsExtraTypeVariable(self):
+        item = self.parseTypedef("%s::'a => bool. s = s", "?s::'a => bool. s = s",
+                                 rep_type="'a => bool")
+        self.assertIn("type variables not among the arguments", str(item.error))
+
+    def testTypedefRejectsExistingNames(self):
+        self.assertIn("type already exists", str(
+            self.parseTypedef("%n::nat. n <= 2", "?n::nat. n <= 2", name="nat").error))
+
     def parseFun(self, type, *props):
         """Parse a def.ind item named f in theory list; return its error as a string."""
         basic.load_theory('list')
