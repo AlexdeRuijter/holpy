@@ -104,5 +104,29 @@
   "real.real_le_total": {
     "source": "hol_light",
     "name": ""
+  },
+  "real.real_le_ladd_imp": {
+    "source": "hol_light",
+    "name": ""
+  },
+  "real.real_le_mul": {
+    "source": "hol_light",
+    "name": ""
+  },
+  "real.real_of_nat_le": {
+    "source": "hol_light",
+    "name": ""
+  },
+  "real.real_of_nat_lt": {
+    "source": "hol_light",
+    "name": ""
+  },
+  "real.real_of_nat_add": {
+    "source": "hol_light",
+    "name": ""
+  },
+  "real.real_of_nat_mul": {
+    "source": "hol_light",
+    "name": ""
   }
 }
