@@ -56,9 +56,18 @@ Supported syntax
 ``for x in nat:`` block         fresh ``x`` (also ``bool``, ``type(v)``, ``range(n)``):
                                 adds ``∀x. (last claim)``; ``range(n)`` assumes ``x < n``
                                 inside and gives ``∀x. x < n ⟶ (last claim)``
-``assert P, by(auto)``          HolPy's elementary solvers: propositional ``auto.solve`` with
-                                the facts in scope, then ``nat_norm`` for nat equalities;
-                                macros are expanded to kernel steps, not trusted
+``assert P, by(auto)``          the non-oracle solvers in turn: ``simp``, propositional
+                                ``auto.solve`` with the facts in scope, ``ring``,
+                                ``linarith``, beta, structure instances; the step that
+                                closed the claim is recorded as auto-generated
+``assert P, by(linarith, h)``   linear arithmetic on ``nat`` and ``real`` from the cited
+                                facts (``real_linarith``/``nat_linarith``, no oracle), with
+                                case splits for ``max``, ``min``, ``abs`` and nat subtraction
+``assert a == b, by(ring)``     commutative (semi)ring identities
+``match m:`` / ``case Suc(k):`` induction on a datatype: one ``case`` per constructor, the
+                                induction hypothesis is a call of the theorem itself
+                                (``ih = thm(k)``); ``decreasing(measure)`` gives strong
+                                induction; ``by(induct(x))`` is the explicit form
 ``(a == b) == (c == d)``        an iff between equations needs the brackets: unbracketed,
                                 ``a == b == c`` is a chain (a justification, not a term)
 ``f(x)``, ``lambda y: ..``      function application; ``(lambda y: f(g(y)))(x)`` is a beta
@@ -116,11 +125,12 @@ loading it), refusing to write theorems with gaps as proved unless ``allow_unpro
 (they become statements without proof). ``recheck_theory(name)`` loads a saved theory and
 has the kernel check every proof in it.
 
-Not supported yet: three-way ``elif``, inequality solving in ``by(auto)``,
-rewriting with conditional lemmas, oracle steps. Errors are reported as ``file:line``.
+Not supported yet: three-way ``elif``, rewriting a fact in scope with a lemma (``by(L.lemma, h)``
+rewrites the claim only), rewriting with conditional lemmas. Errors are reported as ``file:line``.
 
-Oracles are never used silently: ``by(z3)`` is reserved for a future named oracle
-step and currently raises a :class:`PyProofError`.
+Oracles are never used silently: an oracle name such as ``by(z3)`` raises a
+:class:`PyProofError` unless a resolver was registered for it with ``oracle=True``, and a
+registered oracle step is listed in ``CompiledTheorem.oracles`` and in the report.
 """
 
 from __future__ import annotations
@@ -143,10 +153,11 @@ from holpy.pyproof.report import ItemReport, ModuleReport, report
 from holpy.pyproof import functions  # noqa: F401  (registers the function-equality introduction)
 from holpy.pyproof.check import check_module
 from holpy.pyproof.resolvers import _resolve_auto  # noqa: F401  (registers by(auto))
+from holpy.pyproof.mp_arith_resolver import _resolve_mp_arith  # noqa: F401  (registers by(mp_arith))
 from holpy.pyproof.structures import Structure, hol_type
 from holpy.pyproof.tyvars import equal_up_to_tyvars, rename_tyvars
 from holpy.pyproof.syntax import (L, auto, Fn, Pred, by, choose, given, implies, inv,
-                                        decreasing, eventually, induct, limit, lemmas, linarith, ring, show, simp, sorry)
+                                        decreasing, eventually, induct, limit, lemmas, linarith, mp_arith, ring, show, simp, sorry)
 from holpy.pyproof.syntax import axiom
 
 # type names usable as type arguments at class level: ``class NatLe(TotalOrder[nat])``
@@ -155,7 +166,7 @@ real = hol_type("real")
 
 __all__ = [
     "DOMAINS", "RESOLVERS", "SIDE_LEMMAS", "SORTS", "TRANS", "CompiledTheorem", "Domain", "Fn", "Gap", "L",
-    "LazyTheorem", "Pred", "PyProofError", "Resolver", "Sort", "SortInst", "auto", "decreasing", "induct", "linarith", "ring", "simp", "by",
+    "LazyTheorem", "Pred", "PyProofError", "Resolver", "Sort", "SortInst", "auto", "decreasing", "induct", "linarith", "mp_arith", "ring", "simp", "by",
     "choose", "eventually", "limit", "register_eventually", "register_limit", "register_sup", "register_inf", "closure", "sort_function", "register_aggregate", "register_unary", "register_unit", "compile_function", "compile_source", "equal_up_to_tyvars", "given", "implies", "inv",
     "lemmas", "register_domain", "register_resolver", "register_side_condition", "register_transitivity",
     "rename_tyvars", "report", "definition", "LazyDefinition", "compile_module",

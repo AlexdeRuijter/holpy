@@ -246,6 +246,10 @@ class ProofTerm:
         ``rpt`` is a :class:`holpy.kernel.report.ProofReport` that receives
         step counts and gaps. The method mutates the ``checked`` flags of the
         nodes it visits and returns ``None``.
+
+        A node is counted once, but every macro expansion builds new nodes,
+        so a lemma used in ten expansions is ten ``theorem`` steps. The
+        report's ``distinct`` set holds each (rule, sequent) once.
         """
         def rec(pt: ProofTerm):
             if pt.checked:
@@ -264,12 +268,15 @@ class ProofTerm:
                 pass
             elif pt.rule == 'theorem':
                 rpt.apply_theorem(pt.args)
+                rpt.count_distinct(pt.rule, pt.th)
             elif pt.rule in primitive_deriv:
                 rpt.apply_primitive_deriv()
+                rpt.count_distinct(pt.rule, pt.th)
             else:
                 macro = theory.get_macro(pt.rule)
                 if macro.level is not None and macro.level <= check_level:
                     rpt.eval_macro(pt.rule)
+                    rpt.count_distinct(pt.rule, pt.th)
                 else:
                     expand_pt = macro.get_proof_term(pt.args, pt.prevs)
                     rpt.expand_macro(pt.rule)

@@ -1,6 +1,7 @@
 """Small structural macros that replace long chains of primitive steps.
 
 * ``exI_list`` -- ``∃x1 ... xn. P x1 ... xn`` from ``P w1 ... wn``.
+* ``forall_elim_list`` -- ``P t1 ... tn`` from ``∀x1 ... xn. P x1 ... xn``.
 * ``conj_intro`` -- ``A1 ∧ ... ∧ An`` (right-nested) from ``A1 ... An``.
 * ``conj_elim`` -- ``Ai`` from ``A1 ∧ ... ∧ An``.
 * ``contr`` -- any ``C`` from ``A`` and ``¬A``.
@@ -15,7 +16,7 @@ the JSON proof format.
 
 from __future__ import annotations
 
-__all__ = ["StructuralException", "ExIListMacro", "conj_list",
+__all__ = ["StructuralException", "ExIListMacro", "ForallElimListMacro", "conj_list",
            "ConjIntroMacro", "ConjElimMacro", "ContrMacro",
            "cases_leaves", "CasesMacro"]
 
@@ -71,6 +72,34 @@ class ExIListMacro(Macro):
             inst = ProofTerm.theorem("exI").subst_type(a=w.get_type()).substitution(P=t.arg, a=w)
             pt = _beta(inst).implies_elim(pt)
         return pt
+
+
+@register_macro("forall_elim_list")
+class ForallElimListMacro(Macro):
+    """``forall_elim_list [t1, ..., tn]``: prove ``P t1 ... tn`` from
+    ``∀x1 ... xn. P x1 ... xn``, one stored line in place of ``n``.
+
+    As with ``forall_elim_gen``, the result is beta-normalised when an
+    instance creates a redex, for example a predicate instantiated by a
+    lambda term.
+    """
+
+    def __init__(self) -> None:
+        self.level = 1
+        self.sig = List[Term]
+        self.limit = None
+
+    def get_proof_term(self, args, pts) -> ProofTerm:
+        if len(pts) != 1:
+            raise StructuralException("forall_elim_list: expects one fact")
+        if not args:
+            raise StructuralException("forall_elim_list: expects at least one term")
+        pt = pts[0]
+        for t in args:
+            if not pt.prop.is_forall():
+                raise StructuralException("forall_elim_list: too many terms for %s" % pts[0].prop)
+            pt = pt.forall_elim(t)
+        return _beta(pt)
 
 
 def conj_list(t: Term, n: int) -> List[Term]:

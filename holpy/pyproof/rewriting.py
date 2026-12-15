@@ -11,10 +11,12 @@ from __future__ import annotations
 
 import ast
 from collections.abc import Iterator
+from typing import Any
 
 from holpy.kernel.proofterm import ProofTerm
-from holpy.kernel.term import Inst, Term
-from holpy.logic import conv, matcher
+from holpy.kernel.term import Inst, SVar, Term
+from holpy.kernel import theory
+from holpy.logic import conv, logic, matcher
 from holpy.pyproof.discharge import DEPTH
 from holpy.pyproof.errors import PyProofError
 from holpy.pyproof.registries import RESOLVERS
@@ -29,6 +31,42 @@ def subterms(t: Term) -> Iterator[Term]:
         yield from subterms(t.arg)
 
 
+def numeral_defs(T: Any) -> dict[Term, str]:
+    """Library theorems ``n = t`` stating what a numeral ``n`` of type ``T`` is (such as
+    ``ereal_one_def: 1 = ereal_real 0``), by numeral."""
+    key = (id(theory.thy), str(T), len(theory.thy.get_data("theorems")))
+    if key not in _NUMERAL_DEFS:
+        found: dict[Term, str] = {}
+        for name, th in theory.thy.get_data("theorems").items():
+            p = th.prop
+            if (name.endswith("_def") and p.is_equals() and p.arg1.is_number()
+                    and p.arg1.get_type() == T and not p.arg.is_number()):
+                found.setdefault(p.arg1, name)
+        _NUMERAL_DEFS[key] = found
+    return _NUMERAL_DEFS[key]
+
+
+_NUMERAL_DEFS: dict[Any, dict[Term, str]] = {}
+
+
+def numeral_hint(*terms: Term) -> str:
+    """A note naming the definition of each numeral in ``terms`` that has one: lemma
+    patterns match the defined form, not the numeral."""
+    notes = []
+    for t in terms:
+        for sub in subterms(t):
+            if sub.is_number() and not sub.get_type().is_tvar():
+                name = numeral_defs(sub.get_type()).get(sub)
+                note = f"`{sub}` (of type {sub.get_type()}) is defined by {name}"
+                if name is not None and note not in notes:
+                    notes.append(note)
+    if not notes:
+        return ""
+    return ("\n  numerals: " + "; ".join(notes) + ". Lemma patterns match the defined form, "
+            "not the numeral: unfold it first, e.g. by(L." + notes[0].split(" by ")[1]
+            + ", ...)")
+
+
 class _Rewriting:
     """Mixin for the compiler."""
 
@@ -40,16 +78,33 @@ class _Rewriting:
             kw = {k.arg: self.term(k.value) for k in e.keywords if k.arg}  # type: ignore[attr-defined]
             if kw:
                 pt = pt.substitution(Inst(**kw))
-            for a in e.args:
-                if not pt.prop.is_forall():
+            params = self.theorem_params(name, pt)
+            for i, a in enumerate(e.args):
+                if pt.prop.is_forall():
+                    pt = pt.forall_elim(self.term(a))  # type: ignore[attr-defined]
+                elif params is not None and i < len(params) and params[i].name in {
+                        v.name for v in pt.prop.get_svars()}:
+                    pt = pt.substitution(Inst(**{params[i].name: self.term(a)}))  # type: ignore[attr-defined]
+                else:
                     raise PyProofError(f"{where}\n  {name} has no more ∀ binders for "
                                        f"`{ast.unparse(a)}`: {pt.prop}")
-                pt = pt.forall_elim(self.term(a))  # type: ignore[attr-defined]
             return ast.unparse(e), beta_pt(pt)
         if isinstance(e, ast.Name) and e.id in self.names:  # type: ignore[attr-defined]
             return e.id, self.names[e.id]  # type: ignore[attr-defined]
         name = self.lemma(st, e, where)  # type: ignore[attr-defined]
         return name, self.theorem_pt(name)  # type: ignore[attr-defined]
+
+    def theorem_params(self, name: str, pt: ProofTerm) -> list[SVar] | None:
+        """The schematic variables that positional arguments of ``name(a, b)`` fill, in
+        order: a cited module theorem's parameters, else the statement's variables in order
+        of appearance (positional arguments of a ``∀`` statement fill its binders instead)."""
+        if pt.prop.is_forall():
+            return None
+        ct = self.cited.get(name)  # type: ignore[attr-defined]
+        params = getattr(ct, "params", None)
+        if params:
+            return [SVar(v.name, v.T) for v in params]
+        return list(pt.prop.get_svars())
 
     def is_equation(self, st: ast.stmt, e: ast.expr, where: str) -> bool:
         """Does the reason's conclusion (under ``∀`` and conditions) state an equation?"""
@@ -70,6 +125,8 @@ class _Rewriting:
         if not rule.concl.is_equals():
             return
         side = rule.concl.arg if backward else rule.concl.arg1
+        if backward and (side.is_svar() or side.is_var() or side.is_number()):
+            return  # `t = x` or `t = 1` backwards would rewrite every x (every 1) to t
         seen: set[Term] = set()
         for sub in subterms(term):
             if sub.is_abs() or sub in seen:
@@ -148,17 +205,62 @@ class _Rewriting:
             if pick is None:
                 raise PyProofError(f"{where}\n  {label}: {name} does not rewrite "
                                    f"{link.rhs} in either direction (conditions that cannot be "
-                                   "discharged count as not applying)")
+                                   "discharged count as not applying)"
+                                   + numeral_hint(link.rhs))
             link = link.transitive(pick)
         if rhs is not None and link.rhs != rhs:
             raise PyProofError(f"{where}\n  {label}: rewriting {lhs} with "
-                               f"{', '.join(n for n, _ in eqs)} gives {link.rhs}, not {rhs}")
+                               f"{', '.join(n for n, _ in eqs)} gives {link.rhs}, not {rhs}"
+                               + numeral_hint(link.rhs, rhs))
         return link
+
+    def from_false(self, claim: Term, facts: list[ProofTerm]) -> ProofTerm | None:
+        """``claim`` from a fact ``False`` among ``facts`` (ex falso), else None."""
+        for f in facts:
+            if f.prop.is_const("false"):
+                return f if claim.is_const("false") else \
+                    logic.apply_theorem("falseE", f, concl=claim)
+        return None
+
+    def rewrite_facts(self, claim: Term, cited: list[ProofTerm],
+                      eqs: list[tuple[str, ProofTerm]]) -> ProofTerm | None:
+        """``claim`` from a cited fact rewritten with the equations: the rewritten fact is
+        the claim, or it is ``False`` and the claim follows from it. None if neither."""
+        for f in cited:
+            try:
+                link = self.rewrite_with(f.prop, None, eqs, "", "")
+            except PyProofError:
+                continue
+            new = beta_pt(link.equal_elim(f))
+            if new.prop == claim:
+                return new
+            got = self.from_false(claim, [new])
+            if got is not None:
+                return got
+        return None
 
     def close_rewritten(self, st: ast.Assert, claim: Term, facts: list[ProofTerm],
                         eq_args: list[ast.expr], rest: list[ast.expr], where: str
                         ) -> ProofTerm:
-        """``by(eq1, ..., r)``: rewrite the claim with the equations, close with ``r``."""
+        """``by(eq1, ..., r)``: rewrite the claim with the equations, close with ``r``.
+
+        If that fails, the equations rewrite each cited fact instead; a fact that becomes the
+        claim, or ``False``, closes the step."""
+        try:
+            return self._close_rewritten(st, claim, facts, eq_args, rest, where)
+        except PyProofError:
+            cited = [self.names[a.id] for a in rest  # type: ignore[attr-defined]
+                     if isinstance(a, ast.Name) and a.id in self.names]  # type: ignore[attr-defined]
+            if cited and len(cited) == len(rest):
+                eqs = [self.reason_pt(st, e, where) for e in eq_args]
+                got = self.rewrite_facts(claim, cited, eqs)
+                if got is not None:
+                    return got
+            raise
+
+    def _close_rewritten(self, st: ast.Assert, claim: Term, facts: list[ProofTerm],
+                         eq_args: list[ast.expr], rest: list[ast.expr], where: str
+                         ) -> ProofTerm:
         eqs = [self.reason_pt(st, e, where) for e in eq_args]
         link = self.rewrite_with(claim, None, eqs, where, "rewriting the claim")
         new = link.prop.arg

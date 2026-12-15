@@ -248,7 +248,7 @@ class PrimitiveTest(unittest.TestCase):
             checked += 1
         self.assertGreater(checked, 0)
         self.assertEqual(set(failed), _NAT_FULL_EXPANSION_FAILURES)
-        self.assertEqual(checked + len(failed), 218)
+        self.assertEqual(checked + len(failed), 225)
 
     def test_z3_line_survives_and_is_reported(self) -> None:
         names = {"not_all"}

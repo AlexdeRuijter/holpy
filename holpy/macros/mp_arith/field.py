@@ -241,15 +241,113 @@ def refute(pts: List[ProofTerm]) -> ProofTerm:
         raise NoFieldProof("no linear refutation after clearing the denominators (%s)" % e) from None
 
 
-def prove(goal: Term, pts: List[ProofTerm]) -> ProofTerm:
-    """``goal`` (a real comparison or equation) from the facts, by :func:`refute`."""
+def _factors(t: Term) -> List[Term]:
+    return _factors(t.arg1) + _factors(t.arg) if t.is_times() else [t]
+
+
+def products(props: List[Term]) -> List[Term]:
+    """The products with at least two factors that are not numerals, outermost only."""
+    out: List[Term] = []
+
+    def visit(t: Term) -> None:
+        if t.is_times() and t.get_type() == RealType:
+            if sum(1 for f in _factors(t) if not L.is_num(f)) >= 2:
+                if t not in out:
+                    out.append(t)
+                return
+        if t.is_comb():
+            visit(t.fun)
+            visit(t.arg)
+
+    for p in props:
+        visit(p)
+    return out
+
+
+def _scale_nonneg(pt: ProofTerm, m: Term, nonneg: ProofTerm, pos: Optional[ProofTerm]) -> ProofTerm:
+    """The plain literal ``a op b`` multiplied by ``m`` with ``0 ≤ m`` (and ``0 < m`` if known)."""
+    p = pt.prop
+    a, b = p.args
+    if p.is_equals():
+        return refl((m * a).fun).combination(pt)  # m * a = m * b
+    zero = Real(0)
+    if p.is_less() and pos is not None:
+        diff = ProofTerm("real_linarith", args=zero < b - a, prevs=[pt])
+        return apply_theorem("real_lt_mul", pos, diff)  # 0 < m * (b - a)
+    diff = ProofTerm("real_linarith", args=zero <= b - a, prevs=[pt])
+    return apply_theorem("real_le_mul", nonneg, diff)  # 0 ≤ m * (b - a)
+
+
+def refute_products(pts: List[ProofTerm]) -> ProofTerm:
+    """A proof of ``false`` from real literals with products of two terms.
+
+    Linear arithmetic reads ``c * x`` with neither factor a numeral as one unknown, so it
+    cannot use ``x ≤ y`` to compare ``c * x`` with ``c * y``.  Here every factor ``c`` of
+    such a product that is nonnegative by the linear facts multiplies every literal
+    (``real_le_mul``; ``real_lt_mul`` where ``0 < c`` is known; a cast ``of_nat n`` is
+    nonnegative by ``real_pos``), equations are multiplied by the other factors too, both
+    sides of everything
+    are written as sums of products in one fixed order, and linear arithmetic is run again.
+
+    Raises
+    ------
+    NoFieldProof
+        No such product occurs, no factor has a known sign, or the multiplied facts still
+        have no linear refutation.
+    """
+    facts = [f for f in (_plain(_cast_push(pt)) for pt in pts) if f is not None]
+    prods = products([f.prop for f in facts])
+    if not prods:
+        raise NoFieldProof("no product of two terms that are not numerals")
+    zero = Real(0)
+    cands: List[Term] = []
+    for t in prods:
+        for f in _factors(t):
+            if not L.is_num(f) and f not in cands:
+                cands.append(f)
+    # a cast from nat is nonnegative whatever the facts say
+    facts = facts + [ProofTerm.theorem("real_pos").substitution(n=m.arg)
+                     for m in cands if m.is_comb("of_nat", 1)]
+    mult: Dict[Term, Tuple[ProofTerm, Optional[ProofTerm]]] = {}
+    for m in cands:
+        try:
+            nonneg = ProofTerm("real_linarith", args=zero <= m, prevs=facts)
+        except Exception:
+            continue
+        try:
+            pos: Optional[ProofTerm] = ProofTerm("real_linarith", args=zero < m, prevs=facts)
+        except Exception:
+            pos = None
+        mult[m] = (nonneg, pos)
+    # an equation may be multiplied by any factor, an inequality only by a signed one
+    scaled = [refl((m * f.prop.lhs).fun).combination(f)
+              for f in facts if f.prop.is_equals() for m in cands if m not in mult]
+    if not mult and not scaled:
+        raise NoFieldProof("none of the factors %s is known to be nonnegative"
+                           % ", ".join(str(m) for m in cands))
+    scaled += [_scale_nonneg(f, m, nn, ps) for f in facts for m, (nn, ps) in mult.items()]
+    poly = _Poly()
+    final = [poly.fact(f) for f in facts + scaled]
+    try:
+        return L.prove_false(final)
+    except L.LinarithException as e:
+        unsigned = [str(m) for m in cands if m not in mult]
+        why = "; the sign of %s is not known" % ", ".join(unsigned) if unsigned else ""
+        raise NoFieldProof("no linear refutation after multiplying by %s%s (%s)"
+                           % (", ".join(str(m) for m in mult) or "nothing", why, e)) from None
+
+
+def prove(goal: Term, pts: List[ProofTerm], how=None) -> ProofTerm:
+    """``goal`` (a real comparison or equation) from the facts, by :func:`refute`
+    (or by ``how``, for instance :func:`refute_products`)."""
+    refute_ = how or refute
     if goal.is_equals():
         a, b = goal.args
-        le1, le2 = prove(a <= b, pts), prove(b <= a, pts)
+        le1, le2 = prove(a <= b, pts, how), prove(b <= a, pts, how)
         return ProofTerm("real_linarith", args=goal, prevs=[le1, le2])
     neg = Not(goal)
-    false_pt = refute(list(pts) + [ProofTerm.assume(neg)])
+    false_pt = refute_(list(pts) + [ProofTerm.assume(neg)])
     return apply_theorem("contradiction", apply_theorem("falseE", false_pt, concl=goal).implies_intr(neg))
 
 
-__all__ = ["NoFieldProof", "quotients", "refute", "prove"]
+__all__ = ["NoFieldProof", "products", "quotients", "refute", "refute_products", "prove"]

@@ -49,6 +49,7 @@ choose = _stub("choose")
 auto = _stub("auto")  # `by(auto)`: the elementary solvers; a name only for editors/linters
 linarith = _stub("linarith")  # `by(linarith, facts...)`: linear arithmetic on nat or real
 ring = _stub("ring")  # `by(ring)`: equations of nat or real by normalisation
+mp_arith = _stub("mp_arith")  # `by(mp_arith, facts...)`: case split on constructors + real arithmetic
 simp = _stub("simp")  # `by(simp)`: the registered unfolding equivalences
 
 inv = _stub("inv")  # `by(inv(xs))`: the invariant facts of a sorted value

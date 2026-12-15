@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""Write kernel-checked proofs for a few library theorems that had none.
+"""Write kernel-checked proofs for a few library theorems that had none, and add new ones.
 
 ``mp_arith`` and ``real_linarith`` cite these theorems of ``logic`` and ``real``.  They
 were stored without a proof, with a ``sorry``, or with a ``z3`` step.  This script proves
@@ -17,6 +17,9 @@ Usage, from the repository root::
     python scripts/prove_library_gaps.py [--check]
 
 ``--check`` builds and checks every proof but leaves the files untouched.
+
+Theorems listed in ``NEW`` are not in the library yet. The script inserts each after the
+theorem it names, then proves it like the others, so a later theorem may cite it.
 """
 
 from __future__ import annotations
@@ -26,7 +29,7 @@ import copy
 import json
 import sys
 from pathlib import Path
-from typing import Callable, Dict
+from typing import Callable, Dict, List, Tuple
 
 _REPO_ROOT = Path(__file__).resolve().parents[1]
 if str(_REPO_ROOT) not in sys.path:
@@ -38,7 +41,8 @@ from holpy.kernel.proofterm import ProofTerm  # noqa: E402
 from holpy.kernel.report import ProofReport  # noqa: E402
 from holpy.kernel.term import Not, Term, false  # noqa: E402
 from holpy.logic import basic, context  # noqa: E402
-from holpy.logic.conv import rewr_conv, top_conv  # noqa: E402
+from holpy.logic.conv import arg_conv, beta_norm_conv, rewr_conv, then_conv, top_conv, \
+    top_sweep_conv  # noqa: E402
 from holpy.logic.logic import apply_theorem  # noqa: E402
 from holpy.server import items, server  # noqa: E402
 from holpy.syntax import parser, printer  # noqa: E402
@@ -86,6 +90,36 @@ def _inst(**kw: Term):
     from holpy.kernel.term import Inst
 
     return Inst(**kw)
+
+
+# The proofs of NEW theorems cite library theorems only through macros (apply_theorem_for,
+# rewrite_goal, rewrite_fact), never through a bare ``theorem`` line: such a line states a
+# schematic theorem, and holpy.proofs.levels cannot re-parse that statement once it fills in
+# the ``th`` of every line.
+
+
+def rewrite_fact(name: str, pt: ProofTerm) -> ProofTerm:
+    """``pt`` rewritten with the equation ``name`` (stored as one ``rewrite_fact`` line)."""
+    return ProofTerm("rewrite_fact", name, [pt])
+
+
+def by_rewrite_goal(goal: Term, names: list, close: Callable[[Term], ProofTerm] = None) -> ProofTerm:
+    """``goal``, rewritten with each equation of ``names`` in turn.
+
+    The goal that is left is proved by ``close``; it may be omitted when the last rewrite
+    leaves a reflexive equation, which ``rewrite_goal`` closes itself.
+    """
+    goals = [goal]
+    for name in names:
+        cv = then_conv(top_sweep_conv(rewr_conv(name)), beta_norm_conv())
+        goals.append(cv.eval(goals[-1]).prop.rhs)
+    last = goals[-1]
+    reflexive = last.is_equals() and last.lhs == last.rhs
+    prevs = [] if reflexive else [close(last)]
+    for name, g in zip(reversed(names), reversed(goals[:-1])):
+        pt = ProofTerm("rewrite_goal", (name, g), prevs)
+        prevs = [pt]
+    return prevs[0]
 
 
 def by_rewriting(goal: Term, cvs: list, prove) -> ProofTerm:
@@ -210,6 +244,23 @@ def real_le_max() -> ProofTerm:
         return by_rewriting(goal, _unfold("max", c), lambda g: iff(
             zx, D, lambda h: apply_theorem("disjI1", h, concl=D),
             lambda h: disj_elim(h, zx, lambda a: a, lambda b: _trans(b, _yx_of_not_xy(c)))))
+
+    return cases(xy, goal, pos, neg)
+
+
+def real_le_min() -> ProofTerm:
+    goal, xy = T("z ≤ min x y ⟷ z ≤ x ∧ z ≤ y"), T("x ≤ y")
+    zx, zy, C = T("z ≤ x"), T("z ≤ y"), T("z ≤ x ∧ z ≤ y")
+
+    def pos(c):  # min x y = x
+        return by_rewriting(goal, _unfold("min", c), lambda g: iff(
+            zx, C, lambda h: apply_theorem("conjI", h, _trans(h, c)),
+            lambda h: apply_theorem("conjD1", h)))
+
+    def neg(c):  # min x y = y
+        return by_rewriting(goal, _unfold("min", c), lambda g: iff(
+            zy, C, lambda h: apply_theorem("conjI", _trans(h, _yx_of_not_xy(c)), h),
+            lambda h: apply_theorem("conjD2", h)))
 
     return cases(xy, goal, pos, neg)
 
@@ -429,6 +480,166 @@ def real_poly_neg2() -> ProofTerm:
     return by_rewriting(T("x - y = x + -1 * y"), cvs, lambda g: ProofTerm.reflexive(g.lhs))
 
 
+# --- set ---------------------------------------------------------------------------
+# Membership in ``image f {x. P x}``, the term a set of values ``f x`` with ``P x`` denotes.
+
+
+def in_image_collect() -> ProofTerm:
+    mem, ex = T("y ∈ image f {x. P x}"), T("∃x. P x ∧ y = f x")
+
+    def fwd(h):
+        return rewrite_fact("conj_comm", rewrite_fact("member_collect", rewrite_fact("in_image", h)))
+
+    def bwd(h):
+        return by_rewrite_goal(mem, ["in_image", "member_collect"],
+                               lambda g: rewrite_fact("conj_comm", h))
+
+    return iff(mem, ex, fwd, bwd)
+
+
+def image_collectI() -> ProofTerm:
+    def body(h):
+        ex = apply_theorem("exI", apply_theorem("conjI", h, ProofTerm.reflexive(T("f x"))),
+                           concl=T("∃x1. P x1 ∧ f x = f x1"))
+        return by_rewrite_goal(T("f x ∈ image f {x. P x}"), ["in_image_collect"], lambda g: ex)
+
+    return imp(T("P x"), body)
+
+
+def image_collect_forall() -> ProofTerm:
+    def fwd(h):
+        x, px = T("(x::'a)"), T("P (x::'a)")
+        mem = apply_theorem("image_collectI", ProofTerm.assume(px), concl=T("f x ∈ image f {x. P x}"))
+        return h.forall_elim(T("f x")).implies_elim(mem).implies_intr(px).forall_intr(x)
+
+    def bwd(h):
+        y, x = T("(y::'b)"), T("(x::'a)")
+        mem, c = T("(y::'b) ∈ image f {x. P x}"), T("P x ∧ (y::'b) = f x")
+        ex = rewrite_fact("in_image_collect", ProofTerm.assume(mem))
+        hc = ProofTerm.assume(c)
+        q_fx = h.forall_elim(x).implies_elim(apply_theorem("conjD1", hc))
+        q_y = ProofTerm("rewrite_fact_with_prev_sym", None, [apply_theorem("conjD2", hc), q_fx])
+        q = apply_theorem("exE", ex, q_y.implies_intr(c).forall_intr(x))
+        return q.implies_intr(mem).forall_intr(y)
+
+    return iff(T("∀y. y ∈ image f {x. P x} ⟶ Q y"), T("∀x. P x ⟶ Q (f x)"), fwd, bwd)
+
+
+def finite_induct() -> ProofTerm:
+    # Rule induction for the def.pred item finite, which the loader generates as
+    # finite_rule_induct; the premise finite A of its step case is not needed here.
+    base, step, fin = T("finite1 ∅"), T("∀x. ∀s. finite1 s ⟶ finite1 (insert x s)"), T("finite a")
+
+    def body(h0, h1, h2):
+        A, x, ih_t, fa_t = T("(A::'a set)"), T("(x::'a)"), T("finite1 (A::'a set)"), T("finite (A::'a set)")
+        ih = ProofTerm.assume(ih_t)
+        case = h1.forall_elim(x).forall_elim(A).implies_elim(ih)
+        case = case.implies_intr(ih_t).implies_intr(fa_t).forall_intr(x).forall_intr(A)
+        return apply_theorem("finite_rule_induct", h0, case, h2, inst=_inst(P=T("finite1"), _a1=T("a")))
+
+    return imp(base, lambda h0: imp(step, lambda h1: imp(fin, lambda h2: body(h0, h1, h2))))
+
+
+# --- nat: m + 1 in place of Suc m --------------------------------------------------
+# The datatype and def.ind items state their rules with the constructor Suc; most lemmas
+# use m + 1. These restate the rules with m + 1, through add_1_right: x + 1 = Suc x.
+
+
+def _add1_to_suc(goal: Term, eq: str) -> ProofTerm:
+    """``goal``, an equation that the rewrites add_1_right and then ``eq`` make reflexive."""
+    return by_rewrite_goal(goal, ["add_1_right", eq])
+
+
+def nat_induct_add1() -> ProofTerm:
+    base, step = T("P 0"), T("∀n. P n ⟶ P (n + 1)")
+
+    def body(h0, h1):
+        return apply_theorem("nat_induct", h0, rewrite_fact("add_1_right", h1),
+                             inst=_inst(P=T("P"), x=T("x")))
+
+    return imp(base, lambda h0: imp(step, lambda h1: body(h0, h1)))
+
+
+def Pre_add1() -> ProofTerm:
+    return _add1_to_suc(T("Pre (n + 1) = n"), "Pre_def_2")
+
+
+def nat_plus_add1() -> ProofTerm:
+    return _add1_to_suc(T("(m + 1) + n = (m + n) + 1"), "nat_plus_def_2")
+
+
+def nat_times_add1() -> ProofTerm:
+    return _add1_to_suc(T("(m + 1) * n = n + m * n"), "nat_times_def_2")
+
+
+def nat_power_add1() -> ProofTerm:
+    return _add1_to_suc(T("n ^ (m + 1) = n * n ^ m"), "nat_nat_power_def_2")
+
+
+# --- nat ---------------------------------------------------------------------------
+# Induction on a measure, from the strong induction rule nat_WF.
+
+
+def nat_less_induct() -> ProofTerm:
+    step = T("∀n. (∀m. m < n ⟶ P m) ⟶ P n")
+    return imp(step, lambda h: apply_theorem("nat_WF", h).forall_elim(T("n")))
+
+
+def nat_measure_induct() -> ProofTerm:
+    # Strong induction on k with the motive λk. ∀x. f x = k ⟶ P x.
+    step = T("∀x. (∀y. f y < f x ⟶ P y) ⟶ P x")
+    motive = T("λk. ∀x. f x = k ⟶ P x")
+
+    def body(h):
+        n, x, y = T("(n::nat)"), T("(x::'a)"), T("(y::'a)")
+        ih_t, e_t, lt_t = T("∀m. m < n ⟶ (∀x. f x = m ⟶ P x)"), T("f x = n"), T("f y < f x")
+        ih, e, lt = ProofTerm.assume(ih_t), ProofTerm.assume(e_t), ProofTerm.assume(lt_t)
+        lt_n = lt.on_prop(arg_conv(rewr_conv(e)))
+        p_y = ih.forall_elim(T("f y")).implies_elim(lt_n).forall_elim(y) \
+            .implies_elim(ProofTerm.reflexive(T("f y")))
+        smaller = p_y.implies_intr(lt_t).forall_intr(y)
+        q_n = h.forall_elim(x).implies_elim(smaller).implies_intr(e_t).forall_intr(x)
+        wf = apply_theorem("nat_WF", q_n.implies_intr(ih_t).forall_intr(n), inst=_inst(P=motive))
+        return wf.forall_elim(T("f x")).forall_elim(x).implies_elim(ProofTerm.reflexive(T("f x")))
+
+    return imp(step, body)
+
+
+# --- real: min and max, by linear arithmetic with case splits ------------------------------
+#
+# ``real_linarith`` with the ``if`` of ``min_def`` / ``max_def`` unfolded under each case
+# (the splitting of ``by(linarith)`` in pyproof); every step expands to primitive ones.
+
+
+def _linarith(goal: Term, facts: list = ()) -> ProofTerm:
+    from holpy.pyproof.resolvers import _linarith_split
+    return _linarith_split("real_linarith", goal, list(facts))
+
+
+def real_min_comm() -> ProofTerm:
+    return _linarith(T("min x y = min y x"))
+
+
+def real_max_comm() -> ProofTerm:
+    return _linarith(T("max x y = max y x"))
+
+
+def real_min_assoc() -> ProofTerm:
+    return _linarith(T("min (min x y) z = min x (min y z)"))
+
+
+def real_max_assoc() -> ProofTerm:
+    return _linarith(T("max (max x y) z = max x (max y z)"))
+
+
+def real_max_le() -> ProofTerm:
+    xz, yz, C = T("x ≤ z"), T("y ≤ z"), T("x ≤ z ∧ y ≤ z")
+    return iff(T("max x y ≤ z"), C,
+               lambda h: apply_theorem("conjI", _linarith(xz, [h]), _linarith(yz, [h])),
+               lambda h: _linarith(T("max x y ≤ z"), [apply_theorem("conjD1", h),
+                                                      apply_theorem("conjD2", h)]))
+
+
 TARGETS: Dict[str, Dict[str, Callable[[], ProofTerm]]] = {
     "logic": {
         "de_morgan_thm1": de_morgan_thm1,
@@ -451,12 +662,96 @@ TARGETS: Dict[str, Dict[str, Callable[[], ProofTerm]]] = {
         "real_lte_add2": real_lte_add2,
         "real_not_leq": real_not_leq,
         "real_le_max": real_le_max,
+        "real_le_min": real_le_min,
         "real_min_le": real_min_le,
         "real_max_eq_left": real_max_eq_left,
         "real_greater_min": real_greater_min,
         "real_less_max": real_less_max,
+        "real_min_comm": real_min_comm,
+        "real_max_comm": real_max_comm,
+        "real_min_assoc": real_min_assoc,
+        "real_max_assoc": real_max_assoc,
+        "real_max_le": real_max_le,
+    },
+    "nat": {
+        "nat_induct_add1": nat_induct_add1,
+        "Pre_add1": Pre_add1,
+        "nat_plus_add1": nat_plus_add1,
+        "nat_times_add1": nat_times_add1,
+        "nat_power_add1": nat_power_add1,
+        "nat_less_induct": nat_less_induct,
+        "nat_measure_induct": nat_measure_induct,
+    },
+    "set": {
+        "finite_induct": finite_induct,
+        "in_image_collect": in_image_collect,
+        "image_collectI": image_collectI,
+        "image_collect_forall": image_collect_forall,
     },
 }
+
+# Theorems the library does not have yet: (theory, theorem it follows, item without proof).
+NEW: List[Tuple[str, str, dict]] = [
+    ("real", "min_pos", {
+        "name": "real_min_comm", "ty": "thm", "vars": {"x": "real", "y": "real"},
+        "prop": "min x y = min y x"}),
+    ("real", "real_min_comm", {
+        "name": "real_max_comm", "ty": "thm", "vars": {"x": "real", "y": "real"},
+        "prop": "max x y = max y x"}),
+    ("real", "real_max_comm", {
+        "name": "real_min_assoc", "ty": "thm", "vars": {"x": "real", "y": "real", "z": "real"},
+        "prop": "min (min x y) z = min x (min y z)"}),
+    ("real", "real_min_assoc", {
+        "name": "real_max_assoc", "ty": "thm", "vars": {"x": "real", "y": "real", "z": "real"},
+        "prop": "max (max x y) z = max x (max y z)"}),
+    ("real", "real_max_assoc", {
+        "name": "real_max_le", "ty": "thm", "vars": {"x": "real", "y": "real", "z": "real"},
+        "prop": "max x y ≤ z ⟷ x ≤ z ∧ y ≤ z"}),
+    ("nat", "add_1_right", {
+        "name": "nat_induct_add1", "ty": "thm",
+        "vars": {"P": "nat ⇒ bool", "x": "nat"},
+        "prop": "P 0 ⟶ (∀n. P n ⟶ P (n + 1)) ⟶ P x"}),
+    ("nat", "nat_induct_add1", {
+        "name": "Pre_add1", "ty": "thm", "vars": {"n": "nat"},
+        "prop": "Pre (n + 1) = n"}),
+    ("nat", "Pre_add1", {
+        "name": "nat_plus_add1", "ty": "thm", "vars": {"m": "nat", "n": "nat"},
+        "prop": "m + 1 + n = m + n + 1"}),
+    ("nat", "nat_plus_add1", {
+        "name": "nat_times_add1", "ty": "thm", "vars": {"m": "nat", "n": "nat"},
+        "prop": "(m + 1) * n = n + m * n"}),
+    ("nat", "nat_times_add1", {
+        "name": "nat_power_add1", "ty": "thm", "vars": {"m": "nat", "n": "nat"},
+        "prop": "n ^ (m + 1) = n * n ^ m"}),
+    ("nat", "nat_WF", {
+        "name": "nat_less_induct", "ty": "thm",
+        "vars": {"P": "nat ⇒ bool", "n": "nat"},
+        "prop": "(∀n. (∀m. m < n ⟶ P m) ⟶ P n) ⟶ P n"}),
+    ("nat", "nat_less_induct", {
+        "name": "nat_measure_induct", "ty": "thm",
+        "vars": {"f": "'a ⇒ nat", "P": "'a ⇒ bool", "x": "'a"},
+        "prop": "(∀x. (∀y. f y < f x ⟶ P y) ⟶ P x) ⟶ P x"}),
+    ("set", "in_image", {
+        "name": "in_image_collect", "ty": "thm",
+        "vars": {"f": "'a ⇒ 'b", "P": "'a ⇒ bool", "y": "'b"},
+        "prop": "y ∈ image f {x. P x} ⟷ (∃x. P x ∧ y = f x)"}),
+    ("set", "in_image_collect", {
+        "name": "image_collectI", "ty": "thm",
+        "vars": {"f": "'a ⇒ 'b", "P": "'a ⇒ bool", "x": "'a"},
+        "prop": "P x ⟶ f x ∈ image f {x. P x}"}),
+    ("set", "image_collectI", {
+        "name": "image_collect_forall", "ty": "thm",
+        "vars": {"f": "'a ⇒ 'b", "P": "'a ⇒ bool", "Q": "'b ⇒ bool"},
+        "prop": "(∀y. y ∈ image f {x. P x} ⟶ Q y) ⟷ (∀x. P x ⟶ Q (f x))"}),
+]
+
+
+def insert_new(thy_name: str, content: list) -> None:
+    """Insert the ``NEW`` theorems of a theory that ``content`` does not have yet."""
+    for thy, after, item in NEW:
+        names = [raw.get("name") for raw in content]
+        if thy == thy_name and item["name"] not in names:
+            content.insert(names.index(after) + 1, dict(item))
 
 
 def export_lines(pt: ProofTerm) -> list:
@@ -480,6 +775,7 @@ def process(thy_name: str, write: bool) -> int:
     """Prove the targets of one theory file; return the number of proofs stored."""
     path = Path(library_dir()) / (thy_name + ".json")
     data = json.loads(path.read_text(encoding="utf-8"))
+    insert_new(thy_name, data["content"])
     depend = basic.get_import_order(data["imports"])
     if thy_name == "real":
         basic.load_theory_cache("real")  # registers the real macros before the replay

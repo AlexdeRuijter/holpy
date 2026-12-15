@@ -1,5 +1,5 @@
 import unittest
-from holpy.logic import basic
+from holpy.logic import basic, context
 from holpy.kernel.term import Inst, TyInst
 from holpy.kernel.type import TVar, NatType, BoolType
 from holpy.syntax import printer, parser
@@ -51,6 +51,53 @@ class InstTyinstRoundtripTest(unittest.TestCase):
         inst_part = args_str[start:end+1]
         parsed_inst = parser.parse_inst(inst_part)
         self.assertEqual(str(inst.tyinst), str(parsed_inst.tyinst))
+
+    def test_roundtrip_var_inst(self):
+        # Instances of ordinary variables print as `x := t` and parse back
+        # (the printer used to drop them, so a stored `substitution` step
+        # failed its re-check).
+        from holpy.kernel.term import Const, Var
+        inst = Inst({'x': Const('true', BoolType)})
+        inst.tyinst = TyInst({'a': NatType})
+        inst.var_inst = {'y': Var('z', BoolType), 'b': Const('false', BoolType)}
+        with global_setting(unicode=False):
+            s = str(printer.print_str_args('substitution', inst, None))
+        self.assertEqual(s, "{'a: nat, x: true, b := false, y := z}")
+        context.set_context('logic', vars={'z': 'bool'})
+        parsed = parser.parse_inst(s)
+        self.assertEqual(dict(inst.items()), dict(parsed.items()))
+        self.assertEqual(inst.tyinst, parsed.tyinst)
+        self.assertEqual(inst.var_inst, parsed.var_inst)
+
+    def test_roundtrip_var_inst_only(self):
+        from holpy.kernel.term import Var
+        inst = Inst()
+        inst.var_inst = {'y': Var('z', BoolType)}
+        s = str(printer.print_str_args('substitution', inst, None))
+        self.assertEqual(s, "{y := z}")
+        context.set_context('logic', vars={'z': 'bool'})
+        parsed = parser.parse_inst(s)
+        self.assertFalse(parsed.items())
+        self.assertEqual(inst.var_inst, parsed.var_inst)
+
+    def test_stored_substitution_rechecks(self):
+        # A proof with an ordinary-variable substitution, exported to its stored
+        # form (strings) and read back, proves the same theorem.
+        from holpy.kernel import theory
+        from holpy.kernel.proofterm import ProofTerm
+        from holpy.kernel.term import Var, Eq
+        from holpy.kernel.proof import Proof
+        context.set_context('logic', vars={'y': 'bool', 'z': 'bool'})
+        y, z = Var('y', BoolType), Var('z', BoolType)
+        inst = Inst()
+        inst.var_inst = {'y': z}
+        pt = ProofTerm.reflexive(y).substitution(inst)
+        self.assertEqual(pt.prop, Eq(z, z))
+        stored = sum([printer.export_proof_item(item) for item in pt.export().items], [])
+        self.assertIn("{y := z}", [line['args'] for line in stored])
+        prf = Proof()
+        prf.items = [parser.parse_proof_rule(line) for line in stored]
+        self.assertEqual(theory.thy.check_proof(prf), pt.th)
 
 if __name__ == '__main__':
     unittest.main()

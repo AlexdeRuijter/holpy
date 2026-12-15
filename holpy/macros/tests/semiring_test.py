@@ -89,5 +89,46 @@ class SemiringNormTest(unittest.TestCase):
             ProofTerm("semiring_norm", ("", g), hs)
 
 
+
+REAL_VARS = {"x": "real", "y": "real", "z": "real"}
+
+
+class RealRingTest(unittest.TestCase):
+    def prove(self, goal):
+        basic.load_theory("real")
+        with context.fresh_context(vars=REAL_VARS):
+            g = parser.parse_term(goal)
+        pt = ProofTerm("real_ring", g, [])
+        self.assertEqual(pt.prop, g)
+        rpt = ProofReport()
+        self.assertEqual(theory.check_proof(pt.export(), rpt), Thm(g))
+        self.assertEqual(rpt.macros_eval, set())
+        self.assertEqual(rpt.gaps, [])
+
+        lines = json.loads(json.dumps(sum((printer.export_proof_item(i)
+                                           for i in pt.export().items), [])))
+        prf2 = Proof()
+        with context.fresh_context(vars=REAL_VARS):
+            for line in lines:
+                prf2.insert_item(parser.parse_proof_rule(line))
+        self.assertEqual(theory.check_proof(prf2).prop, g)
+
+    def testIdentities(self):
+        self.prove("(x + y) * (x - y) = x * x - y * y")
+        self.prove("-(x - y) = y - x")
+        self.prove("(x + y) * z = z * y + x * z")
+
+    def testNumeralCoefficients(self):
+        self.prove("3 * x + x * 2 = 5 * x")
+        self.prove("(x + 1) * (x + 1) = x * x + 2 * x + 1")
+
+    def testFailure(self):
+        basic.load_theory("real")
+        with context.fresh_context(vars=REAL_VARS):
+            g = parser.parse_term("x * y = x + y")
+        with self.assertRaises(SemiringException):
+            ProofTerm("real_ring", g, [])
+
+
 if __name__ == "__main__":
     unittest.main()
