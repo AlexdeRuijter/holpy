@@ -180,11 +180,23 @@ def prove(goal: Term, pts: List[ProofTerm], *, plan: Optional[str] = None,
         eng = K.Engine(table, plan=plan[len(PLAN_PREFIX):].split())
         return K.prove_goal(eng, goal, pts), plan
     limit = settings.budget if budget is None else budget
-    res = search(goal, [pt.prop for pt in pts], table)
+    doubt = None
+    try:
+        res = search(goal, [pt.prop for pt in pts], table)
+    except MpArithFailure as e:
+        # The search treats a product or a quotient of two terms as an unknown.  Where that
+        # is all that stops it, the kernel engine has the last word: it can clear
+        # denominators that are positive terms.  If it fails too, the search's diagnosis stands.
+        if e.kind != "possible_counterexample" or "non-linear" not in str(e):
+            raise
+        res, doubt = None, e
     eng = K.Engine(table, budget=limit)
     try:
         pt = K.prove_goal(eng, goal, pts)
     except K.BudgetExceeded:
+        if res is None:
+            raise MpArithFailure("budget", "more than %d leaves. Raise the budget "
+                                 "(mp_arith.settings.budget, or budget=...) to accept it" % limit)
         needed, how = res.stats.leaves, "about %d" % res.stats.leaves
         if res.stats.leaves <= settings.exact_count_limit:
             # finish the kernel run once without a budget, to report the exact number
@@ -196,6 +208,8 @@ def prove(goal: Term, pts: List[ProofTerm], *, plan: Optional[str] = None,
             "(mp_arith.settings.budget, or budget=...) to accept it" % (limit, how),
             leaves_needed=needed)
     except K.NoProof as e:
+        if doubt is not None:
+            raise doubt
         raise MpArithFailure(
             "out_of_fragment", "the search closes this goal with facts the kernel engine does not "
             "use (nat arithmetic beyond comparing numerals): " + str(e))
@@ -209,7 +223,12 @@ def mp_arith_step(goal: Term, pts: List[ProofTerm], *, budget: Optional[int] = N
 
 
 def _eval(goal: Term, prevs: List[Thm]) -> Thm:
-    search(goal, [th.prop for th in prevs], table_for_theory())
+    try:
+        search(goal, [th.prop for th in prevs], table_for_theory())
+    except MpArithFailure as e:
+        if e.kind != "possible_counterexample" or "non-linear" not in str(e):
+            raise
+        prove(goal, [ProofTerm.sorry(th) for th in prevs])  # the kernel engine decides
     return Thm(goal, *(th.hyps for th in prevs))
 
 

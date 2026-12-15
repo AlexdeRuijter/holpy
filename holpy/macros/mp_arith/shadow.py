@@ -149,6 +149,10 @@ def replace(t, old, new):
 # ---------------------------------------------------------------------------
 
 
+#: Theorem attribute that makes a proved equation a row of the table.
+ROW_ATTRIBUTE = "mp_arith_row"
+
+
 @dataclass
 class Row:
     """One rewrite rule ``name args = rhs`` taken from a stored theorem."""
@@ -247,6 +251,25 @@ class Table:
             tab.rows.setdefault((f.name, fty), []).append(Row(nm, f.name, fty, pats, rhs))
         for k in tab.rows:
             tab.rows[k].sort(key=lambda r: _thm_order(r.thm))
+        # lemma rows: proved equations a theory marks with the attribute ``mp_arith_row``,
+        # tried after the defining equations (a closed form of a recursive definition)
+        for nm in sorted(n for n, attrs in thy.data["attributes"].items() if ROW_ATTRIBUTE in attrs):
+            th = theorems.get(nm)
+            if th is None or th.hyps or not th.prop.is_equals():
+                tab.skipped.append((nm, "a lemma row must be an unconditional equation"))
+                continue
+            f, args = th.prop.lhs.strip_comb()
+            if not f.is_const():
+                tab.skipped.append((nm, "the left side is not a constant applied to arguments"))
+                continue
+            fty = _tystr(f.T)
+            try:
+                pats = tuple(from_hol(a, tab, pattern=True, opaque_ok=False) for a in args)
+                rhs = from_hol(th.prop.rhs, tab, pattern=True, opaque_ok=False, extra_known={(f.name, fty)})
+            except OutOfFragment as e:
+                tab.skipped.append((nm, str(e)))
+                continue
+            tab.rows.setdefault((f.name, fty), []).append(Row(nm, f.name, fty, pats, rhs))
         return tab
 
 

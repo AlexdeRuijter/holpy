@@ -21,12 +21,22 @@ One round of :meth:`Engine.refute`:
    bounded by its arguments, go to Farkas replay (token ``F`` with the
    multipliers).  When that does not close the leaf, one ``max``/``min``
    term is split on the order of its arguments (token ``M``), or else one
-   disequality into ``<`` or ``>`` (token ``N``).
+   disequality into ``<`` or ``>`` (token ``N``).  Nat comparisons among
+   the facts are moved to ``real`` through ``of_nat`` and join the real
+   literals.  A leaf with no ``max``/``min`` term and no disequality left
+   whose literals divide by a term that is not a numeral is closed by
+   clearing the denominators (token ``Q``, see :mod:`.field`).
+
+The table rows are the defining equations and, after them, the proved
+equations a theory marks with the attribute ``mp_arith_row`` (a closed form
+of a recursive definition, for instance).
 
 The tokens, in the order the steps happen, are the *plan*.  ``S``, ``D``,
 ``I`` and ``X`` are forced by the facts and are recorded for validation;
 ``F``, ``M`` and ``N`` are the choices the search made.  Replaying a plan
 does no search: no trial refutation and no Fourier-Motzkin elimination.
+The one exception is ``Q``, which records only that the step was taken:
+its linear refutation is found again on replay.
 A plan that does not fit raises :class:`PlanMismatch`; wrong multipliers
 raise ``LinarithException``.  Neither can produce a theorem.
 """
@@ -44,6 +54,7 @@ from holpy.logic import matcher
 from holpy.logic.conv import ConvException, arg_conv, beta_norm_conv, rewr_conv
 from holpy.logic.logic import apply_theorem
 from holpy.macros import linarith as L
+from holpy.macros.mp_arith import field
 from holpy.macros.mp_arith.shadow import Table
 
 PLAN_VERSION = "mp1"
@@ -155,7 +166,7 @@ class Engine:
         self.memo: Dict[Term, ProofTerm] = {}
         self.sign_cache: Dict[int, tuple] = {}
         self.bound_cache: Dict[Term, List[ProofTerm]] = {}
-        self.counts = {"S": 0, "D": 0, "I": 0, "X": 0, "F": 0, "M": 0, "N": 0}
+        self.counts = {"S": 0, "D": 0, "I": 0, "X": 0, "F": 0, "M": 0, "N": 0, "Q": 0}
 
     # -- plan tokens ----------------------------------------------------------
     def _forced(self, tok: str) -> None:
@@ -551,6 +562,36 @@ class Engine:
             out.extend(hit[1])
         return out
 
+    def _nat_facts(self, lits: List[ProofTerm]) -> List[ProofTerm]:
+        """The nat comparisons among the literals, moved to real through ``of_nat``.
+
+        Each atom ``of_nat x`` comes with ``0 ≤ of_nat x``.  ``¬(n = 0)`` is read as
+        ``0 < n``; other nat disequalities are not used.
+        """
+        zero = nat.zero
+        usable: List[ProofTerm] = []
+        for pt in lits:
+            p = pt.prop
+            q = p.arg if p.is_not() else p
+            cmp = q.is_less_eq() or q.is_less() or q.is_greater_eq() or q.is_greater() or q.is_equals()
+            if not (cmp and q.arg.get_type() == NatType):
+                continue
+            if p.is_not() and q.is_equals():
+                if q.rhs == zero:
+                    usable.append(apply_theorem("le_1_1", pt))
+                continue
+            usable.append(pt)
+        atoms: List[Term] = []
+        out: List[ProofTerm] = []
+        for pt in usable:
+            try:
+                out.append(L.nat_fact_to_real(pt, atoms))
+            except (L.LinarithException, ConvException, matcher.MatchException, AssertionError):
+                continue
+        for a in atoms:
+            out.append(ProofTerm.theorem("real_pos").substitution(n=a.arg))
+        return out
+
     def _leaf(self, lits: List[ProofTerm]) -> ProofTerm:
         base, nes = [], []
         for pt in lits:
@@ -565,6 +606,7 @@ class Engine:
             for s in _subterms(pt.prop):
                 if _is_maxmin(s) and s not in mm:
                     mm.append(s)
+        nat_real = self._nat_facts(lits)
         if self.replay is not None:
             tok = self._next()
             kind = tok[0]
@@ -572,7 +614,7 @@ class Engine:
             kind = None
         # close by Farkas replay
         if kind in (None, "F"):
-            arith = base + [b for m in mm for b in self._bounds(m)]
+            arith = base + [b for m in mm for b in self._bounds(m)] + nat_real
             if kind == "F":
                 ks = [int(k) for k in tok[1:].split(".")] if len(tok) > 1 else []
                 self.counts["F"] += 1
@@ -588,6 +630,19 @@ class Engine:
                     self.counts["F"] += 1
                     self.log.append("F" + ".".join(str(k) for k in ks))
                     return L.replay_certificate(sign_facts, ks)
+        # clear the denominators that are positive terms, then linear arithmetic again
+        if kind == "Q" or (kind is None and not mm and not nes and field.quotients([pt.prop for pt in base])):
+            try:
+                pt = field.refute(base + nat_real)
+            except field.NoFieldProof as e:
+                if kind == "Q":
+                    raise PlanMismatch("mp_arith: plan clears denominators where that does not close the leaf (%s)" % e)
+            else:
+                self.counts["Q"] += 1
+                if kind is None:
+                    self._count_leaf()
+                    self.log.append("Q")
+                return pt
         # split a max/min term
         if kind == "M" or (kind is None and mm):
             if not mm:
