@@ -20,7 +20,12 @@ class ItemReport:
     cites: list[str] = field(default_factory=list)
     rests_on: list[str] = field(default_factory=list)  # conditional citations, transitively
     oracles: list[str] = field(default_factory=list)
+    auto: list[str] = field(default_factory=list)  # "line N: solver" for each by(auto) step
     error: str = ""
+    #: size statistics (theorems only): source ``assert`` steps, stored proof items, steps the
+    #: kernel counts when it checks the proof (macros expanded), the split of those, and the
+    #: stored items by rule
+    sizes: dict[str, Any] = field(default_factory=dict)
 
 
 @dataclass
@@ -29,6 +34,21 @@ class ModuleReport:
 
     def __getitem__(self, name: str) -> ItemReport:
         return next(i for i in self.items if i.name == name)
+
+    def size_table(self) -> str:
+        """One line per theorem: source steps, stored items, kernel steps (theorem
+        applications / primitive / evaluated macros) and the three most used stored rules."""
+        out = [f"{'theorem':<32}{'source':>7}{'stored':>8}{'kernel':>8}{'thm':>6}{'prim':>6}"
+               f"{'macro':>6}  top rules"]
+        for i in self.items:
+            z = i.sizes
+            if not z:
+                continue
+            top = ", ".join(f"{r} {n}" for r, n in sorted(z["rules"].items(),
+                                                         key=lambda kv: -kv[1])[:3])
+            out.append(f"{i.name:<32}{z['source']:>7}{z['stored']:>8}{z['kernel']:>8}"
+                       f"{z['thm']:>6}{z['prim']:>6}{z['macro']:>6}  {top}")
+        return "\n".join(out)
 
     def __str__(self) -> str:
         out = []
@@ -40,6 +60,8 @@ class ModuleReport:
                 line += f"  rests on: {', '.join(i.rests_on)}"
             if i.oracles:
                 line += f"  oracles: {', '.join(i.oracles)}"
+            if i.auto:
+                line += f"  auto: {', '.join(i.auto)}"
             if i.error:
                 line += f"  {i.error.splitlines()[0]}"
             out.append(line)
@@ -76,7 +98,7 @@ def report(module: types.ModuleType | dict[str, Any]) -> ModuleReport:
         items.append(ItemReport(
             t.__name__, ct.status, line,
             gaps=[f"line {g.lineno}: {g.kind}" for g in ct.gaps], cites=list(ct.cites),
-            oracles=sorted(ct.oracles)))
+            oracles=sorted(ct.oracles), auto=[f"line {n}: {sv}" for n, sv in ct.auto_steps]))
 
     def roots(name: str, seen: set[str]) -> list[str]:
         ct = cts.get(name)

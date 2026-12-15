@@ -6,13 +6,18 @@ import ast
 
 from holpy.kernel.proofterm import ProofTerm
 from holpy.kernel.report import ProofReport
-from holpy.kernel.term import (Term)
+from holpy.kernel.term import Nat, Term
+from holpy.kernel.type import NatType
 from holpy.kernel import theory
 from holpy.logic import auto, logic, matcher
+from holpy.logic.conv import beta_norm_conv
+import holpy.macros.linarith  # noqa: F401  (registers nat_linarith, real_linarith)
+import holpy.macros.semiring  # noqa: F401  (registers semiring_norm)
 from holpy.logic.pyproof.rules import as_rule
 from holpy.logic.pyproof.compiler import _Compiler
 from holpy.logic.pyproof.errors import PyProofError
-from holpy.logic.pyproof.registries import SIMPS, register_resolver
+from holpy.logic.pyproof.registries import (AUTO_SOLVERS, SIMPS, register_auto_solver,
+                                            register_resolver)
 
 
 def _saturate(facts: list[ProofTerm], limit: int = 40) -> list[ProofTerm]:
@@ -89,37 +94,254 @@ def _via_simp(c: _Compiler, claim: Term, given: list[ProofTerm]) -> ProofTerm | 
     return None
 
 
+def _cmp_type(t: Term):
+    """The type compared by a comparison or equation (possibly negated), else None."""
+    if t.is_not():
+        t = t.arg
+    if t.is_equals() or t.is_less_eq() or t.is_less() or t.is_greater_eq() or t.is_greater():
+        return t.arg.get_type()
+    return None
+
+
+def _tname(t: Term):
+    return getattr(_cmp_type(t), "name", None)
+
+
+def _nat_extras(claim: Term, used: list[ProofTerm]) -> list[ProofTerm]:
+    """Facts that let ``nat_linarith`` read what it cannot: ``¬(x = 0)`` gives ``1 ≤ x`` and
+    ``0 < x``, and for each truncated subtraction ``a - b`` in the claim or the facts whose
+    ``b ≤ a`` follows linearly, ``a - b + b = a``; the subtraction is then an atom."""
+    extras: list[ProofTerm] = []
+    for f in used:
+        p = f.prop
+        if p.is_not() and p.arg.is_equals() and p.arg.arg == Nat(0) \
+                and p.arg.arg1.get_type() == NatType:
+            for lem in ("le_1_2", "le_1_1"):
+                if theory.thy.has_theorem(lem):
+                    extras.append(logic.apply_theorem(lem, f))
+    subs: list[Term] = []
+
+    def walk(t: Term) -> None:
+        if t.is_comb():
+            if t.is_minus() and t.arg1.get_type() == NatType and t not in subs:
+                subs.append(t)
+            walk(t.fun)
+            walk(t.arg)
+        elif t.is_abs():
+            walk(t.body)
+    for t in [claim] + [f.prop for f in used]:
+        walk(t)
+    for sub in subs:
+        a, b = sub.arg1, sub.arg
+        try:
+            pool = [f for f in used if not (f.prop.is_not() and f.prop.arg.is_equals())]
+            le = ProofTerm("nat_linarith", args=b <= a, prevs=pool + extras)
+            le.check(rpt=ProofReport())
+        except Exception:
+            continue
+        extras.append(ProofTerm.theorem("sub_add").substitution(x=a, y=b).implies_elim(le))
+    return extras
+
+
+def _resolve_linarith(c: _Compiler, st: ast.Assert, claim: Term, cited: list[ProofTerm],
+                      facts: list[ProofTerm]) -> ProofTerm:
+    """``by(linarith, facts...)``: linear arithmetic over nat or real (kernel-checked)."""
+    macro = {"nat": "nat_linarith", "real": "real_linarith"}.get(_tname(claim))
+    if macro is None:
+        raise PyProofError(f"{c.loc(st)}: by(linarith) proves nat or real comparisons, not "
+                           f"`{ast.unparse(st.test)}`")
+    used = [f for f in (cited or facts) if _tname(f.prop) == _tname(claim)]
+    if macro == "nat_linarith":
+        used = [f for f in used if not (f.prop.is_not() and f.prop.arg.is_equals())] \
+            + _nat_extras(claim, used)  # the macro cannot read a disequality itself
+    try:
+        pt = ProofTerm(macro, args=claim, prevs=used)
+        pt.check(rpt=ProofReport())
+    except Exception as err:
+        raise PyProofError(f"{c.loc(st)}: by(linarith) failed on `{ast.unparse(st.test)}`: "
+                           f"{type(err).__name__} {err}") from None
+    return pt
+
+
+#: Laws of the real field that ``by(ring)`` hands to ``semiring_norm``.
+REAL_RING_LAWS = ("real_add_comm", "real_add_assoc", "real_mult_comm", "real_mult_assoc",
+                  "real_add_ldistrib", "real_add_rdistrib")
+
+
+def _real_ring(claim: Term) -> ProofTerm:
+    """Real equation: subtraction and negation are first written with the coefficient ``-1``
+    (``real_poly_neg2``, ``real_poly_neg1``), both sides are then brought to sums of sorted
+    products by ``semiring_norm``'s normaliser (commutativity, associativity, distributivity),
+    and the two sums, which differ only in numeral coefficients, are equated by
+    ``real_linarith`` with each product as an atom."""
+    from holpy.kernel.term import Eq
+    from holpy.logic.conv import rewr_conv, top_conv, try_conv
+    from holpy.macros.semiring import Normaliser, _laws
+    laws = " ".join(n for n in REAL_RING_LAWS if theory.thy.has_theorem(n))
+    unfold = top_conv(try_conv(rewr_conv("real_poly_neg2")))
+    from holpy.logic.conv import Conv, ConvException
+    from holpy.macros.linarith import is_num
+
+    class NegConv(Conv):  # `-t` to `-1 * t`, but never the numeral `-1` itself
+        def get_proof_term(self, t: Term) -> ProofTerm:
+            if not (t.is_uminus() and not is_num(t)):
+                raise ConvException("not a negation of a non-numeral")
+            return rewr_conv("real_poly_neg1").get_proof_term(t)
+
+    unfold2 = top_conv(try_conv(NegConv()))
+    norm = Normaliser(_laws(laws, []))
+
+    def side(t: Term) -> ProofTerm:
+        p1 = unfold.get_proof_term(t)
+        p2 = unfold2.get_proof_term(p1.rhs)
+        p3 = norm.norm(p2.rhs)
+        return p1.transitive(p2).transitive(p3)
+
+    pl, pr = side(claim.lhs), side(claim.rhs)
+    mid = pl.rhs if pl.rhs == pr.rhs else None
+    if mid is None:
+        eq = ProofTerm("real_linarith", args=Eq(pl.rhs, pr.rhs), prevs=[])
+    else:
+        eq = ProofTerm.reflexive(mid)
+    return pl.transitive(eq).transitive(pr.symmetric())
+
+
+def _resolve_ring(c: _Compiler, st: ast.Assert, claim: Term, cited: list[ProofTerm],
+                  facts: list[ProofTerm]) -> ProofTerm:
+    """``by(ring)``: an equation of nat by the ring normaliser ``nat_norm``, of real by
+    ``semiring_norm`` with the commutativity, associativity and distributivity laws
+    (``REAL_RING_LAWS``, those the theory has). Both bring the two sides to a normal form
+    and expand to primitive steps. For real, numeral coefficients and subtraction are handled
+    (``3*x``, ``x*2``, ``x - y``); an identity that is false as a polynomial identity is
+    reported as not closed, not passed on to linarith. Laws inherited from the real theory:
+    ``real_mult_comm`` and ``real_add_ldistrib`` have no proof there (axioms of the library)."""
+    shown = ast.unparse(st.test)
+    if not (claim.is_equals() and _tname(claim) in ("nat", "real")):
+        raise PyProofError(f"{c.loc(st)}: by(ring) proves equations of nat or real, not `{shown}`")
+    try:
+        if _tname(claim) == "nat":
+            pt = ProofTerm("nat_norm", args=claim)
+        else:
+            pt = _real_ring(claim)
+        pt.check(rpt=ProofReport())
+    except Exception as err:
+        extra = ("\n  (for real, by(ring) proves identities of commutative-ring arithmetic with "
+                 "numeral coefficients; the two sides must agree as polynomials)"
+                 if _tname(claim) == "real" else "")
+        raise PyProofError(f"{c.loc(st)}: by(ring) failed on `{shown}`: "
+                           f"{type(err).__name__} {err}{extra}") from None
+    return pt
+
+
+def _given(c: _Compiler, cited, facts):
+    return _saturate(_unfold(c, _saturate(cited or facts)))
+
+
+def _simp_run(c, st, claim, cited, facts):
+    via = _via_simp(c, claim, _given(c, cited, facts))
+    if via is None or via.prop != claim:
+        raise PyProofError("no registered equivalence applies")
+    return via
+
+
+def _solve_run(c, st, claim, cited, facts):
+    pt = auto.solve(claim, _given(c, cited, facts))
+    pt.check(rpt=ProofReport())
+    return pt
+
+
+def _beta_applies(c: _Compiler, claim: Term, facts: list[ProofTerm]) -> bool:
+    return beta_norm_conv().get_proof_term(claim).th.concl.arg != claim
+
+
+def _beta_run(c: _Compiler, st: ast.Assert, claim: Term, cited: list[ProofTerm],
+              facts: list[ProofTerm]) -> ProofTerm:
+    """A claim with beta redexes, ``(lambda y: f(g(y)))(x) == f(g(x))``: prove its beta
+    normal form with the other solvers, then rewrite back."""
+    eq = beta_norm_conv().get_proof_term(claim)  # claim = normal form
+    norm = eq.th.concl.arg
+    errors: list[str] = []
+    sub = _try_solvers(c, st, norm, cited, facts, errors, record=False)
+    if sub is None:
+        raise PyProofError(f"{norm} is not closed by the other solvers")
+    return eq.symmetric().equal_elim(sub)
+
+
+register_auto_solver("beta", _beta_applies, _beta_run)
+register_auto_solver("simp", lambda c, claim, facts: True, _simp_run)
+register_auto_solver("auto.solve", lambda c, claim, facts: True, _solve_run)
+register_auto_solver("ring", lambda c, claim, facts: claim.is_equals() and _tname(claim) in ("nat", "real"),
+                     _resolve_ring)
+register_auto_solver("linarith", lambda c, claim, facts: _tname(claim) in ("nat", "real"),
+                     _resolve_linarith)
+
+
+def _relevant(claim: Term, facts: list[ProofTerm]) -> list[ProofTerm]:
+    """Facts sharing a free variable or constant with the claim."""
+    def names(t: Term) -> set:
+        out: set = set()
+        stack = [t]
+        while stack:
+            u = stack.pop()
+            if u.is_comb():
+                stack += [u.fun, u.arg]
+            elif u.is_abs():
+                stack.append(u.body)
+            elif u.is_var() or u.is_const():
+                out.add(u.name)
+        return out
+    want = names(claim)
+    return [f for f in facts if names(f.prop) & want]
+
+
+def _try_solvers(c: _Compiler, st: ast.Assert, claim: Term, cited: list[ProofTerm],
+                 facts: list[ProofTerm], errors: list[str], record: bool = True
+                 ) -> ProofTerm | None:
+    """The first registered solver that closes ``claim`` (relevant facts first, then all).
+    The solvers read the sort invariants of the scope from ``c.scope_facts``."""
+    pools = [cited] if cited else [_relevant(claim, facts), facts]
+    for pool in pools:
+        for solver in AUTO_SOLVERS:
+            if not solver.applies(c, claim, pool):
+                continue
+            try:
+                pt = solver.run(c, st, claim, cited, pool)
+                if pt.prop != claim:
+                    continue
+            except Exception as err:  # solvers signal failure in several ways
+                errors.append(f"{solver.name}: {type(err).__name__} {err}".rstrip())
+                continue
+            if record:
+                c.auto_steps.append((st.lineno, solver.name))
+            return pt
+    return None
+
+
 @register_resolver("auto")
 def _resolve_auto(c: _Compiler, st: ast.Assert, claim: Term, cited: list[ProofTerm],
                   facts: list[ProofTerm]) -> ProofTerm:
-    """``by(auto)``: HolPy's elementary solvers. Everything is expanded to primitive
-    kernel steps when checked, so none of this is an oracle.
-
-    Tried in order: propositional/condition solver (``auto.solve``) with the facts (the
-    cited ones if any, else all in scope), first closed under modus ponens; for a nat equality, the ring normaliser
-    (``nat_norm``).
-    """
-    given = _saturate(_unfold(c, _saturate(cited or facts)))
-    errors = []
-    via = _via_simp(c, claim, given)
-    if via is not None and via.prop == claim:
-        return via
-    for name, run in (("auto.solve", lambda: auto.solve(claim, list(given))),
-                      ("nat_norm", lambda: ProofTerm("nat_norm", args=claim))):
-        try:
-            pt = run()
-            # Macros evaluate trustingly when a proof term is built; expanding them to
-            # primitive steps now is what makes a wrong claim fail here, with a message.
-            pt.check(rpt=ProofReport())
-        except Exception as err:  # solvers signal failure in several ways
-            errors.append(f"{name}: {type(err).__name__} {err}".rstrip())
-            continue
-        if pt.prop == claim:
-            return pt
+    """``by(auto)``: the registered elementary solvers in order (``simp``, ``auto.solve``,
+    ``ring``, ``linarith``). Everything is expanded to primitive kernel steps when checked,
+    so none of this is an oracle. The solver that closes the step is recorded and shown in
+    the report. With no cited facts, the facts sharing a name with the claim are tried
+    first, then all facts in scope."""
+    errors: list[str] = []
+    got = _try_solvers(c, st, claim, cited, facts, errors)
+    if got is None and claim.is_disj():  # one level: any disjunct a solver closes
+        for k, side in enumerate((claim.arg1, claim.arg)):
+            sub = _try_solvers(c, st, side, cited, facts, [], record=False)
+            if sub is not None:
+                lem = "disjI1" if k == 0 else "disjI2"
+                got = logic.apply_theorem(lem, sub, concl=claim)
+                c.auto_steps.append((st.lineno, "disjunct"))
+                break
+    if got is not None:
+        return got
+    given = _given(c, cited, facts)
     shown = [f"    - {f.prop}" for f in given[:10]]
     if len(given) > 10:
         shown.append(f"    (+{len(given) - 10} more)")
-    tried = "\n".join(f"    {e}" for e in errors)
+    tried = "\n".join(f"    {e}" for e in dict.fromkeys(errors))
     raise PyProofError(f"{c.loc(st)}: cannot show `{ast.unparse(st.test)}`\n  by(auto) could "
                        f"not close the claim; solvers tried:\n{tried}\n  facts given to "
                        f"the solvers:\n{chr(10).join(shown) or '    (none)'}")

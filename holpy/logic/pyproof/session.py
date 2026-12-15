@@ -41,6 +41,8 @@ class Session:
         self.done: dict[int, Any] = {}  # id(lazy item) -> compiled result
         self.busy: set[int] = set()
         self.names: dict[str, Any] = {}  # python name -> lazy item
+        self.by_name: dict[str, Any] = {}  # kernel name -> compiled result
+        self.extra: dict[Any, Any] = {}  # per-session state of other features (structures)
         self.saved_thy: Any = None
         self.thy: Any = None
 
@@ -73,4 +75,5 @@ class Session:
         finally:
             self.busy.discard(key)
         self.done[key] = result
+        self.by_name[getattr(result, 'name', lazy.__name__)] = result
         return result

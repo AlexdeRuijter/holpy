@@ -13,7 +13,7 @@ from holpy.kernel.term import (Implies, Var)
 from holpy.kernel.thm import Thm
 from holpy.kernel.type import Type
 from holpy.logic import context
-from holpy.logic.pyproof import session
+from holpy.logic.pyproof import optimise, session
 from holpy.logic.pyproof.compiler import _Compiler
 from holpy.logic.pyproof.errors import CompiledTheorem, PyProofError
 
@@ -57,11 +57,21 @@ def compile_source(text: str, *, name: str | None = None, filename: str = "<proo
     if not funcs:
         raise PyProofError(f"{filename}: no function definition"
                            + (f" named {name!r}" if name else ""))
-    fn = funcs[0]
+    return compile_ast(funcs[0], filename=filename, keep_going=keep_going,
+                       theory_name=theory_name, namespace=namespace)
+
+
+def prepare(fn: ast.FunctionDef, filename: str, keep_going: bool, theory_name: str | None,
+            namespace: dict[str, Any] | None, setup: Callable[[_Compiler], None] | None = None
+            ) -> _Compiler:
+    """A compiler for ``fn`` with its parameters declared (``setup`` may add operator
+    bindings, aliases and class-level definitions before the statement is read)."""
     c = _Compiler(fn, filename, keep_going, namespace)
     c.theory_name = theory_name
     if theory_name is not None:
         session.use_context(theory_name)  # type annotations are parsed against it
+    if setup is not None:
+        setup(c)
     types: dict[str, Type] = {}
     for a in fn.args.args:
         T, spelled = c.type_of(a.annotation, a.arg)
@@ -74,6 +84,14 @@ def compile_source(text: str, *, name: str | None = None, filename: str = "<proo
     c.declare_sorts()
     for arg, sort in c.sorts_by_var.items():  # invariants of sort-typed parameters
         c.pre_givens.extend(inv for _, inv in c.invariants_of(sort.cls, c.vars[arg], sort.shape))
+    return c
+
+
+def compile_ast(fn: ast.FunctionDef, *, filename: str, keep_going: bool = False,
+                theory_name: str | None = None, namespace: dict[str, Any] | None = None,
+                setup: Callable[[_Compiler], None] | None = None) -> CompiledTheorem:
+    """Compile a parsed proof function (see :func:`compile_source`)."""
+    c = prepare(fn, filename, keep_going, theory_name, namespace, setup)
     givens, goal, rest = c.statement()
     prop = Implies(*givens, goal)
     try:  # the statement must be well typed even when nothing is proved
@@ -82,10 +100,13 @@ def compile_source(text: str, *, name: str | None = None, filename: str = "<proo
         raise PyProofError(f"{filename}:{fn.lineno}: the statement of {fn.name!r} is not "
                            f"well typed: {type(err).__name__} {err}") from None
     pt = c.run(givens, goal, rest)
+    if optimise.ENABLED:
+        pt = optimise.optimise(pt)
     cites = list(c.cited)
     rests = [n for n, ct in c.cited.items() if ct.conditional]
     return CompiledTheorem(fn.name, prop, pt, c.steps, c.gaps, c.oracles, c.uses,
-                           [c.vars[a.arg] for a in fn.args.args], cites, rests)
+                           [c.vars[a.arg] for a in fn.args.args], cites, rests,
+                           auto_steps=list(c.auto_steps))
 
 
 def compile_function(fn: Callable[..., Any], *, keep_going: bool = False,
@@ -131,8 +152,10 @@ class LazyTheorem:
                 raise PyProofError(f"{self.__name__}: cyclic citation")
             self._busy = True
             try:
-                self._cache[keep_going] = compile_function(
-                    self.fn, keep_going=keep_going, theory_name=self.theory_name)
+                from holpy.logic.pyproof.registries import reachable, scoped
+                with scoped(reachable(self.fn.__globals__)):
+                    self._cache[keep_going] = compile_function(
+                        self.fn, keep_going=keep_going, theory_name=self.theory_name)
             finally:
                 self._busy = False
         if self.theory_name is not None:

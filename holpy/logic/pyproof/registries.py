@@ -12,6 +12,150 @@ from holpy.kernel.type import BoolType, NatType, Type
 from holpy.logic.pyproof.errors import PyProofError
 
 
+# --- scoping -----------------------------------------------------------------------------
+# A registration belongs to the module that made it (the first caller outside this package);
+# registrations made by the library itself are always active. Compiling a module activates
+# the registrations of that module and of the modules it imports (transitively) only, so two
+# modules can name different units, domains or simplifications for the same type in one
+# process, in either order.
+
+_LIBRARY = "holpy.logic.pyproof"
+_LOG: list[tuple[str, Callable[[], None]]] = []
+
+
+def _owner() -> str:
+    """The module that made the registration: the first caller outside the ``register_*``
+    functions (and the decorators they return). A library module registering at import time
+    is the library, whoever imported it."""
+    import sys
+    f = sys._getframe(1)
+    while f is not None and ((f.f_code.co_filename == __file__ and f.f_code.co_name != "<module>")
+                             or f.f_code.co_name.startswith("register_")
+                             or f.f_code.co_name == "deco"):
+        f = f.f_back
+    return (f.f_globals.get("__name__") if f is not None else None) or _LIBRARY
+
+
+def _record(apply: Callable[[], None]) -> None:
+    """Apply a registration now and remember it under its owner."""
+    _LOG.append((_owner(), apply))
+    apply()
+
+
+def _tables() -> list[Any]:
+    from holpy.logic.pyproof import discharge
+    return [RESOLVERS, AUTO_SOLVERS, DOMAINS, TRANS, UNARY, AGGREGATES, UNITS, INTROS, SIMPS,
+            discharge.SIDE_LEMMAS]
+
+
+_IMPORTS: dict[tuple[str, float], list[str]] = {}  # (file, mtime) -> imported module names
+
+
+def _followable(name: str) -> bool:
+    """Whether registrations can come from module ``name``: not the standard library, not
+    holpy's own code (the library's registrations are always on), not the test runner."""
+    import sys
+    top = name.split(".", 1)[0]
+    if top in sys.stdlib_module_names or top in ("pytest", "_pytest", "pluggy", "ruff"):
+        return False
+    return not (name.startswith("holpy.") and not name.startswith("holpy.logic.tests"))
+
+
+def _imported_names(d: dict[str, Any]) -> list[str]:
+    """Modules named by the import statements of the module whose namespace is ``d``
+    (``import a.b.c`` names ``a.b.c``, which binds only ``a``; ``from a import b`` names
+    ``a`` and ``a.b``)."""
+    import ast
+    import sys
+    mod = sys.modules.get(d.get("__name__") or "")
+    path = getattr(mod, "__file__", None) or d.get("__file__")
+    if not path or not str(path).endswith(".py"):
+        return []
+    import os
+    try:
+        key = (str(path), os.path.getmtime(path))
+    except OSError:
+        return []
+    if key in _IMPORTS:
+        return _IMPORTS[key]
+    try:
+        with open(path, encoding="utf-8") as fh:
+            tree = ast.parse(fh.read())
+    except (OSError, SyntaxError, ValueError):
+        return []
+    out: list[str] = []
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            out += [a.name for a in node.names]
+        elif isinstance(node, ast.ImportFrom) and node.module and not node.level:
+            out.append(node.module)
+            out += [f"{node.module}.{a.name}" for a in node.names]
+    _IMPORTS[key] = out
+    return out
+
+
+def reachable(ns: Any) -> set[str]:
+    """Names of the modules whose registrations apply when compiling in the namespace
+    ``ns`` (a module or dict): the module itself and everything it imports, transitively:
+    through its import statements (so ``import a.b.c`` counts ``a.b.c``), the modules bound
+    in its namespace, and the modules that objects it holds were defined in."""
+    import sys
+    import types
+    todo = [vars(ns) if isinstance(ns, types.ModuleType) else ns]
+    seen: set[str] = set()
+
+    def visit(mod: Any) -> None:
+        if mod is None or mod.__name__ in seen or not _followable(mod.__name__):
+            return
+        seen.add(mod.__name__)
+        # not into the library, nor into a package (its attributes include every
+        # submodule imported anywhere, which would defeat the scoping)
+        if not (mod.__name__ == _LIBRARY or mod.__name__.startswith(_LIBRARY + ".")
+                or hasattr(mod, "__path__")):
+            todo.append(vars(mod))
+
+    while todo:
+        d = todo.pop()
+        me = d.get("__name__")
+        if me:
+            seen.add(me)
+        for name in _imported_names(d):
+            visit(sys.modules.get(name))
+        for v in list(d.values()):
+            if isinstance(v, types.ModuleType):
+                visit(v)
+            else:
+                fn = getattr(v, "__dict__", {}).get("fn", v)
+                visit(sys.modules.get(getattr(fn, "__module__", None) or ""))
+    return seen
+
+
+class scoped:
+    """Context manager: only the library's registrations and those of ``modules`` are active
+    (re-entrant and exception-safe; the previous state is restored on exit)."""
+
+    def __init__(self, modules: set[str]):
+        self.modules = modules
+
+    def __enter__(self) -> "scoped":
+        tables = _tables()
+        self.saved = [(t.copy() if isinstance(t, dict) else list(t)) for t in tables]
+        for t in tables:
+            t.clear()
+        for owner, apply in list(_LOG):
+            if owner == _LIBRARY or owner.startswith(_LIBRARY + ".") or owner in self.modules:
+                apply()
+        return self
+
+    def __exit__(self, *exc: Any) -> None:
+        for t, old in zip(_tables(), self.saved):
+            if isinstance(t, dict):
+                t.clear()
+                t.update(old)
+            else:
+                t[:] = old
+
+
 @dataclass
 class Resolver:
     """A way to justify a step: ``by(name, facts...)``.
@@ -34,9 +178,42 @@ def register_resolver(name: str, *, oracle: bool = False) -> Callable[[Callable[
                                                                        Callable[..., ProofTerm]]:
     """Register ``by(name)`` as a justification (plugin point; see :class:`Resolver`)."""
     def deco(fn: Callable[..., ProofTerm]) -> Callable[..., ProofTerm]:
-        RESOLVERS[name] = Resolver(fn, oracle)
+        _record(lambda: RESOLVERS.__setitem__(name, Resolver(fn, oracle)))
         return fn
     return deco
+
+
+@dataclass
+class AutoSolver:
+    """A solver ``by(auto)`` may try: ``applies(compiler, claim, facts)`` says whether the
+    claim has the shape and type it handles; ``run(compiler, st, claim, cited, facts)`` has
+    the signature of a resolver. Besides the fact pool it is given, a solver may read the
+    facts in scope (sort invariants among them) from ``compiler.scope_facts``: this attribute
+    is supported API."""
+    name: str
+    applies: Callable[..., bool]
+    run: Callable[..., ProofTerm]
+
+
+#: Solvers ``by(auto)`` dispatches to, in order. Each is also callable by name, ``by(name)``.
+AUTO_SOLVERS: list[AutoSolver] = []
+
+
+def register_auto_solver(name: str, applies: Callable[..., bool], run: Callable[..., ProofTerm],
+                         *, oracle: bool = False) -> None:
+    """Make ``by(auto)`` try ``run`` on the claims ``applies`` accepts, and make it callable
+    as ``by(name)``. ``by(auto)`` never uses an oracle: registering a solver as an oracle,
+    or under the name of a registered oracle, is an error (an oracle must be named in the
+    source with ``by(name)``; register it with :func:`register_resolver` instead)."""
+    if oracle or (name in RESOLVERS and RESOLVERS[name].oracle):
+        raise PyProofError(f"register_auto_solver({name!r}): by(auto) never calls an oracle; "
+                           "register an oracle with register_resolver(..., oracle=True) so "
+                           "that the source must name it")
+    def apply() -> None:
+        AUTO_SOLVERS[:] = [a for a in AUTO_SOLVERS if a.name != name]
+        AUTO_SOLVERS.append(AutoSolver(name, applies, run))
+        RESOLVERS[name] = Resolver(run, False)
+    _record(apply)
 
 
 @dataclass
@@ -66,7 +243,7 @@ def register_domain(name: str) -> Callable[[Callable[[Any, ast.expr], Domain]],
                                             Callable[[Any, ast.expr], Domain]]:
     """Register ``name`` (``nat``, ``range(n)``, ``Fin(n)`` ...) as an iteration domain."""
     def deco(fn: Callable[[Any, ast.expr], Domain]) -> Callable[[Any, ast.expr], Domain]:
-        DOMAINS[name] = fn
+        _record(lambda: DOMAINS.__setitem__(name, fn))
         return fn
     return deco
 
@@ -106,7 +283,7 @@ TRANS: dict[tuple[str, str, str], str] = {}
 
 def register_transitivity(typ: str, rel1: str, rel2: str, lemma: str) -> None:
     """Teach chains how to combine ``rel1`` then ``rel2`` on type ``typ`` (plugin point)."""
-    TRANS[(typ, rel1, rel2)] = lemma
+    _record(lambda: TRANS.__setitem__((typ, rel1, rel2), lemma))
 
 
 for _a, _b, _lem in (("<=", "<=", "less_eq_trans"), ("<", "<", "lt_trans"),
@@ -133,7 +310,7 @@ UNITS: dict[str, tuple[str, str]] = {}
 
 def register_unary(symbol: str, typ: str, const: str) -> None:
     """``-x`` (symbol ``"-"``) on type ``typ`` is ``const x``."""
-    UNARY[(symbol, typ)] = const
+    _record(lambda: UNARY.__setitem__((symbol, typ), const))
 
 
 #: Introduction lemmas, tried in order when what a block proved is not literally the claim.
@@ -146,8 +323,7 @@ def register_intro(lemma: str) -> None:
     must be facts in scope (``A ⊆ B`` from ``∀x. x ∈ A ⟶ x ∈ B``; ``A = B`` from two
     inclusions); an equivalence lemma ``P ⟷ Q`` serves in either direction. The author
     names no lemma; the result is kernel-checked like any step."""
-    if lemma not in INTROS:
-        INTROS.append(lemma)
+    _record(lambda: INTROS.append(lemma) if lemma not in INTROS else None)
 
 
 #: Unfolding equivalences ``P ⟷ Q`` that ``by(auto)`` may use on facts and claims.
@@ -158,16 +334,15 @@ def register_simp(lemma: str) -> None:
     """Register an equivalence lemma (no premises) that ``by(auto)`` unfolds: facts matching
     one side also give the other side, and a claim matching one side is proved through the
     other (``x ∈ A ∩ B ⟷ x ∈ A ∧ x ∈ B``). Conjunctive facts are split."""
-    if lemma not in SIMPS:
-        SIMPS.append(lemma)
+    _record(lambda: SIMPS.append(lemma) if lemma not in SIMPS else None)
 
 
 def register_aggregate(name: str, domain: str, const: str, typ: str | None = None) -> None:
     """``name(f for k in domain(n))`` is ``const n (λk. f)`` (for ``typ``, if given)."""
-    AGGREGATES[(name, domain, typ)] = const
+    _record(lambda: AGGREGATES.__setitem__((name, domain, typ), const))
 
 
 def register_unit(typ: str, name: str, term: str) -> None:
     """Name ``name`` for the HolPy term ``term`` of type ``typ``; integer literals on
     ``typ`` become errors that say so."""
-    UNITS[typ] = (name, term)
+    _record(lambda: UNITS.__setitem__(typ, (name, term)))

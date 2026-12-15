@@ -59,6 +59,15 @@ Supported syntax
 ``assert P, by(auto)``          HolPy's elementary solvers: propositional ``auto.solve`` with
                                 the facts in scope, then ``nat_norm`` for nat equalities;
                                 macros are expanded to kernel steps, not trusted
+``(a == b) == (c == d)``        an iff between equations needs the brackets: unbracketed,
+                                ``a == b == c`` is a chain (a justification, not a term)
+``f(x)``, ``lambda y: ..``      function application; ``(lambda y: f(g(y)))(x)`` is a beta
+                                redex that ``by(auto)`` normalises; ``f == g`` is introduced
+                                from ``for x in T: assert f(x) == g(x)``
+``all(P for b in D if C)``      ∀b. b∈D ⟶ C ⟶ P; ``any`` gives ∃b. b∈D ∧ C ∧ P
+``by(all(P(x) for x in T))``    a reason written as a proposition: the fact in scope that
+                                states it (no name needed); ``by(auto)`` also closes an
+                                ``==`` link of a chain
 ``a < b``, ``a <= b``           order on any ordered type (``>``, ``>=`` too)
 ``A | B``, ``A & B``, ``~A``    ∨, ∧, ¬
 ``implies(A, B)``, ``a == b``   ⟶, =
@@ -105,23 +114,31 @@ from holpy.logic.pyproof.classes import SORTS, Sort, SortInst, closure, sort_fun
 from holpy.logic.pyproof.definitions import LazyDefinition, definition
 from holpy.logic.pyproof.discharge import SIDE_LEMMAS, register_side_condition
 from holpy.logic.pyproof.errors import CompiledTheorem, Gap, PyProofError
-from holpy.logic.pyproof.module import CompiledModule, Verdict, compile_module, recheck_theory
+from holpy.logic.pyproof.module import (CompiledModule, Verdict, compare_sizes, compile_module,
+                                        library_sizes, recheck_theory)
 from holpy.logic.pyproof.provenance import item_of, source_of
 from holpy.logic.pyproof.registries import (DOMAINS, RESOLVERS, TRANS, Domain, Resolver,
                                             register_aggregate, register_domain,
                                             register_resolver, register_transitivity,
                                             register_unary, register_unit)
 from holpy.logic.pyproof.report import ItemReport, ModuleReport, report
+from holpy.logic.pyproof import functions  # noqa: F401  (registers the function-equality introduction)
+from holpy.logic.pyproof.check import check_module
 from holpy.logic.pyproof.resolvers import _resolve_auto  # noqa: F401  (registers by(auto))
+from holpy.logic.pyproof.structures import Structure, hol_type
 from holpy.logic.pyproof.tyvars import equal_up_to_tyvars, rename_tyvars
 from holpy.logic.pyproof.syntax import (L, auto, Fn, Pred, by, choose, given, implies, inv,
-                                        lemmas, show, sorry)
+                                        decreasing, induct, lemmas, linarith, ring, show, simp, sorry)
+
+# type names usable as type arguments at class level: ``class NatLe(TotalOrder[nat])``
+nat = hol_type("nat")
+real = hol_type("real")
 
 __all__ = [
     "DOMAINS", "RESOLVERS", "SIDE_LEMMAS", "SORTS", "TRANS", "CompiledTheorem", "Domain", "Fn", "Gap", "L",
-    "LazyTheorem", "Pred", "PyProofError", "Resolver", "Sort", "SortInst", "auto", "by",
+    "LazyTheorem", "Pred", "PyProofError", "Resolver", "Sort", "SortInst", "auto", "decreasing", "induct", "linarith", "ring", "simp", "by",
     "choose", "closure", "sort_function", "register_aggregate", "register_unary", "register_unit", "compile_function", "compile_source", "equal_up_to_tyvars", "given", "implies", "inv",
     "lemmas", "register_domain", "register_resolver", "register_side_condition", "register_transitivity",
     "rename_tyvars", "report", "definition", "LazyDefinition", "compile_module",
-    "CompiledModule", "Verdict", "item_of", "source_of", "recheck_theory", "ItemReport", "ModuleReport", "show", "theorem", "sorry",
+    "CompiledModule", "check_module", "compare_sizes", "library_sizes", "Structure", "hol_type", "nat", "real", "Verdict", "item_of", "source_of", "recheck_theory", "ItemReport", "ModuleReport", "show", "theorem", "sorry",
 ]
