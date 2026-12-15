@@ -271,8 +271,12 @@ class PyProofTest(unittest.TestCase):
         self.assertIn("link 2", plain(cm.exception))
 
     def test_oracle_must_be_named_and_is_not_silent(self) -> None:
-        with self.assertRaises(PyProofError):
-            self.src("    given(A)\n    show(A)\n    assert A, by(z3)\n")
+        from holpy.prover import z3wrapper
+        if not z3wrapper.z3_loaded:
+            self.skipTest("z3-solver is not installed")
+        ct = self.src("    given(A)\n    show(A)\n    assert A, by(z3)\n")
+        self.assertEqual((ct.oracles, ct.oracle_steps), ({"z3"}, [(4, "z3")]))
+        self.assertEqual(self.src("    given(A)\n    show(A)\n    assert A\n").oracles, set())
 
     def test_product_is_the_flat_form_and_nested_for_is_not(self) -> None:
         head = "def f(P: Fn[nat, nat, bool], n: nat, m: nat):\n"

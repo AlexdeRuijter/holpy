@@ -8,6 +8,13 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- **`by(z3, facts...)` in pyproof** (`holpy.pyproof.z3_resolver`). Before, naming
+  `by(z3)` always raised "not implemented". The step asks Z3 (10 s limit) and stores one
+  `z3` line. It is an oracle: never used by `by(auto)`, listed in
+  `CompiledTheorem.oracles` and `oracle_steps`, shown in the report under the trust group
+  `oracle:z3` with its line, named in the verdict, and a problem for
+  `python -m holpy.pyproof check --no-assumptions`. A false claim shows Z3's
+  counterexample; without `z3-solver` the error says how to install it.
 - **`mp_arith` multiplies through by a nonnegative factor** (plan token `P`,
   `holpy.macros.mp_arith.field.refute_products`). A real leaf with a product of two
   terms that are not numerals, such as `of_nat k * r ≤ of_nat k * s` from `r ≤ s`, is
@@ -32,6 +39,13 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   import path still works through a shim that raises a `DeprecationWarning` and
   forwards `import`, submodules and `python -m holpy.logic.pyproof`; it will be
   removed in a later release.
+
+### Fixed
+
+- **A stored `z3` line is no longer accepted unchecked when Z3 is missing.** The `z3`
+  macro printed "Warning: Z3 is not installed" and returned the claim as a theorem; it
+  now raises `Z3Exception`. (`z3wrapper.check_z3 = False` still skips the check on
+  purpose.)
 
 ## [0.2.0] - 2026-12-15
 

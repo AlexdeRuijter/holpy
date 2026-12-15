@@ -26,7 +26,8 @@ def check_module(module: Any, *, theory: str | None = None,
     steps, unproved items (unless allowed), and anything the kernel rejects on re-checking
     the exported proofs. A theorem that rests on library theorems the library does not
     prove is listed in ``info`` (one line each); with ``no_assumptions`` it is a problem, unless
-    the statement is recorded as imported from a source named in ``allow_import``. An import
+    the statement is recorded as imported from a source named in ``allow_import``, and so is
+    every oracle step (``by(z3)``) of the module, which is otherwise listed in ``info``. An import
     step (``by(hol_light(...))``) in the module is a problem unless its source is allowed."""
     problems: list[str] = []
     cm = compile_module(module, theory=theory)
@@ -49,6 +50,10 @@ def check_module(module: Any, *, theory: str | None = None,
             for e in cm.report[it.name].groups.get("axiom", []):
                 if e["where"].startswith("gap"):
                     problems.append(f"{it.name}: assumes axiom {e.get('through') or it.name} (module)")
+        if no_assumptions:  # an oracle step of the module is trusted like an oracle proof
+            for line, oracle in getattr(it.result, "oracle_steps", []):
+                problems.append(f"{it.name}: line {line}: oracle:{oracle} (step not "
+                                "checked by the kernel)")
         gaps = getattr(it.result, "gaps", [])
         for g in gaps:
             if g.kind == "axiom":  # no proof is intended; listed, never a problem by itself
@@ -88,7 +93,8 @@ def main(argv: list[str] | None = None) -> int:
                     help="accept by(sorry) and statement-only theorems")
     ck.add_argument("--no-assumptions", action="store_true",
                     help="fail when a theorem rests on library theorems that have no proof "
-                         "or an oracle proof (otherwise they are listed as information)")
+                         "or an oracle proof, or has an oracle step such as by(z3) "
+                         "(otherwise they are listed as information)")
     ck.add_argument("--allow-import", action="append", default=[], metavar="SOURCE",
                     help="accept steps and library statements imported from SOURCE "
                          "(e.g. hol_light); repeatable. They are always listed per source")

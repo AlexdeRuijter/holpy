@@ -294,12 +294,13 @@ class Z3Macro(Macro):
         self.limit = None
 
     def eval(self, args, prevs):
-        if z3_loaded:
+        if check_z3:
+            if not z3_loaded:
+                # Accepting the step unchecked would turn every z3 line into an axiom.
+                raise Z3Exception("Z3: a proof step uses the z3 oracle, but the Z3 solver "
+                                  "is not installed (pip install z3-solver)")
             assms = [prev.prop for prev in prevs]
-            if check_z3:
-                assert solve(Implies(*(assms + [args]))), "Z3: not solved."
-        else:
-            print("Warning: Z3 is not installed")
+            assert solve(Implies(*(assms + [args]))), "Z3: not solved."
 
         return Thm(args, *(th.hyps for th in prevs))
 
