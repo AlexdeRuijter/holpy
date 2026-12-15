@@ -10,9 +10,9 @@ remain in the git history of the repository and of upstream HolPy.
 ## Status and limits
 
 holpy 0.2.0 is an alpha release and its public API may change before 1.0. Not
-every bundled theorem has a proof that replays: on `main` at `880edb89` (measured 2026-11-13), 2,047
-of 3,763 library theorems replay in the kernel, 81 check but contain `sorry`,
-1,587 have no stored proof at all, and 48 fail to replay. Some proof steps are
+every bundled theorem has a proof that replays: on `main` at `1c651a8` (measured 2026-12-15), 2,053
+of 3,763 library theorems replay in the kernel, 78 check but contain `sorry`,
+1,584 have no stored proof at all, and 48 fail to replay. Some proof steps are
 decided by trusted oracles that expand to no kernel inferences (Z3, sympy and
 numerical evaluation of real constants); see the `CHANGELOG.md` "Known issues"
 section for the list and for the remaining known failures.
@@ -175,11 +175,11 @@ python scripts/check_library.py logic --out /tmp/logic_check.tsv
 ```
 
 Not every bundled theorem currently checks: some are known to fail. A recorded
-run is in `docs/library_check.tsv`; the numbers measured on `main` at `880edb89` and the remaining
+run is in `docs/library_check.tsv`; the numbers measured on `main` at `1c651a8` and the remaining
 failures are in the `CHANGELOG.md` "Known issues" section. Replaying all 3,763
-theorem rows on `main` at `880edb89` (2026-11-13, Python 3.14.4,
-`scripts/check_library.py --jobs 1`) gave `ok` 2047, `gaps` 81, `noproof` 1587
-and `fail` 48. `ok` means the stored proof replays in this kernel; 1,587 of the
+theorem rows on `main` at `1c651a8` (2026-12-15, Python 3.13,
+`scripts/check_library.py`) gave `ok` 2053, `gaps` 78, `noproof` 1584
+and `fail` 48. `ok` means the stored proof replays in this kernel; 1,584 of the
 theorems have no stored proof at all and are not verified, and 48 fail to
 replay.
 

@@ -4,7 +4,7 @@ All notable changes to holpy are documented in this file. The format is based
 on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project
 uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [0.2.0] - Unreleased
+## [0.2.0] - 2026-12-15
 
 The main addition is `holpy.logic.pyproof`, a proof language written as plain
 Python. Its proofs compile to ordinary HolPy proofs that the unchanged kernel
@@ -21,7 +21,8 @@ source. No file under `holpy/kernel` changed in this release.
   result is a `ProofTerm`, exported to the normal linear proof format and checked
   by `theory.check_proof`. Errors are reported as `file:line` with the failing
   step or chain link named, and a keep-going mode continues past a failed step.
-  The package docstring holds a syntax table.
+  The package docstring holds a syntax table. PRs #110-#120 reached `main`
+  together with the tutorial through PR #124.
   - Steps: library lemmas cited as `L.name` with premises found among the facts
     in scope, bounded premise discharge (facts, ∀/⟶ instances, side-condition
     lemmas), rewriting in both directions with conditional equations, mixed
@@ -110,6 +111,22 @@ source. No file under `holpy/kernel` changed in this release.
 
 - `semiring_norm` no longer rejects the second distributivity law of the same
   operations (PR #102).
+
+### Known issues
+
+- Measured on `main` at `1c651a8` (2026-12-15, Python 3.13): the test suite gives
+  1 failed, 1115 passed, 1 skipped and 59 xfailed; the failure is the baseline
+  entry `proofrec_test.py::ProofrecTest::testRecSolveSet`, and
+  `compare_test_baseline.py` exits 0. Library replay of all 3,763 theorem rows
+  (`docs/library_check.tsv`) gives `ok` 2053, `gaps` 78, `noproof` 1584 and
+  `fail` 48; a fresh run differs only in the Z3-brittle `set.nat_finite`.
+- pyproof is new and its API may change. Not supported yet: three-way `elif`,
+  oracle steps (`by(z3)` raises an error), and a script that checks the
+  `by(hol_light(...))` imports against HOL Light; imports are listed per source
+  but never counted as proved.
+- The other known issues of 0.1.0 below still apply: the trusted oracle
+  macros, the experimental `holpy.integral`, `Level.PRIMITIVE` on
+  self-citing proofs, and geometry issues #17 and #18.
 
 ## [0.1.0] - 2026-11-13
 
