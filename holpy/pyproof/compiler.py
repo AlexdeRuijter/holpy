@@ -33,6 +33,23 @@ from holpy.pyproof.terms import _DUNDER, _Terms
 _SPELL = {"==": "=", "<": "<", "<=": "<="}
 
 
+def transitivity_candidate(shape: Term) -> str | None:
+    """A library theorem that states ``shape`` (``a R b ⟶ b S c ⟶ a T c``) up to the names
+    of its variables, if there is one."""
+    for name, th in theory.thy.get_data("theorems").items():
+        try:
+            rule = as_rule(ProofTerm.theorem(name), curry=True)
+            if len(rule.pats) != 2:
+                continue
+            inst = matcher.first_order_match(rule.concl, shape.strip_implies()[1])
+            for p, q in zip(rule.pats, shape.strip_implies()[0]):
+                inst = matcher.first_order_match(p, q, inst)
+        except Exception:
+            continue
+        return name
+    return None
+
+
 class _Compiler(_Terms, _Discharge, _Rewriting, _Matching):
     def __init__(self, tree: ast.FunctionDef, filename: str, keep_going: bool,
                  namespace: dict[str, Any] | None = None):
@@ -226,6 +243,11 @@ class _Compiler(_Terms, _Discharge, _Rewriting, _Matching):
                 last = self.self_fact(st.value, facts)
                 self.names[st.targets[0].id] = last
                 facts.append(last)
+            elif (isinstance(st, ast.Assign) and self.is_instance_call(st.value)
+                  and len(st.targets) == 1 and isinstance(st.targets[0], ast.Name)):
+                last = self.instance_fact(st, st.value, facts)
+                self.names[st.targets[0].id] = last
+                facts.append(last)
             elif isinstance(st, ast.Assign):
                 last = self.choose(st, body[idx + 1:], facts, assumed, goal)
                 facts.append(last)
@@ -265,6 +287,32 @@ class _Compiler(_Terms, _Discharge, _Rewriting, _Matching):
                                "end it with an assert")
         return inner
 
+    @staticmethod
+    def is_ellipsis(body: list[ast.stmt]) -> bool:
+        return (len(body) == 1 and isinstance(body[0], ast.Expr)
+                and isinstance(body[0].value, ast.Constant) and body[0].value.value is ...)
+
+    def branches(self, st: ast.If, one: tuple[Term, list[ast.stmt], ast.stmt],
+                 two: tuple[Term, list[ast.stmt], ast.stmt], facts: list[ProofTerm],
+                 assumed: list[Term]) -> tuple[ProofTerm, ProofTerm]:
+        """Both branches of a case split. A branch whose body is ``...`` is unproved: it
+        owes the claim the other branch ends with, recorded as a gap."""
+        open_ = [self.is_ellipsis(b[1]) for b in (one, two)]
+        if all(open_):
+            raise PyProofError(f"{self.loc(st)}: both branches are `...`, so nothing says "
+                               "what they prove; prove one of them, or leave the whole "
+                               "proof as `...`")
+        done = [None if o else self.branch(b[2], b[0], b[1], facts, assumed)
+                for o, b in zip(open_, (one, two))]
+        claim = next(d for d in done if d is not None).prop
+        for k, b in enumerate((one, two)):
+            if done[k] is None:
+                hyp, body = b[0], b[1]
+                self.gaps.append(Gap(body[0].lineno, Implies(hyp, claim),
+                                     "branch without proof", kind="unproved"))
+                done[k] = ProofTerm.sorry(Thm(claim, tuple(dict.fromkeys(assumed + [hyp]))))
+        return done[0], done[1]  # type: ignore[return-value]
+
     def cases(self, st: ast.If, facts: list[ProofTerm], assumed: list[Term]) -> ProofTerm:
         """``if A: .. else: ..`` (excluded middle on A) or ``if A: .. elif B: ..`` (needs
         the fact ``A | B``). Every branch must end with the same claim."""
@@ -281,19 +329,49 @@ class _Compiler(_Terms, _Discharge, _Rewriting, _Matching):
                 scope = "\n".join(f"    - {f.prop}" for f in facts) or "    (none)"
                 raise PyProofError(f"{self.loc(st)}: `if/elif` needs the fact {disj} in scope"
                                    f"\n  facts in scope:\n{scope}")
-            b1 = self.branch(st, P, st.body, facts, assumed)
-            b2 = self.branch(other, Q, other.body, facts, assumed)
+            b1, b2 = self.branches(st, (P, st.body, st), (Q, other.body, other),
+                                   facts, assumed)
             thm, hyps = "disjE", (fact, P, Q)
         else:
             Q = Not(P)
-            b1 = self.branch(st, P, st.body, facts, assumed)
-            b2 = self.branch(st.orelse[0], Q, st.orelse, facts, assumed)
+            b1, b2 = self.branches(st, (P, st.body, st), (Q, st.orelse, st.orelse[0]),
+                                   facts, assumed)
             thm, hyps = "classical_cases", (None, P, Q)
         if b1.prop != b2.prop:
             raise PyProofError(f"{self.loc(st)}: the branches end with different claims: "
                                f"{b1.prop} and {b2.prop}")
         imps = (b1.implies_intr(hyps[1]), b2.implies_intr(hyps[2]))
         return logic.apply_theorem(thm, *(imps if hyps[0] is None else (hyps[0], *imps)))
+
+    def is_instance_call(self, e: ast.expr) -> bool:
+        """``other(u, v)`` or ``L.name(u, v)``: an instance of a theorem, not ``choose``."""
+        return (isinstance(e, ast.Call) and not self.is_inv(e)
+                and not (isinstance(e.func, ast.Name)
+                         and (e.func.id in ("choose", self.name) or e.func.id in self.vars)))
+
+    def instance_fact(self, st: ast.Assign, call: ast.Call, facts: list[ProofTerm]
+                      ) -> ProofTerm:
+        """``pm = other(u, v)``: the theorem at these arguments, a named fact. Its premises
+        are discharged from the facts in scope, as for a self-call (without the induction
+        check)."""
+        where = f"{self.loc(st)}: `{ast.unparse(st)}`"
+        _, pt = self.reason_pt(st, call, where)
+        shown = pt.prop
+        while pt.prop.is_implies():
+            prem = pt.prop.arg1
+            if prem.get_svars():
+                raise PyProofError(f"{where}\n  the premise {prem} is not fixed by the "
+                                   "arguments; give the missing ones (by keyword if needed)")
+            got = self.discharge(prem, list(facts), DEPTH, [])
+            if got is None:
+                raise PyProofError(f"{where}\n  the instance\n    {shown}\n  needs {prem}, "
+                                   "which is not provable from the facts in scope")
+            pt = pt.implies_elim(got)
+        if pt.prop.get_svars():
+            raise PyProofError(f"{where}\n  the instance {pt.prop} still has unknowns "
+                               f"{', '.join(str(v) for v in pt.prop.get_svars())}; give "
+                               "them as arguments")
+        return pt
 
     def choose(self, st: ast.Assign, rest: list[ast.stmt], facts: list[ProofTerm],
                assumed: list[Term], goal: Term | None = None) -> ProofTerm:
@@ -574,7 +652,15 @@ class _Compiler(_Terms, _Discharge, _Rewriting, _Matching):
                 eqs.append((str(f.prop), f))
             else:
                 eqs.append(self.reason_pt(st, r, where))
-        return self.rewrite_with(lhs, rhs, eqs, where, f"link {k}")
+        try:
+            return self.rewrite_with(lhs, rhs, eqs, where, f"link {k}")
+        except PyProofError as err:
+            # not a rewrite: the link as a step of its own, as an assert would prove it
+            # (`by(L.le_antisym, h1, h2)` for `a == b` with h1: a <= b, h2: b <= a)
+            try:
+                return self.justify(st, Eq(lhs, rhs), list(self.scope_facts), rs)
+            except PyProofError:
+                raise err from None
 
     def combine(self, acc: ProofTerm, rel1: str, link: ProofTerm, rel2: str, k: int,
                 where: str) -> tuple[ProofTerm, str]:
@@ -594,8 +680,19 @@ class _Compiler(_Terms, _Discharge, _Rewriting, _Matching):
         T = str(acc.prop.fun.arg.get_type())
         lemma = TRANS.get((T, rel1, rel2))
         if lemma is None:
+            a, b, c = (Var(n, acc.prop.fun.arg.get_type()) for n in ("a", "b", "c"))
+            rel = "<" if "<" in (rel1, rel2) else "<="
+            shape = Implies(self.relation(rel1, a, b), self.relation(rel2, b, c),
+                            self.relation(rel, a, c))
+            fit = transitivity_candidate(shape)
+            how = (f"the library lemma {fit} fits: register it in the module with\n"
+                   f"    register_transitivity({T!r}, {rel1!r}, {rel2!r}, {fit!r})"
+                   if fit is not None else
+                   f"prove `{shape}` as a lemma and register it in the module with\n"
+                   f"    register_transitivity({T!r}, {rel1!r}, {rel2!r}, \"<lemma name>\")")
             raise PyProofError(f"{where}\n  link {k}: no transitivity lemma registered for "
-                               f"`{rel1}` then `{rel2}` on {T}; see register_transitivity")
+                               f"`{rel1}` then `{rel2}` on {T}, so the links cannot be "
+                               f"combined; {how}\n  (from holpy.pyproof import register_transitivity)")
         rule = as_rule(self.theorem_pt(lemma), curry=True)
         try:
             if len(rule.pats) != 2:
@@ -697,6 +794,8 @@ class _Compiler(_Terms, _Discharge, _Rewriting, _Matching):
                     and msg.func.id == "by"):
                 raise PyProofError(f"{self.loc(st)}: the justification must look like by(...)")
             by_args = list(msg.args)
+        if len(by_args) == 1 and isinstance(by_args[0], ast.Tuple):
+            by_args = list(by_args[0].elts)  # by((L.x, L.y)) is by(L.x, L.y)
         cited: list[ProofTerm] = []
         lemma_args = []
         for a in by_args:
@@ -722,7 +821,8 @@ class _Compiler(_Terms, _Discharge, _Rewriting, _Matching):
             try:
                 return self.rewrite_with(claim.arg1, claim.arg, eqs, where, "the claim")
             except PyProofError:
-                if len(lemma_args) != 1 or eqs[0][1].prop.arg1.get_type() != BoolType:
+                if len(lemma_args) != 1 or as_rule(eqs[0][1], curry=True).concl.arg1 \
+                        .get_type() != BoolType:
                     raise
                 n_eq = 0  # a single iff (a definition) may instead be used on the claim itself
         if n_eq:
@@ -737,6 +837,13 @@ class _Compiler(_Terms, _Discharge, _Rewriting, _Matching):
                     if got is not f:
                         self.uses.append(f"{claim} by fact {f.prop}")
                     return got
+            if claim.is_equals():  # an equation is accepted either way round
+                flipped = Eq(claim.rhs, claim.lhs)
+                for f in cited:
+                    got = f if f.prop == flipped else self.instantiate(f, flipped, facts)
+                    if got is not None:
+                        self.uses.append(f"{claim} by fact {f.prop}, reversed")
+                        return got.symmetric()
             if claim.is_conj() and cited:  # a conjunction of cited facts
                 got = self.discharge(claim, list(cited), DEPTH, [])
                 if got is not None:
