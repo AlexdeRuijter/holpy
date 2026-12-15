@@ -383,13 +383,78 @@
             }
         },
         {
+            "attributes": [],
+            "name": "real_le_mul_conj",
+            "prop": "0 ≤ x ∧ 0 ≤ y ⟶ 0 ≤ x * y",
+            "ty": "thm",
+            "vars": {
+                "x": "real",
+                "y": "real"
+            }
+        },
+        {
             "attributes": [
                 "hint_forward",
                 "hint_backward",
                 "hint_backward1"
             ],
             "name": "real_le_mul",
+            "num_gaps": 0,
+            "proof": [
+                {
+                    "args": "0 ≤ x",
+                    "id": "0",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "0 ≤ x ⊢ 0 ≤ x"
+                },
+                {
+                    "args": "0 ≤ y",
+                    "id": "1",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "0 ≤ y ⊢ 0 ≤ y"
+                },
+                {
+                    "args": "conjI",
+                    "id": "2",
+                    "prevs": [
+                        "0",
+                        "1"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "0 ≤ x, 0 ≤ y ⊢ 0 ≤ x ∧ 0 ≤ y"
+                },
+                {
+                    "args": "real_le_mul_conj",
+                    "id": "3",
+                    "prevs": [
+                        "2"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "0 ≤ x, 0 ≤ y ⊢ 0 ≤ x * y"
+                },
+                {
+                    "args": "0 ≤ y",
+                    "id": "4",
+                    "prevs": [
+                        "3"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "0 ≤ x ⊢ 0 ≤ y ⟶ 0 ≤ x * y"
+                },
+                {
+                    "args": "0 ≤ x",
+                    "id": "5",
+                    "prevs": [
+                        "4"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ 0 ≤ x ⟶ 0 ≤ y ⟶ 0 ≤ x * y"
+                }
+            ],
             "prop": "0 ≤ x ⟶ 0 ≤ y ⟶ 0 ≤ x * y",
+            "steps": [],
             "ty": "thm",
             "vars": {
                 "x": "real",
@@ -29410,6 +29475,145 @@
             "type": "real ⇒ real"
         },
         {
+            "name": "real_abs_def",
+            "num_gaps": 0,
+            "proof": [
+                {
+                    "args": "abs_def, abs (x::real) = (if 0 ≤ x then x else -x)",
+                    "id": "0",
+                    "prevs": [],
+                    "rule": "rewrite_goal",
+                    "th": "⊢ abs (x::real) = (if 0 ≤ x then x else -x)"
+                },
+                {
+                    "args": "",
+                    "id": "1",
+                    "prevs": [
+                        "0"
+                    ],
+                    "rule": "intros",
+                    "th": "⊢ abs (x::real) = (if 0 ≤ x then x else -x)"
+                }
+            ],
+            "prop": "abs (x::real) = (if 0 ≤ x then x else -x)",
+            "ty": "thm",
+            "vars": {
+                "x": "real"
+            }
+        },
+        {
+            "name": "real_max_def",
+            "num_gaps": 0,
+            "proof": [
+                {
+                    "args": "max_def, max (x::real) y = (if x ≤ y then y else x)",
+                    "id": "0",
+                    "prevs": [],
+                    "rule": "rewrite_goal",
+                    "th": "⊢ max (x::real) y = (if x ≤ y then y else x)"
+                },
+                {
+                    "args": "",
+                    "id": "1",
+                    "prevs": [
+                        "0"
+                    ],
+                    "rule": "intros",
+                    "th": "⊢ max (x::real) y = (if x ≤ y then y else x)"
+                }
+            ],
+            "prop": "max (x::real) y = (if x ≤ y then y else x)",
+            "ty": "thm",
+            "vars": {
+                "x": "real",
+                "y": "real"
+            }
+        },
+        {
+            "name": "real_min_def",
+            "num_gaps": 0,
+            "proof": [
+                {
+                    "args": "min_def, min (x::real) y = (if x ≤ y then x else y)",
+                    "id": "0",
+                    "prevs": [],
+                    "rule": "rewrite_goal",
+                    "th": "⊢ min (x::real) y = (if x ≤ y then x else y)"
+                },
+                {
+                    "args": "",
+                    "id": "1",
+                    "prevs": [
+                        "0"
+                    ],
+                    "rule": "intros",
+                    "th": "⊢ min (x::real) y = (if x ≤ y then x else y)"
+                }
+            ],
+            "prop": "min (x::real) y = (if x ≤ y then x else y)",
+            "ty": "thm",
+            "vars": {
+                "x": "real",
+                "y": "real"
+            }
+        },
+        {
+            "name": "real_greater_eq_def",
+            "num_gaps": 0,
+            "proof": [
+                {
+                    "args": "greater_eq_def, (x::real) ≥ y ⟷ y ≤ x",
+                    "id": "0",
+                    "prevs": [],
+                    "rule": "rewrite_goal",
+                    "th": "⊢ (x::real) ≥ y ⟷ y ≤ x"
+                },
+                {
+                    "args": "",
+                    "id": "1",
+                    "prevs": [
+                        "0"
+                    ],
+                    "rule": "intros",
+                    "th": "⊢ (x::real) ≥ y ⟷ y ≤ x"
+                }
+            ],
+            "prop": "(x::real) ≥ y ⟷ y ≤ x",
+            "ty": "thm",
+            "vars": {
+                "x": "real",
+                "y": "real"
+            }
+        },
+        {
+            "name": "real_greater_def",
+            "num_gaps": 0,
+            "proof": [
+                {
+                    "args": "greater_def, (x::real) > y ⟷ y < x",
+                    "id": "0",
+                    "prevs": [],
+                    "rule": "rewrite_goal",
+                    "th": "⊢ (x::real) > y ⟷ y < x"
+                },
+                {
+                    "args": "",
+                    "id": "1",
+                    "prevs": [
+                        "0"
+                    ],
+                    "rule": "intros",
+                    "th": "⊢ (x::real) > y ⟷ y < x"
+                }
+            ],
+            "prop": "(x::real) > y ⟷ y < x",
+            "ty": "thm",
+            "vars": {
+                "x": "real",
+                "y": "real"
+            }
+        },
+        {
             "attributes": [
                 "hint_backward",
                 "hint_backward1",
@@ -30871,129 +31075,7 @@
                 "hint_rewrite"
             ],
             "name": "real_sgn_sqrt",
-            "num_gaps": 1,
-            "proof": [
-                {
-                    "args": "",
-                    "id": "0",
-                    "prevs": [],
-                    "rule": "subproof",
-                    "th": "⊢ x = 0 ⟶ real_sgn (sqrt x) = real_sgn x"
-                },
-                {
-                    "args": "x = 0",
-                    "id": "0.0",
-                    "prevs": [],
-                    "rule": "assume",
-                    "th": "x = 0 ⊢ x = 0"
-                },
-                {
-                    "args": "sqrt_0, real_sgn (sqrt 0) = real_sgn 0",
-                    "id": "0.1",
-                    "prevs": [],
-                    "rule": "rewrite_goal",
-                    "th": "⊢ real_sgn (sqrt 0) = real_sgn 0"
-                },
-                {
-                    "args": "real_sgn (sqrt x) = real_sgn x",
-                    "id": "0.2",
-                    "prevs": [
-                        "0.0",
-                        "0.1"
-                    ],
-                    "rule": "rewrite_goal_with_prev",
-                    "th": "x = 0 ⊢ real_sgn (sqrt x) = real_sgn x"
-                },
-                {
-                    "args": "",
-                    "id": "0.3",
-                    "prevs": [
-                        "0.0",
-                        "0.2"
-                    ],
-                    "rule": "intros",
-                    "th": "⊢ x = 0 ⟶ real_sgn (sqrt x) = real_sgn x"
-                },
-                {
-                    "args": "",
-                    "id": "1",
-                    "prevs": [],
-                    "rule": "subproof",
-                    "th": "⊢ ¬(x = 0) ⟶ real_sgn (sqrt x) = real_sgn x"
-                },
-                {
-                    "args": "¬(x = 0)",
-                    "id": "1.0",
-                    "prevs": [],
-                    "rule": "assume",
-                    "th": "¬(x = 0) ⊢ ¬(x = 0)"
-                },
-                {
-                    "args": "",
-                    "id": "1.1",
-                    "prevs": [],
-                    "rule": "sorry",
-                    "th": "¬(x = 0) ⊢ real_sgn (sqrt x) = real_sgn x"
-                },
-                {
-                    "args": "",
-                    "id": "1.2",
-                    "prevs": [
-                        "1.0",
-                        "1.1"
-                    ],
-                    "rule": "intros",
-                    "th": "⊢ ¬(x = 0) ⟶ real_sgn (sqrt x) = real_sgn x"
-                },
-                {
-                    "args": "classical_cases",
-                    "id": "2",
-                    "prevs": [
-                        "0",
-                        "1"
-                    ],
-                    "rule": "apply_theorem",
-                    "th": "⊢ real_sgn (sqrt x) = real_sgn x"
-                },
-                {
-                    "args": "",
-                    "id": "3",
-                    "prevs": [
-                        "2"
-                    ],
-                    "rule": "intros",
-                    "th": "⊢ real_sgn (sqrt x) = real_sgn x"
-                }
-            ],
             "prop": "real_sgn (sqrt x) = real_sgn x",
-            "steps": [
-                {
-                    "case": "x= 0",
-                    "goal_id": "0",
-                    "method_name": "cases"
-                },
-                {
-                    "goal_id": "0",
-                    "method_name": "introduction"
-                },
-                {
-                    "fact_ids": [
-                        "0.0"
-                    ],
-                    "goal_id": "0.1",
-                    "method_name": "rewrite_goal_with_prev"
-                },
-                {
-                    "goal_id": "0.1",
-                    "method_name": "rewrite_goal",
-                    "sym": "false",
-                    "theorem": "sqrt_0"
-                },
-                {
-                    "goal_id": "1",
-                    "method_name": "introduction"
-                }
-            ],
             "ty": "thm",
             "vars": {
                 "x": "real"

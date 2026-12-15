@@ -104,5 +104,457 @@
   "real.real_le_total": {
     "source": "hol_light",
     "name": "REAL_LE_TOTAL"
+  },
+  "metric.always_eventually": {
+    "source": "hol_light",
+    "name": "ALWAYS_EVENTUALLY"
+  },
+  "metric.eventually_happens": {
+    "source": "hol_light",
+    "name": "EVENTUALLY_HAPPENS"
+  },
+  "metric.eventually_sequentially": {
+    "source": "hol_light",
+    "name": "EVENTUALLY_SEQUENTIALLY"
+  },
+  "metric.eventually_within_imp": {
+    "source": "hol_light",
+    "name": "EVENTUALLY_WITHIN_IMP"
+  },
+  "metric.real_compact_interval": {
+    "source": "hol_light",
+    "name": "REAL_COMPACT_INTERVAL"
+  },
+  "metric.within_within": {
+    "source": "hol_light",
+    "name": "WITHIN_WITHIN"
+  },
+  "real.real_eq_inv2": {
+    "source": "hol_light",
+    "name": "REAL_EQ_INV2"
+  },
+  "real.real_le_ladd_imp": {
+    "source": "hol_light",
+    "name": "REAL_LE_LADD_IMP"
+  },
+  "real.real_le_lt": {
+    "source": "hol_light",
+    "name": "REAL_LE_LT"
+  },
+  "real.real_of_nat_add": {
+    "source": "hol_light",
+    "name": "REAL_OF_NUM_ADD"
+  },
+  "real.real_of_nat_eq": {
+    "source": "hol_light",
+    "name": "REAL_OF_NUM_EQ"
+  },
+  "real.real_of_nat_le": {
+    "source": "hol_light",
+    "name": "REAL_OF_NUM_LE"
+  },
+  "real.real_of_nat_lt": {
+    "source": "hol_light",
+    "name": "REAL_OF_NUM_LT"
+  },
+  "real.real_of_nat_mul": {
+    "source": "hol_light",
+    "name": "REAL_OF_NUM_MUL"
+  },
+  "real.real_pow_eq_odd_eq": {
+    "source": "hol_light",
+    "name": "REAL_POW_EQ_ODD_EQ"
+  },
+  "real.real_sgn_sqrt": {
+    "source": "hol_light",
+    "name": "REAL_SGN_SQRT"
+  },
+  "real.sqrt_works_gen_2": {
+    "source": "hol_light",
+    "name": "REAL_SQRT_POW_2"
+  },
+  "realanalysis.real_continuous_at_id": {
+    "source": "hol_light",
+    "name": "REAL_CONTINUOUS_AT_ID"
+  },
+  "realanalysis.real_continuous_atreal": {
+    "source": "hol_light",
+    "name": "REAL_CONTINUOUS_ATREAL"
+  },
+  "realanalysis.real_continuous_atreal_withinreal": {
+    "source": "hol_light",
+    "name": "REAL_CONTINUOUS_ATREAL_WITHINREAL"
+  },
+  "realanalysis.real_continuous_const": {
+    "source": "hol_light",
+    "name": "REAL_CONTINUOUS_CONST"
+  },
+  "realanalysis.real_continuous_on_eq_continuous_within": {
+    "source": "hol_light",
+    "name": "REAL_CONTINUOUS_ON_EQ_CONTINUOUS_WITHIN"
+  },
+  "realanalysis.real_continuous_on_id": {
+    "source": "hol_light",
+    "name": "REAL_CONTINUOUS_ON_ID"
+  },
+  "realanalysis.real_continuous_on_lmul": {
+    "source": "hol_light",
+    "name": "REAL_CONTINUOUS_ON_LMUL"
+  },
+  "realanalysis.real_continuous_on_rmul": {
+    "source": "hol_light",
+    "name": "REAL_CONTINUOUS_ON_RMUL"
+  },
+  "realanalysis.real_infsum_unique": {
+    "source": "hol_light",
+    "name": "REAL_INFSUM_UNIQUE"
+  },
+  "realanalysis.real_series_0": {
+    "source": "hol_light",
+    "name": "REAL_SERIES_0"
+  },
+  "realanalysis.real_series_absconv_imp_conv": {
+    "source": "hol_light",
+    "name": "REAL_SERIES_ABSCONV_IMP_CONV"
+  },
+  "realanalysis.real_series_cauchy": {
+    "source": "hol_light",
+    "name": "REAL_SERIES_CAUCHY"
+  },
+  "realanalysis.real_series_lmul": {
+    "source": "hol_light",
+    "name": "REAL_SERIES_LMUL"
+  },
+  "realanalysis.real_series_neg": {
+    "source": "hol_light",
+    "name": "REAL_SERIES_NEG"
+  },
+  "realanalysis.real_series_restrict": {
+    "source": "hol_light",
+    "name": "REAL_SERIES_RESTRICT"
+  },
+  "realanalysis.real_series_terms_tozero": {
+    "source": "hol_light",
+    "name": "REAL_SERIES_TERMS_TOZERO"
+  },
+  "realanalysis.real_summable_0": {
+    "source": "hol_light",
+    "name": "REAL_SUMMABLE_0"
+  },
+  "realanalysis.real_summable_finite": {
+    "source": "hol_light",
+    "name": "REAL_SUMMABLE_FINITE"
+  },
+  "realanalysis.real_summable_from_elsewhere": {
+    "source": "hol_light",
+    "name": "REAL_SUMMABLE_FROM_ELSEWHERE"
+  },
+  "realanalysis.real_summable_gp": {
+    "source": "hol_light",
+    "name": "REAL_SUMMABLE_GP"
+  },
+  "realanalysis.real_summable_iff_eventually": {
+    "source": "hol_light",
+    "name": "REAL_SUMMABLE_IFF_EVENTUALLY"
+  },
+  "realanalysis.real_summable_lmul": {
+    "source": "hol_light",
+    "name": "REAL_SUMMABLE_LMUL"
+  },
+  "realanalysis.real_sums_gp": {
+    "source": "hol_light",
+    "name": "REAL_SUMS_GP"
+  },
+  "realanalysis.real_sums_infsum": {
+    "source": "hol_light",
+    "name": "REAL_SUMS_INFSUM"
+  },
+  "realanalysis.real_sums_summable": {
+    "source": "hol_light",
+    "name": "REAL_SUMS_SUMMABLE"
+  },
+  "realanalysis.withinreal_univ": {
+    "source": "hol_light",
+    "name": "WITHINREAL_UNIV"
+  },
+  "realderivative.has_real_derivative_atreal": {
+    "source": "hol_light",
+    "name": "HAS_REAL_DERIVATIVE_ATREAL"
+  },
+  "realderivative.has_real_derivative_atreal_within": {
+    "source": "hol_light",
+    "name": "HAS_REAL_DERIVATIVE_ATREAL_WITHIN"
+  },
+  "realderivative.has_real_derivative_imp_continuous_atreal": {
+    "source": "hol_light",
+    "name": "HAS_REAL_DERIVATIVE_IMP_CONTINUOUS_ATREAL"
+  },
+  "realderivative.has_real_derivative_lmul_within": {
+    "source": "hol_light",
+    "name": "HAS_REAL_DERIVATIVE_LMUL_WITHIN"
+  },
+  "realderivative.has_real_derivative_sqrt": {
+    "source": "hol_light",
+    "name": "HAS_REAL_DERIVATIVE_SQRT"
+  },
+  "realderivative.has_real_derivative_withinreal": {
+    "source": "hol_light",
+    "name": "HAS_REAL_DERIVATIVE_WITHINREAL"
+  },
+  "realderivative.real_differentiable_imp_continuous_atreal": {
+    "source": "hol_light",
+    "name": "REAL_DIFFERENTIABLE_IMP_CONTINUOUS_ATREAL"
+  },
+  "realderivative.real_differentiable_imp_continuous_withinreal": {
+    "source": "hol_light",
+    "name": "REAL_DIFFERENTIABLE_IMP_CONTINUOUS_WITHINREAL"
+  },
+  "realderivative.real_differentiable_on_differentiable": {
+    "source": "hol_light",
+    "name": "REAL_DIFFERENTIABLE_ON_DIFFERENTIABLE"
+  },
+  "realderivative.real_differentiable_on_imp_real_continuous_on": {
+    "source": "hol_light",
+    "name": "REAL_DIFFERENTIABLE_ON_IMP_REAL_CONTINUOUS_ON"
+  },
+  "realderivative.reallim_1_over_n": {
+    "source": "hol_light",
+    "name": "REALLIM_1_OVER_N"
+  },
+  "realintegral.has_real_integral_is_0": {
+    "source": "hol_light",
+    "name": "HAS_REAL_INTEGRAL_IS_0"
+  },
+  "realintegral.has_real_integral_lmul": {
+    "source": "hol_light",
+    "name": "HAS_REAL_INTEGRAL_LMUL"
+  },
+  "realintegral.has_real_integral_neg": {
+    "source": "hol_light",
+    "name": "HAS_REAL_INTEGRAL_NEG"
+  },
+  "realintegral.has_real_integral_null": {
+    "source": "hol_light",
+    "name": "HAS_REAL_INTEGRAL_NULL"
+  },
+  "realintegral.has_real_integral_open_interval": {
+    "source": "hol_light",
+    "name": "HAS_REAL_INTEGRAL_OPEN_INTERVAL"
+  },
+  "realintegral.has_real_integral_reflect_gen": {
+    "source": "hol_light",
+    "name": "HAS_REAL_INTEGRAL_REFLECT_GEN"
+  },
+  "realintegral.has_real_integral_reflect_lemma": {
+    "source": "hol_light",
+    "name": "HAS_REAL_INTEGRAL_REFLECT_LEMMA"
+  },
+  "realintegral.has_real_integral_restrict": {
+    "source": "hol_light",
+    "name": "HAS_REAL_INTEGRAL_RESTRICT"
+  },
+  "realintegral.has_real_measure_affinity": {
+    "source": "hol_light",
+    "name": "HAS_REAL_MEASURE_AFFINITY"
+  },
+  "realintegral.real_integrable_continuous": {
+    "source": "hol_light",
+    "name": "REAL_INTEGRABLE_CONTINUOUS"
+  },
+  "realintegral.real_integrable_straddle": {
+    "source": "hol_light",
+    "name": "REAL_INTEGRABLE_STRADDLE"
+  },
+  "realintegral.real_integrable_uniform_limit": {
+    "source": "hol_light",
+    "name": "REAL_INTEGRABLE_UNIFORM_LIMIT"
+  },
+  "floor.integer_add_conj": {
+    "source": "hol_light",
+    "name": "INTEGER_ADD"
+  },
+  "floor.integer_sub_conj": {
+    "source": "hol_light",
+    "name": "INTEGER_SUB"
+  },
+  "floor.real_abs_integer_lemma_conj": {
+    "source": "hol_light",
+    "name": "REAL_ABS_INTEGER_LEMMA"
+  },
+  "metric.eventually_mono_conj": {
+    "source": "hol_light",
+    "name": "EVENTUALLY_MONO"
+  },
+  "real.real_le_mul_conj": {
+    "source": "hol_light",
+    "name": "REAL_LE_MUL"
+  },
+  "realanalysis.real_continuous_add_conj": {
+    "source": "hol_light",
+    "name": "REAL_CONTINUOUS_ADD"
+  },
+  "realanalysis.real_continuous_attains_inf_conj": {
+    "source": "hol_light",
+    "name": "REAL_CONTINUOUS_ATTAINS_INF"
+  },
+  "realanalysis.real_continuous_mul_conj": {
+    "source": "hol_light",
+    "name": "REAL_CONTINUOUS_MUL"
+  },
+  "realanalysis.real_continuous_on_sub_conj": {
+    "source": "hol_light",
+    "name": "REAL_CONTINUOUS_ON_SUB"
+  },
+  "realanalysis.real_continuous_withinreal_subset_conj": {
+    "source": "hol_light",
+    "name": "REAL_CONTINUOUS_WITHINREAL_SUBSET"
+  },
+  "realanalysis.real_power_series_conv_imp_absconv_conj": {
+    "source": "hol_light",
+    "name": "REAL_POWER_SERIES_CONV_IMP_ABSCONV"
+  },
+  "realanalysis.real_series_bound_conj": {
+    "source": "hol_light",
+    "name": "REAL_SERIES_BOUND"
+  },
+  "realanalysis.real_series_pos_conj": {
+    "source": "hol_light",
+    "name": "REAL_SERIES_POS"
+  },
+  "realanalysis.real_series_unique_conj": {
+    "source": "hol_light",
+    "name": "REAL_SERIES_UNIQUE"
+  },
+  "realanalysis.real_sums_offset_conj": {
+    "source": "hol_light",
+    "name": "REAL_SUMS_OFFSET"
+  },
+  "realanalysis.reallim_inverse_conj": {
+    "source": "hol_light",
+    "name": "REALLIM_INV"
+  },
+  "realanalysis.reallim_null_comparison_conj": {
+    "source": "hol_light",
+    "name": "REALLIM_NULL_COMPARISON"
+  },
+  "realanalysis.reallim_real_continuous_function_conj": {
+    "source": "hol_light",
+    "name": "REALLIM_REAL_CONTINUOUS_FUNCTION"
+  },
+  "realanalysis.reallim_ubound_conj": {
+    "source": "hol_light",
+    "name": "REALLIM_UBOUND"
+  },
+  "realderivative.has_real_derivative_mul_within_conj": {
+    "source": "hol_light",
+    "name": "HAS_REAL_DERIVATIVE_MUL_WITHIN"
+  },
+  "realderivative.has_real_derivative_sum_conj": {
+    "source": "hol_light",
+    "name": "HAS_REAL_DERIVATIVE_SUM"
+  },
+  "realderivative.has_real_derivative_within_subset_conj": {
+    "source": "hol_light",
+    "name": "HAS_REAL_DERIVATIVE_WITHIN_SUBSET"
+  },
+  "realderivative.has_real_derivative_zero_constant_conj": {
+    "source": "hol_light",
+    "name": "HAS_REAL_DERIVATIVE_ZERO_CONSTANT"
+  },
+  "realderivative.real_derivative_neg_right_minimum_conj": {
+    "source": "hol_light",
+    "name": "REAL_DERIVATIVE_NEG_RIGHT_MINIMUM"
+  },
+  "realderivative.real_derivative_pos_left_minimum_conj": {
+    "source": "hol_light",
+    "name": "REAL_DERIVATIVE_POS_LEFT_MINIMUM"
+  },
+  "realderivative.real_derivative_unique_atreal_conj": {
+    "source": "hol_light",
+    "name": "REAL_DERIVATIVE_UNIQUE_ATREAL"
+  },
+  "realderivative.real_derivative_zero_maxmin_conj": {
+    "source": "hol_light",
+    "name": "REAL_DERIVATIVE_ZERO_MAXMIN"
+  },
+  "realderivative.real_rolle_conj": {
+    "source": "hol_light",
+    "name": "REAL_ROLLE"
+  },
+  "realintegral.absolutely_real_integrable_add_conj": {
+    "source": "hol_light",
+    "name": "ABSOLUTELY_REAL_INTEGRABLE_ADD"
+  },
+  "realintegral.absolutely_real_integrable_integrable_bound_conj": {
+    "source": "hol_light",
+    "name": "ABSOLUTELY_REAL_INTEGRABLE_INTEGRABLE_BOUND"
+  },
+  "realintegral.absolutely_real_integrable_min_conj": {
+    "source": "hol_light",
+    "name": "ABSOLUTELY_REAL_INTEGRABLE_MIN"
+  },
+  "realintegral.has_real_integral_add_conj": {
+    "source": "hol_light",
+    "name": "HAS_REAL_INTEGRAL_ADD"
+  },
+  "realintegral.has_real_integral_bound_conj": {
+    "source": "hol_light",
+    "name": "HAS_REAL_INTEGRAL_BOUND"
+  },
+  "realintegral.has_real_integral_combine_conj": {
+    "source": "hol_light",
+    "name": "HAS_REAL_INTEGRAL_COMBINE"
+  },
+  "realintegral.has_real_integral_le_conj": {
+    "source": "hol_light",
+    "name": "HAS_REAL_INTEGRAL_LE"
+  },
+  "realintegral.has_real_integral_substitution_conj": {
+    "source": "hol_light",
+    "name": "HAS_REAL_INTEGRAL_SUBSTITUTION"
+  },
+  "realintegral.has_real_integral_substitution_simple_conj": {
+    "source": "hol_light",
+    "name": "HAS_REAL_INTEGRAL_SUBSTITUTION_SIMPLE"
+  },
+  "realintegral.has_real_integral_substitution_strong_conj": {
+    "source": "hol_light",
+    "name": "HAS_REAL_INTEGRAL_SUBSTITUTION_STRONG"
+  },
+  "realintegral.has_real_integral_sum_conj": {
+    "source": "hol_light",
+    "name": "HAS_REAL_INTEGRAL_SUM"
+  },
+  "realintegral.has_real_integral_unique_conj": {
+    "source": "hol_light",
+    "name": "HAS_REAL_INTEGRAL_UNIQUE"
+  },
+  "realintegral.has_real_measure_diff_subset_conj": {
+    "source": "hol_light",
+    "name": "HAS_REAL_MEASURE_DIFF_SUBSET"
+  },
+  "realintegral.real_fundamental_theorem_of_calculus_conj": {
+    "source": "hol_light",
+    "name": "REAL_FUNDAMENTAL_THEOREM_OF_CALCULUS"
+  },
+  "realintegral.real_fundamental_theorem_of_calculus_interior_strong_conj": {
+    "source": "hol_light",
+    "name": "REAL_FUNDAMENTAL_THEOREM_OF_CALCULUS_INTERIOR_STRONG"
+  },
+  "realintegral.real_integrable_on_subinterval_conj": {
+    "source": "hol_light",
+    "name": "REAL_INTEGRABLE_ON_SUBINTERVAL"
+  },
+  "realintegral.real_integral_has_real_derivative_pointwise_conj": {
+    "source": "hol_light",
+    "name": "REAL_INTEGRAL_HAS_REAL_DERIVATIVE_POINTWISE"
+  },
+  "realintegral.real_measurable_diff_conj": {
+    "source": "hol_light",
+    "name": "REAL_MEASURABLE_DIFF"
+  },
+  "realseries.has_real_derivative_sequence_conj": {
+    "source": "hol_light",
+    "name": "HAS_REAL_DERIVATIVE_SEQUENCE"
   }
 }

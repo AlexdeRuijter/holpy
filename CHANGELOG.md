@@ -8,6 +8,22 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- **113 more library statements are certified HOL Light imports** (real arithmetic,
+  limits, series, continuity, derivatives, integrals and measure in `real`, `floor`,
+  `metric`, `realanalysis`, `realderivative`, `realintegral`, `realseries`). Each is a
+  statement other proofs cite that was stored without proof. 66 are HOL Light theorems as
+  they stand; 47 chain their premises where HOL Light joins them with a conjunction, and
+  get a `<name>_conj` import that is HOL Light's statement plus a stored proof of the
+  chained form from it. `real_sgn_sqrt` is now the import `REAL_SGN_SQRT` instead of a
+  proof with a `sorry`.
+- **The HOL Light map covers nat arithmetic, numerals, sets and real analysis**: numerals
+  are read as HOL Light writes them (`NUMERAL (BIT0 (BIT1 _0))`), `{x. P x}` as `{x | P x}`,
+  and `real_closed_interval a b` as `real_interval[a,b]`. Every newly mapped constant has
+  its HolPy definition checked in HOL Light. Statements about analysis are certified in a
+  second HOL Light session that loads `Multivariate/realanalysis.ml` (about 15 minutes);
+  certificates record that session as their `context`. `exp`, `sin`, `cos` and the other
+  transcendental functions stay unmapped: HolPy defines them by power series, which no
+  HOL Light theorem states in that form.
 - **`mp_arith` multiplies through by a nonnegative factor** (plan token `P`,
   `holpy.macros.mp_arith.field.refute_products`). A real leaf with a product of two
   terms that are not numerals, such as `of_nat k * r ≤ of_nat k * s` from `r ≤ s`, is
