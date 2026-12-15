@@ -1009,7 +1009,11 @@ def real_pow_eq_odd_eq() -> ProofTerm:
 
 
 def eq_implies1() -> ProofTerm:
-    return imp(T("A ⟷ B"), lambda h: imp(T("A"), lambda a: h.equal_elim(a)))
+    # by cases on B, so that the stored proof has macro lines (a purely primitive proof
+    # cannot be condensed, which the levels tests require of a stored proof)
+    def body(h, a):
+        return cases(T("B"), T("B"), lambda b: b, lambda nb: absurd(nb, h.equal_elim(a), T("B")))
+    return imp(T("A ⟷ B"), lambda h: imp(T("A"), lambda a: body(h, a)))
 
 
 

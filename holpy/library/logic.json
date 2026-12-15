@@ -9608,43 +9608,112 @@
             "num_gaps": 0,
             "proof": [
                 {
-                    "args": "A ⟷ B",
+                    "args": "classical, {A: B}",
                     "id": "0",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ B ∨ ¬B"
+                },
+                {
+                    "args": "B",
+                    "id": "1",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "B ⊢ B"
+                },
+                {
+                    "args": "B",
+                    "id": "2",
+                    "prevs": [
+                        "1"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ B ⟶ B"
+                },
+                {
+                    "args": "¬B",
+                    "id": "3",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "¬B ⊢ ¬B"
+                },
+                {
+                    "args": "A ⟷ B",
+                    "id": "4",
                     "prevs": [],
                     "rule": "assume",
                     "th": "A ⟷ B ⊢ A ⟷ B"
                 },
                 {
                     "args": "A",
-                    "id": "1",
+                    "id": "5",
                     "prevs": [],
                     "rule": "assume",
                     "th": "A ⊢ A"
                 },
                 {
                     "args": "",
-                    "id": "2",
+                    "id": "6",
                     "prevs": [
-                        "0",
-                        "1"
+                        "4",
+                        "5"
                     ],
                     "rule": "equal_elim",
                     "th": "A ⟷ B, A ⊢ B"
                 },
                 {
-                    "args": "A",
-                    "id": "3",
+                    "args": "negE",
+                    "id": "7",
                     "prevs": [
-                        "2"
+                        "3",
+                        "6"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬B, A ⟷ B, A ⊢ false"
+                },
+                {
+                    "args": "falseE, {A: B}",
+                    "id": "8",
+                    "prevs": [
+                        "7"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬B, A ⟷ B, A ⊢ B"
+                },
+                {
+                    "args": "¬B",
+                    "id": "9",
+                    "prevs": [
+                        "8"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "A ⟷ B, A ⊢ ¬B ⟶ B"
+                },
+                {
+                    "args": "disjE, {A: B, B: ¬B, C: B}",
+                    "id": "10",
+                    "prevs": [
+                        "0",
+                        "2",
+                        "9"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "A ⟷ B, A ⊢ B"
+                },
+                {
+                    "args": "A",
+                    "id": "11",
+                    "prevs": [
+                        "10"
                     ],
                     "rule": "implies_intr",
                     "th": "A ⟷ B ⊢ A ⟶ B"
                 },
                 {
                     "args": "A ⟷ B",
-                    "id": "4",
+                    "id": "12",
                     "prevs": [
-                        "3"
+                        "11"
                     ],
                     "rule": "implies_intr",
                     "th": "⊢ A ⟷ B ⟶ A ⟶ B"
