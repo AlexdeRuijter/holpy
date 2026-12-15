@@ -60,11 +60,65 @@ class SwitchTest(unittest.TestCase):
         self.assertEqual(opt.check().hyps, ())
         self.assertLessEqual(kernel_steps(opt), kernel_steps(raw))
 
+    def test_inlining_switch(self) -> None:
+        with optimise.inlining(True):
+            self.assertTrue(optimise.INLINE)
+        self.assertFalse(optimise.INLINE)  # the default objective is the stored size
+
     def test_switch_restores(self) -> None:
         self.assertTrue(optimise.ENABLED)
         with optimise.disabled():
             self.assertFalse(optimise.ENABLED)
         self.assertTrue(optimise.ENABLED)
+
+
+class ObjectiveTest(unittest.TestCase):
+    def test_default_is_the_smallest_stored_proof(self) -> None:
+        stored = {}
+        for name in ("off", "peephole", "stored", "kernel"):
+            with optimise.objective(name):
+                ct = compile_source(SRC, filename="t.py", theory_name="nat")
+                stored[name] = len(ct.export().items)
+        self.assertLessEqual(stored["stored"], stored["peephole"])
+        self.assertLessEqual(stored["peephole"], stored["off"])
+        self.assertTrue(optimise.ENABLED and not optimise.INLINE and optimise.FUSE)
+
+    def test_unknown_objective(self) -> None:
+        with self.assertRaises(ValueError):
+            optimise.set_objective("fast")
+
+    def test_every_objective_round_trips(self) -> None:
+        mod = importlib.import_module("holpy.logic.tests.pyproof_fixture_functions")
+        for name in optimise.OBJECTIVES:
+            with optimise.objective(name):
+                verdicts = compile_module(mod).check()
+            self.assertEqual({v.status for v in verdicts.values()}, {"checked"}, name)
+
+    def test_fusion_uses_the_library_macros(self) -> None:
+        from holpy.kernel.term import Var
+        from holpy.kernel.type import NatType
+        from holpy.logic import context
+        from holpy.syntax import parser
+        context.set_context("nat")
+        a, b = Var("a", NatType), Var("b", NatType)
+        le = parser.parse_term("(b::nat) <= a")
+        pt = ProofTerm.theorem("sub_add").substitution(x=a, y=b).implies_elim(
+            ProofTerm.assume(le))
+        out = run_optimise(pt)
+        self.assertEqual(out.th, pt.th)
+        self.assertEqual(out.rule, "apply_theorem_for")
+        eq = ProofTerm.theorem("nat_minus_refl").substitution(x=a)
+        fact = ProofTerm.assume(parser.parse_term("(a::nat) - a + 0 = 0 + 0"))
+        plus = parser.parse_term("(plus::nat => nat => nat)")
+        eqc = parser.parse_term("(equals::nat => nat => bool)")
+        zero = parser.parse_term("(0::nat)")
+        inner = ProofTerm.reflexive(plus).combination(eq).combination(ProofTerm.reflexive(zero))
+        rhs = parser.parse_term("(0::nat) + 0")
+        rew = ProofTerm.reflexive(eqc).combination(inner).combination(
+            ProofTerm.reflexive(rhs)).equal_elim(fact)
+        out = run_optimise(rew)
+        self.assertEqual(out.th, rew.th)
+        self.assertEqual(out.rule, "rewrite_fact_with_prev")
 
 
 class RoundTripTest(unittest.TestCase):

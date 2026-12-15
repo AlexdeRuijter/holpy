@@ -87,13 +87,29 @@ invariants as hypotheses; cite them with ``by(inv(xs))`` (all along the MRO) or
 
 Statements without proofs and gaps: a body of ``...`` after ``given``/``show`` gives a
 type-checked statement with one gap of kind ``"unproved"``; ``assert P, by(sorry)`` is a
-deliberate gap in every mode (kind ``"sorry"``). Another theorem of the module is cited by
+deliberate gap in every mode (kind ``"sorry"``: a proof is owed); ``by(axiom)`` as the single step of a whole statement
+(``assert <the claim>, by(axiom)``) is an axiom: no proof is intended, the status is ``"axiom"``,
+the JSON item is ``thm.ax``, and everything that cites it lists it under its own group
+``axiom``. A structure's axioms are hypotheses and cannot make a theory inconsistent; a global
+axiom can, which is why it is always listed. ``by(hol_light("NAME"))`` is a named import from another prover (kind
+``"import"``, listed per source, never counted as proved; the step's claim must be that
+theorem itself, nothing derived; see ``imports.py``). Another theorem of the module is cited by
 its Python name, ``by(zero_right)``; a theorem that cites an unproved or conditional one is
 conditional and lists it in ``rests_on``. ``report(module)`` lists proved / conditional /
 unproved with their dependencies.
 
 Definitions and modules: ``@definition(theory="nat")`` on ``def double(n: nat) -> nat:
 return n + n`` adds a constant and the equation ``double_def`` (cited ``L.double_def``).
+Limits are relations, never values: ``limit(u(n) for n in nat) == l`` reads as the relation
+registered for the element type (``register_limit(typ, relation, uniqueness_theorem)``;
+``has_limit`` on ``real`` is built in), and ``sup(f(x) for x in A) == s`` / ``inf(...)`` as
+the relation of ``register_sup`` / ``register_inf`` (``has_sup``, ``has_inf``). A registration
+names the uniqueness theorem, one type has one relation, and the aggregate used anywhere but
+directly under ``== l`` is an error telling the author to name it first.
+A recursive definition is a ``match`` on a parameter with one ``return`` per constructor
+whose self-call takes a variable the pattern binds (``funpow(f, m, x)`` in ``case Suc(m)``);
+it is saved as a library ``fun`` item with equations ``name_def_1``, ``name_def_2``, ...
+(on ``nat`` they are cited in the ``m + 1`` form).
 ``compile_module(module)`` compiles definitions and theorems in source order into one
 theory; ``.save(dir)`` writes a HolPy theory file (same names, so ``L.name`` works after
 loading it), refusing to write theorems with gaps as proved unless ``allow_unproved=True``
@@ -116,9 +132,11 @@ from holpy.logic.pyproof.discharge import SIDE_LEMMAS, register_side_condition
 from holpy.logic.pyproof.errors import CompiledTheorem, Gap, PyProofError
 from holpy.logic.pyproof.module import (CompiledModule, Verdict, compare_sizes, compile_module,
                                         library_sizes, recheck_theory)
+from holpy.logic.pyproof.imports import hol_light, register_import_source
 from holpy.logic.pyproof.provenance import item_of, source_of
 from holpy.logic.pyproof.registries import (DOMAINS, RESOLVERS, TRANS, Domain, Resolver,
-                                            register_aggregate, register_domain,
+                                            register_aggregate, register_domain, register_eventually,
+                                            register_inf, register_limit, register_sup,
                                             register_resolver, register_transitivity,
                                             register_unary, register_unit)
 from holpy.logic.pyproof.report import ItemReport, ModuleReport, report
@@ -128,7 +146,8 @@ from holpy.logic.pyproof.resolvers import _resolve_auto  # noqa: F401  (register
 from holpy.logic.pyproof.structures import Structure, hol_type
 from holpy.logic.pyproof.tyvars import equal_up_to_tyvars, rename_tyvars
 from holpy.logic.pyproof.syntax import (L, auto, Fn, Pred, by, choose, given, implies, inv,
-                                        decreasing, induct, lemmas, linarith, ring, show, simp, sorry)
+                                        decreasing, eventually, induct, limit, lemmas, linarith, ring, show, simp, sorry)
+from holpy.logic.pyproof.syntax import axiom
 
 # type names usable as type arguments at class level: ``class NatLe(TotalOrder[nat])``
 nat = hol_type("nat")
@@ -137,8 +156,9 @@ real = hol_type("real")
 __all__ = [
     "DOMAINS", "RESOLVERS", "SIDE_LEMMAS", "SORTS", "TRANS", "CompiledTheorem", "Domain", "Fn", "Gap", "L",
     "LazyTheorem", "Pred", "PyProofError", "Resolver", "Sort", "SortInst", "auto", "decreasing", "induct", "linarith", "ring", "simp", "by",
-    "choose", "closure", "sort_function", "register_aggregate", "register_unary", "register_unit", "compile_function", "compile_source", "equal_up_to_tyvars", "given", "implies", "inv",
+    "choose", "eventually", "limit", "register_eventually", "register_limit", "register_sup", "register_inf", "closure", "sort_function", "register_aggregate", "register_unary", "register_unit", "compile_function", "compile_source", "equal_up_to_tyvars", "given", "implies", "inv",
     "lemmas", "register_domain", "register_resolver", "register_side_condition", "register_transitivity",
     "rename_tyvars", "report", "definition", "LazyDefinition", "compile_module",
     "CompiledModule", "check_module", "compare_sizes", "library_sizes", "Structure", "hol_type", "nat", "real", "Verdict", "item_of", "source_of", "recheck_theory", "ItemReport", "ModuleReport", "show", "theorem", "sorry",
+    "hol_light", "register_import_source", "axiom",
 ]

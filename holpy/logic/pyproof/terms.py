@@ -21,7 +21,9 @@ from holpy.logic.pyproof.classes import (SortInst, defining_sorts, find_method, 
                                          function_stub, msg_undefined, stub_namespace, stub_return,
                                          stubs)
 from holpy.logic.pyproof.errors import PyProofError
+from holpy.logic.pyproof.eventually import build as ev_build
 from holpy.logic.pyproof.carriers import _Carriers
+from holpy.logic.pyproof.limits import _Limits
 from holpy.logic.pyproof.sets import _Sets, elem_type, is_open_empty, set_type
 from holpy.logic.pyproof.registries import (AGGREGATES, DOMAINS, UNARY, UNITS, Domain, _REL)
 
@@ -45,7 +47,7 @@ def _reflected(op: str) -> str:
     return "__r" + op[2:]
 
 
-class _Terms(_Sets, _Carriers):
+class _Terms(_Sets, _Carriers, _Limits):
     """Term and type reading; state (``vars``, ``tyvars``, ``tree``, ``filename``) is set by
     the compiler that mixes this in."""
 
@@ -428,16 +430,49 @@ class _Terms(_Sets, _Carriers):
         return out
 
     def lambda_term(self, e: ast.Lambda, want: Type | None) -> Term:
-        """``lambda i, j: body`` against the expected function type ``want``."""
+        """``lambda i, j: body`` against the expected function type ``want``; without one,
+        each parameter's type is read off the body (:meth:`infer_param`)."""
         names = [a.arg for a in e.args.args]
         vs, T = [], want
         for nm in names:
-            if T is None or not T.is_fun():
-                raise PyProofError(f"{self.loc(e)}: cannot infer the parameter types of "
-                                   f"`{ast.unparse(e)}`: expected type {want}")
-            vs.append(Var(nm, T.domain_type()))
-            T = T.range_type()
+            if T is not None and T.is_fun():
+                vs.append(Var(nm, T.domain_type()))
+                T = T.range_type()
+                continue
+            dom = self.infer_param(nm, e.body, vs)
+            if dom is None:
+                raise PyProofError(f"{self.loc(e)}: cannot infer the type of `{nm}` in "
+                                   f"`{ast.unparse(e)}`: it is not passed to a function "
+                                   "of known type"
+                                   + (f" (expected type {want})" if want is not None else ""))
+            vs.append(Var(nm, dom))
+            T = None
         return Lambda(*vs, self.with_vars(vs, e.body))
+
+    def infer_param(self, name: str, body: ast.expr, earlier: list[Var]) -> Type | None:
+        """Type of the lambda parameter ``name``: the domain of a function of known type it
+        is passed to somewhere in ``body`` (``b(x)``, ``g(x)(y)``)."""
+        for c in ast.walk(body):
+            if not isinstance(c, ast.Call):
+                continue
+            for i, a in enumerate(c.args):
+                if not (isinstance(a, ast.Name) and a.id == name):
+                    continue
+                try:
+                    head = self.with_vars(earlier, c.func).get_type() if earlier \
+                        else self.term(c.func).get_type()
+                except Exception:
+                    continue
+                for _ in range(i):
+                    if not head.is_fun():
+                        break
+                    head = head.range_type()
+                if head.is_fun():
+                    return head.domain_type()
+        return None
+
+    def read_lambda(self, e: ast.Lambda) -> Term:
+        return self.lambda_term(e, None)
 
     def term(self, e: ast.expr) -> Term:
         return self.read(e)[0]
@@ -456,11 +491,8 @@ class _Terms(_Sets, _Carriers):
                 near = next((o for o in (out[i - 1] if i else None,
                                          out[i + 1] if i + 1 < len(out) else None)
                              if o is not None), None)
-                if near is None:
-                    raise PyProofError(f"{self.loc(x)}: cannot infer the type of "
-                                       f"`{ast.unparse(x)}`; compare it with a function")
                 assert isinstance(x, ast.Lambda)
-                out[i] = (x, self.lambda_term(x, near[1].get_type()), None)
+                out[i] = (x, self.lambda_term(x, near[1].get_type() if near else None), None)
         return out  # type: ignore[return-value]
 
     def with_vars(self, names: list[Var], body: ast.expr) -> Term:
@@ -475,6 +507,23 @@ class _Terms(_Sets, _Carriers):
                     del self.vars[n]
                 else:
                     self.vars[n] = old
+
+    def eventually(self, e: ast.Call) -> Term:
+        """``eventually(P(n) for n in nat)``: ``∃N. ∀n. N ≤ n ⟶ P n``, or the constant the
+        theory registered for it (``register_eventually``)."""
+        gen = e.args[0]
+        assert isinstance(gen, ast.GeneratorExp)
+        g = gen.generators[0]
+        if (len(gen.generators) != 1 or g.ifs or not isinstance(g.target, ast.Name)
+                or not (isinstance(g.iter, ast.Name) and g.iter.id == "nat")):
+            raise PyProofError(f"{self.loc(e)}: eventually takes one generator over nat, "
+                               "`eventually(P(n) for n in nat)`")
+        n = Var(g.target.id, NatType)
+        body = self.with_vars([n], gen.elt)
+        if body.get_type() != BoolType:
+            raise PyProofError(f"{self.loc(gen.elt)}: `{ast.unparse(gen.elt)}` is not a "
+                               "proposition")
+        return ev_build(n, body)
 
     def quantifier(self, e: ast.Call, forall: bool) -> Term:
         """``all(P for x in D for y in E)`` is ``∀x. ∀y. x∈D ⟶ y∈E ⟶ P`` (binders first,
@@ -513,6 +562,8 @@ class _Terms(_Sets, _Carriers):
             res = self.struct_operator(e)
             if res is not None:
                 return res, None
+        if isinstance(e, ast.Lambda):
+            return self.read_lambda(e), None
         if isinstance(e, ast.Name):
             if e.id not in self.vars:
                 for name, term in UNITS.values():
@@ -584,6 +635,11 @@ class _Terms(_Sets, _Carriers):
         if (isinstance(e, ast.Compare) and len(e.ops) == 1
                 and isinstance(e.ops[0], (ast.In, ast.NotIn))):
             return self.membership(e), None
+        if (isinstance(e, ast.Compare) and len(e.ops) == 1
+                and isinstance(e.ops[0], (ast.Eq, ast.NotEq))):
+            rel = self.relation_compare(e)  # `limit(...) == l`: a registered relation
+            if rel is not None:
+                return rel, None
         if isinstance(e, ast.Compare) and len(e.ops) == 1:
             op = e.ops[0]
             l, r = self.operand_list([e.left, e.comparators[0]])
@@ -623,6 +679,7 @@ class _Terms(_Sets, _Carriers):
             return self.struct_defs[e.func.id](self, e), None
         if isinstance(e, ast.Call):
             f = e.func
+            self.reject_relation_value(e)
             if isinstance(f, ast.Attribute):  # method of a sorted value
                 o = self.operand(f.value)
                 return self.dispatch(e, f.attr, [o, *map(self.operand, e.args)])
@@ -639,6 +696,9 @@ class _Terms(_Sets, _Carriers):
                     fn = None  # another arity: the HolPy constant of that name
                 if fn is not None:
                     return self.dispatch(e, f.id, [self.operand(a) for a in e.args], fn)
+            if (isinstance(f, ast.Name) and f.id == "eventually" and f.id not in self.vars
+                    and len(e.args) == 1 and isinstance(e.args[0], ast.GeneratorExp)):
+                return self.eventually(e), None
             if isinstance(f, ast.Name) and f.id == "implies" and len(e.args) == 2:
                 return Implies(self.term(e.args[0]), self.term(e.args[1])), None
             if (isinstance(f, ast.Name) and f.id in ("all", "any") and len(e.args) == 1

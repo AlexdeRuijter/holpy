@@ -56,7 +56,9 @@ class Rule:
         if (self.name is not None and not self.bound
                 and all(isinstance(n, int) for n in self._tree)):
             # a plain lemma: one compact macro step, as before
-            return logic.apply_theorem(self.name, *leaves, concl=beta(self.concl.subst(inst)))
+            # (the macro beta-normalises the instantiated premises: so must the leaves)
+            return logic.apply_theorem(self.name, *[beta_pt(l) for l in leaves],
+                                       concl=beta(self.concl.subst(inst)))
         pt = self.pt.substitution(inst)
         for v in self.bound:
             pt = pt.forall_elim(inst[v.name])
@@ -66,7 +68,11 @@ class Rule:
                 return leaves[node]
             return logic.apply_theorem("conjI", build(node[1]), build(node[2]))
         for node in self._tree:
-            pt = pt.implies_elim(build(node))
+            leaf = build(node)
+            need = pt.prop.arg1
+            if leaf.prop != need and beta(need) == leaf.prop:  # premises found beta-normal
+                leaf = conv.beta_norm_conv().get_proof_term(need).symmetric().equal_elim(leaf)
+            pt = pt.implies_elim(leaf)
         return pt
 
 
