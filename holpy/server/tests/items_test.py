@@ -139,6 +139,35 @@ class ItemsTest(unittest.TestCase):
         with global_setting(unicode=False):
             self.assertEqual(printer.print_extensions(ext), '\n'.join(ext_output))
 
+    def testDefinitionRejectsSelfReference(self):
+        basic.load_theory('logic_base')
+        item = items.parse_item({
+            "name": "badc", "prop": "badc <--> ~badc", "ty": "def", "type": "bool"})
+        self.assertIn("occurs in its own definition", str(item.error))
+
+    def testDefinitionRejectsSelfReferenceAtInstance(self):
+        basic.load_theory('nat')
+        item = items.parse_item({
+            "name": "badp", "prop": "badp x <--> ~(badp (0::nat))", "ty": "def",
+            "type": "'a => bool"})
+        # The constant has its declared type while its definition is read, so a
+        # use at another instance does not even type-check.
+        self.assertIsNotNone(item.error)
+
+    def testDefinitionRejectsExtraTypeVariable(self):
+        basic.load_theory('logic_base')
+        item = items.parse_item({
+            "name": "badt", "prop": "badt <--> (!x::'a. !y. x = y)", "ty": "def",
+            "type": "bool"})
+        self.assertIn("type variables in rhs", str(item.error))
+
+    def testDefinitionAcceptsPolymorphic(self):
+        basic.load_theory('logic_base')
+        item = items.parse_item({
+            "name": "all_eq", "prop": "all_eq x <--> (!y. x = y)", "ty": "def",
+            "type": "'a => bool"})
+        self.assertIsNone(item.error)
+
 
 if __name__ == "__main__":
     unittest.main()

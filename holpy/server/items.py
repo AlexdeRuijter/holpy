@@ -25,6 +25,22 @@ class ItemException(Exception):
         return self.err
 
 
+def subterm_types(t):
+    """Yield the type of every variable, constant and binder in ``t``."""
+    if t.is_comb():
+        yield from subterm_types(t.fun)
+        yield from subterm_types(t.arg)
+    elif t.is_abs():
+        yield t.var_T
+        yield from subterm_types(t.body)
+    elif not t.is_bound():
+        yield t.T
+
+def term_tvars(t):
+    """Return the set of type variables occurring anywhere in ``t``."""
+    return set(tv for T in subterm_types(t) for tv in T.get_tvars())
+
+
 class Item:
     """Base class for different types of items."""
     def __init__(self, data):
@@ -352,6 +368,19 @@ class Definition(Item):
                 raise ItemException(
                     "Definition %s: extra variables in rhs: %s" % (
                         self.name, ", ".join(v for v in rhs_vars - lhs_vars)))
+
+            # The equation is added as an axiom, so it must be a definition:
+            # a right side that mentions the constant (c <--> ~c) or a type
+            # variable the constant's type does not fix (c <--> !x::'a. !y. x = y,
+            # true at some 'a and false at others) makes the theory inconsistent.
+            if Const(self.name, self.type) in self.prop.rhs.get_consts():
+                raise ItemException(
+                    "Definition %s: the constant occurs in its own definition" % self.name)
+            extra_tvars = term_tvars(self.prop.rhs) - set(self.type.get_tvars())
+            if extra_tvars:
+                raise ItemException(
+                    "Definition %s: type variables in rhs not in the type of the constant: %s" % (
+                        self.name, ", ".join(sorted(str(T) for T in extra_tvars))))
 
         except Exception as error:
             self.type = data['type']
