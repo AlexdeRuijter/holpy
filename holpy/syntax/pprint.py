@@ -194,6 +194,15 @@ class Collect(AST):
         self.body = body
         self.T = T
 
+class SetOf(AST):
+    """The set of values ``{t for x. P}``, which stands for ``image (λx. t) {x. P}``."""
+    def __init__(self, bind_var, value, cond, T):
+        self.ty = "set_of"
+        self.bind_var = bind_var
+        self.value = value
+        self.cond = cond
+        self.T = T
+
 class STVarName(AST):
     def __init__(self, name):
         self.ty = 'stvar_name'
@@ -301,7 +310,7 @@ def get_ast_term(t, *, annotate_vars: bool = False):
         # application ``of_nat 0``, so it cannot be given atom priority.
         if t.is_zero() or t.is_one() or \
            (t.is_comb('of_nat', 1) and t.arg.is_binary() and t.arg.dest_binary() >= 2) or \
-           list.is_literal_list(t):
+           list.is_literal_list(t) or set.is_set_of(t):
             return 100, ATOM  # Printed atom case
         elif t.is_comb():
             op_data = operator.get_info_for_fun(t.head)
@@ -369,6 +378,23 @@ def get_ast_term(t, *, annotate_vars: bool = False):
         # Intervals
         elif interval.is_interval(t):
             return Interval(helper(t.arg1, bd_vars), helper(t.arg, bd_vars), t.get_type())
+
+        elif set.is_set_of(t):
+            # image (λx. value) {x. cond}, printed with one bound variable
+            value, cond = t.arg1, t.arg.arg
+            nm = name.get_variant_name(cond.var_name, var_names)
+            var_names.append(nm)
+
+            bind_var = Bound(nm, cond.var_T)
+            value_ast = helper(value.body, [bind_var] + bd_vars)
+            cond_ast = helper(cond.body, [bind_var] + bd_vars)
+            var_names.remove(nm)
+
+            # Type inference may ask for the type on either binder.
+            if hasattr(value, "print_type") or hasattr(cond, "print_type"):
+                bind_var = ShowType(bind_var, get_ast_type(bind_var.T))
+
+            return SetOf(bind_var, value_ast, cond_ast, t.get_type())
 
         elif t.is_comb('collect', 1) and t.arg.is_abs():
             nm = name.get_variant_name(t.arg.var_name, var_names)
@@ -735,6 +761,14 @@ def print_ast(ast):
                 add_normal(' := ')
                 rec(b)
             add_normal(')')
+        elif ast.ty == "set_of":
+            add_normal('{')
+            rec(ast.value)
+            add_normal(' for ')
+            rec(ast.bind_var)
+            add_normal('. ')
+            rec(ast.cond)
+            add_normal('}')
         elif ast.ty == "collect":
             add_normal('{')
             rec(ast.bind_var)

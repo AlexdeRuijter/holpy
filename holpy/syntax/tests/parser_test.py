@@ -13,6 +13,10 @@ from holpy.syntax.settings import global_setting
 from holpy.logic import context
 
 
+def printer_print(s):
+    return print_term(parser.parse_term(s))
+
+
 class ParserTest(unittest.TestCase):
     def testNoTheoryLoaded(self):
         # Without a theory the parser names what is missing, instead of
@@ -338,16 +342,29 @@ class ParserTest(unittest.TestCase):
             ("UN S", "⋃S", "'a set"),
             ("INT S", "⋂S", "'a set"),
             ("INT (image f S)", "⋂(image f S)", "'a set"),
-            ("f (INT S)", "f (⋃S)", "'a set")
+            ("f (INT S)", "f (⋃S)", "'a set"),
+            # The set of values g x with P x is image (λx. g x) {x. P x}.
+            ("{g x for x. P x}", "{g x for x. P x}", "'a set"),
+            ("y Mem {g x for x. x Mem A & P x}", "y ∈ {g x for x. x ∈ A ∧ P x}", "bool"),
+            ("{x for x::'b. true}", "{x for x::'b. true}", "'b set"),
         ]
 
         vars = {"x": "'a", "y": "'a", "A": "'a set", "B": "'a set",
-                "P": "'a => bool", "S": "'a set set", "f": "'a set => 'a set"}
+                "P": "'a => bool", "S": "'a set set", "f": "'a set => 'a set",
+                "g": "'a => 'a"}
         for s1, s2, Ts in test_data:
             with global_setting(unicode=False):
                 self.run_test('set', vars=vars, s=s1, Ts=Ts)
             with global_setting(unicode=True):
                 self.run_test('set', vars=vars, s=s2, Ts=Ts)
+
+    def testSetOfIsImageOfCollect(self):
+        context.set_context('set', vars={"g": "'a => 'a", "P": "'a => bool"})
+        self.assertEqual(parser.parse_term("{g x for x. P x}"),
+                         parser.parse_term("image (%x. g x) {x. P x}"))
+        # An image of a function that is not a lambda keeps its usual form.
+        with global_setting(unicode=True):
+            self.assertEqual(printer_print("image g {x. P x}"), "image g ({x. P x})")
 
     def testParseString(self):
         test_data = [

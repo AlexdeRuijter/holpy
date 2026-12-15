@@ -1,7 +1,7 @@
 # Author: Bohua Zhan
 
 from holpy.kernel.type import TConst, TFun, BoolType
-from holpy.kernel.term import Term, Const, Lambda
+from holpy.kernel.term import Term, Const, Lambda, Abs, Var
 
 
 """Utility functions for sets."""
@@ -108,6 +108,22 @@ def collect(T):
     if T is None:
         return Const("collect", None)
     return Const("collect", TFun(TFun(T, BoolType), setT(T)))
+
+def is_set_of(t):
+    """Whether t is ``image (λx. u) {x. P}``, printed as the set of values ``{u for x. P}``."""
+    return t.is_comb('image', 2) and t.arg1.is_abs() and \
+        t.arg.is_comb('collect', 1) and t.arg.arg.is_abs() and \
+        t.arg1.var_T == t.arg.arg.var_T
+
+def mk_set_of(x, T, value, cond):
+    """The term ``image (λx. value) {x. cond}`` for a variable named x of type T.
+
+    ``value`` and ``cond`` are parsed terms in which x occurs as a variable.
+    T may be None, as during parsing, when type inference fills it in.
+    """
+    v = Var(x, None)
+    return Const("image", None)(Abs(x, T, value.abstract_over(v)),
+                                collect(T)(Abs(x, T, cond.abstract_over(v))))
 
 def mk_collect(x, body):
     """Given term x and a term P possibly depending on x, return

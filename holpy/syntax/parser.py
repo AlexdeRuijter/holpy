@@ -55,6 +55,8 @@ grammar = r"""
         | "{" term ("," term)* "}" -> literal_set   // Set
         | "{" CNAME "::" type ". " term "}" -> collect_set
         | "{" CNAME ". " term "}"          -> collect_set_notype
+        | "{" term "for" CNAME "::" type ". " term "}" -> set_of   // image (λx. t) {x. P}
+        | "{" term "for" CNAME ". " term "}"          -> set_of_notype
         | "'" ("_"|LETTER|DIGIT) "'"  -> char
         | "\"" CNAME "\""               -> string
         | "if" term "then" term "else" term  -> if_expr // if expression
@@ -284,6 +286,14 @@ class HOLTransformer(Transformer):
     def collect_set_notype(self, var_name, body):
         from holpy.data import set
         return set.collect(None)(Abs(str(var_name), None, body.abstract_over(Var(var_name, None))))
+
+    def set_of(self, value, var_name, T, cond):
+        from holpy.data import set
+        return set.mk_set_of(str(var_name), T, value, cond)
+
+    def set_of_notype(self, value, var_name, cond):
+        from holpy.data import set
+        return set.mk_set_of(str(var_name), None, value, cond)
 
     def power(self, lhs, rhs):
         return Const("power", None)(lhs, rhs)
