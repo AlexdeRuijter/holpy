@@ -45,7 +45,23 @@ Supported syntax
                                 link: lemmas/equation facts rewriting in turn, ``(L.x, L.y)``;
                                 order link: ``by``-style arguments (lemma, cited facts,
                                 ``auto``). Joined by ``register_transitivity`` lemmas
-``if P:`` block                 hypothetical: adds the fact ``P ⟶ (last claim)``
+``k: P = reason``               the step ``assert P, by(reason, name="k")`` written as a
+                                binding: name, statement, reason. ``reason`` is ``by(...)``
+                                or what stands inside it (``L.lemma``, ``auto``, a fact, a
+                                tuple); ``k: P`` alone is ``assert P``; ``_`` names nothing
+``k: P = L.lemma(u, h)``        a lemma applied to arguments: values fill its variables,
+                                facts (a named fact, a self-call, a nested ``L.x(...)``, a
+                                proposition that is a fact in scope when every argument is
+                                a fact) are its premises; the rest is searched in scope
+``k = L.lemma(h1, h2)``         the statement left out: it is what the lemma concludes from
+                                these facts (an iff lemma is used in the direction that
+                                fits); an error asks for the statement if they do not fix it
+``return reason``               the statement being shown, by ``reason``: at the end of the
+                                theorem, of a ``match`` case, or of both branches of a final
+                                ``if/else``; ``return k`` for a fact ``k`` that states it
+``if P:`` block                 hypothetical: adds the fact ``P ⟶ (last claim)``; a name
+                                bound by the block's last step names that fact afterwards
+                                (after ``if/else``: the name both branches end with)
 ``if A: .. else: ..``         excluded middle on ``A``; both branches end with the same
                                 claim, which becomes a fact
 ``if A: .. elif B: ..``         needs the fact ``A | B`` in scope (``disjE``); same rule
