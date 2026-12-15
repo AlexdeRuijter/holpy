@@ -39,6 +39,21 @@ class ImportsTest(unittest.TestCase):
         self.assertIn("sup_exists", str(cm.report))
         self.assertNotIn("unproved", cm.report["uses_library"].groups)
 
+    def test_what_a_proved_citation_rests_on_is_not_lost(self) -> None:
+        cm = compile_module(fx)
+        top = cm.report["uses_uses_library"]
+        self.assertEqual(top.status, "proved")  # nothing conditional in the module ...
+        lib = top.groups["import:hol_light"]  # ... but the library statement below it is listed
+        self.assertEqual((lib[0]["name"], lib[0]["through"]), ("sup_exists", "uses_library"))
+
+    def test_lambda_witness_with_library_statement(self) -> None:
+        cm = compile_module(fx)
+        ct = cm["sup_vector"].result
+        self.assertEqual((ct.status, ct.gaps), ("proved", []))
+        with cm.active():
+            self.assertEqual(ct.check().hyps, ())
+        self.assertEqual([a["name"] for a in cm["sup_vector"].full["assumptions"]], ["has_sup_sup"])
+
     def test_saved_json_carries_the_groups(self) -> None:
         cm = compile_module(fx)
         data = json.loads(json.dumps(cm.export(allow_unproved=True)))

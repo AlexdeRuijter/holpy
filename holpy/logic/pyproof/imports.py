@@ -8,6 +8,11 @@ reader can decide how far to trust each source. Nothing is checked yet: each imp
 commit it checked against, the script, and the generated statement; a statement that
 checked once is stored and stays usable without the outside tool, still shown as an import).
 
+The rule: the claim of an import step must be the imported statement itself (up to HolPy's
+notation and naming of variables). Anything merely derived from it is ours to prove from the
+imported statement, with real steps, or to leave as ``by(sorry)``. Until a checking script
+exists nothing enforces the rule; ``verified: false`` in every report line says so.
+
 Sources are a registry: :func:`register_import_source` adds one (it returns the stub to put
 in the proof source, as ``hol_light`` is). ``holpy/library/meta/imports.json`` maps library
 theorems that are stored without a proof to the source they come from, so a library
@@ -88,7 +93,9 @@ def parse_import(msg: ast.expr | None) -> ImportReason | None:
     if (len(call.args) != 1 or len(strings) != 1 or not strings[0].strip()
             or len(call.keywords) != len(opts) or len(msg.args) != 1):
         raise PyProofError(f"line {msg.lineno}: an import names one theorem of the outside "
-                           f"system as a string, optionally with file and commit: {spelled}")
+                           f"system as a string, optionally with file and commit: {spelled}\n"
+                           "  the claim of this step must be that theorem itself (up to notation); "
+                           "derive anything else from it, or leave by(sorry)")
     return ImportReason(src, strings[0], opts.get("file", ""), opts.get("commit", ""))
 
 

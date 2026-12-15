@@ -338,14 +338,17 @@ def _sizes(mod: CompiledModule, ct: CompiledTheorem) -> dict[str, Any]:
 def _report_of(mod: CompiledModule) -> ModuleReport:
     cts = {i.name: i.result for i in mod.items if isinstance(i.result, CompiledTheorem)}
 
-    def roots(name: str, seen: set[str]) -> list[str]:
+    def reach(field_: str, name: str, seen: set[str]) -> list[str]:
         out: list[str] = []
-        for dep in (cts[name].rests_on if name in cts else []):
+        for dep in (getattr(cts[name], field_) if name in cts else []):
             if dep not in seen:
                 seen.add(dep)
                 out.append(dep)
-                out += roots(dep, seen)
+                out += reach(field_, dep, seen)
         return out
+
+    def roots(name: str, seen: set[str]) -> list[str]:
+        return reach("rests_on", name, seen)
 
     own = {i.name: groups_of(i.result.gaps, [Inherited(**a) for a in (i.full or {}).get(
         "assumptions", [])]) for i in mod.items if isinstance(i.result, CompiledTheorem)}
@@ -355,7 +358,9 @@ def _report_of(mod: CompiledModule) -> ModuleReport:
             ct = i.result
             assumed = [Inherited(**a) for a in (i.full or {}).get("assumptions", [])]
             deps = roots(i.name, {i.name})
-            groups = merge(own[i.name], *((d, own[d]) for d in deps if d in own))
+            # what it rests on includes what every theorem it cites rests on, proved or not
+            groups = merge(own[i.name], *((d, own[d]) for d in reach("cites", i.name, {i.name})
+                                          if d in own))
             if groups and i.kind == "thm":  # the saved JSON says what the result rests on
                 i.full["rests_on_sources"] = groups
                 if i.statement:

@@ -88,7 +88,8 @@ invariants as hypotheses; cite them with ``by(inv(xs))`` (all along the MRO) or
 Statements without proofs and gaps: a body of ``...`` after ``given``/``show`` gives a
 type-checked statement with one gap of kind ``"unproved"``; ``assert P, by(sorry)`` is a
 deliberate gap in every mode (kind ``"sorry"``); ``by(hol_light("NAME"))`` is a named import from another prover (kind
-``"import"``, listed per source, never counted as proved; see ``imports.py``). Another theorem of the module is cited by
+``"import"``, listed per source, never counted as proved; the step's claim must be that
+theorem itself, nothing derived; see ``imports.py``). Another theorem of the module is cited by
 its Python name, ``by(zero_right)``; a theorem that cites an unproved or conditional one is
 conditional and lists it in ``rests_on``. ``report(module)`` lists proved / conditional /
 unproved with their dependencies.

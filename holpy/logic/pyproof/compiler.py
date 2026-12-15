@@ -334,9 +334,9 @@ class _Compiler(_Terms, _Discharge, _Rewriting, _Matching):
             raise PyProofError(f"{where}\n  witness=... needs an existential claim")
         t = self.term(witness)
         body = claim.arg.subst_bound(t)
-        for f in facts:
-            if f.prop == body:
-                return logic.apply_theorem("exI", f, concl=claim)
+        for f in facts:  # the macro takes the instance beta-normal (a lambda witness has redexes)
+            if beta(f.prop) == beta(body):
+                return logic.apply_theorem("exI", beta_pt(f), concl=claim)
         scope = "\n".join(f"    - {f.prop}" for f in facts) or "    (none)"
         raise PyProofError(f"{where}\n  witness {t}: the fact {body} is not in scope\n"
                            f"  facts in scope:\n{scope}")
