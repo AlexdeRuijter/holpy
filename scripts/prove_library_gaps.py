@@ -508,6 +508,21 @@ def image_collect_forall() -> ProofTerm:
     return iff(T("∀y. y ∈ image f {x. P x} ⟶ Q y"), T("∀x. P x ⟶ Q (f x)"), fwd, bwd)
 
 
+def finite_induct() -> ProofTerm:
+    # Rule induction for the def.pred item finite, which the loader generates as
+    # finite_rule_induct; the premise finite A of its step case is not needed here.
+    base, step, fin = T("finite1 ∅"), T("∀x. ∀s. finite1 s ⟶ finite1 (insert x s)"), T("finite a")
+
+    def body(h0, h1, h2):
+        A, x, ih_t, fa_t = T("(A::'a set)"), T("(x::'a)"), T("finite1 (A::'a set)"), T("finite (A::'a set)")
+        ih = ProofTerm.assume(ih_t)
+        case = h1.forall_elim(x).forall_elim(A).implies_elim(ih)
+        case = case.implies_intr(ih_t).implies_intr(fa_t).forall_intr(x).forall_intr(A)
+        return apply_theorem("finite_rule_induct", h0, case, h2, inst=_inst(P=T("finite1"), _a1=T("a")))
+
+    return imp(base, lambda h0: imp(step, lambda h1: imp(fin, lambda h2: body(h0, h1, h2))))
+
+
 # --- nat: m + 1 in place of Suc m --------------------------------------------------
 # The datatype and def.ind items state their rules with the constructor Suc; most lemmas
 # use m + 1. These restate the rules with m + 1, through add_1_right: x + 1 = Suc x.
@@ -610,6 +625,7 @@ TARGETS: Dict[str, Dict[str, Callable[[], ProofTerm]]] = {
         "nat_measure_induct": nat_measure_induct,
     },
     "set": {
+        "finite_induct": finite_induct,
         "in_image_collect": in_image_collect,
         "image_collectI": image_collectI,
         "image_collect_forall": image_collect_forall,

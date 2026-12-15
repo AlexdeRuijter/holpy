@@ -6155,7 +6155,7 @@
                 "hint_backward1"
             ],
             "name": "finite_induct",
-            "num_gaps": 1,
+            "num_gaps": 0,
             "proof": [
                 {
                     "args": "finite1 ∅",
@@ -6172,310 +6172,123 @@
                     "th": "∀x. ∀s. finite1 s ⟶ finite1 (insert x s) ⊢ ∀x. ∀s. finite1 s ⟶ finite1 (insert x s)"
                 },
                 {
-                    "args": "finite a",
+                    "args": "(x::'a)",
                     "id": "2",
-                    "prevs": [],
-                    "rule": "assume",
-                    "th": "finite a ⊢ finite a"
-                },
-                {
-                    "args": "",
-                    "id": "3",
-                    "prevs": [],
-                    "rule": "subproof",
-                    "th": "finite1 ∅, finite a, ∀x. ∀s. finite1 s ⟶ finite1 (insert x s) ⊢ a = ∅ ⟶ finite1 a"
-                },
-                {
-                    "args": "a = ∅",
-                    "id": "3.0",
-                    "prevs": [],
-                    "rule": "assume",
-                    "th": "a = ∅ ⊢ a = ∅"
-                },
-                {
-                    "args": "finite1 a",
-                    "id": "3.1",
-                    "prevs": [
-                        "3.0",
-                        "0"
-                    ],
-                    "rule": "rewrite_goal_with_prev",
-                    "th": "finite1 ∅, finite a, a = ∅, ∀x. ∀s. finite1 s ⟶ finite1 (insert x s) ⊢ finite1 a"
-                },
-                {
-                    "args": "",
-                    "id": "3.2",
-                    "prevs": [
-                        "3.0",
-                        "3.1"
-                    ],
-                    "rule": "intros",
-                    "th": "finite1 ∅, finite a, ∀x. ∀s. finite1 s ⟶ finite1 (insert x s) ⊢ a = ∅ ⟶ finite1 a"
-                },
-                {
-                    "args": "",
-                    "id": "4",
-                    "prevs": [],
-                    "rule": "subproof",
-                    "th": "finite1 ∅, finite a, ∀x. ∀s. finite1 s ⟶ finite1 (insert x s) ⊢ ¬(a = ∅) ⟶ finite1 a"
-                },
-                {
-                    "args": "¬(a = ∅)",
-                    "id": "4.0",
-                    "prevs": [],
-                    "rule": "assume",
-                    "th": "¬(a = ∅) ⊢ ¬(a = ∅)"
-                },
-                {
-                    "args": "∃x. x ∈ a",
-                    "id": "4.1",
-                    "prevs": [
-                        "4.0"
-                    ],
-                    "rule": "z3",
-                    "th": "¬(a = ∅) ⊢ ∃x. x ∈ a"
-                },
-                {
-                    "args": "x, 'a",
-                    "id": "4.2",
-                    "prevs": [],
-                    "rule": "variable",
-                    "th": "⊢ _VAR x"
-                },
-                {
-                    "args": "x ∈ a",
-                    "id": "4.3",
-                    "prevs": [],
-                    "rule": "assume",
-                    "th": "x ∈ a ⊢ x ∈ a"
-                },
-                {
-                    "args": "insert_delete",
-                    "id": "4.4",
-                    "prevs": [
-                        "4.3"
-                    ],
-                    "rule": "apply_theorem",
-                    "th": "finite1 ∅, finite a, x ∈ a, ¬(a = ∅), ∀x. ∀s. finite1 s ⟶ finite1 (insert x s) ⊢ insert x (delete a x) = a"
-                },
-                {
-                    "args": "eq_sym_eq, a = insert x (delete a x)",
-                    "id": "4.5",
-                    "prevs": [
-                        "4.4"
-                    ],
-                    "rule": "rewrite_goal",
-                    "th": "finite1 ∅, finite a, x ∈ a, ¬(a = ∅), ∀x. ∀s. finite1 s ⟶ finite1 (insert x s) ⊢ a = insert x (delete a x)"
-                },
-                {
-                    "args": "exI, {P: λs. a = insert x s, a: delete a x}",
-                    "id": "4.6",
-                    "prevs": [
-                        "4.5"
-                    ],
-                    "rule": "apply_theorem_for",
-                    "th": "finite1 ∅, finite a, x ∈ a, ¬(a = ∅), ∀x. ∀s. finite1 s ⟶ finite1 (insert x s) ⊢ ∃a1. a = insert x a1"
-                },
-                {
-                    "args": "s, 'a set",
-                    "id": "4.7",
-                    "prevs": [],
-                    "rule": "variable",
-                    "th": "⊢ _VAR s"
-                },
-                {
-                    "args": "a = insert x s",
-                    "id": "4.8",
-                    "prevs": [],
-                    "rule": "assume",
-                    "th": "a = insert x s ⊢ a = insert x s"
-                },
-                {
-                    "args": "x",
-                    "id": "4.9",
                     "prevs": [
                         "1"
                     ],
-                    "rule": "forall_elim_gen",
+                    "rule": "forall_elim",
                     "th": "∀x. ∀s. finite1 s ⟶ finite1 (insert x s) ⊢ ∀s. finite1 s ⟶ finite1 (insert x s)"
                 },
                 {
-                    "args": "s",
-                    "id": "4.10",
+                    "args": "(A::'a set)",
+                    "id": "3",
                     "prevs": [
-                        "4.9"
+                        "2"
                     ],
-                    "rule": "forall_elim_gen",
-                    "th": "∀x. ∀s. finite1 s ⟶ finite1 (insert x s) ⊢ finite1 s ⟶ finite1 (insert x s)"
+                    "rule": "forall_elim",
+                    "th": "∀x. ∀s. finite1 s ⟶ finite1 (insert x s) ⊢ finite1 A ⟶ finite1 (insert x A)"
                 },
                 {
-                    "args": "",
-                    "id": "4.11",
+                    "args": "finite1 A",
+                    "id": "4",
                     "prevs": [],
-                    "rule": "sorry",
-                    "th": "finite1 ∅, finite a, x ∈ a, ¬(a = ∅), a = insert x s, ∀x. ∀s. finite1 s ⟶ finite1 (insert x s) ⊢ finite1 s"
+                    "rule": "assume",
+                    "th": "finite1 A ⊢ finite1 A"
                 },
                 {
                     "args": "",
-                    "id": "4.12",
-                    "prevs": [
-                        "4.10",
-                        "4.11"
-                    ],
-                    "rule": "apply_fact",
-                    "th": "finite1 ∅, finite a, x ∈ a, ¬(a = ∅), a = insert x s, ∀x. ∀s. finite1 s ⟶ finite1 (insert x s) ⊢ finite1 (insert x s)"
-                },
-                {
-                    "args": "finite1 a",
-                    "id": "4.13",
-                    "prevs": [
-                        "4.8",
-                        "4.12"
-                    ],
-                    "rule": "rewrite_goal_with_prev",
-                    "th": "finite1 ∅, finite a, x ∈ a, ¬(a = ∅), a = insert x s, ∀x. ∀s. finite1 s ⟶ finite1 (insert x s) ⊢ finite1 a"
-                },
-                {
-                    "args": "∃a1. a = insert x a1, ∃x. x ∈ a",
-                    "id": "4.14",
-                    "prevs": [
-                        "4.0",
-                        "4.1",
-                        "4.2",
-                        "4.3",
-                        "4.6",
-                        "4.7",
-                        "4.8",
-                        "4.13"
-                    ],
-                    "rule": "intros",
-                    "th": "finite1 ∅, finite a, ∀x. ∀s. finite1 s ⟶ finite1 (insert x s) ⊢ ¬(a = ∅) ⟶ finite1 a"
-                },
-                {
-                    "args": "classical_cases",
                     "id": "5",
                     "prevs": [
                         "3",
                         "4"
                     ],
-                    "rule": "apply_theorem",
-                    "th": "finite1 ∅, finite a, ∀x. ∀s. finite1 s ⟶ finite1 (insert x s) ⊢ finite1 a"
+                    "rule": "implies_elim",
+                    "th": "∀x. ∀s. finite1 s ⟶ finite1 (insert x s), finite1 A ⊢ finite1 (insert x A)"
                 },
                 {
-                    "args": "",
+                    "args": "finite1 A",
                     "id": "6",
                     "prevs": [
-                        "0",
-                        "1",
-                        "2",
                         "5"
                     ],
-                    "rule": "intros",
+                    "rule": "implies_intr",
+                    "th": "∀x. ∀s. finite1 s ⟶ finite1 (insert x s) ⊢ finite1 A ⟶ finite1 (insert x A)"
+                },
+                {
+                    "args": "finite (A::'a set)",
+                    "id": "7",
+                    "prevs": [
+                        "6"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "∀x. ∀s. finite1 s ⟶ finite1 (insert x s) ⊢ finite A ⟶ finite1 A ⟶ finite1 (insert x A)"
+                },
+                {
+                    "args": "(x::'a)",
+                    "id": "8",
+                    "prevs": [
+                        "7"
+                    ],
+                    "rule": "forall_intr",
+                    "th": "∀x. ∀s. finite1 s ⟶ finite1 (insert x s) ⊢ ∀x. finite A ⟶ finite1 A ⟶ finite1 (insert x A)"
+                },
+                {
+                    "args": "(A::'a set)",
+                    "id": "9",
+                    "prevs": [
+                        "8"
+                    ],
+                    "rule": "forall_intr",
+                    "th": "∀x. ∀s. finite1 s ⟶ finite1 (insert x s) ⊢ ∀A. ∀x. finite A ⟶ finite1 A ⟶ finite1 (insert x A)"
+                },
+                {
+                    "args": "finite a",
+                    "id": "10",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "finite a ⊢ finite a"
+                },
+                {
+                    "args": "finite_rule_induct, {'a: 'a, P: finite1, _a1: a}",
+                    "id": "11",
+                    "prevs": [
+                        "0",
+                        "9",
+                        "10"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "finite1 ∅, ∀x. ∀s. finite1 s ⟶ finite1 (insert x s), finite a ⊢ finite1 a"
+                },
+                {
+                    "args": "finite a",
+                    "id": "12",
+                    "prevs": [
+                        "11"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "finite1 ∅, ∀x. ∀s. finite1 s ⟶ finite1 (insert x s) ⊢ finite a ⟶ finite1 a"
+                },
+                {
+                    "args": "∀x. ∀s. finite1 s ⟶ finite1 (insert x s)",
+                    "id": "13",
+                    "prevs": [
+                        "12"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "finite1 ∅ ⊢ (∀x. ∀s. finite1 s ⟶ finite1 (insert x s)) ⟶ finite a ⟶ finite1 a"
+                },
+                {
+                    "args": "finite1 ∅",
+                    "id": "14",
+                    "prevs": [
+                        "13"
+                    ],
+                    "rule": "implies_intr",
                     "th": "⊢ finite1 ∅ ⟶ (∀x. ∀s. finite1 s ⟶ finite1 (insert x s)) ⟶ finite a ⟶ finite1 a"
                 }
             ],
             "prop": "finite1 ∅ ⟶ (∀x. ∀s. finite1 s ⟶ finite1 (insert x s)) ⟶ finite a ⟶ finite1 a",
-            "steps": [
-                {
-                    "case": "a = {}",
-                    "goal_id": "3",
-                    "method_name": "cases"
-                },
-                {
-                    "goal_id": "3",
-                    "method_name": "introduction"
-                },
-                {
-                    "fact_ids": [
-                        "3.0"
-                    ],
-                    "goal_id": "3.1",
-                    "method_name": "rewrite_goal_with_prev"
-                },
-                {
-                    "goal_id": "4",
-                    "method_name": "introduction"
-                },
-                {
-                    "goal": "?x. x ∈ a",
-                    "goal_id": "4.1",
-                    "method_name": "cut"
-                },
-                {
-                    "fact_ids": [
-                        "4.0"
-                    ],
-                    "goal_id": "4.1",
-                    "method_name": "z3"
-                },
-                {
-                    "fact_ids": [
-                        "4.1"
-                    ],
-                    "goal_id": "4.2",
-                    "method_name": "exists_elim",
-                    "names": "x"
-                },
-                {
-                    "goal": "?s. a = insert x s",
-                    "goal_id": "4.4",
-                    "method_name": "cut"
-                },
-                {
-                    "goal_id": "4.4",
-                    "method_name": "inst_exists_goal",
-                    "s": "delete a x"
-                },
-                {
-                    "goal_id": "4.4",
-                    "method_name": "rewrite_goal",
-                    "sym": "false",
-                    "theorem": "eq_sym_eq"
-                },
-                {
-                    "goal_id": "4.4",
-                    "method_name": "apply_backward_step",
-                    "theorem": "insert_delete"
-                },
-                {
-                    "fact_ids": [
-                        "4.6"
-                    ],
-                    "goal_id": "4.7",
-                    "method_name": "exists_elim",
-                    "names": "s"
-                },
-                {
-                    "fact_ids": [
-                        "1"
-                    ],
-                    "goal_id": "4.9",
-                    "method_name": "forall_elim",
-                    "s": "x"
-                },
-                {
-                    "fact_ids": [
-                        "4.9"
-                    ],
-                    "goal_id": "4.10",
-                    "method_name": "forall_elim",
-                    "s": "s"
-                },
-                {
-                    "fact_ids": [
-                        "4.8"
-                    ],
-                    "goal_id": "4.11",
-                    "method_name": "rewrite_goal_with_prev"
-                },
-                {
-                    "fact_ids": [
-                        "4.10"
-                    ],
-                    "goal_id": "4.11",
-                    "method_name": "apply_prev"
-                }
-            ],
             "ty": "thm",
             "vars": {
                 "a": "'a set",

@@ -22,10 +22,12 @@ class ProveLibraryGapsTest(unittest.TestCase):
             self.assertLess(names.index(after), names.index(item["name"]))
 
     def test_new_theorems_check_without_gaps(self) -> None:
-        """The checker replays the stored proofs of the new theorems with status ok."""
+        """The checker replays the new proofs (and finite_induct) with status ok."""
         by_theory: dict[str, set[str]] = {}
         for thy, _after, item in prove_library_gaps.NEW:
             by_theory.setdefault(thy, set()).add(item["name"])
+        # finite_induct was stored with a sorry before finite_rule_induct existed.
+        by_theory["set"].add("finite_induct")
         for thy, names in by_theory.items():
             rows = [row for row in check_library.process_theory(thy) if row.name in names]
             self.assertEqual(sorted(row.name for row in rows), sorted(names))
