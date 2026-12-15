@@ -1,0 +1,48 @@
+"""Cases from a pilot of proof-writing agents: each test is a step one of them wrote."""
+
+from __future__ import annotations
+
+import unittest
+
+from holpy.logic import basic
+from holpy.pyproof import L, PyProofError, by, compile_source, show, theorem  # noqa: F401
+from holpy.syntax.settings import settings
+
+
+def compile_in(theory: str, src: str):  # type: ignore[no-untyped-def]
+    basic.load_theory(theory)
+    return compile_source(src, filename="t.py", theory_name=theory, namespace={})
+
+
+@theorem(theory="nat")
+def zero_plus(n: nat):  # noqa: F821
+    show(0 + n == n)
+    assert 0 + n == n, by(L.nat_plus_def_1)
+
+
+@theorem(theory="nat")
+def uses_zero_plus(n: nat):  # noqa: F821
+    show(n + 0 == n)
+    assert n + 0 == n, by(zero_plus)  # rewrites the wrong way round: an error, not a crash
+
+
+class PilotTest(unittest.TestCase):
+    def setUp(self) -> None:
+        old = settings.unicode
+        settings.unicode = False
+        self.addCleanup(setattr, settings, "unicode", old)
+
+    def test_tuple_of_lemmas_rewrites_in_turn(self) -> None:
+        ct = compile_in("nat", "def f(n: nat):\n    show(n + 0 == n)\n"
+                               "    assert n + 0 == n, by((L.add_comm, L.nat_plus_def_1))\n")
+        self.assertEqual(str(ct.prop), "n + 0 = n")
+
+    def test_single_forall_lemma_that_does_not_close_gives_an_error_not_a_crash(self) -> None:
+        basic.load_theory("nat")
+        with self.assertRaisesRegex(PyProofError, "rewriting n \\+ 0 with zero_plus") as cm:
+            uses_zero_plus.compile()
+        self.assertNotIn("internal error", str(cm.exception))
+
+
+if __name__ == "__main__":
+    unittest.main()

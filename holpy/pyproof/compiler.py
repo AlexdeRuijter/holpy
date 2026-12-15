@@ -732,6 +732,8 @@ class _Compiler(_Terms, _Discharge, _Rewriting, _Matching):
                     and msg.func.id == "by"):
                 raise PyProofError(f"{self.loc(st)}: the justification must look like by(...)")
             by_args = list(msg.args)
+        if len(by_args) == 1 and isinstance(by_args[0], ast.Tuple):
+            by_args = list(by_args[0].elts)  # by((L.x, L.y)) is by(L.x, L.y)
         cited: list[ProofTerm] = []
         lemma_args = []
         for a in by_args:
@@ -757,7 +759,8 @@ class _Compiler(_Terms, _Discharge, _Rewriting, _Matching):
             try:
                 return self.rewrite_with(claim.arg1, claim.arg, eqs, where, "the claim")
             except PyProofError:
-                if len(lemma_args) != 1 or eqs[0][1].prop.arg1.get_type() != BoolType:
+                if len(lemma_args) != 1 or as_rule(eqs[0][1], curry=True).concl.arg1 \
+                        .get_type() != BoolType:
                     raise
                 n_eq = 0  # a single iff (a definition) may instead be used on the claim itself
         if n_eq:
