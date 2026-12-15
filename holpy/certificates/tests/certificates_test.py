@@ -213,10 +213,10 @@ class ReportTest(unittest.TestCase):
     """A pyproof report says per library import whether its certificate still holds."""
 
     def test_library_import_is_reported_as_verified(self):
-        from holpy.logic.pyproof import compile_module
-        from holpy.logic.tests import pyproof_fixture_imports as fx
+        from holpy.pyproof import compile_module
+        from holpy.pyproof.tests import pyproof_fixture_imports as fx
         cm = compile_module(fx)
-        from holpy.logic.pyproof import trust
+        from holpy.pyproof import trust
         groups = cm.report["sup_vector"].groups
         entry = next(e for e in groups["import:hol_light"] if e["name"] == "has_sup_sup")
         self.assertEqual((entry["verified"], entry["certificate"], entry["ref"]),

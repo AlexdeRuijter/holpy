@@ -55,12 +55,12 @@ holpy looks for yours.
 
 ## Proofs in plain Python
 
-`holpy.logic.pyproof` (new in 0.2.0) reads a proof written as a Python function
+`holpy.pyproof` (new in 0.2.0) reads a proof written as a Python function
 and compiles it to an ordinary HolPy proof, which the kernel checks. The
 function is parsed with `ast` and never executed, so it must live in a file:
 
 ```python
-from holpy.logic.pyproof import L, by, given, show, theorem
+from holpy.pyproof import L, by, given, show, theorem
 
 @theorem(theory="logic_base")
 def resolution_left(A: bool, B: bool):
@@ -77,10 +77,10 @@ print(resolution_left.check())   # |- A | B --> ~A --> B
 
 `report(module)` lists each theorem of a module as proved, conditional,
 unproved or axiom, with every `sorry`, axiom, import from another prover and
-oracle it rests on, and `python -m holpy.logic.pyproof check <module>` exits
+oracle it rests on, and `python -m holpy.pyproof check <module>` exits
 non-zero when a proof fails or has a gap. The tutorial
 [`docs/tutorial/pyproof.ipynb`](docs/tutorial/pyproof.ipynb) walks through the
-language, and the docstring of `holpy.logic.pyproof` holds its syntax table.
+language, and the docstring of `holpy.pyproof` holds its syntax table.
 
 ## Your own theories
 
