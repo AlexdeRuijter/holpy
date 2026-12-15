@@ -660,7 +660,8 @@ real	real_mul_lid	noproof		1 * x = x	0		0.00
 real	real_add_ldistrib	noproof		x * (y + z) = x * y + x * z	0		0.00	
 real	real_le_refl	noproof		x ≤ x	0		0.00	
 real	real_le_antisym	noproof		x ≤ y ∧ y ≤ x ⟷ x = y	0		0.00	
-real	real_le_trans	noproof		x ≤ y ⟶ y ≤ z ⟶ x ≤ z	0		0.00	
+real	real_le_trans_conj	noproof		x ≤ y ∧ y ≤ z ⟶ x ≤ z	0		0.00	
+real	real_le_trans	ok		x ≤ y ⟶ y ≤ z ⟶ x ≤ z	11		0.00	
 real	real_le_total	noproof		x ≤ y ∨ y ≤ x	0		0.00	
 real	real_le_ladd_imp	noproof		y ≤ z ⟶ x + y ≤ x + z	0		0.00	
 real	real_le_mul	noproof		0 ≤ x ⟶ 0 ≤ y ⟶ 0 ≤ x * y	0		0.00	
@@ -1336,7 +1337,8 @@ expr	aval_test2	ok		aval (Plus (V 0) (N 5)) ((λx. 0)(1 := 7)) = 5	139		0.03
 expr	avalI_test1	ok		avalI ((λx. 0)(1 := 7)) (Plus (V 1) (N 5)) 12	50		0.01	
 expr	avalI_test2	ok		avalI ((λx. 0)(1 := 7)) (Plus (V 0) (N 5)) 5	49		0.01	
 realset	sup_eq	ok		(∀b. (∀x. x ∈ s ⟶ x ≤ b) ⟷ (∀x. x ∈ t ⟶ x ≤ b)) ⟶ sup s = sup t	37		0.03	
-realset	sup	noproof		¬(s = ∅) ⟶ (∃b. ∀x. x ∈ s ⟶ x ≤ b) ⟶ (∀x. x ∈ s ⟶ x ≤ sup s) ∧ (∀b. (∀x. x ∈ s ⟶ x ≤ b) ⟶ sup s ≤ b)	0		0.00	
+realset	sup_conj	noproof		¬(s = ∅) ∧ (∃b. ∀x. x ∈ s ⟶ x ≤ b) ⟶ (∀x. x ∈ s ⟶ x ≤ sup s) ∧ (∀b. (∀x. x ∈ s ⟶ x ≤ b) ⟶ sup s ≤ b)	0		0.00	
+realset	sup	ok		¬(s = ∅) ⟶ (∃b. ∀x. x ∈ s ⟶ x ≤ b) ⟶ (∀x. x ∈ s ⟶ x ≤ sup s) ∧ (∀b. (∀x. x ∈ s ⟶ x ≤ b) ⟶ sup s ≤ b)	11		0.01	
 realset	sup_finite_lemma	ok		finite s ⟶ ¬(s = ∅) ⟶ (∃b. b ∈ s ∧ (∀x. x ∈ s ⟶ x ≤ b))	169	z3	0.24	
 realset	sup_finite	ok		finite s ⟶ ¬(s = ∅) ⟶ sup s ∈ s ∧ (∀x. x ∈ s ⟶ x ≤ sup s)	97		0.05	
 realset	real_le_sup_finite	ok		finite s ⟶ ¬(s = ∅) ⟶ a ≤ sup s ⟷ (∃x. x ∈ s ∧ a ≤ x)	81		0.03	
@@ -1345,9 +1347,12 @@ realset	real_le_sup	ok		y ∈ s ⟶ a ≤ y ⟶ (∀x. x ∈ s ⟶ x ≤ b) ⟶ 
 realset	element_le_sup	ok		(∃b. ∀x. x ∈ s ⟶ x ≤ b) ⟶ a ∈ s ⟶ a ≤ sup s	41		0.01	
 realset	sup_approach	ok		¬(s = ∅) ⟶ (∃b. ∀x. x ∈ s ⟶ x ≤ b) ⟶ c < sup s ⟶ (∃x. x ∈ s ∧ c < x)	75	z3	0.06	
 realset	inf_eq	ok		(∀a. (∀x. x ∈ s ⟶ a ≤ x) ⟷ (∀x. x ∈ t ⟶ a ≤ x)) ⟶ inf s = inf t	37		0.03	
-realset	inf	noproof		¬(s = ∅) ⟶ (∃b. ∀x. x ∈ s ⟶ b ≤ x) ⟶ (∀x. x ∈ s ⟶ inf s ≤ x) ∧ (∀b. (∀x. x ∈ s ⟶ b ≤ x) ⟶ b ≤ inf s)	0		0.00	
-realset	inf_finite_lemma	noproof		finite s ⟶ ¬(s = ∅) ⟶ (∃b. b ∈ s ∧ (∀x. x ∈ s ⟶ b ≤ x))	0		0.00	
-realset	inf_finite	noproof		finite s ⟶ ¬(s = ∅) ⟶ inf s ∈ s ∧ (∀x. x ∈ s ⟶ inf s ≤ x)	0		0.00	
+realset	inf_conj	noproof		¬(s = ∅) ∧ (∃b. ∀x. x ∈ s ⟶ b ≤ x) ⟶ (∀x. x ∈ s ⟶ inf s ≤ x) ∧ (∀b. (∀x. x ∈ s ⟶ b ≤ x) ⟶ b ≤ inf s)	0		0.00	
+realset	inf	ok		¬(s = ∅) ⟶ (∃b. ∀x. x ∈ s ⟶ b ≤ x) ⟶ (∀x. x ∈ s ⟶ inf s ≤ x) ∧ (∀b. (∀x. x ∈ s ⟶ b ≤ x) ⟶ b ≤ inf s)	11		0.01	
+realset	inf_finite_lemma_conj	noproof		finite s ∧ ¬(s = ∅) ⟶ (∃b. b ∈ s ∧ (∀x. x ∈ s ⟶ b ≤ x))	0		0.00	
+realset	inf_finite_lemma	ok		finite s ⟶ ¬(s = ∅) ⟶ (∃b. b ∈ s ∧ (∀x. x ∈ s ⟶ b ≤ x))	11		0.00	
+realset	inf_finite_conj	noproof		finite s ∧ ¬(s = ∅) ⟶ inf s ∈ s ∧ (∀x. x ∈ s ⟶ inf s ≤ x)	0		0.00	
+realset	inf_finite	ok		finite s ⟶ ¬(s = ∅) ⟶ inf s ∈ s ∧ (∀x. x ∈ s ⟶ inf s ≤ x)	11		0.00	
 realset	real_le_inf_finite	ok		finite s ⟶ ¬(s = ∅) ⟶ a ≤ inf s ⟷ (∀x. x ∈ s ⟶ a ≤ x)	33		0.02	
 realset	real_inf_le_finite	ok		finite s ⟶ ¬(s = ∅) ⟶ inf s ≤ a ⟷ (∃x. x ∈ s ∧ x ≤ a)	81		0.28	
 realset	real_inf_le	ok		y ∈ s ⟶ y ≤ b ⟶ (∀x. x ∈ s ⟶ a ≤ x) ⟶ inf s ≤ b	33	z3	0.04	
@@ -1360,8 +1365,10 @@ realset	has_inf_inf	gaps		has_inf s l ⟷ ¬(s = ∅) ∧ (∃b. ∀x. x ∈ s �
 realset	has_sup_sup	noproof		has_sup s l ⟷ ¬(s = ∅) ∧ (∃b. ∀x. x ∈ s ⟶ x ≤ b) ∧ sup s = l	0		0.00	
 realset	inf_exists	gaps		(∃l. has_inf s l) ⟷ ¬(s = ∅) ∧ (∃b. ∀x. x ∈ s ⟶ b ≤ x)	126		0.08	
 realset	sup_exists	noproof		(∃l. has_sup s l) ⟷ ¬(s = ∅) ∧ (∃b. ∀x. x ∈ s ⟶ x ≤ b)	0		0.00	
-realset	has_inf_approach	noproof		has_inf s l ⟶ l < c ⟶ (∃x. x ∈ s ∧ x < c)	0		0.00	
-realset	has_sup_approach	noproof		has_sup s l ⟶ c < l ⟶ (∃x. x ∈ s ∧ c < x)	0		0.00	
+realset	has_inf_approach_conj	noproof		has_inf s l ∧ l < c ⟶ (∃x. x ∈ s ∧ x < c)	0		0.00	
+realset	has_inf_approach	ok		has_inf s l ⟶ l < c ⟶ (∃x. x ∈ s ∧ x < c)	11		0.00	
+realset	has_sup_approach_conj	noproof		has_sup s l ∧ c < l ⟶ (∃x. x ∈ s ∧ c < x)	0		0.00	
+realset	has_sup_approach	ok		has_sup s l ⟶ c < l ⟶ (∃x. x ∈ s ∧ c < x)	11		0.00	
 realset	has_inf	gaps		has_inf s l ⟷ ¬(s = ∅) ∧ (∀x. x ∈ s ⟶ l ≤ x) ∧ (∀c. l < c ⟶ (∃x. x ∈ s ∧ x < c))	13		0.01	
 realset	has_sup	noproof		has_sup s l ⟷ ¬(s = ∅) ∧ (∀x. x ∈ s ⟶ x ≤ l) ∧ (∀c. c < l ⟶ (∃x. x ∈ s ∧ c < x))	0		0.00	
 floor	integer_cases	fail	TypeInferenceException	integer x ⟷ (∃n. x = of_nat n) ∨ (∃n. x = -(of_nat n))	0		0.30	Unspecified type
