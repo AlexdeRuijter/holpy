@@ -2695,67 +2695,58 @@
                     "th": "⊢ member y = (member y)"
                 },
                 {
-                    "args": "delete_def",
+                    "args": "delete_def, {'a: 'a, A: A, x: x}",
                     "id": "4",
                     "prevs": [],
-                    "rule": "theorem",
-                    "th": ""
-                },
-                {
-                    "args": "{'a: 'a, A: A, x: x}",
-                    "id": "5",
-                    "prevs": [
-                        "4"
-                    ],
-                    "rule": "substitution",
+                    "rule": "apply_theorem_for",
                     "th": "⊢ delete A x = {y. ¬(y = x) ∧ y ∈ A}"
                 },
                 {
                     "args": "",
-                    "id": "6",
+                    "id": "5",
                     "prevs": [
                         "3",
-                        "5"
+                        "4"
                     ],
                     "rule": "combination",
                     "th": "⊢ y ∈ delete A x ⟷ y ∈ {y1. ¬(y1 = x) ∧ y1 ∈ A}"
                 },
                 {
                     "args": "",
-                    "id": "7",
+                    "id": "6",
                     "prevs": [
                         "0",
-                        "6"
+                        "5"
                     ],
                     "rule": "combination",
                     "th": "⊢ (equals (y ∈ delete A x)) = (equals (y ∈ {y1. ¬(y1 = x) ∧ y1 ∈ A}))"
                 },
                 {
                     "args": "conj",
-                    "id": "8",
+                    "id": "7",
                     "prevs": [],
                     "rule": "reflexive",
                     "th": "⊢ conj = conj"
                 },
                 {
                     "args": "neg",
-                    "id": "9",
+                    "id": "8",
                     "prevs": [],
                     "rule": "reflexive",
                     "th": "⊢ neg = neg"
                 },
                 {
                     "args": "(equals::'a ⇒ 'a ⇒ bool)",
-                    "id": "10",
+                    "id": "9",
                     "prevs": [],
                     "rule": "reflexive",
                     "th": "⊢ (equals::'a ⇒ 'a ⇒ bool) = equals"
                 },
                 {
                     "args": "",
-                    "id": "11",
+                    "id": "10",
                     "prevs": [
-                        "10",
+                        "9",
                         "2"
                     ],
                     "rule": "combination",
@@ -2763,160 +2754,170 @@
                 },
                 {
                     "args": "x",
-                    "id": "12",
+                    "id": "11",
                     "prevs": [],
                     "rule": "reflexive",
                     "th": "⊢ x = x"
                 },
                 {
                     "args": "",
-                    "id": "13",
+                    "id": "12",
                     "prevs": [
-                        "11",
-                        "12"
+                        "10",
+                        "11"
                     ],
                     "rule": "combination",
                     "th": "⊢ y = x ⟷ y = x"
                 },
                 {
                     "args": "",
-                    "id": "14",
+                    "id": "13",
                     "prevs": [
-                        "9",
-                        "13"
+                        "8",
+                        "12"
                     ],
                     "rule": "combination",
                     "th": "⊢ ¬(y = x) ⟷ ¬(y = x)"
                 },
                 {
                     "args": "",
-                    "id": "15",
+                    "id": "14",
                     "prevs": [
-                        "8",
-                        "14"
+                        "7",
+                        "13"
                     ],
                     "rule": "combination",
                     "th": "⊢ (conj (¬(y = x))) = (conj (¬(y = x)))"
                 },
                 {
                     "args": "A",
-                    "id": "16",
+                    "id": "15",
                     "prevs": [],
                     "rule": "reflexive",
                     "th": "⊢ A = A"
                 },
                 {
                     "args": "",
-                    "id": "17",
+                    "id": "16",
                     "prevs": [
                         "3",
-                        "16"
+                        "15"
                     ],
                     "rule": "combination",
                     "th": "⊢ y ∈ A ⟷ y ∈ A"
                 },
                 {
                     "args": "",
-                    "id": "18",
+                    "id": "17",
                     "prevs": [
-                        "15",
-                        "17"
+                        "14",
+                        "16"
                     ],
                     "rule": "combination",
                     "th": "⊢ ¬(y = x) ∧ y ∈ A ⟷ ¬(y = x) ∧ y ∈ A"
                 },
                 {
                     "args": "",
-                    "id": "19",
+                    "id": "18",
                     "prevs": [
-                        "7",
-                        "18"
+                        "6",
+                        "17"
                     ],
                     "rule": "combination",
                     "th": "⊢ (y ∈ delete A x ⟷ ¬(y = x) ∧ y ∈ A) ⟷ y ∈ {y1. ¬(y1 = x) ∧ y1 ∈ A} ⟷ ¬(y = x) ∧ y ∈ A"
                 },
                 {
                     "args": "(collect::('a ⇒ bool) ⇒ 'a set)",
-                    "id": "20",
+                    "id": "19",
                     "prevs": [],
                     "rule": "reflexive",
                     "th": "⊢ (collect::('a ⇒ bool) ⇒ 'a set) = collect"
                 },
                 {
                     "args": "λy. ¬(y = x) ∧ y ∈ A",
-                    "id": "21",
+                    "id": "20",
                     "prevs": [],
                     "rule": "reflexive",
                     "th": "⊢ (λy. ¬(y = x) ∧ y ∈ A) = (λy. ¬(y = x) ∧ y ∈ A)"
                 },
                 {
                     "args": "",
-                    "id": "22",
+                    "id": "21",
                     "prevs": [
-                        "20",
-                        "21"
+                        "19",
+                        "20"
                     ],
                     "rule": "combination",
                     "th": "⊢ {y. ¬(y = x) ∧ y ∈ A} = {y. ¬(y = x) ∧ y ∈ A}"
                 },
                 {
                     "args": "",
-                    "id": "23",
+                    "id": "22",
                     "prevs": [
                         "3",
-                        "22"
+                        "21"
                     ],
                     "rule": "combination",
                     "th": "⊢ y ∈ {y1. ¬(y1 = x) ∧ y1 ∈ A} ⟷ y ∈ {y1. ¬(y1 = x) ∧ y1 ∈ A}"
                 },
                 {
                     "args": "",
-                    "id": "24",
+                    "id": "23",
                     "prevs": [
                         "0",
-                        "23"
+                        "22"
                     ],
                     "rule": "combination",
                     "th": "⊢ (equals (y ∈ {y1. ¬(y1 = x) ∧ y1 ∈ A})) = (equals (y ∈ {y1. ¬(y1 = x) ∧ y1 ∈ A}))"
                 },
                 {
                     "args": "(λy1. ¬(y1 = x) ∧ y1 ∈ A) y",
-                    "id": "25",
+                    "id": "24",
                     "prevs": [],
                     "rule": "beta_conv",
                     "th": "⊢ (λy1. ¬(y1 = x) ∧ y1 ∈ A) y ⟷ ¬(y = x) ∧ y ∈ A"
                 },
                 {
                     "args": "",
-                    "id": "26",
+                    "id": "25",
                     "prevs": [
-                        "24",
-                        "25"
+                        "23",
+                        "24"
                     ],
                     "rule": "combination",
                     "th": "⊢ (y ∈ {y1. ¬(y1 = x) ∧ y1 ∈ A} ⟷ (λy1. ¬(y1 = x) ∧ y1 ∈ A) y) ⟷ y ∈ {y1. ¬(y1 = x) ∧ y1 ∈ A} ⟷ ¬(y = x) ∧ y ∈ A"
                 },
                 {
-                    "args": "member_collect",
-                    "id": "27",
-                    "prevs": [],
-                    "rule": "theorem",
-                    "th": ""
+                    "args": "",
+                    "id": "26",
+                    "prevs": [
+                        "25"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ (y ∈ {y1. ¬(y1 = x) ∧ y1 ∈ A} ⟷ ¬(y = x) ∧ y ∈ A) ⟷ y ∈ {y1. ¬(y1 = x) ∧ y1 ∈ A} ⟷ (λy1. ¬(y1 = x) ∧ y1 ∈ A) y"
                 },
                 {
-                    "args": "{'a: 'a, P: λy. ¬(y = x) ∧ y ∈ A, x: y}",
+                    "args": "member_collect, {'a: 'a, P: λy. ¬(y = x) ∧ y ∈ A, x: y}",
+                    "id": "27",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ y ∈ {y1. ¬(y1 = x) ∧ y1 ∈ A} ⟷ ¬(y = x) ∧ y ∈ A"
+                },
+                {
+                    "args": "",
                     "id": "28",
                     "prevs": [
+                        "26",
                         "27"
                     ],
-                    "rule": "substitution",
+                    "rule": "equal_elim",
                     "th": "⊢ y ∈ {y1. ¬(y1 = x) ∧ y1 ∈ A} ⟷ (λy1. ¬(y1 = x) ∧ y1 ∈ A) y"
                 },
                 {
                     "args": "",
                     "id": "29",
                     "prevs": [
-                        "26",
+                        "25",
                         "28"
                     ],
                     "rule": "equal_elim",
@@ -2937,7 +2938,7 @@
                     "id": "31",
                     "prevs": [
                         "30",
-                        "18"
+                        "17"
                     ],
                     "rule": "combination",
                     "th": "⊢ (y ∈ {y1. ¬(y1 = x) ∧ y1 ∈ A} ⟷ ¬(y = x) ∧ y ∈ A) ⟷ ¬(y = x) ∧ y ∈ A ⟷ ¬(y = x) ∧ y ∈ A"
@@ -2946,7 +2947,7 @@
                     "args": "",
                     "id": "32",
                     "prevs": [
-                        "19",
+                        "18",
                         "31"
                     ],
                     "rule": "transitive",
@@ -2966,7 +2967,7 @@
                     "id": "34",
                     "prevs": [
                         "33",
-                        "18"
+                        "17"
                     ],
                     "rule": "equal_elim",
                     "th": "⊢ y ∈ delete A x ⟷ ¬(y = x) ∧ y ∈ A"
@@ -9726,314 +9727,322 @@
                     "th": "⊢ (z ∈ image (λy. SOME x. x ∈ s ∧ f x = y) (image f s) ⟷ (∃x. z = (λy. SOME x1. x1 ∈ s ∧ f x1 = y) x ∧ x ∈ image f s)) ⟷ z ∈ image (λy. SOME x. x ∈ s ∧ f x = y) (image f s) ⟷ (∃x. z = (SOME x1. x1 ∈ s ∧ f x1 = x) ∧ x ∈ image f s)"
                 },
                 {
-                    "args": "in_image",
+                    "args": "",
                     "id": "31",
-                    "prevs": [],
-                    "rule": "theorem",
-                    "th": ""
+                    "prevs": [
+                        "30"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ (z ∈ image (λy. SOME x. x ∈ s ∧ f x = y) (image f s) ⟷ (∃x. z = (SOME x1. x1 ∈ s ∧ f x1 = x) ∧ x ∈ image f s)) ⟷ z ∈ image (λy. SOME x. x ∈ s ∧ f x = y) (image f s) ⟷ (∃x. z = (λy. SOME x1. x1 ∈ s ∧ f x1 = y) x ∧ x ∈ image f s)"
                 },
                 {
-                    "args": "{'a: 'b, 'b: 'a, f: λy. SOME x. x ∈ s ∧ f x = y, s: image f s, y: (z::'a)}",
+                    "args": "in_image, {'a: 'b, 'b: 'a, f: λy. SOME x. x ∈ s ∧ f x = y, s: image f s, y: (z::'a)}",
                     "id": "32",
-                    "prevs": [
-                        "31"
-                    ],
-                    "rule": "substitution",
-                    "th": "⊢ z ∈ image (λy. SOME x. x ∈ s ∧ f x = y) (image f s) ⟷ (∃x. z = (λy. SOME x1. x1 ∈ s ∧ f x1 = y) x ∧ x ∈ image f s)"
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ z ∈ image (λy. SOME x. x ∈ s ∧ f x = y) (image f s) ⟷ (∃x. z = (SOME x1. x1 ∈ s ∧ f x1 = x) ∧ x ∈ image f s)"
                 },
                 {
                     "args": "",
                     "id": "33",
                     "prevs": [
-                        "30",
+                        "31",
                         "32"
+                    ],
+                    "rule": "equal_elim",
+                    "th": "⊢ z ∈ image (λy. SOME x. x ∈ s ∧ f x = y) (image f s) ⟷ (∃x. z = (λy. SOME x1. x1 ∈ s ∧ f x1 = y) x ∧ x ∈ image f s)"
+                },
+                {
+                    "args": "",
+                    "id": "34",
+                    "prevs": [
+                        "30",
+                        "33"
                     ],
                     "rule": "equal_elim",
                     "th": "⊢ z ∈ image (λy. SOME x. x ∈ s ∧ f x = y) (image f s) ⟷ (∃x. z = (SOME x1. x1 ∈ s ∧ f x1 = x) ∧ x ∈ image f s)"
                 },
                 {
                     "args": "z ∈ image (λy. SOME x. x ∈ s ∧ f x = y) (image f s)",
-                    "id": "34",
+                    "id": "35",
                     "prevs": [],
                     "rule": "assume",
                     "th": "z ∈ image (λy. SOME x. x ∈ s ∧ f x = y) (image f s) ⊢ z ∈ image (λy. SOME x. x ∈ s ∧ f x = y) (image f s)"
                 },
                 {
                     "args": "",
-                    "id": "35",
+                    "id": "36",
                     "prevs": [
-                        "33",
-                        "34"
+                        "34",
+                        "35"
                     ],
                     "rule": "equal_elim",
                     "th": "z ∈ image (λy. SOME x. x ∈ s ∧ f x = y) (image f s) ⊢ ∃x. z = (SOME x1. x1 ∈ s ∧ f x1 = x) ∧ x ∈ image f s"
                 },
                 {
-                    "args": "{'a: 'a, 'b: 'b, f: f, s: s, y: (w_::'b)}",
-                    "id": "36",
-                    "prevs": [
-                        "31"
-                    ],
-                    "rule": "substitution",
+                    "args": "in_image, {'a: 'a, 'b: 'b, f: f, s: s, y: (w_::'b)}",
+                    "id": "37",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
                     "th": "⊢ w_ ∈ image f s ⟷ (∃x. w_ = f x ∧ x ∈ s)"
                 },
                 {
                     "args": "z = (SOME x. x ∈ s ∧ f x = w_) ∧ w_ ∈ image f s",
-                    "id": "37",
+                    "id": "38",
                     "prevs": [],
                     "rule": "assume",
                     "th": "z = (SOME x. x ∈ s ∧ f x = w_) ∧ w_ ∈ image f s ⊢ z = (SOME x. x ∈ s ∧ f x = w_) ∧ w_ ∈ image f s"
                 },
                 {
                     "args": "conjD2",
-                    "id": "38",
+                    "id": "39",
                     "prevs": [
-                        "37"
+                        "38"
                     ],
                     "rule": "apply_theorem",
                     "th": "z = (SOME x. x ∈ s ∧ f x = w_) ∧ w_ ∈ image f s ⊢ w_ ∈ image f s"
                 },
                 {
                     "args": "",
-                    "id": "39",
+                    "id": "40",
                     "prevs": [
-                        "36",
-                        "38"
+                        "37",
+                        "39"
                     ],
                     "rule": "equal_elim",
                     "th": "z = (SOME x. x ∈ s ∧ f x = w_) ∧ w_ ∈ image f s ⊢ ∃x. w_ = f x ∧ x ∈ s"
                 },
                 {
                     "args": "conjD1",
-                    "id": "40",
+                    "id": "41",
                     "prevs": [
-                        "37"
+                        "38"
                     ],
                     "rule": "apply_theorem",
                     "th": "z = (SOME x. x ∈ s ∧ f x = w_) ∧ w_ ∈ image f s ⊢ z = (SOME x. x ∈ s ∧ f x = w_)"
                 },
                 {
                     "args": "(λy. SOME x. x ∈ s ∧ f x = y) w_",
-                    "id": "41",
+                    "id": "42",
                     "prevs": [],
                     "rule": "beta_conv",
                     "th": "⊢ (λy. SOME x. x ∈ s ∧ f x = y) w_ = (SOME x. x ∈ s ∧ f x = w_)"
                 },
                 {
                     "args": "",
-                    "id": "42",
+                    "id": "43",
                     "prevs": [
                         "18",
-                        "41"
+                        "42"
                     ],
                     "rule": "combination",
                     "th": "⊢ equals ((λy. SOME x. x ∈ s ∧ f x = y) w_) = (equals (SOME x. x ∈ s ∧ f x = w_))"
                 },
                 {
                     "args": "(λy. SOME x. x ∈ s ∧ f x = y) (f x_)",
-                    "id": "43",
+                    "id": "44",
                     "prevs": [],
                     "rule": "beta_conv",
                     "th": "⊢ (λy. SOME x. x ∈ s ∧ f x = y) (f x_) = (SOME x. x ∈ s ∧ f x = f x_)"
                 },
                 {
                     "args": "",
-                    "id": "44",
+                    "id": "45",
                     "prevs": [
-                        "42",
-                        "43"
+                        "43",
+                        "44"
                     ],
                     "rule": "combination",
                     "th": "⊢ (λy. SOME x. x ∈ s ∧ f x = y) w_ = (λy. SOME x. x ∈ s ∧ f x = y) (f x_) ⟷ (SOME x. x ∈ s ∧ f x = w_) = (SOME x. x ∈ s ∧ f x = f x_)"
                 },
                 {
                     "args": "w_ = f x_ ∧ x_ ∈ s",
-                    "id": "45",
+                    "id": "46",
                     "prevs": [],
                     "rule": "assume",
                     "th": "w_ = f x_ ∧ x_ ∈ s ⊢ w_ = f x_ ∧ x_ ∈ s"
                 },
                 {
                     "args": "conjD1",
-                    "id": "46",
+                    "id": "47",
                     "prevs": [
-                        "45"
+                        "46"
                     ],
                     "rule": "apply_theorem",
                     "th": "w_ = f x_ ∧ x_ ∈ s ⊢ w_ = f x_"
                 },
                 {
                     "args": "",
-                    "id": "47",
+                    "id": "48",
                     "prevs": [
                         "6",
-                        "46"
+                        "47"
                     ],
                     "rule": "combination",
                     "th": "w_ = f x_ ∧ x_ ∈ s ⊢ (λy. SOME x. x ∈ s ∧ f x = y) w_ = (λy. SOME x. x ∈ s ∧ f x = y) (f x_)"
                 },
                 {
                     "args": "",
-                    "id": "48",
+                    "id": "49",
                     "prevs": [
-                        "44",
-                        "47"
+                        "45",
+                        "48"
                     ],
                     "rule": "equal_elim",
                     "th": "w_ = f x_ ∧ x_ ∈ s ⊢ (SOME x. x ∈ s ∧ f x = w_) = (SOME x. x ∈ s ∧ f x = f x_)"
                 },
                 {
                     "args": "",
-                    "id": "49",
+                    "id": "50",
                     "prevs": [
-                        "40",
-                        "48"
+                        "41",
+                        "49"
                     ],
                     "rule": "transitive",
                     "th": "z = (SOME x. x ∈ s ∧ f x = w_) ∧ w_ ∈ image f s, w_ = f x_ ∧ x_ ∈ s ⊢ z = (SOME x. x ∈ s ∧ f x = f x_)"
                 },
                 {
                     "args": "∀x. ∀y. x ∈ s ⟶ y ∈ s ⟶ f x = f y ⟶ x = y",
-                    "id": "50",
+                    "id": "51",
                     "prevs": [],
                     "rule": "assume",
                     "th": "∀x. ∀y. x ∈ s ⟶ y ∈ s ⟶ f x = f y ⟶ x = y ⊢ ∀x. ∀y. x ∈ s ⟶ y ∈ s ⟶ f x = f y ⟶ x = y"
                 },
                 {
                     "args": "SOME x1. x1 ∈ s ∧ f x1 = f x_",
-                    "id": "51",
+                    "id": "52",
                     "prevs": [
-                        "50"
+                        "51"
                     ],
                     "rule": "forall_elim",
                     "th": "∀x. ∀y. x ∈ s ⟶ y ∈ s ⟶ f x = f y ⟶ x = y ⊢ ∀y. (SOME x1. x1 ∈ s ∧ f x1 = f x_) ∈ s ⟶ y ∈ s ⟶ f (SOME x1. x1 ∈ s ∧ f x1 = f x_) = f y ⟶ (SOME x1. x1 ∈ s ∧ f x1 = f x_) = y"
                 },
                 {
                     "args": "(x_::'a)",
-                    "id": "52",
+                    "id": "53",
                     "prevs": [
-                        "51"
+                        "52"
                     ],
                     "rule": "forall_elim",
                     "th": "∀x. ∀y. x ∈ s ⟶ y ∈ s ⟶ f x = f y ⟶ x = y ⊢ (SOME x1. x1 ∈ s ∧ f x1 = f x_) ∈ s ⟶ x_ ∈ s ⟶ f (SOME x1. x1 ∈ s ∧ f x1 = f x_) = f x_ ⟶ (SOME x1. x1 ∈ s ∧ f x1 = f x_) = x_"
                 },
                 {
                     "args": "conjD2",
-                    "id": "53",
+                    "id": "54",
                     "prevs": [
-                        "45"
+                        "46"
                     ],
                     "rule": "apply_theorem",
                     "th": "w_ = f x_ ∧ x_ ∈ s ⊢ x_ ∈ s"
                 },
                 {
                     "args": "f x_",
-                    "id": "54",
+                    "id": "55",
                     "prevs": [],
                     "rule": "reflexive",
                     "th": "⊢ f x_ = f x_"
                 },
                 {
                     "args": "conjI",
-                    "id": "55",
+                    "id": "56",
                     "prevs": [
-                        "53",
-                        "54"
+                        "54",
+                        "55"
                     ],
                     "rule": "apply_theorem",
                     "th": "w_ = f x_ ∧ x_ ∈ s ⊢ x_ ∈ s ∧ f x_ = f x_"
                 },
                 {
                     "args": "someI, {'a: 'a, P: λx1. x1 ∈ s ∧ f x1 = f x_, x: (x_::'a)}",
-                    "id": "56",
+                    "id": "57",
                     "prevs": [
-                        "55"
+                        "56"
                     ],
                     "rule": "apply_theorem_for",
                     "th": "w_ = f x_ ∧ x_ ∈ s ⊢ (SOME x1. x1 ∈ s ∧ f x1 = f x_) ∈ s ∧ f (SOME x1. x1 ∈ s ∧ f x1 = f x_) = f x_"
                 },
                 {
                     "args": "conjD1",
-                    "id": "57",
+                    "id": "58",
                     "prevs": [
-                        "56"
+                        "57"
                     ],
                     "rule": "apply_theorem",
                     "th": "w_ = f x_ ∧ x_ ∈ s ⊢ (SOME x1. x1 ∈ s ∧ f x1 = f x_) ∈ s"
                 },
                 {
                     "args": "",
-                    "id": "58",
+                    "id": "59",
                     "prevs": [
-                        "52",
-                        "57"
+                        "53",
+                        "58"
                     ],
                     "rule": "implies_elim",
                     "th": "∀x. ∀y. x ∈ s ⟶ y ∈ s ⟶ f x = f y ⟶ x = y, w_ = f x_ ∧ x_ ∈ s ⊢ x_ ∈ s ⟶ f (SOME x1. x1 ∈ s ∧ f x1 = f x_) = f x_ ⟶ (SOME x1. x1 ∈ s ∧ f x1 = f x_) = x_"
                 },
                 {
                     "args": "",
-                    "id": "59",
+                    "id": "60",
                     "prevs": [
-                        "58",
-                        "53"
+                        "59",
+                        "54"
                     ],
                     "rule": "implies_elim",
                     "th": "∀x. ∀y. x ∈ s ⟶ y ∈ s ⟶ f x = f y ⟶ x = y, w_ = f x_ ∧ x_ ∈ s ⊢ f (SOME x1. x1 ∈ s ∧ f x1 = f x_) = f x_ ⟶ (SOME x1. x1 ∈ s ∧ f x1 = f x_) = x_"
                 },
                 {
                     "args": "conjD2",
-                    "id": "60",
+                    "id": "61",
                     "prevs": [
-                        "56"
+                        "57"
                     ],
                     "rule": "apply_theorem",
                     "th": "w_ = f x_ ∧ x_ ∈ s ⊢ f (SOME x1. x1 ∈ s ∧ f x1 = f x_) = f x_"
                 },
                 {
                     "args": "",
-                    "id": "61",
+                    "id": "62",
                     "prevs": [
-                        "59",
-                        "60"
+                        "60",
+                        "61"
                     ],
                     "rule": "implies_elim",
                     "th": "∀x. ∀y. x ∈ s ⟶ y ∈ s ⟶ f x = f y ⟶ x = y, w_ = f x_ ∧ x_ ∈ s ⊢ (SOME x1. x1 ∈ s ∧ f x1 = f x_) = x_"
                 },
                 {
                     "args": "",
-                    "id": "62",
+                    "id": "63",
                     "prevs": [
-                        "49",
-                        "61"
+                        "50",
+                        "62"
                     ],
                     "rule": "transitive",
                     "th": "z = (SOME x. x ∈ s ∧ f x = w_) ∧ w_ ∈ image f s, w_ = f x_ ∧ x_ ∈ s, ∀x. ∀y. x ∈ s ⟶ y ∈ s ⟶ f x = f y ⟶ x = y ⊢ (z::'a) = x_"
                 },
                 {
                     "args": "",
-                    "id": "63",
+                    "id": "64",
                     "prevs": [
-                        "62"
+                        "63"
                     ],
                     "rule": "symmetric",
                     "th": "z = (SOME x. x ∈ s ∧ f x = w_) ∧ w_ ∈ image f s, w_ = f x_ ∧ x_ ∈ s, ∀x. ∀y. x ∈ s ⟶ y ∈ s ⟶ f x = f y ⟶ x = y ⊢ (x_::'a) = z"
                 },
                 {
                     "args": "",
-                    "id": "64",
+                    "id": "65",
                     "prevs": [
                         "2",
-                        "63"
+                        "64"
                     ],
                     "rule": "combination",
                     "th": "z = (SOME x. x ∈ s ∧ f x = w_) ∧ w_ ∈ image f s, w_ = f x_ ∧ x_ ∈ s, ∀x. ∀y. x ∈ s ⟶ y ∈ s ⟶ f x = f y ⟶ x = y ⊢ member (x_::'a) = (member z)"
                 },
                 {
                     "args": "",
-                    "id": "65",
+                    "id": "66",
                     "prevs": [
-                        "64",
+                        "65",
                         "11"
                     ],
                     "rule": "combination",
@@ -10041,82 +10050,82 @@
                 },
                 {
                     "args": "",
-                    "id": "66",
+                    "id": "67",
                     "prevs": [
-                        "65",
-                        "53"
+                        "66",
+                        "54"
                     ],
                     "rule": "equal_elim",
                     "th": "z = (SOME x. x ∈ s ∧ f x = w_) ∧ w_ ∈ image f s, w_ = f x_ ∧ x_ ∈ s, ∀x. ∀y. x ∈ s ⟶ y ∈ s ⟶ f x = f y ⟶ x = y ⊢ z ∈ s"
                 },
                 {
                     "args": "w_ = f x_ ∧ x_ ∈ s",
-                    "id": "67",
+                    "id": "68",
                     "prevs": [
-                        "66"
+                        "67"
                     ],
                     "rule": "implies_intr",
                     "th": "z = (SOME x. x ∈ s ∧ f x = w_) ∧ w_ ∈ image f s, ∀x. ∀y. x ∈ s ⟶ y ∈ s ⟶ f x = f y ⟶ x = y ⊢ w_ = f x_ ∧ x_ ∈ s ⟶ z ∈ s"
                 },
                 {
                     "args": "(x_::'a)",
-                    "id": "68",
+                    "id": "69",
                     "prevs": [
-                        "67"
+                        "68"
                     ],
                     "rule": "forall_intr",
                     "th": "z = (SOME x. x ∈ s ∧ f x = w_) ∧ w_ ∈ image f s, ∀x. ∀y. x ∈ s ⟶ y ∈ s ⟶ f x = f y ⟶ x = y ⊢ ∀x_. w_ = f x_ ∧ x_ ∈ s ⟶ z ∈ s"
                 },
                 {
                     "args": "exE, {'a: 'a, C: z ∈ s, P: λa. w_ = f a ∧ a ∈ s}",
-                    "id": "69",
+                    "id": "70",
                     "prevs": [
-                        "39",
-                        "68"
+                        "40",
+                        "69"
                     ],
                     "rule": "apply_theorem_for",
                     "th": "z = (SOME x. x ∈ s ∧ f x = w_) ∧ w_ ∈ image f s, ∀x. ∀y. x ∈ s ⟶ y ∈ s ⟶ f x = f y ⟶ x = y ⊢ z ∈ s"
                 },
                 {
                     "args": "z = (SOME x. x ∈ s ∧ f x = w_) ∧ w_ ∈ image f s",
-                    "id": "70",
+                    "id": "71",
                     "prevs": [
-                        "69"
+                        "70"
                     ],
                     "rule": "implies_intr",
                     "th": "∀x. ∀y. x ∈ s ⟶ y ∈ s ⟶ f x = f y ⟶ x = y ⊢ z = (SOME x. x ∈ s ∧ f x = w_) ∧ w_ ∈ image f s ⟶ z ∈ s"
                 },
                 {
                     "args": "(w_::'b)",
-                    "id": "71",
+                    "id": "72",
                     "prevs": [
-                        "70"
+                        "71"
                     ],
                     "rule": "forall_intr",
                     "th": "∀x. ∀y. x ∈ s ⟶ y ∈ s ⟶ f x = f y ⟶ x = y ⊢ ∀w_. z = (SOME x. x ∈ s ∧ f x = w_) ∧ w_ ∈ image f s ⟶ z ∈ s"
                 },
                 {
                     "args": "exE, {'a: 'b, C: z ∈ s, P: λa. z = (SOME x. x ∈ s ∧ f x = a) ∧ a ∈ image f s}",
-                    "id": "72",
+                    "id": "73",
                     "prevs": [
-                        "35",
-                        "71"
+                        "36",
+                        "72"
                     ],
                     "rule": "apply_theorem_for",
                     "th": "z ∈ image (λy. SOME x. x ∈ s ∧ f x = y) (image f s), ∀x. ∀y. x ∈ s ⟶ y ∈ s ⟶ f x = f y ⟶ x = y ⊢ z ∈ s"
                 },
                 {
                     "args": "z ∈ image (λy. SOME x. x ∈ s ∧ f x = y) (image f s)",
-                    "id": "73",
+                    "id": "74",
                     "prevs": [
-                        "72"
+                        "73"
                     ],
                     "rule": "implies_intr",
                     "th": "∀x. ∀y. x ∈ s ⟶ y ∈ s ⟶ f x = f y ⟶ x = y ⊢ z ∈ image (λy. SOME x. x ∈ s ∧ f x = y) (image f s) ⟶ z ∈ s"
                 },
                 {
                     "args": "",
-                    "id": "74",
+                    "id": "75",
                     "prevs": [
                         "1",
                         "29"
@@ -10126,9 +10135,9 @@
                 },
                 {
                     "args": "",
-                    "id": "75",
+                    "id": "76",
                     "prevs": [
-                        "74",
+                        "75",
                         "14"
                     ],
                     "rule": "combination",
@@ -10136,338 +10145,336 @@
                 },
                 {
                     "args": "",
-                    "id": "76",
+                    "id": "77",
                     "prevs": [
-                        "32"
+                        "33"
                     ],
                     "rule": "symmetric",
                     "th": "⊢ (∃a1. z = (λx. SOME x1. x1 ∈ s ∧ f x1 = x) a1 ∧ a1 ∈ image f s) ⟷ z ∈ image (λx. SOME x1. x1 ∈ s ∧ f x1 = x) (image f s)"
                 },
                 {
                     "args": "",
-                    "id": "77",
+                    "id": "78",
                     "prevs": [
-                        "75",
-                        "76"
+                        "76",
+                        "77"
                     ],
                     "rule": "equal_elim",
                     "th": "⊢ (∃a1. z = (SOME x. x ∈ s ∧ f x = a1) ∧ a1 ∈ image f s) ⟷ z ∈ image (λx. SOME x1. x1 ∈ s ∧ f x1 = x) (image f s)"
                 },
                 {
                     "args": "SOME x1. x1 ∈ s ∧ f x1 = f z",
-                    "id": "78",
+                    "id": "79",
                     "prevs": [
-                        "50"
+                        "51"
                     ],
                     "rule": "forall_elim",
                     "th": "∀x. ∀y. x ∈ s ⟶ y ∈ s ⟶ f x = f y ⟶ x = y ⊢ ∀y. (SOME x1. x1 ∈ s ∧ f x1 = f z) ∈ s ⟶ y ∈ s ⟶ f (SOME x1. x1 ∈ s ∧ f x1 = f z) = f y ⟶ (SOME x1. x1 ∈ s ∧ f x1 = f z) = y"
                 },
                 {
                     "args": "(z::'a)",
-                    "id": "79",
+                    "id": "80",
                     "prevs": [
-                        "78"
+                        "79"
                     ],
                     "rule": "forall_elim",
                     "th": "∀x. ∀y. x ∈ s ⟶ y ∈ s ⟶ f x = f y ⟶ x = y ⊢ (SOME x1. x1 ∈ s ∧ f x1 = f z) ∈ s ⟶ z ∈ s ⟶ f (SOME x1. x1 ∈ s ∧ f x1 = f z) = f z ⟶ (SOME x1. x1 ∈ s ∧ f x1 = f z) = z"
                 },
                 {
                     "args": "z ∈ s",
-                    "id": "80",
+                    "id": "81",
                     "prevs": [],
                     "rule": "assume",
                     "th": "z ∈ s ⊢ z ∈ s"
                 },
                 {
                     "args": "f z",
-                    "id": "81",
+                    "id": "82",
                     "prevs": [],
                     "rule": "reflexive",
                     "th": "⊢ f z = f z"
                 },
                 {
                     "args": "conjI",
-                    "id": "82",
+                    "id": "83",
                     "prevs": [
-                        "80",
-                        "81"
+                        "81",
+                        "82"
                     ],
                     "rule": "apply_theorem",
                     "th": "z ∈ s ⊢ z ∈ s ∧ f z = f z"
                 },
                 {
                     "args": "someI, {'a: 'a, P: λx1. x1 ∈ s ∧ f x1 = f z, x: (z::'a)}",
-                    "id": "83",
+                    "id": "84",
                     "prevs": [
-                        "82"
+                        "83"
                     ],
                     "rule": "apply_theorem_for",
                     "th": "z ∈ s ⊢ (SOME x1. x1 ∈ s ∧ f x1 = f z) ∈ s ∧ f (SOME x1. x1 ∈ s ∧ f x1 = f z) = f z"
                 },
                 {
                     "args": "conjD1",
-                    "id": "84",
+                    "id": "85",
                     "prevs": [
-                        "83"
+                        "84"
                     ],
                     "rule": "apply_theorem",
                     "th": "z ∈ s ⊢ (SOME x1. x1 ∈ s ∧ f x1 = f z) ∈ s"
                 },
                 {
                     "args": "",
-                    "id": "85",
+                    "id": "86",
                     "prevs": [
-                        "79",
-                        "84"
+                        "80",
+                        "85"
                     ],
                     "rule": "implies_elim",
                     "th": "∀x. ∀y. x ∈ s ⟶ y ∈ s ⟶ f x = f y ⟶ x = y, z ∈ s ⊢ z ∈ s ⟶ f (SOME x1. x1 ∈ s ∧ f x1 = f z) = f z ⟶ (SOME x1. x1 ∈ s ∧ f x1 = f z) = z"
                 },
                 {
                     "args": "",
-                    "id": "86",
+                    "id": "87",
                     "prevs": [
-                        "85",
-                        "80"
+                        "86",
+                        "81"
                     ],
                     "rule": "implies_elim",
                     "th": "∀x. ∀y. x ∈ s ⟶ y ∈ s ⟶ f x = f y ⟶ x = y, z ∈ s ⊢ f (SOME x1. x1 ∈ s ∧ f x1 = f z) = f z ⟶ (SOME x1. x1 ∈ s ∧ f x1 = f z) = z"
                 },
                 {
                     "args": "conjD2",
-                    "id": "87",
+                    "id": "88",
                     "prevs": [
-                        "83"
+                        "84"
                     ],
                     "rule": "apply_theorem",
                     "th": "z ∈ s ⊢ f (SOME x1. x1 ∈ s ∧ f x1 = f z) = f z"
                 },
                 {
                     "args": "",
-                    "id": "88",
+                    "id": "89",
                     "prevs": [
-                        "86",
-                        "87"
+                        "87",
+                        "88"
                     ],
                     "rule": "implies_elim",
                     "th": "∀x. ∀y. x ∈ s ⟶ y ∈ s ⟶ f x = f y ⟶ x = y, z ∈ s ⊢ (SOME x1. x1 ∈ s ∧ f x1 = f z) = z"
                 },
                 {
                     "args": "",
-                    "id": "89",
+                    "id": "90",
                     "prevs": [
-                        "88"
+                        "89"
                     ],
                     "rule": "symmetric",
                     "th": "∀x. ∀y. x ∈ s ⟶ y ∈ s ⟶ f x = f y ⟶ x = y, z ∈ s ⊢ z = (SOME x1. x1 ∈ s ∧ f x1 = f z)"
                 },
                 {
-                    "args": "{'a: 'a, 'b: 'b, f: f, s: s, y: f z}",
-                    "id": "90",
-                    "prevs": [
-                        "31"
-                    ],
-                    "rule": "substitution",
+                    "args": "in_image, {'a: 'a, 'b: 'b, f: f, s: s, y: f z}",
+                    "id": "91",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
                     "th": "⊢ f z ∈ image f s ⟷ (∃a1. f z = f a1 ∧ a1 ∈ s)"
                 },
                 {
                     "args": "",
-                    "id": "91",
+                    "id": "92",
                     "prevs": [
-                        "90"
+                        "91"
                     ],
                     "rule": "symmetric",
                     "th": "⊢ (∃a1. f z = f a1 ∧ a1 ∈ s) ⟷ f z ∈ image f s"
                 },
                 {
                     "args": "conjI",
-                    "id": "92",
+                    "id": "93",
                     "prevs": [
-                        "81",
-                        "80"
+                        "82",
+                        "81"
                     ],
                     "rule": "apply_theorem",
                     "th": "z ∈ s ⊢ f z = f z ∧ z ∈ s"
                 },
                 {
                     "args": "exI, {'a: 'a, P: λx. f z = f x ∧ x ∈ s, a: (z::'a)}",
-                    "id": "93",
+                    "id": "94",
                     "prevs": [
-                        "92"
+                        "93"
                     ],
                     "rule": "apply_theorem_for",
                     "th": "z ∈ s ⊢ ∃a1. f z = f a1 ∧ a1 ∈ s"
                 },
                 {
                     "args": "",
-                    "id": "94",
+                    "id": "95",
                     "prevs": [
-                        "91",
-                        "93"
+                        "92",
+                        "94"
                     ],
                     "rule": "equal_elim",
                     "th": "z ∈ s ⊢ f z ∈ image f s"
                 },
                 {
                     "args": "conjI",
-                    "id": "95",
+                    "id": "96",
                     "prevs": [
-                        "89",
-                        "94"
+                        "90",
+                        "95"
                     ],
                     "rule": "apply_theorem",
                     "th": "∀x. ∀y. x ∈ s ⟶ y ∈ s ⟶ f x = f y ⟶ x = y, z ∈ s ⊢ z = (SOME x1. x1 ∈ s ∧ f x1 = f z) ∧ f z ∈ image f s"
                 },
                 {
                     "args": "exI, {'a: 'b, P: λw. z = (SOME x. x ∈ s ∧ f x = w) ∧ w ∈ image f s, a: f z}",
-                    "id": "96",
+                    "id": "97",
                     "prevs": [
-                        "95"
+                        "96"
                     ],
                     "rule": "apply_theorem_for",
                     "th": "∀x. ∀y. x ∈ s ⟶ y ∈ s ⟶ f x = f y ⟶ x = y, z ∈ s ⊢ ∃a1. z = (SOME x. x ∈ s ∧ f x = a1) ∧ a1 ∈ image f s"
                 },
                 {
                     "args": "",
-                    "id": "97",
+                    "id": "98",
                     "prevs": [
-                        "77",
-                        "96"
+                        "78",
+                        "97"
                     ],
                     "rule": "equal_elim",
                     "th": "∀x. ∀y. x ∈ s ⟶ y ∈ s ⟶ f x = f y ⟶ x = y, z ∈ s ⊢ z ∈ image (λx. SOME x1. x1 ∈ s ∧ f x1 = x) (image f s)"
                 },
                 {
                     "args": "z ∈ s",
-                    "id": "98",
+                    "id": "99",
                     "prevs": [
-                        "97"
+                        "98"
                     ],
                     "rule": "implies_intr",
                     "th": "∀x. ∀y. x ∈ s ⟶ y ∈ s ⟶ f x = f y ⟶ x = y ⊢ z ∈ s ⟶ z ∈ image (λx. SOME x1. x1 ∈ s ∧ f x1 = x) (image f s)"
                 },
                 {
                     "args": "iffI",
-                    "id": "99",
+                    "id": "100",
                     "prevs": [
-                        "73",
-                        "98"
+                        "74",
+                        "99"
                     ],
                     "rule": "apply_theorem",
                     "th": "∀x. ∀y. x ∈ s ⟶ y ∈ s ⟶ f x = f y ⟶ x = y ⊢ z ∈ image (λy. SOME x. x ∈ s ∧ f x = y) (image f s) ⟷ z ∈ s"
                 },
                 {
                     "args": "(z::'a)",
-                    "id": "100",
+                    "id": "101",
                     "prevs": [
-                        "99"
+                        "100"
                     ],
                     "rule": "forall_intr",
                     "th": "∀x. ∀y. x ∈ s ⟶ y ∈ s ⟶ f x = f y ⟶ x = y ⊢ ∀z. z ∈ image (λy. SOME x. x ∈ s ∧ f x = y) (image f s) ⟷ z ∈ s"
                 },
                 {
                     "args": "member_ext",
-                    "id": "101",
+                    "id": "102",
                     "prevs": [
-                        "100"
+                        "101"
                     ],
                     "rule": "apply_theorem",
                     "th": "∀x. ∀y. x ∈ s ⟶ y ∈ s ⟶ f x = f y ⟶ x = y ⊢ image (λy. SOME x. x ∈ s ∧ f x = y) (image f s) = s"
                 },
                 {
                     "args": "{}",
-                    "id": "102",
+                    "id": "103",
                     "prevs": [
-                        "101"
+                        "102"
                     ],
                     "rule": "substitution",
                     "th": "∀x. ∀y. x ∈ s ⟶ y ∈ s ⟶ f x = f y ⟶ x = y ⊢ image (λy. SOME x. x ∈ s ∧ f x = y) (image f s) = s"
                 },
                 {
                     "args": "",
-                    "id": "103",
+                    "id": "104",
                     "prevs": [
                         "0",
-                        "102"
+                        "103"
                     ],
                     "rule": "combination",
                     "th": "∀x. ∀y. x ∈ s ⟶ y ∈ s ⟶ f x = f y ⟶ x = y ⊢ finite (image (λy. SOME x. x ∈ s ∧ f x = y) (image f s)) ⟷ finite s"
                 },
                 {
                     "args": "finite (image f s)",
-                    "id": "104",
+                    "id": "105",
                     "prevs": [],
                     "rule": "assume",
                     "th": "finite (image f s) ⊢ finite (image f s)"
                 },
                 {
                     "args": "finite_image, {'a: 'b, 'b: 'a, f: λy. SOME x. x ∈ s ∧ f x = y, s: image f s}",
-                    "id": "105",
+                    "id": "106",
                     "prevs": [
-                        "104"
+                        "105"
                     ],
                     "rule": "apply_theorem_for",
                     "th": "finite (image f s) ⊢ finite (image (λy. SOME x. x ∈ s ∧ f x = y) (image f s))"
                 },
                 {
                     "args": "",
-                    "id": "106",
+                    "id": "107",
                     "prevs": [
-                        "103",
-                        "105"
+                        "104",
+                        "106"
                     ],
                     "rule": "equal_elim",
                     "th": "∀x. ∀y. x ∈ s ⟶ y ∈ s ⟶ f x = f y ⟶ x = y, finite (image f s) ⊢ finite s"
                 },
                 {
                     "args": "finite (image f s)",
-                    "id": "107",
+                    "id": "108",
                     "prevs": [
-                        "106"
+                        "107"
                     ],
                     "rule": "implies_intr",
                     "th": "∀x. ∀y. x ∈ s ⟶ y ∈ s ⟶ f x = f y ⟶ x = y ⊢ finite (image f s) ⟶ finite s"
                 },
                 {
                     "args": "finite s",
-                    "id": "108",
+                    "id": "109",
                     "prevs": [],
                     "rule": "assume",
                     "th": "finite s ⊢ finite s"
                 },
                 {
                     "args": "finite_image, {'a: 'a, 'b: 'b, f: f, s: s}",
-                    "id": "109",
+                    "id": "110",
                     "prevs": [
-                        "108"
+                        "109"
                     ],
                     "rule": "apply_theorem_for",
                     "th": "finite s ⊢ finite (image f s)"
                 },
                 {
                     "args": "finite s",
-                    "id": "110",
+                    "id": "111",
                     "prevs": [
-                        "109"
+                        "110"
                     ],
                     "rule": "implies_intr",
                     "th": "⊢ finite s ⟶ finite (image f s)"
                 },
                 {
                     "args": "iffI",
-                    "id": "111",
+                    "id": "112",
                     "prevs": [
-                        "107",
-                        "110"
+                        "108",
+                        "111"
                     ],
                     "rule": "apply_theorem",
                     "th": "∀x. ∀y. x ∈ s ⟶ y ∈ s ⟶ f x = f y ⟶ x = y ⊢ finite (image f s) ⟷ finite s"
                 },
                 {
                     "args": "∀x. ∀y. x ∈ s ⟶ y ∈ s ⟶ f x = f y ⟶ x = y",
-                    "id": "112",
+                    "id": "113",
                     "prevs": [
-                        "111"
+                        "112"
                     ],
                     "rule": "implies_intr",
                     "th": "⊢ (∀x. ∀y. x ∈ s ⟶ y ∈ s ⟶ f x = f y ⟶ x = y) ⟶ finite (image f s) ⟷ finite s"
@@ -16170,416 +16177,414 @@
                     "th": "⊢ (card::'b set ⇒ nat) = card"
                 },
                 {
-                    "args": "image_empty",
+                    "args": "image_empty, {'a: 'a, 'b: 'b, f: f}",
                     "id": "3",
                     "prevs": [],
-                    "rule": "theorem",
-                    "th": ""
-                },
-                {
-                    "args": "{'a: 'a, 'b: 'b, f: f}",
-                    "id": "4",
-                    "prevs": [
-                        "3"
-                    ],
-                    "rule": "substitution",
+                    "rule": "apply_theorem_for",
                     "th": "⊢ image f ∅ = ∅"
                 },
                 {
                     "args": "",
-                    "id": "5",
+                    "id": "4",
                     "prevs": [
                         "2",
-                        "4"
+                        "3"
                     ],
                     "rule": "combination",
                     "th": "⊢ card (image f ∅) = card (∅::'b set)"
                 },
                 {
                     "args": "",
-                    "id": "6",
+                    "id": "5",
                     "prevs": [
                         "1",
-                        "5"
+                        "4"
                     ],
                     "rule": "combination",
                     "th": "⊢ equals (card (image f ∅)) = (equals (card (∅::'b set)))"
                 },
                 {
                     "args": "(card::'a set ⇒ nat)",
-                    "id": "7",
+                    "id": "6",
                     "prevs": [],
                     "rule": "reflexive",
                     "th": "⊢ (card::'a set ⇒ nat) = card"
                 },
                 {
                     "args": "(∅::'a set)",
-                    "id": "8",
+                    "id": "7",
                     "prevs": [],
                     "rule": "reflexive",
                     "th": "⊢ (∅::'a set) = ∅"
                 },
                 {
                     "args": "",
-                    "id": "9",
+                    "id": "8",
                     "prevs": [
-                        "7",
-                        "8"
+                        "6",
+                        "7"
                     ],
                     "rule": "combination",
                     "th": "⊢ card (∅::'a set) = card (∅::'a set)"
                 },
                 {
                     "args": "",
-                    "id": "10",
+                    "id": "9",
                     "prevs": [
-                        "6",
-                        "9"
+                        "5",
+                        "8"
                     ],
                     "rule": "combination",
                     "th": "⊢ card (image f ∅) = card (∅::'a set) ⟷ card (∅::'b set) = card (∅::'a set)"
                 },
                 {
-                    "args": "card_empty",
-                    "id": "11",
+                    "args": "card_empty, {'a: 'b}",
+                    "id": "10",
                     "prevs": [],
-                    "rule": "theorem",
-                    "th": ""
-                },
-                {
-                    "args": "{'a: 'b}",
-                    "id": "12",
-                    "prevs": [
-                        "11"
-                    ],
-                    "rule": "substitution",
+                    "rule": "apply_theorem_for",
                     "th": "⊢ card (∅::'b set) = 0"
                 },
                 {
                     "args": "",
-                    "id": "13",
+                    "id": "11",
                     "prevs": [
                         "1",
-                        "12"
+                        "10"
                     ],
                     "rule": "combination",
                     "th": "⊢ equals (card (∅::'b set)) = (equals 0)"
                 },
                 {
-                    "args": "{'a: 'a}",
-                    "id": "14",
-                    "prevs": [
-                        "11"
-                    ],
-                    "rule": "substitution",
+                    "args": "card_empty, {'a: 'a}",
+                    "id": "12",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
                     "th": "⊢ card (∅::'a set) = 0"
                 },
                 {
                     "args": "",
-                    "id": "15",
+                    "id": "13",
                     "prevs": [
-                        "13",
-                        "14"
+                        "11",
+                        "12"
                     ],
                     "rule": "combination",
                     "th": "⊢ card (∅::'b set) = card (∅::'a set) ⟷ (0::nat) = 0"
                 },
                 {
                     "args": "",
-                    "id": "16",
+                    "id": "14",
                     "prevs": [
-                        "10",
-                        "15"
+                        "9",
+                        "13"
                     ],
                     "rule": "transitive",
                     "th": "⊢ card (image f ∅) = card (∅::'a set) ⟷ (0::nat) = 0"
                 },
                 {
                     "args": "",
-                    "id": "17",
+                    "id": "15",
                     "prevs": [
-                        "16"
+                        "14"
                     ],
                     "rule": "symmetric",
                     "th": "⊢ (0::nat) = 0 ⟷ card (image f ∅) = card (∅::'a set)"
                 },
                 {
                     "args": "(0::nat)",
-                    "id": "18",
+                    "id": "16",
                     "prevs": [],
                     "rule": "reflexive",
                     "th": "⊢ (0::nat) = 0"
                 },
                 {
                     "args": "",
-                    "id": "19",
+                    "id": "17",
                     "prevs": [
-                        "17",
-                        "18"
+                        "15",
+                        "16"
                     ],
                     "rule": "equal_elim",
                     "th": "⊢ card (image f ∅) = card (∅::'a set)"
                 },
                 {
                     "args": "∀x. ∀y. x ∈ ∅ ⟶ y ∈ ∅ ⟶ f x = f y ⟶ x = y",
-                    "id": "20",
+                    "id": "18",
                     "prevs": [
-                        "19"
+                        "17"
                     ],
                     "rule": "implies_intr",
                     "th": "⊢ (∀x. ∀y. x ∈ ∅ ⟶ y ∈ ∅ ⟶ f x = f y ⟶ x = y) ⟶ card (image f ∅) = card (∅::'a set)"
                 },
                 {
                     "args": "image_insert, {'a: 'a, 'b: 'b, f: f, s: (t::'a set), x: (u::'a)}",
-                    "id": "21",
+                    "id": "19",
                     "prevs": [],
                     "rule": "apply_theorem_for",
                     "th": "⊢ image f (insert u t) = insert (f u) (image f t)"
                 },
                 {
                     "args": "",
-                    "id": "22",
+                    "id": "20",
                     "prevs": [
                         "2",
-                        "21"
+                        "19"
                     ],
                     "rule": "combination",
                     "th": "⊢ card (image f (insert u t)) = card (insert (f u) (image f t))"
                 },
                 {
                     "args": "finite (t::'a set)",
-                    "id": "23",
+                    "id": "21",
                     "prevs": [],
                     "rule": "assume",
                     "th": "finite (t::'a set) ⊢ finite (t::'a set)"
                 },
                 {
                     "args": "finite_image, {'a: 'a, 'b: 'b, f: f, s: (t::'a set)}",
-                    "id": "24",
+                    "id": "22",
                     "prevs": [
-                        "23"
+                        "21"
                     ],
                     "rule": "apply_theorem_for",
                     "th": "finite (t::'a set) ⊢ finite (image f t)"
                 },
                 {
                     "args": "card_insert, {'a: 'b, s: image f t, x: f u}",
-                    "id": "25",
+                    "id": "23",
                     "prevs": [
-                        "24"
+                        "22"
                     ],
                     "rule": "apply_theorem_for",
                     "th": "finite (t::'a set) ⊢ card (insert (f u) (image f t)) = (if f u ∈ image f t then card (image f t) else Suc (card (image f t)))"
                 },
                 {
-                    "args": "if_not_P",
-                    "id": "26",
+                    "args": "if_not_P, {'a: nat, P: f u ∈ image f t, x: card (image f t), y: Suc (card (image f t))}",
+                    "id": "24",
                     "prevs": [],
-                    "rule": "theorem",
-                    "th": ""
-                },
-                {
-                    "args": "{'a: nat, P: f u ∈ image f t, x: card (image f t), y: Suc (card (image f t))}",
-                    "id": "27",
-                    "prevs": [
-                        "26"
-                    ],
-                    "rule": "substitution",
+                    "rule": "apply_theorem_for",
                     "th": "⊢ ¬(f u ∈ image f t) ⟶ (if f u ∈ image f t then card (image f t) else Suc (card (image f t))) = Suc (card (image f t))"
                 },
                 {
-                    "args": "in_image",
-                    "id": "28",
+                    "args": "in_image, {'a: 'a, 'b: 'b, f: f, s: (t::'a set), y: f u}",
+                    "id": "25",
                     "prevs": [],
-                    "rule": "theorem",
-                    "th": ""
-                },
-                {
-                    "args": "{'a: 'a, 'b: 'b, f: f, s: (t::'a set), y: f u}",
-                    "id": "29",
-                    "prevs": [
-                        "28"
-                    ],
-                    "rule": "substitution",
+                    "rule": "apply_theorem_for",
                     "th": "⊢ f u ∈ image f t ⟷ (∃x. f u = f x ∧ x ∈ t)"
                 },
                 {
                     "args": "f u ∈ image f t",
-                    "id": "30",
+                    "id": "26",
                     "prevs": [],
                     "rule": "assume",
                     "th": "f u ∈ image f t ⊢ f u ∈ image f t"
                 },
                 {
                     "args": "",
-                    "id": "31",
+                    "id": "27",
                     "prevs": [
-                        "29",
-                        "30"
+                        "25",
+                        "26"
                     ],
                     "rule": "equal_elim",
                     "th": "f u ∈ image f t ⊢ ∃x. f u = f x ∧ x ∈ t"
                 },
                 {
                     "args": "¬((u::'a) ∈ t)",
-                    "id": "32",
+                    "id": "28",
                     "prevs": [],
                     "rule": "assume",
                     "th": "¬((u::'a) ∈ t) ⊢ ¬((u::'a) ∈ t)"
                 },
                 {
                     "args": "(member::'a ⇒ 'a set ⇒ bool)",
-                    "id": "33",
+                    "id": "29",
                     "prevs": [],
                     "rule": "reflexive",
                     "th": "⊢ (member::'a ⇒ 'a set ⇒ bool) = member"
                 },
                 {
                     "args": "∀x. ∀y. x ∈ insert u t ⟶ y ∈ insert u t ⟶ f x = f y ⟶ x = y",
-                    "id": "34",
+                    "id": "30",
                     "prevs": [],
                     "rule": "assume",
                     "th": "∀x. ∀y. x ∈ insert u t ⟶ y ∈ insert u t ⟶ f x = f y ⟶ x = y ⊢ ∀x. ∀y. x ∈ insert u t ⟶ y ∈ insert u t ⟶ f x = f y ⟶ x = y"
                 },
                 {
                     "args": "(u::'a)",
-                    "id": "35",
+                    "id": "31",
                     "prevs": [
-                        "34"
+                        "30"
                     ],
                     "rule": "forall_elim",
                     "th": "∀x. ∀y. x ∈ insert u t ⟶ y ∈ insert u t ⟶ f x = f y ⟶ x = y ⊢ ∀y. u ∈ insert u t ⟶ y ∈ insert u t ⟶ f u = f y ⟶ u = y"
                 },
                 {
                     "args": "(w_::'a)",
-                    "id": "36",
+                    "id": "32",
                     "prevs": [
-                        "35"
+                        "31"
                     ],
                     "rule": "forall_elim",
                     "th": "∀x. ∀y. x ∈ insert u t ⟶ y ∈ insert u t ⟶ f x = f y ⟶ x = y ⊢ u ∈ insert u t ⟶ w_ ∈ insert u t ⟶ f u = f w_ ⟶ u = w_"
                 },
                 {
                     "args": "member_insert, {'a: 'a, A: (t::'a set), x: (u::'a), y: (u::'a)}",
-                    "id": "37",
+                    "id": "33",
                     "prevs": [],
                     "rule": "apply_theorem_for",
                     "th": "⊢ (u::'a) ∈ insert u t ⟷ u = u ∨ u ∈ t"
                 },
                 {
                     "args": "",
-                    "id": "38",
+                    "id": "34",
                     "prevs": [
-                        "37"
+                        "33"
                     ],
                     "rule": "symmetric",
                     "th": "⊢ (u::'a) = u ∨ u ∈ t ⟷ u ∈ insert u t"
                 },
                 {
                     "args": "(u::'a)",
-                    "id": "39",
+                    "id": "35",
                     "prevs": [],
                     "rule": "reflexive",
                     "th": "⊢ (u::'a) = u"
                 },
                 {
                     "args": "disjI1, {A: (u::'a) = u, B: (u::'a) ∈ t}",
-                    "id": "40",
+                    "id": "36",
                     "prevs": [
-                        "39"
+                        "35"
                     ],
                     "rule": "apply_theorem_for",
                     "th": "⊢ (u::'a) = u ∨ u ∈ t"
                 },
                 {
                     "args": "",
-                    "id": "41",
+                    "id": "37",
                     "prevs": [
-                        "38",
-                        "40"
+                        "34",
+                        "36"
                     ],
                     "rule": "equal_elim",
                     "th": "⊢ (u::'a) ∈ insert u t"
                 },
                 {
                     "args": "",
-                    "id": "42",
+                    "id": "38",
                     "prevs": [
-                        "36",
-                        "41"
+                        "32",
+                        "37"
                     ],
                     "rule": "implies_elim",
                     "th": "∀x. ∀y. x ∈ insert u t ⟶ y ∈ insert u t ⟶ f x = f y ⟶ x = y ⊢ w_ ∈ insert u t ⟶ f u = f w_ ⟶ u = w_"
                 },
                 {
                     "args": "member_insert, {'a: 'a, A: (t::'a set), x: (u::'a), y: (w_::'a)}",
-                    "id": "43",
+                    "id": "39",
                     "prevs": [],
                     "rule": "apply_theorem_for",
                     "th": "⊢ (w_::'a) ∈ insert u t ⟷ w_ = u ∨ w_ ∈ t"
                 },
                 {
                     "args": "",
-                    "id": "44",
+                    "id": "40",
                     "prevs": [
-                        "43"
+                        "39"
                     ],
                     "rule": "symmetric",
                     "th": "⊢ (w_::'a) = u ∨ w_ ∈ t ⟷ w_ ∈ insert u t"
                 },
                 {
                     "args": "f u = f w_ ∧ w_ ∈ t",
-                    "id": "45",
+                    "id": "41",
                     "prevs": [],
                     "rule": "assume",
                     "th": "f u = f w_ ∧ w_ ∈ t ⊢ f u = f w_ ∧ w_ ∈ t"
                 },
                 {
                     "args": "conjD2",
-                    "id": "46",
+                    "id": "42",
                     "prevs": [
-                        "45"
+                        "41"
                     ],
                     "rule": "apply_theorem",
                     "th": "f u = f w_ ∧ w_ ∈ t ⊢ (w_::'a) ∈ t"
                 },
                 {
                     "args": "disjI2, {A: (w_::'a) = u, B: (w_::'a) ∈ t}",
-                    "id": "47",
+                    "id": "43",
                     "prevs": [
-                        "46"
+                        "42"
                     ],
                     "rule": "apply_theorem_for",
                     "th": "f u = f w_ ∧ w_ ∈ t ⊢ (w_::'a) = u ∨ (w_::'a) ∈ t"
                 },
                 {
                     "args": "",
-                    "id": "48",
+                    "id": "44",
                     "prevs": [
-                        "44",
-                        "47"
+                        "40",
+                        "43"
                     ],
                     "rule": "equal_elim",
                     "th": "f u = f w_ ∧ w_ ∈ t ⊢ (w_::'a) ∈ insert u t"
                 },
                 {
                     "args": "",
-                    "id": "49",
+                    "id": "45",
                     "prevs": [
-                        "42",
-                        "48"
+                        "38",
+                        "44"
                     ],
                     "rule": "implies_elim",
                     "th": "∀x. ∀y. x ∈ insert u t ⟶ y ∈ insert u t ⟶ f x = f y ⟶ x = y, f u = f w_ ∧ w_ ∈ t ⊢ f u = f w_ ⟶ u = w_"
                 },
                 {
                     "args": "conjD1",
-                    "id": "50",
+                    "id": "46",
                     "prevs": [
-                        "45"
+                        "41"
                     ],
                     "rule": "apply_theorem",
                     "th": "f u = f w_ ∧ w_ ∈ t ⊢ f u = f w_"
+                },
+                {
+                    "args": "",
+                    "id": "47",
+                    "prevs": [
+                        "45",
+                        "46"
+                    ],
+                    "rule": "implies_elim",
+                    "th": "∀x. ∀y. x ∈ insert u t ⟶ y ∈ insert u t ⟶ f x = f y ⟶ x = y, f u = f w_ ∧ w_ ∈ t ⊢ (u::'a) = w_"
+                },
+                {
+                    "args": "",
+                    "id": "48",
+                    "prevs": [
+                        "47"
+                    ],
+                    "rule": "symmetric",
+                    "th": "∀x. ∀y. x ∈ insert u t ⟶ y ∈ insert u t ⟶ f x = f y ⟶ x = y, f u = f w_ ∧ w_ ∈ t ⊢ (w_::'a) = u"
+                },
+                {
+                    "args": "",
+                    "id": "49",
+                    "prevs": [
+                        "29",
+                        "48"
+                    ],
+                    "rule": "combination",
+                    "th": "∀x. ∀y. x ∈ insert u t ⟶ y ∈ insert u t ⟶ f x = f y ⟶ x = y, f u = f w_ ∧ w_ ∈ t ⊢ member (w_::'a) = (member u)"
+                },
+                {
+                    "args": "(t::'a set)",
+                    "id": "50",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ (t::'a set) = t"
                 },
                 {
                     "args": "",
@@ -16588,522 +16593,484 @@
                         "49",
                         "50"
                     ],
-                    "rule": "implies_elim",
-                    "th": "∀x. ∀y. x ∈ insert u t ⟶ y ∈ insert u t ⟶ f x = f y ⟶ x = y, f u = f w_ ∧ w_ ∈ t ⊢ (u::'a) = w_"
-                },
-                {
-                    "args": "",
-                    "id": "52",
-                    "prevs": [
-                        "51"
-                    ],
-                    "rule": "symmetric",
-                    "th": "∀x. ∀y. x ∈ insert u t ⟶ y ∈ insert u t ⟶ f x = f y ⟶ x = y, f u = f w_ ∧ w_ ∈ t ⊢ (w_::'a) = u"
-                },
-                {
-                    "args": "",
-                    "id": "53",
-                    "prevs": [
-                        "33",
-                        "52"
-                    ],
-                    "rule": "combination",
-                    "th": "∀x. ∀y. x ∈ insert u t ⟶ y ∈ insert u t ⟶ f x = f y ⟶ x = y, f u = f w_ ∧ w_ ∈ t ⊢ member (w_::'a) = (member u)"
-                },
-                {
-                    "args": "(t::'a set)",
-                    "id": "54",
-                    "prevs": [],
-                    "rule": "reflexive",
-                    "th": "⊢ (t::'a set) = t"
-                },
-                {
-                    "args": "",
-                    "id": "55",
-                    "prevs": [
-                        "53",
-                        "54"
-                    ],
                     "rule": "combination",
                     "th": "∀x. ∀y. x ∈ insert u t ⟶ y ∈ insert u t ⟶ f x = f y ⟶ x = y, f u = f w_ ∧ w_ ∈ t ⊢ (w_::'a) ∈ t ⟷ u ∈ t"
                 },
                 {
                     "args": "",
-                    "id": "56",
+                    "id": "52",
                     "prevs": [
-                        "55",
-                        "46"
+                        "51",
+                        "42"
                     ],
                     "rule": "equal_elim",
                     "th": "∀x. ∀y. x ∈ insert u t ⟶ y ∈ insert u t ⟶ f x = f y ⟶ x = y, f u = f w_ ∧ w_ ∈ t ⊢ (u::'a) ∈ t"
                 },
                 {
                     "args": "negE",
-                    "id": "57",
+                    "id": "53",
                     "prevs": [
-                        "32",
-                        "56"
+                        "28",
+                        "52"
                     ],
                     "rule": "apply_theorem",
                     "th": "¬((u::'a) ∈ t), ∀x. ∀y. x ∈ insert u t ⟶ y ∈ insert u t ⟶ f x = f y ⟶ x = y, f u = f w_ ∧ w_ ∈ t ⊢ false"
                 },
                 {
                     "args": "f u = f w_ ∧ w_ ∈ t",
-                    "id": "58",
+                    "id": "54",
                     "prevs": [
-                        "57"
+                        "53"
                     ],
                     "rule": "implies_intr",
                     "th": "¬((u::'a) ∈ t), ∀x. ∀y. x ∈ insert u t ⟶ y ∈ insert u t ⟶ f x = f y ⟶ x = y ⊢ f u = f w_ ∧ w_ ∈ t ⟶ false"
                 },
                 {
                     "args": "(w_::'a)",
-                    "id": "59",
+                    "id": "55",
                     "prevs": [
-                        "58"
+                        "54"
                     ],
                     "rule": "forall_intr",
                     "th": "¬((u::'a) ∈ t), ∀x. ∀y. x ∈ insert u t ⟶ y ∈ insert u t ⟶ f x = f y ⟶ x = y ⊢ ∀w_. f u = f w_ ∧ w_ ∈ t ⟶ false"
                 },
                 {
                     "args": "exE, {'a: 'a, C: false, P: λa. f u = f a ∧ a ∈ t}",
-                    "id": "60",
+                    "id": "56",
                     "prevs": [
-                        "31",
-                        "59"
+                        "27",
+                        "55"
                     ],
                     "rule": "apply_theorem_for",
                     "th": "f u ∈ image f t, ¬((u::'a) ∈ t), ∀x. ∀y. x ∈ insert u t ⟶ y ∈ insert u t ⟶ f x = f y ⟶ x = y ⊢ false"
                 },
                 {
                     "args": "f u ∈ image f t",
-                    "id": "61",
+                    "id": "57",
                     "prevs": [
-                        "60"
+                        "56"
                     ],
                     "rule": "implies_intr",
                     "th": "¬((u::'a) ∈ t), ∀x. ∀y. x ∈ insert u t ⟶ y ∈ insert u t ⟶ f x = f y ⟶ x = y ⊢ f u ∈ image f t ⟶ false"
                 },
                 {
                     "args": "negI",
-                    "id": "62",
+                    "id": "58",
                     "prevs": [
-                        "61"
+                        "57"
                     ],
                     "rule": "apply_theorem",
                     "th": "¬((u::'a) ∈ t), ∀x. ∀y. x ∈ insert u t ⟶ y ∈ insert u t ⟶ f x = f y ⟶ x = y ⊢ ¬(f u ∈ image f t)"
                 },
                 {
                     "args": "",
-                    "id": "63",
+                    "id": "59",
                     "prevs": [
-                        "27",
-                        "62"
+                        "24",
+                        "58"
                     ],
                     "rule": "implies_elim",
                     "th": "¬((u::'a) ∈ t), ∀x. ∀y. x ∈ insert u t ⟶ y ∈ insert u t ⟶ f x = f y ⟶ x = y ⊢ (if f u ∈ image f t then card (image f t) else Suc (card (image f t))) = Suc (card (image f t))"
                 },
                 {
                     "args": "",
-                    "id": "64",
+                    "id": "60",
                     "prevs": [
-                        "25",
-                        "63"
+                        "23",
+                        "59"
                     ],
                     "rule": "transitive",
                     "th": "finite (t::'a set), ¬((u::'a) ∈ t), ∀x. ∀y. x ∈ insert u t ⟶ y ∈ insert u t ⟶ f x = f y ⟶ x = y ⊢ card (insert (f u) (image f t)) = Suc (card (image f t))"
                 },
                 {
                     "args": "",
-                    "id": "65",
+                    "id": "61",
                     "prevs": [
-                        "22",
-                        "64"
+                        "20",
+                        "60"
                     ],
                     "rule": "transitive",
                     "th": "finite (t::'a set), ¬((u::'a) ∈ t), ∀x. ∀y. x ∈ insert u t ⟶ y ∈ insert u t ⟶ f x = f y ⟶ x = y ⊢ card (image f (insert u t)) = Suc (card (image f t))"
                 },
                 {
                     "args": "Suc",
-                    "id": "66",
+                    "id": "62",
                     "prevs": [],
                     "rule": "reflexive",
                     "th": "⊢ Suc = Suc"
                 },
                 {
                     "args": "(∀x. ∀y. x ∈ t ⟶ y ∈ t ⟶ f x = f y ⟶ x = y) ⟶ card (image f t) = card t",
-                    "id": "67",
+                    "id": "63",
                     "prevs": [],
                     "rule": "assume",
                     "th": "(∀x. ∀y. x ∈ t ⟶ y ∈ t ⟶ f x = f y ⟶ x = y) ⟶ card (image f t) = card t ⊢ (∀x. ∀y. x ∈ t ⟶ y ∈ t ⟶ f x = f y ⟶ x = y) ⟶ card (image f t) = card t"
                 },
                 {
                     "args": "(x::'a)",
-                    "id": "68",
+                    "id": "64",
                     "prevs": [
-                        "34"
+                        "30"
                     ],
                     "rule": "forall_elim",
                     "th": "∀x. ∀y. x ∈ insert u t ⟶ y ∈ insert u t ⟶ f x = f y ⟶ x = y ⊢ ∀y. x ∈ insert u t ⟶ y ∈ insert u t ⟶ f x = f y ⟶ x = y"
                 },
                 {
                     "args": "(y::'a)",
-                    "id": "69",
+                    "id": "65",
                     "prevs": [
-                        "68"
+                        "64"
                     ],
                     "rule": "forall_elim",
                     "th": "∀x. ∀y. x ∈ insert u t ⟶ y ∈ insert u t ⟶ f x = f y ⟶ x = y ⊢ x ∈ insert u t ⟶ y ∈ insert u t ⟶ f x = f y ⟶ x = y"
                 },
                 {
                     "args": "member_insert, {'a: 'a, A: (t::'a set), x: (u::'a), y: (x::'a)}",
-                    "id": "70",
+                    "id": "66",
                     "prevs": [],
                     "rule": "apply_theorem_for",
                     "th": "⊢ (x::'a) ∈ insert u t ⟷ x = u ∨ x ∈ t"
                 },
                 {
                     "args": "",
-                    "id": "71",
+                    "id": "67",
                     "prevs": [
-                        "70"
+                        "66"
                     ],
                     "rule": "symmetric",
                     "th": "⊢ (x::'a) = u ∨ x ∈ t ⟷ x ∈ insert u t"
                 },
                 {
                     "args": "(x::'a) ∈ t",
-                    "id": "72",
+                    "id": "68",
                     "prevs": [],
                     "rule": "assume",
                     "th": "(x::'a) ∈ t ⊢ (x::'a) ∈ t"
                 },
                 {
                     "args": "disjI2, {A: (x::'a) = u, B: (x::'a) ∈ t}",
-                    "id": "73",
+                    "id": "69",
                     "prevs": [
-                        "72"
+                        "68"
                     ],
                     "rule": "apply_theorem_for",
                     "th": "(x::'a) ∈ t ⊢ (x::'a) = u ∨ (x::'a) ∈ t"
                 },
                 {
                     "args": "",
-                    "id": "74",
+                    "id": "70",
                     "prevs": [
-                        "71",
-                        "73"
+                        "67",
+                        "69"
                     ],
                     "rule": "equal_elim",
                     "th": "(x::'a) ∈ t ⊢ (x::'a) ∈ insert u t"
                 },
                 {
                     "args": "",
-                    "id": "75",
+                    "id": "71",
                     "prevs": [
-                        "69",
-                        "74"
+                        "65",
+                        "70"
                     ],
                     "rule": "implies_elim",
                     "th": "∀x. ∀y. x ∈ insert u t ⟶ y ∈ insert u t ⟶ f x = f y ⟶ x = y, (x::'a) ∈ t ⊢ y ∈ insert u t ⟶ f x = f y ⟶ x = y"
                 },
                 {
                     "args": "member_insert, {'a: 'a, A: (t::'a set), x: (u::'a), y: (y::'a)}",
-                    "id": "76",
+                    "id": "72",
                     "prevs": [],
                     "rule": "apply_theorem_for",
                     "th": "⊢ (y::'a) ∈ insert u t ⟷ y = u ∨ y ∈ t"
                 },
                 {
                     "args": "",
-                    "id": "77",
+                    "id": "73",
                     "prevs": [
-                        "76"
+                        "72"
                     ],
                     "rule": "symmetric",
                     "th": "⊢ (y::'a) = u ∨ y ∈ t ⟷ y ∈ insert u t"
                 },
                 {
                     "args": "(y::'a) ∈ t",
-                    "id": "78",
+                    "id": "74",
                     "prevs": [],
                     "rule": "assume",
                     "th": "(y::'a) ∈ t ⊢ (y::'a) ∈ t"
                 },
                 {
                     "args": "disjI2, {A: (y::'a) = u, B: (y::'a) ∈ t}",
-                    "id": "79",
+                    "id": "75",
                     "prevs": [
-                        "78"
+                        "74"
                     ],
                     "rule": "apply_theorem_for",
                     "th": "(y::'a) ∈ t ⊢ (y::'a) = u ∨ (y::'a) ∈ t"
                 },
                 {
                     "args": "",
-                    "id": "80",
+                    "id": "76",
                     "prevs": [
-                        "77",
-                        "79"
+                        "73",
+                        "75"
                     ],
                     "rule": "equal_elim",
                     "th": "(y::'a) ∈ t ⊢ (y::'a) ∈ insert u t"
                 },
                 {
                     "args": "",
-                    "id": "81",
+                    "id": "77",
                     "prevs": [
-                        "75",
-                        "80"
+                        "71",
+                        "76"
                     ],
                     "rule": "implies_elim",
                     "th": "∀x. ∀y. x ∈ insert u t ⟶ y ∈ insert u t ⟶ f x = f y ⟶ x = y, (x::'a) ∈ t, (y::'a) ∈ t ⊢ f x = f y ⟶ x = y"
                 },
                 {
                     "args": "f x = f y",
-                    "id": "82",
+                    "id": "78",
                     "prevs": [],
                     "rule": "assume",
                     "th": "f x = f y ⊢ f x = f y"
                 },
                 {
                     "args": "",
-                    "id": "83",
+                    "id": "79",
                     "prevs": [
-                        "81",
-                        "82"
+                        "77",
+                        "78"
                     ],
                     "rule": "implies_elim",
                     "th": "∀x. ∀y. x ∈ insert u t ⟶ y ∈ insert u t ⟶ f x = f y ⟶ x = y, (x::'a) ∈ t, (y::'a) ∈ t, f x = f y ⊢ (x::'a) = y"
                 },
                 {
                     "args": "f x = f y",
-                    "id": "84",
+                    "id": "80",
                     "prevs": [
-                        "83"
+                        "79"
                     ],
                     "rule": "implies_intr",
                     "th": "∀x. ∀y. x ∈ insert u t ⟶ y ∈ insert u t ⟶ f x = f y ⟶ x = y, (x::'a) ∈ t, (y::'a) ∈ t ⊢ f x = f y ⟶ x = y"
                 },
                 {
                     "args": "(y::'a) ∈ t",
-                    "id": "85",
+                    "id": "81",
                     "prevs": [
-                        "84"
+                        "80"
                     ],
                     "rule": "implies_intr",
                     "th": "∀x. ∀y. x ∈ insert u t ⟶ y ∈ insert u t ⟶ f x = f y ⟶ x = y, (x::'a) ∈ t ⊢ y ∈ t ⟶ f x = f y ⟶ x = y"
                 },
                 {
                     "args": "(x::'a) ∈ t",
-                    "id": "86",
+                    "id": "82",
                     "prevs": [
-                        "85"
+                        "81"
                     ],
                     "rule": "implies_intr",
                     "th": "∀x. ∀y. x ∈ insert u t ⟶ y ∈ insert u t ⟶ f x = f y ⟶ x = y ⊢ x ∈ t ⟶ y ∈ t ⟶ f x = f y ⟶ x = y"
                 },
                 {
                     "args": "(y::'a)",
-                    "id": "87",
+                    "id": "83",
                     "prevs": [
-                        "86"
+                        "82"
                     ],
                     "rule": "forall_intr",
                     "th": "∀x. ∀y. x ∈ insert u t ⟶ y ∈ insert u t ⟶ f x = f y ⟶ x = y ⊢ ∀y. x ∈ t ⟶ y ∈ t ⟶ f x = f y ⟶ x = y"
                 },
                 {
                     "args": "(x::'a)",
-                    "id": "88",
+                    "id": "84",
                     "prevs": [
-                        "87"
+                        "83"
                     ],
                     "rule": "forall_intr",
                     "th": "∀x. ∀y. x ∈ insert u t ⟶ y ∈ insert u t ⟶ f x = f y ⟶ x = y ⊢ ∀x. ∀y. x ∈ t ⟶ y ∈ t ⟶ f x = f y ⟶ x = y"
                 },
                 {
                     "args": "",
-                    "id": "89",
+                    "id": "85",
                     "prevs": [
-                        "67",
-                        "88"
+                        "63",
+                        "84"
                     ],
                     "rule": "implies_elim",
                     "th": "(∀x. ∀y. x ∈ t ⟶ y ∈ t ⟶ f x = f y ⟶ x = y) ⟶ card (image f t) = card t, ∀x. ∀y. x ∈ insert u t ⟶ y ∈ insert u t ⟶ f x = f y ⟶ x = y ⊢ card (image f t) = card t"
                 },
                 {
                     "args": "",
-                    "id": "90",
+                    "id": "86",
                     "prevs": [
-                        "66",
-                        "89"
+                        "62",
+                        "85"
                     ],
                     "rule": "combination",
                     "th": "(∀x. ∀y. x ∈ t ⟶ y ∈ t ⟶ f x = f y ⟶ x = y) ⟶ card (image f t) = card t, ∀x. ∀y. x ∈ insert u t ⟶ y ∈ insert u t ⟶ f x = f y ⟶ x = y ⊢ Suc (card (image f t)) = Suc (card t)"
                 },
                 {
                     "args": "",
-                    "id": "91",
+                    "id": "87",
                     "prevs": [
-                        "65",
-                        "90"
+                        "61",
+                        "86"
                     ],
                     "rule": "transitive",
                     "th": "finite (t::'a set), ¬((u::'a) ∈ t), ∀x. ∀y. x ∈ insert u t ⟶ y ∈ insert u t ⟶ f x = f y ⟶ x = y, (∀x. ∀y. x ∈ t ⟶ y ∈ t ⟶ f x = f y ⟶ x = y) ⟶ card (image f t) = card t ⊢ card (image f (insert u t)) = Suc (card t)"
                 },
                 {
                     "args": "card_insert, {'a: 'a, s: (t::'a set), x: (u::'a)}",
-                    "id": "92",
+                    "id": "88",
                     "prevs": [
-                        "23"
+                        "21"
                     ],
                     "rule": "apply_theorem_for",
                     "th": "finite (t::'a set) ⊢ card (insert (u::'a) t) = (if u ∈ t then card t else Suc (card t))"
                 },
                 {
-                    "args": "{'a: nat, P: (u::'a) ∈ t, x: card (t::'a set), y: Suc (card (t::'a set))}",
-                    "id": "93",
-                    "prevs": [
-                        "26"
-                    ],
-                    "rule": "substitution",
+                    "args": "if_not_P, {'a: nat, P: (u::'a) ∈ t, x: card (t::'a set), y: Suc (card (t::'a set))}",
+                    "id": "89",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
                     "th": "⊢ ¬((u::'a) ∈ t) ⟶ (if u ∈ t then card t else Suc (card t)) = Suc (card t)"
                 },
                 {
                     "args": "",
-                    "id": "94",
+                    "id": "90",
                     "prevs": [
-                        "93",
-                        "32"
+                        "89",
+                        "28"
                     ],
                     "rule": "implies_elim",
                     "th": "¬((u::'a) ∈ t) ⊢ (if (u::'a) ∈ t then card t else Suc (card t)) = Suc (card t)"
                 },
                 {
                     "args": "",
-                    "id": "95",
+                    "id": "91",
                     "prevs": [
-                        "92",
-                        "94"
+                        "88",
+                        "90"
                     ],
                     "rule": "transitive",
                     "th": "finite (t::'a set), ¬((u::'a) ∈ t) ⊢ card (insert (u::'a) t) = Suc (card t)"
                 },
                 {
                     "args": "",
-                    "id": "96",
+                    "id": "92",
                     "prevs": [
-                        "95"
+                        "91"
                     ],
                     "rule": "symmetric",
                     "th": "finite (t::'a set), ¬((u::'a) ∈ t) ⊢ Suc (card t) = card (insert (u::'a) t)"
                 },
                 {
                     "args": "",
-                    "id": "97",
+                    "id": "93",
                     "prevs": [
-                        "91",
-                        "96"
+                        "87",
+                        "92"
                     ],
                     "rule": "transitive",
                     "th": "finite (t::'a set), ¬((u::'a) ∈ t), ∀x. ∀y. x ∈ insert u t ⟶ y ∈ insert u t ⟶ f x = f y ⟶ x = y, (∀x. ∀y. x ∈ t ⟶ y ∈ t ⟶ f x = f y ⟶ x = y) ⟶ card (image f t) = card t ⊢ card (image f (insert u t)) = card (insert u t)"
                 },
                 {
                     "args": "∀x. ∀y. x ∈ insert u t ⟶ y ∈ insert u t ⟶ f x = f y ⟶ x = y",
-                    "id": "98",
+                    "id": "94",
                     "prevs": [
-                        "97"
+                        "93"
                     ],
                     "rule": "implies_intr",
                     "th": "finite (t::'a set), ¬((u::'a) ∈ t), (∀x. ∀y. x ∈ t ⟶ y ∈ t ⟶ f x = f y ⟶ x = y) ⟶ card (image f t) = card t ⊢ (∀x. ∀y. x ∈ insert u t ⟶ y ∈ insert u t ⟶ f x = f y ⟶ x = y) ⟶ card (image f (insert u t)) = card (insert u t)"
                 },
                 {
                     "args": "finite (t::'a set)",
-                    "id": "99",
+                    "id": "95",
                     "prevs": [
-                        "98"
+                        "94"
                     ],
                     "rule": "implies_intr",
                     "th": "¬((u::'a) ∈ t), (∀x. ∀y. x ∈ t ⟶ y ∈ t ⟶ f x = f y ⟶ x = y) ⟶ card (image f t) = card t ⊢ finite t ⟶ (∀x. ∀y. x ∈ insert u t ⟶ y ∈ insert u t ⟶ f x = f y ⟶ x = y) ⟶ card (image f (insert u t)) = card (insert u t)"
                 },
                 {
                     "args": "¬((u::'a) ∈ t)",
-                    "id": "100",
+                    "id": "96",
                     "prevs": [
-                        "99"
+                        "95"
                     ],
                     "rule": "implies_intr",
                     "th": "(∀x. ∀y. x ∈ t ⟶ y ∈ t ⟶ f x = f y ⟶ x = y) ⟶ card (image f t) = card t ⊢ ¬(u ∈ t) ⟶ finite t ⟶ (∀x. ∀y. x ∈ insert u t ⟶ y ∈ insert u t ⟶ f x = f y ⟶ x = y) ⟶ card (image f (insert u t)) = card (insert u t)"
                 },
                 {
                     "args": "(∀x. ∀y. x ∈ t ⟶ y ∈ t ⟶ f x = f y ⟶ x = y) ⟶ card (image f t) = card t",
-                    "id": "101",
+                    "id": "97",
                     "prevs": [
-                        "100"
+                        "96"
                     ],
                     "rule": "implies_intr",
                     "th": "⊢ ((∀x. ∀y. x ∈ t ⟶ y ∈ t ⟶ f x = f y ⟶ x = y) ⟶ card (image f t) = card t) ⟶ ¬(u ∈ t) ⟶ finite t ⟶ (∀x. ∀y. x ∈ insert u t ⟶ y ∈ insert u t ⟶ f x = f y ⟶ x = y) ⟶ card (image f (insert u t)) = card (insert u t)"
                 },
                 {
                     "args": "(t::'a set)",
-                    "id": "102",
+                    "id": "98",
                     "prevs": [
-                        "101"
+                        "97"
                     ],
                     "rule": "forall_intr",
                     "th": "⊢ ∀t. ((∀x. ∀y. x ∈ t ⟶ y ∈ t ⟶ f x = f y ⟶ x = y) ⟶ card (image f t) = card t) ⟶ ¬(u ∈ t) ⟶ finite t ⟶ (∀x. ∀y. x ∈ insert u t ⟶ y ∈ insert u t ⟶ f x = f y ⟶ x = y) ⟶ card (image f (insert u t)) = card (insert u t)"
                 },
                 {
                     "args": "(u::'a)",
-                    "id": "103",
+                    "id": "99",
                     "prevs": [
-                        "102"
+                        "98"
                     ],
                     "rule": "forall_intr",
                     "th": "⊢ ∀u. ∀t. ((∀x. ∀y. x ∈ t ⟶ y ∈ t ⟶ f x = f y ⟶ x = y) ⟶ card (image f t) = card t) ⟶ ¬(u ∈ t) ⟶ finite t ⟶ (∀x. ∀y. x ∈ insert u t ⟶ y ∈ insert u t ⟶ f x = f y ⟶ x = y) ⟶ card (image f (insert u t)) = card (insert u t)"
                 },
                 {
                     "args": "finite_induct_strong, {'a: 'a, P: λt. (∀x. ∀y. x ∈ t ⟶ y ∈ t ⟶ f x = f y ⟶ x = y) ⟶ card (image f t) = card t, s: s}",
-                    "id": "104",
+                    "id": "100",
                     "prevs": [
                         "0",
-                        "20",
-                        "103"
+                        "18",
+                        "99"
                     ],
                     "rule": "apply_theorem_for",
                     "th": "finite s ⊢ (∀x. ∀y. x ∈ s ⟶ y ∈ s ⟶ f x = f y ⟶ x = y) ⟶ card (image f s) = card s"
                 },
                 {
                     "args": "∀x. ∀y. x ∈ s ⟶ y ∈ s ⟶ f x = f y ⟶ x = y",
-                    "id": "105",
+                    "id": "101",
                     "prevs": [],
                     "rule": "assume",
                     "th": "∀x. ∀y. x ∈ s ⟶ y ∈ s ⟶ f x = f y ⟶ x = y ⊢ ∀x. ∀y. x ∈ s ⟶ y ∈ s ⟶ f x = f y ⟶ x = y"
                 },
                 {
                     "args": "",
-                    "id": "106",
+                    "id": "102",
                     "prevs": [
-                        "104",
-                        "105"
+                        "100",
+                        "101"
                     ],
                     "rule": "implies_elim",
                     "th": "finite s, ∀x. ∀y. x ∈ s ⟶ y ∈ s ⟶ f x = f y ⟶ x = y ⊢ card (image f s) = card s"
                 },
                 {
                     "args": "finite s",
-                    "id": "107",
+                    "id": "103",
                     "prevs": [
-                        "106"
+                        "102"
                     ],
                     "rule": "implies_intr",
                     "th": "∀x. ∀y. x ∈ s ⟶ y ∈ s ⟶ f x = f y ⟶ x = y ⊢ finite s ⟶ card (image f s) = card s"
                 },
                 {
                     "args": "∀x. ∀y. x ∈ s ⟶ y ∈ s ⟶ f x = f y ⟶ x = y",
-                    "id": "108",
+                    "id": "104",
                     "prevs": [
-                        "107"
+                        "103"
                     ],
                     "rule": "implies_intr",
                     "th": "⊢ (∀x. ∀y. x ∈ s ⟶ y ∈ s ⟶ f x = f y ⟶ x = y) ⟶ finite s ⟶ card (image f s) = card s"
@@ -18803,368 +18770,359 @@
                     "th": "⊢ less_eq (c::nat) = (less_eq c)"
                 },
                 {
-                    "args": "add_comm",
+                    "args": "add_comm, {x: (c::nat), y: (u::nat)}",
                     "id": "26",
                     "prevs": [],
-                    "rule": "theorem",
-                    "th": ""
-                },
-                {
-                    "args": "{x: (c::nat), y: (u::nat)}",
-                    "id": "27",
-                    "prevs": [
-                        "26"
-                    ],
-                    "rule": "substitution",
+                    "rule": "apply_theorem_for",
                     "th": "⊢ (c::nat) + u = u + c"
                 },
                 {
                     "args": "",
-                    "id": "28",
+                    "id": "27",
                     "prevs": [
                         "25",
-                        "27"
+                        "26"
                     ],
                     "rule": "combination",
                     "th": "⊢ (c::nat) ≤ c + u ⟷ c ≤ u + c"
                 },
                 {
                     "args": "le_add, {m: (c::nat), n: (u::nat)}",
-                    "id": "29",
+                    "id": "28",
                     "prevs": [],
                     "rule": "apply_theorem_for",
                     "th": "⊢ (c::nat) ≤ c + u"
                 },
                 {
                     "args": "",
-                    "id": "30",
+                    "id": "29",
                     "prevs": [
-                        "28",
-                        "29"
+                        "27",
+                        "28"
                     ],
                     "rule": "equal_elim",
                     "th": "⊢ (c::nat) ≤ u + c"
                 },
                 {
                     "args": "less_eq_trans",
-                    "id": "31",
+                    "id": "30",
                     "prevs": [
                         "24",
-                        "30"
+                        "29"
                     ],
                     "rule": "apply_theorem",
                     "th": "∀x::nat. x ∈ t ⟶ x ≤ c, (v::nat) ∈ t ⊢ (v::nat) ≤ u + c"
                 },
                 {
                     "args": "(v::nat) ∈ t",
-                    "id": "32",
+                    "id": "31",
                     "prevs": [
-                        "31"
+                        "30"
                     ],
                     "rule": "implies_intr",
                     "th": "∀x::nat. x ∈ t ⟶ x ≤ c ⊢ (v::nat) ∈ t ⟶ (v::nat) ≤ u + c"
                 },
                 {
                     "args": "disjE, {A: (v::nat) = u, B: (v::nat) ∈ t, C: (v::nat) ≤ u + c}",
-                    "id": "33",
+                    "id": "32",
                     "prevs": [
                         "11",
                         "20",
-                        "32"
+                        "31"
                     ],
                     "rule": "apply_theorem_for",
                     "th": "(v::nat) ∈ insert u t, ∀x::nat. x ∈ t ⟶ x ≤ c ⊢ (v::nat) ≤ u + c"
                 },
                 {
                     "args": "(v::nat) ∈ insert u t",
-                    "id": "34",
+                    "id": "33",
                     "prevs": [
-                        "33"
+                        "32"
                     ],
                     "rule": "implies_intr",
                     "th": "∀x::nat. x ∈ t ⟶ x ≤ c ⊢ (v::nat) ∈ insert u t ⟶ v ≤ u + c"
                 },
                 {
                     "args": "(v::nat)",
-                    "id": "35",
+                    "id": "34",
                     "prevs": [
-                        "34"
+                        "33"
                     ],
                     "rule": "forall_intr",
                     "th": "∀x::nat. x ∈ t ⟶ x ≤ c ⊢ ∀v::nat. v ∈ insert u t ⟶ v ≤ u + c"
                 },
                 {
                     "args": "exI, {'a: nat, P: λa::nat. ∀x. x ∈ insert u t ⟶ x ≤ a, a: (u::nat) + c}",
-                    "id": "36",
+                    "id": "35",
                     "prevs": [
-                        "35"
+                        "34"
                     ],
                     "rule": "apply_theorem_for",
                     "th": "∀x::nat. x ∈ t ⟶ x ≤ c ⊢ ∃a1::nat. ∀x. x ∈ insert u t ⟶ x ≤ a1"
                 },
                 {
                     "args": "∀x::nat. x ∈ t ⟶ x ≤ c",
-                    "id": "37",
+                    "id": "36",
                     "prevs": [
-                        "36"
+                        "35"
                     ],
                     "rule": "implies_intr",
                     "th": "⊢ (∀x::nat. x ∈ t ⟶ x ≤ c) ⟶ (∃a1. ∀x. x ∈ insert u t ⟶ x ≤ a1)"
                 },
                 {
                     "args": "(c::nat)",
-                    "id": "38",
+                    "id": "37",
                     "prevs": [
-                        "37"
+                        "36"
                     ],
                     "rule": "forall_intr",
                     "th": "⊢ ∀c::nat. (∀x. x ∈ t ⟶ x ≤ c) ⟶ (∃a1. ∀x. x ∈ insert u t ⟶ x ≤ a1)"
                 },
                 {
                     "args": "exE, {'a: nat, C: ∃a::nat. ∀x. x ∈ insert u t ⟶ x ≤ a, P: λa::nat. ∀x. x ∈ t ⟶ x ≤ a}",
-                    "id": "39",
+                    "id": "38",
                     "prevs": [
                         "8",
-                        "38"
+                        "37"
                     ],
                     "rule": "apply_theorem_for",
                     "th": "∃a::nat. ∀x. x ∈ t ⟶ x ≤ a ⊢ ∃a::nat. ∀x. x ∈ insert u t ⟶ x ≤ a"
                 },
                 {
                     "args": "finite (t::nat set)",
-                    "id": "40",
+                    "id": "39",
                     "prevs": [
-                        "39"
+                        "38"
                     ],
                     "rule": "implies_intr",
                     "th": "∃a::nat. ∀x. x ∈ t ⟶ x ≤ a ⊢ finite t ⟶ (∃a::nat. ∀x. x ∈ insert u t ⟶ x ≤ a)"
                 },
                 {
                     "args": "¬((u::nat) ∈ t)",
-                    "id": "41",
+                    "id": "40",
                     "prevs": [
-                        "40"
+                        "39"
                     ],
                     "rule": "implies_intr",
                     "th": "∃a::nat. ∀x. x ∈ t ⟶ x ≤ a ⊢ ¬((u::nat) ∈ t) ⟶ finite t ⟶ (∃a. ∀x. x ∈ insert u t ⟶ x ≤ a)"
                 },
                 {
                     "args": "∃a::nat. ∀x. x ∈ t ⟶ x ≤ a",
-                    "id": "42",
+                    "id": "41",
                     "prevs": [
-                        "41"
+                        "40"
                     ],
                     "rule": "implies_intr",
                     "th": "⊢ (∃a::nat. ∀x. x ∈ t ⟶ x ≤ a) ⟶ ¬(u ∈ t) ⟶ finite t ⟶ (∃a. ∀x. x ∈ insert u t ⟶ x ≤ a)"
                 },
                 {
                     "args": "(t::nat set)",
-                    "id": "43",
+                    "id": "42",
                     "prevs": [
-                        "42"
+                        "41"
                     ],
                     "rule": "forall_intr",
                     "th": "⊢ ∀t. (∃a::nat. ∀x. x ∈ t ⟶ x ≤ a) ⟶ ¬(u ∈ t) ⟶ finite t ⟶ (∃a. ∀x. x ∈ insert u t ⟶ x ≤ a)"
                 },
                 {
                     "args": "(u::nat)",
-                    "id": "44",
+                    "id": "43",
                     "prevs": [
-                        "43"
+                        "42"
                     ],
                     "rule": "forall_intr",
                     "th": "⊢ ∀u::nat. ∀t. (∃a. ∀x. x ∈ t ⟶ x ≤ a) ⟶ ¬(u ∈ t) ⟶ finite t ⟶ (∃a. ∀x. x ∈ insert u t ⟶ x ≤ a)"
                 },
                 {
                     "args": "finite_induct_strong, {'a: nat, P: λt. ∃a::nat. ∀x. x ∈ t ⟶ x ≤ a, s: s}",
-                    "id": "45",
+                    "id": "44",
                     "prevs": [
                         "0",
                         "7",
-                        "44"
+                        "43"
                     ],
                     "rule": "apply_theorem_for",
                     "th": "finite s ⊢ ∃a. ∀x. x ∈ s ⟶ x ≤ a"
                 },
                 {
                     "args": "finite s",
-                    "id": "46",
+                    "id": "45",
                     "prevs": [
-                        "45"
+                        "44"
                     ],
                     "rule": "implies_intr",
                     "th": "⊢ finite s ⟶ (∃a. ∀x. x ∈ s ⟶ x ≤ a)"
                 },
                 {
                     "args": "∃a. ∀x. x ∈ s ⟶ x ≤ a",
-                    "id": "47",
+                    "id": "46",
                     "prevs": [],
                     "rule": "assume",
                     "th": "∃a. ∀x. x ∈ s ⟶ x ≤ a ⊢ ∃a. ∀x. x ∈ s ⟶ x ≤ a"
                 },
                 {
                     "args": "finite_natseg_le, {n: (n::nat)}",
-                    "id": "48",
+                    "id": "47",
                     "prevs": [],
                     "rule": "apply_theorem_for",
                     "th": "⊢ finite ({m::nat. m ≤ n})"
                 },
                 {
                     "args": "subset_def, {'a: nat, A: s, B: {m::nat. m ≤ n}}",
-                    "id": "49",
+                    "id": "48",
                     "prevs": [],
                     "rule": "apply_theorem_for",
                     "th": "⊢ s ⊆ {m. m ≤ n} ⟷ (∀x. x ∈ s ⟶ x ∈ {m. m ≤ n})"
                 },
                 {
                     "args": "",
-                    "id": "50",
+                    "id": "49",
                     "prevs": [
-                        "49"
+                        "48"
                     ],
                     "rule": "symmetric",
                     "th": "⊢ (∀x. x ∈ s ⟶ x ∈ {m. m ≤ n}) ⟷ s ⊆ {m. m ≤ n}"
                 },
                 {
                     "args": "member_collect, {'a: nat, P: λm::nat. m ≤ n, x: (v::nat)}",
-                    "id": "51",
+                    "id": "50",
                     "prevs": [],
                     "rule": "apply_theorem_for",
                     "th": "⊢ (v::nat) ∈ {m. m ≤ n} ⟷ v ≤ n"
                 },
                 {
                     "args": "",
-                    "id": "52",
+                    "id": "51",
                     "prevs": [
-                        "51"
+                        "50"
                     ],
                     "rule": "symmetric",
                     "th": "⊢ (v::nat) ≤ n ⟷ v ∈ {m. m ≤ n}"
                 },
                 {
                     "args": "∀x. x ∈ s ⟶ x ≤ n",
-                    "id": "53",
+                    "id": "52",
                     "prevs": [],
                     "rule": "assume",
                     "th": "∀x. x ∈ s ⟶ x ≤ n ⊢ ∀x. x ∈ s ⟶ x ≤ n"
                 },
                 {
                     "args": "(v::nat)",
-                    "id": "54",
+                    "id": "53",
                     "prevs": [
-                        "53"
+                        "52"
                     ],
                     "rule": "forall_elim",
                     "th": "∀x. x ∈ s ⟶ x ≤ n ⊢ v ∈ s ⟶ v ≤ n"
                 },
                 {
                     "args": "v ∈ s",
-                    "id": "55",
+                    "id": "54",
                     "prevs": [],
                     "rule": "assume",
                     "th": "v ∈ s ⊢ v ∈ s"
                 },
                 {
                     "args": "",
-                    "id": "56",
+                    "id": "55",
                     "prevs": [
-                        "54",
-                        "55"
+                        "53",
+                        "54"
                     ],
                     "rule": "implies_elim",
                     "th": "∀x. x ∈ s ⟶ x ≤ n, v ∈ s ⊢ (v::nat) ≤ n"
                 },
                 {
                     "args": "",
-                    "id": "57",
+                    "id": "56",
                     "prevs": [
-                        "52",
-                        "56"
+                        "51",
+                        "55"
                     ],
                     "rule": "equal_elim",
                     "th": "∀x. x ∈ s ⟶ x ≤ n, v ∈ s ⊢ (v::nat) ∈ {m. m ≤ n}"
                 },
                 {
                     "args": "v ∈ s",
-                    "id": "58",
+                    "id": "57",
                     "prevs": [
-                        "57"
+                        "56"
                     ],
                     "rule": "implies_intr",
                     "th": "∀x. x ∈ s ⟶ x ≤ n ⊢ v ∈ s ⟶ v ∈ {m. m ≤ n}"
                 },
                 {
                     "args": "(v::nat)",
-                    "id": "59",
+                    "id": "58",
                     "prevs": [
-                        "58"
+                        "57"
                     ],
                     "rule": "forall_intr",
                     "th": "∀x. x ∈ s ⟶ x ≤ n ⊢ ∀v. v ∈ s ⟶ v ∈ {m. m ≤ n}"
                 },
                 {
                     "args": "",
-                    "id": "60",
+                    "id": "59",
                     "prevs": [
-                        "50",
-                        "59"
+                        "49",
+                        "58"
                     ],
                     "rule": "equal_elim",
                     "th": "∀x. x ∈ s ⟶ x ≤ n ⊢ s ⊆ {m. m ≤ n}"
                 },
                 {
                     "args": "finite_subset",
-                    "id": "61",
+                    "id": "60",
                     "prevs": [
-                        "48",
-                        "60"
+                        "47",
+                        "59"
                     ],
                     "rule": "apply_theorem",
                     "th": "∀x. x ∈ s ⟶ x ≤ n ⊢ finite s"
                 },
                 {
                     "args": "∀x. x ∈ s ⟶ x ≤ n",
-                    "id": "62",
+                    "id": "61",
                     "prevs": [
-                        "61"
+                        "60"
                     ],
                     "rule": "implies_intr",
                     "th": "⊢ (∀x. x ∈ s ⟶ x ≤ n) ⟶ finite s"
                 },
                 {
                     "args": "(n::nat)",
-                    "id": "63",
+                    "id": "62",
                     "prevs": [
-                        "62"
+                        "61"
                     ],
                     "rule": "forall_intr",
                     "th": "⊢ ∀n. (∀x. x ∈ s ⟶ x ≤ n) ⟶ finite s"
                 },
                 {
                     "args": "exE, {'a: nat, C: finite s, P: λa. ∀x. x ∈ s ⟶ x ≤ a}",
-                    "id": "64",
+                    "id": "63",
                     "prevs": [
-                        "47",
-                        "63"
+                        "46",
+                        "62"
                     ],
                     "rule": "apply_theorem_for",
                     "th": "∃a. ∀x. x ∈ s ⟶ x ≤ a ⊢ finite s"
                 },
                 {
                     "args": "∃a. ∀x. x ∈ s ⟶ x ≤ a",
-                    "id": "65",
+                    "id": "64",
                     "prevs": [
-                        "64"
+                        "63"
                     ],
                     "rule": "implies_intr",
                     "th": "⊢ (∃a. ∀x. x ∈ s ⟶ x ≤ a) ⟶ finite s"
                 },
                 {
                     "args": "iffI",
-                    "id": "66",
+                    "id": "65",
                     "prevs": [
-                        "46",
-                        "65"
+                        "45",
+                        "64"
                     ],
                     "rule": "apply_theorem",
                     "th": "⊢ finite s ⟷ (∃a. ∀x. x ∈ s ⟶ x ≤ a)"
