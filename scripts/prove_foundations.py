@@ -36,8 +36,8 @@ from prove_library_gaps import (T, absurd, cases, disj_elim, iff, imp, neg_intro
                                 process)
 
 from holpy.kernel.proofterm import ProofTerm  # noqa: E402
-from holpy.kernel.term import Inst, Term, Var, false  # noqa: E402
-from holpy.kernel.type import NatType  # noqa: E402
+from holpy.kernel.term import Const, Eq, Inst, Lambda, Term, Var, false  # noqa: E402
+from holpy.kernel.type import BoolType, NatType, TFun  # noqa: E402
 from holpy.logic import context  # noqa: E402
 from holpy.logic.conv import (Conv, arg1_conv, arg_conv, beta_norm, beta_norm_conv,  # noqa: E402
                               rewr_conv, top_sweep_conv)
@@ -549,7 +549,7 @@ def _insert_absorb(hx: ProofTerm, x: Term, s: Term) -> ProofTerm:
     """``x ∈ s ⊢ insert x s = s``."""
     declare(z_=x.get_type())
     z = Var("z_", x.get_type())
-    zs = T("z_ ∈ s")
+    zs = _mem(z, s)
     mi = thm("member_insert", y=z, x=x, A=s)
 
     def fwd(h):
@@ -647,6 +647,314 @@ def iterate_closed() -> ProofTerm:
 
 
 
+
+# --- finite_recursion ------------------------------------------------------------------
+#
+# ``itset f s b`` is ``(THE g. P g) s`` and ``THE`` is ``SOME``, so it suffices to exhibit
+# one ``g`` with ``P g``: ``G s = SOME y. R s y``, for the least relation ``R`` with
+# ``R ∅ b`` and ``R t z ⟶ ¬x ∈ t ⟶ R (insert x t) (f x z)``: ``R = itset_rel f b``, defined
+# impredicatively just before ``itset`` (it keeps the stored proof small).
+# Left commutativity of ``f`` makes ``R`` functional; finiteness makes it total.
+
+
+_LC = "∀x. ∀y. ∀s. ¬(x = y) ⟶ f x (f y s) = f y (f x s)"
+
+
+def _mem(y: Term, A: Term) -> Term:
+    return Const("member", TFun(y.get_type(), A.get_type(), BoolType))(y, A)
+
+
+def _ins(x: Term, t: Term) -> Term:
+    return Const("insert", TFun(x.get_type(), t.get_type(), t.get_type()))(x, t)
+
+
+def _del(t: Term, a: Term) -> Term:
+    return Const("delete", TFun(t.get_type(), a.get_type(), t.get_type()))(t, a)
+
+
+def _bn(pt: ProofTerm) -> ProofTerm:
+    return pt.on_prop(beta_norm_conv())
+
+
+def _subst(e: ProofTerm, P: Term, pt: ProofTerm) -> ProofTerm:
+    """``P l`` from ``e: l = r`` and ``pt: P r`` (``P`` a λ-term; props beta-normal)."""
+    eq = ProofTerm.reflexive(P).combination(e).on_prop(beta_norm_conv())
+    return eq.symmetric().equal_elim(pt)
+
+
+def _intros(goal: Term, names: list, f) -> ProofTerm:
+    """``goal = ∀v1 … vk. A1 ⟶ … ⟶ An ⟶ C`` from ``f(vs, hyps, C)``, a proof of ``C``."""
+    vs, g = [], goal
+    for nm in names:
+        assert g.is_forall(), str(g)
+        v = Var(nm, g.arg.var_T)
+        context.ctxt.vars[nm] = g.arg.var_T
+        vs.append(v)
+        g = beta_norm(g.arg(v))
+    hyps = []
+    while g.is_implies():
+        hyps.append(g.arg1)
+        g = g.arg
+    pt = f(vs, [ProofTerm.assume(h) for h in hyps], g)
+    assert pt.prop == g, (str(pt.prop), str(g))
+    for h in reversed(hyps):
+        pt = pt.implies_intr(h)
+    for v in reversed(vs):
+        pt = pt.forall_intr(v)
+    return pt
+
+
+def _set_ext(A: Term, B: Term, fwd, bwd) -> ProofTerm:
+    """``A = B`` from ``fwd(y, y ∈ A) ⊢ y ∈ B`` and ``bwd(y, y ∈ B) ⊢ y ∈ A``."""
+    y = Var("y_", A.get_type().args[0])
+    context.ctxt.vars["y_"] = y.T
+    return apply_theorem("member_ext", iff(_mem(y, A), _mem(y, B), lambda h: fwd(y, h),
+                                           lambda h: bwd(y, h)).forall_intr(y))
+
+
+def _not_in(hx: ProofTerm, x: Term, t: Term, y: Term, m: ProofTerm) -> ProofTerm:
+    """``¬(y = x)`` from ``hx: ¬x ∈ t`` and ``m: y ∈ t``."""
+    v = Var("v_", x.get_type())
+    P = Lambda(v, _mem(v, t))
+    return neg_intro(Eq(y, x), lambda e: apply_theorem("negE", hx, _subst(e.symmetric(), P, m)))
+
+
+def _del_ins(x: Term, t: Term, hx: ProofTerm) -> ProofTerm:
+    """``¬x ∈ t ⊢ delete (insert x t) x = t``."""
+    def fwd(y, h):
+        nd, m = conjD(thm("member_delete", y=y, A=_ins(x, t), x=x).equal_elim(h))
+        return disj_elim(thm("member_insert", y=y, x=x, A=t).equal_elim(m), _mem(y, t),
+                         lambda e: absurd(nd, e, _mem(y, t)), lambda m2: m2)
+
+    def bwd(y, h):
+        md = thm("member_delete", y=y, A=_ins(x, t), x=x).symmetric()
+        return md.equal_elim(conjI(_not_in(hx, x, t, y, h), _in_insert(y, x, t, h, False)))
+    return _set_ext(_del(_ins(x, t), x), t, fwd, bwd)
+
+
+def _del_ins2(x: Term, t: Term, a: Term, ne: ProofTerm) -> ProofTerm:
+    """``¬(a = x) ⊢ delete (insert x t) a = insert x (delete t a)``."""
+    A, B = _del(_ins(x, t), a), _ins(x, _del(t, a))
+    mdA = lambda y: thm("member_delete", y=y, A=_ins(x, t), x=a)
+    mdt = lambda y: thm("member_delete", y=y, A=t, x=a)
+
+    def fwd(y, h):
+        nya, m = conjD(mdA(y).equal_elim(h))
+        return disj_elim(thm("member_insert", y=y, x=x, A=t).equal_elim(m), _mem(y, B),
+                         lambda e: _in_insert(y, x, _del(t, a), e, True),
+                         lambda m2: _in_insert(y, x, _del(t, a), mdt(y).symmetric().equal_elim(conjI(nya, m2)), False))
+
+    def bwd(y, h):
+        def left(e):  # y = x
+            nya = neg_intro(Eq(y, a), lambda e2: apply_theorem("negE", ne, e2.symmetric().transitive(e)))
+            return mdA(y).symmetric().equal_elim(conjI(nya, _in_insert(y, x, t, e, True)))
+
+        def right(m):
+            nya, m2 = conjD(mdt(y).equal_elim(m))
+            return mdA(y).symmetric().equal_elim(conjI(nya, _in_insert(y, x, t, m2, False)))
+        return disj_elim(thm("member_insert", y=y, x=x, A=_del(t, a)).equal_elim(h), _mem(y, A), left, right)
+    return _set_ext(A, B, fwd, bwd)
+
+
+def delete_insert_notin() -> ProofTerm:
+    return imp(T("¬x ∈ t"), lambda hx: _del_ins(T("x"), T("t"), hx))
+
+
+def delete_insert_neq() -> ProofTerm:
+    return imp(T("¬(a = x)"), lambda ne: _del_ins2(T("x"), T("t"), T("a"), ne))
+
+
+def _r_ind(hR: ProofTerm, mot: Term, base, step) -> ProofTerm:
+    """``mot s y`` (beta-normal) from ``hR: itset_rel f b s y``, ``base(goal)`` and ``step(goal)``."""
+    pt = _bn(hR.on_prop(rewr_conv("itset_rel_def")).forall_elim(mot))
+    prem = pt.prop.arg1
+    return pt.implies_elim(conjI(base(prem.arg1), step(prem.arg)))
+
+
+def _r_intro(target: Term, prove) -> ProofTerm:
+    """``target = itset_rel f b s y`` from ``prove(H)``, a proof of ``Q_ s y`` from the
+    closure hypothesis ``H`` of an arbitrary ``Q_``."""
+    unfold = rewr_conv("itset_rel_def").get_proof_term(target)
+    Qv = Var("Q_", unfold.prop.rhs.arg.var_T)
+    context.ctxt.vars["Q_"] = Qv.T
+    body = beta_norm(unfold.prop.rhs.arg(Qv))
+    pt = prove(ProofTerm.assume(body.arg1)).implies_intr(body.arg1).forall_intr(Qv)
+    return unfold.symmetric().equal_elim(pt)
+
+
+def _r0() -> ProofTerm:
+    """``itset_rel f b ∅ b``."""
+    return _r_intro(T("itset_rel f b ∅ b"), lambda H: apply_theorem("conjD1", H))
+
+
+def itset_rel_insert() -> ProofTerm:
+    hR, hx = T("itset_rel f b t z"), T("¬x ∈ t")
+
+    def prove(rt, nx, H):
+        qtz = rt.on_prop(rewr_conv("itset_rel_def")).forall_elim(Var("Q_", context.ctxt.vars["Q_"])).implies_elim(H)
+        st = apply_theorem("conjD2", H).forall_elim(T("x")).forall_elim(T("t")).forall_elim(T("z"))
+        return st.implies_elim(qtz).implies_elim(nx)
+    return imp(hR, lambda rt: imp(hx, lambda nx: _r_intro(T("itset_rel f b (insert x t) (f x z)"),
+                                                         lambda H: prove(rt, nx, H))))
+
+
+def itset_rel_emptyD() -> ProofTerm:
+    def body(hR):
+        mot = T("λs::'a set. λy::'b. s = ∅ ⟶ y = b")
+
+        def step(g):
+            def st(vs, hs, C):
+                x, t = vs[0], vs[1]
+                Sv = Var("S_", t.get_type())
+                xin = _in_insert(x, x, t, ProofTerm.reflexive(x), True)
+                xe = _subst(hs[2].symmetric(), Lambda(Sv, _mem(x, Sv)), xin)
+                return absurd(thm("member_empty", x=x), xe, C)
+            return _intros(g, ["x_", "t_", "z_"], st)
+        return _r_ind(hR, mot, lambda g: ProofTerm.reflexive(T("b")).implies_intr(g.arg1), step) \
+            .implies_elim(ProofTerm.reflexive(T("(∅::'a set)")))
+    return imp(T("itset_rel f b ∅ y"), body)
+
+
+def itset_rel_delete() -> ProofTerm:
+    f = T("f")
+    dtext = "∀a. a ∈ s ⟶ (∃w. itset_rel f b (delete s a) w ∧ y = f a w)"
+    mot = T("λs::'a set. λy::'b. itset_rel f b s y ∧ (%s)" % dtext)
+
+    def body(lc, hR):
+        def base(g):
+            d = _intros(g.arg, ["a_"], lambda vs, hs, C: absurd(thm("member_empty", x=vs[0]), hs[0], C))
+            return conjI(_r0(), d)
+
+        def st(vs, hs, C):
+            x, t, z = vs
+            rtz, dtz = conjD(hs[0])
+            hx = hs[1]
+
+            def dpart(avs, ahs, concl):
+                a, ha = avs[0], ahs[0]
+
+                def at_x(e):  # a = x
+                    Pa = Lambda(a, concl)
+                    Sv = Var("S_", t.get_type())
+                    rdel = _subst(apply_theorem("delete_insert_notin", hx), Lambda(Sv, T("itset_rel f b")(Sv, z)), rtz)
+                    px = ex_intro(beta_norm(Pa(x)), z, conjI(rdel, ProofTerm.reflexive(f(x, z))))
+                    return _subst(e, Pa, px)
+
+                def in_t(m):
+                    ne = _not_in(hx, x, t, a, m)
+
+                    def g2(w, hw):
+                        rw, zeq = conjD(hw)
+                        nx = neg_intro(_mem(x, _del(t, a)), lambda md: apply_theorem(
+                            "negE", hx, apply_theorem("conjD2", thm("member_delete", y=x, A=t, x=a).equal_elim(md))))
+                        Sv = Var("S_", t.get_type())
+                        r_new = _subst(thm("delete_insert_neq", a=a, x=x, t=t).implies_elim(ne), Lambda(Sv, T("itset_rel f b")(Sv, f(x, w))),
+                                       apply_theorem("itset_rel_insert", rw, nx))
+                        nxa = neg_intro(Eq(x, a), lambda e: apply_theorem("negE", ne, e.symmetric()))
+                        comm = lc.forall_elim(x).forall_elim(a).forall_elim(w).implies_elim(nxa)
+                        val = ProofTerm.reflexive(f(x)).combination(zeq).transitive(comm)
+                        return ex_intro(concl, f(x, w), conjI(r_new, val))
+                    return ex_elim(_bn(dtz.forall_elim(a)).implies_elim(m), concl, "w_", g2)
+                return disj_elim(thm("member_insert", y=a, x=x, A=t).equal_elim(ha), concl, at_x, in_t)
+            return conjI(apply_theorem("itset_rel_insert", rtz, hx), _intros(C.arg, ["a_"], dpart))
+        return apply_theorem("conjD2", _r_ind(hR, mot, base, lambda g: _intros(g, ["x_", "t_", "z_"], st)))
+    return imp(T(_LC), lambda lc: imp(T("itset_rel f b s y"), lambda hR: body(lc, hR)))
+
+
+def itset_rel_unique() -> ProofTerm:
+    f = T("f")
+    mot = T("λs::'a set. λy::'b. ∀u. itset_rel f b s u ⟶ u = y")
+
+    def body(lc, hR, hu):
+        def st(vs, hs, C):
+            x, t, z = vs
+            ih, hx = hs
+
+            def fin(uvs, uhs, concl):
+                xin = _in_insert(x, x, t, ProofTerm.reflexive(x), True)
+                ex = _bn(apply_theorem("itset_rel_delete", lc, uhs[0]).forall_elim(x)).implies_elim(xin)
+
+                def g2(w, hw):
+                    rw, ueq = conjD(hw)
+                    Sv = Var("S_", t.get_type())
+                    rtw = _subst(apply_theorem("delete_insert_notin", hx).symmetric(), Lambda(Sv, T("itset_rel f b")(Sv, w)), rw)
+                    wz = _bn(ih.forall_elim(w)).implies_elim(rtw)
+                    return ueq.transitive(ProofTerm.reflexive(f(x)).combination(wz))
+                return ex_elim(ex, concl, "w_", g2)
+            return _intros(C, ["u_"], fin)
+        base = lambda g: _intros(g, ["u_"], lambda vs, hs, C: apply_theorem("itset_rel_emptyD", hs[0]))
+        return _bn(_r_ind(hR, mot, base, lambda g: _intros(g, ["x_", "t_", "z_"], st)).forall_elim(T("u"))).implies_elim(hu)
+    return imp(T(_LC), lambda lc: imp(T("itset_rel f b s y"), lambda hR: imp(T("itset_rel f b s u"), lambda hu: body(lc, hR, hu))))
+
+
+def itset_rel_exists() -> ProofTerm:
+    f = T("f")
+
+    def body(hfin):
+        P = T("λs::'a set. ∃y. itset_rel f b s y")
+        pt = _bn(thm("finite_induct_strong", s=T("s"), P=P)).implies_elim(hfin)
+        pt = pt.implies_elim(ex_intro(pt.prop.arg1, T("b"), _r0()))
+
+        def st(vs, hs, C):
+            x, t = vs
+            return ex_elim(hs[0], C, "y_", lambda y, hy: ex_intro(C, f(x, y), apply_theorem("itset_rel_insert", hy, hs[1])))
+        return pt.implies_elim(_intros(pt.prop.arg1, ["x_", "t_"], st))
+    return imp(T("finite s"), body)
+
+
+def finite_recursion() -> ProofTerm:
+    f, b = T("f"), T("b")
+    BT = b.get_type()
+
+    def some_r(ex: ProofTerm) -> ProofTerm:
+        """``itset_rel f b s (SOME y. itset_rel f b s y)`` from ``∃y. itset_rel f b s y``."""
+        lam = ex.prop.arg
+        some = Const("Some", TFun(lam.get_type(), lam.var_T))(lam)
+        return ex_elim(ex, beta_norm(lam(some)), "y_", lambda y, hy: _bn(apply_theorem("someI", hy, inst=Inst(P=lam, x=y))))
+
+    def exR(s: Term) -> Term:
+        yv = Var("y_", BT)
+        return Const("exists", TFun(TFun(BT, BoolType), BoolType))(Lambda(yv, T("itset_rel f b")(s, yv)))
+
+    def body(lc):
+        G = T("λs::'a set. SOME y. itset_rel f b s y")
+        Pg = T("λg::'a set ⇒ 'b. g ∅ = b ∧ (∀x. ∀s1. finite s1 ⟶ g (insert x s1) = "
+               "(if x ∈ s1 then g s1 else f x (g s1)))")
+        empty = T("(∅::'a set)")
+        Ge = beta_norm(G(empty))
+        p0 = apply_theorem("itset_rel_unique", lc, _r0(), some_r(ex_intro(exR(empty), b, _r0())))
+
+        def rec_case(vs, hs, C):
+            x, s1 = vs
+            Gs = beta_norm(G(s1))
+            Gi = beta_norm(G(_ins(x, s1)))
+
+            def pos(h):
+                lhs = ProofTerm.reflexive(G).combination(_insert_absorb(h, x, s1)).on_prop(beta_norm_conv())
+                return lhs.transitive(thm("if_P", P=_mem(x, s1), x=Gs, y=f(x, Gs)).implies_elim(h).symmetric())
+
+            def neg(h):
+                rs = some_r(thm("itset_rel_exists", f=f, b=b, s=s1).implies_elim(hs[0]))
+                rins = apply_theorem("itset_rel_insert", rs, h)
+                gi = apply_theorem("itset_rel_unique", lc, rins, some_r(ex_intro(exR(_ins(x, s1)), f(x, Gs), rins)))
+                assert gi.prop.lhs == Gi
+                return gi.transitive(thm("if_not_P", P=_mem(x, s1), x=Gs, y=f(x, Gs)).implies_elim(h).symmetric())
+            return cases(_mem(x, s1), C, pos, neg)
+
+        goal_g = beta_norm(Pg(G))
+        assert p0.prop == Eq(Ge, b)
+        pg = conjI(p0, _intros(goal_g.arg, ["x_", "s_"], rec_case))
+        sel = _bn(thm("someI", P=Pg, x=G)).implies_elim(pg)  # P (SOME g. P g)
+        goal = T("itset f ∅ b = b ∧ (∀x. ∀s. finite s ⟶ itset f (insert x s) b = "
+                 "(if x ∈ s then itset f s b else f x (itset f s b)))")
+
+        def done(g):
+            assert g == sel.prop, (str(g), str(sel.prop))
+            return sel
+        return simp_goal(goal, ["itset_def", "The_def", beta_norm_conv()], done)
+    return imp(T(_LC), body)
+
+
 # --- real -------------------------------------------------------------------
 
 
@@ -698,6 +1006,41 @@ def real_pow_eq_odd_eq() -> ProofTerm:
     return imp(T("odd n"), body)
 
 
+_FB = {"f": "'a ⇒ 'b ⇒ 'b", "b": "'b"}
+_LC_PROP = "(∀x. ∀y. ∀s. ¬(x = y) ⟶ f x (f y s) = f y (f x s))"
+
+# New set items, each inserted after the one named: ``itset_rel`` is the relation whose
+# graph ``itset`` picks; the lemmas build ``finite_recursion`` in reviewable pieces.
+NEW_ITEMS = [
+    ("set", "finite_diff", {
+        "name": "delete_insert_notin", "ty": "thm", "vars": {"x": "'a", "t": "'a set"},
+        "prop": "¬x ∈ t ⟶ delete (insert x t) x = t"}),
+    ("set", "delete_insert_notin", {
+        "name": "delete_insert_neq", "ty": "thm", "vars": {"a": "'a", "x": "'a", "t": "'a set"},
+        "prop": "¬(a = x) ⟶ delete (insert x t) a = insert x (delete t a)"}),
+    ("set", "delete_insert_neq", {
+        "name": "itset_rel", "ty": "def", "type": "('a ⇒ 'b ⇒ 'b) ⇒ 'b ⇒ 'a set ⇒ 'b ⇒ bool",
+        "prop": "itset_rel f b s y ⟷ (∀Q. Q ∅ b ∧ (∀x. ∀t. ∀z. Q t z ⟶ ¬x ∈ t ⟶ "
+                "Q (insert x t) (f x z)) ⟶ Q s y)"}),
+    ("set", "itset_rel", {
+        "name": "itset_rel_insert", "ty": "thm", "vars": dict(_FB, x="'a", t="'a set", z="'b"),
+        "prop": "itset_rel f b t z ⟶ ¬x ∈ t ⟶ itset_rel f b (insert x t) (f x z)"}),
+    ("set", "itset_rel_insert", {
+        "name": "itset_rel_emptyD", "ty": "thm", "vars": dict(_FB, y="'b"),
+        "prop": "itset_rel f b ∅ y ⟶ y = b"}),
+    ("set", "itset_rel_emptyD", {
+        "name": "itset_rel_delete", "ty": "thm", "vars": dict(_FB, s="'a set", y="'b"),
+        "prop": _LC_PROP + " ⟶ itset_rel f b s y ⟶ "
+                "(∀a. a ∈ s ⟶ (∃w. itset_rel f b (delete s a) w ∧ y = f a w))"}),
+    ("set", "itset_rel_delete", {
+        "name": "itset_rel_unique", "ty": "thm", "vars": dict(_FB, s="'a set", y="'b", u="'b"),
+        "prop": _LC_PROP + " ⟶ itset_rel f b s y ⟶ itset_rel f b s u ⟶ u = y"}),
+    ("set", "itset_rel_unique", {
+        "name": "itset_rel_exists", "ty": "thm", "vars": dict(_FB, s="'a set"),
+        "prop": "finite s ⟶ (∃y. itset_rel f b s y)"}),
+]
+
+
 TARGETS: Dict[str, Dict[str, Callable[[], ProofTerm]]] = {
     "logic_base": {
         "someI": someI,
@@ -730,6 +1073,14 @@ TARGETS: Dict[str, Dict[str, Callable[[], ProofTerm]]] = {
         "finite_image_inj_eq": finite_image_inj_eq,
         "card_image_inj": card_image_inj,
         "nat_finite": nat_finite,
+        "delete_insert_notin": delete_insert_notin,
+        "delete_insert_neq": delete_insert_neq,
+        "itset_rel_insert": itset_rel_insert,
+        "itset_rel_emptyD": itset_rel_emptyD,
+        "itset_rel_delete": itset_rel_delete,
+        "itset_rel_unique": itset_rel_unique,
+        "itset_rel_exists": itset_rel_exists,
+        "finite_recursion": finite_recursion,
     },
     "iterate": {
         "iterate_insert_gen": iterate_insert_gen,
@@ -763,7 +1114,7 @@ def main() -> int:
     args = ap.parse_args()
     names = args.theories or list(TARGETS)
     targets = {thy: {nm: _scoped(fn) for nm, fn in fns.items()} for thy, fns in TARGETS.items()}
-    total = sum(process(name, not args.check, targets=targets, new=[]) for name in names)
+    total = sum(process(name, not args.check, targets=targets, new=NEW_ITEMS) for name in names)
     print("%d proofs %s" % (total, "checked" if args.check else "stored"))
     return 0
 
