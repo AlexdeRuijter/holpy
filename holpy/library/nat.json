@@ -467,149 +467,45 @@
                     "th": "P 0 ⊢ P 0"
                 },
                 {
-                    "args": "(all::(nat ⇒ bool) ⇒ bool)",
-                    "id": "1",
-                    "prevs": [],
-                    "rule": "reflexive",
-                    "th": "⊢ (all::(nat ⇒ bool) ⇒ bool) = all"
-                },
-                {
-                    "args": "implies",
-                    "id": "2",
-                    "prevs": [],
-                    "rule": "reflexive",
-                    "th": "⊢ implies = implies"
-                },
-                {
-                    "args": "P",
-                    "id": "3",
-                    "prevs": [],
-                    "rule": "reflexive",
-                    "th": "⊢ P = P"
-                },
-                {
-                    "args": "(n::nat)",
-                    "id": "4",
-                    "prevs": [],
-                    "rule": "reflexive",
-                    "th": "⊢ (n::nat) = n"
-                },
-                {
-                    "args": "",
-                    "id": "5",
-                    "prevs": [
-                        "3",
-                        "4"
-                    ],
-                    "rule": "combination",
-                    "th": "⊢ P n ⟷ P n"
-                },
-                {
-                    "args": "",
-                    "id": "6",
-                    "prevs": [
-                        "2",
-                        "5"
-                    ],
-                    "rule": "combination",
-                    "th": "⊢ (implies (P n)) = (implies (P n))"
-                },
-                {
-                    "args": "add_1_right",
-                    "id": "7",
-                    "prevs": [],
-                    "rule": "theorem",
-                    "th": ""
-                },
-                {
-                    "args": "{x: (n::nat)}",
-                    "id": "8",
-                    "prevs": [
-                        "7"
-                    ],
-                    "rule": "substitution",
-                    "th": "⊢ n + 1 = Suc n"
-                },
-                {
-                    "args": "",
-                    "id": "9",
-                    "prevs": [
-                        "3",
-                        "8"
-                    ],
-                    "rule": "combination",
-                    "th": "⊢ P (n + 1) ⟷ P (Suc n)"
-                },
-                {
-                    "args": "",
-                    "id": "10",
-                    "prevs": [
-                        "6",
-                        "9"
-                    ],
-                    "rule": "combination",
-                    "th": "⊢ (P n ⟶ P (n + 1)) ⟷ (P n ⟶ P (Suc n))"
-                },
-                {
-                    "args": "(n::nat)",
-                    "id": "11",
-                    "prevs": [
-                        "10"
-                    ],
-                    "rule": "abstraction",
-                    "th": "⊢ (λn. P n ⟶ P (n + 1)) = (λn. P n ⟶ P (Suc n))"
-                },
-                {
-                    "args": "",
-                    "id": "12",
-                    "prevs": [
-                        "1",
-                        "11"
-                    ],
-                    "rule": "combination",
-                    "th": "⊢ (∀n. P n ⟶ P (n + 1)) ⟷ (∀n. P n ⟶ P (Suc n))"
-                },
-                {
                     "args": "∀n. P n ⟶ P (n + 1)",
-                    "id": "13",
+                    "id": "1",
                     "prevs": [],
                     "rule": "assume",
                     "th": "∀n. P n ⟶ P (n + 1) ⊢ ∀n. P n ⟶ P (n + 1)"
                 },
                 {
-                    "args": "",
-                    "id": "14",
+                    "args": "add_1_right",
+                    "id": "2",
                     "prevs": [
-                        "12",
-                        "13"
+                        "1"
                     ],
-                    "rule": "equal_elim",
+                    "rule": "rewrite_fact",
                     "th": "∀n. P n ⟶ P (n + 1) ⊢ ∀n. P n ⟶ P (Suc n)"
                 },
                 {
                     "args": "nat_induct, {P: P, x: x}",
-                    "id": "15",
+                    "id": "3",
                     "prevs": [
                         "0",
-                        "14"
+                        "2"
                     ],
                     "rule": "apply_theorem_for",
                     "th": "P 0, ∀n. P n ⟶ P (n + 1) ⊢ P x"
                 },
                 {
                     "args": "∀n. P n ⟶ P (n + 1)",
-                    "id": "16",
+                    "id": "4",
                     "prevs": [
-                        "15"
+                        "3"
                     ],
                     "rule": "implies_intr",
                     "th": "P 0 ⊢ (∀n. P n ⟶ P (n + 1)) ⟶ P x"
                 },
                 {
                     "args": "P 0",
-                    "id": "17",
+                    "id": "5",
                     "prevs": [
-                        "16"
+                        "4"
                     ],
                     "rule": "implies_intr",
                     "th": "⊢ P 0 ⟶ (∀n. P n ⟶ P (n + 1)) ⟶ P x"
@@ -627,62 +523,19 @@
             "num_gaps": 0,
             "proof": [
                 {
-                    "args": "Pre",
+                    "args": "Pre_def_2, Pre (Suc n) = n",
                     "id": "0",
                     "prevs": [],
-                    "rule": "reflexive",
-                    "th": "⊢ Pre = Pre"
-                },
-                {
-                    "args": "add_1_right",
-                    "id": "1",
-                    "prevs": [],
-                    "rule": "theorem",
-                    "th": ""
-                },
-                {
-                    "args": "{x: n}",
-                    "id": "2",
-                    "prevs": [
-                        "1"
-                    ],
-                    "rule": "substitution",
-                    "th": "⊢ n + 1 = Suc n"
-                },
-                {
-                    "args": "",
-                    "id": "3",
-                    "prevs": [
-                        "0",
-                        "2"
-                    ],
-                    "rule": "combination",
-                    "th": "⊢ Pre (n + 1) = Pre (Suc n)"
-                },
-                {
-                    "args": "Pre_def_2",
-                    "id": "4",
-                    "prevs": [],
-                    "rule": "theorem",
-                    "th": ""
-                },
-                {
-                    "args": "{n: n}",
-                    "id": "5",
-                    "prevs": [
-                        "4"
-                    ],
-                    "rule": "substitution",
+                    "rule": "rewrite_goal",
                     "th": "⊢ Pre (Suc n) = n"
                 },
                 {
-                    "args": "",
-                    "id": "6",
+                    "args": "add_1_right, Pre (n + 1) = n",
+                    "id": "1",
                     "prevs": [
-                        "3",
-                        "5"
+                        "0"
                     ],
-                    "rule": "transitive",
+                    "rule": "rewrite_goal",
                     "th": "⊢ Pre (n + 1) = n"
                 }
             ],
@@ -697,107 +550,19 @@
             "num_gaps": 0,
             "proof": [
                 {
-                    "args": "(plus::nat ⇒ nat ⇒ nat)",
+                    "args": "nat_plus_def_2, Suc m + n = Suc (m + n)",
                     "id": "0",
                     "prevs": [],
-                    "rule": "reflexive",
-                    "th": "⊢ (plus::nat ⇒ nat ⇒ nat) = plus"
-                },
-                {
-                    "args": "add_1_right",
-                    "id": "1",
-                    "prevs": [],
-                    "rule": "theorem",
-                    "th": ""
-                },
-                {
-                    "args": "{x: m}",
-                    "id": "2",
-                    "prevs": [
-                        "1"
-                    ],
-                    "rule": "substitution",
-                    "th": "⊢ m + 1 = Suc m"
-                },
-                {
-                    "args": "",
-                    "id": "3",
-                    "prevs": [
-                        "0",
-                        "2"
-                    ],
-                    "rule": "combination",
-                    "th": "⊢ plus (m + 1) = plus (Suc m)"
-                },
-                {
-                    "args": "n",
-                    "id": "4",
-                    "prevs": [],
-                    "rule": "reflexive",
-                    "th": "⊢ n = n"
-                },
-                {
-                    "args": "",
-                    "id": "5",
-                    "prevs": [
-                        "3",
-                        "4"
-                    ],
-                    "rule": "combination",
-                    "th": "⊢ m + 1 + n = Suc m + n"
-                },
-                {
-                    "args": "nat_plus_def_2",
-                    "id": "6",
-                    "prevs": [],
-                    "rule": "theorem",
-                    "th": ""
-                },
-                {
-                    "args": "{m: m, n: n}",
-                    "id": "7",
-                    "prevs": [
-                        "6"
-                    ],
-                    "rule": "substitution",
+                    "rule": "rewrite_goal",
                     "th": "⊢ Suc m + n = Suc (m + n)"
                 },
                 {
-                    "args": "",
-                    "id": "8",
+                    "args": "add_1_right, m + 1 + n = m + n + 1",
+                    "id": "1",
                     "prevs": [
-                        "5",
-                        "7"
+                        "0"
                     ],
-                    "rule": "transitive",
-                    "th": "⊢ m + 1 + n = Suc (m + n)"
-                },
-                {
-                    "args": "{x: m + n}",
-                    "id": "9",
-                    "prevs": [
-                        "1"
-                    ],
-                    "rule": "substitution",
-                    "th": "⊢ m + n + 1 = Suc (m + n)"
-                },
-                {
-                    "args": "",
-                    "id": "10",
-                    "prevs": [
-                        "9"
-                    ],
-                    "rule": "symmetric",
-                    "th": "⊢ Suc (m + n) = m + n + 1"
-                },
-                {
-                    "args": "",
-                    "id": "11",
-                    "prevs": [
-                        "8",
-                        "10"
-                    ],
-                    "rule": "transitive",
+                    "rule": "rewrite_goal",
                     "th": "⊢ m + 1 + n = m + n + 1"
                 }
             ],
@@ -813,79 +578,19 @@
             "num_gaps": 0,
             "proof": [
                 {
-                    "args": "(times::nat ⇒ nat ⇒ nat)",
+                    "args": "nat_times_def_2, Suc m * n = n + m * n",
                     "id": "0",
                     "prevs": [],
-                    "rule": "reflexive",
-                    "th": "⊢ (times::nat ⇒ nat ⇒ nat) = times"
-                },
-                {
-                    "args": "add_1_right",
-                    "id": "1",
-                    "prevs": [],
-                    "rule": "theorem",
-                    "th": ""
-                },
-                {
-                    "args": "{x: m}",
-                    "id": "2",
-                    "prevs": [
-                        "1"
-                    ],
-                    "rule": "substitution",
-                    "th": "⊢ m + 1 = Suc m"
-                },
-                {
-                    "args": "",
-                    "id": "3",
-                    "prevs": [
-                        "0",
-                        "2"
-                    ],
-                    "rule": "combination",
-                    "th": "⊢ times (m + 1) = times (Suc m)"
-                },
-                {
-                    "args": "n",
-                    "id": "4",
-                    "prevs": [],
-                    "rule": "reflexive",
-                    "th": "⊢ n = n"
-                },
-                {
-                    "args": "",
-                    "id": "5",
-                    "prevs": [
-                        "3",
-                        "4"
-                    ],
-                    "rule": "combination",
-                    "th": "⊢ (m + 1) * n = Suc m * n"
-                },
-                {
-                    "args": "nat_times_def_2",
-                    "id": "6",
-                    "prevs": [],
-                    "rule": "theorem",
-                    "th": ""
-                },
-                {
-                    "args": "{m: m, n: n}",
-                    "id": "7",
-                    "prevs": [
-                        "6"
-                    ],
-                    "rule": "substitution",
+                    "rule": "rewrite_goal",
                     "th": "⊢ Suc m * n = n + m * n"
                 },
                 {
-                    "args": "",
-                    "id": "8",
+                    "args": "add_1_right, (m + 1) * n = n + m * n",
+                    "id": "1",
                     "prevs": [
-                        "5",
-                        "7"
+                        "0"
                     ],
-                    "rule": "transitive",
+                    "rule": "rewrite_goal",
                     "th": "⊢ (m + 1) * n = n + m * n"
                 }
             ],
@@ -901,79 +606,19 @@
             "num_gaps": 0,
             "proof": [
                 {
-                    "args": "(power::nat ⇒ nat ⇒ nat)",
+                    "args": "nat_nat_power_def_2, n ^ Suc m = n * n ^ m",
                     "id": "0",
                     "prevs": [],
-                    "rule": "reflexive",
-                    "th": "⊢ (power::nat ⇒ nat ⇒ nat) = power"
-                },
-                {
-                    "args": "n",
-                    "id": "1",
-                    "prevs": [],
-                    "rule": "reflexive",
-                    "th": "⊢ n = n"
-                },
-                {
-                    "args": "",
-                    "id": "2",
-                    "prevs": [
-                        "0",
-                        "1"
-                    ],
-                    "rule": "combination",
-                    "th": "⊢ (power::nat ⇒ nat ⇒ nat) n = power n"
-                },
-                {
-                    "args": "add_1_right",
-                    "id": "3",
-                    "prevs": [],
-                    "rule": "theorem",
-                    "th": ""
-                },
-                {
-                    "args": "{x: m}",
-                    "id": "4",
-                    "prevs": [
-                        "3"
-                    ],
-                    "rule": "substitution",
-                    "th": "⊢ m + 1 = Suc m"
-                },
-                {
-                    "args": "",
-                    "id": "5",
-                    "prevs": [
-                        "2",
-                        "4"
-                    ],
-                    "rule": "combination",
-                    "th": "⊢ n ^ (m + 1) = n ^ Suc m"
-                },
-                {
-                    "args": "nat_nat_power_def_2",
-                    "id": "6",
-                    "prevs": [],
-                    "rule": "theorem",
-                    "th": ""
-                },
-                {
-                    "args": "{m: m, n: n}",
-                    "id": "7",
-                    "prevs": [
-                        "6"
-                    ],
-                    "rule": "substitution",
+                    "rule": "rewrite_goal",
                     "th": "⊢ n ^ Suc m = n * n ^ m"
                 },
                 {
-                    "args": "",
-                    "id": "8",
+                    "args": "add_1_right, n ^ (m + 1) = n * n ^ m",
+                    "id": "1",
                     "prevs": [
-                        "5",
-                        "7"
+                        "0"
                     ],
-                    "rule": "transitive",
+                    "rule": "rewrite_goal",
                     "th": "⊢ n ^ (m + 1) = n * n ^ m"
                 }
             ],

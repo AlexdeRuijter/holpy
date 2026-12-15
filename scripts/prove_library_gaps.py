@@ -41,7 +41,8 @@ from holpy.kernel.proofterm import ProofTerm  # noqa: E402
 from holpy.kernel.report import ProofReport  # noqa: E402
 from holpy.kernel.term import Not, Term, false  # noqa: E402
 from holpy.logic import basic, context  # noqa: E402
-from holpy.logic.conv import arg_conv, beta_norm_conv, rewr_conv, top_conv  # noqa: E402
+from holpy.logic.conv import arg_conv, beta_norm_conv, rewr_conv, then_conv, top_conv, \
+    top_sweep_conv  # noqa: E402
 from holpy.logic.logic import apply_theorem  # noqa: E402
 from holpy.server import items, server  # noqa: E402
 from holpy.syntax import parser, printer  # noqa: E402
@@ -91,18 +92,34 @@ def _inst(**kw: Term):
     return Inst(**kw)
 
 
-def thm(name: str, **kw: str) -> ProofTerm:
-    """Instance of a library theorem; ``kw`` maps its schematic variables to terms."""
-    return ProofTerm.theorem(name).substitution(_inst(**{k: T(v) for k, v in kw.items()}))
+# The proofs of NEW theorems cite library theorems only through macros (apply_theorem_for,
+# rewrite_goal, rewrite_fact), never through a bare ``theorem`` line: such a line states a
+# schematic theorem, and holpy.proofs.levels cannot re-parse that statement once it fills in
+# the ``th`` of every line.
 
 
-def rewrite_to(lhs: Term, rhs: Term, cvs: list) -> ProofTerm:
-    """``lhs = rhs``, by rewriting ``lhs`` with ``cvs`` until it is ``rhs`` (any, if None)."""
-    eq = ProofTerm.reflexive(lhs)
-    for cv in cvs:
-        eq = eq.transitive(cv.get_proof_term(eq.prop.rhs))
-    assert rhs is None or eq.prop.rhs == rhs, str(eq.prop.rhs)
-    return eq
+def rewrite_fact(name: str, pt: ProofTerm) -> ProofTerm:
+    """``pt`` rewritten with the equation ``name`` (stored as one ``rewrite_fact`` line)."""
+    return ProofTerm("rewrite_fact", name, [pt])
+
+
+def by_rewrite_goal(goal: Term, names: list, close: Callable[[Term], ProofTerm] = None) -> ProofTerm:
+    """``goal``, rewritten with each equation of ``names`` in turn.
+
+    The goal that is left is proved by ``close``; it may be omitted when the last rewrite
+    leaves a reflexive equation, which ``rewrite_goal`` closes itself.
+    """
+    goals = [goal]
+    for name in names:
+        cv = then_conv(top_sweep_conv(rewr_conv(name)), beta_norm_conv())
+        goals.append(cv.eval(goals[-1]).prop.rhs)
+    last = goals[-1]
+    reflexive = last.is_equals() and last.lhs == last.rhs
+    prevs = [] if reflexive else [close(last)]
+    for name, g in zip(reversed(names), reversed(goals[:-1])):
+        pt = ProofTerm("rewrite_goal", (name, g), prevs)
+        prevs = [pt]
+    return prevs[0]
 
 
 def by_rewriting(goal: Term, cvs: list, prove) -> ProofTerm:
@@ -451,17 +468,23 @@ def real_poly_neg2() -> ProofTerm:
 
 
 def in_image_collect() -> ProofTerm:
-    goal = T("y ∈ image f {x. P x} ⟷ (∃x. P x ∧ y = f x)")
-    cvs = [top_conv(rewr_conv("in_image")), top_conv(rewr_conv("member_collect")),
-           beta_norm_conv(), top_conv(rewr_conv("conj_comm"))]
-    return rewrite_to(goal.lhs, goal.rhs, cvs)
+    mem, ex = T("y ∈ image f {x. P x}"), T("∃x. P x ∧ y = f x")
+
+    def fwd(h):
+        return rewrite_fact("conj_comm", rewrite_fact("member_collect", rewrite_fact("in_image", h)))
+
+    def bwd(h):
+        return by_rewrite_goal(mem, ["in_image", "member_collect"],
+                               lambda g: rewrite_fact("conj_comm", h))
+
+    return iff(mem, ex, fwd, bwd)
 
 
 def image_collectI() -> ProofTerm:
     def body(h):
         ex = apply_theorem("exI", apply_theorem("conjI", h, ProofTerm.reflexive(T("f x"))),
                            concl=T("∃x1. P x1 ∧ f x = f x1"))
-        return thm("in_image_collect", y="f x", f="f", P="P").symmetric().equal_elim(ex)
+        return by_rewrite_goal(T("f x ∈ image f {x. P x}"), ["in_image_collect"], lambda g: ex)
 
     return imp(T("P x"), body)
 
@@ -475,10 +498,10 @@ def image_collect_forall() -> ProofTerm:
     def bwd(h):
         y, x = T("(y::'b)"), T("(x::'a)")
         mem, c = T("(y::'b) ∈ image f {x. P x}"), T("P x ∧ (y::'b) = f x")
-        ex = thm("in_image_collect", y="(y::'b)", f="f", P="P").equal_elim(ProofTerm.assume(mem))
+        ex = rewrite_fact("in_image_collect", ProofTerm.assume(mem))
         hc = ProofTerm.assume(c)
         q_fx = h.forall_elim(x).implies_elim(apply_theorem("conjD1", hc))
-        q_y = q_fx.on_prop(arg_conv(rewr_conv(apply_theorem("conjD2", hc), sym=True)))
+        q_y = ProofTerm("rewrite_fact_with_prev_sym", None, [apply_theorem("conjD2", hc), q_fx])
         q = apply_theorem("exE", ex, q_y.implies_intr(c).forall_intr(x))
         return q.implies_intr(mem).forall_intr(y)
 
@@ -490,40 +513,35 @@ def image_collect_forall() -> ProofTerm:
 # use m + 1. These restate the rules with m + 1, through add_1_right: x + 1 = Suc x.
 
 
-def _add1_to_suc(goal: Term) -> ProofTerm:
-    """``goal`` (an equation), rewriting both sides with add_1_right and the equations."""
-    cvs = [top_conv(rewr_conv("add_1_right")), top_conv(rewr_conv("Pre_def_2")),
-           top_conv(rewr_conv("nat_plus_def_2")), top_conv(rewr_conv("nat_times_def_2")),
-           top_conv(rewr_conv("nat_nat_power_def_2"))]
-    lhs = rewrite_to(goal.lhs, None, cvs)
-    rhs = rewrite_to(goal.rhs, lhs.prop.rhs, cvs)
-    return lhs.transitive(rhs.symmetric())
+def _add1_to_suc(goal: Term, eq: str) -> ProofTerm:
+    """``goal``, an equation that the rewrites add_1_right and then ``eq`` make reflexive."""
+    return by_rewrite_goal(goal, ["add_1_right", eq])
 
 
 def nat_induct_add1() -> ProofTerm:
     base, step = T("P 0"), T("∀n. P n ⟶ P (n + 1)")
 
     def body(h0, h1):
-        h1_suc = h1.on_prop(top_conv(rewr_conv("add_1_right")))
-        return apply_theorem("nat_induct", h0, h1_suc, inst=_inst(P=T("P"), x=T("x")))
+        return apply_theorem("nat_induct", h0, rewrite_fact("add_1_right", h1),
+                             inst=_inst(P=T("P"), x=T("x")))
 
     return imp(base, lambda h0: imp(step, lambda h1: body(h0, h1)))
 
 
 def Pre_add1() -> ProofTerm:
-    return _add1_to_suc(T("Pre (n + 1) = n"))
+    return _add1_to_suc(T("Pre (n + 1) = n"), "Pre_def_2")
 
 
 def nat_plus_add1() -> ProofTerm:
-    return _add1_to_suc(T("(m + 1) + n = (m + n) + 1"))
+    return _add1_to_suc(T("(m + 1) + n = (m + n) + 1"), "nat_plus_def_2")
 
 
 def nat_times_add1() -> ProofTerm:
-    return _add1_to_suc(T("(m + 1) * n = n + m * n"))
+    return _add1_to_suc(T("(m + 1) * n = n + m * n"), "nat_times_def_2")
 
 
 def nat_power_add1() -> ProofTerm:
-    return _add1_to_suc(T("n ^ (m + 1) = n * n ^ m"))
+    return _add1_to_suc(T("n ^ (m + 1) = n * n ^ m"), "nat_nat_power_def_2")
 
 
 # --- nat ---------------------------------------------------------------------------

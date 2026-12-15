@@ -8917,296 +8917,99 @@
             "num_gaps": 0,
             "proof": [
                 {
-                    "args": "in_image",
+                    "args": "y ∈ image f ({x. P x})",
                     "id": "0",
                     "prevs": [],
-                    "rule": "theorem",
-                    "th": ""
+                    "rule": "assume",
+                    "th": "y ∈ image f ({x. P x}) ⊢ y ∈ image f ({x. P x})"
                 },
                 {
-                    "args": "{'a: 'a, 'b: 'b, f: f, s: {x. P x}, y: y}",
+                    "args": "in_image",
                     "id": "1",
                     "prevs": [
                         "0"
                     ],
-                    "rule": "substitution",
-                    "th": "⊢ y ∈ image f ({x. P x}) ⟷ (∃x. y = f x ∧ x ∈ {x1. P x1})"
-                },
-                {
-                    "args": "(exists::('a ⇒ bool) ⇒ bool)",
-                    "id": "2",
-                    "prevs": [],
-                    "rule": "reflexive",
-                    "th": "⊢ (exists::('a ⇒ bool) ⇒ bool) = exists"
-                },
-                {
-                    "args": "conj",
-                    "id": "3",
-                    "prevs": [],
-                    "rule": "reflexive",
-                    "th": "⊢ conj = conj"
-                },
-                {
-                    "args": "(equals::'b ⇒ 'b ⇒ bool)",
-                    "id": "4",
-                    "prevs": [],
-                    "rule": "reflexive",
-                    "th": "⊢ (equals::'b ⇒ 'b ⇒ bool) = equals"
-                },
-                {
-                    "args": "y",
-                    "id": "5",
-                    "prevs": [],
-                    "rule": "reflexive",
-                    "th": "⊢ y = y"
-                },
-                {
-                    "args": "",
-                    "id": "6",
-                    "prevs": [
-                        "4",
-                        "5"
-                    ],
-                    "rule": "combination",
-                    "th": "⊢ equals y = (equals y)"
-                },
-                {
-                    "args": "f",
-                    "id": "7",
-                    "prevs": [],
-                    "rule": "reflexive",
-                    "th": "⊢ f = f"
-                },
-                {
-                    "args": "(x::'a)",
-                    "id": "8",
-                    "prevs": [],
-                    "rule": "reflexive",
-                    "th": "⊢ (x::'a) = x"
-                },
-                {
-                    "args": "",
-                    "id": "9",
-                    "prevs": [
-                        "7",
-                        "8"
-                    ],
-                    "rule": "combination",
-                    "th": "⊢ f x = f x"
-                },
-                {
-                    "args": "",
-                    "id": "10",
-                    "prevs": [
-                        "6",
-                        "9"
-                    ],
-                    "rule": "combination",
-                    "th": "⊢ y = f x ⟷ y = f x"
-                },
-                {
-                    "args": "",
-                    "id": "11",
-                    "prevs": [
-                        "3",
-                        "10"
-                    ],
-                    "rule": "combination",
-                    "th": "⊢ (conj (y = f x)) = (conj (y = f x))"
-                },
-                {
-                    "args": "(equals::bool ⇒ bool ⇒ bool)",
-                    "id": "12",
-                    "prevs": [],
-                    "rule": "reflexive",
-                    "th": "⊢ (equals::bool ⇒ bool ⇒ bool) = equals"
-                },
-                {
-                    "args": "(member::'a ⇒ 'a set ⇒ bool)",
-                    "id": "13",
-                    "prevs": [],
-                    "rule": "reflexive",
-                    "th": "⊢ (member::'a ⇒ 'a set ⇒ bool) = member"
-                },
-                {
-                    "args": "",
-                    "id": "14",
-                    "prevs": [
-                        "13",
-                        "8"
-                    ],
-                    "rule": "combination",
-                    "th": "⊢ member (x::'a) = (member x)"
-                },
-                {
-                    "args": "(collect::('a ⇒ bool) ⇒ 'a set)",
-                    "id": "15",
-                    "prevs": [],
-                    "rule": "reflexive",
-                    "th": "⊢ (collect::('a ⇒ bool) ⇒ 'a set) = collect"
-                },
-                {
-                    "args": "λx. P x",
-                    "id": "16",
-                    "prevs": [],
-                    "rule": "reflexive",
-                    "th": "⊢ (λx. P x) = (λx. P x)"
-                },
-                {
-                    "args": "",
-                    "id": "17",
-                    "prevs": [
-                        "15",
-                        "16"
-                    ],
-                    "rule": "combination",
-                    "th": "⊢ {x. P x} = {x. P x}"
-                },
-                {
-                    "args": "",
-                    "id": "18",
-                    "prevs": [
-                        "14",
-                        "17"
-                    ],
-                    "rule": "combination",
-                    "th": "⊢ x ∈ {x1. P x1} ⟷ x ∈ {x1. P x1}"
-                },
-                {
-                    "args": "",
-                    "id": "19",
-                    "prevs": [
-                        "12",
-                        "18"
-                    ],
-                    "rule": "combination",
-                    "th": "⊢ (equals (x ∈ {x1. P x1})) = (equals (x ∈ {x1. P x1}))"
-                },
-                {
-                    "args": "(λx1. P x1) x",
-                    "id": "20",
-                    "prevs": [],
-                    "rule": "beta_conv",
-                    "th": "⊢ (λx1. P x1) x ⟷ P x"
-                },
-                {
-                    "args": "",
-                    "id": "21",
-                    "prevs": [
-                        "19",
-                        "20"
-                    ],
-                    "rule": "combination",
-                    "th": "⊢ (x ∈ {x1. P x1} ⟷ (λx1. P x1) x) ⟷ x ∈ {x1. P x1} ⟷ P x"
+                    "rule": "rewrite_fact",
+                    "th": "y ∈ image f ({x. P x}) ⊢ ∃x. y = f x ∧ x ∈ {x1. P x1}"
                 },
                 {
                     "args": "member_collect",
-                    "id": "22",
-                    "prevs": [],
-                    "rule": "theorem",
-                    "th": ""
-                },
-                {
-                    "args": "{'a: 'a, P: λx. P x, x: (x::'a)}",
-                    "id": "23",
+                    "id": "2",
                     "prevs": [
-                        "22"
+                        "1"
                     ],
-                    "rule": "substitution",
-                    "th": "⊢ x ∈ {x1. P x1} ⟷ (λx1. P x1) x"
-                },
-                {
-                    "args": "",
-                    "id": "24",
-                    "prevs": [
-                        "21",
-                        "23"
-                    ],
-                    "rule": "equal_elim",
-                    "th": "⊢ x ∈ {x1. P x1} ⟷ P x"
-                },
-                {
-                    "args": "",
-                    "id": "25",
-                    "prevs": [
-                        "11",
-                        "24"
-                    ],
-                    "rule": "combination",
-                    "th": "⊢ y = f x ∧ x ∈ {x1. P x1} ⟷ y = f x ∧ P x"
-                },
-                {
-                    "args": "(x::'a)",
-                    "id": "26",
-                    "prevs": [
-                        "25"
-                    ],
-                    "rule": "abstraction",
-                    "th": "⊢ (λx. y = f x ∧ x ∈ {x1. P x1}) = (λx. y = f x ∧ P x)"
-                },
-                {
-                    "args": "",
-                    "id": "27",
-                    "prevs": [
-                        "2",
-                        "26"
-                    ],
-                    "rule": "combination",
-                    "th": "⊢ (∃x. y = f x ∧ x ∈ {x1. P x1}) ⟷ (∃x. y = f x ∧ P x)"
-                },
-                {
-                    "args": "",
-                    "id": "28",
-                    "prevs": [
-                        "1",
-                        "27"
-                    ],
-                    "rule": "transitive",
-                    "th": "⊢ y ∈ image f ({x. P x}) ⟷ (∃x. y = f x ∧ P x)"
+                    "rule": "rewrite_fact",
+                    "th": "y ∈ image f ({x. P x}) ⊢ ∃x. y = f x ∧ P x"
                 },
                 {
                     "args": "conj_comm",
-                    "id": "29",
+                    "id": "3",
+                    "prevs": [
+                        "2"
+                    ],
+                    "rule": "rewrite_fact",
+                    "th": "y ∈ image f ({x. P x}) ⊢ ∃x. P x ∧ y = f x"
+                },
+                {
+                    "args": "y ∈ image f ({x. P x})",
+                    "id": "4",
+                    "prevs": [
+                        "3"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ y ∈ image f ({x. P x}) ⟶ (∃x. P x ∧ y = f x)"
+                },
+                {
+                    "args": "∃x. P x ∧ y = f x",
+                    "id": "5",
                     "prevs": [],
-                    "rule": "theorem",
-                    "th": ""
+                    "rule": "assume",
+                    "th": "∃x. P x ∧ y = f x ⊢ ∃x. P x ∧ y = f x"
                 },
                 {
-                    "args": "{A: y = f x, B: P x}",
-                    "id": "30",
+                    "args": "conj_comm",
+                    "id": "6",
                     "prevs": [
-                        "29"
+                        "5"
                     ],
-                    "rule": "substitution",
-                    "th": "⊢ y = f x ∧ P x ⟷ P x ∧ y = f x"
+                    "rule": "rewrite_fact",
+                    "th": "∃x. P x ∧ y = f x ⊢ ∃x. y = f x ∧ P x"
                 },
                 {
-                    "args": "(x::'a)",
-                    "id": "31",
+                    "args": "member_collect, ∃x. y = f x ∧ x ∈ {x1. P x1}",
+                    "id": "7",
                     "prevs": [
-                        "30"
+                        "6"
                     ],
-                    "rule": "abstraction",
-                    "th": "⊢ (λx. y = f x ∧ P x) = (λx. P x ∧ y = f x)"
+                    "rule": "rewrite_goal",
+                    "th": "∃x. P x ∧ y = f x ⊢ ∃x. y = f x ∧ x ∈ {x1. P x1}"
                 },
                 {
-                    "args": "",
-                    "id": "32",
+                    "args": "in_image, y ∈ image f ({x. P x})",
+                    "id": "8",
                     "prevs": [
-                        "2",
-                        "31"
+                        "7"
                     ],
-                    "rule": "combination",
-                    "th": "⊢ (∃x. y = f x ∧ P x) ⟷ (∃x. P x ∧ y = f x)"
+                    "rule": "rewrite_goal",
+                    "th": "∃x. P x ∧ y = f x ⊢ y ∈ image f ({x. P x})"
                 },
                 {
-                    "args": "",
-                    "id": "33",
+                    "args": "∃x. P x ∧ y = f x",
+                    "id": "9",
                     "prevs": [
-                        "28",
-                        "32"
+                        "8"
                     ],
-                    "rule": "transitive",
+                    "rule": "implies_intr",
+                    "th": "⊢ (∃x. P x ∧ y = f x) ⟶ y ∈ image f ({x. P x})"
+                },
+                {
+                    "args": "iffI",
+                    "id": "10",
+                    "prevs": [
+                        "4",
+                        "9"
+                    ],
+                    "rule": "apply_theorem",
                     "th": "⊢ y ∈ image f ({x. P x}) ⟷ (∃x. P x ∧ y = f x)"
                 }
             ],
@@ -9223,78 +9026,52 @@
             "num_gaps": 0,
             "proof": [
                 {
-                    "args": "in_image_collect",
-                    "id": "0",
-                    "prevs": [],
-                    "rule": "theorem",
-                    "th": ""
-                },
-                {
-                    "args": "{'a: 'a, 'b: 'b, P: P, f: f, y: f x}",
-                    "id": "1",
-                    "prevs": [
-                        "0"
-                    ],
-                    "rule": "substitution",
-                    "th": "⊢ f x ∈ image f ({x1. P x1}) ⟷ (∃x1. P x1 ∧ f x = f x1)"
-                },
-                {
-                    "args": "",
-                    "id": "2",
-                    "prevs": [
-                        "1"
-                    ],
-                    "rule": "symmetric",
-                    "th": "⊢ (∃x1. P x1 ∧ f x = f x1) ⟷ f x ∈ image f ({x1. P x1})"
-                },
-                {
                     "args": "P x",
-                    "id": "3",
+                    "id": "0",
                     "prevs": [],
                     "rule": "assume",
                     "th": "P x ⊢ P x"
                 },
                 {
                     "args": "f x",
-                    "id": "4",
+                    "id": "1",
                     "prevs": [],
                     "rule": "reflexive",
                     "th": "⊢ f x = f x"
                 },
                 {
                     "args": "conjI",
-                    "id": "5",
+                    "id": "2",
                     "prevs": [
-                        "3",
-                        "4"
+                        "0",
+                        "1"
                     ],
                     "rule": "apply_theorem",
                     "th": "P x ⊢ P x ∧ f x = f x"
                 },
                 {
                     "args": "exI, {'a: 'a, P: λa1. P a1 ∧ f x = f a1, a: x}",
-                    "id": "6",
+                    "id": "3",
                     "prevs": [
-                        "5"
+                        "2"
                     ],
                     "rule": "apply_theorem_for",
                     "th": "P x ⊢ ∃x1. P x1 ∧ f x = f x1"
                 },
                 {
-                    "args": "",
-                    "id": "7",
+                    "args": "in_image_collect, f x ∈ image f ({x1. P x1})",
+                    "id": "4",
                     "prevs": [
-                        "2",
-                        "6"
+                        "3"
                     ],
-                    "rule": "equal_elim",
+                    "rule": "rewrite_goal",
                     "th": "P x ⊢ f x ∈ image f ({x1. P x1})"
                 },
                 {
                     "args": "P x",
-                    "id": "8",
+                    "id": "5",
                     "prevs": [
-                        "7"
+                        "4"
                     ],
                     "rule": "implies_intr",
                     "th": "⊢ P x ⟶ f x ∈ image f ({x1. P x1})"
@@ -9382,86 +9159,90 @@
                     "th": "⊢ (∀y. y ∈ image f ({x. P x}) ⟶ Q y) ⟶ (∀x. P x ⟶ Q (f x))"
                 },
                 {
-                    "args": "in_image_collect",
-                    "id": "8",
-                    "prevs": [],
-                    "rule": "theorem",
-                    "th": ""
-                },
-                {
-                    "args": "{'a: 'a, 'b: 'b, P: P, f: f, y: (y::'b)}",
-                    "id": "9",
-                    "prevs": [
-                        "8"
-                    ],
-                    "rule": "substitution",
-                    "th": "⊢ y ∈ image f ({x. P x}) ⟷ (∃x. P x ∧ y = f x)"
-                },
-                {
                     "args": "y ∈ image f ({x. P x})",
-                    "id": "10",
+                    "id": "8",
                     "prevs": [],
                     "rule": "assume",
                     "th": "y ∈ image f ({x. P x}) ⊢ y ∈ image f ({x. P x})"
                 },
                 {
-                    "args": "",
-                    "id": "11",
+                    "args": "in_image_collect",
+                    "id": "9",
                     "prevs": [
-                        "9",
-                        "10"
+                        "8"
                     ],
-                    "rule": "equal_elim",
+                    "rule": "rewrite_fact",
                     "th": "y ∈ image f ({x. P x}) ⊢ ∃x. P x ∧ y = f x"
                 },
                 {
-                    "args": "Q",
-                    "id": "12",
-                    "prevs": [],
-                    "rule": "reflexive",
-                    "th": "⊢ Q = Q"
-                },
-                {
                     "args": "P x ∧ y = f x",
-                    "id": "13",
+                    "id": "10",
                     "prevs": [],
                     "rule": "assume",
                     "th": "P x ∧ y = f x ⊢ P x ∧ y = f x"
                 },
                 {
                     "args": "conjD2",
-                    "id": "14",
+                    "id": "11",
                     "prevs": [
-                        "13"
+                        "10"
                     ],
                     "rule": "apply_theorem",
                     "th": "P x ∧ y = f x ⊢ y = f x"
                 },
                 {
+                    "args": "∀x. P x ⟶ Q (f x)",
+                    "id": "12",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "∀x. P x ⟶ Q (f x) ⊢ ∀x. P x ⟶ Q (f x)"
+                },
+                {
+                    "args": "(x::'a)",
+                    "id": "13",
+                    "prevs": [
+                        "12"
+                    ],
+                    "rule": "forall_elim",
+                    "th": "∀x. P x ⟶ Q (f x) ⊢ P x ⟶ Q (f x)"
+                },
+                {
+                    "args": "conjD1",
+                    "id": "14",
+                    "prevs": [
+                        "10"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "P x ∧ y = f x ⊢ P x"
+                },
+                {
                     "args": "",
                     "id": "15",
                     "prevs": [
+                        "13",
                         "14"
                     ],
-                    "rule": "symmetric",
-                    "th": "P x ∧ y = f x ⊢ f x = y"
+                    "rule": "implies_elim",
+                    "th": "∀x. P x ⟶ Q (f x), P x ∧ y = f x ⊢ Q (f x)"
                 },
                 {
                     "args": "",
                     "id": "16",
                     "prevs": [
-                        "12",
+                        "11",
                         "15"
                     ],
-                    "rule": "combination",
-                    "th": "P x ∧ y = f x ⊢ Q (f x) ⟷ Q y"
+                    "rule": "rewrite_fact_with_prev_sym",
+                    "th": "P x ∧ y = f x, ∀x. P x ⟶ Q (f x) ⊢ Q y"
                 },
                 {
-                    "args": "∀x. P x ⟶ Q (f x)",
+                    "args": "P x ∧ y = f x",
                     "id": "17",
-                    "prevs": [],
-                    "rule": "assume",
-                    "th": "∀x. P x ⟶ Q (f x) ⊢ ∀x. P x ⟶ Q (f x)"
+                    "prevs": [
+                        "16"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "∀x. P x ⟶ Q (f x) ⊢ P x ∧ y = f x ⟶ Q y"
                 },
                 {
                     "args": "(x::'a)",
@@ -9469,99 +9250,52 @@
                     "prevs": [
                         "17"
                     ],
-                    "rule": "forall_elim",
-                    "th": "∀x. P x ⟶ Q (f x) ⊢ P x ⟶ Q (f x)"
-                },
-                {
-                    "args": "conjD1",
-                    "id": "19",
-                    "prevs": [
-                        "13"
-                    ],
-                    "rule": "apply_theorem",
-                    "th": "P x ∧ y = f x ⊢ P x"
-                },
-                {
-                    "args": "",
-                    "id": "20",
-                    "prevs": [
-                        "18",
-                        "19"
-                    ],
-                    "rule": "implies_elim",
-                    "th": "∀x. P x ⟶ Q (f x), P x ∧ y = f x ⊢ Q (f x)"
-                },
-                {
-                    "args": "",
-                    "id": "21",
-                    "prevs": [
-                        "16",
-                        "20"
-                    ],
-                    "rule": "equal_elim",
-                    "th": "P x ∧ y = f x, ∀x. P x ⟶ Q (f x) ⊢ Q y"
-                },
-                {
-                    "args": "P x ∧ y = f x",
-                    "id": "22",
-                    "prevs": [
-                        "21"
-                    ],
-                    "rule": "implies_intr",
-                    "th": "∀x. P x ⟶ Q (f x) ⊢ P x ∧ y = f x ⟶ Q y"
-                },
-                {
-                    "args": "(x::'a)",
-                    "id": "23",
-                    "prevs": [
-                        "22"
-                    ],
                     "rule": "forall_intr",
                     "th": "∀x. P x ⟶ Q (f x) ⊢ ∀x. P x ∧ y = f x ⟶ Q y"
                 },
                 {
                     "args": "exE",
-                    "id": "24",
+                    "id": "19",
                     "prevs": [
-                        "11",
-                        "23"
+                        "9",
+                        "18"
                     ],
                     "rule": "apply_theorem",
                     "th": "y ∈ image f ({x. P x}), ∀x. P x ⟶ Q (f x) ⊢ Q y"
                 },
                 {
                     "args": "y ∈ image f ({x. P x})",
-                    "id": "25",
+                    "id": "20",
                     "prevs": [
-                        "24"
+                        "19"
                     ],
                     "rule": "implies_intr",
                     "th": "∀x. P x ⟶ Q (f x) ⊢ y ∈ image f ({x. P x}) ⟶ Q y"
                 },
                 {
                     "args": "(y::'b)",
-                    "id": "26",
+                    "id": "21",
                     "prevs": [
-                        "25"
+                        "20"
                     ],
                     "rule": "forall_intr",
                     "th": "∀x. P x ⟶ Q (f x) ⊢ ∀y. y ∈ image f ({x. P x}) ⟶ Q y"
                 },
                 {
                     "args": "∀x. P x ⟶ Q (f x)",
-                    "id": "27",
+                    "id": "22",
                     "prevs": [
-                        "26"
+                        "21"
                     ],
                     "rule": "implies_intr",
                     "th": "⊢ (∀x. P x ⟶ Q (f x)) ⟶ (∀y. y ∈ image f ({x. P x}) ⟶ Q y)"
                 },
                 {
                     "args": "iffI",
-                    "id": "28",
+                    "id": "23",
                     "prevs": [
                         "7",
-                        "27"
+                        "22"
                     ],
                     "rule": "apply_theorem",
                     "th": "⊢ (∀y. y ∈ image f ({x. P x}) ⟶ Q y) ⟷ (∀x. P x ⟶ Q (f x))"
