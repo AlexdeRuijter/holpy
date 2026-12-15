@@ -10234,345 +10234,1489 @@
                 "hint_backward1"
             ],
             "name": "iterate_insert_gen",
-            "num_gaps": 2,
+            "num_gaps": 0,
             "proof": [
                 {
-                    "args": "monoidal op",
+                    "args": "classical, {A: x ∈ s}",
                     "id": "0",
                     "prevs": [],
-                    "rule": "assume",
-                    "th": "monoidal op ⊢ monoidal op"
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ x ∈ s ∨ ¬(x ∈ s)"
                 },
                 {
-                    "args": "finite (support op f s)",
+                    "args": "(equals::'a ⇒ 'a ⇒ bool)",
                     "id": "1",
                     "prevs": [],
-                    "rule": "assume",
-                    "th": "finite (support op f s) ⊢ finite (support op f s)"
+                    "rule": "reflexive",
+                    "th": "⊢ (equals::'a ⇒ 'a ⇒ bool) = equals"
+                },
+                {
+                    "args": "(iterate::('a ⇒ 'a ⇒ 'a) ⇒ 'b set ⇒ ('b ⇒ 'a) ⇒ 'a)",
+                    "id": "2",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ (iterate::('a ⇒ 'a ⇒ 'a) ⇒ 'b set ⇒ ('b ⇒ 'a) ⇒ 'a) = iterate"
+                },
+                {
+                    "args": "op",
+                    "id": "3",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ op = op"
                 },
                 {
                     "args": "",
-                    "id": "2",
+                    "id": "4",
+                    "prevs": [
+                        "2",
+                        "3"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ (iterate::('a ⇒ 'a ⇒ 'a) ⇒ 'b set ⇒ ('b ⇒ 'a) ⇒ 'a) op = iterate op"
+                },
+                {
+                    "args": "member_insert, {'a: 'b, A: s, x: x, y: (z_::'b)}",
+                    "id": "5",
                     "prevs": [],
-                    "rule": "subproof",
-                    "th": "monoidal op, finite (support op f s) ⊢ x ∈ s ⟶ iterate op (insert x s) f = (if x ∈ s then iterate op s f else op (f x) (iterate op s f))"
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ z_ ∈ insert x s ⟷ z_ = x ∨ z_ ∈ s"
+                },
+                {
+                    "args": "z_ ∈ insert x s",
+                    "id": "6",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "z_ ∈ insert x s ⊢ z_ ∈ insert x s"
+                },
+                {
+                    "args": "",
+                    "id": "7",
+                    "prevs": [
+                        "5",
+                        "6"
+                    ],
+                    "rule": "equal_elim",
+                    "th": "z_ ∈ insert x s ⊢ z_ = x ∨ z_ ∈ s"
+                },
+                {
+                    "args": "(member::'b ⇒ 'b set ⇒ bool)",
+                    "id": "8",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ (member::'b ⇒ 'b set ⇒ bool) = member"
+                },
+                {
+                    "args": "z_ = x",
+                    "id": "9",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "z_ = x ⊢ z_ = x"
+                },
+                {
+                    "args": "",
+                    "id": "10",
+                    "prevs": [
+                        "9"
+                    ],
+                    "rule": "symmetric",
+                    "th": "z_ = x ⊢ x = z_"
+                },
+                {
+                    "args": "",
+                    "id": "11",
+                    "prevs": [
+                        "8",
+                        "10"
+                    ],
+                    "rule": "combination",
+                    "th": "z_ = x ⊢ member x = (member z_)"
+                },
+                {
+                    "args": "s",
+                    "id": "12",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ s = s"
+                },
+                {
+                    "args": "",
+                    "id": "13",
+                    "prevs": [
+                        "11",
+                        "12"
+                    ],
+                    "rule": "combination",
+                    "th": "z_ = x ⊢ x ∈ s ⟷ z_ ∈ s"
                 },
                 {
                     "args": "x ∈ s",
-                    "id": "2.0",
+                    "id": "14",
                     "prevs": [],
                     "rule": "assume",
                     "th": "x ∈ s ⊢ x ∈ s"
                 },
                 {
                     "args": "",
-                    "id": "2.1",
-                    "prevs": [],
-                    "rule": "subproof",
-                    "th": "monoidal op, x ∈ s, finite (support op f s) ⊢ ∀x1. x1 = x ∨ x1 ∈ s ⟷ x1 ∈ s"
+                    "id": "15",
+                    "prevs": [
+                        "13",
+                        "14"
+                    ],
+                    "rule": "equal_elim",
+                    "th": "z_ = x, x ∈ s ⊢ z_ ∈ s"
                 },
                 {
-                    "args": "x1, 'b",
-                    "id": "2.1.0",
-                    "prevs": [],
-                    "rule": "variable",
-                    "th": "⊢ _VAR x1"
+                    "args": "z_ = x",
+                    "id": "16",
+                    "prevs": [
+                        "15"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "x ∈ s ⊢ z_ = x ⟶ z_ ∈ s"
                 },
                 {
-                    "args": "",
-                    "id": "2.1.1",
-                    "prevs": [],
-                    "rule": "subproof",
-                    "th": "monoidal op, x ∈ s, finite (support op f s) ⊢ x1 = x ∨ x1 ∈ s ⟶ x1 ∈ s"
-                },
-                {
-                    "args": "x1 = x ∨ x1 ∈ s",
-                    "id": "2.1.1.0",
+                    "args": "z_ ∈ s",
+                    "id": "17",
                     "prevs": [],
                     "rule": "assume",
-                    "th": "x1 = x ∨ x1 ∈ s ⊢ x1 = x ∨ x1 ∈ s"
+                    "th": "z_ ∈ s ⊢ z_ ∈ s"
                 },
                 {
-                    "args": "",
-                    "id": "2.1.1.1",
-                    "prevs": [],
-                    "rule": "subproof",
-                    "th": "monoidal op, x ∈ s, finite (support op f s), x1 = x ∨ x1 ∈ s ⊢ x1 = x ⟶ x1 ∈ s"
-                },
-                {
-                    "args": "x1 = x",
-                    "id": "2.1.1.1.0",
-                    "prevs": [],
-                    "rule": "assume",
-                    "th": "x1 = x ⊢ x1 = x"
-                },
-                {
-                    "args": "x1 ∈ s",
-                    "id": "2.1.1.1.1",
+                    "args": "z_ ∈ s",
+                    "id": "18",
                     "prevs": [
-                        "2.1.1.1.0",
-                        "2.0"
+                        "17"
                     ],
-                    "rule": "rewrite_goal_with_prev",
-                    "th": "monoidal op, x1 = x, x ∈ s, finite (support op f s), x1 = x ∨ x1 ∈ s ⊢ x1 ∈ s"
+                    "rule": "implies_intr",
+                    "th": "⊢ z_ ∈ s ⟶ z_ ∈ s"
                 },
                 {
-                    "args": "",
-                    "id": "2.1.1.1.2",
+                    "args": "disjE, {A: z_ = x, B: z_ ∈ s, C: z_ ∈ s}",
+                    "id": "19",
                     "prevs": [
-                        "2.1.1.1.0",
-                        "2.1.1.1.1"
-                    ],
-                    "rule": "intros",
-                    "th": "monoidal op, x ∈ s, finite (support op f s), x1 = x ∨ x1 ∈ s ⊢ x1 = x ⟶ x1 ∈ s"
-                },
-                {
-                    "args": "x1 ∈ s ⟶ x1 ∈ s",
-                    "id": "2.1.1.2",
-                    "prevs": [],
-                    "rule": "trivial",
-                    "th": "⊢ x1 ∈ s ⟶ x1 ∈ s"
-                },
-                {
-                    "args": "disjE",
-                    "id": "2.1.1.3",
-                    "prevs": [
-                        "2.1.1.0",
-                        "2.1.1.1",
-                        "2.1.1.2"
-                    ],
-                    "rule": "apply_theorem",
-                    "th": "monoidal op, x ∈ s, finite (support op f s), x1 = x ∨ x1 ∈ s ⊢ x1 ∈ s"
-                },
-                {
-                    "args": "",
-                    "id": "2.1.1.4",
-                    "prevs": [
-                        "2.1.1.0",
-                        "2.1.1.3"
-                    ],
-                    "rule": "intros",
-                    "th": "monoidal op, x ∈ s, finite (support op f s) ⊢ x1 = x ∨ x1 ∈ s ⟶ x1 ∈ s"
-                },
-                {
-                    "args": "",
-                    "id": "2.1.2",
-                    "prevs": [],
-                    "rule": "subproof",
-                    "th": "monoidal op, x ∈ s, finite (support op f s) ⊢ x1 ∈ s ⟶ x1 = x ∨ x1 ∈ s"
-                },
-                {
-                    "args": "x1 ∈ s",
-                    "id": "2.1.2.0",
-                    "prevs": [],
-                    "rule": "assume",
-                    "th": "x1 ∈ s ⊢ x1 ∈ s"
-                },
-                {
-                    "args": "disjI2, {A: x1 = x, B: x1 ∈ s}",
-                    "id": "2.1.2.1",
-                    "prevs": [
-                        "2.1.2.0"
+                        "7",
+                        "16",
+                        "18"
                     ],
                     "rule": "apply_theorem_for",
-                    "th": "monoidal op, x ∈ s, x1 ∈ s, finite (support op f s) ⊢ x1 = x ∨ x1 ∈ s"
+                    "th": "z_ ∈ insert x s, x ∈ s ⊢ z_ ∈ s"
+                },
+                {
+                    "args": "z_ ∈ insert x s",
+                    "id": "20",
+                    "prevs": [
+                        "19"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "x ∈ s ⊢ z_ ∈ insert x s ⟶ z_ ∈ s"
                 },
                 {
                     "args": "",
-                    "id": "2.1.2.2",
+                    "id": "21",
                     "prevs": [
-                        "2.1.2.0",
-                        "2.1.2.1"
+                        "5"
                     ],
-                    "rule": "intros",
-                    "th": "monoidal op, x ∈ s, finite (support op f s) ⊢ x1 ∈ s ⟶ x1 = x ∨ x1 ∈ s"
+                    "rule": "symmetric",
+                    "th": "⊢ z_ = x ∨ z_ ∈ s ⟷ z_ ∈ insert x s"
+                },
+                {
+                    "args": "disjI2, {A: z_ = x, B: z_ ∈ s}",
+                    "id": "22",
+                    "prevs": [
+                        "17"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "z_ ∈ s ⊢ z_ = x ∨ z_ ∈ s"
+                },
+                {
+                    "args": "",
+                    "id": "23",
+                    "prevs": [
+                        "21",
+                        "22"
+                    ],
+                    "rule": "equal_elim",
+                    "th": "z_ ∈ s ⊢ z_ ∈ insert x s"
+                },
+                {
+                    "args": "z_ ∈ s",
+                    "id": "24",
+                    "prevs": [
+                        "23"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ z_ ∈ s ⟶ z_ ∈ insert x s"
                 },
                 {
                     "args": "iffI",
-                    "id": "2.1.3",
+                    "id": "25",
                     "prevs": [
-                        "2.1.1",
-                        "2.1.2"
+                        "20",
+                        "24"
                     ],
                     "rule": "apply_theorem",
-                    "th": "monoidal op, x ∈ s, finite (support op f s) ⊢ x1 = x ∨ x1 ∈ s ⟷ x1 ∈ s"
+                    "th": "x ∈ s ⊢ z_ ∈ insert x s ⟷ z_ ∈ s"
                 },
                 {
-                    "args": "",
-                    "id": "2.1.4",
+                    "args": "(z_::'b)",
+                    "id": "26",
                     "prevs": [
-                        "2.1.0",
-                        "2.1.3"
+                        "25"
                     ],
-                    "rule": "intros",
-                    "th": "monoidal op, x ∈ s, finite (support op f s) ⊢ ∀x1. x1 = x ∨ x1 ∈ s ⟷ x1 ∈ s"
-                },
-                {
-                    "args": "member_insert, ∀x1. x1 ∈ insert x s ⟷ x1 ∈ s",
-                    "id": "2.2",
-                    "prevs": [
-                        "2.1"
-                    ],
-                    "rule": "rewrite_goal",
-                    "th": "monoidal op, x ∈ s, finite (support op f s) ⊢ ∀x1. x1 ∈ insert x s ⟷ x1 ∈ s"
+                    "rule": "forall_intr",
+                    "th": "x ∈ s ⊢ ∀z_. z_ ∈ insert x s ⟷ z_ ∈ s"
                 },
                 {
                     "args": "member_ext",
-                    "id": "2.3",
+                    "id": "27",
                     "prevs": [
-                        "2.2"
+                        "26"
                     ],
                     "rule": "apply_theorem",
-                    "th": "monoidal op, x ∈ s, finite (support op f s) ⊢ insert x s = s"
-                },
-                {
-                    "args": "iterate op (insert x s) f = iterate op s f",
-                    "id": "2.4",
-                    "prevs": [
-                        "2.3"
-                    ],
-                    "rule": "rewrite_goal_with_prev",
-                    "th": "monoidal op, x ∈ s, finite (support op f s) ⊢ iterate op (insert x s) f = iterate op s f"
-                },
-                {
-                    "args": "if_P, iterate op (insert x s) f = (if x ∈ s then iterate op s f else op (f x) (iterate op s f))",
-                    "id": "2.5",
-                    "prevs": [
-                        "2.4",
-                        "2.0"
-                    ],
-                    "rule": "rewrite_goal",
-                    "th": "monoidal op, x ∈ s, finite (support op f s) ⊢ iterate op (insert x s) f = (if x ∈ s then iterate op s f else op (f x) (iterate op s f))"
+                    "th": "x ∈ s ⊢ insert x s = s"
                 },
                 {
                     "args": "",
-                    "id": "2.6",
+                    "id": "28",
                     "prevs": [
-                        "2.0",
-                        "2.5"
+                        "4",
+                        "27"
                     ],
-                    "rule": "intros",
-                    "th": "monoidal op, finite (support op f s) ⊢ x ∈ s ⟶ iterate op (insert x s) f = (if x ∈ s then iterate op s f else op (f x) (iterate op s f))"
+                    "rule": "combination",
+                    "th": "x ∈ s ⊢ iterate op (insert x s) = iterate op s"
+                },
+                {
+                    "args": "f",
+                    "id": "29",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ f = f"
                 },
                 {
                     "args": "",
-                    "id": "3",
-                    "prevs": [],
-                    "rule": "subproof",
-                    "th": "monoidal op, finite (support op f s) ⊢ ¬(x ∈ s) ⟶ iterate op (insert x s) f = (if x ∈ s then iterate op s f else op (f x) (iterate op s f))"
-                },
-                {
-                    "args": "¬(x ∈ s)",
-                    "id": "3.0",
-                    "prevs": [],
-                    "rule": "assume",
-                    "th": "¬(x ∈ s) ⊢ ¬(x ∈ s)"
+                    "id": "30",
+                    "prevs": [
+                        "28",
+                        "29"
+                    ],
+                    "rule": "combination",
+                    "th": "x ∈ s ⊢ iterate op (insert x s) f = iterate op s f"
                 },
                 {
                     "args": "",
-                    "id": "3.1",
+                    "id": "31",
+                    "prevs": [
+                        "1",
+                        "30"
+                    ],
+                    "rule": "combination",
+                    "th": "x ∈ s ⊢ equals (iterate op (insert x s) f) = (equals (iterate op s f))"
+                },
+                {
+                    "args": "(IF::bool ⇒ 'a ⇒ 'a ⇒ 'a)",
+                    "id": "32",
                     "prevs": [],
-                    "rule": "subproof",
-                    "th": "monoidal op, ¬(x ∈ s), finite (support op f s) ⊢ f x = neutral op ⟶ (if finite (if f x = neutral op then support op f s else insert x (support op f s)) then itset (λx1. λa. op (f x1) a) (if f x = neutral op then support op f s else insert x (support op f s)) (neutral op) else neutral op) = op (f x) (if finite (support op f s) then itset (λx1. λa. op (f x1) a) (support op f s) (neutral op) else neutral op)"
+                    "rule": "reflexive",
+                    "th": "⊢ (IF::bool ⇒ 'a ⇒ 'a ⇒ 'a) = IF"
+                },
+                {
+                    "args": "x",
+                    "id": "33",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ x = x"
+                },
+                {
+                    "args": "",
+                    "id": "34",
+                    "prevs": [
+                        "8",
+                        "33"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ member x = (member x)"
+                },
+                {
+                    "args": "",
+                    "id": "35",
+                    "prevs": [
+                        "34",
+                        "12"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ x ∈ s ⟷ x ∈ s"
+                },
+                {
+                    "args": "",
+                    "id": "36",
+                    "prevs": [
+                        "32",
+                        "35"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ (IF::bool ⇒ 'a ⇒ 'a ⇒ 'a) (x ∈ s) = IF (x ∈ s)"
+                },
+                {
+                    "args": "",
+                    "id": "37",
+                    "prevs": [
+                        "4",
+                        "12"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ iterate op s = iterate op s"
+                },
+                {
+                    "args": "",
+                    "id": "38",
+                    "prevs": [
+                        "37",
+                        "29"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ iterate op s f = iterate op s f"
+                },
+                {
+                    "args": "",
+                    "id": "39",
+                    "prevs": [
+                        "36",
+                        "38"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ IF (x ∈ s) (iterate op s f) = IF (x ∈ s) (iterate op s f)"
+                },
+                {
+                    "args": "",
+                    "id": "40",
+                    "prevs": [
+                        "29",
+                        "33"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ f x = f x"
+                },
+                {
+                    "args": "",
+                    "id": "41",
+                    "prevs": [
+                        "3",
+                        "40"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ op (f x) = op (f x)"
+                },
+                {
+                    "args": "",
+                    "id": "42",
+                    "prevs": [
+                        "41",
+                        "38"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ op (f x) (iterate op s f) = op (f x) (iterate op s f)"
+                },
+                {
+                    "args": "",
+                    "id": "43",
+                    "prevs": [
+                        "39",
+                        "42"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ (if x ∈ s then iterate op s f else op (f x) (iterate op s f)) = (if x ∈ s then iterate op s f else op (f x) (iterate op s f))"
+                },
+                {
+                    "args": "",
+                    "id": "44",
+                    "prevs": [
+                        "31",
+                        "43"
+                    ],
+                    "rule": "combination",
+                    "th": "x ∈ s ⊢ iterate op (insert x s) f = (if x ∈ s then iterate op s f else op (f x) (iterate op s f)) ⟷ iterate op s f = (if x ∈ s then iterate op s f else op (f x) (iterate op s f))"
+                },
+                {
+                    "args": "",
+                    "id": "45",
+                    "prevs": [
+                        "1",
+                        "38"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ equals (iterate op s f) = (equals (iterate op s f))"
+                },
+                {
+                    "args": "if_P",
+                    "id": "46",
+                    "prevs": [],
+                    "rule": "theorem",
+                    "th": ""
+                },
+                {
+                    "args": "{'a: 'a, P: x ∈ s, x: iterate op s f, y: op (f x) (iterate op s f)}",
+                    "id": "47",
+                    "prevs": [
+                        "46"
+                    ],
+                    "rule": "substitution",
+                    "th": "⊢ x ∈ s ⟶ (if x ∈ s then iterate op s f else op (f x) (iterate op s f)) = iterate op s f"
+                },
+                {
+                    "args": "",
+                    "id": "48",
+                    "prevs": [
+                        "47",
+                        "14"
+                    ],
+                    "rule": "implies_elim",
+                    "th": "x ∈ s ⊢ (if x ∈ s then iterate op s f else op (f x) (iterate op s f)) = iterate op s f"
+                },
+                {
+                    "args": "",
+                    "id": "49",
+                    "prevs": [
+                        "45",
+                        "48"
+                    ],
+                    "rule": "combination",
+                    "th": "x ∈ s ⊢ iterate op s f = (if x ∈ s then iterate op s f else op (f x) (iterate op s f)) ⟷ iterate op s f = iterate op s f"
+                },
+                {
+                    "args": "",
+                    "id": "50",
+                    "prevs": [
+                        "44",
+                        "49"
+                    ],
+                    "rule": "transitive",
+                    "th": "x ∈ s ⊢ iterate op (insert x s) f = (if x ∈ s then iterate op s f else op (f x) (iterate op s f)) ⟷ iterate op s f = iterate op s f"
+                },
+                {
+                    "args": "",
+                    "id": "51",
+                    "prevs": [
+                        "50"
+                    ],
+                    "rule": "symmetric",
+                    "th": "x ∈ s ⊢ iterate op s f = iterate op s f ⟷ iterate op (insert x s) f = (if x ∈ s then iterate op s f else op (f x) (iterate op s f))"
+                },
+                {
+                    "args": "",
+                    "id": "52",
+                    "prevs": [
+                        "51",
+                        "38"
+                    ],
+                    "rule": "equal_elim",
+                    "th": "x ∈ s ⊢ iterate op (insert x s) f = (if x ∈ s then iterate op s f else op (f x) (iterate op s f))"
+                },
+                {
+                    "args": "x ∈ s",
+                    "id": "53",
+                    "prevs": [
+                        "52"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ x ∈ s ⟶ iterate op (insert x s) f = (if x ∈ s then iterate op s f else op (f x) (iterate op s f))"
+                },
+                {
+                    "args": "classical, {A: f x = neutral op}",
+                    "id": "54",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ f x = neutral op ∨ ¬(f x = neutral op)"
+                },
+                {
+                    "args": "iterate_support, {'a: 'a, 'b: 'b, f: f, op: op, s: insert x s}",
+                    "id": "55",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ iterate op (support op f (insert x s)) f = iterate op (insert x s) f"
+                },
+                {
+                    "args": "",
+                    "id": "56",
+                    "prevs": [
+                        "55"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ iterate op (insert x s) f = iterate op (support op f (insert x s)) f"
+                },
+                {
+                    "args": "support_insert, {'a: 'a, 'b: 'b, f: f, op: op, s: s, x: x}",
+                    "id": "57",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ support op f (insert x s) = (if f x = neutral op then support op f s else insert x (support op f s))"
+                },
+                {
+                    "args": "{'a: 'b set, P: f x = neutral op, x: support op f s, y: insert x (support op f s)}",
+                    "id": "58",
+                    "prevs": [
+                        "46"
+                    ],
+                    "rule": "substitution",
+                    "th": "⊢ f x = neutral op ⟶ (if f x = neutral op then support op f s else insert x (support op f s)) = support op f s"
                 },
                 {
                     "args": "f x = neutral op",
-                    "id": "3.1.0",
+                    "id": "59",
                     "prevs": [],
                     "rule": "assume",
                     "th": "f x = neutral op ⊢ f x = neutral op"
                 },
                 {
                     "args": "",
-                    "id": "3.1.1",
-                    "prevs": [],
-                    "rule": "sorry",
-                    "th": "monoidal op, ¬(x ∈ s), finite (support op f s), f x = neutral op ⊢ (if finite (if f x = neutral op then support op f s else insert x (support op f s)) then itset (λx1. λa. op (f x1) a) (if f x = neutral op then support op f s else insert x (support op f s)) (neutral op) else neutral op) = op (f x) (if finite (support op f s) then itset (λx1. λa. op (f x1) a) (support op f s) (neutral op) else neutral op)"
-                },
-                {
-                    "args": "",
-                    "id": "3.1.2",
+                    "id": "60",
                     "prevs": [
-                        "3.1.0",
-                        "3.1.1"
+                        "58",
+                        "59"
                     ],
-                    "rule": "intros",
-                    "th": "monoidal op, ¬(x ∈ s), finite (support op f s) ⊢ f x = neutral op ⟶ (if finite (if f x = neutral op then support op f s else insert x (support op f s)) then itset (λx1. λa. op (f x1) a) (if f x = neutral op then support op f s else insert x (support op f s)) (neutral op) else neutral op) = op (f x) (if finite (support op f s) then itset (λx1. λa. op (f x1) a) (support op f s) (neutral op) else neutral op)"
+                    "rule": "implies_elim",
+                    "th": "f x = neutral op ⊢ (if f x = neutral op then support op f s else insert x (support op f s)) = support op f s"
                 },
                 {
                     "args": "",
-                    "id": "3.2",
-                    "prevs": [],
-                    "rule": "sorry",
-                    "th": "monoidal op, ¬(x ∈ s), finite (support op f s) ⊢ ¬(f x = neutral op) ⟶ (if finite (if f x = neutral op then support op f s else insert x (support op f s)) then itset (λx1. λa. op (f x1) a) (if f x = neutral op then support op f s else insert x (support op f s)) (neutral op) else neutral op) = op (f x) (if finite (support op f s) then itset (λx1. λa. op (f x1) a) (support op f s) (neutral op) else neutral op)"
+                    "id": "61",
+                    "prevs": [
+                        "57",
+                        "60"
+                    ],
+                    "rule": "transitive",
+                    "th": "f x = neutral op ⊢ support op f (insert x s) = support op f s"
                 },
                 {
-                    "args": "classical_cases",
-                    "id": "3.3",
+                    "args": "",
+                    "id": "62",
                     "prevs": [
-                        "3.1",
-                        "3.2"
+                        "4",
+                        "61"
+                    ],
+                    "rule": "combination",
+                    "th": "f x = neutral op ⊢ iterate op (support op f (insert x s)) = iterate op (support op f s)"
+                },
+                {
+                    "args": "",
+                    "id": "63",
+                    "prevs": [
+                        "62",
+                        "29"
+                    ],
+                    "rule": "combination",
+                    "th": "f x = neutral op ⊢ iterate op (support op f (insert x s)) f = iterate op (support op f s) f"
+                },
+                {
+                    "args": "",
+                    "id": "64",
+                    "prevs": [
+                        "56",
+                        "63"
+                    ],
+                    "rule": "transitive",
+                    "th": "f x = neutral op ⊢ iterate op (insert x s) f = iterate op (support op f s) f"
+                },
+                {
+                    "args": "iterate_support, {'a: 'a, 'b: 'b, f: f, op: op, s: s}",
+                    "id": "65",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ iterate op (support op f s) f = iterate op s f"
+                },
+                {
+                    "args": "",
+                    "id": "66",
+                    "prevs": [
+                        "64",
+                        "65"
+                    ],
+                    "rule": "transitive",
+                    "th": "f x = neutral op ⊢ iterate op (insert x s) f = iterate op s f"
+                },
+                {
+                    "args": "if_not_P",
+                    "id": "67",
+                    "prevs": [],
+                    "rule": "theorem",
+                    "th": ""
+                },
+                {
+                    "args": "{'a: 'a, P: x ∈ s, x: iterate op s f, y: op (f x) (iterate op s f)}",
+                    "id": "68",
+                    "prevs": [
+                        "67"
+                    ],
+                    "rule": "substitution",
+                    "th": "⊢ ¬(x ∈ s) ⟶ (if x ∈ s then iterate op s f else op (f x) (iterate op s f)) = op (f x) (iterate op s f)"
+                },
+                {
+                    "args": "¬(x ∈ s)",
+                    "id": "69",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "¬(x ∈ s) ⊢ ¬(x ∈ s)"
+                },
+                {
+                    "args": "",
+                    "id": "70",
+                    "prevs": [
+                        "68",
+                        "69"
+                    ],
+                    "rule": "implies_elim",
+                    "th": "¬(x ∈ s) ⊢ (if x ∈ s then iterate op s f else op (f x) (iterate op s f)) = op (f x) (iterate op s f)"
+                },
+                {
+                    "args": "",
+                    "id": "71",
+                    "prevs": [
+                        "3",
+                        "59"
+                    ],
+                    "rule": "combination",
+                    "th": "f x = neutral op ⊢ op (f x) = op (neutral op)"
+                },
+                {
+                    "args": "",
+                    "id": "72",
+                    "prevs": [
+                        "71",
+                        "38"
+                    ],
+                    "rule": "combination",
+                    "th": "f x = neutral op ⊢ op (f x) (iterate op s f) = op (neutral op) (iterate op s f)"
+                },
+                {
+                    "args": "",
+                    "id": "73",
+                    "prevs": [
+                        "70",
+                        "72"
+                    ],
+                    "rule": "transitive",
+                    "th": "¬(x ∈ s), f x = neutral op ⊢ (if x ∈ s then iterate op s f else op (f x) (iterate op s f)) = op (neutral op) (iterate op s f)"
+                },
+                {
+                    "args": "monoidal op",
+                    "id": "74",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "monoidal op ⊢ monoidal op"
+                },
+                {
+                    "args": "monoidal_ac",
+                    "id": "75",
+                    "prevs": [
+                        "74"
                     ],
                     "rule": "apply_theorem",
-                    "th": "monoidal op, ¬(x ∈ s), finite (support op f s) ⊢ (if finite (if f x = neutral op then support op f s else insert x (support op f s)) then itset (λx1. λa. op (f x1) a) (if f x = neutral op then support op f s else insert x (support op f s)) (neutral op) else neutral op) = op (f x) (if finite (support op f s) then itset (λx1. λa. op (f x1) a) (support op f s) (neutral op) else neutral op)"
+                    "th": "monoidal op ⊢ (∀a. op (neutral op) a = a) ∧ (∀a. op a (neutral op) = a) ∧ (∀a. ∀b. op a b = op b a) ∧ (∀a. ∀b. ∀c. op (op a b) c = op a (op b c)) ∧ (∀a. ∀b. ∀c. op a (op b c) = op b (op a c))"
                 },
                 {
-                    "args": "support_insert, (if finite (support op f (insert x s)) then itset (λx1. λa. op (f x1) a) (support op f (insert x s)) (neutral op) else neutral op) = op (f x) (if finite (support op f s) then itset (λx1. λa. op (f x1) a) (support op f s) (neutral op) else neutral op)",
-                    "id": "3.4",
+                    "args": "conjD1",
+                    "id": "76",
                     "prevs": [
-                        "3.3"
+                        "75"
                     ],
-                    "rule": "rewrite_goal",
-                    "th": "monoidal op, ¬(x ∈ s), finite (support op f s) ⊢ (if finite (support op f (insert x s)) then itset (λx1. λa. op (f x1) a) (support op f (insert x s)) (neutral op) else neutral op) = op (f x) (if finite (support op f s) then itset (λx1. λa. op (f x1) a) (support op f s) (neutral op) else neutral op)"
+                    "rule": "apply_theorem",
+                    "th": "monoidal op ⊢ ∀a. op (neutral op) a = a"
                 },
                 {
-                    "args": "iterate_def, iterate op (insert x s) f = op (f x) (iterate op s f)",
-                    "id": "3.5",
+                    "args": "iterate op s f",
+                    "id": "77",
                     "prevs": [
-                        "3.4"
+                        "76"
                     ],
-                    "rule": "rewrite_goal",
-                    "th": "monoidal op, ¬(x ∈ s), finite (support op f s) ⊢ iterate op (insert x s) f = op (f x) (iterate op s f)"
-                },
-                {
-                    "args": "if_not_P, iterate op (insert x s) f = (if x ∈ s then iterate op s f else op (f x) (iterate op s f))",
-                    "id": "3.6",
-                    "prevs": [
-                        "3.5",
-                        "3.0"
-                    ],
-                    "rule": "rewrite_goal",
-                    "th": "monoidal op, ¬(x ∈ s), finite (support op f s) ⊢ iterate op (insert x s) f = (if x ∈ s then iterate op s f else op (f x) (iterate op s f))"
+                    "rule": "forall_elim",
+                    "th": "monoidal op ⊢ op (neutral op) (iterate op s f) = iterate op s f"
                 },
                 {
                     "args": "",
-                    "id": "3.7",
+                    "id": "78",
                     "prevs": [
-                        "3.0",
-                        "3.6"
+                        "73",
+                        "77"
                     ],
-                    "rule": "intros",
+                    "rule": "transitive",
+                    "th": "¬(x ∈ s), f x = neutral op, monoidal op ⊢ (if x ∈ s then iterate op s f else op (f x) (iterate op s f)) = iterate op s f"
+                },
+                {
+                    "args": "",
+                    "id": "79",
+                    "prevs": [
+                        "78"
+                    ],
+                    "rule": "symmetric",
+                    "th": "¬(x ∈ s), f x = neutral op, monoidal op ⊢ iterate op s f = (if x ∈ s then iterate op s f else op (f x) (iterate op s f))"
+                },
+                {
+                    "args": "",
+                    "id": "80",
+                    "prevs": [
+                        "66",
+                        "79"
+                    ],
+                    "rule": "transitive",
+                    "th": "f x = neutral op, ¬(x ∈ s), monoidal op ⊢ iterate op (insert x s) f = (if x ∈ s then iterate op s f else op (f x) (iterate op s f))"
+                },
+                {
+                    "args": "f x = neutral op",
+                    "id": "81",
+                    "prevs": [
+                        "80"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(x ∈ s), monoidal op ⊢ f x = neutral op ⟶ iterate op (insert x s) f = (if x ∈ s then iterate op s f else op (f x) (iterate op s f))"
+                },
+                {
+                    "args": "iterate_def, {'a: 'a, 'b: 'b, f: f, op: op, s: insert x s}",
+                    "id": "82",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ iterate op (insert x s) f = (if finite (support op f (insert x s)) then itset (λx1. λa. op (f x1) a) (support op f (insert x s)) (neutral op) else neutral op)"
+                },
+                {
+                    "args": "(finite::'b set ⇒ bool)",
+                    "id": "83",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ (finite::'b set ⇒ bool) = finite"
+                },
+                {
+                    "args": "{'a: 'b set, P: f x = neutral op, x: support op f s, y: insert x (support op f s)}",
+                    "id": "84",
+                    "prevs": [
+                        "67"
+                    ],
+                    "rule": "substitution",
+                    "th": "⊢ ¬(f x = neutral op) ⟶ (if f x = neutral op then support op f s else insert x (support op f s)) = insert x (support op f s)"
+                },
+                {
+                    "args": "¬(f x = neutral op)",
+                    "id": "85",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "¬(f x = neutral op) ⊢ ¬(f x = neutral op)"
+                },
+                {
+                    "args": "",
+                    "id": "86",
+                    "prevs": [
+                        "84",
+                        "85"
+                    ],
+                    "rule": "implies_elim",
+                    "th": "¬(f x = neutral op) ⊢ (if f x = neutral op then support op f s else insert x (support op f s)) = insert x (support op f s)"
+                },
+                {
+                    "args": "",
+                    "id": "87",
+                    "prevs": [
+                        "57",
+                        "86"
+                    ],
+                    "rule": "transitive",
+                    "th": "¬(f x = neutral op) ⊢ support op f (insert x s) = insert x (support op f s)"
+                },
+                {
+                    "args": "",
+                    "id": "88",
+                    "prevs": [
+                        "83",
+                        "87"
+                    ],
+                    "rule": "combination",
+                    "th": "¬(f x = neutral op) ⊢ finite (support op f (insert x s)) ⟷ finite (insert x (support op f s))"
+                },
+                {
+                    "args": "",
+                    "id": "89",
+                    "prevs": [
+                        "32",
+                        "88"
+                    ],
+                    "rule": "combination",
+                    "th": "¬(f x = neutral op) ⊢ (IF::bool ⇒ 'a ⇒ 'a ⇒ 'a) (finite (support op f (insert x s))) = IF (finite (insert x (support op f s)))"
+                },
+                {
+                    "args": "(itset::('b ⇒ 'a ⇒ 'a) ⇒ 'b set ⇒ 'a ⇒ 'a)",
+                    "id": "90",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ (itset::('b ⇒ 'a ⇒ 'a) ⇒ 'b set ⇒ 'a ⇒ 'a) = itset"
+                },
+                {
+                    "args": "λx. λa. op (f x) a",
+                    "id": "91",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ (λx. λa. op (f x) a) = (λx. λa. op (f x) a)"
+                },
+                {
+                    "args": "",
+                    "id": "92",
+                    "prevs": [
+                        "90",
+                        "91"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ itset (λx. λa. op (f x) a) = itset (λx. λa. op (f x) a)"
+                },
+                {
+                    "args": "",
+                    "id": "93",
+                    "prevs": [
+                        "92",
+                        "87"
+                    ],
+                    "rule": "combination",
+                    "th": "¬(f x = neutral op) ⊢ itset (λx1. λa. op (f x1) a) (support op f (insert x s)) = itset (λx1. λa. op (f x1) a) (insert x (support op f s))"
+                },
+                {
+                    "args": "(neutral::('a ⇒ 'a ⇒ 'a) ⇒ 'a)",
+                    "id": "94",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ (neutral::('a ⇒ 'a ⇒ 'a) ⇒ 'a) = neutral"
+                },
+                {
+                    "args": "",
+                    "id": "95",
+                    "prevs": [
+                        "94",
+                        "3"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ neutral op = neutral op"
+                },
+                {
+                    "args": "",
+                    "id": "96",
+                    "prevs": [
+                        "93",
+                        "95"
+                    ],
+                    "rule": "combination",
+                    "th": "¬(f x = neutral op) ⊢ itset (λx1. λa. op (f x1) a) (support op f (insert x s)) (neutral op) = itset (λx1. λa. op (f x1) a) (insert x (support op f s)) (neutral op)"
+                },
+                {
+                    "args": "",
+                    "id": "97",
+                    "prevs": [
+                        "89",
+                        "96"
+                    ],
+                    "rule": "combination",
+                    "th": "¬(f x = neutral op) ⊢ IF (finite (support op f (insert x s))) (itset (λx1. λa. op (f x1) a) (support op f (insert x s)) (neutral op)) = IF (finite (insert x (support op f s))) (itset (λx1. λa. op (f x1) a) (insert x (support op f s)) (neutral op))"
+                },
+                {
+                    "args": "",
+                    "id": "98",
+                    "prevs": [
+                        "97",
+                        "95"
+                    ],
+                    "rule": "combination",
+                    "th": "¬(f x = neutral op) ⊢ (if finite (support op f (insert x s)) then itset (λx1. λa. op (f x1) a) (support op f (insert x s)) (neutral op) else neutral op) = (if finite (insert x (support op f s)) then itset (λx1. λa. op (f x1) a) (insert x (support op f s)) (neutral op) else neutral op)"
+                },
+                {
+                    "args": "",
+                    "id": "99",
+                    "prevs": [
+                        "82",
+                        "98"
+                    ],
+                    "rule": "transitive",
+                    "th": "¬(f x = neutral op) ⊢ iterate op (insert x s) f = (if finite (insert x (support op f s)) then itset (λx1. λa. op (f x1) a) (insert x (support op f s)) (neutral op) else neutral op)"
+                },
+                {
+                    "args": "{'a: 'a, P: finite (insert x (support op f s)), x: itset (λx1. λa. op (f x1) a) (insert x (support op f s)) (neutral op), y: neutral op}",
+                    "id": "100",
+                    "prevs": [
+                        "46"
+                    ],
+                    "rule": "substitution",
+                    "th": "⊢ finite (insert x (support op f s)) ⟶ (if finite (insert x (support op f s)) then itset (λx1. λa. op (f x1) a) (insert x (support op f s)) (neutral op) else neutral op) = itset (λx1. λa. op (f x1) a) (insert x (support op f s)) (neutral op)"
+                },
+                {
+                    "args": "finite (support op f s)",
+                    "id": "101",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "finite (support op f s) ⊢ finite (support op f s)"
+                },
+                {
+                    "args": "finite_insert, {'a: 'b, A: support op f s, x: x}",
+                    "id": "102",
+                    "prevs": [
+                        "101"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "finite (support op f s) ⊢ finite (insert x (support op f s))"
+                },
+                {
+                    "args": "",
+                    "id": "103",
+                    "prevs": [
+                        "100",
+                        "102"
+                    ],
+                    "rule": "implies_elim",
+                    "th": "finite (support op f s) ⊢ (if finite (insert x (support op f s)) then itset (λx1. λa. op (f x1) a) (insert x (support op f s)) (neutral op) else neutral op) = itset (λx1. λa. op (f x1) a) (insert x (support op f s)) (neutral op)"
+                },
+                {
+                    "args": "",
+                    "id": "104",
+                    "prevs": [
+                        "99",
+                        "103"
+                    ],
+                    "rule": "transitive",
+                    "th": "¬(f x = neutral op), finite (support op f s) ⊢ iterate op (insert x s) f = itset (λx1. λa. op (f x1) a) (insert x (support op f s)) (neutral op)"
+                },
+                {
+                    "args": "(λx. λa. op (f x) a) a1",
+                    "id": "105",
+                    "prevs": [],
+                    "rule": "beta_conv",
+                    "th": "⊢ (λx. λa. op (f x) a) a1 = (λa. op (f a1) a)"
+                },
+                {
+                    "args": "(λx. λa. op (f x) a) b1",
+                    "id": "106",
+                    "prevs": [],
+                    "rule": "beta_conv",
+                    "th": "⊢ (λx. λa. op (f x) a) b1 = (λa. op (f b1) a)"
+                },
+                {
+                    "args": "(c1::'a)",
+                    "id": "107",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ (c1::'a) = c1"
+                },
+                {
+                    "args": "",
+                    "id": "108",
+                    "prevs": [
+                        "106",
+                        "107"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ (λx. λa. op (f x) a) b1 c1 = (λa. op (f b1) a) c1"
+                },
+                {
+                    "args": "(λa. op (f b1) a) c1",
+                    "id": "109",
+                    "prevs": [],
+                    "rule": "beta_conv",
+                    "th": "⊢ (λa. op (f b1) a) c1 = op (f b1) c1"
+                },
+                {
+                    "args": "",
+                    "id": "110",
+                    "prevs": [
+                        "108",
+                        "109"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ (λx. λa. op (f x) a) b1 c1 = op (f b1) c1"
+                },
+                {
+                    "args": "",
+                    "id": "111",
+                    "prevs": [
+                        "105",
+                        "110"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ (λx. λa. op (f x) a) a1 ((λx. λa. op (f x) a) b1 c1) = (λa. op (f a1) a) (op (f b1) c1)"
+                },
+                {
+                    "args": "(λa. op (f a1) a) (op (f b1) c1)",
+                    "id": "112",
+                    "prevs": [],
+                    "rule": "beta_conv",
+                    "th": "⊢ (λa. op (f a1) a) (op (f b1) c1) = op (f a1) (op (f b1) c1)"
+                },
+                {
+                    "args": "",
+                    "id": "113",
+                    "prevs": [
+                        "111",
+                        "112"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ (λx. λa. op (f x) a) a1 ((λx. λa. op (f x) a) b1 c1) = op (f a1) (op (f b1) c1)"
+                },
+                {
+                    "args": "conjD2",
+                    "id": "114",
+                    "prevs": [
+                        "75"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "monoidal op ⊢ (∀a. op a (neutral op) = a) ∧ (∀a. ∀b. op a b = op b a) ∧ (∀a. ∀b. ∀c. op (op a b) c = op a (op b c)) ∧ (∀a. ∀b. ∀c. op a (op b c) = op b (op a c))"
+                },
+                {
+                    "args": "conjD2",
+                    "id": "115",
+                    "prevs": [
+                        "114"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "monoidal op ⊢ (∀a. ∀b. op a b = op b a) ∧ (∀a. ∀b. ∀c. op (op a b) c = op a (op b c)) ∧ (∀a. ∀b. ∀c. op a (op b c) = op b (op a c))"
+                },
+                {
+                    "args": "conjD2",
+                    "id": "116",
+                    "prevs": [
+                        "115"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "monoidal op ⊢ (∀a. ∀b. ∀c. op (op a b) c = op a (op b c)) ∧ (∀a. ∀b. ∀c. op a (op b c) = op b (op a c))"
+                },
+                {
+                    "args": "conjD2",
+                    "id": "117",
+                    "prevs": [
+                        "116"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "monoidal op ⊢ ∀a. ∀b. ∀c. op a (op b c) = op b (op a c)"
+                },
+                {
+                    "args": "f a1",
+                    "id": "118",
+                    "prevs": [
+                        "117"
+                    ],
+                    "rule": "forall_elim",
+                    "th": "monoidal op ⊢ ∀b. ∀c. op (f a1) (op b c) = op b (op (f a1) c)"
+                },
+                {
+                    "args": "f b1",
+                    "id": "119",
+                    "prevs": [
+                        "118"
+                    ],
+                    "rule": "forall_elim",
+                    "th": "monoidal op ⊢ ∀c. op (f a1) (op (f b1) c) = op (f b1) (op (f a1) c)"
+                },
+                {
+                    "args": "(c1::'a)",
+                    "id": "120",
+                    "prevs": [
+                        "119"
+                    ],
+                    "rule": "forall_elim",
+                    "th": "monoidal op ⊢ op (f a1) (op (f b1) c1) = op (f b1) (op (f a1) c1)"
+                },
+                {
+                    "args": "",
+                    "id": "121",
+                    "prevs": [
+                        "113",
+                        "120"
+                    ],
+                    "rule": "transitive",
+                    "th": "monoidal op ⊢ (λx. λa. op (f x) a) a1 ((λx. λa. op (f x) a) b1 c1) = op (f b1) (op (f a1) c1)"
+                },
+                {
+                    "args": "",
+                    "id": "122",
+                    "prevs": [
+                        "105",
+                        "107"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ (λx. λa. op (f x) a) a1 c1 = (λa. op (f a1) a) c1"
+                },
+                {
+                    "args": "(λa. op (f a1) a) c1",
+                    "id": "123",
+                    "prevs": [],
+                    "rule": "beta_conv",
+                    "th": "⊢ (λa. op (f a1) a) c1 = op (f a1) c1"
+                },
+                {
+                    "args": "",
+                    "id": "124",
+                    "prevs": [
+                        "122",
+                        "123"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ (λx. λa. op (f x) a) a1 c1 = op (f a1) c1"
+                },
+                {
+                    "args": "",
+                    "id": "125",
+                    "prevs": [
+                        "106",
+                        "124"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ (λx. λa. op (f x) a) b1 ((λx. λa. op (f x) a) a1 c1) = (λa. op (f b1) a) (op (f a1) c1)"
+                },
+                {
+                    "args": "(λa. op (f b1) a) (op (f a1) c1)",
+                    "id": "126",
+                    "prevs": [],
+                    "rule": "beta_conv",
+                    "th": "⊢ (λa. op (f b1) a) (op (f a1) c1) = op (f b1) (op (f a1) c1)"
+                },
+                {
+                    "args": "",
+                    "id": "127",
+                    "prevs": [
+                        "125",
+                        "126"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ (λx. λa. op (f x) a) b1 ((λx. λa. op (f x) a) a1 c1) = op (f b1) (op (f a1) c1)"
+                },
+                {
+                    "args": "",
+                    "id": "128",
+                    "prevs": [
+                        "127"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ op (f b1) (op (f a1) c1) = (λx. λa. op (f x) a) b1 ((λx. λa. op (f x) a) a1 c1)"
+                },
+                {
+                    "args": "",
+                    "id": "129",
+                    "prevs": [
+                        "121",
+                        "128"
+                    ],
+                    "rule": "transitive",
+                    "th": "monoidal op ⊢ (λx. λa. op (f x) a) a1 ((λx. λa. op (f x) a) b1 c1) = (λx. λa. op (f x) a) b1 ((λx. λa. op (f x) a) a1 c1)"
+                },
+                {
+                    "args": "¬((a1::'b) = b1)",
+                    "id": "130",
+                    "prevs": [
+                        "129"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "monoidal op ⊢ ¬(a1 = b1) ⟶ (λx. λa. op (f x) a) a1 ((λx. λa. op (f x) a) b1 c1) = (λx. λa. op (f x) a) b1 ((λx. λa. op (f x) a) a1 c1)"
+                },
+                {
+                    "args": "(c1::'a)",
+                    "id": "131",
+                    "prevs": [
+                        "130"
+                    ],
+                    "rule": "forall_intr",
+                    "th": "monoidal op ⊢ ∀c1. ¬(a1 = b1) ⟶ (λx. λa. op (f x) a) a1 ((λx. λa. op (f x) a) b1 c1) = (λx. λa. op (f x) a) b1 ((λx. λa. op (f x) a) a1 c1)"
+                },
+                {
+                    "args": "(b1::'b)",
+                    "id": "132",
+                    "prevs": [
+                        "131"
+                    ],
+                    "rule": "forall_intr",
+                    "th": "monoidal op ⊢ ∀b1. ∀c1. ¬(a1 = b1) ⟶ (λx. λa. op (f x) a) a1 ((λx. λa. op (f x) a) b1 c1) = (λx. λa. op (f x) a) b1 ((λx. λa. op (f x) a) a1 c1)"
+                },
+                {
+                    "args": "(a1::'b)",
+                    "id": "133",
+                    "prevs": [
+                        "132"
+                    ],
+                    "rule": "forall_intr",
+                    "th": "monoidal op ⊢ ∀a1. ∀b1. ∀c1. ¬(a1 = b1) ⟶ (λx. λa. op (f x) a) a1 ((λx. λa. op (f x) a) b1 c1) = (λx. λa. op (f x) a) b1 ((λx. λa. op (f x) a) a1 c1)"
+                },
+                {
+                    "args": "finite_recursion, {'a: 'b, 'b: 'a, b: neutral op, f: λx. λa. op (f x) a}",
+                    "id": "134",
+                    "prevs": [
+                        "133"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "monoidal op ⊢ itset (λx. λa. op (f x) a) ∅ (neutral op) = neutral op ∧ (∀a1. ∀c1. finite c1 ⟶ itset (λx. λa. op (f x) a) (insert a1 c1) (neutral op) = (if a1 ∈ c1 then itset (λx. λa. op (f x) a) c1 (neutral op) else op (f a1) (itset (λx. λa. op (f x) a) c1 (neutral op))))"
+                },
+                {
+                    "args": "conjD2",
+                    "id": "135",
+                    "prevs": [
+                        "134"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "monoidal op ⊢ ∀a1. ∀c1. finite c1 ⟶ itset (λx. λa. op (f x) a) (insert a1 c1) (neutral op) = (if a1 ∈ c1 then itset (λx. λa. op (f x) a) c1 (neutral op) else op (f a1) (itset (λx. λa. op (f x) a) c1 (neutral op)))"
+                },
+                {
+                    "args": "x",
+                    "id": "136",
+                    "prevs": [
+                        "135"
+                    ],
+                    "rule": "forall_elim",
+                    "th": "monoidal op ⊢ ∀c1. finite c1 ⟶ itset (λx1. λa. op (f x1) a) (insert x c1) (neutral op) = (if x ∈ c1 then itset (λx1. λa. op (f x1) a) c1 (neutral op) else op (f x) (itset (λx1. λa. op (f x1) a) c1 (neutral op)))"
+                },
+                {
+                    "args": "support op f s",
+                    "id": "137",
+                    "prevs": [
+                        "136"
+                    ],
+                    "rule": "forall_elim",
+                    "th": "monoidal op ⊢ finite (support op f s) ⟶ itset (λx1. λa. op (f x1) a) (insert x (support op f s)) (neutral op) = (if x ∈ support op f s then itset (λx1. λa. op (f x1) a) (support op f s) (neutral op) else op (f x) (itset (λx1. λa. op (f x1) a) (support op f s) (neutral op)))"
+                },
+                {
+                    "args": "",
+                    "id": "138",
+                    "prevs": [
+                        "137",
+                        "101"
+                    ],
+                    "rule": "implies_elim",
+                    "th": "monoidal op, finite (support op f s) ⊢ itset (λx1. λa. op (f x1) a) (insert x (support op f s)) (neutral op) = (if x ∈ support op f s then itset (λx1. λa. op (f x1) a) (support op f s) (neutral op) else op (f x) (itset (λx1. λa. op (f x1) a) (support op f s) (neutral op)))"
+                },
+                {
+                    "args": "{'a: 'a, P: x ∈ support op f s, x: itset (λx. λa. op (f x) a) (support op f s) (neutral op), y: op (f x) (itset (λx1. λa. op (f x1) a) (support op f s) (neutral op))}",
+                    "id": "139",
+                    "prevs": [
+                        "67"
+                    ],
+                    "rule": "substitution",
+                    "th": "⊢ ¬(x ∈ support op f s) ⟶ (if x ∈ support op f s then itset (λx1. λa. op (f x1) a) (support op f s) (neutral op) else op (f x) (itset (λx1. λa. op (f x1) a) (support op f s) (neutral op))) = op (f x) (itset (λx1. λa. op (f x1) a) (support op f s) (neutral op))"
+                },
+                {
+                    "args": "in_support",
+                    "id": "140",
+                    "prevs": [],
+                    "rule": "theorem",
+                    "th": ""
+                },
+                {
+                    "args": "{'a: 'a, 'b: 'b, f: f, op: op, s: s, x: x}",
+                    "id": "141",
+                    "prevs": [
+                        "140"
+                    ],
+                    "rule": "substitution",
+                    "th": "⊢ x ∈ support op f s ⟷ x ∈ s ∧ ¬(f x = neutral op)"
+                },
+                {
+                    "args": "x ∈ support op f s",
+                    "id": "142",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "x ∈ support op f s ⊢ x ∈ support op f s"
+                },
+                {
+                    "args": "",
+                    "id": "143",
+                    "prevs": [
+                        "141",
+                        "142"
+                    ],
+                    "rule": "equal_elim",
+                    "th": "x ∈ support op f s ⊢ x ∈ s ∧ ¬(f x = neutral op)"
+                },
+                {
+                    "args": "conjD1",
+                    "id": "144",
+                    "prevs": [
+                        "143"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "x ∈ support op f s ⊢ x ∈ s"
+                },
+                {
+                    "args": "negE",
+                    "id": "145",
+                    "prevs": [
+                        "69",
+                        "144"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬(x ∈ s), x ∈ support op f s ⊢ false"
+                },
+                {
+                    "args": "x ∈ support op f s",
+                    "id": "146",
+                    "prevs": [
+                        "145"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(x ∈ s) ⊢ x ∈ support op f s ⟶ false"
+                },
+                {
+                    "args": "negI",
+                    "id": "147",
+                    "prevs": [
+                        "146"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬(x ∈ s) ⊢ ¬(x ∈ support op f s)"
+                },
+                {
+                    "args": "",
+                    "id": "148",
+                    "prevs": [
+                        "139",
+                        "147"
+                    ],
+                    "rule": "implies_elim",
+                    "th": "¬(x ∈ s) ⊢ (if x ∈ support op f s then itset (λx1. λa. op (f x1) a) (support op f s) (neutral op) else op (f x) (itset (λx1. λa. op (f x1) a) (support op f s) (neutral op))) = op (f x) (itset (λx1. λa. op (f x1) a) (support op f s) (neutral op))"
+                },
+                {
+                    "args": "",
+                    "id": "149",
+                    "prevs": [
+                        "138",
+                        "148"
+                    ],
+                    "rule": "transitive",
+                    "th": "monoidal op, finite (support op f s), ¬(x ∈ s) ⊢ itset (λx1. λa. op (f x1) a) (insert x (support op f s)) (neutral op) = op (f x) (itset (λx1. λa. op (f x1) a) (support op f s) (neutral op))"
+                },
+                {
+                    "args": "",
+                    "id": "150",
+                    "prevs": [
+                        "104",
+                        "149"
+                    ],
+                    "rule": "transitive",
+                    "th": "¬(f x = neutral op), finite (support op f s), monoidal op, ¬(x ∈ s) ⊢ iterate op (insert x s) f = op (f x) (itset (λx1. λa. op (f x1) a) (support op f s) (neutral op))"
+                },
+                {
+                    "args": "iterate_def, {'a: 'a, 'b: 'b, f: f, op: op, s: s}",
+                    "id": "151",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ iterate op s f = (if finite (support op f s) then itset (λx. λa. op (f x) a) (support op f s) (neutral op) else neutral op)"
+                },
+                {
+                    "args": "{'a: 'a, P: finite (support op f s), x: itset (λx. λa. op (f x) a) (support op f s) (neutral op), y: neutral op}",
+                    "id": "152",
+                    "prevs": [
+                        "46"
+                    ],
+                    "rule": "substitution",
+                    "th": "⊢ finite (support op f s) ⟶ (if finite (support op f s) then itset (λx. λa. op (f x) a) (support op f s) (neutral op) else neutral op) = itset (λx. λa. op (f x) a) (support op f s) (neutral op)"
+                },
+                {
+                    "args": "",
+                    "id": "153",
+                    "prevs": [
+                        "152",
+                        "101"
+                    ],
+                    "rule": "implies_elim",
+                    "th": "finite (support op f s) ⊢ (if finite (support op f s) then itset (λx. λa. op (f x) a) (support op f s) (neutral op) else neutral op) = itset (λx. λa. op (f x) a) (support op f s) (neutral op)"
+                },
+                {
+                    "args": "",
+                    "id": "154",
+                    "prevs": [
+                        "151",
+                        "153"
+                    ],
+                    "rule": "transitive",
+                    "th": "finite (support op f s) ⊢ iterate op s f = itset (λx. λa. op (f x) a) (support op f s) (neutral op)"
+                },
+                {
+                    "args": "",
+                    "id": "155",
+                    "prevs": [
+                        "41",
+                        "154"
+                    ],
+                    "rule": "combination",
+                    "th": "finite (support op f s) ⊢ op (f x) (iterate op s f) = op (f x) (itset (λx1. λa. op (f x1) a) (support op f s) (neutral op))"
+                },
+                {
+                    "args": "",
+                    "id": "156",
+                    "prevs": [
+                        "70",
+                        "155"
+                    ],
+                    "rule": "transitive",
+                    "th": "¬(x ∈ s), finite (support op f s) ⊢ (if x ∈ s then iterate op s f else op (f x) (iterate op s f)) = op (f x) (itset (λx1. λa. op (f x1) a) (support op f s) (neutral op))"
+                },
+                {
+                    "args": "",
+                    "id": "157",
+                    "prevs": [
+                        "156"
+                    ],
+                    "rule": "symmetric",
+                    "th": "¬(x ∈ s), finite (support op f s) ⊢ op (f x) (itset (λx1. λa. op (f x1) a) (support op f s) (neutral op)) = (if x ∈ s then iterate op s f else op (f x) (iterate op s f))"
+                },
+                {
+                    "args": "",
+                    "id": "158",
+                    "prevs": [
+                        "150",
+                        "157"
+                    ],
+                    "rule": "transitive",
+                    "th": "¬(f x = neutral op), finite (support op f s), monoidal op, ¬(x ∈ s) ⊢ iterate op (insert x s) f = (if x ∈ s then iterate op s f else op (f x) (iterate op s f))"
+                },
+                {
+                    "args": "¬(f x = neutral op)",
+                    "id": "159",
+                    "prevs": [
+                        "158"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "finite (support op f s), monoidal op, ¬(x ∈ s) ⊢ ¬(f x = neutral op) ⟶ iterate op (insert x s) f = (if x ∈ s then iterate op s f else op (f x) (iterate op s f))"
+                },
+                {
+                    "args": "disjE, {A: f x = neutral op, B: ¬(f x = neutral op), C: iterate op (insert x s) f = (if x ∈ s then iterate op s f else op (f x) (iterate op s f))}",
+                    "id": "160",
+                    "prevs": [
+                        "54",
+                        "81",
+                        "159"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(x ∈ s), monoidal op, finite (support op f s) ⊢ iterate op (insert x s) f = (if x ∈ s then iterate op s f else op (f x) (iterate op s f))"
+                },
+                {
+                    "args": "¬(x ∈ s)",
+                    "id": "161",
+                    "prevs": [
+                        "160"
+                    ],
+                    "rule": "implies_intr",
                     "th": "monoidal op, finite (support op f s) ⊢ ¬(x ∈ s) ⟶ iterate op (insert x s) f = (if x ∈ s then iterate op s f else op (f x) (iterate op s f))"
                 },
                 {
-                    "args": "classical_cases",
-                    "id": "4",
+                    "args": "disjE, {A: x ∈ s, B: ¬(x ∈ s), C: iterate op (insert x s) f = (if x ∈ s then iterate op s f else op (f x) (iterate op s f))}",
+                    "id": "162",
                     "prevs": [
-                        "2",
-                        "3"
+                        "0",
+                        "53",
+                        "161"
                     ],
-                    "rule": "apply_theorem",
+                    "rule": "apply_theorem_for",
                     "th": "monoidal op, finite (support op f s) ⊢ iterate op (insert x s) f = (if x ∈ s then iterate op s f else op (f x) (iterate op s f))"
                 },
                 {
-                    "args": "",
-                    "id": "5",
+                    "args": "finite (support op f s)",
+                    "id": "163",
                     "prevs": [
-                        "0",
-                        "1",
-                        "4"
+                        "162"
                     ],
-                    "rule": "intros",
+                    "rule": "implies_intr",
+                    "th": "monoidal op ⊢ finite (support op f s) ⟶ iterate op (insert x s) f = (if x ∈ s then iterate op s f else op (f x) (iterate op s f))"
+                },
+                {
+                    "args": "monoidal op",
+                    "id": "164",
+                    "prevs": [
+                        "163"
+                    ],
+                    "rule": "implies_intr",
                     "th": "⊢ monoidal op ⟶ finite (support op f s) ⟶ iterate op (insert x s) f = (if x ∈ s then iterate op s f else op (f x) (iterate op s f))"
                 }
             ],
@@ -10581,125 +11725,6 @@
                 "⟶ finite (support op f s) ",
                 "   ⟶ iterate op (insert x s) f = ",
                 "      (if x ∈ s then iterate op s f else op (f x) (iterate op s f))"
-            ],
-            "steps": [
-                {
-                    "case": "x ∈ s",
-                    "goal_id": "2",
-                    "method_name": "cases"
-                },
-                {
-                    "goal_id": "2",
-                    "method_name": "introduction"
-                },
-                {
-                    "fact_ids": [
-                        "2.0"
-                    ],
-                    "goal_id": "2.1",
-                    "method_name": "rewrite_goal",
-                    "sym": "false",
-                    "theorem": "if_P"
-                },
-                {
-                    "goal": "(insert x s) = s",
-                    "goal_id": "2.1",
-                    "method_name": "cut"
-                },
-                {
-                    "goal_id": "2.1",
-                    "method_name": "apply_backward_step",
-                    "theorem": "member_ext"
-                },
-                {
-                    "goal_id": "2.1",
-                    "method_name": "rewrite_goal",
-                    "sym": "false",
-                    "theorem": "member_insert"
-                },
-                {
-                    "goal_id": "2.1",
-                    "method_name": "introduction",
-                    "names": "x1"
-                },
-                {
-                    "goal_id": "2.1.1",
-                    "method_name": "apply_backward_step",
-                    "theorem": "iffI"
-                },
-                {
-                    "goal_id": "2.1.1",
-                    "method_name": "introduction"
-                },
-                {
-                    "fact_ids": [
-                        "2.1.1.0"
-                    ],
-                    "goal_id": "2.1.1.1",
-                    "method_name": "apply_backward_step",
-                    "theorem": "disjE"
-                },
-                {
-                    "goal_id": "2.1.1.1",
-                    "method_name": "introduction"
-                },
-                {
-                    "fact_ids": [
-                        "2.1.1.1.0"
-                    ],
-                    "goal_id": "2.1.1.1.1",
-                    "method_name": "rewrite_goal_with_prev"
-                },
-                {
-                    "goal_id": "2.1.2",
-                    "method_name": "introduction"
-                },
-                {
-                    "goal_id": "2.1.2.1",
-                    "method_name": "apply_backward_step",
-                    "theorem": "disjI2"
-                },
-                {
-                    "fact_ids": [
-                        "2.3"
-                    ],
-                    "goal_id": "2.4",
-                    "method_name": "rewrite_goal_with_prev"
-                },
-                {
-                    "goal_id": "3",
-                    "method_name": "introduction"
-                },
-                {
-                    "fact_ids": [
-                        "3.0"
-                    ],
-                    "goal_id": "3.1",
-                    "method_name": "rewrite_goal",
-                    "sym": "false",
-                    "theorem": "if_not_P"
-                },
-                {
-                    "goal_id": "3.1",
-                    "method_name": "rewrite_goal",
-                    "sym": "false",
-                    "theorem": "iterate_def"
-                },
-                {
-                    "goal_id": "3.1",
-                    "method_name": "rewrite_goal",
-                    "sym": "false",
-                    "theorem": "support_insert"
-                },
-                {
-                    "case": "f x = neutral op",
-                    "goal_id": "3.1",
-                    "method_name": "cases"
-                },
-                {
-                    "goal_id": "3.1",
-                    "method_name": "introduction"
-                }
             ],
             "ty": "thm",
             "vars": {
@@ -12446,431 +13471,699 @@
             "num_gaps": 0,
             "proof": [
                 {
-                    "args": "monoidal op",
+                    "args": "classical, {A: finite (support op f s)}",
                     "id": "0",
                     "prevs": [],
-                    "rule": "assume",
-                    "th": "monoidal op ⊢ monoidal op"
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ finite (support op f s) ∨ ¬(finite (support op f s))"
                 },
                 {
-                    "args": "P (neutral op)",
+                    "args": "P",
                     "id": "1",
                     "prevs": [],
-                    "rule": "assume",
-                    "th": "P (neutral op) ⊢ P (neutral op)"
+                    "rule": "reflexive",
+                    "th": "⊢ P = P"
                 },
                 {
-                    "args": "∀x. ∀y. P x ⟶ P y ⟶ P (op x y)",
+                    "args": "iterate_support, {'a: 'a, 'b: 'b, f: f, op: op, s: s}",
                     "id": "2",
                     "prevs": [],
-                    "rule": "assume",
-                    "th": "∀x. ∀y. P x ⟶ P y ⟶ P (op x y) ⊢ ∀x. ∀y. P x ⟶ P y ⟶ P (op x y)"
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ iterate op (support op f s) f = iterate op s f"
                 },
                 {
                     "args": "",
                     "id": "3",
-                    "prevs": [],
-                    "rule": "subproof",
-                    "th": "monoidal op, P (neutral op), ∀x. ∀y. P x ⟶ P y ⟶ P (op x y), ∀x. x ∈ s ∧ ¬(f x = neutral op) ⟶ P (f x) ⊢ finite (support op f s) ⟶ P (if finite (support op f s) then iterate op (support op f s) f else neutral op)"
+                    "prevs": [
+                        "1",
+                        "2"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ P (iterate op (support op f s) f) ⟷ P (iterate op s f)"
                 },
                 {
                     "args": "finite (support op f s)",
-                    "id": "3.0",
+                    "id": "4",
                     "prevs": [],
                     "rule": "assume",
                     "th": "finite (support op f s) ⊢ finite (support op f s)"
                 },
                 {
-                    "args": "finite_induct_strong, {P: λs. (∀x. x ∈ s ⟶ P (f x)) ⟶ P (iterate op s f)}",
-                    "id": "3.1",
-                    "prevs": [
-                        "3.0"
-                    ],
-                    "rule": "apply_theorem_for",
-                    "th": "finite (support op f s) ⊢ ((∀x. x ∈ ∅ ⟶ P (f x)) ⟶ P (iterate op ∅ f)) ⟶ (∀x. ∀s1. ((∀x1. x1 ∈ s1 ⟶ P (f x1)) ⟶ P (iterate op s1 f)) ⟶ ¬(x ∈ s1) ⟶ finite s1 ⟶ (∀x1. x1 ∈ insert x s1 ⟶ P (f x1)) ⟶ P (iterate op (insert x s1) f)) ⟶ (∀x. x ∈ support op f s ⟶ P (f x)) ⟶ P (iterate op (support op f s) f)"
-                },
-                {
-                    "args": "",
-                    "id": "3.2",
-                    "prevs": [],
-                    "rule": "subproof",
-                    "th": "monoidal op, P (neutral op), finite (support op f s), ∀x. ∀y. P x ⟶ P y ⟶ P (op x y) ⊢ (∀x. x ∈ support op f s ⟶ P (f x)) ⟶ P (iterate op (support op f s) f)"
-                },
-                {
-                    "args": "∀x. x ∈ support op f s ⟶ P (f x)",
-                    "id": "3.2.0",
+                    "args": "monoidal op",
+                    "id": "5",
                     "prevs": [],
                     "rule": "assume",
-                    "th": "∀x. x ∈ support op f s ⟶ P (f x) ⊢ ∀x. x ∈ support op f s ⟶ P (f x)"
+                    "th": "monoidal op ⊢ monoidal op"
                 },
                 {
-                    "args": "",
-                    "id": "3.2.1",
-                    "prevs": [],
-                    "rule": "subproof",
-                    "th": "monoidal op, P (neutral op), finite (support op f s), ∀x. x ∈ support op f s ⟶ P (f x), ∀x. ∀y. P x ⟶ P y ⟶ P (op x y) ⊢ (∀x. x ∈ ∅ ⟶ P (f x)) ⟶ P (iterate op ∅ f)"
-                },
-                {
-                    "args": "∀x. x ∈ ∅ ⟶ P (f x)",
-                    "id": "3.2.1.0",
-                    "prevs": [],
-                    "rule": "assume",
-                    "th": "∀x. x ∈ ∅ ⟶ P (f x) ⊢ ∀x. x ∈ ∅ ⟶ P (f x)"
-                },
-                {
-                    "args": "iterate_empty, {f: f}",
-                    "id": "3.2.1.1",
+                    "args": "iterate_empty, {'a: 'a, 'b: 'b, f: f, op: op}",
+                    "id": "6",
                     "prevs": [
-                        "0"
+                        "5"
                     ],
                     "rule": "apply_theorem_for",
                     "th": "monoidal op ⊢ iterate op ∅ f = neutral op"
                 },
                 {
-                    "args": "P (iterate op ∅ f)",
-                    "id": "3.2.1.2",
+                    "args": "",
+                    "id": "7",
                     "prevs": [
-                        "3.2.1.1",
-                        "1"
+                        "6"
                     ],
-                    "rule": "rewrite_goal_with_prev",
-                    "th": "monoidal op, P (neutral op), finite (support op f s), ∀x. x ∈ ∅ ⟶ P (f x), ∀x. x ∈ support op f s ⟶ P (f x), ∀x. ∀y. P x ⟶ P y ⟶ P (op x y) ⊢ P (iterate op ∅ f)"
+                    "rule": "symmetric",
+                    "th": "monoidal op ⊢ neutral op = iterate op ∅ f"
                 },
                 {
                     "args": "",
-                    "id": "3.2.1.3",
+                    "id": "8",
                     "prevs": [
-                        "3.2.1.0",
-                        "3.2.1.2"
+                        "1",
+                        "7"
                     ],
-                    "rule": "intros",
-                    "th": "monoidal op, P (neutral op), finite (support op f s), ∀x. x ∈ support op f s ⟶ P (f x), ∀x. ∀y. P x ⟶ P y ⟶ P (op x y) ⊢ (∀x. x ∈ ∅ ⟶ P (f x)) ⟶ P (iterate op ∅ f)"
+                    "rule": "combination",
+                    "th": "monoidal op ⊢ P (neutral op) ⟷ P (iterate op ∅ f)"
+                },
+                {
+                    "args": "P (neutral op)",
+                    "id": "9",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "P (neutral op) ⊢ P (neutral op)"
                 },
                 {
                     "args": "",
-                    "id": "3.2.2",
-                    "prevs": [],
-                    "rule": "subproof",
-                    "th": "monoidal op, P (neutral op), finite (support op f s), ∀x. x ∈ support op f s ⟶ P (f x), ∀x. ∀y. P x ⟶ P y ⟶ P (op x y) ⊢ ∀x. ∀s1. ((∀x1. x1 ∈ s1 ⟶ P (f x1)) ⟶ P (iterate op s1 f)) ⟶ ¬(x ∈ s1) ⟶ finite s1 ⟶ (∀x1. x1 ∈ insert x s1 ⟶ P (f x1)) ⟶ P (iterate op (insert x s1) f)"
-                },
-                {
-                    "args": "x, 'b",
-                    "id": "3.2.2.0",
-                    "prevs": [],
-                    "rule": "variable",
-                    "th": "⊢ _VAR x"
-                },
-                {
-                    "args": "s1, 'b set",
-                    "id": "3.2.2.1",
-                    "prevs": [],
-                    "rule": "variable",
-                    "th": "⊢ _VAR s1"
-                },
-                {
-                    "args": "(∀x. x ∈ s1 ⟶ P (f x)) ⟶ P (iterate op s1 f)",
-                    "id": "3.2.2.2",
-                    "prevs": [],
-                    "rule": "assume",
-                    "th": "(∀x. x ∈ s1 ⟶ P (f x)) ⟶ P (iterate op s1 f) ⊢ (∀x. x ∈ s1 ⟶ P (f x)) ⟶ P (iterate op s1 f)"
-                },
-                {
-                    "args": "¬(x ∈ s1)",
-                    "id": "3.2.2.3",
-                    "prevs": [],
-                    "rule": "assume",
-                    "th": "¬(x ∈ s1) ⊢ ¬(x ∈ s1)"
-                },
-                {
-                    "args": "finite s1",
-                    "id": "3.2.2.4",
-                    "prevs": [],
-                    "rule": "assume",
-                    "th": "finite s1 ⊢ finite s1"
-                },
-                {
-                    "args": "∀x1. x1 ∈ insert x s1 ⟶ P (f x1)",
-                    "id": "3.2.2.5",
-                    "prevs": [],
-                    "rule": "assume",
-                    "th": "∀x1. x1 ∈ insert x s1 ⟶ P (f x1) ⊢ ∀x1. x1 ∈ insert x s1 ⟶ P (f x1)"
-                },
-                {
-                    "args": "iterate_insert, {f: f, x: x}",
-                    "id": "3.2.2.6",
+                    "id": "10",
                     "prevs": [
-                        "0",
-                        "3.2.2.4"
+                        "8",
+                        "9"
+                    ],
+                    "rule": "equal_elim",
+                    "th": "monoidal op, P (neutral op) ⊢ P (iterate op ∅ f)"
+                },
+                {
+                    "args": "∀x. x ∈ ∅ ⟶ P (f x)",
+                    "id": "11",
+                    "prevs": [
+                        "10"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "monoidal op, P (neutral op) ⊢ (∀x. x ∈ ∅ ⟶ P (f x)) ⟶ P (iterate op ∅ f)"
+                },
+                {
+                    "args": "finite (t::'b set)",
+                    "id": "12",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "finite (t::'b set) ⊢ finite (t::'b set)"
+                },
+                {
+                    "args": "iterate_insert, {'a: 'a, 'b: 'b, f: f, op: op, s: (t::'b set), x: (u::'b)}",
+                    "id": "13",
+                    "prevs": [
+                        "5",
+                        "12"
                     ],
                     "rule": "apply_theorem_for",
-                    "th": "finite s1, monoidal op ⊢ iterate op (insert x s1) f = (if x ∈ s1 then iterate op s1 f else op (f x) (iterate op s1 f))"
+                    "th": "monoidal op, finite (t::'b set) ⊢ iterate op (insert u t) f = (if u ∈ t then iterate op t f else op (f u) (iterate op t f))"
                 },
                 {
                     "args": "if_not_P",
-                    "id": "3.2.2.7",
-                    "prevs": [
-                        "3.2.2.6",
-                        "3.2.2.3"
-                    ],
-                    "rule": "rewrite_fact",
-                    "th": "finite s1, monoidal op, ¬(x ∈ s1) ⊢ iterate op (insert x s1) f = op (f x) (iterate op s1 f)"
-                },
-                {
-                    "args": "eq_refl, {x: x}",
-                    "id": "3.2.2.8",
+                    "id": "14",
                     "prevs": [],
-                    "rule": "apply_theorem_for",
-                    "th": "⊢ x = x"
+                    "rule": "theorem",
+                    "th": ""
                 },
                 {
-                    "args": "disjI1, {A: x = x, B: x ∈ s1}",
-                    "id": "3.2.2.9",
+                    "args": "{'a: 'a, P: (u::'b) ∈ t, x: iterate op t f, y: op (f u) (iterate op t f)}",
+                    "id": "15",
                     "prevs": [
-                        "3.2.2.8"
+                        "14"
                     ],
-                    "rule": "apply_theorem_for",
-                    "th": "finite s1, monoidal op, P (neutral op), ¬(x ∈ s1), finite (support op f s), ∀x1. x1 ∈ insert x s1 ⟶ P (f x1), ∀x. x ∈ support op f s ⟶ P (f x), ∀x. ∀y. P x ⟶ P y ⟶ P (op x y), (∀x. x ∈ s1 ⟶ P (f x)) ⟶ P (iterate op s1 f) ⊢ x = x ∨ x ∈ s1"
+                    "rule": "substitution",
+                    "th": "⊢ ¬(u ∈ t) ⟶ (if u ∈ t then iterate op t f else op (f u) (iterate op t f)) = op (f u) (iterate op t f)"
                 },
                 {
-                    "args": "member_insert, x ∈ insert x s1",
-                    "id": "3.2.2.10",
-                    "prevs": [
-                        "3.2.2.9"
-                    ],
-                    "rule": "rewrite_goal",
-                    "th": "finite s1, monoidal op, P (neutral op), ¬(x ∈ s1), finite (support op f s), ∀x1. x1 ∈ insert x s1 ⟶ P (f x1), ∀x. x ∈ support op f s ⟶ P (f x), ∀x. ∀y. P x ⟶ P y ⟶ P (op x y), (∀x. x ∈ s1 ⟶ P (f x)) ⟶ P (iterate op s1 f) ⊢ x ∈ insert x s1"
-                },
-                {
-                    "args": "",
-                    "id": "3.2.2.11",
-                    "prevs": [
-                        "3.2.2.5",
-                        "3.2.2.10"
-                    ],
-                    "rule": "apply_fact",
-                    "th": "finite s1, monoidal op, P (neutral op), ¬(x ∈ s1), finite (support op f s), ∀x1. x1 ∈ insert x s1 ⟶ P (f x1), ∀x. x ∈ support op f s ⟶ P (f x), ∀x. ∀y. P x ⟶ P y ⟶ P (op x y), (∀x. x ∈ s1 ⟶ P (f x)) ⟶ P (iterate op s1 f) ⊢ P (f x)"
-                },
-                {
-                    "args": "",
-                    "id": "3.2.2.12",
-                    "prevs": [],
-                    "rule": "subproof",
-                    "th": "finite s1, monoidal op, P (neutral op), ¬(x ∈ s1), finite (support op f s), ∀x1. x1 ∈ insert x s1 ⟶ P (f x1), ∀x. x ∈ support op f s ⟶ P (f x), ∀x. ∀y. P x ⟶ P y ⟶ P (op x y), (∀x. x ∈ s1 ⟶ P (f x)) ⟶ P (iterate op s1 f) ⊢ ∀x. x ∈ s1 ⟶ P (f x)"
-                },
-                {
-                    "args": "x1, 'b",
-                    "id": "3.2.2.12.0",
-                    "prevs": [],
-                    "rule": "variable",
-                    "th": "⊢ _VAR x1"
-                },
-                {
-                    "args": "x1 ∈ s1",
-                    "id": "3.2.2.12.1",
+                    "args": "¬((u::'b) ∈ t)",
+                    "id": "16",
                     "prevs": [],
                     "rule": "assume",
-                    "th": "x1 ∈ s1 ⊢ x1 ∈ s1"
+                    "th": "¬((u::'b) ∈ t) ⊢ ¬((u::'b) ∈ t)"
                 },
                 {
-                    "args": "disjI2, {A: x1 = x, B: x1 ∈ s1}",
-                    "id": "3.2.2.12.2",
+                    "args": "",
+                    "id": "17",
                     "prevs": [
-                        "3.2.2.12.1"
+                        "15",
+                        "16"
+                    ],
+                    "rule": "implies_elim",
+                    "th": "¬((u::'b) ∈ t) ⊢ (if u ∈ t then iterate op t f else op (f u) (iterate op t f)) = op (f u) (iterate op t f)"
+                },
+                {
+                    "args": "",
+                    "id": "18",
+                    "prevs": [
+                        "13",
+                        "17"
+                    ],
+                    "rule": "transitive",
+                    "th": "monoidal op, finite (t::'b set), ¬((u::'b) ∈ t) ⊢ iterate op (insert u t) f = op (f u) (iterate op t f)"
+                },
+                {
+                    "args": "",
+                    "id": "19",
+                    "prevs": [
+                        "18"
+                    ],
+                    "rule": "symmetric",
+                    "th": "monoidal op, finite (t::'b set), ¬((u::'b) ∈ t) ⊢ op (f u) (iterate op t f) = iterate op (insert u t) f"
+                },
+                {
+                    "args": "",
+                    "id": "20",
+                    "prevs": [
+                        "1",
+                        "19"
+                    ],
+                    "rule": "combination",
+                    "th": "monoidal op, finite (t::'b set), ¬((u::'b) ∈ t) ⊢ P (op (f u) (iterate op t f)) ⟷ P (iterate op (insert u t) f)"
+                },
+                {
+                    "args": "∀x. ∀y. P x ⟶ P y ⟶ P (op x y)",
+                    "id": "21",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "∀x. ∀y. P x ⟶ P y ⟶ P (op x y) ⊢ ∀x. ∀y. P x ⟶ P y ⟶ P (op x y)"
+                },
+                {
+                    "args": "f u",
+                    "id": "22",
+                    "prevs": [
+                        "21"
+                    ],
+                    "rule": "forall_elim",
+                    "th": "∀x. ∀y. P x ⟶ P y ⟶ P (op x y) ⊢ ∀y. P (f u) ⟶ P y ⟶ P (op (f u) y)"
+                },
+                {
+                    "args": "iterate op t f",
+                    "id": "23",
+                    "prevs": [
+                        "22"
+                    ],
+                    "rule": "forall_elim",
+                    "th": "∀x. ∀y. P x ⟶ P y ⟶ P (op x y) ⊢ P (f u) ⟶ P (iterate op t f) ⟶ P (op (f u) (iterate op t f))"
+                },
+                {
+                    "args": "∀x. x ∈ insert u t ⟶ P (f x)",
+                    "id": "24",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "∀x. x ∈ insert u t ⟶ P (f x) ⊢ ∀x. x ∈ insert u t ⟶ P (f x)"
+                },
+                {
+                    "args": "(u::'b)",
+                    "id": "25",
+                    "prevs": [
+                        "24"
+                    ],
+                    "rule": "forall_elim",
+                    "th": "∀x. x ∈ insert u t ⟶ P (f x) ⊢ u ∈ insert u t ⟶ P (f u)"
+                },
+                {
+                    "args": "member_insert, {'a: 'b, A: (t::'b set), x: (u::'b), y: (u::'b)}",
+                    "id": "26",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ (u::'b) ∈ insert u t ⟷ u = u ∨ u ∈ t"
+                },
+                {
+                    "args": "",
+                    "id": "27",
+                    "prevs": [
+                        "26"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ (u::'b) = u ∨ u ∈ t ⟷ u ∈ insert u t"
+                },
+                {
+                    "args": "(u::'b)",
+                    "id": "28",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ (u::'b) = u"
+                },
+                {
+                    "args": "disjI1, {A: (u::'b) = u, B: (u::'b) ∈ t}",
+                    "id": "29",
+                    "prevs": [
+                        "28"
                     ],
                     "rule": "apply_theorem_for",
-                    "th": "finite s1, monoidal op, P (neutral op), x1 ∈ s1, ¬(x ∈ s1), finite (support op f s), ∀x1. x1 ∈ insert x s1 ⟶ P (f x1), ∀x. x ∈ support op f s ⟶ P (f x), ∀x. ∀y. P x ⟶ P y ⟶ P (op x y), (∀x. x ∈ s1 ⟶ P (f x)) ⟶ P (iterate op s1 f) ⊢ x1 = x ∨ x1 ∈ s1"
-                },
-                {
-                    "args": "member_insert, x1 ∈ insert x s1",
-                    "id": "3.2.2.12.3",
-                    "prevs": [
-                        "3.2.2.12.2"
-                    ],
-                    "rule": "rewrite_goal",
-                    "th": "finite s1, monoidal op, P (neutral op), x1 ∈ s1, ¬(x ∈ s1), finite (support op f s), ∀x1. x1 ∈ insert x s1 ⟶ P (f x1), ∀x. x ∈ support op f s ⟶ P (f x), ∀x. ∀y. P x ⟶ P y ⟶ P (op x y), (∀x. x ∈ s1 ⟶ P (f x)) ⟶ P (iterate op s1 f) ⊢ x1 ∈ insert x s1"
+                    "th": "⊢ (u::'b) = u ∨ u ∈ t"
                 },
                 {
                     "args": "",
-                    "id": "3.2.2.12.4",
+                    "id": "30",
                     "prevs": [
-                        "3.2.2.5",
-                        "3.2.2.12.3"
+                        "27",
+                        "29"
                     ],
-                    "rule": "apply_fact",
-                    "th": "finite s1, monoidal op, P (neutral op), x1 ∈ s1, ¬(x ∈ s1), finite (support op f s), ∀x1. x1 ∈ insert x s1 ⟶ P (f x1), ∀x. x ∈ support op f s ⟶ P (f x), ∀x. ∀y. P x ⟶ P y ⟶ P (op x y), (∀x. x ∈ s1 ⟶ P (f x)) ⟶ P (iterate op s1 f) ⊢ P (f x1)"
+                    "rule": "equal_elim",
+                    "th": "⊢ (u::'b) ∈ insert u t"
                 },
                 {
                     "args": "",
-                    "id": "3.2.2.12.5",
+                    "id": "31",
                     "prevs": [
-                        "3.2.2.12.0",
-                        "3.2.2.12.1",
-                        "3.2.2.12.4"
+                        "25",
+                        "30"
                     ],
-                    "rule": "intros",
-                    "th": "finite s1, monoidal op, P (neutral op), ¬(x ∈ s1), finite (support op f s), ∀x1. x1 ∈ insert x s1 ⟶ P (f x1), ∀x. x ∈ support op f s ⟶ P (f x), ∀x. ∀y. P x ⟶ P y ⟶ P (op x y), (∀x. x ∈ s1 ⟶ P (f x)) ⟶ P (iterate op s1 f) ⊢ ∀x1. x1 ∈ s1 ⟶ P (f x1)"
+                    "rule": "implies_elim",
+                    "th": "∀x. x ∈ insert u t ⟶ P (f x) ⊢ P (f u)"
                 },
                 {
                     "args": "",
-                    "id": "3.2.2.13",
+                    "id": "32",
                     "prevs": [
-                        "3.2.2.2",
-                        "3.2.2.12"
+                        "23",
+                        "31"
                     ],
-                    "rule": "apply_fact",
-                    "th": "finite s1, monoidal op, P (neutral op), ¬(x ∈ s1), finite (support op f s), ∀x1. x1 ∈ insert x s1 ⟶ P (f x1), ∀x. x ∈ support op f s ⟶ P (f x), ∀x. ∀y. P x ⟶ P y ⟶ P (op x y), (∀x. x ∈ s1 ⟶ P (f x)) ⟶ P (iterate op s1 f) ⊢ P (iterate op s1 f)"
+                    "rule": "implies_elim",
+                    "th": "∀x. ∀y. P x ⟶ P y ⟶ P (op x y), ∀x. x ∈ insert u t ⟶ P (f x) ⊢ P (iterate op t f) ⟶ P (op (f u) (iterate op t f))"
                 },
                 {
-                    "args": "f x, iterate op s1 f",
-                    "id": "3.2.2.14",
-                    "prevs": [
-                        "2",
-                        "3.2.2.11",
-                        "3.2.2.13"
-                    ],
-                    "rule": "apply_fact_for",
-                    "th": "finite s1, monoidal op, P (neutral op), ¬(x ∈ s1), finite (support op f s), ∀x1. x1 ∈ insert x s1 ⟶ P (f x1), ∀x. x ∈ support op f s ⟶ P (f x), ∀x. ∀y. P x ⟶ P y ⟶ P (op x y), (∀x. x ∈ s1 ⟶ P (f x)) ⟶ P (iterate op s1 f) ⊢ P (op (f x) (iterate op s1 f))"
-                },
-                {
-                    "args": "P (iterate op (insert x s1) f)",
-                    "id": "3.2.2.15",
-                    "prevs": [
-                        "3.2.2.7",
-                        "3.2.2.14"
-                    ],
-                    "rule": "rewrite_goal_with_prev",
-                    "th": "finite s1, monoidal op, P (neutral op), ¬(x ∈ s1), finite (support op f s), ∀x1. x1 ∈ insert x s1 ⟶ P (f x1), ∀x. x ∈ support op f s ⟶ P (f x), ∀x. ∀y. P x ⟶ P y ⟶ P (op x y), (∀x. x ∈ s1 ⟶ P (f x)) ⟶ P (iterate op s1 f) ⊢ P (iterate op (insert x s1) f)"
-                },
-                {
-                    "args": "",
-                    "id": "3.2.2.16",
-                    "prevs": [
-                        "3.2.2.0",
-                        "3.2.2.1",
-                        "3.2.2.2",
-                        "3.2.2.3",
-                        "3.2.2.4",
-                        "3.2.2.5",
-                        "3.2.2.15"
-                    ],
-                    "rule": "intros",
-                    "th": "monoidal op, P (neutral op), finite (support op f s), ∀x. x ∈ support op f s ⟶ P (f x), ∀x. ∀y. P x ⟶ P y ⟶ P (op x y) ⊢ ∀x. ∀s1. ((∀x1. x1 ∈ s1 ⟶ P (f x1)) ⟶ P (iterate op s1 f)) ⟶ ¬(x ∈ s1) ⟶ finite s1 ⟶ (∀x1. x1 ∈ insert x s1 ⟶ P (f x1)) ⟶ P (iterate op (insert x s1) f)"
-                },
-                {
-                    "args": "",
-                    "id": "3.2.3",
-                    "prevs": [
-                        "3.1",
-                        "3.2.1",
-                        "3.2.2",
-                        "3.2.0"
-                    ],
-                    "rule": "apply_fact",
-                    "th": "monoidal op, P (neutral op), finite (support op f s), ∀x. x ∈ support op f s ⟶ P (f x), ∀x. ∀y. P x ⟶ P y ⟶ P (op x y) ⊢ P (iterate op (support op f s) f)"
-                },
-                {
-                    "args": "",
-                    "id": "3.2.4",
-                    "prevs": [
-                        "3.2.0",
-                        "3.2.3"
-                    ],
-                    "rule": "intros",
-                    "th": "monoidal op, P (neutral op), finite (support op f s), ∀x. ∀y. P x ⟶ P y ⟶ P (op x y) ⊢ (∀x. x ∈ support op f s ⟶ P (f x)) ⟶ P (iterate op (support op f s) f)"
-                },
-                {
-                    "args": "in_support, (∀x. x ∈ s ∧ ¬(f x = neutral op) ⟶ P (f x)) ⟶ P (iterate op (support op f s) f)",
-                    "id": "3.3",
-                    "prevs": [
-                        "3.2"
-                    ],
-                    "rule": "rewrite_goal_sym",
-                    "th": "monoidal op, P (neutral op), finite (support op f s), ∀x. ∀y. P x ⟶ P y ⟶ P (op x y) ⊢ (∀x. x ∈ s ∧ ¬(f x = neutral op) ⟶ P (f x)) ⟶ P (iterate op (support op f s) f)"
-                },
-                {
-                    "args": "if_P, P (if finite (support op f s) then iterate op (support op f s) f else neutral op)",
-                    "id": "3.4",
-                    "prevs": [
-                        "3.3",
-                        "3.0"
-                    ],
-                    "rule": "rewrite_goal",
-                    "th": "monoidal op, P (neutral op), finite (support op f s), ∀x. ∀y. P x ⟶ P y ⟶ P (op x y), ∀x. x ∈ s ∧ ¬(f x = neutral op) ⟶ P (f x) ⊢ P (if finite (support op f s) then iterate op (support op f s) f else neutral op)"
-                },
-                {
-                    "args": "",
-                    "id": "3.5",
-                    "prevs": [
-                        "3.0",
-                        "3.4"
-                    ],
-                    "rule": "intros",
-                    "th": "monoidal op, P (neutral op), ∀x. ∀y. P x ⟶ P y ⟶ P (op x y), ∀x. x ∈ s ∧ ¬(f x = neutral op) ⟶ P (f x) ⊢ finite (support op f s) ⟶ P (if finite (support op f s) then iterate op (support op f s) f else neutral op)"
-                },
-                {
-                    "args": "",
-                    "id": "4",
+                    "args": "(∀x. x ∈ t ⟶ P (f x)) ⟶ P (iterate op t f)",
+                    "id": "33",
                     "prevs": [],
-                    "rule": "subproof",
-                    "th": "monoidal op, P (neutral op), ∀x. ∀y. P x ⟶ P y ⟶ P (op x y), ∀x. x ∈ s ∧ ¬(f x = neutral op) ⟶ P (f x) ⊢ ¬(finite (support op f s)) ⟶ P (if finite (support op f s) then iterate op (support op f s) f else neutral op)"
+                    "rule": "assume",
+                    "th": "(∀x. x ∈ t ⟶ P (f x)) ⟶ P (iterate op t f) ⊢ (∀x. x ∈ t ⟶ P (f x)) ⟶ P (iterate op t f)"
+                },
+                {
+                    "args": "(v::'b)",
+                    "id": "34",
+                    "prevs": [
+                        "24"
+                    ],
+                    "rule": "forall_elim",
+                    "th": "∀x. x ∈ insert u t ⟶ P (f x) ⊢ v ∈ insert u t ⟶ P (f v)"
+                },
+                {
+                    "args": "member_insert, {'a: 'b, A: (t::'b set), x: (u::'b), y: (v::'b)}",
+                    "id": "35",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ (v::'b) ∈ insert u t ⟷ v = u ∨ v ∈ t"
+                },
+                {
+                    "args": "",
+                    "id": "36",
+                    "prevs": [
+                        "35"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ (v::'b) = u ∨ v ∈ t ⟷ v ∈ insert u t"
+                },
+                {
+                    "args": "(v::'b) ∈ t",
+                    "id": "37",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "(v::'b) ∈ t ⊢ (v::'b) ∈ t"
+                },
+                {
+                    "args": "disjI2, {A: (v::'b) = u, B: (v::'b) ∈ t}",
+                    "id": "38",
+                    "prevs": [
+                        "37"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "(v::'b) ∈ t ⊢ (v::'b) = u ∨ (v::'b) ∈ t"
+                },
+                {
+                    "args": "",
+                    "id": "39",
+                    "prevs": [
+                        "36",
+                        "38"
+                    ],
+                    "rule": "equal_elim",
+                    "th": "(v::'b) ∈ t ⊢ (v::'b) ∈ insert u t"
+                },
+                {
+                    "args": "",
+                    "id": "40",
+                    "prevs": [
+                        "34",
+                        "39"
+                    ],
+                    "rule": "implies_elim",
+                    "th": "∀x. x ∈ insert u t ⟶ P (f x), (v::'b) ∈ t ⊢ P (f v)"
+                },
+                {
+                    "args": "(v::'b) ∈ t",
+                    "id": "41",
+                    "prevs": [
+                        "40"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "∀x. x ∈ insert u t ⟶ P (f x) ⊢ v ∈ t ⟶ P (f v)"
+                },
+                {
+                    "args": "(v::'b)",
+                    "id": "42",
+                    "prevs": [
+                        "41"
+                    ],
+                    "rule": "forall_intr",
+                    "th": "∀x. x ∈ insert u t ⟶ P (f x) ⊢ ∀v. v ∈ t ⟶ P (f v)"
+                },
+                {
+                    "args": "",
+                    "id": "43",
+                    "prevs": [
+                        "33",
+                        "42"
+                    ],
+                    "rule": "implies_elim",
+                    "th": "(∀x. x ∈ t ⟶ P (f x)) ⟶ P (iterate op t f), ∀x. x ∈ insert u t ⟶ P (f x) ⊢ P (iterate op t f)"
+                },
+                {
+                    "args": "",
+                    "id": "44",
+                    "prevs": [
+                        "32",
+                        "43"
+                    ],
+                    "rule": "implies_elim",
+                    "th": "∀x. ∀y. P x ⟶ P y ⟶ P (op x y), ∀x. x ∈ insert u t ⟶ P (f x), (∀x. x ∈ t ⟶ P (f x)) ⟶ P (iterate op t f) ⊢ P (op (f u) (iterate op t f))"
+                },
+                {
+                    "args": "",
+                    "id": "45",
+                    "prevs": [
+                        "20",
+                        "44"
+                    ],
+                    "rule": "equal_elim",
+                    "th": "monoidal op, finite (t::'b set), ¬((u::'b) ∈ t), ∀x. ∀y. P x ⟶ P y ⟶ P (op x y), ∀x. x ∈ insert u t ⟶ P (f x), (∀x. x ∈ t ⟶ P (f x)) ⟶ P (iterate op t f) ⊢ P (iterate op (insert u t) f)"
+                },
+                {
+                    "args": "∀x. x ∈ insert u t ⟶ P (f x)",
+                    "id": "46",
+                    "prevs": [
+                        "45"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "monoidal op, finite (t::'b set), ¬((u::'b) ∈ t), ∀x. ∀y. P x ⟶ P y ⟶ P (op x y), (∀x. x ∈ t ⟶ P (f x)) ⟶ P (iterate op t f) ⊢ (∀x. x ∈ insert u t ⟶ P (f x)) ⟶ P (iterate op (insert u t) f)"
+                },
+                {
+                    "args": "finite (t::'b set)",
+                    "id": "47",
+                    "prevs": [
+                        "46"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "monoidal op, ¬((u::'b) ∈ t), ∀x. ∀y. P x ⟶ P y ⟶ P (op x y), (∀x. x ∈ t ⟶ P (f x)) ⟶ P (iterate op t f) ⊢ finite t ⟶ (∀x. x ∈ insert u t ⟶ P (f x)) ⟶ P (iterate op (insert u t) f)"
+                },
+                {
+                    "args": "¬((u::'b) ∈ t)",
+                    "id": "48",
+                    "prevs": [
+                        "47"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "monoidal op, ∀x. ∀y. P x ⟶ P y ⟶ P (op x y), (∀x. x ∈ t ⟶ P (f x)) ⟶ P (iterate op t f) ⊢ ¬(u ∈ t) ⟶ finite t ⟶ (∀x. x ∈ insert u t ⟶ P (f x)) ⟶ P (iterate op (insert u t) f)"
+                },
+                {
+                    "args": "(∀x. x ∈ t ⟶ P (f x)) ⟶ P (iterate op t f)",
+                    "id": "49",
+                    "prevs": [
+                        "48"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "monoidal op, ∀x. ∀y. P x ⟶ P y ⟶ P (op x y) ⊢ ((∀x. x ∈ t ⟶ P (f x)) ⟶ P (iterate op t f)) ⟶ ¬(u ∈ t) ⟶ finite t ⟶ (∀x. x ∈ insert u t ⟶ P (f x)) ⟶ P (iterate op (insert u t) f)"
+                },
+                {
+                    "args": "(t::'b set)",
+                    "id": "50",
+                    "prevs": [
+                        "49"
+                    ],
+                    "rule": "forall_intr",
+                    "th": "monoidal op, ∀x. ∀y. P x ⟶ P y ⟶ P (op x y) ⊢ ∀t. ((∀x. x ∈ t ⟶ P (f x)) ⟶ P (iterate op t f)) ⟶ ¬(u ∈ t) ⟶ finite t ⟶ (∀x. x ∈ insert u t ⟶ P (f x)) ⟶ P (iterate op (insert u t) f)"
+                },
+                {
+                    "args": "(u::'b)",
+                    "id": "51",
+                    "prevs": [
+                        "50"
+                    ],
+                    "rule": "forall_intr",
+                    "th": "monoidal op, ∀x. ∀y. P x ⟶ P y ⟶ P (op x y) ⊢ ∀u. ∀t. ((∀x. x ∈ t ⟶ P (f x)) ⟶ P (iterate op t f)) ⟶ ¬(u ∈ t) ⟶ finite t ⟶ (∀x. x ∈ insert u t ⟶ P (f x)) ⟶ P (iterate op (insert u t) f)"
+                },
+                {
+                    "args": "finite_induct_strong, {'a: 'b, P: λt. (∀x. x ∈ t ⟶ P (f x)) ⟶ P (iterate op t f), s: support op f s}",
+                    "id": "52",
+                    "prevs": [
+                        "4",
+                        "11",
+                        "51"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "finite (support op f s), monoidal op, P (neutral op), ∀x. ∀y. P x ⟶ P y ⟶ P (op x y) ⊢ (∀x. x ∈ support op f s ⟶ P (f x)) ⟶ P (iterate op (support op f s) f)"
+                },
+                {
+                    "args": "∀x. x ∈ s ∧ ¬(f x = neutral op) ⟶ P (f x)",
+                    "id": "53",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "∀x. x ∈ s ∧ ¬(f x = neutral op) ⟶ P (f x) ⊢ ∀x. x ∈ s ∧ ¬(f x = neutral op) ⟶ P (f x)"
+                },
+                {
+                    "args": "(u::'b)",
+                    "id": "54",
+                    "prevs": [
+                        "53"
+                    ],
+                    "rule": "forall_elim",
+                    "th": "∀x. x ∈ s ∧ ¬(f x = neutral op) ⟶ P (f x) ⊢ u ∈ s ∧ ¬(f u = neutral op) ⟶ P (f u)"
+                },
+                {
+                    "args": "in_support",
+                    "id": "55",
+                    "prevs": [],
+                    "rule": "theorem",
+                    "th": ""
+                },
+                {
+                    "args": "{'a: 'a, 'b: 'b, f: f, op: op, s: s, x: (u::'b)}",
+                    "id": "56",
+                    "prevs": [
+                        "55"
+                    ],
+                    "rule": "substitution",
+                    "th": "⊢ u ∈ support op f s ⟷ u ∈ s ∧ ¬(f u = neutral op)"
+                },
+                {
+                    "args": "u ∈ support op f s",
+                    "id": "57",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "u ∈ support op f s ⊢ u ∈ support op f s"
+                },
+                {
+                    "args": "",
+                    "id": "58",
+                    "prevs": [
+                        "56",
+                        "57"
+                    ],
+                    "rule": "equal_elim",
+                    "th": "u ∈ support op f s ⊢ u ∈ s ∧ ¬(f u = neutral op)"
+                },
+                {
+                    "args": "",
+                    "id": "59",
+                    "prevs": [
+                        "54",
+                        "58"
+                    ],
+                    "rule": "implies_elim",
+                    "th": "∀x. x ∈ s ∧ ¬(f x = neutral op) ⟶ P (f x), u ∈ support op f s ⊢ P (f u)"
+                },
+                {
+                    "args": "u ∈ support op f s",
+                    "id": "60",
+                    "prevs": [
+                        "59"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "∀x. x ∈ s ∧ ¬(f x = neutral op) ⟶ P (f x) ⊢ u ∈ support op f s ⟶ P (f u)"
+                },
+                {
+                    "args": "(u::'b)",
+                    "id": "61",
+                    "prevs": [
+                        "60"
+                    ],
+                    "rule": "forall_intr",
+                    "th": "∀x. x ∈ s ∧ ¬(f x = neutral op) ⟶ P (f x) ⊢ ∀u. u ∈ support op f s ⟶ P (f u)"
+                },
+                {
+                    "args": "",
+                    "id": "62",
+                    "prevs": [
+                        "52",
+                        "61"
+                    ],
+                    "rule": "implies_elim",
+                    "th": "finite (support op f s), monoidal op, P (neutral op), ∀x. ∀y. P x ⟶ P y ⟶ P (op x y), ∀x. x ∈ s ∧ ¬(f x = neutral op) ⟶ P (f x) ⊢ P (iterate op (support op f s) f)"
+                },
+                {
+                    "args": "",
+                    "id": "63",
+                    "prevs": [
+                        "3",
+                        "62"
+                    ],
+                    "rule": "equal_elim",
+                    "th": "finite (support op f s), monoidal op, P (neutral op), ∀x. ∀y. P x ⟶ P y ⟶ P (op x y), ∀x. x ∈ s ∧ ¬(f x = neutral op) ⟶ P (f x) ⊢ P (iterate op s f)"
+                },
+                {
+                    "args": "finite (support op f s)",
+                    "id": "64",
+                    "prevs": [
+                        "63"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "monoidal op, P (neutral op), ∀x. ∀y. P x ⟶ P y ⟶ P (op x y), ∀x. x ∈ s ∧ ¬(f x = neutral op) ⟶ P (f x) ⊢ finite (support op f s) ⟶ P (iterate op s f)"
+                },
+                {
+                    "args": "iterate_def, {'a: 'a, 'b: 'b, f: f, op: op, s: s}",
+                    "id": "65",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ iterate op s f = (if finite (support op f s) then itset (λx. λa. op (f x) a) (support op f s) (neutral op) else neutral op)"
+                },
+                {
+                    "args": "{'a: 'a, P: finite (support op f s), x: itset (λx. λa. op (f x) a) (support op f s) (neutral op), y: neutral op}",
+                    "id": "66",
+                    "prevs": [
+                        "14"
+                    ],
+                    "rule": "substitution",
+                    "th": "⊢ ¬(finite (support op f s)) ⟶ (if finite (support op f s) then itset (λx. λa. op (f x) a) (support op f s) (neutral op) else neutral op) = neutral op"
                 },
                 {
                     "args": "¬(finite (support op f s))",
-                    "id": "4.0",
+                    "id": "67",
                     "prevs": [],
                     "rule": "assume",
                     "th": "¬(finite (support op f s)) ⊢ ¬(finite (support op f s))"
                 },
                 {
-                    "args": "if_not_P, P (if finite (support op f s) then iterate op (support op f s) f else neutral op)",
-                    "id": "4.1",
+                    "args": "",
+                    "id": "68",
                     "prevs": [
-                        "1",
-                        "4.0"
+                        "66",
+                        "67"
                     ],
-                    "rule": "rewrite_goal",
-                    "th": "monoidal op, P (neutral op), ¬(finite (support op f s)), ∀x. ∀y. P x ⟶ P y ⟶ P (op x y), ∀x. x ∈ s ∧ ¬(f x = neutral op) ⟶ P (f x) ⊢ P (if finite (support op f s) then iterate op (support op f s) f else neutral op)"
+                    "rule": "implies_elim",
+                    "th": "¬(finite (support op f s)) ⊢ (if finite (support op f s) then itset (λx. λa. op (f x) a) (support op f s) (neutral op) else neutral op) = neutral op"
                 },
                 {
                     "args": "",
-                    "id": "4.2",
+                    "id": "69",
                     "prevs": [
-                        "4.0",
-                        "4.1"
+                        "65",
+                        "68"
                     ],
-                    "rule": "intros",
-                    "th": "monoidal op, P (neutral op), ∀x. ∀y. P x ⟶ P y ⟶ P (op x y), ∀x. x ∈ s ∧ ¬(f x = neutral op) ⟶ P (f x) ⊢ ¬(finite (support op f s)) ⟶ P (if finite (support op f s) then iterate op (support op f s) f else neutral op)"
+                    "rule": "transitive",
+                    "th": "¬(finite (support op f s)) ⊢ iterate op s f = neutral op"
                 },
                 {
-                    "args": "classical_cases",
-                    "id": "5",
+                    "args": "",
+                    "id": "70",
                     "prevs": [
-                        "3",
-                        "4"
+                        "69"
                     ],
-                    "rule": "apply_theorem",
-                    "th": "monoidal op, P (neutral op), ∀x. ∀y. P x ⟶ P y ⟶ P (op x y), ∀x. x ∈ s ∧ ¬(f x = neutral op) ⟶ P (f x) ⊢ P (if finite (support op f s) then iterate op (support op f s) f else neutral op)"
+                    "rule": "symmetric",
+                    "th": "¬(finite (support op f s)) ⊢ neutral op = iterate op s f"
                 },
                 {
-                    "args": "iterate_expand_cases, P (iterate op s f)",
-                    "id": "6",
+                    "args": "",
+                    "id": "71",
                     "prevs": [
-                        "5"
+                        "1",
+                        "70"
                     ],
-                    "rule": "rewrite_goal",
+                    "rule": "combination",
+                    "th": "¬(finite (support op f s)) ⊢ P (neutral op) ⟷ P (iterate op s f)"
+                },
+                {
+                    "args": "",
+                    "id": "72",
+                    "prevs": [
+                        "71",
+                        "9"
+                    ],
+                    "rule": "equal_elim",
+                    "th": "¬(finite (support op f s)), P (neutral op) ⊢ P (iterate op s f)"
+                },
+                {
+                    "args": "¬(finite (support op f s))",
+                    "id": "73",
+                    "prevs": [
+                        "72"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "P (neutral op) ⊢ ¬(finite (support op f s)) ⟶ P (iterate op s f)"
+                },
+                {
+                    "args": "disjE, {A: finite (support op f s), B: ¬(finite (support op f s)), C: P (iterate op s f)}",
+                    "id": "74",
+                    "prevs": [
+                        "0",
+                        "64",
+                        "73"
+                    ],
+                    "rule": "apply_theorem_for",
                     "th": "monoidal op, P (neutral op), ∀x. ∀y. P x ⟶ P y ⟶ P (op x y), ∀x. x ∈ s ∧ ¬(f x = neutral op) ⟶ P (f x) ⊢ P (iterate op s f)"
                 },
                 {
-                    "args": "",
-                    "id": "7",
+                    "args": "∀x. x ∈ s ∧ ¬(f x = neutral op) ⟶ P (f x)",
+                    "id": "75",
                     "prevs": [
-                        "0",
-                        "1",
-                        "2",
-                        "3",
-                        "6"
+                        "74"
                     ],
-                    "rule": "intros",
+                    "rule": "implies_intr",
+                    "th": "monoidal op, P (neutral op), ∀x. ∀y. P x ⟶ P y ⟶ P (op x y) ⊢ (∀x. x ∈ s ∧ ¬(f x = neutral op) ⟶ P (f x)) ⟶ P (iterate op s f)"
+                },
+                {
+                    "args": "∀x. ∀y. P x ⟶ P y ⟶ P (op x y)",
+                    "id": "76",
+                    "prevs": [
+                        "75"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "monoidal op, P (neutral op) ⊢ (∀x. ∀y. P x ⟶ P y ⟶ P (op x y)) ⟶ (∀x. x ∈ s ∧ ¬(f x = neutral op) ⟶ P (f x)) ⟶ P (iterate op s f)"
+                },
+                {
+                    "args": "P (neutral op)",
+                    "id": "77",
+                    "prevs": [
+                        "76"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "monoidal op ⊢ P (neutral op) ⟶ (∀x. ∀y. P x ⟶ P y ⟶ P (op x y)) ⟶ (∀x. x ∈ s ∧ ¬(f x = neutral op) ⟶ P (f x)) ⟶ P (iterate op s f)"
+                },
+                {
+                    "args": "monoidal op",
+                    "id": "78",
+                    "prevs": [
+                        "77"
+                    ],
+                    "rule": "implies_intr",
                     "th": "⊢ monoidal op ⟶ P (neutral op) ⟶ (∀x. ∀y. P x ⟶ P y ⟶ P (op x y)) ⟶ (∀x. x ∈ s ∧ ¬(f x = neutral op) ⟶ P (f x)) ⟶ P (iterate op s f)"
                 }
             ],
@@ -12879,191 +14172,6 @@
                 "⟶ P (neutral op) ",
                 "   ⟶ (∀x. ∀y. P x ⟶ P y ⟶ P (op x y)) ",
                 "      ⟶ (∀x. x ∈ s ∧ ¬(f x = neutral op) ⟶ P (f x)) ⟶ P (iterate op s f)"
-            ],
-            "steps": [
-                {
-                    "goal_id": "4",
-                    "method_name": "rewrite_goal",
-                    "sym": "false",
-                    "theorem": "iterate_expand_cases"
-                },
-                {
-                    "case": "finite (support op f s)",
-                    "goal_id": "4",
-                    "method_name": "cases"
-                },
-                {
-                    "goal_id": "4",
-                    "method_name": "introduction"
-                },
-                {
-                    "fact_ids": [
-                        "4.0"
-                    ],
-                    "goal_id": "4.1",
-                    "method_name": "rewrite_goal",
-                    "sym": "false",
-                    "theorem": "if_P"
-                },
-                {
-                    "fact_ids": [
-                        "3"
-                    ],
-                    "goal_id": "4.1",
-                    "method_name": "revert_intro"
-                },
-                {
-                    "goal_id": "3.1",
-                    "method_name": "rewrite_goal",
-                    "sym": "true",
-                    "theorem": "in_support"
-                },
-                {
-                    "fact_ids": [
-                        "3.0"
-                    ],
-                    "goal_id": "3.1",
-                    "method_name": "apply_forward_step",
-                    "param_P": "(%s. (∀x. x ∈ s ⟶ P (f x)) ⟶ P (iterate op s f))",
-                    "theorem": "finite_induct_strong"
-                },
-                {
-                    "goal_id": "3.2",
-                    "method_name": "introduction"
-                },
-                {
-                    "fact_ids": [
-                        "3.1"
-                    ],
-                    "goal_id": "3.2.1",
-                    "method_name": "apply_prev"
-                },
-                {
-                    "goal_id": "3.2.1",
-                    "method_name": "introduction"
-                },
-                {
-                    "fact_ids": [
-                        "0"
-                    ],
-                    "goal_id": "3.2.1.1",
-                    "method_name": "apply_forward_step",
-                    "param_f": "f",
-                    "theorem": "iterate_empty"
-                },
-                {
-                    "fact_ids": [
-                        "3.2.1.1"
-                    ],
-                    "goal_id": "3.2.1.2",
-                    "method_name": "rewrite_goal_with_prev"
-                },
-                {
-                    "goal_id": "3.2.2",
-                    "method_name": "introduction",
-                    "names": "x,s1"
-                },
-                {
-                    "fact_ids": [
-                        "0",
-                        "3.2.2.4"
-                    ],
-                    "goal_id": "3.2.2.6",
-                    "method_name": "apply_forward_step",
-                    "param_f": "f",
-                    "param_x": "x",
-                    "theorem": "iterate_insert"
-                },
-                {
-                    "fact_ids": [
-                        "3.2.2.6",
-                        "3.2.2.3"
-                    ],
-                    "goal_id": "3.2.2.7",
-                    "method_name": "rewrite_fact",
-                    "sym": "false",
-                    "theorem": "if_not_P"
-                },
-                {
-                    "fact_ids": [
-                        "3.2.2.7"
-                    ],
-                    "goal_id": "3.2.2.8",
-                    "method_name": "rewrite_goal_with_prev"
-                },
-                {
-                    "fact_ids": [
-                        "2"
-                    ],
-                    "goal_id": "3.2.2.8",
-                    "method_name": "apply_prev"
-                },
-                {
-                    "fact_ids": [
-                        "3.2.2.5"
-                    ],
-                    "goal_id": "3.2.2.8",
-                    "method_name": "apply_prev"
-                },
-                {
-                    "goal_id": "3.2.2.8",
-                    "method_name": "rewrite_goal",
-                    "sym": "false",
-                    "theorem": "member_insert"
-                },
-                {
-                    "goal_id": "3.2.2.8",
-                    "method_name": "apply_backward_step",
-                    "theorem": "disjI1"
-                },
-                {
-                    "goal_id": "3.2.2.8",
-                    "method_name": "apply_backward_step",
-                    "theorem": "eq_refl"
-                },
-                {
-                    "fact_ids": [
-                        "3.2.2.2"
-                    ],
-                    "goal_id": "3.2.2.12",
-                    "method_name": "apply_prev"
-                },
-                {
-                    "goal_id": "3.2.2.12",
-                    "method_name": "introduction",
-                    "names": "x1"
-                },
-                {
-                    "fact_ids": [
-                        "3.2.2.5"
-                    ],
-                    "goal_id": "3.2.2.12.2",
-                    "method_name": "apply_prev"
-                },
-                {
-                    "goal_id": "3.2.2.12.2",
-                    "method_name": "rewrite_goal",
-                    "sym": "false",
-                    "theorem": "member_insert"
-                },
-                {
-                    "goal_id": "3.2.2.12.2",
-                    "method_name": "apply_backward_step",
-                    "theorem": "disjI2"
-                },
-                {
-                    "goal_id": "4",
-                    "method_name": "introduction"
-                },
-                {
-                    "fact_ids": [
-                        "4.0"
-                    ],
-                    "goal_id": "4.1",
-                    "method_name": "rewrite_goal",
-                    "sym": "false",
-                    "theorem": "if_not_P"
-                }
             ],
             "ty": "thm",
             "vars": {

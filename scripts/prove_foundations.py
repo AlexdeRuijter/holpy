@@ -388,6 +388,264 @@ def div_le() -> ProofTerm:
     return cases(T("n = 0"), goal, zero, nonzero)
 
 
+# --- set -----------------------------------------------------------------------------
+# The stored proof of member_delete wrote ``delete x A`` for ``delete A x``.
+
+
+def member_delete() -> ProofTerm:
+    return simp_goal(T("y ∈ delete A x ⟷ ¬(y = x) ∧ y ∈ A"), ["delete_def", "member_collect"], refl_goal)
+
+
+def _in_insert(y: Term, x: Term, A: Term, pt: ProofTerm, left: bool) -> ProofTerm:
+    """``y ∈ insert x A`` from ``pt``: ``y = x`` (``left``) or ``y ∈ A``."""
+    mi = thm("member_insert", y=y, x=x, A=A)
+    d = mi.prop.rhs
+    one = apply_theorem("disjI1", pt, inst=Inst(B=d.arg)) if left else apply_theorem("disjI2", pt, inst=Inst(A=d.arg1))
+    return mi.symmetric().equal_elim(one)
+
+
+def finite_image_inj_eq() -> ProofTerm:
+    # finite s from finite (image f s): s = image g (image f s) for the inverse
+    # g y = SOME x. x ∈ s ∧ f x = y, which injectivity makes exact.
+    inj_t = T("∀x. ∀y. x ∈ s ⟶ y ∈ s ⟶ f x = f y ⟶ x = y")
+    lhs, rhs = T("finite (image f s)"), T("finite s")
+    declare(z="'a", w="'b")
+    g = T("λy. SOME x. x ∈ s ∧ f x = y")
+
+    def body(H):
+        def inv(x, hx):  # x ∈ s ⊢ (SOME x1. x1 ∈ s ∧ f x1 = f x) = x
+            P = T("λx1. x1 ∈ s ∧ f x1 = f %s" % x.name)
+            some = _bn(apply_theorem("someI", conjI(hx, ProofTerm.reflexive(T("f %s" % x.name))), inst=Inst(P=P, x=x)))
+            a, b = conjD(some)
+            return H.forall_elim(some.prop.arg1.arg1).forall_elim(x).implies_elim(a).implies_elim(hx).implies_elim(b)
+
+        def fwd(hfin):
+            fin2 = apply_theorem("finite_image", hfin, inst=Inst(f=g))  # finite (image g (image f s))
+            z = T("(z::'a)")
+
+            def l2r(h):
+                def f1(w, hw):
+                    e1, wm = conjD(hw)  # z = g w, w ∈ image f s
+
+                    def f2(x, hx):
+                        e2, xs = conjD(hx)  # w = f x, x ∈ s
+                        zx = e1.transitive(_bn(ProofTerm.reflexive(g).combination(e2))).transitive(inv(x, xs))
+                        return xs.on_prop(arg1_conv(rewr_conv(zx.symmetric())))
+                    return ex_elim(wm.on_prop(rewr_conv("in_image")), T("z ∈ s"), "x_", f2)
+                return ex_elim(_bn(h.on_prop(rewr_conv("in_image"))), T("z ∈ s"), "w_", f1)
+
+            def r2l(h):
+                fz = ex_intro(T("∃x. f z = f x ∧ x ∈ s"), z, conjI(ProofTerm.reflexive(T("f z")), h))
+                fzm = fz.on_prop(rewr_conv("in_image", sym=True))  # f z ∈ image f s
+                ex = apply_theorem("exI", conjI(inv(z, h).symmetric(), fzm), inst=Inst(
+                    P=T("λw. z = (SOME x. x ∈ s ∧ f x = w) ∧ w ∈ image f s"), a=T("f z")))
+                return ex.on_prop(rewr_conv("in_image", sym=True))
+            same = iff(T("z ∈ image (λy. SOME x. x ∈ s ∧ f x = y) (image f s)"), T("z ∈ s"), l2r, r2l)
+            ext = apply_theorem("member_ext", same.forall_intr(z))
+            return fin2.on_prop(arg_conv(rewr_conv(ext)))
+        return iff(lhs, rhs, fwd, lambda h: apply_theorem("finite_image", h, inst=Inst(f=T("f"))))
+    return imp(inj_t, body)
+
+
+def card_image_inj() -> ProofTerm:
+    # finite_induct_strong with the motive "injective on t ⟶ card (image f t) = card t".
+    inj_t = T("∀x. ∀y. x ∈ s ⟶ y ∈ s ⟶ f x = f y ⟶ x = y")
+    declare(t="'a set", u="'a", w="'a")
+    mot = T("λt. (∀x. ∀y. x ∈ t ⟶ y ∈ t ⟶ f x = f y ⟶ x = y) ⟶ card (image f t) = card t")
+
+    def base():
+        h = assume("∀x. ∀y. x ∈ ∅ ⟶ y ∈ ∅ ⟶ f x = f y ⟶ x = y")
+        g = T("card (image f ∅) = card (∅::'a set)")
+        return simp_goal(g, ["image_empty", "card_empty"], refl_goal).implies_intr(h.prop)
+
+    def step():
+        u, t = T("(u::'a)"), T("(t::'a set)")
+        ih_t = beta_norm(mot(t))
+        ih = ProofTerm.assume(ih_t)
+        nx, fin = assume("¬(u ∈ t)"), assume("finite t")
+        H = assume("∀x. ∀y. x ∈ insert u t ⟶ y ∈ insert u t ⟶ f x = f y ⟶ x = y")
+        a, b = T("(x::'a)"), T("(y::'a)")
+        ha, hb, he = assume("x ∈ t"), assume("y ∈ t"), assume("f x = f y")
+        inj_on_t = H.forall_elim(a).forall_elim(b).implies_elim(_in_insert(a, u, t, ha, False)) \
+            .implies_elim(_in_insert(b, u, t, hb, False)).implies_elim(he)
+        inj_on_t = inj_on_t.implies_intr(he.prop).implies_intr(hb.prop).implies_intr(ha.prop).forall_intr(b).forall_intr(a)
+        same_card = ih.implies_elim(inj_on_t)  # card (image f t) = card t
+
+        def fu_in_image(hm):  # f u ∈ image f t ⊢ false
+            def f1(w, hw):
+                e, wt = conjD(hw)  # f u = f w, w ∈ t
+                uw = H.forall_elim(u).forall_elim(w).implies_elim(_in_insert(u, u, t, ProofTerm.reflexive(u), True)) \
+                    .implies_elim(_in_insert(w, u, t, wt, False)).implies_elim(e)
+                return apply_theorem("negE", nx, wt.on_prop(arg1_conv(rewr_conv(uw.symmetric()))))
+            return ex_elim(hm.on_prop(rewr_conv("in_image")), false, "w_", f1)
+        fu_new = neg_intro(T("f u ∈ image f t"), fu_in_image)
+        finimg = apply_theorem("finite_image", fin, inst=Inst(f=T("f")))
+        c1 = apply_theorem("card_insert", finimg, inst=Inst(x=T("f u"))).on_rhs(rewr_conv("if_not_P", conds=[fu_new]))
+        c2 = apply_theorem("card_insert", fin, inst=Inst(x=u)).on_rhs(rewr_conv("if_not_P", conds=[nx]))
+        res = ProofTerm.reflexive(T("(card::'b set ⇒ nat)")).combination(thm("image_insert", f=T("f"), x=u, s=t))
+        res = res.transitive(c1).transitive(ProofTerm.reflexive(T("Suc")).combination(same_card)).transitive(c2.symmetric())
+        res = res.implies_intr(H.prop)
+        return res.implies_intr(fin.prop).implies_intr(nx.prop).implies_intr(ih_t).forall_intr(t).forall_intr(u)
+
+    def body(H, fin):
+        return apply_theorem("finite_induct_strong", fin, base(), step(), inst=Inst(P=mot)).implies_elim(H)
+    return imp(inj_t, lambda H: imp(T("finite s"), lambda fin: body(H, fin)))
+
+
+def nat_finite() -> ProofTerm:
+    # The stored proof had three z3 steps; one of them stops being solved (60 s timeout)
+    # once card_image_inj, earlier in the file, loads. This proof uses no oracle.
+    declare(t="nat set", u="nat", v="nat", c="nat")
+    bound = T("λt::nat set. ∃a::nat. ∀x::nat. x ∈ t ⟶ x ≤ a")
+
+    def fwd(fin):
+        v = T("(v::nat)")
+        hv = assume("v ∈ (∅::nat set)")
+        base = ex_intro(T("∃a::nat. ∀x::nat. x ∈ (∅::nat set) ⟶ x ≤ a"), T("(0::nat)"), absurd(
+            thm("member_empty", x=v), hv, T("v ≤ 0")).implies_intr(hv.prop).forall_intr(v))
+
+        u, t = T("(u::nat)"), T("(t::nat set)")
+        ih_t = beta_norm(bound(t))
+        nx, fint = assume("¬(u ∈ t)"), assume("finite t")
+
+        def grow(c, hc):  # hc: ∀x. x ∈ t ⟶ x ≤ c; the new bound is u + c
+            new = T("u + c")
+            hm = assume("v ∈ insert u t")
+            d = thm("member_insert", y=v, x=u, A=t).equal_elim(hm)
+            u_le = thm("le_add", m=u, n=T("c"))
+            c_le = thm("le_add", m=T("c"), n=u).on_prop(arg_conv(rewr_conv("add_comm")))
+            le = disj_elim(d, T("v ≤ u + c"), lambda e: u_le.on_prop(arg1_conv(rewr_conv(e.symmetric()))),
+                           lambda m: apply_theorem("less_eq_trans", hc.forall_elim(v).implies_elim(m), c_le))
+            return ex_intro(T("∃a. ∀x. x ∈ insert u t ⟶ x ≤ a"), new, le.implies_intr(hm.prop).forall_intr(v))
+        step = ex_elim(ProofTerm.assume(ih_t), T("∃a. ∀x. x ∈ insert u t ⟶ x ≤ a"), "c", grow)
+        step = step.implies_intr(fint.prop).implies_intr(nx.prop).implies_intr(ih_t).forall_intr(t).forall_intr(u)
+        return apply_theorem("finite_induct_strong", fin, base, step, inst=Inst(P=bound))
+
+    def bwd(h):
+        def f(n, hn):
+            v = T("(v::nat)")
+            hv = assume("v ∈ s")
+            mem = thm("member_collect", x=v, P=T("λm::nat. m ≤ %s" % n.name)).on_prop(arg_conv(beta_norm_conv()))
+            sub = mem.symmetric().equal_elim(hn.forall_elim(v).implies_elim(hv)).implies_intr(hv.prop).forall_intr(v)
+            sub = thm("subset_def", A=T("s"), B=T("{m. m ≤ %s}" % n.name)).symmetric().equal_elim(sub)
+            return apply_theorem("finite_subset", thm("finite_natseg_le", n=n), sub)
+        return ex_elim(h, T("finite s"), "n", f)
+    return iff(T("finite s"), T("∃a. ∀x. x ∈ s ⟶ x ≤ a"), fwd, bwd)
+
+
+# --- iterate -------------------------------------------------------------------------
+
+
+def _monoidal_ac(hm: ProofTerm) -> list:
+    """The five conjuncts of monoidal_ac: lid, rid, comm, assoc, left commutativity."""
+    c, parts = apply_theorem("monoidal_ac", hm), []
+    for _ in range(4):
+        parts.append(apply_theorem("conjD1", c))
+        c = apply_theorem("conjD2", c)
+    return parts + [c]
+
+
+def _insert_absorb(hx: ProofTerm, x: Term, s: Term) -> ProofTerm:
+    """``x ∈ s ⊢ insert x s = s``."""
+    declare(z_=x.get_type())
+    z = Var("z_", x.get_type())
+    zs = T("z_ ∈ s")
+    mi = thm("member_insert", y=z, x=x, A=s)
+
+    def fwd(h):
+        return disj_elim(mi.equal_elim(h), zs, lambda e: hx.on_prop(arg1_conv(rewr_conv(e.symmetric()))), lambda m: m)
+    return apply_theorem("member_ext", iff(mi.prop.lhs, zs, fwd, lambda h: _in_insert(z, x, s, h, False)).forall_intr(z))
+
+
+def _lcomm(lcomm: ProofTerm, F: Term) -> ProofTerm:
+    """``∀x y s. ¬(x = y) ⟶ F x (F y s) = F y (F x s)`` for ``F = λx a. op (f x) a``."""
+    declare(a1="'b", b1="'b", c1="'a")
+    a, b, c = T("(a1::'b)"), T("(b1::'b)"), T("(c1::'a)")
+    eq = lcomm.forall_elim(T("f a1")).forall_elim(T("f b1")).forall_elim(c)
+    lhs = ProofTerm.reflexive(F(a)(F(b)(c))).on_rhs(beta_norm_conv())
+    rhs = ProofTerm.reflexive(F(b)(F(a)(c))).on_rhs(beta_norm_conv())
+    eq = lhs.transitive(eq).transitive(rhs.symmetric())
+    return eq.implies_intr(T("¬(a1 = b1)")).forall_intr(c).forall_intr(b).forall_intr(a)
+
+
+def iterate_insert_gen() -> ProofTerm:
+    goal = T("iterate op (insert x s) f = (if x ∈ s then iterate op s f else op (f x) (iterate op s f))")
+    x, s, F, S, n = T("x"), T("s"), T("λx. λa. op (f x) a"), T("support op f s"), T("neutral op")
+
+    def body(hm, hf):
+        lid, _, _, _, lcomm = _monoidal_ac(hm)
+
+        def member(hx):  # insert x s = s
+            return simp_goal(goal, [_insert_absorb(hx, x, s), rewr_conv("if_P", conds=[hx])], refl_goal)
+
+        def new(nx):
+            rhs = ProofTerm.reflexive(goal.rhs).on_rhs(rewr_conv("if_not_P", conds=[nx]))  # = op (f x) (iterate op s f)
+            it = goal.lhs.fun.fun  # iterate op
+
+            def neutral(e):  # f x = neutral op: the support does not change
+                si = thm("support_insert", op=T("op"), f=T("f"), x=x, s=s).on_rhs(rewr_conv("if_P", conds=[e]))
+                l = thm("iterate_support", op=T("op"), f=T("f"), s=T("insert x s")).symmetric()
+                l = l.transitive(ProofTerm.reflexive(it).combination(si).combination(ProofTerm.reflexive(T("f"))))
+                l = l.transitive(thm("iterate_support", op=T("op"), f=T("f"), s=s))
+                r = rhs.on_rhs(arg1_conv(rewr_conv(e))).on_rhs(rewr_conv(lid.forall_elim(T("iterate op s f"))))
+                return l.transitive(r.symmetric())
+
+            def not_neutral(ne):  # the support gains x: finite_recursion on it
+                si = thm("support_insert", op=T("op"), f=T("f"), x=x, s=s).on_rhs(rewr_conv("if_not_P", conds=[ne]))
+                rec = apply_theorem("finite_recursion", _lcomm(lcomm, F), inst=Inst(f=F, b=n))
+                rec = apply_theorem("conjD2", rec).forall_elim(x).forall_elim(S).implies_elim(hf)
+                x_out = neg_intro(T("x ∈ support op f s"), lambda h: apply_theorem(
+                    "negE", nx, apply_theorem("conjD1", h.on_prop(rewr_conv("in_support")))))
+                rec = rec.on_rhs(rewr_conv("if_not_P", conds=[x_out])).on_rhs(beta_norm_conv())
+                l = thm("iterate_def", op=T("op"), s=T("insert x s"), f=T("f")).on_rhs(top_sweep_conv(rewr_conv(si)))
+                fin = apply_theorem("finite_insert", hf, inst=Inst(x=x))
+                l = l.on_rhs(rewr_conv("if_P", conds=[fin])).transitive(rec)
+                its = thm("iterate_def", op=T("op"), s=s, f=T("f")).on_rhs(rewr_conv("if_P", conds=[hf]))
+                return l.transitive(rhs.on_rhs(arg_conv(rewr_conv(its))).symmetric())
+            return cases(T("f x = neutral op"), goal, neutral, not_neutral)
+        return cases(T("x ∈ s"), goal, member, new)
+    return imp(T("monoidal op"), lambda hm: imp(T("finite (support op f s)"), lambda hf: body(hm, hf)))
+
+
+def iterate_closed() -> ProofTerm:
+    goal = T("P (iterate op s f)")
+    declare(t="'b set", u="'b", v="'b")
+    mot = T("λt. (∀x. x ∈ t ⟶ P (f x)) ⟶ P (iterate op t f)")
+
+    def body(hm, hn, hc, hs):
+        def base():
+            h = assume("∀x. x ∈ ∅ ⟶ P (f x)")
+            e = apply_theorem("iterate_empty", hm, inst=Inst(f=T("f")))
+            return hn.on_prop(arg_conv(rewr_conv(e.symmetric()))).implies_intr(h.prop)
+
+        def step():
+            u, t, v = T("(u::'b)"), T("(t::'b set)"), T("(v::'b)")
+            ih_t = beta_norm(mot(t))
+            ih = ProofTerm.assume(ih_t)
+            nx, fin = assume("¬(u ∈ t)"), assume("finite t")
+            H, hv = assume("∀x. x ∈ insert u t ⟶ P (f x)"), assume("v ∈ t")
+            on_t = H.forall_elim(v).implies_elim(_in_insert(v, u, t, hv, False)).implies_intr(hv.prop).forall_intr(v)
+            p_fu = H.forall_elim(u).implies_elim(_in_insert(u, u, t, ProofTerm.reflexive(u), True))
+            p_op = hc.forall_elim(T("f u")).forall_elim(T("iterate op t f")).implies_elim(p_fu).implies_elim(ih.implies_elim(on_t))
+            e = apply_theorem("iterate_insert", hm, fin, inst=Inst(x=u, f=T("f"))).on_rhs(rewr_conv("if_not_P", conds=[nx]))
+            r = p_op.on_prop(arg_conv(rewr_conv(e.symmetric()))).implies_intr(H.prop)
+            return r.implies_intr(fin.prop).implies_intr(nx.prop).implies_intr(ih_t).forall_intr(t).forall_intr(u)
+
+        def finite_support(hf):
+            q = apply_theorem("finite_induct_strong", hf, base(), step(), inst=Inst(P=mot))
+            u, hu = T("(u::'b)"), assume("u ∈ support op f s")
+            q = q.implies_elim(hs.forall_elim(u).implies_elim(hu.on_prop(rewr_conv("in_support"))).implies_intr(hu.prop).forall_intr(u))
+            return q.on_prop(arg_conv(rewr_conv(thm("iterate_support", op=T("op"), f=T("f"), s=T("s")))))
+
+        def infinite_support(nf):
+            e = thm("iterate_def", op=T("op"), s=T("s"), f=T("f")).on_rhs(rewr_conv("if_not_P", conds=[nf]))
+            return hn.on_prop(arg_conv(rewr_conv(e.symmetric())))
+        return cases(T("finite (support op f s)"), goal, finite_support, infinite_support)
+    hyps = [T("monoidal op"), T("P (neutral op)"), T("∀x. ∀y. P x ⟶ P y ⟶ P (op x y)"),
+            T("∀x. x ∈ s ∧ ¬(f x = neutral op) ⟶ P (f x)")]
+    return imp(hyps[0], lambda a: imp(hyps[1], lambda b: imp(hyps[2], lambda c: imp(hyps[3], lambda d: body(a, b, c, d)))))
+
+
 TARGETS: Dict[str, Dict[str, Callable[[], ProofTerm]]] = {
     "logic_base": {
         "someI": someI,
@@ -415,6 +673,16 @@ TARGETS: Dict[str, Dict[str, Callable[[], ProofTerm]]] = {
         "sub_eq_0": _pyproof(foundation_proofs.sub_eq_0),
         "nat_MAX": nat_MAX,
         "div_le": div_le,
+    },
+    "set": {
+        "member_delete": member_delete,
+        "finite_image_inj_eq": finite_image_inj_eq,
+        "card_image_inj": card_image_inj,
+        "nat_finite": nat_finite,
+    },
+    "iterate": {
+        "iterate_insert_gen": iterate_insert_gen,
+        "iterate_closed": iterate_closed,
     },
 }
 
