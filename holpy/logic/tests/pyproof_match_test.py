@@ -285,6 +285,14 @@ def f(n: nat):
 '''
 
 
+NONLINEAR = '''
+def f(n: nat):
+    show(n * n >= n)
+    assert 0 * 0 >= 0, by(auto)
+    assert n * n >= n, by({how})
+'''
+
+
 class ByInductTest(unittest.TestCase):
     def test_default_rule_and_named_rule(self) -> None:
         for how in ("induct(n)", "induct(L.nat_induct, n)"):
@@ -292,11 +300,18 @@ class ByInductTest(unittest.TestCase):
             self.assertEqual(ct.check().hyps, (), how)
 
     def test_a_missing_premise_is_printed(self) -> None:
+        # a premise linear arithmetic cannot prove (a product of the induction variable)
         with self.assertRaises(PyProofError) as cm:
-            build(BYINDUCT.format(how="induct(n)").replace(
-                "    for m in nat:\n        if m + 0 == m:\n            assert m + 1 + 0 == m + 1, by(auto)\n", ""),
-                "real")
+            build(NONLINEAR.format(how="induct(n)"), "real")
         self.assertIn("needs the premise", str(cm.exception))
+
+    def test_an_omitted_premise_that_arithmetic_proves_is_reported(self) -> None:
+        src = BYINDUCT.format(how="induct(n)").replace(
+            "    for m in nat:\n        if m + 0 == m:\n            assert m + 1 + 0 == m + 1, by(auto)\n", "")
+        ct = build(src, "real")
+        self.assertEqual(ct.check().hyps, ())
+        self.assertTrue(any("by linear arithmetic" in u for u in ct.uses))
+        self.assertIn((5, "linarith (premise)"), ct.auto_steps)  # the line of the induct step
 
     def test_the_variable_must_be_in_the_claim_and_a_variable(self) -> None:
         with self.assertRaises(PyProofError) as cm:
@@ -305,6 +320,18 @@ class ByInductTest(unittest.TestCase):
         with self.assertRaises(PyProofError) as cm:
             build(BYINDUCT.format(how="induct(n + 1)"), "real")
         self.assertIn("is not one", str(cm.exception))
+
+
+class PremiseByArithmeticTest(unittest.TestCase):
+    def test_module_report_and_json_show_the_premise_the_search_proved(self) -> None:
+        from holpy.logic.pyproof import compile_module
+        from holpy.logic.tests import pyproof_fixture_premise as fx
+        cm = compile_module(fx)
+        self.assertEqual(cm.report["plus_zero"].status, "proved")
+        self.assertTrue(any("linarith (premise)" in a for a in cm.report["plus_zero"].auto))
+        self.assertTrue(any("by linear arithmetic" in u for u in cm["plus_zero"].result.uses))
+        self.assertTrue(any(a["solver"] == "linarith (premise)" for a in cm["plus_zero"].full["auto"]))
+        cm.check()  # the stored proof has the macro step spelled out and re-checks
 
 
 class ExportTest(unittest.TestCase):

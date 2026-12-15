@@ -13,6 +13,7 @@ import contextlib
 import io
 import json
 import linecache
+import re
 import os
 import sys
 import tempfile
@@ -34,6 +35,13 @@ def stored_text(cell: dict[str, Any]) -> str:
         elif o["output_type"] == "execute_result":
             out.append("".join(o["data"]["text/plain"]) + "\n")
     return "".join(out)
+
+
+def comparable(text: str) -> str:
+    """The text with the failure message of the ``auto.solve`` solver left out: it is the
+    message of whichever registered macro tried the claim last, so it depends on which
+    modules the process has loaded (running the macro tests first changes it)."""
+    return re.sub(r"(auto\.solve: )[^\n]*", r"\1...", text).strip()
 
 
 def run_cell(source: str, filename: str, ns: dict[str, Any]) -> str:
@@ -77,7 +85,7 @@ class PyProofTutorialTest(unittest.TestCase):
                     with self.subTest(cell=i):
                         got = run_cell(source, os.path.join(tmp, f"cell_{i}.py"), ns)
                         if "have_max_plus" not in source:
-                            self.assertEqual(got.strip(), stored_text(cell).strip())
+                            self.assertEqual(comparable(got), comparable(stored_text(cell)))
             finally:
                 os.chdir(cwd)
                 sys.path.remove(tmp)
