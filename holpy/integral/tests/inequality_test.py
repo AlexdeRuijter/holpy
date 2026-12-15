@@ -10,6 +10,8 @@ from holpy.data import set as hol_set
 from holpy.data import nat
 from holpy.integral.parser import parse_expr, parse_interval
 from holpy.integral import inequality
+# Registers the sin/cos/log/exp normalisations that tighten the bounds below.
+from holpy.integral import proof  # noqa: F401
 from holpy.integral.convert import expr_to_holpy
 from holpy.integral.inequality import get_bounds_proof, interval_to_holpy, IntervalInequalityMacro
 from holpy.syntax import parser
@@ -17,6 +19,7 @@ from holpy.syntax import parser
 
 class InequalityTest(unittest.TestCase):
     def testParity(self):
+        context.set_context('interval_arith')
         test_data = [0,1,2,3,10,11]
         for n in test_data:
             if n % 2 == 0:
