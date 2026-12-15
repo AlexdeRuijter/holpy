@@ -189,10 +189,10 @@ class RecheckTest(unittest.TestCase):
 
     def test_missing_obligation_is_incomplete_also_through_another_obligation(self):
         certified = dict(self.certified)
-        del certified["logic_base.the_equality"]
+        del certified["logic_base.The_def"]
         self.assertEqual(self.status("realset.sup_def", certified=certified)[0], "incomplete")
         status, why = self.status("realset.sup_conj", certified=certified)
-        self.assertEqual((status, why), ("incomplete", "obligation logic_base.the_equality: no certificate"))
+        self.assertEqual((status, why), ("incomplete", "obligation logic_base.The_def: no certificate"))
 
     def test_what_an_install_carries_is_small(self):
         size = record.CERTIFIED_PATH.stat().st_size + hol_light.MAP_PATH.stat().st_size
@@ -271,10 +271,10 @@ class HolLightTest(unittest.TestCase):
         false = 'cert_run "t.false" `!x:real. x = &0` (fun () -> MESON_TAC[]);;'
         axiom = 'cert_run "t.axiom" `!x:real. x = &0` (fun () -> ACCEPT_TAC(new_axiom `!x:real. x = &0`));;'
         unparsed = 'cert_run "t.unparsed" `inv &0 = &0` (fun () -> ALL_TAC);;'
-        good = [lines["real.real_le_trans_conj"], lines["logic_base.the_equality"]]
+        good = [lines["real.real_le_trans_conj"], lines["logic_base.The_def"]]
         res = runner.run([good[0], false, unparsed, good[1], axiom, lines["real.real_le_refl"]],
                          runner.hol_light_dir())
-        self.assertTrue(res["real.real_le_trans_conj"]["ok"] and res["logic_base.the_equality"]["ok"])
+        self.assertTrue(res["real.real_le_trans_conj"]["ok"] and res["logic_base.The_def"]["ok"])
         self.assertFalse(res["t.false"]["ok"])
         self.assertNotIn("t.unparsed", res)
         self.assertEqual(res["t.axiom"]["error"], "axioms-changed")

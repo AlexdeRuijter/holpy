@@ -25,7 +25,8 @@ cert_run "real.real_le_refl" `(!x:real. (x <= x))` (fun () -> REPEAT GEN_TAC THE
 cert_run "real.real_le_antisym" `(!x:real. (!y:real. (((x <= y) /\ (y <= x)) = (x = y))))` (fun () -> REPEAT GEN_TAC THEN MATCH_ACCEPT_TAC REAL_LE_ANTISYM);;
 cert_run "real.real_le_trans_conj" `(!x:real. (!y:real. (!z:real. (((x <= y) /\ (y <= z)) ==> (x <= z)))))` (fun () -> REPEAT GEN_TAC THEN MATCH_ACCEPT_TAC REAL_LE_TRANS);;
 cert_run "real.real_le_total" `(!x:real. (!y:real. ((x <= y) \/ (y <= x))))` (fun () -> REPEAT GEN_TAC THEN MATCH_ACCEPT_TAC REAL_LE_TOTAL);;
-cert_run "logic_base.the_equality" `(!P:(A->bool). (!a:A. ((P a) ==> ((!x:A. ((P x) ==> (x = a))) ==> ((@x:A. (P x)) = a)))))` (fun () -> MESON_TAC[]);;
+cert_run "logic_base.some_AX" `(!P:(A->bool). (!x:A. ((P x) ==> (P ((@) P)))))` (fun () -> REPEAT GEN_TAC THEN MATCH_ACCEPT_TAC SELECT_AX);;
+cert_run "logic_base.The_def" `(!P:(A->bool). (((@) P) = ((@) P)))` (fun () -> MESON_TAC[]);;
 cert_run "realset.sup_def" `(!s:(real->bool). ((sup s) = (@a:real. ((!x:real. ((x IN s) ==> (x <= a))) /\ (!b:real. ((!x:real. ((x IN s) ==> (x <= b))) ==> (a <= b)))))))` (fun () -> REPEAT GEN_TAC THEN MATCH_ACCEPT_TAC sup);;
 cert_run "realset.inf_def" `(!s:(real->bool). ((inf s) = (@a:real. ((!x:real. ((x IN s) ==> (a <= x))) /\ (!b:real. ((!x:real. ((x IN s) ==> (b <= x))) ==> (b <= a)))))))` (fun () -> REPEAT GEN_TAC THEN MATCH_ACCEPT_TAC inf);;
 cert_run "realset.has_sup_def" `(!b:real. (!s:(real->bool). ((s has_sup b) = (!c:real. ((!x:real. ((x IN s) ==> (x <= c))) = (b <= c))))))` (fun () -> REPEAT GEN_TAC THEN MATCH_ACCEPT_TAC has_sup);;

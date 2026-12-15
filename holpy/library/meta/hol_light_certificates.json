@@ -1,5 +1,6 @@
 {
 "certified": {
+"logic_base.The_def": "89ed4dc44bbc80fdd97c0b4eb3fb0696e072ca5ac1fe59f488dbe8fa16811638",
 "logic_base.conjD1": "2c47758f10a10453eb2c5dc1364d08b3a0e96eecedf793c4632b8e7d672cf1f3",
 "logic_base.conjD2": "3db4af2a9d1074d2ecebf79151c51df0a9ed4c2a73c73e13ce9fda5695103e8a",
 "logic_base.conjI": "2a08a1adfaa5a961211617f4cbbe680b34f0eda7f464cd4101cff7c36a99b115",
@@ -11,7 +12,7 @@
 "logic_base.falseE": "4b117a35698540de86c4c05458a7aa3ddfda0c75a275418d1e7d47da83a51cad",
 "logic_base.negE": "7f4dea8c902c65c684572245571e40b9fc0d9e790c79485a0e1f1b7d78d8fc41",
 "logic_base.negI": "a22db65904bbcb8ca8cccb65d3b38bd8b51d2be32307b59c7ba62b7d2290461b",
-"logic_base.the_equality": "8034e36b2d43f54c4f3ec7c7c36356c5feeebb129daee977d39fe4058d87d7b7",
+"logic_base.some_AX": "e3b282fd2cfcd55bac444e914ef3a5e446954864111bc7aa1c769f141d401c2c",
 "logic_base.trueI": "b40fe1a634f7abf06bc1fbb234281139fc0f71235c3ad17035b1a60bfd6af8d3",
 "real.real_add_assoc": "68005e40e120cb10b839ebdbfd4e6f218c3cac8986b79a70365565b6d764564b",
 "real.real_add_comm": "90b6bb01021d8191ba8ad61babe363c0f15051594ee8c13739d42c6817f5cd8c",

@@ -1,4 +1,16 @@
 {
+ "logic_base.The_def": {
+  "from": [],
+  "obligations": [
+   "logic_base.The_def",
+   "logic_base.some_AX"
+  ],
+  "result": "proved",
+  "script_sha256": "c3900575a2c68709d21654138abeac3b0ecd7c1b97cc8b7fe97715467f17dc90",
+  "source": "hol_light",
+  "statement_sha256": "c5eabf27327ad23a055d881817b12af59ed06708a6b92327ffee019c703e997c",
+  "target_sha256": "621a5fd943e9ceb0eca879ef1c02a3ced7fb87bffb93d3a21c6a34386d9ce911"
+ },
  "logic_base.conjD1": {
   "from": [],
   "obligations": [
@@ -138,16 +150,16 @@
   "statement_sha256": "2f701d42548b46fbd30fe9daf45b2ea549d08ee510d8079f0b9f1fdc311c17f9",
   "target_sha256": "18a321163bd21ee3cdae1af3691fab8d6da060d68152377ac4607e62b02c9e2b"
  },
- "logic_base.the_equality": {
-  "from": [],
+ "logic_base.some_AX": {
+  "name": "SELECT_AX",
   "obligations": [
-   "logic_base.the_equality"
+   "logic_base.some_AX"
   ],
   "result": "proved",
-  "script_sha256": "6f428c87adb31a157e37f4731fd52ab836ba35c8977a88c5089cfa631ce2dd36",
+  "script_sha256": "398c5fe9462cd87d8b8ee1e7ca9a1712c011b2645e69159bf6fa9504ad0a719d",
   "source": "hol_light",
-  "statement_sha256": "f5dfd68b71769434593f8d49e5d334570c5d7cec9da5a44a12d04f176ddf3670",
-  "target_sha256": "4ec1b409d32f462ead448bbe2f24c13d8d53ff501534c645847d0c75704e4ee3"
+  "statement_sha256": "69667c664f561df233bef7be4bf929135cf990d17cb4c4f17033e4d21282d55f",
+  "target_sha256": "4a3f7aa44087837c4f3b40e6c6e14775495a92bf47ad7ba1dd1a37bbfdd7dc61"
  },
  "logic_base.trueI": {
   "from": [],
@@ -446,10 +458,10 @@
  "realset.inf_def": {
   "name": "inf",
   "obligations": [
+   "logic_base.The_def",
    "logic_base.conjD1",
    "logic_base.conjD2",
    "logic_base.conjI",
-   "logic_base.the_equality",
    "realset.inf_def"
   ],
   "result": "proved",
@@ -523,10 +535,10 @@
  "realset.sup_def": {
   "name": "sup",
   "obligations": [
+   "logic_base.The_def",
    "logic_base.conjD1",
    "logic_base.conjD2",
    "logic_base.conjI",
-   "logic_base.the_equality",
    "realset.sup_def"
   ],
   "result": "proved",
