@@ -26,6 +26,7 @@ from holpy.logic.pyproof.api import LazyTheorem
 from holpy.logic.pyproof.registries import reachable, scoped
 from holpy.logic.pyproof.definitions import CompiledDefinition, LazyDefinition
 from holpy.logic.pyproof.errors import CompiledTheorem, PyProofError
+from holpy.logic.pyproof.inherited import Inherited
 from holpy.logic.pyproof.provenance import source_dict
 from holpy.logic.pyproof.structures import Member, Structure, StructureItem, analyse
 from holpy.logic.pyproof.report import ItemReport, ModuleReport
@@ -226,6 +227,10 @@ def _theorem_json(ct: CompiledTheorem, line: int) -> tuple[dict[str, Any], dict[
     return full, statement
 
 
+def _assumptions_json(a: Any) -> dict[str, str]:
+    return {"name": a.name, "theory": a.theory, "status": a.status, "via": a.via}
+
+
 def compile_module(module: types.ModuleType | dict[str, Any], *, theory: str | None = None,
                    name: str | None = None, keep_going: bool = True) -> CompiledModule:
     with scoped(reachable(module)):  # only this module's registrations (and its imports')
@@ -289,6 +294,10 @@ def _compile_module(module: types.ModuleType | dict[str, Any], *, theory: str | 
                                "type": printer.print_type(ct.type),
                                "prop": export_term(ct.prop)}
             mi.full["source"] = mi.source
+            if kind == "thm":
+                with result.active():
+                    mi.full["assumptions"] = [_assumptions_json(a) for a in ct.assumptions(
+                        exclude={x.__name__ for x in members})]
             if kind == "thm" and ct.auto_steps:  # steps by(auto) closed: the proof stores the
                 # solver's result; the source keeps by(auto)
                 mi.full["auto"] = [{"line": n, "solver": sv} for n, sv in ct.auto_steps]
@@ -333,11 +342,12 @@ def _report_of(mod: CompiledModule) -> ModuleReport:
     for i in mod.items:
         if isinstance(i.result, CompiledTheorem):
             ct = i.result
+            assumed = [Inherited(**a) for a in (i.full or {}).get("assumptions", [])]
             rows.append(ItemReport(i.name, ct.status, i.line,
                                    gaps=[f"line {g.lineno}: {g.kind}" for g in ct.gaps],
                                    cites=list(ct.cites), oracles=sorted(ct.oracles),
                                    auto=[f"line {n}: {sv}" for n, sv in ct.auto_steps],
-                                   rests_on=roots(i.name, {i.name}),
+                                   rests_on=roots(i.name, {i.name}), assumptions=assumed,
                                    sizes=_sizes(mod, ct) if i.kind == "thm" else {}))
         elif i.result is not None:
             rows.append(ItemReport(i.name, "defined", i.line))

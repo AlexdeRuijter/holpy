@@ -17,16 +17,25 @@ from holpy.logic.pyproof.module import compile_module
 
 
 def check_module(module: Any, *, theory: str | None = None,
-                 allow_unproved: bool = False) -> list[str]:
+                 allow_unproved: bool = False, no_assumptions: bool = False,
+                 info: list[str] | None = None) -> list[str]:
     """Problems with ``module`` (empty when it passes): items that do not compile, failed
     steps, unproved items (unless allowed), and anything the kernel rejects on re-checking
-    the exported proofs."""
+    the exported proofs. A theorem that rests on library theorems the library does not
+    prove is listed in ``info`` (one line each); with ``no_assumptions`` it is a problem."""
     problems: list[str] = []
     cm = compile_module(module, theory=theory)
     for it in cm.items:
         if it.error:
             problems.append(f"{it.name}: does not compile: {it.error.splitlines()[0]}")
             continue
+        for a in (it.full or {}).get("assumptions", []):
+            line = f"{it.name}: assumes {a['name']} ({a['theory']}): {a['status']}" + (
+                "" if a["via"] == "direct" else f", through {a['via']}")
+            if no_assumptions:
+                problems.append(line)
+            elif info is not None:
+                info.append(line)
         gaps = getattr(it.result, "gaps", [])
         for g in gaps:
             if g.kind == "failed" or not allow_unproved:
@@ -49,6 +58,9 @@ def main(argv: list[str] | None = None) -> int:
     ck.add_argument("--theory", help="the theory the module extends")
     ck.add_argument("--allow-unproved", action="store_true",
                     help="accept by(sorry) and statement-only theorems")
+    ck.add_argument("--no-assumptions", action="store_true",
+                    help="fail when a theorem rests on library theorems that have no proof "
+                         "or an oracle proof (otherwise they are listed as information)")
     args = ap.parse_args(argv)
     try:
         mod = importlib.import_module(args.module)
@@ -57,7 +69,11 @@ def main(argv: list[str] | None = None) -> int:
               "annotations` as its first statement: annotations such as Mat[n, n] are never "
               "evaluated)", file=sys.stderr)
         return 2
-    problems = check_module(mod, theory=args.theory, allow_unproved=args.allow_unproved)
+    info: list[str] = []
+    problems = check_module(mod, theory=args.theory, allow_unproved=args.allow_unproved,
+                            no_assumptions=args.no_assumptions, info=info)
+    for line in info:
+        print(line)
     for p in problems:
         print(p, file=sys.stderr)
     print(f"{args.module}: {'FAILED' if problems else 'ok'}"

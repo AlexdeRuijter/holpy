@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from typing import Any, Iterable
 
 from holpy.kernel import theory
 from holpy.kernel.proof import ItemID, Proof
@@ -78,6 +79,21 @@ class CompiledTheorem:
         if any(g.kind == "unproved" for g in self.gaps):
             return "unproved"
         return "conditional" if self.conditional else "proved"
+
+    def assumptions(self, exclude: Iterable[str] = ()) -> tuple[Any, ...]:
+        """Library theorems this proof rests on that the library does not fully prove
+        (stored without a proof, with a ``sorry``, or with an oracle step), through
+        everything the kernel applies when it checks the proof, macros expanded, and
+        through the stored proofs of those theorems. ``exclude`` leaves out theorems of the
+        module being compiled, which carry their own status. Empty for a self-contained
+        proof. See :mod:`holpy.logic.pyproof.inherited`."""
+        from holpy.logic.pyproof.inherited import inherited_of
+        rpt = ProofReport()
+        try:
+            self.check(rpt)
+        except Exception:  # a proof the kernel rejects has nothing to report here
+            return ()
+        return inherited_of(rpt.th_names, exclude=exclude)
 
     def export(self) -> Proof:
         """Export the proof term to HolPy's linear proof format."""

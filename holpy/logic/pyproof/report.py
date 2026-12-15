@@ -22,6 +22,9 @@ class ItemReport:
     oracles: list[str] = field(default_factory=list)
     auto: list[str] = field(default_factory=list)  # "line N: solver" for each by(auto) step
     error: str = ""
+    #: library theorems the proof rests on that the library does not fully prove
+    #: (``inherited.Inherited``), transitively; empty for a self-contained proof
+    assumptions: list[Any] = field(default_factory=list)
     #: size statistics (theorems only): source ``assert`` steps, stored proof items, steps the
     #: kernel counts when it checks the proof (macros expanded), the split of those, and the
     #: stored items by rule
@@ -62,6 +65,8 @@ class ModuleReport:
                 line += f"  oracles: {', '.join(i.oracles)}"
             if i.auto:
                 line += f"  auto: {', '.join(i.auto)}"
+            if i.assumptions:
+                line += f"  assumes: {', '.join(a.name for a in i.assumptions)}"
             if i.error:
                 line += f"  {i.error.splitlines()[0]}"
             out.append(line)
