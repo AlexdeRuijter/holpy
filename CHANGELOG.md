@@ -6,6 +6,17 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- **`by(mp_arith, facts...)` in pyproof** (`holpy.pyproof.mp_arith_resolver`), registered
+  by default like `by(linarith)`. It stores one `mp_arith_plan` step, which the kernel
+  replays and expands; it is not an oracle. The cited facts are tried alone first. If
+  they do not suffice, the quantifier-free facts in scope that share a variable with the
+  claim are added (the hypotheses of the enclosing `if`, `for` and `match` blocks, the
+  `given` facts, earlier steps); those the step does not need are dropped again, and the
+  ones it uses are listed in the theorem's `uses`. A library can add facts of its own
+  kind by registering a resolver that calls `mp_arith_resolver.resolve(..., more=...)`.
+
 ### Changed
 
 - **pyproof moved to its own package**, `holpy.pyproof` (was `holpy.logic.pyproof`):
