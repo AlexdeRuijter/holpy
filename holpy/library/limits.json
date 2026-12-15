@@ -86,7 +86,7 @@
         },
         {
             "name": "has_limit_D2",
-            "num_gaps": 1,
+            "num_gaps": 0,
             "proof": [
                 {
                     "args": "has_limit f x",
@@ -113,25 +113,27 @@
                     "th": "has_limit f x, 0 < e ⊢ ∃N. ∀n. N ≤ n ⟶ abs (f n - x) < e"
                 },
                 {
-                    "args": "n, nat",
+                    "args": "∀n. N ≤ n ⟶ abs (f n - x) < e",
                     "id": "3",
                     "prevs": [],
-                    "rule": "variable",
-                    "th": "⊢ _VAR n"
-                },
-                {
-                    "args": "∀n1. n ≤ n1 ⟶ abs (f n1 - x) < e",
-                    "id": "4",
-                    "prevs": [],
                     "rule": "assume",
-                    "th": "∀n1. n ≤ n1 ⟶ abs (f n1 - x) < e ⊢ ∀n1. n ≤ n1 ⟶ abs (f n1 - x) < e"
+                    "th": "∀n. N ≤ n ⟶ abs (f n - x) < e ⊢ ∀n. N ≤ n ⟶ abs (f n - x) < e"
                 },
                 {
-                    "args": "",
+                    "args": "(N::nat)",
+                    "id": "4",
+                    "prevs": [
+                        "3"
+                    ],
+                    "rule": "forall_elim",
+                    "th": "∀n. N ≤ n ⟶ abs (f n - x) < e ⊢ N ≤ N ⟶ abs (f N - x) < e"
+                },
+                {
+                    "args": "less_eq_refl, {n: (N::nat)}",
                     "id": "5",
                     "prevs": [],
-                    "rule": "sorry",
-                    "th": "has_limit f x, 0 < e, ∀n1. n ≤ n1 ⟶ abs (f n1 - x) < e ⊢ n ≤ n"
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ (N::nat) ≤ N"
                 },
                 {
                     "args": "",
@@ -140,65 +142,71 @@
                         "4",
                         "5"
                     ],
-                    "rule": "apply_fact",
-                    "th": "∀n1. n ≤ n1 ⟶ abs (f n1 - x) < e, has_limit f x, 0 < e ⊢ abs (f n - x) < e"
+                    "rule": "implies_elim",
+                    "th": "∀n. N ≤ n ⟶ abs (f n - x) < e ⊢ abs (f N - x) < e"
                 },
                 {
-                    "args": "exI, {P: λn. abs (f n - x) < e, a: n}",
+                    "args": "exI, {'a: nat, P: λa1. abs (f a1 - x) < e, a: (N::nat)}",
                     "id": "7",
                     "prevs": [
                         "6"
                     ],
                     "rule": "apply_theorem_for",
-                    "th": "has_limit f x, 0 < e, ∀n1. n ≤ n1 ⟶ abs (f n1 - x) < e ⊢ ∃a1. abs (f a1 - x) < e"
+                    "th": "∀n. N ≤ n ⟶ abs (f n - x) < e ⊢ ∃n. abs (f n - x) < e"
                 },
                 {
-                    "args": "∃N. ∀n. N ≤ n ⟶ abs (f n - x) < e",
+                    "args": "∀n. N ≤ n ⟶ abs (f n - x) < e",
                     "id": "8",
                     "prevs": [
-                        "0",
-                        "1",
-                        "2",
-                        "3",
-                        "4",
                         "7"
                     ],
-                    "rule": "intros",
+                    "rule": "implies_intr",
+                    "th": "⊢ (∀n. N ≤ n ⟶ abs (f n - x) < e) ⟶ (∃n. abs (f n - x) < e)"
+                },
+                {
+                    "args": "(N::nat)",
+                    "id": "9",
+                    "prevs": [
+                        "8"
+                    ],
+                    "rule": "forall_intr",
+                    "th": "⊢ ∀N. (∀n. N ≤ n ⟶ abs (f n - x) < e) ⟶ (∃n. abs (f n - x) < e)"
+                },
+                {
+                    "args": "exE",
+                    "id": "10",
+                    "prevs": [
+                        "2",
+                        "9"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "has_limit f x, 0 < e ⊢ ∃n. abs (f n - x) < e"
+                },
+                {
+                    "args": "0 < e",
+                    "id": "11",
+                    "prevs": [
+                        "10"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "has_limit f x ⊢ 0 < e ⟶ (∃n. abs (f n - x) < e)"
+                },
+                {
+                    "args": "has_limit f x",
+                    "id": "12",
+                    "prevs": [
+                        "11"
+                    ],
+                    "rule": "implies_intr",
                     "th": "⊢ has_limit f x ⟶ 0 < e ⟶ (∃n. abs (f n - x) < e)"
                 }
             ],
             "prop": "has_limit f x ⟶ 0 < e ⟶ (∃n. abs (f n - x) < e)",
-            "steps": [
-                {
-                    "fact_ids": [
-                        "0",
-                        "1"
-                    ],
-                    "goal_id": "2",
-                    "method_name": "apply_forward_step",
-                    "theorem": "has_limit_D1"
-                },
-                {
-                    "fact_ids": [
-                        "2"
-                    ],
-                    "goal_id": "3",
-                    "method_name": "exists_elim",
-                    "names": "n"
-                },
-                {
-                    "goal_id": "5",
-                    "method_name": "inst_exists_goal",
-                    "s": "n"
-                },
-                {
-                    "fact_ids": [
-                        "4"
-                    ],
-                    "goal_id": "5",
-                    "method_name": "apply_prev"
-                }
-            ],
+            "source": {
+                "function": "has_limit_D2_pp",
+                "line": 10,
+                "module": "scripts.library_pyproofs.limits"
+            },
             "ty": "thm",
             "vars": {
                 "e": "real",
@@ -208,7 +216,7 @@
         },
         {
             "name": "has_limit_unique",
-            "num_gaps": 2,
+            "num_gaps": 0,
             "proof": [
                 {
                     "args": "has_limit f x",
@@ -218,132 +226,1043 @@
                     "th": "has_limit f x ⊢ has_limit f x"
                 },
                 {
-                    "args": "has_limit f y",
-                    "id": "1",
-                    "prevs": [],
-                    "rule": "assume",
-                    "th": "has_limit f y ⊢ has_limit f y"
-                },
-                {
-                    "args": "",
-                    "id": "2",
-                    "prevs": [],
-                    "rule": "subproof",
-                    "th": "has_limit f x, has_limit f y ⊢ x < y ⟶ false"
-                },
-                {
                     "args": "x < y",
-                    "id": "2.0",
+                    "id": "1",
                     "prevs": [],
                     "rule": "assume",
                     "th": "x < y ⊢ x < y"
                 },
                 {
-                    "args": "has_limit_D2, {e: y - x, f: f, x: x}",
-                    "id": "2.1",
+                    "args": "0 < (y - x) / 2",
+                    "id": "2",
                     "prevs": [
-                        "0"
+                        "1"
+                    ],
+                    "rule": "real_linarith",
+                    "th": "x < y ⊢ 0 < (y - x) / 2"
+                },
+                {
+                    "args": "has_limit_D1, {e: (y - x) / 2, f: f, x: x}",
+                    "id": "3",
+                    "prevs": [
+                        "0",
+                        "2"
                     ],
                     "rule": "apply_theorem_for",
-                    "th": "has_limit f x ⊢ 0 < y - x ⟶ (∃n. abs (f n - x) < y - x)"
+                    "th": "has_limit f x, x < y ⊢ ∃N. ∀n. N ≤ n ⟶ abs (f n - x) < (y - x) / 2"
                 },
                 {
-                    "args": "",
-                    "id": "2.2",
+                    "args": "has_limit f y",
+                    "id": "4",
                     "prevs": [],
-                    "rule": "sorry",
-                    "th": "has_limit f x, has_limit f y, x < y ⊢ false"
+                    "rule": "assume",
+                    "th": "has_limit f y ⊢ has_limit f y"
                 },
                 {
-                    "args": "",
-                    "id": "2.3",
+                    "args": "has_limit_D1, {e: (y - x) / 2, f: f, x: y}",
+                    "id": "5",
                     "prevs": [
-                        "2.0",
-                        "2.2"
+                        "4",
+                        "2"
                     ],
-                    "rule": "intros",
-                    "th": "has_limit f x, has_limit f y ⊢ x < y ⟶ false"
+                    "rule": "apply_theorem_for",
+                    "th": "has_limit f y, x < y ⊢ ∃N. ∀n. N ≤ n ⟶ abs (f n - y) < (y - x) / 2"
+                },
+                {
+                    "args": "∀n. N1 ≤ n ⟶ abs (f n - x) < (y - x) / 2",
+                    "id": "6",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "∀n. N1 ≤ n ⟶ abs (f n - x) < (y - x) / 2 ⊢ ∀n. N1 ≤ n ⟶ abs (f n - x) < (y - x) / 2"
+                },
+                {
+                    "args": "(N1::nat) + N2",
+                    "id": "7",
+                    "prevs": [
+                        "6"
+                    ],
+                    "rule": "forall_elim",
+                    "th": "∀n. N1 ≤ n ⟶ abs (f n - x) < (y - x) / 2 ⊢ N1 ≤ N1 + N2 ⟶ abs (f (N1 + N2) - x) < (y - x) / 2"
+                },
+                {
+                    "args": "le_add, {m: (N1::nat), n: (N2::nat)}",
+                    "id": "8",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ (N1::nat) ≤ N1 + N2"
                 },
                 {
                     "args": "",
-                    "id": "3",
+                    "id": "9",
+                    "prevs": [
+                        "7",
+                        "8"
+                    ],
+                    "rule": "implies_elim",
+                    "th": "∀n. N1 ≤ n ⟶ abs (f n - x) < (y - x) / 2 ⊢ abs (f (N1 + N2) - x) < (y - x) / 2"
+                },
+                {
+                    "args": "∀n. N2 ≤ n ⟶ abs (f n - y) < (y - x) / 2",
+                    "id": "10",
                     "prevs": [],
-                    "rule": "subproof",
-                    "th": "has_limit f x, has_limit f y ⊢ y < x ⟶ false"
+                    "rule": "assume",
+                    "th": "∀n. N2 ≤ n ⟶ abs (f n - y) < (y - x) / 2 ⊢ ∀n. N2 ≤ n ⟶ abs (f n - y) < (y - x) / 2"
+                },
+                {
+                    "args": "(N1::nat) + N2",
+                    "id": "11",
+                    "prevs": [
+                        "10"
+                    ],
+                    "rule": "forall_elim",
+                    "th": "∀n. N2 ≤ n ⟶ abs (f n - y) < (y - x) / 2 ⊢ N2 ≤ N1 + N2 ⟶ abs (f (N1 + N2) - y) < (y - x) / 2"
+                },
+                {
+                    "args": "add_comm, {x: (N2::nat), y: (N1::nat)}",
+                    "id": "12",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ (N2::nat) + N1 = N1 + N2"
+                },
+                {
+                    "args": "le_add, {m: (N2::nat), n: (N1::nat)}",
+                    "id": "13",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ (N2::nat) ≤ N2 + N1"
+                },
+                {
+                    "args": "",
+                    "id": "14",
+                    "prevs": [
+                        "12",
+                        "13"
+                    ],
+                    "rule": "rewrite_fact_with_prev",
+                    "th": "⊢ (N2::nat) ≤ N1 + N2"
+                },
+                {
+                    "args": "",
+                    "id": "15",
+                    "prevs": [
+                        "11",
+                        "14"
+                    ],
+                    "rule": "implies_elim",
+                    "th": "∀n. N2 ≤ n ⟶ abs (f n - y) < (y - x) / 2 ⊢ abs (f (N1 + N2) - y) < (y - x) / 2"
+                },
+                {
+                    "args": "0 ≤ f (N1 + N2) - x",
+                    "id": "16",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "0 ≤ f (N1 + N2) - x ⊢ 0 ≤ f (N1 + N2) - x"
+                },
+                {
+                    "args": "abs_def",
+                    "id": "17",
+                    "prevs": [],
+                    "rule": "theorem",
+                    "th": ""
+                },
+                {
+                    "args": "{a: real}",
+                    "id": "18",
+                    "prevs": [
+                        "17"
+                    ],
+                    "rule": "subst_type",
+                    "th": ""
+                },
+                {
+                    "args": "{'a: real, n: f (N1 + N2) - x}",
+                    "id": "19",
+                    "prevs": [
+                        "18"
+                    ],
+                    "rule": "substitution",
+                    "th": "⊢ abs (f (N1 + N2) - x) = (if 0 ≤ f (N1 + N2) - x then f (N1 + N2) - x else -(f (N1 + N2) - x))"
+                },
+                {
+                    "args": "if_P, {'a: real, P: 0 ≤ f (N1 + N2) - x, x: f (N1 + N2) - x, y: -(f (N1 + N2) - x)}",
+                    "id": "20",
+                    "prevs": [
+                        "16"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "0 ≤ f (N1 + N2) - x ⊢ (if 0 ≤ f (N1 + N2) - x then f (N1 + N2) - x else -(f (N1 + N2) - x)) = f (N1 + N2) - x"
+                },
+                {
+                    "args": "",
+                    "id": "21",
+                    "prevs": [
+                        "19",
+                        "20"
+                    ],
+                    "rule": "transitive",
+                    "th": "0 ≤ f (N1 + N2) - x ⊢ abs (f (N1 + N2) - x) = f (N1 + N2) - x"
+                },
+                {
+                    "args": "0 ≤ f (N1 + N2) - y",
+                    "id": "22",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "0 ≤ f (N1 + N2) - y ⊢ 0 ≤ f (N1 + N2) - y"
+                },
+                {
+                    "args": "{'a: real, n: f (N1 + N2) - y}",
+                    "id": "23",
+                    "prevs": [
+                        "18"
+                    ],
+                    "rule": "substitution",
+                    "th": "⊢ abs (f (N1 + N2) - y) = (if 0 ≤ f (N1 + N2) - y then f (N1 + N2) - y else -(f (N1 + N2) - y))"
+                },
+                {
+                    "args": "if_P, {'a: real, P: 0 ≤ f (N1 + N2) - y, x: f (N1 + N2) - y, y: -(f (N1 + N2) - y)}",
+                    "id": "24",
+                    "prevs": [
+                        "22"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "0 ≤ f (N1 + N2) - y ⊢ (if 0 ≤ f (N1 + N2) - y then f (N1 + N2) - y else -(f (N1 + N2) - y)) = f (N1 + N2) - y"
+                },
+                {
+                    "args": "",
+                    "id": "25",
+                    "prevs": [
+                        "23",
+                        "24"
+                    ],
+                    "rule": "transitive",
+                    "th": "0 ≤ f (N1 + N2) - y ⊢ abs (f (N1 + N2) - y) = f (N1 + N2) - y"
+                },
+                {
+                    "args": "x = y",
+                    "id": "26",
+                    "prevs": [
+                        "1",
+                        "2",
+                        "9",
+                        "15",
+                        "16",
+                        "21",
+                        "22",
+                        "25"
+                    ],
+                    "rule": "real_linarith",
+                    "th": "x < y, ∀n. N1 ≤ n ⟶ abs (f n - x) < (y - x) / 2, ∀n. N2 ≤ n ⟶ abs (f n - y) < (y - x) / 2, 0 ≤ f (N1 + N2) - x, 0 ≤ f (N1 + N2) - y ⊢ x = y"
+                },
+                {
+                    "args": "0 ≤ f (N1 + N2) - y",
+                    "id": "27",
+                    "prevs": [
+                        "26"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "x < y, ∀n. N1 ≤ n ⟶ abs (f n - x) < (y - x) / 2, ∀n. N2 ≤ n ⟶ abs (f n - y) < (y - x) / 2, 0 ≤ f (N1 + N2) - x ⊢ 0 ≤ f (N1 + N2) - y ⟶ x = y"
+                },
+                {
+                    "args": "¬(0 ≤ f (N1 + N2) - y)",
+                    "id": "28",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "¬(0 ≤ f (N1 + N2) - y) ⊢ ¬(0 ≤ f (N1 + N2) - y)"
+                },
+                {
+                    "args": "if_not_P, {'a: real, P: 0 ≤ f (N1 + N2) - y, x: f (N1 + N2) - y, y: -(f (N1 + N2) - y)}",
+                    "id": "29",
+                    "prevs": [
+                        "28"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(0 ≤ f (N1 + N2) - y) ⊢ (if 0 ≤ f (N1 + N2) - y then f (N1 + N2) - y else -(f (N1 + N2) - y)) = -(f (N1 + N2) - y)"
+                },
+                {
+                    "args": "",
+                    "id": "30",
+                    "prevs": [
+                        "23",
+                        "29"
+                    ],
+                    "rule": "transitive",
+                    "th": "¬(0 ≤ f (N1 + N2) - y) ⊢ abs (f (N1 + N2) - y) = -(f (N1 + N2) - y)"
+                },
+                {
+                    "args": "x = y",
+                    "id": "31",
+                    "prevs": [
+                        "1",
+                        "2",
+                        "9",
+                        "15",
+                        "16",
+                        "21",
+                        "28",
+                        "30"
+                    ],
+                    "rule": "real_linarith",
+                    "th": "x < y, ∀n. N1 ≤ n ⟶ abs (f n - x) < (y - x) / 2, ∀n. N2 ≤ n ⟶ abs (f n - y) < (y - x) / 2, 0 ≤ f (N1 + N2) - x, ¬(0 ≤ f (N1 + N2) - y) ⊢ x = y"
+                },
+                {
+                    "args": "¬(0 ≤ f (N1 + N2) - y)",
+                    "id": "32",
+                    "prevs": [
+                        "31"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "x < y, ∀n. N1 ≤ n ⟶ abs (f n - x) < (y - x) / 2, ∀n. N2 ≤ n ⟶ abs (f n - y) < (y - x) / 2, 0 ≤ f (N1 + N2) - x ⊢ ¬(0 ≤ f (N1 + N2) - y) ⟶ x = y"
+                },
+                {
+                    "args": "classical_cases, {A: 0 ≤ f (N1 + N2) - y, C: x = y}",
+                    "id": "33",
+                    "prevs": [
+                        "27",
+                        "32"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "x < y, ∀n. N1 ≤ n ⟶ abs (f n - x) < (y - x) / 2, ∀n. N2 ≤ n ⟶ abs (f n - y) < (y - x) / 2, 0 ≤ f (N1 + N2) - x ⊢ x = y"
+                },
+                {
+                    "args": "0 ≤ f (N1 + N2) - x",
+                    "id": "34",
+                    "prevs": [
+                        "33"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "x < y, ∀n. N1 ≤ n ⟶ abs (f n - x) < (y - x) / 2, ∀n. N2 ≤ n ⟶ abs (f n - y) < (y - x) / 2 ⊢ 0 ≤ f (N1 + N2) - x ⟶ x = y"
+                },
+                {
+                    "args": "¬(0 ≤ f (N1 + N2) - x)",
+                    "id": "35",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "¬(0 ≤ f (N1 + N2) - x) ⊢ ¬(0 ≤ f (N1 + N2) - x)"
+                },
+                {
+                    "args": "if_not_P, {'a: real, P: 0 ≤ f (N1 + N2) - x, x: f (N1 + N2) - x, y: -(f (N1 + N2) - x)}",
+                    "id": "36",
+                    "prevs": [
+                        "35"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(0 ≤ f (N1 + N2) - x) ⊢ (if 0 ≤ f (N1 + N2) - x then f (N1 + N2) - x else -(f (N1 + N2) - x)) = -(f (N1 + N2) - x)"
+                },
+                {
+                    "args": "",
+                    "id": "37",
+                    "prevs": [
+                        "19",
+                        "36"
+                    ],
+                    "rule": "transitive",
+                    "th": "¬(0 ≤ f (N1 + N2) - x) ⊢ abs (f (N1 + N2) - x) = -(f (N1 + N2) - x)"
+                },
+                {
+                    "args": "x = y",
+                    "id": "38",
+                    "prevs": [
+                        "1",
+                        "2",
+                        "9",
+                        "15",
+                        "35",
+                        "37",
+                        "22",
+                        "25"
+                    ],
+                    "rule": "real_linarith",
+                    "th": "x < y, ∀n. N1 ≤ n ⟶ abs (f n - x) < (y - x) / 2, ∀n. N2 ≤ n ⟶ abs (f n - y) < (y - x) / 2, ¬(0 ≤ f (N1 + N2) - x), 0 ≤ f (N1 + N2) - y ⊢ x = y"
+                },
+                {
+                    "args": "0 ≤ f (N1 + N2) - y",
+                    "id": "39",
+                    "prevs": [
+                        "38"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "x < y, ∀n. N1 ≤ n ⟶ abs (f n - x) < (y - x) / 2, ∀n. N2 ≤ n ⟶ abs (f n - y) < (y - x) / 2, ¬(0 ≤ f (N1 + N2) - x) ⊢ 0 ≤ f (N1 + N2) - y ⟶ x = y"
+                },
+                {
+                    "args": "x = y",
+                    "id": "40",
+                    "prevs": [
+                        "1",
+                        "2",
+                        "9",
+                        "15",
+                        "35",
+                        "37",
+                        "28",
+                        "30"
+                    ],
+                    "rule": "real_linarith",
+                    "th": "x < y, ∀n. N1 ≤ n ⟶ abs (f n - x) < (y - x) / 2, ∀n. N2 ≤ n ⟶ abs (f n - y) < (y - x) / 2, ¬(0 ≤ f (N1 + N2) - x), ¬(0 ≤ f (N1 + N2) - y) ⊢ x = y"
+                },
+                {
+                    "args": "¬(0 ≤ f (N1 + N2) - y)",
+                    "id": "41",
+                    "prevs": [
+                        "40"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "x < y, ∀n. N1 ≤ n ⟶ abs (f n - x) < (y - x) / 2, ∀n. N2 ≤ n ⟶ abs (f n - y) < (y - x) / 2, ¬(0 ≤ f (N1 + N2) - x) ⊢ ¬(0 ≤ f (N1 + N2) - y) ⟶ x = y"
+                },
+                {
+                    "args": "classical_cases, {A: 0 ≤ f (N1 + N2) - y, C: x = y}",
+                    "id": "42",
+                    "prevs": [
+                        "39",
+                        "41"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "x < y, ∀n. N1 ≤ n ⟶ abs (f n - x) < (y - x) / 2, ∀n. N2 ≤ n ⟶ abs (f n - y) < (y - x) / 2, ¬(0 ≤ f (N1 + N2) - x) ⊢ x = y"
+                },
+                {
+                    "args": "¬(0 ≤ f (N1 + N2) - x)",
+                    "id": "43",
+                    "prevs": [
+                        "42"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "x < y, ∀n. N1 ≤ n ⟶ abs (f n - x) < (y - x) / 2, ∀n. N2 ≤ n ⟶ abs (f n - y) < (y - x) / 2 ⊢ ¬(0 ≤ f (N1 + N2) - x) ⟶ x = y"
+                },
+                {
+                    "args": "classical_cases, {A: 0 ≤ f (N1 + N2) - x, C: x = y}",
+                    "id": "44",
+                    "prevs": [
+                        "34",
+                        "43"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "x < y, ∀n. N1 ≤ n ⟶ abs (f n - x) < (y - x) / 2, ∀n. N2 ≤ n ⟶ abs (f n - y) < (y - x) / 2 ⊢ x = y"
+                },
+                {
+                    "args": "∀n. N2 ≤ n ⟶ abs (f n - y) < (y - x) / 2",
+                    "id": "45",
+                    "prevs": [
+                        "44"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "x < y, ∀n. N1 ≤ n ⟶ abs (f n - x) < (y - x) / 2 ⊢ (∀n. N2 ≤ n ⟶ abs (f n - y) < (y - x) / 2) ⟶ x = y"
+                },
+                {
+                    "args": "(N2::nat)",
+                    "id": "46",
+                    "prevs": [
+                        "45"
+                    ],
+                    "rule": "forall_intr",
+                    "th": "x < y, ∀n. N1 ≤ n ⟶ abs (f n - x) < (y - x) / 2 ⊢ ∀N2. (∀n. N2 ≤ n ⟶ abs (f n - y) < (y - x) / 2) ⟶ x = y"
+                },
+                {
+                    "args": "exE",
+                    "id": "47",
+                    "prevs": [
+                        "5",
+                        "46"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "has_limit f y, x < y, ∀n. N1 ≤ n ⟶ abs (f n - x) < (y - x) / 2 ⊢ x = y"
+                },
+                {
+                    "args": "∀n. N1 ≤ n ⟶ abs (f n - x) < (y - x) / 2",
+                    "id": "48",
+                    "prevs": [
+                        "47"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "has_limit f y, x < y ⊢ (∀n. N1 ≤ n ⟶ abs (f n - x) < (y - x) / 2) ⟶ x = y"
+                },
+                {
+                    "args": "(N1::nat)",
+                    "id": "49",
+                    "prevs": [
+                        "48"
+                    ],
+                    "rule": "forall_intr",
+                    "th": "has_limit f y, x < y ⊢ ∀N1. (∀n. N1 ≤ n ⟶ abs (f n - x) < (y - x) / 2) ⟶ x = y"
+                },
+                {
+                    "args": "exE",
+                    "id": "50",
+                    "prevs": [
+                        "3",
+                        "49"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "has_limit f x, x < y, has_limit f y ⊢ x = y"
+                },
+                {
+                    "args": "x < y",
+                    "id": "51",
+                    "prevs": [
+                        "50"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "has_limit f x, has_limit f y ⊢ x < y ⟶ x = y"
+                },
+                {
+                    "args": "¬(x < y)",
+                    "id": "52",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "¬(x < y) ⊢ ¬(x < y)"
+                },
+                {
+                    "args": "y ≤ x",
+                    "id": "53",
+                    "prevs": [
+                        "52"
+                    ],
+                    "rule": "real_linarith",
+                    "th": "¬(x < y) ⊢ y ≤ x"
                 },
                 {
                     "args": "y < x",
-                    "id": "3.0",
+                    "id": "54",
                     "prevs": [],
                     "rule": "assume",
                     "th": "y < x ⊢ y < x"
                 },
                 {
-                    "args": "",
-                    "id": "3.1",
-                    "prevs": [],
-                    "rule": "sorry",
-                    "th": "has_limit f x, has_limit f y, y < x ⊢ false"
-                },
-                {
-                    "args": "",
-                    "id": "3.2",
+                    "args": "0 < (x - y) / 2",
+                    "id": "55",
                     "prevs": [
-                        "3.0",
-                        "3.1"
+                        "52",
+                        "53",
+                        "54"
                     ],
-                    "rule": "intros",
-                    "th": "has_limit f x, has_limit f y ⊢ y < x ⟶ false"
+                    "rule": "real_linarith",
+                    "th": "¬(x < y), y < x ⊢ 0 < (x - y) / 2"
                 },
                 {
-                    "args": "real_eqI_from_lt_gt",
-                    "id": "4",
+                    "args": "has_limit_D1, {e: (x - y) / 2, f: f, x: x}",
+                    "id": "56",
                     "prevs": [
-                        "2",
-                        "3"
+                        "0",
+                        "55"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "has_limit f x, ¬(x < y), y < x ⊢ ∃N. ∀n. N ≤ n ⟶ abs (f n - x) < (x - y) / 2"
+                },
+                {
+                    "args": "has_limit_D1, {e: (x - y) / 2, f: f, x: y}",
+                    "id": "57",
+                    "prevs": [
+                        "4",
+                        "55"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "has_limit f y, ¬(x < y), y < x ⊢ ∃N. ∀n. N ≤ n ⟶ abs (f n - y) < (x - y) / 2"
+                },
+                {
+                    "args": "∀n. N3 ≤ n ⟶ abs (f n - x) < (x - y) / 2",
+                    "id": "58",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "∀n. N3 ≤ n ⟶ abs (f n - x) < (x - y) / 2 ⊢ ∀n. N3 ≤ n ⟶ abs (f n - x) < (x - y) / 2"
+                },
+                {
+                    "args": "(N3::nat) + N4",
+                    "id": "59",
+                    "prevs": [
+                        "58"
+                    ],
+                    "rule": "forall_elim",
+                    "th": "∀n. N3 ≤ n ⟶ abs (f n - x) < (x - y) / 2 ⊢ N3 ≤ N3 + N4 ⟶ abs (f (N3 + N4) - x) < (x - y) / 2"
+                },
+                {
+                    "args": "le_add, {m: (N3::nat), n: (N4::nat)}",
+                    "id": "60",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ (N3::nat) ≤ N3 + N4"
+                },
+                {
+                    "args": "",
+                    "id": "61",
+                    "prevs": [
+                        "59",
+                        "60"
+                    ],
+                    "rule": "implies_elim",
+                    "th": "∀n. N3 ≤ n ⟶ abs (f n - x) < (x - y) / 2 ⊢ abs (f (N3 + N4) - x) < (x - y) / 2"
+                },
+                {
+                    "args": "∀n. N4 ≤ n ⟶ abs (f n - y) < (x - y) / 2",
+                    "id": "62",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "∀n. N4 ≤ n ⟶ abs (f n - y) < (x - y) / 2 ⊢ ∀n. N4 ≤ n ⟶ abs (f n - y) < (x - y) / 2"
+                },
+                {
+                    "args": "(N3::nat) + N4",
+                    "id": "63",
+                    "prevs": [
+                        "62"
+                    ],
+                    "rule": "forall_elim",
+                    "th": "∀n. N4 ≤ n ⟶ abs (f n - y) < (x - y) / 2 ⊢ N4 ≤ N3 + N4 ⟶ abs (f (N3 + N4) - y) < (x - y) / 2"
+                },
+                {
+                    "args": "add_comm, {x: (N4::nat), y: (N3::nat)}",
+                    "id": "64",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ (N4::nat) + N3 = N3 + N4"
+                },
+                {
+                    "args": "le_add, {m: (N4::nat), n: (N3::nat)}",
+                    "id": "65",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ (N4::nat) ≤ N4 + N3"
+                },
+                {
+                    "args": "",
+                    "id": "66",
+                    "prevs": [
+                        "64",
+                        "65"
+                    ],
+                    "rule": "rewrite_fact_with_prev",
+                    "th": "⊢ (N4::nat) ≤ N3 + N4"
+                },
+                {
+                    "args": "",
+                    "id": "67",
+                    "prevs": [
+                        "63",
+                        "66"
+                    ],
+                    "rule": "implies_elim",
+                    "th": "∀n. N4 ≤ n ⟶ abs (f n - y) < (x - y) / 2 ⊢ abs (f (N3 + N4) - y) < (x - y) / 2"
+                },
+                {
+                    "args": "0 ≤ f (N3 + N4) - x",
+                    "id": "68",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "0 ≤ f (N3 + N4) - x ⊢ 0 ≤ f (N3 + N4) - x"
+                },
+                {
+                    "args": "{'a: real, n: f (N3 + N4) - x}",
+                    "id": "69",
+                    "prevs": [
+                        "18"
+                    ],
+                    "rule": "substitution",
+                    "th": "⊢ abs (f (N3 + N4) - x) = (if 0 ≤ f (N3 + N4) - x then f (N3 + N4) - x else -(f (N3 + N4) - x))"
+                },
+                {
+                    "args": "if_P, {'a: real, P: 0 ≤ f (N3 + N4) - x, x: f (N3 + N4) - x, y: -(f (N3 + N4) - x)}",
+                    "id": "70",
+                    "prevs": [
+                        "68"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "0 ≤ f (N3 + N4) - x ⊢ (if 0 ≤ f (N3 + N4) - x then f (N3 + N4) - x else -(f (N3 + N4) - x)) = f (N3 + N4) - x"
+                },
+                {
+                    "args": "",
+                    "id": "71",
+                    "prevs": [
+                        "69",
+                        "70"
+                    ],
+                    "rule": "transitive",
+                    "th": "0 ≤ f (N3 + N4) - x ⊢ abs (f (N3 + N4) - x) = f (N3 + N4) - x"
+                },
+                {
+                    "args": "0 ≤ f (N3 + N4) - y",
+                    "id": "72",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "0 ≤ f (N3 + N4) - y ⊢ 0 ≤ f (N3 + N4) - y"
+                },
+                {
+                    "args": "{'a: real, n: f (N3 + N4) - y}",
+                    "id": "73",
+                    "prevs": [
+                        "18"
+                    ],
+                    "rule": "substitution",
+                    "th": "⊢ abs (f (N3 + N4) - y) = (if 0 ≤ f (N3 + N4) - y then f (N3 + N4) - y else -(f (N3 + N4) - y))"
+                },
+                {
+                    "args": "if_P, {'a: real, P: 0 ≤ f (N3 + N4) - y, x: f (N3 + N4) - y, y: -(f (N3 + N4) - y)}",
+                    "id": "74",
+                    "prevs": [
+                        "72"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "0 ≤ f (N3 + N4) - y ⊢ (if 0 ≤ f (N3 + N4) - y then f (N3 + N4) - y else -(f (N3 + N4) - y)) = f (N3 + N4) - y"
+                },
+                {
+                    "args": "",
+                    "id": "75",
+                    "prevs": [
+                        "73",
+                        "74"
+                    ],
+                    "rule": "transitive",
+                    "th": "0 ≤ f (N3 + N4) - y ⊢ abs (f (N3 + N4) - y) = f (N3 + N4) - y"
+                },
+                {
+                    "args": "x = y",
+                    "id": "76",
+                    "prevs": [
+                        "52",
+                        "53",
+                        "54",
+                        "55",
+                        "61",
+                        "67",
+                        "68",
+                        "71",
+                        "72",
+                        "75"
+                    ],
+                    "rule": "real_linarith",
+                    "th": "¬(x < y), y < x, ∀n. N3 ≤ n ⟶ abs (f n - x) < (x - y) / 2, ∀n. N4 ≤ n ⟶ abs (f n - y) < (x - y) / 2, 0 ≤ f (N3 + N4) - x, 0 ≤ f (N3 + N4) - y ⊢ x = y"
+                },
+                {
+                    "args": "0 ≤ f (N3 + N4) - y",
+                    "id": "77",
+                    "prevs": [
+                        "76"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(x < y), y < x, ∀n. N3 ≤ n ⟶ abs (f n - x) < (x - y) / 2, ∀n. N4 ≤ n ⟶ abs (f n - y) < (x - y) / 2, 0 ≤ f (N3 + N4) - x ⊢ 0 ≤ f (N3 + N4) - y ⟶ x = y"
+                },
+                {
+                    "args": "¬(0 ≤ f (N3 + N4) - y)",
+                    "id": "78",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "¬(0 ≤ f (N3 + N4) - y) ⊢ ¬(0 ≤ f (N3 + N4) - y)"
+                },
+                {
+                    "args": "if_not_P, {'a: real, P: 0 ≤ f (N3 + N4) - y, x: f (N3 + N4) - y, y: -(f (N3 + N4) - y)}",
+                    "id": "79",
+                    "prevs": [
+                        "78"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(0 ≤ f (N3 + N4) - y) ⊢ (if 0 ≤ f (N3 + N4) - y then f (N3 + N4) - y else -(f (N3 + N4) - y)) = -(f (N3 + N4) - y)"
+                },
+                {
+                    "args": "",
+                    "id": "80",
+                    "prevs": [
+                        "73",
+                        "79"
+                    ],
+                    "rule": "transitive",
+                    "th": "¬(0 ≤ f (N3 + N4) - y) ⊢ abs (f (N3 + N4) - y) = -(f (N3 + N4) - y)"
+                },
+                {
+                    "args": "x = y",
+                    "id": "81",
+                    "prevs": [
+                        "52",
+                        "53",
+                        "54",
+                        "55",
+                        "61",
+                        "67",
+                        "68",
+                        "71",
+                        "78",
+                        "80"
+                    ],
+                    "rule": "real_linarith",
+                    "th": "¬(x < y), y < x, ∀n. N3 ≤ n ⟶ abs (f n - x) < (x - y) / 2, ∀n. N4 ≤ n ⟶ abs (f n - y) < (x - y) / 2, 0 ≤ f (N3 + N4) - x, ¬(0 ≤ f (N3 + N4) - y) ⊢ x = y"
+                },
+                {
+                    "args": "¬(0 ≤ f (N3 + N4) - y)",
+                    "id": "82",
+                    "prevs": [
+                        "81"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(x < y), y < x, ∀n. N3 ≤ n ⟶ abs (f n - x) < (x - y) / 2, ∀n. N4 ≤ n ⟶ abs (f n - y) < (x - y) / 2, 0 ≤ f (N3 + N4) - x ⊢ ¬(0 ≤ f (N3 + N4) - y) ⟶ x = y"
+                },
+                {
+                    "args": "classical_cases, {A: 0 ≤ f (N3 + N4) - y, C: x = y}",
+                    "id": "83",
+                    "prevs": [
+                        "77",
+                        "82"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(x < y), y < x, ∀n. N3 ≤ n ⟶ abs (f n - x) < (x - y) / 2, ∀n. N4 ≤ n ⟶ abs (f n - y) < (x - y) / 2, 0 ≤ f (N3 + N4) - x ⊢ x = y"
+                },
+                {
+                    "args": "0 ≤ f (N3 + N4) - x",
+                    "id": "84",
+                    "prevs": [
+                        "83"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(x < y), y < x, ∀n. N3 ≤ n ⟶ abs (f n - x) < (x - y) / 2, ∀n. N4 ≤ n ⟶ abs (f n - y) < (x - y) / 2 ⊢ 0 ≤ f (N3 + N4) - x ⟶ x = y"
+                },
+                {
+                    "args": "¬(0 ≤ f (N3 + N4) - x)",
+                    "id": "85",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "¬(0 ≤ f (N3 + N4) - x) ⊢ ¬(0 ≤ f (N3 + N4) - x)"
+                },
+                {
+                    "args": "if_not_P, {'a: real, P: 0 ≤ f (N3 + N4) - x, x: f (N3 + N4) - x, y: -(f (N3 + N4) - x)}",
+                    "id": "86",
+                    "prevs": [
+                        "85"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(0 ≤ f (N3 + N4) - x) ⊢ (if 0 ≤ f (N3 + N4) - x then f (N3 + N4) - x else -(f (N3 + N4) - x)) = -(f (N3 + N4) - x)"
+                },
+                {
+                    "args": "",
+                    "id": "87",
+                    "prevs": [
+                        "69",
+                        "86"
+                    ],
+                    "rule": "transitive",
+                    "th": "¬(0 ≤ f (N3 + N4) - x) ⊢ abs (f (N3 + N4) - x) = -(f (N3 + N4) - x)"
+                },
+                {
+                    "args": "x = y",
+                    "id": "88",
+                    "prevs": [
+                        "52",
+                        "53",
+                        "54",
+                        "55",
+                        "61",
+                        "67",
+                        "85",
+                        "87",
+                        "72",
+                        "75"
+                    ],
+                    "rule": "real_linarith",
+                    "th": "¬(x < y), y < x, ∀n. N3 ≤ n ⟶ abs (f n - x) < (x - y) / 2, ∀n. N4 ≤ n ⟶ abs (f n - y) < (x - y) / 2, ¬(0 ≤ f (N3 + N4) - x), 0 ≤ f (N3 + N4) - y ⊢ x = y"
+                },
+                {
+                    "args": "0 ≤ f (N3 + N4) - y",
+                    "id": "89",
+                    "prevs": [
+                        "88"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(x < y), y < x, ∀n. N3 ≤ n ⟶ abs (f n - x) < (x - y) / 2, ∀n. N4 ≤ n ⟶ abs (f n - y) < (x - y) / 2, ¬(0 ≤ f (N3 + N4) - x) ⊢ 0 ≤ f (N3 + N4) - y ⟶ x = y"
+                },
+                {
+                    "args": "x = y",
+                    "id": "90",
+                    "prevs": [
+                        "52",
+                        "53",
+                        "54",
+                        "55",
+                        "61",
+                        "67",
+                        "85",
+                        "87",
+                        "78",
+                        "80"
+                    ],
+                    "rule": "real_linarith",
+                    "th": "¬(x < y), y < x, ∀n. N3 ≤ n ⟶ abs (f n - x) < (x - y) / 2, ∀n. N4 ≤ n ⟶ abs (f n - y) < (x - y) / 2, ¬(0 ≤ f (N3 + N4) - x), ¬(0 ≤ f (N3 + N4) - y) ⊢ x = y"
+                },
+                {
+                    "args": "¬(0 ≤ f (N3 + N4) - y)",
+                    "id": "91",
+                    "prevs": [
+                        "90"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(x < y), y < x, ∀n. N3 ≤ n ⟶ abs (f n - x) < (x - y) / 2, ∀n. N4 ≤ n ⟶ abs (f n - y) < (x - y) / 2, ¬(0 ≤ f (N3 + N4) - x) ⊢ ¬(0 ≤ f (N3 + N4) - y) ⟶ x = y"
+                },
+                {
+                    "args": "classical_cases, {A: 0 ≤ f (N3 + N4) - y, C: x = y}",
+                    "id": "92",
+                    "prevs": [
+                        "89",
+                        "91"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(x < y), y < x, ∀n. N3 ≤ n ⟶ abs (f n - x) < (x - y) / 2, ∀n. N4 ≤ n ⟶ abs (f n - y) < (x - y) / 2, ¬(0 ≤ f (N3 + N4) - x) ⊢ x = y"
+                },
+                {
+                    "args": "¬(0 ≤ f (N3 + N4) - x)",
+                    "id": "93",
+                    "prevs": [
+                        "92"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(x < y), y < x, ∀n. N3 ≤ n ⟶ abs (f n - x) < (x - y) / 2, ∀n. N4 ≤ n ⟶ abs (f n - y) < (x - y) / 2 ⊢ ¬(0 ≤ f (N3 + N4) - x) ⟶ x = y"
+                },
+                {
+                    "args": "classical_cases, {A: 0 ≤ f (N3 + N4) - x, C: x = y}",
+                    "id": "94",
+                    "prevs": [
+                        "84",
+                        "93"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(x < y), y < x, ∀n. N3 ≤ n ⟶ abs (f n - x) < (x - y) / 2, ∀n. N4 ≤ n ⟶ abs (f n - y) < (x - y) / 2 ⊢ x = y"
+                },
+                {
+                    "args": "∀n. N4 ≤ n ⟶ abs (f n - y) < (x - y) / 2",
+                    "id": "95",
+                    "prevs": [
+                        "94"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(x < y), y < x, ∀n. N3 ≤ n ⟶ abs (f n - x) < (x - y) / 2 ⊢ (∀n. N4 ≤ n ⟶ abs (f n - y) < (x - y) / 2) ⟶ x = y"
+                },
+                {
+                    "args": "(N4::nat)",
+                    "id": "96",
+                    "prevs": [
+                        "95"
+                    ],
+                    "rule": "forall_intr",
+                    "th": "¬(x < y), y < x, ∀n. N3 ≤ n ⟶ abs (f n - x) < (x - y) / 2 ⊢ ∀N4. (∀n. N4 ≤ n ⟶ abs (f n - y) < (x - y) / 2) ⟶ x = y"
+                },
+                {
+                    "args": "exE",
+                    "id": "97",
+                    "prevs": [
+                        "57",
+                        "96"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "has_limit f y, ¬(x < y), y < x, ∀n. N3 ≤ n ⟶ abs (f n - x) < (x - y) / 2 ⊢ x = y"
+                },
+                {
+                    "args": "∀n. N3 ≤ n ⟶ abs (f n - x) < (x - y) / 2",
+                    "id": "98",
+                    "prevs": [
+                        "97"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "has_limit f y, ¬(x < y), y < x ⊢ (∀n. N3 ≤ n ⟶ abs (f n - x) < (x - y) / 2) ⟶ x = y"
+                },
+                {
+                    "args": "(N3::nat)",
+                    "id": "99",
+                    "prevs": [
+                        "98"
+                    ],
+                    "rule": "forall_intr",
+                    "th": "has_limit f y, ¬(x < y), y < x ⊢ ∀N3. (∀n. N3 ≤ n ⟶ abs (f n - x) < (x - y) / 2) ⟶ x = y"
+                },
+                {
+                    "args": "exE",
+                    "id": "100",
+                    "prevs": [
+                        "56",
+                        "99"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "has_limit f x, ¬(x < y), y < x, has_limit f y ⊢ x = y"
+                },
+                {
+                    "args": "y < x",
+                    "id": "101",
+                    "prevs": [
+                        "100"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "has_limit f x, ¬(x < y), has_limit f y ⊢ y < x ⟶ x = y"
+                },
+                {
+                    "args": "¬(y < x)",
+                    "id": "102",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "¬(y < x) ⊢ ¬(y < x)"
+                },
+                {
+                    "args": "x = y",
+                    "id": "103",
+                    "prevs": [
+                        "52",
+                        "53",
+                        "102"
+                    ],
+                    "rule": "real_linarith",
+                    "th": "¬(x < y), ¬(y < x) ⊢ x = y"
+                },
+                {
+                    "args": "¬(y < x)",
+                    "id": "104",
+                    "prevs": [
+                        "103"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(x < y) ⊢ ¬(y < x) ⟶ x = y"
+                },
+                {
+                    "args": "classical_cases",
+                    "id": "105",
+                    "prevs": [
+                        "101",
+                        "104"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "has_limit f x, ¬(x < y), has_limit f y ⊢ x = y"
+                },
+                {
+                    "args": "¬(x < y)",
+                    "id": "106",
+                    "prevs": [
+                        "105"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "has_limit f x, has_limit f y ⊢ ¬(x < y) ⟶ x = y"
+                },
+                {
+                    "args": "classical_cases",
+                    "id": "107",
+                    "prevs": [
+                        "51",
+                        "106"
                     ],
                     "rule": "apply_theorem",
                     "th": "has_limit f x, has_limit f y ⊢ x = y"
                 },
                 {
-                    "args": "",
-                    "id": "5",
+                    "args": "has_limit f y",
+                    "id": "108",
                     "prevs": [
-                        "0",
-                        "1",
-                        "4"
+                        "107"
                     ],
-                    "rule": "intros",
+                    "rule": "implies_intr",
+                    "th": "has_limit f x ⊢ has_limit f y ⟶ x = y"
+                },
+                {
+                    "args": "has_limit f x",
+                    "id": "109",
+                    "prevs": [
+                        "108"
+                    ],
+                    "rule": "implies_intr",
                     "th": "⊢ has_limit f x ⟶ has_limit f y ⟶ x = y"
                 }
             ],
             "prop": "has_limit f x ⟶ has_limit f y ⟶ x = y",
-            "steps": [
-                {
-                    "goal_id": "2",
-                    "method_name": "apply_backward_step",
-                    "theorem": "real_eqI_from_lt_gt"
-                },
-                {
-                    "goal_id": "2",
-                    "method_name": "introduction",
-                    "names": ""
-                },
-                {
-                    "goal_id": "3",
-                    "method_name": "introduction",
-                    "names": ""
-                },
-                {
-                    "fact_ids": [
-                        "0"
-                    ],
-                    "goal_id": "2.1",
-                    "method_name": "apply_forward_step",
-                    "param_e": "y - x",
-                    "theorem": "has_limit_D2"
-                }
-            ],
+            "source": {
+                "function": "has_limit_unique_pp",
+                "line": 22,
+                "module": "scripts.library_pyproofs.limits"
+            },
             "ty": "thm",
             "vars": {
                 "f": "nat ⇒ real",
@@ -353,95 +1272,859 @@
         },
         {
             "name": "has_limit_add",
-            "num_gaps": 1,
+            "num_gaps": 0,
             "proof": [
                 {
-                    "args": "has_limit f x",
+                    "args": "has_limit_def, {f: λn. f n + g n, x: x + y}",
                     "id": "0",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ has_limit (λn. f n + g n) (x + y) ⟷ (∀e. 0 < e ⟶ (∃N. ∀n. N ≤ n ⟶ abs (f n + g n - (x + y)) < e))"
+                },
+                {
+                    "args": "",
+                    "id": "1",
+                    "prevs": [
+                        "0"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ (∀e. 0 < e ⟶ (∃N. ∀n. N ≤ n ⟶ abs (f n + g n - (x + y)) < e)) ⟷ has_limit (λn. f n + g n) (x + y)"
+                },
+                {
+                    "args": "has_limit f x",
+                    "id": "2",
                     "prevs": [],
                     "rule": "assume",
                     "th": "has_limit f x ⊢ has_limit f x"
                 },
                 {
+                    "args": "(0::real) < e",
+                    "id": "3",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "(0::real) < e ⊢ (0::real) < e"
+                },
+                {
+                    "args": "0 < e / 2",
+                    "id": "4",
+                    "prevs": [
+                        "3"
+                    ],
+                    "rule": "real_linarith",
+                    "th": "(0::real) < e ⊢ 0 < e / 2"
+                },
+                {
+                    "args": "has_limit_D1, {e: e / 2, f: f, x: x}",
+                    "id": "5",
+                    "prevs": [
+                        "2",
+                        "4"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "has_limit f x, (0::real) < e ⊢ ∃N. ∀n. N ≤ n ⟶ abs (f n - x) < e / 2"
+                },
+                {
                     "args": "has_limit g y",
-                    "id": "1",
+                    "id": "6",
                     "prevs": [],
                     "rule": "assume",
                     "th": "has_limit g y ⊢ has_limit g y"
                 },
                 {
-                    "args": "",
-                    "id": "2",
-                    "prevs": [],
-                    "rule": "subproof",
-                    "th": "has_limit f x, has_limit g y ⊢ ∀e. 0 < e ⟶ (∃N. ∀n. N ≤ n ⟶ abs (f n + g n - (x + y)) < e)"
+                    "args": "has_limit_D1, {e: e / 2, f: g, x: y}",
+                    "id": "7",
+                    "prevs": [
+                        "6",
+                        "4"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "has_limit g y, (0::real) < e ⊢ ∃N. ∀n. N ≤ n ⟶ abs (g n - y) < e / 2"
                 },
                 {
-                    "args": "e, real",
-                    "id": "2.0",
-                    "prevs": [],
-                    "rule": "variable",
-                    "th": "⊢ _VAR e"
-                },
-                {
-                    "args": "0 < e",
-                    "id": "2.1",
+                    "args": "∀n. N1 ≤ n ⟶ abs (f n - x) < e / 2",
+                    "id": "8",
                     "prevs": [],
                     "rule": "assume",
-                    "th": "0 < e ⊢ 0 < e"
+                    "th": "∀n. N1 ≤ n ⟶ abs (f n - x) < e / 2 ⊢ ∀n. N1 ≤ n ⟶ abs (f n - x) < e / 2"
                 },
                 {
-                    "args": "",
-                    "id": "2.2",
-                    "prevs": [],
-                    "rule": "sorry",
-                    "th": "has_limit f x, has_limit g y, 0 < e ⊢ ∃N. ∀n. N ≤ n ⟶ abs (f n + g n - (x + y)) < e"
-                },
-                {
-                    "args": "",
-                    "id": "2.3",
+                    "args": "(n::nat)",
+                    "id": "9",
                     "prevs": [
-                        "2.0",
-                        "2.1",
-                        "2.2"
+                        "8"
                     ],
-                    "rule": "intros",
+                    "rule": "forall_elim",
+                    "th": "∀n. N1 ≤ n ⟶ abs (f n - x) < e / 2 ⊢ N1 ≤ n ⟶ abs (f n - x) < e / 2"
+                },
+                {
+                    "args": "le_add, {m: (N1::nat), n: (N2::nat)}",
+                    "id": "10",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ (N1::nat) ≤ N1 + N2"
+                },
+                {
+                    "args": "(N1::nat) + N2 ≤ n",
+                    "id": "11",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "(N1::nat) + N2 ≤ n ⊢ (N1::nat) + N2 ≤ n"
+                },
+                {
+                    "args": "less_eq_trans, {k: (N1::nat), m: (N1::nat) + N2, n: (n::nat)}",
+                    "id": "12",
+                    "prevs": [
+                        "10",
+                        "11"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "(N1::nat) + N2 ≤ n ⊢ (N1::nat) ≤ n"
+                },
+                {
+                    "args": "",
+                    "id": "13",
+                    "prevs": [
+                        "9",
+                        "12"
+                    ],
+                    "rule": "implies_elim",
+                    "th": "∀n. N1 ≤ n ⟶ abs (f n - x) < e / 2, (N1::nat) + N2 ≤ n ⊢ abs (f n - x) < e / 2"
+                },
+                {
+                    "args": "∀n. N2 ≤ n ⟶ abs (g n - y) < e / 2",
+                    "id": "14",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "∀n. N2 ≤ n ⟶ abs (g n - y) < e / 2 ⊢ ∀n. N2 ≤ n ⟶ abs (g n - y) < e / 2"
+                },
+                {
+                    "args": "(n::nat)",
+                    "id": "15",
+                    "prevs": [
+                        "14"
+                    ],
+                    "rule": "forall_elim",
+                    "th": "∀n. N2 ≤ n ⟶ abs (g n - y) < e / 2 ⊢ N2 ≤ n ⟶ abs (g n - y) < e / 2"
+                },
+                {
+                    "args": "add_comm, {x: (N2::nat), y: (N1::nat)}",
+                    "id": "16",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ (N2::nat) + N1 = N1 + N2"
+                },
+                {
+                    "args": "le_add, {m: (N2::nat), n: (N1::nat)}",
+                    "id": "17",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ (N2::nat) ≤ N2 + N1"
+                },
+                {
+                    "args": "",
+                    "id": "18",
+                    "prevs": [
+                        "16",
+                        "17"
+                    ],
+                    "rule": "rewrite_fact_with_prev",
+                    "th": "⊢ (N2::nat) ≤ N1 + N2"
+                },
+                {
+                    "args": "less_eq_trans, {k: (N2::nat), m: (N1::nat) + N2, n: (n::nat)}",
+                    "id": "19",
+                    "prevs": [
+                        "18",
+                        "11"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "(N1::nat) + N2 ≤ n ⊢ (N2::nat) ≤ n"
+                },
+                {
+                    "args": "",
+                    "id": "20",
+                    "prevs": [
+                        "15",
+                        "19"
+                    ],
+                    "rule": "implies_elim",
+                    "th": "∀n. N2 ≤ n ⟶ abs (g n - y) < e / 2, (N1::nat) + N2 ≤ n ⊢ abs (g n - y) < e / 2"
+                },
+                {
+                    "args": "0 ≤ f n + g n - (x + y)",
+                    "id": "21",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "0 ≤ f n + g n - (x + y) ⊢ 0 ≤ f n + g n - (x + y)"
+                },
+                {
+                    "args": "abs_def",
+                    "id": "22",
+                    "prevs": [],
+                    "rule": "theorem",
+                    "th": ""
+                },
+                {
+                    "args": "{a: real}",
+                    "id": "23",
+                    "prevs": [
+                        "22"
+                    ],
+                    "rule": "subst_type",
+                    "th": ""
+                },
+                {
+                    "args": "{'a: real, n: f n + g n - (x + y)}",
+                    "id": "24",
+                    "prevs": [
+                        "23"
+                    ],
+                    "rule": "substitution",
+                    "th": "⊢ abs (f n + g n - (x + y)) = (if 0 ≤ f n + g n - (x + y) then f n + g n - (x + y) else -(f n + g n - (x + y)))"
+                },
+                {
+                    "args": "if_P, {'a: real, P: 0 ≤ f n + g n - (x + y), x: f n + g n - (x + y), y: -(f n + g n - (x + y))}",
+                    "id": "25",
+                    "prevs": [
+                        "21"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "0 ≤ f n + g n - (x + y) ⊢ (if 0 ≤ f n + g n - (x + y) then f n + g n - (x + y) else -(f n + g n - (x + y))) = f n + g n - (x + y)"
+                },
+                {
+                    "args": "",
+                    "id": "26",
+                    "prevs": [
+                        "24",
+                        "25"
+                    ],
+                    "rule": "transitive",
+                    "th": "0 ≤ f n + g n - (x + y) ⊢ abs (f n + g n - (x + y)) = f n + g n - (x + y)"
+                },
+                {
+                    "args": "0 ≤ f n - x",
+                    "id": "27",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "0 ≤ f n - x ⊢ 0 ≤ f n - x"
+                },
+                {
+                    "args": "{'a: real, n: f n - x}",
+                    "id": "28",
+                    "prevs": [
+                        "23"
+                    ],
+                    "rule": "substitution",
+                    "th": "⊢ abs (f n - x) = (if 0 ≤ f n - x then f n - x else -(f n - x))"
+                },
+                {
+                    "args": "if_P, {'a: real, P: 0 ≤ f n - x, x: f n - x, y: -(f n - x)}",
+                    "id": "29",
+                    "prevs": [
+                        "27"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "0 ≤ f n - x ⊢ (if 0 ≤ f n - x then f n - x else -(f n - x)) = f n - x"
+                },
+                {
+                    "args": "",
+                    "id": "30",
+                    "prevs": [
+                        "28",
+                        "29"
+                    ],
+                    "rule": "transitive",
+                    "th": "0 ≤ f n - x ⊢ abs (f n - x) = f n - x"
+                },
+                {
+                    "args": "0 ≤ g n - y",
+                    "id": "31",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "0 ≤ g n - y ⊢ 0 ≤ g n - y"
+                },
+                {
+                    "args": "{'a: real, n: g n - y}",
+                    "id": "32",
+                    "prevs": [
+                        "23"
+                    ],
+                    "rule": "substitution",
+                    "th": "⊢ abs (g n - y) = (if 0 ≤ g n - y then g n - y else -(g n - y))"
+                },
+                {
+                    "args": "if_P, {'a: real, P: 0 ≤ g n - y, x: g n - y, y: -(g n - y)}",
+                    "id": "33",
+                    "prevs": [
+                        "31"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "0 ≤ g n - y ⊢ (if 0 ≤ g n - y then g n - y else -(g n - y)) = g n - y"
+                },
+                {
+                    "args": "",
+                    "id": "34",
+                    "prevs": [
+                        "32",
+                        "33"
+                    ],
+                    "rule": "transitive",
+                    "th": "0 ≤ g n - y ⊢ abs (g n - y) = g n - y"
+                },
+                {
+                    "args": "abs (f n + g n - (x + y)) < e",
+                    "id": "35",
+                    "prevs": [
+                        "3",
+                        "4",
+                        "13",
+                        "20",
+                        "21",
+                        "26",
+                        "27",
+                        "30",
+                        "31",
+                        "34"
+                    ],
+                    "rule": "real_linarith",
+                    "th": "(0::real) < e, ∀n. N1 ≤ n ⟶ abs (f n - x) < e / 2, (N1::nat) + N2 ≤ n, ∀n. N2 ≤ n ⟶ abs (g n - y) < e / 2, 0 ≤ f n + g n - (x + y), 0 ≤ f n - x, 0 ≤ g n - y ⊢ abs (f n + g n - (x + y)) < e"
+                },
+                {
+                    "args": "0 ≤ g n - y",
+                    "id": "36",
+                    "prevs": [
+                        "35"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "(0::real) < e, ∀n. N1 ≤ n ⟶ abs (f n - x) < e / 2, (N1::nat) + N2 ≤ n, ∀n. N2 ≤ n ⟶ abs (g n - y) < e / 2, 0 ≤ f n + g n - (x + y), 0 ≤ f n - x ⊢ 0 ≤ g n - y ⟶ abs (f n + g n - (x + y)) < e"
+                },
+                {
+                    "args": "¬(0 ≤ g n - y)",
+                    "id": "37",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "¬(0 ≤ g n - y) ⊢ ¬(0 ≤ g n - y)"
+                },
+                {
+                    "args": "if_not_P, {'a: real, P: 0 ≤ g n - y, x: g n - y, y: -(g n - y)}",
+                    "id": "38",
+                    "prevs": [
+                        "37"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(0 ≤ g n - y) ⊢ (if 0 ≤ g n - y then g n - y else -(g n - y)) = -(g n - y)"
+                },
+                {
+                    "args": "",
+                    "id": "39",
+                    "prevs": [
+                        "32",
+                        "38"
+                    ],
+                    "rule": "transitive",
+                    "th": "¬(0 ≤ g n - y) ⊢ abs (g n - y) = -(g n - y)"
+                },
+                {
+                    "args": "abs (f n + g n - (x + y)) < e",
+                    "id": "40",
+                    "prevs": [
+                        "3",
+                        "4",
+                        "13",
+                        "20",
+                        "21",
+                        "26",
+                        "27",
+                        "30",
+                        "37",
+                        "39"
+                    ],
+                    "rule": "real_linarith",
+                    "th": "(0::real) < e, ∀n. N1 ≤ n ⟶ abs (f n - x) < e / 2, (N1::nat) + N2 ≤ n, ∀n. N2 ≤ n ⟶ abs (g n - y) < e / 2, 0 ≤ f n + g n - (x + y), 0 ≤ f n - x, ¬(0 ≤ g n - y) ⊢ abs (f n + g n - (x + y)) < e"
+                },
+                {
+                    "args": "¬(0 ≤ g n - y)",
+                    "id": "41",
+                    "prevs": [
+                        "40"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "(0::real) < e, ∀n. N1 ≤ n ⟶ abs (f n - x) < e / 2, (N1::nat) + N2 ≤ n, ∀n. N2 ≤ n ⟶ abs (g n - y) < e / 2, 0 ≤ f n + g n - (x + y), 0 ≤ f n - x ⊢ ¬(0 ≤ g n - y) ⟶ abs (f n + g n - (x + y)) < e"
+                },
+                {
+                    "args": "classical_cases, {A: 0 ≤ g n - y, C: abs (f n + g n - (x + y)) < e}",
+                    "id": "42",
+                    "prevs": [
+                        "36",
+                        "41"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "(0::real) < e, ∀n. N1 ≤ n ⟶ abs (f n - x) < e / 2, (N1::nat) + N2 ≤ n, ∀n. N2 ≤ n ⟶ abs (g n - y) < e / 2, 0 ≤ f n + g n - (x + y), 0 ≤ f n - x ⊢ abs (f n + g n - (x + y)) < e"
+                },
+                {
+                    "args": "0 ≤ f n - x",
+                    "id": "43",
+                    "prevs": [
+                        "42"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "(0::real) < e, ∀n. N1 ≤ n ⟶ abs (f n - x) < e / 2, (N1::nat) + N2 ≤ n, ∀n. N2 ≤ n ⟶ abs (g n - y) < e / 2, 0 ≤ f n + g n - (x + y) ⊢ 0 ≤ f n - x ⟶ abs (f n + g n - (x + y)) < e"
+                },
+                {
+                    "args": "¬(0 ≤ f n - x)",
+                    "id": "44",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "¬(0 ≤ f n - x) ⊢ ¬(0 ≤ f n - x)"
+                },
+                {
+                    "args": "if_not_P, {'a: real, P: 0 ≤ f n - x, x: f n - x, y: -(f n - x)}",
+                    "id": "45",
+                    "prevs": [
+                        "44"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(0 ≤ f n - x) ⊢ (if 0 ≤ f n - x then f n - x else -(f n - x)) = -(f n - x)"
+                },
+                {
+                    "args": "",
+                    "id": "46",
+                    "prevs": [
+                        "28",
+                        "45"
+                    ],
+                    "rule": "transitive",
+                    "th": "¬(0 ≤ f n - x) ⊢ abs (f n - x) = -(f n - x)"
+                },
+                {
+                    "args": "abs (f n + g n - (x + y)) < e",
+                    "id": "47",
+                    "prevs": [
+                        "3",
+                        "4",
+                        "13",
+                        "20",
+                        "21",
+                        "26",
+                        "44",
+                        "46",
+                        "31",
+                        "34"
+                    ],
+                    "rule": "real_linarith",
+                    "th": "(0::real) < e, ∀n. N1 ≤ n ⟶ abs (f n - x) < e / 2, (N1::nat) + N2 ≤ n, ∀n. N2 ≤ n ⟶ abs (g n - y) < e / 2, 0 ≤ f n + g n - (x + y), ¬(0 ≤ f n - x), 0 ≤ g n - y ⊢ abs (f n + g n - (x + y)) < e"
+                },
+                {
+                    "args": "0 ≤ g n - y",
+                    "id": "48",
+                    "prevs": [
+                        "47"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "(0::real) < e, ∀n. N1 ≤ n ⟶ abs (f n - x) < e / 2, (N1::nat) + N2 ≤ n, ∀n. N2 ≤ n ⟶ abs (g n - y) < e / 2, 0 ≤ f n + g n - (x + y), ¬(0 ≤ f n - x) ⊢ 0 ≤ g n - y ⟶ abs (f n + g n - (x + y)) < e"
+                },
+                {
+                    "args": "abs (f n + g n - (x + y)) < e",
+                    "id": "49",
+                    "prevs": [
+                        "3",
+                        "4",
+                        "13",
+                        "20",
+                        "21",
+                        "26",
+                        "44",
+                        "46",
+                        "37",
+                        "39"
+                    ],
+                    "rule": "real_linarith",
+                    "th": "(0::real) < e, ∀n. N1 ≤ n ⟶ abs (f n - x) < e / 2, (N1::nat) + N2 ≤ n, ∀n. N2 ≤ n ⟶ abs (g n - y) < e / 2, 0 ≤ f n + g n - (x + y), ¬(0 ≤ f n - x), ¬(0 ≤ g n - y) ⊢ abs (f n + g n - (x + y)) < e"
+                },
+                {
+                    "args": "¬(0 ≤ g n - y)",
+                    "id": "50",
+                    "prevs": [
+                        "49"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "(0::real) < e, ∀n. N1 ≤ n ⟶ abs (f n - x) < e / 2, (N1::nat) + N2 ≤ n, ∀n. N2 ≤ n ⟶ abs (g n - y) < e / 2, 0 ≤ f n + g n - (x + y), ¬(0 ≤ f n - x) ⊢ ¬(0 ≤ g n - y) ⟶ abs (f n + g n - (x + y)) < e"
+                },
+                {
+                    "args": "classical_cases, {A: 0 ≤ g n - y, C: abs (f n + g n - (x + y)) < e}",
+                    "id": "51",
+                    "prevs": [
+                        "48",
+                        "50"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "(0::real) < e, ∀n. N1 ≤ n ⟶ abs (f n - x) < e / 2, (N1::nat) + N2 ≤ n, ∀n. N2 ≤ n ⟶ abs (g n - y) < e / 2, 0 ≤ f n + g n - (x + y), ¬(0 ≤ f n - x) ⊢ abs (f n + g n - (x + y)) < e"
+                },
+                {
+                    "args": "¬(0 ≤ f n - x)",
+                    "id": "52",
+                    "prevs": [
+                        "51"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "(0::real) < e, ∀n. N1 ≤ n ⟶ abs (f n - x) < e / 2, (N1::nat) + N2 ≤ n, ∀n. N2 ≤ n ⟶ abs (g n - y) < e / 2, 0 ≤ f n + g n - (x + y) ⊢ ¬(0 ≤ f n - x) ⟶ abs (f n + g n - (x + y)) < e"
+                },
+                {
+                    "args": "classical_cases, {A: 0 ≤ f n - x, C: abs (f n + g n - (x + y)) < e}",
+                    "id": "53",
+                    "prevs": [
+                        "43",
+                        "52"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "(0::real) < e, ∀n. N1 ≤ n ⟶ abs (f n - x) < e / 2, (N1::nat) + N2 ≤ n, ∀n. N2 ≤ n ⟶ abs (g n - y) < e / 2, 0 ≤ f n + g n - (x + y) ⊢ abs (f n + g n - (x + y)) < e"
+                },
+                {
+                    "args": "0 ≤ f n + g n - (x + y)",
+                    "id": "54",
+                    "prevs": [
+                        "53"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "(0::real) < e, ∀n. N1 ≤ n ⟶ abs (f n - x) < e / 2, (N1::nat) + N2 ≤ n, ∀n. N2 ≤ n ⟶ abs (g n - y) < e / 2 ⊢ 0 ≤ f n + g n - (x + y) ⟶ abs (f n + g n - (x + y)) < e"
+                },
+                {
+                    "args": "¬(0 ≤ f n + g n - (x + y))",
+                    "id": "55",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "¬(0 ≤ f n + g n - (x + y)) ⊢ ¬(0 ≤ f n + g n - (x + y))"
+                },
+                {
+                    "args": "if_not_P, {'a: real, P: 0 ≤ f n + g n - (x + y), x: f n + g n - (x + y), y: -(f n + g n - (x + y))}",
+                    "id": "56",
+                    "prevs": [
+                        "55"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(0 ≤ f n + g n - (x + y)) ⊢ (if 0 ≤ f n + g n - (x + y) then f n + g n - (x + y) else -(f n + g n - (x + y))) = -(f n + g n - (x + y))"
+                },
+                {
+                    "args": "",
+                    "id": "57",
+                    "prevs": [
+                        "24",
+                        "56"
+                    ],
+                    "rule": "transitive",
+                    "th": "¬(0 ≤ f n + g n - (x + y)) ⊢ abs (f n + g n - (x + y)) = -(f n + g n - (x + y))"
+                },
+                {
+                    "args": "abs (f n + g n - (x + y)) < e",
+                    "id": "58",
+                    "prevs": [
+                        "3",
+                        "4",
+                        "13",
+                        "20",
+                        "55",
+                        "57",
+                        "27",
+                        "30",
+                        "31",
+                        "34"
+                    ],
+                    "rule": "real_linarith",
+                    "th": "(0::real) < e, ∀n. N1 ≤ n ⟶ abs (f n - x) < e / 2, (N1::nat) + N2 ≤ n, ∀n. N2 ≤ n ⟶ abs (g n - y) < e / 2, ¬(0 ≤ f n + g n - (x + y)), 0 ≤ f n - x, 0 ≤ g n - y ⊢ abs (f n + g n - (x + y)) < e"
+                },
+                {
+                    "args": "0 ≤ g n - y",
+                    "id": "59",
+                    "prevs": [
+                        "58"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "(0::real) < e, ∀n. N1 ≤ n ⟶ abs (f n - x) < e / 2, (N1::nat) + N2 ≤ n, ∀n. N2 ≤ n ⟶ abs (g n - y) < e / 2, ¬(0 ≤ f n + g n - (x + y)), 0 ≤ f n - x ⊢ 0 ≤ g n - y ⟶ abs (f n + g n - (x + y)) < e"
+                },
+                {
+                    "args": "abs (f n + g n - (x + y)) < e",
+                    "id": "60",
+                    "prevs": [
+                        "3",
+                        "4",
+                        "13",
+                        "20",
+                        "55",
+                        "57",
+                        "27",
+                        "30",
+                        "37",
+                        "39"
+                    ],
+                    "rule": "real_linarith",
+                    "th": "(0::real) < e, ∀n. N1 ≤ n ⟶ abs (f n - x) < e / 2, (N1::nat) + N2 ≤ n, ∀n. N2 ≤ n ⟶ abs (g n - y) < e / 2, ¬(0 ≤ f n + g n - (x + y)), 0 ≤ f n - x, ¬(0 ≤ g n - y) ⊢ abs (f n + g n - (x + y)) < e"
+                },
+                {
+                    "args": "¬(0 ≤ g n - y)",
+                    "id": "61",
+                    "prevs": [
+                        "60"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "(0::real) < e, ∀n. N1 ≤ n ⟶ abs (f n - x) < e / 2, (N1::nat) + N2 ≤ n, ∀n. N2 ≤ n ⟶ abs (g n - y) < e / 2, ¬(0 ≤ f n + g n - (x + y)), 0 ≤ f n - x ⊢ ¬(0 ≤ g n - y) ⟶ abs (f n + g n - (x + y)) < e"
+                },
+                {
+                    "args": "classical_cases, {A: 0 ≤ g n - y, C: abs (f n + g n - (x + y)) < e}",
+                    "id": "62",
+                    "prevs": [
+                        "59",
+                        "61"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "(0::real) < e, ∀n. N1 ≤ n ⟶ abs (f n - x) < e / 2, (N1::nat) + N2 ≤ n, ∀n. N2 ≤ n ⟶ abs (g n - y) < e / 2, ¬(0 ≤ f n + g n - (x + y)), 0 ≤ f n - x ⊢ abs (f n + g n - (x + y)) < e"
+                },
+                {
+                    "args": "0 ≤ f n - x",
+                    "id": "63",
+                    "prevs": [
+                        "62"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "(0::real) < e, ∀n. N1 ≤ n ⟶ abs (f n - x) < e / 2, (N1::nat) + N2 ≤ n, ∀n. N2 ≤ n ⟶ abs (g n - y) < e / 2, ¬(0 ≤ f n + g n - (x + y)) ⊢ 0 ≤ f n - x ⟶ abs (f n + g n - (x + y)) < e"
+                },
+                {
+                    "args": "abs (f n + g n - (x + y)) < e",
+                    "id": "64",
+                    "prevs": [
+                        "3",
+                        "4",
+                        "13",
+                        "20",
+                        "55",
+                        "57",
+                        "44",
+                        "46",
+                        "31",
+                        "34"
+                    ],
+                    "rule": "real_linarith",
+                    "th": "(0::real) < e, ∀n. N1 ≤ n ⟶ abs (f n - x) < e / 2, (N1::nat) + N2 ≤ n, ∀n. N2 ≤ n ⟶ abs (g n - y) < e / 2, ¬(0 ≤ f n + g n - (x + y)), ¬(0 ≤ f n - x), 0 ≤ g n - y ⊢ abs (f n + g n - (x + y)) < e"
+                },
+                {
+                    "args": "0 ≤ g n - y",
+                    "id": "65",
+                    "prevs": [
+                        "64"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "(0::real) < e, ∀n. N1 ≤ n ⟶ abs (f n - x) < e / 2, (N1::nat) + N2 ≤ n, ∀n. N2 ≤ n ⟶ abs (g n - y) < e / 2, ¬(0 ≤ f n + g n - (x + y)), ¬(0 ≤ f n - x) ⊢ 0 ≤ g n - y ⟶ abs (f n + g n - (x + y)) < e"
+                },
+                {
+                    "args": "abs (f n + g n - (x + y)) < e",
+                    "id": "66",
+                    "prevs": [
+                        "3",
+                        "4",
+                        "13",
+                        "20",
+                        "55",
+                        "57",
+                        "44",
+                        "46",
+                        "37",
+                        "39"
+                    ],
+                    "rule": "real_linarith",
+                    "th": "(0::real) < e, ∀n. N1 ≤ n ⟶ abs (f n - x) < e / 2, (N1::nat) + N2 ≤ n, ∀n. N2 ≤ n ⟶ abs (g n - y) < e / 2, ¬(0 ≤ f n + g n - (x + y)), ¬(0 ≤ f n - x), ¬(0 ≤ g n - y) ⊢ abs (f n + g n - (x + y)) < e"
+                },
+                {
+                    "args": "¬(0 ≤ g n - y)",
+                    "id": "67",
+                    "prevs": [
+                        "66"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "(0::real) < e, ∀n. N1 ≤ n ⟶ abs (f n - x) < e / 2, (N1::nat) + N2 ≤ n, ∀n. N2 ≤ n ⟶ abs (g n - y) < e / 2, ¬(0 ≤ f n + g n - (x + y)), ¬(0 ≤ f n - x) ⊢ ¬(0 ≤ g n - y) ⟶ abs (f n + g n - (x + y)) < e"
+                },
+                {
+                    "args": "classical_cases, {A: 0 ≤ g n - y, C: abs (f n + g n - (x + y)) < e}",
+                    "id": "68",
+                    "prevs": [
+                        "65",
+                        "67"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "(0::real) < e, ∀n. N1 ≤ n ⟶ abs (f n - x) < e / 2, (N1::nat) + N2 ≤ n, ∀n. N2 ≤ n ⟶ abs (g n - y) < e / 2, ¬(0 ≤ f n + g n - (x + y)), ¬(0 ≤ f n - x) ⊢ abs (f n + g n - (x + y)) < e"
+                },
+                {
+                    "args": "¬(0 ≤ f n - x)",
+                    "id": "69",
+                    "prevs": [
+                        "68"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "(0::real) < e, ∀n. N1 ≤ n ⟶ abs (f n - x) < e / 2, (N1::nat) + N2 ≤ n, ∀n. N2 ≤ n ⟶ abs (g n - y) < e / 2, ¬(0 ≤ f n + g n - (x + y)) ⊢ ¬(0 ≤ f n - x) ⟶ abs (f n + g n - (x + y)) < e"
+                },
+                {
+                    "args": "classical_cases, {A: 0 ≤ f n - x, C: abs (f n + g n - (x + y)) < e}",
+                    "id": "70",
+                    "prevs": [
+                        "63",
+                        "69"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "(0::real) < e, ∀n. N1 ≤ n ⟶ abs (f n - x) < e / 2, (N1::nat) + N2 ≤ n, ∀n. N2 ≤ n ⟶ abs (g n - y) < e / 2, ¬(0 ≤ f n + g n - (x + y)) ⊢ abs (f n + g n - (x + y)) < e"
+                },
+                {
+                    "args": "¬(0 ≤ f n + g n - (x + y))",
+                    "id": "71",
+                    "prevs": [
+                        "70"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "(0::real) < e, ∀n. N1 ≤ n ⟶ abs (f n - x) < e / 2, (N1::nat) + N2 ≤ n, ∀n. N2 ≤ n ⟶ abs (g n - y) < e / 2 ⊢ ¬(0 ≤ f n + g n - (x + y)) ⟶ abs (f n + g n - (x + y)) < e"
+                },
+                {
+                    "args": "classical_cases, {A: 0 ≤ f n + g n - (x + y), C: abs (f n + g n - (x + y)) < e}",
+                    "id": "72",
+                    "prevs": [
+                        "54",
+                        "71"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "(0::real) < e, ∀n. N1 ≤ n ⟶ abs (f n - x) < e / 2, (N1::nat) + N2 ≤ n, ∀n. N2 ≤ n ⟶ abs (g n - y) < e / 2 ⊢ abs (f n + g n - (x + y)) < e"
+                },
+                {
+                    "args": "(N1::nat) + N2 ≤ n",
+                    "id": "73",
+                    "prevs": [
+                        "72"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "(0::real) < e, ∀n. N1 ≤ n ⟶ abs (f n - x) < e / 2, ∀n. N2 ≤ n ⟶ abs (g n - y) < e / 2 ⊢ N1 + N2 ≤ n ⟶ abs (f n + g n - (x + y)) < e"
+                },
+                {
+                    "args": "(n::nat)",
+                    "id": "74",
+                    "prevs": [
+                        "73"
+                    ],
+                    "rule": "forall_intr",
+                    "th": "(0::real) < e, ∀n. N1 ≤ n ⟶ abs (f n - x) < e / 2, ∀n. N2 ≤ n ⟶ abs (g n - y) < e / 2 ⊢ ∀n. N1 + N2 ≤ n ⟶ abs (f n + g n - (x + y)) < e"
+                },
+                {
+                    "args": "exI, {'a: nat, P: λa1. ∀n. a1 ≤ n ⟶ abs (f n + g n - (x + y)) < e, a: (N1::nat) + N2}",
+                    "id": "75",
+                    "prevs": [
+                        "74"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "(0::real) < e, ∀n. N1 ≤ n ⟶ abs (f n - x) < e / 2, ∀n. N2 ≤ n ⟶ abs (g n - y) < e / 2 ⊢ ∃N. ∀n. N ≤ n ⟶ abs (f n + g n - (x + y)) < e"
+                },
+                {
+                    "args": "∀n. N2 ≤ n ⟶ abs (g n - y) < e / 2",
+                    "id": "76",
+                    "prevs": [
+                        "75"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "(0::real) < e, ∀n. N1 ≤ n ⟶ abs (f n - x) < e / 2 ⊢ (∀n. N2 ≤ n ⟶ abs (g n - y) < e / 2) ⟶ (∃N. ∀n. N ≤ n ⟶ abs (f n + g n - (x + y)) < e)"
+                },
+                {
+                    "args": "(N2::nat)",
+                    "id": "77",
+                    "prevs": [
+                        "76"
+                    ],
+                    "rule": "forall_intr",
+                    "th": "(0::real) < e, ∀n. N1 ≤ n ⟶ abs (f n - x) < e / 2 ⊢ ∀N2. (∀n. N2 ≤ n ⟶ abs (g n - y) < e / 2) ⟶ (∃N. ∀n. N ≤ n ⟶ abs (f n + g n - (x + y)) < e)"
+                },
+                {
+                    "args": "exE",
+                    "id": "78",
+                    "prevs": [
+                        "7",
+                        "77"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "has_limit g y, (0::real) < e, ∀n. N1 ≤ n ⟶ abs (f n - x) < e / 2 ⊢ ∃N. ∀n. N ≤ n ⟶ abs (f n + g n - (x + y)) < e"
+                },
+                {
+                    "args": "∀n. N1 ≤ n ⟶ abs (f n - x) < e / 2",
+                    "id": "79",
+                    "prevs": [
+                        "78"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "has_limit g y, (0::real) < e ⊢ (∀n. N1 ≤ n ⟶ abs (f n - x) < e / 2) ⟶ (∃N. ∀n. N ≤ n ⟶ abs (f n + g n - (x + y)) < e)"
+                },
+                {
+                    "args": "(N1::nat)",
+                    "id": "80",
+                    "prevs": [
+                        "79"
+                    ],
+                    "rule": "forall_intr",
+                    "th": "has_limit g y, (0::real) < e ⊢ ∀N1. (∀n. N1 ≤ n ⟶ abs (f n - x) < e / 2) ⟶ (∃N. ∀n. N ≤ n ⟶ abs (f n + g n - (x + y)) < e)"
+                },
+                {
+                    "args": "exE",
+                    "id": "81",
+                    "prevs": [
+                        "5",
+                        "80"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "has_limit f x, (0::real) < e, has_limit g y ⊢ ∃N. ∀n. N ≤ n ⟶ abs (f n + g n - (x + y)) < e"
+                },
+                {
+                    "args": "(0::real) < e",
+                    "id": "82",
+                    "prevs": [
+                        "81"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "has_limit f x, has_limit g y ⊢ 0 < e ⟶ (∃N. ∀n. N ≤ n ⟶ abs (f n + g n - (x + y)) < e)"
+                },
+                {
+                    "args": "(e::real)",
+                    "id": "83",
+                    "prevs": [
+                        "82"
+                    ],
+                    "rule": "forall_intr",
                     "th": "has_limit f x, has_limit g y ⊢ ∀e. 0 < e ⟶ (∃N. ∀n. N ≤ n ⟶ abs (f n + g n - (x + y)) < e)"
                 },
                 {
-                    "args": "has_limit_def, has_limit (λn. f n + g n) (x + y)",
-                    "id": "3",
+                    "args": "",
+                    "id": "84",
                     "prevs": [
-                        "2"
+                        "1",
+                        "83"
                     ],
-                    "rule": "rewrite_goal",
+                    "rule": "rewrite_fact_with_prev",
                     "th": "has_limit f x, has_limit g y ⊢ has_limit (λn. f n + g n) (x + y)"
                 },
                 {
-                    "args": "",
-                    "id": "4",
+                    "args": "has_limit g y",
+                    "id": "85",
                     "prevs": [
-                        "0",
-                        "1",
-                        "3"
+                        "84"
                     ],
-                    "rule": "intros",
+                    "rule": "implies_intr",
+                    "th": "has_limit f x ⊢ has_limit g y ⟶ has_limit (λn. f n + g n) (x + y)"
+                },
+                {
+                    "args": "has_limit f x",
+                    "id": "86",
+                    "prevs": [
+                        "85"
+                    ],
+                    "rule": "implies_intr",
                     "th": "⊢ has_limit f x ⟶ has_limit g y ⟶ has_limit (λn. f n + g n) (x + y)"
                 }
             ],
             "prop": "has_limit f x ⟶ has_limit g y ⟶ has_limit (λn. f n + g n) (x + y)",
-            "steps": [
-                {
-                    "goal_id": "2",
-                    "method_name": "rewrite_goal",
-                    "theorem": "has_limit_def"
-                },
-                {
-                    "goal_id": "2",
-                    "method_name": "introduction",
-                    "names": "e"
-                }
-            ],
+            "source": {
+                "function": "has_limit_add_pp",
+                "line": 58,
+                "module": "scripts.library_pyproofs.limits"
+            },
             "ty": "thm",
             "vars": {
                 "f": "nat ⇒ real",
