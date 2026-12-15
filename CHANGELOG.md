@@ -42,6 +42,8 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Fixed
 
+- **`geometry.expr.Circle.__eq__` no longer raises on a non-Circle** (#17). `c == 3` or
+  `c == None` raised `AttributeError`; it now returns `False`.
 - **Z3 no longer drops a goal it cannot read without saying so** (#32).
   `z3wrapper.solve` raises `Z3Exception` naming the term when the conclusion cannot be
   translated (unless the hypotheses alone are contradictory), instead of returning a
