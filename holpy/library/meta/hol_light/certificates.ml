@@ -45,3 +45,5 @@ cert_run "logic_base.trueI" `(T:bool)` (fun () -> MESON_TAC[]);;
 cert_run "logic_base.falseE" `(!A:bool. ((F:bool) ==> A))` (fun () -> MESON_TAC[]);;
 cert_run "logic_base.exI" `(!P:(A->bool). (!a:A. ((P a) ==> (?a1:A. (P a1)))))` (fun () -> MESON_TAC[]);;
 cert_run "logic_base.exE" `(!C:bool. (!P:(A->bool). ((?a:A. (P a)) ==> ((!a:A. ((P a) ==> C)) ==> C))))` (fun () -> MESON_TAC[]);;
+cert_run "set.finite_cases" `(!P:bool. (!a1:(A->bool). ((FINITE a1) ==> (((a1 = ({}:(A->bool))) ==> P) ==> ((!A:(A->bool). (!x:A. ((a1 = (x INSERT A)) ==> ((FINITE A) ==> P)))) ==> P)))))` (fun () -> MESON_TAC[FINITE_CASES]);;
+cert_run "set.finite_rule_induct" `(!P:((A->bool)->bool). (!a1:(A->bool). ((P ({}:(A->bool))) ==> ((!A:(A->bool). (!x:A. ((FINITE A) ==> ((P A) ==> (P (x INSERT A)))))) ==> ((FINITE a1) ==> (P a1))))))` (fun () -> MESON_TAC[FINITE_INDUCT_STRONG]);;

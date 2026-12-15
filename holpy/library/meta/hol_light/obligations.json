@@ -93,5 +93,15 @@
     "name": "",
     "bridge": "derived",
     "tactic": "MESON_TAC[]"
+  },
+  "set.finite_cases": {
+    "name": "FINITE_CASES",
+    "bridge": "derived",
+    "tactic": "MESON_TAC[FINITE_CASES]"
+  },
+  "set.finite_rule_induct": {
+    "name": "FINITE_INDUCT_STRONG",
+    "bridge": "derived",
+    "tactic": "MESON_TAC[FINITE_INDUCT_STRONG]"
   }
 }

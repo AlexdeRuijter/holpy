@@ -184,6 +184,10 @@ def syntax(t: HL) -> str:
 
 
 def _fresh(name: str, names: list[str]) -> str:
+    # HOL Light does not read a name that starts with "_" (HolPy's generated "_a1") as a
+    # variable. Binder names are not part of the raw form, so renaming here changes nothing
+    # that is compared.
+    name = name.lstrip("_") or "v"
     while name in names:
         name += "'"
     return name

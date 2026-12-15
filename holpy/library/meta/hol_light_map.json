@@ -20,7 +20,7 @@
     {"holpy": "The", "const": "@", "syntax": ["binder", "@"], "obligations": ["logic_base.the_equality"]},
     {"holpy": "member", "const": "IN", "syntax": ["infix", "IN"]},
     {"holpy": "empty_set", "const": "EMPTY", "syntax": ["atom", "{}"]},
-    {"holpy": "finite", "const": "FINITE", "syntax": ["prefix", "FINITE"], "obligations": ["set.finite_empty", "set.finite_insert"]},
+    {"holpy": "finite", "const": "FINITE", "syntax": ["prefix", "FINITE"], "obligations": ["set.finite_empty", "set.finite_insert", "set.finite_cases", "set.finite_rule_induct"]},
     {"holpy": "insert", "const": "INSERT", "syntax": ["infix", "INSERT"]},
     {"holpy": "zero", "type": "(T real)", "syntax": ["atom", "(&0)"],
      "term": "(A (C real_of_num (T fun (T num) (T real))) (A (C NUMERAL (T fun (T num) (T num))) (C _0 (T num))))"},

@@ -794,8 +794,10 @@
    "logic_base.negE",
    "logic_base.negI",
    "realset.inf_def",
+   "set.finite_cases",
    "set.finite_empty",
-   "set.finite_insert"
+   "set.finite_insert",
+   "set.finite_rule_induct"
   ],
   "result": "proved",
   "script_sha256": "5c414546d6bedb381bfd019754ee4f75a2a3aeb5ece459e83d355135cf762611",
@@ -822,8 +824,10 @@
    "logic_base.exI",
    "logic_base.negE",
    "logic_base.negI",
+   "set.finite_cases",
    "set.finite_empty",
-   "set.finite_insert"
+   "set.finite_insert",
+   "set.finite_rule_induct"
   ],
   "result": "proved",
   "script_sha256": "379e2383fa25f93464f943e5bacecfe32ecaccb21c78d2c41476fa88b8ffa049",
@@ -915,14 +919,39 @@
    "ocaml": "4.14.1"
   }
  },
+ "set.finite_cases": {
+  "bridge": "derived",
+  "file": "",
+  "hash_format": "holpy-sexp-1",
+  "name": "FINITE_CASES",
+  "obligations": [
+   "set.finite_cases",
+   "set.finite_empty",
+   "set.finite_insert",
+   "set.finite_rule_induct"
+  ],
+  "result": "proved",
+  "script_sha256": "399266b60f0762e668d5cb598fd562f604b9cb6debe09575156ca3291fc9dfbd",
+  "source": "hol_light",
+  "statement_sha256": "70478a8e85c425154728b9ed475539ff7fe26c29199a60ff9b9144cf9f2fb61a",
+  "target_sha256": "e2e8b8b7f0ca5c2df05be481c21edca1fa8ce4ca09c2defad01eb995a6c7bb8b",
+  "tool": {
+   "axioms_sha256": "b1df8bc4d3f3e696cbeee1baa9d308ab962e25269f00fd4770d368fea69841f6",
+   "commit": "18bf208633d206f69a63d7691630ed5ade0626fb",
+   "name": "hol_light",
+   "ocaml": "4.14.1"
+  }
+ },
  "set.finite_empty": {
   "bridge": "exact",
   "file": "",
   "hash_format": "holpy-sexp-1",
   "name": "FINITE_EMPTY",
   "obligations": [
+   "set.finite_cases",
    "set.finite_empty",
-   "set.finite_insert"
+   "set.finite_insert",
+   "set.finite_rule_induct"
   ],
   "result": "proved",
   "script_sha256": "167156293c1d30b890975ff3bbfb4ce49788cf0f57f4af341c448a819b4529f3",
@@ -942,14 +971,39 @@
   "hash_format": "holpy-sexp-1",
   "name": "FINITE_INSERT",
   "obligations": [
+   "set.finite_cases",
    "set.finite_empty",
-   "set.finite_insert"
+   "set.finite_insert",
+   "set.finite_rule_induct"
   ],
   "result": "proved",
   "script_sha256": "5f9c1827009d369621eb917c6eeba454f43bfe0d9f8656a15817cbdf706d9201",
   "source": "hol_light",
   "statement_sha256": "5a4b2fbb0e637f3d0fd30e9725690224ff7a476eff5ab816d7f2c816266fa575",
   "target_sha256": "f4d3f600ddef276b65e1a1f9b25ea67f52265f01b124f551aca432046725b378",
+  "tool": {
+   "axioms_sha256": "b1df8bc4d3f3e696cbeee1baa9d308ab962e25269f00fd4770d368fea69841f6",
+   "commit": "18bf208633d206f69a63d7691630ed5ade0626fb",
+   "name": "hol_light",
+   "ocaml": "4.14.1"
+  }
+ },
+ "set.finite_rule_induct": {
+  "bridge": "derived",
+  "file": "",
+  "hash_format": "holpy-sexp-1",
+  "name": "FINITE_INDUCT_STRONG",
+  "obligations": [
+   "set.finite_cases",
+   "set.finite_empty",
+   "set.finite_insert",
+   "set.finite_rule_induct"
+  ],
+  "result": "proved",
+  "script_sha256": "96769002653c243bfb6e901c6886778eeca4aa5df176efd753654d99b4ceba46",
+  "source": "hol_light",
+  "statement_sha256": "14183c91b5f82004d5cdcc06efafc06552c8ab02e586760b6c9b18d52443a999",
+  "target_sha256": "18ce7399d66adb7931eb21143bb371ed15a5572c79da01ae63a5fb87c6996a41",
   "tool": {
    "axioms_sha256": "b1df8bc4d3f3e696cbeee1baa9d308ab962e25269f00fd4770d368fea69841f6",
    "commit": "18bf208633d206f69a63d7691630ed5ade0626fb",
