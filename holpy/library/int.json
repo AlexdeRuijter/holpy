@@ -1,14 +1,25 @@
 {
     "content": [
         {
-            "args": [],
+            "ty": "type.ind",
             "name": "int",
-            "ty": "type.ax"
-        },
-        {
-            "name": "of_nat",
-            "ty": "def.ax",
-            "type": "nat ⇒ int"
+            "args": [],
+            "constrs": [
+                {
+                    "name": "of_nat",
+                    "args": [
+                        "n"
+                    ],
+                    "type": "nat ⇒ int"
+                },
+                {
+                    "name": "neg_suc",
+                    "args": [
+                        "m"
+                    ],
+                    "type": "nat ⇒ int"
+                }
+            ]
         },
         {
             "name": "zero",
@@ -23,9 +34,29 @@
             "type": "int"
         },
         {
+            "name": "sub_nat_nat",
+            "ty": "def",
+            "type": "nat ⇒ nat ⇒ int",
+            "prop": "sub_nat_nat m n = (if n ≤ m then (of_nat (m - n)::int) else neg_suc (n - m - 1))"
+        },
+        {
             "name": "plus",
-            "ty": "def.ax",
-            "type": "int ⇒ int ⇒ int"
+            "ty": "def.ind",
+            "type": "int ⇒ int ⇒ int",
+            "rules": [
+                {
+                    "prop": "of_nat m + of_nat n = (of_nat (m + n)::int)"
+                },
+                {
+                    "prop": "of_nat m + neg_suc n = sub_nat_nat m (Suc n)"
+                },
+                {
+                    "prop": "neg_suc m + of_nat n = sub_nat_nat n (Suc m)"
+                },
+                {
+                    "prop": "neg_suc m + neg_suc n = neg_suc (Suc (m + n))"
+                }
+            ]
         },
         {
             "name": "int_divides",
@@ -36,7 +67,24 @@
         {
             "name": "uminus",
             "ty": "def.ax",
-            "type": "'a ⇒ 'a"
+            "type": "'a ⇒ 'a",
+            "overloaded": true
+        },
+        {
+            "name": "uminus",
+            "ty": "def.ind",
+            "type": "int ⇒ int",
+            "rules": [
+                {
+                    "prop": "-(of_nat 0) = (of_nat 0::int)"
+                },
+                {
+                    "prop": "-(of_nat (Suc n)) = neg_suc n"
+                },
+                {
+                    "prop": "-(neg_suc n) = of_nat (Suc n)"
+                }
+            ]
         },
         {
             "attributes": [
@@ -48,14 +96,54 @@
             "type": "'a ⇒ 'a"
         },
         {
+            "name": "minus",
+            "ty": "def",
+            "type": "int ⇒ int ⇒ int",
+            "prop": "(m::int) - n = m + -n"
+        },
+        {
+            "name": "neg_of_nat",
+            "ty": "def.ind",
+            "type": "nat ⇒ int",
+            "rules": [
+                {
+                    "prop": "neg_of_nat 0 = of_nat 0"
+                },
+                {
+                    "prop": "neg_of_nat (Suc n) = neg_suc n"
+                }
+            ]
+        },
+        {
+            "name": "times",
+            "ty": "def.ind",
+            "type": "int ⇒ int ⇒ int",
+            "rules": [
+                {
+                    "prop": "of_nat m * of_nat n = (of_nat (m * n)::int)"
+                },
+                {
+                    "prop": "of_nat m * neg_suc n = neg_of_nat (m * Suc n)"
+                },
+                {
+                    "prop": "neg_suc m * of_nat n = neg_of_nat (Suc m * n)"
+                },
+                {
+                    "prop": "neg_suc m * neg_suc n = of_nat (Suc m * Suc n)"
+                }
+            ]
+        },
+        {
             "name": "less_eq",
-            "ty": "def.ax",
-            "type": "int ⇒ int ⇒ bool"
+            "ty": "def",
+            "type": "int ⇒ int ⇒ bool",
+            "prop": "(m::int) ≤ n ⟷ (∃k. n = m + of_nat k)"
         },
         {
             "name": "less",
-            "ty": "def.ax",
-            "type": "int ⇒ int ⇒ bool"
+            "ty": "def",
+            "type": "int ⇒ int ⇒ bool",
+            "prop": "(m::int) < n ⟷ m ≤ n ∧ ¬(m = n)"
         },
         {
             "name": "int_add_assoc",

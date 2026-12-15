@@ -12,8 +12,16 @@
         },
         {
             "name": "of_int",
-            "ty": "def.ax",
-            "type": "int ⇒ real"
+            "ty": "def.ind",
+            "type": "int ⇒ real",
+            "rules": [
+                {
+                    "prop": "of_int (of_nat n) = (of_nat n::real)"
+                },
+                {
+                    "prop": "of_int (neg_suc m) = -(of_nat (Suc m)::real)"
+                }
+            ]
         },
         {
             "attributes": [
