@@ -406,7 +406,6 @@ TARGETS: Dict[str, Dict[str, Callable[[], ProofTerm]]] = {
         "bit0_neq_one": _pyproof(foundation_proofs.bit0_neq_one),
         "bit1_neq_one": _pyproof(foundation_proofs.bit1_neq_one),
         "less_lesseq": _pyproof(foundation_proofs.less_lesseq),
-        "less_lesseqI": _pyproof(foundation_proofs.less_lesseqI),
         "le_antisym": _pyproof(foundation_proofs.le_antisym),
         "lt_antisym": _pyproof(foundation_proofs.lt_antisym),
         "let_antisym": _pyproof(foundation_proofs.let_antisym),

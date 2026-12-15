@@ -13163,27 +13163,28 @@
             "num_gaps": 0,
             "proof": [
                 {
-                    "args": "less_lesseq, {m: m, n: n}",
+                    "args": "less_eq_exist, {m: m, n: n}",
                     "id": "0",
                     "prevs": [],
                     "rule": "apply_theorem_for",
-                    "th": "⊢ m < n ⟷ m ≤ n ∧ ¬(m = n)"
-                },
-                {
-                    "args": "",
-                    "id": "1",
-                    "prevs": [
-                        "0"
-                    ],
-                    "rule": "symmetric",
-                    "th": "⊢ m ≤ n ∧ ¬(m = n) ⟷ m < n"
+                    "th": "⊢ m ≤ n ⟷ (∃p. n = m + p)"
                 },
                 {
                     "args": "m ≤ n",
-                    "id": "2",
+                    "id": "1",
                     "prevs": [],
                     "rule": "assume",
                     "th": "m ≤ n ⊢ m ≤ n"
+                },
+                {
+                    "args": "",
+                    "id": "2",
+                    "prevs": [
+                        "0",
+                        "1"
+                    ],
+                    "rule": "equal_elim",
+                    "th": "m ≤ n ⊢ ∃p. n = m + p"
                 },
                 {
                     "args": "¬(m = n)",
@@ -13193,45 +13194,340 @@
                     "th": "¬(m = n) ⊢ ¬(m = n)"
                 },
                 {
-                    "args": "conjI, {A: m ≤ n, B: ¬(m = n)}",
+                    "args": "add_0_right, {x: m}",
                     "id": "4",
-                    "prevs": [
-                        "2",
-                        "3"
-                    ],
+                    "prevs": [],
                     "rule": "apply_theorem_for",
-                    "th": "m ≤ n, ¬(m = n) ⊢ m ≤ n ∧ ¬(m = n)"
+                    "th": "⊢ m + 0 = m"
                 },
                 {
                     "args": "",
                     "id": "5",
                     "prevs": [
-                        "1",
                         "4"
                     ],
+                    "rule": "symmetric",
+                    "th": "⊢ m = m + 0"
+                },
+                {
+                    "args": "plus m",
+                    "id": "6",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ plus m = plus m"
+                },
+                {
+                    "args": "(p::nat) = 0",
+                    "id": "7",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "(p::nat) = 0 ⊢ (p::nat) = 0"
+                },
+                {
+                    "args": "",
+                    "id": "8",
+                    "prevs": [
+                        "6",
+                        "7"
+                    ],
+                    "rule": "combination",
+                    "th": "(p::nat) = 0 ⊢ m + p = m + 0"
+                },
+                {
+                    "args": "",
+                    "id": "9",
+                    "prevs": [
+                        "8"
+                    ],
+                    "rule": "symmetric",
+                    "th": "(p::nat) = 0 ⊢ m + 0 = m + p"
+                },
+                {
+                    "args": "",
+                    "id": "10",
+                    "prevs": [
+                        "5",
+                        "9"
+                    ],
+                    "rule": "transitive",
+                    "th": "(p::nat) = 0 ⊢ m = m + p"
+                },
+                {
+                    "args": "n = m + p",
+                    "id": "11",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "n = m + p ⊢ n = m + p"
+                },
+                {
+                    "args": "",
+                    "id": "12",
+                    "prevs": [
+                        "11"
+                    ],
+                    "rule": "symmetric",
+                    "th": "n = m + p ⊢ m + p = n"
+                },
+                {
+                    "args": "",
+                    "id": "13",
+                    "prevs": [
+                        "10",
+                        "12"
+                    ],
+                    "rule": "transitive",
+                    "th": "(p::nat) = 0, n = m + p ⊢ m = n"
+                },
+                {
+                    "args": "negE, {A: m = n}",
+                    "id": "14",
+                    "prevs": [
+                        "3",
+                        "13"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(m = n), (p::nat) = 0, n = m + p ⊢ false"
+                },
+                {
+                    "args": "falseE, {A: m < n}",
+                    "id": "15",
+                    "prevs": [
+                        "14"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(m = n), (p::nat) = 0, n = m + p ⊢ m < n"
+                },
+                {
+                    "args": "(p::nat) = 0",
+                    "id": "16",
+                    "prevs": [
+                        "15"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(m = n), n = m + p ⊢ (p::nat) = 0 ⟶ m < n"
+                },
+                {
+                    "args": "less_exist, {m: (0::nat), n: (p::nat)}",
+                    "id": "17",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ 0 < p ⟷ (∃d. p = 0 + Suc d)"
+                },
+                {
+                    "args": "¬((p::nat) = 0)",
+                    "id": "18",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "¬((p::nat) = 0) ⊢ ¬((p::nat) = 0)"
+                },
+                {
+                    "args": "le_1_1, {n: (p::nat)}",
+                    "id": "19",
+                    "prevs": [
+                        "18"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬((p::nat) = 0) ⊢ (0::nat) < p"
+                },
+                {
+                    "args": "",
+                    "id": "20",
+                    "prevs": [
+                        "17",
+                        "19"
+                    ],
+                    "rule": "equal_elim",
+                    "th": "¬((p::nat) = 0) ⊢ ∃d. p = 0 + Suc d"
+                },
+                {
+                    "args": "less_exist, {m: m, n: n}",
+                    "id": "21",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ m < n ⟷ (∃d. n = m + Suc d)"
+                },
+                {
+                    "args": "",
+                    "id": "22",
+                    "prevs": [
+                        "21"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ (∃d. n = m + Suc d) ⟷ m < n"
+                },
+                {
+                    "args": "p = 0 + Suc d",
+                    "id": "23",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "p = 0 + Suc d ⊢ p = 0 + Suc d"
+                },
+                {
+                    "args": "",
+                    "id": "24",
+                    "prevs": [
+                        "6",
+                        "23"
+                    ],
+                    "rule": "combination",
+                    "th": "p = 0 + Suc d ⊢ m + p = m + (0 + Suc d)"
+                },
+                {
+                    "args": "",
+                    "id": "25",
+                    "prevs": [
+                        "11",
+                        "24"
+                    ],
+                    "rule": "transitive",
+                    "th": "n = m + p, p = 0 + Suc d ⊢ n = m + (0 + Suc d)"
+                },
+                {
+                    "args": "nat_plus_def_1, {n: Suc d}",
+                    "id": "26",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ 0 + Suc d = Suc d"
+                },
+                {
+                    "args": "",
+                    "id": "27",
+                    "prevs": [
+                        "6",
+                        "26"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ m + (0 + Suc d) = m + Suc d"
+                },
+                {
+                    "args": "",
+                    "id": "28",
+                    "prevs": [
+                        "25",
+                        "27"
+                    ],
+                    "rule": "transitive",
+                    "th": "n = m + p, p = 0 + Suc d ⊢ n = m + Suc d"
+                },
+                {
+                    "args": "exI, {'a: nat, P: λa1. n = m + Suc a1, a: (d::nat)}",
+                    "id": "29",
+                    "prevs": [
+                        "28"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "n = m + p, p = 0 + Suc d ⊢ ∃k. n = m + Suc k"
+                },
+                {
+                    "args": "",
+                    "id": "30",
+                    "prevs": [
+                        "22",
+                        "29"
+                    ],
                     "rule": "rewrite_fact_with_prev",
+                    "th": "n = m + p, p = 0 + Suc d ⊢ m < n"
+                },
+                {
+                    "args": "p = 0 + Suc d",
+                    "id": "31",
+                    "prevs": [
+                        "30"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "n = m + p ⊢ p = 0 + Suc d ⟶ m < n"
+                },
+                {
+                    "args": "(d::nat)",
+                    "id": "32",
+                    "prevs": [
+                        "31"
+                    ],
+                    "rule": "forall_intr",
+                    "th": "n = m + p ⊢ ∀d. p = 0 + Suc d ⟶ m < n"
+                },
+                {
+                    "args": "exE",
+                    "id": "33",
+                    "prevs": [
+                        "20",
+                        "32"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬((p::nat) = 0), n = m + p ⊢ m < n"
+                },
+                {
+                    "args": "¬((p::nat) = 0)",
+                    "id": "34",
+                    "prevs": [
+                        "33"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "n = m + p ⊢ ¬((p::nat) = 0) ⟶ m < n"
+                },
+                {
+                    "args": "classical_cases",
+                    "id": "35",
+                    "prevs": [
+                        "16",
+                        "34"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬(m = n), n = m + p ⊢ m < n"
+                },
+                {
+                    "args": "n = m + p",
+                    "id": "36",
+                    "prevs": [
+                        "35"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(m = n) ⊢ n = m + p ⟶ m < n"
+                },
+                {
+                    "args": "(p::nat)",
+                    "id": "37",
+                    "prevs": [
+                        "36"
+                    ],
+                    "rule": "forall_intr",
+                    "th": "¬(m = n) ⊢ ∀p. n = m + p ⟶ m < n"
+                },
+                {
+                    "args": "exE",
+                    "id": "38",
+                    "prevs": [
+                        "2",
+                        "37"
+                    ],
+                    "rule": "apply_theorem",
                     "th": "m ≤ n, ¬(m = n) ⊢ m < n"
                 },
                 {
                     "args": "¬(m = n)",
-                    "id": "6",
+                    "id": "39",
                     "prevs": [
-                        "5"
+                        "38"
                     ],
                     "rule": "implies_intr",
                     "th": "m ≤ n ⊢ ¬(m = n) ⟶ m < n"
                 },
                 {
                     "args": "m ≤ n",
-                    "id": "7",
+                    "id": "40",
                     "prevs": [
-                        "6"
+                        "39"
                     ],
                     "rule": "implies_intr",
                     "th": "⊢ m ≤ n ⟶ ¬(m = n) ⟶ m < n"
                 }
             ],
             "prop": "m ≤ n ⟶ ¬(m = n) ⟶ m < n",
+            "source": {
+                "function": "less_lesseqI_pp",
+                "line": 12,
+                "module": "scripts.library_pyproofs.nat"
+            },
             "ty": "thm",
             "vars": {
                 "m": "nat",

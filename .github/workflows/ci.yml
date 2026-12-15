@@ -141,3 +141,6 @@ jobs:
           python -c "import z3; print('z3', z3.get_version_string())"
       - run: python scripts/check_library.py --jobs 2 --out library_check.tsv
       - run: python scripts/check_library.py --compare docs/library_check.tsv library_check.tsv --allow-degraded scripts/z3_brittle.txt
+
+  external-checkers:
+    uses: ./.github/workflows/external-checkers.yml
