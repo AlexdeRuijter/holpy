@@ -290,9 +290,14 @@ def _compile_module(module: types.ModuleType | dict[str, Any], *, theory: str | 
                 mi.full, mi.statement = _theorem_json(ct, line)
             else:
                 with global_setting(unicode=True):
-                    mi.full = {"ty": "def", "name": ct.name,
-                               "type": printer.print_type(ct.type),
-                               "prop": export_term(ct.prop)}
+                    if ct.equations:  # recursive: a library `fun` item
+                        mi.full = {"ty": "def.ind", "name": ct.name,
+                                   "type": printer.print_type(ct.type),
+                                   "rules": [{"prop": export_term(e)} for e in ct.equations]}
+                    else:
+                        mi.full = {"ty": "def", "name": ct.name,
+                                   "type": printer.print_type(ct.type),
+                                   "prop": export_term(ct.prop)}
             mi.full["source"] = mi.source
             if kind == "thm":
                 with result.active():

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import ast
+import re
 import copy
 import difflib
 from typing import Any
@@ -14,6 +15,7 @@ from holpy.kernel.type import BoolType
 from holpy.kernel.term import Eq, Implies, Not, Or, SVar, Term, Var
 from holpy.kernel.thm import Thm
 from holpy.logic import logic, matcher
+from holpy.logic.conv import rewr_conv, top_conv, try_conv
 from holpy.logic.pyproof.classes import closure_lemmas, find_method, mro, pattern
 from holpy.logic.pyproof.discharge import DEPTH, _Discharge, _ground
 from holpy.logic.pyproof.errors import Gap, PyProofError
@@ -426,7 +428,13 @@ class _Compiler(_Terms, _Discharge, _Rewriting, _Matching):
     def theorem_pt(self, name: str) -> ProofTerm:
         """A library theorem, or a cited theorem of this module (generalised over its
         parameters)."""
-        return self.local_lemmas.get(name) or ProofTerm.theorem(name)
+        pt = self.local_lemmas.get(name) or ProofTerm.theorem(name)
+        if session.ACTIVE is not None and name in session.ACTIVE.extra.get("suc_equations", ()):
+            # a recursive definition's equation is stored in the library's form
+            # (`f (Suc m) = ...`); proofs write `m + 1`, so cite it in that form
+            conv = top_conv(try_conv(rewr_conv("add_1_right", sym=True)))
+            pt = pt.on_prop(conv)
+        return pt
 
     def cite(self, st: ast.stmt, name: str, lazy: Any, where: str) -> None:
         """Make the module theorem ``name`` (a ``@theorem`` object) usable as a lemma."""
@@ -481,7 +489,8 @@ class _Compiler(_Terms, _Discharge, _Rewriting, _Matching):
             theory.get_theorem(name)
             mine = session.ACTIVE is not None and (
                 name in session.ACTIVE.by_name
-                or (name.endswith("_def") and name[:-4] in session.ACTIVE.by_name))
+                or (re.sub(r"_def(_\d+)?$", "", name) in session.ACTIVE.by_name
+                     and re.search(r"_def(_\d+)?$", name) is not None))
             if isinstance(e, ast.Name) and not mine:
                 raise PyProofError(
                     f"{where}\n  `{name}` is a theorem of the library: cite library facts as "

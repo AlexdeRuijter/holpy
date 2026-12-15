@@ -94,6 +94,10 @@ unproved with their dependencies.
 
 Definitions and modules: ``@definition(theory="nat")`` on ``def double(n: nat) -> nat:
 return n + n`` adds a constant and the equation ``double_def`` (cited ``L.double_def``).
+A recursive definition is a ``match`` on a parameter with one ``return`` per constructor
+whose self-call takes a variable the pattern binds (``funpow(f, m, x)`` in ``case Suc(m)``);
+it is saved as a library ``fun`` item with equations ``name_def_1``, ``name_def_2``, ...
+(on ``nat`` they are cited in the ``m + 1`` form).
 ``compile_module(module)`` compiles definitions and theorems in source order into one
 theory; ``.save(dir)`` writes a HolPy theory file (same names, so ``L.name`` works after
 loading it), refusing to write theorems with gaps as proved unless ``allow_unproved=True``
