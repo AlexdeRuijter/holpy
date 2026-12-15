@@ -94,6 +94,12 @@ unproved with their dependencies.
 
 Definitions and modules: ``@definition(theory="nat")`` on ``def double(n: nat) -> nat:
 return n + n`` adds a constant and the equation ``double_def`` (cited ``L.double_def``).
+Limits are relations, never values: ``limit(u(n) for n in nat) == l`` reads as the relation
+registered for the element type (``register_limit(typ, relation, uniqueness_theorem)``;
+``has_limit`` on ``real`` is built in), and ``sup(f(x) for x in A) == s`` / ``inf(...)`` as
+the relation of ``register_sup`` / ``register_inf`` (``has_sup``, ``has_inf``). A registration
+names the uniqueness theorem, one type has one relation, and the aggregate used anywhere but
+directly under ``== l`` is an error telling the author to name it first.
 A recursive definition is a ``match`` on a parameter with one ``return`` per constructor
 whose self-call takes a variable the pattern binds (``funpow(f, m, x)`` in ``case Suc(m)``);
 it is saved as a library ``fun`` item with equations ``name_def_1``, ``name_def_2``, ...
@@ -123,6 +129,7 @@ from holpy.logic.pyproof.module import (CompiledModule, Verdict, compare_sizes, 
 from holpy.logic.pyproof.provenance import item_of, source_of
 from holpy.logic.pyproof.registries import (DOMAINS, RESOLVERS, TRANS, Domain, Resolver,
                                             register_aggregate, register_domain, register_eventually,
+                                            register_inf, register_limit, register_sup,
                                             register_resolver, register_transitivity,
                                             register_unary, register_unit)
 from holpy.logic.pyproof.report import ItemReport, ModuleReport, report
@@ -132,7 +139,7 @@ from holpy.logic.pyproof.resolvers import _resolve_auto  # noqa: F401  (register
 from holpy.logic.pyproof.structures import Structure, hol_type
 from holpy.logic.pyproof.tyvars import equal_up_to_tyvars, rename_tyvars
 from holpy.logic.pyproof.syntax import (L, auto, Fn, Pred, by, choose, given, implies, inv,
-                                        decreasing, eventually, induct, lemmas, linarith, ring, show, simp, sorry)
+                                        decreasing, eventually, induct, limit, lemmas, linarith, ring, show, simp, sorry)
 
 # type names usable as type arguments at class level: ``class NatLe(TotalOrder[nat])``
 nat = hol_type("nat")
@@ -141,7 +148,7 @@ real = hol_type("real")
 __all__ = [
     "DOMAINS", "RESOLVERS", "SIDE_LEMMAS", "SORTS", "TRANS", "CompiledTheorem", "Domain", "Fn", "Gap", "L",
     "LazyTheorem", "Pred", "PyProofError", "Resolver", "Sort", "SortInst", "auto", "decreasing", "induct", "linarith", "ring", "simp", "by",
-    "choose", "eventually", "register_eventually", "closure", "sort_function", "register_aggregate", "register_unary", "register_unit", "compile_function", "compile_source", "equal_up_to_tyvars", "given", "implies", "inv",
+    "choose", "eventually", "limit", "register_eventually", "register_limit", "register_sup", "register_inf", "closure", "sort_function", "register_aggregate", "register_unary", "register_unit", "compile_function", "compile_source", "equal_up_to_tyvars", "given", "implies", "inv",
     "lemmas", "register_domain", "register_resolver", "register_side_condition", "register_transitivity",
     "rename_tyvars", "report", "definition", "LazyDefinition", "compile_module",
     "CompiledModule", "check_module", "compare_sizes", "library_sizes", "Structure", "hol_type", "nat", "real", "Verdict", "item_of", "source_of", "recheck_theory", "ItemReport", "ModuleReport", "show", "theorem", "sorry",

@@ -23,6 +23,7 @@ from holpy.logic.pyproof.classes import (SortInst, defining_sorts, find_method, 
 from holpy.logic.pyproof.errors import PyProofError
 from holpy.logic.pyproof.eventually import build as ev_build
 from holpy.logic.pyproof.carriers import _Carriers
+from holpy.logic.pyproof.limits import _Limits
 from holpy.logic.pyproof.sets import _Sets, elem_type, is_open_empty, set_type
 from holpy.logic.pyproof.registries import (AGGREGATES, DOMAINS, UNARY, UNITS, Domain, _REL)
 
@@ -46,7 +47,7 @@ def _reflected(op: str) -> str:
     return "__r" + op[2:]
 
 
-class _Terms(_Sets, _Carriers):
+class _Terms(_Sets, _Carriers, _Limits):
     """Term and type reading; state (``vars``, ``tyvars``, ``tree``, ``filename``) is set by
     the compiler that mixes this in."""
 
@@ -634,6 +635,11 @@ class _Terms(_Sets, _Carriers):
         if (isinstance(e, ast.Compare) and len(e.ops) == 1
                 and isinstance(e.ops[0], (ast.In, ast.NotIn))):
             return self.membership(e), None
+        if (isinstance(e, ast.Compare) and len(e.ops) == 1
+                and isinstance(e.ops[0], (ast.Eq, ast.NotEq))):
+            rel = self.relation_compare(e)  # `limit(...) == l`: a registered relation
+            if rel is not None:
+                return rel, None
         if isinstance(e, ast.Compare) and len(e.ops) == 1:
             op = e.ops[0]
             l, r = self.operand_list([e.left, e.comparators[0]])
@@ -673,6 +679,7 @@ class _Terms(_Sets, _Carriers):
             return self.struct_defs[e.func.id](self, e), None
         if isinstance(e, ast.Call):
             f = e.func
+            self.reject_relation_value(e)
             if isinstance(f, ast.Attribute):  # method of a sorted value
                 o = self.operand(f.value)
                 return self.dispatch(e, f.attr, [o, *map(self.operand, e.args)])

@@ -7,7 +7,7 @@ import ast
 from holpy.kernel.proofterm import ProofTerm
 from holpy.kernel.report import ProofReport
 from holpy.kernel.term import Nat, Not, Term
-from holpy.kernel.type import NatType
+from holpy.kernel.type import BoolType, NatType
 from holpy.kernel import theory
 from holpy.logic import auto, logic, matcher
 from holpy.logic.conv import beta_norm_conv
@@ -382,12 +382,38 @@ def _arith_condition(c: _Compiler, need: Term, facts: list[ProofTerm]) -> ProofT
         return None
 
 
+def _is_iff(f: ProofTerm) -> bool:
+    body = f.prop.strip_forall()[1]
+    return body.is_equals() and body.lhs.get_type() == BoolType
+
+
+def _iff_halves(f: ProofTerm) -> list[ProofTerm]:
+    """For a fact ``∀xs. P ⟷ Q``, the two facts ``∀xs. P ⟶ Q`` and ``∀xs. Q ⟶ P``."""
+    if not _is_iff(f):
+        return []
+    xs, body = f.prop.strip_forall()
+    pt = f
+    for x in xs:
+        pt = pt.forall_elim(x)
+    out = []
+    for eq in (pt, pt.symmetric()):
+        p = eq.prop.lhs
+        g = eq.equal_elim(ProofTerm.assume(p)).implies_intr(p)
+        for x in reversed(xs):
+            g = g.forall_intr(x)
+        out.append(g)
+    return out
+
+
 def _instance_run(c: _Compiler, st: ast.Assert, claim: Term, cited: list[ProofTerm],
                   facts: list[ProofTerm]) -> ProofTerm:
     """An instance of a ``∀``/``⟶`` fact, e.g. ``P(m)`` from ``∀n. N <= n ⟶ P n``: the
     claim fixes the variables, each condition comes from the facts or by linear arithmetic
     (``N <= N + 1``)."""
-    for f in (cited or facts):
+    pool = list(cited or facts)
+    for f in list(pool):
+        pool += _iff_halves(f)  # `∀x. P ⟷ Q` also serves as `P ⟶ Q` and `Q ⟶ P`
+    for f in pool:
         if not (f.prop.is_forall() or f.prop.is_implies()):
             continue
         rule = as_rule(f, curry=True)
@@ -426,7 +452,7 @@ def _eventually_run(c: _Compiler, st: ast.Assert, claim: Term, cited: list[Proof
 register_auto_solver("eventually", lambda c, claim, facts: eventually.is_ev(claim),
                      _eventually_run)
 register_auto_solver("instance", lambda c, claim, facts: any(
-    f.prop.is_forall() or f.prop.is_implies() for f in facts), _instance_run)
+    f.prop.is_forall() or f.prop.is_implies() or _is_iff(f) for f in facts), _instance_run)
 
 
 def _relevant(claim: Term, facts: list[ProofTerm]) -> list[ProofTerm]:
