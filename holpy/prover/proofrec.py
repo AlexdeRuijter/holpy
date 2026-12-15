@@ -13,6 +13,7 @@ from holpy.data import proplogic
 from holpy.data.real import norm_neg_real_ineq_conv, real_const_eq_conv, real_eval_conv, real_norm_comparison
 from holpy.kernel.type import TFun, BoolType, NatType, IntType, RealType, STVar, TVar
 from holpy.kernel.term import *
+from holpy.kernel.term import Eq, Implies, Inst, Lambda, Var
 from holpy.kernel.thm import Thm
 from holpy.kernel.proofterm import ProofTerm, refl
 from holpy.kernel.macro import Macro
@@ -22,7 +23,8 @@ from holpy.kernel.report import ProofReport
 from holpy.logic import basic, context, matcher
 from holpy.logic.logic import apply_theorem, imp_disj_iff, disj_norm, imp_conj_macro, resolution
 from holpy.logic.tactic import rewrite_goal_with_prev
-from holpy.logic.conv import rewr_conv, try_conv, top_conv, top_sweep_conv, bottom_conv, arg_conv, ConvException, Conv, arg1_conv, binop_conv, replace_conv
+from holpy.logic.conv import rewr_conv, try_conv, top_conv, top_sweep_conv, bottom_conv, arg_conv, ConvException, Conv, arg1_conv, binop_conv, replace_conv, beta_conv
+from holpy.util.name import get_variant_name
 from holpy.logic import auto
 from holpy.prover import sat, tseitin, simplex, simplex_strict
 from holpy.syntax.settings import settings
@@ -50,7 +52,8 @@ disj_expr = dict()
 method = ('mp', 'mp~', 'asserted', 'trans', 'trans*', 'monotonicity', 'rewrite', 'and-elim', 'not-or-elim',
             'iff-true', 'iff-false', 'unit-resolution', 'commutativity', 'def-intro', 'apply-def',
             'def-axiom', 'iff~', 'nnf-pos', 'nnf-neg', 'sk', 'proof-bind', 'quant-inst', 'quant-intro',
-            'lemma', 'hypothesis', 'symm', 'refl', 'apply-def', 'intro-def', 'th-lemma', 'elim-unused')
+            'lemma', 'hypothesis', 'symm', 'refl', 'apply-def', 'intro-def', 'th-lemma', 'elim-unused',
+            'der')
 
 
 class Z3Term:
@@ -1597,17 +1600,90 @@ def nnf_pos(pts, concl, z3terms):
 
 def elim_unused(eq):
     """
-    Given an formula ?X. p, p doesn't have X, return ?X.p ⟷ p.
+    Given an formula !X. p or ?X. p, p doesn't have X, return !X.p ⟷ p (or ?X.p ⟷ p).
     """
     lhs, rhs = eq.lhs, eq.rhs
     pt_lhs_assume = ProofTerm.assume(lhs)
     pt_rhs_assume = ProofTerm.assume(rhs)
     var = Var(lhs.arg.var_name, lhs.arg.var_T)
+    if lhs.is_exists():
+        pt_lr = apply_theorem('exE', pt_lhs_assume,
+                              pt_rhs_assume.implies_intr(rhs).forall_intr(var))
+        pt_rl = apply_theorem('exI', pt_rhs_assume, inst=Inst(P=lhs.arg, a=var))
+        return ProofTerm.equal_intr(pt_lr.implies_intr(lhs), pt_rl.implies_intr(rhs))
     # first prove ?X.p ⟶ p
     pt_lhs_elim_var = pt_lhs_assume.forall_elim(var).implies_intr(lhs)
     # second prove p ⟶ ?X.p
     pt_rhs_intro_var = pt_rhs_assume.forall_intr(var).implies_intr(rhs)
     return ProofTerm.equal_intr(pt_lhs_elim_var, pt_rhs_intro_var)
+
+def der(eq):
+    """Destructive equality resolution, as emitted by recent Z3 versions.
+
+    Handles ``(∃x. ... ∧ x = t ∧ ...) ⟷ R`` where ``x`` does not occur in
+    ``t`` and ``R`` (or ``∃x. R``) consists of conjuncts of the body with
+    ``x`` replaced by ``t``. Any other shape gives a sorry, like ``rewrite``.
+    """
+    try:
+        return _der(eq)
+    except (AssertionError, ConvException, TypeError, KeyError):
+        return ProofTerm.sorry(Thm(eq))
+
+def _der(eq):
+    lhs, rhs = eq.lhs, eq.rhs
+    assert lhs.is_exists() and not lhs.arg.body.is_exists()
+    x = Var(lhs.arg.var_name, lhs.arg.var_T)
+    # Use a name free in the whole equation, so instantiating does not capture.
+    x = Var(get_variant_name(x.name, [v.name for v in eq.get_vars()]), x.T)
+    body = lhs.arg.subst_bound(x)
+    target = rhs.arg.subst_bound(x) if rhs.is_exists() else rhs
+    assert x not in target.get_vars()
+
+    # Find the defining equation x = t (or t = x) among the conjuncts.
+    t = None
+    for c in body.strip_conj():
+        if c.is_equals() and c.lhs == x and x not in c.rhs.get_vars():
+            t, pt_eq_sym = c.rhs, False
+            break
+        if c.is_equals() and c.rhs == x and x not in c.lhs.get_vars():
+            t, pt_eq_sym = c.lhs, True
+            break
+    assert t is not None
+    eq_x_t = Eq(x, t)
+    body_t = lhs.arg(t).beta_conv()
+    body_fun = Lambda(x, body)
+
+    def wrap_rhs(pt):
+        # pt proves target; return a proof of rhs.
+        if rhs.is_exists():
+            return apply_theorem('exI', pt, inst=Inst(P=rhs.arg, a=x))
+        return pt
+
+    # (→) From B(x) and x = t get B(t), whose conjuncts include those of target.
+    pt_body = ProofTerm.assume(body)
+    pt_eq = ProofTerm('imp_conj', Implies(body, Eq(t, x) if pt_eq_sym else eq_x_t))
+    pt_eq = pt_eq.implies_elim(pt_body)
+    if pt_eq_sym:
+        pt_eq = pt_eq.symmetric()
+    pt_cong = ProofTerm.reflexive(body_fun).combination(pt_eq).on_prop(
+        arg_conv(beta_conv()), arg1_conv(beta_conv()))
+    pt_body_t = pt_cong.equal_elim(pt_body)
+    pt_target = ProofTerm('imp_conj', Implies(body_t, target)).implies_elim(pt_body_t)
+    pt_rhs = wrap_rhs(pt_target).implies_intr(body).forall_intr(x)
+    pt_lr = apply_theorem('exE', ProofTerm.assume(lhs), pt_rhs).implies_intr(lhs)
+
+    # (←) From target get t = t ∧ target, hence B(t), hence ∃x. B(x).
+    pt_target = ProofTerm.assume(target)
+    pt_both = apply_theorem('conjI', ProofTerm.reflexive(t), pt_target)
+    pt_body_t = ProofTerm('imp_conj', Implies(pt_both.prop, body_t)).implies_elim(pt_both)
+    pt_lhs = apply_theorem('exI', pt_body_t, inst=Inst(P=lhs.arg, a=t))
+    if rhs.is_exists():
+        pt_lhs = apply_theorem('exE', ProofTerm.assume(rhs),
+                               pt_lhs.implies_intr(target).forall_intr(x))
+        pt_rl = pt_lhs.implies_intr(rhs)
+    else:
+        pt_rl = pt_lhs.implies_intr(target)
+    return ProofTerm.equal_intr(pt_lr, pt_rl)
 
 def trans(args):
     return functools.reduce(lambda x, y: x.transitive(y), args[:-1])
@@ -1682,6 +1758,8 @@ def convert_method(term, *args, subterms=None, assertions=[]):
         return th_lemma(args)
     elif name == 'elim-unused':
         return elim_unused(args[0])
+    elif name == 'der':
+        return der(args[0])
     else:
         raise NotImplementedError
     

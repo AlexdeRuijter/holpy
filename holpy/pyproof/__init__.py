@@ -128,9 +128,11 @@ has the kernel check every proof in it.
 Not supported yet: three-way ``elif``, rewriting a fact in scope with a lemma (``by(L.lemma, h)``
 rewrites the claim only), rewriting with conditional lemmas. Errors are reported as ``file:line``.
 
-Oracles are never used silently: an oracle name such as ``by(z3)`` raises a
-:class:`PyProofError` unless a resolver was registered for it with ``oracle=True``, and a
-registered oracle step is listed in ``CompiledTheorem.oracles`` and in the report.
+Oracles are never used silently: ``by(auto)`` never calls one, an oracle such as
+``by(z3)`` must be named in the source, and every oracle step is listed in
+``CompiledTheorem.oracles``, in the report and in the trust verdict. ``by(z3, facts...)``
+asks the SMT solver Z3 (imported only then; without ``z3-solver`` the step fails
+with an error that says so); see :mod:`holpy.pyproof.z3_resolver`.
 """
 
 from __future__ import annotations
@@ -153,6 +155,7 @@ from holpy.pyproof.report import ItemReport, ModuleReport, report
 from holpy.pyproof import functions  # noqa: F401  (registers the function-equality introduction)
 from holpy.pyproof.check import check_module
 from holpy.pyproof.resolvers import _resolve_auto  # noqa: F401  (registers by(auto))
+from holpy.pyproof import z3_resolver  # noqa: F401  (registers by(z3); imports no z3)
 from holpy.pyproof.mp_arith_resolver import _resolve_mp_arith  # noqa: F401  (registers by(mp_arith))
 from holpy.pyproof.structures import Structure, hol_type
 from holpy.pyproof.tyvars import equal_up_to_tyvars, rename_tyvars
