@@ -1,5 +1,7 @@
+"""``python -m holpy.logic.pyproof`` forwards to ``python -m holpy.pyproof``."""
+
 import sys
 
-from holpy.logic.pyproof.check import main
+from holpy.pyproof.check import main
 
 sys.exit(main())

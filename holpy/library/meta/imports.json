@@ -1,5 +1,5 @@
 {
-  "_about": "Library theorems stored without a proof, and the outside system they are taken from. Key: theory.theorem. 'name' is the theorem's name there and stays empty unless the library's own naming or comments establish it; 'file' is the source file the library's description points to. Read by holpy.logic.pyproof.imports; not trusted code.",
+  "_about": "Library theorems stored without a proof, and the outside system they are taken from. Key: theory.theorem. 'name' is the theorem's name there and stays empty unless the library's own naming or comments establish it; 'file' is the source file the library's description points to. Read by holpy.pyproof.imports; not trusted code.",
   "realset.sup": {
     "source": "hol_light",
     "name": "",
