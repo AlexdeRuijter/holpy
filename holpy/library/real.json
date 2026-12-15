@@ -12434,256 +12434,229 @@
                     "th": "⊢ (abs::real ⇒ real) = abs"
                 },
                 {
-                    "args": "real_nat_power_def_1",
+                    "args": "real_nat_power_def_1, {x: x}",
                     "id": "1",
                     "prevs": [],
-                    "rule": "theorem",
-                    "th": ""
-                },
-                {
-                    "args": "{x: x}",
-                    "id": "2",
-                    "prevs": [
-                        "1"
-                    ],
-                    "rule": "substitution",
+                    "rule": "apply_theorem_for",
                     "th": "⊢ x ^ (0::nat) = 1"
                 },
                 {
                     "args": "",
-                    "id": "3",
+                    "id": "2",
                     "prevs": [
                         "0",
-                        "2"
+                        "1"
                     ],
                     "rule": "combination",
                     "th": "⊢ abs (x ^ (0::nat)) = abs 1"
                 },
                 {
                     "args": "real_one_def, {}",
-                    "id": "4",
+                    "id": "3",
                     "prevs": [],
                     "rule": "apply_theorem_for",
                     "th": "⊢ (1::real) = of_nat 1"
                 },
                 {
                     "args": "",
-                    "id": "5",
+                    "id": "4",
                     "prevs": [
                         "0",
-                        "4"
+                        "3"
                     ],
                     "rule": "combination",
                     "th": "⊢ abs (1::real) = abs (of_nat 1)"
                 },
                 {
                     "args": "real_abs_nat, {n: (1::nat)}",
-                    "id": "6",
+                    "id": "5",
                     "prevs": [],
                     "rule": "apply_theorem_for",
                     "th": "⊢ (abs::real ⇒ real) (of_nat 1) = of_nat 1"
                 },
                 {
                     "args": "",
-                    "id": "7",
+                    "id": "6",
                     "prevs": [
-                        "5",
-                        "6"
+                        "4",
+                        "5"
                     ],
                     "rule": "transitive",
                     "th": "⊢ abs (1::real) = of_nat 1"
                 },
                 {
                     "args": "",
-                    "id": "8",
+                    "id": "7",
                     "prevs": [
-                        "4"
+                        "3"
                     ],
                     "rule": "symmetric",
                     "th": "⊢ of_nat 1 = (1::real)"
                 },
                 {
                     "args": "",
-                    "id": "9",
+                    "id": "8",
                     "prevs": [
-                        "7",
-                        "8"
+                        "6",
+                        "7"
                     ],
                     "rule": "transitive",
                     "th": "⊢ abs (1::real) = 1"
                 },
                 {
                     "args": "",
-                    "id": "10",
+                    "id": "9",
                     "prevs": [
-                        "3",
-                        "9"
+                        "2",
+                        "8"
                     ],
                     "rule": "transitive",
                     "th": "⊢ abs (x ^ (0::nat)) = 1"
                 },
                 {
                     "args": "real_nat_power_def_1, {x: abs x}",
-                    "id": "11",
+                    "id": "10",
                     "prevs": [],
                     "rule": "apply_theorem_for",
                     "th": "⊢ abs x ^ (0::nat) = 1"
                 },
                 {
                     "args": "",
-                    "id": "12",
+                    "id": "11",
                     "prevs": [
-                        "11"
+                        "10"
                     ],
                     "rule": "symmetric",
                     "th": "⊢ 1 = abs x ^ (0::nat)"
                 },
                 {
                     "args": "",
-                    "id": "13",
+                    "id": "12",
                     "prevs": [
-                        "10",
-                        "12"
+                        "9",
+                        "11"
                     ],
                     "rule": "transitive",
                     "th": "⊢ abs (x ^ (0::nat)) = abs x ^ (0::nat)"
                 },
                 {
-                    "args": "real_nat_power_def_2",
-                    "id": "14",
+                    "args": "real_nat_power_def_2, {m: (k_::nat), x: x}",
+                    "id": "13",
                     "prevs": [],
-                    "rule": "theorem",
-                    "th": ""
-                },
-                {
-                    "args": "{m: (k_::nat), x: x}",
-                    "id": "15",
-                    "prevs": [
-                        "14"
-                    ],
-                    "rule": "substitution",
+                    "rule": "apply_theorem_for",
                     "th": "⊢ x ^ Suc k_ = x * x ^ k_"
                 },
                 {
                     "args": "",
-                    "id": "16",
+                    "id": "14",
                     "prevs": [
                         "0",
-                        "15"
+                        "13"
                     ],
                     "rule": "combination",
                     "th": "⊢ abs (x ^ Suc k_) = abs (x * x ^ k_)"
                 },
                 {
-                    "args": "real_abs_mul",
-                    "id": "17",
+                    "args": "real_abs_mul, {x: x, y: x ^ (k_::nat)}",
+                    "id": "15",
                     "prevs": [],
-                    "rule": "theorem",
-                    "th": ""
-                },
-                {
-                    "args": "{x: x, y: x ^ (k_::nat)}",
-                    "id": "18",
-                    "prevs": [
-                        "17"
-                    ],
-                    "rule": "substitution",
+                    "rule": "apply_theorem_for",
                     "th": "⊢ abs (x * x ^ (k_::nat)) = abs x * abs (x ^ (k_::nat))"
                 },
                 {
                     "args": "",
-                    "id": "19",
+                    "id": "16",
                     "prevs": [
-                        "16",
-                        "18"
+                        "14",
+                        "15"
                     ],
                     "rule": "transitive",
                     "th": "⊢ abs (x ^ Suc k_) = abs x * abs (x ^ k_)"
                 },
                 {
                     "args": "times (abs x)",
-                    "id": "20",
+                    "id": "17",
                     "prevs": [],
                     "rule": "reflexive",
                     "th": "⊢ times (abs x) = times (abs x)"
                 },
                 {
                     "args": "abs (x ^ (k_::nat)) = abs x ^ (k_::nat)",
-                    "id": "21",
+                    "id": "18",
                     "prevs": [],
                     "rule": "assume",
                     "th": "abs (x ^ (k_::nat)) = abs x ^ (k_::nat) ⊢ abs (x ^ (k_::nat)) = abs x ^ (k_::nat)"
                 },
                 {
                     "args": "",
-                    "id": "22",
+                    "id": "19",
                     "prevs": [
-                        "20",
-                        "21"
+                        "17",
+                        "18"
                     ],
                     "rule": "combination",
                     "th": "abs (x ^ (k_::nat)) = abs x ^ (k_::nat) ⊢ abs x * abs (x ^ (k_::nat)) = abs x * abs x ^ (k_::nat)"
                 },
                 {
                     "args": "",
-                    "id": "23",
+                    "id": "20",
                     "prevs": [
-                        "19",
-                        "22"
+                        "16",
+                        "19"
                     ],
                     "rule": "transitive",
                     "th": "abs (x ^ (k_::nat)) = abs x ^ (k_::nat) ⊢ abs (x ^ Suc k_) = abs x * abs x ^ k_"
                 },
                 {
                     "args": "real_nat_power_def_2, {m: (k_::nat), x: abs x}",
-                    "id": "24",
+                    "id": "21",
                     "prevs": [],
                     "rule": "apply_theorem_for",
                     "th": "⊢ abs x ^ Suc k_ = abs x * abs x ^ k_"
                 },
                 {
                     "args": "",
-                    "id": "25",
+                    "id": "22",
                     "prevs": [
-                        "24"
+                        "21"
                     ],
                     "rule": "symmetric",
                     "th": "⊢ abs x * abs x ^ k_ = abs x ^ Suc k_"
                 },
                 {
                     "args": "",
-                    "id": "26",
+                    "id": "23",
                     "prevs": [
-                        "23",
-                        "25"
+                        "20",
+                        "22"
                     ],
                     "rule": "transitive",
                     "th": "abs (x ^ (k_::nat)) = abs x ^ (k_::nat) ⊢ abs (x ^ Suc k_) = abs x ^ Suc k_"
                 },
                 {
                     "args": "abs (x ^ (k_::nat)) = abs x ^ (k_::nat)",
-                    "id": "27",
+                    "id": "24",
                     "prevs": [
-                        "26"
+                        "23"
                     ],
                     "rule": "implies_intr",
                     "th": "⊢ abs (x ^ k_) = abs x ^ k_ ⟶ abs (x ^ Suc k_) = abs x ^ Suc k_"
                 },
                 {
                     "args": "(k_::nat)",
-                    "id": "28",
+                    "id": "25",
                     "prevs": [
-                        "27"
+                        "24"
                     ],
                     "rule": "forall_intr",
                     "th": "⊢ ∀k_. abs (x ^ k_) = abs x ^ k_ ⟶ abs (x ^ Suc k_) = abs x ^ Suc k_"
                 },
                 {
                     "args": "nat_induct, {P: λn::nat. abs (x ^ n) = abs x ^ n, x: n}",
-                    "id": "29",
+                    "id": "26",
                     "prevs": [
-                        "13",
-                        "28"
+                        "12",
+                        "25"
                     ],
                     "rule": "apply_theorem_for",
                     "th": "⊢ abs (x ^ n) = abs x ^ n"
@@ -24914,311 +24887,300 @@
                     "th": "⊢ x < y ∨ y ≤ x"
                 },
                 {
-                    "args": "real_lt_le",
+                    "args": "real_lt_le, {x: x ^ n, y: y ^ n}",
                     "id": "4",
                     "prevs": [],
-                    "rule": "theorem",
-                    "th": ""
-                },
-                {
-                    "args": "{x: x ^ n, y: y ^ n}",
-                    "id": "5",
-                    "prevs": [
-                        "4"
-                    ],
-                    "rule": "substitution",
+                    "rule": "apply_theorem_for",
                     "th": "⊢ x ^ n < y ^ n ⟷ x ^ n ≤ y ^ n ∧ ¬(x ^ n = y ^ n)"
                 },
                 {
                     "args": "x < y",
-                    "id": "6",
+                    "id": "5",
                     "prevs": [],
                     "rule": "assume",
                     "th": "x < y ⊢ x < y"
                 },
                 {
                     "args": "odd n",
-                    "id": "7",
+                    "id": "6",
                     "prevs": [],
                     "rule": "assume",
                     "th": "odd n ⊢ odd n"
                 },
                 {
                     "args": "real_pow_lt2_odd",
-                    "id": "8",
+                    "id": "7",
                     "prevs": [
-                        "6",
-                        "7"
+                        "5",
+                        "6"
                     ],
                     "rule": "apply_theorem",
                     "th": "x < y, odd n ⊢ x ^ n < y ^ n"
                 },
                 {
                     "args": "",
-                    "id": "9",
+                    "id": "8",
                     "prevs": [
-                        "5",
-                        "8"
+                        "4",
+                        "7"
                     ],
                     "rule": "equal_elim",
                     "th": "x < y, odd n ⊢ x ^ n ≤ y ^ n ∧ ¬(x ^ n = y ^ n)"
                 },
                 {
                     "args": "conjD2",
-                    "id": "10",
+                    "id": "9",
                     "prevs": [
-                        "9"
+                        "8"
                     ],
                     "rule": "apply_theorem",
                     "th": "x < y, odd n ⊢ ¬(x ^ n = y ^ n)"
                 },
                 {
                     "args": "x ^ n = y ^ n",
-                    "id": "11",
+                    "id": "10",
                     "prevs": [],
                     "rule": "assume",
                     "th": "x ^ n = y ^ n ⊢ x ^ n = y ^ n"
                 },
                 {
                     "args": "negE",
-                    "id": "12",
+                    "id": "11",
                     "prevs": [
-                        "10",
-                        "11"
+                        "9",
+                        "10"
                     ],
                     "rule": "apply_theorem",
                     "th": "x < y, odd n, x ^ n = y ^ n ⊢ false"
                 },
                 {
                     "args": "x < y",
-                    "id": "13",
+                    "id": "12",
                     "prevs": [
-                        "12"
+                        "11"
                     ],
                     "rule": "implies_intr",
                     "th": "odd n, x ^ n = y ^ n ⊢ x < y ⟶ false"
                 },
                 {
-                    "args": "{x: y ^ n, y: x ^ n}",
-                    "id": "14",
-                    "prevs": [
-                        "4"
-                    ],
-                    "rule": "substitution",
+                    "args": "real_lt_le, {x: y ^ n, y: x ^ n}",
+                    "id": "13",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
                     "th": "⊢ y ^ n < x ^ n ⟷ y ^ n ≤ x ^ n ∧ ¬(y ^ n = x ^ n)"
                 },
                 {
                     "args": "real_lt_le, {x: y, y: x}",
-                    "id": "15",
+                    "id": "14",
                     "prevs": [],
                     "rule": "apply_theorem_for",
                     "th": "⊢ y < x ⟷ y ≤ x ∧ ¬(y = x)"
                 },
                 {
                     "args": "",
-                    "id": "16",
+                    "id": "15",
                     "prevs": [
-                        "15"
+                        "14"
                     ],
                     "rule": "symmetric",
                     "th": "⊢ y ≤ x ∧ ¬(y = x) ⟷ y < x"
                 },
                 {
                     "args": "y ≤ x",
-                    "id": "17",
+                    "id": "16",
                     "prevs": [],
                     "rule": "assume",
                     "th": "y ≤ x ⊢ y ≤ x"
                 },
                 {
                     "args": "¬(x = y)",
-                    "id": "18",
+                    "id": "17",
                     "prevs": [],
                     "rule": "assume",
                     "th": "¬(x = y) ⊢ ¬(x = y)"
                 },
                 {
                     "args": "y = x",
-                    "id": "19",
+                    "id": "18",
                     "prevs": [],
                     "rule": "assume",
                     "th": "y = x ⊢ y = x"
                 },
                 {
                     "args": "",
-                    "id": "20",
+                    "id": "19",
                     "prevs": [
-                        "19"
+                        "18"
                     ],
                     "rule": "symmetric",
                     "th": "y = x ⊢ x = y"
                 },
                 {
                     "args": "negE",
-                    "id": "21",
+                    "id": "20",
                     "prevs": [
-                        "18",
-                        "20"
+                        "17",
+                        "19"
                     ],
                     "rule": "apply_theorem",
                     "th": "¬(x = y), y = x ⊢ false"
                 },
                 {
                     "args": "y = x",
-                    "id": "22",
+                    "id": "21",
                     "prevs": [
-                        "21"
+                        "20"
                     ],
                     "rule": "implies_intr",
                     "th": "¬(x = y) ⊢ y = x ⟶ false"
                 },
                 {
                     "args": "negI",
-                    "id": "23",
+                    "id": "22",
                     "prevs": [
-                        "22"
+                        "21"
                     ],
                     "rule": "apply_theorem",
                     "th": "¬(x = y) ⊢ ¬(y = x)"
                 },
                 {
                     "args": "conjI",
-                    "id": "24",
+                    "id": "23",
                     "prevs": [
-                        "17",
-                        "23"
+                        "16",
+                        "22"
                     ],
                     "rule": "apply_theorem",
                     "th": "y ≤ x, ¬(x = y) ⊢ y ≤ x ∧ ¬(y = x)"
                 },
                 {
                     "args": "",
-                    "id": "25",
+                    "id": "24",
                     "prevs": [
-                        "16",
-                        "24"
+                        "15",
+                        "23"
                     ],
                     "rule": "equal_elim",
                     "th": "y ≤ x, ¬(x = y) ⊢ y < x"
                 },
                 {
                     "args": "real_pow_lt2_odd",
-                    "id": "26",
+                    "id": "25",
                     "prevs": [
-                        "25",
-                        "7"
+                        "24",
+                        "6"
                     ],
                     "rule": "apply_theorem",
                     "th": "y ≤ x, ¬(x = y), odd n ⊢ y ^ n < x ^ n"
                 },
                 {
                     "args": "",
-                    "id": "27",
+                    "id": "26",
                     "prevs": [
-                        "14",
-                        "26"
+                        "13",
+                        "25"
                     ],
                     "rule": "equal_elim",
                     "th": "y ≤ x, ¬(x = y), odd n ⊢ y ^ n ≤ x ^ n ∧ ¬(y ^ n = x ^ n)"
                 },
                 {
                     "args": "conjD2",
-                    "id": "28",
+                    "id": "27",
                     "prevs": [
-                        "27"
+                        "26"
                     ],
                     "rule": "apply_theorem",
                     "th": "y ≤ x, ¬(x = y), odd n ⊢ ¬(y ^ n = x ^ n)"
                 },
                 {
                     "args": "",
-                    "id": "29",
+                    "id": "28",
                     "prevs": [
-                        "11"
+                        "10"
                     ],
                     "rule": "symmetric",
                     "th": "x ^ n = y ^ n ⊢ y ^ n = x ^ n"
                 },
                 {
                     "args": "negE",
-                    "id": "30",
+                    "id": "29",
                     "prevs": [
-                        "28",
-                        "29"
+                        "27",
+                        "28"
                     ],
                     "rule": "apply_theorem",
                     "th": "y ≤ x, ¬(x = y), odd n, x ^ n = y ^ n ⊢ false"
                 },
                 {
                     "args": "y ≤ x",
-                    "id": "31",
+                    "id": "30",
                     "prevs": [
-                        "30"
+                        "29"
                     ],
                     "rule": "implies_intr",
                     "th": "¬(x = y), odd n, x ^ n = y ^ n ⊢ y ≤ x ⟶ false"
                 },
                 {
                     "args": "disjE, {A: x < y, B: y ≤ x, C: false}",
-                    "id": "32",
+                    "id": "31",
                     "prevs": [
                         "3",
-                        "13",
-                        "31"
+                        "12",
+                        "30"
                     ],
                     "rule": "apply_theorem_for",
                     "th": "odd n, x ^ n = y ^ n, ¬(x = y) ⊢ false"
                 },
                 {
                     "args": "falseE, {A: x = y}",
-                    "id": "33",
+                    "id": "32",
                     "prevs": [
-                        "32"
+                        "31"
                     ],
                     "rule": "apply_theorem_for",
                     "th": "odd n, x ^ n = y ^ n, ¬(x = y) ⊢ x = y"
                 },
                 {
                     "args": "¬(x = y)",
-                    "id": "34",
+                    "id": "33",
                     "prevs": [
-                        "33"
+                        "32"
                     ],
                     "rule": "implies_intr",
                     "th": "odd n, x ^ n = y ^ n ⊢ ¬(x = y) ⟶ x = y"
                 },
                 {
                     "args": "disjE, {A: x = y, B: ¬(x = y), C: x = y}",
-                    "id": "35",
+                    "id": "34",
                     "prevs": [
                         "0",
                         "2",
-                        "34"
+                        "33"
                     ],
                     "rule": "apply_theorem_for",
                     "th": "odd n, x ^ n = y ^ n ⊢ x = y"
                 },
                 {
                     "args": "x ^ n = y ^ n",
-                    "id": "36",
+                    "id": "35",
                     "prevs": [
-                        "35"
+                        "34"
                     ],
                     "rule": "implies_intr",
                     "th": "odd n ⊢ x ^ n = y ^ n ⟶ x = y"
                 },
                 {
                     "args": "(power::real ⇒ nat ⇒ real)",
-                    "id": "37",
+                    "id": "36",
                     "prevs": [],
                     "rule": "reflexive",
                     "th": "⊢ (power::real ⇒ nat ⇒ real) = power"
                 },
                 {
                     "args": "",
-                    "id": "38",
+                    "id": "37",
                     "prevs": [
-                        "37",
+                        "36",
                         "1"
                     ],
                     "rule": "combination",
@@ -25226,45 +25188,45 @@
                 },
                 {
                     "args": "n",
-                    "id": "39",
+                    "id": "38",
                     "prevs": [],
                     "rule": "reflexive",
                     "th": "⊢ n = n"
                 },
                 {
                     "args": "",
-                    "id": "40",
+                    "id": "39",
                     "prevs": [
-                        "38",
-                        "39"
+                        "37",
+                        "38"
                     ],
                     "rule": "combination",
                     "th": "x = y ⊢ x ^ n = y ^ n"
                 },
                 {
                     "args": "x = y",
-                    "id": "41",
+                    "id": "40",
                     "prevs": [
-                        "40"
+                        "39"
                     ],
                     "rule": "implies_intr",
                     "th": "⊢ x = y ⟶ x ^ n = y ^ n"
                 },
                 {
                     "args": "iffI",
-                    "id": "42",
+                    "id": "41",
                     "prevs": [
-                        "36",
-                        "41"
+                        "35",
+                        "40"
                     ],
                     "rule": "apply_theorem",
                     "th": "odd n ⊢ x ^ n = y ^ n ⟷ x = y"
                 },
                 {
                     "args": "odd n",
-                    "id": "43",
+                    "id": "42",
                     "prevs": [
-                        "42"
+                        "41"
                     ],
                     "rule": "implies_intr",
                     "th": "⊢ odd n ⟶ x ^ n = y ^ n ⟷ x = y"
