@@ -97,11 +97,11 @@ def thm(name: str, **kw: str) -> ProofTerm:
 
 
 def rewrite_to(lhs: Term, rhs: Term, cvs: list) -> ProofTerm:
-    """``lhs = rhs``, by rewriting ``lhs`` with ``cvs`` until it is ``rhs``."""
+    """``lhs = rhs``, by rewriting ``lhs`` with ``cvs`` until it is ``rhs`` (any, if None)."""
     eq = ProofTerm.reflexive(lhs)
     for cv in cvs:
         eq = eq.transitive(cv.get_proof_term(eq.prop.rhs))
-    assert eq.prop.rhs == rhs, str(eq.prop.rhs)
+    assert rhs is None or eq.prop.rhs == rhs, str(eq.prop.rhs)
     return eq
 
 
@@ -485,6 +485,47 @@ def image_collect_forall() -> ProofTerm:
     return iff(T("∀y. y ∈ image f {x. P x} ⟶ Q y"), T("∀x. P x ⟶ Q (f x)"), fwd, bwd)
 
 
+# --- nat: m + 1 in place of Suc m --------------------------------------------------
+# The datatype and def.ind items state their rules with the constructor Suc; most lemmas
+# use m + 1. These restate the rules with m + 1, through add_1_right: x + 1 = Suc x.
+
+
+def _add1_to_suc(goal: Term) -> ProofTerm:
+    """``goal`` (an equation), rewriting both sides with add_1_right and the equations."""
+    cvs = [top_conv(rewr_conv("add_1_right")), top_conv(rewr_conv("Pre_def_2")),
+           top_conv(rewr_conv("nat_plus_def_2")), top_conv(rewr_conv("nat_times_def_2")),
+           top_conv(rewr_conv("nat_nat_power_def_2"))]
+    lhs = rewrite_to(goal.lhs, None, cvs)
+    rhs = rewrite_to(goal.rhs, lhs.prop.rhs, cvs)
+    return lhs.transitive(rhs.symmetric())
+
+
+def nat_induct_add1() -> ProofTerm:
+    base, step = T("P 0"), T("∀n. P n ⟶ P (n + 1)")
+
+    def body(h0, h1):
+        h1_suc = h1.on_prop(top_conv(rewr_conv("add_1_right")))
+        return apply_theorem("nat_induct", h0, h1_suc, inst=_inst(P=T("P"), x=T("x")))
+
+    return imp(base, lambda h0: imp(step, lambda h1: body(h0, h1)))
+
+
+def Pre_add1() -> ProofTerm:
+    return _add1_to_suc(T("Pre (n + 1) = n"))
+
+
+def nat_plus_add1() -> ProofTerm:
+    return _add1_to_suc(T("(m + 1) + n = (m + n) + 1"))
+
+
+def nat_times_add1() -> ProofTerm:
+    return _add1_to_suc(T("(m + 1) * n = n + m * n"))
+
+
+def nat_power_add1() -> ProofTerm:
+    return _add1_to_suc(T("n ^ (m + 1) = n * n ^ m"))
+
+
 # --- nat ---------------------------------------------------------------------------
 # Induction on a measure, from the strong induction rule nat_WF.
 
@@ -542,6 +583,11 @@ TARGETS: Dict[str, Dict[str, Callable[[], ProofTerm]]] = {
         "real_less_max": real_less_max,
     },
     "nat": {
+        "nat_induct_add1": nat_induct_add1,
+        "Pre_add1": Pre_add1,
+        "nat_plus_add1": nat_plus_add1,
+        "nat_times_add1": nat_times_add1,
+        "nat_power_add1": nat_power_add1,
         "nat_less_induct": nat_less_induct,
         "nat_measure_induct": nat_measure_induct,
     },
@@ -554,6 +600,22 @@ TARGETS: Dict[str, Dict[str, Callable[[], ProofTerm]]] = {
 
 # Theorems the library does not have yet: (theory, theorem it follows, item without proof).
 NEW: List[Tuple[str, str, dict]] = [
+    ("nat", "add_1_right", {
+        "name": "nat_induct_add1", "ty": "thm",
+        "vars": {"P": "nat ⇒ bool", "x": "nat"},
+        "prop": "P 0 ⟶ (∀n. P n ⟶ P (n + 1)) ⟶ P x"}),
+    ("nat", "nat_induct_add1", {
+        "name": "Pre_add1", "ty": "thm", "vars": {"n": "nat"},
+        "prop": "Pre (n + 1) = n"}),
+    ("nat", "Pre_add1", {
+        "name": "nat_plus_add1", "ty": "thm", "vars": {"m": "nat", "n": "nat"},
+        "prop": "m + 1 + n = m + n + 1"}),
+    ("nat", "nat_plus_add1", {
+        "name": "nat_times_add1", "ty": "thm", "vars": {"m": "nat", "n": "nat"},
+        "prop": "(m + 1) * n = n + m * n"}),
+    ("nat", "nat_times_add1", {
+        "name": "nat_power_add1", "ty": "thm", "vars": {"m": "nat", "n": "nat"},
+        "prop": "n ^ (m + 1) = n * n ^ m"}),
     ("nat", "nat_WF", {
         "name": "nat_less_induct", "ty": "thm",
         "vars": {"P": "nat ⇒ bool", "n": "nat"},

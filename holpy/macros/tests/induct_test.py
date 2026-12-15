@@ -87,6 +87,14 @@ class InductTest(unittest.TestCase):
             ["m ≤ 0 ⟶ m ≤ 0 + k", "∀n. (m ≤ n ⟶ m ≤ n + k) ⟶ m ≤ Suc n ⟶ m ≤ Suc n + k"],
             vars={"n": "nat", "m": "nat", "k": "nat"})
 
+    def testNatInductAdd1(self):
+        # The step case is stated with n + 1, as most nat lemmas are.
+        basic.load_theory("nat")
+        self.run_induct(
+            "nat_induct_add1", "n", "n + 0 = n",
+            ["(0::nat) + 0 = 0", "∀n::nat. n + 0 = n ⟶ n + 1 + 0 = n + 1"],
+            vars={"n": "nat"})
+
     def testNatLessInduct(self):
         # Strong induction through the library rule nat_less_induct.
         basic.load_theory("nat")
