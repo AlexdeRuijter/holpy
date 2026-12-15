@@ -14,6 +14,21 @@ from holpy.logic import context
 
 
 class ParserTest(unittest.TestCase):
+    def testNoTheoryLoaded(self):
+        # Without a theory the parser names what is missing, instead of
+        # failing with an AttributeError on None.
+        from holpy.kernel import theory
+        saved = theory.thy
+        theory.thy = None
+        try:
+            for parse in (parser.parse_type, parser.parse_term):
+                with self.assertRaisesRegex(theory.TheoryException, "no theory loaded"):
+                    parse("nat")
+            # Without the check against a theory, a type parses as before.
+            self.assertEqual(parser.parse_type("nat", check_type=False), TConst("nat"))
+        finally:
+            theory.thy = saved
+
     def testParseType(self):
         test_data = [
             "'b",

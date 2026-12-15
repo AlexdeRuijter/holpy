@@ -17,6 +17,7 @@ from holpy.kernel.report import ProofReport
 from holpy.kernel.term import Real
 from holpy.kernel.thm import Thm
 from holpy.logic import basic, context
+from holpy.macros.linarith import LinarithException
 from holpy.syntax import parser, printer
 
 VARS = {"x": "real", "y": "real", "z": "real", "a": "real", "s": "real", "e": "real"}
@@ -135,7 +136,6 @@ class RealLinarithTest(unittest.TestCase):
         full_check(self, pt)
 
     def testEvalMatchesExpansion(self):
-        from holpy.macros.linarith import LinarithException
         with context.fresh_context(vars=VARS):
             g = parser.parse_term("x < 1 / 2")
             h = parser.parse_term("2 * x ≤ 1")
@@ -143,7 +143,6 @@ class RealLinarithTest(unittest.TestCase):
             ProofTerm("real_linarith", g, [ProofTerm.assume(h)])
 
     def testFailure(self):
-        from holpy.macros.linarith import LinarithException
         with context.fresh_context(vars=VARS):
             g = parser.parse_term("x < y")
             h = parser.parse_term("x ≤ y")
@@ -177,6 +176,18 @@ class NatLinarithTest(unittest.TestCase):
         self.prove(["m ≤ n", "n ≤ m"], "m = n")
         self.prove(["m = n + 1"], "n < m")
         self.prove(["m ≥ n", "m > n + k"], "k < m")
+
+    def testNeedsRealTheory(self):
+        # In a theory without real the macro says so, instead of failing
+        # with "theorem real_of_nat_le not found".
+        basic.load_theory("nat")
+        try:
+            with context.fresh_context(vars=NAT_VARS):
+                g = parser.parse_term("m ≤ m + k")
+            with self.assertRaisesRegex(LinarithException, "needs the theory real"):
+                ProofTerm("nat_linarith", g, [])
+        finally:
+            basic.load_theory("real")
 
 
 if __name__ == "__main__":

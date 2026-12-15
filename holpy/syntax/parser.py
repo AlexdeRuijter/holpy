@@ -457,15 +457,27 @@ var_decl_parser = get_parser_for("var_decl")
 ind_constr_parser = get_parser_for("ind_constr")
 term_list_parser = get_parser_for("term_list")
 
+def _require_theory(what: str) -> None:
+    """Raise a clear error when no theory is loaded.
+
+    Without this check the parser fails deep inside with an AttributeError
+    on ``None``, which does not say what is missing.
+    """
+    if theory.thy is None:
+        raise theory.TheoryException(
+            "%s: no theory loaded, call context.set_context(<theory name>) first" % what)
+
 def parse_type(s: str, *, check_type: bool = True) -> Type:
     """Parse a type."""
     T = type_parser.parse(s)
     if check_type:
+        _require_theory("parse_type")
         theory.thy.check_type(T)
     return T
 
 def parse_term(s: Union[str, List[str]]) -> Term:
     """Parse a term."""
+    _require_theory("parse_term")
     # Permit parsing a list of strings by concatenating them.
     if isinstance(s, list):
         s = " ".join(s)

@@ -58,7 +58,7 @@ from math import gcd
 from typing import Callable, Dict, List, Optional, Tuple  # noqa: F401
 
 from holpy.data import nat
-from holpy.kernel import term_ord
+from holpy.kernel import term_ord, theory
 from holpy.kernel.macro import Macro
 from holpy.kernel.proofterm import ProofTerm, refl
 from holpy.kernel.term import Binary, Const, Nat, Not, Real, Term
@@ -894,6 +894,11 @@ class NatLinarithMacro(Macro):
         self.limit = None
 
     def get_proof_term(self, goal: Term, pts) -> ProofTerm:
+        # The transfer cites real theorems; without them the first rewrite
+        # would fail with "theorem real_of_nat_le not found".
+        if not theory.thy.has_theorem("real_of_nat_le"):
+            raise LinarithException("nat_linarith needs the theory real, which the current "
+                                    "theory does not import")
         pts = list(pts)
         for pt in pts:
             p = pt.prop.arg if pt.prop.is_not() else pt.prop
