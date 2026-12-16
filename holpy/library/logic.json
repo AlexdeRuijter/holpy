@@ -3780,167 +3780,239 @@
                 "hint_rewrite"
             ],
             "name": "not_imp",
-            "num_gaps": 2,
+            "num_gaps": 0,
             "proof": [
                 {
-                    "args": "",
-                    "id": "0",
-                    "prevs": [],
-                    "rule": "subproof",
-                    "th": "⊢ ¬(A ⟶ B) ⟶ A ∧ ¬B"
-                },
-                {
                     "args": "¬(A ⟶ B)",
-                    "id": "0.0",
+                    "id": "0",
                     "prevs": [],
                     "rule": "assume",
                     "th": "¬(A ⟶ B) ⊢ ¬(A ⟶ B)"
                 },
                 {
-                    "args": "",
-                    "id": "0.1",
-                    "prevs": [],
-                    "rule": "subproof",
-                    "th": "¬(A ⟶ B) ⊢ ¬(A ∧ ¬B) ⟶ ¬¬(A ⟶ B)"
-                },
-                {
-                    "args": "¬(A ∧ ¬B)",
-                    "id": "0.1.0",
+                    "args": "¬A",
+                    "id": "1",
                     "prevs": [],
                     "rule": "assume",
-                    "th": "¬(A ∧ ¬B) ⊢ ¬(A ∧ ¬B)"
-                },
-                {
-                    "args": "",
-                    "id": "0.1.1",
-                    "prevs": [],
-                    "rule": "subproof",
-                    "th": "¬(A ⟶ B), ¬(A ∧ ¬B) ⊢ A ⟶ B"
+                    "th": "¬A ⊢ ¬A"
                 },
                 {
                     "args": "A",
-                    "id": "0.1.1.0",
+                    "id": "2",
                     "prevs": [],
                     "rule": "assume",
                     "th": "A ⊢ A"
                 },
                 {
-                    "args": "",
-                    "id": "0.1.1.1",
+                    "args": "negE_gen, {A: A, C: B}",
+                    "id": "3",
+                    "prevs": [
+                        "1",
+                        "2"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬A, A ⊢ B"
+                },
+                {
+                    "args": "A",
+                    "id": "4",
+                    "prevs": [
+                        "3"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬A ⊢ A ⟶ B"
+                },
+                {
+                    "args": "negE, {A: A ⟶ B}",
+                    "id": "5",
+                    "prevs": [
+                        "0",
+                        "4"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(A ⟶ B), ¬A ⊢ false"
+                },
+                {
+                    "args": "falseE, {A: A}",
+                    "id": "6",
+                    "prevs": [
+                        "5"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(A ⟶ B), ¬A ⊢ A"
+                },
+                {
+                    "args": "¬A",
+                    "id": "7",
+                    "prevs": [
+                        "6"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(A ⟶ B) ⊢ ¬A ⟶ A"
+                },
+                {
+                    "args": "contradiction, {P: A}",
+                    "id": "8",
+                    "prevs": [
+                        "7"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(A ⟶ B) ⊢ A"
+                },
+                {
+                    "args": "B",
+                    "id": "9",
                     "prevs": [],
-                    "rule": "sorry",
-                    "th": "¬(A ⟶ B), ¬(A ∧ ¬B), A ⊢ B"
+                    "rule": "assume",
+                    "th": "B ⊢ B"
                 },
                 {
-                    "args": "",
-                    "id": "0.1.1.2",
+                    "args": "A",
+                    "id": "10",
                     "prevs": [
-                        "0.1.1.0",
-                        "0.1.1.1"
+                        "9"
                     ],
-                    "rule": "intros",
-                    "th": "¬(A ⟶ B), ¬(A ∧ ¬B) ⊢ A ⟶ B"
+                    "rule": "implies_intr",
+                    "th": "B ⊢ A ⟶ B"
                 },
                 {
-                    "args": "double_neg, ¬¬(A ⟶ B)",
-                    "id": "0.1.2",
+                    "args": "negE, {A: A ⟶ B}",
+                    "id": "11",
                     "prevs": [
-                        "0.1.1"
+                        "0",
+                        "10"
                     ],
-                    "rule": "rewrite_goal",
-                    "th": "¬(A ⟶ B), ¬(A ∧ ¬B) ⊢ ¬¬(A ⟶ B)"
+                    "rule": "apply_theorem_for",
+                    "th": "¬(A ⟶ B), B ⊢ false"
                 },
                 {
-                    "args": "",
-                    "id": "0.1.3",
+                    "args": "B",
+                    "id": "12",
                     "prevs": [
-                        "0.1.0",
-                        "0.1.2"
+                        "11"
                     ],
-                    "rule": "intros",
-                    "th": "¬(A ⟶ B) ⊢ ¬(A ∧ ¬B) ⟶ ¬¬(A ⟶ B)"
+                    "rule": "implies_intr",
+                    "th": "¬(A ⟶ B) ⊢ B ⟶ false"
                 },
                 {
-                    "args": "contrapositive",
-                    "id": "0.2",
+                    "args": "negI, {A: B}",
+                    "id": "13",
                     "prevs": [
-                        "0.0",
-                        "0.1"
+                        "12"
                     ],
-                    "rule": "apply_theorem",
+                    "rule": "apply_theorem_for",
+                    "th": "¬(A ⟶ B) ⊢ ¬B"
+                },
+                {
+                    "args": "conjI, {A: A, B: ¬B}",
+                    "id": "14",
+                    "prevs": [
+                        "8",
+                        "13"
+                    ],
+                    "rule": "apply_theorem_for",
                     "th": "¬(A ⟶ B) ⊢ A ∧ ¬B"
                 },
                 {
-                    "args": "",
-                    "id": "0.3",
+                    "args": "¬(A ⟶ B)",
+                    "id": "15",
                     "prevs": [
-                        "0.0",
-                        "0.2"
+                        "14"
                     ],
-                    "rule": "intros",
+                    "rule": "implies_intr",
                     "th": "⊢ ¬(A ⟶ B) ⟶ A ∧ ¬B"
                 },
                 {
-                    "args": "",
-                    "id": "1",
+                    "args": "A ∧ ¬B",
+                    "id": "16",
                     "prevs": [],
-                    "rule": "sorry",
+                    "rule": "assume",
+                    "th": "A ∧ ¬B ⊢ A ∧ ¬B"
+                },
+                {
+                    "args": "conjD2, {A: A, B: ¬B}",
+                    "id": "17",
+                    "prevs": [
+                        "16"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "A ∧ ¬B ⊢ ¬B"
+                },
+                {
+                    "args": "A ⟶ B",
+                    "id": "18",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "A ⟶ B ⊢ A ⟶ B"
+                },
+                {
+                    "args": "conjD1",
+                    "id": "19",
+                    "prevs": [
+                        "16"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "A ∧ ¬B ⊢ A"
+                },
+                {
+                    "args": "",
+                    "id": "20",
+                    "prevs": [
+                        "18",
+                        "19"
+                    ],
+                    "rule": "implies_elim",
+                    "th": "A ⟶ B, A ∧ ¬B ⊢ B"
+                },
+                {
+                    "args": "negE, {A: B}",
+                    "id": "21",
+                    "prevs": [
+                        "17",
+                        "20"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "A ∧ ¬B, A ⟶ B ⊢ false"
+                },
+                {
+                    "args": "A ⟶ B",
+                    "id": "22",
+                    "prevs": [
+                        "21"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "A ∧ ¬B ⊢ (A ⟶ B) ⟶ false"
+                },
+                {
+                    "args": "negI, {A: A ⟶ B}",
+                    "id": "23",
+                    "prevs": [
+                        "22"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "A ∧ ¬B ⊢ ¬(A ⟶ B)"
+                },
+                {
+                    "args": "A ∧ ¬B",
+                    "id": "24",
+                    "prevs": [
+                        "23"
+                    ],
+                    "rule": "implies_intr",
                     "th": "⊢ A ∧ ¬B ⟶ ¬(A ⟶ B)"
                 },
                 {
-                    "args": "iffI",
-                    "id": "2",
+                    "args": "iffI, {A: ¬(A ⟶ B), B: A ∧ ¬B}",
+                    "id": "25",
                     "prevs": [
-                        "0",
-                        "1"
+                        "15",
+                        "24"
                     ],
-                    "rule": "apply_theorem",
-                    "th": "⊢ ¬(A ⟶ B) ⟷ A ∧ ¬B"
-                },
-                {
-                    "args": "",
-                    "id": "3",
-                    "prevs": [
-                        "2"
-                    ],
-                    "rule": "intros",
+                    "rule": "apply_theorem_for",
                     "th": "⊢ ¬(A ⟶ B) ⟷ A ∧ ¬B"
                 }
             ],
             "prop": "¬(A ⟶ B) ⟷ A ∧ ¬B",
-            "steps": [
-                {
-                    "goal_id": "0",
-                    "method_name": "apply_backward_step",
-                    "theorem": "iffI"
-                },
-                {
-                    "goal_id": "0",
-                    "method_name": "introduction"
-                },
-                {
-                    "fact_ids": [
-                        "0.0"
-                    ],
-                    "goal_id": "0.1",
-                    "method_name": "apply_backward_step",
-                    "theorem": "contrapositive"
-                },
-                {
-                    "goal_id": "0.1",
-                    "method_name": "introduction"
-                },
-                {
-                    "goal_id": "0.1.1",
-                    "method_name": "rewrite_goal",
-                    "sym": "false",
-                    "theorem": "double_neg"
-                },
-                {
-                    "goal_id": "0.1.1",
-                    "method_name": "introduction"
-                }
-            ],
             "ty": "thm",
             "vars": {
                 "A": "bool",
@@ -7929,95 +8001,169 @@
         },
         {
             "name": "imply_neg",
-            "num_gaps": 4,
+            "num_gaps": 0,
             "proof": [
                 {
-                    "args": "disj_conv_imp, (P ⟶ Q) ⟷ ¬P ∨ Q",
+                    "args": "¬Q",
                     "id": "0",
                     "prevs": [],
-                    "rule": "rewrite_goal",
-                    "th": "⊢ (P ⟶ Q) ⟷ ¬P ∨ Q"
+                    "rule": "assume",
+                    "th": "¬Q ⊢ ¬Q"
                 },
                 {
-                    "args": "",
+                    "args": "P ⟶ Q",
                     "id": "1",
                     "prevs": [],
-                    "rule": "sorry",
-                    "th": "⊢ (P ⟶ Q) ⟶ ¬P ∨ Q"
+                    "rule": "assume",
+                    "th": "P ⟶ Q ⊢ P ⟶ Q"
                 },
                 {
-                    "args": "",
+                    "args": "P",
                     "id": "2",
                     "prevs": [],
-                    "rule": "sorry",
-                    "th": "⊢ (P ⟶ Q) ⟶ ¬Q ⟶ ¬P"
+                    "rule": "assume",
+                    "th": "P ⊢ P"
                 },
                 {
                     "args": "",
                     "id": "3",
-                    "prevs": [],
-                    "rule": "sorry",
-                    "th": "⊢ ¬P ∨ Q ⟷ Q ∨ ¬P"
+                    "prevs": [
+                        "1",
+                        "2"
+                    ],
+                    "rule": "implies_elim",
+                    "th": "P ⟶ Q, P ⊢ Q"
                 },
                 {
-                    "args": "",
+                    "args": "negE, {A: Q}",
                     "id": "4",
-                    "prevs": [],
-                    "rule": "sorry",
-                    "th": "⊢ (¬Q ⟶ ¬P) ⟶ P ⟶ Q"
+                    "prevs": [
+                        "0",
+                        "3"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬Q, P ⟶ Q, P ⊢ false"
                 },
                 {
-                    "args": "iffI",
+                    "args": "P",
                     "id": "5",
                     "prevs": [
-                        "2",
                         "4"
                     ],
-                    "rule": "apply_theorem",
-                    "th": "⊢ (P ⟶ Q) ⟷ (¬Q ⟶ ¬P)"
+                    "rule": "implies_intr",
+                    "th": "¬Q, P ⟶ Q ⊢ P ⟶ false"
                 },
                 {
-                    "args": "",
+                    "args": "negI, {A: P}",
                     "id": "6",
                     "prevs": [
                         "5"
                     ],
-                    "rule": "intros",
+                    "rule": "apply_theorem_for",
+                    "th": "¬Q, P ⟶ Q ⊢ ¬P"
+                },
+                {
+                    "args": "¬Q",
+                    "id": "7",
+                    "prevs": [
+                        "6"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "P ⟶ Q ⊢ ¬Q ⟶ ¬P"
+                },
+                {
+                    "args": "P ⟶ Q",
+                    "id": "8",
+                    "prevs": [
+                        "7"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ (P ⟶ Q) ⟶ ¬Q ⟶ ¬P"
+                },
+                {
+                    "args": "¬Q ⟶ ¬P",
+                    "id": "9",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "¬Q ⟶ ¬P ⊢ ¬Q ⟶ ¬P"
+                },
+                {
+                    "args": "",
+                    "id": "10",
+                    "prevs": [
+                        "9",
+                        "0"
+                    ],
+                    "rule": "implies_elim",
+                    "th": "¬Q ⟶ ¬P, ¬Q ⊢ ¬P"
+                },
+                {
+                    "args": "negE, {A: P}",
+                    "id": "11",
+                    "prevs": [
+                        "10",
+                        "2"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬Q ⟶ ¬P, ¬Q, P ⊢ false"
+                },
+                {
+                    "args": "falseE, {A: Q}",
+                    "id": "12",
+                    "prevs": [
+                        "11"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬Q ⟶ ¬P, ¬Q, P ⊢ Q"
+                },
+                {
+                    "args": "¬Q",
+                    "id": "13",
+                    "prevs": [
+                        "12"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬Q ⟶ ¬P, P ⊢ ¬Q ⟶ Q"
+                },
+                {
+                    "args": "contradiction, {P: Q}",
+                    "id": "14",
+                    "prevs": [
+                        "13"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬Q ⟶ ¬P, P ⊢ Q"
+                },
+                {
+                    "args": "P",
+                    "id": "15",
+                    "prevs": [
+                        "14"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬Q ⟶ ¬P ⊢ P ⟶ Q"
+                },
+                {
+                    "args": "¬Q ⟶ ¬P",
+                    "id": "16",
+                    "prevs": [
+                        "15"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ (¬Q ⟶ ¬P) ⟶ P ⟶ Q"
+                },
+                {
+                    "args": "iffI, {A: P ⟶ Q, B: ¬Q ⟶ ¬P}",
+                    "id": "17",
+                    "prevs": [
+                        "8",
+                        "16"
+                    ],
+                    "rule": "apply_theorem_for",
                     "th": "⊢ (P ⟶ Q) ⟷ (¬Q ⟶ ¬P)"
                 }
             ],
             "prop": "(P ⟶ Q) ⟷ (¬Q ⟶ ¬P)",
-            "steps": [
-                {
-                    "goal_id": "0",
-                    "method_name": "apply_backward_step",
-                    "theorem": "iffI"
-                },
-                {
-                    "goal": "(P ⟶ Q) ⟷ (¬P ∨ Q)",
-                    "goal_id": "0",
-                    "method_name": "cut"
-                },
-                {
-                    "goal_id": "0",
-                    "method_name": "rewrite_goal",
-                    "sym": "True",
-                    "theorem": "disj_conv_imp"
-                },
-                {
-                    "fact_ids": [
-                        "0"
-                    ],
-                    "goal": "(P ⟶ Q) ⟶ (¬P ∨ Q)",
-                    "goal_id": "1",
-                    "method_name": "cut"
-                },
-                {
-                    "goal": "¬P ∨ Q ⟷ Q ∨ ¬P",
-                    "goal_id": "3",
-                    "method_name": "cut"
-                }
-            ],
             "ty": "thm",
             "vars": {
                 "P": "bool",
@@ -8518,6 +8664,120 @@
         },
         {
             "name": "eq_implies1",
+            "num_gaps": 0,
+            "proof": [
+                {
+                    "args": "classical, {A: B}",
+                    "id": "0",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ B ∨ ¬B"
+                },
+                {
+                    "args": "B",
+                    "id": "1",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "B ⊢ B"
+                },
+                {
+                    "args": "B",
+                    "id": "2",
+                    "prevs": [
+                        "1"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ B ⟶ B"
+                },
+                {
+                    "args": "¬B",
+                    "id": "3",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "¬B ⊢ ¬B"
+                },
+                {
+                    "args": "A ⟷ B",
+                    "id": "4",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "A ⟷ B ⊢ A ⟷ B"
+                },
+                {
+                    "args": "A",
+                    "id": "5",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "A ⊢ A"
+                },
+                {
+                    "args": "",
+                    "id": "6",
+                    "prevs": [
+                        "4",
+                        "5"
+                    ],
+                    "rule": "equal_elim",
+                    "th": "A ⟷ B, A ⊢ B"
+                },
+                {
+                    "args": "negE",
+                    "id": "7",
+                    "prevs": [
+                        "3",
+                        "6"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬B, A ⟷ B, A ⊢ false"
+                },
+                {
+                    "args": "falseE, {A: B}",
+                    "id": "8",
+                    "prevs": [
+                        "7"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬B, A ⟷ B, A ⊢ B"
+                },
+                {
+                    "args": "¬B",
+                    "id": "9",
+                    "prevs": [
+                        "8"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "A ⟷ B, A ⊢ ¬B ⟶ B"
+                },
+                {
+                    "args": "disjE, {A: B, B: ¬B, C: B}",
+                    "id": "10",
+                    "prevs": [
+                        "0",
+                        "2",
+                        "9"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "A ⟷ B, A ⊢ B"
+                },
+                {
+                    "args": "A",
+                    "id": "11",
+                    "prevs": [
+                        "10"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "A ⟷ B ⊢ A ⟶ B"
+                },
+                {
+                    "args": "A ⟷ B",
+                    "id": "12",
+                    "prevs": [
+                        "11"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ A ⟷ B ⟶ A ⟶ B"
+                }
+            ],
             "prop": "A ⟷ B ⟶ A ⟶ B",
             "ty": "thm",
             "vars": {
