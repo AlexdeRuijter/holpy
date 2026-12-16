@@ -22,6 +22,9 @@ class ItemReport:
     rests_on: list[str] = field(default_factory=list)  # conditional citations, transitively
     oracles: list[str] = field(default_factory=list)
     auto: list[str] = field(default_factory=list)  # "line N: solver" for each by(auto) step
+    #: per resolver step: library theorems its proof cites that the source does not name,
+    #: by tactic (basis.StepCites); see :mod:`holpy.pyproof.basis`
+    automation: list[Any] = field(default_factory=list)
     error: str = ""
     #: library theorems the proof rests on that the library does not fully prove
     #: (``inherited.Inherited``), transitively; empty for a self-contained proof
@@ -75,6 +78,12 @@ class ModuleReport:
                 line += f"  auto: {', '.join(i.auto)}"
             if i.assumptions:
                 line += f"  assumes: {', '.join(a.name for a in i.assumptions)}"
+            if i.automation:
+                n = len({t for sc in i.automation for ns in sc.cites.values() for t in ns})
+                out_ = sorted({f"{t}: {x}" for sc in i.automation for t, x in sc.outside})
+                line += f"  automation cites {n} unnamed"
+                if out_:
+                    line += f" ({len(out_)} outside basis: {', '.join(out_)})"
             if i.error:
                 line += f"  {i.error.splitlines()[0]}"
             out.append(line)
@@ -113,7 +122,7 @@ def report(module: types.ModuleType | dict[str, Any]) -> ModuleReport:
             t.__name__, ct.status, line,
             gaps=[f"line {g.lineno}: {g.kind}" for g in ct.gaps], cites=list(ct.cites),
             oracles=sorted(ct.oracles), auto=[f"line {n}: {sv}" for n, sv in ct.auto_steps],
-            groups=groups_of(ct.gaps, (), ct.oracle_steps)))
+            automation=list(ct.automation), groups=groups_of(ct.gaps, (), ct.oracle_steps)))
 
     def roots(name: str, seen: set[str]) -> list[str]:
         ct = cts.get(name)

@@ -72,6 +72,9 @@ class CompiledTheorem:
     rests_on: list[str] = field(default_factory=list)
     auto_steps: list[tuple[int, str]] = field(default_factory=list)  # (line, solver) of by(auto)
     oracle_steps: list[tuple[int, str]] = field(default_factory=list)  # (line, oracle)
+    #: per resolver step, the library theorems its proof cites that the source does not
+    #: name, by tactic, and those outside the tactic's declared basis (basis.StepCites)
+    automation: list[Any] = field(default_factory=list)
 
     @property
     def is_axiom(self) -> bool:

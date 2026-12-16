@@ -313,6 +313,8 @@ def _compile_module(module: types.ModuleType | dict[str, Any], *, theory: str | 
             if kind == "thm" and ct.auto_steps:  # steps by(auto) closed: the proof stores the
                 # solver's result; the source keeps by(auto)
                 mi.full["auto"] = [{"line": n, "solver": sv} for n, sv in ct.auto_steps]
+            if kind == "thm" and ct.automation:  # library theorems automation cited unnamed
+                mi.full["automation"] = [sc.as_json() for sc in ct.automation]
             if mi.statement:
                 mi.statement["source"] = mi.source
             result.items.append(mi)
@@ -373,7 +375,7 @@ def _report_of(mod: CompiledModule) -> ModuleReport:
                                    gaps=[f"line {g.lineno}: {g.kind}" for g in ct.gaps],
                                    cites=list(ct.cites), oracles=sorted(ct.oracles),
                                    auto=[f"line {n}: {sv}" for n, sv in ct.auto_steps],
-                                   rests_on=deps, assumptions=assumed,
+                                   automation=list(ct.automation), rests_on=deps, assumptions=assumed,
                                    sizes=_sizes(mod, ct) if i.kind == "thm" else {}))
         elif i.result is not None:
             rows.append(ItemReport(i.name, "defined", i.line))

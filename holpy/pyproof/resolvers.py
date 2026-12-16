@@ -15,6 +15,7 @@ import holpy.macros.linarith  # noqa: F401  (registers nat_linarith, real_linari
 import holpy.macros.semiring  # noqa: F401  (registers semiring_norm)
 from holpy.pyproof import eventually
 from holpy.pyproof.rules import as_rule, beta, beta_pt
+from holpy.pyproof.basis import declare_basis
 from holpy.pyproof.compiler import _Compiler
 from holpy.pyproof.errors import PyProofError
 from holpy.pyproof.registries import (AUTO_SOLVERS, SIMPS, register_auto_solver,
@@ -690,3 +691,30 @@ def _resolve_auto(c: _Compiler, st: ast.Assert, claim: Term, cited: list[ProofTe
     raise PyProofError(f"{c.loc(st)}: cannot show `{ast.unparse(st.test)}`\n  by(auto) could "
                        f"not close the claim; solvers tried:\n{tried}\n  facts given to "
                        f"the solvers:\n{chr(10).join(shown) or '    (none)'}")
+
+
+#: Library theorems the linarith and auto resolvers cite directly (the macros they build declare their own).
+#: Declared for the report of what automation cites (holpy.pyproof.basis); a
+#: theorem cited outside it is listed there, never refused. Pinned to the theory
+#: that stores each name.
+RESOLVER_BASIS = {
+    "int": (
+        "abs_def",
+    ),
+    "logic_base": (
+        "classical_cases", "conjD1", "conjD2", "disjE", "disjI1", "disjI2", "falseE",
+        "if_P", "if_not_P", "negE", "resolution",
+    ),
+    "nat": (
+        "add_1_right", "le_1_1", "le_1_2", "lt_imp_le", "max_def", "min_def", "not_le",
+        "sub_add", "sub_eq_0",
+    ),
+    "real": (
+        "real_add_assoc", "real_add_comm", "real_add_ldistrib", "real_add_rdistrib",
+        "real_mult_assoc", "real_mult_comm", "real_poly_neg1", "real_poly_neg2",
+    ),
+}
+
+for _tactic in ("linarith", "auto"):
+    for _home, _names in RESOLVER_BASIS.items():
+        declare_basis(_tactic, _home, _names)
