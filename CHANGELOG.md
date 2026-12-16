@@ -56,7 +56,7 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   equal to the claim or a ∀ fact with the claim as an instance did. A step
   `assert P, by(..., name="k")` at the end of an `if` block now hands `k` back like a
   binding does. `k = auto`, `k = L.lemma` and `k = by(...)` get an error that says to write
-  the statement, and a step may no longer take the name of a variable of the theorem.
+  the statement.
   `register_auto_solver` and `register_intro` are exported from `holpy.pyproof`.
 - **pyproof documentation teaches bindings first.** The tutorial notebook, the README
   example, the syntax notes of `holpy.pyproof` and the order structures in

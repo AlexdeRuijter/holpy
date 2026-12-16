@@ -37,7 +37,9 @@ A module of proofs starts with ``from __future__ import annotations``: the types
 signature (``n: nat``, ``x: real``) are names of the logic, and without that line Python
 evaluates them when it defines the function and stops with a ``NameError``. A bare name in a reason is a fact only if it names a step or hypothesis that is in
 scope: facts of the enclosing blocks are visible, facts stated inside a finished ``if`` or
-``for`` block are not, and what the block hands back is its last claim.
+``for`` block are not, and what the block hands back is its last claim. A step may reuse the
+name of a variable or hypothesis (``x: x <= y = ...``); that is allowed but generally bad
+practice, since the name then stands for the new fact in later reasons.
 
 Supported syntax
 ================

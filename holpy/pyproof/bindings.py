@@ -179,9 +179,6 @@ class _Bindings:
         if not isinstance(st.target, ast.Name):
             raise PyProofError(f"{self.loc(st)}: a step is `name: statement = reason`; "  # type: ignore[attr-defined]
                                f"`{ast.unparse(st.target)}` is not a name")
-        if st.target.id in self.vars:
-            raise PyProofError(f"{self.loc(st)}: `{st.target.id}` is a variable of the "  # type: ignore[attr-defined]
-                               "theorem, so it cannot name a step; pick another name")
         before = dict(self.names)
         try:
             pt = self.step(self.as_assert(st, st.annotation, st.value, facts),  # type: ignore[attr-defined]

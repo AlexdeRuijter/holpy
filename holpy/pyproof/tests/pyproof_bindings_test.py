@@ -184,10 +184,11 @@ class BindingsTest(unittest.TestCase):
                 self.assertIn("gives a reason but no statement", msg)
                 self.assertIn(f"k: <statement> = {rhs}", msg)
 
-    def test_a_step_cannot_take_the_name_of_a_theorem_variable(self) -> None:
-        with self.assertRaises(PyProofError) as cm:
-            self.src("    A: A = a\n", given="a=A", goal="A")
-        self.assertIn("is a variable of the theorem", str(cm.exception))
+    def test_a_step_may_reuse_the_name_of_a_variable_or_hypothesis(self) -> None:
+        # allowed (the author's choice), though the docs call it bad practice
+        self.assertEqual(self.src("    A: A = a\n", given="a=A", goal="A").gaps, [])
+        self.assertEqual(self.src("    a: A & A = L.conjI(a, a)\n    return L.conjD1(a)\n",
+                                  given="a=A", goal="A").gaps, [])
 
 
 if __name__ == "__main__":
