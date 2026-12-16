@@ -14,9 +14,9 @@ certificate replayed with ordered-field lemmas:
 
 1. each fact becomes ``0 ≤ e`` or ``0 < e`` (``e = rhs - lhs``), and the
    negation of the goal is assumed and treated the same way;
-2. Fourier–Motzkin elimination finds non-negative integers ``k_i`` such
-   that ``Σ k_i e_i`` is a constant ``c`` with ``c < 0``, or ``c = 0`` and
-   some strict fact used;
+2. Fourier–Motzkin elimination (or, for many facts, an exact simplex search)
+   finds non-negative integers ``k_i`` such that ``Σ k_i e_i`` is a constant
+   ``c`` with ``c < 0``, or ``c = 0`` and some strict fact used;
 3. the facts are scaled and added (``real_le_lmul``, ``real_lt_mul``,
    ``real_le_add2`` and friends), the sum is normalised to ``c`` by the
    expandable conversion :func:`lin_norm`, and ``0 ≤ c`` is refuted.
@@ -51,7 +51,7 @@ __all__ = ["LinarithException", "RealLinarithMacro", "NatLinarithMacro",
            "lin_norm", "norm_fact", "push_denom", "to_sign_facts",
            "find_certificate", "py_lin", "py_sign_facts", "check_goal",
            "can_refute", "prove_false", "sign_facts_of", "certificate_data",
-           "replay_certificate", "RealLinarithCertMacro", "is_disequality",
+           "replay_certificate", "simplex_certificate", "RealLinarithCertMacro", "is_disequality",
            "nat_preprocess", "nat_subtractions"]
 
 from fractions import Fraction
@@ -493,6 +493,11 @@ def find_certificate(facts: List[Tuple[Dict[Term, Fraction], Fraction, bool]]) -
     LinarithException
         If the facts are consistent or the search grows too large.
     """
+    if len(facts) > FM_MAX_FACTS:  # elimination grows too fast; an LP finds it directly
+        ks = simplex_certificate(facts)
+        if ks is None:
+            raise LinarithException("real_linarith: no linear contradiction found")
+        return ks
     rows: List[Row] = [(dict(c), k, s, {i: Fraction(1)}) for i, (c, k, s) in enumerate(facts)]
     while True:
         for row in rows:
@@ -531,8 +536,96 @@ def find_certificate(facts: List[Tuple[Dict[Term, Fraction], Fraction, bool]]) -
                         for i in set(p[3]) | set(n[3])}
                 new_rows.append((coeffs, lp * p[1] + ln * n[1], p[2] or n[2], mult))
         if len(new_rows) > MAX_ROWS:
-            raise LinarithException("real_linarith: search too large")
+            ks = simplex_certificate(facts)
+            if ks is None:
+                raise LinarithException("real_linarith: no linear contradiction found")
+            return ks
         rows = new_rows
+
+
+#: Above this many facts :func:`find_certificate` solves a linear program instead of
+#: eliminating variables (Fourier–Motzkin can square the number of rows per atom).
+FM_MAX_FACTS = 16
+
+#: Most pivots of the simplex search before it gives up.
+MAX_PIVOTS = 20000
+
+
+def _feasible(A: List[List[Fraction]], b: List[Fraction]) -> Optional[List[Fraction]]:
+    """A point ``y >= 0`` with ``A y = b``, or None: phase 1 of the simplex method with
+    exact fractions and Bland's rule (which cannot cycle)."""
+    m = len(A)
+    n = len(A[0]) if A else 0
+    T = []
+    for i in range(m):
+        sign = -1 if b[i] < 0 else 1
+        T.append([sign * v for v in A[i]] + [Fraction(int(j == i)) for j in range(m)]
+                 + [sign * b[i]])
+    basis = [n + i for i in range(m)]
+    # reduced costs of minimising the sum of the artificial variables; last entry: -sum
+    obj = [-sum((T[i][j] for i in range(m)), Fraction(0)) for j in range(n)] \
+        + [Fraction(0)] * m + [-sum((T[i][-1] for i in range(m)), Fraction(0))]
+    for _ in range(MAX_PIVOTS):
+        enter = next((j for j in range(n + m) if obj[j] < 0), None)
+        if enter is None:
+            break
+        best = None
+        for i in range(m):
+            if T[i][enter] > 0:
+                key = (T[i][-1] / T[i][enter], basis[i])
+                if best is None or key < best[0]:
+                    best = (key, i)
+        if best is None:  # cannot happen in phase 1 (the objective is bounded below by 0)
+            return None
+        r = best[1]
+        piv = T[r][enter]
+        T[r] = [v / piv for v in T[r]]
+        for i in range(m):
+            if i != r and T[i][enter] != 0:
+                f = T[i][enter]
+                T[i] = [v - f * w for v, w in zip(T[i], T[r])]
+        f = obj[enter]
+        obj = [v - f * w for v, w in zip(obj, T[r])]
+        basis[r] = enter
+    else:
+        raise LinarithException("real_linarith: search too large")
+    if obj[-1] != 0:
+        return None
+    y = [Fraction(0)] * n
+    for i, j in enumerate(basis):
+        if j < n:
+            y[j] = T[i][-1]
+    return y
+
+
+def simplex_certificate(facts: List[Tuple[Dict[Term, Fraction], Fraction, bool]]
+                        ) -> Optional[List[int]]:
+    """Farkas multipliers for the facts of :func:`find_certificate` by linear programming,
+    or None if there are none. Multipliers ``y >= 0`` cancel every atom and make the
+    constant ``-1`` (a contradiction ``0 <= -1``), or make it ``0`` with weight 1 on the
+    strict facts (``0 < 0``). The kernel replays them like any other certificate."""
+    atoms = list(dict.fromkeys(a for c, _, _ in facts for a in c))
+    n = len(facts)
+    rows = [[facts[i][0].get(a, Fraction(0)) for i in range(n)] for a in atoms]
+    consts = [Fraction(facts[i][1]) for i in range(n)]
+    strict = [Fraction(int(facts[i][2])) for i in range(n)]
+    tries = [(rows + [consts], [Fraction(0)] * len(atoms) + [Fraction(-1)])]
+    if any(strict):
+        tries.append((rows + [consts, strict], [Fraction(0)] * len(atoms) + [Fraction(0),
+                                                                              Fraction(1)]))
+    for A, b in tries:
+        y = _feasible(A, b)
+        if y is None:
+            continue
+        den = 1
+        for v in y:
+            den = den * v.denominator // gcd(den, v.denominator)
+        ints = [int(v * den) for v in y]
+        g = 0
+        for v in ints:
+            g = gcd(g, v)
+        return [v // g for v in ints]
+    return None
 
 
 # ---------------------------------------------------------------------------

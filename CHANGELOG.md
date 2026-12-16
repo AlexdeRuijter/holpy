@@ -8,6 +8,18 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- **`by(nlinarith)` for non-linear real inequalities** (`holpy.pyproof.nonlinear`). As
+  Lean's `nlinarith`: the facts and the negated claim, and `0 <= t*t` for each square
+  written in them, are multiplied in pairs (`real_le_mul`, `real_lt_mul`), everything is
+  multiplied out to `by(ring)`'s normal form, and `real_linarith` refutes. `power(x, 2) >= 0`,
+  `x*y <= x*x + y*y`, `0 <= x, x <= y ⊢ x*x <= y*y` are one step. Kernel steps only; at most
+  8 facts and squares are multiplied. `by(auto)` tries it last, for real claims or facts
+  with a product. `by(linarith)` now also multiplies out products in its facts when the
+  plain linear proof fails (`0 <= (x - y)*(x - y)` gives `2*x*y <= x*x + y*y`).
+- **Simplex certificate search in `real_linarith`.** Above 16 facts, or when Fourier–Motzkin
+  elimination exceeds its row bound, the Farkas certificate is found by an exact-fraction
+  simplex (Bland's rule). The certificate is replayed in the kernel as before, so nothing
+  new is trusted; it lets `by(linarith)`/`by(nlinarith)` handle many facts.
 - **Propositional solver `taut` in `by(auto)`, and `by(auto, L.a, L.b)`**
   (`holpy.pyproof.taut`). A classical tableau over the facts in scope: iff, negation,
   case splits on disjunctions, implications and iffs, and ground equations substituted
