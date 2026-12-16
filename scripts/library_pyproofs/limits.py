@@ -7,7 +7,7 @@ from holpy.pyproof import L, by, choose, given, show, theorem
 
 
 @theorem(theory="limits")
-def has_limit_D2_pp(f: Fn[nat, real], x: real, e: real):
+def has_limit_D2(f: Fn[nat, real], x: real, e: real):
     given(hl=has_limit(f, x), he=0 < e)
     show(any(abs(f(n) - x) < e for n in nat))
     assert any(all(abs(f(n) - x) < e for n in nat if N <= n) for N in nat), \
@@ -19,7 +19,7 @@ def has_limit_D2_pp(f: Fn[nat, real], x: real, e: real):
 
 
 @theorem(theory="limits")
-def has_limit_unique_pp(f: Fn[nat, real], x: real, y: real):
+def has_limit_unique(f: Fn[nat, real], x: real, y: real):
     given(hx=has_limit(f, x), hy=has_limit(f, y))
     show(x == y)
     if x < y:
@@ -55,7 +55,7 @@ def has_limit_unique_pp(f: Fn[nat, real], x: real, y: real):
 
 
 @theorem(theory="limits")
-def has_limit_add_pp(f: Fn[nat, real], g: Fn[nat, real], x: real, y: real):
+def has_limit_add(f: Fn[nat, real], g: Fn[nat, real], x: real, y: real):
     given(hf=has_limit(f, x), hg=has_limit(g, y))
     show(has_limit(lambda n: f(n) + g(n), x + y))
     for e in real:

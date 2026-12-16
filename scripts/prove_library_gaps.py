@@ -747,9 +747,9 @@ NEW: List[Tuple[str, str, dict]] = [
 ]
 
 
-def insert_new(thy_name: str, content: list) -> None:
-    """Insert the ``NEW`` theorems of a theory that ``content`` does not have yet."""
-    for thy, after, item in NEW:
+def insert_new(thy_name: str, content: list, new: List[Tuple[str, str, dict]] = None) -> None:
+    """Insert the ``new`` theorems (default ``NEW``) of a theory that ``content`` lacks."""
+    for thy, after, item in (NEW if new is None else new):
         names = [raw.get("name") for raw in content]
         if thy == thy_name and item["name"] not in names:
             content.insert(names.index(after) + 1, dict(item))
@@ -793,17 +793,23 @@ def compile_pyproofs() -> None:
             if it.error or it.status != "proved" or it.result.oracles:
                 raise SystemExit("%s.%s: not proved in pyproof: %s" % (
                     thy, it.name, it.error or it.status))
-            assert it.name.endswith("_pp"), it.name
-            name = it.name[:-len("_pp")]
+            assert it.result.reproves == thy, (it.name, it.result.reproves)
+            name = it.name
             TARGETS.setdefault(thy, {})[name] = (lambda pt=it.result.pt: pt)
             SOURCES[(thy, name)] = dict(it.source, module="scripts.library_pyproofs." + thy)
 
 
-def process(thy_name: str, write: bool) -> int:
-    """Prove the targets of one theory file; return the number of proofs stored."""
+def process(thy_name: str, write: bool, targets: Dict[str, Dict[str, Callable[[], ProofTerm]]] = None,
+            new: List[Tuple[str, str, dict]] = None) -> int:
+    """Prove the targets of one theory file; return the number of proofs stored.
+
+    ``targets`` and ``new`` default to this script's ``TARGETS`` and ``NEW``; other scripts
+    pass their own.
+    """
+    targets = TARGETS if targets is None else targets
     path = Path(library_dir()) / (thy_name + ".json")
     data = json.loads(path.read_text(encoding="utf-8"))
-    insert_new(thy_name, data["content"])
+    insert_new(thy_name, data["content"], new)
     depend = basic.get_import_order(data["imports"])
     if thy_name == "real":
         basic.load_theory_cache("real")  # registers the real macros before the replay
@@ -815,7 +821,7 @@ def process(thy_name: str, write: bool) -> int:
                 theory.thy.unchecked_extend(it.get_extension())
     done = 0
     for raw in data["content"]:
-        build = TARGETS[thy_name].get(raw.get("name"))
+        build = targets[thy_name].get(raw.get("name"))
         if build is not None:
             with context.fresh_context(vars=raw["vars"]):
                 prop = parser.parse_term(raw["prop"])
@@ -836,7 +842,7 @@ def process(thy_name: str, write: bool) -> int:
         item = items.parse_item(copy.deepcopy(raw))  # parse_item changes its argument
         if item.error is None:
             theory.thy.unchecked_extend(item.get_extension())
-    assert done == len(TARGETS[thy_name]), "a target is missing from %s.json" % thy_name
+    assert done == len(targets[thy_name]), "a target is missing from %s.json" % thy_name
     if write:
         path.write_text(json.dumps(data, indent=4, ensure_ascii=False, sort_keys=True), encoding="utf-8")
     return done

@@ -178,6 +178,9 @@ class CompiledModule:
         for it in self.items:
             if it.error:
                 out.append(f"{it.name}: does not compile ({it.error.splitlines()[0]})")
+            elif it.kind == "thm" and it.result.reproves:
+                out.append(f"{it.name}: re-proves the stored theorem of "
+                           f"{it.result.reproves}; store the proof in that file")
             elif it.kind == "thm" and it.result.conditional:
                 why = [f"line {g.lineno}: {g.kind}" for g in it.result.gaps]
                 why += [f"rests on {n}" for n in it.result.rests_on]
@@ -192,6 +195,11 @@ class CompiledModule:
         :class:`PyProofError` naming them; with ``allow_unproved=True`` they are written
         as statements without proof, like an axiom, and stay visible in the file as such.
         """
+        reproofs = [it.name for it in self.items if not it.error and it.kind == "thm"
+                    and it.result.reproves]
+        if reproofs:
+            raise PyProofError("cannot export re-proofs of stored theorems; store each proof "
+                               "in the theory file that has the theorem: " + ", ".join(reproofs))
         bad = self.unsaveable()
         errors = [it for it in self.items if it.error]
         if errors or (bad and not allow_unproved):

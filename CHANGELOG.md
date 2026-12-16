@@ -8,6 +8,14 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- **Propositional solver `taut` in `by(auto)`, and `by(auto, L.a, L.b)`**
+  (`holpy.pyproof.taut`). A classical tableau over the facts in scope: iff, negation,
+  case splits on disjunctions, implications and iffs, and ground equations substituted
+  into literals, bounded at 256 branches. It builds kernel proofs from `logic_base` rules,
+  so it is not trusted. `by(auto, L.a, L.b)` adds instances of the lemmas, found by
+  matching their atoms against the claim and the facts (bounded), and names them in
+  `uses`. `¬(A ⟶ B) ⟷ A ∧ ¬B` and `x ≤ y ⟷ x < y ∨ x = y` (with `L.real_lt_le`,
+  `L.real_le_refl`) are now one line each.
 - **Steps as bindings in pyproof** (`holpy.pyproof.bindings`). A step can be written the
   way a local variable is: `lt: x < y = L.real_lt_le(ne)` (name, statement, reason) is
   `assert x < y, by(L.real_lt_le, ne, name="lt")`. The statement may be left out when the

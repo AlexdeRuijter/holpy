@@ -203,7 +203,7 @@
             ],
             "prop": "has_limit f x ⟶ 0 < e ⟶ (∃n. abs (f n - x) < e)",
             "source": {
-                "function": "has_limit_D2_pp",
+                "function": "has_limit_D2",
                 "line": 10,
                 "module": "scripts.library_pyproofs.limits"
             },
@@ -1259,7 +1259,7 @@
             ],
             "prop": "has_limit f x ⟶ has_limit f y ⟶ x = y",
             "source": {
-                "function": "has_limit_unique_pp",
+                "function": "has_limit_unique",
                 "line": 22,
                 "module": "scripts.library_pyproofs.limits"
             },
@@ -2121,7 +2121,7 @@
             ],
             "prop": "has_limit f x ⟶ has_limit g y ⟶ has_limit (λn. f n + g n) (x + y)",
             "source": {
-                "function": "has_limit_add_pp",
+                "function": "has_limit_add",
                 "line": 58,
                 "module": "scripts.library_pyproofs.limits"
             },

@@ -8,6 +8,7 @@ import unittest
 from typing import Iterator
 
 from holpy.kernel import theory
+from holpy.kernel.type import BoolType
 from holpy.logic import basic, context
 from holpy.proofs import (
     Level,
@@ -310,6 +311,18 @@ class PrimitiveTest(unittest.TestCase):
         self.assertEqual(
             condense_theory(primitive, Level.PRIMITIVE)["content"], []
         )
+
+    def test_expansion_ignores_the_callers_context(self) -> None:
+        # Printing decides type annotations from the declared variables.  A
+        # caller's context declaring x : bool (a test module did this at
+        # import with x : real) once made drinker fail to print.
+        for item in self._theorems("logic", {"drinker", "skolem_thm_gen"}):
+            ctx = ProofContext(vars=item.vars, thy=theory.thy)
+            plain = expand(item.proof, Level.PRIMITIVE, ctx=ctx)
+            with context.fresh_context(vars={"x": BoolType}):
+                self.assertEqual(expand(item.proof, Level.PRIMITIVE, ctx=ctx), plain,
+                                 item.name)
+                self.assertEqual(expand(plain, Level.ANNOTATED, ctx=ctx), plain, item.name)
 
     def _ctx_for(self, theory_name: str, theorem_name: str) -> ProofContext:
         for item in self._theorems(theory_name, {theorem_name}):

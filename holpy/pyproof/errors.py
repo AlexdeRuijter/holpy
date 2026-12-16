@@ -59,6 +59,10 @@ class CompiledTheorem:
         Each step an oracle decided (``by(z3)``), with its source line.
     uses : list of str
         Premises the search discharged, and with which fact or side-condition lemma.
+    reproves : str
+        For a re-proof of a stored library theorem (same name and statement): the theory
+        file that stores it. Such a proof is compiled in that file cut off just before the
+        theorem, and is stored back there rather than exported in a new theory.
     """
     name: str
     prop: Term
@@ -72,6 +76,7 @@ class CompiledTheorem:
     rests_on: list[str] = field(default_factory=list)
     auto_steps: list[tuple[int, str]] = field(default_factory=list)  # (line, solver) of by(auto)
     oracle_steps: list[tuple[int, str]] = field(default_factory=list)  # (line, oracle)
+    reproves: str = ""
 
     @property
     def is_axiom(self) -> bool:

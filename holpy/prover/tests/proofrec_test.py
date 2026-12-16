@@ -20,6 +20,11 @@ from holpy.syntax.parser import parse_term
 basic.load_theory('smt')
 
 class ProofrecTest(unittest.TestCase):
+    def setUp(self):
+        # Reload per test: the theory is process-wide and other test
+        # modules load theirs after this one is imported.
+        basic.load_theory('smt')
+
     # def testTranslateTerm(self):
     #     Z = IntSort()
     #     B = BoolSort()

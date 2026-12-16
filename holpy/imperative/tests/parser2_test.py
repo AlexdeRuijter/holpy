@@ -9,6 +9,11 @@ from holpy.imperative import imp
 basic.load_theory('int')
 
 class Parser2Test(unittest.TestCase):
+    def setUp(self):
+        # Reload per test: the theory is process-wide and other test
+        # modules load theirs after this one is imported.
+        basic.load_theory('int')
+
     def testParsePrint(self):
         test_case = [
             ("while (a != A) {[b == a * B] b := b + B; a := a + 1}",
