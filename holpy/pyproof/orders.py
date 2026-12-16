@@ -1,4 +1,4 @@
-# ruff: noqa: F821
+# ruff: noqa: F821, F841
 """The order structures: Preorder, PartialOrder, TotalOrder (plain-Python proofs).
 
 Import them into a module (`from holpy.pyproof.orders import *`); `compile_module`
@@ -24,8 +24,8 @@ class Preorder(Structure[T]):
     def trans3(a: T, b: T, c: T, d: T):
         given(h1=a <= b, h2=b <= c, h3=c <= d)
         show(a <= d)
-        assert a <= c, by(trans, h1, h2)
-        assert a <= d, by(trans, h3)
+        ac = trans(h1, h2)
+        return trans(ac, h3)
 
 class PartialOrder(Preorder[T]):
     def antisym(x: T, y: T):
@@ -38,7 +38,7 @@ class PartialOrder(Preorder[T]):
     def sandwich(x: T, y: T):
         given(h1=x <= y, h2=y <= x)
         show(y == x)
-        assert x == y, by(antisym, h1, h2)
+        return antisym(h1, h2)
 
 class TotalOrder(PartialOrder[T]):
     def total(x: T, y: T):
@@ -48,7 +48,7 @@ class TotalOrder(PartialOrder[T]):
     def uses_pre(a: T, b: T, c: T, d: T):
         given(h1=a <= b, h2=b <= c, h3=c <= d)
         show(a <= d)
-        assert a <= d, by(trans3, h1, h2, h3)
+        return trans3(h1, h2, h3)
 
 
 __all__ = ["Preorder", "PartialOrder", "TotalOrder"]

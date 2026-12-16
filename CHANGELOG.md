@@ -51,6 +51,12 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Changed
 
+- **pyproof documentation teaches bindings first.** The tutorial notebook, the README
+  example, the syntax notes of `holpy.pyproof` and the order structures in
+  `holpy/pyproof/orders.py` write steps as `name: statement = reason` and end proofs with
+  `return`. `assert P, by(...)` is unchanged and documented as the explicit form of a
+  step, for drawing attention to it. An error on a `return` step quotes the statement as
+  written in `show(...)`.
 - **pyproof moved to its own package**, `holpy.pyproof` (was `holpy.logic.pyproof`):
   it is a front end that compiles to proofs, not part of the logic. Its tests moved
   to `holpy/pyproof/tests/` and the examples to `holpy.pyproof.example`. Only imports

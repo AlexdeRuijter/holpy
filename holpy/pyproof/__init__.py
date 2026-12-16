@@ -14,17 +14,22 @@ Supported subset::
         given(A | B, ~A)          # hypotheses: leading statements, then one show
         show(B)                   # the conclusion
         if A:                     # hypothetical block: yields  A ⟶ <last claim>
-            assert B, by(L.negE_gen)
+            from_a: B = L.negE_gen    # a step: name, statement, reason
         if B:
-            assert B              # no ``by``: the claim is a fact in scope
-        assert B, by(L.disjE)     # a library lemma, premises found among the facts
+            from_b: B                 # no reason: the claim is a fact in scope
+        return L.disjE(from_a, from_b)  # the statement shown; other premises are searched
 
     @theorem(theory="nat")
     def mult_2(n: nat):
         show(2 * n == n + n)
         # chain: one reason per link, a link may rewrite with several lemmas in turn
-        assert 2 * n == (1 + 1) * n == n + n, by((L.bit0_def, L.nat_of_nat_def),
+        chain: 2 * n == (1 + 1) * n == n + n = by((L.bit0_def, L.nat_of_nat_def),
                                                   (L.distrib_r, L.mult_1_left))
+
+A step is a binding, ``name: statement = reason``. ``assert statement, by(reason)`` is the
+explicit form of the same step: it keeps working, and reads as "check this", which suits a
+step that deserves attention. The table lists the ``assert`` spelling of each reason; every
+one of them can stand after ``=`` in a binding.
 
 Supported syntax
 ================

@@ -187,7 +187,9 @@ class _Bindings:
         v = st.value
         if isinstance(v, ast.Name) and v.id in self.names and self.names[v.id].prop == goal:
             return self.names[v.id]
-        shown = ast.copy_location(ast.Name(id=str(goal), ctx=ast.Load()), st)
+        node = getattr(self, "show_node", None)  # errors quote show(...) as written
+        text = ast.unparse(node) if goal is self.theorem_goal and node is not None else str(goal)  # type: ignore[attr-defined]
+        shown = ast.copy_location(ast.Name(id=text, ctx=ast.Load()), st)
         before = dict(self.names)
         try:
             node = self.as_assert(st, shown, v, facts)

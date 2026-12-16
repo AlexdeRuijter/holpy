@@ -67,13 +67,18 @@ def resolution_left(A: bool, B: bool):
     given(A | B, ~A)
     show(B)
     if A:
-        assert B, by(L.negE_gen)
+        from_a: B = L.negE_gen       # a step: name, statement, reason
     if B:
-        assert B
-    assert B, by(L.disjE)
+        from_b: B                    # no reason: B is a fact in scope
+    return L.disjE(from_a, from_b)   # proves the statement after show
 
 print(resolution_left.check())   # |- A | B --> ~A --> B
 ```
+
+A step is written like a typed local variable, and the statement may be left out
+when a theorem applied to facts determines it (`lt = L.real_lt_le(ne)`). The
+explicit form `assert P, by(...)` means the same and keeps working; use it to
+draw attention to a step.
 
 `report(module)` lists each theorem of a module as proved, conditional,
 unproved or axiom, with every `sorry`, axiom, import from another prover and
