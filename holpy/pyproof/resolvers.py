@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import ast
+import re
 
 from holpy.kernel.proofterm import ProofTerm
 from holpy.kernel.report import ProofReport
@@ -16,7 +17,7 @@ import holpy.macros.semiring  # noqa: F401  (registers semiring_norm)
 from holpy.pyproof import eventually, taut
 from holpy.pyproof.rules import as_rule, beta, beta_pt
 from holpy.pyproof.compiler import _Compiler
-from holpy.pyproof.errors import PyProofError
+from holpy.pyproof.errors import PyProofError, cause
 from holpy.pyproof.registries import (AUTO_SOLVERS, SIMPS, register_auto_solver,
                                             register_resolver)
 
@@ -285,8 +286,9 @@ def _resolve_linarith(c: _Compiler, st: ast.Assert, claim: Term, cited: list[Pro
         pt = _linarith_split(macro, claim, used)  # case splits for what the macros cannot read
         pt.check(rpt=ProofReport())
     except Exception as err:
+        shown = "\n".join(f"    - {f.prop}" for f in used) or "    (none)"
         raise PyProofError(f"{c.loc(st)}: by(linarith) failed on `{ast.unparse(st.test)}`: "
-                           f"{type(err).__name__} {err}") from None
+                           f"{cause(err)}\n  facts given to linarith:\n{shown}") from None
     return pt
 
 
@@ -355,8 +357,12 @@ def _resolve_ring(c: _Compiler, st: ast.Assert, claim: Term, cited: list[ProofTe
         extra = ("\n  (for real, by(ring) proves identities of commutative-ring arithmetic with "
                  "numeral coefficients; the two sides must agree as polynomials)"
                  if _tname(claim) == "real" else "")
-        raise PyProofError(f"{c.loc(st)}: by(ring) failed on `{shown}`: "
-                           f"{type(err).__name__} {err}{extra}") from None
+        why = cause(err)
+        sides = re.search(r"no linear proof of (.*) = (.*)$", why)
+        if sides:  # the normal forms differ: show them
+            why = (f"the two sides are different polynomials\n    left:  {sides.group(1)}"
+                   f"\n    right: {sides.group(2)}")
+        raise PyProofError(f"{c.loc(st)}: by(ring) failed on `{shown}`: {why}{extra}") from None
     return pt
 
 
@@ -594,7 +600,7 @@ def _try_solvers(c: _Compiler, st: ast.Assert, claim: Term, cited: list[ProofTer
                 if pt.prop != claim:
                     continue
             except Exception as err:  # solvers signal failure in several ways
-                errors.append(f"{solver.name}: {type(err).__name__} {err}".rstrip())
+                errors.append(f"{solver.name}: {cause(err).splitlines()[0]}".rstrip())
                 continue
             if record:
                 c.auto_steps.append((st.lineno, solver.name))
