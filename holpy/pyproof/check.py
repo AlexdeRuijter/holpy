@@ -11,9 +11,10 @@ from __future__ import annotations
 import argparse
 import importlib
 import sys
+import warnings
 from typing import Any
 
-from holpy.pyproof.errors import PyProofError
+from holpy.pyproof.errors import PyProofError, PyProofWarning
 from holpy.pyproof.module import compile_module
 from holpy.pyproof.trust import describe
 
@@ -30,11 +31,16 @@ def check_module(module: Any, *, theory: str | None = None,
     every oracle step (``by(z3)``) of the module, which is otherwise listed in ``info``. An import
     step (``by(hol_light(...))``) in the module is a problem unless its source is allowed."""
     problems: list[str] = []
-    cm = compile_module(module, theory=theory)
+    with warnings.catch_warnings():  # listed below, with the item they belong to
+        warnings.simplefilter("ignore", PyProofWarning)
+        cm = compile_module(module, theory=theory)
     for it in cm.items:
         if it.error:
             problems.append(f"{it.name}: does not compile: {_full(it.error)}")
             continue
+        if info is not None:
+            info += [f"{it.name}: line {line}: warning: {msg}"
+                     for line, msg in getattr(it.result, "warnings", [])]
         for a in (it.full or {}).get("assumptions", []):
             line = f"{it.name}: assumes {a['name']} ({a['theory']}): {a['status']}" + (
                 "" if a["via"] == "direct" else f", through {a['via']}")

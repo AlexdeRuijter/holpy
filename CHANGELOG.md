@@ -65,7 +65,9 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   dumps and the parser's stray "When parsing" print are gone; `by(auto)` lists each
   solver's reason without exception class names; `by(linarith)` lists the facts it was
   given; `by(ring)` shows both normal forms when the sides differ. Kernel rejections keep
-  their exception names.
+  their exception names. A fact given to a lemma that does not use it (`by(L.lemma, h, g)`
+  with only `h` a premise) is accepted with a `PyProofWarning` at its line, listed in
+  `CompiledTheorem.warnings` and by `check`.
 - **pyproof moved to its own package**, `holpy.pyproof` (was `holpy.logic.pyproof`):
   it is a front end that compiles to proofs, not part of the logic. Its tests moved
   to `holpy/pyproof/tests/` and the examples to `holpy.pyproof.example`. Only imports

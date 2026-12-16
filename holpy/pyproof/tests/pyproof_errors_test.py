@@ -5,10 +5,11 @@ from __future__ import annotations
 import os
 import traceback
 import unittest
+import warnings
 from unittest import mock
 
 from holpy.logic import basic
-from holpy.pyproof import PyProofError, compile_source
+from holpy.pyproof import PyProofError, PyProofWarning, compile_source
 from holpy.pyproof.check import _full
 from holpy.pyproof.tests import pyproof_fixture_errors as fx
 from holpy.syntax.settings import settings
@@ -118,6 +119,27 @@ class ErrorsTest(unittest.TestCase):
         self.assertIn("the proof of f ends without showing its claim\n    claimed: x <= y\n"
                       "    shown:   x <= x", msg)
         self.assertNotIn("register_intro", msg)  # no introduction form concludes `x <= y`
+
+    def test_fact_a_lemma_does_not_use_is_a_warning(self) -> None:
+        head = "def f(x: real, y: real):\n    given(h=x < y, g=y < x)\n    show({goal})\n"
+        with warnings.catch_warnings(record=True) as caught:
+            warnings.simplefilter("always")
+            ct = compile_source(head.format(goal="x <= y")
+                                + "    return by(L.real_lt_imp_le, h, g)\n",
+                                filename="t.py", theory_name="real", namespace={})
+        self.assertEqual(ct.status, "proved")  # accepted: an unused fact is not harmful
+        msg = "real_lt_imp_le does not use this fact given to it, so it is ignored: y < x"
+        self.assertEqual(ct.warnings, [(4, msg)])
+        got = [w for w in caught if issubclass(w.category, PyProofWarning)]
+        self.assertEqual([(w.filename, w.lineno, str(w.message)) for w in got], [("t.py", 4, msg)])
+
+    def test_no_warning_when_every_fact_is_used(self) -> None:
+        head = "def f(x: real, y: real):\n    given(h=(x < y) & (y < x))\n    show({goal})\n"
+        with warnings.catch_warnings():
+            warnings.simplefilter("error", PyProofWarning)
+            ct = compile_source(head.format(goal="y < x") + "    return L.conjD2(h)\n",
+                                filename="t.py", theory_name="real", namespace={})
+        self.assertEqual(ct.warnings, [])
 
     # --- solvers -----------------------------------------------------------------------
 

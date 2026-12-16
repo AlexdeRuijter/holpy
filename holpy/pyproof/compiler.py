@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import ast
 import re
+import warnings
 import copy
 import difflib
 from typing import Any
@@ -18,7 +19,7 @@ from holpy.logic import logic, matcher
 from holpy.logic.conv import rewr_conv, top_conv, try_conv
 from holpy.pyproof.classes import closure_lemmas, find_method, mro, pattern
 from holpy.pyproof.discharge import DEPTH, _Discharge, _ground
-from holpy.pyproof.errors import Gap, PyProofError
+from holpy.pyproof.errors import Gap, PyProofError, PyProofWarning
 from holpy.pyproof.bindings import _Bindings
 from holpy.pyproof.imports import parse_import
 from holpy.pyproof.rules import as_rule, beta, beta_pt
@@ -66,6 +67,7 @@ class _Compiler(_Terms, _Discharge, _Rewriting, _Matching, _Bindings):
         self.given_names: dict[str, int] = {}  # given(h=...) name -> index in givens
         self.steps = 0
         self.gaps: list[Gap] = []
+        self.warnings: list[tuple[int, str]] = []  # (line, message): accepted, but likely a slip
         self.oracles: set[str] = set()
         self.scope_facts: list[ProofTerm] = []  # facts visible to the current step
         self.param_sorts: dict[str, tuple[Any, list[ast.expr]]] = {}  # arg -> (sort, shape)
@@ -401,6 +403,33 @@ class _Compiler(_Terms, _Discharge, _Rewriting, _Matching, _Bindings):
                                f"{', '.join(str(v) for v in pt.prop.get_svars())}; give "
                                "them as arguments")
         return pt
+
+    def warn(self, st: ast.AST, message: str) -> None:
+        """Record a warning on the line of ``st`` and issue it as a Python warning there:
+        the proof is accepted, but something in it is likely a slip."""
+        line = getattr(st, "lineno", 0)
+        self.warnings.append((line, message))
+        warnings.warn_explicit(message, PyProofWarning, self.filename, line)
+
+    def warn_unused(self, st: ast.AST, lemma: str, cited: list[ProofTerm],
+                    used: list[ProofTerm]) -> None:
+        """Warn when facts cited for ``lemma`` are not among the premises it was applied to
+        (``L.lemma(h, h2)`` where only ``h`` is a premise): they are ignored."""
+        props = [beta(p.prop) for p in used]
+        props += [c for p in list(props) if p.is_conj() for c in p.strip_conj()]
+        extra = []
+        for f in cited:
+            p = beta(f.prop)
+            parts = p.strip_conj() if p.is_conj() else [p]
+            if all(q in props for q in parts):
+                for q in parts:
+                    props.remove(q)
+            else:
+                extra.append(str(f.prop))
+        if extra:
+            self.warn(st, f"{lemma} does not use {'this fact' if len(extra) == 1 else 'these facts'}"
+                          f" given to it, so {'it is' if len(extra) == 1 else 'they are'} "
+                          f"ignored: {'; '.join(extra)}")
 
     def named_facts_note(self) -> str:
         names = [n for n in self.names if not n.startswith("_")]
@@ -1029,6 +1058,7 @@ class _Compiler(_Terms, _Discharge, _Rewriting, _Matching, _Bindings):
             raise PyProofError(f"{where}\n  tried {lemma}: {rule.pt.prop}\n  no fact in scope "
                                f"matches premise {fail['depth'] + 1} of {len(rule.pats)}: "
                                f"{fail['pat']}{self.search_note(fail)}\n  facts in scope:\n{scope}")
+        self.warn_unused(st, lemma, cited, found[0])
         pt = beta_pt(rule.apply(found[1], found[0]))
         if pt.prop != claim:
             raise PyProofError(f"{where}\n  {lemma} gives {pt.prop} instead")

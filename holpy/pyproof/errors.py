@@ -18,7 +18,13 @@ class PyProofError(Exception):
     """A step of a plain-Python proof failed; the message explains how."""
 
 
-PyProofError.__module__ = "holpy.pyproof"  # how a traceback names it: where users import it
+class PyProofWarning(UserWarning):
+    """A proof that is accepted but likely contains a slip (for example a fact given to a
+    lemma that does not use it)."""
+
+
+PyProofError.__module__ = "holpy.pyproof"
+PyProofWarning.__module__ = "holpy.pyproof"  # how a traceback names it: where users import it
 
 _LOCATION = re.compile(r"^\S+:\d+: ")
 _FAILED_ON = re.compile(r"^by\(\w+\) failed on `[^`]*`: ")
@@ -98,6 +104,8 @@ class CompiledTheorem:
     auto_steps: list[tuple[int, str]] = field(default_factory=list)  # (line, solver) of by(auto)
     oracle_steps: list[tuple[int, str]] = field(default_factory=list)  # (line, oracle)
     reproves: str = ""
+    #: (line, message) of each warning: accepted, but likely a slip (see PyProofWarning)
+    warnings: list[tuple[int, str]] = field(default_factory=list)
 
     @property
     def is_axiom(self) -> bool:

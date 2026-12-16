@@ -161,7 +161,7 @@ from holpy.pyproof.api import LazyTheorem, compile_function, compile_source, the
 from holpy.pyproof.classes import SORTS, Sort, SortInst, closure, sort_function
 from holpy.pyproof.definitions import LazyDefinition, definition
 from holpy.pyproof.discharge import SIDE_LEMMAS, register_side_condition
-from holpy.pyproof.errors import CompiledTheorem, Gap, PyProofError
+from holpy.pyproof.errors import CompiledTheorem, Gap, PyProofError, PyProofWarning
 from holpy.pyproof.module import (CompiledModule, Verdict, compare_sizes, compile_module,
                                         library_sizes, recheck_theory)
 from holpy.pyproof.imports import hol_light, register_import_source
@@ -189,7 +189,7 @@ real = hol_type("real")
 
 __all__ = [
     "DOMAINS", "RESOLVERS", "SIDE_LEMMAS", "SORTS", "TRANS", "CompiledTheorem", "Domain", "Fn", "Gap", "L",
-    "LazyTheorem", "Pred", "PyProofError", "Resolver", "Sort", "SortInst", "auto", "decreasing", "induct", "linarith", "mp_arith", "ring", "simp", "by",
+    "LazyTheorem", "Pred", "PyProofError", "PyProofWarning", "Resolver", "Sort", "SortInst", "auto", "decreasing", "induct", "linarith", "mp_arith", "ring", "simp", "by",
     "choose", "eventually", "limit", "register_eventually", "register_limit", "register_sup", "register_inf", "closure", "sort_function", "register_aggregate", "register_unary", "register_unit", "compile_function", "compile_source", "equal_up_to_tyvars", "given", "implies", "inv",
     "lemmas", "register_domain", "register_resolver", "register_side_condition", "register_transitivity",
     "rename_tyvars", "report", "definition", "LazyDefinition", "compile_module",
