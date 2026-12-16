@@ -11,6 +11,7 @@ from holpy.syntax.printer import print_term, print_type
 from holpy.syntax import parser
 from holpy.syntax.settings import global_setting
 from holpy.logic import context
+from holpy.logic import logic  # noqa: F401  (registers apply_theorem_for, parsed below)
 
 
 def printer_print(s):
@@ -79,6 +80,7 @@ class ParserTest(unittest.TestCase):
         self.assertEqual(type(a.name), str)
 
     def testParseConstructor(self):
+        basic.load_theory('logic_base')
         T = Type("'a => 'b")
         self.assertEqual(T, TFun(TVar('a'), TVar('b')))
 
@@ -494,6 +496,9 @@ class ParserTest(unittest.TestCase):
             self.assertEqual(parser.parse_proof_rule(s), res)
 
     def testParseProofRuleMissingTh(self):
+        # Set the context here: under pytest-xdist this test can run without
+        # the previous test of the class, which used to leave it behind.
+        context.set_context('logic_base', vars={'A': 'bool', 'B': 'bool'})
         # Missing th key must mean same as th == ""
         res_empty = parser.parse_proof_rule({'id': "0", 'rule': "theorem", 'args': "conjD1", 'prevs': [], 'th': ""})
         res_missing = parser.parse_proof_rule({'id': "0", 'rule': "theorem", 'args': "conjD1", 'prevs': []})

@@ -39,6 +39,11 @@ zs = Var("zs", TConst("list", Ta))
 mk_if = logic.mk_if
 
 class PrinterTest(unittest.TestCase):
+    def setUp(self):
+        # Reload per test: the theory is process-wide and other test
+        # modules load theirs after this one is imported.
+        basic.load_theory('list')
+
     def testPrintLogical(self):
         test_data = [
             # Variables

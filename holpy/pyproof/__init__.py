@@ -58,8 +58,12 @@ Supported syntax
                                 inside and gives ``∀x. x < n ⟶ (last claim)``
 ``assert P, by(auto)``          the non-oracle solvers in turn: ``simp``, propositional
                                 ``auto.solve`` with the facts in scope, ``ring``,
-                                ``linarith``, beta, structure instances; the step that
+                                ``linarith``, beta, ``taut`` (complete propositional
+                                reasoning over the facts: iff, negation, case splits,
+                                ground equations), structure instances; the step that
                                 closed the claim is recorded as auto-generated
+``by(auto, L.a, L.b)``          ``by(auto)`` with instances of the lemmas as extra facts,
+                                found by matching their atoms against the claim and facts
 ``assert P, by(linarith, h)``   linear arithmetic on ``nat`` and ``real`` from the cited
                                 facts (``real_linarith``/``nat_linarith``, no oracle), with
                                 case splits for ``max``, ``min``, ``abs`` and nat subtraction

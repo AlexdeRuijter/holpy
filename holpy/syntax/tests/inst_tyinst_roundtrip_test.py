@@ -8,6 +8,11 @@ from holpy.syntax.settings import global_setting
 basic.load_theory('logic')
 
 class InstTyinstRoundtripTest(unittest.TestCase):
+    def setUp(self):
+        # Reload per test: the theory is process-wide and other test
+        # modules load theirs after this one is imported.
+        basic.load_theory('logic')
+
     def test_roundtrip_term_only(self):
         from holpy.kernel.term import Const
         inst = Inst({'x': Const('true', BoolType)})

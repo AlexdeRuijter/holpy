@@ -1262,96 +1262,110 @@
             "num_gaps": 0,
             "proof": [
                 {
-                    "args": "P x",
+                    "args": "implies",
                     "id": "0",
                     "prevs": [],
-                    "rule": "assume",
-                    "th": "P x ⊢ P x"
+                    "rule": "reflexive",
+                    "th": "⊢ implies = implies"
                 },
                 {
-                    "args": "some_AX",
+                    "args": "(λx1. P x1) x",
                     "id": "1",
-                    "prevs": [
-                        "0"
-                    ],
-                    "rule": "apply_theorem",
-                    "th": "P x ⊢ P (Some P)"
-                },
-                {
-                    "args": "eq_refl, {x: SOME x1. P x1}",
-                    "id": "2",
                     "prevs": [],
-                    "rule": "apply_theorem_for",
-                    "th": "⊢ (SOME x1. P x1) = (SOME x1. P x1)"
+                    "rule": "beta_conv",
+                    "th": "⊢ (λx1. P x1) x ⟷ P x"
                 },
                 {
-                    "args": "eq_sym_eq, (Some P) = (SOME x1. P x1)",
-                    "id": "3",
+                    "args": "",
+                    "id": "2",
                     "prevs": [
-                        "2"
+                        "0",
+                        "1"
                     ],
-                    "rule": "rewrite_goal",
-                    "th": "P x ⊢ (Some P) = (SOME x1. P x1)"
+                    "rule": "combination",
+                    "th": "⊢ (implies ((λx1. P x1) x)) = (implies (P x))"
+                },
+                {
+                    "args": "(λx1. P x1) (SOME x1. P x1)",
+                    "id": "3",
+                    "prevs": [],
+                    "rule": "beta_conv",
+                    "th": "⊢ (λx1. P x1) (SOME x1. P x1) ⟷ P (SOME x1. P x1)"
                 },
                 {
                     "args": "",
                     "id": "4",
                     "prevs": [
-                        "3",
-                        "1"
+                        "2",
+                        "3"
                     ],
-                    "rule": "rewrite_fact_with_prev",
-                    "th": "P x ⊢ P (SOME x1. P x1)"
+                    "rule": "combination",
+                    "th": "⊢ ((λx1. P x1) x ⟶ (λx1. P x1) (SOME x1. P x1)) ⟷ (P x ⟶ P (SOME x1. P x1))"
                 },
                 {
                     "args": "",
                     "id": "5",
                     "prevs": [
-                        "0",
                         "4"
                     ],
-                    "rule": "intros",
+                    "rule": "symmetric",
+                    "th": "⊢ (P x ⟶ P (SOME x1. P x1)) ⟷ ((λx1. P x1) x ⟶ (λx1. P x1) (SOME x1. P x1))"
+                },
+                {
+                    "args": "some_AX, {'a: 'a, P: λx1. P x1, x: x}",
+                    "id": "6",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ P x ⟶ P (SOME x1. P x1)"
+                },
+                {
+                    "args": "",
+                    "id": "7",
+                    "prevs": [
+                        "5",
+                        "6"
+                    ],
+                    "rule": "equal_elim",
+                    "th": "⊢ (λx1. P x1) x ⟶ (λx1. P x1) (SOME x1. P x1)"
+                },
+                {
+                    "args": "",
+                    "id": "8",
+                    "prevs": [
+                        "4",
+                        "7"
+                    ],
+                    "rule": "equal_elim",
+                    "th": "⊢ P x ⟶ P (SOME x1. P x1)"
+                },
+                {
+                    "args": "P x",
+                    "id": "9",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "P x ⊢ P x"
+                },
+                {
+                    "args": "",
+                    "id": "10",
+                    "prevs": [
+                        "8",
+                        "9"
+                    ],
+                    "rule": "implies_elim",
+                    "th": "P x ⊢ P (SOME x1. P x1)"
+                },
+                {
+                    "args": "P x",
+                    "id": "11",
+                    "prevs": [
+                        "10"
+                    ],
+                    "rule": "implies_intr",
                     "th": "⊢ P x ⟶ P (SOME x1. P x1)"
                 }
             ],
             "prop": "P x ⟶ P (SOME x1. P x1)",
-            "steps": [
-                {
-                    "fact_ids": [
-                        "0"
-                    ],
-                    "goal_id": "1",
-                    "method_name": "apply_forward_step",
-                    "theorem": "some_AX"
-                },
-                {
-                    "fact_ids": [
-                        "1"
-                    ],
-                    "goal": "(Some P) = (SOME x1. P x1)",
-                    "goal_id": "2",
-                    "method_name": "cut"
-                },
-                {
-                    "goal_id": "2",
-                    "method_name": "rewrite_goal",
-                    "sym": "false",
-                    "theorem": "eq_sym_eq"
-                },
-                {
-                    "goal_id": "2",
-                    "method_name": "apply_backward_step",
-                    "theorem": "eq_refl"
-                },
-                {
-                    "fact_ids": [
-                        "3",
-                        "1"
-                    ],
-                    "goal_id": "4",
-                    "method_name": "rewrite_fact_with_prev"
-                }
-            ],
             "ty": "thm",
             "vars": {
                 "P": "'a ⇒ bool",
@@ -1842,144 +1856,133 @@
                     "th": "P a ⊢ P a"
                 },
                 {
-                    "args": "∀x. P x ⟶ x = a",
+                    "args": "someI, {'a: 'a, P: P, x: a}",
                     "id": "1",
+                    "prevs": [
+                        "0"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "P a ⊢ P (SOME x1. P x1)"
+                },
+                {
+                    "args": "∀x. P x ⟶ x = a",
+                    "id": "2",
                     "prevs": [],
                     "rule": "assume",
                     "th": "∀x. P x ⟶ x = a ⊢ ∀x. P x ⟶ x = a"
                 },
                 {
-                    "args": "some_AX",
-                    "id": "2",
-                    "prevs": [
-                        "0"
-                    ],
-                    "rule": "apply_theorem",
-                    "th": "P a ⊢ P (Some P)"
-                },
-                {
-                    "args": "eq_refl, {x: P (SOME x. P x)}",
+                    "args": "(x::'a)",
                     "id": "3",
-                    "prevs": [],
-                    "rule": "apply_theorem_for",
-                    "th": "⊢ P (SOME x. P x) ⟷ P (SOME x. P x)"
+                    "prevs": [
+                        "2"
+                    ],
+                    "rule": "forall_elim",
+                    "th": "∀x. P x ⟶ x = a ⊢ P x ⟶ x = a"
                 },
                 {
-                    "args": "eq_sym_eq, P (Some P) ⟷ P (SOME x. P x)",
+                    "args": "P x",
                     "id": "4",
-                    "prevs": [
-                        "3"
-                    ],
-                    "rule": "rewrite_goal",
-                    "th": "P a, ∀x. P x ⟶ x = a ⊢ P (Some P) ⟷ P (SOME x. P x)"
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "P x ⊢ P x"
                 },
                 {
                     "args": "",
                     "id": "5",
                     "prevs": [
-                        "4",
+                        "3",
+                        "4"
+                    ],
+                    "rule": "implies_elim",
+                    "th": "∀x. P x ⟶ x = a, P x ⊢ x = a"
+                },
+                {
+                    "args": "SOME x. P x",
+                    "id": "6",
+                    "prevs": [
                         "2"
                     ],
-                    "rule": "rewrite_fact_with_prev",
-                    "th": "P a, ∀x. P x ⟶ x = a ⊢ P (SOME x. P x)"
+                    "rule": "forall_elim",
+                    "th": "∀x. P x ⟶ x = a ⊢ P (SOME x. P x) ⟶ (SOME x. P x) = a"
                 },
                 {
                     "args": "",
-                    "id": "6",
-                    "prevs": [
-                        "1",
-                        "5"
-                    ],
-                    "rule": "apply_fact",
-                    "th": "P a, ∀x. P x ⟶ x = a ⊢ (SOME x. P x) = a"
-                },
-                {
-                    "args": "∀x. P x ⟶ x = (SOME x1. P x1)",
                     "id": "7",
                     "prevs": [
                         "6",
                         "1"
                     ],
-                    "rule": "rewrite_goal_with_prev",
-                    "th": "P a, ∀x. P x ⟶ x = a ⊢ ∀x. P x ⟶ x = (SOME x1. P x1)"
+                    "rule": "implies_elim",
+                    "th": "∀x. P x ⟶ x = a, P a ⊢ (SOME x. P x) = a"
                 },
                 {
-                    "args": "the_equality",
+                    "args": "",
                     "id": "8",
                     "prevs": [
-                        "5",
                         "7"
                     ],
-                    "rule": "apply_theorem",
-                    "th": "P a, ∀x. P x ⟶ x = a ⊢ (THE x. P x) = (SOME x. P x)"
+                    "rule": "symmetric",
+                    "th": "∀x. P x ⟶ x = a, P a ⊢ a = (SOME x. P x)"
                 },
                 {
                     "args": "",
                     "id": "9",
                     "prevs": [
-                        "0",
-                        "1",
+                        "5",
                         "8"
                     ],
-                    "rule": "intros",
+                    "rule": "transitive",
+                    "th": "∀x. P x ⟶ x = a, P x, P a ⊢ x = (SOME x1. P x1)"
+                },
+                {
+                    "args": "P x",
+                    "id": "10",
+                    "prevs": [
+                        "9"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "∀x. P x ⟶ x = a, P a ⊢ P x ⟶ x = (SOME x1. P x1)"
+                },
+                {
+                    "args": "(x::'a)",
+                    "id": "11",
+                    "prevs": [
+                        "10"
+                    ],
+                    "rule": "forall_intr",
+                    "th": "∀x. P x ⟶ x = a, P a ⊢ ∀x. P x ⟶ x = (SOME x1. P x1)"
+                },
+                {
+                    "args": "the_equality",
+                    "id": "12",
+                    "prevs": [
+                        "1",
+                        "11"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "P a, ∀x. P x ⟶ x = a ⊢ (THE x. P x) = (SOME x. P x)"
+                },
+                {
+                    "args": "∀x. P x ⟶ x = a",
+                    "id": "13",
+                    "prevs": [
+                        "12"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "P a ⊢ (∀x. P x ⟶ x = a) ⟶ (THE x. P x) = (SOME x. P x)"
+                },
+                {
+                    "args": "P a",
+                    "id": "14",
+                    "prevs": [
+                        "13"
+                    ],
+                    "rule": "implies_intr",
                     "th": "⊢ P a ⟶ (∀x. P x ⟶ x = a) ⟶ (THE x. P x) = (SOME x. P x)"
                 }
             ],
             "prop": "P a ⟶ (∀x. P x ⟶ x = a) ⟶ (THE x. P x) = (SOME x. P x)",
-            "steps": [
-                {
-                    "goal_id": "2",
-                    "method_name": "apply_backward_step",
-                    "theorem": "the_equality"
-                },
-                {
-                    "fact_ids": [
-                        "0"
-                    ],
-                    "goal_id": "2",
-                    "method_name": "apply_forward_step",
-                    "theorem": "some_AX"
-                },
-                {
-                    "goal": "P (Some P) = P (SOME x. P x)",
-                    "goal_id": "3",
-                    "method_name": "cut"
-                },
-                {
-                    "goal_id": "3",
-                    "method_name": "rewrite_goal",
-                    "sym": "false",
-                    "theorem": "eq_sym_eq"
-                },
-                {
-                    "goal_id": "3",
-                    "method_name": "apply_backward_step",
-                    "theorem": "eq_refl"
-                },
-                {
-                    "fact_ids": [
-                        "4",
-                        "2"
-                    ],
-                    "goal_id": "5",
-                    "method_name": "rewrite_fact_with_prev"
-                },
-                {
-                    "fact_ids": [
-                        "1",
-                        "5"
-                    ],
-                    "goal_id": "6",
-                    "method_name": "apply_fact"
-                },
-                {
-                    "fact_ids": [
-                        "6"
-                    ],
-                    "goal_id": "7",
-                    "method_name": "rewrite_goal_with_prev"
-                }
-            ],
             "ty": "thm",
             "vars": {
                 "P": "'a ⇒ bool",

@@ -12,6 +12,11 @@ basic.load_theory('hoare')
 
 
 class HoareParserTest(unittest.TestCase):
+    def setUp(self):
+        # Reload per test: the theory is process-wide and other test
+        # modules load theirs after this one is imported.
+        basic.load_theory('hoare')
+
     def testHoareParser(self):
         test_data = [
             ("while (a != 5) { b := b + 7; a := a + 1 }",

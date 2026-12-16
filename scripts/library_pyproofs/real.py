@@ -10,7 +10,7 @@ from holpy.pyproof import L, by, given, show, theorem
 
 
 @theorem(theory="real")
-def real_lt_neq_pp(x: real, y: real):
+def real_lt_neq(x: real, y: real):
     given(h=x < y)
     show(~(x == y))
     assert ~(y <= x), by(L.real_less_def, h)
@@ -21,7 +21,7 @@ def real_lt_neq_pp(x: real, y: real):
 
 
 @theorem(theory="real")
-def real_le_lmul_pp(x: real, y: real, z: real):
+def real_le_lmul(x: real, y: real, z: real):
     given(hx=0 <= x, h=y <= z)
     show(x * y <= x * z)
     assert 0 == -y + y <= -y + z, by(L.real_add_linv, L.real_le_ladd_imp)

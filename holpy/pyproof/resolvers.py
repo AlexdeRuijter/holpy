@@ -13,7 +13,7 @@ from holpy.logic import auto, logic, matcher
 from holpy.logic.conv import beta_norm_conv
 import holpy.macros.linarith  # noqa: F401  (registers nat_linarith, real_linarith)
 import holpy.macros.semiring  # noqa: F401  (registers semiring_norm)
-from holpy.pyproof import eventually
+from holpy.pyproof import eventually, taut
 from holpy.pyproof.rules import as_rule, beta, beta_pt
 from holpy.pyproof.compiler import _Compiler
 from holpy.pyproof.errors import PyProofError
@@ -534,6 +534,28 @@ def _eventually_run(c: _Compiler, st: ast.Assert, claim: Term, cited: list[Proof
 
 register_auto_solver("eventually", lambda c, claim, facts: eventually.is_ev(claim),
                      _eventually_run)
+def _taut_applies(c: _Compiler, claim: Term, facts: list[ProofTerm]) -> bool:
+    def prop(t: Term) -> bool:
+        return t.is_not() or t.is_conj() or t.is_disj() or t.is_implies() or _is_iff_term(t)
+    return prop(claim) or any(prop(f.prop) for f in facts)
+
+
+def _is_iff_term(t: Term) -> bool:
+    return t.is_equals() and t.arg1.get_type() == BoolType
+
+
+def _taut_run(c: _Compiler, st: ast.Assert, claim: Term, cited: list[ProofTerm],
+              facts: list[ProofTerm]) -> ProofTerm:
+    """Propositional reasoning over the facts (:mod:`holpy.pyproof.taut`): iff, negation,
+    case splits on disjunctions, implications and iffs, with ground equations substituted
+    into literals."""
+    try:
+        return taut.prove(claim, list(cited or facts))
+    except taut.TautFail as err:
+        raise PyProofError(f"no propositional proof ({err})") from None
+
+
+register_auto_solver("taut", _taut_applies, _taut_run)
 register_auto_solver("instance", lambda c, claim, facts: any(
     f.prop.is_forall() or f.prop.is_implies() or f.prop.is_conj() or _is_iff(f)
     for f in facts), _instance_run)

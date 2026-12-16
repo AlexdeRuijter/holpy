@@ -24,6 +24,14 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   certificates record that session as their `context`. `exp`, `sin`, `cos` and the other
   transcendental functions stay unmapped: HolPy defines them by power series, which no
   HOL Light theorem states in that form.
+- **Propositional solver `taut` in `by(auto)`, and `by(auto, L.a, L.b)`**
+  (`holpy.pyproof.taut`). A classical tableau over the facts in scope: iff, negation,
+  case splits on disjunctions, implications and iffs, and ground equations substituted
+  into literals, bounded at 256 branches. It builds kernel proofs from `logic_base` rules,
+  so it is not trusted. `by(auto, L.a, L.b)` adds instances of the lemmas, found by
+  matching their atoms against the claim and the facts (bounded), and names them in
+  `uses`. `¬(A ⟶ B) ⟷ A ∧ ¬B` and `x ≤ y ⟷ x < y ∨ x = y` (with `L.real_lt_le`,
+  `L.real_le_refl`) are now one line each.
 - **`by(z3, facts...)` in pyproof** (`holpy.pyproof.z3_resolver`). Before, naming
   `by(z3)` always raised "not implemented". The step asks Z3 (10 s limit) and stores one
   `z3` line. It is an oracle: never used by `by(auto)`, listed in
