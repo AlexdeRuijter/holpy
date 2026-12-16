@@ -559,7 +559,7 @@
             ],
             "prop": "x < y ⟶ ¬(x = y)",
             "source": {
-                "function": "real_lt_neq_pp",
+                "function": "real_lt_neq",
                 "line": 13,
                 "module": "scripts.library_pyproofs.real"
             },
@@ -12603,7 +12603,7 @@
             ],
             "prop": "0 ≤ x ⟶ y ≤ z ⟶ x * y ≤ x * z",
             "source": {
-                "function": "real_le_lmul_pp",
+                "function": "real_le_lmul",
                 "line": 24,
                 "module": "scripts.library_pyproofs.real"
             },
