@@ -23,45 +23,12 @@ b = TypeVar("b")
 
 def not_imp(A: bool, B: bool):
     show((~implies(A, B)) == (A & ~B))
-    if ~implies(A, B):
-        if ~A:
-            if A:
-                assert B, by(L.negE_gen)
-            assert False, by(L.negE)
-            assert A, by(L.falseE)
-        assert A, by(L.contradiction)
-        if B:
-            if A:
-                assert B
-            assert False, by(L.negE)
-        assert ~B, by(L.negI)
-        assert A & ~B, by(L.conjI)
-    if A & ~B:
-        assert A, by(L.conjD1)
-        assert ~B, by(L.conjD2)
-        if implies(A, B):
-            assert B, by(auto)
-            assert False, by(L.negE)
-        assert ~implies(A, B), by(L.negI)
-    assert (~implies(A, B)) == (A & ~B), by(L.iffI)
+    assert (~implies(A, B)) == (A & ~B), by(auto)
 
 
 def imply_neg(P: bool, Q: bool):
     show(implies(P, Q) == implies(~Q, ~P))
-    if implies(P, Q):
-        if ~Q:
-            if P:
-                assert Q, by(auto)
-                assert False, by(L.negE)
-            assert ~P, by(L.negI)
-    if implies(~Q, ~P):
-        if P:
-            if ~Q:
-                assert ~P, by(auto)
-                assert False, by(L.negE)
-                assert Q, by(L.falseE)
-            assert Q, by(L.contradiction)
-    assert implies(P, Q) == implies(~Q, ~P), by(L.iffI)
+    assert implies(P, Q) == implies(~Q, ~P), by(auto)
 
 
 # --- nat ----------------------------------------------------------------------
@@ -135,64 +102,42 @@ def bit0_neq(m: nat, n: nat):
 
 def bit1_neq(m: nat, n: nat):
     show(implies(~(m == n), ~(bit1(m) == bit1(n))))
-    if ~(m == n):
-        assert ~(bit0(m) == bit0(n)), by(L.bit0_neq)
-        if bit1(m) == bit1(n):
-            assert bit0(m) + 1 == m + m + 1 == bit1(m) == bit1(n) == n + n + 1 == bit0(n) + 1, by(L.bit0_def, L.bit1_def, bit1(m) == bit1(n), L.bit1_def, L.bit0_def)
-            assert bit0(m) == bit0(n), by(L.add_cancel_right)
-            assert False, by(L.negE)
-        assert ~(bit1(m) == bit1(n)), by(L.negI)
+    if bit1(m) == bit1(n):
+        assert bit0(m) + 1 == m + m + 1 == bit1(m) == bit1(n) == n + n + 1 == bit0(n) + 1, by(L.bit0_def, L.bit1_def, bit1(m) == bit1(n), L.bit1_def, L.bit0_def)
+        assert bit0(m) == bit0(n), by(L.add_cancel_right)
+    assert implies(~(m == n), ~(bit1(m) == bit1(n))), by(auto, L.bit0_neq)
 
 
 def bit0_neq_one(m: nat):
     show(~(bit0(m) == 1))
-    assert ~(bit0(m) == bit1(0)), by(L.bit0_bit1_neq)
     assert bit1(0) == 0 + 0 + 1 == 0 + 1 == 1, by(L.bit1_def, L.nat_plus_def_1, L.nat_plus_def_1, name="b10")
-    if bit0(m) == 1:
-        assert bit0(m) == 1 == bit1(0), by(bit0(m) == 1, b10)
-        assert False, by(L.negE)
-    assert ~(bit0(m) == 1), by(L.negI)
+    assert ~(bit0(m) == 1), by(auto, L.bit0_bit1_neq)
 
 
 def bit1_neq_one(m: nat):
     show(implies(~(m == 0), ~(bit1(m) == 1)))
-    if ~(m == 0):
-        if bit1(m) == 1:
-            assert m + m + 1 == bit1(m) == 1 == 0 + 1, by(L.bit1_def, bit1(m) == 1, L.nat_plus_def_1)
-            assert m + m == 0, by(L.add_cancel_right)
-            assert (m == 0) & (m == 0), by(L.add_is_zero)
-            assert m == 0, by(L.conjD1)
-            assert False, by(L.negE)
-        assert ~(bit1(m) == 1), by(L.negI)
+    if bit1(m) == 1:
+        assert m + m + 1 == bit1(m) == 1 == 0 + 1, by(L.bit1_def, bit1(m) == 1, L.nat_plus_def_1)
+        assert m + m == 0, by(L.add_cancel_right)
+    assert implies(~(m == 0), ~(bit1(m) == 1)), by(auto, L.add_is_zero)
 
 
 def less_lesseq(m: nat, n: nat):
     show((m < n) == ((m <= n) & ~(m == n)))
     if m < n:
-        assert m <= n, by(L.lt_imp_le)
         assert any(n == m + Suc(d) for d in nat), by(L.less_exist, name="hx")
         k = choose(hx)
         if m == n:
-            assert m == n == m + Suc(k), by(m == n, n == m + Suc(k), name="hf")
-            assert (m + Suc(k) == m) == (m == m + Suc(k)), by(L.eq_sym_eq)
-            assert m + Suc(k) == m, by(auto)
-            assert (m + Suc(k) == m) == (Suc(k) == 0), by(L.eq_add_lcancel_0)
-            assert Suc(k) == 0, by(auto)
-            assert (Suc(k) == 0) == (0 == Suc(k)), by(L.eq_sym_eq)
-            assert ~(0 == Suc(k)), by(L.nat_zero_Suc_neq)
-            assert 0 == Suc(k), by(auto)
-            assert False, by(L.negE)
-        assert ~(m == n), by(L.negI)
-        assert (m <= n) & ~(m == n), by(L.conjI)
+            assert m + Suc(k) == n == m, by(n == m + Suc(k), m == n)
+            assert False, by(auto, L.eq_add_lcancel_0, L.nat_zero_Suc_neq)
+        assert (m <= n) & ~(m == n), by(auto, L.lt_imp_le)
     if (m <= n) & ~(m == n):
-        assert m <= n, by(L.conjD1)
-        assert ~(m == n), by(L.conjD2)
+        assert m <= n, by(auto)
         assert any(n == m + p for p in nat), by(L.less_eq_exist, name="hp")
         q = choose(hp)
         if q == 0:
             assert m == m + 0 == m + q == n, by(L.add_0_right, q == 0, n == m + q)
-            assert False, by(L.negE)
-            assert m < n, by(L.falseE)
+            assert m < n, by(auto)
         else:
             assert 0 < q, by(L.le_1_1)
             assert any(q == 0 + Suc(d) for d in nat), by(L.less_exist, name="hq")
@@ -200,7 +145,7 @@ def less_lesseq(m: nat, n: nat):
             assert n == m + q == m + (0 + Suc(j)) == m + Suc(j), by(n == m + q, q == 0 + Suc(j), auto)
             assert any(n == m + Suc(d) for d in nat), by(witness=j)
             assert m < n, by(L.less_exist)
-    assert (m < n) == ((m <= n) & ~(m == n)), by(L.iffI)
+    assert (m < n) == ((m <= n) & ~(m == n)), by(auto)
 
 
 def le_antisym(m: nat, n: nat):
@@ -294,37 +239,12 @@ def le_antisym(m: nat, n: nat):
 
 def lt_antisym(m: nat, n: nat):
     show(~((m < n) & (n < m)))
-    if (m < n) & (n < m):
-        assert m < n, by(L.conjD1)
-        assert n < m, by(L.conjD2)
-        assert m <= n, by(L.lt_imp_le)
-        assert n <= m, by(L.lt_imp_le)
-        assert (m <= n) & (n <= m), by(L.conjI)
-        assert ((m <= n) & (n <= m)) == (m == n), by(L.le_antisym, name="ha")
-        assert m == n, by(L.eq_implies1)
-        assert (m < n) == ((m <= n) & ~(m == n)), by(L.less_lesseq, name="hl")
-        assert (m <= n) & ~(m == n), by(L.eq_implies1)
-        assert ~(m == n), by(L.conjD2)
-        assert False, by(L.negE)
-    assert ~((m < n) & (n < m)), by(L.negI)
+    assert ~((m < n) & (n < m)), by(auto, L.lt_imp_le, L.le_antisym, L.less_lesseq)
 
 
 def let_antisym(m: nat, n: nat):
     show(~((m <= n) & (n < m)))
-    if (m <= n) & (n < m):
-        assert m <= n, by(L.conjD1)
-        assert n < m, by(L.conjD2)
-        assert n <= m, by(L.lt_imp_le)
-        assert (m <= n) & (n <= m), by(L.conjI)
-        assert ((m <= n) & (n <= m)) == (m == n), by(L.le_antisym, name="ha")
-        assert m == n, by(L.eq_implies1)
-        assert (m == n) == (n == m), by(L.eq_sym_eq, name="sy")
-        assert n == m, by(L.eq_implies1)
-        assert (n < m) == ((n <= m) & ~(n == m)), by(L.less_lesseq, name="hl")
-        assert (n <= m) & ~(n == m), by(L.eq_implies1)
-        assert ~(n == m), by(L.conjD2)
-        assert False, by(L.negE)
-    assert ~((m <= n) & (n < m)), by(L.negI)
+    assert ~((m <= n) & (n < m)), by(auto, L.lt_imp_le, L.le_antisym, L.less_lesseq)
 
 
 def nat_minus_suc(x: nat, y: nat):
@@ -362,21 +282,7 @@ def sub_eq_0(x: nat, y: nat):
 
 def real_le_lt(x: real, y: real):
     show((x <= y) == ((x < y) | (x == y)))
-    if x <= y:
-        if x == y:
-            assert (x < y) | (x == y), by(L.disjI2)
-        else:
-            assert (x <= y) & ~(x == y), by(L.conjI)
-            assert x < y, by(L.real_lt_le)
-            assert (x < y) | (x == y), by(L.disjI1)
-    if (x < y) | (x == y):
-        if x < y:
-            assert (x <= y) & ~(x == y), by(L.real_lt_le)
-            assert x <= y, by(L.conjD1)
-        if x == y:
-            assert x == y <= y, by(x == y, L.real_le_refl)
-        assert x <= y, by(L.disjE)
-    assert (x <= y) == ((x < y) | (x == y)), by(L.iffI)
+    assert (x <= y) == ((x < y) | (x == y)), by(auto, L.real_lt_le, L.real_le_refl)
 
 
 def real_inv_neg(x: real):

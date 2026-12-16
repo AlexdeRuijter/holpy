@@ -766,6 +766,27 @@ class _Compiler(_Terms, _Discharge, _Rewriting, _Matching):
             raise PyProofError(f"{self.loc(st)}: a chain needs by(reason, ...)")
         return [list(a.elts) if isinstance(a, ast.Tuple) else [a] for a in msg.args]
 
+    def auto_with_lemmas(self, st: ast.Assert, claim: Term, cited: list[ProofTerm],
+                         facts: list[ProofTerm], lemmas: list[ast.expr], where: str) -> ProofTerm:
+        """``by(auto, L.a, L.b)``: ``by(auto)`` with instances of the lemmas added as facts.
+        The instances are found by matching the lemmas' atoms against those of the claim and
+        the facts (:func:`holpy.pyproof.taut.instances`, bounded)."""
+        from holpy.pyproof import taut
+
+        extra: list[ProofTerm] = []
+        for e in lemmas:
+            name = self.lemma(st, e, where)
+            got = taut.instances(self.theorem_pt(name), claim, cited or facts)
+            if not got:
+                raise PyProofError(f"{where}\n  by(auto, ...): no instance of {name} fits the "
+                                   f"claim or the facts\n  {name}: {self.theorem_pt(name).prop}")
+            self.uses.append(f"{claim}: {name} as " + "; ".join(str(g.prop) for g in got))
+            extra.extend(got)
+        pt = RESOLVERS["auto"].fn(self, st, claim, cited + extra if cited else [], facts + extra)
+        if pt.prop != claim:
+            raise PyProofError(f"{where}\n  auto proved {pt.prop} instead")
+        return pt
+
     def justify(self, st: ast.Assert, claim: Term, facts: list[ProofTerm],
                 args: list[ast.expr] | None = None) -> ProofTerm:
         """Prove ``claim`` from ``by(...)`` of ``st``, or from ``args`` (one chain link)."""
@@ -831,6 +852,8 @@ class _Compiler(_Terms, _Discharge, _Rewriting, _Matching):
         if n_eq:
             rest = lemma_args[n_eq:] + [a for a in by_args if a not in lemma_args]
             return self.close_rewritten(st, claim, facts, lemma_args[:n_eq], rest, where)
+        if len(lemma_args) > 1 and self.lemma_name(lemma_args[0]) == "auto":
+            return self.auto_with_lemmas(st, claim, cited, facts, lemma_args[1:], where)
         if len(lemma_args) > 1:
             raise PyProofError(f"{self.loc(st)}: by(...) takes at most one lemma besides facts")
         if not lemma_args:  # only facts: the claim is one of them, or an instance of a ∀ fact
