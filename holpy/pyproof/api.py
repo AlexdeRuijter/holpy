@@ -133,6 +133,71 @@ def compile_function(fn: Callable[..., Any], *, keep_going: bool = False,
                           namespace=fn.__globals__)
 
 
+def stored_place(fn: Callable[..., Any], base: str | None) -> tuple[str, Any] | None:
+    """Where theory ``base`` (with its imports) stores the theorem that ``fn`` re-proves:
+    the file and the item, or ``None``.
+
+    ``fn`` re-proves a stored theorem when it has its name and states the same
+    proposition. Such a proof is compiled in place: in that file cut off just before the
+    item, so neither it nor its automation can use a theorem stored at or after it (see
+    :func:`compile_in_place`). The statement is read in the current theory (``base`` with
+    everything in it), the proof is not compiled here.
+    """
+    if base is None:
+        return None
+    from holpy.kernel.extension import Extension
+    from holpy.logic import basic
+    try:
+        found = basic.query_item_index("master", base, Extension.THEOREM, fn.__name__)
+    except Exception:  # base is not a library theory file
+        return None
+    if found is None:
+        return None
+    filename, index = found
+    item = basic.theory_cache["master"][filename]["content"][index]
+    stored = next((e.th.prop for e in item.get_extension()
+                   if e.is_theorem() and e.name == fn.__name__), None)
+    try:
+        lines, first = inspect.getsourcelines(fn)
+        tree = ast.parse(textwrap.dedent("".join(lines)))
+        ast.increment_lineno(tree, first - 1)
+        fdef = next(n for n in tree.body if isinstance(n, ast.FunctionDef))
+        c = prepare(fdef, inspect.getsourcefile(fn) or "<proof>", False, base, fn.__globals__)
+        givens, goal, _ = c.statement()
+    except Exception:  # an ill-formed statement is reported when the proof is compiled
+        return None
+    finally:
+        context.set_context(None)
+    return (filename, item) if Implies(*givens, goal) == stored else None
+
+
+def compile_in_place(fn: Callable[..., Any], place: tuple[str, Any], *,
+                     keep_going: bool = False) -> CompiledTheorem:
+    """Compile the re-proof ``fn`` of the stored theorem at ``place`` (from
+    :func:`stored_place`) in its file cut off just before it."""
+    from holpy.logic import basic
+    filename, item = place
+    saved = theory.thy
+    session.IN_PLACE.append((fn.__name__, filename))
+    try:
+        basic.load_theory(filename, limit=(item.ty, item.name))
+        ct = compile_function(fn, keep_going=keep_going)
+    finally:
+        session.IN_PLACE.pop()
+        theory.thy = saved
+    ct.reproves = filename
+    return ct
+
+
+def _refuse_in_place(name: str) -> None:
+    if session.IN_PLACE:
+        thm, filename = session.IN_PLACE[-1]
+        raise PyProofError(
+            f"{thm} re-proves the stored theorem of {filename} and is compiled as of its "
+            f"place there; it can cite only theorems stored before it, not {name} of "
+            "this module")
+
+
 class LazyTheorem:
     """A decorated proof: stores the source, compiles when asked."""
 
@@ -144,11 +209,19 @@ class LazyTheorem:
         self._busy = False
 
     def build(self, keep_going: bool) -> CompiledTheorem:
-        """Compile in the session's theory and add the statement to it under the name."""
-        ct = compile_function(self.fn, keep_going=keep_going, theory_name=self.theory_name)
+        """Compile in the session's theory and add the statement to it under the name.
+
+        A re-proof of a theorem the theory already stores is compiled in place instead
+        (see :func:`stored_place`) and adds nothing."""
         if theory.thy.has_theorem(self.__name__):
-            raise PyProofError(f"{self.__name__}: the theory already has a theorem of this "
-                               "name; rename the proof")
+            place = stored_place(self.fn, session.ACTIVE.base if session.ACTIVE
+                                 else self.theory_name)
+            if place is None:
+                raise PyProofError(f"{self.__name__}: the theory already has a theorem of "
+                                   "this name with another statement; rename the proof, "
+                                   "or state it as stored to re-prove it")
+            return compile_in_place(self.fn, place, keep_going=keep_going)
+        ct = compile_function(self.fn, keep_going=keep_going, theory_name=self.theory_name)
         theory.thy.add_theorem(self.__name__, Thm(ct.prop))
         return ct
 
@@ -156,7 +229,9 @@ class LazyTheorem:
         """Load the theory, compile (never executing the function); cached.
 
         Inside a ``compile_module`` session the theory is not reloaded and the result is
-        registered under the theorem's name."""
+        registered under the theorem's name. A re-proof of a stored theorem (same name) is
+        compiled in place: in its file cut off just before it (see :func:`stored_place`)."""
+        _refuse_in_place(self.__name__)
         if session.ACTIVE is not None:
             ct = session.ACTIVE.get(self, keep_going)
             context.set_context(None)
@@ -167,9 +242,12 @@ class LazyTheorem:
             self._busy = True
             try:
                 from holpy.pyproof.registries import reachable, scoped
+                place = stored_place(self.fn, self.theory_name)
                 with scoped(reachable(self.fn.__globals__)):
-                    self._cache[keep_going] = compile_function(
-                        self.fn, keep_going=keep_going, theory_name=self.theory_name)
+                    self._cache[keep_going] = (
+                        compile_in_place(self.fn, place, keep_going=keep_going) if place
+                        else compile_function(self.fn, keep_going=keep_going,
+                                              theory_name=self.theory_name))
             finally:
                 self._busy = False
         if self.theory_name is not None:

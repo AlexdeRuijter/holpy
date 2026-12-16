@@ -152,9 +152,11 @@ def _check(proof: list[dict], ctx: ProofContext) -> tuple[Any, proof_report.Proo
     return state.prf.items[-1].th, state.rpt
 
 
-def _printed_th(item: Any) -> str:
+def _printed_th(item: Any, ctx: ProofContext) -> str:
     """Print a checked proof item's theorem in library notation."""
-    with global_setting(unicode=True, highlight=False, line_length=None):
+    # Printing decides type annotations from the declared variables, so it
+    # runs in the theorem's own context, not the caller's.
+    with _installed(ctx), global_setting(unicode=True, highlight=False, line_length=None):
         return printer.print_thm(item.th)
 
 
@@ -306,7 +308,8 @@ def _expand_primitive(proof: list[dict], ctx: ProofContext) -> list[dict]:
     known: dict[tuple[int, ...], Any] = {}
     _collect_known(state.prf, known)
     original = {str(line.get("id", "")): line for line in proof}
-    with global_setting(unicode=True, highlight=False):
+    # Print in the theorem's own context, as _printed_th does.
+    with _installed(ctx), global_setting(unicode=True, highlight=False):
         return _expand_proof(
             state.prf, known, original, from_expansion=False
         )
@@ -352,7 +355,7 @@ def _fill_missing_th(proof: list[dict], ctx: ProofContext) -> list[dict]:
             continue
         item = state.prf.find_item(ItemID(line["id"]))
         if item.th is not None:
-            line["th"] = _printed_th(item)
+            line["th"] = _printed_th(item, ctx)
     return result
 
 
@@ -473,7 +476,7 @@ def _condense_macro(
             if index in keep or not _has_th(line):
                 continue
             item = state.prf.find_item(ItemID(line["id"]))
-            if item.th is None or _printed_th(item) != line["th"]:
+            if item.th is None or _printed_th(item, ctx) != line["th"]:
                 added.add(index)
         if not added:
             return (

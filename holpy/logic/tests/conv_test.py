@@ -103,6 +103,7 @@ class ConvTest(unittest.TestCase):
         )
 
     def testRewrConv4(self):
+        context.set_context('nat', vars={"x": "nat", "y": "nat"})
         cond = parser.parse_term("(x::nat) <= y")
         run_conv(
             self, 'nat', rewr_conv("min_simp1", conds=[ProofTerm.sorry(Thm(cond))]),

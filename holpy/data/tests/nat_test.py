@@ -17,6 +17,11 @@ basic.load_theory('nat')
 
 
 class NatTest(unittest.TestCase):
+    def setUp(self):
+        # Reload per test: the theory is process-wide and other test
+        # modules load theirs after this one is imported.
+        basic.load_theory('nat')
+
     def testSucConv(self):
         test_data = [
             0, 1, 2, 3, 4, 5, 6, 7, 19, 127, 1000, 1001,
