@@ -83,7 +83,8 @@ Supported syntax
 ``assert P, by(linarith, h)``   linear arithmetic on ``nat`` and ``real`` from the cited
                                 facts (``real_linarith``/``nat_linarith``, no oracle), with
                                 case splits for ``max``, ``min``, ``abs`` and nat subtraction
-``assert a == b, by(ring)``     commutative (semi)ring identities
+``assert a == b, by(ring)``     commutative (semi)ring identities; ``power(x, k)`` with a
+                                numeral ``k <= 32`` counts as ``x * ... * x``
 ``match m:`` / ``case Suc(k):`` induction on a datatype: one ``case`` per constructor, the
                                 induction hypothesis is a call of the theorem itself
                                 (``ih = thm(k)``); ``decreasing(measure)`` gives strong
