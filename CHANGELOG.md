@@ -8,6 +8,17 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- **The statement in the signature, and facts passed for hypotheses** (pyproof).
+  `def f(x: real, y: real, *, h: x < y) -> x <= y:` states what `given(h=x < y)` and
+  `show(x <= y)` state: parameters after `*` are named hypotheses, `->` is the conclusion.
+  `h: x < y = auto` may spell out that a call can leave `h` out. A call of a theorem
+  (another one of the module, or itself as an induction hypothesis) may pass a fact for a
+  named hypothesis, `f(a, b, h=ab)`; that fact is then the one used. Left out, the
+  hypothesis is searched among the facts in scope as before. The two failures are
+  separate errors: a hypothesis that was not given and could not be found (with what was
+  needed and the facts in scope), and a given fact that does not state the hypothesis
+  (with both statements). Names from `given(h=...)` can be passed the same way, and
+  `CompiledTheorem.hyps` lists them. `given`/`show` are unchanged.
 - **Propositional solver `taut` in `by(auto)`, and `by(auto, L.a, L.b)`**
   (`holpy.pyproof.taut`). A classical tableau over the facts in scope: iff, negation,
   case splits on disjunctions, implications and iffs, and ground equations substituted

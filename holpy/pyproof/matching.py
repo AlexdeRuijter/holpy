@@ -324,6 +324,9 @@ class _Matching:
     def call_args(self, call: ast.Call) -> dict[str, ast.expr]:
         """The arguments of a self-call by parameter name (positional or keyword)."""
         params = [a.arg for a in self.tree.args.args]
+        if any(kw.arg in self.given_names for kw in call.keywords):  # h=fact: not a value
+            call = ast.copy_location(ast.Call(func=call.func, args=call.args, keywords=[
+                kw for kw in call.keywords if kw.arg not in self.given_names]), call)
         if len(call.args) > len(params):
             raise PyProofError(f"{self.loc(call)}: {self.name} takes {len(params)} argument(s) "
                                f"({', '.join(params)}), the call has {len(call.args)}")
@@ -379,14 +382,18 @@ class _Matching:
             pt = pt.forall_elim(a)
         shown = pt.prop
         scope = list(facts)
+        where = f"{self.loc(call)}: `{ast.unparse(call)}`"
+        _, given = self.hyp_kwargs(call, call, facts, where)
+        expected = self.hyp_expected(call)
         for _ in ctx["Hs"]:
             prem = pt.prop.arg1
-            got = self.discharge(prem, scope, DEPTH, [])
+            got = self.given_or_found(call, prem, given, expected, scope, where)
             if got is None:
                 raise PyProofError(f"{self.loc(call)}: the induction hypothesis\n    {shown}\n"
                                    f"  needs {prem}, which is not provable from the facts in "
                                    f"scope (the motive is {ctx['motive']})")
             pt = pt.implies_elim(got)
+        self.all_given_fit(call, given, expected, where)
         del body
         return pt
 
@@ -478,13 +485,17 @@ class _Matching:
         for p in ps:
             pt = pt.forall_elim(vals[p.name])
         pt = pt.implies_elim(ProofTerm("reflexive", j, []))
+        where = f"{self.loc(call)}: `{ast.unparse(call)}`"
+        _, given = self.hyp_kwargs(call, call, facts, where)
+        expected = self.hyp_expected(call)
         for _ in ctx["Hs"]:
             prem = pt.prop.arg1
-            got = self.discharge(prem, list(facts), DEPTH, [])
+            got = self.given_or_found(call, prem, given, expected, list(facts), where)
             if got is None:
                 raise PyProofError(f"{self.loc(call)}: the induction hypothesis\n    {pt.prop}\n"
                                    f"  needs {prem}, which is not provable from the facts in scope")
             pt = pt.implies_elim(got)
+        self.all_given_fit(call, given, expected, where)
         return pt
 
     def _prove_decrease(self, call: ast.Call, obligation: Term, facts: list[ProofTerm],
