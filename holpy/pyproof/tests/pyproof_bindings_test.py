@@ -151,6 +151,44 @@ class BindingsTest(unittest.TestCase):
                           "    return r\n")
         self.assertEqual(str(ct.prop), "x < y --> x = y --> x <= y")
 
+    # --- reader-review fixes ------------------------------------------------------------
+
+    def src(self, body: str, given: str = "A | B, ~A", goal: str = "B"):  # type: ignore[no-untyped-def]
+        return compile_source(f"def f(A: bool, B: bool):\n    given({given})\n"
+                              f"    show({goal})\n" + body, filename="t.py",
+                              theory_name="real", namespace={})
+
+    def test_a_conditional_fact_closes_a_claim_when_its_condition_holds(self) -> None:
+        for body in ("    return ha\n", "    b: B = ha\n", "    assert B, by(ha, a)\n"):
+            with self.subTest(body):
+                ct = self.src(body, given="ha=implies(A, B), a=A")
+                self.assertEqual(ct.gaps, [])
+
+    def test_a_conditional_fact_with_a_missing_condition_is_reported(self) -> None:
+        with self.assertRaises(PyProofError) as cm:
+            self.src("    return ha\n", given="ha=implies(A, B)")
+        self.assertIn("a conditional fact whose conditions hold", str(cm.exception))
+
+    def test_a_named_assert_at_the_end_of_an_if_block_is_handed_back(self) -> None:
+        ct = self.src("    if A:\n        assert B, by(L.negE_gen, name='from_a')\n"
+                      "    if B:\n        assert B, by(auto, name='from_b')\n"
+                      "    return L.disjE(from_a, from_b)\n")
+        self.assertEqual(ct.gaps, [])
+
+    def test_a_reason_without_a_statement_says_what_to_write(self) -> None:
+        for rhs in ("auto", "L.negE_gen", "by(auto)"):
+            with self.subTest(rhs):
+                with self.assertRaises(PyProofError) as cm:
+                    self.src(f"    k = {rhs}\n")
+                msg = str(cm.exception)
+                self.assertIn("gives a reason but no statement", msg)
+                self.assertIn(f"k: <statement> = {rhs}", msg)
+
+    def test_a_step_cannot_take_the_name_of_a_theorem_variable(self) -> None:
+        with self.assertRaises(PyProofError) as cm:
+            self.src("    A: A = a\n", given="a=A", goal="A")
+        self.assertIn("is a variable of the theorem", str(cm.exception))
+
 
 if __name__ == "__main__":
     unittest.main()

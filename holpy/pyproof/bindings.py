@@ -78,6 +78,24 @@ class _Bindings:
                 return True
         return theory.thy.has_theorem(name) and not theory.thy.has_term_sig(name)
 
+    def needs_statement(self, st: ast.Assign) -> str | None:
+        """``k = auto``, ``k = L.lemma``, ``k = by(...)``: a reason without a statement.
+        Only a theorem applied to arguments determines its own statement."""
+        v = st.value
+        is_by = (isinstance(v, ast.Call) and isinstance(v.func, ast.Name)
+                 and (v.func.id == "by" or v.func.id in RESOLVERS))
+        if isinstance(v, ast.Call) and not is_by:
+            return None
+        if not (is_by or isinstance(v, (ast.Tuple, ast.Attribute))
+                or (isinstance(v, ast.Name) and (v.id in RESOLVERS or v.id in self.names
+                                                 or self._is_theorem(v.id)))):
+            return None
+        k = ast.unparse(st.targets[0])
+        return (f"{self.loc(st)}: `{ast.unparse(st)}` gives a reason but no statement; "  # type: ignore[attr-defined]
+                f"write `{k}: <statement> = {ast.unparse(v)}`. The statement can be left "
+                f"out only for a theorem applied to facts, `{k} = L.lemma(h1, h2)`, which "
+                "says what it concludes")
+
     def is_fact_arg(self, a: ast.expr) -> bool:
         """An argument that can only be a premise."""
         return ((isinstance(a, ast.Name) and a.id in self.names)
@@ -161,6 +179,9 @@ class _Bindings:
         if not isinstance(st.target, ast.Name):
             raise PyProofError(f"{self.loc(st)}: a step is `name: statement = reason`; "  # type: ignore[attr-defined]
                                f"`{ast.unparse(st.target)}` is not a name")
+        if st.target.id in self.vars:
+            raise PyProofError(f"{self.loc(st)}: `{st.target.id}` is a variable of the "  # type: ignore[attr-defined]
+                               "theorem, so it cannot name a step; pick another name")
         before = dict(self.names)
         try:
             pt = self.step(self.as_assert(st, st.annotation, st.value, facts),  # type: ignore[attr-defined]
@@ -315,6 +336,10 @@ class _Bindings:
         if (isinstance(st, ast.Assign) and len(st.targets) == 1
                 and isinstance(st.targets[0], ast.Name)):
             return st.targets[0].id
+        if isinstance(st, ast.Assert) and isinstance(st.msg, ast.Call):
+            for kw in st.msg.keywords:  # assert P, by(..., name="k") names its fact too
+                if kw.arg == "name" and isinstance(kw.value, ast.Constant):
+                    return str(kw.value.value)
         if isinstance(st, ast.If) and st.orelse and not (
                 len(st.orelse) == 1 and isinstance(st.orelse[0], ast.If)):
             a, b = _Bindings.tail_name(st.body), _Bindings.tail_name(st.orelse)

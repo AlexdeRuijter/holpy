@@ -60,6 +60,8 @@ and compiles it to an ordinary HolPy proof, which the kernel checks. The
 function is parsed with `ast` and never executed, so it must live in a file:
 
 ```python
+from __future__ import annotations   # required once a signature uses `nat`, `real`, ...
+
 from holpy.pyproof import L, by, given, show, theorem
 
 @theorem(theory="logic_base")
