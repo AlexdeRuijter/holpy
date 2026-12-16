@@ -17,6 +17,11 @@ from holpy.pyproof.errors import PyProofError
 
 ACTIVE: "Session | None" = None
 
+#: Re-proofs being compiled "in place" (see :func:`holpy.pyproof.api.stored_place`), as
+#: ``(theorem, file)``, innermost last. While one runs, the theory is its file cut off
+#: just before it, so items of the module cannot be compiled or cited.
+IN_PLACE: list[tuple[str, str]] = []
+
 
 def in_session() -> bool:
     return ACTIVE is not None

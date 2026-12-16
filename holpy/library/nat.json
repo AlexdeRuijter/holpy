@@ -13390,7 +13390,7 @@
             ],
             "prop": "m ≤ n ⟶ ¬(m = n) ⟶ m < n",
             "source": {
-                "function": "less_lesseqI_pp",
+                "function": "less_lesseqI",
                 "line": 12,
                 "module": "scripts.library_pyproofs.nat"
             },

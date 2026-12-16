@@ -586,6 +586,8 @@ class _Compiler(_Terms, _Discharge, _Rewriting, _Matching):
             obj = self.namespace.get(name)
             from holpy.pyproof.api import LazyTheorem  # circular at import time
             if isinstance(obj, LazyTheorem):
+                if session.IN_PLACE and theory.thy.has_theorem(name):
+                    return name  # a re-proof cites the stored theorem, which comes before it
                 self.cite(st, name, obj, where)
                 return name
         if name is None:

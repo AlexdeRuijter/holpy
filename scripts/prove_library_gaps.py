@@ -793,8 +793,8 @@ def compile_pyproofs() -> None:
             if it.error or it.status != "proved" or it.result.oracles:
                 raise SystemExit("%s.%s: not proved in pyproof: %s" % (
                     thy, it.name, it.error or it.status))
-            assert it.name.endswith("_pp"), it.name
-            name = it.name[:-len("_pp")]
+            assert it.result.reproves == thy, (it.name, it.result.reproves)
+            name = it.name
             TARGETS.setdefault(thy, {})[name] = (lambda pt=it.result.pt: pt)
             SOURCES[(thy, name)] = dict(it.source, module="scripts.library_pyproofs." + thy)
 
