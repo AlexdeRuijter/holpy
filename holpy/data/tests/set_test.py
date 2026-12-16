@@ -10,6 +10,11 @@ from holpy.data import set
 basic.load_theory('set')
 
 class SetTest(unittest.TestCase):
+    def setUp(self):
+        # Reload per test: the theory is process-wide and other test
+        # modules load theirs after this one is imported.
+        basic.load_theory('set')
+
     def testIsLiteralSet(self):
         Ta = TVar('a')
         x = Var('x', Ta)
