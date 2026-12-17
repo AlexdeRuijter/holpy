@@ -8,6 +8,21 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- **`by(arith)` and hint terms** (pyproof). `by(arith)` proves real claims that need a
+  little logic around arithmetic: claims that are iffs, negations, conjunctions or
+  implications of comparisons (`(a == b) | (a < b) | (b < a)`,
+  `(abs(x) <= b) == ((-b <= x) & (x <= b))`), case splits on `abs`, `max`, `min`,
+  disequalities and disjunctive facts, defining equations `x == t` substituted into the
+  other facts, quotients `p / q` with a denominator of known sign (`1 / a > 0` from
+  `a > 0`, `x / y * y == x`) and `sqrt t` with `0 <= t` (`sqrt(x) * sqrt(x) == x`). Each
+  case is closed by `real_linarith` on ring normal forms, with pairwise products of the
+  facts where something is non-linear; every step is kernel-checked and no oracle is used.
+  `by(auto)` tries it before `nlinarith`, and leaves claims with more `abs`/`max`/`min`
+  terms than `linarith` splits on to it. A hint term, `by(nlinarith, x - y)`, adds the fact
+  `0 <= (x - y) * (x - y)` (also for `arith` and `auto`), so `2*x*y <= x*x + y*y` and
+  `x + 1/x >= 2` (hint `x - 1`) close in one line; a failure names the hints that were
+  tried, and a failure without hints suggests one. Not yet handled: defining equations with
+  fractional coefficients (`x == (b + c - a) / 2`) inside products.
 - **The statement in the signature, and facts passed for hypotheses** (pyproof).
   `def f(x: real, y: real, *, h: x < y) -> x <= y:` states what `given(h=x < y)` and
   `show(x <= y)` state: parameters after `*` are named hypotheses, `->` is the conclusion.

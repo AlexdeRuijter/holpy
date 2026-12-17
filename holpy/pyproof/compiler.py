@@ -12,7 +12,7 @@ from typing import Any
 from holpy.kernel import theory
 from holpy.kernel.proofterm import ProofTerm
 from holpy.kernel.report import ProofReport
-from holpy.kernel.type import BoolType
+from holpy.kernel.type import BoolType, RealType
 from holpy.kernel.term import Eq, Implies, Not, Or, SVar, Term, Var
 from holpy.kernel.thm import Thm
 from holpy.logic import logic, matcher
@@ -30,6 +30,9 @@ from holpy.pyproof import eventually
 from holpy.pyproof.registries import INTROS, RESOLVERS, TRANS, _REL
 from holpy.pyproof.syntax import ORACLES
 from holpy.pyproof.terms import _DUNDER, _Terms
+
+#: Resolvers that take hint terms (``by(nlinarith, x - y)``).
+HINTED = ("nlinarith", "arith", "auto")
 
 
 _SPELL = {"==": "=", "<": "<", "<=": "<="}
@@ -764,6 +767,28 @@ class _Compiler(_Terms, _Discharge, _Rewriting, _Matching, _Bindings):
             out += self.named_facts_note()
         return out
 
+    def hint_term(self, a: ast.expr) -> Term | None:
+        """A real term given to by(nlinarith/arith/auto) as a hint (``x - y``, ``power(x, 2)``,
+        a real variable), or None. A hint ``t`` adds the fact ``0 <= t * t``."""
+        if isinstance(a, ast.Name):
+            ok = a.id in self.vars and a.id not in self.names
+        elif isinstance(a, ast.BinOp):
+            ok = isinstance(a.op, (ast.Add, ast.Sub, ast.Mult, ast.Div))
+        elif isinstance(a, ast.UnaryOp):
+            ok = isinstance(a.op, ast.USub)
+        elif isinstance(a, ast.Call) and isinstance(a.func, ast.Name):
+            ok = (a.func.id not in self.vars and theory.thy.has_term_sig(a.func.id)
+                  and not theory.thy.has_theorem(a.func.id))
+        else:
+            ok = False
+        if not ok:
+            return None
+        try:
+            t = self.term(a)
+        except PyProofError:
+            return None
+        return t if t.get_type() == RealType else None
+
     def is_inline_fact(self, a: ast.expr) -> bool:
         """A reason written as a proposition, ``by(all(h(x) == f(g(x)) for x in real))``."""
         return (isinstance(a, (ast.Compare, ast.BoolOp))
@@ -972,6 +997,7 @@ class _Compiler(_Terms, _Discharge, _Rewriting, _Matching, _Bindings):
             by_args = list(by_args[0].elts)  # by((L.x, L.y)) is by(L.x, L.y)
         cited: list[ProofTerm] = []
         lemma_args = []
+        hints: list[Term] = []
         for a in by_args:
             if isinstance(a, ast.Name) and a.id in self.names:
                 cited.append(self.names[a.id])
@@ -981,8 +1007,14 @@ class _Compiler(_Terms, _Discharge, _Rewriting, _Matching, _Bindings):
                 cited.extend(self.inv_facts(st, a, facts, where))
             elif self.is_inline_fact(a):
                 cited.append(self.inline_fact(st, a, facts, where))
+            elif (hint := self.hint_term(a)) is not None:
+                hints.append(hint)
             else:
                 lemma_args.append(a)
+        if hints and not (lemma_args and self.lemma_name(lemma_args[0]) in HINTED):
+            raise PyProofError(
+                f"{where}\n  `{hints[0]}` is a hint term (it adds 0 <= t * t), which only "
+                f"{', '.join(f'by({h})' for h in HINTED)} take")
         n_eq = 0  # leading equations rewrite the claim; the rest closes it
         while n_eq < len(lemma_args) and (
                 n_eq < len(lemma_args) - 1 or not self.matches_claim(st, lemma_args[n_eq], claim,
@@ -1050,7 +1082,11 @@ class _Compiler(_Terms, _Discharge, _Rewriting, _Matching, _Bindings):
         head = self.lemma_name(lemma_args[0])
         if head in RESOLVERS:
             res = RESOLVERS[head]
-            pt = res.fn(self, st, claim, cited, facts)
+            self.hints = hints
+            try:
+                pt = res.fn(self, st, claim, cited, facts)
+            finally:
+                self.hints = []
             if pt.prop != claim:
                 raise PyProofError(f"{where}\n  {head} proved {pt.prop} instead")
             if res.oracle:
