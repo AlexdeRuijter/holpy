@@ -1849,8 +1849,8 @@ transcendentals	log_pos	ok		1 ≤ x ⟶ 0 ≤ log x	17	z3	0.01
 transcendentals	log_pos_lt	ok		1 < x ⟶ 0 < log x	17	z3	0.01	
 transcendentals	log_ge_zero	gaps		log x ≥ 0 ⟷ x ≥ 1	48	z3	0.02	
 transcendentals	log_gt_zero	noproof		log x > 0 ⟷ x > 1	0		0.00	
-transcendentals	log_le_zero	noproof		log x ≤ 0 ⟷ x > 0 ∧ x ≤ 1	0		0.00	
-transcendentals	log_lt_zero	noproof		log x < 0 ⟷ x > 0 ∧ x < 1	0		0.00	
+transcendentals	log_le_zero	noproof		0 < x ⟶ log x ≤ 0 ⟷ x ≤ 1	0		0.00	
+transcendentals	log_lt_zero	noproof		0 < x ⟶ log x < 0 ⟷ x < 1	0		0.00	
 transcendentals	log_product	ok		finite s ⟶ (∀x. x ∈ s ⟶ 0 < f x) ⟶ log (product s f) = sum s (λx. log (f x))	234	z3	0.41	
 transcendentals	sin_nearzero	noproof		∃x. 0 < x ∧ (∀y. 0 < y ⟶ y ≤ x ⟶ 0 < sin y)	0		0.00	
 transcendentals	sin_nontrivial	ok		∃x. 0 < x ∧ ¬(sin x = 0)	57	z3	0.10	
@@ -1987,7 +1987,7 @@ transcendentals	tan_sec	noproof		¬(cos x = 0) ⟶ 1 + tan x ^ (2::nat) = sec x 
 transcendentals	tan_sec_alt	noproof		¬(cos x = 0) ⟶ tan x ^ (2::nat) = sec x ^ (2::nat) - 1	0		0.00	
 transcendentals	cot_csc_alt	noproof		¬(sin x = 0) ⟶ cot x ^ (2::nat) = csc x ^ (2::nat) - 1	0		0.00	
 transcendentals	cos_atn	noproof		cos (atn x) = 1 / sqrt (1 + x ^ (2::nat))	0		0.00	
-transcendentals	sin_atn	noproof		sin (atn x) = 1 / sqrt (x + x ^ (2::nat))	0		0.00	
+transcendentals	sin_atn	noproof		sin (atn x) = x / sqrt (1 + x ^ (2::nat))	0		0.00	
 transcendentals	atn_abs	noproof		atn (abs x) = abs (atn x)	0		0.00	
 transcendentals	atn_add	noproof		abs (atn x + atn y) < pi / 2 ⟶ atn x + atn y = atn ((x + y) / (1 - x * y))	0		0.00	
 transcendentals	atn_inv	noproof		0 < x ⟶ atn (real_inverse x) = pi / 2 - atn x	0		0.00	

@@ -2,8 +2,9 @@
     "content": [
         {
             "name": "infsum",
-            "ty": "def.ax",
-            "type": "nat set ⇒ (nat ⇒ 'a) ⇒ 'a"
+            "prop": "infsum s f = (THE l. ∀e. 0 < e ⟶ eventually (λn. abs (sum (s ∩ {0..n}) f - l) < e) sequentially)",
+            "ty": "def",
+            "type": "nat set ⇒ (nat ⇒ real) ⇒ real"
         },
         {
             "attributes": [
@@ -7661,7 +7662,7 @@
         },
         {
             "name": "log_le_zero",
-            "prop": "log x ≤ 0 ⟷ x > 0 ∧ x ≤ 1",
+            "prop": "0 < x ⟶ (log x ≤ 0 ⟷ x ≤ 1)",
             "ty": "thm",
             "vars": {
                 "x": "real"
@@ -7669,7 +7670,7 @@
         },
         {
             "name": "log_lt_zero",
-            "prop": "log x < 0 ⟷ x > 0 ∧ x < 1",
+            "prop": "0 < x ⟶ (log x < 0 ⟷ x < 1)",
             "ty": "thm",
             "vars": {
                 "x": "real"
@@ -48591,7 +48592,7 @@
                 "hint_rewrite"
             ],
             "name": "sin_atn",
-            "prop": "sin (atn x) = 1 / sqrt (x + x ^ (2::nat))",
+            "prop": "sin (atn x) = x / sqrt (1 + x ^ (2::nat))",
             "ty": "thm",
             "vars": {
                 "x": "real"
