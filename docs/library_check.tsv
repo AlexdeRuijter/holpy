@@ -2448,7 +2448,7 @@ realderivative	has_real_derivative_neg	fail	CheckProofException	has_real_derivat
 realderivative	real_derivative_neg	noproof		real_differentiable f (atreal x) ⟶ real_derivative (λx1. -(f x1)) x = -(real_derivative f x)	0		0.00	
 realderivative	real_derivative_uminus	noproof		real_derivative uminus x = -1	0		0.00	
 realderivative	has_real_derivative_add	ok		has_real_derivative f f1 net ⟶ has_real_derivative g g1 net ⟶ has_real_derivative (λx. f x + g x) (f1 + g1) net	142	z3	0.50	
-realderivative	real_derivative_add	noproof		real_differentiable f (atreal x) ⟶ real_differentiable g (atreal x) ⟶ real_derivative (λx1. f x1 + g x1) x = real_derivative f x + real_derivative g x	0		0.00	
+realderivative	real_derivative_add	ok		real_differentiable f (atreal x) ⟶ real_differentiable g (atreal x) ⟶ real_derivative (λx1. f x1 + g x1) x = real_derivative f x + real_derivative g x	758		0.20	
 realderivative	has_real_derivative_sub	ok		has_real_derivative f f1 net ⟶ has_real_derivative g g1 net ⟶ has_real_derivative (λx. f x - g x) (f1 - g1) net	54		0.01	
 realderivative	real_derivative_sub	noproof		real_differentiable f (atreal x) ⟶ real_differentiable g (atreal x) ⟶ real_derivative (λx1. f x1 - g x1) x = real_derivative f x - real_derivative g x	0		0.00	
 realderivative	has_real_derivative_mul_within_conj	noproof		has_real_derivative f f1 (within (atreal x) s) ∧ has_real_derivative g g1 (within (atreal x) s) ⟶ has_real_derivative (λx1. f x1 * g x1) (f x * g1 + f1 * g x) (within (atreal x) s)	0		0.00	
