@@ -135,6 +135,7 @@ Supported syntax
 ``a < b``, ``a <= b``           order on any ordered type (``>``, ``>=`` too)
 ``A | B``, ``A & B``, ``~A``    ∨, ∧, ¬
 ``implies(A, B)``, ``a == b``   ⟶, =
+``x if c else y``               the term ``if c then x else y`` (also ``IF(c, x, y)``)
 ``all(P(x) for x in nat)``      ∀x. P x (``f(x)`` is application); ``any(...)`` is ∃
 ``2 * n + 1`` (nat)             arithmetic, read by HolPy's term parser
 ==============================  =====================================================

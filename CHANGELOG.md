@@ -8,6 +8,11 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- **`x if c else y` is the term `if c then x else y`** (pyproof). Python's conditional
+  expression was refused; it now reads as HolPy's `IF`, with a numeral branch taking the
+  other branch's type. Stored statements with an `if` term, such as
+  `closed_real_segment_interval`, can be written as they read.
+
 - **The statement in the signature, and facts passed for hypotheses** (pyproof).
   `def f(x: real, y: real, *, h: x < y) -> x <= y:` states what `given(h=x < y)` and
   `show(x <= y)` state: parameters after `*` are named hypotheses, `->` is the conclusion.
