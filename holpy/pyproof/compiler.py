@@ -103,6 +103,10 @@ class _Compiler(_Terms, _Discharge, _Rewriting, _Matching, _Bindings):
         def in_scope() -> None:  # facts visible while reading the next term
             self.scope_facts = [ProofTerm.assume(g) for g in givens]
 
+        for name, prop in self.signature_hypotheses():  # `*, h: P` in the signature
+            in_scope()
+            self.given_names[name] = len(givens)
+            givens.append(self.no_open_empty(self.term(prop), prop))
         i = 0
         while i < len(body) and self._is(body[i], "given"):
             call = self._call(body[i])
@@ -118,18 +122,32 @@ class _Compiler(_Terms, _Discharge, _Rewriting, _Matching, _Bindings):
                 givens.append(self.no_open_empty(self.term(kw.value), kw.value))
                 in_scope()
             i += 1
-        if i >= len(body) or not self._is(body[i], "show"):
-            raise PyProofError(f"{self.loc(body[i] if i < len(body) else self.tree)}: "
-                               "expected `given(...)` statements followed by one `show(...)` "
-                               "at the start of the theorem")
-        call = self._call(body[i])
-        assert call is not None
-        if len(call.args) != 1:
-            raise PyProofError(f"{self.loc(call)}: show(...) takes one claim")
-        in_scope()
-        goal = self.no_open_empty(self.term(call.args[0]), call.args[0])
-        self.show_node = call.args[0]
-        rest = body[i + 1:]
+        returns = self.tree.returns
+        if returns is not None:  # the conclusion is the signature's `-> P`
+            if i < len(body) and self._is(body[i], "show"):
+                raise PyProofError(f"{self.loc(body[i])}: the conclusion is stated twice: by "
+                                   f"`-> {ast.unparse(returns)}` in the signature and by "
+                                   "show(...); keep one")
+            in_scope()
+            goal = self.no_open_empty(self.term(returns), returns)
+            self.show_node = returns
+            rest = body[i:]
+        else:
+            if i >= len(body) or not self._is(body[i], "show"):
+                raise PyProofError(f"{self.loc(body[i] if i < len(body) else self.tree)}: "
+                                   "expected `given(...)` statements followed by one "
+                                   "`show(...)` at the start of the theorem (or the conclusion "
+                                   "as `-> P` in the signature)")
+            call = self._call(body[i])
+            assert call is not None
+            if len(call.args) != 1:
+                raise PyProofError(f"{self.loc(call)}: show(...) takes one claim")
+            in_scope()
+            goal = self.no_open_empty(self.term(call.args[0]), call.args[0])
+            self.show_node = call.args[0]
+            rest = body[i + 1:]
+        self.hyp_terms = {n: givens[k] for n, k in self.given_names.items()}
+        self.param_vars = [self.vars[a.arg] for a in self.tree.args.args]
         for st in rest:
             if self._is(st, "given") or self._is(st, "show"):
                 raise PyProofError(f"{self.loc(st)}: given/show are only allowed at the start "
@@ -386,18 +404,21 @@ class _Compiler(_Terms, _Discharge, _Rewriting, _Matching, _Bindings):
         are discharged from the facts in scope, as for a self-call (without the induction
         check)."""
         where = where or f"{self.loc(st)}: `{ast.unparse(st)}`"
+        call, given = self.hyp_kwargs(st, call, facts, where)
         _, pt = self.reason_pt(st, call, where)
         shown = pt.prop
+        expected = self.hyp_expected(call)
         while pt.prop.is_implies():
             prem = pt.prop.arg1
             if prem.get_svars():
                 raise PyProofError(f"{where}\n  the premise {prem} is not fixed by the "
                                    "arguments; give the missing ones (by keyword if needed)")
-            got = self.discharge(prem, list(facts), DEPTH, [])
+            got = self.given_or_found(call, prem, given, expected, facts, where)
             if got is None:
                 raise PyProofError(f"{where}\n  the instance\n    {shown}\n  needs {prem}, "
                                    "which is not provable from the facts in scope")
             pt = pt.implies_elim(got)
+        self.all_given_fit(call, given, expected, where)
         if pt.prop.get_svars():
             raise PyProofError(f"{where}\n  the instance {pt.prop} still has unknowns "
                                f"{', '.join(str(v) for v in pt.prop.get_svars())}; give "
