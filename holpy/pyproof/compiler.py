@@ -18,6 +18,7 @@ from holpy.kernel.thm import Thm
 from holpy.logic import logic, matcher
 from holpy.logic.conv import rewr_conv, top_conv, try_conv
 from holpy.pyproof.normal import normal_pt
+from holpy.pyproof import defeq
 from holpy.pyproof.classes import closure_lemmas, find_method, mro, pattern
 from holpy.pyproof.discharge import DEPTH, _Discharge, _ground
 from holpy.pyproof.errors import Gap, PyProofError, PyProofWarning
@@ -792,6 +793,10 @@ class _Compiler(_Terms, _Discharge, _Rewriting, _Matching, _Bindings):
         for f in facts:
             if f.prop == prop:
                 return f
+        for f in facts:  # the same up to ~A / A --> false and eta
+            got = defeq.convert(f, prop)
+            if got is not None:
+                return got
         shown = "\n".join(f"    - {f.prop}" for f in facts) or "    (none)"
         raise PyProofError(f"{where}\n  the reason `{ast.unparse(a)}` is not a fact in scope; "
                            f"it reads as `{prop}`\n  facts in scope:\n{shown}")
@@ -973,6 +978,10 @@ class _Compiler(_Terms, _Discharge, _Rewriting, _Matching, _Bindings):
             via, tried = self.intro(claim, facts)
             if via is not None:
                 return via
+            for f in facts:  # the same up to ~A / A --> false and eta
+                got = defeq.convert(f, claim)
+                if got is not None:
+                    return got
             raise PyProofError(f"{where}\n  no `by(...)` given and the claim is not a fact in "
                                f"scope.\n  claim: {claim}\n  facts in scope:\n{scope}"
                                + self.intro_note(tried) + self.order_hint(claim, facts))
@@ -1056,6 +1065,11 @@ class _Compiler(_Terms, _Discharge, _Rewriting, _Matching, _Bindings):
             got = self.by_cited_equations(claim, cited, facts)
             if got is not None:
                 return got
+            for f in cited:  # the same up to ~A / A --> false and eta
+                got = defeq.convert(f, claim)
+                if got is not None:
+                    self.uses.append(f"{claim} by fact {f.prop}, up to ~/eta")
+                    return got
             raise PyProofError(f"{where}\n  none of the cited facts "
                                f"({', '.join(str(f.prop) for f in cited) or 'none'}) is the "
                                f"claim, a ∀ instance of it, or a conditional fact whose "
