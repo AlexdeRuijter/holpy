@@ -15,7 +15,7 @@ from holpy.logic import auto, logic, matcher
 from holpy.logic.conv import beta_norm_conv
 import holpy.macros.linarith  # noqa: F401  (registers nat_linarith, real_linarith)
 import holpy.macros.semiring  # noqa: F401  (registers semiring_norm)
-from holpy.pyproof import eventually, nonlinear, taut
+from holpy.pyproof import eventually, nonlinear, realarith, taut
 from holpy.pyproof.rules import as_rule, beta, beta_pt
 from holpy.pyproof.basis import declare_basis
 from holpy.pyproof.compiler import _Compiler
@@ -318,17 +318,48 @@ def _resolve_nlinarith(c: _Compiler, st: ast.Assert, claim: Term, cited: list[Pr
         raise PyProofError(f"{c.loc(st)}: by(nlinarith) proves real comparisons and equations, "
                            f"not `{ast.unparse(st.test)}`")
     used = [f for f in _conjuncts(cited or facts) if _tname(f.prop) == "real"]
+    hints = getattr(c, "hints", None)
+    if hints:  # the hint facts first, then the structured search (see .realarith)
+        try:
+            try:
+                pt = nonlinear.prove(claim, [realarith.hint_fact(h) for h in hints] + used)
+                pt.check(rpt=ProofReport())
+                return pt
+            except Exception:
+                pass
+            pt = realarith.prove(claim, used, hints)  # retries without the hints
+            pt.check(rpt=ProofReport())
+            return pt
+        except Exception as err:
+            try:
+                pt = nonlinear.prove(claim, used)
+                pt.check(rpt=ProofReport())
+                return pt
+            except Exception:
+                pass
+            why = str(err) if isinstance(err, realarith.ArithFail) else cause(err)
+            shown = ", ".join(f"0 <= ({h}) * ({h})" for h in hints)
+            raise PyProofError(
+                f"{c.loc(st)}: by(nlinarith) failed on `{ast.unparse(st.test)}` with the "
+                f"hints {shown}: {why}") from None
     try:
         pt = nonlinear.prove(claim, used)
         pt.check(rpt=ProofReport())
     except Exception as err:
+        try:  # quotients, roots and defining equations (see .realarith)
+            pt = realarith.prove(claim, used)
+            pt.check(rpt=ProofReport())
+            return pt
+        except Exception:
+            pass
         why = (str(err) if isinstance(err, nonlinear.NlinarithException) else
                "no linear combination of the facts, their products and squares refutes "
                "the negated claim")
         raise PyProofError(
             f"{c.loc(st)}: by(nlinarith) failed on `{ast.unparse(st.test)}`: {why}\n"
-            f"  (a claim needing a square that is not written in the facts closes once it is "
-            f"given, e.g. `a: 0 <= (x - y) * (x - y) = L.real_le_square`)") from None
+            f"  (a square that is not written in the facts can be given as a hint: "
+            f"`by(nlinarith, x - y)` adds 0 <= (x - y) * (x - y), the same as the fact "
+            f"`a: 0 <= (x - y) * (x - y) = L.real_le_square`)") from None
     return pt
 
 
@@ -638,8 +669,14 @@ register_auto_solver("simp", lambda c, claim, facts: True, _simp_run)
 register_auto_solver("auto.solve", lambda c, claim, facts: True, _solve_run)
 register_auto_solver("ring", lambda c, claim, facts: claim.is_equals() and _tname(claim) in ("nat", "real"),
                      _resolve_ring)
-register_auto_solver("linarith", lambda c, claim, facts: _tname(claim) in ("nat", "real"),
-                     _resolve_linarith)
+def _linarith_applies(c: _Compiler, claim: Term, facts: list[ProofTerm]) -> bool:
+    if _tname(claim) not in ("nat", "real"):
+        return False
+    # more real abs/max/min terms than linarith splits on: by(arith) below searches them
+    return _tname(claim) != "real" or len(_if_defined(claim, facts, "real")) <= SPLIT_SUBTRACTIONS
+
+
+register_auto_solver("linarith", _linarith_applies, _resolve_linarith)
 def _eventually_run(c: _Compiler, st: ast.Assert, claim: Term, cited: list[ProofTerm],
                     facts: list[ProofTerm]) -> ProofTerm:
     got = eventually.intro(claim, cited or facts)
@@ -675,6 +712,36 @@ register_auto_solver("taut", _taut_applies, _taut_run)
 register_auto_solver("instance", lambda c, claim, facts: any(
     f.prop.is_forall() or f.prop.is_implies() or f.prop.is_conj() or _is_iff(f)
     for f in facts), _instance_run)
+def _arith_applies(c: _Compiler, claim: Term, facts: list[ProofTerm]) -> bool:
+    return realarith.wants(claim, [f.prop for f in facts]) or bool(getattr(c, "hints", None))
+
+
+@register_resolver("arith")
+def _resolve_arith(c: _Compiler, st: ast.Assert, claim: Term, cited: list[ProofTerm],
+                   facts: list[ProofTerm]) -> ProofTerm:
+    """``by(arith, facts..., hints...)``: real arithmetic with logical structure, case splits
+    on ``abs``/``max``/``min`` and disequalities, defining equations substituted, quotients
+    and square roots with known signs, and square hints (see :mod:`.realarith`)."""
+    used = [f for f in _conjuncts(cited or facts)
+            if _tname(f.prop) == "real" or f.prop.get_type() == BoolType]
+    hints = getattr(c, "hints", None)
+    try:
+        pt = realarith.prove(claim, used, hints)
+        pt.check(rpt=ProofReport())
+    except Exception as err:
+        why = str(err) if isinstance(err, realarith.ArithFail) else cause(err)
+        if hints:
+            shown = ", ".join(f"0 <= ({h}) * ({h})" for h in hints)
+            raise PyProofError(f"{c.loc(st)}: by(arith) failed on `{ast.unparse(st.test)}` "
+                               f"with the hints {shown}: {why}") from None
+        raise PyProofError(
+            f"{c.loc(st)}: by(arith) failed on `{ast.unparse(st.test)}`: {why}\n"
+            f"  (a square the facts do not mention can be given as a hint: "
+            f"`by(arith, x - y)` adds 0 <= (x - y) * (x - y))") from None
+    return pt
+
+
+register_auto_solver("arith", _arith_applies, _resolve_arith)
 # last: it only adds something where linarith failed, and is the slowest to fail
 register_auto_solver("nlinarith", _nlinarith_applies, _resolve_nlinarith)
 
