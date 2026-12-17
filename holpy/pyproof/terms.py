@@ -738,6 +738,18 @@ class _Terms(_Sets, _Carriers, _Limits):
                     f"{self.loc(e)}: type mismatch in `{ast.unparse(e)}`: "
                     f"`{ast.unparse(e.left)}` has type {l[1].get_type()}, "
                     f"`{ast.unparse(e.right)}` has type {r[1].get_type()}")
+        if isinstance(e, ast.IfExp):  # `x if c else y`: the term `if c then x else y`
+            c = self.term(e.test)
+            if c.get_type() != BoolType:
+                raise PyProofError(f"{self.loc(e.test)}: the condition `{ast.unparse(e.test)}`"
+                                   " of a conditional term is not a proposition")
+            x, y = self.retype(*self.operand_list([e.body, e.orelse]))
+            if x[1].get_type() != y[1].get_type():
+                raise PyProofError(
+                    f"{self.loc(e)}: the branches of `{ast.unparse(e)}` have different types:"
+                    f" `{ast.unparse(e.body)}` is {x[1].get_type()}, `{ast.unparse(e.orelse)}`"
+                    f" is {y[1].get_type()}")
+            return self.const_app(e, "IF", [c, x[1], y[1]]), None
         if isinstance(e, ast.BoolOp):  # `a and b`, `a or b` (a chained comparison is a Compare)
             parts = [self.operand(v)[1] for v in e.values]
             return (And(*parts) if isinstance(e.op, ast.And) else Or(*parts)), None
@@ -888,7 +900,7 @@ class _Terms(_Sets, _Carriers, _Limits):
                    if lemma else ""))
         raise PyProofError(f"{self.loc(e)}: cannot read `{ast.unparse(e)}` as a term "
                            "(supported: and or not | & ~ == != < <= implies(a, b) True False, "
-                           "all/any, arithmetic, function application, sorted operators)")
+                           "x if c else y, all/any, arithmetic, function application, sorted operators)")
 
     def arith_failure(self, e: ast.expr, err: Exception) -> str:
         """Why HolPy's parser could not read the arithmetic ``e``, in one line: the Python

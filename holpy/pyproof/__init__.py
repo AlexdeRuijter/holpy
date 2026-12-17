@@ -153,6 +153,7 @@ Supported syntax
                                 named ``c`` (the theorem wins where both exist)
 ``A | B``, ``A & B``, ``~A``    ∨, ∧, ¬
 ``implies(A, B)``, ``a == b``   ⟶, =
+``x if c else y``               the term ``if c then x else y`` (also ``IF(c, x, y)``)
 ``all(P(x) for x in nat)``      ∀x. P x (``f(x)`` is application); ``any(...)`` is ∃
 ``2 * n + 1`` (nat)             arithmetic; a numeral takes the type of the term next to
                                 it (``x + 1`` with ``x: real``) and is nat when nothing
