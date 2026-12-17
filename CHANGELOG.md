@@ -61,6 +61,16 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Fixed
 
+- **`by(auto)` and `by(ring)` on powers with a numeral exponent.** `by(auto)` failed on
+  `power(x, 2) == x * x` with "Cannot solve x ^ 2 = x ^ 2": the normaliser of
+  `auto.solve` brought both sides to the same term, but no procedure closed an equation
+  by reflexivity; `auto.solve` now does. `by(ring)` (nat and real) treated `x ^ 2` as an
+  atom unrelated to `x * x`; it now writes `x ^ k` for a numeral `k <= 32` as a product
+  by the defining equations of `^` before normalising, so `power(n + 1, 2) == n*n + 2*n + 1`
+  closes on nat too. Both build primitive kernel steps. `by(auto)` now also refuses an
+  `auto.solve` proof that rests on a trusted evaluating macro (`nat_eval`, used by the nat
+  normaliser for numerals) and goes on to the next solver, so no new trust enters.
+
 - **Z3 no longer drops a goal it cannot read without saying so** (#32).
   `z3wrapper.solve` raises `Z3Exception` naming the term when the conclusion cannot be
   translated (unless the hypotheses alone are contradictory), instead of returning a

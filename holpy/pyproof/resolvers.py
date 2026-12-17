@@ -6,7 +6,8 @@ import ast
 
 from holpy.kernel.proofterm import ProofTerm
 from holpy.kernel.report import ProofReport
-from holpy.kernel.term import Nat, Not, Term, Var
+from holpy.kernel.thm import primitive_deriv
+from holpy.kernel.term import Eq, Nat, Not, Term, Var
 from holpy.kernel.type import BoolType, NatType
 from holpy.kernel import theory
 from holpy.logic import auto, logic, matcher
@@ -90,7 +91,7 @@ def _via_simp(c: _Compiler, claim: Term, given: list[ProofTerm]) -> ProofTerm | 
             pt.check(rpt=ProofReport())
         except Exception:
             continue
-        if pt.prop == other:
+        if pt.prop == other and not _trusted_macros(pt):
             return r.apply(inst, []).symmetric().equal_elim(pt)
     return None
 
@@ -333,6 +334,46 @@ def _real_ring(claim: Term) -> ProofTerm:
     return pl.transitive(eq).transitive(pr.symmetric())
 
 
+#: Largest numeral exponent ``by(ring)`` writes out as a product; a larger power stays an
+#: atom of the normal form (writing it out would only make the normal form huge).
+RING_MAX_POWER = 32
+
+#: Per base type: the defining equations of ``x ^ n`` and ``x ^ 1 = x``, used to write a
+#: power with a numeral exponent as a product.
+_POWER_LAWS = {"nat": ("nat_nat_power_def_1", "nat_nat_power_def_2", "exp_1"),
+               "real": ("real_nat_power_def_1", "real_nat_power_def_2", "real_pow_1")}
+
+
+def _expand_powers(t: Term) -> ProofTerm:
+    """``t = t'`` where every ``x ^ k`` in ``t`` with a numeral ``k <= RING_MAX_POWER`` is
+    written as ``x * (x * ... x)``, by the defining equations of ``^`` (with ``k`` read as
+    ``Suc (k - 1)``). The ring normalisers treat ``x ^ k`` as an opaque atom, so without
+    this ``x ^ 2 = x * x`` is not closed. Returns ``t = t`` when nothing is expanded or the
+    theory lacks the laws."""
+    from holpy.data.nat import Suc, nat_conv
+    from holpy.logic.conv import Conv, ConvException, arg_conv, bottom_conv, rewr_conv, try_conv
+
+    class PowConv(Conv):
+        def get_proof_term(self, t: Term) -> ProofTerm:
+            if not (t.is_nat_power() and t.arg.is_number()):
+                raise ConvException("not a power with a numeral exponent")
+            laws = _POWER_LAWS.get(getattr(t.get_type(), "name", None))
+            k = t.arg.dest_number()
+            if laws is None or not all(theory.thy.has_theorem(n) for n in laws) \
+                    or k > RING_MAX_POWER:
+                raise ConvException("power not expanded")
+            zero, suc, one = laws
+            if k == 0:
+                return rewr_conv(zero).get_proof_term(t)
+            if k == 1:
+                return rewr_conv(one).get_proof_term(t)
+            k_suc = nat_conv().get_proof_term(Suc(Nat(k - 1)))  # Suc (k - 1) = k
+            pt = ProofTerm.reflexive(t.fun).combination(k_suc.symmetric())
+            return pt.on_rhs(rewr_conv(suc), arg_conv(self))
+
+    return bottom_conv(try_conv(PowConv())).get_proof_term(t)
+
+
 def _resolve_ring(c: _Compiler, st: ast.Assert, claim: Term, cited: list[ProofTerm],
                   facts: list[ProofTerm]) -> ProofTerm:
     """``by(ring)``: an equation of nat by the ring normaliser ``nat_norm``, of real by
@@ -346,10 +387,14 @@ def _resolve_ring(c: _Compiler, st: ast.Assert, claim: Term, cited: list[ProofTe
     if not (claim.is_equals() and _tname(claim) in ("nat", "real")):
         raise PyProofError(f"{c.loc(st)}: by(ring) proves equations of nat or real, not `{shown}`")
     try:
+        pl, pr = _expand_powers(claim.lhs), _expand_powers(claim.rhs)
+        goal = Eq(pl.rhs, pr.rhs)
         if _tname(claim) == "nat":
-            pt = ProofTerm("nat_norm", args=claim)
+            pt = ProofTerm("nat_norm", args=goal)
         else:
-            pt = _real_ring(claim)
+            pt = _real_ring(goal)
+        if goal != claim:  # back from the written-out powers to the claim
+            pt = pl.transitive(pt).transitive(pr.symmetric())
         pt.check(rpt=ProofReport())
     except Exception as err:
         extra = ("\n  (for real, by(ring) proves identities of commutative-ring arithmetic with "
@@ -374,7 +419,33 @@ def _simp_run(c, st, claim, cited, facts):
 def _solve_run(c, st, claim, cited, facts):
     pt = auto.solve(claim, _given(c, cited, facts))
     pt.check(rpt=ProofReport())
+    trusted = _trusted_macros(pt)
+    if trusted:  # e.g. nat_eval, which the normaliser uses for numerals of nat: trusted,
+        # not expanded to primitive steps, so not for by(auto); the next solver (ring)
+        # may close the claim by primitive steps instead
+        raise PyProofError(f"needs the trusted macro(s) {', '.join(sorted(trusted))}")
     return pt
+
+
+def _trusted_macros(pt: ProofTerm) -> set[str]:
+    """The macros in ``pt`` that the kernel evaluates instead of expanding (level 0 or none).
+    Walks the whole term: ``ProofTerm.check`` skips nodes already checked, and the
+    normaliser's cache hands out checked nodes, so a report would miss them."""
+    out: set[str] = set()
+    seen: set[int] = set()
+    todo = [pt]
+    while todo:
+        p = todo.pop()
+        if id(p) in seen:
+            continue
+        seen.add(id(p))
+        todo.extend(p.prevs)
+        if p.rule in ("atom", "sorry", "variable", "theorem") or p.rule in primitive_deriv:
+            continue
+        macro = theory.get_macro(p.rule)
+        if macro.level is not None and macro.level <= 0:
+            out.add(p.rule)
+    return out
 
 
 def _beta_applies(c: _Compiler, claim: Term, facts: list[ProofTerm]) -> bool:
