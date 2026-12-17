@@ -176,6 +176,12 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Fixed
 
+- **`power(...)` under `/` in pyproof.** `power(x, 2) / y` failed with "cannot parse
+  arithmetic": pyproof handed every `/` to HolPy's term parser as text, and that parser
+  does not read the call `power(x, 2)`. pyproof now reads both operands itself and
+  applies the type's division (`real_divide` on real), so any term may appear on either
+  side. Divisions of numerals (`1/2`) are read as before. `x / 2` on nat now says that
+  nat has no `/` instead of "Unable to unify real with nat".
 - **`geometry.expr.Circle.__eq__` no longer raises on a non-Circle** (#17). `c == 3` or
   `c == None` raised `AttributeError`; it now returns `False`.
 - **pyproof types terms from their context instead of crashing** (pyproof). A `lambda`
