@@ -506,7 +506,8 @@ class _Bindings:
                 if kw.arg == "name" and isinstance(kw.value, ast.Constant):
                     return str(kw.value.value)
         if isinstance(st, ast.If) and st.orelse and not (
-                len(st.orelse) == 1 and isinstance(st.orelse[0], ast.If)):
+                len(st.orelse) == 1 and isinstance(st.orelse[0], ast.If)
+                and st.orelse[0].col_offset == st.col_offset):  # not `elif`
             a, b = _Bindings.tail_name(st.body), _Bindings.tail_name(st.orelse)
             return a if a == b else None
         return None

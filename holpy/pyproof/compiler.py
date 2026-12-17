@@ -17,6 +17,8 @@ from holpy.kernel.term import Eq, Implies, Not, Or, SVar, Term, Var
 from holpy.kernel.thm import Thm
 from holpy.logic import logic, matcher
 from holpy.logic.conv import rewr_conv, top_conv, try_conv
+from holpy.pyproof.normal import normal_pt
+from holpy.pyproof import defeq
 from holpy.pyproof.classes import closure_lemmas, find_method, mro, pattern
 from holpy.pyproof.discharge import DEPTH, _Discharge, _ground
 from holpy.pyproof.errors import Gap, PyProofError, PyProofWarning
@@ -373,11 +375,12 @@ class _Compiler(_Terms, _Discharge, _Rewriting, _Matching, _Bindings):
         """``if A: .. else: ..`` (excluded middle on A) or ``if A: .. elif B: ..`` (needs
         the fact ``A | B``). Every branch must end with the same claim."""
         P = self.term(st.test)
-        if len(st.orelse) == 1 and isinstance(st.orelse[0], ast.If):
+        if self.is_elif(st):
             other = st.orelse[0]
             if other.orelse:
-                raise PyProofError(f"{self.loc(other)}: only `if/elif` (two branches, from a "
-                                   "fact `A | B`) or `if/else` are supported")
+                raise PyProofError(f"{self.loc(other)}: a three-way `if/elif/...` is not "
+                                   "supported: `if/elif` takes two branches (from a fact "
+                                   "`A | B`); nest the third case inside an `else:` block")
             Q = self.term(other.test)
             disj = Or(P, Q)
             fact = next((f for f in facts if f.prop == disj), None)
@@ -398,6 +401,13 @@ class _Compiler(_Terms, _Discharge, _Rewriting, _Matching, _Bindings):
                                f"{b1.prop} and {b2.prop}")
         imps = (b1.implies_intr(hyps[1]), b2.implies_intr(hyps[2]))
         return logic.apply_theorem(thm, *(imps if hyps[0] is None else (hyps[0], *imps)))
+
+    @staticmethod
+    def is_elif(st: ast.If) -> bool:
+        """``elif B:``, as opposed to ``else:`` holding a nested ``if B:``. Python's AST
+        has the same shape for both; an ``elif`` starts in the column of its ``if``."""
+        return (len(st.orelse) == 1 and isinstance(st.orelse[0], ast.If)
+                and st.orelse[0].col_offset == st.col_offset)
 
     def is_instance_call(self, e: ast.expr) -> bool:
         """``other(u, v)`` or ``L.name(u, v)``: an instance of a theorem, not ``choose``."""
@@ -536,7 +546,11 @@ class _Compiler(_Terms, _Discharge, _Rewriting, _Matching, _Bindings):
         """``by(witness=t)``: from the fact ``B t`` in scope, ``∃x. B x``."""
         if not claim.is_exists():
             raise PyProofError(f"{where}\n  witness=... needs an existential claim")
-        t = self.term(witness)
+        T = claim.arg.var_T
+        t = self.term_at(witness, T)
+        if t.get_type() != T:
+            raise PyProofError(f"{where}\n  the witness `{ast.unparse(witness)}` has type "
+                               f"{t.get_type()}, the claim quantifies over {T}")
         body = claim.arg.subst_bound(t)
         for f in facts:  # the macro takes the instance beta-normal (a lambda witness has redexes)
             if beta(f.prop) == beta(body):
@@ -657,7 +671,7 @@ class _Compiler(_Terms, _Discharge, _Rewriting, _Matching, _Bindings):
     def theorem_pt(self, name: str) -> ProofTerm:
         """A library theorem, or a cited theorem of this module (generalised over its
         parameters)."""
-        pt = self.local_lemmas.get(name) or ProofTerm.theorem(name)
+        pt = self.local_lemmas.get(name) or normal_pt(ProofTerm.theorem(name))
         if session.ACTIVE is not None and name in session.ACTIVE.extra.get("suc_equations", ()):
             # a recursive definition's equation is stored in the library's form
             # (`f (Suc m) = ...`); proofs write `m + 1`, so cite it in that form
@@ -804,6 +818,10 @@ class _Compiler(_Terms, _Discharge, _Rewriting, _Matching, _Bindings):
         for f in facts:
             if f.prop == prop:
                 return f
+        for f in facts:  # the same up to ~A / A --> false and eta
+            got = defeq.convert(f, prop)
+            if got is not None:
+                return got
         shown = "\n".join(f"    - {f.prop}" for f in facts) or "    (none)"
         raise PyProofError(f"{where}\n  the reason `{ast.unparse(a)}` is not a fact in scope; "
                            f"it reads as `{prop}`\n  facts in scope:\n{shown}")
@@ -985,6 +1003,10 @@ class _Compiler(_Terms, _Discharge, _Rewriting, _Matching, _Bindings):
             via, tried = self.intro(claim, facts)
             if via is not None:
                 return via
+            for f in facts:  # the same up to ~A / A --> false and eta
+                got = defeq.convert(f, claim)
+                if got is not None:
+                    return got
             raise PyProofError(f"{where}\n  no `by(...)` given and the claim is not a fact in "
                                f"scope.\n  claim: {claim}\n  facts in scope:\n{scope}"
                                + self.intro_note(tried) + self.order_hint(claim, facts))
@@ -1072,6 +1094,14 @@ class _Compiler(_Terms, _Discharge, _Rewriting, _Matching, _Bindings):
                 got = self.discharge(claim, list(cited), DEPTH, [])
                 if got is not None:
                     return got
+            got = self.by_cited_equations(claim, cited, facts)
+            if got is not None:
+                return got
+            for f in cited:  # the same up to ~A / A --> false and eta
+                got = defeq.convert(f, claim)
+                if got is not None:
+                    self.uses.append(f"{claim} by fact {f.prop}, up to ~/eta")
+                    return got
             raise PyProofError(f"{where}\n  none of the cited facts "
                                f"({', '.join(str(f.prop) for f in cited) or 'none'}) is the "
                                f"claim, a ∀ instance of it, or a conditional fact whose "
@@ -1100,6 +1130,8 @@ class _Compiler(_Terms, _Discharge, _Rewriting, _Matching, _Bindings):
         else:
             lemma = self.lemma(st, lemma_args[0], where)
             base = self.theorem_pt(lemma)
+        if not lemma_args[1:] and not cited and beta(base.prop) == beta(claim):
+            return beta_pt(base)  # the instance states the claim as it is (a ∀ claim too)
         facts = cited + [f for f in facts if all(f is not c for c in cited)]  # cited first
         for curry in (False, True):  # a conjunctive premise: as a fact, else as two premises
             rule = as_rule(base, curry)
@@ -1158,6 +1190,40 @@ class _Compiler(_Terms, _Discharge, _Rewriting, _Matching, _Bindings):
                 t = t.arg
             else:
                 return frozenset(binders), frozenset(conds), t
+
+    def by_cited_equations(self, claim: Term, cited: list[ProofTerm], facts: list[ProofTerm]
+                           ) -> ProofTerm | None:
+        """``by(e, h)`` with an equation fact ``e: a = b`` among the cited facts: ``e``
+        rewrites the claim (each equation in the direction that applies) and the result is
+        a cited fact or a fact in scope; or ``e`` rewrites a cited fact into the claim; or
+        both meet in the same rewritten form."""
+        eqs = [(str(f.prop), f) for f in cited if as_rule(f, curry=True).concl.is_equals()]
+        if not eqs:
+            return None
+        others = [f for f in cited if all(f is not e for _, e in eqs)]
+        pool = others + [f for f in facts if all(f is not g for g in cited)]
+        try:
+            link = self.rewrite_with(claim, None, eqs, "", "")  # claim = claim'
+        except PyProofError:
+            link = None
+        if link is not None:
+            for f in pool:
+                if beta(f.prop) == beta(link.rhs):
+                    self.uses.append(f"{claim} by fact {f.prop}, rewritten with "
+                                     f"{', '.join(n for n, _ in eqs)}")
+                    return link.symmetric().equal_elim(beta_pt(f))
+        got = self.rewrite_facts(claim, others, eqs)
+        if got is not None:
+            return got
+        if link is not None:  # both rewritten to the same form
+            for f in others:
+                try:
+                    flink = self.rewrite_with(f.prop, None, eqs, "", "")
+                except PyProofError:
+                    continue
+                if beta(flink.rhs) == beta(link.rhs):
+                    return link.symmetric().equal_elim(beta_pt(flink.equal_elim(f)))
+        return None
 
     def intro(self, claim: Term, facts: list[ProofTerm], depth: int = 0
               ) -> tuple[ProofTerm | None, list[str]]:

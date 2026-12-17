@@ -47,7 +47,9 @@ Supported syntax
 ==============================  =====================================================
 ``def f(A: bool, n: nat)``      variables; type ``bool``, ``nat``, a type variable ``T``
                                 (``T = TypeVar("T")``), ``Pred[T]`` (``T ⇒ bool``),
-                                ``Fn[T, U]`` (``T ⇒ U``); ``for x in T`` ranges over it
+                                ``Fn[T, U]`` (``T ⇒ U``), ``Set[T]`` (``T set``), nested
+                                (``Fn[nat, Fn[real, real]]``); ``for x in T`` ranges over
+                                it. The annotations are read as text: nothing to import
 ``given(P, Q, h=R)``            hypotheses (leading statements); ``h=`` names one
 ``show(P)``                     the conclusion; exactly one, after the ``given`` calls
 ``def f(x: real, *, h: P) -> Q``  the statement in the signature: parameters after ``*``
@@ -64,7 +66,9 @@ Supported syntax
 ``k: P = reason``               a step: name, statement, reason. ``reason`` is ``by(...)``
                                 or what stands inside it (``L.lemma``, ``auto``, a fact, a
                                 tuple); ``_`` names nothing
-``k: P``                        no reason: ``P`` is a fact in scope
+``k: P``                        no reason: ``P`` is a fact in scope. A fact and a claim
+                                that differ only in ``~A`` vs ``implies(A, False)`` or by
+                                eta (``lambda b: f(b)`` vs ``f``) match here and in ``by(h)``
 ``assert P, by(reason)``        the explicit form of the same step ("check this");
                                 ``assert P`` alone for a fact in scope, and
                                 ``by(..., name="k")`` names the fact like ``k: P`` does
@@ -74,6 +78,9 @@ Supported syntax
 ``k: P = h``                    ``P`` is ``h``, an instance of the ∀ fact ``h``, or what the
                                 conditional fact ``h: A ⟶ P`` gives when ``A`` is cited or
                                 in scope
+``k: P = by(e, h)``              ``e: a == b`` an equation fact: it rewrites the claim (or
+                                ``h``) until the claim is ``h`` or a fact in scope (Lean's
+                                ``e ▸ h``)
 ``c: a == b <= d < e = by(r1, r2, r3)``  mixed chain, one reason per link. ``==``
                                 link: lemmas/equation facts rewriting in turn, ``(L.x, L.y)``;
                                 order link: ``by``-style arguments (lemma, cited facts,
@@ -82,6 +89,8 @@ Supported syntax
                                 facts (a named fact, a self-call, a nested ``L.x(...)``, a
                                 proposition that is a fact in scope when every argument is
                                 a fact) are its premises; the rest is searched in scope
+``k = h(u, v)``                  the named ∀ fact ``h`` at ``u, v`` (its leading binders);
+                                its remaining premises are found in scope, as for a lemma
 ``k = L.lemma(h1, h2)``         the statement left out: it is what the lemma concludes from
                                 these facts (an iff lemma is used in the direction that
                                 fits); an error asks for the statement if they do not fix
@@ -96,10 +105,15 @@ Supported syntax
 ``if A: .. else: ..``         excluded middle on ``A``; both branches end with the same
                                 claim, which becomes a fact
 ``if A: .. elif B: ..``         needs the fact ``A | B`` in scope (``disjE``); same rule
+``if A: if B: ..`` (nested)     gives ``A ⟶ B ⟶ C``, the curried form the library uses;
+                                ``if A and B:`` gives ``A ∧ B ⟶ C``, a different statement
 ``k: Ex = by(witness=t)``      ``Ex`` is ``any(P(x) for x in D)`` and ``P(t)`` is a fact
+                                in scope, as one fact: for ``any(A and B ...)`` first state
+                                ``A(t) and B(t)`` as a step (``by(auto)`` joins the parts)
 ``k = choose(h)``               ``h: any(P(x) ..)`` is a named fact: the rest of the block is
                                 proved for a fresh ``k`` with ``P(k)`` as a fact; its final
-                                claim may not mention ``k``
+                                claim may not mention ``k``. For ``∃x. ∃y. P``, choose ``x``,
+                                state the inner ``any(...)`` as a named step, then choose ``y``
 ``for x in nat:`` block         fresh ``x`` (also ``bool``, ``type(v)``, ``range(n)``):
                                 adds ``∀x. (last claim)``; ``range(n)`` assumes ``x < n``
                                 inside and gives ``∀x. x < n ⟶ (last claim)``
@@ -139,11 +153,31 @@ Supported syntax
 ``by(all(P(x) for x in T))``    a reason written as a proposition: the fact in scope that
                                 states it (no name needed); ``by(auto)`` also closes an
                                 ``==`` link of a chain
-``a < b``, ``a <= b``           order on any ordered type (``>``, ``>=`` too)
+``a < b``, ``a <= b``           order on any ordered type (``>``, ``>=`` too: ``a >= b`` is
+                                read as ``b <= a``, also written ``greater_eq(a, b)``);
+                                library statements with ``≥``/``>`` are matched and cited
+                                in that form without help
+``IF(c, x, y)``                 the term ``if c then x else y``, as ``x if c else y``
+``The(lambda x: P(x))``         the term ``THE x. P x``
+``nat_interval(m, n)``          ``{m..n}``
+``x in s``, ``Set[T]``          membership; ``{x for x in real if P(x)}`` is a set
+                                (``{x. P x}``); ``for t in type(s)`` ranges over the
+                                element type of ``s``
+``L.c_def``                     the equation of the definition ``c``; ``L.c`` is a theorem
+                                named ``c`` (the theorem wins where both exist)
 ``A | B``, ``A & B``, ``~A``    ∨, ∧, ¬
 ``implies(A, B)``, ``a == b``   ⟶, =
+``x if c else y``               the term ``if c then x else y`` (also ``IF(c, x, y)``)
 ``all(P(x) for x in nat)``      ∀x. P x (``f(x)`` is application); ``any(...)`` is ∃
-``2 * n + 1`` (nat)             arithmetic, read by HolPy's term parser
+``2 * n + 1`` (nat)             arithmetic; a numeral takes the type of the term next to
+                                it (``x + 1`` with ``x: real``) and is nat when nothing
+                                fixes its type (``0 + 0 == 0`` alone is about nat)
+``x <= m - 1`` (x real, m nat)  numeric casts ``nat`` ⊂ ``int`` ⊂ ``real``: a narrower
+                                value next to a wider one is cast up at its leaves
+                                (``x <= of_nat m - 1``, real subtraction); ``real(e)``,
+                                ``int(e)`` cast the whole value (``real(m - 1)`` is
+                                ``of_nat (m - 1)``) and type a numeral (``real(0)``); never
+                                down: use ``floor``/``ceil``/``round``
 ==============================  =====================================================
 
 New iteration domains register with :func:`register_domain` (see ``Domain``).
@@ -186,6 +220,15 @@ theory; ``.save(dir)`` writes a HolPy theory file (same names, so ``L.name`` wor
 loading it), refusing to write theorems with gaps as proved unless ``allow_unproved=True``
 (they become statements without proof). ``recheck_theory(name)`` loads a saved theory and
 has the kernel check every proof in it.
+
+What rewrites what: ``by(L.lemma)`` rewrites the claim with an equation or iff lemma, and
+a rule list ``(L.a, L.b)`` rewrites the claim's left side with each rule in turn until it
+reaches the right side; a cited equation fact rewrites a chain link or a plain claim
+(``by(e, h)``, until the claim is ``h`` or a fact in scope), and nothing rewrites
+under a binder (``lambda``, ``all``, ``The``): unfold such a claim inside a ``for`` block,
+one instance at a time. ``by(...)`` takes at most one lemma besides facts; give several as
+a rule list ``by((L.a, L.b))``, or split the step. A body of ``...`` is only a whole body
+(a statement without proof), not a placeholder after other steps.
 
 Not supported yet: three-way ``elif``, rewriting a fact in scope with a lemma (``by(L.lemma, h)``
 rewrites the claim only), rewriting with conditional lemmas. Errors are reported as ``file:line``.

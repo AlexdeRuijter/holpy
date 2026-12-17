@@ -71,7 +71,11 @@ class _Rewriting:
     """Mixin for the compiler."""
 
     def reason_pt(self, st: ast.stmt, e: ast.expr, where: str) -> tuple[str, ProofTerm]:
-        """A named fact, a lemma, or an instance ``L.x(a, b)`` / ``L.x(u=a)`` of one."""
+        """A named fact, a lemma, or an instance ``L.x(a, b)`` / ``L.x(u=a)`` of one; a named
+        ∀ fact ``h(a, b)`` is instantiated at its leading binders."""
+        if (isinstance(e, ast.Call) and isinstance(e.func, ast.Name)
+                and e.func.id in self.names and not e.keywords):  # type: ignore[attr-defined]
+            return ast.unparse(e), self.fact_instance(e, self.names[e.func.id], where)  # type: ignore[attr-defined]
         if isinstance(e, ast.Call) and not self.is_inv(e):  # type: ignore[attr-defined]
             name = self.lemma(st, e.func, where)  # type: ignore[attr-defined]
             pt = self.theorem_pt(name)  # type: ignore[attr-defined]
@@ -81,10 +85,16 @@ class _Rewriting:
             params = self.theorem_params(name, pt)
             for i, a in enumerate(e.args):
                 if pt.prop.is_forall():
-                    pt = pt.forall_elim(self.term(a))  # type: ignore[attr-defined]
+                    T = pt.prop.arg.var_T
+                    t = self.term_at(a, T)  # type: ignore[attr-defined]
+                    self.check_arg_type(a, t, T, name, pt.prop.arg.var_name, where)
+                    pt = pt.forall_elim(t)
                 elif params is not None and i < len(params) and params[i].name in {
                         v.name for v in pt.prop.get_svars()}:
-                    pt = pt.substitution(Inst(**{params[i].name: self.term(a)}))  # type: ignore[attr-defined]
+                    T = next(v.T for v in pt.prop.get_svars() if v.name == params[i].name)
+                    t = self.term_at(a, T)  # type: ignore[attr-defined]
+                    self.check_arg_type(a, t, T, name, params[i].name, where)
+                    pt = pt.substitution(Inst(**{params[i].name: t}))
                 else:
                     raise PyProofError(f"{where}\n  {name} has no more ∀ binders for "
                                        f"`{ast.unparse(a)}`: {pt.prop}")
@@ -93,6 +103,40 @@ class _Rewriting:
             return e.id, self.names[e.id]  # type: ignore[attr-defined]
         name = self.lemma(st, e, where)  # type: ignore[attr-defined]
         return name, self.theorem_pt(name)  # type: ignore[attr-defined]
+
+    @staticmethod
+    def check_arg_type(a: ast.expr, t: Term, T: Any, name: str, var: str, where: str) -> None:
+        """The argument ``a`` (read as ``t``) fills the variable ``var`` of type ``T``."""
+        if T.get_stvars():
+            try:
+                T.match(t.get_type())
+                return
+            except Exception:
+                pass
+        elif t.get_type() == T:
+            return
+        raise PyProofError(f"{where}\n  the argument `{ast.unparse(a)}` has type "
+                           f"{t.get_type()}, but {name}'s variable {var} has type {T}")
+    def fact_instance(self, e: ast.Call, pt: ProofTerm, where: str) -> ProofTerm:
+        """``h(a, b)`` for the named fact ``h: ∀x y. P x y``: ``P a b``."""
+        h = ast.unparse(e.func)
+        for a in e.args:
+            if not pt.prop.is_forall():
+                raise PyProofError(f"{where}\n  the fact {h} has no more ∀ binders for "
+                                   f"`{ast.unparse(a)}`: {pt.prop}")
+            T = pt.prop.arg.var_T
+            t = self.term_at(a, T)  # type: ignore[attr-defined]
+            if t.get_type() != T and T.get_stvars():
+                try:
+                    t = t.subst_type(t.get_type().match(T))
+                except Exception:
+                    pass
+            if t.get_type() != T:
+                raise PyProofError(f"{where}\n  the argument `{ast.unparse(a)}` has type "
+                                   f"{t.get_type()}, but {h} quantifies "
+                                   f"{pt.prop.arg.var_name} over {T}")
+            pt = pt.forall_elim(t)
+        return beta_pt(pt)
 
     def theorem_params(self, name: str, pt: ProofTerm) -> list[SVar] | None:
         """The schematic variables that positional arguments of ``name(a, b)`` fill, in
