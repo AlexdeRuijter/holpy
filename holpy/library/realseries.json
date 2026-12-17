@@ -23841,7 +23841,1208 @@
                 "hint_backward"
             ],
             "name": "ends_in_real_segment1",
+            "num_gaps": 0,
+            "proof": [
+                {
+                    "args": "member a",
+                    "id": "0",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ member a = (member a)"
+                },
+                {
+                    "args": "closed_real_segment_def, {a: a, b: b}",
+                    "id": "1",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ closed_real_segment a b = {x. ∃u. x = (1 - u) * a + u * b ∧ 0 ≤ u ∧ u ≤ 1}"
+                },
+                {
+                    "args": "",
+                    "id": "2",
+                    "prevs": [
+                        "0",
+                        "1"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ a ∈ closed_real_segment a b ⟷ a ∈ {x. ∃u. x = (1 - u) * a + u * b ∧ 0 ≤ u ∧ u ≤ 1}"
+                },
+                {
+                    "args": "member_collect, {'a: real, P: λx. ∃u. x = (1 - u) * a + u * b ∧ 0 ≤ u ∧ u ≤ 1, x: a}",
+                    "id": "3",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ a ∈ {x. ∃u. x = (1 - u) * a + u * b ∧ 0 ≤ u ∧ u ≤ 1} ⟷ (∃u. a = (1 - u) * a + u * b ∧ 0 ≤ u ∧ u ≤ 1)"
+                },
+                {
+                    "args": "",
+                    "id": "4",
+                    "prevs": [
+                        "2",
+                        "3"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ a ∈ closed_real_segment a b ⟷ (∃u. a = (1 - u) * a + u * b ∧ 0 ≤ u ∧ u ≤ 1)"
+                },
+                {
+                    "args": "",
+                    "id": "5",
+                    "prevs": [
+                        "4"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ (∃u. a = (1 - u) * a + u * b ∧ 0 ≤ u ∧ u ≤ 1) ⟷ a ∈ closed_real_segment a b"
+                },
+                {
+                    "args": "a = a * b + a * 1 + a * a * -1 + a * b * -1 + a * a * -1 * -1",
+                    "id": "6",
+                    "prevs": [],
+                    "rule": "real_linarith",
+                    "th": "⊢ a = a * b + a * 1 + a * a * -1 + a * b * -1 + a * a * -1 * -1"
+                },
+                {
+                    "args": "(plus::real ⇒ real ⇒ real)",
+                    "id": "7",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ (plus::real ⇒ real ⇒ real) = plus"
+                },
+                {
+                    "args": "(times::real ⇒ real ⇒ real)",
+                    "id": "8",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ (times::real ⇒ real ⇒ real) = times"
+                },
+                {
+                    "args": "real_poly_neg2, {x: (1::real), y: a - a}",
+                    "id": "9",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ 1 - (a - a) = 1 + -1 * (a - a)"
+                },
+                {
+                    "args": "plus (1::real)",
+                    "id": "10",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ plus (1::real) = plus 1"
+                },
+                {
+                    "args": "times (-(1::real))",
+                    "id": "11",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ times (-(1::real)) = times (-1)"
+                },
+                {
+                    "args": "real_poly_neg2, {x: a, y: a}",
+                    "id": "12",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ a - a = a + -1 * a"
+                },
+                {
+                    "args": "",
+                    "id": "13",
+                    "prevs": [
+                        "11",
+                        "12"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ -1 * (a - a) = -1 * (a + -1 * a)"
+                },
+                {
+                    "args": "",
+                    "id": "14",
+                    "prevs": [
+                        "10",
+                        "13"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ 1 + -1 * (a - a) = 1 + -1 * (a + -1 * a)"
+                },
+                {
+                    "args": "",
+                    "id": "15",
+                    "prevs": [
+                        "9",
+                        "14"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ 1 - (a - a) = 1 + -1 * (a + -1 * a)"
+                },
+                {
+                    "args": "",
+                    "id": "16",
+                    "prevs": [
+                        "8",
+                        "15"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ times (1 - (a - a)) = times (1 + -1 * (a + -1 * a))"
+                },
+                {
+                    "args": "a",
+                    "id": "17",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ a = a"
+                },
+                {
+                    "args": "",
+                    "id": "18",
+                    "prevs": [
+                        "16",
+                        "17"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ (1 - (a - a)) * a = (1 + -1 * (a + -1 * a)) * a"
+                },
+                {
+                    "args": "",
+                    "id": "19",
+                    "prevs": [
+                        "7",
+                        "18"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ plus ((1 - (a - a)) * a) = plus ((1 + -1 * (a + -1 * a)) * a)"
+                },
+                {
+                    "args": "",
+                    "id": "20",
+                    "prevs": [
+                        "8",
+                        "12"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ times (a - a) = times (a + -1 * a)"
+                },
+                {
+                    "args": "b",
+                    "id": "21",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ b = b"
+                },
+                {
+                    "args": "",
+                    "id": "22",
+                    "prevs": [
+                        "20",
+                        "21"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ (a - a) * b = (a + -1 * a) * b"
+                },
+                {
+                    "args": "",
+                    "id": "23",
+                    "prevs": [
+                        "19",
+                        "22"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ (1 - (a - a)) * a + (a - a) * b = (1 + -1 * (a + -1 * a)) * a + (a + -1 * a) * b"
+                },
+                {
+                    "args": "plus a",
+                    "id": "24",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ plus a = plus a"
+                },
+                {
+                    "args": "real_mult_comm, {x: -(1::real), y: a}",
+                    "id": "25",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ -1 * a = a * -1"
+                },
+                {
+                    "args": "",
+                    "id": "26",
+                    "prevs": [
+                        "24",
+                        "25"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ a + -1 * a = a + a * -1"
+                },
+                {
+                    "args": "",
+                    "id": "27",
+                    "prevs": [
+                        "11",
+                        "26"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ -1 * (a + -1 * a) = -1 * (a + a * -1)"
+                },
+                {
+                    "args": "real_add_ldistrib, {x: -(1::real), y: a, z: a * -1}",
+                    "id": "28",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ -1 * (a + a * -1) = -1 * a + -1 * (a * -1)"
+                },
+                {
+                    "args": "",
+                    "id": "29",
+                    "prevs": [
+                        "7",
+                        "25"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ plus (-1 * a) = plus (a * -1)"
+                },
+                {
+                    "args": "real_mult_assoc, {x: -(1::real), y: a, z: -(1::real)}",
+                    "id": "30",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ -1 * (a * -1) = -1 * a * -1"
+                },
+                {
+                    "args": "",
+                    "id": "31",
+                    "prevs": [
+                        "8",
+                        "25"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ times (-1 * a) = times (a * -1)"
+                },
+                {
+                    "args": "-(1::real)",
+                    "id": "32",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ -(1::real) = -1"
+                },
+                {
+                    "args": "",
+                    "id": "33",
+                    "prevs": [
+                        "31",
+                        "32"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ -1 * a * -1 = a * -1 * -1"
+                },
+                {
+                    "args": "",
+                    "id": "34",
+                    "prevs": [
+                        "30",
+                        "33"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ -1 * (a * -1) = a * -1 * -1"
+                },
+                {
+                    "args": "",
+                    "id": "35",
+                    "prevs": [
+                        "29",
+                        "34"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ -1 * a + -1 * (a * -1) = a * -1 + a * -1 * -1"
+                },
+                {
+                    "args": "",
+                    "id": "36",
+                    "prevs": [
+                        "28",
+                        "35"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ -1 * (a + a * -1) = a * -1 + a * -1 * -1"
+                },
+                {
+                    "args": "",
+                    "id": "37",
+                    "prevs": [
+                        "27",
+                        "36"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ -1 * (a + -1 * a) = a * -1 + a * -1 * -1"
+                },
+                {
+                    "args": "",
+                    "id": "38",
+                    "prevs": [
+                        "10",
+                        "37"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ 1 + -1 * (a + -1 * a) = 1 + (a * -1 + a * -1 * -1)"
+                },
+                {
+                    "args": "real_add_assoc, {x: (1::real), y: a * -1, z: a * -1 * -1}",
+                    "id": "39",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ 1 + (a * -1 + a * -1 * -1) = 1 + a * -1 + a * -1 * -1"
+                },
+                {
+                    "args": "",
+                    "id": "40",
+                    "prevs": [
+                        "38",
+                        "39"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ 1 + -1 * (a + -1 * a) = 1 + a * -1 + a * -1 * -1"
+                },
+                {
+                    "args": "",
+                    "id": "41",
+                    "prevs": [
+                        "8",
+                        "40"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ times (1 + -1 * (a + -1 * a)) = times (1 + a * -1 + a * -1 * -1)"
+                },
+                {
+                    "args": "",
+                    "id": "42",
+                    "prevs": [
+                        "41",
+                        "17"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ (1 + -1 * (a + -1 * a)) * a = (1 + a * -1 + a * -1 * -1) * a"
+                },
+                {
+                    "args": "real_add_rdistrib, {x: 1 + a * -1, y: a * -1 * -1, z: a}",
+                    "id": "43",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ (1 + a * -1 + a * -1 * -1) * a = (1 + a * -1) * a + a * -1 * -1 * a"
+                },
+                {
+                    "args": "real_add_rdistrib, {x: (1::real), y: a * -1, z: a}",
+                    "id": "44",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ (1 + a * -1) * a = 1 * a + a * -1 * a"
+                },
+                {
+                    "args": "real_mult_comm, {x: (1::real), y: a}",
+                    "id": "45",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ 1 * a = a * 1"
+                },
+                {
+                    "args": "",
+                    "id": "46",
+                    "prevs": [
+                        "7",
+                        "45"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ plus (1 * a) = plus (a * 1)"
+                },
+                {
+                    "args": "real_mult_assoc, {x: a, y: -(1::real), z: a}",
+                    "id": "47",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ a * (-1 * a) = a * -1 * a"
+                },
+                {
+                    "args": "",
+                    "id": "48",
+                    "prevs": [
+                        "47"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ a * -1 * a = a * (-1 * a)"
+                },
+                {
+                    "args": "times a",
+                    "id": "49",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ times a = times a"
+                },
+                {
+                    "args": "",
+                    "id": "50",
+                    "prevs": [
+                        "49",
+                        "25"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ a * (-1 * a) = a * (a * -1)"
+                },
+                {
+                    "args": "",
+                    "id": "51",
+                    "prevs": [
+                        "48",
+                        "50"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ a * -1 * a = a * (a * -1)"
+                },
+                {
+                    "args": "real_mult_assoc, {x: a, y: a, z: -(1::real)}",
+                    "id": "52",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ a * (a * -1) = a * a * -1"
+                },
+                {
+                    "args": "",
+                    "id": "53",
+                    "prevs": [
+                        "51",
+                        "52"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ a * -1 * a = a * a * -1"
+                },
+                {
+                    "args": "",
+                    "id": "54",
+                    "prevs": [
+                        "46",
+                        "53"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ 1 * a + a * -1 * a = a * 1 + a * a * -1"
+                },
+                {
+                    "args": "",
+                    "id": "55",
+                    "prevs": [
+                        "44",
+                        "54"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ (1 + a * -1) * a = a * 1 + a * a * -1"
+                },
+                {
+                    "args": "",
+                    "id": "56",
+                    "prevs": [
+                        "7",
+                        "55"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ plus ((1 + a * -1) * a) = plus (a * 1 + a * a * -1)"
+                },
+                {
+                    "args": "real_mult_assoc, {x: a * -1, y: -(1::real), z: a}",
+                    "id": "57",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ a * -1 * (-1 * a) = a * -1 * -1 * a"
+                },
+                {
+                    "args": "",
+                    "id": "58",
+                    "prevs": [
+                        "57"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ a * -1 * -1 * a = a * -1 * (-1 * a)"
+                },
+                {
+                    "args": "times (a * -1)",
+                    "id": "59",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ times (a * -1) = times (a * -1)"
+                },
+                {
+                    "args": "",
+                    "id": "60",
+                    "prevs": [
+                        "59",
+                        "25"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ a * -1 * (-1 * a) = a * -1 * (a * -1)"
+                },
+                {
+                    "args": "",
+                    "id": "61",
+                    "prevs": [
+                        "58",
+                        "60"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ a * -1 * -1 * a = a * -1 * (a * -1)"
+                },
+                {
+                    "args": "real_mult_assoc, {x: a * -1, y: a, z: -(1::real)}",
+                    "id": "62",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ a * -1 * (a * -1) = a * -1 * a * -1"
+                },
+                {
+                    "args": "",
+                    "id": "63",
+                    "prevs": [
+                        "61",
+                        "62"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ a * -1 * -1 * a = a * -1 * a * -1"
+                },
+                {
+                    "args": "",
+                    "id": "64",
+                    "prevs": [
+                        "8",
+                        "53"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ times (a * -1 * a) = times (a * a * -1)"
+                },
+                {
+                    "args": "",
+                    "id": "65",
+                    "prevs": [
+                        "64",
+                        "32"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ a * -1 * a * -1 = a * a * -1 * -1"
+                },
+                {
+                    "args": "",
+                    "id": "66",
+                    "prevs": [
+                        "63",
+                        "65"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ a * -1 * -1 * a = a * a * -1 * -1"
+                },
+                {
+                    "args": "",
+                    "id": "67",
+                    "prevs": [
+                        "56",
+                        "66"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ (1 + a * -1) * a + a * -1 * -1 * a = a * 1 + a * a * -1 + a * a * -1 * -1"
+                },
+                {
+                    "args": "",
+                    "id": "68",
+                    "prevs": [
+                        "43",
+                        "67"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ (1 + a * -1 + a * -1 * -1) * a = a * 1 + a * a * -1 + a * a * -1 * -1"
+                },
+                {
+                    "args": "",
+                    "id": "69",
+                    "prevs": [
+                        "42",
+                        "68"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ (1 + -1 * (a + -1 * a)) * a = a * 1 + a * a * -1 + a * a * -1 * -1"
+                },
+                {
+                    "args": "",
+                    "id": "70",
+                    "prevs": [
+                        "7",
+                        "69"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ plus ((1 + -1 * (a + -1 * a)) * a) = plus (a * 1 + a * a * -1 + a * a * -1 * -1)"
+                },
+                {
+                    "args": "",
+                    "id": "71",
+                    "prevs": [
+                        "8",
+                        "26"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ times (a + -1 * a) = times (a + a * -1)"
+                },
+                {
+                    "args": "",
+                    "id": "72",
+                    "prevs": [
+                        "71",
+                        "21"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ (a + -1 * a) * b = (a + a * -1) * b"
+                },
+                {
+                    "args": "real_add_rdistrib, {x: a, y: a * -1, z: b}",
+                    "id": "73",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ (a + a * -1) * b = a * b + a * -1 * b"
+                },
+                {
+                    "args": "plus (a * b)",
+                    "id": "74",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ plus (a * b) = plus (a * b)"
+                },
+                {
+                    "args": "real_mult_assoc, {x: a, y: -(1::real), z: b}",
+                    "id": "75",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ a * (-1 * b) = a * -1 * b"
+                },
+                {
+                    "args": "",
+                    "id": "76",
+                    "prevs": [
+                        "75"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ a * -1 * b = a * (-1 * b)"
+                },
+                {
+                    "args": "real_mult_comm, {x: -(1::real), y: b}",
+                    "id": "77",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ -1 * b = b * -1"
+                },
+                {
+                    "args": "",
+                    "id": "78",
+                    "prevs": [
+                        "49",
+                        "77"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ a * (-1 * b) = a * (b * -1)"
+                },
+                {
+                    "args": "",
+                    "id": "79",
+                    "prevs": [
+                        "76",
+                        "78"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ a * -1 * b = a * (b * -1)"
+                },
+                {
+                    "args": "real_mult_assoc, {x: a, y: b, z: -(1::real)}",
+                    "id": "80",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ a * (b * -1) = a * b * -1"
+                },
+                {
+                    "args": "",
+                    "id": "81",
+                    "prevs": [
+                        "79",
+                        "80"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ a * -1 * b = a * b * -1"
+                },
+                {
+                    "args": "",
+                    "id": "82",
+                    "prevs": [
+                        "74",
+                        "81"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ a * b + a * -1 * b = a * b + a * b * -1"
+                },
+                {
+                    "args": "",
+                    "id": "83",
+                    "prevs": [
+                        "73",
+                        "82"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ (a + a * -1) * b = a * b + a * b * -1"
+                },
+                {
+                    "args": "",
+                    "id": "84",
+                    "prevs": [
+                        "72",
+                        "83"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ (a + -1 * a) * b = a * b + a * b * -1"
+                },
+                {
+                    "args": "",
+                    "id": "85",
+                    "prevs": [
+                        "70",
+                        "84"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ (1 + -1 * (a + -1 * a)) * a + (a + -1 * a) * b = a * 1 + a * a * -1 + a * a * -1 * -1 + (a * b + a * b * -1)"
+                },
+                {
+                    "args": "real_add_assoc, {x: a * 1 + a * a * -1 + a * a * -1 * -1, y: a * b, z: a * b * -1}",
+                    "id": "86",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ a * 1 + a * a * -1 + a * a * -1 * -1 + (a * b + a * b * -1) = a * 1 + a * a * -1 + a * a * -1 * -1 + a * b + a * b * -1"
+                },
+                {
+                    "args": "real_add_assoc, {x: a * 1 + a * a * -1, y: a * a * -1 * -1, z: a * b}",
+                    "id": "87",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ a * 1 + a * a * -1 + (a * a * -1 * -1 + a * b) = a * 1 + a * a * -1 + a * a * -1 * -1 + a * b"
+                },
+                {
+                    "args": "",
+                    "id": "88",
+                    "prevs": [
+                        "87"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ a * 1 + a * a * -1 + a * a * -1 * -1 + a * b = a * 1 + a * a * -1 + (a * a * -1 * -1 + a * b)"
+                },
+                {
+                    "args": "plus (a * 1 + a * a * -1)",
+                    "id": "89",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ plus (a * 1 + a * a * -1) = plus (a * 1 + a * a * -1)"
+                },
+                {
+                    "args": "real_add_comm, {x: a * a * -1 * -1, y: a * b}",
+                    "id": "90",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ a * a * -1 * -1 + a * b = a * b + a * a * -1 * -1"
+                },
+                {
+                    "args": "",
+                    "id": "91",
+                    "prevs": [
+                        "89",
+                        "90"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ a * 1 + a * a * -1 + (a * a * -1 * -1 + a * b) = a * 1 + a * a * -1 + (a * b + a * a * -1 * -1)"
+                },
+                {
+                    "args": "",
+                    "id": "92",
+                    "prevs": [
+                        "88",
+                        "91"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ a * 1 + a * a * -1 + a * a * -1 * -1 + a * b = a * 1 + a * a * -1 + (a * b + a * a * -1 * -1)"
+                },
+                {
+                    "args": "real_add_assoc, {x: a * 1 + a * a * -1, y: a * b, z: a * a * -1 * -1}",
+                    "id": "93",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ a * 1 + a * a * -1 + (a * b + a * a * -1 * -1) = a * 1 + a * a * -1 + a * b + a * a * -1 * -1"
+                },
+                {
+                    "args": "",
+                    "id": "94",
+                    "prevs": [
+                        "92",
+                        "93"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ a * 1 + a * a * -1 + a * a * -1 * -1 + a * b = a * 1 + a * a * -1 + a * b + a * a * -1 * -1"
+                },
+                {
+                    "args": "real_add_assoc, {x: a * 1, y: a * a * -1, z: a * b}",
+                    "id": "95",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ a * 1 + (a * a * -1 + a * b) = a * 1 + a * a * -1 + a * b"
+                },
+                {
+                    "args": "",
+                    "id": "96",
+                    "prevs": [
+                        "95"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ a * 1 + a * a * -1 + a * b = a * 1 + (a * a * -1 + a * b)"
+                },
+                {
+                    "args": "plus (a * 1)",
+                    "id": "97",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ plus (a * 1) = plus (a * 1)"
+                },
+                {
+                    "args": "real_add_comm, {x: a * a * -1, y: a * b}",
+                    "id": "98",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ a * a * -1 + a * b = a * b + a * a * -1"
+                },
+                {
+                    "args": "",
+                    "id": "99",
+                    "prevs": [
+                        "97",
+                        "98"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ a * 1 + (a * a * -1 + a * b) = a * 1 + (a * b + a * a * -1)"
+                },
+                {
+                    "args": "",
+                    "id": "100",
+                    "prevs": [
+                        "96",
+                        "99"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ a * 1 + a * a * -1 + a * b = a * 1 + (a * b + a * a * -1)"
+                },
+                {
+                    "args": "real_add_assoc, {x: a * 1, y: a * b, z: a * a * -1}",
+                    "id": "101",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ a * 1 + (a * b + a * a * -1) = a * 1 + a * b + a * a * -1"
+                },
+                {
+                    "args": "",
+                    "id": "102",
+                    "prevs": [
+                        "100",
+                        "101"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ a * 1 + a * a * -1 + a * b = a * 1 + a * b + a * a * -1"
+                },
+                {
+                    "args": "real_add_comm, {x: a * 1, y: a * b}",
+                    "id": "103",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ a * 1 + a * b = a * b + a * 1"
+                },
+                {
+                    "args": "",
+                    "id": "104",
+                    "prevs": [
+                        "7",
+                        "103"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ plus (a * 1 + a * b) = plus (a * b + a * 1)"
+                },
+                {
+                    "args": "a * a * -1",
+                    "id": "105",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ a * a * -1 = a * a * -1"
+                },
+                {
+                    "args": "",
+                    "id": "106",
+                    "prevs": [
+                        "104",
+                        "105"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ a * 1 + a * b + a * a * -1 = a * b + a * 1 + a * a * -1"
+                },
+                {
+                    "args": "",
+                    "id": "107",
+                    "prevs": [
+                        "102",
+                        "106"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ a * 1 + a * a * -1 + a * b = a * b + a * 1 + a * a * -1"
+                },
+                {
+                    "args": "",
+                    "id": "108",
+                    "prevs": [
+                        "7",
+                        "107"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ plus (a * 1 + a * a * -1 + a * b) = plus (a * b + a * 1 + a * a * -1)"
+                },
+                {
+                    "args": "a * a * -1 * -1",
+                    "id": "109",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ a * a * -1 * -1 = a * a * -1 * -1"
+                },
+                {
+                    "args": "",
+                    "id": "110",
+                    "prevs": [
+                        "108",
+                        "109"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ a * 1 + a * a * -1 + a * b + a * a * -1 * -1 = a * b + a * 1 + a * a * -1 + a * a * -1 * -1"
+                },
+                {
+                    "args": "",
+                    "id": "111",
+                    "prevs": [
+                        "94",
+                        "110"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ a * 1 + a * a * -1 + a * a * -1 * -1 + a * b = a * b + a * 1 + a * a * -1 + a * a * -1 * -1"
+                },
+                {
+                    "args": "",
+                    "id": "112",
+                    "prevs": [
+                        "7",
+                        "111"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ plus (a * 1 + a * a * -1 + a * a * -1 * -1 + a * b) = plus (a * b + a * 1 + a * a * -1 + a * a * -1 * -1)"
+                },
+                {
+                    "args": "a * b * -1",
+                    "id": "113",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ a * b * -1 = a * b * -1"
+                },
+                {
+                    "args": "",
+                    "id": "114",
+                    "prevs": [
+                        "112",
+                        "113"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ a * 1 + a * a * -1 + a * a * -1 * -1 + a * b + a * b * -1 = a * b + a * 1 + a * a * -1 + a * a * -1 * -1 + a * b * -1"
+                },
+                {
+                    "args": "",
+                    "id": "115",
+                    "prevs": [
+                        "86",
+                        "114"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ a * 1 + a * a * -1 + a * a * -1 * -1 + (a * b + a * b * -1) = a * b + a * 1 + a * a * -1 + a * a * -1 * -1 + a * b * -1"
+                },
+                {
+                    "args": "real_add_assoc, {x: a * b + a * 1 + a * a * -1, y: a * a * -1 * -1, z: a * b * -1}",
+                    "id": "116",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ a * b + a * 1 + a * a * -1 + (a * a * -1 * -1 + a * b * -1) = a * b + a * 1 + a * a * -1 + a * a * -1 * -1 + a * b * -1"
+                },
+                {
+                    "args": "",
+                    "id": "117",
+                    "prevs": [
+                        "116"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ a * b + a * 1 + a * a * -1 + a * a * -1 * -1 + a * b * -1 = a * b + a * 1 + a * a * -1 + (a * a * -1 * -1 + a * b * -1)"
+                },
+                {
+                    "args": "plus (a * b + a * 1 + a * a * -1)",
+                    "id": "118",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ plus (a * b + a * 1 + a * a * -1) = plus (a * b + a * 1 + a * a * -1)"
+                },
+                {
+                    "args": "real_add_comm, {x: a * a * -1 * -1, y: a * b * -1}",
+                    "id": "119",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ a * a * -1 * -1 + a * b * -1 = a * b * -1 + a * a * -1 * -1"
+                },
+                {
+                    "args": "",
+                    "id": "120",
+                    "prevs": [
+                        "118",
+                        "119"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ a * b + a * 1 + a * a * -1 + (a * a * -1 * -1 + a * b * -1) = a * b + a * 1 + a * a * -1 + (a * b * -1 + a * a * -1 * -1)"
+                },
+                {
+                    "args": "",
+                    "id": "121",
+                    "prevs": [
+                        "117",
+                        "120"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ a * b + a * 1 + a * a * -1 + a * a * -1 * -1 + a * b * -1 = a * b + a * 1 + a * a * -1 + (a * b * -1 + a * a * -1 * -1)"
+                },
+                {
+                    "args": "real_add_assoc, {x: a * b + a * 1 + a * a * -1, y: a * b * -1, z: a * a * -1 * -1}",
+                    "id": "122",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ a * b + a * 1 + a * a * -1 + (a * b * -1 + a * a * -1 * -1) = a * b + a * 1 + a * a * -1 + a * b * -1 + a * a * -1 * -1"
+                },
+                {
+                    "args": "",
+                    "id": "123",
+                    "prevs": [
+                        "121",
+                        "122"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ a * b + a * 1 + a * a * -1 + a * a * -1 * -1 + a * b * -1 = a * b + a * 1 + a * a * -1 + a * b * -1 + a * a * -1 * -1"
+                },
+                {
+                    "args": "",
+                    "id": "124",
+                    "prevs": [
+                        "115",
+                        "123"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ a * 1 + a * a * -1 + a * a * -1 * -1 + (a * b + a * b * -1) = a * b + a * 1 + a * a * -1 + a * b * -1 + a * a * -1 * -1"
+                },
+                {
+                    "args": "",
+                    "id": "125",
+                    "prevs": [
+                        "85",
+                        "124"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ (1 + -1 * (a + -1 * a)) * a + (a + -1 * a) * b = a * b + a * 1 + a * a * -1 + a * b * -1 + a * a * -1 * -1"
+                },
+                {
+                    "args": "",
+                    "id": "126",
+                    "prevs": [
+                        "23",
+                        "125"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ (1 - (a - a)) * a + (a - a) * b = a * b + a * 1 + a * a * -1 + a * b * -1 + a * a * -1 * -1"
+                },
+                {
+                    "args": "",
+                    "id": "127",
+                    "prevs": [
+                        "126"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ a * b + a * 1 + a * a * -1 + a * b * -1 + a * a * -1 * -1 = (1 - (a - a)) * a + (a - a) * b"
+                },
+                {
+                    "args": "",
+                    "id": "128",
+                    "prevs": [
+                        "6",
+                        "127"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ a = (1 - (a - a)) * a + (a - a) * b"
+                },
+                {
+                    "args": "0 ≤ a - a",
+                    "id": "129",
+                    "prevs": [
+                        "128"
+                    ],
+                    "rule": "real_linarith",
+                    "th": "⊢ 0 ≤ a - a"
+                },
+                {
+                    "args": "a - a ≤ 1",
+                    "id": "130",
+                    "prevs": [
+                        "128",
+                        "129"
+                    ],
+                    "rule": "real_linarith",
+                    "th": "⊢ a - a ≤ 1"
+                },
+                {
+                    "args": "conjI",
+                    "id": "131",
+                    "prevs": [
+                        "129",
+                        "130"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "⊢ 0 ≤ a - a ∧ a - a ≤ 1"
+                },
+                {
+                    "args": "conjI",
+                    "id": "132",
+                    "prevs": [
+                        "128",
+                        "131"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "⊢ a = (1 - (a - a)) * a + (a - a) * b ∧ 0 ≤ a - a ∧ a - a ≤ 1"
+                },
+                {
+                    "args": "exI, {'a: real, P: λa1. a = (1 - a1) * a + a1 * b ∧ 0 ≤ a1 ∧ a1 ≤ 1, a: a - a}",
+                    "id": "133",
+                    "prevs": [
+                        "132"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ ∃u. a = (1 - u) * a + u * b ∧ 0 ≤ u ∧ u ≤ 1"
+                },
+                {
+                    "args": "",
+                    "id": "134",
+                    "prevs": [
+                        "5",
+                        "133"
+                    ],
+                    "rule": "rewrite_fact_with_prev",
+                    "th": "⊢ a ∈ closed_real_segment a b"
+                }
+            ],
             "prop": "a ∈ closed_real_segment a b",
+            "source": {
+                "function": "ends_in_real_segment1",
+                "line": 15,
+                "module": "scripts.library_pyproofs.realseries"
+            },
             "ty": "thm",
             "vars": {
                 "a": "real",
@@ -23854,7 +25055,2100 @@
                 "hint_backward"
             ],
             "name": "ends_in_real_segment2",
+            "num_gaps": 0,
+            "proof": [
+                {
+                    "args": "member b",
+                    "id": "0",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ member b = (member b)"
+                },
+                {
+                    "args": "closed_real_segment_def, {a: a, b: b}",
+                    "id": "1",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ closed_real_segment a b = {x. ∃u. x = (1 - u) * a + u * b ∧ 0 ≤ u ∧ u ≤ 1}"
+                },
+                {
+                    "args": "",
+                    "id": "2",
+                    "prevs": [
+                        "0",
+                        "1"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ b ∈ closed_real_segment a b ⟷ b ∈ {x. ∃u. x = (1 - u) * a + u * b ∧ 0 ≤ u ∧ u ≤ 1}"
+                },
+                {
+                    "args": "member_collect, {'a: real, P: λx. ∃u. x = (1 - u) * a + u * b ∧ 0 ≤ u ∧ u ≤ 1, x: b}",
+                    "id": "3",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ b ∈ {x. ∃u. x = (1 - u) * a + u * b ∧ 0 ≤ u ∧ u ≤ 1} ⟷ (∃u. b = (1 - u) * a + u * b ∧ 0 ≤ u ∧ u ≤ 1)"
+                },
+                {
+                    "args": "",
+                    "id": "4",
+                    "prevs": [
+                        "2",
+                        "3"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ b ∈ closed_real_segment a b ⟷ (∃u. b = (1 - u) * a + u * b ∧ 0 ≤ u ∧ u ≤ 1)"
+                },
+                {
+                    "args": "",
+                    "id": "5",
+                    "prevs": [
+                        "4"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ (∃u. b = (1 - u) * a + u * b ∧ 0 ≤ u ∧ u ≤ 1) ⟷ b ∈ closed_real_segment a b"
+                },
+                {
+                    "args": "b = a * b + a * 1 + b * 1 + a * a * -1 + a * b * -1 + a * 1 * -1 + a * a * -1 * -1",
+                    "id": "6",
+                    "prevs": [],
+                    "rule": "real_linarith",
+                    "th": "⊢ b = a * b + a * 1 + b * 1 + a * a * -1 + a * b * -1 + a * 1 * -1 + a * a * -1 * -1"
+                },
+                {
+                    "args": "(plus::real ⇒ real ⇒ real)",
+                    "id": "7",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ (plus::real ⇒ real ⇒ real) = plus"
+                },
+                {
+                    "args": "(times::real ⇒ real ⇒ real)",
+                    "id": "8",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ (times::real ⇒ real ⇒ real) = times"
+                },
+                {
+                    "args": "real_poly_neg2, {x: (1::real), y: a - a + 1}",
+                    "id": "9",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ 1 - (a - a + 1) = 1 + -1 * (a - a + 1)"
+                },
+                {
+                    "args": "plus (1::real)",
+                    "id": "10",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ plus (1::real) = plus 1"
+                },
+                {
+                    "args": "times (-(1::real))",
+                    "id": "11",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ times (-(1::real)) = times (-1)"
+                },
+                {
+                    "args": "real_poly_neg2, {x: a, y: a}",
+                    "id": "12",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ a - a = a + -1 * a"
+                },
+                {
+                    "args": "",
+                    "id": "13",
+                    "prevs": [
+                        "7",
+                        "12"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ plus (a - a) = plus (a + -1 * a)"
+                },
+                {
+                    "args": "(1::real)",
+                    "id": "14",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ (1::real) = 1"
+                },
+                {
+                    "args": "",
+                    "id": "15",
+                    "prevs": [
+                        "13",
+                        "14"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ a - a + 1 = a + -1 * a + 1"
+                },
+                {
+                    "args": "",
+                    "id": "16",
+                    "prevs": [
+                        "11",
+                        "15"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ -1 * (a - a + 1) = -1 * (a + -1 * a + 1)"
+                },
+                {
+                    "args": "",
+                    "id": "17",
+                    "prevs": [
+                        "10",
+                        "16"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ 1 + -1 * (a - a + 1) = 1 + -1 * (a + -1 * a + 1)"
+                },
+                {
+                    "args": "",
+                    "id": "18",
+                    "prevs": [
+                        "9",
+                        "17"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ 1 - (a - a + 1) = 1 + -1 * (a + -1 * a + 1)"
+                },
+                {
+                    "args": "",
+                    "id": "19",
+                    "prevs": [
+                        "8",
+                        "18"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ times (1 - (a - a + 1)) = times (1 + -1 * (a + -1 * a + 1))"
+                },
+                {
+                    "args": "a",
+                    "id": "20",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ a = a"
+                },
+                {
+                    "args": "",
+                    "id": "21",
+                    "prevs": [
+                        "19",
+                        "20"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ (1 - (a - a + 1)) * a = (1 + -1 * (a + -1 * a + 1)) * a"
+                },
+                {
+                    "args": "",
+                    "id": "22",
+                    "prevs": [
+                        "7",
+                        "21"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ plus ((1 - (a - a + 1)) * a) = plus ((1 + -1 * (a + -1 * a + 1)) * a)"
+                },
+                {
+                    "args": "",
+                    "id": "23",
+                    "prevs": [
+                        "8",
+                        "15"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ times (a - a + 1) = times (a + -1 * a + 1)"
+                },
+                {
+                    "args": "b",
+                    "id": "24",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ b = b"
+                },
+                {
+                    "args": "",
+                    "id": "25",
+                    "prevs": [
+                        "23",
+                        "24"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ (a - a + 1) * b = (a + -1 * a + 1) * b"
+                },
+                {
+                    "args": "",
+                    "id": "26",
+                    "prevs": [
+                        "22",
+                        "25"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ (1 - (a - a + 1)) * a + (a - a + 1) * b = (1 + -1 * (a + -1 * a + 1)) * a + (a + -1 * a + 1) * b"
+                },
+                {
+                    "args": "plus a",
+                    "id": "27",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ plus a = plus a"
+                },
+                {
+                    "args": "real_mult_comm, {x: -(1::real), y: a}",
+                    "id": "28",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ -1 * a = a * -1"
+                },
+                {
+                    "args": "",
+                    "id": "29",
+                    "prevs": [
+                        "27",
+                        "28"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ a + -1 * a = a + a * -1"
+                },
+                {
+                    "args": "",
+                    "id": "30",
+                    "prevs": [
+                        "7",
+                        "29"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ plus (a + -1 * a) = plus (a + a * -1)"
+                },
+                {
+                    "args": "",
+                    "id": "31",
+                    "prevs": [
+                        "30",
+                        "14"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ a + -1 * a + 1 = a + a * -1 + 1"
+                },
+                {
+                    "args": "real_add_assoc, {x: a, y: a * -1, z: (1::real)}",
+                    "id": "32",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ a + (a * -1 + 1) = a + a * -1 + 1"
+                },
+                {
+                    "args": "",
+                    "id": "33",
+                    "prevs": [
+                        "32"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ a + a * -1 + 1 = a + (a * -1 + 1)"
+                },
+                {
+                    "args": "real_add_comm, {x: a * -1, y: (1::real)}",
+                    "id": "34",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ a * -1 + 1 = 1 + a * -1"
+                },
+                {
+                    "args": "",
+                    "id": "35",
+                    "prevs": [
+                        "27",
+                        "34"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ a + (a * -1 + 1) = a + (1 + a * -1)"
+                },
+                {
+                    "args": "",
+                    "id": "36",
+                    "prevs": [
+                        "33",
+                        "35"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ a + a * -1 + 1 = a + (1 + a * -1)"
+                },
+                {
+                    "args": "real_add_assoc, {x: a, y: (1::real), z: a * -1}",
+                    "id": "37",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ a + (1 + a * -1) = a + 1 + a * -1"
+                },
+                {
+                    "args": "",
+                    "id": "38",
+                    "prevs": [
+                        "36",
+                        "37"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ a + a * -1 + 1 = a + 1 + a * -1"
+                },
+                {
+                    "args": "",
+                    "id": "39",
+                    "prevs": [
+                        "31",
+                        "38"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ a + -1 * a + 1 = a + 1 + a * -1"
+                },
+                {
+                    "args": "",
+                    "id": "40",
+                    "prevs": [
+                        "11",
+                        "39"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ -1 * (a + -1 * a + 1) = -1 * (a + 1 + a * -1)"
+                },
+                {
+                    "args": "real_add_ldistrib, {x: -(1::real), y: a + 1, z: a * -1}",
+                    "id": "41",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ -1 * (a + 1 + a * -1) = -1 * (a + 1) + -1 * (a * -1)"
+                },
+                {
+                    "args": "real_add_ldistrib, {x: -(1::real), y: a, z: (1::real)}",
+                    "id": "42",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ -1 * (a + 1) = -1 * a + -1 * 1"
+                },
+                {
+                    "args": "",
+                    "id": "43",
+                    "prevs": [
+                        "7",
+                        "28"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ plus (-1 * a) = plus (a * -1)"
+                },
+                {
+                    "args": "real_mult_comm, {x: -(1::real), y: (1::real)}",
+                    "id": "44",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ -(1::real) * 1 = 1 * -1"
+                },
+                {
+                    "args": "",
+                    "id": "45",
+                    "prevs": [
+                        "43",
+                        "44"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ -1 * a + -1 * 1 = a * -1 + 1 * -1"
+                },
+                {
+                    "args": "",
+                    "id": "46",
+                    "prevs": [
+                        "42",
+                        "45"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ -1 * (a + 1) = a * -1 + 1 * -1"
+                },
+                {
+                    "args": "",
+                    "id": "47",
+                    "prevs": [
+                        "7",
+                        "46"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ plus (-1 * (a + 1)) = plus (a * -1 + 1 * -1)"
+                },
+                {
+                    "args": "real_mult_assoc, {x: -(1::real), y: a, z: -(1::real)}",
+                    "id": "48",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ -1 * (a * -1) = -1 * a * -1"
+                },
+                {
+                    "args": "",
+                    "id": "49",
+                    "prevs": [
+                        "8",
+                        "28"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ times (-1 * a) = times (a * -1)"
+                },
+                {
+                    "args": "-(1::real)",
+                    "id": "50",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ -(1::real) = -1"
+                },
+                {
+                    "args": "",
+                    "id": "51",
+                    "prevs": [
+                        "49",
+                        "50"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ -1 * a * -1 = a * -1 * -1"
+                },
+                {
+                    "args": "",
+                    "id": "52",
+                    "prevs": [
+                        "48",
+                        "51"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ -1 * (a * -1) = a * -1 * -1"
+                },
+                {
+                    "args": "",
+                    "id": "53",
+                    "prevs": [
+                        "47",
+                        "52"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ -1 * (a + 1) + -1 * (a * -1) = a * -1 + 1 * -1 + a * -1 * -1"
+                },
+                {
+                    "args": "",
+                    "id": "54",
+                    "prevs": [
+                        "41",
+                        "53"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ -1 * (a + 1 + a * -1) = a * -1 + 1 * -1 + a * -1 * -1"
+                },
+                {
+                    "args": "",
+                    "id": "55",
+                    "prevs": [
+                        "40",
+                        "54"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ -1 * (a + -1 * a + 1) = a * -1 + 1 * -1 + a * -1 * -1"
+                },
+                {
+                    "args": "",
+                    "id": "56",
+                    "prevs": [
+                        "10",
+                        "55"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ 1 + -1 * (a + -1 * a + 1) = 1 + (a * -1 + 1 * -1 + a * -1 * -1)"
+                },
+                {
+                    "args": "real_add_assoc, {x: (1::real), y: a * -1 + 1 * -1, z: a * -1 * -1}",
+                    "id": "57",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ 1 + (a * -1 + 1 * -1 + a * -1 * -1) = 1 + (a * -1 + 1 * -1) + a * -1 * -1"
+                },
+                {
+                    "args": "real_add_assoc, {x: (1::real), y: a * -1, z: (1::real) * -1}",
+                    "id": "58",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ 1 + (a * -1 + 1 * -1) = 1 + a * -1 + 1 * -1"
+                },
+                {
+                    "args": "",
+                    "id": "59",
+                    "prevs": [
+                        "7",
+                        "58"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ plus (1 + (a * -1 + 1 * -1)) = plus (1 + a * -1 + 1 * -1)"
+                },
+                {
+                    "args": "a * -1 * -1",
+                    "id": "60",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ a * -1 * -1 = a * -1 * -1"
+                },
+                {
+                    "args": "",
+                    "id": "61",
+                    "prevs": [
+                        "59",
+                        "60"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ 1 + (a * -1 + 1 * -1) + a * -1 * -1 = 1 + a * -1 + 1 * -1 + a * -1 * -1"
+                },
+                {
+                    "args": "",
+                    "id": "62",
+                    "prevs": [
+                        "57",
+                        "61"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ 1 + (a * -1 + 1 * -1 + a * -1 * -1) = 1 + a * -1 + 1 * -1 + a * -1 * -1"
+                },
+                {
+                    "args": "",
+                    "id": "63",
+                    "prevs": [
+                        "56",
+                        "62"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ 1 + -1 * (a + -1 * a + 1) = 1 + a * -1 + 1 * -1 + a * -1 * -1"
+                },
+                {
+                    "args": "",
+                    "id": "64",
+                    "prevs": [
+                        "8",
+                        "63"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ times (1 + -1 * (a + -1 * a + 1)) = times (1 + a * -1 + 1 * -1 + a * -1 * -1)"
+                },
+                {
+                    "args": "",
+                    "id": "65",
+                    "prevs": [
+                        "64",
+                        "20"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ (1 + -1 * (a + -1 * a + 1)) * a = (1 + a * -1 + 1 * -1 + a * -1 * -1) * a"
+                },
+                {
+                    "args": "real_add_rdistrib, {x: 1 + a * -1 + 1 * -1, y: a * -1 * -1, z: a}",
+                    "id": "66",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ (1 + a * -1 + 1 * -1 + a * -1 * -1) * a = (1 + a * -1 + 1 * -1) * a + a * -1 * -1 * a"
+                },
+                {
+                    "args": "real_add_rdistrib, {x: 1 + a * -1, y: (1::real) * -1, z: a}",
+                    "id": "67",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ (1 + a * -1 + 1 * -1) * a = (1 + a * -1) * a + 1 * -1 * a"
+                },
+                {
+                    "args": "real_add_rdistrib, {x: (1::real), y: a * -1, z: a}",
+                    "id": "68",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ (1 + a * -1) * a = 1 * a + a * -1 * a"
+                },
+                {
+                    "args": "real_mult_comm, {x: (1::real), y: a}",
+                    "id": "69",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ 1 * a = a * 1"
+                },
+                {
+                    "args": "",
+                    "id": "70",
+                    "prevs": [
+                        "7",
+                        "69"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ plus (1 * a) = plus (a * 1)"
+                },
+                {
+                    "args": "real_mult_assoc, {x: a, y: -(1::real), z: a}",
+                    "id": "71",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ a * (-1 * a) = a * -1 * a"
+                },
+                {
+                    "args": "",
+                    "id": "72",
+                    "prevs": [
+                        "71"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ a * -1 * a = a * (-1 * a)"
+                },
+                {
+                    "args": "times a",
+                    "id": "73",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ times a = times a"
+                },
+                {
+                    "args": "",
+                    "id": "74",
+                    "prevs": [
+                        "73",
+                        "28"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ a * (-1 * a) = a * (a * -1)"
+                },
+                {
+                    "args": "",
+                    "id": "75",
+                    "prevs": [
+                        "72",
+                        "74"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ a * -1 * a = a * (a * -1)"
+                },
+                {
+                    "args": "real_mult_assoc, {x: a, y: a, z: -(1::real)}",
+                    "id": "76",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ a * (a * -1) = a * a * -1"
+                },
+                {
+                    "args": "",
+                    "id": "77",
+                    "prevs": [
+                        "75",
+                        "76"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ a * -1 * a = a * a * -1"
+                },
+                {
+                    "args": "",
+                    "id": "78",
+                    "prevs": [
+                        "70",
+                        "77"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ 1 * a + a * -1 * a = a * 1 + a * a * -1"
+                },
+                {
+                    "args": "",
+                    "id": "79",
+                    "prevs": [
+                        "68",
+                        "78"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ (1 + a * -1) * a = a * 1 + a * a * -1"
+                },
+                {
+                    "args": "",
+                    "id": "80",
+                    "prevs": [
+                        "7",
+                        "79"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ plus ((1 + a * -1) * a) = plus (a * 1 + a * a * -1)"
+                },
+                {
+                    "args": "real_mult_assoc, {x: (1::real), y: -(1::real), z: a}",
+                    "id": "81",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ 1 * (-1 * a) = 1 * -1 * a"
+                },
+                {
+                    "args": "",
+                    "id": "82",
+                    "prevs": [
+                        "81"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ 1 * -1 * a = 1 * (-1 * a)"
+                },
+                {
+                    "args": "times (1::real)",
+                    "id": "83",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ times (1::real) = times 1"
+                },
+                {
+                    "args": "",
+                    "id": "84",
+                    "prevs": [
+                        "83",
+                        "28"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ 1 * (-1 * a) = 1 * (a * -1)"
+                },
+                {
+                    "args": "",
+                    "id": "85",
+                    "prevs": [
+                        "82",
+                        "84"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ 1 * -1 * a = 1 * (a * -1)"
+                },
+                {
+                    "args": "real_mult_assoc, {x: (1::real), y: a, z: -(1::real)}",
+                    "id": "86",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ 1 * (a * -1) = 1 * a * -1"
+                },
+                {
+                    "args": "",
+                    "id": "87",
+                    "prevs": [
+                        "85",
+                        "86"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ 1 * -1 * a = 1 * a * -1"
+                },
+                {
+                    "args": "",
+                    "id": "88",
+                    "prevs": [
+                        "8",
+                        "69"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ times (1 * a) = times (a * 1)"
+                },
+                {
+                    "args": "",
+                    "id": "89",
+                    "prevs": [
+                        "88",
+                        "50"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ 1 * a * -1 = a * 1 * -1"
+                },
+                {
+                    "args": "",
+                    "id": "90",
+                    "prevs": [
+                        "87",
+                        "89"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ 1 * -1 * a = a * 1 * -1"
+                },
+                {
+                    "args": "",
+                    "id": "91",
+                    "prevs": [
+                        "80",
+                        "90"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ (1 + a * -1) * a + 1 * -1 * a = a * 1 + a * a * -1 + a * 1 * -1"
+                },
+                {
+                    "args": "",
+                    "id": "92",
+                    "prevs": [
+                        "67",
+                        "91"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ (1 + a * -1 + 1 * -1) * a = a * 1 + a * a * -1 + a * 1 * -1"
+                },
+                {
+                    "args": "",
+                    "id": "93",
+                    "prevs": [
+                        "7",
+                        "92"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ plus ((1 + a * -1 + 1 * -1) * a) = plus (a * 1 + a * a * -1 + a * 1 * -1)"
+                },
+                {
+                    "args": "real_mult_assoc, {x: a * -1, y: -(1::real), z: a}",
+                    "id": "94",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ a * -1 * (-1 * a) = a * -1 * -1 * a"
+                },
+                {
+                    "args": "",
+                    "id": "95",
+                    "prevs": [
+                        "94"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ a * -1 * -1 * a = a * -1 * (-1 * a)"
+                },
+                {
+                    "args": "times (a * -1)",
+                    "id": "96",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ times (a * -1) = times (a * -1)"
+                },
+                {
+                    "args": "",
+                    "id": "97",
+                    "prevs": [
+                        "96",
+                        "28"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ a * -1 * (-1 * a) = a * -1 * (a * -1)"
+                },
+                {
+                    "args": "",
+                    "id": "98",
+                    "prevs": [
+                        "95",
+                        "97"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ a * -1 * -1 * a = a * -1 * (a * -1)"
+                },
+                {
+                    "args": "real_mult_assoc, {x: a * -1, y: a, z: -(1::real)}",
+                    "id": "99",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ a * -1 * (a * -1) = a * -1 * a * -1"
+                },
+                {
+                    "args": "",
+                    "id": "100",
+                    "prevs": [
+                        "98",
+                        "99"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ a * -1 * -1 * a = a * -1 * a * -1"
+                },
+                {
+                    "args": "",
+                    "id": "101",
+                    "prevs": [
+                        "8",
+                        "77"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ times (a * -1 * a) = times (a * a * -1)"
+                },
+                {
+                    "args": "",
+                    "id": "102",
+                    "prevs": [
+                        "101",
+                        "50"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ a * -1 * a * -1 = a * a * -1 * -1"
+                },
+                {
+                    "args": "",
+                    "id": "103",
+                    "prevs": [
+                        "100",
+                        "102"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ a * -1 * -1 * a = a * a * -1 * -1"
+                },
+                {
+                    "args": "",
+                    "id": "104",
+                    "prevs": [
+                        "93",
+                        "103"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ (1 + a * -1 + 1 * -1) * a + a * -1 * -1 * a = a * 1 + a * a * -1 + a * 1 * -1 + a * a * -1 * -1"
+                },
+                {
+                    "args": "",
+                    "id": "105",
+                    "prevs": [
+                        "66",
+                        "104"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ (1 + a * -1 + 1 * -1 + a * -1 * -1) * a = a * 1 + a * a * -1 + a * 1 * -1 + a * a * -1 * -1"
+                },
+                {
+                    "args": "",
+                    "id": "106",
+                    "prevs": [
+                        "65",
+                        "105"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ (1 + -1 * (a + -1 * a + 1)) * a = a * 1 + a * a * -1 + a * 1 * -1 + a * a * -1 * -1"
+                },
+                {
+                    "args": "",
+                    "id": "107",
+                    "prevs": [
+                        "7",
+                        "106"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ plus ((1 + -1 * (a + -1 * a + 1)) * a) = plus (a * 1 + a * a * -1 + a * 1 * -1 + a * a * -1 * -1)"
+                },
+                {
+                    "args": "",
+                    "id": "108",
+                    "prevs": [
+                        "8",
+                        "39"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ times (a + -1 * a + 1) = times (a + 1 + a * -1)"
+                },
+                {
+                    "args": "",
+                    "id": "109",
+                    "prevs": [
+                        "108",
+                        "24"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ (a + -1 * a + 1) * b = (a + 1 + a * -1) * b"
+                },
+                {
+                    "args": "real_add_rdistrib, {x: a + 1, y: a * -1, z: b}",
+                    "id": "110",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ (a + 1 + a * -1) * b = (a + 1) * b + a * -1 * b"
+                },
+                {
+                    "args": "real_add_rdistrib, {x: a, y: (1::real), z: b}",
+                    "id": "111",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ (a + 1) * b = a * b + 1 * b"
+                },
+                {
+                    "args": "plus (a * b)",
+                    "id": "112",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ plus (a * b) = plus (a * b)"
+                },
+                {
+                    "args": "real_mult_comm, {x: (1::real), y: b}",
+                    "id": "113",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ 1 * b = b * 1"
+                },
+                {
+                    "args": "",
+                    "id": "114",
+                    "prevs": [
+                        "112",
+                        "113"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ a * b + 1 * b = a * b + b * 1"
+                },
+                {
+                    "args": "",
+                    "id": "115",
+                    "prevs": [
+                        "111",
+                        "114"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ (a + 1) * b = a * b + b * 1"
+                },
+                {
+                    "args": "",
+                    "id": "116",
+                    "prevs": [
+                        "7",
+                        "115"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ plus ((a + 1) * b) = plus (a * b + b * 1)"
+                },
+                {
+                    "args": "real_mult_assoc, {x: a, y: -(1::real), z: b}",
+                    "id": "117",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ a * (-1 * b) = a * -1 * b"
+                },
+                {
+                    "args": "",
+                    "id": "118",
+                    "prevs": [
+                        "117"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ a * -1 * b = a * (-1 * b)"
+                },
+                {
+                    "args": "real_mult_comm, {x: -(1::real), y: b}",
+                    "id": "119",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ -1 * b = b * -1"
+                },
+                {
+                    "args": "",
+                    "id": "120",
+                    "prevs": [
+                        "73",
+                        "119"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ a * (-1 * b) = a * (b * -1)"
+                },
+                {
+                    "args": "",
+                    "id": "121",
+                    "prevs": [
+                        "118",
+                        "120"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ a * -1 * b = a * (b * -1)"
+                },
+                {
+                    "args": "real_mult_assoc, {x: a, y: b, z: -(1::real)}",
+                    "id": "122",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ a * (b * -1) = a * b * -1"
+                },
+                {
+                    "args": "",
+                    "id": "123",
+                    "prevs": [
+                        "121",
+                        "122"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ a * -1 * b = a * b * -1"
+                },
+                {
+                    "args": "",
+                    "id": "124",
+                    "prevs": [
+                        "116",
+                        "123"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ (a + 1) * b + a * -1 * b = a * b + b * 1 + a * b * -1"
+                },
+                {
+                    "args": "",
+                    "id": "125",
+                    "prevs": [
+                        "110",
+                        "124"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ (a + 1 + a * -1) * b = a * b + b * 1 + a * b * -1"
+                },
+                {
+                    "args": "",
+                    "id": "126",
+                    "prevs": [
+                        "109",
+                        "125"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ (a + -1 * a + 1) * b = a * b + b * 1 + a * b * -1"
+                },
+                {
+                    "args": "",
+                    "id": "127",
+                    "prevs": [
+                        "107",
+                        "126"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ (1 + -1 * (a + -1 * a + 1)) * a + (a + -1 * a + 1) * b = a * 1 + a * a * -1 + a * 1 * -1 + a * a * -1 * -1 + (a * b + b * 1 + a * b * -1)"
+                },
+                {
+                    "args": "real_add_assoc, {x: a * 1 + a * a * -1 + a * 1 * -1 + a * a * -1 * -1, y: a * b + b * 1, z: a * b * -1}",
+                    "id": "128",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ a * 1 + a * a * -1 + a * 1 * -1 + a * a * -1 * -1 + (a * b + b * 1 + a * b * -1) = a * 1 + a * a * -1 + a * 1 * -1 + a * a * -1 * -1 + (a * b + b * 1) + a * b * -1"
+                },
+                {
+                    "args": "real_add_assoc, {x: a * 1 + a * a * -1 + a * 1 * -1 + a * a * -1 * -1, y: a * b, z: b * 1}",
+                    "id": "129",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ a * 1 + a * a * -1 + a * 1 * -1 + a * a * -1 * -1 + (a * b + b * 1) = a * 1 + a * a * -1 + a * 1 * -1 + a * a * -1 * -1 + a * b + b * 1"
+                },
+                {
+                    "args": "real_add_assoc, {x: a * 1 + a * a * -1 + a * 1 * -1, y: a * a * -1 * -1, z: a * b}",
+                    "id": "130",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ a * 1 + a * a * -1 + a * 1 * -1 + (a * a * -1 * -1 + a * b) = a * 1 + a * a * -1 + a * 1 * -1 + a * a * -1 * -1 + a * b"
+                },
+                {
+                    "args": "",
+                    "id": "131",
+                    "prevs": [
+                        "130"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ a * 1 + a * a * -1 + a * 1 * -1 + a * a * -1 * -1 + a * b = a * 1 + a * a * -1 + a * 1 * -1 + (a * a * -1 * -1 + a * b)"
+                },
+                {
+                    "args": "plus (a * 1 + a * a * -1 + a * 1 * -1)",
+                    "id": "132",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ plus (a * 1 + a * a * -1 + a * 1 * -1) = plus (a * 1 + a * a * -1 + a * 1 * -1)"
+                },
+                {
+                    "args": "real_add_comm, {x: a * a * -1 * -1, y: a * b}",
+                    "id": "133",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ a * a * -1 * -1 + a * b = a * b + a * a * -1 * -1"
+                },
+                {
+                    "args": "",
+                    "id": "134",
+                    "prevs": [
+                        "132",
+                        "133"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ a * 1 + a * a * -1 + a * 1 * -1 + (a * a * -1 * -1 + a * b) = a * 1 + a * a * -1 + a * 1 * -1 + (a * b + a * a * -1 * -1)"
+                },
+                {
+                    "args": "",
+                    "id": "135",
+                    "prevs": [
+                        "131",
+                        "134"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ a * 1 + a * a * -1 + a * 1 * -1 + a * a * -1 * -1 + a * b = a * 1 + a * a * -1 + a * 1 * -1 + (a * b + a * a * -1 * -1)"
+                },
+                {
+                    "args": "real_add_assoc, {x: a * 1 + a * a * -1 + a * 1 * -1, y: a * b, z: a * a * -1 * -1}",
+                    "id": "136",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ a * 1 + a * a * -1 + a * 1 * -1 + (a * b + a * a * -1 * -1) = a * 1 + a * a * -1 + a * 1 * -1 + a * b + a * a * -1 * -1"
+                },
+                {
+                    "args": "",
+                    "id": "137",
+                    "prevs": [
+                        "135",
+                        "136"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ a * 1 + a * a * -1 + a * 1 * -1 + a * a * -1 * -1 + a * b = a * 1 + a * a * -1 + a * 1 * -1 + a * b + a * a * -1 * -1"
+                },
+                {
+                    "args": "real_add_assoc, {x: a * 1 + a * a * -1, y: a * 1 * -1, z: a * b}",
+                    "id": "138",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ a * 1 + a * a * -1 + (a * 1 * -1 + a * b) = a * 1 + a * a * -1 + a * 1 * -1 + a * b"
+                },
+                {
+                    "args": "",
+                    "id": "139",
+                    "prevs": [
+                        "138"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ a * 1 + a * a * -1 + a * 1 * -1 + a * b = a * 1 + a * a * -1 + (a * 1 * -1 + a * b)"
+                },
+                {
+                    "args": "plus (a * 1 + a * a * -1)",
+                    "id": "140",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ plus (a * 1 + a * a * -1) = plus (a * 1 + a * a * -1)"
+                },
+                {
+                    "args": "real_add_comm, {x: a * 1 * -1, y: a * b}",
+                    "id": "141",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ a * 1 * -1 + a * b = a * b + a * 1 * -1"
+                },
+                {
+                    "args": "",
+                    "id": "142",
+                    "prevs": [
+                        "140",
+                        "141"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ a * 1 + a * a * -1 + (a * 1 * -1 + a * b) = a * 1 + a * a * -1 + (a * b + a * 1 * -1)"
+                },
+                {
+                    "args": "",
+                    "id": "143",
+                    "prevs": [
+                        "139",
+                        "142"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ a * 1 + a * a * -1 + a * 1 * -1 + a * b = a * 1 + a * a * -1 + (a * b + a * 1 * -1)"
+                },
+                {
+                    "args": "real_add_assoc, {x: a * 1 + a * a * -1, y: a * b, z: a * 1 * -1}",
+                    "id": "144",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ a * 1 + a * a * -1 + (a * b + a * 1 * -1) = a * 1 + a * a * -1 + a * b + a * 1 * -1"
+                },
+                {
+                    "args": "",
+                    "id": "145",
+                    "prevs": [
+                        "143",
+                        "144"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ a * 1 + a * a * -1 + a * 1 * -1 + a * b = a * 1 + a * a * -1 + a * b + a * 1 * -1"
+                },
+                {
+                    "args": "real_add_assoc, {x: a * 1, y: a * a * -1, z: a * b}",
+                    "id": "146",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ a * 1 + (a * a * -1 + a * b) = a * 1 + a * a * -1 + a * b"
+                },
+                {
+                    "args": "",
+                    "id": "147",
+                    "prevs": [
+                        "146"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ a * 1 + a * a * -1 + a * b = a * 1 + (a * a * -1 + a * b)"
+                },
+                {
+                    "args": "plus (a * 1)",
+                    "id": "148",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ plus (a * 1) = plus (a * 1)"
+                },
+                {
+                    "args": "real_add_comm, {x: a * a * -1, y: a * b}",
+                    "id": "149",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ a * a * -1 + a * b = a * b + a * a * -1"
+                },
+                {
+                    "args": "",
+                    "id": "150",
+                    "prevs": [
+                        "148",
+                        "149"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ a * 1 + (a * a * -1 + a * b) = a * 1 + (a * b + a * a * -1)"
+                },
+                {
+                    "args": "",
+                    "id": "151",
+                    "prevs": [
+                        "147",
+                        "150"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ a * 1 + a * a * -1 + a * b = a * 1 + (a * b + a * a * -1)"
+                },
+                {
+                    "args": "real_add_assoc, {x: a * 1, y: a * b, z: a * a * -1}",
+                    "id": "152",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ a * 1 + (a * b + a * a * -1) = a * 1 + a * b + a * a * -1"
+                },
+                {
+                    "args": "",
+                    "id": "153",
+                    "prevs": [
+                        "151",
+                        "152"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ a * 1 + a * a * -1 + a * b = a * 1 + a * b + a * a * -1"
+                },
+                {
+                    "args": "real_add_comm, {x: a * 1, y: a * b}",
+                    "id": "154",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ a * 1 + a * b = a * b + a * 1"
+                },
+                {
+                    "args": "",
+                    "id": "155",
+                    "prevs": [
+                        "7",
+                        "154"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ plus (a * 1 + a * b) = plus (a * b + a * 1)"
+                },
+                {
+                    "args": "a * a * -1",
+                    "id": "156",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ a * a * -1 = a * a * -1"
+                },
+                {
+                    "args": "",
+                    "id": "157",
+                    "prevs": [
+                        "155",
+                        "156"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ a * 1 + a * b + a * a * -1 = a * b + a * 1 + a * a * -1"
+                },
+                {
+                    "args": "",
+                    "id": "158",
+                    "prevs": [
+                        "153",
+                        "157"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ a * 1 + a * a * -1 + a * b = a * b + a * 1 + a * a * -1"
+                },
+                {
+                    "args": "",
+                    "id": "159",
+                    "prevs": [
+                        "7",
+                        "158"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ plus (a * 1 + a * a * -1 + a * b) = plus (a * b + a * 1 + a * a * -1)"
+                },
+                {
+                    "args": "a * 1 * -1",
+                    "id": "160",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ a * 1 * -1 = a * 1 * -1"
+                },
+                {
+                    "args": "",
+                    "id": "161",
+                    "prevs": [
+                        "159",
+                        "160"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ a * 1 + a * a * -1 + a * b + a * 1 * -1 = a * b + a * 1 + a * a * -1 + a * 1 * -1"
+                },
+                {
+                    "args": "",
+                    "id": "162",
+                    "prevs": [
+                        "145",
+                        "161"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ a * 1 + a * a * -1 + a * 1 * -1 + a * b = a * b + a * 1 + a * a * -1 + a * 1 * -1"
+                },
+                {
+                    "args": "",
+                    "id": "163",
+                    "prevs": [
+                        "7",
+                        "162"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ plus (a * 1 + a * a * -1 + a * 1 * -1 + a * b) = plus (a * b + a * 1 + a * a * -1 + a * 1 * -1)"
+                },
+                {
+                    "args": "a * a * -1 * -1",
+                    "id": "164",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ a * a * -1 * -1 = a * a * -1 * -1"
+                },
+                {
+                    "args": "",
+                    "id": "165",
+                    "prevs": [
+                        "163",
+                        "164"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ a * 1 + a * a * -1 + a * 1 * -1 + a * b + a * a * -1 * -1 = a * b + a * 1 + a * a * -1 + a * 1 * -1 + a * a * -1 * -1"
+                },
+                {
+                    "args": "",
+                    "id": "166",
+                    "prevs": [
+                        "137",
+                        "165"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ a * 1 + a * a * -1 + a * 1 * -1 + a * a * -1 * -1 + a * b = a * b + a * 1 + a * a * -1 + a * 1 * -1 + a * a * -1 * -1"
+                },
+                {
+                    "args": "",
+                    "id": "167",
+                    "prevs": [
+                        "7",
+                        "166"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ plus (a * 1 + a * a * -1 + a * 1 * -1 + a * a * -1 * -1 + a * b) = plus (a * b + a * 1 + a * a * -1 + a * 1 * -1 + a * a * -1 * -1)"
+                },
+                {
+                    "args": "b * 1",
+                    "id": "168",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ b * 1 = b * 1"
+                },
+                {
+                    "args": "",
+                    "id": "169",
+                    "prevs": [
+                        "167",
+                        "168"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ a * 1 + a * a * -1 + a * 1 * -1 + a * a * -1 * -1 + a * b + b * 1 = a * b + a * 1 + a * a * -1 + a * 1 * -1 + a * a * -1 * -1 + b * 1"
+                },
+                {
+                    "args": "",
+                    "id": "170",
+                    "prevs": [
+                        "129",
+                        "169"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ a * 1 + a * a * -1 + a * 1 * -1 + a * a * -1 * -1 + (a * b + b * 1) = a * b + a * 1 + a * a * -1 + a * 1 * -1 + a * a * -1 * -1 + b * 1"
+                },
+                {
+                    "args": "real_add_assoc, {x: a * b + a * 1 + a * a * -1 + a * 1 * -1, y: a * a * -1 * -1, z: b * 1}",
+                    "id": "171",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ a * b + a * 1 + a * a * -1 + a * 1 * -1 + (a * a * -1 * -1 + b * 1) = a * b + a * 1 + a * a * -1 + a * 1 * -1 + a * a * -1 * -1 + b * 1"
+                },
+                {
+                    "args": "",
+                    "id": "172",
+                    "prevs": [
+                        "171"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ a * b + a * 1 + a * a * -1 + a * 1 * -1 + a * a * -1 * -1 + b * 1 = a * b + a * 1 + a * a * -1 + a * 1 * -1 + (a * a * -1 * -1 + b * 1)"
+                },
+                {
+                    "args": "plus (a * b + a * 1 + a * a * -1 + a * 1 * -1)",
+                    "id": "173",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ plus (a * b + a * 1 + a * a * -1 + a * 1 * -1) = plus (a * b + a * 1 + a * a * -1 + a * 1 * -1)"
+                },
+                {
+                    "args": "real_add_comm, {x: a * a * -1 * -1, y: b * 1}",
+                    "id": "174",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ a * a * -1 * -1 + b * 1 = b * 1 + a * a * -1 * -1"
+                },
+                {
+                    "args": "",
+                    "id": "175",
+                    "prevs": [
+                        "173",
+                        "174"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ a * b + a * 1 + a * a * -1 + a * 1 * -1 + (a * a * -1 * -1 + b * 1) = a * b + a * 1 + a * a * -1 + a * 1 * -1 + (b * 1 + a * a * -1 * -1)"
+                },
+                {
+                    "args": "",
+                    "id": "176",
+                    "prevs": [
+                        "172",
+                        "175"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ a * b + a * 1 + a * a * -1 + a * 1 * -1 + a * a * -1 * -1 + b * 1 = a * b + a * 1 + a * a * -1 + a * 1 * -1 + (b * 1 + a * a * -1 * -1)"
+                },
+                {
+                    "args": "real_add_assoc, {x: a * b + a * 1 + a * a * -1 + a * 1 * -1, y: b * 1, z: a * a * -1 * -1}",
+                    "id": "177",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ a * b + a * 1 + a * a * -1 + a * 1 * -1 + (b * 1 + a * a * -1 * -1) = a * b + a * 1 + a * a * -1 + a * 1 * -1 + b * 1 + a * a * -1 * -1"
+                },
+                {
+                    "args": "",
+                    "id": "178",
+                    "prevs": [
+                        "176",
+                        "177"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ a * b + a * 1 + a * a * -1 + a * 1 * -1 + a * a * -1 * -1 + b * 1 = a * b + a * 1 + a * a * -1 + a * 1 * -1 + b * 1 + a * a * -1 * -1"
+                },
+                {
+                    "args": "real_add_assoc, {x: a * b + a * 1 + a * a * -1, y: a * 1 * -1, z: b * 1}",
+                    "id": "179",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ a * b + a * 1 + a * a * -1 + (a * 1 * -1 + b * 1) = a * b + a * 1 + a * a * -1 + a * 1 * -1 + b * 1"
+                },
+                {
+                    "args": "",
+                    "id": "180",
+                    "prevs": [
+                        "179"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ a * b + a * 1 + a * a * -1 + a * 1 * -1 + b * 1 = a * b + a * 1 + a * a * -1 + (a * 1 * -1 + b * 1)"
+                },
+                {
+                    "args": "plus (a * b + a * 1 + a * a * -1)",
+                    "id": "181",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ plus (a * b + a * 1 + a * a * -1) = plus (a * b + a * 1 + a * a * -1)"
+                },
+                {
+                    "args": "real_add_comm, {x: a * 1 * -1, y: b * 1}",
+                    "id": "182",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ a * 1 * -1 + b * 1 = b * 1 + a * 1 * -1"
+                },
+                {
+                    "args": "",
+                    "id": "183",
+                    "prevs": [
+                        "181",
+                        "182"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ a * b + a * 1 + a * a * -1 + (a * 1 * -1 + b * 1) = a * b + a * 1 + a * a * -1 + (b * 1 + a * 1 * -1)"
+                },
+                {
+                    "args": "",
+                    "id": "184",
+                    "prevs": [
+                        "180",
+                        "183"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ a * b + a * 1 + a * a * -1 + a * 1 * -1 + b * 1 = a * b + a * 1 + a * a * -1 + (b * 1 + a * 1 * -1)"
+                },
+                {
+                    "args": "real_add_assoc, {x: a * b + a * 1 + a * a * -1, y: b * 1, z: a * 1 * -1}",
+                    "id": "185",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ a * b + a * 1 + a * a * -1 + (b * 1 + a * 1 * -1) = a * b + a * 1 + a * a * -1 + b * 1 + a * 1 * -1"
+                },
+                {
+                    "args": "",
+                    "id": "186",
+                    "prevs": [
+                        "184",
+                        "185"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ a * b + a * 1 + a * a * -1 + a * 1 * -1 + b * 1 = a * b + a * 1 + a * a * -1 + b * 1 + a * 1 * -1"
+                },
+                {
+                    "args": "real_add_assoc, {x: a * b + a * 1, y: a * a * -1, z: b * 1}",
+                    "id": "187",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ a * b + a * 1 + (a * a * -1 + b * 1) = a * b + a * 1 + a * a * -1 + b * 1"
+                },
+                {
+                    "args": "",
+                    "id": "188",
+                    "prevs": [
+                        "187"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ a * b + a * 1 + a * a * -1 + b * 1 = a * b + a * 1 + (a * a * -1 + b * 1)"
+                },
+                {
+                    "args": "plus (a * b + a * 1)",
+                    "id": "189",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ plus (a * b + a * 1) = plus (a * b + a * 1)"
+                },
+                {
+                    "args": "real_add_comm, {x: a * a * -1, y: b * 1}",
+                    "id": "190",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ a * a * -1 + b * 1 = b * 1 + a * a * -1"
+                },
+                {
+                    "args": "",
+                    "id": "191",
+                    "prevs": [
+                        "189",
+                        "190"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ a * b + a * 1 + (a * a * -1 + b * 1) = a * b + a * 1 + (b * 1 + a * a * -1)"
+                },
+                {
+                    "args": "",
+                    "id": "192",
+                    "prevs": [
+                        "188",
+                        "191"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ a * b + a * 1 + a * a * -1 + b * 1 = a * b + a * 1 + (b * 1 + a * a * -1)"
+                },
+                {
+                    "args": "real_add_assoc, {x: a * b + a * 1, y: b * 1, z: a * a * -1}",
+                    "id": "193",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ a * b + a * 1 + (b * 1 + a * a * -1) = a * b + a * 1 + b * 1 + a * a * -1"
+                },
+                {
+                    "args": "",
+                    "id": "194",
+                    "prevs": [
+                        "192",
+                        "193"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ a * b + a * 1 + a * a * -1 + b * 1 = a * b + a * 1 + b * 1 + a * a * -1"
+                },
+                {
+                    "args": "",
+                    "id": "195",
+                    "prevs": [
+                        "7",
+                        "194"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ plus (a * b + a * 1 + a * a * -1 + b * 1) = plus (a * b + a * 1 + b * 1 + a * a * -1)"
+                },
+                {
+                    "args": "",
+                    "id": "196",
+                    "prevs": [
+                        "195",
+                        "160"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ a * b + a * 1 + a * a * -1 + b * 1 + a * 1 * -1 = a * b + a * 1 + b * 1 + a * a * -1 + a * 1 * -1"
+                },
+                {
+                    "args": "",
+                    "id": "197",
+                    "prevs": [
+                        "186",
+                        "196"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ a * b + a * 1 + a * a * -1 + a * 1 * -1 + b * 1 = a * b + a * 1 + b * 1 + a * a * -1 + a * 1 * -1"
+                },
+                {
+                    "args": "",
+                    "id": "198",
+                    "prevs": [
+                        "7",
+                        "197"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ plus (a * b + a * 1 + a * a * -1 + a * 1 * -1 + b * 1) = plus (a * b + a * 1 + b * 1 + a * a * -1 + a * 1 * -1)"
+                },
+                {
+                    "args": "",
+                    "id": "199",
+                    "prevs": [
+                        "198",
+                        "164"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ a * b + a * 1 + a * a * -1 + a * 1 * -1 + b * 1 + a * a * -1 * -1 = a * b + a * 1 + b * 1 + a * a * -1 + a * 1 * -1 + a * a * -1 * -1"
+                },
+                {
+                    "args": "",
+                    "id": "200",
+                    "prevs": [
+                        "178",
+                        "199"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ a * b + a * 1 + a * a * -1 + a * 1 * -1 + a * a * -1 * -1 + b * 1 = a * b + a * 1 + b * 1 + a * a * -1 + a * 1 * -1 + a * a * -1 * -1"
+                },
+                {
+                    "args": "",
+                    "id": "201",
+                    "prevs": [
+                        "170",
+                        "200"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ a * 1 + a * a * -1 + a * 1 * -1 + a * a * -1 * -1 + (a * b + b * 1) = a * b + a * 1 + b * 1 + a * a * -1 + a * 1 * -1 + a * a * -1 * -1"
+                },
+                {
+                    "args": "",
+                    "id": "202",
+                    "prevs": [
+                        "7",
+                        "201"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ plus (a * 1 + a * a * -1 + a * 1 * -1 + a * a * -1 * -1 + (a * b + b * 1)) = plus (a * b + a * 1 + b * 1 + a * a * -1 + a * 1 * -1 + a * a * -1 * -1)"
+                },
+                {
+                    "args": "a * b * -1",
+                    "id": "203",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ a * b * -1 = a * b * -1"
+                },
+                {
+                    "args": "",
+                    "id": "204",
+                    "prevs": [
+                        "202",
+                        "203"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ a * 1 + a * a * -1 + a * 1 * -1 + a * a * -1 * -1 + (a * b + b * 1) + a * b * -1 = a * b + a * 1 + b * 1 + a * a * -1 + a * 1 * -1 + a * a * -1 * -1 + a * b * -1"
+                },
+                {
+                    "args": "",
+                    "id": "205",
+                    "prevs": [
+                        "128",
+                        "204"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ a * 1 + a * a * -1 + a * 1 * -1 + a * a * -1 * -1 + (a * b + b * 1 + a * b * -1) = a * b + a * 1 + b * 1 + a * a * -1 + a * 1 * -1 + a * a * -1 * -1 + a * b * -1"
+                },
+                {
+                    "args": "real_add_assoc, {x: a * b + a * 1 + b * 1 + a * a * -1 + a * 1 * -1, y: a * a * -1 * -1, z: a * b * -1}",
+                    "id": "206",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ a * b + a * 1 + b * 1 + a * a * -1 + a * 1 * -1 + (a * a * -1 * -1 + a * b * -1) = a * b + a * 1 + b * 1 + a * a * -1 + a * 1 * -1 + a * a * -1 * -1 + a * b * -1"
+                },
+                {
+                    "args": "",
+                    "id": "207",
+                    "prevs": [
+                        "206"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ a * b + a * 1 + b * 1 + a * a * -1 + a * 1 * -1 + a * a * -1 * -1 + a * b * -1 = a * b + a * 1 + b * 1 + a * a * -1 + a * 1 * -1 + (a * a * -1 * -1 + a * b * -1)"
+                },
+                {
+                    "args": "plus (a * b + a * 1 + b * 1 + a * a * -1 + a * 1 * -1)",
+                    "id": "208",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ plus (a * b + a * 1 + b * 1 + a * a * -1 + a * 1 * -1) = plus (a * b + a * 1 + b * 1 + a * a * -1 + a * 1 * -1)"
+                },
+                {
+                    "args": "real_add_comm, {x: a * a * -1 * -1, y: a * b * -1}",
+                    "id": "209",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ a * a * -1 * -1 + a * b * -1 = a * b * -1 + a * a * -1 * -1"
+                },
+                {
+                    "args": "",
+                    "id": "210",
+                    "prevs": [
+                        "208",
+                        "209"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ a * b + a * 1 + b * 1 + a * a * -1 + a * 1 * -1 + (a * a * -1 * -1 + a * b * -1) = a * b + a * 1 + b * 1 + a * a * -1 + a * 1 * -1 + (a * b * -1 + a * a * -1 * -1)"
+                },
+                {
+                    "args": "",
+                    "id": "211",
+                    "prevs": [
+                        "207",
+                        "210"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ a * b + a * 1 + b * 1 + a * a * -1 + a * 1 * -1 + a * a * -1 * -1 + a * b * -1 = a * b + a * 1 + b * 1 + a * a * -1 + a * 1 * -1 + (a * b * -1 + a * a * -1 * -1)"
+                },
+                {
+                    "args": "real_add_assoc, {x: a * b + a * 1 + b * 1 + a * a * -1 + a * 1 * -1, y: a * b * -1, z: a * a * -1 * -1}",
+                    "id": "212",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ a * b + a * 1 + b * 1 + a * a * -1 + a * 1 * -1 + (a * b * -1 + a * a * -1 * -1) = a * b + a * 1 + b * 1 + a * a * -1 + a * 1 * -1 + a * b * -1 + a * a * -1 * -1"
+                },
+                {
+                    "args": "",
+                    "id": "213",
+                    "prevs": [
+                        "211",
+                        "212"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ a * b + a * 1 + b * 1 + a * a * -1 + a * 1 * -1 + a * a * -1 * -1 + a * b * -1 = a * b + a * 1 + b * 1 + a * a * -1 + a * 1 * -1 + a * b * -1 + a * a * -1 * -1"
+                },
+                {
+                    "args": "real_add_assoc, {x: a * b + a * 1 + b * 1 + a * a * -1, y: a * 1 * -1, z: a * b * -1}",
+                    "id": "214",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ a * b + a * 1 + b * 1 + a * a * -1 + (a * 1 * -1 + a * b * -1) = a * b + a * 1 + b * 1 + a * a * -1 + a * 1 * -1 + a * b * -1"
+                },
+                {
+                    "args": "",
+                    "id": "215",
+                    "prevs": [
+                        "214"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ a * b + a * 1 + b * 1 + a * a * -1 + a * 1 * -1 + a * b * -1 = a * b + a * 1 + b * 1 + a * a * -1 + (a * 1 * -1 + a * b * -1)"
+                },
+                {
+                    "args": "plus (a * b + a * 1 + b * 1 + a * a * -1)",
+                    "id": "216",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ plus (a * b + a * 1 + b * 1 + a * a * -1) = plus (a * b + a * 1 + b * 1 + a * a * -1)"
+                },
+                {
+                    "args": "real_add_comm, {x: a * 1 * -1, y: a * b * -1}",
+                    "id": "217",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ a * 1 * -1 + a * b * -1 = a * b * -1 + a * 1 * -1"
+                },
+                {
+                    "args": "",
+                    "id": "218",
+                    "prevs": [
+                        "216",
+                        "217"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ a * b + a * 1 + b * 1 + a * a * -1 + (a * 1 * -1 + a * b * -1) = a * b + a * 1 + b * 1 + a * a * -1 + (a * b * -1 + a * 1 * -1)"
+                },
+                {
+                    "args": "",
+                    "id": "219",
+                    "prevs": [
+                        "215",
+                        "218"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ a * b + a * 1 + b * 1 + a * a * -1 + a * 1 * -1 + a * b * -1 = a * b + a * 1 + b * 1 + a * a * -1 + (a * b * -1 + a * 1 * -1)"
+                },
+                {
+                    "args": "real_add_assoc, {x: a * b + a * 1 + b * 1 + a * a * -1, y: a * b * -1, z: a * 1 * -1}",
+                    "id": "220",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ a * b + a * 1 + b * 1 + a * a * -1 + (a * b * -1 + a * 1 * -1) = a * b + a * 1 + b * 1 + a * a * -1 + a * b * -1 + a * 1 * -1"
+                },
+                {
+                    "args": "",
+                    "id": "221",
+                    "prevs": [
+                        "219",
+                        "220"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ a * b + a * 1 + b * 1 + a * a * -1 + a * 1 * -1 + a * b * -1 = a * b + a * 1 + b * 1 + a * a * -1 + a * b * -1 + a * 1 * -1"
+                },
+                {
+                    "args": "",
+                    "id": "222",
+                    "prevs": [
+                        "7",
+                        "221"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ plus (a * b + a * 1 + b * 1 + a * a * -1 + a * 1 * -1 + a * b * -1) = plus (a * b + a * 1 + b * 1 + a * a * -1 + a * b * -1 + a * 1 * -1)"
+                },
+                {
+                    "args": "",
+                    "id": "223",
+                    "prevs": [
+                        "222",
+                        "164"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ a * b + a * 1 + b * 1 + a * a * -1 + a * 1 * -1 + a * b * -1 + a * a * -1 * -1 = a * b + a * 1 + b * 1 + a * a * -1 + a * b * -1 + a * 1 * -1 + a * a * -1 * -1"
+                },
+                {
+                    "args": "",
+                    "id": "224",
+                    "prevs": [
+                        "213",
+                        "223"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ a * b + a * 1 + b * 1 + a * a * -1 + a * 1 * -1 + a * a * -1 * -1 + a * b * -1 = a * b + a * 1 + b * 1 + a * a * -1 + a * b * -1 + a * 1 * -1 + a * a * -1 * -1"
+                },
+                {
+                    "args": "",
+                    "id": "225",
+                    "prevs": [
+                        "205",
+                        "224"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ a * 1 + a * a * -1 + a * 1 * -1 + a * a * -1 * -1 + (a * b + b * 1 + a * b * -1) = a * b + a * 1 + b * 1 + a * a * -1 + a * b * -1 + a * 1 * -1 + a * a * -1 * -1"
+                },
+                {
+                    "args": "",
+                    "id": "226",
+                    "prevs": [
+                        "127",
+                        "225"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ (1 + -1 * (a + -1 * a + 1)) * a + (a + -1 * a + 1) * b = a * b + a * 1 + b * 1 + a * a * -1 + a * b * -1 + a * 1 * -1 + a * a * -1 * -1"
+                },
+                {
+                    "args": "",
+                    "id": "227",
+                    "prevs": [
+                        "26",
+                        "226"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ (1 - (a - a + 1)) * a + (a - a + 1) * b = a * b + a * 1 + b * 1 + a * a * -1 + a * b * -1 + a * 1 * -1 + a * a * -1 * -1"
+                },
+                {
+                    "args": "",
+                    "id": "228",
+                    "prevs": [
+                        "227"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ a * b + a * 1 + b * 1 + a * a * -1 + a * b * -1 + a * 1 * -1 + a * a * -1 * -1 = (1 - (a - a + 1)) * a + (a - a + 1) * b"
+                },
+                {
+                    "args": "",
+                    "id": "229",
+                    "prevs": [
+                        "6",
+                        "228"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ b = (1 - (a - a + 1)) * a + (a - a + 1) * b"
+                },
+                {
+                    "args": "0 ≤ a - a + 1",
+                    "id": "230",
+                    "prevs": [
+                        "229"
+                    ],
+                    "rule": "real_linarith",
+                    "th": "⊢ 0 ≤ a - a + 1"
+                },
+                {
+                    "args": "a - a + 1 ≤ 1",
+                    "id": "231",
+                    "prevs": [
+                        "229",
+                        "230"
+                    ],
+                    "rule": "real_linarith",
+                    "th": "⊢ a - a + 1 ≤ 1"
+                },
+                {
+                    "args": "conjI",
+                    "id": "232",
+                    "prevs": [
+                        "230",
+                        "231"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "⊢ 0 ≤ a - a + 1 ∧ a - a + 1 ≤ 1"
+                },
+                {
+                    "args": "conjI",
+                    "id": "233",
+                    "prevs": [
+                        "229",
+                        "232"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "⊢ b = (1 - (a - a + 1)) * a + (a - a + 1) * b ∧ 0 ≤ a - a + 1 ∧ a - a + 1 ≤ 1"
+                },
+                {
+                    "args": "exI, {'a: real, P: λa1. b = (1 - a1) * a + a1 * b ∧ 0 ≤ a1 ∧ a1 ≤ 1, a: a - a + 1}",
+                    "id": "234",
+                    "prevs": [
+                        "233"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ ∃u. b = (1 - u) * a + u * b ∧ 0 ≤ u ∧ u ≤ 1"
+                },
+                {
+                    "args": "",
+                    "id": "235",
+                    "prevs": [
+                        "5",
+                        "234"
+                    ],
+                    "rule": "rewrite_fact_with_prev",
+                    "th": "⊢ b ∈ closed_real_segment a b"
+                }
+            ],
             "prop": "b ∈ closed_real_segment a b",
+            "source": {
+                "function": "ends_in_real_segment2",
+                "line": 26,
+                "module": "scripts.library_pyproofs.realseries"
+            },
             "ty": "thm",
             "vars": {
                 "a": "real",
@@ -24759,7 +28053,627 @@
                 "hint_backward1"
             ],
             "name": "real_convex_lmul",
+            "num_gaps": 0,
+            "proof": [
+                {
+                    "args": "classical, {A: real_convex_on (λx. c * f x) s}",
+                    "id": "0",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ real_convex_on (λx. c * f x) s ∨ ¬(real_convex_on (λx. c * f x) s)"
+                },
+                {
+                    "args": "real_convex_on (λx. c * f x) s",
+                    "id": "1",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "real_convex_on (λx. c * f x) s ⊢ real_convex_on (λx. c * f x) s"
+                },
+                {
+                    "args": "real_convex_on (λx. c * f x) s",
+                    "id": "2",
+                    "prevs": [
+                        "1"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ real_convex_on (λx. c * f x) s ⟶ real_convex_on (λx. c * f x) s"
+                },
+                {
+                    "args": "¬(real_convex_on (λx. c * f x) s)",
+                    "id": "3",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "¬(real_convex_on (λx. c * f x) s) ⊢ ¬(real_convex_on (λx. c * f x) s)"
+                },
+                {
+                    "args": "real_convex_on_def, {f: λx. c * f x, s: s}",
+                    "id": "4",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ real_convex_on (λx. c * f x) s ⟷ (∀x. ∀y. ∀u. ∀v. x ∈ s ⟶ y ∈ s ⟶ 0 ≤ u ⟶ 0 ≤ v ⟶ u + v = 1 ⟶ c * f (u * x + v * y) ≤ u * (c * f x) + v * (c * f y))"
+                },
+                {
+                    "args": "",
+                    "id": "5",
+                    "prevs": [
+                        "4"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ (∀x. ∀y. ∀u. ∀v. x ∈ s ⟶ y ∈ s ⟶ 0 ≤ u ⟶ 0 ≤ v ⟶ u + v = 1 ⟶ c * f (u * x + v * y) ≤ u * (c * f x) + v * (c * f y)) ⟷ real_convex_on (λx. c * f x) s"
+                },
+                {
+                    "args": "∀x. ∀y. ∀u. ∀v. x ∈ s ⟶ y ∈ s ⟶ 0 ≤ u ⟶ 0 ≤ v ⟶ u + v = 1 ⟶ c * f (u * x + v * y) ≤ u * (c * f x) + v * (c * f y)",
+                    "id": "6",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "∀x. ∀y. ∀u. ∀v. x ∈ s ⟶ y ∈ s ⟶ 0 ≤ u ⟶ 0 ≤ v ⟶ u + v = 1 ⟶ c * f (u * x + v * y) ≤ u * (c * f x) + v * (c * f y) ⊢ ∀x. ∀y. ∀u. ∀v. x ∈ s ⟶ y ∈ s ⟶ 0 ≤ u ⟶ 0 ≤ v ⟶ u + v = 1 ⟶ c * f (u * x + v * y) ≤ u * (c * f x) + v * (c * f y)"
+                },
+                {
+                    "args": "",
+                    "id": "7",
+                    "prevs": [
+                        "5",
+                        "6"
+                    ],
+                    "rule": "rewrite_fact_with_prev",
+                    "th": "∀x. ∀y. ∀u. ∀v. x ∈ s ⟶ y ∈ s ⟶ 0 ≤ u ⟶ 0 ≤ v ⟶ u + v = 1 ⟶ c * f (u * x + v * y) ≤ u * (c * f x) + v * (c * f y) ⊢ real_convex_on (λx. c * f x) s"
+                },
+                {
+                    "args": "negE",
+                    "id": "8",
+                    "prevs": [
+                        "3",
+                        "7"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬(real_convex_on (λx. c * f x) s), ∀x. ∀y. ∀u. ∀v. x ∈ s ⟶ y ∈ s ⟶ 0 ≤ u ⟶ 0 ≤ v ⟶ u + v = 1 ⟶ c * f (u * x + v * y) ≤ u * (c * f x) + v * (c * f y) ⊢ false"
+                },
+                {
+                    "args": "∀x. ∀y. ∀u. ∀v. x ∈ s ⟶ y ∈ s ⟶ 0 ≤ u ⟶ 0 ≤ v ⟶ u + v = 1 ⟶ c * f (u * x + v * y) ≤ u * (c * f x) + v * (c * f y)",
+                    "id": "9",
+                    "prevs": [
+                        "8"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(real_convex_on (λx. c * f x) s) ⊢ (∀x. ∀y. ∀u. ∀v. x ∈ s ⟶ y ∈ s ⟶ 0 ≤ u ⟶ 0 ≤ v ⟶ u + v = 1 ⟶ c * f (u * x + v * y) ≤ u * (c * f x) + v * (c * f y)) ⟶ false"
+                },
+                {
+                    "args": "negI",
+                    "id": "10",
+                    "prevs": [
+                        "9"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬(real_convex_on (λx. c * f x) s) ⊢ ¬(∀x. ∀y. ∀u. ∀v. x ∈ s ⟶ y ∈ s ⟶ 0 ≤ u ⟶ 0 ≤ v ⟶ u + v = 1 ⟶ c * f (u * x + v * y) ≤ u * (c * f x) + v * (c * f y))"
+                },
+                {
+                    "args": "0 ≤ c",
+                    "id": "11",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "0 ≤ c ⊢ 0 ≤ c"
+                },
+                {
+                    "args": "(0::real) ≤ u",
+                    "id": "12",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "(0::real) ≤ u ⊢ (0::real) ≤ u"
+                },
+                {
+                    "args": "(0::real) ≤ v",
+                    "id": "13",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "(0::real) ≤ v ⊢ (0::real) ≤ v"
+                },
+                {
+                    "args": "(u::real) + v = 1",
+                    "id": "14",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "(u::real) + v = 1 ⊢ (u::real) + v = 1"
+                },
+                {
+                    "args": "real_convex_on_def, {f: f, s: s}",
+                    "id": "15",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ real_convex_on f s ⟷ (∀x. ∀y. ∀u. ∀v. x ∈ s ⟶ y ∈ s ⟶ 0 ≤ u ⟶ 0 ≤ v ⟶ u + v = 1 ⟶ f (u * x + v * y) ≤ u * f x + v * f y)"
+                },
+                {
+                    "args": "real_convex_on f s",
+                    "id": "16",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "real_convex_on f s ⊢ real_convex_on f s"
+                },
+                {
+                    "args": "",
+                    "id": "17",
+                    "prevs": [
+                        "15",
+                        "16"
+                    ],
+                    "rule": "equal_elim",
+                    "th": "real_convex_on f s ⊢ ∀x. ∀y. ∀u. ∀v. x ∈ s ⟶ y ∈ s ⟶ 0 ≤ u ⟶ 0 ≤ v ⟶ u + v = 1 ⟶ f (u * x + v * y) ≤ u * f x + v * f y"
+                },
+                {
+                    "args": "(x::real)",
+                    "id": "18",
+                    "prevs": [
+                        "17"
+                    ],
+                    "rule": "forall_elim",
+                    "th": "real_convex_on f s ⊢ ∀y. ∀u. ∀v. x ∈ s ⟶ y ∈ s ⟶ 0 ≤ u ⟶ 0 ≤ v ⟶ u + v = 1 ⟶ f (u * x + v * y) ≤ u * f x + v * f y"
+                },
+                {
+                    "args": "(y::real)",
+                    "id": "19",
+                    "prevs": [
+                        "18"
+                    ],
+                    "rule": "forall_elim",
+                    "th": "real_convex_on f s ⊢ ∀u. ∀v. x ∈ s ⟶ y ∈ s ⟶ 0 ≤ u ⟶ 0 ≤ v ⟶ u + v = 1 ⟶ f (u * x + v * y) ≤ u * f x + v * f y"
+                },
+                {
+                    "args": "(u::real)",
+                    "id": "20",
+                    "prevs": [
+                        "19"
+                    ],
+                    "rule": "forall_elim",
+                    "th": "real_convex_on f s ⊢ ∀v. x ∈ s ⟶ y ∈ s ⟶ 0 ≤ u ⟶ 0 ≤ v ⟶ u + v = 1 ⟶ f (u * x + v * y) ≤ u * f x + v * f y"
+                },
+                {
+                    "args": "(v::real)",
+                    "id": "21",
+                    "prevs": [
+                        "20"
+                    ],
+                    "rule": "forall_elim",
+                    "th": "real_convex_on f s ⊢ x ∈ s ⟶ y ∈ s ⟶ 0 ≤ u ⟶ 0 ≤ v ⟶ u + v = 1 ⟶ f (u * x + v * y) ≤ u * f x + v * f y"
+                },
+                {
+                    "args": "x ∈ s",
+                    "id": "22",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "x ∈ s ⊢ x ∈ s"
+                },
+                {
+                    "args": "",
+                    "id": "23",
+                    "prevs": [
+                        "21",
+                        "22"
+                    ],
+                    "rule": "implies_elim",
+                    "th": "real_convex_on f s, x ∈ s ⊢ y ∈ s ⟶ 0 ≤ u ⟶ 0 ≤ v ⟶ u + v = 1 ⟶ f (u * x + v * y) ≤ u * f x + v * f y"
+                },
+                {
+                    "args": "y ∈ s",
+                    "id": "24",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "y ∈ s ⊢ y ∈ s"
+                },
+                {
+                    "args": "",
+                    "id": "25",
+                    "prevs": [
+                        "23",
+                        "24"
+                    ],
+                    "rule": "implies_elim",
+                    "th": "real_convex_on f s, x ∈ s, y ∈ s ⊢ 0 ≤ u ⟶ 0 ≤ v ⟶ u + v = 1 ⟶ f (u * x + v * y) ≤ u * f x + v * f y"
+                },
+                {
+                    "args": "",
+                    "id": "26",
+                    "prevs": [
+                        "25",
+                        "12"
+                    ],
+                    "rule": "implies_elim",
+                    "th": "real_convex_on f s, x ∈ s, y ∈ s, (0::real) ≤ u ⊢ 0 ≤ v ⟶ u + v = 1 ⟶ f (u * x + v * y) ≤ u * f x + v * f y"
+                },
+                {
+                    "args": "",
+                    "id": "27",
+                    "prevs": [
+                        "26",
+                        "13"
+                    ],
+                    "rule": "implies_elim",
+                    "th": "real_convex_on f s, x ∈ s, y ∈ s, (0::real) ≤ u, (0::real) ≤ v ⊢ u + v = 1 ⟶ f (u * x + v * y) ≤ u * f x + v * f y"
+                },
+                {
+                    "args": "",
+                    "id": "28",
+                    "prevs": [
+                        "27",
+                        "14"
+                    ],
+                    "rule": "implies_elim",
+                    "th": "real_convex_on f s, x ∈ s, y ∈ s, (0::real) ≤ u, (0::real) ≤ v, (u::real) + v = 1 ⊢ f (u * x + v * y) ≤ u * f x + v * f y"
+                },
+                {
+                    "args": "real_le_lmul, {x: c, y: f (u * x + v * y), z: u * f x + v * f y}",
+                    "id": "29",
+                    "prevs": [
+                        "11",
+                        "28"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "0 ≤ c, real_convex_on f s, x ∈ s, y ∈ s, (0::real) ≤ u, (0::real) ≤ v, (u::real) + v = 1 ⊢ c * f (u * x + v * y) ≤ c * (u * f x + v * f y)"
+                },
+                {
+                    "args": "real_add_ldistrib, {x: c, y: u * f x, z: v * f y}",
+                    "id": "30",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ c * (u * f x + v * f y) = c * (u * f x) + c * (v * f y)"
+                },
+                {
+                    "args": "(plus::real ⇒ real ⇒ real)",
+                    "id": "31",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ (plus::real ⇒ real ⇒ real) = plus"
+                },
+                {
+                    "args": "real_mult_assoc, {x: c, y: (u::real), z: f x}",
+                    "id": "32",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ c * (u * f x) = c * u * f x"
+                },
+                {
+                    "args": "",
+                    "id": "33",
+                    "prevs": [
+                        "31",
+                        "32"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ plus (c * (u * f x)) = plus (c * u * f x)"
+                },
+                {
+                    "args": "real_mult_assoc, {x: c, y: (v::real), z: f y}",
+                    "id": "34",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ c * (v * f y) = c * v * f y"
+                },
+                {
+                    "args": "",
+                    "id": "35",
+                    "prevs": [
+                        "33",
+                        "34"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ c * (u * f x) + c * (v * f y) = c * u * f x + c * v * f y"
+                },
+                {
+                    "args": "",
+                    "id": "36",
+                    "prevs": [
+                        "30",
+                        "35"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ c * (u * f x + v * f y) = c * u * f x + c * v * f y"
+                },
+                {
+                    "args": "real_mult_assoc, {x: (u::real), y: c, z: f x}",
+                    "id": "37",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ u * (c * f x) = u * c * f x"
+                },
+                {
+                    "args": "(times::real ⇒ real ⇒ real)",
+                    "id": "38",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ (times::real ⇒ real ⇒ real) = times"
+                },
+                {
+                    "args": "real_mult_comm, {x: (u::real), y: c}",
+                    "id": "39",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ u * c = c * u"
+                },
+                {
+                    "args": "",
+                    "id": "40",
+                    "prevs": [
+                        "38",
+                        "39"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ times (u * c) = times (c * u)"
+                },
+                {
+                    "args": "f x",
+                    "id": "41",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ f x = f x"
+                },
+                {
+                    "args": "",
+                    "id": "42",
+                    "prevs": [
+                        "40",
+                        "41"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ u * c * f x = c * u * f x"
+                },
+                {
+                    "args": "",
+                    "id": "43",
+                    "prevs": [
+                        "37",
+                        "42"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ u * (c * f x) = c * u * f x"
+                },
+                {
+                    "args": "",
+                    "id": "44",
+                    "prevs": [
+                        "31",
+                        "43"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ plus (u * (c * f x)) = plus (c * u * f x)"
+                },
+                {
+                    "args": "real_mult_assoc, {x: (v::real), y: c, z: f y}",
+                    "id": "45",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ v * (c * f y) = v * c * f y"
+                },
+                {
+                    "args": "real_mult_comm, {x: (v::real), y: c}",
+                    "id": "46",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ v * c = c * v"
+                },
+                {
+                    "args": "",
+                    "id": "47",
+                    "prevs": [
+                        "38",
+                        "46"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ times (v * c) = times (c * v)"
+                },
+                {
+                    "args": "f y",
+                    "id": "48",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ f y = f y"
+                },
+                {
+                    "args": "",
+                    "id": "49",
+                    "prevs": [
+                        "47",
+                        "48"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ v * c * f y = c * v * f y"
+                },
+                {
+                    "args": "",
+                    "id": "50",
+                    "prevs": [
+                        "45",
+                        "49"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ v * (c * f y) = c * v * f y"
+                },
+                {
+                    "args": "",
+                    "id": "51",
+                    "prevs": [
+                        "44",
+                        "50"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ u * (c * f x) + v * (c * f y) = c * u * f x + c * v * f y"
+                },
+                {
+                    "args": "",
+                    "id": "52",
+                    "prevs": [
+                        "51"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ c * u * f x + c * v * f y = u * (c * f x) + v * (c * f y)"
+                },
+                {
+                    "args": "",
+                    "id": "53",
+                    "prevs": [
+                        "36",
+                        "52"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ c * (u * f x + v * f y) = u * (c * f x) + v * (c * f y)"
+                },
+                {
+                    "args": "c * f (u * x + v * y) ≤ u * (c * f x) + v * (c * f y)",
+                    "id": "54",
+                    "prevs": [
+                        "11",
+                        "12",
+                        "13",
+                        "14",
+                        "28",
+                        "29",
+                        "53"
+                    ],
+                    "rule": "real_linarith",
+                    "th": "0 ≤ c, (0::real) ≤ u, (0::real) ≤ v, (u::real) + v = 1, real_convex_on f s, x ∈ s, y ∈ s ⊢ c * f (u * x + v * y) ≤ u * (c * f x) + v * (c * f y)"
+                },
+                {
+                    "args": "(u::real) + v = 1",
+                    "id": "55",
+                    "prevs": [
+                        "54"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "0 ≤ c, (0::real) ≤ u, (0::real) ≤ v, real_convex_on f s, x ∈ s, y ∈ s ⊢ u + v = 1 ⟶ c * f (u * x + v * y) ≤ u * (c * f x) + v * (c * f y)"
+                },
+                {
+                    "args": "(0::real) ≤ v",
+                    "id": "56",
+                    "prevs": [
+                        "55"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "0 ≤ c, (0::real) ≤ u, real_convex_on f s, x ∈ s, y ∈ s ⊢ 0 ≤ v ⟶ u + v = 1 ⟶ c * f (u * x + v * y) ≤ u * (c * f x) + v * (c * f y)"
+                },
+                {
+                    "args": "(0::real) ≤ u",
+                    "id": "57",
+                    "prevs": [
+                        "56"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "0 ≤ c, real_convex_on f s, x ∈ s, y ∈ s ⊢ 0 ≤ u ⟶ 0 ≤ v ⟶ u + v = 1 ⟶ c * f (u * x + v * y) ≤ u * (c * f x) + v * (c * f y)"
+                },
+                {
+                    "args": "y ∈ s",
+                    "id": "58",
+                    "prevs": [
+                        "57"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "0 ≤ c, real_convex_on f s, x ∈ s ⊢ y ∈ s ⟶ 0 ≤ u ⟶ 0 ≤ v ⟶ u + v = 1 ⟶ c * f (u * x + v * y) ≤ u * (c * f x) + v * (c * f y)"
+                },
+                {
+                    "args": "x ∈ s",
+                    "id": "59",
+                    "prevs": [
+                        "58"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "0 ≤ c, real_convex_on f s ⊢ x ∈ s ⟶ y ∈ s ⟶ 0 ≤ u ⟶ 0 ≤ v ⟶ u + v = 1 ⟶ c * f (u * x + v * y) ≤ u * (c * f x) + v * (c * f y)"
+                },
+                {
+                    "args": "(v::real)",
+                    "id": "60",
+                    "prevs": [
+                        "59"
+                    ],
+                    "rule": "forall_intr",
+                    "th": "0 ≤ c, real_convex_on f s ⊢ ∀v. x ∈ s ⟶ y ∈ s ⟶ 0 ≤ u ⟶ 0 ≤ v ⟶ u + v = 1 ⟶ c * f (u * x + v * y) ≤ u * (c * f x) + v * (c * f y)"
+                },
+                {
+                    "args": "(u::real)",
+                    "id": "61",
+                    "prevs": [
+                        "60"
+                    ],
+                    "rule": "forall_intr",
+                    "th": "0 ≤ c, real_convex_on f s ⊢ ∀u. ∀v. x ∈ s ⟶ y ∈ s ⟶ 0 ≤ u ⟶ 0 ≤ v ⟶ u + v = 1 ⟶ c * f (u * x + v * y) ≤ u * (c * f x) + v * (c * f y)"
+                },
+                {
+                    "args": "(y::real)",
+                    "id": "62",
+                    "prevs": [
+                        "61"
+                    ],
+                    "rule": "forall_intr",
+                    "th": "0 ≤ c, real_convex_on f s ⊢ ∀y. ∀u. ∀v. x ∈ s ⟶ y ∈ s ⟶ 0 ≤ u ⟶ 0 ≤ v ⟶ u + v = 1 ⟶ c * f (u * x + v * y) ≤ u * (c * f x) + v * (c * f y)"
+                },
+                {
+                    "args": "(x::real)",
+                    "id": "63",
+                    "prevs": [
+                        "62"
+                    ],
+                    "rule": "forall_intr",
+                    "th": "0 ≤ c, real_convex_on f s ⊢ ∀x. ∀y. ∀u. ∀v. x ∈ s ⟶ y ∈ s ⟶ 0 ≤ u ⟶ 0 ≤ v ⟶ u + v = 1 ⟶ c * f (u * x + v * y) ≤ u * (c * f x) + v * (c * f y)"
+                },
+                {
+                    "args": "negE",
+                    "id": "64",
+                    "prevs": [
+                        "10",
+                        "63"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬(real_convex_on (λx. c * f x) s), 0 ≤ c, real_convex_on f s ⊢ false"
+                },
+                {
+                    "args": "falseE, {A: real_convex_on (λx. c * f x) s}",
+                    "id": "65",
+                    "prevs": [
+                        "64"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(real_convex_on (λx. c * f x) s), 0 ≤ c, real_convex_on f s ⊢ real_convex_on (λx. c * f x) s"
+                },
+                {
+                    "args": "¬(real_convex_on (λx. c * f x) s)",
+                    "id": "66",
+                    "prevs": [
+                        "65"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "0 ≤ c, real_convex_on f s ⊢ ¬(real_convex_on (λx. c * f x) s) ⟶ real_convex_on (λx. c * f x) s"
+                },
+                {
+                    "args": "disjE, {A: real_convex_on (λx. c * f x) s, B: ¬(real_convex_on (λx. c * f x) s), C: real_convex_on (λx. c * f x) s}",
+                    "id": "67",
+                    "prevs": [
+                        "0",
+                        "2",
+                        "66"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "0 ≤ c, real_convex_on f s ⊢ real_convex_on (λx. c * f x) s"
+                },
+                {
+                    "args": "real_convex_on f s",
+                    "id": "68",
+                    "prevs": [
+                        "67"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "0 ≤ c ⊢ real_convex_on f s ⟶ real_convex_on (λx. c * f x) s"
+                },
+                {
+                    "args": "0 ≤ c",
+                    "id": "69",
+                    "prevs": [
+                        "68"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ 0 ≤ c ⟶ real_convex_on f s ⟶ real_convex_on (λx. c * f x) s"
+                }
+            ],
             "prop": "0 ≤ c ⟶ real_convex_on f s ⟶ real_convex_on (λx. c * f x) s",
+            "source": {
+                "function": "real_convex_lmul",
+                "line": 37,
+                "module": "scripts.library_pyproofs.realseries"
+            },
             "ty": "thm",
             "vars": {
                 "c": "real",

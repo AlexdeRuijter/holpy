@@ -2729,8 +2729,8 @@ realseries	closed_real_segment_interval	noproof		closed_real_segment a b = (if a
 realseries	closed_real_interval_subset_real_segment	gaps		real_closed_interval a b ⊆ closed_real_segment a b	88		0.15	
 realseries	open_real_interval_subset_real_segment	noproof		real_open_interval a b ⊆ open_real_segment a b	0		0.00	
 realseries	real_continuous_injective_iff_monotonic	noproof		real_continuous_on f s ⟶ is_realinterval s ⟶ (∀x. ∀y. x ∈ s ⟶ y ∈ s ⟶ f x = f y ⟶ x = y) ⟷ (∀x. ∀y. x ∈ s ⟶ y ∈ s ⟶ x < y ⟶ f x < f y) ∨ (∀x. ∀y. x ∈ s ⟶ y ∈ s ⟶ x < y ⟶ f y < f x)	0		0.00	
-realseries	ends_in_real_segment1	noproof		a ∈ closed_real_segment a b	0		0.00	
-realseries	ends_in_real_segment2	noproof		b ∈ closed_real_segment a b	0		0.00	
+realseries	ends_in_real_segment1	ok		a ∈ closed_real_segment a b	743		1.01	
+realseries	ends_in_real_segment2	ok		b ∈ closed_real_segment a b	928		0.91	
 realseries	is_real_interval_contains_segment	noproof		is_realinterval s ⟷ (∀a. ∀b. a ∈ s ⟶ b ∈ s ⟶ closed_real_segment a b ⊆ s)	0		0.00	
 realseries	is_realinterval_contains_segment_eq	ok		is_realinterval s ⟷ (∀a. ∀b. closed_real_segment a b ⊆ s ⟷ a ∈ s ∧ b ∈ s)	73		0.06	
 realseries	is_realinterval_contains_segment_imp	noproof		is_realinterval s ⟶ (∀a. ∀b. closed_real_segment a b ⊆ s ⟷ a ∈ s ∧ b ∈ s)	0		0.00	
@@ -2745,7 +2745,7 @@ realseries	real_convex_on_sing	noproof		real_convex_on f ({a})	0		0.00
 realseries	real_convex_on_subset	noproof		real_convex_on f t ⟶ s ⊆ t ⟶ real_convex_on f s	0		0.00	
 realseries	real_convex_on_const	noproof		real_convex_on (λx. c) s	0		0.00	
 realseries	real_convex_add	noproof		real_convex_on f s ⟶ real_convex_on g s ⟶ real_convex_on (λx. f x + g x) s	0		0.00	
-realseries	real_convex_lmul	noproof		0 ≤ c ⟶ real_convex_on f s ⟶ real_convex_on (λx. c * f x) s	0		0.00	
+realseries	real_convex_lmul	ok		0 ≤ c ⟶ real_convex_on f s ⟶ real_convex_on (λx. c * f x) s	496		0.32	
 realseries	real_convex_rmul	ok		0 ≤ c ⟶ real_convex_on f s ⟶ real_convex_on (λx. f x * c) s	17		0.01	
 realseries	real_convex_on_sum	noproof		finite s ⟶ (∀a. a ∈ s ⟶ real_convex_on (f a) t) ⟶ real_convex_on (λx. sum s (λa. f a x)) t	0		0.00	
 realseries	real_convex_compose	noproof		real_convex_on f s ⟶ real_convex_on g t ⟶ is_realinterval s ⟶ is_realinterval t ⟶ image f s ⊆ t ⟶ (∀x. ∀y. x ∈ t ⟶ y ∈ t ⟶ x ≤ y ⟶ g x ≤ g y) ⟶ real_convex_on (g ∘ f) s	0		0.00	
