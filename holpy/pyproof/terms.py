@@ -3,7 +3,10 @@
 from __future__ import annotations
 
 import ast
+import contextlib
 import difflib
+import io
+import re
 from typing import TypeVar
 
 from typing import Any
@@ -12,14 +15,17 @@ from holpy.kernel import theory
 from holpy.kernel.proofterm import ProofTerm
 from holpy.kernel.report import ProofReport
 from holpy.kernel.term import (And, Const, Eq, Exists, Forall, Implies, Lambda, Not, Or, Term, Var, false,
-                               less, less_eq, true)
-from holpy.kernel.type import BoolType, NatType, TFun, TVar, TyInst, Type
+                               less, less_eq, true, TermException, TypeCheckException)
+from holpy.kernel.thm import InvalidDerivationException
+from holpy.kernel.type import (BoolType, NatType, TFun, TVar, TyInst, Type, TypeException,
+                              TypeMatchException)
 from holpy.syntax import parser
 from holpy.pyproof.classes import (SortInst, defining_sorts, find_method, is_type_arg, mro,
                                          pattern, type_arg,
                                          msg_missing_invariant, msg_shape_mismatch,
                                          function_stub, msg_undefined, stub_namespace, stub_return,
                                          stubs)
+from holpy.pyproof import casts
 from holpy.pyproof.errors import PyProofError
 from holpy.pyproof.eventually import build as ev_build
 from holpy.pyproof.carriers import _Carriers
@@ -35,6 +41,15 @@ _DUNDER: dict[type, str] = {
 
 
 _ARITH: dict[type, str] = {ast.Add: "plus", ast.Sub: "minus", ast.Mult: "times"}
+
+#: Python operators with no counterpart in terms: their symbol and how to write the term.
+_NO_OPERATOR: dict[type, tuple[str, str]] = {
+    ast.Pow: ("**", "write a power as `power(x, n)`"),
+    ast.FloorDiv: ("//", "write integer division as `nat_divide(a, b)`"),
+    ast.Mod: ("%", "write the remainder as `nat_modulus(a, b)`"),
+    ast.LShift: ("<<", "it has no meaning in terms"),
+    ast.RShift: (">>", "it has no meaning in terms"),
+}
 
 _CMP: dict[type, str] = {ast.Lt: "__lt__", ast.LtE: "__le__", ast.Gt: "__gt__",
                          ast.GtE: "__ge__"}
@@ -107,8 +122,8 @@ class _Terms(_Sets, _Carriers, _Limits):
         known += [n for n, v in ns.items() if isinstance(v, TypeVar)]
         near = difflib.get_close_matches(name, known, n=4)
         raise PyProofError(f"{self.loc(ann)}: unknown type {name!r}; a type variable needs "
-                           f"`{name} = TypeVar(\"{name}\")` at module level; nearest: "
-                           f"{', '.join(near) or '(none)'}")
+                           f"`{name} = TypeVar(\"{name}\")` at module level"
+                           + (f"; nearest: {', '.join(near)}" if near else ""))
 
     def type_of(self, ann: ast.expr | None, arg: str) -> tuple[Type, Type]:
         """Type of a parameter (twice: the second is what the parser's context wants).
@@ -140,7 +155,11 @@ class _Terms(_Sets, _Carriers, _Limits):
     def const_app(self, e: ast.expr, name: str, args: list[Term]) -> Term:
         """Apply the HolPy constant ``name``, instantiating its type variables."""
         if not theory.thy.has_term_sig(name):
-            raise PyProofError(f"{self.loc(e)}: unknown function or constant {name!r}")
+            thy = getattr(self, "theory_name", None)
+            raise PyProofError(f"{self.loc(e)}: `{ast.unparse(e)}` needs the constant "
+                               f"`{name}`, which "
+                               + (f"theory {thy!r}" if thy else "the theory")
+                               + " does not define; state the theorem in a theory that has it")
         sig = theory.thy.get_term_sig(name, stvar=True)
         tyinst = TyInst()
         doms: list[Type] = []
@@ -399,13 +418,20 @@ class _Terms(_Sets, _Carriers, _Limits):
                     continue
                 return (a, r) if i == 0 else (l, a)
         for i, (a, b) in enumerate(((l, r), (r, l))):
-            if (self.is_lit_expr(a[0]) and b[2] is None
-                    and a[1].get_type() != b[1].get_type()):
-                t = self.lit_at(a[0], b[1].get_type())
+            if (any(self.is_lit(c) for c in ast.walk(a[0])) and a[2] is None
+                    and b[2] is None and a[1].get_type() != b[1].get_type()):
+                t = self.lit_at(a[0], b[1].get_type())  # `a <= of_nat(m) - 1`, a: real
                 if t is None:
                     continue
                 a = (a[0], t, a[2])
                 return (a, r) if i == 0 else (l, a)
+        for i, (a, b) in enumerate(((l, r), (r, l))):  # `x <= m` (x: real, m: nat): cast m
+            if a[2] is None and b[2] is None and casts.can_cast(a[1].get_type(),
+                                                                b[1].get_type()):
+                t = self.coerced(a[0], b[1].get_type())
+                if t is not None:
+                    a = (a[0], t, a[2])
+                    return (a, r) if i == 0 else (l, a)
         return l, r
 
     def aggregate(self, e: ast.Call, name: str) -> Term | None:
@@ -434,9 +460,10 @@ class _Terms(_Sets, _Carriers, _Limits):
         return self.const_app(e, const, [n, Lambda(x, body)])
 
     def args_of(self, name: str, args: list[ast.expr]) -> list[Term]:
-        """Read the arguments of constant ``name``; a ``lambda`` takes its parameter types
-        from the constant's declared argument type, and a literal (or ``1 + 1``) the type
-        the constant expects there, after the other arguments fixed its type variables
+        """Read the arguments of constant ``name``. The other arguments are read first, so
+        that they fix the constant's type variables; then a ``lambda`` takes its parameter
+        types from the constant's argument type (``image(lambda y: y + a, s)``: ``s`` fixes
+        the type of ``y``), and a literal (or ``1 + 1``) the type the constant expects there
         (``plus(u, 1)`` with ``u: ereal``)."""
         T = theory.thy.get_term_sig(name, stvar=True)
         wants: list[Type | None] = []
@@ -445,27 +472,56 @@ class _Terms(_Sets, _Carriers, _Limits):
             T = T.range_type() if T.is_fun() else T
         out: list[Term | None] = []
         tyinst = TyInst()
-        for a, want in zip(args, wants):
-            if isinstance(a, ast.Lambda):
-                out.append(self.lambda_term(a, want))
-            elif self.is_lit_expr(a) and want is not None:
-                out.append(None)  # read once the other arguments are known
-                continue
-            else:
-                t = self.term(a)
-                if want is not None and is_open_empty(t):
-                    t = self.fit_empty((a, t, None), want)[1]
-                out.append(t)
+
+        def fix(t: Term, want: Type | None) -> None:
             if want is not None:
                 try:
-                    want.match_incr(out[-1].get_type(), tyinst)  # type: ignore[union-attr]
+                    want.match_incr(t.get_type(), tyinst)
                 except Exception:
                     pass  # reported where the constant is applied
+
+        for a, want in zip(args, wants):
+            if isinstance(a, ast.Lambda) or (self.is_lit_expr(a) and want is not None):
+                out.append(None)  # read once the other arguments are known
+                continue
+            t = self.term(a)
+            if want is not None and is_open_empty(t):
+                t = self.fit_empty((a, t, None), want)[1]
+            if want is not None and t.get_type() != want.subst(tyinst) \
+                    and not want.subst(tyinst).get_stvars():
+                t = self.term_at(a, want.subst(tyinst))
+            out.append(t)
+            fix(t, want)
+        for k, (a, want) in enumerate(zip(args, wants)):
+            if out[k] is None and isinstance(a, ast.Lambda):
+                out[k] = self.lambda_term(a, want.subst(tyinst) if want is not None else None)
+                fix(out[k], want)  # type: ignore[arg-type]
         for k, (a, want) in enumerate(zip(args, wants)):
             if out[k] is None:
                 assert want is not None
                 out[k] = self.lit_at(a, want.subst(tyinst)) or self.term(a)
         return out  # type: ignore[return-value]
+
+    def term_at(self, e: ast.expr, T: Type | None) -> Term:
+        """Read ``e`` where a value of type ``T`` is expected: a ``lambda`` takes its
+        parameter types from ``T``, a polymorphic constant (``one``, ``of_nat(1)``) and the
+        numerals in ``e`` (``of_nat(m) - 1``) take the type ``T``. Otherwise ``e`` is read
+        as usual, and a remaining mismatch is reported where the value is used."""
+        if isinstance(e, ast.Lambda):
+            return self.lambda_term(e, T)
+        t = self.term(e)
+        if T is None or T.get_stvars() or t.get_type() == T:
+            return t
+        if t.get_type().get_stvars():
+            try:
+                return t.subst_type(t.get_type().match(T))
+            except Exception:
+                pass
+        if casts.can_cast(t.get_type(), T):  # nat/int value where a wider one is expected
+            return self.coerced(e, T) or t
+        if any(self.is_lit(c) for c in ast.walk(e)):
+            return self.lit_at(e, T) or t
+        return t
 
     def lambda_term(self, e: ast.Lambda, want: Type | None) -> Term:
         """``lambda i, j: body`` against the expected function type ``want``; without one,
@@ -473,7 +529,7 @@ class _Terms(_Sets, _Carriers, _Limits):
         names = [a.arg for a in e.args.args]
         vs, T = [], want
         for nm in names:
-            if T is not None and T.is_fun():
+            if T is not None and T.is_fun() and not T.domain_type().get_stvars():
                 vs.append(Var(nm, T.domain_type()))
                 T = T.range_type()
                 continue
@@ -491,6 +547,25 @@ class _Terms(_Sets, _Carriers, _Limits):
         """Type of the lambda parameter ``name``: the domain of a function of known type it
         is passed to somewhere in ``body`` (``b(x)``, ``g(x)(y)``)."""
         for c in ast.walk(body):
+            if isinstance(c, (ast.Compare, ast.BinOp)):  # `y == x`, `y + a`: x's type
+                sides = ([c.left, *c.comparators] if isinstance(c, ast.Compare)
+                         else [c.left, c.right])
+                if any(isinstance(x, ast.Name) and x.id == name for x in sides):
+                    for other in sides:
+                        if any(isinstance(n, ast.Name) and n.id == name
+                               for n in ast.walk(other)) or self.is_lit_expr(other):
+                            continue
+                        try:
+                            T = (self.with_vars(earlier, other) if earlier
+                                 else self.term(other)).get_type()
+                        except Exception:
+                            continue
+                        if not T.get_stvars() and not (
+                                isinstance(c, ast.Compare)
+                                and not isinstance(c.ops[0], (ast.Eq, ast.NotEq, ast.Lt,
+                                                              ast.LtE, ast.Gt, ast.GtE))):
+                            return T
+                continue
             if not isinstance(c, ast.Call):
                 continue
             for i, a in enumerate(c.args):
@@ -593,7 +668,71 @@ class _Terms(_Sets, _Carriers, _Limits):
         return Exists(*xs, And(*bounds, body)) if bounds else Exists(*xs, body)
 
     def read(self, e: ast.expr) -> tuple[Term, SortInst | None]:
-        """Read an expression once: its term and, for sorted values, its sort."""
+        """Read an expression once: its term and, for sorted values, its sort. While
+        :meth:`coerced` reads an arithmetic expression at a wider numeric type, each leaf
+        (a variable, an application) of a narrower type is cast up."""
+        T = getattr(self, "coerce_to", None)
+        if T is None or (isinstance(e, ast.BinOp) and type(e.op) in _ARITH) or (
+                isinstance(e, ast.UnaryOp) and isinstance(e.op, ast.USub)) or self.is_lit(e):
+            return self.read_checked(e)
+        self.coerce_to, saved_lit = None, getattr(self, "lit_type", None)
+        self.lit_type = None
+        try:
+            t, s_ = self.read_checked(e)
+        finally:
+            self.coerce_to, self.lit_type = T, saved_lit
+        if s_ is None and casts.can_cast(t.get_type(), T):
+            t = casts.cast(t, T)
+        return t, s_
+
+    def explicit_cast(self, e: ast.Call, name: str) -> Term:
+        """``real(v)``, ``int(v)``, ``nat(v)``: the value ``v`` as a whole, cast up."""
+        a = e.args[0]
+        T = parser.parse_type(name)
+        if self.is_lit_expr(a):
+            t = self.lit_at(a, T) if T != NatType else self.term(a)
+            if t is not None and t.get_type() == T:
+                return t
+        t = self.term(a)
+        if t.get_type() == T:
+            return t
+        if casts.can_cast(t.get_type(), T):
+            return casts.cast(t, T)
+        if casts.can_cast(T, t.get_type()):
+            raise PyProofError(
+                f"{self.loc(e)}: `{ast.unparse(e)}` would cast {t.get_type()} down to {name}, "
+                "which needs a choice of rounding; write it with `floor`, `ceil` or `round`")
+        raise PyProofError(f"{self.loc(e)}: `{ast.unparse(e)}`: there is no cast from "
+                           f"{t.get_type()} to {name}")
+
+    def coerced(self, e: ast.expr, T: Type) -> Term | None:
+        """``e`` read at the wider numeric type ``T``: numerals of type ``T``, and every
+        leaf of a narrower type cast up. None if that does not give a value of ``T``."""
+        saved = getattr(self, "coerce_to", None), getattr(self, "lit_type", None)
+        self.coerce_to, self.lit_type = T, T
+        try:
+            t = self.term(e)
+        except Exception:
+            return None
+        finally:
+            self.coerce_to, self.lit_type = saved
+        return t if t.get_type() == T else None
+
+    def read_checked(self, e: ast.expr) -> tuple[Term, SortInst | None]:
+        """Read ``e`` (:meth:`read_expr`); a failure
+        inside the kernel's term functions (an ill-typed application or abstraction) is
+        reported at the innermost expression where it happened, never as a raw kernel
+        exception."""
+        try:
+            return self.read_expr(e)
+        except (TermException, TypeCheckException, TypeException, TypeMatchException,
+                InvalidDerivationException) as err:
+            raise PyProofError(f"{self.loc(e)}: cannot read `{ast.unparse(e)}` as a term: "
+                               f"its parts do not fit together ({type(err).__name__}: "
+                               f"{str(err).strip().rstrip('.')})") from None
+
+    def read_expr(self, e: ast.expr) -> tuple[Term, SortInst | None]:
+        """:meth:`read` without the casts and the translation of kernel exceptions."""
         if self.is_set_syntax(e):
             return self.read_set_syntax(e), None
         if self.carriers:
@@ -610,9 +749,20 @@ class _Terms(_Sets, _Carriers, _Limits):
             if e.id not in self.vars and theory.thy.has_term_sig(e.id):
                 return self.const_app(e, e.id, []), None
             if e.id not in self.vars:
+                if e.id in getattr(self, "names", {}):
+                    raise PyProofError(
+                        f"{self.loc(e)}: `{e.id}` names a fact, but a value is expected here"
+                        " (a fact is cited as a positional argument of a lemma or of by())")
+                near = difflib.get_close_matches(e.id, list(self.vars), n=2)
+                near_facts = difflib.get_close_matches(
+                    e.id, [n for n in getattr(self, "names", {}) if not n.startswith("_")], n=2)
                 raise PyProofError(
                     f"{self.loc(e)}: {e.id!r} is neither a variable nor a constant of the "
-                    f"theory; variables in scope: {', '.join(self.vars) or '(none)'}")
+                    f"theory; variables in scope: {', '.join(self.vars) or '(none)'}"
+                    + (f"\n  did you mean the variable {' or '.join(f'`{n}`' for n in near)}?"
+                       if near else "")
+                    + (f"\n  did you mean the fact {' or '.join(f'`{n}`' for n in near_facts)}?"
+                       if near_facts else ""))
             return self.vars[e.id], self.sorts_by_var.get(e.id)
         if isinstance(e, ast.Constant) and isinstance(e.value, bool):
             return (true if e.value else false), None
@@ -649,6 +799,18 @@ class _Terms(_Sets, _Carriers, _Limits):
                     f"{self.loc(e)}: type mismatch in `{ast.unparse(e)}`: "
                     f"`{ast.unparse(e.left)}` has type {l[1].get_type()}, "
                     f"`{ast.unparse(e.right)}` has type {r[1].get_type()}")
+        if isinstance(e, ast.IfExp):  # `x if c else y`: the term `if c then x else y`
+            c = self.term(e.test)
+            if c.get_type() != BoolType:
+                raise PyProofError(f"{self.loc(e.test)}: the condition `{ast.unparse(e.test)}`"
+                                   " of a conditional term is not a proposition")
+            x, y = self.retype(*self.operand_list([e.body, e.orelse]))
+            if x[1].get_type() != y[1].get_type():
+                raise PyProofError(
+                    f"{self.loc(e)}: the branches of `{ast.unparse(e)}` have different types:"
+                    f" `{ast.unparse(e.body)}` is {x[1].get_type()}, `{ast.unparse(e.orelse)}`"
+                    f" is {y[1].get_type()}")
+            return self.const_app(e, "IF", [c, x[1], y[1]]), None
         if isinstance(e, ast.BoolOp):  # `a and b`, `a or b` (a chained comparison is a Compare)
             parts = [self.operand(v)[1] for v in e.values]
             return (And(*parts) if isinstance(e.op, ast.And) else Or(*parts)), None
@@ -738,6 +900,15 @@ class _Terms(_Sets, _Carriers, _Limits):
             if (isinstance(f, ast.Name) and f.id == "eventually" and f.id not in self.vars
                     and len(e.args) == 1 and isinstance(e.args[0], ast.GeneratorExp)):
                 return self.eventually(e), None
+            if (isinstance(f, ast.Name) and f.id in ("greater_eq", "greater")
+                    and f.id not in self.vars and len(e.args) == 2):  # normal form: b <= a
+                l, r = self.retype(*self.operand_list(list(e.args)))
+                rel = less_eq if f.id == "greater_eq" else less
+                return rel(l[1].get_type())(r[1], l[1]), None
+            if (isinstance(f, ast.Name) and f.id in casts.CHAIN and f.id not in self.vars
+                    and len(e.args) == 1 and not e.keywords
+                    and not theory.thy.has_term_sig(f.id)):
+                return self.explicit_cast(e, f.id), None
             if isinstance(f, ast.Name) and f.id == "implies" and len(e.args) == 2:
                 return Implies(self.term(e.args[0]), self.term(e.args[1])), None
             if (isinstance(f, ast.Name) and f.id in ("all", "any") and len(e.args) == 1
@@ -757,15 +928,24 @@ class _Terms(_Sets, _Carriers, _Limits):
             elif isinstance(f, (ast.Name, ast.Call, ast.BinOp, ast.Subscript)):  # variable, curried or computed head
                 head = self.term(f)
                 if head.get_type().is_fun():
-                    return head(*[self.term(a) for a in e.args]), None
+                    args, HT = [], head.get_type()
+                    for a in e.args:
+                        t = self.term_at(a, HT.domain_type() if HT.is_fun() else None)
+                        if HT.is_fun() and casts.can_cast(t.get_type(), HT.domain_type()):
+                            t = self.coerced(a, HT.domain_type()) or t
+                        args.append(t)
+                        HT = HT.range_type() if HT.is_fun() else HT
+                    return head(*args), None
                 raise PyProofError(f"{self.loc(e)}: `{ast.unparse(f)}` is not a function")
         if isinstance(e, ast.BinOp):
             # Other arithmetic: delegate to HolPy's parser, with the declared variables in scope.
+            text = ast.unparse(e)
             try:
-                return parser.parse_term(ast.unparse(e)), None
+                with contextlib.redirect_stdout(io.StringIO()):  # the parser prints its input
+                    return parser.parse_term(text), None
             except Exception as err:
-                raise PyProofError(f"{self.loc(e)}: cannot parse arithmetic "
-                                   f"`{ast.unparse(e)}`: {err}") from None
+                raise PyProofError(f"{self.loc(e)}: cannot read `{text}` as a term: "
+                                   f"{self.arith_failure(e, err)}") from None
         if isinstance(e, ast.Compare) and len(e.ops) > 1:
             self.reject_bitop_chain(e)
             raise PyProofError(
@@ -781,14 +961,36 @@ class _Terms(_Sets, _Carriers, _Limits):
             lemma = any(n.startswith(e.func.id + "_def")
                         for n in theory.thy.get_data("theorems"))
             raise PyProofError(
-                f"{self.loc(e)}: `{e.func.id}` is not a constant of the theory (nearest: "
-                f"{', '.join(near) or '(none)'}); an operation on a type is usually written "
+                f"{self.loc(e)}: `{e.func.id}` is not a constant of the theory"
+                + (f" (nearest: {', '.join(near)})" if near else "") + "; an operation on a type is usually written "
                 "with its operator (`u + v`, `u * v`, `u <= v`)"
                 + (f", and the lemmas `{e.func.id}_def...` are about that operator"
                    if lemma else ""))
         raise PyProofError(f"{self.loc(e)}: cannot read `{ast.unparse(e)}` as a term "
                            "(supported: and or not | & ~ == != < <= implies(a, b) True False, "
-                           "all/any, arithmetic, function application, sorted operators)")
+                           "x if c else y, all/any, arithmetic, function application, sorted operators)")
+
+    def arith_failure(self, e: ast.expr, err: Exception) -> str:
+        """Why HolPy's parser could not read the arithmetic ``e``, in one line: the Python
+        operator that has no counterpart if there is one, else the parser's own reason
+        without its grammar dump."""
+        thy = getattr(self, "theory_name", None)
+        for node in ast.walk(e):
+            if isinstance(node, ast.BinOp) and type(node.op) in _NO_OPERATOR:
+                sym, hint = _NO_OPERATOR[type(node.op)]
+                return f"`{sym}` in `{ast.unparse(node)}` is not an operator of terms; {hint}"
+        msg = str(err)
+        m = re.match(r"Const (\w+) not found", msg)
+        if m:
+            return (f"it needs the constant `{m.group(1)}`, which "
+                    + (f"theory {thy!r}" if thy else "the theory") + " does not define")
+        tok = getattr(err, "token", None)
+        if tok is not None:
+            return f"unexpected `{tok}` at column {getattr(err, 'column', '?')}"
+        if getattr(err, "char", None) is not None:
+            return f"unexpected `{err.char}` at column {getattr(err, 'column', '?')}"
+        first = msg.strip().splitlines()[0] if msg.strip() else type(err).__name__
+        return first
 
     def reject_bitop_chain(self, cmp: ast.Compare) -> None:
         """``u <= v | v <= u`` is Python's chain ``u <= (v | v) <= u`` (``|`` and ``&``

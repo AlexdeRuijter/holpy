@@ -28,7 +28,7 @@ from holpy.kernel.term import Eq, Forall, Implies, Inst, Term, Var, less
 from holpy.logic import matcher
 from holpy.logic.conv import rewr_conv, top_conv, try_conv
 from holpy.pyproof.discharge import DEPTH
-from holpy.pyproof.errors import PyProofError
+from holpy.pyproof.errors import PyProofError, cause
 from holpy.macros.induct import InductException, default_rule, induct_cases, rule_shape
 
 
@@ -151,9 +151,10 @@ class _Matching:
         T = getattr(x.T, "name", str(x.T))
         try:
             rule = default_rule(x.T)
-        except InductException as err:
-            raise PyProofError(f"{self.loc(st)}: match on {subj.id!r}: {T} has no datatype "
-                               f"case rule ({err})") from None
+        except InductException:
+            raise PyProofError(f"{self.loc(st)}: `match {subj.id}:`: {T} is not a datatype, so "
+                               "it has no cases to match on (nat and list are; for real, "
+                               "split with `if`/`elif` on a fact `A | B`)") from None
         calls = [] if (self.ih_ctx or {}).get("mode") == "measure" else self.self_calls(st)
         ys: list[Var] = []
         if calls:
@@ -324,6 +325,9 @@ class _Matching:
     def call_args(self, call: ast.Call) -> dict[str, ast.expr]:
         """The arguments of a self-call by parameter name (positional or keyword)."""
         params = [a.arg for a in self.tree.args.args]
+        if any(kw.arg in self.given_names for kw in call.keywords):  # h=fact: not a value
+            call = ast.copy_location(ast.Call(func=call.func, args=call.args, keywords=[
+                kw for kw in call.keywords if kw.arg not in self.given_names]), call)
         if len(call.args) > len(params):
             raise PyProofError(f"{self.loc(call)}: {self.name} takes {len(params)} argument(s) "
                                f"({', '.join(params)}), the call has {len(call.args)}")
@@ -356,8 +360,14 @@ class _Matching:
         forms = ("a self-call is accepted in two forms: on a variable bound by a `match` "
                  "pattern (structural induction), or after `decreasing(measure)`")
         if ctx is None:
+            clash = ""
+            if theory.thy.has_term_sig(self.name):
+                clash = (f"\n  `{self.name}` is also a constant of the theory: in a "
+                         f"statement `{self.name}(...)` is the constant, but as a reason it "
+                         "is this theorem (an induction hypothesis); a fact about the "
+                         f"constant comes from its definition, `L.{self.name}_def`")
             raise PyProofError(f"{self.loc(call)}: {self.name}(...) cannot be called here; "
-                               f"{forms}")
+                               f"{forms}{clash}")
         args = self.call_args(call)
         x: Var = ctx["x"]
         if x.name not in args:
@@ -379,14 +389,18 @@ class _Matching:
             pt = pt.forall_elim(a)
         shown = pt.prop
         scope = list(facts)
+        where = f"{self.loc(call)}: `{ast.unparse(call)}`"
+        _, given = self.hyp_kwargs(call, call, facts, where)
+        expected = self.hyp_expected(call)
         for _ in ctx["Hs"]:
             prem = pt.prop.arg1
-            got = self.discharge(prem, scope, DEPTH, [])
+            got = self.given_or_found(call, prem, given, expected, scope, where)
             if got is None:
                 raise PyProofError(f"{self.loc(call)}: the induction hypothesis\n    {shown}\n"
                                    f"  needs {prem}, which is not provable from the facts in "
                                    f"scope (the motive is {ctx['motive']})")
             pt = pt.implies_elim(got)
+        self.all_given_fit(call, given, expected, where)
         del body
         return pt
 
@@ -478,13 +492,17 @@ class _Matching:
         for p in ps:
             pt = pt.forall_elim(vals[p.name])
         pt = pt.implies_elim(ProofTerm("reflexive", j, []))
+        where = f"{self.loc(call)}: `{ast.unparse(call)}`"
+        _, given = self.hyp_kwargs(call, call, facts, where)
+        expected = self.hyp_expected(call)
         for _ in ctx["Hs"]:
             prem = pt.prop.arg1
-            got = self.discharge(prem, list(facts), DEPTH, [])
+            got = self.given_or_found(call, prem, given, expected, list(facts), where)
             if got is None:
                 raise PyProofError(f"{self.loc(call)}: the induction hypothesis\n    {pt.prop}\n"
                                    f"  needs {prem}, which is not provable from the facts in scope")
             pt = pt.implies_elim(got)
+        self.all_given_fit(call, given, expected, where)
         return pt
 
     def _prove_decrease(self, call: ast.Call, obligation: Term, facts: list[ProofTerm],
@@ -510,7 +528,7 @@ class _Matching:
                 if pt.prop == obligation:
                     return pt
             except Exception as err:
-                errors.append(f"{solver.name}: {type(err).__name__} {str(err).splitlines()[0]}")
+                errors.append(f"{solver.name}: {cause(err).splitlines()[0]}")
         shown = "\n".join(f"    - {f.prop}" for f in facts[-8:]) or "    (none)"
         tried = "".join(f"\n    {e}" for e in dict.fromkeys(errors)) or " (no solver applies)"
         raise PyProofError(

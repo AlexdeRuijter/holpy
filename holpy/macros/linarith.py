@@ -1092,3 +1092,39 @@ def _nat_linarith(goal: Term, pts: List[ProofTerm]) -> ProofTerm:
         both = apply_theorem("conjI", by_contradiction(a <= b), by_contradiction(b <= a))
         return ProofTerm.theorem("le_antisym").substitution(m=a, n=b).equal_elim(both)
     return by_contradiction(goal)
+
+
+#: Library theorems the linarith macros (real_linarith, real_linarith_cert, nat_linarith) cite.
+#: Declared for the report of what automation cites (holpy.pyproof.basis); a
+#: theorem cited outside it is listed there, never refused. Pinned to the theory
+#: that stores each name.
+LINARITH_BASIS = {
+    "logic_base": (
+        "classical_cases", "conjI", "contradiction", "eq_sym_eq", "falseE", "ineq_sym",
+        "negE",
+    ),
+    "nat": (
+        "add_0_right", "add_1_left", "add_1_right", "bit0_Suc", "division",
+        "greater_def", "greater_eq_def", "le_1_2", "le_antisym", "lesseq_Suc_less",
+        "lt_imp_le", "mult_0_right", "mult_1_left", "mult_1_right", "nat_of_nat_def",
+        "not_le", "not_lt", "one_Suc", "sub_add", "sub_eq_0",
+    ),
+    "real": (
+        "real_add_assoc", "real_add_comm", "real_add_ldistrib", "real_add_lid",
+        "real_add_linv", "real_add_rdistrib", "real_add_rid", "real_add_rinv",
+        "real_div_lmul", "real_ge_to_le", "real_geq_to_leq", "real_le_add2",
+        "real_le_antisym", "real_le_lmul", "real_le_refl", "real_le_rneg",
+        "real_let_add2", "real_lt_add2", "real_lt_imp_le", "real_lt_mul", "real_lt_neq",
+        "real_lte_add2", "real_lte_antisym", "real_mul_lid", "real_mul_lneg",
+        "real_mul_lzero", "real_mul_rneg", "real_mul_rzero", "real_mult_assoc",
+        "real_mult_comm", "real_neg_0", "real_neg_add", "real_neg_neg", "real_not_geq",
+        "real_not_gt", "real_not_leq", "real_not_lt", "real_of_nat_add",
+        "real_of_nat_id", "real_of_nat_le", "real_of_nat_lt", "real_of_nat_mul",
+        "real_one_def", "real_poly_neg1", "real_poly_neg2", "real_pos", "real_sub_le",
+        "real_sub_lt", "real_zero_def",
+    ),
+}
+
+RealLinarithMacro.basis = LINARITH_BASIS
+RealLinarithCertMacro.basis = LINARITH_BASIS
+NatLinarithMacro.basis = LINARITH_BASIS

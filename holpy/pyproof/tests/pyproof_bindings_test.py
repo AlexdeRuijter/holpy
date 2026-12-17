@@ -70,13 +70,14 @@ class BindingsTest(unittest.TestCase):
         self.assertEqual(str(ct.prop), "x < y --> x <= y")
 
     def test_underscore_is_not_a_name(self) -> None:
-        self.assertIn("unknown lemma '_'", self.fails(
+        self.assertIn("`_` marks a step that is not cited", self.fails(
             "x <= y", "    _: x <= y = L.real_lt_imp_le(h)\n    return _\n"))
 
     def test_wrong_statement_is_reported_at_its_line(self) -> None:
         msg = self.fails("x <= y", "    k: y <= x = L.real_lt_imp_le(h)\n")
         self.assertIn("t.py:4: cannot show `y <= x`", msg)
-        self.assertIn("no fact in scope matches premise 1 of 1: y < x", msg)
+        self.assertIn("real_lt_imp_le applied to the facts given does not state the claim\n"
+                      "    claim: y <= x\n    gives: x <= y", msg)
 
     def test_target_must_be_a_name(self) -> None:
         self.assertIn("is not a name", self.fails(
@@ -150,6 +151,44 @@ class BindingsTest(unittest.TestCase):
                           "        r: x <= y = by(x == y, L.real_le_refl)\n"
                           "    return r\n")
         self.assertEqual(str(ct.prop), "x < y --> x = y --> x <= y")
+
+    # --- reader-review fixes ------------------------------------------------------------
+
+    def src(self, body: str, given: str = "A | B, ~A", goal: str = "B"):  # type: ignore[no-untyped-def]
+        return compile_source(f"def f(A: bool, B: bool):\n    given({given})\n"
+                              f"    show({goal})\n" + body, filename="t.py",
+                              theory_name="real", namespace={})
+
+    def test_a_conditional_fact_closes_a_claim_when_its_condition_holds(self) -> None:
+        for body in ("    return ha\n", "    b: B = ha\n", "    assert B, by(ha, a)\n"):
+            with self.subTest(body):
+                ct = self.src(body, given="ha=implies(A, B), a=A")
+                self.assertEqual(ct.gaps, [])
+
+    def test_a_conditional_fact_with_a_missing_condition_is_reported(self) -> None:
+        with self.assertRaises(PyProofError) as cm:
+            self.src("    return ha\n", given="ha=implies(A, B)")
+        self.assertIn("a conditional fact whose conditions hold", str(cm.exception))
+
+    def test_a_named_assert_at_the_end_of_an_if_block_is_handed_back(self) -> None:
+        ct = self.src("    if A:\n        assert B, by(L.negE_gen, name='from_a')\n"
+                      "    if B:\n        assert B, by(auto, name='from_b')\n"
+                      "    return L.disjE(from_a, from_b)\n")
+        self.assertEqual(ct.gaps, [])
+
+    def test_a_reason_without_a_statement_says_what_to_write(self) -> None:
+        for rhs in ("auto", "L.negE_gen", "by(auto)"):
+            with self.subTest(rhs):
+                with self.assertRaises(PyProofError) as cm:
+                    self.src(f"    k = {rhs}\n")
+                msg = str(cm.exception)
+                self.assertIn(f"k: <statement> = {rhs}", msg)
+
+    def test_a_step_may_reuse_the_name_of_a_variable_or_hypothesis(self) -> None:
+        # allowed (the author's choice), though the docs call it bad practice
+        self.assertEqual(self.src("    A: A = a\n", given="a=A", goal="A").gaps, [])
+        self.assertEqual(self.src("    a: A & A = L.conjI(a, a)\n    return L.conjD1(a)\n",
+                                  given="a=A", goal="A").gaps, [])
 
 
 if __name__ == "__main__":

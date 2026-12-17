@@ -736,3 +736,33 @@ class nat_eq_conv(Conv):
             return refl(a).on_prop(rewr_conv("eq_true"))
         else:
             return nat_const_ineq(a, b).on_prop(rewr_conv("eq_false"))
+
+
+#: Library theorems the nat arithmetic macros of this module cite.
+#: Declared for the report of what automation cites (holpy.pyproof.basis); a
+#: theorem cited outside it is listed there, never refused. Pinned to the theory
+#: that stores each name.
+NAT_MACRO_BASIS = {
+    "logic": (
+        "eq_false", "eq_true",
+    ),
+    "logic_base": (
+        "exI", "ineq_sym",
+    ),
+    "nat": (
+        "add_0_right", "add_1_left", "add_1_right", "add_assoc", "add_comm", "bit0_Suc",
+        "bit0_bit0_add", "bit0_bit0_mult", "bit0_bit1_add", "bit0_bit1_mult",
+        "bit0_bit1_neq", "bit0_neq", "bit0_neq_one", "bit0_nonzero", "bit1_Suc",
+        "bit1_bit0_add", "bit1_bit0_mult", "bit1_bit1_add", "bit1_bit1_mult",
+        "bit1_neq", "bit1_neq_one", "bit1_nonzero", "distrib_l", "distrib_r",
+        "less_eq_exist", "less_lesseqI", "mult_0_right", "mult_1_left", "mult_1_right",
+        "mult_assoc", "mult_comm", "nat_nat_power_def_1", "nat_of_nat_def",
+        "nat_one_def", "nat_plus_def_1", "nat_times_def_1", "one_Suc", "one_nonzero",
+    ),
+}
+
+nat_eval_macro.basis = NAT_MACRO_BASIS
+nat_norm_macro.basis = NAT_MACRO_BASIS
+nat_const_ineq_macro.basis = NAT_MACRO_BASIS
+nat_const_less_eq_macro.basis = NAT_MACRO_BASIS
+nat_const_less_macro.basis = NAT_MACRO_BASIS

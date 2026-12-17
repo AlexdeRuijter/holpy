@@ -11,9 +11,10 @@ from __future__ import annotations
 import argparse
 import importlib
 import sys
+import warnings
 from typing import Any
 
-from holpy.pyproof.errors import PyProofError
+from holpy.pyproof.errors import PyProofError, PyProofWarning
 from holpy.pyproof.module import compile_module
 from holpy.pyproof.trust import describe
 
@@ -30,11 +31,16 @@ def check_module(module: Any, *, theory: str | None = None,
     every oracle step (``by(z3)``) of the module, which is otherwise listed in ``info``. An import
     step (``by(hol_light(...))``) in the module is a problem unless its source is allowed."""
     problems: list[str] = []
-    cm = compile_module(module, theory=theory)
+    with warnings.catch_warnings():  # listed below, with the item they belong to
+        warnings.simplefilter("ignore", PyProofWarning)
+        cm = compile_module(module, theory=theory)
     for it in cm.items:
         if it.error:
-            problems.append(f"{it.name}: does not compile: {it.error.splitlines()[0]}")
+            problems.append(f"{it.name}: does not compile: {_full(it.error)}")
             continue
+        if info is not None:
+            info += [f"{it.name}: line {line}: warning: {msg}"
+                     for line, msg in getattr(it.result, "warnings", [])]
         for a in (it.full or {}).get("assumptions", []):
             line = f"{it.name}: assumes {a['name']} ({a['theory']}): {a['status']}" + (
                 "" if a["via"] == "direct" else f", through {a['via']}")
@@ -64,15 +70,22 @@ def check_module(module: Any, *, theory: str | None = None,
                                     f"{g.info['name']} (allow with --allow-import {g.info['source']})")
             elif g.kind == "failed" or not allow_unproved:
                 problems.append(f"{it.name}: line {g.lineno}: {g.kind}: "
-                                f"{g.message.splitlines()[0] if g.message else ''}".rstrip(": "))
+                                f"{_full(g.message)}".rstrip(": "))
         if not gaps and not allow_unproved and getattr(it.result, "conditional", False) and any(
                 not _only_allowed_imports(cm, d, allow_import) for d in it.result.rests_on):
             problems.append(f"{it.name}: rests on {', '.join(it.result.rests_on) or 'unproved items'}")
     try:
         cm.check()
     except PyProofError as err:
-        problems.append(f"kernel re-check: {str(err).splitlines()[0]}")
+        problems.append(f"kernel re-check: {_full(str(err))}")
     return problems
+
+
+def _full(message: str) -> str:
+    """The whole message of a failure, its detail lines indented under the problem line:
+    the first line says where, the rest says what was needed and what was found."""
+    lines = (message or "").rstrip().splitlines() or [""]
+    return "\n".join([lines[0], *("  " + ln for ln in lines[1:])])
 
 
 def _only_allowed_imports(cm: Any, name: str, allow_import: tuple[str, ...]) -> bool:

@@ -164,7 +164,7 @@ class SortTest(unittest.TestCase):
             build("m: nat, n: nat, xs: Seq[m], ys: Seq[n]",
                   "    show(length((xs + ys) | (ys + xs)) == (m + n) + (n + m))\n"
                   "    assert n == n, by(auto)\n")
-        self.assertIn("the proof ends with", plain(cm.exception))
+        self.assertIn("ends without showing its claim", plain(cm.exception))
         with self.assertRaises(PyProofError) as cm:
             build("m: nat, n: nat, xs: Seq[m], ys: Seq[n]",
                   "    show(length(xs | ys) == m + m)\n    assert length(xs | ys) == m + m\n")

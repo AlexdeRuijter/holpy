@@ -8,6 +8,48 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- **`x if c else y` is the term `if c then x else y`** (pyproof). Python's conditional
+  expression was refused; it now reads as HolPy's `IF`, with a numeral branch taking the
+  other branch's type. Stored statements with an `if` term, such as
+  `closed_real_segment_interval`, can be written as they read.
+- **A named ∀ fact takes arguments, `h(a, b, x)`** (pyproof). As `L.lemma(a, b)` does for
+  a library theorem, `h(a, b, x)` instantiates the fact `h: ∀a1 b1 c1. ...` at its leading
+  binders, as a binding (`k = h(a, b, x)`), a reason (`by(h(a, b, x))`, `return h(...)`)
+  or a partial instance. The premises left are found in scope. Before, a fact whose
+  instance the claim does not fix completely (`x in s` from
+  `∀a1 b1 c1. a1 ∈ s ⟶ b1 ∈ s ⟶ a1 ≤ c1 ⟶ c1 ≤ b1 ⟶ c1 ∈ s`) could not be used. A lemma
+  instance that states the claim exactly, a ∀ claim included, is now accepted as it is.
+- **An equation fact rewrites a plain claim, `by(e, h)`** (pyproof). With `e: a == n0` and
+  `h: integer(n0)`, `assert integer(a), by(e, h)` holds: the cited equation rewrites the
+  claim, in the direction that applies, until it is a cited fact or a fact in scope (or
+  rewrites the cited fact into the claim). Before, an equation fact rewrote only inside a
+  `==` link of a chain, and agents wrote `integer(n0) == integer(a) == integer(a)` to get
+  there.
+- **Facts match claims up to `~A` / `A ⟶ false` and eta** (pyproof). `~(x < y)` and
+  `implies(x < y, False)` state the same (`negI`/`negE`), and so do `lambda b: f(b)` and
+  `f` (`eta_conversion`); a fact in one form now proves a claim in the other, also inside a
+  larger term, by kernel-checked conversions (`holpy/pyproof/defeq.py`), in `by(h)`,
+  `k: P = h`, a step without reason and `by(P)`.
+- **Numeric casts nat ⊂ int ⊂ real** (pyproof). A narrower value next to a wider one is
+  cast up without being asked, at the leaves of the arithmetic: `x <= m - 1` with
+  `x: real`, `m: nat` reads as `x <= of_nat m - 1` (real subtraction), and `f(n + 1)` with
+  `f: Fn[real, real]` as `f (of_nat n + 1)`. `real(e)` and `int(e)` cast the whole value
+  (`real(m - 1)` is `of_nat (m - 1)`, nat subtraction) and type a numeral (`real(0)` is
+  `(0::real)`, which `real_of_nat_minus` needs). Casting down is never automatic, and
+  `int(x)` of a real is an error asking for `floor`, `ceil` or `round`. A chain such as
+  `x <= n == 2` (x real, n nat) is now cast instead of reported as a type mismatch.
+
+- **The statement in the signature, and facts passed for hypotheses** (pyproof).
+  `def f(x: real, y: real, *, h: x < y) -> x <= y:` states what `given(h=x < y)` and
+  `show(x <= y)` state: parameters after `*` are named hypotheses, `->` is the conclusion.
+  `h: x < y = auto` may spell out that a call can leave `h` out. A call of a theorem
+  (another one of the module, or itself as an induction hypothesis) may pass a fact for a
+  named hypothesis, `f(a, b, h=ab)`; that fact is then the one used. Left out, the
+  hypothesis is searched among the facts in scope as before. The two failures are
+  separate errors: a hypothesis that was not given and could not be found (with what was
+  needed and the facts in scope), and a given fact that does not state the hypothesis
+  (with both statements). Names from `given(h=...)` can be passed the same way, and
+  `CompiledTheorem.hyps` lists them. `given`/`show` are unchanged.
 - **111 more library statements are certified HOL Light imports** (real arithmetic,
   limits, series, continuity, derivatives, integrals and measure in `real`, `floor`,
   `metric`, `realanalysis`, `realderivative`, `realintegral`, `realseries`). Each is a
@@ -79,6 +121,36 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Changed
 
+- **pyproof: a conditional fact is a reason.** With `ha` stating `A ⟶ C` and `A` cited or
+  in scope, `c: C = ha` (or `return ha`, `by(ha, a)`) now closes `C`; before, only a fact
+  equal to the claim or a ∀ fact with the claim as an instance did. A step
+  `assert P, by(..., name="k")` at the end of an `if` block now hands `k` back like a
+  binding does. `k = auto`, `k = L.lemma` and `k = by(...)` get an error that says to write
+  the statement.
+  `register_auto_solver` and `register_intro` are exported from `holpy.pyproof`.
+- **pyproof documentation teaches bindings first.** The tutorial notebook, the README
+  example, the syntax notes of `holpy.pyproof` and the order structures in
+  `holpy/pyproof/orders.py` write steps as `name: statement = reason` and end proofs with
+  `return`. `assert P, by(...)` is unchanged and documented as the explicit form of a
+  step, for drawing attention to it. An error on a `return` step quotes the statement as
+  written in `show(...)`.
+- **pyproof error messages say where, what and why, without compiler internals.**
+  `python -m holpy.pyproof check` prints the whole message of a failure (it printed only
+  its first line, so "needed/given" details were lost). A failing `.check()` or
+  `compile_source` no longer shows the compiler's own stack frames (set
+  `HOLPY_PYPROOF_TRACEBACK=1` to keep them); the error is `holpy.pyproof.PyProofError`.
+  Messages that were misleading or noisy now name the cause: `k = auto` / `k = by(...)`
+  without a statement, a name bound inside an ended block, a misspelt fact, tactic or
+  lemma (with the nearest of each), a lemma whose conclusion from the given facts is
+  another statement (claim and result side by side), an unknown keyword of `by()`, a fact
+  used where a value is expected, `**`, `//` and `%` (with the spelling to use), a
+  constant missing from the theory, a proof that ends without its claim. Parser grammar
+  dumps and the parser's stray "When parsing" print are gone; `by(auto)` lists each
+  solver's reason without exception class names; `by(linarith)` lists the facts it was
+  given; `by(ring)` shows both normal forms when the sides differ. Kernel rejections keep
+  their exception names. A fact given to a lemma that does not use it (`by(L.lemma, h, g)`
+  with only `h` a premise) is accepted with a `PyProofWarning` at its line, listed in
+  `CompiledTheorem.warnings` and by `check`.
 - **pyproof moved to its own package**, `holpy.pyproof` (was `holpy.logic.pyproof`):
   it is a front end that compiles to proofs, not part of the logic. Its tests moved
   to `holpy/pyproof/tests/` and the examples to `holpy.pyproof.example`. Only imports
@@ -91,6 +163,46 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 - **`geometry.expr.Circle.__eq__` no longer raises on a non-Circle** (#17). `c == 3` or
   `c == None` raised `AttributeError`; it now returns `False`.
+- **pyproof types terms from their context instead of crashing** (pyproof). A `lambda`
+  argument of a polymorphic constant is typed after the arguments that fix its type
+  (`image(lambda y: y + a, s)`, `tendsto_real(lambda b: ..., l, within(atreal(x), s))`), or
+  from its body when nothing else does (`The(lambda y: y == x)`); before, these stopped
+  with the kernel's `TermException: abstract_over: wrong type`. Numerals and polymorphic
+  constants take the type their place expects: `a <= of_nat(m) - 1` with `a: real`,
+  `f(of_nat(n) + 1)` with `f: Fn[real, real]`, a lemma argument (`L.lemma(a, b, 1)` fills
+  a real variable with `(1::real)`; an argument of the wrong type is now an error naming
+  both types instead of `InvalidDerivationException: substitution`), and `by(witness=t)`.
+  Any kernel exception left while reading a term is reported as `file:line: cannot read
+  ...` at the innermost expression.
+- **`>=` and `>` match library statements without the author's help** (pyproof). pyproof
+  keeps comparisons as `<=`/`<` (`a >= b` is `b <= a`, also when written
+  `greater_eq(a, b)`), while some library statements use the constants `≥`/`>`. It now
+  bridges the two itself with kernel-checked rewriting by `greater_eq_def`/`greater_def`
+  (`holpy/pyproof/normal.py`): a cited library theorem is brought into the `<=` form, so
+  `L.real_ge_add` applies to facts `0 <= x`; and a re-proof of a stored statement is
+  compared in that form and its theorem converted back to the stored statement, so
+  `real_summable_comparison` can be stated with `i >= N` or `N <= i`.
+
+- **Re-proof errors say how the statements differ** (pyproof). "the theory already has a
+  theorem of this name with another statement" now prints the statement the proof states,
+  the stored one and where they first differ, with a hint for the differences pyproof's
+  syntax causes (`>=` is read as a flipped `<=`, so write `greater_eq(a, b)`; `IF(c, x, y)`
+  for an `if` term; numerals read as nat). When the proof's statement does not even read,
+  the error says so and gives the reason, which the old message hid. Citing
+  `L.name` inside the re-proof of `name` points at `L.name_def` when `name` is also a
+  definition, and so does a reason `name(...)` inside a theorem named like a constant.
+- **`else:` holding an `if` is an `if/else`** (pyproof). Python's AST has the same shape
+  for `elif B:` and `else:` with a nested `if B:`; pyproof took both for `elif` and
+  refused a nested `if/else` in the `else` branch as a three-way `elif`. The column tells
+  them apart now. A real three-way `elif` says to nest the third case.
+- **pyproof's syntax table documents what works but was undocumented** (pyproof docs):
+  `Set[T]` and nested `Fn` annotations, `greater_eq(a, b)` for stored `≥` statements,
+  `IF(c, x, y)`, `The(lambda x: ...)`, `nat_interval(m, n)` for `{m..n}`, set-builder
+  sets, `L.c_def` for a definition's equation, nested `choose`, the one-fact rule of
+  `witness=`, nested `if` blocks versus `if A and B`, how numerals get their type, and what
+  rewrites what (equation facts only in chain links, nothing under binders, one lemma per
+  `by`). Proof agents had to find each of these in the source.
+
 - **`by(auto)` and `by(ring)` on powers with a numeral exponent.** `by(auto)` failed on
   `power(x, 2) == x * x` with "Cannot solve x ^ 2 = x ^ 2": the normaliser of
   `auto.solve` brought both sides to the same term, but no procedure closed an equation
