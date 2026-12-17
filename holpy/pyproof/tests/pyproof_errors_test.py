@@ -159,5 +159,29 @@ class ErrorsTest(unittest.TestCase):
         self.assertIn("\n    right: x * x + y * y", msg)
 
 
+    # --- if/elif/else and self-calls ---------------------------------------------------
+
+    def test_else_holding_an_if_is_not_an_elif(self) -> None:
+        # Python's AST is the same for `elif` and `else:` + nested `if`; only the column
+        # tells them apart, and the nested form is an ordinary if/else
+        compile_source("def f(x: real, y: real):\n    show((x <= y) | (y < x))\n"
+                       "    if x <= y:\n        return auto\n    else:\n"
+                       "        if y < x:\n            return auto\n"
+                       "        else:\n            return auto\n",
+                       filename="t.py", theory_name="real", namespace={})
+
+    def test_three_way_elif_says_how_to_nest(self) -> None:
+        msg = self.fails("(x <= y) | (y < x)",
+                         "    if x <= y:\n        return auto\n    elif y < x:\n"
+                         "        return auto\n    else:\n        return auto\n")
+        self.assertIn("a three-way `if/elif/...` is not supported", msg)
+        self.assertIn("nest the third case inside an `else:` block", msg)
+
+    def test_theorem_named_like_a_constant(self) -> None:
+        msg = self.fails("abs(x) == abs(x)", "    k = abs(x)\n    return auto\n",
+                         head="def abs(x: real):\n    show({goal})\n")
+        self.assertIn("`abs` is also a constant of the theory: in a statement `abs(...)` "
+                      "is the constant, but as a reason it is this theorem", msg)
+
 if __name__ == "__main__":
     unittest.main()
