@@ -5013,7 +5013,248 @@
                 "hint_backward"
             ],
             "name": "real_eqI_from_lt_gt",
+            "num_gaps": 0,
+            "proof": [
+                {
+                    "args": "real_le_antisym, {x: x, y: y}",
+                    "id": "0",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ x ≤ y ∧ y ≤ x ⟷ x = y"
+                },
+                {
+                    "args": "x ≤ y",
+                    "id": "1",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "x ≤ y ⊢ x ≤ y"
+                },
+                {
+                    "args": "x ≤ y",
+                    "id": "2",
+                    "prevs": [
+                        "1"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ x ≤ y ⟶ x ≤ y"
+                },
+                {
+                    "args": "y < x ⟶ false",
+                    "id": "3",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "y < x ⟶ false ⊢ y < x ⟶ false"
+                },
+                {
+                    "args": "real_less_def, {x: y, y: x}",
+                    "id": "4",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ y < x ⟷ ¬(x ≤ y)"
+                },
+                {
+                    "args": "",
+                    "id": "5",
+                    "prevs": [
+                        "4"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ ¬(x ≤ y) ⟷ y < x"
+                },
+                {
+                    "args": "¬(x ≤ y)",
+                    "id": "6",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "¬(x ≤ y) ⊢ ¬(x ≤ y)"
+                },
+                {
+                    "args": "",
+                    "id": "7",
+                    "prevs": [
+                        "5",
+                        "6"
+                    ],
+                    "rule": "rewrite_fact_with_prev",
+                    "th": "¬(x ≤ y) ⊢ y < x"
+                },
+                {
+                    "args": "",
+                    "id": "8",
+                    "prevs": [
+                        "3",
+                        "7"
+                    ],
+                    "rule": "implies_elim",
+                    "th": "y < x ⟶ false, ¬(x ≤ y) ⊢ false"
+                },
+                {
+                    "args": "falseE, {A: x ≤ y}",
+                    "id": "9",
+                    "prevs": [
+                        "8"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "y < x ⟶ false, ¬(x ≤ y) ⊢ x ≤ y"
+                },
+                {
+                    "args": "¬(x ≤ y)",
+                    "id": "10",
+                    "prevs": [
+                        "9"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "y < x ⟶ false ⊢ ¬(x ≤ y) ⟶ x ≤ y"
+                },
+                {
+                    "args": "classical_cases",
+                    "id": "11",
+                    "prevs": [
+                        "2",
+                        "10"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "y < x ⟶ false ⊢ x ≤ y"
+                },
+                {
+                    "args": "y ≤ x",
+                    "id": "12",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "y ≤ x ⊢ y ≤ x"
+                },
+                {
+                    "args": "y ≤ x",
+                    "id": "13",
+                    "prevs": [
+                        "12"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ y ≤ x ⟶ y ≤ x"
+                },
+                {
+                    "args": "x < y ⟶ false",
+                    "id": "14",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "x < y ⟶ false ⊢ x < y ⟶ false"
+                },
+                {
+                    "args": "real_less_def, {x: x, y: y}",
+                    "id": "15",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ x < y ⟷ ¬(y ≤ x)"
+                },
+                {
+                    "args": "",
+                    "id": "16",
+                    "prevs": [
+                        "15"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ ¬(y ≤ x) ⟷ x < y"
+                },
+                {
+                    "args": "¬(y ≤ x)",
+                    "id": "17",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "¬(y ≤ x) ⊢ ¬(y ≤ x)"
+                },
+                {
+                    "args": "",
+                    "id": "18",
+                    "prevs": [
+                        "16",
+                        "17"
+                    ],
+                    "rule": "rewrite_fact_with_prev",
+                    "th": "¬(y ≤ x) ⊢ x < y"
+                },
+                {
+                    "args": "",
+                    "id": "19",
+                    "prevs": [
+                        "14",
+                        "18"
+                    ],
+                    "rule": "implies_elim",
+                    "th": "x < y ⟶ false, ¬(y ≤ x) ⊢ false"
+                },
+                {
+                    "args": "falseE, {A: y ≤ x}",
+                    "id": "20",
+                    "prevs": [
+                        "19"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "x < y ⟶ false, ¬(y ≤ x) ⊢ y ≤ x"
+                },
+                {
+                    "args": "¬(y ≤ x)",
+                    "id": "21",
+                    "prevs": [
+                        "20"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "x < y ⟶ false ⊢ ¬(y ≤ x) ⟶ y ≤ x"
+                },
+                {
+                    "args": "classical_cases",
+                    "id": "22",
+                    "prevs": [
+                        "13",
+                        "21"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "x < y ⟶ false ⊢ y ≤ x"
+                },
+                {
+                    "args": "conjI, {A: x ≤ y, B: y ≤ x}",
+                    "id": "23",
+                    "prevs": [
+                        "11",
+                        "22"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "y < x ⟶ false, x < y ⟶ false ⊢ x ≤ y ∧ y ≤ x"
+                },
+                {
+                    "args": "",
+                    "id": "24",
+                    "prevs": [
+                        "0",
+                        "23"
+                    ],
+                    "rule": "equal_elim",
+                    "th": "y < x ⟶ false, x < y ⟶ false ⊢ x = y"
+                },
+                {
+                    "args": "y < x ⟶ false",
+                    "id": "25",
+                    "prevs": [
+                        "24"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "x < y ⟶ false ⊢ (y < x ⟶ false) ⟶ x = y"
+                },
+                {
+                    "args": "x < y ⟶ false",
+                    "id": "26",
+                    "prevs": [
+                        "25"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ (x < y ⟶ false) ⟶ (y < x ⟶ false) ⟶ x = y"
+                }
+            ],
             "prop": "(x < y ⟶ false) ⟶ (y < x ⟶ false) ⟶ x = y",
+            "source": {
+                "function": "real_eqI_from_lt_gt",
+                "line": 36,
+                "module": "scripts.library_pyproofs.real"
+            },
             "ty": "thm",
             "vars": {
                 "x": "real",

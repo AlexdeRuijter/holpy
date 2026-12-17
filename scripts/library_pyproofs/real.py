@@ -30,3 +30,23 @@ def real_le_lmul(x: real, y: real, z: real):
     assert x * y == x * y + 0 <= x * y + x * (-y + z) == x * z, \
         by(L.real_add_rid, auto, (L.real_add_ldistrib, L.real_mul_rneg, L.real_add_assoc,
                                   L.real_add_rinv, L.real_add_lid))
+
+
+@theorem(theory="real")
+def real_eqI_from_lt_gt(x: real, y: real):
+    given(h1=implies(x < y, False), h2=implies(y < x, False))
+    show(x == y)
+    if y <= x:
+        assert y <= x
+    else:
+        assert x < y, by(L.real_less_def)
+        assert False, by(auto)
+        assert y <= x, by(L.falseE)
+    if x <= y:
+        assert x <= y
+    else:
+        assert y < x, by(L.real_less_def)
+        assert False, by(auto)
+        assert x <= y, by(L.falseE)
+    assert (x <= y) & (y <= x), by(L.conjI)
+    assert x == y, by(L.real_le_antisym)

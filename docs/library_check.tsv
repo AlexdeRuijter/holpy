@@ -724,7 +724,7 @@ real	real_of_nat_pow	ok		(of_nat::nat ⇒ real) x ^ n = of_nat (x ^ n)	128		0.03
 real	real_pow_neg	ok		-x ^ n = (if even n then x ^ n else -(x ^ n))	301		0.24	
 real	real_abs_nat	ok		(abs::real ⇒ real) (of_nat n) = of_nat n	60		0.01	
 real	real_abs_neg	ok		abs (-x) = abs x	4	z3	0.01	
-real	real_eqI_from_lt_gt	noproof		(x < y ⟶ false) ⟶ (y < x ⟶ false) ⟶ x = y	0		0.00	
+real	real_eqI_from_lt_gt	ok		(x < y ⟶ false) ⟶ (y < x ⟶ false) ⟶ x = y	43		0.01	
 real	real_lt_mul	ok		0 < x ⟶ 0 < y ⟶ 0 < x * y	66		0.02	
 real	real_lte_total	ok		x < y ∨ y ≤ x	29		0.01	
 real	real_lt_imp_le	ok		x < y ⟶ x ≤ y	20		0.01	
@@ -1411,7 +1411,7 @@ floor	floor_frac_1	noproof		integer (floor x)	0		0.00
 floor	floor_frac_2	noproof		0 ≤ frac x	0		0.00	
 floor	floor_frac_3	noproof		frac x < 1	0		0.00	
 floor	floor_frac_4	noproof		x = floor x + frac x	0		0.00	
-floor	floor_unique	noproof		integer a ∧ a ≤ x ∧ x < a + 1 ⟷ floor x = a	0		0.00	
+floor	floor_unique	ok		integer a ∧ a ≤ x ∧ x < a + 1 ⟷ floor x = a	6104		2.36	
 floor	floor_eq_0	noproof		floor x = 0 ⟷ 0 ≤ x ∧ x < 1	0		0.00	
 floor	floor	noproof		integer (floor x) ∧ floor x ≤ x ∧ x < floor x + 1	0		0.00	
 floor	frac_floor	noproof		frac x = x - floor x	0		0.00	
@@ -1423,9 +1423,9 @@ floor	real_lt_floor	noproof		integer n ⟶ n < floor x ⟷ n ≤ x - 1	0		0.00
 floor	floor_pos	noproof		0 ≤ x ⟶ (∃n. floor x = of_nat n)	0		0.00	
 floor	floor_div_div	noproof		¬(m = 0) ⟶ floor (of_nat n / of_nat m) = of_nat (n DIV m)	0		0.00	
 floor	floor_mono	noproof		x ≤ y ⟶ floor x ≤ floor y	0		0.00	
-floor	real_floor_eq	noproof		floor x = x ⟷ integer x	0		0.00	
+floor	real_floor_eq	ok		floor x = x ⟷ integer x	217		0.04	
 floor	real_floor_lt_refl	ok		floor x < x ⟷ ¬(integer x)	49		0.02	
-floor	real_frac_eq_0	noproof		frac x = 0 ⟷ integer x	0		0.00	
+floor	real_frac_eq_0	ok		frac x = 0 ⟷ integer x	1329		0.44	
 floor	real_frac_pos_lt	noproof		0 < frac x ⟷ ¬(integer x)	0		0.00	
 floor	frac_nat	noproof		frac (of_nat n) = 0	0		0.00	
 floor	real_floor_refl	ok		integer x ⟶ floor x = x	6		0.00	
