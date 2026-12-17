@@ -28,7 +28,7 @@ from holpy.kernel.term import Eq, Forall, Implies, Inst, Term, Var, less
 from holpy.logic import matcher
 from holpy.logic.conv import rewr_conv, top_conv, try_conv
 from holpy.pyproof.discharge import DEPTH
-from holpy.pyproof.errors import PyProofError
+from holpy.pyproof.errors import PyProofError, cause
 from holpy.macros.induct import InductException, default_rule, induct_cases, rule_shape
 
 
@@ -151,9 +151,10 @@ class _Matching:
         T = getattr(x.T, "name", str(x.T))
         try:
             rule = default_rule(x.T)
-        except InductException as err:
-            raise PyProofError(f"{self.loc(st)}: match on {subj.id!r}: {T} has no datatype "
-                               f"case rule ({err})") from None
+        except InductException:
+            raise PyProofError(f"{self.loc(st)}: `match {subj.id}:`: {T} is not a datatype, so "
+                               "it has no cases to match on (nat and list are; for real, "
+                               "split with `if`/`elif` on a fact `A | B`)") from None
         calls = [] if (self.ih_ctx or {}).get("mode") == "measure" else self.self_calls(st)
         ys: list[Var] = []
         if calls:
@@ -521,7 +522,7 @@ class _Matching:
                 if pt.prop == obligation:
                     return pt
             except Exception as err:
-                errors.append(f"{solver.name}: {type(err).__name__} {str(err).splitlines()[0]}")
+                errors.append(f"{solver.name}: {cause(err).splitlines()[0]}")
         shown = "\n".join(f"    - {f.prop}" for f in facts[-8:]) or "    (none)"
         tried = "".join(f"\n    {e}" for e in dict.fromkeys(errors)) or " (no solver applies)"
         raise PyProofError(
