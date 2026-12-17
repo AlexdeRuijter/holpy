@@ -1040,6 +1040,9 @@ class _Compiler(_Terms, _Discharge, _Rewriting, _Matching, _Bindings):
                 got = self.discharge(claim, list(cited), DEPTH, [])
                 if got is not None:
                     return got
+            got = self.by_cited_equations(claim, cited, facts)
+            if got is not None:
+                return got
             raise PyProofError(f"{where}\n  none of the cited facts "
                                f"({', '.join(str(f.prop) for f in cited) or 'none'}) is the "
                                f"claim, a ∀ instance of it, or a conditional fact whose "
@@ -1122,6 +1125,40 @@ class _Compiler(_Terms, _Discharge, _Rewriting, _Matching, _Bindings):
                 t = t.arg
             else:
                 return frozenset(binders), frozenset(conds), t
+
+    def by_cited_equations(self, claim: Term, cited: list[ProofTerm], facts: list[ProofTerm]
+                           ) -> ProofTerm | None:
+        """``by(e, h)`` with an equation fact ``e: a = b`` among the cited facts: ``e``
+        rewrites the claim (each equation in the direction that applies) and the result is
+        a cited fact or a fact in scope; or ``e`` rewrites a cited fact into the claim; or
+        both meet in the same rewritten form."""
+        eqs = [(str(f.prop), f) for f in cited if as_rule(f, curry=True).concl.is_equals()]
+        if not eqs:
+            return None
+        others = [f for f in cited if all(f is not e for _, e in eqs)]
+        pool = others + [f for f in facts if all(f is not g for g in cited)]
+        try:
+            link = self.rewrite_with(claim, None, eqs, "", "")  # claim = claim'
+        except PyProofError:
+            link = None
+        if link is not None:
+            for f in pool:
+                if beta(f.prop) == beta(link.rhs):
+                    self.uses.append(f"{claim} by fact {f.prop}, rewritten with "
+                                     f"{', '.join(n for n, _ in eqs)}")
+                    return link.symmetric().equal_elim(beta_pt(f))
+        got = self.rewrite_facts(claim, others, eqs)
+        if got is not None:
+            return got
+        if link is not None:  # both rewritten to the same form
+            for f in others:
+                try:
+                    flink = self.rewrite_with(f.prop, None, eqs, "", "")
+                except PyProofError:
+                    continue
+                if beta(flink.rhs) == beta(link.rhs):
+                    return link.symmetric().equal_elim(beta_pt(flink.equal_elim(f)))
+        return None
 
     def intro(self, claim: Term, facts: list[ProofTerm], depth: int = 0
               ) -> tuple[ProofTerm | None, list[str]]:

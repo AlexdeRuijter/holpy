@@ -8,6 +8,13 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- **An equation fact rewrites a plain claim, `by(e, h)`** (pyproof). With `e: a == n0` and
+  `h: integer(n0)`, `assert integer(a), by(e, h)` holds: the cited equation rewrites the
+  claim, in the direction that applies, until it is a cited fact or a fact in scope (or
+  rewrites the cited fact into the claim). Before, an equation fact rewrote only inside a
+  `==` link of a chain, and agents wrote `integer(n0) == integer(a) == integer(a)` to get
+  there.
+
 - **The statement in the signature, and facts passed for hypotheses** (pyproof).
   `def f(x: real, y: real, *, h: x < y) -> x <= y:` states what `given(h=x < y)` and
   `show(x <= y)` state: parameters after `*` are named hypotheses, `->` is the conclusion.
