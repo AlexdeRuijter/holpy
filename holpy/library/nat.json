@@ -26502,6 +26502,62 @@
             "type": "'a ⇒ 'a ⇒ 'a"
         },
         {
+            "name": "nat_greater_eq_def",
+            "num_gaps": 0,
+            "proof": [
+                {
+                    "args": "greater_eq_def, (m::nat) ≥ n ⟷ n ≤ m",
+                    "id": "0",
+                    "prevs": [],
+                    "rule": "rewrite_goal",
+                    "th": "⊢ (m::nat) ≥ n ⟷ n ≤ m"
+                },
+                {
+                    "args": "",
+                    "id": "1",
+                    "prevs": [
+                        "0"
+                    ],
+                    "rule": "intros",
+                    "th": "⊢ (m::nat) ≥ n ⟷ n ≤ m"
+                }
+            ],
+            "prop": "(m::nat) ≥ n ⟷ n ≤ m",
+            "ty": "thm",
+            "vars": {
+                "m": "nat",
+                "n": "nat"
+            }
+        },
+        {
+            "name": "nat_greater_def",
+            "num_gaps": 0,
+            "proof": [
+                {
+                    "args": "greater_def, (m::nat) > n ⟷ n < m",
+                    "id": "0",
+                    "prevs": [],
+                    "rule": "rewrite_goal",
+                    "th": "⊢ (m::nat) > n ⟷ n < m"
+                },
+                {
+                    "args": "",
+                    "id": "1",
+                    "prevs": [
+                        "0"
+                    ],
+                    "rule": "intros",
+                    "th": "⊢ (m::nat) > n ⟷ n < m"
+                }
+            ],
+            "prop": "(m::nat) > n ⟷ n < m",
+            "ty": "thm",
+            "vars": {
+                "m": "nat",
+                "n": "nat"
+            }
+        },
+        {
             "name": "min_simp1",
             "num_gaps": 0,
             "proof": [

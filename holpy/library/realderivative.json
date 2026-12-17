@@ -526,16 +526,84 @@
             }
         },
         {
+            "attributes": [],
+            "name": "has_real_derivative_within_subset_conj",
+            "prop": "has_real_derivative f f1 (within (atreal x) s) ∧ t ⊆ s ⟶ has_real_derivative f f1 (within (atreal x) t)",
+            "ty": "thm",
+            "vars": {
+                "f": "real ⇒ real",
+                "f1": "real",
+                "s": "real set",
+                "t": "real set",
+                "x": "real"
+            }
+        },
+        {
             "attributes": [
                 "hint_backward",
                 "hint_forward",
                 "hint_backward1"
             ],
             "name": "has_real_derivative_within_subset",
+            "num_gaps": 0,
+            "proof": [
+                {
+                    "args": "has_real_derivative f f1 (within (atreal x) s)",
+                    "id": "0",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "has_real_derivative f f1 (within (atreal x) s) ⊢ has_real_derivative f f1 (within (atreal x) s)"
+                },
+                {
+                    "args": "t ⊆ s",
+                    "id": "1",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "t ⊆ s ⊢ t ⊆ s"
+                },
+                {
+                    "args": "conjI",
+                    "id": "2",
+                    "prevs": [
+                        "0",
+                        "1"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "has_real_derivative f f1 (within (atreal x) s), t ⊆ s ⊢ has_real_derivative f f1 (within (atreal x) s) ∧ t ⊆ s"
+                },
+                {
+                    "args": "has_real_derivative_within_subset_conj",
+                    "id": "3",
+                    "prevs": [
+                        "2"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "has_real_derivative f f1 (within (atreal x) s), t ⊆ s ⊢ has_real_derivative f f1 (within (atreal x) t)"
+                },
+                {
+                    "args": "t ⊆ s",
+                    "id": "4",
+                    "prevs": [
+                        "3"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "has_real_derivative f f1 (within (atreal x) s) ⊢ t ⊆ s ⟶ has_real_derivative f f1 (within (atreal x) t)"
+                },
+                {
+                    "args": "has_real_derivative f f1 (within (atreal x) s)",
+                    "id": "5",
+                    "prevs": [
+                        "4"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ has_real_derivative f f1 (within (atreal x) s) ⟶ t ⊆ s ⟶ has_real_derivative f f1 (within (atreal x) t)"
+                }
+            ],
             "prop": [
                 "has_real_derivative f f1 (within (atreal x) s) ",
                 "⟶ t ⊆ s ⟶ has_real_derivative f f1 (within (atreal x) t)"
             ],
+            "steps": [],
             "ty": "thm",
             "vars": {
                 "f": "real ⇒ real",
@@ -1359,17 +1427,82 @@
             }
         },
         {
+            "attributes": [],
+            "name": "has_real_derivative_zero_constant_conj",
+            "prop": "is_realinterval s ∧ (∀x. x ∈ s ⟶ has_real_derivative f 0 (within (atreal x) s)) ⟶ (∃c. ∀x. x ∈ s ⟶ f x = c)",
+            "ty": "thm",
+            "vars": {
+                "f": "real ⇒ real",
+                "s": "real set"
+            }
+        },
+        {
             "attributes": [
                 "hint_backward",
                 "hint_backward1",
                 "hint_forward"
             ],
             "name": "has_real_derivative_zero_constant",
+            "num_gaps": 0,
+            "proof": [
+                {
+                    "args": "is_realinterval s",
+                    "id": "0",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "is_realinterval s ⊢ is_realinterval s"
+                },
+                {
+                    "args": "∀x. x ∈ s ⟶ has_real_derivative f 0 (within (atreal x) s)",
+                    "id": "1",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "∀x. x ∈ s ⟶ has_real_derivative f 0 (within (atreal x) s) ⊢ ∀x. x ∈ s ⟶ has_real_derivative f 0 (within (atreal x) s)"
+                },
+                {
+                    "args": "conjI",
+                    "id": "2",
+                    "prevs": [
+                        "0",
+                        "1"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "is_realinterval s, ∀x. x ∈ s ⟶ has_real_derivative f 0 (within (atreal x) s) ⊢ is_realinterval s ∧ (∀x. x ∈ s ⟶ has_real_derivative f 0 (within (atreal x) s))"
+                },
+                {
+                    "args": "has_real_derivative_zero_constant_conj",
+                    "id": "3",
+                    "prevs": [
+                        "2"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "is_realinterval s, ∀x. x ∈ s ⟶ has_real_derivative f 0 (within (atreal x) s) ⊢ ∃c. ∀x. x ∈ s ⟶ f x = c"
+                },
+                {
+                    "args": "∀x. x ∈ s ⟶ has_real_derivative f 0 (within (atreal x) s)",
+                    "id": "4",
+                    "prevs": [
+                        "3"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "is_realinterval s ⊢ (∀x. x ∈ s ⟶ has_real_derivative f 0 (within (atreal x) s)) ⟶ (∃c. ∀x. x ∈ s ⟶ f x = c)"
+                },
+                {
+                    "args": "is_realinterval s",
+                    "id": "5",
+                    "prevs": [
+                        "4"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ is_realinterval s ⟶ (∀x. x ∈ s ⟶ has_real_derivative f 0 (within (atreal x) s)) ⟶ (∃c. ∀x. x ∈ s ⟶ f x = c)"
+                }
+            ],
             "prop": [
                 "is_realinterval s ",
                 "⟶ (∀x. x ∈ s ⟶ has_real_derivative f 0 (within (atreal x) s)) ",
                 "   ⟶ (∃c. ∀x. x ∈ s ⟶ f x = c)"
             ],
+            "steps": [],
             "ty": "thm",
             "vars": {
                 "f": "real ⇒ real",
@@ -2099,16 +2232,83 @@
             }
         },
         {
+            "attributes": [],
+            "name": "real_derivative_unique_atreal_conj",
+            "prop": "has_real_derivative f f1 (atreal x) ∧ has_real_derivative f f2 (atreal x) ⟶ f1 = f2",
+            "ty": "thm",
+            "vars": {
+                "f": "real ⇒ real",
+                "f1": "real",
+                "f2": "real",
+                "x": "real"
+            }
+        },
+        {
             "attributes": [
                 "hint_backward",
                 "hint_backward1",
                 "hint_forward"
             ],
             "name": "real_derivative_unique_atreal",
+            "num_gaps": 0,
+            "proof": [
+                {
+                    "args": "has_real_derivative f f1 (atreal x)",
+                    "id": "0",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "has_real_derivative f f1 (atreal x) ⊢ has_real_derivative f f1 (atreal x)"
+                },
+                {
+                    "args": "has_real_derivative f f2 (atreal x)",
+                    "id": "1",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "has_real_derivative f f2 (atreal x) ⊢ has_real_derivative f f2 (atreal x)"
+                },
+                {
+                    "args": "conjI",
+                    "id": "2",
+                    "prevs": [
+                        "0",
+                        "1"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "has_real_derivative f f1 (atreal x), has_real_derivative f f2 (atreal x) ⊢ has_real_derivative f f1 (atreal x) ∧ has_real_derivative f f2 (atreal x)"
+                },
+                {
+                    "args": "real_derivative_unique_atreal_conj",
+                    "id": "3",
+                    "prevs": [
+                        "2"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "has_real_derivative f f1 (atreal x), has_real_derivative f f2 (atreal x) ⊢ f1 = f2"
+                },
+                {
+                    "args": "has_real_derivative f f2 (atreal x)",
+                    "id": "4",
+                    "prevs": [
+                        "3"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "has_real_derivative f f1 (atreal x) ⊢ has_real_derivative f f2 (atreal x) ⟶ f1 = f2"
+                },
+                {
+                    "args": "has_real_derivative f f1 (atreal x)",
+                    "id": "5",
+                    "prevs": [
+                        "4"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ has_real_derivative f f1 (atreal x) ⟶ has_real_derivative f f2 (atreal x) ⟶ f1 = f2"
+                }
+            ],
             "prop": [
                 "has_real_derivative f f1 (atreal x) ",
                 "⟶ has_real_derivative f f2 (atreal x) ⟶ f1 = f2"
             ],
+            "steps": [],
             "ty": "thm",
             "vars": {
                 "f": "real ⇒ real",
@@ -3695,18 +3895,87 @@
             }
         },
         {
+            "attributes": [],
+            "name": "has_real_derivative_mul_within_conj",
+            "prop": "has_real_derivative f f1 (within (atreal x) s) ∧ has_real_derivative g g1 (within (atreal x) s) ⟶ has_real_derivative (λx1. f x1 * g x1) (f x * g1 + f1 * g x) (within (atreal x) s)",
+            "ty": "thm",
+            "vars": {
+                "f": "real ⇒ real",
+                "f1": "real",
+                "g": "real ⇒ real",
+                "g1": "real",
+                "s": "real set",
+                "x": "real"
+            }
+        },
+        {
             "attributes": [
                 "hint_backward",
                 "hint_backward1",
                 "hint_forward"
             ],
             "name": "has_real_derivative_mul_within",
+            "num_gaps": 0,
+            "proof": [
+                {
+                    "args": "has_real_derivative f f1 (within (atreal x) s)",
+                    "id": "0",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "has_real_derivative f f1 (within (atreal x) s) ⊢ has_real_derivative f f1 (within (atreal x) s)"
+                },
+                {
+                    "args": "has_real_derivative g g1 (within (atreal x) s)",
+                    "id": "1",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "has_real_derivative g g1 (within (atreal x) s) ⊢ has_real_derivative g g1 (within (atreal x) s)"
+                },
+                {
+                    "args": "conjI",
+                    "id": "2",
+                    "prevs": [
+                        "0",
+                        "1"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "has_real_derivative f f1 (within (atreal x) s), has_real_derivative g g1 (within (atreal x) s) ⊢ has_real_derivative f f1 (within (atreal x) s) ∧ has_real_derivative g g1 (within (atreal x) s)"
+                },
+                {
+                    "args": "has_real_derivative_mul_within_conj",
+                    "id": "3",
+                    "prevs": [
+                        "2"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "has_real_derivative f f1 (within (atreal x) s), has_real_derivative g g1 (within (atreal x) s) ⊢ has_real_derivative (λx1. f x1 * g x1) (f x * g1 + f1 * g x) (within (atreal x) s)"
+                },
+                {
+                    "args": "has_real_derivative g g1 (within (atreal x) s)",
+                    "id": "4",
+                    "prevs": [
+                        "3"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "has_real_derivative f f1 (within (atreal x) s) ⊢ has_real_derivative g g1 (within (atreal x) s) ⟶ has_real_derivative (λx1. f x1 * g x1) (f x * g1 + f1 * g x) (within (atreal x) s)"
+                },
+                {
+                    "args": "has_real_derivative f f1 (within (atreal x) s)",
+                    "id": "5",
+                    "prevs": [
+                        "4"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ has_real_derivative f f1 (within (atreal x) s) ⟶ has_real_derivative g g1 (within (atreal x) s) ⟶ has_real_derivative (λx1. f x1 * g x1) (f x * g1 + f1 * g x) (within (atreal x) s)"
+                }
+            ],
             "prop": [
                 "has_real_derivative f f1 (within (atreal x) s) ",
                 "⟶ has_real_derivative g g1 (within (atreal x) s) ",
                 "   ⟶ has_real_derivative (λx1. f x1 * g x1) (f x * g1 + f1 * g x) ",
                 "        (within (atreal x) s)"
             ],
+            "steps": [],
             "ty": "thm",
             "vars": {
                 "f": "real ⇒ real",
@@ -5259,17 +5528,84 @@
             }
         },
         {
+            "attributes": [],
+            "name": "has_real_derivative_sum_conj",
+            "prop": "finite s ∧ (∀a. a ∈ s ⟶ has_real_derivative (f a) (f1 a) net) ⟶ has_real_derivative (λx. sum s (λa. f a x)) (sum s f1) net",
+            "ty": "thm",
+            "vars": {
+                "f": "'a ⇒ real ⇒ real",
+                "f1": "'a ⇒ real",
+                "net": "real net",
+                "s": "'a set"
+            }
+        },
+        {
             "attributes": [
                 "hint_backward",
                 "hint_backward1",
                 "hint_forward"
             ],
             "name": "has_real_derivative_sum",
+            "num_gaps": 0,
+            "proof": [
+                {
+                    "args": "finite s",
+                    "id": "0",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "finite s ⊢ finite s"
+                },
+                {
+                    "args": "∀a. a ∈ s ⟶ has_real_derivative (f a) (f1 a) net",
+                    "id": "1",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "∀a. a ∈ s ⟶ has_real_derivative (f a) (f1 a) net ⊢ ∀a. a ∈ s ⟶ has_real_derivative (f a) (f1 a) net"
+                },
+                {
+                    "args": "conjI",
+                    "id": "2",
+                    "prevs": [
+                        "0",
+                        "1"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "finite s, ∀a. a ∈ s ⟶ has_real_derivative (f a) (f1 a) net ⊢ finite s ∧ (∀a. a ∈ s ⟶ has_real_derivative (f a) (f1 a) net)"
+                },
+                {
+                    "args": "has_real_derivative_sum_conj",
+                    "id": "3",
+                    "prevs": [
+                        "2"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "finite s, ∀a. a ∈ s ⟶ has_real_derivative (f a) (f1 a) net ⊢ has_real_derivative (λx. sum s (λa. f a x)) (sum s f1) net"
+                },
+                {
+                    "args": "∀a. a ∈ s ⟶ has_real_derivative (f a) (f1 a) net",
+                    "id": "4",
+                    "prevs": [
+                        "3"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "finite s ⊢ (∀a. a ∈ s ⟶ has_real_derivative (f a) (f1 a) net) ⟶ has_real_derivative (λx. sum s (λa. f a x)) (sum s f1) net"
+                },
+                {
+                    "args": "finite s",
+                    "id": "5",
+                    "prevs": [
+                        "4"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ finite s ⟶ (∀a. a ∈ s ⟶ has_real_derivative (f a) (f1 a) net) ⟶ has_real_derivative (λx. sum s (λa. f a x)) (sum s f1) net"
+                }
+            ],
             "prop": [
                 "finite s ",
                 "⟶ (∀a. a ∈ s ⟶ has_real_derivative (f a) (f1 a) net) ",
                 "   ⟶ has_real_derivative (λx. sum s (λa. f a x)) (sum s f1) net"
             ],
+            "steps": [],
             "ty": "thm",
             "vars": {
                 "f": "'a ⇒ real ⇒ real",
@@ -15382,17 +15718,137 @@
             }
         },
         {
+            "attributes": [],
+            "name": "real_derivative_pos_left_minimum_conj",
+            "prop": "a < b ∧ 0 < e ∧ has_real_derivative f f1 (within (atreal a) (real_closed_interval a b)) ∧ (∀x. x ∈ real_closed_interval a b ∧ abs (x - a) < e ⟶ f a ≤ f x) ⟶ 0 ≤ f1",
+            "ty": "thm",
+            "vars": {
+                "a": "real",
+                "b": "real",
+                "e": "real",
+                "f": "real ⇒ real",
+                "f1": "real"
+            }
+        },
+        {
             "attributes": [
                 "hint_backward",
                 "hint_backward1"
             ],
             "name": "real_derivative_pos_left_minimum",
+            "num_gaps": 0,
+            "proof": [
+                {
+                    "args": "a < b",
+                    "id": "0",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "a < b ⊢ a < b"
+                },
+                {
+                    "args": "0 < e",
+                    "id": "1",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "0 < e ⊢ 0 < e"
+                },
+                {
+                    "args": "has_real_derivative f f1 (within (atreal a) (real_closed_interval a b))",
+                    "id": "2",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "has_real_derivative f f1 (within (atreal a) (real_closed_interval a b)) ⊢ has_real_derivative f f1 (within (atreal a) (real_closed_interval a b))"
+                },
+                {
+                    "args": "∀x. x ∈ real_closed_interval a b ∧ abs (x - a) < e ⟶ f a ≤ f x",
+                    "id": "3",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "∀x. x ∈ real_closed_interval a b ∧ abs (x - a) < e ⟶ f a ≤ f x ⊢ ∀x. x ∈ real_closed_interval a b ∧ abs (x - a) < e ⟶ f a ≤ f x"
+                },
+                {
+                    "args": "conjI",
+                    "id": "4",
+                    "prevs": [
+                        "2",
+                        "3"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "has_real_derivative f f1 (within (atreal a) (real_closed_interval a b)), ∀x. x ∈ real_closed_interval a b ∧ abs (x - a) < e ⟶ f a ≤ f x ⊢ has_real_derivative f f1 (within (atreal a) (real_closed_interval a b)) ∧ (∀x. x ∈ real_closed_interval a b ∧ abs (x - a) < e ⟶ f a ≤ f x)"
+                },
+                {
+                    "args": "conjI",
+                    "id": "5",
+                    "prevs": [
+                        "1",
+                        "4"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "0 < e, has_real_derivative f f1 (within (atreal a) (real_closed_interval a b)), ∀x. x ∈ real_closed_interval a b ∧ abs (x - a) < e ⟶ f a ≤ f x ⊢ 0 < e ∧ has_real_derivative f f1 (within (atreal a) (real_closed_interval a b)) ∧ (∀x. x ∈ real_closed_interval a b ∧ abs (x - a) < e ⟶ f a ≤ f x)"
+                },
+                {
+                    "args": "conjI",
+                    "id": "6",
+                    "prevs": [
+                        "0",
+                        "5"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "a < b, 0 < e, has_real_derivative f f1 (within (atreal a) (real_closed_interval a b)), ∀x. x ∈ real_closed_interval a b ∧ abs (x - a) < e ⟶ f a ≤ f x ⊢ a < b ∧ 0 < e ∧ has_real_derivative f f1 (within (atreal a) (real_closed_interval a b)) ∧ (∀x. x ∈ real_closed_interval a b ∧ abs (x - a) < e ⟶ f a ≤ f x)"
+                },
+                {
+                    "args": "real_derivative_pos_left_minimum_conj",
+                    "id": "7",
+                    "prevs": [
+                        "6"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "a < b, 0 < e, has_real_derivative f f1 (within (atreal a) (real_closed_interval a b)), ∀x. x ∈ real_closed_interval a b ∧ abs (x - a) < e ⟶ f a ≤ f x ⊢ 0 ≤ f1"
+                },
+                {
+                    "args": "∀x. x ∈ real_closed_interval a b ∧ abs (x - a) < e ⟶ f a ≤ f x",
+                    "id": "8",
+                    "prevs": [
+                        "7"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "a < b, 0 < e, has_real_derivative f f1 (within (atreal a) (real_closed_interval a b)) ⊢ (∀x. x ∈ real_closed_interval a b ∧ abs (x - a) < e ⟶ f a ≤ f x) ⟶ 0 ≤ f1"
+                },
+                {
+                    "args": "has_real_derivative f f1 (within (atreal a) (real_closed_interval a b))",
+                    "id": "9",
+                    "prevs": [
+                        "8"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "a < b, 0 < e ⊢ has_real_derivative f f1 (within (atreal a) (real_closed_interval a b)) ⟶ (∀x. x ∈ real_closed_interval a b ∧ abs (x - a) < e ⟶ f a ≤ f x) ⟶ 0 ≤ f1"
+                },
+                {
+                    "args": "0 < e",
+                    "id": "10",
+                    "prevs": [
+                        "9"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "a < b ⊢ 0 < e ⟶ has_real_derivative f f1 (within (atreal a) (real_closed_interval a b)) ⟶ (∀x. x ∈ real_closed_interval a b ∧ abs (x - a) < e ⟶ f a ≤ f x) ⟶ 0 ≤ f1"
+                },
+                {
+                    "args": "a < b",
+                    "id": "11",
+                    "prevs": [
+                        "10"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ a < b ⟶ 0 < e ⟶ has_real_derivative f f1 (within (atreal a) (real_closed_interval a b)) ⟶ (∀x. x ∈ real_closed_interval a b ∧ abs (x - a) < e ⟶ f a ≤ f x) ⟶ 0 ≤ f1"
+                }
+            ],
             "prop": [
                 "a < b ",
                 "⟶ 0 < e ",
                 "   ⟶ has_real_derivative f f1 (within (atreal a) (real_closed_interval a b)) ",
                 "      ⟶ (∀x. x ∈ real_closed_interval a b ∧ abs (x - a) < e ⟶ f a ≤ f x) ⟶ 0 ≤ f1"
             ],
+            "steps": [],
             "ty": "thm",
             "vars": {
                 "a": "real",
@@ -15445,17 +15901,9 @@
             }
         },
         {
-            "attributes": [
-                "hint_backward",
-                "hint_backward1"
-            ],
-            "name": "real_derivative_neg_right_minimum",
-            "prop": [
-                "a < b ",
-                "⟶ 0 < e ",
-                "   ⟶ has_real_derivative f f1 (within (atreal b) (real_closed_interval a b)) ",
-                "      ⟶ (∀x. x ∈ real_closed_interval a b ∧ abs (x - b) < e ⟶ f b ≤ f x) ⟶ f1 ≤ 0"
-            ],
+            "attributes": [],
+            "name": "real_derivative_neg_right_minimum_conj",
+            "prop": "a < b ∧ 0 < e ∧ has_real_derivative f f1 (within (atreal b) (real_closed_interval a b)) ∧ (∀x. x ∈ real_closed_interval a b ∧ abs (x - b) < e ⟶ f b ≤ f x) ⟶ f1 ≤ 0",
             "ty": "thm",
             "vars": {
                 "a": "real",
@@ -15470,13 +15918,133 @@
                 "hint_backward",
                 "hint_backward1"
             ],
-            "name": "real_derivative_zero_maxmin",
-            "prop": [
-                "x ∈ s ",
-                "⟶ real_open s ",
-                "   ⟶ has_real_derivative f f1 (atreal x) ",
-                "      ⟶ (∀y. y ∈ s ⟶ f y ≤ f x) ∨ (∀y. y ∈ s ⟶ f x ≤ f y) ⟶ f1 = 0"
+            "name": "real_derivative_neg_right_minimum",
+            "num_gaps": 0,
+            "proof": [
+                {
+                    "args": "a < b",
+                    "id": "0",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "a < b ⊢ a < b"
+                },
+                {
+                    "args": "0 < e",
+                    "id": "1",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "0 < e ⊢ 0 < e"
+                },
+                {
+                    "args": "has_real_derivative f f1 (within (atreal b) (real_closed_interval a b))",
+                    "id": "2",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "has_real_derivative f f1 (within (atreal b) (real_closed_interval a b)) ⊢ has_real_derivative f f1 (within (atreal b) (real_closed_interval a b))"
+                },
+                {
+                    "args": "∀x. x ∈ real_closed_interval a b ∧ abs (x - b) < e ⟶ f b ≤ f x",
+                    "id": "3",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "∀x. x ∈ real_closed_interval a b ∧ abs (x - b) < e ⟶ f b ≤ f x ⊢ ∀x. x ∈ real_closed_interval a b ∧ abs (x - b) < e ⟶ f b ≤ f x"
+                },
+                {
+                    "args": "conjI",
+                    "id": "4",
+                    "prevs": [
+                        "2",
+                        "3"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "has_real_derivative f f1 (within (atreal b) (real_closed_interval a b)), ∀x. x ∈ real_closed_interval a b ∧ abs (x - b) < e ⟶ f b ≤ f x ⊢ has_real_derivative f f1 (within (atreal b) (real_closed_interval a b)) ∧ (∀x. x ∈ real_closed_interval a b ∧ abs (x - b) < e ⟶ f b ≤ f x)"
+                },
+                {
+                    "args": "conjI",
+                    "id": "5",
+                    "prevs": [
+                        "1",
+                        "4"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "0 < e, has_real_derivative f f1 (within (atreal b) (real_closed_interval a b)), ∀x. x ∈ real_closed_interval a b ∧ abs (x - b) < e ⟶ f b ≤ f x ⊢ 0 < e ∧ has_real_derivative f f1 (within (atreal b) (real_closed_interval a b)) ∧ (∀x. x ∈ real_closed_interval a b ∧ abs (x - b) < e ⟶ f b ≤ f x)"
+                },
+                {
+                    "args": "conjI",
+                    "id": "6",
+                    "prevs": [
+                        "0",
+                        "5"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "a < b, 0 < e, has_real_derivative f f1 (within (atreal b) (real_closed_interval a b)), ∀x. x ∈ real_closed_interval a b ∧ abs (x - b) < e ⟶ f b ≤ f x ⊢ a < b ∧ 0 < e ∧ has_real_derivative f f1 (within (atreal b) (real_closed_interval a b)) ∧ (∀x. x ∈ real_closed_interval a b ∧ abs (x - b) < e ⟶ f b ≤ f x)"
+                },
+                {
+                    "args": "real_derivative_neg_right_minimum_conj",
+                    "id": "7",
+                    "prevs": [
+                        "6"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "a < b, 0 < e, has_real_derivative f f1 (within (atreal b) (real_closed_interval a b)), ∀x. x ∈ real_closed_interval a b ∧ abs (x - b) < e ⟶ f b ≤ f x ⊢ f1 ≤ 0"
+                },
+                {
+                    "args": "∀x. x ∈ real_closed_interval a b ∧ abs (x - b) < e ⟶ f b ≤ f x",
+                    "id": "8",
+                    "prevs": [
+                        "7"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "a < b, 0 < e, has_real_derivative f f1 (within (atreal b) (real_closed_interval a b)) ⊢ (∀x. x ∈ real_closed_interval a b ∧ abs (x - b) < e ⟶ f b ≤ f x) ⟶ f1 ≤ 0"
+                },
+                {
+                    "args": "has_real_derivative f f1 (within (atreal b) (real_closed_interval a b))",
+                    "id": "9",
+                    "prevs": [
+                        "8"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "a < b, 0 < e ⊢ has_real_derivative f f1 (within (atreal b) (real_closed_interval a b)) ⟶ (∀x. x ∈ real_closed_interval a b ∧ abs (x - b) < e ⟶ f b ≤ f x) ⟶ f1 ≤ 0"
+                },
+                {
+                    "args": "0 < e",
+                    "id": "10",
+                    "prevs": [
+                        "9"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "a < b ⊢ 0 < e ⟶ has_real_derivative f f1 (within (atreal b) (real_closed_interval a b)) ⟶ (∀x. x ∈ real_closed_interval a b ∧ abs (x - b) < e ⟶ f b ≤ f x) ⟶ f1 ≤ 0"
+                },
+                {
+                    "args": "a < b",
+                    "id": "11",
+                    "prevs": [
+                        "10"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ a < b ⟶ 0 < e ⟶ has_real_derivative f f1 (within (atreal b) (real_closed_interval a b)) ⟶ (∀x. x ∈ real_closed_interval a b ∧ abs (x - b) < e ⟶ f b ≤ f x) ⟶ f1 ≤ 0"
+                }
             ],
+            "prop": [
+                "a < b ",
+                "⟶ 0 < e ",
+                "   ⟶ has_real_derivative f f1 (within (atreal b) (real_closed_interval a b)) ",
+                "      ⟶ (∀x. x ∈ real_closed_interval a b ∧ abs (x - b) < e ⟶ f b ≤ f x) ⟶ f1 ≤ 0"
+            ],
+            "steps": [],
+            "ty": "thm",
+            "vars": {
+                "a": "real",
+                "b": "real",
+                "e": "real",
+                "f": "real ⇒ real",
+                "f1": "real"
+            }
+        },
+        {
+            "attributes": [],
+            "name": "real_derivative_zero_maxmin_conj",
+            "prop": "x ∈ s ∧ real_open s ∧ has_real_derivative f f1 (atreal x) ∧ ((∀y. y ∈ s ⟶ f y ≤ f x) ∨ (∀y. y ∈ s ⟶ f x ≤ f y)) ⟶ f1 = 0",
             "ty": "thm",
             "vars": {
                 "f": "real ⇒ real",
@@ -15490,7 +16058,252 @@
                 "hint_backward",
                 "hint_backward1"
             ],
+            "name": "real_derivative_zero_maxmin",
+            "num_gaps": 0,
+            "proof": [
+                {
+                    "args": "x ∈ s",
+                    "id": "0",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "x ∈ s ⊢ x ∈ s"
+                },
+                {
+                    "args": "real_open s",
+                    "id": "1",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "real_open s ⊢ real_open s"
+                },
+                {
+                    "args": "has_real_derivative f f1 (atreal x)",
+                    "id": "2",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "has_real_derivative f f1 (atreal x) ⊢ has_real_derivative f f1 (atreal x)"
+                },
+                {
+                    "args": "(∀y. y ∈ s ⟶ f y ≤ f x) ∨ (∀y. y ∈ s ⟶ f x ≤ f y)",
+                    "id": "3",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "(∀y. y ∈ s ⟶ f y ≤ f x) ∨ (∀y. y ∈ s ⟶ f x ≤ f y) ⊢ (∀y. y ∈ s ⟶ f y ≤ f x) ∨ (∀y. y ∈ s ⟶ f x ≤ f y)"
+                },
+                {
+                    "args": "conjI",
+                    "id": "4",
+                    "prevs": [
+                        "2",
+                        "3"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "has_real_derivative f f1 (atreal x), (∀y. y ∈ s ⟶ f y ≤ f x) ∨ (∀y. y ∈ s ⟶ f x ≤ f y) ⊢ has_real_derivative f f1 (atreal x) ∧ ((∀y. y ∈ s ⟶ f y ≤ f x) ∨ (∀y. y ∈ s ⟶ f x ≤ f y))"
+                },
+                {
+                    "args": "conjI",
+                    "id": "5",
+                    "prevs": [
+                        "1",
+                        "4"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "real_open s, has_real_derivative f f1 (atreal x), (∀y. y ∈ s ⟶ f y ≤ f x) ∨ (∀y. y ∈ s ⟶ f x ≤ f y) ⊢ real_open s ∧ has_real_derivative f f1 (atreal x) ∧ ((∀y. y ∈ s ⟶ f y ≤ f x) ∨ (∀y. y ∈ s ⟶ f x ≤ f y))"
+                },
+                {
+                    "args": "conjI",
+                    "id": "6",
+                    "prevs": [
+                        "0",
+                        "5"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "x ∈ s, real_open s, has_real_derivative f f1 (atreal x), (∀y. y ∈ s ⟶ f y ≤ f x) ∨ (∀y. y ∈ s ⟶ f x ≤ f y) ⊢ x ∈ s ∧ real_open s ∧ has_real_derivative f f1 (atreal x) ∧ ((∀y. y ∈ s ⟶ f y ≤ f x) ∨ (∀y. y ∈ s ⟶ f x ≤ f y))"
+                },
+                {
+                    "args": "real_derivative_zero_maxmin_conj",
+                    "id": "7",
+                    "prevs": [
+                        "6"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "x ∈ s, real_open s, has_real_derivative f f1 (atreal x), (∀y. y ∈ s ⟶ f y ≤ f x) ∨ (∀y. y ∈ s ⟶ f x ≤ f y) ⊢ f1 = 0"
+                },
+                {
+                    "args": "(∀y. y ∈ s ⟶ f y ≤ f x) ∨ (∀y. y ∈ s ⟶ f x ≤ f y)",
+                    "id": "8",
+                    "prevs": [
+                        "7"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "x ∈ s, real_open s, has_real_derivative f f1 (atreal x) ⊢ (∀y. y ∈ s ⟶ f y ≤ f x) ∨ (∀y. y ∈ s ⟶ f x ≤ f y) ⟶ f1 = 0"
+                },
+                {
+                    "args": "has_real_derivative f f1 (atreal x)",
+                    "id": "9",
+                    "prevs": [
+                        "8"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "x ∈ s, real_open s ⊢ has_real_derivative f f1 (atreal x) ⟶ (∀y. y ∈ s ⟶ f y ≤ f x) ∨ (∀y. y ∈ s ⟶ f x ≤ f y) ⟶ f1 = 0"
+                },
+                {
+                    "args": "real_open s",
+                    "id": "10",
+                    "prevs": [
+                        "9"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "x ∈ s ⊢ real_open s ⟶ has_real_derivative f f1 (atreal x) ⟶ (∀y. y ∈ s ⟶ f y ≤ f x) ∨ (∀y. y ∈ s ⟶ f x ≤ f y) ⟶ f1 = 0"
+                },
+                {
+                    "args": "x ∈ s",
+                    "id": "11",
+                    "prevs": [
+                        "10"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ x ∈ s ⟶ real_open s ⟶ has_real_derivative f f1 (atreal x) ⟶ (∀y. y ∈ s ⟶ f y ≤ f x) ∨ (∀y. y ∈ s ⟶ f x ≤ f y) ⟶ f1 = 0"
+                }
+            ],
+            "prop": [
+                "x ∈ s ",
+                "⟶ real_open s ",
+                "   ⟶ has_real_derivative f f1 (atreal x) ",
+                "      ⟶ (∀y. y ∈ s ⟶ f y ≤ f x) ∨ (∀y. y ∈ s ⟶ f x ≤ f y) ⟶ f1 = 0"
+            ],
+            "steps": [],
+            "ty": "thm",
+            "vars": {
+                "f": "real ⇒ real",
+                "f1": "real",
+                "s": "real set",
+                "x": "real"
+            }
+        },
+        {
+            "attributes": [],
+            "name": "real_rolle_conj",
+            "prop": "a < b ∧ f a = f b ∧ real_continuous_on f (real_closed_interval a b) ∧ (∀x. x ∈ real_open_interval a b ⟶ has_real_derivative f (f1 x) (atreal x)) ⟶ (∃x. x ∈ real_open_interval a b ∧ f1 x = 0)",
+            "ty": "thm",
+            "vars": {
+                "a": "real",
+                "b": "real",
+                "f": "real ⇒ real",
+                "f1": "real ⇒ real"
+            }
+        },
+        {
+            "attributes": [
+                "hint_backward",
+                "hint_backward1"
+            ],
             "name": "real_rolle",
+            "num_gaps": 0,
+            "proof": [
+                {
+                    "args": "a < b",
+                    "id": "0",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "a < b ⊢ a < b"
+                },
+                {
+                    "args": "f a = f b",
+                    "id": "1",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "f a = f b ⊢ f a = f b"
+                },
+                {
+                    "args": "real_continuous_on f (real_closed_interval a b)",
+                    "id": "2",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "real_continuous_on f (real_closed_interval a b) ⊢ real_continuous_on f (real_closed_interval a b)"
+                },
+                {
+                    "args": "∀x. x ∈ real_open_interval a b ⟶ has_real_derivative f (f1 x) (atreal x)",
+                    "id": "3",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "∀x. x ∈ real_open_interval a b ⟶ has_real_derivative f (f1 x) (atreal x) ⊢ ∀x. x ∈ real_open_interval a b ⟶ has_real_derivative f (f1 x) (atreal x)"
+                },
+                {
+                    "args": "conjI",
+                    "id": "4",
+                    "prevs": [
+                        "2",
+                        "3"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "real_continuous_on f (real_closed_interval a b), ∀x. x ∈ real_open_interval a b ⟶ has_real_derivative f (f1 x) (atreal x) ⊢ real_continuous_on f (real_closed_interval a b) ∧ (∀x. x ∈ real_open_interval a b ⟶ has_real_derivative f (f1 x) (atreal x))"
+                },
+                {
+                    "args": "conjI",
+                    "id": "5",
+                    "prevs": [
+                        "1",
+                        "4"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "f a = f b, real_continuous_on f (real_closed_interval a b), ∀x. x ∈ real_open_interval a b ⟶ has_real_derivative f (f1 x) (atreal x) ⊢ f a = f b ∧ real_continuous_on f (real_closed_interval a b) ∧ (∀x. x ∈ real_open_interval a b ⟶ has_real_derivative f (f1 x) (atreal x))"
+                },
+                {
+                    "args": "conjI",
+                    "id": "6",
+                    "prevs": [
+                        "0",
+                        "5"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "a < b, f a = f b, real_continuous_on f (real_closed_interval a b), ∀x. x ∈ real_open_interval a b ⟶ has_real_derivative f (f1 x) (atreal x) ⊢ a < b ∧ f a = f b ∧ real_continuous_on f (real_closed_interval a b) ∧ (∀x. x ∈ real_open_interval a b ⟶ has_real_derivative f (f1 x) (atreal x))"
+                },
+                {
+                    "args": "real_rolle_conj",
+                    "id": "7",
+                    "prevs": [
+                        "6"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "a < b, f a = f b, real_continuous_on f (real_closed_interval a b), ∀x. x ∈ real_open_interval a b ⟶ has_real_derivative f (f1 x) (atreal x) ⊢ ∃x. x ∈ real_open_interval a b ∧ f1 x = 0"
+                },
+                {
+                    "args": "∀x. x ∈ real_open_interval a b ⟶ has_real_derivative f (f1 x) (atreal x)",
+                    "id": "8",
+                    "prevs": [
+                        "7"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "a < b, f a = f b, real_continuous_on f (real_closed_interval a b) ⊢ (∀x. x ∈ real_open_interval a b ⟶ has_real_derivative f (f1 x) (atreal x)) ⟶ (∃x. x ∈ real_open_interval a b ∧ f1 x = 0)"
+                },
+                {
+                    "args": "real_continuous_on f (real_closed_interval a b)",
+                    "id": "9",
+                    "prevs": [
+                        "8"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "a < b, f a = f b ⊢ real_continuous_on f (real_closed_interval a b) ⟶ (∀x. x ∈ real_open_interval a b ⟶ has_real_derivative f (f1 x) (atreal x)) ⟶ (∃x. x ∈ real_open_interval a b ∧ f1 x = 0)"
+                },
+                {
+                    "args": "f a = f b",
+                    "id": "10",
+                    "prevs": [
+                        "9"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "a < b ⊢ f a = f b ⟶ real_continuous_on f (real_closed_interval a b) ⟶ (∀x. x ∈ real_open_interval a b ⟶ has_real_derivative f (f1 x) (atreal x)) ⟶ (∃x. x ∈ real_open_interval a b ∧ f1 x = 0)"
+                },
+                {
+                    "args": "a < b",
+                    "id": "11",
+                    "prevs": [
+                        "10"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ a < b ⟶ f a = f b ⟶ real_continuous_on f (real_closed_interval a b) ⟶ (∀x. x ∈ real_open_interval a b ⟶ has_real_derivative f (f1 x) (atreal x)) ⟶ (∃x. x ∈ real_open_interval a b ∧ f1 x = 0)"
+                }
+            ],
             "prop": [
                 "a < b ",
                 "⟶ f a = f b ",
@@ -15498,6 +16311,7 @@
                 "      ⟶ (∀x. x ∈ real_open_interval a b ⟶ has_real_derivative f (f1 x) (atreal x)) ",
                 "         ⟶ (∃x. x ∈ real_open_interval a b ∧ f1 x = 0)"
             ],
+            "steps": [],
             "ty": "thm",
             "vars": {
                 "a": "real",

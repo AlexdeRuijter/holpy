@@ -302,12 +302,78 @@
             }
         },
         {
+            "attributes": [],
+            "name": "eventually_mono_conj",
+            "prop": "(∀x. P x ⟶ Q x) ∧ eventually P net ⟶ eventually Q net",
+            "ty": "thm",
+            "vars": {
+                "P": "'a ⇒ bool",
+                "Q": "'a ⇒ bool",
+                "net": "'a net"
+            }
+        },
+        {
             "attributes": [
                 "hint_backward",
                 "hint_backward1"
             ],
             "name": "eventually_mono",
+            "num_gaps": 0,
+            "proof": [
+                {
+                    "args": "∀x. P x ⟶ Q x",
+                    "id": "0",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "∀x. P x ⟶ Q x ⊢ ∀x. P x ⟶ Q x"
+                },
+                {
+                    "args": "eventually P net",
+                    "id": "1",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "eventually P net ⊢ eventually P net"
+                },
+                {
+                    "args": "conjI",
+                    "id": "2",
+                    "prevs": [
+                        "0",
+                        "1"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "∀x. P x ⟶ Q x, eventually P net ⊢ (∀x. P x ⟶ Q x) ∧ eventually P net"
+                },
+                {
+                    "args": "eventually_mono_conj",
+                    "id": "3",
+                    "prevs": [
+                        "2"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "∀x. P x ⟶ Q x, eventually P net ⊢ eventually Q net"
+                },
+                {
+                    "args": "eventually P net",
+                    "id": "4",
+                    "prevs": [
+                        "3"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "∀x. P x ⟶ Q x ⊢ eventually P net ⟶ eventually Q net"
+                },
+                {
+                    "args": "∀x. P x ⟶ Q x",
+                    "id": "5",
+                    "prevs": [
+                        "4"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ (∀x. P x ⟶ Q x) ⟶ eventually P net ⟶ eventually Q net"
+                }
+            ],
             "prop": "(∀x. P x ⟶ Q x) ⟶ eventually P net ⟶ eventually Q net",
+            "steps": [],
             "ty": "thm",
             "vars": {
                 "P": "'a ⇒ bool",

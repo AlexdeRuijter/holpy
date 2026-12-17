@@ -2,7 +2,9 @@
 
 A HOL Light term is held as nested tuples ``("C", name, type)``, ``("F", name, type)``,
 ``("B", index)``, ``("A", fun, arg)``, ``("L", binder_name, type, body)`` with types as
-canonical text. :func:`raw` gives the text HOL Light's ``cert_tm`` prints for the same term,
+canonical text; ``("R", raw, entry)`` is a closed term given in raw form, ``("P", entry, args)``
+a constant applied to all its arguments that the map writes as a pattern (for example
+``real_interval[a,b]``), and ``("S", term, name, type, body)`` a set ``{x | P x}``. :func:`raw` gives the text HOL Light's ``cert_tm`` prints for the same term,
 so a proved statement can be compared with the expected one without relying on HOL Light's
 parser or printer. :func:`syntax` gives the text put in the script for people to read.
 
@@ -62,6 +64,15 @@ class ConstMap:
             raise TranslationError(f"constant {c.name} :: {c.T} is not in the map")
         return e
 
+    def context(self, prop: Term) -> str:
+        """The HOL Light session ``prop`` is proved in: ``"core"`` (HOL Light as ``make``
+        builds it) unless one of its constants is only defined in a larger one."""
+        found = {self.entry(c).get("context", "core") for c in prop.get_consts()}
+        found.discard("core")
+        if len(found) > 1:
+            raise TranslationError(f"constants from more than one context: {sorted(found)}")
+        return found.pop() if found else "core"
+
     def obligations(self, prop: Term) -> list[str]:
         """``theory.theorem`` names that fix the meaning of the constants ``prop`` mentions."""
         out: list[str] = []
@@ -78,6 +89,9 @@ def translate(prop: Term, cmap: ConstMap) -> HL:
     frees: dict[str, str] = {}
 
     def go(t: Term) -> HL:
+        num = _numeral(t, cmap)
+        if num is not None:
+            return num
         if t.is_svar() or t.is_var():
             ty = cmap.type(t.T)
             if frees.setdefault(t.name, ty) != ty:
@@ -89,6 +103,13 @@ def translate(prop: Term, cmap: ConstMap) -> HL:
                 return ("R", e["term"], e)
             return ("C", e["const"], cmap.type(t.T), e)
         if t.is_comb():
+            head, args = t.strip_comb()
+            if head.is_const():
+                e = cmap.entry(head)
+                if "apply" in e and len(args) == e["apply"][0]:
+                    return ("P", e, [go(a) for a in args])
+                if head.name == "collect" and len(args) == 1 and args[0].is_abs():
+                    return _set_builder(go(args[0]), cmap.type(args[0].var_T))
             return ("A", go(t.fun), go(t.arg))
         if t.is_abs():
             return ("L", t.var_name, cmap.type(t.var_T), go(t.body))
@@ -104,6 +125,87 @@ def translate(prop: Term, cmap: ConstMap) -> HL:
     return body
 
 
+_NUM = "(T num)"
+_NUM_FN = "(T fun (T num) (T num))"
+_NAT = "(T nat)"
+_NAT_FN = "(T fun (T nat) (T nat))"
+
+
+def _bits(t: Term) -> str | None:
+    """HOL Light's binary form (without ``NUMERAL``) of a HolPy chain of ``bit0`` and
+    ``bit1`` that ends in ``one``; ``None`` if ``t`` is not such a chain."""
+    if t.is_const("one") and canon.type_text(t.T) == _NAT:
+        return f"(A (C BIT1 {_NUM_FN}) (C _0 {_NUM}))"
+    if t.is_comb() and t.fun.is_const() and t.fun.name in ("bit0", "bit1") and \
+            canon.type_text(t.fun.T) == _NAT_FN:
+        inner = _bits(t.arg)
+        if inner is not None:
+            return f"(A (C {t.fun.name.upper()} {_NUM_FN}) {inner})"
+    return None
+
+
+def _numeral(t: Term, cmap: ConstMap) -> HL | None:
+    """A HolPy numeral ``of_nat (bit0 (bit1 ... one))`` at ``nat`` or ``real``, read as HOL
+    Light writes the same number: ``NUMERAL`` around the binary form, under ``real_of_num``
+    for a real. This is the only place where the reading is not constant by constant; it
+    agrees with the constant-by-constant reading because the map's ``of_nat``, ``bit0``,
+    ``bit1`` and ``one`` at ``nat`` carry their definitions as obligations, and ``NUMERAL``
+    is the identity in HOL Light."""
+    if not (t.is_comb() and t.fun.is_const("of_nat")):
+        return None
+    bits = _bits(t.arg)
+    if bits is None:
+        return None
+    n = _bits_value(t.arg)
+    num = f"(A (C NUMERAL {_NUM_FN}) {bits})"
+    target = canon.type_text(t.get_type())
+    if target == _NAT:
+        return ("R", num, {"syntax": ["atom", str(n)]})
+    e = cmap.entry(t.fun)
+    if target == "(T real)" and e.get("const") == "real_of_num":
+        return ("R", f"(A (C real_of_num (T fun (T num) (T real))) {num})",
+                {"syntax": ["atom", f"(&{n})"]})
+    return None
+
+
+def _bits_value(t: Term) -> int:
+    if t.is_const("one"):
+        return 1
+    return 2 * _bits_value(t.arg) + (1 if t.fun.name == "bit1" else 0)
+
+
+def _shift(t: HL, depth: int) -> HL:
+    """``t`` with its bound-variable indices at or above ``depth`` raised by one."""
+    if t[0] == "B":
+        return ("B", t[1] + 1) if t[1] >= depth else t
+    if t[0] == "A":
+        return ("A", _shift(t[1], depth), _shift(t[2], depth))
+    if t[0] == "L":
+        return ("L", t[1], t[2], _shift(t[3], depth + 1))
+    if t[0] == "P":
+        return ("P", t[1], [_shift(a, depth) for a in t[2]])
+    if t[0] == "S":
+        return ("S", _shift(t[1], depth), t[2], t[3], _shift(t[4], depth + 1))
+    return t
+
+
+def _set_builder(abs_: HL, ty: str) -> HL:
+    """HolPy ``{x. P x}`` (``collect`` of an abstraction) in the form HOL Light's parser gives
+    ``{x | P x}``: ``GSPEC (\\v. ?x. SETSPEC v (P x) x)``. In HOL Light a set is its own
+    predicate and this term equals ``P``, which is what ``collect``'s obligations say."""
+    _, name, _, body = abs_
+    setspec = ("C", "SETSPEC", f"(T fun {ty} (T fun (T bool) (T fun {ty} (T bool))))",
+               {"syntax": ["prefix", "SETSPEC"]})
+    exists = ("C", "?", f"(T fun (T fun {ty} (T bool)) (T bool))", {"syntax": ["binder", "?"]})
+    gspec = ("C", "GSPEC", f"(T fun (T fun {ty} (T bool)) (T fun {ty} (T bool)))",
+             {"syntax": ["prefix", "GSPEC"]})
+    # under the new binders v (outer) and x (inner): x stays B0, v is B1, outer bound
+    # variables of the body move up by one.
+    inner = ("A", ("A", ("A", setspec, ("B", 1)), _shift(body, 1)), ("B", 0))
+    return ("S", ("A", gspec, ("L", "_v", ty, ("A", exists, ("L", name, ty, inner)))),
+            name, ty, body)
+
+
 def _bind(t: HL, name: str, depth: int) -> HL:
     if t[0] == "F" and t[1] == name:
         return ("B", depth)
@@ -111,6 +213,10 @@ def _bind(t: HL, name: str, depth: int) -> HL:
         return ("A", _bind(t[1], name, depth), _bind(t[2], name, depth))
     if t[0] == "L":
         return ("L", t[1], t[2], _bind(t[3], name, depth + 1))
+    if t[0] == "P":
+        return ("P", t[1], [_bind(a, name, depth) for a in t[2]])
+    if t[0] == "S":
+        return ("S", _bind(t[1], name, depth), t[2], t[3], _bind(t[4], name, depth + 1))
     return t
 
 
@@ -124,6 +230,17 @@ def raw(t: HL) -> str:
         return f"(A {raw(t[1])} {raw(t[2])})"
     if t[0] == "L":
         return f"(L {t[2]} {raw(t[3])})"
+    if t[0] == "P":
+        # an argument put under binders of the template has its bound indices raised
+        under = t[1]["apply"][3] if len(t[1]["apply"]) > 3 else 0
+        out = t[1]["apply"][1]
+        for i, a in enumerate(t[2]):
+            for _ in range(under):
+                a = _shift(a, 0)
+            out = out.replace(f"${i}", raw(a))
+        return out
+    if t[0] == "S":
+        return raw(t[1])
     return f"(B {t[1]})"
 
 
@@ -165,7 +282,19 @@ def syntax(t: HL) -> str:
             kind, text = t[-1]["syntax"]
             if t[0] == "C" and kind == "atom" and "type" not in t[-1]:
                 return f"({text}:{type_syntax(t[2])})"
-            return text if kind == "atom" else f"({text})"
+            if kind == "atom" or t[0] == "R":
+                return text if kind == "atom" else f"({text})"
+            # a constant not in operator position: give its type, since HOL Light
+            # overloads names such as + and would otherwise pick another constant
+            return f"(({text}):{type_syntax(t[2])})"
+        if t[0] == "P":
+            out = t[1]["apply"][2]
+            for i, a in enumerate(t[2]):
+                out = out.replace(f"${i}", go(a, names))
+            return f"({out})"
+        if t[0] == "S":
+            name = _fresh(t[2], names)
+            return f"{{{name}:{type_syntax(t[3])} | {go(t[4], [name] + names)}}}"
         if t[0] == "L":
             name = _fresh(t[1], names)
             return f"(\\{name}:{type_syntax(t[2])}. {go(t[3], [name] + names)})"

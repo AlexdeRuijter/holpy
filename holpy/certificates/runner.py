@@ -28,6 +28,14 @@ AXIOMS_SHA256 = "b1df8bc4d3f3e696cbeee1baa9d308ab962e25269f00fd4770d368fea69841f
 PINNED_COMMIT = "18bf208633d206f69a63d7691630ed5ade0626fb"
 
 
+#: HOL Light sessions certificates are made in, by the files each loads after ``hol.ml``.
+#: ``core`` is HOL Light as ``make`` builds it; ``analysis`` adds the real analysis of the
+#: Multivariate library, which takes about 15 minutes to load. Loading files defines
+#: constants and proves theorems but adds no axioms, which the axiom check of every line
+#: confirms.
+CONTEXTS: dict[str, list[str]] = {"core": [], "analysis": ["Multivariate/realanalysis.ml"]}
+
+
 class RunError(Exception):
     """HOL Light could not be run, or is not the HOL Light the certificates assume."""
 
@@ -50,21 +58,25 @@ def tool_info(hol_dir: Path) -> dict[str, str]:
             "ocaml": out("ocamlc", "-version"), "axioms_sha256": AXIOMS_SHA256}
 
 
-def run_raw(lines: list[str], hol_dir: Path, *, timeout: int = 1800) -> str:
+def run_raw(lines: list[str], hol_dir: Path, *, timeout: int = 1800,
+            context: str = "core") -> str:
     """Run certificate lines in one HOL Light session; what the session printed."""
-    driver = "\n".join([f'#use "{PRELUDE_PATH}";;', *lines, 'Printf.printf "CERT-END\\n";;', ""])
+    loads = [f'needs "{f}";;' for f in CONTEXTS[context]]
+    driver = "\n".join([*loads, f'#use "{PRELUDE_PATH}";;', *lines,
+                        'Printf.printf "CERT-END\\n";;', ""])
     proc = subprocess.run([str(hol_dir / "ocaml-hol"), "-init", str(hol_dir / "hol.ml"),
                            "-I", str(hol_dir)], input=driver, capture_output=True, text=True,
                           timeout=timeout, cwd=hol_dir)
     return proc.stdout
 
 
-def run(lines: list[str], hol_dir: Path, *, timeout: int = 1800) -> dict[str, dict[str, Any]]:
+def run(lines: list[str], hol_dir: Path, *, timeout: int = 1800,
+        context: str = "core") -> dict[str, dict[str, Any]]:
     """Run certificate lines; ``{key: {"ok": bool, "raw": str, "seconds": float, "error": str}}``.
 
     A key without an entry produced no result line (for example, its statement did not parse).
     """
-    return parse_output(run_raw(lines, hol_dir, timeout=timeout))
+    return parse_output(run_raw(lines, hol_dir, timeout=timeout, context=context))
 
 
 def parse_output(stdout: str) -> dict[str, dict[str, Any]]:
@@ -97,5 +109,5 @@ def parse_output(stdout: str) -> dict[str, dict[str, Any]]:
     return results
 
 
-__all__ = ["AXIOMS_SHA256", "PINNED_COMMIT", "RunError", "hol_light_dir", "parse_output", "run", "run_raw",
+__all__ = ["AXIOMS_SHA256", "CONTEXTS", "PINNED_COMMIT", "RunError", "hol_light_dir", "parse_output", "run", "run_raw",
            "tool_info"]
