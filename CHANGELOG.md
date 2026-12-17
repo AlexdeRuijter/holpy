@@ -145,8 +145,11 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   `prove_library_gaps.py` now also stores a complete proof that cites library theorems
   stored without proof (reported as conditional), but still refuses a proof with its own
   gap or oracle step.
-- **`infsum` is defined** as the limit of partial sums (PR #169) instead of being mapped to
-  HOL Light's `real_infsum`, and three statements that used it are corrected.
+- **`infsum` is defined** (PR #169): it was a constant with no defining axiom, and is now
+  the limit of the partial sums over `s ∩ {0..n}`, at type `nat set ⇒ (nat ⇒ real) ⇒ real`.
+  Three wrong statements are corrected: `sin_atn` now reads
+  `sin (atn x) = x / sqrt (1 + x ^ 2)`, and `log_le_zero` / `log_lt_zero` gain the premise
+  `0 < x`.
 
 - **pyproof: a conditional fact is a reason.** With `ha` stating `A ⟶ C` and `A` cited or
   in scope, `c: C = ha` (or `return ha`, `by(ha, a)`) now closes `C`; before, only a fact
