@@ -187,9 +187,9 @@ def _build_recursive(c: _Compiler, fn: ast.FunctionDef, st: ast.Match, filename:
             raise PyProofError(f"{loc}: a theorem named {cname}_def_{i!r} already exists")
     try:
         rule = default_rule(x.T)
-    except InductException as err:
-        raise PyProofError(f"{filename}:{st.lineno}: match on {subj.id!r}: {x.T} has no "
-                           f"datatype case rule ({err})") from None
+    except InductException:
+        raise PyProofError(f"{filename}:{st.lineno}: `match {subj.id}:`: {x.T} is not a "
+                           "datatype, so it has no cases to match on") from None
     As, _, Bs, _, _ = rule_shape(theory.get_theorem(rule).prop)
     if Bs:
         raise PyProofError(f"{filename}:{st.lineno}: the rule {rule} has side conditions")

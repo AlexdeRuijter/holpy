@@ -70,13 +70,14 @@ class BindingsTest(unittest.TestCase):
         self.assertEqual(str(ct.prop), "x < y --> x <= y")
 
     def test_underscore_is_not_a_name(self) -> None:
-        self.assertIn("unknown lemma '_'", self.fails(
+        self.assertIn("`_` marks a step that is not cited", self.fails(
             "x <= y", "    _: x <= y = L.real_lt_imp_le(h)\n    return _\n"))
 
     def test_wrong_statement_is_reported_at_its_line(self) -> None:
         msg = self.fails("x <= y", "    k: y <= x = L.real_lt_imp_le(h)\n")
         self.assertIn("t.py:4: cannot show `y <= x`", msg)
-        self.assertIn("no fact in scope matches premise 1 of 1: y < x", msg)
+        self.assertIn("real_lt_imp_le applied to the facts given does not state the claim\n"
+                      "    claim: y <= x\n    gives: x <= y", msg)
 
     def test_target_must_be_a_name(self) -> None:
         self.assertIn("is not a name", self.fails(
@@ -181,7 +182,6 @@ class BindingsTest(unittest.TestCase):
                 with self.assertRaises(PyProofError) as cm:
                     self.src(f"    k = {rhs}\n")
                 msg = str(cm.exception)
-                self.assertIn("gives a reason but no statement", msg)
                 self.assertIn(f"k: <statement> = {rhs}", msg)
 
     def test_a_step_may_reuse_the_name_of_a_variable_or_hypothesis(self) -> None:

@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import ast
+import functools
 import inspect
+import os
 import sys
 import textwrap
 from typing import Any, Callable
@@ -16,6 +18,24 @@ from holpy.logic import context
 from holpy.pyproof import optimise, session
 from holpy.pyproof.compiler import _Compiler
 from holpy.pyproof.errors import CompiledTheorem, PyProofError
+
+
+def _user_facing(fn: Callable[..., Any]) -> Callable[..., Any]:
+    """Report a :class:`PyProofError` from ``fn`` without the compiler's own frames.
+
+    The message already says where in the proof the step failed and why; the frames of the
+    compiler between the caller and the failing check say nothing about the proof. Set the
+    environment variable ``HOLPY_PYPROOF_TRACEBACK=1`` to keep them (for work on pyproof
+    itself)."""
+    @functools.wraps(fn)
+    def wrapper(*args: Any, **kwargs: Any) -> Any:
+        try:
+            return fn(*args, **kwargs)
+        except PyProofError as err:
+            if os.environ.get("HOLPY_PYPROOF_TRACEBACK"):
+                raise
+            raise err.with_traceback(None) from None
+    return wrapper
 
 
 def compile_source(text: str, *, name: str | None = None, filename: str = "<proof>",
@@ -50,7 +70,19 @@ def compile_source(text: str, *, name: str | None = None, filename: str = "<proo
     """
     if namespace is None:  # names (type variables, sorts) come from the caller's module
         namespace = sys._getframe(1).f_globals
-    tree = ast.parse(textwrap.dedent(text))
+    return _compile_text(text, name, filename, first_line, keep_going, theory_name, namespace)
+
+
+@_user_facing
+def _compile_text(text: str, name: str | None, filename: str, first_line: int,
+                  keep_going: bool, theory_name: str | None,
+                  namespace: dict[str, Any]) -> CompiledTheorem:
+    try:
+        tree = ast.parse(textwrap.dedent(text), filename=filename)
+    except SyntaxError as err:  # not reached for a module Python has already imported
+        line = (err.lineno or 1) + first_line - 1
+        raise PyProofError(f"{filename}:{line}: invalid Python syntax: {err.msg}"
+                           + (f"\n    {err.text.strip()}" if err.text else "")) from None
     ast.increment_lineno(tree, first_line - 1)
     funcs = [n for n in tree.body if isinstance(n, ast.FunctionDef)
              and (name is None or n.name == name)]
@@ -106,9 +138,11 @@ def compile_ast(fn: ast.FunctionDef, *, filename: str, keep_going: bool = False,
     rests = [n for n, ct in c.cited.items() if ct.conditional]
     return CompiledTheorem(fn.name, prop, pt, c.steps, c.gaps, c.oracles, c.uses,
                            [c.vars[a.arg] for a in fn.args.args], cites, rests,
-                           auto_steps=list(c.auto_steps), oracle_steps=list(c.oracle_steps))
+                           auto_steps=list(c.auto_steps), oracle_steps=list(c.oracle_steps),
+                           warnings=list(c.warnings))
 
 
+@_user_facing
 def compile_function(fn: Callable[..., Any], *, keep_going: bool = False,
                      theory_name: str | None = None) -> CompiledTheorem:
     """Compile a function from its source file (see :func:`compile_source`)."""
@@ -211,6 +245,7 @@ class LazyTheorem:
         theory.thy.add_theorem(self.__name__, Thm(ct.prop))
         return ct
 
+    @_user_facing
     def compile(self, *, keep_going: bool = False) -> CompiledTheorem:
         """Load the theory, compile (never executing the function); cached.
 
@@ -240,6 +275,7 @@ class LazyTheorem:
             context.set_context(self.theory_name)  # the result is checked in its theory
         return self._cache[keep_going]
 
+    @_user_facing
     def check(self, *, keep_going: bool = False) -> Thm:
         """Compile and have the kernel check the result."""
         return self.compile(keep_going=keep_going).check()

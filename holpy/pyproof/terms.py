@@ -3,7 +3,10 @@
 from __future__ import annotations
 
 import ast
+import contextlib
 import difflib
+import io
+import re
 from typing import TypeVar
 
 from typing import Any
@@ -35,6 +38,15 @@ _DUNDER: dict[type, str] = {
 
 
 _ARITH: dict[type, str] = {ast.Add: "plus", ast.Sub: "minus", ast.Mult: "times"}
+
+#: Python operators with no counterpart in terms: their symbol and how to write the term.
+_NO_OPERATOR: dict[type, tuple[str, str]] = {
+    ast.Pow: ("**", "write a power as `power(x, n)`"),
+    ast.FloorDiv: ("//", "write integer division as `nat_divide(a, b)`"),
+    ast.Mod: ("%", "write the remainder as `nat_modulus(a, b)`"),
+    ast.LShift: ("<<", "it has no meaning in terms"),
+    ast.RShift: (">>", "it has no meaning in terms"),
+}
 
 _CMP: dict[type, str] = {ast.Lt: "__lt__", ast.LtE: "__le__", ast.Gt: "__gt__",
                          ast.GtE: "__ge__"}
@@ -107,8 +119,8 @@ class _Terms(_Sets, _Carriers, _Limits):
         known += [n for n, v in ns.items() if isinstance(v, TypeVar)]
         near = difflib.get_close_matches(name, known, n=4)
         raise PyProofError(f"{self.loc(ann)}: unknown type {name!r}; a type variable needs "
-                           f"`{name} = TypeVar(\"{name}\")` at module level; nearest: "
-                           f"{', '.join(near) or '(none)'}")
+                           f"`{name} = TypeVar(\"{name}\")` at module level"
+                           + (f"; nearest: {', '.join(near)}" if near else ""))
 
     def type_of(self, ann: ast.expr | None, arg: str) -> tuple[Type, Type]:
         """Type of a parameter (twice: the second is what the parser's context wants).
@@ -140,7 +152,11 @@ class _Terms(_Sets, _Carriers, _Limits):
     def const_app(self, e: ast.expr, name: str, args: list[Term]) -> Term:
         """Apply the HolPy constant ``name``, instantiating its type variables."""
         if not theory.thy.has_term_sig(name):
-            raise PyProofError(f"{self.loc(e)}: unknown function or constant {name!r}")
+            thy = getattr(self, "theory_name", None)
+            raise PyProofError(f"{self.loc(e)}: `{ast.unparse(e)}` needs the constant "
+                               f"`{name}`, which "
+                               + (f"theory {thy!r}" if thy else "the theory")
+                               + " does not define; state the theorem in a theory that has it")
         sig = theory.thy.get_term_sig(name, stvar=True)
         tyinst = TyInst()
         doms: list[Type] = []
@@ -610,9 +626,20 @@ class _Terms(_Sets, _Carriers, _Limits):
             if e.id not in self.vars and theory.thy.has_term_sig(e.id):
                 return self.const_app(e, e.id, []), None
             if e.id not in self.vars:
+                if e.id in getattr(self, "names", {}):
+                    raise PyProofError(
+                        f"{self.loc(e)}: `{e.id}` names a fact, but a value is expected here"
+                        " (a fact is cited as a positional argument of a lemma or of by())")
+                near = difflib.get_close_matches(e.id, list(self.vars), n=2)
+                near_facts = difflib.get_close_matches(
+                    e.id, [n for n in getattr(self, "names", {}) if not n.startswith("_")], n=2)
                 raise PyProofError(
                     f"{self.loc(e)}: {e.id!r} is neither a variable nor a constant of the "
-                    f"theory; variables in scope: {', '.join(self.vars) or '(none)'}")
+                    f"theory; variables in scope: {', '.join(self.vars) or '(none)'}"
+                    + (f"\n  did you mean the variable {' or '.join(f'`{n}`' for n in near)}?"
+                       if near else "")
+                    + (f"\n  did you mean the fact {' or '.join(f'`{n}`' for n in near_facts)}?"
+                       if near_facts else ""))
             return self.vars[e.id], self.sorts_by_var.get(e.id)
         if isinstance(e, ast.Constant) and isinstance(e.value, bool):
             return (true if e.value else false), None
@@ -761,11 +788,13 @@ class _Terms(_Sets, _Carriers, _Limits):
                 raise PyProofError(f"{self.loc(e)}: `{ast.unparse(f)}` is not a function")
         if isinstance(e, ast.BinOp):
             # Other arithmetic: delegate to HolPy's parser, with the declared variables in scope.
+            text = ast.unparse(e)
             try:
-                return parser.parse_term(ast.unparse(e)), None
+                with contextlib.redirect_stdout(io.StringIO()):  # the parser prints its input
+                    return parser.parse_term(text), None
             except Exception as err:
-                raise PyProofError(f"{self.loc(e)}: cannot parse arithmetic "
-                                   f"`{ast.unparse(e)}`: {err}") from None
+                raise PyProofError(f"{self.loc(e)}: cannot read `{text}` as a term: "
+                                   f"{self.arith_failure(e, err)}") from None
         if isinstance(e, ast.Compare) and len(e.ops) > 1:
             self.reject_bitop_chain(e)
             raise PyProofError(
@@ -781,14 +810,36 @@ class _Terms(_Sets, _Carriers, _Limits):
             lemma = any(n.startswith(e.func.id + "_def")
                         for n in theory.thy.get_data("theorems"))
             raise PyProofError(
-                f"{self.loc(e)}: `{e.func.id}` is not a constant of the theory (nearest: "
-                f"{', '.join(near) or '(none)'}); an operation on a type is usually written "
+                f"{self.loc(e)}: `{e.func.id}` is not a constant of the theory"
+                + (f" (nearest: {', '.join(near)})" if near else "") + "; an operation on a type is usually written "
                 "with its operator (`u + v`, `u * v`, `u <= v`)"
                 + (f", and the lemmas `{e.func.id}_def...` are about that operator"
                    if lemma else ""))
         raise PyProofError(f"{self.loc(e)}: cannot read `{ast.unparse(e)}` as a term "
                            "(supported: and or not | & ~ == != < <= implies(a, b) True False, "
                            "all/any, arithmetic, function application, sorted operators)")
+
+    def arith_failure(self, e: ast.expr, err: Exception) -> str:
+        """Why HolPy's parser could not read the arithmetic ``e``, in one line: the Python
+        operator that has no counterpart if there is one, else the parser's own reason
+        without its grammar dump."""
+        thy = getattr(self, "theory_name", None)
+        for node in ast.walk(e):
+            if isinstance(node, ast.BinOp) and type(node.op) in _NO_OPERATOR:
+                sym, hint = _NO_OPERATOR[type(node.op)]
+                return f"`{sym}` in `{ast.unparse(node)}` is not an operator of terms; {hint}"
+        msg = str(err)
+        m = re.match(r"Const (\w+) not found", msg)
+        if m:
+            return (f"it needs the constant `{m.group(1)}`, which "
+                    + (f"theory {thy!r}" if thy else "the theory") + " does not define")
+        tok = getattr(err, "token", None)
+        if tok is not None:
+            return f"unexpected `{tok}` at column {getattr(err, 'column', '?')}"
+        if getattr(err, "char", None) is not None:
+            return f"unexpected `{err.char}` at column {getattr(err, 'column', '?')}"
+        first = msg.strip().splitlines()[0] if msg.strip() else type(err).__name__
+        return first
 
     def reject_bitop_chain(self, cmp: ast.Compare) -> None:
         """``u <= v | v <= u`` is Python's chain ``u <= (v | v) <= u`` (``|`` and ``&``

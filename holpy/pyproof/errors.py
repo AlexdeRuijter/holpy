@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass, field
 from typing import Any, Iterable
 
@@ -15,6 +16,32 @@ from holpy.kernel.thm import Thm
 
 class PyProofError(Exception):
     """A step of a plain-Python proof failed; the message explains how."""
+
+
+class PyProofWarning(UserWarning):
+    """A proof that is accepted but likely contains a slip (for example a fact given to a
+    lemma that does not use it)."""
+
+
+PyProofError.__module__ = "holpy.pyproof"
+PyProofWarning.__module__ = "holpy.pyproof"  # how a traceback names it: where users import it
+
+_LOCATION = re.compile(r"^\S+:\d+: ")
+_FAILED_ON = re.compile(r"^by\(\w+\) failed on `[^`]*`: ")
+
+
+def cause(err: BaseException) -> str:
+    """Why a solver or tactic failed, for a line inside another error's message, which
+    already says where: the solver's own reason without a repeated location. An
+    exception of Python itself (``KeyError``...) is an unexpected failure, so its kind is
+    kept; HolPy's own exceptions are known ways for a solver to fail, so only the reason
+    is shown."""
+    msg = str(err).strip()
+    if isinstance(err, PyProofError):
+        return _FAILED_ON.sub("", _LOCATION.sub("", msg))
+    if type(err).__module__ == "builtins" or not msg:
+        return f"{type(err).__name__}: {msg}".rstrip(": ")
+    return msg
 
 
 @dataclass
@@ -77,6 +104,8 @@ class CompiledTheorem:
     auto_steps: list[tuple[int, str]] = field(default_factory=list)  # (line, solver) of by(auto)
     oracle_steps: list[tuple[int, str]] = field(default_factory=list)  # (line, oracle)
     reproves: str = ""
+    #: (line, message) of each warning: accepted, but likely a slip (see PyProofWarning)
+    warnings: list[tuple[int, str]] = field(default_factory=list)
 
     @property
     def is_axiom(self) -> bool:
