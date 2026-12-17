@@ -84,6 +84,8 @@ Supported syntax
                                 facts (a named fact, a self-call, a nested ``L.x(...)``, a
                                 proposition that is a fact in scope when every argument is
                                 a fact) are its premises; the rest is searched in scope
+``k = h(u, v)``                  the named ∀ fact ``h`` at ``u, v`` (its leading binders);
+                                its remaining premises are found in scope, as for a lemma
 ``k = L.lemma(h1, h2)``         the statement left out: it is what the lemma concludes from
                                 these facts (an iff lemma is used in the direction that
                                 fits); an error asks for the statement if they do not fix
