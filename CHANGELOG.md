@@ -6,6 +6,20 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-17
+
+This release makes the library more trustworthy and pyproof easier to write in. Loading a
+theory now refuses definitions, recursive functions and inductive predicates that would
+make it inconsistent; the kernel refuses a second statement under a theorem name; and the
+statements HolPy takes from HOL Light carry certificates that HOL Light re-proves before
+every release. 110 library theorems that had no proof, a `sorry` or a failing proof in
+0.2.0 now have proofs that replay (among them the foundations `logic_base.trivial`, `someI`, `nat.not_le` and
+`set.finite_recursion` that most other proofs rest on), and 111 more are certified HOL
+Light imports. pyproof gains bindings as steps, the statement in the signature,
+`by(arith)`, `by(nlinarith)`, a propositional `by(auto)`, numeric casts, and errors that
+say where, what and why. It moved to `holpy.pyproof`. The only kernel changes are the
+theorem-name rule (#132) and a distinct-step count in proof reports (#134).
+
 ### Added
 
 - **`by(arith)` and hint terms** (pyproof). `by(arith)` proves real claims that need a
@@ -134,8 +148,46 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   ones it uses are listed in the theorem's `uses`. A library can add facts of its own
   kind by registering a resolver that calls `mp_arith_resolver.resolve(..., more=...)`.
 
+- **Import certificates for HOL Light** (`holpy.certificates`, #135). A certificate
+  records that HOL Light, at a pinned commit, proved the HOL Light reading of one HolPy
+  statement; the package ships one hash per statement (`meta/hol_light_certificates.json`)
+  and the constant map (`meta/hol_light_map.json`), and the trust report calls an import
+  verified only while the hash still matches. The release workflow re-proves every
+  certified import in HOL Light before building (#141, `external-checkers.yml`, also run in
+  CI). `The` is now defined as `The P = Some P` in `logic_base` instead of being a constant
+  with its own axiom, and seven library statements with a conjunction of premises in HOL
+  Light get a `<name>_conj` import plus a stored proof of the chained form.
+- **Rule induction for inductive predicates** (#129): a `def.pred` item also generates
+  `<name>_rule_induct`, so `finite_induct` and similar no longer need a `sorry`.
+- **pyproof reports what automation cites, by tactic** (`holpy.pyproof.basis`, #164): each
+  tactic declares a basis of library theorems; the report lists every theorem a
+  `by(linarith)` or `by(auto)` step cites through its macros and flags those outside the
+  basis. Report only, nothing is refused.
+- **A re-proof of a stored theorem compiles in place** (#161): a `@theorem` with the name
+  and statement of a stored theorem is compiled in its theory cut off just before it, so
+  automation cannot read ahead; `CompiledTheorem.reproves` names the theory.
+- **Ordinary-variable instances in stored proofs**, `{n := m + 1}` (#131): the printer and
+  parser now keep them, so such `substitution` steps re-check instead of failing.
+- `holpy.logic.logic.subst_var` substitutes ordinary variables by name (#133).
+- Proof reports count distinct steps next to the raw step count (`Distinct:` line,
+  `distinct_steps` in JSON, #134).
+- Library lemmas and macros that proofs needed (#130): `apply_theorem` up to beta, set
+  lemmas for `image f {x. P x}`, strong and measure induction on `nat`, `m + 1` forms of
+  the `nat` rules, the `real_ring` macro, `forall_elim_list`, and the notation
+  `{f x for x. P x}`.
+
 ### Changed
 
+- **Foundation theorems proved** (#145-#147, #150, #151, #154): `logic_base.trivial` (whose
+  stored proof cited itself and failed, with 1,803 proofs citing it), `someI`, `some_the`,
+  21 statements of `logic`/`logic_base`/`nat`, set and iterate facts (`member_delete`,
+  `card_image_inj`, `iterate_insert_gen`, `set.finite_recursion`), five `real` facts, and
+  the three `limits` sorries `has_limit_unique`, `has_limit_D2`, `has_limit_add`. Most are
+  written in pyproof (`scripts/foundation_proofs.py`, `scripts/library_pyproofs/`) and
+  stored as the kernel proofs pyproof compiles, re-checked in place.
+- **A theorem name keeps one statement** (kernel, #132): `Theory.add_theorem` raises
+  `TheoryException` when the name already holds a different statement, instead of
+  replacing it silently. Registering the same statement again is still allowed.
 - **17 more library theorems have stored proofs, written in pyproof** (PRs #169, #170,
   #172, #174, #175, #176, #177): `real_eqI_from_lt_gt`, the `floor` basics (`floor_unique`,
   `real_floor_eq`, `real_frac_eq_0`), four limit and continuity characterisations in
@@ -189,8 +241,23 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   forwards `import`, submodules and `python -m holpy.logic.pyproof`; it will be
   removed in a later release.
 
+### Deprecated
+
+- `holpy.logic.pyproof`: use `holpy.pyproof`. The old path forwards with a
+  `DeprecationWarning` and will be removed in 1.0.
+
 ### Fixed
 
+- **Loading refuses items that would make a theory inconsistent** (item loading,
+  `holpy/server/items.py`). A `def` may not mention itself or a type variable its type
+  lacks (#126); `def.ind` equations must be primitive recursive (#127); `def.pred` rules
+  must be positive (#128); and the distinctness axioms of a datatype rename the
+  constructor arguments apart (#148), so `¬(Seq c1 c2 = Cond b c1 c2)` no longer stands
+  for the weaker statement with shared arguments. Every bundled theory still loads.
+- **The test suite no longer depends on test order or worker count** (#145, #160): the
+  Z3 `der` proof step is reconstructed (`testRecSolveSet`), modules load their theory per
+  test, `settings.unicode` is pinned for pyproof tests, and `levels.expand` prints in the
+  theorem's context. `docs/test_baseline.txt` is empty.
 - **`power(...)` under `/` in pyproof.** `power(x, 2) / y` failed with "cannot parse
   arithmetic": pyproof handed every `/` to HolPy's term parser as text, and that parser
   does not read the call `power(x, 2)`. pyproof now reads both operands itself and
@@ -260,6 +327,21 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   macro printed "Warning: Z3 is not installed" and returned the claim as a theorem; it
   now raises `Z3Exception`. (`z3wrapper.check_z3 = False` still skips the check on
   purpose.)
+
+### Known issues
+
+- Measured on this release's branch (2026-12-17, Python 3.11): the test suite gives 1397
+  passed, 2 skipped and 59 xfailed, with no failures. Library replay of all 3,847 theorem
+  rows (`docs/library_check.tsv`) gives `ok` 2193, `gaps` 60, `noproof` 1557 and `fail`
+  37.
+- `int` (181 statements) and `rat` are declared types with no defining axioms; their
+  construction is planned for 0.4.0. The `smt`, `verit` and `sat` theories hold proof
+  reconstruction rule schemas, not proved theorems.
+- Statements in analysis still stored without proof include `exp`/`sin`/`cos` facts in
+  `transcendentals` (which comes before the derivative theories) and the 8 `gamma`
+  statements.
+- pyproof's API may still change. The trusted oracle macros, the experimental
+  `holpy.integral`, and geometry issue #18 from earlier releases still apply.
 
 ## [0.2.0] - 2026-12-15
 
@@ -531,5 +613,7 @@ First alpha release. The public API may change before 1.0.
   reads `other.center` before its `isinstance` check, and `Fact.__init__`
   ignores `tail` (always `False`).
 
+[Unreleased]: https://github.com/AlexdeRuijter/holpy/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/AlexdeRuijter/holpy/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/AlexdeRuijter/holpy/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/AlexdeRuijter/holpy/releases/tag/v0.1.0
