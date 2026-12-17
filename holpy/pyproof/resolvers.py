@@ -319,12 +319,24 @@ def _resolve_nlinarith(c: _Compiler, st: ast.Assert, claim: Term, cited: list[Pr
                            f"not `{ast.unparse(st.test)}`")
     used = [f for f in _conjuncts(cited or facts) if _tname(f.prop) == "real"]
     hints = getattr(c, "hints", None)
-    if hints:  # hints are added by the structured search (see .realarith)
+    if hints:  # the hint facts first, then the structured search (see .realarith)
         try:
-            pt = realarith.prove(claim, used, hints)
+            try:
+                pt = nonlinear.prove(claim, [realarith.hint_fact(h) for h in hints] + used)
+                pt.check(rpt=ProofReport())
+                return pt
+            except Exception:
+                pass
+            pt = realarith.prove(claim, used, hints)  # retries without the hints
             pt.check(rpt=ProofReport())
             return pt
         except Exception as err:
+            try:
+                pt = nonlinear.prove(claim, used)
+                pt.check(rpt=ProofReport())
+                return pt
+            except Exception:
+                pass
             why = str(err) if isinstance(err, realarith.ArithFail) else cause(err)
             shown = ", ".join(f"0 <= ({h}) * ({h})" for h in hints)
             raise PyProofError(

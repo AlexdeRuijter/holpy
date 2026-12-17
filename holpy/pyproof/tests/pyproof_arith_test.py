@@ -72,6 +72,14 @@ class HintTest(unittest.TestCase):
         ct = _prove("1 + x >= 2 * sqrt(x)", "auto, sqrt(x) - 1", "x: real", "h=0 <= x")
         self.assertEqual(ct.check().hyps, ())
 
+    def test_unneeded_hints_do_not_hurt(self) -> None:
+        hs = ", ".join(f"{u} - {v}" for u, v in (("a", "b"), ("a", "c"), ("a", "d"),
+                                                ("b", "c"), ("b", "d"), ("c", "d")))
+        for stmt, given in (("a * b > 0", "ha=a < 0, hb=b < 0"), ("1 / a > 0", "h=a > 0")):
+            for how in ("auto", "arith", "nlinarith"):
+                ct = _prove(stmt, f"{how}, {hs}", "a: real, b: real, c: real, d: real", given)
+                self.assertEqual(ct.check().hyps, (), (how, stmt))
+
     def test_a_wrong_hint_is_named_in_the_error(self) -> None:
         with self.assertRaises(PyProofError) as cm:
             _prove("2 * x * y <= x * x + y * y", "nlinarith, x + y")

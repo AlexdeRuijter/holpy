@@ -604,8 +604,15 @@ def hint_fact(h: Term) -> ProofTerm:
 
 def prove(goal: Term, facts: list[ProofTerm], hints: list[Term] | None = None) -> ProofTerm:
     """``goal`` from the facts (see the module doc); raises :class:`ArithFail`."""
-    search = _Search([hint_fact(h) for h in hints or []])
-    return _goal(search, goal, list(facts))
+    if hints:  # a hint that does not help must not crowd out the facts that do
+        try:
+            return _goal(_Search([hint_fact(h) for h in hints]), goal, list(facts))
+        except ArithFail as err:
+            try:
+                return _goal(_Search([]), goal, list(facts))
+            except ArithFail:
+                raise err from None
+    return _goal(_Search([]), goal, list(facts))
 
 
 def _goal(s: _Search, goal: Term, facts: list[ProofTerm]) -> ProofTerm:
@@ -631,7 +638,9 @@ def _goal(s: _Search, goal: Term, facts: list[ProofTerm]) -> ProofTerm:
 def _refute_root(s: _Search, pool: list[ProofTerm]) -> ProofTerm:
     pool = s.simplify(pool)
     pool = _substitute(pool)
-    pool = pool + _atoms(pool) + s.hints
+    # hints first: products are formed from the last facts (the claim, the case), see
+    # _lin_refute_plain
+    pool = s.hints + pool + _atoms(pool)
     return s.refute(pool)
 
 
