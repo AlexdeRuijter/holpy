@@ -79,6 +79,23 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Changed
 
+- **pyproof error messages say where, what and why, without compiler internals.**
+  `python -m holpy.pyproof check` prints the whole message of a failure (it printed only
+  its first line, so "needed/given" details were lost). A failing `.check()` or
+  `compile_source` no longer shows the compiler's own stack frames (set
+  `HOLPY_PYPROOF_TRACEBACK=1` to keep them); the error is `holpy.pyproof.PyProofError`.
+  Messages that were misleading or noisy now name the cause: `k = auto` / `k = by(...)`
+  without a statement, a name bound inside an ended block, a misspelt fact, tactic or
+  lemma (with the nearest of each), a lemma whose conclusion from the given facts is
+  another statement (claim and result side by side), an unknown keyword of `by()`, a fact
+  used where a value is expected, `**`, `//` and `%` (with the spelling to use), a
+  constant missing from the theory, a proof that ends without its claim. Parser grammar
+  dumps and the parser's stray "When parsing" print are gone; `by(auto)` lists each
+  solver's reason without exception class names; `by(linarith)` lists the facts it was
+  given; `by(ring)` shows both normal forms when the sides differ. Kernel rejections keep
+  their exception names. A fact given to a lemma that does not use it (`by(L.lemma, h, g)`
+  with only `h` a premise) is accepted with a `PyProofWarning` at its line, listed in
+  `CompiledTheorem.warnings` and by `check`.
 - **pyproof moved to its own package**, `holpy.pyproof` (was `holpy.logic.pyproof`):
   it is a front end that compiles to proofs, not part of the logic. Its tests moved
   to `holpy/pyproof/tests/` and the examples to `holpy.pyproof.example`. Only imports

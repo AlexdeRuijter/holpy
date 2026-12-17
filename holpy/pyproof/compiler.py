@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import ast
 import re
+import warnings
 import copy
 import difflib
 from typing import Any
@@ -18,7 +19,7 @@ from holpy.logic import logic, matcher
 from holpy.logic.conv import rewr_conv, top_conv, try_conv
 from holpy.pyproof.classes import closure_lemmas, find_method, mro, pattern
 from holpy.pyproof.discharge import DEPTH, _Discharge, _ground
-from holpy.pyproof.errors import Gap, PyProofError
+from holpy.pyproof.errors import Gap, PyProofError, PyProofWarning
 from holpy.pyproof.bindings import _Bindings
 from holpy.pyproof.imports import parse_import
 from holpy.pyproof.rules import as_rule, beta, beta_pt
@@ -62,9 +63,11 @@ class _Compiler(_Terms, _Discharge, _Rewriting, _Matching, _Bindings):
         self.vars: dict[str, Var] = {}
         self.tyvars: set[str] = set()  # names used as type variables in annotations
         self.names: dict[str, ProofTerm] = {}  # named facts in scope
+        self.out_of_scope: dict[str, int] = {}  # name bound in a block that has ended -> its line
         self.given_names: dict[str, int] = {}  # given(h=...) name -> index in givens
         self.steps = 0
         self.gaps: list[Gap] = []
+        self.warnings: list[tuple[int, str]] = []  # (line, message): accepted, but likely a slip
         self.oracles: set[str] = set()
         self.scope_facts: list[ProofTerm] = []  # facts visible to the current step
         self.param_sorts: dict[str, tuple[Any, list[ast.expr]]] = {}  # arg -> (sort, shape)
@@ -183,10 +186,11 @@ class _Compiler(_Terms, _Discharge, _Rewriting, _Matching, _Bindings):
             got = "nothing" if concl is None else str(concl.prop)
             last = rest[-1] if rest else self.tree
             src = ast.unparse(self.show_node) if getattr(self, "show_node", None) else str(goal)
-            raise PyProofError(f"{self.loc(last)}: theorem {self.name!r}: the proof ends "
-                               f"with {got}, but show({src}) claims {goal}"
-                               f" (kernel forms; the last statement is at line "
-                               f"{getattr(last, 'lineno', '?')})" + self.intro_note(tried)
+            raise PyProofError(f"{self.loc(last)}: the proof of {self.name} ends without "
+                               f"showing its claim\n    claimed: {goal}"
+                               + (f"   (`{src}`)" if src != str(goal) else "") + "\n"
+                               f"    shown:   {got}\n  end the proof with a step or `return` "
+                               "that states the claim" + self.intro_note(tried)
                                + (self.order_hint(goal, [concl]) if concl is not None else ""))
         pt = concl
         for g in reversed(givens):
@@ -243,6 +247,8 @@ class _Compiler(_Terms, _Discharge, _Rewriting, _Matching, _Bindings):
                 facts.append(last)
                 if handed is not None and self.hands_back(st, handed):
                     self.names[handed] = last  # both branches end by binding this name
+            elif isinstance(st, ast.Assign) and self.not_a_step(st) is not None:
+                raise PyProofError(self.not_a_step(st))
             elif (isinstance(st, ast.Assign) and self.is_self_call(st.value)
                   and len(st.targets) == 1 and isinstance(st.targets[0], ast.Name)):
                 last = self.self_fact(st.value, facts)
@@ -295,6 +301,9 @@ class _Compiler(_Terms, _Discharge, _Rewriting, _Matching, _Bindings):
                                    f"`{ast.unparse(st).splitlines()[0]}`")
         self.block_names = {n: pt for n, pt in self.names.items()
                             if outer_names.get(n) is not pt}
+        for n in self.block_names:
+            if n not in outer_names and not n.startswith("_") and body:
+                self.out_of_scope[n] = body[0].lineno
         self.names = outer_names
         return last, facts
 
@@ -395,6 +404,63 @@ class _Compiler(_Terms, _Discharge, _Rewriting, _Matching, _Bindings):
                                "them as arguments")
         return pt
 
+    def warn(self, st: ast.AST, message: str) -> None:
+        """Record a warning on the line of ``st`` and issue it as a Python warning there:
+        the proof is accepted, but something in it is likely a slip."""
+        line = getattr(st, "lineno", 0)
+        self.warnings.append((line, message))
+        warnings.warn_explicit(message, PyProofWarning, self.filename, line)
+
+    def warn_unused(self, st: ast.AST, lemma: str, cited: list[ProofTerm],
+                    used: list[ProofTerm]) -> None:
+        """Warn when facts cited for ``lemma`` are not among the premises it was applied to
+        (``L.lemma(h, h2)`` where only ``h`` is a premise): they are ignored."""
+        props = [beta(p.prop) for p in used]
+        props += [c for p in list(props) if p.is_conj() for c in p.strip_conj()]
+        extra = []
+        for f in cited:
+            p = beta(f.prop)
+            parts = p.strip_conj() if p.is_conj() else [p]
+            if all(q in props for q in parts):
+                for q in parts:
+                    props.remove(q)
+            else:
+                extra.append(str(f.prop))
+        if extra:
+            self.warn(st, f"{lemma} does not use {'this fact' if len(extra) == 1 else 'these facts'}"
+                          f" given to it, so {'it is' if len(extra) == 1 else 'they are'} "
+                          f"ignored: {'; '.join(extra)}")
+
+    def named_facts_note(self) -> str:
+        names = [n for n in self.names if not n.startswith("_")]
+        return f"\n  named facts in scope: {', '.join(sorted(names)) or '(none)'}"
+
+    def not_a_step(self, st: ast.Assign) -> str | None:
+        """Why the assignment ``st`` is not a step, when that is clear from its form: a
+        reason whose statement is left out (``k = auto``, ``k = by(...)``), unpacking, or
+        ``choose`` of something that is not a named fact."""
+        v, where = st.value, f"{self.loc(st)}: `{ast.unparse(st)}`"
+        if len(st.targets) != 1 or not isinstance(st.targets[0], ast.Name):
+            return (f"{where}\n  a step binds one name; to split a conjunction `h`, write "
+                    "`a = L.conjD1(h)` and `b = L.conjD2(h)`")
+        k = st.targets[0].id
+        reason = None
+        if isinstance(v, ast.Name) and (v.id in RESOLVERS or v.id in ("auto", "sorry")):
+            reason = v.id
+        elif (isinstance(v, ast.Call) and isinstance(v.func, ast.Name)
+              and v.func.id == "by"):
+            reason = ast.unparse(v)
+        if reason is not None:
+            return (f"{where}\n  `{reason}` proves a statement, but none is written here; "
+                    f"write it: `{k}: <statement> = {reason}`\n  (only a lemma applied to "
+                    f"facts, `{k} = L.lemma(h)`, can leave the statement out)")
+        if (isinstance(v, ast.Call) and isinstance(v.func, ast.Name) and v.func.id == "choose"
+                and len(v.args) == 1 and isinstance(v.args[0], ast.Name)
+                and v.args[0].id not in self.names):
+            return (f"{where}\n  `{v.args[0].id}` is not a named fact; choose takes the "
+                    f"name of an existential fact{self.named_facts_note()}")
+        return None
+
     def choose(self, st: ast.Assign, rest: list[ast.stmt], facts: list[ProofTerm],
                assumed: list[Term], goal: Term | None = None) -> ProofTerm:
         """``k = choose(h)`` for a fact ``h: ∃x. B x``: the rest of the block is proved
@@ -404,9 +470,10 @@ class _Compiler(_Terms, _Discharge, _Rewriting, _Matching, _Bindings):
                 and isinstance(v, ast.Call) and isinstance(v.func, ast.Name)
                 and v.func.id == "choose" and len(v.args) == 1
                 and isinstance(v.args[0], ast.Name) and v.args[0].id in self.names):
-            raise PyProofError(f"{self.loc(st)}: the only assignment is `k = choose(h)` for a "
-                               f"named fact h (named facts in scope: {sorted(self.names)}); "
-                               "a step is `k: statement = reason` or `k = L.lemma(facts)`")
+            raise PyProofError(self.not_a_step(st) or (
+                f"{self.loc(st)}: `{ast.unparse(st)}` is not a step\n  a step is "
+                "`k: <statement> = reason`, `k = L.lemma(facts)`, or `k = choose(h)` for an "
+                f"existential fact h{self.named_facts_note()}"))
         h = self.names[v.args[0].id]
         if not h.prop.is_exists() and eventually.is_ev(h.prop):
             h = eventually.unpack(h)  # "from some N on": ∃N. ∀n. N ≤ n ⟶ P n
@@ -635,15 +702,42 @@ class _Compiler(_Terms, _Discharge, _Rewriting, _Matching, _Bindings):
         except PyProofError:
             raise
         except Exception:
-            names = list(theory.thy.get_data("theorems"))
-            near = difflib.get_close_matches(name, names, n=3)
-            raise PyProofError(f"{where}\n  unknown lemma {name!r}; nearest: "
-                               f"{', '.join(near) or '(none)'}") from None
+            raise PyProofError(f"{where}\n  {self.unknown_reason(name, isinstance(e, ast.Attribute))}") from None
         res = session.ACTIVE.by_name.get(name) if session.ACTIVE is not None else None
         if hasattr(res, "conditional") and name not in self.cited:
             self.cited[name] = res  # a member of this module (a structure's or an
             # instance's theorem): conditional if it is, so this theorem is too
         return name
+
+    def unknown_reason(self, name: str, library: bool = False) -> str:
+        """Why ``name`` names nothing that can be cited, and what it may have meant
+        (``library``: it was written ``L.name``)."""
+        if name == "_":
+            return ("`_` marks a step that is not cited later, so it cannot be cited; give "
+                    "the step a name")
+        if name in self.out_of_scope:
+            return (f"`{name}` is not in scope here: it was bound in the block that starts at "
+                    f"line {self.out_of_scope[name]}, and only the name bound by a block's "
+                    "last step is kept after it")
+        facts = [n for n in self.names if not n.startswith("_")]
+        near_facts = difflib.get_close_matches(name, facts, n=2)
+        near_tactics = difflib.get_close_matches(name, list(RESOLVERS) + ["auto", "sorry"], n=2)
+        near = difflib.get_close_matches(name, list(theory.thy.get_data("theorems")), n=3)
+        thy = f" in theory {self.theory_name!r}" if getattr(self, "theory_name", None) else ""
+        if library:
+            out = f"`L.{name}`: no lemma `{name}`{thy}"
+            return out + (f"\n  nearest lemmas: {', '.join(f'L.{n}' for n in near)}"
+                          if near else "")
+        out = f"`{name}` is neither a lemma{thy.replace(' in ', ' of ')}, a tactic, nor a named fact in scope"
+        if near_facts:
+            out += f"\n  did you mean the fact {' or '.join(f'`{n}`' for n in near_facts)}?"
+        if near_tactics:
+            out += f"\n  did you mean the tactic {' or '.join(f'`{n}`' for n in near_tactics)}?"
+        if near:
+            out += f"\n  nearest lemmas: {', '.join(f'L.{n}' for n in near)}"
+        if not near_facts:
+            out += self.named_facts_note()
+        return out
 
     def is_inline_fact(self, a: ast.expr) -> bool:
         """A reason written as a proposition, ``by(all(h(x) == f(g(x)) for x in real))``."""
@@ -819,6 +913,12 @@ class _Compiler(_Terms, _Discharge, _Rewriting, _Matching, _Bindings):
         scope = "\n".join(f"    - {f.prop}" for f in facts) or "    (none)"
         msg = st.msg
         if args is None and isinstance(msg, ast.Call):
+            bad = [kw for kw in msg.keywords if kw.arg not in ("name", "witness")]
+            if bad and isinstance(msg.func, ast.Name) and msg.func.id == "by":
+                raise PyProofError(
+                    f"{where}\n  by() has no keyword `{bad[0].arg or '**'}` (its keywords are "
+                    "`name=` and `witness=`); a fact is cited as a positional argument: "
+                    f"`by(..., {ast.unparse(bad[0].value)})`")
             for kw in msg.keywords:
                 if kw.arg == "witness":
                     return self.exists_intro(st, claim, facts, kw.value, where)
@@ -944,10 +1044,21 @@ class _Compiler(_Terms, _Discharge, _Rewriting, _Matching, _Bindings):
             if found is not None or not any(p.is_conj() for p in
                                             as_rule(base).pats):
                 break
+        if found is None and cited:  # the cited facts may fit, but give another statement
+            try:
+                gives = self.forward(base, [beta_pt(f) for f in cited], [])
+            except Exception:
+                gives = None
+            if gives is not None and not gives.prop.get_svars() and gives.prop != claim:
+                raise PyProofError(
+                    f"{where}\n  {lemma} applied to the facts given does not state the claim"
+                    f"\n    claim: {claim}\n    gives: {gives.prop}\n  lemma: {lemma}: "
+                    f"{base.prop}")
         if found is None:
             raise PyProofError(f"{where}\n  tried {lemma}: {rule.pt.prop}\n  no fact in scope "
                                f"matches premise {fail['depth'] + 1} of {len(rule.pats)}: "
                                f"{fail['pat']}{self.search_note(fail)}\n  facts in scope:\n{scope}")
+        self.warn_unused(st, lemma, cited, found[0])
         pt = beta_pt(rule.apply(found[1], found[0]))
         if pt.prop != claim:
             raise PyProofError(f"{where}\n  {lemma} gives {pt.prop} instead")
@@ -980,16 +1091,23 @@ class _Compiler(_Terms, _Discharge, _Rewriting, _Matching, _Bindings):
             if not theory.thy.has_theorem(name):
                 continue
             rule = as_rule(self.theorem_pt(name))
-            tried.append(f"{name}: {rule.pt.prop}")
+            form = f"{name}: {rule.pt.prop}"  # listed only if it applies to the claim's form
             if not rule.pats:
                 via = self.use_iff(rule, claim, facts)
                 if via is not None:
                     return via, tried
+                try:
+                    if rule.concl.is_equals():
+                        matcher.first_order_match(rule.concl.lhs, claim)
+                        tried.append(form)
+                except matcher.MatchException:
+                    pass
                 continue
             try:
                 inst = matcher.first_order_match(rule.concl, claim)
             except matcher.MatchException:
                 continue
+            tried.append(form)
             leaves: list[ProofTerm] = []
             for pat in rule.pats:
                 for f in facts:

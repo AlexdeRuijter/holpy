@@ -175,11 +175,12 @@ class SetTest(unittest.TestCase):
             self.src("A: Set[T], B: Set[T]", "    show(A & B == B & A)\n    for x in A & B:\n"
                      "        assert x in B & A, by(auto)\n")
         msg = str(cm.exception)
-        self.assertIn("show(A & B == B & A)", msg)  # the source form
+        self.assertIn("(`A & B == B & A`)", msg)  # the source form
         self.assertIn("A Int B = B Int A", msg)  # the kernel form
         self.assertIn("introduction forms tried", msg)
-        for name in ("subsetI", "subset_antisym", "set_equal_iff"):
+        for name in ("subset_antisym", "set_equal_iff"):  # the forms that conclude `A = B`
             self.assertIn(name, msg)
+        self.assertNotIn("subsetI", msg)  # concludes `A ⊆ B`: not a form of this claim
 
     def test_a_false_claim_reports_the_failing_step_not_the_ending(self) -> None:
         with self.assertRaises(PyProofError) as cm:
