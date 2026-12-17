@@ -11653,12 +11653,124 @@
                 "hint_forward"
             ],
             "name": "real_fundamental_theorem_of_calculus_interior",
+            "num_gaps": 0,
+            "proof": [
+                {
+                    "args": "a ≤ b",
+                    "id": "0",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "a ≤ b ⊢ a ≤ b"
+                },
+                {
+                    "args": "∀x. x ∈ real_closed_interval a b ⟶ has_real_derivative f (f1 x) (atreal x)",
+                    "id": "1",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "∀x. x ∈ real_closed_interval a b ⟶ has_real_derivative f (f1 x) (atreal x) ⊢ ∀x. x ∈ real_closed_interval a b ⟶ has_real_derivative f (f1 x) (atreal x)"
+                },
+                {
+                    "args": "(x::real)",
+                    "id": "2",
+                    "prevs": [
+                        "1"
+                    ],
+                    "rule": "forall_elim",
+                    "th": "∀x. x ∈ real_closed_interval a b ⟶ has_real_derivative f (f1 x) (atreal x) ⊢ x ∈ real_closed_interval a b ⟶ has_real_derivative f (f1 x) (atreal x)"
+                },
+                {
+                    "args": "x ∈ real_closed_interval a b",
+                    "id": "3",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "x ∈ real_closed_interval a b ⊢ x ∈ real_closed_interval a b"
+                },
+                {
+                    "args": "",
+                    "id": "4",
+                    "prevs": [
+                        "2",
+                        "3"
+                    ],
+                    "rule": "implies_elim",
+                    "th": "∀x. x ∈ real_closed_interval a b ⟶ has_real_derivative f (f1 x) (atreal x), x ∈ real_closed_interval a b ⊢ has_real_derivative f (f1 x) (atreal x)"
+                },
+                {
+                    "args": "has_real_derivative_atreal_within, {f: f, f1: f1 x, s: real_closed_interval a b, x: (x::real)}",
+                    "id": "5",
+                    "prevs": [
+                        "4"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "∀x. x ∈ real_closed_interval a b ⟶ has_real_derivative f (f1 x) (atreal x), x ∈ real_closed_interval a b ⊢ has_real_derivative f (f1 x) (within (atreal x) (real_closed_interval a b))"
+                },
+                {
+                    "args": "x ∈ real_closed_interval a b",
+                    "id": "6",
+                    "prevs": [
+                        "5"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "∀x. x ∈ real_closed_interval a b ⟶ has_real_derivative f (f1 x) (atreal x) ⊢ x ∈ real_closed_interval a b ⟶ has_real_derivative f (f1 x) (within (atreal x) (real_closed_interval a b))"
+                },
+                {
+                    "args": "(x::real)",
+                    "id": "7",
+                    "prevs": [
+                        "6"
+                    ],
+                    "rule": "forall_intr",
+                    "th": "∀x. x ∈ real_closed_interval a b ⟶ has_real_derivative f (f1 x) (atreal x) ⊢ ∀x. x ∈ real_closed_interval a b ⟶ has_real_derivative f (f1 x) (within (atreal x) (real_closed_interval a b))"
+                },
+                {
+                    "args": "real_fundamental_theorem_of_calculus, {a: a, b: b, f: f, f1: f1}",
+                    "id": "8",
+                    "prevs": [
+                        "0",
+                        "7"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "a ≤ b, ∀x. x ∈ real_closed_interval a b ⟶ has_real_derivative f (f1 x) (atreal x) ⊢ has_real_integral f1 (f b - f a) (real_closed_interval a b)"
+                },
+                {
+                    "args": "∀x. x ∈ real_closed_interval a b ⟶ has_real_derivative f (f1 x) (atreal x)",
+                    "id": "9",
+                    "prevs": [
+                        "8"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "a ≤ b ⊢ (∀x. x ∈ real_closed_interval a b ⟶ has_real_derivative f (f1 x) (atreal x)) ⟶ has_real_integral f1 (f b - f a) (real_closed_interval a b)"
+                },
+                {
+                    "args": "real_continuous_on f (real_closed_interval a b)",
+                    "id": "10",
+                    "prevs": [
+                        "9"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "a ≤ b ⊢ real_continuous_on f (real_closed_interval a b) ⟶ (∀x. x ∈ real_closed_interval a b ⟶ has_real_derivative f (f1 x) (atreal x)) ⟶ has_real_integral f1 (f b - f a) (real_closed_interval a b)"
+                },
+                {
+                    "args": "a ≤ b",
+                    "id": "11",
+                    "prevs": [
+                        "10"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ a ≤ b ⟶ real_continuous_on f (real_closed_interval a b) ⟶ (∀x. x ∈ real_closed_interval a b ⟶ has_real_derivative f (f1 x) (atreal x)) ⟶ has_real_integral f1 (f b - f a) (real_closed_interval a b)"
+                }
+            ],
             "prop": [
                 "a ≤ b ",
                 "⟶ real_continuous_on f (real_closed_interval a b) ",
                 "   ⟶ (∀x. x ∈ real_closed_interval a b ⟶ has_real_derivative f (f1 x) (atreal x)) ",
                 "      ⟶ has_real_integral f1 (f b - f a) (real_closed_interval a b)"
             ],
+            "source": {
+                "function": "real_fundamental_theorem_of_calculus_interior",
+                "line": 14,
+                "module": "scripts.library_pyproofs.realintegral"
+            },
             "ty": "thm",
             "vars": {
                 "a": "real",

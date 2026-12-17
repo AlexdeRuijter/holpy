@@ -773,7 +773,7 @@ def export_lines(pt: ProofTerm) -> list:
 
 
 # Theories with pyproof sources in scripts/library_pyproofs/<theory>.py (see its __init__).
-PYPROOF_THEORIES = ["nat", "real", "limits", "realderivative"]
+PYPROOF_THEORIES = ["nat", "real", "limits", "floor", "realanalysis", "realderivative", "realseries", "realintegral"]
 SOURCES: Dict[Tuple[str, str], dict] = {}  # (theory, theorem): where its pyproof source is
 
 
