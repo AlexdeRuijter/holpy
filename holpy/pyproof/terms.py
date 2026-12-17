@@ -23,6 +23,7 @@ from holpy.pyproof.classes import (SortInst, defining_sorts, find_method, is_typ
                                          msg_missing_invariant, msg_shape_mismatch,
                                          function_stub, msg_undefined, stub_namespace, stub_return,
                                          stubs)
+from holpy.pyproof import casts
 from holpy.pyproof.errors import PyProofError
 from holpy.pyproof.eventually import build as ev_build
 from holpy.pyproof.carriers import _Carriers
@@ -422,6 +423,13 @@ class _Terms(_Sets, _Carriers, _Limits):
                     continue
                 a = (a[0], t, a[2])
                 return (a, r) if i == 0 else (l, a)
+        for i, (a, b) in enumerate(((l, r), (r, l))):  # `x <= m` (x: real, m: nat): cast m
+            if a[2] is None and b[2] is None and casts.can_cast(a[1].get_type(),
+                                                                b[1].get_type()):
+                t = self.coerced(a[0], b[1].get_type())
+                if t is not None:
+                    a = (a[0], t, a[2])
+                    return (a, r) if i == 0 else (l, a)
         return l, r
 
     def aggregate(self, e: ast.Call, name: str) -> Term | None:
@@ -609,7 +617,58 @@ class _Terms(_Sets, _Carriers, _Limits):
         return Exists(*xs, And(*bounds, body)) if bounds else Exists(*xs, body)
 
     def read(self, e: ast.expr) -> tuple[Term, SortInst | None]:
-        """Read an expression once: its term and, for sorted values, its sort."""
+        """Read an expression once: its term and, for sorted values, its sort. While
+        :meth:`coerced` reads an arithmetic expression at a wider numeric type, each leaf
+        (a variable, an application) of a narrower type is cast up."""
+        T = getattr(self, "coerce_to", None)
+        if T is None or (isinstance(e, ast.BinOp) and type(e.op) in _ARITH) or (
+                isinstance(e, ast.UnaryOp) and isinstance(e.op, ast.USub)) or self.is_lit(e):
+            return self.read_expr(e)
+        self.coerce_to, saved_lit = None, getattr(self, "lit_type", None)
+        self.lit_type = None
+        try:
+            t, s_ = self.read_expr(e)
+        finally:
+            self.coerce_to, self.lit_type = T, saved_lit
+        if s_ is None and casts.can_cast(t.get_type(), T):
+            t = casts.cast(t, T)
+        return t, s_
+
+    def explicit_cast(self, e: ast.Call, name: str) -> Term:
+        """``real(v)``, ``int(v)``, ``nat(v)``: the value ``v`` as a whole, cast up."""
+        a = e.args[0]
+        T = parser.parse_type(name)
+        if self.is_lit_expr(a):
+            t = self.lit_at(a, T) if T != NatType else self.term(a)
+            if t is not None and t.get_type() == T:
+                return t
+        t = self.term(a)
+        if t.get_type() == T:
+            return t
+        if casts.can_cast(t.get_type(), T):
+            return casts.cast(t, T)
+        if casts.can_cast(T, t.get_type()):
+            raise PyProofError(
+                f"{self.loc(e)}: `{ast.unparse(e)}` would cast {t.get_type()} down to {name}, "
+                "which needs a choice of rounding; write it with `floor`, `ceil` or `round`")
+        raise PyProofError(f"{self.loc(e)}: `{ast.unparse(e)}`: there is no cast from "
+                           f"{t.get_type()} to {name}")
+
+    def coerced(self, e: ast.expr, T: Type) -> Term | None:
+        """``e`` read at the wider numeric type ``T``: numerals of type ``T``, and every
+        leaf of a narrower type cast up. None if that does not give a value of ``T``."""
+        saved = getattr(self, "coerce_to", None), getattr(self, "lit_type", None)
+        self.coerce_to, self.lit_type = T, T
+        try:
+            t = self.term(e)
+        except Exception:
+            return None
+        finally:
+            self.coerce_to, self.lit_type = saved
+        return t if t.get_type() == T else None
+
+    def read_expr(self, e: ast.expr) -> tuple[Term, SortInst | None]:
+        """:meth:`read` without the casts."""
         if self.is_set_syntax(e):
             return self.read_set_syntax(e), None
         if self.carriers:
@@ -765,6 +824,10 @@ class _Terms(_Sets, _Carriers, _Limits):
             if (isinstance(f, ast.Name) and f.id == "eventually" and f.id not in self.vars
                     and len(e.args) == 1 and isinstance(e.args[0], ast.GeneratorExp)):
                 return self.eventually(e), None
+            if (isinstance(f, ast.Name) and f.id in casts.CHAIN and f.id not in self.vars
+                    and len(e.args) == 1 and not e.keywords
+                    and not theory.thy.has_term_sig(f.id)):
+                return self.explicit_cast(e, f.id), None
             if isinstance(f, ast.Name) and f.id == "implies" and len(e.args) == 2:
                 return Implies(self.term(e.args[0]), self.term(e.args[1])), None
             if (isinstance(f, ast.Name) and f.id in ("all", "any") and len(e.args) == 1
@@ -784,7 +847,14 @@ class _Terms(_Sets, _Carriers, _Limits):
             elif isinstance(f, (ast.Name, ast.Call, ast.BinOp, ast.Subscript)):  # variable, curried or computed head
                 head = self.term(f)
                 if head.get_type().is_fun():
-                    return head(*[self.term(a) for a in e.args]), None
+                    args, HT = [], head.get_type()
+                    for a in e.args:
+                        t = self.term(a)
+                        if HT.is_fun() and casts.can_cast(t.get_type(), HT.domain_type()):
+                            t = self.coerced(a, HT.domain_type()) or t
+                        args.append(t)
+                        HT = HT.range_type() if HT.is_fun() else HT
+                    return head(*args), None
                 raise PyProofError(f"{self.loc(e)}: `{ast.unparse(f)}` is not a function")
         if isinstance(e, ast.BinOp):
             # Other arithmetic: delegate to HolPy's parser, with the declared variables in scope.

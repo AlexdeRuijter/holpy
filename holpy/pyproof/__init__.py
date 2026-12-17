@@ -137,6 +137,12 @@ Supported syntax
 ``implies(A, B)``, ``a == b``   ⟶, =
 ``all(P(x) for x in nat)``      ∀x. P x (``f(x)`` is application); ``any(...)`` is ∃
 ``2 * n + 1`` (nat)             arithmetic, read by HolPy's term parser
+``x <= m - 1`` (x real, m nat)  numeric casts ``nat`` ⊂ ``int`` ⊂ ``real``: a narrower
+                                value next to a wider one is cast up at its leaves
+                                (``x <= of_nat m - 1``, real subtraction); ``real(e)``,
+                                ``int(e)`` cast the whole value (``real(m - 1)`` is
+                                ``of_nat (m - 1)``) and type a numeral (``real(0)``); never
+                                down: use ``floor``/``ceil``/``round``
 ==============================  =====================================================
 
 New iteration domains register with :func:`register_domain` (see ``Domain``).

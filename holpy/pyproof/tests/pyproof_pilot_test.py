@@ -87,9 +87,15 @@ class PilotTest(unittest.TestCase):
 
     def test_chain_of_terms_of_different_types_is_reported_not_a_kernel_error(self) -> None:
         with self.assertRaisesRegex(PyProofError, r"t.py:3: type mismatch in the chain "
-                                                  r"`x <= n == 2`: `x` has type real, `n` has type nat"):
-            compile_in("real", "def f(x: real, n: nat):\n    show(x <= 2)\n"
+                                                  r"`x <= n == 2`: `x` has type real, `n` has "
+                                                  r"type real set"):
+            compile_in("real", "def f(x: real, n: Set[real]):\n    show(x <= 2)\n"
                                "    assert x <= n == 2, by(sorry, sorry)\n")
+
+    def test_chain_casts_a_nat_term_up(self) -> None:
+        ct = compile_in("real", "def f(x: real, n: nat):\n    show(x <= 2)\n"
+                                "    assert x <= n == 2, by(sorry, sorry)\n")
+        self.assertIn("x <= of_nat n", [str(g.claim) for g in ct.gaps])
 
 
     def test_unbracketed_disjunction_of_comparisons_gets_the_bracketed_form(self) -> None:
