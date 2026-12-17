@@ -112,6 +112,54 @@ class CheckEntryPointTest(unittest.TestCase):
                                "--theory", "nat"]), 0)
 
 
+
+def _prove(stmt: str, how: str, theory: str, args: str):
+    src = f"def f({args}):\n    show({stmt})\n    assert {stmt}, by({how})\n"
+    return compile_source(src, filename="t.py", theory_name=theory)
+
+
+class PowerTest(unittest.TestCase):
+    """Powers with a numeral exponent (``power(x, 2)``), which once defeated by(auto): the
+    normaliser of auto.solve reached ``x ^ 2 = x ^ 2`` but nothing closed an equation by
+    reflexivity, and the ring normalisers treated ``x ^ 2`` as an atom unrelated to x * x."""
+
+    REAL = ("power(x, 2) == x * x", "x * x == power(x, 2)", "power(x, 3) == x * x * x",
+            "power(x, 0) == 1", "power(x, 1) == x", "power(x + 1, 2) == x * x + 2 * x + 1",
+            "power(x - 1, 2) == x * x - 2 * x + 1", "power(x, 5) == power(x, 2) * power(x, 3)",
+            "power(x * y, 2) == power(x, 2) * power(y, 2)",
+            "power(power(x, 2), 2) == x * x * x * x", "power(x, 40) == power(x, 40)")
+    NAT = ("power(n, 2) == n * n", "power(n, 0) == 1", "power(n, 1) == n",
+           "power(n, 3) == n * n * n", "power(n + 1, 2) == n * n + 2 * n + 1",
+           "power(m * n, 2) == power(m, 2) * power(n, 2)",
+           "power(power(n, 2), 2) == n * n * n * n")
+
+    def test_real_powers(self) -> None:
+        for how in ("auto", "ring"):
+            for stmt in self.REAL:
+                ct = _prove(stmt, how, "real", "x: real, y: real")
+                self.assertEqual(ct.check().hyps, (), (how, stmt))
+
+    def test_nat_powers(self) -> None:
+        for theory in ("nat", "real"):
+            for how in ("auto", "ring"):
+                for stmt in self.NAT:
+                    ct = _prove(stmt, how, theory, "m: nat, n: nat")
+                    self.assertEqual(ct.check().hyps, (), (theory, how, stmt))
+
+    def test_false_power_identities_are_not_closed(self) -> None:
+        for theory, args, stmt in (("real", "x: real", "power(x, 2) == x"),
+                                   ("real", "x: real", "power(x, 2) == 2 * x"),
+                                   ("nat", "n: nat", "power(n, 2) == n"),
+                                   ("nat", "n: nat", "power(n + 1, 2) == n * n + 1")):
+            for how in ("auto", "ring"):
+                with self.assertRaises(PyProofError, msg=(how, stmt)):
+                    _prove(stmt, how, theory, args)
+
+    def test_auto_solve_closes_an_equation_its_normaliser_makes_reflexive(self) -> None:
+        ct = _prove("power(x, 2) == x * x", "auto", "real", "x: real")
+        self.assertEqual([s for _, s in ct.auto_steps], ["auto.solve"])
+
+
 class SizeReportTest(unittest.TestCase):
     def test_report_lists_source_stored_and_kernel_steps(self) -> None:
         import importlib
