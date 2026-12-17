@@ -18,6 +18,7 @@ from holpy.logic import context
 from holpy.pyproof import optimise, session
 from holpy.pyproof.compiler import _Compiler
 from holpy.pyproof.errors import CompiledTheorem, PyProofError, cause
+from holpy.pyproof.normal import normal_term, to_stored
 
 
 def _user_facing(fn: Callable[..., Any]) -> Callable[..., Any]:
@@ -216,7 +217,7 @@ def stored_place_or_why(fn: Callable[..., Any], base: str | None
     mine = Implies(*givens, goal)
     if stored is None:
         return None
-    if mine == stored:
+    if mine == normal_term(stored):  # `>=` in the stored statement is matched by `<=`
         return filename, item
     return statement_difference(mine, stored, filename)
 
@@ -224,7 +225,7 @@ def stored_place_or_why(fn: Callable[..., Any], base: str | None
 def statement_difference(mine: Term, stored: Term, filename: str) -> str:
     """Both statements, where they first differ, and a hint for differences that come
     from how pyproof writes a term."""
-    a, b = _first_difference(mine, stored)
+    a, b = _first_difference(mine, normal_term(stored))
     lines = [f"this proof states:  {mine}", f"{filename}.json stores:  {stored}"]
     if (a, b) != (mine, stored):
         diff = f"they first differ at: {a}  vs  {b}"
@@ -268,9 +269,6 @@ def _difference_hints(mine: Term, stored: Term) -> list[str]:
     only = _atoms(stored) - _atoms(mine)
     names = {n for n, T in only if not T}
     hints = []
-    if {"greater_eq", "greater"} & names:
-        hints.append("hint: the stored statement uses the constants `>=`/`>`; pyproof reads "
-                     "`a >= b` as `b <= a`, so write `greater_eq(a, b)` (`greater(a, b)`)")
     if "IF" in names:
         hints.append("hint: write the stored `if c then x else y` as `IF(c, x, y)`")
     if any(T for _, T in only):
@@ -290,6 +288,11 @@ def compile_in_place(fn: Callable[..., Any], place: tuple[str, Any], *,
     try:
         basic.load_theory(filename, limit=(item.ty, item.name))
         ct = compile_function(fn, keep_going=keep_going)
+        stored = next((e.th.prop for e in item.get_extension()
+                       if e.is_theorem() and e.name == fn.__name__), None)
+        if stored is not None and ct.prop != stored:  # back to the stored `>=` form
+            ct.pt = to_stored(ct.pt, stored)
+            ct.prop = ct.pt.prop
     finally:
         session.IN_PLACE.pop()
         theory.thy = saved

@@ -40,7 +40,11 @@ class ReproofInPlaceTest(unittest.TestCase):
         self.assertIn("this proof states:  ", err)
         self.assertIn("real.json stores:  ", err)
         self.assertIn("they first differ at: ", err)
-        self.assertIn("write `greater_eq(a, b)` (`greater(a, b)`)", err)
+
+    def test_stored_greater_is_matched_and_restored(self) -> None:
+        it = self.mod["real_ge_to_le"]
+        self.assertEqual(it.status, "proved")
+        self.assertEqual(it.result.prop.arg1.head.name, "greater")  # the stored form
 
     def test_unreadable_statement_says_why(self) -> None:
         err = self.mod["real_of_nat_minus"].error

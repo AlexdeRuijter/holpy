@@ -17,6 +17,7 @@ from holpy.kernel.term import Eq, Implies, Not, Or, SVar, Term, Var
 from holpy.kernel.thm import Thm
 from holpy.logic import logic, matcher
 from holpy.logic.conv import rewr_conv, top_conv, try_conv
+from holpy.pyproof.normal import normal_pt
 from holpy.pyproof.classes import closure_lemmas, find_method, mro, pattern
 from holpy.pyproof.discharge import DEPTH, _Discharge, _ground
 from holpy.pyproof.errors import Gap, PyProofError, PyProofWarning
@@ -662,7 +663,7 @@ class _Compiler(_Terms, _Discharge, _Rewriting, _Matching, _Bindings):
     def theorem_pt(self, name: str) -> ProofTerm:
         """A library theorem, or a cited theorem of this module (generalised over its
         parameters)."""
-        pt = self.local_lemmas.get(name) or ProofTerm.theorem(name)
+        pt = self.local_lemmas.get(name) or normal_pt(ProofTerm.theorem(name))
         if session.ACTIVE is not None and name in session.ACTIVE.extra.get("suc_equations", ()):
             # a recursive definition's equation is stored in the library's form
             # (`f (Suc m) = ...`); proofs write `m + 1`, so cite it in that form

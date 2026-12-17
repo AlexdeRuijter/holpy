@@ -765,6 +765,11 @@ class _Terms(_Sets, _Carriers, _Limits):
             if (isinstance(f, ast.Name) and f.id == "eventually" and f.id not in self.vars
                     and len(e.args) == 1 and isinstance(e.args[0], ast.GeneratorExp)):
                 return self.eventually(e), None
+            if (isinstance(f, ast.Name) and f.id in ("greater_eq", "greater")
+                    and f.id not in self.vars and len(e.args) == 2):  # normal form: b <= a
+                l, r = self.retype(*self.operand_list(list(e.args)))
+                rel = less_eq if f.id == "greater_eq" else less
+                return rel(l[1].get_type())(r[1], l[1]), None
             if isinstance(f, ast.Name) and f.id == "implies" and len(e.args) == 2:
                 return Implies(self.term(e.args[0]), self.term(e.args[1])), None
             if (isinstance(f, ast.Name) and f.id in ("all", "any") and len(e.args) == 1
