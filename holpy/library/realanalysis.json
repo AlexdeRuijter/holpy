@@ -8753,11 +8753,560 @@
                 "hint_rewrite"
             ],
             "name": "reallim_atreal",
+            "num_gaps": 0,
+            "proof": [
+                {
+                    "args": "classical, {A: tendsto_real f l (atreal a) ⟷ (∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x. 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e)))}",
+                    "id": "0",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ (tendsto_real f l (atreal a) ⟷ (∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x. 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e)))) ∨ ¬(tendsto_real f l (atreal a) ⟷ (∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x. 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e))))"
+                },
+                {
+                    "args": "tendsto_real f l (atreal a) ⟷ (∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x. 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e)))",
+                    "id": "1",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "tendsto_real f l (atreal a) ⟷ (∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x. 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e))) ⊢ tendsto_real f l (atreal a) ⟷ (∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x. 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e)))"
+                },
+                {
+                    "args": "tendsto_real f l (atreal a) ⟷ (∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x. 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e)))",
+                    "id": "2",
+                    "prevs": [
+                        "1"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ tendsto_real f l (atreal a) ⟷ (∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x. 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e))) ⟶ tendsto_real f l (atreal a) ⟷ (∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x. 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e)))"
+                },
+                {
+                    "args": "classical, {A: tendsto_real f l (atreal a)}",
+                    "id": "3",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ tendsto_real f l (atreal a) ∨ ¬(tendsto_real f l (atreal a))"
+                },
+                {
+                    "args": "¬(tendsto_real f l (atreal a) ⟷ (∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x. 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e))))",
+                    "id": "4",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "¬(tendsto_real f l (atreal a) ⟷ (∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x. 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e)))) ⊢ ¬(tendsto_real f l (atreal a) ⟷ (∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x. 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e))))"
+                },
+                {
+                    "args": "∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x. 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e))",
+                    "id": "5",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x. 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e)) ⊢ ∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x. 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e))"
+                },
+                {
+                    "args": "tendsto_real f l (atreal a)",
+                    "id": "6",
+                    "prevs": [
+                        "5"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x. 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e)) ⊢ tendsto_real f l (atreal a) ⟶ (∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x. 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e)))"
+                },
+                {
+                    "args": "tendsto_real f l (atreal a)",
+                    "id": "7",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "tendsto_real f l (atreal a) ⊢ tendsto_real f l (atreal a)"
+                },
+                {
+                    "args": "∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x. 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e))",
+                    "id": "8",
+                    "prevs": [
+                        "7"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "tendsto_real f l (atreal a) ⊢ (∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x. 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e))) ⟶ tendsto_real f l (atreal a)"
+                },
+                {
+                    "args": "iffI",
+                    "id": "9",
+                    "prevs": [
+                        "6",
+                        "8"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x. 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e)), tendsto_real f l (atreal a) ⊢ tendsto_real f l (atreal a) ⟷ (∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x. 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e)))"
+                },
+                {
+                    "args": "negE",
+                    "id": "10",
+                    "prevs": [
+                        "4",
+                        "9"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬(tendsto_real f l (atreal a) ⟷ (∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x. 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e)))), ∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x. 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e)), tendsto_real f l (atreal a) ⊢ false"
+                },
+                {
+                    "args": "∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x. 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e))",
+                    "id": "11",
+                    "prevs": [
+                        "10"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(tendsto_real f l (atreal a) ⟷ (∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x. 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e)))), tendsto_real f l (atreal a) ⊢ (∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x. 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e))) ⟶ false"
+                },
+                {
+                    "args": "negI",
+                    "id": "12",
+                    "prevs": [
+                        "11"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬(tendsto_real f l (atreal a) ⟷ (∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x. 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e)))), tendsto_real f l (atreal a) ⊢ ¬(∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x. 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e)))"
+                },
+                {
+                    "args": "eventually_atreal, {a: a, p: λx. abs (f x - l) < e}",
+                    "id": "13",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ eventually (λx. abs (f x - l) < e) (atreal a) ⟷ (∃d. 0 < d ∧ (∀x. 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e))"
+                },
+                {
+                    "args": "tendsto_real_def, {'a: real, f: f, l: l, net: atreal a}",
+                    "id": "14",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ tendsto_real f l (atreal a) ⟷ (∀e. 0 < e ⟶ eventually (λx. abs (f x - l) < e) (atreal a))"
+                },
+                {
+                    "args": "",
+                    "id": "15",
+                    "prevs": [
+                        "14",
+                        "7"
+                    ],
+                    "rule": "equal_elim",
+                    "th": "tendsto_real f l (atreal a) ⊢ ∀e. 0 < e ⟶ eventually (λx. abs (f x - l) < e) (atreal a)"
+                },
+                {
+                    "args": "(e::real)",
+                    "id": "16",
+                    "prevs": [
+                        "15"
+                    ],
+                    "rule": "forall_elim",
+                    "th": "tendsto_real f l (atreal a) ⊢ 0 < e ⟶ eventually (λx. abs (f x - l) < e) (atreal a)"
+                },
+                {
+                    "args": "(0::real) < e",
+                    "id": "17",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "(0::real) < e ⊢ (0::real) < e"
+                },
+                {
+                    "args": "",
+                    "id": "18",
+                    "prevs": [
+                        "16",
+                        "17"
+                    ],
+                    "rule": "implies_elim",
+                    "th": "tendsto_real f l (atreal a), (0::real) < e ⊢ eventually (λx. abs (f x - l) < e) (atreal a)"
+                },
+                {
+                    "args": "",
+                    "id": "19",
+                    "prevs": [
+                        "13",
+                        "18"
+                    ],
+                    "rule": "equal_elim",
+                    "th": "tendsto_real f l (atreal a), (0::real) < e ⊢ ∃d. 0 < d ∧ (∀x. 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e)"
+                },
+                {
+                    "args": "(0::real) < e",
+                    "id": "20",
+                    "prevs": [
+                        "19"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "tendsto_real f l (atreal a) ⊢ 0 < e ⟶ (∃d. 0 < d ∧ (∀x. 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e))"
+                },
+                {
+                    "args": "(e::real)",
+                    "id": "21",
+                    "prevs": [
+                        "20"
+                    ],
+                    "rule": "forall_intr",
+                    "th": "tendsto_real f l (atreal a) ⊢ ∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x. 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e))"
+                },
+                {
+                    "args": "negE",
+                    "id": "22",
+                    "prevs": [
+                        "12",
+                        "21"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬(tendsto_real f l (atreal a) ⟷ (∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x. 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e)))), tendsto_real f l (atreal a) ⊢ false"
+                },
+                {
+                    "args": "tendsto_real f l (atreal a)",
+                    "id": "23",
+                    "prevs": [
+                        "22"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(tendsto_real f l (atreal a) ⟷ (∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x. 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e)))) ⊢ tendsto_real f l (atreal a) ⟶ false"
+                },
+                {
+                    "args": "classical, {A: ∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x. 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e))}",
+                    "id": "24",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ (∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x. 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e))) ∨ ¬(∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x. 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e)))"
+                },
+                {
+                    "args": "¬(tendsto_real f l (atreal a))",
+                    "id": "25",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "¬(tendsto_real f l (atreal a)) ⊢ ¬(tendsto_real f l (atreal a))"
+                },
+                {
+                    "args": "",
+                    "id": "26",
+                    "prevs": [
+                        "14"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ (∀e. 0 < e ⟶ eventually (λx. abs (f x - l) < e) (atreal a)) ⟷ tendsto_real f l (atreal a)"
+                },
+                {
+                    "args": "",
+                    "id": "27",
+                    "prevs": [
+                        "13"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ (∃d. 0 < d ∧ (∀x. 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e)) ⟷ eventually (λx. abs (f x - l) < e) (atreal a)"
+                },
+                {
+                    "args": "(e::real)",
+                    "id": "28",
+                    "prevs": [
+                        "5"
+                    ],
+                    "rule": "forall_elim",
+                    "th": "∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x. 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e)) ⊢ 0 < e ⟶ (∃d. 0 < d ∧ (∀x. 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e))"
+                },
+                {
+                    "args": "",
+                    "id": "29",
+                    "prevs": [
+                        "28",
+                        "17"
+                    ],
+                    "rule": "implies_elim",
+                    "th": "∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x. 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e)), (0::real) < e ⊢ ∃d. 0 < d ∧ (∀x. 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e)"
+                },
+                {
+                    "args": "",
+                    "id": "30",
+                    "prevs": [
+                        "27",
+                        "29"
+                    ],
+                    "rule": "rewrite_fact_with_prev",
+                    "th": "∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x. 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e)), (0::real) < e ⊢ eventually (λx. abs (f x - l) < e) (atreal a)"
+                },
+                {
+                    "args": "(0::real) < e",
+                    "id": "31",
+                    "prevs": [
+                        "30"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x. 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e)) ⊢ 0 < e ⟶ eventually (λx. abs (f x - l) < e) (atreal a)"
+                },
+                {
+                    "args": "(e::real)",
+                    "id": "32",
+                    "prevs": [
+                        "31"
+                    ],
+                    "rule": "forall_intr",
+                    "th": "∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x. 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e)) ⊢ ∀e. 0 < e ⟶ eventually (λx. abs (f x - l) < e) (atreal a)"
+                },
+                {
+                    "args": "",
+                    "id": "33",
+                    "prevs": [
+                        "26",
+                        "32"
+                    ],
+                    "rule": "rewrite_fact_with_prev",
+                    "th": "∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x. 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e)) ⊢ tendsto_real f l (atreal a)"
+                },
+                {
+                    "args": "negE",
+                    "id": "34",
+                    "prevs": [
+                        "25",
+                        "33"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬(tendsto_real f l (atreal a)), ∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x. 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e)) ⊢ false"
+                },
+                {
+                    "args": "∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x. 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e))",
+                    "id": "35",
+                    "prevs": [
+                        "34"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(tendsto_real f l (atreal a)) ⊢ (∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x. 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e))) ⟶ false"
+                },
+                {
+                    "args": "negE",
+                    "id": "36",
+                    "prevs": [
+                        "25",
+                        "7"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬(tendsto_real f l (atreal a)), tendsto_real f l (atreal a) ⊢ false"
+                },
+                {
+                    "args": "tendsto_real f l (atreal a)",
+                    "id": "37",
+                    "prevs": [
+                        "36"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(tendsto_real f l (atreal a)) ⊢ tendsto_real f l (atreal a) ⟶ false"
+                },
+                {
+                    "args": "¬(∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x. 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e)))",
+                    "id": "38",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "¬(∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x. 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e))) ⊢ ¬(∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x. 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e)))"
+                },
+                {
+                    "args": "∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x. 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e))",
+                    "id": "39",
+                    "prevs": [
+                        "5"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ (∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x. 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e))) ⟶ (∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x. 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e)))"
+                },
+                {
+                    "args": "falseE, {A: ∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x. 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e))}",
+                    "id": "40",
+                    "prevs": [
+                        "36"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(tendsto_real f l (atreal a)), tendsto_real f l (atreal a) ⊢ ∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x. 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e))"
+                },
+                {
+                    "args": "tendsto_real f l (atreal a)",
+                    "id": "41",
+                    "prevs": [
+                        "40"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(tendsto_real f l (atreal a)) ⊢ tendsto_real f l (atreal a) ⟶ (∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x. 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e)))"
+                },
+                {
+                    "args": "negE",
+                    "id": "42",
+                    "prevs": [
+                        "38",
+                        "5"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬(∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x. 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e))), ∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x. 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e)) ⊢ false"
+                },
+                {
+                    "args": "falseE, {A: tendsto_real f l (atreal a)}",
+                    "id": "43",
+                    "prevs": [
+                        "42"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x. 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e))), ∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x. 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e)) ⊢ tendsto_real f l (atreal a)"
+                },
+                {
+                    "args": "∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x. 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e))",
+                    "id": "44",
+                    "prevs": [
+                        "43"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x. 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e))) ⊢ (∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x. 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e))) ⟶ tendsto_real f l (atreal a)"
+                },
+                {
+                    "args": "iffI",
+                    "id": "45",
+                    "prevs": [
+                        "41",
+                        "44"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬(tendsto_real f l (atreal a)), ¬(∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x. 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e))) ⊢ tendsto_real f l (atreal a) ⟷ (∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x. 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e)))"
+                },
+                {
+                    "args": "negE",
+                    "id": "46",
+                    "prevs": [
+                        "4",
+                        "45"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬(tendsto_real f l (atreal a) ⟷ (∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x. 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e)))), ¬(tendsto_real f l (atreal a)), ¬(∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x. 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e))) ⊢ false"
+                },
+                {
+                    "args": "falseE, {A: ∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x. 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e))}",
+                    "id": "47",
+                    "prevs": [
+                        "46"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(tendsto_real f l (atreal a) ⟷ (∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x. 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e)))), ¬(tendsto_real f l (atreal a)), ¬(∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x. 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e))) ⊢ ∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x. 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e))"
+                },
+                {
+                    "args": "¬(∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x. 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e)))",
+                    "id": "48",
+                    "prevs": [
+                        "47"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(tendsto_real f l (atreal a) ⟷ (∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x. 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e)))), ¬(tendsto_real f l (atreal a)) ⊢ ¬(∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x. 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e))) ⟶ (∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x. 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e)))"
+                },
+                {
+                    "args": "disjE, {A: ∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x. 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e)), B: ¬(∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x. 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e))), C: ∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x. 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e))}",
+                    "id": "49",
+                    "prevs": [
+                        "24",
+                        "39",
+                        "48"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(tendsto_real f l (atreal a) ⟷ (∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x. 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e)))), ¬(tendsto_real f l (atreal a)) ⊢ ∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x. 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e))"
+                },
+                {
+                    "args": "negE",
+                    "id": "50",
+                    "prevs": [
+                        "38",
+                        "49"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬(∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x. 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e))), ¬(tendsto_real f l (atreal a) ⟷ (∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x. 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e)))), ¬(tendsto_real f l (atreal a)) ⊢ false"
+                },
+                {
+                    "args": "¬(tendsto_real f l (atreal a))",
+                    "id": "51",
+                    "prevs": [
+                        "50"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x. 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e))), ¬(tendsto_real f l (atreal a) ⟷ (∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x. 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e)))) ⊢ ¬(tendsto_real f l (atreal a)) ⟶ false"
+                },
+                {
+                    "args": "disjE, {A: tendsto_real f l (atreal a), B: ¬(tendsto_real f l (atreal a)), C: false}",
+                    "id": "52",
+                    "prevs": [
+                        "3",
+                        "37",
+                        "51"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(tendsto_real f l (atreal a)), ¬(∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x. 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e))), ¬(tendsto_real f l (atreal a) ⟷ (∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x. 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e)))) ⊢ false"
+                },
+                {
+                    "args": "¬(∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x. 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e)))",
+                    "id": "53",
+                    "prevs": [
+                        "52"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(tendsto_real f l (atreal a)), ¬(tendsto_real f l (atreal a) ⟷ (∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x. 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e)))) ⊢ ¬(∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x. 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e))) ⟶ false"
+                },
+                {
+                    "args": "disjE, {A: ∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x. 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e)), B: ¬(∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x. 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e))), C: false}",
+                    "id": "54",
+                    "prevs": [
+                        "24",
+                        "35",
+                        "53"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(tendsto_real f l (atreal a)), ¬(tendsto_real f l (atreal a) ⟷ (∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x. 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e)))) ⊢ false"
+                },
+                {
+                    "args": "¬(tendsto_real f l (atreal a))",
+                    "id": "55",
+                    "prevs": [
+                        "54"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(tendsto_real f l (atreal a) ⟷ (∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x. 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e)))) ⊢ ¬(tendsto_real f l (atreal a)) ⟶ false"
+                },
+                {
+                    "args": "disjE, {A: tendsto_real f l (atreal a), B: ¬(tendsto_real f l (atreal a)), C: false}",
+                    "id": "56",
+                    "prevs": [
+                        "3",
+                        "23",
+                        "55"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(tendsto_real f l (atreal a) ⟷ (∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x. 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e)))) ⊢ false"
+                },
+                {
+                    "args": "falseE, {A: tendsto_real f l (atreal a) ⟷ (∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x. 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e)))}",
+                    "id": "57",
+                    "prevs": [
+                        "56"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(tendsto_real f l (atreal a) ⟷ (∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x. 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e)))) ⊢ tendsto_real f l (atreal a) ⟷ (∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x. 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e)))"
+                },
+                {
+                    "args": "¬(tendsto_real f l (atreal a) ⟷ (∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x. 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e))))",
+                    "id": "58",
+                    "prevs": [
+                        "57"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ ¬(tendsto_real f l (atreal a) ⟷ (∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x. 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e)))) ⟶ tendsto_real f l (atreal a) ⟷ (∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x. 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e)))"
+                },
+                {
+                    "args": "disjE, {A: tendsto_real f l (atreal a) ⟷ (∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x. 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e))), B: ¬(tendsto_real f l (atreal a) ⟷ (∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x. 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e)))), C: tendsto_real f l (atreal a) ⟷ (∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x. 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e)))}",
+                    "id": "59",
+                    "prevs": [
+                        "0",
+                        "2",
+                        "58"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ tendsto_real f l (atreal a) ⟷ (∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x. 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e)))"
+                }
+            ],
             "prop": [
                 "tendsto_real f l (atreal a) ⟷ ",
                 "(∀e. 0 < e ",
                 "   ⟶ (∃d. 0 < d ∧ (∀x. 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e)))"
             ],
+            "source": {
+                "function": "reallim_atreal",
+                "line": 11,
+                "module": "scripts.library_pyproofs.realanalysis"
+            },
             "ty": "thm",
             "vars": {
                 "a": "real",
@@ -8973,11 +9522,1526 @@
                 "hint_backward1"
             ],
             "name": "reallim_within_real_open",
+            "num_gaps": 0,
+            "proof": [
+                {
+                    "args": "real_open_def, {s: s}",
+                    "id": "0",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ real_open s ⟷ (∀x. x ∈ s ⟶ (∃r. 0 < r ∧ (∀x1. abs (x1 - x) < r ⟶ x1 ∈ s)))"
+                },
+                {
+                    "args": "real_open s",
+                    "id": "1",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "real_open s ⊢ real_open s"
+                },
+                {
+                    "args": "",
+                    "id": "2",
+                    "prevs": [
+                        "0",
+                        "1"
+                    ],
+                    "rule": "equal_elim",
+                    "th": "real_open s ⊢ ∀x. x ∈ s ⟶ (∃r. 0 < r ∧ (∀x1. abs (x1 - x) < r ⟶ x1 ∈ s))"
+                },
+                {
+                    "args": "a",
+                    "id": "3",
+                    "prevs": [
+                        "2"
+                    ],
+                    "rule": "forall_elim",
+                    "th": "real_open s ⊢ a ∈ s ⟶ (∃r. 0 < r ∧ (∀x1. abs (x1 - a) < r ⟶ x1 ∈ s))"
+                },
+                {
+                    "args": "a ∈ s",
+                    "id": "4",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "a ∈ s ⊢ a ∈ s"
+                },
+                {
+                    "args": "",
+                    "id": "5",
+                    "prevs": [
+                        "3",
+                        "4"
+                    ],
+                    "rule": "implies_elim",
+                    "th": "real_open s, a ∈ s ⊢ ∃r. 0 < r ∧ (∀x1. abs (x1 - a) < r ⟶ x1 ∈ s)"
+                },
+                {
+                    "args": "classical, {A: tendsto_real f l (within (atreal a) s) ⟷ tendsto_real f l (atreal a)}",
+                    "id": "6",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ (tendsto_real f l (within (atreal a) s) ⟷ tendsto_real f l (atreal a)) ∨ ¬(tendsto_real f l (within (atreal a) s) ⟷ tendsto_real f l (atreal a))"
+                },
+                {
+                    "args": "tendsto_real f l (within (atreal a) s) ⟷ tendsto_real f l (atreal a)",
+                    "id": "7",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "tendsto_real f l (within (atreal a) s) ⟷ tendsto_real f l (atreal a) ⊢ tendsto_real f l (within (atreal a) s) ⟷ tendsto_real f l (atreal a)"
+                },
+                {
+                    "args": "tendsto_real f l (within (atreal a) s) ⟷ tendsto_real f l (atreal a)",
+                    "id": "8",
+                    "prevs": [
+                        "7"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ tendsto_real f l (within (atreal a) s) ⟷ tendsto_real f l (atreal a) ⟶ tendsto_real f l (within (atreal a) s) ⟷ tendsto_real f l (atreal a)"
+                },
+                {
+                    "args": "classical, {A: tendsto_real f l (within (atreal a) s)}",
+                    "id": "9",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ tendsto_real f l (within (atreal a) s) ∨ ¬(tendsto_real f l (within (atreal a) s))"
+                },
+                {
+                    "args": "¬(tendsto_real f l (within (atreal a) s) ⟷ tendsto_real f l (atreal a))",
+                    "id": "10",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "¬(tendsto_real f l (within (atreal a) s) ⟷ tendsto_real f l (atreal a)) ⊢ ¬(tendsto_real f l (within (atreal a) s) ⟷ tendsto_real f l (atreal a))"
+                },
+                {
+                    "args": "tendsto_real f l (atreal a)",
+                    "id": "11",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "tendsto_real f l (atreal a) ⊢ tendsto_real f l (atreal a)"
+                },
+                {
+                    "args": "tendsto_real f l (within (atreal a) s)",
+                    "id": "12",
+                    "prevs": [
+                        "11"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "tendsto_real f l (atreal a) ⊢ tendsto_real f l (within (atreal a) s) ⟶ tendsto_real f l (atreal a)"
+                },
+                {
+                    "args": "tendsto_real f l (within (atreal a) s)",
+                    "id": "13",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "tendsto_real f l (within (atreal a) s) ⊢ tendsto_real f l (within (atreal a) s)"
+                },
+                {
+                    "args": "tendsto_real f l (atreal a)",
+                    "id": "14",
+                    "prevs": [
+                        "13"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "tendsto_real f l (within (atreal a) s) ⊢ tendsto_real f l (atreal a) ⟶ tendsto_real f l (within (atreal a) s)"
+                },
+                {
+                    "args": "iffI",
+                    "id": "15",
+                    "prevs": [
+                        "12",
+                        "14"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "tendsto_real f l (atreal a), tendsto_real f l (within (atreal a) s) ⊢ tendsto_real f l (within (atreal a) s) ⟷ tendsto_real f l (atreal a)"
+                },
+                {
+                    "args": "negE",
+                    "id": "16",
+                    "prevs": [
+                        "10",
+                        "15"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬(tendsto_real f l (within (atreal a) s) ⟷ tendsto_real f l (atreal a)), tendsto_real f l (atreal a), tendsto_real f l (within (atreal a) s) ⊢ false"
+                },
+                {
+                    "args": "tendsto_real f l (atreal a)",
+                    "id": "17",
+                    "prevs": [
+                        "16"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(tendsto_real f l (within (atreal a) s) ⟷ tendsto_real f l (atreal a)), tendsto_real f l (within (atreal a) s) ⊢ tendsto_real f l (atreal a) ⟶ false"
+                },
+                {
+                    "args": "negI",
+                    "id": "18",
+                    "prevs": [
+                        "17"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬(tendsto_real f l (within (atreal a) s) ⟷ tendsto_real f l (atreal a)), tendsto_real f l (within (atreal a) s) ⊢ ¬(tendsto_real f l (atreal a))"
+                },
+                {
+                    "args": "reallim_atreal, {a: a, f: f, l: l}",
+                    "id": "19",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ tendsto_real f l (atreal a) ⟷ (∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x. 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e)))"
+                },
+                {
+                    "args": "",
+                    "id": "20",
+                    "prevs": [
+                        "19"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ (∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x. 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e))) ⟷ tendsto_real f l (atreal a)"
+                },
+                {
+                    "args": "reallim_withinreal, {a: a, f: f, l: l, s: s}",
+                    "id": "21",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ tendsto_real f l (within (atreal a) s) ⟷ (∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x. x ∈ s ⟶ 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e)))"
+                },
+                {
+                    "args": "",
+                    "id": "22",
+                    "prevs": [
+                        "21",
+                        "13"
+                    ],
+                    "rule": "equal_elim",
+                    "th": "tendsto_real f l (within (atreal a) s) ⊢ ∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x. x ∈ s ⟶ 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e))"
+                },
+                {
+                    "args": "(e::real)",
+                    "id": "23",
+                    "prevs": [
+                        "22"
+                    ],
+                    "rule": "forall_elim",
+                    "th": "tendsto_real f l (within (atreal a) s) ⊢ 0 < e ⟶ (∃d. 0 < d ∧ (∀x. x ∈ s ⟶ 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e))"
+                },
+                {
+                    "args": "(0::real) < e",
+                    "id": "24",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "(0::real) < e ⊢ (0::real) < e"
+                },
+                {
+                    "args": "",
+                    "id": "25",
+                    "prevs": [
+                        "23",
+                        "24"
+                    ],
+                    "rule": "implies_elim",
+                    "th": "tendsto_real f l (within (atreal a) s), (0::real) < e ⊢ ∃d. 0 < d ∧ (∀x. x ∈ s ⟶ 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e)"
+                },
+                {
+                    "args": "0 < r ∧ (∀x1. abs (x1 - a) < r ⟶ x1 ∈ s)",
+                    "id": "26",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "0 < r ∧ (∀x1. abs (x1 - a) < r ⟶ x1 ∈ s) ⊢ 0 < r ∧ (∀x1. abs (x1 - a) < r ⟶ x1 ∈ s)"
+                },
+                {
+                    "args": "conjD1",
+                    "id": "27",
+                    "prevs": [
+                        "26"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "0 < r ∧ (∀x1. abs (x1 - a) < r ⟶ x1 ∈ s) ⊢ (0::real) < r"
+                },
+                {
+                    "args": "0 < d ∧ (∀x. x ∈ s ⟶ 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e)",
+                    "id": "28",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "0 < d ∧ (∀x. x ∈ s ⟶ 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e) ⊢ 0 < d ∧ (∀x. x ∈ s ⟶ 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e)"
+                },
+                {
+                    "args": "conjD1",
+                    "id": "29",
+                    "prevs": [
+                        "28"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "0 < d ∧ (∀x. x ∈ s ⟶ 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e) ⊢ (0::real) < d"
+                },
+                {
+                    "args": "(d::real) ≤ r",
+                    "id": "30",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "(d::real) ≤ r ⊢ (d::real) ≤ r"
+                },
+                {
+                    "args": "min_def",
+                    "id": "31",
+                    "prevs": [],
+                    "rule": "theorem",
+                    "th": ""
+                },
+                {
+                    "args": "{a: real}",
+                    "id": "32",
+                    "prevs": [
+                        "31"
+                    ],
+                    "rule": "subst_type",
+                    "th": ""
+                },
+                {
+                    "args": "{'a: real, m: (d::real), n: (r::real)}",
+                    "id": "33",
+                    "prevs": [
+                        "32"
+                    ],
+                    "rule": "substitution",
+                    "th": "⊢ min (d::real) r = (if d ≤ r then d else r)"
+                },
+                {
+                    "args": "if_P, {'a: real, P: (d::real) ≤ r, x: (d::real), y: (r::real)}",
+                    "id": "34",
+                    "prevs": [
+                        "30"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "(d::real) ≤ r ⊢ (if (d::real) ≤ r then d else r) = d"
+                },
+                {
+                    "args": "",
+                    "id": "35",
+                    "prevs": [
+                        "33",
+                        "34"
+                    ],
+                    "rule": "transitive",
+                    "th": "(d::real) ≤ r ⊢ min (d::real) r = d"
+                },
+                {
+                    "args": "(0::real) < min d r",
+                    "id": "36",
+                    "prevs": [
+                        "27",
+                        "27",
+                        "24",
+                        "29",
+                        "29",
+                        "30",
+                        "35"
+                    ],
+                    "rule": "real_linarith",
+                    "th": "0 < r ∧ (∀x1. abs (x1 - a) < r ⟶ x1 ∈ s), (0::real) < e, 0 < d ∧ (∀x. x ∈ s ⟶ 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e), (d::real) ≤ r ⊢ (0::real) < min d r"
+                },
+                {
+                    "args": "(d::real) ≤ r",
+                    "id": "37",
+                    "prevs": [
+                        "36"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "0 < r ∧ (∀x1. abs (x1 - a) < r ⟶ x1 ∈ s), (0::real) < e, 0 < d ∧ (∀x. x ∈ s ⟶ 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e) ⊢ (d::real) ≤ r ⟶ 0 < min d r"
+                },
+                {
+                    "args": "¬((d::real) ≤ r)",
+                    "id": "38",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "¬((d::real) ≤ r) ⊢ ¬((d::real) ≤ r)"
+                },
+                {
+                    "args": "if_not_P, {'a: real, P: (d::real) ≤ r, x: (d::real), y: (r::real)}",
+                    "id": "39",
+                    "prevs": [
+                        "38"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬((d::real) ≤ r) ⊢ (if (d::real) ≤ r then d else r) = r"
+                },
+                {
+                    "args": "",
+                    "id": "40",
+                    "prevs": [
+                        "33",
+                        "39"
+                    ],
+                    "rule": "transitive",
+                    "th": "¬((d::real) ≤ r) ⊢ min (d::real) r = r"
+                },
+                {
+                    "args": "(0::real) < min d r",
+                    "id": "41",
+                    "prevs": [
+                        "27",
+                        "27",
+                        "24",
+                        "29",
+                        "29",
+                        "38",
+                        "40"
+                    ],
+                    "rule": "real_linarith",
+                    "th": "0 < r ∧ (∀x1. abs (x1 - a) < r ⟶ x1 ∈ s), (0::real) < e, 0 < d ∧ (∀x. x ∈ s ⟶ 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e), ¬((d::real) ≤ r) ⊢ (0::real) < min d r"
+                },
+                {
+                    "args": "¬((d::real) ≤ r)",
+                    "id": "42",
+                    "prevs": [
+                        "41"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "0 < r ∧ (∀x1. abs (x1 - a) < r ⟶ x1 ∈ s), (0::real) < e, 0 < d ∧ (∀x. x ∈ s ⟶ 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e) ⊢ ¬((d::real) ≤ r) ⟶ 0 < min d r"
+                },
+                {
+                    "args": "classical_cases, {A: (d::real) ≤ r, C: (0::real) < min d r}",
+                    "id": "43",
+                    "prevs": [
+                        "37",
+                        "42"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "0 < r ∧ (∀x1. abs (x1 - a) < r ⟶ x1 ∈ s), (0::real) < e, 0 < d ∧ (∀x. x ∈ s ⟶ 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e) ⊢ (0::real) < min d r"
+                },
+                {
+                    "args": "conjD2",
+                    "id": "44",
+                    "prevs": [
+                        "28"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "0 < d ∧ (∀x. x ∈ s ⟶ 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e) ⊢ ∀x. x ∈ s ⟶ 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e"
+                },
+                {
+                    "args": "(x::real)",
+                    "id": "45",
+                    "prevs": [
+                        "44"
+                    ],
+                    "rule": "forall_elim",
+                    "th": "0 < d ∧ (∀x. x ∈ s ⟶ 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e) ⊢ x ∈ s ⟶ 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e"
+                },
+                {
+                    "args": "conjD2",
+                    "id": "46",
+                    "prevs": [
+                        "26"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "0 < r ∧ (∀x1. abs (x1 - a) < r ⟶ x1 ∈ s) ⊢ ∀x1. abs (x1 - a) < r ⟶ x1 ∈ s"
+                },
+                {
+                    "args": "(x::real)",
+                    "id": "47",
+                    "prevs": [
+                        "46"
+                    ],
+                    "rule": "forall_elim",
+                    "th": "0 < r ∧ (∀x1. abs (x1 - a) < r ⟶ x1 ∈ s) ⊢ abs (x - a) < r ⟶ x ∈ s"
+                },
+                {
+                    "args": "0 < abs (x - a)",
+                    "id": "48",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "0 < abs (x - a) ⊢ 0 < abs (x - a)"
+                },
+                {
+                    "args": "abs (x - a) < min d r",
+                    "id": "49",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "abs (x - a) < min d r ⊢ abs (x - a) < min d r"
+                },
+                {
+                    "args": "0 ≤ x - a",
+                    "id": "50",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "0 ≤ x - a ⊢ 0 ≤ x - a"
+                },
+                {
+                    "args": "abs_def",
+                    "id": "51",
+                    "prevs": [],
+                    "rule": "theorem",
+                    "th": ""
+                },
+                {
+                    "args": "{a: real}",
+                    "id": "52",
+                    "prevs": [
+                        "51"
+                    ],
+                    "rule": "subst_type",
+                    "th": ""
+                },
+                {
+                    "args": "{'a: real, n: x - a}",
+                    "id": "53",
+                    "prevs": [
+                        "52"
+                    ],
+                    "rule": "substitution",
+                    "th": "⊢ abs (x - a) = (if 0 ≤ x - a then x - a else -(x - a))"
+                },
+                {
+                    "args": "if_P, {'a: real, P: 0 ≤ x - a, x: x - a, y: -(x - a)}",
+                    "id": "54",
+                    "prevs": [
+                        "50"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "0 ≤ x - a ⊢ (if 0 ≤ x - a then x - a else -(x - a)) = x - a"
+                },
+                {
+                    "args": "",
+                    "id": "55",
+                    "prevs": [
+                        "53",
+                        "54"
+                    ],
+                    "rule": "transitive",
+                    "th": "0 ≤ x - a ⊢ abs (x - a) = x - a"
+                },
+                {
+                    "args": "abs (x - a) < r",
+                    "id": "56",
+                    "prevs": [
+                        "27",
+                        "24",
+                        "29",
+                        "43",
+                        "48",
+                        "49",
+                        "48",
+                        "49",
+                        "50",
+                        "55",
+                        "30",
+                        "35"
+                    ],
+                    "rule": "real_linarith",
+                    "th": "0 < r ∧ (∀x1. abs (x1 - a) < r ⟶ x1 ∈ s), (0::real) < e, 0 < d ∧ (∀x. x ∈ s ⟶ 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e), 0 < abs (x - a), abs (x - a) < min d r, 0 ≤ x - a, (d::real) ≤ r ⊢ abs (x - a) < r"
+                },
+                {
+                    "args": "(d::real) ≤ r",
+                    "id": "57",
+                    "prevs": [
+                        "56"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "0 < r ∧ (∀x1. abs (x1 - a) < r ⟶ x1 ∈ s), (0::real) < e, 0 < d ∧ (∀x. x ∈ s ⟶ 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e), 0 < abs (x - a), abs (x - a) < min d r, 0 ≤ x - a ⊢ d ≤ r ⟶ abs (x - a) < r"
+                },
+                {
+                    "args": "abs (x - a) < r",
+                    "id": "58",
+                    "prevs": [
+                        "27",
+                        "24",
+                        "29",
+                        "43",
+                        "48",
+                        "49",
+                        "48",
+                        "49",
+                        "50",
+                        "55",
+                        "38",
+                        "40"
+                    ],
+                    "rule": "real_linarith",
+                    "th": "0 < r ∧ (∀x1. abs (x1 - a) < r ⟶ x1 ∈ s), (0::real) < e, 0 < d ∧ (∀x. x ∈ s ⟶ 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e), 0 < abs (x - a), abs (x - a) < min d r, 0 ≤ x - a, ¬((d::real) ≤ r) ⊢ abs (x - a) < r"
+                },
+                {
+                    "args": "¬((d::real) ≤ r)",
+                    "id": "59",
+                    "prevs": [
+                        "58"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "0 < r ∧ (∀x1. abs (x1 - a) < r ⟶ x1 ∈ s), (0::real) < e, 0 < d ∧ (∀x. x ∈ s ⟶ 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e), 0 < abs (x - a), abs (x - a) < min d r, 0 ≤ x - a ⊢ ¬(d ≤ r) ⟶ abs (x - a) < r"
+                },
+                {
+                    "args": "classical_cases, {A: (d::real) ≤ r, C: abs (x - a) < r}",
+                    "id": "60",
+                    "prevs": [
+                        "57",
+                        "59"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "0 < r ∧ (∀x1. abs (x1 - a) < r ⟶ x1 ∈ s), (0::real) < e, 0 < d ∧ (∀x. x ∈ s ⟶ 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e), 0 < abs (x - a), abs (x - a) < min d r, 0 ≤ x - a ⊢ abs (x - a) < r"
+                },
+                {
+                    "args": "0 ≤ x - a",
+                    "id": "61",
+                    "prevs": [
+                        "60"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "0 < r ∧ (∀x1. abs (x1 - a) < r ⟶ x1 ∈ s), (0::real) < e, 0 < d ∧ (∀x. x ∈ s ⟶ 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e), 0 < abs (x - a), abs (x - a) < min d r ⊢ 0 ≤ x - a ⟶ abs (x - a) < r"
+                },
+                {
+                    "args": "¬(0 ≤ x - a)",
+                    "id": "62",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "¬(0 ≤ x - a) ⊢ ¬(0 ≤ x - a)"
+                },
+                {
+                    "args": "if_not_P, {'a: real, P: 0 ≤ x - a, x: x - a, y: -(x - a)}",
+                    "id": "63",
+                    "prevs": [
+                        "62"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(0 ≤ x - a) ⊢ (if 0 ≤ x - a then x - a else -(x - a)) = -(x - a)"
+                },
+                {
+                    "args": "",
+                    "id": "64",
+                    "prevs": [
+                        "53",
+                        "63"
+                    ],
+                    "rule": "transitive",
+                    "th": "¬(0 ≤ x - a) ⊢ abs (x - a) = -(x - a)"
+                },
+                {
+                    "args": "abs (x - a) < r",
+                    "id": "65",
+                    "prevs": [
+                        "27",
+                        "24",
+                        "29",
+                        "43",
+                        "48",
+                        "49",
+                        "48",
+                        "49",
+                        "62",
+                        "64",
+                        "30",
+                        "35"
+                    ],
+                    "rule": "real_linarith",
+                    "th": "0 < r ∧ (∀x1. abs (x1 - a) < r ⟶ x1 ∈ s), (0::real) < e, 0 < d ∧ (∀x. x ∈ s ⟶ 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e), 0 < abs (x - a), abs (x - a) < min d r, ¬(0 ≤ x - a), (d::real) ≤ r ⊢ abs (x - a) < r"
+                },
+                {
+                    "args": "(d::real) ≤ r",
+                    "id": "66",
+                    "prevs": [
+                        "65"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "0 < r ∧ (∀x1. abs (x1 - a) < r ⟶ x1 ∈ s), (0::real) < e, 0 < d ∧ (∀x. x ∈ s ⟶ 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e), 0 < abs (x - a), abs (x - a) < min d r, ¬(0 ≤ x - a) ⊢ d ≤ r ⟶ abs (x - a) < r"
+                },
+                {
+                    "args": "abs (x - a) < r",
+                    "id": "67",
+                    "prevs": [
+                        "27",
+                        "24",
+                        "29",
+                        "43",
+                        "48",
+                        "49",
+                        "48",
+                        "49",
+                        "62",
+                        "64",
+                        "38",
+                        "40"
+                    ],
+                    "rule": "real_linarith",
+                    "th": "0 < r ∧ (∀x1. abs (x1 - a) < r ⟶ x1 ∈ s), (0::real) < e, 0 < d ∧ (∀x. x ∈ s ⟶ 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e), 0 < abs (x - a), abs (x - a) < min d r, ¬(0 ≤ x - a), ¬((d::real) ≤ r) ⊢ abs (x - a) < r"
+                },
+                {
+                    "args": "¬((d::real) ≤ r)",
+                    "id": "68",
+                    "prevs": [
+                        "67"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "0 < r ∧ (∀x1. abs (x1 - a) < r ⟶ x1 ∈ s), (0::real) < e, 0 < d ∧ (∀x. x ∈ s ⟶ 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e), 0 < abs (x - a), abs (x - a) < min d r, ¬(0 ≤ x - a) ⊢ ¬(d ≤ r) ⟶ abs (x - a) < r"
+                },
+                {
+                    "args": "classical_cases, {A: (d::real) ≤ r, C: abs (x - a) < r}",
+                    "id": "69",
+                    "prevs": [
+                        "66",
+                        "68"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "0 < r ∧ (∀x1. abs (x1 - a) < r ⟶ x1 ∈ s), (0::real) < e, 0 < d ∧ (∀x. x ∈ s ⟶ 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e), 0 < abs (x - a), abs (x - a) < min d r, ¬(0 ≤ x - a) ⊢ abs (x - a) < r"
+                },
+                {
+                    "args": "¬(0 ≤ x - a)",
+                    "id": "70",
+                    "prevs": [
+                        "69"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "0 < r ∧ (∀x1. abs (x1 - a) < r ⟶ x1 ∈ s), (0::real) < e, 0 < d ∧ (∀x. x ∈ s ⟶ 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e), 0 < abs (x - a), abs (x - a) < min d r ⊢ ¬(0 ≤ x - a) ⟶ abs (x - a) < r"
+                },
+                {
+                    "args": "classical_cases, {A: 0 ≤ x - a, C: abs (x - a) < r}",
+                    "id": "71",
+                    "prevs": [
+                        "61",
+                        "70"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "0 < r ∧ (∀x1. abs (x1 - a) < r ⟶ x1 ∈ s), (0::real) < e, 0 < d ∧ (∀x. x ∈ s ⟶ 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e), 0 < abs (x - a), abs (x - a) < min d r ⊢ abs (x - a) < r"
+                },
+                {
+                    "args": "",
+                    "id": "72",
+                    "prevs": [
+                        "47",
+                        "71"
+                    ],
+                    "rule": "implies_elim",
+                    "th": "0 < r ∧ (∀x1. abs (x1 - a) < r ⟶ x1 ∈ s), (0::real) < e, 0 < d ∧ (∀x. x ∈ s ⟶ 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e), 0 < abs (x - a), abs (x - a) < min d r ⊢ x ∈ s"
+                },
+                {
+                    "args": "",
+                    "id": "73",
+                    "prevs": [
+                        "45",
+                        "72"
+                    ],
+                    "rule": "implies_elim",
+                    "th": "0 < d ∧ (∀x. x ∈ s ⟶ 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e), 0 < r ∧ (∀x1. abs (x1 - a) < r ⟶ x1 ∈ s), (0::real) < e, 0 < abs (x - a), abs (x - a) < min d r ⊢ 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e"
+                },
+                {
+                    "args": "",
+                    "id": "74",
+                    "prevs": [
+                        "73",
+                        "48"
+                    ],
+                    "rule": "implies_elim",
+                    "th": "0 < d ∧ (∀x. x ∈ s ⟶ 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e), 0 < r ∧ (∀x1. abs (x1 - a) < r ⟶ x1 ∈ s), (0::real) < e, 0 < abs (x - a), abs (x - a) < min d r ⊢ abs (x - a) < d ⟶ abs (f x - l) < e"
+                },
+                {
+                    "args": "abs (x - a) < d",
+                    "id": "75",
+                    "prevs": [
+                        "27",
+                        "24",
+                        "29",
+                        "43",
+                        "48",
+                        "49",
+                        "27",
+                        "24",
+                        "29",
+                        "43",
+                        "48",
+                        "49",
+                        "50",
+                        "55",
+                        "30",
+                        "35"
+                    ],
+                    "rule": "real_linarith",
+                    "th": "0 < r ∧ (∀x1. abs (x1 - a) < r ⟶ x1 ∈ s), (0::real) < e, 0 < d ∧ (∀x. x ∈ s ⟶ 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e), 0 < abs (x - a), abs (x - a) < min d r, 0 ≤ x - a, (d::real) ≤ r ⊢ abs (x - a) < d"
+                },
+                {
+                    "args": "(d::real) ≤ r",
+                    "id": "76",
+                    "prevs": [
+                        "75"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "0 < r ∧ (∀x1. abs (x1 - a) < r ⟶ x1 ∈ s), (0::real) < e, 0 < d ∧ (∀x. x ∈ s ⟶ 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e), 0 < abs (x - a), abs (x - a) < min d r, 0 ≤ x - a ⊢ d ≤ r ⟶ abs (x - a) < d"
+                },
+                {
+                    "args": "abs (x - a) < d",
+                    "id": "77",
+                    "prevs": [
+                        "27",
+                        "24",
+                        "29",
+                        "43",
+                        "48",
+                        "49",
+                        "27",
+                        "24",
+                        "29",
+                        "43",
+                        "48",
+                        "49",
+                        "50",
+                        "55",
+                        "38",
+                        "40"
+                    ],
+                    "rule": "real_linarith",
+                    "th": "0 < r ∧ (∀x1. abs (x1 - a) < r ⟶ x1 ∈ s), (0::real) < e, 0 < d ∧ (∀x. x ∈ s ⟶ 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e), 0 < abs (x - a), abs (x - a) < min d r, 0 ≤ x - a, ¬((d::real) ≤ r) ⊢ abs (x - a) < d"
+                },
+                {
+                    "args": "¬((d::real) ≤ r)",
+                    "id": "78",
+                    "prevs": [
+                        "77"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "0 < r ∧ (∀x1. abs (x1 - a) < r ⟶ x1 ∈ s), (0::real) < e, 0 < d ∧ (∀x. x ∈ s ⟶ 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e), 0 < abs (x - a), abs (x - a) < min d r, 0 ≤ x - a ⊢ ¬(d ≤ r) ⟶ abs (x - a) < d"
+                },
+                {
+                    "args": "classical_cases, {A: (d::real) ≤ r, C: abs (x - a) < d}",
+                    "id": "79",
+                    "prevs": [
+                        "76",
+                        "78"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "0 < r ∧ (∀x1. abs (x1 - a) < r ⟶ x1 ∈ s), (0::real) < e, 0 < d ∧ (∀x. x ∈ s ⟶ 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e), 0 < abs (x - a), abs (x - a) < min d r, 0 ≤ x - a ⊢ abs (x - a) < d"
+                },
+                {
+                    "args": "0 ≤ x - a",
+                    "id": "80",
+                    "prevs": [
+                        "79"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "0 < r ∧ (∀x1. abs (x1 - a) < r ⟶ x1 ∈ s), (0::real) < e, 0 < d ∧ (∀x. x ∈ s ⟶ 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e), 0 < abs (x - a), abs (x - a) < min d r ⊢ 0 ≤ x - a ⟶ abs (x - a) < d"
+                },
+                {
+                    "args": "abs (x - a) < d",
+                    "id": "81",
+                    "prevs": [
+                        "27",
+                        "24",
+                        "29",
+                        "43",
+                        "48",
+                        "49",
+                        "27",
+                        "24",
+                        "29",
+                        "43",
+                        "48",
+                        "49",
+                        "62",
+                        "64",
+                        "30",
+                        "35"
+                    ],
+                    "rule": "real_linarith",
+                    "th": "0 < r ∧ (∀x1. abs (x1 - a) < r ⟶ x1 ∈ s), (0::real) < e, 0 < d ∧ (∀x. x ∈ s ⟶ 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e), 0 < abs (x - a), abs (x - a) < min d r, ¬(0 ≤ x - a), (d::real) ≤ r ⊢ abs (x - a) < d"
+                },
+                {
+                    "args": "(d::real) ≤ r",
+                    "id": "82",
+                    "prevs": [
+                        "81"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "0 < r ∧ (∀x1. abs (x1 - a) < r ⟶ x1 ∈ s), (0::real) < e, 0 < d ∧ (∀x. x ∈ s ⟶ 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e), 0 < abs (x - a), abs (x - a) < min d r, ¬(0 ≤ x - a) ⊢ d ≤ r ⟶ abs (x - a) < d"
+                },
+                {
+                    "args": "abs (x - a) < d",
+                    "id": "83",
+                    "prevs": [
+                        "27",
+                        "24",
+                        "29",
+                        "43",
+                        "48",
+                        "49",
+                        "27",
+                        "24",
+                        "29",
+                        "43",
+                        "48",
+                        "49",
+                        "62",
+                        "64",
+                        "38",
+                        "40"
+                    ],
+                    "rule": "real_linarith",
+                    "th": "0 < r ∧ (∀x1. abs (x1 - a) < r ⟶ x1 ∈ s), (0::real) < e, 0 < d ∧ (∀x. x ∈ s ⟶ 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e), 0 < abs (x - a), abs (x - a) < min d r, ¬(0 ≤ x - a), ¬((d::real) ≤ r) ⊢ abs (x - a) < d"
+                },
+                {
+                    "args": "¬((d::real) ≤ r)",
+                    "id": "84",
+                    "prevs": [
+                        "83"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "0 < r ∧ (∀x1. abs (x1 - a) < r ⟶ x1 ∈ s), (0::real) < e, 0 < d ∧ (∀x. x ∈ s ⟶ 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e), 0 < abs (x - a), abs (x - a) < min d r, ¬(0 ≤ x - a) ⊢ ¬(d ≤ r) ⟶ abs (x - a) < d"
+                },
+                {
+                    "args": "classical_cases, {A: (d::real) ≤ r, C: abs (x - a) < d}",
+                    "id": "85",
+                    "prevs": [
+                        "82",
+                        "84"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "0 < r ∧ (∀x1. abs (x1 - a) < r ⟶ x1 ∈ s), (0::real) < e, 0 < d ∧ (∀x. x ∈ s ⟶ 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e), 0 < abs (x - a), abs (x - a) < min d r, ¬(0 ≤ x - a) ⊢ abs (x - a) < d"
+                },
+                {
+                    "args": "¬(0 ≤ x - a)",
+                    "id": "86",
+                    "prevs": [
+                        "85"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "0 < r ∧ (∀x1. abs (x1 - a) < r ⟶ x1 ∈ s), (0::real) < e, 0 < d ∧ (∀x. x ∈ s ⟶ 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e), 0 < abs (x - a), abs (x - a) < min d r ⊢ ¬(0 ≤ x - a) ⟶ abs (x - a) < d"
+                },
+                {
+                    "args": "classical_cases, {A: 0 ≤ x - a, C: abs (x - a) < d}",
+                    "id": "87",
+                    "prevs": [
+                        "80",
+                        "86"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "0 < r ∧ (∀x1. abs (x1 - a) < r ⟶ x1 ∈ s), (0::real) < e, 0 < d ∧ (∀x. x ∈ s ⟶ 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e), 0 < abs (x - a), abs (x - a) < min d r ⊢ abs (x - a) < d"
+                },
+                {
+                    "args": "",
+                    "id": "88",
+                    "prevs": [
+                        "74",
+                        "87"
+                    ],
+                    "rule": "implies_elim",
+                    "th": "0 < d ∧ (∀x. x ∈ s ⟶ 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e), 0 < r ∧ (∀x1. abs (x1 - a) < r ⟶ x1 ∈ s), (0::real) < e, 0 < abs (x - a), abs (x - a) < min d r ⊢ abs (f x - l) < e"
+                },
+                {
+                    "args": "abs (x - a) < min d r",
+                    "id": "89",
+                    "prevs": [
+                        "88"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "0 < d ∧ (∀x. x ∈ s ⟶ 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e), 0 < r ∧ (∀x1. abs (x1 - a) < r ⟶ x1 ∈ s), (0::real) < e, 0 < abs (x - a) ⊢ abs (x - a) < min d r ⟶ abs (f x - l) < e"
+                },
+                {
+                    "args": "0 < abs (x - a)",
+                    "id": "90",
+                    "prevs": [
+                        "89"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "0 < d ∧ (∀x. x ∈ s ⟶ 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e), 0 < r ∧ (∀x1. abs (x1 - a) < r ⟶ x1 ∈ s), (0::real) < e ⊢ 0 < abs (x - a) ⟶ abs (x - a) < min d r ⟶ abs (f x - l) < e"
+                },
+                {
+                    "args": "(x::real)",
+                    "id": "91",
+                    "prevs": [
+                        "90"
+                    ],
+                    "rule": "forall_intr",
+                    "th": "0 < d ∧ (∀x. x ∈ s ⟶ 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e), 0 < r ∧ (∀x1. abs (x1 - a) < r ⟶ x1 ∈ s), (0::real) < e ⊢ ∀x. 0 < abs (x - a) ⟶ abs (x - a) < min d r ⟶ abs (f x - l) < e"
+                },
+                {
+                    "args": "conjI",
+                    "id": "92",
+                    "prevs": [
+                        "43",
+                        "91"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "0 < r ∧ (∀x1. abs (x1 - a) < r ⟶ x1 ∈ s), (0::real) < e, 0 < d ∧ (∀x. x ∈ s ⟶ 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e) ⊢ 0 < min d r ∧ (∀x. 0 < abs (x - a) ⟶ abs (x - a) < min d r ⟶ abs (f x - l) < e)"
+                },
+                {
+                    "args": "exI, {'a: real, P: λa1. 0 < a1 ∧ (∀x. 0 < abs (x - a) ⟶ abs (x - a) < a1 ⟶ abs (f x - l) < e), a: min (d::real) r}",
+                    "id": "93",
+                    "prevs": [
+                        "92"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "0 < r ∧ (∀x1. abs (x1 - a) < r ⟶ x1 ∈ s), (0::real) < e, 0 < d ∧ (∀x. x ∈ s ⟶ 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e) ⊢ ∃d2. 0 < d2 ∧ (∀x. 0 < abs (x - a) ⟶ abs (x - a) < d2 ⟶ abs (f x - l) < e)"
+                },
+                {
+                    "args": "0 < d ∧ (∀x. x ∈ s ⟶ 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e)",
+                    "id": "94",
+                    "prevs": [
+                        "93"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "0 < r ∧ (∀x1. abs (x1 - a) < r ⟶ x1 ∈ s), (0::real) < e ⊢ 0 < d ∧ (∀x. x ∈ s ⟶ 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e) ⟶ (∃d2. 0 < d2 ∧ (∀x. 0 < abs (x - a) ⟶ abs (x - a) < d2 ⟶ abs (f x - l) < e))"
+                },
+                {
+                    "args": "(d::real)",
+                    "id": "95",
+                    "prevs": [
+                        "94"
+                    ],
+                    "rule": "forall_intr",
+                    "th": "0 < r ∧ (∀x1. abs (x1 - a) < r ⟶ x1 ∈ s), (0::real) < e ⊢ ∀d. 0 < d ∧ (∀x. x ∈ s ⟶ 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e) ⟶ (∃d2. 0 < d2 ∧ (∀x. 0 < abs (x - a) ⟶ abs (x - a) < d2 ⟶ abs (f x - l) < e))"
+                },
+                {
+                    "args": "exE",
+                    "id": "96",
+                    "prevs": [
+                        "25",
+                        "95"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "tendsto_real f l (within (atreal a) s), (0::real) < e, 0 < r ∧ (∀x1. abs (x1 - a) < r ⟶ x1 ∈ s) ⊢ ∃d2. 0 < d2 ∧ (∀x. 0 < abs (x - a) ⟶ abs (x - a) < d2 ⟶ abs (f x - l) < e)"
+                },
+                {
+                    "args": "(0::real) < e",
+                    "id": "97",
+                    "prevs": [
+                        "96"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "tendsto_real f l (within (atreal a) s), 0 < r ∧ (∀x1. abs (x1 - a) < r ⟶ x1 ∈ s) ⊢ 0 < e ⟶ (∃d2. 0 < d2 ∧ (∀x. 0 < abs (x - a) ⟶ abs (x - a) < d2 ⟶ abs (f x - l) < e))"
+                },
+                {
+                    "args": "(e::real)",
+                    "id": "98",
+                    "prevs": [
+                        "97"
+                    ],
+                    "rule": "forall_intr",
+                    "th": "tendsto_real f l (within (atreal a) s), 0 < r ∧ (∀x1. abs (x1 - a) < r ⟶ x1 ∈ s) ⊢ ∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x. 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e))"
+                },
+                {
+                    "args": "",
+                    "id": "99",
+                    "prevs": [
+                        "20",
+                        "98"
+                    ],
+                    "rule": "rewrite_fact_with_prev",
+                    "th": "tendsto_real f l (within (atreal a) s), 0 < r ∧ (∀x1. abs (x1 - a) < r ⟶ x1 ∈ s) ⊢ tendsto_real f l (atreal a)"
+                },
+                {
+                    "args": "tendsto_real f l (within (atreal a) s)",
+                    "id": "100",
+                    "prevs": [
+                        "99"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "0 < r ∧ (∀x1. abs (x1 - a) < r ⟶ x1 ∈ s) ⊢ tendsto_real f l (within (atreal a) s) ⟶ tendsto_real f l (atreal a)"
+                },
+                {
+                    "args": "",
+                    "id": "101",
+                    "prevs": [
+                        "100",
+                        "13"
+                    ],
+                    "rule": "implies_elim",
+                    "th": "0 < r ∧ (∀x1. abs (x1 - a) < r ⟶ x1 ∈ s), tendsto_real f l (within (atreal a) s) ⊢ tendsto_real f l (atreal a)"
+                },
+                {
+                    "args": "negE",
+                    "id": "102",
+                    "prevs": [
+                        "18",
+                        "101"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬(tendsto_real f l (within (atreal a) s) ⟷ tendsto_real f l (atreal a)), tendsto_real f l (within (atreal a) s), 0 < r ∧ (∀x1. abs (x1 - a) < r ⟶ x1 ∈ s) ⊢ false"
+                },
+                {
+                    "args": "tendsto_real f l (within (atreal a) s)",
+                    "id": "103",
+                    "prevs": [
+                        "102"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(tendsto_real f l (within (atreal a) s) ⟷ tendsto_real f l (atreal a)), 0 < r ∧ (∀x1. abs (x1 - a) < r ⟶ x1 ∈ s) ⊢ tendsto_real f l (within (atreal a) s) ⟶ false"
+                },
+                {
+                    "args": "classical, {A: tendsto_real f l (atreal a)}",
+                    "id": "104",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ tendsto_real f l (atreal a) ∨ ¬(tendsto_real f l (atreal a))"
+                },
+                {
+                    "args": "¬(tendsto_real f l (within (atreal a) s))",
+                    "id": "105",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "¬(tendsto_real f l (within (atreal a) s)) ⊢ ¬(tendsto_real f l (within (atreal a) s))"
+                },
+                {
+                    "args": "",
+                    "id": "106",
+                    "prevs": [
+                        "21"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ (∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x. x ∈ s ⟶ 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e))) ⟷ tendsto_real f l (within (atreal a) s)"
+                },
+                {
+                    "args": "",
+                    "id": "107",
+                    "prevs": [
+                        "19",
+                        "11"
+                    ],
+                    "rule": "equal_elim",
+                    "th": "tendsto_real f l (atreal a) ⊢ ∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x. 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e))"
+                },
+                {
+                    "args": "(e::real)",
+                    "id": "108",
+                    "prevs": [
+                        "107"
+                    ],
+                    "rule": "forall_elim",
+                    "th": "tendsto_real f l (atreal a) ⊢ 0 < e ⟶ (∃d. 0 < d ∧ (∀x. 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e))"
+                },
+                {
+                    "args": "",
+                    "id": "109",
+                    "prevs": [
+                        "108",
+                        "24"
+                    ],
+                    "rule": "implies_elim",
+                    "th": "tendsto_real f l (atreal a), (0::real) < e ⊢ ∃d. 0 < d ∧ (∀x. 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e)"
+                },
+                {
+                    "args": "0 < d ∧ (∀x. 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e)",
+                    "id": "110",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "0 < d ∧ (∀x. 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e) ⊢ 0 < d ∧ (∀x. 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e)"
+                },
+                {
+                    "args": "conjD1",
+                    "id": "111",
+                    "prevs": [
+                        "110"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "0 < d ∧ (∀x. 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e) ⊢ (0::real) < d"
+                },
+                {
+                    "args": "conjD2",
+                    "id": "112",
+                    "prevs": [
+                        "110"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "0 < d ∧ (∀x. 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e) ⊢ ∀x. 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e"
+                },
+                {
+                    "args": "(x::real)",
+                    "id": "113",
+                    "prevs": [
+                        "112"
+                    ],
+                    "rule": "forall_elim",
+                    "th": "0 < d ∧ (∀x. 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e) ⊢ 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e"
+                },
+                {
+                    "args": "x ∈ s",
+                    "id": "114",
+                    "prevs": [
+                        "113"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "0 < d ∧ (∀x. 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e) ⊢ x ∈ s ⟶ 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e"
+                },
+                {
+                    "args": "(x::real)",
+                    "id": "115",
+                    "prevs": [
+                        "114"
+                    ],
+                    "rule": "forall_intr",
+                    "th": "0 < d ∧ (∀x. 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e) ⊢ ∀x. x ∈ s ⟶ 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e"
+                },
+                {
+                    "args": "conjI",
+                    "id": "116",
+                    "prevs": [
+                        "111",
+                        "115"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "0 < d ∧ (∀x. 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e) ⊢ 0 < d ∧ (∀x. x ∈ s ⟶ 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e)"
+                },
+                {
+                    "args": "exI, {'a: real, P: λa1. 0 < a1 ∧ (∀x. x ∈ s ⟶ 0 < abs (x - a) ⟶ abs (x - a) < a1 ⟶ abs (f x - l) < e), a: (d::real)}",
+                    "id": "117",
+                    "prevs": [
+                        "116"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "0 < d ∧ (∀x. 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e) ⊢ ∃d. 0 < d ∧ (∀x. x ∈ s ⟶ 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e)"
+                },
+                {
+                    "args": "0 < d ∧ (∀x. 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e)",
+                    "id": "118",
+                    "prevs": [
+                        "117"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ 0 < d ∧ (∀x. 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e) ⟶ (∃d1. 0 < d1 ∧ (∀x. x ∈ s ⟶ 0 < abs (x - a) ⟶ abs (x - a) < d1 ⟶ abs (f x - l) < e))"
+                },
+                {
+                    "args": "(d::real)",
+                    "id": "119",
+                    "prevs": [
+                        "118"
+                    ],
+                    "rule": "forall_intr",
+                    "th": "⊢ ∀d. 0 < d ∧ (∀x. 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e) ⟶ (∃d1. 0 < d1 ∧ (∀x. x ∈ s ⟶ 0 < abs (x - a) ⟶ abs (x - a) < d1 ⟶ abs (f x - l) < e))"
+                },
+                {
+                    "args": "exE",
+                    "id": "120",
+                    "prevs": [
+                        "109",
+                        "119"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "tendsto_real f l (atreal a), (0::real) < e ⊢ ∃d. 0 < d ∧ (∀x. x ∈ s ⟶ 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e)"
+                },
+                {
+                    "args": "(0::real) < e",
+                    "id": "121",
+                    "prevs": [
+                        "120"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "tendsto_real f l (atreal a) ⊢ 0 < e ⟶ (∃d. 0 < d ∧ (∀x. x ∈ s ⟶ 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e))"
+                },
+                {
+                    "args": "(e::real)",
+                    "id": "122",
+                    "prevs": [
+                        "121"
+                    ],
+                    "rule": "forall_intr",
+                    "th": "tendsto_real f l (atreal a) ⊢ ∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x. x ∈ s ⟶ 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e))"
+                },
+                {
+                    "args": "",
+                    "id": "123",
+                    "prevs": [
+                        "106",
+                        "122"
+                    ],
+                    "rule": "rewrite_fact_with_prev",
+                    "th": "tendsto_real f l (atreal a) ⊢ tendsto_real f l (within (atreal a) s)"
+                },
+                {
+                    "args": "negE",
+                    "id": "124",
+                    "prevs": [
+                        "105",
+                        "123"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬(tendsto_real f l (within (atreal a) s)), tendsto_real f l (atreal a) ⊢ false"
+                },
+                {
+                    "args": "tendsto_real f l (atreal a)",
+                    "id": "125",
+                    "prevs": [
+                        "124"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(tendsto_real f l (within (atreal a) s)) ⊢ tendsto_real f l (atreal a) ⟶ false"
+                },
+                {
+                    "args": "negE",
+                    "id": "126",
+                    "prevs": [
+                        "105",
+                        "13"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬(tendsto_real f l (within (atreal a) s)), tendsto_real f l (within (atreal a) s) ⊢ false"
+                },
+                {
+                    "args": "tendsto_real f l (within (atreal a) s)",
+                    "id": "127",
+                    "prevs": [
+                        "126"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(tendsto_real f l (within (atreal a) s)) ⊢ tendsto_real f l (within (atreal a) s) ⟶ false"
+                },
+                {
+                    "args": "¬(tendsto_real f l (atreal a))",
+                    "id": "128",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "¬(tendsto_real f l (atreal a)) ⊢ ¬(tendsto_real f l (atreal a))"
+                },
+                {
+                    "args": "tendsto_real f l (atreal a)",
+                    "id": "129",
+                    "prevs": [
+                        "11"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ tendsto_real f l (atreal a) ⟶ tendsto_real f l (atreal a)"
+                },
+                {
+                    "args": "falseE, {A: tendsto_real f l (atreal a)}",
+                    "id": "130",
+                    "prevs": [
+                        "126"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(tendsto_real f l (within (atreal a) s)), tendsto_real f l (within (atreal a) s) ⊢ tendsto_real f l (atreal a)"
+                },
+                {
+                    "args": "tendsto_real f l (within (atreal a) s)",
+                    "id": "131",
+                    "prevs": [
+                        "130"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(tendsto_real f l (within (atreal a) s)) ⊢ tendsto_real f l (within (atreal a) s) ⟶ tendsto_real f l (atreal a)"
+                },
+                {
+                    "args": "negE",
+                    "id": "132",
+                    "prevs": [
+                        "128",
+                        "11"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬(tendsto_real f l (atreal a)), tendsto_real f l (atreal a) ⊢ false"
+                },
+                {
+                    "args": "falseE, {A: tendsto_real f l (within (atreal a) s)}",
+                    "id": "133",
+                    "prevs": [
+                        "132"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(tendsto_real f l (atreal a)), tendsto_real f l (atreal a) ⊢ tendsto_real f l (within (atreal a) s)"
+                },
+                {
+                    "args": "tendsto_real f l (atreal a)",
+                    "id": "134",
+                    "prevs": [
+                        "133"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(tendsto_real f l (atreal a)) ⊢ tendsto_real f l (atreal a) ⟶ tendsto_real f l (within (atreal a) s)"
+                },
+                {
+                    "args": "iffI",
+                    "id": "135",
+                    "prevs": [
+                        "131",
+                        "134"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬(tendsto_real f l (within (atreal a) s)), ¬(tendsto_real f l (atreal a)) ⊢ tendsto_real f l (within (atreal a) s) ⟷ tendsto_real f l (atreal a)"
+                },
+                {
+                    "args": "negE",
+                    "id": "136",
+                    "prevs": [
+                        "10",
+                        "135"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬(tendsto_real f l (within (atreal a) s) ⟷ tendsto_real f l (atreal a)), ¬(tendsto_real f l (within (atreal a) s)), ¬(tendsto_real f l (atreal a)) ⊢ false"
+                },
+                {
+                    "args": "falseE, {A: tendsto_real f l (atreal a)}",
+                    "id": "137",
+                    "prevs": [
+                        "136"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(tendsto_real f l (within (atreal a) s) ⟷ tendsto_real f l (atreal a)), ¬(tendsto_real f l (within (atreal a) s)), ¬(tendsto_real f l (atreal a)) ⊢ tendsto_real f l (atreal a)"
+                },
+                {
+                    "args": "¬(tendsto_real f l (atreal a))",
+                    "id": "138",
+                    "prevs": [
+                        "137"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(tendsto_real f l (within (atreal a) s) ⟷ tendsto_real f l (atreal a)), ¬(tendsto_real f l (within (atreal a) s)) ⊢ ¬(tendsto_real f l (atreal a)) ⟶ tendsto_real f l (atreal a)"
+                },
+                {
+                    "args": "disjE, {A: tendsto_real f l (atreal a), B: ¬(tendsto_real f l (atreal a)), C: tendsto_real f l (atreal a)}",
+                    "id": "139",
+                    "prevs": [
+                        "104",
+                        "129",
+                        "138"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(tendsto_real f l (within (atreal a) s) ⟷ tendsto_real f l (atreal a)), ¬(tendsto_real f l (within (atreal a) s)) ⊢ tendsto_real f l (atreal a)"
+                },
+                {
+                    "args": "negE",
+                    "id": "140",
+                    "prevs": [
+                        "128",
+                        "139"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬(tendsto_real f l (atreal a)), ¬(tendsto_real f l (within (atreal a) s) ⟷ tendsto_real f l (atreal a)), ¬(tendsto_real f l (within (atreal a) s)) ⊢ false"
+                },
+                {
+                    "args": "¬(tendsto_real f l (within (atreal a) s))",
+                    "id": "141",
+                    "prevs": [
+                        "140"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(tendsto_real f l (atreal a)), ¬(tendsto_real f l (within (atreal a) s) ⟷ tendsto_real f l (atreal a)) ⊢ ¬(tendsto_real f l (within (atreal a) s)) ⟶ false"
+                },
+                {
+                    "args": "disjE, {A: tendsto_real f l (within (atreal a) s), B: ¬(tendsto_real f l (within (atreal a) s)), C: false}",
+                    "id": "142",
+                    "prevs": [
+                        "9",
+                        "127",
+                        "141"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(tendsto_real f l (within (atreal a) s)), ¬(tendsto_real f l (atreal a)), ¬(tendsto_real f l (within (atreal a) s) ⟷ tendsto_real f l (atreal a)) ⊢ false"
+                },
+                {
+                    "args": "¬(tendsto_real f l (atreal a))",
+                    "id": "143",
+                    "prevs": [
+                        "142"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(tendsto_real f l (within (atreal a) s)), ¬(tendsto_real f l (within (atreal a) s) ⟷ tendsto_real f l (atreal a)) ⊢ ¬(tendsto_real f l (atreal a)) ⟶ false"
+                },
+                {
+                    "args": "disjE, {A: tendsto_real f l (atreal a), B: ¬(tendsto_real f l (atreal a)), C: false}",
+                    "id": "144",
+                    "prevs": [
+                        "104",
+                        "125",
+                        "143"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(tendsto_real f l (within (atreal a) s)), ¬(tendsto_real f l (within (atreal a) s) ⟷ tendsto_real f l (atreal a)) ⊢ false"
+                },
+                {
+                    "args": "¬(tendsto_real f l (within (atreal a) s))",
+                    "id": "145",
+                    "prevs": [
+                        "144"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(tendsto_real f l (within (atreal a) s) ⟷ tendsto_real f l (atreal a)) ⊢ ¬(tendsto_real f l (within (atreal a) s)) ⟶ false"
+                },
+                {
+                    "args": "disjE, {A: tendsto_real f l (within (atreal a) s), B: ¬(tendsto_real f l (within (atreal a) s)), C: false}",
+                    "id": "146",
+                    "prevs": [
+                        "9",
+                        "103",
+                        "145"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(tendsto_real f l (within (atreal a) s) ⟷ tendsto_real f l (atreal a)), 0 < r ∧ (∀x1. abs (x1 - a) < r ⟶ x1 ∈ s) ⊢ false"
+                },
+                {
+                    "args": "falseE, {A: tendsto_real f l (within (atreal a) s) ⟷ tendsto_real f l (atreal a)}",
+                    "id": "147",
+                    "prevs": [
+                        "146"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(tendsto_real f l (within (atreal a) s) ⟷ tendsto_real f l (atreal a)), 0 < r ∧ (∀x1. abs (x1 - a) < r ⟶ x1 ∈ s) ⊢ tendsto_real f l (within (atreal a) s) ⟷ tendsto_real f l (atreal a)"
+                },
+                {
+                    "args": "¬(tendsto_real f l (within (atreal a) s) ⟷ tendsto_real f l (atreal a))",
+                    "id": "148",
+                    "prevs": [
+                        "147"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "0 < r ∧ (∀x1. abs (x1 - a) < r ⟶ x1 ∈ s) ⊢ ¬(tendsto_real f l (within (atreal a) s) ⟷ tendsto_real f l (atreal a)) ⟶ tendsto_real f l (within (atreal a) s) ⟷ tendsto_real f l (atreal a)"
+                },
+                {
+                    "args": "disjE, {A: tendsto_real f l (within (atreal a) s) ⟷ tendsto_real f l (atreal a), B: ¬(tendsto_real f l (within (atreal a) s) ⟷ tendsto_real f l (atreal a)), C: tendsto_real f l (within (atreal a) s) ⟷ tendsto_real f l (atreal a)}",
+                    "id": "149",
+                    "prevs": [
+                        "6",
+                        "8",
+                        "148"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "0 < r ∧ (∀x1. abs (x1 - a) < r ⟶ x1 ∈ s) ⊢ tendsto_real f l (within (atreal a) s) ⟷ tendsto_real f l (atreal a)"
+                },
+                {
+                    "args": "0 < r ∧ (∀x1. abs (x1 - a) < r ⟶ x1 ∈ s)",
+                    "id": "150",
+                    "prevs": [
+                        "149"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ 0 < r ∧ (∀x1. abs (x1 - a) < r ⟶ x1 ∈ s) ⟶ tendsto_real f l (within (atreal a) s) ⟷ tendsto_real f l (atreal a)"
+                },
+                {
+                    "args": "(r::real)",
+                    "id": "151",
+                    "prevs": [
+                        "150"
+                    ],
+                    "rule": "forall_intr",
+                    "th": "⊢ ∀r. 0 < r ∧ (∀x1. abs (x1 - a) < r ⟶ x1 ∈ s) ⟶ tendsto_real f l (within (atreal a) s) ⟷ tendsto_real f l (atreal a)"
+                },
+                {
+                    "args": "exE",
+                    "id": "152",
+                    "prevs": [
+                        "5",
+                        "151"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "real_open s, a ∈ s ⊢ tendsto_real f l (within (atreal a) s) ⟷ tendsto_real f l (atreal a)"
+                },
+                {
+                    "args": "real_open s",
+                    "id": "153",
+                    "prevs": [
+                        "152"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "a ∈ s ⊢ real_open s ⟶ tendsto_real f l (within (atreal a) s) ⟷ tendsto_real f l (atreal a)"
+                },
+                {
+                    "args": "a ∈ s",
+                    "id": "154",
+                    "prevs": [
+                        "153"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ a ∈ s ⟶ real_open s ⟶ tendsto_real f l (within (atreal a) s) ⟷ tendsto_real f l (atreal a)"
+                }
+            ],
             "prop": [
                 "a ∈ s ",
                 "⟶ real_open s ",
                 "   ⟶ tendsto_real f l (within (atreal a) s) ⟷ tendsto_real f l (atreal a)"
             ],
+            "source": {
+                "function": "reallim_within_real_open",
+                "line": 72,
+                "module": "scripts.library_pyproofs.realanalysis"
+            },
             "ty": "thm",
             "vars": {
                 "a": "real",
@@ -9101,10 +11165,1267 @@
                 "hint_rewrite"
             ],
             "name": "real_continuous_atreal1",
+            "num_gaps": 0,
+            "proof": [
+                {
+                    "args": "classical, {A: real_continuous f (atreal x) ⟷ (∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x1. abs (x1 - x) < d ⟶ abs (f x1 - f x) < e)))}",
+                    "id": "0",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ (real_continuous f (atreal x) ⟷ (∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x1. abs (x1 - x) < d ⟶ abs (f x1 - f x) < e)))) ∨ ¬(real_continuous f (atreal x) ⟷ (∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x1. abs (x1 - x) < d ⟶ abs (f x1 - f x) < e))))"
+                },
+                {
+                    "args": "real_continuous f (atreal x) ⟷ (∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x1. abs (x1 - x) < d ⟶ abs (f x1 - f x) < e)))",
+                    "id": "1",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "real_continuous f (atreal x) ⟷ (∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x1. abs (x1 - x) < d ⟶ abs (f x1 - f x) < e))) ⊢ real_continuous f (atreal x) ⟷ (∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x1. abs (x1 - x) < d ⟶ abs (f x1 - f x) < e)))"
+                },
+                {
+                    "args": "real_continuous f (atreal x) ⟷ (∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x1. abs (x1 - x) < d ⟶ abs (f x1 - f x) < e)))",
+                    "id": "2",
+                    "prevs": [
+                        "1"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ real_continuous f (atreal x) ⟷ (∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x1. abs (x1 - x) < d ⟶ abs (f x1 - f x) < e))) ⟶ real_continuous f (atreal x) ⟷ (∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x1. abs (x1 - x) < d ⟶ abs (f x1 - f x) < e)))"
+                },
+                {
+                    "args": "classical, {A: real_continuous f (atreal x)}",
+                    "id": "3",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ real_continuous f (atreal x) ∨ ¬(real_continuous f (atreal x))"
+                },
+                {
+                    "args": "¬(real_continuous f (atreal x) ⟷ (∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x1. abs (x1 - x) < d ⟶ abs (f x1 - f x) < e))))",
+                    "id": "4",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "¬(real_continuous f (atreal x) ⟷ (∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x1. abs (x1 - x) < d ⟶ abs (f x1 - f x) < e)))) ⊢ ¬(real_continuous f (atreal x) ⟷ (∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x1. abs (x1 - x) < d ⟶ abs (f x1 - f x) < e))))"
+                },
+                {
+                    "args": "∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x1. abs (x1 - x) < d ⟶ abs (f x1 - f x) < e))",
+                    "id": "5",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x1. abs (x1 - x) < d ⟶ abs (f x1 - f x) < e)) ⊢ ∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x1. abs (x1 - x) < d ⟶ abs (f x1 - f x) < e))"
+                },
+                {
+                    "args": "real_continuous f (atreal x)",
+                    "id": "6",
+                    "prevs": [
+                        "5"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x1. abs (x1 - x) < d ⟶ abs (f x1 - f x) < e)) ⊢ real_continuous f (atreal x) ⟶ (∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x1. abs (x1 - x) < d ⟶ abs (f x1 - f x) < e)))"
+                },
+                {
+                    "args": "real_continuous f (atreal x)",
+                    "id": "7",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "real_continuous f (atreal x) ⊢ real_continuous f (atreal x)"
+                },
+                {
+                    "args": "∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x1. abs (x1 - x) < d ⟶ abs (f x1 - f x) < e))",
+                    "id": "8",
+                    "prevs": [
+                        "7"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "real_continuous f (atreal x) ⊢ (∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x1. abs (x1 - x) < d ⟶ abs (f x1 - f x) < e))) ⟶ real_continuous f (atreal x)"
+                },
+                {
+                    "args": "iffI",
+                    "id": "9",
+                    "prevs": [
+                        "6",
+                        "8"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x1. abs (x1 - x) < d ⟶ abs (f x1 - f x) < e)), real_continuous f (atreal x) ⊢ real_continuous f (atreal x) ⟷ (∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x1. abs (x1 - x) < d ⟶ abs (f x1 - f x) < e)))"
+                },
+                {
+                    "args": "negE",
+                    "id": "10",
+                    "prevs": [
+                        "4",
+                        "9"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬(real_continuous f (atreal x) ⟷ (∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x1. abs (x1 - x) < d ⟶ abs (f x1 - f x) < e)))), ∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x1. abs (x1 - x) < d ⟶ abs (f x1 - f x) < e)), real_continuous f (atreal x) ⊢ false"
+                },
+                {
+                    "args": "∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x1. abs (x1 - x) < d ⟶ abs (f x1 - f x) < e))",
+                    "id": "11",
+                    "prevs": [
+                        "10"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(real_continuous f (atreal x) ⟷ (∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x1. abs (x1 - x) < d ⟶ abs (f x1 - f x) < e)))), real_continuous f (atreal x) ⊢ (∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x1. abs (x1 - x) < d ⟶ abs (f x1 - f x) < e))) ⟶ false"
+                },
+                {
+                    "args": "negI",
+                    "id": "12",
+                    "prevs": [
+                        "11"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬(real_continuous f (atreal x) ⟷ (∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x1. abs (x1 - x) < d ⟶ abs (f x1 - f x) < e)))), real_continuous f (atreal x) ⊢ ¬(∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x1. abs (x1 - x) < d ⟶ abs (f x1 - f x) < e)))"
+                },
+                {
+                    "args": "reallim_atreal, {a: x, f: f, l: f x}",
+                    "id": "13",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ tendsto_real f (f x) (atreal x) ⟷ (∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x1. 0 < abs (x1 - x) ⟶ abs (x1 - x) < d ⟶ abs (f x1 - f x) < e)))"
+                },
+                {
+                    "args": "real_continuous_atreal, {f: f, x: x}",
+                    "id": "14",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ real_continuous f (atreal x) ⟷ tendsto_real f (f x) (atreal x)"
+                },
+                {
+                    "args": "",
+                    "id": "15",
+                    "prevs": [
+                        "14",
+                        "7"
+                    ],
+                    "rule": "equal_elim",
+                    "th": "real_continuous f (atreal x) ⊢ tendsto_real f (f x) (atreal x)"
+                },
+                {
+                    "args": "",
+                    "id": "16",
+                    "prevs": [
+                        "13",
+                        "15"
+                    ],
+                    "rule": "equal_elim",
+                    "th": "real_continuous f (atreal x) ⊢ ∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x1. 0 < abs (x1 - x) ⟶ abs (x1 - x) < d ⟶ abs (f x1 - f x) < e))"
+                },
+                {
+                    "args": "(e::real)",
+                    "id": "17",
+                    "prevs": [
+                        "16"
+                    ],
+                    "rule": "forall_elim",
+                    "th": "real_continuous f (atreal x) ⊢ 0 < e ⟶ (∃d. 0 < d ∧ (∀x1. 0 < abs (x1 - x) ⟶ abs (x1 - x) < d ⟶ abs (f x1 - f x) < e))"
+                },
+                {
+                    "args": "(0::real) < e",
+                    "id": "18",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "(0::real) < e ⊢ (0::real) < e"
+                },
+                {
+                    "args": "",
+                    "id": "19",
+                    "prevs": [
+                        "17",
+                        "18"
+                    ],
+                    "rule": "implies_elim",
+                    "th": "real_continuous f (atreal x), (0::real) < e ⊢ ∃d. 0 < d ∧ (∀x1. 0 < abs (x1 - x) ⟶ abs (x1 - x) < d ⟶ abs (f x1 - f x) < e)"
+                },
+                {
+                    "args": "0 < d ∧ (∀x1. 0 < abs (x1 - x) ⟶ abs (x1 - x) < d ⟶ abs (f x1 - f x) < e)",
+                    "id": "20",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "0 < d ∧ (∀x1. 0 < abs (x1 - x) ⟶ abs (x1 - x) < d ⟶ abs (f x1 - f x) < e) ⊢ 0 < d ∧ (∀x1. 0 < abs (x1 - x) ⟶ abs (x1 - x) < d ⟶ abs (f x1 - f x) < e)"
+                },
+                {
+                    "args": "conjD1",
+                    "id": "21",
+                    "prevs": [
+                        "20"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "0 < d ∧ (∀x1. 0 < abs (x1 - x) ⟶ abs (x1 - x) < d ⟶ abs (f x1 - f x) < e) ⊢ (0::real) < d"
+                },
+                {
+                    "args": "conjD2",
+                    "id": "22",
+                    "prevs": [
+                        "20"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "0 < d ∧ (∀x1. 0 < abs (x1 - x) ⟶ abs (x1 - x) < d ⟶ abs (f x1 - f x) < e) ⊢ ∀x1. 0 < abs (x1 - x) ⟶ abs (x1 - x) < d ⟶ abs (f x1 - f x) < e"
+                },
+                {
+                    "args": "(x1::real)",
+                    "id": "23",
+                    "prevs": [
+                        "22"
+                    ],
+                    "rule": "forall_elim",
+                    "th": "0 < d ∧ (∀x1. 0 < abs (x1 - x) ⟶ abs (x1 - x) < d ⟶ abs (f x1 - f x) < e) ⊢ 0 < abs (x1 - x) ⟶ abs (x1 - x) < d ⟶ abs (f x1 - f x) < e"
+                },
+                {
+                    "args": "0 < abs (x1 - x)",
+                    "id": "24",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "0 < abs (x1 - x) ⊢ 0 < abs (x1 - x)"
+                },
+                {
+                    "args": "",
+                    "id": "25",
+                    "prevs": [
+                        "23",
+                        "24"
+                    ],
+                    "rule": "implies_elim",
+                    "th": "0 < d ∧ (∀x1. 0 < abs (x1 - x) ⟶ abs (x1 - x) < d ⟶ abs (f x1 - f x) < e), 0 < abs (x1 - x) ⊢ abs (x1 - x) < d ⟶ abs (f x1 - f x) < e"
+                },
+                {
+                    "args": "abs (x1 - x) < d",
+                    "id": "26",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "abs (x1 - x) < d ⊢ abs (x1 - x) < d"
+                },
+                {
+                    "args": "",
+                    "id": "27",
+                    "prevs": [
+                        "25",
+                        "26"
+                    ],
+                    "rule": "implies_elim",
+                    "th": "0 < d ∧ (∀x1. 0 < abs (x1 - x) ⟶ abs (x1 - x) < d ⟶ abs (f x1 - f x) < e), 0 < abs (x1 - x), abs (x1 - x) < d ⊢ abs (f x1 - f x) < e"
+                },
+                {
+                    "args": "0 < abs (x1 - x)",
+                    "id": "28",
+                    "prevs": [
+                        "27"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "0 < d ∧ (∀x1. 0 < abs (x1 - x) ⟶ abs (x1 - x) < d ⟶ abs (f x1 - f x) < e), abs (x1 - x) < d ⊢ 0 < abs (x1 - x) ⟶ abs (f x1 - f x) < e"
+                },
+                {
+                    "args": "¬(0 < abs (x1 - x))",
+                    "id": "29",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "¬(0 < abs (x1 - x)) ⊢ ¬(0 < abs (x1 - x))"
+                },
+                {
+                    "args": "0 ≤ x1 - x",
+                    "id": "30",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "0 ≤ x1 - x ⊢ 0 ≤ x1 - x"
+                },
+                {
+                    "args": "abs_def",
+                    "id": "31",
+                    "prevs": [],
+                    "rule": "theorem",
+                    "th": ""
+                },
+                {
+                    "args": "{a: real}",
+                    "id": "32",
+                    "prevs": [
+                        "31"
+                    ],
+                    "rule": "subst_type",
+                    "th": ""
+                },
+                {
+                    "args": "{'a: real, n: x1 - x}",
+                    "id": "33",
+                    "prevs": [
+                        "32"
+                    ],
+                    "rule": "substitution",
+                    "th": "⊢ abs (x1 - x) = (if 0 ≤ x1 - x then x1 - x else -(x1 - x))"
+                },
+                {
+                    "args": "if_P, {'a: real, P: 0 ≤ x1 - x, x: x1 - x, y: -(x1 - x)}",
+                    "id": "34",
+                    "prevs": [
+                        "30"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "0 ≤ x1 - x ⊢ (if 0 ≤ x1 - x then x1 - x else -(x1 - x)) = x1 - x"
+                },
+                {
+                    "args": "",
+                    "id": "35",
+                    "prevs": [
+                        "33",
+                        "34"
+                    ],
+                    "rule": "transitive",
+                    "th": "0 ≤ x1 - x ⊢ abs (x1 - x) = x1 - x"
+                },
+                {
+                    "args": "x1 = x",
+                    "id": "36",
+                    "prevs": [
+                        "21",
+                        "26",
+                        "29",
+                        "30",
+                        "35"
+                    ],
+                    "rule": "real_linarith",
+                    "th": "0 < d ∧ (∀x1. 0 < abs (x1 - x) ⟶ abs (x1 - x) < d ⟶ abs (f x1 - f x) < e), abs (x1 - x) < d, ¬(0 < abs (x1 - x)), 0 ≤ x1 - x ⊢ x1 = x"
+                },
+                {
+                    "args": "0 ≤ x1 - x",
+                    "id": "37",
+                    "prevs": [
+                        "36"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "0 < d ∧ (∀x1. 0 < abs (x1 - x) ⟶ abs (x1 - x) < d ⟶ abs (f x1 - f x) < e), abs (x1 - x) < d, ¬(0 < abs (x1 - x)) ⊢ 0 ≤ x1 - x ⟶ x1 = x"
+                },
+                {
+                    "args": "¬(0 ≤ x1 - x)",
+                    "id": "38",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "¬(0 ≤ x1 - x) ⊢ ¬(0 ≤ x1 - x)"
+                },
+                {
+                    "args": "if_not_P, {'a: real, P: 0 ≤ x1 - x, x: x1 - x, y: -(x1 - x)}",
+                    "id": "39",
+                    "prevs": [
+                        "38"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(0 ≤ x1 - x) ⊢ (if 0 ≤ x1 - x then x1 - x else -(x1 - x)) = -(x1 - x)"
+                },
+                {
+                    "args": "",
+                    "id": "40",
+                    "prevs": [
+                        "33",
+                        "39"
+                    ],
+                    "rule": "transitive",
+                    "th": "¬(0 ≤ x1 - x) ⊢ abs (x1 - x) = -(x1 - x)"
+                },
+                {
+                    "args": "x1 = x",
+                    "id": "41",
+                    "prevs": [
+                        "21",
+                        "26",
+                        "29",
+                        "38",
+                        "40"
+                    ],
+                    "rule": "real_linarith",
+                    "th": "0 < d ∧ (∀x1. 0 < abs (x1 - x) ⟶ abs (x1 - x) < d ⟶ abs (f x1 - f x) < e), abs (x1 - x) < d, ¬(0 < abs (x1 - x)), ¬(0 ≤ x1 - x) ⊢ x1 = x"
+                },
+                {
+                    "args": "¬(0 ≤ x1 - x)",
+                    "id": "42",
+                    "prevs": [
+                        "41"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "0 < d ∧ (∀x1. 0 < abs (x1 - x) ⟶ abs (x1 - x) < d ⟶ abs (f x1 - f x) < e), abs (x1 - x) < d, ¬(0 < abs (x1 - x)) ⊢ ¬(0 ≤ x1 - x) ⟶ x1 = x"
+                },
+                {
+                    "args": "classical_cases, {A: 0 ≤ x1 - x, C: x1 = x}",
+                    "id": "43",
+                    "prevs": [
+                        "37",
+                        "42"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "0 < d ∧ (∀x1. 0 < abs (x1 - x) ⟶ abs (x1 - x) < d ⟶ abs (f x1 - f x) < e), abs (x1 - x) < d, ¬(0 < abs (x1 - x)) ⊢ x1 = x"
+                },
+                {
+                    "args": "classical, {A: f x1 = f x}",
+                    "id": "44",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ f x1 = f x ∨ ¬(f x1 = f x)"
+                },
+                {
+                    "args": "f x1 = f x",
+                    "id": "45",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "f x1 = f x ⊢ f x1 = f x"
+                },
+                {
+                    "args": "f x1 = f x",
+                    "id": "46",
+                    "prevs": [
+                        "45"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ f x1 = f x ⟶ f x1 = f x"
+                },
+                {
+                    "args": "(equals::bool ⇒ bool ⇒ bool)",
+                    "id": "47",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ (equals::bool ⇒ bool ⇒ bool) = equals"
+                },
+                {
+                    "args": "(λ_taut_z. ¬(f _taut_z = f x)) x1",
+                    "id": "48",
+                    "prevs": [],
+                    "rule": "beta_conv",
+                    "th": "⊢ (λ_taut_z. ¬(f _taut_z = f x)) x1 ⟷ ¬(f x1 = f x)"
+                },
+                {
+                    "args": "",
+                    "id": "49",
+                    "prevs": [
+                        "47",
+                        "48"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ (equals ((λ_taut_z. ¬(f _taut_z = f x)) x1)) = (equals (¬(f x1 = f x)))"
+                },
+                {
+                    "args": "(λ_taut_z. ¬(f _taut_z = f x)) x",
+                    "id": "50",
+                    "prevs": [],
+                    "rule": "beta_conv",
+                    "th": "⊢ (λ_taut_z. ¬(f _taut_z = f x)) x ⟷ ¬(f x = f x)"
+                },
+                {
+                    "args": "",
+                    "id": "51",
+                    "prevs": [
+                        "49",
+                        "50"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ ((λ_taut_z. ¬(f _taut_z = f x)) x1 ⟷ (λ_taut_z. ¬(f _taut_z = f x)) x) ⟷ ¬(f x1 = f x) ⟷ ¬(f x = f x)"
+                },
+                {
+                    "args": "λ_taut_z. ¬(f _taut_z = f x)",
+                    "id": "52",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ (λ_taut_z. ¬(f _taut_z = f x)) = (λ_taut_z. ¬(f _taut_z = f x))"
+                },
+                {
+                    "args": "",
+                    "id": "53",
+                    "prevs": [
+                        "52",
+                        "43"
+                    ],
+                    "rule": "combination",
+                    "th": "0 < d ∧ (∀x1. 0 < abs (x1 - x) ⟶ abs (x1 - x) < d ⟶ abs (f x1 - f x) < e), abs (x1 - x) < d, ¬(0 < abs (x1 - x)) ⊢ (λ_taut_z. ¬(f _taut_z = f x)) x1 ⟷ (λ_taut_z. ¬(f _taut_z = f x)) x"
+                },
+                {
+                    "args": "",
+                    "id": "54",
+                    "prevs": [
+                        "51",
+                        "53"
+                    ],
+                    "rule": "equal_elim",
+                    "th": "0 < d ∧ (∀x1. 0 < abs (x1 - x) ⟶ abs (x1 - x) < d ⟶ abs (f x1 - f x) < e), abs (x1 - x) < d, ¬(0 < abs (x1 - x)) ⊢ ¬(f x1 = f x) ⟷ ¬(f x = f x)"
+                },
+                {
+                    "args": "¬(f x1 = f x)",
+                    "id": "55",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "¬(f x1 = f x) ⊢ ¬(f x1 = f x)"
+                },
+                {
+                    "args": "",
+                    "id": "56",
+                    "prevs": [
+                        "54",
+                        "55"
+                    ],
+                    "rule": "equal_elim",
+                    "th": "0 < d ∧ (∀x1. 0 < abs (x1 - x) ⟶ abs (x1 - x) < d ⟶ abs (f x1 - f x) < e), abs (x1 - x) < d, ¬(0 < abs (x1 - x)), ¬(f x1 = f x) ⊢ ¬(f x = f x)"
+                },
+                {
+                    "args": "f x",
+                    "id": "57",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ f x = f x"
+                },
+                {
+                    "args": "negE",
+                    "id": "58",
+                    "prevs": [
+                        "56",
+                        "57"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "0 < d ∧ (∀x1. 0 < abs (x1 - x) ⟶ abs (x1 - x) < d ⟶ abs (f x1 - f x) < e), abs (x1 - x) < d, ¬(0 < abs (x1 - x)), ¬(f x1 = f x) ⊢ false"
+                },
+                {
+                    "args": "falseE, {A: f x1 = f x}",
+                    "id": "59",
+                    "prevs": [
+                        "58"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "0 < d ∧ (∀x1. 0 < abs (x1 - x) ⟶ abs (x1 - x) < d ⟶ abs (f x1 - f x) < e), abs (x1 - x) < d, ¬(0 < abs (x1 - x)), ¬(f x1 = f x) ⊢ f x1 = f x"
+                },
+                {
+                    "args": "¬(f x1 = f x)",
+                    "id": "60",
+                    "prevs": [
+                        "59"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "0 < d ∧ (∀x1. 0 < abs (x1 - x) ⟶ abs (x1 - x) < d ⟶ abs (f x1 - f x) < e), abs (x1 - x) < d, ¬(0 < abs (x1 - x)) ⊢ ¬(f x1 = f x) ⟶ f x1 = f x"
+                },
+                {
+                    "args": "disjE, {A: f x1 = f x, B: ¬(f x1 = f x), C: f x1 = f x}",
+                    "id": "61",
+                    "prevs": [
+                        "44",
+                        "46",
+                        "60"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "0 < d ∧ (∀x1. 0 < abs (x1 - x) ⟶ abs (x1 - x) < d ⟶ abs (f x1 - f x) < e), abs (x1 - x) < d, ¬(0 < abs (x1 - x)) ⊢ f x1 = f x"
+                },
+                {
+                    "args": "0 ≤ f x1 - f x",
+                    "id": "62",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "0 ≤ f x1 - f x ⊢ 0 ≤ f x1 - f x"
+                },
+                {
+                    "args": "{'a: real, n: f x1 - f x}",
+                    "id": "63",
+                    "prevs": [
+                        "32"
+                    ],
+                    "rule": "substitution",
+                    "th": "⊢ abs (f x1 - f x) = (if 0 ≤ f x1 - f x then f x1 - f x else -(f x1 - f x))"
+                },
+                {
+                    "args": "if_P, {'a: real, P: 0 ≤ f x1 - f x, x: f x1 - f x, y: -(f x1 - f x)}",
+                    "id": "64",
+                    "prevs": [
+                        "62"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "0 ≤ f x1 - f x ⊢ (if 0 ≤ f x1 - f x then f x1 - f x else -(f x1 - f x)) = f x1 - f x"
+                },
+                {
+                    "args": "",
+                    "id": "65",
+                    "prevs": [
+                        "63",
+                        "64"
+                    ],
+                    "rule": "transitive",
+                    "th": "0 ≤ f x1 - f x ⊢ abs (f x1 - f x) = f x1 - f x"
+                },
+                {
+                    "args": "abs (f x1 - f x) < e",
+                    "id": "66",
+                    "prevs": [
+                        "18",
+                        "21",
+                        "21",
+                        "26",
+                        "29",
+                        "43",
+                        "61",
+                        "62",
+                        "65"
+                    ],
+                    "rule": "real_linarith",
+                    "th": "(0::real) < e, 0 < d ∧ (∀x1. 0 < abs (x1 - x) ⟶ abs (x1 - x) < d ⟶ abs (f x1 - f x) < e), abs (x1 - x) < d, ¬(0 < abs (x1 - x)), 0 ≤ f x1 - f x ⊢ abs (f x1 - f x) < e"
+                },
+                {
+                    "args": "0 ≤ f x1 - f x",
+                    "id": "67",
+                    "prevs": [
+                        "66"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "(0::real) < e, 0 < d ∧ (∀x1. 0 < abs (x1 - x) ⟶ abs (x1 - x) < d ⟶ abs (f x1 - f x) < e), abs (x1 - x) < d, ¬(0 < abs (x1 - x)) ⊢ 0 ≤ f x1 - f x ⟶ abs (f x1 - f x) < e"
+                },
+                {
+                    "args": "¬(0 ≤ f x1 - f x)",
+                    "id": "68",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "¬(0 ≤ f x1 - f x) ⊢ ¬(0 ≤ f x1 - f x)"
+                },
+                {
+                    "args": "if_not_P, {'a: real, P: 0 ≤ f x1 - f x, x: f x1 - f x, y: -(f x1 - f x)}",
+                    "id": "69",
+                    "prevs": [
+                        "68"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(0 ≤ f x1 - f x) ⊢ (if 0 ≤ f x1 - f x then f x1 - f x else -(f x1 - f x)) = -(f x1 - f x)"
+                },
+                {
+                    "args": "",
+                    "id": "70",
+                    "prevs": [
+                        "63",
+                        "69"
+                    ],
+                    "rule": "transitive",
+                    "th": "¬(0 ≤ f x1 - f x) ⊢ abs (f x1 - f x) = -(f x1 - f x)"
+                },
+                {
+                    "args": "abs (f x1 - f x) < e",
+                    "id": "71",
+                    "prevs": [
+                        "18",
+                        "21",
+                        "21",
+                        "26",
+                        "29",
+                        "43",
+                        "61",
+                        "68",
+                        "70"
+                    ],
+                    "rule": "real_linarith",
+                    "th": "(0::real) < e, 0 < d ∧ (∀x1. 0 < abs (x1 - x) ⟶ abs (x1 - x) < d ⟶ abs (f x1 - f x) < e), abs (x1 - x) < d, ¬(0 < abs (x1 - x)), ¬(0 ≤ f x1 - f x) ⊢ abs (f x1 - f x) < e"
+                },
+                {
+                    "args": "¬(0 ≤ f x1 - f x)",
+                    "id": "72",
+                    "prevs": [
+                        "71"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "(0::real) < e, 0 < d ∧ (∀x1. 0 < abs (x1 - x) ⟶ abs (x1 - x) < d ⟶ abs (f x1 - f x) < e), abs (x1 - x) < d, ¬(0 < abs (x1 - x)) ⊢ ¬(0 ≤ f x1 - f x) ⟶ abs (f x1 - f x) < e"
+                },
+                {
+                    "args": "classical_cases, {A: 0 ≤ f x1 - f x, C: abs (f x1 - f x) < e}",
+                    "id": "73",
+                    "prevs": [
+                        "67",
+                        "72"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "(0::real) < e, 0 < d ∧ (∀x1. 0 < abs (x1 - x) ⟶ abs (x1 - x) < d ⟶ abs (f x1 - f x) < e), abs (x1 - x) < d, ¬(0 < abs (x1 - x)) ⊢ abs (f x1 - f x) < e"
+                },
+                {
+                    "args": "¬(0 < abs (x1 - x))",
+                    "id": "74",
+                    "prevs": [
+                        "73"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "(0::real) < e, 0 < d ∧ (∀x1. 0 < abs (x1 - x) ⟶ abs (x1 - x) < d ⟶ abs (f x1 - f x) < e), abs (x1 - x) < d ⊢ ¬(0 < abs (x1 - x)) ⟶ abs (f x1 - f x) < e"
+                },
+                {
+                    "args": "classical_cases",
+                    "id": "75",
+                    "prevs": [
+                        "28",
+                        "74"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "0 < d ∧ (∀x1. 0 < abs (x1 - x) ⟶ abs (x1 - x) < d ⟶ abs (f x1 - f x) < e), abs (x1 - x) < d, (0::real) < e ⊢ abs (f x1 - f x) < e"
+                },
+                {
+                    "args": "abs (x1 - x) < d",
+                    "id": "76",
+                    "prevs": [
+                        "75"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "0 < d ∧ (∀x1. 0 < abs (x1 - x) ⟶ abs (x1 - x) < d ⟶ abs (f x1 - f x) < e), (0::real) < e ⊢ abs (x1 - x) < d ⟶ abs (f x1 - f x) < e"
+                },
+                {
+                    "args": "(x1::real)",
+                    "id": "77",
+                    "prevs": [
+                        "76"
+                    ],
+                    "rule": "forall_intr",
+                    "th": "0 < d ∧ (∀x1. 0 < abs (x1 - x) ⟶ abs (x1 - x) < d ⟶ abs (f x1 - f x) < e), (0::real) < e ⊢ ∀x1. abs (x1 - x) < d ⟶ abs (f x1 - f x) < e"
+                },
+                {
+                    "args": "conjI",
+                    "id": "78",
+                    "prevs": [
+                        "21",
+                        "77"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "0 < d ∧ (∀x1. 0 < abs (x1 - x) ⟶ abs (x1 - x) < d ⟶ abs (f x1 - f x) < e), (0::real) < e ⊢ 0 < d ∧ (∀x1. abs (x1 - x) < d ⟶ abs (f x1 - f x) < e)"
+                },
+                {
+                    "args": "exI, {'a: real, P: λa1. 0 < a1 ∧ (∀x1. abs (x1 - x) < a1 ⟶ abs (f x1 - f x) < e), a: (d::real)}",
+                    "id": "79",
+                    "prevs": [
+                        "78"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "0 < d ∧ (∀x1. 0 < abs (x1 - x) ⟶ abs (x1 - x) < d ⟶ abs (f x1 - f x) < e), (0::real) < e ⊢ ∃d. 0 < d ∧ (∀x1. abs (x1 - x) < d ⟶ abs (f x1 - f x) < e)"
+                },
+                {
+                    "args": "0 < d ∧ (∀x1. 0 < abs (x1 - x) ⟶ abs (x1 - x) < d ⟶ abs (f x1 - f x) < e)",
+                    "id": "80",
+                    "prevs": [
+                        "79"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "(0::real) < e ⊢ 0 < d ∧ (∀x1. 0 < abs (x1 - x) ⟶ abs (x1 - x) < d ⟶ abs (f x1 - f x) < e) ⟶ (∃d1. 0 < d1 ∧ (∀x1. abs (x1 - x) < d1 ⟶ abs (f x1 - f x) < e))"
+                },
+                {
+                    "args": "(d::real)",
+                    "id": "81",
+                    "prevs": [
+                        "80"
+                    ],
+                    "rule": "forall_intr",
+                    "th": "(0::real) < e ⊢ ∀d. 0 < d ∧ (∀x1. 0 < abs (x1 - x) ⟶ abs (x1 - x) < d ⟶ abs (f x1 - f x) < e) ⟶ (∃d1. 0 < d1 ∧ (∀x1. abs (x1 - x) < d1 ⟶ abs (f x1 - f x) < e))"
+                },
+                {
+                    "args": "exE",
+                    "id": "82",
+                    "prevs": [
+                        "19",
+                        "81"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "real_continuous f (atreal x), (0::real) < e ⊢ ∃d. 0 < d ∧ (∀x1. abs (x1 - x) < d ⟶ abs (f x1 - f x) < e)"
+                },
+                {
+                    "args": "(0::real) < e",
+                    "id": "83",
+                    "prevs": [
+                        "82"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "real_continuous f (atreal x) ⊢ 0 < e ⟶ (∃d. 0 < d ∧ (∀x1. abs (x1 - x) < d ⟶ abs (f x1 - f x) < e))"
+                },
+                {
+                    "args": "(e::real)",
+                    "id": "84",
+                    "prevs": [
+                        "83"
+                    ],
+                    "rule": "forall_intr",
+                    "th": "real_continuous f (atreal x) ⊢ ∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x1. abs (x1 - x) < d ⟶ abs (f x1 - f x) < e))"
+                },
+                {
+                    "args": "negE",
+                    "id": "85",
+                    "prevs": [
+                        "12",
+                        "84"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬(real_continuous f (atreal x) ⟷ (∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x1. abs (x1 - x) < d ⟶ abs (f x1 - f x) < e)))), real_continuous f (atreal x) ⊢ false"
+                },
+                {
+                    "args": "real_continuous f (atreal x)",
+                    "id": "86",
+                    "prevs": [
+                        "85"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(real_continuous f (atreal x) ⟷ (∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x1. abs (x1 - x) < d ⟶ abs (f x1 - f x) < e)))) ⊢ real_continuous f (atreal x) ⟶ false"
+                },
+                {
+                    "args": "classical, {A: ∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x1. abs (x1 - x) < d ⟶ abs (f x1 - f x) < e))}",
+                    "id": "87",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ (∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x1. abs (x1 - x) < d ⟶ abs (f x1 - f x) < e))) ∨ ¬(∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x1. abs (x1 - x) < d ⟶ abs (f x1 - f x) < e)))"
+                },
+                {
+                    "args": "¬(real_continuous f (atreal x))",
+                    "id": "88",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "¬(real_continuous f (atreal x)) ⊢ ¬(real_continuous f (atreal x))"
+                },
+                {
+                    "args": "",
+                    "id": "89",
+                    "prevs": [
+                        "14"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ tendsto_real f (f x) (atreal x) ⟷ real_continuous f (atreal x)"
+                },
+                {
+                    "args": "tendsto_real_def, {'a: real, f: f, l: f x, net: atreal x}",
+                    "id": "90",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ tendsto_real f (f x) (atreal x) ⟷ (∀e. 0 < e ⟶ eventually (λx1. abs (f x1 - f x) < e) (atreal x))"
+                },
+                {
+                    "args": "",
+                    "id": "91",
+                    "prevs": [
+                        "90"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ (∀e. 0 < e ⟶ eventually (λx1. abs (f x1 - f x) < e) (atreal x)) ⟷ tendsto_real f (f x) (atreal x)"
+                },
+                {
+                    "args": "(e::real)",
+                    "id": "92",
+                    "prevs": [
+                        "5"
+                    ],
+                    "rule": "forall_elim",
+                    "th": "∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x1. abs (x1 - x) < d ⟶ abs (f x1 - f x) < e)) ⊢ 0 < e ⟶ (∃d. 0 < d ∧ (∀x1. abs (x1 - x) < d ⟶ abs (f x1 - f x) < e))"
+                },
+                {
+                    "args": "",
+                    "id": "93",
+                    "prevs": [
+                        "92",
+                        "18"
+                    ],
+                    "rule": "implies_elim",
+                    "th": "∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x1. abs (x1 - x) < d ⟶ abs (f x1 - f x) < e)), (0::real) < e ⊢ ∃d. 0 < d ∧ (∀x1. abs (x1 - x) < d ⟶ abs (f x1 - f x) < e)"
+                },
+                {
+                    "args": "eventually_atreal, {a: x, p: λx1. abs (f x1 - f x) < e}",
+                    "id": "94",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ eventually (λx1. abs (f x1 - f x) < e) (atreal x) ⟷ (∃d. 0 < d ∧ (∀x1. 0 < abs (x1 - x) ⟶ abs (x1 - x) < d ⟶ abs (f x1 - f x) < e))"
+                },
+                {
+                    "args": "",
+                    "id": "95",
+                    "prevs": [
+                        "94"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ (∃d. 0 < d ∧ (∀x1. 0 < abs (x1 - x) ⟶ abs (x1 - x) < d ⟶ abs (f x1 - f x) < e)) ⟷ eventually (λx1. abs (f x1 - f x) < e) (atreal x)"
+                },
+                {
+                    "args": "0 < d ∧ (∀x1. abs (x1 - x) < d ⟶ abs (f x1 - f x) < e)",
+                    "id": "96",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "0 < d ∧ (∀x1. abs (x1 - x) < d ⟶ abs (f x1 - f x) < e) ⊢ 0 < d ∧ (∀x1. abs (x1 - x) < d ⟶ abs (f x1 - f x) < e)"
+                },
+                {
+                    "args": "conjD1",
+                    "id": "97",
+                    "prevs": [
+                        "96"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "0 < d ∧ (∀x1. abs (x1 - x) < d ⟶ abs (f x1 - f x) < e) ⊢ (0::real) < d"
+                },
+                {
+                    "args": "conjD2",
+                    "id": "98",
+                    "prevs": [
+                        "96"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "0 < d ∧ (∀x1. abs (x1 - x) < d ⟶ abs (f x1 - f x) < e) ⊢ ∀x1. abs (x1 - x) < d ⟶ abs (f x1 - f x) < e"
+                },
+                {
+                    "args": "(x1::real)",
+                    "id": "99",
+                    "prevs": [
+                        "98"
+                    ],
+                    "rule": "forall_elim",
+                    "th": "0 < d ∧ (∀x1. abs (x1 - x) < d ⟶ abs (f x1 - f x) < e) ⊢ abs (x1 - x) < d ⟶ abs (f x1 - f x) < e"
+                },
+                {
+                    "args": "0 < abs (x1 - x)",
+                    "id": "100",
+                    "prevs": [
+                        "99"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "0 < d ∧ (∀x1. abs (x1 - x) < d ⟶ abs (f x1 - f x) < e) ⊢ 0 < abs (x1 - x) ⟶ abs (x1 - x) < d ⟶ abs (f x1 - f x) < e"
+                },
+                {
+                    "args": "(x1::real)",
+                    "id": "101",
+                    "prevs": [
+                        "100"
+                    ],
+                    "rule": "forall_intr",
+                    "th": "0 < d ∧ (∀x1. abs (x1 - x) < d ⟶ abs (f x1 - f x) < e) ⊢ ∀x1. 0 < abs (x1 - x) ⟶ abs (x1 - x) < d ⟶ abs (f x1 - f x) < e"
+                },
+                {
+                    "args": "conjI",
+                    "id": "102",
+                    "prevs": [
+                        "97",
+                        "101"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "0 < d ∧ (∀x1. abs (x1 - x) < d ⟶ abs (f x1 - f x) < e) ⊢ 0 < d ∧ (∀x1. 0 < abs (x1 - x) ⟶ abs (x1 - x) < d ⟶ abs (f x1 - f x) < e)"
+                },
+                {
+                    "args": "exI, {'a: real, P: λa1. 0 < a1 ∧ (∀x1. 0 < abs (x1 - x) ⟶ abs (x1 - x) < a1 ⟶ abs (f x1 - f x) < e), a: (d::real)}",
+                    "id": "103",
+                    "prevs": [
+                        "102"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "0 < d ∧ (∀x1. abs (x1 - x) < d ⟶ abs (f x1 - f x) < e) ⊢ ∃d. 0 < d ∧ (∀x1. 0 < abs (x1 - x) ⟶ abs (x1 - x) < d ⟶ abs (f x1 - f x) < e)"
+                },
+                {
+                    "args": "",
+                    "id": "104",
+                    "prevs": [
+                        "95",
+                        "103"
+                    ],
+                    "rule": "rewrite_fact_with_prev",
+                    "th": "0 < d ∧ (∀x1. abs (x1 - x) < d ⟶ abs (f x1 - f x) < e) ⊢ eventually (λx1. abs (f x1 - f x) < e) (atreal x)"
+                },
+                {
+                    "args": "0 < d ∧ (∀x1. abs (x1 - x) < d ⟶ abs (f x1 - f x) < e)",
+                    "id": "105",
+                    "prevs": [
+                        "104"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ 0 < d ∧ (∀x1. abs (x1 - x) < d ⟶ abs (f x1 - f x) < e) ⟶ eventually (λx1. abs (f x1 - f x) < e) (atreal x)"
+                },
+                {
+                    "args": "(d::real)",
+                    "id": "106",
+                    "prevs": [
+                        "105"
+                    ],
+                    "rule": "forall_intr",
+                    "th": "⊢ ∀d. 0 < d ∧ (∀x1. abs (x1 - x) < d ⟶ abs (f x1 - f x) < e) ⟶ eventually (λx1. abs (f x1 - f x) < e) (atreal x)"
+                },
+                {
+                    "args": "exE",
+                    "id": "107",
+                    "prevs": [
+                        "93",
+                        "106"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x1. abs (x1 - x) < d ⟶ abs (f x1 - f x) < e)), (0::real) < e ⊢ eventually (λx1. abs (f x1 - f x) < e) (atreal x)"
+                },
+                {
+                    "args": "(0::real) < e",
+                    "id": "108",
+                    "prevs": [
+                        "107"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x1. abs (x1 - x) < d ⟶ abs (f x1 - f x) < e)) ⊢ 0 < e ⟶ eventually (λx1. abs (f x1 - f x) < e) (atreal x)"
+                },
+                {
+                    "args": "(e::real)",
+                    "id": "109",
+                    "prevs": [
+                        "108"
+                    ],
+                    "rule": "forall_intr",
+                    "th": "∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x1. abs (x1 - x) < d ⟶ abs (f x1 - f x) < e)) ⊢ ∀e. 0 < e ⟶ eventually (λx1. abs (f x1 - f x) < e) (atreal x)"
+                },
+                {
+                    "args": "",
+                    "id": "110",
+                    "prevs": [
+                        "91",
+                        "109"
+                    ],
+                    "rule": "rewrite_fact_with_prev",
+                    "th": "∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x1. abs (x1 - x) < d ⟶ abs (f x1 - f x) < e)) ⊢ tendsto_real f (f x) (atreal x)"
+                },
+                {
+                    "args": "",
+                    "id": "111",
+                    "prevs": [
+                        "89",
+                        "110"
+                    ],
+                    "rule": "rewrite_fact_with_prev",
+                    "th": "∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x1. abs (x1 - x) < d ⟶ abs (f x1 - f x) < e)) ⊢ real_continuous f (atreal x)"
+                },
+                {
+                    "args": "negE",
+                    "id": "112",
+                    "prevs": [
+                        "88",
+                        "111"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬(real_continuous f (atreal x)), ∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x1. abs (x1 - x) < d ⟶ abs (f x1 - f x) < e)) ⊢ false"
+                },
+                {
+                    "args": "∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x1. abs (x1 - x) < d ⟶ abs (f x1 - f x) < e))",
+                    "id": "113",
+                    "prevs": [
+                        "112"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(real_continuous f (atreal x)) ⊢ (∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x1. abs (x1 - x) < d ⟶ abs (f x1 - f x) < e))) ⟶ false"
+                },
+                {
+                    "args": "negE",
+                    "id": "114",
+                    "prevs": [
+                        "88",
+                        "7"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬(real_continuous f (atreal x)), real_continuous f (atreal x) ⊢ false"
+                },
+                {
+                    "args": "real_continuous f (atreal x)",
+                    "id": "115",
+                    "prevs": [
+                        "114"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(real_continuous f (atreal x)) ⊢ real_continuous f (atreal x) ⟶ false"
+                },
+                {
+                    "args": "¬(∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x1. abs (x1 - x) < d ⟶ abs (f x1 - f x) < e)))",
+                    "id": "116",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "¬(∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x1. abs (x1 - x) < d ⟶ abs (f x1 - f x) < e))) ⊢ ¬(∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x1. abs (x1 - x) < d ⟶ abs (f x1 - f x) < e)))"
+                },
+                {
+                    "args": "∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x1. abs (x1 - x) < d ⟶ abs (f x1 - f x) < e))",
+                    "id": "117",
+                    "prevs": [
+                        "5"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ (∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x1. abs (x1 - x) < d ⟶ abs (f x1 - f x) < e))) ⟶ (∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x1. abs (x1 - x) < d ⟶ abs (f x1 - f x) < e)))"
+                },
+                {
+                    "args": "falseE, {A: ∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x1. abs (x1 - x) < d ⟶ abs (f x1 - f x) < e))}",
+                    "id": "118",
+                    "prevs": [
+                        "114"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(real_continuous f (atreal x)), real_continuous f (atreal x) ⊢ ∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x1. abs (x1 - x) < d ⟶ abs (f x1 - f x) < e))"
+                },
+                {
+                    "args": "real_continuous f (atreal x)",
+                    "id": "119",
+                    "prevs": [
+                        "118"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(real_continuous f (atreal x)) ⊢ real_continuous f (atreal x) ⟶ (∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x1. abs (x1 - x) < d ⟶ abs (f x1 - f x) < e)))"
+                },
+                {
+                    "args": "negE",
+                    "id": "120",
+                    "prevs": [
+                        "116",
+                        "5"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬(∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x1. abs (x1 - x) < d ⟶ abs (f x1 - f x) < e))), ∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x1. abs (x1 - x) < d ⟶ abs (f x1 - f x) < e)) ⊢ false"
+                },
+                {
+                    "args": "falseE, {A: real_continuous f (atreal x)}",
+                    "id": "121",
+                    "prevs": [
+                        "120"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x1. abs (x1 - x) < d ⟶ abs (f x1 - f x) < e))), ∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x1. abs (x1 - x) < d ⟶ abs (f x1 - f x) < e)) ⊢ real_continuous f (atreal x)"
+                },
+                {
+                    "args": "∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x1. abs (x1 - x) < d ⟶ abs (f x1 - f x) < e))",
+                    "id": "122",
+                    "prevs": [
+                        "121"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x1. abs (x1 - x) < d ⟶ abs (f x1 - f x) < e))) ⊢ (∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x1. abs (x1 - x) < d ⟶ abs (f x1 - f x) < e))) ⟶ real_continuous f (atreal x)"
+                },
+                {
+                    "args": "iffI",
+                    "id": "123",
+                    "prevs": [
+                        "119",
+                        "122"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬(real_continuous f (atreal x)), ¬(∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x1. abs (x1 - x) < d ⟶ abs (f x1 - f x) < e))) ⊢ real_continuous f (atreal x) ⟷ (∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x1. abs (x1 - x) < d ⟶ abs (f x1 - f x) < e)))"
+                },
+                {
+                    "args": "negE",
+                    "id": "124",
+                    "prevs": [
+                        "4",
+                        "123"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬(real_continuous f (atreal x) ⟷ (∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x1. abs (x1 - x) < d ⟶ abs (f x1 - f x) < e)))), ¬(real_continuous f (atreal x)), ¬(∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x1. abs (x1 - x) < d ⟶ abs (f x1 - f x) < e))) ⊢ false"
+                },
+                {
+                    "args": "falseE, {A: ∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x1. abs (x1 - x) < d ⟶ abs (f x1 - f x) < e))}",
+                    "id": "125",
+                    "prevs": [
+                        "124"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(real_continuous f (atreal x) ⟷ (∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x1. abs (x1 - x) < d ⟶ abs (f x1 - f x) < e)))), ¬(real_continuous f (atreal x)), ¬(∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x1. abs (x1 - x) < d ⟶ abs (f x1 - f x) < e))) ⊢ ∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x1. abs (x1 - x) < d ⟶ abs (f x1 - f x) < e))"
+                },
+                {
+                    "args": "¬(∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x1. abs (x1 - x) < d ⟶ abs (f x1 - f x) < e)))",
+                    "id": "126",
+                    "prevs": [
+                        "125"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(real_continuous f (atreal x) ⟷ (∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x1. abs (x1 - x) < d ⟶ abs (f x1 - f x) < e)))), ¬(real_continuous f (atreal x)) ⊢ ¬(∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x1. abs (x1 - x) < d ⟶ abs (f x1 - f x) < e))) ⟶ (∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x1. abs (x1 - x) < d ⟶ abs (f x1 - f x) < e)))"
+                },
+                {
+                    "args": "disjE, {A: ∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x1. abs (x1 - x) < d ⟶ abs (f x1 - f x) < e)), B: ¬(∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x1. abs (x1 - x) < d ⟶ abs (f x1 - f x) < e))), C: ∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x1. abs (x1 - x) < d ⟶ abs (f x1 - f x) < e))}",
+                    "id": "127",
+                    "prevs": [
+                        "87",
+                        "117",
+                        "126"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(real_continuous f (atreal x) ⟷ (∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x1. abs (x1 - x) < d ⟶ abs (f x1 - f x) < e)))), ¬(real_continuous f (atreal x)) ⊢ ∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x1. abs (x1 - x) < d ⟶ abs (f x1 - f x) < e))"
+                },
+                {
+                    "args": "negE",
+                    "id": "128",
+                    "prevs": [
+                        "116",
+                        "127"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬(∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x1. abs (x1 - x) < d ⟶ abs (f x1 - f x) < e))), ¬(real_continuous f (atreal x) ⟷ (∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x1. abs (x1 - x) < d ⟶ abs (f x1 - f x) < e)))), ¬(real_continuous f (atreal x)) ⊢ false"
+                },
+                {
+                    "args": "¬(real_continuous f (atreal x))",
+                    "id": "129",
+                    "prevs": [
+                        "128"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x1. abs (x1 - x) < d ⟶ abs (f x1 - f x) < e))), ¬(real_continuous f (atreal x) ⟷ (∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x1. abs (x1 - x) < d ⟶ abs (f x1 - f x) < e)))) ⊢ ¬(real_continuous f (atreal x)) ⟶ false"
+                },
+                {
+                    "args": "disjE, {A: real_continuous f (atreal x), B: ¬(real_continuous f (atreal x)), C: false}",
+                    "id": "130",
+                    "prevs": [
+                        "3",
+                        "115",
+                        "129"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(real_continuous f (atreal x)), ¬(∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x1. abs (x1 - x) < d ⟶ abs (f x1 - f x) < e))), ¬(real_continuous f (atreal x) ⟷ (∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x1. abs (x1 - x) < d ⟶ abs (f x1 - f x) < e)))) ⊢ false"
+                },
+                {
+                    "args": "¬(∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x1. abs (x1 - x) < d ⟶ abs (f x1 - f x) < e)))",
+                    "id": "131",
+                    "prevs": [
+                        "130"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(real_continuous f (atreal x)), ¬(real_continuous f (atreal x) ⟷ (∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x1. abs (x1 - x) < d ⟶ abs (f x1 - f x) < e)))) ⊢ ¬(∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x1. abs (x1 - x) < d ⟶ abs (f x1 - f x) < e))) ⟶ false"
+                },
+                {
+                    "args": "disjE, {A: ∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x1. abs (x1 - x) < d ⟶ abs (f x1 - f x) < e)), B: ¬(∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x1. abs (x1 - x) < d ⟶ abs (f x1 - f x) < e))), C: false}",
+                    "id": "132",
+                    "prevs": [
+                        "87",
+                        "113",
+                        "131"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(real_continuous f (atreal x)), ¬(real_continuous f (atreal x) ⟷ (∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x1. abs (x1 - x) < d ⟶ abs (f x1 - f x) < e)))) ⊢ false"
+                },
+                {
+                    "args": "¬(real_continuous f (atreal x))",
+                    "id": "133",
+                    "prevs": [
+                        "132"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(real_continuous f (atreal x) ⟷ (∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x1. abs (x1 - x) < d ⟶ abs (f x1 - f x) < e)))) ⊢ ¬(real_continuous f (atreal x)) ⟶ false"
+                },
+                {
+                    "args": "disjE, {A: real_continuous f (atreal x), B: ¬(real_continuous f (atreal x)), C: false}",
+                    "id": "134",
+                    "prevs": [
+                        "3",
+                        "86",
+                        "133"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(real_continuous f (atreal x) ⟷ (∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x1. abs (x1 - x) < d ⟶ abs (f x1 - f x) < e)))) ⊢ false"
+                },
+                {
+                    "args": "falseE, {A: real_continuous f (atreal x) ⟷ (∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x1. abs (x1 - x) < d ⟶ abs (f x1 - f x) < e)))}",
+                    "id": "135",
+                    "prevs": [
+                        "134"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(real_continuous f (atreal x) ⟷ (∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x1. abs (x1 - x) < d ⟶ abs (f x1 - f x) < e)))) ⊢ real_continuous f (atreal x) ⟷ (∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x1. abs (x1 - x) < d ⟶ abs (f x1 - f x) < e)))"
+                },
+                {
+                    "args": "¬(real_continuous f (atreal x) ⟷ (∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x1. abs (x1 - x) < d ⟶ abs (f x1 - f x) < e))))",
+                    "id": "136",
+                    "prevs": [
+                        "135"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ ¬(real_continuous f (atreal x) ⟷ (∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x1. abs (x1 - x) < d ⟶ abs (f x1 - f x) < e)))) ⟶ real_continuous f (atreal x) ⟷ (∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x1. abs (x1 - x) < d ⟶ abs (f x1 - f x) < e)))"
+                },
+                {
+                    "args": "disjE, {A: real_continuous f (atreal x) ⟷ (∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x1. abs (x1 - x) < d ⟶ abs (f x1 - f x) < e))), B: ¬(real_continuous f (atreal x) ⟷ (∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x1. abs (x1 - x) < d ⟶ abs (f x1 - f x) < e)))), C: real_continuous f (atreal x) ⟷ (∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x1. abs (x1 - x) < d ⟶ abs (f x1 - f x) < e)))}",
+                    "id": "137",
+                    "prevs": [
+                        "0",
+                        "2",
+                        "136"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ real_continuous f (atreal x) ⟷ (∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x1. abs (x1 - x) < d ⟶ abs (f x1 - f x) < e)))"
+                }
+            ],
             "prop": [
                 "real_continuous f (atreal x) ⟷ ",
                 "(∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x1. abs (x1 - x) < d ⟶ abs (f x1 - f x) < e)))"
             ],
+            "source": {
+                "function": "real_continuous_atreal1",
+                "line": 31,
+                "module": "scripts.library_pyproofs.realanalysis"
+            },
             "ty": "thm",
             "vars": {
                 "f": "real ⇒ real",
@@ -9758,10 +13079,547 @@
                 "hint_forward"
             ],
             "name": "real_continuous_on_compose",
+            "num_gaps": 0,
+            "proof": [
+                {
+                    "args": "real_continuous_on_def, {f: λx. g (f x), s: s}",
+                    "id": "0",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ real_continuous_on (λx. g (f x)) s ⟷ (∀x. x ∈ s ⟶ (∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x1. x1 ∈ s ∧ abs (x1 - x) < d ⟶ abs (g (f x1) - g (f x)) < e))))"
+                },
+                {
+                    "args": "",
+                    "id": "1",
+                    "prevs": [
+                        "0"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ (∀x. x ∈ s ⟶ (∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x1. x1 ∈ s ∧ abs (x1 - x) < d ⟶ abs (g (f x1) - g (f x)) < e)))) ⟷ real_continuous_on (λx. g (f x)) s"
+                },
+                {
+                    "args": "real_continuous_on_def, {f: g, s: image f s}",
+                    "id": "2",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ real_continuous_on g (image f s) ⟷ (∀y. y ∈ image f s ⟶ (∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀y1. y1 ∈ image f s ∧ abs (y1 - y) < d ⟶ abs (g y1 - g y) < e))))"
+                },
+                {
+                    "args": "real_continuous_on g (image f s)",
+                    "id": "3",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "real_continuous_on g (image f s) ⊢ real_continuous_on g (image f s)"
+                },
+                {
+                    "args": "",
+                    "id": "4",
+                    "prevs": [
+                        "2",
+                        "3"
+                    ],
+                    "rule": "equal_elim",
+                    "th": "real_continuous_on g (image f s) ⊢ ∀y. y ∈ image f s ⟶ (∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀y1. y1 ∈ image f s ∧ abs (y1 - y) < d ⟶ abs (g y1 - g y) < e)))"
+                },
+                {
+                    "args": "f x",
+                    "id": "5",
+                    "prevs": [
+                        "4"
+                    ],
+                    "rule": "forall_elim",
+                    "th": "real_continuous_on g (image f s) ⊢ f x ∈ image f s ⟶ (∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀y1. y1 ∈ image f s ∧ abs (y1 - f x) < d ⟶ abs (g y1 - g (f x)) < e)))"
+                },
+                {
+                    "args": "in_image, {'a: real, 'b: real, f: f, s: s, y: f x}",
+                    "id": "6",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ f x ∈ image f s ⟷ (∃x1. f x = f x1 ∧ x1 ∈ s)"
+                },
+                {
+                    "args": "",
+                    "id": "7",
+                    "prevs": [
+                        "6"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ (∃x1. f x = f x1 ∧ x1 ∈ s) ⟷ f x ∈ image f s"
+                },
+                {
+                    "args": "f x",
+                    "id": "8",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ f x = f x"
+                },
+                {
+                    "args": "x ∈ s",
+                    "id": "9",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "x ∈ s ⊢ x ∈ s"
+                },
+                {
+                    "args": "conjI",
+                    "id": "10",
+                    "prevs": [
+                        "8",
+                        "9"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "x ∈ s ⊢ f x = f x ∧ x ∈ s"
+                },
+                {
+                    "args": "exI, {'a: real, P: λa1. f x = f a1 ∧ a1 ∈ s, a: (x::real)}",
+                    "id": "11",
+                    "prevs": [
+                        "10"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "x ∈ s ⊢ ∃x2. f x = f x2 ∧ x2 ∈ s"
+                },
+                {
+                    "args": "",
+                    "id": "12",
+                    "prevs": [
+                        "7",
+                        "11"
+                    ],
+                    "rule": "rewrite_fact_with_prev",
+                    "th": "x ∈ s ⊢ f x ∈ image f s"
+                },
+                {
+                    "args": "",
+                    "id": "13",
+                    "prevs": [
+                        "5",
+                        "12"
+                    ],
+                    "rule": "implies_elim",
+                    "th": "real_continuous_on g (image f s), x ∈ s ⊢ ∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀y1. y1 ∈ image f s ∧ abs (y1 - f x) < d ⟶ abs (g y1 - g (f x)) < e))"
+                },
+                {
+                    "args": "(e::real)",
+                    "id": "14",
+                    "prevs": [
+                        "13"
+                    ],
+                    "rule": "forall_elim",
+                    "th": "real_continuous_on g (image f s), x ∈ s ⊢ 0 < e ⟶ (∃d. 0 < d ∧ (∀y1. y1 ∈ image f s ∧ abs (y1 - f x) < d ⟶ abs (g y1 - g (f x)) < e))"
+                },
+                {
+                    "args": "(0::real) < e",
+                    "id": "15",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "(0::real) < e ⊢ (0::real) < e"
+                },
+                {
+                    "args": "",
+                    "id": "16",
+                    "prevs": [
+                        "14",
+                        "15"
+                    ],
+                    "rule": "implies_elim",
+                    "th": "real_continuous_on g (image f s), x ∈ s, (0::real) < e ⊢ ∃d. 0 < d ∧ (∀y1. y1 ∈ image f s ∧ abs (y1 - f x) < d ⟶ abs (g y1 - g (f x)) < e)"
+                },
+                {
+                    "args": "real_continuous_on_def, {f: f, s: s}",
+                    "id": "17",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ real_continuous_on f s ⟷ (∀x. x ∈ s ⟶ (∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x1. x1 ∈ s ∧ abs (x1 - x) < d ⟶ abs (f x1 - f x) < e))))"
+                },
+                {
+                    "args": "real_continuous_on f s",
+                    "id": "18",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "real_continuous_on f s ⊢ real_continuous_on f s"
+                },
+                {
+                    "args": "",
+                    "id": "19",
+                    "prevs": [
+                        "17",
+                        "18"
+                    ],
+                    "rule": "equal_elim",
+                    "th": "real_continuous_on f s ⊢ ∀x. x ∈ s ⟶ (∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x1. x1 ∈ s ∧ abs (x1 - x) < d ⟶ abs (f x1 - f x) < e)))"
+                },
+                {
+                    "args": "(x::real)",
+                    "id": "20",
+                    "prevs": [
+                        "19"
+                    ],
+                    "rule": "forall_elim",
+                    "th": "real_continuous_on f s ⊢ x ∈ s ⟶ (∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x1. x1 ∈ s ∧ abs (x1 - x) < d ⟶ abs (f x1 - f x) < e)))"
+                },
+                {
+                    "args": "",
+                    "id": "21",
+                    "prevs": [
+                        "20",
+                        "9"
+                    ],
+                    "rule": "implies_elim",
+                    "th": "real_continuous_on f s, x ∈ s ⊢ ∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x1. x1 ∈ s ∧ abs (x1 - x) < d ⟶ abs (f x1 - f x) < e))"
+                },
+                {
+                    "args": "(d1::real)",
+                    "id": "22",
+                    "prevs": [
+                        "21"
+                    ],
+                    "rule": "forall_elim",
+                    "th": "real_continuous_on f s, x ∈ s ⊢ 0 < d1 ⟶ (∃d. 0 < d ∧ (∀x1. x1 ∈ s ∧ abs (x1 - x) < d ⟶ abs (f x1 - f x) < d1))"
+                },
+                {
+                    "args": "0 < d1 ∧ (∀y1. y1 ∈ image f s ∧ abs (y1 - f x) < d1 ⟶ abs (g y1 - g (f x)) < e)",
+                    "id": "23",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "0 < d1 ∧ (∀y1. y1 ∈ image f s ∧ abs (y1 - f x) < d1 ⟶ abs (g y1 - g (f x)) < e) ⊢ 0 < d1 ∧ (∀y1. y1 ∈ image f s ∧ abs (y1 - f x) < d1 ⟶ abs (g y1 - g (f x)) < e)"
+                },
+                {
+                    "args": "conjD1",
+                    "id": "24",
+                    "prevs": [
+                        "23"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "0 < d1 ∧ (∀y1. y1 ∈ image f s ∧ abs (y1 - f x) < d1 ⟶ abs (g y1 - g (f x)) < e) ⊢ (0::real) < d1"
+                },
+                {
+                    "args": "",
+                    "id": "25",
+                    "prevs": [
+                        "22",
+                        "24"
+                    ],
+                    "rule": "implies_elim",
+                    "th": "real_continuous_on f s, x ∈ s, 0 < d1 ∧ (∀y1. y1 ∈ image f s ∧ abs (y1 - f x) < d1 ⟶ abs (g y1 - g (f x)) < e) ⊢ ∃d. 0 < d ∧ (∀x1. x1 ∈ s ∧ abs (x1 - x) < d ⟶ abs (f x1 - f x) < d1)"
+                },
+                {
+                    "args": "0 < d2 ∧ (∀x1. x1 ∈ s ∧ abs (x1 - x) < d2 ⟶ abs (f x1 - f x) < d1)",
+                    "id": "26",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "0 < d2 ∧ (∀x1. x1 ∈ s ∧ abs (x1 - x) < d2 ⟶ abs (f x1 - f x) < d1) ⊢ 0 < d2 ∧ (∀x1. x1 ∈ s ∧ abs (x1 - x) < d2 ⟶ abs (f x1 - f x) < d1)"
+                },
+                {
+                    "args": "conjD1",
+                    "id": "27",
+                    "prevs": [
+                        "26"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "0 < d2 ∧ (∀x1. x1 ∈ s ∧ abs (x1 - x) < d2 ⟶ abs (f x1 - f x) < d1) ⊢ (0::real) < d2"
+                },
+                {
+                    "args": "conjD2",
+                    "id": "28",
+                    "prevs": [
+                        "23"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "0 < d1 ∧ (∀y1. y1 ∈ image f s ∧ abs (y1 - f x) < d1 ⟶ abs (g y1 - g (f x)) < e) ⊢ ∀y1. y1 ∈ image f s ∧ abs (y1 - f x) < d1 ⟶ abs (g y1 - g (f x)) < e"
+                },
+                {
+                    "args": "f x1",
+                    "id": "29",
+                    "prevs": [
+                        "28"
+                    ],
+                    "rule": "forall_elim",
+                    "th": "0 < d1 ∧ (∀y1. y1 ∈ image f s ∧ abs (y1 - f x) < d1 ⟶ abs (g y1 - g (f x)) < e) ⊢ f x1 ∈ image f s ∧ abs (f x1 - f x) < d1 ⟶ abs (g (f x1) - g (f x)) < e"
+                },
+                {
+                    "args": "in_image, {'a: real, 'b: real, f: f, s: s, y: f x1}",
+                    "id": "30",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ f x1 ∈ image f s ⟷ (∃x. f x1 = f x ∧ x ∈ s)"
+                },
+                {
+                    "args": "",
+                    "id": "31",
+                    "prevs": [
+                        "30"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ (∃x. f x1 = f x ∧ x ∈ s) ⟷ f x1 ∈ image f s"
+                },
+                {
+                    "args": "f x1",
+                    "id": "32",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ f x1 = f x1"
+                },
+                {
+                    "args": "x1 ∈ s ∧ abs (x1 - x) < d2",
+                    "id": "33",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "x1 ∈ s ∧ abs (x1 - x) < d2 ⊢ x1 ∈ s ∧ abs (x1 - x) < d2"
+                },
+                {
+                    "args": "conjD1",
+                    "id": "34",
+                    "prevs": [
+                        "33"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "x1 ∈ s ∧ abs (x1 - x) < d2 ⊢ x1 ∈ s"
+                },
+                {
+                    "args": "conjI",
+                    "id": "35",
+                    "prevs": [
+                        "32",
+                        "34"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "x1 ∈ s ∧ abs (x1 - x) < d2 ⊢ f x1 = f x1 ∧ x1 ∈ s"
+                },
+                {
+                    "args": "exI, {'a: real, P: λa1. f x1 = f a1 ∧ a1 ∈ s, a: (x1::real)}",
+                    "id": "36",
+                    "prevs": [
+                        "35"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "x1 ∈ s ∧ abs (x1 - x) < d2 ⊢ ∃x2. f x1 = f x2 ∧ x2 ∈ s"
+                },
+                {
+                    "args": "",
+                    "id": "37",
+                    "prevs": [
+                        "31",
+                        "36"
+                    ],
+                    "rule": "rewrite_fact_with_prev",
+                    "th": "x1 ∈ s ∧ abs (x1 - x) < d2 ⊢ f x1 ∈ image f s"
+                },
+                {
+                    "args": "conjD2",
+                    "id": "38",
+                    "prevs": [
+                        "26"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "0 < d2 ∧ (∀x1. x1 ∈ s ∧ abs (x1 - x) < d2 ⟶ abs (f x1 - f x) < d1) ⊢ ∀x1. x1 ∈ s ∧ abs (x1 - x) < d2 ⟶ abs (f x1 - f x) < d1"
+                },
+                {
+                    "args": "(x1::real)",
+                    "id": "39",
+                    "prevs": [
+                        "38"
+                    ],
+                    "rule": "forall_elim",
+                    "th": "0 < d2 ∧ (∀x1. x1 ∈ s ∧ abs (x1 - x) < d2 ⟶ abs (f x1 - f x) < d1) ⊢ x1 ∈ s ∧ abs (x1 - x) < d2 ⟶ abs (f x1 - f x) < d1"
+                },
+                {
+                    "args": "",
+                    "id": "40",
+                    "prevs": [
+                        "39",
+                        "33"
+                    ],
+                    "rule": "implies_elim",
+                    "th": "0 < d2 ∧ (∀x1. x1 ∈ s ∧ abs (x1 - x) < d2 ⟶ abs (f x1 - f x) < d1), x1 ∈ s ∧ abs (x1 - x) < d2 ⊢ abs (f x1 - f x) < d1"
+                },
+                {
+                    "args": "conjI",
+                    "id": "41",
+                    "prevs": [
+                        "37",
+                        "40"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "x1 ∈ s ∧ abs (x1 - x) < d2, 0 < d2 ∧ (∀x1. x1 ∈ s ∧ abs (x1 - x) < d2 ⟶ abs (f x1 - f x) < d1) ⊢ f x1 ∈ image f s ∧ abs (f x1 - f x) < d1"
+                },
+                {
+                    "args": "",
+                    "id": "42",
+                    "prevs": [
+                        "29",
+                        "41"
+                    ],
+                    "rule": "implies_elim",
+                    "th": "0 < d1 ∧ (∀y1. y1 ∈ image f s ∧ abs (y1 - f x) < d1 ⟶ abs (g y1 - g (f x)) < e), x1 ∈ s ∧ abs (x1 - x) < d2, 0 < d2 ∧ (∀x1. x1 ∈ s ∧ abs (x1 - x) < d2 ⟶ abs (f x1 - f x) < d1) ⊢ abs (g (f x1) - g (f x)) < e"
+                },
+                {
+                    "args": "x1 ∈ s ∧ abs (x1 - x) < d2",
+                    "id": "43",
+                    "prevs": [
+                        "42"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "0 < d1 ∧ (∀y1. y1 ∈ image f s ∧ abs (y1 - f x) < d1 ⟶ abs (g y1 - g (f x)) < e), 0 < d2 ∧ (∀x1. x1 ∈ s ∧ abs (x1 - x) < d2 ⟶ abs (f x1 - f x) < d1) ⊢ x1 ∈ s ∧ abs (x1 - x) < d2 ⟶ abs (g (f x1) - g (f x)) < e"
+                },
+                {
+                    "args": "(x1::real)",
+                    "id": "44",
+                    "prevs": [
+                        "43"
+                    ],
+                    "rule": "forall_intr",
+                    "th": "0 < d1 ∧ (∀y1. y1 ∈ image f s ∧ abs (y1 - f x) < d1 ⟶ abs (g y1 - g (f x)) < e), 0 < d2 ∧ (∀x1. x1 ∈ s ∧ abs (x1 - x) < d2 ⟶ abs (f x1 - f x) < d1) ⊢ ∀x1. x1 ∈ s ∧ abs (x1 - x) < d2 ⟶ abs (g (f x1) - g (f x)) < e"
+                },
+                {
+                    "args": "conjI",
+                    "id": "45",
+                    "prevs": [
+                        "27",
+                        "44"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "0 < d2 ∧ (∀x1. x1 ∈ s ∧ abs (x1 - x) < d2 ⟶ abs (f x1 - f x) < d1), 0 < d1 ∧ (∀y1. y1 ∈ image f s ∧ abs (y1 - f x) < d1 ⟶ abs (g y1 - g (f x)) < e) ⊢ 0 < d2 ∧ (∀x1. x1 ∈ s ∧ abs (x1 - x) < d2 ⟶ abs (g (f x1) - g (f x)) < e)"
+                },
+                {
+                    "args": "exI, {'a: real, P: λa1. 0 < a1 ∧ (∀x1. x1 ∈ s ∧ abs (x1 - x) < a1 ⟶ abs (g (f x1) - g (f x)) < e), a: (d2::real)}",
+                    "id": "46",
+                    "prevs": [
+                        "45"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "0 < d2 ∧ (∀x1. x1 ∈ s ∧ abs (x1 - x) < d2 ⟶ abs (f x1 - f x) < d1), 0 < d1 ∧ (∀y1. y1 ∈ image f s ∧ abs (y1 - f x) < d1 ⟶ abs (g y1 - g (f x)) < e) ⊢ ∃d. 0 < d ∧ (∀x1. x1 ∈ s ∧ abs (x1 - x) < d ⟶ abs (g (f x1) - g (f x)) < e)"
+                },
+                {
+                    "args": "0 < d2 ∧ (∀x1. x1 ∈ s ∧ abs (x1 - x) < d2 ⟶ abs (f x1 - f x) < d1)",
+                    "id": "47",
+                    "prevs": [
+                        "46"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "0 < d1 ∧ (∀y1. y1 ∈ image f s ∧ abs (y1 - f x) < d1 ⟶ abs (g y1 - g (f x)) < e) ⊢ 0 < d2 ∧ (∀x1. x1 ∈ s ∧ abs (x1 - x) < d2 ⟶ abs (f x1 - f x) < d1) ⟶ (∃d. 0 < d ∧ (∀x1. x1 ∈ s ∧ abs (x1 - x) < d ⟶ abs (g (f x1) - g (f x)) < e))"
+                },
+                {
+                    "args": "(d2::real)",
+                    "id": "48",
+                    "prevs": [
+                        "47"
+                    ],
+                    "rule": "forall_intr",
+                    "th": "0 < d1 ∧ (∀y1. y1 ∈ image f s ∧ abs (y1 - f x) < d1 ⟶ abs (g y1 - g (f x)) < e) ⊢ ∀d2. 0 < d2 ∧ (∀x1. x1 ∈ s ∧ abs (x1 - x) < d2 ⟶ abs (f x1 - f x) < d1) ⟶ (∃d. 0 < d ∧ (∀x1. x1 ∈ s ∧ abs (x1 - x) < d ⟶ abs (g (f x1) - g (f x)) < e))"
+                },
+                {
+                    "args": "exE",
+                    "id": "49",
+                    "prevs": [
+                        "25",
+                        "48"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "real_continuous_on f s, x ∈ s, 0 < d1 ∧ (∀y1. y1 ∈ image f s ∧ abs (y1 - f x) < d1 ⟶ abs (g y1 - g (f x)) < e) ⊢ ∃d. 0 < d ∧ (∀x1. x1 ∈ s ∧ abs (x1 - x) < d ⟶ abs (g (f x1) - g (f x)) < e)"
+                },
+                {
+                    "args": "0 < d1 ∧ (∀y1. y1 ∈ image f s ∧ abs (y1 - f x) < d1 ⟶ abs (g y1 - g (f x)) < e)",
+                    "id": "50",
+                    "prevs": [
+                        "49"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "real_continuous_on f s, x ∈ s ⊢ 0 < d1 ∧ (∀y1. y1 ∈ image f s ∧ abs (y1 - f x) < d1 ⟶ abs (g y1 - g (f x)) < e) ⟶ (∃d. 0 < d ∧ (∀x1. x1 ∈ s ∧ abs (x1 - x) < d ⟶ abs (g (f x1) - g (f x)) < e))"
+                },
+                {
+                    "args": "(d1::real)",
+                    "id": "51",
+                    "prevs": [
+                        "50"
+                    ],
+                    "rule": "forall_intr",
+                    "th": "real_continuous_on f s, x ∈ s ⊢ ∀d1. 0 < d1 ∧ (∀y1. y1 ∈ image f s ∧ abs (y1 - f x) < d1 ⟶ abs (g y1 - g (f x)) < e) ⟶ (∃d. 0 < d ∧ (∀x1. x1 ∈ s ∧ abs (x1 - x) < d ⟶ abs (g (f x1) - g (f x)) < e))"
+                },
+                {
+                    "args": "exE",
+                    "id": "52",
+                    "prevs": [
+                        "16",
+                        "51"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "real_continuous_on g (image f s), x ∈ s, (0::real) < e, real_continuous_on f s ⊢ ∃d. 0 < d ∧ (∀x1. x1 ∈ s ∧ abs (x1 - x) < d ⟶ abs (g (f x1) - g (f x)) < e)"
+                },
+                {
+                    "args": "(0::real) < e",
+                    "id": "53",
+                    "prevs": [
+                        "52"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "real_continuous_on g (image f s), x ∈ s, real_continuous_on f s ⊢ 0 < e ⟶ (∃d. 0 < d ∧ (∀x1. x1 ∈ s ∧ abs (x1 - x) < d ⟶ abs (g (f x1) - g (f x)) < e))"
+                },
+                {
+                    "args": "(e::real)",
+                    "id": "54",
+                    "prevs": [
+                        "53"
+                    ],
+                    "rule": "forall_intr",
+                    "th": "real_continuous_on g (image f s), x ∈ s, real_continuous_on f s ⊢ ∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x1. x1 ∈ s ∧ abs (x1 - x) < d ⟶ abs (g (f x1) - g (f x)) < e))"
+                },
+                {
+                    "args": "x ∈ s",
+                    "id": "55",
+                    "prevs": [
+                        "54"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "real_continuous_on g (image f s), real_continuous_on f s ⊢ x ∈ s ⟶ (∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x1. x1 ∈ s ∧ abs (x1 - x) < d ⟶ abs (g (f x1) - g (f x)) < e)))"
+                },
+                {
+                    "args": "(x::real)",
+                    "id": "56",
+                    "prevs": [
+                        "55"
+                    ],
+                    "rule": "forall_intr",
+                    "th": "real_continuous_on g (image f s), real_continuous_on f s ⊢ ∀x. x ∈ s ⟶ (∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x1. x1 ∈ s ∧ abs (x1 - x) < d ⟶ abs (g (f x1) - g (f x)) < e)))"
+                },
+                {
+                    "args": "",
+                    "id": "57",
+                    "prevs": [
+                        "1",
+                        "56"
+                    ],
+                    "rule": "rewrite_fact_with_prev",
+                    "th": "real_continuous_on g (image f s), real_continuous_on f s ⊢ real_continuous_on (λx. g (f x)) s"
+                },
+                {
+                    "args": "real_continuous_on g (image f s)",
+                    "id": "58",
+                    "prevs": [
+                        "57"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "real_continuous_on f s ⊢ real_continuous_on g (image f s) ⟶ real_continuous_on (λx. g (f x)) s"
+                },
+                {
+                    "args": "real_continuous_on f s",
+                    "id": "59",
+                    "prevs": [
+                        "58"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ real_continuous_on f s ⟶ real_continuous_on g (image f s) ⟶ real_continuous_on (λx. g (f x)) s"
+                }
+            ],
             "prop": [
                 "real_continuous_on f s ",
                 "⟶ real_continuous_on g (image f s) ⟶ real_continuous_on (λx. g (f x)) s"
             ],
+            "source": {
+                "function": "real_continuous_on_compose",
+                "line": 117,
+                "module": "scripts.library_pyproofs.realanalysis"
+            },
             "ty": "thm",
             "vars": {
                 "f": "real ⇒ real",

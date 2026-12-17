@@ -2276,7 +2276,7 @@ realanalysis	eventually_withinreal	noproof		eventually p (within (atreal a) s) �
 realanalysis	eventually_withinreal_le	noproof		eventually p (within (atreal a) s) ⟷ (∃d. 0 < d ∧ (∀x. x ∈ s ⟶ 0 < abs (x - a) ⟶ abs (x - a) ≤ d ⟶ p x))	0		0.00	
 realanalysis	reallim_withinreal_le	noproof		tendsto_real f l (within (atreal a) s) ⟷ (∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x. x ∈ s ⟶ 0 < abs (x - a) ⟶ abs (x - a) ≤ d ⟶ abs (f x - l) < e)))	0		0.00	
 realanalysis	reallim_withinreal	noproof		tendsto_real f l (within (atreal a) s) ⟷ (∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x. x ∈ s ⟶ 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e)))	0		0.00	
-realanalysis	reallim_atreal	noproof		tendsto_real f l (atreal a) ⟷ (∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x. 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e)))	0		0.00	
+realanalysis	reallim_atreal	ok		tendsto_real f l (atreal a) ⟷ (∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x. 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e)))	165		0.18	
 realanalysis	reallim_at_posinfinity	noproof		tendsto_real f l at_posinfinity ⟷ (∀e. 0 < e ⟶ (∃b. ∀x. x ≥ b ⟶ abs (f x - l) < e))	0		0.00	
 realanalysis	reallim_at_neginfinity	noproof		tendsto_real f l at_neginfinity ⟷ (∀e. 0 < e ⟶ (∃b. ∀x. x ≤ b ⟶ abs (f x - l) < e))	0		0.00	
 realanalysis	reallim_atreal_withinreal	noproof		tendsto_real f l (atreal a) ⟶ tendsto_real f l (within (atreal a) s)	0		0.00	
@@ -2290,7 +2290,7 @@ realanalysis	reallim_compose_at	noproof		tendsto_real f y net ⟶ eventually (λ
 realanalysis	alternating_sum_bounds	noproof		(∀n. abs (a (Suc n)) ≤ abs (a n)) ⟶ (∀n. even n ⟶ 0 ≤ a n) ⟶ (∀n. odd n ⟶ a n ≤ 0) ⟶ (∀m. ∀n. (even m ⟶ 0 ≤ sum ({m..n}) a ∧ sum ({m..n}) a ≤ a m) ∧ (∀m1. ∀n1. odd m1 ⟶ a m1 ≤ sum ({m1..n1}) a ∧ sum ({m1..n1}) a ≤ 0))	0		0.00	
 realanalysis	alternating_sum_bound	noproof		(∀n. abs (a (Suc n)) ≤ abs (a n)) ⟶ (∀n. even n ⟶ 0 ≤ a n) ⟶ (∀n. odd n ⟶ a n ≤ 0) ⟶ (∀m. ∀n. abs (sum ({m..n}) a) ≤ abs (a m))	0		0.00	
 realanalysis	real_summable_alternating_series	noproof		(∀n. abs (a (Suc n)) ≤ abs (a n)) ⟶ (∀n. even n ⟶ 0 ≤ a n) ⟶ (∀n. odd n ⟶ a n ≤ 0) ⟶ tendsto_real a 0 sequentially ⟶ real_summable (from m) a	0		0.00	
-realanalysis	reallim_within_real_open	noproof		a ∈ s ⟶ real_open s ⟶ tendsto_real f l (within (atreal a) s) ⟷ tendsto_real f l (atreal a)	0		0.00	
+realanalysis	reallim_within_real_open	ok		a ∈ s ⟶ real_open s ⟶ tendsto_real f l (within (atreal a) s) ⟷ tendsto_real f l (atreal a)	2931		1.47	
 realanalysis	reallim_atreal_zero	noproof		tendsto_real f l (atreal a) ⟷ tendsto_real (λx. f (a + x)) l (atreal 0)	0		0.00	
 realanalysis	reallim_cong_withinreal	noproof		(∀x. ¬(x = a) ⟶ f x = g x) ⟶ tendsto_real f l (within (atreal a) s) ⟷ tendsto_real g l (within (atreal a) s)	0		0.00	
 realanalysis	reallim_cong_atreal	noproof		(∀x. ¬(x = a) ⟶ f x = g x) ⟶ tendsto_real f l (atreal a) ⟷ tendsto_real g l (atreal a)	0		0.00	
@@ -2299,7 +2299,7 @@ realanalysis	real_continuous_trivial_limit	noproof		trivial_limit net ⟶ real_c
 realanalysis	real_continuous_withinreal	noproof		real_continuous f (within (atreal x) s) ⟷ tendsto_real f (f x) (within (atreal x) s)	0		0.00	
 realanalysis	real_continuous_atreal	noproof		real_continuous f (atreal x) ⟷ tendsto_real f (f x) (atreal x)	0		0.00	
 realanalysis	real_continuous_withinreal1	noproof		real_continuous f (within (atreal x) s) ⟷ (∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x1. x1 ∈ s ⟶ abs (x1 - x) < d ⟶ abs (f x1 - f x) < e)))	0		0.00	
-realanalysis	real_continuous_atreal1	noproof		real_continuous f (atreal x) ⟷ (∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x1. abs (x1 - x) < d ⟶ abs (f x1 - f x) < e)))	0		0.00	
+realanalysis	real_continuous_atreal1	ok		real_continuous f (atreal x) ⟷ (∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x1. abs (x1 - x) < d ⟶ abs (f x1 - f x) < e)))	1550		0.58	
 realanalysis	real_continuous_atreal_withinreal	noproof		real_continuous f (atreal x) ⟶ real_continuous f (within (atreal x) s)	0		0.00	
 realanalysis	real_continuous_withinreal_subset_conj	noproof		real_continuous f (within (atreal x) s) ∧ t ⊆ s ⟶ real_continuous f (within (atreal x) t)	0		0.00	
 realanalysis	real_continuous_withinreal_subset	ok		real_continuous f (within (atreal x) s) ⟶ t ⊆ s ⟶ real_continuous f (within (atreal x) t)	11		0.00	
@@ -2330,7 +2330,7 @@ realanalysis	real_continuous_withinreal_compose	noproof		real_continuous f (with
 realanalysis	real_continuous_atreal_compose	noproof		real_continuous f (atreal x) ⟶ real_continuous g (atreal (f x)) ⟶ real_continuous (λx1. g (f x1)) (atreal x)	0		0.00	
 realanalysis	real_continuous_on_eq_continuous_within	noproof		real_continuous_on f s ⟷ (∀x. x ∈ s ⟶ real_continuous f (within (atreal x) s))	0		0.00	
 realanalysis	real_continuous_on_subset	noproof		real_continuous_on f s ⟶ t ⊆ s ⟶ real_continuous_on f t	0		0.00	
-realanalysis	real_continuous_on_compose	noproof		real_continuous_on f s ⟶ real_continuous_on g (image f s) ⟶ real_continuous_on (λx. g (f x)) s	0		0.00	
+realanalysis	real_continuous_on_compose	ok		real_continuous_on f s ⟶ real_continuous_on g (image f s) ⟶ real_continuous_on (λx. g (f x)) s	229		0.31	
 realanalysis	real_continuous_on_const	noproof		real_continuous_on (λx. c) s	0		0.00	
 realanalysis	real_continuous_on_id	noproof		real_continuous_on (λx. x) s	0		0.00	
 realanalysis	real_continuous_on_lmul	noproof		real_continuous_on f s ⟶ real_continuous_on (λx. c * f x) s	0		0.00	
