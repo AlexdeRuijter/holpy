@@ -23991,7 +23991,225 @@
                 "hint_forward"
             ],
             "name": "has_real_measure_union_real_negligible",
+            "num_gaps": 0,
+            "proof": [
+                {
+                    "args": "has_real_measure_def, {m: m, s: s ∪ t}",
+                    "id": "0",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ has_real_measure (s ∪ t) m ⟷ has_real_integral (λx. 1) m (s ∪ t)"
+                },
+                {
+                    "args": "",
+                    "id": "1",
+                    "prevs": [
+                        "0"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ has_real_integral (λx. 1) m (s ∪ t) ⟷ has_real_measure (s ∪ t) m"
+                },
+                {
+                    "args": "real_add_rid, {x: m}",
+                    "id": "2",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ m + 0 = m"
+                },
+                {
+                    "args": "has_real_measure_def, {m: m, s: s}",
+                    "id": "3",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ has_real_measure s m ⟷ has_real_integral (λx. 1) m s"
+                },
+                {
+                    "args": "has_real_measure s m",
+                    "id": "4",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "has_real_measure s m ⊢ has_real_measure s m"
+                },
+                {
+                    "args": "",
+                    "id": "5",
+                    "prevs": [
+                        "3",
+                        "4"
+                    ],
+                    "rule": "equal_elim",
+                    "th": "has_real_measure s m ⊢ has_real_integral (λx. 1) m s"
+                },
+                {
+                    "args": "real_negligible t",
+                    "id": "6",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "real_negligible t ⊢ real_negligible t"
+                },
+                {
+                    "args": "member_diff, {'a: real, A: t, B: t, x: (x::real)}",
+                    "id": "7",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ x ∈ diff t t ⟷ x ∈ t ∧ ¬(x ∈ t)"
+                },
+                {
+                    "args": "x ∈ diff t t",
+                    "id": "8",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "x ∈ diff t t ⊢ x ∈ diff t t"
+                },
+                {
+                    "args": "",
+                    "id": "9",
+                    "prevs": [
+                        "7",
+                        "8"
+                    ],
+                    "rule": "equal_elim",
+                    "th": "x ∈ diff t t ⊢ x ∈ t ∧ ¬(x ∈ t)"
+                },
+                {
+                    "args": "conjD2, {A: x ∈ t, B: ¬(x ∈ t)}",
+                    "id": "10",
+                    "prevs": [
+                        "9"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "x ∈ diff t t ⊢ ¬(x ∈ t)"
+                },
+                {
+                    "args": "conjD1",
+                    "id": "11",
+                    "prevs": [
+                        "9"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "x ∈ diff t t ⊢ x ∈ t"
+                },
+                {
+                    "args": "negE",
+                    "id": "12",
+                    "prevs": [
+                        "10",
+                        "11"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "x ∈ diff t t ⊢ false"
+                },
+                {
+                    "args": "falseE, {A: (1::real) = 0}",
+                    "id": "13",
+                    "prevs": [
+                        "12"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "x ∈ diff t t ⊢ (1::real) = 0"
+                },
+                {
+                    "args": "x ∈ diff t t",
+                    "id": "14",
+                    "prevs": [
+                        "13"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ x ∈ diff t t ⟶ (1::real) = 0"
+                },
+                {
+                    "args": "(x::real)",
+                    "id": "15",
+                    "prevs": [
+                        "14"
+                    ],
+                    "rule": "forall_intr",
+                    "th": "⊢ ∀x. x ∈ diff t t ⟶ (1::real) = 0"
+                },
+                {
+                    "args": "has_real_integral_negligible, {f: λx::real. (1::real), s: t, t: t}",
+                    "id": "16",
+                    "prevs": [
+                        "6",
+                        "15"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "real_negligible t ⊢ has_real_integral (λx. 1) 0 t"
+                },
+                {
+                    "args": "disjI2, {A: real_negligible s, B: real_negligible t}",
+                    "id": "17",
+                    "prevs": [
+                        "6"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "real_negligible t ⊢ real_negligible s ∨ real_negligible t"
+                },
+                {
+                    "args": "real_negligible_inter, {s: s, t: t}",
+                    "id": "18",
+                    "prevs": [
+                        "17"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "real_negligible t ⊢ real_negligible (s ∩ t)"
+                },
+                {
+                    "args": "has_real_integral_union, {f: λx::real. (1::real), i: m, j: (0::real), s: s, t: t}",
+                    "id": "19",
+                    "prevs": [
+                        "5",
+                        "16",
+                        "18"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "has_real_measure s m, real_negligible t ⊢ has_real_integral (λx. 1) (m + 0) (s ∪ t)"
+                },
+                {
+                    "args": "",
+                    "id": "20",
+                    "prevs": [
+                        "2",
+                        "19"
+                    ],
+                    "rule": "rewrite_fact_with_prev",
+                    "th": "has_real_measure s m, real_negligible t ⊢ has_real_integral (λx. 1) m (s ∪ t)"
+                },
+                {
+                    "args": "",
+                    "id": "21",
+                    "prevs": [
+                        "1",
+                        "20"
+                    ],
+                    "rule": "rewrite_fact_with_prev",
+                    "th": "has_real_measure s m, real_negligible t ⊢ has_real_measure (s ∪ t) m"
+                },
+                {
+                    "args": "real_negligible t",
+                    "id": "22",
+                    "prevs": [
+                        "21"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "has_real_measure s m ⊢ real_negligible t ⟶ has_real_measure (s ∪ t) m"
+                },
+                {
+                    "args": "has_real_measure s m",
+                    "id": "23",
+                    "prevs": [
+                        "22"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ has_real_measure s m ⟶ real_negligible t ⟶ has_real_measure (s ∪ t) m"
+                }
+            ],
             "prop": "has_real_measure s m ⟶ real_negligible t ⟶ has_real_measure (s ∪ t) m",
+            "source": {
+                "function": "has_real_measure_union_real_negligible",
+                "line": 133,
+                "module": "scripts.library_pyproofs.realintegral"
+            },
             "ty": "thm",
             "vars": {
                 "m": "real",
@@ -24168,10 +24386,936 @@
                 "hint_forward"
             ],
             "name": "has_real_measure_almost",
+            "num_gaps": 0,
+            "proof": [
+                {
+                    "args": "member_diff, {'a: real, A: s1, B: t, x: (x::real)}",
+                    "id": "0",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ x ∈ diff s1 t ⟷ x ∈ s1 ∧ ¬(x ∈ t)"
+                },
+                {
+                    "args": "x ∈ diff s1 t",
+                    "id": "1",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "x ∈ diff s1 t ⊢ x ∈ diff s1 t"
+                },
+                {
+                    "args": "",
+                    "id": "2",
+                    "prevs": [
+                        "0",
+                        "1"
+                    ],
+                    "rule": "equal_elim",
+                    "th": "x ∈ diff s1 t ⊢ x ∈ s1 ∧ ¬(x ∈ t)"
+                },
+                {
+                    "args": "conjD1, {A: x ∈ s1, B: ¬(x ∈ t)}",
+                    "id": "3",
+                    "prevs": [
+                        "2"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "x ∈ diff s1 t ⊢ x ∈ s1"
+                },
+                {
+                    "args": "x ∈ diff s1 t",
+                    "id": "4",
+                    "prevs": [
+                        "3"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ x ∈ diff s1 t ⟶ x ∈ s1"
+                },
+                {
+                    "args": "member_inter_iff, {'a: real, A: s1, B: t, x: (x::real)}",
+                    "id": "5",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ x ∈ s1 ∩ t ⟷ x ∈ s1 ∧ x ∈ t"
+                },
+                {
+                    "args": "classical, {A: x ∈ s1 ∩ t}",
+                    "id": "6",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ x ∈ s1 ∩ t ∨ ¬(x ∈ s1 ∩ t)"
+                },
+                {
+                    "args": "x ∈ s1 ∩ t",
+                    "id": "7",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "x ∈ s1 ∩ t ⊢ x ∈ s1 ∩ t"
+                },
+                {
+                    "args": "x ∈ s1 ∩ t",
+                    "id": "8",
+                    "prevs": [
+                        "7"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ x ∈ s1 ∩ t ⟶ x ∈ s1 ∩ t"
+                },
+                {
+                    "args": "member_union_iff, {'a: real, A: diff s1 t, B: s1 ∩ t, x: (x::real)}",
+                    "id": "9",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ x ∈ diff s1 t ∪ s1 ∩ t ⟷ x ∈ diff s1 t ∨ x ∈ s1 ∩ t"
+                },
+                {
+                    "args": "x ∈ diff s1 t ∪ s1 ∩ t",
+                    "id": "10",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "x ∈ diff s1 t ∪ s1 ∩ t ⊢ x ∈ diff s1 t ∪ s1 ∩ t"
+                },
+                {
+                    "args": "",
+                    "id": "11",
+                    "prevs": [
+                        "9",
+                        "10"
+                    ],
+                    "rule": "equal_elim",
+                    "th": "x ∈ diff s1 t ∪ s1 ∩ t ⊢ x ∈ diff s1 t ∨ x ∈ s1 ∩ t"
+                },
+                {
+                    "args": "¬(x ∈ diff s1 t)",
+                    "id": "12",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "¬(x ∈ diff s1 t) ⊢ ¬(x ∈ diff s1 t)"
+                },
+                {
+                    "args": "negE",
+                    "id": "13",
+                    "prevs": [
+                        "12",
+                        "1"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬(x ∈ diff s1 t), x ∈ diff s1 t ⊢ false"
+                },
+                {
+                    "args": "x ∈ diff s1 t",
+                    "id": "14",
+                    "prevs": [
+                        "13"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(x ∈ diff s1 t) ⊢ x ∈ diff s1 t ⟶ false"
+                },
+                {
+                    "args": "¬(x ∈ s1 ∩ t)",
+                    "id": "15",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "¬(x ∈ s1 ∩ t) ⊢ ¬(x ∈ s1 ∩ t)"
+                },
+                {
+                    "args": "negE",
+                    "id": "16",
+                    "prevs": [
+                        "15",
+                        "7"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬(x ∈ s1 ∩ t), x ∈ s1 ∩ t ⊢ false"
+                },
+                {
+                    "args": "x ∈ s1 ∩ t",
+                    "id": "17",
+                    "prevs": [
+                        "16"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(x ∈ s1 ∩ t) ⊢ x ∈ s1 ∩ t ⟶ false"
+                },
+                {
+                    "args": "disjE, {A: x ∈ diff s1 t, B: x ∈ s1 ∩ t, C: false}",
+                    "id": "18",
+                    "prevs": [
+                        "11",
+                        "14",
+                        "17"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "x ∈ diff s1 t ∪ s1 ∩ t, ¬(x ∈ diff s1 t), ¬(x ∈ s1 ∩ t) ⊢ false"
+                },
+                {
+                    "args": "falseE, {A: x ∈ s1 ∩ t}",
+                    "id": "19",
+                    "prevs": [
+                        "18"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "x ∈ diff s1 t ∪ s1 ∩ t, ¬(x ∈ diff s1 t), ¬(x ∈ s1 ∩ t) ⊢ x ∈ s1 ∩ t"
+                },
+                {
+                    "args": "¬(x ∈ s1 ∩ t)",
+                    "id": "20",
+                    "prevs": [
+                        "19"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "x ∈ diff s1 t ∪ s1 ∩ t, ¬(x ∈ diff s1 t) ⊢ ¬(x ∈ s1 ∩ t) ⟶ x ∈ s1 ∩ t"
+                },
+                {
+                    "args": "disjE, {A: x ∈ s1 ∩ t, B: ¬(x ∈ s1 ∩ t), C: x ∈ s1 ∩ t}",
+                    "id": "21",
+                    "prevs": [
+                        "6",
+                        "8",
+                        "20"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "x ∈ diff s1 t ∪ s1 ∩ t, ¬(x ∈ diff s1 t) ⊢ x ∈ s1 ∩ t"
+                },
+                {
+                    "args": "",
+                    "id": "22",
+                    "prevs": [
+                        "5",
+                        "21"
+                    ],
+                    "rule": "equal_elim",
+                    "th": "x ∈ diff s1 t ∪ s1 ∩ t, ¬(x ∈ diff s1 t) ⊢ x ∈ s1 ∧ x ∈ t"
+                },
+                {
+                    "args": "conjD1, {A: x ∈ s1, B: x ∈ t}",
+                    "id": "23",
+                    "prevs": [
+                        "22"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "x ∈ diff s1 t ∪ s1 ∩ t, ¬(x ∈ diff s1 t) ⊢ x ∈ s1"
+                },
+                {
+                    "args": "¬(x ∈ diff s1 t)",
+                    "id": "24",
+                    "prevs": [
+                        "23"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "x ∈ diff s1 t ∪ s1 ∩ t ⊢ ¬(x ∈ diff s1 t) ⟶ x ∈ s1"
+                },
+                {
+                    "args": "classical_cases",
+                    "id": "25",
+                    "prevs": [
+                        "4",
+                        "24"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "x ∈ diff s1 t ∪ s1 ∩ t ⊢ x ∈ s1"
+                },
+                {
+                    "args": "x ∈ diff s1 t ∪ s1 ∩ t",
+                    "id": "26",
+                    "prevs": [
+                        "25"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ x ∈ diff s1 t ∪ s1 ∩ t ⟶ x ∈ s1"
+                },
+                {
+                    "args": "(x::real)",
+                    "id": "27",
+                    "prevs": [
+                        "26"
+                    ],
+                    "rule": "forall_intr",
+                    "th": "⊢ ∀x. x ∈ diff s1 t ∪ s1 ∩ t ⟶ x ∈ s1"
+                },
+                {
+                    "args": "subsetI, {'a: real, A: diff s1 t ∪ s1 ∩ t, B: s1}",
+                    "id": "28",
+                    "prevs": [
+                        "27"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ diff s1 t ∪ s1 ∩ t ⊆ s1"
+                },
+                {
+                    "args": "",
+                    "id": "29",
+                    "prevs": [
+                        "9"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ x ∈ diff s1 t ∨ x ∈ s1 ∩ t ⟷ x ∈ diff s1 t ∪ s1 ∩ t"
+                },
+                {
+                    "args": "",
+                    "id": "30",
+                    "prevs": [
+                        "5"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ x ∈ s1 ∧ x ∈ t ⟷ x ∈ s1 ∩ t"
+                },
+                {
+                    "args": "x ∈ s1",
+                    "id": "31",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "x ∈ s1 ⊢ x ∈ s1"
+                },
+                {
+                    "args": "x ∈ t",
+                    "id": "32",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "x ∈ t ⊢ x ∈ t"
+                },
+                {
+                    "args": "conjI",
+                    "id": "33",
+                    "prevs": [
+                        "31",
+                        "32"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "x ∈ s1, x ∈ t ⊢ x ∈ s1 ∧ x ∈ t"
+                },
+                {
+                    "args": "",
+                    "id": "34",
+                    "prevs": [
+                        "30",
+                        "33"
+                    ],
+                    "rule": "rewrite_fact_with_prev",
+                    "th": "x ∈ s1, x ∈ t ⊢ x ∈ s1 ∩ t"
+                },
+                {
+                    "args": "disjI2, {A: x ∈ diff s1 t, B: x ∈ s1 ∩ t}",
+                    "id": "35",
+                    "prevs": [
+                        "34"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "x ∈ s1, x ∈ t ⊢ x ∈ diff s1 t ∨ x ∈ s1 ∩ t"
+                },
+                {
+                    "args": "",
+                    "id": "36",
+                    "prevs": [
+                        "29",
+                        "35"
+                    ],
+                    "rule": "rewrite_fact_with_prev",
+                    "th": "x ∈ s1, x ∈ t ⊢ x ∈ diff s1 t ∪ s1 ∩ t"
+                },
+                {
+                    "args": "x ∈ t",
+                    "id": "37",
+                    "prevs": [
+                        "36"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "x ∈ s1 ⊢ x ∈ t ⟶ x ∈ diff s1 t ∪ s1 ∩ t"
+                },
+                {
+                    "args": "",
+                    "id": "38",
+                    "prevs": [
+                        "0"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ x ∈ s1 ∧ ¬(x ∈ t) ⟷ x ∈ diff s1 t"
+                },
+                {
+                    "args": "¬(x ∈ t)",
+                    "id": "39",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "¬(x ∈ t) ⊢ ¬(x ∈ t)"
+                },
+                {
+                    "args": "conjI",
+                    "id": "40",
+                    "prevs": [
+                        "31",
+                        "39"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "x ∈ s1, ¬(x ∈ t) ⊢ x ∈ s1 ∧ ¬(x ∈ t)"
+                },
+                {
+                    "args": "",
+                    "id": "41",
+                    "prevs": [
+                        "38",
+                        "40"
+                    ],
+                    "rule": "rewrite_fact_with_prev",
+                    "th": "x ∈ s1, ¬(x ∈ t) ⊢ x ∈ diff s1 t"
+                },
+                {
+                    "args": "disjI1, {A: x ∈ diff s1 t, B: x ∈ s1 ∩ t}",
+                    "id": "42",
+                    "prevs": [
+                        "41"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "x ∈ s1, ¬(x ∈ t) ⊢ x ∈ diff s1 t ∨ x ∈ s1 ∩ t"
+                },
+                {
+                    "args": "",
+                    "id": "43",
+                    "prevs": [
+                        "29",
+                        "42"
+                    ],
+                    "rule": "rewrite_fact_with_prev",
+                    "th": "x ∈ s1, ¬(x ∈ t) ⊢ x ∈ diff s1 t ∪ s1 ∩ t"
+                },
+                {
+                    "args": "¬(x ∈ t)",
+                    "id": "44",
+                    "prevs": [
+                        "43"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "x ∈ s1 ⊢ ¬(x ∈ t) ⟶ x ∈ diff s1 t ∪ s1 ∩ t"
+                },
+                {
+                    "args": "classical_cases",
+                    "id": "45",
+                    "prevs": [
+                        "37",
+                        "44"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "x ∈ s1 ⊢ x ∈ diff s1 t ∪ s1 ∩ t"
+                },
+                {
+                    "args": "x ∈ s1",
+                    "id": "46",
+                    "prevs": [
+                        "45"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ x ∈ s1 ⟶ x ∈ diff s1 t ∪ s1 ∩ t"
+                },
+                {
+                    "args": "(x::real)",
+                    "id": "47",
+                    "prevs": [
+                        "46"
+                    ],
+                    "rule": "forall_intr",
+                    "th": "⊢ ∀x. x ∈ s1 ⟶ x ∈ diff s1 t ∪ s1 ∩ t"
+                },
+                {
+                    "args": "subsetI, {'a: real, A: s1, B: diff s1 t ∪ s1 ∩ t}",
+                    "id": "48",
+                    "prevs": [
+                        "47"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ s1 ⊆ diff s1 t ∪ s1 ∩ t"
+                },
+                {
+                    "args": "subset_antisym, {'a: real, A: diff s1 t ∪ s1 ∩ t, B: s1}",
+                    "id": "49",
+                    "prevs": [
+                        "28",
+                        "48"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ diff s1 t ∪ s1 ∩ t = s1"
+                },
+                {
+                    "args": "classical, {A: x ∈ s1}",
+                    "id": "50",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ x ∈ s1 ∨ ¬(x ∈ s1)"
+                },
+                {
+                    "args": "x ∈ s1",
+                    "id": "51",
+                    "prevs": [
+                        "31"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ x ∈ s1 ⟶ x ∈ s1"
+                },
+                {
+                    "args": "member_union_iff, {'a: real, A: s1, B: t, x: (x::real)}",
+                    "id": "52",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ x ∈ s1 ∪ t ⟷ x ∈ s1 ∨ x ∈ t"
+                },
+                {
+                    "args": "member_diff, {'a: real, A: s1 ∪ t, B: t, x: (x::real)}",
+                    "id": "53",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ x ∈ diff (s1 ∪ t) t ⟷ x ∈ s1 ∪ t ∧ ¬(x ∈ t)"
+                },
+                {
+                    "args": "x ∈ diff (s1 ∪ t) t",
+                    "id": "54",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "x ∈ diff (s1 ∪ t) t ⊢ x ∈ diff (s1 ∪ t) t"
+                },
+                {
+                    "args": "",
+                    "id": "55",
+                    "prevs": [
+                        "53",
+                        "54"
+                    ],
+                    "rule": "equal_elim",
+                    "th": "x ∈ diff (s1 ∪ t) t ⊢ x ∈ s1 ∪ t ∧ ¬(x ∈ t)"
+                },
+                {
+                    "args": "conjD1, {A: x ∈ s1 ∪ t, B: ¬(x ∈ t)}",
+                    "id": "56",
+                    "prevs": [
+                        "55"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "x ∈ diff (s1 ∪ t) t ⊢ x ∈ s1 ∪ t"
+                },
+                {
+                    "args": "",
+                    "id": "57",
+                    "prevs": [
+                        "52",
+                        "56"
+                    ],
+                    "rule": "equal_elim",
+                    "th": "x ∈ diff (s1 ∪ t) t ⊢ x ∈ s1 ∨ x ∈ t"
+                },
+                {
+                    "args": "¬(x ∈ s1)",
+                    "id": "58",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "¬(x ∈ s1) ⊢ ¬(x ∈ s1)"
+                },
+                {
+                    "args": "negE",
+                    "id": "59",
+                    "prevs": [
+                        "58",
+                        "31"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬(x ∈ s1), x ∈ s1 ⊢ false"
+                },
+                {
+                    "args": "x ∈ s1",
+                    "id": "60",
+                    "prevs": [
+                        "59"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(x ∈ s1) ⊢ x ∈ s1 ⟶ false"
+                },
+                {
+                    "args": "conjD2",
+                    "id": "61",
+                    "prevs": [
+                        "55"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "x ∈ diff (s1 ∪ t) t ⊢ ¬(x ∈ t)"
+                },
+                {
+                    "args": "negE",
+                    "id": "62",
+                    "prevs": [
+                        "61",
+                        "32"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "x ∈ diff (s1 ∪ t) t, x ∈ t ⊢ false"
+                },
+                {
+                    "args": "x ∈ t",
+                    "id": "63",
+                    "prevs": [
+                        "62"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "x ∈ diff (s1 ∪ t) t ⊢ x ∈ t ⟶ false"
+                },
+                {
+                    "args": "disjE, {A: x ∈ s1, B: x ∈ t, C: false}",
+                    "id": "64",
+                    "prevs": [
+                        "57",
+                        "60",
+                        "63"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "x ∈ diff (s1 ∪ t) t, ¬(x ∈ s1) ⊢ false"
+                },
+                {
+                    "args": "falseE, {A: x ∈ s1}",
+                    "id": "65",
+                    "prevs": [
+                        "64"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "x ∈ diff (s1 ∪ t) t, ¬(x ∈ s1) ⊢ x ∈ s1"
+                },
+                {
+                    "args": "¬(x ∈ s1)",
+                    "id": "66",
+                    "prevs": [
+                        "65"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "x ∈ diff (s1 ∪ t) t ⊢ ¬(x ∈ s1) ⟶ x ∈ s1"
+                },
+                {
+                    "args": "disjE, {A: x ∈ s1, B: ¬(x ∈ s1), C: x ∈ s1}",
+                    "id": "67",
+                    "prevs": [
+                        "50",
+                        "51",
+                        "66"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "x ∈ diff (s1 ∪ t) t ⊢ x ∈ s1"
+                },
+                {
+                    "args": "conjI",
+                    "id": "68",
+                    "prevs": [
+                        "67",
+                        "61"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "x ∈ diff (s1 ∪ t) t ⊢ x ∈ s1 ∧ ¬(x ∈ t)"
+                },
+                {
+                    "args": "",
+                    "id": "69",
+                    "prevs": [
+                        "38",
+                        "68"
+                    ],
+                    "rule": "rewrite_fact_with_prev",
+                    "th": "x ∈ diff (s1 ∪ t) t ⊢ x ∈ diff s1 t"
+                },
+                {
+                    "args": "x ∈ diff (s1 ∪ t) t",
+                    "id": "70",
+                    "prevs": [
+                        "69"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ x ∈ diff (s1 ∪ t) t ⟶ x ∈ diff s1 t"
+                },
+                {
+                    "args": "(x::real)",
+                    "id": "71",
+                    "prevs": [
+                        "70"
+                    ],
+                    "rule": "forall_intr",
+                    "th": "⊢ ∀x. x ∈ diff (s1 ∪ t) t ⟶ x ∈ diff s1 t"
+                },
+                {
+                    "args": "subsetI, {'a: real, A: diff (s1 ∪ t) t, B: diff s1 t}",
+                    "id": "72",
+                    "prevs": [
+                        "71"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ diff (s1 ∪ t) t ⊆ diff s1 t"
+                },
+                {
+                    "args": "",
+                    "id": "73",
+                    "prevs": [
+                        "53"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ x ∈ s1 ∪ t ∧ ¬(x ∈ t) ⟷ x ∈ diff (s1 ∪ t) t"
+                },
+                {
+                    "args": "",
+                    "id": "74",
+                    "prevs": [
+                        "52"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ x ∈ s1 ∨ x ∈ t ⟷ x ∈ s1 ∪ t"
+                },
+                {
+                    "args": "disjI1, {A: x ∈ s1, B: x ∈ t}",
+                    "id": "75",
+                    "prevs": [
+                        "3"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "x ∈ diff s1 t ⊢ x ∈ s1 ∨ x ∈ t"
+                },
+                {
+                    "args": "",
+                    "id": "76",
+                    "prevs": [
+                        "74",
+                        "75"
+                    ],
+                    "rule": "rewrite_fact_with_prev",
+                    "th": "x ∈ diff s1 t ⊢ x ∈ s1 ∪ t"
+                },
+                {
+                    "args": "conjD2, {A: x ∈ s1, B: ¬(x ∈ t)}",
+                    "id": "77",
+                    "prevs": [
+                        "2"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "x ∈ diff s1 t ⊢ ¬(x ∈ t)"
+                },
+                {
+                    "args": "conjI, {A: x ∈ s1 ∪ t, B: ¬(x ∈ t)}",
+                    "id": "78",
+                    "prevs": [
+                        "76",
+                        "77"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "x ∈ diff s1 t ⊢ x ∈ s1 ∪ t ∧ ¬(x ∈ t)"
+                },
+                {
+                    "args": "",
+                    "id": "79",
+                    "prevs": [
+                        "73",
+                        "78"
+                    ],
+                    "rule": "rewrite_fact_with_prev",
+                    "th": "x ∈ diff s1 t ⊢ x ∈ diff (s1 ∪ t) t"
+                },
+                {
+                    "args": "x ∈ diff s1 t",
+                    "id": "80",
+                    "prevs": [
+                        "79"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ x ∈ diff s1 t ⟶ x ∈ diff (s1 ∪ t) t"
+                },
+                {
+                    "args": "(x::real)",
+                    "id": "81",
+                    "prevs": [
+                        "80"
+                    ],
+                    "rule": "forall_intr",
+                    "th": "⊢ ∀x. x ∈ diff s1 t ⟶ x ∈ diff (s1 ∪ t) t"
+                },
+                {
+                    "args": "subsetI, {'a: real, A: diff s1 t, B: diff (s1 ∪ t) t}",
+                    "id": "82",
+                    "prevs": [
+                        "81"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ diff s1 t ⊆ diff (s1 ∪ t) t"
+                },
+                {
+                    "args": "subset_antisym, {'a: real, A: diff (s1 ∪ t) t, B: diff s1 t}",
+                    "id": "83",
+                    "prevs": [
+                        "72",
+                        "82"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ diff (s1 ∪ t) t = diff s1 t"
+                },
+                {
+                    "args": "s ∪ t = s1 ∪ t",
+                    "id": "84",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "s ∪ t = s1 ∪ t ⊢ s ∪ t = s1 ∪ t"
+                },
+                {
+                    "args": "has_real_measure s m",
+                    "id": "85",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "has_real_measure s m ⊢ has_real_measure s m"
+                },
+                {
+                    "args": "real_negligible t",
+                    "id": "86",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "real_negligible t ⊢ real_negligible t"
+                },
+                {
+                    "args": "has_real_measure_union_real_negligible, {m: m, s: s, t: t}",
+                    "id": "87",
+                    "prevs": [
+                        "85",
+                        "86"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "has_real_measure s m, real_negligible t ⊢ has_real_measure (s ∪ t) m"
+                },
+                {
+                    "args": "",
+                    "id": "88",
+                    "prevs": [
+                        "84",
+                        "87"
+                    ],
+                    "rule": "rewrite_fact_with_prev",
+                    "th": "s ∪ t = s1 ∪ t, has_real_measure s m, real_negligible t ⊢ has_real_measure (s1 ∪ t) m"
+                },
+                {
+                    "args": "has_real_measure_diff_real_negligible, {m: m, s: s1 ∪ t, t: t}",
+                    "id": "89",
+                    "prevs": [
+                        "88",
+                        "86"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "s ∪ t = s1 ∪ t, has_real_measure s m, real_negligible t ⊢ has_real_measure (diff (s1 ∪ t) t) m"
+                },
+                {
+                    "args": "",
+                    "id": "90",
+                    "prevs": [
+                        "83",
+                        "89"
+                    ],
+                    "rule": "rewrite_fact_with_prev",
+                    "th": "s ∪ t = s1 ∪ t, has_real_measure s m, real_negligible t ⊢ has_real_measure (diff s1 t) m"
+                },
+                {
+                    "args": "",
+                    "id": "91",
+                    "prevs": [
+                        "5",
+                        "7"
+                    ],
+                    "rule": "equal_elim",
+                    "th": "x ∈ s1 ∩ t ⊢ x ∈ s1 ∧ x ∈ t"
+                },
+                {
+                    "args": "conjD2, {A: x ∈ s1, B: x ∈ t}",
+                    "id": "92",
+                    "prevs": [
+                        "91"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "x ∈ s1 ∩ t ⊢ x ∈ t"
+                },
+                {
+                    "args": "x ∈ s1 ∩ t",
+                    "id": "93",
+                    "prevs": [
+                        "92"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ x ∈ s1 ∩ t ⟶ x ∈ t"
+                },
+                {
+                    "args": "(x::real)",
+                    "id": "94",
+                    "prevs": [
+                        "93"
+                    ],
+                    "rule": "forall_intr",
+                    "th": "⊢ ∀x. x ∈ s1 ∩ t ⟶ x ∈ t"
+                },
+                {
+                    "args": "subsetI, {'a: real, A: s1 ∩ t, B: t}",
+                    "id": "95",
+                    "prevs": [
+                        "94"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ s1 ∩ t ⊆ t"
+                },
+                {
+                    "args": "real_negligible_subset, {s: t, t: s1 ∩ t}",
+                    "id": "96",
+                    "prevs": [
+                        "86",
+                        "95"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "real_negligible t ⊢ real_negligible (s1 ∩ t)"
+                },
+                {
+                    "args": "has_real_measure_union_real_negligible, {m: m, s: diff s1 t, t: s1 ∩ t}",
+                    "id": "97",
+                    "prevs": [
+                        "90",
+                        "96"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "s ∪ t = s1 ∪ t, has_real_measure s m, real_negligible t ⊢ has_real_measure (diff s1 t ∪ s1 ∩ t) m"
+                },
+                {
+                    "args": "",
+                    "id": "98",
+                    "prevs": [
+                        "49",
+                        "97"
+                    ],
+                    "rule": "rewrite_fact_with_prev",
+                    "th": "s ∪ t = s1 ∪ t, has_real_measure s m, real_negligible t ⊢ has_real_measure s1 m"
+                },
+                {
+                    "args": "s ∪ t = s1 ∪ t",
+                    "id": "99",
+                    "prevs": [
+                        "98"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "has_real_measure s m, real_negligible t ⊢ s ∪ t = s1 ∪ t ⟶ has_real_measure s1 m"
+                },
+                {
+                    "args": "real_negligible t",
+                    "id": "100",
+                    "prevs": [
+                        "99"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "has_real_measure s m ⊢ real_negligible t ⟶ s ∪ t = s1 ∪ t ⟶ has_real_measure s1 m"
+                },
+                {
+                    "args": "has_real_measure s m",
+                    "id": "101",
+                    "prevs": [
+                        "100"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ has_real_measure s m ⟶ real_negligible t ⟶ s ∪ t = s1 ∪ t ⟶ has_real_measure s1 m"
+                }
+            ],
             "prop": [
                 "has_real_measure s m ",
                 "⟶ real_negligible t ⟶ s ∪ t = s1 ∪ t ⟶ has_real_measure s1 m"
             ],
+            "source": {
+                "function": "has_real_measure_almost",
+                "line": 161,
+                "module": "scripts.library_pyproofs.realintegral"
+            },
             "ty": "thm",
             "vars": {
                 "m": "real",
@@ -24502,11 +25646,138 @@
                 "hint_forward"
             ],
             "name": "has_real_measure_real_negligible_union",
+            "num_gaps": 0,
+            "proof": [
+                {
+                    "args": "has_real_measure_def, {m: m1 + m2, s: s1 ∪ s2}",
+                    "id": "0",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ has_real_measure (s1 ∪ s2) (m1 + m2) ⟷ has_real_integral (λx. 1) (m1 + m2) (s1 ∪ s2)"
+                },
+                {
+                    "args": "",
+                    "id": "1",
+                    "prevs": [
+                        "0"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ has_real_integral (λx. 1) (m1 + m2) (s1 ∪ s2) ⟷ has_real_measure (s1 ∪ s2) (m1 + m2)"
+                },
+                {
+                    "args": "has_real_measure_def, {m: m1, s: s1}",
+                    "id": "2",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ has_real_measure s1 m1 ⟷ has_real_integral (λx. 1) m1 s1"
+                },
+                {
+                    "args": "has_real_measure s1 m1",
+                    "id": "3",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "has_real_measure s1 m1 ⊢ has_real_measure s1 m1"
+                },
+                {
+                    "args": "",
+                    "id": "4",
+                    "prevs": [
+                        "2",
+                        "3"
+                    ],
+                    "rule": "equal_elim",
+                    "th": "has_real_measure s1 m1 ⊢ has_real_integral (λx. 1) m1 s1"
+                },
+                {
+                    "args": "has_real_measure_def, {m: m2, s: s2}",
+                    "id": "5",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ has_real_measure s2 m2 ⟷ has_real_integral (λx. 1) m2 s2"
+                },
+                {
+                    "args": "has_real_measure s2 m2",
+                    "id": "6",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "has_real_measure s2 m2 ⊢ has_real_measure s2 m2"
+                },
+                {
+                    "args": "",
+                    "id": "7",
+                    "prevs": [
+                        "5",
+                        "6"
+                    ],
+                    "rule": "equal_elim",
+                    "th": "has_real_measure s2 m2 ⊢ has_real_integral (λx. 1) m2 s2"
+                },
+                {
+                    "args": "real_negligible (s1 ∩ s2)",
+                    "id": "8",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "real_negligible (s1 ∩ s2) ⊢ real_negligible (s1 ∩ s2)"
+                },
+                {
+                    "args": "has_real_integral_union, {f: λx::real. (1::real), i: m1, j: m2, s: s1, t: s2}",
+                    "id": "9",
+                    "prevs": [
+                        "4",
+                        "7",
+                        "8"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "has_real_measure s1 m1, has_real_measure s2 m2, real_negligible (s1 ∩ s2) ⊢ has_real_integral (λx. 1) (m1 + m2) (s1 ∪ s2)"
+                },
+                {
+                    "args": "",
+                    "id": "10",
+                    "prevs": [
+                        "1",
+                        "9"
+                    ],
+                    "rule": "rewrite_fact_with_prev",
+                    "th": "has_real_measure s1 m1, has_real_measure s2 m2, real_negligible (s1 ∩ s2) ⊢ has_real_measure (s1 ∪ s2) (m1 + m2)"
+                },
+                {
+                    "args": "real_negligible (s1 ∩ s2)",
+                    "id": "11",
+                    "prevs": [
+                        "10"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "has_real_measure s1 m1, has_real_measure s2 m2 ⊢ real_negligible (s1 ∩ s2) ⟶ has_real_measure (s1 ∪ s2) (m1 + m2)"
+                },
+                {
+                    "args": "has_real_measure s2 m2",
+                    "id": "12",
+                    "prevs": [
+                        "11"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "has_real_measure s1 m1 ⊢ has_real_measure s2 m2 ⟶ real_negligible (s1 ∩ s2) ⟶ has_real_measure (s1 ∪ s2) (m1 + m2)"
+                },
+                {
+                    "args": "has_real_measure s1 m1",
+                    "id": "13",
+                    "prevs": [
+                        "12"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ has_real_measure s1 m1 ⟶ has_real_measure s2 m2 ⟶ real_negligible (s1 ∩ s2) ⟶ has_real_measure (s1 ∪ s2) (m1 + m2)"
+                }
+            ],
             "prop": [
                 "has_real_measure s1 m1 ",
                 "⟶ has_real_measure s2 m2 ",
                 "   ⟶ real_negligible (s1 ∩ s2) ⟶ has_real_measure (s1 ∪ s2) (m1 + m2)"
             ],
+            "source": {
+                "function": "has_real_measure_real_negligible_union",
+                "line": 151,
+                "module": "scripts.library_pyproofs.realintegral"
+            },
             "ty": "thm",
             "vars": {
                 "m1": "real",

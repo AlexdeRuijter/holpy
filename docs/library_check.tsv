@@ -3062,14 +3062,14 @@ realintegral	has_real_measure_diff_subset	ok		has_real_measure s1 m1 ⟶ has_rea
 realintegral	real_measurable_diff_conj	noproof		real_measurable s ∧ real_measurable t ⟶ real_measurable (diff s t)	0		0.00	
 realintegral	real_measurable_diff	ok		real_measurable s ⟶ real_measurable t ⟶ real_measurable (diff s t)	11		0.00	
 realintegral	real_measure_diff_subset	ok		real_measurable s ⟶ real_measurable t ⟶ t ⊆ s ⟶ real_measure (diff s t) = real_measure s - real_measure t	20		0.01	
-realintegral	has_real_measure_union_real_negligible	noproof		has_real_measure s m ⟶ real_negligible t ⟶ has_real_measure (s ∪ t) m	0		0.00	
+realintegral	has_real_measure_union_real_negligible	ok		has_real_measure s m ⟶ real_negligible t ⟶ has_real_measure (s ∪ t) m	91		0.03	
 realintegral	has_real_measure_diff_real_negligible	noproof		has_real_measure s m ⟶ real_negligible t ⟶ has_real_measure (diff s t) m	0		0.00	
 realintegral	has_real_measure_union_real_negligible_eq	gaps		real_negligible t ⟶ has_real_measure (s ∪ t) m ⟷ has_real_measure s m	14		0.01	
 realintegral	has_real_measure_diff_real_negligible_eq	noproof		real_negligible t ⟶ has_real_measure (diff s t) m ⟷ has_real_measure s m	0		0.00	
-realintegral	has_real_measure_almost	noproof		has_real_measure s m ⟶ real_negligible t ⟶ s ∪ t = s1 ∪ t ⟶ has_real_measure s1 m	0		0.00	
+realintegral	has_real_measure_almost	ok		has_real_measure s m ⟶ real_negligible t ⟶ s ∪ t = s1 ∪ t ⟶ has_real_measure s1 m	229		0.12	
 realintegral	has_real_measure_almost_eq	ok		real_negligible t ⟶ s ∪ t = s1 ∪ t ⟶ has_real_measure s m ⟷ has_real_measure s1 m	32		0.01	
 realintegral	real_measurable_almost	ok		real_measurable s ⟶ real_negligible t ⟶ s ∪ t = s1 ∪ t ⟶ real_measurable s1	39		0.01	
-realintegral	has_real_measure_real_negligible_union	noproof		has_real_measure s1 m1 ⟶ has_real_measure s2 m2 ⟶ real_negligible (s1 ∩ s2) ⟶ has_real_measure (s1 ∪ s2) (m1 + m2)	0		0.00	
+realintegral	has_real_measure_real_negligible_union	ok		has_real_measure s1 m1 ⟶ has_real_measure s2 m2 ⟶ real_negligible (s1 ∩ s2) ⟶ has_real_measure (s1 ∪ s2) (m1 + m2)	22		0.02	
 realintegral	real_measure_real_negligible_union	ok		real_measurable s ⟶ real_measurable t ⟶ real_negligible (s ∩ t) ⟶ real_measure (s ∪ t) = real_measure s + real_measure t	20		0.01	
 realintegral	has_real_measure_real_negligible_symdiff	ok		has_real_measure s m ⟶ real_negligible (diff s t ∪ diff t s) ⟶ has_real_measure t m	10	z3	0.14	
 realintegral	real_measurable_real_negligible_symdiff	ok		real_measurable s ⟶ real_negligible (diff s t ∪ diff t s) ⟶ real_measurable t	36		0.01	

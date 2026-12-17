@@ -127,3 +127,91 @@ def real_fundamental_theorem_of_calculus_interior(a: real, b: real, f: Fn[real, 
             by(L.has_real_derivative_atreal_within, hx)
     assert has_real_integral(f1, f(b) - f(a), real_closed_interval(a, b)), \
         by(L.real_fundamental_theorem_of_calculus, hab)
+
+
+@theorem(theory="realintegral")
+def has_real_measure_union_real_negligible(s: Set[real], t: Set[real], m: real):
+    given(hs=has_real_measure(s, m), ht=real_negligible(t))
+    show(has_real_measure(s | t, m))
+    hsi: has_real_integral(lambda x: real(1), m, s) = by(L.has_real_measure_def, hs)
+    for x in real:
+        if x in t - t:
+            assert (x in t) & ~(x in t), by(L.member_diff)
+            assert ~(x in t), by(L.conjD2)
+            assert real(1) == 0, by(auto)
+    hti: has_real_integral(lambda x: real(1), 0, t) = by(L.has_real_integral_negligible, ht)
+    hor: real_negligible(s) | real_negligible(t) = by(auto)
+    hst: real_negligible(s & t) = by(L.real_negligible_inter, hor)
+    hu: has_real_integral(lambda x: real(1), m + 0, s | t) = by(L.has_real_integral_union, hsi, hti, hst)
+    assert has_real_integral(lambda x: real(1), m, s | t), by(L.real_add_rid, hu)
+    assert has_real_measure(s | t, m), by(L.has_real_measure_def)
+
+
+@theorem(theory="realintegral")
+def has_real_measure_real_negligible_union(s1: Set[real], m1: real, s2: Set[real], m2: real):
+    given(h1=has_real_measure(s1, m1), h2=has_real_measure(s2, m2), hn=real_negligible(s1 & s2))
+    show(has_real_measure(s1 | s2, m1 + m2))
+    a1: has_real_integral(lambda x: real(1), m1, s1) = by(L.has_real_measure_def, h1)
+    a2: has_real_integral(lambda x: real(1), m2, s2) = by(L.has_real_measure_def, h2)
+    a3: has_real_integral(lambda x: real(1), m1 + m2, s1 | s2) = by(L.has_real_integral_union, a1, a2, hn)
+    assert has_real_measure(s1 | s2, m1 + m2), by(L.has_real_measure_def, a3)
+
+
+@theorem(theory="realintegral")
+def has_real_measure_almost(s: Set[real], m: real, t: Set[real], s1: Set[real]):
+    given(hs=has_real_measure(s, m), ht=real_negligible(t), he=s | t == s1 | t)
+    show(has_real_measure(s1, m))
+    hu: has_real_measure(s | t, m) = by(L.has_real_measure_union_real_negligible, hs, ht)
+    hu1: has_real_measure(s1 | t, m) = by(he, hu)
+    hd0: has_real_measure((s1 | t) - t, m) = by(L.has_real_measure_diff_real_negligible, hu1, ht)
+    for x in (s1 | t) - t:
+        assert (x in s1 | t) & ~(x in t), by(L.member_diff)
+        assert x in s1 | t, by(L.conjD1)
+        assert (x in s1) | (x in t), by(L.member_union_iff)
+        assert ~(x in t), by(L.conjD2)
+        assert x in s1, by(auto)
+        assert (x in s1) & ~(x in t), by(auto)
+        assert x in s1 - t, by(L.member_diff)
+    hsub1: (s1 | t) - t <= s1 - t = by(L.subsetI)
+    for x in s1 - t:
+        assert (x in s1) & ~(x in t), by(L.member_diff)
+        assert x in s1, by(L.conjD1)
+        assert (x in s1) | (x in t), by(auto)
+        assert x in s1 | t, by(L.member_union_iff)
+        assert ~(x in t), by(L.conjD2)
+        assert (x in s1 | t) & ~(x in t), by(L.conjI)
+        assert x in (s1 | t) - t, by(L.member_diff)
+    hsub2: s1 - t <= (s1 | t) - t = by(L.subsetI)
+    d1: (s1 | t) - t == s1 - t = by(L.subset_antisym)
+    hd: has_real_measure(s1 - t, m) = by(d1, hd0)
+    for x in s1 & t:
+        assert (x in s1) & (x in t), by(L.member_inter_iff)
+        assert x in t, by(L.conjD2)
+    hsub: s1 & t <= t = by(L.subsetI)
+    hv: real_negligible(s1 & t) = by(L.real_negligible_subset, ht, hsub)
+    hf: has_real_measure((s1 - t) | (s1 & t), m) = by(L.has_real_measure_union_real_negligible, hd, hv)
+    for x in (s1 - t) | (s1 & t):
+        assert (x in s1 - t) | (x in s1 & t), by(L.member_union_iff)
+        if x in s1 - t:
+            assert (x in s1) & ~(x in t), by(L.member_diff)
+            assert x in s1, by(L.conjD1)
+        else:
+            assert x in s1 & t, by(auto)
+            assert (x in s1) & (x in t), by(L.member_inter_iff)
+            assert x in s1, by(L.conjD1)
+    hsub3: (s1 - t) | (s1 & t) <= s1 = by(L.subsetI)
+    for x in s1:
+        if x in t:
+            assert (x in s1) & (x in t), by(auto)
+            assert x in s1 & t, by(L.member_inter_iff)
+            assert (x in s1 - t) | (x in s1 & t), by(auto)
+            assert x in (s1 - t) | (s1 & t), by(L.member_union_iff)
+        else:
+            assert (x in s1) & ~(x in t), by(auto)
+            assert x in s1 - t, by(L.member_diff)
+            assert (x in s1 - t) | (x in s1 & t), by(auto)
+            assert x in (s1 - t) | (s1 & t), by(L.member_union_iff)
+    hsub4: s1 <= (s1 - t) | (s1 & t) = by(L.subsetI)
+    e3: (s1 - t) | (s1 & t) == s1 = by(L.subset_antisym)
+    assert has_real_measure(s1, m), by(e3, hf)
+
