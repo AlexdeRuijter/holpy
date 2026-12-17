@@ -8,6 +8,34 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- **111 more library statements are certified HOL Light imports** (real arithmetic,
+  limits, series, continuity, derivatives, integrals and measure in `real`, `floor`,
+  `metric`, `realanalysis`, `realderivative`, `realintegral`, `realseries`). Each is a
+  statement other proofs cite that was stored without proof. 64 are HOL Light theorems as
+  they stand; 47 chain their premises where HOL Light joins them with a conjunction, and
+  get a `<name>_conj` import that is HOL Light's statement plus a stored proof of the
+  chained form from it. `real_sgn_sqrt` is now the import `REAL_SGN_SQRT` instead of a
+  proof with a `sorry`.
+- **The HOL Light map covers nat arithmetic, numerals, sets and real analysis**: numerals
+  are read as HOL Light writes them (`NUMERAL (BIT0 (BIT1 _0))`), `{x. P x}` as `{x | P x}`,
+  and `real_closed_interval a b` as `real_interval[a,b]`. Every newly mapped constant has
+  its HolPy definition checked in HOL Light. Statements about analysis are certified in a
+  second HOL Light session that loads `Multivariate/realanalysis.ml` (about 15 minutes);
+  certificates record that session as their `context`. `exp`, `sin`, `cos` and the other
+  transcendental functions stay unmapped: HolPy defines them by power series, which no
+  HOL Light theorem states in that form.
+- **`by(nlinarith)` for non-linear real inequalities** (`holpy.pyproof.nonlinear`). As
+  Lean's `nlinarith`: the facts and the negated claim, and `0 <= t*t` for each square
+  written in them, are multiplied in pairs (`real_le_mul`, `real_lt_mul`), everything is
+  multiplied out to `by(ring)`'s normal form, and `real_linarith` refutes. `power(x, 2) >= 0`,
+  `x*y <= x*x + y*y`, `0 <= x, x <= y ⊢ x*x <= y*y` are one step. Kernel steps only; at most
+  8 facts and squares are multiplied. `by(auto)` tries it last, for real claims or facts
+  with a product. `by(linarith)` now also multiplies out products in its facts when the
+  plain linear proof fails (`0 <= (x - y)*(x - y)` gives `2*x*y <= x*x + y*y`).
+- **Simplex certificate search in `real_linarith`.** Above 16 facts, or when Fourier–Motzkin
+  elimination exceeds its row bound, the Farkas certificate is found by an exact-fraction
+  simplex (Bland's rule). The certificate is replayed in the kernel as before, so nothing
+  new is trusted; it lets `by(linarith)`/`by(nlinarith)` handle many facts.
 - **Propositional solver `taut` in `by(auto)`, and `by(auto, L.a, L.b)`**
   (`holpy.pyproof.taut`). A classical tableau over the facts in scope: iff, negation,
   case splits on disjunctions, implications and iffs, and ground equations substituted
@@ -77,6 +105,16 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   removed in a later release.
 
 ### Fixed
+
+- **`by(auto)` and `by(ring)` on powers with a numeral exponent.** `by(auto)` failed on
+  `power(x, 2) == x * x` with "Cannot solve x ^ 2 = x ^ 2": the normaliser of
+  `auto.solve` brought both sides to the same term, but no procedure closed an equation
+  by reflexivity; `auto.solve` now does. `by(ring)` (nat and real) treated `x ^ 2` as an
+  atom unrelated to `x * x`; it now writes `x ^ k` for a numeral `k <= 32` as a product
+  by the defining equations of `^` before normalising, so `power(n + 1, 2) == n*n + 2*n + 1`
+  closes on nat too. Both build primitive kernel steps. `by(auto)` now also refuses an
+  `auto.solve` proof that rests on a trusted evaluating macro (`nat_eval`, used by the nat
+  normaliser for numerals) and goes on to the next solver, so no new trust enters.
 
 - **Z3 no longer drops a goal it cannot read without saying so** (#32).
   `z3wrapper.solve` raises `Z3Exception` naming the term when the conclusion cannot be

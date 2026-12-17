@@ -702,12 +702,9 @@
             }
         },
         {
-            "attributes": [
-                "hint_backward",
-                "hint_backward1"
-            ],
-            "name": "real_abs_integer_lemma",
-            "prop": "integer x ⟶ ¬(x = 0) ⟶ 1 ≤ abs x",
+            "attributes": [],
+            "name": "real_abs_integer_lemma_conj",
+            "prop": "integer x ∧ ¬(x = 0) ⟶ 1 ≤ abs x",
             "ty": "thm",
             "vars": {
                 "x": "real"
@@ -718,8 +715,150 @@
                 "hint_backward",
                 "hint_backward1"
             ],
+            "name": "real_abs_integer_lemma",
+            "num_gaps": 0,
+            "proof": [
+                {
+                    "args": "integer x",
+                    "id": "0",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "integer x ⊢ integer x"
+                },
+                {
+                    "args": "¬(x = 0)",
+                    "id": "1",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "¬(x = 0) ⊢ ¬(x = 0)"
+                },
+                {
+                    "args": "conjI",
+                    "id": "2",
+                    "prevs": [
+                        "0",
+                        "1"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "integer x, ¬(x = 0) ⊢ integer x ∧ ¬(x = 0)"
+                },
+                {
+                    "args": "real_abs_integer_lemma_conj",
+                    "id": "3",
+                    "prevs": [
+                        "2"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "integer x, ¬(x = 0) ⊢ 1 ≤ abs x"
+                },
+                {
+                    "args": "¬(x = 0)",
+                    "id": "4",
+                    "prevs": [
+                        "3"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "integer x ⊢ ¬(x = 0) ⟶ 1 ≤ abs x"
+                },
+                {
+                    "args": "integer x",
+                    "id": "5",
+                    "prevs": [
+                        "4"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ integer x ⟶ ¬(x = 0) ⟶ 1 ≤ abs x"
+                }
+            ],
+            "prop": "integer x ⟶ ¬(x = 0) ⟶ 1 ≤ abs x",
+            "steps": [],
+            "ty": "thm",
+            "vars": {
+                "x": "real"
+            }
+        },
+        {
+            "attributes": [],
+            "name": "integer_add_conj",
+            "prop": "integer x ∧ integer y ⟶ integer (x + y)",
+            "ty": "thm",
+            "vars": {
+                "x": "real",
+                "y": "real"
+            }
+        },
+        {
+            "attributes": [
+                "hint_backward",
+                "hint_backward1"
+            ],
             "name": "integer_add",
+            "num_gaps": 0,
+            "proof": [
+                {
+                    "args": "integer x",
+                    "id": "0",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "integer x ⊢ integer x"
+                },
+                {
+                    "args": "integer y",
+                    "id": "1",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "integer y ⊢ integer y"
+                },
+                {
+                    "args": "conjI",
+                    "id": "2",
+                    "prevs": [
+                        "0",
+                        "1"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "integer x, integer y ⊢ integer x ∧ integer y"
+                },
+                {
+                    "args": "integer_add_conj",
+                    "id": "3",
+                    "prevs": [
+                        "2"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "integer x, integer y ⊢ integer (x + y)"
+                },
+                {
+                    "args": "integer y",
+                    "id": "4",
+                    "prevs": [
+                        "3"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "integer x ⊢ integer y ⟶ integer (x + y)"
+                },
+                {
+                    "args": "integer x",
+                    "id": "5",
+                    "prevs": [
+                        "4"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ integer x ⟶ integer y ⟶ integer (x + y)"
+                }
+            ],
             "prop": "integer x ⟶ integer y ⟶ integer (x + y)",
+            "steps": [],
+            "ty": "thm",
+            "vars": {
+                "x": "real",
+                "y": "real"
+            }
+        },
+        {
+            "attributes": [],
+            "name": "integer_sub_conj",
+            "prop": "integer x ∧ integer y ⟶ integer (x - y)",
             "ty": "thm",
             "vars": {
                 "x": "real",
@@ -732,7 +871,62 @@
                 "hint_backward1"
             ],
             "name": "integer_sub",
+            "num_gaps": 0,
+            "proof": [
+                {
+                    "args": "integer x",
+                    "id": "0",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "integer x ⊢ integer x"
+                },
+                {
+                    "args": "integer y",
+                    "id": "1",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "integer y ⊢ integer y"
+                },
+                {
+                    "args": "conjI",
+                    "id": "2",
+                    "prevs": [
+                        "0",
+                        "1"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "integer x, integer y ⊢ integer x ∧ integer y"
+                },
+                {
+                    "args": "integer_sub_conj",
+                    "id": "3",
+                    "prevs": [
+                        "2"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "integer x, integer y ⊢ integer (x - y)"
+                },
+                {
+                    "args": "integer y",
+                    "id": "4",
+                    "prevs": [
+                        "3"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "integer x ⊢ integer y ⟶ integer (x - y)"
+                },
+                {
+                    "args": "integer x",
+                    "id": "5",
+                    "prevs": [
+                        "4"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ integer x ⟶ integer y ⟶ integer (x - y)"
+                }
+            ],
             "prop": "integer x ⟶ integer y ⟶ integer (x - y)",
+            "steps": [],
             "ty": "thm",
             "vars": {
                 "x": "real",

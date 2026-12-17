@@ -730,9 +730,9 @@ class _Compiler(_Terms, _Discharge, _Rewriting, _Matching, _Bindings):
                           if near else "")
         out = f"`{name}` is neither a lemma{thy.replace(' in ', ' of ')}, a tactic, nor a named fact in scope"
         if near_facts:
-            out += f"\n  did you mean the fact {', '.join(f'`{n}`' for n in near_facts)}?"
+            out += f"\n  did you mean the fact {' or '.join(f'`{n}`' for n in near_facts)}?"
         if near_tactics:
-            out += f"\n  did you mean the tactic {', '.join(f'`{n}`' for n in near_tactics)}?"
+            out += f"\n  did you mean the tactic {' or '.join(f'`{n}`' for n in near_tactics)}?"
         if near:
             out += f"\n  nearest lemmas: {', '.join(f'L.{n}' for n in near)}"
         if not near_facts:

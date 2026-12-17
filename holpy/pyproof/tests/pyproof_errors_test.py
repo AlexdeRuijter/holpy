@@ -97,7 +97,7 @@ class ErrorsTest(unittest.TestCase):
 
     def test_unknown_names(self) -> None:
         self.assertIn("did you mean the fact `h`?", self.fails("x <= y", "    return h2\n"))
-        self.assertIn("did you mean the tactic `linarith`?",
+        self.assertIn("did you mean the tactic `linarith`",
                       self.fails("x <= y", "    return by(lineararith)\n"))
         msg = self.fails("x <= y", "    return L.real_lt_imp_lee(h)\n")
         self.assertIn("`L.real_lt_imp_lee`: no lemma `real_lt_imp_lee` in theory 'real'\n"

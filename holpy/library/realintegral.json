@@ -345,13 +345,80 @@
             }
         },
         {
+            "attributes": [],
+            "name": "has_real_integral_unique_conj",
+            "prop": "has_real_integral f k1 i ∧ has_real_integral f k2 i ⟶ k1 = k2",
+            "ty": "thm",
+            "vars": {
+                "f": "real ⇒ real",
+                "i": "real set",
+                "k1": "real",
+                "k2": "real"
+            }
+        },
+        {
             "attributes": [
                 "hint_backward",
                 "hint_backward1",
                 "hint_forward"
             ],
             "name": "has_real_integral_unique",
+            "num_gaps": 0,
+            "proof": [
+                {
+                    "args": "has_real_integral f k1 i",
+                    "id": "0",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "has_real_integral f k1 i ⊢ has_real_integral f k1 i"
+                },
+                {
+                    "args": "has_real_integral f k2 i",
+                    "id": "1",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "has_real_integral f k2 i ⊢ has_real_integral f k2 i"
+                },
+                {
+                    "args": "conjI",
+                    "id": "2",
+                    "prevs": [
+                        "0",
+                        "1"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "has_real_integral f k1 i, has_real_integral f k2 i ⊢ has_real_integral f k1 i ∧ has_real_integral f k2 i"
+                },
+                {
+                    "args": "has_real_integral_unique_conj",
+                    "id": "3",
+                    "prevs": [
+                        "2"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "has_real_integral f k1 i, has_real_integral f k2 i ⊢ k1 = k2"
+                },
+                {
+                    "args": "has_real_integral f k2 i",
+                    "id": "4",
+                    "prevs": [
+                        "3"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "has_real_integral f k1 i ⊢ has_real_integral f k2 i ⟶ k1 = k2"
+                },
+                {
+                    "args": "has_real_integral f k1 i",
+                    "id": "5",
+                    "prevs": [
+                        "4"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ has_real_integral f k1 i ⟶ has_real_integral f k2 i ⟶ k1 = k2"
+                }
+            ],
             "prop": "has_real_integral f k1 i ⟶ has_real_integral f k2 i ⟶ k1 = k2",
+            "steps": [],
             "ty": "thm",
             "vars": {
                 "f": "real ⇒ real",
@@ -1221,16 +1288,84 @@
             }
         },
         {
+            "attributes": [],
+            "name": "has_real_integral_add_conj",
+            "prop": "has_real_integral f k s ∧ has_real_integral g l s ⟶ has_real_integral (λx. f x + g x) (k + l) s",
+            "ty": "thm",
+            "vars": {
+                "f": "real ⇒ real",
+                "g": "real ⇒ real",
+                "k": "real",
+                "l": "real",
+                "s": "real set"
+            }
+        },
+        {
             "attributes": [
                 "hint_backward",
                 "hint_backward1",
                 "hint_forward"
             ],
             "name": "has_real_integral_add",
+            "num_gaps": 0,
+            "proof": [
+                {
+                    "args": "has_real_integral f k s",
+                    "id": "0",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "has_real_integral f k s ⊢ has_real_integral f k s"
+                },
+                {
+                    "args": "has_real_integral g l s",
+                    "id": "1",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "has_real_integral g l s ⊢ has_real_integral g l s"
+                },
+                {
+                    "args": "conjI",
+                    "id": "2",
+                    "prevs": [
+                        "0",
+                        "1"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "has_real_integral f k s, has_real_integral g l s ⊢ has_real_integral f k s ∧ has_real_integral g l s"
+                },
+                {
+                    "args": "has_real_integral_add_conj",
+                    "id": "3",
+                    "prevs": [
+                        "2"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "has_real_integral f k s, has_real_integral g l s ⊢ has_real_integral (λx. f x + g x) (k + l) s"
+                },
+                {
+                    "args": "has_real_integral g l s",
+                    "id": "4",
+                    "prevs": [
+                        "3"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "has_real_integral f k s ⊢ has_real_integral g l s ⟶ has_real_integral (λx. f x + g x) (k + l) s"
+                },
+                {
+                    "args": "has_real_integral f k s",
+                    "id": "5",
+                    "prevs": [
+                        "4"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ has_real_integral f k s ⟶ has_real_integral g l s ⟶ has_real_integral (λx. f x + g x) (k + l) s"
+                }
+            ],
             "prop": [
                 "has_real_integral f k s ",
                 "⟶ has_real_integral g l s ⟶ has_real_integral (λx. f x + g x) (k + l) s"
             ],
+            "steps": [],
             "ty": "thm",
             "vars": {
                 "f": "real ⇒ real",
@@ -3115,16 +3250,83 @@
             }
         },
         {
+            "attributes": [],
+            "name": "has_real_integral_sum_conj",
+            "prop": "finite t ∧ (∀a. a ∈ t ⟶ has_real_integral (f a) (i a) s) ⟶ has_real_integral (λx. sum t (λa. f a x)) (sum t i) s",
+            "ty": "thm",
+            "vars": {
+                "f": "'a ⇒ real ⇒ real",
+                "i": "'a ⇒ real",
+                "s": "real set",
+                "t": "'a set"
+            }
+        },
+        {
             "attributes": [
                 "hint_backward",
                 "hint_backward1"
             ],
             "name": "has_real_integral_sum",
+            "num_gaps": 0,
+            "proof": [
+                {
+                    "args": "finite t",
+                    "id": "0",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "finite t ⊢ finite t"
+                },
+                {
+                    "args": "∀a. a ∈ t ⟶ has_real_integral (f a) (i a) s",
+                    "id": "1",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "∀a. a ∈ t ⟶ has_real_integral (f a) (i a) s ⊢ ∀a. a ∈ t ⟶ has_real_integral (f a) (i a) s"
+                },
+                {
+                    "args": "conjI",
+                    "id": "2",
+                    "prevs": [
+                        "0",
+                        "1"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "finite t, ∀a. a ∈ t ⟶ has_real_integral (f a) (i a) s ⊢ finite t ∧ (∀a. a ∈ t ⟶ has_real_integral (f a) (i a) s)"
+                },
+                {
+                    "args": "has_real_integral_sum_conj",
+                    "id": "3",
+                    "prevs": [
+                        "2"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "finite t, ∀a. a ∈ t ⟶ has_real_integral (f a) (i a) s ⊢ has_real_integral (λx. sum t (λa. f a x)) (sum t i) s"
+                },
+                {
+                    "args": "∀a. a ∈ t ⟶ has_real_integral (f a) (i a) s",
+                    "id": "4",
+                    "prevs": [
+                        "3"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "finite t ⊢ (∀a. a ∈ t ⟶ has_real_integral (f a) (i a) s) ⟶ has_real_integral (λx. sum t (λa. f a x)) (sum t i) s"
+                },
+                {
+                    "args": "finite t",
+                    "id": "5",
+                    "prevs": [
+                        "4"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ finite t ⟶ (∀a. a ∈ t ⟶ has_real_integral (f a) (i a) s) ⟶ has_real_integral (λx. sum t (λa. f a x)) (sum t i) s"
+                }
+            ],
             "prop": [
                 "finite t ",
                 "⟶ (∀a. a ∈ t ⟶ has_real_integral (f a) (i a) s) ",
                 "   ⟶ has_real_integral (λx. sum t (λa. f a x)) (sum t i) s"
             ],
+            "steps": [],
             "ty": "thm",
             "vars": {
                 "f": "'a ⇒ real ⇒ real",
@@ -5154,18 +5356,9 @@
             }
         },
         {
-            "attributes": [
-                "hint_backward",
-                "hint_backward1",
-                "hint_forward"
-            ],
-            "name": "has_real_integral_bound",
-            "prop": [
-                "0 ≤ B ",
-                "⟶ a ≤ b ",
-                "   ⟶ has_real_integral f i (real_closed_interval a b) ",
-                "      ⟶ (∀x. x ∈ real_closed_interval a b ⟶ abs (f x) ≤ B) ⟶ abs i ≤ B * (b - a)"
-            ],
+            "attributes": [],
+            "name": "has_real_integral_bound_conj",
+            "prop": "0 ≤ B ∧ a ≤ b ∧ has_real_integral f i (real_closed_interval a b) ∧ (∀x. x ∈ real_closed_interval a b ⟶ abs (f x) ≤ B) ⟶ abs i ≤ B * (b - a)",
             "ty": "thm",
             "vars": {
                 "B": "real",
@@ -5178,14 +5371,237 @@
         {
             "attributes": [
                 "hint_backward",
+                "hint_backward1",
+                "hint_forward"
+            ],
+            "name": "has_real_integral_bound",
+            "num_gaps": 0,
+            "proof": [
+                {
+                    "args": "0 ≤ B",
+                    "id": "0",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "0 ≤ B ⊢ 0 ≤ B"
+                },
+                {
+                    "args": "a ≤ b",
+                    "id": "1",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "a ≤ b ⊢ a ≤ b"
+                },
+                {
+                    "args": "has_real_integral f i (real_closed_interval a b)",
+                    "id": "2",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "has_real_integral f i (real_closed_interval a b) ⊢ has_real_integral f i (real_closed_interval a b)"
+                },
+                {
+                    "args": "∀x. x ∈ real_closed_interval a b ⟶ abs (f x) ≤ B",
+                    "id": "3",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "∀x. x ∈ real_closed_interval a b ⟶ abs (f x) ≤ B ⊢ ∀x. x ∈ real_closed_interval a b ⟶ abs (f x) ≤ B"
+                },
+                {
+                    "args": "conjI",
+                    "id": "4",
+                    "prevs": [
+                        "2",
+                        "3"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "has_real_integral f i (real_closed_interval a b), ∀x. x ∈ real_closed_interval a b ⟶ abs (f x) ≤ B ⊢ has_real_integral f i (real_closed_interval a b) ∧ (∀x. x ∈ real_closed_interval a b ⟶ abs (f x) ≤ B)"
+                },
+                {
+                    "args": "conjI",
+                    "id": "5",
+                    "prevs": [
+                        "1",
+                        "4"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "a ≤ b, has_real_integral f i (real_closed_interval a b), ∀x. x ∈ real_closed_interval a b ⟶ abs (f x) ≤ B ⊢ a ≤ b ∧ has_real_integral f i (real_closed_interval a b) ∧ (∀x. x ∈ real_closed_interval a b ⟶ abs (f x) ≤ B)"
+                },
+                {
+                    "args": "conjI",
+                    "id": "6",
+                    "prevs": [
+                        "0",
+                        "5"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "0 ≤ B, a ≤ b, has_real_integral f i (real_closed_interval a b), ∀x. x ∈ real_closed_interval a b ⟶ abs (f x) ≤ B ⊢ 0 ≤ B ∧ a ≤ b ∧ has_real_integral f i (real_closed_interval a b) ∧ (∀x. x ∈ real_closed_interval a b ⟶ abs (f x) ≤ B)"
+                },
+                {
+                    "args": "has_real_integral_bound_conj",
+                    "id": "7",
+                    "prevs": [
+                        "6"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "0 ≤ B, a ≤ b, has_real_integral f i (real_closed_interval a b), ∀x. x ∈ real_closed_interval a b ⟶ abs (f x) ≤ B ⊢ abs i ≤ B * (b - a)"
+                },
+                {
+                    "args": "∀x. x ∈ real_closed_interval a b ⟶ abs (f x) ≤ B",
+                    "id": "8",
+                    "prevs": [
+                        "7"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "0 ≤ B, a ≤ b, has_real_integral f i (real_closed_interval a b) ⊢ (∀x. x ∈ real_closed_interval a b ⟶ abs (f x) ≤ B) ⟶ abs i ≤ B * (b - a)"
+                },
+                {
+                    "args": "has_real_integral f i (real_closed_interval a b)",
+                    "id": "9",
+                    "prevs": [
+                        "8"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "0 ≤ B, a ≤ b ⊢ has_real_integral f i (real_closed_interval a b) ⟶ (∀x. x ∈ real_closed_interval a b ⟶ abs (f x) ≤ B) ⟶ abs i ≤ B * (b - a)"
+                },
+                {
+                    "args": "a ≤ b",
+                    "id": "10",
+                    "prevs": [
+                        "9"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "0 ≤ B ⊢ a ≤ b ⟶ has_real_integral f i (real_closed_interval a b) ⟶ (∀x. x ∈ real_closed_interval a b ⟶ abs (f x) ≤ B) ⟶ abs i ≤ B * (b - a)"
+                },
+                {
+                    "args": "0 ≤ B",
+                    "id": "11",
+                    "prevs": [
+                        "10"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ 0 ≤ B ⟶ a ≤ b ⟶ has_real_integral f i (real_closed_interval a b) ⟶ (∀x. x ∈ real_closed_interval a b ⟶ abs (f x) ≤ B) ⟶ abs i ≤ B * (b - a)"
+                }
+            ],
+            "prop": [
+                "0 ≤ B ",
+                "⟶ a ≤ b ",
+                "   ⟶ has_real_integral f i (real_closed_interval a b) ",
+                "      ⟶ (∀x. x ∈ real_closed_interval a b ⟶ abs (f x) ≤ B) ⟶ abs i ≤ B * (b - a)"
+            ],
+            "steps": [],
+            "ty": "thm",
+            "vars": {
+                "B": "real",
+                "a": "real",
+                "b": "real",
+                "f": "real ⇒ real",
+                "i": "real"
+            }
+        },
+        {
+            "attributes": [],
+            "name": "has_real_integral_le_conj",
+            "prop": "has_real_integral f i s ∧ has_real_integral g j s ∧ (∀x. x ∈ s ⟶ f x ≤ g x) ⟶ i ≤ j",
+            "ty": "thm",
+            "vars": {
+                "f": "real ⇒ real",
+                "g": "real ⇒ real",
+                "i": "real",
+                "j": "real",
+                "s": "real set"
+            }
+        },
+        {
+            "attributes": [
+                "hint_backward",
                 "hint_forward",
                 "hint_backward1"
             ],
             "name": "has_real_integral_le",
+            "num_gaps": 0,
+            "proof": [
+                {
+                    "args": "has_real_integral f i s",
+                    "id": "0",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "has_real_integral f i s ⊢ has_real_integral f i s"
+                },
+                {
+                    "args": "has_real_integral g j s",
+                    "id": "1",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "has_real_integral g j s ⊢ has_real_integral g j s"
+                },
+                {
+                    "args": "∀x. x ∈ s ⟶ f x ≤ g x",
+                    "id": "2",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "∀x. x ∈ s ⟶ f x ≤ g x ⊢ ∀x. x ∈ s ⟶ f x ≤ g x"
+                },
+                {
+                    "args": "conjI",
+                    "id": "3",
+                    "prevs": [
+                        "1",
+                        "2"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "has_real_integral g j s, ∀x. x ∈ s ⟶ f x ≤ g x ⊢ has_real_integral g j s ∧ (∀x. x ∈ s ⟶ f x ≤ g x)"
+                },
+                {
+                    "args": "conjI",
+                    "id": "4",
+                    "prevs": [
+                        "0",
+                        "3"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "has_real_integral f i s, has_real_integral g j s, ∀x. x ∈ s ⟶ f x ≤ g x ⊢ has_real_integral f i s ∧ has_real_integral g j s ∧ (∀x. x ∈ s ⟶ f x ≤ g x)"
+                },
+                {
+                    "args": "has_real_integral_le_conj",
+                    "id": "5",
+                    "prevs": [
+                        "4"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "has_real_integral f i s, has_real_integral g j s, ∀x. x ∈ s ⟶ f x ≤ g x ⊢ i ≤ j"
+                },
+                {
+                    "args": "∀x. x ∈ s ⟶ f x ≤ g x",
+                    "id": "6",
+                    "prevs": [
+                        "5"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "has_real_integral f i s, has_real_integral g j s ⊢ (∀x. x ∈ s ⟶ f x ≤ g x) ⟶ i ≤ j"
+                },
+                {
+                    "args": "has_real_integral g j s",
+                    "id": "7",
+                    "prevs": [
+                        "6"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "has_real_integral f i s ⊢ has_real_integral g j s ⟶ (∀x. x ∈ s ⟶ f x ≤ g x) ⟶ i ≤ j"
+                },
+                {
+                    "args": "has_real_integral f i s",
+                    "id": "8",
+                    "prevs": [
+                        "7"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ has_real_integral f i s ⟶ has_real_integral g j s ⟶ (∀x. x ∈ s ⟶ f x ≤ g x) ⟶ i ≤ j"
+                }
+            ],
             "prop": [
                 "has_real_integral f i s ",
                 "⟶ has_real_integral g j s ⟶ (∀x. x ∈ s ⟶ f x ≤ g x) ⟶ i ≤ j"
             ],
+            "steps": [],
             "ty": "thm",
             "vars": {
                 "f": "real ⇒ real",
@@ -8949,18 +9365,85 @@
             }
         },
         {
+            "attributes": [],
+            "name": "real_fundamental_theorem_of_calculus_conj",
+            "prop": "a ≤ b ∧ (∀x. x ∈ real_closed_interval a b ⟶ has_real_derivative f (f1 x) (within (atreal x) (real_closed_interval a b))) ⟶ has_real_integral f1 (f b - f a) (real_closed_interval a b)",
+            "ty": "thm",
+            "vars": {
+                "a": "real",
+                "b": "real",
+                "f": "real ⇒ real",
+                "f1": "real ⇒ real"
+            }
+        },
+        {
             "attributes": [
                 "hint_backward",
                 "hint_forward",
                 "hint_backward1"
             ],
             "name": "real_fundamental_theorem_of_calculus",
+            "num_gaps": 0,
+            "proof": [
+                {
+                    "args": "a ≤ b",
+                    "id": "0",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "a ≤ b ⊢ a ≤ b"
+                },
+                {
+                    "args": "∀x. x ∈ real_closed_interval a b ⟶ has_real_derivative f (f1 x) (within (atreal x) (real_closed_interval a b))",
+                    "id": "1",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "∀x. x ∈ real_closed_interval a b ⟶ has_real_derivative f (f1 x) (within (atreal x) (real_closed_interval a b)) ⊢ ∀x. x ∈ real_closed_interval a b ⟶ has_real_derivative f (f1 x) (within (atreal x) (real_closed_interval a b))"
+                },
+                {
+                    "args": "conjI",
+                    "id": "2",
+                    "prevs": [
+                        "0",
+                        "1"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "a ≤ b, ∀x. x ∈ real_closed_interval a b ⟶ has_real_derivative f (f1 x) (within (atreal x) (real_closed_interval a b)) ⊢ a ≤ b ∧ (∀x. x ∈ real_closed_interval a b ⟶ has_real_derivative f (f1 x) (within (atreal x) (real_closed_interval a b)))"
+                },
+                {
+                    "args": "real_fundamental_theorem_of_calculus_conj",
+                    "id": "3",
+                    "prevs": [
+                        "2"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "a ≤ b, ∀x. x ∈ real_closed_interval a b ⟶ has_real_derivative f (f1 x) (within (atreal x) (real_closed_interval a b)) ⊢ has_real_integral f1 (f b - f a) (real_closed_interval a b)"
+                },
+                {
+                    "args": "∀x. x ∈ real_closed_interval a b ⟶ has_real_derivative f (f1 x) (within (atreal x) (real_closed_interval a b))",
+                    "id": "4",
+                    "prevs": [
+                        "3"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "a ≤ b ⊢ (∀x. x ∈ real_closed_interval a b ⟶ has_real_derivative f (f1 x) (within (atreal x) (real_closed_interval a b))) ⟶ has_real_integral f1 (f b - f a) (real_closed_interval a b)"
+                },
+                {
+                    "args": "a ≤ b",
+                    "id": "5",
+                    "prevs": [
+                        "4"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ a ≤ b ⟶ (∀x. x ∈ real_closed_interval a b ⟶ has_real_derivative f (f1 x) (within (atreal x) (real_closed_interval a b))) ⟶ has_real_integral f1 (f b - f a) (real_closed_interval a b)"
+                }
+            ],
             "prop": [
                 "a ≤ b ",
                 "⟶ (∀x. x ∈ real_closed_interval a b ",
                 "      ⟶ has_real_derivative f (f1 x) (within (atreal x) (real_closed_interval a b))) ",
                 "   ⟶ has_real_integral f1 (f b - f a) (real_closed_interval a b)"
             ],
+            "steps": [],
             "ty": "thm",
             "vars": {
                 "a": "real",
@@ -9061,12 +9544,132 @@
             }
         },
         {
+            "attributes": [],
+            "name": "has_real_integral_combine_conj",
+            "prop": "a ≤ c ∧ c ≤ b ∧ has_real_integral f i (real_closed_interval a c) ∧ has_real_integral f j (real_closed_interval c b) ⟶ has_real_integral f (i + j) (real_closed_interval a b)",
+            "ty": "thm",
+            "vars": {
+                "a": "real",
+                "b": "real",
+                "c": "real",
+                "f": "real ⇒ real",
+                "i": "real",
+                "j": "real"
+            }
+        },
+        {
             "attributes": [
                 "hint_backward",
                 "hint_backward1",
                 "hint_forward"
             ],
             "name": "has_real_integral_combine",
+            "num_gaps": 0,
+            "proof": [
+                {
+                    "args": "a ≤ c",
+                    "id": "0",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "a ≤ c ⊢ a ≤ c"
+                },
+                {
+                    "args": "c ≤ b",
+                    "id": "1",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "c ≤ b ⊢ c ≤ b"
+                },
+                {
+                    "args": "has_real_integral f i (real_closed_interval a c)",
+                    "id": "2",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "has_real_integral f i (real_closed_interval a c) ⊢ has_real_integral f i (real_closed_interval a c)"
+                },
+                {
+                    "args": "has_real_integral f j (real_closed_interval c b)",
+                    "id": "3",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "has_real_integral f j (real_closed_interval c b) ⊢ has_real_integral f j (real_closed_interval c b)"
+                },
+                {
+                    "args": "conjI",
+                    "id": "4",
+                    "prevs": [
+                        "2",
+                        "3"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "has_real_integral f i (real_closed_interval a c), has_real_integral f j (real_closed_interval c b) ⊢ has_real_integral f i (real_closed_interval a c) ∧ has_real_integral f j (real_closed_interval c b)"
+                },
+                {
+                    "args": "conjI",
+                    "id": "5",
+                    "prevs": [
+                        "1",
+                        "4"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "c ≤ b, has_real_integral f i (real_closed_interval a c), has_real_integral f j (real_closed_interval c b) ⊢ c ≤ b ∧ has_real_integral f i (real_closed_interval a c) ∧ has_real_integral f j (real_closed_interval c b)"
+                },
+                {
+                    "args": "conjI",
+                    "id": "6",
+                    "prevs": [
+                        "0",
+                        "5"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "a ≤ c, c ≤ b, has_real_integral f i (real_closed_interval a c), has_real_integral f j (real_closed_interval c b) ⊢ a ≤ c ∧ c ≤ b ∧ has_real_integral f i (real_closed_interval a c) ∧ has_real_integral f j (real_closed_interval c b)"
+                },
+                {
+                    "args": "has_real_integral_combine_conj",
+                    "id": "7",
+                    "prevs": [
+                        "6"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "a ≤ c, c ≤ b, has_real_integral f i (real_closed_interval a c), has_real_integral f j (real_closed_interval c b) ⊢ has_real_integral f (i + j) (real_closed_interval a b)"
+                },
+                {
+                    "args": "has_real_integral f j (real_closed_interval c b)",
+                    "id": "8",
+                    "prevs": [
+                        "7"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "a ≤ c, c ≤ b, has_real_integral f i (real_closed_interval a c) ⊢ has_real_integral f j (real_closed_interval c b) ⟶ has_real_integral f (i + j) (real_closed_interval a b)"
+                },
+                {
+                    "args": "has_real_integral f i (real_closed_interval a c)",
+                    "id": "9",
+                    "prevs": [
+                        "8"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "a ≤ c, c ≤ b ⊢ has_real_integral f i (real_closed_interval a c) ⟶ has_real_integral f j (real_closed_interval c b) ⟶ has_real_integral f (i + j) (real_closed_interval a b)"
+                },
+                {
+                    "args": "c ≤ b",
+                    "id": "10",
+                    "prevs": [
+                        "9"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "a ≤ c ⊢ c ≤ b ⟶ has_real_integral f i (real_closed_interval a c) ⟶ has_real_integral f j (real_closed_interval c b) ⟶ has_real_integral f (i + j) (real_closed_interval a b)"
+                },
+                {
+                    "args": "a ≤ c",
+                    "id": "11",
+                    "prevs": [
+                        "10"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ a ≤ c ⟶ c ≤ b ⟶ has_real_integral f i (real_closed_interval a c) ⟶ has_real_integral f j (real_closed_interval c b) ⟶ has_real_integral f (i + j) (real_closed_interval a b)"
+                }
+            ],
             "prop": [
                 "a ≤ c ",
                 "⟶ c ≤ b ",
@@ -9074,6 +9677,7 @@
                 "      ⟶ has_real_integral f j (real_closed_interval c b) ",
                 "         ⟶ has_real_integral f (i + j) (real_closed_interval a b)"
             ],
+            "steps": [],
             "ty": "thm",
             "vars": {
                 "a": "real",
@@ -9549,12 +10153,104 @@
             }
         },
         {
+            "attributes": [],
+            "name": "real_integral_has_real_derivative_pointwise_conj",
+            "prop": "real_integrable_on f (real_closed_interval a b) ∧ x ∈ real_closed_interval a b ∧ real_continuous f (within (atreal x) (real_closed_interval a b)) ⟶ has_real_derivative (λu. real_integral (real_closed_interval a u) f) (f x) (within (atreal x) (real_closed_interval a b))",
+            "ty": "thm",
+            "vars": {
+                "a": "real",
+                "b": "real",
+                "f": "real ⇒ real",
+                "x": "real"
+            }
+        },
+        {
             "attributes": [
                 "hint_backward",
                 "hint_forward",
                 "hint_backward1"
             ],
             "name": "real_integral_has_real_derivative_pointwise",
+            "num_gaps": 0,
+            "proof": [
+                {
+                    "args": "real_integrable_on f (real_closed_interval a b)",
+                    "id": "0",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "real_integrable_on f (real_closed_interval a b) ⊢ real_integrable_on f (real_closed_interval a b)"
+                },
+                {
+                    "args": "x ∈ real_closed_interval a b",
+                    "id": "1",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "x ∈ real_closed_interval a b ⊢ x ∈ real_closed_interval a b"
+                },
+                {
+                    "args": "real_continuous f (within (atreal x) (real_closed_interval a b))",
+                    "id": "2",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "real_continuous f (within (atreal x) (real_closed_interval a b)) ⊢ real_continuous f (within (atreal x) (real_closed_interval a b))"
+                },
+                {
+                    "args": "conjI",
+                    "id": "3",
+                    "prevs": [
+                        "1",
+                        "2"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "x ∈ real_closed_interval a b, real_continuous f (within (atreal x) (real_closed_interval a b)) ⊢ x ∈ real_closed_interval a b ∧ real_continuous f (within (atreal x) (real_closed_interval a b))"
+                },
+                {
+                    "args": "conjI",
+                    "id": "4",
+                    "prevs": [
+                        "0",
+                        "3"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "real_integrable_on f (real_closed_interval a b), x ∈ real_closed_interval a b, real_continuous f (within (atreal x) (real_closed_interval a b)) ⊢ real_integrable_on f (real_closed_interval a b) ∧ x ∈ real_closed_interval a b ∧ real_continuous f (within (atreal x) (real_closed_interval a b))"
+                },
+                {
+                    "args": "real_integral_has_real_derivative_pointwise_conj",
+                    "id": "5",
+                    "prevs": [
+                        "4"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "real_integrable_on f (real_closed_interval a b), x ∈ real_closed_interval a b, real_continuous f (within (atreal x) (real_closed_interval a b)) ⊢ has_real_derivative (λu. real_integral (real_closed_interval a u) f) (f x) (within (atreal x) (real_closed_interval a b))"
+                },
+                {
+                    "args": "real_continuous f (within (atreal x) (real_closed_interval a b))",
+                    "id": "6",
+                    "prevs": [
+                        "5"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "real_integrable_on f (real_closed_interval a b), x ∈ real_closed_interval a b ⊢ real_continuous f (within (atreal x) (real_closed_interval a b)) ⟶ has_real_derivative (λu. real_integral (real_closed_interval a u) f) (f x) (within (atreal x) (real_closed_interval a b))"
+                },
+                {
+                    "args": "x ∈ real_closed_interval a b",
+                    "id": "7",
+                    "prevs": [
+                        "6"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "real_integrable_on f (real_closed_interval a b) ⊢ x ∈ real_closed_interval a b ⟶ real_continuous f (within (atreal x) (real_closed_interval a b)) ⟶ has_real_derivative (λu. real_integral (real_closed_interval a u) f) (f x) (within (atreal x) (real_closed_interval a b))"
+                },
+                {
+                    "args": "real_integrable_on f (real_closed_interval a b)",
+                    "id": "8",
+                    "prevs": [
+                        "7"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ real_integrable_on f (real_closed_interval a b) ⟶ x ∈ real_closed_interval a b ⟶ real_continuous f (within (atreal x) (real_closed_interval a b)) ⟶ has_real_derivative (λu. real_integral (real_closed_interval a u) f) (f x) (within (atreal x) (real_closed_interval a b))"
+                }
+            ],
             "prop": [
                 "real_integrable_on f (real_closed_interval a b) ",
                 "⟶ x ∈ real_closed_interval a b ",
@@ -9562,6 +10258,7 @@
                 "      ⟶ has_real_derivative (λu. real_integral (real_closed_interval a u) f) (f x) ",
                 "           (within (atreal x) (real_closed_interval a b))"
             ],
+            "steps": [],
             "ty": "thm",
             "vars": {
                 "a": "real",
@@ -10971,12 +11668,131 @@
             }
         },
         {
+            "attributes": [],
+            "name": "real_fundamental_theorem_of_calculus_interior_strong_conj",
+            "prop": "countable s ∧ a ≤ b ∧ real_continuous_on f (real_closed_interval a b) ∧ (∀x. x ∈ diff (real_open_interval a b) s ⟶ has_real_derivative f (f1 x) (atreal x)) ⟶ has_real_integral f1 (f b - f a) (real_closed_interval a b)",
+            "ty": "thm",
+            "vars": {
+                "a": "real",
+                "b": "real",
+                "f": "real ⇒ real",
+                "f1": "real ⇒ real",
+                "s": "real set"
+            }
+        },
+        {
             "attributes": [
                 "hint_backward",
                 "hint_backward1",
                 "hint_forward"
             ],
             "name": "real_fundamental_theorem_of_calculus_interior_strong",
+            "num_gaps": 0,
+            "proof": [
+                {
+                    "args": "countable s",
+                    "id": "0",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "countable s ⊢ countable s"
+                },
+                {
+                    "args": "a ≤ b",
+                    "id": "1",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "a ≤ b ⊢ a ≤ b"
+                },
+                {
+                    "args": "real_continuous_on f (real_closed_interval a b)",
+                    "id": "2",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "real_continuous_on f (real_closed_interval a b) ⊢ real_continuous_on f (real_closed_interval a b)"
+                },
+                {
+                    "args": "∀x. x ∈ diff (real_open_interval a b) s ⟶ has_real_derivative f (f1 x) (atreal x)",
+                    "id": "3",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "∀x. x ∈ diff (real_open_interval a b) s ⟶ has_real_derivative f (f1 x) (atreal x) ⊢ ∀x. x ∈ diff (real_open_interval a b) s ⟶ has_real_derivative f (f1 x) (atreal x)"
+                },
+                {
+                    "args": "conjI",
+                    "id": "4",
+                    "prevs": [
+                        "2",
+                        "3"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "real_continuous_on f (real_closed_interval a b), ∀x. x ∈ diff (real_open_interval a b) s ⟶ has_real_derivative f (f1 x) (atreal x) ⊢ real_continuous_on f (real_closed_interval a b) ∧ (∀x. x ∈ diff (real_open_interval a b) s ⟶ has_real_derivative f (f1 x) (atreal x))"
+                },
+                {
+                    "args": "conjI",
+                    "id": "5",
+                    "prevs": [
+                        "1",
+                        "4"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "a ≤ b, real_continuous_on f (real_closed_interval a b), ∀x. x ∈ diff (real_open_interval a b) s ⟶ has_real_derivative f (f1 x) (atreal x) ⊢ a ≤ b ∧ real_continuous_on f (real_closed_interval a b) ∧ (∀x. x ∈ diff (real_open_interval a b) s ⟶ has_real_derivative f (f1 x) (atreal x))"
+                },
+                {
+                    "args": "conjI",
+                    "id": "6",
+                    "prevs": [
+                        "0",
+                        "5"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "countable s, a ≤ b, real_continuous_on f (real_closed_interval a b), ∀x. x ∈ diff (real_open_interval a b) s ⟶ has_real_derivative f (f1 x) (atreal x) ⊢ countable s ∧ a ≤ b ∧ real_continuous_on f (real_closed_interval a b) ∧ (∀x. x ∈ diff (real_open_interval a b) s ⟶ has_real_derivative f (f1 x) (atreal x))"
+                },
+                {
+                    "args": "real_fundamental_theorem_of_calculus_interior_strong_conj",
+                    "id": "7",
+                    "prevs": [
+                        "6"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "countable s, a ≤ b, real_continuous_on f (real_closed_interval a b), ∀x. x ∈ diff (real_open_interval a b) s ⟶ has_real_derivative f (f1 x) (atreal x) ⊢ has_real_integral f1 (f b - f a) (real_closed_interval a b)"
+                },
+                {
+                    "args": "∀x. x ∈ diff (real_open_interval a b) s ⟶ has_real_derivative f (f1 x) (atreal x)",
+                    "id": "8",
+                    "prevs": [
+                        "7"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "countable s, a ≤ b, real_continuous_on f (real_closed_interval a b) ⊢ (∀x. x ∈ diff (real_open_interval a b) s ⟶ has_real_derivative f (f1 x) (atreal x)) ⟶ has_real_integral f1 (f b - f a) (real_closed_interval a b)"
+                },
+                {
+                    "args": "real_continuous_on f (real_closed_interval a b)",
+                    "id": "9",
+                    "prevs": [
+                        "8"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "countable s, a ≤ b ⊢ real_continuous_on f (real_closed_interval a b) ⟶ (∀x. x ∈ diff (real_open_interval a b) s ⟶ has_real_derivative f (f1 x) (atreal x)) ⟶ has_real_integral f1 (f b - f a) (real_closed_interval a b)"
+                },
+                {
+                    "args": "a ≤ b",
+                    "id": "10",
+                    "prevs": [
+                        "9"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "countable s ⊢ a ≤ b ⟶ real_continuous_on f (real_closed_interval a b) ⟶ (∀x. x ∈ diff (real_open_interval a b) s ⟶ has_real_derivative f (f1 x) (atreal x)) ⟶ has_real_integral f1 (f b - f a) (real_closed_interval a b)"
+                },
+                {
+                    "args": "countable s",
+                    "id": "11",
+                    "prevs": [
+                        "10"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ countable s ⟶ a ≤ b ⟶ real_continuous_on f (real_closed_interval a b) ⟶ (∀x. x ∈ diff (real_open_interval a b) s ⟶ has_real_derivative f (f1 x) (atreal x)) ⟶ has_real_integral f1 (f b - f a) (real_closed_interval a b)"
+                }
+            ],
             "prop": [
                 "countable s ",
                 "⟶ a ≤ b ",
@@ -10984,6 +11800,7 @@
                 "      ⟶ (∀x. x ∈ diff (real_open_interval a b) s ⟶ has_real_derivative f (f1 x) (atreal x)) ",
                 "         ⟶ has_real_integral f1 (f b - f a) (real_closed_interval a b)"
             ],
+            "steps": [],
             "ty": "thm",
             "vars": {
                 "a": "real",
@@ -13559,16 +14376,83 @@
             }
         },
         {
+            "attributes": [],
+            "name": "real_integrable_on_subinterval_conj",
+            "prop": "real_integrable_on f s ∧ real_closed_interval a b ⊆ s ⟶ real_integrable_on f (real_closed_interval a b)",
+            "ty": "thm",
+            "vars": {
+                "a": "real",
+                "b": "real",
+                "f": "real ⇒ real",
+                "s": "real set"
+            }
+        },
+        {
             "attributes": [
                 "hint_backward",
                 "hint_forward",
                 "hint_backward1"
             ],
             "name": "real_integrable_on_subinterval",
+            "num_gaps": 0,
+            "proof": [
+                {
+                    "args": "real_integrable_on f s",
+                    "id": "0",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "real_integrable_on f s ⊢ real_integrable_on f s"
+                },
+                {
+                    "args": "real_closed_interval a b ⊆ s",
+                    "id": "1",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "real_closed_interval a b ⊆ s ⊢ real_closed_interval a b ⊆ s"
+                },
+                {
+                    "args": "conjI",
+                    "id": "2",
+                    "prevs": [
+                        "0",
+                        "1"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "real_integrable_on f s, real_closed_interval a b ⊆ s ⊢ real_integrable_on f s ∧ real_closed_interval a b ⊆ s"
+                },
+                {
+                    "args": "real_integrable_on_subinterval_conj",
+                    "id": "3",
+                    "prevs": [
+                        "2"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "real_integrable_on f s, real_closed_interval a b ⊆ s ⊢ real_integrable_on f (real_closed_interval a b)"
+                },
+                {
+                    "args": "real_closed_interval a b ⊆ s",
+                    "id": "4",
+                    "prevs": [
+                        "3"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "real_integrable_on f s ⊢ real_closed_interval a b ⊆ s ⟶ real_integrable_on f (real_closed_interval a b)"
+                },
+                {
+                    "args": "real_integrable_on f s",
+                    "id": "5",
+                    "prevs": [
+                        "4"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ real_integrable_on f s ⟶ real_closed_interval a b ⊆ s ⟶ real_integrable_on f (real_closed_interval a b)"
+                }
+            ],
             "prop": [
                 "real_integrable_on f s ",
                 "⟶ real_closed_interval a b ⊆ s ⟶ real_integrable_on f (real_closed_interval a b)"
             ],
+            "steps": [],
             "ty": "thm",
             "vars": {
                 "a": "real",
@@ -15447,17 +16331,83 @@
             }
         },
         {
+            "attributes": [],
+            "name": "absolutely_real_integrable_add_conj",
+            "prop": "absolutely_real_integrable_on f s ∧ absolutely_real_integrable_on g s ⟶ absolutely_real_integrable_on (λx. f x + g x) s",
+            "ty": "thm",
+            "vars": {
+                "f": "real ⇒ real",
+                "g": "real ⇒ real",
+                "s": "real set"
+            }
+        },
+        {
             "attributes": [
                 "hint_backward",
                 "hint_forward",
                 "hint_backward1"
             ],
             "name": "absolutely_real_integrable_add",
+            "num_gaps": 0,
+            "proof": [
+                {
+                    "args": "absolutely_real_integrable_on f s",
+                    "id": "0",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "absolutely_real_integrable_on f s ⊢ absolutely_real_integrable_on f s"
+                },
+                {
+                    "args": "absolutely_real_integrable_on g s",
+                    "id": "1",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "absolutely_real_integrable_on g s ⊢ absolutely_real_integrable_on g s"
+                },
+                {
+                    "args": "conjI",
+                    "id": "2",
+                    "prevs": [
+                        "0",
+                        "1"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "absolutely_real_integrable_on f s, absolutely_real_integrable_on g s ⊢ absolutely_real_integrable_on f s ∧ absolutely_real_integrable_on g s"
+                },
+                {
+                    "args": "absolutely_real_integrable_add_conj",
+                    "id": "3",
+                    "prevs": [
+                        "2"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "absolutely_real_integrable_on f s, absolutely_real_integrable_on g s ⊢ absolutely_real_integrable_on (λx. f x + g x) s"
+                },
+                {
+                    "args": "absolutely_real_integrable_on g s",
+                    "id": "4",
+                    "prevs": [
+                        "3"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "absolutely_real_integrable_on f s ⊢ absolutely_real_integrable_on g s ⟶ absolutely_real_integrable_on (λx. f x + g x) s"
+                },
+                {
+                    "args": "absolutely_real_integrable_on f s",
+                    "id": "5",
+                    "prevs": [
+                        "4"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ absolutely_real_integrable_on f s ⟶ absolutely_real_integrable_on g s ⟶ absolutely_real_integrable_on (λx. f x + g x) s"
+                }
+            ],
             "prop": [
                 "absolutely_real_integrable_on f s ",
                 "⟶ absolutely_real_integrable_on g s ",
                 "   ⟶ absolutely_real_integrable_on (λx. f x + g x) s"
             ],
+            "steps": [],
             "ty": "thm",
             "vars": {
                 "f": "real ⇒ real",
@@ -15764,17 +16714,83 @@
             }
         },
         {
+            "attributes": [],
+            "name": "absolutely_real_integrable_min_conj",
+            "prop": "absolutely_real_integrable_on f s ∧ absolutely_real_integrable_on g s ⟶ absolutely_real_integrable_on (λx. min (f x) (g x)) s",
+            "ty": "thm",
+            "vars": {
+                "f": "real ⇒ real",
+                "g": "real ⇒ real",
+                "s": "real set"
+            }
+        },
+        {
             "attributes": [
                 "hint_backward",
                 "hint_forward",
                 "hint_backward1"
             ],
             "name": "absolutely_real_integrable_min",
+            "num_gaps": 0,
+            "proof": [
+                {
+                    "args": "absolutely_real_integrable_on f s",
+                    "id": "0",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "absolutely_real_integrable_on f s ⊢ absolutely_real_integrable_on f s"
+                },
+                {
+                    "args": "absolutely_real_integrable_on g s",
+                    "id": "1",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "absolutely_real_integrable_on g s ⊢ absolutely_real_integrable_on g s"
+                },
+                {
+                    "args": "conjI",
+                    "id": "2",
+                    "prevs": [
+                        "0",
+                        "1"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "absolutely_real_integrable_on f s, absolutely_real_integrable_on g s ⊢ absolutely_real_integrable_on f s ∧ absolutely_real_integrable_on g s"
+                },
+                {
+                    "args": "absolutely_real_integrable_min_conj",
+                    "id": "3",
+                    "prevs": [
+                        "2"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "absolutely_real_integrable_on f s, absolutely_real_integrable_on g s ⊢ absolutely_real_integrable_on (λx. min (f x) (g x)) s"
+                },
+                {
+                    "args": "absolutely_real_integrable_on g s",
+                    "id": "4",
+                    "prevs": [
+                        "3"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "absolutely_real_integrable_on f s ⊢ absolutely_real_integrable_on g s ⟶ absolutely_real_integrable_on (λx. min (f x) (g x)) s"
+                },
+                {
+                    "args": "absolutely_real_integrable_on f s",
+                    "id": "5",
+                    "prevs": [
+                        "4"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ absolutely_real_integrable_on f s ⟶ absolutely_real_integrable_on g s ⟶ absolutely_real_integrable_on (λx. min (f x) (g x)) s"
+                }
+            ],
             "prop": [
                 "absolutely_real_integrable_on f s ",
                 "⟶ absolutely_real_integrable_on g s ",
                 "   ⟶ absolutely_real_integrable_on (λx. min (f x) (g x)) s"
             ],
+            "steps": [],
             "ty": "thm",
             "vars": {
                 "f": "real ⇒ real",
@@ -16057,17 +17073,109 @@
             }
         },
         {
+            "attributes": [],
+            "name": "absolutely_real_integrable_integrable_bound_conj",
+            "prop": "(∀x. x ∈ s ⟶ abs (f x) ≤ g x) ∧ real_integrable_on f s ∧ real_integrable_on g s ⟶ absolutely_real_integrable_on f s",
+            "ty": "thm",
+            "vars": {
+                "f": "real ⇒ real",
+                "g": "real ⇒ real",
+                "s": "real set"
+            }
+        },
+        {
             "attributes": [
                 "hint_backward",
                 "hint_backward1",
                 "hint_forward"
             ],
             "name": "absolutely_real_integrable_integrable_bound",
+            "num_gaps": 0,
+            "proof": [
+                {
+                    "args": "∀x. x ∈ s ⟶ abs (f x) ≤ g x",
+                    "id": "0",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "∀x. x ∈ s ⟶ abs (f x) ≤ g x ⊢ ∀x. x ∈ s ⟶ abs (f x) ≤ g x"
+                },
+                {
+                    "args": "real_integrable_on f s",
+                    "id": "1",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "real_integrable_on f s ⊢ real_integrable_on f s"
+                },
+                {
+                    "args": "real_integrable_on g s",
+                    "id": "2",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "real_integrable_on g s ⊢ real_integrable_on g s"
+                },
+                {
+                    "args": "conjI",
+                    "id": "3",
+                    "prevs": [
+                        "1",
+                        "2"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "real_integrable_on f s, real_integrable_on g s ⊢ real_integrable_on f s ∧ real_integrable_on g s"
+                },
+                {
+                    "args": "conjI",
+                    "id": "4",
+                    "prevs": [
+                        "0",
+                        "3"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "∀x. x ∈ s ⟶ abs (f x) ≤ g x, real_integrable_on f s, real_integrable_on g s ⊢ (∀x. x ∈ s ⟶ abs (f x) ≤ g x) ∧ real_integrable_on f s ∧ real_integrable_on g s"
+                },
+                {
+                    "args": "absolutely_real_integrable_integrable_bound_conj",
+                    "id": "5",
+                    "prevs": [
+                        "4"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "∀x. x ∈ s ⟶ abs (f x) ≤ g x, real_integrable_on f s, real_integrable_on g s ⊢ absolutely_real_integrable_on f s"
+                },
+                {
+                    "args": "real_integrable_on g s",
+                    "id": "6",
+                    "prevs": [
+                        "5"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "∀x. x ∈ s ⟶ abs (f x) ≤ g x, real_integrable_on f s ⊢ real_integrable_on g s ⟶ absolutely_real_integrable_on f s"
+                },
+                {
+                    "args": "real_integrable_on f s",
+                    "id": "7",
+                    "prevs": [
+                        "6"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "∀x. x ∈ s ⟶ abs (f x) ≤ g x ⊢ real_integrable_on f s ⟶ real_integrable_on g s ⟶ absolutely_real_integrable_on f s"
+                },
+                {
+                    "args": "∀x. x ∈ s ⟶ abs (f x) ≤ g x",
+                    "id": "8",
+                    "prevs": [
+                        "7"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ (∀x. x ∈ s ⟶ abs (f x) ≤ g x) ⟶ real_integrable_on f s ⟶ real_integrable_on g s ⟶ absolutely_real_integrable_on f s"
+                }
+            ],
             "prop": [
                 "(∀x. x ∈ s ⟶ abs (f x) ≤ g x) ",
                 "⟶ real_integrable_on f s ",
                 "   ⟶ real_integrable_on g s ⟶ absolutely_real_integrable_on f s"
             ],
+            "steps": [],
             "ty": "thm",
             "vars": {
                 "f": "real ⇒ real",
@@ -20567,16 +21675,9 @@
             }
         },
         {
-            "attributes": [
-                "hint_forward",
-                "hint_backward1",
-                "hint_backward"
-            ],
-            "name": "has_real_measure_diff_subset",
-            "prop": [
-                "has_real_measure s1 m1 ",
-                "⟶ has_real_measure s2 m2 ⟶ s2 ⊆ s1 ⟶ has_real_measure (diff s1 s2) (m1 - m2)"
-            ],
+            "attributes": [],
+            "name": "has_real_measure_diff_subset_conj",
+            "prop": "has_real_measure s1 m1 ∧ has_real_measure s2 m2 ∧ s2 ⊆ s1 ⟶ has_real_measure (diff s1 s2) (m1 - m2)",
             "ty": "thm",
             "vars": {
                 "m1": "real",
@@ -20587,12 +21688,177 @@
         },
         {
             "attributes": [
+                "hint_forward",
+                "hint_backward1",
+                "hint_backward"
+            ],
+            "name": "has_real_measure_diff_subset",
+            "num_gaps": 0,
+            "proof": [
+                {
+                    "args": "has_real_measure s1 m1",
+                    "id": "0",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "has_real_measure s1 m1 ⊢ has_real_measure s1 m1"
+                },
+                {
+                    "args": "has_real_measure s2 m2",
+                    "id": "1",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "has_real_measure s2 m2 ⊢ has_real_measure s2 m2"
+                },
+                {
+                    "args": "s2 ⊆ s1",
+                    "id": "2",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "s2 ⊆ s1 ⊢ s2 ⊆ s1"
+                },
+                {
+                    "args": "conjI",
+                    "id": "3",
+                    "prevs": [
+                        "1",
+                        "2"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "has_real_measure s2 m2, s2 ⊆ s1 ⊢ has_real_measure s2 m2 ∧ s2 ⊆ s1"
+                },
+                {
+                    "args": "conjI",
+                    "id": "4",
+                    "prevs": [
+                        "0",
+                        "3"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "has_real_measure s1 m1, has_real_measure s2 m2, s2 ⊆ s1 ⊢ has_real_measure s1 m1 ∧ has_real_measure s2 m2 ∧ s2 ⊆ s1"
+                },
+                {
+                    "args": "has_real_measure_diff_subset_conj",
+                    "id": "5",
+                    "prevs": [
+                        "4"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "has_real_measure s1 m1, has_real_measure s2 m2, s2 ⊆ s1 ⊢ has_real_measure (diff s1 s2) (m1 - m2)"
+                },
+                {
+                    "args": "s2 ⊆ s1",
+                    "id": "6",
+                    "prevs": [
+                        "5"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "has_real_measure s1 m1, has_real_measure s2 m2 ⊢ s2 ⊆ s1 ⟶ has_real_measure (diff s1 s2) (m1 - m2)"
+                },
+                {
+                    "args": "has_real_measure s2 m2",
+                    "id": "7",
+                    "prevs": [
+                        "6"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "has_real_measure s1 m1 ⊢ has_real_measure s2 m2 ⟶ s2 ⊆ s1 ⟶ has_real_measure (diff s1 s2) (m1 - m2)"
+                },
+                {
+                    "args": "has_real_measure s1 m1",
+                    "id": "8",
+                    "prevs": [
+                        "7"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ has_real_measure s1 m1 ⟶ has_real_measure s2 m2 ⟶ s2 ⊆ s1 ⟶ has_real_measure (diff s1 s2) (m1 - m2)"
+                }
+            ],
+            "prop": [
+                "has_real_measure s1 m1 ",
+                "⟶ has_real_measure s2 m2 ⟶ s2 ⊆ s1 ⟶ has_real_measure (diff s1 s2) (m1 - m2)"
+            ],
+            "steps": [],
+            "ty": "thm",
+            "vars": {
+                "m1": "real",
+                "m2": "real",
+                "s1": "real set",
+                "s2": "real set"
+            }
+        },
+        {
+            "attributes": [],
+            "name": "real_measurable_diff_conj",
+            "prop": "real_measurable s ∧ real_measurable t ⟶ real_measurable (diff s t)",
+            "ty": "thm",
+            "vars": {
+                "s": "real set",
+                "t": "real set"
+            }
+        },
+        {
+            "attributes": [
                 "hint_backward",
                 "hint_backward1",
                 "hint_forward"
             ],
             "name": "real_measurable_diff",
+            "num_gaps": 0,
+            "proof": [
+                {
+                    "args": "real_measurable s",
+                    "id": "0",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "real_measurable s ⊢ real_measurable s"
+                },
+                {
+                    "args": "real_measurable t",
+                    "id": "1",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "real_measurable t ⊢ real_measurable t"
+                },
+                {
+                    "args": "conjI",
+                    "id": "2",
+                    "prevs": [
+                        "0",
+                        "1"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "real_measurable s, real_measurable t ⊢ real_measurable s ∧ real_measurable t"
+                },
+                {
+                    "args": "real_measurable_diff_conj",
+                    "id": "3",
+                    "prevs": [
+                        "2"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "real_measurable s, real_measurable t ⊢ real_measurable (diff s t)"
+                },
+                {
+                    "args": "real_measurable t",
+                    "id": "4",
+                    "prevs": [
+                        "3"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "real_measurable s ⊢ real_measurable t ⟶ real_measurable (diff s t)"
+                },
+                {
+                    "args": "real_measurable s",
+                    "id": "5",
+                    "prevs": [
+                        "4"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ real_measurable s ⟶ real_measurable t ⟶ real_measurable (diff s t)"
+                }
+            ],
             "prop": "real_measurable s ⟶ real_measurable t ⟶ real_measurable (diff s t)",
+            "steps": [],
             "ty": "thm",
             "vars": {
                 "s": "real set",
@@ -27704,12 +28970,238 @@
             }
         },
         {
+            "attributes": [],
+            "name": "has_real_integral_substitution_strong_conj",
+            "prop": "countable k ∧ real_integrable_on f (real_closed_interval c d) ∧ real_continuous_on g (real_closed_interval a b) ∧ image g (real_closed_interval a b) ⊆ real_closed_interval c d ∧ (∀x. x ∈ diff (real_closed_interval a b) k ⟶ has_real_derivative g (g1 x) (within (atreal x) (real_closed_interval a b)) ∧ real_continuous f (within (atreal (g x)) (real_closed_interval c d))) ∧ a ≤ b ∧ c ≤ d ∧ g a ≤ g b ⟶ has_real_integral (λx. f (g x) * g1 x) (real_integral (real_closed_interval (g a) (g b)) f) (real_closed_interval a b)",
+            "ty": "thm",
+            "vars": {
+                "a": "real",
+                "b": "real",
+                "c": "real",
+                "d": "real",
+                "f": "real ⇒ real",
+                "g": "real ⇒ real",
+                "g1": "real ⇒ real",
+                "k": "real set"
+            }
+        },
+        {
             "attributes": [
                 "hint_backward",
                 "hint_backward1",
                 "hint_forward"
             ],
             "name": "has_real_integral_substitution_strong",
+            "num_gaps": 0,
+            "proof": [
+                {
+                    "args": "countable k",
+                    "id": "0",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "countable k ⊢ countable k"
+                },
+                {
+                    "args": "real_integrable_on f (real_closed_interval c d)",
+                    "id": "1",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "real_integrable_on f (real_closed_interval c d) ⊢ real_integrable_on f (real_closed_interval c d)"
+                },
+                {
+                    "args": "real_continuous_on g (real_closed_interval a b)",
+                    "id": "2",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "real_continuous_on g (real_closed_interval a b) ⊢ real_continuous_on g (real_closed_interval a b)"
+                },
+                {
+                    "args": "image g (real_closed_interval a b) ⊆ real_closed_interval c d",
+                    "id": "3",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "image g (real_closed_interval a b) ⊆ real_closed_interval c d ⊢ image g (real_closed_interval a b) ⊆ real_closed_interval c d"
+                },
+                {
+                    "args": "∀x. x ∈ diff (real_closed_interval a b) k ⟶ has_real_derivative g (g1 x) (within (atreal x) (real_closed_interval a b)) ∧ real_continuous f (within (atreal (g x)) (real_closed_interval c d))",
+                    "id": "4",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "∀x. x ∈ diff (real_closed_interval a b) k ⟶ has_real_derivative g (g1 x) (within (atreal x) (real_closed_interval a b)) ∧ real_continuous f (within (atreal (g x)) (real_closed_interval c d)) ⊢ ∀x. x ∈ diff (real_closed_interval a b) k ⟶ has_real_derivative g (g1 x) (within (atreal x) (real_closed_interval a b)) ∧ real_continuous f (within (atreal (g x)) (real_closed_interval c d))"
+                },
+                {
+                    "args": "a ≤ b",
+                    "id": "5",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "a ≤ b ⊢ a ≤ b"
+                },
+                {
+                    "args": "c ≤ d",
+                    "id": "6",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "c ≤ d ⊢ c ≤ d"
+                },
+                {
+                    "args": "g a ≤ g b",
+                    "id": "7",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "g a ≤ g b ⊢ g a ≤ g b"
+                },
+                {
+                    "args": "conjI",
+                    "id": "8",
+                    "prevs": [
+                        "6",
+                        "7"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "c ≤ d, g a ≤ g b ⊢ c ≤ d ∧ g a ≤ g b"
+                },
+                {
+                    "args": "conjI",
+                    "id": "9",
+                    "prevs": [
+                        "5",
+                        "8"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "a ≤ b, c ≤ d, g a ≤ g b ⊢ a ≤ b ∧ c ≤ d ∧ g a ≤ g b"
+                },
+                {
+                    "args": "conjI",
+                    "id": "10",
+                    "prevs": [
+                        "4",
+                        "9"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "∀x. x ∈ diff (real_closed_interval a b) k ⟶ has_real_derivative g (g1 x) (within (atreal x) (real_closed_interval a b)) ∧ real_continuous f (within (atreal (g x)) (real_closed_interval c d)), a ≤ b, c ≤ d, g a ≤ g b ⊢ (∀x. x ∈ diff (real_closed_interval a b) k ⟶ has_real_derivative g (g1 x) (within (atreal x) (real_closed_interval a b)) ∧ real_continuous f (within (atreal (g x)) (real_closed_interval c d))) ∧ a ≤ b ∧ c ≤ d ∧ g a ≤ g b"
+                },
+                {
+                    "args": "conjI",
+                    "id": "11",
+                    "prevs": [
+                        "3",
+                        "10"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "image g (real_closed_interval a b) ⊆ real_closed_interval c d, ∀x. x ∈ diff (real_closed_interval a b) k ⟶ has_real_derivative g (g1 x) (within (atreal x) (real_closed_interval a b)) ∧ real_continuous f (within (atreal (g x)) (real_closed_interval c d)), a ≤ b, c ≤ d, g a ≤ g b ⊢ image g (real_closed_interval a b) ⊆ real_closed_interval c d ∧ (∀x. x ∈ diff (real_closed_interval a b) k ⟶ has_real_derivative g (g1 x) (within (atreal x) (real_closed_interval a b)) ∧ real_continuous f (within (atreal (g x)) (real_closed_interval c d))) ∧ a ≤ b ∧ c ≤ d ∧ g a ≤ g b"
+                },
+                {
+                    "args": "conjI",
+                    "id": "12",
+                    "prevs": [
+                        "2",
+                        "11"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "real_continuous_on g (real_closed_interval a b), image g (real_closed_interval a b) ⊆ real_closed_interval c d, ∀x. x ∈ diff (real_closed_interval a b) k ⟶ has_real_derivative g (g1 x) (within (atreal x) (real_closed_interval a b)) ∧ real_continuous f (within (atreal (g x)) (real_closed_interval c d)), a ≤ b, c ≤ d, g a ≤ g b ⊢ real_continuous_on g (real_closed_interval a b) ∧ image g (real_closed_interval a b) ⊆ real_closed_interval c d ∧ (∀x. x ∈ diff (real_closed_interval a b) k ⟶ has_real_derivative g (g1 x) (within (atreal x) (real_closed_interval a b)) ∧ real_continuous f (within (atreal (g x)) (real_closed_interval c d))) ∧ a ≤ b ∧ c ≤ d ∧ g a ≤ g b"
+                },
+                {
+                    "args": "conjI",
+                    "id": "13",
+                    "prevs": [
+                        "1",
+                        "12"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "real_integrable_on f (real_closed_interval c d), real_continuous_on g (real_closed_interval a b), image g (real_closed_interval a b) ⊆ real_closed_interval c d, ∀x. x ∈ diff (real_closed_interval a b) k ⟶ has_real_derivative g (g1 x) (within (atreal x) (real_closed_interval a b)) ∧ real_continuous f (within (atreal (g x)) (real_closed_interval c d)), a ≤ b, c ≤ d, g a ≤ g b ⊢ real_integrable_on f (real_closed_interval c d) ∧ real_continuous_on g (real_closed_interval a b) ∧ image g (real_closed_interval a b) ⊆ real_closed_interval c d ∧ (∀x. x ∈ diff (real_closed_interval a b) k ⟶ has_real_derivative g (g1 x) (within (atreal x) (real_closed_interval a b)) ∧ real_continuous f (within (atreal (g x)) (real_closed_interval c d))) ∧ a ≤ b ∧ c ≤ d ∧ g a ≤ g b"
+                },
+                {
+                    "args": "conjI",
+                    "id": "14",
+                    "prevs": [
+                        "0",
+                        "13"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "countable k, real_integrable_on f (real_closed_interval c d), real_continuous_on g (real_closed_interval a b), image g (real_closed_interval a b) ⊆ real_closed_interval c d, ∀x. x ∈ diff (real_closed_interval a b) k ⟶ has_real_derivative g (g1 x) (within (atreal x) (real_closed_interval a b)) ∧ real_continuous f (within (atreal (g x)) (real_closed_interval c d)), a ≤ b, c ≤ d, g a ≤ g b ⊢ countable k ∧ real_integrable_on f (real_closed_interval c d) ∧ real_continuous_on g (real_closed_interval a b) ∧ image g (real_closed_interval a b) ⊆ real_closed_interval c d ∧ (∀x. x ∈ diff (real_closed_interval a b) k ⟶ has_real_derivative g (g1 x) (within (atreal x) (real_closed_interval a b)) ∧ real_continuous f (within (atreal (g x)) (real_closed_interval c d))) ∧ a ≤ b ∧ c ≤ d ∧ g a ≤ g b"
+                },
+                {
+                    "args": "has_real_integral_substitution_strong_conj",
+                    "id": "15",
+                    "prevs": [
+                        "14"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "countable k, real_integrable_on f (real_closed_interval c d), real_continuous_on g (real_closed_interval a b), image g (real_closed_interval a b) ⊆ real_closed_interval c d, ∀x. x ∈ diff (real_closed_interval a b) k ⟶ has_real_derivative g (g1 x) (within (atreal x) (real_closed_interval a b)) ∧ real_continuous f (within (atreal (g x)) (real_closed_interval c d)), a ≤ b, c ≤ d, g a ≤ g b ⊢ has_real_integral (λx. f (g x) * g1 x) (real_integral (real_closed_interval (g a) (g b)) f) (real_closed_interval a b)"
+                },
+                {
+                    "args": "g a ≤ g b",
+                    "id": "16",
+                    "prevs": [
+                        "15"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "countable k, real_integrable_on f (real_closed_interval c d), real_continuous_on g (real_closed_interval a b), image g (real_closed_interval a b) ⊆ real_closed_interval c d, ∀x. x ∈ diff (real_closed_interval a b) k ⟶ has_real_derivative g (g1 x) (within (atreal x) (real_closed_interval a b)) ∧ real_continuous f (within (atreal (g x)) (real_closed_interval c d)), a ≤ b, c ≤ d ⊢ g a ≤ g b ⟶ has_real_integral (λx. f (g x) * g1 x) (real_integral (real_closed_interval (g a) (g b)) f) (real_closed_interval a b)"
+                },
+                {
+                    "args": "c ≤ d",
+                    "id": "17",
+                    "prevs": [
+                        "16"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "countable k, real_integrable_on f (real_closed_interval c d), real_continuous_on g (real_closed_interval a b), image g (real_closed_interval a b) ⊆ real_closed_interval c d, ∀x. x ∈ diff (real_closed_interval a b) k ⟶ has_real_derivative g (g1 x) (within (atreal x) (real_closed_interval a b)) ∧ real_continuous f (within (atreal (g x)) (real_closed_interval c d)), a ≤ b ⊢ c ≤ d ⟶ g a ≤ g b ⟶ has_real_integral (λx. f (g x) * g1 x) (real_integral (real_closed_interval (g a) (g b)) f) (real_closed_interval a b)"
+                },
+                {
+                    "args": "a ≤ b",
+                    "id": "18",
+                    "prevs": [
+                        "17"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "countable k, real_integrable_on f (real_closed_interval c d), real_continuous_on g (real_closed_interval a b), image g (real_closed_interval a b) ⊆ real_closed_interval c d, ∀x. x ∈ diff (real_closed_interval a b) k ⟶ has_real_derivative g (g1 x) (within (atreal x) (real_closed_interval a b)) ∧ real_continuous f (within (atreal (g x)) (real_closed_interval c d)) ⊢ a ≤ b ⟶ c ≤ d ⟶ g a ≤ g b ⟶ has_real_integral (λx. f (g x) * g1 x) (real_integral (real_closed_interval (g a) (g b)) f) (real_closed_interval a b)"
+                },
+                {
+                    "args": "∀x. x ∈ diff (real_closed_interval a b) k ⟶ has_real_derivative g (g1 x) (within (atreal x) (real_closed_interval a b)) ∧ real_continuous f (within (atreal (g x)) (real_closed_interval c d))",
+                    "id": "19",
+                    "prevs": [
+                        "18"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "countable k, real_integrable_on f (real_closed_interval c d), real_continuous_on g (real_closed_interval a b), image g (real_closed_interval a b) ⊆ real_closed_interval c d ⊢ (∀x. x ∈ diff (real_closed_interval a b) k ⟶ has_real_derivative g (g1 x) (within (atreal x) (real_closed_interval a b)) ∧ real_continuous f (within (atreal (g x)) (real_closed_interval c d))) ⟶ a ≤ b ⟶ c ≤ d ⟶ g a ≤ g b ⟶ has_real_integral (λx. f (g x) * g1 x) (real_integral (real_closed_interval (g a) (g b)) f) (real_closed_interval a b)"
+                },
+                {
+                    "args": "image g (real_closed_interval a b) ⊆ real_closed_interval c d",
+                    "id": "20",
+                    "prevs": [
+                        "19"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "countable k, real_integrable_on f (real_closed_interval c d), real_continuous_on g (real_closed_interval a b) ⊢ image g (real_closed_interval a b) ⊆ real_closed_interval c d ⟶ (∀x. x ∈ diff (real_closed_interval a b) k ⟶ has_real_derivative g (g1 x) (within (atreal x) (real_closed_interval a b)) ∧ real_continuous f (within (atreal (g x)) (real_closed_interval c d))) ⟶ a ≤ b ⟶ c ≤ d ⟶ g a ≤ g b ⟶ has_real_integral (λx. f (g x) * g1 x) (real_integral (real_closed_interval (g a) (g b)) f) (real_closed_interval a b)"
+                },
+                {
+                    "args": "real_continuous_on g (real_closed_interval a b)",
+                    "id": "21",
+                    "prevs": [
+                        "20"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "countable k, real_integrable_on f (real_closed_interval c d) ⊢ real_continuous_on g (real_closed_interval a b) ⟶ image g (real_closed_interval a b) ⊆ real_closed_interval c d ⟶ (∀x. x ∈ diff (real_closed_interval a b) k ⟶ has_real_derivative g (g1 x) (within (atreal x) (real_closed_interval a b)) ∧ real_continuous f (within (atreal (g x)) (real_closed_interval c d))) ⟶ a ≤ b ⟶ c ≤ d ⟶ g a ≤ g b ⟶ has_real_integral (λx. f (g x) * g1 x) (real_integral (real_closed_interval (g a) (g b)) f) (real_closed_interval a b)"
+                },
+                {
+                    "args": "real_integrable_on f (real_closed_interval c d)",
+                    "id": "22",
+                    "prevs": [
+                        "21"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "countable k ⊢ real_integrable_on f (real_closed_interval c d) ⟶ real_continuous_on g (real_closed_interval a b) ⟶ image g (real_closed_interval a b) ⊆ real_closed_interval c d ⟶ (∀x. x ∈ diff (real_closed_interval a b) k ⟶ has_real_derivative g (g1 x) (within (atreal x) (real_closed_interval a b)) ∧ real_continuous f (within (atreal (g x)) (real_closed_interval c d))) ⟶ a ≤ b ⟶ c ≤ d ⟶ g a ≤ g b ⟶ has_real_integral (λx. f (g x) * g1 x) (real_integral (real_closed_interval (g a) (g b)) f) (real_closed_interval a b)"
+                },
+                {
+                    "args": "countable k",
+                    "id": "23",
+                    "prevs": [
+                        "22"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ countable k ⟶ real_integrable_on f (real_closed_interval c d) ⟶ real_continuous_on g (real_closed_interval a b) ⟶ image g (real_closed_interval a b) ⊆ real_closed_interval c d ⟶ (∀x. x ∈ diff (real_closed_interval a b) k ⟶ has_real_derivative g (g1 x) (within (atreal x) (real_closed_interval a b)) ∧ real_continuous f (within (atreal (g x)) (real_closed_interval c d))) ⟶ a ≤ b ⟶ c ≤ d ⟶ g a ≤ g b ⟶ has_real_integral (λx. f (g x) * g1 x) (real_integral (real_closed_interval (g a) (g b)) f) (real_closed_interval a b)"
+                }
+            ],
             "prop": [
                 "countable k ",
                 "⟶ real_integrable_on f (real_closed_interval c d) ",
@@ -27725,6 +29217,23 @@
                 "                          (real_integral (real_closed_interval (g a) (g b)) f) ",
                 "                          (real_closed_interval a b)"
             ],
+            "steps": [],
+            "ty": "thm",
+            "vars": {
+                "a": "real",
+                "b": "real",
+                "c": "real",
+                "d": "real",
+                "f": "real ⇒ real",
+                "g": "real ⇒ real",
+                "g1": "real ⇒ real",
+                "k": "real set"
+            }
+        },
+        {
+            "attributes": [],
+            "name": "has_real_integral_substitution_conj",
+            "prop": "countable k ∧ real_continuous_on f (real_closed_interval c d) ∧ real_continuous_on g (real_closed_interval a b) ∧ image g (real_closed_interval a b) ⊆ real_closed_interval c d ∧ (∀x. x ∈ diff (real_closed_interval a b) k ⟶ has_real_derivative g (g1 x) (atreal x)) ∧ a ≤ b ∧ c ≤ d ∧ g a ≤ g b ⟶ has_real_integral (λx. f (g x) * g1 x) (real_integral (real_closed_interval (g a) (g b)) f) (real_closed_interval a b)",
             "ty": "thm",
             "vars": {
                 "a": "real",
@@ -27744,6 +29253,216 @@
                 "hint_forward"
             ],
             "name": "has_real_integral_substitution",
+            "num_gaps": 0,
+            "proof": [
+                {
+                    "args": "countable k",
+                    "id": "0",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "countable k ⊢ countable k"
+                },
+                {
+                    "args": "real_continuous_on f (real_closed_interval c d)",
+                    "id": "1",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "real_continuous_on f (real_closed_interval c d) ⊢ real_continuous_on f (real_closed_interval c d)"
+                },
+                {
+                    "args": "real_continuous_on g (real_closed_interval a b)",
+                    "id": "2",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "real_continuous_on g (real_closed_interval a b) ⊢ real_continuous_on g (real_closed_interval a b)"
+                },
+                {
+                    "args": "image g (real_closed_interval a b) ⊆ real_closed_interval c d",
+                    "id": "3",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "image g (real_closed_interval a b) ⊆ real_closed_interval c d ⊢ image g (real_closed_interval a b) ⊆ real_closed_interval c d"
+                },
+                {
+                    "args": "∀x. x ∈ diff (real_closed_interval a b) k ⟶ has_real_derivative g (g1 x) (atreal x)",
+                    "id": "4",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "∀x. x ∈ diff (real_closed_interval a b) k ⟶ has_real_derivative g (g1 x) (atreal x) ⊢ ∀x. x ∈ diff (real_closed_interval a b) k ⟶ has_real_derivative g (g1 x) (atreal x)"
+                },
+                {
+                    "args": "a ≤ b",
+                    "id": "5",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "a ≤ b ⊢ a ≤ b"
+                },
+                {
+                    "args": "c ≤ d",
+                    "id": "6",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "c ≤ d ⊢ c ≤ d"
+                },
+                {
+                    "args": "g a ≤ g b",
+                    "id": "7",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "g a ≤ g b ⊢ g a ≤ g b"
+                },
+                {
+                    "args": "conjI",
+                    "id": "8",
+                    "prevs": [
+                        "6",
+                        "7"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "c ≤ d, g a ≤ g b ⊢ c ≤ d ∧ g a ≤ g b"
+                },
+                {
+                    "args": "conjI",
+                    "id": "9",
+                    "prevs": [
+                        "5",
+                        "8"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "a ≤ b, c ≤ d, g a ≤ g b ⊢ a ≤ b ∧ c ≤ d ∧ g a ≤ g b"
+                },
+                {
+                    "args": "conjI",
+                    "id": "10",
+                    "prevs": [
+                        "4",
+                        "9"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "∀x. x ∈ diff (real_closed_interval a b) k ⟶ has_real_derivative g (g1 x) (atreal x), a ≤ b, c ≤ d, g a ≤ g b ⊢ (∀x. x ∈ diff (real_closed_interval a b) k ⟶ has_real_derivative g (g1 x) (atreal x)) ∧ a ≤ b ∧ c ≤ d ∧ g a ≤ g b"
+                },
+                {
+                    "args": "conjI",
+                    "id": "11",
+                    "prevs": [
+                        "3",
+                        "10"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "image g (real_closed_interval a b) ⊆ real_closed_interval c d, ∀x. x ∈ diff (real_closed_interval a b) k ⟶ has_real_derivative g (g1 x) (atreal x), a ≤ b, c ≤ d, g a ≤ g b ⊢ image g (real_closed_interval a b) ⊆ real_closed_interval c d ∧ (∀x. x ∈ diff (real_closed_interval a b) k ⟶ has_real_derivative g (g1 x) (atreal x)) ∧ a ≤ b ∧ c ≤ d ∧ g a ≤ g b"
+                },
+                {
+                    "args": "conjI",
+                    "id": "12",
+                    "prevs": [
+                        "2",
+                        "11"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "real_continuous_on g (real_closed_interval a b), image g (real_closed_interval a b) ⊆ real_closed_interval c d, ∀x. x ∈ diff (real_closed_interval a b) k ⟶ has_real_derivative g (g1 x) (atreal x), a ≤ b, c ≤ d, g a ≤ g b ⊢ real_continuous_on g (real_closed_interval a b) ∧ image g (real_closed_interval a b) ⊆ real_closed_interval c d ∧ (∀x. x ∈ diff (real_closed_interval a b) k ⟶ has_real_derivative g (g1 x) (atreal x)) ∧ a ≤ b ∧ c ≤ d ∧ g a ≤ g b"
+                },
+                {
+                    "args": "conjI",
+                    "id": "13",
+                    "prevs": [
+                        "1",
+                        "12"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "real_continuous_on f (real_closed_interval c d), real_continuous_on g (real_closed_interval a b), image g (real_closed_interval a b) ⊆ real_closed_interval c d, ∀x. x ∈ diff (real_closed_interval a b) k ⟶ has_real_derivative g (g1 x) (atreal x), a ≤ b, c ≤ d, g a ≤ g b ⊢ real_continuous_on f (real_closed_interval c d) ∧ real_continuous_on g (real_closed_interval a b) ∧ image g (real_closed_interval a b) ⊆ real_closed_interval c d ∧ (∀x. x ∈ diff (real_closed_interval a b) k ⟶ has_real_derivative g (g1 x) (atreal x)) ∧ a ≤ b ∧ c ≤ d ∧ g a ≤ g b"
+                },
+                {
+                    "args": "conjI",
+                    "id": "14",
+                    "prevs": [
+                        "0",
+                        "13"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "countable k, real_continuous_on f (real_closed_interval c d), real_continuous_on g (real_closed_interval a b), image g (real_closed_interval a b) ⊆ real_closed_interval c d, ∀x. x ∈ diff (real_closed_interval a b) k ⟶ has_real_derivative g (g1 x) (atreal x), a ≤ b, c ≤ d, g a ≤ g b ⊢ countable k ∧ real_continuous_on f (real_closed_interval c d) ∧ real_continuous_on g (real_closed_interval a b) ∧ image g (real_closed_interval a b) ⊆ real_closed_interval c d ∧ (∀x. x ∈ diff (real_closed_interval a b) k ⟶ has_real_derivative g (g1 x) (atreal x)) ∧ a ≤ b ∧ c ≤ d ∧ g a ≤ g b"
+                },
+                {
+                    "args": "has_real_integral_substitution_conj",
+                    "id": "15",
+                    "prevs": [
+                        "14"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "countable k, real_continuous_on f (real_closed_interval c d), real_continuous_on g (real_closed_interval a b), image g (real_closed_interval a b) ⊆ real_closed_interval c d, ∀x. x ∈ diff (real_closed_interval a b) k ⟶ has_real_derivative g (g1 x) (atreal x), a ≤ b, c ≤ d, g a ≤ g b ⊢ has_real_integral (λx. f (g x) * g1 x) (real_integral (real_closed_interval (g a) (g b)) f) (real_closed_interval a b)"
+                },
+                {
+                    "args": "g a ≤ g b",
+                    "id": "16",
+                    "prevs": [
+                        "15"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "countable k, real_continuous_on f (real_closed_interval c d), real_continuous_on g (real_closed_interval a b), image g (real_closed_interval a b) ⊆ real_closed_interval c d, ∀x. x ∈ diff (real_closed_interval a b) k ⟶ has_real_derivative g (g1 x) (atreal x), a ≤ b, c ≤ d ⊢ g a ≤ g b ⟶ has_real_integral (λx. f (g x) * g1 x) (real_integral (real_closed_interval (g a) (g b)) f) (real_closed_interval a b)"
+                },
+                {
+                    "args": "c ≤ d",
+                    "id": "17",
+                    "prevs": [
+                        "16"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "countable k, real_continuous_on f (real_closed_interval c d), real_continuous_on g (real_closed_interval a b), image g (real_closed_interval a b) ⊆ real_closed_interval c d, ∀x. x ∈ diff (real_closed_interval a b) k ⟶ has_real_derivative g (g1 x) (atreal x), a ≤ b ⊢ c ≤ d ⟶ g a ≤ g b ⟶ has_real_integral (λx. f (g x) * g1 x) (real_integral (real_closed_interval (g a) (g b)) f) (real_closed_interval a b)"
+                },
+                {
+                    "args": "a ≤ b",
+                    "id": "18",
+                    "prevs": [
+                        "17"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "countable k, real_continuous_on f (real_closed_interval c d), real_continuous_on g (real_closed_interval a b), image g (real_closed_interval a b) ⊆ real_closed_interval c d, ∀x. x ∈ diff (real_closed_interval a b) k ⟶ has_real_derivative g (g1 x) (atreal x) ⊢ a ≤ b ⟶ c ≤ d ⟶ g a ≤ g b ⟶ has_real_integral (λx. f (g x) * g1 x) (real_integral (real_closed_interval (g a) (g b)) f) (real_closed_interval a b)"
+                },
+                {
+                    "args": "∀x. x ∈ diff (real_closed_interval a b) k ⟶ has_real_derivative g (g1 x) (atreal x)",
+                    "id": "19",
+                    "prevs": [
+                        "18"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "countable k, real_continuous_on f (real_closed_interval c d), real_continuous_on g (real_closed_interval a b), image g (real_closed_interval a b) ⊆ real_closed_interval c d ⊢ (∀x. x ∈ diff (real_closed_interval a b) k ⟶ has_real_derivative g (g1 x) (atreal x)) ⟶ a ≤ b ⟶ c ≤ d ⟶ g a ≤ g b ⟶ has_real_integral (λx. f (g x) * g1 x) (real_integral (real_closed_interval (g a) (g b)) f) (real_closed_interval a b)"
+                },
+                {
+                    "args": "image g (real_closed_interval a b) ⊆ real_closed_interval c d",
+                    "id": "20",
+                    "prevs": [
+                        "19"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "countable k, real_continuous_on f (real_closed_interval c d), real_continuous_on g (real_closed_interval a b) ⊢ image g (real_closed_interval a b) ⊆ real_closed_interval c d ⟶ (∀x. x ∈ diff (real_closed_interval a b) k ⟶ has_real_derivative g (g1 x) (atreal x)) ⟶ a ≤ b ⟶ c ≤ d ⟶ g a ≤ g b ⟶ has_real_integral (λx. f (g x) * g1 x) (real_integral (real_closed_interval (g a) (g b)) f) (real_closed_interval a b)"
+                },
+                {
+                    "args": "real_continuous_on g (real_closed_interval a b)",
+                    "id": "21",
+                    "prevs": [
+                        "20"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "countable k, real_continuous_on f (real_closed_interval c d) ⊢ real_continuous_on g (real_closed_interval a b) ⟶ image g (real_closed_interval a b) ⊆ real_closed_interval c d ⟶ (∀x. x ∈ diff (real_closed_interval a b) k ⟶ has_real_derivative g (g1 x) (atreal x)) ⟶ a ≤ b ⟶ c ≤ d ⟶ g a ≤ g b ⟶ has_real_integral (λx. f (g x) * g1 x) (real_integral (real_closed_interval (g a) (g b)) f) (real_closed_interval a b)"
+                },
+                {
+                    "args": "real_continuous_on f (real_closed_interval c d)",
+                    "id": "22",
+                    "prevs": [
+                        "21"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "countable k ⊢ real_continuous_on f (real_closed_interval c d) ⟶ real_continuous_on g (real_closed_interval a b) ⟶ image g (real_closed_interval a b) ⊆ real_closed_interval c d ⟶ (∀x. x ∈ diff (real_closed_interval a b) k ⟶ has_real_derivative g (g1 x) (atreal x)) ⟶ a ≤ b ⟶ c ≤ d ⟶ g a ≤ g b ⟶ has_real_integral (λx. f (g x) * g1 x) (real_integral (real_closed_interval (g a) (g b)) f) (real_closed_interval a b)"
+                },
+                {
+                    "args": "countable k",
+                    "id": "23",
+                    "prevs": [
+                        "22"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ countable k ⟶ real_continuous_on f (real_closed_interval c d) ⟶ real_continuous_on g (real_closed_interval a b) ⟶ image g (real_closed_interval a b) ⊆ real_closed_interval c d ⟶ (∀x. x ∈ diff (real_closed_interval a b) k ⟶ has_real_derivative g (g1 x) (atreal x)) ⟶ a ≤ b ⟶ c ≤ d ⟶ g a ≤ g b ⟶ has_real_integral (λx. f (g x) * g1 x) (real_integral (real_closed_interval (g a) (g b)) f) (real_closed_interval a b)"
+                }
+            ],
             "prop": [
                 "countable k ",
                 "⟶ real_continuous_on f (real_closed_interval c d) ",
@@ -27757,6 +29476,7 @@
                 "                          (real_integral (real_closed_interval (g a) (g b)) f) ",
                 "                          (real_closed_interval a b)"
             ],
+            "steps": [],
             "ty": "thm",
             "vars": {
                 "a": "real",
@@ -27919,12 +29639,185 @@
             }
         },
         {
+            "attributes": [],
+            "name": "has_real_integral_substitution_simple_conj",
+            "prop": "real_continuous_on f (real_closed_interval c d) ∧ (∀x. x ∈ real_closed_interval a b ⟶ has_real_derivative g (g1 x) (within (atreal x) (real_closed_interval a b))) ∧ image g (real_closed_interval a b) ⊆ real_closed_interval c d ∧ a ≤ b ∧ c ≤ d ∧ g a ≤ g b ⟶ has_real_integral (λx. f (g x) * g1 x) (real_integral (real_closed_interval (g a) (g b)) f) (real_closed_interval a b)",
+            "ty": "thm",
+            "vars": {
+                "a": "real",
+                "b": "real",
+                "c": "real",
+                "d": "real",
+                "f": "real ⇒ real",
+                "g": "real ⇒ real",
+                "g1": "real ⇒ real"
+            }
+        },
+        {
             "attributes": [
                 "hint_backward",
                 "hint_backward1",
                 "hint_forward"
             ],
             "name": "has_real_integral_substitution_simple",
+            "num_gaps": 0,
+            "proof": [
+                {
+                    "args": "real_continuous_on f (real_closed_interval c d)",
+                    "id": "0",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "real_continuous_on f (real_closed_interval c d) ⊢ real_continuous_on f (real_closed_interval c d)"
+                },
+                {
+                    "args": "∀x. x ∈ real_closed_interval a b ⟶ has_real_derivative g (g1 x) (within (atreal x) (real_closed_interval a b))",
+                    "id": "1",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "∀x. x ∈ real_closed_interval a b ⟶ has_real_derivative g (g1 x) (within (atreal x) (real_closed_interval a b)) ⊢ ∀x. x ∈ real_closed_interval a b ⟶ has_real_derivative g (g1 x) (within (atreal x) (real_closed_interval a b))"
+                },
+                {
+                    "args": "image g (real_closed_interval a b) ⊆ real_closed_interval c d",
+                    "id": "2",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "image g (real_closed_interval a b) ⊆ real_closed_interval c d ⊢ image g (real_closed_interval a b) ⊆ real_closed_interval c d"
+                },
+                {
+                    "args": "a ≤ b",
+                    "id": "3",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "a ≤ b ⊢ a ≤ b"
+                },
+                {
+                    "args": "c ≤ d",
+                    "id": "4",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "c ≤ d ⊢ c ≤ d"
+                },
+                {
+                    "args": "g a ≤ g b",
+                    "id": "5",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "g a ≤ g b ⊢ g a ≤ g b"
+                },
+                {
+                    "args": "conjI",
+                    "id": "6",
+                    "prevs": [
+                        "4",
+                        "5"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "c ≤ d, g a ≤ g b ⊢ c ≤ d ∧ g a ≤ g b"
+                },
+                {
+                    "args": "conjI",
+                    "id": "7",
+                    "prevs": [
+                        "3",
+                        "6"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "a ≤ b, c ≤ d, g a ≤ g b ⊢ a ≤ b ∧ c ≤ d ∧ g a ≤ g b"
+                },
+                {
+                    "args": "conjI",
+                    "id": "8",
+                    "prevs": [
+                        "2",
+                        "7"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "image g (real_closed_interval a b) ⊆ real_closed_interval c d, a ≤ b, c ≤ d, g a ≤ g b ⊢ image g (real_closed_interval a b) ⊆ real_closed_interval c d ∧ a ≤ b ∧ c ≤ d ∧ g a ≤ g b"
+                },
+                {
+                    "args": "conjI",
+                    "id": "9",
+                    "prevs": [
+                        "1",
+                        "8"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "∀x. x ∈ real_closed_interval a b ⟶ has_real_derivative g (g1 x) (within (atreal x) (real_closed_interval a b)), image g (real_closed_interval a b) ⊆ real_closed_interval c d, a ≤ b, c ≤ d, g a ≤ g b ⊢ (∀x. x ∈ real_closed_interval a b ⟶ has_real_derivative g (g1 x) (within (atreal x) (real_closed_interval a b))) ∧ image g (real_closed_interval a b) ⊆ real_closed_interval c d ∧ a ≤ b ∧ c ≤ d ∧ g a ≤ g b"
+                },
+                {
+                    "args": "conjI",
+                    "id": "10",
+                    "prevs": [
+                        "0",
+                        "9"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "real_continuous_on f (real_closed_interval c d), ∀x. x ∈ real_closed_interval a b ⟶ has_real_derivative g (g1 x) (within (atreal x) (real_closed_interval a b)), image g (real_closed_interval a b) ⊆ real_closed_interval c d, a ≤ b, c ≤ d, g a ≤ g b ⊢ real_continuous_on f (real_closed_interval c d) ∧ (∀x. x ∈ real_closed_interval a b ⟶ has_real_derivative g (g1 x) (within (atreal x) (real_closed_interval a b))) ∧ image g (real_closed_interval a b) ⊆ real_closed_interval c d ∧ a ≤ b ∧ c ≤ d ∧ g a ≤ g b"
+                },
+                {
+                    "args": "has_real_integral_substitution_simple_conj",
+                    "id": "11",
+                    "prevs": [
+                        "10"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "real_continuous_on f (real_closed_interval c d), ∀x. x ∈ real_closed_interval a b ⟶ has_real_derivative g (g1 x) (within (atreal x) (real_closed_interval a b)), image g (real_closed_interval a b) ⊆ real_closed_interval c d, a ≤ b, c ≤ d, g a ≤ g b ⊢ has_real_integral (λx. f (g x) * g1 x) (real_integral (real_closed_interval (g a) (g b)) f) (real_closed_interval a b)"
+                },
+                {
+                    "args": "g a ≤ g b",
+                    "id": "12",
+                    "prevs": [
+                        "11"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "real_continuous_on f (real_closed_interval c d), ∀x. x ∈ real_closed_interval a b ⟶ has_real_derivative g (g1 x) (within (atreal x) (real_closed_interval a b)), image g (real_closed_interval a b) ⊆ real_closed_interval c d, a ≤ b, c ≤ d ⊢ g a ≤ g b ⟶ has_real_integral (λx. f (g x) * g1 x) (real_integral (real_closed_interval (g a) (g b)) f) (real_closed_interval a b)"
+                },
+                {
+                    "args": "c ≤ d",
+                    "id": "13",
+                    "prevs": [
+                        "12"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "real_continuous_on f (real_closed_interval c d), ∀x. x ∈ real_closed_interval a b ⟶ has_real_derivative g (g1 x) (within (atreal x) (real_closed_interval a b)), image g (real_closed_interval a b) ⊆ real_closed_interval c d, a ≤ b ⊢ c ≤ d ⟶ g a ≤ g b ⟶ has_real_integral (λx. f (g x) * g1 x) (real_integral (real_closed_interval (g a) (g b)) f) (real_closed_interval a b)"
+                },
+                {
+                    "args": "a ≤ b",
+                    "id": "14",
+                    "prevs": [
+                        "13"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "real_continuous_on f (real_closed_interval c d), ∀x. x ∈ real_closed_interval a b ⟶ has_real_derivative g (g1 x) (within (atreal x) (real_closed_interval a b)), image g (real_closed_interval a b) ⊆ real_closed_interval c d ⊢ a ≤ b ⟶ c ≤ d ⟶ g a ≤ g b ⟶ has_real_integral (λx. f (g x) * g1 x) (real_integral (real_closed_interval (g a) (g b)) f) (real_closed_interval a b)"
+                },
+                {
+                    "args": "image g (real_closed_interval a b) ⊆ real_closed_interval c d",
+                    "id": "15",
+                    "prevs": [
+                        "14"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "real_continuous_on f (real_closed_interval c d), ∀x. x ∈ real_closed_interval a b ⟶ has_real_derivative g (g1 x) (within (atreal x) (real_closed_interval a b)) ⊢ image g (real_closed_interval a b) ⊆ real_closed_interval c d ⟶ a ≤ b ⟶ c ≤ d ⟶ g a ≤ g b ⟶ has_real_integral (λx. f (g x) * g1 x) (real_integral (real_closed_interval (g a) (g b)) f) (real_closed_interval a b)"
+                },
+                {
+                    "args": "∀x. x ∈ real_closed_interval a b ⟶ has_real_derivative g (g1 x) (within (atreal x) (real_closed_interval a b))",
+                    "id": "16",
+                    "prevs": [
+                        "15"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "real_continuous_on f (real_closed_interval c d) ⊢ (∀x. x ∈ real_closed_interval a b ⟶ has_real_derivative g (g1 x) (within (atreal x) (real_closed_interval a b))) ⟶ image g (real_closed_interval a b) ⊆ real_closed_interval c d ⟶ a ≤ b ⟶ c ≤ d ⟶ g a ≤ g b ⟶ has_real_integral (λx. f (g x) * g1 x) (real_integral (real_closed_interval (g a) (g b)) f) (real_closed_interval a b)"
+                },
+                {
+                    "args": "real_continuous_on f (real_closed_interval c d)",
+                    "id": "17",
+                    "prevs": [
+                        "16"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ real_continuous_on f (real_closed_interval c d) ⟶ (∀x. x ∈ real_closed_interval a b ⟶ has_real_derivative g (g1 x) (within (atreal x) (real_closed_interval a b))) ⟶ image g (real_closed_interval a b) ⊆ real_closed_interval c d ⟶ a ≤ b ⟶ c ≤ d ⟶ g a ≤ g b ⟶ has_real_integral (λx. f (g x) * g1 x) (real_integral (real_closed_interval (g a) (g b)) f) (real_closed_interval a b)"
+                }
+            ],
             "prop": [
                 "real_continuous_on f (real_closed_interval c d) ",
                 "⟶ (∀x. x ∈ real_closed_interval a b ",
@@ -27937,6 +29830,7 @@
                 "                    (real_integral (real_closed_interval (g a) (g b)) f) ",
                 "                    (real_closed_interval a b)"
             ],
+            "steps": [],
             "ty": "thm",
             "vars": {
                 "a": "real",
