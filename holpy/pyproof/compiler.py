@@ -19,6 +19,7 @@ from holpy.logic.conv import rewr_conv, top_conv, try_conv
 from holpy.pyproof.classes import closure_lemmas, find_method, mro, pattern
 from holpy.pyproof.discharge import DEPTH, _Discharge, _ground
 from holpy.pyproof.errors import Gap, PyProofError
+from holpy.pyproof.bindings import _Bindings
 from holpy.pyproof.imports import parse_import
 from holpy.pyproof.rules import as_rule, beta, beta_pt
 from holpy.pyproof.matching import _Matching
@@ -50,7 +51,7 @@ def transitivity_candidate(shape: Term) -> str | None:
     return None
 
 
-class _Compiler(_Terms, _Discharge, _Rewriting, _Matching):
+class _Compiler(_Terms, _Discharge, _Rewriting, _Matching, _Bindings):
     def __init__(self, tree: ast.FunctionDef, filename: str, keep_going: bool,
                  namespace: dict[str, Any] | None = None):
         self.namespace = namespace  # where sort names in annotations are looked up
@@ -237,8 +238,11 @@ class _Compiler(_Terms, _Discharge, _Rewriting, _Matching):
                     if id(g0) in renamed:
                         self.names[renamed[id(g0)]] = g
             elif isinstance(st, ast.If) and st.orelse:
-                last = self.cases(st, facts, assumed)
+                handed = self.tail_name([st])
+                last = self.cases(st, facts, assumed, goal if idx == len(body) - 1 else None)
                 facts.append(last)
+                if handed is not None and self.hands_back(st, handed):
+                    self.names[handed] = last  # both branches end by binding this name
             elif (isinstance(st, ast.Assign) and self.is_self_call(st.value)
                   and len(st.targets) == 1 and isinstance(st.targets[0], ast.Name)):
                 last = self.self_fact(st.value, facts)
@@ -246,7 +250,7 @@ class _Compiler(_Terms, _Discharge, _Rewriting, _Matching):
                 facts.append(last)
             elif (isinstance(st, ast.Assign) and self.is_instance_call(st.value)
                   and len(st.targets) == 1 and isinstance(st.targets[0], ast.Name)):
-                last = self.instance_fact(st, st.value, facts)
+                last = self.infer(st, st.value, facts)
                 self.names[st.targets[0].id] = last
                 facts.append(last)
             elif isinstance(st, ast.Assign):
@@ -261,6 +265,9 @@ class _Compiler(_Terms, _Discharge, _Rewriting, _Matching):
                                        "establishes nothing; end it with an assert")
                 last = inner.implies_intr(P)
                 facts.append(last)
+                handed = self.tail_name(st.body)
+                if handed is not None and self.hands_back(st, handed):
+                    self.names[handed] = last  # outside the block the name is `P ⟶ fact`
             elif isinstance(st, ast.Match):
                 if idx != len(body) - 1:
                     raise PyProofError(f"{self.loc(st)}: match must be the last statement of "
@@ -272,6 +279,17 @@ class _Compiler(_Terms, _Discharge, _Rewriting, _Matching):
                 self.scope_facts = facts
                 last = self.step(st, facts, assumed)
                 facts.append(last)
+            elif isinstance(st, ast.AnnAssign):  # k: P = reason
+                self.scope_facts = facts
+                last = self.binding(st, facts, assumed)
+                facts.append(last)
+            elif isinstance(st, ast.Return):
+                if idx != len(body) - 1:
+                    raise PyProofError(f"{self.loc(body[idx + 1])}: nothing can follow "
+                                       "`return`: it ends the proof of the statement shown")
+                self.scope_facts = facts
+                last = self.returned(st, goal, facts, assumed)
+                facts.append(last)
             else:
                 raise PyProofError(f"{self.loc(st)}: unsupported statement "
                                    f"`{ast.unparse(st).splitlines()[0]}`")
@@ -281,8 +299,9 @@ class _Compiler(_Terms, _Discharge, _Rewriting, _Matching):
         return last, facts
 
     def branch(self, st: ast.stmt, hyp: Term, body: list[ast.stmt], facts: list[ProofTerm],
-               assumed: list[Term]) -> ProofTerm:
-        inner, _ = self.block(body, facts + [ProofTerm.assume(hyp)], assumed + [hyp])
+               assumed: list[Term], goal: Term | None = None) -> ProofTerm:
+        inner, _ = self.block(body, facts + [ProofTerm.assume(hyp)], assumed + [hyp],
+                              goal=goal)
         if inner is None:
             raise PyProofError(f"{self.loc(st)}: the branch under {hyp} establishes nothing; "
                                "end it with an assert")
@@ -295,7 +314,8 @@ class _Compiler(_Terms, _Discharge, _Rewriting, _Matching):
 
     def branches(self, st: ast.If, one: tuple[Term, list[ast.stmt], ast.stmt],
                  two: tuple[Term, list[ast.stmt], ast.stmt], facts: list[ProofTerm],
-                 assumed: list[Term]) -> tuple[ProofTerm, ProofTerm]:
+                 assumed: list[Term], goal: Term | None = None
+                 ) -> tuple[ProofTerm, ProofTerm]:
         """Both branches of a case split. A branch whose body is ``...`` is unproved: it
         owes the claim the other branch ends with, recorded as a gap."""
         open_ = [self.is_ellipsis(b[1]) for b in (one, two)]
@@ -303,7 +323,7 @@ class _Compiler(_Terms, _Discharge, _Rewriting, _Matching):
             raise PyProofError(f"{self.loc(st)}: both branches are `...`, so nothing says "
                                "what they prove; prove one of them, or leave the whole "
                                "proof as `...`")
-        done = [None if o else self.branch(b[2], b[0], b[1], facts, assumed)
+        done = [None if o else self.branch(b[2], b[0], b[1], facts, assumed, goal)
                 for o, b in zip(open_, (one, two))]
         claim = next(d for d in done if d is not None).prop
         for k, b in enumerate((one, two)):
@@ -314,7 +334,8 @@ class _Compiler(_Terms, _Discharge, _Rewriting, _Matching):
                 done[k] = ProofTerm.sorry(Thm(claim, tuple(dict.fromkeys(assumed + [hyp]))))
         return done[0], done[1]  # type: ignore[return-value]
 
-    def cases(self, st: ast.If, facts: list[ProofTerm], assumed: list[Term]) -> ProofTerm:
+    def cases(self, st: ast.If, facts: list[ProofTerm], assumed: list[Term],
+              goal: Term | None = None) -> ProofTerm:
         """``if A: .. else: ..`` (excluded middle on A) or ``if A: .. elif B: ..`` (needs
         the fact ``A | B``). Every branch must end with the same claim."""
         P = self.term(st.test)
@@ -331,12 +352,12 @@ class _Compiler(_Terms, _Discharge, _Rewriting, _Matching):
                 raise PyProofError(f"{self.loc(st)}: `if/elif` needs the fact {disj} in scope"
                                    f"\n  facts in scope:\n{scope}")
             b1, b2 = self.branches(st, (P, st.body, st), (Q, other.body, other),
-                                   facts, assumed)
+                                   facts, assumed, goal)
             thm, hyps = "disjE", (fact, P, Q)
         else:
             Q = Not(P)
             b1, b2 = self.branches(st, (P, st.body, st), (Q, st.orelse, st.orelse[0]),
-                                   facts, assumed)
+                                   facts, assumed, goal)
             thm, hyps = "classical_cases", (None, P, Q)
         if b1.prop != b2.prop:
             raise PyProofError(f"{self.loc(st)}: the branches end with different claims: "
@@ -350,12 +371,12 @@ class _Compiler(_Terms, _Discharge, _Rewriting, _Matching):
                 and not (isinstance(e.func, ast.Name)
                          and (e.func.id in ("choose", self.name) or e.func.id in self.vars)))
 
-    def instance_fact(self, st: ast.Assign, call: ast.Call, facts: list[ProofTerm]
-                      ) -> ProofTerm:
+    def instance_fact(self, st: ast.stmt, call: ast.Call, facts: list[ProofTerm],
+                      where: str | None = None) -> ProofTerm:
         """``pm = other(u, v)``: the theorem at these arguments, a named fact. Its premises
         are discharged from the facts in scope, as for a self-call (without the induction
         check)."""
-        where = f"{self.loc(st)}: `{ast.unparse(st)}`"
+        where = where or f"{self.loc(st)}: `{ast.unparse(st)}`"
         _, pt = self.reason_pt(st, call, where)
         shown = pt.prop
         while pt.prop.is_implies():
@@ -384,7 +405,8 @@ class _Compiler(_Terms, _Discharge, _Rewriting, _Matching):
                 and v.func.id == "choose" and len(v.args) == 1
                 and isinstance(v.args[0], ast.Name) and v.args[0].id in self.names):
             raise PyProofError(f"{self.loc(st)}: the only assignment is `k = choose(h)` for a "
-                               f"named fact h (named facts in scope: {sorted(self.names)})")
+                               f"named fact h (named facts in scope: {sorted(self.names)}); "
+                               "a step is `k: statement = reason` or `k = L.lemma(facts)`")
         h = self.names[v.args[0].id]
         if not h.prop.is_exists() and eventually.is_ev(h.prop):
             h = eventually.unpack(h)  # "from some N on": ∃N. ∀n. N ≤ n ⟶ P n
@@ -428,11 +450,14 @@ class _Compiler(_Terms, _Discharge, _Rewriting, _Matching):
         raise PyProofError(f"{where}\n  witness {t}: the fact {body} is not in scope\n"
                            f"  facts in scope:\n{scope}")
 
-    def step(self, st: ast.Assert, facts: list[ProofTerm], assumed: list[Term]) -> ProofTerm:
+    def step(self, st: ast.Assert, facts: list[ProofTerm], assumed: list[Term],
+             claim: Term | None = None) -> ProofTerm:
         self.steps += 1
         self.step_line = st.lineno  # for premises the search proves on this step's behalf
         t = st.test
-        if isinstance(t, ast.Compare) and len(t.ops) > 1:  # a R1 b R2 c claims a R c
+        if claim is not None:  # `return reason`: the statement is the block's goal
+            pass
+        elif isinstance(t, ast.Compare) and len(t.ops) > 1:  # a R1 b R2 c claims a R c
             claim = self.chain_claim(t)
         else:
             claim = self.no_open_empty(self.term(t), st)
@@ -890,10 +915,14 @@ class _Compiler(_Terms, _Discharge, _Rewriting, _Matching):
                 self.oracles.add(head)
                 self.oracle_steps.append((st.lineno, head))
             return pt
-        lemma = self.lemma(st, lemma_args[0], where)
+        if isinstance(lemma_args[0], ast.Call):  # an instance: L.x(u, v)
+            lemma, base = self.reason_pt(st, lemma_args[0], where)
+        else:
+            lemma = self.lemma(st, lemma_args[0], where)
+            base = self.theorem_pt(lemma)
         facts = cited + [f for f in facts if all(f is not c for c in cited)]  # cited first
         for curry in (False, True):  # a conjunctive premise: as a fact, else as two premises
-            rule = as_rule(self.theorem_pt(lemma), curry)
+            rule = as_rule(base, curry)
             try:
                 inst = matcher.first_order_match(rule.concl, claim)
             except matcher.MatchException:
@@ -913,7 +942,7 @@ class _Compiler(_Terms, _Discharge, _Rewriting, _Matching):
             fail: dict[str, Any] = {"depth": -1, "pat": None}
             found = self.find_premises(rule.pats, [beta_pt(f) for f in facts], inst, 0, fail)
             if found is not None or not any(p.is_conj() for p in
-                                            as_rule(self.theorem_pt(lemma)).pats):
+                                            as_rule(base).pats):
                 break
         if found is None:
             raise PyProofError(f"{where}\n  tried {lemma}: {rule.pt.prop}\n  no fact in scope "
