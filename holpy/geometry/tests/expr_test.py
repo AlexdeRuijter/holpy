@@ -617,6 +617,16 @@ class ExprTest(unittest.TestCase):
             goal = parser.parse_fact(goal)
             self.assertEqual(expr.Prover(ruleset).check_reflected(fact, goal), res)
 
+    def testCircleEqNonCircle(self):
+        """Comparing a Circle with a non-Circle returns False instead of raising (#17)."""
+        c = expr.Circle(['a', 'b', 'c'], 'a')
+        self.assertFalse(c == 3)
+        self.assertFalse(c == None)  # noqa: E711
+        self.assertFalse(c == 'abc')
+        self.assertFalse(c == expr.Circle(['a', 'b', 'c'], 'b'))
+        self.assertTrue(c == expr.Circle(['a', 'b', 'c'], 'a'))
+        self.assertTrue(c == expr.Circle(['a', 'b', 'c']))
+
 
 if __name__ == "__main__":
     unittest.main()

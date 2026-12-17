@@ -190,10 +190,13 @@ class Circle:
         return hash(("circle", self.center, tuple(sorted(self.args))))
 
     def __eq__(self, other: object) -> bool:
-        """Return whether two circles have the same arguments. Also returns False when the centres differ."""
+        """Return whether two circles have the same arguments. Also returns False when the centres
+        differ, and when ``other`` is not a Circle."""
+        if not isinstance(other, Circle):
+            return False
         if self.center and other.center and self.center != other.center:
             return False
-        return isinstance(other, Circle) and self.args == other.args
+        return self.args == other.args
 
     def __str__(self) -> str:
         """Return the circle in predicate form."""

@@ -167,6 +167,8 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   applies the type's division (`real_divide` on real), so any term may appear on either
   side. Divisions of numerals (`1/2`) are read as before. `x / 2` on nat now says that
   nat has no `/` instead of "Unable to unify real with nat".
+- **`geometry.expr.Circle.__eq__` no longer raises on a non-Circle** (#17). `c == 3` or
+  `c == None` raised `AttributeError`; it now returns `False`.
 - **pyproof types terms from their context instead of crashing** (pyproof). A `lambda`
   argument of a polymorphic constant is typed after the arguments that fix its type
   (`image(lambda y: y + a, s)`, `tendsto_real(lambda b: ..., l, within(atreal(x), s))`), or
