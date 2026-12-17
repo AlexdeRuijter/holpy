@@ -32,6 +32,11 @@ RUN_OUTPUT_PATH = REPO_DIR / "run_output.txt"
 library_lookup = record.library_lookup
 
 
+def run_output_path(context: str) -> Path:
+    """Where the CERT lines of a session in ``context`` are kept."""
+    return RUN_OUTPUT_PATH if context == "core" else REPO_DIR / f"run_output_{context}.txt"
+
+
 def entries() -> dict[str, dict[str, Any]]:
     """Every statement to certify: the HOL Light imports and the map's obligations."""
     out: dict[str, dict[str, Any]] = {}
@@ -115,8 +120,17 @@ def main(argv: list[str] | None = None) -> int:
         log.error("set HOLLIGHT_DIR to a HOL Light directory in which `make` has been run")
         return 2
     tool = runner.tool_info(hol_dir)
-    stdout = runner.run_raw(list(lines.values()), hol_dir)
-    results = runner.parse_output(stdout)
+    contexts = {key: cmap.context(library_lookup(key)) for key in lines}
+    results: dict[str, dict[str, Any]] = {}
+    for ctx in runner.CONTEXTS:
+        group = [line for key, line in lines.items() if contexts[key] == ctx]
+        if not group:
+            continue
+        stdout = runner.run_raw(group, hol_dir, timeout=7200, context=ctx)
+        results.update(runner.parse_output(stdout))
+        run_output_path(ctx).write_text(
+            "\n".join(ln[ln.find("CERT"):] for ln in stdout.splitlines() if "CERT" in ln) + "\n",
+            encoding="utf-8")
     table = entries()
     records: dict[str, dict[str, Any]] = {}
     certified: dict[str, str] = {}
@@ -140,12 +154,10 @@ def main(argv: list[str] | None = None) -> int:
                 "target_sha256": canon.sha256_text(expected),
                 "script_sha256": canon.sha256_text(line),
                 "obligations": cmap.obligations(prop),
+                **({"context": contexts[key]} if contexts[key] != "core" else {}),
             }
             continue
         failed += 1
-    RUN_OUTPUT_PATH.write_text(
-        "\n".join(ln[ln.find("CERT"):] for ln in stdout.splitlines() if "CERT" in ln) + "\n",
-        encoding="utf-8")
     RECORDS_PATH.write_text(
         json.dumps(records, indent=1, sort_keys=True, ensure_ascii=False) + "\n", encoding="utf-8")
     record.CERTIFIED_PATH.write_text(

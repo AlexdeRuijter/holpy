@@ -17,7 +17,8 @@ jobs:
     name: ${{ matrix.checker }}
     # Pinned, not ubuntu-latest: its apt OCaml (24.04: 4.14.1) is part of what the certificates record.
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    # the analysis session loads Multivariate/realanalysis.ml first (about 15 minutes)
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:

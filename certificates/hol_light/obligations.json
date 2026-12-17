@@ -74,5 +74,335 @@
     "from": [
       "FINITE_INDUCT_STRONG"
     ]
+  },
+  "logic_base.if_P": {
+    "from": [
+      "COND_CLAUSES"
+    ]
+  },
+  "logic_base.if_not_P": {
+    "from": [
+      "COND_CLAUSES"
+    ]
+  },
+  "nat.nat_one_def": {
+    "name": "ONE"
+  },
+  "nat.nat_zero_Suc_neq": {
+    "from": [
+      "NOT_SUC"
+    ]
+  },
+  "nat.nat_Suc_inject": {
+    "from": [
+      "SUC_INJ"
+    ]
+  },
+  "nat.nat_induct": {
+    "from": [
+      "num_INDUCTION"
+    ]
+  },
+  "nat.nat_of_nat_def": {
+    "from": [
+      "I_THM"
+    ]
+  },
+  "nat.bit0_def": {
+    "from": [
+      "BIT0_THM",
+      "NUMERAL"
+    ]
+  },
+  "nat.bit1_def": {
+    "from": [
+      "BIT1_THM",
+      "NUMERAL",
+      "ADD1"
+    ]
+  },
+  "nat.Pre_def_1": {
+    "from": [
+      "PRE"
+    ]
+  },
+  "nat.Pre_def_2": {
+    "from": [
+      "PRE"
+    ]
+  },
+  "nat.nat_plus_def_1": {
+    "from": [
+      "ADD"
+    ]
+  },
+  "nat.nat_plus_def_2": {
+    "from": [
+      "ADD"
+    ]
+  },
+  "nat.nat_times_def_1": {
+    "from": [
+      "MULT"
+    ]
+  },
+  "nat.nat_times_def_2": {
+    "from": [
+      "MULT",
+      "ADD_SYM"
+    ]
+  },
+  "nat.nat_minus_def_1": {
+    "from": [
+      "SUB"
+    ]
+  },
+  "nat.nat_minus_def_2": {
+    "from": [
+      "SUB"
+    ]
+  },
+  "nat.nat_nat_power_def_1": {
+    "from": [
+      "EXP"
+    ]
+  },
+  "nat.nat_nat_power_def_2": {
+    "from": [
+      "EXP"
+    ]
+  },
+  "nat.nat_less_eq_def_1": {
+    "from": [
+      "LE"
+    ]
+  },
+  "nat.nat_less_eq_def_2": {
+    "from": [
+      "LE"
+    ]
+  },
+  "nat.nat_less_def_1": {
+    "from": [
+      "LT"
+    ]
+  },
+  "nat.nat_less_def_2": {
+    "from": [
+      "LT"
+    ]
+  },
+  "nat.nat_greater_eq_def": {
+    "name": "GE"
+  },
+  "nat.nat_greater_def": {
+    "name": "GT"
+  },
+  "nat.even_def_1": {
+    "from": [
+      "EVEN"
+    ]
+  },
+  "nat.even_def_2": {
+    "from": [
+      "EVEN"
+    ]
+  },
+  "nat.odd_def_1": {
+    "from": [
+      "ODD"
+    ]
+  },
+  "nat.odd_def_2": {
+    "from": [
+      "ODD"
+    ]
+  },
+  "nat.fact_def_1": {
+    "from": [
+      "FACT"
+    ]
+  },
+  "nat.fact_def_2": {
+    "from": [
+      "FACT"
+    ]
+  },
+  "real.real_minus_def": {
+    "name": "real_sub"
+  },
+  "real.real_divide_def": {
+    "name": "real_div"
+  },
+  "real.real_nat_power_def_1": {
+    "from": [
+      "real_pow"
+    ]
+  },
+  "real.real_nat_power_def_2": {
+    "from": [
+      "real_pow"
+    ]
+  },
+  "real.real_abs_def": {
+    "name": "real_abs"
+  },
+  "real.real_max_def": {
+    "name": "real_max"
+  },
+  "real.real_min_def": {
+    "name": "real_min"
+  },
+  "real.real_greater_eq_def": {
+    "name": "real_ge"
+  },
+  "real.real_greater_def": {
+    "name": "real_gt"
+  },
+  "real.real_sgn_def": {
+    "name": "real_sgn"
+  },
+  "real.sqrt_def": {
+    "name": "sqrt"
+  },
+  "set.member_collect": {
+    "from": [
+      "IN",
+      "I_THM"
+    ]
+  },
+  "set.member_ext": {
+    "from": [
+      "EXTENSION"
+    ]
+  },
+  "set.univ_def": {
+    "from": [
+      "UNIV_GSPEC"
+    ]
+  },
+  "set.subset_def": {
+    "name": "SUBSET"
+  },
+  "set.inter_def": {
+    "name": "INTER"
+  },
+  "set.union_def": {
+    "name": "UNION"
+  },
+  "set.diff_def": {
+    "name": "DIFF"
+  },
+  "set.image_def": {
+    "name": "IMAGE"
+  },
+  "function.comp_fun_def": {
+    "name": "o_DEF"
+  },
+  "iterate.nat_interval_def": {
+    "name": "numseg"
+  },
+  "misc.from_def": {
+    "name": "from"
+  },
+  "iterate.neutral_def": {
+    "name": "neutral"
+  },
+  "iterate.support_def": {
+    "name": "support"
+  },
+  "set.itset_def": {
+    "name": "ITSET"
+  },
+  "iterate.iterate_def": {
+    "name": "iterate"
+  },
+  "sums.sum_def": {
+    "name": "sum"
+  },
+  "floor.integer_def": {
+    "name": "integer"
+  },
+  "misc.real_closed_interval_def": {
+    "name": "closed_real_interval"
+  },
+  "misc.real_open_interval_def": {
+    "name": "open_real_interval"
+  },
+  "metric.trivial_limit_def": {
+    "name": "trivial_limit"
+  },
+  "realanalysis.tendsto_real_def": {
+    "name": "tendsto_real"
+  },
+  "realanalysis.reallim_def": {
+    "name": "reallim"
+  },
+  "realanalysis.real_sums_def": {
+    "name": "real_sums"
+  },
+  "realanalysis.real_infsum_def": {
+    "name": "real_infsum"
+  },
+  "realanalysis.real_summable_def": {
+    "name": "real_summable"
+  },
+  "realanalysis.real_continuous_def": {
+    "name": "real_continuous"
+  },
+  "realanalysis.real_continuous_on_def": {
+    "name": "real_continuous_on"
+  },
+  "realanalysis.real_uniformly_continuous_on_def": {
+    "from": [
+      "real_uniformly_continuous_on"
+    ]
+  },
+  "realderivative.has_real_derivative_def": {
+    "name": "has_real_derivative"
+  },
+  "realderivative.real_differentiable_def": {
+    "name": "real_differentiable"
+  },
+  "realderivative.real_derivative_def": {
+    "name": "real_derivative"
+  },
+  "realderivative.real_differentiable_on_def": {
+    "name": "real_differentiable_on"
+  },
+  "realintegral.real_integrable_on_def": {
+    "name": "real_integrable_on"
+  },
+  "realintegral.real_integral_def": {
+    "name": "real_integral"
+  },
+  "realintegral.absolutely_real_integrable_on_def": {
+    "name": "absolutely_real_integrable_on"
+  },
+  "realintegral.has_real_measure_def": {
+    "name": "has_real_measure"
+  },
+  "realintegral.real_measurable_def": {
+    "name": "real_measurable"
+  },
+  "realintegral.real_measure_def": {
+    "name": "real_measure"
+  },
+  "metric.real_open_def": {
+    "name": "real_open"
+  },
+  "metric.real_closed_def": {
+    "name": "real_closed"
+  },
+  "metric.real_bounded_def": {
+    "name": "real_bounded"
+  },
+  "misc.is_realinterval_def": {
+    "from": [
+      "is_realinterval"
+    ]
+  },
+  "integral.indicator_def": {
+    "from": []
   }
 }

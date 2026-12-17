@@ -3679,16 +3679,82 @@
             }
         },
         {
+            "attributes": [],
+            "name": "reallim_inverse_conj",
+            "prop": "tendsto_real f l net ∧ ¬(l = 0) ⟶ tendsto_real (λx. real_inverse (f x)) (real_inverse l) net",
+            "ty": "thm",
+            "vars": {
+                "f": "'a ⇒ real",
+                "l": "real",
+                "net": "'a net"
+            }
+        },
+        {
             "attributes": [
                 "hint_backward",
                 "hint_backward1",
                 "hint_forward"
             ],
             "name": "reallim_inverse",
+            "num_gaps": 0,
+            "proof": [
+                {
+                    "args": "tendsto_real f l net",
+                    "id": "0",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "tendsto_real f l net ⊢ tendsto_real f l net"
+                },
+                {
+                    "args": "¬(l = 0)",
+                    "id": "1",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "¬(l = 0) ⊢ ¬(l = 0)"
+                },
+                {
+                    "args": "conjI",
+                    "id": "2",
+                    "prevs": [
+                        "0",
+                        "1"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "tendsto_real f l net, ¬(l = 0) ⊢ tendsto_real f l net ∧ ¬(l = 0)"
+                },
+                {
+                    "args": "reallim_inverse_conj",
+                    "id": "3",
+                    "prevs": [
+                        "2"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "tendsto_real f l net, ¬(l = 0) ⊢ tendsto_real (λx. real_inverse (f x)) (real_inverse l) net"
+                },
+                {
+                    "args": "¬(l = 0)",
+                    "id": "4",
+                    "prevs": [
+                        "3"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "tendsto_real f l net ⊢ ¬(l = 0) ⟶ tendsto_real (λx. real_inverse (f x)) (real_inverse l) net"
+                },
+                {
+                    "args": "tendsto_real f l net",
+                    "id": "5",
+                    "prevs": [
+                        "4"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ tendsto_real f l net ⟶ ¬(l = 0) ⟶ tendsto_real (λx. real_inverse (f x)) (real_inverse l) net"
+                }
+            ],
             "prop": [
                 "tendsto_real f l net ",
                 "⟶ ¬(l = 0) ⟶ tendsto_real (λx. real_inverse (f x)) (real_inverse l) net"
             ],
+            "steps": [],
             "ty": "thm",
             "vars": {
                 "f": "'a ⇒ real",
@@ -6122,16 +6188,109 @@
             }
         },
         {
+            "attributes": [],
+            "name": "reallim_ubound_conj",
+            "prop": "tendsto_real f l net ∧ ¬(trivial_limit net) ∧ eventually (λx. f x ≤ b) net ⟶ l ≤ b",
+            "ty": "thm",
+            "vars": {
+                "b": "real",
+                "f": "'a ⇒ real",
+                "l": "real",
+                "net": "'a net"
+            }
+        },
+        {
             "attributes": [
                 "hint_backward",
                 "hint_backward1",
                 "hint_forward"
             ],
             "name": "reallim_ubound",
+            "num_gaps": 0,
+            "proof": [
+                {
+                    "args": "tendsto_real f l net",
+                    "id": "0",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "tendsto_real f l net ⊢ tendsto_real f l net"
+                },
+                {
+                    "args": "¬(trivial_limit net)",
+                    "id": "1",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "¬(trivial_limit net) ⊢ ¬(trivial_limit net)"
+                },
+                {
+                    "args": "eventually (λx. f x ≤ b) net",
+                    "id": "2",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "eventually (λx. f x ≤ b) net ⊢ eventually (λx. f x ≤ b) net"
+                },
+                {
+                    "args": "conjI",
+                    "id": "3",
+                    "prevs": [
+                        "1",
+                        "2"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬(trivial_limit net), eventually (λx. f x ≤ b) net ⊢ ¬(trivial_limit net) ∧ eventually (λx. f x ≤ b) net"
+                },
+                {
+                    "args": "conjI",
+                    "id": "4",
+                    "prevs": [
+                        "0",
+                        "3"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "tendsto_real f l net, ¬(trivial_limit net), eventually (λx. f x ≤ b) net ⊢ tendsto_real f l net ∧ ¬(trivial_limit net) ∧ eventually (λx. f x ≤ b) net"
+                },
+                {
+                    "args": "reallim_ubound_conj",
+                    "id": "5",
+                    "prevs": [
+                        "4"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "tendsto_real f l net, ¬(trivial_limit net), eventually (λx. f x ≤ b) net ⊢ l ≤ b"
+                },
+                {
+                    "args": "eventually (λx. f x ≤ b) net",
+                    "id": "6",
+                    "prevs": [
+                        "5"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "tendsto_real f l net, ¬(trivial_limit net) ⊢ eventually (λx. f x ≤ b) net ⟶ l ≤ b"
+                },
+                {
+                    "args": "¬(trivial_limit net)",
+                    "id": "7",
+                    "prevs": [
+                        "6"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "tendsto_real f l net ⊢ ¬(trivial_limit net) ⟶ eventually (λx. f x ≤ b) net ⟶ l ≤ b"
+                },
+                {
+                    "args": "tendsto_real f l net",
+                    "id": "8",
+                    "prevs": [
+                        "7"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ tendsto_real f l net ⟶ ¬(trivial_limit net) ⟶ eventually (λx. f x ≤ b) net ⟶ l ≤ b"
+                }
+            ],
             "prop": [
                 "tendsto_real f l net ",
                 "⟶ ¬(trivial_limit net) ⟶ eventually (λx. f x ≤ b) net ⟶ l ≤ b"
             ],
+            "steps": [],
             "ty": "thm",
             "vars": {
                 "b": "real",
@@ -6818,16 +6977,82 @@
             }
         },
         {
+            "attributes": [],
+            "name": "reallim_null_comparison_conj",
+            "prop": "eventually (λx. abs (f x) ≤ g x) net ∧ tendsto_real g 0 net ⟶ tendsto_real f 0 net",
+            "ty": "thm",
+            "vars": {
+                "f": "'a ⇒ real",
+                "g": "'a ⇒ real",
+                "net": "'a net"
+            }
+        },
+        {
             "attributes": [
                 "hint_backward",
                 "hint_backward1",
                 "hint_forward"
             ],
             "name": "reallim_null_comparison",
+            "num_gaps": 0,
+            "proof": [
+                {
+                    "args": "eventually (λx. abs (f x) ≤ g x) net",
+                    "id": "0",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "eventually (λx. abs (f x) ≤ g x) net ⊢ eventually (λx. abs (f x) ≤ g x) net"
+                },
+                {
+                    "args": "tendsto_real g 0 net",
+                    "id": "1",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "tendsto_real g 0 net ⊢ tendsto_real g 0 net"
+                },
+                {
+                    "args": "conjI",
+                    "id": "2",
+                    "prevs": [
+                        "0",
+                        "1"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "eventually (λx. abs (f x) ≤ g x) net, tendsto_real g 0 net ⊢ eventually (λx. abs (f x) ≤ g x) net ∧ tendsto_real g 0 net"
+                },
+                {
+                    "args": "reallim_null_comparison_conj",
+                    "id": "3",
+                    "prevs": [
+                        "2"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "eventually (λx. abs (f x) ≤ g x) net, tendsto_real g 0 net ⊢ tendsto_real f 0 net"
+                },
+                {
+                    "args": "tendsto_real g 0 net",
+                    "id": "4",
+                    "prevs": [
+                        "3"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "eventually (λx. abs (f x) ≤ g x) net ⊢ tendsto_real g 0 net ⟶ tendsto_real f 0 net"
+                },
+                {
+                    "args": "eventually (λx. abs (f x) ≤ g x) net",
+                    "id": "5",
+                    "prevs": [
+                        "4"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ eventually (λx. abs (f x) ≤ g x) net ⟶ tendsto_real g 0 net ⟶ tendsto_real f 0 net"
+                }
+            ],
             "prop": [
                 "eventually (λx. abs (f x) ≤ g x) net ",
                 "⟶ tendsto_real g 0 net ⟶ tendsto_real f 0 net"
             ],
+            "steps": [],
             "ty": "thm",
             "vars": {
                 "f": "'a ⇒ real",
@@ -6960,11 +7185,78 @@
             }
         },
         {
+            "attributes": [],
+            "name": "real_series_unique_conj",
+            "prop": "real_sums f l1 s ∧ real_sums f l2 s ⟶ l1 = l2",
+            "ty": "thm",
+            "vars": {
+                "f": "nat ⇒ real",
+                "l1": "real",
+                "l2": "real",
+                "s": "nat set"
+            }
+        },
+        {
             "attributes": [
                 "hint_backward"
             ],
             "name": "real_series_unique",
+            "num_gaps": 0,
+            "proof": [
+                {
+                    "args": "real_sums f l1 s",
+                    "id": "0",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "real_sums f l1 s ⊢ real_sums f l1 s"
+                },
+                {
+                    "args": "real_sums f l2 s",
+                    "id": "1",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "real_sums f l2 s ⊢ real_sums f l2 s"
+                },
+                {
+                    "args": "conjI",
+                    "id": "2",
+                    "prevs": [
+                        "0",
+                        "1"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "real_sums f l1 s, real_sums f l2 s ⊢ real_sums f l1 s ∧ real_sums f l2 s"
+                },
+                {
+                    "args": "real_series_unique_conj",
+                    "id": "3",
+                    "prevs": [
+                        "2"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "real_sums f l1 s, real_sums f l2 s ⊢ l1 = l2"
+                },
+                {
+                    "args": "real_sums f l2 s",
+                    "id": "4",
+                    "prevs": [
+                        "3"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "real_sums f l1 s ⊢ real_sums f l2 s ⟶ l1 = l2"
+                },
+                {
+                    "args": "real_sums f l1 s",
+                    "id": "5",
+                    "prevs": [
+                        "4"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ real_sums f l1 s ⟶ real_sums f l2 s ⟶ l1 = l2"
+                }
+            ],
             "prop": "real_sums f l1 s ⟶ real_sums f l2 s ⟶ l1 = l2",
+            "steps": [],
             "ty": "thm",
             "vars": {
                 "f": "nat ⇒ real",
@@ -7366,12 +7658,9 @@
             }
         },
         {
-            "attributes": [
-                "hint_forward",
-                "hint_backward1"
-            ],
-            "name": "real_series_pos",
-            "prop": "real_sums f y s ⟶ (∀i. i ∈ s ⟶ 0 ≤ f i) ⟶ 0 ≤ y",
+            "attributes": [],
+            "name": "real_series_pos_conj",
+            "prop": "real_sums f y s ∧ (∀i. i ∈ s ⟶ 0 ≤ f i) ⟶ 0 ≤ y",
             "ty": "thm",
             "vars": {
                 "f": "nat ⇒ real",
@@ -7384,8 +7673,171 @@
                 "hint_forward",
                 "hint_backward1"
             ],
+            "name": "real_series_pos",
+            "num_gaps": 0,
+            "proof": [
+                {
+                    "args": "real_sums f y s",
+                    "id": "0",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "real_sums f y s ⊢ real_sums f y s"
+                },
+                {
+                    "args": "∀i. i ∈ s ⟶ 0 ≤ f i",
+                    "id": "1",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "∀i. i ∈ s ⟶ 0 ≤ f i ⊢ ∀i. i ∈ s ⟶ 0 ≤ f i"
+                },
+                {
+                    "args": "conjI",
+                    "id": "2",
+                    "prevs": [
+                        "0",
+                        "1"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "real_sums f y s, ∀i. i ∈ s ⟶ 0 ≤ f i ⊢ real_sums f y s ∧ (∀i. i ∈ s ⟶ 0 ≤ f i)"
+                },
+                {
+                    "args": "real_series_pos_conj",
+                    "id": "3",
+                    "prevs": [
+                        "2"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "real_sums f y s, ∀i. i ∈ s ⟶ 0 ≤ f i ⊢ 0 ≤ y"
+                },
+                {
+                    "args": "∀i. i ∈ s ⟶ 0 ≤ f i",
+                    "id": "4",
+                    "prevs": [
+                        "3"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "real_sums f y s ⊢ (∀i. i ∈ s ⟶ 0 ≤ f i) ⟶ 0 ≤ y"
+                },
+                {
+                    "args": "real_sums f y s",
+                    "id": "5",
+                    "prevs": [
+                        "4"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ real_sums f y s ⟶ (∀i. i ∈ s ⟶ 0 ≤ f i) ⟶ 0 ≤ y"
+                }
+            ],
+            "prop": "real_sums f y s ⟶ (∀i. i ∈ s ⟶ 0 ≤ f i) ⟶ 0 ≤ y",
+            "steps": [],
+            "ty": "thm",
+            "vars": {
+                "f": "nat ⇒ real",
+                "s": "nat set",
+                "y": "real"
+            }
+        },
+        {
+            "attributes": [],
+            "name": "real_series_bound_conj",
+            "prop": "real_sums f y s ∧ real_sums g z s ∧ (∀i. i ∈ s ⟶ abs (f i) ≤ g i) ⟶ abs y ≤ z",
+            "ty": "thm",
+            "vars": {
+                "f": "nat ⇒ real",
+                "g": "nat ⇒ real",
+                "s": "nat set",
+                "y": "real",
+                "z": "real"
+            }
+        },
+        {
+            "attributes": [
+                "hint_forward",
+                "hint_backward1"
+            ],
             "name": "real_series_bound",
+            "num_gaps": 0,
+            "proof": [
+                {
+                    "args": "real_sums f y s",
+                    "id": "0",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "real_sums f y s ⊢ real_sums f y s"
+                },
+                {
+                    "args": "real_sums g z s",
+                    "id": "1",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "real_sums g z s ⊢ real_sums g z s"
+                },
+                {
+                    "args": "∀i. i ∈ s ⟶ abs (f i) ≤ g i",
+                    "id": "2",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "∀i. i ∈ s ⟶ abs (f i) ≤ g i ⊢ ∀i. i ∈ s ⟶ abs (f i) ≤ g i"
+                },
+                {
+                    "args": "conjI",
+                    "id": "3",
+                    "prevs": [
+                        "1",
+                        "2"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "real_sums g z s, ∀i. i ∈ s ⟶ abs (f i) ≤ g i ⊢ real_sums g z s ∧ (∀i. i ∈ s ⟶ abs (f i) ≤ g i)"
+                },
+                {
+                    "args": "conjI",
+                    "id": "4",
+                    "prevs": [
+                        "0",
+                        "3"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "real_sums f y s, real_sums g z s, ∀i. i ∈ s ⟶ abs (f i) ≤ g i ⊢ real_sums f y s ∧ real_sums g z s ∧ (∀i. i ∈ s ⟶ abs (f i) ≤ g i)"
+                },
+                {
+                    "args": "real_series_bound_conj",
+                    "id": "5",
+                    "prevs": [
+                        "4"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "real_sums f y s, real_sums g z s, ∀i. i ∈ s ⟶ abs (f i) ≤ g i ⊢ abs y ≤ z"
+                },
+                {
+                    "args": "∀i. i ∈ s ⟶ abs (f i) ≤ g i",
+                    "id": "6",
+                    "prevs": [
+                        "5"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "real_sums f y s, real_sums g z s ⊢ (∀i. i ∈ s ⟶ abs (f i) ≤ g i) ⟶ abs y ≤ z"
+                },
+                {
+                    "args": "real_sums g z s",
+                    "id": "7",
+                    "prevs": [
+                        "6"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "real_sums f y s ⊢ real_sums g z s ⟶ (∀i. i ∈ s ⟶ abs (f i) ≤ g i) ⟶ abs y ≤ z"
+                },
+                {
+                    "args": "real_sums f y s",
+                    "id": "8",
+                    "prevs": [
+                        "7"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ real_sums f y s ⟶ real_sums g z s ⟶ (∀i. i ∈ s ⟶ abs (f i) ≤ g i) ⟶ abs y ≤ z"
+                }
+            ],
             "prop": "real_sums f y s ⟶ real_sums g z s ⟶ (∀i. i ∈ s ⟶ abs (f i) ≤ g i) ⟶ abs y ≤ z",
+            "steps": [],
             "ty": "thm",
             "vars": {
                 "f": "nat ⇒ real",
@@ -7610,12 +8062,79 @@
             }
         },
         {
+            "attributes": [],
+            "name": "real_sums_offset_conj",
+            "prop": "real_sums f l (from m) ∧ m < n ⟶ real_sums f (l - sum ({m..n - 1}) f) (from n)",
+            "ty": "thm",
+            "vars": {
+                "f": "nat ⇒ real",
+                "l": "real",
+                "m": "nat",
+                "n": "nat"
+            }
+        },
+        {
             "attributes": [
                 "hint_backward",
                 "hint_backward1"
             ],
             "name": "real_sums_offset",
+            "num_gaps": 0,
+            "proof": [
+                {
+                    "args": "real_sums f l (from m)",
+                    "id": "0",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "real_sums f l (from m) ⊢ real_sums f l (from m)"
+                },
+                {
+                    "args": "m < n",
+                    "id": "1",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "m < n ⊢ m < n"
+                },
+                {
+                    "args": "conjI",
+                    "id": "2",
+                    "prevs": [
+                        "0",
+                        "1"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "real_sums f l (from m), m < n ⊢ real_sums f l (from m) ∧ m < n"
+                },
+                {
+                    "args": "real_sums_offset_conj",
+                    "id": "3",
+                    "prevs": [
+                        "2"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "real_sums f l (from m), m < n ⊢ real_sums f (l - sum ({m..n - 1}) f) (from n)"
+                },
+                {
+                    "args": "m < n",
+                    "id": "4",
+                    "prevs": [
+                        "3"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "real_sums f l (from m) ⊢ m < n ⟶ real_sums f (l - sum ({m..n - 1}) f) (from n)"
+                },
+                {
+                    "args": "real_sums f l (from m)",
+                    "id": "5",
+                    "prevs": [
+                        "4"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ real_sums f l (from m) ⟶ m < n ⟶ real_sums f (l - sum ({m..n - 1}) f) (from n)"
+                }
+            ],
             "prop": "real_sums f l (from m) ⟶ m < n ⟶ real_sums f (l - sum ({m..n - 1}) f) (from n)",
+            "steps": [],
             "ty": "thm",
             "vars": {
                 "f": "nat ⇒ real",
@@ -7980,15 +8499,82 @@
             }
         },
         {
+            "attributes": [],
+            "name": "real_power_series_conv_imp_absconv_conj",
+            "prop": "real_summable s (λk. a k * z ^ k) ∧ abs w < abs z ⟶ real_summable s (λk. abs (a k * w ^ k))",
+            "ty": "thm",
+            "vars": {
+                "a": "nat ⇒ real",
+                "s": "nat set",
+                "w": "real",
+                "z": "real"
+            }
+        },
+        {
             "attributes": [
                 "hint_backward",
                 "hint_backward1"
             ],
             "name": "real_power_series_conv_imp_absconv",
+            "num_gaps": 0,
+            "proof": [
+                {
+                    "args": "real_summable s (λk. a k * z ^ k)",
+                    "id": "0",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "real_summable s (λk. a k * z ^ k) ⊢ real_summable s (λk. a k * z ^ k)"
+                },
+                {
+                    "args": "abs w < abs z",
+                    "id": "1",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "abs w < abs z ⊢ abs w < abs z"
+                },
+                {
+                    "args": "conjI",
+                    "id": "2",
+                    "prevs": [
+                        "0",
+                        "1"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "real_summable s (λk. a k * z ^ k), abs w < abs z ⊢ real_summable s (λk. a k * z ^ k) ∧ abs w < abs z"
+                },
+                {
+                    "args": "real_power_series_conv_imp_absconv_conj",
+                    "id": "3",
+                    "prevs": [
+                        "2"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "real_summable s (λk. a k * z ^ k), abs w < abs z ⊢ real_summable s (λk. abs (a k * w ^ k))"
+                },
+                {
+                    "args": "abs w < abs z",
+                    "id": "4",
+                    "prevs": [
+                        "3"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "real_summable s (λk. a k * z ^ k) ⊢ abs w < abs z ⟶ real_summable s (λk. abs (a k * w ^ k))"
+                },
+                {
+                    "args": "real_summable s (λk. a k * z ^ k)",
+                    "id": "5",
+                    "prevs": [
+                        "4"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ real_summable s (λk. a k * z ^ k) ⟶ abs w < abs z ⟶ real_summable s (λk. abs (a k * w ^ k))"
+                }
+            ],
             "prop": [
                 "real_summable s (λk. a k * z ^ k) ",
                 "⟶ abs w < abs z ⟶ real_summable s (λk. abs (a k * w ^ k))"
             ],
+            "steps": [],
             "ty": "thm",
             "vars": {
                 "a": "nat ⇒ real",
@@ -8540,15 +9126,82 @@
             }
         },
         {
+            "attributes": [],
+            "name": "real_continuous_withinreal_subset_conj",
+            "prop": "real_continuous f (within (atreal x) s) ∧ t ⊆ s ⟶ real_continuous f (within (atreal x) t)",
+            "ty": "thm",
+            "vars": {
+                "f": "real ⇒ real",
+                "s": "real set",
+                "t": "real set",
+                "x": "real"
+            }
+        },
+        {
             "attributes": [
                 "hint_backward",
                 "hint_backward1"
             ],
             "name": "real_continuous_withinreal_subset",
+            "num_gaps": 0,
+            "proof": [
+                {
+                    "args": "real_continuous f (within (atreal x) s)",
+                    "id": "0",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "real_continuous f (within (atreal x) s) ⊢ real_continuous f (within (atreal x) s)"
+                },
+                {
+                    "args": "t ⊆ s",
+                    "id": "1",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "t ⊆ s ⊢ t ⊆ s"
+                },
+                {
+                    "args": "conjI",
+                    "id": "2",
+                    "prevs": [
+                        "0",
+                        "1"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "real_continuous f (within (atreal x) s), t ⊆ s ⊢ real_continuous f (within (atreal x) s) ∧ t ⊆ s"
+                },
+                {
+                    "args": "real_continuous_withinreal_subset_conj",
+                    "id": "3",
+                    "prevs": [
+                        "2"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "real_continuous f (within (atreal x) s), t ⊆ s ⊢ real_continuous f (within (atreal x) t)"
+                },
+                {
+                    "args": "t ⊆ s",
+                    "id": "4",
+                    "prevs": [
+                        "3"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "real_continuous f (within (atreal x) s) ⊢ t ⊆ s ⟶ real_continuous f (within (atreal x) t)"
+                },
+                {
+                    "args": "real_continuous f (within (atreal x) s)",
+                    "id": "5",
+                    "prevs": [
+                        "4"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ real_continuous f (within (atreal x) s) ⟶ t ⊆ s ⟶ real_continuous f (within (atreal x) t)"
+                }
+            ],
             "prop": [
                 "real_continuous f (within (atreal x) s) ",
                 "⟶ t ⊆ s ⟶ real_continuous f (within (atreal x) t)"
             ],
+            "steps": [],
             "ty": "thm",
             "vars": {
                 "f": "real ⇒ real",
@@ -8649,16 +9302,82 @@
             }
         },
         {
+            "attributes": [],
+            "name": "real_continuous_add_conj",
+            "prop": "real_continuous f net ∧ real_continuous g net ⟶ real_continuous (λx. f x + g x) net",
+            "ty": "thm",
+            "vars": {
+                "f": "'a ⇒ real",
+                "g": "'a ⇒ real",
+                "net": "'a net"
+            }
+        },
+        {
             "attributes": [
                 "hint_backward",
                 "hint_backward1",
                 "hint_forward"
             ],
             "name": "real_continuous_add",
+            "num_gaps": 0,
+            "proof": [
+                {
+                    "args": "real_continuous f net",
+                    "id": "0",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "real_continuous f net ⊢ real_continuous f net"
+                },
+                {
+                    "args": "real_continuous g net",
+                    "id": "1",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "real_continuous g net ⊢ real_continuous g net"
+                },
+                {
+                    "args": "conjI",
+                    "id": "2",
+                    "prevs": [
+                        "0",
+                        "1"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "real_continuous f net, real_continuous g net ⊢ real_continuous f net ∧ real_continuous g net"
+                },
+                {
+                    "args": "real_continuous_add_conj",
+                    "id": "3",
+                    "prevs": [
+                        "2"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "real_continuous f net, real_continuous g net ⊢ real_continuous (λx. f x + g x) net"
+                },
+                {
+                    "args": "real_continuous g net",
+                    "id": "4",
+                    "prevs": [
+                        "3"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "real_continuous f net ⊢ real_continuous g net ⟶ real_continuous (λx. f x + g x) net"
+                },
+                {
+                    "args": "real_continuous f net",
+                    "id": "5",
+                    "prevs": [
+                        "4"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ real_continuous f net ⟶ real_continuous g net ⟶ real_continuous (λx. f x + g x) net"
+                }
+            ],
             "prop": [
                 "real_continuous f net ",
                 "⟶ real_continuous g net ⟶ real_continuous (λx. f x + g x) net"
             ],
+            "steps": [],
             "ty": "thm",
             "vars": {
                 "f": "'a ⇒ real",
@@ -8685,15 +9404,81 @@
             }
         },
         {
+            "attributes": [],
+            "name": "real_continuous_mul_conj",
+            "prop": "real_continuous f net ∧ real_continuous g net ⟶ real_continuous (λx. f x * g x) net",
+            "ty": "thm",
+            "vars": {
+                "f": "'a ⇒ real",
+                "g": "'a ⇒ real",
+                "net": "'a net"
+            }
+        },
+        {
             "attributes": [
                 "hint_backward",
                 "hint_backward1"
             ],
             "name": "real_continuous_mul",
+            "num_gaps": 0,
+            "proof": [
+                {
+                    "args": "real_continuous f net",
+                    "id": "0",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "real_continuous f net ⊢ real_continuous f net"
+                },
+                {
+                    "args": "real_continuous g net",
+                    "id": "1",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "real_continuous g net ⊢ real_continuous g net"
+                },
+                {
+                    "args": "conjI",
+                    "id": "2",
+                    "prevs": [
+                        "0",
+                        "1"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "real_continuous f net, real_continuous g net ⊢ real_continuous f net ∧ real_continuous g net"
+                },
+                {
+                    "args": "real_continuous_mul_conj",
+                    "id": "3",
+                    "prevs": [
+                        "2"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "real_continuous f net, real_continuous g net ⊢ real_continuous (λx. f x * g x) net"
+                },
+                {
+                    "args": "real_continuous g net",
+                    "id": "4",
+                    "prevs": [
+                        "3"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "real_continuous f net ⊢ real_continuous g net ⟶ real_continuous (λx. f x * g x) net"
+                },
+                {
+                    "args": "real_continuous f net",
+                    "id": "5",
+                    "prevs": [
+                        "4"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ real_continuous f net ⟶ real_continuous g net ⟶ real_continuous (λx. f x * g x) net"
+                }
+            ],
             "prop": [
                 "real_continuous f net ",
                 "⟶ real_continuous g net ⟶ real_continuous (λx. f x * g x) net"
             ],
+            "steps": [],
             "ty": "thm",
             "vars": {
                 "f": "'a ⇒ real",
@@ -9072,16 +9857,82 @@
             }
         },
         {
+            "attributes": [],
+            "name": "real_continuous_on_sub_conj",
+            "prop": "real_continuous_on f s ∧ real_continuous_on g s ⟶ real_continuous_on (λx. f x - g x) s",
+            "ty": "thm",
+            "vars": {
+                "f": "real ⇒ real",
+                "g": "real ⇒ real",
+                "s": "real set"
+            }
+        },
+        {
             "attributes": [
                 "hint_backward",
                 "hint_backward1",
                 "hint_forward"
             ],
             "name": "real_continuous_on_sub",
+            "num_gaps": 0,
+            "proof": [
+                {
+                    "args": "real_continuous_on f s",
+                    "id": "0",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "real_continuous_on f s ⊢ real_continuous_on f s"
+                },
+                {
+                    "args": "real_continuous_on g s",
+                    "id": "1",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "real_continuous_on g s ⊢ real_continuous_on g s"
+                },
+                {
+                    "args": "conjI",
+                    "id": "2",
+                    "prevs": [
+                        "0",
+                        "1"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "real_continuous_on f s, real_continuous_on g s ⊢ real_continuous_on f s ∧ real_continuous_on g s"
+                },
+                {
+                    "args": "real_continuous_on_sub_conj",
+                    "id": "3",
+                    "prevs": [
+                        "2"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "real_continuous_on f s, real_continuous_on g s ⊢ real_continuous_on (λx. f x - g x) s"
+                },
+                {
+                    "args": "real_continuous_on g s",
+                    "id": "4",
+                    "prevs": [
+                        "3"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "real_continuous_on f s ⊢ real_continuous_on g s ⟶ real_continuous_on (λx. f x - g x) s"
+                },
+                {
+                    "args": "real_continuous_on f s",
+                    "id": "5",
+                    "prevs": [
+                        "4"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ real_continuous_on f s ⟶ real_continuous_on g s ⟶ real_continuous_on (λx. f x - g x) s"
+                }
+            ],
             "prop": [
                 "real_continuous_on f s ",
                 "⟶ real_continuous_on g s ⟶ real_continuous_on (λx. f x - g x) s"
             ],
+            "steps": [],
             "ty": "thm",
             "vars": {
                 "f": "real ⇒ real",
@@ -9381,15 +10232,82 @@
             }
         },
         {
+            "attributes": [],
+            "name": "reallim_real_continuous_function_conj",
+            "prop": "real_continuous f (atreal l) ∧ tendsto_real g l net ⟶ tendsto_real (λx. f (g x)) (f l) net",
+            "ty": "thm",
+            "vars": {
+                "f": "real ⇒ real",
+                "g": "'a ⇒ real",
+                "l": "real",
+                "net": "'a net"
+            }
+        },
+        {
             "attributes": [
                 "hint_backward",
                 "hint_backward1"
             ],
             "name": "reallim_real_continuous_function",
+            "num_gaps": 0,
+            "proof": [
+                {
+                    "args": "real_continuous f (atreal l)",
+                    "id": "0",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "real_continuous f (atreal l) ⊢ real_continuous f (atreal l)"
+                },
+                {
+                    "args": "tendsto_real g l net",
+                    "id": "1",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "tendsto_real g l net ⊢ tendsto_real g l net"
+                },
+                {
+                    "args": "conjI",
+                    "id": "2",
+                    "prevs": [
+                        "0",
+                        "1"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "real_continuous f (atreal l), tendsto_real g l net ⊢ real_continuous f (atreal l) ∧ tendsto_real g l net"
+                },
+                {
+                    "args": "reallim_real_continuous_function_conj",
+                    "id": "3",
+                    "prevs": [
+                        "2"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "real_continuous f (atreal l), tendsto_real g l net ⊢ tendsto_real (λx. f (g x)) (f l) net"
+                },
+                {
+                    "args": "tendsto_real g l net",
+                    "id": "4",
+                    "prevs": [
+                        "3"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "real_continuous f (atreal l) ⊢ tendsto_real g l net ⟶ tendsto_real (λx. f (g x)) (f l) net"
+                },
+                {
+                    "args": "real_continuous f (atreal l)",
+                    "id": "5",
+                    "prevs": [
+                        "4"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ real_continuous f (atreal l) ⟶ tendsto_real g l net ⟶ tendsto_real (λx. f (g x)) (f l) net"
+                }
+            ],
             "prop": [
                 "real_continuous f (atreal l) ",
                 "⟶ tendsto_real g l net ⟶ tendsto_real (λx. f (g x)) (f l) net"
             ],
+            "steps": [],
             "ty": "thm",
             "vars": {
                 "f": "real ⇒ real",
@@ -9423,15 +10341,106 @@
             }
         },
         {
+            "attributes": [],
+            "name": "real_continuous_attains_inf_conj",
+            "prop": "real_compact s ∧ ¬(s = ∅) ∧ real_continuous_on f s ⟶ (∃x. x ∈ s ∧ (∀y. y ∈ s ⟶ f x ≤ f y))",
+            "ty": "thm",
+            "vars": {
+                "f": "real ⇒ real",
+                "s": "real set"
+            }
+        },
+        {
             "attributes": [
                 "hint_backward",
                 "hint_backward1"
             ],
             "name": "real_continuous_attains_inf",
+            "num_gaps": 0,
+            "proof": [
+                {
+                    "args": "real_compact s",
+                    "id": "0",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "real_compact s ⊢ real_compact s"
+                },
+                {
+                    "args": "¬(s = ∅)",
+                    "id": "1",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "¬(s = ∅) ⊢ ¬(s = ∅)"
+                },
+                {
+                    "args": "real_continuous_on f s",
+                    "id": "2",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "real_continuous_on f s ⊢ real_continuous_on f s"
+                },
+                {
+                    "args": "conjI",
+                    "id": "3",
+                    "prevs": [
+                        "1",
+                        "2"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬(s = ∅), real_continuous_on f s ⊢ ¬(s = ∅) ∧ real_continuous_on f s"
+                },
+                {
+                    "args": "conjI",
+                    "id": "4",
+                    "prevs": [
+                        "0",
+                        "3"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "real_compact s, ¬(s = ∅), real_continuous_on f s ⊢ real_compact s ∧ ¬(s = ∅) ∧ real_continuous_on f s"
+                },
+                {
+                    "args": "real_continuous_attains_inf_conj",
+                    "id": "5",
+                    "prevs": [
+                        "4"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "real_compact s, ¬(s = ∅), real_continuous_on f s ⊢ ∃x. x ∈ s ∧ (∀y. y ∈ s ⟶ f x ≤ f y)"
+                },
+                {
+                    "args": "real_continuous_on f s",
+                    "id": "6",
+                    "prevs": [
+                        "5"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "real_compact s, ¬(s = ∅) ⊢ real_continuous_on f s ⟶ (∃x. x ∈ s ∧ (∀y. y ∈ s ⟶ f x ≤ f y))"
+                },
+                {
+                    "args": "¬(s = ∅)",
+                    "id": "7",
+                    "prevs": [
+                        "6"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "real_compact s ⊢ ¬(s = ∅) ⟶ real_continuous_on f s ⟶ (∃x. x ∈ s ∧ (∀y. y ∈ s ⟶ f x ≤ f y))"
+                },
+                {
+                    "args": "real_compact s",
+                    "id": "8",
+                    "prevs": [
+                        "7"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ real_compact s ⟶ ¬(s = ∅) ⟶ real_continuous_on f s ⟶ (∃x. x ∈ s ∧ (∀y. y ∈ s ⟶ f x ≤ f y))"
+                }
+            ],
             "prop": [
                 "real_compact s ",
                 "⟶ ¬(s = ∅) ⟶ real_continuous_on f s ⟶ (∃x. x ∈ s ∧ (∀y. y ∈ s ⟶ f x ≤ f y))"
             ],
+            "steps": [],
             "ty": "thm",
             "vars": {
                 "f": "real ⇒ real",
