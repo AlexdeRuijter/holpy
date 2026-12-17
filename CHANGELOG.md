@@ -30,6 +30,14 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   `f` (`eta_conversion`); a fact in one form now proves a claim in the other, also inside a
   larger term, by kernel-checked conversions (`holpy/pyproof/defeq.py`), in `by(h)`,
   `k: P = h`, a step without reason and `by(P)`.
+- **Numeric casts nat ⊂ int ⊂ real** (pyproof). A narrower value next to a wider one is
+  cast up without being asked, at the leaves of the arithmetic: `x <= m - 1` with
+  `x: real`, `m: nat` reads as `x <= of_nat m - 1` (real subtraction), and `f(n + 1)` with
+  `f: Fn[real, real]` as `f (of_nat n + 1)`. `real(e)` and `int(e)` cast the whole value
+  (`real(m - 1)` is `of_nat (m - 1)`, nat subtraction) and type a numeral (`real(0)` is
+  `(0::real)`, which `real_of_nat_minus` needs). Casting down is never automatic, and
+  `int(x)` of a real is an error asking for `floor`, `ceil` or `round`. A chain such as
+  `x <= n == 2` (x real, n nat) is now cast instead of reported as a type mismatch.
 
 - **The statement in the signature, and facts passed for hypotheses** (pyproof).
   `def f(x: real, y: real, *, h: x < y) -> x <= y:` states what `given(h=x < y)` and
