@@ -272,6 +272,9 @@ class _Compiler(_Terms, _Discharge, _Rewriting, _Matching, _Bindings):
                 last = self.self_fact(st.value, facts)
                 self.names[st.targets[0].id] = last
                 facts.append(last)
+            elif (isinstance(st, ast.Assign) and len(st.targets) == 1
+                  and self.needs_statement(st) is not None):
+                raise PyProofError(self.needs_statement(st))
             elif (isinstance(st, ast.Assign) and self.is_instance_call(st.value)
                   and len(st.targets) == 1 and isinstance(st.targets[0], ast.Name)):
                 last = self.infer(st, st.value, facts)
@@ -1016,13 +1019,30 @@ class _Compiler(_Terms, _Discharge, _Rewriting, _Matching, _Bindings):
                     if got is not None:
                         self.uses.append(f"{claim} by fact {f.prop}, reversed")
                         return got.symmetric()
+            for f in cited:  # a conditional fact A ⟶ C: its conditions are searched
+                rule = as_rule(f)
+                if not rule.pats:
+                    continue
+                try:
+                    inst = matcher.first_order_match(rule.concl, claim)
+                except matcher.MatchException:
+                    continue
+                others = [beta_pt(g) for g in cited + facts if g is not f]
+                found = self.find_premises(rule.pats, others, inst, 0,
+                                           {"depth": -1, "pat": None})
+                if found is not None:
+                    got = beta_pt(rule.apply(found[1], found[0]))
+                    if got.prop == claim:
+                        self.uses.append(f"{claim} by fact {f.prop}")
+                        return got
             if claim.is_conj() and cited:  # a conjunction of cited facts
                 got = self.discharge(claim, list(cited), DEPTH, [])
                 if got is not None:
                     return got
             raise PyProofError(f"{where}\n  none of the cited facts "
                                f"({', '.join(str(f.prop) for f in cited) or 'none'}) is the "
-                               f"claim or a ∀ instance of it\n  facts in scope:\n{scope}"
+                               f"claim, a ∀ instance of it, or a conditional fact whose "
+                               f"conditions hold\n  facts in scope:\n{scope}"
                                + self.order_hint(claim, facts))
         if self.is_induct_call(lemma_args[0]):
             return self.by_induct(st, claim, cited, facts, lemma_args[0], where)

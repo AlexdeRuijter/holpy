@@ -90,6 +90,19 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Changed
 
+- **pyproof: a conditional fact is a reason.** With `ha` stating `A ⟶ C` and `A` cited or
+  in scope, `c: C = ha` (or `return ha`, `by(ha, a)`) now closes `C`; before, only a fact
+  equal to the claim or a ∀ fact with the claim as an instance did. A step
+  `assert P, by(..., name="k")` at the end of an `if` block now hands `k` back like a
+  binding does. `k = auto`, `k = L.lemma` and `k = by(...)` get an error that says to write
+  the statement.
+  `register_auto_solver` and `register_intro` are exported from `holpy.pyproof`.
+- **pyproof documentation teaches bindings first.** The tutorial notebook, the README
+  example, the syntax notes of `holpy.pyproof` and the order structures in
+  `holpy/pyproof/orders.py` write steps as `name: statement = reason` and end proofs with
+  `return`. `assert P, by(...)` is unchanged and documented as the explicit form of a
+  step, for drawing attention to it. An error on a `return` step quotes the statement as
+  written in `show(...)`.
 - **pyproof error messages say where, what and why, without compiler internals.**
   `python -m holpy.pyproof check` prints the whole message of a failure (it printed only
   its first line, so "needed/given" details were lost). A failing `.check()` or
