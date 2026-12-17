@@ -20,6 +20,7 @@ class ArithTest(unittest.TestCase):
         ("(a == b) or (a > b) or (a < b)", AB, ""),
         ("x != 1", "x: real", "h=x > 2"),
         ("(abs(x) <= y) == ((-y <= x) & (x <= y))", "x: real, y: real", ""),
+        ("(abs(x) == 0) == (x == 0)", "x: real", ""),
         ("(a / b > 1) == (a > b)", AB, "h=b > 0"),
         # abs, max, min
         ("power(abs(x), 2) == power(x, 2)", "x: real", ""),

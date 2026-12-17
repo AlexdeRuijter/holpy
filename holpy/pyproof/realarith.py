@@ -465,6 +465,7 @@ class _Search:
     def __init__(self, hints: list[ProofTerm]) -> None:
         self.hints = hints
         self.leaves = 0
+        self.unfolding: list[Term] = []  # if-defined terms being unfolded on this path
 
     def simplify(self, pool: list[ProofTerm]) -> list[ProofTerm]:
         """Conjunctions split; ``¬¬A``, ``¬(A ∨ B)``, ``¬(A ⟶ B)`` pushed in."""
@@ -544,10 +545,9 @@ class _Search:
                                       logic.apply_theorem("conjD2", both)])
             if p.is_not() and p.arg.is_equals() and _real(p.arg.lhs):
                 return self.disequality(pool, f)
-        unfolded = {f.prop.lhs for f in pool if f.prop.is_equals()}
         for u in _subterms([f.prop for f in pool]):
             if (u.is_comb() and any(u.head.is_const(n) for n in _IF_DEFINED) and _real(u)
-                    and u not in unfolded
+                    and u not in self.unfolding
                     and len(u.args) == (1 if u.head.is_const("abs") else 2)):
                 return self.unfold(pool, u)
         return None
@@ -579,7 +579,11 @@ class _Search:
         def branch(h: ProofTerm, positive: bool) -> ProofTerm:
             eq = _unfold_if(u, positive, h)
             rest = [g if not _occurs(u, g.prop) else _subst(g, eq) for g in pool]
-            return self.refute(rest + [h])
+            self.unfolding.append(u)
+            try:
+                return self.refute(rest + [h])
+            finally:
+                self.unfolding.pop()
         for positive, prop in ((True, cond), (False, Not(cond))):
             known = _derive(prop, pool) if _is_cmp(cond) else None
             if known is not None:
