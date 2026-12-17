@@ -2887,16 +2887,16 @@ realintegral	has_real_integral_spike_eq	ok		real_negligible s ⟶ (∀x. x ∈ d
 realintegral	real_integrable_spike	ok		real_negligible s ⟶ (∀x. x ∈ diff t s ⟶ g x = f x) ⟶ real_integrable_on f t ⟶ real_integrable_on g t	59		0.02	
 realintegral	real_integrable_spike_eq	ok		real_negligible s ⟶ (∀x. x ∈ diff t s ⟶ g x = f x) ⟶ real_integrable_on f t ⟷ real_integrable_on g t	40		0.02	
 realintegral	real_integral_spike	noproof		real_negligible s ⟶ (∀x. x ∈ diff t s ⟶ g x = f x) ⟶ real_integral t f = real_integral t g	0		0.00	
-realintegral	real_negligible_subset	noproof		real_negligible s ⟶ t ⊆ s ⟶ real_negligible t	0		0.00	
+realintegral	real_negligible_subset	ok		real_negligible s ⟶ t ⊆ s ⟶ real_negligible t	73		0.03	
 realintegral	real_negligible_diff	ok		real_negligible s ⟶ real_negligible (diff s t)	9		0.00	
 realintegral	real_negligible_inter	ok		real_negligible s ∨ real_negligible t ⟶ real_negligible (s ∩ t)	33		0.01	
-realintegral	real_negligible_union	noproof		real_negligible s ⟶ real_negligible t ⟶ real_negligible (s ∪ t)	0		0.00	
+realintegral	real_negligible_union	ok		real_negligible s ⟶ real_negligible t ⟶ real_negligible (s ∪ t)	1813		0.41	
 realintegral	real_negligible_union_eq	ok		real_negligible (s ∪ t) ⟷ real_negligible s ∧ real_negligible t	47		0.01	
 realintegral	real_negligible_sing	noproof		real_negligible ({a})	0		0.00	
 realintegral	real_negligible_insert	ok		real_negligible (insert a s) ⟷ real_negligible s	144		0.04	
 realintegral	real_negligible_empty	ok		real_negligible ∅	12		0.00	
-realintegral	real_negligible	noproof		real_negligible s ⟷ (∀t. has_real_integral (indicator s) 0 t)	0		0.00	
-realintegral	real_negligible_finite	noproof		finite s ⟶ real_negligible s	0		0.00	
+realintegral	real_negligible	ok		real_negligible s ⟷ (∀t. has_real_integral (indicator s) 0 t)	42		0.02	
+realintegral	real_negligible_finite	ok		finite s ⟶ real_negligible s	17		0.01	
 realintegral	real_negligible_unions	noproof		finite s ⟶ (∀t. t ∈ s ⟶ real_negligible t) ⟶ real_negligible (⋃s)	0		0.00	
 realintegral	real_open_not_real_negligible	noproof		real_open s ⟶ ¬(s = ∅) ⟶ ¬(real_negligible s)	0		0.00	
 realintegral	has_real_integral_spike_finite	ok		finite s ⟶ (∀x. x ∈ diff t s ⟶ g x = f x) ⟶ has_real_integral f y t ⟶ has_real_integral g y t	14		0.01	

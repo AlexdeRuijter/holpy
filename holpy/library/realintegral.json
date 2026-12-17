@@ -6924,7 +6924,344 @@
                 "hint_forward"
             ],
             "name": "real_negligible_subset",
+            "num_gaps": 0,
+            "proof": [
+                {
+                    "args": "real_negligible_def, {s: t}",
+                    "id": "0",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ real_negligible t ⟷ (∀a. ∀b. has_real_integral (indicator t) 0 (real_closed_interval a b))"
+                },
+                {
+                    "args": "",
+                    "id": "1",
+                    "prevs": [
+                        "0"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ (∀a. ∀b. has_real_integral (indicator t) 0 (real_closed_interval a b)) ⟷ real_negligible t"
+                },
+                {
+                    "args": "real_negligible s",
+                    "id": "2",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "real_negligible s ⊢ real_negligible s"
+                },
+                {
+                    "args": "indicator_def, {s: t}",
+                    "id": "3",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ indicator t = (λx. if x ∈ t then 1 else 0)"
+                },
+                {
+                    "args": "(x::real)",
+                    "id": "4",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ (x::real) = x"
+                },
+                {
+                    "args": "",
+                    "id": "5",
+                    "prevs": [
+                        "3",
+                        "4"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ indicator t x = (λx1. if x1 ∈ t then 1 else 0) x"
+                },
+                {
+                    "args": "(λx1. if x1 ∈ t then (1::real) else 0) x",
+                    "id": "6",
+                    "prevs": [],
+                    "rule": "beta_conv",
+                    "th": "⊢ (λx1. if x1 ∈ t then (1::real) else 0) x = (if x ∈ t then 1 else 0)"
+                },
+                {
+                    "args": "",
+                    "id": "7",
+                    "prevs": [
+                        "5",
+                        "6"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ indicator t x = (if x ∈ t then 1 else 0)"
+                },
+                {
+                    "args": "classical, {A: ¬(x ∈ t)}",
+                    "id": "8",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ ¬(x ∈ t) ∨ ¬¬(x ∈ t)"
+                },
+                {
+                    "args": "¬(x ∈ t)",
+                    "id": "9",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "¬(x ∈ t) ⊢ ¬(x ∈ t)"
+                },
+                {
+                    "args": "¬(x ∈ t)",
+                    "id": "10",
+                    "prevs": [
+                        "9"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ ¬(x ∈ t) ⟶ ¬(x ∈ t)"
+                },
+                {
+                    "args": "classical, {A: x ∈ t}",
+                    "id": "11",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ x ∈ t ∨ ¬(x ∈ t)"
+                },
+                {
+                    "args": "member_diff, {'a: real, A: real_closed_interval a b, B: s, x: (x::real)}",
+                    "id": "12",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ x ∈ diff (real_closed_interval a b) s ⟷ x ∈ real_closed_interval a b ∧ ¬(x ∈ s)"
+                },
+                {
+                    "args": "x ∈ diff (real_closed_interval a b) s",
+                    "id": "13",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "x ∈ diff (real_closed_interval a b) s ⊢ x ∈ diff (real_closed_interval a b) s"
+                },
+                {
+                    "args": "",
+                    "id": "14",
+                    "prevs": [
+                        "12",
+                        "13"
+                    ],
+                    "rule": "equal_elim",
+                    "th": "x ∈ diff (real_closed_interval a b) s ⊢ x ∈ real_closed_interval a b ∧ ¬(x ∈ s)"
+                },
+                {
+                    "args": "conjD2, {A: x ∈ real_closed_interval a b, B: ¬(x ∈ s)}",
+                    "id": "15",
+                    "prevs": [
+                        "14"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "x ∈ diff (real_closed_interval a b) s ⊢ ¬(x ∈ s)"
+                },
+                {
+                    "args": "t ⊆ s",
+                    "id": "16",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "t ⊆ s ⊢ t ⊆ s"
+                },
+                {
+                    "args": "x ∈ t",
+                    "id": "17",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "x ∈ t ⊢ x ∈ t"
+                },
+                {
+                    "args": "subsetE, {'a: real, A: t, B: s, x: (x::real)}",
+                    "id": "18",
+                    "prevs": [
+                        "16",
+                        "17"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "t ⊆ s, x ∈ t ⊢ x ∈ s"
+                },
+                {
+                    "args": "negE",
+                    "id": "19",
+                    "prevs": [
+                        "15",
+                        "18"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "x ∈ diff (real_closed_interval a b) s, t ⊆ s, x ∈ t ⊢ false"
+                },
+                {
+                    "args": "x ∈ t",
+                    "id": "20",
+                    "prevs": [
+                        "19"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "x ∈ diff (real_closed_interval a b) s, t ⊆ s ⊢ x ∈ t ⟶ false"
+                },
+                {
+                    "args": "¬¬(x ∈ t)",
+                    "id": "21",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "¬¬(x ∈ t) ⊢ ¬¬(x ∈ t)"
+                },
+                {
+                    "args": "negE",
+                    "id": "22",
+                    "prevs": [
+                        "21",
+                        "9"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬¬(x ∈ t), ¬(x ∈ t) ⊢ false"
+                },
+                {
+                    "args": "¬(x ∈ t)",
+                    "id": "23",
+                    "prevs": [
+                        "22"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬¬(x ∈ t) ⊢ ¬(x ∈ t) ⟶ false"
+                },
+                {
+                    "args": "disjE, {A: x ∈ t, B: ¬(x ∈ t), C: false}",
+                    "id": "24",
+                    "prevs": [
+                        "11",
+                        "20",
+                        "23"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "x ∈ diff (real_closed_interval a b) s, t ⊆ s, ¬¬(x ∈ t) ⊢ false"
+                },
+                {
+                    "args": "falseE, {A: ¬(x ∈ t)}",
+                    "id": "25",
+                    "prevs": [
+                        "24"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "x ∈ diff (real_closed_interval a b) s, t ⊆ s, ¬¬(x ∈ t) ⊢ ¬(x ∈ t)"
+                },
+                {
+                    "args": "¬¬(x ∈ t)",
+                    "id": "26",
+                    "prevs": [
+                        "25"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "x ∈ diff (real_closed_interval a b) s, t ⊆ s ⊢ ¬¬(x ∈ t) ⟶ ¬(x ∈ t)"
+                },
+                {
+                    "args": "disjE, {A: ¬(x ∈ t), B: ¬¬(x ∈ t), C: ¬(x ∈ t)}",
+                    "id": "27",
+                    "prevs": [
+                        "8",
+                        "10",
+                        "26"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "x ∈ diff (real_closed_interval a b) s, t ⊆ s ⊢ ¬(x ∈ t)"
+                },
+                {
+                    "args": "if_not_P1, {'a: real, P: x ∈ t, a: (1::real), b: (0::real)}",
+                    "id": "28",
+                    "prevs": [
+                        "27"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "x ∈ diff (real_closed_interval a b) s, t ⊆ s ⊢ (if x ∈ t then (1::real) else 0) = 0"
+                },
+                {
+                    "args": "",
+                    "id": "29",
+                    "prevs": [
+                        "7",
+                        "28"
+                    ],
+                    "rule": "transitive",
+                    "th": "x ∈ diff (real_closed_interval a b) s, t ⊆ s ⊢ indicator t x = 0"
+                },
+                {
+                    "args": "x ∈ diff (real_closed_interval a b) s",
+                    "id": "30",
+                    "prevs": [
+                        "29"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "t ⊆ s ⊢ x ∈ diff (real_closed_interval a b) s ⟶ indicator t x = 0"
+                },
+                {
+                    "args": "(x::real)",
+                    "id": "31",
+                    "prevs": [
+                        "30"
+                    ],
+                    "rule": "forall_intr",
+                    "th": "t ⊆ s ⊢ ∀x. x ∈ diff (real_closed_interval a b) s ⟶ indicator t x = 0"
+                },
+                {
+                    "args": "has_real_integral_negligible, {f: indicator t, s: s, t: real_closed_interval a b}",
+                    "id": "32",
+                    "prevs": [
+                        "2",
+                        "31"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "real_negligible s, t ⊆ s ⊢ has_real_integral (indicator t) 0 (real_closed_interval a b)"
+                },
+                {
+                    "args": "(b::real)",
+                    "id": "33",
+                    "prevs": [
+                        "32"
+                    ],
+                    "rule": "forall_intr",
+                    "th": "real_negligible s, t ⊆ s ⊢ ∀b. has_real_integral (indicator t) 0 (real_closed_interval a b)"
+                },
+                {
+                    "args": "(a::real)",
+                    "id": "34",
+                    "prevs": [
+                        "33"
+                    ],
+                    "rule": "forall_intr",
+                    "th": "real_negligible s, t ⊆ s ⊢ ∀a. ∀b. has_real_integral (indicator t) 0 (real_closed_interval a b)"
+                },
+                {
+                    "args": "",
+                    "id": "35",
+                    "prevs": [
+                        "1",
+                        "34"
+                    ],
+                    "rule": "rewrite_fact_with_prev",
+                    "th": "real_negligible s, t ⊆ s ⊢ real_negligible t"
+                },
+                {
+                    "args": "t ⊆ s",
+                    "id": "36",
+                    "prevs": [
+                        "35"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "real_negligible s ⊢ t ⊆ s ⟶ real_negligible t"
+                },
+                {
+                    "args": "real_negligible s",
+                    "id": "37",
+                    "prevs": [
+                        "36"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ real_negligible s ⟶ t ⊆ s ⟶ real_negligible t"
+                }
+            ],
             "prop": "real_negligible s ⟶ t ⊆ s ⟶ real_negligible t",
+            "source": {
+                "function": "real_negligible_subset",
+                "line": 17,
+                "module": "scripts.library_pyproofs.realintegral"
+            },
             "ty": "thm",
             "vars": {
                 "s": "real set",
@@ -7181,7 +7518,1220 @@
                 "hint_forward"
             ],
             "name": "real_negligible_union",
+            "num_gaps": 0,
+            "proof": [
+                {
+                    "args": "real_negligible_def, {s: s ∪ t}",
+                    "id": "0",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ real_negligible (s ∪ t) ⟷ (∀a. ∀b. has_real_integral (indicator (s ∪ t)) 0 (real_closed_interval a b))"
+                },
+                {
+                    "args": "",
+                    "id": "1",
+                    "prevs": [
+                        "0"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ (∀a. ∀b. has_real_integral (indicator (s ∪ t)) 0 (real_closed_interval a b)) ⟷ real_negligible (s ∪ t)"
+                },
+                {
+                    "args": "classical, {A: has_real_integral (indicator (s ∪ t)) 0 (real_closed_interval a b)}",
+                    "id": "2",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ has_real_integral (indicator (s ∪ t)) 0 (real_closed_interval a b) ∨ ¬(has_real_integral (indicator (s ∪ t)) 0 (real_closed_interval a b))"
+                },
+                {
+                    "args": "has_real_integral (indicator (s ∪ t)) 0 (real_closed_interval a b)",
+                    "id": "3",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "has_real_integral (indicator (s ∪ t)) 0 (real_closed_interval a b) ⊢ has_real_integral (indicator (s ∪ t)) 0 (real_closed_interval a b)"
+                },
+                {
+                    "args": "has_real_integral (indicator (s ∪ t)) 0 (real_closed_interval a b)",
+                    "id": "4",
+                    "prevs": [
+                        "3"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ has_real_integral (indicator (s ∪ t)) 0 (real_closed_interval a b) ⟶ has_real_integral (indicator (s ∪ t)) 0 (real_closed_interval a b)"
+                },
+                {
+                    "args": "classical, {A: has_real_integral (indicator (s ∪ t)) (0 + 0) (real_closed_interval a b)}",
+                    "id": "5",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ has_real_integral (indicator (s ∪ t)) (0 + 0) (real_closed_interval a b) ∨ ¬(has_real_integral (indicator (s ∪ t)) (0 + 0) (real_closed_interval a b))"
+                },
+                {
+                    "args": "¬(has_real_integral (indicator (s ∪ t)) 0 (real_closed_interval a b))",
+                    "id": "6",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "¬(has_real_integral (indicator (s ∪ t)) 0 (real_closed_interval a b)) ⊢ ¬(has_real_integral (indicator (s ∪ t)) 0 (real_closed_interval a b))"
+                },
+                {
+                    "args": "real_add_rid, {x: (0::real)}",
+                    "id": "7",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ (0::real) + 0 = 0"
+                },
+                {
+                    "args": "has_real_integral (indicator (s ∪ t)) (0 + 0) (real_closed_interval a b)",
+                    "id": "8",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "has_real_integral (indicator (s ∪ t)) (0 + 0) (real_closed_interval a b) ⊢ has_real_integral (indicator (s ∪ t)) (0 + 0) (real_closed_interval a b)"
+                },
+                {
+                    "args": "",
+                    "id": "9",
+                    "prevs": [
+                        "7",
+                        "8"
+                    ],
+                    "rule": "rewrite_fact_with_prev",
+                    "th": "has_real_integral (indicator (s ∪ t)) (0 + 0) (real_closed_interval a b) ⊢ has_real_integral (indicator (s ∪ t)) 0 (real_closed_interval a b)"
+                },
+                {
+                    "args": "negE",
+                    "id": "10",
+                    "prevs": [
+                        "6",
+                        "9"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬(has_real_integral (indicator (s ∪ t)) 0 (real_closed_interval a b)), has_real_integral (indicator (s ∪ t)) (0 + 0) (real_closed_interval a b) ⊢ false"
+                },
+                {
+                    "args": "has_real_integral (indicator (s ∪ t)) (0 + 0) (real_closed_interval a b)",
+                    "id": "11",
+                    "prevs": [
+                        "10"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(has_real_integral (indicator (s ∪ t)) 0 (real_closed_interval a b)) ⊢ has_real_integral (indicator (s ∪ t)) (0 + 0) (real_closed_interval a b) ⟶ false"
+                },
+                {
+                    "args": "¬(has_real_integral (indicator (s ∪ t)) (0 + 0) (real_closed_interval a b))",
+                    "id": "12",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "¬(has_real_integral (indicator (s ∪ t)) (0 + 0) (real_closed_interval a b)) ⊢ ¬(has_real_integral (indicator (s ∪ t)) (0 + 0) (real_closed_interval a b))"
+                },
+                {
+                    "args": "indicator_def, {s: s ∪ t}",
+                    "id": "13",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ indicator (s ∪ t) = (λx. if x ∈ s ∪ t then 1 else 0)"
+                },
+                {
+                    "args": "(x::real)",
+                    "id": "14",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ (x::real) = x"
+                },
+                {
+                    "args": "",
+                    "id": "15",
+                    "prevs": [
+                        "13",
+                        "14"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ indicator (s ∪ t) x = (λx1. if x1 ∈ s ∪ t then 1 else 0) x"
+                },
+                {
+                    "args": "(λx1. if x1 ∈ s ∪ t then (1::real) else 0) x",
+                    "id": "16",
+                    "prevs": [],
+                    "rule": "beta_conv",
+                    "th": "⊢ (λx1. if x1 ∈ s ∪ t then (1::real) else 0) x = (if x ∈ s ∪ t then 1 else 0)"
+                },
+                {
+                    "args": "",
+                    "id": "17",
+                    "prevs": [
+                        "15",
+                        "16"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ indicator (s ∪ t) x = (if x ∈ s ∪ t then 1 else 0)"
+                },
+                {
+                    "args": "member_union_iff, {'a: real, A: s, B: t, x: (x::real)}",
+                    "id": "18",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ x ∈ s ∪ t ⟷ x ∈ s ∨ x ∈ t"
+                },
+                {
+                    "args": "",
+                    "id": "19",
+                    "prevs": [
+                        "18"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ x ∈ s ∨ x ∈ t ⟷ x ∈ s ∪ t"
+                },
+                {
+                    "args": "x ∈ s",
+                    "id": "20",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "x ∈ s ⊢ x ∈ s"
+                },
+                {
+                    "args": "disjI1, {A: x ∈ s, B: x ∈ t}",
+                    "id": "21",
+                    "prevs": [
+                        "20"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "x ∈ s ⊢ x ∈ s ∨ x ∈ t"
+                },
+                {
+                    "args": "",
+                    "id": "22",
+                    "prevs": [
+                        "19",
+                        "21"
+                    ],
+                    "rule": "rewrite_fact_with_prev",
+                    "th": "x ∈ s ⊢ x ∈ s ∪ t"
+                },
+                {
+                    "args": "if_P1, {'a: real, P: x ∈ s ∪ t, a: (1::real), b: (0::real)}",
+                    "id": "23",
+                    "prevs": [
+                        "22"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "x ∈ s ⊢ (if x ∈ s ∪ t then (1::real) else 0) = 1"
+                },
+                {
+                    "args": "",
+                    "id": "24",
+                    "prevs": [
+                        "17",
+                        "23"
+                    ],
+                    "rule": "transitive",
+                    "th": "x ∈ s ⊢ indicator (s ∪ t) x = 1"
+                },
+                {
+                    "args": "indicator_def, {s: s}",
+                    "id": "25",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ indicator s = (λx. if x ∈ s then 1 else 0)"
+                },
+                {
+                    "args": "",
+                    "id": "26",
+                    "prevs": [
+                        "25",
+                        "14"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ indicator s x = (λx1. if x1 ∈ s then 1 else 0) x"
+                },
+                {
+                    "args": "(λx1. if x1 ∈ s then (1::real) else 0) x",
+                    "id": "27",
+                    "prevs": [],
+                    "rule": "beta_conv",
+                    "th": "⊢ (λx1. if x1 ∈ s then (1::real) else 0) x = (if x ∈ s then 1 else 0)"
+                },
+                {
+                    "args": "",
+                    "id": "28",
+                    "prevs": [
+                        "26",
+                        "27"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ indicator s x = (if x ∈ s then 1 else 0)"
+                },
+                {
+                    "args": "if_P1, {'a: real, P: x ∈ s, a: (1::real), b: (0::real)}",
+                    "id": "29",
+                    "prevs": [
+                        "20"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "x ∈ s ⊢ (if x ∈ s then (1::real) else 0) = 1"
+                },
+                {
+                    "args": "",
+                    "id": "30",
+                    "prevs": [
+                        "28",
+                        "29"
+                    ],
+                    "rule": "transitive",
+                    "th": "x ∈ s ⊢ indicator s x = 1"
+                },
+                {
+                    "args": "indicator_def, {s: diff t s}",
+                    "id": "31",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ indicator (diff t s) = (λx. if x ∈ diff t s then 1 else 0)"
+                },
+                {
+                    "args": "",
+                    "id": "32",
+                    "prevs": [
+                        "31",
+                        "14"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ indicator (diff t s) x = (λx1. if x1 ∈ diff t s then 1 else 0) x"
+                },
+                {
+                    "args": "(λx1. if x1 ∈ diff t s then (1::real) else 0) x",
+                    "id": "33",
+                    "prevs": [],
+                    "rule": "beta_conv",
+                    "th": "⊢ (λx1. if x1 ∈ diff t s then (1::real) else 0) x = (if x ∈ diff t s then 1 else 0)"
+                },
+                {
+                    "args": "",
+                    "id": "34",
+                    "prevs": [
+                        "32",
+                        "33"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ indicator (diff t s) x = (if x ∈ diff t s then 1 else 0)"
+                },
+                {
+                    "args": "classical, {A: ¬(x ∈ diff t s)}",
+                    "id": "35",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ ¬(x ∈ diff t s) ∨ ¬¬(x ∈ diff t s)"
+                },
+                {
+                    "args": "¬(x ∈ diff t s)",
+                    "id": "36",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "¬(x ∈ diff t s) ⊢ ¬(x ∈ diff t s)"
+                },
+                {
+                    "args": "¬(x ∈ diff t s)",
+                    "id": "37",
+                    "prevs": [
+                        "36"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ ¬(x ∈ diff t s) ⟶ ¬(x ∈ diff t s)"
+                },
+                {
+                    "args": "classical, {A: x ∈ diff t s}",
+                    "id": "38",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ x ∈ diff t s ∨ ¬(x ∈ diff t s)"
+                },
+                {
+                    "args": "member_diff",
+                    "id": "39",
+                    "prevs": [],
+                    "rule": "theorem",
+                    "th": ""
+                },
+                {
+                    "args": "{a: real}",
+                    "id": "40",
+                    "prevs": [
+                        "39"
+                    ],
+                    "rule": "subst_type",
+                    "th": ""
+                },
+                {
+                    "args": "{'a: real, A: t, B: s, x: (x::real)}",
+                    "id": "41",
+                    "prevs": [
+                        "40"
+                    ],
+                    "rule": "substitution",
+                    "th": "⊢ x ∈ diff t s ⟷ x ∈ t ∧ ¬(x ∈ s)"
+                },
+                {
+                    "args": "x ∈ diff t s",
+                    "id": "42",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "x ∈ diff t s ⊢ x ∈ diff t s"
+                },
+                {
+                    "args": "",
+                    "id": "43",
+                    "prevs": [
+                        "41",
+                        "42"
+                    ],
+                    "rule": "equal_elim",
+                    "th": "x ∈ diff t s ⊢ x ∈ t ∧ ¬(x ∈ s)"
+                },
+                {
+                    "args": "conjD2",
+                    "id": "44",
+                    "prevs": [
+                        "43"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "x ∈ diff t s ⊢ ¬(x ∈ s)"
+                },
+                {
+                    "args": "negE",
+                    "id": "45",
+                    "prevs": [
+                        "44",
+                        "20"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "x ∈ diff t s, x ∈ s ⊢ false"
+                },
+                {
+                    "args": "x ∈ diff t s",
+                    "id": "46",
+                    "prevs": [
+                        "45"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "x ∈ s ⊢ x ∈ diff t s ⟶ false"
+                },
+                {
+                    "args": "¬¬(x ∈ diff t s)",
+                    "id": "47",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "¬¬(x ∈ diff t s) ⊢ ¬¬(x ∈ diff t s)"
+                },
+                {
+                    "args": "negE",
+                    "id": "48",
+                    "prevs": [
+                        "47",
+                        "36"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬¬(x ∈ diff t s), ¬(x ∈ diff t s) ⊢ false"
+                },
+                {
+                    "args": "¬(x ∈ diff t s)",
+                    "id": "49",
+                    "prevs": [
+                        "48"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬¬(x ∈ diff t s) ⊢ ¬(x ∈ diff t s) ⟶ false"
+                },
+                {
+                    "args": "disjE, {A: x ∈ diff t s, B: ¬(x ∈ diff t s), C: false}",
+                    "id": "50",
+                    "prevs": [
+                        "38",
+                        "46",
+                        "49"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "x ∈ s, ¬¬(x ∈ diff t s) ⊢ false"
+                },
+                {
+                    "args": "falseE, {A: ¬(x ∈ diff t s)}",
+                    "id": "51",
+                    "prevs": [
+                        "50"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "x ∈ s, ¬¬(x ∈ diff t s) ⊢ ¬(x ∈ diff t s)"
+                },
+                {
+                    "args": "¬¬(x ∈ diff t s)",
+                    "id": "52",
+                    "prevs": [
+                        "51"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "x ∈ s ⊢ ¬¬(x ∈ diff t s) ⟶ ¬(x ∈ diff t s)"
+                },
+                {
+                    "args": "disjE, {A: ¬(x ∈ diff t s), B: ¬¬(x ∈ diff t s), C: ¬(x ∈ diff t s)}",
+                    "id": "53",
+                    "prevs": [
+                        "35",
+                        "37",
+                        "52"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "x ∈ s ⊢ ¬(x ∈ diff t s)"
+                },
+                {
+                    "args": "if_not_P1, {'a: real, P: x ∈ diff t s, a: (1::real), b: (0::real)}",
+                    "id": "54",
+                    "prevs": [
+                        "53"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "x ∈ s ⊢ (if x ∈ diff t s then (1::real) else 0) = 0"
+                },
+                {
+                    "args": "",
+                    "id": "55",
+                    "prevs": [
+                        "34",
+                        "54"
+                    ],
+                    "rule": "transitive",
+                    "th": "x ∈ s ⊢ indicator (diff t s) x = 0"
+                },
+                {
+                    "args": "indicator s x + indicator (diff t s) x = indicator (s ∪ t) x",
+                    "id": "56",
+                    "prevs": [
+                        "24",
+                        "30",
+                        "55"
+                    ],
+                    "rule": "real_linarith",
+                    "th": "x ∈ s ⊢ indicator s x + indicator (diff t s) x = indicator (s ∪ t) x"
+                },
+                {
+                    "args": "x ∈ s",
+                    "id": "57",
+                    "prevs": [
+                        "56"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ x ∈ s ⟶ indicator s x + indicator (diff t s) x = indicator (s ∪ t) x"
+                },
+                {
+                    "args": "x ∈ t",
+                    "id": "58",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "x ∈ t ⊢ x ∈ t"
+                },
+                {
+                    "args": "disjI2, {A: x ∈ s, B: x ∈ t}",
+                    "id": "59",
+                    "prevs": [
+                        "58"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "x ∈ t ⊢ x ∈ s ∨ x ∈ t"
+                },
+                {
+                    "args": "",
+                    "id": "60",
+                    "prevs": [
+                        "19",
+                        "59"
+                    ],
+                    "rule": "rewrite_fact_with_prev",
+                    "th": "x ∈ t ⊢ x ∈ s ∪ t"
+                },
+                {
+                    "args": "if_P1, {'a: real, P: x ∈ s ∪ t, a: (1::real), b: (0::real)}",
+                    "id": "61",
+                    "prevs": [
+                        "60"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "x ∈ t ⊢ (if x ∈ s ∪ t then (1::real) else 0) = 1"
+                },
+                {
+                    "args": "",
+                    "id": "62",
+                    "prevs": [
+                        "17",
+                        "61"
+                    ],
+                    "rule": "transitive",
+                    "th": "x ∈ t ⊢ indicator (s ∪ t) x = 1"
+                },
+                {
+                    "args": "",
+                    "id": "63",
+                    "prevs": [
+                        "41"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ x ∈ t ∧ ¬(x ∈ s) ⟷ x ∈ diff t s"
+                },
+                {
+                    "args": "¬(x ∈ s)",
+                    "id": "64",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "¬(x ∈ s) ⊢ ¬(x ∈ s)"
+                },
+                {
+                    "args": "conjI",
+                    "id": "65",
+                    "prevs": [
+                        "58",
+                        "64"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "x ∈ t, ¬(x ∈ s) ⊢ x ∈ t ∧ ¬(x ∈ s)"
+                },
+                {
+                    "args": "",
+                    "id": "66",
+                    "prevs": [
+                        "63",
+                        "65"
+                    ],
+                    "rule": "rewrite_fact_with_prev",
+                    "th": "x ∈ t, ¬(x ∈ s) ⊢ x ∈ diff t s"
+                },
+                {
+                    "args": "if_P1, {'a: real, P: x ∈ diff t s, a: (1::real), b: (0::real)}",
+                    "id": "67",
+                    "prevs": [
+                        "66"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "x ∈ t, ¬(x ∈ s) ⊢ (if x ∈ diff t s then (1::real) else 0) = 1"
+                },
+                {
+                    "args": "",
+                    "id": "68",
+                    "prevs": [
+                        "34",
+                        "67"
+                    ],
+                    "rule": "transitive",
+                    "th": "x ∈ t, ¬(x ∈ s) ⊢ indicator (diff t s) x = 1"
+                },
+                {
+                    "args": "if_not_P1, {'a: real, P: x ∈ s, a: (1::real), b: (0::real)}",
+                    "id": "69",
+                    "prevs": [
+                        "64"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(x ∈ s) ⊢ (if x ∈ s then (1::real) else 0) = 0"
+                },
+                {
+                    "args": "",
+                    "id": "70",
+                    "prevs": [
+                        "28",
+                        "69"
+                    ],
+                    "rule": "transitive",
+                    "th": "¬(x ∈ s) ⊢ indicator s x = 0"
+                },
+                {
+                    "args": "indicator s x + indicator (diff t s) x = indicator (s ∪ t) x",
+                    "id": "71",
+                    "prevs": [
+                        "62",
+                        "68",
+                        "70"
+                    ],
+                    "rule": "real_linarith",
+                    "th": "x ∈ t, ¬(x ∈ s) ⊢ indicator s x + indicator (diff t s) x = indicator (s ∪ t) x"
+                },
+                {
+                    "args": "x ∈ t",
+                    "id": "72",
+                    "prevs": [
+                        "71"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(x ∈ s) ⊢ x ∈ t ⟶ indicator s x + indicator (diff t s) x = indicator (s ∪ t) x"
+                },
+                {
+                    "args": "classical, {A: ¬(x ∈ s ∪ t)}",
+                    "id": "73",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ ¬(x ∈ s ∪ t) ∨ ¬¬(x ∈ s ∪ t)"
+                },
+                {
+                    "args": "¬(x ∈ s ∪ t)",
+                    "id": "74",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "¬(x ∈ s ∪ t) ⊢ ¬(x ∈ s ∪ t)"
+                },
+                {
+                    "args": "¬(x ∈ s ∪ t)",
+                    "id": "75",
+                    "prevs": [
+                        "74"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ ¬(x ∈ s ∪ t) ⟶ ¬(x ∈ s ∪ t)"
+                },
+                {
+                    "args": "classical, {A: x ∈ s ∪ t}",
+                    "id": "76",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ x ∈ s ∪ t ∨ ¬(x ∈ s ∪ t)"
+                },
+                {
+                    "args": "x ∈ s ∪ t",
+                    "id": "77",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "x ∈ s ∪ t ⊢ x ∈ s ∪ t"
+                },
+                {
+                    "args": "",
+                    "id": "78",
+                    "prevs": [
+                        "18",
+                        "77"
+                    ],
+                    "rule": "equal_elim",
+                    "th": "x ∈ s ∪ t ⊢ x ∈ s ∨ x ∈ t"
+                },
+                {
+                    "args": "negE",
+                    "id": "79",
+                    "prevs": [
+                        "64",
+                        "20"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬(x ∈ s), x ∈ s ⊢ false"
+                },
+                {
+                    "args": "x ∈ s",
+                    "id": "80",
+                    "prevs": [
+                        "79"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(x ∈ s) ⊢ x ∈ s ⟶ false"
+                },
+                {
+                    "args": "¬(x ∈ t)",
+                    "id": "81",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "¬(x ∈ t) ⊢ ¬(x ∈ t)"
+                },
+                {
+                    "args": "negE",
+                    "id": "82",
+                    "prevs": [
+                        "81",
+                        "58"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬(x ∈ t), x ∈ t ⊢ false"
+                },
+                {
+                    "args": "x ∈ t",
+                    "id": "83",
+                    "prevs": [
+                        "82"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(x ∈ t) ⊢ x ∈ t ⟶ false"
+                },
+                {
+                    "args": "disjE, {A: x ∈ s, B: x ∈ t, C: false}",
+                    "id": "84",
+                    "prevs": [
+                        "78",
+                        "80",
+                        "83"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "x ∈ s ∪ t, ¬(x ∈ s), ¬(x ∈ t) ⊢ false"
+                },
+                {
+                    "args": "x ∈ s ∪ t",
+                    "id": "85",
+                    "prevs": [
+                        "84"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(x ∈ s), ¬(x ∈ t) ⊢ x ∈ s ∪ t ⟶ false"
+                },
+                {
+                    "args": "¬¬(x ∈ s ∪ t)",
+                    "id": "86",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "¬¬(x ∈ s ∪ t) ⊢ ¬¬(x ∈ s ∪ t)"
+                },
+                {
+                    "args": "negE",
+                    "id": "87",
+                    "prevs": [
+                        "86",
+                        "74"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬¬(x ∈ s ∪ t), ¬(x ∈ s ∪ t) ⊢ false"
+                },
+                {
+                    "args": "¬(x ∈ s ∪ t)",
+                    "id": "88",
+                    "prevs": [
+                        "87"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬¬(x ∈ s ∪ t) ⊢ ¬(x ∈ s ∪ t) ⟶ false"
+                },
+                {
+                    "args": "disjE, {A: x ∈ s ∪ t, B: ¬(x ∈ s ∪ t), C: false}",
+                    "id": "89",
+                    "prevs": [
+                        "76",
+                        "85",
+                        "88"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(x ∈ s), ¬(x ∈ t), ¬¬(x ∈ s ∪ t) ⊢ false"
+                },
+                {
+                    "args": "falseE, {A: ¬(x ∈ s ∪ t)}",
+                    "id": "90",
+                    "prevs": [
+                        "89"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(x ∈ s), ¬(x ∈ t), ¬¬(x ∈ s ∪ t) ⊢ ¬(x ∈ s ∪ t)"
+                },
+                {
+                    "args": "¬¬(x ∈ s ∪ t)",
+                    "id": "91",
+                    "prevs": [
+                        "90"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(x ∈ s), ¬(x ∈ t) ⊢ ¬¬(x ∈ s ∪ t) ⟶ ¬(x ∈ s ∪ t)"
+                },
+                {
+                    "args": "disjE, {A: ¬(x ∈ s ∪ t), B: ¬¬(x ∈ s ∪ t), C: ¬(x ∈ s ∪ t)}",
+                    "id": "92",
+                    "prevs": [
+                        "73",
+                        "75",
+                        "91"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(x ∈ s), ¬(x ∈ t) ⊢ ¬(x ∈ s ∪ t)"
+                },
+                {
+                    "args": "if_not_P1, {'a: real, P: x ∈ s ∪ t, a: (1::real), b: (0::real)}",
+                    "id": "93",
+                    "prevs": [
+                        "92"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(x ∈ s), ¬(x ∈ t) ⊢ (if x ∈ s ∪ t then (1::real) else 0) = 0"
+                },
+                {
+                    "args": "",
+                    "id": "94",
+                    "prevs": [
+                        "17",
+                        "93"
+                    ],
+                    "rule": "transitive",
+                    "th": "¬(x ∈ s), ¬(x ∈ t) ⊢ indicator (s ∪ t) x = 0"
+                },
+                {
+                    "args": "conjD1",
+                    "id": "95",
+                    "prevs": [
+                        "43"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "x ∈ diff t s ⊢ x ∈ t"
+                },
+                {
+                    "args": "negE",
+                    "id": "96",
+                    "prevs": [
+                        "81",
+                        "95"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬(x ∈ t), x ∈ diff t s ⊢ false"
+                },
+                {
+                    "args": "x ∈ diff t s",
+                    "id": "97",
+                    "prevs": [
+                        "96"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(x ∈ t) ⊢ x ∈ diff t s ⟶ false"
+                },
+                {
+                    "args": "disjE, {A: x ∈ diff t s, B: ¬(x ∈ diff t s), C: false}",
+                    "id": "98",
+                    "prevs": [
+                        "38",
+                        "97",
+                        "49"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(x ∈ t), ¬¬(x ∈ diff t s) ⊢ false"
+                },
+                {
+                    "args": "falseE, {A: ¬(x ∈ diff t s)}",
+                    "id": "99",
+                    "prevs": [
+                        "98"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(x ∈ t), ¬¬(x ∈ diff t s) ⊢ ¬(x ∈ diff t s)"
+                },
+                {
+                    "args": "¬¬(x ∈ diff t s)",
+                    "id": "100",
+                    "prevs": [
+                        "99"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(x ∈ t) ⊢ ¬¬(x ∈ diff t s) ⟶ ¬(x ∈ diff t s)"
+                },
+                {
+                    "args": "disjE, {A: ¬(x ∈ diff t s), B: ¬¬(x ∈ diff t s), C: ¬(x ∈ diff t s)}",
+                    "id": "101",
+                    "prevs": [
+                        "35",
+                        "37",
+                        "100"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(x ∈ t) ⊢ ¬(x ∈ diff t s)"
+                },
+                {
+                    "args": "if_not_P1, {'a: real, P: x ∈ diff t s, a: (1::real), b: (0::real)}",
+                    "id": "102",
+                    "prevs": [
+                        "101"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(x ∈ t) ⊢ (if x ∈ diff t s then (1::real) else 0) = 0"
+                },
+                {
+                    "args": "",
+                    "id": "103",
+                    "prevs": [
+                        "34",
+                        "102"
+                    ],
+                    "rule": "transitive",
+                    "th": "¬(x ∈ t) ⊢ indicator (diff t s) x = 0"
+                },
+                {
+                    "args": "indicator s x + indicator (diff t s) x = indicator (s ∪ t) x",
+                    "id": "104",
+                    "prevs": [
+                        "94",
+                        "70",
+                        "103"
+                    ],
+                    "rule": "real_linarith",
+                    "th": "¬(x ∈ s), ¬(x ∈ t) ⊢ indicator s x + indicator (diff t s) x = indicator (s ∪ t) x"
+                },
+                {
+                    "args": "¬(x ∈ t)",
+                    "id": "105",
+                    "prevs": [
+                        "104"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(x ∈ s) ⊢ ¬(x ∈ t) ⟶ indicator s x + indicator (diff t s) x = indicator (s ∪ t) x"
+                },
+                {
+                    "args": "classical_cases",
+                    "id": "106",
+                    "prevs": [
+                        "72",
+                        "105"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬(x ∈ s) ⊢ indicator s x + indicator (diff t s) x = indicator (s ∪ t) x"
+                },
+                {
+                    "args": "¬(x ∈ s)",
+                    "id": "107",
+                    "prevs": [
+                        "106"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ ¬(x ∈ s) ⟶ indicator s x + indicator (diff t s) x = indicator (s ∪ t) x"
+                },
+                {
+                    "args": "classical_cases",
+                    "id": "108",
+                    "prevs": [
+                        "57",
+                        "107"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "⊢ indicator s x + indicator (diff t s) x = indicator (s ∪ t) x"
+                },
+                {
+                    "args": "x ∈ real_closed_interval a b",
+                    "id": "109",
+                    "prevs": [
+                        "108"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ x ∈ real_closed_interval a b ⟶ indicator s x + indicator (diff t s) x = indicator (s ∪ t) x"
+                },
+                {
+                    "args": "(x::real)",
+                    "id": "110",
+                    "prevs": [
+                        "109"
+                    ],
+                    "rule": "forall_intr",
+                    "th": "⊢ ∀x. x ∈ real_closed_interval a b ⟶ indicator s x + indicator (diff t s) x = indicator (s ∪ t) x"
+                },
+                {
+                    "args": "real_negligible_def, {s: s}",
+                    "id": "111",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ real_negligible s ⟷ (∀a. ∀b. has_real_integral (indicator s) 0 (real_closed_interval a b))"
+                },
+                {
+                    "args": "real_negligible s",
+                    "id": "112",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "real_negligible s ⊢ real_negligible s"
+                },
+                {
+                    "args": "",
+                    "id": "113",
+                    "prevs": [
+                        "111",
+                        "112"
+                    ],
+                    "rule": "equal_elim",
+                    "th": "real_negligible s ⊢ ∀a. ∀b. has_real_integral (indicator s) 0 (real_closed_interval a b)"
+                },
+                {
+                    "args": "(a::real)",
+                    "id": "114",
+                    "prevs": [
+                        "113"
+                    ],
+                    "rule": "forall_elim",
+                    "th": "real_negligible s ⊢ ∀b. has_real_integral (indicator s) 0 (real_closed_interval a b)"
+                },
+                {
+                    "args": "(b::real)",
+                    "id": "115",
+                    "prevs": [
+                        "114"
+                    ],
+                    "rule": "forall_elim",
+                    "th": "real_negligible s ⊢ has_real_integral (indicator s) 0 (real_closed_interval a b)"
+                },
+                {
+                    "args": "real_negligible_def, {s: diff t s}",
+                    "id": "116",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ real_negligible (diff t s) ⟷ (∀a. ∀b. has_real_integral (indicator (diff t s)) 0 (real_closed_interval a b))"
+                },
+                {
+                    "args": "real_negligible t",
+                    "id": "117",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "real_negligible t ⊢ real_negligible t"
+                },
+                {
+                    "args": "real_negligible_diff, {s: t, t: s}",
+                    "id": "118",
+                    "prevs": [
+                        "117"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "real_negligible t ⊢ real_negligible (diff t s)"
+                },
+                {
+                    "args": "",
+                    "id": "119",
+                    "prevs": [
+                        "116",
+                        "118"
+                    ],
+                    "rule": "equal_elim",
+                    "th": "real_negligible t ⊢ ∀a. ∀b. has_real_integral (indicator (diff t s)) 0 (real_closed_interval a b)"
+                },
+                {
+                    "args": "(a::real)",
+                    "id": "120",
+                    "prevs": [
+                        "119"
+                    ],
+                    "rule": "forall_elim",
+                    "th": "real_negligible t ⊢ ∀b. has_real_integral (indicator (diff t s)) 0 (real_closed_interval a b)"
+                },
+                {
+                    "args": "(b::real)",
+                    "id": "121",
+                    "prevs": [
+                        "120"
+                    ],
+                    "rule": "forall_elim",
+                    "th": "real_negligible t ⊢ has_real_integral (indicator (diff t s)) 0 (real_closed_interval a b)"
+                },
+                {
+                    "args": "has_real_integral_add, {f: indicator s, g: indicator (diff t s), k: (0::real), l: (0::real), s: real_closed_interval a b}",
+                    "id": "122",
+                    "prevs": [
+                        "115",
+                        "121"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "real_negligible s, real_negligible t ⊢ has_real_integral (λx. indicator s x + indicator (diff t s) x) (0 + 0) (real_closed_interval a b)"
+                },
+                {
+                    "args": "has_real_integral_eq, {f: λx. indicator s x + indicator (diff t s) x, g: indicator (s ∪ t), k: (0::real) + 0, s: real_closed_interval a b}",
+                    "id": "123",
+                    "prevs": [
+                        "110",
+                        "122"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "real_negligible s, real_negligible t ⊢ has_real_integral (indicator (s ∪ t)) (0 + 0) (real_closed_interval a b)"
+                },
+                {
+                    "args": "negE",
+                    "id": "124",
+                    "prevs": [
+                        "12",
+                        "123"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬(has_real_integral (indicator (s ∪ t)) (0 + 0) (real_closed_interval a b)), real_negligible s, real_negligible t ⊢ false"
+                },
+                {
+                    "args": "¬(has_real_integral (indicator (s ∪ t)) (0 + 0) (real_closed_interval a b))",
+                    "id": "125",
+                    "prevs": [
+                        "124"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "real_negligible s, real_negligible t ⊢ ¬(has_real_integral (indicator (s ∪ t)) (0 + 0) (real_closed_interval a b)) ⟶ false"
+                },
+                {
+                    "args": "disjE, {A: has_real_integral (indicator (s ∪ t)) (0 + 0) (real_closed_interval a b), B: ¬(has_real_integral (indicator (s ∪ t)) (0 + 0) (real_closed_interval a b)), C: false}",
+                    "id": "126",
+                    "prevs": [
+                        "5",
+                        "11",
+                        "125"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(has_real_integral (indicator (s ∪ t)) 0 (real_closed_interval a b)), real_negligible s, real_negligible t ⊢ false"
+                },
+                {
+                    "args": "falseE, {A: has_real_integral (indicator (s ∪ t)) 0 (real_closed_interval a b)}",
+                    "id": "127",
+                    "prevs": [
+                        "126"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(has_real_integral (indicator (s ∪ t)) 0 (real_closed_interval a b)), real_negligible s, real_negligible t ⊢ has_real_integral (indicator (s ∪ t)) 0 (real_closed_interval a b)"
+                },
+                {
+                    "args": "¬(has_real_integral (indicator (s ∪ t)) 0 (real_closed_interval a b))",
+                    "id": "128",
+                    "prevs": [
+                        "127"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "real_negligible s, real_negligible t ⊢ ¬(has_real_integral (indicator (s ∪ t)) 0 (real_closed_interval a b)) ⟶ has_real_integral (indicator (s ∪ t)) 0 (real_closed_interval a b)"
+                },
+                {
+                    "args": "disjE, {A: has_real_integral (indicator (s ∪ t)) 0 (real_closed_interval a b), B: ¬(has_real_integral (indicator (s ∪ t)) 0 (real_closed_interval a b)), C: has_real_integral (indicator (s ∪ t)) 0 (real_closed_interval a b)}",
+                    "id": "129",
+                    "prevs": [
+                        "2",
+                        "4",
+                        "128"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "real_negligible s, real_negligible t ⊢ has_real_integral (indicator (s ∪ t)) 0 (real_closed_interval a b)"
+                },
+                {
+                    "args": "(b::real)",
+                    "id": "130",
+                    "prevs": [
+                        "129"
+                    ],
+                    "rule": "forall_intr",
+                    "th": "real_negligible s, real_negligible t ⊢ ∀b. has_real_integral (indicator (s ∪ t)) 0 (real_closed_interval a b)"
+                },
+                {
+                    "args": "(a::real)",
+                    "id": "131",
+                    "prevs": [
+                        "130"
+                    ],
+                    "rule": "forall_intr",
+                    "th": "real_negligible s, real_negligible t ⊢ ∀a. ∀b. has_real_integral (indicator (s ∪ t)) 0 (real_closed_interval a b)"
+                },
+                {
+                    "args": "",
+                    "id": "132",
+                    "prevs": [
+                        "1",
+                        "131"
+                    ],
+                    "rule": "rewrite_fact_with_prev",
+                    "th": "real_negligible s, real_negligible t ⊢ real_negligible (s ∪ t)"
+                },
+                {
+                    "args": "real_negligible t",
+                    "id": "133",
+                    "prevs": [
+                        "132"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "real_negligible s ⊢ real_negligible t ⟶ real_negligible (s ∪ t)"
+                },
+                {
+                    "args": "real_negligible s",
+                    "id": "134",
+                    "prevs": [
+                        "133"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ real_negligible s ⟶ real_negligible t ⟶ real_negligible (s ∪ t)"
+                }
+            ],
             "prop": "real_negligible s ⟶ real_negligible t ⟶ real_negligible (s ∪ t)",
+            "source": {
+                "function": "real_negligible_union",
+                "line": 36,
+                "module": "scripts.library_pyproofs.realintegral"
+            },
             "ty": "thm",
             "vars": {
                 "s": "real set",
@@ -7954,7 +9504,240 @@
                 "hint_rewrite"
             ],
             "name": "real_negligible",
+            "num_gaps": 0,
+            "proof": [
+                {
+                    "args": "real_negligible s",
+                    "id": "0",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "real_negligible s ⊢ real_negligible s"
+                },
+                {
+                    "args": "indicator_def, {s: s}",
+                    "id": "1",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ indicator s = (λx. if x ∈ s then 1 else 0)"
+                },
+                {
+                    "args": "(x::real)",
+                    "id": "2",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ (x::real) = x"
+                },
+                {
+                    "args": "",
+                    "id": "3",
+                    "prevs": [
+                        "1",
+                        "2"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ indicator s x = (λx1. if x1 ∈ s then 1 else 0) x"
+                },
+                {
+                    "args": "(λx1. if x1 ∈ s then (1::real) else 0) x",
+                    "id": "4",
+                    "prevs": [],
+                    "rule": "beta_conv",
+                    "th": "⊢ (λx1. if x1 ∈ s then (1::real) else 0) x = (if x ∈ s then 1 else 0)"
+                },
+                {
+                    "args": "",
+                    "id": "5",
+                    "prevs": [
+                        "3",
+                        "4"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ indicator s x = (if x ∈ s then 1 else 0)"
+                },
+                {
+                    "args": "member_diff, {'a: real, A: (t::real set), B: s, x: (x::real)}",
+                    "id": "6",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ x ∈ diff t s ⟷ x ∈ t ∧ ¬(x ∈ s)"
+                },
+                {
+                    "args": "x ∈ diff t s",
+                    "id": "7",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "x ∈ diff t s ⊢ x ∈ diff t s"
+                },
+                {
+                    "args": "",
+                    "id": "8",
+                    "prevs": [
+                        "6",
+                        "7"
+                    ],
+                    "rule": "equal_elim",
+                    "th": "x ∈ diff t s ⊢ x ∈ t ∧ ¬(x ∈ s)"
+                },
+                {
+                    "args": "conjD2, {A: (x::real) ∈ t, B: ¬(x ∈ s)}",
+                    "id": "9",
+                    "prevs": [
+                        "8"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "x ∈ diff t s ⊢ ¬(x ∈ s)"
+                },
+                {
+                    "args": "if_not_P1, {'a: real, P: x ∈ s, a: (1::real), b: (0::real)}",
+                    "id": "10",
+                    "prevs": [
+                        "9"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "x ∈ diff t s ⊢ (if x ∈ s then (1::real) else 0) = 0"
+                },
+                {
+                    "args": "",
+                    "id": "11",
+                    "prevs": [
+                        "5",
+                        "10"
+                    ],
+                    "rule": "transitive",
+                    "th": "x ∈ diff t s ⊢ indicator s x = 0"
+                },
+                {
+                    "args": "x ∈ diff t s",
+                    "id": "12",
+                    "prevs": [
+                        "11"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ x ∈ diff t s ⟶ indicator s x = 0"
+                },
+                {
+                    "args": "(x::real)",
+                    "id": "13",
+                    "prevs": [
+                        "12"
+                    ],
+                    "rule": "forall_intr",
+                    "th": "⊢ ∀x. x ∈ diff t s ⟶ indicator s x = 0"
+                },
+                {
+                    "args": "has_real_integral_negligible, {f: indicator s, s: s, t: (t::real set)}",
+                    "id": "14",
+                    "prevs": [
+                        "0",
+                        "13"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "real_negligible s ⊢ has_real_integral (indicator s) 0 t"
+                },
+                {
+                    "args": "(t::real set)",
+                    "id": "15",
+                    "prevs": [
+                        "14"
+                    ],
+                    "rule": "forall_intr",
+                    "th": "real_negligible s ⊢ ∀t. has_real_integral (indicator s) 0 t"
+                },
+                {
+                    "args": "real_negligible s",
+                    "id": "16",
+                    "prevs": [
+                        "15"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ real_negligible s ⟶ (∀t. has_real_integral (indicator s) 0 t)"
+                },
+                {
+                    "args": "real_negligible_def, {s: s}",
+                    "id": "17",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ real_negligible s ⟷ (∀a. ∀b. has_real_integral (indicator s) 0 (real_closed_interval a b))"
+                },
+                {
+                    "args": "",
+                    "id": "18",
+                    "prevs": [
+                        "17"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ (∀a. ∀b. has_real_integral (indicator s) 0 (real_closed_interval a b)) ⟷ real_negligible s"
+                },
+                {
+                    "args": "∀t. has_real_integral (indicator s) 0 t",
+                    "id": "19",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "∀t. has_real_integral (indicator s) 0 t ⊢ ∀t. has_real_integral (indicator s) 0 t"
+                },
+                {
+                    "args": "real_closed_interval a b",
+                    "id": "20",
+                    "prevs": [
+                        "19"
+                    ],
+                    "rule": "forall_elim",
+                    "th": "∀t. has_real_integral (indicator s) 0 t ⊢ has_real_integral (indicator s) 0 (real_closed_interval a b)"
+                },
+                {
+                    "args": "(b::real)",
+                    "id": "21",
+                    "prevs": [
+                        "20"
+                    ],
+                    "rule": "forall_intr",
+                    "th": "∀t. has_real_integral (indicator s) 0 t ⊢ ∀b. has_real_integral (indicator s) 0 (real_closed_interval a b)"
+                },
+                {
+                    "args": "(a::real)",
+                    "id": "22",
+                    "prevs": [
+                        "21"
+                    ],
+                    "rule": "forall_intr",
+                    "th": "∀t. has_real_integral (indicator s) 0 t ⊢ ∀a. ∀b. has_real_integral (indicator s) 0 (real_closed_interval a b)"
+                },
+                {
+                    "args": "",
+                    "id": "23",
+                    "prevs": [
+                        "18",
+                        "22"
+                    ],
+                    "rule": "rewrite_fact_with_prev",
+                    "th": "∀t. has_real_integral (indicator s) 0 t ⊢ real_negligible s"
+                },
+                {
+                    "args": "∀t. has_real_integral (indicator s) 0 t",
+                    "id": "24",
+                    "prevs": [
+                        "23"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ (∀t. has_real_integral (indicator s) 0 t) ⟶ real_negligible s"
+                },
+                {
+                    "args": "iffI, {A: real_negligible s, B: ∀t. has_real_integral (indicator s) 0 t}",
+                    "id": "25",
+                    "prevs": [
+                        "16",
+                        "24"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ real_negligible s ⟷ (∀t. has_real_integral (indicator s) 0 t)"
+                }
+            ],
             "prop": "real_negligible s ⟷ (∀t. has_real_integral (indicator s) 0 t)",
+            "source": {
+                "function": "real_negligible",
+                "line": 84,
+                "module": "scripts.library_pyproofs.realintegral"
+            },
             "ty": "thm",
             "vars": {
                 "s": "real set"
@@ -7965,7 +9748,109 @@
                 "hint_backward"
             ],
             "name": "real_negligible_finite",
+            "num_gaps": 0,
+            "proof": [
+                {
+                    "args": "real_negligible_empty, {}",
+                    "id": "0",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ real_negligible ∅"
+                },
+                {
+                    "args": "real_negligible_insert, {a: (x::real), s: (s1::real set)}",
+                    "id": "1",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ real_negligible (insert x s1) ⟷ real_negligible s1"
+                },
+                {
+                    "args": "",
+                    "id": "2",
+                    "prevs": [
+                        "1"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ real_negligible s1 ⟷ real_negligible (insert x s1)"
+                },
+                {
+                    "args": "real_negligible s1",
+                    "id": "3",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "real_negligible s1 ⊢ real_negligible s1"
+                },
+                {
+                    "args": "",
+                    "id": "4",
+                    "prevs": [
+                        "2",
+                        "3"
+                    ],
+                    "rule": "rewrite_fact_with_prev",
+                    "th": "real_negligible s1 ⊢ real_negligible (insert x s1)"
+                },
+                {
+                    "args": "real_negligible s1",
+                    "id": "5",
+                    "prevs": [
+                        "4"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ real_negligible s1 ⟶ real_negligible (insert x s1)"
+                },
+                {
+                    "args": "(s1::real set)",
+                    "id": "6",
+                    "prevs": [
+                        "5"
+                    ],
+                    "rule": "forall_intr",
+                    "th": "⊢ ∀s1. real_negligible s1 ⟶ real_negligible (insert x s1)"
+                },
+                {
+                    "args": "(x::real)",
+                    "id": "7",
+                    "prevs": [
+                        "6"
+                    ],
+                    "rule": "forall_intr",
+                    "th": "⊢ ∀x. ∀s1. real_negligible s1 ⟶ real_negligible (insert x s1)"
+                },
+                {
+                    "args": "finite s",
+                    "id": "8",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "finite s ⊢ finite s"
+                },
+                {
+                    "args": "finite_induct, {'a: real, a: s, finite1: real_negligible}",
+                    "id": "9",
+                    "prevs": [
+                        "0",
+                        "7",
+                        "8"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "finite s ⊢ real_negligible s"
+                },
+                {
+                    "args": "finite s",
+                    "id": "10",
+                    "prevs": [
+                        "9"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ finite s ⟶ real_negligible s"
+                }
+            ],
             "prop": "finite s ⟶ real_negligible s",
+            "source": {
+                "function": "real_negligible_finite",
+                "line": 102,
+                "module": "scripts.library_pyproofs.realintegral"
+            },
             "ty": "thm",
             "vars": {
                 "s": "real set"
