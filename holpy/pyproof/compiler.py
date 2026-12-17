@@ -86,6 +86,7 @@ class _Compiler(_Terms, _Discharge, _Rewriting, _Matching, _Bindings):
         self.uses: list[str] = []  # facts/lemmas the premise search used
         self.auto_steps: list[tuple[int, str]] = []  # (line, solver) of each by(auto) step
         self.oracle_steps: list[tuple[int, str]] = []  # (line, oracle) of each oracle step
+        self.resolver_steps: list[tuple[int, str, ProofTerm]] = []  # (line, by(head), proof)
         self.block_names: dict[str, ProofTerm] = {}  # names a block introduced
         self.ih_ctx: dict[str, Any] | None = None  # inside an inductive match case
         self.match_index = -1  # position of the statement being run in its block
@@ -1055,6 +1056,8 @@ class _Compiler(_Terms, _Discharge, _Rewriting, _Matching, _Bindings):
             if res.oracle:
                 self.oracles.add(head)
                 self.oracle_steps.append((st.lineno, head))
+            else:
+                self.resolver_steps.append((st.lineno, head, pt))
             return pt
         if isinstance(lemma_args[0], ast.Call):  # an instance: L.x(u, v)
             lemma, base = self.reason_pt(st, lemma_args[0], where)

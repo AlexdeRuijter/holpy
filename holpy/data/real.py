@@ -1334,3 +1334,45 @@ class relax_strict_simplex_macro(Macro):
                 pt_final = pt_final.implies_intr(pt_subst.prop).forall_intr(rhs.arg).\
                     forall_elim(-lhs).on_prop(top_conv(rewr_conv("real_neg_neg"))).implies_elim(ProofTerm.reflexive(lhs))
         return pt_final
+
+
+#: Library theorems the real arithmetic macros of this module cite.
+#: Declared for the report of what automation cites (holpy.pyproof.basis); a
+#: theorem cited outside it is listed there, never refused. Pinned to the theory
+#: that stores each name.
+REAL_MACRO_BASIS = {
+    "logic": (
+        "eq_false", "eq_true",
+    ),
+    "logic_base": (
+        "conjD1", "conjD2", "conjI", "exI",
+    ),
+    "nat": (
+        "nat_of_nat_def",
+    ),
+    "real": (
+        "both_geq_min", "both_leq_max", "max_less_0", "max_min", "min_greater_0",
+        "min_pos", "real_add_assoc", "real_add_comm", "real_add_ldistrib",
+        "real_add_lid", "real_add_rdistrib", "real_add_rid", "real_divide_def",
+        "real_divides_larger_1", "real_eq_neg2", "real_ge_to_le", "real_geq_leq",
+        "real_geq_sub", "real_geq_trans", "real_greater_min", "real_gt_le",
+        "real_gt_sub", "real_le_gt", "real_le_sub", "real_le_trans", "real_leq_geq",
+        "real_leq_sub", "real_less_max", "real_lt_div", "real_mul_lid",
+        "real_mul_lzero", "real_mul_rid", "real_mul_rzero", "real_mult_assoc",
+        "real_mult_comm", "real_nat_power_def_1", "real_nat_power_def_2", "real_neg_0",
+        "real_neg_div_pos", "real_neg_divides_larger_1", "real_neg_lt", "real_neg_neg",
+        "real_not_geq", "real_not_gt", "real_not_leq", "real_of_nat_add",
+        "real_of_nat_id", "real_of_nat_mul", "real_poly_neg1", "real_poly_neg2",
+        "real_pow_1", "real_pow_2", "real_pow_3", "real_pow_add", "real_pow_mul",
+        "real_pow_one", "real_pow_pow", "real_sub_0", "real_sub_both_sides_geq",
+        "real_sub_both_sides_gt", "real_sub_both_sides_le", "real_sub_both_sides_leq",
+    ),
+}
+
+real_eval_macro.basis = REAL_MACRO_BASIS
+real_norm_macro.basis = REAL_MACRO_BASIS
+RealEqMacro.basis = REAL_MACRO_BASIS
+RealCompareMacro.basis = REAL_MACRO_BASIS
+real_const_ineq_macro.basis = REAL_MACRO_BASIS
+RealCompEq.basis = REAL_MACRO_BASIS
+relax_strict_simplex_macro.basis = REAL_MACRO_BASIS

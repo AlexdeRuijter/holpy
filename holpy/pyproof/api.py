@@ -140,7 +140,20 @@ def compile_ast(fn: ast.FunctionDef, *, filename: str, keep_going: bool = False,
                            [c.vars[a.arg] for a in fn.args.args], cites, rests,
                            auto_steps=list(c.auto_steps), oracle_steps=list(c.oracle_steps),
                            hyps={n: givens[k] for n, k in c.given_names.items()},
-                           warnings=list(c.warnings))
+                           warnings=list(c.warnings), automation=_automation(fn, c))
+
+
+def _automation(fn: ast.FunctionDef, c: _Compiler) -> list[Any]:
+    """What each resolver step cites that the proof does not name (see
+    :mod:`holpy.pyproof.basis`)."""
+    from holpy.pyproof.basis import step_cites, _WORD
+    named = set(_WORD.findall(ast.unparse(fn)))
+    out = []
+    for line, head, pt in c.resolver_steps:
+        got = step_cites(line, head, pt, named)
+        if got is not None:
+            out.append(got)
+    return out
 
 
 @_user_facing

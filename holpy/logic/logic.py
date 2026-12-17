@@ -972,3 +972,25 @@ theory.global_macros.update({
     "forall_elim_gen": forall_elim_gen_macro(),
     "trivial": trivial_macro(),
 })
+
+
+#: Library theorems the logic macros of this module cite of their own accord (rewrite and apply_theorem macros cite the theorem their arguments name).
+#: Declared for the report of what automation cites (holpy.pyproof.basis); a
+#: theorem cited outside it is listed there, never refused. Pinned to the theory
+#: that stores each name.
+LOGIC_MACRO_BASIS = {
+    "logic": (
+        "conj_assoc", "disjI1_syllogism", "disjI2_syllogism", "not_false", "not_true",
+    ),
+    "logic_base": (
+        "conjD1", "conjD2", "conjI", "disjE2", "exE", "falseE", "negE", "resolution",
+        "resolution_left", "resolution_right", "trivial", "trueI",
+    ),
+}
+
+intros_macro.basis = LOGIC_MACRO_BASIS
+trivial_macro.basis = LOGIC_MACRO_BASIS
+resolve_theorem_macro.basis = LOGIC_MACRO_BASIS
+imp_conj_macro.basis = LOGIC_MACRO_BASIS
+imp_disj_macro.basis = LOGIC_MACRO_BASIS
+resolution_macro.basis = LOGIC_MACRO_BASIS
