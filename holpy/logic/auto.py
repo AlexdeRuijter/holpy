@@ -139,6 +139,12 @@ def solve(goal, pts=None):
         pt = solve(goal, pts)
         return eq_pt.symmetric().equal_elim(pt)
 
+    # Normalisation often brings both sides of an equation to the same term
+    # (``x ^ 2 = x * x`` becomes ``x ^ 2 = x ^ 2``). No procedure is registered
+    # for equality itself, so close it here by reflexivity.
+    if goal.is_equals() and goal.lhs == goal.rhs:
+        return eq_pt.symmetric().equal_elim(refl(goal.lhs))
+
     res_pt = None
 
     if not pts and goal in solve_record:

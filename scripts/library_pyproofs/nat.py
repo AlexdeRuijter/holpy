@@ -9,7 +9,7 @@ from holpy.pyproof import L, by, choose, given, show, theorem
 
 
 @theorem(theory="nat")
-def less_lesseqI_pp(m: nat, n: nat):
+def less_lesseqI(m: nat, n: nat):
     given(hle=m <= n, hne=~(m == n))
     show(m < n)
     assert any(n == m + p for p in nat), by(L.less_eq_exist, hle, name="ex")

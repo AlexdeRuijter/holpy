@@ -45,7 +45,23 @@ Supported syntax
                                 link: lemmas/equation facts rewriting in turn, ``(L.x, L.y)``;
                                 order link: ``by``-style arguments (lemma, cited facts,
                                 ``auto``). Joined by ``register_transitivity`` lemmas
-``if P:`` block                 hypothetical: adds the fact ``P ⟶ (last claim)``
+``k: P = reason``               the step ``assert P, by(reason, name="k")`` written as a
+                                binding: name, statement, reason. ``reason`` is ``by(...)``
+                                or what stands inside it (``L.lemma``, ``auto``, a fact, a
+                                tuple); ``k: P`` alone is ``assert P``; ``_`` names nothing
+``k: P = L.lemma(u, h)``        a lemma applied to arguments: values fill its variables,
+                                facts (a named fact, a self-call, a nested ``L.x(...)``, a
+                                proposition that is a fact in scope when every argument is
+                                a fact) are its premises; the rest is searched in scope
+``k = L.lemma(h1, h2)``         the statement left out: it is what the lemma concludes from
+                                these facts (an iff lemma is used in the direction that
+                                fits); an error asks for the statement if they do not fix it
+``return reason``               the statement being shown, by ``reason``: at the end of the
+                                theorem, of a ``match`` case, or of both branches of a final
+                                ``if/else``; ``return k`` for a fact ``k`` that states it
+``if P:`` block                 hypothetical: adds the fact ``P ⟶ (last claim)``; a name
+                                bound by the block's last step names that fact afterwards
+                                (after ``if/else``: the name both branches end with)
 ``if A: .. else: ..``         excluded middle on ``A``; both branches end with the same
                                 claim, which becomes a fact
 ``if A: .. elif B: ..``         needs the fact ``A | B`` in scope (``disjE``); same rule
@@ -58,12 +74,20 @@ Supported syntax
                                 inside and gives ``∀x. x < n ⟶ (last claim)``
 ``assert P, by(auto)``          the non-oracle solvers in turn: ``simp``, propositional
                                 ``auto.solve`` with the facts in scope, ``ring``,
-                                ``linarith``, beta, structure instances; the step that
+                                ``linarith``, beta, ``taut`` (complete propositional
+                                reasoning over the facts: iff, negation, case splits,
+                                ground equations), structure instances; the step that
                                 closed the claim is recorded as auto-generated
+``by(auto, L.a, L.b)``          ``by(auto)`` with instances of the lemmas as extra facts,
+                                found by matching their atoms against the claim and facts
 ``assert P, by(linarith, h)``   linear arithmetic on ``nat`` and ``real`` from the cited
                                 facts (``real_linarith``/``nat_linarith``, no oracle), with
                                 case splits for ``max``, ``min``, ``abs`` and nat subtraction
-``assert a == b, by(ring)``     commutative (semi)ring identities
+``assert P, by(nlinarith, h)``  real comparisons with products: ``linarith`` after adding the
+                                products of pairs of facts and the negated claim, and the
+                                squares written in them (no oracle); ``by(auto)`` tries it last
+``assert a == b, by(ring)``     commutative (semi)ring identities; ``power(x, k)`` with a
+                                numeral ``k <= 32`` counts as ``x * ... * x``
 ``match m:`` / ``case Suc(k):`` induction on a datatype: one ``case`` per constructor, the
                                 induction hypothesis is a call of the theorem itself
                                 (``ih = thm(k)``); ``decreasing(measure)`` gives strong
@@ -160,7 +184,7 @@ from holpy.pyproof.mp_arith_resolver import _resolve_mp_arith  # noqa: F401  (re
 from holpy.pyproof.structures import Structure, hol_type
 from holpy.pyproof.tyvars import equal_up_to_tyvars, rename_tyvars
 from holpy.pyproof.syntax import (L, auto, Fn, Pred, by, choose, given, implies, inv,
-                                        decreasing, eventually, induct, limit, lemmas, linarith, mp_arith, ring, show, simp, sorry)
+                                        decreasing, eventually, induct, limit, lemmas, linarith, mp_arith, nlinarith, ring, show, simp, sorry)
 from holpy.pyproof.syntax import axiom
 
 # type names usable as type arguments at class level: ``class NatLe(TotalOrder[nat])``
@@ -169,7 +193,7 @@ real = hol_type("real")
 
 __all__ = [
     "DOMAINS", "RESOLVERS", "SIDE_LEMMAS", "SORTS", "TRANS", "CompiledTheorem", "Domain", "Fn", "Gap", "L",
-    "LazyTheorem", "Pred", "PyProofError", "Resolver", "Sort", "SortInst", "auto", "decreasing", "induct", "linarith", "mp_arith", "ring", "simp", "by",
+    "LazyTheorem", "Pred", "PyProofError", "Resolver", "Sort", "SortInst", "auto", "decreasing", "induct", "linarith", "mp_arith", "nlinarith", "ring", "simp", "by",
     "choose", "eventually", "limit", "register_eventually", "register_limit", "register_sup", "register_inf", "closure", "sort_function", "register_aggregate", "register_unary", "register_unit", "compile_function", "compile_source", "equal_up_to_tyvars", "given", "implies", "inv",
     "lemmas", "register_domain", "register_resolver", "register_side_condition", "register_transitivity",
     "rename_tyvars", "report", "definition", "LazyDefinition", "compile_module",

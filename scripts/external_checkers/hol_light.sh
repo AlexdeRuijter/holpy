@@ -16,9 +16,9 @@ git -C "$hol_dir" checkout --quiet "$pin"
 cd "$repo"
 export HOLLIGHT_DIR="$hol_dir"
 python3 -m holpy.certificates.build          # non-zero if any statement is not proved or differs
-# Compare with the committed files. Only run_output.txt (a log with timings) is left out.
+# Compare with the committed files. Only the run_output*.txt logs (with timings) are left out.
 # The OCaml version is part of the comparison: the certificates were made with the OCaml that
 # the pinned runner image installs (Ubuntu 24.04: 4.14.1), so another version fails here
 # instead of being silently accepted. Moving it is a change of its own that re-runs every certificate.
-git diff --exit-code -- certificates holpy/library/meta ':!certificates/hol_light/run_output.txt' \
+git diff --exit-code -- certificates holpy/library/meta ':!certificates/hol_light/run_output.txt' ':!certificates/hol_light/run_output_analysis.txt' \
   || { echo "certificate files differ from a fresh run (or OCaml is not the pinned version): commit the regenerated files" >&2; exit 1; }

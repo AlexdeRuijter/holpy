@@ -10,6 +10,11 @@ from holpy.logic import basic, context
 basic.load_theory('int')
 
 class IntegerTest(unittest.TestCase):
+    def setUp(self):
+        # Reload per test: the theory is process-wide and other test
+        # modules load theirs after this one is imported.
+        basic.load_theory('int')
+
     def testDestPlus(self):
         x = term.Var('x', IntType)
         y = term.Var('y', IntType)

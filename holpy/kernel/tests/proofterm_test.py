@@ -23,6 +23,11 @@ z = Var("z", Ta)
 f = Var("f", TFun(Ta,Ta,Ta))
 
 class ProofTermTest(unittest.TestCase):
+    def setUp(self):
+        # Reload per test: the theory is process-wide and other test
+        # modules load theirs after this one is imported.
+        basic.load_theory('logic_base')
+
     def testExport(self):
         """Basic case."""
         pt1 = ProofTerm.assume(Eq(x,y))

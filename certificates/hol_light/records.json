@@ -1,4 +1,165 @@
 {
+ "floor.integer_add_conj": {
+  "context": "analysis",
+  "name": "INTEGER_ADD",
+  "obligations": [
+   "floor.integer_def",
+   "logic_base.conjD1",
+   "logic_base.conjD2",
+   "logic_base.conjI"
+  ],
+  "result": "proved",
+  "script_sha256": "ee51815a75f15b5484f0f9eebe5af8e747dee9dbf1eecf7cf7b19606b1a73d46",
+  "source": "hol_light",
+  "statement_sha256": "f18c0bd3d3486f7ab1d7dcab7705774b0e6aa1602f035b2e9fc195939de6abfb",
+  "target_sha256": "2654cb3b3ab06226134808d2351b2cb76fa755a47f90ccb00efd7b6c4dfbe95e"
+ },
+ "floor.integer_def": {
+  "context": "analysis",
+  "name": "integer",
+  "obligations": [
+   "floor.integer_def",
+   "logic_base.exE",
+   "logic_base.exI",
+   "real.real_abs_def"
+  ],
+  "result": "proved",
+  "script_sha256": "7040d0ad24786fb4879be7e3d5d137496ac2a9b63a8f31ad1a237683ba1919ef",
+  "source": "hol_light",
+  "statement_sha256": "4dfc909146c35fb4ff6640e7ba8f8daa923ec8ea4bffea08662410cf3845b167",
+  "target_sha256": "77328824b1e1253ccf933e10861199f7659276a0ed60b64ceba8ad1db3766a16"
+ },
+ "floor.integer_sub_conj": {
+  "context": "analysis",
+  "name": "INTEGER_SUB",
+  "obligations": [
+   "floor.integer_def",
+   "logic_base.conjD1",
+   "logic_base.conjD2",
+   "logic_base.conjI",
+   "real.real_minus_def"
+  ],
+  "result": "proved",
+  "script_sha256": "308edf741ddc12390a58348ba116ba9ec5c54e56bb134c8b90e6ff8710e105fb",
+  "source": "hol_light",
+  "statement_sha256": "d1732a7b0f187f9ba9bd1a6e2e0bb6813e7457ce2a9d463ea6505d309344e78d",
+  "target_sha256": "94032e815067f3291d23b8091b8198f869cc6213e4afcf3deabe0ce16a64e18d"
+ },
+ "floor.real_abs_integer_lemma_conj": {
+  "context": "analysis",
+  "name": "REAL_ABS_INTEGER_LEMMA",
+  "obligations": [
+   "floor.integer_def",
+   "logic_base.conjD1",
+   "logic_base.conjD2",
+   "logic_base.conjI",
+   "logic_base.negE",
+   "logic_base.negI",
+   "real.real_abs_def"
+  ],
+  "result": "proved",
+  "script_sha256": "a361dc343fca68c5c8db31f8b330bb2d101328e8382b0d93ad25ae364eb54304",
+  "source": "hol_light",
+  "statement_sha256": "eade6a87b0ab11bace8f8329514887e79b79a14fb6d1ff7251d1c8aa66405797",
+  "target_sha256": "2b1c9debfb5a5cbbdf3b16810cdee545b28894d891c57c44acba3c2370ae2536"
+ },
+ "function.comp_fun_def": {
+  "name": "o_DEF",
+  "obligations": [
+   "function.comp_fun_def"
+  ],
+  "result": "proved",
+  "script_sha256": "610fcfe1764e589ce6fd3884c7fc269a01e5d5dee83cba2252bac4224864520e",
+  "source": "hol_light",
+  "statement_sha256": "64f1c2827862866e880064c2f937601b331e56820d59cf40cb08205cb8bdd840",
+  "target_sha256": "d8e841f02f6d8b6263af18eea98710daf9db6ac37365c99051ffd61aa0e1d9bd"
+ },
+ "integral.indicator_def": {
+  "context": "analysis",
+  "from": [],
+  "obligations": [
+   "integral.indicator_def",
+   "logic_base.if_P",
+   "logic_base.if_not_P"
+  ],
+  "result": "proved",
+  "script_sha256": "9cda37f37a8440b31c65df4ebfe310e6e762d65df96d8d9ea4a3db01e0c20b13",
+  "source": "hol_light",
+  "statement_sha256": "a1ae650c4063c2a55fb7815df125d62903b1b166d940f72e0c5d43ca3a0e4757",
+  "target_sha256": "35c4c6bb039d6482be3842b205cc8e687087e48641ebf29c3c3d769923bf584e"
+ },
+ "iterate.iterate_def": {
+  "name": "iterate",
+  "obligations": [
+   "iterate.iterate_def",
+   "iterate.neutral_def",
+   "iterate.support_def",
+   "logic_base.if_P",
+   "logic_base.if_not_P",
+   "set.finite_cases",
+   "set.finite_empty",
+   "set.finite_insert",
+   "set.finite_rule_induct",
+   "set.itset_def"
+  ],
+  "result": "proved",
+  "script_sha256": "4bf7e5c45841a8b03e700846de3e5eab252b42b532d41b33eaf9453dfa7fe35b",
+  "source": "hol_light",
+  "statement_sha256": "38b97d23f33c0fe96c913ce5684f7e187fc2d3fd29665d71df6e5857144dbabc",
+  "target_sha256": "750a414840bed99dbccdb04570a139a6d55922b00414a4ebffd42c3f14cefe90"
+ },
+ "iterate.nat_interval_def": {
+  "name": "numseg",
+  "obligations": [
+   "iterate.nat_interval_def",
+   "logic_base.conjD1",
+   "logic_base.conjD2",
+   "logic_base.conjI",
+   "nat.nat_less_eq_def_1",
+   "nat.nat_less_eq_def_2",
+   "set.member_collect",
+   "set.member_ext"
+  ],
+  "result": "proved",
+  "script_sha256": "51b88a12814c80fb11d810c49b7c73fe95f11594ac7979b4cc1a0354a3c56f7f",
+  "source": "hol_light",
+  "statement_sha256": "016820f88b63e2efb0e3f08fcd875d99c991070c0a15806b41b1b4b492a16c54",
+  "target_sha256": "f108467fa47624da2853db19f469149f4d311f58cd18645b2e93ab78338817b6"
+ },
+ "iterate.neutral_def": {
+  "name": "neutral",
+  "obligations": [
+   "iterate.neutral_def",
+   "logic_base.The_def",
+   "logic_base.conjD1",
+   "logic_base.conjD2",
+   "logic_base.conjI"
+  ],
+  "result": "proved",
+  "script_sha256": "ffd08f1858796a1cb5f34cb27317b1a652ee39adc416bf8e5a7fac6fafff50e7",
+  "source": "hol_light",
+  "statement_sha256": "c9d9c19738a9fb0b83db15755eb9c5ab41242db4b480eaff0a948d0123ce59d3",
+  "target_sha256": "b44ac371258576a03ed21d1e0271219c205503a9ec097acd7e7896ac07fdd54d"
+ },
+ "iterate.support_def": {
+  "name": "support",
+  "obligations": [
+   "iterate.neutral_def",
+   "iterate.support_def",
+   "logic_base.conjD1",
+   "logic_base.conjD2",
+   "logic_base.conjI",
+   "logic_base.negE",
+   "logic_base.negI",
+   "set.member_collect",
+   "set.member_ext"
+  ],
+  "result": "proved",
+  "script_sha256": "a4c18280951403bad0893e4faec59ae2e6e4fbfd710491305c76da4763738c22",
+  "source": "hol_light",
+  "statement_sha256": "395b94d7f7f2e41eeb2d94294bf5f5d2d74372342854e1ea65ae2c1d46a203f6",
+  "target_sha256": "a4863a4a69212e62afaec0d4e37d349dc1ac512db4887d86ddd48f42156d537a"
+ },
  "logic_base.The_def": {
   "from": [],
   "obligations": [
@@ -6,7 +167,7 @@
    "logic_base.some_AX"
   ],
   "result": "proved",
-  "script_sha256": "c3900575a2c68709d21654138abeac3b0ecd7c1b97cc8b7fe97715467f17dc90",
+  "script_sha256": "033b6917fc37ed49297e3a4a32e5612a8c87514f90cf69ef48b8d45dd8854915",
   "source": "hol_light",
   "statement_sha256": "c5eabf27327ad23a055d881817b12af59ed06708a6b92327ffee019c703e997c",
   "target_sha256": "621a5fd943e9ceb0eca879ef1c02a3ced7fb87bffb93d3a21c6a34386d9ce911"
@@ -124,6 +285,36 @@
   "statement_sha256": "0469c797e69daadf0e3a9a57392bd61fc57ba6baf9a0819de6776ff03f948fb6",
   "target_sha256": "3828e393f4e67ee46fecea1a0735f0972acebed57f228968ee9364a308025e39"
  },
+ "logic_base.if_P": {
+  "from": [
+   "COND_CLAUSES"
+  ],
+  "obligations": [
+   "logic_base.if_P",
+   "logic_base.if_not_P"
+  ],
+  "result": "proved",
+  "script_sha256": "ce6bc00edc119c7c4cf6d599cff506fa4cfae41b6a9d1f4943ca8cabe45e881e",
+  "source": "hol_light",
+  "statement_sha256": "5e0a7254e76417e3e86ca94dda488cc6105c9ce7d9949f1e7a3abe1314309df1",
+  "target_sha256": "bfc3f0d8d5a9dda1abeb1d3b8b1c8d80aceb0c6eb128a7404b3544634c16ae28"
+ },
+ "logic_base.if_not_P": {
+  "from": [
+   "COND_CLAUSES"
+  ],
+  "obligations": [
+   "logic_base.if_P",
+   "logic_base.if_not_P",
+   "logic_base.negE",
+   "logic_base.negI"
+  ],
+  "result": "proved",
+  "script_sha256": "889540e5cb22da9af192c8391e595ce86f182501d96d398afa6198ded3620e49",
+  "source": "hol_light",
+  "statement_sha256": "b757f433283c2cdb1d6d264171d65fd70f422770817e98bc25ef603471045031",
+  "target_sha256": "02af9111f83befad8e4d082db37a7382130ff0f3b66c165131d9fb1938c7b64c"
+ },
  "logic_base.negE": {
   "from": [],
   "obligations": [
@@ -156,7 +347,7 @@
    "logic_base.some_AX"
   ],
   "result": "proved",
-  "script_sha256": "398c5fe9462cd87d8b8ee1e7ca9a1712c011b2645e69159bf6fa9504ad0a719d",
+  "script_sha256": "ad5a36d6fbd9f42cdb03b6152b016d9c441b64b839f1497d5d0283f3d9fde12e",
   "source": "hol_light",
   "statement_sha256": "69667c664f561df233bef7be4bf929135cf990d17cb4c4f17033e4d21282d55f",
   "target_sha256": "4a3f7aa44087837c4f3b40e6c6e14775495a92bf47ad7ba1dd1a37bbfdd7dc61"
@@ -171,6 +362,705 @@
   "source": "hol_light",
   "statement_sha256": "f18b7db3d213b1a3699979affc1da576db2a868d145e5d6ff79c980499bba3f5",
   "target_sha256": "08225111e528088ef5f4305c4f492d900e3ea5084002e4b81441fe4ca8deb915"
+ },
+ "metric.always_eventually": {
+  "context": "analysis",
+  "name": "ALWAYS_EVENTUALLY",
+  "obligations": [],
+  "result": "proved",
+  "script_sha256": "e7bd7c3f48a1575cb68d22354a0665c420ec6defb0e03477da3af09819194760",
+  "source": "hol_light",
+  "statement_sha256": "504a8372b3a1a49d509b8d35a96c4de6d11e13a07e22a31a2410e1455fd45c55",
+  "target_sha256": "6a7afa9aceed84c375e52793f8b6c3a596f9bae3917e408525c9eba1aa348e56"
+ },
+ "metric.eventually_happens": {
+  "context": "analysis",
+  "name": "EVENTUALLY_HAPPENS",
+  "obligations": [
+   "logic_base.disjE",
+   "logic_base.disjI1",
+   "logic_base.disjI2",
+   "logic_base.exE",
+   "logic_base.exI",
+   "metric.trivial_limit_def"
+  ],
+  "result": "proved",
+  "script_sha256": "4e706029e3d6a6d184524964320bd78faa12652dcd7b74fabeb8b1741d454682",
+  "source": "hol_light",
+  "statement_sha256": "59fad02782603c213db46bae964864b828737a09be7262457b6463f1cdaae841",
+  "target_sha256": "8ff7c6eac77ae751e6d8fe48b59b70e533de72b57c5b53b49ff906c42cd2d3be"
+ },
+ "metric.eventually_mono_conj": {
+  "context": "analysis",
+  "name": "EVENTUALLY_MONO",
+  "obligations": [
+   "logic_base.conjD1",
+   "logic_base.conjD2",
+   "logic_base.conjI"
+  ],
+  "result": "proved",
+  "script_sha256": "3d4903e15e6d79110930d84ce876a3f66200d73bc3a7d8f81b38e6236e4835ff",
+  "source": "hol_light",
+  "statement_sha256": "02288feef7c0a11ca6605d88915af4cc505866c109951ec90a5b82623ac99af8",
+  "target_sha256": "c9b0c4a8306155cedf6c493bd7b67fcc202287dd6ca0232147d0e8b108f11b35"
+ },
+ "metric.eventually_sequentially": {
+  "context": "analysis",
+  "name": "EVENTUALLY_SEQUENTIALLY",
+  "obligations": [
+   "logic_base.exE",
+   "logic_base.exI",
+   "nat.nat_less_eq_def_1",
+   "nat.nat_less_eq_def_2"
+  ],
+  "result": "proved",
+  "script_sha256": "11852afc7668666b74b41b0e068480e7366e2da9c26929345274ef8bf8eba50a",
+  "source": "hol_light",
+  "statement_sha256": "a2783e4643f2c3e34d154f1bd2874eb02643ecb96cdfaf9e817a3af4ff135e55",
+  "target_sha256": "58f6d303a542ba3987c70e357781abf916e3ffaa3ecb1cf598e11a3194edf2e2"
+ },
+ "metric.eventually_within_imp": {
+  "context": "analysis",
+  "name": "EVENTUALLY_WITHIN_IMP",
+  "obligations": [],
+  "result": "proved",
+  "script_sha256": "4a4e2548515f86939e2984db16050f212e9c128d353dc0a814542f0f864d6561",
+  "source": "hol_light",
+  "statement_sha256": "bf0cb5327eb30d9ca20115bb1e9a951988d8337b336245e645710fa071e995d1",
+  "target_sha256": "b44e6049ce4b7ff3d6e0b1f8dc2f9f9dc4632d4a7229b2f04cca49c8cd26b3f3"
+ },
+ "metric.real_bounded_def": {
+  "context": "analysis",
+  "name": "real_bounded",
+  "obligations": [
+   "logic_base.exE",
+   "logic_base.exI",
+   "metric.real_bounded_def",
+   "real.real_abs_def"
+  ],
+  "result": "proved",
+  "script_sha256": "9f2b0b798480832cad75ae1c237b9b8476c860bf6de1328b0712aa76055e2053",
+  "source": "hol_light",
+  "statement_sha256": "665707f2f3a2bfc06e002a476f3ed91813b80c4e7095898690f530557aa334b8",
+  "target_sha256": "8652aeb525ef7d24af5bdc36c7f079bbde564aa8157492fe47c5d34cce74a909"
+ },
+ "metric.real_closed_def": {
+  "context": "analysis",
+  "name": "real_closed",
+  "obligations": [
+   "metric.real_closed_def",
+   "metric.real_open_def",
+   "set.diff_def",
+   "set.univ_def"
+  ],
+  "result": "proved",
+  "script_sha256": "0d93e4ed6482c7c351cf3eb925253e2db4a02c389450a201cf19c2ad6fc1ed80",
+  "source": "hol_light",
+  "statement_sha256": "3133d946137bb26d39073b9936420ed0cdcf64e4d302308957a94269be04a4d4",
+  "target_sha256": "875c61821d568b5457172ae43f965e1cfbf8dd789da98a33c6768da80589f142"
+ },
+ "metric.real_compact_interval": {
+  "context": "analysis",
+  "name": "REAL_COMPACT_INTERVAL",
+  "obligations": [
+   "misc.real_closed_interval_def"
+  ],
+  "result": "proved",
+  "script_sha256": "bd3eaee9575e788ffe94493b64186578a7164f751f1c4bf6558704671fc74bc2",
+  "source": "hol_light",
+  "statement_sha256": "f2a112371095dc2d26c773f24273d033741ef1a7f8da293a8ba316d6d99c7956",
+  "target_sha256": "75cb126416cd516ab32271d7ceb9cbbbf5c8fa40884848c9d26a31d4b7bf713b"
+ },
+ "metric.real_open_def": {
+  "context": "analysis",
+  "name": "real_open",
+  "obligations": [
+   "logic_base.conjD1",
+   "logic_base.conjD2",
+   "logic_base.conjI",
+   "logic_base.exE",
+   "logic_base.exI",
+   "metric.real_open_def",
+   "real.real_abs_def",
+   "real.real_less_def",
+   "real.real_minus_def"
+  ],
+  "result": "proved",
+  "script_sha256": "20a50fd88be7ffdab2608857bd8d2dd189c92a0476782e829d5c89f38bc9de3c",
+  "source": "hol_light",
+  "statement_sha256": "6103b96ead2b9119d07272722fb4de91a6975d3a314426d8ba313a5b9ec5978c",
+  "target_sha256": "1f79fde4d8f3140c4601407a2db723df9df4210eced631f3f74a2cd0dc12b008"
+ },
+ "metric.trivial_limit_def": {
+  "context": "analysis",
+  "name": "trivial_limit",
+  "obligations": [
+   "logic_base.falseE",
+   "metric.trivial_limit_def"
+  ],
+  "result": "proved",
+  "script_sha256": "494ef86cb7b90e7a92b7cbd5e3fda3ded605444552418152d286a36725a8dd63",
+  "source": "hol_light",
+  "statement_sha256": "cea77375b59ba61ce67e4105bf0e31aeb5f4bee241491c5fe11348756916add8",
+  "target_sha256": "cb87a9a13259b06b313407701e6aca654b263da8f7a5cff5b5b511fcd9f34a4d"
+ },
+ "metric.within_within": {
+  "context": "analysis",
+  "name": "WITHIN_WITHIN",
+  "obligations": [
+   "set.inter_def"
+  ],
+  "result": "proved",
+  "script_sha256": "d4be094b74285e8a32d09d10316899a0e7cb6eb8494feb6751439047284f4d4e",
+  "source": "hol_light",
+  "statement_sha256": "5f64c401b9b3fe6763cb9510114af0491116ffc25d9c9c790ee0ec2268336f85",
+  "target_sha256": "4e3580cbbe9587c985e6ead853d9152a28303fa4b56751827e4999642dcb217e"
+ },
+ "misc.from_def": {
+  "context": "analysis",
+  "name": "from",
+  "obligations": [
+   "misc.from_def",
+   "nat.nat_less_eq_def_1",
+   "nat.nat_less_eq_def_2",
+   "set.member_collect",
+   "set.member_ext"
+  ],
+  "result": "proved",
+  "script_sha256": "7571bc14024ae6a13fad844b940d990ba362d41dc966240e141f92446e72c92a",
+  "source": "hol_light",
+  "statement_sha256": "32682afd2c7938a184afffd308c40d399e7906f257288851078eb59028a430a1",
+  "target_sha256": "3804634f7fe1eb5107ecc98071afb4e096ab022e1a55b231c70bed5c592da046"
+ },
+ "misc.is_realinterval_def": {
+  "context": "analysis",
+  "from": [
+   "is_realinterval"
+  ],
+  "obligations": [
+   "misc.is_realinterval_def"
+  ],
+  "result": "proved",
+  "script_sha256": "38c751000ed256173d4a1200a55b518db4af3a0ea2df051d6155ee26453adb42",
+  "source": "hol_light",
+  "statement_sha256": "9b81bf2109b9ad06d8f592fec9a49183eba247565792213dc77fe0a6b3fcc2f0",
+  "target_sha256": "f19ba564cad9afa24406d1389795e8e482453339ffcb635c28d02659f3fdaf68"
+ },
+ "misc.real_closed_interval_def": {
+  "context": "analysis",
+  "name": "closed_real_interval",
+  "obligations": [
+   "logic_base.conjD1",
+   "logic_base.conjD2",
+   "logic_base.conjI",
+   "misc.real_closed_interval_def",
+   "set.member_collect",
+   "set.member_ext"
+  ],
+  "result": "proved",
+  "script_sha256": "b6742b8ce2f7dabe81a86240eded6ad3d970bf20d43b5311beee3d8e51b43adc",
+  "source": "hol_light",
+  "statement_sha256": "f6a0e02da05a26d98d36bec1b80071294b21fce5474623cf91b0f34503ba5b7a",
+  "target_sha256": "ebe4fc196c5611b031bca4dcdd8fdd97267240f509b082cd4380a076e99f719c"
+ },
+ "misc.real_open_interval_def": {
+  "context": "analysis",
+  "name": "open_real_interval",
+  "obligations": [
+   "logic_base.conjD1",
+   "logic_base.conjD2",
+   "logic_base.conjI",
+   "misc.real_open_interval_def",
+   "real.real_less_def",
+   "set.member_collect",
+   "set.member_ext"
+  ],
+  "result": "proved",
+  "script_sha256": "91156989737dfb072a5456cfcc415d1fe331c81a8d7c0671decc7f5d329e0a94",
+  "source": "hol_light",
+  "statement_sha256": "3925a9364b8f187159f8881437bf040dba637bd94ee228d8cca140bba0a70a1b",
+  "target_sha256": "be954c071f9c0e54f180b308654be1baceac070559c5ae6a736f49715867bdae"
+ },
+ "nat.Pre_def_1": {
+  "from": [
+   "PRE"
+  ],
+  "obligations": [
+   "nat.Pre_def_1",
+   "nat.Pre_def_2"
+  ],
+  "result": "proved",
+  "script_sha256": "660728169a4cee89ae5bf398a53029b6fed7eb684291fb0d01d4e90674316074",
+  "source": "hol_light",
+  "statement_sha256": "42d5e0f3b7fa0ba80c5ee36a990cd8f842c33789bac7109b377c323333e6b14f",
+  "target_sha256": "1e2c59c0f7127705cc7df54d838d6b4c9c0c5aac04bb6c8c82aad46ae62a80e4"
+ },
+ "nat.Pre_def_2": {
+  "from": [
+   "PRE"
+  ],
+  "obligations": [
+   "nat.Pre_def_1",
+   "nat.Pre_def_2",
+   "nat.nat_Suc_inject",
+   "nat.nat_induct",
+   "nat.nat_zero_Suc_neq"
+  ],
+  "result": "proved",
+  "script_sha256": "9a362b2dfb553c96c3de6f32ffa1ceda5158e2006b82d89c25fef2a0a970779f",
+  "source": "hol_light",
+  "statement_sha256": "6e65e960b45ab0959a0d4355c7863ec9ccf6438c5cdcfe4d714e7c56b4e79961",
+  "target_sha256": "04e1bf90bfe5c7655136d3eb27f8b0cfc461cd9f2eb7e82311a34bb67913d224"
+ },
+ "nat.bit0_def": {
+  "from": [
+   "BIT0_THM",
+   "NUMERAL"
+  ],
+  "obligations": [
+   "nat.bit0_def",
+   "nat.nat_plus_def_1",
+   "nat.nat_plus_def_2"
+  ],
+  "result": "proved",
+  "script_sha256": "09618c3b951a42f8c21038fa829ebd2a953a1884d4e6bfc0a3ad9664db31ddb1",
+  "source": "hol_light",
+  "statement_sha256": "4485335de2f1ca92c19c2985f275c8cee662511444a9e06844b229771a646218",
+  "target_sha256": "0f8cf17f9bcef311e4ad92e4496c2d11006b7743daf2df1d58a272dbd01d9d70"
+ },
+ "nat.bit1_def": {
+  "from": [
+   "BIT1_THM",
+   "NUMERAL",
+   "ADD1"
+  ],
+  "obligations": [
+   "nat.bit1_def",
+   "nat.nat_one_def",
+   "nat.nat_plus_def_1",
+   "nat.nat_plus_def_2"
+  ],
+  "result": "proved",
+  "script_sha256": "8126003e2c7a671507795a5d8d599535027f07310a4185c2fcd7473643ca7d32",
+  "source": "hol_light",
+  "statement_sha256": "d2089971b90e1a59befb157beb8d5227569afe101c111d2aab07f78366ee234b",
+  "target_sha256": "7ae32b276e6cfc325fc39292d1deef58cc29acd1d652d4a1f2868124db94580c"
+ },
+ "nat.even_def_1": {
+  "from": [
+   "EVEN"
+  ],
+  "obligations": [
+   "logic_base.trueI",
+   "nat.even_def_1",
+   "nat.even_def_2"
+  ],
+  "result": "proved",
+  "script_sha256": "f6256b93009345d177957e7dbe40aab5e61278f56d2e85e316b703e98b5b84df",
+  "source": "hol_light",
+  "statement_sha256": "da036878092cdff29dd986b5e1185c8f8ca9533f3a6ed5dd0d0184145664dc55",
+  "target_sha256": "50b2110f6ebba2aff2df87f7063cebf4d99d443afc3ace160c5162aae1ae27ae"
+ },
+ "nat.even_def_2": {
+  "from": [
+   "EVEN"
+  ],
+  "obligations": [
+   "logic_base.negE",
+   "logic_base.negI",
+   "nat.even_def_1",
+   "nat.even_def_2",
+   "nat.nat_Suc_inject",
+   "nat.nat_induct",
+   "nat.nat_zero_Suc_neq"
+  ],
+  "result": "proved",
+  "script_sha256": "0b268140e369b15c63b8b13f8153c8f676a6966ed87ca9288c2bef49bcca6dd6",
+  "source": "hol_light",
+  "statement_sha256": "e3c8869f97a8a9142e2be8a3522409919a23d9aac07b3bd9cdc8f56128ebca02",
+  "target_sha256": "d87622018ad43045222c9077878ee4d902ae1dd3d2ffbf311fe2ccb0f6285fbe"
+ },
+ "nat.fact_def_1": {
+  "from": [
+   "FACT"
+  ],
+  "obligations": [
+   "nat.fact_def_1",
+   "nat.fact_def_2",
+   "nat.nat_one_def"
+  ],
+  "result": "proved",
+  "script_sha256": "a93765cc97a98493aa771a49f471fc0be5bec14ed64b3951e193690849699e18",
+  "source": "hol_light",
+  "statement_sha256": "2168652f025942a47938b1e8b110affc566f64fee8478354ae020b1fec3983d1",
+  "target_sha256": "2c1bafa664d42bd2aefc3a3d60f60f15d53ab85d665f5bfbbfe27fa70a1b0566"
+ },
+ "nat.fact_def_2": {
+  "from": [
+   "FACT"
+  ],
+  "obligations": [
+   "nat.fact_def_1",
+   "nat.fact_def_2",
+   "nat.nat_Suc_inject",
+   "nat.nat_induct",
+   "nat.nat_times_def_1",
+   "nat.nat_times_def_2",
+   "nat.nat_zero_Suc_neq"
+  ],
+  "result": "proved",
+  "script_sha256": "3eee4cbe357664651f5cc5465f2e33d2fec108f05426eff5c611a39816fc64cd",
+  "source": "hol_light",
+  "statement_sha256": "f315b90e4e73356b246dcec7bda6c433b6c132beb759d2117b3db1db6add2028",
+  "target_sha256": "37aee258e5f970be3cf193737f9c44be3dac40af83088a739dd8a7fffdf73738"
+ },
+ "nat.nat_Suc_inject": {
+  "from": [
+   "SUC_INJ"
+  ],
+  "obligations": [
+   "nat.nat_Suc_inject",
+   "nat.nat_induct",
+   "nat.nat_zero_Suc_neq"
+  ],
+  "result": "proved",
+  "script_sha256": "976b3070f4b986d1d508469552186dd8d1864c777d89047704e36230340e82fa",
+  "source": "hol_light",
+  "statement_sha256": "b04683ccbb4a1ce6f7d1ee98caa7a0a77c0950a129e084cef75fb7ad3bdedf17",
+  "target_sha256": "074d296f559317b1654eea4d66982ed37871bf42c7d75525bebcb6822b9fedcd"
+ },
+ "nat.nat_greater_def": {
+  "name": "GT",
+  "obligations": [
+   "nat.nat_greater_def",
+   "nat.nat_less_def_1",
+   "nat.nat_less_def_2"
+  ],
+  "result": "proved",
+  "script_sha256": "a9803fa7671c70acb883cf6be18e0804cf975a802e7a77dd75ead7e888425667",
+  "source": "hol_light",
+  "statement_sha256": "285ef35aa47903bafc94eb667c75193d2bef25496ea4711f34d1c60c8cf5f4ba",
+  "target_sha256": "c2b339993dc956e2e636fdf4318a7e4444c5d0a29d4f702d2f107bf2431a6053"
+ },
+ "nat.nat_greater_eq_def": {
+  "name": "GE",
+  "obligations": [
+   "nat.nat_greater_eq_def",
+   "nat.nat_less_eq_def_1",
+   "nat.nat_less_eq_def_2"
+  ],
+  "result": "proved",
+  "script_sha256": "d8295ace0da2e8148ae05934e6ea6e5f40752fbbd78148f6e5d4c80c747174dd",
+  "source": "hol_light",
+  "statement_sha256": "41a9b5d4cb6b23105b26f187fc53e49f9bdecfd372ba435a9d3c2e2dcb9adc99",
+  "target_sha256": "16272621c28197424ba0a34f8617f4e5eb5bdafb0a833e3697e8d68aad8c7b5b"
+ },
+ "nat.nat_induct": {
+  "from": [
+   "num_INDUCTION"
+  ],
+  "obligations": [
+   "nat.nat_Suc_inject",
+   "nat.nat_induct",
+   "nat.nat_zero_Suc_neq"
+  ],
+  "result": "proved",
+  "script_sha256": "4977f820e0a1eb4dd23786086deb65a1990c2cb12aa50a575ee8180b4b42fab1",
+  "source": "hol_light",
+  "statement_sha256": "9f62dc0a92c33134a5d2a6aff22bb41058437d6be39068bf960aeecd4be1a7c0",
+  "target_sha256": "7bf9ed82a3012a5d89070f09ff2f975f55d610d9197f903403c1d9b35bcd355a"
+ },
+ "nat.nat_less_def_1": {
+  "from": [
+   "LT"
+  ],
+  "obligations": [
+   "logic_base.falseE",
+   "nat.nat_less_def_1",
+   "nat.nat_less_def_2"
+  ],
+  "result": "proved",
+  "script_sha256": "c4c2205df886089708b7bf685a48c34ed4a9f7703520ada43986b6a990b533c8",
+  "source": "hol_light",
+  "statement_sha256": "cca9a0e0775198bd08a631ca4dac5a78f480efd2d4bbafe9b1f8470fed1ddb3d",
+  "target_sha256": "51eb50d940a23d0898b4cf819c34ede1307d6c5a0b1fa90a03b6ad7d5243d7ed"
+ },
+ "nat.nat_less_def_2": {
+  "from": [
+   "LT"
+  ],
+  "obligations": [
+   "logic_base.disjE",
+   "logic_base.disjI1",
+   "logic_base.disjI2",
+   "nat.nat_Suc_inject",
+   "nat.nat_induct",
+   "nat.nat_less_def_1",
+   "nat.nat_less_def_2",
+   "nat.nat_zero_Suc_neq"
+  ],
+  "result": "proved",
+  "script_sha256": "90cc37c1bb0fd1c920e67b483898b378509570e63155e9b5ec43fd4a6a513743",
+  "source": "hol_light",
+  "statement_sha256": "cee9b9bd477305aedd639b31429e0cb7109320de9be4916eeab92cc14fd6fa4c",
+  "target_sha256": "8a5b747b9ba221ef7f12120690dec386e3224edffb9fec1de1fb6f1cad0f599a"
+ },
+ "nat.nat_less_eq_def_1": {
+  "from": [
+   "LE"
+  ],
+  "obligations": [
+   "nat.nat_less_eq_def_1",
+   "nat.nat_less_eq_def_2"
+  ],
+  "result": "proved",
+  "script_sha256": "02d30bf1cbefe11c8a0fc192a8741f7e78daeedabe9280d3cde648f1a5df0edb",
+  "source": "hol_light",
+  "statement_sha256": "ad90cb70e31b5c0d74ee10584484204fafc6f0f6bc635d7267968b6196a3ddfd",
+  "target_sha256": "c8c835369433a9bd9580cd5e04fd5dc725a1894d921048d89a528dc2aea5bc78"
+ },
+ "nat.nat_less_eq_def_2": {
+  "from": [
+   "LE"
+  ],
+  "obligations": [
+   "logic_base.disjE",
+   "logic_base.disjI1",
+   "logic_base.disjI2",
+   "nat.nat_Suc_inject",
+   "nat.nat_induct",
+   "nat.nat_less_eq_def_1",
+   "nat.nat_less_eq_def_2",
+   "nat.nat_zero_Suc_neq"
+  ],
+  "result": "proved",
+  "script_sha256": "f8c9b7531189af8f9061bda0d44a1672153b336b779f6f8833650a5dc8fa0dce",
+  "source": "hol_light",
+  "statement_sha256": "8debdc8ee503cbfb7414fd5cb45d83358bd6b3e099243abaf13f28d778f9e68c",
+  "target_sha256": "45e39077f190b54417335594212a41a0b413fcbfae910736d872471a916ab903"
+ },
+ "nat.nat_minus_def_1": {
+  "from": [
+   "SUB"
+  ],
+  "obligations": [
+   "nat.nat_minus_def_1",
+   "nat.nat_minus_def_2"
+  ],
+  "result": "proved",
+  "script_sha256": "7a65159ec5e310a7726d23095095fb25fc3d520e402d981e37429b97aa3df83b",
+  "source": "hol_light",
+  "statement_sha256": "16595f79529c7cbbfe1c6a17722e678085a6559f608bf44865e415c6a461ce4b",
+  "target_sha256": "15a1c24878f21ba8490f30c1877a946298efd1928e54ad4089a32a3571b8f943"
+ },
+ "nat.nat_minus_def_2": {
+  "from": [
+   "SUB"
+  ],
+  "obligations": [
+   "nat.Pre_def_1",
+   "nat.Pre_def_2",
+   "nat.nat_Suc_inject",
+   "nat.nat_induct",
+   "nat.nat_minus_def_1",
+   "nat.nat_minus_def_2",
+   "nat.nat_zero_Suc_neq"
+  ],
+  "result": "proved",
+  "script_sha256": "fbcbfbb31d210317e47f9ea936d4351ceea16236909efd507e834dd541e5754d",
+  "source": "hol_light",
+  "statement_sha256": "8816cb2b890728793a18c0f982b165ff9cc9babbbd7a3c6a06838f955546a034",
+  "target_sha256": "c922f7e5f1707d1223153485347f6a41acf62c016cc84e27a885a4a7568cbadf"
+ },
+ "nat.nat_nat_power_def_1": {
+  "from": [
+   "EXP"
+  ],
+  "obligations": [
+   "nat.nat_nat_power_def_1",
+   "nat.nat_nat_power_def_2",
+   "nat.nat_one_def"
+  ],
+  "result": "proved",
+  "script_sha256": "add229d84252c8ec7835f1795b388e3c4d9d5df722f5872d316994f529def581",
+  "source": "hol_light",
+  "statement_sha256": "b8981c6e37c16133587c8d6ace450e02ad7679220e6c61257196de06ffa97f3a",
+  "target_sha256": "8d84e6d5abb9ba3ca8f3083dcfd4e6c9764f0f1b76932dfdce60868faecd839b"
+ },
+ "nat.nat_nat_power_def_2": {
+  "from": [
+   "EXP"
+  ],
+  "obligations": [
+   "nat.nat_Suc_inject",
+   "nat.nat_induct",
+   "nat.nat_nat_power_def_1",
+   "nat.nat_nat_power_def_2",
+   "nat.nat_times_def_1",
+   "nat.nat_times_def_2",
+   "nat.nat_zero_Suc_neq"
+  ],
+  "result": "proved",
+  "script_sha256": "89ae9ca73df17213418388f191b0bf6358ed8f006a4495c4a9e291b4ab954a44",
+  "source": "hol_light",
+  "statement_sha256": "d31ccb03dd40a8549f4c20e129f228d971e3a94a2a9ef3e497d367992a9e72e3",
+  "target_sha256": "87006f4284d20b63479d9d8e535a9ac554782546066b7deb719e9eeaa9e38193"
+ },
+ "nat.nat_of_nat_def": {
+  "from": [
+   "I_THM"
+  ],
+  "obligations": [
+   "nat.nat_of_nat_def"
+  ],
+  "result": "proved",
+  "script_sha256": "0a79415983a66adb298ee9acc6a2ec39f67cfccf3ccea826675e1313745c1d04",
+  "source": "hol_light",
+  "statement_sha256": "8f0041c5ed3ab70c0eae3034fc48e914a48dd867be62ad3ed54cd2c8d301fc24",
+  "target_sha256": "9ed3eb0ca154d96876fae1ba54e7a24ed3153956698d3651067357cd2cbc3713"
+ },
+ "nat.nat_one_def": {
+  "name": "ONE",
+  "obligations": [
+   "nat.nat_Suc_inject",
+   "nat.nat_induct",
+   "nat.nat_one_def",
+   "nat.nat_zero_Suc_neq"
+  ],
+  "result": "proved",
+  "script_sha256": "0b814c8b9c26530ff3b9bb5762c3766a3a702479b0902c4492ff6339724f2e1a",
+  "source": "hol_light",
+  "statement_sha256": "a1e09bd47af33f2bd9935a3637ff19f4f6df42644338ee67d8c2ca99a6e44f5f",
+  "target_sha256": "2b3a54311c1e097159bbd19500157cd7354cf152a9e562604cecd36faa6e1be5"
+ },
+ "nat.nat_plus_def_1": {
+  "from": [
+   "ADD"
+  ],
+  "obligations": [
+   "nat.nat_plus_def_1",
+   "nat.nat_plus_def_2"
+  ],
+  "result": "proved",
+  "script_sha256": "6141e823d1f31a989ff685dd8a691329f5bd78c2cd473c9213bf3d0f9f1adc68",
+  "source": "hol_light",
+  "statement_sha256": "5d091daa4cdf116daa0a0d8dccc5be16ad936cb282b7e097d631f30a6f120cef",
+  "target_sha256": "1b3ffad03012b3bd89dbb40913a37c154a442fc11d7ace69a92dc0f72827636f"
+ },
+ "nat.nat_plus_def_2": {
+  "from": [
+   "ADD"
+  ],
+  "obligations": [
+   "nat.nat_Suc_inject",
+   "nat.nat_induct",
+   "nat.nat_plus_def_1",
+   "nat.nat_plus_def_2",
+   "nat.nat_zero_Suc_neq"
+  ],
+  "result": "proved",
+  "script_sha256": "e1d89a0172fbfc406aa9d0ba3f7e22d0b15027a6f42f8789cd086bbf0767ddde",
+  "source": "hol_light",
+  "statement_sha256": "35eb0e0fdc59bcefe5db8fcdc5ae355056516b1949bf5556117eb0b13d576f92",
+  "target_sha256": "a4390b3590928ceb950e67fe6e04e42de1088c6be98d61ce354dbf95be783c1f"
+ },
+ "nat.nat_times_def_1": {
+  "from": [
+   "MULT"
+  ],
+  "obligations": [
+   "nat.nat_times_def_1",
+   "nat.nat_times_def_2"
+  ],
+  "result": "proved",
+  "script_sha256": "fff93228ff52eabe15c8afb00fec31c556e1cb7639364b49f589f7226d093c90",
+  "source": "hol_light",
+  "statement_sha256": "8802ba13a41becae0ad22acd3a8c2385a7314281153a17e62883aae4626fb06d",
+  "target_sha256": "7f9557d486059db2998381ee82c455b0ce42648cb2ce412c3a25b19102b4d337"
+ },
+ "nat.nat_times_def_2": {
+  "from": [
+   "MULT",
+   "ADD_SYM"
+  ],
+  "obligations": [
+   "nat.nat_Suc_inject",
+   "nat.nat_induct",
+   "nat.nat_plus_def_1",
+   "nat.nat_plus_def_2",
+   "nat.nat_times_def_1",
+   "nat.nat_times_def_2",
+   "nat.nat_zero_Suc_neq"
+  ],
+  "result": "proved",
+  "script_sha256": "8add54fc6ebb95082ec50871d0834335d3c4386c9a94569fa9dfa69bcdcd02f2",
+  "source": "hol_light",
+  "statement_sha256": "a09301584bf23bd87977d62673d680b3949ebad5ff9ddc88da459d9bd7700702",
+  "target_sha256": "ed4ca3287422e4b5448590535dd2b2ec2eaafcef6624761fba1b49de0cf0b169"
+ },
+ "nat.nat_zero_Suc_neq": {
+  "from": [
+   "NOT_SUC"
+  ],
+  "obligations": [
+   "logic_base.negE",
+   "logic_base.negI",
+   "nat.nat_Suc_inject",
+   "nat.nat_induct",
+   "nat.nat_zero_Suc_neq"
+  ],
+  "result": "proved",
+  "script_sha256": "4cfc6370d78f270f9967ed866b0771c866228bb48154859fabe646dee19b12d0",
+  "source": "hol_light",
+  "statement_sha256": "66575bef5aba090d35f0a852664fe420cbe9c6a00ddff4f012b7a82b240a8059",
+  "target_sha256": "941fb25a7a98e222af6c4ebcb57d1adc21c8dce29db42b064f4c3eef792b69af"
+ },
+ "nat.odd_def_1": {
+  "from": [
+   "ODD"
+  ],
+  "obligations": [
+   "logic_base.falseE",
+   "nat.odd_def_1",
+   "nat.odd_def_2"
+  ],
+  "result": "proved",
+  "script_sha256": "f03824f3ff8ef4ba9357b91381cf333c12f84551609a99355c8e7e6f64565df1",
+  "source": "hol_light",
+  "statement_sha256": "4190f401e4b5bdc5eccb8b7ac2b50a8b79dc0dfd9717af8ac23c55ffd7bf0531",
+  "target_sha256": "0c6d6d2a1a98acaf220424abd93adcddb23e13a5fbc16db716a44393e02f847f"
+ },
+ "nat.odd_def_2": {
+  "from": [
+   "ODD"
+  ],
+  "obligations": [
+   "logic_base.negE",
+   "logic_base.negI",
+   "nat.nat_Suc_inject",
+   "nat.nat_induct",
+   "nat.nat_zero_Suc_neq",
+   "nat.odd_def_1",
+   "nat.odd_def_2"
+  ],
+  "result": "proved",
+  "script_sha256": "c708f4c28bd08b2346cb1f477b0de82c4c53da8cd7e7374f427f7ec67c4dd95b",
+  "source": "hol_light",
+  "statement_sha256": "d3deeda3dc61ddae313896fc58d72ed1e7e146fb323ca0b10851fcaa6b46ea36",
+  "target_sha256": "2a3b8ddfa20bd34fc5d1c8828ddb06617d054073407ff5f6d444167f254787bb"
+ },
+ "real.real_abs_def": {
+  "name": "real_abs",
+  "obligations": [
+   "logic_base.if_P",
+   "logic_base.if_not_P",
+   "real.real_abs_def"
+  ],
+  "result": "proved",
+  "script_sha256": "a1d0fd2303ddfbdaa9e97bd3b7c33547c661b2c5478ca993887b7913d2145788",
+  "source": "hol_light",
+  "statement_sha256": "2fe4c8190717b3d2bd61d22255eb296a836ef28d42df221fff4220bddd9c30c9",
+  "target_sha256": "da87375be40acf93012f47c9d6387d9f828a74fd333f02bc31c59baa829a7745"
  },
  "real.real_add_assoc": {
   "name": "REAL_ADD_ASSOC",
@@ -229,6 +1119,49 @@
   "statement_sha256": "e3d95941deee8fa1b8257d96771f3da802fb248df5c2fb293edf38493f86af29",
   "target_sha256": "132ebae962db69f97b157c3fc249e0aae4e4e151eb2bed7920e27218da8a3369"
  },
+ "real.real_divide_def": {
+  "name": "real_div",
+  "obligations": [
+   "real.real_divide_def"
+  ],
+  "result": "proved",
+  "script_sha256": "c6377d0a291a4e6ac3d126b5ea89784a25f4d2cf8b43400d82951bd88c8aaa23",
+  "source": "hol_light",
+  "statement_sha256": "84c4cccf68136c658e75e2667cbf9b26a77af106be275d2b518ca2096536cd1f",
+  "target_sha256": "f8c5e3536f016e222b8e8225dcfdbc7dd1df02794b1965f9144ff7d5e10837ac"
+ },
+ "real.real_eq_inv2": {
+  "name": "REAL_EQ_INV2",
+  "obligations": [],
+  "result": "proved",
+  "script_sha256": "11b40fa0dc324102c55393c7795b03b0474b0a79e20ff5fb6933f58ca2e3f1fe",
+  "source": "hol_light",
+  "statement_sha256": "f06d4f8a41af03282e6be9ffa26246ede1b9787997f4cd79c2095d9681fa4608",
+  "target_sha256": "33c8c87f0596582f76eefd7dc30d8f7f6c01f7376daa1c677605796aab28e814"
+ },
+ "real.real_greater_def": {
+  "name": "real_gt",
+  "obligations": [
+   "real.real_greater_def",
+   "real.real_less_def"
+  ],
+  "result": "proved",
+  "script_sha256": "b94e080fcbc23e5e3995f0486af3a5da3b626fa215d5ab61ac3a669486b393ad",
+  "source": "hol_light",
+  "statement_sha256": "5803e28712c3580f69c6553f6fe1f4444e67f0cfd41984836cb8d1915cd10d2d",
+  "target_sha256": "669325598771c0496bbc70521573f9872c092657c2ea1492cee2f011ea04886a"
+ },
+ "real.real_greater_eq_def": {
+  "name": "real_ge",
+  "obligations": [
+   "real.real_greater_eq_def"
+  ],
+  "result": "proved",
+  "script_sha256": "3f767214850a8903186ed7b27bdc89c7d379f64385613a9ded30380ca62ebd93",
+  "source": "hol_light",
+  "statement_sha256": "c6bf6b1b2c62d193b8226e307189e0c7b81f9e9e992a355b959031aa1be1a32b",
+  "target_sha256": "cf21233883e00362d68d94568c81fd9c52dd724795dae22edf9739ffcc8e0655"
+ },
  "real.real_inv_0": {
   "name": "REAL_INV_0",
   "obligations": [],
@@ -250,6 +1183,28 @@
   "source": "hol_light",
   "statement_sha256": "2445f1590757d039836672c4da1bf414b1aba8f372ffaaa1ff7aecc18f253280",
   "target_sha256": "37164b1201053f2faab5bb3d5ba8387c0969bbe0af085625d7fba1924b00d57b"
+ },
+ "real.real_le_ladd_imp": {
+  "name": "REAL_LE_LADD_IMP",
+  "obligations": [],
+  "result": "proved",
+  "script_sha256": "f789982a1662dc58d81e651520dc29d554559a27dbf1915ab701487dfb4530d1",
+  "source": "hol_light",
+  "statement_sha256": "ac2e1fc27b92243546592f66b171a581287a176a04aaaddc6f3c5e91a8b5c7c9",
+  "target_sha256": "d8ab8f8ddbc4e4106cf9ce16195c3407ec6ca93fc63eb8c7894346ecffa4b642"
+ },
+ "real.real_le_mul_conj": {
+  "name": "REAL_LE_MUL",
+  "obligations": [
+   "logic_base.conjD1",
+   "logic_base.conjD2",
+   "logic_base.conjI"
+  ],
+  "result": "proved",
+  "script_sha256": "47935c1a89f02ffac078e2f5f1b0d2fcdffc50650497fb4ea14eab8666c7181c",
+  "source": "hol_light",
+  "statement_sha256": "c4ce0720da75c5a1c65ed303e82ec3814f3b2ad15d45549868382564eda0f4cf",
+  "target_sha256": "de7152092d0e59a21024d8ec6a0ee52c7a1bb1545bb7a9c0715ffaafb73cea38"
  },
  "real.real_le_refl": {
   "name": "REAL_LE_REFL",
@@ -299,6 +1254,43 @@
   "statement_sha256": "a4a7d99154e8f0ee6c9d35d9357c31a13502229eb3820b828c0410490e212aca",
   "target_sha256": "f5bb8af1e089e29cdc21560e3f3fd7a9a97df302a04ddfdd4af11611de1d5102"
  },
+ "real.real_max_def": {
+  "name": "real_max",
+  "obligations": [
+   "logic_base.if_P",
+   "logic_base.if_not_P",
+   "real.real_max_def"
+  ],
+  "result": "proved",
+  "script_sha256": "c68741fcca773665b4ec912f93361bc4817d0b968db0c0cff38779e2155ac7b1",
+  "source": "hol_light",
+  "statement_sha256": "83f6516e6fe421c8b29ff961cb380b695a87af8b4ce0330cd5900711bdadc69c",
+  "target_sha256": "fe55f73eecb049f4674c23992c1fcf49c0b492c145fcb94bf1ee11011f4c3204"
+ },
+ "real.real_min_def": {
+  "name": "real_min",
+  "obligations": [
+   "logic_base.if_P",
+   "logic_base.if_not_P",
+   "real.real_min_def"
+  ],
+  "result": "proved",
+  "script_sha256": "947b2a35c9a2f1376b6fab8af29a047ed509174633c0f9e904af25d33dbb16a1",
+  "source": "hol_light",
+  "statement_sha256": "472f435a0700836bfe0bfcc44ce388aed515ade4b1deedb395c560eb665199b8",
+  "target_sha256": "c070a4916e1ecc15b53cc9d7a814003a13d20f5821cb4c11368cf1bf306a8c14"
+ },
+ "real.real_minus_def": {
+  "name": "real_sub",
+  "obligations": [
+   "real.real_minus_def"
+  ],
+  "result": "proved",
+  "script_sha256": "9c6071ecf03789258efb456f2113665e70fa1a5094b7b41d66bbf51d8b034788",
+  "source": "hol_light",
+  "statement_sha256": "540109698465e4677c60abf48d79d943f77cbd4acc7b80b6f4c86f0824279bee",
+  "target_sha256": "63f2b3db8ed86b055c49417f96f735e1caaf785e7d1b57917980fe1fb32e1c15"
+ },
  "real.real_mul_lid": {
   "name": "REAL_MUL_LID",
   "obligations": [],
@@ -337,6 +1329,1830 @@
   "source": "hol_light",
   "statement_sha256": "a4fa8feba221d6ed1a3ec09aa537e8e86b1358d215b038f3ceb2f3b28c2ace8e",
   "target_sha256": "a85a1a3a8684403c1acffebd64f84a962410bb8c8dbe316e176cf87045255a1a"
+ },
+ "real.real_nat_power_def_1": {
+  "from": [
+   "real_pow"
+  ],
+  "obligations": [
+   "real.real_nat_power_def_1",
+   "real.real_nat_power_def_2"
+  ],
+  "result": "proved",
+  "script_sha256": "30c926e90d7a0a3094e256cfdf9ec417d2771add858d195203d84b61d0619b5f",
+  "source": "hol_light",
+  "statement_sha256": "d421a8b9fd6e1073555217f1744050e5730d87cbaa7679732666a3bce73f5f68",
+  "target_sha256": "d35e3eecae2598f6940e4a192d43285e0d62705efcf28debf952c5902ecaf6a4"
+ },
+ "real.real_nat_power_def_2": {
+  "from": [
+   "real_pow"
+  ],
+  "obligations": [
+   "nat.nat_Suc_inject",
+   "nat.nat_induct",
+   "nat.nat_zero_Suc_neq",
+   "real.real_nat_power_def_1",
+   "real.real_nat_power_def_2"
+  ],
+  "result": "proved",
+  "script_sha256": "379433c6de8d04fcb10b465cc85fecdf1a746db40dab56a3fd80097a0308468d",
+  "source": "hol_light",
+  "statement_sha256": "dcf381b3a99f4b694c1964bab267d0f05fcf8c3265654a237c95d501a2f9ba36",
+  "target_sha256": "1b1867bdbeda7fdd369dad42f371c4eff3f9f9af6382764a4bd9f41c7811ea75"
+ },
+ "real.real_of_nat_add": {
+  "name": "REAL_OF_NUM_ADD",
+  "obligations": [
+   "nat.nat_plus_def_1",
+   "nat.nat_plus_def_2"
+  ],
+  "result": "proved",
+  "script_sha256": "13557670983e1bdd78c946d47dbbd47f9abe07b6099df7249e6242fe443cc9dd",
+  "source": "hol_light",
+  "statement_sha256": "66537c7d46655fbbd5417bbd36982920e05c5659e3476175d3b3070759b102a3",
+  "target_sha256": "fe0de0dffcc5bd03e3c79135791eaca64cefee4c42aabcc3d37f2a4b35aeaa93"
+ },
+ "real.real_of_nat_eq": {
+  "name": "REAL_OF_NUM_EQ",
+  "obligations": [],
+  "result": "proved",
+  "script_sha256": "e5e94101e3891b9c63e1f134fee8d73c426199089b47484ae8863c1531d67325",
+  "source": "hol_light",
+  "statement_sha256": "1bbd2c4940a9a6cca1481e29bdb258bd4135df956a32adb5b69fa6ee49f6b832",
+  "target_sha256": "debff7c66e7d2fa1964af8162b08ec77239b6906d3e1d148544ddfc493fd58e4"
+ },
+ "real.real_of_nat_le": {
+  "name": "REAL_OF_NUM_LE",
+  "obligations": [
+   "nat.nat_less_eq_def_1",
+   "nat.nat_less_eq_def_2"
+  ],
+  "result": "proved",
+  "script_sha256": "57fc73454abb261ee0dd0b17a38b0287dd5db4b8c87103f53e867ce5829161e6",
+  "source": "hol_light",
+  "statement_sha256": "18ddfaeb41453a59df9b2bb5f61eecf5b831974116d520fac61e28dbf0a76f24",
+  "target_sha256": "8800e7d5cfa23ba3c524f3e7dd57fc80c099f60f685a452f9d7d1b4ba54c14b5"
+ },
+ "real.real_of_nat_lt": {
+  "name": "REAL_OF_NUM_LT",
+  "obligations": [
+   "nat.nat_less_def_1",
+   "nat.nat_less_def_2",
+   "real.real_less_def"
+  ],
+  "result": "proved",
+  "script_sha256": "8727d8dde1125bd437c3b514449b700878d17baf42a02ac8941be71af2c100e7",
+  "source": "hol_light",
+  "statement_sha256": "15090c1354df55c1c2f68d4c3f0af007b1df84519e7868a278b51c02e9f88913",
+  "target_sha256": "e1b71a81e3006f37e15e247483989ccfaa1178455a6088db94fe08c0d4897d7f"
+ },
+ "real.real_of_nat_mul": {
+  "name": "REAL_OF_NUM_MUL",
+  "obligations": [
+   "nat.nat_times_def_1",
+   "nat.nat_times_def_2"
+  ],
+  "result": "proved",
+  "script_sha256": "0531b5aaf0780b3ad9f14d3573e1a802b63486ed31cab9e2f117db9f65b71999",
+  "source": "hol_light",
+  "statement_sha256": "36552630c5475293e5b07a56498e857893e0232cba6631ce731058b24a30dc13",
+  "target_sha256": "16c2884b8dbe431a1115b5fb283f878e1ddcbcef92bd8a1b7311770b616648bd"
+ },
+ "real.real_sgn_def": {
+  "name": "real_sgn",
+  "obligations": [
+   "logic_base.if_P",
+   "logic_base.if_not_P",
+   "real.real_less_def",
+   "real.real_sgn_def"
+  ],
+  "result": "proved",
+  "script_sha256": "84e3ee972a23e5a61a4643097ba151abaed5e58a6cc00ac3f21c154cde25124f",
+  "source": "hol_light",
+  "statement_sha256": "95d1240cbdacc61ec942243c62ac76277fda8e0fbd698e3bed2f578237c95635",
+  "target_sha256": "f729b248a7df9eff7c45e6a50d15c579a3251d7f74891b01820951e5486ae02d"
+ },
+ "real.real_sgn_sqrt": {
+  "name": "REAL_SGN_SQRT",
+  "obligations": [
+   "real.real_sgn_def",
+   "real.sqrt_def"
+  ],
+  "result": "proved",
+  "script_sha256": "91548f22d5e74434a15fce8a5b7df242413fd6a53a10648f44fe1daf3108ca58",
+  "source": "hol_light",
+  "statement_sha256": "5a5a513cf78612c7bb5c79506a0a64603e73ee00b3c41529b32eac1ad023565a",
+  "target_sha256": "9b8ee793c86e31d7bf4784137b0f6224a7f2606b229d6545c0588cfdbdb14993"
+ },
+ "real.sqrt_def": {
+  "name": "sqrt",
+  "obligations": [
+   "logic_base.conjD1",
+   "logic_base.conjD2",
+   "logic_base.conjI",
+   "logic_base.some_AX",
+   "nat.bit0_def",
+   "nat.nat_of_nat_def",
+   "nat.nat_one_def",
+   "real.real_abs_def",
+   "real.real_nat_power_def_1",
+   "real.real_nat_power_def_2",
+   "real.real_sgn_def",
+   "real.sqrt_def"
+  ],
+  "result": "proved",
+  "script_sha256": "cdf7391dab9086cf99b88e762a61d8bf820224df4cf557001cabb44fe420518b",
+  "source": "hol_light",
+  "statement_sha256": "c158d3eadb19d7b1afc3e4337c57be0d6984d388c901a65394666bf48669776e",
+  "target_sha256": "4c6e03282638bbe848b88d35dae138292a77f68dab239ae11fe8465aa1c10187"
+ },
+ "real.sqrt_works_gen_2": {
+  "name": "REAL_SQRT_POW_2",
+  "obligations": [
+   "nat.bit0_def",
+   "nat.nat_of_nat_def",
+   "nat.nat_one_def",
+   "real.real_abs_def",
+   "real.real_nat_power_def_1",
+   "real.real_nat_power_def_2",
+   "real.sqrt_def"
+  ],
+  "result": "proved",
+  "script_sha256": "a1f9d0e758f1830e7b1da79b809b7fe97645447f7f0983a37d70954158080738",
+  "source": "hol_light",
+  "statement_sha256": "f4fda1364702cc90617c9cb94a458499a44fdbcfed7a55f8eb76189d818a4458",
+  "target_sha256": "bab73b232d1324f0420616afe1e6415d99e0c307e2dd79f8103760eb8ad93300"
+ },
+ "realanalysis.real_continuous_add_conj": {
+  "context": "analysis",
+  "name": "REAL_CONTINUOUS_ADD",
+  "obligations": [
+   "logic_base.conjD1",
+   "logic_base.conjD2",
+   "logic_base.conjI",
+   "realanalysis.real_continuous_def"
+  ],
+  "result": "proved",
+  "script_sha256": "0e93f59ac66f3dc0c66baf7d450cdb0d2ae6b45980794f334d4d12265078b78c",
+  "source": "hol_light",
+  "statement_sha256": "624c6ec6752091f1f472272e086aaeaa963541432590d7c819fe45c269b116ba",
+  "target_sha256": "3ecb155ca8737e27b2aecb7172c91acc84ec3e402de86b99d5efe5aee1ddc946"
+ },
+ "realanalysis.real_continuous_at_id": {
+  "context": "analysis",
+  "name": "REAL_CONTINUOUS_AT_ID",
+  "obligations": [
+   "realanalysis.real_continuous_def"
+  ],
+  "result": "proved",
+  "script_sha256": "1c5f369dc2c0dfade679661d53dac262a212b1f3d1c0d1c937a0dada5d0404be",
+  "source": "hol_light",
+  "statement_sha256": "c3b49e5d8b67996a7d4f92cc1f9dff3c6ce73bbd60056d23fa4b9a41a6cbcec6",
+  "target_sha256": "039c89476b484512966d276a7f5a0c9aeae8006142ed273a8b8eaafd10097664"
+ },
+ "realanalysis.real_continuous_atreal": {
+  "context": "analysis",
+  "name": "REAL_CONTINUOUS_ATREAL",
+  "obligations": [
+   "realanalysis.real_continuous_def",
+   "realanalysis.tendsto_real_def"
+  ],
+  "result": "proved",
+  "script_sha256": "ff5cc216f10a21e7f5adc40780e462f8f9c10ccaa197df3ee5d7b8d1efb494a5",
+  "source": "hol_light",
+  "statement_sha256": "f674b16bccb36279062763d4188936d07dbb32736d1d83de4c92c762e583abb9",
+  "target_sha256": "cfdcbbc98d667496a90c05f1e76e258c766ca45a1589b67da436ddd0d720ebfc"
+ },
+ "realanalysis.real_continuous_atreal_withinreal": {
+  "context": "analysis",
+  "name": "REAL_CONTINUOUS_ATREAL_WITHINREAL",
+  "obligations": [
+   "realanalysis.real_continuous_def"
+  ],
+  "result": "proved",
+  "script_sha256": "7758c96c2dc444870420b011b1a9bde655e913486fdce095cfd353e49583257c",
+  "source": "hol_light",
+  "statement_sha256": "0543f239549ff390994979306c927b7933a7719e7f329df7d97bcfd25413c45f",
+  "target_sha256": "6ea65d04e1c5f6441fc3b7ee636a10081d2e7a6df8033d93794ce38f9eed1d39"
+ },
+ "realanalysis.real_continuous_attains_inf_conj": {
+  "context": "analysis",
+  "name": "REAL_CONTINUOUS_ATTAINS_INF",
+  "obligations": [
+   "logic_base.conjD1",
+   "logic_base.conjD2",
+   "logic_base.conjI",
+   "logic_base.exE",
+   "logic_base.exI",
+   "logic_base.negE",
+   "logic_base.negI",
+   "realanalysis.real_continuous_on_def"
+  ],
+  "result": "proved",
+  "script_sha256": "e4697b1b644029f4e438d81b7df3ba64d90cc8126c7dbf51858b1cac6855dc0f",
+  "source": "hol_light",
+  "statement_sha256": "dcd24412e9e2623fa430c4bd76824279c51aa7da88fbfbeab3c44055c40dadce",
+  "target_sha256": "146472775d913d36417f69570bd90d51c44b3324e3b02ee77e9055cea83809aa"
+ },
+ "realanalysis.real_continuous_const": {
+  "context": "analysis",
+  "name": "REAL_CONTINUOUS_CONST",
+  "obligations": [
+   "realanalysis.real_continuous_def"
+  ],
+  "result": "proved",
+  "script_sha256": "631f19a04e86fadbe05f8b3672f75d4fe87eefec4ff2ed48eed1e122b3d3cf60",
+  "source": "hol_light",
+  "statement_sha256": "55c553f5496dfcd4e863b9bbd36e34a75e65e4a79c2547d8bc37f7fae7e6d95e",
+  "target_sha256": "13ae6a9a77fb26420c0e8ca0917e35c2feb70efba42c895ac23d1180eef2816f"
+ },
+ "realanalysis.real_continuous_def": {
+  "context": "analysis",
+  "name": "real_continuous",
+  "obligations": [
+   "realanalysis.real_continuous_def",
+   "realanalysis.tendsto_real_def"
+  ],
+  "result": "proved",
+  "script_sha256": "f62e9392a4409844eb27c320aef520bd9a623ec165ee921169c6ea7e1007816b",
+  "source": "hol_light",
+  "statement_sha256": "51bc265ff92e9520438286699b71a56e4f86974b70007d812cf6615c7395d3b0",
+  "target_sha256": "9501d291a8d9d233b5dc2e9d67d65351a130b9e9617a33a0a98e1db1c72f34e4"
+ },
+ "realanalysis.real_continuous_mul_conj": {
+  "context": "analysis",
+  "name": "REAL_CONTINUOUS_MUL",
+  "obligations": [
+   "logic_base.conjD1",
+   "logic_base.conjD2",
+   "logic_base.conjI",
+   "realanalysis.real_continuous_def"
+  ],
+  "result": "proved",
+  "script_sha256": "10364b9d083f0ca0b3428fbf14ca9a15eead6d87ee55ef579b968df9dc1c71ee",
+  "source": "hol_light",
+  "statement_sha256": "c37302f28b7b1b58a9dd858fb3a9afcb101cb18bf5b390c315b28c366a5f6894",
+  "target_sha256": "31116176bae0195c993ca0c23c6af84c6d88a5c39c929fd85d027fc16686fd76"
+ },
+ "realanalysis.real_continuous_on_def": {
+  "context": "analysis",
+  "name": "real_continuous_on",
+  "obligations": [
+   "logic_base.conjD1",
+   "logic_base.conjD2",
+   "logic_base.conjI",
+   "logic_base.exE",
+   "logic_base.exI",
+   "real.real_abs_def",
+   "real.real_less_def",
+   "real.real_minus_def",
+   "realanalysis.real_continuous_on_def"
+  ],
+  "result": "proved",
+  "script_sha256": "b463ce4ccbba1959e4e3e9363c577151605817681eb99e07879af748a2b4900a",
+  "source": "hol_light",
+  "statement_sha256": "9dec1e6ce7e4d51e2d64fd6af2f63c0aa137e2643d66297126b7ba8f45e72265",
+  "target_sha256": "ef4c38dcb3f7494ced3b8ade49d0a842e1072e8b84228b9204eed8c2ce54d42c"
+ },
+ "realanalysis.real_continuous_on_eq_continuous_within": {
+  "context": "analysis",
+  "name": "REAL_CONTINUOUS_ON_EQ_CONTINUOUS_WITHIN",
+  "obligations": [
+   "realanalysis.real_continuous_def",
+   "realanalysis.real_continuous_on_def"
+  ],
+  "result": "proved",
+  "script_sha256": "d9deff2a99bc965dc07a1bead3dabf95ba212eb3a7b6885dfdf79ceac66ec8fe",
+  "source": "hol_light",
+  "statement_sha256": "18c7c661320923991338290382a1315944c1eace743809e4e811f737c0e62179",
+  "target_sha256": "5758145e81a0cef0352337863785c43a93992c1d71c5187c2871c00d4eff2a7b"
+ },
+ "realanalysis.real_continuous_on_id": {
+  "context": "analysis",
+  "name": "REAL_CONTINUOUS_ON_ID",
+  "obligations": [
+   "realanalysis.real_continuous_on_def"
+  ],
+  "result": "proved",
+  "script_sha256": "13fea4d4ef569df5848b15c1c37b34b88b1162abbecac3c35f7e509c9fbc7301",
+  "source": "hol_light",
+  "statement_sha256": "6301293a1ae4b12c8772d6b41c60b180a802256a981ade4f8902d090881c96b0",
+  "target_sha256": "50bedcdb49059f3840bbf17be43a2ddd04f94972e20d25fe47f460c2fc7c71d5"
+ },
+ "realanalysis.real_continuous_on_lmul": {
+  "context": "analysis",
+  "name": "REAL_CONTINUOUS_ON_LMUL",
+  "obligations": [
+   "realanalysis.real_continuous_on_def"
+  ],
+  "result": "proved",
+  "script_sha256": "b8258f0927376d9024b586db1d11789b96de24b81fec5d6935376703367b9c5d",
+  "source": "hol_light",
+  "statement_sha256": "4a52668ce3186cf73ebddb897a63bfea3c6bfa61297ccb14489c465305606b78",
+  "target_sha256": "7e9780ed61c8c15d6d191c7d3f15fb72a8f8639c025fc5840731f0a6eae0515c"
+ },
+ "realanalysis.real_continuous_on_rmul": {
+  "context": "analysis",
+  "name": "REAL_CONTINUOUS_ON_RMUL",
+  "obligations": [
+   "realanalysis.real_continuous_on_def"
+  ],
+  "result": "proved",
+  "script_sha256": "100395e4b5afca807eaa0b094b8425d36371e0f76c37716a8e63470eb6a9cdcf",
+  "source": "hol_light",
+  "statement_sha256": "b8e7e040b99efdf1196565f4d091c17a857d4ed371b5fe9a889e5830f1c71498",
+  "target_sha256": "6a4e78bd965b9c42e1b4e0f587b089dd4587503ad02b209979b028a79381bc81"
+ },
+ "realanalysis.real_continuous_on_sub_conj": {
+  "context": "analysis",
+  "name": "REAL_CONTINUOUS_ON_SUB",
+  "obligations": [
+   "logic_base.conjD1",
+   "logic_base.conjD2",
+   "logic_base.conjI",
+   "real.real_minus_def",
+   "realanalysis.real_continuous_on_def"
+  ],
+  "result": "proved",
+  "script_sha256": "f6a077df65023b8044040cfbed65915bb841dfe6f386e7ce501bd67fe71ffb0e",
+  "source": "hol_light",
+  "statement_sha256": "2652d7c75df7d0b227d92fad31e9c4167665956de8aa7e922bb23bf31da81162",
+  "target_sha256": "028f3e8e7427054dadc8c848f39bc3314aa7517724f3a901c359bac96382c7ea"
+ },
+ "realanalysis.real_continuous_withinreal_subset_conj": {
+  "context": "analysis",
+  "name": "REAL_CONTINUOUS_WITHINREAL_SUBSET",
+  "obligations": [
+   "logic_base.conjD1",
+   "logic_base.conjD2",
+   "logic_base.conjI",
+   "realanalysis.real_continuous_def",
+   "set.subset_def"
+  ],
+  "result": "proved",
+  "script_sha256": "c038e03d11ffae7df637dd42e35f96fd72a8d99b75e4e3ac373f1d08f24fc2e7",
+  "source": "hol_light",
+  "statement_sha256": "19445d96a49f4eb25168620c2b22e4291d6c927ac0727faa1a28041690cfd732",
+  "target_sha256": "b688cbc9868a9a6e3baaf82d2dcfe09df09ff00fbdb743144ce8e76324287632"
+ },
+ "realanalysis.real_infsum_def": {
+  "context": "analysis",
+  "name": "real_infsum",
+  "obligations": [
+   "logic_base.The_def",
+   "realanalysis.real_infsum_def",
+   "realanalysis.real_sums_def"
+  ],
+  "result": "proved",
+  "script_sha256": "07162e0437c2539b6e13b914cfdf81e5a842a38c8903bb663b14b8b611513b88",
+  "source": "hol_light",
+  "statement_sha256": "4413cf121a388bd16fc30091c7bff01ddf41c6ca269eadc927c97ef1daa431a2",
+  "target_sha256": "24eccbf8733b0ae32f450678ef8ff0206cc32bce83de0620a080bfe6425fbbdb"
+ },
+ "realanalysis.real_infsum_unique": {
+  "context": "analysis",
+  "name": "REAL_INFSUM_UNIQUE",
+  "obligations": [
+   "realanalysis.real_infsum_def",
+   "realanalysis.real_sums_def"
+  ],
+  "result": "proved",
+  "script_sha256": "a148c8b13afa9c02a7dfbd5d62d62252b10cfb468566fc47bc8a671cf93cb649",
+  "source": "hol_light",
+  "statement_sha256": "24c12251d84ac12a1fbb04df6a68a8c27b8056ad068f9eb478810d2a61c65e83",
+  "target_sha256": "6646b091e52be2b8b66d41f47545d4d9df779ab24fc0b4cd55b2966fae64fe6b"
+ },
+ "realanalysis.real_power_series_conv_imp_absconv_conj": {
+  "context": "analysis",
+  "name": "REAL_POWER_SERIES_CONV_IMP_ABSCONV",
+  "obligations": [
+   "logic_base.conjD1",
+   "logic_base.conjD2",
+   "logic_base.conjI",
+   "real.real_abs_def",
+   "real.real_less_def",
+   "real.real_nat_power_def_1",
+   "real.real_nat_power_def_2",
+   "realanalysis.real_summable_def"
+  ],
+  "result": "proved",
+  "script_sha256": "34edb80865be2f0f670cd63818e6f7f94e7230a50d9282f76c943ca2668a09ed",
+  "source": "hol_light",
+  "statement_sha256": "78a31f8f166e6ca11d698bf85daa48ead82de43874182ca6268a80cac0932691",
+  "target_sha256": "75cd500b3e9bfed1d49dd8779ed67049ba49ab6d8e9a9bb79cf2d31083471198"
+ },
+ "realanalysis.real_series_0": {
+  "context": "analysis",
+  "name": "REAL_SERIES_0",
+  "obligations": [
+   "realanalysis.real_sums_def"
+  ],
+  "result": "proved",
+  "script_sha256": "2b60870e81ae7bc17dbdca246597195558681dc637907f649062412b54c7439f",
+  "source": "hol_light",
+  "statement_sha256": "badf1ec4f228c81f80af02768dac4ca3ec7b4fc36aeb0a368f88b41728e020ca",
+  "target_sha256": "95fc04cf05f5ccd335c49ec9eee8b656da3e50255a7fdf0a1ca34a4e7b143e7e"
+ },
+ "realanalysis.real_series_absconv_imp_conv": {
+  "context": "analysis",
+  "name": "REAL_SERIES_ABSCONV_IMP_CONV",
+  "obligations": [
+   "real.real_abs_def",
+   "realanalysis.real_summable_def"
+  ],
+  "result": "proved",
+  "script_sha256": "b3cb9feac9880fd5adaaf6483d378cb7b1a9373b62f10fdc17d28c84d3903456",
+  "source": "hol_light",
+  "statement_sha256": "474557f1a291b30605b249e3c420f8806fb39e0e116d1988bc2200d0535a09ff",
+  "target_sha256": "3c2895e2876db2faabeaa871e56ae9c692c27a0bf01bedee3d516230ee335a3e"
+ },
+ "realanalysis.real_series_bound_conj": {
+  "context": "analysis",
+  "name": "REAL_SERIES_BOUND",
+  "obligations": [
+   "logic_base.conjD1",
+   "logic_base.conjD2",
+   "logic_base.conjI",
+   "real.real_abs_def",
+   "realanalysis.real_sums_def"
+  ],
+  "result": "proved",
+  "script_sha256": "ec1ea4ed5c38888f67b2cd305423db85fb6b5e001a50309c92a1b72725c04edc",
+  "source": "hol_light",
+  "statement_sha256": "ae3e3564c69478320704fa4c48a1d488ae937382c001960dfb5091a181ae5fea",
+  "target_sha256": "7c2f399e75b905993cfb10a9eb25056c93a3ef7c7a612b41c1ce5fcc355b535d"
+ },
+ "realanalysis.real_series_cauchy": {
+  "context": "analysis",
+  "name": "REAL_SERIES_CAUCHY",
+  "obligations": [
+   "iterate.nat_interval_def",
+   "logic_base.exE",
+   "logic_base.exI",
+   "nat.nat_greater_eq_def",
+   "real.real_abs_def",
+   "real.real_less_def",
+   "realanalysis.real_sums_def",
+   "set.inter_def",
+   "sums.sum_def"
+  ],
+  "result": "proved",
+  "script_sha256": "b733c78702cedc0daa6394ec2e0a9c543569b969db591e1c5fdf5e76542967b4",
+  "source": "hol_light",
+  "statement_sha256": "7d6952d02b8e53eb5660faf50b67fd5f79038e242305dc3b680b1242df3c0f72",
+  "target_sha256": "283c1669b1869206e7e0f0fd7441aeadfc0d8eef66bb0b082616b46be0533929"
+ },
+ "realanalysis.real_series_lmul": {
+  "context": "analysis",
+  "name": "REAL_SERIES_LMUL",
+  "obligations": [
+   "realanalysis.real_sums_def"
+  ],
+  "result": "proved",
+  "script_sha256": "7b244b435b945963c6b6da3ef121655d721770492527e7a4a86e47578dba3e0c",
+  "source": "hol_light",
+  "statement_sha256": "43736be875de611c061f5977354aee56ac684c37e4048c51af3bcebc85b1fca2",
+  "target_sha256": "4eed8acde941a270483bafafb7584add35fb662f2cd5f79719c628277530d240"
+ },
+ "realanalysis.real_series_neg": {
+  "context": "analysis",
+  "name": "REAL_SERIES_NEG",
+  "obligations": [
+   "realanalysis.real_sums_def"
+  ],
+  "result": "proved",
+  "script_sha256": "70896cdd3dfc2720aadf64f46ac860126fd1600e14ccac885c710bec8c30ced7",
+  "source": "hol_light",
+  "statement_sha256": "e3ffec0aaab68b83b3acbc76b5bcc81a031e13f98310e9df3c7648d7887db08e",
+  "target_sha256": "da7dcf60c3849bbf9424f6a8e057dacdcc48546d58b6ddd360d2b597ea48e383"
+ },
+ "realanalysis.real_series_pos_conj": {
+  "context": "analysis",
+  "name": "REAL_SERIES_POS",
+  "obligations": [
+   "logic_base.conjD1",
+   "logic_base.conjD2",
+   "logic_base.conjI",
+   "realanalysis.real_sums_def"
+  ],
+  "result": "proved",
+  "script_sha256": "0353e0fd2af54fab0a067d9ef68d3876c26a804503d75c6c2101f8b7af7047a3",
+  "source": "hol_light",
+  "statement_sha256": "2ec37821c6a217f8ff187e40b94ba2300673adb13eaab689cf071798d344a31c",
+  "target_sha256": "1e04bc1ad1b9f463aeeed5f54fef575751712a64d14a5ce99a5a1e21c44f4462"
+ },
+ "realanalysis.real_series_restrict": {
+  "context": "analysis",
+  "name": "REAL_SERIES_RESTRICT",
+  "obligations": [
+   "logic_base.if_P",
+   "logic_base.if_not_P",
+   "realanalysis.real_sums_def",
+   "set.univ_def"
+  ],
+  "result": "proved",
+  "script_sha256": "6223d547015f6e0f997cd4954b223aa0c6d915b685eed7a9dc59535d5934768b",
+  "source": "hol_light",
+  "statement_sha256": "e68c71ee92046501f752af0f203e4a874baca328feebbdc430c191f22f157924",
+  "target_sha256": "1eead6a2449f978982ae18b6b8ed666b7685da7a19b2ed1cdefd4203b54294ce"
+ },
+ "realanalysis.real_series_terms_tozero": {
+  "context": "analysis",
+  "name": "REAL_SERIES_TERMS_TOZERO",
+  "obligations": [
+   "misc.from_def",
+   "realanalysis.real_sums_def",
+   "realanalysis.tendsto_real_def"
+  ],
+  "result": "proved",
+  "script_sha256": "08b630cee1402e3e0eab119c2a5ebea0640bfa25fded5fa4ecbc6729deeb7935",
+  "source": "hol_light",
+  "statement_sha256": "8fda05da7e89f3e5fbd99a6caf527e2db354692dd6a06ffa5e4b4f41cc4cf188",
+  "target_sha256": "dedacf7d41b1cd9d83d3858353b686f0eeff8c3f9a1a9d7efc6161e22cf5f47f"
+ },
+ "realanalysis.real_series_unique_conj": {
+  "context": "analysis",
+  "name": "REAL_SERIES_UNIQUE",
+  "obligations": [
+   "logic_base.conjD1",
+   "logic_base.conjD2",
+   "logic_base.conjI",
+   "realanalysis.real_sums_def"
+  ],
+  "result": "proved",
+  "script_sha256": "65782f44133cb7416a279ac2ccc8ea672c4d7e3018283a3698233507089dcbf8",
+  "source": "hol_light",
+  "statement_sha256": "4260b7ee75dc28b0de4de562b11b4abd69ec3a701bfaf4e7ad038905c8c0a273",
+  "target_sha256": "2ac76cca3dd71e52a16963277dd25f734761b59a29c3969dd8cac96c414d0c2a"
+ },
+ "realanalysis.real_summable_0": {
+  "context": "analysis",
+  "name": "REAL_SUMMABLE_0",
+  "obligations": [
+   "realanalysis.real_summable_def"
+  ],
+  "result": "proved",
+  "script_sha256": "51af81dc8373f7d0a837d35979b86d5da9b593f1ab45cff6473a75de26d98114",
+  "source": "hol_light",
+  "statement_sha256": "6316d1bac6e0aa7b73654bc2717069b197ce2fa7940602ca5341ee2227b9c0e4",
+  "target_sha256": "8c0f360f798544ebbe54f5bbb1301fd72f359f91d54d4e7167c791206c7c580a"
+ },
+ "realanalysis.real_summable_def": {
+  "context": "analysis",
+  "name": "real_summable",
+  "obligations": [
+   "logic_base.exE",
+   "logic_base.exI",
+   "realanalysis.real_summable_def",
+   "realanalysis.real_sums_def"
+  ],
+  "result": "proved",
+  "script_sha256": "7419ea285e817a02117c0dc71c0022e838685063b8aefee82ecd244e097358c2",
+  "source": "hol_light",
+  "statement_sha256": "2188bb67eb7d4688a6d35ffa99c93b6a4ad12a46298dcf0c6a62ef0eddd05e00",
+  "target_sha256": "edca203a728fdf5a5b774f7f1149210e177c39b55a915647d931f83b8cb6a60d"
+ },
+ "realanalysis.real_summable_finite": {
+  "context": "analysis",
+  "name": "REAL_SUMMABLE_FINITE",
+  "obligations": [
+   "realanalysis.real_summable_def",
+   "set.finite_cases",
+   "set.finite_empty",
+   "set.finite_insert",
+   "set.finite_rule_induct"
+  ],
+  "result": "proved",
+  "script_sha256": "7add656b2c0f263b0e16d4422881c63c5862c719612efc1f6520acc76b4cf9c9",
+  "source": "hol_light",
+  "statement_sha256": "45fa7fdf3fbd1667610b6d0bc57545329326be397b554f08cef4bb3c05584dde",
+  "target_sha256": "3ad3b64aad17d0f09bb843d95bf268ecf06048ca652a681c9e5cc968f98cfd9a"
+ },
+ "realanalysis.real_summable_from_elsewhere": {
+  "context": "analysis",
+  "name": "REAL_SUMMABLE_FROM_ELSEWHERE",
+  "obligations": [
+   "misc.from_def",
+   "realanalysis.real_summable_def"
+  ],
+  "result": "proved",
+  "script_sha256": "7a3eeab645af747ed5d25ac277473942e160a26f0e868c1d6f23b92668ced2f0",
+  "source": "hol_light",
+  "statement_sha256": "14659bbce7f8262cb5f0d56b4a21a07a55d3363263701fa8f636889766e63c66",
+  "target_sha256": "28fca5695a36e43cfc0b041a9f72881af3860d773436e4c7c7171ced0eb77664"
+ },
+ "realanalysis.real_summable_gp": {
+  "context": "analysis",
+  "name": "REAL_SUMMABLE_GP",
+  "obligations": [
+   "real.real_abs_def",
+   "real.real_less_def",
+   "real.real_nat_power_def_1",
+   "real.real_nat_power_def_2",
+   "realanalysis.real_summable_def"
+  ],
+  "result": "proved",
+  "script_sha256": "46c89f996ad6884a95408ad3168be881b79489ba67ac5fc627048a4c36cf10bd",
+  "source": "hol_light",
+  "statement_sha256": "832efb4e1f223d0f6443849e64968b96e5674d862096cd9cf48702c70a36690f",
+  "target_sha256": "e4662e0a73f8305806e5f410ea10306d79cf9b81064c383667698319299acd87"
+ },
+ "realanalysis.real_summable_iff_eventually": {
+  "context": "analysis",
+  "name": "REAL_SUMMABLE_IFF_EVENTUALLY",
+  "obligations": [
+   "logic_base.conjD1",
+   "logic_base.conjD2",
+   "logic_base.conjI",
+   "logic_base.exE",
+   "logic_base.exI",
+   "nat.nat_less_eq_def_1",
+   "nat.nat_less_eq_def_2",
+   "realanalysis.real_summable_def"
+  ],
+  "result": "proved",
+  "script_sha256": "8715e886da10e3f12a209ba0c043cdd9c469242715d4bfd79e25e102960fc3e5",
+  "source": "hol_light",
+  "statement_sha256": "cd4d4c0b74a83ba06f03e531e232fe070f04350f6dcd039422dd722b4c48dbc3",
+  "target_sha256": "50f34e452f2a28838502d945609ae5473bbe636de7e77cb613a8118b77432b97"
+ },
+ "realanalysis.real_summable_lmul": {
+  "context": "analysis",
+  "name": "REAL_SUMMABLE_LMUL",
+  "obligations": [
+   "realanalysis.real_summable_def"
+  ],
+  "result": "proved",
+  "script_sha256": "989dc91d21bf58731816d8db11b7eea0d5ea55bada82af3acc836b8cd3d872c7",
+  "source": "hol_light",
+  "statement_sha256": "0cb55383cbf8c37cd08e8ea6a09dea8c2f1469721e15c1091fc2a334fddc0c41",
+  "target_sha256": "5a740b728be3778b3becf4b7936986a975364bcca22adde4bec10e7a499c9f35"
+ },
+ "realanalysis.real_sums_def": {
+  "context": "analysis",
+  "name": "real_sums",
+  "obligations": [
+   "iterate.nat_interval_def",
+   "realanalysis.real_sums_def",
+   "realanalysis.tendsto_real_def",
+   "set.inter_def",
+   "sums.sum_def"
+  ],
+  "result": "proved",
+  "script_sha256": "f32c9283af53e83523bc6a3e710716581f0973e1486f1cc4cea0543d1e594e2f",
+  "source": "hol_light",
+  "statement_sha256": "cea98a143e42635417b87414fc111a133755ff03c8f2ede78a11aea3b291fd14",
+  "target_sha256": "144330e589498438f0fe1453f7940d5d55f78a369090822514bdb09c3a37bd4e"
+ },
+ "realanalysis.real_sums_gp": {
+  "context": "analysis",
+  "name": "REAL_SUMS_GP",
+  "obligations": [
+   "misc.from_def",
+   "real.real_abs_def",
+   "real.real_divide_def",
+   "real.real_less_def",
+   "real.real_minus_def",
+   "real.real_nat_power_def_1",
+   "real.real_nat_power_def_2",
+   "realanalysis.real_sums_def"
+  ],
+  "result": "proved",
+  "script_sha256": "3c9e0f5225aafed3a17f143bdb40f876eff57a8e4958ad5e048d19cfc43fe6e5",
+  "source": "hol_light",
+  "statement_sha256": "6ac4e34c0737ac47e0dd24fe6567722234ca451e393b2ce1b81356c19e886610",
+  "target_sha256": "2b8d0e7e4fa6587a175753cb8f0c7e19578ea73b5bfc68f4c9dcc6f03e2ecbbf"
+ },
+ "realanalysis.real_sums_infsum": {
+  "context": "analysis",
+  "name": "REAL_SUMS_INFSUM",
+  "obligations": [
+   "realanalysis.real_infsum_def",
+   "realanalysis.real_summable_def",
+   "realanalysis.real_sums_def"
+  ],
+  "result": "proved",
+  "script_sha256": "1775eb84362306117f548580a9ce13786f6f10d4a8d95d66d940887d6738ce43",
+  "source": "hol_light",
+  "statement_sha256": "8a258159fe12f777c28165164926657e138657daa14f24699f714349bab4fe14",
+  "target_sha256": "775328808dc4227b2842713adb8ecd782351bc60eb0b42e29ce1953583a9c14b"
+ },
+ "realanalysis.real_sums_offset_conj": {
+  "context": "analysis",
+  "name": "REAL_SUMS_OFFSET",
+  "obligations": [
+   "iterate.nat_interval_def",
+   "logic_base.conjD1",
+   "logic_base.conjD2",
+   "logic_base.conjI",
+   "misc.from_def",
+   "nat.nat_less_def_1",
+   "nat.nat_less_def_2",
+   "nat.nat_minus_def_1",
+   "nat.nat_minus_def_2",
+   "nat.nat_one_def",
+   "real.real_minus_def",
+   "realanalysis.real_sums_def",
+   "sums.sum_def"
+  ],
+  "result": "proved",
+  "script_sha256": "07e613d754723c39495c7d4ddc1ddbbbf850191ace0428eed149f561529f7d7e",
+  "source": "hol_light",
+  "statement_sha256": "12c7755c3cb9de9facb5f5eb0d369a059337fc7ff34f572a454ce94105ec7b96",
+  "target_sha256": "7d9c9416c4476c9fccd224bfd9a3d00e4cd25dd2be3b73fdc8ed2b7ced7c351a"
+ },
+ "realanalysis.real_sums_summable": {
+  "context": "analysis",
+  "name": "REAL_SUMS_SUMMABLE",
+  "obligations": [
+   "realanalysis.real_summable_def",
+   "realanalysis.real_sums_def"
+  ],
+  "result": "proved",
+  "script_sha256": "a79cc634c857fa1ba91494015e2c4dbd83c750ddbcd713450a36f6cbdbaf533e",
+  "source": "hol_light",
+  "statement_sha256": "ed0fd94845d9f3ba67505e71a4c92935823a3564e19a48ae7cda69e6aacd1d4b",
+  "target_sha256": "a6a87e30ddb552e08189af48f5791c2a50935bad87d0e672d9f0fd015d2560d8"
+ },
+ "realanalysis.real_uniformly_continuous_on_def": {
+  "context": "analysis",
+  "from": [
+   "real_uniformly_continuous_on"
+  ],
+  "obligations": [
+   "logic_base.conjD1",
+   "logic_base.conjD2",
+   "logic_base.conjI",
+   "logic_base.exE",
+   "logic_base.exI",
+   "real.real_abs_def",
+   "real.real_less_def",
+   "real.real_minus_def",
+   "realanalysis.real_uniformly_continuous_on_def"
+  ],
+  "result": "proved",
+  "script_sha256": "e63f191d6082340f77caceb8df73cfbe1f0b289ac1317e5e70153140eb250b0b",
+  "source": "hol_light",
+  "statement_sha256": "3e3f0026a23456a8c6a29a2dea4f5967a77fb42008aeb93a938159d1095f7e4c",
+  "target_sha256": "901c5de6c7c572ab4dc3a0ee3f652bfa95ef63bcf0b2b8b9ec6441b3c7e4c62a"
+ },
+ "realanalysis.reallim_def": {
+  "context": "analysis",
+  "name": "reallim",
+  "obligations": [
+   "logic_base.The_def",
+   "realanalysis.reallim_def",
+   "realanalysis.tendsto_real_def"
+  ],
+  "result": "proved",
+  "script_sha256": "bcb202e141ba2e5b548e7bc986170f1500ca96299e10221efc6055e0797fd69f",
+  "source": "hol_light",
+  "statement_sha256": "d0f3c3086760b799ef12adc142ef8c5f3a766c822ddccdc6fac139e882000cd1",
+  "target_sha256": "28c1ab0ac411153a50fa9a01bbe471f7f5ef1cbb576f1ad54a856bcc4917c8c2"
+ },
+ "realanalysis.reallim_inverse_conj": {
+  "context": "analysis",
+  "name": "REALLIM_INV",
+  "obligations": [
+   "logic_base.conjD1",
+   "logic_base.conjD2",
+   "logic_base.conjI",
+   "logic_base.negE",
+   "logic_base.negI",
+   "realanalysis.tendsto_real_def"
+  ],
+  "result": "proved",
+  "script_sha256": "f5ee53f7d3a496e05bba50b6fd8dc456d243a4b2ecfc474e664f78d581198761",
+  "source": "hol_light",
+  "statement_sha256": "8d218777048095b47623d182a62ad5951baa0324c1bfeb51de7315fabb8444f6",
+  "target_sha256": "5ad7353deebc388946ea2cf7cfe2370539d419f620cf84880297fc9780dbf2f6"
+ },
+ "realanalysis.reallim_null_comparison_conj": {
+  "context": "analysis",
+  "name": "REALLIM_NULL_COMPARISON",
+  "obligations": [
+   "logic_base.conjD1",
+   "logic_base.conjD2",
+   "logic_base.conjI",
+   "real.real_abs_def",
+   "realanalysis.tendsto_real_def"
+  ],
+  "result": "proved",
+  "script_sha256": "2c875c3c4119ad4436d90bad60208d232d257ea253dda39a33bb27dc29b01d85",
+  "source": "hol_light",
+  "statement_sha256": "67b58d5d9c9c19e9fc81cdd2544abb794f99449eeecdf6048d0b4d6756230c21",
+  "target_sha256": "e70943975de63d10f214abf362ed20655f32bf8ea0900ca36261bb9d04b5a9ad"
+ },
+ "realanalysis.reallim_real_continuous_function_conj": {
+  "context": "analysis",
+  "name": "REALLIM_REAL_CONTINUOUS_FUNCTION",
+  "obligations": [
+   "logic_base.conjD1",
+   "logic_base.conjD2",
+   "logic_base.conjI",
+   "realanalysis.real_continuous_def",
+   "realanalysis.tendsto_real_def"
+  ],
+  "result": "proved",
+  "script_sha256": "580d206e5d0ba1e793fc7dde002a39e82bd26ce467638ae89eb0b88ab98f9d3b",
+  "source": "hol_light",
+  "statement_sha256": "dfde44afd018e18d7adf920005f926b753bf79af4fca4774e573518857f65d33",
+  "target_sha256": "b53fbd87fbb158b0baf27d64f89928a91380aa3e425abf9b1b85e93572857e66"
+ },
+ "realanalysis.reallim_ubound_conj": {
+  "context": "analysis",
+  "name": "REALLIM_UBOUND",
+  "obligations": [
+   "logic_base.conjD1",
+   "logic_base.conjD2",
+   "logic_base.conjI",
+   "logic_base.negE",
+   "logic_base.negI",
+   "metric.trivial_limit_def",
+   "realanalysis.tendsto_real_def"
+  ],
+  "result": "proved",
+  "script_sha256": "e16adbc171b704c2f0d300659320e46c52353e9249485d7123bfe952dfb4962c",
+  "source": "hol_light",
+  "statement_sha256": "061f0dd4926d6a4bc7c4c609773ae452de2db010c604b999280a8e86441a84b6",
+  "target_sha256": "ca9dfdeee19a87d64008570cec07c0ee61cd0cd237ceb0c9fada79cc819fca04"
+ },
+ "realanalysis.tendsto_real_def": {
+  "context": "analysis",
+  "name": "tendsto_real",
+  "obligations": [
+   "real.real_abs_def",
+   "real.real_less_def",
+   "real.real_minus_def",
+   "realanalysis.tendsto_real_def"
+  ],
+  "result": "proved",
+  "script_sha256": "ea80e3237c93bc363c2263390bde1a225bc262a5060597d635a6f82a676a7ee2",
+  "source": "hol_light",
+  "statement_sha256": "0c98c3ce2b08c6513e82240aacf7105b31a7fcee90400f9aaa207d486aa13b1f",
+  "target_sha256": "4e5aeecdfe09897dd7541407e7376ddf431fdae6a1a63d469f2b9624daf8988d"
+ },
+ "realanalysis.withinreal_univ": {
+  "context": "analysis",
+  "name": "WITHINREAL_UNIV",
+  "obligations": [
+   "set.univ_def"
+  ],
+  "result": "proved",
+  "script_sha256": "e53a260dc7ffe61f4c6edc8383249a96ee07956ba3cd05e3ea24706b8260a413",
+  "source": "hol_light",
+  "statement_sha256": "c947190f658b3b9f3f3617d4fd360ab2d6a206a59edc27a6daae03e882f6247c",
+  "target_sha256": "1d01f773ace0d698bfdf69d25ac82753d3055441d06614f10d2f49d2136d743f"
+ },
+ "realderivative.has_real_derivative_atreal": {
+  "context": "analysis",
+  "name": "HAS_REAL_DERIVATIVE_ATREAL",
+  "obligations": [
+   "real.real_divide_def",
+   "real.real_minus_def",
+   "realanalysis.tendsto_real_def",
+   "realderivative.has_real_derivative_def"
+  ],
+  "result": "proved",
+  "script_sha256": "d2538013af362717e0e5c2ab69f886f5862a0f8e151dec2438e2764e4554df6d",
+  "source": "hol_light",
+  "statement_sha256": "ced826141f94cc01d1309cbf534c6dae00d1ad4194e5ec300893d727c6c79a9c",
+  "target_sha256": "17a3cc9313dd295a1fc341f9a465a286b51d724d8cfb94cb8280ce7e6a05d4a1"
+ },
+ "realderivative.has_real_derivative_atreal_within": {
+  "context": "analysis",
+  "name": "HAS_REAL_DERIVATIVE_ATREAL_WITHIN",
+  "obligations": [
+   "realderivative.has_real_derivative_def"
+  ],
+  "result": "proved",
+  "script_sha256": "aa57d85a0da0c92e722b2be06dc231f9c97a1cea24d4699b721cfe7ce92986cb",
+  "source": "hol_light",
+  "statement_sha256": "945d43ce8007dc0fe59236f576f8b614b2ebb89c181e005e421b38d023578560",
+  "target_sha256": "2bdde3b00f2dfb793393f0ee01ca0e53aeb4305dcae66d684eca8a27ffbcc7dc"
+ },
+ "realderivative.has_real_derivative_def": {
+  "context": "analysis",
+  "name": "has_real_derivative",
+  "obligations": [
+   "real.real_minus_def",
+   "realanalysis.tendsto_real_def",
+   "realderivative.has_real_derivative_def"
+  ],
+  "result": "proved",
+  "script_sha256": "5834c7ecb6361888abb29c9d3ff96c669349c6c72503e88ead208071817d1dcf",
+  "source": "hol_light",
+  "statement_sha256": "9fb2d01f447293590010e904af381460429f233873e5fa49cc1fa3ceaca31507",
+  "target_sha256": "683fcea5781f671bb344ee9bb9c40e651100776898305f75e27fb39d68d48f5f"
+ },
+ "realderivative.has_real_derivative_imp_continuous_atreal": {
+  "context": "analysis",
+  "name": "HAS_REAL_DERIVATIVE_IMP_CONTINUOUS_ATREAL",
+  "obligations": [
+   "realanalysis.real_continuous_def",
+   "realderivative.has_real_derivative_def"
+  ],
+  "result": "proved",
+  "script_sha256": "fe150d7a98ae2559b7bc261907b4e554a1569059e8e6e25217e3921ed27a02fd",
+  "source": "hol_light",
+  "statement_sha256": "d384ca4abb14a86b7fed6d122a6bd885c57d7fd6fa7e5331131da59ec8f399f8",
+  "target_sha256": "5908b5f7ae39f7f748017215ecd137b1fb72425ea2fb934d3a588aec9028e0ab"
+ },
+ "realderivative.has_real_derivative_lmul_within": {
+  "context": "analysis",
+  "name": "HAS_REAL_DERIVATIVE_LMUL_WITHIN",
+  "obligations": [
+   "realderivative.has_real_derivative_def"
+  ],
+  "result": "proved",
+  "script_sha256": "27f845872da6f15070f57020f32ffc94a7b067f4689014d907241a2372f68f17",
+  "source": "hol_light",
+  "statement_sha256": "1dc2d6bd96bd70ba61337df820f590af2aa617667e2a13d8b1eb3ffa9bc632ca",
+  "target_sha256": "0fff5a2c24e0ae06c63b2cc7dacf4fe6883d14692625ec5765d265a5a1095ef1"
+ },
+ "realderivative.has_real_derivative_mul_within_conj": {
+  "context": "analysis",
+  "name": "HAS_REAL_DERIVATIVE_MUL_WITHIN",
+  "obligations": [
+   "logic_base.conjD1",
+   "logic_base.conjD2",
+   "logic_base.conjI",
+   "realderivative.has_real_derivative_def"
+  ],
+  "result": "proved",
+  "script_sha256": "b73455a3f7a00a5661e3a67c6c6773313f6e17376469c64eb873c3d846ea902a",
+  "source": "hol_light",
+  "statement_sha256": "350e896cb36b6e45556bb0cab0d93cf56295b27a6693ebf6902bdc83e7bdbf5c",
+  "target_sha256": "f1aa8c06af4913b9fa1de15e05d83a82820e117cef35d648eb72971723ef4af7"
+ },
+ "realderivative.has_real_derivative_sqrt": {
+  "context": "analysis",
+  "name": "HAS_REAL_DERIVATIVE_SQRT",
+  "obligations": [
+   "nat.bit0_def",
+   "nat.nat_one_def",
+   "real.real_less_def",
+   "real.sqrt_def",
+   "realderivative.has_real_derivative_def"
+  ],
+  "result": "proved",
+  "script_sha256": "b2356ee61791079372ecca985a3e2ed5bbb957279150b9563dea6a8b661ae113",
+  "source": "hol_light",
+  "statement_sha256": "9e7f0a47a102289db5c1f5bd81714745ba1654219c9f1e0e360c5cc51b475402",
+  "target_sha256": "c93a400efe291c21e6965bfe17c7d4f5deab05c2771ca7b19cfe06d5f9b211c7"
+ },
+ "realderivative.has_real_derivative_sum_conj": {
+  "context": "analysis",
+  "name": "HAS_REAL_DERIVATIVE_SUM",
+  "obligations": [
+   "logic_base.conjD1",
+   "logic_base.conjD2",
+   "logic_base.conjI",
+   "realderivative.has_real_derivative_def",
+   "set.finite_cases",
+   "set.finite_empty",
+   "set.finite_insert",
+   "set.finite_rule_induct",
+   "sums.sum_def"
+  ],
+  "result": "proved",
+  "script_sha256": "a65c343e7d20a2ceb65b73e26b681a1dfe2ce0efa5f303967ef5c47c3416be9c",
+  "source": "hol_light",
+  "statement_sha256": "b1536d2752d60dd1cbb4a43c1e1ba5a713715a7ffeb68c86105bcebd089dda11",
+  "target_sha256": "1a2de6f2f5bc79df9b2d0d2f26445458d44ad910e5e87e439d7ad807841d8512"
+ },
+ "realderivative.has_real_derivative_within_subset_conj": {
+  "context": "analysis",
+  "name": "HAS_REAL_DERIVATIVE_WITHIN_SUBSET",
+  "obligations": [
+   "logic_base.conjD1",
+   "logic_base.conjD2",
+   "logic_base.conjI",
+   "realderivative.has_real_derivative_def",
+   "set.subset_def"
+  ],
+  "result": "proved",
+  "script_sha256": "024b7f528662484e524b66081a6109642c02b54c621c3e576fc0516b1af7e345",
+  "source": "hol_light",
+  "statement_sha256": "5231b6352017e42cd8218ea3a8f35742c10294d2bd9f7a145cd18e8a830ce6b4",
+  "target_sha256": "7e317c5f3a2f620ff123c05fea11e4031f4bf7719fa53d6a05996120a5b58d33"
+ },
+ "realderivative.has_real_derivative_withinreal": {
+  "context": "analysis",
+  "name": "HAS_REAL_DERIVATIVE_WITHINREAL",
+  "obligations": [
+   "real.real_divide_def",
+   "real.real_minus_def",
+   "realanalysis.tendsto_real_def",
+   "realderivative.has_real_derivative_def"
+  ],
+  "result": "proved",
+  "script_sha256": "b0fc6a6efbf6f001b8db3d2a20cf35a84950ecbb7bb3ddbc22d37b97f38a251f",
+  "source": "hol_light",
+  "statement_sha256": "5490be1139267330e24feb5d0f788972543e64675c0176e336e31f4016c96b0d",
+  "target_sha256": "c770c671e50ecaf7f565d61fdd200527e04805bef668e6dc2b8f70dea06dfcba"
+ },
+ "realderivative.has_real_derivative_zero_constant_conj": {
+  "context": "analysis",
+  "name": "HAS_REAL_DERIVATIVE_ZERO_CONSTANT",
+  "obligations": [
+   "logic_base.conjD1",
+   "logic_base.conjD2",
+   "logic_base.conjI",
+   "logic_base.exE",
+   "logic_base.exI",
+   "misc.is_realinterval_def",
+   "realderivative.has_real_derivative_def"
+  ],
+  "result": "proved",
+  "script_sha256": "2c291ef56ea25062a291bfcb64fd59e04896e5b5c970635d48cddce9cb510334",
+  "source": "hol_light",
+  "statement_sha256": "7aea8b06dc42c06ef01e435c99f5377f6c83ae181bec5eb92e55469dc3175cbe",
+  "target_sha256": "b79e13e1306edd606670c5c9cf8e0317db64419aecce3752f1acd121ab967cab"
+ },
+ "realderivative.real_derivative_def": {
+  "context": "analysis",
+  "name": "real_derivative",
+  "obligations": [
+   "logic_base.The_def",
+   "realderivative.has_real_derivative_def",
+   "realderivative.real_derivative_def"
+  ],
+  "result": "proved",
+  "script_sha256": "59e6c5af91a3402397552d5cd1c350290d41f204ed49704dddb8bc2fd9c5f380",
+  "source": "hol_light",
+  "statement_sha256": "fc5d87406960776ec1d45ba286e36b629fddb6d3842de5b5354bba9b3a777489",
+  "target_sha256": "2bf6e72ed7b1ac4050d33999a83221d692e6d45455c5bafcf78482842ae48155"
+ },
+ "realderivative.real_derivative_neg_right_minimum_conj": {
+  "context": "analysis",
+  "name": "REAL_DERIVATIVE_NEG_RIGHT_MINIMUM",
+  "obligations": [
+   "logic_base.conjD1",
+   "logic_base.conjD2",
+   "logic_base.conjI",
+   "misc.real_closed_interval_def",
+   "real.real_abs_def",
+   "real.real_less_def",
+   "real.real_minus_def",
+   "realderivative.has_real_derivative_def"
+  ],
+  "result": "proved",
+  "script_sha256": "1e7c04b867fff57636ce5b188c795a50adc00d8de50fbf7d68e0140de153ff5b",
+  "source": "hol_light",
+  "statement_sha256": "64f824d54c24592b569f6b16acda4c69d9aeb366e1627c9d959ef5e5d14e66d8",
+  "target_sha256": "f430134df8198f93baf732049ff3f01f7f892da4aa6d2ab8496cc080a7ca99d6"
+ },
+ "realderivative.real_derivative_pos_left_minimum_conj": {
+  "context": "analysis",
+  "name": "REAL_DERIVATIVE_POS_LEFT_MINIMUM",
+  "obligations": [
+   "logic_base.conjD1",
+   "logic_base.conjD2",
+   "logic_base.conjI",
+   "misc.real_closed_interval_def",
+   "real.real_abs_def",
+   "real.real_less_def",
+   "real.real_minus_def",
+   "realderivative.has_real_derivative_def"
+  ],
+  "result": "proved",
+  "script_sha256": "f4cb095536144d23f3dc292acf0d066601e1fabf462f08982ed1b4a065683176",
+  "source": "hol_light",
+  "statement_sha256": "aa90962447956ada0e0e19ac6f58111f8685399cf9fffd029c060d37345af389",
+  "target_sha256": "e6cd886a6468c8d6ccdb2bd5b943547cb6cb0cc9a376fb6ae74f613e821405ca"
+ },
+ "realderivative.real_derivative_unique_atreal_conj": {
+  "context": "analysis",
+  "name": "REAL_DERIVATIVE_UNIQUE_ATREAL",
+  "obligations": [
+   "logic_base.conjD1",
+   "logic_base.conjD2",
+   "logic_base.conjI",
+   "realderivative.has_real_derivative_def"
+  ],
+  "result": "proved",
+  "script_sha256": "d0fa11ac037e06f68d25246fc374f6e89f11b93f15f02f293e31dfbb2fb51468",
+  "source": "hol_light",
+  "statement_sha256": "f11b425242972786c550184841a274aa4fcef0393e5cb80347170fb585b7be4a",
+  "target_sha256": "32b0fcbf5a77acb975260aa0b25a2efeb51f09a2dc17bb73f9be0654eaf3dafe"
+ },
+ "realderivative.real_derivative_zero_maxmin_conj": {
+  "context": "analysis",
+  "name": "REAL_DERIVATIVE_ZERO_MAXMIN",
+  "obligations": [
+   "logic_base.conjD1",
+   "logic_base.conjD2",
+   "logic_base.conjI",
+   "logic_base.disjE",
+   "logic_base.disjI1",
+   "logic_base.disjI2",
+   "metric.real_open_def",
+   "realderivative.has_real_derivative_def"
+  ],
+  "result": "proved",
+  "script_sha256": "cb56a66023a2ddfc7986279cbaf205db462ca509127fbe350e630607d4be6d4e",
+  "source": "hol_light",
+  "statement_sha256": "1a812ef578ac78814ac9ce6bb34ac2519579d7222ebbf8a0842767342e6be80c",
+  "target_sha256": "28e66567e196382e7159798f61bfabe1c36e75cee6c712e0f523e9c921d44f51"
+ },
+ "realderivative.real_differentiable_def": {
+  "context": "analysis",
+  "name": "real_differentiable",
+  "obligations": [
+   "logic_base.exE",
+   "logic_base.exI",
+   "realderivative.has_real_derivative_def",
+   "realderivative.real_differentiable_def"
+  ],
+  "result": "proved",
+  "script_sha256": "5064fd1eba5d4940daf4af5838f7e84949b0966999be78dccc0a31b9cc42ab85",
+  "source": "hol_light",
+  "statement_sha256": "b3afd77e2005b4cfe77a06f45fe722f30a1cd81b957e61e5414cc51877ad1ccc",
+  "target_sha256": "016965af4b8b8327f499e483f417d4a3a9801b07424e3ccf0a44604dbe1cdd07"
+ },
+ "realderivative.real_differentiable_imp_continuous_atreal": {
+  "context": "analysis",
+  "name": "REAL_DIFFERENTIABLE_IMP_CONTINUOUS_ATREAL",
+  "obligations": [
+   "realanalysis.real_continuous_def",
+   "realderivative.real_differentiable_def"
+  ],
+  "result": "proved",
+  "script_sha256": "c86fadb3c617c8514d3e746127024b0c39ffa93b7b53380cdcacb49ceecb62a6",
+  "source": "hol_light",
+  "statement_sha256": "702ba19c438840c47fca9c7effd4d535122221f5c9d54eaa9161c959e6d23525",
+  "target_sha256": "8376883bb9b1e5ed1aafb02c40d7495cc7b2e622c53e7d49b756f44ab042bc59"
+ },
+ "realderivative.real_differentiable_imp_continuous_withinreal": {
+  "context": "analysis",
+  "name": "REAL_DIFFERENTIABLE_IMP_CONTINUOUS_WITHINREAL",
+  "obligations": [
+   "realanalysis.real_continuous_def",
+   "realderivative.real_differentiable_def"
+  ],
+  "result": "proved",
+  "script_sha256": "cc9c8dedd3a021b180b4603002cfe31be6f2adcb8d13a7aca1a284065bbc5d82",
+  "source": "hol_light",
+  "statement_sha256": "f578527c7701d9efc1325c9b7c28713cf3a82d01105d5a11b77b4218dfdab6fa",
+  "target_sha256": "12cbbf01b3c0db3929f81f4c9ed3d81a02e8fb31f8d2141d7b137ce89620f96d"
+ },
+ "realderivative.real_differentiable_on_def": {
+  "context": "analysis",
+  "name": "real_differentiable_on",
+  "obligations": [
+   "logic_base.exE",
+   "logic_base.exI",
+   "realderivative.has_real_derivative_def",
+   "realderivative.real_differentiable_on_def"
+  ],
+  "result": "proved",
+  "script_sha256": "3733c408ae34f4ab3a8a811e74c7984690017073a97a75a094fe9efe4d8b2397",
+  "source": "hol_light",
+  "statement_sha256": "27d58c684c40fed8d4d04004f5201722a16bb162befd5e03732acf8d9d08ed89",
+  "target_sha256": "6a8311e340b6796d03c823f237c0a2d65b77315ec3454b7bb02ba0e1c6455450"
+ },
+ "realderivative.real_differentiable_on_differentiable": {
+  "context": "analysis",
+  "name": "REAL_DIFFERENTIABLE_ON_DIFFERENTIABLE",
+  "obligations": [
+   "realderivative.real_differentiable_def",
+   "realderivative.real_differentiable_on_def"
+  ],
+  "result": "proved",
+  "script_sha256": "e22578ea6f3f5169003faec1639567d7ace587959249a1b26a178f6870b33d30",
+  "source": "hol_light",
+  "statement_sha256": "cbde8616967a8902a8cc6b267e0b0546ff53fdab34131e916fe771ff9e48eb5b",
+  "target_sha256": "448879f213e0b1ba2f6855e04370808a423b44d28f3d49e9fd68d07550ba3939"
+ },
+ "realderivative.real_differentiable_on_imp_real_continuous_on": {
+  "context": "analysis",
+  "name": "REAL_DIFFERENTIABLE_ON_IMP_REAL_CONTINUOUS_ON",
+  "obligations": [
+   "realanalysis.real_continuous_on_def",
+   "realderivative.real_differentiable_on_def"
+  ],
+  "result": "proved",
+  "script_sha256": "ed4b5ef1ff7acdd0cb994b0f86a09d970d4ccff09343e0270c1b783fed70b844",
+  "source": "hol_light",
+  "statement_sha256": "0b791a94c9623d3847852b565d445bdbf4526d523df57e9bab9432871bb06959",
+  "target_sha256": "315b1f97d0a68b3deac888021d753966ee48a6351133e74e7769d3ef5fac67c5"
+ },
+ "realderivative.real_rolle_conj": {
+  "context": "analysis",
+  "name": "REAL_ROLLE",
+  "obligations": [
+   "logic_base.conjD1",
+   "logic_base.conjD2",
+   "logic_base.conjI",
+   "logic_base.exE",
+   "logic_base.exI",
+   "misc.real_closed_interval_def",
+   "misc.real_open_interval_def",
+   "real.real_less_def",
+   "realanalysis.real_continuous_on_def",
+   "realderivative.has_real_derivative_def"
+  ],
+  "result": "proved",
+  "script_sha256": "b790f975501864b1fbe29d28288ff3758b95e882646d3ef9446071bf8399019e",
+  "source": "hol_light",
+  "statement_sha256": "ea02d7ba3ae3ee8cb9a6e4017de9f7208e4b90969f544d486f675992771452f4",
+  "target_sha256": "cafd1b5232cef84af55c7438619f1d0c007d9ed9d74a4bc7c337f6ae9f625eda"
+ },
+ "realderivative.reallim_1_over_n": {
+  "context": "analysis",
+  "name": "REALLIM_1_OVER_N",
+  "obligations": [
+   "realanalysis.tendsto_real_def"
+  ],
+  "result": "proved",
+  "script_sha256": "0b4ac65fa64f3b1467af20e136af6eb8701f5e72a0bcfbf41392646c26b71e67",
+  "source": "hol_light",
+  "statement_sha256": "73c5cafcae4899cc821a46327b38a19cd04647b16b528275a09dd4498381df67",
+  "target_sha256": "4c3161fab0b358b945d74573c5a3cc1dbfbba2f37717478e10d75d93c67bfc74"
+ },
+ "realintegral.absolutely_real_integrable_add_conj": {
+  "context": "analysis",
+  "name": "ABSOLUTELY_REAL_INTEGRABLE_ADD",
+  "obligations": [
+   "logic_base.conjD1",
+   "logic_base.conjD2",
+   "logic_base.conjI",
+   "realintegral.absolutely_real_integrable_on_def"
+  ],
+  "result": "proved",
+  "script_sha256": "b20af0ddeef6bd822f7f673b3bb7141bdc90b697343755222585961c7b1f3179",
+  "source": "hol_light",
+  "statement_sha256": "2ee90a88c7d7a9f71d9cf75d00e2961fbeed7587905fc24620519c1d15d098ba",
+  "target_sha256": "3ad269f53f2a918a5e1dbb208949f9b1238ed90b85ccff3c4495b28c504254b7"
+ },
+ "realintegral.absolutely_real_integrable_integrable_bound_conj": {
+  "context": "analysis",
+  "name": "ABSOLUTELY_REAL_INTEGRABLE_INTEGRABLE_BOUND",
+  "obligations": [
+   "logic_base.conjD1",
+   "logic_base.conjD2",
+   "logic_base.conjI",
+   "real.real_abs_def",
+   "realintegral.absolutely_real_integrable_on_def",
+   "realintegral.real_integrable_on_def"
+  ],
+  "result": "proved",
+  "script_sha256": "bb665a622b14204b5e166f536ebc2c178efb8d99d37641d8b0576ffcfc570496",
+  "source": "hol_light",
+  "statement_sha256": "aaeff3ffd7e738c996dddd495e6d00f5601cc00bad735517f816b1aa40db2958",
+  "target_sha256": "b7ef4d689bf2b5ef27cb52fd4b8bd31e3210d849cab1c8ee0de07de5ced4a6f5"
+ },
+ "realintegral.absolutely_real_integrable_min_conj": {
+  "context": "analysis",
+  "name": "ABSOLUTELY_REAL_INTEGRABLE_MIN",
+  "obligations": [
+   "logic_base.conjD1",
+   "logic_base.conjD2",
+   "logic_base.conjI",
+   "real.real_min_def",
+   "realintegral.absolutely_real_integrable_on_def"
+  ],
+  "result": "proved",
+  "script_sha256": "05fe7f421f87822343736a2d58ca2eef218c95f78ec4e48c958d12e7ab2eb7df",
+  "source": "hol_light",
+  "statement_sha256": "e97cefbf1cca6f932ec3bd6a205ef8c0c1ef524d1ff7485b88a64fe970f2ed81",
+  "target_sha256": "e05f3684bc468dff2414f998a67bd8b33942c4f1b5e45eb97864d26a9970c83b"
+ },
+ "realintegral.absolutely_real_integrable_on_def": {
+  "context": "analysis",
+  "name": "absolutely_real_integrable_on",
+  "obligations": [
+   "logic_base.conjD1",
+   "logic_base.conjD2",
+   "logic_base.conjI",
+   "real.real_abs_def",
+   "realintegral.absolutely_real_integrable_on_def",
+   "realintegral.real_integrable_on_def"
+  ],
+  "result": "proved",
+  "script_sha256": "4ddb535da7267ce4118d4dd5d0fda0555c82ab62615ef1cc393a1dec700fd373",
+  "source": "hol_light",
+  "statement_sha256": "cebfa0b500ccaf37c29b45f215158fc4d79a05d7a2ef1fcd3379652a98c3dc33",
+  "target_sha256": "6cfd117e60851f79ac3ff7aaa986081b3b1e899c01e177f3adbb33531ca1f6cf"
+ },
+ "realintegral.has_real_integral_add_conj": {
+  "context": "analysis",
+  "name": "HAS_REAL_INTEGRAL_ADD",
+  "obligations": [
+   "logic_base.conjD1",
+   "logic_base.conjD2",
+   "logic_base.conjI"
+  ],
+  "result": "proved",
+  "script_sha256": "a6945ba4f481e16bca4f2660c7b1f38ead5185fe5f3a936df8497435124d350d",
+  "source": "hol_light",
+  "statement_sha256": "ad7087ef585460008947935e8ad1eaac87381cf6f71e6ec276f2124926085eb8",
+  "target_sha256": "49407ce0f969ccea3ec0e58833fedb4176a94b847754682e160a91e71416edd8"
+ },
+ "realintegral.has_real_integral_bound_conj": {
+  "context": "analysis",
+  "name": "HAS_REAL_INTEGRAL_BOUND",
+  "obligations": [
+   "logic_base.conjD1",
+   "logic_base.conjD2",
+   "logic_base.conjI",
+   "misc.real_closed_interval_def",
+   "real.real_abs_def",
+   "real.real_minus_def"
+  ],
+  "result": "proved",
+  "script_sha256": "638e1c7e9612e59275c6f9faf1866de0b1e65587b0825bdea09dc48757fe3dbb",
+  "source": "hol_light",
+  "statement_sha256": "2a9dbd88176bf180c9957607d63399340a156417acc57a4c2fe50ec9d83672b2",
+  "target_sha256": "bb85a037f68c6fca75ed5ebe602fd40f3d318f2687313c82a9fbcd37ea442e59"
+ },
+ "realintegral.has_real_integral_combine_conj": {
+  "context": "analysis",
+  "name": "HAS_REAL_INTEGRAL_COMBINE",
+  "obligations": [
+   "logic_base.conjD1",
+   "logic_base.conjD2",
+   "logic_base.conjI",
+   "misc.real_closed_interval_def"
+  ],
+  "result": "proved",
+  "script_sha256": "43287e8b4f5ce7d86d2946f7b635d7454f50a104b0050ef03cf937a1864bb381",
+  "source": "hol_light",
+  "statement_sha256": "030923102d7c5fd6920be497f6fb75b1243223c2c2822bdae728cb993a8118f4",
+  "target_sha256": "b3fceb1872a8c319068e2aa1b387e350db6ad23dca5d85416cd75f130ec2c938"
+ },
+ "realintegral.has_real_integral_is_0": {
+  "context": "analysis",
+  "name": "HAS_REAL_INTEGRAL_IS_0",
+  "obligations": [],
+  "result": "proved",
+  "script_sha256": "2aa0a731d027dc9d7201b99a2612d19d98637d847b13f3a00382d3698cdd0a11",
+  "source": "hol_light",
+  "statement_sha256": "8c48b371fcf43ce63fc449af1f76104ad30caec14ac6591ffb6ed5d92a53e0c9",
+  "target_sha256": "f2d7ecc00b076e4f0f3e3d1dd44e272770620c8bd748019079046ed7a49f28cb"
+ },
+ "realintegral.has_real_integral_le_conj": {
+  "context": "analysis",
+  "name": "HAS_REAL_INTEGRAL_LE",
+  "obligations": [
+   "logic_base.conjD1",
+   "logic_base.conjD2",
+   "logic_base.conjI"
+  ],
+  "result": "proved",
+  "script_sha256": "8b88c1313baf642876c8605b26cd1de54d89c2d266b363efd5760b5f66e2e38e",
+  "source": "hol_light",
+  "statement_sha256": "2eb21a0bb11150ed73e6301da35c0c39e8a89769b2e0755be5ff4128ff1470c1",
+  "target_sha256": "f3adb09b68ab0b546bc619e0af74968479cd1bb56d825fdf2e071d516baa35c6"
+ },
+ "realintegral.has_real_integral_lmul": {
+  "context": "analysis",
+  "name": "HAS_REAL_INTEGRAL_LMUL",
+  "obligations": [],
+  "result": "proved",
+  "script_sha256": "64da5236b26528112ba1a272011e89a7a8df327891b467a2fde04df1a68e322f",
+  "source": "hol_light",
+  "statement_sha256": "e43b0ff7544f5322dd8208b6f27fcd22a90c536ed76255c8142de13fa1506415",
+  "target_sha256": "faf811e30df7b39b6d0b67f1a48aef7f5970461c720e718343dd3b34acf09f7e"
+ },
+ "realintegral.has_real_integral_neg": {
+  "context": "analysis",
+  "name": "HAS_REAL_INTEGRAL_NEG",
+  "obligations": [],
+  "result": "proved",
+  "script_sha256": "4e82185dce8afbe64e92376a6f1a09cf07a76867d8d5276ee595158e39dcebd5",
+  "source": "hol_light",
+  "statement_sha256": "ed01d731892a88374b915c83a1008f77010693b57445826cfc299de5fba7de7c",
+  "target_sha256": "e5d9cebc5fa2eed64d5ae8b9d5e72764afaa392dd566c7ccdb9d1db2c63bd1a7"
+ },
+ "realintegral.has_real_integral_null": {
+  "context": "analysis",
+  "name": "HAS_REAL_INTEGRAL_NULL",
+  "obligations": [
+   "misc.real_closed_interval_def"
+  ],
+  "result": "proved",
+  "script_sha256": "dddf593c3e3e4750d9874084decdc78512924d14261e6c11c1f2fb6d4c8ae387",
+  "source": "hol_light",
+  "statement_sha256": "376c3ef2653328a75d213a74d6d1aa244e7def892a0c2db99af084e983b02f0c",
+  "target_sha256": "c75d000f9c2346c42ec9f0bbcc1ed31d6e8670e03028d06f9e2e4aae9d004b5f"
+ },
+ "realintegral.has_real_integral_open_interval": {
+  "context": "analysis",
+  "name": "HAS_REAL_INTEGRAL_OPEN_INTERVAL",
+  "obligations": [
+   "misc.real_closed_interval_def",
+   "misc.real_open_interval_def"
+  ],
+  "result": "proved",
+  "script_sha256": "7302324dfc82ca78ea13a9be7dc36bc3fc6f623cab5f1ffb91e37190561554a4",
+  "source": "hol_light",
+  "statement_sha256": "dba75d19af1f1285e7de7d5d9c1cd4e8d4af49c4f58bb28e07109b84d66596e7",
+  "target_sha256": "a423c8d47cecbe5d27c32d2a6f1673b221409bd511b496d7f806bd9f9d1a3ffe"
+ },
+ "realintegral.has_real_integral_reflect_gen": {
+  "context": "analysis",
+  "name": "HAS_REAL_INTEGRAL_REFLECT_GEN",
+  "obligations": [
+   "set.image_def"
+  ],
+  "result": "proved",
+  "script_sha256": "2c29d4522801e0fb56c1960df43082236f4fa3e5f2d676fd0e2217a51c5d7ed6",
+  "source": "hol_light",
+  "statement_sha256": "b50090ea697501563791e144b5336e7286ed73b812b7f21626705e5339e0ceb7",
+  "target_sha256": "87aad3b197c014543a472b9ad65665c61dcd0032360c9fb6da58342425ed2486"
+ },
+ "realintegral.has_real_integral_reflect_lemma": {
+  "context": "analysis",
+  "name": "HAS_REAL_INTEGRAL_REFLECT_LEMMA",
+  "obligations": [
+   "misc.real_closed_interval_def"
+  ],
+  "result": "proved",
+  "script_sha256": "a363df1d6ef36c3aa003e2e6bc526d21888a508f056d84c99a4da8b88f6e9498",
+  "source": "hol_light",
+  "statement_sha256": "1d8ad2cf81e4a28cea2498c56c36f202e617603dd15a095d90de95d5fb0135cb",
+  "target_sha256": "2a19f5d8c87a2691817b9ec228687b5947ad670c25eac969035cabebc9c088f6"
+ },
+ "realintegral.has_real_integral_restrict": {
+  "context": "analysis",
+  "name": "HAS_REAL_INTEGRAL_RESTRICT",
+  "obligations": [
+   "logic_base.if_P",
+   "logic_base.if_not_P",
+   "set.subset_def"
+  ],
+  "result": "proved",
+  "script_sha256": "0256af01273efad0cd4f2fbbf06a90d80bcdce942c8a045d3ca2b331d469573e",
+  "source": "hol_light",
+  "statement_sha256": "8fb5bd8b629d3b04dbfbc4225b3bbb8be364060080296a73baef258a4b6f9b10",
+  "target_sha256": "1f03fdb92104e3d483960f90e63d3f4bd33f2982bbafc748a99c4c3063b19446"
+ },
+ "realintegral.has_real_integral_substitution_conj": {
+  "context": "analysis",
+  "name": "HAS_REAL_INTEGRAL_SUBSTITUTION",
+  "obligations": [
+   "logic_base.conjD1",
+   "logic_base.conjD2",
+   "logic_base.conjI",
+   "misc.real_closed_interval_def",
+   "realanalysis.real_continuous_on_def",
+   "realderivative.has_real_derivative_def",
+   "realintegral.real_integral_def",
+   "set.diff_def",
+   "set.image_def",
+   "set.subset_def"
+  ],
+  "result": "proved",
+  "script_sha256": "6f0025730f01d67229d2fb6b7d1ae8e2e328b3643c54144f5a9d223322a611d5",
+  "source": "hol_light",
+  "statement_sha256": "7f8f870cd550bb44c2a433b354496349b24eb675ec5893f4509358d5ea0a96ce",
+  "target_sha256": "f0143914ceaefd7d5a9527fe2ddc009dbfa6b443e2e75525a96a2dac8197f66c"
+ },
+ "realintegral.has_real_integral_substitution_simple_conj": {
+  "context": "analysis",
+  "name": "HAS_REAL_INTEGRAL_SUBSTITUTION_SIMPLE",
+  "obligations": [
+   "logic_base.conjD1",
+   "logic_base.conjD2",
+   "logic_base.conjI",
+   "misc.real_closed_interval_def",
+   "realanalysis.real_continuous_on_def",
+   "realderivative.has_real_derivative_def",
+   "realintegral.real_integral_def",
+   "set.image_def",
+   "set.subset_def"
+  ],
+  "result": "proved",
+  "script_sha256": "c7483c22d863cd52d12a7f775e2c13bf61c9d8006a641cca715e2af46b2db9d1",
+  "source": "hol_light",
+  "statement_sha256": "0ee941073ab0aec7010e06648088ad8a1b818915e638dc14b4504e2c00afa530",
+  "target_sha256": "98590b87b9a0d839a0cd860cfe1571c74d740c13f1f2e8b4bd9593cdbd8088c5"
+ },
+ "realintegral.has_real_integral_substitution_strong_conj": {
+  "context": "analysis",
+  "name": "HAS_REAL_INTEGRAL_SUBSTITUTION_STRONG",
+  "obligations": [
+   "logic_base.conjD1",
+   "logic_base.conjD2",
+   "logic_base.conjI",
+   "misc.real_closed_interval_def",
+   "realanalysis.real_continuous_def",
+   "realanalysis.real_continuous_on_def",
+   "realderivative.has_real_derivative_def",
+   "realintegral.real_integrable_on_def",
+   "realintegral.real_integral_def",
+   "set.diff_def",
+   "set.image_def",
+   "set.subset_def"
+  ],
+  "result": "proved",
+  "script_sha256": "ccc59672b770475702f2a3f69f4f8b6857094ed78f25f6f2137cfe9be11a425c",
+  "source": "hol_light",
+  "statement_sha256": "0b274b702a208bca0f5937da379f67a54c260fadaa19c392f9843537bd1c1e63",
+  "target_sha256": "0e83b05ac3255e78095174c6701b5ea03b307b0a344e42396d6a06c69619a489"
+ },
+ "realintegral.has_real_integral_sum_conj": {
+  "context": "analysis",
+  "name": "HAS_REAL_INTEGRAL_SUM",
+  "obligations": [
+   "logic_base.conjD1",
+   "logic_base.conjD2",
+   "logic_base.conjI",
+   "set.finite_cases",
+   "set.finite_empty",
+   "set.finite_insert",
+   "set.finite_rule_induct",
+   "sums.sum_def"
+  ],
+  "result": "proved",
+  "script_sha256": "b62a73f070bf09eaea1a18365a96c31c8e012f177d2ddb7ddd473d763c1c39f6",
+  "source": "hol_light",
+  "statement_sha256": "42a001e916412524b6a0db9d30d031ac9346ef8ae4abc1edb1b3b39484169975",
+  "target_sha256": "f1c45151a34c325489c6a994729606c1c5e656552547c08c02773586a42749d2"
+ },
+ "realintegral.has_real_integral_unique_conj": {
+  "context": "analysis",
+  "name": "HAS_REAL_INTEGRAL_UNIQUE",
+  "obligations": [
+   "logic_base.conjD1",
+   "logic_base.conjD2",
+   "logic_base.conjI"
+  ],
+  "result": "proved",
+  "script_sha256": "83bbf9570e961e3f5197dadb489931260d51d7a9cea56319a457afd34285cac2",
+  "source": "hol_light",
+  "statement_sha256": "6cd25f94107ca8c893606beac8be9245d8e83f7e3eec69c0a75bfacf01a1280b",
+  "target_sha256": "d9ad7022b92454e8f8e2a0f5b301437870dc9903d9d679ff59f974564631194f"
+ },
+ "realintegral.has_real_measure_affinity": {
+  "context": "analysis",
+  "name": "HAS_REAL_MEASURE_AFFINITY",
+  "obligations": [
+   "real.real_abs_def",
+   "realintegral.has_real_measure_def",
+   "set.image_def"
+  ],
+  "result": "proved",
+  "script_sha256": "ae3302a4b8535a67e193d0fd6dbc470a24888e2487c05be7ba944007b09095f8",
+  "source": "hol_light",
+  "statement_sha256": "ab6c023b40f919825bd2d9d05a2353e9f5d924e938073d0118ba02622af098d7",
+  "target_sha256": "692a84c3c72a6cd72582d126ceb323861ed838503a7a29bc448dd0661d06f6de"
+ },
+ "realintegral.has_real_measure_def": {
+  "context": "analysis",
+  "name": "has_real_measure",
+  "obligations": [
+   "realintegral.has_real_measure_def"
+  ],
+  "result": "proved",
+  "script_sha256": "e70cee0256ad628601201e17a3e40784de37042d549860586d96a1591e66ece7",
+  "source": "hol_light",
+  "statement_sha256": "2cb4b5faee0384f46c111ce273293a9bf86de687b0c47d14f544ddf0d6f4ea98",
+  "target_sha256": "12687b3be0d3742f2294ae3b5728192345a26221d242b075b2d4ae072a866226"
+ },
+ "realintegral.has_real_measure_diff_subset_conj": {
+  "context": "analysis",
+  "name": "HAS_REAL_MEASURE_DIFF_SUBSET",
+  "obligations": [
+   "logic_base.conjD1",
+   "logic_base.conjD2",
+   "logic_base.conjI",
+   "real.real_minus_def",
+   "realintegral.has_real_measure_def",
+   "set.diff_def",
+   "set.subset_def"
+  ],
+  "result": "proved",
+  "script_sha256": "b15cf9e3203020195a067f38b6afc0037f57d13cd49a1e1edc96aa69eb90b448",
+  "source": "hol_light",
+  "statement_sha256": "faa5830ed448b89c7e5e7d94fd6211b169609158c99dee4887296ba690e89fb5",
+  "target_sha256": "36e7d3886260086061521a0384f30f345a1040af6635ec1b907344be03b77ed5"
+ },
+ "realintegral.real_fundamental_theorem_of_calculus_conj": {
+  "context": "analysis",
+  "name": "REAL_FUNDAMENTAL_THEOREM_OF_CALCULUS",
+  "obligations": [
+   "logic_base.conjD1",
+   "logic_base.conjD2",
+   "logic_base.conjI",
+   "misc.real_closed_interval_def",
+   "real.real_minus_def",
+   "realderivative.has_real_derivative_def"
+  ],
+  "result": "proved",
+  "script_sha256": "b8d2a9809978e41227d25871d8c7214b8da7798aac32fc8e3f9f0d9db5365077",
+  "source": "hol_light",
+  "statement_sha256": "21b5034b03f052f7be113affaaa0d824ee477625ef605fc4d23f89f72055a052",
+  "target_sha256": "f5b57c6a2964aac21155293c9c1613e082234822cec5170c589b578e06f17bd5"
+ },
+ "realintegral.real_fundamental_theorem_of_calculus_interior_strong_conj": {
+  "context": "analysis",
+  "name": "REAL_FUNDAMENTAL_THEOREM_OF_CALCULUS_INTERIOR_STRONG",
+  "obligations": [
+   "logic_base.conjD1",
+   "logic_base.conjD2",
+   "logic_base.conjI",
+   "misc.real_closed_interval_def",
+   "misc.real_open_interval_def",
+   "real.real_minus_def",
+   "realanalysis.real_continuous_on_def",
+   "realderivative.has_real_derivative_def",
+   "set.diff_def"
+  ],
+  "result": "proved",
+  "script_sha256": "6216ebead84cfb0777fb452b5fdac223a186400289331494f95e7aecb7133c8c",
+  "source": "hol_light",
+  "statement_sha256": "54ff5a28d9dd27201bcb0998792fa1acbe6f9756fe1be68233f1c3f398ae14fb",
+  "target_sha256": "6981da8c4fdabc1bb7fdba90048012506c7bfa98d7ad26318c1e53949185ed02"
+ },
+ "realintegral.real_integrable_continuous": {
+  "context": "analysis",
+  "name": "REAL_INTEGRABLE_CONTINUOUS",
+  "obligations": [
+   "misc.real_closed_interval_def",
+   "realanalysis.real_continuous_on_def",
+   "realintegral.real_integrable_on_def"
+  ],
+  "result": "proved",
+  "script_sha256": "70610463694cb44c4029dc2739aa0c03cf2c68a4b8a054b149ca3127730343d2",
+  "source": "hol_light",
+  "statement_sha256": "03e0dbb66ca08e9e21c05f39877cfd0b434e26dcd21ab429735b9492708650d1",
+  "target_sha256": "bca276b3321a00bf991aaec7dc0cfead6d370c4418e845be4e1dcd4d87ee30c4"
+ },
+ "realintegral.real_integrable_on_def": {
+  "context": "analysis",
+  "name": "real_integrable_on",
+  "obligations": [
+   "logic_base.exE",
+   "logic_base.exI",
+   "realintegral.real_integrable_on_def"
+  ],
+  "result": "proved",
+  "script_sha256": "004a5432a19fc99c7ac46aba6ccd6aa7cca5585bd9ca4f694493f5e3a2d7ca62",
+  "source": "hol_light",
+  "statement_sha256": "caa030a5e8248fd1fed5fd136cc66018b5a7489019326722c354ba44afd1e24e",
+  "target_sha256": "3f2d5c03b3dc1ec6c047c0fa02522c4902163869e1fdf22ebe553391b1ba44ea"
+ },
+ "realintegral.real_integrable_on_subinterval_conj": {
+  "context": "analysis",
+  "name": "REAL_INTEGRABLE_ON_SUBINTERVAL",
+  "obligations": [
+   "logic_base.conjD1",
+   "logic_base.conjD2",
+   "logic_base.conjI",
+   "misc.real_closed_interval_def",
+   "realintegral.real_integrable_on_def",
+   "set.subset_def"
+  ],
+  "result": "proved",
+  "script_sha256": "06afc441ec3f31be17ef90f14dddefe7834e044a18f17fbf0ced5f5b2a9a3052",
+  "source": "hol_light",
+  "statement_sha256": "a6440410675b077d5e8a9a33cb0c431a8bb679d726b7097b1da0e062e4e6bef5",
+  "target_sha256": "88b4feb359669f750e204c8521e6a672bd4b78ee4881e749bce9142f0dd4204c"
+ },
+ "realintegral.real_integrable_straddle": {
+  "context": "analysis",
+  "name": "REAL_INTEGRABLE_STRADDLE",
+  "obligations": [
+   "logic_base.conjD1",
+   "logic_base.conjD2",
+   "logic_base.conjI",
+   "logic_base.exE",
+   "logic_base.exI",
+   "real.real_abs_def",
+   "real.real_less_def",
+   "real.real_minus_def",
+   "realintegral.real_integrable_on_def"
+  ],
+  "result": "proved",
+  "script_sha256": "c8ed611ae23f5d6e236a17bd2e134821f3aee79d7ace2e83c4c042e8ce765498",
+  "source": "hol_light",
+  "statement_sha256": "9c380c367c2d274c8cc7d6f13a1e82de53df66a9e4390badac8d9ebcc7bf0872",
+  "target_sha256": "db1fd3b126fe8392150eb185108de91abbdccbc203c89e544e5c35e5c37ef0eb"
+ },
+ "realintegral.real_integrable_uniform_limit": {
+  "context": "analysis",
+  "name": "REAL_INTEGRABLE_UNIFORM_LIMIT",
+  "obligations": [
+   "logic_base.conjD1",
+   "logic_base.conjD2",
+   "logic_base.conjI",
+   "logic_base.exE",
+   "logic_base.exI",
+   "misc.real_closed_interval_def",
+   "real.real_abs_def",
+   "real.real_less_def",
+   "real.real_minus_def",
+   "realintegral.real_integrable_on_def"
+  ],
+  "result": "proved",
+  "script_sha256": "4ed1acc6e94c74cb23c1f01a1193a3d5fc19947fb61b4ecaea3f225f0a2d1306",
+  "source": "hol_light",
+  "statement_sha256": "ff4175fc01df81b35dcd20f80bfdc3f4a7e9e19fe1fa0641e2f805e88fde726c",
+  "target_sha256": "89d74000b86950aa2e7e215761fb418d5287520c526b8a0a8b8cb773cdbec6c4"
+ },
+ "realintegral.real_integral_def": {
+  "context": "analysis",
+  "name": "real_integral",
+  "obligations": [
+   "logic_base.The_def",
+   "realintegral.real_integral_def"
+  ],
+  "result": "proved",
+  "script_sha256": "af70c6f22993dd3bbe6bb5ff2b28a8b036617957f79d69dd3ad3e85ab7444ee3",
+  "source": "hol_light",
+  "statement_sha256": "71d642c4d4f6d34dc32d81a744aea03aa5fd88e966531a34cf9b89901611e67d",
+  "target_sha256": "b89decc86628d50b7dfd4656666ef3313867ecf37971117a4c70d28528f0be81"
+ },
+ "realintegral.real_integral_has_real_derivative_pointwise_conj": {
+  "context": "analysis",
+  "name": "REAL_INTEGRAL_HAS_REAL_DERIVATIVE_POINTWISE",
+  "obligations": [
+   "logic_base.conjD1",
+   "logic_base.conjD2",
+   "logic_base.conjI",
+   "misc.real_closed_interval_def",
+   "realanalysis.real_continuous_def",
+   "realderivative.has_real_derivative_def",
+   "realintegral.real_integrable_on_def",
+   "realintegral.real_integral_def"
+  ],
+  "result": "proved",
+  "script_sha256": "7029599532b4cdb951cf839e195e8394f1ce6c4ddf83e0fb5a6f12218c72b446",
+  "source": "hol_light",
+  "statement_sha256": "b4886fa078ea86d8ef7d0e271db09aa9d0b142f8d782d9cfac82ed53f6258139",
+  "target_sha256": "4b723a915e1ac6d89360519bc5b5a4bd0308b81c2996d4f49058d051898ef211"
+ },
+ "realintegral.real_measurable_def": {
+  "context": "analysis",
+  "name": "real_measurable",
+  "obligations": [
+   "logic_base.exE",
+   "logic_base.exI",
+   "realintegral.has_real_measure_def",
+   "realintegral.real_measurable_def"
+  ],
+  "result": "proved",
+  "script_sha256": "ef5f8af01189740e850a4564411ec9b409c11cee70c0586f2198c2183fa686b6",
+  "source": "hol_light",
+  "statement_sha256": "0c0f5ce76dafcec9f9194d00618af279f236bbb142010329a43df2dd90c34923",
+  "target_sha256": "c0d364a46e35636ddf1dd9231cfa7f6648700a85245b86ba31d9c2d670c80e53"
+ },
+ "realintegral.real_measurable_diff_conj": {
+  "context": "analysis",
+  "name": "REAL_MEASURABLE_DIFF",
+  "obligations": [
+   "logic_base.conjD1",
+   "logic_base.conjD2",
+   "logic_base.conjI",
+   "realintegral.real_measurable_def",
+   "set.diff_def"
+  ],
+  "result": "proved",
+  "script_sha256": "2e883aaeb51abc55e59e12656d426a91b3e95d8edea5228e0b35540fec6c1a3f",
+  "source": "hol_light",
+  "statement_sha256": "9be5a5d5094aae341ad330509744e07049fd0f57213d02af2228253d600f6f0a",
+  "target_sha256": "2dcaa7561707d508f038737d0794d4a6c17aa86d735c0a949faccacace002fb0"
+ },
+ "realintegral.real_measure_def": {
+  "context": "analysis",
+  "name": "real_measure",
+  "obligations": [
+   "logic_base.The_def",
+   "realintegral.has_real_measure_def",
+   "realintegral.real_measure_def"
+  ],
+  "result": "proved",
+  "script_sha256": "906bb02c6344e585c9969a9c287ea4ccfe2b47f5be817e727bc04e59b4d1468b",
+  "source": "hol_light",
+  "statement_sha256": "34e075f91ced328a3c2e0e81fd0c4e9c4f73dda64bc4809e2e65d2f0fb9b0a36",
+  "target_sha256": "1389058a284721a42e656527b5207098b35cfb546bc3bacc537db1207097bc10"
+ },
+ "realseries.has_real_derivative_sequence_conj": {
+  "context": "analysis",
+  "name": "HAS_REAL_DERIVATIVE_SEQUENCE",
+  "obligations": [
+   "logic_base.conjD1",
+   "logic_base.conjD2",
+   "logic_base.conjI",
+   "logic_base.exE",
+   "logic_base.exI",
+   "misc.is_realinterval_def",
+   "nat.nat_greater_eq_def",
+   "real.real_abs_def",
+   "real.real_less_def",
+   "real.real_minus_def",
+   "realanalysis.tendsto_real_def",
+   "realderivative.has_real_derivative_def"
+  ],
+  "result": "proved",
+  "script_sha256": "d8424a081e25b0af42b245d5dcfa14a863672d17801ad7acdcafcb7d04e6c731",
+  "source": "hol_light",
+  "statement_sha256": "0dc48bd711fbda83925b9c8bf3d15e333170f3240dde9e696b0b48c466bc1684",
+  "target_sha256": "16e0e6c9b2abbdc35dcd9cbbbf391c8003f9fe24e0930587d76fd6d647f74233"
  },
  "realset.has_inf_approach_conj": {
   "file": "sets.ml",
@@ -566,6 +3382,24 @@
   "statement_sha256": "efde1b2ccb2c10bb06d238065b824d44461d6f3ef41240ff833bf1cbd8838964",
   "target_sha256": "d78dfdbfe090f519abaa052ee13adbf6de6984f52d5dbed00a82639d6e8e4283"
  },
+ "set.diff_def": {
+  "name": "DIFF",
+  "obligations": [
+   "logic_base.conjD1",
+   "logic_base.conjD2",
+   "logic_base.conjI",
+   "logic_base.negE",
+   "logic_base.negI",
+   "set.diff_def",
+   "set.member_collect",
+   "set.member_ext"
+  ],
+  "result": "proved",
+  "script_sha256": "c51f46a00b709eede774e6ed192f60aa90d0d3b4a771c67e872dea78a51a1342",
+  "source": "hol_light",
+  "statement_sha256": "c32ab85b75e43d1a6ca526e414bcce011e20c6d2edbe425568de1948db7c3cf8",
+  "target_sha256": "ef11bef272f3445fc7c655af2268114b50644dbfce93fdee183bb33fc64f812e"
+ },
  "set.finite_cases": {
   "from": [
    "FINITE_CASES"
@@ -627,5 +3461,141 @@
   "source": "hol_light",
   "statement_sha256": "14183c91b5f82004d5cdcc06efafc06552c8ab02e586760b6c9b18d52443a999",
   "target_sha256": "18ce7399d66adb7931eb21143bb371ed15a5572c79da01ae63a5fb87c6996a41"
+ },
+ "set.image_def": {
+  "name": "IMAGE",
+  "obligations": [
+   "logic_base.conjD1",
+   "logic_base.conjD2",
+   "logic_base.conjI",
+   "logic_base.exE",
+   "logic_base.exI",
+   "set.image_def",
+   "set.member_collect",
+   "set.member_ext"
+  ],
+  "result": "proved",
+  "script_sha256": "4238caec276473d44ed9d64ffe0f77d15a2788f687e4954955bd03c7d3bfc4e8",
+  "source": "hol_light",
+  "statement_sha256": "9c3b74d85a60820341099bd31804767f271120046f3209fff1a0dede396b7257",
+  "target_sha256": "bab6c066d12bc2d01e675800e56356169a3170ba1413f8449040b1de811e6897"
+ },
+ "set.inter_def": {
+  "name": "INTER",
+  "obligations": [
+   "logic_base.conjD1",
+   "logic_base.conjD2",
+   "logic_base.conjI",
+   "set.inter_def",
+   "set.member_collect",
+   "set.member_ext"
+  ],
+  "result": "proved",
+  "script_sha256": "77baee47c7aea5c37797b84ace4833897697c54403c0199a45896ade5a1e5dcf",
+  "source": "hol_light",
+  "statement_sha256": "a8c78e4d605db395eef8f11adc55f3c0ce0ba7d428320dcaadb704a2db86ab59",
+  "target_sha256": "885e04bf483b33ddcd1409bef465051c0c1a980fd9365f179b0b4c38591dea1d"
+ },
+ "set.itset_def": {
+  "name": "ITSET",
+  "obligations": [
+   "logic_base.The_def",
+   "logic_base.conjD1",
+   "logic_base.conjD2",
+   "logic_base.conjI",
+   "logic_base.if_P",
+   "logic_base.if_not_P",
+   "set.finite_cases",
+   "set.finite_empty",
+   "set.finite_insert",
+   "set.finite_rule_induct",
+   "set.itset_def"
+  ],
+  "result": "proved",
+  "script_sha256": "f05cbb7677df5cf6a2640e15f18574aae3efc22bec4429e34f8d5d3f1455f0b9",
+  "source": "hol_light",
+  "statement_sha256": "429931e6d5bf966ffe654ec36fd338ad3ed578489b7b9fe8697b3c0b2659d581",
+  "target_sha256": "2e196026b4b90cbe373971e3200fdd46df76d096e018a169bb3ec48e81eb57ee"
+ },
+ "set.member_collect": {
+  "from": [
+   "IN",
+   "I_THM"
+  ],
+  "obligations": [
+   "set.member_collect",
+   "set.member_ext"
+  ],
+  "result": "proved",
+  "script_sha256": "3e32800aef3094df7474178521ac3f3d2293227c49e0315d5f0f2b3e9ba203bd",
+  "source": "hol_light",
+  "statement_sha256": "df389ec3651fada2c8b8889217fe3c756032235d4dff0436228199613925ae82",
+  "target_sha256": "eea1ea65c876b6507d592832c302ec564c163cc18e521f2b824f4be78f3d0d26"
+ },
+ "set.member_ext": {
+  "from": [
+   "EXTENSION"
+  ],
+  "obligations": [],
+  "result": "proved",
+  "script_sha256": "15e662fb33ec5aa13e9ef43f4c3e7d0a5e31e054bc1f298adbf64dcd81feec3b",
+  "source": "hol_light",
+  "statement_sha256": "081507397fb110a1eb391d80a1724b08089151c2dccfa20c9ab0086cc45dfcee",
+  "target_sha256": "b6dd24e3a5b5b82febe2f32170e78886a0a55dda2f439f272dee663046a29914"
+ },
+ "set.subset_def": {
+  "name": "SUBSET",
+  "obligations": [
+   "set.subset_def"
+  ],
+  "result": "proved",
+  "script_sha256": "c3d1a29505ce7dedf676249d93ad50bc47675f92b72677bf6c61d772b12178c3",
+  "source": "hol_light",
+  "statement_sha256": "d805bc62fcf7739ad7c4c0d3f27ed69837b544bc31cdb6b04606ebb9311ae02e",
+  "target_sha256": "b030263a48f61dd606223bc99b98acb321267d1978466b4df7860fa6cea363f4"
+ },
+ "set.union_def": {
+  "name": "UNION",
+  "obligations": [
+   "logic_base.disjE",
+   "logic_base.disjI1",
+   "logic_base.disjI2",
+   "set.member_collect",
+   "set.member_ext",
+   "set.union_def"
+  ],
+  "result": "proved",
+  "script_sha256": "fb1fe836ab82f51e49d27e44116cdf546817a6d59295f8e947f1826bc92594f6",
+  "source": "hol_light",
+  "statement_sha256": "ca8b2a862c74d1ecccb9f1c07570085aa4eff9f56f6b32614f36be3210fc309a",
+  "target_sha256": "091bd2edc928466e751446e5a10a5e19bf2e0ddd768a84be27d29a699126b523"
+ },
+ "set.univ_def": {
+  "from": [
+   "UNIV_GSPEC"
+  ],
+  "obligations": [
+   "logic_base.trueI",
+   "set.member_collect",
+   "set.member_ext",
+   "set.univ_def"
+  ],
+  "result": "proved",
+  "script_sha256": "f38dab6f816f64f09bb3f3710e2edd1bbcff3622feb69afcfaddd8dde654f43f",
+  "source": "hol_light",
+  "statement_sha256": "8cdf0d401406bde3e5974d94129dd6c807aa55435f4c98a95f335d4271d9c684",
+  "target_sha256": "6ed52eb01b403b524484355431d7f81ffb00ddcc7fa83ec9fc865e8526601c28"
+ },
+ "sums.sum_def": {
+  "name": "sum",
+  "obligations": [
+   "iterate.iterate_def",
+   "sums.sum_def"
+  ],
+  "result": "proved",
+  "script_sha256": "63de4e97a9fb141cdd097a4eee2cd5b4ff9d37c31a7c209f06da5b85962f1827",
+  "source": "hol_light",
+  "statement_sha256": "ab93272cfebecde884bcc850f6d81ff9347d19162a9cf7f83d88fe9fd8ec368c",
+  "target_sha256": "a1ef2e1fd1215e77ca35c1bcac51edf11c6efa7197324cf28cc8ea285c17585a"
  }
 }

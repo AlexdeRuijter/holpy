@@ -9,6 +9,8 @@ from holpy.logic import context
 from holpy.logic.tests.logic_test import run_macro
 from holpy.syntax import parser
 from holpy.prover import sympywrapper
+# Registers the normalisations auto needs for goals such as sqrt 2 >= 1.
+from holpy.integral import proof  # noqa: F401
 
 
 class SymPyWrapperTest(unittest.TestCase):
