@@ -16,6 +16,8 @@ from holpy.logic import basic
 from holpy.syntax import settings
 
 RUN = build.RUN_OUTPUT_PATH.read_text(encoding="utf-8")
+#: the stored output of every session, by context
+RUNS = {ctx: build.run_output_path(ctx).read_text(encoding="utf-8") for ctx in runner.CONTEXTS}
 
 
 def setUpModule() -> None:
@@ -68,7 +70,9 @@ class TranslationTest(unittest.TestCase):
             "(?x:real. ((x IN s) /\\ (c < x)))))))")
 
     def test_every_translation_is_what_hol_light_printed_back(self):
-        results = runner.parse_output(RUN)
+        results: dict = {}
+        for out in RUNS.values():
+            results.update(runner.parse_output(out))
         for key in build.entries():
             with self.subTest(key=key):
                 self.assertTrue(results[key]["ok"])
@@ -85,7 +89,26 @@ class TranslationTest(unittest.TestCase):
 
     def test_unmapped_constant_is_refused(self):
         with self.assertRaises(hol_light.TranslationError):
-            hol_light.translate(T.Var("n", NatType) <= T.Var("n", NatType), self.cmap)
+            hol_light.translate(T.Const("no_such_constant", NatType), self.cmap)
+
+    def test_numerals_are_read_as_hol_light_writes_them(self):
+        from holpy.syntax import parser
+        basic.load_theory("real")
+        two = hol_light.raw(hol_light.translate(parser.parse_term("(2::real) = 2"), self.cmap))
+        bits = "(A (C NUMERAL (T fun (T num) (T num))) (A (C BIT0 (T fun (T num) (T num))) " \
+               "(A (C BIT1 (T fun (T num) (T num))) (C _0 (T num)))))"
+        self.assertIn("(A (C real_of_num (T fun (T num) (T real))) " + bits + ")", two)
+        self.assertEqual(hol_light.syntax(hol_light.translate(parser.parse_term("(5::nat) = 5"),
+                                                              self.cmap)), "(5 = 5)")
+
+    def test_set_builder_is_read_as_hol_light_parses_it(self):
+        t = hol_light.translate(prop("misc.from_def"), self.cmap)
+        self.assertIn("(C GSPEC ", hol_light.raw(t))
+        self.assertIn("{m:num | (n <= m)}", hol_light.syntax(t))
+
+    def test_statements_about_analysis_are_proved_in_the_analysis_session(self):
+        self.assertEqual(self.cmap.context(prop("real.real_le_lt")), "core")
+        self.assertEqual(self.cmap.context(prop("realanalysis.reallim_def")), "analysis")
 
     def test_obligations_of_a_statement(self):
         self.assertIn("realset.sup_def", self.cmap.obligations(prop("realset.sup_conj")))
@@ -156,7 +179,7 @@ class RecheckTest(unittest.TestCase):
     def test_every_library_import_is_verified(self):
         imports = json.loads(build.IMPORTS_PATH.read_text(encoding="utf-8"))
         keys = [k for k in imports if not k.startswith("_")]
-        self.assertEqual(len(keys), 24)
+        self.assertEqual(len(keys), 135)
         memo: dict = {}
         for key in keys:
             with self.subTest(key=key):
@@ -195,8 +218,10 @@ class RecheckTest(unittest.TestCase):
         self.assertEqual((status, why), ("incomplete", "obligation logic_base.The_def: no certificate"))
 
     def test_what_an_install_carries_is_small(self):
-        size = record.CERTIFIED_PATH.stat().st_size + hol_light.MAP_PATH.stat().st_size
-        self.assertLess(size, 12_000)
+        # one hash per certified statement (about 100 bytes each) and the map
+        per_statement = record.CERTIFIED_PATH.stat().st_size / len(record.load_certified())
+        self.assertLess(per_statement, 110)
+        self.assertLess(hol_light.MAP_PATH.stat().st_size, 20_000)
 
 
 class LibraryTest(unittest.TestCase):
