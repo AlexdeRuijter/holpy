@@ -1,6 +1,6 @@
 [project]
 name = "holpy"
-version = "0.2.0"
+version = "0.3.0"
 description = "Higher-order logic theorem prover and proof assistant in Python"
 readme = "README.md"
 requires-python = ">=3.10"

@@ -4,7 +4,7 @@
 tag.** Those steps are done by Alex only. Agents prepare and verify; Alex
 uploads and tags.
 
-This is the procedure for `v0.2.0`; for another version replace `0.2.0` throughout. Run every command from a clean checkout of
+This is the procedure for `v0.3.0`; for another version replace `0.3.0` throughout. Run every command from a clean checkout of
 `main`, not from a branch with uncommitted changes. Build and upload the same
 commit that you tag.
 
@@ -33,7 +33,7 @@ PyPI never accepts the same version twice.
 rm -rf dist build
 python -m build
 python -m twine check dist/*
-python -m zipfile -l dist/holpy-0.2.0-py3-none-any.whl > /tmp/holpy-wheel.txt
+python -m zipfile -l dist/holpy-0.3.0-py3-none-any.whl > /tmp/holpy-wheel.txt
 grep -q 'holpy/library/logic.json' /tmp/holpy-wheel.txt
 grep -q 'holpy/data/real.py' /tmp/holpy-wheel.txt
 ! grep -q '/tests/' /tmp/holpy-wheel.txt
@@ -58,7 +58,7 @@ checkout. The extra index lets pip fetch lark, sympy and z3-solver from PyPI.
 rm -rf /tmp/holpy-testpypi
 python -m venv /tmp/holpy-testpypi
 /tmp/holpy-testpypi/bin/pip install --index-url https://test.pypi.org/simple/ \
-  --extra-index-url https://pypi.org/simple holpy==0.2.0
+  --extra-index-url https://pypi.org/simple holpy==0.3.0
 (
   cd /tmp
   /tmp/holpy-testpypi/bin/python -c "import holpy; print(holpy.__version__)"
@@ -67,7 +67,7 @@ python -m venv /tmp/holpy-testpypi
 )
 ```
 
-The first command prints `0.2.0`; the other two print nothing and exit 0. If
+The first command prints `0.3.0`; the other two print nothing and exit 0. If
 any command fails, stop. Fix the problem, bump the version if the files already
 exist on TestPyPI, and start again from step 2.
 
@@ -87,9 +87,9 @@ Create a signed tag on the commit that was built and uploaded, then push it:
 ```bash
 git status --short      # must print nothing
 git rev-parse HEAD      # record this commit
-git tag -s v0.2.0 -m "holpy 0.2.0"
-git verify-tag v0.2.0
-git push origin v0.2.0
+git tag -s v0.3.0 -m "holpy 0.3.0"
+git verify-tag v0.3.0
+git push origin v0.3.0
 ```
 
 Do not use a lightweight tag if signing fails; fix the Git signing setup first.
@@ -101,16 +101,16 @@ There is no twine command for yanking. Use the PyPI web interface:
 
 1. Sign in at <https://pypi.org>.
 2. Open **Your projects** → **holpy** → **Manage** → **Releases**.
-3. Select release **0.2.0**, choose **Yank release**, and give the reason.
+3. Select release **0.3.0**, choose **Yank release**, and give the reason.
 4. Confirm the release is marked as yanked.
 
 Yanking keeps the files but removes the release from normal resolution. An exact
-pin such as `pip install holpy==0.2.0` can still install it, so publish a fixed
+pin such as `pip install holpy==0.3.0` can still install it, so publish a fixed
 release with a new version (for example `0.2.1`). Yanking can be undone from the
-same page, but the version number cannot be reused. Leave the `v0.2.0` tag in
+same page, but the version number cannot be reused. Leave the `v0.3.0` tag in
 place unless the source itself is also being withdrawn; it identifies the source
 that was uploaded.
 
 If the bad files must be removed completely, use the PyPI web interface to
 delete the release, then decide with the maintainers whether to delete the tag.
-Do not reuse `0.2.0` after deletion.
+Do not reuse `0.3.0` after deletion.
