@@ -47,7 +47,9 @@ Supported syntax
 ==============================  =====================================================
 ``def f(A: bool, n: nat)``      variables; type ``bool``, ``nat``, a type variable ``T``
                                 (``T = TypeVar("T")``), ``Pred[T]`` (``T ⇒ bool``),
-                                ``Fn[T, U]`` (``T ⇒ U``); ``for x in T`` ranges over it
+                                ``Fn[T, U]`` (``T ⇒ U``), ``Set[T]`` (``T set``), nested
+                                (``Fn[nat, Fn[real, real]]``); ``for x in T`` ranges over
+                                it. The annotations are read as text: nothing to import
 ``given(P, Q, h=R)``            hypotheses (leading statements); ``h=`` names one
 ``show(P)``                     the conclusion; exactly one, after the ``given`` calls
 ``def f(x: real, *, h: P) -> Q``  the statement in the signature: parameters after ``*``
@@ -96,10 +98,15 @@ Supported syntax
 ``if A: .. else: ..``         excluded middle on ``A``; both branches end with the same
                                 claim, which becomes a fact
 ``if A: .. elif B: ..``         needs the fact ``A | B`` in scope (``disjE``); same rule
+``if A: if B: ..`` (nested)     gives ``A ⟶ B ⟶ C``, the curried form the library uses;
+                                ``if A and B:`` gives ``A ∧ B ⟶ C``, a different statement
 ``k: Ex = by(witness=t)``      ``Ex`` is ``any(P(x) for x in D)`` and ``P(t)`` is a fact
+                                in scope, as one fact: for ``any(A and B ...)`` first state
+                                ``A(t) and B(t)`` as a step (``by(auto)`` joins the parts)
 ``k = choose(h)``               ``h: any(P(x) ..)`` is a named fact: the rest of the block is
                                 proved for a fresh ``k`` with ``P(k)`` as a fact; its final
-                                claim may not mention ``k``
+                                claim may not mention ``k``. For ``∃x. ∃y. P``, choose ``x``,
+                                state the inner ``any(...)`` as a named step, then choose ``y``
 ``for x in nat:`` block         fresh ``x`` (also ``bool``, ``type(v)``, ``range(n)``):
                                 adds ``∀x. (last claim)``; ``range(n)`` assumes ``x < n``
                                 inside and gives ``∀x. x < n ⟶ (last claim)``
@@ -132,11 +139,24 @@ Supported syntax
 ``by(all(P(x) for x in T))``    a reason written as a proposition: the fact in scope that
                                 states it (no name needed); ``by(auto)`` also closes an
                                 ``==`` link of a chain
-``a < b``, ``a <= b``           order on any ordered type (``>``, ``>=`` too)
+``a < b``, ``a <= b``           order on any ordered type (``>``, ``>=`` too: ``a >= b`` is
+                                read as ``b <= a``). A stored statement with the constant
+                                ``≥``/``>`` is written ``greater_eq(a, b)``/``greater(a, b)``
+``IF(c, x, y)``                 the term ``if c then x else y`` (Python's ``x if c else y``
+                                is not read)
+``The(lambda x: P(x))``         the term ``THE x. P x``
+``nat_interval(m, n)``          ``{m..n}``
+``x in s``, ``Set[T]``          membership; ``{x for x in real if P(x)}`` is a set
+                                (``{x. P x}``); ``for t in type(s)`` ranges over the
+                                element type of ``s``
+``L.c_def``                     the equation of the definition ``c``; ``L.c`` is a theorem
+                                named ``c`` (the theorem wins where both exist)
 ``A | B``, ``A & B``, ``~A``    ∨, ∧, ¬
 ``implies(A, B)``, ``a == b``   ⟶, =
 ``all(P(x) for x in nat)``      ∀x. P x (``f(x)`` is application); ``any(...)`` is ∃
-``2 * n + 1`` (nat)             arithmetic, read by HolPy's term parser
+``2 * n + 1`` (nat)             arithmetic; a numeral takes the type of the term next to
+                                it (``x + 1`` with ``x: real``) and is nat when nothing
+                                fixes its type (``0 + 0 == 0`` alone is about nat)
 ==============================  =====================================================
 
 New iteration domains register with :func:`register_domain` (see ``Domain``).
@@ -179,6 +199,15 @@ theory; ``.save(dir)`` writes a HolPy theory file (same names, so ``L.name`` wor
 loading it), refusing to write theorems with gaps as proved unless ``allow_unproved=True``
 (they become statements without proof). ``recheck_theory(name)`` loads a saved theory and
 has the kernel check every proof in it.
+
+What rewrites what: ``by(L.lemma)`` rewrites the claim with an equation or iff lemma, and
+a rule list ``(L.a, L.b)`` rewrites the claim's left side with each rule in turn until it
+reaches the right side; an equation fact in scope rewrites only inside a ``==`` link of a
+chain (``assert a == b == c, by(e, auto)``), not a plain claim, and nothing rewrites
+under a binder (``lambda``, ``all``, ``The``): unfold such a claim inside a ``for`` block,
+one instance at a time. ``by(...)`` takes at most one lemma besides facts; give several as
+a rule list ``by((L.a, L.b))``, or split the step. A body of ``...`` is only a whole body
+(a statement without proof), not a placeholder after other steps.
 
 Not supported yet: three-way ``elif``, rewriting a fact in scope with a lemma (``by(L.lemma, h)``
 rewrites the claim only), rewriting with conditional lemmas. Errors are reported as ``file:line``.

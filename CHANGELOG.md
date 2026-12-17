@@ -162,6 +162,13 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   for `elif B:` and `else:` with a nested `if B:`; pyproof took both for `elif` and
   refused a nested `if/else` in the `else` branch as a three-way `elif`. The column tells
   them apart now. A real three-way `elif` says to nest the third case.
+- **pyproof's syntax table documents what works but was undocumented** (pyproof docs):
+  `Set[T]` and nested `Fn` annotations, `greater_eq(a, b)` for stored `≥` statements,
+  `IF(c, x, y)`, `The(lambda x: ...)`, `nat_interval(m, n)` for `{m..n}`, set-builder
+  sets, `L.c_def` for a definition's equation, nested `choose`, the one-fact rule of
+  `witness=`, nested `if` blocks versus `if A and B`, how numerals get their type, and what
+  rewrites what (equation facts only in chain links, nothing under binders, one lemma per
+  `by`). Proof agents had to find each of these in the source.
 
 - **`by(auto)` and `by(ring)` on powers with a numeral exponent.** `by(auto)` failed on
   `power(x, 2) == x * x` with "Cannot solve x ^ 2 = x ^ 2": the normaliser of
