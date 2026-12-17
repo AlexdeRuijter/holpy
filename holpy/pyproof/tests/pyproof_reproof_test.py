@@ -35,6 +35,18 @@ class ReproofInPlaceTest(unittest.TestCase):
     def test_other_statement_is_an_error(self) -> None:
         self.assertIn("another statement", self.mod["real_not_leq"].error)
 
+    def test_other_statement_error_shows_both(self) -> None:
+        err = self.mod["real_not_leq"].error
+        self.assertIn("this proof states:  ", err)
+        self.assertIn("real.json stores:  ", err)
+        self.assertIn("they first differ at: ", err)
+        self.assertIn("write `greater_eq(a, b)` (`greater(a, b)`)", err)
+
+    def test_unreadable_statement_says_why(self) -> None:
+        err = self.mod["real_of_nat_minus"].error
+        self.assertIn("its statement cannot be read", err)
+        self.assertIn("cannot read `of_nat(m) - of_nat(n) if n <= m else 0` as a term", err)
+
     def test_module_theorem_cites_a_reproof(self) -> None:
         self.assertEqual(self.mod["uses_module_item"].status, "proved")
 

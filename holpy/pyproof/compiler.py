@@ -370,11 +370,12 @@ class _Compiler(_Terms, _Discharge, _Rewriting, _Matching, _Bindings):
         """``if A: .. else: ..`` (excluded middle on A) or ``if A: .. elif B: ..`` (needs
         the fact ``A | B``). Every branch must end with the same claim."""
         P = self.term(st.test)
-        if len(st.orelse) == 1 and isinstance(st.orelse[0], ast.If):
+        if self.is_elif(st):
             other = st.orelse[0]
             if other.orelse:
-                raise PyProofError(f"{self.loc(other)}: only `if/elif` (two branches, from a "
-                                   "fact `A | B`) or `if/else` are supported")
+                raise PyProofError(f"{self.loc(other)}: a three-way `if/elif/...` is not "
+                                   "supported: `if/elif` takes two branches (from a fact "
+                                   "`A | B`); nest the third case inside an `else:` block")
             Q = self.term(other.test)
             disj = Or(P, Q)
             fact = next((f for f in facts if f.prop == disj), None)
@@ -395,6 +396,13 @@ class _Compiler(_Terms, _Discharge, _Rewriting, _Matching, _Bindings):
                                f"{b1.prop} and {b2.prop}")
         imps = (b1.implies_intr(hyps[1]), b2.implies_intr(hyps[2]))
         return logic.apply_theorem(thm, *(imps if hyps[0] is None else (hyps[0], *imps)))
+
+    @staticmethod
+    def is_elif(st: ast.If) -> bool:
+        """``elif B:``, as opposed to ``else:`` holding a nested ``if B:``. Python's AST
+        has the same shape for both; an ``elif`` starts in the column of its ``if``."""
+        return (len(st.orelse) == 1 and isinstance(st.orelse[0], ast.If)
+                and st.orelse[0].col_offset == st.col_offset)
 
     def is_instance_call(self, e: ast.expr) -> bool:
         """``other(u, v)`` or ``L.name(u, v)``: an instance of a theorem, not ``choose``."""
