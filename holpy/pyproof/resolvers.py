@@ -14,7 +14,7 @@ from holpy.logic import auto, logic, matcher
 from holpy.logic.conv import beta_norm_conv
 import holpy.macros.linarith  # noqa: F401  (registers nat_linarith, real_linarith)
 import holpy.macros.semiring  # noqa: F401  (registers semiring_norm)
-from holpy.pyproof import eventually, taut
+from holpy.pyproof import eventually, nonlinear, taut
 from holpy.pyproof.rules import as_rule, beta, beta_pt
 from holpy.pyproof.compiler import _Compiler
 from holpy.pyproof.errors import PyProofError
@@ -286,8 +286,46 @@ def _resolve_linarith(c: _Compiler, st: ast.Assert, claim: Term, cited: list[Pro
         pt = _linarith_split(macro, claim, used)  # case splits for what the macros cannot read
         pt.check(rpt=ProofReport())
     except Exception as err:
+        if macro == "real_linarith" and any(nonlinear.is_nonlinear(t)
+                                            for t in [claim] + [f.prop for f in used]):
+            # products in the claim or facts: the same, with them multiplied out
+            # (`0 <= (x - y) * (x - y)` gives x*x, x*y, y*y as unknowns)
+            try:
+                pt = nonlinear.prove(claim, used, products=False)
+                pt.check(rpt=ProofReport())
+                return pt
+            except Exception:
+                pass
         raise PyProofError(f"{c.loc(st)}: by(linarith) failed on `{ast.unparse(st.test)}`: "
                            f"{type(err).__name__} {err}") from None
+    return pt
+
+
+def _nlinarith_applies(c: _Compiler, claim: Term, facts: list[ProofTerm]) -> bool:
+    return _tname(claim) == "real" and (
+        nonlinear.is_nonlinear(claim) or any(_tname(f.prop) == "real"
+                                             and nonlinear.is_nonlinear(f.prop) for f in facts))
+
+
+def _resolve_nlinarith(c: _Compiler, st: ast.Assert, claim: Term, cited: list[ProofTerm],
+                       facts: list[ProofTerm]) -> ProofTerm:
+    """``by(nlinarith, facts...)``: ``by(linarith)`` with the pairwise products of the facts
+    and the negated claim, and the squares written in them (see :mod:`.nonlinear`)."""
+    if _tname(claim) != "real":
+        raise PyProofError(f"{c.loc(st)}: by(nlinarith) proves real comparisons and equations, "
+                           f"not `{ast.unparse(st.test)}`")
+    used = [f for f in _conjuncts(cited or facts) if _tname(f.prop) == "real"]
+    try:
+        pt = nonlinear.prove(claim, used)
+        pt.check(rpt=ProofReport())
+    except Exception as err:
+        why = (str(err) if isinstance(err, nonlinear.NlinarithException) else
+               "no linear combination of the facts, their products and squares refutes "
+               "the negated claim")
+        raise PyProofError(
+            f"{c.loc(st)}: by(nlinarith) failed on `{ast.unparse(st.test)}`: {why}\n"
+            f"  (a claim needing a square that is not written in the facts closes once it is "
+            f"given, e.g. `a: 0 <= (x - y) * (x - y) = L.real_le_square`)") from None
     return pt
 
 
@@ -630,6 +668,8 @@ register_auto_solver("taut", _taut_applies, _taut_run)
 register_auto_solver("instance", lambda c, claim, facts: any(
     f.prop.is_forall() or f.prop.is_implies() or f.prop.is_conj() or _is_iff(f)
     for f in facts), _instance_run)
+# last: it only adds something where linarith failed, and is the slowest to fail
+register_auto_solver("nlinarith", _nlinarith_applies, _resolve_nlinarith)
 
 
 def _relevant(claim: Term, facts: list[ProofTerm]) -> list[ProofTerm]:

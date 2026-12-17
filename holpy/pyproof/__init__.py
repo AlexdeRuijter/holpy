@@ -83,6 +83,9 @@ Supported syntax
 ``assert P, by(linarith, h)``   linear arithmetic on ``nat`` and ``real`` from the cited
                                 facts (``real_linarith``/``nat_linarith``, no oracle), with
                                 case splits for ``max``, ``min``, ``abs`` and nat subtraction
+``assert P, by(nlinarith, h)``  real comparisons with products: ``linarith`` after adding the
+                                products of pairs of facts and the negated claim, and the
+                                squares written in them (no oracle); ``by(auto)`` tries it last
 ``assert a == b, by(ring)``     commutative (semi)ring identities; ``power(x, k)`` with a
                                 numeral ``k <= 32`` counts as ``x * ... * x``
 ``match m:`` / ``case Suc(k):`` induction on a datatype: one ``case`` per constructor, the
@@ -181,7 +184,7 @@ from holpy.pyproof.mp_arith_resolver import _resolve_mp_arith  # noqa: F401  (re
 from holpy.pyproof.structures import Structure, hol_type
 from holpy.pyproof.tyvars import equal_up_to_tyvars, rename_tyvars
 from holpy.pyproof.syntax import (L, auto, Fn, Pred, by, choose, given, implies, inv,
-                                        decreasing, eventually, induct, limit, lemmas, linarith, mp_arith, ring, show, simp, sorry)
+                                        decreasing, eventually, induct, limit, lemmas, linarith, mp_arith, nlinarith, ring, show, simp, sorry)
 from holpy.pyproof.syntax import axiom
 
 # type names usable as type arguments at class level: ``class NatLe(TotalOrder[nat])``
@@ -190,7 +193,7 @@ real = hol_type("real")
 
 __all__ = [
     "DOMAINS", "RESOLVERS", "SIDE_LEMMAS", "SORTS", "TRANS", "CompiledTheorem", "Domain", "Fn", "Gap", "L",
-    "LazyTheorem", "Pred", "PyProofError", "Resolver", "Sort", "SortInst", "auto", "decreasing", "induct", "linarith", "mp_arith", "ring", "simp", "by",
+    "LazyTheorem", "Pred", "PyProofError", "Resolver", "Sort", "SortInst", "auto", "decreasing", "induct", "linarith", "mp_arith", "nlinarith", "ring", "simp", "by",
     "choose", "eventually", "limit", "register_eventually", "register_limit", "register_sup", "register_inf", "closure", "sort_function", "register_aggregate", "register_unary", "register_unit", "compile_function", "compile_source", "equal_up_to_tyvars", "given", "implies", "inv",
     "lemmas", "register_domain", "register_resolver", "register_side_condition", "register_transitivity",
     "rename_tyvars", "report", "definition", "LazyDefinition", "compile_module",
