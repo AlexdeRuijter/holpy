@@ -98,7 +98,6 @@
     {"holpy": "real_sums", "const": "real_sums", "syntax": ["infix", "real_sums"], "obligations": ["realanalysis.real_sums_def"], "context": "analysis"},
     {"holpy": "real_infsum", "const": "real_infsum", "syntax": ["prefix", "real_infsum"], "obligations": ["realanalysis.real_infsum_def"], "context": "analysis"},
     {"holpy": "real_summable", "const": "real_summable", "syntax": ["prefix", "real_summable"], "obligations": ["realanalysis.real_summable_def"], "context": "analysis"},
-    {"holpy": "infsum", "type": "(T fun (T set (T nat)) (T fun (T fun (T nat) (T real)) (T real)))", "const": "real_infsum", "syntax": ["prefix", "real_infsum"], "context": "analysis"},
     {"holpy": "real_continuous", "const": "real_continuous", "syntax": ["infix", "real_continuous"], "obligations": ["realanalysis.real_continuous_def"], "context": "analysis"},
     {"holpy": "real_continuous_on", "const": "real_continuous_on", "syntax": ["infix", "real_continuous_on"], "obligations": ["realanalysis.real_continuous_on_def"], "context": "analysis"},
     {"holpy": "real_uniformly_continuous_on", "const": "real_uniformly_continuous_on", "syntax": ["infix", "real_uniformly_continuous_on"], "obligations": ["realanalysis.real_uniformly_continuous_on_def"], "context": "analysis"},
