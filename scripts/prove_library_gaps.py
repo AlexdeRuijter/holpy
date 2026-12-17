@@ -773,7 +773,7 @@ def export_lines(pt: ProofTerm) -> list:
 
 
 # Theories with pyproof sources in scripts/library_pyproofs/<theory>.py (see its __init__).
-PYPROOF_THEORIES = ["nat", "real", "limits"]
+PYPROOF_THEORIES = ["nat", "real", "limits", "floor", "realanalysis", "realderivative", "realseries", "realintegral"]
 SOURCES: Dict[Tuple[str, str], dict] = {}  # (theory, theorem): where its pyproof source is
 
 
@@ -790,7 +790,12 @@ def compile_pyproofs() -> None:
     for thy in PYPROOF_THEORIES:
         mod = importlib.import_module("scripts.library_pyproofs." + thy)
         for it in compile_module(mod, theory=thy).items:
-            if it.error or it.status != "proved" or it.result.oracles:
+            # "conditional" here means: the proof is complete but cites library theorems that
+            # are stored without a proof (or as axioms); the library already stores such
+            # proofs (e.g. real_negligible_diff cites real_negligible_subset). A proof with its
+            # own gap or oracle step is still refused.
+            ok = it.status == "proved" or (it.status == "conditional" and not it.result.gaps)
+            if it.error or not ok or it.result.oracles:
                 raise SystemExit("%s.%s: not proved in pyproof: %s" % (
                     thy, it.name, it.error or it.status))
             assert it.result.reproves == thy, (it.name, it.result.reproves)
@@ -821,7 +826,9 @@ def process(thy_name: str, write: bool, targets: Dict[str, Dict[str, Callable[[]
                 theory.thy.unchecked_extend(it.get_extension())
     done = 0
     for raw in data["content"]:
-        build = targets[thy_name].get(raw.get("name"))
+        # only theorems: a definition can share the name of a theorem (realintegral's
+        # ``real_negligible`` is both a definition and a theorem)
+        build = targets[thy_name].get(raw.get("name")) if raw.get("ty") == "thm" else None
         if build is not None:
             with context.fresh_context(vars=raw["vars"]):
                 prop = parser.parse_term(raw["prop"])

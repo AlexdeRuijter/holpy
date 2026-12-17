@@ -136,6 +136,21 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Changed
 
+- **17 more library theorems have stored proofs, written in pyproof** (PRs #169, #170,
+  #172, #174, #175, #176, #177): `real_eqI_from_lt_gt`, the `floor` basics (`floor_unique`,
+  `real_floor_eq`, `real_frac_eq_0`), four limit and continuity characterisations in
+  `realanalysis`, `real_derivative_add`, three `realseries` statements about segments and
+  convexity, four negligible-set facts and `real_fundamental_theorem_of_calculus_interior`
+  in `realintegral`. Their sources are in `scripts/library_pyproofs/<theory>.py`;
+  `prove_library_gaps.py` now also stores a complete proof that cites library theorems
+  stored without proof (reported as conditional), but still refuses a proof with its own
+  gap or oracle step.
+- **`infsum` is defined** (PR #169): it was a constant with no defining axiom, and is now
+  the limit of the partial sums over `s ∩ {0..n}`, at type `nat set ⇒ (nat ⇒ real) ⇒ real`.
+  Three wrong statements are corrected: `sin_atn` now reads
+  `sin (atn x) = x / sqrt (1 + x ^ 2)`, and `log_le_zero` / `log_lt_zero` gain the premise
+  `0 < x`.
+
 - **pyproof: a conditional fact is a reason.** With `ha` stating `A ⟶ C` and `A` cited or
   in scope, `c: C = ha` (or `return ha`, `by(ha, a)`) now closes `C`; before, only a fact
   equal to the claim or a ∀ fact with the claim as an instance did. A step

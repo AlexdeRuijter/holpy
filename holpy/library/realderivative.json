@@ -3774,11 +3774,203 @@
         },
         {
             "name": "real_derivative_add",
+            "num_gaps": 0,
+            "proof": [
+                {
+                    "args": "real_differentiable_def, {f: f, net: atreal x}",
+                    "id": "0",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ real_differentiable f (atreal x) ⟷ (∃f1. has_real_derivative f f1 (atreal x))"
+                },
+                {
+                    "args": "real_differentiable f (atreal x)",
+                    "id": "1",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "real_differentiable f (atreal x) ⊢ real_differentiable f (atreal x)"
+                },
+                {
+                    "args": "",
+                    "id": "2",
+                    "prevs": [
+                        "0",
+                        "1"
+                    ],
+                    "rule": "equal_elim",
+                    "th": "real_differentiable f (atreal x) ⊢ ∃f1. has_real_derivative f f1 (atreal x)"
+                },
+                {
+                    "args": "real_differentiable_def, {f: g, net: atreal x}",
+                    "id": "3",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ real_differentiable g (atreal x) ⟷ (∃g1. has_real_derivative g g1 (atreal x))"
+                },
+                {
+                    "args": "real_differentiable g (atreal x)",
+                    "id": "4",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "real_differentiable g (atreal x) ⊢ real_differentiable g (atreal x)"
+                },
+                {
+                    "args": "",
+                    "id": "5",
+                    "prevs": [
+                        "3",
+                        "4"
+                    ],
+                    "rule": "equal_elim",
+                    "th": "real_differentiable g (atreal x) ⊢ ∃g1. has_real_derivative g g1 (atreal x)"
+                },
+                {
+                    "args": "has_real_derivative f f1 (atreal x)",
+                    "id": "6",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "has_real_derivative f f1 (atreal x) ⊢ has_real_derivative f f1 (atreal x)"
+                },
+                {
+                    "args": "has_real_derivative g g1 (atreal x)",
+                    "id": "7",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "has_real_derivative g g1 (atreal x) ⊢ has_real_derivative g g1 (atreal x)"
+                },
+                {
+                    "args": "has_real_derivative_add, {f: f, f1: (f1::real), g: g, g1: (g1::real), net: atreal x}",
+                    "id": "8",
+                    "prevs": [
+                        "6",
+                        "7"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "has_real_derivative f f1 (atreal x), has_real_derivative g g1 (atreal x) ⊢ has_real_derivative (λx1. f x1 + g x1) (f1 + g1) (atreal x)"
+                },
+                {
+                    "args": "has_real_derivative_derivative, {f: λx1. f x1 + g x1, f1: (f1::real) + g1, x: x}",
+                    "id": "9",
+                    "prevs": [
+                        "8"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "has_real_derivative f f1 (atreal x), has_real_derivative g g1 (atreal x) ⊢ real_derivative (λx1. f x1 + g x1) x = f1 + g1"
+                },
+                {
+                    "args": "has_real_derivative_derivative, {f: f, f1: (f1::real), x: x}",
+                    "id": "10",
+                    "prevs": [
+                        "6"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "has_real_derivative f f1 (atreal x) ⊢ real_derivative f x = f1"
+                },
+                {
+                    "args": "has_real_derivative_derivative, {f: g, f1: (g1::real), x: x}",
+                    "id": "11",
+                    "prevs": [
+                        "7"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "has_real_derivative g g1 (atreal x) ⊢ real_derivative g x = g1"
+                },
+                {
+                    "args": "real_derivative (λx1. f x1 + g x1) x = real_derivative f x + real_derivative g x",
+                    "id": "12",
+                    "prevs": [
+                        "9",
+                        "10",
+                        "11"
+                    ],
+                    "rule": "real_linarith",
+                    "th": "has_real_derivative f f1 (atreal x), has_real_derivative g g1 (atreal x) ⊢ real_derivative (λx1. f x1 + g x1) x = real_derivative f x + real_derivative g x"
+                },
+                {
+                    "args": "has_real_derivative g g1 (atreal x)",
+                    "id": "13",
+                    "prevs": [
+                        "12"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "has_real_derivative f f1 (atreal x) ⊢ has_real_derivative g g1 (atreal x) ⟶ real_derivative (λx1. f x1 + g x1) x = real_derivative f x + real_derivative g x"
+                },
+                {
+                    "args": "(g1::real)",
+                    "id": "14",
+                    "prevs": [
+                        "13"
+                    ],
+                    "rule": "forall_intr",
+                    "th": "has_real_derivative f f1 (atreal x) ⊢ ∀g1. has_real_derivative g g1 (atreal x) ⟶ real_derivative (λx1. f x1 + g x1) x = real_derivative f x + real_derivative g x"
+                },
+                {
+                    "args": "exE",
+                    "id": "15",
+                    "prevs": [
+                        "5",
+                        "14"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "real_differentiable g (atreal x), has_real_derivative f f1 (atreal x) ⊢ real_derivative (λx1. f x1 + g x1) x = real_derivative f x + real_derivative g x"
+                },
+                {
+                    "args": "has_real_derivative f f1 (atreal x)",
+                    "id": "16",
+                    "prevs": [
+                        "15"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "real_differentiable g (atreal x) ⊢ has_real_derivative f f1 (atreal x) ⟶ real_derivative (λx1. f x1 + g x1) x = real_derivative f x + real_derivative g x"
+                },
+                {
+                    "args": "(f1::real)",
+                    "id": "17",
+                    "prevs": [
+                        "16"
+                    ],
+                    "rule": "forall_intr",
+                    "th": "real_differentiable g (atreal x) ⊢ ∀f1. has_real_derivative f f1 (atreal x) ⟶ real_derivative (λx1. f x1 + g x1) x = real_derivative f x + real_derivative g x"
+                },
+                {
+                    "args": "exE",
+                    "id": "18",
+                    "prevs": [
+                        "2",
+                        "17"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "real_differentiable f (atreal x), real_differentiable g (atreal x) ⊢ real_derivative (λx1. f x1 + g x1) x = real_derivative f x + real_derivative g x"
+                },
+                {
+                    "args": "real_differentiable g (atreal x)",
+                    "id": "19",
+                    "prevs": [
+                        "18"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "real_differentiable f (atreal x) ⊢ real_differentiable g (atreal x) ⟶ real_derivative (λx1. f x1 + g x1) x = real_derivative f x + real_derivative g x"
+                },
+                {
+                    "args": "real_differentiable f (atreal x)",
+                    "id": "20",
+                    "prevs": [
+                        "19"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ real_differentiable f (atreal x) ⟶ real_differentiable g (atreal x) ⟶ real_derivative (λx1. f x1 + g x1) x = real_derivative f x + real_derivative g x"
+                }
+            ],
             "prop": [
                 "real_differentiable f (atreal x) ",
                 "⟶ real_differentiable g (atreal x) ",
                 "   ⟶ real_derivative (λx1. f x1 + g x1) x = real_derivative f x + real_derivative g x"
             ],
+            "source": {
+                "function": "real_derivative_add",
+                "line": 10,
+                "module": "scripts.library_pyproofs.realderivative"
+            },
             "ty": "thm",
             "vars": {
                 "f": "real ⇒ real",
