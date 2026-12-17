@@ -52,8 +52,8 @@ def uses_module_item(x: real, y: real):
 
 @theorem(theory="real")
 def real_of_nat_minus(m: nat, n: nat):
-    """Stored with an `if` term, which Python's ternary does not write: unreadable."""
-    show(of_nat(m - n) == (of_nat(m) - of_nat(n) if n <= m else 0))
+    """A statement pyproof cannot read (a list display): unreadable."""
+    show(of_nat(m - n) == [0])
     ...
 
 
@@ -63,3 +63,12 @@ def real_ge_to_le(x: real, y: real):
     proof is converted back to the stored form."""
     show((x > y) == (y < x))
     return auto
+
+
+@theorem(theory="real")
+def real_eqI_from_lt_gt(x: real, y: real):
+    """Stored as ``(x < y --> false) --> (y < x --> false) --> x = y``; stated with
+    ``~``, it is the same statement up to ``~A`` / ``A --> false``."""
+    given(h1=~(x < y), h2=~(y < x))
+    show(x == y)
+    ...

@@ -85,10 +85,10 @@ class TermTypingTest(unittest.TestCase):
             self.assertNotIn("InvalidDerivationException", msg)
 
     def test_lemma_argument_of_the_wrong_type(self) -> None:
-        msg = self.fails("def t(a: real, b: real, m: nat):\n    show(True)\n"
+        msg = self.fails("def t(a: real, b: real, m: Set[real]):\n    show(True)\n"
                          "    k = L.has_real_integral_const(a, b, m)\n"
                          "    return auto\n", "realintegral")
-        self.assertIn("the argument `m` has type nat, but has_real_integral_const's "
+        self.assertIn("the argument `m` has type real set, but has_real_integral_const's "
                       "variable c has type real", msg)
 
     def test_witness_takes_the_binder_type(self) -> None:

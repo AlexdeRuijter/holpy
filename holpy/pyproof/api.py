@@ -11,6 +11,7 @@ import textwrap
 from typing import Any, Callable
 
 from holpy.kernel import theory
+from holpy.kernel.proofterm import ProofTerm
 from holpy.kernel.term import Implies, Term, Var
 from holpy.kernel.thm import Thm
 from holpy.kernel.type import Type
@@ -18,6 +19,7 @@ from holpy.logic import context
 from holpy.pyproof import optimise, session
 from holpy.pyproof.compiler import _Compiler
 from holpy.pyproof.errors import CompiledTheorem, PyProofError, cause
+from holpy.pyproof import defeq
 from holpy.pyproof.normal import normal_term, to_stored
 
 
@@ -219,6 +221,8 @@ def stored_place_or_why(fn: Callable[..., Any], base: str | None
         return None
     if mine == normal_term(stored):  # `>=` in the stored statement is matched by `<=`
         return filename, item
+    if defeq.convert(ProofTerm.assume(mine), normal_term(stored)) is not None:
+        return filename, item  # the same up to `~A` / `A --> false` and eta
     return statement_difference(mine, stored, filename)
 
 
@@ -273,7 +277,7 @@ def _difference_hints(mine: Term, stored: Term) -> list[str]:
         hints.append("hint: write the stored `if c then x else y` as `IF(c, x, y)`")
     if any(T for _, T in only):
         hints.append("hint: the numerals differ in type; a numeral with no typed term next "
-                     "to it reads as nat, and pyproof has no way yet to give it another type")
+                     "to it reads as nat: write it with its type, `real(0)`")
     return hints
 
 
@@ -290,8 +294,10 @@ def compile_in_place(fn: Callable[..., Any], place: tuple[str, Any], *,
         ct = compile_function(fn, keep_going=keep_going)
         stored = next((e.th.prop for e in item.get_extension()
                        if e.is_theorem() and e.name == fn.__name__), None)
-        if stored is not None and ct.prop != stored:  # back to the stored `>=` form
-            ct.pt = to_stored(ct.pt, stored)
+        if stored is not None and ct.prop != stored:  # back to the stored form
+            if ct.prop != normal_term(stored):  # `~A` / `A --> false`, eta
+                ct.pt = defeq.convert(ct.pt, normal_term(stored)) or ct.pt
+            ct.pt = to_stored(ct.pt, stored)  # `>=`
             ct.prop = ct.pt.prop
     finally:
         session.IN_PLACE.pop()

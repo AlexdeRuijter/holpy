@@ -36,7 +36,8 @@ class TernaryTest(unittest.TestCase):
 
     def test_branches_of_different_types(self) -> None:
         with self.assertRaises(PyProofError) as cm:
-            compiles("def t(x: real, n: nat):\n    show((x if 0 <= x else n) == x)\n    ...\n")
+            compiles("def t(x: real, n: Set[real]):\n    show((x if 0 <= x else n) == x)\n"
+                     "    ...\n")
         self.assertIn("the branches of `x if 0 <= x else n` have different types", str(cm.exception))
 
 

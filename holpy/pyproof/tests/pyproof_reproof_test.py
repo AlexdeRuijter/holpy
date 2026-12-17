@@ -41,6 +41,11 @@ class ReproofInPlaceTest(unittest.TestCase):
         self.assertIn("real.json stores:  ", err)
         self.assertIn("they first differ at: ", err)
 
+    def test_negation_form_is_matched_and_restored(self) -> None:
+        it = self.mod["real_eqI_from_lt_gt"]
+        self.assertFalse(it.error)
+        self.assertTrue(it.result.prop.arg1.arg.is_const("false"))  # stored A --> false
+
     def test_stored_greater_is_matched_and_restored(self) -> None:
         it = self.mod["real_ge_to_le"]
         self.assertEqual(it.status, "proved")
@@ -49,7 +54,7 @@ class ReproofInPlaceTest(unittest.TestCase):
     def test_unreadable_statement_says_why(self) -> None:
         err = self.mod["real_of_nat_minus"].error
         self.assertIn("its statement cannot be read", err)
-        self.assertIn("cannot read `of_nat(m) - of_nat(n) if n <= m else 0` as a term", err)
+        self.assertIn("cannot read `[0]` as a term", err)
 
     def test_module_theorem_cites_a_reproof(self) -> None:
         self.assertEqual(self.mod["uses_module_item"].status, "proved")
