@@ -8,6 +8,12 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- **Facts match claims up to `~A` / `A ⟶ false` and eta** (pyproof). `~(x < y)` and
+  `implies(x < y, False)` state the same (`negI`/`negE`), and so do `lambda b: f(b)` and
+  `f` (`eta_conversion`); a fact in one form now proves a claim in the other, also inside a
+  larger term, by kernel-checked conversions (`holpy/pyproof/defeq.py`), in `by(h)`,
+  `k: P = h`, a step without reason and `by(P)`.
+
 - **The statement in the signature, and facts passed for hypotheses** (pyproof).
   `def f(x: real, y: real, *, h: x < y) -> x <= y:` states what `given(h=x < y)` and
   `show(x <= y)` state: parameters after `*` are named hypotheses, `->` is the conclusion.

@@ -64,7 +64,9 @@ Supported syntax
 ``k: P = reason``               a step: name, statement, reason. ``reason`` is ``by(...)``
                                 or what stands inside it (``L.lemma``, ``auto``, a fact, a
                                 tuple); ``_`` names nothing
-``k: P``                        no reason: ``P`` is a fact in scope
+``k: P``                        no reason: ``P`` is a fact in scope. A fact and a claim
+                                that differ only in ``~A`` vs ``implies(A, False)`` or by
+                                eta (``lambda b: f(b)`` vs ``f``) match here and in ``by(h)``
 ``assert P, by(reason)``        the explicit form of the same step ("check this");
                                 ``assert P`` alone for a fact in scope, and
                                 ``by(..., name="k")`` names the fact like ``k: P`` does
