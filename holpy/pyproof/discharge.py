@@ -19,6 +19,7 @@ from holpy.kernel.proofterm import ProofTerm
 from holpy.kernel.term import Term, Var
 from holpy.logic import logic, matcher
 from holpy.pyproof import eventually
+from holpy.pyproof.normal import normal_pt
 from holpy.pyproof.rules import as_rule, beta, beta_pt
 
 #: Lemmas whose conclusion is a side condition (``x != ereal_bot``) that the search may
@@ -157,7 +158,7 @@ class _Discharge:
             trace.append(f"{pad}{goal}: depth limit reached")
             return None
         cands = [(f, "fact") for f in facts if f.prop.is_forall() or f.prop.is_implies()]
-        cands += [(ProofTerm.theorem(n), "lemma") for n in SIDE_LEMMAS
+        cands += [(normal_pt(ProofTerm.theorem(n)), "lemma") for n in SIDE_LEMMAS
                   if theory.thy.has_theorem(n)]  # registered globally, absent from this theory
         for cand, kind in cands:
             rule = as_rule(cand, curry=True)

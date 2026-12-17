@@ -141,6 +141,15 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   both types instead of `InvalidDerivationException: substitution`), and `by(witness=t)`.
   Any kernel exception left while reading a term is reported as `file:line: cannot read
   ...` at the innermost expression.
+- **`>=` and `>` match library statements without the author's help** (pyproof). pyproof
+  keeps comparisons as `<=`/`<` (`a >= b` is `b <= a`, also when written
+  `greater_eq(a, b)`), while some library statements use the constants `≥`/`>`. It now
+  bridges the two itself with kernel-checked rewriting by `greater_eq_def`/`greater_def`
+  (`holpy/pyproof/normal.py`): a cited library theorem is brought into the `<=` form, so
+  `L.real_ge_add` applies to facts `0 <= x`; and a re-proof of a stored statement is
+  compared in that form and its theorem converted back to the stored statement, so
+  `real_summable_comparison` can be stated with `i >= N` or `N <= i`.
+
 - **Re-proof errors say how the statements differ** (pyproof). "the theory already has a
   theorem of this name with another statement" now prints the statement the proof states,
   the stored one and where they first differ, with a hint for the differences pyproof's

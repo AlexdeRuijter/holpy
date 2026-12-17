@@ -36,8 +36,9 @@ def real_le_refl(x: real):
 
 @theorem(theory="real")
 def real_not_leq(x: real, y: real):
-    """Stored as ``~(x <= y) <--> x > y``: another statement."""
-    show((~(x <= y)) == (y < x))
+    """Stored as ``~(x <= y) <--> x > y`` (``y < x`` in pyproof's form): another
+    statement."""
+    show((~(x <= y)) == (x < y))
     ...
 
 
@@ -54,3 +55,11 @@ def real_of_nat_minus(m: nat, n: nat):
     """Stored with an `if` term, which Python's ternary does not write: unreadable."""
     show(of_nat(m - n) == (of_nat(m) - of_nat(n) if n <= m else 0))
     ...
+
+
+@theorem(theory="real")
+def real_ge_to_le(x: real, y: real):
+    """Stored as ``x > y <--> y < x``; pyproof reads ``x > y`` as ``y < x``, and the
+    proof is converted back to the stored form."""
+    show((x > y) == (y < x))
+    return auto
