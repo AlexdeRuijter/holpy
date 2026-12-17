@@ -36,8 +36,9 @@ def real_le_refl(x: real):
 
 @theorem(theory="real")
 def real_not_leq(x: real, y: real):
-    """Stored as ``~(x <= y) <--> x > y``: another statement."""
-    show((~(x <= y)) == (y < x))
+    """Stored as ``~(x <= y) <--> x > y`` (``y < x`` in pyproof's form): another
+    statement."""
+    show((~(x <= y)) == (x < y))
     ...
 
 
@@ -47,3 +48,27 @@ def uses_module_item(x: real, y: real):
     given(h=x < y)
     show(~(x == y))
     assert ~(x == y), by(real_lt_neq, h)
+
+
+@theorem(theory="real")
+def real_of_nat_minus(m: nat, n: nat):
+    """A statement pyproof cannot read (a list display): unreadable."""
+    show(of_nat(m - n) == [0])
+    ...
+
+
+@theorem(theory="real")
+def real_ge_to_le(x: real, y: real):
+    """Stored as ``x > y <--> y < x``; pyproof reads ``x > y`` as ``y < x``, and the
+    proof is converted back to the stored form."""
+    show((x > y) == (y < x))
+    return auto
+
+
+@theorem(theory="real")
+def real_eqI_from_lt_gt(x: real, y: real):
+    """Stored as ``(x < y --> false) --> (y < x --> false) --> x = y``; stated with
+    ``~``, it is the same statement up to ``~A`` / ``A --> false``."""
+    given(h1=~(x < y), h2=~(y < x))
+    show(x == y)
+    ...

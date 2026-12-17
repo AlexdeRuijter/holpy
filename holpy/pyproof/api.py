@@ -11,13 +11,16 @@ import textwrap
 from typing import Any, Callable
 
 from holpy.kernel import theory
-from holpy.kernel.term import (Implies, Var)
+from holpy.kernel.proofterm import ProofTerm
+from holpy.kernel.term import Implies, Term, Var
 from holpy.kernel.thm import Thm
 from holpy.kernel.type import Type
 from holpy.logic import context
 from holpy.pyproof import optimise, session
 from holpy.pyproof.compiler import _Compiler
-from holpy.pyproof.errors import CompiledTheorem, PyProofError
+from holpy.pyproof.errors import CompiledTheorem, PyProofError, cause
+from holpy.pyproof import defeq
+from holpy.pyproof.normal import normal_term, to_stored
 
 
 def _user_facing(fn: Callable[..., Any]) -> Callable[..., Any]:
@@ -168,6 +171,13 @@ def compile_function(fn: Callable[..., Any], *, keep_going: bool = False,
 
 
 def stored_place(fn: Callable[..., Any], base: str | None) -> tuple[str, Any] | None:
+    """See :func:`stored_place_or_why`; ``None`` when there is no such place."""
+    found = stored_place_or_why(fn, base)
+    return found if isinstance(found, tuple) else None
+
+
+def stored_place_or_why(fn: Callable[..., Any], base: str | None
+                        ) -> tuple[str, Any] | str | None:
     """Where theory ``base`` (with its imports) stores the theorem that ``fn`` re-proves:
     the file and the item, or ``None``.
 
@@ -175,7 +185,8 @@ def stored_place(fn: Callable[..., Any], base: str | None) -> tuple[str, Any] | 
     proposition. Such a proof is compiled in place: in that file cut off just before the
     item, so neither it nor its automation can use a theorem stored at or after it (see
     :func:`compile_in_place`). The statement is read in the current theory (``base`` with
-    everything in it), the proof is not compiled here.
+    everything in it), the proof is not compiled here. When the theory stores a theorem of
+    that name with another statement, the result is a text saying how the two differ.
     """
     if base is None:
         return None
@@ -198,11 +209,76 @@ def stored_place(fn: Callable[..., Any], base: str | None) -> tuple[str, Any] | 
         fdef = next(n for n in tree.body if isinstance(n, ast.FunctionDef))
         c = prepare(fdef, inspect.getsourcefile(fn) or "<proof>", False, base, fn.__globals__)
         givens, goal, _ = c.statement()
-    except Exception:  # an ill-formed statement is reported when the proof is compiled
-        return None
+    except Exception as err:  # the statement does not read: that is why it differs
+        if stored is None:
+            return None
+        return ("its statement cannot be read, so it cannot be compared with the stored "
+                f"one:\n  {cause(err)}")
     finally:
         context.set_context(None)
-    return (filename, item) if Implies(*givens, goal) == stored else None
+    mine = Implies(*givens, goal)
+    if stored is None:
+        return None
+    if mine == normal_term(stored):  # `>=` in the stored statement is matched by `<=`
+        return filename, item
+    if defeq.convert(ProofTerm.assume(mine), normal_term(stored)) is not None:
+        return filename, item  # the same up to `~A` / `A --> false` and eta
+    return statement_difference(mine, stored, filename)
+
+
+def statement_difference(mine: Term, stored: Term, filename: str) -> str:
+    """Both statements, where they first differ, and a hint for differences that come
+    from how pyproof writes a term."""
+    a, b = _first_difference(mine, normal_term(stored))
+    lines = [f"this proof states:  {mine}", f"{filename}.json stores:  {stored}"]
+    if (a, b) != (mine, stored):
+        diff = f"they first differ at: {a}  vs  {b}"
+        if a.get_type() != b.get_type() or str(a) == str(b):
+            diff += f"  (types {a.get_type()} vs {b.get_type()})"
+        lines.append(diff)
+    return "\n  ".join(lines + _difference_hints(mine, stored))
+
+
+def _first_difference(a: Term, b: Term) -> tuple[Term, Term]:
+    """The outermost pair of subterms where ``a`` and ``b`` part ways: descend while
+    exactly one side of an application differs."""
+    while True:
+        if a.is_comb() and b.is_comb() and a.fun.get_type() == b.fun.get_type():
+            if a.fun == b.fun:
+                a, b = a.arg, b.arg
+                continue
+            if a.arg == b.arg:
+                a, b = a.fun, b.fun
+                continue
+        if a.is_abs() and b.is_abs() and a.var_T == b.var_T:
+            v = Var(a.var_name, a.var_T)
+            a, b = a.subst_bound(v), b.subst_bound(v)
+            continue
+        return a, b
+
+
+def _atoms(t: Term) -> set[tuple[str, str]]:
+    """Constant names and numerals (with their types) in ``t``."""
+    if t.is_number():
+        return {(str(t), str(t.get_type()))}
+    if t.is_comb():
+        return _atoms(t.fun) | _atoms(t.arg)
+    if t.is_abs():
+        return _atoms(t.body)
+    return {(t.name, "")} if t.is_const() else set()
+
+
+def _difference_hints(mine: Term, stored: Term) -> list[str]:
+    """How to write the stored form, for differences that pyproof's syntax causes."""
+    only = _atoms(stored) - _atoms(mine)
+    names = {n for n, T in only if not T}
+    hints = []
+    if "IF" in names:
+        hints.append("hint: write the stored `if c then x else y` as `IF(c, x, y)`")
+    if any(T for _, T in only):
+        hints.append("hint: the numerals differ in type; a numeral with no typed term next "
+                     "to it reads as nat: write it with its type, `real(0)`")
+    return hints
 
 
 def compile_in_place(fn: Callable[..., Any], place: tuple[str, Any], *,
@@ -216,6 +292,13 @@ def compile_in_place(fn: Callable[..., Any], place: tuple[str, Any], *,
     try:
         basic.load_theory(filename, limit=(item.ty, item.name))
         ct = compile_function(fn, keep_going=keep_going)
+        stored = next((e.th.prop for e in item.get_extension()
+                       if e.is_theorem() and e.name == fn.__name__), None)
+        if stored is not None and ct.prop != stored:  # back to the stored form
+            if ct.prop != normal_term(stored):  # `~A` / `A --> false`, eta
+                ct.pt = defeq.convert(ct.pt, normal_term(stored)) or ct.pt
+            ct.pt = to_stored(ct.pt, stored)  # `>=`
+            ct.prop = ct.pt.prop
     finally:
         session.IN_PLACE.pop()
         theory.thy = saved
@@ -229,7 +312,9 @@ def _refuse_in_place(name: str) -> None:
         raise PyProofError(
             f"{thm} re-proves the stored theorem of {filename} and is compiled as of its "
             f"place there; it can cite only theorems stored before it, not {name} of "
-            "this module")
+            "this module"
+            + (f"\n  hint: the equation of the definition {name} is cited as "
+               f"`L.{name}_def`" if theory.thy.has_theorem(f"{name}_def") else ""))
 
 
 class LazyTheorem:
@@ -248,12 +333,13 @@ class LazyTheorem:
         A re-proof of a theorem the theory already stores is compiled in place instead
         (see :func:`stored_place`) and adds nothing."""
         if theory.thy.has_theorem(self.__name__):
-            place = stored_place(self.fn, session.ACTIVE.base if session.ACTIVE
-                                 else self.theory_name)
-            if place is None:
-                raise PyProofError(f"{self.__name__}: the theory already has a theorem of "
-                                   "this name with another statement; rename the proof, "
-                                   "or state it as stored to re-prove it")
+            place = stored_place_or_why(self.fn, session.ACTIVE.base if session.ACTIVE
+                                        else self.theory_name)
+            if not isinstance(place, tuple):
+                raise PyProofError(
+                    f"{self.__name__}: the theory already has a theorem of this name with "
+                    "another statement; rename the proof, or state it as stored to re-prove "
+                    "it" + (f"\n  {place}" if place else ""))
             return compile_in_place(self.fn, place, keep_going=keep_going)
         ct = compile_function(self.fn, keep_going=keep_going, theory_name=self.theory_name)
         theory.thy.add_theorem(self.__name__, Thm(ct.prop))
