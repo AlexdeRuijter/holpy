@@ -104,6 +104,9 @@ class CompiledTheorem:
     auto_steps: list[tuple[int, str]] = field(default_factory=list)  # (line, solver) of by(auto)
     oracle_steps: list[tuple[int, str]] = field(default_factory=list)  # (line, oracle)
     reproves: str = ""
+    #: named hypotheses (``given(h=...)`` or ``*, h: P`` in the signature), over ``params``:
+    #: a call of the theorem may pass a fact for one by keyword, ``thm(u, v, h=fact)``
+    hyps: dict[str, Term] = field(default_factory=dict)
     #: (line, message) of each warning: accepted, but likely a slip (see PyProofWarning)
     warnings: list[tuple[int, str]] = field(default_factory=list)
 

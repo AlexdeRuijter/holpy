@@ -33,6 +33,8 @@ from holpy.kernel.proofterm import ProofTerm
 from holpy.kernel.term import Inst, Term
 from holpy.kernel.type import BoolType
 from holpy.logic import matcher
+from holpy.pyproof import session
+from holpy.pyproof.discharge import DEPTH
 from holpy.pyproof.errors import PyProofError
 from holpy.pyproof.registries import RESOLVERS
 from holpy.pyproof.rules import as_rule, beta, beta_pt
@@ -112,8 +114,16 @@ class _Bindings:
             except PyProofError:
                 return False
             return any(f.prop == prop for f in facts)
-        only_facts = all(self.is_fact_arg(a) or in_scope(a) for a in call.args)
+        where = f"{self.loc(call)}: `{ast.unparse(call)}`"  # type: ignore[attr-defined]
+        call, given = self.hyp_kwargs(call, call, facts, where)
+        expected = self.hyp_expected(call) if given else {}
+        for name, entry in given.items():  # thm(u, h=fact): the fact must state h at u
+            if name in expected and beta(entry[0].prop) != expected[name]:
+                raise PyProofError(self.misfit(call, name, expected[name], entry, where))
+        only_facts = all(self.is_fact_arg(a) or in_scope(a) for a in call.args) and (
+            bool(call.args) or not given)
         prem = [a for a in call.args if self.is_fact_arg(a) or only_facts]
+        prem += [self.hide(entry[0], call) for entry in given.values()]
         vals = [a for a in call.args if not (self.is_fact_arg(a) or only_facts)]
         if not vals and not call.keywords:
             return call.func, prem
@@ -158,6 +168,8 @@ class _Bindings:
         elif self.is_lemma_call(value):
             head, prem = self.split_args(value, facts)  # type: ignore[arg-type]
             args = [head, *self.premise_exprs(st, prem, facts)]
+            if not prem:  # thm(u, v) alone: find its named hypotheses now, so that a
+                args += self.found_hyps(value, facts)  # missing one is reported by name
         else:
             args = [value]
         return ast.copy_location(
@@ -296,6 +308,162 @@ class _Bindings:
                 except Exception:
                     continue
         return None
+
+    # --- hypotheses in the signature, and facts passed for them -------------------------
+
+    def signature_hypotheses(self) -> list[tuple[str, ast.expr]]:
+        """``def f(x: real, *, h: x <= y = auto)``: the parameters after ``*`` are the
+        named hypotheses, in order. A call may pass a fact for one, ``f(u, h=fact)``, or
+        leave it out; the default ``auto`` only says so and may be omitted."""
+        a = self.tree.args  # type: ignore[attr-defined]
+        out = []
+        for arg, default in zip(a.kwonlyargs, a.kw_defaults):
+            if arg.annotation is None:
+                raise PyProofError(f"{self.loc(arg)}: the hypothesis {arg.arg!r} needs its "  # type: ignore[attr-defined]
+                                   f"statement: `{arg.arg}: <statement>`")
+            if default is not None and not (isinstance(default, ast.Name)
+                                            and default.id == "auto"):
+                raise PyProofError(f"{self.loc(arg)}: the default of a hypothesis can only be "  # type: ignore[attr-defined]
+                                   "`auto` (a call that leaves it out has it found among the "
+                                   f"facts in scope), not `{ast.unparse(default)}`")
+            out.append((arg.arg, arg.annotation))
+        return out
+
+    def callee_hyps(self, st: ast.AST, call: ast.Call) -> tuple[dict[str, Term], list[Any]]:
+        """The named hypotheses of the theorem being called, and its parameters."""
+        if self.is_self_call(call):  # type: ignore[attr-defined]
+            return getattr(self, "hyp_terms", {}), getattr(self, "param_vars", [])
+        name = self.lemma_name(call.func)  # type: ignore[attr-defined]
+        if name is None or not self._is_theorem(name):
+            return {}, []
+        try:
+            name = self.lemma(st, call.func, f"{self.loc(call)}: `{ast.unparse(call)}`")  # type: ignore[attr-defined]
+        except PyProofError:
+            return {}, []
+        ct = self.cited.get(name)  # type: ignore[attr-defined]
+        if ct is None and session.ACTIVE is not None:
+            ct = session.ACTIVE.by_name.get(name)
+        return dict(getattr(ct, "hyps", None) or {}), list(getattr(ct, "params", None) or [])
+
+    def hyp_kwargs(self, st: ast.AST, call: ast.Call, facts: list[ProofTerm], where: str
+                   ) -> tuple[ast.Call, dict[str, list[Any]]]:
+        """Split ``thm(u, v, h=fact)``: the call without the facts given for named
+        hypotheses, and those facts by hypothesis name."""
+        hyps, _ = self.callee_hyps(st, call)
+        given: dict[str, list[Any]] = {}
+        rest = []
+        for kw in call.keywords:
+            if kw.arg not in hyps:
+                rest.append(kw)
+                continue
+            v = kw.value
+            if isinstance(v, ast.Name) and v.id in self.names:
+                pt = self.names[v.id]
+            elif self.is_self_call(v):  # type: ignore[attr-defined]
+                pt = self.self_fact(v, facts)  # type: ignore[attr-defined]
+            elif self.is_lemma_call(v):
+                pt = self.infer(st, v, facts)  # type: ignore[arg-type]
+            elif self.is_inline_fact(v):  # type: ignore[attr-defined]
+                pt = self.inline_fact(st, v, facts, where)  # type: ignore[attr-defined]
+            else:
+                raise PyProofError(f"{where}\n  `{kw.arg}=` passes a fact for the hypothesis "
+                                   f"`{kw.arg}`: {hyps[kw.arg]}\n  `{ast.unparse(v)}` is not a "
+                                   f"fact (named facts in scope: {self.fact_names()})")
+            given[kw.arg] = [pt, ast.unparse(v), False]
+        if not given:
+            return call, given
+        plain = ast.copy_location(ast.Call(func=call.func, args=call.args, keywords=rest), call)
+        return plain, given
+
+    def found_hyps(self, call: ast.Call, facts: list[ProofTerm]) -> list[ast.expr]:
+        _, params = self.callee_hyps(call, call)
+        if not params or len(call.args) + len(call.keywords) != len(params):
+            return []
+        where = f"{self.loc(call)}: `{ast.unparse(call)}`"  # type: ignore[attr-defined]
+        expected = self.hyp_expected(call)
+        out: list[ast.expr] = []
+        for want in expected.values():
+            got = self.given_or_found(call, want, {}, expected, facts, where)
+            if got is not None:
+                out.append(self.hide(got, call))
+        return out
+
+    def fact_names(self) -> list[str]:
+        return sorted(n for n in self.names if not n.startswith("<"))
+
+    def hyp_expected(self, call: ast.Call) -> dict[str, Term]:
+        """Each named hypothesis of the called theorem at the call's values."""
+        hyps, params = self.callee_hyps(call, call)
+        if not hyps:
+            return {}
+        names = [p.name for p in params]
+        vals: dict[str, Term] = {}
+        pairs = list(zip(names, call.args)) + [(kw.arg, kw.value) for kw in call.keywords
+                                              if kw.arg in names]
+        for n, e in pairs:
+            if self.is_fact_arg(e):
+                continue
+            try:
+                vals[n] = self.term(e)  # type: ignore[attr-defined]
+            except Exception:
+                continue
+        inst = Inst()
+        inst.var_inst = vals
+        out = {}
+        for n, t in hyps.items():
+            try:
+                out[n] = beta(t.subst(inst))
+            except Exception:
+                continue
+        return out
+
+    def given_or_found(self, call: ast.Call, prem: Term, given: dict[str, list[Any]],
+                       expected: dict[str, Term], facts: list[ProofTerm], where: str
+                       ) -> ProofTerm | None:
+        """A premise of the called theorem: the fact given for it, else the search among
+        the facts in scope. The two ways to fail are told apart."""
+        want = beta(prem)
+        for entry in given.values():
+            if beta(entry[0].prop) == want:
+                entry[2] = True
+                return entry[0]
+        name = next((n for n, t in expected.items() if t == want), None)
+        if name is not None and name in given:
+            raise PyProofError(self.misfit(call, name, want, given[name], where))
+        got = self.discharge(prem, list(facts), DEPTH, [])  # type: ignore[attr-defined]
+        if got is None and name is not None:
+            scope = "\n".join(f"    - {f.prop}" for f in facts) or "    (none)"
+            fn = ast.unparse(call.func)
+            tail = (f"  facts in scope:\n{scope}\n  prove it first, or pass the fact that "
+                    f"states it: `{fn}(..., {name}=<fact>)`")
+            if self.is_self_call(call):  # type: ignore[attr-defined]
+                raise PyProofError(
+                    f"{where}\n  the induction hypothesis needs {want}\n  that is the "
+                    f"hypothesis `{name}` of {fn}, which was not given and could not be found "
+                    f"among the facts in scope\n{tail}")
+            raise PyProofError(
+                f"{where}\n  the hypothesis `{name}` of {fn} was not given, and it could not "
+                f"be found among the facts in scope\n    needed: {want}\n{tail}")
+        return got
+
+    @staticmethod
+    def misfit(call: ast.Call, name: str, want: Term | None, entry: list[Any], where: str
+               ) -> str:
+        fn = ast.unparse(call.func)
+        need = f"\n    needed: {want}" if want is not None else ""
+        return (f"{where}\n  the fact given for the hypothesis `{name}` of {fn} does not state "
+                f"it{need}\n    given:  {entry[0].prop}   (`{name}={entry[1]}`)\n  nothing "
+                "else was tried: a fact that is passed is the one that is used")
+
+    def all_given_fit(self, call: ast.Call, given: dict[str, list[Any]],
+                      expected: dict[str, Term], where: str) -> None:
+        """A fact given for a hypothesis that no premise used must still state it."""
+        for name, entry in given.items():
+            if entry[2]:
+                continue
+            want = expected.get(name)
+            if want is None or beta(entry[0].prop) != want:
+                raise PyProofError(self.misfit(call, name, want, entry, where))
 
     @staticmethod
     def _slots(n: int, k: int) -> Iterator[tuple[int, ...]]:

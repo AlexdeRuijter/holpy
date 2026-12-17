@@ -50,6 +50,17 @@ Supported syntax
                                 ``Fn[T, U]`` (``T ⇒ U``); ``for x in T`` ranges over it
 ``given(P, Q, h=R)``            hypotheses (leading statements); ``h=`` names one
 ``show(P)``                     the conclusion; exactly one, after the ``given`` calls
+``def f(x: real, *, h: P) -> Q``  the statement in the signature: parameters after ``*``
+                                are named hypotheses (as ``given(h=P)``), ``-> Q`` is the
+                                conclusion (as ``show(Q)``); ``h: P = auto`` may spell out
+                                that a call can leave ``h`` to the search. Not for the
+                                axioms of a structure, which keep ``show``
+``f(u, h=fact)``                a call of a theorem may pass a fact for a named hypothesis
+                                (also one named by ``given(h=...)``): that fact is used and
+                                nothing else is tried; left out, it is searched in scope.
+                                The two failures have their own errors: "was not given, and
+                                it could not be found" and "the fact given ... does not
+                                state it"
 ``k: P = reason``               a step: name, statement, reason. ``reason`` is ``by(...)``
                                 or what stands inside it (``L.lemma``, ``auto``, a fact, a
                                 tuple); ``_`` names nothing
