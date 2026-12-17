@@ -15,8 +15,10 @@ from holpy.kernel import theory
 from holpy.kernel.proofterm import ProofTerm
 from holpy.kernel.report import ProofReport
 from holpy.kernel.term import (And, Const, Eq, Exists, Forall, Implies, Lambda, Not, Or, Term, Var, false,
-                               less, less_eq, true)
-from holpy.kernel.type import BoolType, NatType, TFun, TVar, TyInst, Type
+                               less, less_eq, true, TermException, TypeCheckException)
+from holpy.kernel.thm import InvalidDerivationException
+from holpy.kernel.type import (BoolType, NatType, TFun, TVar, TyInst, Type, TypeException,
+                              TypeMatchException)
 from holpy.syntax import parser
 from holpy.pyproof.classes import (SortInst, defining_sorts, find_method, is_type_arg, mro,
                                          pattern, type_arg,
@@ -415,9 +417,9 @@ class _Terms(_Sets, _Carriers, _Limits):
                     continue
                 return (a, r) if i == 0 else (l, a)
         for i, (a, b) in enumerate(((l, r), (r, l))):
-            if (self.is_lit_expr(a[0]) and b[2] is None
-                    and a[1].get_type() != b[1].get_type()):
-                t = self.lit_at(a[0], b[1].get_type())
+            if (any(self.is_lit(c) for c in ast.walk(a[0])) and a[2] is None
+                    and b[2] is None and a[1].get_type() != b[1].get_type()):
+                t = self.lit_at(a[0], b[1].get_type())  # `a <= of_nat(m) - 1`, a: real
                 if t is None:
                     continue
                 a = (a[0], t, a[2])
@@ -450,9 +452,10 @@ class _Terms(_Sets, _Carriers, _Limits):
         return self.const_app(e, const, [n, Lambda(x, body)])
 
     def args_of(self, name: str, args: list[ast.expr]) -> list[Term]:
-        """Read the arguments of constant ``name``; a ``lambda`` takes its parameter types
-        from the constant's declared argument type, and a literal (or ``1 + 1``) the type
-        the constant expects there, after the other arguments fixed its type variables
+        """Read the arguments of constant ``name``. The other arguments are read first, so
+        that they fix the constant's type variables; then a ``lambda`` takes its parameter
+        types from the constant's argument type (``image(lambda y: y + a, s)``: ``s`` fixes
+        the type of ``y``), and a literal (or ``1 + 1``) the type the constant expects there
         (``plus(u, 1)`` with ``u: ereal``)."""
         T = theory.thy.get_term_sig(name, stvar=True)
         wants: list[Type | None] = []
@@ -461,27 +464,54 @@ class _Terms(_Sets, _Carriers, _Limits):
             T = T.range_type() if T.is_fun() else T
         out: list[Term | None] = []
         tyinst = TyInst()
-        for a, want in zip(args, wants):
-            if isinstance(a, ast.Lambda):
-                out.append(self.lambda_term(a, want))
-            elif self.is_lit_expr(a) and want is not None:
-                out.append(None)  # read once the other arguments are known
-                continue
-            else:
-                t = self.term(a)
-                if want is not None and is_open_empty(t):
-                    t = self.fit_empty((a, t, None), want)[1]
-                out.append(t)
+
+        def fix(t: Term, want: Type | None) -> None:
             if want is not None:
                 try:
-                    want.match_incr(out[-1].get_type(), tyinst)  # type: ignore[union-attr]
+                    want.match_incr(t.get_type(), tyinst)
                 except Exception:
                     pass  # reported where the constant is applied
+
+        for a, want in zip(args, wants):
+            if isinstance(a, ast.Lambda) or (self.is_lit_expr(a) and want is not None):
+                out.append(None)  # read once the other arguments are known
+                continue
+            t = self.term(a)
+            if want is not None and is_open_empty(t):
+                t = self.fit_empty((a, t, None), want)[1]
+            if want is not None and t.get_type() != want.subst(tyinst) \
+                    and not want.subst(tyinst).get_stvars():
+                t = self.term_at(a, want.subst(tyinst))
+            out.append(t)
+            fix(t, want)
+        for k, (a, want) in enumerate(zip(args, wants)):
+            if out[k] is None and isinstance(a, ast.Lambda):
+                out[k] = self.lambda_term(a, want.subst(tyinst) if want is not None else None)
+                fix(out[k], want)  # type: ignore[arg-type]
         for k, (a, want) in enumerate(zip(args, wants)):
             if out[k] is None:
                 assert want is not None
                 out[k] = self.lit_at(a, want.subst(tyinst)) or self.term(a)
         return out  # type: ignore[return-value]
+
+    def term_at(self, e: ast.expr, T: Type | None) -> Term:
+        """Read ``e`` where a value of type ``T`` is expected: a ``lambda`` takes its
+        parameter types from ``T``, a polymorphic constant (``one``, ``of_nat(1)``) and the
+        numerals in ``e`` (``of_nat(m) - 1``) take the type ``T``. Otherwise ``e`` is read
+        as usual, and a remaining mismatch is reported where the value is used."""
+        if isinstance(e, ast.Lambda):
+            return self.lambda_term(e, T)
+        t = self.term(e)
+        if T is None or T.get_stvars() or t.get_type() == T:
+            return t
+        if t.get_type().get_stvars():
+            try:
+                return t.subst_type(t.get_type().match(T))
+            except Exception:
+                pass
+        if any(self.is_lit(c) for c in ast.walk(e)):
+            return self.lit_at(e, T) or t
+        return t
 
     def lambda_term(self, e: ast.Lambda, want: Type | None) -> Term:
         """``lambda i, j: body`` against the expected function type ``want``; without one,
@@ -489,7 +519,7 @@ class _Terms(_Sets, _Carriers, _Limits):
         names = [a.arg for a in e.args.args]
         vs, T = [], want
         for nm in names:
-            if T is not None and T.is_fun():
+            if T is not None and T.is_fun() and not T.domain_type().get_stvars():
                 vs.append(Var(nm, T.domain_type()))
                 T = T.range_type()
                 continue
@@ -507,6 +537,25 @@ class _Terms(_Sets, _Carriers, _Limits):
         """Type of the lambda parameter ``name``: the domain of a function of known type it
         is passed to somewhere in ``body`` (``b(x)``, ``g(x)(y)``)."""
         for c in ast.walk(body):
+            if isinstance(c, (ast.Compare, ast.BinOp)):  # `y == x`, `y + a`: x's type
+                sides = ([c.left, *c.comparators] if isinstance(c, ast.Compare)
+                         else [c.left, c.right])
+                if any(isinstance(x, ast.Name) and x.id == name for x in sides):
+                    for other in sides:
+                        if any(isinstance(n, ast.Name) and n.id == name
+                               for n in ast.walk(other)) or self.is_lit_expr(other):
+                            continue
+                        try:
+                            T = (self.with_vars(earlier, other) if earlier
+                                 else self.term(other)).get_type()
+                        except Exception:
+                            continue
+                        if not T.get_stvars() and not (
+                                isinstance(c, ast.Compare)
+                                and not isinstance(c.ops[0], (ast.Eq, ast.NotEq, ast.Lt,
+                                                              ast.LtE, ast.Gt, ast.GtE))):
+                            return T
+                continue
             if not isinstance(c, ast.Call):
                 continue
             for i, a in enumerate(c.args):
@@ -609,7 +658,20 @@ class _Terms(_Sets, _Carriers, _Limits):
         return Exists(*xs, And(*bounds, body)) if bounds else Exists(*xs, body)
 
     def read(self, e: ast.expr) -> tuple[Term, SortInst | None]:
-        """Read an expression once: its term and, for sorted values, its sort."""
+        """Read an expression once: its term and, for sorted values, its sort. A failure
+        inside the kernel's term functions (an ill-typed application or abstraction) is
+        reported at the innermost expression where it happened, never as a raw kernel
+        exception."""
+        try:
+            return self.read_expr(e)
+        except (TermException, TypeCheckException, TypeException, TypeMatchException,
+                InvalidDerivationException) as err:
+            raise PyProofError(f"{self.loc(e)}: cannot read `{ast.unparse(e)}` as a term: "
+                               f"its parts do not fit together ({type(err).__name__}: "
+                               f"{str(err).strip().rstrip('.')})") from None
+
+    def read_expr(self, e: ast.expr) -> tuple[Term, SortInst | None]:
+        """:meth:`read` without the translation of kernel exceptions."""
         if self.is_set_syntax(e):
             return self.read_set_syntax(e), None
         if self.carriers:
@@ -784,7 +846,11 @@ class _Terms(_Sets, _Carriers, _Limits):
             elif isinstance(f, (ast.Name, ast.Call, ast.BinOp, ast.Subscript)):  # variable, curried or computed head
                 head = self.term(f)
                 if head.get_type().is_fun():
-                    return head(*[self.term(a) for a in e.args]), None
+                    args, HT = [], head.get_type()
+                    for a in e.args:
+                        args.append(self.term_at(a, HT.domain_type() if HT.is_fun() else None))
+                        HT = HT.range_type() if HT.is_fun() else HT
+                    return head(*args), None
                 raise PyProofError(f"{self.loc(e)}: `{ast.unparse(f)}` is not a function")
         if isinstance(e, ast.BinOp):
             # Other arithmetic: delegate to HolPy's parser, with the declared variables in scope.

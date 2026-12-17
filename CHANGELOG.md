@@ -130,6 +130,18 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Fixed
 
+- **pyproof types terms from their context instead of crashing** (pyproof). A `lambda`
+  argument of a polymorphic constant is typed after the arguments that fix its type
+  (`image(lambda y: y + a, s)`, `tendsto_real(lambda b: ..., l, within(atreal(x), s))`), or
+  from its body when nothing else does (`The(lambda y: y == x)`); before, these stopped
+  with the kernel's `TermException: abstract_over: wrong type`. Numerals and polymorphic
+  constants take the type their place expects: `a <= of_nat(m) - 1` with `a: real`,
+  `f(of_nat(n) + 1)` with `f: Fn[real, real]`, a lemma argument (`L.lemma(a, b, 1)` fills
+  a real variable with `(1::real)`; an argument of the wrong type is now an error naming
+  both types instead of `InvalidDerivationException: substitution`), and `by(witness=t)`.
+  Any kernel exception left while reading a term is reported as `file:line: cannot read
+  ...` at the innermost expression.
+
 - **`by(auto)` and `by(ring)` on powers with a numeral exponent.** `by(auto)` failed on
   `power(x, 2) == x * x` with "Cannot solve x ^ 2 = x ^ 2": the normaliser of
   `auto.solve` brought both sides to the same term, but no procedure closed an equation

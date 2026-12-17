@@ -533,7 +533,11 @@ class _Compiler(_Terms, _Discharge, _Rewriting, _Matching, _Bindings):
         """``by(witness=t)``: from the fact ``B t`` in scope, ``∃x. B x``."""
         if not claim.is_exists():
             raise PyProofError(f"{where}\n  witness=... needs an existential claim")
-        t = self.term(witness)
+        T = claim.arg.var_T
+        t = self.term_at(witness, T)
+        if t.get_type() != T:
+            raise PyProofError(f"{where}\n  the witness `{ast.unparse(witness)}` has type "
+                               f"{t.get_type()}, the claim quantifies over {T}")
         body = claim.arg.subst_bound(t)
         for f in facts:  # the macro takes the instance beta-normal (a lambda witness has redexes)
             if beta(f.prop) == beta(body):
