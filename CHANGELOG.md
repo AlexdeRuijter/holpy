@@ -19,6 +19,12 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   instance the claim does not fix completely (`x in s` from
   `∀a1 b1 c1. a1 ∈ s ⟶ b1 ∈ s ⟶ a1 ≤ c1 ⟶ c1 ≤ b1 ⟶ c1 ∈ s`) could not be used. A lemma
   instance that states the claim exactly, a ∀ claim included, is now accepted as it is.
+- **An equation fact rewrites a plain claim, `by(e, h)`** (pyproof). With `e: a == n0` and
+  `h: integer(n0)`, `assert integer(a), by(e, h)` holds: the cited equation rewrites the
+  claim, in the direction that applies, until it is a cited fact or a fact in scope (or
+  rewrites the cited fact into the claim). Before, an equation fact rewrote only inside a
+  `==` link of a chain, and agents wrote `integer(n0) == integer(a) == integer(a)` to get
+  there.
 
 - **The statement in the signature, and facts passed for hypotheses** (pyproof).
   `def f(x: real, y: real, *, h: x < y) -> x <= y:` states what `given(h=x < y)` and

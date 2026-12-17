@@ -76,6 +76,9 @@ Supported syntax
 ``k: P = h``                    ``P`` is ``h``, an instance of the ∀ fact ``h``, or what the
                                 conditional fact ``h: A ⟶ P`` gives when ``A`` is cited or
                                 in scope
+``k: P = by(e, h)``              ``e: a == b`` an equation fact: it rewrites the claim (or
+                                ``h``) until the claim is ``h`` or a fact in scope (Lean's
+                                ``e ▸ h``)
 ``c: a == b <= d < e = by(r1, r2, r3)``  mixed chain, one reason per link. ``==``
                                 link: lemmas/equation facts rewriting in turn, ``(L.x, L.y)``;
                                 order link: ``by``-style arguments (lemma, cited facts,
