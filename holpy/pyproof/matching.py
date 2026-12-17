@@ -360,8 +360,14 @@ class _Matching:
         forms = ("a self-call is accepted in two forms: on a variable bound by a `match` "
                  "pattern (structural induction), or after `decreasing(measure)`")
         if ctx is None:
+            clash = ""
+            if theory.thy.has_term_sig(self.name):
+                clash = (f"\n  `{self.name}` is also a constant of the theory: in a "
+                         f"statement `{self.name}(...)` is the constant, but as a reason it "
+                         "is this theorem (an induction hypothesis); a fact about the "
+                         f"constant comes from its definition, `L.{self.name}_def`")
             raise PyProofError(f"{self.loc(call)}: {self.name}(...) cannot be called here; "
-                               f"{forms}")
+                               f"{forms}{clash}")
         args = self.call_args(call)
         x: Var = ctx["x"]
         if x.name not in args:

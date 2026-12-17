@@ -141,6 +141,18 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   both types instead of `InvalidDerivationException: substitution`), and `by(witness=t)`.
   Any kernel exception left while reading a term is reported as `file:line: cannot read
   ...` at the innermost expression.
+- **Re-proof errors say how the statements differ** (pyproof). "the theory already has a
+  theorem of this name with another statement" now prints the statement the proof states,
+  the stored one and where they first differ, with a hint for the differences pyproof's
+  syntax causes (`>=` is read as a flipped `<=`, so write `greater_eq(a, b)`; `IF(c, x, y)`
+  for an `if` term; numerals read as nat). When the proof's statement does not even read,
+  the error says so and gives the reason, which the old message hid. Citing
+  `L.name` inside the re-proof of `name` points at `L.name_def` when `name` is also a
+  definition, and so does a reason `name(...)` inside a theorem named like a constant.
+- **`else:` holding an `if` is an `if/else`** (pyproof). Python's AST has the same shape
+  for `elif B:` and `else:` with a nested `if B:`; pyproof took both for `elif` and
+  refused a nested `if/else` in the `else` branch as a three-way `elif`. The column tells
+  them apart now. A real three-way `elif` says to nest the third case.
 
 - **`by(auto)` and `by(ring)` on powers with a numeral exponent.** `by(auto)` failed on
   `power(x, 2) == x * x` with "Cannot solve x ^ 2 = x ^ 2": the normaliser of

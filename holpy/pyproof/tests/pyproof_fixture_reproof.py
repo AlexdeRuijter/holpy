@@ -47,3 +47,10 @@ def uses_module_item(x: real, y: real):
     given(h=x < y)
     show(~(x == y))
     assert ~(x == y), by(real_lt_neq, h)
+
+
+@theorem(theory="real")
+def real_of_nat_minus(m: nat, n: nat):
+    """Stored with an `if` term, which Python's ternary does not write: unreadable."""
+    show(of_nat(m - n) == (of_nat(m) - of_nat(n) if n <= m else 0))
+    ...
