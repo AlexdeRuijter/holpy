@@ -387,6 +387,16 @@ class _Terms(_Sets, _Carriers, _Limits):
             return cls.is_lit_expr(e.left) and cls.is_lit_expr(e.right)
         return cls.is_lit(e)
 
+    @classmethod
+    def is_numeral_expr(cls, e: ast.expr) -> bool:
+        """Arithmetic on integer literals, division included (``1/2``, ``-3/4``): left to
+        HolPy's parser, which types it from the context."""
+        if isinstance(e, ast.UnaryOp) and isinstance(e.op, ast.USub):
+            return cls.is_numeral_expr(e.operand)
+        if isinstance(e, ast.BinOp) and (type(e.op) in _ARITH or isinstance(e.op, ast.Div)):
+            return cls.is_numeral_expr(e.left) and cls.is_numeral_expr(e.right)
+        return cls.is_lit(e)
+
     def lit_at(self, e: ast.expr, T: Type) -> Term | None:
         """Read the literal expression ``e`` with its numerals of type ``T``, or None if
         ``T`` has no such numerals or operators."""
@@ -676,6 +686,24 @@ class _Terms(_Sets, _Carriers, _Limits):
                     f"{self.loc(e)}: type mismatch in `{ast.unparse(e)}`: "
                     f"`{ast.unparse(e.left)}` has type {l[1].get_type()}, "
                     f"`{ast.unparse(e.right)}` has type {r[1].get_type()}")
+        if (isinstance(e, ast.BinOp) and isinstance(e.op, ast.Div)
+                and not self.is_numeral_expr(e)):  # `u / v`: read the operands here, not as text
+            l, r = self.operand(e.left), self.operand(e.right)
+            self.check_literals(e, l, r)
+            l, r = self.retype(l, r)
+            if l[2] is None and r[2] is None:
+                T = l[1].get_type()
+                if T != r[1].get_type():
+                    raise PyProofError(
+                        f"{self.loc(e)}: type mismatch in `{ast.unparse(e)}`: "
+                        f"`{ast.unparse(e.left)}` has type {T}, "
+                        f"`{ast.unparse(e.right)}` has type {r[1].get_type()}")
+                try:
+                    div = parser.parse_term(f"(_u::{T}) / (_v::{T})").fun.fun
+                except Exception:
+                    raise PyProofError(f"{self.loc(e)}: there is no division `/` on {T} "
+                                       f"(in `{ast.unparse(e)}`)") from None
+                return div(l[1], r[1]), None
         if isinstance(e, ast.BoolOp):  # `a and b`, `a or b` (a chained comparison is a Compare)
             parts = [self.operand(v)[1] for v in e.values]
             return (And(*parts) if isinstance(e.op, ast.And) else Or(*parts)), None

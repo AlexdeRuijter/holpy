@@ -130,6 +130,12 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Fixed
 
+- **`power(...)` under `/` in pyproof.** `power(x, 2) / y` failed with "cannot parse
+  arithmetic": pyproof handed every `/` to HolPy's term parser as text, and that parser
+  does not read the call `power(x, 2)`. pyproof now reads both operands itself and
+  applies the type's division (`real_divide` on real), so any term may appear on either
+  side. Divisions of numerals (`1/2`) are read as before. `x / 2` on nat now says that
+  nat has no `/` instead of "Unable to unify real with nat".
 - **`by(auto)` and `by(ring)` on powers with a numeral exponent.** `by(auto)` failed on
   `power(x, 2) == x * x` with "Cannot solve x ^ 2 = x ^ 2": the normaliser of
   `auto.solve` brought both sides to the same term, but no procedure closed an equation
