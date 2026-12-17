@@ -8,6 +8,14 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- **A named ∀ fact takes arguments, `h(a, b, x)`** (pyproof). As `L.lemma(a, b)` does for
+  a library theorem, `h(a, b, x)` instantiates the fact `h: ∀a1 b1 c1. ...` at its leading
+  binders, as a binding (`k = h(a, b, x)`), a reason (`by(h(a, b, x))`, `return h(...)`)
+  or a partial instance. The premises left are found in scope. Before, a fact whose
+  instance the claim does not fix completely (`x in s` from
+  `∀a1 b1 c1. a1 ∈ s ⟶ b1 ∈ s ⟶ a1 ≤ c1 ⟶ c1 ≤ b1 ⟶ c1 ∈ s`) could not be used. A lemma
+  instance that states the claim exactly, a ∀ claim included, is now accepted as it is.
+
 - **The statement in the signature, and facts passed for hypotheses** (pyproof).
   `def f(x: real, y: real, *, h: x < y) -> x <= y:` states what `given(h=x < y)` and
   `show(x <= y)` state: parameters after `*` are named hypotheses, `->` is the conclusion.

@@ -1064,6 +1064,8 @@ class _Compiler(_Terms, _Discharge, _Rewriting, _Matching, _Bindings):
         else:
             lemma = self.lemma(st, lemma_args[0], where)
             base = self.theorem_pt(lemma)
+        if not lemma_args[1:] and not cited and beta(base.prop) == beta(claim):
+            return beta_pt(base)  # the instance states the claim as it is (a ∀ claim too)
         facts = cited + [f for f in facts if all(f is not c for c in cited)]  # cited first
         for curry in (False, True):  # a conjunctive premise: as a fact, else as two premises
             rule = as_rule(base, curry)
