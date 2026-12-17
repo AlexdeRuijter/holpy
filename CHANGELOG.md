@@ -161,6 +161,8 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Fixed
 
+- **`geometry.expr.Circle.__eq__` no longer raises on a non-Circle** (#17). `c == 3` or
+  `c == None` raised `AttributeError`; it now returns `False`.
 - **pyproof types terms from their context instead of crashing** (pyproof). A `lambda`
   argument of a polymorphic constant is typed after the arguments that fix its type
   (`image(lambda y: y + a, s)`, `tendsto_real(lambda b: ..., l, within(atreal(x), s))`), or
