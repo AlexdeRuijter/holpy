@@ -107,6 +107,9 @@ class CompiledTheorem:
     #: name, by tactic, and those outside the tactic's declared basis (basis.StepCites)
     automation: list[Any] = field(default_factory=list)
     reproves: str = ""
+    #: named hypotheses (``given(h=...)`` or ``*, h: P`` in the signature), over ``params``:
+    #: a call of the theorem may pass a fact for one by keyword, ``thm(u, v, h=fact)``
+    hyps: dict[str, Term] = field(default_factory=dict)
     #: (line, message) of each warning: accepted, but likely a slip (see PyProofWarning)
     warnings: list[tuple[int, str]] = field(default_factory=list)
 

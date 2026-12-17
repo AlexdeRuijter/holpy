@@ -139,6 +139,7 @@ def compile_ast(fn: ast.FunctionDef, *, filename: str, keep_going: bool = False,
     return CompiledTheorem(fn.name, prop, pt, c.steps, c.gaps, c.oracles, c.uses,
                            [c.vars[a.arg] for a in fn.args.args], cites, rests,
                            auto_steps=list(c.auto_steps), oracle_steps=list(c.oracle_steps),
+                           hyps={n: givens[k] for n, k in c.given_names.items()},
                            warnings=list(c.warnings), automation=_automation(fn, c))
 
 
