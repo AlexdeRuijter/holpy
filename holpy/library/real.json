@@ -1134,6 +1134,13 @@
             }
         },
         {
+            "attributes": [],
+            "name": "real_lt_01",
+            "prop": "(0::real) < 1",
+            "ty": "thm",
+            "vars": {}
+        },
+        {
             "attributes": [
                 "hint_rewrite"
             ],

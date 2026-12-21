@@ -6,15 +6,26 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- **Ratio test, series comparison and `0 < 1` as certified HOL Light imports** (library).
+  `real_series_ratio`, `real_series_comparison` and `real_summable_comparison` are now proved
+  in pyproof from HOL Light's statements, which are imported as they stand
+  (`REAL_SERIES_RATIO`, `REAL_SERIES_COMPARISON`, `REAL_SUMMABLE_COMPARISON`, as `_conj`
+  companions). `real.real_lt_01` imports `REAL_LT_01`. 247 statements are certified.
+
 ### Changed
 
 - **`transcendentals` now comes after `realseries`** (library). It imports `realseries`, and
   `realintegral` imports it; `realanalysis` and `realderivative` no longer import it. The 165
   statements about exp, sin, cos, log, pi, roots and real powers that sat in `realanalysis` (3),
-  `realderivative` (124) and `realseries` (38) moved into it unchanged, with their proofs, at its end; the three statements
-  `has_real_derivative_exp/sin/cos` (no proof yet) sit right after the definition of `sin`. So
+  `realderivative` (124) and `realseries` (38) moved into it unchanged, with their proofs, at its end. `has_real_derivative_exp` (no proof yet) sits right after the
+  definition of `exp`, and `has_real_derivative_sin/cos` right after that of `sin`. So
   the transcendental functions can be proved with derivatives and series, as HOL Light's
   `transc.ml` does, and the theory holds their definitions, derivatives and identities together.
+- **Stored pyproof proofs in `floor` and `realintegral` refreshed** (library). They had been
+  stored by an older pyproof compiler, so `scripts/prove_library_gaps.py` rewrote them on every
+  run. A second run now changes nothing.
 
 ## [0.3.0] - 2026-12-17
 

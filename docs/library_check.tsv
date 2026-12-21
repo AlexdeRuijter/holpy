@@ -697,6 +697,7 @@ real	real_gt_to_neq	noproof		x > 0 ⟶ ¬(x = 0)	0		0.00
 real	real_lt_le	ok		x < y ⟷ x ≤ y ∧ ¬(x = y)	86		0.02	
 real	real_inv_0	noproof		real_inverse 0 = 0	0		0.00	
 real	real_mul_linv	noproof		¬(x = 0) ⟶ real_inverse x * x = 1	0		0.00	
+real	real_lt_01	noproof		(0::real) < 1	0		0.00	
 real	real_of_nat_eq	noproof		(of_nat::nat ⇒ real) m = of_nat n ⟷ m = n	0		0.00	
 real	real_of_nat_id	ok		(of_nat::nat ⇒ real) (of_nat n) = of_nat n	15		0.00	
 real	real_of_nat_le	noproof		(of_nat::nat ⇒ real) m ≤ of_nat n ⟷ m ≤ n	0		0.00	
@@ -1418,7 +1419,7 @@ floor	floor_frac_1	noproof		integer (floor x)	0		0.00
 floor	floor_frac_2	noproof		0 ≤ frac x	0		0.00	
 floor	floor_frac_3	noproof		frac x < 1	0		0.00	
 floor	floor_frac_4	noproof		x = floor x + frac x	0		0.00	
-floor	floor_unique	ok		integer a ∧ a ≤ x ∧ x < a + 1 ⟷ floor x = a	6104		2.39	
+floor	floor_unique	ok		integer a ∧ a ≤ x ∧ x < a + 1 ⟷ floor x = a	5909		2.70	
 floor	floor_eq_0	noproof		floor x = 0 ⟷ 0 ≤ x ∧ x < 1	0		0.00	
 floor	floor	noproof		integer (floor x) ∧ floor x ≤ x ∧ x < floor x + 1	0		0.00	
 floor	frac_floor	noproof		frac x = x - floor x	0		0.00	
@@ -1914,11 +1915,14 @@ realanalysis	real_infsum_restrict	noproof		real_infsum univ (λi. if i ∈ s the
 realanalysis	real_infsum_even	noproof		real_infsum (from n) f = real_infsum (from (2 * n)) (λi. if even i then f (i DIV 2) else 0)	0		0.00	
 realanalysis	real_infsum_odd	noproof		real_infsum (from n) f = real_infsum (from (2 * n + 1)) (λi. if odd i then f (i DIV 2) else 0)	0		0.00	
 realanalysis	rea_series_cauchy_uniform	noproof		(∃l. ∀e. 0 < e ⟶ (∃N. ∀n. ∀x. N ≤ n ∧ P x ⟶ abs (sum (s ∩ {0..n}) (f x) - l x) < e)) ⟷ (∀e. 0 < e ⟶ (∃N. ∀m. ∀n. ∀x. N ≤ m ∧ P x ⟶ abs (sum (s ∩ {m..n}) (f x)) < e))	0		0.00	
-realanalysis	real_series_comparison	noproof		(∃l. real_sums g l s) ⟶ (∃N. ∀i. i ≥ N ⟶ i ∈ s ⟶ abs (f i) ≤ g i) ⟶ (∃l. real_sums f l s)	0		0.00	
-realanalysis	real_summable_comparison	noproof		real_summable s g ⟶ (∃N. ∀i. i ≥ N ⟶ i ∈ s ⟶ abs (f i) ≤ g i) ⟶ real_summable s f	0		0.00	
+realanalysis	real_series_comparison_conj	noproof		(∃l. real_sums g l s) ∧ (∃N. ∀n. n ≥ N ∧ n ∈ s ⟶ abs (f n) ≤ g n) ⟶ (∃l. real_sums f l s)	0		0.00	
+realanalysis	real_series_comparison	ok		(∃l. real_sums g l s) ⟶ (∃N. ∀i. i ≥ N ⟶ i ∈ s ⟶ abs (f i) ≤ g i) ⟶ (∃l. real_sums f l s)	128		0.09	
+realanalysis	real_summable_comparison_conj	noproof		real_summable s g ∧ (∃N. ∀n. n ≥ N ∧ n ∈ s ⟶ abs (f n) ≤ g n) ⟶ real_summable s f	0		0.00	
+realanalysis	real_summable_comparison	ok		real_summable s g ⟶ (∃N. ∀i. i ≥ N ⟶ i ∈ s ⟶ abs (f i) ≤ g i) ⟶ real_summable s f	131		0.08	
 realanalysis	real_series_comparison_uniform	noproof		(∃l. real_sums g l s) ⟶ (∃N. ∀i. ∀x. N ≤ i ⟶ i ∈ s ⟶ P x ⟶ abs (f x i) ≤ g i) ⟶ (∃l. ∀e. 0 < e ⟶ (∃N. ∀i. ∀x. N ≤ i ⟶ P x ⟶ abs (sum (s ∩ {0..i}) (f x) - l x) < e))	0		0.00	
 realanalysis	real_summable_pos_subset	noproof		(∀x. x ∈ t ⟶ 0 ≤ f x) ⟶ real_summable t f ⟶ s ⊆ t ⟶ real_summable s f	0		0.00	
-realanalysis	real_series_ratio	noproof		c < 1 ⟶ (∀i. i ≥ N ⟶ abs (f (Suc i)) ≤ c * abs (f i)) ⟶ (∃l. real_sums f l s)	0		0.00	
+realanalysis	real_series_ratio_conj	noproof		c < 1 ∧ (∀n. n ≥ N ⟶ abs (f (Suc n)) ≤ c * abs (f n)) ⟶ (∃l. real_sums f l s)	0		0.00	
+realanalysis	real_series_ratio	ok		c < 1 ⟶ (∀i. i ≥ N ⟶ abs (f (Suc i)) ≤ c * abs (f i)) ⟶ (∃l. real_sums f l s)	62		0.05	
 realanalysis	bounded_partial_real_sums	noproof		real_bounded ({y. ∀n. y = sum ({k..n}) f}) ⟶ real_bounded ({y. ∀m. ∀n. y = sum ({m..n}) f})	0		0.00	
 realanalysis	real_series_dirichlet	noproof		real_bounded ({y. ∀n. y = sum ({m..n}) f}) ⟶ (∀i. N ≤ i ⟶ g (Suc i) ≤ g i) ∧ tendsto_real g 0 sequentially ⟶ real_summable (from k) (λn. g n * f n)	0		0.00	
 realanalysis	real_series_absconv_imp_conv	noproof		real_summable s (λn. abs (f n)) ⟶ real_summable s f	0		0.00	
@@ -2308,6 +2312,7 @@ realseries	real_convex_on_real_	noproof		real_convex_on f s ⟶ is_realinterval 
 realseries	real_continuous_midpoint_convex	noproof		real_continuous_on f s ⟶ is_realinterval s ⟶ (∀x. ∀y. x ∈ s ⟶ y ∈ s ⟶ f ((x + y) / 2) ≤ (f x + f y) / 2) ⟶ real_convex_on f s	0		0.00	
 realseries	agm_sqrt	noproof		0 ≤ x ⟶ 0 ≤ y ⟶ sqrt (x + y) ≤ (x + y) / 2	0		0.00	
 realseries	agm	noproof		has_size k n ⟶ ¬(n = 0) ⟶ (∀i. i ∈ k ⟶ 0 ≤ x i) ⟶ product k x ≤ (sum k x / of_nat n) ^ n	0		0.00	
+transcendentals	has_real_derivative_exp	noproof		has_real_derivative exp (exp x) (atreal x)	0		0.00	
 transcendentals	real_exp_add	gaps		exp (x + y) = exp x * exp y	15		0.01	
 transcendentals	real_exp_0	gaps		exp 0 = 1	34		0.01	
 transcendentals	real_exp_nz	noproof		¬(exp x = 0)	0		0.00	
@@ -2329,7 +2334,6 @@ transcendentals	real_exp_eq_1	ok		exp x = 1 ⟷ x = 0	31		0.00
 transcendentals	real_abs_exp	ok		abs (exp x) = exp x	26		0.00	
 transcendentals	real_exp_sum	ok		finite s ⟶ exp (sum s f) = product s (λx. exp (f x))	226		0.05	
 transcendentals	real_exp_bound_lemma	noproof		0 ≤ x ⟶ x ≤ real_inverse 2 ⟶ exp x ≤ 1 + 2 * x	0		0.00	
-transcendentals	has_real_derivative_exp	noproof		has_real_derivative exp (exp x) (atreal x)	0		0.00	
 transcendentals	has_real_derivative_sin	noproof		has_real_derivative sin (cos x) (atreal x)	0		0.00	
 transcendentals	has_real_derivative_cos	noproof		has_real_derivative cos (-(sin x)) (atreal x)	0		0.00	
 transcendentals	sin_circle	noproof		sin x ^ (2::nat) + cos x ^ (2::nat) = 1	0		0.00	

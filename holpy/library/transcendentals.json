@@ -17,6 +17,17 @@
         },
         {
             "attributes": [
+                "hint_backward"
+            ],
+            "name": "has_real_derivative_exp",
+            "prop": "has_real_derivative exp (exp x) (atreal x)",
+            "ty": "thm",
+            "vars": {
+                "x": "real"
+            }
+        },
+        {
+            "attributes": [
                 "hint_rewrite",
                 "hint_rewrite_sym"
             ],
@@ -2191,17 +2202,6 @@
             ],
             "ty": "def",
             "type": "real ⇒ real"
-        },
-        {
-            "attributes": [
-                "hint_backward"
-            ],
-            "name": "has_real_derivative_exp",
-            "prop": "has_real_derivative exp (exp x) (atreal x)",
-            "ty": "thm",
-            "vars": {
-                "x": "real"
-            }
         },
         {
             "attributes": [

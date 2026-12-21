@@ -1442,26 +1442,51 @@
                     "th": "integer n0 ∧ 0 ≤ r0 ∧ r0 < 1 ∧ x = n0 + r0, integer m ∧ 0 ≤ x - m ∧ x - m < 1, ¬((n0::real) - m = 0), ¬((n0::real) - m ≤ 0) ⊢ (0::real) ≤ n0 - m"
                 },
                 {
-                    "args": "(n0::real) - m ≥ 0",
+                    "args": "greater_eq_def, {'a: real, m: (?x::real), n: (0::real)}",
                     "id": "33",
-                    "prevs": [
-                        "32"
-                    ],
-                    "rule": "real_linarith",
-                    "th": "integer n0 ∧ 0 ≤ r0 ∧ r0 < 1 ∧ x = n0 + r0, integer m ∧ 0 ≤ x - m ∧ x - m < 1, ¬((n0::real) - m = 0), ¬((n0::real) - m ≤ 0) ⊢ (n0::real) - m ≥ 0"
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ (?x::real) ≥ 0 ⟷ (0::real) ≤ ?x"
                 },
                 {
-                    "args": "real_abs_pos_eq, {x: (n0::real) - m}",
+                    "args": "real_abs_pos_eq",
                     "id": "34",
+                    "prevs": [],
+                    "rule": "theorem",
+                    "th": ""
+                },
+                {
+                    "args": "",
+                    "id": "35",
                     "prevs": [
-                        "33"
+                        "33",
+                        "34"
                     ],
-                    "rule": "apply_theorem_for",
+                    "rule": "rewrite_fact_with_prev",
+                    "th": "⊢ (0::real) ≤ ?x ⟶ abs ?x = ?x"
+                },
+                {
+                    "args": "{x: (n0::real) - m}",
+                    "id": "36",
+                    "prevs": [
+                        "35"
+                    ],
+                    "rule": "substitution",
+                    "th": "⊢ (0::real) ≤ n0 - m ⟶ abs (n0 - m) = n0 - m"
+                },
+                {
+                    "args": "",
+                    "id": "37",
+                    "prevs": [
+                        "36",
+                        "32"
+                    ],
+                    "rule": "implies_elim",
                     "th": "integer n0 ∧ 0 ≤ r0 ∧ r0 < 1 ∧ x = n0 + r0, integer m ∧ 0 ≤ x - m ∧ x - m < 1, ¬((n0::real) - m = 0), ¬((n0::real) - m ≤ 0) ⊢ abs ((n0::real) - m) = n0 - m"
                 },
                 {
                     "args": "(m::real) = n0",
-                    "id": "35",
+                    "id": "38",
                     "prevs": [
                         "4",
                         "6",
@@ -1479,124 +1504,124 @@
                         "26",
                         "31",
                         "32",
-                        "34"
+                        "37"
                     ],
                     "rule": "real_linarith",
                     "th": "integer n0 ∧ 0 ≤ r0 ∧ r0 < 1 ∧ x = n0 + r0, integer m ∧ 0 ≤ x - m ∧ x - m < 1, ¬((n0::real) - m = 0), ¬((n0::real) - m ≤ 0) ⊢ (m::real) = n0"
                 },
                 {
                     "args": "¬((n0::real) - m ≤ 0)",
-                    "id": "36",
+                    "id": "39",
                     "prevs": [
-                        "35"
+                        "38"
                     ],
                     "rule": "implies_intr",
                     "th": "integer n0 ∧ 0 ≤ r0 ∧ r0 < 1 ∧ x = n0 + r0, integer m ∧ 0 ≤ x - m ∧ x - m < 1, ¬((n0::real) - m = 0) ⊢ ¬((n0::real) - m ≤ 0) ⟶ m = n0"
                 },
                 {
                     "args": "classical_cases",
-                    "id": "37",
+                    "id": "40",
                     "prevs": [
                         "30",
-                        "36"
+                        "39"
                     ],
                     "rule": "apply_theorem",
                     "th": "integer n0 ∧ 0 ≤ r0 ∧ r0 < 1 ∧ x = n0 + r0, integer m ∧ 0 ≤ x - m ∧ x - m < 1, ¬((n0::real) - m = 0) ⊢ (m::real) = n0"
                 },
                 {
                     "args": "¬((n0::real) - m = 0)",
-                    "id": "38",
+                    "id": "41",
                     "prevs": [
-                        "37"
+                        "40"
                     ],
                     "rule": "implies_intr",
                     "th": "integer n0 ∧ 0 ≤ r0 ∧ r0 < 1 ∧ x = n0 + r0, integer m ∧ 0 ≤ x - m ∧ x - m < 1 ⊢ ¬((n0::real) - m = 0) ⟶ m = n0"
                 },
                 {
                     "args": "classical_cases",
-                    "id": "39",
+                    "id": "42",
                     "prevs": [
                         "22",
-                        "38"
+                        "41"
                     ],
                     "rule": "apply_theorem",
                     "th": "integer n0 ∧ 0 ≤ r0 ∧ r0 < 1 ∧ x = n0 + r0, integer m ∧ 0 ≤ x - m ∧ x - m < 1 ⊢ (m::real) = n0"
                 },
                 {
                     "args": "integer m ∧ 0 ≤ x - m ∧ x - m < 1",
-                    "id": "40",
+                    "id": "43",
                     "prevs": [
-                        "39"
+                        "42"
                     ],
                     "rule": "implies_intr",
                     "th": "integer n0 ∧ 0 ≤ r0 ∧ r0 < 1 ∧ x = n0 + r0 ⊢ integer m ∧ 0 ≤ x - m ∧ x - m < 1 ⟶ m = n0"
                 },
                 {
                     "args": "(m::real)",
-                    "id": "41",
+                    "id": "44",
                     "prevs": [
-                        "40"
+                        "43"
                     ],
                     "rule": "forall_intr",
                     "th": "integer n0 ∧ 0 ≤ r0 ∧ r0 < 1 ∧ x = n0 + r0 ⊢ ∀m. integer m ∧ 0 ≤ x - m ∧ x - m < 1 ⟶ m = n0"
                 },
                 {
                     "args": "the_equality, {'a: real, P: λx1. integer x1 ∧ 0 ≤ x - x1 ∧ x - x1 < 1, a: (n0::real)}",
-                    "id": "42",
+                    "id": "45",
                     "prevs": [
                         "13",
-                        "41"
+                        "44"
                     ],
                     "rule": "apply_theorem_for",
                     "th": "integer n0 ∧ 0 ≤ r0 ∧ r0 < 1 ∧ x = n0 + r0 ⊢ (THE m. integer m ∧ 0 ≤ x - m ∧ x - m < 1) = n0"
                 },
                 {
                     "args": "",
-                    "id": "43",
+                    "id": "46",
                     "prevs": [
                         "10",
-                        "42"
+                        "45"
                     ],
                     "rule": "transitive",
                     "th": "integer n0 ∧ 0 ≤ r0 ∧ r0 < 1 ∧ x = n0 + r0 ⊢ floor x = n0"
                 },
                 {
                     "args": "integer a ∧ a ≤ x ∧ x < a + 1",
-                    "id": "44",
+                    "id": "47",
                     "prevs": [],
                     "rule": "assume",
                     "th": "integer a ∧ a ≤ x ∧ x < a + 1 ⊢ integer a ∧ a ≤ x ∧ x < a + 1"
                 },
                 {
                     "args": "conjD2",
-                    "id": "45",
+                    "id": "48",
                     "prevs": [
-                        "44"
+                        "47"
                     ],
                     "rule": "apply_theorem",
                     "th": "integer a ∧ a ≤ x ∧ x < a + 1 ⊢ a ≤ x ∧ x < a + 1"
                 },
                 {
                     "args": "conjD1",
-                    "id": "46",
+                    "id": "49",
                     "prevs": [
-                        "45"
+                        "48"
                     ],
                     "rule": "apply_theorem",
                     "th": "integer a ∧ a ≤ x ∧ x < a + 1 ⊢ a ≤ x"
                 },
                 {
                     "args": "conjD2",
-                    "id": "47",
+                    "id": "50",
                     "prevs": [
-                        "45"
+                        "48"
                     ],
                     "rule": "apply_theorem",
                     "th": "integer a ∧ a ≤ x ∧ x < a + 1 ⊢ x < a + 1"
                 },
                 {
                     "args": "0 ≤ x - a",
-                    "id": "48",
+                    "id": "51",
                     "prevs": [
                         "4",
                         "6",
@@ -1605,20 +1630,20 @@
                         "9",
                         "8",
                         "9",
-                        "43",
                         "46",
-                        "47",
-                        "46",
-                        "47",
-                        "46",
-                        "47"
+                        "49",
+                        "50",
+                        "49",
+                        "50",
+                        "49",
+                        "50"
                     ],
                     "rule": "real_linarith",
                     "th": "integer n0 ∧ 0 ≤ r0 ∧ r0 < 1 ∧ x = n0 + r0, integer a ∧ a ≤ x ∧ x < a + 1 ⊢ 0 ≤ x - a"
                 },
                 {
                     "args": "x - a < 1",
-                    "id": "49",
+                    "id": "52",
                     "prevs": [
                         "4",
                         "6",
@@ -1627,96 +1652,96 @@
                         "9",
                         "8",
                         "9",
-                        "43",
                         "46",
-                        "47",
-                        "46",
-                        "47",
-                        "46",
-                        "47",
-                        "48"
+                        "49",
+                        "50",
+                        "49",
+                        "50",
+                        "49",
+                        "50",
+                        "51"
                     ],
                     "rule": "real_linarith",
                     "th": "integer n0 ∧ 0 ≤ r0 ∧ r0 < 1 ∧ x = n0 + r0, integer a ∧ a ≤ x ∧ x < a + 1 ⊢ x - a < 1"
                 },
                 {
                     "args": "conjD1, {A: integer a, B: a ≤ x ∧ x < a + 1}",
-                    "id": "50",
+                    "id": "53",
                     "prevs": [
-                        "44"
+                        "47"
                     ],
                     "rule": "apply_theorem_for",
                     "th": "integer a ∧ a ≤ x ∧ x < a + 1 ⊢ integer a"
                 },
                 {
                     "args": "conjI",
-                    "id": "51",
+                    "id": "54",
                     "prevs": [
-                        "48",
-                        "49"
+                        "51",
+                        "52"
                     ],
                     "rule": "apply_theorem",
                     "th": "integer n0 ∧ 0 ≤ r0 ∧ r0 < 1 ∧ x = n0 + r0, integer a ∧ a ≤ x ∧ x < a + 1 ⊢ 0 ≤ x - a ∧ x - a < 1"
                 },
                 {
                     "args": "conjI, {A: integer a, B: 0 ≤ x - a ∧ x - a < 1}",
-                    "id": "52",
+                    "id": "55",
                     "prevs": [
-                        "50",
-                        "51"
+                        "53",
+                        "54"
                     ],
                     "rule": "apply_theorem_for",
                     "th": "integer a ∧ a ≤ x ∧ x < a + 1, integer n0 ∧ 0 ≤ r0 ∧ r0 < 1 ∧ x = n0 + r0 ⊢ integer a ∧ 0 ≤ x - a ∧ x - a < 1"
                 },
                 {
                     "args": "conjD2",
-                    "id": "53",
+                    "id": "56",
                     "prevs": [
-                        "52"
+                        "55"
                     ],
                     "rule": "apply_theorem",
                     "th": "integer a ∧ a ≤ x ∧ x < a + 1, integer n0 ∧ 0 ≤ r0 ∧ r0 < 1 ∧ x = n0 + r0 ⊢ 0 ≤ x - a ∧ x - a < 1"
                 },
                 {
                     "args": "conjD1",
-                    "id": "54",
+                    "id": "57",
                     "prevs": [
-                        "53"
+                        "56"
                     ],
                     "rule": "apply_theorem",
                     "th": "integer a ∧ a ≤ x ∧ x < a + 1, integer n0 ∧ 0 ≤ r0 ∧ r0 < 1 ∧ x = n0 + r0 ⊢ 0 ≤ x - a"
                 },
                 {
                     "args": "conjD2",
-                    "id": "55",
+                    "id": "58",
                     "prevs": [
-                        "53"
+                        "56"
                     ],
                     "rule": "apply_theorem",
                     "th": "integer a ∧ a ≤ x ∧ x < a + 1, integer n0 ∧ 0 ≤ r0 ∧ r0 < 1 ∧ x = n0 + r0 ⊢ x - a < 1"
                 },
                 {
                     "args": "a",
-                    "id": "56",
+                    "id": "59",
                     "prevs": [
-                        "41"
+                        "44"
                     ],
                     "rule": "forall_elim",
                     "th": "integer n0 ∧ 0 ≤ r0 ∧ r0 < 1 ∧ x = n0 + r0 ⊢ integer a ∧ 0 ≤ x - a ∧ x - a < 1 ⟶ a = n0"
                 },
                 {
                     "args": "",
-                    "id": "57",
+                    "id": "60",
                     "prevs": [
-                        "56",
-                        "52"
+                        "59",
+                        "55"
                     ],
                     "rule": "implies_elim",
                     "th": "integer n0 ∧ 0 ≤ r0 ∧ r0 < 1 ∧ x = n0 + r0, integer a ∧ a ≤ x ∧ x < a + 1 ⊢ a = n0"
                 },
                 {
                     "args": "floor x = a",
-                    "id": "58",
+                    "id": "61",
                     "prevs": [
                         "4",
                         "6",
@@ -1725,48 +1750,48 @@
                         "9",
                         "8",
                         "9",
-                        "43",
                         "46",
-                        "47",
-                        "46",
-                        "47",
-                        "46",
-                        "47",
-                        "48",
                         "49",
-                        "54",
-                        "55",
-                        "57"
+                        "50",
+                        "49",
+                        "50",
+                        "49",
+                        "50",
+                        "51",
+                        "52",
+                        "57",
+                        "58",
+                        "60"
                     ],
                     "rule": "real_linarith",
                     "th": "integer n0 ∧ 0 ≤ r0 ∧ r0 < 1 ∧ x = n0 + r0, integer a ∧ a ≤ x ∧ x < a + 1 ⊢ floor x = a"
                 },
                 {
                     "args": "integer a ∧ a ≤ x ∧ x < a + 1",
-                    "id": "59",
+                    "id": "62",
                     "prevs": [
-                        "58"
+                        "61"
                     ],
                     "rule": "implies_intr",
                     "th": "integer n0 ∧ 0 ≤ r0 ∧ r0 < 1 ∧ x = n0 + r0 ⊢ integer a ∧ a ≤ x ∧ x < a + 1 ⟶ floor x = a"
                 },
                 {
                     "args": "integer",
-                    "id": "60",
+                    "id": "63",
                     "prevs": [],
                     "rule": "reflexive",
                     "th": "⊢ integer = integer"
                 },
                 {
                     "args": "floor x = a",
-                    "id": "61",
+                    "id": "64",
                     "prevs": [],
                     "rule": "assume",
                     "th": "floor x = a ⊢ floor x = a"
                 },
                 {
                     "args": "a = n0",
-                    "id": "62",
+                    "id": "65",
                     "prevs": [
                         "4",
                         "6",
@@ -1775,36 +1800,36 @@
                         "9",
                         "8",
                         "9",
-                        "43",
-                        "61"
+                        "46",
+                        "64"
                     ],
                     "rule": "real_linarith",
                     "th": "integer n0 ∧ 0 ≤ r0 ∧ r0 < 1 ∧ x = n0 + r0, floor x = a ⊢ a = n0"
                 },
                 {
                     "args": "",
-                    "id": "63",
+                    "id": "66",
                     "prevs": [
-                        "60",
-                        "62"
+                        "63",
+                        "65"
                     ],
                     "rule": "combination",
                     "th": "integer n0 ∧ 0 ≤ r0 ∧ r0 < 1 ∧ x = n0 + r0, floor x = a ⊢ integer a ⟷ integer n0"
                 },
                 {
                     "args": "",
-                    "id": "64",
+                    "id": "67",
                     "prevs": [
-                        "63"
+                        "66"
                     ],
                     "rule": "symmetric",
                     "th": "integer n0 ∧ 0 ≤ r0 ∧ r0 < 1 ∧ x = n0 + r0, floor x = a ⊢ integer n0 ⟷ integer a"
                 },
                 {
                     "args": "eq_implies1, {A: integer n0, B: integer a}",
-                    "id": "65",
+                    "id": "68",
                     "prevs": [
-                        "64",
+                        "67",
                         "11"
                     ],
                     "rule": "apply_theorem_for",
@@ -1812,66 +1837,6 @@
                 },
                 {
                     "args": "0 ≤ x - a",
-                    "id": "66",
-                    "prevs": [
-                        "4",
-                        "6",
-                        "7",
-                        "8",
-                        "9",
-                        "8",
-                        "9",
-                        "43",
-                        "61",
-                        "62",
-                        "62"
-                    ],
-                    "rule": "real_linarith",
-                    "th": "integer n0 ∧ 0 ≤ r0 ∧ r0 < 1 ∧ x = n0 + r0, floor x = a ⊢ 0 ≤ x - a"
-                },
-                {
-                    "args": "x - a < 1",
-                    "id": "67",
-                    "prevs": [
-                        "4",
-                        "6",
-                        "7",
-                        "8",
-                        "9",
-                        "8",
-                        "9",
-                        "43",
-                        "61",
-                        "62",
-                        "62",
-                        "66"
-                    ],
-                    "rule": "real_linarith",
-                    "th": "integer n0 ∧ 0 ≤ r0 ∧ r0 < 1 ∧ x = n0 + r0, floor x = a ⊢ x - a < 1"
-                },
-                {
-                    "args": "a ≤ x",
-                    "id": "68",
-                    "prevs": [
-                        "4",
-                        "6",
-                        "7",
-                        "8",
-                        "9",
-                        "8",
-                        "9",
-                        "43",
-                        "61",
-                        "62",
-                        "62",
-                        "66",
-                        "67"
-                    ],
-                    "rule": "real_linarith",
-                    "th": "integer n0 ∧ 0 ≤ r0 ∧ r0 < 1 ∧ x = n0 + r0, floor x = a ⊢ a ≤ x"
-                },
-                {
-                    "args": "x < a + 1",
                     "id": "69",
                     "prevs": [
                         "4",
@@ -1881,108 +1846,168 @@
                         "9",
                         "8",
                         "9",
-                        "43",
-                        "61",
-                        "62",
-                        "62",
-                        "66",
-                        "67",
-                        "68"
+                        "46",
+                        "64",
+                        "65",
+                        "65"
+                    ],
+                    "rule": "real_linarith",
+                    "th": "integer n0 ∧ 0 ≤ r0 ∧ r0 < 1 ∧ x = n0 + r0, floor x = a ⊢ 0 ≤ x - a"
+                },
+                {
+                    "args": "x - a < 1",
+                    "id": "70",
+                    "prevs": [
+                        "4",
+                        "6",
+                        "7",
+                        "8",
+                        "9",
+                        "8",
+                        "9",
+                        "46",
+                        "64",
+                        "65",
+                        "65",
+                        "69"
+                    ],
+                    "rule": "real_linarith",
+                    "th": "integer n0 ∧ 0 ≤ r0 ∧ r0 < 1 ∧ x = n0 + r0, floor x = a ⊢ x - a < 1"
+                },
+                {
+                    "args": "a ≤ x",
+                    "id": "71",
+                    "prevs": [
+                        "4",
+                        "6",
+                        "7",
+                        "8",
+                        "9",
+                        "8",
+                        "9",
+                        "46",
+                        "64",
+                        "65",
+                        "65",
+                        "69",
+                        "70"
+                    ],
+                    "rule": "real_linarith",
+                    "th": "integer n0 ∧ 0 ≤ r0 ∧ r0 < 1 ∧ x = n0 + r0, floor x = a ⊢ a ≤ x"
+                },
+                {
+                    "args": "x < a + 1",
+                    "id": "72",
+                    "prevs": [
+                        "4",
+                        "6",
+                        "7",
+                        "8",
+                        "9",
+                        "8",
+                        "9",
+                        "46",
+                        "64",
+                        "65",
+                        "65",
+                        "69",
+                        "70",
+                        "71"
                     ],
                     "rule": "real_linarith",
                     "th": "integer n0 ∧ 0 ≤ r0 ∧ r0 < 1 ∧ x = n0 + r0, floor x = a ⊢ x < a + 1"
                 },
                 {
                     "args": "conjI, {A: a ≤ x, B: x < a + 1}",
-                    "id": "70",
+                    "id": "73",
                     "prevs": [
-                        "68",
-                        "69"
+                        "71",
+                        "72"
                     ],
                     "rule": "apply_theorem_for",
                     "th": "integer n0 ∧ 0 ≤ r0 ∧ r0 < 1 ∧ x = n0 + r0, floor x = a ⊢ a ≤ x ∧ x < a + 1"
                 },
                 {
                     "args": "conjI, {A: integer a, B: a ≤ x ∧ x < a + 1}",
-                    "id": "71",
+                    "id": "74",
                     "prevs": [
-                        "65",
-                        "70"
+                        "68",
+                        "73"
                     ],
                     "rule": "apply_theorem_for",
                     "th": "integer n0 ∧ 0 ≤ r0 ∧ r0 < 1 ∧ x = n0 + r0, floor x = a ⊢ integer a ∧ a ≤ x ∧ x < a + 1"
                 },
                 {
                     "args": "floor x = a",
-                    "id": "72",
+                    "id": "75",
                     "prevs": [
-                        "71"
+                        "74"
                     ],
                     "rule": "implies_intr",
                     "th": "integer n0 ∧ 0 ≤ r0 ∧ r0 < 1 ∧ x = n0 + r0 ⊢ floor x = a ⟶ integer a ∧ a ≤ x ∧ x < a + 1"
                 },
                 {
                     "args": "iffI, {A: integer a ∧ a ≤ x ∧ x < a + 1, B: floor x = a}",
-                    "id": "73",
+                    "id": "76",
                     "prevs": [
-                        "59",
-                        "72"
+                        "62",
+                        "75"
                     ],
                     "rule": "apply_theorem_for",
                     "th": "integer n0 ∧ 0 ≤ r0 ∧ r0 < 1 ∧ x = n0 + r0 ⊢ integer a ∧ a ≤ x ∧ x < a + 1 ⟷ floor x = a"
                 },
                 {
                     "args": "integer n0 ∧ 0 ≤ r0 ∧ r0 < 1 ∧ x = n0 + r0",
-                    "id": "74",
+                    "id": "77",
                     "prevs": [
-                        "73"
+                        "76"
                     ],
                     "rule": "implies_intr",
                     "th": "⊢ integer n0 ∧ 0 ≤ r0 ∧ r0 < 1 ∧ x = n0 + r0 ⟶ integer a ∧ a ≤ x ∧ x < a + 1 ⟷ floor x = a"
                 },
                 {
                     "args": "(r0::real)",
-                    "id": "75",
+                    "id": "78",
                     "prevs": [
-                        "74"
+                        "77"
                     ],
                     "rule": "forall_intr",
                     "th": "⊢ ∀r0. integer n0 ∧ 0 ≤ r0 ∧ r0 < 1 ∧ x = n0 + r0 ⟶ integer a ∧ a ≤ x ∧ x < a + 1 ⟷ floor x = a"
                 },
                 {
                     "args": "exE",
-                    "id": "76",
+                    "id": "79",
                     "prevs": [
                         "1",
-                        "75"
+                        "78"
                     ],
                     "rule": "apply_theorem",
                     "th": "∃r. integer n0 ∧ 0 ≤ r ∧ r < 1 ∧ x = n0 + r ⊢ integer a ∧ a ≤ x ∧ x < a + 1 ⟷ floor x = a"
                 },
                 {
                     "args": "∃r. integer n0 ∧ 0 ≤ r ∧ r < 1 ∧ x = n0 + r",
-                    "id": "77",
+                    "id": "80",
                     "prevs": [
-                        "76"
+                        "79"
                     ],
                     "rule": "implies_intr",
                     "th": "⊢ (∃r. integer n0 ∧ 0 ≤ r ∧ r < 1 ∧ x = n0 + r) ⟶ integer a ∧ a ≤ x ∧ x < a + 1 ⟷ floor x = a"
                 },
                 {
                     "args": "(n0::real)",
-                    "id": "78",
+                    "id": "81",
                     "prevs": [
-                        "77"
+                        "80"
                     ],
                     "rule": "forall_intr",
                     "th": "⊢ ∀n0. (∃r. integer n0 ∧ 0 ≤ r ∧ r < 1 ∧ x = n0 + r) ⟶ integer a ∧ a ≤ x ∧ x < a + 1 ⟷ floor x = a"
                 },
                 {
                     "args": "exE",
-                    "id": "79",
+                    "id": "82",
                     "prevs": [
                         "0",
-                        "78"
+                        "81"
                     ],
                     "rule": "apply_theorem",
                     "th": "⊢ integer a ∧ a ≤ x ∧ x < a + 1 ⟷ floor x = a"

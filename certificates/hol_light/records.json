@@ -1254,6 +1254,17 @@
   "statement_sha256": "a4a7d99154e8f0ee6c9d35d9357c31a13502229eb3820b828c0410490e212aca",
   "target_sha256": "f5bb8af1e089e29cdc21560e3f3fd7a9a97df302a04ddfdd4af11611de1d5102"
  },
+ "real.real_lt_01": {
+  "name": "REAL_LT_01",
+  "obligations": [
+   "real.real_less_def"
+  ],
+  "result": "proved",
+  "script_sha256": "1f30b7dcb095e3c4218dd926537e8fa351bd1471f420331a519257e3e3058385",
+  "source": "hol_light",
+  "statement_sha256": "557a034e53293e3e0875d3e5437146b723a50f9c653f448cc8ff56a38a98fb18",
+  "target_sha256": "23521518c6abf39496c464df06671338c46b61481c502f79c2c76dd3518d203f"
+ },
  "real.real_max_def": {
   "name": "real_max",
   "obligations": [
@@ -1803,6 +1814,25 @@
   "statement_sha256": "7d6952d02b8e53eb5660faf50b67fd5f79038e242305dc3b680b1242df3c0f72",
   "target_sha256": "283c1669b1869206e7e0f0fd7441aeadfc0d8eef66bb0b082616b46be0533929"
  },
+ "realanalysis.real_series_comparison_conj": {
+  "context": "analysis",
+  "name": "REAL_SERIES_COMPARISON",
+  "obligations": [
+   "logic_base.conjD1",
+   "logic_base.conjD2",
+   "logic_base.conjI",
+   "logic_base.exE",
+   "logic_base.exI",
+   "nat.nat_greater_eq_def",
+   "real.real_abs_def",
+   "realanalysis.real_sums_def"
+  ],
+  "result": "proved",
+  "script_sha256": "059d41865ac6acca5275011229465da5bfbc81e1d14aa4015ba9bff4bcb9800e",
+  "source": "hol_light",
+  "statement_sha256": "2843517047869f5eb43054c83d655fe5a0d8f20e55595f3e10c481c3f7fd7d34",
+  "target_sha256": "8e0612be1c52b7e26df2807ece701bc1e8c45795279842a4350b53283ded380f"
+ },
  "realanalysis.real_series_lmul": {
   "context": "analysis",
   "name": "REAL_SERIES_LMUL",
@@ -1841,6 +1871,29 @@
   "source": "hol_light",
   "statement_sha256": "2ec37821c6a217f8ff187e40b94ba2300673adb13eaab689cf071798d344a31c",
   "target_sha256": "1e04bc1ad1b9f463aeeed5f54fef575751712a64d14a5ce99a5a1e21c44f4462"
+ },
+ "realanalysis.real_series_ratio_conj": {
+  "context": "analysis",
+  "name": "REAL_SERIES_RATIO",
+  "obligations": [
+   "logic_base.conjD1",
+   "logic_base.conjD2",
+   "logic_base.conjI",
+   "logic_base.exE",
+   "logic_base.exI",
+   "nat.nat_Suc_inject",
+   "nat.nat_greater_eq_def",
+   "nat.nat_induct",
+   "nat.nat_zero_Suc_neq",
+   "real.real_abs_def",
+   "real.real_less_def",
+   "realanalysis.real_sums_def"
+  ],
+  "result": "proved",
+  "script_sha256": "dc95ce2d2064a2ee52159357f8b92e4d7cb1cf7f26a965ac30e01e985eb829d8",
+  "source": "hol_light",
+  "statement_sha256": "23eefcc6d758cf24f2524760680a440ff603cd29400ae5da73f9de72bc30cbf3",
+  "target_sha256": "c98453821e2ae1db341f73aff130046faf6595b02a0ca146dd8d20080a775bfe"
  },
  "realanalysis.real_series_restrict": {
   "context": "analysis",
@@ -1897,6 +1950,25 @@
   "source": "hol_light",
   "statement_sha256": "6316d1bac6e0aa7b73654bc2717069b197ce2fa7940602ca5341ee2227b9c0e4",
   "target_sha256": "8c0f360f798544ebbe54f5bbb1301fd72f359f91d54d4e7167c791206c7c580a"
+ },
+ "realanalysis.real_summable_comparison_conj": {
+  "context": "analysis",
+  "name": "REAL_SUMMABLE_COMPARISON",
+  "obligations": [
+   "logic_base.conjD1",
+   "logic_base.conjD2",
+   "logic_base.conjI",
+   "logic_base.exE",
+   "logic_base.exI",
+   "nat.nat_greater_eq_def",
+   "real.real_abs_def",
+   "realanalysis.real_summable_def"
+  ],
+  "result": "proved",
+  "script_sha256": "e2e7b04b5c0038fb30940db8d05cae3b7b59990497439489f9fe7b01b71ce0ac",
+  "source": "hol_light",
+  "statement_sha256": "748e124facbba98e4a578edac7687765c48a269c75bf8a68010bf61c56818c32",
+  "target_sha256": "1cc32d4270e2df5a0eb851a10c8dfbc761cf649e8001b29996209878daa54b97"
  },
  "realanalysis.real_summable_def": {
   "context": "analysis",
