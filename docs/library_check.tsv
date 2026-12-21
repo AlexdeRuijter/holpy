@@ -2667,7 +2667,7 @@ transcendentals	real_derivative_exp_compose	noproof		real_differentiable f (atre
 transcendentals	real_differentiable_at_exp	ok		real_differentiable exp (atreal x)	22		0.01	
 transcendentals	real_differentiable_at_exp_compose	noproof		real_differentiable f (atreal x) ⟶ real_differentiable (λx1. exp (f x1)) (atreal x)	0		0.00	
 transcendentals	real_differentiable_within_exp	ok		real_differentiable exp (within (atreal x) s)	8		0.00	
-transcendentals	real_differentiable_on_exp	noproof		real_differentiable_on exp s	0		0.00	
+transcendentals	real_differentiable_on_exp	ok		real_differentiable_on exp s	33		0.02	
 transcendentals	real_differentiable_on_exp_compose	ok		real_differentiable_on f s ⟶ real_differentiable_on (λx. exp (f x)) s	8		0.00	
 transcendentals	real_continuous_at_exp	ok		real_continuous exp (atreal x)	8		0.00	
 transcendentals	real_continuous_within_exp	ok		real_continuous exp (within (atreal x) s)	8		0.00	
@@ -2675,11 +2675,11 @@ transcendentals	real_continuous_on_exp	ok		real_continuous_on exp s	12		0.00
 transcendentals	real_continuous_on_exp_compose	ok		real_continuous_on f s ⟶ real_continuous_on (λx. exp (f x)) s	8		0.00	
 transcendentals	has_real_derivative_sin_within	noproof		has_real_derivative sin (cos x) (within (atreal x) s)	0		0.00	
 transcendentals	real_derivative_sin	noproof		real_derivative sin x = cos x	0		0.00	
-transcendentals	real_derivative_sin_compose	noproof		real_differentiable f (atreal x) ⟶ real_derivative (λx1. sin (f x1)) x = cos (f x) * real_derivative f x	0		0.00	
+transcendentals	real_derivative_sin_compose	ok		real_differentiable f (atreal x) ⟶ real_derivative (λx1. sin (f x1)) x = cos (f x) * real_derivative f x	67		0.04	
 transcendentals	real_differentiable_at_sin	ok		real_differentiable sin (atreal x)	22		0.01	
 transcendentals	real_differentiable_at_sin_compose	noproof		real_differentiable f (atreal x) ⟶ real_differentiable (λx1. sin (f x1)) (atreal x)	0		0.00	
 transcendentals	real_differentiable_within_sin	ok		real_differentiable sin (within (atreal x) s)	8		0.00	
-transcendentals	real_differentiable_on_sin	noproof		real_differentiable_on sin s	0		0.00	
+transcendentals	real_differentiable_on_sin	ok		real_differentiable_on sin s	33		0.02	
 transcendentals	real_differentiable_on_sin_compose	ok		real_differentiable_on f s ⟶ real_differentiable_on (λx. sin (f x)) s	8		0.00	
 transcendentals	real_continuous_at_sin	ok		real_continuous sin (atreal x)	8		0.00	
 transcendentals	real_continuous_within_sin	ok		real_continuous sin (within (atreal x) s)	8		0.00	
@@ -2687,11 +2687,11 @@ transcendentals	real_continuous_on_sin	ok		real_continuous_on sin s	12		0.00
 transcendentals	real_continuous_on_sin_compose	ok		real_continuous_on f s ⟶ real_continuous_on (λx. sin (f x)) s	8		0.00	
 transcendentals	has_real_derivative_cos_within	ok		has_real_derivative cos (-(sin x)) (within (atreal x) s)	8		0.00	
 transcendentals	real_derivative_cos	ok		real_derivative cos x = -(sin x)	60		0.01	
-transcendentals	real_derivative_cos_compose	noproof		real_differentiable f (atreal x) ⟶ real_derivative (λx1. cos (f x1)) x = -(sin (f x)) * real_derivative f x	0		0.00	
+transcendentals	real_derivative_cos_compose	ok		real_differentiable f (atreal x) ⟶ real_derivative (λx1. cos (f x1)) x = -(sin (f x)) * real_derivative f x	69		0.05	
 transcendentals	real_differentiable_at_cos	ok		real_differentiable cos (atreal x)	22		0.00	
 transcendentals	real_differentiable_at_cos_compose	noproof		real_differentiable f (atreal x) ⟶ real_differentiable (λx1. cos (f x1)) (atreal x)	0		0.00	
 transcendentals	real_differentiable_within_cos	ok		real_differentiable cos (within (atreal x) s)	8		0.00	
-transcendentals	real_differentiable_on_cos	noproof		real_differentiable_on cos s	0		0.00	
+transcendentals	real_differentiable_on_cos	ok		real_differentiable_on cos s	33		0.02	
 transcendentals	real_differentiable_on_cos_compose	ok		real_differentiable_on f s ⟶ real_differentiable_on (λx. cos (f x)) s	8		0.00	
 transcendentals	real_continuous_at_cos	ok		real_continuous cos (atreal x)	8		0.00	
 transcendentals	real_continuous_within_cos	ok		real_continuous cos (within (atreal x) s)	8		0.00	

@@ -75739,7 +75739,127 @@
         },
         {
             "name": "real_differentiable_on_exp",
+            "num_gaps": 0,
+            "proof": [
+                {
+                    "args": "real_differentiable_on_def, {f: exp, s: s}",
+                    "id": "0",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ real_differentiable_on exp s ⟷ (∀x. x ∈ s ⟶ (∃f1. has_real_derivative exp f1 (within (atreal x) s)))"
+                },
+                {
+                    "args": "",
+                    "id": "1",
+                    "prevs": [
+                        "0"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ (∀x. x ∈ s ⟶ (∃f1. has_real_derivative exp f1 (within (atreal x) s))) ⟷ real_differentiable_on exp s"
+                },
+                {
+                    "args": "real_differentiable_def, {f: exp, net: within (atreal x) s}",
+                    "id": "2",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ real_differentiable exp (within (atreal x) s) ⟷ (∃f1. has_real_derivative exp f1 (within (atreal x) s))"
+                },
+                {
+                    "args": "real_differentiable_def, {f: exp, net: atreal x}",
+                    "id": "3",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ real_differentiable exp (atreal x) ⟷ (∃f1. has_real_derivative exp f1 (atreal x))"
+                },
+                {
+                    "args": "",
+                    "id": "4",
+                    "prevs": [
+                        "3"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ (∃f1. has_real_derivative exp f1 (atreal x)) ⟷ real_differentiable exp (atreal x)"
+                },
+                {
+                    "args": "has_real_derivative_exp, {x: (x::real)}",
+                    "id": "5",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ has_real_derivative exp (exp x) (atreal x)"
+                },
+                {
+                    "args": "exI, {'a: real, P: λa1. has_real_derivative exp a1 (atreal x), a: exp x}",
+                    "id": "6",
+                    "prevs": [
+                        "5"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ ∃f1. has_real_derivative exp f1 (atreal x)"
+                },
+                {
+                    "args": "",
+                    "id": "7",
+                    "prevs": [
+                        "4",
+                        "6"
+                    ],
+                    "rule": "rewrite_fact_with_prev",
+                    "th": "⊢ real_differentiable exp (atreal x)"
+                },
+                {
+                    "args": "real_differentiable_atreal_within, {f: exp, s: s, x: (x::real)}",
+                    "id": "8",
+                    "prevs": [
+                        "7"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ real_differentiable exp (within (atreal x) s)"
+                },
+                {
+                    "args": "",
+                    "id": "9",
+                    "prevs": [
+                        "2",
+                        "8"
+                    ],
+                    "rule": "equal_elim",
+                    "th": "⊢ ∃f1. has_real_derivative exp f1 (within (atreal x) s)"
+                },
+                {
+                    "args": "x ∈ s",
+                    "id": "10",
+                    "prevs": [
+                        "9"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ x ∈ s ⟶ (∃f1. has_real_derivative exp f1 (within (atreal x) s))"
+                },
+                {
+                    "args": "(x::real)",
+                    "id": "11",
+                    "prevs": [
+                        "10"
+                    ],
+                    "rule": "forall_intr",
+                    "th": "⊢ ∀x. x ∈ s ⟶ (∃f1. has_real_derivative exp f1 (within (atreal x) s))"
+                },
+                {
+                    "args": "",
+                    "id": "12",
+                    "prevs": [
+                        "1",
+                        "11"
+                    ],
+                    "rule": "rewrite_fact_with_prev",
+                    "th": "⊢ real_differentiable_on exp s"
+                }
+            ],
             "prop": "real_differentiable_on exp s",
+            "source": {
+                "function": "real_differentiable_on_exp",
+                "line": 10,
+                "module": "scripts.library_pyproofs.transcendentals"
+            },
             "ty": "thm",
             "vars": {
                 "s": "real set"
@@ -76069,10 +76189,208 @@
         },
         {
             "name": "real_derivative_sin_compose",
+            "num_gaps": 0,
+            "proof": [
+                {
+                    "args": "real_differentiable_def, {f: f, net: atreal x}",
+                    "id": "0",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ real_differentiable f (atreal x) ⟷ (∃f1. has_real_derivative f f1 (atreal x))"
+                },
+                {
+                    "args": "real_differentiable f (atreal x)",
+                    "id": "1",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "real_differentiable f (atreal x) ⊢ real_differentiable f (atreal x)"
+                },
+                {
+                    "args": "",
+                    "id": "2",
+                    "prevs": [
+                        "0",
+                        "1"
+                    ],
+                    "rule": "equal_elim",
+                    "th": "real_differentiable f (atreal x) ⊢ ∃f1. has_real_derivative f f1 (atreal x)"
+                },
+                {
+                    "args": "(equals::bool ⇒ bool ⇒ bool)",
+                    "id": "3",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ (equals::bool ⇒ bool ⇒ bool) = equals"
+                },
+                {
+                    "args": "(λ_arith_x. real_derivative (λx1. sin (f x1)) x = cos (f x) * _arith_x) f1",
+                    "id": "4",
+                    "prevs": [],
+                    "rule": "beta_conv",
+                    "th": "⊢ (λ_arith_x. real_derivative (λx1. sin (f x1)) x = cos (f x) * _arith_x) f1 ⟷ real_derivative (λx1. sin (f x1)) x = cos (f x) * f1"
+                },
+                {
+                    "args": "",
+                    "id": "5",
+                    "prevs": [
+                        "3",
+                        "4"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ (equals ((λ_arith_x. real_derivative (λx1. sin (f x1)) x = cos (f x) * _arith_x) f1)) = (equals (real_derivative (λx1. sin (f x1)) x = cos (f x) * f1))"
+                },
+                {
+                    "args": "(λ_arith_x. real_derivative (λx1. sin (f x1)) x = cos (f x) * _arith_x) (real_derivative f x)",
+                    "id": "6",
+                    "prevs": [],
+                    "rule": "beta_conv",
+                    "th": "⊢ (λ_arith_x. real_derivative (λx1. sin (f x1)) x = cos (f x) * _arith_x) (real_derivative f x) ⟷ real_derivative (λx1. sin (f x1)) x = cos (f x) * real_derivative f x"
+                },
+                {
+                    "args": "",
+                    "id": "7",
+                    "prevs": [
+                        "5",
+                        "6"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ ((λ_arith_x. real_derivative (λx1. sin (f x1)) x = cos (f x) * _arith_x) f1 ⟷ (λ_arith_x. real_derivative (λx1. sin (f x1)) x = cos (f x) * _arith_x) (real_derivative f x)) ⟷ real_derivative (λx1. sin (f x1)) x = cos (f x) * f1 ⟷ real_derivative (λx1. sin (f x1)) x = cos (f x) * real_derivative f x"
+                },
+                {
+                    "args": "λ_arith_x. real_derivative (λx1. sin (f x1)) x = cos (f x) * _arith_x",
+                    "id": "8",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ (λ_arith_x. real_derivative (λx1. sin (f x1)) x = cos (f x) * _arith_x) = (λ_arith_x. real_derivative (λx1. sin (f x1)) x = cos (f x) * _arith_x)"
+                },
+                {
+                    "args": "has_real_derivative f f1 (atreal x)",
+                    "id": "9",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "has_real_derivative f f1 (atreal x) ⊢ has_real_derivative f f1 (atreal x)"
+                },
+                {
+                    "args": "has_real_derivative_derivative, {f: f, f1: (f1::real), x: x}",
+                    "id": "10",
+                    "prevs": [
+                        "9"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "has_real_derivative f f1 (atreal x) ⊢ real_derivative f x = f1"
+                },
+                {
+                    "args": "",
+                    "id": "11",
+                    "prevs": [
+                        "10"
+                    ],
+                    "rule": "symmetric",
+                    "th": "has_real_derivative f f1 (atreal x) ⊢ f1 = real_derivative f x"
+                },
+                {
+                    "args": "",
+                    "id": "12",
+                    "prevs": [
+                        "8",
+                        "11"
+                    ],
+                    "rule": "combination",
+                    "th": "has_real_derivative f f1 (atreal x) ⊢ (λ_arith_x. real_derivative (λx1. sin (f x1)) x = cos (f x) * _arith_x) f1 ⟷ (λ_arith_x. real_derivative (λx1. sin (f x1)) x = cos (f x) * _arith_x) (real_derivative f x)"
+                },
+                {
+                    "args": "",
+                    "id": "13",
+                    "prevs": [
+                        "7",
+                        "12"
+                    ],
+                    "rule": "equal_elim",
+                    "th": "has_real_derivative f f1 (atreal x) ⊢ real_derivative (λx1. sin (f x1)) x = cos (f x) * f1 ⟷ real_derivative (λx1. sin (f x1)) x = cos (f x) * real_derivative f x"
+                },
+                {
+                    "args": "has_real_derivative_sin, {x: f x}",
+                    "id": "14",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ has_real_derivative sin (cos (f x)) (atreal (f x))"
+                },
+                {
+                    "args": "real_diff_chain_atreal, {f: f, f1: (f1::real), g: sin, g1: cos (f x), x: x}",
+                    "id": "15",
+                    "prevs": [
+                        "9",
+                        "14"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "has_real_derivative f f1 (atreal x) ⊢ has_real_derivative (λx1. sin (f x1)) (cos (f x) * f1) (atreal x)"
+                },
+                {
+                    "args": "has_real_derivative_derivative, {f: λx1. sin (f x1), f1: cos (f x) * f1, x: x}",
+                    "id": "16",
+                    "prevs": [
+                        "15"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "has_real_derivative f f1 (atreal x) ⊢ real_derivative (λx1. sin (f x1)) x = cos (f x) * f1"
+                },
+                {
+                    "args": "",
+                    "id": "17",
+                    "prevs": [
+                        "13",
+                        "16"
+                    ],
+                    "rule": "equal_elim",
+                    "th": "has_real_derivative f f1 (atreal x) ⊢ real_derivative (λx1. sin (f x1)) x = cos (f x) * real_derivative f x"
+                },
+                {
+                    "args": "has_real_derivative f f1 (atreal x)",
+                    "id": "18",
+                    "prevs": [
+                        "17"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ has_real_derivative f f1 (atreal x) ⟶ real_derivative (λx1. sin (f x1)) x = cos (f x) * real_derivative f x"
+                },
+                {
+                    "args": "(f1::real)",
+                    "id": "19",
+                    "prevs": [
+                        "18"
+                    ],
+                    "rule": "forall_intr",
+                    "th": "⊢ ∀f1. has_real_derivative f f1 (atreal x) ⟶ real_derivative (λx1. sin (f x1)) x = cos (f x) * real_derivative f x"
+                },
+                {
+                    "args": "exE",
+                    "id": "20",
+                    "prevs": [
+                        "2",
+                        "19"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "real_differentiable f (atreal x) ⊢ real_derivative (λx1. sin (f x1)) x = cos (f x) * real_derivative f x"
+                },
+                {
+                    "args": "real_differentiable f (atreal x)",
+                    "id": "21",
+                    "prevs": [
+                        "20"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ real_differentiable f (atreal x) ⟶ real_derivative (λx1. sin (f x1)) x = cos (f x) * real_derivative f x"
+                }
+            ],
             "prop": [
                 "real_differentiable f (atreal x) ",
                 "⟶ real_derivative (λx1. sin (f x1)) x = cos (f x) * real_derivative f x"
             ],
+            "source": {
+                "function": "real_derivative_sin_compose",
+                "line": 52,
+                "module": "scripts.library_pyproofs.transcendentals"
+            },
             "ty": "thm",
             "vars": {
                 "f": "real ⇒ real",
@@ -76208,7 +76526,127 @@
         },
         {
             "name": "real_differentiable_on_sin",
+            "num_gaps": 0,
+            "proof": [
+                {
+                    "args": "real_differentiable_on_def, {f: sin, s: s}",
+                    "id": "0",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ real_differentiable_on sin s ⟷ (∀x. x ∈ s ⟶ (∃f1. has_real_derivative sin f1 (within (atreal x) s)))"
+                },
+                {
+                    "args": "",
+                    "id": "1",
+                    "prevs": [
+                        "0"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ (∀x. x ∈ s ⟶ (∃f1. has_real_derivative sin f1 (within (atreal x) s))) ⟷ real_differentiable_on sin s"
+                },
+                {
+                    "args": "real_differentiable_def, {f: sin, net: within (atreal x) s}",
+                    "id": "2",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ real_differentiable sin (within (atreal x) s) ⟷ (∃f1. has_real_derivative sin f1 (within (atreal x) s))"
+                },
+                {
+                    "args": "real_differentiable_def, {f: sin, net: atreal x}",
+                    "id": "3",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ real_differentiable sin (atreal x) ⟷ (∃f1. has_real_derivative sin f1 (atreal x))"
+                },
+                {
+                    "args": "",
+                    "id": "4",
+                    "prevs": [
+                        "3"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ (∃f1. has_real_derivative sin f1 (atreal x)) ⟷ real_differentiable sin (atreal x)"
+                },
+                {
+                    "args": "has_real_derivative_sin, {x: (x::real)}",
+                    "id": "5",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ has_real_derivative sin (cos x) (atreal x)"
+                },
+                {
+                    "args": "exI, {'a: real, P: λa1. has_real_derivative sin a1 (atreal x), a: cos x}",
+                    "id": "6",
+                    "prevs": [
+                        "5"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ ∃f1. has_real_derivative sin f1 (atreal x)"
+                },
+                {
+                    "args": "",
+                    "id": "7",
+                    "prevs": [
+                        "4",
+                        "6"
+                    ],
+                    "rule": "rewrite_fact_with_prev",
+                    "th": "⊢ real_differentiable sin (atreal x)"
+                },
+                {
+                    "args": "real_differentiable_atreal_within, {f: sin, s: s, x: (x::real)}",
+                    "id": "8",
+                    "prevs": [
+                        "7"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ real_differentiable sin (within (atreal x) s)"
+                },
+                {
+                    "args": "",
+                    "id": "9",
+                    "prevs": [
+                        "2",
+                        "8"
+                    ],
+                    "rule": "equal_elim",
+                    "th": "⊢ ∃f1. has_real_derivative sin f1 (within (atreal x) s)"
+                },
+                {
+                    "args": "x ∈ s",
+                    "id": "10",
+                    "prevs": [
+                        "9"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ x ∈ s ⟶ (∃f1. has_real_derivative sin f1 (within (atreal x) s))"
+                },
+                {
+                    "args": "(x::real)",
+                    "id": "11",
+                    "prevs": [
+                        "10"
+                    ],
+                    "rule": "forall_intr",
+                    "th": "⊢ ∀x. x ∈ s ⟶ (∃f1. has_real_derivative sin f1 (within (atreal x) s))"
+                },
+                {
+                    "args": "",
+                    "id": "12",
+                    "prevs": [
+                        "1",
+                        "11"
+                    ],
+                    "rule": "rewrite_fact_with_prev",
+                    "th": "⊢ real_differentiable_on sin s"
+                }
+            ],
             "prop": "real_differentiable_on sin s",
+            "source": {
+                "function": "real_differentiable_on_sin",
+                "line": 24,
+                "module": "scripts.library_pyproofs.transcendentals"
+            },
             "ty": "thm",
             "vars": {
                 "s": "real set"
@@ -76754,10 +77192,208 @@
         },
         {
             "name": "real_derivative_cos_compose",
+            "num_gaps": 0,
+            "proof": [
+                {
+                    "args": "real_differentiable_def, {f: f, net: atreal x}",
+                    "id": "0",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ real_differentiable f (atreal x) ⟷ (∃f1. has_real_derivative f f1 (atreal x))"
+                },
+                {
+                    "args": "real_differentiable f (atreal x)",
+                    "id": "1",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "real_differentiable f (atreal x) ⊢ real_differentiable f (atreal x)"
+                },
+                {
+                    "args": "",
+                    "id": "2",
+                    "prevs": [
+                        "0",
+                        "1"
+                    ],
+                    "rule": "equal_elim",
+                    "th": "real_differentiable f (atreal x) ⊢ ∃f1. has_real_derivative f f1 (atreal x)"
+                },
+                {
+                    "args": "(equals::bool ⇒ bool ⇒ bool)",
+                    "id": "3",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ (equals::bool ⇒ bool ⇒ bool) = equals"
+                },
+                {
+                    "args": "(λ_arith_x. real_derivative (λx1. cos (f x1)) x = -(sin (f x)) * _arith_x) f1",
+                    "id": "4",
+                    "prevs": [],
+                    "rule": "beta_conv",
+                    "th": "⊢ (λ_arith_x. real_derivative (λx1. cos (f x1)) x = -(sin (f x)) * _arith_x) f1 ⟷ real_derivative (λx1. cos (f x1)) x = -(sin (f x)) * f1"
+                },
+                {
+                    "args": "",
+                    "id": "5",
+                    "prevs": [
+                        "3",
+                        "4"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ (equals ((λ_arith_x. real_derivative (λx1. cos (f x1)) x = -(sin (f x)) * _arith_x) f1)) = (equals (real_derivative (λx1. cos (f x1)) x = -(sin (f x)) * f1))"
+                },
+                {
+                    "args": "(λ_arith_x. real_derivative (λx1. cos (f x1)) x = -(sin (f x)) * _arith_x) (real_derivative f x)",
+                    "id": "6",
+                    "prevs": [],
+                    "rule": "beta_conv",
+                    "th": "⊢ (λ_arith_x. real_derivative (λx1. cos (f x1)) x = -(sin (f x)) * _arith_x) (real_derivative f x) ⟷ real_derivative (λx1. cos (f x1)) x = -(sin (f x)) * real_derivative f x"
+                },
+                {
+                    "args": "",
+                    "id": "7",
+                    "prevs": [
+                        "5",
+                        "6"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ ((λ_arith_x. real_derivative (λx1. cos (f x1)) x = -(sin (f x)) * _arith_x) f1 ⟷ (λ_arith_x. real_derivative (λx1. cos (f x1)) x = -(sin (f x)) * _arith_x) (real_derivative f x)) ⟷ real_derivative (λx1. cos (f x1)) x = -(sin (f x)) * f1 ⟷ real_derivative (λx1. cos (f x1)) x = -(sin (f x)) * real_derivative f x"
+                },
+                {
+                    "args": "λ_arith_x. real_derivative (λx1. cos (f x1)) x = -(sin (f x)) * _arith_x",
+                    "id": "8",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ (λ_arith_x. real_derivative (λx1. cos (f x1)) x = -(sin (f x)) * _arith_x) = (λ_arith_x. real_derivative (λx1. cos (f x1)) x = -(sin (f x)) * _arith_x)"
+                },
+                {
+                    "args": "has_real_derivative f f1 (atreal x)",
+                    "id": "9",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "has_real_derivative f f1 (atreal x) ⊢ has_real_derivative f f1 (atreal x)"
+                },
+                {
+                    "args": "has_real_derivative_derivative, {f: f, f1: (f1::real), x: x}",
+                    "id": "10",
+                    "prevs": [
+                        "9"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "has_real_derivative f f1 (atreal x) ⊢ real_derivative f x = f1"
+                },
+                {
+                    "args": "",
+                    "id": "11",
+                    "prevs": [
+                        "10"
+                    ],
+                    "rule": "symmetric",
+                    "th": "has_real_derivative f f1 (atreal x) ⊢ f1 = real_derivative f x"
+                },
+                {
+                    "args": "",
+                    "id": "12",
+                    "prevs": [
+                        "8",
+                        "11"
+                    ],
+                    "rule": "combination",
+                    "th": "has_real_derivative f f1 (atreal x) ⊢ (λ_arith_x. real_derivative (λx1. cos (f x1)) x = -(sin (f x)) * _arith_x) f1 ⟷ (λ_arith_x. real_derivative (λx1. cos (f x1)) x = -(sin (f x)) * _arith_x) (real_derivative f x)"
+                },
+                {
+                    "args": "",
+                    "id": "13",
+                    "prevs": [
+                        "7",
+                        "12"
+                    ],
+                    "rule": "equal_elim",
+                    "th": "has_real_derivative f f1 (atreal x) ⊢ real_derivative (λx1. cos (f x1)) x = -(sin (f x)) * f1 ⟷ real_derivative (λx1. cos (f x1)) x = -(sin (f x)) * real_derivative f x"
+                },
+                {
+                    "args": "has_real_derivative_cos, {x: f x}",
+                    "id": "14",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ has_real_derivative cos (-(sin (f x))) (atreal (f x))"
+                },
+                {
+                    "args": "real_diff_chain_atreal, {f: f, f1: (f1::real), g: cos, g1: -(sin (f x)), x: x}",
+                    "id": "15",
+                    "prevs": [
+                        "9",
+                        "14"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "has_real_derivative f f1 (atreal x) ⊢ has_real_derivative (λx1. cos (f x1)) (-(sin (f x)) * f1) (atreal x)"
+                },
+                {
+                    "args": "has_real_derivative_derivative, {f: λx1. cos (f x1), f1: -(sin (f x)) * f1, x: x}",
+                    "id": "16",
+                    "prevs": [
+                        "15"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "has_real_derivative f f1 (atreal x) ⊢ real_derivative (λx1. cos (f x1)) x = -(sin (f x)) * f1"
+                },
+                {
+                    "args": "",
+                    "id": "17",
+                    "prevs": [
+                        "13",
+                        "16"
+                    ],
+                    "rule": "equal_elim",
+                    "th": "has_real_derivative f f1 (atreal x) ⊢ real_derivative (λx1. cos (f x1)) x = -(sin (f x)) * real_derivative f x"
+                },
+                {
+                    "args": "has_real_derivative f f1 (atreal x)",
+                    "id": "18",
+                    "prevs": [
+                        "17"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ has_real_derivative f f1 (atreal x) ⟶ real_derivative (λx1. cos (f x1)) x = -(sin (f x)) * real_derivative f x"
+                },
+                {
+                    "args": "(f1::real)",
+                    "id": "19",
+                    "prevs": [
+                        "18"
+                    ],
+                    "rule": "forall_intr",
+                    "th": "⊢ ∀f1. has_real_derivative f f1 (atreal x) ⟶ real_derivative (λx1. cos (f x1)) x = -(sin (f x)) * real_derivative f x"
+                },
+                {
+                    "args": "exE",
+                    "id": "20",
+                    "prevs": [
+                        "2",
+                        "19"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "real_differentiable f (atreal x) ⊢ real_derivative (λx1. cos (f x1)) x = -(sin (f x)) * real_derivative f x"
+                },
+                {
+                    "args": "real_differentiable f (atreal x)",
+                    "id": "21",
+                    "prevs": [
+                        "20"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ real_differentiable f (atreal x) ⟶ real_derivative (λx1. cos (f x1)) x = -(sin (f x)) * real_derivative f x"
+                }
+            ],
             "prop": [
                 "real_differentiable f (atreal x) ",
                 "⟶ real_derivative (λx1. cos (f x1)) x = -(sin (f x)) * real_derivative f x"
             ],
+            "source": {
+                "function": "real_derivative_cos_compose",
+                "line": 65,
+                "module": "scripts.library_pyproofs.transcendentals"
+            },
             "ty": "thm",
             "vars": {
                 "f": "real ⇒ real",
@@ -76893,7 +77529,127 @@
         },
         {
             "name": "real_differentiable_on_cos",
+            "num_gaps": 0,
+            "proof": [
+                {
+                    "args": "real_differentiable_on_def, {f: cos, s: s}",
+                    "id": "0",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ real_differentiable_on cos s ⟷ (∀x. x ∈ s ⟶ (∃f1. has_real_derivative cos f1 (within (atreal x) s)))"
+                },
+                {
+                    "args": "",
+                    "id": "1",
+                    "prevs": [
+                        "0"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ (∀x. x ∈ s ⟶ (∃f1. has_real_derivative cos f1 (within (atreal x) s))) ⟷ real_differentiable_on cos s"
+                },
+                {
+                    "args": "real_differentiable_def, {f: cos, net: within (atreal x) s}",
+                    "id": "2",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ real_differentiable cos (within (atreal x) s) ⟷ (∃f1. has_real_derivative cos f1 (within (atreal x) s))"
+                },
+                {
+                    "args": "real_differentiable_def, {f: cos, net: atreal x}",
+                    "id": "3",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ real_differentiable cos (atreal x) ⟷ (∃f1. has_real_derivative cos f1 (atreal x))"
+                },
+                {
+                    "args": "",
+                    "id": "4",
+                    "prevs": [
+                        "3"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ (∃f1. has_real_derivative cos f1 (atreal x)) ⟷ real_differentiable cos (atreal x)"
+                },
+                {
+                    "args": "has_real_derivative_cos, {x: (x::real)}",
+                    "id": "5",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ has_real_derivative cos (-(sin x)) (atreal x)"
+                },
+                {
+                    "args": "exI, {'a: real, P: λa1. has_real_derivative cos a1 (atreal x), a: -(sin x)}",
+                    "id": "6",
+                    "prevs": [
+                        "5"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ ∃f1. has_real_derivative cos f1 (atreal x)"
+                },
+                {
+                    "args": "",
+                    "id": "7",
+                    "prevs": [
+                        "4",
+                        "6"
+                    ],
+                    "rule": "rewrite_fact_with_prev",
+                    "th": "⊢ real_differentiable cos (atreal x)"
+                },
+                {
+                    "args": "real_differentiable_atreal_within, {f: cos, s: s, x: (x::real)}",
+                    "id": "8",
+                    "prevs": [
+                        "7"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ real_differentiable cos (within (atreal x) s)"
+                },
+                {
+                    "args": "",
+                    "id": "9",
+                    "prevs": [
+                        "2",
+                        "8"
+                    ],
+                    "rule": "equal_elim",
+                    "th": "⊢ ∃f1. has_real_derivative cos f1 (within (atreal x) s)"
+                },
+                {
+                    "args": "x ∈ s",
+                    "id": "10",
+                    "prevs": [
+                        "9"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ x ∈ s ⟶ (∃f1. has_real_derivative cos f1 (within (atreal x) s))"
+                },
+                {
+                    "args": "(x::real)",
+                    "id": "11",
+                    "prevs": [
+                        "10"
+                    ],
+                    "rule": "forall_intr",
+                    "th": "⊢ ∀x. x ∈ s ⟶ (∃f1. has_real_derivative cos f1 (within (atreal x) s))"
+                },
+                {
+                    "args": "",
+                    "id": "12",
+                    "prevs": [
+                        "1",
+                        "11"
+                    ],
+                    "rule": "rewrite_fact_with_prev",
+                    "th": "⊢ real_differentiable_on cos s"
+                }
+            ],
             "prop": "real_differentiable_on cos s",
+            "source": {
+                "function": "real_differentiable_on_cos",
+                "line": 38,
+                "module": "scripts.library_pyproofs.transcendentals"
+            },
             "ty": "thm",
             "vars": {
                 "s": "real set"
