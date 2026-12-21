@@ -6,6 +6,16 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Changed
+
+- **`transcendentals` now comes after `realseries`** (library). It imports `realseries`, and
+  `realintegral` imports it; `realanalysis` and `realderivative` no longer import it. The 165
+  statements about exp, sin, cos, log, pi, roots and real powers that sat in `realanalysis` (3),
+  `realderivative` (124) and `realseries` (38) moved into it unchanged, with their proofs, at its end; the three statements
+  `has_real_derivative_exp/sin/cos` (no proof yet) sit right after the definition of `sin`. So
+  the transcendental functions can be proved with derivatives and series, as HOL Light's
+  `transc.ml` does, and the theory holds their definitions, derivatives and identities together.
+
 ## [0.3.0] - 2026-12-17
 
 This release makes the library more trustworthy and pyproof easier to write in. Loading a

@@ -34205,7 +34205,7 @@
     ],
     "description": "Integrals of real->real functions; measures of real set. Refer to realanalysis.ml from hol light.",
     "imports": [
-        "realseries"
+        "transcendentals"
     ],
     "name": "realintegral"
 }
