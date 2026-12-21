@@ -2194,6 +2194,39 @@
         },
         {
             "attributes": [
+                "hint_backward"
+            ],
+            "name": "has_real_derivative_exp",
+            "prop": "has_real_derivative exp (exp x) (atreal x)",
+            "ty": "thm",
+            "vars": {
+                "x": "real"
+            }
+        },
+        {
+            "attributes": [
+                "hint_backward"
+            ],
+            "name": "has_real_derivative_sin",
+            "prop": "has_real_derivative sin (cos x) (atreal x)",
+            "ty": "thm",
+            "vars": {
+                "x": "real"
+            }
+        },
+        {
+            "attributes": [
+                "hint_backward"
+            ],
+            "name": "has_real_derivative_cos",
+            "prop": "has_real_derivative cos (-(sin x)) (atreal x)",
+            "ty": "thm",
+            "vars": {
+                "x": "real"
+            }
+        },
+        {
+            "attributes": [
                 "hint_rewrite"
             ],
             "name": "sin_circle",
@@ -75506,17 +75539,6 @@
             "attributes": [
                 "hint_backward"
             ],
-            "name": "has_real_derivative_exp",
-            "prop": "has_real_derivative exp (exp x) (atreal x)",
-            "ty": "thm",
-            "vars": {
-                "x": "real"
-            }
-        },
-        {
-            "attributes": [
-                "hint_backward"
-            ],
             "name": "has_real_derivative_exp_within",
             "num_gaps": 0,
             "proof": [
@@ -76029,17 +76051,6 @@
             }
         },
         {
-            "attributes": [
-                "hint_backward"
-            ],
-            "name": "has_real_derivative_sin",
-            "prop": "has_real_derivative sin (cos x) (atreal x)",
-            "ty": "thm",
-            "vars": {
-                "x": "real"
-            }
-        },
-        {
             "name": "has_real_derivative_sin_within",
             "prop": "has_real_derivative sin (cos x) (within (atreal x) s)",
             "ty": "thm",
@@ -76509,17 +76520,6 @@
             "vars": {
                 "f": "real ⇒ real",
                 "s": "real set"
-            }
-        },
-        {
-            "attributes": [
-                "hint_backward"
-            ],
-            "name": "has_real_derivative_cos",
-            "prop": "has_real_derivative cos (-(sin x)) (atreal x)",
-            "ty": "thm",
-            "vars": {
-                "x": "real"
             }
         },
         {

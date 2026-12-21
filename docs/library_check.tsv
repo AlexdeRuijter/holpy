@@ -2329,6 +2329,9 @@ transcendentals	real_exp_eq_1	ok		exp x = 1 ⟷ x = 0	31		0.00
 transcendentals	real_abs_exp	ok		abs (exp x) = exp x	26		0.00	
 transcendentals	real_exp_sum	ok		finite s ⟶ exp (sum s f) = product s (λx. exp (f x))	226		0.05	
 transcendentals	real_exp_bound_lemma	noproof		0 ≤ x ⟶ x ≤ real_inverse 2 ⟶ exp x ≤ 1 + 2 * x	0		0.00	
+transcendentals	has_real_derivative_exp	noproof		has_real_derivative exp (exp x) (atreal x)	0		0.00	
+transcendentals	has_real_derivative_sin	noproof		has_real_derivative sin (cos x) (atreal x)	0		0.00	
+transcendentals	has_real_derivative_cos	noproof		has_real_derivative cos (-(sin x)) (atreal x)	0		0.00	
 transcendentals	sin_circle	noproof		sin x ^ (2::nat) + cos x ^ (2::nat) = 1	0		0.00	
 transcendentals	sin_circle2	ok		sin x ^ (2::nat) = 1 - cos x ^ (2::nat)	32	real_norm	0.01	
 transcendentals	sin_circle3	ok		cos x ^ (2::nat) = 1 - sin x ^ (2::nat)	32	real_norm	0.01	
@@ -2658,7 +2661,6 @@ transcendentals	real_continuous_on_real_pow2	noproof		real_continuous_on f s ⟶
 transcendentals	real_continuous_on_real_neg1_pow	noproof		real_continuous_on f s ⟶ (∀x. x ∈ s ⟶ f x < 0) ⟶ real_continuous_on (λx. f x ^ -(1::real)) s	0		0.00	
 transcendentals	real_differentiable_real_pow_atreal	noproof		real_differentiable f (atreal x) ⟶ real_differentiable p (atreal x) ⟶ f x > 0 ⟶ real_differentiable (λx1. f x1 ^ p x1) (atreal x)	0		0.00	
 transcendentals	real_differentiable_on_real_pow	noproof		real_differentiable_on f s ⟶ real_differentiable_on p s ⟶ (∀x. x ∈ s ⟶ f x > 0) ⟶ real_differentiable_on (λx. f x ^ p x) s	0		0.00	
-transcendentals	has_real_derivative_exp	noproof		has_real_derivative exp (exp x) (atreal x)	0		0.00	
 transcendentals	has_real_derivative_exp_within	ok		has_real_derivative exp (exp x) (within (atreal x) s)	8		0.00	
 transcendentals	real_derivative_exp	noproof		real_derivative exp x = exp x	0		0.00	
 transcendentals	real_derivative_exp_compose	noproof		real_differentiable f (atreal x) ⟶ real_derivative (λx1. exp (f x1)) x = exp (f x) * real_derivative f x	0		0.00	
@@ -2671,7 +2673,6 @@ transcendentals	real_continuous_at_exp	ok		real_continuous exp (atreal x)	8		0.0
 transcendentals	real_continuous_within_exp	ok		real_continuous exp (within (atreal x) s)	8		0.00	
 transcendentals	real_continuous_on_exp	ok		real_continuous_on exp s	12		0.00	
 transcendentals	real_continuous_on_exp_compose	ok		real_continuous_on f s ⟶ real_continuous_on (λx. exp (f x)) s	8		0.00	
-transcendentals	has_real_derivative_sin	noproof		has_real_derivative sin (cos x) (atreal x)	0		0.00	
 transcendentals	has_real_derivative_sin_within	noproof		has_real_derivative sin (cos x) (within (atreal x) s)	0		0.00	
 transcendentals	real_derivative_sin	noproof		real_derivative sin x = cos x	0		0.00	
 transcendentals	real_derivative_sin_compose	noproof		real_differentiable f (atreal x) ⟶ real_derivative (λx1. sin (f x1)) x = cos (f x) * real_derivative f x	0		0.00	
@@ -2684,7 +2685,6 @@ transcendentals	real_continuous_at_sin	ok		real_continuous sin (atreal x)	8		0.0
 transcendentals	real_continuous_within_sin	ok		real_continuous sin (within (atreal x) s)	8		0.00	
 transcendentals	real_continuous_on_sin	ok		real_continuous_on sin s	12		0.00	
 transcendentals	real_continuous_on_sin_compose	ok		real_continuous_on f s ⟶ real_continuous_on (λx. sin (f x)) s	8		0.00	
-transcendentals	has_real_derivative_cos	noproof		has_real_derivative cos (-(sin x)) (atreal x)	0		0.00	
 transcendentals	has_real_derivative_cos_within	ok		has_real_derivative cos (-(sin x)) (within (atreal x) s)	8		0.00	
 transcendentals	real_derivative_cos	ok		real_derivative cos x = -(sin x)	60		0.01	
 transcendentals	real_derivative_cos_compose	noproof		real_differentiable f (atreal x) ⟶ real_derivative (λx1. cos (f x1)) x = -(sin (f x)) * real_derivative f x	0		0.00	
