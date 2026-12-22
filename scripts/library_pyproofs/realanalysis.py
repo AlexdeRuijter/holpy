@@ -149,3 +149,32 @@ def real_continuous_on_compose(f: Fn[real, real], g: Fn[real, real], s: Set[real
             assert real_continuous_on(lambda x: g(f(x)), s), by(L.real_continuous_on_def)
     return by(auto)
 
+
+
+@theorem(theory="realanalysis")
+def real_series_comparison(f: Fn[nat, real], g: Fn[nat, real], s: Set[nat]):
+    given(h1=any(real_sums(g, l, s) for l in real),
+          h2=any(all(implies(greater_eq(i, N), implies(i in s, abs(f(i)) <= g(i))) for i in nat) for N in nat))
+    show(any(real_sums(f, l, s) for l in real))
+    N = choose(h2)
+    assert all(implies(greater_eq(n, N) and n in s, abs(f(n)) <= g(n)) for n in nat), by(auto)
+    assert any(all(implies(greater_eq(n, N) and n in s, abs(f(n)) <= g(n)) for n in nat) for N in nat), by(witness=N)
+    assert any(real_sums(f, l, s) for l in real), by(L.real_series_comparison_conj)
+
+
+@theorem(theory="realanalysis")
+def real_summable_comparison(f: Fn[nat, real], g: Fn[nat, real], s: Set[nat]):
+    given(h1=real_summable(s, g),
+          h2=any(all(implies(greater_eq(i, N), implies(i in s, abs(f(i)) <= g(i))) for i in nat) for N in nat))
+    show(real_summable(s, f))
+    N = choose(h2)
+    assert all(implies(greater_eq(n, N) and n in s, abs(f(n)) <= g(n)) for n in nat), by(auto)
+    assert any(all(implies(greater_eq(n, N) and n in s, abs(f(n)) <= g(n)) for n in nat) for N in nat), by(witness=N)
+    assert real_summable(s, f), by(L.real_summable_comparison_conj)
+
+
+@theorem(theory="realanalysis")
+def real_series_ratio(c: real, f: Fn[nat, real], N: nat, s: Set[nat]):
+    given(h1=c < 1, h2=all(implies(greater_eq(i, N), abs(f(Suc(i))) <= c * abs(f(i))) for i in nat))
+    show(any(real_sums(f, l, s) for l in real))
+    assert any(real_sums(f, l, s) for l in real), by(L.real_series_ratio_conj)

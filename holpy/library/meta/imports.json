@@ -548,5 +548,21 @@
   "realseries.has_real_derivative_sequence_conj": {
     "source": "hol_light",
     "name": "HAS_REAL_DERIVATIVE_SEQUENCE"
+  },
+  "realanalysis.real_series_comparison_conj": {
+    "source": "hol_light",
+    "name": "REAL_SERIES_COMPARISON"
+  },
+  "realanalysis.real_summable_comparison_conj": {
+    "source": "hol_light",
+    "name": "REAL_SUMMABLE_COMPARISON"
+  },
+  "realanalysis.real_series_ratio_conj": {
+    "source": "hol_light",
+    "name": "REAL_SERIES_RATIO"
+  },
+  "real.real_lt_01": {
+    "source": "hol_light",
+    "name": "REAL_LT_01"
   }
 }
