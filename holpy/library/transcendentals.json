@@ -7,6 +7,279 @@
             "type": "nat set ⇒ (nat ⇒ real) ⇒ real"
         },
         {
+            "name": "real_sums_eventually",
+            "num_gaps": 0,
+            "proof": [
+                {
+                    "args": "real_sums_def, {f: f, l: l, s: s}",
+                    "id": "0",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ real_sums f l s ⟷ tendsto_real (λn. sum (s ∩ {0..n}) f) l sequentially"
+                },
+                {
+                    "args": "tendsto_real_def, {'a: nat, f: λn. sum (s ∩ {0..n}) f, l: l, net: sequentially}",
+                    "id": "1",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ tendsto_real (λn. sum (s ∩ {0..n}) f) l sequentially ⟷ (∀e. 0 < e ⟶ eventually (λx. abs (sum (s ∩ {0..x}) f - l) < e) sequentially)"
+                },
+                {
+                    "args": "",
+                    "id": "2",
+                    "prevs": [
+                        "0",
+                        "1"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ real_sums f l s ⟷ (∀e. 0 < e ⟶ eventually (λx. abs (sum (s ∩ {0..x}) f - l) < e) sequentially)"
+                }
+            ],
+            "prop": "real_sums f l s ⟷ (∀e. 0 < e ⟶ eventually (λn. abs (sum (s ∩ {0..n}) f - l) < e) sequentially)",
+            "source": {
+                "function": "real_sums_eventually",
+                "line": 10,
+                "module": "scripts.library_pyproofs.transcendentals"
+            },
+            "ty": "thm",
+            "vars": {
+                "f": "nat ⇒ real",
+                "l": "real",
+                "s": "nat set"
+            }
+        },
+        {
+            "name": "infsum_unique",
+            "num_gaps": 0,
+            "proof": [
+                {
+                    "args": "(equals::real ⇒ real ⇒ bool)",
+                    "id": "0",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ (equals::real ⇒ real ⇒ bool) = equals"
+                },
+                {
+                    "args": "infsum_def, {f: f, s: s}",
+                    "id": "1",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ infsum s f = (THE l. ∀e. 0 < e ⟶ eventually (λn. abs (sum (s ∩ {0..n}) f - l) < e) sequentially)"
+                },
+                {
+                    "args": "",
+                    "id": "2",
+                    "prevs": [
+                        "0",
+                        "1"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ equals (infsum s f) = (equals (THE l. ∀e. 0 < e ⟶ eventually (λn. abs (sum (s ∩ {0..n}) f - l) < e) sequentially))"
+                },
+                {
+                    "args": "l",
+                    "id": "3",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ l = l"
+                },
+                {
+                    "args": "",
+                    "id": "4",
+                    "prevs": [
+                        "2",
+                        "3"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ infsum s f = l ⟷ (THE l1. ∀e. 0 < e ⟶ eventually (λn. abs (sum (s ∩ {0..n}) f - l1) < e) sequentially) = l"
+                },
+                {
+                    "args": "real_sums_eventually, {f: f, l: l, s: s}",
+                    "id": "5",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ real_sums f l s ⟷ (∀e. 0 < e ⟶ eventually (λx. abs (sum (s ∩ {0..x}) f - l) < e) sequentially)"
+                },
+                {
+                    "args": "real_sums f l s",
+                    "id": "6",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "real_sums f l s ⊢ real_sums f l s"
+                },
+                {
+                    "args": "",
+                    "id": "7",
+                    "prevs": [
+                        "5",
+                        "6"
+                    ],
+                    "rule": "equal_elim",
+                    "th": "real_sums f l s ⊢ ∀e. 0 < e ⟶ eventually (λn. abs (sum (s ∩ {0..n}) f - l) < e) sequentially"
+                },
+                {
+                    "args": "real_sums_eventually, {f: f, l: (x::real), s: s}",
+                    "id": "8",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ real_sums f x s ⟷ (∀e. 0 < e ⟶ eventually (λn. abs (sum (s ∩ {0..n}) f - x) < e) sequentially)"
+                },
+                {
+                    "args": "",
+                    "id": "9",
+                    "prevs": [
+                        "8"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ (∀e. 0 < e ⟶ eventually (λn. abs (sum (s ∩ {0..n}) f - x) < e) sequentially) ⟷ real_sums f x s"
+                },
+                {
+                    "args": "∀e. 0 < e ⟶ eventually (λn. abs (sum (s ∩ {0..n}) f - x) < e) sequentially",
+                    "id": "10",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "∀e. 0 < e ⟶ eventually (λn. abs (sum (s ∩ {0..n}) f - x) < e) sequentially ⊢ ∀e. 0 < e ⟶ eventually (λn. abs (sum (s ∩ {0..n}) f - x) < e) sequentially"
+                },
+                {
+                    "args": "",
+                    "id": "11",
+                    "prevs": [
+                        "9",
+                        "10"
+                    ],
+                    "rule": "rewrite_fact_with_prev",
+                    "th": "∀e. 0 < e ⟶ eventually (λn. abs (sum (s ∩ {0..n}) f - x) < e) sequentially ⊢ real_sums f x s"
+                },
+                {
+                    "args": "real_series_unique, {f: f, l1: (x::real), l2: l, s: s}",
+                    "id": "12",
+                    "prevs": [
+                        "11",
+                        "6"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "∀e. 0 < e ⟶ eventually (λn. abs (sum (s ∩ {0..n}) f - x) < e) sequentially, real_sums f l s ⊢ x = l"
+                },
+                {
+                    "args": "∀e. 0 < e ⟶ eventually (λn. abs (sum (s ∩ {0..n}) f - x) < e) sequentially",
+                    "id": "13",
+                    "prevs": [
+                        "12"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "real_sums f l s ⊢ (∀e. 0 < e ⟶ eventually (λn. abs (sum (s ∩ {0..n}) f - x) < e) sequentially) ⟶ x = l"
+                },
+                {
+                    "args": "(x::real)",
+                    "id": "14",
+                    "prevs": [
+                        "13"
+                    ],
+                    "rule": "forall_intr",
+                    "th": "real_sums f l s ⊢ ∀x. (∀e. 0 < e ⟶ eventually (λn. abs (sum (s ∩ {0..n}) f - x) < e) sequentially) ⟶ x = l"
+                },
+                {
+                    "args": "the_equality, {'a: real, P: λx. ∀e. 0 < e ⟶ eventually (λn. abs (sum (s ∩ {0..n}) f - x) < e) sequentially, a: l}",
+                    "id": "15",
+                    "prevs": [
+                        "7",
+                        "14"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "real_sums f l s ⊢ (THE x. ∀e. 0 < e ⟶ eventually (λn. abs (sum (s ∩ {0..n}) f - x) < e) sequentially) = l"
+                },
+                {
+                    "args": "",
+                    "id": "16",
+                    "prevs": [
+                        "0",
+                        "15"
+                    ],
+                    "rule": "combination",
+                    "th": "real_sums f l s ⊢ equals (THE x. ∀e. 0 < e ⟶ eventually (λn. abs (sum (s ∩ {0..n}) f - x) < e) sequentially) = (equals l)"
+                },
+                {
+                    "args": "",
+                    "id": "17",
+                    "prevs": [
+                        "16",
+                        "3"
+                    ],
+                    "rule": "combination",
+                    "th": "real_sums f l s ⊢ (THE x. ∀e. 0 < e ⟶ eventually (λn. abs (sum (s ∩ {0..n}) f - x) < e) sequentially) = l ⟷ l = l"
+                },
+                {
+                    "args": "",
+                    "id": "18",
+                    "prevs": [
+                        "4",
+                        "17"
+                    ],
+                    "rule": "transitive",
+                    "th": "real_sums f l s ⊢ infsum s f = l ⟷ l = l"
+                },
+                {
+                    "args": "",
+                    "id": "19",
+                    "prevs": [
+                        "18"
+                    ],
+                    "rule": "symmetric",
+                    "th": "real_sums f l s ⊢ l = l ⟷ infsum s f = l"
+                },
+                {
+                    "args": "l",
+                    "id": "20",
+                    "prevs": [
+                        "14"
+                    ],
+                    "rule": "forall_elim",
+                    "th": "real_sums f l s ⊢ (∀e. 0 < e ⟶ eventually (λn. abs (sum (s ∩ {0..n}) f - l) < e) sequentially) ⟶ l = l"
+                },
+                {
+                    "args": "",
+                    "id": "21",
+                    "prevs": [
+                        "20",
+                        "7"
+                    ],
+                    "rule": "implies_elim",
+                    "th": "real_sums f l s ⊢ l = l"
+                },
+                {
+                    "args": "",
+                    "id": "22",
+                    "prevs": [
+                        "19",
+                        "21"
+                    ],
+                    "rule": "rewrite_fact_with_prev",
+                    "th": "real_sums f l s ⊢ infsum s f = l"
+                },
+                {
+                    "args": "real_sums f l s",
+                    "id": "23",
+                    "prevs": [
+                        "22"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ real_sums f l s ⟶ infsum s f = l"
+                }
+            ],
+            "prop": "real_sums f l s ⟶ infsum s f = l",
+            "source": {
+                "function": "infsum_unique",
+                "line": 16,
+                "module": "scripts.library_pyproofs.transcendentals"
+            },
+            "ty": "thm",
+            "vars": {
+                "f": "nat ⇒ real",
+                "l": "real",
+                "s": "nat set"
+            }
+        },
+        {
             "attributes": [
                 "hint_rewrite"
             ],
