@@ -8,6 +8,9 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- **`from_` for the constant `from`** (pyproof). A HolPy constant whose name is a Python
+  keyword is written with a trailing underscore, as PEP 8 suggests: `real_sums(f, l, from_(0))`.
+  The "not a constant" error suggests that spelling.
 - **Ratio test, series comparison and `0 < 1` as certified HOL Light imports** (library).
   `real_series_ratio`, `real_series_comparison` and `real_summable_comparison` are now proved
   in pyproof from HOL Light's statements, which are imported as they stand
