@@ -3,10 +3,11 @@
 import os
 import subprocess
 import unittest
+from types import SimpleNamespace
 
 from holpy.certificates import lean
 from holpy.kernel.term import And, Const, Eq, Var
-from holpy.kernel.type import BoolType, RealType, TConst, TFun
+from holpy.kernel.type import BoolType, RealType, TConst, TFun, TVar
 from holpy.logic import basic
 from holpy.server import items as server_items
 
@@ -51,6 +52,25 @@ class LeanTest(unittest.TestCase):
             c = Const(name, TFun(T, T, T if name != "greater" else BoolType))
             for prop in lean.meaning(c, self.items).values():
                 self.assertNotIn("(V ", lean.expected_text(prop))
+
+    def test_every_part_of_the_type_used_reaches_the_obligation(self):
+        a, b, n = TVar("a"), TVar("b"), TConst("nat")
+        T = TFun(a, b, TVar("c"), BoolType)
+        item = server_items.parse_item({
+            "ty": "def", "name": "trip", "type": "'a => 'b => 'c => bool",
+            "prop": "trip x y n <--> n <= n"})
+        self.assertIsNone(item.error)
+        used = Const("trip", TFun(b, TConst("set", a), n, BoolType))
+        self.assertNotEqual(T, used.T)
+        prop, = lean.meaning(used, self.items + [item]).values()
+        self.assertEqual({used}, {c for c in prop.get_consts() if c.name == "trip"})
+
+    def test_axioms_at_another_type_are_obligations(self):
+        pick = Const("pick", TFun(TVar("a"), BoolType))
+        at_nat = SimpleNamespace(
+            ty="thm.ax", name="pick_nat", error=None,
+            prop=Const("pick", TFun(TConst("nat"), BoolType))(Var("x", TConst("nat"))))
+        self.assertIn("pick_nat", lean.meaning(pick, self.items + [at_nat]))
 
     def test_constant_outside_vocabulary_is_refused(self):
         sqrt = Const("sqrt", TFun(RealType, RealType))(Var("x", RealType))

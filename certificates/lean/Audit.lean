@@ -170,7 +170,9 @@ def main (args : List String) : IO UInt32 := do
     | .error e => failed := (key, .str e) :: failed
     | .ok (text, names') =>
       names := names'
-      let bridge := c.getUsedConstantsAsSet.toList.filter (moduleOf all · == `HolPy.Bridge)
+      -- anything of ours in the proof that is not in the statement makes the proof ours
+      let used := (c.value? (allowOpaque := true)).elim [] (·.getUsedConstants.toList)
+      let bridge := used.filter fun d => ours.contains d && !c.type.getUsedConstants.contains d
       let cited := bridge.flatMap fun b => (ours.get! b).getUsedConstantsAsSet.toList
       certs' := (key, .mkObj [("text", .str text), ("ours", .bool !bridge.isEmpty),
         ("cites", .arr (cited.toArray.map fun n => .str n.toString))]) :: certs'
