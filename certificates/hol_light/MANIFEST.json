@@ -1,5 +1,5 @@
 {
- "certified": "015991a2c96f2606cd86a19adf64da0c10b1efeec494fecd95564b1c3fee47b4",
+ "certified": "0a259bb90deab507bc91ecde1590ef84db3827d022b597cc607aeb7cd88211b5",
  "entries": {
   "floor.integer_add_conj": {
    "pair": "8ae247d7a3a52e7c964cfad12a951f4d800e7f7579e5f4ad074874974030ecd6",
@@ -135,6 +135,11 @@
    "pair": "c0f320283759ce99d4150b7e723ebac88c63a778b2981dcaade38c78dc6c83d4",
    "record": "e8fdf47d7bd3f60893ce4c8931cb2d3d1a045a8ef0290992923d060bf65bf546",
    "script": "e7bd7c3f48a1575cb68d22354a0665c420ec6defb0e03477da3af09819194760"
+  },
+  "metric.eventually_and": {
+   "pair": "271041363bd7ad7503f1b8e6f54be9ffe28006fb9bbca41ba5d14a9fb37ae0a6",
+   "record": "c0493c0a0ed90f82c7448da968155aef2eede3262217738a6e032b3e85f9fc1a",
+   "script": "7b5d08eaca4ff1a9400b662e3cc03d76c09259706d14af63ca27bdfd567c01fe"
   },
   "metric.eventually_happens": {
    "pair": "27f4822e0f468a19cbfb0c2d6b61fc90cb7bb4ab4e4284515b75296b45045e57",
@@ -541,6 +546,11 @@
    "record": "6a4fc9ee91ee096f949433a76b51543aef0fec89ddecc817c2d1214db3b53bc7",
    "script": "a1f9d0e758f1830e7b1da79b809b7fe97645447f7f0983a37d70954158080738"
   },
+  "realanalysis.eventually_atreal_conj": {
+   "pair": "8ff8e437c623a961445cf98d4871f8e9dfc36b95a502786b5b7a790091f86460",
+   "record": "934a973fd610ae34203920fd445398c19906735fa18bb19ae02ffa52407d26be",
+   "script": "ecd5c37c8e686b113a073cb52dcf8751330531bf8b858c8711bef564113b768d"
+  },
   "realanalysis.real_continuous_add_conj": {
    "pair": "c6e7e4fa6ea6926cf1e74fe4124c8235e303b69f45b026c99576534efc47501e",
    "record": "229bd8187ad20d360b03406471d1d0cd4de82fc1fda8e255d8d6c7e521b7bab1",
@@ -610,6 +620,11 @@
    "pair": "9d4235bdf0e879949799c77471097c82f0ace332d0a3461985dd12ff6a928a52",
    "record": "08c72ba2eca635d79bdef923914896be7601656972d34e5fea32aeb7b2ba4d47",
    "script": "f6a077df65023b8044040cfbed65915bb841dfe6f386e7ce501bd67fe71ffb0e"
+  },
+  "realanalysis.real_continuous_withinreal1_conj": {
+   "pair": "7906b4978213a0a5b84f240b09e0393c6f2ac86b2f30c95641da568d75f5b57c",
+   "record": "a178e909f995f2f08330abb9e96fc20d958b3ad4c01bbfefe366d3ca3b55ec79",
+   "script": "5dfdf6324cd99683d0d240582d03947fc931741e66a35c84c9f094ad71c22808"
   },
   "realanalysis.real_continuous_withinreal_subset_conj": {
    "pair": "065faf6dc167a59b9f152d1fabd00b900755c157d4a1dd2a8de133a5ce70e5c9",
@@ -1239,5 +1254,5 @@
  },
  "map": "3aa08fc6b5e7566f4499e54b04927615e23f815e95bee9499d4becaa197bd4d2",
  "prelude": "667b67f577505df6a54df084d7198330415818c4b152898e4981042c65a19fff",
- "root": "fbed0215a316d9f8e0f9fab890cb3d91f0647ef34df22ee9d1a8467f8ef2f591"
+ "root": "5ecff7466396b08515fc17defc57378061a6f10a000eda09bfed515981e2f72c"
 }

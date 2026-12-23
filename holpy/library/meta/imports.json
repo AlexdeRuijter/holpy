@@ -564,5 +564,17 @@
   "real.real_lt_01": {
     "source": "hol_light",
     "name": "REAL_LT_01"
+  },
+  "metric.eventually_and": {
+    "source": "hol_light",
+    "name": "EVENTUALLY_AND"
+  },
+  "realanalysis.eventually_atreal_conj": {
+    "source": "hol_light",
+    "name": "EVENTUALLY_ATREAL"
+  },
+  "realanalysis.real_continuous_withinreal1_conj": {
+    "source": "hol_light",
+    "name": "real_continuous_withinreal"
   }
 }

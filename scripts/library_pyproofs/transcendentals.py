@@ -1,9 +1,10 @@
-# ruff: noqa: F821
-"""Proofs of the ``transcendentals`` helpers that connect ``infsum`` to ``real_sums``."""
+# ruff: noqa: F821, F841, F842  (F841, F842: a step that only states a fact is a local name in pyproof)
+"""Proofs of ``transcendentals`` theorems: the helpers that connect ``infsum`` to ``real_sums``,
+and facts about exp, sin, cos, pi, log and the inverse trigonometric functions."""
 
 from __future__ import annotations
 
-from holpy.pyproof import L, by, given, show, theorem
+from holpy.pyproof import L, by, choose, given, show, theorem
 
 
 @theorem(theory="transcendentals")
@@ -23,3 +24,4249 @@ def infsum_unique(f: Fn[nat, real], l: real, s: Set[nat]):
             assert x == l, by(L.real_series_unique, hx, h)
     hu: all(implies(all(implies(0 < e, eventually(lambda n: abs(sum(s & nat_interval(0, n), f) - x) < e, sequentially)) for e in real), x == l) for x in real) = by(auto)
     assert infsum(s, f) == l, by(L.infsum_def, L.the_equality, hl, hu)
+
+
+@theorem(theory="transcendentals")
+def real_differentiable_on_exp(s: Set[real]):
+    show(real_differentiable_on(exp, s))
+    for x in real:
+        if x in s:
+            assert has_real_derivative(exp, exp(x), atreal(x)), by(L.has_real_derivative_exp)
+            assert any(has_real_derivative(exp, f1, atreal(x)) for f1 in real), by(witness=exp(x))
+            assert real_differentiable(exp, atreal(x)), by(L.real_differentiable_def)
+            assert real_differentiable(exp, within(atreal(x), s)), by(L.real_differentiable_atreal_within)
+            assert any(has_real_derivative(exp, f1, within(atreal(x), s)) for f1 in real), by(L.real_differentiable_def)
+    assert all(implies(x in s, any(has_real_derivative(exp, f1, within(atreal(x), s)) for f1 in real)) for x in real), by(auto)
+    assert real_differentiable_on(exp, s), by(L.real_differentiable_on_def)
+
+
+@theorem(theory="transcendentals")
+def real_differentiable_on_sin(s: Set[real]):
+    show(real_differentiable_on(sin, s))
+    for x in real:
+        if x in s:
+            assert has_real_derivative(sin, cos(x), atreal(x)), by(L.has_real_derivative_sin)
+            assert any(has_real_derivative(sin, f1, atreal(x)) for f1 in real), by(witness=cos(x))
+            assert real_differentiable(sin, atreal(x)), by(L.real_differentiable_def)
+            assert real_differentiable(sin, within(atreal(x), s)), by(L.real_differentiable_atreal_within)
+            assert any(has_real_derivative(sin, f1, within(atreal(x), s)) for f1 in real), by(L.real_differentiable_def)
+    assert all(implies(x in s, any(has_real_derivative(sin, f1, within(atreal(x), s)) for f1 in real)) for x in real), by(auto)
+    assert real_differentiable_on(sin, s), by(L.real_differentiable_on_def)
+
+
+@theorem(theory="transcendentals")
+def real_differentiable_on_cos(s: Set[real]):
+    show(real_differentiable_on(cos, s))
+    for x in real:
+        if x in s:
+            assert has_real_derivative(cos, -(sin(x)), atreal(x)), by(L.has_real_derivative_cos)
+            assert any(has_real_derivative(cos, f1, atreal(x)) for f1 in real), by(witness=-(sin(x)))
+            assert real_differentiable(cos, atreal(x)), by(L.real_differentiable_def)
+            assert real_differentiable(cos, within(atreal(x), s)), by(L.real_differentiable_atreal_within)
+            assert any(has_real_derivative(cos, f1, within(atreal(x), s)) for f1 in real), by(L.real_differentiable_def)
+    assert all(implies(x in s, any(has_real_derivative(cos, f1, within(atreal(x), s)) for f1 in real)) for x in real), by(auto)
+    assert real_differentiable_on(cos, s), by(L.real_differentiable_on_def)
+
+
+@theorem(theory="transcendentals")
+def real_derivative_sin_compose(f: Fn[real, real], x: real):
+    given(hf=real_differentiable(f, atreal(x)))
+    show(real_derivative(lambda x1: sin(f(x1)), x) == cos(f(x)) * real_derivative(f, x))
+    assert any(has_real_derivative(f, f1, atreal(x)) for f1 in real), by(L.real_differentiable_def, hf, name="hf1")
+    f1 = choose(hf1)
+    assert has_real_derivative(sin, cos(f(x)), atreal(f(x))), by(L.has_real_derivative_sin)
+    assert has_real_derivative(lambda x1: sin(f(x1)), cos(f(x)) * f1, atreal(x)), by(L.real_diff_chain_atreal)
+    assert real_derivative(lambda x1: sin(f(x1)), x) == cos(f(x)) * f1, by(L.has_real_derivative_derivative)
+    assert real_derivative(f, x) == f1, by(L.has_real_derivative_derivative)
+    assert real_derivative(lambda x1: sin(f(x1)), x) == cos(f(x)) * real_derivative(f, x), by(auto)
+
+
+@theorem(theory="transcendentals")
+def real_derivative_cos_compose(f: Fn[real, real], x: real):
+    given(hf=real_differentiable(f, atreal(x)))
+    show(real_derivative(lambda x1: cos(f(x1)), x) == -(sin(f(x))) * real_derivative(f, x))
+    assert any(has_real_derivative(f, f1, atreal(x)) for f1 in real), by(L.real_differentiable_def, hf, name="hf1")
+    f1 = choose(hf1)
+    assert has_real_derivative(cos, -(sin(f(x))), atreal(f(x))), by(L.has_real_derivative_cos)
+    assert has_real_derivative(lambda x1: cos(f(x1)), -(sin(f(x))) * f1, atreal(x)), by(L.real_diff_chain_atreal)
+    assert real_derivative(lambda x1: cos(f(x1)), x) == -(sin(f(x))) * f1, by(L.has_real_derivative_derivative)
+    assert real_derivative(f, x) == f1, by(L.has_real_derivative_derivative)
+    assert real_derivative(lambda x1: cos(f(x1)), x) == -(sin(f(x))) * real_derivative(f, x), by(auto)
+
+
+@theorem(theory="transcendentals")
+def real_exp_nz(x: real):
+    show(~(exp(x) == 0))
+    assert exp(x + -x) == exp(x) * exp(-x), by(L.real_exp_add)
+    assert exp(x + -x) == exp(0), by(L.real_add_rinv)
+    assert exp(0) == 1, by(L.real_exp_0)
+    assert exp(x) * exp(-x) == 1, by(auto)
+    assert real(0) < real(1), by(L.real_lt_01)
+    assert ~(real(0) == real(1)), by(L.real_lt_neq)
+    if exp(x) == 0:
+        assert real(0) * exp(-x) == real(1), by(auto)
+        assert real(0) * exp(-x) == real(0), by(L.real_mul_lzero)
+        assert real(0) == real(1), by(auto)
+        assert False, by(L.negE)
+    assert ~(exp(x) == 0), by(L.negI)
+
+
+@theorem(theory="transcendentals")
+def log_le_zero(x: real):
+    given(hx=0 < x)
+    show((log(x) <= 0) == (x <= 1))
+    assert 0 < 1, by(linarith)
+    assert log(1) == 0, by(L.log_1)
+    if x <= 1:
+        assert log(x) <= log(1), by(L.log_mono_le_imp, hx)
+        assert log(x) <= 0, by(auto)
+    if log(x) <= 0:
+        assert log(x) <= log(1), by(auto)
+        assert x <= 1, by(L.log_mono_le_rev, hx)
+    assert (log(x) <= 0) == (x <= 1), by(L.iffI)
+
+
+@theorem(theory="transcendentals")
+def log_lt_zero(x: real):
+    given(hx=0 < x)
+    show((log(x) < 0) == (x < 1))
+    assert 0 < 1, by(linarith)
+    assert log(1) == 0, by(L.log_1)
+    if x < 1:
+        assert log(x) < log(1), by(L.log_mono_lt_imp, hx)
+        assert log(x) < 0, by(auto)
+    if log(x) < 0:
+        assert log(x) < log(1), by(auto)
+        assert x < 1, by(L.log_mono_lt_rev, hx)
+    assert (log(x) < 0) == (x < 1), by(L.iffI)
+
+
+@theorem(theory="transcendentals")
+def reallim_log_over_n():
+    show(tendsto_real(lambda n: log(of_nat(n)) / of_nat(n), 0, sequentially))
+    for e in real:
+        if 0 < e:
+            assert 0 < e * e, by(L.real_lt_mul)
+            assert 0 <= 4 / (e * e), by(L.real_ge_divide)
+            assert any(4 / (e * e) + 1 < real(N) for N in nat), by(L.real_arch_lt, name="hN")
+            N0 = choose(hN)
+            for n in nat:
+                if N0 <= n:
+                    assert real(N0) <= real(n), by(L.real_of_nat_le)
+                    assert 4 / (e * e) + 1 < real(n), by(linarith)
+                    assert 1 <= real(n), by(linarith)
+                    assert 0 < real(n), by(linarith)
+                    assert 4 / (e * e) < real(n), by(linarith)
+                    assert 4 < real(n) * (e * e), by(L.real_lt_ldiv_eq)
+                    assert 0 <= log(real(n)), by(L.log_pos)
+                    assert exp(log(real(n))) == real(n), by(L.exp_log)
+                    assert 2 * (log(real(n)) / 2) == log(real(n)), by(ring)
+                    hz: any(2 * z == log(real(n)) for z in real) = by(witness=log(real(n)) / 2)
+                    z = choose(hz)
+                    assert 0 <= z, by(linarith)
+                    assert 0 < exp(z + z), by(L.real_exp_pos_lt)
+                    assert log(exp(z + z)) == z + z, by(L.log_exp)
+                    assert log(exp(z + z)) == log(real(n)), by(linarith, name="hlogeq")
+                    assert (log(exp(z + z)) == log(real(n))) == (exp(z + z) == real(n)), by(L.log_inj, name="hlogiff")
+                    assert exp(z + z) == real(n), by(L.eq_implies1, hlogiff, hlogeq)
+                    assert exp(z + z) == exp(z) * exp(z), by(L.real_exp_add)
+                    assert 1 + z <= exp(z), by(L.real_exp_le_x)
+                    assert (1 + z) * (1 + z) <= exp(z) * exp(z), by(L.real_le_mul2)
+                    assert (1 + z) * (1 + z) == 1 + 2 * z + z * z, by(ring)
+                    assert z * z <= real(n), by(linarith)
+                    if e * real(n) <= log(real(n)):
+                        assert 0 <= e * real(n), by(L.real_le_mul)
+                        assert e * real(n) <= 2 * z, by(linarith)
+                        assert 0 <= 2 * z, by(linarith)
+                        assert (e * real(n)) * (e * real(n)) <= (2 * z) * (2 * z), by(L.real_le_mul2)
+                        assert (2 * z) * (2 * z) == 4 * (z * z), by(ring)
+                        assert 0 < real(n) * (real(n) * (e * e) - 4), by(L.real_lt_mul)
+                        assert log(real(n)) < e * real(n), by(linarith)
+                    else:
+                        assert log(real(n)) < e * real(n), by(L.real_not_leq)
+                    assert log(real(n)) / real(n) < e, by(L.real_lt_ldiv_eq)
+                    assert log(real(n)) / real(n) >= 0, by(L.real_ge_divide)
+                    assert abs(log(real(n)) / real(n) - 0) < e, by(auto)
+            assert any(all(abs(log(of_nat(n)) / of_nat(n) - 0) < e for n in nat if N <= n) for N in nat), by(witness=N0)
+    assert tendsto_real(lambda n: log(of_nat(n)) / of_nat(n), 0, sequentially), by(L.reallim_sequentially)
+
+
+@theorem(theory="transcendentals")
+def sin_at_zero():
+    show(sin(0) == 0)
+    zs: real_sums(lambda i: IF(even(i), 0, power(real(-1), nat_divide(i - 1, 2))) * power(real(0), i) / of_nat(fact(i)), sin(0), from_(0)) = L.sin_type_sums
+    s1: IF(even(nat(0)), 0, power(real(-1), nat_divide(nat(0) - 1, 2))) == 0 = L.sin_coeff_0
+    return by(L.exp_type_at_zero, zs, s1)
+
+
+@theorem(theory="transcendentals")
+def cos_at_zero_one():
+    show(cos(0) == 1)
+    zc: real_sums(
+        lambda i: IF(even(i), power(real(-1), nat_divide(i, 2)), 0) * power(real(0), i) / of_nat(fact(i)), cos(0), from_(0)
+    ) = L.cos_type_sums
+    c1: IF(even(nat(0)), power(real(-1), nat_divide(nat(0), 2)), 0) == 1 = L.cos_coeff_0
+    return by(L.exp_type_at_zero, zc, c1)
+
+
+@theorem(theory="transcendentals")
+def sin_cont_on(s: Set[real]):
+    show(real_continuous_on(sin, s))
+    assert real_continuous_on(sin, s) == all(implies(x in s, real_continuous(sin, within(atreal(x), s))) for x in real), by(L.real_continuous_on_eq_continuous_within)
+    for x in real:
+        if x in s:
+            dx: has_real_derivative(sin, cos(x), atreal(x)) = L.has_real_derivative_sin
+            cx: real_continuous(sin, atreal(x)) = L.has_real_derivative_imp_continuous_atreal
+            assert real_continuous(sin, within(atreal(x), s)), by(L.real_continuous_atreal_withinreal)
+    assert all(implies(x in s, real_continuous(sin, within(atreal(x), s))) for x in real), by(auto)
+    assert real_continuous_on(sin, s), by(L.real_continuous_on_eq_continuous_within)
+
+
+@theorem(theory="transcendentals")
+def cos_cont_on(s: Set[real]):
+    show(real_continuous_on(cos, s))
+    assert real_continuous_on(cos, s) == all(implies(x in s, real_continuous(cos, within(atreal(x), s))) for x in real), by(L.real_continuous_on_eq_continuous_within)
+    for x in real:
+        if x in s:
+            dx: has_real_derivative(cos, -(sin(x)), atreal(x)) = L.has_real_derivative_cos
+            cx: real_continuous(cos, atreal(x)) = L.has_real_derivative_imp_continuous_atreal
+            assert real_continuous(cos, within(atreal(x), s)), by(L.real_continuous_atreal_withinreal)
+    assert all(implies(x in s, real_continuous(cos, within(atreal(x), s))) for x in real), by(auto)
+    assert real_continuous_on(cos, s), by(L.real_continuous_on_eq_continuous_within)
+
+
+@theorem(theory="transcendentals")
+def cos_haszero():
+    show(any(0 < x and cos(x) == 0 for x in real))
+    nt: any(0 < x and ~(cos(x) == 1) for x in real) = L.cos_nontrivial
+    x1 = choose(nt)
+    x1pos: 0 < x1 = L.conjD1
+    x1ne: ~(cos(x1) == 1) = L.conjD2
+    x1ub: cos(x1) <= 1 = L.cos_ubound
+    x1lt: cos(x1) < 1 = by(L.real_lt_le, x1ub, x1ne)
+    ng: any(cos(power(2, n) * x1) < 0 for n in nat) = by(L.cos_goesnegative_lemma)
+    n = choose(ng)
+    hn: cos(power(2, n) * x1) < 0
+    wabs: 0 <= abs(power(2, n) * x1) = L.real_abs_pos
+    wcos: cos(abs(power(2, n) * x1)) == cos(power(2, n) * x1) = L.cos_abs
+    wneg: cos(abs(power(2, n) * x1)) < 0 = by(linarith, wcos, hn)
+    wle: cos(abs(power(2, n) * x1)) <= 0 = by(linarith, wneg)
+    cos0: cos(0) == 1 = L.cos_at_zero_one
+    c00: 0 <= cos(0) = by(linarith, cos0)
+    wcont: real_continuous_on(cos, real_closed_interval(0, abs(power(2, n) * x1))) = L.cos_cont_on
+    ivt: any(x in real_closed_interval(0, abs(power(2, n) * x1)) and cos(x) == 0 for x in real) = by(L.real_ivt_decreasing)
+    xz = choose(ivt)
+    xin: xz in real_closed_interval(0, abs(power(2, n) * x1)) = L.conjD1
+    xeq: cos(xz) == 0 = L.conjD2
+    xr: xz in {p for p in real if 0 <= p and p <= abs(power(2, n) * x1)} = by(L.real_closed_interval_def, xin)
+    xc: 0 <= xz and xz <= abs(power(2, n) * x1) = by(L.member_collect, xr)
+    xle: 0 <= xz = L.conjD1
+    if xz == 0:
+        h0z: xz == 0
+        xz0: cos(0) == cos(xz) == 0 = by(h0z, xeq)
+        xpos: 0 < xz = by(linarith, xz0, cos0)
+    else:
+        hnz: ~(xz == 0)
+        hnz2: ~(0 == xz) = by(L.eq_sym_eq, hnz)
+        xpos: 0 < xz = by(L.real_lt_le, xle, hnz2)
+    xfin: 0 < xz and cos(xz) == 0 = by(L.conjI, xpos, xeq)
+    assert any(0 < x and cos(x) == 0 for x in real), by(witness=xz)
+
+
+@theorem(theory="transcendentals")
+def sin_haszero_minimal():
+    show(any(0 < p and sin(p) == 0 and all(implies(0 < x, implies(x < p, ~(sin(x) == 0))) for x in real) for p in real))
+    x0ex: any(0 < x and sin(x) == 0 for x in real) = L.sin_haszero
+    x0 = choose(x0ex)
+    x0pos: 0 < x0 = L.conjD1
+    x0z: sin(x0) == 0 = L.conjD2
+    x0c: 0 < x0 and sin(x0) == 0 = by(L.conjI, x0pos, x0z)
+    x0S: x0 in {x for x in real if 0 < x and sin(x) == 0} = by(L.member_collect, x0c)
+    nsx: any(0 < x1 and all(implies(0 < y, implies(y <= x1, 0 < sin(y))) for y in real) for x1 in real) = L.sin_nearzero
+    x1 = choose(nsx)
+    x1pos: 0 < x1 = L.conjD1
+    near1: all(implies(0 < y, implies(y <= x1, 0 < sin(y))) for y in real) = L.conjD2
+    if {x for x in real if 0 < x and sin(x) == 0} == set():
+        hE: {x for x in real if 0 < x and sin(x) == 0} == set()
+        hsub: {x for x in real if 0 < x and sin(x) == 0} <= set() = by(L.subset_refl, hE)
+        x0E = L.subsetE(hsub, x0S)
+        hf: false = by(L.member_empty_simp, x0E)
+    neS: ~({x for x in real if 0 < x and sin(x) == 0} == set()) = by(L.negI, hf)
+    for x in real:
+        if x in {x for x in real if 0 < x and sin(x) == 0}:
+            xS2: x in {x for x in real if 0 < x and sin(x) == 0}
+            xcs: 0 < x and sin(x) == 0 = by(L.member_collect, xS2)
+            xpp: 0 < x = L.conjD1
+            xnn: 0 <= x = by(linarith, xpp)
+    lbS: all(implies(x in {x for x in real if 0 < x and sin(x) == 0}, 0 <= x) for x in real) = by(auto)
+    lbw: any(all(implies(x in {x for x in real if 0 < x and sin(x) == 0}, b <= x) for x in real) for b in real) = by(witness=0)
+    nelb: ~({x for x in real if 0 < x and sin(x) == 0} == set()) and any(all(implies(x in {x for x in real if 0 < x and sin(x) == 0}, b <= x) for x in real) for b in real) = by(L.conjI, neS, lbw)
+    ex: any(has_inf({x for x in real if 0 < x and sin(x) == 0}, l) for l in real) = by(L.inf_exists, nelb)
+    p = choose(ex)
+    hp: has_inf({x for x in real if 0 < x and sin(x) == 0}, p)
+    if x1 <= p:
+        lowp: x1 <= p
+    else:
+        hnl: ~(x1 <= p)
+        hlt: p < x1 = by(L.real_not_leq, hnl)
+        apz: any(z in {x for x in real if 0 < x and sin(x) == 0} and z < x1 for z in real) = by(L.has_inf_approach, hp, hlt)
+        z = choose(apz)
+        zin: z in {x for x in real if 0 < x and sin(x) == 0} = L.conjD1
+        zlt: z < x1 = L.conjD2
+        zc3: 0 < z and sin(z) == 0 = by(L.member_collect, zin)
+        zp: 0 < z = L.conjD1
+        zz: sin(z) == 0 = L.conjD2
+        zle: z <= x1 = by(linarith, zlt)
+        zpos: 0 < sin(z) = by(near1)
+        lowp: x1 <= p = by(linarith, zpos, zz)
+    pos: 0 < p = by(linarith, x1pos, lowp)
+    dsp: has_real_derivative(sin, cos(p), atreal(p)) = L.has_real_derivative_sin
+    cpc: real_continuous(sin, atreal(p)) = L.has_real_derivative_imp_continuous_atreal
+    cep: all(implies(0 < e, any(0 < d and all(implies(abs(x2 - p) < d, abs(sin(x2) - sin(p)) < e) for x2 in real) for d in real)) for e in real) = by(L.real_continuous_atreal1, cpc)
+    if abs(sin(p)) == 0:
+        hab: abs(sin(p)) == 0
+        hsp: sin(p) == 0 = by(L.real_abs_zero, hab)
+    else:
+        hnab: ~(abs(sin(p)) == 0)
+        apos0: 0 <= abs(sin(p)) = L.real_abs_pos
+        hnab2: ~(0 == abs(sin(p))) = by(L.eq_sym_eq, hnab)
+        apc: 0 <= abs(sin(p)) and ~(0 == abs(sin(p))) = by(L.conjI, apos0, hnab2)
+        apos: 0 < abs(sin(p)) = by(L.real_lt_le, apc)
+        dd: any(0 < d and all(implies(abs(x2 - p) < d, abs(sin(x2) - sin(p)) < abs(sin(p))) for x2 in real) for d in real) = by(cep, apos)
+        d2 = choose(dd)
+        d2pos: 0 < d2 = L.conjD1
+        d2all: all(implies(abs(x2 - p) < d2, abs(sin(x2) - sin(p)) < abs(sin(p))) for x2 in real) = L.conjD2
+        plt: p < p + d2 = by(linarith, d2pos)
+        apz2: any(z2 in {x for x in real if 0 < x and sin(x) == 0} and z2 < p + d2 for z2 in real) = by(L.has_inf_approach, hp, plt)
+        z2 = choose(apz2)
+        z2in: z2 in {x for x in real if 0 < x and sin(x) == 0} = L.conjD1
+        z2lt: z2 < p + d2 = L.conjD2
+        z2c3: 0 < z2 and sin(z2) == 0 = by(L.member_collect, z2in)
+        z2sin: sin(z2) == 0 = L.conjD2
+        z2ge: p <= z2 = by(L.has_inf_lbound, hp, z2in)
+        zab_lo: -d2 < z2 - p = by(linarith, z2ge, d2pos)
+        zab_hi: z2 - p < d2 = by(linarith, z2lt)
+        zab: -d2 < z2 - p and z2 - p < d2 = by(L.conjI, zab_lo, zab_hi)
+        zabs: abs(z2 - p) < d2 = by(L.real_abs_lt, zab)
+        zall: abs(sin(z2) - sin(p)) < abs(sin(p)) = by(d2all)
+        zs2: abs(sin(z2) - sin(p)) == abs(0 - sin(p)) == abs(sin(p)) = by(z2sin, (L.real_zero_minus, L.real_abs_neg))
+        hsp: sin(p) == 0 = by(linarith, zall, zs2)
+    for x in real:
+        if 0 < x:
+            xpx: 0 < x
+            if x < p:
+                xlt: x < p
+                if sin(x) == 0:
+                    xsx: sin(x) == 0
+                    xcc: 0 < x and sin(x) == 0 = by(L.conjI, xpx, xsx)
+                    xS: x in {x for x in real if 0 < x and sin(x) == 0} = by(L.member_collect, xcc)
+                    xge: p <= x = by(L.has_inf_lbound, hp, xS)
+                    xlt2: x < x = by(linarith, xge, xlt)
+                    xcj: x <= x and ~(x == x) = by(L.real_lt_le, xlt2)
+                    xne: ~(x == x) = L.conjD2
+                    rx: x == x = L.eq_refl
+                    hfalse: false = by(L.negE, xne, rx)
+                nzx: ~(sin(x) == 0) = by(L.negI, hfalse)
+    hall: all(implies(0 < x, implies(x < p, ~(sin(x) == 0))) for x in real) = by(auto)
+    sz: sin(p) == 0 and all(implies(0 < x, implies(x < p, ~(sin(x) == 0))) for x in real) = by(L.conjI, hsp, hall)
+    pfin: 0 < p and (sin(p) == 0 and all(implies(0 < x, implies(x < p, ~(sin(x) == 0))) for x in real)) = by(L.conjI, pos, sz)
+    assert any(0 < p and (sin(p) == 0 and all(implies(0 < x, implies(x < p, ~(sin(x) == 0))) for x in real)) for p in real), by(witness=p)
+
+
+@theorem(theory="transcendentals")
+def sin_pos_pi(x: real):
+    given(h1=0 < x, h2=x < pi)
+    show(0 < sin(x))
+    pw: 0 < pi and (sin(pi) == 0 and all(implies(0 < z, implies(z < pi, ~(sin(z) == 0))) for z in real)) = L.pi_works
+    pipos: 0 < pi = L.conjD1
+    pw2: sin(pi) == 0 and all(implies(0 < z, implies(z < pi, ~(sin(z) == 0))) for z in real) = L.conjD2
+    mpi: all(implies(0 < z, implies(z < pi, ~(sin(z) == 0))) for z in real) = L.conjD2
+    ns: any(0 < x1 and all(implies(0 < y, implies(y <= x1, 0 < sin(y))) for y in real) for x1 in real) = L.sin_nearzero
+    x1 = choose(ns)
+    x1pos: 0 < x1 = L.conjD1
+    near1: all(implies(0 < y, implies(y <= x1, 0 < sin(y))) for y in real) = L.conjD2
+    mpos: 0 < min(x1, x) = by(linarith, x1pos, h1)
+    mle1: min(x1, x) <= x1 = by(linarith)
+    mle2: min(x1, x) <= x = by(linarith)
+    mnear: 0 < sin(min(x1, x)) = by(near1)
+    mnear2: 0 <= sin(min(x1, x)) = by(linarith, mnear)
+    tot: sin(x) <= 0 or 0 <= sin(x) = L.real_le_total
+    if sin(x) <= 0:
+        sx: sin(x) <= 0
+        sinc: real_continuous_on(sin, real_closed_interval(min(x1, x), x)) = L.sin_cont_on
+        ivt: any(c in real_closed_interval(min(x1, x), x) and sin(c) == 0 for c in real) = by(L.real_ivt_decreasing)
+        cc = choose(ivt)
+        cin: cc in real_closed_interval(min(x1, x), x) = L.conjD1
+        csin: sin(cc) == 0 = L.conjD2
+        cr: cc in {p for p in real if min(x1, x) <= p and p <= x} = by(L.real_closed_interval_def, cin)
+        ccb: min(x1, x) <= cc and cc <= x = by(L.member_collect, cr)
+        ccl: min(x1, x) <= cc = L.conjD1
+        ccu: cc <= x = L.conjD2
+        cpos: 0 < cc = by(linarith, ccl, mpos)
+        ccpi: cc < pi = by(linarith, ccu, h2)
+        nzc: ~(sin(cc) == 0) = by(mpi)
+        hbad: false = by(L.negE, nzc, csin)
+        return by(L.falseE, hbad)
+    elif 0 <= sin(x):
+        hz: 0 <= sin(x)
+        nzx: ~(sin(x) == 0) = by(mpi)
+        hnz2: ~(0 == sin(x)) = by(L.eq_sym_eq, nzx)
+        hc2: 0 <= sin(x) and ~(0 == sin(x)) = by(L.conjI, hz, hnz2)
+        return by(L.real_lt_le, hc2)
+
+
+@theorem(theory="transcendentals")
+def cos_pos_pi2(x: real):
+    given(h1=0 < x, h2=x < pi / 2)
+    show(0 < cos(x))
+    pipos: 0 < pi = L.pi_pos
+    sc: cos(pi / 2 - (pi / 2 - x)) == sin(pi / 2 - x) = L.sin_cos
+    e1: pi / 2 - (pi / 2 - x) == x = by(ring)
+    cx: cos(x) == cos(pi / 2 - (pi / 2 - x)) == sin(pi / 2 - x) = by(e1, sc)
+    hA: 0 < pi / 2 - x = by(linarith, h2, pipos)
+    hB: pi / 2 - x < pi = by(linarith, h1, pipos)
+    sp: 0 < sin(pi / 2 - x) = L.sin_pos_pi
+    assert 0 < cos(x), by(linarith, cx, sp)
+
+
+@theorem(theory="transcendentals")
+def sin_total_pos(y: real):
+    given(h1=0 <= y, h2=y <= 1)
+    show(any(0 <= x and (x <= pi / 2 and sin(x) == y) for x in real))
+    pipos: 0 < pi = L.pi_pos
+    hpi2: 0 <= pi / 2 = by(linarith, pipos)
+    s0: sin(0) == 0 = L.sin_at_zero
+    sp2: sin(pi / 2) == 1 = L.real_sin_pi2
+    sc: real_continuous_on(sin, real_closed_interval(0, pi / 2)) = L.sin_cont_on
+    sa: sin(0) <= y = by(linarith, s0, h1)
+    sb: y <= sin(pi / 2) = by(linarith, sp2, h2)
+    ivt: any(x in real_closed_interval(0, pi / 2) and sin(x) == y for x in real) = by(L.real_ivt_increasing)
+    xv = choose(ivt)
+    xf: xv in real_closed_interval(0, pi / 2) and sin(xv) == y
+    xin: xv in real_closed_interval(0, pi / 2) = L.conjD1
+    xsin: sin(xv) == y = L.conjD2
+    xr: xv in {p for p in real if 0 <= p and p <= pi / 2} = by(L.real_closed_interval_def, xin)
+    xc: 0 <= xv and xv <= pi / 2 = by(L.member_collect, xr)
+    xcu: xv <= pi / 2 = L.conjD2 
+    xcl: 0 <= xv = L.conjD1
+    xfin2: xv <= pi / 2 and sin(xv) == y = by(L.conjI, xcu, xsin)
+    xfin: 0 <= xv and (xv <= pi / 2 and sin(xv) == y) = by(L.conjI, xcl, xfin2)
+    assert any(0 <= x and (x <= pi / 2 and sin(x) == y) for x in real), by(witness=xv)
+
+
+@theorem(theory="transcendentals")
+def cos_asn(x: real):
+    given(h1=-1 <= x, h2=x <= 1)
+    show(cos(asn(x)) == sqrt(1 - power(x, 2)))
+    assert -(pi / 2) <= asn(x) and asn(x) <= pi / 2, by(L.asn_bounds, h1, h2)
+    assert -(pi / 2) <= asn(x), by(auto, name="lo")
+    assert asn(x) <= pi / 2, by(auto, name="hi")
+    assert 0 <= cos(asn(x)), by(L.cos_pos_pi_le, lo, hi)
+    assert sin(asn(x)) == x, by(L.sin_asn, h1, h2)
+    assert power(cos(asn(x)), 2) == 1 - power(sin(asn(x)), 2), by(L.sin_circle3)
+    assert power(sin(asn(x)), 2) == power(x, 2), by(auto, name="hsq")
+    assert power(cos(asn(x)), 2) == 1 - power(x, 2), by(auto)
+    assert sqrt(1 - power(x, 2)) == cos(asn(x)), by(L.sqrt_unique)
+
+
+@theorem(theory="transcendentals")
+def cos_acs(y: real):
+    given(h1=-1 <= y, h2=y <= 1)
+    show(cos(acs(y)) == y)
+    assert -(pi / 2) <= asn(y) and asn(y) <= pi / 2, by(L.asn_bounds, h1, h2)
+    assert -(pi / 2) <= asn(y), by(auto, name="lo")
+    assert asn(y) <= pi / 2, by(auto, name="hi")
+    assert sin(asn(y)) == y, by(L.sin_asn, h1, h2)
+    assert cos(pi / 2 - asn(y)) == sin(asn(y)), by(L.sin_cos)
+    assert cos(pi / 2 - asn(y)) == y, by(auto)
+    assert 0 <= pi / 2 - asn(y), by(auto, name="w0")
+    assert pi / 2 - asn(y) <= pi, by(auto, name="w1")
+    for x in real:
+        if 0 <= x and x <= pi and cos(x) == y:
+            assert 0 <= x, by(auto)
+            assert x <= pi, by(auto)
+            assert cos(x) == cos(pi / 2 - asn(y)), by(auto)
+            assert x == pi / 2 - asn(y), by(L.cos_inj_pi, w0, w1)
+    assert acs(y) == pi / 2 - asn(y), by(L.acs_def, L.the_equality)
+    assert cos(acs(y)) == y, by(auto)
+
+
+@theorem(theory="transcendentals")
+def acs_bounds(y: real):
+    given(h1=-1 <= y, h2=y <= 1)
+    show(0 <= acs(y) and acs(y) <= pi)
+    assert -(pi / 2) <= asn(y) and asn(y) <= pi / 2, by(L.asn_bounds, h1, h2)
+    assert -(pi / 2) <= asn(y), by(auto, name="lo")
+    assert asn(y) <= pi / 2, by(auto, name="hi")
+    assert sin(asn(y)) == y, by(L.sin_asn, h1, h2)
+    assert cos(pi / 2 - asn(y)) == sin(asn(y)), by(L.sin_cos)
+    assert cos(pi / 2 - asn(y)) == y, by(auto)
+    assert 0 <= pi / 2 - asn(y), by(auto, name="w0")
+    assert pi / 2 - asn(y) <= pi, by(auto, name="w1")
+    for x in real:
+        if 0 <= x and x <= pi and cos(x) == y:
+            assert 0 <= x, by(auto)
+            assert x <= pi, by(auto)
+            assert cos(x) == cos(pi / 2 - asn(y)), by(auto)
+            assert x == pi / 2 - asn(y), by(L.cos_inj_pi, w0, w1)
+    assert acs(y) == pi / 2 - asn(y), by(L.acs_def, L.the_equality)
+    assert 0 <= acs(y) and acs(y) <= pi, by(auto)
+
+
+@theorem(theory="transcendentals")
+def acs_mono_lt_eq(x: real, y: real):
+    given(hx1=abs(x) <= 1, hy1=abs(y) <= 1)
+    show((acs(x) < acs(y)) == (y < x))
+    assert -1 <= x, by(auto)
+    assert x <= 1, by(auto)
+    assert -1 <= y, by(auto)
+    assert y <= 1, by(auto)
+    assert 0 <= acs(x) and acs(x) <= pi, by(L.acs_bounds)
+    assert 0 <= acs(x), by(auto)
+    assert acs(x) <= pi, by(auto)
+    assert 0 <= acs(y) and acs(y) <= pi, by(L.acs_bounds)
+    assert 0 <= acs(y), by(auto)
+    assert acs(y) <= pi, by(auto)
+    assert cos(acs(x)) == x, by(L.cos_acs)
+    assert cos(acs(y)) == y, by(L.cos_acs)
+    assert (cos(acs(y)) < cos(acs(x))) == (acs(x) < acs(y)), by(L.cos_mono_lt_eq)
+    assert (acs(x) < acs(y)) == (y < x), by(auto)
+
+
+@theorem(theory="transcendentals")
+def acs_mono_le_eq(x: real, y: real):
+    given(hx1=abs(x) <= 1, hy1=abs(y) <= 1)
+    show((acs(x) <= acs(y)) == (y <= x))
+    assert -1 <= x, by(auto)
+    assert x <= 1, by(auto)
+    assert -1 <= y, by(auto)
+    assert y <= 1, by(auto)
+    assert 0 <= acs(x) and acs(x) <= pi, by(L.acs_bounds)
+    assert 0 <= acs(x), by(auto)
+    assert acs(x) <= pi, by(auto)
+    assert 0 <= acs(y) and acs(y) <= pi, by(L.acs_bounds)
+    assert 0 <= acs(y), by(auto)
+    assert acs(y) <= pi, by(auto)
+    assert cos(acs(x)) == x, by(L.cos_acs)
+    assert cos(acs(y)) == y, by(L.cos_acs)
+    assert (cos(acs(y)) <= cos(acs(x))) == (acs(x) <= acs(y)), by(L.cos_mono_le_eq)
+    assert (acs(x) <= acs(y)) == (y <= x), by(auto)
+
+
+@theorem(theory="transcendentals")
+def sin_atn(x: real):
+    show(sin(atn(x)) == x / sqrt(1 + power(x, 2)))
+    assert abs(atn(x)) < pi / 2, by(L.atn_bound)
+    assert sin(atn(x)) == tan(atn(x)) / sqrt(1 + power(tan(atn(x)), 2)), by(L.sin_tan, name="sin_tan_fact")
+    assert tan(atn(x)) == x, by(L.atn_tan, name="tan_atn_eq")
+    assert sin(atn(x)) == tan(atn(x)) / sqrt(1 + power(tan(atn(x)), 2)) == x / sqrt(1 + power(x, 2)), by(sin_tan_fact, tan_atn_eq)
+
+
+@theorem(theory="transcendentals")
+def has_real_derivative_tan(x: real):
+    given(hc=~(cos(x) == 0))
+    show(has_real_derivative(tan, power(sec(x), 2), atreal(x)))
+    for x1 in real:
+        assert sin(x1) / cos(x1) == tan(x1), by(L.tan_def)
+    assert 0 < abs(x) + 1, by(auto)
+    assert all(implies(abs(x1 - x) < abs(x) + 1, sin(x1) / cos(x1) == tan(x1)) for x1 in real), by(auto)
+    assert has_real_derivative(sin, cos(x), atreal(x)), by(L.has_real_derivative_sin)
+    assert has_real_derivative(cos, -(sin(x)), atreal(x)), by(L.has_real_derivative_cos)
+    hD: has_real_derivative(lambda x2: sin(x2) / cos(x2), (cos(x) * cos(x) - sin(x) * -(sin(x))) / power(cos(x), 2), atreal(x)) = by(L.has_real_derivative_div_atreal, hc)
+    assert power(sin(x), 2) + power(cos(x), 2) == 1, by(L.sin_circle)
+    hnum: cos(x) * cos(x) - sin(x) * -(sin(x)) == 1 = by(auto)
+    hD2: has_real_derivative(lambda x2: sin(x2) / cos(x2), 1 / power(cos(x), 2), atreal(x)) = by(hnum, hD)
+    hs1: sec(x) * cos(x) == 1 / cos(x) * cos(x) = by(L.sec_def)
+    hs2: 1 / cos(x) * cos(x) == 1 = by(L.real_div_rmul, hc)
+    hsc: sec(x) * cos(x) == 1 / cos(x) * cos(x) == 1 = by(hs1, hs2)
+    prod: power(sec(x), 2) * power(cos(x), 2) == 1 = by(auto, hsc)
+    hpos: 0 < power(cos(x), 2) = by(auto, hc)
+    hsq: power(sec(x), 2) == 1 / power(cos(x), 2) = by(L.real_eq_rdiv_eq, hpos, prod)
+    hD3: has_real_derivative(lambda x2: sin(x2) / cos(x2), power(sec(x), 2), atreal(x)) = by(hsq, hD2)
+    assert has_real_derivative(tan, power(sec(x), 2), atreal(x)), by(L.has_real_derivative_transform_atreal, hD3)
+
+
+# exp, sin and cos from their series
+
+
+@theorem(theory="transcendentals")
+def real_of_nat_Suc(n: nat):
+    show(real(Suc(n)) == real(n) + 1)
+    a: Suc(n) == n + 1 = auto
+    b: real(n) + real(nat(1)) == real(n + 1) = L.real_of_nat_add
+    c: 1 == real(nat(1)) = L.real_one_def
+    assert real(Suc(n)) == real(n + 1) == real(n) + 1, by(a, auto)
+
+
+@theorem(theory="transcendentals")
+def real_of_nat_fact_pos(n: nat):
+    show(0 < real(fact(n)))
+    a: 0 < fact(n) = L.fact_lt
+    b: real(nat(0)) < real(fact(n)) = L.real_of_nat_lt
+    c: 0 == real(nat(0)) = L.real_zero_def
+    assert 0 < real(fact(n)), by(linarith, b, c)
+
+
+@theorem(theory="transcendentals")
+def real_of_nat_fact_Suc(n: nat):
+    show(real(fact(Suc(n))) == real(Suc(n)) * real(fact(n)))
+    a: fact(Suc(n)) == Suc(n) * fact(n) = L.fact_def_2
+    assert real(fact(Suc(n))) == real(Suc(n) * fact(n)) == real(Suc(n)) * real(fact(n)), by(a, L.real_of_nat_mul)
+
+
+@theorem(theory="transcendentals")
+def abs_ratio_half(a: real, b: real, t: real):
+    given(hb=0 < b, h=2 * abs(a) <= b)
+    show(abs(a / b * t) <= 1 / 2 * abs(t))
+    e1: abs(a) <= b / 2 = by(linarith, h)
+    e2: abs(a) <= 1 / 2 * b = auto
+    e3: abs(a) / b <= 1 / 2 = L.real_le_ldiv_eq
+    t0: 0 <= abs(t) = L.real_abs_pos
+    t1: abs(t) * (abs(a) / b) <= abs(t) * (1 / 2) = L.real_le_lmul
+    ab: abs(b) == b = auto
+    t2: abs(a / b * t) == abs(a / b) * abs(t) == abs(a) / abs(b) * abs(t) == abs(a) / b * abs(t) == abs(t) * (abs(a) / b) = by(L.real_abs_mul, L.real_abs_div, ab, ring)
+    t3: abs(t) * (1 / 2) == 1 / 2 * abs(t) = ring
+    assert abs(a / b * t) <= 1 / 2 * abs(t), by(linarith, t1, t2, t3)
+
+
+@theorem(theory="transcendentals")
+def exp_sums(x: real):
+    show(real_sums(lambda n: x ^ n / of_nat(fact(n)), exp(x), from_(0)))
+    hN: any(2 * abs(x) <= real(N) for N in nat) = L.real_arch_simple
+    N = choose(hN)
+    h2N: 2 * abs(x) <= real(N)
+    ax: 0 <= abs(x) = L.real_abs_pos
+    for i in nat:
+        if i >= N:
+            hi: N <= i = auto
+            r1: real(N) <= real(i) = L.real_of_nat_le
+            r2: real(Suc(i)) == real(i) + 1 = L.real_of_nat_Suc
+            s0: 0 < real(Suc(i)) = by(linarith, ax, h2N, r1, r2)
+            s1: 2 * abs(x) <= real(Suc(i)) = by(linarith, h2N, r1, r2)
+            f2: real(fact(Suc(i))) == real(Suc(i)) * real(fact(i)) = L.real_of_nat_fact_Suc
+            p: power(x, Suc(i)) == x * power(x, i) = auto
+            e1: power(x, Suc(i)) / real(fact(Suc(i))) == x * power(x, i) / (real(Suc(i)) * real(fact(i))) == (x / real(Suc(i))) * (power(x, i) / real(fact(i))) = by((p, f2), L.real_frac_mul)
+            assert abs(power(x, Suc(i)) / real(fact(Suc(i)))) <= 1 / 2 * abs(power(x, i) / real(fact(i))), by(e1, L.abs_ratio_half)
+    hf: 1 / 2 < real(1) = by(linarith)
+    r: any(real_sums(lambda n: x ^ n / of_nat(fact(n)), l, from_(0)) for l in real) = L.real_series_ratio
+    l = choose(r)
+    hl: real_sums(lambda n: x ^ n / of_nat(fact(n)), l, from_(0))
+    e: exp(x) == infsum(from_(0), lambda n: x ^ n / of_nat(fact(n))) == l = by(L.exp_def, L.infsum_unique)
+    assert real_sums(lambda n: x ^ n / of_nat(fact(n)), exp(x), from_(0)), by(e, hl)
+
+
+@theorem(theory="transcendentals")
+def exp_type_term_bound(c: real, r: real, x: real, n: nat):
+    given(hc=abs(c) <= 1, hx=abs(x) <= r)
+    show(abs(c * x ^ n / of_nat(fact(n))) <= r ^ n / of_nat(fact(n)))
+    f: 0 < real(fact(n)) = L.real_of_nat_fact_pos
+    f0: 0 <= real(fact(n)) = by(linarith, f)
+    ax: 0 <= abs(x) = L.real_abs_pos
+    p: abs(power(x, n)) == power(abs(x), n) = L.real_abs_pow
+    p1: power(abs(x), n) <= power(r, n) = L.real_pow_le2
+    p0: 0 <= abs(power(x, n)) = L.real_abs_pos
+    c0: 0 <= abs(c) = L.real_abs_pos
+    pr: abs(power(x, n)) <= abs(power(x, n)) = auto
+    q: abs(c) * abs(power(x, n)) <= 1 * abs(power(x, n)) = by(L.real_le_mul2)
+    q0: abs(c * power(x, n)) == abs(c) * abs(power(x, n)) = L.real_abs_mul
+    q1: abs(c * power(x, n)) <= power(r, n) = by(linarith, q, p, p1, q0)
+    a: abs(real(fact(n))) == real(fact(n)) = by(L.real_abs_pos_eq, f0)
+    d: abs(c * power(x, n) / real(fact(n))) == abs(c * power(x, n)) / abs(real(fact(n))) == abs(c * power(x, n)) / real(fact(n)) = by(L.real_abs_div, a)
+    n0: ~(real(fact(n)) == 0) = by(arith, f)
+    y: power(r, n) / real(fact(n)) * real(fact(n)) == power(r, n) = L.real_div_rmul
+    y1: abs(c * power(x, n)) <= power(r, n) / real(fact(n)) * real(fact(n)) = by(linarith, q1, y)
+    z: abs(c * power(x, n)) / real(fact(n)) <= power(r, n) / real(fact(n)) = L.real_le_ldiv_eq
+    return by(d, z)
+
+
+@theorem(theory="transcendentals")
+def exp_type_summable(c: Fn[nat, real], x: real):
+    given(hc=all(abs(c(n)) <= 1 for n in nat))
+    show(any(real_sums(lambda n: c(n) * x ^ n / of_nat(fact(n)), l, from_(0)) for l in real))
+    e: real_sums(lambda n: abs(x) ^ n / of_nat(fact(n)), exp(abs(x)), from_(0)) = L.exp_sums
+    w: any(real_sums(lambda n: abs(x) ^ n / of_nat(fact(n)), l, from_(0)) for l in real) = by(witness=exp(abs(x)))
+    for i in nat:
+        if i >= 0:
+            if i in from_(0):
+                b: abs(c(i) * power(x, i) / real(fact(i))) <= power(abs(x), i) / real(fact(i)) = L.exp_type_term_bound
+    v: any(all(implies(i >= N, implies(i in from_(0), abs(c(i) * x ^ i / of_nat(fact(i))) <= abs(x) ^ i / of_nat(fact(i)))) for i in nat) for N in nat) = by(witness=0)
+    return L.real_series_comparison
+
+
+@theorem(theory="transcendentals")
+def real_frac_mul(a: real, b: real, c: real, d: real):
+    show(a * b / (c * d) == a / c * (b / d))
+    assert a * b / (c * d) == a * b * real_inverse(c * d) == a * b * (real_inverse(c) * real_inverse(d)) == (a * real_inverse(c)) * (b * real_inverse(d)) == a / c * (b * real_inverse(d)) == a / c * (b / d), by(L.real_divide_def, L.real_inv_mul, ring, L.real_divide_def, L.real_divide_def)
+
+
+@theorem(theory="transcendentals")
+def sum_from_0_Suc(f: Fn[nat, real], n: nat):
+    show(sum(nat_interval(0, Suc(n)), f) == sum(nat_interval(0, n), f) + f(Suc(n)))
+    h: 0 <= Suc(n) = auto
+    e: sum(nat_interval(0, Suc(n)), f) == IF(0 <= Suc(n), sum(nat_interval(0, n), f) + f(Suc(n)), sum(nat_interval(0, n), f)) = L.sum_Suc_natseg
+    e1: IF(0 <= Suc(n), sum(nat_interval(0, n), f) + f(Suc(n)), sum(nat_interval(0, n), f)) == sum(nat_interval(0, n), f) + f(Suc(n)) = by(L.if_P, h)
+    assert sum(nat_interval(0, Suc(n)), f) == sum(nat_interval(0, n), f) + f(Suc(n)), by(auto)
+
+
+@theorem(theory="transcendentals")
+def real_mul_div_cancel_left(a: real, b: real, c: real, p: real):
+    given(ha=0 < a, hb=0 < b)
+    show(c * (a * p) / (a * b) == c * p / b)
+    n0: ~(a == 0) = by(arith, ha)
+    n1: ~(b == 0) = by(arith, hb)
+    q: a / a == 1 = L.real_div_refl
+    r: c * (a * p) == a * (c * p) = ring
+    assert c * (a * p) / (a * b) == a * (c * p) / (a * b) == a / a * (c * p / b) == 1 * (c * p / b) == c * p / b, by(r, L.real_divide_mult, q, L.real_mul_lid)
+
+
+@theorem(theory="transcendentals")
+def exp_type_term_derivative(c: real, n: nat, x: real, s: Set[real]):
+    show(has_real_derivative(lambda t: c * power(t, n) / of_nat(fact(n)), c * (of_nat(n) * power(x, n - 1)) / of_nat(fact(n)), within(atreal(x), s)))
+    a: has_real_derivative(lambda t: t, 1, within(atreal(x), s)) = L.has_real_derivative_id
+    b: has_real_derivative(lambda t: power(t, n), of_nat(n) * power(x, n - 1) * 1, within(atreal(x), s)) = by(L.has_real_derivative_pow_within, a)
+    m: real(n) * power(x, n - 1) * 1 == real(n) * power(x, n - 1) = L.real_mul_rid
+    b1: has_real_derivative(lambda t: power(t, n), of_nat(n) * power(x, n - 1), within(atreal(x), s)) = by(m, b)
+    d: has_real_derivative(lambda t: c * power(t, n), c * (of_nat(n) * power(x, n - 1)), within(atreal(x), s)) = by(L.has_real_derivative_lmul_within, b1)
+    return by(L.has_real_derivative_cdiv_within, d)
+
+
+@theorem(theory="transcendentals")
+def exp_type_term_shift(c: real, i: nat, x: real):
+    show(c * (of_nat(Suc(i)) * power(x, Suc(i) - 1)) / of_nat(fact(Suc(i))) == c * power(x, i) / of_nat(fact(i)))
+    a: real(fact(Suc(i))) == real(Suc(i)) * real(fact(i)) = L.real_of_nat_fact_Suc
+    p: Suc(i) - 1 == i = auto
+    s1: real(Suc(i)) == real(i) + 1 = L.real_of_nat_Suc
+    s2: 0 <= real(i) = L.real_pos
+    s0: 0 < real(Suc(i)) = by(linarith, s1, s2)
+    f0: 0 < real(fact(i)) = L.real_of_nat_fact_pos
+    assert c * (real(Suc(i)) * power(x, Suc(i) - 1)) / real(fact(Suc(i))) == c * (real(Suc(i)) * power(x, i)) / (real(Suc(i)) * real(fact(i))) == c * power(x, i) / real(fact(i)), by((p, a), L.real_mul_div_cancel_left)
+
+
+@theorem(theory="transcendentals")
+def zero_term(a: real, b: real, d: real):
+    show(a * (0 * b) / d == 0)
+    r: a * (0 * b) == 0 = ring
+    assert a * (0 * b) / d == 0 / d == 0 * real_inverse(d) == 0, by(r, L.real_divide_def, L.real_mul_lzero)
+
+
+@theorem(theory="transcendentals")
+def exp_type_partial_shift(c: Fn[nat, real], x: real, n: nat):
+    show(sum(nat_interval(0, Suc(n)), lambda i: c(i) * (of_nat(i) * power(x, i - 1)) / of_nat(fact(i))) == sum(nat_interval(0, n), lambda i: c(Suc(i)) * power(x, i) / of_nat(fact(i))))
+    match n:
+        case 0:
+            z: real(nat(0)) == 0 = L.real_zero_def
+            t: c(nat(0)) * (real(nat(0)) * power(x, nat(0) - 1)) / real(fact(nat(0))) == c(nat(0)) * (0 * power(x, nat(0) - 1)) / real(fact(nat(0))) == 0 = by(z, L.zero_term)
+            t1: c(Suc(0)) * (of_nat(Suc(0)) * power(x, Suc(0) - 1)) / of_nat(fact(Suc(0))) == c(Suc(0)) * power(x, nat(0)) / of_nat(fact(nat(0))) = L.exp_type_term_shift
+            u: sum(nat_interval(0, Suc(0)), lambda i: c(i) * (of_nat(i) * power(x, i - 1)) / of_nat(fact(i))) == sum(nat_interval(0, 0), lambda i: c(i) * (of_nat(i) * power(x, i - 1)) / of_nat(fact(i))) + c(Suc(0)) * (of_nat(Suc(0)) * power(x, Suc(0) - 1)) / of_nat(fact(Suc(0))) = L.sum_from_0_Suc
+            u0: sum(nat_interval(0, 0), lambda i: c(i) * (of_nat(i) * power(x, i - 1)) / of_nat(fact(i))) == c(nat(0)) * (real(nat(0)) * power(x, nat(0) - 1)) / real(fact(nat(0))) = L.sum_sing_natseg
+            u1: sum(nat_interval(0, 0), lambda i: c(Suc(i)) * power(x, i) / of_nat(fact(i))) == c(Suc(0)) * power(x, nat(0)) / of_nat(fact(nat(0))) = L.sum_sing_natseg
+            assert sum(nat_interval(0, Suc(0)), lambda i: c(i) * (of_nat(i) * power(x, i - 1)) / of_nat(fact(i))) == sum(nat_interval(0, 0), lambda i: c(Suc(i)) * power(x, i) / of_nat(fact(i))), by(linarith, t, t1, u, u0, u1)
+        case Suc(k):
+            ih = exp_type_partial_shift(c, x, k)
+            t1: c(Suc(Suc(k))) * (of_nat(Suc(Suc(k))) * power(x, Suc(Suc(k)) - 1)) / of_nat(fact(Suc(Suc(k)))) == c(Suc(Suc(k))) * power(x, Suc(k)) / of_nat(fact(Suc(k))) = L.exp_type_term_shift
+            u: sum(nat_interval(0, Suc(Suc(k))), lambda i: c(i) * (of_nat(i) * power(x, i - 1)) / of_nat(fact(i))) == sum(nat_interval(0, Suc(k)), lambda i: c(i) * (of_nat(i) * power(x, i - 1)) / of_nat(fact(i))) + c(Suc(Suc(k))) * (of_nat(Suc(Suc(k))) * power(x, Suc(Suc(k)) - 1)) / of_nat(fact(Suc(Suc(k)))) = L.sum_from_0_Suc
+            u1: sum(nat_interval(0, Suc(k)), lambda i: c(Suc(i)) * power(x, i) / of_nat(fact(i))) == sum(nat_interval(0, k), lambda i: c(Suc(i)) * power(x, i) / of_nat(fact(i))) + c(Suc(Suc(k))) * power(x, Suc(k)) / of_nat(fact(Suc(k))) = L.sum_from_0_Suc
+            assert sum(nat_interval(0, Suc(Suc(k))), lambda i: c(i) * (of_nat(i) * power(x, i - 1)) / of_nat(fact(i))) == sum(nat_interval(0, Suc(k)), lambda i: c(Suc(i)) * power(x, i) / of_nat(fact(i))), by(linarith, ih, t1, u, u1)
+
+
+@theorem(theory="transcendentals")
+def exp_type_tail_bound(c: Fn[nat, real], l: real, n: nat, r: real, x: real):
+    given(hc=all(abs(c(n)) <= 1 for n in nat), hx=abs(x) <= r, hl=real_sums(lambda i: c(i) * power(x, i) / of_nat(fact(i)), l, from_(0)))
+    show(abs(l - sum(nat_interval(0, n), lambda i: c(i) * power(x, i) / of_nat(fact(i)))) <= exp(r) - sum(nat_interval(0, n), lambda i: power(r, i) / of_nat(fact(i))))
+    e: real_sums(lambda i: power(r, i) / of_nat(fact(i)), exp(r), from_(0)) = L.exp_sums
+    p: 0 < Suc(n) = auto
+    s: Suc(n) - 1 == n = auto
+    a0: real_sums(lambda i: c(i) * power(x, i) / of_nat(fact(i)), l - sum(nat_interval(0, Suc(n) - 1), lambda i: c(i) * power(x, i) / of_nat(fact(i))), from_(Suc(n))) = by(L.real_sums_offset, hl, p)
+    a: real_sums(lambda i: c(i) * power(x, i) / of_nat(fact(i)), l - sum(nat_interval(0, n), lambda i: c(i) * power(x, i) / of_nat(fact(i))), from_(Suc(n))) = by(s, a0)
+    b0: real_sums(lambda i: power(r, i) / of_nat(fact(i)), exp(r) - sum(nat_interval(0, Suc(n) - 1), lambda i: power(r, i) / of_nat(fact(i))), from_(Suc(n))) = by(L.real_sums_offset, e, p)
+    b: real_sums(lambda i: power(r, i) / of_nat(fact(i)), exp(r) - sum(nat_interval(0, n), lambda i: power(r, i) / of_nat(fact(i))), from_(Suc(n))) = by(s, b0)
+    for i in nat:
+        if i in from_(Suc(n)):
+            ci: abs(c(i)) <= 1 = by(hc)
+            assert abs(c(i) * power(x, i) / of_nat(fact(i))) <= power(r, i) / of_nat(fact(i)), by(L.exp_type_term_bound, ci, hx)
+    return by(L.real_series_bound, a, b)
+
+
+@theorem(theory="transcendentals")
+def exp_partial_sums(e: real, r: real):
+    given(he=0 < e)
+    show(any(all(implies(N <= n, exp(r) - sum(nat_interval(0, n), lambda i: power(r, i) / of_nat(fact(i))) < e) for n in nat) for N in nat))
+    s: real_sums(lambda i: power(r, i) / of_nat(fact(i)), exp(r), from_(0)) = L.exp_sums
+    t: tendsto_real(lambda n: sum(from_(0) & nat_interval(0, n), lambda i: power(r, i) / of_nat(fact(i))), exp(r), sequentially) = by(L.real_sums_def, s)
+    u: all(implies(0 < e, any(all(implies(N <= n, abs(sum(from_(0) & nat_interval(0, n), lambda i: power(r, i) / of_nat(fact(i))) - exp(r)) < e) for n in nat) for N in nat)) for e in real) = by(L.reallim_sequentially, t)
+    v: any(all(implies(N <= n, abs(sum(from_(0) & nat_interval(0, n), lambda i: power(r, i) / of_nat(fact(i))) - exp(r)) < e) for n in nat) for N in nat) = by(u, he)
+    N = choose(v)
+    w: all(implies(N <= n, abs(sum(from_(0) & nat_interval(0, n), lambda i: power(r, i) / of_nat(fact(i))) - exp(r)) < e) for n in nat)
+    for n in nat:
+        if N <= n:
+            q: from_(0) & nat_interval(0, n) == nat_interval(0, n) = L.from_inter_natseg
+            a: abs(sum(from_(0) & nat_interval(0, n), lambda i: power(r, i) / of_nat(fact(i))) - exp(r)) < e = by(w)
+            a1: abs(sum(nat_interval(0, n), lambda i: power(r, i) / of_nat(fact(i))) - exp(r)) < e = by(q, a)
+            assert exp(r) - sum(nat_interval(0, n), lambda i: power(r, i) / of_nat(fact(i))) < e, by(linarith, a1)
+    assert any(all(implies(N <= n, exp(r) - sum(nat_interval(0, n), lambda i: power(r, i) / of_nat(fact(i))) < e) for n in nat) for N in nat), by(witness=N)
+
+
+@theorem(theory="transcendentals")
+def exp_type_derivative_uniform(G: Fn[real, real], c: Fn[nat, real], e: real, r: real):
+    given(he=0 < e, hc=all(abs(c(n)) <= 1 for n in nat), hG=all(real_sums(lambda i: c(Suc(i)) * power(x, i) / of_nat(fact(i)), G(x), from_(0)) for x in real))
+    show(any(all(all(implies(n >= N and x in real_open_interval(-r, r), abs(sum(from_(0) & nat_interval(0, n), lambda i: c(i) * (of_nat(i) * power(x, i - 1)) / of_nat(fact(i))) - G(x)) <= e) for x in real) for n in nat) for N in nat))
+    v: any(all(implies(N <= n, exp(r) - sum(nat_interval(0, n), lambda i: power(r, i) / of_nat(fact(i))) < e) for n in nat) for N in nat) = by(L.exp_partial_sums, he)
+    N = choose(v)
+    w: all(implies(N <= n, exp(r) - sum(nat_interval(0, n), lambda i: power(r, i) / of_nat(fact(i))) < e) for n in nat)
+    for n in nat:
+        hcs: abs(c(Suc(n))) <= 1 = by(hc)
+    hcS: all(abs(c(Suc(n))) <= 1 for n in nat) = auto
+    for n in nat:
+        for x in real:
+            if n >= Suc(N) and x in real_open_interval(-r, r):
+                h: n >= Suc(N) and x in real_open_interval(-r, r)
+                h1: n >= Suc(N) = by(L.conjD1, h)
+                h2: x in real_open_interval(-r, r) = by(L.conjD2, h)
+                h3: -r < x and x < r = by(L.in_real_open_interval, h2)
+                h4: abs(x) <= r = by(linarith, h3)
+                k1: N <= n - 1 = by(linarith, h1)
+                k2: Suc(n - 1) == n = by(linarith, h1)
+                g: real_sums(lambda i: c(Suc(i)) * power(x, i) / of_nat(fact(i)), G(x), from_(0)) = by(hG)
+                t: abs(G(x) - sum(nat_interval(0, n - 1), lambda i: c(Suc(i)) * power(x, i) / of_nat(fact(i)))) <= exp(r) - sum(nat_interval(0, n - 1), lambda i: power(r, i) / of_nat(fact(i))) = by(L.exp_type_tail_bound, hcS, h4, g)
+                t1: exp(r) - sum(nat_interval(0, n - 1), lambda i: power(r, i) / of_nat(fact(i))) < e = by(w, k1)
+                s: sum(nat_interval(0, Suc(n - 1)), lambda i: c(i) * (of_nat(i) * power(x, i - 1)) / of_nat(fact(i))) == sum(nat_interval(0, n - 1), lambda i: c(Suc(i)) * power(x, i) / of_nat(fact(i))) = L.exp_type_partial_shift
+                q: from_(0) & nat_interval(0, n) == nat_interval(0, n) = L.from_inter_natseg
+                s1: sum(from_(0) & nat_interval(0, n), lambda i: c(i) * (of_nat(i) * power(x, i - 1)) / of_nat(fact(i))) == sum(nat_interval(0, n), lambda i: c(i) * (of_nat(i) * power(x, i - 1)) / of_nat(fact(i))) == sum(nat_interval(0, Suc(n - 1)), lambda i: c(i) * (of_nat(i) * power(x, i - 1)) / of_nat(fact(i))) == sum(nat_interval(0, n - 1), lambda i: c(Suc(i)) * power(x, i) / of_nat(fact(i))) = by(q, k2, s)
+                assert abs(sum(from_(0) & nat_interval(0, n), lambda i: c(i) * (of_nat(i) * power(x, i - 1)) / of_nat(fact(i))) - G(x)) <= e, by(linarith, t, t1, s1)
+    assert any(all(all(implies(n >= N and x in real_open_interval(-r, r), abs(sum(from_(0) & nat_interval(0, n), lambda i: c(i) * (of_nat(i) * power(x, i - 1)) / of_nat(fact(i))) - G(x)) <= e) for x in real) for n in nat) for N in nat), by(witness=Suc(N))
+
+
+@theorem(theory="transcendentals")
+def exp_type_has_real_derivative(F: Fn[real, real], G: Fn[real, real], c: Fn[nat, real], x: real):
+    given(hc=all(abs(c(n)) <= 1 for n in nat), hF=all(real_sums(lambda i: c(i) * power(t, i) / of_nat(fact(i)), F(t), from_(0)) for t in real), hG=all(real_sums(lambda i: c(Suc(i)) * power(t, i) / of_nat(fact(i)), G(t), from_(0)) for t in real))
+    show(has_real_derivative(F, G(x), atreal(x)))
+    a1: -(abs(x) + 1) < x = by(linarith)
+    a2: x < abs(x) + 1 = by(linarith)
+    a3: -(abs(x) + 1) < x and x < abs(x) + 1 = by(L.conjI, a1, a2)
+    xs: x in real_open_interval(-(abs(x) + 1), abs(x) + 1) = by(L.in_real_open_interval, a3)
+    i1: is_realinterval(real_open_interval(-(abs(x) + 1), abs(x) + 1)) = L.is_realinterval_open_interval
+    o1: real_open(real_open_interval(-(abs(x) + 1), abs(x) + 1)) = L.real_open_real_interval
+    for n in nat:
+        for t in real:
+            if t in real_open_interval(-(abs(x) + 1), abs(x) + 1):
+                assert has_real_derivative(lambda t: c(n) * power(t, n) / of_nat(fact(n)), c(n) * (of_nat(n) * power(t, n - 1)) / of_nat(fact(n)), within(atreal(t), real_open_interval(-(abs(x) + 1), abs(x) + 1))), by(L.exp_type_term_derivative)
+    for e in real:
+        if 0 < e:
+            assert any(all(all(implies(n >= N and t in real_open_interval(-(abs(x) + 1), abs(x) + 1), abs(sum(from_(0) & nat_interval(0, n), lambda i: c(i) * (of_nat(i) * power(t, i - 1)) / of_nat(fact(i))) - G(t)) <= e) for t in real) for n in nat) for N in nat), by(L.exp_type_derivative_uniform)
+    fx: real_sums(lambda i: c(i) * power(x, i) / of_nat(fact(i)), F(x), from_(0)) = by(hF)
+    p: x in real_open_interval(-(abs(x) + 1), abs(x) + 1) and real_sums(lambda i: c(i) * power(x, i) / of_nat(fact(i)), F(x), from_(0)) = by(L.conjI, xs, fx)
+    p1: any(x in real_open_interval(-(abs(x) + 1), abs(x) + 1) and real_sums(lambda i: c(i) * power(x, i) / of_nat(fact(i)), l, from_(0)) for l in real) = by(witness=F(x))
+    p2: any(any(t in real_open_interval(-(abs(x) + 1), abs(x) + 1) and real_sums(lambda i: c(i) * power(t, i) / of_nat(fact(i)), l, from_(0)) for l in real) for t in real) = by(witness=x)
+    ex: any(all(implies(t in real_open_interval(-(abs(x) + 1), abs(x) + 1), real_sums(lambda i: c(i) * power(t, i) / of_nat(fact(i)), g(t), from_(0)) and has_real_derivative(g, G(t), within(atreal(t), real_open_interval(-(abs(x) + 1), abs(x) + 1)))) for t in real) for g in type(F)) = by(L.has_real_derivative_series)
+    g = choose(ex)
+    gg: all(implies(t in real_open_interval(-(abs(x) + 1), abs(x) + 1), real_sums(lambda i: c(i) * power(t, i) / of_nat(fact(i)), g(t), from_(0)) and has_real_derivative(g, G(t), within(atreal(t), real_open_interval(-(abs(x) + 1), abs(x) + 1)))) for t in real)
+    gx: real_sums(lambda i: c(i) * power(x, i) / of_nat(fact(i)), g(x), from_(0)) and has_real_derivative(g, G(x), within(atreal(x), real_open_interval(-(abs(x) + 1), abs(x) + 1))) = by(gg, xs)
+    d1: has_real_derivative(g, G(x), within(atreal(x), real_open_interval(-(abs(x) + 1), abs(x) + 1))) = by(L.conjD2, gx)
+    d2: has_real_derivative(g, G(x), atreal(x)) = by(L.has_real_derivative_within_real_open, xs, o1, d1)
+    for t in real:
+        if abs(t - x) < 1:
+            b1: -(abs(x) + 1) < t = by(linarith)
+            b2: t < abs(x) + 1 = by(linarith)
+            b3: -(abs(x) + 1) < t and t < abs(x) + 1 = by(L.conjI, b1, b2)
+            ts: t in real_open_interval(-(abs(x) + 1), abs(x) + 1) = by(L.in_real_open_interval, b3)
+            gt: real_sums(lambda i: c(i) * power(t, i) / of_nat(fact(i)), g(t), from_(0)) and has_real_derivative(g, G(t), within(atreal(t), real_open_interval(-(abs(x) + 1), abs(x) + 1))) = by(gg, ts)
+            gt1: real_sums(lambda i: c(i) * power(t, i) / of_nat(fact(i)), g(t), from_(0)) = by(L.conjD1, gt)
+            ft: real_sums(lambda i: c(i) * power(t, i) / of_nat(fact(i)), F(t), from_(0)) = by(hF)
+            assert g(t) == F(t), by(L.real_series_unique, gt1, ft)
+    o: 0 < real(1) = L.real_lt_01
+    return by(L.has_real_derivative_transform_atreal, o, d2)
+
+
+@theorem(theory="transcendentals")
+def exp_type_at_zero(a: real, c: Fn[nat, real], l: real):
+    given(h=real_sums(lambda i: c(i) * power(real(0), i) / of_nat(fact(i)), l, from_(0)), h0=c(0) == a)
+    show(l == a)
+    p: 0 < Suc(0) = auto
+    s: Suc(0) - 1 == 0 = auto
+    a0: real_sums(lambda i: c(i) * power(real(0), i) / of_nat(fact(i)), l - sum(nat_interval(0, Suc(0) - 1), lambda i: c(i) * power(real(0), i) / of_nat(fact(i))), from_(Suc(0))) = by(L.real_sums_offset, h, p)
+    t0: sum(nat_interval(0, 0), lambda i: c(i) * power(real(0), i) / of_nat(fact(i))) == c(0) * power(real(0), nat(0)) / of_nat(fact(nat(0))) = L.sum_sing_natseg
+    f0: fact(nat(0)) == nat(1) = L.fact_def_1
+    f1: real(nat(1)) == 1 = L.real_one_def
+    t1: c(0) * power(real(0), nat(0)) / of_nat(fact(nat(0))) == c(0) * power(real(0), nat(0)) / 1 == c(0) * power(real(0), nat(0)) == c(0) = by((f0, f1), L.real_div_1, auto)
+    z: real_sums(lambda i: real(0), 0, from_(Suc(0))) = L.real_series_0
+    a1: real_sums(lambda i: c(i) * power(real(0), i) / of_nat(fact(i)), l - sum(nat_interval(0, 0), lambda i: c(i) * power(real(0), i) / of_nat(fact(i))), from_(Suc(0))) = by(s, a0)
+    t2: sum(nat_interval(0, 0), lambda i: c(i) * power(real(0), i) / of_nat(fact(i))) == c(0) = by(auto)
+    a2: real_sums(lambda i: c(i) * power(real(0), i) / of_nat(fact(i)), l - c(0), from_(Suc(0))) = by(t2, a1)
+    for i in nat:
+        if i in from_(Suc(0)):
+            i1: Suc(0) <= i = by(L.in_from)
+            i2: Suc(i - 1) == i = by(linarith, i1)
+            i3: power(real(0), i) == power(real(0), Suc(i - 1)) == 0 * power(real(0), i - 1) == 0 = by(i2, auto, L.real_mul_lzero)
+            u: 0 * 1 == real(0) = L.real_mul_lzero
+            i4: c(i) * power(real(0), i) == c(i) * 0 == c(i) * (0 * 1) = by(i3, u)
+            i5: c(i) * power(real(0), i) / of_nat(fact(i)) == c(i) * (0 * 1) / of_nat(fact(i)) == 0 = by(i4, L.zero_term)
+            assert abs(c(i) * power(real(0), i) / of_nat(fact(i))) <= 0, by(linarith, i5)
+    b: abs(l - c(0)) <= 0 = by(L.real_series_bound, a2, z)
+    return by(linarith, b, h0)
+
+
+@theorem(theory="transcendentals")
+def real_derivative_zero_eq(f: Fn[real, real], a: real, b: real):
+    given(h=all(has_real_derivative(f, 0, atreal(x)) for x in real))
+    show(f(a) == f(b))
+    i: is_realinterval(real_open_interval(-(abs(a) + abs(b) + 1), abs(a) + abs(b) + 1)) = L.is_realinterval_open_interval
+    for x in real:
+        if x in real_open_interval(-(abs(a) + abs(b) + 1), abs(a) + abs(b) + 1):
+            d: has_real_derivative(f, 0, atreal(x)) = by(h)
+            assert has_real_derivative(f, 0, within(atreal(x), real_open_interval(-(abs(a) + abs(b) + 1), abs(a) + abs(b) + 1))), by(L.has_real_derivative_atreal_within, d)
+    c: any(all(implies(x in real_open_interval(-(abs(a) + abs(b) + 1), abs(a) + abs(b) + 1), f(x) == c) for x in real) for c in real) = by(L.has_real_derivative_zero_constant)
+    c0 = choose(c)
+    hc: all(implies(x in real_open_interval(-(abs(a) + abs(b) + 1), abs(a) + abs(b) + 1), f(x) == c0) for x in real)
+    pa: 0 <= abs(a) = L.real_abs_pos
+    pb: 0 <= abs(b) = L.real_abs_pos
+    a1: -(abs(a) + abs(b) + 1) < a = by(linarith, pb)
+    a2: a < abs(a) + abs(b) + 1 = by(linarith, pb)
+    a3: -(abs(a) + abs(b) + 1) < a and a < abs(a) + abs(b) + 1 = by(L.conjI, a1, a2)
+    b1: -(abs(a) + abs(b) + 1) < b = by(linarith, pa)
+    b2: b < abs(a) + abs(b) + 1 = by(linarith, pa)
+    b3: -(abs(a) + abs(b) + 1) < b and b < abs(a) + abs(b) + 1 = by(L.conjI, b1, b2)
+    ua: a in real_open_interval(-(abs(a) + abs(b) + 1), abs(a) + abs(b) + 1) = by(L.in_real_open_interval, a3)
+    ub: b in real_open_interval(-(abs(a) + abs(b) + 1), abs(a) + abs(b) + 1) = by(L.in_real_open_interval, b3)
+    fa: f(a) == c0 = by(hc, ua)
+    fb: f(b) == c0 = by(hc, ub)
+    return by(linarith, fa, fb)
+
+
+@theorem(theory="transcendentals")
+def real_derivative_zero_const(f: Fn[real, real]):
+    given(h=all(has_real_derivative(f, 0, atreal(x)) for x in real))
+    show(any(all(f(x) == c for x in real) for c in real))
+    for x in real:
+        assert f(x) == f(0), by(L.real_derivative_zero_eq, h)
+    assert any(all(f(x) == c for x in real) for c in real), by(witness=f(0))
+
+
+@theorem(theory="transcendentals")
+def real_sums_ext(f: Fn[nat, real], g: Fn[nat, real], l: real, s: Set[nat]):
+    given(h=all(f(n) == g(n) for n in nat), hf=real_sums(f, l, s))
+    show(real_sums(g, l, s))
+    e: f == g = L.extension
+    return by(e, hf)
+
+
+@theorem(theory="transcendentals")
+def exp_sums_unit(x: real):
+    show(real_sums(lambda i: 1 * power(x, i) / of_nat(fact(i)), exp(x), from_(0)))
+    e: real_sums(lambda i: power(x, i) / of_nat(fact(i)), exp(x), from_(0)) = L.exp_sums
+    for i in nat:
+        m: 1 * power(x, i) == power(x, i) = L.real_mul_lid
+        m1: 1 * power(x, i) / of_nat(fact(i)) == power(x, i) / of_nat(fact(i)) == power(x, i) / of_nat(fact(i)) = by(m, L.eq_refl)
+        assert power(x, i) / of_nat(fact(i)) == 1 * power(x, i) / of_nat(fact(i)), by(auto)
+    return by(L.real_sums_ext, e)
+
+
+@theorem(theory="transcendentals")
+def real_deriv_cancel(a: real, b: real):
+    show(a * (b * -1) + a * (1 + 0) * b == 0)
+    return ring
+
+
+@theorem(theory="transcendentals")
+def real_mul_swap3(a: real, b: real, c: real):
+    show(a * (b * c) == b * (a * c))
+    return ring
+
+
+@theorem(theory="transcendentals")
+def if_mul_div(P: bool, a: real, b: real, d: real):
+    show(IF(P, a * b / d, 0) == IF(P, a, 0) * b / d)
+    if P:
+        a1: IF(P, a * b / d, 0) == a * b / d = L.if_P
+        a2: IF(P, a, 0) == a = L.if_P
+        assert IF(P, a * b / d, 0) == a * b / d == IF(P, a, 0) * b / d, by(a1, a2)
+    else:
+        b1: IF(P, a * b / d, 0) == 0 = L.if_not_P
+        b2: IF(P, a, 0) == 0 = L.if_not_P
+        z0: 0 * b == 0 = L.real_mul_lzero
+        z: IF(P, a, 0) * b / d == 0 * b / d == 0 / d == 0 * real_inverse(d) == 0 = by(b2, z0, L.real_divide_def, L.real_mul_lzero)
+        assert IF(P, a * b / d, 0) == IF(P, a, 0) * b / d, by(linarith, b1, z)
+
+
+@theorem(theory="transcendentals")
+def abs_neg_one_power(n: nat):
+    show(abs(power(real(-1), n)) == 1)
+    e: abs(power(real(-1), n)) == power(abs(real(-1)), n) = L.real_abs_pow
+    f: abs(real(-1)) == 1 = by(linarith)
+    assert abs(power(real(-1), n)) == power(abs(real(-1)), n) == power(real(1), n) == 1, by(e, f, L.real_pow_one)
+
+
+@theorem(theory="transcendentals")
+def cos_coeff_bound(n: nat):
+    show(abs(IF(even(n), power(real(-1), nat_divide(n, 2)), 0)) <= 1)
+    a: abs(power(real(-1), nat_divide(n, 2))) == 1 = L.abs_neg_one_power
+    if even(n):
+        c1: IF(even(n), power(real(-1), nat_divide(n, 2)), 0) == power(real(-1), nat_divide(n, 2)) = L.if_P
+        assert abs(IF(even(n), power(real(-1), nat_divide(n, 2)), 0)) <= 1, by(linarith, a, c1)
+    else:
+        c2: IF(even(n), power(real(-1), nat_divide(n, 2)), 0) == 0 = L.if_not_P
+        assert abs(IF(even(n), power(real(-1), nat_divide(n, 2)), 0)) <= 1, by(linarith, c2)
+
+
+@theorem(theory="transcendentals")
+def cos_coeff_Suc(n: nat):
+    show(IF(even(Suc(n)), power(real(-1), nat_divide(Suc(n), 2)), 0) == -IF(even(n), 0, power(real(-1), nat_divide(n - 1, 2))))
+    if even(n):
+        en: even(Suc(n)) == (~even(n)) = L.even_def_2
+        o: ~even(Suc(n)) = auto
+        c1: IF(even(Suc(n)), power(real(-1), nat_divide(Suc(n), 2)), 0) == 0 = L.if_not_P
+        c2: IF(even(n), 0, power(real(-1), nat_divide(n - 1, 2))) == 0 = L.if_P
+        assert IF(even(Suc(n)), power(real(-1), nat_divide(Suc(n), 2)), 0) == -IF(even(n), 0, power(real(-1), nat_divide(n - 1, 2))), by(linarith, c1, c2)
+    else:
+        en: even(Suc(n)) == (~even(n)) = L.even_def_2
+        o: even(Suc(n)) = auto
+        o1: odd(n) = L.not_even
+        ex: any(n == Suc(2 * m) for m in nat) = by(L.odd_exists, o1)
+        m = choose(ex)
+        n1: n == Suc(2 * m)
+        t: nat(0) < 2 = by(linarith)
+        t1: 2 * m == m * 2 + 0 = by(linarith)
+        t2: 2 * Suc(m) == Suc(m) * 2 + 0 = by(linarith)
+        d0: nat_divide(2 * m, 2) == m = by(L.div_uniq, t1, t)
+        d1: nat_divide(2 * Suc(m), 2) == Suc(m) = by(L.div_uniq, t2, t)
+        n2: n - 1 == 2 * m = by(linarith, n1)
+        n3: Suc(n) == 2 * Suc(m) = by(linarith, n1)
+        p: power(real(-1), Suc(m)) == -1 * power(real(-1), m) = auto
+        q: power(real(-1), nat_divide(Suc(n), 2)) == power(real(-1), nat_divide(2 * Suc(m), 2)) == power(real(-1), Suc(m)) == -1 * power(real(-1), m) = by(n3, d1, p)
+        r: power(real(-1), nat_divide(n - 1, 2)) == power(real(-1), nat_divide(2 * m, 2)) == power(real(-1), m) = by(n2, d0)
+        c3: IF(even(Suc(n)), power(real(-1), nat_divide(Suc(n), 2)), 0) == power(real(-1), nat_divide(Suc(n), 2)) = L.if_P
+        c4: IF(even(n), 0, power(real(-1), nat_divide(n - 1, 2))) == power(real(-1), nat_divide(n - 1, 2)) = L.if_not_P
+        assert IF(even(Suc(n)), power(real(-1), nat_divide(Suc(n), 2)), 0) == -IF(even(n), 0, power(real(-1), nat_divide(n - 1, 2))), by(linarith, c3, c4, q, r)
+
+
+@theorem(theory="transcendentals")
+def if_zero_mul_div(P: bool, a: real, b: real, d: real):
+    show(IF(P, 0, a * b / d) == IF(P, 0, a) * b / d)
+    if P:
+        b1: IF(P, 0, a * b / d) == 0 = L.if_P
+        b2: IF(P, 0, a) == 0 = L.if_P
+        z0: 0 * b == 0 = L.real_mul_lzero
+        z: IF(P, 0, a) * b / d == 0 * b / d == 0 / d == 0 * real_inverse(d) == 0 = by(b2, z0, L.real_divide_def, L.real_mul_lzero)
+        assert IF(P, 0, a * b / d) == IF(P, 0, a) * b / d, by(linarith, b1, z)
+    else:
+        a1: IF(P, 0, a * b / d) == a * b / d = L.if_not_P
+        a2: IF(P, 0, a) == a = L.if_not_P
+        assert IF(P, 0, a * b / d) == a * b / d == IF(P, 0, a) * b / d, by(a1, a2)
+
+
+@theorem(theory="transcendentals")
+def sin_coeff_bound(n: nat):
+    show(abs(IF(even(n), 0, power(real(-1), nat_divide(n - 1, 2)))) <= 1)
+    a: abs(power(real(-1), nat_divide(n - 1, 2))) == 1 = L.abs_neg_one_power
+    if even(n):
+        c1: IF(even(n), 0, power(real(-1), nat_divide(n - 1, 2))) == 0 = L.if_P
+        assert abs(IF(even(n), 0, power(real(-1), nat_divide(n - 1, 2)))) <= 1, by(linarith, c1)
+    else:
+        c2: IF(even(n), 0, power(real(-1), nat_divide(n - 1, 2))) == power(real(-1), nat_divide(n - 1, 2)) = L.if_not_P
+        assert abs(IF(even(n), 0, power(real(-1), nat_divide(n - 1, 2)))) <= 1, by(linarith, a, c2)
+
+
+@theorem(theory="transcendentals")
+def sin_coeff_Suc(n: nat):
+    show(IF(even(Suc(n)), 0, power(real(-1), nat_divide(Suc(n) - 1, 2))) == IF(even(n), power(real(-1), nat_divide(n, 2)), 0))
+    en: even(Suc(n)) == (~even(n)) = L.even_def_2
+    s: Suc(n) - 1 == n = by(linarith)
+    p: power(real(-1), nat_divide(Suc(n) - 1, 2)) == power(real(-1), nat_divide(n, 2)) == power(real(-1), nat_divide(n, 2)) = by(s, L.eq_refl)
+    if even(n):
+        o: ~even(Suc(n)) = auto
+        c1: IF(even(Suc(n)), 0, power(real(-1), nat_divide(Suc(n) - 1, 2))) == power(real(-1), nat_divide(Suc(n) - 1, 2)) = L.if_not_P
+        c2: IF(even(n), power(real(-1), nat_divide(n, 2)), 0) == power(real(-1), nat_divide(n, 2)) = L.if_P
+        assert IF(even(Suc(n)), 0, power(real(-1), nat_divide(Suc(n) - 1, 2))) == IF(even(n), power(real(-1), nat_divide(n, 2)), 0), by(linarith, c1, c2, p)
+    else:
+        o: even(Suc(n)) = auto
+        c3: IF(even(Suc(n)), 0, power(real(-1), nat_divide(Suc(n) - 1, 2))) == 0 = L.if_P
+        c4: IF(even(n), power(real(-1), nat_divide(n, 2)), 0) == 0 = L.if_not_P
+        assert IF(even(Suc(n)), 0, power(real(-1), nat_divide(Suc(n) - 1, 2))) == IF(even(n), power(real(-1), nat_divide(n, 2)), 0), by(linarith, c3, c4)
+
+
+@theorem(theory="transcendentals")
+def neg_mul_div(a: real, b: real, d: real):
+    show(-(a * b / d) == -a * b / d)
+    assert -(a * b / d) == -(a * b * real_inverse(d)) == -a * b * real_inverse(d) == -a * b / d, by(L.real_divide_def, ring, L.real_divide_def)
+
+
+@theorem(theory="transcendentals")
+def sin_coeff_0():
+    show(IF(even(nat(0)), 0, power(real(-1), nat_divide(nat(0) - 1, 2))) == 0)
+    tt: true = L.trueI
+    e: even(nat(0)) = by(L.even_def_1, tt)
+    return by(L.if_P, e)
+
+
+@theorem(theory="transcendentals")
+def cos_coeff_0():
+    show(IF(even(nat(0)), power(real(-1), nat_divide(nat(0), 2)), 0) == 1)
+    tt: true = L.trueI
+    e: even(nat(0)) = by(L.even_def_1, tt)
+    d: nat_divide(nat(0), 2) == 0 = L.div_0
+    p: power(real(-1), nat(0)) == 1 = auto
+    i: IF(even(nat(0)), power(real(-1), nat_divide(nat(0), 2)), 0) == power(real(-1), nat_divide(nat(0), 2)) = by(L.if_P, e)
+    assert IF(even(nat(0)), power(real(-1), nat_divide(nat(0), 2)), 0) == power(real(-1), nat_divide(nat(0), 2)) == power(real(-1), nat(0)) == 1, by(i, d, p)
+
+
+@theorem(theory="transcendentals")
+def real_mul_one_add_zero(a: real):
+    show(a * (1 + 0) == a)
+    return ring
+
+
+@theorem(theory="transcendentals")
+def real_mul_div_swap(a: real, b: real, d: real):
+    show(a * b / d == a / d * b)
+    assert a * b / d == a * b * real_inverse(d) == a * real_inverse(d) * b == a / d * b, by(L.real_divide_def, ring, L.real_divide_def)
+
+
+@theorem(theory="transcendentals")
+def real_exp_0():
+    show(exp(0) == 1)
+    e: real_sums(lambda i: 1 * power(real(0), i) / of_nat(fact(i)), exp(0), from_(0)) = L.exp_sums_unit
+    o: real(1) == 1 = L.eq_refl
+    return by(L.exp_type_at_zero, e, o)
+
+
+@theorem(theory="transcendentals")
+def has_real_derivative_exp(x: real):
+    show(has_real_derivative(exp, exp(x), atreal(x)))
+    o: abs(real(1)) <= 1 = by(linarith)
+    for n in nat:
+        assert abs(real(1)) <= 1, by(o)
+    for t in real:
+        assert real_sums(lambda i: 1 * power(t, i) / of_nat(fact(i)), exp(t), from_(0)), by(L.exp_sums_unit)
+    return by(L.exp_type_has_real_derivative)
+
+
+@theorem(theory="transcendentals")
+def real_exp_add(x: real, y: real):
+    show(exp(x + y) == exp(x) * exp(y))
+    s0: real_sums(lambda i: 1 * power(real(0), i) / of_nat(fact(i)), exp(0), from_(0)) = L.exp_sums_unit
+    o: real(1) == 1 = L.eq_refl
+    e0: exp(0) == 1 = by(L.exp_type_at_zero, s0, o)
+    n0: -real(0) == 0 = by(linarith)
+    for u in real:
+        for t in real:
+            i: has_real_derivative(lambda t: t, 1, atreal(t)) = L.has_real_derivative_id
+            k: has_real_derivative(lambda t: u, 0, atreal(t)) = L.has_real_derivative_const
+            a: has_real_derivative(lambda t: t + u, 1 + 0, atreal(t)) = by(L.has_real_derivative_add, i, k)
+            m0: has_real_derivative(lambda t: -t, -1, atreal(t)) = by(L.has_real_derivative_neg, i)
+            m: has_real_derivative(uminus, -1, atreal(t)) = by(m0)
+            e1: has_real_derivative(exp, exp(t + u), atreal(t + u)) = L.has_real_derivative_exp
+            e2: has_real_derivative(exp, exp(-t), atreal(-t)) = L.has_real_derivative_exp
+            c1: has_real_derivative(lambda t: exp(t + u), exp(t + u) * (1 + 0), atreal(t)) = by(L.real_diff_chain_atreal, a, e1)
+            c2: has_real_derivative(lambda t: exp(-t), exp(-t) * -1, atreal(t)) = by(L.real_diff_chain_atreal, m, e2)
+            p: has_real_derivative(lambda t: exp(t + u) * exp(-t), exp(t + u) * (exp(-t) * -1) + exp(t + u) * (1 + 0) * exp(-t), atreal(t)) = by(L.has_real_derivative_mul_atreal, c1, c2)
+            z: exp(t + u) * (exp(-t) * -1) + exp(t + u) * (1 + 0) * exp(-t) == 0 = L.real_deriv_cancel
+            assert has_real_derivative(lambda t: exp(t + u) * exp(-t), 0, atreal(t)), by(z, p)
+        ex: any(all(exp(t + u) * exp(-t) == c for t in real) for c in real) = L.real_derivative_zero_const
+        c0 = choose(ex)
+        hc: all(exp(t + u) * exp(-t) == c0 for t in real)
+        q1: exp(x + u) * exp(-x) == c0 = by(hc)
+        q2: exp(0 + u) * exp(-0) == c0 = by(hc)
+        q: exp(x + u) * exp(-x) == exp(0 + u) * exp(-0) = by(linarith, q1, q2)
+        r: 0 + u == u = by(linarith)
+        assert exp(x + u) * exp(-x) == exp(0 + u) * exp(-0) == exp(u) * exp(-0) == exp(u) * exp(0) == exp(u) * 1 == exp(u), by(q, r, n0, e0, L.real_mul_rid)
+    h: all(exp(x + u) * exp(-x) == exp(u) for u in real) = auto
+    h1: exp(x + y) * exp(-x) == exp(y) = by(h)
+    h2: exp(x + 0) * exp(-x) == exp(0) = by(h)
+    x0: x + 0 == x = by(linarith)
+    h3: exp(x) * exp(-x) == exp(x + 0) * exp(-x) == exp(0) == 1 = by(x0, h2, e0)
+    assert exp(x + y) == exp(x + y) * 1 == exp(x + y) * (exp(x) * exp(-x)) == exp(x) * (exp(x + y) * exp(-x)) == exp(x) * exp(y), by(L.real_mul_rid, h3, L.real_mul_swap3, h1)
+
+
+@theorem(theory="transcendentals")
+def cos_type_sums(x: real):
+    show(real_sums(lambda n: IF(even(n), power(real(-1), nat_divide(n, 2)), 0) * power(x, n) / of_nat(fact(n)), cos(x), from_(0)))
+    for n in nat:
+        assert abs(IF(even(n), power(real(-1), nat_divide(n, 2)), 0)) <= 1, by(L.cos_coeff_bound)
+    r: any(real_sums(lambda n: IF(even(n), power(real(-1), nat_divide(n, 2)), 0) * power(x, n) / of_nat(fact(n)), l, from_(0)) for l in real) = L.exp_type_summable
+    l = choose(r)
+    hl: real_sums(lambda n: IF(even(n), power(real(-1), nat_divide(n, 2)), 0) * power(x, n) / of_nat(fact(n)), l, from_(0))
+    for n in nat:
+        m: IF(even(n), power(real(-1), nat_divide(n, 2)) * power(x, n) / of_nat(fact(n)), 0) == IF(even(n), power(real(-1), nat_divide(n, 2)), 0) * power(x, n) / of_nat(fact(n)) = L.if_mul_div
+        assert IF(even(n), power(real(-1), nat_divide(n, 2)), 0) * power(x, n) / of_nat(fact(n)) == IF(even(n), power(real(-1), nat_divide(n, 2)) * power(x, n) / of_nat(fact(n)), 0), by(auto)
+    hd: real_sums(lambda n: IF(even(n), power(real(-1), nat_divide(n, 2)) * power(x, n) / of_nat(fact(n)), 0), l, from_(0)) = by(L.real_sums_ext, hl)
+    e: cos(x) == infsum(from_(0), lambda n: IF(even(n), power(real(-1), nat_divide(n, 2)) * power(x, n) / of_nat(fact(n)), 0)) == l = by(L.cos_def, L.infsum_unique)
+    return by(e, hl)
+
+
+@theorem(theory="transcendentals")
+def cos_sums(x: real):
+    show(real_sums(lambda n: IF(even(n), power(real(-1), nat_divide(n, 2)) * power(x, n) / of_nat(fact(n)), 0), cos(x), from_(0)))
+    h: real_sums(lambda n: IF(even(n), power(real(-1), nat_divide(n, 2)), 0) * power(x, n) / of_nat(fact(n)), cos(x), from_(0)) = L.cos_type_sums
+    for n in nat:
+        m: IF(even(n), power(real(-1), nat_divide(n, 2)) * power(x, n) / of_nat(fact(n)), 0) == IF(even(n), power(real(-1), nat_divide(n, 2)), 0) * power(x, n) / of_nat(fact(n)) = L.if_mul_div
+        assert IF(even(n), power(real(-1), nat_divide(n, 2)), 0) * power(x, n) / of_nat(fact(n)) == IF(even(n), power(real(-1), nat_divide(n, 2)) * power(x, n) / of_nat(fact(n)), 0), by(auto)
+    return by(L.real_sums_ext, h)
+
+
+@theorem(theory="transcendentals")
+def sin_type_sums(x: real):
+    show(real_sums(lambda n: IF(even(n), 0, power(real(-1), nat_divide(n - 1, 2))) * power(x, n) / of_nat(fact(n)), sin(x), from_(0)))
+    for n in nat:
+        assert abs(IF(even(n), 0, power(real(-1), nat_divide(n - 1, 2)))) <= 1, by(L.sin_coeff_bound)
+    r: any(real_sums(lambda n: IF(even(n), 0, power(real(-1), nat_divide(n - 1, 2))) * power(x, n) / of_nat(fact(n)), l, from_(0)) for l in real) = L.exp_type_summable
+    l = choose(r)
+    hl: real_sums(lambda n: IF(even(n), 0, power(real(-1), nat_divide(n - 1, 2))) * power(x, n) / of_nat(fact(n)), l, from_(0))
+    for n in nat:
+        m: IF(even(n), 0, power(real(-1), nat_divide(n - 1, 2)) * power(x, n) / of_nat(fact(n))) == IF(even(n), 0, power(real(-1), nat_divide(n - 1, 2))) * power(x, n) / of_nat(fact(n)) = L.if_zero_mul_div
+        assert IF(even(n), 0, power(real(-1), nat_divide(n - 1, 2))) * power(x, n) / of_nat(fact(n)) == IF(even(n), 0, power(real(-1), nat_divide(n - 1, 2)) * power(x, n) / of_nat(fact(n))), by(auto)
+    hd: real_sums(lambda n: IF(even(n), 0, power(real(-1), nat_divide(n - 1, 2)) * power(x, n) / of_nat(fact(n))), l, from_(0)) = by(L.real_sums_ext, hl)
+    e: sin(x) == infsum(from_(0), lambda n: IF(even(n), 0, power(real(-1), nat_divide(n - 1, 2)) * power(x, n) / of_nat(fact(n)))) == l = by(L.sin_def, L.infsum_unique)
+    return by(e, hl)
+
+
+@theorem(theory="transcendentals")
+def sin_sums(x: real):
+    show(real_sums(lambda n: IF(even(n), 0, power(real(-1), nat_divide(n - 1, 2)) * power(x, n) / of_nat(fact(n))), sin(x), from_(0)))
+    h: real_sums(lambda n: IF(even(n), 0, power(real(-1), nat_divide(n - 1, 2))) * power(x, n) / of_nat(fact(n)), sin(x), from_(0)) = L.sin_type_sums
+    for n in nat:
+        m: IF(even(n), 0, power(real(-1), nat_divide(n - 1, 2)) * power(x, n) / of_nat(fact(n))) == IF(even(n), 0, power(real(-1), nat_divide(n - 1, 2))) * power(x, n) / of_nat(fact(n)) = L.if_zero_mul_div
+        assert IF(even(n), 0, power(real(-1), nat_divide(n - 1, 2))) * power(x, n) / of_nat(fact(n)) == IF(even(n), 0, power(real(-1), nat_divide(n - 1, 2)) * power(x, n) / of_nat(fact(n))), by(auto)
+    return by(L.real_sums_ext, h)
+
+
+@theorem(theory="transcendentals")
+def has_real_derivative_sin(x: real):
+    show(has_real_derivative(sin, cos(x), atreal(x)))
+    for n in nat:
+        assert abs(IF(even(n), 0, power(real(-1), nat_divide(n - 1, 2)))) <= 1, by(L.sin_coeff_bound)
+    for t in real:
+        assert real_sums(lambda i: IF(even(i), 0, power(real(-1), nat_divide(i - 1, 2))) * power(t, i) / of_nat(fact(i)), sin(t), from_(0)), by(L.sin_type_sums)
+    for t in real:
+        h: real_sums(lambda i: IF(even(i), power(real(-1), nat_divide(i, 2)), 0) * power(t, i) / of_nat(fact(i)), cos(t), from_(0)) = L.cos_type_sums
+        for i in nat:
+            s: IF(even(Suc(i)), 0, power(real(-1), nat_divide(Suc(i) - 1, 2))) == IF(even(i), power(real(-1), nat_divide(i, 2)), 0) = L.sin_coeff_Suc
+            s1: IF(even(i), power(real(-1), nat_divide(i, 2)), 0) == IF(even(Suc(i)), 0, power(real(-1), nat_divide(Suc(i) - 1, 2))) = by(linarith, s)
+            assert IF(even(i), power(real(-1), nat_divide(i, 2)), 0) * power(t, i) / of_nat(fact(i)) == IF(even(Suc(i)), 0, power(real(-1), nat_divide(Suc(i) - 1, 2))) * power(t, i) / of_nat(fact(i)) == IF(even(Suc(i)), 0, power(real(-1), nat_divide(Suc(i) - 1, 2))) * power(t, i) / of_nat(fact(i)), by(s1, L.eq_refl)
+        assert real_sums(lambda i: IF(even(Suc(i)), 0, power(real(-1), nat_divide(Suc(i) - 1, 2))) * power(t, i) / of_nat(fact(i)), cos(t), from_(0)), by(L.real_sums_ext, h)
+    return by(L.exp_type_has_real_derivative)
+
+
+@theorem(theory="transcendentals")
+def has_real_derivative_cos(x: real):
+    show(has_real_derivative(cos, -sin(x), atreal(x)))
+    for n in nat:
+        assert abs(IF(even(n), power(real(-1), nat_divide(n, 2)), 0)) <= 1, by(L.cos_coeff_bound)
+    for t in real:
+        assert real_sums(lambda i: IF(even(i), power(real(-1), nat_divide(i, 2)), 0) * power(t, i) / of_nat(fact(i)), cos(t), from_(0)), by(L.cos_type_sums)
+    for t in real:
+        h0: real_sums(lambda i: IF(even(i), 0, power(real(-1), nat_divide(i - 1, 2))) * power(t, i) / of_nat(fact(i)), sin(t), from_(0)) = L.sin_type_sums
+        h: real_sums(lambda i: -(IF(even(i), 0, power(real(-1), nat_divide(i - 1, 2))) * power(t, i) / of_nat(fact(i))), -sin(t), from_(0)) = by(L.real_series_neg, h0)
+        for i in nat:
+            s: IF(even(Suc(i)), power(real(-1), nat_divide(Suc(i), 2)), 0) == -IF(even(i), 0, power(real(-1), nat_divide(i - 1, 2))) = L.cos_coeff_Suc
+            s1: -IF(even(i), 0, power(real(-1), nat_divide(i - 1, 2))) == IF(even(Suc(i)), power(real(-1), nat_divide(Suc(i), 2)), 0) = by(linarith, s)
+            assert -(IF(even(i), 0, power(real(-1), nat_divide(i - 1, 2))) * power(t, i) / of_nat(fact(i))) == -IF(even(i), 0, power(real(-1), nat_divide(i - 1, 2))) * power(t, i) / of_nat(fact(i)) == IF(even(Suc(i)), power(real(-1), nat_divide(Suc(i), 2)), 0) * power(t, i) / of_nat(fact(i)), by(L.neg_mul_div, s1)
+        assert real_sums(lambda i: IF(even(Suc(i)), power(real(-1), nat_divide(Suc(i), 2)), 0) * power(t, i) / of_nat(fact(i)), -sin(t), from_(0)), by(L.real_sums_ext, h)
+    return by(L.exp_type_has_real_derivative)
+
+
+@theorem(theory="transcendentals")
+def real_square_sum_zero(a: real, b: real):
+    given(h=a * a + b * b == 0)
+    show(a == 0 and b == 0)
+    p: 0 <= a * a = by(nlinarith, a)
+    q: 0 <= b * b = by(nlinarith, b)
+    a1: a * a == 0 = by(linarith, h, p, q)
+    b1: b * b == 0 = by(linarith, h, p, q)
+    a2: a == 0 = by(nlinarith, a1)
+    b2: b == 0 = by(nlinarith, b1)
+    return by(L.conjI, a2, b2)
+
+
+@theorem(theory="transcendentals")
+def real_rotation_deriv(a: real, b: real):
+    show(a * b + b * a + (b * -a + -a * b) == 0)
+    return ring
+
+
+@theorem(theory="transcendentals")
+def rotation_const(f: Fn[real, real], g: Fn[real, real], x: real):
+    given(hf=all(has_real_derivative(f, g(x), atreal(x)) for x in real), hg=all(has_real_derivative(g, -f(x), atreal(x)) for x in real))
+    show(f(x) * f(x) + g(x) * g(x) == f(0) * f(0) + g(0) * g(0))
+    for t in real:
+        a: has_real_derivative(f, g(t), atreal(t)) = by(hf)
+        b: has_real_derivative(g, -f(t), atreal(t)) = by(hg)
+        a2: has_real_derivative(lambda t: f(t) * f(t), f(t) * g(t) + g(t) * f(t), atreal(t)) = by(L.has_real_derivative_mul_atreal, a, a)
+        b2: has_real_derivative(lambda t: g(t) * g(t), g(t) * -f(t) + -f(t) * g(t), atreal(t)) = by(L.has_real_derivative_mul_atreal, b, b)
+        c: has_real_derivative(lambda t: f(t) * f(t) + g(t) * g(t), f(t) * g(t) + g(t) * f(t) + (g(t) * -f(t) + -f(t) * g(t)), atreal(t)) = by(L.has_real_derivative_add, a2, b2)
+        z: f(t) * g(t) + g(t) * f(t) + (g(t) * -f(t) + -f(t) * g(t)) == 0 = L.real_rotation_deriv
+        assert has_real_derivative(lambda t: f(t) * f(t) + g(t) * g(t), 0, atreal(t)), by(z, c)
+    ex: any(all(f(t) * f(t) + g(t) * g(t) == c for t in real) for c in real) = L.real_derivative_zero_const
+    c0 = choose(ex)
+    hc: all(f(t) * f(t) + g(t) * g(t) == c0 for t in real)
+    q1: f(x) * f(x) + g(x) * g(x) == c0 = by(hc)
+    q2: f(0) * f(0) + g(0) * g(0) == c0 = by(hc)
+    return by(linarith, q1, q2)
+
+
+@theorem(theory="transcendentals")
+def rotation_zero(f: Fn[real, real], g: Fn[real, real]):
+    given(hf=all(has_real_derivative(f, g(x), atreal(x)) for x in real), hg=all(has_real_derivative(g, -f(x), atreal(x)) for x in real), f0=f(0) == 0, g0=g(0) == 0)
+    show(all(f(x) == 0 and g(x) == 0 for x in real))
+    for x in real:
+        c: f(x) * f(x) + g(x) * g(x) == f(0) * f(0) + g(0) * g(0) = by(L.rotation_const, hf, hg)
+        z: f(0) * f(0) + g(0) * g(0) == 0 * 0 + 0 * 0 == 0 = by((f0, g0), ring)
+        c1: f(x) * f(x) + g(x) * g(x) == 0 = by(linarith, c, z)
+        assert f(x) == 0 and g(x) == 0, by(L.real_square_sum_zero, c1)
+
+
+@theorem(theory="transcendentals")
+def sin_circle(x: real):
+    show(power(sin(x), 2) + power(cos(x), 2) == 1)
+    for t in real:
+        assert has_real_derivative(sin, cos(t), atreal(t)), by(L.has_real_derivative_sin)
+    for t in real:
+        assert has_real_derivative(cos, -sin(t), atreal(t)), by(L.has_real_derivative_cos)
+    zs: real_sums(lambda i: IF(even(i), 0, power(real(-1), nat_divide(i - 1, 2))) * power(real(0), i) / of_nat(fact(i)), sin(0), from_(0)) = L.sin_type_sums
+    zc: real_sums(lambda i: IF(even(i), power(real(-1), nat_divide(i, 2)), 0) * power(real(0), i) / of_nat(fact(i)), cos(0), from_(0)) = L.cos_type_sums
+    s1: IF(even(nat(0)), 0, power(real(-1), nat_divide(nat(0) - 1, 2))) == 0 = L.sin_coeff_0
+    c1: IF(even(nat(0)), power(real(-1), nat_divide(nat(0), 2)), 0) == 1 = L.cos_coeff_0
+    s0: sin(0) == 0 = by(L.exp_type_at_zero, zs, s1)
+    c0: cos(0) == 1 = by(L.exp_type_at_zero, zc, c1)
+    r: sin(x) * sin(x) + cos(x) * cos(x) == sin(0) * sin(0) + cos(0) * cos(0) = L.rotation_const
+    z: sin(0) * sin(0) + cos(0) * cos(0) == 0 * 0 + 1 * 1 == 1 = by((s0, c0), ring)
+    assert power(sin(x), 2) + power(cos(x), 2) == sin(x) * sin(x) + cos(x) * cos(x) == 1, by(ring, (r, z))
+
+
+@theorem(theory="transcendentals")
+def rotation_unique(a: real, b: real, f: Fn[real, real], g: Fn[real, real]):
+    given(hf=all(has_real_derivative(f, g(x), atreal(x)) for x in real), hg=all(has_real_derivative(g, -f(x), atreal(x)) for x in real), fa=f(0) == a, gb=g(0) == b)
+    show(all(f(x) == a * cos(x) + b * sin(x) and g(x) == b * cos(x) - a * sin(x) for x in real))
+    zs: real_sums(lambda i: IF(even(i), 0, power(real(-1), nat_divide(i - 1, 2))) * power(real(0), i) / of_nat(fact(i)), sin(0), from_(0)) = L.sin_type_sums
+    zc: real_sums(lambda i: IF(even(i), power(real(-1), nat_divide(i, 2)), 0) * power(real(0), i) / of_nat(fact(i)), cos(0), from_(0)) = L.cos_type_sums
+    s1: IF(even(nat(0)), 0, power(real(-1), nat_divide(nat(0) - 1, 2))) == 0 = L.sin_coeff_0
+    c1: IF(even(nat(0)), power(real(-1), nat_divide(nat(0), 2)), 0) == 1 = L.cos_coeff_0
+    s0: sin(0) == 0 = by(L.exp_type_at_zero, zs, s1)
+    c0: cos(0) == 1 = by(L.exp_type_at_zero, zc, c1)
+    for t in real:
+        h: has_real_derivative(f, g(t), atreal(t)) = by(hf)
+        ds: has_real_derivative(sin, cos(t), atreal(t)) = L.has_real_derivative_sin
+        dc: has_real_derivative(cos, -sin(t), atreal(t)) = L.has_real_derivative_cos
+        d1: has_real_derivative(lambda t: a * cos(t), a * -sin(t), atreal(t)) = by(L.has_real_derivative_lmul_atreal, dc)
+        d2: has_real_derivative(lambda t: b * sin(t), b * cos(t), atreal(t)) = by(L.has_real_derivative_lmul_atreal, ds)
+        d3: has_real_derivative(lambda t: a * cos(t) + b * sin(t), a * -sin(t) + b * cos(t), atreal(t)) = by(L.has_real_derivative_add, d1, d2)
+        d4: has_real_derivative(lambda t: f(t) - (a * cos(t) + b * sin(t)), g(t) - (a * -sin(t) + b * cos(t)), atreal(t)) = by(L.has_real_derivative_sub, h, d3)
+        e: g(t) - (a * -sin(t) + b * cos(t)) == g(t) - (b * cos(t) - a * sin(t)) = ring
+        assert has_real_derivative(lambda t: f(t) - (a * cos(t) + b * sin(t)), g(t) - (b * cos(t) - a * sin(t)), atreal(t)), by(e, d4)
+    for t in real:
+        h: has_real_derivative(g, -f(t), atreal(t)) = by(hg)
+        ds: has_real_derivative(sin, cos(t), atreal(t)) = L.has_real_derivative_sin
+        dc: has_real_derivative(cos, -sin(t), atreal(t)) = L.has_real_derivative_cos
+        d1: has_real_derivative(lambda t: b * cos(t), b * -sin(t), atreal(t)) = by(L.has_real_derivative_lmul_atreal, dc)
+        d2: has_real_derivative(lambda t: a * sin(t), a * cos(t), atreal(t)) = by(L.has_real_derivative_lmul_atreal, ds)
+        d3: has_real_derivative(lambda t: b * cos(t) - a * sin(t), b * -sin(t) - a * cos(t), atreal(t)) = by(L.has_real_derivative_sub, d1, d2)
+        d4: has_real_derivative(lambda t: g(t) - (b * cos(t) - a * sin(t)), -f(t) - (b * -sin(t) - a * cos(t)), atreal(t)) = by(L.has_real_derivative_sub, h, d3)
+        e: -f(t) - (b * -sin(t) - a * cos(t)) == -(f(t) - (a * cos(t) + b * sin(t))) = ring
+        assert has_real_derivative(lambda t: g(t) - (b * cos(t) - a * sin(t)), -(f(t) - (a * cos(t) + b * sin(t))), atreal(t)), by(e, d4)
+    u: f(0) - (a * cos(0) + b * sin(0)) == a - (a * 1 + b * 0) == 0 = by((fa, s0, c0), ring)
+    v: g(0) - (b * cos(0) - a * sin(0)) == b - (b * 1 - a * 0) == 0 = by((gb, s0, c0), ring)
+    ra: all(f(x) - (a * cos(x) + b * sin(x)) == 0 and g(x) - (b * cos(x) - a * sin(x)) == 0 for x in real) = L.rotation_zero
+    for x in real:
+        r: f(x) - (a * cos(x) + b * sin(x)) == 0 and g(x) - (b * cos(x) - a * sin(x)) == 0 = by(ra)
+        r1: f(x) == a * cos(x) + b * sin(x) = by(linarith, r)
+        r2: g(x) == b * cos(x) - a * sin(x) = by(linarith, r)
+        assert f(x) == a * cos(x) + b * sin(x) and g(x) == b * cos(x) - a * sin(x), by(L.conjI, r1, r2)
+
+
+@theorem(theory="transcendentals")
+def sin_cos_add(x: real, y: real):
+    show(sin(x + y) == sin(y) * cos(x) + cos(y) * sin(x) and cos(x + y) == cos(y) * cos(x) - sin(y) * sin(x))
+    for t in real:
+        i: has_real_derivative(lambda t: t, 1, atreal(t)) = L.has_real_derivative_id
+        k: has_real_derivative(lambda t: y, 0, atreal(t)) = L.has_real_derivative_const
+        a: has_real_derivative(lambda t: t + y, 1 + 0, atreal(t)) = by(L.has_real_derivative_add, i, k)
+        s: has_real_derivative(sin, cos(t + y), atreal(t + y)) = L.has_real_derivative_sin
+        c: has_real_derivative(lambda t: sin(t + y), cos(t + y) * (1 + 0), atreal(t)) = by(L.real_diff_chain_atreal, a, s)
+        e: cos(t + y) * (1 + 0) == cos(t + y) = L.real_mul_one_add_zero
+        assert has_real_derivative(lambda t: sin(t + y), cos(t + y), atreal(t)), by(e, c)
+    for t in real:
+        i: has_real_derivative(lambda t: t, 1, atreal(t)) = L.has_real_derivative_id
+        k: has_real_derivative(lambda t: y, 0, atreal(t)) = L.has_real_derivative_const
+        a: has_real_derivative(lambda t: t + y, 1 + 0, atreal(t)) = by(L.has_real_derivative_add, i, k)
+        s: has_real_derivative(cos, -sin(t + y), atreal(t + y)) = L.has_real_derivative_cos
+        c: has_real_derivative(lambda t: cos(t + y), -sin(t + y) * (1 + 0), atreal(t)) = by(L.real_diff_chain_atreal, a, s)
+        e: -sin(t + y) * (1 + 0) == -sin(t + y) = L.real_mul_one_add_zero
+        assert has_real_derivative(lambda t: cos(t + y), -sin(t + y), atreal(t)), by(e, c)
+    z: 0 + y == y = by(linarith)
+    s1: sin(0 + y) == sin(y) == sin(y) = by(z, L.eq_refl)
+    c1: cos(0 + y) == cos(y) == cos(y) = by(z, L.eq_refl)
+    ra: all(sin(x + y) == sin(y) * cos(x) + cos(y) * sin(x) and cos(x + y) == cos(y) * cos(x) - sin(y) * sin(x) for x in real) = L.rotation_unique
+    return by(ra)
+
+
+@theorem(theory="transcendentals")
+def sin_cos_neg(x: real):
+    show(sin(-x) == -sin(x) and -cos(-x) == -cos(x))
+    zs: real_sums(lambda i: IF(even(i), 0, power(real(-1), nat_divide(i - 1, 2))) * power(real(0), i) / of_nat(fact(i)), sin(0), from_(0)) = L.sin_type_sums
+    zc: real_sums(lambda i: IF(even(i), power(real(-1), nat_divide(i, 2)), 0) * power(real(0), i) / of_nat(fact(i)), cos(0), from_(0)) = L.cos_type_sums
+    s1: IF(even(nat(0)), 0, power(real(-1), nat_divide(nat(0) - 1, 2))) == 0 = L.sin_coeff_0
+    c1: IF(even(nat(0)), power(real(-1), nat_divide(nat(0), 2)), 0) == 1 = L.cos_coeff_0
+    s0: sin(0) == 0 = by(L.exp_type_at_zero, zs, s1)
+    c0: cos(0) == 1 = by(L.exp_type_at_zero, zc, c1)
+    for t in real:
+        i: has_real_derivative(lambda t: t, 1, atreal(t)) = L.has_real_derivative_id
+        m0: has_real_derivative(lambda t: -t, -1, atreal(t)) = by(L.has_real_derivative_neg, i)
+        m: has_real_derivative(uminus, -1, atreal(t)) = by(m0)
+        s: has_real_derivative(sin, cos(-t), atreal(-t)) = L.has_real_derivative_sin
+        c: has_real_derivative(lambda t: sin(-t), cos(-t) * -1, atreal(t)) = by(L.real_diff_chain_atreal, m, s)
+        e: cos(-t) * -1 == -cos(-t) = by(linarith)
+        assert has_real_derivative(lambda t: sin(-t), -cos(-t), atreal(t)), by(e, c)
+    for t in real:
+        i: has_real_derivative(lambda t: t, 1, atreal(t)) = L.has_real_derivative_id
+        m0: has_real_derivative(lambda t: -t, -1, atreal(t)) = by(L.has_real_derivative_neg, i)
+        m: has_real_derivative(uminus, -1, atreal(t)) = by(m0)
+        s: has_real_derivative(cos, -sin(-t), atreal(-t)) = L.has_real_derivative_cos
+        c: has_real_derivative(lambda t: cos(-t), -sin(-t) * -1, atreal(t)) = by(L.real_diff_chain_atreal, m, s)
+        d: has_real_derivative(lambda t: -cos(-t), -(-sin(-t) * -1), atreal(t)) = by(L.has_real_derivative_neg, c)
+        e: -(-sin(-t) * -1) == -sin(-t) = by(linarith)
+        assert has_real_derivative(lambda t: -cos(-t), -sin(-t), atreal(t)), by(e, d)
+    z: -real(0) == 0 = by(linarith)
+    s2: sin(-0) == sin(0) == 0 = by(z, s0)
+    c2: -cos(-0) == -cos(0) == -1 = by(z, c0)
+    ra: all(sin(-x) == 0 * cos(x) + -1 * sin(x) and -cos(-x) == -1 * cos(x) - 0 * sin(x) for x in real) = L.rotation_unique
+    r: sin(-x) == 0 * cos(x) + -1 * sin(x) and -cos(-x) == -1 * cos(x) - 0 * sin(x) = by(ra)
+    a: sin(-x) == -sin(x) = by(linarith, r)
+    b: -cos(-x) == -cos(x) = by(linarith, r)
+    return by(L.conjI, a, b)
+
+
+@theorem(theory="transcendentals")
+def sin_add(x: real, y: real):
+    show(sin(x + y) == sin(x) * cos(y) + cos(x) * sin(y))
+    h: sin(x + y) == sin(y) * cos(x) + cos(y) * sin(x) and cos(x + y) == cos(y) * cos(x) - sin(y) * sin(x) = L.sin_cos_add
+    return by(linarith, h)
+
+
+@theorem(theory="transcendentals")
+def cos_add(x: real, y: real):
+    show(cos(x + y) == cos(x) * cos(y) - sin(x) * sin(y))
+    h: sin(x + y) == sin(y) * cos(x) + cos(y) * sin(x) and cos(x + y) == cos(y) * cos(x) - sin(y) * sin(x) = L.sin_cos_add
+    return by(linarith, h)
+
+
+@theorem(theory="transcendentals")
+def sin_neg(x: real):
+    show(sin(-x) == -sin(x))
+    h: sin(-x) == -sin(x) and -cos(-x) == -cos(x) = L.sin_cos_neg
+    return by(linarith, h)
+
+
+@theorem(theory="transcendentals")
+def cos_neg(x: real):
+    show(cos(-x) == cos(x))
+    h: sin(-x) == -sin(x) and -cos(-x) == -cos(x) = L.sin_cos_neg
+    return by(linarith, h)
+
+
+@theorem(theory="transcendentals")
+def sin_nearzero():
+    show(any(0 < x and all(implies(0 < y, implies(y <= x, 0 < sin(y))) for y in real) for x in real))
+    d0: has_real_derivative(sin, cos(0), atreal(0)) = L.has_real_derivative_sin
+    c0: cos(0) == 1 = L.cos_at_zero_one
+    s0: sin(0) == 0 = L.sin_at_zero
+    t: tendsto_real(lambda x: (sin(x) - sin(0)) / (x - 0), cos(0), atreal(0)) = by(L.has_real_derivative_atreal, d0)
+    a: all(implies(0 < e, any(0 < d and all(implies(0 < abs(x - 0), implies(abs(x - 0) < d, abs((sin(x) - sin(0)) / (x - 0) - cos(0)) < e)) for x in real) for d in real)) for e in real) = by(L.reallim_atreal, t)
+    o: 0 < real(1) = by(linarith)
+    ex: any(0 < d and all(implies(0 < abs(x - 0), implies(abs(x - 0) < d, abs((sin(x) - sin(0)) / (x - 0) - cos(0)) < 1)) for x in real) for d in real) = by(a, o)
+    d = choose(ex)
+    dp: 0 < d = L.conjD1
+    da: all(implies(0 < abs(x - 0), implies(abs(x - 0) < d, abs((sin(x) - sin(0)) / (x - 0) - cos(0)) < 1)) for x in real) = L.conjD2
+    for y in real:
+        if 0 < y:
+            if y <= d / 2:
+                yp: 0 < y
+                yd: y <= d / 2
+                y1: 0 < abs(y - 0) = by(linarith, yp)
+                y2: abs(y - 0) < d = by(linarith, dp, yp, yd)
+                q: abs((sin(y) - sin(0)) / (y - 0) - cos(0)) < 1 = by(da, y1, y2)
+                q1: 0 < (sin(y) - sin(0)) / (y - 0) = by(linarith, q, c0)
+                q2: 0 < y - 0 = by(linarith, yp)
+                q3: 0 * (y - 0) < sin(y) - sin(0) = by(L.real_lt_rdiv_eq, q2, q1)
+                assert 0 < sin(y), by(linarith, q3, s0)
+    h: 0 < d / 2 = by(linarith, dp)
+    k: all(implies(0 < y, implies(y <= d / 2, 0 < sin(y))) for y in real) = auto
+    w: 0 < d / 2 and all(implies(0 < y, implies(y <= d / 2, 0 < sin(y))) for y in real) = by(L.conjI, h, k)
+    assert any(0 < x and all(implies(0 < y, implies(y <= x, 0 < sin(y))) for y in real) for x in real), by(witness=d / 2)
+
+
+@theorem(theory="transcendentals")
+def sin_sub_mul_cos_pos(u: real):
+    given(h0=0 <= u, h1=u <= pi)
+    show(u * cos(u) <= sin(u))
+    for t in real:
+        if t in real_closed_interval(0, u):
+            i: has_real_derivative(lambda t: t, 1, atreal(t)) = L.has_real_derivative_id
+            s: has_real_derivative(sin, cos(t), atreal(t)) = L.has_real_derivative_sin
+            c: has_real_derivative(cos, -sin(t), atreal(t)) = L.has_real_derivative_cos
+            m: has_real_derivative(lambda t: t * cos(t), t * -sin(t) + 1 * cos(t), atreal(t)) = by(L.has_real_derivative_mul_atreal, i, c)
+            d: has_real_derivative(lambda t: sin(t) - t * cos(t), cos(t) - (t * -sin(t) + 1 * cos(t)), atreal(t)) = by(L.has_real_derivative_sub, s, m)
+            e: cos(t) - (t * -sin(t) + 1 * cos(t)) == t * sin(t) = ring
+            d1: has_real_derivative(lambda t: sin(t) - t * cos(t), t * sin(t), atreal(t)) = by(e, d)
+            assert has_real_derivative(lambda t: sin(t) - t * cos(t), t * sin(t), within(atreal(t), real_closed_interval(0, u))), by(L.has_real_derivative_atreal_within, d1)
+    ex: any(x in real_closed_interval(0, u) and (sin(u) - u * cos(u)) - (sin(0) - 0 * cos(0)) == x * sin(x) * (u - 0) for x in real) = by(L.real_mvt_very_simple, h0)
+    x = choose(ex)
+    xi: x in real_closed_interval(0, u) = L.conjD1
+    xe: (sin(u) - u * cos(u)) - (sin(0) - 0 * cos(0)) == x * sin(x) * (u - 0) = L.conjD2
+    xs: x in {p for p in real if 0 <= p and p <= u} = by(L.real_closed_interval_def, xi)
+    xb: 0 <= x and x <= u = by(L.member_collect, xs)
+    x1: 0 <= x = by(L.conjD1, xb)
+    x2: x <= pi = by(linarith, xb, h1)
+    sp: 0 <= sin(x) = by(L.sin_pos_pi_le, x1, x2)
+    p: 0 <= x * sin(x) = by(L.real_le_mul, x1, sp)
+    u0: 0 <= u - 0 = by(linarith, h0)
+    p1: 0 <= x * sin(x) * (u - 0) = by(L.real_le_mul, p, u0)
+    z: 0 * cos(0) == 0 = L.real_mul_lzero
+    s0: sin(0) == 0 = L.sin_at_zero
+    return by(linarith, xe, p1, s0, z)
+
+
+@theorem(theory="transcendentals")
+def cos_pos_imp_lt_pi2(u: real):
+    given(h1=-pi < u, h2=u < pi, hc=0 < cos(u))
+    show(-(pi / 2) < u and u < pi / 2)
+    p: 0 < pi = L.pi_pos
+    if pi / 2 <= u:
+        a: pi / 2 <= u
+        s: sin(pi / 2 - u) == cos(u) = L.cos_sin
+        n: sin(-(u - pi / 2)) == -sin(u - pi / 2) = L.sin_neg
+        z: -(u - pi / 2) == pi / 2 - u = by(linarith)
+        n1: sin(pi / 2 - u) == sin(-(u - pi / 2)) == -sin(u - pi / 2) = by(z, n)
+        b1: 0 <= u - pi / 2 = by(linarith, a)
+        b2: u - pi / 2 <= pi = by(linarith, h2, p)
+        q: 0 <= sin(u - pi / 2) = by(L.sin_pos_pi_le, b1, b2)
+        x: u < pi / 2 = by(linarith, s, n1, q, hc)
+    else:
+        x: u < pi / 2 = by(linarith)
+    if u <= -(pi / 2):
+        a: u <= -(pi / 2)
+        s: sin(pi / 2 - u) == cos(u) = L.cos_sin
+        m: sin(-(u + pi / 2) + pi) == -sin(-(u + pi / 2)) = L.sin_periodic_pi
+        z: -(u + pi / 2) + pi == pi / 2 - u = by(linarith)
+        b1: 0 <= -(u + pi / 2) = by(linarith, a)
+        b2: -(u + pi / 2) <= pi = by(linarith, h1, p)
+        q: 0 <= sin(-(u + pi / 2)) = by(L.sin_pos_pi_le, b1, b2)
+        m1: sin(pi / 2 - u) == sin(-(u + pi / 2) + pi) == -sin(-(u + pi / 2)) = by(z, m)
+        y: -(pi / 2) < u = by(linarith, s, m1, q, hc)
+    else:
+        y: -(pi / 2) < u = by(linarith)
+    return by(L.conjI, y, x)
+
+
+@theorem(theory="transcendentals")
+def real_cos_add_factor(a: real, b: real, x: real, y: real):
+    show(a * b - x * a * (y * b) == a * b * (1 - x * y))
+    return ring
+
+
+@theorem(theory="transcendentals")
+def has_real_derivative_log(x: real):
+    given(hx=0 < x)
+    show(has_real_derivative(log, real_inverse(x), atreal(x)))
+    e: exp(log(x)) == x = L.exp_log
+    o: real_open(real_open_interval(log(x) - 1, log(x) + 1)) = L.real_open_real_interval
+    a1: log(x) - 1 < log(x) = by(linarith)
+    a2: log(x) < log(x) + 1 = by(linarith)
+    a3: log(x) - 1 < log(x) and log(x) < log(x) + 1 = by(L.conjI, a1, a2)
+    i: log(x) in real_open_interval(log(x) - 1, log(x) + 1) = by(L.in_real_open_interval, a3)
+    c: real_continuous_on(exp, real_open_interval(log(x) - 1, log(x) + 1)) = L.real_continuous_on_exp
+    for t in real:
+        if t in real_open_interval(log(x) - 1, log(x) + 1):
+            assert log(exp(t)) == t, by(L.log_exp)
+    d0: has_real_derivative(exp, exp(log(x)), atreal(log(x))) = L.has_real_derivative_exp
+    d: has_real_derivative(exp, x, atreal(log(x))) = by(e, d0)
+    n: ~(x == 0) = by(arith, hx)
+    return by(L.has_real_derivative_inverse_strong_x, o, i, c, d, n, e)
+
+
+@theorem(theory="transcendentals")
+def has_real_derivative_atn(x: real):
+    show(has_real_derivative(atn, real_inverse(1 + power(x, 2)), atreal(x)))
+    e: tan(atn(x)) == x = L.atn_tan
+    b: abs(atn(x)) < pi / 2 = L.atn_bound
+    o: real_open(real_open_interval(-(pi / 2), pi / 2)) = L.real_open_real_interval
+    a1: -(pi / 2) < atn(x) = by(linarith, b)
+    a2: atn(x) < pi / 2 = by(linarith, b)
+    a3: -(pi / 2) < atn(x) and atn(x) < pi / 2 = by(L.conjI, a1, a2)
+    i: atn(x) in real_open_interval(-(pi / 2), pi / 2) = by(L.in_real_open_interval, a3)
+    for t in real:
+        if t in real_open_interval(-(pi / 2), pi / 2):
+            ti: t in real_open_interval(-(pi / 2), pi / 2)
+            t3: -(pi / 2) < t and t < pi / 2 = by(L.in_real_open_interval, ti)
+            t1: -(pi / 2) < t = by(L.conjD1, t3)
+            t2: t < pi / 2 = by(L.conjD2, t3)
+            p: 0 < cos(t) = by(L.cos_pos_pi, t1, t2)
+            assert ~(cos(t) == 0), by(arith, p)
+    c: real_continuous_on(tan, real_open_interval(-(pi / 2), pi / 2)) = L.real_continuous_on_tan
+    for t in real:
+        if t in real_open_interval(-(pi / 2), pi / 2):
+            ti: t in real_open_interval(-(pi / 2), pi / 2)
+            t3: -(pi / 2) < t and t < pi / 2 = by(L.in_real_open_interval, ti)
+            t1: -(pi / 2) < t = by(L.conjD1, t3)
+            t2: t < pi / 2 = by(L.conjD2, t3)
+            assert atn(tan(t)) == t, by(L.tan_atn, t1, t2)
+    p: 0 < cos(atn(x)) = by(L.cos_pos_pi, a1, a2)
+    nz: ~(cos(atn(x)) == 0) = by(arith, p)
+    d0: has_real_derivative(tan, power(sec(atn(x)), 2), atreal(atn(x))) = by(L.has_real_derivative_tan, nz)
+    s: 1 + power(tan(atn(x)), 2) == power(sec(atn(x)), 2) = by(L.tan_sec, nz)
+    s1: power(sec(atn(x)), 2) == 1 + power(tan(atn(x)), 2) == 1 + power(x, 2) = by(s, e)
+    d: has_real_derivative(tan, 1 + power(x, 2), atreal(atn(x))) = by(s1, d0)
+    q: 0 <= power(x, 2) = by(nlinarith, x)
+    q1: 0 < 1 + power(x, 2) = by(linarith, q)
+    n: ~(1 + power(x, 2) == 0) = by(arith, q1)
+    return by(L.has_real_derivative_inverse_strong_x, o, i, c, d, n, e)
+
+
+@theorem(theory="transcendentals")
+def atn_le_x(x: real):
+    given(hx=0 <= x)
+    show(atn(x) <= x)
+    e: tan(atn(x)) == x = L.atn_tan
+    b: abs(atn(x)) < pi / 2 = L.atn_bound
+    if atn(x) <= 0:
+        u0: atn(x) <= 0
+        assert atn(x) <= x, by(linarith, hx, u0)
+    else:
+        n: ~(atn(x) <= 0)
+        u: 0 <= atn(x) = by(linarith, n)
+        a1: -(pi / 2) < atn(x) = by(linarith, b)
+        a2: atn(x) < pi / 2 = by(linarith, b)
+        a3: atn(x) <= pi = by(linarith, u, a2)
+        c: 0 < cos(atn(x)) = by(L.cos_pos_pi, a1, a2)
+        s: atn(x) * cos(atn(x)) <= sin(atn(x)) = L.sin_sub_mul_cos_pos
+        q: atn(x) <= sin(atn(x)) / cos(atn(x)) = by(L.real_le_rdiv_eq, c, s)
+        t: tan(atn(x)) == sin(atn(x)) / cos(atn(x)) = L.tan_def
+        assert atn(x) <= x, by(linarith, q, t, e)
+
+
+@theorem(theory="transcendentals")
+def atn_add_small(x: real, y: real):
+    given(h=abs(x * y) < 1)
+    show(atn(x) + atn(y) == atn((x + y) / (1 - x * y)))
+    ex: tan(atn(x)) == x = L.atn_tan
+    ey: tan(atn(y)) == y = L.atn_tan
+    bx: abs(atn(x)) < pi / 2 = L.atn_bound
+    by_: abs(atn(y)) < pi / 2 = L.atn_bound
+    x1: -(pi / 2) < atn(x) = by(linarith, bx)
+    x2: atn(x) < pi / 2 = by(linarith, bx)
+    y1: -(pi / 2) < atn(y) = by(linarith, by_)
+    y2: atn(y) < pi / 2 = by(linarith, by_)
+    cx: 0 < cos(atn(x)) = by(L.cos_pos_pi, x1, x2)
+    cy: 0 < cos(atn(y)) = by(L.cos_pos_pi, y1, y2)
+    nx: ~(cos(atn(x)) == 0) = by(arith, cx)
+    ny: ~(cos(atn(y)) == 0) = by(arith, cy)
+    tx: tan(atn(x)) == sin(atn(x)) / cos(atn(x)) = L.tan_def
+    ty: tan(atn(y)) == sin(atn(y)) / cos(atn(y)) = L.tan_def
+    sx: sin(atn(x)) / cos(atn(x)) * cos(atn(x)) == sin(atn(x)) = by(L.real_div_rmul, nx)
+    sy: sin(atn(y)) / cos(atn(y)) * cos(atn(y)) == sin(atn(y)) = by(L.real_div_rmul, ny)
+    tx1: sin(atn(x)) / cos(atn(x)) == x = by(linarith, tx, ex)
+    ty1: sin(atn(y)) / cos(atn(y)) == y = by(linarith, ty, ey)
+    sx1: sin(atn(x)) == sin(atn(x)) / cos(atn(x)) * cos(atn(x)) == x * cos(atn(x)) = by(sx, tx1)
+    sy1: sin(atn(y)) == sin(atn(y)) / cos(atn(y)) * cos(atn(y)) == y * cos(atn(y)) = by(sy, ty1)
+    ca: cos(atn(x) + atn(y)) == cos(atn(x)) * cos(atn(y)) - sin(atn(x)) * sin(atn(y)) = L.cos_add
+    cb: cos(atn(x)) * cos(atn(y)) - sin(atn(x)) * sin(atn(y)) == cos(atn(x)) * cos(atn(y)) - x * cos(atn(x)) * (y * cos(atn(y))) == cos(atn(x)) * cos(atn(y)) * (1 - x * y) = by((sx1, sy1), L.real_cos_add_factor)
+    pp: 0 < cos(atn(x)) * cos(atn(y)) = by(L.real_lt_mul, cx, cy)
+    pq: 0 < 1 - x * y = by(linarith, h)
+    pr: 0 < cos(atn(x)) * cos(atn(y)) * (1 - x * y) = by(L.real_lt_mul, pp, pq)
+    cp: 0 < cos(atn(x) + atn(y)) = by(linarith, ca, cb, pr)
+    nc: ~(cos(atn(x) + atn(y)) == 0) = by(arith, cp)
+    l1: -pi < atn(x) + atn(y) = by(linarith, x1, y1)
+    l2: atn(x) + atn(y) < pi = by(linarith, x2, y2)
+    r: -(pi / 2) < atn(x) + atn(y) and atn(x) + atn(y) < pi / 2 = by(L.cos_pos_imp_lt_pi2, l1, l2, cp)
+    r1: -(pi / 2) < atn(x) + atn(y) = by(L.conjD1, r)
+    r2: atn(x) + atn(y) < pi / 2 = by(L.conjD2, r)
+    t: tan(atn(x) + atn(y)) == (tan(atn(x)) + tan(atn(y))) / (1 - tan(atn(x)) * tan(atn(y))) = by(L.tan_add, nx, ny, nc)
+    f: atn(tan(atn(x) + atn(y))) == atn(x) + atn(y) = by(L.tan_atn, r1, r2)
+    t1: (tan(atn(x)) + tan(atn(y))) / (1 - tan(atn(x)) * tan(atn(y))) == (x + y) / (1 - x * y) == (x + y) / (1 - x * y) = by((ex, ey), L.eq_refl)
+    t2: tan(atn(x) + atn(y)) == (x + y) / (1 - x * y) = by(linarith, t, t1)
+    t3: (x + y) / (1 - x * y) == tan(atn(x) + atn(y)) = by(linarith, t2)
+    f1: atn((x + y) / (1 - x * y)) == atn(tan(atn(x) + atn(y))) == atn(x) + atn(y) = by(t3, f)
+    return by(linarith, f1)
+
+
+NEW: list[tuple[str, dict]] = [
+    ("exp", {
+        "name": "real_of_nat_Suc", "ty": "thm",
+        "vars": {"n": "nat"},
+        "prop": "of_nat (Suc n) = of_nat n + (1::real)",
+    }),
+    ("real_of_nat_Suc", {
+        "name": "real_of_nat_fact_pos", "ty": "thm",
+        "vars": {"n": "nat"},
+        "prop": "(0::real) < of_nat (fact n)",
+    }),
+    ("real_of_nat_fact_pos", {
+        "name": "real_of_nat_fact_Suc", "ty": "thm",
+        "vars": {"n": "nat"},
+        "prop": "(of_nat::nat ⇒ real) (fact (Suc n)) = of_nat (Suc n) * of_nat (fact n)",
+    }),
+    ("real_of_nat_fact_Suc", {
+        "name": "abs_ratio_half", "ty": "thm",
+        "vars": {"a": "real", "b": "real", "t": "real"},
+        "prop": "0 < b ⟶ 2 * abs a ≤ b ⟶ abs (a / b * t) ≤ 1 / 2 * abs t",
+    }),
+    ("abs_ratio_half", {
+        "name": "real_frac_mul", "ty": "thm",
+        "vars": {"a": "real", "b": "real", "c": "real", "d": "real"},
+        "prop": "a * b / (c * d) = a / c * (b / d)",
+    }),
+    ("real_frac_mul", {
+        "name": "exp_sums", "ty": "thm",
+        "vars": {"x": "real"},
+        "prop": "real_sums (λn. x ^ n / of_nat (fact n)) (exp x) (from 0)",
+    }),
+    ("exp_sums", {
+        "name": "exp_type_term_bound", "ty": "thm",
+        "vars": {"c": "real", "n": "nat", "r": "real", "x": "real"},
+        "prop": [
+            "abs c ≤ 1 ",
+            "⟶ abs x ≤ r ⟶ abs (c * x ^ n / of_nat (fact n)) ≤ r ^ n / of_nat (fact n)",
+        ],
+    }),
+    ("exp_type_term_bound", {
+        "name": "exp_type_summable", "ty": "thm",
+        "vars": {"c": "nat ⇒ real", "x": "real"},
+        "prop": [
+            "(∀n. abs (c n) ≤ 1) ",
+            "⟶ (∃l. real_sums (λn. c n * x ^ n / of_nat (fact n)) l (from 0))",
+        ],
+    }),
+    ("exp_type_summable", {
+        "name": "sum_from_0_Suc", "ty": "thm",
+        "vars": {"f": "nat ⇒ real", "n": "nat"},
+        "prop": "sum ({0..Suc n}) f = sum ({0..n}) f + f (Suc n)",
+    }),
+    ("sum_from_0_Suc", {
+        "name": "real_mul_div_cancel_left", "ty": "thm",
+        "vars": {"a": "real", "b": "real", "c": "real", "p": "real"},
+        "prop": "0 < a ⟶ 0 < b ⟶ c * (a * p) / (a * b) = c * p / b",
+    }),
+    ("real_mul_div_cancel_left", {
+        "name": "exp_type_term_derivative", "ty": "thm",
+        "vars": {"c": "real", "n": "nat", "s": "real set", "x": "real"},
+        "prop": [
+            "has_real_derivative (λt. c * t ^ n / of_nat (fact n)) ",
+            "  (c * (of_nat n * x ^ (n - 1)) / of_nat (fact n)) ",
+            "  (within (atreal x) s)",
+        ],
+    }),
+    ("exp_type_term_derivative", {
+        "name": "exp_type_term_shift", "ty": "thm",
+        "vars": {"c": "real", "i": "nat", "x": "real"},
+        "prop": [
+            "c * (of_nat (Suc i) * x ^ (Suc i - 1)) / of_nat (fact (Suc i)) = ",
+            "c * x ^ i / of_nat (fact i)",
+        ],
+    }),
+    ("exp_type_term_shift", {
+        "name": "zero_term", "ty": "thm",
+        "vars": {"a": "real", "b": "real", "d": "real"},
+        "prop": "a * (0 * b) / d = 0",
+    }),
+    ("zero_term", {
+        "name": "exp_type_partial_shift", "ty": "thm",
+        "vars": {"c": "nat ⇒ real", "n": "nat", "x": "real"},
+        "prop": [
+            "sum ({0..Suc n}) (λi. c i * (of_nat i * x ^ (i - 1)) / of_nat (fact i)) = ",
+            "sum ({0..n}) (λi. c (Suc i) * x ^ i / of_nat (fact i))",
+        ],
+    }),
+    ("exp_type_partial_shift", {
+        "name": "exp_type_tail_bound", "ty": "thm",
+        "vars": {"c": "nat ⇒ real", "l": "real", "n": "nat", "r": "real", "x": "real"},
+        "prop": [
+            "(∀n1. abs (c n1) ≤ 1) ",
+            "⟶ abs x ≤ r ",
+            "   ⟶ real_sums (λi. c i * x ^ i / of_nat (fact i)) l (from 0) ",
+            "      ⟶ abs (l - sum ({0..n}) (λi. c i * x ^ i / of_nat (fact i))) ≤ ",
+            "         exp r - sum ({0..n}) (λi. r ^ i / of_nat (fact i))",
+        ],
+    }),
+    ("exp_type_tail_bound", {
+        "name": "exp_partial_sums", "ty": "thm",
+        "vars": {"e": "real", "r": "real"},
+        "prop": "0 < e ⟶ (∃N. ∀n. N ≤ n ⟶ exp r - sum ({0..n}) (λi. r ^ i / of_nat (fact i)) < e)",
+    }),
+    ("exp_partial_sums", {
+        "name": "exp_type_derivative_uniform", "ty": "thm",
+        "vars": {"G": "real ⇒ real", "c": "nat ⇒ real", "e": "real", "r": "real"},
+        "prop": [
+            "0 < e ",
+            "⟶ (∀n. abs (c n) ≤ 1) ",
+            "   ⟶ (∀x. real_sums (λi. c (Suc i) * x ^ i / of_nat (fact i)) (G x) (from 0)) ",
+            "      ⟶ (∃N. ∀n. ∀x. N ≤ n ∧ x ∈ real_open_interval (-r) r ",
+            "                ⟶ abs ",
+            "                     (sum (from 0 ∩ {0..n}) (λi. c i * (of_nat i * x ^ (i - 1)) / of_nat (fact i)) - ",
+            "                      G x) ≤ ",
+            "                   e)",
+        ],
+    }),
+    ("exp_type_derivative_uniform", {
+        "name": "exp_type_has_real_derivative", "ty": "thm",
+        "vars": {"F": "real ⇒ real", "G": "real ⇒ real", "c": "nat ⇒ real", "x": "real"},
+        "prop": [
+            "(∀n. abs (c n) ≤ 1) ",
+            "⟶ (∀t. real_sums (λi. c i * t ^ i / of_nat (fact i)) (F t) (from 0)) ",
+            "   ⟶ (∀t. real_sums (λi. c (Suc i) * t ^ i / of_nat (fact i)) (G t) (from 0)) ",
+            "      ⟶ has_real_derivative F (G x) (atreal x)",
+        ],
+    }),
+    ("exp_type_has_real_derivative", {
+        "name": "exp_type_at_zero", "ty": "thm",
+        "vars": {"a": "real", "c": "nat ⇒ real", "l": "real"},
+        "prop": "real_sums (λi. c i * 0 ^ i / of_nat (fact i)) l (from 0) ⟶ c 0 = a ⟶ l = a",
+    }),
+    ("exp_type_at_zero", {
+        "name": "real_derivative_zero_eq", "ty": "thm",
+        "vars": {"a": "real", "b": "real", "f": "real ⇒ real"},
+        "prop": "(∀x. has_real_derivative f 0 (atreal x)) ⟶ f a = f b",
+    }),
+    ("real_derivative_zero_eq", {
+        "name": "real_derivative_zero_const", "ty": "thm",
+        "vars": {"f": "real ⇒ real"},
+        "prop": "(∀x. has_real_derivative f 0 (atreal x)) ⟶ (∃c. ∀x. f x = c)",
+    }),
+    ("real_derivative_zero_const", {
+        "name": "real_sums_ext", "ty": "thm",
+        "vars": {"f": "nat ⇒ real", "g": "nat ⇒ real", "l": "real", "s": "nat set"},
+        "prop": "(∀n. f n = g n) ⟶ real_sums f l s ⟶ real_sums g l s",
+    }),
+    ("real_sums_ext", {
+        "name": "exp_sums_unit", "ty": "thm",
+        "vars": {"x": "real"},
+        "prop": "real_sums (λi. 1 * x ^ i / of_nat (fact i)) (exp x) (from 0)",
+    }),
+    ("exp_sums_unit", {
+        "name": "real_deriv_cancel", "ty": "thm",
+        "vars": {"a": "real", "b": "real"},
+        "prop": "a * (b * -1) + a * (1 + 0) * b = 0",
+    }),
+    ("real_deriv_cancel", {
+        "name": "real_mul_swap3", "ty": "thm",
+        "vars": {"a": "real", "b": "real", "c": "real"},
+        "prop": "a * (b * c) = b * (a * c)",
+    }),
+    ("real_mul_swap3", {
+        "name": "if_mul_div", "ty": "thm",
+        "vars": {"P": "bool", "a": "real", "b": "real", "d": "real"},
+        "prop": "(if P then a * b / d else 0) = (if P then a else 0) * b / d",
+    }),
+    ("if_mul_div", {
+        "name": "abs_neg_one_power", "ty": "thm",
+        "vars": {"n": "nat"},
+        "prop": "abs (-(1::real) ^ n) = 1",
+    }),
+    ("abs_neg_one_power", {
+        "name": "cos_coeff_bound", "ty": "thm",
+        "vars": {"n": "nat"},
+        "prop": "abs (if even n then -(1::real) ^ (n DIV 2) else 0) ≤ 1",
+    }),
+    ("cos_coeff_bound", {
+        "name": "cos_coeff_Suc", "ty": "thm",
+        "vars": {"n": "nat"},
+        "prop": [
+            "(if even (Suc n) then -(1::real) ^ (Suc n DIV 2) else 0) = ",
+            "-(if even n then 0 else -1 ^ ((n - 1) DIV 2))",
+        ],
+    }),
+    ("cos_coeff_Suc", {
+        "name": "if_zero_mul_div", "ty": "thm",
+        "vars": {"P": "bool", "a": "real", "b": "real", "d": "real"},
+        "prop": "(if P then 0 else a * b / d) = (if P then 0 else a) * b / d",
+    }),
+    ("if_zero_mul_div", {
+        "name": "sin_coeff_bound", "ty": "thm",
+        "vars": {"n": "nat"},
+        "prop": "abs (if even n then (0::real) else -1 ^ ((n - 1) DIV 2)) ≤ 1",
+    }),
+    ("sin_coeff_bound", {
+        "name": "sin_coeff_Suc", "ty": "thm",
+        "vars": {"n": "nat"},
+        "prop": [
+            "(if even (Suc n) then (0::real) else -1 ^ ((Suc n - 1) DIV 2)) = ",
+            "(if even n then -1 ^ (n DIV 2) else 0)",
+        ],
+    }),
+    ("sin_coeff_Suc", {
+        "name": "neg_mul_div", "ty": "thm",
+        "vars": {"a": "real", "b": "real", "d": "real"},
+        "prop": "-(a * b / d) = -a * b / d",
+    }),
+    ("neg_mul_div", {
+        "name": "real_mul_div_swap", "ty": "thm",
+        "vars": {"a": "real", "b": "real", "d": "real"},
+        "prop": "a * b / d = a / d * b",
+    }),
+    ("real_mul_div_swap", {
+        "name": "real_square_sum_zero", "ty": "thm",
+        "vars": {"a": "real", "b": "real"},
+        "prop": "a * a + b * b = 0 ⟶ a = 0 ∧ b = 0",
+    }),
+    ("real_square_sum_zero", {
+        "name": "real_rotation_deriv", "ty": "thm",
+        "vars": {"a": "real", "b": "real"},
+        "prop": "a * b + b * a + (b * -a + -a * b) = 0",
+    }),
+    ("real_rotation_deriv", {
+        "name": "rotation_const", "ty": "thm",
+        "vars": {"f": "real ⇒ real", "g": "real ⇒ real", "x": "real"},
+        "prop": [
+            "(∀x1. has_real_derivative f (g x1) (atreal x1)) ",
+            "⟶ (∀x1. has_real_derivative g (-(f x1)) (atreal x1)) ",
+            "   ⟶ f x * f x + g x * g x = f 0 * f 0 + g 0 * g 0",
+        ],
+    }),
+    ("rotation_const", {
+        "name": "rotation_zero", "ty": "thm",
+        "vars": {"f": "real ⇒ real", "g": "real ⇒ real"},
+        "prop": [
+            "(∀x. has_real_derivative f (g x) (atreal x)) ",
+            "⟶ (∀x. has_real_derivative g (-(f x)) (atreal x)) ",
+            "   ⟶ f 0 = 0 ⟶ g 0 = 0 ⟶ (∀x. f x = 0 ∧ g x = 0)",
+        ],
+    }),
+    ("rotation_zero", {
+        "name": "sin_coeff_0", "ty": "thm",
+        "vars": {},
+        "prop": "(if even 0 then (0::real) else -1 ^ ((0 - 1) DIV 2)) = 0",
+    }),
+    ("sin_coeff_0", {
+        "name": "cos_coeff_0", "ty": "thm",
+        "vars": {},
+        "prop": "(if even 0 then -(1::real) ^ (0 DIV 2) else 0) = 1",
+    }),
+    ("cos_coeff_0", {
+        "name": "real_mul_one_add_zero", "ty": "thm",
+        "vars": {"a": "real"},
+        "prop": "a * (1 + 0) = a",
+    }),
+    ("sin", {
+        "name": "cos_type_sums", "ty": "thm",
+        "vars": {"x": "real"},
+        "prop": [
+            "real_sums (λn. (if even n then -1 ^ (n DIV 2) else 0) * x ^ n / of_nat (fact n)) ",
+            "  (cos x) ",
+            "  (from 0)",
+        ],
+    }),
+    ("cos_type_sums", {
+        "name": "cos_sums", "ty": "thm",
+        "vars": {"x": "real"},
+        "prop": [
+            "real_sums (λn. if even n then -1 ^ (n DIV 2) * x ^ n / of_nat (fact n) else 0) ",
+            "  (cos x) ",
+            "  (from 0)",
+        ],
+    }),
+    ("cos_sums", {
+        "name": "sin_type_sums", "ty": "thm",
+        "vars": {"x": "real"},
+        "prop": [
+            "real_sums ",
+            "  (λn. (if even n then 0 else -1 ^ ((n - 1) DIV 2)) * x ^ n / of_nat (fact n)) ",
+            "  (sin x) ",
+            "  (from 0)",
+        ],
+    }),
+    ("sin_type_sums", {
+        "name": "sin_sums", "ty": "thm",
+        "vars": {"x": "real"},
+        "prop": [
+            "real_sums ",
+            "  (λn. if even n then 0 else -1 ^ ((n - 1) DIV 2) * x ^ n / of_nat (fact n)) ",
+            "  (sin x) ",
+            "  (from 0)",
+        ],
+    }),
+    ("has_real_derivative_cos", {
+        "name": "rotation_unique", "ty": "thm",
+        "vars": {"a": "real", "b": "real", "f": "real ⇒ real", "g": "real ⇒ real"},
+        "prop": [
+            "(∀x. has_real_derivative f (g x) (atreal x)) ",
+            "⟶ (∀x. has_real_derivative g (-(f x)) (atreal x)) ",
+            "   ⟶ f 0 = a ",
+            "      ⟶ g 0 = b ⟶ (∀x. f x = a * cos x + b * sin x ∧ g x = b * cos x - a * sin x)",
+        ],
+    }),
+    ("rotation_unique", {
+        "name": "sin_cos_add", "ty": "thm",
+        "vars": {"x": "real", "y": "real"},
+        "prop": [
+            "sin (x + y) = sin y * cos x + cos y * sin x ∧ ",
+            "cos (x + y) = cos y * cos x - sin y * sin x",
+        ],
+    }),
+    ("sin_cos_add", {
+        "name": "sin_cos_neg", "ty": "thm",
+        "vars": {"x": "real"},
+        "prop": "sin (-x) = -(sin x) ∧ -(cos (-x)) = -(cos x)",
+    }),
+    ("sin_pos_pi_le", {
+        "name": "sin_sub_mul_cos_pos", "ty": "thm",
+        "vars": {"u": "real"},
+        "prop": "0 ≤ u ⟶ u ≤ pi ⟶ u * cos u ≤ sin u",
+    }),
+    ("sin_sub_mul_cos_pos", {
+        "name": "cos_pos_imp_lt_pi2", "ty": "thm",
+        "vars": {"u": "real"},
+        "prop": "-pi < u ⟶ u < pi ⟶ 0 < cos u ⟶ -(pi / 2) < u ∧ u < pi / 2",
+    }),
+    ("cos_pos_imp_lt_pi2", {
+        "name": "real_cos_add_factor", "ty": "thm",
+        "vars": {"a": "real", "b": "real", "x": "real", "y": "real"},
+        "prop": "a * b - x * a * (y * b) = a * b * (1 - x * y)",
+    }),
+]
+
+
+# ruff: noqa: F722, F841, F842  (steps and "'a net" are pyproof, not Python)
+# --- Repaired proofs: stored proofs that did not replay or had gaps, in theory order ------
+
+from typing import TypeVar  # noqa: E402
+
+from holpy.kernel.type import RealType, TFun  # noqa: E402
+from holpy.pyproof import Domain, Fn, register_domain  # noqa: E402
+
+a = TypeVar("a")
+
+
+@register_domain("real_functions")
+def _real_functions(compiler, node):
+    """``any(P(l) for l in real_functions)``: pyproof has no domain for ``real ⇒ real``."""
+    return Domain(TFun(RealType, RealType))
+
+
+NEW += [
+    ("cos_npi", {
+        "name": "integer_real_of_nat", "ty": "thm", "vars": {"n": "nat"},
+        "prop": "integer ((of_nat n)::real)"}),
+    ("cos_sec_inverse", {
+        "name": "tan_total", "ty": "thm", "vars": {"y": "real"},
+        "prop": "∃x. -(pi / 2) < x ∧ x < pi / 2 ∧ tan x = y"}),
+    ("atn", {
+        "name": "atn_works", "ty": "thm", "vars": {"y": "real"},
+        "prop": "-(pi / 2) < atn y ∧ atn y < pi / 2 ∧ tan (atn y) = y"}),
+    ("rpow_sub", {
+        "name": "rpow_nat_sub", "ty": "thm", "vars": {"x": "real", "m": "nat", "n": "nat"},
+        "prop": "¬(x = 0) ⟶ x ^ ((of_nat::nat ⇒ real) m - (of_nat::nat ⇒ real) n) = x ^ m / x ^ n"}),
+]
+
+
+@theorem(theory="transcendentals")
+def real_exp_le_x(x: real):
+    show(1 + x <= exp(x))
+    e0: exp(0) == 1 = L.real_exp_0
+    for a in real:
+        for b in real:
+            if a < b:
+                for t in real:
+                    if t in real_closed_interval(a, b):
+                        d: has_real_derivative(exp, exp(t), atreal(t)) = L.has_real_derivative_exp
+                        w: has_real_derivative(exp, exp(t), within(atreal(t), real_closed_interval(a, b))) = L.has_real_derivative_atreal_within
+                ex: any((t in real_open_interval(a, b)) & (exp(b) - exp(a) == exp(t) * (b - a)) for t in real) = L.real_mvt_simple
+                t = choose(ex)
+                tin: t in real_open_interval(a, b) = L.conjD1
+                tv: exp(b) - exp(a) == exp(t) * (b - a) = L.conjD2
+                ts: t in {p for p in real if (a < p) & (p < b)} = by(L.real_open_interval_def, tin)
+                tb: (a < t) & (t < b) = by(L.member_collect, ts)
+                both: ((a < t) & (t < b)) & (exp(b) - exp(a) == exp(t) * (b - a)) = L.conjI
+                mvt: any(((a < t) & (t < b)) & (exp(b) - exp(a) == exp(t) * (b - a)) for t in real) = by(witness=t)
+    mvt_all: all(all(implies(a < b, any(((a < t) & (t < b)) & (exp(b) - exp(a) == exp(t) * (b - a)) for t in real)) for b in real) for a in real)
+    for a in real:
+        for b in real:
+            if a < b:
+                m: any(((a < t) & (t < b)) & (exp(b) - exp(a) == exp(t) * (b - a)) for t in real) = mvt_all
+                t = choose(m)
+                tv: exp(b) - exp(a) == exp(t) * (b - a) = L.conjD2
+                tp: 0 < exp(t) = L.real_exp_pos_lt
+                gap: 0 < b - a = linarith
+                prod: 0 < exp(t) * (b - a) = L.real_lt_mul
+                mono: exp(a) < exp(b) = by(linarith, tv, prod)
+    mono_all: all(all(implies(a < b, exp(a) < exp(b)) for b in real) for a in real)
+    if 0 < x:
+        m: any(((0 < t) & (t < x)) & (exp(x) - exp(0) == exp(t) * (x - 0)) for t in real) = mvt_all
+        t = choose(m)
+        tb: (0 < t) & (t < x) = L.conjD1
+        tl: 0 < t = L.conjD1
+        tv: exp(x) - exp(0) == exp(t) * (x - 0) = L.conjD2
+        big: exp(0) < exp(t) = mono_all
+        hx: 0 < x
+        steep: 1 < exp(t) = by(linarith, big, e0)
+        prod: 1 * x < exp(t) * x = by(nlinarith, steep, hx)
+        flat: x - 0 == x = linarith
+        val: exp(x) - exp(0) == exp(t) * (x - 0) == exp(t) * x = by(tv, flat)
+        fin: 1 + x <= exp(x) = by(linarith, val, prod, e0)
+    else:
+        if x < 0:
+            m: any(((x < t) & (t < 0)) & (exp(0) - exp(x) == exp(t) * (0 - x)) for t in real) = mvt_all
+            t = choose(m)
+            tb: (x < t) & (t < 0) = L.conjD1
+            tl: t < 0 = L.conjD2
+            tv: exp(0) - exp(x) == exp(t) * (0 - x) = L.conjD2
+            small: exp(t) < exp(0) = mono_all
+            hx: x < 0
+            slow: exp(t) < 1 = by(linarith, small, e0)
+            prod: exp(t) * (0 - x) < 1 * (0 - x) = by(nlinarith, slow, hx)
+            neg: 1 + x <= exp(x) = by(linarith, tv, prod, e0)
+        else:
+            z: x == 0 = auto
+            ez: exp(x) == exp(0) == 1 = by(z, e0)
+            neg: 1 + x <= exp(x) = by(linarith, z, ez)
+
+
+@theorem(theory="transcendentals")
+def sin_bound(x: real):
+    show(abs(sin(x)) <= 1)
+    circle: power(sin(x), 2) + power(cos(x), 2) == 1 = L.sin_circle
+    lower: -1 <= sin(x) = by(nlinarith, circle)
+    upper: sin(x) <= 1 = by(nlinarith, circle)
+    return by(arith, lower, upper)
+
+
+@theorem(theory="transcendentals")
+def cos_bound(x: real):
+    show(abs(cos(x)) <= 1)
+    circle: power(sin(x), 2) + power(cos(x), 2) == 1 = L.sin_circle
+    lower: -1 <= cos(x) = by(nlinarith, circle)
+    upper: cos(x) <= 1 = by(nlinarith, circle)
+    return by(arith, lower, upper)
+
+
+@theorem(theory="transcendentals")
+def exp_log(x: real):
+    given(h=0 < x)
+    show(exp(log(x)) == x)
+    inv: 0 < 1 / x = by(arith, h)
+    big: 1 + 1 / x <= exp(1 / x) = L.real_exp_le_x
+    recip: exp(1 / x) * exp(-(1 / x)) == 1 = L.real_exp_neg_mul
+    pos: 0 < exp(-(1 / x)) = L.real_exp_pos_lt
+    xx: x * (1 / x) == 1 = by(arith, h)
+    above: 1 / x <= exp(1 / x) = by(linarith, big)
+    scaled: exp(-(1 / x)) * (1 / x) <= exp(-(1 / x)) * exp(1 / x) = by(nlinarith, above, pos)
+    unit: exp(-(1 / x)) * (1 / x) <= 1 = by(nlinarith, scaled, recip)
+    times_x: exp(-(1 / x)) * (1 / x) * x <= 1 * x = by(nlinarith, unit, h)
+    same_x: exp(-(1 / x)) * (1 / x) * x == exp(-(1 / x)) * (x * (1 / x)) == exp(-(1 / x)) * 1 == exp(-(1 / x)) = by(ring, xx, L.real_mul_rid)
+    low: exp(-(1 / x)) <= x = by(linarith, times_x, same_x)
+    up: 1 + x <= exp(x) = L.real_exp_le_x
+    high: x <= exp(x) = by(linarith, up)
+    order: -(1 / x) <= x = by(linarith, inv, h)
+    for t in real:
+        if t in real_closed_interval(-(1 / x), x):
+            d: has_real_derivative(exp, exp(t), atreal(t)) = L.has_real_derivative_exp
+            c: real_continuous(exp, atreal(t)) = L.has_real_derivative_imp_continuous_atreal
+            w: real_continuous(exp, within(atreal(t), real_closed_interval(-(1 / x), x))) = L.real_continuous_atreal_withinreal
+    cont: real_continuous_on(exp, real_closed_interval(-(1 / x), x)) = L.real_continuous_on_eq_continuous_within
+    ivt: any((t in real_closed_interval(-(1 / x), x)) & (exp(t) == x) for t in real) = L.real_ivt_increasing
+    y = choose(ivt)
+    ey: exp(y) == x = L.conjD2
+    for z in real:
+        if exp(z) == x:
+            ez: exp(z) == x
+            same: exp(z) == exp(y) = by(linarith, ez, ey)
+            eq: z == y = L.real_exp_inj
+    ly: log(x) == y = by(L.log_def, L.the_equality)
+    out: exp(log(x)) == exp(y) == x = by(ly, ey)
+
+
+@theorem(theory="transcendentals")
+def integer_real_of_nat(n: nat):
+    show(integer(real(n)))
+    r: real(n) == real(n) = auto
+    some: any(real(n) == real(k) for k in nat) = by(witness=n)
+    out: any(real(n) == real(k) for k in nat) | any(real(n) == -real(k) for k in nat) = auto
+    return L.integer_cases
+
+
+@theorem(theory="transcendentals")
+def sin_pimul_eq_0(n: real):
+    show((sin(n * pi) == 0) == integer(n))
+    for m in real:
+        if integer(m):
+            cases: any(m == real(k) for k in nat) | any(m == -real(k) for k in nat) = L.integer_cases
+            if any(m == real(k) for k in nat):
+                up: any(m == real(k) for k in nat)
+                k = choose(up)
+                mk: m == real(k)
+                zero: sin(m * pi) == sin(real(k) * pi) == 0 = by(mk, L.sin_npi)
+            elif any(m == -real(k) for k in nat):
+                down: any(m == -real(k) for k in nat)
+                k = choose(down)
+                mk: m == -real(k)
+                flip: m * pi == -real(k) * pi == -(real(k) * pi) = by(mk, L.real_mul_lneg)
+                at_k: sin(real(k) * pi) == 0 = L.sin_npi
+                neg: sin(m * pi) == sin(-(real(k) * pi)) == -sin(real(k) * pi) = by(flip, L.sin_neg)
+                zero: sin(m * pi) == 0 = by(linarith, neg, at_k)
+    whole: all(implies(integer(m), sin(m * pi) == 0) for m in real)
+    if sin(n * pi) == 0:
+        sn: sin(n * pi) == 0
+        split: any(any(integer(m) & ((0 <= r) & ((r < 1) & (n == m + r))) for r in real) for m in real) = L.real_truncate
+        m = choose(split)
+        split_r: any(integer(m) & ((0 <= r) & ((r < 1) & (n == m + r))) for r in real)
+        r = choose(split_r)
+        im: integer(m) = auto
+        r0: 0 <= r = auto
+        r1: r < 1 = auto
+        nm: n == m + r = auto
+        sm: sin(m * pi) == 0 = whole
+        circle: power(sin(m * pi), 2) + power(cos(m * pi), 2) == 1 = L.sin_circle
+        parts: n * pi == (m + r) * pi == m * pi + r * pi = by(nm, ring)
+        add: sin(n * pi) == sin(m * pi + r * pi) == sin(m * pi) * cos(r * pi) + cos(m * pi) * sin(r * pi) == cos(m * pi) * sin(r * pi) = by(parts, L.sin_add, (sm, L.real_mul_lzero, L.real_add_lid))
+        prod: cos(m * pi) * sin(r * pi) == 0 = by(linarith, add, sn)
+        if 0 < r:
+            pp: 0 < pi = L.pi_pos
+            low: 0 < r * pi = L.real_lt_mul
+            high: r * pi < pi = by(nlinarith, r1, pp)
+            spos: 0 < sin(r * pi) = L.sin_pos_pi
+            snz: ~(sin(r * pi) == 0) = by(auto, spos)
+            cz: cos(m * pi) == 0 = by(auto, prod, snz, L.real_entire)
+            absurd: real(0) == 1 = by(nlinarith, circle, sm, cz)
+            rz: r == 0 = by(arith, absurd)
+        else:
+            rz: r == 0 = auto
+        same: n == m = by(linarith, nm, rz)
+        fwd: integer(n) = by(same, im)
+    if integer(n):
+        bwd: sin(n * pi) == 0 = whole
+    return L.iffI(fwd, bwd)
+
+
+@theorem(theory="transcendentals")
+def sin_eq_0(x: real):
+    show((sin(x) == 0) == any(integer(n) & (x == n * pi) for n in real))
+    pp: 0 < pi = L.pi_pos
+    pz: ~(pi == 0) = by(auto, pp)
+    back: x / pi * pi == x = L.real_div_rmul
+    key: (sin(x / pi * pi) == 0) == integer(x / pi) = L.sin_pimul_eq_0
+    if sin(x) == 0:
+        sx: sin(x) == 0
+        sq: sin(x / pi * pi) == sin(x) == 0 = by(back, sx)
+        iq: integer(x / pi) = by(auto, key, sq)
+        xq: x == x / pi * pi = back
+        both: integer(x / pi) & (x == x / pi * pi) = auto
+        fwd: any(integer(n) & (x == n * pi) for n in real) = by(witness=x / pi)
+    if any(integer(n) & (x == n * pi) for n in real):
+        ex: any(integer(n) & (x == n * pi) for n in real)
+        n = choose(ex)
+        i: integer(n) = auto
+        xn: x == n * pi = auto
+        at_n: (sin(n * pi) == 0) == integer(n) = L.sin_pimul_eq_0
+        bwd: sin(x) == 0 = by(auto, at_n, i, xn)
+    return L.iffI(fwd, bwd)
+
+
+@theorem(theory="transcendentals")
+def sin_zero_pi(x: real):
+    show((sin(x) == 0) == (any(x == real(n) * pi for n in nat) | any(x == -(real(n) * pi) for n in nat)))
+    key: (sin(x) == 0) == any(integer(n) & (x == n * pi) for n in real) = L.sin_eq_0
+    if sin(x) == 0:
+        ex: any(integer(n) & (x == n * pi) for n in real) = auto
+        m = choose(ex)
+        im: integer(m) = auto
+        xm: x == m * pi = auto
+        cases: any(m == real(k) for k in nat) | any(m == -real(k) for k in nat) = L.integer_cases
+        if any(m == real(k) for k in nat):
+            up: any(m == real(k) for k in nat)
+            k = choose(up)
+            mk: m == real(k)
+            xk: x == m * pi == real(k) * pi = by(xm, mk)
+            some: any(x == real(n) * pi for n in nat) = by(witness=k)
+            out: any(x == real(n) * pi for n in nat) | any(x == -(real(n) * pi) for n in nat) = auto
+        elif any(m == -real(k) for k in nat):
+            down: any(m == -real(k) for k in nat)
+            k = choose(down)
+            mk: m == -real(k)
+            xk: x == m * pi == -(real(k) * pi) = by(xm, (mk, L.real_mul_lneg))
+            some: any(x == -(real(n) * pi) for n in nat) = by(witness=k)
+            out: any(x == real(n) * pi for n in nat) | any(x == -(real(n) * pi) for n in nat) = auto
+    if any(x == real(n) * pi for n in nat) | any(x == -(real(n) * pi) for n in nat):
+        if any(x == real(n) * pi for n in nat):
+            up: any(x == real(n) * pi for n in nat)
+            k = choose(up)
+            xk: x == real(k) * pi
+            zero: sin(x) == sin(real(k) * pi) == 0 = by(xk, L.sin_npi)
+        elif any(x == -(real(n) * pi) for n in nat):
+            down: any(x == -(real(n) * pi) for n in nat)
+            k = choose(down)
+            xk: x == -(real(k) * pi)
+            at_k: sin(real(k) * pi) == 0 = L.sin_npi
+            neg: sin(x) == sin(-(real(k) * pi)) == -sin(real(k) * pi) = by(xk, L.sin_neg)
+            zero: sin(x) == 0 = by(linarith, neg, at_k)
+    return L.iffI
+
+
+@theorem(theory="transcendentals")
+def sincos_principal_value(x: real):
+    show(any(((-pi < y) & (y <= pi)) & ((sin(y) == sin(x)) & (cos(y) == cos(x))) for y in real))
+    pp: 0 < pi = L.pi_pos
+    p2: 0 < 2 * pi = by(linarith, pp)
+    pz: ~(2 * pi == 0) = by(auto, p2)
+    split: any(any(integer(m) & ((0 <= r) & ((r < 1) & ((pi - x) / (2 * pi) == m + r))) for r in real) for m in real) = L.real_truncate
+    m = choose(split)
+    split_r: any(integer(m) & ((0 <= r) & ((r < 1) & ((pi - x) / (2 * pi) == m + r))) for r in real)
+    r = choose(split_r)
+    im: integer(m) = auto
+    r0: 0 <= r = auto
+    r1: r < 1 = auto
+    q: (pi - x) / (2 * pi) == m + r = auto
+    back: 2 * pi * ((pi - x) / (2 * pi)) == pi - x = L.real_div_lmul
+    eq: 2 * pi * (m + r) == 2 * pi * ((pi - x) / (2 * pi)) == pi - x = by(q, back)
+    flat: 2 * pi * (m + r) == 2 * pi * m + 2 * (r * pi) = ring
+    turns: x + 2 * pi * m == pi - 2 * (r * pi) = by(linarith, eq, flat)
+    p0: 0 <= pi = by(linarith, pp)
+    rp: 0 <= r * pi = L.real_le_mul
+    rq: r * pi < pi = by(nlinarith, r1, pp)
+    low: -pi < x + 2 * pi * m = by(linarith, turns, rq)
+    high: x + 2 * pi * m <= pi = by(linarith, turns, rp)
+    s0: sin(2 * pi * m) == 0 = L.sin_integer_2pi
+    c0: cos(2 * pi * m) == 1 = L.cos_integer_2pi
+    s: sin(x + 2 * pi * m) == sin(x) * cos(2 * pi * m) + cos(x) * sin(2 * pi * m) == sin(x) * 1 + cos(x) * 0 == sin(x) = by(L.sin_add, (s0, c0), ring)
+    c: cos(x + 2 * pi * m) == cos(x) * cos(2 * pi * m) - sin(x) * sin(2 * pi * m) == cos(x) * 1 - sin(x) * 0 == cos(x) = by(L.cos_add, (s0, c0), ring)
+    y: ((-pi < x + 2 * pi * m) & (x + 2 * pi * m <= pi)) & ((sin(x + 2 * pi * m) == sin(x)) & (cos(x + 2 * pi * m) == cos(x))) = by(auto, low, high, s, c)
+    return by(witness=x + 2 * pi * m)
+
+
+@theorem(theory="transcendentals")
+def cos_eq_1(x: real):
+    show((cos(x) == 1) == any(integer(n) & (x == 2 * n * pi) for n in real))
+    key: (cos(x) == 1) == (any(x == real(k) * 2 * pi for k in nat) | any(x == -(real(k) * 2 * pi) for k in nat)) = L.cos_one_2pi
+    if cos(x) == 1:
+        cases: any(x == real(k) * 2 * pi for k in nat) | any(x == -(real(k) * 2 * pi) for k in nat) = auto
+        if any(x == real(k) * 2 * pi for k in nat):
+            up: any(x == real(k) * 2 * pi for k in nat)
+            k = choose(up)
+            xk: x == real(k) * 2 * pi
+            ik: integer(real(k)) = L.integer_real_of_nat
+            xk2: x == 2 * real(k) * pi = by(linarith, xk)
+            both: integer(real(k)) & (x == 2 * real(k) * pi) = auto
+            some: any(integer(n) & (x == 2 * n * pi) for n in real) = by(witness=real(k))
+        elif any(x == -(real(k) * 2 * pi) for k in nat):
+            down: any(x == -(real(k) * 2 * pi) for k in nat)
+            k = choose(down)
+            xk: x == -(real(k) * 2 * pi)
+            ik0: integer(real(k)) = L.integer_real_of_nat
+            neg: integer(-real(k)) = L.integer_neg
+            # not -real(k): the stored form of that instance does not parse back
+            same: 0 - real(k) == -real(k) = linarith
+            ik: integer(0 - real(k)) = by(same, neg)
+            xk2: x == 2 * (0 - real(k)) * pi = by(linarith, xk)
+            both: integer(0 - real(k)) & (x == 2 * (0 - real(k)) * pi) = auto
+            some: any(integer(n) & (x == 2 * n * pi) for n in real) = by(witness=0 - real(k))
+    if any(integer(n) & (x == 2 * n * pi) for n in real):
+        ex: any(integer(n) & (x == 2 * n * pi) for n in real)
+        n = choose(ex)
+        i: integer(n) = auto
+        xn: x == 2 * n * pi = auto
+        xn2: x == 2 * pi * n = by(linarith, xn)
+        one: cos(x) == cos(2 * pi * n) == 1 = by(xn2, L.cos_integer_2pi)
+    return L.iffI
+
+
+@theorem(theory="transcendentals")
+def sin_eq_1(x: real):
+    show((sin(x) == 1) == any(integer(n) & (x == (2 * n + 1 / 2) * pi) for n in real))
+    turn: cos(pi / 2 - x) == sin(x) = L.sin_cos
+    key: (cos(pi / 2 - x) == 1) == any(integer(n) & (pi / 2 - x == 2 * n * pi) for n in real) = L.cos_eq_1
+    if sin(x) == 1:
+        sx: sin(x) == 1
+        cx: cos(pi / 2 - x) == sin(x) == 1 = by(turn, sx)
+        ex: any(integer(n) & (pi / 2 - x == 2 * n * pi) for n in real) = by(auto, key, cx)
+        n = choose(ex)
+        i: integer(n) = auto
+        xn: pi / 2 - x == 2 * n * pi = auto
+        j: integer(-n) = L.integer_neg
+        xn2: x == (2 * -n + 1 / 2) * pi = by(nlinarith, xn)
+        both: integer(-n) & (x == (2 * -n + 1 / 2) * pi) = auto
+        fwd: any(integer(n) & (x == (2 * n + 1 / 2) * pi) for n in real) = by(witness=-n)
+    if any(integer(n) & (x == (2 * n + 1 / 2) * pi) for n in real):
+        ex: any(integer(n) & (x == (2 * n + 1 / 2) * pi) for n in real)
+        n = choose(ex)
+        i: integer(n) = auto
+        xn: x == (2 * n + 1 / 2) * pi = auto
+        j: integer(-n) = L.integer_neg
+        xn2: pi / 2 - x == 2 * pi * -n = by(nlinarith, xn)
+        one: sin(x) == cos(pi / 2 - x) == cos(2 * pi * -n) == 1 = by(turn, xn2, L.cos_integer_2pi)
+    return L.iffI
+
+
+@theorem(theory="transcendentals")
+def sin_eq_minus1(x: real):
+    show((sin(x) == -1) == any(integer(n) & (x == (2 * n + 3 / 2) * pi) for n in real))
+    split: real(3) / 2 == 1 + 1 / 2 = nlinarith
+    pp: 0 < pi = L.pi_pos
+    for n in real:
+        low: (2 * n + 1 / 2) * pi == 2 * (n * pi) + pi / 2 = by(arith, pp)
+    for n in real:
+        high: (2 * n + (1 + 1 / 2)) * pi == 2 * (n * pi) + pi + pi / 2 = by(arith, pp)
+        shifted: (2 * n + 3 / 2) * pi == (2 * n + (1 + 1 / 2)) * pi == 2 * (n * pi) + pi + pi / 2 = by(split, high)
+    lows: all((2 * n + 1 / 2) * pi == 2 * (n * pi) + pi / 2 for n in real)
+    highs: all((2 * n + 3 / 2) * pi == 2 * (n * pi) + pi + pi / 2 for n in real)
+    neg: sin(-x) == -sin(x) = L.sin_neg
+    key: (sin(-x) == 1) == any(integer(n) & (-x == (2 * n + 1 / 2) * pi) for n in real) = L.sin_eq_1
+    e1: real(1) == of_nat(1) = L.real_one_def
+    i1n: integer(of_nat(1)) = L.integer_real_of_nat
+    i1: integer(real(1)) = by(e1, i1n)
+    if sin(x) == -1:
+        sx: sin(x) == -1
+        cx: sin(-x) == 1 = by(linarith, neg, sx)
+        ex: any(integer(n) & (-x == (2 * n + 1 / 2) * pi) for n in real) = by(auto, key, cx)
+        n = choose(ex)
+        i: integer(n) = auto
+        xn: -x == (2 * n + 1 / 2) * pi = auto
+        j: integer(-n) = L.integer_neg
+        k: integer(-n - 1) = L.integer_sub
+        up: (2 * (-n - 1) + 3 / 2) * pi == 2 * ((-n - 1) * pi) + pi + pi / 2 = highs
+        down: (2 * n + 1 / 2) * pi == 2 * (n * pi) + pi / 2 = lows
+        turn: (-n - 1) * pi == -(n * pi) - pi = by(arith, pp)
+        xn2: x == (2 * (-n - 1) + 3 / 2) * pi = by(linarith, xn, up, down, turn)
+        both: integer(-n - 1) & (x == (2 * (-n - 1) + 3 / 2) * pi) = auto
+        fwd: any(integer(n) & (x == (2 * n + 3 / 2) * pi) for n in real) = by(witness=-n - 1)
+    if any(integer(n) & (x == (2 * n + 3 / 2) * pi) for n in real):
+        ex: any(integer(n) & (x == (2 * n + 3 / 2) * pi) for n in real)
+        n = choose(ex)
+        i: integer(n) = auto
+        xn: x == (2 * n + 3 / 2) * pi = auto
+        j: integer(-n) = L.integer_neg
+        k: integer(-n - 1) = L.integer_sub
+        up: (2 * n + 3 / 2) * pi == 2 * (n * pi) + pi + pi / 2 = highs
+        down: (2 * (-n - 1) + 1 / 2) * pi == 2 * ((-n - 1) * pi) + pi / 2 = lows
+        turn: (-n - 1) * pi == -(n * pi) - pi = by(arith, pp)
+        xn2: -x == (2 * (-n - 1) + 1 / 2) * pi = by(linarith, xn, up, down, turn)
+        both: integer(-n - 1) & (-x == (2 * (-n - 1) + 1 / 2) * pi) = auto
+        some: any(integer(n) & (-x == (2 * n + 1 / 2) * pi) for n in real) = by(witness=-n - 1)
+        cx: sin(-x) == 1 = by(auto, key, some)
+        bwd: sin(x) == -1 = by(linarith, neg, cx)
+    return L.iffI
+
+
+@theorem(theory="transcendentals")
+def cos_eq_minus1(x: real):
+    show((cos(x) == -1) == any(integer(n) & (x == (2 * n + 1) * pi) for n in real))
+    half: cos(x + pi) == -cos(x) = L.cos_periodic_pi
+    key: (cos(x + pi) == 1) == any(integer(n) & (x + pi == 2 * n * pi) for n in real) = L.cos_eq_1
+    e1: real(1) == of_nat(1) = L.real_one_def
+    i1n: integer(of_nat(1)) = L.integer_real_of_nat
+    i1: integer(real(1)) = by(e1, i1n)
+    if cos(x) == -1:
+        sx: cos(x) == -1
+        cx: cos(x + pi) == 1 = by(linarith, half, sx)
+        ex: any(integer(n) & (x + pi == 2 * n * pi) for n in real) = by(auto, key, cx)
+        n = choose(ex)
+        i: integer(n) = auto
+        xn: x + pi == 2 * n * pi = auto
+        k: integer(n - 1) = L.integer_sub
+        xn2: x == (2 * (n - 1) + 1) * pi = by(linarith, xn)
+        both: integer(n - 1) & (x == (2 * (n - 1) + 1) * pi) = auto
+        fwd: any(integer(n) & (x == (2 * n + 1) * pi) for n in real) = by(witness=n - 1)
+    if any(integer(n) & (x == (2 * n + 1) * pi) for n in real):
+        ex: any(integer(n) & (x == (2 * n + 1) * pi) for n in real)
+        n = choose(ex)
+        i: integer(n) = auto
+        xn: x == (2 * n + 1) * pi = auto
+        k: integer(n + 1) = L.integer_add
+        xn2: x + pi == 2 * (n + 1) * pi = by(linarith, xn)
+        both: integer(n + 1) & (x + pi == 2 * (n + 1) * pi) = auto
+        some: any(integer(n) & (x + pi == 2 * n * pi) for n in real) = by(witness=n + 1)
+        cx: cos(x + pi) == 1 = by(auto, key, some)
+        bwd: cos(x) == -1 = by(linarith, half, cx)
+    return L.iffI
+
+
+@theorem(theory="transcendentals")
+def sin_eq(x: real, y: real):
+    show((sin(x) == sin(y)) == any(integer(n) & ((x == y + 2 * n * pi) | (x == -y + (2 * n + 1) * pi)) for n in real))
+    pp: 0 < pi = L.pi_pos
+    for n in real:
+        whole: (2 * n + 1) * pi == 2 * (n * pi) + pi = by(arith, pp)
+        half: (n + 1 / 2) * pi == n * pi + pi / 2 = by(arith, pp)
+        double: (2 * n + 1) * pi == 2 * ((n + 1 / 2) * pi) = by(linarith, whole, half)
+    odd: all((2 * n + 1) * pi == 2 * ((n + 1 / 2) * pi) for n in real)
+    diff: sin(x) - sin(y) == 2 * sin((x - y) / 2) * cos((x + y) / 2) = L.real_sub_sin
+    szero: (sin((x - y) / 2) == 0) == any(integer(n) & ((x - y) / 2 == n * pi) for n in real) = L.sin_eq_0
+    czero: (cos((x + y) / 2) == 0) == any(integer(n) & ((x + y) / 2 == (n + 1 / 2) * pi) for n in real) = L.cos_eq_0
+    if sin(x) == sin(y):
+        same: sin(x) == sin(y)
+        prod: sin((x - y) / 2) * cos((x + y) / 2) == 0 = by(nlinarith, diff, same)
+        either: (sin((x - y) / 2) == 0) | (cos((x + y) / 2) == 0) = L.real_entire
+        if sin((x - y) / 2) == 0:
+            ex: any(integer(n) & ((x - y) / 2 == n * pi) for n in real) = auto
+            n = choose(ex)
+            i: integer(n) = auto
+            e: (x - y) / 2 == n * pi = auto
+            xn: x == y + 2 * n * pi = by(linarith, e)
+            both: integer(n) & ((x == y + 2 * n * pi) | (x == -y + (2 * n + 1) * pi)) = by(auto, i, xn)
+            out: any(integer(n) & ((x == y + 2 * n * pi) | (x == -y + (2 * n + 1) * pi)) for n in real) = by(witness=n)
+        elif cos((x + y) / 2) == 0:
+            ex: any(integer(n) & ((x + y) / 2 == (n + 1 / 2) * pi) for n in real) = auto
+            n = choose(ex)
+            i: integer(n) = auto
+            e: (x + y) / 2 == (n + 1 / 2) * pi = auto
+            r: (2 * n + 1) * pi == 2 * ((n + 1 / 2) * pi) = odd
+            xn: x == -y + (2 * n + 1) * pi = by(linarith, e, r)
+            both: integer(n) & ((x == y + 2 * n * pi) | (x == -y + (2 * n + 1) * pi)) = by(auto, i, xn)
+            out: any(integer(n) & ((x == y + 2 * n * pi) | (x == -y + (2 * n + 1) * pi)) for n in real) = by(witness=n)
+    if any(integer(n) & ((x == y + 2 * n * pi) | (x == -y + (2 * n + 1) * pi)) for n in real):
+        ex: any(integer(n) & ((x == y + 2 * n * pi) | (x == -y + (2 * n + 1) * pi)) for n in real)
+        n = choose(ex)
+        i: integer(n) = auto
+        either: (x == y + 2 * n * pi) | (x == -y + (2 * n + 1) * pi) = auto
+        if x == y + 2 * n * pi:
+            xn: x == y + 2 * n * pi
+            e: (x - y) / 2 == n * pi = by(linarith, xn)
+            both: integer(n) & ((x - y) / 2 == n * pi) = auto
+            some: any(integer(n) & ((x - y) / 2 == n * pi) for n in real) = by(witness=n)
+            z: sin((x - y) / 2) == 0 = by(auto, szero, some)
+            pz: sin((x - y) / 2) * cos((x + y) / 2) == 0 = by(L.real_entire, auto)
+            d0: sin(x) - sin(y) == 0 = by(nlinarith, diff, pz)
+            out: sin(x) == sin(y) = by(linarith, d0)
+        elif x == -y + (2 * n + 1) * pi:
+            xn: x == -y + (2 * n + 1) * pi
+            r: (2 * n + 1) * pi == 2 * ((n + 1 / 2) * pi) = odd
+            e: (x + y) / 2 == (n + 1 / 2) * pi = by(linarith, xn, r)
+            both: integer(n) & ((x + y) / 2 == (n + 1 / 2) * pi) = auto
+            some: any(integer(n) & ((x + y) / 2 == (n + 1 / 2) * pi) for n in real) = by(witness=n)
+            z: cos((x + y) / 2) == 0 = by(auto, czero, some)
+            pz: sin((x - y) / 2) * cos((x + y) / 2) == 0 = by(L.real_entire, auto)
+            d0: sin(x) - sin(y) == 0 = by(nlinarith, diff, pz)
+            out: sin(x) == sin(y) = by(linarith, d0)
+    return L.iffI
+
+
+@theorem(theory="transcendentals")
+def tan_pi4():
+    show(tan(pi / 4) == 1)
+    pp: 0 < pi = L.pi_pos
+    quarter: pi / 4 == 1 / 4 * pi = by(arith, pp)
+    s: sin(pi / 4) == sin(1 / 4 * pi) == sqrt(2) / 2 = by(quarter, L.real_sin_pi4)
+    c: cos(pi / 4) == cos(1 / 4 * pi) == sqrt(2) / 2 = by(quarter, L.real_cos_pi4)
+    root: 0 < sqrt(2) = L.sqrt_pos_lt
+    half: 0 < sqrt(2) / 2 = by(linarith, root)
+    nonzero: ~(sqrt(2) / 2 == 0) = by(auto, half)
+    chain: tan(pi / 4) == sin(pi / 4) / cos(pi / 4) == sqrt(2) / 2 / (sqrt(2) / 2) == 1 = by(L.tan_def, (s, c), L.real_div_refl)
+
+
+@theorem(theory="transcendentals")
+def real_abs_sin_bound_lt(x: real):
+    given(h=~(x == 0))
+    show(abs(sin(x)) < abs(x))
+    pp: 0 < pi = L.pi_pos
+    for b in real:
+        if 0 < b:
+            for t in real:
+                if t in real_closed_interval(0, b):
+                    d: has_real_derivative(sin, cos(t), atreal(t)) = L.has_real_derivative_sin
+                    w: has_real_derivative(sin, cos(t), within(atreal(t), real_closed_interval(0, b))) = L.has_real_derivative_atreal_within
+            ex: any((t in real_open_interval(0, b)) & (sin(b) - sin(0) == cos(t) * (b - 0)) for t in real) = L.real_mvt_simple
+            t = choose(ex)
+            tin: t in real_open_interval(0, b) = L.conjD1
+            tv: sin(b) - sin(0) == cos(t) * (b - 0) = L.conjD2
+            ts: t in {p for p in real if (0 < p) & (p < b)} = by(L.real_open_interval_def, tin)
+            tb: (0 < t) & (t < b) = by(L.member_collect, ts)
+            s0: sin(0) == 0 = L.real_sin_0
+            flat: b - 0 == b = linarith
+            val: sin(b) - sin(0) == cos(t) * (b - 0) == cos(t) * b = by(tv, flat)
+            v: sin(b) == cos(t) * b = by(linarith, val, s0)
+            both: ((0 < t) & (t < b)) & (sin(b) == cos(t) * b) = L.conjI
+            mvt: any(((0 < t) & (t < b)) & (sin(b) == cos(t) * b) for t in real) = by(witness=t)
+    mvt_all: all(implies(0 < b, any(((0 < t) & (t < b)) & (sin(b) == cos(t) * b) for t in real)) for b in real)
+    half: 0 < pi / 2 = by(linarith, pp)
+    at_half: any(((0 < t) & (t < pi / 2)) & (sin(pi / 2) == cos(t) * (pi / 2)) for t in real) = mvt_all
+    u = choose(at_half)
+    su: sin(pi / 2) == cos(u) * (pi / 2) = L.conjD2
+    one: sin(pi / 2) == 1 = L.real_sin_pi2
+    cu: cos(u) <= 1 = L.cos_ubound
+    prod: cos(u) * (pi / 2) <= 1 * (pi / 2) = by(nlinarith, cu, half)
+    two: 2 <= pi = by(linarith, su, one, prod)
+    for b in real:
+        if 0 < b:
+            b0: 0 < b
+            if b < pi:
+                bp: b < pi
+                m: any(((0 < t) & (t < b)) & (sin(b) == cos(t) * b) for t in real) = mvt_all
+                t = choose(m)
+                tb: (0 < t) & (t < b) = L.conjD1
+                t0: 0 < t = L.conjD1
+                t1: t < b = L.conjD2
+                sb: sin(b) == cos(t) * b = L.conjD2
+                tp: t < pi = by(linarith, t1, bp)
+                tp2: t <= pi = by(linarith, tp)
+                t02: 0 <= t = by(linarith, t0)
+                zero: real(0) <= 0 = linarith
+                full: pi <= pi = linarith
+                c0: cos(0) == 1 = L.real_cos_0
+                cp: cos(pi) == -1 = L.real_cos_pi
+                hi: cos(t) < cos(0) = L.cos_mono_lt
+                lo: cos(pi) < cos(t) = L.cos_mono_lt
+                hi1: cos(t) < 1 = by(linarith, hi, c0)
+                lo1: -1 < cos(t) = by(linarith, lo, cp)
+                hib: cos(t) * b < 1 * b = by(nlinarith, hi1, b0)
+                lob: -1 * b < cos(t) * b = by(nlinarith, lo1, b0)
+                fin: abs(sin(b)) < b = by(arith, sb, hib, lob)
+            else:
+                bp: pi <= b = by(arith)
+                bound: abs(sin(b)) <= 1 = L.sin_bound
+                fin: abs(sin(b)) < b = by(linarith, bound, bp, two)
+    pos: all(implies(0 < b, abs(sin(b)) < b) for b in real)
+    if 0 < x:
+        x0: 0 < x
+        f: abs(sin(x)) < x = pos
+        out: abs(sin(x)) < abs(x) = by(arith, f, x0)
+    else:
+        nx: ~(0 < x)
+        x1: 0 < -x = by(arith, nx, h)
+        f: abs(sin(-x)) < -x = pos
+        s: sin(-x) == -sin(x) = L.sin_neg
+        out: abs(sin(x)) < abs(x) = by(arith, f, x1, s)
+
+
+@theorem(theory="transcendentals")
+def tan_total(y: real):
+    show(any((-(pi / 2) < x) & ((x < pi / 2) & (tan(x) == y)) for x in real))
+    pp: 0 < pi = L.pi_pos
+    for v in real:
+        if 0 <= v:
+            vv: 0 <= power(v, 2) = L.real_pow_le
+            q: 0 < 1 + power(v, 2) = by(linarith, vv)
+            q0: 0 <= 1 + power(v, 2) = by(linarith, vv)
+            r: 0 < sqrt(1 + power(v, 2)) = L.sqrt_pos_lt
+            rr: power(sqrt(1 + power(v, 2)), 2) == 1 + power(v, 2) = L.sqrt_pow_2
+            inv: 0 < 1 / sqrt(1 + power(v, 2)) = by(arith, r)
+            inv0: 0 <= 1 / sqrt(1 + power(v, 2)) = by(linarith, inv)
+            unit: 1 / sqrt(1 + power(v, 2)) * sqrt(1 + power(v, 2)) == 1 = by(arith, r)
+            for w in real:
+                if w * sqrt(1 + power(v, 2)) == 1:
+                    wr: w * sqrt(1 + power(v, 2)) == 1
+                    sq: power(w, 2) * power(sqrt(1 + power(v, 2)), 2) == power(w * sqrt(1 + power(v, 2)), 2) == power(real(1), 2) == 1 = by(ring, wr, ring)
+                    circ: power(w, 2) + power(v * w, 2) == power(w, 2) * (1 + power(v, 2)) == power(w, 2) * power(sqrt(1 + power(v, 2)), 2) == 1 = by(ring, rr, sq)
+            circ_all: all(implies(w * sqrt(1 + power(v, 2)) == 1, power(w, 2) + power(v * w, 2) == 1) for w in real)
+            circle: power(1 / sqrt(1 + power(v, 2)), 2) + power(v * (1 / sqrt(1 + power(v, 2))), 2) == 1 = by(circ_all, unit)
+            prod: 0 <= v * (1 / sqrt(1 + power(v, 2))) = L.real_le_mul
+            pt: any((0 <= t) & ((t <= pi / 2) & ((1 / sqrt(1 + power(v, 2)) == cos(t)) & (v * (1 / sqrt(1 + power(v, 2))) == sin(t)))) for t in real) = L.sincos_total_pi2
+            t = choose(pt)
+            t0: 0 <= t = auto
+            t1: t <= pi / 2 = auto
+            ct: 1 / sqrt(1 + power(v, 2)) == cos(t) = auto
+            st: v * (1 / sqrt(1 + power(v, 2))) == sin(t) = auto
+            st2: sin(t) == v * (1 / sqrt(1 + power(v, 2))) == v * cos(t) = by(st, ct)
+            cp: 0 < cos(t) = by(linarith, inv, ct)
+            c2: cos(pi / 2) == 0 = L.real_cos_pi2
+            if t == pi / 2:
+                te: t == pi / 2
+                cz: cos(t) == cos(pi / 2) == 0 = by(te, c2)
+                strict: t < pi / 2 = by(linarith, cz, cp)
+            else:
+                ne: ~(t == pi / 2)
+                strict: t < pi / 2 = by(arith, t1, ne)
+            tt: tan(t) == sin(t) / cos(t) = L.tan_def
+            dv: sin(t) / cos(t) == v = by(arith, cp, st2)
+            tv: tan(t) == v = by(linarith, tt, dv)
+            pack: (0 <= t) & ((t < pi / 2) & (tan(t) == v)) = auto
+            pos: any((0 <= t) & ((t < pi / 2) & (tan(t) == v)) for t in real) = by(witness=t)
+    all_pos: all(implies(0 <= v, any((0 <= t) & ((t < pi / 2) & (tan(t) == v)) for t in real)) for v in real)
+    if 0 <= y:
+        ex: any((0 <= t) & ((t < pi / 2) & (tan(t) == y)) for t in real) = all_pos
+        t = choose(ex)
+        t0: 0 <= t = auto
+        lo: -(pi / 2) < t = by(linarith, t0, pp)
+        pack: (-(pi / 2) < t) & ((t < pi / 2) & (tan(t) == y)) = auto
+        fin: any((-(pi / 2) < x) & ((x < pi / 2) & (tan(x) == y)) for x in real) = by(witness=t)
+    else:
+        yn: 0 <= -y = by(arith)
+        ex: any((0 <= t) & ((t < pi / 2) & (tan(t) == -y)) for t in real) = all_pos
+        t = choose(ex)
+        t0: 0 <= t = auto
+        t1: t < pi / 2 = auto
+        ty: tan(t) == -y = auto
+        lo: -(pi / 2) < -t = by(linarith, t1)
+        hi: -t < pi / 2 = by(linarith, t0, pp)
+        neg: tan(-t) == -tan(t) = L.tan_neg
+        val: tan(-t) == y = by(linarith, neg, ty)
+        pack: (-(pi / 2) < -t) & ((-t < pi / 2) & (tan(-t) == y)) = auto
+        fin: any((-(pi / 2) < x) & ((x < pi / 2) & (tan(x) == y)) for x in real) = by(witness=-t)
+
+
+@theorem(theory="transcendentals")
+def atn_works(y: real):
+    show((-(pi / 2) < atn(y)) & ((atn(y) < pi / 2) & (tan(atn(y)) == y)))
+    ex: any((-(pi / 2) < x) & ((x < pi / 2) & (tan(x) == y)) for x in real) = L.tan_total
+    x = choose(ex)
+    fx: (-(pi / 2) < x) & ((x < pi / 2) & (tan(x) == y))
+    x0: -(pi / 2) < x = auto
+    x1: x < pi / 2 = auto
+    tx: tan(x) == y = auto
+    for z in real:
+        if (-(pi / 2) < z) & ((z < pi / 2) & (tan(z) == y)):
+            z0: -(pi / 2) < z = auto
+            z1: z < pi / 2 = auto
+            tz: tan(z) == y = auto
+            le: (tan(z) <= tan(x)) == (z <= x) = L.tan_mono_le_eq
+            ge: (tan(x) <= tan(z)) == (x <= z) = L.tan_mono_le_eq
+            a: tan(z) <= tan(x) = by(linarith, tz, tx)
+            b: tan(x) <= tan(z) = by(linarith, tz, tx)
+            zx: z <= x = by(auto, le, a)
+            xz: x <= z = by(auto, ge, b)
+            eq: z == x = by(auto, zx, xz)
+    val: atn(y) == x = by(L.atn_def, L.the_equality)
+    return by(val, fx)
+
+
+@theorem(theory="transcendentals")
+def atn_tan(y: real):
+    show(tan(atn(y)) == y)
+    all3: (-(pi / 2) < atn(y)) & ((atn(y) < pi / 2) & (tan(atn(y)) == y)) = L.atn_works
+    return auto
+
+
+@theorem(theory="transcendentals")
+def atn_bound(y: real):
+    show(abs(atn(y)) < pi / 2)
+    all3: (-(pi / 2) < atn(y)) & ((atn(y) < pi / 2) & (tan(atn(y)) == y)) = L.atn_works
+    lo: -(pi / 2) < atn(y) = auto
+    hi: atn(y) < pi / 2 = auto
+    return by(arith, lo, hi)
+
+
+@theorem(theory="transcendentals")
+def tan_atn(x: real):
+    given(lo=-(pi / 2) < x, hi=x < pi / 2)
+    show(atn(tan(x)) == x)
+    all3: (-(pi / 2) < atn(tan(x))) & ((atn(tan(x)) < pi / 2) & (tan(atn(tan(x))) == tan(x))) = L.atn_works
+    a0: -(pi / 2) < atn(tan(x)) = auto
+    a1: atn(tan(x)) < pi / 2 = auto
+    same: tan(atn(tan(x))) == tan(x) = auto
+    le: (tan(atn(tan(x))) <= tan(x)) == (atn(tan(x)) <= x) = L.tan_mono_le_eq
+    ge: (tan(x) <= tan(atn(tan(x)))) == (x <= atn(tan(x))) = L.tan_mono_le_eq
+    a: tan(atn(tan(x))) <= tan(x) = by(linarith, same)
+    b: tan(x) <= tan(atn(tan(x))) = by(linarith, same)
+    u: atn(tan(x)) <= x = by(auto, le, a)
+    v: x <= atn(tan(x)) = by(auto, ge, b)
+    return by(auto, u, v)
+
+
+@theorem(theory="transcendentals")
+def root_1(n: nat):
+    show(root(n, 1) == 1)
+    sign: real_sgn(real(1)) == 1 = L.real_sgn_imp_pos
+    one: abs(real(1)) == 1 = auto
+    l: log(real(1)) / of_nat(n) == real(0) / of_nat(n) == 0 = by(L.log_1, (L.real_divide_def, L.real_mul_lzero))
+    chain: root(n, 1) == real_sgn(real(1)) * exp(log(abs(real(1))) / of_nat(n)) == 1 * exp(log(real(1)) / of_nat(n)) == 1 * exp(real(0)) == 1 = by(L.root_def, (sign, one), l, (L.real_exp_0, L.real_mul_lid))
+
+
+@theorem(theory="transcendentals")
+def real_root_pow_gen(m: nat, n: nat, x: real):
+    show(root(n, power(x, m)) == power(root(n, x), m))
+    match m:
+        case 0:
+            c0: root(n, power(x, 0)) == root(n, 1) == 1 == power(root(n, x), 0) = by(L.real_nat_power_def_1, L.root_1, L.real_nat_power_def_1)
+        case Suc(k):
+            ih = real_root_pow_gen(k, n, x)
+            c1: root(n, power(x, Suc(k))) == root(n, x * power(x, k)) == root(n, x) * root(n, power(x, k)) == root(n, x) * power(root(n, x), k) == power(root(n, x), Suc(k)) = by(L.real_nat_power_def_2, L.real_root_mul, ih, L.real_nat_power_def_2)
+
+
+@theorem(theory="transcendentals")
+def rpow_pos_le(x: real, y: real):
+    given(h=0 <= x)
+    show(0 <= power(x, y))
+    if 0 < x:
+        pos: 0 < power(x, y) = L.rpow_pos_lt
+        fin: 0 <= power(x, y) = by(linarith, pos)
+    else:
+        zero: x == 0 = auto
+        irr: ~(real(0) < 0) = auto
+        val: power(x, y) == power(real(0), y) == (1 if y == 0 else 0) = by(zero, (L.real_real_power_def, L.if_not_P, L.if_P))
+        if y == 0:
+            one: power(x, y) == (1 if y == 0 else 0) == 1 = by(val, L.if_P)
+            fin: 0 <= power(x, y) = by(linarith, one)
+        else:
+            nil: power(x, y) == (1 if y == 0 else 0) == 0 = by(val, L.if_not_P)
+            fin: 0 <= power(x, y) = by(linarith, nil)
+
+
+@theorem(theory="transcendentals")
+def rpow_lt2(x: real, y: real, z: real):
+    given(h=0 <= x, hxy=x < y, hz=0 < z)
+    show(power(x, z) < power(y, z))
+    ypos: 0 < y = linarith
+    if 0 < x:
+        l: log(x) < log(y) = L.log_mono_lt_imp
+        zl: z * log(x) < z * log(y) = by(nlinarith, l, hz)
+        e: exp(z * log(x)) < exp(z * log(y)) = L.real_exp_mono_lt
+        px: power(x, z) == exp(z * log(x)) = by((L.real_real_power_def, L.if_P))
+        py: power(y, z) == exp(z * log(y)) = by((L.real_real_power_def, L.if_P))
+        fin: power(x, z) < power(y, z) = by(linarith, e, px, py)
+    else:
+        zero: x == 0 = auto
+        pos: 0 < power(y, z) = L.rpow_pos_lt
+        irr: ~(real(0) < 0) = auto
+        nz: ~(z == 0) = by(auto, hz)
+        val: power(x, z) == power(real(0), z) == 0 = by(zero, (L.real_real_power_def, L.if_not_P, L.if_P, L.if_not_P))
+        fin: power(x, z) < power(y, z) = by(linarith, val, pos)
+
+
+@theorem(theory="transcendentals")
+def rpow_zero(y: real):
+    show(power(real(0), y) == (1 if y == 0 else 0))
+    irr: ~(real(0) < 0) = auto
+    same: real(0) == 0 = auto
+    return by((L.real_real_power_def, L.if_not_P, L.if_P))
+
+
+@theorem(theory="transcendentals")
+def rpow_nat_sub(x: real, m: nat, n: nat):
+    given(h=~(x == 0))
+    show(power(x, real(m) - real(n)) == power(x, m) / power(x, n))
+    for a in nat:
+        for b in nat:
+            if b <= a:
+                sub: real(a - b) == real(a) - real(b) = by((L.real_of_nat_minus, L.if_P))
+                val: power(x, real(a) - real(b)) == power(x, real(a - b)) == power(x, a - b) == power(x, a) / power(x, b) = by(sub, L.rpow_pow, L.real_pow_sub)
+    up: all(all(implies(b <= a, power(x, real(a) - real(b)) == power(x, a) / power(x, b)) for b in nat) for a in nat)
+    if n <= m:
+        out: power(x, real(m) - real(n)) == power(x, m) / power(x, n) = up
+    else:
+        le: m <= n = by(linarith)
+        back: power(x, real(n) - real(m)) == power(x, n) / power(x, m) = up
+        # d stands for real(n) - real(m): the stored form of -(real(n) - real(m)) does not parse back
+        for d in real:
+            if d == real(n) - real(m):
+                dv: d == real(n) - real(m)
+                neg: real(m) - real(n) == -d = by(linarith, dv)
+                out: power(x, real(m) - real(n)) == power(x, -d) == real_inverse(power(x, d)) == real_inverse(power(x, real(n) - real(m))) == real_inverse(power(x, n) / power(x, m)) == power(x, m) * real_inverse(power(x, n)) == power(x, m) / power(x, n) = by(neg, L.rpow_neg, dv, back, ((L.real_divide_def, L.real_inv_mul, L.real_inv_inv, L.real_mult_comm)), L.real_divide_def)
+        any_d: all(implies(d == real(n) - real(m), power(x, real(m) - real(n)) == power(x, m) / power(x, n)) for d in real)
+        refl: real(n) - real(m) == real(n) - real(m) = L.eq_refl
+        out: power(x, real(m) - real(n)) == power(x, m) / power(x, n) = by(any_d, refl)
+
+
+@theorem(theory="transcendentals")
+def rpow_add_integer(m: real, n: real, x: real):
+    given(hm=integer(m), hn=integer(n), hz=~((x == 0) & ((m + n == 0) & ~(n == 0))))
+    show(power(x, m + n) == power(x, m) * power(x, n))
+    if x == 0:
+        x0: x == 0
+        zm: power(real(0), m) == (1 if m == 0 else 0) = L.rpow_zero
+        zn: power(real(0), n) == (1 if n == 0 else 0) = L.rpow_zero
+        zs: power(real(0), m + n) == (1 if m + n == 0 else 0) = L.rpow_zero
+        if n == 0:
+            n0: n == 0
+            s: m + n == m = by(linarith, n0)
+            p1: power(x, n) == power(x, real(0)) == 1 = by(n0, L.rpow_0)
+            out: power(x, m + n) == power(x, m) == power(x, m) * 1 == power(x, m) * power(x, n) = by(s, L.real_mul_rid, p1)
+        else:
+            sn: ~(m + n == 0) = auto
+            v1: power(x, m + n) == power(real(0), m + n) == 0 = by(x0, (L.rpow_zero, L.if_not_P))
+            v2: power(x, n) == power(real(0), n) == 0 = by(x0, (L.rpow_zero, L.if_not_P))
+            out: power(x, m + n) == 0 == power(x, m) * 0 == power(x, m) * power(x, n) = by(v1, L.real_mul_rzero, v2)
+    else:
+        for t in real:
+            if integer(t):
+                cases: any(t == real(k) for k in nat) | any(t == -real(k) for k in nat) = L.integer_cases
+                if any(t == real(k) for k in nat):
+                    ex: any(t == real(k) for k in nat)
+                    k = choose(ex)
+                    tk: t == real(k)
+                    z: real(0) == of_nat(0) = L.real_zero_def
+                    e2: t == real(k) - of_nat(0) = by(linarith, tk, z)
+                    i1: any(t == real(k) - real(b) for b in nat) = by(witness=0)
+                    i2: any(any(t == real(a) - real(b) for b in nat) for a in nat) = by(witness=k)
+                elif any(t == -real(k) for k in nat):
+                    ex: any(t == -real(k) for k in nat)
+                    k = choose(ex)
+                    tk: t == -real(k)
+                    z: real(0) == of_nat(0) = L.real_zero_def
+                    e2: t == of_nat(0) - real(k) = by(linarith, tk, z)
+                    i1: any(t == of_nat(0) - real(b) for b in nat) = by(witness=k)
+                    i2: any(any(t == real(a) - real(b) for b in nat) for a in nat) = by(witness=0)
+        split: all(implies(integer(t), any(any(t == real(a) - real(b) for b in nat) for a in nat)) for t in real)
+        sm: any(any(m == real(a) - real(b) for b in nat) for a in nat) = split
+        a = choose(sm)
+        sm2: any(m == real(a) - real(b) for b in nat)
+        b = choose(sm2)
+        em: m == real(a) - real(b)
+        tn: any(any(n == real(a) - real(b) for b in nat) for a in nat) = split
+        c = choose(tn)
+        tn2: any(n == real(c) - real(b) for b in nat)
+        d = choose(tn2)
+        en: n == real(c) - real(d)
+        ac: real(a + c) == real(a) + real(c) = L.real_of_nat_add
+        bd: real(b + d) == real(b) + real(d) = L.real_of_nat_add
+        es: m + n == real(a + c) - real(b + d) = by(linarith, em, en, ac, bd)
+        pm: power(x, m) == power(x, real(a) - real(b)) == power(x, a) / power(x, b) = by(em, L.rpow_nat_sub)
+        pn: power(x, n) == power(x, real(c) - real(d)) == power(x, c) / power(x, d) = by(en, L.rpow_nat_sub)
+        ps: power(x, m + n) == power(x, real(a + c) - real(b + d)) == power(x, a + c) / power(x, b + d) == power(x, a) * power(x, c) / (power(x, b) * power(x, d)) = by(es, L.rpow_nat_sub, (L.real_pow_add, L.real_pow_add))
+        bz: ~(power(x, b) == 0) = L.real_pow_nz
+        dz: ~(power(x, d) == 0) = L.real_pow_nz
+        frac: power(x, a) / power(x, b) * (power(x, c) / power(x, d)) == power(x, a) * real_inverse(power(x, b)) * (power(x, c) * real_inverse(power(x, d))) == power(x, a) * power(x, c) * (real_inverse(power(x, b)) * real_inverse(power(x, d))) == power(x, a) * power(x, c) * real_inverse(power(x, b) * power(x, d)) == power(x, a) * power(x, c) / (power(x, b) * power(x, d)) = by((L.real_divide_def, L.real_divide_def), ring, L.real_inv_mul, L.real_divide_def)
+        out: power(x, m + n) == power(x, a) * power(x, c) / (power(x, b) * power(x, d)) == power(x, a) / power(x, b) * (power(x, c) / power(x, d)) == power(x, m) * power(x, n) = by(ps, frac, (pm, pn))
+
+
+@theorem(theory="transcendentals")
+def real_differentiable_at_tan(x: real):
+    given(h=~(cos(x) == 0))
+    show(real_differentiable(tan, atreal(x)))
+    d: has_real_derivative(tan, power(sec(x), 2), atreal(x)) = L.has_real_derivative_tan
+    ex: any(has_real_derivative(tan, f1, atreal(x)) for f1 in real) = by(witness=power(sec(x), 2))
+    return L.real_differentiable_def
+
+
+@theorem(theory="transcendentals")
+def reallim_rpow_compose(f: Fn[a, real], g: Fn[a, real], l: real, m: real, net: "'a net"):
+    given(hf=tendsto_real(f, l, net), hg=tendsto_real(g, m, net), hl=0 < l)
+    show(tendsto_real(lambda x: power(f(x), g(x)), power(l, m), net))
+    lc: real_continuous(log, atreal(l)) = L.real_continuous_at_log
+    lf: tendsto_real(lambda x: log(f(x)), log(l), net) = L.reallim_real_continuous_function
+    glf: tendsto_real(lambda x: g(x) * log(f(x)), m * log(l), net) = L.reallim_mul
+    ec: real_continuous(exp, atreal(m * log(l))) = L.real_continuous_at_exp
+    c: tendsto_real(lambda x: exp(g(x) * log(f(x))), exp(m * log(l)), net) = L.reallim_real_continuous_function(ec, glf)
+    pos: eventually(lambda x: 0 < f(x), net) = L.reallim_eventually_lbound
+    for x in a:
+        if 0 < f(x):
+            v: power(f(x), g(x)) == exp(g(x) * log(f(x))) = by((L.real_real_power_def, L.if_P))
+            w: exp(g(x) * log(f(x))) == power(f(x), g(x)) = v
+    ev: eventually(lambda x: exp(g(x) * log(f(x))) == power(f(x), g(x)), net) = L.eventually_mono
+    lim: power(l, m) == exp(m * log(l)) = by((L.real_real_power_def, L.if_P))
+    d: tendsto_real(lambda x: power(f(x), g(x)), exp(m * log(l)), net) = L.reallim_transform_eventually
+    return by(lim, d)
+
+
+@theorem(theory="transcendentals")
+def real_cauchy_hadamard_radius_uniform(a: Fn[nat, real], b: real, k: Set[nat], s: Set[real]):
+    given(hl=has_limsup(lambda n: root(n, abs(a(n))), b, within(sequentially, k)), hc=real_compact(s),
+          hb=all(b * abs(x) < 1 for x in real if x in s))
+    show(any(all(implies(0 < e, any(all(all(implies((N <= n) & (x in s), abs(sum(k & nat_interval(0, n), lambda i: a(i) * power(x, i)) - l(x)) < e) for x in real) for n in nat) for N in nat)) for e in real) for l in real_functions))
+    # a bound R of |x| on s that is still inside the radius of convergence
+    if s == set():
+        r0: (0 <= real(0)) & (b * 0 < 1) = by(arith)
+        for x in real:
+            if x in s:
+                bad: abs(x) <= 0 = by(auto, L.member_empty_simp)
+        r0x: ((0 <= real(0)) & (b * 0 < 1)) & all(implies(x in s, abs(x) <= 0) for x in real) = L.conjI
+        some_r: any(((0 <= r) & (b * r < 1)) & all(implies(x in s, abs(x) <= r) for x in real) for r in real) = by(witness=0)
+    else:
+        c: real_continuous_on(abs, s) = L.real_continuous_on_abs
+        top: any((x in s) & all(implies(y in s, abs(y) <= abs(x)) for y in real) for x in real) = L.real_continuous_attains_sup
+        x0 = choose(top)
+        xin: x0 in s = L.conjD1
+        xtop: all(implies(y in s, abs(y) <= abs(x0)) for y in real) = L.conjD2
+        r1: 0 <= abs(x0) = L.real_abs_pos
+        r2: b * abs(x0) < 1 = hb
+        r3: (0 <= abs(x0)) & (b * abs(x0) < 1) = L.conjI
+        r4: ((0 <= abs(x0)) & (b * abs(x0) < 1)) & all(implies(x in s, abs(x) <= abs(x0)) for x in real) = by(L.conjI, r3, xtop)
+        some_r: any(((0 <= r) & (b * r < 1)) & all(implies(x in s, abs(x) <= r) for x in real) for r in real) = by(witness=abs(x0))
+    r = choose(some_r)
+    rr: (0 <= r) & (b * r < 1) = L.conjD1
+    r_pos: 0 <= r = L.conjD1
+    r_in: b * r < 1 = L.conjD2
+    r_top: all(implies(x in s, abs(x) <= r) for x in real) = L.conjD2
+    # the majorant |a n| * r ^ n is summable by the root test
+    for n in nat:
+        apos: 0 <= abs(a(n)) = L.real_abs_pos
+        roots: 0 <= root(n, abs(a(n))) = L.root_pos_le
+    ev_root: eventually(lambda n: 0 <= root(n, abs(a(n))), within(sequentially, k)) = L.always_eventually
+    for n in nat:
+        again: 0 <= r = r_pos
+    ev_r: eventually(lambda n: 0 <= r, within(sequentially, k)) = L.always_eventually
+    const: tendsto_real(lambda n: r, r, within(sequentially, k)) = L.reallim_const
+    lim: has_limsup(lambda n: root(n, abs(a(n))) * r, b * r, within(sequentially, k)) = L.has_limsup_mul_reallim_right
+    for n in nat:
+        if n in k:
+            if 1 <= n:
+                npos: 0 < n = linarith
+                n0: ~(n == 0) = by(auto, L.less_lesseq, npos)
+                out: root(n, abs(a(n))) * r == root(n, abs(a(n))) * root(n, power(r, n)) == root(n, abs(a(n)) * power(r, n)) = by(L.real_root_pow2, L.real_root_mul)
+    late: any(all(implies(n in k, implies(N <= n, root(n, abs(a(n))) * r == root(n, abs(a(n)) * power(r, n)))) for n in nat) for N in nat) = by(witness=1)
+    late2: finite(k) | any(all(implies(n in k, implies(N <= n, root(n, abs(a(n))) * r == root(n, abs(a(n)) * power(r, n)))) for n in nat) for N in nat) = L.disjI2
+    same: eventually(lambda n: root(n, abs(a(n))) * r == root(n, abs(a(n)) * power(r, n)), within(sequentially, k)) = L.eventually_sequentially_within
+    lim2: has_limsup(lambda n: root(n, abs(a(n)) * power(r, n)), b * r, within(sequentially, k)) = L.has_limsup_transform
+    for n in nat:
+        if n in k:
+            p1: 0 <= abs(a(n)) = L.real_abs_pos
+            p2: 0 <= power(r, n) = L.real_pow_le
+            p3: 0 <= abs(a(n)) * power(r, n) = L.real_le_mul
+    summable: real_summable(k, lambda n: abs(a(n)) * power(r, n)) = L.real_series_root_test
+    total: any(real_sums(lambda n: abs(a(n)) * power(r, n), l, k) for l in real) = by(L.real_summable_def, summable)
+    # and it dominates a n * x ^ n on s
+    for i in nat:
+        for x in real:
+            if 0 <= i:
+                if i in k:
+                    if x in s:
+                        xr: abs(x) <= r = r_top
+                        q0: 0 <= abs(x) = L.real_abs_pos
+                        q1: power(abs(x), i) <= power(r, i) = L.real_pow_le2
+                        q2: 0 <= abs(a(i)) = L.real_abs_pos
+                        q3: abs(a(i)) * power(abs(x), i) <= abs(a(i)) * power(r, i) = L.real_le_lmul
+                        q4: abs(a(i) * power(x, i)) == abs(a(i)) * abs(power(x, i)) == abs(a(i)) * power(abs(x), i) = by(L.real_abs_mul, L.real_abs_pow)
+                        q5: abs(a(i) * power(x, i)) <= abs(a(i)) * power(r, i) = by(linarith, q3, q4)
+    dominated: any(all(all(implies(N <= i, implies(i in k, implies(x in s, abs(a(i) * power(x, i)) <= abs(a(i)) * power(r, i)))) for x in real) for i in nat) for N in nat) = by(witness=0)
+    uniform: any(all(implies(0 < e, any(all(all(implies(N <= i, implies(x in s, abs(sum(k & nat_interval(0, i), lambda j: a(j) * power(x, j)) - l(x)) < e)) for x in real) for i in nat) for N in nat)) for e in real) for l in real_functions) = L.real_series_comparison_uniform(total, dominated)
+    l = choose(uniform)
+    for e in real:
+        if 0 < e:
+            near: any(all(all(implies(N <= i, implies(x in s, abs(sum(k & nat_interval(0, i), lambda j: a(j) * power(x, j)) - l(x)) < e)) for x in real) for i in nat) for N in nat) = all(implies(0 < e, any(all(all(implies(N <= i, implies(x in s, abs(sum(k & nat_interval(0, i), lambda j: a(j) * power(x, j)) - l(x)) < e)) for x in real) for i in nat) for N in nat)) for e in real)
+            N0 = choose(near)
+            close: all(all(implies(N0 <= i, implies(x in s, abs(sum(k & nat_interval(0, i), lambda j: a(j) * power(x, j)) - l(x)) < e)) for x in real) for i in nat)
+            for n in nat:
+                for x in real:
+                    if (N0 <= n) & (x in s):
+                        c1: N0 <= n = L.conjD1
+                        c2: x in s = L.conjD2
+                        c3: abs(sum(k & nat_interval(0, n), lambda i: a(i) * power(x, i)) - l(x)) < e = close
+            some: any(all(all(implies((N <= n) & (x in s), abs(sum(k & nat_interval(0, n), lambda i: a(i) * power(x, i)) - l(x)) < e) for x in real) for n in nat) for N in nat) = by(witness=N0)
+    return by(witness=l)
+
+
+# --- inverse trigonometric functions, real powers, derived power series ---
+
+NEW += [
+    ("asn", {
+        "name": "asn_works", "ty": "thm", "vars": {"y": "real"},
+        "prop": "-1 ≤ y ⟶ y ≤ 1 ⟶ -(pi / 2) ≤ asn y ∧ asn y ≤ pi / 2 ∧ sin (asn y) = y"}),
+    ("acs_cos", {
+        "name": "acs_pi2_sub_asn", "ty": "thm", "vars": {"y": "real"},
+        "prop": "-1 ≤ y ⟶ y ≤ 1 ⟶ acs y = pi / 2 - asn y"}),
+    ("rpow_lneg", {
+        "name": "rpow_neg_cases", "ty": "thm", "vars": {"y": "real"},
+        "prop": "(∀x::real. (-x) ^ y = -(x ^ y)) ∨ (∀x::real. (-x) ^ y = x ^ y)"}),
+    ("real_continuous_within_acs", {
+        "name": "asn_upper_near", "ty": "thm", "vars": {"e": "real", "x": "real"},
+        "prop": "-1 ≤ x ⟶ x ≤ 1 ⟶ 0 < e ⟶ (∃d. 0 < d ∧ (∀t. -1 ≤ t ⟶ t ≤ 1 ⟶ t < x + d ⟶ asn t < asn x + e))"}),
+    ("asn_upper_near", {
+        "name": "asn_near", "ty": "thm", "vars": {"e": "real", "x": "real"},
+        "prop": "-1 ≤ x ⟶ x ≤ 1 ⟶ 0 < e ⟶ (∃d. 0 < d ∧ (∀t. -1 ≤ t ⟶ t ≤ 1 ⟶ abs (t - x) < d ⟶ abs (asn t - asn x) < e))"}),
+]
+
+
+@theorem(theory="transcendentals")
+def atn_neg(x: real):
+    show(atn(-x) == -atn(x))
+    b: abs(atn(x)) < pi / 2 = L.atn_bound
+    lo: -(pi / 2) < -atn(x) = by(linarith, b)
+    hi: -atn(x) < pi / 2 = by(linarith, b)
+    t: tan(-atn(x)) == -tan(atn(x)) == -x = by(L.tan_neg, L.atn_tan)
+    back: atn(tan(-atn(x))) == -atn(x) = L.tan_atn
+    fin: atn(-x) == atn(tan(-atn(x))) == -atn(x) = by(t, back)
+
+
+@theorem(theory="transcendentals")
+def atn_neg_alt(c: real, x: real):
+    show(atn(-c * x) == -atn(c * x))
+    e: -c * x == -(c * x) = ring
+    fin: atn(-c * x) == atn(-(c * x)) == -atn(c * x) = by(e, L.atn_neg)
+
+
+@theorem(theory="transcendentals")
+def atn_mono_lt_eq(x: real, y: real):
+    show((atn(x) < atn(y)) == (x < y))
+    bx: abs(atn(x)) < pi / 2 = L.atn_bound
+    yb: abs(atn(y)) < pi / 2 = L.atn_bound
+    x1: -(pi / 2) < atn(x) = by(linarith, bx)
+    x2: atn(x) < pi / 2 = by(linarith, bx)
+    y1: -(pi / 2) < atn(y) = by(linarith, yb)
+    y2: atn(y) < pi / 2 = by(linarith, yb)
+    m: (tan(atn(x)) < tan(atn(y))) == (atn(x) < atn(y)) = by(L.tan_mono_lt_eq, x1, x2, y1, y2)
+    ex: tan(atn(x)) == x = L.atn_tan
+    ey: tan(atn(y)) == y = L.atn_tan
+    return by(auto, m, ex, ey)
+
+
+@theorem(theory="transcendentals")
+def atn_mono_lt(x: real, y: real):
+    given(h=x < y)
+    show(atn(x) < atn(y))
+    bx: abs(atn(x)) < pi / 2 = L.atn_bound
+    yb: abs(atn(y)) < pi / 2 = L.atn_bound
+    x1: -(pi / 2) < atn(x) = by(linarith, bx)
+    x2: atn(x) < pi / 2 = by(linarith, bx)
+    y1: -(pi / 2) < atn(y) = by(linarith, yb)
+    y2: atn(y) < pi / 2 = by(linarith, yb)
+    m: (tan(atn(x)) < tan(atn(y))) == (atn(x) < atn(y)) = by(L.tan_mono_lt_eq, x1, x2, y1, y2)
+    ex: tan(atn(x)) == x = L.atn_tan
+    ey: tan(atn(y)) == y = L.atn_tan
+    t: tan(atn(x)) < tan(atn(y)) = by(linarith, h, ex, ey)
+    return by(auto, m, t)
+
+
+@theorem(theory="transcendentals")
+def atn_mono_le_eq(x: real, y: real):
+    show((atn(x) <= atn(y)) == (x <= y))
+    m: (atn(y) < atn(x)) == (y < x) = L.atn_mono_lt_eq
+    a: (~(atn(y) < atn(x))) == (atn(x) <= atn(y)) = L.real_not_lt
+    b: (~(y < x)) == (x <= y) = L.real_not_lt
+    return by(auto, m, a, b)
+
+
+@theorem(theory="transcendentals")
+def atn_inj(x: real, y: real):
+    show((atn(x) == atn(y)) == (x == y))
+    if atn(x) == atn(y):
+        h: atn(x) == atn(y)
+        fwd: x == tan(atn(x)) == tan(atn(y)) == y = by(L.atn_tan, h, L.atn_tan)
+    if x == y:
+        h: x == y
+        bwd: atn(x) == atn(y) == atn(y) = by(h, L.eq_refl)
+    return by(L.iffI, fwd, bwd)
+
+
+@theorem(theory="transcendentals")
+def atn_pos_lt(x: real):
+    show((0 < atn(x)) == (0 < x))
+    m: (atn(0) < atn(x)) == (0 < x) = L.atn_mono_lt_eq
+    z: atn(0) == 0 = L.atn_0
+    return by(auto, m, z)
+
+
+@theorem(theory="transcendentals")
+def atn_pos_le(x: real):
+    show((0 <= atn(x)) == (0 <= x))
+    m: (atn(0) <= atn(x)) == (0 <= x) = L.atn_mono_le_eq
+    z: atn(0) == 0 = L.atn_0
+    return by(auto, m, z)
+
+
+@theorem(theory="transcendentals")
+def atn_lt_pi4_pos(x: real):
+    given(h=x < 1)
+    show(atn(x) < pi / 4)
+    m: atn(x) < atn(1) = by(L.atn_mono_lt, h)
+    o: atn(1) == pi / 4 = L.atn_1
+    return by(linarith, m, o)
+
+
+@theorem(theory="transcendentals")
+def atn_lt_pi4_neg(x: real):
+    given(h=-1 < x)
+    show(-(pi / 4) < atn(x))
+    k: -x < 1 = by(linarith, h)
+    m: atn(-x) < atn(1) = by(L.atn_mono_lt, k)
+    o: atn(1) == pi / 4 = L.atn_1
+    n: atn(-x) == -atn(x) = L.atn_neg
+    return by(linarith, m, o, n)
+
+
+@theorem(theory="transcendentals")
+def atn_lt_pi4(x: real):
+    given(h=abs(x) < 1)
+    show(abs(atn(x)) < pi / 4)
+    h1: x < 1 = by(linarith, h)
+    h2: -1 < x = by(linarith, h)
+    a: atn(x) < pi / 4 = by(L.atn_lt_pi4_pos, h1)
+    b: -(pi / 4) < atn(x) = by(L.atn_lt_pi4_neg, h2)
+    return by(arith, a, b)
+
+
+@theorem(theory="transcendentals")
+def atn_le_pi4(x: real):
+    given(h=abs(x) <= 1)
+    show(abs(atn(x)) <= pi / 4)
+    h1: x <= 1 = by(linarith, h)
+    h2: -x <= 1 = by(linarith, h)
+    a: atn(x) <= atn(1) = by(L.atn_mono_le_eq, h1)
+    b: atn(-x) <= atn(1) = by(L.atn_mono_le_eq, h2)
+    o: atn(1) == pi / 4 = L.atn_1
+    n: atn(-x) == -atn(x) = L.atn_neg
+    return by(arith, a, b, o, n)
+
+
+@theorem(theory="transcendentals")
+def cos_atn_nz(x: real):
+    show(~(cos(atn(x)) == 0))
+    b: abs(atn(x)) < pi / 2 = L.atn_bound
+    a1: -(pi / 2) < atn(x) = by(linarith, b)
+    a2: atn(x) < pi / 2 = by(linarith, b)
+    p: 0 < cos(atn(x)) = by(L.cos_pos_pi, a1, a2)
+    return by(arith, p)
+
+
+@theorem(theory="transcendentals")
+def tan_sec(x: real):
+    given(h=~(cos(x) == 0))
+    show(1 + power(tan(x), 2) == power(sec(x), 2))
+    c: power(sin(x), 2) + power(cos(x), 2) == 1 = L.sin_circle
+    t: tan(x) == sin(x) / cos(x) = L.tan_def
+    s: sec(x) == 1 / cos(x) = L.sec_def
+    tc: tan(x) * cos(x) == sin(x) / cos(x) * cos(x) == sin(x) = by(t, L.real_div_rmul)
+    sc: sec(x) * cos(x) == 1 / cos(x) * cos(x) == 1 = by(s, L.real_div_rmul)
+    ts: sin(x) * sec(x) == (tan(x) * cos(x)) * sec(x) == tan(x) * (sec(x) * cos(x)) == tan(x) * 1 == tan(x) = by(tc, ring, sc, ring)
+    one: power(sec(x) * cos(x), 2) == power(real(1), 2) == 1 = by(sc, ring)
+    e: power(sin(x) * sec(x), 2) + power(sec(x) * cos(x), 2) == (power(sin(x), 2) + power(cos(x), 2)) * power(sec(x), 2) == 1 * power(sec(x), 2) = by(ring, c)
+    f: power(sin(x) * sec(x), 2) == power(tan(x), 2) == power(tan(x), 2) = by(ts, L.eq_refl)
+    return by(linarith, one, e, f)
+
+
+@theorem(theory="transcendentals")
+def tan_sec_alt(x: real):
+    given(h=~(cos(x) == 0))
+    show(power(tan(x), 2) == power(sec(x), 2) - 1)
+    e: 1 + power(tan(x), 2) == power(sec(x), 2) = by(L.tan_sec, h)
+    return by(linarith, e)
+
+
+@theorem(theory="transcendentals")
+def cot_csc_alt(x: real):
+    given(h=~(sin(x) == 0))
+    show(power(cot(x), 2) == power(csc(x), 2) - 1)
+    c: power(sin(x), 2) + power(cos(x), 2) == 1 = L.sin_circle
+    t: cot(x) == cos(x) / sin(x) = L.cot_def
+    s: csc(x) == 1 / sin(x) = L.csc_def
+    tc: cot(x) * sin(x) == cos(x) / sin(x) * sin(x) == cos(x) = by(t, L.real_div_rmul)
+    sc: csc(x) * sin(x) == 1 / sin(x) * sin(x) == 1 = by(s, L.real_div_rmul)
+    ts: cos(x) * csc(x) == (cot(x) * sin(x)) * csc(x) == cot(x) * (csc(x) * sin(x)) == cot(x) * 1 == cot(x) = by(tc, ring, sc, ring)
+    one: power(csc(x) * sin(x), 2) == power(real(1), 2) == 1 = by(sc, ring)
+    e: power(csc(x) * sin(x), 2) + power(cos(x) * csc(x), 2) == (power(sin(x), 2) + power(cos(x), 2)) * power(csc(x), 2) == 1 * power(csc(x), 2) = by(ring, c)
+    f: power(cos(x) * csc(x), 2) == power(cot(x), 2) == power(cot(x), 2) = by(ts, L.eq_refl)
+    return by(linarith, one, e, f)
+
+
+@theorem(theory="transcendentals")
+def cos_atn(x: real):
+    show(cos(atn(x)) == 1 / sqrt(1 + power(x, 2)))
+    b: abs(atn(x)) < pi / 2 = L.atn_bound
+    c: cos(atn(x)) == 1 / sqrt(1 + power(tan(atn(x)), 2)) = L.cos_tan
+    t: tan(atn(x)) == x = L.atn_tan
+    fin: cos(atn(x)) == 1 / sqrt(1 + power(tan(atn(x)), 2)) == 1 / sqrt(1 + power(x, 2)) = by(c, t)
+
+
+@theorem(theory="transcendentals")
+def atn_abs(x: real):
+    show(atn(abs(x)) == abs(atn(x)))
+    if 0 <= x:
+        h: 0 <= x
+        p: 0 <= atn(x) = by(L.atn_pos_le, h)
+        ax: abs(x) == x = by(arith, h)
+        aa: atn(x) == abs(atn(x)) = by(arith, p)
+        fin: atn(abs(x)) == atn(x) == abs(atn(x)) = by(ax, aa)
+    else:
+        h: ~(0 <= x)
+        h1: 0 <= -x = by(arith, h)
+        n: atn(-x) == -atn(x) = L.atn_neg
+        p: 0 <= atn(-x) = by(L.atn_pos_le, h1)
+        ax: abs(x) == -x = by(arith, h)
+        aa: atn(-x) == abs(atn(x)) = by(arith, p, n)
+        fin: atn(abs(x)) == atn(-x) == abs(atn(x)) = by(ax, aa)
+
+
+@theorem(theory="transcendentals")
+def atn_inv(x: real):
+    given(h=0 < x)
+    show(atn(real_inverse(x)) == pi / 2 - atn(x))
+    b: abs(atn(x)) < pi / 2 = L.atn_bound
+    p: 0 < atn(x) = by(L.atn_pos_lt, h)
+    a1: -(pi / 2) < pi / 2 - atn(x) = by(linarith, b)
+    a2: pi / 2 - atn(x) < pi / 2 = by(linarith, p)
+    a3: -(pi / 2) < atn(x) = by(linarith, b)
+    a4: atn(x) < pi / 2 = by(linarith, b)
+    c: 0 < cos(atn(x)) = by(L.cos_pos_pi, a3, a4)
+    e: tan(atn(x)) == x = L.atn_tan
+    t: tan(atn(x)) == sin(atn(x)) / cos(atn(x)) = L.tan_def
+    s: sin(atn(x)) == x * cos(atn(x)) = by(arith, e, t, c)
+    q: tan(pi / 2 - atn(x)) == cot(atn(x)) = L.tan_cot
+    d: cot(atn(x)) == cos(atn(x)) / sin(atn(x)) = L.cot_def
+    sp: 0 < x * cos(atn(x)) = by(L.real_lt_mul, h, c)
+    nx: ~(x == 0) = by(arith, h)
+    r0: real_inverse(x) * (x * cos(atn(x))) == real_inverse(x) * x * cos(atn(x)) == 1 * cos(atn(x)) == cos(atn(x)) = by(ring, L.real_mul_linv, ring)
+    r1: real_inverse(x) * (x * cos(atn(x))) == cos(atn(x)) = by(linarith, r0)
+    r: real_inverse(x) == cos(atn(x)) / (x * cos(atn(x))) = by(L.real_eq_rdiv_eq, sp, r1)
+    v: real_inverse(x) == cos(atn(x)) / (x * cos(atn(x))) == cos(atn(x)) / sin(atn(x)) == cot(atn(x)) == tan(pi / 2 - atn(x)) = by(r, s, d, q)
+    k: atn(tan(pi / 2 - atn(x))) == pi / 2 - atn(x) = by(L.tan_atn, a1, a2)
+    fin: atn(real_inverse(x)) == atn(tan(pi / 2 - atn(x))) == pi / 2 - atn(x) = by(v, k)
+
+
+@theorem(theory="transcendentals")
+def atn_abs_le_x(x: real):
+    show(abs(atn(x)) <= abs(x))
+    n: atn(abs(x)) == abs(atn(x)) = L.atn_abs
+    e: tan(atn(abs(x))) == abs(x) = L.atn_tan
+    b: abs(atn(abs(x))) < pi / 2 = L.atn_bound
+    u: 0 <= atn(abs(x)) = by(arith, n)
+    a1: -(pi / 2) < atn(abs(x)) = by(linarith, b)
+    a2: atn(abs(x)) < pi / 2 = by(linarith, b)
+    a3: atn(abs(x)) <= pi = by(linarith, u, a2)
+    c: 0 < cos(atn(abs(x))) = by(L.cos_pos_pi, a1, a2)
+    s: atn(abs(x)) * cos(atn(abs(x))) <= sin(atn(abs(x))) = by(L.sin_sub_mul_cos_pos, u, a3)
+    q: atn(abs(x)) <= sin(atn(abs(x))) / cos(atn(abs(x))) = by(L.real_le_rdiv_eq, c, s)
+    t: tan(atn(abs(x))) == sin(atn(abs(x))) / cos(atn(abs(x))) = L.tan_def
+    k: atn(abs(x)) <= tan(atn(abs(x))) = by(linarith, q, t)
+    return by(linarith, k, n, e)
+
+
+@theorem(theory="transcendentals")
+def tan_abs_ge_x(x: real):
+    given(h=abs(x) < pi / 2)
+    show(abs(x) <= abs(tan(x)))
+    a1: -(pi / 2) < x = by(linarith, h)
+    a2: x < pi / 2 = by(linarith, h)
+    e: atn(tan(x)) == x = by(L.tan_atn, a1, a2)
+    f: abs(atn(tan(x))) == abs(x) == abs(x) = by(e, L.eq_refl)
+    b: abs(atn(tan(x))) <= abs(tan(x)) = L.atn_abs_le_x
+    return by(linarith, b, f)
+
+
+@theorem(theory="transcendentals")
+def asn_works(y: real):
+    given(h1=-1 <= y, h2=y <= 1)
+    show((-(pi / 2) <= asn(y)) & ((asn(y) <= pi / 2) & (sin(asn(y)) == y)))
+    pp: 0 < pi = L.pi_pos
+    r: -(pi / 2) <= pi / 2 = by(linarith, pp)
+    s1: sin(pi / 2) == 1 = L.real_sin_pi2
+    s2: sin(-(pi / 2)) == -sin(pi / 2) = L.sin_neg
+    lo: sin(-(pi / 2)) <= y = by(linarith, s1, s2, h1)
+    hi: y <= sin(pi / 2) = by(linarith, s1, h2)
+    sc: real_continuous_on(sin, real_closed_interval(-(pi / 2), pi / 2)) = L.sin_cont_on
+    ivt: any(x in real_closed_interval(-(pi / 2), pi / 2) and sin(x) == y for x in real) = by(L.real_ivt_increasing, r, sc, lo, hi)
+    x = choose(ivt)
+    xi: x in real_closed_interval(-(pi / 2), pi / 2) = L.conjD1
+    sx: sin(x) == y = L.conjD2
+    xr: x in {p for p in real if -(pi / 2) <= p and p <= pi / 2} = by(L.real_closed_interval_def, xi)
+    xc: -(pi / 2) <= x and x <= pi / 2 = by(L.member_collect, xr)
+    x0: -(pi / 2) <= x = by(L.conjD1, xc)
+    x1: x <= pi / 2 = by(L.conjD2, xc)
+    m: -pi / 2 == -(pi / 2) = by(arith, pp)
+    x2: -pi / 2 <= x = by(linarith, m, x0)
+    fx: (-pi / 2 <= x) & ((x <= pi / 2) & (sin(x) == y)) = auto
+    for z in real:
+        if (-pi / 2 <= z) & ((z <= pi / 2) & (sin(z) == y)):
+            z2: -pi / 2 <= z = auto
+            z0: -(pi / 2) <= z = by(linarith, m, z2)
+            z1: z <= pi / 2 = auto
+            sz: sin(z) == y = auto
+            e: sin(z) == sin(x) = by(linarith, sz, sx)
+            eq: z == x = by(L.sin_inj_pi, z0, z1, x0, x1, e)
+    val: asn(y) == x = by(L.asn_def, L.the_equality)
+    gx: (-(pi / 2) <= x) & ((x <= pi / 2) & (sin(x) == y)) = auto
+    return by(val, gx)
+
+
+@theorem(theory="transcendentals")
+def sin_asn(y: real):
+    given(h1=-1 <= y, h2=y <= 1)
+    show(sin(asn(y)) == y)
+    w: (-(pi / 2) <= asn(y)) & ((asn(y) <= pi / 2) & (sin(asn(y)) == y)) = by(L.asn_works, h1, h2)
+    return by(taut, w)
+
+
+@theorem(theory="transcendentals")
+def asn_sin(x: real):
+    given(h1=-(pi / 2) <= x, h2=x <= pi / 2)
+    show(asn(sin(x)) == x)
+    a: -1 <= sin(x) = L.sin_lbound
+    b: sin(x) <= 1 = L.sin_ubound
+    w: (-(pi / 2) <= asn(sin(x))) & ((asn(sin(x)) <= pi / 2) & (sin(asn(sin(x))) == sin(x))) = by(L.asn_works, a, b)
+    w1: -(pi / 2) <= asn(sin(x)) = by(taut, w)
+    w2: asn(sin(x)) <= pi / 2 = by(taut, w)
+    w3: sin(asn(sin(x))) == sin(x) = by(taut, w)
+    return by(L.sin_inj_pi, w1, w2, h1, h2, w3)
+
+
+@theorem(theory="transcendentals")
+def ans_bounds_lt(y: real):
+    given(h1=-1 < y, h2=y < 1)
+    show((-(pi / 2) < asn(y)) & (asn(y) < pi / 2))
+    g1: -1 <= y = by(linarith, h1)
+    g2: y <= 1 = by(linarith, h2)
+    w: (-(pi / 2) <= asn(y)) & ((asn(y) <= pi / 2) & (sin(asn(y)) == y)) = by(L.asn_works, g1, g2)
+    w1: -(pi / 2) <= asn(y) = by(taut, w)
+    w2: asn(y) <= pi / 2 = by(taut, w)
+    w3: sin(asn(y)) == y = by(taut, w)
+    s1: sin(pi / 2) == 1 = L.real_sin_pi2
+    s2: sin(-(pi / 2)) == -sin(pi / 2) = L.sin_neg
+    if asn(y) == pi / 2:
+        e: asn(y) == pi / 2
+        f: y == sin(asn(y)) == sin(pi / 2) == 1 = by(w3, e, s1)
+        b: asn(y) < pi / 2 = by(linarith, f, h2)
+    else:
+        m2: ~(asn(y) == pi / 2)
+        b: asn(y) < pi / 2 = by(arith, w2, m2)
+    if asn(y) == -(pi / 2):
+        e: asn(y) == -(pi / 2)
+        f: y == sin(asn(y)) == sin(-(pi / 2)) == -sin(pi / 2) = by(w3, e, s2)
+        a: -(pi / 2) < asn(y) = by(linarith, f, s1, h1)
+    else:
+        m1: ~(asn(y) == -(pi / 2))
+        a: -(pi / 2) < asn(y) = by(arith, w1, m1)
+    return by(L.conjI, a, b)
+
+
+@theorem(theory="transcendentals")
+def asn_0():
+    show(asn(0) == 0)
+    pp: 0 < pi = L.pi_pos
+    a: -(pi / 2) <= 0 = by(linarith, pp)
+    b: 0 <= pi / 2 = by(linarith, pp)
+    s: sin(0) == 0 = L.real_sin_0
+    e: asn(sin(0)) == 0 = by(L.asn_sin, a, b)
+    fin: asn(0) == asn(sin(0)) == 0 = by(s, e)
+
+
+@theorem(theory="transcendentals")
+def asn_1():
+    show(asn(1) == pi / 2)
+    pp: 0 < pi = L.pi_pos
+    a: -(pi / 2) <= pi / 2 = by(linarith, pp)
+    b: pi / 2 <= pi / 2 = by(linarith, pp)
+    s: sin(pi / 2) == 1 = L.real_sin_pi2
+    e: asn(sin(pi / 2)) == pi / 2 = by(L.asn_sin, a, b)
+    fin: asn(1) == asn(sin(pi / 2)) == pi / 2 = by(s, e)
+
+
+@theorem(theory="transcendentals")
+def asn_neg_1():
+    show(asn(-1) == -(pi / 2))
+    pp: 0 < pi = L.pi_pos
+    a: -(pi / 2) <= pi / 2 = by(linarith, pp)
+    b: -(pi / 2) <= -(pi / 2) = by(linarith, pp)
+    s: sin(pi / 2) == 1 = L.real_sin_pi2
+    n: sin(-(pi / 2)) == -sin(pi / 2) == -1 = by(L.sin_neg, s)
+    e: asn(sin(-(pi / 2))) == -(pi / 2) = by(L.asn_sin, a, b)
+    fin: asn(-1) == asn(sin(-(pi / 2))) == -(pi / 2) = by(n, e)
+
+
+@theorem(theory="transcendentals")
+def asn_bounds(y: real):
+    given(h1=-1 <= y, h2=y <= 1)
+    show((-(pi / 2) <= asn(y)) & (asn(y) <= pi / 2))
+    w: (-(pi / 2) <= asn(y)) & ((asn(y) <= pi / 2) & (sin(asn(y)) == y)) = by(L.asn_works, h1, h2)
+    a: -(pi / 2) <= asn(y) = by(L.conjD1, w)
+    b: (asn(y) <= pi / 2) & (sin(asn(y)) == y) = by(L.conjD2, w)
+    c: asn(y) <= pi / 2 = by(L.conjD1, b)
+    return by(L.conjI, a, c)
+
+
+@theorem(theory="transcendentals")
+def asn_neg(x: real):
+    given(h1=-1 <= x, h2=x <= 1)
+    show(asn(-x) == -asn(x))
+    w: (-(pi / 2) <= asn(x)) & ((asn(x) <= pi / 2) & (sin(asn(x)) == x)) = by(L.asn_works, h1, h2)
+    w1: -(pi / 2) <= asn(x) = by(taut, w)
+    w2: asn(x) <= pi / 2 = by(taut, w)
+    w3: sin(asn(x)) == x = by(taut, w)
+    a: -(pi / 2) <= -asn(x) = by(linarith, w2)
+    b: -asn(x) <= pi / 2 = by(linarith, w1)
+    s: sin(-asn(x)) == -sin(asn(x)) == -x = by(L.sin_neg, w3)
+    e: asn(sin(-asn(x))) == -asn(x) = by(L.asn_sin, a, b)
+    fin: asn(-x) == asn(sin(-asn(x))) == -asn(x) = by(s, e)
+
+
+@theorem(theory="transcendentals")
+def cos_asn_nz(x: real):
+    given(h1=-1 < x, h2=x < 1)
+    show(~(cos(asn(x)) == 0))
+    w: (-(pi / 2) < asn(x)) & (asn(x) < pi / 2) = by(L.ans_bounds_lt, h1, h2)
+    a: -(pi / 2) < asn(x) = by(taut, w)
+    b: asn(x) < pi / 2 = by(taut, w)
+    p: 0 < cos(asn(x)) = by(L.cos_pos_pi, a, b)
+    return by(arith, p)
+
+
+@theorem(theory="transcendentals")
+def asn_mono_lt_eq(x: real, y: real):
+    given(hx=abs(x) <= 1, hy=abs(y) <= 1)
+    show((asn(x) < asn(y)) == (x < y))
+    x1: -1 <= x = by(linarith, hx)
+    x2: x <= 1 = by(linarith, hx)
+    y1: -1 <= y = by(linarith, hy)
+    y2: y <= 1 = by(linarith, hy)
+    u: (-(pi / 2) <= asn(x)) & ((asn(x) <= pi / 2) & (sin(asn(x)) == x)) = by(L.asn_works, x1, x2)
+    v: (-(pi / 2) <= asn(y)) & ((asn(y) <= pi / 2) & (sin(asn(y)) == y)) = by(L.asn_works, y1, y2)
+    u1: -(pi / 2) <= asn(x) = by(taut, u)
+    u2: asn(x) <= pi / 2 = by(taut, u)
+    u3: sin(asn(x)) == x = by(taut, u)
+    v1: -(pi / 2) <= asn(y) = by(taut, v)
+    v2: asn(y) <= pi / 2 = by(taut, v)
+    v3: sin(asn(y)) == y = by(taut, v)
+    m: (sin(asn(x)) < sin(asn(y))) == (asn(x) < asn(y)) = by(L.sin_mono_lt_eq, u1, u2, v1, v2)
+    return by(auto, m, u3, v3)
+
+
+@theorem(theory="transcendentals")
+def asn_mono_lt(x: real, y: real):
+    given(hx=-1 <= x, h=x < y, hy=y <= 1)
+    show(asn(x) < asn(y))
+    a: abs(x) <= 1 = by(arith, hx, h, hy)
+    b: abs(y) <= 1 = by(arith, hx, h, hy)
+    m: (asn(x) < asn(y)) == (x < y) = by(L.asn_mono_lt_eq, a, b)
+    return by(taut, m, h)
+
+
+@theorem(theory="transcendentals")
+def asn_mono_le_eq(x: real, y: real):
+    given(hx=abs(x) <= 1, hy=abs(y) <= 1)
+    show((asn(x) <= asn(y)) == (x <= y))
+    x1: -1 <= x = by(linarith, hx)
+    x2: x <= 1 = by(linarith, hx)
+    y1: -1 <= y = by(linarith, hy)
+    y2: y <= 1 = by(linarith, hy)
+    u: (-(pi / 2) <= asn(x)) & ((asn(x) <= pi / 2) & (sin(asn(x)) == x)) = by(L.asn_works, x1, x2)
+    v: (-(pi / 2) <= asn(y)) & ((asn(y) <= pi / 2) & (sin(asn(y)) == y)) = by(L.asn_works, y1, y2)
+    u1: -(pi / 2) <= asn(x) = by(taut, u)
+    u2: asn(x) <= pi / 2 = by(taut, u)
+    u3: sin(asn(x)) == x = by(taut, u)
+    v1: -(pi / 2) <= asn(y) = by(taut, v)
+    v2: asn(y) <= pi / 2 = by(taut, v)
+    v3: sin(asn(y)) == y = by(taut, v)
+    m: (sin(asn(x)) <= sin(asn(y))) == (asn(x) <= asn(y)) = by(L.sin_mono_le_eq, u1, u2, v1, v2)
+    return by(auto, m, u3, v3)
+
+
+@theorem(theory="transcendentals")
+def asn_mono_le(x: real, y: real):
+    given(hx=-1 <= x, h=x <= y, hy=y <= 1)
+    show(asn(x) <= asn(y))
+    a: abs(x) <= 1 = by(arith, hx, h, hy)
+    b: abs(y) <= 1 = by(arith, hx, h, hy)
+    m: (asn(x) <= asn(y)) == (x <= y) = by(L.asn_mono_le_eq, a, b)
+    return by(taut, m, h)
+
+
+@theorem(theory="transcendentals")
+def asn_bounds_pi2(x: real):
+    given(h1=0 <= x, h2=x <= 1)
+    show((0 <= asn(x)) & (asn(x) <= pi / 2))
+    g: -1 <= x = by(linarith, h1)
+    w: (-(pi / 2) <= asn(x)) & ((asn(x) <= pi / 2) & (sin(asn(x)) == x)) = by(L.asn_works, g, h2)
+    w1: -(pi / 2) <= asn(x) = by(taut, w)
+    w2: asn(x) <= pi / 2 = by(taut, w)
+    w3: sin(asn(x)) == x = by(taut, w)
+    pp: 0 < pi = L.pi_pos
+    a: -(pi / 2) <= 0 = by(linarith, pp)
+    b: 0 <= pi / 2 = by(linarith, pp)
+    m: (sin(0) <= sin(asn(x))) == (0 <= asn(x)) = by(L.sin_mono_le_eq, a, b, w1, w2)
+    z: sin(0) == 0 = L.real_sin_0
+    k: sin(0) <= sin(asn(x)) = by(linarith, z, w3, h1)
+    return by(taut, m, k, w2)
+
+
+@theorem(theory="transcendentals")
+def acs_cos(x: real):
+    given(h1=0 <= x, h2=x <= pi)
+    show(acs(cos(x)) == x)
+    for z in real:
+        if (0 <= z) & ((z <= pi) & (cos(z) == cos(x))):
+            z0: 0 <= z = auto
+            z1: z <= pi = auto
+            sz: cos(z) == cos(x) = auto
+            eq: z == x = by(L.cos_inj_pi, z0, z1, h1, h2, sz)
+    r: cos(x) == cos(x) = L.eq_refl
+    fx: (0 <= x) & ((x <= pi) & (cos(x) == cos(x))) = auto
+    return by(L.acs_def, L.the_equality)
+
+
+@theorem(theory="transcendentals")
+def acs_pi2_sub_asn(y: real):
+    given(h1=-1 <= y, h2=y <= 1)
+    show(acs(y) == pi / 2 - asn(y))
+    w: (-(pi / 2) <= asn(y)) & (asn(y) <= pi / 2) = by(L.asn_bounds, h1, h2)
+    w1: -(pi / 2) <= asn(y) = by(L.conjD1, w)
+    w2: asn(y) <= pi / 2 = by(L.conjD2, w)
+    c: cos(pi / 2 - asn(y)) == sin(asn(y)) == y = by(L.sin_cos, L.sin_asn)
+    a: 0 <= pi / 2 - asn(y) = by(linarith, w2)
+    b: pi / 2 - asn(y) <= pi = by(linarith, w1)
+    e: acs(cos(pi / 2 - asn(y))) == pi / 2 - asn(y) = by(L.acs_cos, a, b)
+    fin: acs(y) == acs(cos(pi / 2 - asn(y))) == pi / 2 - asn(y) = by(c, e)
+
+
+@theorem(theory="transcendentals")
+def acs_bounds_lt(y: real):
+    given(h1=-1 < y, h2=y < 1)
+    show((0 < acs(y)) & (acs(y) < pi))
+    g1: -1 <= y = by(linarith, h1)
+    g2: y <= 1 = by(linarith, h2)
+    e: acs(y) == pi / 2 - asn(y) = by(L.acs_pi2_sub_asn, g1, g2)
+    w: (-(pi / 2) < asn(y)) & (asn(y) < pi / 2) = by(L.ans_bounds_lt, h1, h2)
+    w1: -(pi / 2) < asn(y) = by(L.conjD1, w)
+    w2: asn(y) < pi / 2 = by(L.conjD2, w)
+    a: 0 < acs(y) = by(linarith, e, w2)
+    b: acs(y) < pi = by(linarith, e, w1)
+    return by(L.conjI, a, b)
+
+
+@theorem(theory="transcendentals")
+def acs_0():
+    show(acs(0) == pi / 2)
+    e: acs(0) == pi / 2 - asn(0) = L.acs_pi2_sub_asn
+    z: asn(0) == 0 = L.asn_0
+    return by(linarith, e, z)
+
+
+@theorem(theory="transcendentals")
+def acs_1():
+    show(acs(1) == 0)
+    a: real(-1) <= 1 = linarith
+    b: real(1) <= 1 = linarith
+    e: acs(1) == pi / 2 - asn(1) = by(L.acs_pi2_sub_asn, a, b)
+    z: asn(1) == pi / 2 = L.asn_1
+    return by(linarith, e, z)
+
+
+@theorem(theory="transcendentals")
+def acs_neg_1():
+    show(acs(-1) == pi)
+    a: real(-1) <= -1 = linarith
+    b: real(-1) <= 1 = linarith
+    e: acs(-1) == pi / 2 - asn(-1) = by(L.acs_pi2_sub_asn, a, b)
+    z: asn(-1) == -(pi / 2) = L.asn_neg_1
+    return by(linarith, e, z)
+
+
+@theorem(theory="transcendentals")
+def acs_neg(x: real):
+    given(h1=-1 <= x, h2=x <= 1)
+    show(acs(-x) == pi - acs(x))
+    a: -1 <= -x = by(linarith, h2)
+    b: -x <= 1 = by(linarith, h1)
+    e: acs(-x) == pi / 2 - asn(-x) = by(L.acs_pi2_sub_asn, a, b)
+    f: acs(x) == pi / 2 - asn(x) = by(L.acs_pi2_sub_asn, h1, h2)
+    n: asn(-x) == -asn(x) = by(L.asn_neg, h1, h2)
+    return by(linarith, e, f, n)
+
+
+@theorem(theory="transcendentals")
+def sin_acs_nz(x: real):
+    given(h1=-1 < x, h2=x < 1)
+    show(~(sin(acs(x)) == 0))
+    w: (0 < acs(x)) & (acs(x) < pi) = by(L.acs_bounds_lt, h1, h2)
+    a: 0 < acs(x) = by(L.conjD1, w)
+    b: acs(x) < pi = by(L.conjD2, w)
+    p: 0 < sin(acs(x)) = by(L.sin_pos_pi, a, b)
+    return by(arith, p)
+
+
+@theorem(theory="transcendentals")
+def asn_plus_acs(x: real):
+    given(h1=-1 <= x, h2=x <= 1)
+    show(asn(x) + acs(x) == pi / 2)
+    e: acs(x) == pi / 2 - asn(x) = by(L.acs_pi2_sub_asn, h1, h2)
+    return by(linarith, e)
+
+
+@theorem(theory="transcendentals")
+def asn_acs(x: real):
+    given(h1=-1 <= x, h2=x <= 1)
+    show(asn(x) == pi / 2 - acs(x))
+    e: acs(x) == pi / 2 - asn(x) = by(L.acs_pi2_sub_asn, h1, h2)
+    return by(linarith, e)
+
+
+@theorem(theory="transcendentals")
+def acs_asn(x: real):
+    given(h1=-1 <= x, h2=x <= 1)
+    show(acs(x) == pi / 2 - asn(x))
+    return by(L.acs_pi2_sub_asn, h1, h2)
+
+
+@theorem(theory="transcendentals")
+def asn_atn(x: real):
+    given(h1=-1 < x, h2=x < 1)
+    show(asn(x) == atn(x / sqrt(1 - power(x, 2))))
+    g1: -1 <= x = by(linarith, h1)
+    g2: x <= 1 = by(linarith, h2)
+    w: (-(pi / 2) < asn(x)) & (asn(x) < pi / 2) = by(L.ans_bounds_lt, h1, h2)
+    w1: -(pi / 2) < asn(x) = by(L.conjD1, w)
+    w2: asn(x) < pi / 2 = by(L.conjD2, w)
+    c: cos(asn(x)) == sqrt(1 - power(x, 2)) = by(L.cos_asn, g1, g2)
+    e: sin(asn(x)) == x = by(L.sin_asn, g1, g2)
+    t: tan(asn(x)) == sin(asn(x)) / cos(asn(x)) == x / sqrt(1 - power(x, 2)) = by(L.tan_def, (e, c))
+    k: atn(tan(asn(x))) == asn(x) = by(L.tan_atn, w1, w2)
+    fin: asn(x) == atn(tan(asn(x))) == atn(x / sqrt(1 - power(x, 2))) = by(k, t)
+
+
+@theorem(theory="transcendentals")
+def acs_atn(x: real):
+    given(h1=-1 < x, h2=x < 1)
+    show(acs(x) == pi / 2 - atn(x / sqrt(1 - power(x, 2))))
+    g1: -1 <= x = by(linarith, h1)
+    g2: x <= 1 = by(linarith, h2)
+    w: (-(pi / 2) < asn(x)) & (asn(x) < pi / 2) = by(L.ans_bounds_lt, h1, h2)
+    w1: -(pi / 2) < asn(x) = by(L.conjD1, w)
+    w2: asn(x) < pi / 2 = by(L.conjD2, w)
+    c: cos(asn(x)) == sqrt(1 - power(x, 2)) = by(L.cos_asn, g1, g2)
+    e: sin(asn(x)) == x = by(L.sin_asn, g1, g2)
+    t: tan(asn(x)) == sin(asn(x)) / cos(asn(x)) == x / sqrt(1 - power(x, 2)) = by(L.tan_def, (e, c))
+    k: atn(tan(asn(x))) == asn(x) = by(L.tan_atn, w1, w2)
+    k2: atn(x / sqrt(1 - power(x, 2))) == atn(tan(asn(x))) == asn(x) = by(t, k)
+    f: acs(x) == pi / 2 - asn(x) = by(L.acs_pi2_sub_asn, g1, g2)
+    return by(linarith, f, k2)
+
+
+@theorem(theory="transcendentals")
+def asn_acs_sqrt_pos(x: real):
+    given(h1=0 <= x, h2=x <= 1)
+    show(asn(x) == acs(sqrt(1 - power(x, 2))))
+    g1: -1 <= x = by(linarith, h1)
+    w: (0 <= asn(x)) & (asn(x) <= pi / 2) = by(L.asn_bounds_pi2, h1, h2)
+    w1: 0 <= asn(x) = by(L.conjD1, w)
+    w2: asn(x) <= pi / 2 = by(L.conjD2, w)
+    w3: asn(x) <= pi = by(linarith, w1, w2)
+    c: cos(asn(x)) == sqrt(1 - power(x, 2)) = by(L.cos_asn, g1, h2)
+    k: acs(cos(asn(x))) == asn(x) = by(L.acs_cos, w1, w3)
+    fin: asn(x) == acs(cos(asn(x))) == acs(sqrt(1 - power(x, 2))) = by(k, c)
+
+
+@theorem(theory="transcendentals")
+def asn_acs_sqrt_neg(x: real):
+    given(h1=-1 <= x, h2=x <= 0)
+    show(asn(x) == -acs(sqrt(1 - power(x, 2))))
+    g2: x <= 1 = by(linarith, h2)
+    a: 0 <= -x = by(linarith, h2)
+    b: -x <= 1 = by(linarith, h1)
+    e: asn(-x) == acs(sqrt(1 - power(-x, 2))) = by(L.asn_acs_sqrt_pos, a, b)
+    q: power(-x, 2) == power(x, 2) = ring
+    f: asn(-x) == acs(sqrt(1 - power(-x, 2))) == acs(sqrt(1 - power(x, 2))) = by(e, q)
+    n: asn(-x) == -asn(x) = by(L.asn_neg, h1, g2)
+    return by(linarith, f, n)
+
+
+@theorem(theory="transcendentals")
+def acs_asn_sqrt_pos(x: real):
+    given(h1=0 <= x, h2=x <= 1)
+    show(acs(x) == asn(sqrt(1 - power(x, 2))))
+    g1: -1 <= x = by(linarith, h1)
+    w: (0 <= asn(x)) & (asn(x) <= pi / 2) = by(L.asn_bounds_pi2, h1, h2)
+    w1: 0 <= asn(x) = by(L.conjD1, w)
+    w2: asn(x) <= pi / 2 = by(L.conjD2, w)
+    f: acs(x) == pi / 2 - asn(x) = by(L.acs_pi2_sub_asn, g1, h2)
+    a: -(pi / 2) <= acs(x) = by(linarith, f, w1, w2)
+    b: acs(x) <= pi / 2 = by(linarith, f, w1)
+    c: sin(acs(x)) == sqrt(1 - power(x, 2)) = by(L.sin_acs, g1, h2)
+    k: asn(sin(acs(x))) == acs(x) = by(L.asn_sin, a, b)
+    fin: acs(x) == asn(sin(acs(x))) == asn(sqrt(1 - power(x, 2))) = by(k, c)
+
+
+@theorem(theory="transcendentals")
+def has_real_derivative_asn_cos(x: real):
+    given(h=abs(x) < 1)
+    show(has_real_derivative(asn, real_inverse(cos(asn(x))), atreal(x)))
+    h1: -1 < x = by(linarith, h)
+    h2: x < 1 = by(linarith, h)
+    g1: -1 <= x = by(linarith, h1)
+    g2: x <= 1 = by(linarith, h2)
+    e: sin(asn(x)) == x = by(L.sin_asn, g1, g2)
+    o: real_open(real_open_interval(-(pi / 2), pi / 2)) = L.real_open_real_interval
+    w: (-(pi / 2) < asn(x)) & (asn(x) < pi / 2) = by(L.ans_bounds_lt, h1, h2)
+    i: asn(x) in real_open_interval(-(pi / 2), pi / 2) = by(L.in_real_open_interval, w)
+    c: real_continuous_on(sin, real_open_interval(-(pi / 2), pi / 2)) = L.sin_cont_on
+    for t in real:
+        if t in real_open_interval(-(pi / 2), pi / 2):
+            ti: t in real_open_interval(-(pi / 2), pi / 2)
+            t3: -(pi / 2) < t and t < pi / 2 = by(L.in_real_open_interval, ti)
+            t1: -(pi / 2) < t = by(L.conjD1, t3)
+            t2: t < pi / 2 = by(L.conjD2, t3)
+            t4: -(pi / 2) <= t = by(linarith, t1)
+            t5: t <= pi / 2 = by(linarith, t2)
+            assert asn(sin(t)) == t, by(L.asn_sin, t4, t5)
+    d: has_real_derivative(sin, cos(asn(x)), atreal(asn(x))) = L.has_real_derivative_sin
+    n: ~(cos(asn(x)) == 0) = by(L.cos_asn_nz, h1, h2)
+    return by(L.has_real_derivative_inverse_strong_x, o, i, c, d, n, e)
+
+
+@theorem(theory="transcendentals")
+def has_real_derivative_acs_sin(x: real):
+    given(h=abs(x) < 1)
+    show(has_real_derivative(acs, -real_inverse(sin(acs(x))), atreal(x)))
+    h1: -1 < x = by(linarith, h)
+    h2: x < 1 = by(linarith, h)
+    g1: -1 <= x = by(linarith, h1)
+    g2: x <= 1 = by(linarith, h2)
+    e: cos(acs(x)) == x = by(L.cos_acs, g1, g2)
+    o: real_open(real_open_interval(0, pi)) = L.real_open_real_interval
+    w: (0 < acs(x)) & (acs(x) < pi) = by(L.acs_bounds_lt, h1, h2)
+    i: acs(x) in real_open_interval(0, pi) = by(L.in_real_open_interval, w)
+    c: real_continuous_on(cos, real_open_interval(0, pi)) = L.cos_cont_on
+    for t in real:
+        if t in real_open_interval(0, pi):
+            ti: t in real_open_interval(0, pi)
+            t3: 0 < t and t < pi = by(L.in_real_open_interval, ti)
+            t1: 0 < t = by(L.conjD1, t3)
+            t2: t < pi = by(L.conjD2, t3)
+            t4: 0 <= t = by(linarith, t1)
+            t5: t <= pi = by(linarith, t2)
+            assert acs(cos(t)) == t, by(L.acs_cos, t4, t5)
+    d: has_real_derivative(cos, -sin(acs(x)), atreal(acs(x))) = L.has_real_derivative_cos
+    n: ~(sin(acs(x)) == 0) = by(L.sin_acs_nz, h1, h2)
+    n2: ~(-sin(acs(x)) == 0) = by(arith, n)
+    r: has_real_derivative(acs, real_inverse(-sin(acs(x))), atreal(x)) = by(L.has_real_derivative_inverse_strong_x, o, i, c, d, n2, e)
+    q: real_inverse(-sin(acs(x))) == -real_inverse(sin(acs(x))) = L.real_inv_neg
+    return by(q, r)
+
+
+@theorem(theory="transcendentals")
+def asn_upper_near(x: real, e: real):
+    given(h1=-1 <= x, h2=x <= 1, he=0 < e)
+    show(any(0 < d and all(implies(-1 <= t, implies(t <= 1, implies(t < x + d, asn(t) < asn(x) + e))) for t in real) for d in real))
+    w: (-(pi / 2) <= asn(x)) & (asn(x) <= pi / 2) = by(L.asn_bounds, h1, h2)
+    w1: -(pi / 2) <= asn(x) = by(L.conjD1, w)
+    sx: sin(asn(x)) == x = by(L.sin_asn, h1, h2)
+    if asn(x) + e <= pi / 2:
+        c: asn(x) + e <= pi / 2
+        up: asn(x) < asn(x) + e = by(linarith, he)
+        lt: sin(asn(x)) < sin(asn(x) + e) = by(L.sin_mono_lt, w1, up, c)
+        dpos: 0 < sin(asn(x) + e) - x = by(linarith, lt, sx)
+        for t in real:
+            if -1 <= t:
+                t1: -1 <= t
+                if t <= 1:
+                    t2: t <= 1
+                    if t < x + (sin(asn(x) + e) - x):
+                        t3: t < x + (sin(asn(x) + e) - x)
+                        st: sin(asn(t)) == t = by(L.sin_asn, t1, t2)
+                        v: (-(pi / 2) <= asn(t)) & (asn(t) <= pi / 2) = by(L.asn_bounds, t1, t2)
+                        v2: asn(t) <= pi / 2 = by(L.conjD2, v)
+                        if asn(t) < asn(x) + e:
+                            near: asn(t) < asn(x) + e
+                        else:
+                            ge0: ~(asn(t) < asn(x) + e)
+                            ge: asn(x) + e <= asn(t) = by(linarith, ge0)
+                            lo: -(pi / 2) <= asn(x) + e = by(linarith, w1, he)
+                            m: sin(asn(x) + e) <= sin(asn(t)) = by(L.sin_mono_le, lo, ge, v2)
+                            near: asn(t) < asn(x) + e = by(linarith, m, st, t3)
+        ball: all(implies(-1 <= t, implies(t <= 1, implies(t < x + (sin(asn(x) + e) - x), asn(t) < asn(x) + e))) for t in real)
+        both: 0 < sin(asn(x) + e) - x and all(implies(-1 <= t, implies(t <= 1, implies(t < x + (sin(asn(x) + e) - x), asn(t) < asn(x) + e))) for t in real) = by(L.conjI, dpos, ball)
+        fin: any(0 < d and all(implies(-1 <= t, implies(t <= 1, implies(t < x + d, asn(t) < asn(x) + e))) for t in real) for d in real) = by(witness=sin(asn(x) + e) - x)
+    else:
+        c: ~(asn(x) + e <= pi / 2)
+        for t in real:
+            if -1 <= t:
+                t1: -1 <= t
+                if t <= 1:
+                    t2: t <= 1
+                    if t < x + 1:
+                        v: (-(pi / 2) <= asn(t)) & (asn(t) <= pi / 2) = by(L.asn_bounds, t1, t2)
+                        v2: asn(t) <= pi / 2 = by(L.conjD2, v)
+                        near: asn(t) < asn(x) + e = by(linarith, v2, c)
+        ball: all(implies(-1 <= t, implies(t <= 1, implies(t < x + 1, asn(t) < asn(x) + e))) for t in real)
+        one: 0 < real(1) = L.real_lt_01
+        both: 0 < real(1) and all(implies(-1 <= t, implies(t <= 1, implies(t < x + 1, asn(t) < asn(x) + e))) for t in real) = by(L.conjI, one, ball)
+        fin: any(0 < d and all(implies(-1 <= t, implies(t <= 1, implies(t < x + d, asn(t) < asn(x) + e))) for t in real) for d in real) = by(witness=1)
+
+
+@theorem(theory="transcendentals")
+def asn_near(x: real, e: real):
+    given(h1=-1 <= x, h2=x <= 1, he=0 < e)
+    show(any(0 < d and all(implies(-1 <= t, implies(t <= 1, implies(abs(t - x) < d, abs(asn(t) - asn(x)) < e))) for t in real) for d in real))
+    n1: -1 <= -x = by(linarith, h2)
+    n2: -x <= 1 = by(linarith, h1)
+    ua: any(0 < d and all(implies(-1 <= t, implies(t <= 1, implies(t < x + d, asn(t) < asn(x) + e))) for t in real) for d in real) = by(L.asn_upper_near, h1, h2, he)
+    ub: any(0 < d and all(implies(-1 <= t, implies(t <= 1, implies(t < -x + d, asn(t) < asn(-x) + e))) for t in real) for d in real) = by(L.asn_upper_near, n1, n2, he)
+    a = choose(ua)
+    apos: 0 < a = L.conjD1
+    aall: all(implies(-1 <= t, implies(t <= 1, implies(t < x + a, asn(t) < asn(x) + e))) for t in real) = L.conjD2
+    b = choose(ub)
+    bpos: 0 < b = L.conjD1
+    ball: all(implies(-1 <= t, implies(t <= 1, implies(t < -x + b, asn(t) < asn(-x) + e))) for t in real) = L.conjD2
+    nx: asn(-x) == -asn(x) = by(L.asn_neg, h1, h2)
+    dpos: 0 < min(a, b) = by(linarith, apos, bpos)
+    da: min(a, b) <= a = by(linarith)
+    db: min(a, b) <= b = by(linarith)
+    for t in real:
+        if -1 <= t:
+            t1: -1 <= t
+            if t <= 1:
+                t2: t <= 1
+                if abs(t - x) < min(a, b):
+                    t3: abs(t - x) < min(a, b)
+                    s1: t < x + a = by(linarith, t3, da)
+                    s2: -t < -x + b = by(linarith, t3, db)
+                    s3: -1 <= -t = by(linarith, t2)
+                    s4: -t <= 1 = by(linarith, t1)
+                    p: asn(t) < asn(x) + e = by(aall, t1, t2, s1)
+                    q: asn(-t) < asn(-x) + e = by(ball, s3, s4, s2)
+                    nt: asn(-t) == -asn(t) = by(L.asn_neg, t1, t2)
+                    lo: asn(x) - e < asn(t) = by(linarith, q, nt, nx)
+                    near: abs(asn(t) - asn(x)) < e = by(arith, p, lo)
+    dall: all(implies(-1 <= t, implies(t <= 1, implies(abs(t - x) < min(a, b), abs(asn(t) - asn(x)) < e))) for t in real)
+    both: 0 < min(a, b) and all(implies(-1 <= t, implies(t <= 1, implies(abs(t - x) < min(a, b), abs(asn(t) - asn(x)) < e))) for t in real) = by(L.conjI, dpos, dall)
+    return by(witness=min(a, b))
+
+
+@theorem(theory="transcendentals")
+def real_continuous_within_asn_strong(x: real):
+    show(real_continuous(asn, within(atreal(x), {r for r in real if abs(r) <= 1})))
+    for e in real:
+        if 0 < e:
+            he: 0 < e
+            if abs(x) <= 1:
+                h: abs(x) <= 1
+                h1: -1 <= x = by(linarith, h)
+                h2: x <= 1 = by(linarith, h)
+                ex: any(0 < d and all(implies(-1 <= t, implies(t <= 1, implies(abs(t - x) < d, abs(asn(t) - asn(x)) < e))) for t in real) for d in real) = by(L.asn_near, h1, h2, he)
+                d = choose(ex)
+                dpos: 0 < d = L.conjD1
+                dall: all(implies(-1 <= t, implies(t <= 1, implies(abs(t - x) < d, abs(asn(t) - asn(x)) < e))) for t in real) = L.conjD2
+                for t in real:
+                    if t in {r for r in real if abs(r) <= 1}:
+                        ts: t in {r for r in real if abs(r) <= 1}
+                        u: abs(t) <= 1 = by(L.member_collect, ts)
+                        u1: -1 <= t = by(linarith, u)
+                        u2: t <= 1 = by(linarith, u)
+                        if abs(t - x) < d:
+                            t2: abs(t - x) < d
+                            near: abs(asn(t) - asn(x)) < e = by(dall, u1, u2, t2)
+                tall: all(implies(t in {r for r in real if abs(r) <= 1}, implies(abs(t - x) < d, abs(asn(t) - asn(x)) < e)) for t in real)
+                both: 0 < d and all(implies(t in {r for r in real if abs(r) <= 1}, implies(abs(t - x) < d, abs(asn(t) - asn(x)) < e)) for t in real) = by(L.conjI, dpos, tall)
+                fin: any(0 < d and all(implies(t in {r for r in real if abs(r) <= 1}, implies(abs(t - x) < d, abs(asn(t) - asn(x)) < e)) for t in real) for d in real) = by(witness=d)
+            else:
+                h: ~(abs(x) <= 1)
+                dpos: 0 < abs(x) - 1 = by(linarith, h)
+                for t in real:
+                    if t in {r for r in real if abs(r) <= 1}:
+                        ts: t in {r for r in real if abs(r) <= 1}
+                        u: abs(t) <= 1 = by(L.member_collect, ts)
+                        if abs(t - x) < abs(x) - 1:
+                            t2: abs(t - x) < abs(x) - 1
+                            near: abs(asn(t) - asn(x)) < e = by(linarith, t2, u)
+                tall: all(implies(t in {r for r in real if abs(r) <= 1}, implies(abs(t - x) < abs(x) - 1, abs(asn(t) - asn(x)) < e)) for t in real)
+                both: 0 < abs(x) - 1 and all(implies(t in {r for r in real if abs(r) <= 1}, implies(abs(t - x) < abs(x) - 1, abs(asn(t) - asn(x)) < e)) for t in real) = by(L.conjI, dpos, tall)
+                fin: any(0 < d and all(implies(t in {r for r in real if abs(r) <= 1}, implies(abs(t - x) < d, abs(asn(t) - asn(x)) < e)) for t in real) for d in real) = by(witness=abs(x) - 1)
+    eps: all(implies(0 < e, any(0 < d and all(implies(t in {r for r in real if abs(r) <= 1}, implies(abs(t - x) < d, abs(asn(t) - asn(x)) < e)) for t in real) for d in real)) for e in real)
+    return by(L.real_continuous_withinreal1, eps)
+
+
+@theorem(theory="transcendentals")
+def real_continuous_within_acs_strong(x: real):
+    show(real_continuous(acs, within(atreal(x), {r for r in real if abs(r) <= 1})))
+    for e in real:
+        if 0 < e:
+            he: 0 < e
+            if abs(x) <= 1:
+                h: abs(x) <= 1
+                h1: -1 <= x = by(linarith, h)
+                h2: x <= 1 = by(linarith, h)
+                ex: any(0 < d and all(implies(-1 <= t, implies(t <= 1, implies(abs(t - x) < d, abs(asn(t) - asn(x)) < e))) for t in real) for d in real) = by(L.asn_near, h1, h2, he)
+                d = choose(ex)
+                dpos: 0 < d = L.conjD1
+                dall: all(implies(-1 <= t, implies(t <= 1, implies(abs(t - x) < d, abs(asn(t) - asn(x)) < e))) for t in real) = L.conjD2
+                for t in real:
+                    if t in {r for r in real if abs(r) <= 1}:
+                        ts: t in {r for r in real if abs(r) <= 1}
+                        u: abs(t) <= 1 = by(L.member_collect, ts)
+                        u1: -1 <= t = by(linarith, u)
+                        u2: t <= 1 = by(linarith, u)
+                        if abs(t - x) < d:
+                            t2: abs(t - x) < d
+                            near0: abs(asn(t) - asn(x)) < e = by(dall, u1, u2, t2)
+                            at: acs(t) == pi / 2 - asn(t) = by(L.acs_asn, u1, u2)
+                            ax: acs(x) == pi / 2 - asn(x) = by(L.acs_asn, h1, h2)
+                            near: abs(acs(t) - acs(x)) < e = by(arith, near0, at, ax)
+                tall: all(implies(t in {r for r in real if abs(r) <= 1}, implies(abs(t - x) < d, abs(acs(t) - acs(x)) < e)) for t in real)
+                both: 0 < d and all(implies(t in {r for r in real if abs(r) <= 1}, implies(abs(t - x) < d, abs(acs(t) - acs(x)) < e)) for t in real) = by(L.conjI, dpos, tall)
+                fin: any(0 < d and all(implies(t in {r for r in real if abs(r) <= 1}, implies(abs(t - x) < d, abs(acs(t) - acs(x)) < e)) for t in real) for d in real) = by(witness=d)
+            else:
+                h: ~(abs(x) <= 1)
+                dpos: 0 < abs(x) - 1 = by(linarith, h)
+                for t in real:
+                    if t in {r for r in real if abs(r) <= 1}:
+                        ts: t in {r for r in real if abs(r) <= 1}
+                        u: abs(t) <= 1 = by(L.member_collect, ts)
+                        if abs(t - x) < abs(x) - 1:
+                            t2: abs(t - x) < abs(x) - 1
+                            near: abs(acs(t) - acs(x)) < e = by(linarith, t2, u)
+                tall: all(implies(t in {r for r in real if abs(r) <= 1}, implies(abs(t - x) < abs(x) - 1, abs(acs(t) - acs(x)) < e)) for t in real)
+                both: 0 < abs(x) - 1 and all(implies(t in {r for r in real if abs(r) <= 1}, implies(abs(t - x) < abs(x) - 1, abs(acs(t) - acs(x)) < e)) for t in real) = by(L.conjI, dpos, tall)
+                fin: any(0 < d and all(implies(t in {r for r in real if abs(r) <= 1}, implies(abs(t - x) < d, abs(acs(t) - acs(x)) < e)) for t in real) for d in real) = by(witness=abs(x) - 1)
+    eps: all(implies(0 < e, any(0 < d and all(implies(t in {r for r in real if abs(r) <= 1}, implies(abs(t - x) < d, abs(acs(t) - acs(x)) < e)) for t in real) for d in real)) for e in real)
+    return by(L.real_continuous_withinreal1, eps)
+
+
+@theorem(theory="transcendentals")
+def rpow_neg_cases(y: real):
+    show(all(power(-x, y) == -power(x, y) for x in real) | all(power(-x, y) == power(x, y) for x in real))
+    if any(any(odd(m) and (odd(n) and abs(y) == real(m) / real(n)) for n in nat) for m in nat):
+        c: any(any(odd(m) and (odd(n) and abs(y) == real(m) / real(n)) for n in nat) for m in nat)
+        for x in real:
+            e: power(-x, y) == -power(x, y) = by((L.rpow_lneg, L.if_P))
+        return L.disjI1
+    else:
+        c: ~any(any(odd(m) and (odd(n) and abs(y) == real(m) / real(n)) for n in nat) for m in nat)
+        for x in real:
+            e: power(-x, y) == power(x, y) = by((L.rpow_lneg, L.if_not_P))
+        return L.disjI2
+
+
+@theorem(theory="transcendentals")
+def real_continuous_at_rpow(x: real, y: real):
+    given(h=implies(x == 0, 0 <= y))
+    show(real_continuous(lambda t: power(t, y), atreal(x)))
+    id: tendsto_real(lambda t: t, x, atreal(x)) = L.reallim_atreal_id
+    cy: tendsto_real(lambda t: y, y, atreal(x)) = L.reallim_const
+    sg: all(power(-t, y) == -power(t, y) for t in real) | all(power(-t, y) == power(t, y) for t in real) = L.rpow_neg_cases
+    if 0 < x:
+        xp: 0 < x
+        l: tendsto_real(lambda t: power(t, y), power(x, y), atreal(x)) = by(L.reallim_rpow_compose, id, cy, xp)
+        fin: real_continuous(lambda t: power(t, y), atreal(x)) = by(L.real_continuous_atreal, l)
+    else:
+        np: ~(0 < x)
+        if x == 0:
+            z: x == 0
+            y0: 0 <= y = by(h, z)
+            if y == 0:
+                yz: y == 0
+                for t in real:
+                    o: power(t, y) == power(t, real(0)) == 1 = by(yz, L.rpow_0)
+                for e in real:
+                    if 0 < e:
+                        he: 0 < e
+                        one: 0 < real(1) = L.real_lt_01
+                        for t in real:
+                            if abs(t - x) < 1:
+                                o1: power(t, y) == 1 = o
+                                o2: power(x, y) == 1 = o
+                                near: abs(power(t, y) - power(x, y)) < e = by(arith, o1, o2, he)
+                        tall: all(implies(abs(t - x) < 1, abs(power(t, y) - power(x, y)) < e) for t in real)
+                        both: 0 < real(1) and all(implies(abs(t - x) < 1, abs(power(t, y) - power(x, y)) < e) for t in real) = by(L.conjI, one, tall)
+                        g: any(0 < d and all(implies(abs(t - x) < d, abs(power(t, y) - power(x, y)) < e) for t in real) for d in real) = by(witness=1)
+                eps: all(implies(0 < e, any(0 < d and all(implies(abs(t - x) < d, abs(power(t, y) - power(x, y)) < e) for t in real) for d in real)) for e in real)
+                fin: real_continuous(lambda t: power(t, y), atreal(x)) = by(L.real_continuous_atreal1, eps)
+            else:
+                yn: ~(y == 0)
+                yp: 0 < y = by(arith, y0, yn)
+                xz: power(x, y) == power(real(0), y) == 0 = by(z, (L.rpow_zero, L.if_not_P))
+                for e in real:
+                    if 0 < e:
+                        he: 0 < e
+                        he0: 0 <= e = by(linarith, he)
+                        dpos: 0 < power(e, 1 / y) = by(L.rpow_pos_lt, he)
+                        u: 1 / y * y == 1 = by(L.real_div_rmul, yn)
+                        back: power(power(e, 1 / y), y) == power(e, 1 / y * y) == power(e, real(1)) == e = by(L.rpow_rpow, u, L.rpow_1)
+                        for t in real:
+                            if abs(t - x) < power(e, 1 / y):
+                                t1: abs(t - x) < power(e, 1 / y)
+                                t2: abs(t) < power(e, 1 / y) = by(linarith, t1, z)
+                                t3: 0 <= abs(t) = L.real_abs_pos
+                                m: power(abs(t), y) < power(power(e, 1 / y), y) = by(L.rpow_lt2, t3, t2, yp)
+                                m0: 0 <= power(abs(t), y) = by(L.rpow_pos_le, t3)
+                                if 0 <= t:
+                                    tp: 0 <= t
+                                    ab: abs(t) == t = by(arith, tp)
+                                    r: power(abs(t), y) == power(t, y) == power(t, y) = by(ab, L.eq_refl)
+                                    near: abs(power(t, y) - power(x, y)) < e = by(arith, m, m0, back, r, xz)
+                                else:
+                                    tn: ~(0 <= t)
+                                    ab: abs(t) == -t = by(arith, tn)
+                                    r: power(abs(t), y) == power(-t, y) == power(-t, y) = by(ab, L.eq_refl)
+                                    if all(power(-t, y) == -power(t, y) for t in real):
+                                        c: all(power(-t, y) == -power(t, y) for t in real)
+                                        r2: power(-t, y) == -power(t, y) = c
+                                        near: abs(power(t, y) - power(x, y)) < e = by(arith, m, m0, back, r, r2, xz)
+                                    elif all(power(-t, y) == power(t, y) for t in real):
+                                        c: all(power(-t, y) == power(t, y) for t in real)
+                                        r2: power(-t, y) == power(t, y) = c
+                                        near: abs(power(t, y) - power(x, y)) < e = by(arith, m, m0, back, r, r2, xz)
+                        tall: all(implies(abs(t - x) < power(e, 1 / y), abs(power(t, y) - power(x, y)) < e) for t in real)
+                        both: 0 < power(e, 1 / y) and all(implies(abs(t - x) < power(e, 1 / y), abs(power(t, y) - power(x, y)) < e) for t in real) = by(L.conjI, dpos, tall)
+                        g: any(0 < d and all(implies(abs(t - x) < d, abs(power(t, y) - power(x, y)) < e) for t in real) for d in real) = by(witness=power(e, 1 / y))
+                eps: all(implies(0 < e, any(0 < d and all(implies(abs(t - x) < d, abs(power(t, y) - power(x, y)) < e) for t in real) for d in real)) for e in real)
+                fin: real_continuous(lambda t: power(t, y), atreal(x)) = by(L.real_continuous_atreal1, eps)
+        else:
+            nz: ~(x == 0)
+            xn: 0 < -x = by(arith, np, nz)
+            for e in real:
+                if 0 < e:
+                    he: 0 < e
+                    for t in real:
+                        if 0 < abs(t - x):
+                            if abs(t - x) < e:
+                                t1: abs(t - x) < e
+                                near: abs(-t - -x) < e = by(arith, t1)
+                    tall: all(implies(0 < abs(t - x), implies(abs(t - x) < e, abs(-t - -x) < e)) for t in real)
+                    both: 0 < e and all(implies(0 < abs(t - x), implies(abs(t - x) < e, abs(-t - -x) < e)) for t in real) = by(L.conjI, he, tall)
+                    g: any(0 < d and all(implies(0 < abs(t - x), implies(abs(t - x) < d, abs(-t - -x) < e)) for t in real) for d in real) = by(witness=e)
+            eps: all(implies(0 < e, any(0 < d and all(implies(0 < abs(t - x), implies(abs(t - x) < d, abs(-t - -x) < e)) for t in real) for d in real)) for e in real)
+            idn: tendsto_real(uminus, -x, atreal(x)) = by(L.reallim_atreal, eps)
+            l: tendsto_real(lambda t: power(-t, y), power(-x, y), atreal(x)) = by(L.reallim_rpow_compose, idn, cy, xn)
+            if all(power(-t, y) == -power(t, y) for t in real):
+                c: all(power(-t, y) == -power(t, y) for t in real)
+                l2: tendsto_real(lambda t: -power(-t, y), -power(-x, y), atreal(x)) = by(L.reallim_neg_eq, l)
+                for t in real:
+                    q: power(-t, y) == -power(t, y) = c
+                    q2: -power(-t, y) == power(t, y) = by(linarith, q)
+                ev: eventually(lambda t: -power(-t, y) == power(t, y), atreal(x)) = L.always_eventually
+                l3: tendsto_real(lambda t: power(t, y), -power(-x, y), atreal(x)) = by(L.reallim_transform_eventually, ev, l2)
+                qx: -power(-x, y) == power(x, y) = q2
+                l4: tendsto_real(lambda t: power(t, y), power(x, y), atreal(x)) = by(qx, l3)
+                fin: real_continuous(lambda t: power(t, y), atreal(x)) = by(L.real_continuous_atreal, l4)
+            elif all(power(-t, y) == power(t, y) for t in real):
+                c: all(power(-t, y) == power(t, y) for t in real)
+                ev: eventually(lambda t: power(-t, y) == power(t, y), atreal(x)) = L.always_eventually
+                l3: tendsto_real(lambda t: power(t, y), power(-x, y), atreal(x)) = by(L.reallim_transform_eventually, ev, l)
+                qx: power(-x, y) == power(x, y) = c
+                l4: tendsto_real(lambda t: power(t, y), power(x, y), atreal(x)) = by(qx, l3)
+                fin: real_continuous(lambda t: power(t, y), atreal(x)) = by(L.real_continuous_atreal, l4)
+
+
+@theorem(theory="transcendentals")
+def real_continuous_within_rpow(x: real, y: real, s: Set[real]):
+    given(h=implies(x == 0, 0 <= y))
+    show(real_continuous(lambda t: power(t, y), within(atreal(x), s)))
+    c: real_continuous(lambda t: power(t, y), atreal(x)) = by(L.real_continuous_at_rpow, h)
+    return by(L.real_continuous_atreal_withinreal, c)
+
+
+@theorem(theory="transcendentals")
+def real_continuous_on_rpow(y: real, s: Set[real]):
+    given(h=implies(0 in s, 0 <= y))
+    show(real_continuous_on(lambda x: power(x, y), s))
+    for x in real:
+        if x in s:
+            hs: x in s
+            if x == 0:
+                z: x == 0
+                zs: 0 in s = by(z, hs)
+                y0: 0 <= y = by(h, zs)
+            c: real_continuous(lambda t: power(t, y), within(atreal(x), s)) = by(L.real_continuous_within_rpow, y0)
+    return L.real_continuous_on_eq_continuous_within
+
+
+@theorem(theory="transcendentals")
+def real_continuous_at_rpow_right(a: real, x: real):
+    given(h=0 < a)
+    show(real_continuous(lambda t: power(a, t), atreal(x)))
+    id: tendsto_real(lambda t: t, x, atreal(x)) = L.reallim_atreal_id
+    ca: tendsto_real(lambda t: a, a, atreal(x)) = L.reallim_const
+    l: tendsto_real(lambda t: power(a, t), power(a, x), atreal(x)) = by(L.reallim_rpow_compose, ca, id, h)
+    return by(L.real_continuous_atreal, l)
+
+
+@theorem(theory="transcendentals")
+def reallim_rpow(f: Fn[a, real], l: real, n: real, net: "'a net"):
+    given(hf=tendsto_real(f, l, net), h=implies(l == 0, 0 <= n))
+    show(tendsto_real(lambda x: power(f(x), n), power(l, n), net))
+    c: real_continuous(lambda t: power(t, n), atreal(l)) = by(L.real_continuous_at_rpow, h)
+    eps: all(implies(0 < e, any(0 < d and all(implies(abs(t - l) < d, abs(power(t, n) - power(l, n)) < e) for t in real) for d in real)) for e in real) = by(L.real_continuous_atreal1, c)
+    lim: all(implies(0 < e, eventually(lambda x: abs(f(x) - l) < e, net)) for e in real) = by(L.tendsto_real_def, hf)
+    for e in real:
+        if 0 < e:
+            he: 0 < e
+            ex: any(0 < d and all(implies(abs(t - l) < d, abs(power(t, n) - power(l, n)) < e) for t in real) for d in real) = by(eps, he)
+            d = choose(ex)
+            dpos: 0 < d = L.conjD1
+            dall: all(implies(abs(t - l) < d, abs(power(t, n) - power(l, n)) < e) for t in real) = L.conjD2
+            ev: eventually(lambda x: abs(f(x) - l) < d, net) = by(lim, dpos)
+            for x in a:
+                if abs(f(x) - l) < d:
+                    near: abs(power(f(x), n) - power(l, n)) < e = dall
+            ev2: eventually(lambda x: abs(power(f(x), n) - power(l, n)) < e, net) = L.eventually_mono
+    return L.tendsto_real_def
+
+
+@theorem(theory="transcendentals")
+def real_cauchy_hadamard_radius_absconv_derivative(a: Fn[nat, real], b: real, k: Set[nat], x: real):
+    given(hl=has_limsup(lambda n: root(n, abs(a(n))), b, within(sequentially, k)), hb=b * abs(x) < 1)
+    show(real_summable(k, lambda n: abs(of_nat(n) * a(n) * power(x, n - 1))))
+    if finite(k):
+        fk: finite(k)
+        fin: real_summable(k, lambda n: abs(of_nat(n) * a(n) * power(x, n - 1))) = by(L.real_summable_finite, fk)
+    else:
+        nk: ~finite(k)
+        for n in nat:
+            apos: 0 <= abs(a(n)) = L.real_abs_pos
+            roots: 0 <= root(n, abs(a(n))) = by(L.root_pos_le, apos)
+        b0: 0 <= b = by(L.has_limsup_sequentially_within_lbound_zero, hl, roots, nk)
+        # a radius r with |x| < r that is still inside the radius of convergence
+        bp: 0 < b + 1 = by(linarith, b0)
+        gap: 0 < 1 - b * abs(x) = by(linarith, hb)
+        qpos: 0 < (1 - b * abs(x)) / (b + 1) = by(L.real_lt_div, gap, bp)
+        bn: ~(b + 1 == 0) = by(arith, bp)
+        qe: (1 - b * abs(x)) / (b + 1) * (b + 1) == 1 - b * abs(x) = by(L.real_div_rmul, bn)
+        xp: 0 <= abs(x) = L.real_abs_pos
+        r1: 0 < abs(x) + (1 - b * abs(x)) / (b + 1) = by(linarith, qpos, xp)
+        r2: abs(x) <= abs(x) + (1 - b * abs(x)) / (b + 1) = by(linarith, qpos)
+        for q in real:
+            if q * (b + 1) == 1 - b * abs(x):
+                q1: q * (b + 1) == 1 - b * abs(x)
+                q2: q * (b + 1) == b * q + q = ring
+                q3: b * (abs(x) + q) == b * abs(x) + b * q = ring
+                q4: b * (abs(x) + q) == 1 - q = by(linarith, q1, q2, q3)
+        r3: b * (abs(x) + (1 - b * abs(x)) / (b + 1)) == 1 - (1 - b * abs(x)) / (b + 1) = by(q4, qe)
+        r4: b * (abs(x) + (1 - b * abs(x)) / (b + 1)) < 1 = by(linarith, r3, qpos)
+        r5: (0 < abs(x) + (1 - b * abs(x)) / (b + 1)) & ((abs(x) <= abs(x) + (1 - b * abs(x)) / (b + 1)) & (b * (abs(x) + (1 - b * abs(x)) / (b + 1)) < 1)) = by(taut, r1, r2, r4)
+        some_r: any((0 < r) & ((abs(x) <= r) & (b * r < 1)) for r in real) = by(witness=abs(x) + (1 - b * abs(x)) / (b + 1))
+        r = choose(some_r)
+        rr: (0 < r) & ((abs(x) <= r) & (b * r < 1))
+        rpos: 0 < r = by(L.conjD1, rr)
+        rrest: (abs(x) <= r) & (b * r < 1) = by(L.conjD2, rr)
+        xr: abs(x) <= r = by(L.conjD1, rrest)
+        br: b * r < 1 = by(L.conjD2, rrest)
+        rnn: 0 <= r = by(linarith, rpos)
+        # n * |a n| * r ^ n is summable by the root test, since root n n tends to 1
+        ev_root: eventually(lambda n: 0 <= root(n, abs(a(n))), within(sequentially, k)) = by(L.always_eventually, roots)
+        for n in nat:
+            again: 0 <= r = rnn
+        ev_r: eventually(lambda n: 0 <= r, within(sequentially, k)) = by(L.always_eventually, again)
+        const: tendsto_real(lambda n: r, r, within(sequentially, k)) = L.reallim_const
+        lim: has_limsup(lambda n: root(n, abs(a(n))) * r, b * r, within(sequentially, k)) = by(L.has_limsup_mul_reallim_right, hl, const, ev_root, ev_r)
+        refl0: tendsto_real(lambda n: root(n, of_nat(n)), 1, sequentially) = L.reallim_root_refl
+        refl: tendsto_real(lambda n: root(n, of_nat(n)), 1, within(sequentially, k)) = by(L.reallim_sequentially_within, refl0)
+        for n in nat:
+            npa: abs(real(n)) == real(n) = L.real_abs_nat
+            npb: 0 <= abs(real(n)) = L.real_abs_pos
+            np: 0 <= real(n) = by(linarith, npa, npb)
+            rn: 0 <= root(n, real(n)) = by(L.root_pos_le, np)
+        ev_n: eventually(lambda n: 0 <= root(n, of_nat(n)), within(sequentially, k)) = by(L.always_eventually, rn)
+        for n in nat:
+            ra: 0 <= root(n, abs(a(n))) = roots
+            rar: 0 <= root(n, abs(a(n))) * r = by(L.real_le_mul, ra, rnn)
+        ev_ar: eventually(lambda n: 0 <= root(n, abs(a(n))) * r, within(sequentially, k)) = by(L.always_eventually, rar)
+        lim2: has_limsup(lambda n: root(n, of_nat(n)) * (root(n, abs(a(n))) * r), 1 * (b * r), within(sequentially, k)) = by(L.has_limsup_mul_reallim_left, refl, lim, ev_n, ev_ar)
+        for n in nat:
+            if n in k:
+                if 1 <= n:
+                    npos: 0 < n = linarith
+                    n0: ~(n == 0) = by(auto, L.less_lesseq, npos)
+                    rootr: root(n, power(r, n)) == r = by(L.real_root_pow2, n0, rnn)
+                    m1: root(n, abs(a(n)) * power(r, n)) == root(n, abs(a(n))) * root(n, power(r, n)) == root(n, abs(a(n))) * r = by(L.real_root_mul, rootr)
+                    m2: root(n, of_nat(n)) * (root(n, abs(a(n))) * r) == root(n, of_nat(n)) * root(n, abs(a(n)) * power(r, n)) == root(n, of_nat(n) * (abs(a(n)) * power(r, n))) = by(m1, L.real_root_mul)
+        late: any(all(implies(n in k, implies(N <= n, root(n, of_nat(n)) * (root(n, abs(a(n))) * r) == root(n, of_nat(n) * (abs(a(n)) * power(r, n))))) for n in nat) for N in nat) = by(witness=1)
+        late2: finite(k) | any(all(implies(n in k, implies(N <= n, root(n, of_nat(n)) * (root(n, abs(a(n))) * r) == root(n, of_nat(n) * (abs(a(n)) * power(r, n))))) for n in nat) for N in nat) = by(L.disjI2, late)
+        same: eventually(lambda n: root(n, of_nat(n)) * (root(n, abs(a(n))) * r) == root(n, of_nat(n) * (abs(a(n)) * power(r, n))), within(sequentially, k)) = by(L.eventually_sequentially_within, late2)
+        lim3: has_limsup(lambda n: root(n, of_nat(n) * (abs(a(n)) * power(r, n))), 1 * (b * r), within(sequentially, k)) = by(L.has_limsup_transform, same, lim2)
+        for n in nat:
+            p0a: abs(real(n)) == real(n) = L.real_abs_nat
+            p0b: 0 <= abs(real(n)) = L.real_abs_pos
+            p0: 0 <= real(n) = by(linarith, p0a, p0b)
+            p1: 0 <= abs(a(n)) = L.real_abs_pos
+            p2: 0 <= power(r, n) = by(L.real_pow_le, rnn)
+            p3: 0 <= abs(a(n)) * power(r, n) = by(L.real_le_mul, p1, p2)
+            p4: 0 <= of_nat(n) * (abs(a(n)) * power(r, n)) = by(L.real_le_mul, p0, p3)
+        for n in nat:
+            if n in k:
+                p5: 0 <= of_nat(n) * (abs(a(n)) * power(r, n)) = p4
+        br1: 1 * (b * r) < 1 = by(linarith, br)
+        sm: real_summable(k, lambda n: of_nat(n) * (abs(a(n)) * power(r, n))) = by(L.real_series_root_test, p5, br1, lim3)
+        sm2: real_summable(k, lambda n: real_inverse(r) * (of_nat(n) * (abs(a(n)) * power(r, n)))) = by(L.real_summable_lmul, sm)
+        # and it dominates the derived series up to the factor 1 / r
+        ipos: 0 < real_inverse(r) = by(L.real_lt_inv, rpos)
+        inn: 0 <= real_inverse(r) = by(linarith, ipos)
+        rn0: ~(r == 0) = by(arith, rpos)
+        inv: real_inverse(r) * r == 1 = by(L.real_mul_linv, rn0)
+        for i in nat:
+            if greater_eq(i, 0):
+                if i in k:
+                    if i == 0:
+                        i0: i == 0
+                        z: real(i) == real(nat(0)) == 0 = by(i0, L.real_zero_def)
+                        w: of_nat(i) * a(i) * power(x, i - 1) == 0 * a(i) * power(x, i - 1) == 0 = by(z, (L.real_mul_lzero, L.real_mul_lzero))
+                        w2: abs(abs(of_nat(i) * a(i) * power(x, i - 1))) == 0 = by(arith, w)
+                        w3: 0 <= of_nat(i) * (abs(a(i)) * power(r, i)) = p4
+                        w4: 0 <= real_inverse(r) * (of_nat(i) * (abs(a(i)) * power(r, i))) = by(L.real_le_mul, inn, w3)
+                        dom: abs(abs(of_nat(i) * a(i) * power(x, i - 1))) <= real_inverse(r) * (of_nat(i) * (abs(a(i)) * power(r, i))) = by(linarith, w2, w4)
+                    else:
+                        i0: ~(i == 0)
+                        u0a: abs(real(i)) == real(i) = L.real_abs_nat
+                        u0b: 0 <= abs(real(i)) = L.real_abs_pos
+                        u0: 0 <= real(i) = by(linarith, u0a, u0b)
+                        u1: 0 <= abs(a(i)) = L.real_abs_pos
+                        u2: 0 <= abs(x) = L.real_abs_pos
+                        u3: power(abs(x), i - 1) <= power(r, i - 1) = by(L.real_pow_le2, u2, xr)
+                        u4: 0 <= real(i) * abs(a(i)) = by(L.real_le_mul, u0, u1)
+                        u5: real(i) * abs(a(i)) * power(abs(x), i - 1) <= real(i) * abs(a(i)) * power(r, i - 1) = by(L.real_le_lmul, u4, u3)
+                        ua: abs(real(i)) == real(i) = L.real_abs_nat
+                        u6: abs(of_nat(i) * a(i) * power(x, i - 1)) == abs(of_nat(i) * a(i)) * abs(power(x, i - 1)) == abs(real(i)) * abs(a(i)) * abs(power(x, i - 1)) == real(i) * abs(a(i)) * power(abs(x), i - 1) = by(L.real_abs_mul, L.real_abs_mul, (ua, L.real_abs_pow))
+                        i1: 1 <= i = by(L.le_1_2, i0)
+                        ps: power(r, i - 1) == power(r, i) / power(r, 1) == power(r, i) / r = by(L.real_pow_sub, ring)
+                        dm: power(r, i) / r * r == power(r, i) = by(L.real_div_rmul, rn0)
+                        rs: power(r, i) == power(r, i) / r * r == power(r, i - 1) * r == r * power(r, i - 1) = by(dm, ps, ring)
+                        u7: real_inverse(r) * (of_nat(i) * (abs(a(i)) * power(r, i))) == real_inverse(r) * (of_nat(i) * (abs(a(i)) * (r * power(r, i - 1)))) == real_inverse(r) * r * (of_nat(i) * abs(a(i)) * power(r, i - 1)) == 1 * (of_nat(i) * abs(a(i)) * power(r, i - 1)) = by(rs, ring, inv)
+                        u8: abs(abs(of_nat(i) * a(i) * power(x, i - 1))) == abs(of_nat(i) * a(i) * power(x, i - 1)) = L.real_abs_abs
+                        dom: abs(abs(of_nat(i) * a(i) * power(x, i - 1))) <= real_inverse(r) * (of_nat(i) * (abs(a(i)) * power(r, i))) = by(linarith, u5, u6, u7, u8)
+        dominated: any(all(implies(greater_eq(i, N), implies(i in k, abs(abs(of_nat(i) * a(i) * power(x, i - 1))) <= real_inverse(r) * (of_nat(i) * (abs(a(i)) * power(r, i))))) for i in nat) for N in nat) = by(witness=0)
+        fin: real_summable(k, lambda n: abs(of_nat(n) * a(n) * power(x, n - 1))) = by(L.real_summable_comparison, sm2, dominated)

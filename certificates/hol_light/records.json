@@ -373,6 +373,20 @@
   "statement_sha256": "504a8372b3a1a49d509b8d35a96c4de6d11e13a07e22a31a2410e1455fd45c55",
   "target_sha256": "6a7afa9aceed84c375e52793f8b6c3a596f9bae3917e408525c9eba1aa348e56"
  },
+ "metric.eventually_and": {
+  "context": "analysis",
+  "name": "EVENTUALLY_AND",
+  "obligations": [
+   "logic_base.conjD1",
+   "logic_base.conjD2",
+   "logic_base.conjI"
+  ],
+  "result": "proved",
+  "script_sha256": "7b5d08eaca4ff1a9400b662e3cc03d76c09259706d14af63ca27bdfd567c01fe",
+  "source": "hol_light",
+  "statement_sha256": "880d7a9bbe5fb3cb06ebdf51234b3cc72aaf3ff9920eb6a580db7472fdad2ded",
+  "target_sha256": "20916988e6354cea02889dee059520d3fbf62f5706dc53bb7b82501dd5160a7d"
+ },
  "metric.eventually_happens": {
   "context": "analysis",
   "name": "EVENTUALLY_HAPPENS",
@@ -1495,6 +1509,25 @@
   "statement_sha256": "f4fda1364702cc90617c9cb94a458499a44fdbcfed7a55f8eb76189d818a4458",
   "target_sha256": "bab73b232d1324f0420616afe1e6415d99e0c307e2dd79f8103760eb8ad93300"
  },
+ "realanalysis.eventually_atreal_conj": {
+  "context": "analysis",
+  "name": "EVENTUALLY_ATREAL",
+  "obligations": [
+   "logic_base.conjD1",
+   "logic_base.conjD2",
+   "logic_base.conjI",
+   "logic_base.exE",
+   "logic_base.exI",
+   "real.real_abs_def",
+   "real.real_less_def",
+   "real.real_minus_def"
+  ],
+  "result": "proved",
+  "script_sha256": "ecd5c37c8e686b113a073cb52dcf8751330531bf8b858c8711bef564113b768d",
+  "source": "hol_light",
+  "statement_sha256": "5a6d505ee59d1514f757a224a9f68588099579ac50aba00f323e4b355453dbef",
+  "target_sha256": "4a4db4b2a00b4bb5c8a4137868c9e6d5767b02865b903dddd3391299940d4306"
+ },
  "realanalysis.real_continuous_add_conj": {
   "context": "analysis",
   "name": "REAL_CONTINUOUS_ADD",
@@ -1690,6 +1723,26 @@
   "source": "hol_light",
   "statement_sha256": "2652d7c75df7d0b227d92fad31e9c4167665956de8aa7e922bb23bf31da81162",
   "target_sha256": "028f3e8e7427054dadc8c848f39bc3314aa7517724f3a901c359bac96382c7ea"
+ },
+ "realanalysis.real_continuous_withinreal1_conj": {
+  "context": "analysis",
+  "name": "real_continuous_withinreal",
+  "obligations": [
+   "logic_base.conjD1",
+   "logic_base.conjD2",
+   "logic_base.conjI",
+   "logic_base.exE",
+   "logic_base.exI",
+   "real.real_abs_def",
+   "real.real_less_def",
+   "real.real_minus_def",
+   "realanalysis.real_continuous_def"
+  ],
+  "result": "proved",
+  "script_sha256": "5dfdf6324cd99683d0d240582d03947fc931741e66a35c84c9f094ad71c22808",
+  "source": "hol_light",
+  "statement_sha256": "da68acfd88b3a8fb635ef239b6a3d4afd52d89af4ff15f47ed390b73769e5dde",
+  "target_sha256": "c74ec3944b0f77dd88ea2827f6101c7c802ee8c28afc50ff77d03a550054e031"
  },
  "realanalysis.real_continuous_withinreal_subset_conj": {
   "context": "analysis",
