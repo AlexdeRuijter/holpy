@@ -29,6 +29,7 @@ from holpy.logic import matcher
 from holpy.logic.conv import rewr_conv, top_conv, try_conv
 from holpy.pyproof.discharge import DEPTH
 from holpy.pyproof.errors import PyProofError, cause
+from holpy.pyproof.locals import LocalValue
 from holpy.macros.induct import InductException, default_rule, induct_cases, rule_shape
 
 
@@ -266,16 +267,17 @@ class _Matching:
         saved_ih = self.ih_ctx
         self.ih_ctx = {"x": x, "ih": ih, "ys": ys, "Hs": Hs, "xs": xs, "T": T,
                        "motive": motive} if inductive else saved_ih
-        saved_names = self.names
+        saved_names, saved_locals = self.names, self.locals
         self.names = {n: move(f) for n, f in self.names.items()}
         saved = {v.name: self.vars.get(v.name) for v in xs}
         self.vars.update({v.name: v for v in xs})
+        self.locals = {n: self.local_at(val, x, pat, conv) for n, val in self.locals.items()}
         try:
             new_assumed = [a for a in assumed if a not in Hs] + hs_pat
             concl, scope = self.block(case.body, local, new_assumed, goal=goal_pat)
         finally:
             self.ih_ctx = saved_ih
-            self.names = saved_names
+            self.names, self.locals = saved_names, saved_locals
             for name, old in saved.items():
                 if old is None:
                     del self.vars[name]
@@ -313,6 +315,18 @@ class _Matching:
             raise PyProofError(f"{self.loc(case.pattern)}: the case {c.shown(T)} proved "
                                f"{pt.prop}, expected {c.prem}")
         return pt
+
+    def local_at(self, val: LocalValue, x: Var, pat: Term, conv: Any) -> LocalValue:
+        """A local value inside the case ``x = pat``, as the facts are carried there."""
+        if not val.term.occurs_var(x):
+            return val
+        inst = Inst()
+        inst.var_inst = {x.name: pat}
+        t = val.term.subst(inst)
+        if conv is not None:
+            t = conv.get_proof_term(t).rhs
+        env = {v.name: self.vars[v.name] for v in t.get_vars() if v.name in self.vars}
+        return val._replace(term=t, env=env)
 
     # -- self-calls: the induction hypothesis --------------------------------------------
     def is_self_call(self, e: ast.expr) -> bool:
