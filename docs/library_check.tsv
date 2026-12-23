@@ -3311,6 +3311,8 @@ realgamma	euler_half_tail	ok		0 < e ⟶ (∃B. 0 < B ∧ (∀c. B ≤ c ⟶ abs 
 realgamma	gaussian_on_total	ok		(∀x. x ∈ U) ⟶ has_real_integral (λx. exp (-(x ^ (2::nat)))) (sqrt pi) U	3178		2.41	
 realgamma	gaussian_has_real_integral	ok		has_real_integral (λx. exp (-(x ^ (2::nat)))) (sqrt pi) univ	36		0.01	
 interval_arith	const_interval	ok		x ∈ real_closed_interval x x	12		0.00	
+interval_arith	real_interval_lopen_subset_closed	ok		real_lopen_interval a b ⊆ real_closed_interval a b	184		0.05	
+interval_arith	real_interval_ropen_subset_closed	ok		real_ropen_interval a b ⊆ real_closed_interval a b	184		0.04	
 interval_arith	add_interval_closed	ok		x ∈ real_closed_interval a b ⟶ y ∈ real_closed_interval c d ⟶ x + y ∈ real_closed_interval (a + c) (b + d)	38		0.01	
 interval_arith	add_interval_open	ok		x ∈ real_open_interval a b ⟶ y ∈ real_open_interval c d ⟶ x + y ∈ real_open_interval (a + c) (b + d)	665		0.17	
 interval_arith	add_interval_open_closed	ok		x ∈ real_open_interval a b ⟶ y ∈ real_closed_interval c d ⟶ x + y ∈ real_open_interval (a + c) (b + d)	665		0.17	
@@ -3325,31 +3327,32 @@ interval_arith	inverse_interval_pos_open	ok		a > 0 ⟶ x ∈ real_open_interval 
 interval_arith	inverse_interval_neg_open	ok		b < 0 ⟶ x ∈ real_open_interval a b ⟶ real_inverse x ∈ real_open_interval (real_inverse b) (real_inverse a)	1287		0.38	
 interval_arith	mult_interval_pos_pos_open	ok		a ≥ 0 ⟶ c ≥ 0 ⟶ x ∈ real_open_interval a b ⟶ y ∈ real_open_interval c d ⟶ x * y ∈ real_open_interval (a * c) (b * d)	1353		0.38	
 interval_arith	mult_interval_pos_pos_closed	ok		a ≥ 0 ⟶ c ≥ 0 ⟶ x ∈ real_closed_interval a b ⟶ y ∈ real_closed_interval c d ⟶ x * y ∈ real_closed_interval (a * c) (b * d)	1369		0.61	
-interval_arith	mult_interval_pos_pos_lopen_ropen	noproof		a ≥ 0 ⟶ c ≥ 0 ⟶ x ∈ real_lopen_interval a b ⟶ y ∈ real_ropen_interval c d ⟶ x * y ∈ real_open_interval (a * c) (b * d)	0		0.00	
+interval_arith	mult_interval_pos_pos_lopen_ropen	ok		a ≥ 0 ⟶ c > 0 ⟶ x ∈ real_lopen_interval a b ⟶ y ∈ real_ropen_interval c d ⟶ x * y ∈ real_open_interval (a * c) (b * d)	2728		1.14	
+interval_arith	mult_interval_nonneg_lopen_ropen	ok		a ≥ 0 ⟶ c ≥ 0 ⟶ x ∈ real_lopen_interval a b ⟶ y ∈ real_ropen_interval c d ⟶ x * y ∈ real_ropen_interval (a * c) (b * d)	2065		1.07	
 interval_arith	mult_interval_neg_pos_open	ok		b ≤ 0 ⟶ c ≥ 0 ⟶ x ∈ real_open_interval a b ⟶ y ∈ real_open_interval c d ⟶ x * y ∈ real_open_interval (a * d) (b * c)	2193		0.85	
 interval_arith	mult_interval_pos_closed	ok		c ≥ 0 ⟶ x ∈ real_closed_interval a b ⟶ c * x ∈ real_closed_interval (c * a) (c * b)	508		0.12	
-interval_arith	mult_interval_pos_open	noproof		c ≥ 0 ⟶ x ∈ real_open_interval a b ⟶ c * x ∈ real_open_interval (c * a) (c * b)	0		0.00	
-interval_arith	mult_interval_pos_lopen	noproof		c ≥ 0 ⟶ x ∈ real_lopen_interval a b ⟶ c * x ∈ real_lopen_interval (c * a) (c * b)	0		0.00	
-interval_arith	mult_interval_pos_ropen	noproof		c ≥ 0 ⟶ x ∈ real_ropen_interval a b ⟶ c * x ∈ real_ropen_interval (c * a) (c * b)	0		0.00	
+interval_arith	mult_interval_pos_open	ok		c > 0 ⟶ x ∈ real_open_interval a b ⟶ c * x ∈ real_open_interval (c * a) (c * b)	1236		0.45	
+interval_arith	mult_interval_pos_lopen	ok		c > 0 ⟶ x ∈ real_lopen_interval a b ⟶ c * x ∈ real_lopen_interval (c * a) (c * b)	1376		0.75	
+interval_arith	mult_interval_pos_ropen	ok		c > 0 ⟶ x ∈ real_ropen_interval a b ⟶ c * x ∈ real_ropen_interval (c * a) (c * b)	1376		0.49	
 interval_arith	mult_interval_neg_closed	ok		c < 0 ⟶ x ∈ real_closed_interval a b ⟶ c * x ∈ real_closed_interval (c * b) (c * a)	1333		0.73	
 interval_arith	mult_interval_neg_open	ok		c < 0 ⟶ x ∈ real_open_interval a b ⟶ c * x ∈ real_open_interval (c * b) (c * a)	1320		0.51	
 interval_arith	mult_interval_neg_lopen	ok		c < 0 ⟶ x ∈ real_lopen_interval a b ⟶ c * x ∈ real_ropen_interval (c * b) (c * a)	1467		0.55	
 interval_arith	mult_interval_neg_ropen	ok		c < 0 ⟶ x ∈ real_ropen_interval a b ⟶ c * x ∈ real_lopen_interval (c * b) (c * a)	1467		0.76	
 interval_arith	nat_power_interval_pos_closed	ok		a ≥ 0 ⟶ x ∈ real_closed_interval a b ⟶ x ^ n ∈ real_closed_interval (a ^ n) (b ^ n)	700		0.16	
-interval_arith	nat_power_interval_pos_open	noproof		a ≥ 0 ⟶ x ∈ real_open_interval a b ⟶ x ^ n ∈ real_open_interval (a ^ n) (b ^ n)	0		0.00	
-interval_arith	nat_power_interval_pos_lopen	noproof		a ≥ 0 ⟶ x ∈ real_lopen_interval a b ⟶ x ^ n ∈ real_lopen_interval (a ^ n) (b ^ n)	0		0.00	
-interval_arith	nat_power_interval_pos_ropen	noproof		a ≥ 0 ⟶ x ∈ real_ropen_interval a b ⟶ x ^ n ∈ real_ropen_interval (a ^ n) (b ^ n)	0		0.00	
+interval_arith	nat_power_interval_pos_open	ok		¬(n = 0) ⟶ a ≥ 0 ⟶ x ∈ real_open_interval a b ⟶ x ^ n ∈ real_open_interval (a ^ n) (b ^ n)	704		0.17	
+interval_arith	nat_power_interval_pos_lopen	ok		¬(n = 0) ⟶ a ≥ 0 ⟶ x ∈ real_lopen_interval a b ⟶ x ^ n ∈ real_lopen_interval (a ^ n) (b ^ n)	706		0.17	
+interval_arith	nat_power_interval_pos_ropen	ok		¬(n = 0) ⟶ a ≥ 0 ⟶ x ∈ real_ropen_interval a b ⟶ x ^ n ∈ real_ropen_interval (a ^ n) (b ^ n)	708		0.18	
 interval_arith	nat_power_interval_neg_even_closed	ok		b ≤ 0 ⟶ even n ⟶ x ∈ real_closed_interval a b ⟶ x ^ n ∈ real_closed_interval (b ^ n) (a ^ n)	747		0.19	
 interval_arith	nat_power_interval_neg_odd_closed	ok		b ≤ 0 ⟶ odd n ⟶ x ∈ real_closed_interval a b ⟶ x ^ n ∈ real_closed_interval (a ^ n) (b ^ n)	1105		0.31	
-interval_arith	nat_power_interval_neg_even_open	noproof		b ≤ 0 ⟶ even n ⟶ x ∈ real_open_interval a b ⟶ x ^ n ∈ real_open_interval (b ^ n) (a ^ n)	0		0.00	
+interval_arith	nat_power_interval_neg_even_open	ok		¬(n = 0) ⟶ b ≤ 0 ⟶ even n ⟶ x ∈ real_open_interval a b ⟶ x ^ n ∈ real_open_interval (b ^ n) (a ^ n)	743		0.21	
 interval_arith	nat_power_interval_neg_odd_open	ok		b ≤ 0 ⟶ odd n ⟶ x ∈ real_open_interval a b ⟶ x ^ n ∈ real_open_interval (a ^ n) (b ^ n)	349		0.08	
 interval_arith	real_power_interval_pos_closed	ok		p ≥ 0 ⟶ a ≥ 0 ⟶ x ∈ real_closed_interval a b ⟶ x ^ p ∈ real_closed_interval (a ^ p) (b ^ p)	834		0.20	
-interval_arith	real_power_interval_pos_open	noproof		p ≥ 0 ⟶ a ≥ 0 ⟶ x ∈ real_open_interval a b ⟶ x ^ p ∈ real_open_interval (a ^ p) (b ^ p)	0		0.00	
+interval_arith	real_power_interval_pos_open	ok		p > 0 ⟶ a ≥ 0 ⟶ x ∈ real_open_interval a b ⟶ x ^ p ∈ real_open_interval (a ^ p) (b ^ p)	836		0.22	
 interval_arith	real_power_interval_neg_closed	ok		p < 0 ⟶ a > 0 ⟶ x ∈ real_closed_interval a b ⟶ x ^ p ∈ real_closed_interval (b ^ p) (a ^ p)	1322		0.38	
-interval_arith	real_power_interval_neg_open	noproof		p < 0 ⟶ a ≥ 0 ⟶ x ∈ real_open_interval a b ⟶ x ^ p ∈ real_open_interval (b ^ p) (a ^ p)	0		0.00	
-interval_arith	real_power_interval_neg_lopen	noproof		p < 0 ⟶ a ≥ 0 ⟶ x ∈ real_lopen_interval a b ⟶ x ^ p ∈ real_ropen_interval (b ^ p) (a ^ p)	0		0.00	
+interval_arith	real_power_interval_neg_open	ok		p < 0 ⟶ a > 0 ⟶ x ∈ real_open_interval a b ⟶ x ^ p ∈ real_open_interval (b ^ p) (a ^ p)	1315		0.40	
+interval_arith	real_power_interval_neg_lopen	ok		p < 0 ⟶ a > 0 ⟶ x ∈ real_lopen_interval a b ⟶ x ^ p ∈ real_ropen_interval (b ^ p) (a ^ p)	1451		0.72	
 interval_arith	log_interval_closed	ok		a > 0 ⟶ x ∈ real_closed_interval a b ⟶ log x ∈ real_closed_interval (log a) (log b)	688		0.15	
-interval_arith	log_interval_open	noproof		a ≥ 0 ⟶ x ∈ real_open_interval a b ⟶ log x ∈ real_open_interval (log a) (log b)	0		0.00	
+interval_arith	log_interval_open	ok		a > 0 ⟶ x ∈ real_open_interval a b ⟶ log x ∈ real_open_interval (log a) (log b)	682		0.17	
 interval_arith	exp_interval_closed	ok		x ∈ real_closed_interval a b ⟶ exp x ∈ real_closed_interval (exp a) (exp b)	27		0.01	
 interval_arith	exp_interval_open	ok		x ∈ real_open_interval a b ⟶ exp x ∈ real_open_interval (exp a) (exp b)	27		0.01	
 interval_arith	sin_interval_main_closed	ok		a ≥ -pi / 2 ⟶ b ≤ pi / 2 ⟶ x ∈ real_closed_interval a b ⟶ sin x ∈ real_closed_interval (sin a) (sin b)	1544		0.70	
