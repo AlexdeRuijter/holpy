@@ -40,6 +40,7 @@ def less.nat (m n : ℕ) : Prop := m < n
 def bit0 (n : ℕ) : ℕ := n + n
 def bit1 (n : ℕ) : ℕ := n + n + 1
 def of_nat.nat (n : ℕ) : ℕ := n
+def fact (n : ℕ) : ℕ := n.factorial
 
 -- real numbers
 def zero.real : ℝ := 0
@@ -76,6 +77,55 @@ def subadditive (u : ℕ → ℝ) : Prop := Subadditive u
 def prob_space {a : Type} (M : Set (Set a)) (P : Set a → ℝ) : Prop :=
   ∃ (_ : MeasurableSpace a) (μ : MeasureTheory.Measure a), MeasureTheory.IsProbabilityMeasure μ ∧
     (∀ s, s ∈ M ↔ MeasurableSet s) ∧ ∀ s, s ∈ M → P s = μ.real s
+
+/-- The events `M` are the measurable sets of a Mathlib measurable space. -/
+def sigma_algebra {a : Type} (M : Set (Set a)) : Prop :=
+  ∃ _ : MeasurableSpace a, ∀ s, s ∈ M ↔ MeasurableSet s
+def random_var {a : Type} (M : Set (Set a)) (X : a → ℝ) : Prop := ∀ c, {w | X w ≤ c} ∈ M
+open Classical in
+/-- `s` is the expectation of a finite sum of multiples of indicators that lies below `X`. -/
+def lower_sum {a : Type} (M : Set (Set a)) (P : Set a → ℝ) (X : a → ℝ) (s : ℝ) : Prop :=
+  ∃ (n : ℕ) (c : ℕ → ℝ) (A : ℕ → Set a), (∀ i, 0 ≤ c i) ∧ (∀ i, A i ∈ M) ∧
+    (∀ w, ∑ i ∈ Finset.range n, (if w ∈ A i then c i else 0) ≤ X w) ∧
+    s = ∑ i ∈ Finset.range n, c i * P (A i)
+open Classical in
+/-- `m` is the least upper bound of those lower sums: the integral of `X` if `X` is measurable
+and nowhere negative. -/
+def expect_pos {a : Type} (M : Set (Set a)) (P : Set a → ℝ) (X : a → ℝ) (m : ℝ) : Prop :=
+  IsLUB {s | ∃ (n : ℕ) (c : ℕ → ℝ) (A : ℕ → Set a), (∀ i, 0 ≤ c i) ∧ (∀ i, A i ∈ M) ∧
+    (∀ w, ∑ i ∈ Finset.range n, (if w ∈ A i then c i else 0) ≤ X w) ∧
+    s = ∑ i ∈ Finset.range n, c i * P (A i)} m
+/-- On the Mathlib probability space given by `M` and `P`, `X` is integrable with integral `m`. -/
+def has_expect {a : Type} (M : Set (Set a)) (P : Set a → ℝ) (X : a → ℝ) (m : ℝ) : Prop :=
+  ∃ (_ : MeasurableSpace a) (μ : MeasureTheory.Measure a), MeasureTheory.IsProbabilityMeasure μ ∧
+    (∀ s, s ∈ M ↔ MeasurableSet s) ∧ (∀ s, s ∈ M → P s = μ.real s) ∧
+    Measurable X ∧ MeasureTheory.Integrable X μ ∧ ∫ w, X w ∂μ = m
+
+def pprod (u : ℕ → ℝ) (n : ℕ) : ℝ := ∏ i ∈ Finset.range n, u i
+/-- The `X i` are independent random variables on the Mathlib probability space. -/
+def indep {a : Type} (M : Set (Set a)) (P : Set a → ℝ) (X : ℕ → a → ℝ) : Prop :=
+  ∃ (_ : MeasurableSpace a) (μ : MeasureTheory.Measure a), MeasureTheory.IsProbabilityMeasure μ ∧
+    (∀ s, s ∈ M ↔ MeasurableSet s) ∧ (∀ s, s ∈ M → P s = μ.real s) ∧
+    (∀ i, Measurable (X i)) ∧ ProbabilityTheory.iIndepFun X μ
+def filtration {a : Type} (M : Set (Set a)) (F : ℕ → Set (Set a)) : Prop :=
+  ∃ (m : MeasurableSpace a) (G : MeasureTheory.Filtration ℕ m),
+    (∀ s, s ∈ M ↔ MeasurableSet s) ∧ ∀ n s, s ∈ F n ↔ @MeasurableSet a (G n) s
+def martingale {a : Type} (M : Set (Set a)) (P : Set a → ℝ) (F : ℕ → Set (Set a))
+    (X : ℕ → a → ℝ) : Prop :=
+  ∃ (m : MeasurableSpace a) (μ : MeasureTheory.Measure a) (G : MeasureTheory.Filtration ℕ m),
+    MeasureTheory.IsProbabilityMeasure μ ∧ (∀ s, s ∈ M ↔ MeasurableSet s) ∧
+    (∀ s, s ∈ M → P s = μ.real s) ∧ (∀ n s, s ∈ F n ↔ @MeasurableSet a (G n) s) ∧
+    MeasureTheory.Martingale X G μ
+def submartingale {a : Type} (M : Set (Set a)) (P : Set a → ℝ) (F : ℕ → Set (Set a))
+    (X : ℕ → a → ℝ) : Prop :=
+  ∃ (m : MeasurableSpace a) (μ : MeasureTheory.Measure a) (G : MeasureTheory.Filtration ℕ m),
+    MeasureTheory.IsProbabilityMeasure μ ∧ (∀ s, s ∈ M ↔ MeasurableSet s) ∧
+    (∀ s, s ∈ M → P s = μ.real s) ∧ (∀ n s, s ∈ F n ↔ @MeasurableSet a (G n) s) ∧
+    MeasureTheory.Submartingale X G μ
+/-- The relation `R`, as a set of pairs, is measurable for the product of `M` and `N`. -/
+def joint_event {a b : Type} (M : Set (Set a)) (N : Set (Set b)) (R : a → b → Prop) : Prop :=
+  ∃ (_ : MeasurableSpace a) (_ : MeasurableSpace b), (∀ s, s ∈ M ↔ MeasurableSet s) ∧
+    (∀ s, s ∈ N ↔ MeasurableSet s) ∧ MeasurableSet {p : a × b | R p.1 p.2}
 
 end
 end HolPy
