@@ -104,10 +104,19 @@ def meaning(c: Term, items: Iterable[Any]) -> dict[str, Term]:
     any type that has instances in common with it.
 
     Taken from the items' kinds, never from theorem names: a theorem that happens to be
-    called ``conj_def`` is not a definition and changes nothing here."""
+    called ``conj_def`` is not a definition and changes nothing here.
+
+    An overloaded constant is refused at a type with variables. Such a type can become any
+    type, and nobody lists what every type assumes about the constant (see UNPROVED)."""
     out: dict[str, Term] = {}
     if c.name in KERNEL:
         return out
+    if _by_type(c):
+        raise LeanError(f"the overloaded {c.name} is used at an open type, {c.T}")
+
+    def put(name: str, prop: Term) -> None:
+        if out.setdefault(name, prop) != prop:
+            raise LeanError(f"two different statements are called {name}")
 
     def add(name: str, prop: Term, inst: dict[str, Type]) -> None:
         # all of the instantiation or none: a part of it could capture a type variable
@@ -116,7 +125,7 @@ def meaning(c: Term, items: Iterable[Any]) -> dict[str, Term]:
             name += "." + "_".join(
                 T.name if T.is_tconst() and not T.args else
                 canon.sha256_text(canon.type_text(T))[:6] for _, T in sorted(inst.items()))
-        out[name] = prop
+        put(name, prop)
 
     for item in items:
         if item.ty in ("def", "def.ind", "def.pred"):
@@ -128,18 +137,20 @@ def meaning(c: Term, items: Iterable[Any]) -> dict[str, Term]:
                     add(n, p, inst if _overloaded(p, item.name) else {})
         elif item.ty == "type.ind":
             if any(c.name == k["name"] and _may_overlap(k["type"], c.T) for k in item.constrs):
-                out.update(_theorems(item))
+                for n, p in _theorems(item).items():
+                    put(n, p)
         elif item.ty == "thm.ax":
             if any(c.name == d.name and _may_overlap(d.T, c.T)
                    for d in item.prop.get_consts()):
-                out[item.name] = item.prop
+                put(item.name, item.prop)
     for (type_name, const), names in UNPROVED.items():
         if const == c.name and any(T.name == type_name for T in _parts(c.T)):
             found = {i.name: i.prop for i in items if i.ty == "thm" and i.name in names}
             if len(found) != len(names):
                 raise LeanError(f"axioms of {type_name} are missing: "
                                 f"{sorted(set(names) - set(found))}; load realset")
-            out.update(found)
+            for n, p in found.items():
+                put(n, p)
     if not out:
         raise LeanError(f"nothing in HolPy says what {c.name} :: {c.T} means")
     return out
@@ -149,10 +160,16 @@ def _parts(T: Type) -> list[Type]:
     return [T] + [p for a in T.args for p in _parts(a)] if T.is_tconst() else []
 
 
-def _overloaded(prop: Term, name: str) -> bool:
+def _by_type(c: Term) -> bool:
+    """Whether what ``c`` means depends on what the variables in its type become."""
     from holpy.kernel import theory
-    return any(d.T.get_tvars() and (theory.thy.is_overload_const(d.name) or d.name == "uminus")
-               for d in prop.get_consts() if d.name != name)
+    # uminus is overloaded in use, but not declared so in the library
+    return bool(c.T.get_tvars()) and (
+        theory.thy.is_overload_const(c.name) or c.name == "uminus")
+
+
+def _overloaded(prop: Term, name: str) -> bool:
+    return any(_by_type(d) for d in prop.get_consts() if d.name != name)
 
 
 def _subst(t: Term, inst: dict[str, Type]) -> Term:
@@ -322,7 +339,10 @@ def load_prototype() -> tuple[list[Any], dict[str, Term]]:
     from holpy.kernel import theory
     from holpy.server import items as server_items
     data = json.loads((LEAN_DIR / "prototype.json").read_text(encoding="utf-8"))
-    items = library_items(data["imports"][0])
+    base, *more = data["imports"]
+    if more:
+        raise LeanError(f"only one import is loaded, so nothing would see {more}")
+    items = library_items(base)
     props = {}
     for d in data["content"]:
         item = server_items.parse_item(d)
@@ -381,8 +401,8 @@ def main() -> int:
             print(f"{k}: {s}")
             continue
         cert, src = report["proved"][k], proofs[k].get("from", "")
-        kind = "Mathlib's theorem" if not cert["ours"] else "our Lean proof" + (
-            f", which cites {src}" if src in cert["cites"] and _NAME.fullmatch(src) else "")
+        kind = "uses no lemma of ours" if not cert["ours"] else "uses our Lean lemmas" + (
+            f", which mention {src}" if src in cert["cites"] and _NAME.fullmatch(src) else "")
         print(f"{k}: ok, {len(needs[k])} obligations, {kind}")
     return int(any(s != "ok" for s in state.values()))
 

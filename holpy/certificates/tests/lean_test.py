@@ -72,6 +72,47 @@ class LeanTest(unittest.TestCase):
             prop=Const("pick", TFun(TConst("nat"), BoolType))(Var("x", TConst("nat"))))
         self.assertIn("pick_nat", lean.meaning(pick, self.items + [at_nat]))
 
+    def parse(self, **data):
+        item = server_items.parse_item(data)
+        self.assertIsNone(item.error)
+        return item
+
+    def test_overloaded_constants_at_an_open_type_are_refused(self):
+        # at 'a nothing would ask for the axioms of the reals, though 'a can become real
+        for name, prop in (("x", "x + y + z = z --> x + z = z"), ("x", "x * y = x * z"),
+                           ("x", "x <= y"), ("x", "max x y = x"), ("x", "-x = x"),
+                           ("n", "(of_nat n :: 'a) = x")):
+            variables = {"x": "'a", "y": "'a", "z": "'a", "n": "nat"}
+            item = self.parse(ty="thm", name="open", vars=variables, prop=prop)
+            with self.subTest(prop), self.assertRaisesRegex(lean.LeanError, "open type"):
+                lean.obligations(item.prop, self.items)
+
+    def test_overloading_behind_another_definition_is_refused(self):
+        T = TVar("a")
+        double = Const("dbl", TFun(T, T, T))
+        x, y = Var("x", T), Var("y", T)
+        plus = Const("plus", TFun(T, T, T))
+        items = [SimpleNamespace(
+            ty="def", name=name, type=TFun(T, T, T), error=None,
+            get_extension=lambda name=name, prop=prop: [
+                SimpleNamespace(name=name + "_def", is_theorem=lambda: True,
+                                th=SimpleNamespace(prop=prop))])
+            for name, prop in (
+                ("dbl", Eq(double(x, y), plus(x, y))),
+                ("quad", Eq(Const("quad", TFun(T, T, T))(x, y), double(double(x, y), y))))]
+        r = Var("r", RealType)
+        used = Const("quad", TFun(RealType, RealType, RealType))(r, r)
+        with self.assertRaisesRegex(lean.LeanError, "open type"):
+            lean.obligations(Eq(used, r), self.items + items)
+
+    def test_an_axiom_cannot_take_the_place_of_a_definition(self):
+        axiom = self.parse(ty="thm.ax", name="max_def.nat", vars={"x": "nat"},
+                           prop="max x x = x")
+        T = TConst("nat")
+        for items in (self.items + [axiom], [axiom] + self.items):
+            with self.assertRaisesRegex(lean.LeanError, "two different"):
+                lean.meaning(Const("max", TFun(T, T, T)), items)
+
     def test_constant_outside_vocabulary_is_refused(self):
         sqrt = Const("sqrt", TFun(RealType, RealType))(Var("x", RealType))
         with self.assertRaises(lean.LeanError):
