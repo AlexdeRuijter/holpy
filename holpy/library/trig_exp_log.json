@@ -450,159 +450,38 @@
                     "th": "0 ≤ x ⊢ 0 ≤ x"
                 },
                 {
-                    "args": "exp_pos_poly_lower_bound, {n: (0::nat), x: x}",
+                    "args": "real_exp_le_x, {x: x}",
                     "id": "1",
                     "prevs": [],
                     "rule": "apply_theorem_for",
-                    "th": "⊢ 0 ≤ x ⟶ sum ({0..0}) (λk. real_inverse (of_nat (fact k)) * x ^ k) ≤ exp x"
+                    "th": "⊢ 1 + x ≤ exp x"
                 },
                 {
-                    "args": "",
+                    "args": "1 ≤ exp x",
                     "id": "2",
                     "prevs": [
-                        "1",
-                        "0"
+                        "0",
+                        "1"
                     ],
-                    "rule": "apply_fact",
-                    "th": "0 ≤ x ⊢ sum ({0..0}) (λk. real_inverse (of_nat (fact k)) * x ^ k) ≤ exp x"
+                    "rule": "real_linarith",
+                    "th": "0 ≤ x ⊢ 1 ≤ exp x"
                 },
                 {
-                    "args": "sum_sing_natseg",
+                    "args": "0 ≤ x",
                     "id": "3",
                     "prevs": [
                         "2"
                     ],
-                    "rule": "rewrite_fact",
-                    "th": "0 ≤ x ⊢ real_inverse (of_nat (fact 0)) * x ^ (0::nat) ≤ exp x"
-                },
-                {
-                    "args": "fact_def_1",
-                    "id": "4",
-                    "prevs": [
-                        "3"
-                    ],
-                    "rule": "rewrite_fact",
-                    "th": "0 ≤ x ⊢ real_inverse of_nat 1 * x ^ (0::nat) ≤ exp x"
-                },
-                {
-                    "args": "real_nat_power_def_1",
-                    "id": "5",
-                    "prevs": [
-                        "4"
-                    ],
-                    "rule": "rewrite_fact",
-                    "th": "0 ≤ x ⊢ real_inverse of_nat 1 * 1 ≤ exp x"
-                },
-                {
-                    "args": "real_one_def",
-                    "id": "6",
-                    "prevs": [
-                        "5"
-                    ],
-                    "rule": "rewrite_fact_sym",
-                    "th": "0 ≤ x ⊢ real_inverse 1 * 1 ≤ exp x"
-                },
-                {
-                    "args": "real_mul_rid",
-                    "id": "7",
-                    "prevs": [
-                        "6"
-                    ],
-                    "rule": "rewrite_fact",
-                    "th": "0 ≤ x ⊢ real_inverse 1 ≤ exp x"
-                },
-                {
-                    "args": "real_inv_1",
-                    "id": "8",
-                    "prevs": [
-                        "7"
-                    ],
-                    "rule": "rewrite_fact",
-                    "th": "0 ≤ x ⊢ 1 ≤ exp x"
-                },
-                {
-                    "args": "",
-                    "id": "9",
-                    "prevs": [
-                        "0",
-                        "8"
-                    ],
-                    "rule": "intros",
+                    "rule": "implies_intr",
                     "th": "⊢ 0 ≤ x ⟶ 1 ≤ exp x"
                 }
             ],
             "prop": "0 ≤ x ⟶ 1 ≤ exp x",
-            "steps": [
-                {
-                    "goal_id": "1",
-                    "method_name": "apply_forward_step",
-                    "param_n": "(0::nat)",
-                    "param_x": "x",
-                    "theorem": "exp_pos_poly_lower_bound"
-                },
-                {
-                    "fact_ids": [
-                        "1",
-                        "0"
-                    ],
-                    "goal_id": "2",
-                    "method_name": "apply_fact"
-                },
-                {
-                    "fact_ids": [
-                        "2"
-                    ],
-                    "goal_id": "3",
-                    "method_name": "rewrite_fact",
-                    "sym": "false",
-                    "theorem": "sum_sing_natseg"
-                },
-                {
-                    "fact_ids": [
-                        "3"
-                    ],
-                    "goal_id": "4",
-                    "method_name": "rewrite_fact",
-                    "sym": "false",
-                    "theorem": "fact_def_1"
-                },
-                {
-                    "fact_ids": [
-                        "4"
-                    ],
-                    "goal_id": "5",
-                    "method_name": "rewrite_fact",
-                    "sym": "false",
-                    "theorem": "real_nat_power_def_1"
-                },
-                {
-                    "fact_ids": [
-                        "5"
-                    ],
-                    "goal_id": "6",
-                    "method_name": "rewrite_fact",
-                    "sym": "true",
-                    "theorem": "real_one_def"
-                },
-                {
-                    "fact_ids": [
-                        "6"
-                    ],
-                    "goal_id": "7",
-                    "method_name": "rewrite_fact",
-                    "sym": "false",
-                    "theorem": "real_mul_rid"
-                },
-                {
-                    "fact_ids": [
-                        "7"
-                    ],
-                    "goal_id": "8",
-                    "method_name": "rewrite_fact",
-                    "sym": "false",
-                    "theorem": "real_inv_1"
-                }
-            ],
+            "source": {
+                "function": "exp_ge1",
+                "line": 13,
+                "module": "scripts.library_pyproofs.trig_exp_log"
+            },
             "ty": "thm",
             "vars": {
                 "x": "real"

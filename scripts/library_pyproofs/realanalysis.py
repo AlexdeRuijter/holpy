@@ -1,4 +1,4 @@
-# ruff: noqa: F821
+# ruff: noqa: F821, F722, F841
 """Proofs of ``realanalysis`` theorems: limits along ``atreal`` and ``within``, continuity, and
 comparison of series."""
 
@@ -178,3 +178,107 @@ def real_series_ratio(c: real, f: Fn[nat, real], N: nat, s: Set[nat]):
     given(h1=c < 1, h2=all(implies(greater_eq(i, N), abs(f(Suc(i))) <= c * abs(f(i))) for i in nat))
     show(any(real_sums(f, l, s) for l in real))
     assert any(real_sums(f, l, s) for l in real), by(L.real_series_ratio_conj)
+
+
+from typing import TypeVar  # noqa: E402
+
+a = TypeVar("a")  # the type variable of the stored statements
+
+
+@theorem(theory="realanalysis")
+def reallim_unique(f: Fn[a, real], l1: real, l2: real, net: "'a net"):
+    given(hnt=~trivial_limit(net), h1=tendsto_real(f, l1, net), h2=tendsto_real(f, l2, net))
+    show(l1 == l2)
+    if l1 == l2:
+        return
+    else:
+        e1: all(implies(0 < e, eventually(lambda x: abs(f(x) - l1) < e, net)) for e in real) = by(L.tendsto_real_def, h1)
+        e2: all(implies(0 < e, eventually(lambda x: abs(f(x) - l2) < e, net)) for e in real) = by(L.tendsto_real_def, h2)
+        ne: ~(l1 - l2 == 0) = L.real_sub_0
+        apos: 0 < abs(l1 - l2) = L.real_abs_nz(ne)
+        pos: 0 < abs(l1 - l2) / 2 = linarith
+        c1: eventually(lambda x: abs(f(x) - l1) < abs(l1 - l2) / 2, net) = e1
+        c2: eventually(lambda x: abs(f(x) - l2) < abs(l1 - l2) / 2, net) = e2
+        cj = L.conjI(c1, c2)
+        both: eventually(lambda x: abs(f(x) - l1) < abs(l1 - l2) / 2 and abs(f(x) - l2) < abs(l1 - l2) / 2, net) = by(L.eventually_and)
+        ex: trivial_limit(net) | any(abs(f(x) - l1) < abs(l1 - l2) / 2 and abs(f(x) - l2) < abs(l1 - l2) / 2 for x in a) = L.eventually_happens
+        ex1: any(abs(f(x) - l1) < abs(l1 - l2) / 2 and abs(f(x) - l2) < abs(l1 - l2) / 2 for x in a) = auto
+        x = choose(ex1)
+        return linarith
+
+
+@theorem(theory="realanalysis")
+def reallim_mul(f: Fn[a, real], g: Fn[a, real], l: real, m: real, net: "'a net"):
+    given(hf=tendsto_real(f, l, net), hg=tendsto_real(g, m, net))
+    show(tendsto_real(lambda x: f(x) * g(x), l * m, net))
+    ef: all(implies(0 < e, eventually(lambda x: abs(f(x) - l) < e, net)) for e in real) = by(L.tendsto_real_def, hf)
+    eg: all(implies(0 < e, eventually(lambda x: abs(g(x) - m) < e, net)) for e in real) = by(L.tendsto_real_def, hg)
+    # the product of the two errors tends to 0
+    one: 0 < real(1) = linarith
+    f1: eventually(lambda x: abs(f(x) - l) < 1, net) = ef
+    for e in real:
+        if 0 < e:
+            g1: eventually(lambda x: abs(g(x) - m) < e, net) = eg
+            cj = L.conjI(f1, g1)
+            both: eventually(lambda x: abs(f(x) - l) < 1 and abs(g(x) - m) < e, net) = by(L.eventually_and)
+            for x in a:
+                if abs(f(x) - l) < 1 and abs(g(x) - m) < e:
+                    p1: 0 <= abs(f(x) - l) = L.real_abs_pos
+                    p2: 0 <= abs(g(x) - m) = L.real_abs_pos
+                    a1: abs(f(x) - l) < 1 = auto
+                    a2: abs(g(x) - m) < e = auto
+                    lt: abs(f(x) - l) * abs(g(x) - m) < 1 * e = L.real_lt_mul2(p1, a1, p2, a2)
+                    small: abs((f(x) - l) * (g(x) - m) - 0) == abs(f(x) - l) * abs(g(x) - m) < 1 * e == e = by((L.real_sub_rzero, L.real_abs_mul), lt, L.real_mul_lid)
+            ev: eventually(lambda x: abs((f(x) - l) * (g(x) - m) - 0) < e, net) = L.eventually_mono
+    err: tendsto_real(lambda x: (f(x) - l) * (g(x) - m), 0, net) = by(L.tendsto_real_def)
+    # f g = error + l g + (m f - l m)
+    lg: tendsto_real(lambda x: l * g(x), l * m, net) = by(L.reallim_lmul, hg)
+    mf: tendsto_real(lambda x: m * f(x), m * l, net) = by(L.reallim_lmul, hf)
+    k: tendsto_real(lambda x: l * m, l * m, net) = L.reallim_const
+    s1: tendsto_real(lambda x: l * g(x) + m * f(x), l * m + m * l, net) = by(L.reallim_add, lg, mf)
+    s2: tendsto_real(lambda x: l * g(x) + m * f(x) - l * m, l * m + m * l - l * m, net) = by(L.reallim_sub, s1, k)
+    s3: tendsto_real(lambda x: (f(x) - l) * (g(x) - m) + (l * g(x) + m * f(x) - l * m), 0 + (l * m + m * l - l * m), net) = by(L.reallim_add, err, s2)
+    e3: all(implies(0 < e, eventually(lambda x: abs((f(x) - l) * (g(x) - m) + (l * g(x) + m * f(x) - l * m) - (0 + (l * m + m * l - l * m))) < e, net)) for e in real) = by(L.tendsto_real_def, s3)
+    for e in real:
+        if 0 < e:
+            v1: eventually(lambda x: abs((f(x) - l) * (g(x) - m) + (l * g(x) + m * f(x) - l * m) - (0 + (l * m + m * l - l * m))) < e, net) = e3
+            for x in a:
+                if abs((f(x) - l) * (g(x) - m) + (l * g(x) + m * f(x) - l * m) - (0 + (l * m + m * l - l * m))) < e:
+                    eq: (f(x) - l) * (g(x) - m) + (l * g(x) + m * f(x) - l * m) - (0 + (l * m + m * l - l * m)) == f(x) * g(x) - l * m = ring
+                    close: abs(f(x) * g(x) - l * m) < e = by(eq)
+            v2: eventually(lambda x: abs(f(x) * g(x) - l * m) < e, net) = L.eventually_mono
+    return L.tendsto_real_def
+
+
+@theorem(theory="realanalysis")
+def reallim_null_neg(f: Fn[a, real], net: "'a net"):
+    show(tendsto_real(lambda x: -f(x), 0, net) == tendsto_real(f, 0, net))
+    neg: tendsto_real(lambda x: -f(x), -real(0), net) == tendsto_real(f, 0, net) = L.reallim_neg_eq
+    zero: -real(0) == 0 = L.real_neg_0
+    c: tendsto_real(lambda x: -f(x), 0, net) == tendsto_real(lambda x: -f(x), -real(0), net) == tendsto_real(f, 0, net) = by(zero, neg)
+
+
+@theorem(theory="realanalysis")
+def reallim_withinreal(f: Fn[real, real], l: real, a: real, s: Set[real]):
+    show(tendsto_real(f, l, within(atreal(a), s)) == all(implies(0 < e, any(0 < d and all(
+        implies(x in s, implies(0 < abs(x - a), implies(abs(x - a) < d, abs(f(x) - l) < e)))
+        for x in real) for d in real)) for e in real))
+    if tendsto_real(f, l, within(atreal(a), s)):
+        ev: all(implies(0 < e, eventually(lambda x: abs(f(x) - l) < e, within(atreal(a), s))) for e in real) = L.tendsto_real_def
+        for e in real:
+            if 0 < e:
+                e1: eventually(lambda x: abs(f(x) - l) < e, within(atreal(a), s)) = ev
+                left: any(0 < d and all(
+                    implies(x in s, implies(0 < abs(x - a), implies(abs(x - a) < d, abs(f(x) - l) < e)))
+                    for x in real) for d in real) = L.eventually_withinreal
+    if all(implies(0 < e, any(0 < d and all(
+            implies(x in s, implies(0 < abs(x - a), implies(abs(x - a) < d, abs(f(x) - l) < e)))
+            for x in real) for d in real)) for e in real):
+        for e in real:
+            if 0 < e:
+                ex: any(0 < d and all(
+                    implies(x in s, implies(0 < abs(x - a), implies(abs(x - a) < d, abs(f(x) - l) < e)))
+                    for x in real) for d in real) = auto
+                e2: eventually(lambda x: abs(f(x) - l) < e, within(atreal(a), s)) = L.eventually_withinreal
+        right: tendsto_real(f, l, within(atreal(a), s)) = L.tendsto_real_def
+    return auto
