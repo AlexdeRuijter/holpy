@@ -197,8 +197,6 @@ def real_neg_divide(x: real, y: real):
         by(L.real_divide_def, L.real_mul_lneg, L.real_divide_def)
 
 
-# Order, absolute value, powers and the remaining field facts.
-
 @theorem(theory="real")
 def real_ge_add(x: real, y: real):
     given(x >= 0, y >= 0)

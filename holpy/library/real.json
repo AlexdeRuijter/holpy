@@ -646,7 +646,7 @@
             "prop": "x ≥ 0 ⟶ y ≥ 0 ⟶ x + y ≥ 0",
             "source": {
                 "function": "real_ge_add",
-                "line": 203,
+                "line": 201,
                 "module": "scripts.library_pyproofs.real"
             },
             "ty": "thm",
@@ -805,7 +805,7 @@
             "prop": "x ≥ 0 ⟶ y ≥ 0 ⟶ x * y ≥ 0",
             "source": {
                 "function": "real_ge_mul",
-                "line": 210,
+                "line": 208,
                 "module": "scripts.library_pyproofs.real"
             },
             "ty": "thm",
@@ -1323,7 +1323,7 @@
             "prop": "x > 0 ⟶ y > 0 ⟶ x + y > 0",
             "source": {
                 "function": "real_gt_add",
-                "line": 217,
+                "line": 215,
                 "module": "scripts.library_pyproofs.real"
             },
             "ty": "thm",
@@ -1648,7 +1648,7 @@
             "prop": "x > y ⟶ ¬(x = y)",
             "source": {
                 "function": "real_gt_neq",
-                "line": 232,
+                "line": 230,
                 "module": "scripts.library_pyproofs.real"
             },
             "ty": "thm",
@@ -1818,7 +1818,7 @@
             "prop": "x > 0 ⟶ ¬(x = 0)",
             "source": {
                 "function": "real_gt_to_neq",
-                "line": 240,
+                "line": 238,
                 "module": "scripts.library_pyproofs.real"
             },
             "ty": "thm",
@@ -3174,7 +3174,7 @@
             "prop": "of_nat (m - n) = (if m ≥ n then of_nat m - of_nat n else (0::real))",
             "source": {
                 "function": "real_of_nat_minus",
-                "line": 247,
+                "line": 245,
                 "module": "scripts.library_pyproofs.real"
             },
             "ty": "thm",
@@ -6269,7 +6269,7 @@
             "prop": "x ^ (3::nat) = x * x * x",
             "source": {
                 "function": "real_pow_3",
-                "line": 267,
+                "line": 265,
                 "module": "scripts.library_pyproofs.real"
             },
             "ty": "thm",
@@ -8408,7 +8408,7 @@
             "prop": "x ≥ y ⟶ y ≥ z ⟶ x ≥ z",
             "source": {
                 "function": "real_geq_trans",
-                "line": 275,
+                "line": 273,
                 "module": "scripts.library_pyproofs.real"
             },
             "ty": "thm",
@@ -12093,7 +12093,7 @@
             "prop": "x ≥ 0 ⟶ abs x = x",
             "source": {
                 "function": "real_abs_pos_eq",
-                "line": 282,
+                "line": 280,
                 "module": "scripts.library_pyproofs.real"
             },
             "ty": "thm",
@@ -12335,7 +12335,7 @@
             "prop": "x ≤ 0 ⟶ abs x = -x",
             "source": {
                 "function": "real_abs_neg_eq",
-                "line": 289,
+                "line": 287,
                 "module": "scripts.library_pyproofs.real"
             },
             "ty": "thm",
@@ -43319,7 +43319,7 @@
             "prop": "x ≥ a ⟶ x ≥ b ⟶ a ≥ b ⟶ x ≥ a",
             "source": {
                 "function": "real_geq_comp1",
-                "line": 301,
+                "line": 299,
                 "module": "scripts.library_pyproofs.real"
             },
             "ty": "thm",
@@ -43491,7 +43491,7 @@
             "prop": "x ≥ a ⟶ x ≥ b ⟶ b ≥ a ⟶ x ≥ b",
             "source": {
                 "function": "real_geq_comp2",
-                "line": 308,
+                "line": 306,
                 "module": "scripts.library_pyproofs.real"
             },
             "ty": "thm",
@@ -43543,7 +43543,7 @@
             "prop": "x ≤ a ⟶ x ≤ b ⟶ a ≤ b ⟶ x ≤ a",
             "source": {
                 "function": "real_leq_comp1",
-                "line": 315,
+                "line": 313,
                 "module": "scripts.library_pyproofs.real"
             },
             "ty": "thm",
@@ -43595,7 +43595,7 @@
             "prop": "x ≤ a ⟶ x ≤ b ⟶ b ≤ a ⟶ x ≤ b",
             "source": {
                 "function": "real_leq_comp2",
-                "line": 322,
+                "line": 320,
                 "module": "scripts.library_pyproofs.real"
             },
             "ty": "thm",
@@ -43884,7 +43884,7 @@
             "prop": "a < b ⟶ x ≥ b ⟶ x ≤ a ⟶ false",
             "source": {
                 "function": "real_comp_contr1",
-                "line": 329,
+                "line": 327,
                 "module": "scripts.library_pyproofs.real"
             },
             "ty": "thm",
@@ -43935,7 +43935,7 @@
             "prop": "a < b ⟶ b ≤ x ⟶ x ≤ a ⟶ false",
             "source": {
                 "function": "real_comp_contr2",
-                "line": 339,
+                "line": 337,
                 "module": "scripts.library_pyproofs.real"
             },
             "ty": "thm",
@@ -44540,7 +44540,7 @@
             "prop": "x = 0 ⟶ a * x = 0",
             "source": {
                 "function": "real_times_0",
-                "line": 346,
+                "line": 344,
                 "module": "scripts.library_pyproofs.real"
             },
             "ty": "thm",
@@ -45857,7 +45857,7 @@
             "prop": "x + -1 * y = 0 ⟷ x = y",
             "source": {
                 "function": "real_add_uminus",
-                "line": 353,
+                "line": 351,
                 "module": "scripts.library_pyproofs.real"
             },
             "ty": "thm",
@@ -46461,7 +46461,7 @@
             "prop": "x = 0 ⟶ c * x = 0",
             "source": {
                 "function": "real_eq_zero_mul_const",
-                "line": 359,
+                "line": 357,
                 "module": "scripts.library_pyproofs.real"
             },
             "ty": "thm",
@@ -46657,7 +46657,7 @@
             "prop": "x ≤ u ⟶ a < 0 ⟶ a * u ≤ a * x",
             "source": {
                 "function": "real_leq_mul_neg",
-                "line": 366,
+                "line": 364,
                 "module": "scripts.library_pyproofs.real"
             },
             "ty": "thm",
@@ -47013,7 +47013,7 @@
             "prop": "x ≥ l ⟶ a > 0 ⟶ a * l ≤ a * x",
             "source": {
                 "function": "real_geq_mul_pos",
-                "line": 376,
+                "line": 374,
                 "module": "scripts.library_pyproofs.real"
             },
             "ty": "thm",
@@ -47073,7 +47073,7 @@
             "prop": "a ≤ b ⟶ c ≤ d ⟶ a + c ≤ b + d",
             "source": {
                 "function": "real_leq_pair_plus",
-                "line": 384,
+                "line": 382,
                 "module": "scripts.library_pyproofs.real"
             },
             "ty": "thm",
@@ -47400,7 +47400,7 @@
             "prop": "x ≤ u ⟶ a > 0 ⟶ a * x ≤ a * u",
             "source": {
                 "function": "real_leq_mul_pos",
-                "line": 391,
+                "line": 389,
                 "module": "scripts.library_pyproofs.real"
             },
             "ty": "thm",
@@ -47661,7 +47661,7 @@
             "prop": "x ≥ l ⟶ a < 0 ⟶ a * x ≤ a * l",
             "source": {
                 "function": "real_geq_mul_less",
-                "line": 398,
+                "line": 396,
                 "module": "scripts.library_pyproofs.real"
             },
             "ty": "thm",
@@ -49029,7 +49029,7 @@
             "prop": "x = y ⟷ x ≤ y ∧ x ≥ y",
             "source": {
                 "function": "real_ge_le_same_num",
-                "line": 405,
+                "line": 403,
                 "module": "scripts.library_pyproofs.real"
             },
             "ty": "thm",
@@ -49732,7 +49732,7 @@
             "prop": "x < y ⟷ x - y < 0",
             "source": {
                 "function": "real_le_sub",
-                "line": 411,
+                "line": 409,
                 "module": "scripts.library_pyproofs.real"
             },
             "ty": "thm",
@@ -50457,7 +50457,7 @@
             "prop": "x ≤ y ⟷ x - y ≤ 0",
             "source": {
                 "function": "real_leq_sub",
-                "line": 417,
+                "line": 415,
                 "module": "scripts.library_pyproofs.real"
             },
             "ty": "thm",
@@ -50561,7 +50561,7 @@
             "prop": "x > y ⟷ x - y > 0",
             "source": {
                 "function": "real_gt_sub",
-                "line": 423,
+                "line": 421,
                 "module": "scripts.library_pyproofs.real"
             },
             "ty": "thm",
@@ -50665,7 +50665,7 @@
             "prop": "x ≥ y ⟷ x - y ≥ 0",
             "source": {
                 "function": "real_geq_sub",
-                "line": 429,
+                "line": 427,
                 "module": "scripts.library_pyproofs.real"
             },
             "ty": "thm",
@@ -51324,7 +51324,7 @@
             "prop": "x < 0 ⟷ -1 * x > 0",
             "source": {
                 "function": "real_le_gt",
-                "line": 435,
+                "line": 433,
                 "module": "scripts.library_pyproofs.real"
             },
             "ty": "thm",
@@ -52012,7 +52012,7 @@
             "prop": "x > 0 ⟷ -1 * x < 0",
             "source": {
                 "function": "real_gt_le",
-                "line": 441,
+                "line": 439,
                 "module": "scripts.library_pyproofs.real"
             },
             "ty": "thm",
@@ -52704,7 +52704,7 @@
             "prop": "x ≤ 0 ⟷ -1 * x ≥ 0",
             "source": {
                 "function": "real_leq_geq",
-                "line": 447,
+                "line": 445,
                 "module": "scripts.library_pyproofs.real"
             },
             "ty": "thm",
@@ -53426,7 +53426,7 @@
             "prop": "x ≥ 0 ⟷ -1 * x ≤ 0",
             "source": {
                 "function": "real_geq_leq",
-                "line": 453,
+                "line": 451,
                 "module": "scripts.library_pyproofs.real"
             },
             "ty": "thm",
@@ -54708,7 +54708,7 @@
             "prop": "x = y ⟷ x - c = y - c",
             "source": {
                 "function": "real_sub_both_sides_eq",
-                "line": 459,
+                "line": 457,
                 "module": "scripts.library_pyproofs.real"
             },
             "ty": "thm",
@@ -55524,7 +55524,7 @@
             "prop": "x < y ⟷ x - c < y - c",
             "source": {
                 "function": "real_sub_both_sides_le",
-                "line": 465,
+                "line": 463,
                 "module": "scripts.library_pyproofs.real"
             },
             "ty": "thm",
@@ -56374,7 +56374,7 @@
             "prop": "x ≤ y ⟷ x - c ≤ y - c",
             "source": {
                 "function": "real_sub_both_sides_leq",
-                "line": 471,
+                "line": 469,
                 "module": "scripts.library_pyproofs.real"
             },
             "ty": "thm",
@@ -57261,7 +57261,7 @@
             "prop": "x > y ⟷ x - c > y - c",
             "source": {
                 "function": "real_sub_both_sides_gt",
-                "line": 477,
+                "line": 475,
                 "module": "scripts.library_pyproofs.real"
             },
             "ty": "thm",
@@ -58182,7 +58182,7 @@
             "prop": "x ≥ y ⟷ x - c ≥ y - c",
             "source": {
                 "function": "real_sub_both_sides_geq",
-                "line": 483,
+                "line": 481,
                 "module": "scripts.library_pyproofs.real"
             },
             "ty": "thm",
@@ -58582,7 +58582,7 @@
             "prop": "x > l ⟶ (∃D. D > 0 ⟶ x ≥ l + D)",
             "source": {
                 "function": "real_gt_to_geq",
-                "line": 489,
+                "line": 487,
                 "module": "scripts.library_pyproofs.real"
             },
             "ty": "thm",
@@ -58634,7 +58634,7 @@
             "prop": "x ≤ u - l ⟶ x ≤ v - l ⟶ u ≤ v ⟶ x ≤ u - l",
             "source": {
                 "function": "real_dec_upper_bound1",
-                "line": 498,
+                "line": 496,
                 "module": "scripts.library_pyproofs.real"
             },
             "ty": "thm",
@@ -58687,7 +58687,7 @@
             "prop": "x ≤ u - l ⟶ x ≤ v ⟶ u ≤ v ⟶ x ≤ u - l",
             "source": {
                 "function": "real_dec_upper_bound2",
-                "line": 505,
+                "line": 503,
                 "module": "scripts.library_pyproofs.real"
             },
             "ty": "thm",
@@ -58740,7 +58740,7 @@
             "prop": "x ≤ u ⟶ x ≤ v - l ⟶ u ≤ v ⟶ x ≤ u",
             "source": {
                 "function": "real_dec_upper_bound3",
-                "line": 512,
+                "line": 510,
                 "module": "scripts.library_pyproofs.real"
             },
             "ty": "thm",
@@ -59247,7 +59247,7 @@
             "prop": "l > 0 ⟶ x ≤ u - l ⟶ x ≥ v ⟶ u - l < v ⟶ false",
             "source": {
                 "function": "real_comp_contr3",
-                "line": 519,
+                "line": 517,
                 "module": "scripts.library_pyproofs.real"
             },
             "ty": "thm",
@@ -59754,7 +59754,7 @@
             "prop": "l > 0 ⟶ x ≤ u ⟶ x ≥ v + l ⟶ u < v + l ⟶ false",
             "source": {
                 "function": "real_comp_contr4",
-                "line": 526,
+                "line": 524,
                 "module": "scripts.library_pyproofs.real"
             },
             "ty": "thm",
@@ -60288,7 +60288,7 @@
             "prop": "l > 0 ⟶ x ≤ u - l ⟶ x ≥ v + l ⟶ u - l < v + l ⟶ false",
             "source": {
                 "function": "real_comp_contr5",
-                "line": 533,
+                "line": 531,
                 "module": "scripts.library_pyproofs.real"
             },
             "ty": "thm",
@@ -60461,7 +60461,7 @@
             "prop": "x ≥ u + l ⟶ x ≥ v + l ⟶ u ≥ v ⟶ x ≥ u + l",
             "source": {
                 "function": "real_inc_lower_bound1",
-                "line": 540,
+                "line": 538,
                 "module": "scripts.library_pyproofs.real"
             },
             "ty": "thm",
@@ -60634,7 +60634,7 @@
             "prop": "x ≥ u + l ⟶ x ≥ v ⟶ u ≥ v ⟶ x ≥ u + l",
             "source": {
                 "function": "real_inc_lower_bound2",
-                "line": 547,
+                "line": 545,
                 "module": "scripts.library_pyproofs.real"
             },
             "ty": "thm",
@@ -60807,7 +60807,7 @@
             "prop": "x ≥ u ⟶ x ≥ v + l ⟶ u ≥ v ⟶ x ≥ u",
             "source": {
                 "function": "real_inc_lower_bound3",
-                "line": 554,
+                "line": 552,
                 "module": "scripts.library_pyproofs.real"
             },
             "ty": "thm",
@@ -60860,7 +60860,7 @@
             "prop": "x < u ⟶ (∃l. x ≤ u - l)",
             "source": {
                 "function": "real_less_to_leq",
-                "line": 561,
+                "line": 559,
                 "module": "scripts.library_pyproofs.real"
             },
             "ty": "thm",
@@ -61104,7 +61104,7 @@
             "prop": "x > l ⟶ (∃u. x ≥ l + u)",
             "source": {
                 "function": "real_greater_to_geq",
-                "line": 569,
+                "line": 567,
                 "module": "scripts.library_pyproofs.real"
             },
             "ty": "thm",
@@ -61208,7 +61208,7 @@
             "prop": "x ≤ u ⟶ (∃t. Q t) ⟶ (∃t1. x ≤ u ∧ Q t1)",
             "source": {
                 "function": "real_leq_conj_exists",
-                "line": 577,
+                "line": 575,
                 "module": "scripts.library_pyproofs.real"
             },
             "ty": "thm",
@@ -61268,7 +61268,7 @@
             "prop": "x ≥ x",
             "source": {
                 "function": "real_geq_refl",
-                "line": 586,
+                "line": 584,
                 "module": "scripts.library_pyproofs.real"
             },
             "ty": "thm",
@@ -61771,7 +61771,7 @@
             "prop": "x ≥ b ∨ ¬(x > b)",
             "source": {
                 "function": "real_leq_or_not_less",
-                "line": 592,
+                "line": 590,
                 "module": "scripts.library_pyproofs.real"
             },
             "ty": "thm",
@@ -62072,7 +62072,7 @@
             "prop": "x ≤ b ∨ ¬(x < b)",
             "source": {
                 "function": "real_geq_or_not_gt",
-                "line": 598,
+                "line": 596,
                 "module": "scripts.library_pyproofs.real"
             },
             "ty": "thm",
@@ -62461,7 +62461,7 @@
             "prop": "x ≥ y ∨ y ≥ x",
             "source": {
                 "function": "real_geq_sym",
-                "line": 604,
+                "line": 602,
                 "module": "scripts.library_pyproofs.real"
             },
             "ty": "thm",
@@ -62779,7 +62779,7 @@
             "prop": "x ≤ y ∨ y ≤ x",
             "source": {
                 "function": "real_leq_sym",
-                "line": 610,
+                "line": 608,
                 "module": "scripts.library_pyproofs.real"
             },
             "ty": "thm",
@@ -63190,7 +63190,7 @@
             "prop": "¬(x ≥ y) ⟷ x < y",
             "source": {
                 "function": "real_not_geq",
-                "line": 616,
+                "line": 614,
                 "module": "scripts.library_pyproofs.real"
             },
             "ty": "thm",
@@ -63381,7 +63381,7 @@
             "prop": "delta > 0 ⟶ x ≤ 0 ⟶ delta > x",
             "source": {
                 "function": "real_simplex_delta1",
-                "line": 622,
+                "line": 620,
                 "module": "scripts.library_pyproofs.real"
             },
             "ty": "thm",
@@ -64491,7 +64491,7 @@
             "prop": "x - y < z ⟷ y > x - z",
             "source": {
                 "function": "real_simplex_delta2",
-                "line": 629,
+                "line": 627,
                 "module": "scripts.library_pyproofs.real"
             },
             "ty": "thm",
@@ -65590,7 +65590,7 @@
             "prop": "c > 0 ⟶ c * x > y ⟷ x > 1 / c * y",
             "source": {
                 "function": "real_simplex_delta3",
-                "line": 635,
+                "line": 633,
                 "module": "scripts.library_pyproofs.real"
             },
             "ty": "thm",
@@ -65735,7 +65735,7 @@
             "prop": "¬(x > y) ⟷ x ≤ y",
             "source": {
                 "function": "real_not_gt",
-                "line": 656,
+                "line": 654,
                 "module": "scripts.library_pyproofs.real"
             },
             "ty": "thm",
@@ -65879,7 +65879,7 @@
             "prop": "¬(x < y) ⟷ x ≥ y",
             "source": {
                 "function": "real_neg_lt",
-                "line": 662,
+                "line": 660,
                 "module": "scripts.library_pyproofs.real"
             },
             "ty": "thm",
@@ -66498,7 +66498,7 @@
             "prop": "y ≥ 1 ⟶ x > 0 ⟶ x ≥ x / y",
             "source": {
                 "function": "real_divides_larger_1",
-                "line": 668,
+                "line": 666,
                 "module": "scripts.library_pyproofs.real"
             },
             "ty": "thm",
@@ -66776,7 +66776,7 @@
             "prop": "x > 0 ⟶ y > 0 ⟶ min x y > 0",
             "source": {
                 "function": "min_greater_0",
-                "line": 680,
+                "line": 678,
                 "module": "scripts.library_pyproofs.real"
             },
             "ty": "thm",
@@ -67816,7 +67816,7 @@
             "prop": "min x y ≥ z ⟶ x ≥ z ∧ y ≥ z",
             "source": {
                 "function": "both_geq_min",
-                "line": 687,
+                "line": 685,
                 "module": "scripts.library_pyproofs.real"
             },
             "ty": "thm",
@@ -67995,7 +67995,7 @@
             "prop": "x < 0 ⟶ y < 0 ⟶ max x y < 0",
             "source": {
                 "function": "max_less_0",
-                "line": 694,
+                "line": 692,
                 "module": "scripts.library_pyproofs.real"
             },
             "ty": "thm",
@@ -68381,7 +68381,7 @@
             "prop": "y ≥ 1 ⟶ x < 0 ⟶ x ≤ x / y",
             "source": {
                 "function": "real_neg_divides_larger_1",
-                "line": 701,
+                "line": 699,
                 "module": "scripts.library_pyproofs.real"
             },
             "ty": "thm",
@@ -69314,7 +69314,7 @@
             "prop": "max x y ≤ z ⟶ x ≤ z ∧ y ≤ z",
             "source": {
                 "function": "both_leq_max",
-                "line": 713,
+                "line": 711,
                 "module": "scripts.library_pyproofs.real"
             },
             "ty": "thm",
@@ -69690,7 +69690,7 @@
             "prop": "x < 0 ⟶ y > 0 ⟶ x / y < 0",
             "source": {
                 "function": "real_neg_div_pos",
-                "line": 720,
+                "line": 718,
                 "module": "scripts.library_pyproofs.real"
             },
             "ty": "thm",
@@ -70350,7 +70350,7 @@
             "prop": "max (-y) (-x) = -(min x y)",
             "source": {
                 "function": "max_min",
-                "line": 733,
+                "line": 731,
                 "module": "scripts.library_pyproofs.real"
             },
             "ty": "thm",
@@ -70877,7 +70877,7 @@
             "prop": "x > 0 ⟶ y > 0 ⟶ min x y > 0",
             "source": {
                 "function": "min_pos",
-                "line": 739,
+                "line": 737,
                 "module": "scripts.library_pyproofs.real"
             },
             "ty": "thm",
@@ -73660,7 +73660,7 @@
             "prop": "0 - x = -x",
             "source": {
                 "function": "real_zero_minus",
-                "line": 746,
+                "line": 744,
                 "module": "scripts.library_pyproofs.real"
             },
             "ty": "thm",
