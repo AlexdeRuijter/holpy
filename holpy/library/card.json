@@ -178,7 +178,31 @@
                 "hint_backward"
             ],
             "name": "countable_empty",
+            "num_gaps": 0,
+            "proof": [
+                {
+                    "args": "finite_empty, {'a: 'a}",
+                    "id": "0",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ finite (∅::'a set)"
+                },
+                {
+                    "args": "finite_imp_countable, {'a: 'a, s: (∅::'a set)}",
+                    "id": "1",
+                    "prevs": [
+                        "0"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ countable (∅::'a set)"
+                }
+            ],
             "prop": "countable (∅::'a set)",
+            "source": {
+                "function": "countable_empty",
+                "line": 20,
+                "module": "scripts.library_pyproofs.card"
+            },
             "ty": "thm",
             "vars": {}
         },

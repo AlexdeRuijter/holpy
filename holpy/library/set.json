@@ -8646,62 +8646,1116 @@
                 "hint_backward"
             ],
             "name": "finite_finite_unions",
-            "num_gaps": 2,
+            "num_gaps": 0,
             "proof": [
                 {
-                    "args": "finite s",
+                    "args": "classical, {A: finite (⋃s) ⟷ (∀t. t ∈ s ⟶ finite t)}",
                     "id": "0",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ (finite (⋃s) ⟷ (∀t. t ∈ s ⟶ finite t)) ∨ ¬(finite (⋃s) ⟷ (∀t. t ∈ s ⟶ finite t))"
+                },
+                {
+                    "args": "finite (⋃s) ⟷ (∀t. t ∈ s ⟶ finite t)",
+                    "id": "1",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "finite (⋃s) ⟷ (∀t. t ∈ s ⟶ finite t) ⊢ finite (⋃s) ⟷ (∀t. t ∈ s ⟶ finite t)"
+                },
+                {
+                    "args": "finite (⋃s) ⟷ (∀t. t ∈ s ⟶ finite t)",
+                    "id": "2",
+                    "prevs": [
+                        "1"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ finite (⋃s) ⟷ (∀t. t ∈ s ⟶ finite t) ⟶ finite (⋃s) ⟷ (∀t. t ∈ s ⟶ finite t)"
+                },
+                {
+                    "args": "classical, {A: finite (⋃s)}",
+                    "id": "3",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ finite (⋃s) ∨ ¬(finite (⋃s))"
+                },
+                {
+                    "args": "classical, {A: ∀t. t ∈ s ⟶ finite t}",
+                    "id": "4",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ (∀t. t ∈ s ⟶ finite t) ∨ ¬(∀t. t ∈ s ⟶ finite t)"
+                },
+                {
+                    "args": "¬(finite (⋃s) ⟷ (∀t. t ∈ s ⟶ finite t))",
+                    "id": "5",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "¬(finite (⋃s) ⟷ (∀t. t ∈ s ⟶ finite t)) ⊢ ¬(finite (⋃s) ⟷ (∀t. t ∈ s ⟶ finite t))"
+                },
+                {
+                    "args": "∀t. t ∈ s ⟶ finite t",
+                    "id": "6",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "∀t. t ∈ s ⟶ finite t ⊢ ∀t. t ∈ s ⟶ finite t"
+                },
+                {
+                    "args": "finite (⋃s)",
+                    "id": "7",
+                    "prevs": [
+                        "6"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "∀t. t ∈ s ⟶ finite t ⊢ finite (⋃s) ⟶ (∀t. t ∈ s ⟶ finite t)"
+                },
+                {
+                    "args": "finite (⋃s)",
+                    "id": "8",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "finite (⋃s) ⊢ finite (⋃s)"
+                },
+                {
+                    "args": "∀t. t ∈ s ⟶ finite t",
+                    "id": "9",
+                    "prevs": [
+                        "8"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "finite (⋃s) ⊢ (∀t. t ∈ s ⟶ finite t) ⟶ finite (⋃s)"
+                },
+                {
+                    "args": "iffI",
+                    "id": "10",
+                    "prevs": [
+                        "7",
+                        "9"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "∀t. t ∈ s ⟶ finite t, finite (⋃s) ⊢ finite (⋃s) ⟷ (∀t. t ∈ s ⟶ finite t)"
+                },
+                {
+                    "args": "negE",
+                    "id": "11",
+                    "prevs": [
+                        "5",
+                        "10"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬(finite (⋃s) ⟷ (∀t. t ∈ s ⟶ finite t)), ∀t. t ∈ s ⟶ finite t, finite (⋃s) ⊢ false"
+                },
+                {
+                    "args": "∀t. t ∈ s ⟶ finite t",
+                    "id": "12",
+                    "prevs": [
+                        "11"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(finite (⋃s) ⟷ (∀t. t ∈ s ⟶ finite t)), finite (⋃s) ⊢ (∀t. t ∈ s ⟶ finite t) ⟶ false"
+                },
+                {
+                    "args": "negI",
+                    "id": "13",
+                    "prevs": [
+                        "12"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬(finite (⋃s) ⟷ (∀t. t ∈ s ⟶ finite t)), finite (⋃s) ⊢ ¬(∀t. t ∈ s ⟶ finite t)"
+                },
+                {
+                    "args": "t ∈ s",
+                    "id": "14",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "t ∈ s ⊢ t ∈ s"
+                },
+                {
+                    "args": "subset_Union, {'a: 'a, A: (t::'a set), S: s}",
+                    "id": "15",
+                    "prevs": [
+                        "14"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "t ∈ s ⊢ t ⊆ ⋃s"
+                },
+                {
+                    "args": "finite_subset, {'a: 'a, s: (t::'a set), t: ⋃s}",
+                    "id": "16",
+                    "prevs": [
+                        "8",
+                        "15"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "finite (⋃s), t ∈ s ⊢ finite (t::'a set)"
+                },
+                {
+                    "args": "t ∈ s",
+                    "id": "17",
+                    "prevs": [
+                        "16"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "finite (⋃s) ⊢ t ∈ s ⟶ finite t"
+                },
+                {
+                    "args": "(t::'a set)",
+                    "id": "18",
+                    "prevs": [
+                        "17"
+                    ],
+                    "rule": "forall_intr",
+                    "th": "finite (⋃s) ⊢ ∀t. t ∈ s ⟶ finite t"
+                },
+                {
+                    "args": "negE",
+                    "id": "19",
+                    "prevs": [
+                        "13",
+                        "18"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬(finite (⋃s) ⟷ (∀t. t ∈ s ⟶ finite t)), finite (⋃s) ⊢ false"
+                },
+                {
+                    "args": "finite (⋃s)",
+                    "id": "20",
+                    "prevs": [
+                        "19"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(finite (⋃s) ⟷ (∀t. t ∈ s ⟶ finite t)) ⊢ finite (⋃s) ⟶ false"
+                },
+                {
+                    "args": "¬(finite (⋃s))",
+                    "id": "21",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "¬(finite (⋃s)) ⊢ ¬(finite (⋃s))"
+                },
+                {
+                    "args": "Union_empty, {'a: 'a}",
+                    "id": "22",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ ⋃∅ = (∅::'a set)"
+                },
+                {
+                    "args": "",
+                    "id": "23",
+                    "prevs": [
+                        "22"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ (∅::'a set) = ⋃∅"
+                },
+                {
+                    "args": "finite_empty, {'a: 'a}",
+                    "id": "24",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ finite (∅::'a set)"
+                },
+                {
+                    "args": "",
+                    "id": "25",
+                    "prevs": [
+                        "23",
+                        "24"
+                    ],
+                    "rule": "rewrite_fact_with_prev",
+                    "th": "⊢ finite (⋃(∅::'a set set))"
+                },
+                {
+                    "args": "∀t::'a set. t ∈ ∅ ⟶ finite t",
+                    "id": "26",
+                    "prevs": [
+                        "25"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ (∀t::'a set. t ∈ ∅ ⟶ finite t) ⟶ finite (⋃(∅::'a set set))"
+                },
+                {
+                    "args": "∀t::'a set. t ∈ insert x r ⟶ finite t",
+                    "id": "27",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "∀t::'a set. t ∈ insert x r ⟶ finite t ⊢ ∀t::'a set. t ∈ insert x r ⟶ finite t"
+                },
+                {
+                    "args": "(x::'a set)",
+                    "id": "28",
+                    "prevs": [
+                        "27"
+                    ],
+                    "rule": "forall_elim",
+                    "th": "∀t::'a set. t ∈ insert x r ⟶ finite t ⊢ (x::'a set) ∈ insert x r ⟶ finite x"
+                },
+                {
+                    "args": "member_insert, {'a: 'a set, A: (r::'a set set), x: (x::'a set), y: (x::'a set)}",
+                    "id": "29",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ (x::'a set) ∈ insert x r ⟷ x = x ∨ x ∈ r"
+                },
+                {
+                    "args": "",
+                    "id": "30",
+                    "prevs": [
+                        "29"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ (x::'a set) = x ∨ x ∈ r ⟷ x ∈ insert x r"
+                },
+                {
+                    "args": "(x::'a set)",
+                    "id": "31",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ (x::'a set) = x"
+                },
+                {
+                    "args": "disjI1, {A: (x::'a set) = x, B: (x::'a set) ∈ r}",
+                    "id": "32",
+                    "prevs": [
+                        "31"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ (x::'a set) = x ∨ x ∈ r"
+                },
+                {
+                    "args": "",
+                    "id": "33",
+                    "prevs": [
+                        "30",
+                        "32"
+                    ],
+                    "rule": "rewrite_fact_with_prev",
+                    "th": "⊢ (x::'a set) ∈ insert x r"
+                },
+                {
+                    "args": "",
+                    "id": "34",
+                    "prevs": [
+                        "28",
+                        "33"
+                    ],
+                    "rule": "implies_elim",
+                    "th": "∀t::'a set. t ∈ insert x r ⟶ finite t ⊢ finite (x::'a set)"
+                },
+                {
+                    "args": "(∀t::'a set. t ∈ r ⟶ finite t) ⟶ finite (⋃r)",
+                    "id": "35",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "(∀t::'a set. t ∈ r ⟶ finite t) ⟶ finite (⋃r) ⊢ (∀t::'a set. t ∈ r ⟶ finite t) ⟶ finite (⋃r)"
+                },
+                {
+                    "args": "(t::'a set)",
+                    "id": "36",
+                    "prevs": [
+                        "27"
+                    ],
+                    "rule": "forall_elim",
+                    "th": "∀t::'a set. t ∈ insert x r ⟶ finite t ⊢ (t::'a set) ∈ insert x r ⟶ finite (t::'a set)"
+                },
+                {
+                    "args": "member_insert, {'a: 'a set, A: (r::'a set set), x: (x::'a set), y: (t::'a set)}",
+                    "id": "37",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ (t::'a set) ∈ insert x r ⟷ t = x ∨ t ∈ r"
+                },
+                {
+                    "args": "",
+                    "id": "38",
+                    "prevs": [
+                        "37"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ (t::'a set) = x ∨ t ∈ r ⟷ t ∈ insert x r"
+                },
+                {
+                    "args": "(t::'a set) ∈ r",
+                    "id": "39",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "(t::'a set) ∈ r ⊢ (t::'a set) ∈ r"
+                },
+                {
+                    "args": "disjI2, {A: (t::'a set) = x, B: (t::'a set) ∈ r}",
+                    "id": "40",
+                    "prevs": [
+                        "39"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "(t::'a set) ∈ r ⊢ (t::'a set) = x ∨ (t::'a set) ∈ r"
+                },
+                {
+                    "args": "",
+                    "id": "41",
+                    "prevs": [
+                        "38",
+                        "40"
+                    ],
+                    "rule": "rewrite_fact_with_prev",
+                    "th": "(t::'a set) ∈ r ⊢ (t::'a set) ∈ insert x r"
+                },
+                {
+                    "args": "",
+                    "id": "42",
+                    "prevs": [
+                        "36",
+                        "41"
+                    ],
+                    "rule": "implies_elim",
+                    "th": "∀t::'a set. t ∈ insert x r ⟶ finite t, (t::'a set) ∈ r ⊢ finite (t::'a set)"
+                },
+                {
+                    "args": "(t::'a set) ∈ r",
+                    "id": "43",
+                    "prevs": [
+                        "42"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "∀t::'a set. t ∈ insert x r ⟶ finite t ⊢ (t::'a set) ∈ r ⟶ finite (t::'a set)"
+                },
+                {
+                    "args": "(t::'a set)",
+                    "id": "44",
+                    "prevs": [
+                        "43"
+                    ],
+                    "rule": "forall_intr",
+                    "th": "∀t::'a set. t ∈ insert x r ⟶ finite t ⊢ ∀t::'a set. t ∈ r ⟶ finite t"
+                },
+                {
+                    "args": "",
+                    "id": "45",
+                    "prevs": [
+                        "35",
+                        "44"
+                    ],
+                    "rule": "implies_elim",
+                    "th": "(∀t::'a set. t ∈ r ⟶ finite t) ⟶ finite (⋃r), ∀t::'a set. t ∈ insert x r ⟶ finite t ⊢ finite (⋃(r::'a set set))"
+                },
+                {
+                    "args": "finite_union_imp, {'a: 'a, s: (x::'a set), t: ⋃(r::'a set set)}",
+                    "id": "46",
+                    "prevs": [
+                        "34",
+                        "45"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "∀t::'a set. t ∈ insert x r ⟶ finite t, (∀t::'a set. t ∈ r ⟶ finite t) ⟶ finite (⋃r) ⊢ finite ((x::'a set) ∪ ⋃r)"
+                },
+                {
+                    "args": "member_Union, {'a: 'a, S: insert (x::'a set) r, x: (y::'a)}",
+                    "id": "47",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ (y::'a) ∈ ⋃(insert x r) ⟷ (∃A. y ∈ A ∧ A ∈ insert x r)"
+                },
+                {
+                    "args": "(y::'a) ∈ ⋃(insert x r)",
+                    "id": "48",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "(y::'a) ∈ ⋃(insert x r) ⊢ (y::'a) ∈ ⋃(insert x r)"
+                },
+                {
+                    "args": "",
+                    "id": "49",
+                    "prevs": [
+                        "47",
+                        "48"
+                    ],
+                    "rule": "equal_elim",
+                    "th": "(y::'a) ∈ ⋃(insert x r) ⊢ ∃A. (y::'a) ∈ A ∧ A ∈ insert x r"
+                },
+                {
+                    "args": "member_insert, {'a: 'a set, A: (r::'a set set), x: (x::'a set), y: (A::'a set)}",
+                    "id": "50",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ (A::'a set) ∈ insert x r ⟷ A = x ∨ A ∈ r"
+                },
+                {
+                    "args": "(y::'a) ∈ A ∧ A ∈ insert x r",
+                    "id": "51",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "(y::'a) ∈ A ∧ A ∈ insert x r ⊢ (y::'a) ∈ A ∧ A ∈ insert x r"
+                },
+                {
+                    "args": "conjD2",
+                    "id": "52",
+                    "prevs": [
+                        "51"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "(y::'a) ∈ A ∧ A ∈ insert x r ⊢ (A::'a set) ∈ insert x r"
+                },
+                {
+                    "args": "",
+                    "id": "53",
+                    "prevs": [
+                        "50",
+                        "52"
+                    ],
+                    "rule": "equal_elim",
+                    "th": "(y::'a) ∈ A ∧ A ∈ insert x r ⊢ (A::'a set) = x ∨ (A::'a set) ∈ r"
+                },
+                {
+                    "args": "member_union_iff, {'a: 'a, A: (x::'a set), B: ⋃(r::'a set set), x: (y::'a)}",
+                    "id": "54",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ (y::'a) ∈ x ∪ ⋃r ⟷ y ∈ x ∨ y ∈ ⋃r"
+                },
+                {
+                    "args": "",
+                    "id": "55",
+                    "prevs": [
+                        "54"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ (y::'a) ∈ x ∨ y ∈ ⋃r ⟷ y ∈ x ∪ ⋃r"
+                },
+                {
+                    "args": "(A::'a set) = x",
+                    "id": "56",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "(A::'a set) = x ⊢ (A::'a set) = x"
+                },
+                {
+                    "args": "conjD1",
+                    "id": "57",
+                    "prevs": [
+                        "51"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "(y::'a) ∈ A ∧ A ∈ insert x r ⊢ (y::'a) ∈ A"
+                },
+                {
+                    "args": "",
+                    "id": "58",
+                    "prevs": [
+                        "56",
+                        "57"
+                    ],
+                    "rule": "rewrite_fact_with_prev",
+                    "th": "(A::'a set) = x, (y::'a) ∈ A ∧ A ∈ insert x r ⊢ (y::'a) ∈ x"
+                },
+                {
+                    "args": "disjI1, {A: (y::'a) ∈ x, B: (y::'a) ∈ ⋃r}",
+                    "id": "59",
+                    "prevs": [
+                        "58"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "(A::'a set) = x, (y::'a) ∈ A ∧ A ∈ insert x r ⊢ (y::'a) ∈ x ∨ (y::'a) ∈ ⋃r"
+                },
+                {
+                    "args": "(A::'a set) = x",
+                    "id": "60",
+                    "prevs": [
+                        "59"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "(y::'a) ∈ A ∧ A ∈ insert x r ⊢ A = x ⟶ (y::'a) ∈ x ∨ (y::'a) ∈ ⋃r"
+                },
+                {
+                    "args": "(A::'a set) ∈ r",
+                    "id": "61",
+                    "prevs": [
+                        "59"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "(A::'a set) = x, (y::'a) ∈ A ∧ A ∈ insert x r ⊢ A ∈ r ⟶ (y::'a) ∈ x ∨ (y::'a) ∈ ⋃r"
+                },
+                {
+                    "args": "disjE",
+                    "id": "62",
+                    "prevs": [
+                        "53",
+                        "60",
+                        "61"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "(y::'a) ∈ A ∧ A ∈ insert x r, (A::'a set) = x ⊢ (y::'a) ∈ x ∨ (y::'a) ∈ ⋃r"
+                },
+                {
+                    "args": "",
+                    "id": "63",
+                    "prevs": [
+                        "55",
+                        "62"
+                    ],
+                    "rule": "rewrite_fact_with_prev",
+                    "th": "(y::'a) ∈ A ∧ A ∈ insert x r, (A::'a set) = x ⊢ (y::'a) ∈ x ∪ ⋃r"
+                },
+                {
+                    "args": "(A::'a set) = x",
+                    "id": "64",
+                    "prevs": [
+                        "63"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "(y::'a) ∈ A ∧ A ∈ insert x r ⊢ A = x ⟶ (y::'a) ∈ x ∪ ⋃r"
+                },
+                {
+                    "args": "member_Union, {'a: 'a, S: (r::'a set set), x: (y::'a)}",
+                    "id": "65",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ (y::'a) ∈ ⋃r ⟷ (∃A. y ∈ A ∧ A ∈ r)"
+                },
+                {
+                    "args": "",
+                    "id": "66",
+                    "prevs": [
+                        "65"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ (∃A. (y::'a) ∈ A ∧ A ∈ r) ⟷ y ∈ ⋃r"
+                },
+                {
+                    "args": "(A::'a set) ∈ r",
+                    "id": "67",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "(A::'a set) ∈ r ⊢ (A::'a set) ∈ r"
+                },
+                {
+                    "args": "conjI",
+                    "id": "68",
+                    "prevs": [
+                        "57",
+                        "67"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "(y::'a) ∈ A ∧ A ∈ insert x r, (A::'a set) ∈ r ⊢ (y::'a) ∈ A ∧ A ∈ r"
+                },
+                {
+                    "args": "exI, {'a: 'a set, P: λa1. (y::'a) ∈ a1 ∧ a1 ∈ r, a: (A::'a set)}",
+                    "id": "69",
+                    "prevs": [
+                        "68"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "(y::'a) ∈ A ∧ A ∈ insert x r, (A::'a set) ∈ r ⊢ ∃A. (y::'a) ∈ A ∧ A ∈ r"
+                },
+                {
+                    "args": "",
+                    "id": "70",
+                    "prevs": [
+                        "66",
+                        "69"
+                    ],
+                    "rule": "rewrite_fact_with_prev",
+                    "th": "(y::'a) ∈ A ∧ A ∈ insert x r, (A::'a set) ∈ r ⊢ (y::'a) ∈ ⋃r"
+                },
+                {
+                    "args": "disjI2, {A: (y::'a) ∈ x, B: (y::'a) ∈ ⋃r}",
+                    "id": "71",
+                    "prevs": [
+                        "70"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "(y::'a) ∈ A ∧ A ∈ insert x r, (A::'a set) ∈ r ⊢ (y::'a) ∈ x ∨ (y::'a) ∈ ⋃r"
+                },
+                {
+                    "args": "",
+                    "id": "72",
+                    "prevs": [
+                        "55",
+                        "71"
+                    ],
+                    "rule": "rewrite_fact_with_prev",
+                    "th": "(y::'a) ∈ A ∧ A ∈ insert x r, (A::'a set) ∈ r ⊢ (y::'a) ∈ x ∪ ⋃r"
+                },
+                {
+                    "args": "(A::'a set) ∈ r",
+                    "id": "73",
+                    "prevs": [
+                        "72"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "(y::'a) ∈ A ∧ A ∈ insert x r ⊢ A ∈ r ⟶ (y::'a) ∈ x ∪ ⋃r"
+                },
+                {
+                    "args": "disjE",
+                    "id": "74",
+                    "prevs": [
+                        "53",
+                        "64",
+                        "73"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "(y::'a) ∈ A ∧ A ∈ insert x r ⊢ (y::'a) ∈ x ∪ ⋃r"
+                },
+                {
+                    "args": "(y::'a) ∈ A ∧ A ∈ insert x r",
+                    "id": "75",
+                    "prevs": [
+                        "74"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ (y::'a) ∈ A ∧ A ∈ insert x r ⟶ y ∈ x ∪ ⋃r"
+                },
+                {
+                    "args": "(A::'a set)",
+                    "id": "76",
+                    "prevs": [
+                        "75"
+                    ],
+                    "rule": "forall_intr",
+                    "th": "⊢ ∀A. (y::'a) ∈ A ∧ A ∈ insert x r ⟶ y ∈ x ∪ ⋃r"
+                },
+                {
+                    "args": "exE",
+                    "id": "77",
+                    "prevs": [
+                        "49",
+                        "76"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "(y::'a) ∈ ⋃(insert x r) ⊢ (y::'a) ∈ x ∪ ⋃r"
+                },
+                {
+                    "args": "(y::'a) ∈ ⋃(insert x r)",
+                    "id": "78",
+                    "prevs": [
+                        "77"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ (y::'a) ∈ ⋃(insert x r) ⟶ y ∈ x ∪ ⋃r"
+                },
+                {
+                    "args": "(y::'a)",
+                    "id": "79",
+                    "prevs": [
+                        "78"
+                    ],
+                    "rule": "forall_intr",
+                    "th": "⊢ ∀y::'a. y ∈ ⋃(insert x r) ⟶ y ∈ x ∪ ⋃r"
+                },
+                {
+                    "args": "subsetI, {'a: 'a, A: ⋃(insert (x::'a set) r), B: (x::'a set) ∪ ⋃r}",
+                    "id": "80",
+                    "prevs": [
+                        "79"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ ⋃(insert (x::'a set) r) ⊆ x ∪ ⋃r"
+                },
+                {
+                    "args": "finite_subset, {'a: 'a, s: ⋃(insert (x::'a set) r), t: (x::'a set) ∪ ⋃r}",
+                    "id": "81",
+                    "prevs": [
+                        "46",
+                        "80"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "∀t::'a set. t ∈ insert x r ⟶ finite t, (∀t::'a set. t ∈ r ⟶ finite t) ⟶ finite (⋃r) ⊢ finite (⋃(insert (x::'a set) r))"
+                },
+                {
+                    "args": "∀t::'a set. t ∈ insert x r ⟶ finite t",
+                    "id": "82",
+                    "prevs": [
+                        "81"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "(∀t::'a set. t ∈ r ⟶ finite t) ⟶ finite (⋃r) ⊢ (∀t::'a set. t ∈ insert x r ⟶ finite t) ⟶ finite (⋃(insert x r))"
+                },
+                {
+                    "args": "(∀t::'a set. t ∈ r ⟶ finite t) ⟶ finite (⋃r)",
+                    "id": "83",
+                    "prevs": [
+                        "82"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ ((∀t::'a set. t ∈ r ⟶ finite t) ⟶ finite (⋃r)) ⟶ (∀t. t ∈ insert x r ⟶ finite t) ⟶ finite (⋃(insert x r))"
+                },
+                {
+                    "args": "(r::'a set set)",
+                    "id": "84",
+                    "prevs": [
+                        "83"
+                    ],
+                    "rule": "forall_intr",
+                    "th": "⊢ ∀r. ((∀t::'a set. t ∈ r ⟶ finite t) ⟶ finite (⋃r)) ⟶ (∀t. t ∈ insert x r ⟶ finite t) ⟶ finite (⋃(insert x r))"
+                },
+                {
+                    "args": "(x::'a set)",
+                    "id": "85",
+                    "prevs": [
+                        "84"
+                    ],
+                    "rule": "forall_intr",
+                    "th": "⊢ ∀x::'a set. ∀r. ((∀t. t ∈ r ⟶ finite t) ⟶ finite (⋃r)) ⟶ (∀t. t ∈ insert x r ⟶ finite t) ⟶ finite (⋃(insert x r))"
+                },
+                {
+                    "args": "finite s",
+                    "id": "86",
                     "prevs": [],
                     "rule": "assume",
                     "th": "finite s ⊢ finite s"
                 },
                 {
-                    "args": "",
-                    "id": "1",
-                    "prevs": [],
-                    "rule": "sorry",
-                    "th": "finite s ⊢ finite (⋃(∅::'a set set)) ⟷ (∀t::'a set. t ∈ ∅ ⟶ finite t)"
-                },
-                {
-                    "args": "",
-                    "id": "2",
-                    "prevs": [],
-                    "rule": "sorry",
-                    "th": "finite s ⊢ ∀x::'a set. ∀s1. finite (⋃s1) ⟷ (∀t. t ∈ s1 ⟶ finite t) ⟶ ¬(x ∈ s1) ⟶ finite s1 ⟶ finite (⋃(insert x s1)) ⟷ (∀t. t ∈ insert x s1 ⟶ finite t)"
-                },
-                {
-                    "args": "finite_induct_strong",
-                    "id": "3",
+                    "args": "finite_induct, s, (∀t. t ∈ s ⟶ finite t) ⟶ finite (⋃s)",
+                    "id": "87",
                     "prevs": [
-                        "0",
-                        "1",
-                        "2"
+                        "26",
+                        "85",
+                        "86"
+                    ],
+                    "rule": "induct",
+                    "th": "finite s ⊢ (∀t. t ∈ s ⟶ finite t) ⟶ finite (⋃s)"
+                },
+                {
+                    "args": "",
+                    "id": "88",
+                    "prevs": [
+                        "87",
+                        "6"
+                    ],
+                    "rule": "implies_elim",
+                    "th": "finite s, ∀t. t ∈ s ⟶ finite t ⊢ finite (⋃s)"
+                },
+                {
+                    "args": "negE",
+                    "id": "89",
+                    "prevs": [
+                        "21",
+                        "88"
                     ],
                     "rule": "apply_theorem",
+                    "th": "¬(finite (⋃s)), finite s, ∀t. t ∈ s ⟶ finite t ⊢ false"
+                },
+                {
+                    "args": "¬(finite (⋃s))",
+                    "id": "90",
+                    "prevs": [
+                        "89"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "finite s, ∀t. t ∈ s ⟶ finite t ⊢ ¬(finite (⋃s)) ⟶ false"
+                },
+                {
+                    "args": "disjE, {A: finite (⋃s), B: ¬(finite (⋃s)), C: false}",
+                    "id": "91",
+                    "prevs": [
+                        "3",
+                        "20",
+                        "90"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(finite (⋃s) ⟷ (∀t. t ∈ s ⟶ finite t)), finite s, ∀t. t ∈ s ⟶ finite t ⊢ false"
+                },
+                {
+                    "args": "∀t. t ∈ s ⟶ finite t",
+                    "id": "92",
+                    "prevs": [
+                        "91"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(finite (⋃s) ⟷ (∀t. t ∈ s ⟶ finite t)), finite s ⊢ (∀t. t ∈ s ⟶ finite t) ⟶ false"
+                },
+                {
+                    "args": "¬(∀t. t ∈ s ⟶ finite t)",
+                    "id": "93",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "¬(∀t. t ∈ s ⟶ finite t) ⊢ ¬(∀t. t ∈ s ⟶ finite t)"
+                },
+                {
+                    "args": "negE",
+                    "id": "94",
+                    "prevs": [
+                        "93",
+                        "18"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬(∀t. t ∈ s ⟶ finite t), finite (⋃s) ⊢ false"
+                },
+                {
+                    "args": "¬(∀t. t ∈ s ⟶ finite t)",
+                    "id": "95",
+                    "prevs": [
+                        "94"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "finite (⋃s) ⊢ ¬(∀t. t ∈ s ⟶ finite t) ⟶ false"
+                },
+                {
+                    "args": "disjE, {A: ∀t. t ∈ s ⟶ finite t, B: ¬(∀t. t ∈ s ⟶ finite t), C: false}",
+                    "id": "96",
+                    "prevs": [
+                        "4",
+                        "92",
+                        "95"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(finite (⋃s) ⟷ (∀t. t ∈ s ⟶ finite t)), finite s, finite (⋃s) ⊢ false"
+                },
+                {
+                    "args": "finite (⋃s)",
+                    "id": "97",
+                    "prevs": [
+                        "96"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(finite (⋃s) ⟷ (∀t. t ∈ s ⟶ finite t)), finite s ⊢ finite (⋃s) ⟶ false"
+                },
+                {
+                    "args": "∀t. t ∈ s ⟶ finite t",
+                    "id": "98",
+                    "prevs": [
+                        "89"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(finite (⋃s)), finite s ⊢ (∀t. t ∈ s ⟶ finite t) ⟶ false"
+                },
+                {
+                    "args": "negE",
+                    "id": "99",
+                    "prevs": [
+                        "21",
+                        "8"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬(finite (⋃s)), finite (⋃s) ⊢ false"
+                },
+                {
+                    "args": "finite (⋃s)",
+                    "id": "100",
+                    "prevs": [
+                        "99"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(finite (⋃s)) ⊢ finite (⋃s) ⟶ false"
+                },
+                {
+                    "args": "∀t. t ∈ s ⟶ finite t",
+                    "id": "101",
+                    "prevs": [
+                        "6"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ (∀t. t ∈ s ⟶ finite t) ⟶ (∀t. t ∈ s ⟶ finite t)"
+                },
+                {
+                    "args": "falseE, {A: ∀t. t ∈ s ⟶ finite t}",
+                    "id": "102",
+                    "prevs": [
+                        "99"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(finite (⋃s)), finite (⋃s) ⊢ ∀t. t ∈ s ⟶ finite t"
+                },
+                {
+                    "args": "finite (⋃s)",
+                    "id": "103",
+                    "prevs": [
+                        "102"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(finite (⋃s)) ⊢ finite (⋃s) ⟶ (∀t. t ∈ s ⟶ finite t)"
+                },
+                {
+                    "args": "negE",
+                    "id": "104",
+                    "prevs": [
+                        "93",
+                        "6"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬(∀t. t ∈ s ⟶ finite t), ∀t. t ∈ s ⟶ finite t ⊢ false"
+                },
+                {
+                    "args": "falseE, {A: finite (⋃s)}",
+                    "id": "105",
+                    "prevs": [
+                        "104"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(∀t. t ∈ s ⟶ finite t), ∀t. t ∈ s ⟶ finite t ⊢ finite (⋃s)"
+                },
+                {
+                    "args": "∀t. t ∈ s ⟶ finite t",
+                    "id": "106",
+                    "prevs": [
+                        "105"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(∀t. t ∈ s ⟶ finite t) ⊢ (∀t. t ∈ s ⟶ finite t) ⟶ finite (⋃s)"
+                },
+                {
+                    "args": "iffI",
+                    "id": "107",
+                    "prevs": [
+                        "103",
+                        "106"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬(finite (⋃s)), ¬(∀t. t ∈ s ⟶ finite t) ⊢ finite (⋃s) ⟷ (∀t. t ∈ s ⟶ finite t)"
+                },
+                {
+                    "args": "negE",
+                    "id": "108",
+                    "prevs": [
+                        "5",
+                        "107"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬(finite (⋃s) ⟷ (∀t. t ∈ s ⟶ finite t)), ¬(finite (⋃s)), ¬(∀t. t ∈ s ⟶ finite t) ⊢ false"
+                },
+                {
+                    "args": "falseE, {A: ∀t. t ∈ s ⟶ finite t}",
+                    "id": "109",
+                    "prevs": [
+                        "108"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(finite (⋃s) ⟷ (∀t. t ∈ s ⟶ finite t)), ¬(finite (⋃s)), ¬(∀t. t ∈ s ⟶ finite t) ⊢ ∀t. t ∈ s ⟶ finite t"
+                },
+                {
+                    "args": "¬(∀t. t ∈ s ⟶ finite t)",
+                    "id": "110",
+                    "prevs": [
+                        "109"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(finite (⋃s) ⟷ (∀t. t ∈ s ⟶ finite t)), ¬(finite (⋃s)) ⊢ ¬(∀t. t ∈ s ⟶ finite t) ⟶ (∀t. t ∈ s ⟶ finite t)"
+                },
+                {
+                    "args": "disjE, {A: ∀t. t ∈ s ⟶ finite t, B: ¬(∀t. t ∈ s ⟶ finite t), C: ∀t. t ∈ s ⟶ finite t}",
+                    "id": "111",
+                    "prevs": [
+                        "4",
+                        "101",
+                        "110"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(finite (⋃s) ⟷ (∀t. t ∈ s ⟶ finite t)), ¬(finite (⋃s)) ⊢ ∀t. t ∈ s ⟶ finite t"
+                },
+                {
+                    "args": "negE",
+                    "id": "112",
+                    "prevs": [
+                        "93",
+                        "111"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬(∀t. t ∈ s ⟶ finite t), ¬(finite (⋃s) ⟷ (∀t. t ∈ s ⟶ finite t)), ¬(finite (⋃s)) ⊢ false"
+                },
+                {
+                    "args": "¬(finite (⋃s))",
+                    "id": "113",
+                    "prevs": [
+                        "112"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(∀t. t ∈ s ⟶ finite t), ¬(finite (⋃s) ⟷ (∀t. t ∈ s ⟶ finite t)) ⊢ ¬(finite (⋃s)) ⟶ false"
+                },
+                {
+                    "args": "disjE, {A: finite (⋃s), B: ¬(finite (⋃s)), C: false}",
+                    "id": "114",
+                    "prevs": [
+                        "3",
+                        "100",
+                        "113"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(finite (⋃s)), ¬(∀t. t ∈ s ⟶ finite t), ¬(finite (⋃s) ⟷ (∀t. t ∈ s ⟶ finite t)) ⊢ false"
+                },
+                {
+                    "args": "¬(∀t. t ∈ s ⟶ finite t)",
+                    "id": "115",
+                    "prevs": [
+                        "114"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(finite (⋃s)), ¬(finite (⋃s) ⟷ (∀t. t ∈ s ⟶ finite t)) ⊢ ¬(∀t. t ∈ s ⟶ finite t) ⟶ false"
+                },
+                {
+                    "args": "disjE, {A: ∀t. t ∈ s ⟶ finite t, B: ¬(∀t. t ∈ s ⟶ finite t), C: false}",
+                    "id": "116",
+                    "prevs": [
+                        "4",
+                        "98",
+                        "115"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(finite (⋃s)), finite s, ¬(finite (⋃s) ⟷ (∀t. t ∈ s ⟶ finite t)) ⊢ false"
+                },
+                {
+                    "args": "¬(finite (⋃s))",
+                    "id": "117",
+                    "prevs": [
+                        "116"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "finite s, ¬(finite (⋃s) ⟷ (∀t. t ∈ s ⟶ finite t)) ⊢ ¬(finite (⋃s)) ⟶ false"
+                },
+                {
+                    "args": "disjE, {A: finite (⋃s), B: ¬(finite (⋃s)), C: false}",
+                    "id": "118",
+                    "prevs": [
+                        "3",
+                        "97",
+                        "117"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(finite (⋃s) ⟷ (∀t. t ∈ s ⟶ finite t)), finite s ⊢ false"
+                },
+                {
+                    "args": "falseE, {A: finite (⋃s) ⟷ (∀t. t ∈ s ⟶ finite t)}",
+                    "id": "119",
+                    "prevs": [
+                        "118"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(finite (⋃s) ⟷ (∀t. t ∈ s ⟶ finite t)), finite s ⊢ finite (⋃s) ⟷ (∀t. t ∈ s ⟶ finite t)"
+                },
+                {
+                    "args": "¬(finite (⋃s) ⟷ (∀t. t ∈ s ⟶ finite t))",
+                    "id": "120",
+                    "prevs": [
+                        "119"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "finite s ⊢ ¬(finite (⋃s) ⟷ (∀t. t ∈ s ⟶ finite t)) ⟶ finite (⋃s) ⟷ (∀t. t ∈ s ⟶ finite t)"
+                },
+                {
+                    "args": "disjE, {A: finite (⋃s) ⟷ (∀t. t ∈ s ⟶ finite t), B: ¬(finite (⋃s) ⟷ (∀t. t ∈ s ⟶ finite t)), C: finite (⋃s) ⟷ (∀t. t ∈ s ⟶ finite t)}",
+                    "id": "121",
+                    "prevs": [
+                        "0",
+                        "2",
+                        "120"
+                    ],
+                    "rule": "apply_theorem_for",
                     "th": "finite s ⊢ finite (⋃s) ⟷ (∀t. t ∈ s ⟶ finite t)"
                 },
                 {
-                    "args": "",
-                    "id": "4",
+                    "args": "finite s",
+                    "id": "122",
                     "prevs": [
-                        "0",
-                        "3"
+                        "121"
                     ],
-                    "rule": "intros",
+                    "rule": "implies_intr",
                     "th": "⊢ finite s ⟶ finite (⋃s) ⟷ (∀t. t ∈ s ⟶ finite t)"
                 }
             ],
             "prop": "finite s ⟶ finite (⋃s) ⟷ (∀t. t ∈ s ⟶ finite t)",
-            "steps": [
-                {
-                    "fact_ids": [
-                        "0"
-                    ],
-                    "goal_id": "1",
-                    "method_name": "apply_backward_step",
-                    "theorem": "finite_induct_strong"
-                }
-            ],
+            "source": {
+                "function": "finite_finite_unions",
+                "line": 26,
+                "module": "scripts.library_pyproofs.set"
+            },
             "ty": "thm",
             "vars": {
                 "s": "'a set set"
