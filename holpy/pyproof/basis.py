@@ -45,6 +45,7 @@ def cites_by_tactic(pt: ProofTerm, owner: str) -> dict[str, set[str]]:
     (see the module docstring). Macros are expanded; ``pt`` is not changed."""
     out: dict[str, set[str]] = {}
     seen: set[int] = set()
+    kept: list[ProofTerm] = []  # expansions: `seen` holds ids, which a freed object gives up
     stack: list[tuple[str, set[str]]] = [(owner, set())]  # (owner, words in its args)
 
     def attribute(name: str) -> str:
@@ -53,32 +54,34 @@ def cites_by_tactic(pt: ProofTerm, owner: str) -> dict[str, set[str]]:
             i -= 1  # the macro's arguments name it: its caller chose it
         return stack[i][0]
 
-    def rec(node: ProofTerm) -> None:
-        if id(node) in seen:
-            return
-        seen.add(id(node))
-        for prev in node.prevs:
-            rec(prev)
+    # An explicit work list, since a proof can be deeper than Python's recursion limit:
+    # (node, False) visits the premises first, (node, True) the node, None ends an expansion.
+    todo: list[tuple[ProofTerm, bool] | None] = [(pt, False)]
+    while todo:
+        job = todo.pop()
+        if job is None:
+            stack.pop()
+            continue
+        node, premises_done = job
+        if not premises_done:
+            if id(node) not in seen:
+                seen.add(id(node))
+                todo.append((node, True))
+                todo.extend((prev, False) for prev in reversed(node.prevs))
+            continue
         rule = node.rule
         if rule == "theorem":
             m = _WORD.search(str(node.args))
             name = m.group() if m else str(node.args)
             out.setdefault(attribute(name), set()).add(name)
-        elif rule in primitive_deriv or rule in ("sorry", "variable", "atom"):
-            return
-        else:
+        elif rule not in primitive_deriv and rule not in ("sorry", "variable", "atom"):
             try:
-                macro = theory.get_macro(rule)
-                expanded = macro.get_proof_term(node.args, node.prevs)
+                expanded = theory.get_macro(rule).get_proof_term(node.args, node.prevs)
             except Exception:  # an oracle or a macro without expansion: nothing cited
-                return
+                continue
+            kept.append(expanded)
             stack.append((rule, set(_WORD.findall(str(node.args)))))
-            try:
-                rec(expanded)
-            finally:
-                stack.pop()
-
-    rec(pt)
+            todo += [None, (expanded, False)]
     return out
 
 
@@ -134,16 +137,22 @@ def pinned(name: str, home: str) -> bool:
     return _PINNED[key]
 
 
-def step_cites(line: int, tactic: str, pt: ProofTerm, named: set[str]) -> StepCites | None:
-    """The report for one automated step; ``None`` when it cites nothing unnamed."""
-    got = cites_by_tactic(pt, tactic)
+def step_cites(line: int, tactic: str, pt: ProofTerm, named: set[str],
+               got: dict[str, set[str]] | None = None) -> StepCites | None:
+    """The report for one automated step; ``None`` when it cites nothing unnamed. ``got`` is
+    its :func:`cites_by_tactic`, if the caller has it."""
+    if got is None:
+        got = cites_by_tactic(pt, tactic)
     cites = {t: sorted(ns - named) for t, ns in got.items() if ns - named}
     if not cites:
         return None
     res = StepCites(line, tactic, cites)
     for t, ns in cites.items():
         basis = basis_of(t)
+        open_basis = getattr(theory.get_macro(t), "in_basis", None) if theory.has_macro(t) else None
         for n in ns:
+            if open_basis is not None and open_basis(n):
+                continue
             if basis is None or n not in basis:
                 res.outside.append((t, n))
             elif not pinned(n, basis[n]):  # same name, another theory's theorem
