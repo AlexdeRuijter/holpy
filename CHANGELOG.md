@@ -8,6 +8,16 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- **Chain rule, intermediate value theorem, Taylor's theorem and the inverse trigonometric
+  functions are proved** (library). 132 statements of `realanalysis`, `realderivative`,
+  `realseries` and `transcendentals` that had no proof now have one, written in pyproof, and 28
+  helper lemmas are new. Among them `real_diff_chain_within`,
+  `has_real_derivative_transform_within`, `real_ivt_increasing`, `real_ivt_decreasing`,
+  `has_real_derivative_inverse_strong`, `real_taylor`, `real_series_comparison_uniform`,
+  `sin_asn`, `asn_bounds`, the derivatives of asn and acs, and continuity of real powers. Many
+  of the proofs rest on `eventually_and`, `eventually_atreal` and `eventually_withinreal`, which
+  are stored without proof: nets have no definition in the library. Over the whole library:
+  ok 2,774, without proof 1,192, `sorry` 9, failing 1. No statement was changed.
 - **exp, sin and cos are proved from their series** (library). `exp_sums`, `cos_sums` and
   `sin_sums` link the definitions to `real_sums`; from them follow `real_exp_0`,
   `real_exp_add`, the derivatives of exp, sin and cos, `sin_circle`, `sin_add`, `cos_add`,
