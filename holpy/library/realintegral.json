@@ -7259,7 +7259,7 @@
             "prop": "real_negligible s ⟶ t ⊆ s ⟶ real_negligible t",
             "source": {
                 "function": "real_negligible_subset",
-                "line": 17,
+                "line": 23,
                 "module": "scripts.library_pyproofs.realintegral"
             },
             "ty": "thm",
@@ -8729,7 +8729,7 @@
             "prop": "real_negligible s ⟶ real_negligible t ⟶ real_negligible (s ∪ t)",
             "source": {
                 "function": "real_negligible_union",
-                "line": 36,
+                "line": 42,
                 "module": "scripts.library_pyproofs.realintegral"
             },
             "ty": "thm",
@@ -9735,7 +9735,7 @@
             "prop": "real_negligible s ⟷ (∀t. has_real_integral (indicator s) 0 t)",
             "source": {
                 "function": "real_negligible",
-                "line": 84,
+                "line": 90,
                 "module": "scripts.library_pyproofs.realintegral"
             },
             "ty": "thm",
@@ -9751,11 +9751,11 @@
             "num_gaps": 0,
             "proof": [
                 {
-                    "args": "real_negligible_empty, {}",
+                    "args": "real_negligible_empty",
                     "id": "0",
                     "prevs": [],
-                    "rule": "apply_theorem_for",
-                    "th": "⊢ real_negligible ∅"
+                    "rule": "theorem",
+                    "th": ""
                 },
                 {
                     "args": "real_negligible_insert, {a: (x::real), s: (s1::real set)}",
@@ -9848,7 +9848,7 @@
             "prop": "finite s ⟶ real_negligible s",
             "source": {
                 "function": "real_negligible_finite",
-                "line": 102,
+                "line": 108,
                 "module": "scripts.library_pyproofs.realintegral"
             },
             "ty": "thm",
@@ -13653,7 +13653,7 @@
             ],
             "source": {
                 "function": "real_fundamental_theorem_of_calculus_interior",
-                "line": 14,
+                "line": 120,
                 "module": "scripts.library_pyproofs.realintegral"
             },
             "ty": "thm",

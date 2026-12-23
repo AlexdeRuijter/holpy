@@ -8317,15 +8317,669 @@
             }
         },
         {
+            "attributes": [],
+            "name": "real_series_comparison_conj",
+            "prop": "(∃l. real_sums g l s) ∧ (∃N. ∀n. n ≥ N ∧ n ∈ s ⟶ abs (f n) ≤ g n) ⟶ (∃l. real_sums f l s)",
+            "ty": "thm",
+            "vars": {
+                "f": "nat ⇒ real",
+                "g": "nat ⇒ real",
+                "s": "nat set"
+            }
+        },
+        {
             "attributes": [
                 "hint_backward",
                 "hint_backward1"
             ],
             "name": "real_series_comparison",
+            "num_gaps": 0,
+            "proof": [
+                {
+                    "args": "implies",
+                    "id": "0",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ implies = implies"
+                },
+                {
+                    "args": "(exists::(real ⇒ bool) ⇒ bool)",
+                    "id": "1",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ (exists::(real ⇒ bool) ⇒ bool) = exists"
+                },
+                {
+                    "args": "λl. real_sums g l s",
+                    "id": "2",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ (λl. real_sums g l s) = (λl. real_sums g l s)"
+                },
+                {
+                    "args": "",
+                    "id": "3",
+                    "prevs": [
+                        "1",
+                        "2"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ (∃l. real_sums g l s) ⟷ (∃l. real_sums g l s)"
+                },
+                {
+                    "args": "",
+                    "id": "4",
+                    "prevs": [
+                        "0",
+                        "3"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ (implies (∃l. real_sums g l s)) = (implies (∃l. real_sums g l s))"
+                },
+                {
+                    "args": "(exists::(nat ⇒ bool) ⇒ bool)",
+                    "id": "5",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ (exists::(nat ⇒ bool) ⇒ bool) = exists"
+                },
+                {
+                    "args": "(all::(nat ⇒ bool) ⇒ bool)",
+                    "id": "6",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ (all::(nat ⇒ bool) ⇒ bool) = all"
+                },
+                {
+                    "args": "greater_eq_def",
+                    "id": "7",
+                    "prevs": [],
+                    "rule": "theorem",
+                    "th": ""
+                },
+                {
+                    "args": "{'a: nat, m: (i::nat), n: (N::nat)}",
+                    "id": "8",
+                    "prevs": [
+                        "7"
+                    ],
+                    "rule": "substitution",
+                    "th": "⊢ (i::nat) ≥ N ⟷ N ≤ i"
+                },
+                {
+                    "args": "",
+                    "id": "9",
+                    "prevs": [
+                        "0",
+                        "8"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ (implies ((i::nat) ≥ N)) = (implies (N ≤ i))"
+                },
+                {
+                    "args": "(member::nat ⇒ nat set ⇒ bool)",
+                    "id": "10",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ (member::nat ⇒ nat set ⇒ bool) = member"
+                },
+                {
+                    "args": "(i::nat)",
+                    "id": "11",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ (i::nat) = i"
+                },
+                {
+                    "args": "",
+                    "id": "12",
+                    "prevs": [
+                        "10",
+                        "11"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ member (i::nat) = (member i)"
+                },
+                {
+                    "args": "s",
+                    "id": "13",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ s = s"
+                },
+                {
+                    "args": "",
+                    "id": "14",
+                    "prevs": [
+                        "12",
+                        "13"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ i ∈ s ⟷ i ∈ s"
+                },
+                {
+                    "args": "",
+                    "id": "15",
+                    "prevs": [
+                        "0",
+                        "14"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ (implies (i ∈ s)) = (implies (i ∈ s))"
+                },
+                {
+                    "args": "(less_eq::real ⇒ real ⇒ bool)",
+                    "id": "16",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ (less_eq::real ⇒ real ⇒ bool) = less_eq"
+                },
+                {
+                    "args": "(abs::real ⇒ real)",
+                    "id": "17",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ (abs::real ⇒ real) = abs"
+                },
+                {
+                    "args": "f",
+                    "id": "18",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ f = f"
+                },
+                {
+                    "args": "",
+                    "id": "19",
+                    "prevs": [
+                        "18",
+                        "11"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ f i = f i"
+                },
+                {
+                    "args": "",
+                    "id": "20",
+                    "prevs": [
+                        "17",
+                        "19"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ abs (f i) = abs (f i)"
+                },
+                {
+                    "args": "",
+                    "id": "21",
+                    "prevs": [
+                        "16",
+                        "20"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ less_eq (abs (f i)) = (less_eq (abs (f i)))"
+                },
+                {
+                    "args": "g",
+                    "id": "22",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ g = g"
+                },
+                {
+                    "args": "",
+                    "id": "23",
+                    "prevs": [
+                        "22",
+                        "11"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ g i = g i"
+                },
+                {
+                    "args": "",
+                    "id": "24",
+                    "prevs": [
+                        "21",
+                        "23"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ abs (f i) ≤ g i ⟷ abs (f i) ≤ g i"
+                },
+                {
+                    "args": "",
+                    "id": "25",
+                    "prevs": [
+                        "15",
+                        "24"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ (i ∈ s ⟶ abs (f i) ≤ g i) ⟷ (i ∈ s ⟶ abs (f i) ≤ g i)"
+                },
+                {
+                    "args": "",
+                    "id": "26",
+                    "prevs": [
+                        "9",
+                        "25"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ (i ≥ N ⟶ i ∈ s ⟶ abs (f i) ≤ g i) ⟷ (N ≤ i ⟶ i ∈ s ⟶ abs (f i) ≤ g i)"
+                },
+                {
+                    "args": "(i::nat)",
+                    "id": "27",
+                    "prevs": [
+                        "26"
+                    ],
+                    "rule": "abstraction",
+                    "th": "⊢ (λi. i ≥ N ⟶ i ∈ s ⟶ abs (f i) ≤ g i) = (λi. N ≤ i ⟶ i ∈ s ⟶ abs (f i) ≤ g i)"
+                },
+                {
+                    "args": "",
+                    "id": "28",
+                    "prevs": [
+                        "6",
+                        "27"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ (∀i. i ≥ N ⟶ i ∈ s ⟶ abs (f i) ≤ g i) ⟷ (∀i. N ≤ i ⟶ i ∈ s ⟶ abs (f i) ≤ g i)"
+                },
+                {
+                    "args": "(N::nat)",
+                    "id": "29",
+                    "prevs": [
+                        "28"
+                    ],
+                    "rule": "abstraction",
+                    "th": "⊢ (λN. ∀i. i ≥ N ⟶ i ∈ s ⟶ abs (f i) ≤ g i) = (λN. ∀i. N ≤ i ⟶ i ∈ s ⟶ abs (f i) ≤ g i)"
+                },
+                {
+                    "args": "",
+                    "id": "30",
+                    "prevs": [
+                        "5",
+                        "29"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ (∃N. ∀i. i ≥ N ⟶ i ∈ s ⟶ abs (f i) ≤ g i) ⟷ (∃N. ∀i. N ≤ i ⟶ i ∈ s ⟶ abs (f i) ≤ g i)"
+                },
+                {
+                    "args": "",
+                    "id": "31",
+                    "prevs": [
+                        "0",
+                        "30"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ (implies (∃N. ∀i. i ≥ N ⟶ i ∈ s ⟶ abs (f i) ≤ g i)) = (implies (∃N. ∀i. N ≤ i ⟶ i ∈ s ⟶ abs (f i) ≤ g i))"
+                },
+                {
+                    "args": "λl. real_sums f l s",
+                    "id": "32",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ (λl. real_sums f l s) = (λl. real_sums f l s)"
+                },
+                {
+                    "args": "",
+                    "id": "33",
+                    "prevs": [
+                        "1",
+                        "32"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ (∃l. real_sums f l s) ⟷ (∃l. real_sums f l s)"
+                },
+                {
+                    "args": "",
+                    "id": "34",
+                    "prevs": [
+                        "31",
+                        "33"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ ((∃N. ∀i. i ≥ N ⟶ i ∈ s ⟶ abs (f i) ≤ g i) ⟶ (∃l. real_sums f l s)) ⟷ ((∃N. ∀i. N ≤ i ⟶ i ∈ s ⟶ abs (f i) ≤ g i) ⟶ (∃l. real_sums f l s))"
+                },
+                {
+                    "args": "",
+                    "id": "35",
+                    "prevs": [
+                        "4",
+                        "34"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ ((∃l. real_sums g l s) ⟶ (∃N. ∀i. i ≥ N ⟶ i ∈ s ⟶ abs (f i) ≤ g i) ⟶ (∃l. real_sums f l s)) ⟷ ((∃l. real_sums g l s) ⟶ (∃N. ∀i. N ≤ i ⟶ i ∈ s ⟶ abs (f i) ≤ g i) ⟶ (∃l. real_sums f l s))"
+                },
+                {
+                    "args": "",
+                    "id": "36",
+                    "prevs": [
+                        "35"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ ((∃l. real_sums g l s) ⟶ (∃N. ∀i. N ≤ i ⟶ i ∈ s ⟶ abs (f i) ≤ g i) ⟶ (∃l. real_sums f l s)) ⟷ ((∃l. real_sums g l s) ⟶ (∃N. ∀i. i ≥ N ⟶ i ∈ s ⟶ abs (f i) ≤ g i) ⟶ (∃l. real_sums f l s))"
+                },
+                {
+                    "args": "∃N. ∀i. N ≤ i ⟶ i ∈ s ⟶ abs (f i) ≤ g i",
+                    "id": "37",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "∃N. ∀i. N ≤ i ⟶ i ∈ s ⟶ abs (f i) ≤ g i ⊢ ∃N. ∀i. N ≤ i ⟶ i ∈ s ⟶ abs (f i) ≤ g i"
+                },
+                {
+                    "args": "conj",
+                    "id": "38",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ conj = conj"
+                },
+                {
+                    "args": "greater_eq_def, {'a: nat, m: (n::nat), n: (N::nat)}",
+                    "id": "39",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ (n::nat) ≥ N ⟷ N ≤ n"
+                },
+                {
+                    "args": "",
+                    "id": "40",
+                    "prevs": [
+                        "38",
+                        "39"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ (conj ((n::nat) ≥ N)) = (conj (N ≤ n))"
+                },
+                {
+                    "args": "(n::nat) ∈ ?s",
+                    "id": "41",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ (n::nat) ∈ ?s ⟷ n ∈ ?s"
+                },
+                {
+                    "args": "",
+                    "id": "42",
+                    "prevs": [
+                        "40",
+                        "41"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ (n::nat) ≥ N ∧ n ∈ ?s ⟷ N ≤ n ∧ n ∈ ?s"
+                },
+                {
+                    "args": "",
+                    "id": "43",
+                    "prevs": [
+                        "0",
+                        "42"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ (implies ((n::nat) ≥ N ∧ n ∈ ?s)) = (implies (N ≤ n ∧ n ∈ ?s))"
+                },
+                {
+                    "args": "(abs::real ⇒ real) (?f (n::nat)) ≤ ?g (n::nat)",
+                    "id": "44",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ (abs::real ⇒ real) (?f (n::nat)) ≤ ?g n ⟷ abs (?f n) ≤ ?g n"
+                },
+                {
+                    "args": "",
+                    "id": "45",
+                    "prevs": [
+                        "43",
+                        "44"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ ((n::nat) ≥ N ∧ n ∈ ?s ⟶ (abs::real ⇒ real) (?f n) ≤ ?g n) ⟷ (N ≤ n ∧ n ∈ ?s ⟶ abs (?f n) ≤ ?g n)"
+                },
+                {
+                    "args": "(n::nat)",
+                    "id": "46",
+                    "prevs": [
+                        "45"
+                    ],
+                    "rule": "abstraction",
+                    "th": "⊢ (λn::nat. n ≥ N ∧ n ∈ ?s ⟶ (abs::real ⇒ real) (?f n) ≤ ?g n) = (λn. N ≤ n ∧ n ∈ ?s ⟶ abs (?f n) ≤ ?g n)"
+                },
+                {
+                    "args": "",
+                    "id": "47",
+                    "prevs": [
+                        "6",
+                        "46"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ (∀n::nat. n ≥ N ∧ n ∈ ?s ⟶ (abs::real ⇒ real) (?f n) ≤ ?g n) ⟷ (∀n. N ≤ n ∧ n ∈ ?s ⟶ abs (?f n) ≤ ?g n)"
+                },
+                {
+                    "args": "(N::nat)",
+                    "id": "48",
+                    "prevs": [
+                        "47"
+                    ],
+                    "rule": "abstraction",
+                    "th": "⊢ (λN::nat. ∀n. n ≥ N ∧ n ∈ ?s ⟶ (abs::real ⇒ real) (?f n) ≤ ?g n) = (λN. ∀n. N ≤ n ∧ n ∈ ?s ⟶ abs (?f n) ≤ ?g n)"
+                },
+                {
+                    "args": "real_series_comparison_conj",
+                    "id": "49",
+                    "prevs": [],
+                    "rule": "theorem",
+                    "th": ""
+                },
+                {
+                    "args": "",
+                    "id": "50",
+                    "prevs": [
+                        "48",
+                        "49"
+                    ],
+                    "rule": "rewrite_fact_with_prev",
+                    "th": "⊢ (∃l. real_sums ?g l ?s) ∧ (∃N. ∀n. N ≤ n ∧ n ∈ ?s ⟶ abs (?f n) ≤ ?g n) ⟶ (∃l. real_sums ?f l ?s)"
+                },
+                {
+                    "args": "{f: f, g: g, s: s}",
+                    "id": "51",
+                    "prevs": [
+                        "50"
+                    ],
+                    "rule": "substitution",
+                    "th": "⊢ (∃l. real_sums g l s) ∧ (∃N. ∀n. N ≤ n ∧ n ∈ s ⟶ abs (f n) ≤ g n) ⟶ (∃l. real_sums f l s)"
+                },
+                {
+                    "args": "∃l. real_sums g l s",
+                    "id": "52",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "∃l. real_sums g l s ⊢ ∃l. real_sums g l s"
+                },
+                {
+                    "args": "∀i. N ≤ i ⟶ i ∈ s ⟶ abs (f i) ≤ g i",
+                    "id": "53",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "∀i. N ≤ i ⟶ i ∈ s ⟶ abs (f i) ≤ g i ⊢ ∀i. N ≤ i ⟶ i ∈ s ⟶ abs (f i) ≤ g i"
+                },
+                {
+                    "args": "(n::nat)",
+                    "id": "54",
+                    "prevs": [
+                        "53"
+                    ],
+                    "rule": "forall_elim",
+                    "th": "∀i. N ≤ i ⟶ i ∈ s ⟶ abs (f i) ≤ g i ⊢ N ≤ n ⟶ n ∈ s ⟶ abs (f n) ≤ g n"
+                },
+                {
+                    "args": "N ≤ n ∧ n ∈ s",
+                    "id": "55",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "N ≤ n ∧ n ∈ s ⊢ N ≤ n ∧ n ∈ s"
+                },
+                {
+                    "args": "conjD1",
+                    "id": "56",
+                    "prevs": [
+                        "55"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "N ≤ n ∧ n ∈ s ⊢ (N::nat) ≤ n"
+                },
+                {
+                    "args": "",
+                    "id": "57",
+                    "prevs": [
+                        "54",
+                        "56"
+                    ],
+                    "rule": "implies_elim",
+                    "th": "∀i. N ≤ i ⟶ i ∈ s ⟶ abs (f i) ≤ g i, N ≤ n ∧ n ∈ s ⊢ n ∈ s ⟶ abs (f n) ≤ g n"
+                },
+                {
+                    "args": "conjD2",
+                    "id": "58",
+                    "prevs": [
+                        "55"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "N ≤ n ∧ n ∈ s ⊢ n ∈ s"
+                },
+                {
+                    "args": "",
+                    "id": "59",
+                    "prevs": [
+                        "57",
+                        "58"
+                    ],
+                    "rule": "implies_elim",
+                    "th": "∀i. N ≤ i ⟶ i ∈ s ⟶ abs (f i) ≤ g i, N ≤ n ∧ n ∈ s ⊢ abs (f n) ≤ g n"
+                },
+                {
+                    "args": "N ≤ n ∧ n ∈ s",
+                    "id": "60",
+                    "prevs": [
+                        "59"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "∀i. N ≤ i ⟶ i ∈ s ⟶ abs (f i) ≤ g i ⊢ N ≤ n ∧ n ∈ s ⟶ abs (f n) ≤ g n"
+                },
+                {
+                    "args": "(n::nat)",
+                    "id": "61",
+                    "prevs": [
+                        "60"
+                    ],
+                    "rule": "forall_intr",
+                    "th": "∀i. N ≤ i ⟶ i ∈ s ⟶ abs (f i) ≤ g i ⊢ ∀n. N ≤ n ∧ n ∈ s ⟶ abs (f n) ≤ g n"
+                },
+                {
+                    "args": "exI, {'a: nat, P: λa1. ∀n. a1 ≤ n ∧ n ∈ s ⟶ abs (f n) ≤ g n, a: (N::nat)}",
+                    "id": "62",
+                    "prevs": [
+                        "61"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "∀i. N ≤ i ⟶ i ∈ s ⟶ abs (f i) ≤ g i ⊢ ∃N. ∀n. N ≤ n ∧ n ∈ s ⟶ abs (f n) ≤ g n"
+                },
+                {
+                    "args": "conjI",
+                    "id": "63",
+                    "prevs": [
+                        "52",
+                        "62"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "∃l. real_sums g l s, ∀i. N ≤ i ⟶ i ∈ s ⟶ abs (f i) ≤ g i ⊢ (∃l. real_sums g l s) ∧ (∃N. ∀n. N ≤ n ∧ n ∈ s ⟶ abs (f n) ≤ g n)"
+                },
+                {
+                    "args": "",
+                    "id": "64",
+                    "prevs": [
+                        "51",
+                        "63"
+                    ],
+                    "rule": "implies_elim",
+                    "th": "∃l. real_sums g l s, ∀i. N ≤ i ⟶ i ∈ s ⟶ abs (f i) ≤ g i ⊢ ∃l. real_sums f l s"
+                },
+                {
+                    "args": "∀i. N ≤ i ⟶ i ∈ s ⟶ abs (f i) ≤ g i",
+                    "id": "65",
+                    "prevs": [
+                        "64"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "∃l. real_sums g l s ⊢ (∀i. N ≤ i ⟶ i ∈ s ⟶ abs (f i) ≤ g i) ⟶ (∃l. real_sums f l s)"
+                },
+                {
+                    "args": "(N::nat)",
+                    "id": "66",
+                    "prevs": [
+                        "65"
+                    ],
+                    "rule": "forall_intr",
+                    "th": "∃l. real_sums g l s ⊢ ∀N. (∀i. N ≤ i ⟶ i ∈ s ⟶ abs (f i) ≤ g i) ⟶ (∃l. real_sums f l s)"
+                },
+                {
+                    "args": "exE",
+                    "id": "67",
+                    "prevs": [
+                        "37",
+                        "66"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "∃N. ∀i. N ≤ i ⟶ i ∈ s ⟶ abs (f i) ≤ g i, ∃l. real_sums g l s ⊢ ∃l. real_sums f l s"
+                },
+                {
+                    "args": "∃N. ∀i. N ≤ i ⟶ i ∈ s ⟶ abs (f i) ≤ g i",
+                    "id": "68",
+                    "prevs": [
+                        "67"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "∃l. real_sums g l s ⊢ (∃N. ∀i. N ≤ i ⟶ i ∈ s ⟶ abs (f i) ≤ g i) ⟶ (∃l. real_sums f l s)"
+                },
+                {
+                    "args": "∃l. real_sums g l s",
+                    "id": "69",
+                    "prevs": [
+                        "68"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ (∃l. real_sums g l s) ⟶ (∃N. ∀i. N ≤ i ⟶ i ∈ s ⟶ abs (f i) ≤ g i) ⟶ (∃l. real_sums f l s)"
+                },
+                {
+                    "args": "",
+                    "id": "70",
+                    "prevs": [
+                        "36",
+                        "69"
+                    ],
+                    "rule": "equal_elim",
+                    "th": "⊢ (∃l. real_sums g l s) ⟶ (∃N. ∀i. i ≥ N ⟶ i ∈ s ⟶ abs (f i) ≤ g i) ⟶ (∃l. real_sums f l s)"
+                }
+            ],
             "prop": [
                 "(∃l. real_sums g l s) ",
                 "⟶ (∃N. ∀i. i ≥ N ⟶ i ∈ s ⟶ abs (f i) ≤ g i) ⟶ (∃l. real_sums f l s)"
             ],
+            "source": {
+                "function": "real_series_comparison",
+                "line": 155,
+                "module": "scripts.library_pyproofs.realanalysis"
+            },
+            "ty": "thm",
+            "vars": {
+                "f": "nat ⇒ real",
+                "g": "nat ⇒ real",
+                "s": "nat set"
+            }
+        },
+        {
+            "attributes": [],
+            "name": "real_summable_comparison_conj",
+            "prop": "real_summable s g ∧ (∃N. ∀n. n ≥ N ∧ n ∈ s ⟶ abs (f n) ≤ g n) ⟶ real_summable s f",
             "ty": "thm",
             "vars": {
                 "f": "nat ⇒ real",
@@ -8339,10 +8993,638 @@
                 "hint_backward1"
             ],
             "name": "real_summable_comparison",
+            "num_gaps": 0,
+            "proof": [
+                {
+                    "args": "implies",
+                    "id": "0",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ implies = implies"
+                },
+                {
+                    "args": "real_summable",
+                    "id": "1",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ real_summable = real_summable"
+                },
+                {
+                    "args": "s",
+                    "id": "2",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ s = s"
+                },
+                {
+                    "args": "",
+                    "id": "3",
+                    "prevs": [
+                        "1",
+                        "2"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ real_summable s = real_summable s"
+                },
+                {
+                    "args": "g",
+                    "id": "4",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ g = g"
+                },
+                {
+                    "args": "",
+                    "id": "5",
+                    "prevs": [
+                        "3",
+                        "4"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ real_summable s g ⟷ real_summable s g"
+                },
+                {
+                    "args": "",
+                    "id": "6",
+                    "prevs": [
+                        "0",
+                        "5"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ (implies (real_summable s g)) = (implies (real_summable s g))"
+                },
+                {
+                    "args": "(exists::(nat ⇒ bool) ⇒ bool)",
+                    "id": "7",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ (exists::(nat ⇒ bool) ⇒ bool) = exists"
+                },
+                {
+                    "args": "(all::(nat ⇒ bool) ⇒ bool)",
+                    "id": "8",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ (all::(nat ⇒ bool) ⇒ bool) = all"
+                },
+                {
+                    "args": "greater_eq_def",
+                    "id": "9",
+                    "prevs": [],
+                    "rule": "theorem",
+                    "th": ""
+                },
+                {
+                    "args": "{'a: nat, m: (i::nat), n: (N::nat)}",
+                    "id": "10",
+                    "prevs": [
+                        "9"
+                    ],
+                    "rule": "substitution",
+                    "th": "⊢ (i::nat) ≥ N ⟷ N ≤ i"
+                },
+                {
+                    "args": "",
+                    "id": "11",
+                    "prevs": [
+                        "0",
+                        "10"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ (implies ((i::nat) ≥ N)) = (implies (N ≤ i))"
+                },
+                {
+                    "args": "(member::nat ⇒ nat set ⇒ bool)",
+                    "id": "12",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ (member::nat ⇒ nat set ⇒ bool) = member"
+                },
+                {
+                    "args": "(i::nat)",
+                    "id": "13",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ (i::nat) = i"
+                },
+                {
+                    "args": "",
+                    "id": "14",
+                    "prevs": [
+                        "12",
+                        "13"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ member (i::nat) = (member i)"
+                },
+                {
+                    "args": "",
+                    "id": "15",
+                    "prevs": [
+                        "14",
+                        "2"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ i ∈ s ⟷ i ∈ s"
+                },
+                {
+                    "args": "",
+                    "id": "16",
+                    "prevs": [
+                        "0",
+                        "15"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ (implies (i ∈ s)) = (implies (i ∈ s))"
+                },
+                {
+                    "args": "(less_eq::real ⇒ real ⇒ bool)",
+                    "id": "17",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ (less_eq::real ⇒ real ⇒ bool) = less_eq"
+                },
+                {
+                    "args": "(abs::real ⇒ real)",
+                    "id": "18",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ (abs::real ⇒ real) = abs"
+                },
+                {
+                    "args": "f",
+                    "id": "19",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ f = f"
+                },
+                {
+                    "args": "",
+                    "id": "20",
+                    "prevs": [
+                        "19",
+                        "13"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ f i = f i"
+                },
+                {
+                    "args": "",
+                    "id": "21",
+                    "prevs": [
+                        "18",
+                        "20"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ abs (f i) = abs (f i)"
+                },
+                {
+                    "args": "",
+                    "id": "22",
+                    "prevs": [
+                        "17",
+                        "21"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ less_eq (abs (f i)) = (less_eq (abs (f i)))"
+                },
+                {
+                    "args": "",
+                    "id": "23",
+                    "prevs": [
+                        "4",
+                        "13"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ g i = g i"
+                },
+                {
+                    "args": "",
+                    "id": "24",
+                    "prevs": [
+                        "22",
+                        "23"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ abs (f i) ≤ g i ⟷ abs (f i) ≤ g i"
+                },
+                {
+                    "args": "",
+                    "id": "25",
+                    "prevs": [
+                        "16",
+                        "24"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ (i ∈ s ⟶ abs (f i) ≤ g i) ⟷ (i ∈ s ⟶ abs (f i) ≤ g i)"
+                },
+                {
+                    "args": "",
+                    "id": "26",
+                    "prevs": [
+                        "11",
+                        "25"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ (i ≥ N ⟶ i ∈ s ⟶ abs (f i) ≤ g i) ⟷ (N ≤ i ⟶ i ∈ s ⟶ abs (f i) ≤ g i)"
+                },
+                {
+                    "args": "(i::nat)",
+                    "id": "27",
+                    "prevs": [
+                        "26"
+                    ],
+                    "rule": "abstraction",
+                    "th": "⊢ (λi. i ≥ N ⟶ i ∈ s ⟶ abs (f i) ≤ g i) = (λi. N ≤ i ⟶ i ∈ s ⟶ abs (f i) ≤ g i)"
+                },
+                {
+                    "args": "",
+                    "id": "28",
+                    "prevs": [
+                        "8",
+                        "27"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ (∀i. i ≥ N ⟶ i ∈ s ⟶ abs (f i) ≤ g i) ⟷ (∀i. N ≤ i ⟶ i ∈ s ⟶ abs (f i) ≤ g i)"
+                },
+                {
+                    "args": "(N::nat)",
+                    "id": "29",
+                    "prevs": [
+                        "28"
+                    ],
+                    "rule": "abstraction",
+                    "th": "⊢ (λN. ∀i. i ≥ N ⟶ i ∈ s ⟶ abs (f i) ≤ g i) = (λN. ∀i. N ≤ i ⟶ i ∈ s ⟶ abs (f i) ≤ g i)"
+                },
+                {
+                    "args": "",
+                    "id": "30",
+                    "prevs": [
+                        "7",
+                        "29"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ (∃N. ∀i. i ≥ N ⟶ i ∈ s ⟶ abs (f i) ≤ g i) ⟷ (∃N. ∀i. N ≤ i ⟶ i ∈ s ⟶ abs (f i) ≤ g i)"
+                },
+                {
+                    "args": "",
+                    "id": "31",
+                    "prevs": [
+                        "0",
+                        "30"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ (implies (∃N. ∀i. i ≥ N ⟶ i ∈ s ⟶ abs (f i) ≤ g i)) = (implies (∃N. ∀i. N ≤ i ⟶ i ∈ s ⟶ abs (f i) ≤ g i))"
+                },
+                {
+                    "args": "",
+                    "id": "32",
+                    "prevs": [
+                        "3",
+                        "19"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ real_summable s f ⟷ real_summable s f"
+                },
+                {
+                    "args": "",
+                    "id": "33",
+                    "prevs": [
+                        "31",
+                        "32"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ ((∃N. ∀i. i ≥ N ⟶ i ∈ s ⟶ abs (f i) ≤ g i) ⟶ real_summable s f) ⟷ ((∃N. ∀i. N ≤ i ⟶ i ∈ s ⟶ abs (f i) ≤ g i) ⟶ real_summable s f)"
+                },
+                {
+                    "args": "",
+                    "id": "34",
+                    "prevs": [
+                        "6",
+                        "33"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ (real_summable s g ⟶ (∃N. ∀i. i ≥ N ⟶ i ∈ s ⟶ abs (f i) ≤ g i) ⟶ real_summable s f) ⟷ (real_summable s g ⟶ (∃N. ∀i. N ≤ i ⟶ i ∈ s ⟶ abs (f i) ≤ g i) ⟶ real_summable s f)"
+                },
+                {
+                    "args": "",
+                    "id": "35",
+                    "prevs": [
+                        "34"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ (real_summable s g ⟶ (∃N. ∀i. N ≤ i ⟶ i ∈ s ⟶ abs (f i) ≤ g i) ⟶ real_summable s f) ⟷ (real_summable s g ⟶ (∃N. ∀i. i ≥ N ⟶ i ∈ s ⟶ abs (f i) ≤ g i) ⟶ real_summable s f)"
+                },
+                {
+                    "args": "∃N. ∀i. N ≤ i ⟶ i ∈ s ⟶ abs (f i) ≤ g i",
+                    "id": "36",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "∃N. ∀i. N ≤ i ⟶ i ∈ s ⟶ abs (f i) ≤ g i ⊢ ∃N. ∀i. N ≤ i ⟶ i ∈ s ⟶ abs (f i) ≤ g i"
+                },
+                {
+                    "args": "conj",
+                    "id": "37",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ conj = conj"
+                },
+                {
+                    "args": "greater_eq_def, {'a: nat, m: (n::nat), n: (N::nat)}",
+                    "id": "38",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ (n::nat) ≥ N ⟷ N ≤ n"
+                },
+                {
+                    "args": "",
+                    "id": "39",
+                    "prevs": [
+                        "37",
+                        "38"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ (conj ((n::nat) ≥ N)) = (conj (N ≤ n))"
+                },
+                {
+                    "args": "(n::nat) ∈ ?s",
+                    "id": "40",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ (n::nat) ∈ ?s ⟷ n ∈ ?s"
+                },
+                {
+                    "args": "",
+                    "id": "41",
+                    "prevs": [
+                        "39",
+                        "40"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ (n::nat) ≥ N ∧ n ∈ ?s ⟷ N ≤ n ∧ n ∈ ?s"
+                },
+                {
+                    "args": "",
+                    "id": "42",
+                    "prevs": [
+                        "0",
+                        "41"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ (implies ((n::nat) ≥ N ∧ n ∈ ?s)) = (implies (N ≤ n ∧ n ∈ ?s))"
+                },
+                {
+                    "args": "(abs::real ⇒ real) (?f (n::nat)) ≤ ?g (n::nat)",
+                    "id": "43",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ (abs::real ⇒ real) (?f (n::nat)) ≤ ?g n ⟷ abs (?f n) ≤ ?g n"
+                },
+                {
+                    "args": "",
+                    "id": "44",
+                    "prevs": [
+                        "42",
+                        "43"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ ((n::nat) ≥ N ∧ n ∈ ?s ⟶ (abs::real ⇒ real) (?f n) ≤ ?g n) ⟷ (N ≤ n ∧ n ∈ ?s ⟶ abs (?f n) ≤ ?g n)"
+                },
+                {
+                    "args": "(n::nat)",
+                    "id": "45",
+                    "prevs": [
+                        "44"
+                    ],
+                    "rule": "abstraction",
+                    "th": "⊢ (λn::nat. n ≥ N ∧ n ∈ ?s ⟶ (abs::real ⇒ real) (?f n) ≤ ?g n) = (λn. N ≤ n ∧ n ∈ ?s ⟶ abs (?f n) ≤ ?g n)"
+                },
+                {
+                    "args": "",
+                    "id": "46",
+                    "prevs": [
+                        "8",
+                        "45"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ (∀n::nat. n ≥ N ∧ n ∈ ?s ⟶ (abs::real ⇒ real) (?f n) ≤ ?g n) ⟷ (∀n. N ≤ n ∧ n ∈ ?s ⟶ abs (?f n) ≤ ?g n)"
+                },
+                {
+                    "args": "(N::nat)",
+                    "id": "47",
+                    "prevs": [
+                        "46"
+                    ],
+                    "rule": "abstraction",
+                    "th": "⊢ (λN::nat. ∀n. n ≥ N ∧ n ∈ ?s ⟶ (abs::real ⇒ real) (?f n) ≤ ?g n) = (λN. ∀n. N ≤ n ∧ n ∈ ?s ⟶ abs (?f n) ≤ ?g n)"
+                },
+                {
+                    "args": "real_summable_comparison_conj",
+                    "id": "48",
+                    "prevs": [],
+                    "rule": "theorem",
+                    "th": ""
+                },
+                {
+                    "args": "",
+                    "id": "49",
+                    "prevs": [
+                        "47",
+                        "48"
+                    ],
+                    "rule": "rewrite_fact_with_prev",
+                    "th": "⊢ real_summable ?s ?g ∧ (∃N. ∀n. N ≤ n ∧ n ∈ ?s ⟶ abs (?f n) ≤ ?g n) ⟶ real_summable ?s ?f"
+                },
+                {
+                    "args": "{f: f, g: g, s: s}",
+                    "id": "50",
+                    "prevs": [
+                        "49"
+                    ],
+                    "rule": "substitution",
+                    "th": "⊢ real_summable s g ∧ (∃N. ∀n. N ≤ n ∧ n ∈ s ⟶ abs (f n) ≤ g n) ⟶ real_summable s f"
+                },
+                {
+                    "args": "real_summable s g",
+                    "id": "51",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "real_summable s g ⊢ real_summable s g"
+                },
+                {
+                    "args": "∀i. N ≤ i ⟶ i ∈ s ⟶ abs (f i) ≤ g i",
+                    "id": "52",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "∀i. N ≤ i ⟶ i ∈ s ⟶ abs (f i) ≤ g i ⊢ ∀i. N ≤ i ⟶ i ∈ s ⟶ abs (f i) ≤ g i"
+                },
+                {
+                    "args": "(n::nat)",
+                    "id": "53",
+                    "prevs": [
+                        "52"
+                    ],
+                    "rule": "forall_elim",
+                    "th": "∀i. N ≤ i ⟶ i ∈ s ⟶ abs (f i) ≤ g i ⊢ N ≤ n ⟶ n ∈ s ⟶ abs (f n) ≤ g n"
+                },
+                {
+                    "args": "N ≤ n ∧ n ∈ s",
+                    "id": "54",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "N ≤ n ∧ n ∈ s ⊢ N ≤ n ∧ n ∈ s"
+                },
+                {
+                    "args": "conjD1",
+                    "id": "55",
+                    "prevs": [
+                        "54"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "N ≤ n ∧ n ∈ s ⊢ (N::nat) ≤ n"
+                },
+                {
+                    "args": "",
+                    "id": "56",
+                    "prevs": [
+                        "53",
+                        "55"
+                    ],
+                    "rule": "implies_elim",
+                    "th": "∀i. N ≤ i ⟶ i ∈ s ⟶ abs (f i) ≤ g i, N ≤ n ∧ n ∈ s ⊢ n ∈ s ⟶ abs (f n) ≤ g n"
+                },
+                {
+                    "args": "conjD2",
+                    "id": "57",
+                    "prevs": [
+                        "54"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "N ≤ n ∧ n ∈ s ⊢ n ∈ s"
+                },
+                {
+                    "args": "",
+                    "id": "58",
+                    "prevs": [
+                        "56",
+                        "57"
+                    ],
+                    "rule": "implies_elim",
+                    "th": "∀i. N ≤ i ⟶ i ∈ s ⟶ abs (f i) ≤ g i, N ≤ n ∧ n ∈ s ⊢ abs (f n) ≤ g n"
+                },
+                {
+                    "args": "N ≤ n ∧ n ∈ s",
+                    "id": "59",
+                    "prevs": [
+                        "58"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "∀i. N ≤ i ⟶ i ∈ s ⟶ abs (f i) ≤ g i ⊢ N ≤ n ∧ n ∈ s ⟶ abs (f n) ≤ g n"
+                },
+                {
+                    "args": "(n::nat)",
+                    "id": "60",
+                    "prevs": [
+                        "59"
+                    ],
+                    "rule": "forall_intr",
+                    "th": "∀i. N ≤ i ⟶ i ∈ s ⟶ abs (f i) ≤ g i ⊢ ∀n. N ≤ n ∧ n ∈ s ⟶ abs (f n) ≤ g n"
+                },
+                {
+                    "args": "exI, {'a: nat, P: λa1. ∀n. a1 ≤ n ∧ n ∈ s ⟶ abs (f n) ≤ g n, a: (N::nat)}",
+                    "id": "61",
+                    "prevs": [
+                        "60"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "∀i. N ≤ i ⟶ i ∈ s ⟶ abs (f i) ≤ g i ⊢ ∃N. ∀n. N ≤ n ∧ n ∈ s ⟶ abs (f n) ≤ g n"
+                },
+                {
+                    "args": "conjI",
+                    "id": "62",
+                    "prevs": [
+                        "51",
+                        "61"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "real_summable s g, ∀i. N ≤ i ⟶ i ∈ s ⟶ abs (f i) ≤ g i ⊢ real_summable s g ∧ (∃N. ∀n. N ≤ n ∧ n ∈ s ⟶ abs (f n) ≤ g n)"
+                },
+                {
+                    "args": "",
+                    "id": "63",
+                    "prevs": [
+                        "50",
+                        "62"
+                    ],
+                    "rule": "implies_elim",
+                    "th": "real_summable s g, ∀i. N ≤ i ⟶ i ∈ s ⟶ abs (f i) ≤ g i ⊢ real_summable s f"
+                },
+                {
+                    "args": "∀i. N ≤ i ⟶ i ∈ s ⟶ abs (f i) ≤ g i",
+                    "id": "64",
+                    "prevs": [
+                        "63"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "real_summable s g ⊢ (∀i. N ≤ i ⟶ i ∈ s ⟶ abs (f i) ≤ g i) ⟶ real_summable s f"
+                },
+                {
+                    "args": "(N::nat)",
+                    "id": "65",
+                    "prevs": [
+                        "64"
+                    ],
+                    "rule": "forall_intr",
+                    "th": "real_summable s g ⊢ ∀N. (∀i. N ≤ i ⟶ i ∈ s ⟶ abs (f i) ≤ g i) ⟶ real_summable s f"
+                },
+                {
+                    "args": "exE",
+                    "id": "66",
+                    "prevs": [
+                        "36",
+                        "65"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "∃N. ∀i. N ≤ i ⟶ i ∈ s ⟶ abs (f i) ≤ g i, real_summable s g ⊢ real_summable s f"
+                },
+                {
+                    "args": "∃N. ∀i. N ≤ i ⟶ i ∈ s ⟶ abs (f i) ≤ g i",
+                    "id": "67",
+                    "prevs": [
+                        "66"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "real_summable s g ⊢ (∃N. ∀i. N ≤ i ⟶ i ∈ s ⟶ abs (f i) ≤ g i) ⟶ real_summable s f"
+                },
+                {
+                    "args": "real_summable s g",
+                    "id": "68",
+                    "prevs": [
+                        "67"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ real_summable s g ⟶ (∃N. ∀i. N ≤ i ⟶ i ∈ s ⟶ abs (f i) ≤ g i) ⟶ real_summable s f"
+                },
+                {
+                    "args": "",
+                    "id": "69",
+                    "prevs": [
+                        "35",
+                        "68"
+                    ],
+                    "rule": "equal_elim",
+                    "th": "⊢ real_summable s g ⟶ (∃N. ∀i. i ≥ N ⟶ i ∈ s ⟶ abs (f i) ≤ g i) ⟶ real_summable s f"
+                }
+            ],
             "prop": [
                 "real_summable s g ",
                 "⟶ (∃N. ∀i. i ≥ N ⟶ i ∈ s ⟶ abs (f i) ≤ g i) ⟶ real_summable s f"
             ],
+            "source": {
+                "function": "real_summable_comparison",
+                "line": 166,
+                "module": "scripts.library_pyproofs.realanalysis"
+            },
             "ty": "thm",
             "vars": {
                 "f": "nat ⇒ real",
@@ -8384,12 +9666,532 @@
             }
         },
         {
+            "attributes": [],
+            "name": "real_series_ratio_conj",
+            "prop": "c < 1 ∧ (∀n. n ≥ N ⟶ abs (f (Suc n)) ≤ c * abs (f n)) ⟶ (∃l. real_sums f l s)",
+            "ty": "thm",
+            "vars": {
+                "N": "nat",
+                "c": "real",
+                "f": "nat ⇒ real",
+                "s": "nat set"
+            }
+        },
+        {
             "attributes": [
                 "hint_backward",
                 "hint_backward1"
             ],
             "name": "real_series_ratio",
+            "num_gaps": 0,
+            "proof": [
+                {
+                    "args": "implies",
+                    "id": "0",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ implies = implies"
+                },
+                {
+                    "args": "(less::real ⇒ real ⇒ bool)",
+                    "id": "1",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ (less::real ⇒ real ⇒ bool) = less"
+                },
+                {
+                    "args": "c",
+                    "id": "2",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ c = c"
+                },
+                {
+                    "args": "",
+                    "id": "3",
+                    "prevs": [
+                        "1",
+                        "2"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ less c = (less c)"
+                },
+                {
+                    "args": "(1::real)",
+                    "id": "4",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ (1::real) = 1"
+                },
+                {
+                    "args": "",
+                    "id": "5",
+                    "prevs": [
+                        "3",
+                        "4"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ c < 1 ⟷ c < 1"
+                },
+                {
+                    "args": "",
+                    "id": "6",
+                    "prevs": [
+                        "0",
+                        "5"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ (implies (c < 1)) = (implies (c < 1))"
+                },
+                {
+                    "args": "(all::(nat ⇒ bool) ⇒ bool)",
+                    "id": "7",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ (all::(nat ⇒ bool) ⇒ bool) = all"
+                },
+                {
+                    "args": "greater_eq_def",
+                    "id": "8",
+                    "prevs": [],
+                    "rule": "theorem",
+                    "th": ""
+                },
+                {
+                    "args": "{'a: nat, m: (i::nat), n: N}",
+                    "id": "9",
+                    "prevs": [
+                        "8"
+                    ],
+                    "rule": "substitution",
+                    "th": "⊢ i ≥ N ⟷ N ≤ i"
+                },
+                {
+                    "args": "",
+                    "id": "10",
+                    "prevs": [
+                        "0",
+                        "9"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ (implies (i ≥ N)) = (implies (N ≤ i))"
+                },
+                {
+                    "args": "(less_eq::real ⇒ real ⇒ bool)",
+                    "id": "11",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ (less_eq::real ⇒ real ⇒ bool) = less_eq"
+                },
+                {
+                    "args": "(abs::real ⇒ real)",
+                    "id": "12",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ (abs::real ⇒ real) = abs"
+                },
+                {
+                    "args": "f",
+                    "id": "13",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ f = f"
+                },
+                {
+                    "args": "Suc",
+                    "id": "14",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ Suc = Suc"
+                },
+                {
+                    "args": "(i::nat)",
+                    "id": "15",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ (i::nat) = i"
+                },
+                {
+                    "args": "",
+                    "id": "16",
+                    "prevs": [
+                        "14",
+                        "15"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ Suc i = Suc i"
+                },
+                {
+                    "args": "",
+                    "id": "17",
+                    "prevs": [
+                        "13",
+                        "16"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ f (Suc i) = f (Suc i)"
+                },
+                {
+                    "args": "",
+                    "id": "18",
+                    "prevs": [
+                        "12",
+                        "17"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ abs (f (Suc i)) = abs (f (Suc i))"
+                },
+                {
+                    "args": "",
+                    "id": "19",
+                    "prevs": [
+                        "11",
+                        "18"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ less_eq (abs (f (Suc i))) = (less_eq (abs (f (Suc i))))"
+                },
+                {
+                    "args": "(times::real ⇒ real ⇒ real)",
+                    "id": "20",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ (times::real ⇒ real ⇒ real) = times"
+                },
+                {
+                    "args": "",
+                    "id": "21",
+                    "prevs": [
+                        "20",
+                        "2"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ times c = times c"
+                },
+                {
+                    "args": "",
+                    "id": "22",
+                    "prevs": [
+                        "13",
+                        "15"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ f i = f i"
+                },
+                {
+                    "args": "",
+                    "id": "23",
+                    "prevs": [
+                        "12",
+                        "22"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ abs (f i) = abs (f i)"
+                },
+                {
+                    "args": "",
+                    "id": "24",
+                    "prevs": [
+                        "21",
+                        "23"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ c * abs (f i) = c * abs (f i)"
+                },
+                {
+                    "args": "",
+                    "id": "25",
+                    "prevs": [
+                        "19",
+                        "24"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ abs (f (Suc i)) ≤ c * abs (f i) ⟷ abs (f (Suc i)) ≤ c * abs (f i)"
+                },
+                {
+                    "args": "",
+                    "id": "26",
+                    "prevs": [
+                        "10",
+                        "25"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ (i ≥ N ⟶ abs (f (Suc i)) ≤ c * abs (f i)) ⟷ (N ≤ i ⟶ abs (f (Suc i)) ≤ c * abs (f i))"
+                },
+                {
+                    "args": "(i::nat)",
+                    "id": "27",
+                    "prevs": [
+                        "26"
+                    ],
+                    "rule": "abstraction",
+                    "th": "⊢ (λi. i ≥ N ⟶ abs (f (Suc i)) ≤ c * abs (f i)) = (λi. N ≤ i ⟶ abs (f (Suc i)) ≤ c * abs (f i))"
+                },
+                {
+                    "args": "",
+                    "id": "28",
+                    "prevs": [
+                        "7",
+                        "27"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ (∀i. i ≥ N ⟶ abs (f (Suc i)) ≤ c * abs (f i)) ⟷ (∀i. N ≤ i ⟶ abs (f (Suc i)) ≤ c * abs (f i))"
+                },
+                {
+                    "args": "",
+                    "id": "29",
+                    "prevs": [
+                        "0",
+                        "28"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ (implies (∀i. i ≥ N ⟶ abs (f (Suc i)) ≤ c * abs (f i))) = (implies (∀i. N ≤ i ⟶ abs (f (Suc i)) ≤ c * abs (f i)))"
+                },
+                {
+                    "args": "(exists::(real ⇒ bool) ⇒ bool)",
+                    "id": "30",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ (exists::(real ⇒ bool) ⇒ bool) = exists"
+                },
+                {
+                    "args": "λl. real_sums f l s",
+                    "id": "31",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ (λl. real_sums f l s) = (λl. real_sums f l s)"
+                },
+                {
+                    "args": "",
+                    "id": "32",
+                    "prevs": [
+                        "30",
+                        "31"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ (∃l. real_sums f l s) ⟷ (∃l. real_sums f l s)"
+                },
+                {
+                    "args": "",
+                    "id": "33",
+                    "prevs": [
+                        "29",
+                        "32"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ ((∀i. i ≥ N ⟶ abs (f (Suc i)) ≤ c * abs (f i)) ⟶ (∃l. real_sums f l s)) ⟷ ((∀i. N ≤ i ⟶ abs (f (Suc i)) ≤ c * abs (f i)) ⟶ (∃l. real_sums f l s))"
+                },
+                {
+                    "args": "",
+                    "id": "34",
+                    "prevs": [
+                        "6",
+                        "33"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ (c < 1 ⟶ (∀i. i ≥ N ⟶ abs (f (Suc i)) ≤ c * abs (f i)) ⟶ (∃l. real_sums f l s)) ⟷ (c < 1 ⟶ (∀i. N ≤ i ⟶ abs (f (Suc i)) ≤ c * abs (f i)) ⟶ (∃l. real_sums f l s))"
+                },
+                {
+                    "args": "",
+                    "id": "35",
+                    "prevs": [
+                        "34"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ (c < 1 ⟶ (∀i. N ≤ i ⟶ abs (f (Suc i)) ≤ c * abs (f i)) ⟶ (∃l. real_sums f l s)) ⟷ (c < 1 ⟶ (∀i. i ≥ N ⟶ abs (f (Suc i)) ≤ c * abs (f i)) ⟶ (∃l. real_sums f l s))"
+                },
+                {
+                    "args": "conj ((?c::real) < 1)",
+                    "id": "36",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ (conj ((?c::real) < 1)) = (conj ((?c::real) < 1))"
+                },
+                {
+                    "args": "greater_eq_def, {'a: nat, m: (n::nat), n: (?N::nat)}",
+                    "id": "37",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ (n::nat) ≥ ?N ⟷ ?N ≤ n"
+                },
+                {
+                    "args": "",
+                    "id": "38",
+                    "prevs": [
+                        "0",
+                        "37"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ (implies ((n::nat) ≥ ?N)) = (implies (?N ≤ n))"
+                },
+                {
+                    "args": "abs (?f (Suc n)) ≤ (?c::real) * abs (?f n)",
+                    "id": "39",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ abs (?f (Suc n)) ≤ (?c::real) * abs (?f n) ⟷ abs (?f (Suc n)) ≤ ?c * abs (?f n)"
+                },
+                {
+                    "args": "",
+                    "id": "40",
+                    "prevs": [
+                        "38",
+                        "39"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ (n ≥ ?N ⟶ abs (?f (Suc n)) ≤ (?c::real) * abs (?f n)) ⟷ (?N ≤ n ⟶ abs (?f (Suc n)) ≤ ?c * abs (?f n))"
+                },
+                {
+                    "args": "(n::nat)",
+                    "id": "41",
+                    "prevs": [
+                        "40"
+                    ],
+                    "rule": "abstraction",
+                    "th": "⊢ (λn. n ≥ ?N ⟶ abs (?f (Suc n)) ≤ (?c::real) * abs (?f n)) = (λn. ?N ≤ n ⟶ abs (?f (Suc n)) ≤ ?c * abs (?f n))"
+                },
+                {
+                    "args": "",
+                    "id": "42",
+                    "prevs": [
+                        "7",
+                        "41"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ (∀n. n ≥ ?N ⟶ abs (?f (Suc n)) ≤ (?c::real) * abs (?f n)) ⟷ (∀n. ?N ≤ n ⟶ abs (?f (Suc n)) ≤ ?c * abs (?f n))"
+                },
+                {
+                    "args": "",
+                    "id": "43",
+                    "prevs": [
+                        "36",
+                        "42"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ (?c::real) < 1 ∧ (∀n. n ≥ ?N ⟶ abs (?f (Suc n)) ≤ (?c::real) * abs (?f n)) ⟷ ?c < 1 ∧ (∀n. ?N ≤ n ⟶ abs (?f (Suc n)) ≤ ?c * abs (?f n))"
+                },
+                {
+                    "args": "",
+                    "id": "44",
+                    "prevs": [
+                        "0",
+                        "43"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ (implies ((?c::real) < 1 ∧ (∀n. n ≥ ?N ⟶ abs (?f (Suc n)) ≤ (?c::real) * abs (?f n)))) = (implies (?c < 1 ∧ (∀n. ?N ≤ n ⟶ abs (?f (Suc n)) ≤ ?c * abs (?f n))))"
+                },
+                {
+                    "args": "∃l. real_sums ?f l ?s",
+                    "id": "45",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ (∃l. real_sums ?f l ?s) ⟷ (∃l. real_sums ?f l ?s)"
+                },
+                {
+                    "args": "",
+                    "id": "46",
+                    "prevs": [
+                        "44",
+                        "45"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ (?c < 1 ∧ (∀n. n ≥ ?N ⟶ abs (?f (Suc n)) ≤ ?c * abs (?f n)) ⟶ (∃l. real_sums ?f l ?s)) ⟷ (?c < 1 ∧ (∀n. ?N ≤ n ⟶ abs (?f (Suc n)) ≤ ?c * abs (?f n)) ⟶ (∃l. real_sums ?f l ?s))"
+                },
+                {
+                    "args": "real_series_ratio_conj",
+                    "id": "47",
+                    "prevs": [],
+                    "rule": "theorem",
+                    "th": ""
+                },
+                {
+                    "args": "",
+                    "id": "48",
+                    "prevs": [
+                        "46",
+                        "47"
+                    ],
+                    "rule": "equal_elim",
+                    "th": "⊢ ?c < 1 ∧ (∀n. ?N ≤ n ⟶ abs (?f (Suc n)) ≤ ?c * abs (?f n)) ⟶ (∃l. real_sums ?f l ?s)"
+                },
+                {
+                    "args": "{N: N, c: c, f: f, s: s}",
+                    "id": "49",
+                    "prevs": [
+                        "48"
+                    ],
+                    "rule": "substitution",
+                    "th": "⊢ c < 1 ∧ (∀i. N ≤ i ⟶ abs (f (Suc i)) ≤ c * abs (f i)) ⟶ (∃l. real_sums f l s)"
+                },
+                {
+                    "args": "c < 1",
+                    "id": "50",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "c < 1 ⊢ c < 1"
+                },
+                {
+                    "args": "∀i. N ≤ i ⟶ abs (f (Suc i)) ≤ c * abs (f i)",
+                    "id": "51",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "∀i. N ≤ i ⟶ abs (f (Suc i)) ≤ c * abs (f i) ⊢ ∀i. N ≤ i ⟶ abs (f (Suc i)) ≤ c * abs (f i)"
+                },
+                {
+                    "args": "conjI",
+                    "id": "52",
+                    "prevs": [
+                        "50",
+                        "51"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "c < 1, ∀i. N ≤ i ⟶ abs (f (Suc i)) ≤ c * abs (f i) ⊢ c < 1 ∧ (∀i. N ≤ i ⟶ abs (f (Suc i)) ≤ c * abs (f i))"
+                },
+                {
+                    "args": "",
+                    "id": "53",
+                    "prevs": [
+                        "49",
+                        "52"
+                    ],
+                    "rule": "implies_elim",
+                    "th": "c < 1, ∀i. N ≤ i ⟶ abs (f (Suc i)) ≤ c * abs (f i) ⊢ ∃l. real_sums f l s"
+                },
+                {
+                    "args": "∀i. N ≤ i ⟶ abs (f (Suc i)) ≤ c * abs (f i)",
+                    "id": "54",
+                    "prevs": [
+                        "53"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "c < 1 ⊢ (∀i. N ≤ i ⟶ abs (f (Suc i)) ≤ c * abs (f i)) ⟶ (∃l. real_sums f l s)"
+                },
+                {
+                    "args": "c < 1",
+                    "id": "55",
+                    "prevs": [
+                        "54"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ c < 1 ⟶ (∀i. N ≤ i ⟶ abs (f (Suc i)) ≤ c * abs (f i)) ⟶ (∃l. real_sums f l s)"
+                },
+                {
+                    "args": "",
+                    "id": "56",
+                    "prevs": [
+                        "35",
+                        "55"
+                    ],
+                    "rule": "equal_elim",
+                    "th": "⊢ c < 1 ⟶ (∀i. i ≥ N ⟶ abs (f (Suc i)) ≤ c * abs (f i)) ⟶ (∃l. real_sums f l s)"
+                }
+            ],
             "prop": "c < 1 ⟶ (∀i. i ≥ N ⟶ abs (f (Suc i)) ≤ c * abs (f i)) ⟶ (∃l. real_sums f l s)",
+            "source": {
+                "function": "real_series_ratio",
+                "line": 177,
+                "module": "scripts.library_pyproofs.realanalysis"
+            },
             "ty": "thm",
             "vars": {
                 "N": "nat",
