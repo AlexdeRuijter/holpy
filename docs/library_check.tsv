@@ -2328,7 +2328,7 @@ transcendentals	infsum_unique	ok		real_sums f l s ⟶ infsum s f = l	58		0.05
 transcendentals	has_real_derivative_exp	noproof		has_real_derivative exp (exp x) (atreal x)	0		0.00	
 transcendentals	real_exp_add	gaps		exp (x + y) = exp x * exp y	15		0.01	
 transcendentals	real_exp_0	gaps		exp 0 = 1	34		0.01	
-transcendentals	real_exp_nz	noproof		¬(exp x = 0)	0		0.00	
+transcendentals	real_exp_nz	ok		¬(exp x = 0)	690		0.46	
 transcendentals	real_exp_add_mul	ok		exp (x + y) * exp (-x) = exp y	24	real_norm	0.01	
 transcendentals	real_exp_neg_mul	ok		exp x * exp (-x) = 1	29		0.00	
 transcendentals	real_exp_neg	ok		exp (-x) = real_inverse (exp x)	112		0.02	
@@ -2381,6 +2381,10 @@ transcendentals	real_add_cos	ok		cos x + cos y = 2 * cos ((x + y) / 2) * cos ((x
 transcendentals	real_sub_cos	ok		cos x - cos y = 2 * sin ((x + y) / 2) * sin ((y - x) / 2)	110	real_norm	0.03	
 transcendentals	cos_double_sin	ok		cos (2 * x) = 1 - 2 * sin x ^ (2::nat)	106	real_norm	0.02	
 transcendentals	sin_lower_degree	ok		sin x ^ (2::nat) = 1 / 2 - 1 / 2 * cos (2 * x)	34	real_norm	0.01	
+transcendentals	sin_at_zero	ok		sin 0 = 0	350		0.12	
+transcendentals	cos_at_zero_one	ok		cos 0 = 1	1924		2.11	
+transcendentals	sin_cont_on	ok		real_continuous_on sin s	15		0.01	
+transcendentals	cos_cont_on	ok		real_continuous_on cos s	15		0.01	
 transcendentals	exp_log	gaps		0 < x ⟶ exp (log x) = x	12		0.00	
 transcendentals	exp_log_inv	noproof		0 < x ⟶ exp (-(of_nat c) * log x) = 1 / x ^ (of_nat::nat ⇒ nat) c	0		0.00	
 transcendentals	exp_log_inv2	noproof		0 < x ⟶ exp (-1 * log x) = 1 / x	0		0.00	
@@ -2407,8 +2411,8 @@ transcendentals	log_pos	ok		1 ≤ x ⟶ 0 ≤ log x	17	z3	0.01
 transcendentals	log_pos_lt	ok		1 < x ⟶ 0 < log x	17	z3	0.01	
 transcendentals	log_ge_zero	gaps		log x ≥ 0 ⟷ x ≥ 1	48	z3	0.01	
 transcendentals	log_gt_zero	noproof		log x > 0 ⟷ x > 1	0		0.00	
-transcendentals	log_le_zero	noproof		0 < x ⟶ log x ≤ 0 ⟷ x ≤ 1	0		0.00	
-transcendentals	log_lt_zero	noproof		0 < x ⟶ log x < 0 ⟷ x < 1	0		0.00	
+transcendentals	log_le_zero	ok		0 < x ⟶ log x ≤ 0 ⟷ x ≤ 1	511		0.15	
+transcendentals	log_lt_zero	ok		0 < x ⟶ log x < 0 ⟷ x < 1	501		0.16	
 transcendentals	log_product	ok		finite s ⟶ (∀x. x ∈ s ⟶ 0 < f x) ⟶ log (product s f) = sum s (λx. log (f x))	234	z3	0.10	
 transcendentals	sin_nearzero	noproof		∃x. 0 < x ∧ (∀y. 0 < y ⟶ y ≤ x ⟶ 0 < sin y)	0		0.00	
 transcendentals	sin_nontrivial	ok		∃x. 0 < x ∧ ¬(sin x = 0)	57	z3	0.17	
@@ -2416,13 +2420,13 @@ transcendentals	cos_nontrivial	ok		∃x. 0 < x ∧ ¬(cos x = 1)	127	z3	0.04
 transcendentals	cos_double_bound	ok		0 ≤ cos x ⟶ 2 * (1 - cos x) ≤ 1 - cos (2 * x)	51	z3	0.03	
 transcendentals	cos_goesnegative_lemma	ok		cos x < 1 ⟶ (∃n::nat. cos (2 ^ n * x) < 0)	239	z3	0.10	
 transcendentals	 cos_goesnegative	ok		∃x. 0 < x ∧ cos x < 0	102		0.03	
-transcendentals	cos_haszero	noproof		∃x. 0 < x ∧ cos x = 0	0		0.00	
+transcendentals	cos_haszero	ok		∃x. 0 < x ∧ cos x = 0	859		0.21	
 transcendentals	sin_haszero	ok		∃x. 0 < x ∧ sin x = 0	77	z3	0.03	
-transcendentals	sin_haszero_minimal	noproof		∃p. 0 < p ∧ sin p = 0 ∧ (∀x. 0 < x ⟶ x < p ⟶ ¬(sin x = 0))	0		0.00	
+transcendentals	sin_haszero_minimal	ok		∃p. 0 < p ∧ sin p = 0 ∧ (∀x. 0 < x ⟶ x < p ⟶ ¬(sin x = 0))	2049		0.59	
 transcendentals	pi_works	ok		0 < pi ∧ sin pi = 0 ∧ (∀x. 0 < x ⟶ x < pi ⟶ ¬(sin x = 0))	196		0.09	
 transcendentals	pi_pos	ok		0 < pi	7		0.00	
 transcendentals	real_sin_pi	ok		sin pi = 0	10		0.00	
-transcendentals	sin_pos_pi	noproof		0 < x ⟶ x < pi ⟶ 0 < sin x	0		0.00	
+transcendentals	sin_pos_pi	ok		0 < x ⟶ x < pi ⟶ 0 < sin x	1882		0.69	
 transcendentals	real_cos_pi2	ok		cos (pi / 2) = 0	171	real_norm,z3	0.09	
 transcendentals	real_cos_pi	ok		cos pi = -1	50	real_norm	0.01	
 transcendentals	real_sin_pi2	ok		sin (pi / 2) = 1	150	z3	0.09	
@@ -2442,7 +2446,7 @@ transcendentals	real_sin_pi4	ok		sin (1 / 4 * pi) = sqrt 2 / 2	308	real_norm,z3	
 transcendentals	real_cos_pi4	ok		cos (1 / 4 * pi) = sqrt 2 / 2	233	real_norm,z3	0.06	
 transcendentals	sin_cos_combine	ok		sin x + cos x = sqrt 2 * sin (x + pi / 4)	332	real_norm,z3	0.07	
 transcendentals	sin_cos_combine2	ok		sin x - cos x = -(sqrt 2) * cos (x + pi / 4)	411	real_norm,z3	0.09	
-transcendentals	cos_pos_pi2	noproof		0 < x ⟶ x < pi / 2 ⟶ 0 < cos x	0		0.00	
+transcendentals	cos_pos_pi2	ok		0 < x ⟶ x < pi / 2 ⟶ 0 < cos x	1388		0.31	
 transcendentals	sin_pos_pi2	ok		0 < x ⟶ x < pi / 2 ⟶ 0 < sin x	49	z3	0.02	
 transcendentals	cos_pos_pi	ok		-(pi / 2) < x ⟶ x < pi / 2 ⟶ 0 < cos x	70	z3	0.02	
 transcendentals	cos_pos_pi_le	ok		-(pi / 2) ≤ x ⟶ x ≤ pi / 2 ⟶ 0 ≤ cos x	80		0.03	
@@ -2463,7 +2467,7 @@ transcendentals	real_sin_pi6	ok		sin (1 / 6 * pi) = 1 / 2	217	z3	0.08
 transcendentals	sin_pos_pi_rev	ok		0 ≤ x ⟶ x ≤ 2 * pi ⟶ 0 < sin x ⟶ 0 < x ∧ x < pi	368	z3	0.23	
 transcendentals	real_sin_pi3	ok		sin (1 / 3 * pi) = sqrt 3 / 2	103	real_norm	0.02	
 transcendentals	real_cos_pi3	ok		cos (1 / 3 * pi) = 1 / 2	143	real_norm	0.03	
-transcendentals	sin_total_pos	noproof		0 ≤ y ⟶ y ≤ 1 ⟶ (∃x. 0 ≤ x ∧ x ≤ pi / 2 ∧ sin x = y)	0		0.00	
+transcendentals	sin_total_pos	ok		0 ≤ y ⟶ y ≤ 1 ⟶ (∃x. 0 ≤ x ∧ x ≤ pi / 2 ∧ sin x = y)	760		0.54	
 transcendentals	sincos_total_pi2	ok		0 ≤ x ⟶ 0 ≤ y ⟶ x ^ (2::nat) + y ^ (2::nat) = 1 ⟶ (∃t. 0 ≤ t ∧ t ≤ pi / 2 ∧ x = cos t ∧ y = sin t)	334	z3	0.17	
 transcendentals	sincos_total_pi	ok		0 ≤ y ⟶ x ^ (2::nat) + y ^ (2::nat) = 1 ⟶ (∃t. 0 ≤ t ∧ t ≤ pi ∧ x = cos t ∧ y = sin t)	541	z3	0.19	
 transcendentals	sincos_total_2pi	ok		x ^ (2::nat) + y ^ (2::nat) = 1 ⟶ (∃t. 0 ≤ t ∧ t < 2 * pi ∧ x = cos t ∧ y = sin t)	873	z3	0.52	
@@ -2545,7 +2549,7 @@ transcendentals	tan_sec	noproof		¬(cos x = 0) ⟶ 1 + tan x ^ (2::nat) = sec x 
 transcendentals	tan_sec_alt	noproof		¬(cos x = 0) ⟶ tan x ^ (2::nat) = sec x ^ (2::nat) - 1	0		0.00	
 transcendentals	cot_csc_alt	noproof		¬(sin x = 0) ⟶ cot x ^ (2::nat) = csc x ^ (2::nat) - 1	0		0.00	
 transcendentals	cos_atn	noproof		cos (atn x) = 1 / sqrt (1 + x ^ (2::nat))	0		0.00	
-transcendentals	sin_atn	noproof		sin (atn x) = x / sqrt (1 + x ^ (2::nat))	0		0.00	
+transcendentals	sin_atn	ok		sin (atn x) = x / sqrt (1 + x ^ (2::nat))	19		0.01	
 transcendentals	atn_abs	noproof		atn (abs x) = abs (atn x)	0		0.00	
 transcendentals	atn_add	noproof		abs (atn x + atn y) < pi / 2 ⟶ atn x + atn y = atn ((x + y) / (1 - x * y))	0		0.00	
 transcendentals	atn_inv	noproof		0 < x ⟶ atn (real_inverse x) = pi / 2 - atn x	0		0.00	
@@ -2570,18 +2574,18 @@ transcendentals	asn_mono_lt_eq	noproof		abs x ≤ 1 ⟶ abs y ≤ 1 ⟶ asn x < 
 transcendentals	asn_mono_le_eq	noproof		abs x ≤ 1 ⟶ abs y ≤ 1 ⟶ asn x ≤ asn y ⟷ x ≤ y	0		0.00	
 transcendentals	asn_mono_lt	noproof		-1 ≤ x ⟶ x < y ⟶ y ≤ 1 ⟶ asn x < asn y	0		0.00	
 transcendentals	asn_mono_le	noproof		-1 ≤ x ⟶ x ≤ y ⟶ y ≤ 1 ⟶ asn x ≤ asn y	0		0.00	
-transcendentals	cos_asn	noproof		-1 ≤ x ⟶ x ≤ 1 ⟶ cos (asn x) = sqrt (1 - x ^ (2::nat))	0		0.00	
-transcendentals	cos_acs	noproof		-1 ≤ y ⟶ y ≤ 1 ⟶ cos (acs y) = y	0		0.00	
+transcendentals	cos_asn	ok		-1 ≤ x ⟶ x ≤ 1 ⟶ cos (asn x) = sqrt (1 - x ^ (2::nat))	544		0.47	
+transcendentals	cos_acs	ok		-1 ≤ y ⟶ y ≤ 1 ⟶ cos (acs y) = y	1606		0.75	
 transcendentals	acs_cos	noproof		0 ≤ x ⟶ x ≤ pi ⟶ acs (cos x) = x	0		0.00	
 transcendentals	acs_bounds_lt	noproof		-1 < y ⟶ y < 1 ⟶ 0 < acs y ∧ acs y < pi	0		0.00	
 transcendentals	acs_0	noproof		acs 0 = pi / 2	0		0.00	
 transcendentals	acs_1	noproof		acs 1 = 0	0		0.00	
 transcendentals	acs_neg_1	noproof		acs (-1) = pi	0		0.00	
-transcendentals	acs_bounds	noproof		-1 ≤ y ⟶ y ≤ 1 ⟶ 0 ≤ acs y ∧ acs y ≤ pi	0		0.00	
+transcendentals	acs_bounds	ok		-1 ≤ y ⟶ y ≤ 1 ⟶ 0 ≤ acs y ∧ acs y ≤ pi	1643		0.95	
 transcendentals	acs_neg	noproof		-1 ≤ x ⟶ x ≤ 1 ⟶ acs (-x) = pi - acs x	0		0.00	
 transcendentals	sin_acs_nz	noproof		-1 < x ⟶ x < 1 ⟶ ¬(sin (acs x) = 0)	0		0.00	
-transcendentals	acs_mono_lt_eq	noproof		abs x ≤ 1 ⟶ abs y ≤ 1 ⟶ acs x < acs y ⟷ y < x	0		0.00	
-transcendentals	acs_mono_le_eq	noproof		abs x ≤ 1 ⟶ abs y ≤ 1 ⟶ acs x ≤ acs y ⟷ y ≤ x	0		0.00	
+transcendentals	acs_mono_lt_eq	ok		abs x ≤ 1 ⟶ abs y ≤ 1 ⟶ acs x < acs y ⟷ y < x	2610		0.74	
+transcendentals	acs_mono_le_eq	ok		abs x ≤ 1 ⟶ abs y ≤ 1 ⟶ acs x ≤ acs y ⟷ y ≤ x	2610		0.94	
 transcendentals	acs_mono_lt	ok		abs x ≤ 1 ⟶ x < y ⟶ abs y ≤ 1 ⟶ acs y < acs x	12		0.00	
 transcendentals	acs_mono_le	ok		abs x ≤ 1 ⟶ x ≤ y ⟶ abs y ≤ 1 ⟶ acs y ≤ acs x	12		0.00	
 transcendentals	sin_acs	ok		-1 ≤ x ⟶ x ≤ 1 ⟶ sin (acs x) = sqrt (1 - x ^ (2::nat))	89	z3	0.18	
@@ -2684,7 +2688,7 @@ transcendentals	real_derivative_exp_compose	noproof		real_differentiable f (atre
 transcendentals	real_differentiable_at_exp	ok		real_differentiable exp (atreal x)	22		0.01	
 transcendentals	real_differentiable_at_exp_compose	noproof		real_differentiable f (atreal x) ⟶ real_differentiable (λx1. exp (f x1)) (atreal x)	0		0.00	
 transcendentals	real_differentiable_within_exp	ok		real_differentiable exp (within (atreal x) s)	8		0.00	
-transcendentals	real_differentiable_on_exp	noproof		real_differentiable_on exp s	0		0.00	
+transcendentals	real_differentiable_on_exp	ok		real_differentiable_on exp s	33		0.01	
 transcendentals	real_differentiable_on_exp_compose	ok		real_differentiable_on f s ⟶ real_differentiable_on (λx. exp (f x)) s	8		0.00	
 transcendentals	real_continuous_at_exp	ok		real_continuous exp (atreal x)	8		0.00	
 transcendentals	real_continuous_within_exp	ok		real_continuous exp (within (atreal x) s)	8		0.00	
@@ -2692,11 +2696,11 @@ transcendentals	real_continuous_on_exp	ok		real_continuous_on exp s	12		0.00
 transcendentals	real_continuous_on_exp_compose	ok		real_continuous_on f s ⟶ real_continuous_on (λx. exp (f x)) s	8		0.00	
 transcendentals	has_real_derivative_sin_within	noproof		has_real_derivative sin (cos x) (within (atreal x) s)	0		0.00	
 transcendentals	real_derivative_sin	noproof		real_derivative sin x = cos x	0		0.00	
-transcendentals	real_derivative_sin_compose	noproof		real_differentiable f (atreal x) ⟶ real_derivative (λx1. sin (f x1)) x = cos (f x) * real_derivative f x	0		0.00	
+transcendentals	real_derivative_sin_compose	ok		real_differentiable f (atreal x) ⟶ real_derivative (λx1. sin (f x1)) x = cos (f x) * real_derivative f x	67		0.03	
 transcendentals	real_differentiable_at_sin	ok		real_differentiable sin (atreal x)	22		0.01	
 transcendentals	real_differentiable_at_sin_compose	noproof		real_differentiable f (atreal x) ⟶ real_differentiable (λx1. sin (f x1)) (atreal x)	0		0.00	
 transcendentals	real_differentiable_within_sin	ok		real_differentiable sin (within (atreal x) s)	8		0.00	
-transcendentals	real_differentiable_on_sin	noproof		real_differentiable_on sin s	0		0.00	
+transcendentals	real_differentiable_on_sin	ok		real_differentiable_on sin s	33		0.01	
 transcendentals	real_differentiable_on_sin_compose	ok		real_differentiable_on f s ⟶ real_differentiable_on (λx. sin (f x)) s	8		0.00	
 transcendentals	real_continuous_at_sin	ok		real_continuous sin (atreal x)	8		0.00	
 transcendentals	real_continuous_within_sin	ok		real_continuous sin (within (atreal x) s)	8		0.00	
@@ -2704,17 +2708,17 @@ transcendentals	real_continuous_on_sin	ok		real_continuous_on sin s	12		0.00
 transcendentals	real_continuous_on_sin_compose	ok		real_continuous_on f s ⟶ real_continuous_on (λx. sin (f x)) s	8		0.00	
 transcendentals	has_real_derivative_cos_within	ok		has_real_derivative cos (-(sin x)) (within (atreal x) s)	8		0.00	
 transcendentals	real_derivative_cos	ok		real_derivative cos x = -(sin x)	60		0.01	
-transcendentals	real_derivative_cos_compose	noproof		real_differentiable f (atreal x) ⟶ real_derivative (λx1. cos (f x1)) x = -(sin (f x)) * real_derivative f x	0		0.00	
+transcendentals	real_derivative_cos_compose	ok		real_differentiable f (atreal x) ⟶ real_derivative (λx1. cos (f x1)) x = -(sin (f x)) * real_derivative f x	69		0.03	
 transcendentals	real_differentiable_at_cos	ok		real_differentiable cos (atreal x)	22		0.00	
 transcendentals	real_differentiable_at_cos_compose	noproof		real_differentiable f (atreal x) ⟶ real_differentiable (λx1. cos (f x1)) (atreal x)	0		0.00	
 transcendentals	real_differentiable_within_cos	ok		real_differentiable cos (within (atreal x) s)	8		0.00	
-transcendentals	real_differentiable_on_cos	noproof		real_differentiable_on cos s	0		0.00	
+transcendentals	real_differentiable_on_cos	ok		real_differentiable_on cos s	33		0.02	
 transcendentals	real_differentiable_on_cos_compose	ok		real_differentiable_on f s ⟶ real_differentiable_on (λx. cos (f x)) s	8		0.00	
 transcendentals	real_continuous_at_cos	ok		real_continuous cos (atreal x)	8		0.00	
 transcendentals	real_continuous_within_cos	ok		real_continuous cos (within (atreal x) s)	8		0.00	
 transcendentals	real_continuous_on_cos	ok		real_continuous_on cos s	12		0.00	
 transcendentals	real_continuous_on_cos_compose	ok		real_continuous_on f s ⟶ real_continuous_on (λx. cos (f x)) s	8		0.00	
-transcendentals	has_real_derivative_tan	noproof		¬(cos x = 0) ⟶ has_real_derivative tan (sec x ^ (2::nat)) (atreal x)	0		0.00	
+transcendentals	has_real_derivative_tan	ok		¬(cos x = 0) ⟶ has_real_derivative tan (sec x ^ (2::nat)) (atreal x)	4302		3.02	
 transcendentals	real_differentiable_at_tan	gaps		¬(cos x = 0) ⟶ real_differentiable tan (atreal x)	19		0.01	
 transcendentals	real_differentiable_at_tan_compose	noproof		¬(cos (f x) = 0) ⟶ real_differentiable (λx1. tan (f x1)) (atreal x)	0		0.00	
 transcendentals	real_differentiable_within_tan	ok		¬(cos x = 0) ⟶ real_differentiable tan (within (atreal x) s)	8		0.00	
@@ -2780,7 +2784,7 @@ transcendentals	real_continuous_within_asn_strong	noproof		real_continuous asn (
 transcendentals	real_continuous_on_asn	ok		(∀x. x ∈ s ⟶ abs x ≤ 1) ⟶ real_continuous_on asn s	16	z3	0.05	
 transcendentals	real_continuous_within_acs_strong	noproof		real_continuous acs (within (atreal x) ({t. abs t ≤ 1}))	0		0.00	
 transcendentals	real_continuous_on_acs	ok		(∀x. x ∈ s ⟶ abs x ≤ 1) ⟶ real_continuous_on acs s	39		0.01	
-transcendentals	reallim_log_over_n	noproof		tendsto_real (λn. log (of_nat n) / of_nat n) 0 sequentially	0		0.00	
+transcendentals	reallim_log_over_n	ok		tendsto_real (λn. log (of_nat n) / of_nat n) 0 sequentially	6828		3.98	
 transcendentals	reallim_1_over_log	noproof		tendsto_real (λn. real_inverse (log (of_nat n))) 0 sequentially	0		0.00	
 transcendentals	reallim_x_times_log	noproof		tendsto_real (λx. x * log x) 0 (within (atreal 0) ({x. 0 ≤ x}))	0		0.00	
 transcendentals	reallim_root_refl	ok		tendsto_real (λn. root n (of_nat n)) 1 sequentially	262	z3	0.07	
