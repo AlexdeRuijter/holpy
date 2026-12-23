@@ -126,6 +126,40 @@ class LeanTest(unittest.TestCase):
                 finally:
                     basic.theory_cache["master"] = cache
 
+    def test_equal_text_about_other_constants_is_not_the_import(self):
+        """Another theory defines ``seq_lim`` differently and states ``fekete`` word for word."""
+        cache = basic.theory_cache["master"]
+        with theory.fresh_theory():
+            basic.load_theory("realset")
+            content = []
+            for data in (
+                    {"ty": "def", "name": "seq_lim", "type": "(nat => real) => real => bool",
+                     "prop": "seq_lim u l <--> false"},
+                    {"ty": "def", "name": "subadditive", "type": "(nat => real) => bool",
+                     "prop": "subadditive u <--> true"},
+                    {"ty": "thm", "name": "fekete", "vars": {"u": "nat => real"},
+                     "prop": "subadditive u --> (?b. !n. b <= u n / of_nat n) --> "
+                             "(?l. seq_lim (%n. u n / of_nat n) l)"},
+                    {"ty": "thm", "name": "expect", "vars": {}, "prop": "nonsense"}):
+                item = server_items.parse_item(data)
+                content.append(item)
+                if item.error is None:
+                    theory.thy.unchecked_extend(item.get_extension())
+            fake = theory.thy
+            other = {"content": content, "imports": ["realset"], "timestamp": 0}
+            for order in ({"other": other, **cache}, {**cache, "other": other}):
+                basic.theory_cache["master"] = order
+                try:
+                    theory.thy = fake
+                    found, = inherited_of(["fekete"])
+                    self.assertEqual(("other", ""), (found.theory, found.source))
+                    basic.load_theory("probability")
+                    found, = inherited_of(["fekete"])
+                    self.assertEqual(("probability", "lean"), (found.theory, found.source))
+                    self.assertEqual((), inherited_of(["expect"]))
+                finally:
+                    basic.theory_cache["master"] = cache
+
     def test_a_changed_library_file_is_checked_again(self):
         with tempfile.TemporaryDirectory() as d:
             data = json.loads(Path(basic.user_file("probability")).read_text("utf-8"))
