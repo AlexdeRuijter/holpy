@@ -85,6 +85,10 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Changed
 
+- **A constant or type can be declared only once** (kernel). An overloaded constant such as `+`
+  has one instance per type; a theory could declare or define an instance a second time, for
+  example real `+` by `x + y = 0`, which contradicts its axioms. A second declaration of a type
+  was accepted too. Both are now refused. No theory in the library did this.
 - **Library proof sources for more theories** (scripts). `scripts/prove_library_gaps.py` lists
   one pyproof module per theory, 26 theories now. A module can declare the helper theorems it
   adds in its own `NEW` list, and the script writes their statements into the theory file
