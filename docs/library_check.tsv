@@ -447,7 +447,7 @@ set	card_union_eq	ok		finite u ⟶ s ∩ t = ∅ ⟶ s ∪ t = u ⟶ card s + ca
 set	card_diff	ok		finite s ⟶ t ⊆ s ⟶ card (diff s t) = card s - card t	41	z3	0.08	
 set	card_eq_0	ok		finite s ⟶ card s = 0 ⟷ s = ∅	126	z3	0.06	
 set	card_sing	ok		card ({a}) = 1	57		0.01	
-set	finite_induct_delete	ok		finite s ⟶ P ∅ ⟶ (∀s1. finite s1 ⟶ ¬(s1 = ∅) ⟶ (∃x. x ∈ s1 ∧ (P (delete s1 x) ⟶ P s1))) ⟶ P s	190		0.39	
+set	finite_induct_delete	ok		finite s ⟶ P ∅ ⟶ (∀s1. finite s1 ⟶ ¬(s1 = ∅) ⟶ (∃x. x ∈ s1 ∧ (P (delete s1 x) ⟶ P s1))) ⟶ P s	190		0.21	
 set	card_subset_eq	ok		finite t ⟶ s ⊆ t ⟶ card s = card t ⟶ s = t	100	z3	0.13	
 set	card_subset	ok		s ⊆ t ⟶ finite t ⟶ card s ≤ card t	44	z3	0.09	
 set	image_empty	ok		image f ∅ = ∅	100		0.02	

@@ -80,7 +80,12 @@ def finite_induct_delete(s: Set[a], P: Fn[Set[a], bool]):
         xs: x in s = auto
         back: implies(P(delete(s, x)), P(s)) = auto
         fd: finite(delete(s, x)) = L.finite_delete_imp
-        out: ~(x in delete(s, x)) = by(auto, L.member_delete)
+        if x in delete(s, x):
+            both: ~(x == x) & (x in s) = L.member_delete
+            no: ~(x == x) = L.conjD1
+            same: x == x = auto
+            bad: False = by(L.negE, no, same)
+        out: ~(x in delete(s, x)) = auto
         whole: insert(x, delete(s, x)) == s = by(L.insert_delete, xs)
         size: card(s) == card(insert(x, delete(s, x))) == IF(x in delete(s, x), card(delete(s, x)), Suc(card(delete(s, x)))) == Suc(card(delete(s, x))) = by(whole, L.card_insert, L.if_not_P)
         le: card(delete(s, x)) <= card(delete(s, x)) = L.less_eq_refl
