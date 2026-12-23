@@ -2405,13 +2405,13 @@ transcendentals	cos_nontrivial	ok		∃x. 0 < x ∧ ¬(cos x = 1)	127	z3	0.04
 transcendentals	cos_double_bound	ok		0 ≤ cos x ⟶ 2 * (1 - cos x) ≤ 1 - cos (2 * x)	51	z3	0.03	
 transcendentals	cos_goesnegative_lemma	ok		cos x < 1 ⟶ (∃n::nat. cos (2 ^ n * x) < 0)	239	z3	0.10	
 transcendentals	 cos_goesnegative	ok		∃x. 0 < x ∧ cos x < 0	102		0.03	
-transcendentals	cos_haszero	noproof		∃x. 0 < x ∧ cos x = 0	0		0.00	
+transcendentals	cos_haszero	ok		∃x. 0 < x ∧ cos x = 0	859		0.26	
 transcendentals	sin_haszero	ok		∃x. 0 < x ∧ sin x = 0	77	z3	0.03	
-transcendentals	sin_haszero_minimal	noproof		∃p. 0 < p ∧ sin p = 0 ∧ (∀x. 0 < x ⟶ x < p ⟶ ¬(sin x = 0))	0		0.00	
+transcendentals	sin_haszero_minimal	ok		∃p. 0 < p ∧ sin p = 0 ∧ (∀x. 0 < x ⟶ x < p ⟶ ¬(sin x = 0))	2049		0.72	
 transcendentals	pi_works	ok		0 < pi ∧ sin pi = 0 ∧ (∀x. 0 < x ⟶ x < pi ⟶ ¬(sin x = 0))	196		0.09	
 transcendentals	pi_pos	ok		0 < pi	7		0.00	
 transcendentals	real_sin_pi	ok		sin pi = 0	10		0.00	
-transcendentals	sin_pos_pi	noproof		0 < x ⟶ x < pi ⟶ 0 < sin x	0		0.00	
+transcendentals	sin_pos_pi	ok		0 < x ⟶ x < pi ⟶ 0 < sin x	1882		0.62	
 transcendentals	real_cos_pi2	ok		cos (pi / 2) = 0	171	real_norm,z3	0.09	
 transcendentals	real_cos_pi	ok		cos pi = -1	50	real_norm	0.01	
 transcendentals	real_sin_pi2	ok		sin (pi / 2) = 1	150	z3	0.09	
@@ -2431,7 +2431,7 @@ transcendentals	real_sin_pi4	ok		sin (1 / 4 * pi) = sqrt 2 / 2	308	real_norm,z3	
 transcendentals	real_cos_pi4	ok		cos (1 / 4 * pi) = sqrt 2 / 2	233	real_norm,z3	0.06	
 transcendentals	sin_cos_combine	ok		sin x + cos x = sqrt 2 * sin (x + pi / 4)	332	real_norm,z3	0.07	
 transcendentals	sin_cos_combine2	ok		sin x - cos x = -(sqrt 2) * cos (x + pi / 4)	411	real_norm,z3	0.09	
-transcendentals	cos_pos_pi2	noproof		0 < x ⟶ x < pi / 2 ⟶ 0 < cos x	0		0.00	
+transcendentals	cos_pos_pi2	ok		0 < x ⟶ x < pi / 2 ⟶ 0 < cos x	1388		0.37	
 transcendentals	sin_pos_pi2	ok		0 < x ⟶ x < pi / 2 ⟶ 0 < sin x	49	z3	0.02	
 transcendentals	cos_pos_pi	ok		-(pi / 2) < x ⟶ x < pi / 2 ⟶ 0 < cos x	70	z3	0.02	
 transcendentals	cos_pos_pi_le	ok		-(pi / 2) ≤ x ⟶ x ≤ pi / 2 ⟶ 0 ≤ cos x	80		0.03	
@@ -2452,7 +2452,7 @@ transcendentals	real_sin_pi6	ok		sin (1 / 6 * pi) = 1 / 2	217	z3	0.08
 transcendentals	sin_pos_pi_rev	ok		0 ≤ x ⟶ x ≤ 2 * pi ⟶ 0 < sin x ⟶ 0 < x ∧ x < pi	368	z3	0.23	
 transcendentals	real_sin_pi3	ok		sin (1 / 3 * pi) = sqrt 3 / 2	103	real_norm	0.02	
 transcendentals	real_cos_pi3	ok		cos (1 / 3 * pi) = 1 / 2	143	real_norm	0.03	
-transcendentals	sin_total_pos	noproof		0 ≤ y ⟶ y ≤ 1 ⟶ (∃x. 0 ≤ x ∧ x ≤ pi / 2 ∧ sin x = y)	0		0.00	
+transcendentals	sin_total_pos	ok		0 ≤ y ⟶ y ≤ 1 ⟶ (∃x. 0 ≤ x ∧ x ≤ pi / 2 ∧ sin x = y)	760		0.20	
 transcendentals	sincos_total_pi2	ok		0 ≤ x ⟶ 0 ≤ y ⟶ x ^ (2::nat) + y ^ (2::nat) = 1 ⟶ (∃t. 0 ≤ t ∧ t ≤ pi / 2 ∧ x = cos t ∧ y = sin t)	334	z3	0.17	
 transcendentals	sincos_total_pi	ok		0 ≤ y ⟶ x ^ (2::nat) + y ^ (2::nat) = 1 ⟶ (∃t. 0 ≤ t ∧ t ≤ pi ∧ x = cos t ∧ y = sin t)	541	z3	0.19	
 transcendentals	sincos_total_2pi	ok		x ^ (2::nat) + y ^ (2::nat) = 1 ⟶ (∃t. 0 ≤ t ∧ t < 2 * pi ∧ x = cos t ∧ y = sin t)	873	z3	0.52	
@@ -2824,6 +2824,10 @@ transcendentals	real_log_convex_const	noproof		0 ≤ a ⟶ real_log_convex_on (�
 transcendentals	real_log_convex_product	noproof		finite k ⟶ (∀i. i ∈ k ⟶ real_log_convex_on (λx. f x i) s) ⟶ real_log_convex_on (λx. product k (f x)) s	0		0.00	
 transcendentals	real_log_convex_rpow_right	noproof		0 < a ⟶ real_log_convex_on (λx. a ^ x) s	0		0.00	
 transcendentals	real_log_convex_lim	noproof		¬(trivial_limit net) ⟶ (∀x. ∀y. ∀u. ∀v. x ∈ s ⟶ y ∈ s ⟶ 0 ≤ u ⟶ 0 ≤ v ⟶ u + v = 1 ⟶ tendsto_real (λi. f i (u * x + v * y)) (g (u * x + v * y)) net) ∧ eventually (λi. real_log_convex_on (f i) s) net ⟶ real_log_convex_on g s	0		0.00	
+transcendentals	sin_at_zero	ok		sin 0 = 0	350		0.06	
+transcendentals	cos_at_zero_one	ok		cos 0 = 1	1924		1.28	
+transcendentals	sin_cont_on	ok		real_continuous_on sin s	15		0.01	
+transcendentals	cos_cont_on	ok		real_continuous_on cos s	15		0.01	
 realintegral	real_integrable_integral	gaps		real_integrable_on f i ⟶ has_real_integral f (real_integral i f) i	15		0.00	
 realintegral	has_real_integral_integrable	ok		has_real_integral f i s ⟶ real_integrable_on f s	19		0.00	
 realintegral	has_real_integral_integral	ok		real_integrable_on f s ⟷ has_real_integral f (real_integral s f) s	17		0.01	
