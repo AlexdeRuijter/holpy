@@ -62790,7 +62790,177 @@
         },
         {
             "name": "real_gt_neg_lt",
-            "prop": "x > y ⟷ ¬(x < y)",
+            "num_gaps": 0,
+            "proof": [
+                {
+                    "args": "(equals::bool ⇒ bool ⇒ bool)",
+                    "id": "0",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ (equals::bool ⇒ bool ⇒ bool) = equals"
+                },
+                {
+                    "args": "greater_def",
+                    "id": "1",
+                    "prevs": [],
+                    "rule": "theorem",
+                    "th": ""
+                },
+                {
+                    "args": "{'a: real, m: x, n: y}",
+                    "id": "2",
+                    "prevs": [
+                        "1"
+                    ],
+                    "rule": "substitution",
+                    "th": "⊢ x > y ⟷ y < x"
+                },
+                {
+                    "args": "",
+                    "id": "3",
+                    "prevs": [
+                        "0",
+                        "2"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ (equals (x > y)) = (equals (y < x))"
+                },
+                {
+                    "args": "neg",
+                    "id": "4",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ neg = neg"
+                },
+                {
+                    "args": "(less_eq::real ⇒ real ⇒ bool)",
+                    "id": "5",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ (less_eq::real ⇒ real ⇒ bool) = less_eq"
+                },
+                {
+                    "args": "x",
+                    "id": "6",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ x = x"
+                },
+                {
+                    "args": "",
+                    "id": "7",
+                    "prevs": [
+                        "5",
+                        "6"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ less_eq x = (less_eq x)"
+                },
+                {
+                    "args": "y",
+                    "id": "8",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ y = y"
+                },
+                {
+                    "args": "",
+                    "id": "9",
+                    "prevs": [
+                        "7",
+                        "8"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ x ≤ y ⟷ x ≤ y"
+                },
+                {
+                    "args": "",
+                    "id": "10",
+                    "prevs": [
+                        "4",
+                        "9"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ ¬(x ≤ y) ⟷ ¬(x ≤ y)"
+                },
+                {
+                    "args": "",
+                    "id": "11",
+                    "prevs": [
+                        "3",
+                        "10"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ (x > y ⟷ ¬(x ≤ y)) ⟷ y < x ⟷ ¬(x ≤ y)"
+                },
+                {
+                    "args": "",
+                    "id": "12",
+                    "prevs": [
+                        "11"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ (y < x ⟷ ¬(x ≤ y)) ⟷ x > y ⟷ ¬(x ≤ y)"
+                },
+                {
+                    "args": "greater_def, {'a: real, m: (?x::real), n: (?y::real)}",
+                    "id": "13",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ (?x::real) > ?y ⟷ ?y < ?x"
+                },
+                {
+                    "args": "real_not_leq",
+                    "id": "14",
+                    "prevs": [],
+                    "rule": "theorem",
+                    "th": ""
+                },
+                {
+                    "args": "",
+                    "id": "15",
+                    "prevs": [
+                        "13",
+                        "14"
+                    ],
+                    "rule": "rewrite_fact_with_prev",
+                    "th": "⊢ ¬((?x::real) ≤ ?y) ⟷ ?y < ?x"
+                },
+                {
+                    "args": "{x: x, y: y}",
+                    "id": "16",
+                    "prevs": [
+                        "15"
+                    ],
+                    "rule": "substitution",
+                    "th": "⊢ ¬(x ≤ y) ⟷ y < x"
+                },
+                {
+                    "args": "",
+                    "id": "17",
+                    "prevs": [
+                        "16"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ y < x ⟷ ¬(x ≤ y)"
+                },
+                {
+                    "args": "",
+                    "id": "18",
+                    "prevs": [
+                        "12",
+                        "17"
+                    ],
+                    "rule": "equal_elim",
+                    "th": "⊢ x > y ⟷ ¬(x ≤ y)"
+                }
+            ],
+            "prop": "x > y ⟷ ¬(x ≤ y)",
+            "source": {
+                "function": "real_gt_neg_lt",
+                "line": 750,
+                "module": "scripts.library_pyproofs.real"
+            },
             "ty": "thm",
             "vars": {
                 "x": "real",

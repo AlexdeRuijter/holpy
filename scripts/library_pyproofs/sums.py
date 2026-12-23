@@ -99,5 +99,12 @@ def sum_multicount_gen(s: "'a set", t: "'b set", R: "'a => 'b => bool", k: "'b =
 def sum_pos_lt_all(s: "'a set", f: "'a => real"):
     given(hs=finite(s), ne=~(s == set()), h=all(0 < f(x) for x in s))
     show(0 < sum(s, f))
-    # The stored proof cited sum_pos_lt, which is false for the empty set.
+    # Not from sum_pos_lt: as stored before, that was false for the empty set.
     chain: real(0) == sum(s, lambda x: real(0)) < sum(s, f) = by(L.sum_0, L.sum_lt_all)
+
+
+@theorem(theory="sums")
+def sum_pos_lt(s: Set[a], f: Fn[a, real]):
+    given(finite(s), all(0 <= f(x) for x in s), any((x in s) & (0 < f(x)) for x in a))
+    show(0 < sum(s, f))
+    chain: real(0) == sum(s, lambda x: real(0)) < sum(s, f) = by(L.sum_0, L.sum_lt)

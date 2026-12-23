@@ -744,3 +744,9 @@ def min_pos(x: real, y: real):
 def real_zero_minus(x: real):
     show(0 - x == -x)
     return auto
+
+
+@theorem(theory="real")
+def real_gt_neg_lt(x: real, y: real):
+    show((x > y) == (~(x <= y)))
+    return L.real_not_leq

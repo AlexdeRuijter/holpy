@@ -6,7 +6,7 @@ from __future__ import annotations
 from typing import TypeVar
 
 from holpy.kernel.type import TConst, TVar
-from holpy.pyproof import L, auto, by, choose, given, induct, show, theorem
+from holpy.pyproof import Fn, L, auto, by, choose, decreasing, given, induct, show, theorem
 from holpy.pyproof.registries import Domain, register_domain
 
 a = TypeVar("a")
@@ -62,3 +62,29 @@ def finite_finite_unions(s: Set[Set[a]]):
                     goal: finite(Union(insert(x, r))) = L.finite_subset
     back: implies(all(finite(t) for t in s), finite(Union(s))) = induct(L.finite_induct, s)
     return auto
+
+
+@theorem(theory="set")
+def finite_induct_delete(s: Set[a], P: Fn[Set[a], bool]):
+    given(hs=finite(s), empty=P(Set[a]()),
+          step=all(implies(finite(t), implies(~(t == Set[a]()), any((x in t) & implies(P(delete(t, x)), P(t)) for x in a))) for t in sets))
+    show(P(s))
+    decreasing(card(s))
+    if s == Set[a]():
+        e: s == Set[a]()
+        goal: P(s) = by(e, empty)
+    else:
+        ne: ~(s == Set[a]())
+        pick: any((x in s) & implies(P(delete(s, x)), P(s)) for x in a) = by(step, hs, ne)
+        x = choose(pick)
+        xs: x in s = auto
+        back: implies(P(delete(s, x)), P(s)) = auto
+        fd: finite(delete(s, x)) = L.finite_delete_imp
+        out: ~(x in delete(s, x)) = by(auto, L.member_delete)
+        whole: insert(x, delete(s, x)) == s = by(L.insert_delete, xs)
+        size: card(s) == card(insert(x, delete(s, x))) == IF(x in delete(s, x), card(delete(s, x)), Suc(card(delete(s, x)))) == Suc(card(delete(s, x))) = by(whole, L.card_insert, L.if_not_P)
+        le: card(delete(s, x)) <= card(delete(s, x)) = L.less_eq_refl
+        lt: card(delete(s, x)) < Suc(card(delete(s, x))) = by(L.less_Suc_lesseq, le)
+        smaller: card(delete(s, x)) < card(s) = by(size, lt)
+        ih: P(delete(s, x)) = finite_induct_delete(delete(s, x), P)
+        goal: P(s) = by(back, ih)

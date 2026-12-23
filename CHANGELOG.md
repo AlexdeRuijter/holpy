@@ -104,6 +104,21 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   stored by an older pyproof compiler, so `scripts/prove_library_gaps.py` rewrote them on every
   run. A second run now changes nothing.
 
+### Fixed
+
+- **Six statements that were false or could not be proved are corrected** (library), and each
+  corrected version is proved. The first five allowed a proof of `false`.
+  - `sum_pos_lt` (`sums`): the strict element must be in the set, `∃x. x ∈ s ∧ 0 < f x`; it
+    was `∃x. x ∈ s ⟶ 0 < f x`, which gave `0 < 0` for the empty set.
+  - `finite_induct_delete` (`set`): likewise `∃x. x ∈ s1 ∧ (P (delete s1 x) ⟶ P s1)`.
+  - `real_gt_neg_lt` (`real`): `x > y ⟷ ¬(x ≤ y)`, not `¬(x < y)`.
+  - `acs_asn_sqrt_neg` (`transcendentals`): `acs x = pi - asn (sqrt (1 - x ^ 2))`; the `pi`
+    was missing.
+  - `real_log_convex_on` (`transcendentals`): the right side is `real_convex_on (log ∘ f) s`,
+    not `real_log_convex_on (log ∘ f) s`.
+  - `log_ge_zero` (`transcendentals`): new premise `0 < x`, since `log x` is unspecified for
+    `x ≤ 0`.
+
 ## [0.3.0] - 2026-12-17
 
 This release makes the library more trustworthy and pyproof easier to write in. Loading a

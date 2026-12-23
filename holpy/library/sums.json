@@ -19558,101 +19558,88 @@
             "num_gaps": 0,
             "proof": [
                 {
-                    "args": "finite s",
+                    "args": "sum_0, {'a: 'a, s: s}",
                     "id": "0",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ sum s (λx. 0) = 0"
+                },
+                {
+                    "args": "finite s",
+                    "id": "1",
                     "prevs": [],
                     "rule": "assume",
                     "th": "finite s ⊢ finite s"
                 },
                 {
                     "args": "∀x. x ∈ s ⟶ 0 ≤ f x",
-                    "id": "1",
+                    "id": "2",
                     "prevs": [],
                     "rule": "assume",
                     "th": "∀x. x ∈ s ⟶ 0 ≤ f x ⊢ ∀x. x ∈ s ⟶ 0 ≤ f x"
                 },
                 {
-                    "args": "∃x. x ∈ s ⟶ 0 < f x",
-                    "id": "2",
-                    "prevs": [],
-                    "rule": "assume",
-                    "th": "∃x. x ∈ s ⟶ 0 < f x ⊢ ∃x. x ∈ s ⟶ 0 < f x"
-                },
-                {
-                    "args": "real_le_refl, {x: (0::real)}",
+                    "args": "∃x. x ∈ s ∧ 0 < f x",
                     "id": "3",
                     "prevs": [],
-                    "rule": "apply_theorem_for",
-                    "th": "⊢ (0::real) ≤ 0"
+                    "rule": "assume",
+                    "th": "∃x. x ∈ s ∧ 0 < f x ⊢ ∃x. x ∈ s ∧ 0 < f x"
                 },
                 {
-                    "args": "sum_0, 0 ≤ sum s (λx. 0)",
+                    "args": "sum_lt, {'a: 'a, f: λx::'a. (0::real), g: f, s: s}",
                     "id": "4",
                     "prevs": [
+                        "1",
+                        "2",
                         "3"
                     ],
-                    "rule": "rewrite_goal",
-                    "th": "finite s, ∀x. x ∈ s ⟶ 0 ≤ f x, ∃x. x ∈ s ⟶ 0 < f x ⊢ 0 ≤ sum s (λx. 0)"
-                },
-                {
-                    "args": "sum_lt",
-                    "id": "5",
-                    "prevs": [
-                        "0",
-                        "1",
-                        "2"
-                    ],
-                    "rule": "apply_theorem",
-                    "th": "finite s, ∀x. x ∈ s ⟶ 0 ≤ f x, ∃x. x ∈ s ⟶ 0 < f x ⊢ sum s (λx. 0) < sum s f"
-                },
-                {
-                    "args": "real_let_trans",
-                    "id": "6",
-                    "prevs": [
-                        "4",
-                        "5"
-                    ],
-                    "rule": "apply_theorem",
-                    "th": "finite s, ∀x. x ∈ s ⟶ 0 ≤ f x, ∃x. x ∈ s ⟶ 0 < f x ⊢ 0 < sum s f"
+                    "rule": "apply_theorem_for",
+                    "th": "finite s, ∀x. x ∈ s ⟶ 0 ≤ f x, ∃x. x ∈ s ∧ 0 < f x ⊢ sum s (λx. 0) < sum s f"
                 },
                 {
                     "args": "",
-                    "id": "7",
+                    "id": "5",
                     "prevs": [
                         "0",
-                        "1",
-                        "2",
+                        "4"
+                    ],
+                    "rule": "rewrite_fact_with_prev",
+                    "th": "finite s, ∀x. x ∈ s ⟶ 0 ≤ f x, ∃x. x ∈ s ∧ 0 < f x ⊢ 0 < sum s f"
+                },
+                {
+                    "args": "∃x. x ∈ s ∧ 0 < f x",
+                    "id": "6",
+                    "prevs": [
+                        "5"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "finite s, ∀x. x ∈ s ⟶ 0 ≤ f x ⊢ (∃x. x ∈ s ∧ 0 < f x) ⟶ 0 < sum s f"
+                },
+                {
+                    "args": "∀x. x ∈ s ⟶ 0 ≤ f x",
+                    "id": "7",
+                    "prevs": [
                         "6"
                     ],
-                    "rule": "intros",
-                    "th": "⊢ finite s ⟶ (∀x. x ∈ s ⟶ 0 ≤ f x) ⟶ (∃x. x ∈ s ⟶ 0 < f x) ⟶ 0 < sum s f"
+                    "rule": "implies_intr",
+                    "th": "finite s ⊢ (∀x. x ∈ s ⟶ 0 ≤ f x) ⟶ (∃x. x ∈ s ∧ 0 < f x) ⟶ 0 < sum s f"
+                },
+                {
+                    "args": "finite s",
+                    "id": "8",
+                    "prevs": [
+                        "7"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ finite s ⟶ (∀x. x ∈ s ⟶ 0 ≤ f x) ⟶ (∃x. x ∈ s ∧ 0 < f x) ⟶ 0 < sum s f"
                 }
             ],
-            "prop": "finite s ⟶ (∀x. x ∈ s ⟶ 0 ≤ f x) ⟶ (∃x. x ∈ s ⟶ 0 < f x) ⟶ 0 < sum s f",
-            "steps": [
-                {
-                    "goal_id": "3",
-                    "method_name": "apply_backward_step",
-                    "param_y": "sum s (%x. 0)",
-                    "theorem": "real_let_trans"
-                },
-                {
-                    "goal_id": "3",
-                    "method_name": "rewrite_goal",
-                    "sym": "false",
-                    "theorem": "sum_0"
-                },
-                {
-                    "goal_id": "3",
-                    "method_name": "apply_backward_step",
-                    "theorem": "real_le_refl"
-                },
-                {
-                    "goal_id": "5",
-                    "method_name": "apply_backward_step",
-                    "theorem": "sum_lt"
-                }
-            ],
+            "prop": "finite s ⟶ (∀x. x ∈ s ⟶ 0 ≤ f x) ⟶ (∃x. x ∈ s ∧ 0 < f x) ⟶ 0 < sum s f",
+            "source": {
+                "function": "sum_pos_lt",
+                "line": 107,
+                "module": "scripts.library_pyproofs.sums"
+            },
             "ty": "thm",
             "vars": {
                 "f": "'a ⇒ real",
