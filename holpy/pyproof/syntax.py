@@ -45,6 +45,7 @@ class _TypeForm:
 Pred = _TypeForm("Pred")
 Fn = _TypeForm("Fn")
 choose = _stub("choose")
+chain = _stub("chain")  # `chain((a <= b, r1), (... == c, r2))`: a calculation, each step with its reason
 
 auto = _stub("auto")  # `by(auto)`: the elementary solvers; a name only for editors/linters
 linarith = _stub("linarith")  # `by(linarith, facts...)`: linear arithmetic on nat or real

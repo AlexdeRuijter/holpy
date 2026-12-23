@@ -51,6 +51,25 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   `realgamma` and the `trig_*` theories; 30 of them are new helper lemmas. Over the whole
   library: ok 2,212 to 2,490, without proof 1,550 to 1,360, `sorry` 60 to 23, failing 37 to 16.
   No statement was changed. Statements found false were left without proof.
+- **Proofs that read more like Python** (pyproof). All additions; existing proofs compile as
+  before.
+  - Names come from ordinary assignments: `h1, h2 = given(P, Q)` names hypotheses, and
+    `N, near = choose(ev)` names the chosen value and the fact about it. `choose` also takes a
+    reason that states its fact, `choose(L.has_limit_D1(h, pos))`.
+  - Local names for formulas: `gap = abs(x - y) / 2`, `def near(n): return abs(f(n) - x) < e`.
+    They are abbreviations: the stored proof contains the formula itself.
+  - `holpy.pyproof.library`: constants and types of a theory can be imported
+    (`from holpy.pyproof.library import has_limit`), so a proof file no longer has to switch
+    off the linter's undefined-name check.
+  - A reason names its facts the same way everywhere: `linarith(h1, near(n))` is
+    `by(linarith, h1, near(n))`, and `L.lemma(h)` with a fact `h` now also works in
+    `assert ..., by(...)` and as the reason of one link of a chain.
+  - `chain((a <= b, reason), (... == c, reason))` writes a calculation with each step next to
+    its reason; `...` is the right side of the step before. `assert a <= b == c, by(r1, r2)`
+    keeps working.
+  - `by(reason, witness=t)` proves the instance by `reason`, and `by(witness=t)` also finds an
+    instance of a fact in scope. `linarith` proves `False` from contradictory facts.
+  - `scripts/library_pyproofs/limits.py` is rewritten in this style.
 - **`compute`: checked computation on concrete values** (macro and pyproof). `by(compute)`
   proves a closed claim by evaluating it: exact rational arithmetic, `if`, bounded
   quantifiers (`all(... for i in range(5))`), sums over a range, datatypes and any function

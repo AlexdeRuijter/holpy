@@ -94,9 +94,9 @@ class TermTypingTest(unittest.TestCase):
     def test_witness_takes_the_binder_type(self) -> None:
         compiles("def t(a: real):\n    show(any(0 <= x for x in real))\n"
                  "    h: 0 <= a * a = by(nlinarith)\n    return by(witness=a * a)\n", "real")
-        msg = self.fails("def t(a: real):\n    show(any(0 <= x for x in real))\n"
-                         "    h: 0 <= 0 = auto\n    return by(witness=0)\n", "real")
-        self.assertIn("witness (0::real): the fact (0::real) <= 0 is not in scope", msg)
+        msg = self.fails("def t(p: Pred[real]):\n    show(any(p(x) for x in real))\n"
+                         "    return by(witness=0)\n", "real")
+        self.assertIn("witness (0::real): the fact p 0 is not in scope", msg)
         self.assertNotIn("internal error", msg)
 
 

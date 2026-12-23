@@ -31,6 +31,7 @@ from holpy.pyproof.errors import PyProofError
 from holpy.pyproof.eventually import build as ev_build
 from holpy.pyproof.carriers import _Carriers
 from holpy.pyproof.limits import _Limits
+from holpy.pyproof.locals import _Locals
 from holpy.pyproof.sets import _Sets, elem_type, is_open_empty, set_type
 from holpy.pyproof.registries import (AGGREGATES, DOMAINS, UNARY, UNITS, Domain, _REL)
 
@@ -76,7 +77,7 @@ _OPSYM = {ast.Eq: "==", ast.NotEq: "!=", ast.Lt: "<", ast.LtE: "<=", ast.Gt: ">"
           ast.GtE: ">=", ast.In: "in", ast.NotIn: "not in", ast.Is: "is", ast.IsNot: "is not"}
 
 
-class _Terms(_Sets, _Carriers, _Limits):
+class _Terms(_Sets, _Carriers, _Limits, _Locals):
     """Term and type reading; state (``vars``, ``tyvars``, ``tree``, ``filename``) is set by
     the compiler that mixes this in."""
 
@@ -215,12 +216,12 @@ class _Terms(_Sets, _Carriers, _Limits):
 
     def eval_in(self, env: dict[str, Term], sorts: dict[str, SortInst], e: ast.expr) -> Term:
         """Read ``e`` with only ``env`` in scope (stubs are hygienic)."""
-        saved = self.vars, self.sorts_by_var
-        self.vars, self.sorts_by_var = dict(env), dict(sorts)
+        saved = self.vars, self.sorts_by_var, self.locals
+        self.vars, self.sorts_by_var, self.locals = dict(env), dict(sorts), {}
         try:
             return self.term(e)
         finally:
-            self.vars, self.sorts_by_var = saved
+            self.vars, self.sorts_by_var, self.locals = saved
 
     def invariants_of(self, cls: type, term: Term, shape: tuple[Term, ...]
                       ) -> list[tuple[type, Term]]:
@@ -753,6 +754,12 @@ class _Terms(_Sets, _Carriers, _Limits):
 
     def read_expr(self, e: ast.expr) -> tuple[Term, SortInst | None]:
         """:meth:`read` without the casts and the translation of kernel exceptions."""
+        if isinstance(e, ast.Name) and self.is_local(e.id):
+            val = self.local_value(e, e.id)
+            return val.term, val.sort
+        if (isinstance(e, ast.Call) and isinstance(e.func, ast.Name)
+                and self.is_local(e.func.id)):
+            return self.local_call(e, e.func.id), None
         if self.is_set_syntax(e):
             return self.read_set_syntax(e), None
         if self.carriers:
@@ -773,7 +780,7 @@ class _Terms(_Sets, _Carriers, _Limits):
                     raise PyProofError(
                         f"{self.loc(e)}: `{e.id}` names a fact, but a value is expected here"
                         " (a fact is cited as a positional argument of a lemma or of by())")
-                near = difflib.get_close_matches(e.id, list(self.vars), n=2)
+                near = difflib.get_close_matches(e.id, [*self.vars, *self.locals], n=2)
                 near_facts = difflib.get_close_matches(
                     e.id, [n for n in getattr(self, "names", {}) if not n.startswith("_")], n=2)
                 raise PyProofError(
