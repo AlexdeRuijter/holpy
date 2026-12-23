@@ -40,7 +40,7 @@ from holpy.pyproof.registries import RESOLVERS
 from holpy.pyproof.rules import as_rule, beta, beta_pt
 
 #: Callables that are part of the reason syntax, never lemmas applied to arguments.
-_NOT_LEMMAS = {"by", "inv", "induct", "choose", "all", "any", "implies"}
+_NOT_LEMMAS = {"by", "chain", "inv", "induct", "choose", "all", "any", "implies"}
 
 
 class _Bindings:
@@ -103,7 +103,65 @@ class _Bindings:
         """An argument that can only be a premise."""
         return ((isinstance(a, ast.Name) and a.id in self.names)
                 or self.is_self_call(a) or self.is_lemma_call(a)  # type: ignore[attr-defined]
-                or self.is_fact_instance(a))
+                or self.is_fact_instance(a) or self.is_chain_call(a))
+
+    # --- chain((a <= b, r1), (... == c, r2)) ---------------------------------------------
+
+    def is_chain_call(self, a: ast.expr) -> bool:
+        """``chain(...)`` with pairs, or with no other meaning of the name ``chain``."""
+        if not (isinstance(a, ast.Call) and isinstance(a.func, ast.Name) and a.func.id == "chain"):
+            return False
+        return any(isinstance(p, ast.Tuple) for p in a.args) or not (
+            "chain" in self.vars or "chain" in self.names
+            or "chain" in self.locals  # type: ignore[attr-defined]
+            or theory.thy.has_term_sig("chain"))
+
+    def chain_step(self, call: ast.Call) -> ast.Assert:
+        """``chain((a <= b, r1), (... == c, r2))`` as the step ``assert a <= b == c, by(r1, r2)``;
+        ``...`` is the right side of the pair before it."""
+        def bad(node: ast.AST, why: str) -> PyProofError:
+            return PyProofError(f"{self.loc(node)}: `{ast.unparse(node)}`: {why}")  # type: ignore[attr-defined]
+        if not call.args or call.keywords:
+            raise bad(call, "chain takes pairs, `chain((a <= b, reason), (... == c, reason))`")
+        left: ast.expr | None = None
+        ops: list[ast.cmpop] = []
+        rights: list[ast.expr] = []
+        reasons: list[ast.expr] = []
+        for pair in call.args:
+            if not (isinstance(pair, ast.Tuple) and len(pair.elts) == 2):
+                raise bad(pair, "each step of a chain is a pair, `(... == c, reason)`; several "
+                                "reasons for one step go in a tuple, `(... == c, (L.x, L.y))`")
+            claim, reason = pair.elts
+            if not (isinstance(claim, ast.Compare) and len(claim.ops) == 1):
+                raise bad(claim, "a step of a chain is one comparison, `a <= b` or `... <= b`")
+            dots = isinstance(claim.left, ast.Constant) and claim.left.value is ...
+            if left is None:
+                if dots:
+                    raise bad(claim, "`...` stands for the right side of the step before, and "
+                                     "this is the first step")
+                left = claim.left
+            elif not dots and ast.dump(claim.left) != ast.dump(rights[-1]):
+                raise bad(claim, "a step continues from the right side of the step before, "
+                                 f"`{ast.unparse(rights[-1])}`; write `...` for it")
+            ops.append(claim.ops[0])
+            rights.append(claim.comparators[0])
+            if (isinstance(reason, ast.Call) and isinstance(reason.func, ast.Name)
+                    and reason.func.id == "by"):
+                if reason.keywords or not reason.args:
+                    raise bad(reason, "in a chain give the reason itself: a lemma, a fact, a solver")
+                reason = reason.args[0] if len(reason.args) == 1 else ast.copy_location(
+                    ast.Tuple(elts=reason.args, ctx=ast.Load()), reason)
+            reasons.append(reason)
+        assert left is not None
+        test = ast.copy_location(ast.Compare(left=left, ops=ops, comparators=rights), call)
+        test.links = list(call.args)  # type: ignore[attr-defined]  # errors point at the pair
+        by = ast.copy_location(ast.Call(func=ast.Name(id="by", ctx=ast.Load()), args=reasons,
+                                        keywords=[]), call)
+        return ast.copy_location(ast.Assert(test=test, msg=by), call)
+
+    def chain_fact(self, call: ast.Call, facts: list[ProofTerm]) -> ProofTerm:
+        assumed = list(dict.fromkeys(h for f in facts for h in f.hyps))
+        return self.step(self.chain_step(call), facts, assumed)  # type: ignore[attr-defined]
 
     def is_fact_instance(self, a: ast.expr) -> bool:
         """``near(n)`` for a named fact ``near: ∀n. ...``."""
@@ -119,6 +177,8 @@ class _Bindings:
         self-call, or a proposition that is a fact in scope."""
         if isinstance(a, ast.Name) and a.id in self.names:
             return self.names[a.id]
+        if self.is_chain_call(a):
+            return self.chain_fact(a, facts)  # type: ignore[arg-type]
         if self.is_self_call(a):  # type: ignore[attr-defined]
             return self.self_fact(a, facts)  # type: ignore[attr-defined]
         if self.is_lemma_call(a) or self.is_fact_instance(a):
@@ -166,8 +226,9 @@ class _Bindings:
     def premise_exprs(self, st: ast.stmt, prem: list[ast.expr], facts: list[ProofTerm]
                       ) -> list[ast.expr]:
         """Premises as ``by(...)`` arguments: a nested lemma call is proved first."""
-        return [self.hide(self.infer(st, a, facts), a)
-                if self.is_lemma_call(a) or self.is_fact_instance(a) else a for a in prem]
+        return [self.hide(self.stated_fact(st, a, facts), a)
+                if self.is_lemma_call(a) or self.is_chain_call(a) or self.is_fact_instance(a)
+                else a for a in prem]
 
     def is_solver_call(self, a: ast.expr) -> bool:
         """``linarith(h1, h2)``: a solver and the facts it is to use."""
@@ -184,6 +245,8 @@ class _Bindings:
                 raise PyProofError(f"{self.loc(st)}: `{ast.unparse(a)}`: a solver takes facts, "  # type: ignore[attr-defined]
                                    "by position")
             return self.solver_args(st, [a.func, *a.args], facts)
+        if self.is_chain_call(a):
+            return self.premise_exprs(st, [a], facts)
         if self.is_lemma_call(a) and not self.rewrites(st, a):
             head, prem = self.split_args(a, facts)  # type: ignore[arg-type]
             return [head, *self.premise_exprs(st, prem, facts)]

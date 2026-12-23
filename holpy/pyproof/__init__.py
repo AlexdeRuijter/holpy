@@ -109,6 +109,10 @@ Supported syntax
                                 link: lemmas/equation facts rewriting in turn, ``(L.x, L.y)``;
                                 order link: ``by``-style arguments (lemma, cited facts,
                                 ``auto``). Joined by ``register_transitivity`` lemmas
+``k = chain((a <= b, r1), (... == c, r2))``  the same chain with each step next to its reason;
+                                ``...`` is the right side of the step before. The fact is
+                                ``a <= c``. Several reasons for one step go in a tuple. Also a
+                                reason: ``return chain(...)``
 ``k: P = L.lemma(u, h)``        a lemma applied to arguments: values fill its variables,
                                 facts (a named fact, a self-call, a nested ``L.x(...)``, a
                                 proposition that is a fact in scope when every argument is
@@ -307,7 +311,7 @@ from holpy.pyproof.mp_arith_resolver import _resolve_mp_arith  # noqa: F401  (re
 from holpy.pyproof.compute_resolver import _resolve_compute  # noqa: F401  (registers by(compute))
 from holpy.pyproof.structures import Structure, hol_type
 from holpy.pyproof.tyvars import equal_up_to_tyvars, rename_tyvars
-from holpy.pyproof.syntax import (L, auto, Fn, Pred, by, choose, given, implies, inv,
+from holpy.pyproof.syntax import (L, auto, Fn, Pred, by, chain, choose, given, implies, inv,
                                         decreasing, eventually, induct, limit, lemmas, linarith, mp_arith, nlinarith, arith, compute, ring, show, simp, sorry)
 from holpy.pyproof.syntax import axiom
 
@@ -318,7 +322,7 @@ real = hol_type("real")
 __all__ = [
     "DOMAINS", "RESOLVERS", "SIDE_LEMMAS", "SORTS", "TRANS", "CompiledTheorem", "Domain", "Fn", "Gap", "L",
     "LazyTheorem", "Pred", "PyProofError", "PyProofWarning", "Resolver", "Sort", "SortInst", "auto", "decreasing", "induct", "linarith", "mp_arith", "nlinarith", "arith", "compute", "ring", "simp", "by",
-    "choose", "eventually", "limit", "register_eventually", "register_limit", "register_sup", "register_inf", "closure", "sort_function", "register_aggregate", "register_unary", "register_unit", "compile_function", "compile_source", "equal_up_to_tyvars", "given", "implies", "inv",
+    "chain", "choose", "eventually", "limit", "register_eventually", "register_limit", "register_sup", "register_inf", "closure", "sort_function", "register_aggregate", "register_unary", "register_unit", "compile_function", "compile_source", "equal_up_to_tyvars", "given", "implies", "inv",
     "lemmas", "register_domain", "register_resolver", "register_side_condition", "register_transitivity",
     "rename_tyvars", "report", "definition", "LazyDefinition", "compile_module",
     "CompiledModule", "check_module", "compare_sizes", "library_sizes", "Structure", "hol_type", "nat", "real", "Verdict", "item_of", "source_of", "recheck_theory", "ItemReport", "ModuleReport", "show", "theorem", "sorry",

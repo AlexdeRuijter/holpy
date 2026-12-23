@@ -21,6 +21,9 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   - A reason names its facts the same way everywhere: `linarith(h1, near(n))` is
     `by(linarith, h1, near(n))`, and `L.lemma(h)` with a fact `h` now also works in
     `assert ..., by(...)` and as the reason of one link of a chain.
+  - `chain((a <= b, reason), (... == c, reason))` writes a calculation with each step next to
+    its reason; `...` is the right side of the step before. `assert a <= b == c, by(r1, r2)`
+    keeps working.
   - `by(reason, witness=t)` proves the instance by `reason`, and `by(witness=t)` also finds an
     instance of a fact in scope. `linarith` proves `False` from contradictory facts.
   - `scripts/library_pyproofs/limits.py` is rewritten in this style.

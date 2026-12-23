@@ -157,6 +157,41 @@ class NaturalTest(unittest.TestCase):
         self.assertIn("do not contradict each other", self.fails(
             "    show(False)\n    return linarith(h, l)\n", head))
 
+    # --- chain ---------------------------------------------------------------------------
+
+    def test_chain_pairs_each_step_with_its_reason(self) -> None:
+        pairs = "(f(4) <= a, r(4)), (... == a + 0, L.real_add_rid), (... <= c, linarith(p, q))"
+        for body in (f"k = chain({pairs})\n    return k", f"return chain({pairs})",
+                     f"k: f(4) <= c = chain({pairs})\n    return k",
+                     f"_ = chain({pairs})", f"return linarith(chain({pairs}))",
+                     "return chain((f(4) <= a, r(4)), (a <= c, by(linarith, p, q)))",
+                     "return chain((f(4) <= c, linarith(r(4), p, q)))"):
+            with self.subTest(body):
+                ct = self.compile(f"    show(f(4) <= c)\n    {body}\n")
+                self.assertTrue(str(ct.prop).endswith("f 4 <= c"), ct.prop)
+
+    def test_chain_proves_what_the_assert_chain_proves(self) -> None:
+        new = self.compile("    show(f(4) <= b)\n    return chain((f(4) <= a, r(4)), (... <= b, p))\n")
+        old = self.compile("    show(f(4) <= b)\n    assert f(4) <= a <= b, by(r(4), p)\n")
+        self.assertEqual(new.pt.prop, old.pt.prop)
+
+    def test_chain_errors(self) -> None:
+        def msg(pairs: str) -> str:
+            return self.fails(f"    show(a <= c)\n    return chain({pairs})\n")
+        self.assertIn("this is the first step", msg("(... <= b, p), (... <= c, q)"))
+        self.assertIn("continues from the right side of the step before, `b`",
+                      msg("(a <= b, p), (a <= c, q)"))
+        self.assertIn("each step of a chain is a pair", msg("(a <= b, p), (... <= c,)"))
+        self.assertIn("each step of a chain is a pair", msg("a <= b, p"))
+        self.assertIn("one comparison", msg("(a <= b <= c, p)"))
+        self.assertIn("chain takes pairs", msg(""))
+
+    def test_chain_error_points_at_the_failing_step(self) -> None:
+        msg = self.fails("    show(a <= c)\n    return chain(\n        (a <= b, p),\n"
+                         "        (... <= c, linarith(p)),\n    )\n")
+        self.assertTrue(msg.startswith("t.py:6: "), msg)
+        self.assertIn("failing link 2: `b <= c`", msg)
+
     # --- importable names ----------------------------------------------------------------
 
     def test_library_names(self) -> None:

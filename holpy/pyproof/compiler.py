@@ -319,6 +319,13 @@ class _Compiler(_Terms, _Discharge, _Rewriting, _Matching, _Bindings):
                                        "proves nothing; end it with a step")
             elif isinstance(st, ast.Assign) and self.not_a_step(st) is not None:
                 raise PyProofError(self.not_a_step(st))
+            elif (isinstance(st, ast.Assign) and self.is_chain_call(st.value)
+                  and len(st.targets) == 1 and isinstance(st.targets[0], ast.Name)):
+                self.scope_facts = facts
+                last = self.stated_fact(st, st.value, facts)
+                if st.targets[0].id != "_":
+                    self.names[st.targets[0].id] = last
+                facts.append(last)
             elif (isinstance(st, ast.Assign) and self.is_self_call(st.value)
                   and len(st.targets) == 1 and isinstance(st.targets[0], ast.Name)):
                 last = self.self_fact(st.value, facts)
@@ -1019,7 +1026,9 @@ class _Compiler(_Terms, _Discharge, _Rewriting, _Matching, _Bindings):
                     link = self.justify(st, self.relation(lrel, lhs, rhs), facts, rs)
             except PyProofError as err:  # name the link that failed and what was tried for it
                 text = str(err)
-                head = (f"{where}\n  failing link {k}: `{lhs} {_SPELL[lrel]} {rhs}` "
+                pairs = getattr(cmp, "links", None)
+                at = f"{self.loc(pairs[k - 1])}: {where.split(': ', 1)[1]}" if pairs else where
+                head = (f"{at}\n  failing link {k}: `{lhs} {_SPELL[lrel]} {rhs}` "
                         f"with by({', '.join(ast.unparse(r) for r in rs)})")
                 detail = text.split("\n", 1)[1] if text.startswith(where) and "\n" in text \
                     else text

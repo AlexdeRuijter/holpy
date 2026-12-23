@@ -69,7 +69,8 @@ class _Locals:
                 return self.is_value(f)
             if f.id in self.vars or f.id in self.locals:
                 return True
-            if f.id in self.names or self.is_self_call(v) or f.id in RESOLVERS:  # type: ignore[attr-defined]
+            if (f.id in self.names or self.is_self_call(v) or f.id in RESOLVERS  # type: ignore[attr-defined]
+                    or self.is_chain_call(v)):  # type: ignore[attr-defined]
                 return False
             return (self._is_constant(f.id) or f.id in _VALUE_CALLS
                     or any(k[0] == f.id for k in AGGREGATES)) and not self._is_theorem(f.id)  # type: ignore[attr-defined]
