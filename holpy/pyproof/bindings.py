@@ -65,7 +65,8 @@ class _Bindings:
             name = self.lemma_name(f)  # type: ignore[attr-defined]
             return name is not None and self._is_theorem(name)
         if isinstance(f, ast.Name):
-            if f.id in _NOT_LEMMAS or f.id in self.vars or f.id in RESOLVERS:
+            if (f.id in _NOT_LEMMAS or f.id in self.vars or f.id in RESOLVERS
+                    or f.id in self.locals):  # type: ignore[attr-defined]
                 return False
             return self._is_theorem(f.id)
         return False
@@ -101,7 +102,29 @@ class _Bindings:
     def is_fact_arg(self, a: ast.expr) -> bool:
         """An argument that can only be a premise."""
         return ((isinstance(a, ast.Name) and a.id in self.names)
-                or self.is_self_call(a) or self.is_lemma_call(a))  # type: ignore[attr-defined]
+                or self.is_self_call(a) or self.is_lemma_call(a)  # type: ignore[attr-defined]
+                or self.is_fact_instance(a))
+
+    def is_fact_instance(self, a: ast.expr) -> bool:
+        """``near(n)`` for a named fact ``near: ∀n. ...``."""
+        return (isinstance(a, ast.Call) and isinstance(a.func, ast.Name)
+                and a.func.id in self.names and not a.keywords)
+
+    def states_fact(self, a: ast.expr) -> bool:
+        """Does the reason ``a`` say by itself which fact it gives?"""
+        return self.is_fact_arg(a) or self.is_inline_fact(a)  # type: ignore[attr-defined]
+
+    def stated_fact(self, st: ast.stmt, a: ast.expr, facts: list[ProofTerm]) -> ProofTerm:
+        """The fact given by a reason that states it: a named fact, ``near(n)``, ``L.x(h)``, a
+        self-call, or a proposition that is a fact in scope."""
+        if isinstance(a, ast.Name) and a.id in self.names:
+            return self.names[a.id]
+        if self.is_self_call(a):  # type: ignore[attr-defined]
+            return self.self_fact(a, facts)  # type: ignore[attr-defined]
+        if self.is_lemma_call(a) or self.is_fact_instance(a):
+            return self.infer(st, a, facts)
+        where = f"{self.loc(st)}: `{ast.unparse(a)}`"  # type: ignore[attr-defined]
+        return self.inline_fact(st, a, facts, where)  # type: ignore[attr-defined]
 
     def split_args(self, call: ast.Call, facts: list[ProofTerm]
                    ) -> tuple[ast.expr, list[ast.expr]]:
@@ -143,23 +166,62 @@ class _Bindings:
     def premise_exprs(self, st: ast.stmt, prem: list[ast.expr], facts: list[ProofTerm]
                       ) -> list[ast.expr]:
         """Premises as ``by(...)`` arguments: a nested lemma call is proved first."""
-        return [self.hide(self.infer(st, a, facts), a) if self.is_lemma_call(a) else a
-                for a in prem]
+        return [self.hide(self.infer(st, a, facts), a)
+                if self.is_lemma_call(a) or self.is_fact_instance(a) else a for a in prem]
 
-    def by_call(self, st: ast.stmt, value: ast.expr | None, facts: list[ProofTerm]
-                ) -> ast.expr | None:
-        """The reason ``value`` as the ``by(...)`` call an assert would carry."""
+    def is_solver_call(self, a: ast.expr) -> bool:
+        """``linarith(h1, h2)``: a solver and the facts it is to use."""
+        return (isinstance(a, ast.Call) and isinstance(a.func, ast.Name)
+                and a.func.id in RESOLVERS and a.func.id not in self.vars
+                and a.func.id not in self.locals)  # type: ignore[attr-defined]
+
+    def flat_reason(self, st: ast.stmt, a: ast.expr, facts: list[ProofTerm]) -> list[ast.expr]:
+        """One reason as the ``by(...)`` arguments it stands for: ``L.x(h)`` is the lemma with
+        its premise cited, ``linarith(h)`` the solver with its facts."""
+        if self.is_solver_call(a):
+            assert isinstance(a, ast.Call)
+            if a.keywords:
+                raise PyProofError(f"{self.loc(st)}: `{ast.unparse(a)}`: a solver takes facts, "  # type: ignore[attr-defined]
+                                   "by position")
+            return self.solver_args(st, [a.func, *a.args], facts)
+        if self.is_lemma_call(a) and not self.rewrites(st, a):
+            head, prem = self.split_args(a, facts)  # type: ignore[arg-type]
+            return [head, *self.premise_exprs(st, prem, facts)]
+        return [a]
+
+    def solver_args(self, st: ast.stmt, args: list[ast.expr], facts: list[ProofTerm]
+                    ) -> list[ast.expr]:
+        """``[linarith, near(n), L.x(h)]``: after a solver, applied facts and lemmas are
+        facts of their own, proved first."""
+        if not (args and isinstance(args[0], ast.Name) and args[0].id in RESOLVERS):
+            return args
+        for a in args[1:]:  # a misspelt fact, before the solver sees a stray lemma
+            if (isinstance(a, ast.Name) and a.id not in self.names and a.id not in self.vars
+                    and a.id not in self.locals and a.id not in RESOLVERS  # type: ignore[attr-defined]
+                    and not self._is_theorem(a.id)
+                    and not theory.thy.has_term_sig(a.id)):
+                raise PyProofError(f"{self.loc(st)}: {self.unknown_reason(a.id)}")  # type: ignore[attr-defined]
+        return args[:1] + self.premise_exprs(st, args[1:], facts)
+
+    def by_call(self, st: ast.stmt, value: ast.expr | None, facts: list[ProofTerm],
+                chain: bool = False) -> ast.expr | None:
+        """The reason ``value`` as the ``by(...)`` call an assert would carry. In a chain
+        each argument is the reason of one link and stays one argument."""
         if value is None:
             return None
         if (isinstance(value, ast.Call) and isinstance(value.func, ast.Name)
                 and value.func.id == "by"):
             args: list[ast.expr] = []
-            for a in value.args:  # by(L.x(h)): the lemma with its premise cited
-                if self.is_lemma_call(a) and not self.rewrites(st, a):
-                    head, prem = self.split_args(a, facts)  # type: ignore[arg-type]
-                    args += [head, *self.premise_exprs(st, prem, facts)]
-                else:
-                    args.append(a)
+            if chain:
+                for a in value.args:
+                    link = self.solver_args(st, list(a.elts), facts) if isinstance(
+                        a, ast.Tuple) else self.flat_reason(st, a, facts)
+                    args.append(link[0] if len(link) == 1 else ast.copy_location(
+                        ast.Tuple(elts=link, ctx=ast.Load()), a))
+            else:
+                given = self.solver_args(st, list(value.args), facts)
+                for a in given:
+                    args += self.flat_reason(st, a, facts)
             out = copy.copy(value)
             out.args = args
             return out
@@ -171,7 +233,7 @@ class _Bindings:
             if not prem:  # thm(u, v) alone: find its named hypotheses now, so that a
                 args += self.found_hyps(value, facts)  # missing one is reported by name
         else:
-            args = [value]
+            args = self.flat_reason(st, value, facts)
         return ast.copy_location(
             ast.Call(func=ast.Name(id="by", ctx=ast.Load()), args=args, keywords=[]), value)
 
@@ -180,9 +242,13 @@ class _Bindings:
         keep their values and are not split into lemma and premises."""
         return not any(self.is_fact_arg(a) for a in e.args)  # type: ignore[attr-defined]
 
+    @staticmethod
+    def is_chain(test: ast.expr) -> bool:
+        return isinstance(test, ast.Compare) and len(test.ops) > 1
+
     def as_assert(self, st: ast.stmt, test: ast.expr, value: ast.expr | None,
                   facts: list[ProofTerm]) -> ast.Assert:
-        node = ast.Assert(test=test, msg=self.by_call(st, value, facts))
+        node = ast.Assert(test=test, msg=self.by_call(st, value, facts, self.is_chain(test)))
         return ast.copy_location(node, st)
 
     def binding(self, st: ast.AnnAssign, facts: list[ProofTerm], assumed: list[Term]
@@ -238,16 +304,7 @@ class _Bindings:
         head, prem = self.split_args(call, facts)
         if not prem:
             return self.instance_fact(st, call, facts, where)  # type: ignore[attr-defined]
-        cited = []
-        for a in prem:
-            if self.is_lemma_call(a):
-                cited.append(self.infer(st, a, facts))
-            elif isinstance(a, ast.Name):
-                cited.append(self.names[a.id])
-            elif self.is_self_call(a):  # type: ignore[attr-defined]
-                cited.append(self.self_fact(a, facts))  # type: ignore[attr-defined]
-            else:
-                cited.append(self.inline_fact(st, a, facts, where))  # type: ignore[attr-defined]
+        cited = [self.stated_fact(st, a, facts) for a in prem]
         _, base = self.reason_pt(st, head, where)  # type: ignore[attr-defined]
         pt = self.forward(base, [beta_pt(f) for f in cited], [beta_pt(f) for f in facts])
         hint = (f"\n  write the statement: `name: <statement> = {ast.unparse(call)}`")
@@ -361,7 +418,7 @@ class _Bindings:
                 pt = self.names[v.id]
             elif self.is_self_call(v):  # type: ignore[attr-defined]
                 pt = self.self_fact(v, facts)  # type: ignore[attr-defined]
-            elif self.is_lemma_call(v):
+            elif self.is_lemma_call(v) or self.is_fact_instance(v):
                 pt = self.infer(st, v, facts)  # type: ignore[arg-type]
             elif self.is_inline_fact(v):  # type: ignore[attr-defined]
                 pt = self.inline_fact(st, v, facts, where)  # type: ignore[attr-defined]

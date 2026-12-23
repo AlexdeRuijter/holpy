@@ -8,7 +8,7 @@ import re
 from holpy.kernel.proofterm import ProofTerm
 from holpy.kernel.report import ProofReport
 from holpy.kernel.thm import primitive_deriv
-from holpy.kernel.term import Eq, Nat, Not, Term, Var
+from holpy.kernel.term import Eq, Nat, Not, Term, Var, false
 from holpy.kernel.type import BoolType, NatType
 from holpy.kernel import theory
 from holpy.logic import auto, logic, matcher
@@ -279,10 +279,12 @@ def _conjuncts(facts: list[ProofTerm]) -> list[ProofTerm]:
 def _resolve_linarith(c: _Compiler, st: ast.Assert, claim: Term, cited: list[ProofTerm],
                       facts: list[ProofTerm]) -> ProofTerm:
     """``by(linarith, facts...)``: linear arithmetic over nat or real (kernel-checked)."""
+    if claim == false:  # facts that contradict each other, at whichever type they do
+        return _linarith_contradiction(c, st, cited or facts)
     macro = {"nat": "nat_linarith", "real": "real_linarith"}.get(_tname(claim))
     if macro is None:
-        raise PyProofError(f"{c.loc(st)}: by(linarith) proves nat or real comparisons, not "
-                           f"`{ast.unparse(st.test)}`")
+        raise PyProofError(f"{c.loc(st)}: by(linarith) proves nat or real comparisons (or False "
+                           f"from contradictory ones), not `{ast.unparse(st.test)}`")
     used = [f for f in _conjuncts(cited or facts) if _tname(f.prop) == _tname(claim)]
     try:
         pt = _linarith_split(macro, claim, used)  # case splits for what the macros cannot read
@@ -302,6 +304,27 @@ def _resolve_linarith(c: _Compiler, st: ast.Assert, claim: Term, cited: list[Pro
         raise PyProofError(f"{c.loc(st)}: by(linarith) failed on `{ast.unparse(st.test)}`: "
                            f"{cause(err)}\n  facts given to linarith:\n{shown}") from None
     return pt
+
+
+def _linarith_contradiction(c: _Compiler, st: ast.Assert, facts: list[ProofTerm]
+                            ) -> ProofTerm:
+    """``False`` from comparisons that cannot all hold."""
+    used = _conjuncts(facts)
+    for T, macro in (("real", "real_linarith"), ("nat", "nat_linarith")):
+        mine = [f for f in used if _tname(f.prop) == T]
+        if not mine:
+            continue
+        try:
+            pt = _linarith_split(macro, false, mine)
+            pt.check(rpt=ProofReport())
+            if pt.prop == false:
+                return pt
+        except Exception:
+            continue
+    shown = "\n".join(f"    - {f.prop}" for f in used if _tname(f.prop) in ("nat", "real"))
+    raise PyProofError(f"{c.loc(st)}: by(linarith) failed on `{ast.unparse(st.test)}`: the facts "
+                       f"do not contradict each other linearly\n  facts given to linarith:\n"
+                       f"{shown or '    (none)'}")
 
 
 def _nlinarith_applies(c: _Compiler, claim: Term, facts: list[ProofTerm]) -> bool:
