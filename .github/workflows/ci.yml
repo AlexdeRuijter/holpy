@@ -41,6 +41,18 @@ jobs:
       - run: python -m pytest holpy -q -p no:cacheprovider --continue-on-collection-errors -rfE | tee pytest.txt
       - run: python scripts/compare_test_baseline.py pytest.txt docs/test_baseline.txt
 
+  # The tests of the scripts, among them the replay of every library proof that was compiled
+  # from scripts/library_pyproofs. Slow, so one Python version only.
+  test-scripts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: pip install -e ".[dev]"
+      - run: python -m pytest scripts/tests -q -p no:cacheprovider -rfE
+
   test-windows:
     runs-on: windows-latest
     steps:

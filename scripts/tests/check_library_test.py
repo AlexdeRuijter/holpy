@@ -51,8 +51,8 @@ class CheckLibraryTest(unittest.TestCase):
         header = lines[0].split("\t")
         return [dict(zip(header, line.split("\t"))) for line in lines[1:]]
 
-    def test_logic_has_42_ok_3_gaps_and_no_failures(self) -> None:
-        """Checking logic gives 42 ok, 3 gaps, no fail."""
+    def test_logic_has_no_gaps_and_no_failures(self) -> None:
+        """Checking logic gives a row per theorem, each ok or without proof; no gaps, no fail."""
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp) / "logic.tsv"
             result = self.run_script(
@@ -63,23 +63,27 @@ class CheckLibraryTest(unittest.TestCase):
             )
             self.assertEqual(result.returncode, 0, result.stderr)
             rows = self.read_rows(out)
-            self.assertEqual(sum(row["status"] == "ok" for row in rows), 42)
-            self.assertEqual(sum(row["status"] == "gaps" for row in rows), 3)
-            gaps = sorted([row["name"] for row in rows if row["status"] == "gaps"])
-            self.assertEqual(gaps, ["de_morgan_thm1", "imply_neg", "not_imp"])
+            self.assertGreaterEqual(sum(row["status"] == "ok" for row in rows), 50)
+            self.assertEqual([row["name"] for row in rows if row["status"] == "gaps"], [])
             self.assertEqual(
                 [row["name"] for row in rows if row["status"] == "fail"],
                 [],
             )
             self.assertTrue(all(row["theory"] == "logic" for row in rows))
 
-    def test_corrupted_th_marks_only_that_theorem_failed_with_41_ok_3_gaps(self) -> None:
-        """A bad th fails exactly its theorem; others are 41 ok, 3 gaps."""
+    def test_corrupted_th_marks_only_that_theorem_failed(self) -> None:
+        """A bad th fails exactly its theorem; every other row keeps its status."""
         with tempfile.TemporaryDirectory() as tmp:
             library = Path(tmp) / "library"
             library.mkdir()
             for name in ("logic", "logic_base"):
                 shutil.copy2(LIBRARY_DIR / f"{name}.json", library / f"{name}.json")
+            intact = Path(tmp) / "intact.tsv"
+            result = self.run_script(
+                "logic", "--out", str(intact), env={"HOLPY_LIBRARY_DIR": str(library)}
+            )
+            self.assertEqual(result.returncode, 0, result.stderr)
+            before = {row["name"]: row["status"] for row in self.read_rows(intact)}
 
             logic_path = library / "logic.json"
             data: dict[str, Any] = json.loads(logic_path.read_text(encoding="utf-8"))
@@ -105,8 +109,9 @@ class CheckLibraryTest(unittest.TestCase):
             rows = self.read_rows(out)
             failed = [row["name"] for row in rows if row["status"] == "fail"]
             self.assertEqual(failed, [corrupted])
-            self.assertEqual(sum(row["status"] == "ok" for row in rows), 41)
-            self.assertEqual(sum(row["status"] == "gaps" for row in rows), 3)
+            self.assertEqual(before[corrupted], "ok")
+            after = {row["name"]: row["status"] for row in rows}
+            self.assertEqual(after, {**before, corrupted: "fail"})
 
     def test_compare_self_and_changed_status(self) -> None:
         """Compare exits 0 for identical files and 1 for an ok-to-fail change."""
