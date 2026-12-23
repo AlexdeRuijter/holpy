@@ -1,5 +1,5 @@
 {
- "certified": "0a259bb90deab507bc91ecde1590ef84db3827d022b597cc607aeb7cd88211b5",
+ "certified": "de7984f18a1915e0c681f42d3ac9c41898682f4c280b791989dedbfe463e3a4e",
  "entries": {
   "floor.integer_add_conj": {
    "pair": "8ae247d7a3a52e7c964cfad12a951f4d800e7f7579e5f4ad074874974030ecd6",
@@ -15,6 +15,11 @@
    "pair": "1e07435e438e4a2b24f167b3df1a450c16cce08516f0b32af481b9ad7abc6252",
    "record": "6d472803a4666f262175077bad4d82df63d3ffb2c1fd58c89bbcdac2c46696a7",
    "script": "308edf741ddc12390a58348ba116ba9ec5c54e56bb134c8b90e6ff8710e105fb"
+  },
+  "floor.rational_def": {
+   "pair": "bb27b925459a2b4d077859003496a7da68eac4de983ff49fee9e3015eab59cb5",
+   "record": "ee07b85cc172c9fde19121116da299ae4a78689af380adf76d29f24c0f15ad06",
+   "script": "7951930552fa39b057707343ea39ffd7c79ecff89d619bb7f016f5572f37733b"
   },
   "floor.real_abs_integer_lemma_conj": {
    "pair": "3cc6fb7f25072cf23f8798c5986b66c015995082a04e6c0e23d917350219f2df",
@@ -956,6 +961,16 @@
    "record": "3a004f0b43a8075e2396f4bd92efffeb2c29deabe5645afc5c4bd4aca1e65497",
    "script": "a6945ba4f481e16bca4f2660c7b1f38ead5185fe5f3a936df8497435124d350d"
   },
+  "realintegral.has_real_integral_affinity_conj": {
+   "pair": "7971138f76a81756646616b68cd2fa63dd5e0a423aea44fdbddc6ea7fabb308a",
+   "record": "2df7632626cf24d6f193973f5e061785f52c41ca6e27c1294b81c1efcf25d762",
+   "script": "c26f7dba87a35f9c294e562cd67f957bd0a4fba8f57f00c90386a44c36b7b9d2"
+  },
+  "realintegral.has_real_integral_alt_conj": {
+   "pair": "df9da2273235fd8a46fabaeada9081b24f3f0084883621e9b094cab67f36202e",
+   "record": "a24b320845c42dd75878403dbf13eef94c6e434690f55553ef46eccca4022634",
+   "script": "12d104952ce033c67f642d675cd8cb3b03ff1b991d578a911e9d3d0734df6cf1"
+  },
   "realintegral.has_real_integral_bound_conj": {
    "pair": "c5ac08d89a92572cdb55ff1b8c3776800c8e6352b5181ce9798f332dfc629ff3",
    "record": "81ee23580c6523ead3fefecfe6c1050c1adba8f56d60e7a2195fb75ec53d18df",
@@ -1051,6 +1066,11 @@
    "record": "92bb3f68a615372ccb78485ab9c25879c84d4ff1df4f0768ec7ff94fb2a0577a",
    "script": "b15cf9e3203020195a067f38b6afc0037f57d13cd49a1e1edc96aa69eb90b448"
   },
+  "realintegral.has_real_measure_real_interval_conj": {
+   "pair": "b329e7921b960957bde4469a940633e48ac60089fcd1f13adb4d36309739d7c7",
+   "record": "e8311100f6901d9d64669a57d3a800bb8dee526415822f45cc73072298a8c4e0",
+   "script": "8dd9d9e9fc506899a22a52926c12e69646de26e83b9fc81fedc54495c0069132"
+  },
   "realintegral.real_fundamental_theorem_of_calculus_conj": {
    "pair": "1a211f2b0badc19cb93e6dad30d7372cb2d268a21d1b429f4f77295a2a422038",
    "record": "6ebeedf77968e94e5608a7df3cc85e87ea85077ac54e98fe1ab21a00fda78135",
@@ -1110,6 +1130,11 @@
    "pair": "13ebe5fdba0d31f6df4448ee06f366240458884a3093717bd783216bb6e4da10",
    "record": "15671f74f97600ca0c80d9f2065857097e959c401245ecc3553efb97229f59d1",
    "script": "906bb02c6344e585c9969a9c287ea4ccfe2b47f5be817e727bc04e59b4d1468b"
+  },
+  "realintegral.real_open_set_rational_conj": {
+   "pair": "26655b23d253285c2f910d017623292c60df04ace01423f96f9849fe708399d0",
+   "record": "c519595abd72d7ff5855004c7a27a0115e639c6d0796c7bbda91df6bef59948c",
+   "script": "92b164b0e31dac70485e0c75dfb023fdbdc36a52f40cdafaf881e2eaa452beda"
   },
   "realseries.has_real_derivative_sequence_conj": {
    "pair": "909a537b26f36af187b0f787581346feeb1d23ba15e1e5227b4f041aee6f27b9",
@@ -1252,7 +1277,7 @@
    "script": "63de4e97a9fb141cdd097a4eee2cd5b4ff9d37c31a7c209f06da5b85962f1827"
   }
  },
- "map": "3aa08fc6b5e7566f4499e54b04927615e23f815e95bee9499d4becaa197bd4d2",
+ "map": "68a4736293906122a93d93f883ef93a2659be175db3a41957ccdd5faccc7f29f",
  "prelude": "667b67f577505df6a54df084d7198330415818c4b152898e4981042c65a19fff",
- "root": "5ecff7466396b08515fc17defc57378061a6f10a000eda09bfed515981e2f72c"
+ "root": "945fcfc6d40b863d1a1a4f6026b33d1dca35c378dbe3c4dec262940b8f6736a3"
 }

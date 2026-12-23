@@ -404,5 +404,8 @@
   },
   "integral.indicator_def": {
     "from": []
+  },
+  "floor.rational_def": {
+    "name": "rational"
   }
 }

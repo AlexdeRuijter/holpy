@@ -8,6 +8,16 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- **Four integral and measure facts are certified HOL Light imports** (library).
+  `has_real_integral_alt_conj` (`HAS_REAL_INTEGRAL_ALT`), `has_real_integral_affinity_conj`
+  (`HAS_REAL_INTEGRAL_AFFINITY`), `has_real_measure_real_interval_conj`
+  (`HAS_REAL_MEASURE_REAL_INTERVAL`) and `real_open_set_rational_conj`
+  (`REAL_OPEN_SET_RATIONAL`). `has_real_integral_alt`, `has_real_integral_affinity`,
+  `has_real_measure_real_interval1` and `_interval2`, and `real_open_set_rational` are proved
+  from them. `real_integral_spike`, `real_negligible_translation` and `_rev`, and
+  `has_real_measure_translation_eq` are proved without an import of their own. 255 statements
+  are certified. Over the whole library: ok 2,788, without proof 1,185, `sorry` 8, failing 1.
+  No statement was changed.
 - **Three facts about nets are certified HOL Light imports** (library). Nets have no definition
   in HolPy, so these can only come from outside: `eventually_and` (`EVENTUALLY_AND`),
   `eventually_atreal_conj` (`EVENTUALLY_ATREAL`) and `real_continuous_withinreal1_conj`

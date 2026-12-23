@@ -576,5 +576,21 @@
   "realanalysis.real_continuous_withinreal1_conj": {
     "source": "hol_light",
     "name": "real_continuous_withinreal"
+  },
+  "realintegral.has_real_integral_alt_conj": {
+    "source": "hol_light",
+    "name": "HAS_REAL_INTEGRAL_ALT"
+  },
+  "realintegral.has_real_integral_affinity_conj": {
+    "source": "hol_light",
+    "name": "HAS_REAL_INTEGRAL_AFFINITY"
+  },
+  "realintegral.has_real_measure_real_interval_conj": {
+    "source": "hol_light",
+    "name": "HAS_REAL_MEASURE_REAL_INTERVAL"
+  },
+  "realintegral.real_open_set_rational_conj": {
+    "source": "hol_light",
+    "name": "REAL_OPEN_SET_RATIONAL"
   }
 }

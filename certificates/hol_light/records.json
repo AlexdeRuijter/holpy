@@ -45,6 +45,27 @@
   "statement_sha256": "d1732a7b0f187f9ba9bd1a6e2e0bb6813e7457ce2a9d463ea6505d309344e78d",
   "target_sha256": "94032e815067f3291d23b8091b8198f869cc6213e4afcf3deabe0ce16a64e18d"
  },
+ "floor.rational_def": {
+  "context": "analysis",
+  "name": "rational",
+  "obligations": [
+   "floor.integer_def",
+   "floor.rational_def",
+   "logic_base.conjD1",
+   "logic_base.conjD2",
+   "logic_base.conjI",
+   "logic_base.exE",
+   "logic_base.exI",
+   "logic_base.negE",
+   "logic_base.negI",
+   "real.real_divide_def"
+  ],
+  "result": "proved",
+  "script_sha256": "7951930552fa39b057707343ea39ffd7c79ecff89d619bb7f016f5572f37733b",
+  "source": "hol_light",
+  "statement_sha256": "ac19e423e6f834967e0639c04110ae20c2e9a073af2337155100fe27032fac05",
+  "target_sha256": "46024986f2f6d3df4b64ed0cf0fdc3662ac0191c42e6eb5e19c9df2f2ce4a89a"
+ },
  "floor.real_abs_integer_lemma_conj": {
   "context": "analysis",
   "name": "REAL_ABS_INTEGER_LEMMA",
@@ -2776,6 +2797,52 @@
   "statement_sha256": "ad7087ef585460008947935e8ad1eaac87381cf6f71e6ec276f2124926085eb8",
   "target_sha256": "49407ce0f969ccea3ec0e58833fedb4176a94b847754682e160a91e71416edd8"
  },
+ "realintegral.has_real_integral_affinity_conj": {
+  "context": "analysis",
+  "name": "HAS_REAL_INTEGRAL_AFFINITY",
+  "obligations": [
+   "logic_base.conjD1",
+   "logic_base.conjD2",
+   "logic_base.conjI",
+   "logic_base.negE",
+   "logic_base.negI",
+   "misc.real_closed_interval_def",
+   "real.real_abs_def",
+   "real.real_minus_def",
+   "set.image_def"
+  ],
+  "result": "proved",
+  "script_sha256": "c26f7dba87a35f9c294e562cd67f957bd0a4fba8f57f00c90386a44c36b7b9d2",
+  "source": "hol_light",
+  "statement_sha256": "3b281eeec302da82050371ec8deed99dfb539d359d04f756384a13b3605598c1",
+  "target_sha256": "f3462caab3f2382870a7cbfa854ddaca88af0945ba321ce2b60075395e2cbf87"
+ },
+ "realintegral.has_real_integral_alt_conj": {
+  "context": "analysis",
+  "name": "HAS_REAL_INTEGRAL_ALT",
+  "obligations": [
+   "logic_base.conjD1",
+   "logic_base.conjD2",
+   "logic_base.conjI",
+   "logic_base.exE",
+   "logic_base.exI",
+   "logic_base.if_P",
+   "logic_base.if_not_P",
+   "misc.real_closed_interval_def",
+   "misc.real_open_interval_def",
+   "real.real_abs_def",
+   "real.real_less_def",
+   "real.real_minus_def",
+   "realintegral.real_integrable_on_def",
+   "realintegral.real_integral_def",
+   "set.subset_def"
+  ],
+  "result": "proved",
+  "script_sha256": "12d104952ce033c67f642d675cd8cb3b03ff1b991d578a911e9d3d0734df6cf1",
+  "source": "hol_light",
+  "statement_sha256": "8f4eee5e32b537b29ac7b4e746ee4c8d04ad9f612be19123bd5c6942332d6990",
+  "target_sha256": "6530a2132cb6a37263d3ec5ba396b31227b4f8f5d683e980754f76dfbdfa37c0"
+ },
  "realintegral.has_real_integral_bound_conj": {
   "context": "analysis",
   "name": "HAS_REAL_INTEGRAL_BOUND",
@@ -3056,6 +3123,25 @@
   "statement_sha256": "faa5830ed448b89c7e5e7d94fd6211b169609158c99dee4887296ba690e89fb5",
   "target_sha256": "36e7d3886260086061521a0384f30f345a1040af6635ec1b907344be03b77ed5"
  },
+ "realintegral.has_real_measure_real_interval_conj": {
+  "context": "analysis",
+  "name": "HAS_REAL_MEASURE_REAL_INTERVAL",
+  "obligations": [
+   "logic_base.conjD1",
+   "logic_base.conjD2",
+   "logic_base.conjI",
+   "misc.real_closed_interval_def",
+   "misc.real_open_interval_def",
+   "real.real_max_def",
+   "real.real_minus_def",
+   "realintegral.has_real_measure_def"
+  ],
+  "result": "proved",
+  "script_sha256": "8dd9d9e9fc506899a22a52926c12e69646de26e83b9fc81fedc54495c0069132",
+  "source": "hol_light",
+  "statement_sha256": "1210721a0b3526e4e8ac71164348962ce8fed8edbac69663911d18a018f5f039",
+  "target_sha256": "7bde4d277a13c96af1c2747eb5209a9f5683be2aaea6c0fda296b6cf88c90f77"
+ },
  "realintegral.real_fundamental_theorem_of_calculus_conj": {
   "context": "analysis",
   "name": "REAL_FUNDAMENTAL_THEOREM_OF_CALCULUS",
@@ -3255,6 +3341,26 @@
   "source": "hol_light",
   "statement_sha256": "34e075f91ced328a3c2e0e81fd0c4e9c4f73dda64bc4809e2e65d2f0fb9b0a36",
   "target_sha256": "1389058a284721a42e656527b5207098b35cfb546bc3bacc537db1207097bc10"
+ },
+ "realintegral.real_open_set_rational_conj": {
+  "context": "analysis",
+  "name": "REAL_OPEN_SET_RATIONAL",
+  "obligations": [
+   "floor.rational_def",
+   "logic_base.conjD1",
+   "logic_base.conjD2",
+   "logic_base.conjI",
+   "logic_base.exE",
+   "logic_base.exI",
+   "logic_base.negE",
+   "logic_base.negI",
+   "metric.real_open_def"
+  ],
+  "result": "proved",
+  "script_sha256": "92b164b0e31dac70485e0c75dfb023fdbdc36a52f40cdafaf881e2eaa452beda",
+  "source": "hol_light",
+  "statement_sha256": "da43e6c593eb19221b94ea4371244eb434ab0dbc5e60306b0b05fcbaca9a26cd",
+  "target_sha256": "43af4c7131a93b8edda3257f5b704fee89fe3d0411bc9d89c498e62e0b871da4"
  },
  "realseries.has_real_derivative_sequence_conj": {
   "context": "analysis",
