@@ -104,6 +104,25 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   stored by an older pyproof compiler, so `scripts/prove_library_gaps.py` rewrote them on every
   run. A second run now changes nothing.
 
+### Fixed
+
+- **Twelve false interval rules are corrected and proved, and the integral prover no longer
+  derives false bounds from them** (library, `holpy/integral/inequality.py`). The rules were
+  stored without proof and failed at boundary values, so `get_bounds_proof` returned false
+  theorems such as `x ∈ (1, 2) ⊢ 0 * x ∈ (0, 0)`. The corrected premises are
+  - `c > 0` for `mult_interval_pos_pos_lopen_ropen`, `mult_interval_pos_open`,
+    `mult_interval_pos_lopen` and `mult_interval_pos_ropen`;
+  - `¬(n = 0)` for `nat_power_interval_pos_open`, `nat_power_interval_pos_lopen`,
+    `nat_power_interval_pos_ropen` and `nat_power_interval_neg_even_open`;
+  - `p > 0` for `real_power_interval_pos_open`;
+  - `a > 0` for `real_power_interval_neg_open`, `real_power_interval_neg_lopen` and
+    `log_interval_open`.
+
+  With a factor or exponent 0 the bounds are now closed (`0 * x ∈ [0, 0]`, `x ^ 0 ∈ [1, 1]`).
+  `log x` and `x ^ p` with `p < 0` get no bounds on an interval that starts at 0, where they
+  are unbounded. New rules: `real_interval_lopen_subset_closed`,
+  `real_interval_ropen_subset_closed`, `mult_interval_nonneg_lopen_ropen`.
+
 ## [0.3.0] - 2026-12-17
 
 This release makes the library more trustworthy and pyproof easier to write in. Loading a
