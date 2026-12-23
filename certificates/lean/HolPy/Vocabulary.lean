@@ -1,10 +1,10 @@
 import Mathlib
-import HolPy.Check
+import HolPy.Tactic
 /-!
 How each HolPy constant is read in Lean. One line per constant.
 
 Every line is checked: HolPy's own definition or axioms of the constant, read through this
-table, are proved in Lean (`Obligations.lean`). So a line that differs from HolPy's
+table, are proved in Lean (`Statements.lean`). So a line that differs from HolPy's
 definition anywhere, for example at a division by zero, fails instead of being believed.
 -/
 namespace HolPy
@@ -33,6 +33,8 @@ def Pre (n : ℕ) : ℕ := n - 1
 def plus.nat (m n : ℕ) : ℕ := m + n
 def times.nat (m n : ℕ) : ℕ := m * n
 def minus.nat (m n : ℕ) : ℕ := m - n
+def nat_divide (m n : ℕ) : ℕ := m / n
+def nat_modulus (m n : ℕ) : ℕ := m % n
 def less_eq.nat (m n : ℕ) : Prop := m ≤ n
 def less.nat (m n : ℕ) : Prop := m < n
 def bit0 (n : ℕ) : ℕ := n + n

@@ -24,6 +24,13 @@ theorem real_abs (x : ℝ) : |x| = @ite _ (0 ≤ x) (Classical.propDecidable _) 
   · exact abs_of_neg (not_le.1 h)
 theorem nat_succ_mul (m n : ℕ) : (m + 1) * n = n + m * n := by ring
 theorem nat_le_succ (m n : ℕ) : (m ≤ n + 1) = (m = n + 1 ∨ m ≤ n) := propext (by omega)
+theorem nat_lt_zero (m : ℕ) : (m < 0) = False := eq_false (Nat.not_lt_zero m)
+theorem nat_lt_succ (m n : ℕ) : (m < n + 1) = (m = n ∨ m < n) := propext (by omega)
+theorem division (m n : ℕ) : @ite _ (n = 0) (Classical.propDecidable _)
+    (m / n = 0 ∧ m % n = m) (m = m / n * n + m % n ∧ m % n < n) := by
+  split_ifs with h
+  · simp [h]
+  · exact ⟨(Nat.div_add_mod' m n).symm, Nat.mod_lt m (Nat.pos_of_ne_zero h)⟩
 theorem nat_induct (P : ℕ → Prop) (x : ℕ) (h0 : P 0) (h : ∀ n, P n → P (n + 1)) : P x :=
   Nat.rec h0 h x
 
@@ -39,6 +46,16 @@ theorem sup_spec (s : Set ℝ) (h : ¬ s = ∅ ∧ ∃ b, ∀ x, x ∈ s → x �
   have l := isLUB_csSup (Set.ne_empty_iff_nonempty.1 hne) ⟨b, fun x hx => hb x hx⟩
   Classical.epsilon_spec (p := fun b => (∀ x, x ∈ s → x ≤ b) ∧ ∀ c, (∀ x, x ∈ s → x ≤ c) → b ≤ c)
     ⟨sSup s, fun _ hx => l.1 hx, fun _ hc => l.2 fun _ hx => hc _ hx⟩
+
+/-! ### Why Mathlib's `sqrt` is not HolPy's -/
+/-- HolPy's definition gives `sqrt (-4) = -2`; Mathlib's gives 0. -/
+theorem sqrt_differs : ¬ ∀ x : ℝ, Real.sqrt x =
+    Classical.epsilon fun y => SignType.sign y = SignType.sign x ∧ y ^ 2 = |x| := fun h => by
+  have e : ∃ y : ℝ, SignType.sign y = SignType.sign (-4 : ℝ) ∧ y ^ 2 = |(-4 : ℝ)| :=
+    ⟨-2, by norm_num [sign_neg], by norm_num⟩
+  have h2 := (Classical.epsilon_spec e).2
+  rw [← h (-4), Real.sqrt_eq_zero_of_nonpos (by norm_num)] at h2
+  norm_num at h2
 
 /-! ### Fekete's lemma -/
 theorem fekete (u : ℕ → ℝ) (h : Subadditive u) (hb : ∃ b, ∀ n : ℕ, b ≤ u n / n) :

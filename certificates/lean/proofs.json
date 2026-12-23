@@ -1,8 +1,14 @@
 {
  "pow_eventually_lt": "exists_pow_lt_of_lt_one",
  "bernoulli": "one_add_mul_le_pow",
- "fekete": "HolPyBridge.fekete",
- "borel_cantelli": "HolPyBridge.borel_cantelli",
+ "fekete": {
+  "by": "HolPyBridge.fekete",
+  "from": "Subadditive.tendsto_lim"
+ },
+ "borel_cantelli": {
+  "by": "HolPyBridge.borel_cantelli",
+  "from": "MeasureTheory.measure_setOfPred_frequently_eq_zero"
+ },
  "classical": "Classical.em",
  "extension": "funext",
  "eta_conversion": "rfl",
@@ -62,7 +68,6 @@
  "bit0_def": "rfl",
  "seq_lim_def": "Metric.tendsto_atTop",
  "real_minus_def": "sub_eq_add_neg",
- "real_abs_def": "HolPyBridge.real_abs",
  "if_P": "if_pos",
  "if_not_P": "if_neg",
  "real_divide_def": "div_eq_mul_inv",
@@ -73,5 +78,9 @@
  "inter_def": "rfl",
  "diff_def": "rfl",
  "univ_def": "rfl",
- "trueI": "True.intro"
+ "trueI": "True.intro",
+ "abs_def.real": "HolPyBridge.real_abs",
+ "division_0": "HolPyBridge.division",
+ "nat_less_def_1": "HolPyBridge.nat_lt_zero",
+ "nat_less_def_2": "HolPyBridge.nat_lt_succ"
 }
