@@ -744,6 +744,14 @@ NEW: List[Tuple[str, str, dict]] = [
         "name": "image_collect_forall", "ty": "thm",
         "vars": {"f": "'a ⇒ 'b", "P": "'a ⇒ bool", "Q": "'b ⇒ bool"},
         "prop": "(∀y. y ∈ image f {x. P x} ⟶ Q y) ⟷ (∀x. P x ⟶ Q (f x))"}),
+    ("transcendentals", "infsum", {
+        "name": "real_sums_eventually", "ty": "thm",
+        "vars": {"f": "nat ⇒ real", "l": "real", "s": "nat set"},
+        "prop": "real_sums f l s ⟷ (∀e. 0 < e ⟶ eventually (λn. abs (sum (s ∩ {0..n}) f - l) < e) sequentially)"}),
+    ("transcendentals", "real_sums_eventually", {
+        "name": "infsum_unique", "ty": "thm",
+        "vars": {"f": "nat ⇒ real", "l": "real", "s": "nat set"},
+        "prop": "real_sums f l s ⟶ infsum s f = l"}),
 ]
 
 
@@ -773,7 +781,7 @@ def export_lines(pt: ProofTerm) -> list:
 
 
 # Theories with pyproof sources in scripts/library_pyproofs/<theory>.py (see its __init__).
-PYPROOF_THEORIES = ["nat", "real", "limits", "floor", "realanalysis", "realderivative", "realseries", "realintegral"]
+PYPROOF_THEORIES = ["nat", "real", "limits", "floor", "realanalysis", "realderivative", "realseries", "transcendentals", "realintegral"]
 SOURCES: Dict[Tuple[str, str], dict] = {}  # (theory, theorem): where its pyproof source is
 
 
