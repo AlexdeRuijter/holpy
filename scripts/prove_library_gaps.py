@@ -15,12 +15,14 @@ stay as they are: nothing in the file is more basic.
 
 Usage, from the repository root::
 
-    python scripts/prove_library_gaps.py [--check]
+    python scripts/prove_library_gaps.py [--check] [--theory THEORY ...]
 
 ``--check`` builds and checks every proof but leaves the files untouched.
 
 Theorems listed in ``NEW`` are not in the library yet. The script inserts each after the
 theorem it names, then proves it like the others, so a later theorem may cite it.
+A module in ``scripts/library_pyproofs`` can also list its own helpers in a module-level
+``NEW = [(anchor, item), ...]``; they are added to ``NEW`` here.
 """
 
 from __future__ import annotations
@@ -793,21 +795,73 @@ def export_lines(pt: ProofTerm) -> list:
 
 
 # Theories with pyproof sources in scripts/library_pyproofs/<theory>.py (see its __init__).
-PYPROOF_THEORIES = ["nat", "real", "limits", "floor", "realanalysis", "realderivative", "realseries", "transcendentals", "realintegral"]
+# One name per line, so that branches adding a theory merge without conflicts.
+PYPROOF_THEORIES = [
+    "logic",
+    "nat",
+    "set",
+    "real",
+    "sums",
+    "card",
+    "realset",
+    "limits",
+    "floor",
+    "gcd",
+    "gcl",
+    "hoare",
+    "misc",
+    "metric",
+    "realanalysis",
+    "realderivative",
+    "realseries",
+    "transcendentals",
+    "realintegral",
+    "realgamma",
+    "interval_arith",
+    "prime",
+    "topology",
+    "trig_series",
+    "trig_exp_log",
+    "trig_sin_cos",
+]
+
+
+def _collect_module_new() -> None:
+    """Add each pyproof module's own ``NEW`` list to ``NEW``.
+
+    A module may define ``NEW = [(anchor, item), ...]``: helper theorems its theory lacks,
+    each inserted after the theorem ``anchor`` names. Keeping them next to their proofs means
+    two branches working on different theories do not edit the same list.
+    """
+    import importlib
+
+    have = {(thy, item["name"]) for thy, _after, item in NEW}
+    for thy in PYPROOF_THEORIES:
+        mod = importlib.import_module("scripts.library_pyproofs." + thy)
+        for after, item in getattr(mod, "NEW", []):
+            if (thy, item["name"]) not in have:
+                NEW.append((thy, after, item))
+                have.add((thy, item["name"]))
+
+
+_collect_module_new()
 SOURCES: Dict[Tuple[str, str], dict] = {}  # (theory, theorem): where its pyproof source is
 
 
-def compile_pyproofs() -> None:
+def compile_pyproofs(only: List[str] = None) -> None:
     """Compile the pyproof sources and add each proof to ``TARGETS``.
 
     Every theorem must compile without gaps and without an oracle; the replay in
-    :func:`process` then checks it at its own place in the theory file.
+    :func:`process` then checks it at its own place in the theory file. ``only`` restricts
+    the work to those theories.
     """
     import importlib
 
     from holpy.pyproof import compile_module
 
     for thy in PYPROOF_THEORIES:
+        if only and thy not in only:
+            continue
         mod = importlib.import_module("scripts.library_pyproofs." + thy)
         for it in compile_module(mod, theory=thy).items:
             # "conditional" here means: the proof is complete but cites library theorems that
@@ -818,7 +872,11 @@ def compile_pyproofs() -> None:
             if it.error or not ok or it.result.oracles:
                 raise SystemExit("%s.%s: not proved in pyproof: %s" % (
                     thy, it.name, it.error or it.status))
-            assert it.result.reproves == thy, (it.name, it.result.reproves)
+            if it.result.reproves != thy:
+                raise SystemExit(
+                    "%s.%s: %s.json has no theorem of this name. A helper theorem must be "
+                    "listed in the module's NEW; its statement is written into the file by a "
+                    "run without --check." % (thy, it.name, thy))
             name = it.name
             TARGETS.setdefault(thy, {})[name] = (lambda pt=it.result.pt: pt)
             SOURCES[(thy, name)] = dict(it.source, module="scripts.library_pyproofs." + thy)
@@ -875,13 +933,40 @@ def process(thy_name: str, write: bool, targets: Dict[str, Dict[str, Callable[[]
     return done
 
 
+def store_new_statements(only: List[str] = None) -> None:
+    """Write the statements of ``NEW`` theorems a theory file lacks, before compiling.
+
+    pyproof compiles a re-proof against the stored statement, so a new helper must be in the
+    file before its proof (or a proof citing it) compiles.
+    """
+    for thy_name in sorted({thy for thy, _after, _item in NEW}):
+        if only and thy_name not in only:
+            continue
+        path = Path(library_dir()) / (thy_name + ".json")
+        data = json.loads(path.read_text(encoding="utf-8"))
+        before = len(data["content"])
+        insert_new(thy_name, data["content"])
+        if len(data["content"]) != before:
+            path.write_text(json.dumps(data, indent=4, ensure_ascii=False, sort_keys=True), encoding="utf-8")
+
+
 def main() -> int:
     """Entry point."""
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--check", action="store_true", help="check the proofs, change nothing")
+    ap.add_argument("--theory", nargs="+", metavar="THEORY",
+                    help="only these theories (default: all); other theory files are not read "
+                         "for proofs and not written")
     args = ap.parse_args()
-    compile_pyproofs()
-    total = sum(process(name, not args.check) for name in TARGETS)
+    only = args.theory
+    if only:
+        unknown = sorted(set(only) - set(PYPROOF_THEORIES) - set(TARGETS))
+        if unknown:
+            ap.error("no proofs are listed for: " + ", ".join(unknown))
+    if not args.check:
+        store_new_statements(only)
+    compile_pyproofs(only)
+    total = sum(process(name, not args.check) for name in TARGETS if not only or name in only)
     print("%d proofs %s" % (total, "checked" if args.check else "stored"))
     return 0
 
