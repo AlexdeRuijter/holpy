@@ -8,6 +8,13 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- **exp, sin and cos are proved from their series** (library). `exp_sums`, `cos_sums` and
+  `sin_sums` link the definitions to `real_sums`; from them follow `real_exp_0`,
+  `real_exp_add`, the derivatives of exp, sin and cos, `sin_circle`, `sin_add`, `cos_add`,
+  `sin_neg`, `cos_neg`, `sin_nearzero`, the derivatives of log and atn, and `sin_series` and
+  `cos_series`. All 15 stored proofs in `transcendentals` that failed to replay and 12 with a
+  `sorry` are replaced by pyproof proofs. Over the whole library: ok 2,608, without proof
+  1,324, `sorry` 9, failing 1 (`sum_pos_lt`, which is false as stated).
 - **283 more library theorems replay cleanly** (library). Proofs written in pyproof
   (`scripts/library_pyproofs/`) replace missing, `sorry` and failing proofs in `logic`, `hoare`,
   `gcl`, `set`, `card`, `topology`, `misc`, `metric`, `realset`, `real`, `floor`, `sums`, `gcd`,

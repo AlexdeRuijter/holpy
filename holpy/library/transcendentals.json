@@ -47280,7 +47280,7 @@
             "prop": "1 + x ≤ exp x",
             "source": {
                 "function": "real_exp_le_x",
-                "line": 623,
+                "line": 2058,
                 "module": "scripts.library_pyproofs.transcendentals"
             },
             "ty": "thm",
@@ -67616,7 +67616,7 @@
             "prop": "abs (sin x) ≤ 1",
             "source": {
                 "function": "sin_bound",
-                "line": 685,
+                "line": 2120,
                 "module": "scripts.library_pyproofs.transcendentals"
             },
             "ty": "thm",
@@ -77914,7 +77914,7 @@
             "prop": "abs (cos x) ≤ 1",
             "source": {
                 "function": "cos_bound",
-                "line": 694,
+                "line": 2129,
                 "module": "scripts.library_pyproofs.transcendentals"
             },
             "ty": "thm",
@@ -99015,7 +99015,7 @@
             "prop": "0 < x ⟶ exp (log x) = x",
             "source": {
                 "function": "exp_log",
-                "line": 703,
+                "line": 2138,
                 "module": "scripts.library_pyproofs.transcendentals"
             },
             "ty": "thm",
@@ -110923,7 +110923,7 @@
             "prop": "integer ((of_nat n)::real)",
             "source": {
                 "function": "integer_real_of_nat",
-                "line": 739,
+                "line": 2174,
                 "module": "scripts.library_pyproofs.transcendentals"
             },
             "ty": "thm",
@@ -131770,7 +131770,7 @@
             "prop": "sin (n * pi) = 0 ⟷ integer n",
             "source": {
                 "function": "sin_pimul_eq_0",
-                "line": 748,
+                "line": 2183,
                 "module": "scripts.library_pyproofs.transcendentals"
             },
             "ty": "thm",
@@ -132709,7 +132709,7 @@
             "prop": "sin x = 0 ⟷ (∃n. integer n ∧ x = n * pi)",
             "source": {
                 "function": "sin_eq_0",
-                "line": 801,
+                "line": 2236,
                 "module": "scripts.library_pyproofs.transcendentals"
             },
             "ty": "thm",
@@ -133679,7 +133679,7 @@
             "prop": "sin x = 0 ⟷ (∃n. x = of_nat n * pi) ∨ (∃n. x = -(of_nat n * pi))",
             "source": {
                 "function": "sin_zero_pi",
-                "line": 825,
+                "line": 2260,
                 "module": "scripts.library_pyproofs.transcendentals"
             },
             "ty": "thm",
@@ -150838,7 +150838,7 @@
             "prop": "∃y. (-pi < y ∧ y ≤ pi) ∧ sin y = sin x ∧ cos y = cos x",
             "source": {
                 "function": "sincos_principal_value",
-                "line": 865,
+                "line": 2300,
                 "module": "scripts.library_pyproofs.transcendentals"
             },
             "ty": "thm",
@@ -154824,7 +154824,7 @@
             "prop": "cos x = 1 ⟷ (∃n. integer n ∧ x = 2 * n * pi)",
             "source": {
                 "function": "cos_eq_1",
-                "line": 896,
+                "line": 2331,
                 "module": "scripts.library_pyproofs.transcendentals"
             },
             "ty": "thm",
@@ -158963,7 +158963,7 @@
             "prop": "sin x = 1 ⟷ (∃n. integer n ∧ x = (2 * n + 1 / 2) * pi)",
             "source": {
                 "function": "sin_eq_1",
-                "line": 932,
+                "line": 2367,
                 "module": "scripts.library_pyproofs.transcendentals"
             },
             "ty": "thm",
@@ -166831,7 +166831,7 @@
             "prop": "sin x = -1 ⟷ (∃n. integer n ∧ x = (2 * n + 3 / 2) * pi)",
             "source": {
                 "function": "sin_eq_minus1",
-                "line": 959,
+                "line": 2394,
                 "module": "scripts.library_pyproofs.transcendentals"
             },
             "ty": "thm",
@@ -170692,7 +170692,7 @@
             "prop": "cos x = -1 ⟷ (∃n. integer n ∧ x = (2 * n + 1) * pi)",
             "source": {
                 "function": "cos_eq_minus1",
-                "line": 1009,
+                "line": 2444,
                 "module": "scripts.library_pyproofs.transcendentals"
             },
             "ty": "thm",
@@ -178109,7 +178109,7 @@
             ],
             "source": {
                 "function": "sin_eq",
-                "line": 1042,
+                "line": 2477,
                 "module": "scripts.library_pyproofs.transcendentals"
             },
             "ty": "thm",
@@ -183283,7 +183283,7 @@
             "prop": "tan (pi / 4) = 1",
             "source": {
                 "function": "tan_pi4",
-                "line": 1102,
+                "line": 2537,
                 "module": "scripts.library_pyproofs.transcendentals"
             },
             "ty": "thm",
@@ -207504,7 +207504,7 @@
             "prop": "¬(x = 0) ⟶ abs (sin x) < abs x",
             "source": {
                 "function": "real_abs_sin_bound_lt",
-                "line": 1115,
+                "line": 2550,
                 "module": "scripts.library_pyproofs.transcendentals"
             },
             "ty": "thm",
@@ -239085,7 +239085,7 @@
             "prop": "∃x. -(pi / 2) < x ∧ x < pi / 2 ∧ tan x = y",
             "source": {
                 "function": "tan_total",
-                "line": 1189,
+                "line": 2624,
                 "module": "scripts.library_pyproofs.transcendentals"
             },
             "ty": "thm",
@@ -239627,7 +239627,7 @@
             "prop": "-(pi / 2) < atn y ∧ atn y < pi / 2 ∧ tan (atn y) = y",
             "source": {
                 "function": "atn_works",
-                "line": 1255,
+                "line": 2690,
                 "module": "scripts.library_pyproofs.transcendentals"
             },
             "ty": "thm",
@@ -239671,7 +239671,7 @@
             "prop": "tan (atn y) = y",
             "source": {
                 "function": "atn_tan",
-                "line": 1280,
+                "line": 2715,
                 "module": "scripts.library_pyproofs.transcendentals"
             },
             "ty": "thm",
@@ -240684,7 +240684,7 @@
             "prop": "abs (atn y) < pi / 2",
             "source": {
                 "function": "atn_bound",
-                "line": 1287,
+                "line": 2722,
                 "module": "scripts.library_pyproofs.transcendentals"
             },
             "ty": "thm",
@@ -241109,7 +241109,7 @@
             "prop": "-(pi / 2) < x ⟶ x < pi / 2 ⟶ atn (tan x) = x",
             "source": {
                 "function": "tan_atn",
-                "line": 1296,
+                "line": 2731,
                 "module": "scripts.library_pyproofs.transcendentals"
             },
             "ty": "thm",
@@ -249753,7 +249753,7 @@
             "prop": "root n 1 = 1",
             "source": {
                 "function": "root_1",
-                "line": 1313,
+                "line": 2748,
                 "module": "scripts.library_pyproofs.transcendentals"
             },
             "ty": "thm",
@@ -253746,7 +253746,7 @@
             "prop": "root n (x ^ m) = root n x ^ m",
             "source": {
                 "function": "real_root_pow_gen",
-                "line": 1322,
+                "line": 2757,
                 "module": "scripts.library_pyproofs.transcendentals"
             },
             "ty": "thm",
@@ -260412,7 +260412,7 @@
             "prop": "0 ≤ x ⟶ 0 ≤ x ^ y",
             "source": {
                 "function": "rpow_pos_le",
-                "line": 1333,
+                "line": 2768,
                 "module": "scripts.library_pyproofs.transcendentals"
             },
             "ty": "thm",
@@ -264835,7 +264835,7 @@
             "prop": "0 ≤ x ⟶ x < y ⟶ 0 < z ⟶ x ^ z < y ^ z",
             "source": {
                 "function": "rpow_lt2",
-                "line": 1352,
+                "line": 2787,
                 "module": "scripts.library_pyproofs.transcendentals"
             },
             "ty": "thm",
@@ -265352,7 +265352,7 @@
             "prop": "(0::real) ^ y = (if y = 0 then 1 else 0)",
             "source": {
                 "function": "rpow_zero",
-                "line": 1373,
+                "line": 2808,
                 "module": "scripts.library_pyproofs.transcendentals"
             },
             "ty": "thm",
@@ -272718,7 +272718,7 @@
             "prop": "¬(x = 0) ⟶ x ^ ((of_nat::nat ⇒ real) m - (of_nat::nat ⇒ real) n) = x ^ m / x ^ n",
             "source": {
                 "function": "rpow_nat_sub",
-                "line": 1381,
+                "line": 2816,
                 "module": "scripts.library_pyproofs.transcendentals"
             },
             "ty": "thm",
@@ -278936,7 +278936,7 @@
             ],
             "source": {
                 "function": "rpow_add_integer",
-                "line": 1407,
+                "line": 2842,
                 "module": "scripts.library_pyproofs.transcendentals"
             },
             "ty": "thm",
@@ -296982,7 +296982,7 @@
             "prop": "¬(cos x = 0) ⟶ real_differentiable tan (atreal x)",
             "source": {
                 "function": "real_differentiable_at_tan",
-                "line": 1469,
+                "line": 2904,
                 "module": "scripts.library_pyproofs.transcendentals"
             },
             "ty": "thm",
@@ -309888,7 +309888,7 @@
             ],
             "source": {
                 "function": "reallim_rpow_compose",
-                "line": 1478,
+                "line": 2913,
                 "module": "scripts.library_pyproofs.transcendentals"
             },
             "ty": "thm",
@@ -312788,7 +312788,7 @@
             ],
             "source": {
                 "function": "real_cauchy_hadamard_radius_uniform",
-                "line": 1498,
+                "line": 2933,
                 "module": "scripts.library_pyproofs.transcendentals"
             },
             "ty": "thm",
