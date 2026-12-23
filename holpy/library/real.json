@@ -7712,7 +7712,7 @@
             "prop": "x > 0 ⟶ y > 0 ⟶ x * y > 0",
             "source": {
                 "function": "real_gt_mul",
-                "line": 754,
+                "line": 760,
                 "module": "scripts.library_pyproofs.real"
             },
             "ty": "thm",
@@ -17993,7 +17993,7 @@
             "prop": "x ≥ 0 ⟶ y > 0 ⟶ x / y ≥ 0",
             "source": {
                 "function": "real_ge_divide",
-                "line": 761,
+                "line": 767,
                 "module": "scripts.library_pyproofs.real"
             },
             "ty": "thm",

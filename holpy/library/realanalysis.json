@@ -12652,7 +12652,7 @@
             "prop": "real_bounded ({y. ∃n. y = u n}) ⟷ (∃B. ∀n. abs (u n) ≤ B)",
             "source": {
                 "function": "real_bounded_range",
-                "line": 1129,
+                "line": 1158,
                 "module": "scripts.library_pyproofs.realanalysis"
             },
             "ty": "thm",
@@ -12798,7 +12798,7 @@
             "prop": "n ≤ m ⟶ abs (sum ({k..n}) f) ≤ sum ({k..m}) (λi. abs (f i))",
             "source": {
                 "function": "abs_partial_sum_le",
-                "line": 1156,
+                "line": 1185,
                 "module": "scripts.library_pyproofs.realanalysis"
             },
             "ty": "thm",
@@ -22576,7 +22576,7 @@
             "prop": "real_summable (from k) f ⟶ real_bounded ({y. ∃n. y = sum ({k..n}) f})",
             "source": {
                 "function": "real_summable_imp_real_sums_bounded",
-                "line": 1173,
+                "line": 1202,
                 "module": "scripts.library_pyproofs.realanalysis"
             },
             "ty": "thm",
@@ -33158,7 +33158,7 @@
             "prop": "(∀n. abs (sum ({k..n}) f) ≤ B) ⟶ (∃C. ∀n. abs (sum ({0..n}) f) ≤ C)",
             "source": {
                 "function": "partial_sums_from_0_bounded",
-                "line": 1197,
+                "line": 1226,
                 "module": "scripts.library_pyproofs.realanalysis"
             },
             "ty": "thm",
@@ -48996,7 +48996,7 @@
             ],
             "source": {
                 "function": "bounded_partial_real_sums",
-                "line": 1218,
+                "line": 1247,
                 "module": "scripts.library_pyproofs.realanalysis"
             },
             "ty": "thm",
@@ -49318,7 +49318,7 @@
             "prop": "(∀i. N ≤ i ⟶ g (Suc i) ≤ g i) ⟶ N ≤ i ⟶ g (i + d) ≤ g i",
             "source": {
                 "function": "antitone_from_add",
-                "line": 1257,
+                "line": 1286,
                 "module": "scripts.library_pyproofs.realanalysis"
             },
             "ty": "thm",
@@ -51191,7 +51191,7 @@
             "prop": "(∀i. N ≤ i ⟶ g (Suc i) ≤ g i) ⟶ tendsto_real g 0 sequentially ⟶ N ≤ i ⟶ 0 ≤ g i",
             "source": {
                 "function": "antitone_to_0_nonneg",
-                "line": 1275,
+                "line": 1304,
                 "module": "scripts.library_pyproofs.realanalysis"
             },
             "ty": "thm",
@@ -64354,7 +64354,7 @@
             "prop": "abs s ≤ B ⟶ c ≤ b ⟶ abs (u - b * t) ≤ B * (a - b) ⟶ s = t + x ⟶ abs (u + b * x - c * s) ≤ B * (a - c)",
             "source": {
                 "function": "abel_step",
-                "line": 1291,
+                "line": 1320,
                 "module": "scripts.library_pyproofs.realanalysis"
             },
             "ty": "thm",
@@ -68109,7 +68109,7 @@
             "prop": "(∀j. abs (sum ({p..j}) f) ≤ B) ⟶ (∀i. p ≤ i ⟶ g (Suc i) ≤ g i) ⟶ abs (sum ({p..p + d}) (λi. g i * f i) - g (p + d + 1) * sum ({p..p + d}) f) ≤ B * (g p - g (p + d + 1))",
             "source": {
                 "function": "abel_summation_bound",
-                "line": 1306,
+                "line": 1335,
                 "module": "scripts.library_pyproofs.realanalysis"
             },
             "ty": "thm",
@@ -78960,7 +78960,7 @@
             "prop": "(∀j. abs (sum ({p..j}) f) ≤ B) ⟶ (∀i. N ≤ i ⟶ g (Suc i) ≤ g i) ⟶ tendsto_real g 0 sequentially ⟶ N ≤ p ⟶ abs (sum ({p..n}) (λi. g i * f i)) ≤ B * g p",
             "source": {
                 "function": "dirichlet_tail",
-                "line": 1340,
+                "line": 1369,
                 "module": "scripts.library_pyproofs.realanalysis"
             },
             "ty": "thm",
@@ -81538,7 +81538,7 @@
             ],
             "source": {
                 "function": "real_series_dirichlet",
-                "line": 1375,
+                "line": 1404,
                 "module": "scripts.library_pyproofs.realanalysis"
             },
             "ty": "thm",
@@ -108306,7 +108306,7 @@
             ],
             "source": {
                 "function": "real_abel_lemma",
-                "line": 1420,
+                "line": 1449,
                 "module": "scripts.library_pyproofs.realanalysis"
             },
             "ty": "thm",

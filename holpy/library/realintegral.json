@@ -21387,7 +21387,7 @@
             "prop": "(∀k. real_integrable_on (f k) s) ⟶ real_bounded ({y. ∃k. y = real_integral s (f k)}) ⟶ real_bounded ({y. ∃k. y = real_integral s (λx. -(f k x))})",
             "source": {
                 "function": "real_bounded_integrals_neg",
-                "line": 1258,
+                "line": 1277,
                 "module": "scripts.library_pyproofs.realintegral"
             },
             "ty": "thm",
@@ -21464,7 +21464,7 @@
             "prop": "real_integrable_on (λx. -(g x)) s ⟶ real_integrable_on g s",
             "source": {
                 "function": "real_integrable_neg_rev",
-                "line": 1273,
+                "line": 1292,
                 "module": "scripts.library_pyproofs.realintegral"
             },
             "ty": "thm",
@@ -21611,7 +21611,7 @@
             "prop": "(∀k. real_integrable_on (f k) s) ⟶ real_integrable_on g s ⟶ tendsto_real (λk. real_integral s (λx. -(f k x))) (real_integral s (λx. -(g x))) sequentially ⟶ tendsto_real (λk. real_integral s (f k)) (real_integral s g) sequentially",
             "source": {
                 "function": "reallim_integrals_neg",
-                "line": 1293,
+                "line": 1312,
                 "module": "scripts.library_pyproofs.realintegral"
             },
             "ty": "thm",
@@ -21741,7 +21741,7 @@
             "prop": "(∀k. real_integrable_on (f k) s) ⟶ real_integrable_on g s ⟶ tendsto_real (λk. real_integral s (λx. -(f k x))) (real_integral s g) sequentially ⟶ tendsto_real (λk. real_integral s (f k)) (real_integral s (λx. -(g x))) sequentially",
             "source": {
                 "function": "reallim_integrals_neg_swap",
-                "line": 1336,
+                "line": 1355,
                 "module": "scripts.library_pyproofs.realintegral"
             },
             "ty": "thm",
@@ -21818,7 +21818,7 @@
             "prop": "tendsto_real (λk. -(u k)) l sequentially ⟶ tendsto_real u (-l) sequentially",
             "source": {
                 "function": "reallim_neg_swap",
-                "line": 1284,
+                "line": 1303,
                 "module": "scripts.library_pyproofs.realintegral"
             },
             "ty": "thm",
@@ -21860,7 +21860,7 @@
             "prop": "(∃k. real_negligible k ∧ (∀x. x ∈ diff s k ⟶ tendsto_real (λk1. f k1 x) (-(g x)) sequentially)) ⟶ (∃g. ∃k. real_negligible k ∧ (∀x. x ∈ diff s k ⟶ tendsto_real (λk1. f k1 x) (g x) sequentially))",
             "source": {
                 "function": "exists_limit_from_neg",
-                "line": 1351,
+                "line": 1370,
                 "module": "scripts.library_pyproofs.realintegral"
             },
             "ty": "thm",
@@ -21903,7 +21903,7 @@
             "prop": "(∃k. real_negligible k ∧ (∀x. x ∈ diff s k ⟶ tendsto_real (λk1. f k1 x) (-(g x)) sequentially) ∧ real_integrable_on (λx. -(g x)) s ∧ tendsto_real (λk1. real_integral s (f k1)) (real_integral s (λx. -(g x))) sequentially) ⟶ (∃g. ∃k. real_negligible k ∧ (∀x. x ∈ diff s k ⟶ tendsto_real (λk1. f k1 x) (g x) sequentially) ∧ real_integrable_on g s ∧ tendsto_real (λk1. real_integral s (f k1)) (real_integral s g) sequentially)",
             "source": {
                 "function": "exists_limit_integral_from_neg",
-                "line": 1358,
+                "line": 1377,
                 "module": "scripts.library_pyproofs.realintegral"
             },
             "ty": "thm",
@@ -22226,7 +22226,7 @@
             ],
             "source": {
                 "function": "real_monotone_convergence_decreasing",
-                "line": 1308,
+                "line": 1327,
                 "module": "scripts.library_pyproofs.realintegral"
             },
             "ty": "thm",
@@ -22607,7 +22607,7 @@
             ],
             "source": {
                 "function": "real_beppo_levi_decreasing",
-                "line": 1365,
+                "line": 1384,
                 "module": "scripts.library_pyproofs.realintegral"
             },
             "ty": "thm",
@@ -23067,7 +23067,7 @@
             ],
             "source": {
                 "function": "real_beppo_levi_monotone_convergence_decreasing",
-                "line": 1393,
+                "line": 1412,
                 "module": "scripts.library_pyproofs.realintegral"
             },
             "ty": "thm",
@@ -42885,7 +42885,7 @@
             "prop": "⋃(insert x r) = x ∪ ⋃r",
             "source": {
                 "function": "Union_insert",
-                "line": 1101,
+                "line": 1120,
                 "module": "scripts.library_pyproofs.realintegral"
             },
             "ty": "thm",
@@ -43087,7 +43087,7 @@
             "prop": "finite r ⟶ ¬(x ∈ r) ⟶ real_measurable x ⟶ real_measurable (⋃r) ⟶ real_measure (⋃r) ≤ sum r (λs. real_measure s) ⟶ real_measurable (⋃(insert x r)) ∧ real_measure (⋃(insert x r)) ≤ sum (insert x r) (λs. real_measure s)",
             "source": {
                 "function": "real_measure_unions_step",
-                "line": 1144,
+                "line": 1163,
                 "module": "scripts.library_pyproofs.realintegral"
             },
             "ty": "thm",
@@ -43349,7 +43349,7 @@
             "prop": "((∀s. s ∈ r ⟶ real_measurable s) ⟶ real_measurable (⋃r) ∧ real_measure (⋃r) ≤ sum r (λs. real_measure s)) ⟶ ¬(x ∈ r) ⟶ finite r ⟶ (∀s. s ∈ insert x r ⟶ real_measurable s) ⟶ real_measurable (⋃(insert x r)) ∧ real_measure (⋃(insert x r)) ≤ sum (insert x r) (λs. real_measure s)",
             "source": {
                 "function": "real_measure_unions_ih",
-                "line": 1158,
+                "line": 1177,
                 "module": "scripts.library_pyproofs.realintegral"
             },
             "ty": "thm",
@@ -43633,7 +43633,7 @@
             ],
             "source": {
                 "function": "real_measure_unions_le",
-                "line": 1175,
+                "line": 1194,
                 "module": "scripts.library_pyproofs.realintegral"
             },
             "ty": "thm",
@@ -43976,7 +43976,7 @@
             ],
             "source": {
                 "function": "real_measure_unions_le_image",
-                "line": 1196,
+                "line": 1215,
                 "module": "scripts.library_pyproofs.realintegral"
             },
             "ty": "thm",
@@ -54894,7 +54894,7 @@
             "prop": "real_differentiable f (atreal x) ⟶ has_real_derivative f (real_derivative f x) (atreal x)",
             "source": {
                 "function": "real_differentiable_has_derivative",
-                "line": 855,
+                "line": 874,
                 "module": "scripts.library_pyproofs.realintegral"
             },
             "ty": "thm",
@@ -54953,7 +54953,7 @@
             "prop": "i = j ⟶ has_real_integral f i s ⟶ has_real_integral f j s",
             "source": {
                 "function": "has_real_integral_value_eq",
-                "line": 865,
+                "line": 884,
                 "module": "scripts.library_pyproofs.realintegral"
             },
             "ty": "thm",
@@ -63157,7 +63157,7 @@
             "prop": "0 < x ⟶ x ≤ 1 ⟶ abs (log x * x) ≤ 2 * sqrt x",
             "source": {
                 "function": "abs_log_mul_le",
-                "line": 1444,
+                "line": 1463,
                 "module": "scripts.library_pyproofs.realintegral"
             },
             "ty": "thm",
@@ -67548,7 +67548,7 @@
             "prop": "0 < e ⟶ (∃d. 0 < d ∧ (∀x. x ∈ real_closed_interval 0 b ⟶ abs (x - 0) < d ⟶ abs (log x * x - log 0 * 0) < e))",
             "source": {
                 "function": "log_mul_continuous_at_0",
-                "line": 1475,
+                "line": 1494,
                 "module": "scripts.library_pyproofs.realintegral"
             },
             "ty": "thm",
@@ -68231,7 +68231,7 @@
             "prop": "real_continuous_on (λx. log x * x) (real_closed_interval 0 b)",
             "source": {
                 "function": "real_continuous_on_log_mul_from_0",
-                "line": 1512,
+                "line": 1531,
                 "module": "scripts.library_pyproofs.realintegral"
             },
             "ty": "thm",
@@ -68932,7 +68932,7 @@
             "prop": "real_integrable_on (λx. log x) (real_closed_interval 0 b)",
             "source": {
                 "function": "real_integrable_on_log_from_0",
-                "line": 1535,
+                "line": 1554,
                 "module": "scripts.library_pyproofs.realintegral"
             },
             "ty": "thm",
@@ -69211,7 +69211,7 @@
             ],
             "source": {
                 "function": "real_integration_by_parts_simple_evalat",
-                "line": 872,
+                "line": 891,
                 "module": "scripts.library_pyproofs.realintegral"
             },
             "ty": "thm",
@@ -73137,7 +73137,7 @@
             "prop": "real_continuous_on g (real_closed_interval a b) ⟶ (∀x. x ∈ real_open_interval a b ⟶ has_real_derivative g (g1 x) (atreal x) ∧ 0 ≤ g1 x) ⟶ a ≤ u ⟶ u ≤ v ⟶ v ≤ b ⟶ g u ≤ g v",
             "source": {
                 "function": "nonneg_derivative_interior_mono",
-                "line": 898,
+                "line": 917,
                 "module": "scripts.library_pyproofs.realintegral"
             },
             "ty": "thm",
@@ -75208,7 +75208,7 @@
             "prop": "real_continuous_on f (real_closed_interval (g a) (g b)) ⟶ real_continuous_on g (real_closed_interval a b) ⟶ (∀x. x ∈ real_open_interval a b ⟶ has_real_derivative g (g1 x) (atreal x) ∧ 0 ≤ g1 x) ⟶ a ≤ b ⟶ has_real_integral (λx. f (g x) * g1 x) (real_integral (real_closed_interval (g a) (g b)) f) (real_closed_interval a b)",
             "source": {
                 "function": "has_real_integral_substitution_interior",
-                "line": 936,
+                "line": 955,
                 "module": "scripts.library_pyproofs.realintegral"
             },
             "ty": "thm",
@@ -75460,7 +75460,7 @@
             "prop": "real_continuous_on f (real_closed_interval c d) ⟶ real_continuous_on g (real_closed_interval a b) ⟶ (∀x. x ∈ real_open_interval a b ⟶ has_real_derivative g (g1 x) (atreal x) ∧ 0 ≤ g1 x) ⟶ a ≤ b ⟶ g a = c ⟶ g b = d ⟶ has_real_integral (λx. f (g x) * g1 x) (real_integral (real_closed_interval c d) f) (real_closed_interval a b)",
             "source": {
                 "function": "has_real_integral_substitution_ends",
-                "line": 990,
+                "line": 1009,
                 "module": "scripts.library_pyproofs.realintegral"
             },
             "ty": "thm",
@@ -75692,7 +75692,7 @@
             "prop": "real_continuous_on h t ⟶ real_continuous_on f s ⟶ (∀x. x ∈ t ⟶ h x ∈ s) ⟶ real_continuous_on (λx. f (h x)) t",
             "source": {
                 "function": "real_continuous_on_compose_maps",
-                "line": 1003,
+                "line": 1022,
                 "module": "scripts.library_pyproofs.realintegral"
             },
             "ty": "thm",
@@ -76435,7 +76435,7 @@
             ],
             "source": {
                 "function": "real_integral_substitution_simple_incr",
-                "line": 1020,
+                "line": 1039,
                 "module": "scripts.library_pyproofs.realintegral"
             },
             "ty": "thm",
@@ -79481,7 +79481,7 @@
             ],
             "source": {
                 "function": "real_integral_substitution_simple_decr",
-                "line": 1038,
+                "line": 1057,
                 "module": "scripts.library_pyproofs.realintegral"
             },
             "ty": "thm",

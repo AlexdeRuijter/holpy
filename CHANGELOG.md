@@ -153,6 +153,19 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   - `real_abel_lemma` needs `r < r0`, `real_differentiable_on_sqrt_compose` a differentiable
     `f`, and `real_differentiable_bound` differentiability as a requirement.
     `real_measure_unions_le` and `real_measure_unions_le_image` conclude `≤`, not `=`.
+- **Nine true statements are stored after the facts they follow from, and proved** (library).
+  Each stood before the facts its proof needs, so it could not be proved where it was. The
+  statements are unchanged. `eventually_imp_within` now follows `eventually_mono` (with
+  `nontrivial_limit_within`, which cites it), `real_gt_mul` follows `real_lt_mul`,
+  `real_ge_divide` follows `real_lt_inv`, `real_continuous_withinreal` follows
+  `real_continuous_within_tendsto`, `real_continuous_attains_sup` follows
+  `real_continuous_attains_inf`, and `has_real_integral_const` with the seven theorems that
+  rest on it follows `real_fundamental_theorem_of_calculus`. `atn_sqrt_3`, `atn_inv_sqrt_3`
+  and `pow_2_sqrt_abs_alt` follow `rpow_sqrt`; the last one moves from `real` to
+  `transcendentals`, where the real power is defined.
+
+  Over the whole library, with the corrections above: ok 2,779 to 2,852, without proof 1,190
+  to 1,154, `sorry` 8 to 4, failing 1 to 0.
 
 ## [0.3.0] - 2026-12-17
 

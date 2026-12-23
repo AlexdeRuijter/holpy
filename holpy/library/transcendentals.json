@@ -321775,7 +321775,7 @@
             "prop": "x ^ (2::nat) ^ (1 / 2) = abs x",
             "source": {
                 "function": "pow_2_sqrt_abs_alt",
-                "line": 4280,
+                "line": 4424,
                 "module": "scripts.library_pyproofs.transcendentals"
             },
             "ty": "thm",
@@ -321950,7 +321950,7 @@
             "prop": "atn (3 ^ (1 / 2)) = pi / 3",
             "source": {
                 "function": "atn_sqrt_3",
-                "line": 4288,
+                "line": 4432,
                 "module": "scripts.library_pyproofs.transcendentals"
             },
             "ty": "thm",
@@ -326846,7 +326846,7 @@
             "prop": "atn (1 / 3 * 3 ^ (1 / 2)) = pi / 6",
             "source": {
                 "function": "atn_inv_sqrt_3",
-                "line": 4300,
+                "line": 4444,
                 "module": "scripts.library_pyproofs.transcendentals"
             },
             "ty": "thm",
