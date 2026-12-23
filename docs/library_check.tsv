@@ -2396,8 +2396,8 @@ transcendentals	log_pos	ok		1 ≤ x ⟶ 0 ≤ log x	17	z3	0.01
 transcendentals	log_pos_lt	ok		1 < x ⟶ 0 < log x	17	z3	0.01	
 transcendentals	log_ge_zero	gaps		log x ≥ 0 ⟷ x ≥ 1	48	z3	0.01	
 transcendentals	log_gt_zero	noproof		log x > 0 ⟷ x > 1	0		0.00	
-transcendentals	log_le_zero	noproof		0 < x ⟶ log x ≤ 0 ⟷ x ≤ 1	0		0.00	
-transcendentals	log_lt_zero	noproof		0 < x ⟶ log x < 0 ⟷ x < 1	0		0.00	
+transcendentals	log_le_zero	ok		0 < x ⟶ log x ≤ 0 ⟷ x ≤ 1	511		0.26	
+transcendentals	log_lt_zero	ok		0 < x ⟶ log x < 0 ⟷ x < 1	501		0.08	
 transcendentals	log_product	ok		finite s ⟶ (∀x. x ∈ s ⟶ 0 < f x) ⟶ log (product s f) = sum s (λx. log (f x))	234	z3	0.10	
 transcendentals	sin_nearzero	noproof		∃x. 0 < x ∧ (∀y. 0 < y ⟶ y ≤ x ⟶ 0 < sin y)	0		0.00	
 transcendentals	sin_nontrivial	ok		∃x. 0 < x ∧ ¬(sin x = 0)	57	z3	0.17	
@@ -2769,7 +2769,7 @@ transcendentals	real_continuous_within_asn_strong	noproof		real_continuous asn (
 transcendentals	real_continuous_on_asn	ok		(∀x. x ∈ s ⟶ abs x ≤ 1) ⟶ real_continuous_on asn s	16	z3	0.05	
 transcendentals	real_continuous_within_acs_strong	noproof		real_continuous acs (within (atreal x) ({t. abs t ≤ 1}))	0		0.00	
 transcendentals	real_continuous_on_acs	ok		(∀x. x ∈ s ⟶ abs x ≤ 1) ⟶ real_continuous_on acs s	39		0.01	
-transcendentals	reallim_log_over_n	noproof		tendsto_real (λn. log (of_nat n) / of_nat n) 0 sequentially	0		0.00	
+transcendentals	reallim_log_over_n	ok		tendsto_real (λn. log (of_nat n) / of_nat n) 0 sequentially	6828		3.42	
 transcendentals	reallim_1_over_log	noproof		tendsto_real (λn. real_inverse (log (of_nat n))) 0 sequentially	0		0.00	
 transcendentals	reallim_x_times_log	noproof		tendsto_real (λx. x * log x) 0 (within (atreal 0) ({x. 0 ≤ x}))	0		0.00	
 transcendentals	reallim_root_refl	ok		tendsto_real (λn. root n (of_nat n)) 1 sequentially	262	z3	0.07	
