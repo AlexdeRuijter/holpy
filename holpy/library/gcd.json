@@ -6615,568 +6615,475 @@
             "num_gaps": 0,
             "proof": [
                 {
-                    "args": "divides n m",
+                    "args": "classical, {A: m = 0 ∨ m = n ∨ 2 * n ≤ m}",
                     "id": "0",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ (m = 0 ∨ m = n ∨ 2 * n ≤ m) ∨ ¬(m = 0 ∨ m = n ∨ 2 * n ≤ m)"
+                },
+                {
+                    "args": "m = 0 ∨ m = n ∨ 2 * n ≤ m",
+                    "id": "1",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "m = 0 ∨ m = n ∨ 2 * n ≤ m ⊢ m = 0 ∨ m = n ∨ 2 * n ≤ m"
+                },
+                {
+                    "args": "m = 0 ∨ m = n ∨ 2 * n ≤ m",
+                    "id": "2",
+                    "prevs": [
+                        "1"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ m = 0 ∨ m = n ∨ 2 * n ≤ m ⟶ m = 0 ∨ m = n ∨ 2 * n ≤ m"
+                },
+                {
+                    "args": "classical, {A: ¬(m = 0)}",
+                    "id": "3",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ ¬(m = 0) ∨ ¬¬(m = 0)"
+                },
+                {
+                    "args": "classical, {A: ¬(n = m)}",
+                    "id": "4",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ ¬(n = m) ∨ ¬¬(n = m)"
+                },
+                {
+                    "args": "¬(m = 0 ∨ m = n ∨ 2 * n ≤ m)",
+                    "id": "5",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "¬(m = 0 ∨ m = n ∨ 2 * n ≤ m) ⊢ ¬(m = 0 ∨ m = n ∨ 2 * n ≤ m)"
+                },
+                {
+                    "args": "m = n ∨ 2 * n ≤ m",
+                    "id": "6",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "m = n ∨ 2 * n ≤ m ⊢ m = n ∨ 2 * n ≤ m"
+                },
+                {
+                    "args": "disjI2, {A: m = 0, B: m = n ∨ 2 * n ≤ m}",
+                    "id": "7",
+                    "prevs": [
+                        "6"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "m = n ∨ 2 * n ≤ m ⊢ m = 0 ∨ m = n ∨ 2 * n ≤ m"
+                },
+                {
+                    "args": "negE",
+                    "id": "8",
+                    "prevs": [
+                        "5",
+                        "7"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬(m = 0 ∨ m = n ∨ 2 * n ≤ m), m = n ∨ 2 * n ≤ m ⊢ false"
+                },
+                {
+                    "args": "m = n ∨ 2 * n ≤ m",
+                    "id": "9",
+                    "prevs": [
+                        "8"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(m = 0 ∨ m = n ∨ 2 * n ≤ m) ⊢ m = n ∨ 2 * n ≤ m ⟶ false"
+                },
+                {
+                    "args": "negI",
+                    "id": "10",
+                    "prevs": [
+                        "9"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬(m = 0 ∨ m = n ∨ 2 * n ≤ m) ⊢ ¬(m = n ∨ 2 * n ≤ m)"
+                },
+                {
+                    "args": "2 * n ≤ m",
+                    "id": "11",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "2 * n ≤ m ⊢ 2 * n ≤ m"
+                },
+                {
+                    "args": "disjI2, {A: m = n, B: 2 * n ≤ m}",
+                    "id": "12",
+                    "prevs": [
+                        "11"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "2 * n ≤ m ⊢ m = n ∨ 2 * n ≤ m"
+                },
+                {
+                    "args": "negE",
+                    "id": "13",
+                    "prevs": [
+                        "10",
+                        "12"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬(m = 0 ∨ m = n ∨ 2 * n ≤ m), 2 * n ≤ m ⊢ false"
+                },
+                {
+                    "args": "2 * n ≤ m",
+                    "id": "14",
+                    "prevs": [
+                        "13"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(m = 0 ∨ m = n ∨ 2 * n ≤ m) ⊢ 2 * n ≤ m ⟶ false"
+                },
+                {
+                    "args": "negI",
+                    "id": "15",
+                    "prevs": [
+                        "14"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬(m = 0 ∨ m = n ∨ 2 * n ≤ m) ⊢ ¬(2 * n ≤ m)"
+                },
+                {
+                    "args": "divides n m",
+                    "id": "16",
                     "prevs": [],
                     "rule": "assume",
                     "th": "divides n m ⊢ divides n m"
                 },
                 {
-                    "args": "m = n ∨ 2 * n ≤ m ⟷ m = n * 1 ∨ n * 2 ≤ m",
-                    "id": "1",
+                    "args": "¬(m = 0)",
+                    "id": "17",
                     "prevs": [],
-                    "rule": "z3",
-                    "th": "⊢ m = n ∨ 2 * n ≤ m ⟷ m = n * 1 ∨ n * 2 ≤ m"
+                    "rule": "assume",
+                    "th": "¬(m = 0) ⊢ ¬(m = 0)"
                 },
                 {
-                    "args": "divides_def",
-                    "id": "2",
+                    "args": "¬(n = m)",
+                    "id": "18",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "¬(n = m) ⊢ ¬(n = m)"
+                },
+                {
+                    "args": "properly_divides_le_imp, {m: n, n: m}",
+                    "id": "19",
                     "prevs": [
-                        "0"
+                        "16",
+                        "17",
+                        "18"
                     ],
-                    "rule": "rewrite_fact",
-                    "th": "divides n m ⊢ ∃k. m = n * k"
+                    "rule": "apply_theorem_for",
+                    "th": "divides n m, ¬(m = 0), ¬(n = m) ⊢ 2 * n ≤ m"
                 },
                 {
-                    "args": "k, nat",
-                    "id": "3",
+                    "args": "negE",
+                    "id": "20",
+                    "prevs": [
+                        "15",
+                        "19"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬(m = 0 ∨ m = n ∨ 2 * n ≤ m), divides n m, ¬(m = 0), ¬(n = m) ⊢ false"
+                },
+                {
+                    "args": "¬(n = m)",
+                    "id": "21",
+                    "prevs": [
+                        "20"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(m = 0 ∨ m = n ∨ 2 * n ≤ m), divides n m, ¬(m = 0) ⊢ ¬(n = m) ⟶ false"
+                },
+                {
+                    "args": "m = n",
+                    "id": "22",
                     "prevs": [],
-                    "rule": "variable",
-                    "th": "⊢ _VAR k"
+                    "rule": "assume",
+                    "th": "m = n ⊢ m = n"
+                },
+                {
+                    "args": "disjI1, {A: m = n, B: 2 * n ≤ m}",
+                    "id": "23",
+                    "prevs": [
+                        "22"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "m = n ⊢ m = n ∨ 2 * n ≤ m"
+                },
+                {
+                    "args": "negE",
+                    "id": "24",
+                    "prevs": [
+                        "10",
+                        "23"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬(m = 0 ∨ m = n ∨ 2 * n ≤ m), m = n ⊢ false"
+                },
+                {
+                    "args": "m = n",
+                    "id": "25",
+                    "prevs": [
+                        "24"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(m = 0 ∨ m = n ∨ 2 * n ≤ m) ⊢ m = n ⟶ false"
+                },
+                {
+                    "args": "negI",
+                    "id": "26",
+                    "prevs": [
+                        "25"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬(m = 0 ∨ m = n ∨ 2 * n ≤ m) ⊢ ¬(m = n)"
+                },
+                {
+                    "args": "classical, {A: n = m}",
+                    "id": "27",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ n = m ∨ ¬(n = m)"
+                },
+                {
+                    "args": "n = m",
+                    "id": "28",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "n = m ⊢ n = m"
+                },
+                {
+                    "args": "n = m",
+                    "id": "29",
+                    "prevs": [
+                        "28"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ n = m ⟶ n = m"
+                },
+                {
+                    "args": "¬¬(n = m)",
+                    "id": "30",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "¬¬(n = m) ⊢ ¬¬(n = m)"
+                },
+                {
+                    "args": "negE",
+                    "id": "31",
+                    "prevs": [
+                        "30",
+                        "18"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬¬(n = m), ¬(n = m) ⊢ false"
+                },
+                {
+                    "args": "falseE, {A: n = m}",
+                    "id": "32",
+                    "prevs": [
+                        "31"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬¬(n = m), ¬(n = m) ⊢ n = m"
+                },
+                {
+                    "args": "¬(n = m)",
+                    "id": "33",
+                    "prevs": [
+                        "32"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬¬(n = m) ⊢ ¬(n = m) ⟶ n = m"
+                },
+                {
+                    "args": "disjE, {A: n = m, B: ¬(n = m), C: n = m}",
+                    "id": "34",
+                    "prevs": [
+                        "27",
+                        "29",
+                        "33"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬¬(n = m) ⊢ n = m"
                 },
                 {
                     "args": "",
-                    "id": "4",
-                    "prevs": [],
-                    "rule": "subproof",
-                    "th": "divides n m ⊢ m = n * 0 ⟶ m = 0 ∨ m = n * 1 ∨ n * 2 ≤ m"
+                    "id": "35",
+                    "prevs": [
+                        "34"
+                    ],
+                    "rule": "symmetric",
+                    "th": "¬¬(n = m) ⊢ m = n"
                 },
                 {
-                    "args": "m = n * 0",
-                    "id": "4.0",
+                    "args": "negE",
+                    "id": "36",
+                    "prevs": [
+                        "26",
+                        "35"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬(m = 0 ∨ m = n ∨ 2 * n ≤ m), ¬¬(n = m) ⊢ false"
+                },
+                {
+                    "args": "¬¬(n = m)",
+                    "id": "37",
+                    "prevs": [
+                        "36"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(m = 0 ∨ m = n ∨ 2 * n ≤ m) ⊢ ¬¬(n = m) ⟶ false"
+                },
+                {
+                    "args": "disjE, {A: ¬(n = m), B: ¬¬(n = m), C: false}",
+                    "id": "38",
+                    "prevs": [
+                        "4",
+                        "21",
+                        "37"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(m = 0 ∨ m = n ∨ 2 * n ≤ m), divides n m, ¬(m = 0) ⊢ false"
+                },
+                {
+                    "args": "¬(m = 0)",
+                    "id": "39",
+                    "prevs": [
+                        "38"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(m = 0 ∨ m = n ∨ 2 * n ≤ m), divides n m ⊢ ¬(m = 0) ⟶ false"
+                },
+                {
+                    "args": "¬¬(m = 0)",
+                    "id": "40",
                     "prevs": [],
                     "rule": "assume",
-                    "th": "m = n * 0 ⊢ m = n * 0"
-                },
-                {
-                    "args": "mult_0_right, n * 0 = 0",
-                    "id": "4.1",
-                    "prevs": [],
-                    "rule": "rewrite_goal",
-                    "th": "⊢ n * 0 = 0"
+                    "th": "¬¬(m = 0) ⊢ ¬¬(m = 0)"
                 },
                 {
                     "args": "m = 0",
-                    "id": "4.2",
-                    "prevs": [
-                        "4.0",
-                        "4.1"
-                    ],
-                    "rule": "rewrite_goal_with_prev",
-                    "th": "divides n m, m = n * 0 ⊢ m = 0"
+                    "id": "41",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "m = 0 ⊢ m = 0"
                 },
                 {
-                    "args": "disjI1, {A: m = 0, B: m = n * 1 ∨ n * 2 ≤ m}",
-                    "id": "4.3",
+                    "args": "disjI1, {A: m = 0, B: m = n ∨ 2 * n ≤ m}",
+                    "id": "42",
                     "prevs": [
-                        "4.2"
+                        "41"
                     ],
                     "rule": "apply_theorem_for",
-                    "th": "divides n m, m = n * 0 ⊢ m = 0 ∨ m = n * 1 ∨ n * 2 ≤ m"
+                    "th": "m = 0 ⊢ m = 0 ∨ m = n ∨ 2 * n ≤ m"
                 },
                 {
-                    "args": "",
-                    "id": "4.4",
+                    "args": "negE",
+                    "id": "43",
                     "prevs": [
-                        "4.0",
-                        "4.3"
-                    ],
-                    "rule": "intros",
-                    "th": "divides n m ⊢ m = n * 0 ⟶ m = 0 ∨ m = n * 1 ∨ n * 2 ≤ m"
-                },
-                {
-                    "args": "",
-                    "id": "5",
-                    "prevs": [],
-                    "rule": "subproof",
-                    "th": "divides n m ⊢ ∀n1. (m = n * n1 ⟶ m = 0 ∨ m = n * 1 ∨ n * 2 ≤ m) ⟶ m = n * Suc n1 ⟶ m = 0 ∨ m = n * 1 ∨ n * 2 ≤ m"
-                },
-                {
-                    "args": "m = n * k ⟶ m = 0 ∨ m = n * 1 ∨ n * 2 ≤ m",
-                    "id": "5.0",
-                    "prevs": [],
-                    "rule": "assume",
-                    "th": "m = n * k ⟶ m = 0 ∨ m = n * 1 ∨ n * 2 ≤ m ⊢ m = n * k ⟶ m = 0 ∨ m = n * 1 ∨ n * 2 ≤ m"
-                },
-                {
-                    "args": "m = n * Suc k",
-                    "id": "5.1",
-                    "prevs": [],
-                    "rule": "assume",
-                    "th": "m = n * Suc k ⊢ m = n * Suc k"
-                },
-                {
-                    "args": "mult_Suc_right",
-                    "id": "5.2",
-                    "prevs": [
-                        "5.1"
-                    ],
-                    "rule": "rewrite_fact",
-                    "th": "m = n * Suc k ⊢ m = n + n * k"
-                },
-                {
-                    "args": "",
-                    "id": "5.3",
-                    "prevs": [],
-                    "rule": "subproof",
-                    "th": "divides n m, m = n * Suc k, m = n * k ⟶ m = 0 ∨ m = n * 1 ∨ n * 2 ≤ m ⊢ k = 0 ⟶ m = 0 ∨ m = n * 1 ∨ n * 2 ≤ m"
-                },
-                {
-                    "args": "k = 0",
-                    "id": "5.3.0",
-                    "prevs": [],
-                    "rule": "assume",
-                    "th": "k = 0 ⊢ k = 0"
-                },
-                {
-                    "args": "",
-                    "id": "5.3.1",
-                    "prevs": [
-                        "5.3.0",
-                        "5.2"
-                    ],
-                    "rule": "rewrite_fact_with_prev",
-                    "th": "k = 0, m = n * Suc k ⊢ m = n + n * 0"
-                },
-                {
-                    "args": "mult_0_right",
-                    "id": "5.3.2",
-                    "prevs": [
-                        "5.3.1"
-                    ],
-                    "rule": "rewrite_fact",
-                    "th": "k = 0, m = n * Suc k ⊢ m = n + 0"
-                },
-                {
-                    "args": "add_0_right",
-                    "id": "5.3.3",
-                    "prevs": [
-                        "5.3.2"
-                    ],
-                    "rule": "rewrite_fact",
-                    "th": "k = 0, m = n * Suc k ⊢ m = n"
-                },
-                {
-                    "args": "mult_1_right, m = n * 1",
-                    "id": "5.3.4",
-                    "prevs": [
-                        "5.3.3"
-                    ],
-                    "rule": "rewrite_goal",
-                    "th": "divides n m, k = 0, m = n * Suc k, m = n * k ⟶ m = 0 ∨ m = n * 1 ∨ n * 2 ≤ m ⊢ m = n * 1"
-                },
-                {
-                    "args": "disjI1, {A: m = n * 1, B: n * 2 ≤ m}",
-                    "id": "5.3.5",
-                    "prevs": [
-                        "5.3.4"
-                    ],
-                    "rule": "apply_theorem_for",
-                    "th": "divides n m, k = 0, m = n * Suc k, m = n * k ⟶ m = 0 ∨ m = n * 1 ∨ n * 2 ≤ m ⊢ m = n * 1 ∨ n * 2 ≤ m"
-                },
-                {
-                    "args": "disjI2, {A: m = 0, B: m = n * 1 ∨ n * 2 ≤ m}",
-                    "id": "5.3.6",
-                    "prevs": [
-                        "5.3.5"
-                    ],
-                    "rule": "apply_theorem_for",
-                    "th": "divides n m, k = 0, m = n * Suc k, m = n * k ⟶ m = 0 ∨ m = n * 1 ∨ n * 2 ≤ m ⊢ m = 0 ∨ m = n * 1 ∨ n * 2 ≤ m"
-                },
-                {
-                    "args": "",
-                    "id": "5.3.7",
-                    "prevs": [
-                        "5.3.0",
-                        "5.3.6"
-                    ],
-                    "rule": "intros",
-                    "th": "divides n m, m = n * Suc k, m = n * k ⟶ m = 0 ∨ m = n * 1 ∨ n * 2 ≤ m ⊢ k = 0 ⟶ m = 0 ∨ m = n * 1 ∨ n * 2 ≤ m"
-                },
-                {
-                    "args": "",
-                    "id": "5.4",
-                    "prevs": [],
-                    "rule": "subproof",
-                    "th": "divides n m, m = n * Suc k, m = n * k ⟶ m = 0 ∨ m = n * 1 ∨ n * 2 ≤ m ⊢ ¬(k = 0) ⟶ m = 0 ∨ m = n * 1 ∨ n * 2 ≤ m"
-                },
-                {
-                    "args": "¬(k = 0)",
-                    "id": "5.4.0",
-                    "prevs": [],
-                    "rule": "assume",
-                    "th": "¬(k = 0) ⊢ ¬(k = 0)"
-                },
-                {
-                    "args": "le_1_2",
-                    "id": "5.4.1",
-                    "prevs": [
-                        "5.4.0"
+                        "5",
+                        "42"
                     ],
                     "rule": "apply_theorem",
-                    "th": "¬(k = 0) ⊢ 1 ≤ k"
+                    "th": "¬(m = 0 ∨ m = n ∨ 2 * n ≤ m), m = 0 ⊢ false"
                 },
                 {
-                    "args": "less_eq_refl, {n: n + n}",
-                    "id": "5.4.2",
-                    "prevs": [],
-                    "rule": "apply_theorem_for",
-                    "th": "⊢ n + n ≤ n + n"
-                },
-                {
-                    "args": "mult_2, 2 * n ≤ n + n",
-                    "id": "5.4.3",
+                    "args": "m = 0",
+                    "id": "44",
                     "prevs": [
-                        "5.4.2"
+                        "43"
                     ],
-                    "rule": "rewrite_goal",
-                    "th": "divides n m, ¬(k = 0), m = n * Suc k, m = n * k ⟶ m = 0 ∨ m = n * 1 ∨ n * 2 ≤ m ⊢ 2 * n ≤ n + n"
+                    "rule": "implies_intr",
+                    "th": "¬(m = 0 ∨ m = n ∨ 2 * n ≤ m) ⊢ m = 0 ⟶ false"
                 },
                 {
-                    "args": "mult_comm, n * 2 ≤ n + n",
-                    "id": "5.4.4",
+                    "args": "negI",
+                    "id": "45",
                     "prevs": [
-                        "5.4.3"
-                    ],
-                    "rule": "rewrite_goal",
-                    "th": "divides n m, ¬(k = 0), m = n * Suc k, m = n * k ⟶ m = 0 ∨ m = n * 1 ∨ n * 2 ≤ m ⊢ n * 2 ≤ n + n"
-                },
-                {
-                    "args": "mult_1_right, n * 2 ≤ n + n * 1",
-                    "id": "5.4.5",
-                    "prevs": [
-                        "5.4.4"
-                    ],
-                    "rule": "rewrite_goal",
-                    "th": "divides n m, ¬(k = 0), m = n * Suc k, m = n * k ⟶ m = 0 ∨ m = n * 1 ∨ n * 2 ≤ m ⊢ n * 2 ≤ n + n * 1"
-                },
-                {
-                    "args": "n + n * 1 ≤ n + n * k",
-                    "id": "5.4.6",
-                    "prevs": [
-                        "5.4.1"
-                    ],
-                    "rule": "z3",
-                    "th": "¬(k = 0) ⊢ n + n * 1 ≤ n + n * k"
-                },
-                {
-                    "args": "less_eq_trans",
-                    "id": "5.4.7",
-                    "prevs": [
-                        "5.4.5",
-                        "5.4.6"
+                        "44"
                     ],
                     "rule": "apply_theorem",
-                    "th": "divides n m, ¬(k = 0), m = n * Suc k, m = n * k ⟶ m = 0 ∨ m = n * 1 ∨ n * 2 ≤ m ⊢ n * 2 ≤ n + n * k"
+                    "th": "¬(m = 0 ∨ m = n ∨ 2 * n ≤ m) ⊢ ¬(m = 0)"
                 },
                 {
-                    "args": "n * 2 ≤ m",
-                    "id": "5.4.8",
+                    "args": "negE",
+                    "id": "46",
                     "prevs": [
-                        "5.2",
-                        "5.4.7"
-                    ],
-                    "rule": "rewrite_goal_with_prev",
-                    "th": "divides n m, ¬(k = 0), m = n * Suc k, m = n * k ⟶ m = 0 ∨ m = n * 1 ∨ n * 2 ≤ m ⊢ n * 2 ≤ m"
-                },
-                {
-                    "args": "disjI2, {A: m = n * 1, B: n * 2 ≤ m}",
-                    "id": "5.4.9",
-                    "prevs": [
-                        "5.4.8"
-                    ],
-                    "rule": "apply_theorem_for",
-                    "th": "divides n m, ¬(k = 0), m = n * Suc k, m = n * k ⟶ m = 0 ∨ m = n * 1 ∨ n * 2 ≤ m ⊢ m = n * 1 ∨ n * 2 ≤ m"
-                },
-                {
-                    "args": "disjI2, {A: m = 0, B: m = n * 1 ∨ n * 2 ≤ m}",
-                    "id": "5.4.10",
-                    "prevs": [
-                        "5.4.9"
-                    ],
-                    "rule": "apply_theorem_for",
-                    "th": "divides n m, ¬(k = 0), m = n * Suc k, m = n * k ⟶ m = 0 ∨ m = n * 1 ∨ n * 2 ≤ m ⊢ m = 0 ∨ m = n * 1 ∨ n * 2 ≤ m"
-                },
-                {
-                    "args": "",
-                    "id": "5.4.11",
-                    "prevs": [
-                        "5.4.0",
-                        "5.4.10"
-                    ],
-                    "rule": "intros",
-                    "th": "divides n m, m = n * Suc k, m = n * k ⟶ m = 0 ∨ m = n * 1 ∨ n * 2 ≤ m ⊢ ¬(k = 0) ⟶ m = 0 ∨ m = n * 1 ∨ n * 2 ≤ m"
-                },
-                {
-                    "args": "classical_cases",
-                    "id": "5.5",
-                    "prevs": [
-                        "5.3",
-                        "5.4"
+                        "40",
+                        "45"
                     ],
                     "rule": "apply_theorem",
-                    "th": "divides n m, m = n * Suc k, m = n * k ⟶ m = 0 ∨ m = n * 1 ∨ n * 2 ≤ m ⊢ m = 0 ∨ m = n * 1 ∨ n * 2 ≤ m"
+                    "th": "¬¬(m = 0), ¬(m = 0 ∨ m = n ∨ 2 * n ≤ m) ⊢ false"
                 },
                 {
-                    "args": "",
-                    "id": "5.6",
+                    "args": "¬¬(m = 0)",
+                    "id": "47",
+                    "prevs": [
+                        "46"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(m = 0 ∨ m = n ∨ 2 * n ≤ m) ⊢ ¬¬(m = 0) ⟶ false"
+                },
+                {
+                    "args": "disjE, {A: ¬(m = 0), B: ¬¬(m = 0), C: false}",
+                    "id": "48",
                     "prevs": [
                         "3",
-                        "5.0",
-                        "5.1",
-                        "5.5"
-                    ],
-                    "rule": "intros",
-                    "th": "divides n m ⊢ ∀k. (m = n * k ⟶ m = 0 ∨ m = n * 1 ∨ n * 2 ≤ m) ⟶ m = n * Suc k ⟶ m = 0 ∨ m = n * 1 ∨ n * 2 ≤ m"
-                },
-                {
-                    "args": "nat_induct, {P: λk. m = n * k ⟶ m = 0 ∨ m = n * 1 ∨ n * 2 ≤ m, x: k}",
-                    "id": "6",
-                    "prevs": [
-                        "4",
-                        "5"
+                        "39",
+                        "47"
                     ],
                     "rule": "apply_theorem_for",
-                    "th": "divides n m ⊢ m = n * k ⟶ m = 0 ∨ m = n * 1 ∨ n * 2 ≤ m"
+                    "th": "¬(m = 0 ∨ m = n ∨ 2 * n ≤ m), divides n m ⊢ false"
                 },
                 {
-                    "args": "m = 0 ∨ m = n ∨ 2 * n ≤ m",
-                    "id": "7",
+                    "args": "falseE, {A: m = 0 ∨ m = n ∨ 2 * n ≤ m}",
+                    "id": "49",
                     "prevs": [
-                        "1",
-                        "6"
+                        "48"
                     ],
-                    "rule": "rewrite_goal_with_prev",
-                    "th": "divides n m, m = n * k ⊢ m = 0 ∨ m = n ∨ 2 * n ≤ m"
+                    "rule": "apply_theorem_for",
+                    "th": "¬(m = 0 ∨ m = n ∨ 2 * n ≤ m), divides n m ⊢ m = 0 ∨ m = n ∨ 2 * n ≤ m"
                 },
                 {
-                    "args": "∃k. m = n * k",
-                    "id": "8",
+                    "args": "¬(m = 0 ∨ m = n ∨ 2 * n ≤ m)",
+                    "id": "50",
+                    "prevs": [
+                        "49"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "divides n m ⊢ ¬(m = 0 ∨ m = n ∨ 2 * n ≤ m) ⟶ m = 0 ∨ m = n ∨ 2 * n ≤ m"
+                },
+                {
+                    "args": "disjE, {A: m = 0 ∨ m = n ∨ 2 * n ≤ m, B: ¬(m = 0 ∨ m = n ∨ 2 * n ≤ m), C: m = 0 ∨ m = n ∨ 2 * n ≤ m}",
+                    "id": "51",
                     "prevs": [
                         "0",
                         "2",
-                        "3",
-                        "6",
-                        "7"
+                        "50"
                     ],
-                    "rule": "intros",
+                    "rule": "apply_theorem_for",
+                    "th": "divides n m ⊢ m = 0 ∨ m = n ∨ 2 * n ≤ m"
+                },
+                {
+                    "args": "divides n m",
+                    "id": "52",
+                    "prevs": [
+                        "51"
+                    ],
+                    "rule": "implies_intr",
                     "th": "⊢ divides n m ⟶ m = 0 ∨ m = n ∨ 2 * n ≤ m"
                 }
             ],
             "prop": "divides n m ⟶ m = 0 ∨ m = n ∨ 2 * n ≤ m",
-            "steps": [
-                {
-                    "goal": "m = n | 2 * n <= m <--> m = n * 1 | n * 2 <= m",
-                    "goal_id": "1",
-                    "method_name": "cut"
-                },
-                {
-                    "goal_id": "1",
-                    "method_name": "z3"
-                },
-                {
-                    "fact_ids": [
-                        "1"
-                    ],
-                    "goal_id": "2",
-                    "method_name": "rewrite_goal_with_prev"
-                },
-                {
-                    "fact_ids": [
-                        "0"
-                    ],
-                    "goal_id": "2",
-                    "method_name": "rewrite_fact",
-                    "sym": "false",
-                    "theorem": "divides_def"
-                },
-                {
-                    "fact_ids": [
-                        "2"
-                    ],
-                    "goal_id": "3",
-                    "method_name": "exists_elim",
-                    "names": "k"
-                },
-                {
-                    "fact_ids": [
-                        "4"
-                    ],
-                    "goal_id": "5",
-                    "method_name": "revert_intro"
-                },
-                {
-                    "goal_id": "4",
-                    "method_name": "induction",
-                    "theorem": "nat_induct",
-                    "var": "k"
-                },
-                {
-                    "goal_id": "4",
-                    "method_name": "introduction"
-                },
-                {
-                    "goal_id": "4.1",
-                    "method_name": "apply_backward_step",
-                    "theorem": "disjI1"
-                },
-                {
-                    "fact_ids": [
-                        "4.0"
-                    ],
-                    "goal_id": "4.1",
-                    "method_name": "rewrite_goal_with_prev"
-                },
-                {
-                    "goal_id": "4.1",
-                    "method_name": "rewrite_goal",
-                    "sym": "false",
-                    "theorem": "mult_0_right"
-                },
-                {
-                    "goal_id": "5",
-                    "method_name": "introduction",
-                    "names": "k"
-                },
-                {
-                    "fact_ids": [
-                        "5.1"
-                    ],
-                    "goal_id": "5.2",
-                    "method_name": "rewrite_fact",
-                    "sym": "false",
-                    "theorem": "mult_Suc_right"
-                },
-                {
-                    "case": "k=0",
-                    "fact_ids": [
-                        "5.2"
-                    ],
-                    "goal_id": "5.3",
-                    "method_name": "cases"
-                },
-                {
-                    "goal_id": "5.3",
-                    "method_name": "introduction"
-                },
-                {
-                    "fact_ids": [
-                        "5.3.0",
-                        "5.2"
-                    ],
-                    "goal_id": "5.3.1",
-                    "method_name": "rewrite_fact_with_prev"
-                },
-                {
-                    "fact_ids": [
-                        "5.3.1"
-                    ],
-                    "goal_id": "5.3.2",
-                    "method_name": "rewrite_fact",
-                    "sym": "false",
-                    "theorem": "mult_0_right"
-                },
-                {
-                    "fact_ids": [
-                        "5.3.2"
-                    ],
-                    "goal_id": "5.3.3",
-                    "method_name": "rewrite_fact",
-                    "sym": "false",
-                    "theorem": "add_0_right"
-                },
-                {
-                    "goal_id": "5.3.4",
-                    "method_name": "apply_backward_step",
-                    "theorem": "disjI2"
-                },
-                {
-                    "goal_id": "5.3.4",
-                    "method_name": "apply_backward_step",
-                    "theorem": "disjI1"
-                },
-                {
-                    "goal_id": "5.3.4",
-                    "method_name": "rewrite_goal",
-                    "sym": "false",
-                    "theorem": "mult_1_right"
-                },
-                {
-                    "goal_id": "5.4",
-                    "method_name": "introduction"
-                },
-                {
-                    "fact_ids": [
-                        "5.4.0"
-                    ],
-                    "goal_id": "5.4.1",
-                    "method_name": "apply_forward_step",
-                    "theorem": "le_1_2"
-                },
-                {
-                    "goal_id": "5.4.2",
-                    "method_name": "apply_backward_step",
-                    "theorem": "disjI2"
-                },
-                {
-                    "goal_id": "5.4.2",
-                    "method_name": "apply_backward_step",
-                    "theorem": "disjI2"
-                },
-                {
-                    "fact_ids": [
-                        "5.2"
-                    ],
-                    "goal_id": "5.4.2",
-                    "method_name": "rewrite_goal_with_prev"
-                },
-                {
-                    "goal_id": "5.4.2",
-                    "method_name": "apply_backward_step",
-                    "param_m": "n + n * 1",
-                    "theorem": "less_eq_trans"
-                },
-                {
-                    "goal_id": "5.4.2",
-                    "method_name": "rewrite_goal",
-                    "sym": "false",
-                    "theorem": "mult_1_right"
-                },
-                {
-                    "goal_id": "5.4.2",
-                    "method_name": "rewrite_goal",
-                    "sym": "false",
-                    "theorem": "mult_comm"
-                },
-                {
-                    "goal_id": "5.4.2",
-                    "method_name": "rewrite_goal",
-                    "sym": "false",
-                    "theorem": "mult_2"
-                },
-                {
-                    "goal_id": "5.4.2",
-                    "method_name": "apply_backward_step",
-                    "theorem": "less_eq_refl"
-                },
-                {
-                    "fact_ids": [
-                        "5.4.1"
-                    ],
-                    "goal_id": "5.4.6",
-                    "method_name": "z3"
-                }
-            ],
+            "source": {
+                "function": "divides_cases",
+                "line": 13,
+                "module": "scripts.library_pyproofs.gcd"
+            },
             "ty": "thm",
             "vars": {
                 "m": "nat",
@@ -21896,1021 +21803,3035 @@
             "num_gaps": 0,
             "proof": [
                 {
-                    "args": "",
+                    "args": "less_eq (gcd m n)",
                     "id": "0",
                     "prevs": [],
-                    "rule": "subproof",
-                    "th": "⊢ n = 0 ⟶ gcd m n ≤ min m n ⟷ m = 0 ⟷ n = 0"
+                    "rule": "reflexive",
+                    "th": "⊢ less_eq (gcd m n) = (less_eq (gcd m n))"
                 },
                 {
-                    "args": "n = 0",
-                    "id": "0.0",
+                    "args": "m ≤ n",
+                    "id": "1",
                     "prevs": [],
                     "rule": "assume",
-                    "th": "n = 0 ⊢ n = 0"
+                    "th": "m ≤ n ⊢ m ≤ n"
+                },
+                {
+                    "args": "min_simp1, {m: m, n: n}",
+                    "id": "2",
+                    "prevs": [
+                        "1"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "m ≤ n ⊢ min m n = m"
                 },
                 {
                     "args": "",
-                    "id": "0.1",
-                    "prevs": [],
-                    "rule": "subproof",
-                    "th": "n = 0 ⊢ m = 0 ⟶ (if m = 0 then m else 0) = 0"
-                },
-                {
-                    "args": "m = 0",
-                    "id": "0.1.0",
-                    "prevs": [],
-                    "rule": "assume",
-                    "th": "m = 0 ⊢ m = 0"
-                },
-                {
-                    "args": "if_P, (if m = 0 then m else 0) = 0",
-                    "id": "0.1.1",
+                    "id": "3",
                     "prevs": [
-                        "0.1.0",
-                        "0.1.0"
+                        "0",
+                        "2"
                     ],
-                    "rule": "rewrite_goal",
-                    "th": "m = 0, n = 0 ⊢ (if m = 0 then m else 0) = 0"
+                    "rule": "combination",
+                    "th": "m ≤ n ⊢ gcd m n ≤ min m n ⟷ gcd m n ≤ m"
                 },
                 {
-                    "args": "",
-                    "id": "0.1.2",
-                    "prevs": [
-                        "0.1.0",
-                        "0.1.1"
-                    ],
-                    "rule": "intros",
-                    "th": "n = 0 ⊢ m = 0 ⟶ (if m = 0 then m else 0) = 0"
-                },
-                {
-                    "args": "",
-                    "id": "0.2",
-                    "prevs": [],
-                    "rule": "subproof",
-                    "th": "n = 0 ⊢ ¬(m = 0) ⟶ (if m = 0 then m else 0) = 0"
-                },
-                {
-                    "args": "¬(m = 0)",
-                    "id": "0.2.0",
-                    "prevs": [],
-                    "rule": "assume",
-                    "th": "¬(m = 0) ⊢ ¬(m = 0)"
-                },
-                {
-                    "args": "if_not_P, (if m = 0 then m else 0) = 0",
-                    "id": "0.2.1",
-                    "prevs": [
-                        "0.2.0"
-                    ],
-                    "rule": "rewrite_goal",
-                    "th": "¬(m = 0) ⊢ (if m = 0 then m else 0) = 0"
-                },
-                {
-                    "args": "",
-                    "id": "0.2.2",
-                    "prevs": [
-                        "0.2.0",
-                        "0.2.1"
-                    ],
-                    "rule": "intros",
-                    "th": "n = 0 ⊢ ¬(m = 0) ⟶ (if m = 0 then m else 0) = 0"
-                },
-                {
-                    "args": "classical_cases",
-                    "id": "0.3",
-                    "prevs": [
-                        "0.1",
-                        "0.2"
-                    ],
-                    "rule": "apply_theorem",
-                    "th": "n = 0 ⊢ (if m = 0 then m else 0) = 0"
-                },
-                {
-                    "args": "nat_less_eq_def_1, (if m ≤ 0 then m else 0) = 0",
-                    "id": "0.4",
-                    "prevs": [
-                        "0.3"
-                    ],
-                    "rule": "rewrite_goal",
-                    "th": "n = 0 ⊢ (if m ≤ 0 then m else 0) = 0"
-                },
-                {
-                    "args": "min_def, min m 0 = 0",
-                    "id": "0.5",
-                    "prevs": [
-                        "0.4"
-                    ],
-                    "rule": "rewrite_goal",
-                    "th": "n = 0 ⊢ min m 0 = 0"
-                },
-                {
-                    "args": "",
-                    "id": "0.6",
-                    "prevs": [],
-                    "rule": "subproof",
-                    "th": "n = 0 ⊢ m = 0 ⟶ m = 0 ⟷ (0::nat) = 0"
-                },
-                {
-                    "args": "m = 0",
-                    "id": "0.6.0",
-                    "prevs": [],
-                    "rule": "assume",
-                    "th": "m = 0 ⊢ m = 0"
-                },
-                {
-                    "args": "",
-                    "id": "0.6.1",
-                    "prevs": [],
-                    "rule": "subproof",
-                    "th": "m = 0, n = 0 ⊢ m = 0 ⟶ (0::nat) = 0"
-                },
-                {
-                    "args": "eq_refl, {x: (0::nat)}",
-                    "id": "0.6.1.0",
+                    "args": "gcd_le, {m: m, n: n}",
+                    "id": "4",
                     "prevs": [],
                     "rule": "apply_theorem_for",
-                    "th": "⊢ (0::nat) = 0"
+                    "th": "⊢ gcd m n ≤ m ⟷ (m = 0 ⟶ n = 0)"
                 },
                 {
                     "args": "",
-                    "id": "0.6.1.1",
+                    "id": "5",
                     "prevs": [
-                        "0.6.0",
-                        "0.6.1.0"
+                        "3",
+                        "4"
                     ],
-                    "rule": "intros",
-                    "th": "n = 0 ⊢ m = 0 ⟶ (0::nat) = 0"
+                    "rule": "transitive",
+                    "th": "m ≤ n ⊢ gcd m n ≤ min m n ⟷ (m = 0 ⟶ n = 0)"
+                },
+                {
+                    "args": "classical, {A: (m = 0 ⟶ n = 0) ⟷ m = 0 ⟷ n = 0}",
+                    "id": "6",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ ((m = 0 ⟶ n = 0) ⟷ m = 0 ⟷ n = 0) ∨ ¬((m = 0 ⟶ n = 0) ⟷ m = 0 ⟷ n = 0)"
+                },
+                {
+                    "args": "(m = 0 ⟶ n = 0) ⟷ m = 0 ⟷ n = 0",
+                    "id": "7",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "(m = 0 ⟶ n = 0) ⟷ m = 0 ⟷ n = 0 ⊢ (m = 0 ⟶ n = 0) ⟷ m = 0 ⟷ n = 0"
+                },
+                {
+                    "args": "(m = 0 ⟶ n = 0) ⟷ m = 0 ⟷ n = 0",
+                    "id": "8",
+                    "prevs": [
+                        "7"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ (m = 0 ⟶ n = 0) ⟷ m = 0 ⟷ n = 0 ⟶ (m = 0 ⟶ n = 0) ⟷ m = 0 ⟷ n = 0"
+                },
+                {
+                    "args": "classical, {A: n = 0}",
+                    "id": "9",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ n = 0 ∨ ¬(n = 0)"
+                },
+                {
+                    "args": "classical, {A: m = 0 ⟶ n = 0}",
+                    "id": "10",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ (m = 0 ⟶ n = 0) ∨ ¬(m = 0 ⟶ n = 0)"
+                },
+                {
+                    "args": "classical, {A: (0::nat) = 0 ⟶ n = 0}",
+                    "id": "11",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ ((0::nat) = 0 ⟶ n = 0) ∨ ¬((0::nat) = 0 ⟶ n = 0)"
+                },
+                {
+                    "args": "classical, {A: (0::nat) = 0}",
+                    "id": "12",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ (0::nat) = 0 ∨ ¬((0::nat) = 0)"
+                },
+                {
+                    "args": "(equals::bool ⇒ bool ⇒ bool)",
+                    "id": "13",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ (equals::bool ⇒ bool ⇒ bool) = equals"
+                },
+                {
+                    "args": "(λ_taut_z. ¬((0::nat) = 0 ⟷ _taut_z = 0)) n",
+                    "id": "14",
+                    "prevs": [],
+                    "rule": "beta_conv",
+                    "th": "⊢ (λ_taut_z. ¬((0::nat) = 0 ⟷ _taut_z = 0)) n ⟷ ¬((0::nat) = 0 ⟷ n = 0)"
                 },
                 {
                     "args": "",
-                    "id": "0.6.2",
+                    "id": "15",
+                    "prevs": [
+                        "13",
+                        "14"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ (equals ((λ_taut_z. ¬((0::nat) = 0 ⟷ _taut_z = 0)) n)) = (equals (¬((0::nat) = 0 ⟷ n = 0)))"
+                },
+                {
+                    "args": "(λ_taut_z::nat. ¬((0::nat) = 0 ⟷ _taut_z = 0)) 0",
+                    "id": "16",
                     "prevs": [],
-                    "rule": "subproof",
-                    "th": "m = 0, n = 0 ⊢ (0::nat) = 0 ⟶ m = 0"
+                    "rule": "beta_conv",
+                    "th": "⊢ (λ_taut_z::nat. ¬((0::nat) = 0 ⟷ _taut_z = 0)) 0 ⟷ ¬((0::nat) = 0 ⟷ (0::nat) = 0)"
+                },
+                {
+                    "args": "",
+                    "id": "17",
+                    "prevs": [
+                        "15",
+                        "16"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ ((λ_taut_z. ¬((0::nat) = 0 ⟷ _taut_z = 0)) n ⟷ (λ_taut_z::nat. ¬((0::nat) = 0 ⟷ _taut_z = 0)) 0) ⟷ ¬((0::nat) = 0 ⟷ n = 0) ⟷ ¬((0::nat) = 0 ⟷ (0::nat) = 0)"
+                },
+                {
+                    "args": "λ_taut_z::nat. ¬((0::nat) = 0 ⟷ _taut_z = 0)",
+                    "id": "18",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ (λ_taut_z::nat. ¬((0::nat) = 0 ⟷ _taut_z = 0)) = (λ_taut_z. ¬((0::nat) = 0 ⟷ _taut_z = 0))"
+                },
+                {
+                    "args": "(0::nat) = 0 ⟶ n = 0",
+                    "id": "19",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "(0::nat) = 0 ⟶ n = 0 ⊢ (0::nat) = 0 ⟶ n = 0"
                 },
                 {
                     "args": "(0::nat) = 0",
-                    "id": "0.6.2.0",
+                    "id": "20",
                     "prevs": [],
                     "rule": "assume",
                     "th": "(0::nat) = 0 ⊢ (0::nat) = 0"
                 },
                 {
                     "args": "",
-                    "id": "0.6.2.1",
+                    "id": "21",
                     "prevs": [
-                        "0.6.2.0",
-                        "0.6.0"
+                        "19",
+                        "20"
                     ],
-                    "rule": "intros",
-                    "th": "m = 0, n = 0 ⊢ (0::nat) = 0 ⟶ m = 0"
-                },
-                {
-                    "args": "iffI",
-                    "id": "0.6.3",
-                    "prevs": [
-                        "0.6.1",
-                        "0.6.2"
-                    ],
-                    "rule": "apply_theorem",
-                    "th": "m = 0, n = 0 ⊢ m = 0 ⟷ (0::nat) = 0"
+                    "rule": "implies_elim",
+                    "th": "(0::nat) = 0 ⟶ n = 0, (0::nat) = 0 ⊢ n = 0"
                 },
                 {
                     "args": "",
-                    "id": "0.6.4",
+                    "id": "22",
                     "prevs": [
-                        "0.6.0",
-                        "0.6.3"
+                        "18",
+                        "21"
                     ],
-                    "rule": "intros",
-                    "th": "n = 0 ⊢ m = 0 ⟶ m = 0 ⟷ (0::nat) = 0"
+                    "rule": "combination",
+                    "th": "(0::nat) = 0 ⟶ n = 0, (0::nat) = 0 ⊢ (λ_taut_z. ¬((0::nat) = 0 ⟷ _taut_z = 0)) n ⟷ (λ_taut_z::nat. ¬((0::nat) = 0 ⟷ _taut_z = 0)) 0"
                 },
                 {
                     "args": "",
-                    "id": "0.7",
-                    "prevs": [],
-                    "rule": "subproof",
-                    "th": "n = 0 ⊢ m = 0 ⟷ (0::nat) = 0 ⟶ m = 0"
-                },
-                {
-                    "args": "m = 0 ⟷ (0::nat) = 0",
-                    "id": "0.7.0",
-                    "prevs": [],
-                    "rule": "assume",
-                    "th": "m = 0 ⟷ (0::nat) = 0 ⊢ m = 0 ⟷ (0::nat) = 0"
-                },
-                {
-                    "args": "m = 0",
-                    "id": "0.7.1",
+                    "id": "23",
                     "prevs": [
-                        "0.7.0"
+                        "17",
+                        "22"
                     ],
-                    "rule": "rewrite_goal_with_prev",
-                    "th": "m = 0 ⟷ (0::nat) = 0 ⊢ m = 0"
+                    "rule": "equal_elim",
+                    "th": "(0::nat) = 0 ⟶ n = 0, (0::nat) = 0 ⊢ ¬((0::nat) = 0 ⟷ n = 0) ⟷ ¬((0::nat) = 0 ⟷ (0::nat) = 0)"
+                },
+                {
+                    "args": "(λ_taut_z. ¬(_taut_z = 0 ⟷ n = 0)) m",
+                    "id": "24",
+                    "prevs": [],
+                    "rule": "beta_conv",
+                    "th": "⊢ (λ_taut_z. ¬(_taut_z = 0 ⟷ n = 0)) m ⟷ ¬(m = 0 ⟷ n = 0)"
                 },
                 {
                     "args": "",
-                    "id": "0.7.2",
+                    "id": "25",
                     "prevs": [
-                        "0.7.0",
-                        "0.7.1"
+                        "13",
+                        "24"
                     ],
-                    "rule": "intros",
-                    "th": "n = 0 ⊢ m = 0 ⟷ (0::nat) = 0 ⟶ m = 0"
+                    "rule": "combination",
+                    "th": "⊢ (equals ((λ_taut_z. ¬(_taut_z = 0 ⟷ n = 0)) m)) = (equals (¬(m = 0 ⟷ n = 0)))"
                 },
                 {
-                    "args": "iffI",
-                    "id": "0.8",
-                    "prevs": [
-                        "0.6",
-                        "0.7"
-                    ],
-                    "rule": "apply_theorem",
-                    "th": "n = 0 ⊢ m = 0 ⟷ m = 0 ⟷ (0::nat) = 0"
-                },
-                {
-                    "args": "nat_less_eq_def_1, m ≤ 0 ⟷ m = 0 ⟷ (0::nat) = 0",
-                    "id": "0.9",
-                    "prevs": [
-                        "0.8"
-                    ],
-                    "rule": "rewrite_goal",
-                    "th": "n = 0 ⊢ m ≤ 0 ⟷ m = 0 ⟷ (0::nat) = 0"
-                },
-                {
-                    "args": "m ≤ min m 0 ⟷ m = 0 ⟷ (0::nat) = 0",
-                    "id": "0.10",
-                    "prevs": [
-                        "0.5",
-                        "0.9"
-                    ],
-                    "rule": "rewrite_goal_with_prev",
-                    "th": "n = 0 ⊢ m ≤ min m 0 ⟷ m = 0 ⟷ (0::nat) = 0"
-                },
-                {
-                    "args": "gcd_zero_right, gcd m 0 ≤ min m 0 ⟷ m = 0 ⟷ (0::nat) = 0",
-                    "id": "0.11",
-                    "prevs": [
-                        "0.10"
-                    ],
-                    "rule": "rewrite_goal",
-                    "th": "n = 0 ⊢ gcd m 0 ≤ min m 0 ⟷ m = 0 ⟷ (0::nat) = 0"
-                },
-                {
-                    "args": "gcd m n ≤ min m n ⟷ m = 0 ⟷ n = 0",
-                    "id": "0.12",
-                    "prevs": [
-                        "0.0",
-                        "0.11"
-                    ],
-                    "rule": "rewrite_goal_with_prev",
-                    "th": "n = 0 ⊢ gcd m n ≤ min m n ⟷ m = 0 ⟷ n = 0"
+                    "args": "(λ_taut_z::nat. ¬(_taut_z = 0 ⟷ n = 0)) 0",
+                    "id": "26",
+                    "prevs": [],
+                    "rule": "beta_conv",
+                    "th": "⊢ (λ_taut_z::nat. ¬(_taut_z = 0 ⟷ n = 0)) 0 ⟷ ¬((0::nat) = 0 ⟷ n = 0)"
                 },
                 {
                     "args": "",
-                    "id": "0.13",
+                    "id": "27",
                     "prevs": [
-                        "0.0",
-                        "0.12"
+                        "25",
+                        "26"
                     ],
-                    "rule": "intros",
-                    "th": "⊢ n = 0 ⟶ gcd m n ≤ min m n ⟷ m = 0 ⟷ n = 0"
+                    "rule": "combination",
+                    "th": "⊢ ((λ_taut_z. ¬(_taut_z = 0 ⟷ n = 0)) m ⟷ (λ_taut_z::nat. ¬(_taut_z = 0 ⟷ n = 0)) 0) ⟷ ¬(m = 0 ⟷ n = 0) ⟷ ¬((0::nat) = 0 ⟷ n = 0)"
                 },
                 {
-                    "args": "",
-                    "id": "1",
+                    "args": "λ_taut_z::nat. ¬(_taut_z = 0 ⟷ n = 0)",
+                    "id": "28",
                     "prevs": [],
-                    "rule": "subproof",
-                    "th": "⊢ ¬(n = 0) ⟶ gcd m n ≤ min m n ⟷ m = 0 ⟷ n = 0"
-                },
-                {
-                    "args": "¬(n = 0)",
-                    "id": "1.0",
-                    "prevs": [],
-                    "rule": "assume",
-                    "th": "¬(n = 0) ⊢ ¬(n = 0)"
-                },
-                {
-                    "args": "",
-                    "id": "1.1",
-                    "prevs": [],
-                    "rule": "subproof",
-                    "th": "¬(n = 0) ⊢ m = 0 ⟶ gcd m n ≤ min m n ⟷ m = 0 ⟷ n = 0"
-                },
-                {
-                    "args": "m = 0",
-                    "id": "1.1.0",
-                    "prevs": [],
-                    "rule": "assume",
-                    "th": "m = 0 ⊢ m = 0"
-                },
-                {
-                    "args": "le_0, {n: n}",
-                    "id": "1.1.1",
-                    "prevs": [],
-                    "rule": "apply_theorem_for",
-                    "th": "⊢ 0 ≤ n"
-                },
-                {
-                    "args": "if_P, (if 0 ≤ n then 0 else n) = 0",
-                    "id": "1.1.2",
-                    "prevs": [
-                        "1.1.1"
-                    ],
-                    "rule": "rewrite_goal",
-                    "th": "⊢ (if 0 ≤ n then 0 else n) = 0"
-                },
-                {
-                    "args": "min_def, min 0 n = 0",
-                    "id": "1.1.3",
-                    "prevs": [
-                        "1.1.2"
-                    ],
-                    "rule": "rewrite_goal",
-                    "th": "m = 0, ¬(n = 0) ⊢ min 0 n = 0"
-                },
-                {
-                    "args": "",
-                    "id": "1.1.4",
-                    "prevs": [],
-                    "rule": "subproof",
-                    "th": "m = 0, ¬(n = 0) ⊢ n = 0 ⟶ (0::nat) = 0 ⟷ n = 0"
+                    "rule": "reflexive",
+                    "th": "⊢ (λ_taut_z::nat. ¬(_taut_z = 0 ⟷ n = 0)) = (λ_taut_z. ¬(_taut_z = 0 ⟷ n = 0))"
                 },
                 {
                     "args": "n = 0",
-                    "id": "1.1.4.0",
+                    "id": "29",
                     "prevs": [],
                     "rule": "assume",
                     "th": "n = 0 ⊢ n = 0"
                 },
                 {
-                    "args": "(0::nat) = 0 ⟷ n = 0",
-                    "id": "1.1.4.1",
-                    "prevs": [
-                        "1.1.4.0"
-                    ],
-                    "rule": "rewrite_goal_with_prev",
-                    "th": "n = 0 ⊢ (0::nat) = 0 ⟷ n = 0"
-                },
-                {
                     "args": "",
-                    "id": "1.1.4.2",
+                    "id": "30",
                     "prevs": [
-                        "1.1.4.0",
-                        "1.1.4.1"
+                        "29",
+                        "1"
                     ],
-                    "rule": "intros",
-                    "th": "m = 0, ¬(n = 0) ⊢ n = 0 ⟶ (0::nat) = 0 ⟷ n = 0"
+                    "rule": "rewrite_fact_with_prev",
+                    "th": "n = 0, m ≤ n ⊢ m ≤ 0"
                 },
                 {
-                    "args": "",
-                    "id": "1.1.5",
-                    "prevs": [],
-                    "rule": "subproof",
-                    "th": "m = 0, ¬(n = 0) ⊢ (0::nat) = 0 ⟷ n = 0 ⟶ n = 0"
-                },
-                {
-                    "args": "(0::nat) = 0 ⟷ n = 0",
-                    "id": "1.1.5.0",
-                    "prevs": [],
-                    "rule": "assume",
-                    "th": "(0::nat) = 0 ⟷ n = 0 ⊢ (0::nat) = 0 ⟷ n = 0"
-                },
-                {
-                    "args": "eq_sym_eq",
-                    "id": "1.1.5.1",
+                    "args": "nat_le_zero, {n: m}",
+                    "id": "31",
                     "prevs": [
-                        "1.1.5.0"
+                        "30"
                     ],
-                    "rule": "rewrite_fact",
-                    "th": "(0::nat) = 0 ⟷ n = 0 ⊢ n = 0 ⟷ (0::nat) = 0"
+                    "rule": "apply_theorem_for",
+                    "th": "n = 0, m ≤ n ⊢ m = 0"
                 },
                 {
                     "args": "n = 0",
-                    "id": "1.1.5.2",
+                    "id": "32",
                     "prevs": [
-                        "1.1.5.1"
+                        "31"
                     ],
-                    "rule": "rewrite_goal_with_prev",
-                    "th": "(0::nat) = 0 ⟷ n = 0 ⊢ n = 0"
+                    "rule": "implies_intr",
+                    "th": "m ≤ n ⊢ n = 0 ⟶ m = 0"
                 },
                 {
                     "args": "",
-                    "id": "1.1.5.3",
+                    "id": "33",
                     "prevs": [
-                        "1.1.5.0",
-                        "1.1.5.2"
+                        "32",
+                        "29"
                     ],
-                    "rule": "intros",
-                    "th": "m = 0, ¬(n = 0) ⊢ (0::nat) = 0 ⟷ n = 0 ⟶ n = 0"
-                },
-                {
-                    "args": "iffI",
-                    "id": "1.1.6",
-                    "prevs": [
-                        "1.1.4",
-                        "1.1.5"
-                    ],
-                    "rule": "apply_theorem",
-                    "th": "m = 0, ¬(n = 0) ⊢ n = 0 ⟷ (0::nat) = 0 ⟷ n = 0"
-                },
-                {
-                    "args": "nat_less_eq_def_1, n ≤ 0 ⟷ (0::nat) = 0 ⟷ n = 0",
-                    "id": "1.1.7",
-                    "prevs": [
-                        "1.1.6"
-                    ],
-                    "rule": "rewrite_goal",
-                    "th": "m = 0, ¬(n = 0) ⊢ n ≤ 0 ⟷ (0::nat) = 0 ⟷ n = 0"
-                },
-                {
-                    "args": "n ≤ min 0 n ⟷ (0::nat) = 0 ⟷ n = 0",
-                    "id": "1.1.8",
-                    "prevs": [
-                        "1.1.3",
-                        "1.1.7"
-                    ],
-                    "rule": "rewrite_goal_with_prev",
-                    "th": "m = 0, ¬(n = 0) ⊢ n ≤ min 0 n ⟷ (0::nat) = 0 ⟷ n = 0"
-                },
-                {
-                    "args": "gcd_zero_left, gcd 0 n ≤ min 0 n ⟷ (0::nat) = 0 ⟷ n = 0",
-                    "id": "1.1.9",
-                    "prevs": [
-                        "1.1.8"
-                    ],
-                    "rule": "rewrite_goal",
-                    "th": "m = 0, ¬(n = 0) ⊢ gcd 0 n ≤ min 0 n ⟷ (0::nat) = 0 ⟷ n = 0"
-                },
-                {
-                    "args": "gcd m n ≤ min m n ⟷ m = 0 ⟷ n = 0",
-                    "id": "1.1.10",
-                    "prevs": [
-                        "1.1.0",
-                        "1.1.9"
-                    ],
-                    "rule": "rewrite_goal_with_prev",
-                    "th": "m = 0, ¬(n = 0) ⊢ gcd m n ≤ min m n ⟷ m = 0 ⟷ n = 0"
+                    "rule": "implies_elim",
+                    "th": "m ≤ n, n = 0 ⊢ m = 0"
                 },
                 {
                     "args": "",
-                    "id": "1.1.11",
+                    "id": "34",
                     "prevs": [
-                        "1.1.0",
-                        "1.1.10"
+                        "28",
+                        "33"
                     ],
-                    "rule": "intros",
-                    "th": "¬(n = 0) ⊢ m = 0 ⟶ gcd m n ≤ min m n ⟷ m = 0 ⟷ n = 0"
+                    "rule": "combination",
+                    "th": "m ≤ n, n = 0 ⊢ (λ_taut_z. ¬(_taut_z = 0 ⟷ n = 0)) m ⟷ (λ_taut_z::nat. ¬(_taut_z = 0 ⟷ n = 0)) 0"
                 },
                 {
                     "args": "",
-                    "id": "1.2",
-                    "prevs": [],
-                    "rule": "subproof",
-                    "th": "¬(n = 0) ⊢ ¬(m = 0) ⟶ gcd m n ≤ min m n ⟷ m = 0 ⟷ n = 0"
+                    "id": "35",
+                    "prevs": [
+                        "27",
+                        "34"
+                    ],
+                    "rule": "equal_elim",
+                    "th": "m ≤ n, n = 0 ⊢ ¬(m = 0 ⟷ n = 0) ⟷ ¬((0::nat) = 0 ⟷ n = 0)"
                 },
                 {
-                    "args": "¬(m = 0)",
-                    "id": "1.2.0",
+                    "args": "¬((m = 0 ⟶ n = 0) ⟷ m = 0 ⟷ n = 0)",
+                    "id": "36",
                     "prevs": [],
                     "rule": "assume",
-                    "th": "¬(m = 0) ⊢ ¬(m = 0)"
-                },
-                {
-                    "args": "∀p. p ≤ min m n ⟷ p ≤ m ∧ p ≤ n",
-                    "id": "1.2.1",
-                    "prevs": [],
-                    "rule": "z3",
-                    "th": "⊢ ∀p. p ≤ min m n ⟷ p ≤ m ∧ p ≤ n"
-                },
-                {
-                    "args": "",
-                    "id": "1.2.2",
-                    "prevs": [],
-                    "rule": "subproof",
-                    "th": "¬(m = 0), ¬(n = 0) ⊢ (m = 0 ⟶ n = 0) ∧ (n = 0 ⟶ m = 0) ⟶ m = 0 ⟷ n = 0"
-                },
-                {
-                    "args": "(m = 0 ⟶ n = 0) ∧ (n = 0 ⟶ m = 0)",
-                    "id": "1.2.2.0",
-                    "prevs": [],
-                    "rule": "assume",
-                    "th": "(m = 0 ⟶ n = 0) ∧ (n = 0 ⟶ m = 0) ⊢ (m = 0 ⟶ n = 0) ∧ (n = 0 ⟶ m = 0)"
-                },
-                {
-                    "args": "conjD1",
-                    "id": "1.2.2.1",
-                    "prevs": [
-                        "1.2.2.0"
-                    ],
-                    "rule": "apply_theorem",
-                    "th": "(m = 0 ⟶ n = 0) ∧ (n = 0 ⟶ m = 0) ⊢ m = 0 ⟶ n = 0"
-                },
-                {
-                    "args": "conjD2",
-                    "id": "1.2.2.2",
-                    "prevs": [
-                        "1.2.2.0"
-                    ],
-                    "rule": "apply_theorem",
-                    "th": "(m = 0 ⟶ n = 0) ∧ (n = 0 ⟶ m = 0) ⊢ n = 0 ⟶ m = 0"
-                },
-                {
-                    "args": "iffI",
-                    "id": "1.2.2.3",
-                    "prevs": [
-                        "1.2.2.1",
-                        "1.2.2.2"
-                    ],
-                    "rule": "apply_theorem",
-                    "th": "¬(m = 0), ¬(n = 0), (m = 0 ⟶ n = 0) ∧ (n = 0 ⟶ m = 0) ⊢ m = 0 ⟷ n = 0"
-                },
-                {
-                    "args": "",
-                    "id": "1.2.2.4",
-                    "prevs": [
-                        "1.2.2.0",
-                        "1.2.2.3"
-                    ],
-                    "rule": "intros",
-                    "th": "¬(m = 0), ¬(n = 0) ⊢ (m = 0 ⟶ n = 0) ∧ (n = 0 ⟶ m = 0) ⟶ m = 0 ⟷ n = 0"
-                },
-                {
-                    "args": "",
-                    "id": "1.2.3",
-                    "prevs": [],
-                    "rule": "subproof",
-                    "th": "¬(m = 0), ¬(n = 0) ⊢ m = 0 ⟷ n = 0 ⟶ (m = 0 ⟶ n = 0) ∧ (n = 0 ⟶ m = 0)"
+                    "th": "¬((m = 0 ⟶ n = 0) ⟷ m = 0 ⟷ n = 0) ⊢ ¬((m = 0 ⟶ n = 0) ⟷ m = 0 ⟷ n = 0)"
                 },
                 {
                     "args": "m = 0 ⟷ n = 0",
-                    "id": "1.2.3.0",
+                    "id": "37",
                     "prevs": [],
                     "rule": "assume",
                     "th": "m = 0 ⟷ n = 0 ⊢ m = 0 ⟷ n = 0"
                 },
                 {
-                    "args": "n = 0 ⟶ n = 0",
-                    "id": "1.2.3.1",
-                    "prevs": [],
-                    "rule": "trivial",
-                    "th": "⊢ n = 0 ⟶ n = 0"
+                    "args": "m = 0 ⟶ n = 0",
+                    "id": "38",
+                    "prevs": [
+                        "37"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "m = 0 ⟷ n = 0 ⊢ (m = 0 ⟶ n = 0) ⟶ m = 0 ⟷ n = 0"
                 },
                 {
                     "args": "m = 0 ⟶ n = 0",
-                    "id": "1.2.3.2",
-                    "prevs": [
-                        "1.2.3.0",
-                        "1.2.3.1"
-                    ],
-                    "rule": "rewrite_goal_with_prev",
-                    "th": "¬(m = 0), ¬(n = 0), m = 0 ⟷ n = 0 ⊢ m = 0 ⟶ n = 0"
-                },
-                {
-                    "args": "n = 0 ⟶ n = 0",
-                    "id": "1.2.3.3",
+                    "id": "39",
                     "prevs": [],
-                    "rule": "trivial",
-                    "th": "⊢ n = 0 ⟶ n = 0"
+                    "rule": "assume",
+                    "th": "m = 0 ⟶ n = 0 ⊢ m = 0 ⟶ n = 0"
                 },
                 {
-                    "args": "conjI",
-                    "id": "1.2.3.4",
+                    "args": "m = 0 ⟷ n = 0",
+                    "id": "40",
                     "prevs": [
-                        "1.2.3.2",
-                        "1.2.3.3"
+                        "39"
                     ],
-                    "rule": "apply_theorem",
-                    "th": "¬(m = 0), ¬(n = 0), m = 0 ⟷ n = 0 ⊢ (m = 0 ⟶ n = 0) ∧ (n = 0 ⟶ m = 0)"
-                },
-                {
-                    "args": "",
-                    "id": "1.2.3.5",
-                    "prevs": [
-                        "1.2.3.0",
-                        "1.2.3.4"
-                    ],
-                    "rule": "intros",
-                    "th": "¬(m = 0), ¬(n = 0) ⊢ m = 0 ⟷ n = 0 ⟶ (m = 0 ⟶ n = 0) ∧ (n = 0 ⟶ m = 0)"
+                    "rule": "implies_intr",
+                    "th": "m = 0 ⟶ n = 0 ⊢ m = 0 ⟷ n = 0 ⟶ m = 0 ⟶ n = 0"
                 },
                 {
                     "args": "iffI",
-                    "id": "1.2.4",
+                    "id": "41",
                     "prevs": [
-                        "1.2.2",
-                        "1.2.3"
+                        "38",
+                        "40"
                     ],
                     "rule": "apply_theorem",
-                    "th": "¬(m = 0), ¬(n = 0) ⊢ (m = 0 ⟶ n = 0) ∧ (n = 0 ⟶ m = 0) ⟷ m = 0 ⟷ n = 0"
+                    "th": "m = 0 ⟷ n = 0, m = 0 ⟶ n = 0 ⊢ (m = 0 ⟶ n = 0) ⟷ m = 0 ⟷ n = 0"
                 },
                 {
-                    "args": "gcd_le, (m = 0 ⟶ n = 0) ∧ gcd n m ≤ n ⟷ m = 0 ⟷ n = 0",
-                    "id": "1.2.5",
+                    "args": "negE",
+                    "id": "42",
                     "prevs": [
-                        "1.2.4"
+                        "36",
+                        "41"
                     ],
-                    "rule": "rewrite_goal",
-                    "th": "¬(m = 0), ¬(n = 0) ⊢ (m = 0 ⟶ n = 0) ∧ gcd n m ≤ n ⟷ m = 0 ⟷ n = 0"
+                    "rule": "apply_theorem",
+                    "th": "¬((m = 0 ⟶ n = 0) ⟷ m = 0 ⟷ n = 0), m = 0 ⟷ n = 0, m = 0 ⟶ n = 0 ⊢ false"
                 },
                 {
-                    "args": "gcd_comm, (m = 0 ⟶ n = 0) ∧ gcd m n ≤ n ⟷ m = 0 ⟷ n = 0",
-                    "id": "1.2.6",
+                    "args": "m = 0 ⟷ n = 0",
+                    "id": "43",
                     "prevs": [
-                        "1.2.5"
+                        "42"
                     ],
-                    "rule": "rewrite_goal",
-                    "th": "¬(m = 0), ¬(n = 0) ⊢ (m = 0 ⟶ n = 0) ∧ gcd m n ≤ n ⟷ m = 0 ⟷ n = 0"
+                    "rule": "implies_intr",
+                    "th": "¬((m = 0 ⟶ n = 0) ⟷ m = 0 ⟷ n = 0), m = 0 ⟶ n = 0 ⊢ m = 0 ⟷ n = 0 ⟶ false"
                 },
                 {
-                    "args": "gcd_le, gcd m n ≤ m ∧ gcd m n ≤ n ⟷ m = 0 ⟷ n = 0",
-                    "id": "1.2.7",
+                    "args": "negI",
+                    "id": "44",
                     "prevs": [
-                        "1.2.6"
+                        "43"
                     ],
-                    "rule": "rewrite_goal",
-                    "th": "¬(m = 0), ¬(n = 0) ⊢ gcd m n ≤ m ∧ gcd m n ≤ n ⟷ m = 0 ⟷ n = 0"
-                },
-                {
-                    "args": "gcd m n ≤ min m n ⟷ m = 0 ⟷ n = 0",
-                    "id": "1.2.8",
-                    "prevs": [
-                        "1.2.1",
-                        "1.2.7"
-                    ],
-                    "rule": "rewrite_goal_with_prev",
-                    "th": "¬(m = 0), ¬(n = 0) ⊢ gcd m n ≤ min m n ⟷ m = 0 ⟷ n = 0"
+                    "rule": "apply_theorem",
+                    "th": "¬((m = 0 ⟶ n = 0) ⟷ m = 0 ⟷ n = 0), m = 0 ⟶ n = 0 ⊢ ¬(m = 0 ⟷ n = 0)"
                 },
                 {
                     "args": "",
-                    "id": "1.2.9",
+                    "id": "45",
                     "prevs": [
-                        "1.2.0",
-                        "1.2.8"
+                        "35",
+                        "44"
                     ],
-                    "rule": "intros",
-                    "th": "¬(n = 0) ⊢ ¬(m = 0) ⟶ gcd m n ≤ min m n ⟷ m = 0 ⟷ n = 0"
-                },
-                {
-                    "args": "classical_cases",
-                    "id": "1.3",
-                    "prevs": [
-                        "1.1",
-                        "1.2"
-                    ],
-                    "rule": "apply_theorem",
-                    "th": "¬(n = 0) ⊢ gcd m n ≤ min m n ⟷ m = 0 ⟷ n = 0"
+                    "rule": "equal_elim",
+                    "th": "m ≤ n, n = 0, ¬((m = 0 ⟶ n = 0) ⟷ m = 0 ⟷ n = 0), m = 0 ⟶ n = 0 ⊢ ¬((0::nat) = 0 ⟷ n = 0)"
                 },
                 {
                     "args": "",
-                    "id": "1.4",
+                    "id": "46",
                     "prevs": [
-                        "1.0",
-                        "1.3"
+                        "23",
+                        "45"
                     ],
-                    "rule": "intros",
-                    "th": "⊢ ¬(n = 0) ⟶ gcd m n ≤ min m n ⟷ m = 0 ⟷ n = 0"
+                    "rule": "equal_elim",
+                    "th": "(0::nat) = 0 ⟶ n = 0, (0::nat) = 0, m ≤ n, n = 0, ¬((m = 0 ⟶ n = 0) ⟷ m = 0 ⟷ n = 0), m = 0 ⟶ n = 0 ⊢ ¬((0::nat) = 0 ⟷ (0::nat) = 0)"
                 },
                 {
-                    "args": "classical_cases",
-                    "id": "2",
+                    "args": "(0::nat) = 0",
+                    "id": "47",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ (0::nat) = 0 ⟷ (0::nat) = 0"
+                },
+                {
+                    "args": "negE",
+                    "id": "48",
+                    "prevs": [
+                        "46",
+                        "47"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "(0::nat) = 0 ⟶ n = 0, (0::nat) = 0, m ≤ n, n = 0, ¬((m = 0 ⟶ n = 0) ⟷ m = 0 ⟷ n = 0), m = 0 ⟶ n = 0 ⊢ false"
+                },
+                {
+                    "args": "(0::nat) = 0",
+                    "id": "49",
+                    "prevs": [
+                        "48"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "(0::nat) = 0 ⟶ n = 0, m ≤ n, n = 0, ¬((m = 0 ⟶ n = 0) ⟷ m = 0 ⟷ n = 0), m = 0 ⟶ n = 0 ⊢ (0::nat) = 0 ⟶ false"
+                },
+                {
+                    "args": "¬((0::nat) = 0)",
+                    "id": "50",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "¬((0::nat) = 0) ⊢ ¬((0::nat) = 0)"
+                },
+                {
+                    "args": "(0::nat)",
+                    "id": "51",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ (0::nat) = 0"
+                },
+                {
+                    "args": "negE",
+                    "id": "52",
+                    "prevs": [
+                        "50",
+                        "51"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬((0::nat) = 0) ⊢ false"
+                },
+                {
+                    "args": "¬((0::nat) = 0)",
+                    "id": "53",
+                    "prevs": [
+                        "52"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ ¬((0::nat) = 0) ⟶ false"
+                },
+                {
+                    "args": "disjE, {A: (0::nat) = 0, B: ¬((0::nat) = 0), C: false}",
+                    "id": "54",
+                    "prevs": [
+                        "12",
+                        "49",
+                        "53"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "(0::nat) = 0 ⟶ n = 0, m ≤ n, n = 0, ¬((m = 0 ⟶ n = 0) ⟷ m = 0 ⟷ n = 0), m = 0 ⟶ n = 0 ⊢ false"
+                },
+                {
+                    "args": "(0::nat) = 0 ⟶ n = 0",
+                    "id": "55",
+                    "prevs": [
+                        "54"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "m ≤ n, n = 0, ¬((m = 0 ⟶ n = 0) ⟷ m = 0 ⟷ n = 0), m = 0 ⟶ n = 0 ⊢ ((0::nat) = 0 ⟶ n = 0) ⟶ false"
+                },
+                {
+                    "args": "¬((0::nat) = 0 ⟶ n = 0)",
+                    "id": "56",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "¬((0::nat) = 0 ⟶ n = 0) ⊢ ¬((0::nat) = 0 ⟶ n = 0)"
+                },
+                {
+                    "args": "(λ_taut_z. _taut_z = 0 ⟶ n = 0) m",
+                    "id": "57",
+                    "prevs": [],
+                    "rule": "beta_conv",
+                    "th": "⊢ (λ_taut_z. _taut_z = 0 ⟶ n = 0) m ⟷ (m = 0 ⟶ n = 0)"
+                },
+                {
+                    "args": "",
+                    "id": "58",
+                    "prevs": [
+                        "13",
+                        "57"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ (equals ((λ_taut_z. _taut_z = 0 ⟶ n = 0) m)) = (equals (m = 0 ⟶ n = 0))"
+                },
+                {
+                    "args": "(λ_taut_z::nat. _taut_z = 0 ⟶ n = 0) 0",
+                    "id": "59",
+                    "prevs": [],
+                    "rule": "beta_conv",
+                    "th": "⊢ (λ_taut_z::nat. _taut_z = 0 ⟶ n = 0) 0 ⟷ ((0::nat) = 0 ⟶ n = 0)"
+                },
+                {
+                    "args": "",
+                    "id": "60",
+                    "prevs": [
+                        "58",
+                        "59"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ ((λ_taut_z. _taut_z = 0 ⟶ n = 0) m ⟷ (λ_taut_z::nat. _taut_z = 0 ⟶ n = 0) 0) ⟷ (m = 0 ⟶ n = 0) ⟷ ((0::nat) = 0 ⟶ n = 0)"
+                },
+                {
+                    "args": "λ_taut_z::nat. _taut_z = 0 ⟶ n = 0",
+                    "id": "61",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ (λ_taut_z::nat. _taut_z = 0 ⟶ n = 0) = (λ_taut_z. _taut_z = 0 ⟶ n = 0)"
+                },
+                {
+                    "args": "",
+                    "id": "62",
+                    "prevs": [
+                        "61",
+                        "33"
+                    ],
+                    "rule": "combination",
+                    "th": "m ≤ n, n = 0 ⊢ (λ_taut_z. _taut_z = 0 ⟶ n = 0) m ⟷ (λ_taut_z::nat. _taut_z = 0 ⟶ n = 0) 0"
+                },
+                {
+                    "args": "",
+                    "id": "63",
+                    "prevs": [
+                        "60",
+                        "62"
+                    ],
+                    "rule": "equal_elim",
+                    "th": "m ≤ n, n = 0 ⊢ (m = 0 ⟶ n = 0) ⟷ ((0::nat) = 0 ⟶ n = 0)"
+                },
+                {
+                    "args": "",
+                    "id": "64",
+                    "prevs": [
+                        "63",
+                        "39"
+                    ],
+                    "rule": "equal_elim",
+                    "th": "m ≤ n, n = 0, m = 0 ⟶ n = 0 ⊢ (0::nat) = 0 ⟶ n = 0"
+                },
+                {
+                    "args": "negE",
+                    "id": "65",
+                    "prevs": [
+                        "56",
+                        "64"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬((0::nat) = 0 ⟶ n = 0), m ≤ n, n = 0, m = 0 ⟶ n = 0 ⊢ false"
+                },
+                {
+                    "args": "¬((0::nat) = 0 ⟶ n = 0)",
+                    "id": "66",
+                    "prevs": [
+                        "65"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "m ≤ n, n = 0, m = 0 ⟶ n = 0 ⊢ ¬((0::nat) = 0 ⟶ n = 0) ⟶ false"
+                },
+                {
+                    "args": "disjE, {A: (0::nat) = 0 ⟶ n = 0, B: ¬((0::nat) = 0 ⟶ n = 0), C: false}",
+                    "id": "67",
+                    "prevs": [
+                        "11",
+                        "55",
+                        "66"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "m ≤ n, n = 0, ¬((m = 0 ⟶ n = 0) ⟷ m = 0 ⟷ n = 0), m = 0 ⟶ n = 0 ⊢ false"
+                },
+                {
+                    "args": "m = 0 ⟶ n = 0",
+                    "id": "68",
+                    "prevs": [
+                        "67"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "m ≤ n, n = 0, ¬((m = 0 ⟶ n = 0) ⟷ m = 0 ⟷ n = 0) ⊢ (m = 0 ⟶ n = 0) ⟶ false"
+                },
+                {
+                    "args": "(λ_taut_z. ¬(_taut_z = 0 ⟶ n = 0)) m",
+                    "id": "69",
+                    "prevs": [],
+                    "rule": "beta_conv",
+                    "th": "⊢ (λ_taut_z. ¬(_taut_z = 0 ⟶ n = 0)) m ⟷ ¬(m = 0 ⟶ n = 0)"
+                },
+                {
+                    "args": "",
+                    "id": "70",
+                    "prevs": [
+                        "13",
+                        "69"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ (equals ((λ_taut_z. ¬(_taut_z = 0 ⟶ n = 0)) m)) = (equals (¬(m = 0 ⟶ n = 0)))"
+                },
+                {
+                    "args": "(λ_taut_z::nat. ¬(_taut_z = 0 ⟶ n = 0)) 0",
+                    "id": "71",
+                    "prevs": [],
+                    "rule": "beta_conv",
+                    "th": "⊢ (λ_taut_z::nat. ¬(_taut_z = 0 ⟶ n = 0)) 0 ⟷ ¬((0::nat) = 0 ⟶ n = 0)"
+                },
+                {
+                    "args": "",
+                    "id": "72",
+                    "prevs": [
+                        "70",
+                        "71"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ ((λ_taut_z. ¬(_taut_z = 0 ⟶ n = 0)) m ⟷ (λ_taut_z::nat. ¬(_taut_z = 0 ⟶ n = 0)) 0) ⟷ ¬(m = 0 ⟶ n = 0) ⟷ ¬((0::nat) = 0 ⟶ n = 0)"
+                },
+                {
+                    "args": "λ_taut_z::nat. ¬(_taut_z = 0 ⟶ n = 0)",
+                    "id": "73",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ (λ_taut_z::nat. ¬(_taut_z = 0 ⟶ n = 0)) = (λ_taut_z. ¬(_taut_z = 0 ⟶ n = 0))"
+                },
+                {
+                    "args": "",
+                    "id": "74",
+                    "prevs": [
+                        "73",
+                        "33"
+                    ],
+                    "rule": "combination",
+                    "th": "m ≤ n, n = 0 ⊢ (λ_taut_z. ¬(_taut_z = 0 ⟶ n = 0)) m ⟷ (λ_taut_z::nat. ¬(_taut_z = 0 ⟶ n = 0)) 0"
+                },
+                {
+                    "args": "",
+                    "id": "75",
+                    "prevs": [
+                        "72",
+                        "74"
+                    ],
+                    "rule": "equal_elim",
+                    "th": "m ≤ n, n = 0 ⊢ ¬(m = 0 ⟶ n = 0) ⟷ ¬((0::nat) = 0 ⟶ n = 0)"
+                },
+                {
+                    "args": "¬(m = 0 ⟶ n = 0)",
+                    "id": "76",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "¬(m = 0 ⟶ n = 0) ⊢ ¬(m = 0 ⟶ n = 0)"
+                },
+                {
+                    "args": "",
+                    "id": "77",
+                    "prevs": [
+                        "75",
+                        "76"
+                    ],
+                    "rule": "equal_elim",
+                    "th": "m ≤ n, n = 0, ¬(m = 0 ⟶ n = 0) ⊢ ¬((0::nat) = 0 ⟶ n = 0)"
+                },
+                {
+                    "args": "negE",
+                    "id": "78",
+                    "prevs": [
+                        "77",
+                        "19"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "m ≤ n, n = 0, ¬(m = 0 ⟶ n = 0), (0::nat) = 0 ⟶ n = 0 ⊢ false"
+                },
+                {
+                    "args": "(0::nat) = 0 ⟶ n = 0",
+                    "id": "79",
+                    "prevs": [
+                        "78"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "m ≤ n, n = 0, ¬(m = 0 ⟶ n = 0) ⊢ ((0::nat) = 0 ⟶ n = 0) ⟶ false"
+                },
+                {
+                    "args": "m = 0",
+                    "id": "80",
+                    "prevs": [
+                        "29"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "n = 0 ⊢ m = 0 ⟶ n = 0"
+                },
+                {
+                    "args": "negE",
+                    "id": "81",
+                    "prevs": [
+                        "76",
+                        "80"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬(m = 0 ⟶ n = 0), n = 0 ⊢ false"
+                },
+                {
+                    "args": "n = 0",
+                    "id": "82",
+                    "prevs": [
+                        "81"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(m = 0 ⟶ n = 0) ⊢ n = 0 ⟶ false"
+                },
+                {
+                    "args": "negI",
+                    "id": "83",
+                    "prevs": [
+                        "82"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬(m = 0 ⟶ n = 0) ⊢ ¬(n = 0)"
+                },
+                {
+                    "args": "classical, {A: (0::nat) = 0 ⟷ n = 0}",
+                    "id": "84",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ ((0::nat) = 0 ⟷ n = 0) ∨ ¬((0::nat) = 0 ⟷ n = 0)"
+                },
+                {
+                    "args": "(0::nat) = 0 ⟷ n = 0",
+                    "id": "85",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "(0::nat) = 0 ⟷ n = 0 ⊢ (0::nat) = 0 ⟷ n = 0"
+                },
+                {
+                    "args": "(0::nat) = 0 ⟷ n = 0",
+                    "id": "86",
+                    "prevs": [
+                        "85"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ (0::nat) = 0 ⟷ n = 0 ⟶ (0::nat) = 0 ⟷ n = 0"
+                },
+                {
+                    "args": "(λ_taut_z. ¬((_taut_z = 0 ⟶ n = 0) ⟷ _taut_z = 0 ⟷ n = 0)) m",
+                    "id": "87",
+                    "prevs": [],
+                    "rule": "beta_conv",
+                    "th": "⊢ (λ_taut_z. ¬((_taut_z = 0 ⟶ n = 0) ⟷ _taut_z = 0 ⟷ n = 0)) m ⟷ ¬((m = 0 ⟶ n = 0) ⟷ m = 0 ⟷ n = 0)"
+                },
+                {
+                    "args": "",
+                    "id": "88",
+                    "prevs": [
+                        "13",
+                        "87"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ (equals ((λ_taut_z. ¬((_taut_z = 0 ⟶ n = 0) ⟷ _taut_z = 0 ⟷ n = 0)) m)) = (equals (¬((m = 0 ⟶ n = 0) ⟷ m = 0 ⟷ n = 0)))"
+                },
+                {
+                    "args": "(λ_taut_z::nat. ¬((_taut_z = 0 ⟶ n = 0) ⟷ _taut_z = 0 ⟷ n = 0)) 0",
+                    "id": "89",
+                    "prevs": [],
+                    "rule": "beta_conv",
+                    "th": "⊢ (λ_taut_z::nat. ¬((_taut_z = 0 ⟶ n = 0) ⟷ _taut_z = 0 ⟷ n = 0)) 0 ⟷ ¬(((0::nat) = 0 ⟶ n = 0) ⟷ (0::nat) = 0 ⟷ n = 0)"
+                },
+                {
+                    "args": "",
+                    "id": "90",
+                    "prevs": [
+                        "88",
+                        "89"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ ((λ_taut_z. ¬((_taut_z = 0 ⟶ n = 0) ⟷ _taut_z = 0 ⟷ n = 0)) m ⟷ (λ_taut_z::nat. ¬((_taut_z = 0 ⟶ n = 0) ⟷ _taut_z = 0 ⟷ n = 0)) 0) ⟷ ¬((m = 0 ⟶ n = 0) ⟷ m = 0 ⟷ n = 0) ⟷ ¬(((0::nat) = 0 ⟶ n = 0) ⟷ (0::nat) = 0 ⟷ n = 0)"
+                },
+                {
+                    "args": "λ_taut_z::nat. ¬((_taut_z = 0 ⟶ n = 0) ⟷ _taut_z = 0 ⟷ n = 0)",
+                    "id": "91",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ (λ_taut_z::nat. ¬((_taut_z = 0 ⟶ n = 0) ⟷ _taut_z = 0 ⟷ n = 0)) = (λ_taut_z. ¬((_taut_z = 0 ⟶ n = 0) ⟷ _taut_z = 0 ⟷ n = 0))"
+                },
+                {
+                    "args": "",
+                    "id": "92",
+                    "prevs": [
+                        "91",
+                        "33"
+                    ],
+                    "rule": "combination",
+                    "th": "m ≤ n, n = 0 ⊢ (λ_taut_z. ¬((_taut_z = 0 ⟶ n = 0) ⟷ _taut_z = 0 ⟷ n = 0)) m ⟷ (λ_taut_z::nat. ¬((_taut_z = 0 ⟶ n = 0) ⟷ _taut_z = 0 ⟷ n = 0)) 0"
+                },
+                {
+                    "args": "",
+                    "id": "93",
+                    "prevs": [
+                        "90",
+                        "92"
+                    ],
+                    "rule": "equal_elim",
+                    "th": "m ≤ n, n = 0 ⊢ ¬((m = 0 ⟶ n = 0) ⟷ m = 0 ⟷ n = 0) ⟷ ¬(((0::nat) = 0 ⟶ n = 0) ⟷ (0::nat) = 0 ⟷ n = 0)"
+                },
+                {
+                    "args": "",
+                    "id": "94",
+                    "prevs": [
+                        "93",
+                        "36"
+                    ],
+                    "rule": "equal_elim",
+                    "th": "m ≤ n, n = 0, ¬((m = 0 ⟶ n = 0) ⟷ m = 0 ⟷ n = 0) ⊢ ¬(((0::nat) = 0 ⟶ n = 0) ⟷ (0::nat) = 0 ⟷ n = 0)"
+                },
+                {
+                    "args": "negE",
+                    "id": "95",
+                    "prevs": [
+                        "56",
+                        "19"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬((0::nat) = 0 ⟶ n = 0), (0::nat) = 0 ⟶ n = 0 ⊢ false"
+                },
+                {
+                    "args": "falseE, {A: (0::nat) = 0 ⟷ n = 0}",
+                    "id": "96",
+                    "prevs": [
+                        "95"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬((0::nat) = 0 ⟶ n = 0), (0::nat) = 0 ⟶ n = 0 ⊢ (0::nat) = 0 ⟷ n = 0"
+                },
+                {
+                    "args": "(0::nat) = 0 ⟶ n = 0",
+                    "id": "97",
+                    "prevs": [
+                        "96"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬((0::nat) = 0 ⟶ n = 0) ⊢ ((0::nat) = 0 ⟶ n = 0) ⟶ (0::nat) = 0 ⟷ n = 0"
+                },
+                {
+                    "args": "¬((0::nat) = 0 ⟷ n = 0)",
+                    "id": "98",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "¬((0::nat) = 0 ⟷ n = 0) ⊢ ¬((0::nat) = 0 ⟷ n = 0)"
+                },
+                {
+                    "args": "negE",
+                    "id": "99",
+                    "prevs": [
+                        "98",
+                        "85"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬((0::nat) = 0 ⟷ n = 0), (0::nat) = 0 ⟷ n = 0 ⊢ false"
+                },
+                {
+                    "args": "falseE, {A: (0::nat) = 0 ⟶ n = 0}",
+                    "id": "100",
+                    "prevs": [
+                        "99"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬((0::nat) = 0 ⟷ n = 0), (0::nat) = 0 ⟷ n = 0 ⊢ (0::nat) = 0 ⟶ n = 0"
+                },
+                {
+                    "args": "(0::nat) = 0 ⟷ n = 0",
+                    "id": "101",
+                    "prevs": [
+                        "100"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬((0::nat) = 0 ⟷ n = 0) ⊢ (0::nat) = 0 ⟷ n = 0 ⟶ (0::nat) = 0 ⟶ n = 0"
+                },
+                {
+                    "args": "iffI",
+                    "id": "102",
+                    "prevs": [
+                        "97",
+                        "101"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬((0::nat) = 0 ⟶ n = 0), ¬((0::nat) = 0 ⟷ n = 0) ⊢ ((0::nat) = 0 ⟶ n = 0) ⟷ (0::nat) = 0 ⟷ n = 0"
+                },
+                {
+                    "args": "negE",
+                    "id": "103",
+                    "prevs": [
+                        "94",
+                        "102"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "m ≤ n, n = 0, ¬((m = 0 ⟶ n = 0) ⟷ m = 0 ⟷ n = 0), ¬((0::nat) = 0 ⟶ n = 0), ¬((0::nat) = 0 ⟷ n = 0) ⊢ false"
+                },
+                {
+                    "args": "falseE, {A: (0::nat) = 0 ⟷ n = 0}",
+                    "id": "104",
+                    "prevs": [
+                        "103"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "m ≤ n, n = 0, ¬((m = 0 ⟶ n = 0) ⟷ m = 0 ⟷ n = 0), ¬((0::nat) = 0 ⟶ n = 0), ¬((0::nat) = 0 ⟷ n = 0) ⊢ (0::nat) = 0 ⟷ n = 0"
+                },
+                {
+                    "args": "¬((0::nat) = 0 ⟷ n = 0)",
+                    "id": "105",
+                    "prevs": [
+                        "104"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "m ≤ n, n = 0, ¬((m = 0 ⟶ n = 0) ⟷ m = 0 ⟷ n = 0), ¬((0::nat) = 0 ⟶ n = 0) ⊢ ¬((0::nat) = 0 ⟷ n = 0) ⟶ (0::nat) = 0 ⟷ n = 0"
+                },
+                {
+                    "args": "disjE, {A: (0::nat) = 0 ⟷ n = 0, B: ¬((0::nat) = 0 ⟷ n = 0), C: (0::nat) = 0 ⟷ n = 0}",
+                    "id": "106",
+                    "prevs": [
+                        "84",
+                        "86",
+                        "105"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "m ≤ n, n = 0, ¬((m = 0 ⟶ n = 0) ⟷ m = 0 ⟷ n = 0), ¬((0::nat) = 0 ⟶ n = 0) ⊢ (0::nat) = 0 ⟷ n = 0"
+                },
+                {
+                    "args": "",
+                    "id": "107",
+                    "prevs": [
+                        "106",
+                        "20"
+                    ],
+                    "rule": "equal_elim",
+                    "th": "m ≤ n, n = 0, ¬((m = 0 ⟶ n = 0) ⟷ m = 0 ⟷ n = 0), ¬((0::nat) = 0 ⟶ n = 0), (0::nat) = 0 ⊢ n = 0"
+                },
+                {
+                    "args": "negE",
+                    "id": "108",
+                    "prevs": [
+                        "83",
+                        "107"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬(m = 0 ⟶ n = 0), m ≤ n, n = 0, ¬((m = 0 ⟶ n = 0) ⟷ m = 0 ⟷ n = 0), ¬((0::nat) = 0 ⟶ n = 0), (0::nat) = 0 ⊢ false"
+                },
+                {
+                    "args": "(0::nat) = 0",
+                    "id": "109",
+                    "prevs": [
+                        "108"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(m = 0 ⟶ n = 0), m ≤ n, n = 0, ¬((m = 0 ⟶ n = 0) ⟷ m = 0 ⟷ n = 0), ¬((0::nat) = 0 ⟶ n = 0) ⊢ (0::nat) = 0 ⟶ false"
+                },
+                {
+                    "args": "disjE, {A: (0::nat) = 0, B: ¬((0::nat) = 0), C: false}",
+                    "id": "110",
+                    "prevs": [
+                        "12",
+                        "109",
+                        "53"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(m = 0 ⟶ n = 0), m ≤ n, n = 0, ¬((m = 0 ⟶ n = 0) ⟷ m = 0 ⟷ n = 0), ¬((0::nat) = 0 ⟶ n = 0) ⊢ false"
+                },
+                {
+                    "args": "¬((0::nat) = 0 ⟶ n = 0)",
+                    "id": "111",
+                    "prevs": [
+                        "110"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(m = 0 ⟶ n = 0), m ≤ n, n = 0, ¬((m = 0 ⟶ n = 0) ⟷ m = 0 ⟷ n = 0) ⊢ ¬((0::nat) = 0 ⟶ n = 0) ⟶ false"
+                },
+                {
+                    "args": "disjE, {A: (0::nat) = 0 ⟶ n = 0, B: ¬((0::nat) = 0 ⟶ n = 0), C: false}",
+                    "id": "112",
+                    "prevs": [
+                        "11",
+                        "79",
+                        "111"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "m ≤ n, n = 0, ¬(m = 0 ⟶ n = 0), ¬((m = 0 ⟶ n = 0) ⟷ m = 0 ⟷ n = 0) ⊢ false"
+                },
+                {
+                    "args": "¬(m = 0 ⟶ n = 0)",
+                    "id": "113",
+                    "prevs": [
+                        "112"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "m ≤ n, n = 0, ¬((m = 0 ⟶ n = 0) ⟷ m = 0 ⟷ n = 0) ⊢ ¬(m = 0 ⟶ n = 0) ⟶ false"
+                },
+                {
+                    "args": "disjE, {A: m = 0 ⟶ n = 0, B: ¬(m = 0 ⟶ n = 0), C: false}",
+                    "id": "114",
+                    "prevs": [
+                        "10",
+                        "68",
+                        "113"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "m ≤ n, n = 0, ¬((m = 0 ⟶ n = 0) ⟷ m = 0 ⟷ n = 0) ⊢ false"
+                },
+                {
+                    "args": "n = 0",
+                    "id": "115",
+                    "prevs": [
+                        "114"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "m ≤ n, ¬((m = 0 ⟶ n = 0) ⟷ m = 0 ⟷ n = 0) ⊢ n = 0 ⟶ false"
+                },
+                {
+                    "args": "classical, {A: m = 0}",
+                    "id": "116",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ m = 0 ∨ ¬(m = 0)"
+                },
+                {
+                    "args": "¬(n = 0)",
+                    "id": "117",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "¬(n = 0) ⊢ ¬(n = 0)"
+                },
+                {
+                    "args": "m = 0",
+                    "id": "118",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "m = 0 ⊢ m = 0"
+                },
+                {
+                    "args": "",
+                    "id": "119",
+                    "prevs": [
+                        "39",
+                        "118"
+                    ],
+                    "rule": "implies_elim",
+                    "th": "m = 0 ⟶ n = 0, m = 0 ⊢ n = 0"
+                },
+                {
+                    "args": "negE",
+                    "id": "120",
+                    "prevs": [
+                        "117",
+                        "119"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬(n = 0), m = 0 ⟶ n = 0, m = 0 ⊢ false"
+                },
+                {
+                    "args": "m = 0",
+                    "id": "121",
+                    "prevs": [
+                        "120"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(n = 0), m = 0 ⟶ n = 0 ⊢ m = 0 ⟶ false"
+                },
+                {
+                    "args": "n = 0",
+                    "id": "122",
+                    "prevs": [
+                        "29"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ n = 0 ⟶ n = 0"
+                },
+                {
+                    "args": "¬(m = 0)",
+                    "id": "123",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "¬(m = 0) ⊢ ¬(m = 0)"
+                },
+                {
+                    "args": "negE",
+                    "id": "124",
+                    "prevs": [
+                        "123",
+                        "118"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬(m = 0), m = 0 ⊢ false"
+                },
+                {
+                    "args": "falseE, {A: n = 0}",
+                    "id": "125",
+                    "prevs": [
+                        "124"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(m = 0), m = 0 ⊢ n = 0"
+                },
+                {
+                    "args": "m = 0",
+                    "id": "126",
+                    "prevs": [
+                        "125"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(m = 0) ⊢ m = 0 ⟶ n = 0"
+                },
+                {
+                    "args": "negE",
+                    "id": "127",
+                    "prevs": [
+                        "117",
+                        "29"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬(n = 0), n = 0 ⊢ false"
+                },
+                {
+                    "args": "falseE, {A: m = 0}",
+                    "id": "128",
+                    "prevs": [
+                        "127"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(n = 0), n = 0 ⊢ m = 0"
+                },
+                {
+                    "args": "n = 0",
+                    "id": "129",
+                    "prevs": [
+                        "128"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(n = 0) ⊢ n = 0 ⟶ m = 0"
+                },
+                {
+                    "args": "iffI",
+                    "id": "130",
+                    "prevs": [
+                        "126",
+                        "129"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬(m = 0), ¬(n = 0) ⊢ m = 0 ⟷ n = 0"
+                },
+                {
+                    "args": "negE",
+                    "id": "131",
+                    "prevs": [
+                        "44",
+                        "130"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬((m = 0 ⟶ n = 0) ⟷ m = 0 ⟷ n = 0), m = 0 ⟶ n = 0, ¬(m = 0), ¬(n = 0) ⊢ false"
+                },
+                {
+                    "args": "falseE, {A: n = 0}",
+                    "id": "132",
+                    "prevs": [
+                        "131"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬((m = 0 ⟶ n = 0) ⟷ m = 0 ⟷ n = 0), m = 0 ⟶ n = 0, ¬(m = 0), ¬(n = 0) ⊢ n = 0"
+                },
+                {
+                    "args": "¬(n = 0)",
+                    "id": "133",
+                    "prevs": [
+                        "132"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬((m = 0 ⟶ n = 0) ⟷ m = 0 ⟷ n = 0), m = 0 ⟶ n = 0, ¬(m = 0) ⊢ ¬(n = 0) ⟶ n = 0"
+                },
+                {
+                    "args": "disjE, {A: n = 0, B: ¬(n = 0), C: n = 0}",
+                    "id": "134",
+                    "prevs": [
+                        "9",
+                        "122",
+                        "133"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬((m = 0 ⟶ n = 0) ⟷ m = 0 ⟷ n = 0), m = 0 ⟶ n = 0, ¬(m = 0) ⊢ n = 0"
+                },
+                {
+                    "args": "negE",
+                    "id": "135",
+                    "prevs": [
+                        "117",
+                        "134"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬(n = 0), ¬((m = 0 ⟶ n = 0) ⟷ m = 0 ⟷ n = 0), m = 0 ⟶ n = 0, ¬(m = 0) ⊢ false"
+                },
+                {
+                    "args": "¬(m = 0)",
+                    "id": "136",
+                    "prevs": [
+                        "135"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(n = 0), ¬((m = 0 ⟶ n = 0) ⟷ m = 0 ⟷ n = 0), m = 0 ⟶ n = 0 ⊢ ¬(m = 0) ⟶ false"
+                },
+                {
+                    "args": "disjE, {A: m = 0, B: ¬(m = 0), C: false}",
+                    "id": "137",
+                    "prevs": [
+                        "116",
+                        "121",
+                        "136"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(n = 0), m = 0 ⟶ n = 0, ¬((m = 0 ⟶ n = 0) ⟷ m = 0 ⟷ n = 0) ⊢ false"
+                },
+                {
+                    "args": "m = 0 ⟶ n = 0",
+                    "id": "138",
+                    "prevs": [
+                        "137"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(n = 0), ¬((m = 0 ⟶ n = 0) ⟷ m = 0 ⟷ n = 0) ⊢ (m = 0 ⟶ n = 0) ⟶ false"
+                },
+                {
+                    "args": "classical, {A: m = 0 ⟷ n = 0}",
+                    "id": "139",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ (m = 0 ⟷ n = 0) ∨ ¬(m = 0 ⟷ n = 0)"
+                },
+                {
+                    "args": "m = 0 ⟷ n = 0",
+                    "id": "140",
+                    "prevs": [
+                        "37"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ m = 0 ⟷ n = 0 ⟶ m = 0 ⟷ n = 0"
+                },
+                {
+                    "args": "negE",
+                    "id": "141",
+                    "prevs": [
+                        "76",
+                        "39"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬(m = 0 ⟶ n = 0), m = 0 ⟶ n = 0 ⊢ false"
+                },
+                {
+                    "args": "falseE, {A: m = 0 ⟷ n = 0}",
+                    "id": "142",
+                    "prevs": [
+                        "141"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(m = 0 ⟶ n = 0), m = 0 ⟶ n = 0 ⊢ m = 0 ⟷ n = 0"
+                },
+                {
+                    "args": "m = 0 ⟶ n = 0",
+                    "id": "143",
+                    "prevs": [
+                        "142"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(m = 0 ⟶ n = 0) ⊢ (m = 0 ⟶ n = 0) ⟶ m = 0 ⟷ n = 0"
+                },
+                {
+                    "args": "¬(m = 0 ⟷ n = 0)",
+                    "id": "144",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "¬(m = 0 ⟷ n = 0) ⊢ ¬(m = 0 ⟷ n = 0)"
+                },
+                {
+                    "args": "negE",
+                    "id": "145",
+                    "prevs": [
+                        "144",
+                        "37"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬(m = 0 ⟷ n = 0), m = 0 ⟷ n = 0 ⊢ false"
+                },
+                {
+                    "args": "falseE, {A: m = 0 ⟶ n = 0}",
+                    "id": "146",
+                    "prevs": [
+                        "145"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(m = 0 ⟷ n = 0), m = 0 ⟷ n = 0 ⊢ m = 0 ⟶ n = 0"
+                },
+                {
+                    "args": "m = 0 ⟷ n = 0",
+                    "id": "147",
+                    "prevs": [
+                        "146"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(m = 0 ⟷ n = 0) ⊢ m = 0 ⟷ n = 0 ⟶ m = 0 ⟶ n = 0"
+                },
+                {
+                    "args": "iffI",
+                    "id": "148",
+                    "prevs": [
+                        "143",
+                        "147"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬(m = 0 ⟶ n = 0), ¬(m = 0 ⟷ n = 0) ⊢ (m = 0 ⟶ n = 0) ⟷ m = 0 ⟷ n = 0"
+                },
+                {
+                    "args": "negE",
+                    "id": "149",
+                    "prevs": [
+                        "36",
+                        "148"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬((m = 0 ⟶ n = 0) ⟷ m = 0 ⟷ n = 0), ¬(m = 0 ⟶ n = 0), ¬(m = 0 ⟷ n = 0) ⊢ false"
+                },
+                {
+                    "args": "falseE, {A: m = 0 ⟷ n = 0}",
+                    "id": "150",
+                    "prevs": [
+                        "149"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬((m = 0 ⟶ n = 0) ⟷ m = 0 ⟷ n = 0), ¬(m = 0 ⟶ n = 0), ¬(m = 0 ⟷ n = 0) ⊢ m = 0 ⟷ n = 0"
+                },
+                {
+                    "args": "¬(m = 0 ⟷ n = 0)",
+                    "id": "151",
+                    "prevs": [
+                        "150"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬((m = 0 ⟶ n = 0) ⟷ m = 0 ⟷ n = 0), ¬(m = 0 ⟶ n = 0) ⊢ ¬(m = 0 ⟷ n = 0) ⟶ m = 0 ⟷ n = 0"
+                },
+                {
+                    "args": "disjE, {A: m = 0 ⟷ n = 0, B: ¬(m = 0 ⟷ n = 0), C: m = 0 ⟷ n = 0}",
+                    "id": "152",
+                    "prevs": [
+                        "139",
+                        "140",
+                        "151"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬((m = 0 ⟶ n = 0) ⟷ m = 0 ⟷ n = 0), ¬(m = 0 ⟶ n = 0) ⊢ m = 0 ⟷ n = 0"
+                },
+                {
+                    "args": "",
+                    "id": "153",
+                    "prevs": [
+                        "152",
+                        "118"
+                    ],
+                    "rule": "equal_elim",
+                    "th": "¬((m = 0 ⟶ n = 0) ⟷ m = 0 ⟷ n = 0), ¬(m = 0 ⟶ n = 0), m = 0 ⊢ n = 0"
+                },
+                {
+                    "args": "negE",
+                    "id": "154",
+                    "prevs": [
+                        "117",
+                        "153"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬(n = 0), ¬((m = 0 ⟶ n = 0) ⟷ m = 0 ⟷ n = 0), ¬(m = 0 ⟶ n = 0), m = 0 ⊢ false"
+                },
+                {
+                    "args": "m = 0",
+                    "id": "155",
+                    "prevs": [
+                        "154"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(n = 0), ¬((m = 0 ⟶ n = 0) ⟷ m = 0 ⟷ n = 0), ¬(m = 0 ⟶ n = 0) ⊢ m = 0 ⟶ false"
+                },
+                {
+                    "args": "m = 0",
+                    "id": "156",
+                    "prevs": [
+                        "118"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ m = 0 ⟶ m = 0"
+                },
+                {
+                    "args": "negE",
+                    "id": "157",
+                    "prevs": [
+                        "76",
+                        "126"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬(m = 0 ⟶ n = 0), ¬(m = 0) ⊢ false"
+                },
+                {
+                    "args": "falseE, {A: m = 0}",
+                    "id": "158",
+                    "prevs": [
+                        "157"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(m = 0 ⟶ n = 0), ¬(m = 0) ⊢ m = 0"
+                },
+                {
+                    "args": "¬(m = 0)",
+                    "id": "159",
+                    "prevs": [
+                        "158"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(m = 0 ⟶ n = 0) ⊢ ¬(m = 0) ⟶ m = 0"
+                },
+                {
+                    "args": "disjE, {A: m = 0, B: ¬(m = 0), C: m = 0}",
+                    "id": "160",
+                    "prevs": [
+                        "116",
+                        "156",
+                        "159"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(m = 0 ⟶ n = 0) ⊢ m = 0"
+                },
+                {
+                    "args": "negE",
+                    "id": "161",
+                    "prevs": [
+                        "123",
+                        "160"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬(m = 0), ¬(m = 0 ⟶ n = 0) ⊢ false"
+                },
+                {
+                    "args": "¬(m = 0)",
+                    "id": "162",
+                    "prevs": [
+                        "161"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(m = 0 ⟶ n = 0) ⊢ ¬(m = 0) ⟶ false"
+                },
+                {
+                    "args": "disjE, {A: m = 0, B: ¬(m = 0), C: false}",
+                    "id": "163",
+                    "prevs": [
+                        "116",
+                        "155",
+                        "162"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(n = 0), ¬((m = 0 ⟶ n = 0) ⟷ m = 0 ⟷ n = 0), ¬(m = 0 ⟶ n = 0) ⊢ false"
+                },
+                {
+                    "args": "¬(m = 0 ⟶ n = 0)",
+                    "id": "164",
+                    "prevs": [
+                        "163"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(n = 0), ¬((m = 0 ⟶ n = 0) ⟷ m = 0 ⟷ n = 0) ⊢ ¬(m = 0 ⟶ n = 0) ⟶ false"
+                },
+                {
+                    "args": "disjE, {A: m = 0 ⟶ n = 0, B: ¬(m = 0 ⟶ n = 0), C: false}",
+                    "id": "165",
+                    "prevs": [
+                        "10",
+                        "138",
+                        "164"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(n = 0), ¬((m = 0 ⟶ n = 0) ⟷ m = 0 ⟷ n = 0) ⊢ false"
+                },
+                {
+                    "args": "¬(n = 0)",
+                    "id": "166",
+                    "prevs": [
+                        "165"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬((m = 0 ⟶ n = 0) ⟷ m = 0 ⟷ n = 0) ⊢ ¬(n = 0) ⟶ false"
+                },
+                {
+                    "args": "disjE, {A: n = 0, B: ¬(n = 0), C: false}",
+                    "id": "167",
+                    "prevs": [
+                        "9",
+                        "115",
+                        "166"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "m ≤ n, ¬((m = 0 ⟶ n = 0) ⟷ m = 0 ⟷ n = 0) ⊢ false"
+                },
+                {
+                    "args": "falseE, {A: (m = 0 ⟶ n = 0) ⟷ m = 0 ⟷ n = 0}",
+                    "id": "168",
+                    "prevs": [
+                        "167"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "m ≤ n, ¬((m = 0 ⟶ n = 0) ⟷ m = 0 ⟷ n = 0) ⊢ (m = 0 ⟶ n = 0) ⟷ m = 0 ⟷ n = 0"
+                },
+                {
+                    "args": "¬((m = 0 ⟶ n = 0) ⟷ m = 0 ⟷ n = 0)",
+                    "id": "169",
+                    "prevs": [
+                        "168"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "m ≤ n ⊢ ¬((m = 0 ⟶ n = 0) ⟷ m = 0 ⟷ n = 0) ⟶ (m = 0 ⟶ n = 0) ⟷ m = 0 ⟷ n = 0"
+                },
+                {
+                    "args": "disjE, {A: (m = 0 ⟶ n = 0) ⟷ m = 0 ⟷ n = 0, B: ¬((m = 0 ⟶ n = 0) ⟷ m = 0 ⟷ n = 0), C: (m = 0 ⟶ n = 0) ⟷ m = 0 ⟷ n = 0}",
+                    "id": "170",
+                    "prevs": [
+                        "6",
+                        "8",
+                        "169"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "m ≤ n ⊢ (m = 0 ⟶ n = 0) ⟷ m = 0 ⟷ n = 0"
+                },
+                {
+                    "args": "",
+                    "id": "171",
+                    "prevs": [
+                        "5",
+                        "170"
+                    ],
+                    "rule": "transitive",
+                    "th": "m ≤ n ⊢ gcd m n ≤ min m n ⟷ m = 0 ⟷ n = 0"
+                },
+                {
+                    "args": "m ≤ n",
+                    "id": "172",
+                    "prevs": [
+                        "171"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ m ≤ n ⟶ gcd m n ≤ min m n ⟷ m = 0 ⟷ n = 0"
+                },
+                {
+                    "args": "min_def, {'a: nat, m: m, n: n}",
+                    "id": "173",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ min m n = (if m ≤ n then m else n)"
+                },
+                {
+                    "args": "¬(m ≤ n)",
+                    "id": "174",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "¬(m ≤ n) ⊢ ¬(m ≤ n)"
+                },
+                {
+                    "args": "if_not_P, {'a: nat, P: m ≤ n, x: m, y: n}",
+                    "id": "175",
+                    "prevs": [
+                        "174"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(m ≤ n) ⊢ (if m ≤ n then m else n) = n"
+                },
+                {
+                    "args": "",
+                    "id": "176",
+                    "prevs": [
+                        "173",
+                        "175"
+                    ],
+                    "rule": "transitive",
+                    "th": "¬(m ≤ n) ⊢ min m n = n"
+                },
+                {
+                    "args": "",
+                    "id": "177",
                     "prevs": [
                         "0",
-                        "1"
+                        "176"
                     ],
-                    "rule": "apply_theorem",
-                    "th": "⊢ gcd m n ≤ min m n ⟷ m = 0 ⟷ n = 0"
+                    "rule": "combination",
+                    "th": "¬(m ≤ n) ⊢ gcd m n ≤ min m n ⟷ gcd m n ≤ n"
+                },
+                {
+                    "args": "(less_eq::nat ⇒ nat ⇒ bool)",
+                    "id": "178",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ (less_eq::nat ⇒ nat ⇒ bool) = less_eq"
+                },
+                {
+                    "args": "gcd_comm",
+                    "id": "179",
+                    "prevs": [],
+                    "rule": "theorem",
+                    "th": ""
+                },
+                {
+                    "args": "{m: m}",
+                    "id": "180",
+                    "prevs": [
+                        "179"
+                    ],
+                    "rule": "substitution",
+                    "th": "⊢ gcd m ?n = gcd ?n m"
+                },
+                {
+                    "args": "{n: n}",
+                    "id": "181",
+                    "prevs": [
+                        "180"
+                    ],
+                    "rule": "substitution",
+                    "th": "⊢ gcd m n = gcd n m"
                 },
                 {
                     "args": "",
-                    "id": "3",
+                    "id": "182",
                     "prevs": [
-                        "2"
+                        "178",
+                        "181"
                     ],
-                    "rule": "intros",
+                    "rule": "combination",
+                    "th": "⊢ less_eq (gcd m n) = (less_eq (gcd n m))"
+                },
+                {
+                    "args": "n",
+                    "id": "183",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ n = n"
+                },
+                {
+                    "args": "",
+                    "id": "184",
+                    "prevs": [
+                        "182",
+                        "183"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ gcd m n ≤ n ⟷ gcd n m ≤ n"
+                },
+                {
+                    "args": "",
+                    "id": "185",
+                    "prevs": [
+                        "177",
+                        "184"
+                    ],
+                    "rule": "transitive",
+                    "th": "¬(m ≤ n) ⊢ gcd m n ≤ min m n ⟷ gcd n m ≤ n"
+                },
+                {
+                    "args": "gcd_le, {m: n, n: m}",
+                    "id": "186",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ gcd n m ≤ n ⟷ (n = 0 ⟶ m = 0)"
+                },
+                {
+                    "args": "",
+                    "id": "187",
+                    "prevs": [
+                        "185",
+                        "186"
+                    ],
+                    "rule": "transitive",
+                    "th": "¬(m ≤ n) ⊢ gcd m n ≤ min m n ⟷ (n = 0 ⟶ m = 0)"
+                },
+                {
+                    "args": "classical, {A: (n = 0 ⟶ m = 0) ⟷ m = 0 ⟷ n = 0}",
+                    "id": "188",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ ((n = 0 ⟶ m = 0) ⟷ m = 0 ⟷ n = 0) ∨ ¬((n = 0 ⟶ m = 0) ⟷ m = 0 ⟷ n = 0)"
+                },
+                {
+                    "args": "(n = 0 ⟶ m = 0) ⟷ m = 0 ⟷ n = 0",
+                    "id": "189",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "(n = 0 ⟶ m = 0) ⟷ m = 0 ⟷ n = 0 ⊢ (n = 0 ⟶ m = 0) ⟷ m = 0 ⟷ n = 0"
+                },
+                {
+                    "args": "(n = 0 ⟶ m = 0) ⟷ m = 0 ⟷ n = 0",
+                    "id": "190",
+                    "prevs": [
+                        "189"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ (n = 0 ⟶ m = 0) ⟷ m = 0 ⟷ n = 0 ⟶ (n = 0 ⟶ m = 0) ⟷ m = 0 ⟷ n = 0"
+                },
+                {
+                    "args": "classical, {A: n = 0 ⟶ m = 0}",
+                    "id": "191",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ (n = 0 ⟶ m = 0) ∨ ¬(n = 0 ⟶ m = 0)"
+                },
+                {
+                    "args": "classical, {A: (0::nat) = 0 ⟶ m = 0}",
+                    "id": "192",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ ((0::nat) = 0 ⟶ m = 0) ∨ ¬((0::nat) = 0 ⟶ m = 0)"
+                },
+                {
+                    "args": "(λ_taut_z. ¬(_taut_z = 0 ⟷ (0::nat) = 0)) m",
+                    "id": "193",
+                    "prevs": [],
+                    "rule": "beta_conv",
+                    "th": "⊢ (λ_taut_z. ¬(_taut_z = 0 ⟷ (0::nat) = 0)) m ⟷ ¬(m = 0 ⟷ (0::nat) = 0)"
+                },
+                {
+                    "args": "",
+                    "id": "194",
+                    "prevs": [
+                        "13",
+                        "193"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ (equals ((λ_taut_z. ¬(_taut_z = 0 ⟷ (0::nat) = 0)) m)) = (equals (¬(m = 0 ⟷ (0::nat) = 0)))"
+                },
+                {
+                    "args": "(λ_taut_z::nat. ¬(_taut_z = 0 ⟷ (0::nat) = 0)) 0",
+                    "id": "195",
+                    "prevs": [],
+                    "rule": "beta_conv",
+                    "th": "⊢ (λ_taut_z::nat. ¬(_taut_z = 0 ⟷ (0::nat) = 0)) 0 ⟷ ¬((0::nat) = 0 ⟷ (0::nat) = 0)"
+                },
+                {
+                    "args": "",
+                    "id": "196",
+                    "prevs": [
+                        "194",
+                        "195"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ ((λ_taut_z. ¬(_taut_z = 0 ⟷ (0::nat) = 0)) m ⟷ (λ_taut_z::nat. ¬(_taut_z = 0 ⟷ (0::nat) = 0)) 0) ⟷ ¬(m = 0 ⟷ (0::nat) = 0) ⟷ ¬((0::nat) = 0 ⟷ (0::nat) = 0)"
+                },
+                {
+                    "args": "λ_taut_z::nat. ¬(_taut_z = 0 ⟷ (0::nat) = 0)",
+                    "id": "197",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ (λ_taut_z::nat. ¬(_taut_z = 0 ⟷ (0::nat) = 0)) = (λ_taut_z. ¬(_taut_z = 0 ⟷ (0::nat) = 0))"
+                },
+                {
+                    "args": "(0::nat) = 0 ⟶ m = 0",
+                    "id": "198",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "(0::nat) = 0 ⟶ m = 0 ⊢ (0::nat) = 0 ⟶ m = 0"
+                },
+                {
+                    "args": "",
+                    "id": "199",
+                    "prevs": [
+                        "198",
+                        "20"
+                    ],
+                    "rule": "implies_elim",
+                    "th": "(0::nat) = 0 ⟶ m = 0, (0::nat) = 0 ⊢ m = 0"
+                },
+                {
+                    "args": "",
+                    "id": "200",
+                    "prevs": [
+                        "197",
+                        "199"
+                    ],
+                    "rule": "combination",
+                    "th": "(0::nat) = 0 ⟶ m = 0, (0::nat) = 0 ⊢ (λ_taut_z. ¬(_taut_z = 0 ⟷ (0::nat) = 0)) m ⟷ (λ_taut_z::nat. ¬(_taut_z = 0 ⟷ (0::nat) = 0)) 0"
+                },
+                {
+                    "args": "",
+                    "id": "201",
+                    "prevs": [
+                        "196",
+                        "200"
+                    ],
+                    "rule": "equal_elim",
+                    "th": "(0::nat) = 0 ⟶ m = 0, (0::nat) = 0 ⊢ ¬(m = 0 ⟷ (0::nat) = 0) ⟷ ¬((0::nat) = 0 ⟷ (0::nat) = 0)"
+                },
+                {
+                    "args": "(λ_taut_z. ¬(m = 0 ⟷ _taut_z = 0)) n",
+                    "id": "202",
+                    "prevs": [],
+                    "rule": "beta_conv",
+                    "th": "⊢ (λ_taut_z. ¬(m = 0 ⟷ _taut_z = 0)) n ⟷ ¬(m = 0 ⟷ n = 0)"
+                },
+                {
+                    "args": "",
+                    "id": "203",
+                    "prevs": [
+                        "13",
+                        "202"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ (equals ((λ_taut_z. ¬(m = 0 ⟷ _taut_z = 0)) n)) = (equals (¬(m = 0 ⟷ n = 0)))"
+                },
+                {
+                    "args": "(λ_taut_z::nat. ¬(m = 0 ⟷ _taut_z = 0)) 0",
+                    "id": "204",
+                    "prevs": [],
+                    "rule": "beta_conv",
+                    "th": "⊢ (λ_taut_z::nat. ¬(m = 0 ⟷ _taut_z = 0)) 0 ⟷ ¬(m = 0 ⟷ (0::nat) = 0)"
+                },
+                {
+                    "args": "",
+                    "id": "205",
+                    "prevs": [
+                        "203",
+                        "204"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ ((λ_taut_z. ¬(m = 0 ⟷ _taut_z = 0)) n ⟷ (λ_taut_z::nat. ¬(m = 0 ⟷ _taut_z = 0)) 0) ⟷ ¬(m = 0 ⟷ n = 0) ⟷ ¬(m = 0 ⟷ (0::nat) = 0)"
+                },
+                {
+                    "args": "λ_taut_z::nat. ¬(m = 0 ⟷ _taut_z = 0)",
+                    "id": "206",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ (λ_taut_z::nat. ¬(m = 0 ⟷ _taut_z = 0)) = (λ_taut_z. ¬(m = 0 ⟷ _taut_z = 0))"
+                },
+                {
+                    "args": "",
+                    "id": "207",
+                    "prevs": [
+                        "118"
+                    ],
+                    "rule": "symmetric",
+                    "th": "m = 0 ⊢ 0 = m"
+                },
+                {
+                    "args": "le_0, {n: n}",
+                    "id": "208",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ 0 ≤ n"
+                },
+                {
+                    "args": "",
+                    "id": "209",
+                    "prevs": [
+                        "207",
+                        "208"
+                    ],
+                    "rule": "rewrite_fact_with_prev",
+                    "th": "m = 0 ⊢ m ≤ n"
+                },
+                {
+                    "args": "negE_gen, {A: m ≤ n, C: n = 0}",
+                    "id": "210",
+                    "prevs": [
+                        "174",
+                        "209"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(m ≤ n), m = 0 ⊢ n = 0"
+                },
+                {
+                    "args": "",
+                    "id": "211",
+                    "prevs": [
+                        "206",
+                        "210"
+                    ],
+                    "rule": "combination",
+                    "th": "¬(m ≤ n), m = 0 ⊢ (λ_taut_z. ¬(m = 0 ⟷ _taut_z = 0)) n ⟷ (λ_taut_z::nat. ¬(m = 0 ⟷ _taut_z = 0)) 0"
+                },
+                {
+                    "args": "",
+                    "id": "212",
+                    "prevs": [
+                        "205",
+                        "211"
+                    ],
+                    "rule": "equal_elim",
+                    "th": "¬(m ≤ n), m = 0 ⊢ ¬(m = 0 ⟷ n = 0) ⟷ ¬(m = 0 ⟷ (0::nat) = 0)"
+                },
+                {
+                    "args": "¬((n = 0 ⟶ m = 0) ⟷ m = 0 ⟷ n = 0)",
+                    "id": "213",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "¬((n = 0 ⟶ m = 0) ⟷ m = 0 ⟷ n = 0) ⊢ ¬((n = 0 ⟶ m = 0) ⟷ m = 0 ⟷ n = 0)"
+                },
+                {
+                    "args": "n = 0 ⟶ m = 0",
+                    "id": "214",
+                    "prevs": [
+                        "37"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "m = 0 ⟷ n = 0 ⊢ (n = 0 ⟶ m = 0) ⟶ m = 0 ⟷ n = 0"
+                },
+                {
+                    "args": "n = 0 ⟶ m = 0",
+                    "id": "215",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "n = 0 ⟶ m = 0 ⊢ n = 0 ⟶ m = 0"
+                },
+                {
+                    "args": "m = 0 ⟷ n = 0",
+                    "id": "216",
+                    "prevs": [
+                        "215"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "n = 0 ⟶ m = 0 ⊢ m = 0 ⟷ n = 0 ⟶ n = 0 ⟶ m = 0"
+                },
+                {
+                    "args": "iffI",
+                    "id": "217",
+                    "prevs": [
+                        "214",
+                        "216"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "m = 0 ⟷ n = 0, n = 0 ⟶ m = 0 ⊢ (n = 0 ⟶ m = 0) ⟷ m = 0 ⟷ n = 0"
+                },
+                {
+                    "args": "negE",
+                    "id": "218",
+                    "prevs": [
+                        "213",
+                        "217"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬((n = 0 ⟶ m = 0) ⟷ m = 0 ⟷ n = 0), m = 0 ⟷ n = 0, n = 0 ⟶ m = 0 ⊢ false"
+                },
+                {
+                    "args": "m = 0 ⟷ n = 0",
+                    "id": "219",
+                    "prevs": [
+                        "218"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬((n = 0 ⟶ m = 0) ⟷ m = 0 ⟷ n = 0), n = 0 ⟶ m = 0 ⊢ m = 0 ⟷ n = 0 ⟶ false"
+                },
+                {
+                    "args": "negI",
+                    "id": "220",
+                    "prevs": [
+                        "219"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬((n = 0 ⟶ m = 0) ⟷ m = 0 ⟷ n = 0), n = 0 ⟶ m = 0 ⊢ ¬(m = 0 ⟷ n = 0)"
+                },
+                {
+                    "args": "",
+                    "id": "221",
+                    "prevs": [
+                        "212",
+                        "220"
+                    ],
+                    "rule": "equal_elim",
+                    "th": "¬(m ≤ n), m = 0, ¬((n = 0 ⟶ m = 0) ⟷ m = 0 ⟷ n = 0), n = 0 ⟶ m = 0 ⊢ ¬(m = 0 ⟷ (0::nat) = 0)"
+                },
+                {
+                    "args": "",
+                    "id": "222",
+                    "prevs": [
+                        "201",
+                        "221"
+                    ],
+                    "rule": "equal_elim",
+                    "th": "(0::nat) = 0 ⟶ m = 0, (0::nat) = 0, ¬(m ≤ n), m = 0, ¬((n = 0 ⟶ m = 0) ⟷ m = 0 ⟷ n = 0), n = 0 ⟶ m = 0 ⊢ ¬((0::nat) = 0 ⟷ (0::nat) = 0)"
+                },
+                {
+                    "args": "negE",
+                    "id": "223",
+                    "prevs": [
+                        "222",
+                        "47"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "(0::nat) = 0 ⟶ m = 0, (0::nat) = 0, ¬(m ≤ n), m = 0, ¬((n = 0 ⟶ m = 0) ⟷ m = 0 ⟷ n = 0), n = 0 ⟶ m = 0 ⊢ false"
+                },
+                {
+                    "args": "(0::nat) = 0",
+                    "id": "224",
+                    "prevs": [
+                        "223"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "(0::nat) = 0 ⟶ m = 0, ¬(m ≤ n), m = 0, ¬((n = 0 ⟶ m = 0) ⟷ m = 0 ⟷ n = 0), n = 0 ⟶ m = 0 ⊢ (0::nat) = 0 ⟶ false"
+                },
+                {
+                    "args": "disjE, {A: (0::nat) = 0, B: ¬((0::nat) = 0), C: false}",
+                    "id": "225",
+                    "prevs": [
+                        "12",
+                        "224",
+                        "53"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "(0::nat) = 0 ⟶ m = 0, ¬(m ≤ n), m = 0, ¬((n = 0 ⟶ m = 0) ⟷ m = 0 ⟷ n = 0), n = 0 ⟶ m = 0 ⊢ false"
+                },
+                {
+                    "args": "(0::nat) = 0 ⟶ m = 0",
+                    "id": "226",
+                    "prevs": [
+                        "225"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(m ≤ n), m = 0, ¬((n = 0 ⟶ m = 0) ⟷ m = 0 ⟷ n = 0), n = 0 ⟶ m = 0 ⊢ ((0::nat) = 0 ⟶ m = 0) ⟶ false"
+                },
+                {
+                    "args": "¬((0::nat) = 0 ⟶ m = 0)",
+                    "id": "227",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "¬((0::nat) = 0 ⟶ m = 0) ⊢ ¬((0::nat) = 0 ⟶ m = 0)"
+                },
+                {
+                    "args": "(λ_taut_z. _taut_z = 0 ⟶ m = 0) n",
+                    "id": "228",
+                    "prevs": [],
+                    "rule": "beta_conv",
+                    "th": "⊢ (λ_taut_z. _taut_z = 0 ⟶ m = 0) n ⟷ (n = 0 ⟶ m = 0)"
+                },
+                {
+                    "args": "",
+                    "id": "229",
+                    "prevs": [
+                        "13",
+                        "228"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ (equals ((λ_taut_z. _taut_z = 0 ⟶ m = 0) n)) = (equals (n = 0 ⟶ m = 0))"
+                },
+                {
+                    "args": "(λ_taut_z::nat. _taut_z = 0 ⟶ m = 0) 0",
+                    "id": "230",
+                    "prevs": [],
+                    "rule": "beta_conv",
+                    "th": "⊢ (λ_taut_z::nat. _taut_z = 0 ⟶ m = 0) 0 ⟷ ((0::nat) = 0 ⟶ m = 0)"
+                },
+                {
+                    "args": "",
+                    "id": "231",
+                    "prevs": [
+                        "229",
+                        "230"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ ((λ_taut_z. _taut_z = 0 ⟶ m = 0) n ⟷ (λ_taut_z::nat. _taut_z = 0 ⟶ m = 0) 0) ⟷ (n = 0 ⟶ m = 0) ⟷ ((0::nat) = 0 ⟶ m = 0)"
+                },
+                {
+                    "args": "λ_taut_z::nat. _taut_z = 0 ⟶ m = 0",
+                    "id": "232",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ (λ_taut_z::nat. _taut_z = 0 ⟶ m = 0) = (λ_taut_z. _taut_z = 0 ⟶ m = 0)"
+                },
+                {
+                    "args": "",
+                    "id": "233",
+                    "prevs": [
+                        "232",
+                        "210"
+                    ],
+                    "rule": "combination",
+                    "th": "¬(m ≤ n), m = 0 ⊢ (λ_taut_z. _taut_z = 0 ⟶ m = 0) n ⟷ (λ_taut_z::nat. _taut_z = 0 ⟶ m = 0) 0"
+                },
+                {
+                    "args": "",
+                    "id": "234",
+                    "prevs": [
+                        "231",
+                        "233"
+                    ],
+                    "rule": "equal_elim",
+                    "th": "¬(m ≤ n), m = 0 ⊢ (n = 0 ⟶ m = 0) ⟷ ((0::nat) = 0 ⟶ m = 0)"
+                },
+                {
+                    "args": "",
+                    "id": "235",
+                    "prevs": [
+                        "234",
+                        "215"
+                    ],
+                    "rule": "equal_elim",
+                    "th": "¬(m ≤ n), m = 0, n = 0 ⟶ m = 0 ⊢ (0::nat) = 0 ⟶ m = 0"
+                },
+                {
+                    "args": "negE",
+                    "id": "236",
+                    "prevs": [
+                        "227",
+                        "235"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬((0::nat) = 0 ⟶ m = 0), ¬(m ≤ n), m = 0, n = 0 ⟶ m = 0 ⊢ false"
+                },
+                {
+                    "args": "¬((0::nat) = 0 ⟶ m = 0)",
+                    "id": "237",
+                    "prevs": [
+                        "236"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(m ≤ n), m = 0, n = 0 ⟶ m = 0 ⊢ ¬((0::nat) = 0 ⟶ m = 0) ⟶ false"
+                },
+                {
+                    "args": "disjE, {A: (0::nat) = 0 ⟶ m = 0, B: ¬((0::nat) = 0 ⟶ m = 0), C: false}",
+                    "id": "238",
+                    "prevs": [
+                        "192",
+                        "226",
+                        "237"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(m ≤ n), m = 0, ¬((n = 0 ⟶ m = 0) ⟷ m = 0 ⟷ n = 0), n = 0 ⟶ m = 0 ⊢ false"
+                },
+                {
+                    "args": "n = 0 ⟶ m = 0",
+                    "id": "239",
+                    "prevs": [
+                        "238"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(m ≤ n), m = 0, ¬((n = 0 ⟶ m = 0) ⟷ m = 0 ⟷ n = 0) ⊢ (n = 0 ⟶ m = 0) ⟶ false"
+                },
+                {
+                    "args": "(λ_taut_z. ¬(_taut_z = 0 ⟶ m = 0)) n",
+                    "id": "240",
+                    "prevs": [],
+                    "rule": "beta_conv",
+                    "th": "⊢ (λ_taut_z. ¬(_taut_z = 0 ⟶ m = 0)) n ⟷ ¬(n = 0 ⟶ m = 0)"
+                },
+                {
+                    "args": "",
+                    "id": "241",
+                    "prevs": [
+                        "13",
+                        "240"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ (equals ((λ_taut_z. ¬(_taut_z = 0 ⟶ m = 0)) n)) = (equals (¬(n = 0 ⟶ m = 0)))"
+                },
+                {
+                    "args": "(λ_taut_z::nat. ¬(_taut_z = 0 ⟶ m = 0)) 0",
+                    "id": "242",
+                    "prevs": [],
+                    "rule": "beta_conv",
+                    "th": "⊢ (λ_taut_z::nat. ¬(_taut_z = 0 ⟶ m = 0)) 0 ⟷ ¬((0::nat) = 0 ⟶ m = 0)"
+                },
+                {
+                    "args": "",
+                    "id": "243",
+                    "prevs": [
+                        "241",
+                        "242"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ ((λ_taut_z. ¬(_taut_z = 0 ⟶ m = 0)) n ⟷ (λ_taut_z::nat. ¬(_taut_z = 0 ⟶ m = 0)) 0) ⟷ ¬(n = 0 ⟶ m = 0) ⟷ ¬((0::nat) = 0 ⟶ m = 0)"
+                },
+                {
+                    "args": "λ_taut_z::nat. ¬(_taut_z = 0 ⟶ m = 0)",
+                    "id": "244",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ (λ_taut_z::nat. ¬(_taut_z = 0 ⟶ m = 0)) = (λ_taut_z. ¬(_taut_z = 0 ⟶ m = 0))"
+                },
+                {
+                    "args": "",
+                    "id": "245",
+                    "prevs": [
+                        "244",
+                        "210"
+                    ],
+                    "rule": "combination",
+                    "th": "¬(m ≤ n), m = 0 ⊢ (λ_taut_z. ¬(_taut_z = 0 ⟶ m = 0)) n ⟷ (λ_taut_z::nat. ¬(_taut_z = 0 ⟶ m = 0)) 0"
+                },
+                {
+                    "args": "",
+                    "id": "246",
+                    "prevs": [
+                        "243",
+                        "245"
+                    ],
+                    "rule": "equal_elim",
+                    "th": "¬(m ≤ n), m = 0 ⊢ ¬(n = 0 ⟶ m = 0) ⟷ ¬((0::nat) = 0 ⟶ m = 0)"
+                },
+                {
+                    "args": "¬(n = 0 ⟶ m = 0)",
+                    "id": "247",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "¬(n = 0 ⟶ m = 0) ⊢ ¬(n = 0 ⟶ m = 0)"
+                },
+                {
+                    "args": "",
+                    "id": "248",
+                    "prevs": [
+                        "246",
+                        "247"
+                    ],
+                    "rule": "equal_elim",
+                    "th": "¬(m ≤ n), m = 0, ¬(n = 0 ⟶ m = 0) ⊢ ¬((0::nat) = 0 ⟶ m = 0)"
+                },
+                {
+                    "args": "negE",
+                    "id": "249",
+                    "prevs": [
+                        "248",
+                        "198"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬(m ≤ n), m = 0, ¬(n = 0 ⟶ m = 0), (0::nat) = 0 ⟶ m = 0 ⊢ false"
+                },
+                {
+                    "args": "(0::nat) = 0 ⟶ m = 0",
+                    "id": "250",
+                    "prevs": [
+                        "249"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(m ≤ n), m = 0, ¬(n = 0 ⟶ m = 0) ⊢ ((0::nat) = 0 ⟶ m = 0) ⟶ false"
+                },
+                {
+                    "args": "n = 0",
+                    "id": "251",
+                    "prevs": [
+                        "118"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "m = 0 ⊢ n = 0 ⟶ m = 0"
+                },
+                {
+                    "args": "negE",
+                    "id": "252",
+                    "prevs": [
+                        "247",
+                        "251"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬(n = 0 ⟶ m = 0), m = 0 ⊢ false"
+                },
+                {
+                    "args": "m = 0",
+                    "id": "253",
+                    "prevs": [
+                        "252"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(n = 0 ⟶ m = 0) ⊢ m = 0 ⟶ false"
+                },
+                {
+                    "args": "classical, {A: m = 0 ⟷ (0::nat) = 0}",
+                    "id": "254",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ (m = 0 ⟷ (0::nat) = 0) ∨ ¬(m = 0 ⟷ (0::nat) = 0)"
+                },
+                {
+                    "args": "m = 0 ⟷ (0::nat) = 0",
+                    "id": "255",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "m = 0 ⟷ (0::nat) = 0 ⊢ m = 0 ⟷ (0::nat) = 0"
+                },
+                {
+                    "args": "m = 0 ⟷ (0::nat) = 0",
+                    "id": "256",
+                    "prevs": [
+                        "255"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ m = 0 ⟷ (0::nat) = 0 ⟶ m = 0 ⟷ (0::nat) = 0"
+                },
+                {
+                    "args": "(λ_taut_z. ¬((_taut_z = 0 ⟶ m = 0) ⟷ m = 0 ⟷ _taut_z = 0)) n",
+                    "id": "257",
+                    "prevs": [],
+                    "rule": "beta_conv",
+                    "th": "⊢ (λ_taut_z. ¬((_taut_z = 0 ⟶ m = 0) ⟷ m = 0 ⟷ _taut_z = 0)) n ⟷ ¬((n = 0 ⟶ m = 0) ⟷ m = 0 ⟷ n = 0)"
+                },
+                {
+                    "args": "",
+                    "id": "258",
+                    "prevs": [
+                        "13",
+                        "257"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ (equals ((λ_taut_z. ¬((_taut_z = 0 ⟶ m = 0) ⟷ m = 0 ⟷ _taut_z = 0)) n)) = (equals (¬((n = 0 ⟶ m = 0) ⟷ m = 0 ⟷ n = 0)))"
+                },
+                {
+                    "args": "(λ_taut_z::nat. ¬((_taut_z = 0 ⟶ m = 0) ⟷ m = 0 ⟷ _taut_z = 0)) 0",
+                    "id": "259",
+                    "prevs": [],
+                    "rule": "beta_conv",
+                    "th": "⊢ (λ_taut_z::nat. ¬((_taut_z = 0 ⟶ m = 0) ⟷ m = 0 ⟷ _taut_z = 0)) 0 ⟷ ¬(((0::nat) = 0 ⟶ m = 0) ⟷ m = 0 ⟷ (0::nat) = 0)"
+                },
+                {
+                    "args": "",
+                    "id": "260",
+                    "prevs": [
+                        "258",
+                        "259"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ ((λ_taut_z. ¬((_taut_z = 0 ⟶ m = 0) ⟷ m = 0 ⟷ _taut_z = 0)) n ⟷ (λ_taut_z::nat. ¬((_taut_z = 0 ⟶ m = 0) ⟷ m = 0 ⟷ _taut_z = 0)) 0) ⟷ ¬((n = 0 ⟶ m = 0) ⟷ m = 0 ⟷ n = 0) ⟷ ¬(((0::nat) = 0 ⟶ m = 0) ⟷ m = 0 ⟷ (0::nat) = 0)"
+                },
+                {
+                    "args": "λ_taut_z::nat. ¬((_taut_z = 0 ⟶ m = 0) ⟷ m = 0 ⟷ _taut_z = 0)",
+                    "id": "261",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ (λ_taut_z::nat. ¬((_taut_z = 0 ⟶ m = 0) ⟷ m = 0 ⟷ _taut_z = 0)) = (λ_taut_z. ¬((_taut_z = 0 ⟶ m = 0) ⟷ m = 0 ⟷ _taut_z = 0))"
+                },
+                {
+                    "args": "",
+                    "id": "262",
+                    "prevs": [
+                        "261",
+                        "210"
+                    ],
+                    "rule": "combination",
+                    "th": "¬(m ≤ n), m = 0 ⊢ (λ_taut_z. ¬((_taut_z = 0 ⟶ m = 0) ⟷ m = 0 ⟷ _taut_z = 0)) n ⟷ (λ_taut_z::nat. ¬((_taut_z = 0 ⟶ m = 0) ⟷ m = 0 ⟷ _taut_z = 0)) 0"
+                },
+                {
+                    "args": "",
+                    "id": "263",
+                    "prevs": [
+                        "260",
+                        "262"
+                    ],
+                    "rule": "equal_elim",
+                    "th": "¬(m ≤ n), m = 0 ⊢ ¬((n = 0 ⟶ m = 0) ⟷ m = 0 ⟷ n = 0) ⟷ ¬(((0::nat) = 0 ⟶ m = 0) ⟷ m = 0 ⟷ (0::nat) = 0)"
+                },
+                {
+                    "args": "",
+                    "id": "264",
+                    "prevs": [
+                        "263",
+                        "213"
+                    ],
+                    "rule": "equal_elim",
+                    "th": "¬(m ≤ n), m = 0, ¬((n = 0 ⟶ m = 0) ⟷ m = 0 ⟷ n = 0) ⊢ ¬(((0::nat) = 0 ⟶ m = 0) ⟷ m = 0 ⟷ (0::nat) = 0)"
+                },
+                {
+                    "args": "negE",
+                    "id": "265",
+                    "prevs": [
+                        "227",
+                        "198"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬((0::nat) = 0 ⟶ m = 0), (0::nat) = 0 ⟶ m = 0 ⊢ false"
+                },
+                {
+                    "args": "falseE, {A: m = 0 ⟷ (0::nat) = 0}",
+                    "id": "266",
+                    "prevs": [
+                        "265"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬((0::nat) = 0 ⟶ m = 0), (0::nat) = 0 ⟶ m = 0 ⊢ m = 0 ⟷ (0::nat) = 0"
+                },
+                {
+                    "args": "(0::nat) = 0 ⟶ m = 0",
+                    "id": "267",
+                    "prevs": [
+                        "266"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬((0::nat) = 0 ⟶ m = 0) ⊢ ((0::nat) = 0 ⟶ m = 0) ⟶ m = 0 ⟷ (0::nat) = 0"
+                },
+                {
+                    "args": "¬(m = 0 ⟷ (0::nat) = 0)",
+                    "id": "268",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "¬(m = 0 ⟷ (0::nat) = 0) ⊢ ¬(m = 0 ⟷ (0::nat) = 0)"
+                },
+                {
+                    "args": "negE",
+                    "id": "269",
+                    "prevs": [
+                        "268",
+                        "255"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬(m = 0 ⟷ (0::nat) = 0), m = 0 ⟷ (0::nat) = 0 ⊢ false"
+                },
+                {
+                    "args": "falseE, {A: (0::nat) = 0 ⟶ m = 0}",
+                    "id": "270",
+                    "prevs": [
+                        "269"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(m = 0 ⟷ (0::nat) = 0), m = 0 ⟷ (0::nat) = 0 ⊢ (0::nat) = 0 ⟶ m = 0"
+                },
+                {
+                    "args": "m = 0 ⟷ (0::nat) = 0",
+                    "id": "271",
+                    "prevs": [
+                        "270"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(m = 0 ⟷ (0::nat) = 0) ⊢ m = 0 ⟷ (0::nat) = 0 ⟶ (0::nat) = 0 ⟶ m = 0"
+                },
+                {
+                    "args": "iffI",
+                    "id": "272",
+                    "prevs": [
+                        "267",
+                        "271"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬((0::nat) = 0 ⟶ m = 0), ¬(m = 0 ⟷ (0::nat) = 0) ⊢ ((0::nat) = 0 ⟶ m = 0) ⟷ m = 0 ⟷ (0::nat) = 0"
+                },
+                {
+                    "args": "negE",
+                    "id": "273",
+                    "prevs": [
+                        "264",
+                        "272"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬(m ≤ n), m = 0, ¬((n = 0 ⟶ m = 0) ⟷ m = 0 ⟷ n = 0), ¬((0::nat) = 0 ⟶ m = 0), ¬(m = 0 ⟷ (0::nat) = 0) ⊢ false"
+                },
+                {
+                    "args": "falseE, {A: m = 0 ⟷ (0::nat) = 0}",
+                    "id": "274",
+                    "prevs": [
+                        "273"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(m ≤ n), m = 0, ¬((n = 0 ⟶ m = 0) ⟷ m = 0 ⟷ n = 0), ¬((0::nat) = 0 ⟶ m = 0), ¬(m = 0 ⟷ (0::nat) = 0) ⊢ m = 0 ⟷ (0::nat) = 0"
+                },
+                {
+                    "args": "¬(m = 0 ⟷ (0::nat) = 0)",
+                    "id": "275",
+                    "prevs": [
+                        "274"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(m ≤ n), m = 0, ¬((n = 0 ⟶ m = 0) ⟷ m = 0 ⟷ n = 0), ¬((0::nat) = 0 ⟶ m = 0) ⊢ ¬(m = 0 ⟷ (0::nat) = 0) ⟶ m = 0 ⟷ (0::nat) = 0"
+                },
+                {
+                    "args": "disjE, {A: m = 0 ⟷ (0::nat) = 0, B: ¬(m = 0 ⟷ (0::nat) = 0), C: m = 0 ⟷ (0::nat) = 0}",
+                    "id": "276",
+                    "prevs": [
+                        "254",
+                        "256",
+                        "275"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(m ≤ n), m = 0, ¬((n = 0 ⟶ m = 0) ⟷ m = 0 ⟷ n = 0), ¬((0::nat) = 0 ⟶ m = 0) ⊢ m = 0 ⟷ (0::nat) = 0"
+                },
+                {
+                    "args": "",
+                    "id": "277",
+                    "prevs": [
+                        "276"
+                    ],
+                    "rule": "symmetric",
+                    "th": "¬(m ≤ n), m = 0, ¬((n = 0 ⟶ m = 0) ⟷ m = 0 ⟷ n = 0), ¬((0::nat) = 0 ⟶ m = 0) ⊢ (0::nat) = 0 ⟷ m = 0"
+                },
+                {
+                    "args": "",
+                    "id": "278",
+                    "prevs": [
+                        "277",
+                        "20"
+                    ],
+                    "rule": "rewrite_fact_with_prev",
+                    "th": "¬(m ≤ n), m = 0, ¬((n = 0 ⟶ m = 0) ⟷ m = 0 ⟷ n = 0), ¬((0::nat) = 0 ⟶ m = 0), (0::nat) = 0 ⊢ m = 0"
+                },
+                {
+                    "args": "negE",
+                    "id": "279",
+                    "prevs": [
+                        "123",
+                        "278"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬(m = 0), ¬(m ≤ n), m = 0, ¬((n = 0 ⟶ m = 0) ⟷ m = 0 ⟷ n = 0), ¬((0::nat) = 0 ⟶ m = 0), (0::nat) = 0 ⊢ false"
+                },
+                {
+                    "args": "(0::nat) = 0",
+                    "id": "280",
+                    "prevs": [
+                        "279"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(m = 0), ¬(m ≤ n), m = 0, ¬((n = 0 ⟶ m = 0) ⟷ m = 0 ⟷ n = 0), ¬((0::nat) = 0 ⟶ m = 0) ⊢ (0::nat) = 0 ⟶ false"
+                },
+                {
+                    "args": "negI",
+                    "id": "281",
+                    "prevs": [
+                        "280"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬(m = 0), ¬(m ≤ n), m = 0, ¬((n = 0 ⟶ m = 0) ⟷ m = 0 ⟷ n = 0), ¬((0::nat) = 0 ⟶ m = 0) ⊢ ¬((0::nat) = 0)"
+                },
+                {
+                    "args": "negE",
+                    "id": "282",
+                    "prevs": [
+                        "281",
+                        "51"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬(m = 0), ¬(m ≤ n), m = 0, ¬((n = 0 ⟶ m = 0) ⟷ m = 0 ⟷ n = 0), ¬((0::nat) = 0 ⟶ m = 0) ⊢ false"
+                },
+                {
+                    "args": "¬(m = 0)",
+                    "id": "283",
+                    "prevs": [
+                        "282"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(m ≤ n), m = 0, ¬((n = 0 ⟶ m = 0) ⟷ m = 0 ⟷ n = 0), ¬((0::nat) = 0 ⟶ m = 0) ⊢ ¬(m = 0) ⟶ false"
+                },
+                {
+                    "args": "disjE, {A: m = 0, B: ¬(m = 0), C: false}",
+                    "id": "284",
+                    "prevs": [
+                        "116",
+                        "253",
+                        "283"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(n = 0 ⟶ m = 0), ¬(m ≤ n), m = 0, ¬((n = 0 ⟶ m = 0) ⟷ m = 0 ⟷ n = 0), ¬((0::nat) = 0 ⟶ m = 0) ⊢ false"
+                },
+                {
+                    "args": "¬((0::nat) = 0 ⟶ m = 0)",
+                    "id": "285",
+                    "prevs": [
+                        "284"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(n = 0 ⟶ m = 0), ¬(m ≤ n), m = 0, ¬((n = 0 ⟶ m = 0) ⟷ m = 0 ⟷ n = 0) ⊢ ¬((0::nat) = 0 ⟶ m = 0) ⟶ false"
+                },
+                {
+                    "args": "disjE, {A: (0::nat) = 0 ⟶ m = 0, B: ¬((0::nat) = 0 ⟶ m = 0), C: false}",
+                    "id": "286",
+                    "prevs": [
+                        "192",
+                        "250",
+                        "285"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(m ≤ n), m = 0, ¬(n = 0 ⟶ m = 0), ¬((n = 0 ⟶ m = 0) ⟷ m = 0 ⟷ n = 0) ⊢ false"
+                },
+                {
+                    "args": "¬(n = 0 ⟶ m = 0)",
+                    "id": "287",
+                    "prevs": [
+                        "286"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(m ≤ n), m = 0, ¬((n = 0 ⟶ m = 0) ⟷ m = 0 ⟷ n = 0) ⊢ ¬(n = 0 ⟶ m = 0) ⟶ false"
+                },
+                {
+                    "args": "disjE, {A: n = 0 ⟶ m = 0, B: ¬(n = 0 ⟶ m = 0), C: false}",
+                    "id": "288",
+                    "prevs": [
+                        "191",
+                        "239",
+                        "287"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(m ≤ n), m = 0, ¬((n = 0 ⟶ m = 0) ⟷ m = 0 ⟷ n = 0) ⊢ false"
+                },
+                {
+                    "args": "m = 0",
+                    "id": "289",
+                    "prevs": [
+                        "288"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(m ≤ n), ¬((n = 0 ⟶ m = 0) ⟷ m = 0 ⟷ n = 0) ⊢ m = 0 ⟶ false"
+                },
+                {
+                    "args": "",
+                    "id": "290",
+                    "prevs": [
+                        "215",
+                        "29"
+                    ],
+                    "rule": "implies_elim",
+                    "th": "n = 0 ⟶ m = 0, n = 0 ⊢ m = 0"
+                },
+                {
+                    "args": "negE",
+                    "id": "291",
+                    "prevs": [
+                        "123",
+                        "290"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬(m = 0), n = 0 ⟶ m = 0, n = 0 ⊢ false"
+                },
+                {
+                    "args": "n = 0",
+                    "id": "292",
+                    "prevs": [
+                        "291"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(m = 0), n = 0 ⟶ m = 0 ⊢ n = 0 ⟶ false"
+                },
+                {
+                    "args": "m = 0",
+                    "id": "293",
+                    "prevs": [
+                        "124"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(m = 0) ⊢ m = 0 ⟶ false"
+                },
+                {
+                    "args": "negE",
+                    "id": "294",
+                    "prevs": [
+                        "220",
+                        "130"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬((n = 0 ⟶ m = 0) ⟷ m = 0 ⟷ n = 0), n = 0 ⟶ m = 0, ¬(m = 0), ¬(n = 0) ⊢ false"
+                },
+                {
+                    "args": "falseE, {A: n = 0}",
+                    "id": "295",
+                    "prevs": [
+                        "294"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬((n = 0 ⟶ m = 0) ⟷ m = 0 ⟷ n = 0), n = 0 ⟶ m = 0, ¬(m = 0), ¬(n = 0) ⊢ n = 0"
+                },
+                {
+                    "args": "¬(n = 0)",
+                    "id": "296",
+                    "prevs": [
+                        "295"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬((n = 0 ⟶ m = 0) ⟷ m = 0 ⟷ n = 0), n = 0 ⟶ m = 0, ¬(m = 0) ⊢ ¬(n = 0) ⟶ n = 0"
+                },
+                {
+                    "args": "disjE, {A: n = 0, B: ¬(n = 0), C: n = 0}",
+                    "id": "297",
+                    "prevs": [
+                        "9",
+                        "122",
+                        "296"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬((n = 0 ⟶ m = 0) ⟷ m = 0 ⟷ n = 0), n = 0 ⟶ m = 0, ¬(m = 0) ⊢ n = 0"
+                },
+                {
+                    "args": "negE",
+                    "id": "298",
+                    "prevs": [
+                        "117",
+                        "297"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬(n = 0), ¬((n = 0 ⟶ m = 0) ⟷ m = 0 ⟷ n = 0), n = 0 ⟶ m = 0, ¬(m = 0) ⊢ false"
+                },
+                {
+                    "args": "¬(m = 0)",
+                    "id": "299",
+                    "prevs": [
+                        "298"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(n = 0), ¬((n = 0 ⟶ m = 0) ⟷ m = 0 ⟷ n = 0), n = 0 ⟶ m = 0 ⊢ ¬(m = 0) ⟶ false"
+                },
+                {
+                    "args": "disjE, {A: m = 0, B: ¬(m = 0), C: false}",
+                    "id": "300",
+                    "prevs": [
+                        "116",
+                        "293",
+                        "299"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(m = 0), ¬(n = 0), ¬((n = 0 ⟶ m = 0) ⟷ m = 0 ⟷ n = 0), n = 0 ⟶ m = 0 ⊢ false"
+                },
+                {
+                    "args": "¬(n = 0)",
+                    "id": "301",
+                    "prevs": [
+                        "300"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(m = 0), ¬((n = 0 ⟶ m = 0) ⟷ m = 0 ⟷ n = 0), n = 0 ⟶ m = 0 ⊢ ¬(n = 0) ⟶ false"
+                },
+                {
+                    "args": "disjE, {A: n = 0, B: ¬(n = 0), C: false}",
+                    "id": "302",
+                    "prevs": [
+                        "9",
+                        "292",
+                        "301"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(m = 0), n = 0 ⟶ m = 0, ¬((n = 0 ⟶ m = 0) ⟷ m = 0 ⟷ n = 0) ⊢ false"
+                },
+                {
+                    "args": "n = 0 ⟶ m = 0",
+                    "id": "303",
+                    "prevs": [
+                        "302"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(m = 0), ¬((n = 0 ⟶ m = 0) ⟷ m = 0 ⟷ n = 0) ⊢ (n = 0 ⟶ m = 0) ⟶ false"
+                },
+                {
+                    "args": "negE",
+                    "id": "304",
+                    "prevs": [
+                        "247",
+                        "215"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬(n = 0 ⟶ m = 0), n = 0 ⟶ m = 0 ⊢ false"
+                },
+                {
+                    "args": "falseE, {A: m = 0 ⟷ n = 0}",
+                    "id": "305",
+                    "prevs": [
+                        "304"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(n = 0 ⟶ m = 0), n = 0 ⟶ m = 0 ⊢ m = 0 ⟷ n = 0"
+                },
+                {
+                    "args": "n = 0 ⟶ m = 0",
+                    "id": "306",
+                    "prevs": [
+                        "305"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(n = 0 ⟶ m = 0) ⊢ (n = 0 ⟶ m = 0) ⟶ m = 0 ⟷ n = 0"
+                },
+                {
+                    "args": "falseE, {A: n = 0 ⟶ m = 0}",
+                    "id": "307",
+                    "prevs": [
+                        "145"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(m = 0 ⟷ n = 0), m = 0 ⟷ n = 0 ⊢ n = 0 ⟶ m = 0"
+                },
+                {
+                    "args": "m = 0 ⟷ n = 0",
+                    "id": "308",
+                    "prevs": [
+                        "307"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(m = 0 ⟷ n = 0) ⊢ m = 0 ⟷ n = 0 ⟶ n = 0 ⟶ m = 0"
+                },
+                {
+                    "args": "iffI",
+                    "id": "309",
+                    "prevs": [
+                        "306",
+                        "308"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬(n = 0 ⟶ m = 0), ¬(m = 0 ⟷ n = 0) ⊢ (n = 0 ⟶ m = 0) ⟷ m = 0 ⟷ n = 0"
+                },
+                {
+                    "args": "negE",
+                    "id": "310",
+                    "prevs": [
+                        "213",
+                        "309"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬((n = 0 ⟶ m = 0) ⟷ m = 0 ⟷ n = 0), ¬(n = 0 ⟶ m = 0), ¬(m = 0 ⟷ n = 0) ⊢ false"
+                },
+                {
+                    "args": "falseE, {A: m = 0 ⟷ n = 0}",
+                    "id": "311",
+                    "prevs": [
+                        "310"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬((n = 0 ⟶ m = 0) ⟷ m = 0 ⟷ n = 0), ¬(n = 0 ⟶ m = 0), ¬(m = 0 ⟷ n = 0) ⊢ m = 0 ⟷ n = 0"
+                },
+                {
+                    "args": "¬(m = 0 ⟷ n = 0)",
+                    "id": "312",
+                    "prevs": [
+                        "311"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬((n = 0 ⟶ m = 0) ⟷ m = 0 ⟷ n = 0), ¬(n = 0 ⟶ m = 0) ⊢ ¬(m = 0 ⟷ n = 0) ⟶ m = 0 ⟷ n = 0"
+                },
+                {
+                    "args": "disjE, {A: m = 0 ⟷ n = 0, B: ¬(m = 0 ⟷ n = 0), C: m = 0 ⟷ n = 0}",
+                    "id": "313",
+                    "prevs": [
+                        "139",
+                        "140",
+                        "312"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬((n = 0 ⟶ m = 0) ⟷ m = 0 ⟷ n = 0), ¬(n = 0 ⟶ m = 0) ⊢ m = 0 ⟷ n = 0"
+                },
+                {
+                    "args": "",
+                    "id": "314",
+                    "prevs": [
+                        "313"
+                    ],
+                    "rule": "symmetric",
+                    "th": "¬((n = 0 ⟶ m = 0) ⟷ m = 0 ⟷ n = 0), ¬(n = 0 ⟶ m = 0) ⊢ n = 0 ⟷ m = 0"
+                },
+                {
+                    "args": "",
+                    "id": "315",
+                    "prevs": [
+                        "314",
+                        "29"
+                    ],
+                    "rule": "rewrite_fact_with_prev",
+                    "th": "¬((n = 0 ⟶ m = 0) ⟷ m = 0 ⟷ n = 0), ¬(n = 0 ⟶ m = 0), n = 0 ⊢ m = 0"
+                },
+                {
+                    "args": "negE",
+                    "id": "316",
+                    "prevs": [
+                        "123",
+                        "315"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬(m = 0), ¬((n = 0 ⟶ m = 0) ⟷ m = 0 ⟷ n = 0), ¬(n = 0 ⟶ m = 0), n = 0 ⊢ false"
+                },
+                {
+                    "args": "n = 0",
+                    "id": "317",
+                    "prevs": [
+                        "316"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(m = 0), ¬((n = 0 ⟶ m = 0) ⟷ m = 0 ⟷ n = 0), ¬(n = 0 ⟶ m = 0) ⊢ n = 0 ⟶ false"
+                },
+                {
+                    "args": "negI",
+                    "id": "318",
+                    "prevs": [
+                        "317"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬(m = 0), ¬((n = 0 ⟶ m = 0) ⟷ m = 0 ⟷ n = 0), ¬(n = 0 ⟶ m = 0) ⊢ ¬(n = 0)"
+                },
+                {
+                    "args": "negE",
+                    "id": "319",
+                    "prevs": [
+                        "247",
+                        "129"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬(n = 0 ⟶ m = 0), ¬(n = 0) ⊢ false"
+                },
+                {
+                    "args": "falseE, {A: n = 0}",
+                    "id": "320",
+                    "prevs": [
+                        "319"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(n = 0 ⟶ m = 0), ¬(n = 0) ⊢ n = 0"
+                },
+                {
+                    "args": "¬(n = 0)",
+                    "id": "321",
+                    "prevs": [
+                        "320"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(n = 0 ⟶ m = 0) ⊢ ¬(n = 0) ⟶ n = 0"
+                },
+                {
+                    "args": "disjE, {A: n = 0, B: ¬(n = 0), C: n = 0}",
+                    "id": "322",
+                    "prevs": [
+                        "9",
+                        "122",
+                        "321"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(n = 0 ⟶ m = 0) ⊢ n = 0"
+                },
+                {
+                    "args": "negE",
+                    "id": "323",
+                    "prevs": [
+                        "318",
+                        "322"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬(m = 0), ¬((n = 0 ⟶ m = 0) ⟷ m = 0 ⟷ n = 0), ¬(n = 0 ⟶ m = 0) ⊢ false"
+                },
+                {
+                    "args": "¬(n = 0 ⟶ m = 0)",
+                    "id": "324",
+                    "prevs": [
+                        "323"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(m = 0), ¬((n = 0 ⟶ m = 0) ⟷ m = 0 ⟷ n = 0) ⊢ ¬(n = 0 ⟶ m = 0) ⟶ false"
+                },
+                {
+                    "args": "disjE, {A: n = 0 ⟶ m = 0, B: ¬(n = 0 ⟶ m = 0), C: false}",
+                    "id": "325",
+                    "prevs": [
+                        "191",
+                        "303",
+                        "324"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(m = 0), ¬((n = 0 ⟶ m = 0) ⟷ m = 0 ⟷ n = 0) ⊢ false"
+                },
+                {
+                    "args": "¬(m = 0)",
+                    "id": "326",
+                    "prevs": [
+                        "325"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬((n = 0 ⟶ m = 0) ⟷ m = 0 ⟷ n = 0) ⊢ ¬(m = 0) ⟶ false"
+                },
+                {
+                    "args": "disjE, {A: m = 0, B: ¬(m = 0), C: false}",
+                    "id": "327",
+                    "prevs": [
+                        "116",
+                        "289",
+                        "326"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(m ≤ n), ¬((n = 0 ⟶ m = 0) ⟷ m = 0 ⟷ n = 0) ⊢ false"
+                },
+                {
+                    "args": "falseE, {A: (n = 0 ⟶ m = 0) ⟷ m = 0 ⟷ n = 0}",
+                    "id": "328",
+                    "prevs": [
+                        "327"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(m ≤ n), ¬((n = 0 ⟶ m = 0) ⟷ m = 0 ⟷ n = 0) ⊢ (n = 0 ⟶ m = 0) ⟷ m = 0 ⟷ n = 0"
+                },
+                {
+                    "args": "¬((n = 0 ⟶ m = 0) ⟷ m = 0 ⟷ n = 0)",
+                    "id": "329",
+                    "prevs": [
+                        "328"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(m ≤ n) ⊢ ¬((n = 0 ⟶ m = 0) ⟷ m = 0 ⟷ n = 0) ⟶ (n = 0 ⟶ m = 0) ⟷ m = 0 ⟷ n = 0"
+                },
+                {
+                    "args": "disjE, {A: (n = 0 ⟶ m = 0) ⟷ m = 0 ⟷ n = 0, B: ¬((n = 0 ⟶ m = 0) ⟷ m = 0 ⟷ n = 0), C: (n = 0 ⟶ m = 0) ⟷ m = 0 ⟷ n = 0}",
+                    "id": "330",
+                    "prevs": [
+                        "188",
+                        "190",
+                        "329"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(m ≤ n) ⊢ (n = 0 ⟶ m = 0) ⟷ m = 0 ⟷ n = 0"
+                },
+                {
+                    "args": "",
+                    "id": "331",
+                    "prevs": [
+                        "187",
+                        "330"
+                    ],
+                    "rule": "transitive",
+                    "th": "¬(m ≤ n) ⊢ gcd m n ≤ min m n ⟷ m = 0 ⟷ n = 0"
+                },
+                {
+                    "args": "¬(m ≤ n)",
+                    "id": "332",
+                    "prevs": [
+                        "331"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ ¬(m ≤ n) ⟶ gcd m n ≤ min m n ⟷ m = 0 ⟷ n = 0"
+                },
+                {
+                    "args": "classical_cases",
+                    "id": "333",
+                    "prevs": [
+                        "172",
+                        "332"
+                    ],
+                    "rule": "apply_theorem",
                     "th": "⊢ gcd m n ≤ min m n ⟷ m = 0 ⟷ n = 0"
                 }
             ],
             "prop": "gcd m n ≤ min m n ⟷ m = 0 ⟷ n = 0",
-            "steps": [
-                {
-                    "case": "n=0",
-                    "goal_id": "0",
-                    "method_name": "cases"
-                },
-                {
-                    "goal_id": "0",
-                    "method_name": "introduction"
-                },
-                {
-                    "fact_ids": [
-                        "0.0"
-                    ],
-                    "goal_id": "0.1",
-                    "method_name": "rewrite_goal_with_prev"
-                },
-                {
-                    "goal_id": "0.1",
-                    "method_name": "rewrite_goal",
-                    "sym": "false",
-                    "theorem": "gcd_zero_right"
-                },
-                {
-                    "goal": "min m 0 = 0",
-                    "goal_id": "0.1",
-                    "method_name": "cut"
-                },
-                {
-                    "goal_id": "0.1",
-                    "method_name": "rewrite_goal",
-                    "sym": "false",
-                    "theorem": "min_def"
-                },
-                {
-                    "goal_id": "0.1",
-                    "method_name": "rewrite_goal",
-                    "sym": "false",
-                    "theorem": "nat_less_eq_def_1"
-                },
-                {
-                    "case": " m = 0",
-                    "goal_id": "0.1",
-                    "method_name": "cases"
-                },
-                {
-                    "goal_id": "0.1",
-                    "method_name": "introduction"
-                },
-                {
-                    "fact_ids": [
-                        "0.1.0"
-                    ],
-                    "goal_id": "0.1.1",
-                    "method_name": "rewrite_goal",
-                    "sym": "false",
-                    "theorem": "if_P"
-                },
-                {
-                    "goal_id": "0.2",
-                    "method_name": "introduction"
-                },
-                {
-                    "fact_ids": [
-                        "0.2.0"
-                    ],
-                    "goal_id": "0.2.1",
-                    "method_name": "rewrite_goal",
-                    "sym": "false",
-                    "theorem": "if_not_P"
-                },
-                {
-                    "fact_ids": [
-                        "0.5"
-                    ],
-                    "goal_id": "0.6",
-                    "method_name": "rewrite_goal_with_prev"
-                },
-                {
-                    "goal_id": "0.6",
-                    "method_name": "rewrite_goal",
-                    "sym": "false",
-                    "theorem": "nat_less_eq_def_1"
-                },
-                {
-                    "goal_id": "0.6",
-                    "method_name": "apply_backward_step",
-                    "theorem": "iffI"
-                },
-                {
-                    "goal_id": "0.6",
-                    "method_name": "introduction"
-                },
-                {
-                    "goal_id": "0.6.1",
-                    "method_name": "apply_backward_step",
-                    "theorem": "iffI"
-                },
-                {
-                    "goal_id": "0.6.1",
-                    "method_name": "introduction"
-                },
-                {
-                    "goal_id": "0.6.1.0",
-                    "method_name": "apply_backward_step",
-                    "theorem": "eq_refl"
-                },
-                {
-                    "goal_id": "0.6.2",
-                    "method_name": "introduction"
-                },
-                {
-                    "goal_id": "0.7",
-                    "method_name": "introduction"
-                },
-                {
-                    "fact_ids": [
-                        "0.7.0"
-                    ],
-                    "goal_id": "0.7.1",
-                    "method_name": "rewrite_goal_with_prev"
-                },
-                {
-                    "goal_id": "1",
-                    "method_name": "introduction"
-                },
-                {
-                    "case": "m=0",
-                    "goal_id": "1.1",
-                    "method_name": "cases"
-                },
-                {
-                    "goal_id": "1.1",
-                    "method_name": "introduction"
-                },
-                {
-                    "fact_ids": [
-                        "1.1.0"
-                    ],
-                    "goal_id": "1.1.1",
-                    "method_name": "rewrite_goal_with_prev"
-                },
-                {
-                    "goal_id": "1.1.1",
-                    "method_name": "rewrite_goal",
-                    "sym": "false",
-                    "theorem": "gcd_zero_left"
-                },
-                {
-                    "goal": "min 0 n = 0",
-                    "goal_id": "1.1.1",
-                    "method_name": "cut"
-                },
-                {
-                    "goal_id": "1.1.1",
-                    "method_name": "rewrite_goal",
-                    "sym": "false",
-                    "theorem": "min_def"
-                },
-                {
-                    "goal": "0 ≤ n",
-                    "goal_id": "1.1.1",
-                    "method_name": "cut"
-                },
-                {
-                    "goal_id": "1.1.1",
-                    "method_name": "apply_backward_step",
-                    "theorem": "le_0"
-                },
-                {
-                    "fact_ids": [
-                        "1.1.1"
-                    ],
-                    "goal_id": "1.1.2",
-                    "method_name": "rewrite_goal",
-                    "sym": "false",
-                    "theorem": "if_P"
-                },
-                {
-                    "fact_ids": [
-                        "1.1.3"
-                    ],
-                    "goal_id": "1.1.4",
-                    "method_name": "rewrite_goal_with_prev"
-                },
-                {
-                    "goal_id": "1.1.4",
-                    "method_name": "rewrite_goal",
-                    "sym": "false",
-                    "theorem": "nat_less_eq_def_1"
-                },
-                {
-                    "goal_id": "1.1.4",
-                    "method_name": "apply_backward_step",
-                    "theorem": "iffI"
-                },
-                {
-                    "goal_id": "1.1.4",
-                    "method_name": "introduction"
-                },
-                {
-                    "fact_ids": [
-                        "1.1.4.0"
-                    ],
-                    "goal_id": "1.1.4.1",
-                    "method_name": "rewrite_goal_with_prev"
-                },
-                {
-                    "goal_id": "1.1.5",
-                    "method_name": "introduction"
-                },
-                {
-                    "fact_ids": [
-                        "1.1.5.0"
-                    ],
-                    "goal_id": "1.1.5.1",
-                    "method_name": "rewrite_fact",
-                    "sym": "false",
-                    "theorem": "eq_sym_eq"
-                },
-                {
-                    "fact_ids": [
-                        "1.1.5.1"
-                    ],
-                    "goal_id": "1.1.5.2",
-                    "method_name": "rewrite_goal_with_prev"
-                },
-                {
-                    "goal_id": "1.2",
-                    "method_name": "introduction"
-                },
-                {
-                    "goal": "∀p. p ≤ min m n ⟷ p ≤ m ∧ p ≤ n",
-                    "goal_id": "1.2.1",
-                    "method_name": "cut"
-                },
-                {
-                    "goal_id": "1.2.1",
-                    "method_name": "z3"
-                },
-                {
-                    "fact_ids": [
-                        "1.2.1"
-                    ],
-                    "goal_id": "1.2.2",
-                    "method_name": "rewrite_goal_with_prev"
-                },
-                {
-                    "goal_id": "1.2.2",
-                    "method_name": "rewrite_goal",
-                    "sym": "false",
-                    "theorem": "gcd_le"
-                },
-                {
-                    "goal_id": "1.2.2",
-                    "method_name": "rewrite_goal",
-                    "sym": "false",
-                    "theorem": "gcd_comm"
-                },
-                {
-                    "goal_id": "1.2.2",
-                    "method_name": "rewrite_goal",
-                    "sym": "false",
-                    "theorem": "gcd_le"
-                },
-                {
-                    "goal_id": "1.2.2",
-                    "method_name": "apply_backward_step",
-                    "theorem": "iffI"
-                },
-                {
-                    "goal_id": "1.2.2",
-                    "method_name": "introduction"
-                },
-                {
-                    "goal_id": "1.2.2.1",
-                    "method_name": "apply_backward_step",
-                    "theorem": "iffI"
-                },
-                {
-                    "fact_ids": [
-                        "1.2.2.0"
-                    ],
-                    "goal_id": "1.2.2.1",
-                    "method_name": "apply_backward_step",
-                    "theorem": "conjD1"
-                },
-                {
-                    "fact_ids": [
-                        "1.2.2.0"
-                    ],
-                    "goal_id": "1.2.2.2",
-                    "method_name": "apply_backward_step",
-                    "theorem": "conjD2"
-                },
-                {
-                    "goal_id": "1.2.3",
-                    "method_name": "introduction"
-                },
-                {
-                    "goal_id": "1.2.3.1",
-                    "method_name": "apply_backward_step",
-                    "theorem": "conjI"
-                },
-                {
-                    "fact_ids": [
-                        "1.2.3.0"
-                    ],
-                    "goal_id": "1.2.3.1",
-                    "method_name": "rewrite_goal_with_prev"
-                },
-                {
-                    "fact_ids": [
-                        "1.2.3.0"
-                    ],
-                    "goal_id": "1.2.3.3",
-                    "method_name": "rewrite_goal_with_prev"
-                }
-            ],
+            "source": {
+                "function": "gcd_le_min_eq",
+                "line": 23,
+                "module": "scripts.library_pyproofs.gcd"
+            },
             "ty": "thm",
             "vars": {
                 "m": "nat",

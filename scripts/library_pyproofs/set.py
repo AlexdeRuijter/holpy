@@ -1,9 +1,64 @@
-# ruff: noqa: F821
+# ruff: noqa: F722, F821, F841
 """Proofs of ``set`` theorems."""
 
 from __future__ import annotations
 
-from holpy.pyproof import L, by, given, show, theorem  # noqa: F401
+from typing import TypeVar
+
+from holpy.kernel.type import TConst, TVar
+from holpy.pyproof import L, auto, by, choose, given, induct, show, theorem
+from holpy.pyproof.registries import Domain, register_domain
+
+a = TypeVar("a")
+
+
+@register_domain("sets")
+def _sets(_compiler, _node):
+    """``A in sets``: ``A`` ranges over ``'a set``."""
+    return Domain(TConst("set", TVar("a")))
+
 
 # Helper theorems this theory lacks: (theorem it follows, item without proof).
 NEW: list[tuple[str, dict]] = []
+
+
+@theorem(theory="set")
+def finite_finite_unions(s: Set[Set[a]]):
+    given(hs=finite(s))
+    show(finite(Union(s)) == all(finite(t) for t in s))
+    if finite(Union(s)):
+        for t in s:
+            sub: t <= Union(s) = L.subset_Union
+            fin: finite(t) = L.finite_subset
+    none: finite(Union(Set[Set[a]]())) = by(L.Union_empty, L.finite_empty)
+    empty: implies(all(finite(t) for t in Set[Set[a]]()), finite(Union(Set[Set[a]]()))) = auto
+    for x in sets:
+        for r in type(s):
+            if implies(all(finite(t) for t in r), finite(Union(r))):
+                if all(finite(t) for t in insert(x, r)):
+                    hyp: all(finite(t) for t in insert(x, r))
+                    for t in r:
+                        tin: t in insert(x, r) = auto
+                        ft: finite(t) = hyp
+                    fr: finite(Union(r)) = auto
+                    xin: x in insert(x, r) = auto
+                    fx: finite(x) = hyp
+                    for y in Union(insert(x, r)):
+                        ex: any((y in A) & (A in insert(x, r)) for A in sets) = L.member_Union
+                        A = choose(ex)
+                        yA: y in A = auto
+                        either: (A == x) | (A in r) = auto
+                        if A == x:
+                            e: A == x
+                            m1: y in x = by(e, yA)
+                            g1: y in x | Union(r) = auto
+                        elif A in r:
+                            m2: (y in A) & (A in r) = auto
+                            ex2: any((y in A) & (A in r) for A in sets) = by(witness=A)
+                            m3: y in Union(r) = L.member_Union
+                            g1: y in x | Union(r) = auto
+                    sub2: Union(insert(x, r)) <= x | Union(r) = L.subsetI
+                    fu: finite(x | Union(r)) = L.finite_union_imp
+                    goal: finite(Union(insert(x, r))) = L.finite_subset
+    back: implies(all(finite(t) for t in s), finite(Union(s))) = induct(L.finite_induct, s)
+    return auto

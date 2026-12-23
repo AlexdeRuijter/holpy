@@ -386,168 +386,7 @@
                 "hint_rewrite"
             ],
             "name": "eventually_and",
-            "num_gaps": 1,
-            "proof": [
-                {
-                    "args": "",
-                    "id": "0",
-                    "prevs": [],
-                    "rule": "subproof",
-                    "th": "⊢ eventually (λx. P x ∧ Q x) net ⟶ eventually P net ∧ eventually Q net"
-                },
-                {
-                    "args": "eventually (λx. P x ∧ Q x) net",
-                    "id": "0.0",
-                    "prevs": [],
-                    "rule": "assume",
-                    "th": "eventually (λx. P x ∧ Q x) net ⊢ eventually (λx. P x ∧ Q x) net"
-                },
-                {
-                    "args": "∀x. P x ∧ Q x ⟶ P x",
-                    "id": "0.1",
-                    "prevs": [],
-                    "rule": "z3",
-                    "th": "⊢ ∀x. P x ∧ Q x ⟶ P x"
-                },
-                {
-                    "args": "eventually_mono",
-                    "id": "0.2",
-                    "prevs": [
-                        "0.1",
-                        "0.0"
-                    ],
-                    "rule": "apply_theorem",
-                    "th": "eventually (λx. P x ∧ Q x) net ⊢ eventually P net"
-                },
-                {
-                    "args": "∀x. P x ∧ Q x ⟶ Q x",
-                    "id": "0.3",
-                    "prevs": [],
-                    "rule": "z3",
-                    "th": "⊢ ∀x. P x ∧ Q x ⟶ Q x"
-                },
-                {
-                    "args": "eventually_mono",
-                    "id": "0.4",
-                    "prevs": [
-                        "0.3",
-                        "0.0"
-                    ],
-                    "rule": "apply_theorem",
-                    "th": "eventually (λx. P x ∧ Q x) net ⊢ eventually Q net"
-                },
-                {
-                    "args": "conjI",
-                    "id": "0.5",
-                    "prevs": [
-                        "0.2",
-                        "0.4"
-                    ],
-                    "rule": "apply_theorem",
-                    "th": "eventually (λx. P x ∧ Q x) net ⊢ eventually P net ∧ eventually Q net"
-                },
-                {
-                    "args": "",
-                    "id": "0.6",
-                    "prevs": [
-                        "0.0",
-                        "0.5"
-                    ],
-                    "rule": "intros",
-                    "th": "⊢ eventually (λx. P x ∧ Q x) net ⟶ eventually P net ∧ eventually Q net"
-                },
-                {
-                    "args": "",
-                    "id": "1",
-                    "prevs": [],
-                    "rule": "subproof",
-                    "th": "⊢ eventually P net ∧ eventually Q net ⟶ eventually (λx. P x ∧ Q x) net"
-                },
-                {
-                    "args": "eventually P net ∧ eventually Q net",
-                    "id": "1.0",
-                    "prevs": [],
-                    "rule": "assume",
-                    "th": "eventually P net ∧ eventually Q net ⊢ eventually P net ∧ eventually Q net"
-                },
-                {
-                    "args": "",
-                    "id": "1.1",
-                    "prevs": [],
-                    "rule": "sorry",
-                    "th": "eventually P net ∧ eventually Q net ⊢ eventually (λx. P x ∧ Q x) net"
-                },
-                {
-                    "args": "",
-                    "id": "1.2",
-                    "prevs": [
-                        "1.0",
-                        "1.1"
-                    ],
-                    "rule": "intros",
-                    "th": "⊢ eventually P net ∧ eventually Q net ⟶ eventually (λx. P x ∧ Q x) net"
-                },
-                {
-                    "args": "iffI",
-                    "id": "2",
-                    "prevs": [
-                        "0",
-                        "1"
-                    ],
-                    "rule": "apply_theorem",
-                    "th": "⊢ eventually (λx. P x ∧ Q x) net ⟷ eventually P net ∧ eventually Q net"
-                },
-                {
-                    "args": "",
-                    "id": "3",
-                    "prevs": [
-                        "2"
-                    ],
-                    "rule": "intros",
-                    "th": "⊢ eventually (λx. P x ∧ Q x) net ⟷ eventually P net ∧ eventually Q net"
-                }
-            ],
             "prop": "eventually (λx. P x ∧ Q x) net ⟷ eventually P net ∧ eventually Q net",
-            "steps": [
-                {
-                    "goal_id": "0",
-                    "method_name": "apply_backward_step",
-                    "theorem": "iffI"
-                },
-                {
-                    "goal_id": "0",
-                    "method_name": "introduction"
-                },
-                {
-                    "goal_id": "0.1",
-                    "method_name": "apply_backward_step",
-                    "theorem": "conjI"
-                },
-                {
-                    "goal_id": "0.1",
-                    "method_name": "apply_backward_step",
-                    "param_P": "(λx. P x ∧ Q x)",
-                    "theorem": "eventually_mono"
-                },
-                {
-                    "goal_id": "0.1",
-                    "method_name": "z3"
-                },
-                {
-                    "goal_id": "0.3",
-                    "method_name": "apply_backward_step",
-                    "param_P": "(λx. P x ∧ Q x)",
-                    "theorem": "eventually_mono"
-                },
-                {
-                    "goal_id": "0.3",
-                    "method_name": "z3"
-                },
-                {
-                    "goal_id": "1",
-                    "method_name": "introduction"
-                }
-            ],
             "ty": "thm",
             "vars": {
                 "P": "'a ⇒ bool",
@@ -562,63 +401,155 @@
                 "hint_forward"
             ],
             "name": "eventually_mp",
-            "num_gaps": 1,
+            "num_gaps": 0,
             "proof": [
                 {
-                    "args": "eventually (λx. P x ⟶ Q x) net",
+                    "args": "(P x ⟶ Q x) ∧ P x",
                     "id": "0",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "(P x ⟶ Q x) ∧ P x ⊢ (P x ⟶ Q x) ∧ P x"
+                },
+                {
+                    "args": "conjD1",
+                    "id": "1",
+                    "prevs": [
+                        "0"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "(P x ⟶ Q x) ∧ P x ⊢ P x ⟶ Q x"
+                },
+                {
+                    "args": "conjD2",
+                    "id": "2",
+                    "prevs": [
+                        "0"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "(P x ⟶ Q x) ∧ P x ⊢ P x"
+                },
+                {
+                    "args": "",
+                    "id": "3",
+                    "prevs": [
+                        "1",
+                        "2"
+                    ],
+                    "rule": "implies_elim",
+                    "th": "(P x ⟶ Q x) ∧ P x ⊢ Q x"
+                },
+                {
+                    "args": "(P x ⟶ Q x) ∧ P x",
+                    "id": "4",
+                    "prevs": [
+                        "3"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ (P x ⟶ Q x) ∧ P x ⟶ Q x"
+                },
+                {
+                    "args": "(x::'a)",
+                    "id": "5",
+                    "prevs": [
+                        "4"
+                    ],
+                    "rule": "forall_intr",
+                    "th": "⊢ ∀x. (P x ⟶ Q x) ∧ P x ⟶ Q x"
+                },
+                {
+                    "args": "eventually_and, {'a: 'a, P: λx. P x ⟶ Q x, Q: P, net: net}",
+                    "id": "6",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ eventually (λx. (P x ⟶ Q x) ∧ P x) net ⟷ eventually (λx. P x ⟶ Q x) net ∧ eventually P net"
+                },
+                {
+                    "args": "",
+                    "id": "7",
+                    "prevs": [
+                        "6"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ eventually (λx. P x ⟶ Q x) net ∧ eventually P net ⟷ eventually (λx. (P x ⟶ Q x) ∧ P x) net"
+                },
+                {
+                    "args": "eventually (λx. P x ⟶ Q x) net",
+                    "id": "8",
                     "prevs": [],
                     "rule": "assume",
                     "th": "eventually (λx. P x ⟶ Q x) net ⊢ eventually (λx. P x ⟶ Q x) net"
                 },
                 {
                     "args": "eventually P net",
-                    "id": "1",
+                    "id": "9",
                     "prevs": [],
                     "rule": "assume",
                     "th": "eventually P net ⊢ eventually P net"
                 },
                 {
-                    "args": "conjI, {A: eventually P net, B: eventually (λx. P x ⟶ Q x) net}",
-                    "id": "2",
+                    "args": "conjI, {A: eventually (λx. P x ⟶ Q x) net, B: eventually P net}",
+                    "id": "10",
                     "prevs": [
-                        "1",
-                        "0"
+                        "8",
+                        "9"
                     ],
                     "rule": "apply_theorem_for",
-                    "th": "eventually P net, eventually (λx. P x ⟶ Q x) net ⊢ eventually P net ∧ eventually (λx. P x ⟶ Q x) net"
+                    "th": "eventually (λx. P x ⟶ Q x) net, eventually P net ⊢ eventually (λx. P x ⟶ Q x) net ∧ eventually P net"
                 },
                 {
                     "args": "",
-                    "id": "3",
-                    "prevs": [],
-                    "rule": "sorry",
+                    "id": "11",
+                    "prevs": [
+                        "7",
+                        "10"
+                    ],
+                    "rule": "rewrite_fact_with_prev",
+                    "th": "eventually (λx. P x ⟶ Q x) net, eventually P net ⊢ eventually (λx. (P x ⟶ Q x) ∧ P x) net"
+                },
+                {
+                    "args": "conjI, {A: ∀x. (P x ⟶ Q x) ∧ P x ⟶ Q x, B: eventually (λx. (P x ⟶ Q x) ∧ P x) net}",
+                    "id": "12",
+                    "prevs": [
+                        "5",
+                        "11"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "eventually (λx. P x ⟶ Q x) net, eventually P net ⊢ (∀x. (P x ⟶ Q x) ∧ P x ⟶ Q x) ∧ eventually (λx. (P x ⟶ Q x) ∧ P x) net"
+                },
+                {
+                    "args": "eventually_mono_conj, {'a: 'a, P: λx. (P x ⟶ Q x) ∧ P x, Q: Q, net: net}",
+                    "id": "13",
+                    "prevs": [
+                        "12"
+                    ],
+                    "rule": "apply_theorem_for",
                     "th": "eventually (λx. P x ⟶ Q x) net, eventually P net ⊢ eventually Q net"
                 },
                 {
-                    "args": "",
-                    "id": "4",
+                    "args": "eventually P net",
+                    "id": "14",
                     "prevs": [
-                        "0",
-                        "1",
-                        "3"
+                        "13"
                     ],
-                    "rule": "intros",
+                    "rule": "implies_intr",
+                    "th": "eventually (λx. P x ⟶ Q x) net ⊢ eventually P net ⟶ eventually Q net"
+                },
+                {
+                    "args": "eventually (λx. P x ⟶ Q x) net",
+                    "id": "15",
+                    "prevs": [
+                        "14"
+                    ],
+                    "rule": "implies_intr",
                     "th": "⊢ eventually (λx. P x ⟶ Q x) net ⟶ eventually P net ⟶ eventually Q net"
                 }
             ],
             "prop": "eventually (λx. P x ⟶ Q x) net ⟶ eventually P net ⟶ eventually Q net",
-            "steps": [
-                {
-                    "fact_ids": [
-                        "1",
-                        "0"
-                    ],
-                    "goal_id": "2",
-                    "method_name": "apply_forward_step",
-                    "theorem": "conjI"
-                }
-            ],
+            "source": {
+                "function": "eventually_mp",
+                "line": 20,
+                "module": "scripts.library_pyproofs.metric"
+            },
             "ty": "thm",
             "vars": {
                 "P": "'a ⇒ bool",
@@ -887,7 +818,232 @@
                 "hint_rewrite"
             ],
             "name": "eventually_true",
+            "num_gaps": 0,
+            "proof": [
+                {
+                    "args": "classical, {A: eventually (λx. true) net ⟷ true}",
+                    "id": "0",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ (eventually (λx. true) net ⟷ true) ∨ ¬(eventually (λx. true) net ⟷ true)"
+                },
+                {
+                    "args": "eventually (λx. true) net ⟷ true",
+                    "id": "1",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "eventually (λx. true) net ⟷ true ⊢ eventually (λx. true) net ⟷ true"
+                },
+                {
+                    "args": "eventually (λx. true) net ⟷ true",
+                    "id": "2",
+                    "prevs": [
+                        "1"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ eventually (λx. true) net ⟷ true ⟶ eventually (λx. true) net ⟷ true"
+                },
+                {
+                    "args": "classical, {A: eventually (λx. true) net}",
+                    "id": "3",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ eventually (λx. true) net ∨ ¬(eventually (λx. true) net)"
+                },
+                {
+                    "args": "¬(eventually (λx. true) net ⟷ true)",
+                    "id": "4",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "¬(eventually (λx. true) net ⟷ true) ⊢ ¬(eventually (λx. true) net ⟷ true)"
+                },
+                {
+                    "args": "true",
+                    "id": "5",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "true ⊢ true"
+                },
+                {
+                    "args": "eventually (λx. true) net",
+                    "id": "6",
+                    "prevs": [
+                        "5"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "true ⊢ eventually (λx. true) net ⟶ true"
+                },
+                {
+                    "args": "eventually (λx. true) net",
+                    "id": "7",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "eventually (λx. true) net ⊢ eventually (λx. true) net"
+                },
+                {
+                    "args": "true",
+                    "id": "8",
+                    "prevs": [
+                        "7"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "eventually (λx. true) net ⊢ true ⟶ eventually (λx. true) net"
+                },
+                {
+                    "args": "iffI",
+                    "id": "9",
+                    "prevs": [
+                        "6",
+                        "8"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "true, eventually (λx. true) net ⊢ eventually (λx. true) net ⟷ true"
+                },
+                {
+                    "args": "negE",
+                    "id": "10",
+                    "prevs": [
+                        "4",
+                        "9"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬(eventually (λx. true) net ⟷ true), true, eventually (λx. true) net ⊢ false"
+                },
+                {
+                    "args": "true",
+                    "id": "11",
+                    "prevs": [
+                        "10"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(eventually (λx. true) net ⟷ true), eventually (λx. true) net ⊢ true ⟶ false"
+                },
+                {
+                    "args": "negI",
+                    "id": "12",
+                    "prevs": [
+                        "11"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬(eventually (λx. true) net ⟷ true), eventually (λx. true) net ⊢ ¬true"
+                },
+                {
+                    "args": "trueI",
+                    "id": "13",
+                    "prevs": [],
+                    "rule": "apply_theorem",
+                    "th": "⊢ true"
+                },
+                {
+                    "args": "negE",
+                    "id": "14",
+                    "prevs": [
+                        "12",
+                        "13"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬(eventually (λx. true) net ⟷ true), eventually (λx. true) net ⊢ false"
+                },
+                {
+                    "args": "eventually (λx. true) net",
+                    "id": "15",
+                    "prevs": [
+                        "14"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(eventually (λx. true) net ⟷ true) ⊢ eventually (λx. true) net ⟶ false"
+                },
+                {
+                    "args": "¬(eventually (λx. true) net)",
+                    "id": "16",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "¬(eventually (λx. true) net) ⊢ ¬(eventually (λx. true) net)"
+                },
+                {
+                    "args": "(x::'a)",
+                    "id": "17",
+                    "prevs": [
+                        "13"
+                    ],
+                    "rule": "forall_intr",
+                    "th": "⊢ ∀x::'a. true"
+                },
+                {
+                    "args": "always_eventually, {'a: 'a, P: λx::'a. true, net: net}",
+                    "id": "18",
+                    "prevs": [
+                        "17"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ eventually (λx. true) net"
+                },
+                {
+                    "args": "negE",
+                    "id": "19",
+                    "prevs": [
+                        "16",
+                        "18"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬(eventually (λx. true) net) ⊢ false"
+                },
+                {
+                    "args": "¬(eventually (λx. true) net)",
+                    "id": "20",
+                    "prevs": [
+                        "19"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ ¬(eventually (λx. true) net) ⟶ false"
+                },
+                {
+                    "args": "disjE, {A: eventually (λx. true) net, B: ¬(eventually (λx. true) net), C: false}",
+                    "id": "21",
+                    "prevs": [
+                        "3",
+                        "15",
+                        "20"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(eventually (λx. true) net ⟷ true) ⊢ false"
+                },
+                {
+                    "args": "falseE, {A: eventually (λx. true) net ⟷ true}",
+                    "id": "22",
+                    "prevs": [
+                        "21"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(eventually (λx. true) net ⟷ true) ⊢ eventually (λx. true) net ⟷ true"
+                },
+                {
+                    "args": "¬(eventually (λx. true) net ⟷ true)",
+                    "id": "23",
+                    "prevs": [
+                        "22"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ ¬(eventually (λx. true) net ⟷ true) ⟶ eventually (λx. true) net ⟷ true"
+                },
+                {
+                    "args": "disjE, {A: eventually (λx. true) net ⟷ true, B: ¬(eventually (λx. true) net ⟷ true), C: eventually (λx. true) net ⟷ true}",
+                    "id": "24",
+                    "prevs": [
+                        "0",
+                        "2",
+                        "23"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ eventually (λx. true) net ⟷ true"
+                }
+            ],
             "prop": "eventually (λx. true) net ⟷ true",
+            "source": {
+                "function": "eventually_true",
+                "line": 33,
+                "module": "scripts.library_pyproofs.metric"
+            },
             "ty": "thm",
             "vars": {
                 "net": "'a net"
@@ -1285,11 +1441,1203 @@
                 "hint_forward"
             ],
             "name": "eventually_forall",
+            "num_gaps": 0,
+            "proof": [
+                {
+                    "args": "classical, {A: eventually (λx. ∀c. c ∈ s ⟶ P c x) net ⟷ (∀c. c ∈ s ⟶ eventually (P c) net)}",
+                    "id": "0",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ (eventually (λx. ∀c. c ∈ s ⟶ P c x) net ⟷ (∀c. c ∈ s ⟶ eventually (P c) net)) ∨ ¬(eventually (λx. ∀c. c ∈ s ⟶ P c x) net ⟷ (∀c. c ∈ s ⟶ eventually (P c) net))"
+                },
+                {
+                    "args": "eventually (λx. ∀c. c ∈ s ⟶ P c x) net ⟷ (∀c. c ∈ s ⟶ eventually (P c) net)",
+                    "id": "1",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "eventually (λx. ∀c. c ∈ s ⟶ P c x) net ⟷ (∀c. c ∈ s ⟶ eventually (P c) net) ⊢ eventually (λx. ∀c. c ∈ s ⟶ P c x) net ⟷ (∀c. c ∈ s ⟶ eventually (P c) net)"
+                },
+                {
+                    "args": "eventually (λx. ∀c. c ∈ s ⟶ P c x) net ⟷ (∀c. c ∈ s ⟶ eventually (P c) net)",
+                    "id": "2",
+                    "prevs": [
+                        "1"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ eventually (λx. ∀c. c ∈ s ⟶ P c x) net ⟷ (∀c. c ∈ s ⟶ eventually (P c) net) ⟶ eventually (λx. ∀c. c ∈ s ⟶ P c x) net ⟷ (∀c. c ∈ s ⟶ eventually (P c) net)"
+                },
+                {
+                    "args": "classical, {A: eventually (λx. ∀c. c ∈ s ⟶ P c x) net}",
+                    "id": "3",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ eventually (λx. ∀c. c ∈ s ⟶ P c x) net ∨ ¬(eventually (λx. ∀c. c ∈ s ⟶ P c x) net)"
+                },
+                {
+                    "args": "classical, {A: ∀c. c ∈ s ⟶ eventually (P c) net}",
+                    "id": "4",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ (∀c. c ∈ s ⟶ eventually (P c) net) ∨ ¬(∀c. c ∈ s ⟶ eventually (P c) net)"
+                },
+                {
+                    "args": "¬(eventually (λx. ∀c. c ∈ s ⟶ P c x) net ⟷ (∀c. c ∈ s ⟶ eventually (P c) net))",
+                    "id": "5",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "¬(eventually (λx. ∀c. c ∈ s ⟶ P c x) net ⟷ (∀c. c ∈ s ⟶ eventually (P c) net)) ⊢ ¬(eventually (λx. ∀c. c ∈ s ⟶ P c x) net ⟷ (∀c. c ∈ s ⟶ eventually (P c) net))"
+                },
+                {
+                    "args": "∀c. c ∈ s ⟶ eventually (P c) net",
+                    "id": "6",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "∀c. c ∈ s ⟶ eventually (P c) net ⊢ ∀c. c ∈ s ⟶ eventually (P c) net"
+                },
+                {
+                    "args": "eventually (λx. ∀c. c ∈ s ⟶ P c x) net",
+                    "id": "7",
+                    "prevs": [
+                        "6"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "∀c. c ∈ s ⟶ eventually (P c) net ⊢ eventually (λx. ∀c. c ∈ s ⟶ P c x) net ⟶ (∀c. c ∈ s ⟶ eventually (P c) net)"
+                },
+                {
+                    "args": "eventually (λx. ∀c. c ∈ s ⟶ P c x) net",
+                    "id": "8",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "eventually (λx. ∀c. c ∈ s ⟶ P c x) net ⊢ eventually (λx. ∀c. c ∈ s ⟶ P c x) net"
+                },
+                {
+                    "args": "∀c. c ∈ s ⟶ eventually (P c) net",
+                    "id": "9",
+                    "prevs": [
+                        "8"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "eventually (λx. ∀c. c ∈ s ⟶ P c x) net ⊢ (∀c. c ∈ s ⟶ eventually (P c) net) ⟶ eventually (λx. ∀c. c ∈ s ⟶ P c x) net"
+                },
+                {
+                    "args": "iffI",
+                    "id": "10",
+                    "prevs": [
+                        "7",
+                        "9"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "∀c. c ∈ s ⟶ eventually (P c) net, eventually (λx. ∀c. c ∈ s ⟶ P c x) net ⊢ eventually (λx. ∀c. c ∈ s ⟶ P c x) net ⟷ (∀c. c ∈ s ⟶ eventually (P c) net)"
+                },
+                {
+                    "args": "negE",
+                    "id": "11",
+                    "prevs": [
+                        "5",
+                        "10"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬(eventually (λx. ∀c. c ∈ s ⟶ P c x) net ⟷ (∀c. c ∈ s ⟶ eventually (P c) net)), ∀c. c ∈ s ⟶ eventually (P c) net, eventually (λx. ∀c. c ∈ s ⟶ P c x) net ⊢ false"
+                },
+                {
+                    "args": "∀c. c ∈ s ⟶ eventually (P c) net",
+                    "id": "12",
+                    "prevs": [
+                        "11"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(eventually (λx. ∀c. c ∈ s ⟶ P c x) net ⟷ (∀c. c ∈ s ⟶ eventually (P c) net)), eventually (λx. ∀c. c ∈ s ⟶ P c x) net ⊢ (∀c. c ∈ s ⟶ eventually (P c) net) ⟶ false"
+                },
+                {
+                    "args": "negI",
+                    "id": "13",
+                    "prevs": [
+                        "12"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬(eventually (λx. ∀c. c ∈ s ⟶ P c x) net ⟷ (∀c. c ∈ s ⟶ eventually (P c) net)), eventually (λx. ∀c. c ∈ s ⟶ P c x) net ⊢ ¬(∀c. c ∈ s ⟶ eventually (P c) net)"
+                },
+                {
+                    "args": "∀d. d ∈ s ⟶ P d x",
+                    "id": "14",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "∀d. d ∈ s ⟶ P d x ⊢ ∀d. d ∈ s ⟶ P d x"
+                },
+                {
+                    "args": "(c::'b)",
+                    "id": "15",
+                    "prevs": [
+                        "14"
+                    ],
+                    "rule": "forall_elim",
+                    "th": "∀d. d ∈ s ⟶ P d x ⊢ c ∈ s ⟶ P c x"
+                },
+                {
+                    "args": "c ∈ s",
+                    "id": "16",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "c ∈ s ⊢ c ∈ s"
+                },
+                {
+                    "args": "",
+                    "id": "17",
+                    "prevs": [
+                        "15",
+                        "16"
+                    ],
+                    "rule": "implies_elim",
+                    "th": "∀d. d ∈ s ⟶ P d x, c ∈ s ⊢ P c x"
+                },
+                {
+                    "args": "∀d. d ∈ s ⟶ P d x",
+                    "id": "18",
+                    "prevs": [
+                        "17"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "c ∈ s ⊢ (∀d. d ∈ s ⟶ P d x) ⟶ P c x"
+                },
+                {
+                    "args": "(x::'a)",
+                    "id": "19",
+                    "prevs": [
+                        "18"
+                    ],
+                    "rule": "forall_intr",
+                    "th": "c ∈ s ⊢ ∀x. (∀d. d ∈ s ⟶ P d x) ⟶ P c x"
+                },
+                {
+                    "args": "eventually_mono, {'a: 'a, P: λx. ∀d. d ∈ s ⟶ P d x, Q: P c, net: net}",
+                    "id": "20",
+                    "prevs": [
+                        "19",
+                        "8"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "c ∈ s, eventually (λx. ∀c. c ∈ s ⟶ P c x) net ⊢ eventually (P c) net"
+                },
+                {
+                    "args": "c ∈ s",
+                    "id": "21",
+                    "prevs": [
+                        "20"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "eventually (λx. ∀c. c ∈ s ⟶ P c x) net ⊢ c ∈ s ⟶ eventually (P c) net"
+                },
+                {
+                    "args": "(c::'b)",
+                    "id": "22",
+                    "prevs": [
+                        "21"
+                    ],
+                    "rule": "forall_intr",
+                    "th": "eventually (λx. ∀c. c ∈ s ⟶ P c x) net ⊢ ∀c. c ∈ s ⟶ eventually (P c) net"
+                },
+                {
+                    "args": "negE",
+                    "id": "23",
+                    "prevs": [
+                        "13",
+                        "22"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬(eventually (λx. ∀c. c ∈ s ⟶ P c x) net ⟷ (∀c. c ∈ s ⟶ eventually (P c) net)), eventually (λx. ∀c. c ∈ s ⟶ P c x) net ⊢ false"
+                },
+                {
+                    "args": "eventually (λx. ∀c. c ∈ s ⟶ P c x) net",
+                    "id": "24",
+                    "prevs": [
+                        "23"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(eventually (λx. ∀c. c ∈ s ⟶ P c x) net ⟷ (∀c. c ∈ s ⟶ eventually (P c) net)) ⊢ eventually (λx. ∀c. c ∈ s ⟶ P c x) net ⟶ false"
+                },
+                {
+                    "args": "¬(eventually (λx. ∀c. c ∈ s ⟶ P c x) net)",
+                    "id": "25",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "¬(eventually (λx. ∀c. c ∈ s ⟶ P c x) net) ⊢ ¬(eventually (λx. ∀c. c ∈ s ⟶ P c x) net)"
+                },
+                {
+                    "args": "member_empty_simp",
+                    "id": "26",
+                    "prevs": [],
+                    "rule": "theorem",
+                    "th": ""
+                },
+                {
+                    "args": "{a: 'b}",
+                    "id": "27",
+                    "prevs": [
+                        "26"
+                    ],
+                    "rule": "subst_type",
+                    "th": ""
+                },
+                {
+                    "args": "{'a: 'b, x: (c::'b)}",
+                    "id": "28",
+                    "prevs": [
+                        "27"
+                    ],
+                    "rule": "substitution",
+                    "th": "⊢ (c::'b) ∈ ∅ ⟷ false"
+                },
+                {
+                    "args": "(c::'b) ∈ ∅",
+                    "id": "29",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "(c::'b) ∈ ∅ ⊢ (c::'b) ∈ ∅"
+                },
+                {
+                    "args": "",
+                    "id": "30",
+                    "prevs": [
+                        "28",
+                        "29"
+                    ],
+                    "rule": "equal_elim",
+                    "th": "(c::'b) ∈ ∅ ⊢ false"
+                },
+                {
+                    "args": "falseE, {A: P c x}",
+                    "id": "31",
+                    "prevs": [
+                        "30"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "(c::'b) ∈ ∅ ⊢ P c x"
+                },
+                {
+                    "args": "(c::'b) ∈ ∅",
+                    "id": "32",
+                    "prevs": [
+                        "31"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ c ∈ ∅ ⟶ P c x"
+                },
+                {
+                    "args": "(c::'b)",
+                    "id": "33",
+                    "prevs": [
+                        "32"
+                    ],
+                    "rule": "forall_intr",
+                    "th": "⊢ ∀c. c ∈ ∅ ⟶ P c x"
+                },
+                {
+                    "args": "(x::'a)",
+                    "id": "34",
+                    "prevs": [
+                        "33"
+                    ],
+                    "rule": "forall_intr",
+                    "th": "⊢ ∀x. ∀c. c ∈ ∅ ⟶ P c x"
+                },
+                {
+                    "args": "always_eventually, {'a: 'a, P: λx. ∀c. c ∈ ∅ ⟶ P c x, net: net}",
+                    "id": "35",
+                    "prevs": [
+                        "34"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ eventually (λx. ∀c. c ∈ ∅ ⟶ P c x) net"
+                },
+                {
+                    "args": "∀c. c ∈ ∅ ⟶ eventually (P c) net",
+                    "id": "36",
+                    "prevs": [
+                        "35"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ (∀c. c ∈ ∅ ⟶ eventually (P c) net) ⟶ eventually (λx. ∀c. c ∈ ∅ ⟶ P c x) net"
+                },
+                {
+                    "args": "member_insert, {'a: 'b, A: (r::'b set), x: (y::'b), y: (c::'b)}",
+                    "id": "37",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ (c::'b) ∈ insert y r ⟷ c = y ∨ c ∈ r"
+                },
+                {
+                    "args": "(c::'b) ∈ insert y r",
+                    "id": "38",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "(c::'b) ∈ insert y r ⊢ (c::'b) ∈ insert y r"
+                },
+                {
+                    "args": "",
+                    "id": "39",
+                    "prevs": [
+                        "37",
+                        "38"
+                    ],
+                    "rule": "equal_elim",
+                    "th": "(c::'b) ∈ insert y r ⊢ (c::'b) = y ∨ (c::'b) ∈ r"
+                },
+                {
+                    "args": "classical, {A: P c x}",
+                    "id": "40",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ P c x ∨ ¬(P c x)"
+                },
+                {
+                    "args": "P c x",
+                    "id": "41",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "P c x ⊢ P c x"
+                },
+                {
+                    "args": "P c x",
+                    "id": "42",
+                    "prevs": [
+                        "41"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ P c x ⟶ P c x"
+                },
+                {
+                    "args": "(equals::bool ⇒ bool ⇒ bool)",
+                    "id": "43",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ (equals::bool ⇒ bool ⇒ bool) = equals"
+                },
+                {
+                    "args": "(λ_taut_z. ¬(P _taut_z x)) c",
+                    "id": "44",
+                    "prevs": [],
+                    "rule": "beta_conv",
+                    "th": "⊢ (λ_taut_z. ¬(P _taut_z x)) c ⟷ ¬(P c x)"
+                },
+                {
+                    "args": "",
+                    "id": "45",
+                    "prevs": [
+                        "43",
+                        "44"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ (equals ((λ_taut_z. ¬(P _taut_z x)) c)) = (equals (¬(P c x)))"
+                },
+                {
+                    "args": "(λ_taut_z. ¬(P _taut_z x)) y",
+                    "id": "46",
+                    "prevs": [],
+                    "rule": "beta_conv",
+                    "th": "⊢ (λ_taut_z. ¬(P _taut_z x)) y ⟷ ¬(P y x)"
+                },
+                {
+                    "args": "",
+                    "id": "47",
+                    "prevs": [
+                        "45",
+                        "46"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ ((λ_taut_z. ¬(P _taut_z x)) c ⟷ (λ_taut_z. ¬(P _taut_z x)) y) ⟷ ¬(P c x) ⟷ ¬(P y x)"
+                },
+                {
+                    "args": "λ_taut_z. ¬(P _taut_z x)",
+                    "id": "48",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ (λ_taut_z. ¬(P _taut_z x)) = (λ_taut_z. ¬(P _taut_z x))"
+                },
+                {
+                    "args": "(c::'b) = y",
+                    "id": "49",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "(c::'b) = y ⊢ (c::'b) = y"
+                },
+                {
+                    "args": "",
+                    "id": "50",
+                    "prevs": [
+                        "48",
+                        "49"
+                    ],
+                    "rule": "combination",
+                    "th": "(c::'b) = y ⊢ (λ_taut_z. ¬(P _taut_z x)) c ⟷ (λ_taut_z. ¬(P _taut_z x)) y"
+                },
+                {
+                    "args": "",
+                    "id": "51",
+                    "prevs": [
+                        "47",
+                        "50"
+                    ],
+                    "rule": "equal_elim",
+                    "th": "(c::'b) = y ⊢ ¬(P c x) ⟷ ¬(P y x)"
+                },
+                {
+                    "args": "¬(P c x)",
+                    "id": "52",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "¬(P c x) ⊢ ¬(P c x)"
+                },
+                {
+                    "args": "",
+                    "id": "53",
+                    "prevs": [
+                        "51",
+                        "52"
+                    ],
+                    "rule": "equal_elim",
+                    "th": "(c::'b) = y, ¬(P c x) ⊢ ¬(P y x)"
+                },
+                {
+                    "args": "P y x ∧ (∀c. c ∈ r ⟶ P c x)",
+                    "id": "54",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "P y x ∧ (∀c. c ∈ r ⟶ P c x) ⊢ P y x ∧ (∀c. c ∈ r ⟶ P c x)"
+                },
+                {
+                    "args": "conjD1",
+                    "id": "55",
+                    "prevs": [
+                        "54"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "P y x ∧ (∀c. c ∈ r ⟶ P c x) ⊢ P y x"
+                },
+                {
+                    "args": "negE",
+                    "id": "56",
+                    "prevs": [
+                        "53",
+                        "55"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "(c::'b) = y, ¬(P c x), P y x ∧ (∀c. c ∈ r ⟶ P c x) ⊢ false"
+                },
+                {
+                    "args": "falseE, {A: P c x}",
+                    "id": "57",
+                    "prevs": [
+                        "56"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "(c::'b) = y, ¬(P c x), P y x ∧ (∀c. c ∈ r ⟶ P c x) ⊢ P c x"
+                },
+                {
+                    "args": "¬(P c x)",
+                    "id": "58",
+                    "prevs": [
+                        "57"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "(c::'b) = y, P y x ∧ (∀c. c ∈ r ⟶ P c x) ⊢ ¬(P c x) ⟶ P c x"
+                },
+                {
+                    "args": "disjE, {A: P c x, B: ¬(P c x), C: P c x}",
+                    "id": "59",
+                    "prevs": [
+                        "40",
+                        "42",
+                        "58"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "(c::'b) = y, P y x ∧ (∀c. c ∈ r ⟶ P c x) ⊢ P c x"
+                },
+                {
+                    "args": "(c::'b) = y",
+                    "id": "60",
+                    "prevs": [
+                        "59"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "P y x ∧ (∀c. c ∈ r ⟶ P c x) ⊢ c = y ⟶ P c x"
+                },
+                {
+                    "args": "conjD2",
+                    "id": "61",
+                    "prevs": [
+                        "54"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "P y x ∧ (∀c. c ∈ r ⟶ P c x) ⊢ ∀c. c ∈ r ⟶ P c x"
+                },
+                {
+                    "args": "(c::'b)",
+                    "id": "62",
+                    "prevs": [
+                        "61"
+                    ],
+                    "rule": "forall_elim",
+                    "th": "P y x ∧ (∀c. c ∈ r ⟶ P c x) ⊢ c ∈ r ⟶ P c x"
+                },
+                {
+                    "args": "disjE, {A: (c::'b) = y, B: (c::'b) ∈ r, C: P c x}",
+                    "id": "63",
+                    "prevs": [
+                        "39",
+                        "60",
+                        "62"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "(c::'b) ∈ insert y r, P y x ∧ (∀c. c ∈ r ⟶ P c x) ⊢ P c x"
+                },
+                {
+                    "args": "(c::'b) ∈ insert y r",
+                    "id": "64",
+                    "prevs": [
+                        "63"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "P y x ∧ (∀c. c ∈ r ⟶ P c x) ⊢ c ∈ insert y r ⟶ P c x"
+                },
+                {
+                    "args": "(c::'b)",
+                    "id": "65",
+                    "prevs": [
+                        "64"
+                    ],
+                    "rule": "forall_intr",
+                    "th": "P y x ∧ (∀c. c ∈ r ⟶ P c x) ⊢ ∀c. c ∈ insert y r ⟶ P c x"
+                },
+                {
+                    "args": "P y x ∧ (∀c. c ∈ r ⟶ P c x)",
+                    "id": "66",
+                    "prevs": [
+                        "65"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ P y x ∧ (∀c. c ∈ r ⟶ P c x) ⟶ (∀c. c ∈ insert y r ⟶ P c x)"
+                },
+                {
+                    "args": "(x::'a)",
+                    "id": "67",
+                    "prevs": [
+                        "66"
+                    ],
+                    "rule": "forall_intr",
+                    "th": "⊢ ∀x. P y x ∧ (∀c. c ∈ r ⟶ P c x) ⟶ (∀c. c ∈ insert y r ⟶ P c x)"
+                },
+                {
+                    "args": "eventually_and, {'a: 'a, P: P y, Q: λx. ∀c. c ∈ r ⟶ P c x, net: net}",
+                    "id": "68",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ eventually (λx. P y x ∧ (∀c. c ∈ r ⟶ P c x)) net ⟷ eventually (P y) net ∧ eventually (λx. ∀c. c ∈ r ⟶ P c x) net"
+                },
+                {
+                    "args": "",
+                    "id": "69",
+                    "prevs": [
+                        "68"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ eventually (P y) net ∧ eventually (λx. ∀c. c ∈ r ⟶ P c x) net ⟷ eventually (λx. P y x ∧ (∀c. c ∈ r ⟶ P c x)) net"
+                },
+                {
+                    "args": "∀c. c ∈ insert y r ⟶ eventually (P c) net",
+                    "id": "70",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "∀c. c ∈ insert y r ⟶ eventually (P c) net ⊢ ∀c. c ∈ insert y r ⟶ eventually (P c) net"
+                },
+                {
+                    "args": "(y::'b)",
+                    "id": "71",
+                    "prevs": [
+                        "70"
+                    ],
+                    "rule": "forall_elim",
+                    "th": "∀c. c ∈ insert y r ⟶ eventually (P c) net ⊢ y ∈ insert y r ⟶ eventually (P y) net"
+                },
+                {
+                    "args": "member_insert, {'a: 'b, A: (r::'b set), x: (y::'b), y: (y::'b)}",
+                    "id": "72",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ (y::'b) ∈ insert y r ⟷ y = y ∨ y ∈ r"
+                },
+                {
+                    "args": "",
+                    "id": "73",
+                    "prevs": [
+                        "72"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ (y::'b) = y ∨ y ∈ r ⟷ y ∈ insert y r"
+                },
+                {
+                    "args": "(y::'b)",
+                    "id": "74",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ (y::'b) = y"
+                },
+                {
+                    "args": "disjI1, {A: (y::'b) = y, B: (y::'b) ∈ r}",
+                    "id": "75",
+                    "prevs": [
+                        "74"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ (y::'b) = y ∨ y ∈ r"
+                },
+                {
+                    "args": "",
+                    "id": "76",
+                    "prevs": [
+                        "73",
+                        "75"
+                    ],
+                    "rule": "rewrite_fact_with_prev",
+                    "th": "⊢ (y::'b) ∈ insert y r"
+                },
+                {
+                    "args": "",
+                    "id": "77",
+                    "prevs": [
+                        "71",
+                        "76"
+                    ],
+                    "rule": "implies_elim",
+                    "th": "∀c. c ∈ insert y r ⟶ eventually (P c) net ⊢ eventually (P y) net"
+                },
+                {
+                    "args": "(∀c. c ∈ r ⟶ eventually (P c) net) ⟶ eventually (λx. ∀c. c ∈ r ⟶ P c x) net",
+                    "id": "78",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "(∀c. c ∈ r ⟶ eventually (P c) net) ⟶ eventually (λx. ∀c. c ∈ r ⟶ P c x) net ⊢ (∀c. c ∈ r ⟶ eventually (P c) net) ⟶ eventually (λx. ∀c. c ∈ r ⟶ P c x) net"
+                },
+                {
+                    "args": "(c::'b)",
+                    "id": "79",
+                    "prevs": [
+                        "70"
+                    ],
+                    "rule": "forall_elim",
+                    "th": "∀c. c ∈ insert y r ⟶ eventually (P c) net ⊢ c ∈ insert y r ⟶ eventually (P c) net"
+                },
+                {
+                    "args": "",
+                    "id": "80",
+                    "prevs": [
+                        "37"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ (c::'b) = y ∨ c ∈ r ⟷ c ∈ insert y r"
+                },
+                {
+                    "args": "(c::'b) ∈ r",
+                    "id": "81",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "(c::'b) ∈ r ⊢ (c::'b) ∈ r"
+                },
+                {
+                    "args": "disjI2, {A: (c::'b) = y, B: (c::'b) ∈ r}",
+                    "id": "82",
+                    "prevs": [
+                        "81"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "(c::'b) ∈ r ⊢ (c::'b) = y ∨ (c::'b) ∈ r"
+                },
+                {
+                    "args": "",
+                    "id": "83",
+                    "prevs": [
+                        "80",
+                        "82"
+                    ],
+                    "rule": "rewrite_fact_with_prev",
+                    "th": "(c::'b) ∈ r ⊢ (c::'b) ∈ insert y r"
+                },
+                {
+                    "args": "",
+                    "id": "84",
+                    "prevs": [
+                        "79",
+                        "83"
+                    ],
+                    "rule": "implies_elim",
+                    "th": "∀c. c ∈ insert y r ⟶ eventually (P c) net, (c::'b) ∈ r ⊢ eventually (P c) net"
+                },
+                {
+                    "args": "(c::'b) ∈ r",
+                    "id": "85",
+                    "prevs": [
+                        "84"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "∀c. c ∈ insert y r ⟶ eventually (P c) net ⊢ c ∈ r ⟶ eventually (P c) net"
+                },
+                {
+                    "args": "(c::'b)",
+                    "id": "86",
+                    "prevs": [
+                        "85"
+                    ],
+                    "rule": "forall_intr",
+                    "th": "∀c. c ∈ insert y r ⟶ eventually (P c) net ⊢ ∀c. c ∈ r ⟶ eventually (P c) net"
+                },
+                {
+                    "args": "",
+                    "id": "87",
+                    "prevs": [
+                        "78",
+                        "86"
+                    ],
+                    "rule": "implies_elim",
+                    "th": "(∀c. c ∈ r ⟶ eventually (P c) net) ⟶ eventually (λx. ∀c. c ∈ r ⟶ P c x) net, ∀c. c ∈ insert y r ⟶ eventually (P c) net ⊢ eventually (λx. ∀c. c ∈ r ⟶ P c x) net"
+                },
+                {
+                    "args": "conjI",
+                    "id": "88",
+                    "prevs": [
+                        "77",
+                        "87"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "∀c. c ∈ insert y r ⟶ eventually (P c) net, (∀c. c ∈ r ⟶ eventually (P c) net) ⟶ eventually (λx. ∀c. c ∈ r ⟶ P c x) net ⊢ eventually (P y) net ∧ eventually (λx. ∀c. c ∈ r ⟶ P c x) net"
+                },
+                {
+                    "args": "",
+                    "id": "89",
+                    "prevs": [
+                        "69",
+                        "88"
+                    ],
+                    "rule": "rewrite_fact_with_prev",
+                    "th": "∀c. c ∈ insert y r ⟶ eventually (P c) net, (∀c. c ∈ r ⟶ eventually (P c) net) ⟶ eventually (λx. ∀c. c ∈ r ⟶ P c x) net ⊢ eventually (λx. P y x ∧ (∀c. c ∈ r ⟶ P c x)) net"
+                },
+                {
+                    "args": "eventually_mono, {'a: 'a, P: λx. P y x ∧ (∀c. c ∈ r ⟶ P c x), Q: λx. ∀c. c ∈ insert y r ⟶ P c x, net: net}",
+                    "id": "90",
+                    "prevs": [
+                        "67",
+                        "89"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "∀c. c ∈ insert y r ⟶ eventually (P c) net, (∀c. c ∈ r ⟶ eventually (P c) net) ⟶ eventually (λx. ∀c. c ∈ r ⟶ P c x) net ⊢ eventually (λx. ∀c. c ∈ insert y r ⟶ P c x) net"
+                },
+                {
+                    "args": "∀c. c ∈ insert y r ⟶ eventually (P c) net",
+                    "id": "91",
+                    "prevs": [
+                        "90"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "(∀c. c ∈ r ⟶ eventually (P c) net) ⟶ eventually (λx. ∀c. c ∈ r ⟶ P c x) net ⊢ (∀c. c ∈ insert y r ⟶ eventually (P c) net) ⟶ eventually (λx. ∀c. c ∈ insert y r ⟶ P c x) net"
+                },
+                {
+                    "args": "(∀c. c ∈ r ⟶ eventually (P c) net) ⟶ eventually (λx. ∀c. c ∈ r ⟶ P c x) net",
+                    "id": "92",
+                    "prevs": [
+                        "91"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ ((∀c. c ∈ r ⟶ eventually (P c) net) ⟶ eventually (λx. ∀c. c ∈ r ⟶ P c x) net) ⟶ (∀c. c ∈ insert y r ⟶ eventually (P c) net) ⟶ eventually (λx. ∀c. c ∈ insert y r ⟶ P c x) net"
+                },
+                {
+                    "args": "(r::'b set)",
+                    "id": "93",
+                    "prevs": [
+                        "92"
+                    ],
+                    "rule": "forall_intr",
+                    "th": "⊢ ∀r. ((∀c. c ∈ r ⟶ eventually (P c) net) ⟶ eventually (λx. ∀c. c ∈ r ⟶ P c x) net) ⟶ (∀c. c ∈ insert y r ⟶ eventually (P c) net) ⟶ eventually (λx. ∀c. c ∈ insert y r ⟶ P c x) net"
+                },
+                {
+                    "args": "(y::'b)",
+                    "id": "94",
+                    "prevs": [
+                        "93"
+                    ],
+                    "rule": "forall_intr",
+                    "th": "⊢ ∀y. ∀r. ((∀c. c ∈ r ⟶ eventually (P c) net) ⟶ eventually (λx. ∀c. c ∈ r ⟶ P c x) net) ⟶ (∀c. c ∈ insert y r ⟶ eventually (P c) net) ⟶ eventually (λx. ∀c. c ∈ insert y r ⟶ P c x) net"
+                },
+                {
+                    "args": "finite s",
+                    "id": "95",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "finite s ⊢ finite s"
+                },
+                {
+                    "args": "finite_induct, s, (∀c. c ∈ s ⟶ eventually (P c) net) ⟶ eventually (λx. ∀c. c ∈ s ⟶ P c x) net",
+                    "id": "96",
+                    "prevs": [
+                        "36",
+                        "94",
+                        "95"
+                    ],
+                    "rule": "induct",
+                    "th": "finite s ⊢ (∀c. c ∈ s ⟶ eventually (P c) net) ⟶ eventually (λx. ∀c. c ∈ s ⟶ P c x) net"
+                },
+                {
+                    "args": "",
+                    "id": "97",
+                    "prevs": [
+                        "96",
+                        "6"
+                    ],
+                    "rule": "implies_elim",
+                    "th": "finite s, ∀c. c ∈ s ⟶ eventually (P c) net ⊢ eventually (λx. ∀c. c ∈ s ⟶ P c x) net"
+                },
+                {
+                    "args": "negE",
+                    "id": "98",
+                    "prevs": [
+                        "25",
+                        "97"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬(eventually (λx. ∀c. c ∈ s ⟶ P c x) net), finite s, ∀c. c ∈ s ⟶ eventually (P c) net ⊢ false"
+                },
+                {
+                    "args": "¬(eventually (λx. ∀c. c ∈ s ⟶ P c x) net)",
+                    "id": "99",
+                    "prevs": [
+                        "98"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "finite s, ∀c. c ∈ s ⟶ eventually (P c) net ⊢ ¬(eventually (λx. ∀c. c ∈ s ⟶ P c x) net) ⟶ false"
+                },
+                {
+                    "args": "disjE, {A: eventually (λx. ∀c. c ∈ s ⟶ P c x) net, B: ¬(eventually (λx. ∀c. c ∈ s ⟶ P c x) net), C: false}",
+                    "id": "100",
+                    "prevs": [
+                        "3",
+                        "24",
+                        "99"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(eventually (λx. ∀c. c ∈ s ⟶ P c x) net ⟷ (∀c. c ∈ s ⟶ eventually (P c) net)), finite s, ∀c. c ∈ s ⟶ eventually (P c) net ⊢ false"
+                },
+                {
+                    "args": "∀c. c ∈ s ⟶ eventually (P c) net",
+                    "id": "101",
+                    "prevs": [
+                        "100"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(eventually (λx. ∀c. c ∈ s ⟶ P c x) net ⟷ (∀c. c ∈ s ⟶ eventually (P c) net)), finite s ⊢ (∀c. c ∈ s ⟶ eventually (P c) net) ⟶ false"
+                },
+                {
+                    "args": "¬(∀c. c ∈ s ⟶ eventually (P c) net)",
+                    "id": "102",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "¬(∀c. c ∈ s ⟶ eventually (P c) net) ⊢ ¬(∀c. c ∈ s ⟶ eventually (P c) net)"
+                },
+                {
+                    "args": "negE",
+                    "id": "103",
+                    "prevs": [
+                        "102",
+                        "22"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬(∀c. c ∈ s ⟶ eventually (P c) net), eventually (λx. ∀c. c ∈ s ⟶ P c x) net ⊢ false"
+                },
+                {
+                    "args": "¬(∀c. c ∈ s ⟶ eventually (P c) net)",
+                    "id": "104",
+                    "prevs": [
+                        "103"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "eventually (λx. ∀c. c ∈ s ⟶ P c x) net ⊢ ¬(∀c. c ∈ s ⟶ eventually (P c) net) ⟶ false"
+                },
+                {
+                    "args": "disjE, {A: ∀c. c ∈ s ⟶ eventually (P c) net, B: ¬(∀c. c ∈ s ⟶ eventually (P c) net), C: false}",
+                    "id": "105",
+                    "prevs": [
+                        "4",
+                        "101",
+                        "104"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(eventually (λx. ∀c. c ∈ s ⟶ P c x) net ⟷ (∀c. c ∈ s ⟶ eventually (P c) net)), finite s, eventually (λx. ∀c. c ∈ s ⟶ P c x) net ⊢ false"
+                },
+                {
+                    "args": "eventually (λx. ∀c. c ∈ s ⟶ P c x) net",
+                    "id": "106",
+                    "prevs": [
+                        "105"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(eventually (λx. ∀c. c ∈ s ⟶ P c x) net ⟷ (∀c. c ∈ s ⟶ eventually (P c) net)), finite s ⊢ eventually (λx. ∀c. c ∈ s ⟶ P c x) net ⟶ false"
+                },
+                {
+                    "args": "∀c. c ∈ s ⟶ eventually (P c) net",
+                    "id": "107",
+                    "prevs": [
+                        "98"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(eventually (λx. ∀c. c ∈ s ⟶ P c x) net), finite s ⊢ (∀c. c ∈ s ⟶ eventually (P c) net) ⟶ false"
+                },
+                {
+                    "args": "negE",
+                    "id": "108",
+                    "prevs": [
+                        "25",
+                        "8"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬(eventually (λx. ∀c. c ∈ s ⟶ P c x) net), eventually (λx. ∀c. c ∈ s ⟶ P c x) net ⊢ false"
+                },
+                {
+                    "args": "eventually (λx. ∀c. c ∈ s ⟶ P c x) net",
+                    "id": "109",
+                    "prevs": [
+                        "108"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(eventually (λx. ∀c. c ∈ s ⟶ P c x) net) ⊢ eventually (λx. ∀c. c ∈ s ⟶ P c x) net ⟶ false"
+                },
+                {
+                    "args": "∀c. c ∈ s ⟶ eventually (P c) net",
+                    "id": "110",
+                    "prevs": [
+                        "6"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ (∀c. c ∈ s ⟶ eventually (P c) net) ⟶ (∀c. c ∈ s ⟶ eventually (P c) net)"
+                },
+                {
+                    "args": "falseE, {A: ∀c. c ∈ s ⟶ eventually (P c) net}",
+                    "id": "111",
+                    "prevs": [
+                        "108"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(eventually (λx. ∀c. c ∈ s ⟶ P c x) net), eventually (λx. ∀c. c ∈ s ⟶ P c x) net ⊢ ∀c. c ∈ s ⟶ eventually (P c) net"
+                },
+                {
+                    "args": "eventually (λx. ∀c. c ∈ s ⟶ P c x) net",
+                    "id": "112",
+                    "prevs": [
+                        "111"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(eventually (λx. ∀c. c ∈ s ⟶ P c x) net) ⊢ eventually (λx. ∀c. c ∈ s ⟶ P c x) net ⟶ (∀c. c ∈ s ⟶ eventually (P c) net)"
+                },
+                {
+                    "args": "negE",
+                    "id": "113",
+                    "prevs": [
+                        "102",
+                        "6"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬(∀c. c ∈ s ⟶ eventually (P c) net), ∀c. c ∈ s ⟶ eventually (P c) net ⊢ false"
+                },
+                {
+                    "args": "falseE, {A: eventually (λx. ∀c. c ∈ s ⟶ P c x) net}",
+                    "id": "114",
+                    "prevs": [
+                        "113"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(∀c. c ∈ s ⟶ eventually (P c) net), ∀c. c ∈ s ⟶ eventually (P c) net ⊢ eventually (λx. ∀c. c ∈ s ⟶ P c x) net"
+                },
+                {
+                    "args": "∀c. c ∈ s ⟶ eventually (P c) net",
+                    "id": "115",
+                    "prevs": [
+                        "114"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(∀c. c ∈ s ⟶ eventually (P c) net) ⊢ (∀c. c ∈ s ⟶ eventually (P c) net) ⟶ eventually (λx. ∀c. c ∈ s ⟶ P c x) net"
+                },
+                {
+                    "args": "iffI",
+                    "id": "116",
+                    "prevs": [
+                        "112",
+                        "115"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬(eventually (λx. ∀c. c ∈ s ⟶ P c x) net), ¬(∀c. c ∈ s ⟶ eventually (P c) net) ⊢ eventually (λx. ∀c. c ∈ s ⟶ P c x) net ⟷ (∀c. c ∈ s ⟶ eventually (P c) net)"
+                },
+                {
+                    "args": "negE",
+                    "id": "117",
+                    "prevs": [
+                        "5",
+                        "116"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬(eventually (λx. ∀c. c ∈ s ⟶ P c x) net ⟷ (∀c. c ∈ s ⟶ eventually (P c) net)), ¬(eventually (λx. ∀c. c ∈ s ⟶ P c x) net), ¬(∀c. c ∈ s ⟶ eventually (P c) net) ⊢ false"
+                },
+                {
+                    "args": "falseE, {A: ∀c. c ∈ s ⟶ eventually (P c) net}",
+                    "id": "118",
+                    "prevs": [
+                        "117"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(eventually (λx. ∀c. c ∈ s ⟶ P c x) net ⟷ (∀c. c ∈ s ⟶ eventually (P c) net)), ¬(eventually (λx. ∀c. c ∈ s ⟶ P c x) net), ¬(∀c. c ∈ s ⟶ eventually (P c) net) ⊢ ∀c. c ∈ s ⟶ eventually (P c) net"
+                },
+                {
+                    "args": "¬(∀c. c ∈ s ⟶ eventually (P c) net)",
+                    "id": "119",
+                    "prevs": [
+                        "118"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(eventually (λx. ∀c. c ∈ s ⟶ P c x) net ⟷ (∀c. c ∈ s ⟶ eventually (P c) net)), ¬(eventually (λx. ∀c. c ∈ s ⟶ P c x) net) ⊢ ¬(∀c. c ∈ s ⟶ eventually (P c) net) ⟶ (∀c. c ∈ s ⟶ eventually (P c) net)"
+                },
+                {
+                    "args": "disjE, {A: ∀c. c ∈ s ⟶ eventually (P c) net, B: ¬(∀c. c ∈ s ⟶ eventually (P c) net), C: ∀c. c ∈ s ⟶ eventually (P c) net}",
+                    "id": "120",
+                    "prevs": [
+                        "4",
+                        "110",
+                        "119"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(eventually (λx. ∀c. c ∈ s ⟶ P c x) net ⟷ (∀c. c ∈ s ⟶ eventually (P c) net)), ¬(eventually (λx. ∀c. c ∈ s ⟶ P c x) net) ⊢ ∀c. c ∈ s ⟶ eventually (P c) net"
+                },
+                {
+                    "args": "negE",
+                    "id": "121",
+                    "prevs": [
+                        "102",
+                        "120"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬(∀c. c ∈ s ⟶ eventually (P c) net), ¬(eventually (λx. ∀c. c ∈ s ⟶ P c x) net ⟷ (∀c. c ∈ s ⟶ eventually (P c) net)), ¬(eventually (λx. ∀c. c ∈ s ⟶ P c x) net) ⊢ false"
+                },
+                {
+                    "args": "¬(eventually (λx. ∀c. c ∈ s ⟶ P c x) net)",
+                    "id": "122",
+                    "prevs": [
+                        "121"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(∀c. c ∈ s ⟶ eventually (P c) net), ¬(eventually (λx. ∀c. c ∈ s ⟶ P c x) net ⟷ (∀c. c ∈ s ⟶ eventually (P c) net)) ⊢ ¬(eventually (λx. ∀c. c ∈ s ⟶ P c x) net) ⟶ false"
+                },
+                {
+                    "args": "disjE, {A: eventually (λx. ∀c. c ∈ s ⟶ P c x) net, B: ¬(eventually (λx. ∀c. c ∈ s ⟶ P c x) net), C: false}",
+                    "id": "123",
+                    "prevs": [
+                        "3",
+                        "109",
+                        "122"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(eventually (λx. ∀c. c ∈ s ⟶ P c x) net), ¬(∀c. c ∈ s ⟶ eventually (P c) net), ¬(eventually (λx. ∀c. c ∈ s ⟶ P c x) net ⟷ (∀c. c ∈ s ⟶ eventually (P c) net)) ⊢ false"
+                },
+                {
+                    "args": "¬(∀c. c ∈ s ⟶ eventually (P c) net)",
+                    "id": "124",
+                    "prevs": [
+                        "123"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(eventually (λx. ∀c. c ∈ s ⟶ P c x) net), ¬(eventually (λx. ∀c. c ∈ s ⟶ P c x) net ⟷ (∀c. c ∈ s ⟶ eventually (P c) net)) ⊢ ¬(∀c. c ∈ s ⟶ eventually (P c) net) ⟶ false"
+                },
+                {
+                    "args": "disjE, {A: ∀c. c ∈ s ⟶ eventually (P c) net, B: ¬(∀c. c ∈ s ⟶ eventually (P c) net), C: false}",
+                    "id": "125",
+                    "prevs": [
+                        "4",
+                        "107",
+                        "124"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(eventually (λx. ∀c. c ∈ s ⟶ P c x) net), finite s, ¬(eventually (λx. ∀c. c ∈ s ⟶ P c x) net ⟷ (∀c. c ∈ s ⟶ eventually (P c) net)) ⊢ false"
+                },
+                {
+                    "args": "¬(eventually (λx. ∀c. c ∈ s ⟶ P c x) net)",
+                    "id": "126",
+                    "prevs": [
+                        "125"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "finite s, ¬(eventually (λx. ∀c. c ∈ s ⟶ P c x) net ⟷ (∀c. c ∈ s ⟶ eventually (P c) net)) ⊢ ¬(eventually (λx. ∀c. c ∈ s ⟶ P c x) net) ⟶ false"
+                },
+                {
+                    "args": "disjE, {A: eventually (λx. ∀c. c ∈ s ⟶ P c x) net, B: ¬(eventually (λx. ∀c. c ∈ s ⟶ P c x) net), C: false}",
+                    "id": "127",
+                    "prevs": [
+                        "3",
+                        "106",
+                        "126"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(eventually (λx. ∀c. c ∈ s ⟶ P c x) net ⟷ (∀c. c ∈ s ⟶ eventually (P c) net)), finite s ⊢ false"
+                },
+                {
+                    "args": "falseE, {A: eventually (λx. ∀c. c ∈ s ⟶ P c x) net ⟷ (∀c. c ∈ s ⟶ eventually (P c) net)}",
+                    "id": "128",
+                    "prevs": [
+                        "127"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(eventually (λx. ∀c. c ∈ s ⟶ P c x) net ⟷ (∀c. c ∈ s ⟶ eventually (P c) net)), finite s ⊢ eventually (λx. ∀c. c ∈ s ⟶ P c x) net ⟷ (∀c. c ∈ s ⟶ eventually (P c) net)"
+                },
+                {
+                    "args": "¬(eventually (λx. ∀c. c ∈ s ⟶ P c x) net ⟷ (∀c. c ∈ s ⟶ eventually (P c) net))",
+                    "id": "129",
+                    "prevs": [
+                        "128"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "finite s ⊢ ¬(eventually (λx. ∀c. c ∈ s ⟶ P c x) net ⟷ (∀c. c ∈ s ⟶ eventually (P c) net)) ⟶ eventually (λx. ∀c. c ∈ s ⟶ P c x) net ⟷ (∀c. c ∈ s ⟶ eventually (P c) net)"
+                },
+                {
+                    "args": "disjE, {A: eventually (λx. ∀c. c ∈ s ⟶ P c x) net ⟷ (∀c. c ∈ s ⟶ eventually (P c) net), B: ¬(eventually (λx. ∀c. c ∈ s ⟶ P c x) net ⟷ (∀c. c ∈ s ⟶ eventually (P c) net)), C: eventually (λx. ∀c. c ∈ s ⟶ P c x) net ⟷ (∀c. c ∈ s ⟶ eventually (P c) net)}",
+                    "id": "130",
+                    "prevs": [
+                        "0",
+                        "2",
+                        "129"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "finite s ⊢ eventually (λx. ∀c. c ∈ s ⟶ P c x) net ⟷ (∀c. c ∈ s ⟶ eventually (P c) net)"
+                },
+                {
+                    "args": "¬(s = ∅)",
+                    "id": "131",
+                    "prevs": [
+                        "130"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "finite s ⊢ ¬(s = ∅) ⟶ eventually (λx. ∀c. c ∈ s ⟶ P c x) net ⟷ (∀c. c ∈ s ⟶ eventually (P c) net)"
+                },
+                {
+                    "args": "finite s",
+                    "id": "132",
+                    "prevs": [
+                        "131"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ finite s ⟶ ¬(s = ∅) ⟶ eventually (λx. ∀c. c ∈ s ⟶ P c x) net ⟷ (∀c. c ∈ s ⟶ eventually (P c) net)"
+                }
+            ],
             "prop": [
                 "finite s ",
                 "⟶ ¬(s = ∅) ",
                 "   ⟶ eventually (λx. ∀a. a ∈ s ⟶ P a x) net ⟷ (∀a. a ∈ s ⟶ eventually (P a) net)"
             ],
+            "source": {
+                "function": "eventually_forall",
+                "line": 62,
+                "module": "scripts.library_pyproofs.metric"
+            },
             "ty": "thm",
             "vars": {
                 "P": "'b ⇒ 'a ⇒ bool",
@@ -8748,182 +10096,408 @@
                 "hint_backward"
             ],
             "name": "real_bounded_shrink",
-            "num_gaps": 1,
+            "num_gaps": 0,
             "proof": [
                 {
-                    "args": "",
+                    "args": "real_bounded_def, {s: image (λx. x / (1 + abs x)) s}",
                     "id": "0",
                     "prevs": [],
-                    "rule": "subproof",
-                    "th": "⊢ ∀x. (∃x1. x = x1 / (1 + abs x1) ∧ x1 ∈ s) ⟶ abs x ≤ 1"
-                },
-                {
-                    "args": "x, real",
-                    "id": "0.0",
-                    "prevs": [],
-                    "rule": "variable",
-                    "th": "⊢ _VAR x"
-                },
-                {
-                    "args": "∃x1. x = x1 / (1 + abs x1) ∧ x1 ∈ s",
-                    "id": "0.1",
-                    "prevs": [],
-                    "rule": "assume",
-                    "th": "∃x1. x = x1 / (1 + abs x1) ∧ x1 ∈ s ⊢ ∃x1. x = x1 / (1 + abs x1) ∧ x1 ∈ s"
-                },
-                {
-                    "args": "a, real",
-                    "id": "0.2",
-                    "prevs": [],
-                    "rule": "variable",
-                    "th": "⊢ _VAR a"
-                },
-                {
-                    "args": "x = a / (1 + abs a) ∧ a ∈ s",
-                    "id": "0.3",
-                    "prevs": [],
-                    "rule": "assume",
-                    "th": "x = a / (1 + abs a) ∧ a ∈ s ⊢ x = a / (1 + abs a) ∧ a ∈ s"
-                },
-                {
-                    "args": "conjD1",
-                    "id": "0.4",
-                    "prevs": [
-                        "0.3"
-                    ],
-                    "rule": "apply_theorem",
-                    "th": "x = a / (1 + abs a) ∧ a ∈ s ⊢ x = a / (1 + abs a)"
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ real_bounded (image (λx. x / (1 + abs x)) s) ⟷ (∃B. ∀x. x ∈ image (λx1. x1 / (1 + abs x1)) s ⟶ abs x ≤ B)"
                 },
                 {
                     "args": "",
-                    "id": "0.5",
-                    "prevs": [],
-                    "rule": "sorry",
-                    "th": "x = a / (1 + abs a) ∧ a ∈ s, ∃x1. x = x1 / (1 + abs x1) ∧ x1 ∈ s ⊢ abs (a / (1 + abs a)) < 1"
-                },
-                {
-                    "args": "real_lt_imp_le",
-                    "id": "0.6",
-                    "prevs": [
-                        "0.5"
-                    ],
-                    "rule": "apply_theorem",
-                    "th": "x = a / (1 + abs a) ∧ a ∈ s, ∃x1. x = x1 / (1 + abs x1) ∧ x1 ∈ s ⊢ abs (a / (1 + abs a)) ≤ 1"
-                },
-                {
-                    "args": "abs x ≤ 1",
-                    "id": "0.7",
-                    "prevs": [
-                        "0.4",
-                        "0.6"
-                    ],
-                    "rule": "rewrite_goal_with_prev",
-                    "th": "x = a / (1 + abs a) ∧ a ∈ s, ∃x1. x = x1 / (1 + abs x1) ∧ x1 ∈ s ⊢ abs x ≤ 1"
-                },
-                {
-                    "args": "∃x1. x = x1 / (1 + abs x1) ∧ x1 ∈ s",
-                    "id": "0.8",
-                    "prevs": [
-                        "0.0",
-                        "0.1",
-                        "0.1",
-                        "0.2",
-                        "0.3",
-                        "0.7"
-                    ],
-                    "rule": "intros",
-                    "th": "⊢ ∀x. (∃x1. x = x1 / (1 + abs x1) ∧ x1 ∈ s) ⟶ abs x ≤ 1"
-                },
-                {
-                    "args": "exI, {P: λB. ∀x. (∃x1. x = x1 / (1 + abs x1) ∧ x1 ∈ s) ⟶ abs x ≤ B, a: (1::real)}",
                     "id": "1",
                     "prevs": [
                         "0"
                     ],
-                    "rule": "apply_theorem_for",
-                    "th": "⊢ ∃a1. ∀x. (∃x1. x = x1 / (1 + abs x1) ∧ x1 ∈ s) ⟶ abs x ≤ a1"
+                    "rule": "symmetric",
+                    "th": "⊢ (∃B. ∀x. x ∈ image (λx1. x1 / (1 + abs x1)) s ⟶ abs x ≤ B) ⟷ real_bounded (image (λx. x / (1 + abs x)) s)"
                 },
                 {
-                    "args": "in_image, ∃B. ∀x. x ∈ image (λx1. x1 / (1 + abs x1)) s ⟶ abs x ≤ B",
+                    "args": "in_image, {'a: real, 'b: real, f: λx. x / (1 + abs x), s: s, y: (y::real)}",
                     "id": "2",
-                    "prevs": [
-                        "1"
-                    ],
-                    "rule": "rewrite_goal",
-                    "th": "⊢ ∃B. ∀x. x ∈ image (λx1. x1 / (1 + abs x1)) s ⟶ abs x ≤ B"
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ y ∈ image (λx. x / (1 + abs x)) s ⟷ (∃x. y = x / (1 + abs x) ∧ x ∈ s)"
                 },
                 {
-                    "args": "real_bounded_def, real_bounded (image (λx. x / (1 + abs x)) s)",
+                    "args": "y ∈ image (λx. x / (1 + abs x)) s",
                     "id": "3",
-                    "prevs": [
-                        "2"
-                    ],
-                    "rule": "rewrite_goal",
-                    "th": "⊢ real_bounded (image (λx. x / (1 + abs x)) s)"
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "y ∈ image (λx. x / (1 + abs x)) s ⊢ y ∈ image (λx. x / (1 + abs x)) s"
                 },
                 {
                     "args": "",
                     "id": "4",
                     "prevs": [
+                        "2",
                         "3"
                     ],
-                    "rule": "intros",
+                    "rule": "equal_elim",
+                    "th": "y ∈ image (λx. x / (1 + abs x)) s ⊢ ∃x. y = x / (1 + abs x) ∧ x ∈ s"
+                },
+                {
+                    "args": "y = x / (1 + abs x) ∧ x ∈ s",
+                    "id": "5",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "y = x / (1 + abs x) ∧ x ∈ s ⊢ y = x / (1 + abs x) ∧ x ∈ s"
+                },
+                {
+                    "args": "conjD1",
+                    "id": "6",
+                    "prevs": [
+                        "5"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "y = x / (1 + abs x) ∧ x ∈ s ⊢ y = x / (1 + abs x)"
+                },
+                {
+                    "args": "real_abs_pos, {x: (x::real)}",
+                    "id": "7",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ (0::real) ≤ abs x"
+                },
+                {
+                    "args": "(0::real) < 1 + abs x",
+                    "id": "8",
+                    "prevs": [
+                        "6",
+                        "6",
+                        "7"
+                    ],
+                    "rule": "real_linarith",
+                    "th": "y = x / (1 + abs x) ∧ x ∈ s ⊢ (0::real) < 1 + abs x"
+                },
+                {
+                    "args": "abs (x::real) ≤ 1 * (1 + abs x)",
+                    "id": "9",
+                    "prevs": [
+                        "6",
+                        "6",
+                        "7",
+                        "8"
+                    ],
+                    "rule": "real_linarith",
+                    "th": "y = x / (1 + abs x) ∧ x ∈ s ⊢ abs (x::real) ≤ 1 * (1 + abs x)"
+                },
+                {
+                    "args": "real_le_ldiv_eq, {x: abs (x::real), y: (1::real), z: (1::real) + abs x}",
+                    "id": "10",
+                    "prevs": [
+                        "8"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "y = x / (1 + abs x) ∧ x ∈ s ⊢ abs x / (1 + abs x) ≤ 1 ⟷ abs x ≤ 1 * (1 + abs x)"
+                },
+                {
+                    "args": "",
+                    "id": "11",
+                    "prevs": [
+                        "10"
+                    ],
+                    "rule": "symmetric",
+                    "th": "y = x / (1 + abs x) ∧ x ∈ s ⊢ abs x ≤ 1 * (1 + abs x) ⟷ abs x / (1 + abs x) ≤ 1"
+                },
+                {
+                    "args": "",
+                    "id": "12",
+                    "prevs": [
+                        "11",
+                        "9"
+                    ],
+                    "rule": "rewrite_fact_with_prev",
+                    "th": "y = x / (1 + abs x) ∧ x ∈ s ⊢ abs x / (1 + abs x) ≤ 1"
+                },
+                {
+                    "args": "(0::real) ≤ 1 + abs x",
+                    "id": "13",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "(0::real) ≤ 1 + abs x ⊢ (0::real) ≤ 1 + abs x"
+                },
+                {
+                    "args": "abs_def",
+                    "id": "14",
+                    "prevs": [],
+                    "rule": "theorem",
+                    "th": ""
+                },
+                {
+                    "args": "{a: real}",
+                    "id": "15",
+                    "prevs": [
+                        "14"
+                    ],
+                    "rule": "subst_type",
+                    "th": ""
+                },
+                {
+                    "args": "{'a: real, n: (1::real) + abs x}",
+                    "id": "16",
+                    "prevs": [
+                        "15"
+                    ],
+                    "rule": "substitution",
+                    "th": "⊢ abs ((1::real) + abs x) = (if 0 ≤ 1 + abs x then 1 + abs x else -(1 + abs x))"
+                },
+                {
+                    "args": "if_P, {'a: real, P: (0::real) ≤ 1 + abs x, x: (1::real) + abs x, y: -((1::real) + abs x)}",
+                    "id": "17",
+                    "prevs": [
+                        "13"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "(0::real) ≤ 1 + abs x ⊢ (if (0::real) ≤ 1 + abs x then 1 + abs x else -(1 + abs x)) = 1 + abs x"
+                },
+                {
+                    "args": "",
+                    "id": "18",
+                    "prevs": [
+                        "16",
+                        "17"
+                    ],
+                    "rule": "transitive",
+                    "th": "(0::real) ≤ 1 + abs x ⊢ abs ((1::real) + abs x) = 1 + abs x"
+                },
+                {
+                    "args": "abs ((1::real) + abs x) = 1 + abs x",
+                    "id": "19",
+                    "prevs": [
+                        "6",
+                        "6",
+                        "7",
+                        "8",
+                        "9",
+                        "12",
+                        "13",
+                        "18"
+                    ],
+                    "rule": "real_linarith",
+                    "th": "y = x / (1 + abs x) ∧ x ∈ s, (0::real) ≤ 1 + abs x ⊢ abs ((1::real) + abs x) = 1 + abs x"
+                },
+                {
+                    "args": "(0::real) ≤ 1 + abs x",
+                    "id": "20",
+                    "prevs": [
+                        "19"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "y = x / (1 + abs x) ∧ x ∈ s ⊢ (0::real) ≤ 1 + abs x ⟶ abs (1 + abs x) = 1 + abs x"
+                },
+                {
+                    "args": "¬((0::real) ≤ 1 + abs x)",
+                    "id": "21",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "¬((0::real) ≤ 1 + abs x) ⊢ ¬((0::real) ≤ 1 + abs x)"
+                },
+                {
+                    "args": "if_not_P, {'a: real, P: (0::real) ≤ 1 + abs x, x: (1::real) + abs x, y: -((1::real) + abs x)}",
+                    "id": "22",
+                    "prevs": [
+                        "21"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬((0::real) ≤ 1 + abs x) ⊢ (if (0::real) ≤ 1 + abs x then 1 + abs x else -(1 + abs x)) = -(1 + abs x)"
+                },
+                {
+                    "args": "",
+                    "id": "23",
+                    "prevs": [
+                        "16",
+                        "22"
+                    ],
+                    "rule": "transitive",
+                    "th": "¬((0::real) ≤ 1 + abs x) ⊢ abs ((1::real) + abs x) = -(1 + abs x)"
+                },
+                {
+                    "args": "abs ((1::real) + abs x) = 1 + abs x",
+                    "id": "24",
+                    "prevs": [
+                        "6",
+                        "6",
+                        "7",
+                        "8",
+                        "9",
+                        "12",
+                        "21",
+                        "23"
+                    ],
+                    "rule": "real_linarith",
+                    "th": "y = x / (1 + abs x) ∧ x ∈ s, ¬((0::real) ≤ 1 + abs x) ⊢ abs ((1::real) + abs x) = 1 + abs x"
+                },
+                {
+                    "args": "¬((0::real) ≤ 1 + abs x)",
+                    "id": "25",
+                    "prevs": [
+                        "24"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "y = x / (1 + abs x) ∧ x ∈ s ⊢ ¬((0::real) ≤ 1 + abs x) ⟶ abs (1 + abs x) = 1 + abs x"
+                },
+                {
+                    "args": "classical_cases, {A: (0::real) ≤ 1 + abs x, C: abs ((1::real) + abs x) = 1 + abs x}",
+                    "id": "26",
+                    "prevs": [
+                        "20",
+                        "25"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "y = x / (1 + abs x) ∧ x ∈ s ⊢ abs ((1::real) + abs x) = 1 + abs x"
+                },
+                {
+                    "args": "(abs::real ⇒ real)",
+                    "id": "27",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ (abs::real ⇒ real) = abs"
+                },
+                {
+                    "args": "",
+                    "id": "28",
+                    "prevs": [
+                        "27",
+                        "6"
+                    ],
+                    "rule": "combination",
+                    "th": "y = x / (1 + abs x) ∧ x ∈ s ⊢ abs y = abs (x / (1 + abs x))"
+                },
+                {
+                    "args": "real_abs_div, {x: (x::real), y: (1::real) + abs x}",
+                    "id": "29",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ abs (x / (1 + abs x)) = abs x / abs (1 + abs x)"
+                },
+                {
+                    "args": "",
+                    "id": "30",
+                    "prevs": [
+                        "28",
+                        "29"
+                    ],
+                    "rule": "transitive",
+                    "th": "y = x / (1 + abs x) ∧ x ∈ s ⊢ abs y = abs x / abs (1 + abs x)"
+                },
+                {
+                    "args": "real_divide (abs x)",
+                    "id": "31",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ real_divide (abs x) = real_divide (abs x)"
+                },
+                {
+                    "args": "",
+                    "id": "32",
+                    "prevs": [
+                        "31",
+                        "26"
+                    ],
+                    "rule": "combination",
+                    "th": "y = x / (1 + abs x) ∧ x ∈ s ⊢ abs x / abs (1 + abs x) = abs x / (1 + abs x)"
+                },
+                {
+                    "args": "",
+                    "id": "33",
+                    "prevs": [
+                        "30",
+                        "32"
+                    ],
+                    "rule": "transitive",
+                    "th": "y = x / (1 + abs x) ∧ x ∈ s ⊢ abs y = abs x / (1 + abs x)"
+                },
+                {
+                    "args": "abs (y::real) ≤ 1",
+                    "id": "34",
+                    "prevs": [
+                        "6",
+                        "6",
+                        "7",
+                        "8",
+                        "9",
+                        "12",
+                        "26",
+                        "33"
+                    ],
+                    "rule": "real_linarith",
+                    "th": "y = x / (1 + abs x) ∧ x ∈ s ⊢ abs (y::real) ≤ 1"
+                },
+                {
+                    "args": "y = x / (1 + abs x) ∧ x ∈ s",
+                    "id": "35",
+                    "prevs": [
+                        "34"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ y = x / (1 + abs x) ∧ x ∈ s ⟶ abs y ≤ 1"
+                },
+                {
+                    "args": "(x::real)",
+                    "id": "36",
+                    "prevs": [
+                        "35"
+                    ],
+                    "rule": "forall_intr",
+                    "th": "⊢ ∀x. y = x / (1 + abs x) ∧ x ∈ s ⟶ abs y ≤ 1"
+                },
+                {
+                    "args": "exE",
+                    "id": "37",
+                    "prevs": [
+                        "4",
+                        "36"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "y ∈ image (λx. x / (1 + abs x)) s ⊢ abs (y::real) ≤ 1"
+                },
+                {
+                    "args": "y ∈ image (λx. x / (1 + abs x)) s",
+                    "id": "38",
+                    "prevs": [
+                        "37"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ y ∈ image (λx. x / (1 + abs x)) s ⟶ abs y ≤ 1"
+                },
+                {
+                    "args": "(y::real)",
+                    "id": "39",
+                    "prevs": [
+                        "38"
+                    ],
+                    "rule": "forall_intr",
+                    "th": "⊢ ∀y. y ∈ image (λx. x / (1 + abs x)) s ⟶ abs y ≤ 1"
+                },
+                {
+                    "args": "exI, {'a: real, P: λa1. ∀y. y ∈ image (λx. x / (1 + abs x)) s ⟶ abs y ≤ a1, a: (1::real)}",
+                    "id": "40",
+                    "prevs": [
+                        "39"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ ∃B. ∀y. y ∈ image (λx. x / (1 + abs x)) s ⟶ abs y ≤ B"
+                },
+                {
+                    "args": "",
+                    "id": "41",
+                    "prevs": [
+                        "1",
+                        "40"
+                    ],
+                    "rule": "rewrite_fact_with_prev",
                     "th": "⊢ real_bounded (image (λx. x / (1 + abs x)) s)"
                 }
             ],
             "prop": "real_bounded (image (λx. x / (1 + abs x)) s)",
-            "steps": [
-                {
-                    "goal_id": "0",
-                    "method_name": "rewrite_goal",
-                    "sym": "false",
-                    "theorem": "real_bounded_def"
-                },
-                {
-                    "goal_id": "0",
-                    "method_name": "rewrite_goal",
-                    "sym": "false",
-                    "theorem": "in_image"
-                },
-                {
-                    "goal_id": "0",
-                    "method_name": "inst_exists_goal",
-                    "s": "(1::real)"
-                },
-                {
-                    "goal_id": "0",
-                    "method_name": "introduction",
-                    "names": "x"
-                },
-                {
-                    "fact_ids": [
-                        "0.1"
-                    ],
-                    "goal_id": "0.2",
-                    "method_name": "exists_elim",
-                    "names": "a"
-                },
-                {
-                    "fact_ids": [
-                        "0.3"
-                    ],
-                    "goal_id": "0.4",
-                    "method_name": "apply_forward_step",
-                    "theorem": "conjD1"
-                },
-                {
-                    "fact_ids": [
-                        "0.4"
-                    ],
-                    "goal_id": "0.5",
-                    "method_name": "rewrite_goal_with_prev"
-                },
-                {
-                    "goal_id": "0.5",
-                    "method_name": "apply_backward_step",
-                    "theorem": "real_lt_imp_le"
-                }
-            ],
+            "source": {
+                "function": "real_bounded_shrink",
+                "line": 41,
+                "module": "scripts.library_pyproofs.metric"
+            },
             "ty": "thm",
             "vars": {
                 "s": "real set"
