@@ -1,0 +1,77 @@
+{
+ "_about": "Prototype only: HolPy definitions and unproved statements used to try the Lean route. Not part of the library.",
+ "name": "lean_prototype",
+ "imports": [
+  "realset"
+ ],
+ "content": [
+  {
+   "ty": "def",
+   "name": "seq_lim",
+   "type": "(nat => real) => real => bool",
+   "prop": "seq_lim u l <--> (!e. 0 < e --> (?N::nat. !n. N <= n --> abs (u n - l) < e))"
+  },
+  {
+   "ty": "def.ind",
+   "name": "psum",
+   "type": "(nat => real) => nat => real",
+   "rules": [
+    {
+     "prop": "psum u 0 = 0"
+    },
+    {
+     "prop": "psum u (Suc n) = psum u n + u n"
+    }
+   ]
+  },
+  {
+   "ty": "def",
+   "name": "subadditive",
+   "type": "(nat => real) => bool",
+   "prop": "subadditive u <--> (!m. !n. u (m + n) <= u m + u n)"
+  },
+  {
+   "ty": "def",
+   "name": "prob_space",
+   "type": "'a set set => ('a set => real) => bool",
+   "prop": "prob_space M P <--> univ Mem M & (!A. A Mem M --> diff univ A Mem M) & (!A. (!n::nat. A n Mem M) --> {x. ?n::nat. x Mem A n} Mem M) & (!A. A Mem M --> 0 <= P A) & P univ = 1 & (!A. (!n::nat. A n Mem M) --> (!m. !n. ~(m = n) --> A m Int A n = {}) --> seq_lim (psum (%n. P (A n))) (P {x. ?n::nat. x Mem A n}))"
+  },
+  {
+   "ty": "thm",
+   "name": "pow_eventually_lt",
+   "vars": {
+    "x": "real",
+    "y": "real"
+   },
+   "prop": "0 < x --> y < 1 --> (?n::nat. y ^ n < x)"
+  },
+  {
+   "ty": "thm",
+   "name": "bernoulli",
+   "vars": {
+    "a": "real",
+    "n": "nat"
+   },
+   "prop": "-2 <= a --> 1 + of_nat n * a <= (1 + a) ^ n"
+  },
+  {
+   "ty": "thm",
+   "name": "fekete",
+   "vars": {
+    "u": "nat => real"
+   },
+   "prop": "subadditive u --> (?b. !n. b <= u n / of_nat n) --> (?l. seq_lim (%n. u n / of_nat n) l)"
+  },
+  {
+   "ty": "thm",
+   "name": "borel_cantelli",
+   "vars": {
+    "M": "'a set set",
+    "P": "'a set => real",
+    "A": "nat => 'a set",
+    "b": "real"
+   },
+   "prop": "prob_space M P --> (!n. A n Mem M) --> (!n. psum (%i. P (A i)) n <= b) --> P {x. !N::nat. ?n. N <= n & x Mem A n} = 0"
+  }
+ ]
+}

@@ -1,0 +1,12 @@
+name = "holpy_certificates"
+defaultTargets = ["HolPy"]
+
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "adb3e4e397d5a792c064853eeac13f4df035a2bd"
+
+[[lean_lib]]
+name = "HolPy"
+roots = ["HolPy.Bridge"]
