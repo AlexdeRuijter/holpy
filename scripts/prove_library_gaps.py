@@ -752,6 +752,18 @@ NEW: List[Tuple[str, str, dict]] = [
         "name": "infsum_unique", "ty": "thm",
         "vars": {"f": "nat ⇒ real", "l": "real", "s": "nat set"},
         "prop": "real_sums f l s ⟶ infsum s f = l"}),
+    ("transcendentals", "sin_lower_degree", {
+        "name": "sin_at_zero", "ty": "thm", "vars": {},
+        "prop": "sin 0 = 0"}),
+    ("transcendentals", "sin_at_zero", {
+        "name": "cos_at_zero_one", "ty": "thm", "vars": {},
+        "prop": "cos 0 = 1"}),
+    ("transcendentals", "cos_at_zero_one", {
+        "name": "sin_cont_on", "ty": "thm", "vars": {"s": "real set"},
+        "prop": "real_continuous_on sin s"}),
+    ("transcendentals", "sin_cont_on", {
+        "name": "cos_cont_on", "ty": "thm", "vars": {"s": "real set"},
+        "prop": "real_continuous_on cos s"}),
 ]
 
 
