@@ -14,6 +14,12 @@ from holpy._paths import library_dir
 class ProveLibraryGapsTest(unittest.TestCase):
     """The stored proofs are the ones the script builds, and they check."""
 
+    @classmethod
+    def setUpClass(cls) -> None:
+        # As the command line does: without a limit one Z3 query that answers ``unknown``
+        # (realderivative.lhospital) never returns and the replay of its theory hangs.
+        check_library._set_z3_timeout(60)
+
     def test_new_theorems_are_stored_after_their_anchor(self) -> None:
         """Every theorem in NEW is in its theory file, right after the theorem it follows."""
         for thy, after, item in prove_library_gaps.NEW:
