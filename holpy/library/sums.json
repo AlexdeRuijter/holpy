@@ -13346,6 +13346,237 @@
             }
         },
         {
+            "name": "nsum_less_0",
+            "num_gaps": 0,
+            "proof": [
+                {
+                    "args": "(equals::nat ⇒ nat ⇒ bool)",
+                    "id": "0",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ (equals::nat ⇒ nat ⇒ bool) = equals"
+                },
+                {
+                    "args": "(nsum::nat set ⇒ (nat ⇒ nat) ⇒ nat)",
+                    "id": "1",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ (nsum::nat set ⇒ (nat ⇒ nat) ⇒ nat) = nsum"
+                },
+                {
+                    "args": "(collect::(nat ⇒ bool) ⇒ nat set)",
+                    "id": "2",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ (collect::(nat ⇒ bool) ⇒ nat set) = collect"
+                },
+                {
+                    "args": "nat_less_def_1",
+                    "id": "3",
+                    "prevs": [],
+                    "rule": "theorem",
+                    "th": ""
+                },
+                {
+                    "args": "{m: (i::nat)}",
+                    "id": "4",
+                    "prevs": [
+                        "3"
+                    ],
+                    "rule": "substitution",
+                    "th": "⊢ (i::nat) < 0 ⟷ false"
+                },
+                {
+                    "args": "(i::nat)",
+                    "id": "5",
+                    "prevs": [
+                        "4"
+                    ],
+                    "rule": "abstraction",
+                    "th": "⊢ (λi::nat. i < 0) = (λi. false)"
+                },
+                {
+                    "args": "",
+                    "id": "6",
+                    "prevs": [
+                        "2",
+                        "5"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ {i::nat. i < 0} = {i. false}"
+                },
+                {
+                    "args": "",
+                    "id": "7",
+                    "prevs": [
+                        "1",
+                        "6"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ nsum ({i::nat. i < 0}) = nsum ({i. false})"
+                },
+                {
+                    "args": "f",
+                    "id": "8",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ f = f"
+                },
+                {
+                    "args": "",
+                    "id": "9",
+                    "prevs": [
+                        "7",
+                        "8"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ nsum ({i. i < 0}) f = nsum ({i. false}) f"
+                },
+                {
+                    "args": "",
+                    "id": "10",
+                    "prevs": [
+                        "0",
+                        "9"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ equals (nsum ({i. i < 0}) f) = (equals (nsum ({i. false}) f))"
+                },
+                {
+                    "args": "(0::nat)",
+                    "id": "11",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ (0::nat) = 0"
+                },
+                {
+                    "args": "",
+                    "id": "12",
+                    "prevs": [
+                        "10",
+                        "11"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ nsum ({i. i < 0}) f = 0 ⟷ nsum ({i. false}) f = 0"
+                },
+                {
+                    "args": "",
+                    "id": "13",
+                    "prevs": [
+                        "12"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ nsum ({i. false}) f = 0 ⟷ nsum ({i. i < 0}) f = 0"
+                },
+                {
+                    "args": "empty_set_def",
+                    "id": "14",
+                    "prevs": [],
+                    "rule": "theorem",
+                    "th": ""
+                },
+                {
+                    "args": "{a: nat}",
+                    "id": "15",
+                    "prevs": [
+                        "14"
+                    ],
+                    "rule": "subst_type",
+                    "th": ""
+                },
+                {
+                    "args": "",
+                    "id": "16",
+                    "prevs": [
+                        "1",
+                        "15"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ nsum ∅ = nsum ({x::nat. false})"
+                },
+                {
+                    "args": "",
+                    "id": "17",
+                    "prevs": [
+                        "16",
+                        "8"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ nsum ∅ f = nsum ({x. false}) f"
+                },
+                {
+                    "args": "",
+                    "id": "18",
+                    "prevs": [
+                        "0",
+                        "17"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ equals (nsum ∅ f) = (equals (nsum ({x. false}) f))"
+                },
+                {
+                    "args": "",
+                    "id": "19",
+                    "prevs": [
+                        "18",
+                        "11"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ nsum ∅ f = 0 ⟷ nsum ({x. false}) f = 0"
+                },
+                {
+                    "args": "nsum_empty",
+                    "id": "20",
+                    "prevs": [],
+                    "rule": "theorem",
+                    "th": ""
+                },
+                {
+                    "args": "{a: nat}",
+                    "id": "21",
+                    "prevs": [
+                        "20"
+                    ],
+                    "rule": "subst_type",
+                    "th": ""
+                },
+                {
+                    "args": "{f: f}",
+                    "id": "22",
+                    "prevs": [
+                        "21"
+                    ],
+                    "rule": "substitution",
+                    "th": "⊢ nsum ∅ f = 0"
+                },
+                {
+                    "args": "",
+                    "id": "23",
+                    "prevs": [
+                        "19",
+                        "22"
+                    ],
+                    "rule": "equal_elim",
+                    "th": "⊢ nsum ({x. false}) f = 0"
+                },
+                {
+                    "args": "",
+                    "id": "24",
+                    "prevs": [
+                        "13",
+                        "23"
+                    ],
+                    "rule": "equal_elim",
+                    "th": "⊢ nsum ({i. i < 0}) f = 0"
+                }
+            ],
+            "prop": "nsum ({i. i < 0}) f = 0",
+            "ty": "thm",
+            "vars": {
+                "f": "nat ⇒ nat"
+            }
+        },
+        {
             "attributes": [
                 "hint_rewrite"
             ],
@@ -33237,6 +33468,237 @@
             "vars": {
                 "f": "nat ⇒ real",
                 "k": "nat"
+            }
+        },
+        {
+            "name": "sum_less_0",
+            "num_gaps": 0,
+            "proof": [
+                {
+                    "args": "(equals::real ⇒ real ⇒ bool)",
+                    "id": "0",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ (equals::real ⇒ real ⇒ bool) = equals"
+                },
+                {
+                    "args": "(sum::nat set ⇒ (nat ⇒ real) ⇒ real)",
+                    "id": "1",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ (sum::nat set ⇒ (nat ⇒ real) ⇒ real) = sum"
+                },
+                {
+                    "args": "(collect::(nat ⇒ bool) ⇒ nat set)",
+                    "id": "2",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ (collect::(nat ⇒ bool) ⇒ nat set) = collect"
+                },
+                {
+                    "args": "nat_less_def_1",
+                    "id": "3",
+                    "prevs": [],
+                    "rule": "theorem",
+                    "th": ""
+                },
+                {
+                    "args": "{m: (i::nat)}",
+                    "id": "4",
+                    "prevs": [
+                        "3"
+                    ],
+                    "rule": "substitution",
+                    "th": "⊢ (i::nat) < 0 ⟷ false"
+                },
+                {
+                    "args": "(i::nat)",
+                    "id": "5",
+                    "prevs": [
+                        "4"
+                    ],
+                    "rule": "abstraction",
+                    "th": "⊢ (λi::nat. i < 0) = (λi. false)"
+                },
+                {
+                    "args": "",
+                    "id": "6",
+                    "prevs": [
+                        "2",
+                        "5"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ {i::nat. i < 0} = {i. false}"
+                },
+                {
+                    "args": "",
+                    "id": "7",
+                    "prevs": [
+                        "1",
+                        "6"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ sum ({i::nat. i < 0}) = sum ({i. false})"
+                },
+                {
+                    "args": "f",
+                    "id": "8",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ f = f"
+                },
+                {
+                    "args": "",
+                    "id": "9",
+                    "prevs": [
+                        "7",
+                        "8"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ sum ({i. i < 0}) f = sum ({i. false}) f"
+                },
+                {
+                    "args": "",
+                    "id": "10",
+                    "prevs": [
+                        "0",
+                        "9"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ equals (sum ({i. i < 0}) f) = (equals (sum ({i. false}) f))"
+                },
+                {
+                    "args": "(0::real)",
+                    "id": "11",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ (0::real) = 0"
+                },
+                {
+                    "args": "",
+                    "id": "12",
+                    "prevs": [
+                        "10",
+                        "11"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ sum ({i. i < 0}) f = 0 ⟷ sum ({i. false}) f = 0"
+                },
+                {
+                    "args": "",
+                    "id": "13",
+                    "prevs": [
+                        "12"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ sum ({i. false}) f = 0 ⟷ sum ({i. i < 0}) f = 0"
+                },
+                {
+                    "args": "empty_set_def",
+                    "id": "14",
+                    "prevs": [],
+                    "rule": "theorem",
+                    "th": ""
+                },
+                {
+                    "args": "{a: nat}",
+                    "id": "15",
+                    "prevs": [
+                        "14"
+                    ],
+                    "rule": "subst_type",
+                    "th": ""
+                },
+                {
+                    "args": "",
+                    "id": "16",
+                    "prevs": [
+                        "1",
+                        "15"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ sum ∅ = sum ({x::nat. false})"
+                },
+                {
+                    "args": "",
+                    "id": "17",
+                    "prevs": [
+                        "16",
+                        "8"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ sum ∅ f = sum ({x. false}) f"
+                },
+                {
+                    "args": "",
+                    "id": "18",
+                    "prevs": [
+                        "0",
+                        "17"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ equals (sum ∅ f) = (equals (sum ({x. false}) f))"
+                },
+                {
+                    "args": "",
+                    "id": "19",
+                    "prevs": [
+                        "18",
+                        "11"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ sum ∅ f = 0 ⟷ sum ({x. false}) f = 0"
+                },
+                {
+                    "args": "sum_empty",
+                    "id": "20",
+                    "prevs": [],
+                    "rule": "theorem",
+                    "th": ""
+                },
+                {
+                    "args": "{a: nat}",
+                    "id": "21",
+                    "prevs": [
+                        "20"
+                    ],
+                    "rule": "subst_type",
+                    "th": ""
+                },
+                {
+                    "args": "{f: f}",
+                    "id": "22",
+                    "prevs": [
+                        "21"
+                    ],
+                    "rule": "substitution",
+                    "th": "⊢ sum ∅ f = 0"
+                },
+                {
+                    "args": "",
+                    "id": "23",
+                    "prevs": [
+                        "19",
+                        "22"
+                    ],
+                    "rule": "equal_elim",
+                    "th": "⊢ sum ({x. false}) f = 0"
+                },
+                {
+                    "args": "",
+                    "id": "24",
+                    "prevs": [
+                        "13",
+                        "23"
+                    ],
+                    "rule": "equal_elim",
+                    "th": "⊢ sum ({i. i < 0}) f = 0"
+                }
+            ],
+            "prop": "sum ({i. i < 0}) f = 0",
+            "ty": "thm",
+            "vars": {
+                "f": "nat ⇒ real"
             }
         },
         {
