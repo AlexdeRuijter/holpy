@@ -2,6 +2,7 @@
 
 import importlib
 import unittest
+from unittest import mock
 
 from holpy.kernel.proofterm import ProofTerm
 from holpy.kernel.report import ProofReport
@@ -116,9 +117,13 @@ class ObjectiveTest(unittest.TestCase):
         rhs = parser.parse_term("(0::nat) + 0")
         rew = ProofTerm.reflexive(eqc).combination(inner).combination(
             ProofTerm.reflexive(rhs)).equal_elim(fact)
-        out = run_optimise(rew)
+        with mock.patch.object(optimise, "COMPRESS", False):
+            out = run_optimise(rew)
         self.assertEqual(out.th, rew.th)
         self.assertEqual(out.rule, "rewrite_fact_with_prev")
+        out = run_optimise(rew)  # with .compress: the instance of the theorem goes too
+        self.assertEqual(out.th, rew.th)
+        self.assertEqual((out.rule, out.args), ("rewrite_fact", "nat_minus_refl"))
 
 
 class RoundTripTest(unittest.TestCase):

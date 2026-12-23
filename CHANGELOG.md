@@ -27,6 +27,19 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   - `by(reason, witness=t)` proves the instance by `reason`, and `by(witness=t)` also finds an
     instance of a fact in scope. `linarith` proves `False` from contradictory facts.
   - `scripts/library_pyproofs/limits.py` is rewritten in this style.
+- **Smaller stored proofs from pyproof.** Same statements, same proof language, kernel
+  unchanged; only what the compiler writes is shorter.
+  - Non-linear real arithmetic (`by(nlinarith)`, `by(arith)`, and `by(linarith)` on products)
+    is one line of the new macro `real_poly_cert`, which records which facts and products of
+    facts to add up. Checking replays that sum and searches for nothing. Before, every
+    pairwise product was multiplied out in the stored proof, used or not.
+  - `by(ring)` over the reals is one `real_ring` line; the macro now also expands numeral
+    powers.
+  - A last pass (`holpy.pyproof.compress`) derives equational steps by the new macro
+    `congruence`, and uses `rewrite_fact`, `intros` and `apply_fact`, where that leaves fewer
+    lines. `optimise.objective("peephole")` or `"kernel"` switches it off.
+  - All these macros expand to kernel steps; none is an oracle. Proofs stored in the library
+    are not rewritten by this change.
 - **`compute`: checked computation on concrete values** (macro and pyproof). `by(compute)`
   proves a closed claim by evaluating it: exact rational arithmetic, `if`, bounded
   quantifiers (`all(... for i in range(5))`), sums over a range, datatypes and any function
