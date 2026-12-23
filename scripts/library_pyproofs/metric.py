@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from typing import TypeVar
 
-from holpy.pyproof import L, auto, by, choose, given, linarith, show, theorem
+from holpy.pyproof import L, auto, by, choose, given, induct, linarith, show, theorem
 
 a = TypeVar("a")
 
@@ -53,3 +53,48 @@ def real_bounded_shrink(s: Set[real]):
         bound: abs(y) <= 1 = linarith
     exB: any(all(abs(y) <= B for y in {x / (1 + abs(x)) for x in s}) for B in real) = by(witness=1)
     return L.real_bounded_def
+
+
+b = TypeVar("b")
+
+
+@theorem(theory="metric")
+def eventually_forall(P: Fn[b, a, bool], net: "'a net", s: Set[b]):
+    given(h=finite(s), hs=~(s == set()))
+    show(eventually(lambda x: all(implies(c in s, P(c, x)) for c in b), net) == all(implies(c in s, eventually(P(c), net)) for c in b))
+    if eventually(lambda x: all(implies(c in s, P(c, x)) for c in b), net):
+        for c in b:
+            if c in s:
+                for x in a:
+                    if all(implies(d in s, P(d, x)) for d in b):
+                        p: P(c, x) = auto
+                e: eventually(P(c), net) = L.eventually_mono
+    if all(implies(c in Set[b](), eventually(P(c), net)) for c in b):
+        for x in a:
+            for c in b:
+                if c in Set[b]():
+                    f: P(c, x) = by(auto, L.member_empty_simp)
+        b0: eventually(lambda x: all(implies(c in Set[b](), P(c, x)) for c in b), net) = L.always_eventually
+    for y in b:
+        for r in type(s):
+            if implies(all(implies(c in r, eventually(P(c), net)) for c in b), eventually(lambda x: all(implies(c in r, P(c, x)) for c in b), net)):
+                if all(implies(c in insert(y, r), eventually(P(c), net)) for c in b):
+                    yin: y in insert(y, r) = auto
+                    ey: eventually(P(y), net) = auto
+                    for c in b:
+                        if c in r:
+                            either: c == y or c in r = auto
+                            cin: c in insert(y, r) = L.member_insert
+                            ec: eventually(P(c), net) = auto
+                    er: eventually(lambda x: all(implies(c in r, P(c, x)) for c in b), net) = auto
+                    pair: eventually(P(y), net) and eventually(lambda x: all(implies(c in r, P(c, x)) for c in b), net) = auto
+                    both: eventually(lambda x: P(y, x) and all(implies(c in r, P(c, x)) for c in b), net) = L.eventually_and
+                    for x in a:
+                        if P(y, x) and all(implies(c in r, P(c, x)) for c in b):
+                            for c in b:
+                                if c in insert(y, r):
+                                    either: c == y or c in r = L.member_insert
+                                    q: P(c, x) = auto
+                    goal: eventually(lambda x: all(implies(c in insert(y, r), P(c, x)) for c in b), net) = L.eventually_mono
+    back: implies(all(implies(c in s, eventually(P(c), net)) for c in b), eventually(lambda x: all(implies(c in s, P(c, x)) for c in b), net)) = induct(L.finite_induct, s)
+    return auto

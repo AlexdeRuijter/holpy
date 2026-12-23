@@ -987,3 +987,109 @@ def real_continuous_on_eq(f: Fn[real, real], g: Fn[real, real], s: Set[real]):
                     both: 0 < d and all(implies(x1 in s and abs(x1 - x) < d, abs(g(x1) - g(x)) < e) for x1 in real) = auto
                     res: any(0 < d and all(implies(x1 in s and abs(x1 - x) < d, abs(g(x1) - g(x)) < e) for x1 in real) for d in real) = by(witness=d)
     return L.real_continuous_on_def
+
+
+# The facts about nets that follow from the certified imports ``eventually_atreal_conj``,
+# ``eventually_within_imp`` and ``real_continuous_withinreal1_conj``.
+
+
+@theorem(theory="realanalysis")
+def eventually_atreal(a: real, p: Pred[real]):
+    show(eventually(p, atreal(a)) == any(0 < d and all(implies(0 < abs(x - a), implies(abs(x - a) < d, p(x))) for x in real) for d in real))
+    src: eventually(p, atreal(a)) == any(0 < d and all(implies(0 < abs(x - a) and abs(x - a) < d, p(x)) for x in real) for d in real) = L.eventually_atreal_conj
+    if eventually(p, atreal(a)):
+        h1: any(0 < d and all(implies(0 < abs(x - a) and abs(x - a) < d, p(x)) for x in real) for d in real) = src
+        d = choose(h1)
+        for x in real:
+            if 0 < abs(x - a):
+                if abs(x - a) < d:
+                    c: 0 < abs(x - a) and abs(x - a) < d = auto
+                    px: p(x) = auto
+        both: 0 < d and all(implies(0 < abs(x - a), implies(abs(x - a) < d, p(x))) for x in real) = auto
+        r: any(0 < d and all(implies(0 < abs(x - a), implies(abs(x - a) < d, p(x))) for x in real) for d in real) = by(witness=d)
+    if any(0 < d and all(implies(0 < abs(x - a), implies(abs(x - a) < d, p(x))) for x in real) for d in real):
+        h2: any(0 < d and all(implies(0 < abs(x - a), implies(abs(x - a) < d, p(x))) for x in real) for d in real)
+        d = choose(h2)
+        for x in real:
+            if 0 < abs(x - a) and abs(x - a) < d:
+                px: p(x) = auto
+        both: 0 < d and all(implies(0 < abs(x - a) and abs(x - a) < d, p(x)) for x in real) = auto
+        ex: any(0 < d and all(implies(0 < abs(x - a) and abs(x - a) < d, p(x)) for x in real) for d in real) = by(witness=d)
+        r: eventually(p, atreal(a)) = L.eventually_atreal_conj
+    return auto
+
+
+@theorem(theory="realanalysis")
+def eventually_withinreal(a: real, p: Pred[real], s: Set[real]):
+    show(eventually(p, within(atreal(a), s)) == any(0 < d and all(implies(x in s, implies(0 < abs(x - a), implies(abs(x - a) < d, p(x)))) for x in real) for d in real))
+    if eventually(p, within(atreal(a), s)):
+        w: eventually(lambda x: implies(x in s, p(x)), atreal(a)) = L.eventually_within_imp
+        h1: any(0 < d and all(implies(0 < abs(x - a), implies(abs(x - a) < d, implies(x in s, p(x)))) for x in real) for d in real) = L.eventually_atreal
+        d = choose(h1)
+        for x in real:
+            if x in s:
+                if 0 < abs(x - a):
+                    if abs(x - a) < d:
+                        px: p(x) = auto
+        both: 0 < d and all(implies(x in s, implies(0 < abs(x - a), implies(abs(x - a) < d, p(x)))) for x in real) = auto
+        r: any(0 < d and all(implies(x in s, implies(0 < abs(x - a), implies(abs(x - a) < d, p(x)))) for x in real) for d in real) = by(witness=d)
+    if any(0 < d and all(implies(x in s, implies(0 < abs(x - a), implies(abs(x - a) < d, p(x)))) for x in real) for d in real):
+        h2: any(0 < d and all(implies(x in s, implies(0 < abs(x - a), implies(abs(x - a) < d, p(x)))) for x in real) for d in real)
+        d = choose(h2)
+        for x in real:
+            if 0 < abs(x - a):
+                if abs(x - a) < d:
+                    if x in s:
+                        px: p(x) = auto
+        both: 0 < d and all(implies(0 < abs(x - a), implies(abs(x - a) < d, implies(x in s, p(x)))) for x in real) = auto
+        ex: any(0 < d and all(implies(0 < abs(x - a), implies(abs(x - a) < d, implies(x in s, p(x)))) for x in real) for d in real) = by(witness=d)
+        w: eventually(lambda x: implies(x in s, p(x)), atreal(a)) = L.eventually_atreal
+        r: eventually(p, within(atreal(a), s)) = L.eventually_within_imp
+    return auto
+
+
+@theorem(theory="realanalysis")
+def reallim_sequentially_within(f: Fn[nat, real], l: real, s: Set[nat]):
+    given(h=tendsto_real(f, l, sequentially))
+    show(tendsto_real(f, l, within(sequentially, s)))
+    ev: all(implies(0 < e, eventually(lambda x: abs(f(x) - l) < e, sequentially)) for e in real) = by(L.tendsto_real_def, h)
+    for e in real:
+        if 0 < e:
+            e1: eventually(lambda x: abs(f(x) - l) < e, sequentially) = ev
+            for x in nat:
+                if abs(f(x) - l) < e:
+                    k: implies(x in s, abs(f(x) - l) < e) = auto
+            e2: eventually(lambda x: implies(x in s, abs(f(x) - l) < e), sequentially) = L.eventually_mono
+            e3: eventually(lambda x: abs(f(x) - l) < e, within(sequentially, s)) = L.eventually_within_imp
+    return L.tendsto_real_def
+
+
+@theorem(theory="realanalysis")
+def real_continuous_withinreal1(f: Fn[real, real], s: Set[real], x: real):
+    show(real_continuous(f, within(atreal(x), s)) == all(implies(0 < e, any(0 < d and all(implies(x1 in s, implies(abs(x1 - x) < d, abs(f(x1) - f(x)) < e)) for x1 in real) for d in real)) for e in real))
+    if real_continuous(f, within(atreal(x), s)):
+        h1: all(implies(0 < e, any(0 < d and all(implies(x1 in s and abs(x1 - x) < d, abs(f(x1) - f(x)) < e) for x1 in real) for d in real)) for e in real) = L.real_continuous_withinreal1_conj
+        for e in real:
+            if 0 < e:
+                ex: any(0 < d and all(implies(x1 in s and abs(x1 - x) < d, abs(f(x1) - f(x)) < e) for x1 in real) for d in real) = h1
+                d = choose(ex)
+                for x1 in real:
+                    if x1 in s:
+                        if abs(x1 - x) < d:
+                            c: x1 in s and abs(x1 - x) < d = auto
+                            lt: abs(f(x1) - f(x)) < e = auto
+                both: 0 < d and all(implies(x1 in s, implies(abs(x1 - x) < d, abs(f(x1) - f(x)) < e)) for x1 in real) = auto
+                r: any(0 < d and all(implies(x1 in s, implies(abs(x1 - x) < d, abs(f(x1) - f(x)) < e)) for x1 in real) for d in real) = by(witness=d)
+    if all(implies(0 < e, any(0 < d and all(implies(x1 in s, implies(abs(x1 - x) < d, abs(f(x1) - f(x)) < e)) for x1 in real) for d in real)) for e in real):
+        h2: all(implies(0 < e, any(0 < d and all(implies(x1 in s, implies(abs(x1 - x) < d, abs(f(x1) - f(x)) < e)) for x1 in real) for d in real)) for e in real)
+        for e in real:
+            if 0 < e:
+                ex: any(0 < d and all(implies(x1 in s, implies(abs(x1 - x) < d, abs(f(x1) - f(x)) < e)) for x1 in real) for d in real) = h2
+                d = choose(ex)
+                for x1 in real:
+                    if x1 in s and abs(x1 - x) < d:
+                        lt: abs(f(x1) - f(x)) < e = auto
+                both: 0 < d and all(implies(x1 in s and abs(x1 - x) < d, abs(f(x1) - f(x)) < e) for x1 in real) = auto
+                r: any(0 < d and all(implies(x1 in s and abs(x1 - x) < d, abs(f(x1) - f(x)) < e) for x1 in real) for d in real) = by(witness=d)
+        res: real_continuous(f, within(atreal(x), s)) = L.real_continuous_withinreal1_conj
+    return auto
