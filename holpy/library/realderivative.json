@@ -39570,7 +39570,234 @@
         },
         {
             "name": "real_differentiable_on_sqrt_compose",
-            "prop": "(∀x. x ∈ s ⟶ 0 < f x) ⟶ real_differentiable_on (λx. sqrt (f x)) s",
+            "num_gaps": 0,
+            "proof": [
+                {
+                    "args": "real_differentiable_on f s",
+                    "id": "0",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "real_differentiable_on f s ⊢ real_differentiable_on f s"
+                },
+                {
+                    "args": "real_differentiable_on_def, {f: sqrt, s: image f s}",
+                    "id": "1",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ real_differentiable_on sqrt (image f s) ⟷ (∀x. x ∈ image f s ⟶ (∃f1. has_real_derivative sqrt f1 (within (atreal x) (image f s))))"
+                },
+                {
+                    "args": "",
+                    "id": "2",
+                    "prevs": [
+                        "1"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ (∀x. x ∈ image f s ⟶ (∃f1. has_real_derivative sqrt f1 (within (atreal x) (image f s)))) ⟷ real_differentiable_on sqrt (image f s)"
+                },
+                {
+                    "args": "in_image, {'a: real, 'b: real, f: f, s: s, y: (y::real)}",
+                    "id": "3",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ y ∈ image f s ⟷ (∃x. y = f x ∧ x ∈ s)"
+                },
+                {
+                    "args": "y ∈ image f s",
+                    "id": "4",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "y ∈ image f s ⊢ y ∈ image f s"
+                },
+                {
+                    "args": "",
+                    "id": "5",
+                    "prevs": [
+                        "3",
+                        "4"
+                    ],
+                    "rule": "equal_elim",
+                    "th": "y ∈ image f s ⊢ ∃x. y = f x ∧ x ∈ s"
+                },
+                {
+                    "args": "y = f x ∧ x ∈ s",
+                    "id": "6",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "y = f x ∧ x ∈ s ⊢ y = f x ∧ x ∈ s"
+                },
+                {
+                    "args": "conjD1",
+                    "id": "7",
+                    "prevs": [
+                        "6"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "y = f x ∧ x ∈ s ⊢ y = f x"
+                },
+                {
+                    "args": "∀x. x ∈ s ⟶ 0 < f x",
+                    "id": "8",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "∀x. x ∈ s ⟶ 0 < f x ⊢ ∀x. x ∈ s ⟶ 0 < f x"
+                },
+                {
+                    "args": "(x::real)",
+                    "id": "9",
+                    "prevs": [
+                        "8"
+                    ],
+                    "rule": "forall_elim",
+                    "th": "∀x. x ∈ s ⟶ 0 < f x ⊢ x ∈ s ⟶ 0 < f x"
+                },
+                {
+                    "args": "conjD2",
+                    "id": "10",
+                    "prevs": [
+                        "6"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "y = f x ∧ x ∈ s ⊢ x ∈ s"
+                },
+                {
+                    "args": "",
+                    "id": "11",
+                    "prevs": [
+                        "9",
+                        "10"
+                    ],
+                    "rule": "implies_elim",
+                    "th": "∀x. x ∈ s ⟶ 0 < f x, y = f x ∧ x ∈ s ⊢ 0 < f x"
+                },
+                {
+                    "args": "(0::real) < y",
+                    "id": "12",
+                    "prevs": [
+                        "7",
+                        "11"
+                    ],
+                    "rule": "real_linarith",
+                    "th": "y = f x ∧ x ∈ s, ∀x. x ∈ s ⟶ 0 < f x ⊢ (0::real) < y"
+                },
+                {
+                    "args": "has_real_derivative_sqrt, {x: (y::real)}",
+                    "id": "13",
+                    "prevs": [
+                        "12"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "y = f x ∧ x ∈ s, ∀x. x ∈ s ⟶ 0 < f x ⊢ has_real_derivative sqrt (real_inverse (2 * sqrt y)) (atreal y)"
+                },
+                {
+                    "args": "has_real_derivative_atreal_within, {f: sqrt, f1: real_inverse (2 * sqrt y), s: image f s, x: (y::real)}",
+                    "id": "14",
+                    "prevs": [
+                        "13"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "y = f x ∧ x ∈ s, ∀x. x ∈ s ⟶ 0 < f x ⊢ has_real_derivative sqrt (real_inverse (2 * sqrt y)) (within (atreal y) (image f s))"
+                },
+                {
+                    "args": "exI, {'a: real, P: λa1. has_real_derivative sqrt a1 (within (atreal y) (image f s)), a: real_inverse (2 * sqrt y)}",
+                    "id": "15",
+                    "prevs": [
+                        "14"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "y = f x ∧ x ∈ s, ∀x. x ∈ s ⟶ 0 < f x ⊢ ∃f1. has_real_derivative sqrt f1 (within (atreal y) (image f s))"
+                },
+                {
+                    "args": "y = f x ∧ x ∈ s",
+                    "id": "16",
+                    "prevs": [
+                        "15"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "∀x. x ∈ s ⟶ 0 < f x ⊢ y = f x ∧ x ∈ s ⟶ (∃f1. has_real_derivative sqrt f1 (within (atreal y) (image f s)))"
+                },
+                {
+                    "args": "(x::real)",
+                    "id": "17",
+                    "prevs": [
+                        "16"
+                    ],
+                    "rule": "forall_intr",
+                    "th": "∀x. x ∈ s ⟶ 0 < f x ⊢ ∀x. y = f x ∧ x ∈ s ⟶ (∃f1. has_real_derivative sqrt f1 (within (atreal y) (image f s)))"
+                },
+                {
+                    "args": "exE",
+                    "id": "18",
+                    "prevs": [
+                        "5",
+                        "17"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "y ∈ image f s, ∀x. x ∈ s ⟶ 0 < f x ⊢ ∃f1. has_real_derivative sqrt f1 (within (atreal y) (image f s))"
+                },
+                {
+                    "args": "y ∈ image f s",
+                    "id": "19",
+                    "prevs": [
+                        "18"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "∀x. x ∈ s ⟶ 0 < f x ⊢ y ∈ image f s ⟶ (∃f1. has_real_derivative sqrt f1 (within (atreal y) (image f s)))"
+                },
+                {
+                    "args": "(y::real)",
+                    "id": "20",
+                    "prevs": [
+                        "19"
+                    ],
+                    "rule": "forall_intr",
+                    "th": "∀x. x ∈ s ⟶ 0 < f x ⊢ ∀y. y ∈ image f s ⟶ (∃f1. has_real_derivative sqrt f1 (within (atreal y) (image f s)))"
+                },
+                {
+                    "args": "",
+                    "id": "21",
+                    "prevs": [
+                        "2",
+                        "20"
+                    ],
+                    "rule": "rewrite_fact_with_prev",
+                    "th": "∀x. x ∈ s ⟶ 0 < f x ⊢ real_differentiable_on sqrt (image f s)"
+                },
+                {
+                    "args": "real_differentiable_on_compose, {f: f, g: sqrt, s: s}",
+                    "id": "22",
+                    "prevs": [
+                        "0",
+                        "21"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "real_differentiable_on f s, ∀x. x ∈ s ⟶ 0 < f x ⊢ real_differentiable_on (λx. sqrt (f x)) s"
+                },
+                {
+                    "args": "∀x. x ∈ s ⟶ 0 < f x",
+                    "id": "23",
+                    "prevs": [
+                        "22"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "real_differentiable_on f s ⊢ (∀x. x ∈ s ⟶ 0 < f x) ⟶ real_differentiable_on (λx. sqrt (f x)) s"
+                },
+                {
+                    "args": "real_differentiable_on f s",
+                    "id": "24",
+                    "prevs": [
+                        "23"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ real_differentiable_on f s ⟶ (∀x. x ∈ s ⟶ 0 < f x) ⟶ real_differentiable_on (λx. sqrt (f x)) s"
+                }
+            ],
+            "prop": "real_differentiable_on f s ⟶ (∀x. x ∈ s ⟶ 0 < f x) ⟶ real_differentiable_on (λx. sqrt (f x)) s",
+            "source": {
+                "function": "real_differentiable_on_sqrt_compose",
+                "line": 894,
+                "module": "scripts.library_pyproofs.realderivative"
+            },
             "ty": "thm",
             "vars": {
                 "f": "real ⇒ real",

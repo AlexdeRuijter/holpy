@@ -104,6 +104,28 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   stored by an older pyproof compiler, so `scripts/prove_library_gaps.py` rewrote them on every
   run. A second run now changes nothing.
 
+### Fixed
+
+- **17 wrong statements in the analysis theories are corrected** (library), 14 of them with a
+  proof; they now agree with HOL Light where it has the same statement.
+  - `real_integration_by_parts_simple_evalat`, `real_integral_substitution_simple_incr` and
+    `real_integral_substitution_simple_decr` did not ask for continuity up to the end points.
+    The integral code (`holpy/integral/proof.py`) could prove 0 = 1 with each of them, for
+    example by parts on [0, 1] with u = 1 and v = x / x. By parts now also asks that
+    `u x * real_derivative v x` is integrable, and the code proves the new premises.
+  - `real_monotone_convergence_increasing`, `real_monotone_convergence_decreasing`,
+    `real_beppo_levi_increasing`, `real_beppo_levi_decreasing`,
+    `real_beppo_levi_monotone_convergence_increasing`,
+    `real_beppo_levi_monotone_convergence_decreasing` and `real_series_dirichlet` had a
+    boundedness premise about the wrong set (`{y. ∀k. y = ...}` for `{y. ∃k. y = ...}`), which
+    is nearly always true. `real_summable_imp_real_sums_bounded` and
+    `bounded_partial_real_sums` used the same set: true but empty statements, now the intended
+    ones. The three `_increasing` statements have no proof; the `_decreasing` ones follow from
+    them.
+  - `real_abel_lemma` needs `r < r0`, `real_differentiable_on_sqrt_compose` a differentiable
+    `f`, and `real_differentiable_bound` differentiability as a requirement.
+    `real_measure_unions_le` and `real_measure_unions_le_image` conclude `≤`, not `=`.
+
 ## [0.3.0] - 2026-12-17
 
 This release makes the library more trustworthy and pyproof easier to write in. Loading a
