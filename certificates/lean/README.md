@@ -9,6 +9,9 @@ library, to the trust report or to CI.
 Compiling a Lean file can run any code in it. Read our Lean files before compiling them on the
 machine that audits, or compile and audit on different machines.
 
+- `accepted.json`: the only constants that are accepted, each with its exact Lean definition and
+  its obligations. Read every change to it. `python -m holpy.certificates.lean propose` writes a
+  draft from the compiled files.
 - `HolPy/Vocabulary.lean`: one Lean definition per HolPy constant.
 - `Audit.lean`: re-checks the compiled proofs and prints the statements in HolPy's text.
 - `HolPy/Attack*.lean`: false certificates the audit must refuse (tests, `HOLPY_LEAN=1`).

@@ -1,7 +1,8 @@
 import Lean
 /-!
 Checks compiled certificates and prints, as one line of JSON, each statement in HolPy's
-canonical text (`holpy/certificates/canon.py`). Run as a program of its own:
+canonical text (`holpy/certificates/canon.py`), and the exact definition of every constant they
+use. Which definitions are accepted is for HolPy to say (`accepted.json`). Run as a program of its own:
 
     lake env lean --run Audit.lean [module]
 
@@ -14,7 +15,15 @@ Compile on one machine and audit on another if those files have not been read.
 -/
 open Lean
 
-abbrev M := ReaderT Environment (StateT (Std.HashMap (String × String) Name) (Except String))
+/-- Everything there is, and Mathlib alone. -/
+structure Env where
+  all : Environment
+  mathlib : Environment
+
+/-- The Lean constant each HolPy constant was read as, and that constant's exact definition. -/
+abbrev Readings := Std.HashMap (String × String) (Name × String)
+
+abbrev M := ReaderT Env (StateT Readings (Except String))
 
 def allowedAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]
 
@@ -76,6 +85,24 @@ where
   pi (a b : Expr) : Expr := .forallE `x a b .default
   fn (a b : Expr) : Expr := .lam `x a b .default
 
+/-- A definition's term in full, with every implicit argument and no notation. It may use
+Mathlib's constants only: one of ours would hide a further definition. -/
+partial def exactText (mathlib : Environment) (t : Expr) : Except String String := do
+  let go := exactText mathlib
+  match t with
+  | .mdata _ t => go t
+  | .bvar n => return s!"#{n}"
+  | .sort l => return s!"(Sort {l})"
+  | .lit (.natVal n) => return s!"{n}"
+  | .const n us =>
+    unless (mathlib.find? n).isSome do throw s!"defined through {n}, which is not Mathlib's"
+    return if us.isEmpty then s!"{n}" else s!"{n}.{us}"
+  | .lam _ d b _ => return s!"(fun {← go d} => {← go b})"
+  | .forallE _ d b _ => return s!"({← go d} -> {← go b})"
+  | .app .. => return s!"({" ".intercalate (← (t.getAppFn :: t.getAppArgs.toList).mapM go)})"
+  | .proj s i e => return s!"(proj {s} {i} {← go e})"
+  | t => throw s!"definition with {t}"
+
 partial def termText (t : Expr) : M String := do
   match t with
   | .mdata _ t => termText t
@@ -90,7 +117,7 @@ partial def termText (t : Expr) : M String := do
         | .str (.str (.str .anonymous "HolPy") c) _ => pure (c, true)
         | _ => throw s!"constant outside the vocabulary: {n}"
       let c ← plain c
-      let some info := (← read).find? n | throw "unknown constant"
+      let some info := (← read).all.find? n | throw "unknown constant"
       -- a constant with universe levels could mean different things under one name
       unless us.isEmpty do throw s!"{c} has universe levels"
       if let some (type, value) := logic c then
@@ -105,8 +132,13 @@ partial def termText (t : Expr) : M String := do
       if known.contains (c, "") == special && (special || known.any fun (c', _) _ => c' == c) then
         throw s!"{c} is read both as one constant and type by type"
       let key := (c, if special then tyText else "")
-      if known.getD key n != n then throw s!"{c} has two readings at {tyText}"
-      set (known.insert key n)
+      match known[key]? with
+      | some (n', _) => if n' != n then throw s!"{c} has two readings at {tyText}"
+      | none =>
+        let .defnInfo d := info | throw s!"{c} is not a definition"
+        let mathlib := (← read).mathlib
+        let exact := s!"{← exactText mathlib d.type} := {← exactText mathlib d.value}"
+        set (known.insert key (n, exact))
       args := rest
       out := s!"(C {c} {tyText})"
     else out ← termText t.getAppFn
@@ -154,7 +186,7 @@ def main (args : List String) : IO UInt32 := do
     !allowedAxioms.contains d && (env.find? d matches some (.axiomInfo _) | none)
   -- once for all; one by one only to say whose fault it is
   let anyBad := !(badAxioms (certs.toList.map fun (_, c) => c.name)).isEmpty
-  let mut names := {}
+  let mut names : Readings := {}
   let mut certs' : List (String × Json) := []
   let mut failed : List (String × Json) := []
   for (key, c) in certs do
@@ -165,7 +197,7 @@ def main (args : List String) : IO UInt32 := do
       if anyBad then
         let axs := badAxioms [c.name]
         unless axs.isEmpty do throw s!"rests on {axs}"
-      ((statementText info.type []).run env).run names
+      ((statementText info.type []).run ⟨env, mathlib⟩).run names
     match res with
     | .error e => failed := (key, .str e) :: failed
     | .ok (text, names') =>
@@ -178,5 +210,7 @@ def main (args : List String) : IO UInt32 := do
         ("cites", .arr (cited.toArray.map fun n => .str n.toString))]) :: certs'
   -- the result is the last line, and JSON, so that no name or message can pass for another
   IO.println ""
-  IO.println (Json.mkObj [("proved", .mkObj certs'), ("failed", .mkObj failed)]).compress
+  IO.println (Json.mkObj [("proved", .mkObj certs'), ("failed", .mkObj failed),
+    ("read", .arr (names.toArray.map fun (_, n, exact) => .arr #[.str n.toString, .str exact]))]
+    ).compress
   return if failed.isEmpty then 0 else 1

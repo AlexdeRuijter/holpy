@@ -39,3 +39,10 @@ theorem Cert.«spoof\nCERT honest» : HolPy.true := trivial
 /-- One name, two meanings, told apart only by a universe level. -/
 def HolPy.level.{u} : Prop := ∀ a : Type u, Small.{0} a
 theorem Cert.universe_level : HolPy.level.{0} := fun _ => inferInstance
+
+/-- A definition of ours behind another one, which the printed definition would only name. -/
+def hiddenHelper : Prop := True
+def HolPy.through : Prop := hiddenHelper
+theorem Cert.through_ours : HolPy.through := trivial
+opaque HolPy.box : Prop := True
+theorem Cert.opaque_constant : HolPy.implies HolPy.box HolPy.box := id

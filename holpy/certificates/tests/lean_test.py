@@ -1,8 +1,12 @@
 """The HolPy side of the Lean route. Lean itself is not needed, except for the last class."""
 
+import copy
+import json
 import os
 import subprocess
+import tempfile
 import unittest
+from pathlib import Path
 from types import SimpleNamespace
 
 from holpy.certificates import lean
@@ -16,16 +20,21 @@ class LeanTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.items, cls.props = lean.load_prototype()
+        cls.accepted = lean.load_accepted()
+        cls.data = json.loads((lean.LEAN_DIR / "accepted.json").read_text("utf-8"))
 
     @classmethod
     def tearDownClass(cls):
         basic.load_theory("logic_base")
 
+    def obligations(self, prop, items=None, accepted=None):
+        return lean.obligations(prop, items or self.items, accepted or self.accepted)
+
     def test_every_obligation_has_a_named_proof(self):
         lean.prototype_entries()  # raises otherwise
 
     def test_obligations_follow_definitions(self):
-        found = lean.obligations(self.props["fekete"], self.items)
+        found = self.obligations(self.props["fekete"])
         for name in ("seq_lim_def", "real_divide_def", "real_inv_0", "nat_one_def",
                      "abs_def.real", "classical", "extension", "sup_conj"):
             self.assertIn(name, found)
@@ -35,16 +44,57 @@ class LeanTest(unittest.TestCase):
             "ty": "thm", "name": "conj_def", "vars": {"A": "bool", "B": "bool"},
             "prop": "(A & B) <--> (A & B)"})
         prop = And(Var("A", BoolType), Var("B", BoolType))
-        found = lean.obligations(prop, self.items + [decoy])
-        self.assertEqual(lean.obligations(prop, self.items), found)
+        found = self.obligations(prop, self.items + [decoy])
+        self.assertEqual(self.obligations(prop), found)
         self.assertLessEqual({"conjI", "conjD1", "conjD2"}, set(found))
 
     def test_constants_without_meaning_are_refused(self):
         T = TConst("set", RealType)
         for t in (Const("countable", TFun(T, BoolType))(Var("s", T)),
                   Const("mystery", RealType)):
-            with self.assertRaises(lean.LeanError):
-                lean.obligations(t, self.items)
+            with self.assertRaisesRegex(lean.LeanError, "nothing in HolPy says"):
+                lean.meaning(t.head, self.items)
+            with self.assertRaisesRegex(lean.LeanError, "not on the list"):
+                self.obligations(t)
+
+    def test_the_list_shows_what_is_compared(self):
+        items = {n: p for e in self.accepted.entries
+                 for n, p in lean.meaning(e.const, self.items).items()}
+        items.update(lean.logic_axioms(self.items))
+        self.assertEqual({n: str(lean.closed(p)) for n, p in items.items()},
+                         {n: s["says"] for n, s in self.data["statements"].items()})
+        for entry, e in zip(self.data["constants"], self.accepted.entries):
+            self.assertEqual(entry["type"], str(e.const.T))
+
+    def test_only_listed_constants_are_accepted(self):
+        x = Var("x", RealType)
+        for prop in (Eq(Const("max", TFun(RealType, RealType, RealType))(x, x), x),
+                     Eq(Const("minus", TFun(*[TConst("nat")] * 3)), Const("m", TConst("nat")))):
+            with self.assertRaisesRegex(lean.LeanError, "not on the list"):
+                self.obligations(prop)
+
+    def test_an_entry_goes_stale_with_the_library(self):
+        axiom = self.parse(ty="thm.ax", name="more", vars={"A": "bool"}, prop="~A <--> A")
+        with self.assertRaisesRegex(lean.LeanError, "HolPy.neg was read with other obligations"):
+            self.obligations(Const("neg", TFun(BoolType, BoolType)), self.items + [axiom])
+        silent = [i for i in self.items if i.name != "negI"]
+        with self.assertRaisesRegex(lean.LeanError, "negI"):
+            self.obligations(Const("neg", TFun(BoolType, BoolType)), silent)
+        data = copy.deepcopy(self.data)
+        data["statements"]["negI"]["sha256"] = data["statements"]["negE"]["sha256"]
+        with self.assertRaisesRegex(lean.LeanError, "negI.* not the statement read"):
+            self.obligations(Const("neg", TFun(BoolType, BoolType)),
+                             accepted=lean.parse_accepted(data))
+
+    def test_two_entries_for_one_constant_are_refused(self):
+        for change in ({"type": "bool => bool"}, {"constant": "other"}):
+            data = copy.deepcopy(self.data)
+            double = next(d for d in data["constants"] if d["constant"] == "Some") | change
+            if "type" in change:
+                double |= {"type": "(nat => bool) => nat", "lean": "HolPy.Some.nat"}
+            data["constants"].append(double)
+            with self.assertRaisesRegex(lean.LeanError, "two entries"):
+                lean.parse_accepted(data)
 
     def test_general_definitions_are_taken_at_the_type_used(self):
         T = TConst("nat")
@@ -84,26 +134,30 @@ class LeanTest(unittest.TestCase):
                            ("n", "(of_nat n :: 'a) = x")):
             variables = {"x": "'a", "y": "'a", "z": "'a", "n": "nat"}
             item = self.parse(ty="thm", name="open", vars=variables, prop=prop)
-            with self.subTest(prop), self.assertRaisesRegex(lean.LeanError, "open type"):
-                lean.obligations(item.prop, self.items)
+            with self.subTest(prop), self.assertRaisesRegex(lean.LeanError, "not on the list"):
+                self.obligations(item.prop)
+            overloaded = [c for c in item.prop.get_consts()
+                          if c.name in ("plus", "times", "less_eq", "uminus", "of_nat")]
+            for c in overloaded:  # and it cannot be put on the list
+                with self.subTest(prop), self.assertRaisesRegex(lean.LeanError, "open type"):
+                    lean.meaning(c, self.items)
 
     def test_overloading_behind_another_definition_is_refused(self):
         T = TVar("a")
-        double = Const("dbl", TFun(T, T, T))
-        x, y = Var("x", T), Var("y", T)
-        plus = Const("plus", TFun(T, T, T))
-        items = [SimpleNamespace(
-            ty="def", name=name, type=TFun(T, T, T), error=None,
-            get_extension=lambda name=name, prop=prop: [
-                SimpleNamespace(name=name + "_def", is_theorem=lambda: True,
+        binary = TFun(T, T, T)
+        double, x, y = Const("dbl", binary), Var("x", T), Var("y", T)
+        prop = Eq(double(x, y), Const("plus", binary)(x, y))
+        item = SimpleNamespace(
+            ty="def", name="dbl", type=binary, error=None, get_extension=lambda: [
+                SimpleNamespace(name="dbl_def", is_theorem=lambda: True,
                                 th=SimpleNamespace(prop=prop))])
-            for name, prop in (
-                ("dbl", Eq(double(x, y), plus(x, y))),
-                ("quad", Eq(Const("quad", TFun(T, T, T))(x, y), double(double(x, y), y))))]
-        r = Var("r", RealType)
-        used = Const("quad", TFun(RealType, RealType, RealType))(r, r)
-        with self.assertRaisesRegex(lean.LeanError, "open type"):
-            lean.obligations(Eq(used, r), self.items + items)
+        entry = lean.Entry(double, "HolPy.dbl", "", frozenset({"dbl_def"}))
+        statements = {"dbl_def": lean.canon.statement_hash(lean.closed(prop))}
+        accepted = lean.Accepted(self.accepted.entries + (entry,), self.accepted.logic,
+                                 self.accepted.statements | statements)
+        used = Const("dbl", TFun(RealType, RealType, RealType))
+        with self.assertRaisesRegex(lean.LeanError, "plus .* not on the list"):
+            self.obligations(used, self.items + [item], accepted)
 
     def test_an_axiom_cannot_take_the_place_of_a_definition(self):
         axiom = self.parse(ty="thm.ax", name="max_def.nat", vars={"x": "nat"},
@@ -125,30 +179,46 @@ class LeanTest(unittest.TestCase):
     def report(self, name="pow_eventually_lt"):
         """An honest report about one statement, with what it needs."""
         props = {name: self.props[name]}
-        needs = {name: lean.obligations(props[name], self.items)}
+        needs = {name: self.obligations(props[name])}
         proved = {name: props[name], **{lean.obligation_key(o): p for o, p in needs[name].items()}}
         return ({"proved": {k: {"text": lean.expected_text(p)} for k, p in proved.items()},
-                 "failed": {}}, props, needs)
+                 "failed": {}, "read": [[e.lean, e.definition] for e in self.accepted.entries]},
+                props, needs, self.accepted)
 
     def test_judge(self):
         name = "pow_eventually_lt"
-        report, props, needs = self.report()
-        self.assertEqual({name: "ok"}, lean.judge(report, props, needs))
+        report, *rest = self.report()
+        self.assertEqual({name: "ok"}, lean.judge(report, *rest))
         for key in (name, "obligation.real_inv_0"):
-            report, props, needs = self.report()
+            report, *rest = self.report()
             report["proved"][key]["text"] += " "
-            self.assertNotEqual("ok", lean.judge(report, props, needs)[name])
+            self.assertNotEqual("ok", lean.judge(report, *rest)[name])
             del report["proved"][key]
-            self.assertNotEqual("ok", lean.judge(report, props, needs)[name])
-        report, props, needs = self.report()
+            self.assertNotEqual("ok", lean.judge(report, *rest)[name])
+        report, *rest = self.report()
         report["failed"]["other"] = "rests on sorryAx"
-        self.assertNotEqual("ok", lean.judge(report, props, needs)[name])
+        self.assertNotEqual("ok", lean.judge(report, *rest)[name])
+        for reading in (["HolPy.plus.real", "another"], ["HolPy.extra", "Nat := 0"]):
+            report, *rest = self.report()
+            report["read"].append(reading)
+            self.assertIn("not the accepted definitions", lean.judge(report, *rest)[name])
+
+    def test_only_our_modules_may_come_from_the_build(self):
+        with tempfile.TemporaryDirectory() as d:
+            lib = Path(d)
+            (lib / "HolPy").mkdir()
+            (lib / "HolPy" / "Bridge.olean").touch()
+            lean.check_build(lib)
+            (lib / "Init.olean").touch()
+            with self.assertRaises(lean.LeanError):
+                lean.check_build(lib)
 
     def test_only_a_finished_audit_counts(self):
-        good = 'noise\n{"proved":{},"failed":{}}\n'
+        good = 'noise\n{"proved":{},"failed":{},"read":[]}\n'
         lean.read_audit(good, 0)
         for out, code in ((good, 1), (good, 2), (good + "crash\n", 0), ("", 0), ("{}", 0),
-                          ('{"proved":{},"failed":{"a":"b"}}', 0)):
+                          ('{"proved":{},"failed":{"a":"b"},"read":[]}', 0),
+                          ('{"proved":{},"failed":{}}', 0)):
             with self.assertRaises(lean.LeanError):
                 lean.read_audit(out, code)
 
@@ -176,7 +246,8 @@ class AttackTest(unittest.TestCase):
         for key, reason in (("specialised", "both as one constant"), ("instances", "Inhabited"),
                             ("two_readings", "two readings"), ("universe_level", "universe"),
                             ("type_by_type_general", "read type by type"),
-                            ("name_with_brackets", "unusual"), ("hidden_type", "hidden")):
+                            ("name_with_brackets", "unusual"), ("hidden_type", "hidden"),
+                            ("through_ours", "not Mathlib's"), ("opaque_constant", "not a definition")):
             self.assertIn(reason, failed[key])
 
     def test_false_logic_is_refused(self):

@@ -5,12 +5,14 @@ A HolPy statement is written in Lean with one Lean constant per HolPy constant, 
 its own, re-checks the compiled proofs and gives each statement in HolPy's canonical text
 (:mod:`holpy.certificates.canon`), which is compared with the statement itself.
 
-Whether a vocabulary entry means what the HolPy constant means is settled by its
-obligations: the definitions and axioms of the constant, found in the library's items, must
-be proved in Lean under the same reading. A constant nothing describes is refused.
+Only the constants in ``certificates/lean/accepted.json`` are accepted. A person has read
+each entry: the constant with its type, its exact Lean definition, and its obligations, the
+definitions and axioms HolPy has about it, which must be proved in Lean under the same
+reading. The obligations are found again in the library's items at every check, and an entry
+that no longer names exactly those is refused, as is any constant without an entry.
 
-Trusted here: :func:`expected_text`, :func:`obligations` with what it calls, :data:`UNPROVED`
-and :func:`read_audit`, :func:`judge`. The functions that write Lean text are not.
+Trusted here: everything up to "Writing the Lean file", ``accepted.json``, and in
+:func:`main` the half that audits. The functions that write are not.
 """
 
 from __future__ import annotations
@@ -19,11 +21,12 @@ import json
 import re
 import subprocess
 import sys
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Iterable
 
 from holpy.certificates import canon
-from holpy.kernel.term import Forall, Term, Var
+from holpy.kernel.term import Const, Forall, Term, Var
 from holpy.kernel.type import TConst, Type
 
 LEAN_DIR = Path(__file__).resolve().parents[2] / "certificates" / "lean"
@@ -190,26 +193,80 @@ def _subst(t: Term, inst: dict[str, Type]) -> Term:
     return Bound(t.n)
 
 
-def obligations(prop: Term, items: list[Any]) -> dict[str, Term]:
+# The constants that are accepted --------------------------------------------------------
+
+@dataclass(frozen=True)
+class Entry:
+    """One accepted constant: at this type, or at every instance of it if it has variables."""
+    const: Term
+    lean: str
+    definition: str
+    obligations: frozenset[str]
+
+
+@dataclass(frozen=True)
+class Accepted:
+    """The list a person has read. ``statements`` has the hash of every obligation, and
+    ``logic`` names the axioms about the kernel's own constants, which every result needs."""
+    entries: tuple[Entry, ...]
+    logic: frozenset[str]
+    statements: dict[str, str]
+
+    def entry(self, c: Term) -> Entry:
+        for e in self.entries:
+            if _general(c, e.const.name, e.const.T) is not None:
+                return e
+        raise LeanError(f"{c.name} :: {c.T} is not on the list of accepted constants")
+
+
+def parse_accepted(data: dict[str, Any]) -> Accepted:
+    from holpy.syntax import parser
+    entries: list[Entry] = []
+    for d in data["constants"]:
+        const = Const(d["constant"], parser.parse_type(d["type"]))
+        for e in entries:
+            if e.lean == d["lean"] or (
+                    e.const.name == const.name and _may_overlap(e.const.T, const.T)):
+                raise LeanError(f"two entries for {const.name} or {d['lean']}")
+        entries.append(Entry(const, d["lean"], d["definition"], frozenset(d["obligations"])))
+    return Accepted(tuple(entries), frozenset(data["logic"]),
+                    {n: s["sha256"] for n, s in data["statements"].items()})
+
+
+def load_accepted() -> Accepted:
+    return parse_accepted(json.loads((LEAN_DIR / "accepted.json").read_text(encoding="utf-8")))
+
+
+def logic_axioms(items: Iterable[Any]) -> dict[str, Term]:
+    """Axioms about the kernel's own constants alone: every statement rests on them."""
+    return {i.name: i.prop for i in items
+            if i.ty == "thm.ax" and all(c.name in KERNEL for c in i.prop.get_consts())}
+
+
+def obligations(prop: Term, items: list[Any], accepted: Accepted) -> dict[str, Term]:
     """Every definition and axiom behind the constants of ``prop``, and behind the constants
-    those mention. Constants are told apart by their full type."""
-    # axioms about the kernel's own constants alone: every statement rests on them
-    out = {i.name: i.prop for i in items
-           if i.ty == "thm.ax" and all(c.name in KERNEL for c in i.prop.get_consts())}
-    seen: set[tuple[str, str]] = set()
+    those mention. All constants must be accepted, with these definitions and axioms."""
+    out: dict[str, Term] = {}
+
+    def add(what: str, found: dict[str, Term], names: frozenset[str]) -> None:
+        if set(found) != names:
+            raise LeanError(f"the entry of {what} was read with other obligations; "
+                            f"they differ in {sorted(set(found) ^ names)}")
+        for n, p in found.items():
+            if accepted.statements.get(n) != canon.statement_hash(closed(p)):
+                raise LeanError(f"{n}, an obligation of {what}, is not the statement read")
+            out[n] = p
+            todo.extend(p.get_consts())
+
     todo = list(prop.get_consts())
+    add("the logic", logic_axioms(items), accepted.logic)
+    seen: set[str] = set()
     while todo:
-        c = todo.pop()
-        key = (c.name, canon.type_text(c.T))
-        if key in seen:
-            continue
-        seen.add(key)
-        for n, p in meaning(c, items).items():
-            if n in out and out[n] != p:
-                raise LeanError(f"two different statements are called {n}")
-            if n not in out:
-                out[n] = p
-                todo.extend(p.get_consts())
+        e = accepted.entry(todo.pop())
+        if e.lean not in seen:
+            seen.add(e.lean)
+            # at the entry's own type, so for all its instances at once
+            add(e.lean, meaning(e.const, items), e.obligations)
     return out
 
 
@@ -220,18 +277,37 @@ def read_audit(output: str, returncode: int) -> dict[str, Any]:
     lines = output.rstrip("\n").split("\n")
     try:
         report = json.loads(lines[-1])
-        proved, failed = report["proved"], report["failed"]
+        proved, failed, read = (report[k] for k in ("proved", "failed", "read"))
     except (ValueError, KeyError, TypeError):
         raise LeanError("the audit did not finish") from None
     if (returncode == 0) == bool(failed) or returncode not in (0, 1):
         raise LeanError("the audit did not finish")
-    return {"proved": proved, "failed": failed}
+    return {"proved": proved, "failed": failed, "read": read}
+
+
+def check_build(lib: Path) -> None:
+    """Only ``HolPy/*`` may come from compiling our files. Lean looks here for modules too, so
+    another file could take the place of one of Lean's or Mathlib's."""
+    entries = sorted(p.name for p in lib.iterdir())
+    if entries != ["HolPy"] or (lib / "HolPy").is_symlink() or not all(
+            p.is_file() and not p.is_symlink() for p in (lib / "HolPy").iterdir()):
+        raise LeanError(f"unexpected files in {lib}")
+
+
+def run_audit(module: str = "HolPy.Statements") -> dict[str, Any]:
+    check_build(LEAN_DIR / ".lake" / "build" / "lib" / "lean")
+    run = subprocess.run(["lake", "env", "lean", "--run", "Audit.lean", module], cwd=LEAN_DIR,
+                         capture_output=True, text=True)
+    if run.stderr:
+        print("audit:", ascii(run.stderr))  # it can quote names from files that are not trusted
+    return read_audit(run.stdout, run.returncode)
 
 
 def judge(report: dict[str, Any], props: dict[str, Term],
-          needs: dict[str, dict[str, Term]]) -> dict[str, str]:
+          needs: dict[str, dict[str, Term]], accepted: Accepted) -> dict[str, str]:
     """``{statement: "ok" or what is wrong}``. A statement is ok only if it and every one of
-    its obligations were proved exactly as HolPy states them."""
+    its obligations were proved exactly as HolPy states them, and every constant in the run
+    has the definition that was accepted."""
     def one(key: str, prop: Term) -> str:
         if key in report["proved"]:
             same = report["proved"][key]["text"] == expected_text(prop)
@@ -240,6 +316,10 @@ def judge(report: dict[str, Any], props: dict[str, Term],
 
     if report["failed"]:
         return {k: f"the run has failures: {report['failed']}" for k in props}
+    definitions = {e.lean: e.definition for e in accepted.entries}
+    other = sorted({n for n, text in report["read"] if definitions.get(n) != text})
+    if other:
+        return {k: f"not the accepted definitions: {ascii(other)}" for k in props}
     out = {}
     for k, p in props.items():
         wrong = {n: r for n, q in needs[k].items() if (r := one(obligation_key(n), q)) != "ok"}
@@ -332,6 +412,38 @@ def script(entries: dict[str, tuple[Term, str]]) -> str:
     return "\n".join(out)
 
 
+def propose() -> int:
+    """Write ``accepted.json`` for the prototype as it is compiled now. It counts as accepted
+    only once a person has read it: compare the changes with the version before."""
+    from holpy.kernel import theory
+    items, props = load_prototype()
+    vocab = vocabulary()
+    definitions = dict(run_audit()["read"])
+    logic = logic_axioms(items)
+    statements, entries = dict(logic), {}
+    todo = [c for p in [*props.values(), *logic.values()] for c in p.get_consts()]
+    while todo:
+        c = todo.pop()
+        lean = lean_name(c, vocab).replace("«", "").replace("»", "")
+        if lean in entries:
+            continue
+        if lean == f"HolPy.{c.name}":  # one constant for all types
+            c = Const(c.name, theory.thy.get_term_sig(c.name))
+        found = meaning(c, items)
+        entries[lean] = {"constant": c.name, "type": str(c.T), "lean": lean,
+                         "definition": definitions[lean], "obligations": sorted(found)}
+        statements.update(found)
+        todo.extend(d for p in found.values() for d in p.get_consts())
+    data = {
+        "constants": [entries[k] for k in sorted(entries)],
+        "logic": sorted(logic),
+        "statements": {n: {"says": str(closed(p)), "sha256": canon.statement_hash(closed(p))}
+                       for n, p in sorted(statements.items())}}
+    (LEAN_DIR / "accepted.json").write_text(
+        json.dumps(data, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    return 0
+
+
 # The prototype --------------------------------------------------------------------------
 
 def load_prototype() -> tuple[list[Any], dict[str, Term]]:
@@ -355,29 +467,30 @@ def load_prototype() -> tuple[list[Any], dict[str, Term]]:
     return items, props
 
 
-def prototype_entries() -> tuple[dict[str, Term], dict[str, dict[str, Term]], dict[str, dict]]:
-    """The statements, the obligations of each, and the proof named for each of them all."""
+def prototype_entries() -> tuple[
+        dict[str, Term], dict[str, dict[str, Term]], dict[str, dict], Accepted]:
+    """The statements, the obligations of each, the proof named for each of them all, and the
+    accepted constants."""
     items, props = load_prototype()
+    accepted = load_accepted()
     table = json.loads((LEAN_DIR / "proofs.json").read_text(encoding="utf-8"))
     proofs = {k: v if isinstance(v, dict) else {"by": v} for k, v in table.items()}
-    needs = {k: obligations(p, items) for k, p in props.items()}
-    clash = {}
-    for n in needs.values():
-        for o, p in n.items():
-            if clash.setdefault(o, p) != p:
-                raise LeanError(f"two different obligations are called {o}")
+    needs = {k: obligations(p, items, accepted) for k, p in props.items()}
     missing = sorted({o for n in needs.values() for o in n if o not in proofs})
     if missing:
         raise LeanError(f"obligations without a proof: {', '.join(missing)}")
-    return props, needs, proofs
+    return props, needs, proofs, accepted
 
 
 def main() -> int:
     """Check the prototype's statements and all their obligations in Lean. First, in
     ``certificates/lean``: ``lake exe cache get`` (Mathlib, 7.7 GB). ``build`` and ``audit``
-    do one half each, so that the audit can run where our Lean files were never compiled."""
+    do one half each, so that the audit can run where our Lean files were never compiled.
+    ``propose`` writes ``accepted.json`` after a build, for a person to read."""
     steps = sys.argv[1:] or ["build", "audit"]
-    props, needs, proofs = prototype_entries()
+    if steps == ["propose"]:
+        return propose()
+    props, needs, proofs, accepted = prototype_entries()
     if "build" in steps:
         entries = {obligation_key(o): (p, proofs[o]["by"])
                    for n in needs.values() for o, p in n.items()}
@@ -390,12 +503,8 @@ def main() -> int:
             return 1
     if "audit" not in steps:
         return 0
-    run = subprocess.run(["lake", "env", "lean", "--run", "Audit.lean"], cwd=LEAN_DIR,
-                         capture_output=True, text=True)
-    if run.stderr:
-        print("audit:", ascii(run.stderr))  # it can quote names from files that are not trusted
-    report = read_audit(run.stdout, run.returncode)
-    state = judge(report, props, needs)
+    report = run_audit()
+    state = judge(report, props, needs, accepted)
     for k, s in state.items():
         if s != "ok":
             print(f"{k}: {s}")
@@ -404,6 +513,9 @@ def main() -> int:
         kind = "uses no lemma of ours" if not cert["ours"] else "uses our Lean lemmas" + (
             f", which mention {src}" if src in cert["cites"] and _NAME.fullmatch(src) else "")
         print(f"{k}: ok, {len(needs[k])} obligations, {kind}")
+    if "build" in steps:
+        print("Our Lean files were compiled on this machine, which can run any code in them: "
+              "this result counts only if they were read first.")
     return int(any(s != "ok" for s in state.values()))
 
 

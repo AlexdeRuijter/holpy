@@ -114,17 +114,41 @@ theorem Cert.«obligation.member_ext» {a : Type} [Nonempty a] :
     ((HolPy.«all» : (((Set a) → Prop) → Prop)) (fun («A» : (Set a)) => ((HolPy.«all» : (((Set a) → Prop) → Prop)) (fun («B» : (Set a)) => (((HolPy.«implies» : (Prop → (Prop → Prop))) ((HolPy.«all» : ((a → Prop) → Prop)) (fun («x» : a) => (((HolPy.«equals» : (Prop → (Prop → Prop))) (((HolPy.«member» : (a → ((Set a) → Prop))) «x») «A»)) (((HolPy.«member» : (a → ((Set a) → Prop))) «x») «B»))))) (((HolPy.«equals» : ((Set a) → ((Set a) → Prop))) «A») «B»)))))) :=
   by holpy_exact HolPyBridge.member_ext
 
-theorem Cert.«obligation.conjI» :
-    ((HolPy.«all» : ((Prop → Prop) → Prop)) (fun («A» : Prop) => ((HolPy.«all» : ((Prop → Prop) → Prop)) (fun («B» : Prop) => (((HolPy.«implies» : (Prop → (Prop → Prop))) «A») (((HolPy.«implies» : (Prop → (Prop → Prop))) «B») (((HolPy.«conj» : (Prop → (Prop → Prop))) «A») «B»))))))) :=
-  by holpy_exact And.intro
+theorem Cert.«obligation.exI» {a : Type} [Nonempty a] :
+    ((HolPy.«all» : (((a → Prop) → Prop) → Prop)) (fun («P» : (a → Prop)) => ((HolPy.«all» : ((a → Prop) → Prop)) (fun («a'» : a) => (((HolPy.«implies» : (Prop → (Prop → Prop))) («P» «a'»)) ((HolPy.«exists» : ((a → Prop) → Prop)) (fun («a1» : a) => («P» «a1»)))))))) :=
+  by holpy_exact Exists.intro
 
-theorem Cert.«obligation.conjD1» :
-    ((HolPy.«all» : ((Prop → Prop) → Prop)) (fun («A» : Prop) => ((HolPy.«all» : ((Prop → Prop) → Prop)) (fun («B» : Prop) => (((HolPy.«implies» : (Prop → (Prop → Prop))) (((HolPy.«conj» : (Prop → (Prop → Prop))) «A») «B»)) «A»))))) :=
-  by holpy_exact And.left
+theorem Cert.«obligation.exE» {a : Type} [Nonempty a] :
+    ((HolPy.«all» : ((Prop → Prop) → Prop)) (fun («C» : Prop) => ((HolPy.«all» : (((a → Prop) → Prop) → Prop)) (fun («P» : (a → Prop)) => (((HolPy.«implies» : (Prop → (Prop → Prop))) ((HolPy.«exists» : ((a → Prop) → Prop)) (fun («a'» : a) => («P» «a'»)))) (((HolPy.«implies» : (Prop → (Prop → Prop))) ((HolPy.«all» : ((a → Prop) → Prop)) (fun («a'» : a) => (((HolPy.«implies» : (Prop → (Prop → Prop))) («P» «a'»)) «C»)))) «C»)))))) :=
+  by holpy_exact Exists.elim
 
-theorem Cert.«obligation.conjD2» :
-    ((HolPy.«all» : ((Prop → Prop) → Prop)) (fun («A» : Prop) => ((HolPy.«all» : ((Prop → Prop) → Prop)) (fun («B» : Prop) => (((HolPy.«implies» : (Prop → (Prop → Prop))) (((HolPy.«conj» : (Prop → (Prop → Prop))) «A») «B»)) «B»))))) :=
-  by holpy_exact And.right
+theorem Cert.«obligation.empty_set_def» {a : Type} [Nonempty a] :
+    (((HolPy.«equals» : ((Set a) → ((Set a) → Prop))) (HolPy.«empty_set» : (Set a))) ((HolPy.«collect» : ((a → Prop) → (Set a))) (fun («x» : a) => (HolPy.«false» : Prop)))) :=
+  by holpy_exact rfl
+
+theorem Cert.«obligation.negI» :
+    ((HolPy.«all» : ((Prop → Prop) → Prop)) (fun («A» : Prop) => (((HolPy.«implies» : (Prop → (Prop → Prop))) (((HolPy.«implies» : (Prop → (Prop → Prop))) «A») (HolPy.«false» : Prop))) ((HolPy.«neg» : (Prop → Prop)) «A»)))) :=
+  by holpy_exact id
+
+theorem Cert.«obligation.negE» :
+    ((HolPy.«all» : ((Prop → Prop) → Prop)) (fun («A» : Prop) => (((HolPy.«implies» : (Prop → (Prop → Prop))) ((HolPy.«neg» : (Prop → Prop)) «A»)) (((HolPy.«implies» : (Prop → (Prop → Prop))) «A») (HolPy.«false» : Prop))))) :=
+  by holpy_exact Not.elim
+
+theorem Cert.«obligation.falseE» :
+    ((HolPy.«all» : ((Prop → Prop) → Prop)) (fun («A» : Prop) => (((HolPy.«implies» : (Prop → (Prop → Prop))) (HolPy.«false» : Prop)) «A»))) :=
+  by holpy_exact False.elim
+
+theorem Cert.«obligation.classical» :
+    ((HolPy.«all» : ((Prop → Prop) → Prop)) (fun («A» : Prop) => (((HolPy.«disj» : (Prop → (Prop → Prop))) «A») ((HolPy.«neg» : (Prop → Prop)) «A»)))) :=
+  by holpy_exact Classical.em
+
+theorem Cert.«obligation.if_not_P» {a : Type} [Nonempty a] :
+    ((HolPy.«all» : ((Prop → Prop) → Prop)) (fun («P» : Prop) => ((HolPy.«all» : ((a → Prop) → Prop)) (fun («x» : a) => ((HolPy.«all» : ((a → Prop) → Prop)) (fun («y» : a) => (((HolPy.«implies» : (Prop → (Prop → Prop))) ((HolPy.«neg» : (Prop → Prop)) «P»)) (((HolPy.«equals» : (a → (a → Prop))) ((((HolPy.«IF» : (Prop → (a → (a → a)))) «P») «x») «y»)) «y»)))))))) :=
+  by holpy_exact if_neg
+
+theorem Cert.«obligation.if_P» {a : Type} [Nonempty a] :
+    ((HolPy.«all» : ((Prop → Prop) → Prop)) (fun («P» : Prop) => ((HolPy.«all» : ((a → Prop) → Prop)) (fun («x» : a) => ((HolPy.«all» : ((a → Prop) → Prop)) (fun («y» : a) => (((HolPy.«implies» : (Prop → (Prop → Prop))) «P») (((HolPy.«equals» : (a → (a → Prop))) ((((HolPy.«IF» : (Prop → (a → (a → a)))) «P») «x») «y»)) «x»)))))))) :=
+  by holpy_exact if_pos
 
 theorem Cert.«obligation.division_0» :
     ((HolPy.«all» : ((ℕ → Prop) → Prop)) (fun («m» : ℕ) => ((HolPy.«all» : ((ℕ → Prop) → Prop)) (fun («n» : ℕ) => ((((HolPy.«IF» : (Prop → (Prop → (Prop → Prop)))) (((HolPy.«equals» : (ℕ → (ℕ → Prop))) «n») (HolPy.«zero».«nat» : ℕ))) (((HolPy.«conj» : (Prop → (Prop → Prop))) (((HolPy.«equals» : (ℕ → (ℕ → Prop))) (((HolPy.«nat_divide» : (ℕ → (ℕ → ℕ))) «m») «n»)) (HolPy.«zero».«nat» : ℕ))) (((HolPy.«equals» : (ℕ → (ℕ → Prop))) (((HolPy.«nat_modulus» : (ℕ → (ℕ → ℕ))) «m») «n»)) «m»))) (((HolPy.«conj» : (Prop → (Prop → Prop))) (((HolPy.«equals» : (ℕ → (ℕ → Prop))) «m») (((HolPy.«plus».«nat» : (ℕ → (ℕ → ℕ))) (((HolPy.«times».«nat» : (ℕ → (ℕ → ℕ))) (((HolPy.«nat_divide» : (ℕ → (ℕ → ℕ))) «m») «n»)) «n»)) (((HolPy.«nat_modulus» : (ℕ → (ℕ → ℕ))) «m») «n»)))) (((HolPy.«less».«nat» : (ℕ → (ℕ → Prop))) (((HolPy.«nat_modulus» : (ℕ → (ℕ → ℕ))) «m») «n»)) «n»))))))) :=
@@ -137,54 +161,6 @@ theorem Cert.«obligation.nat_less_def_1» :
 theorem Cert.«obligation.nat_less_def_2» :
     ((HolPy.«all» : ((ℕ → Prop) → Prop)) (fun («m» : ℕ) => ((HolPy.«all» : ((ℕ → Prop) → Prop)) (fun («n» : ℕ) => (((HolPy.«equals» : (Prop → (Prop → Prop))) (((HolPy.«less».«nat» : (ℕ → (ℕ → Prop))) «m») ((HolPy.«Suc» : (ℕ → ℕ)) «n»))) (((HolPy.«disj» : (Prop → (Prop → Prop))) (((HolPy.«equals» : (ℕ → (ℕ → Prop))) «m») «n»)) (((HolPy.«less».«nat» : (ℕ → (ℕ → Prop))) «m») «n»))))))) :=
   by holpy_exact HolPyBridge.nat_lt_succ
-
-theorem Cert.«obligation.disjI1» :
-    ((HolPy.«all» : ((Prop → Prop) → Prop)) (fun («A» : Prop) => ((HolPy.«all» : ((Prop → Prop) → Prop)) (fun («B» : Prop) => (((HolPy.«implies» : (Prop → (Prop → Prop))) «A») (((HolPy.«disj» : (Prop → (Prop → Prop))) «A») «B»)))))) :=
-  by holpy_exact Or.inl
-
-theorem Cert.«obligation.disjI2» :
-    ((HolPy.«all» : ((Prop → Prop) → Prop)) (fun («A» : Prop) => ((HolPy.«all» : ((Prop → Prop) → Prop)) (fun («B» : Prop) => (((HolPy.«implies» : (Prop → (Prop → Prop))) «B») (((HolPy.«disj» : (Prop → (Prop → Prop))) «A») «B»)))))) :=
-  by holpy_exact Or.inr
-
-theorem Cert.«obligation.disjE» :
-    ((HolPy.«all» : ((Prop → Prop) → Prop)) (fun («A» : Prop) => ((HolPy.«all» : ((Prop → Prop) → Prop)) (fun («B» : Prop) => ((HolPy.«all» : ((Prop → Prop) → Prop)) (fun («C» : Prop) => (((HolPy.«implies» : (Prop → (Prop → Prop))) (((HolPy.«disj» : (Prop → (Prop → Prop))) «A») «B»)) (((HolPy.«implies» : (Prop → (Prop → Prop))) (((HolPy.«implies» : (Prop → (Prop → Prop))) «A») «C»)) (((HolPy.«implies» : (Prop → (Prop → Prop))) (((HolPy.«implies» : (Prop → (Prop → Prop))) «B») «C»)) «C»))))))))) :=
-  by holpy_exact Or.elim
-
-theorem Cert.«obligation.classical» :
-    ((HolPy.«all» : ((Prop → Prop) → Prop)) (fun («A» : Prop) => (((HolPy.«disj» : (Prop → (Prop → Prop))) «A») ((HolPy.«neg» : (Prop → Prop)) «A»)))) :=
-  by holpy_exact Classical.em
-
-theorem Cert.«obligation.negI» :
-    ((HolPy.«all» : ((Prop → Prop) → Prop)) (fun («A» : Prop) => (((HolPy.«implies» : (Prop → (Prop → Prop))) (((HolPy.«implies» : (Prop → (Prop → Prop))) «A») (HolPy.«false» : Prop))) ((HolPy.«neg» : (Prop → Prop)) «A»)))) :=
-  by holpy_exact id
-
-theorem Cert.«obligation.negE» :
-    ((HolPy.«all» : ((Prop → Prop) → Prop)) (fun («A» : Prop) => (((HolPy.«implies» : (Prop → (Prop → Prop))) ((HolPy.«neg» : (Prop → Prop)) «A»)) (((HolPy.«implies» : (Prop → (Prop → Prop))) «A») (HolPy.«false» : Prop))))) :=
-  by holpy_exact Not.elim
-
-theorem Cert.«obligation.if_not_P» {a : Type} [Nonempty a] :
-    ((HolPy.«all» : ((Prop → Prop) → Prop)) (fun («P» : Prop) => ((HolPy.«all» : ((a → Prop) → Prop)) (fun («x» : a) => ((HolPy.«all» : ((a → Prop) → Prop)) (fun («y» : a) => (((HolPy.«implies» : (Prop → (Prop → Prop))) ((HolPy.«neg» : (Prop → Prop)) «P»)) (((HolPy.«equals» : (a → (a → Prop))) ((((HolPy.«IF» : (Prop → (a → (a → a)))) «P») «x») «y»)) «y»)))))))) :=
-  by holpy_exact if_neg
-
-theorem Cert.«obligation.if_P» {a : Type} [Nonempty a] :
-    ((HolPy.«all» : ((Prop → Prop) → Prop)) (fun («P» : Prop) => ((HolPy.«all» : ((a → Prop) → Prop)) (fun («x» : a) => ((HolPy.«all» : ((a → Prop) → Prop)) (fun («y» : a) => (((HolPy.«implies» : (Prop → (Prop → Prop))) «P») (((HolPy.«equals» : (a → (a → Prop))) ((((HolPy.«IF» : (Prop → (a → (a → a)))) «P») «x») «y»)) «x»)))))))) :=
-  by holpy_exact if_pos
-
-theorem Cert.«obligation.falseE» :
-    ((HolPy.«all» : ((Prop → Prop) → Prop)) (fun («A» : Prop) => (((HolPy.«implies» : (Prop → (Prop → Prop))) (HolPy.«false» : Prop)) «A»))) :=
-  by holpy_exact False.elim
-
-theorem Cert.«obligation.nat_zero_Suc_neq» :
-    ((HolPy.«all» : ((ℕ → Prop) → Prop)) (fun («n» : ℕ) => ((HolPy.«neg» : (Prop → Prop)) (((HolPy.«equals» : (ℕ → (ℕ → Prop))) (HolPy.«zero».«nat» : ℕ)) ((HolPy.«Suc» : (ℕ → ℕ)) «n»))))) :=
-  by holpy_exact Nat.zero_ne_add_one
-
-theorem Cert.«obligation.nat_Suc_inject» :
-    ((HolPy.«all» : ((ℕ → Prop) → Prop)) (fun («n» : ℕ) => ((HolPy.«all» : ((ℕ → Prop) → Prop)) (fun («n1» : ℕ) => (((HolPy.«implies» : (Prop → (Prop → Prop))) (((HolPy.«equals» : (ℕ → (ℕ → Prop))) ((HolPy.«Suc» : (ℕ → ℕ)) «n»)) ((HolPy.«Suc» : (ℕ → ℕ)) «n1»))) (((HolPy.«equals» : (ℕ → (ℕ → Prop))) «n») «n1»)))))) :=
-  by holpy_exact Nat.succ.inj
-
-theorem Cert.«obligation.nat_induct» :
-    ((HolPy.«all» : (((ℕ → Prop) → Prop) → Prop)) (fun («P» : (ℕ → Prop)) => ((HolPy.«all» : ((ℕ → Prop) → Prop)) (fun («x» : ℕ) => (((HolPy.«implies» : (Prop → (Prop → Prop))) («P» (HolPy.«zero».«nat» : ℕ))) (((HolPy.«implies» : (Prop → (Prop → Prop))) ((HolPy.«all» : ((ℕ → Prop) → Prop)) (fun («n» : ℕ) => (((HolPy.«implies» : (Prop → (Prop → Prop))) («P» «n»)) («P» ((HolPy.«Suc» : (ℕ → ℕ)) «n»)))))) («P» «x»))))))) :=
-  by holpy_exact HolPyBridge.nat_induct
 
 theorem Cert.«obligation.nat_times_def_1» :
     ((HolPy.«all» : ((ℕ → Prop) → Prop)) (fun («n» : ℕ) => (((HolPy.«equals» : (ℕ → (ℕ → Prop))) (((HolPy.«times».«nat» : (ℕ → (ℕ → ℕ))) (HolPy.«zero».«nat» : ℕ)) «n»)) (HolPy.«zero».«nat» : ℕ)))) :=
@@ -202,25 +178,41 @@ theorem Cert.«obligation.nat_plus_def_2» :
     ((HolPy.«all» : ((ℕ → Prop) → Prop)) (fun («m» : ℕ) => ((HolPy.«all» : ((ℕ → Prop) → Prop)) (fun («n» : ℕ) => (((HolPy.«equals» : (ℕ → (ℕ → Prop))) (((HolPy.«plus».«nat» : (ℕ → (ℕ → ℕ))) ((HolPy.«Suc» : (ℕ → ℕ)) «m»)) «n»)) ((HolPy.«Suc» : (ℕ → ℕ)) (((HolPy.«plus».«nat» : (ℕ → (ℕ → ℕ))) «m») «n»))))))) :=
   by holpy_exact Nat.succ_add
 
-theorem Cert.«obligation.The_def» {a : Type} [Nonempty a] :
-    ((HolPy.«all» : (((a → Prop) → Prop) → Prop)) (fun («P» : (a → Prop)) => (((HolPy.«equals» : (a → (a → Prop))) ((HolPy.«The» : ((a → Prop) → a)) «P»)) ((HolPy.«Some» : ((a → Prop) → a)) «P»)))) :=
-  by holpy_exact rfl
+theorem Cert.«obligation.conjI» :
+    ((HolPy.«all» : ((Prop → Prop) → Prop)) (fun («A» : Prop) => ((HolPy.«all» : ((Prop → Prop) → Prop)) (fun («B» : Prop) => (((HolPy.«implies» : (Prop → (Prop → Prop))) «A») (((HolPy.«implies» : (Prop → (Prop → Prop))) «B») (((HolPy.«conj» : (Prop → (Prop → Prop))) «A») «B»))))))) :=
+  by holpy_exact And.intro
 
-theorem Cert.«obligation.some_AX» {a : Type} [Nonempty a] :
-    ((HolPy.«all» : (((a → Prop) → Prop) → Prop)) (fun («P» : (a → Prop)) => ((HolPy.«all» : ((a → Prop) → Prop)) (fun («x» : a) => (((HolPy.«implies» : (Prop → (Prop → Prop))) («P» «x»)) («P» ((HolPy.«Some» : ((a → Prop) → a)) «P»))))))) :=
-  by holpy_exact HolPyBridge.some_ax
+theorem Cert.«obligation.conjD1» :
+    ((HolPy.«all» : ((Prop → Prop) → Prop)) (fun («A» : Prop) => ((HolPy.«all» : ((Prop → Prop) → Prop)) (fun («B» : Prop) => (((HolPy.«implies» : (Prop → (Prop → Prop))) (((HolPy.«conj» : (Prop → (Prop → Prop))) «A») «B»)) «A»))))) :=
+  by holpy_exact And.left
 
-theorem Cert.«obligation.exI» {a : Type} [Nonempty a] :
-    ((HolPy.«all» : (((a → Prop) → Prop) → Prop)) (fun («P» : (a → Prop)) => ((HolPy.«all» : ((a → Prop) → Prop)) (fun («a'» : a) => (((HolPy.«implies» : (Prop → (Prop → Prop))) («P» «a'»)) ((HolPy.«exists» : ((a → Prop) → Prop)) (fun («a1» : a) => («P» «a1»)))))))) :=
-  by holpy_exact Exists.intro
+theorem Cert.«obligation.conjD2» :
+    ((HolPy.«all» : ((Prop → Prop) → Prop)) (fun («A» : Prop) => ((HolPy.«all» : ((Prop → Prop) → Prop)) (fun («B» : Prop) => (((HolPy.«implies» : (Prop → (Prop → Prop))) (((HolPy.«conj» : (Prop → (Prop → Prop))) «A») «B»)) «B»))))) :=
+  by holpy_exact And.right
 
-theorem Cert.«obligation.exE» {a : Type} [Nonempty a] :
-    ((HolPy.«all» : ((Prop → Prop) → Prop)) (fun («C» : Prop) => ((HolPy.«all» : (((a → Prop) → Prop) → Prop)) (fun («P» : (a → Prop)) => (((HolPy.«implies» : (Prop → (Prop → Prop))) ((HolPy.«exists» : ((a → Prop) → Prop)) (fun («a'» : a) => («P» «a'»)))) (((HolPy.«implies» : (Prop → (Prop → Prop))) ((HolPy.«all» : ((a → Prop) → Prop)) (fun («a'» : a) => (((HolPy.«implies» : (Prop → (Prop → Prop))) («P» «a'»)) «C»)))) «C»)))))) :=
-  by holpy_exact Exists.elim
+theorem Cert.«obligation.nat_zero_Suc_neq» :
+    ((HolPy.«all» : ((ℕ → Prop) → Prop)) (fun («n» : ℕ) => ((HolPy.«neg» : (Prop → Prop)) (((HolPy.«equals» : (ℕ → (ℕ → Prop))) (HolPy.«zero».«nat» : ℕ)) ((HolPy.«Suc» : (ℕ → ℕ)) «n»))))) :=
+  by holpy_exact Nat.zero_ne_add_one
 
-theorem Cert.«obligation.empty_set_def» {a : Type} [Nonempty a] :
-    (((HolPy.«equals» : ((Set a) → ((Set a) → Prop))) (HolPy.«empty_set» : (Set a))) ((HolPy.«collect» : ((a → Prop) → (Set a))) (fun («x» : a) => (HolPy.«false» : Prop)))) :=
-  by holpy_exact rfl
+theorem Cert.«obligation.nat_Suc_inject» :
+    ((HolPy.«all» : ((ℕ → Prop) → Prop)) (fun («n» : ℕ) => ((HolPy.«all» : ((ℕ → Prop) → Prop)) (fun («n1» : ℕ) => (((HolPy.«implies» : (Prop → (Prop → Prop))) (((HolPy.«equals» : (ℕ → (ℕ → Prop))) ((HolPy.«Suc» : (ℕ → ℕ)) «n»)) ((HolPy.«Suc» : (ℕ → ℕ)) «n1»))) (((HolPy.«equals» : (ℕ → (ℕ → Prop))) «n») «n1»)))))) :=
+  by holpy_exact Nat.succ.inj
+
+theorem Cert.«obligation.nat_induct» :
+    ((HolPy.«all» : (((ℕ → Prop) → Prop) → Prop)) (fun («P» : (ℕ → Prop)) => ((HolPy.«all» : ((ℕ → Prop) → Prop)) (fun («x» : ℕ) => (((HolPy.«implies» : (Prop → (Prop → Prop))) («P» (HolPy.«zero».«nat» : ℕ))) (((HolPy.«implies» : (Prop → (Prop → Prop))) ((HolPy.«all» : ((ℕ → Prop) → Prop)) (fun («n» : ℕ) => (((HolPy.«implies» : (Prop → (Prop → Prop))) («P» «n»)) («P» ((HolPy.«Suc» : (ℕ → ℕ)) «n»)))))) («P» «x»))))))) :=
+  by holpy_exact HolPyBridge.nat_induct
+
+theorem Cert.«obligation.disjI1» :
+    ((HolPy.«all» : ((Prop → Prop) → Prop)) (fun («A» : Prop) => ((HolPy.«all» : ((Prop → Prop) → Prop)) (fun («B» : Prop) => (((HolPy.«implies» : (Prop → (Prop → Prop))) «A») (((HolPy.«disj» : (Prop → (Prop → Prop))) «A») «B»)))))) :=
+  by holpy_exact Or.inl
+
+theorem Cert.«obligation.disjI2» :
+    ((HolPy.«all» : ((Prop → Prop) → Prop)) (fun («A» : Prop) => ((HolPy.«all» : ((Prop → Prop) → Prop)) (fun («B» : Prop) => (((HolPy.«implies» : (Prop → (Prop → Prop))) «B») (((HolPy.«disj» : (Prop → (Prop → Prop))) «A») «B»)))))) :=
+  by holpy_exact Or.inr
+
+theorem Cert.«obligation.disjE» :
+    ((HolPy.«all» : ((Prop → Prop) → Prop)) (fun («A» : Prop) => ((HolPy.«all» : ((Prop → Prop) → Prop)) (fun («B» : Prop) => ((HolPy.«all» : ((Prop → Prop) → Prop)) (fun («C» : Prop) => (((HolPy.«implies» : (Prop → (Prop → Prop))) (((HolPy.«disj» : (Prop → (Prop → Prop))) «A») «B»)) (((HolPy.«implies» : (Prop → (Prop → Prop))) (((HolPy.«implies» : (Prop → (Prop → Prop))) «A») «C»)) (((HolPy.«implies» : (Prop → (Prop → Prop))) (((HolPy.«implies» : (Prop → (Prop → Prop))) «B») «C»)) «C»))))))))) :=
+  by holpy_exact Or.elim
 
 theorem Cert.«obligation.nat_less_eq_def_1» :
     ((HolPy.«all» : ((ℕ → Prop) → Prop)) (fun («m» : ℕ) => (((HolPy.«equals» : (Prop → (Prop → Prop))) (((HolPy.«less_eq».«nat» : (ℕ → (ℕ → Prop))) «m») (HolPy.«zero».«nat» : ℕ))) (((HolPy.«equals» : (ℕ → (ℕ → Prop))) «m») (HolPy.«zero».«nat» : ℕ))))) :=
@@ -241,6 +233,14 @@ theorem Cert.«obligation.nat_one_def» :
 theorem Cert.«obligation.real_zero_def» :
     (((HolPy.«equals» : (ℝ → (ℝ → Prop))) (HolPy.«zero».«real» : ℝ)) ((HolPy.«of_nat».«real» : (ℕ → ℝ)) (HolPy.«zero».«nat» : ℕ))) :=
   by holpy_exact HolPyBridge.real_zero
+
+theorem Cert.«obligation.The_def» {a : Type} [Nonempty a] :
+    ((HolPy.«all» : (((a → Prop) → Prop) → Prop)) (fun («P» : (a → Prop)) => (((HolPy.«equals» : (a → (a → Prop))) ((HolPy.«The» : ((a → Prop) → a)) «P»)) ((HolPy.«Some» : ((a → Prop) → a)) «P»)))) :=
+  by holpy_exact rfl
+
+theorem Cert.«obligation.some_AX» {a : Type} [Nonempty a] :
+    ((HolPy.«all» : (((a → Prop) → Prop) → Prop)) (fun («P» : (a → Prop)) => ((HolPy.«all» : ((a → Prop) → Prop)) (fun («x» : a) => (((HolPy.«implies» : (Prop → (Prop → Prop))) («P» «x»)) («P» ((HolPy.«Some» : ((a → Prop) → a)) «P»))))))) :=
+  by holpy_exact HolPyBridge.some_ax
 
 theorem Cert.«obligation.real_less_def» :
     ((HolPy.«all» : ((ℝ → Prop) → Prop)) (fun («x» : ℝ) => ((HolPy.«all» : ((ℝ → Prop) → Prop)) (fun («y» : ℝ) => (((HolPy.«equals» : (Prop → (Prop → Prop))) (((HolPy.«less».«real» : (ℝ → (ℝ → Prop))) «x») «y»)) ((HolPy.«neg» : (Prop → Prop)) (((HolPy.«less_eq».«real» : (ℝ → (ℝ → Prop))) «y») «x»))))))) :=
