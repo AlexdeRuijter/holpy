@@ -3,7 +3,6 @@
 import copy
 import json
 import os
-import subprocess
 import tempfile
 import unittest
 from pathlib import Path
@@ -203,15 +202,17 @@ class LeanTest(unittest.TestCase):
             report["read"].append(reading)
             self.assertIn("not the accepted definitions", lean.judge(report, *rest)[name])
 
-    def test_only_our_modules_may_come_from_the_build(self):
+    def test_only_compiled_proofs_reach_the_audit(self):
         with tempfile.TemporaryDirectory() as d:
-            lib = Path(d)
-            (lib / "HolPy").mkdir()
-            (lib / "HolPy" / "Bridge.olean").touch()
-            lean.check_build(lib)
-            (lib / "Init.olean").touch()
+            build = Path(d, "HolPy")
+            build.mkdir()
+            for name in ("Bridge.olean", "librt.so.1", "lean"):
+                (build / name).touch()
+            lean.copy_proofs(build, Path(d, "copy"))
+            self.assertEqual(["Bridge.olean"], [f.name for f in Path(d, "copy").iterdir()])
+            (build / "Link.olean").symlink_to(build / "lean")
             with self.assertRaises(lean.LeanError):
-                lean.check_build(lib)
+                lean.copy_proofs(build, Path(d, "again"))
 
     def test_only_a_finished_audit_counts(self):
         good = 'noise\n{"proved":{},"failed":{},"read":[]}\n'
@@ -227,12 +228,8 @@ class LeanTest(unittest.TestCase):
 class AttackTest(unittest.TestCase):
     """False certificates written in Lean. One audit at a time: each needs 12 GB."""
 
-    def audit(self, module):
-        return subprocess.run(["lake", "env", "lean", "--run", "Audit.lean", module],
-                              cwd=lean.LEAN_DIR, capture_output=True, text=True)
-
     def refused(self, module):
-        run = self.audit(module)
+        run = lean.run_audit(module)
         report = lean.read_audit(run.stdout, run.returncode)
         self.assertEqual({}, report["proved"])
         source = (lean.LEAN_DIR / (module.replace(".", "/") + ".lean")).read_text("utf-8")
@@ -250,12 +247,33 @@ class AttackTest(unittest.TestCase):
                             ("through_ours", "not Mathlib's"), ("opaque_constant", "not a definition")):
             self.assertIn(reason, failed[key])
 
+    def test_programs_left_by_the_build_are_not_run(self):
+        build = lean.LEAN_DIR / ".lake" / "build"
+        planted = [build / "bin" / "lean", build / "lib" / "librt.so.1",
+                   build / "lib" / "lean" / "Lean.olean"]
+        made = [f.parent for f in planted if not f.parent.exists()]
+        for d in made:
+            d.mkdir()
+        try:
+            for f in planted:
+                with f.open("x") as out:  # never over a file that is there
+                    out.write("#!/bin/sh\necho planted\n")
+                f.chmod(0o755)
+            run = lean.run_audit("HolPy.AttackKernel")
+        finally:
+            for f in planted:
+                f.unlink(missing_ok=True)
+            for d in made:
+                d.rmdir()
+        self.assertNotIn("planted", run.stdout)
+        self.assertIn("declaration type mismatch", run.stderr + run.stdout)
+
     def test_false_logic_is_refused(self):
         for reason in self.refused("HolPy.AttackLogic").values():
             self.assertIn("not Lean's own", reason)
 
     def test_proofs_the_kernel_did_not_check_are_refused(self):
-        run = self.audit("HolPy.AttackKernel")
+        run = lean.run_audit("HolPy.AttackKernel")
         self.assertIn("declaration type mismatch", run.stderr + run.stdout)
         with self.assertRaises(lean.LeanError):
             lean.read_audit(run.stdout, run.returncode)

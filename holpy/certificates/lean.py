@@ -18,9 +18,12 @@ Trusted here: everything up to "Writing the Lean file", ``accepted.json``, and i
 from __future__ import annotations
 
 import json
+import os
 import re
+import shutil
 import subprocess
 import sys
+import tempfile
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Iterable
@@ -285,19 +288,36 @@ def read_audit(output: str, returncode: int) -> dict[str, Any]:
     return {"proved": proved, "failed": failed, "read": read}
 
 
-def check_build(lib: Path) -> None:
-    """Only ``HolPy/*`` may come from compiling our files. Lean looks here for modules too, so
-    another file could take the place of one of Lean's or Mathlib's."""
-    entries = sorted(p.name for p in lib.iterdir())
-    if entries != ["HolPy"] or (lib / "HolPy").is_symlink() or not all(
-            p.is_file() and not p.is_symlink() for p in (lib / "HolPy").iterdir()):
-        raise LeanError(f"unexpected files in {lib}")
+def copy_proofs(source: Path, target: Path) -> None:
+    """Copy the compiled ``HolPy/*.olean``, and nothing else that compiling left behind. Lean
+    and lake also look there for programs, shared libraries and modules of other names."""
+    if source.is_symlink() or not source.is_dir():
+        raise LeanError(f"no compiled proofs in {source}")
+    target.mkdir()
+    for f in source.glob("*.olean"):
+        if f.is_symlink() or not f.is_file():
+            raise LeanError(f"not a plain file: {f}")
+        shutil.copyfile(f, target / f.name)
 
 
-def run_audit(module: str = "HolPy.Statements") -> dict[str, Any]:
-    check_build(LEAN_DIR / ".lake" / "build" / "lib" / "lean")
-    run = subprocess.run(["lake", "env", "lean", "--run", "Audit.lean", module], cwd=LEAN_DIR,
-                         capture_output=True, text=True)
+def run_audit(module: str = "HolPy.Statements") -> subprocess.CompletedProcess[str]:
+    """Run the audit on a copy of our compiled proofs. Not through ``lake env``, which puts the
+    folder our files were compiled into on the paths for programs and libraries."""
+    prefix = subprocess.run(["lean", "--print-prefix"], cwd=LEAN_DIR, capture_output=True,
+                            text=True, check=True).stdout.strip()
+    packages = sorted((LEAN_DIR / ".lake" / "packages").glob("*/.lake/build/lib/lean"))
+    with tempfile.TemporaryDirectory() as d:
+        copy_proofs(LEAN_DIR / ".lake" / "build" / "lib" / "lean" / "HolPy", Path(d, "HolPy"))
+        env = os.environ | {
+            "PATH": os.pathsep.join([str(Path(prefix, "bin")), os.environ.get("PATH", "")]),
+            "LEAN_PATH": os.pathsep.join([str(p.resolve()) for p in packages] + [d])}
+        return subprocess.run(
+            [str(Path(prefix, "bin", "lean")), "--run", str(LEAN_DIR / "Audit.lean"), module],
+            cwd=d, env=env, capture_output=True, text=True)
+
+
+def audit() -> dict[str, Any]:
+    run = run_audit()
     if run.stderr:
         print("audit:", ascii(run.stderr))  # it can quote names from files that are not trusted
     return read_audit(run.stdout, run.returncode)
@@ -418,7 +438,7 @@ def propose() -> int:
     from holpy.kernel import theory
     items, props = load_prototype()
     vocab = vocabulary()
-    definitions = dict(run_audit()["read"])
+    definitions = dict(audit()["read"])
     logic = logic_axioms(items)
     statements, entries = dict(logic), {}
     todo = [c for p in [*props.values(), *logic.values()] for c in p.get_consts()]
@@ -503,7 +523,7 @@ def main() -> int:
             return 1
     if "audit" not in steps:
         return 0
-    report = run_audit()
+    report = audit()
     state = judge(report, props, needs, accepted)
     for k, s in state.items():
         if s != "ok":

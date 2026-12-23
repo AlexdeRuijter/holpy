@@ -7,7 +7,8 @@ library, to the trust report or to CI.
     python -m holpy.certificates.lean          # or `build`, then `audit` elsewhere
 
 Compiling a Lean file can run any code in it. Read our Lean files before compiling them on the
-machine that audits, or compile and audit on different machines.
+machine that audits, or compile and audit on different machines. The audit uses only the files
+`.lake/build/lib/lean/HolPy/*.olean` from the compiling machine, so copy nothing else.
 
 - `accepted.json`: the only constants that are accepted, each with its exact Lean definition and
   its obligations. Read every change to it. `python -m holpy.certificates.lean propose` writes a
