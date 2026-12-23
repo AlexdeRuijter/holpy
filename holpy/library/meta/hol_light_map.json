@@ -1,5 +1,5 @@
 {
-  "_about": "How HolPy types and constants are read in HOL Light when an import certificate is made or rechecked. 'type' is the canonical text of the HolPy constant's type (holpy.certificates.canon) and is left out for a polymorphic constant, whose HOL Light type is then the translation of the type it has in the statement. 'const' names a HOL Light constant; 'term' gives a closed HOL Light term in the raw form. 'syntax' only shapes the readable script and is not relied on: HOL Light prints back the raw term it proved, and that is compared. 'obligations' are the HolPy axioms or definitions that say what the constant means; each must itself hold in HOL Light under this map.",
+  "_about": "How HolPy types and constants are read in HOL Light when an import certificate is made or rechecked. 'type' is the canonical text of the HolPy constant's type (holpy.certificates.canon) and is left out for a polymorphic constant, whose HOL Light type is then the translation of the type it has in the statement. 'const' names a HOL Light constant; 'term' gives a closed HOL Light term in the raw form. 'syntax' only shapes the readable script and is not relied on: HOL Light prints back the raw term it proved, and that is compared. 'obligations' are the HolPy axioms or definitions that say what the constant means; each must itself hold in HOL Light under this map. Where the systems define a constant differently (real_negligible, Union), the obligation is a theorem that HolPy proves from its own definition and that determines the constant; it is stored before every import that mentions the constant, so its proof cannot rest on one.",
   "types": {
     "bool": "(T bool)",
     "fun": "(T fun $0 $1)",
@@ -73,6 +73,7 @@
     {"holpy": "subset", "const": "SUBSET", "syntax": ["infix", "SUBSET"], "obligations": ["set.subset_def"]},
     {"holpy": "inter", "const": "INTER", "syntax": ["infix", "INTER"], "obligations": ["set.inter_def"]},
     {"holpy": "union", "const": "UNION", "syntax": ["infix", "UNION"], "obligations": ["set.union_def"]},
+    {"holpy": "Union", "const": "UNIONS", "syntax": ["prefix", "UNIONS"], "obligations": ["set.member_Union"]},
     {"holpy": "diff", "const": "DIFF", "syntax": ["infix", "DIFF"], "obligations": ["set.diff_def"]},
     {"holpy": "image", "const": "IMAGE", "syntax": ["prefix", "IMAGE"], "obligations": ["set.image_def"]},
     {"holpy": "countable", "const": "COUNTABLE", "syntax": ["prefix", "COUNTABLE"]},
@@ -113,6 +114,7 @@
     {"holpy": "has_real_measure", "const": "has_real_measure", "syntax": ["infix", "has_real_measure"], "obligations": ["realintegral.has_real_measure_def"], "context": "analysis"},
     {"holpy": "real_measurable", "const": "real_measurable", "syntax": ["prefix", "real_measurable"], "obligations": ["realintegral.real_measurable_def"], "context": "analysis"},
     {"holpy": "real_measure", "const": "real_measure", "syntax": ["prefix", "real_measure"], "obligations": ["realintegral.real_measure_def"], "context": "analysis"},
+    {"holpy": "real_negligible", "const": "real_negligible", "syntax": ["prefix", "real_negligible"], "obligations": ["realintegral.real_negligible_measure_0"], "context": "analysis"},
     {"holpy": "indicator", "type": "(T fun (T set (T real)) (T fun (T real) (T real)))", "apply": [1, "(L (T real) (A (A (A (C COND (T fun (T bool) (T fun (T real) (T fun (T real) (T real))))) (A (A (C IN (T fun (T real) (T fun (T fun (T real) (T bool)) (T bool)))) (B 0)) $0)) (A (C real_of_num (T fun (T num) (T real))) (A (C NUMERAL (T fun (T num) (T num))) (A (C BIT1 (T fun (T num) (T num))) (C _0 (T num)))))) (A (C real_of_num (T fun (T num) (T real))) (A (C NUMERAL (T fun (T num) (T num))) (C _0 (T num))))))", "\\x_ind:real. if x_ind IN $0 then &1 else &0", 1], "syntax": null, "obligations": ["integral.indicator_def"], "context": "analysis"},
     {"holpy": "real_open", "const": "real_open", "syntax": ["prefix", "real_open"], "obligations": ["metric.real_open_def"], "context": "analysis"},
     {"holpy": "real_closed", "const": "real_closed", "syntax": ["prefix", "real_closed"], "obligations": ["metric.real_closed_def"], "context": "analysis"},
