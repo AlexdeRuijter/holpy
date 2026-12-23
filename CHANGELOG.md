@@ -52,7 +52,7 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Changed
 
-- **Checking proofs takes about a quarter less time**, with identical results. Reading a
+- **Checking proofs takes about a fifth less time**, with identical results. Reading a
   statement no longer runs one parser step per operator priority (`holpy.syntax.lalr_driver`,
   same tables and errors as Lark's loop), rewriting skips rules whose head cannot match, and
   types are shared instead of copied when a substitution changes nothing. The test suite runs
