@@ -447,7 +447,7 @@ set	card_union_eq	ok		finite u ⟶ s ∩ t = ∅ ⟶ s ∪ t = u ⟶ card s + ca
 set	card_diff	ok		finite s ⟶ t ⊆ s ⟶ card (diff s t) = card s - card t	41	z3	0.08	
 set	card_eq_0	ok		finite s ⟶ card s = 0 ⟷ s = ∅	126	z3	0.06	
 set	card_sing	ok		card ({a}) = 1	57		0.01	
-set	finite_induct_delete	noproof		finite s ⟶ P ∅ ⟶ (∀s1. finite s1 ⟶ ¬(s1 = ∅) ⟶ (∃x. x ∈ s1 ⟶ P (delete s1 x) ⟶ P s1)) ⟶ P s	0		0.00	
+set	finite_induct_delete	ok		finite s ⟶ P ∅ ⟶ (∀s1. finite s1 ⟶ ¬(s1 = ∅) ⟶ (∃x. x ∈ s1 ∧ (P (delete s1 x) ⟶ P s1))) ⟶ P s	190		0.21	
 set	card_subset_eq	ok		finite t ⟶ s ⊆ t ⟶ card s = card t ⟶ s = t	100	z3	0.13	
 set	card_subset	ok		s ⊆ t ⟶ finite t ⟶ card s ≤ card t	44	z3	0.09	
 set	image_empty	ok		image f ∅ = ∅	100		0.02	
@@ -996,7 +996,7 @@ real	real_leq_or_not_less	ok		x ≥ b ∨ ¬(x > b)	262		0.06
 real	real_geq_or_not_gt	ok		x ≤ b ∨ ¬(x < b)	239		0.06	
 real	real_geq_sym	ok		x ≥ y ∨ y ≥ x	250		0.06	
 real	real_leq_sym	ok		x ≤ y ∨ y ≤ x	242		0.06	
-real	real_gt_neg_lt	noproof		x > y ⟷ ¬(x < y)	0		0.00	
+real	real_gt_neg_lt	ok		x > y ⟷ ¬(x ≤ y)	32		0.18	
 real	real_not_geq	ok		¬(x ≥ y) ⟷ x < y	248		0.06	
 real	real_simplex_delta1	ok		delta > 0 ⟶ x ≤ 0 ⟶ delta > x	209		0.13	
 real	real_simplex_delta2	ok		x - y < z ⟷ y > x - z	687		0.19	
@@ -1209,7 +1209,7 @@ sums	sum_sub	ok		finite s ⟶ sum s (λx. f x - g x) = sum s f - sum s g	61		0.0
 sums	sum_le	ok		finite s ⟶ (∀x. x ∈ s ⟶ f x ≤ g x) ⟶ sum s f ≤ sum s g	176		0.08	
 sums	sum_lt	ok		finite s ⟶ (∀x. x ∈ s ⟶ f x ≤ g x) ⟶ (∃x. x ∈ s ∧ f x < g x) ⟶ sum s f < sum s g	179	z3	0.22	
 sums	sum_lt_all	ok		finite s ⟶ ¬(s = ∅) ⟶ (∀x. x ∈ s ⟶ f x < g x) ⟶ sum s f < sum s g	177		0.07	
-sums	sum_pos_lt	fail	MatchException	finite s ⟶ (∀x. x ∈ s ⟶ 0 ≤ f x) ⟶ (∃x. x ∈ s ⟶ 0 < f x) ⟶ 0 < sum s f	0		0.01	When matching conj with implies
+sums	sum_pos_lt	ok		finite s ⟶ (∀x. x ∈ s ⟶ 0 ≤ f x) ⟶ (∃x. x ∈ s ∧ 0 < f x) ⟶ 0 < sum s f	67		0.04	
 sums	sum_pos_lt_all	ok		finite s ⟶ ¬(s = ∅) ⟶ (∀x. x ∈ s ⟶ 0 < f x) ⟶ 0 < sum s f	64		0.02	
 sums	sum_eq	ok		(∀x. x ∈ s ⟶ f x = g x) ⟶ sum s f = sum s g	21		0.01	
 sums	sum_abs	ok		finite s ⟶ abs (sum s f) ≤ sum s (λx. abs (f x))	180	z3	0.06	
@@ -2488,7 +2488,7 @@ transcendentals	log_le	ok		0 ≤ x ⟶ log (1 + x) ≤ x	6	z3	0.01
 transcendentals	log_lt_x	ok		0 < x ⟶ log x < x	25	z3	0.01	
 transcendentals	log_pos	ok		1 ≤ x ⟶ 0 ≤ log x	17	z3	0.01	
 transcendentals	log_pos_lt	ok		1 < x ⟶ 0 < log x	17	z3	0.01	
-transcendentals	log_ge_zero	gaps		log x ≥ 0 ⟷ x ≥ 1	48	z3	0.01	
+transcendentals	log_ge_zero	ok		0 < x ⟶ log x ≥ 0 ⟷ x ≥ 1	136		0.06	
 transcendentals	log_gt_zero	noproof		log x > 0 ⟷ x > 1	0		0.00	
 transcendentals	log_le_zero	ok		0 < x ⟶ log x ≤ 0 ⟷ x ≤ 1	511		0.15	
 transcendentals	log_lt_zero	ok		0 < x ⟶ log x < 0 ⟷ x < 1	501		0.16	
@@ -2685,7 +2685,7 @@ transcendentals	asn_atn	ok		-1 < x ⟶ x < 1 ⟶ asn x = atn (x / sqrt (1 - x ^ 
 transcendentals	asn_acs_sqrt_pos	ok		0 ≤ x ⟶ x ≤ 1 ⟶ asn x = acs (sqrt (1 - x ^ (2::nat)))	576		0.10	
 transcendentals	asn_acs_sqrt_neg	ok		-1 ≤ x ⟶ x ≤ 0 ⟶ asn x = -(acs (sqrt (1 - x ^ (2::nat))))	1139		0.26	
 transcendentals	acs_asn_sqrt_pos	ok		0 ≤ x ⟶ x ≤ 1 ⟶ acs x = asn (sqrt (1 - x ^ (2::nat)))	1156		0.27	
-transcendentals	acs_asn_sqrt_neg	noproof		-1 ≤ x ⟶ x ≤ 0 ⟶ acs x = -(asn (sqrt (1 - x ^ (2::nat))))	0		0.00	
+transcendentals	acs_asn_sqrt_neg	ok		-1 ≤ x ⟶ x ≤ 0 ⟶ acs x = pi - asn (sqrt (1 - x ^ (2::nat)))	1299		0.93	
 transcendentals	root_0	ok		root n 0 = 0	41		0.01	
 transcendentals	root_1	ok		root n 1 = 1	292		0.40	
 transcendentals	root_2	ok		root 2 x = sqrt x	346	z3	0.07	
@@ -2921,7 +2921,7 @@ transcendentals	real_log_convex_on_eq	noproof		is_realinterval s ⟶ (∀x. x �
 transcendentals	real_log_convex_on_sing	noproof		real_log_convex_on f ({a}) ⟷ 0 ≤ f a	0		0.00	
 transcendentals	real_log_convex_imp_pos	noproof		real_log_convex_on f s ⟶ x ∈ s ⟶ 0 ≤ f x	0		0.00	
 transcendentals	real_log_convex_on_convex	noproof		is_realinterval s ⟶ real_log_convex_on f s ⟷ (∀x. x ∈ s ⟶ 0 ≤ f x) ∧ (∀x. ∀y. ∀u. ∀v. x ∈ s ⟶ y ∈ s ⟶ 0 ≤ u ⟶ 0 ≤ v ⟶ u + v = 1 ⟶ f (u * x + v * y) ≤ f x ^ u * f y ^ v)	0		0.00	
-transcendentals	real_log_convex_on	noproof		is_realinterval s ⟶ (∀x. x ∈ s ⟶ 0 < f x) ⟶ real_log_convex_on f s ⟷ real_log_convex_on (log ∘ f) s	0		0.00	
+transcendentals	real_log_convex_on	ok		is_realinterval s ⟶ (∀x. x ∈ s ⟶ 0 < f x) ⟶ real_log_convex_on f s ⟷ real_convex_on (log ∘ f) s	4257		2.16	
 transcendentals	real_log_convex_imp_convex	noproof		real_log_convex_on f s ⟶ real_convex_on f s	0		0.00	
 transcendentals	real_log_convex_add	noproof		real_log_convex_on f s ⟶ real_log_convex_on g s ⟶ real_log_convex_on (λx. f x + g x) s	0		0.00	
 transcendentals	real_log_convex_mul	noproof		real_log_convex_on f s ⟶ real_log_convex_on g s ⟶ real_log_convex_on (λx. f x * g x) s	0		0.00	

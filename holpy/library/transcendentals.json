@@ -101496,239 +101496,249 @@
         },
         {
             "name": "log_ge_zero",
-            "num_gaps": 3,
+            "num_gaps": 0,
             "proof": [
                 {
-                    "args": "",
+                    "args": "implies",
                     "id": "0",
                     "prevs": [],
-                    "rule": "subproof",
-                    "th": "⊢ 0 ≤ log x ⟶ 1 ≤ x"
+                    "rule": "reflexive",
+                    "th": "⊢ implies = implies"
                 },
                 {
-                    "args": "0 ≤ log x",
-                    "id": "0.0",
+                    "args": "(less::real ⇒ real ⇒ bool)",
+                    "id": "1",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ (less::real ⇒ real ⇒ bool) = less"
+                },
+                {
+                    "args": "(0::real)",
+                    "id": "2",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ (0::real) = 0"
+                },
+                {
+                    "args": "",
+                    "id": "3",
+                    "prevs": [
+                        "1",
+                        "2"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ less (0::real) = (less 0)"
+                },
+                {
+                    "args": "x",
+                    "id": "4",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ x = x"
+                },
+                {
+                    "args": "",
+                    "id": "5",
+                    "prevs": [
+                        "3",
+                        "4"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ 0 < x ⟷ 0 < x"
+                },
+                {
+                    "args": "",
+                    "id": "6",
+                    "prevs": [
+                        "0",
+                        "5"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ (implies (0 < x)) = (implies (0 < x))"
+                },
+                {
+                    "args": "(equals::bool ⇒ bool ⇒ bool)",
+                    "id": "7",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ (equals::bool ⇒ bool ⇒ bool) = equals"
+                },
+                {
+                    "args": "greater_eq_def",
+                    "id": "8",
+                    "prevs": [],
+                    "rule": "theorem",
+                    "th": ""
+                },
+                {
+                    "args": "{'a: real, m: log x, n: (0::real)}",
+                    "id": "9",
+                    "prevs": [
+                        "8"
+                    ],
+                    "rule": "substitution",
+                    "th": "⊢ log x ≥ 0 ⟷ 0 ≤ log x"
+                },
+                {
+                    "args": "",
+                    "id": "10",
+                    "prevs": [
+                        "7",
+                        "9"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ (equals (log x ≥ 0)) = (equals (0 ≤ log x))"
+                },
+                {
+                    "args": "{'a: real, m: x, n: (1::real)}",
+                    "id": "11",
+                    "prevs": [
+                        "8"
+                    ],
+                    "rule": "substitution",
+                    "th": "⊢ x ≥ 1 ⟷ 1 ≤ x"
+                },
+                {
+                    "args": "",
+                    "id": "12",
+                    "prevs": [
+                        "10",
+                        "11"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ (log x ≥ 0 ⟷ x ≥ 1) ⟷ 0 ≤ log x ⟷ 1 ≤ x"
+                },
+                {
+                    "args": "",
+                    "id": "13",
+                    "prevs": [
+                        "6",
+                        "12"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ (0 < x ⟶ log x ≥ 0 ⟷ x ≥ 1) ⟷ (0 < x ⟶ 0 ≤ log x ⟷ 1 ≤ x)"
+                },
+                {
+                    "args": "",
+                    "id": "14",
+                    "prevs": [
+                        "13"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ (0 < x ⟶ 0 ≤ log x ⟷ 1 ≤ x) ⟷ (0 < x ⟶ log x ≥ 0 ⟷ x ≥ 1)"
+                },
+                {
+                    "args": "(less_eq::real ⇒ real ⇒ bool)",
+                    "id": "15",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ (less_eq::real ⇒ real ⇒ bool) = less_eq"
+                },
+                {
+                    "args": "log_1, {}",
+                    "id": "16",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ log 1 = 0"
+                },
+                {
+                    "args": "",
+                    "id": "17",
+                    "prevs": [
+                        "15",
+                        "16"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ less_eq (log 1) = (less_eq 0)"
+                },
+                {
+                    "args": "log x",
+                    "id": "18",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ log x = log x"
+                },
+                {
+                    "args": "",
+                    "id": "19",
+                    "prevs": [
+                        "17",
+                        "18"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ log 1 ≤ log x ⟷ 0 ≤ log x"
+                },
+                {
+                    "args": "",
+                    "id": "20",
+                    "prevs": [
+                        "19"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ 0 ≤ log x ⟷ log 1 ≤ log x"
+                },
+                {
+                    "args": "0 < x",
+                    "id": "21",
                     "prevs": [],
                     "rule": "assume",
-                    "th": "0 ≤ log x ⊢ 0 ≤ log x"
+                    "th": "0 < x ⊢ 0 < x"
                 },
                 {
                     "args": "(0::real) < 1",
-                    "id": "0.1",
-                    "prevs": [],
-                    "rule": "z3",
-                    "th": "⊢ (0::real) < 1"
+                    "id": "22",
+                    "prevs": [
+                        "21"
+                    ],
+                    "rule": "real_linarith",
+                    "th": "0 < x ⊢ (0::real) < 1"
+                },
+                {
+                    "args": "log_mono_le, {x: (1::real), y: x}",
+                    "id": "23",
+                    "prevs": [
+                        "22",
+                        "21"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "0 < x ⊢ log 1 ≤ log x ⟷ 1 ≤ x"
                 },
                 {
                     "args": "",
-                    "id": "0.2",
-                    "prevs": [],
-                    "rule": "subproof",
-                    "th": "0 ≤ log x ⊢ ¬(0 < x) ⟶ ¬(0 ≤ log x)"
-                },
-                {
-                    "args": "¬(0 < x)",
-                    "id": "0.2.0",
-                    "prevs": [],
-                    "rule": "assume",
-                    "th": "¬(0 < x) ⊢ ¬(0 < x)"
-                },
-                {
-                    "args": "real_less_def",
-                    "id": "0.2.1",
+                    "id": "24",
                     "prevs": [
-                        "0.2.0"
+                        "20",
+                        "23"
                     ],
-                    "rule": "rewrite_fact",
-                    "th": "¬(0 < x) ⊢ ¬¬(x ≤ 0)"
+                    "rule": "transitive",
+                    "th": "0 < x ⊢ 0 ≤ log x ⟷ 1 ≤ x"
                 },
                 {
-                    "args": "double_neg",
-                    "id": "0.2.2",
+                    "args": "0 < x",
+                    "id": "25",
                     "prevs": [
-                        "0.2.1"
+                        "24"
                     ],
-                    "rule": "rewrite_fact",
-                    "th": "¬(0 < x) ⊢ x ≤ 0"
+                    "rule": "implies_intr",
+                    "th": "⊢ 0 < x ⟶ 0 ≤ log x ⟷ 1 ≤ x"
                 },
                 {
                     "args": "",
-                    "id": "0.2.3",
-                    "prevs": [],
-                    "rule": "sorry",
-                    "th": "¬(0 < x), 0 ≤ log x ⊢ log x < 0"
-                },
-                {
-                    "args": "double_neg, ¬¬(log x < 0)",
-                    "id": "0.2.4",
+                    "id": "26",
                     "prevs": [
-                        "0.2.3"
+                        "14",
+                        "25"
                     ],
-                    "rule": "rewrite_goal",
-                    "th": "¬(0 < x), 0 ≤ log x ⊢ ¬¬(log x < 0)"
-                },
-                {
-                    "args": "real_not_lt, ¬(0 ≤ log x)",
-                    "id": "0.2.5",
-                    "prevs": [
-                        "0.2.4"
-                    ],
-                    "rule": "rewrite_goal_sym",
-                    "th": "¬(0 < x), 0 ≤ log x ⊢ ¬(0 ≤ log x)"
-                },
-                {
-                    "args": "",
-                    "id": "0.2.6",
-                    "prevs": [
-                        "0.2.0",
-                        "0.2.5"
-                    ],
-                    "rule": "intros",
-                    "th": "0 ≤ log x ⊢ ¬(0 < x) ⟶ ¬(0 ≤ log x)"
-                },
-                {
-                    "args": "contrapositive",
-                    "id": "0.3",
-                    "prevs": [
-                        "0.0",
-                        "0.2"
-                    ],
-                    "rule": "apply_theorem",
-                    "th": "0 ≤ log x ⊢ 0 < x"
-                },
-                {
-                    "args": "",
-                    "id": "0.4",
-                    "prevs": [],
-                    "rule": "sorry",
-                    "th": "0 ≤ log x ⊢ log 1 ≤ log x"
-                },
-                {
-                    "args": "log_mono_le_rev",
-                    "id": "0.5",
-                    "prevs": [
-                        "0.1",
-                        "0.3",
-                        "0.4"
-                    ],
-                    "rule": "apply_theorem",
-                    "th": "0 ≤ log x ⊢ 1 ≤ x"
-                },
-                {
-                    "args": "",
-                    "id": "0.6",
-                    "prevs": [
-                        "0.0",
-                        "0.5"
-                    ],
-                    "rule": "intros",
-                    "th": "⊢ 0 ≤ log x ⟶ 1 ≤ x"
-                },
-                {
-                    "args": "",
-                    "id": "1",
-                    "prevs": [],
-                    "rule": "sorry",
-                    "th": "⊢ 1 ≤ x ⟶ 0 ≤ log x"
-                },
-                {
-                    "args": "iffI",
-                    "id": "2",
-                    "prevs": [
-                        "0",
-                        "1"
-                    ],
-                    "rule": "apply_theorem",
-                    "th": "⊢ 0 ≤ log x ⟷ 1 ≤ x"
-                },
-                {
-                    "args": "greater_eq_def, log x ≥ 0 ⟷ x ≥ 1",
-                    "id": "3",
-                    "prevs": [
-                        "2"
-                    ],
-                    "rule": "rewrite_goal",
-                    "th": "⊢ log x ≥ 0 ⟷ x ≥ 1"
-                },
-                {
-                    "args": "",
-                    "id": "4",
-                    "prevs": [
-                        "3"
-                    ],
-                    "rule": "intros",
-                    "th": "⊢ log x ≥ 0 ⟷ x ≥ 1"
+                    "rule": "equal_elim",
+                    "th": "⊢ 0 < x ⟶ log x ≥ 0 ⟷ x ≥ 1"
                 }
             ],
-            "prop": "log x ≥ 0 ⟷ x ≥ 1",
-            "steps": [
-                {
-                    "goal_id": "0",
-                    "method_name": "rewrite_goal",
-                    "sym": "false",
-                    "theorem": "greater_eq_def"
-                },
-                {
-                    "goal_id": "0",
-                    "method_name": "apply_backward_step",
-                    "theorem": "iffI"
-                },
-                {
-                    "goal_id": "0",
-                    "method_name": "introduction"
-                },
-                {
-                    "goal_id": "0.1",
-                    "method_name": "apply_backward_step",
-                    "theorem": "log_mono_le_rev"
-                },
-                {
-                    "goal_id": "0.1",
-                    "method_name": "z3"
-                },
-                {
-                    "fact_ids": [
-                        "0.0"
-                    ],
-                    "goal_id": "0.2",
-                    "method_name": "apply_backward_step",
-                    "theorem": "contrapositive"
-                },
-                {
-                    "goal_id": "0.2",
-                    "method_name": "introduction"
-                },
-                {
-                    "goal_id": "0.2.1",
-                    "method_name": "rewrite_goal",
-                    "sym": "true",
-                    "theorem": "real_not_lt"
-                },
-                {
-                    "goal_id": "0.2.1",
-                    "method_name": "rewrite_goal",
-                    "sym": "false",
-                    "theorem": "double_neg"
-                },
-                {
-                    "fact_ids": [
-                        "0.2.0"
-                    ],
-                    "goal_id": "0.2.1",
-                    "method_name": "rewrite_fact",
-                    "sym": "false",
-                    "theorem": "real_less_def"
-                },
-                {
-                    "fact_ids": [
-                        "0.2.1"
-                    ],
-                    "goal_id": "0.2.2",
-                    "method_name": "rewrite_fact",
-                    "sym": "false",
-                    "theorem": "double_neg"
-                }
-            ],
+            "prop": "0 < x ⟶ (log x ≥ 0 ⟷ x ≥ 1)",
+            "source": {
+                "function": "log_ge_zero",
+                "line": 4276,
+                "module": "scripts.library_pyproofs.transcendentals"
+            },
             "ty": "thm",
             "vars": {
                 "x": "real"
@@ -296544,7 +296554,567 @@
                 "hint_backward1"
             ],
             "name": "acs_asn_sqrt_neg",
-            "prop": "-1 ≤ x ⟶ x ≤ 0 ⟶ acs x = -(asn (sqrt (1 - x ^ (2::nat))))",
+            "num_gaps": 0,
+            "proof": [
+                {
+                    "args": "x ≤ 0",
+                    "id": "0",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "x ≤ 0 ⊢ x ≤ 0"
+                },
+                {
+                    "args": "0 ≤ -x",
+                    "id": "1",
+                    "prevs": [
+                        "0"
+                    ],
+                    "rule": "real_linarith",
+                    "th": "x ≤ 0 ⊢ 0 ≤ -x"
+                },
+                {
+                    "args": "-1 ≤ x",
+                    "id": "2",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "-1 ≤ x ⊢ -1 ≤ x"
+                },
+                {
+                    "args": "-x ≤ 1",
+                    "id": "3",
+                    "prevs": [
+                        "2"
+                    ],
+                    "rule": "real_linarith",
+                    "th": "-1 ≤ x ⊢ -x ≤ 1"
+                },
+                {
+                    "args": "acs_asn_sqrt_pos, {x: -x}",
+                    "id": "4",
+                    "prevs": [
+                        "1",
+                        "3"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "x ≤ 0, -1 ≤ x ⊢ acs (-x) = asn (sqrt (1 - -x ^ (2::nat)))"
+                },
+                {
+                    "args": "asn",
+                    "id": "5",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ asn = asn"
+                },
+                {
+                    "args": "sqrt",
+                    "id": "6",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ sqrt = sqrt"
+                },
+                {
+                    "args": "minus (1::real)",
+                    "id": "7",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ minus (1::real) = minus 1"
+                },
+                {
+                    "args": "(power::real ⇒ nat ⇒ real) (-x)",
+                    "id": "8",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ (power::real ⇒ nat ⇒ real) (-x) = power (-x)"
+                },
+                {
+                    "args": "one_Suc",
+                    "id": "9",
+                    "prevs": [],
+                    "rule": "theorem",
+                    "th": ""
+                },
+                {
+                    "args": "nat_of_nat_def, {n: bit0 1}",
+                    "id": "10",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ 2 = bit0 1"
+                },
+                {
+                    "args": "",
+                    "id": "11",
+                    "prevs": [
+                        "10"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ bit0 1 = 2"
+                },
+                {
+                    "args": "",
+                    "id": "12",
+                    "prevs": [
+                        "9",
+                        "11"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ Suc 1 = 2"
+                },
+                {
+                    "args": "",
+                    "id": "13",
+                    "prevs": [
+                        "12"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ 2 = Suc 1"
+                },
+                {
+                    "args": "",
+                    "id": "14",
+                    "prevs": [
+                        "8",
+                        "13"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ -x ^ (2::nat) = -x ^ Suc 1"
+                },
+                {
+                    "args": "real_nat_power_def_2, {m: (1::nat), x: -x}",
+                    "id": "15",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ -x ^ Suc 1 = -x * -x ^ (1::nat)"
+                },
+                {
+                    "args": "",
+                    "id": "16",
+                    "prevs": [
+                        "14",
+                        "15"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ -x ^ (2::nat) = -x * -x ^ (1::nat)"
+                },
+                {
+                    "args": "times (-x)",
+                    "id": "17",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ times (-x) = times (-x)"
+                },
+                {
+                    "args": "real_pow_1, {x: -x}",
+                    "id": "18",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ -x ^ (1::nat) = -x"
+                },
+                {
+                    "args": "",
+                    "id": "19",
+                    "prevs": [
+                        "17",
+                        "18"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ -x * -x ^ (1::nat) = -x * -x"
+                },
+                {
+                    "args": "",
+                    "id": "20",
+                    "prevs": [
+                        "16",
+                        "19"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ -x ^ (2::nat) = -x * -x"
+                },
+                {
+                    "args": "(times::real ⇒ real ⇒ real)",
+                    "id": "21",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ (times::real ⇒ real ⇒ real) = times"
+                },
+                {
+                    "args": "real_poly_neg1, {x: x}",
+                    "id": "22",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ -x = -1 * x"
+                },
+                {
+                    "args": "",
+                    "id": "23",
+                    "prevs": [
+                        "21",
+                        "22"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ times (-x) = times (-1 * x)"
+                },
+                {
+                    "args": "",
+                    "id": "24",
+                    "prevs": [
+                        "23",
+                        "22"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ -x * -x = -1 * x * (-1 * x)"
+                },
+                {
+                    "args": "real_mult_comm, {x: -(1::real), y: x}",
+                    "id": "25",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ -1 * x = x * -1"
+                },
+                {
+                    "args": "",
+                    "id": "26",
+                    "prevs": [
+                        "21",
+                        "25"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ times (-1 * x) = times (x * -1)"
+                },
+                {
+                    "args": "",
+                    "id": "27",
+                    "prevs": [
+                        "26",
+                        "25"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ -1 * x * (-1 * x) = x * -1 * (x * -1)"
+                },
+                {
+                    "args": "real_mult_assoc, {x: x * -1, y: x, z: -(1::real)}",
+                    "id": "28",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ x * -1 * (x * -1) = x * -1 * x * -1"
+                },
+                {
+                    "args": "real_mult_assoc, {x: x, y: -(1::real), z: x}",
+                    "id": "29",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ x * (-1 * x) = x * -1 * x"
+                },
+                {
+                    "args": "",
+                    "id": "30",
+                    "prevs": [
+                        "29"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ x * -1 * x = x * (-1 * x)"
+                },
+                {
+                    "args": "times x",
+                    "id": "31",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ times x = times x"
+                },
+                {
+                    "args": "",
+                    "id": "32",
+                    "prevs": [
+                        "31",
+                        "25"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ x * (-1 * x) = x * (x * -1)"
+                },
+                {
+                    "args": "",
+                    "id": "33",
+                    "prevs": [
+                        "30",
+                        "32"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ x * -1 * x = x * (x * -1)"
+                },
+                {
+                    "args": "real_mult_assoc, {x: x, y: x, z: -(1::real)}",
+                    "id": "34",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ x * (x * -1) = x * x * -1"
+                },
+                {
+                    "args": "",
+                    "id": "35",
+                    "prevs": [
+                        "33",
+                        "34"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ x * -1 * x = x * x * -1"
+                },
+                {
+                    "args": "",
+                    "id": "36",
+                    "prevs": [
+                        "21",
+                        "35"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ times (x * -1 * x) = times (x * x * -1)"
+                },
+                {
+                    "args": "-(1::real)",
+                    "id": "37",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ -(1::real) = -1"
+                },
+                {
+                    "args": "",
+                    "id": "38",
+                    "prevs": [
+                        "36",
+                        "37"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ x * -1 * x * -1 = x * x * -1 * -1"
+                },
+                {
+                    "args": "",
+                    "id": "39",
+                    "prevs": [
+                        "28",
+                        "38"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ x * -1 * (x * -1) = x * x * -1 * -1"
+                },
+                {
+                    "args": "",
+                    "id": "40",
+                    "prevs": [
+                        "27",
+                        "39"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ -1 * x * (-1 * x) = x * x * -1 * -1"
+                },
+                {
+                    "args": "",
+                    "id": "41",
+                    "prevs": [
+                        "24",
+                        "40"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ -x * -x = x * x * -1 * -1"
+                },
+                {
+                    "args": "x * x * -1 * -1 = x * x",
+                    "id": "42",
+                    "prevs": [],
+                    "rule": "real_linarith",
+                    "th": "⊢ x * x * -1 * -1 = x * x"
+                },
+                {
+                    "args": "",
+                    "id": "43",
+                    "prevs": [
+                        "41",
+                        "42"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ -x * -x = x * x"
+                },
+                {
+                    "args": "",
+                    "id": "44",
+                    "prevs": [
+                        "20",
+                        "43"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ -x ^ (2::nat) = x * x"
+                },
+                {
+                    "args": "(power::real ⇒ nat ⇒ real) x",
+                    "id": "45",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ (power::real ⇒ nat ⇒ real) x = power x"
+                },
+                {
+                    "args": "",
+                    "id": "46",
+                    "prevs": [
+                        "45",
+                        "13"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ x ^ (2::nat) = x ^ Suc 1"
+                },
+                {
+                    "args": "real_nat_power_def_2, {m: (1::nat), x: x}",
+                    "id": "47",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ x ^ Suc 1 = x * x ^ (1::nat)"
+                },
+                {
+                    "args": "",
+                    "id": "48",
+                    "prevs": [
+                        "46",
+                        "47"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ x ^ (2::nat) = x * x ^ (1::nat)"
+                },
+                {
+                    "args": "real_pow_1, {x: x}",
+                    "id": "49",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ x ^ (1::nat) = x"
+                },
+                {
+                    "args": "",
+                    "id": "50",
+                    "prevs": [
+                        "31",
+                        "49"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ x * x ^ (1::nat) = x * x"
+                },
+                {
+                    "args": "",
+                    "id": "51",
+                    "prevs": [
+                        "48",
+                        "50"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ x ^ (2::nat) = x * x"
+                },
+                {
+                    "args": "",
+                    "id": "52",
+                    "prevs": [
+                        "51"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ x * x = x ^ (2::nat)"
+                },
+                {
+                    "args": "",
+                    "id": "53",
+                    "prevs": [
+                        "44",
+                        "52"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ -x ^ (2::nat) = x ^ (2::nat)"
+                },
+                {
+                    "args": "",
+                    "id": "54",
+                    "prevs": [
+                        "7",
+                        "53"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ 1 - -x ^ (2::nat) = 1 - x ^ (2::nat)"
+                },
+                {
+                    "args": "",
+                    "id": "55",
+                    "prevs": [
+                        "6",
+                        "54"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ sqrt (1 - -x ^ (2::nat)) = sqrt (1 - x ^ (2::nat))"
+                },
+                {
+                    "args": "",
+                    "id": "56",
+                    "prevs": [
+                        "5",
+                        "55"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ asn (sqrt (1 - -x ^ (2::nat))) = asn (sqrt (1 - x ^ (2::nat)))"
+                },
+                {
+                    "args": "",
+                    "id": "57",
+                    "prevs": [
+                        "4",
+                        "56"
+                    ],
+                    "rule": "transitive",
+                    "th": "x ≤ 0, -1 ≤ x ⊢ acs (-x) = asn (sqrt (1 - x ^ (2::nat)))"
+                },
+                {
+                    "args": "x ≤ 1",
+                    "id": "58",
+                    "prevs": [
+                        "0"
+                    ],
+                    "rule": "real_linarith",
+                    "th": "x ≤ 0 ⊢ x ≤ 1"
+                },
+                {
+                    "args": "acs_neg, {x: x}",
+                    "id": "59",
+                    "prevs": [
+                        "2",
+                        "58"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "-1 ≤ x, x ≤ 0 ⊢ acs (-x) = pi - acs x"
+                },
+                {
+                    "args": "acs x = pi - asn (sqrt (1 - x ^ (2::nat)))",
+                    "id": "60",
+                    "prevs": [
+                        "57",
+                        "59"
+                    ],
+                    "rule": "real_linarith",
+                    "th": "x ≤ 0, -1 ≤ x ⊢ acs x = pi - asn (sqrt (1 - x ^ (2::nat)))"
+                },
+                {
+                    "args": "x ≤ 0",
+                    "id": "61",
+                    "prevs": [
+                        "60"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "-1 ≤ x ⊢ x ≤ 0 ⟶ acs x = pi - asn (sqrt (1 - x ^ (2::nat)))"
+                },
+                {
+                    "args": "-1 ≤ x",
+                    "id": "62",
+                    "prevs": [
+                        "61"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ -1 ≤ x ⟶ x ≤ 0 ⟶ acs x = pi - asn (sqrt (1 - x ^ (2::nat)))"
+                }
+            ],
+            "prop": "-1 ≤ x ⟶ x ≤ 0 ⟶ acs x = pi - asn (sqrt (1 - x ^ (2::nat)))",
+            "source": {
+                "function": "acs_asn_sqrt_neg",
+                "line": 4286,
+                "module": "scripts.library_pyproofs.transcendentals"
+            },
             "ty": "thm",
             "vars": {
                 "x": "real"
@@ -390749,10 +391319,3470 @@
                 "hint_backward1"
             ],
             "name": "real_log_convex_on",
+            "num_gaps": 0,
+            "proof": [
+                {
+                    "args": "real_convex_on_def, {f: log ∘ f, s: s}",
+                    "id": "0",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ real_convex_on (log ∘ f) s ⟷ (∀x. ∀y. ∀u. ∀v. x ∈ s ⟶ y ∈ s ⟶ 0 ≤ u ⟶ 0 ≤ v ⟶ u + v = 1 ⟶ (log ∘ f) (u * x + v * y) ≤ u * ((log ∘ f) x) + v * ((log ∘ f) y))"
+                },
+                {
+                    "args": "",
+                    "id": "1",
+                    "prevs": [
+                        "0"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ (∀x. ∀y. ∀u. ∀v. x ∈ s ⟶ y ∈ s ⟶ 0 ≤ u ⟶ 0 ≤ v ⟶ u + v = 1 ⟶ (log ∘ f) (u * x + v * y) ≤ u * ((log ∘ f) x) + v * ((log ∘ f) y)) ⟷ real_convex_on (log ∘ f) s"
+                },
+                {
+                    "args": "(less_eq::real ⇒ real ⇒ bool)",
+                    "id": "2",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ (less_eq::real ⇒ real ⇒ bool) = less_eq"
+                },
+                {
+                    "args": "comp_fun_eval, {'a: real, 'b: real, 'c: real, f: log, g: f, x: (u::real) * x + v * y}",
+                    "id": "3",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ (log ∘ f) (u * x + v * y) = log (f (u * x + v * y))"
+                },
+                {
+                    "args": "",
+                    "id": "4",
+                    "prevs": [
+                        "2",
+                        "3"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ less_eq ((log ∘ f) (u * x + v * y)) = (less_eq (log (f (u * x + v * y))))"
+                },
+                {
+                    "args": "u * ((log ∘ f) x) + v * ((log ∘ f) y)",
+                    "id": "5",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ u * ((log ∘ f) x) + v * ((log ∘ f) y) = u * ((log ∘ f) x) + v * ((log ∘ f) y)"
+                },
+                {
+                    "args": "",
+                    "id": "6",
+                    "prevs": [
+                        "4",
+                        "5"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ (log ∘ f) (u * x + v * y) ≤ u * ((log ∘ f) x) + v * ((log ∘ f) y) ⟷ log (f (u * x + v * y)) ≤ u * ((log ∘ f) x) + v * ((log ∘ f) y)"
+                },
+                {
+                    "args": "less_eq (log (f (u * x + v * y)))",
+                    "id": "7",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ less_eq (log (f (u * x + v * y))) = (less_eq (log (f (u * x + v * y))))"
+                },
+                {
+                    "args": "(plus::real ⇒ real ⇒ real)",
+                    "id": "8",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ (plus::real ⇒ real ⇒ real) = plus"
+                },
+                {
+                    "args": "times (u::real)",
+                    "id": "9",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ times (u::real) = times u"
+                },
+                {
+                    "args": "comp_fun_eval, {'a: real, 'b: real, 'c: real, f: log, g: f, x: (x::real)}",
+                    "id": "10",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ (log ∘ f) x = log (f x)"
+                },
+                {
+                    "args": "",
+                    "id": "11",
+                    "prevs": [
+                        "9",
+                        "10"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ u * ((log ∘ f) x) = u * log (f x)"
+                },
+                {
+                    "args": "",
+                    "id": "12",
+                    "prevs": [
+                        "8",
+                        "11"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ plus (u * ((log ∘ f) x)) = plus (u * log (f x))"
+                },
+                {
+                    "args": "v * ((log ∘ f) y)",
+                    "id": "13",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ v * ((log ∘ f) y) = v * ((log ∘ f) y)"
+                },
+                {
+                    "args": "",
+                    "id": "14",
+                    "prevs": [
+                        "12",
+                        "13"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ u * ((log ∘ f) x) + v * ((log ∘ f) y) = u * log (f x) + v * ((log ∘ f) y)"
+                },
+                {
+                    "args": "",
+                    "id": "15",
+                    "prevs": [
+                        "7",
+                        "14"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ log (f (u * x + v * y)) ≤ u * ((log ∘ f) x) + v * ((log ∘ f) y) ⟷ log (f (u * x + v * y)) ≤ u * log (f x) + v * ((log ∘ f) y)"
+                },
+                {
+                    "args": "",
+                    "id": "16",
+                    "prevs": [
+                        "6",
+                        "15"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ (log ∘ f) (u * x + v * y) ≤ u * ((log ∘ f) x) + v * ((log ∘ f) y) ⟷ log (f (u * x + v * y)) ≤ u * log (f x) + v * ((log ∘ f) y)"
+                },
+                {
+                    "args": "plus (u * log (f x))",
+                    "id": "17",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ plus (u * log (f x)) = plus (u * log (f x))"
+                },
+                {
+                    "args": "times (v::real)",
+                    "id": "18",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ times (v::real) = times v"
+                },
+                {
+                    "args": "comp_fun_eval, {'a: real, 'b: real, 'c: real, f: log, g: f, x: (y::real)}",
+                    "id": "19",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ (log ∘ f) y = log (f y)"
+                },
+                {
+                    "args": "",
+                    "id": "20",
+                    "prevs": [
+                        "18",
+                        "19"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ v * ((log ∘ f) y) = v * log (f y)"
+                },
+                {
+                    "args": "",
+                    "id": "21",
+                    "prevs": [
+                        "17",
+                        "20"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ u * log (f x) + v * ((log ∘ f) y) = u * log (f x) + v * log (f y)"
+                },
+                {
+                    "args": "",
+                    "id": "22",
+                    "prevs": [
+                        "7",
+                        "21"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ log (f (u * x + v * y)) ≤ u * log (f x) + v * ((log ∘ f) y) ⟷ log (f (u * x + v * y)) ≤ u * log (f x) + v * log (f y)"
+                },
+                {
+                    "args": "",
+                    "id": "23",
+                    "prevs": [
+                        "16",
+                        "22"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ (log ∘ f) (u * x + v * y) ≤ u * ((log ∘ f) x) + v * ((log ∘ f) y) ⟷ log (f (u * x + v * y)) ≤ u * log (f x) + v * log (f y)"
+                },
+                {
+                    "args": "",
+                    "id": "24",
+                    "prevs": [
+                        "23"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ log (f (u * x + v * y)) ≤ u * log (f x) + v * log (f y) ⟷ (log ∘ f) (u * x + v * y) ≤ u * ((log ∘ f) x) + v * ((log ∘ f) y)"
+                },
+                {
+                    "args": "∀x. x ∈ s ⟶ 0 < f x",
+                    "id": "25",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "∀x. x ∈ s ⟶ 0 < f x ⊢ ∀x. x ∈ s ⟶ 0 < f x"
+                },
+                {
+                    "args": "(u::real) * x + v * y",
+                    "id": "26",
+                    "prevs": [
+                        "25"
+                    ],
+                    "rule": "forall_elim",
+                    "th": "∀x. x ∈ s ⟶ 0 < f x ⊢ u * x + v * y ∈ s ⟶ 0 < f (u * x + v * y)"
+                },
+                {
+                    "args": "is_realinterval_def, {s: s}",
+                    "id": "27",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ is_realinterval s ⟷ (∀p. ∀q. ∀r. p ∈ s ⟶ q ∈ s ⟶ p ≤ r ⟶ r ≤ q ⟶ r ∈ s)"
+                },
+                {
+                    "args": "is_realinterval s",
+                    "id": "28",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "is_realinterval s ⊢ is_realinterval s"
+                },
+                {
+                    "args": "",
+                    "id": "29",
+                    "prevs": [
+                        "27",
+                        "28"
+                    ],
+                    "rule": "equal_elim",
+                    "th": "is_realinterval s ⊢ ∀p. ∀q. ∀r. p ∈ s ⟶ q ∈ s ⟶ p ≤ r ⟶ r ≤ q ⟶ r ∈ s"
+                },
+                {
+                    "args": "(x::real)",
+                    "id": "30",
+                    "prevs": [
+                        "29"
+                    ],
+                    "rule": "forall_elim",
+                    "th": "is_realinterval s ⊢ ∀q. ∀r. x ∈ s ⟶ q ∈ s ⟶ x ≤ r ⟶ r ≤ q ⟶ r ∈ s"
+                },
+                {
+                    "args": "(y::real)",
+                    "id": "31",
+                    "prevs": [
+                        "30"
+                    ],
+                    "rule": "forall_elim",
+                    "th": "is_realinterval s ⊢ ∀r. x ∈ s ⟶ y ∈ s ⟶ x ≤ r ⟶ r ≤ y ⟶ r ∈ s"
+                },
+                {
+                    "args": "(u::real) * x + v * y",
+                    "id": "32",
+                    "prevs": [
+                        "31"
+                    ],
+                    "rule": "forall_elim",
+                    "th": "is_realinterval s ⊢ x ∈ s ⟶ y ∈ s ⟶ x ≤ u * x + v * y ⟶ u * x + v * y ≤ y ⟶ u * x + v * y ∈ s"
+                },
+                {
+                    "args": "x ∈ s",
+                    "id": "33",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "x ∈ s ⊢ x ∈ s"
+                },
+                {
+                    "args": "",
+                    "id": "34",
+                    "prevs": [
+                        "32",
+                        "33"
+                    ],
+                    "rule": "implies_elim",
+                    "th": "is_realinterval s, x ∈ s ⊢ y ∈ s ⟶ x ≤ u * x + v * y ⟶ u * x + v * y ≤ y ⟶ u * x + v * y ∈ s"
+                },
+                {
+                    "args": "y ∈ s",
+                    "id": "35",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "y ∈ s ⊢ y ∈ s"
+                },
+                {
+                    "args": "",
+                    "id": "36",
+                    "prevs": [
+                        "34",
+                        "35"
+                    ],
+                    "rule": "implies_elim",
+                    "th": "is_realinterval s, x ∈ s, y ∈ s ⊢ x ≤ u * x + v * y ⟶ u * x + v * y ≤ y ⟶ u * x + v * y ∈ s"
+                },
+                {
+                    "args": "(times::real ⇒ real ⇒ real)",
+                    "id": "37",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ (times::real ⇒ real ⇒ real) = times"
+                },
+                {
+                    "args": "(u::real) + v = 1",
+                    "id": "38",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "(u::real) + v = 1 ⊢ (u::real) + v = 1"
+                },
+                {
+                    "args": "(u::real) = 1 - v",
+                    "id": "39",
+                    "prevs": [
+                        "38"
+                    ],
+                    "rule": "real_linarith",
+                    "th": "(u::real) + v = 1 ⊢ (u::real) = 1 - v"
+                },
+                {
+                    "args": "",
+                    "id": "40",
+                    "prevs": [
+                        "37",
+                        "39"
+                    ],
+                    "rule": "combination",
+                    "th": "(u::real) + v = 1 ⊢ times (u::real) = times (1 - v)"
+                },
+                {
+                    "args": "(x::real)",
+                    "id": "41",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ (x::real) = x"
+                },
+                {
+                    "args": "",
+                    "id": "42",
+                    "prevs": [
+                        "40",
+                        "41"
+                    ],
+                    "rule": "combination",
+                    "th": "(u::real) + v = 1 ⊢ (u::real) * x = (1 - v) * x"
+                },
+                {
+                    "args": "",
+                    "id": "43",
+                    "prevs": [
+                        "8",
+                        "42"
+                    ],
+                    "rule": "combination",
+                    "th": "(u::real) + v = 1 ⊢ plus ((u::real) * x) = plus ((1 - v) * x)"
+                },
+                {
+                    "args": "(v::real) * y",
+                    "id": "44",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ (v::real) * y = v * y"
+                },
+                {
+                    "args": "",
+                    "id": "45",
+                    "prevs": [
+                        "43",
+                        "44"
+                    ],
+                    "rule": "combination",
+                    "th": "(u::real) + v = 1 ⊢ (u::real) * x + v * y = (1 - v) * x + v * y"
+                },
+                {
+                    "args": "real_poly_neg2, {x: (1::real), y: (v::real)}",
+                    "id": "46",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ (1::real) - v = 1 + -1 * v"
+                },
+                {
+                    "args": "",
+                    "id": "47",
+                    "prevs": [
+                        "37",
+                        "46"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ times ((1::real) - v) = times (1 + -1 * v)"
+                },
+                {
+                    "args": "",
+                    "id": "48",
+                    "prevs": [
+                        "47",
+                        "41"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ ((1::real) - v) * x = (1 + -1 * v) * x"
+                },
+                {
+                    "args": "",
+                    "id": "49",
+                    "prevs": [
+                        "8",
+                        "48"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ plus (((1::real) - v) * x) = plus ((1 + -1 * v) * x)"
+                },
+                {
+                    "args": "",
+                    "id": "50",
+                    "prevs": [
+                        "49",
+                        "44"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ ((1::real) - v) * x + v * y = (1 + -1 * v) * x + v * y"
+                },
+                {
+                    "args": "plus (1::real)",
+                    "id": "51",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ plus (1::real) = plus 1"
+                },
+                {
+                    "args": "real_mult_comm, {x: -(1::real), y: (v::real)}",
+                    "id": "52",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ -(1::real) * v = v * -1"
+                },
+                {
+                    "args": "",
+                    "id": "53",
+                    "prevs": [
+                        "51",
+                        "52"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ (1::real) + -1 * v = 1 + v * -1"
+                },
+                {
+                    "args": "",
+                    "id": "54",
+                    "prevs": [
+                        "37",
+                        "53"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ times ((1::real) + -1 * v) = times (1 + v * -1)"
+                },
+                {
+                    "args": "",
+                    "id": "55",
+                    "prevs": [
+                        "54",
+                        "41"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ ((1::real) + -1 * v) * x = (1 + v * -1) * x"
+                },
+                {
+                    "args": "real_add_rdistrib, {x: (1::real), y: (v::real) * -1, z: (x::real)}",
+                    "id": "56",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ ((1::real) + v * -1) * x = 1 * x + v * -1 * x"
+                },
+                {
+                    "args": "real_mult_comm, {x: (1::real), y: (x::real)}",
+                    "id": "57",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ (1::real) * x = x * 1"
+                },
+                {
+                    "args": "",
+                    "id": "58",
+                    "prevs": [
+                        "8",
+                        "57"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ plus ((1::real) * x) = plus (x * 1)"
+                },
+                {
+                    "args": "real_mult_assoc, {x: (v::real), y: -(1::real), z: (x::real)}",
+                    "id": "59",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ (v::real) * (-1 * x) = v * -1 * x"
+                },
+                {
+                    "args": "",
+                    "id": "60",
+                    "prevs": [
+                        "59"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ (v::real) * -1 * x = v * (-1 * x)"
+                },
+                {
+                    "args": "real_mult_comm, {x: -(1::real), y: (x::real)}",
+                    "id": "61",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ -(1::real) * x = x * -1"
+                },
+                {
+                    "args": "",
+                    "id": "62",
+                    "prevs": [
+                        "18",
+                        "61"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ (v::real) * (-1 * x) = v * (x * -1)"
+                },
+                {
+                    "args": "",
+                    "id": "63",
+                    "prevs": [
+                        "60",
+                        "62"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ (v::real) * -1 * x = v * (x * -1)"
+                },
+                {
+                    "args": "real_mult_assoc, {x: (v::real), y: (x::real), z: -(1::real)}",
+                    "id": "64",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ (v::real) * (x * -1) = v * x * -1"
+                },
+                {
+                    "args": "",
+                    "id": "65",
+                    "prevs": [
+                        "63",
+                        "64"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ (v::real) * -1 * x = v * x * -1"
+                },
+                {
+                    "args": "",
+                    "id": "66",
+                    "prevs": [
+                        "58",
+                        "65"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ (1::real) * x + v * -1 * x = x * 1 + v * x * -1"
+                },
+                {
+                    "args": "",
+                    "id": "67",
+                    "prevs": [
+                        "56",
+                        "66"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ ((1::real) + v * -1) * x = x * 1 + v * x * -1"
+                },
+                {
+                    "args": "",
+                    "id": "68",
+                    "prevs": [
+                        "55",
+                        "67"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ ((1::real) + -1 * v) * x = x * 1 + v * x * -1"
+                },
+                {
+                    "args": "",
+                    "id": "69",
+                    "prevs": [
+                        "8",
+                        "68"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ plus (((1::real) + -1 * v) * x) = plus (x * 1 + v * x * -1)"
+                },
+                {
+                    "args": "",
+                    "id": "70",
+                    "prevs": [
+                        "69",
+                        "44"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ ((1::real) + -1 * v) * x + v * y = x * 1 + v * x * -1 + v * y"
+                },
+                {
+                    "args": "real_add_assoc, {x: (x::real) * 1, y: (v::real) * x * -1, z: (v::real) * y}",
+                    "id": "71",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ (x::real) * 1 + (v * x * -1 + v * y) = x * 1 + v * x * -1 + v * y"
+                },
+                {
+                    "args": "",
+                    "id": "72",
+                    "prevs": [
+                        "71"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ (x::real) * 1 + v * x * -1 + v * y = x * 1 + (v * x * -1 + v * y)"
+                },
+                {
+                    "args": "plus ((x::real) * 1)",
+                    "id": "73",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ plus ((x::real) * 1) = plus (x * 1)"
+                },
+                {
+                    "args": "real_add_comm, {x: (v::real) * x * -1, y: (v::real) * y}",
+                    "id": "74",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ (v::real) * x * -1 + v * y = v * y + v * x * -1"
+                },
+                {
+                    "args": "",
+                    "id": "75",
+                    "prevs": [
+                        "73",
+                        "74"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ (x::real) * 1 + (v * x * -1 + v * y) = x * 1 + (v * y + v * x * -1)"
+                },
+                {
+                    "args": "",
+                    "id": "76",
+                    "prevs": [
+                        "72",
+                        "75"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ (x::real) * 1 + v * x * -1 + v * y = x * 1 + (v * y + v * x * -1)"
+                },
+                {
+                    "args": "real_add_assoc, {x: (x::real) * 1, y: (v::real) * y, z: (v::real) * x * -1}",
+                    "id": "77",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ (x::real) * 1 + (v * y + v * x * -1) = x * 1 + v * y + v * x * -1"
+                },
+                {
+                    "args": "",
+                    "id": "78",
+                    "prevs": [
+                        "76",
+                        "77"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ (x::real) * 1 + v * x * -1 + v * y = x * 1 + v * y + v * x * -1"
+                },
+                {
+                    "args": "real_add_comm, {x: (x::real) * 1, y: (v::real) * y}",
+                    "id": "79",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ (x::real) * 1 + v * y = v * y + x * 1"
+                },
+                {
+                    "args": "",
+                    "id": "80",
+                    "prevs": [
+                        "8",
+                        "79"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ plus ((x::real) * 1 + v * y) = plus (v * y + x * 1)"
+                },
+                {
+                    "args": "(v::real) * x * -1",
+                    "id": "81",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ (v::real) * x * -1 = v * x * -1"
+                },
+                {
+                    "args": "",
+                    "id": "82",
+                    "prevs": [
+                        "80",
+                        "81"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ (x::real) * 1 + v * y + v * x * -1 = v * y + x * 1 + v * x * -1"
+                },
+                {
+                    "args": "",
+                    "id": "83",
+                    "prevs": [
+                        "78",
+                        "82"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ (x::real) * 1 + v * x * -1 + v * y = v * y + x * 1 + v * x * -1"
+                },
+                {
+                    "args": "",
+                    "id": "84",
+                    "prevs": [
+                        "70",
+                        "83"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ ((1::real) + -1 * v) * x + v * y = v * y + x * 1 + v * x * -1"
+                },
+                {
+                    "args": "",
+                    "id": "85",
+                    "prevs": [
+                        "50",
+                        "84"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ ((1::real) - v) * x + v * y = v * y + x * 1 + v * x * -1"
+                },
+                {
+                    "args": "(v::real) * y + x * 1 + v * x * -1 = x + v * y + v * x * -1",
+                    "id": "86",
+                    "prevs": [],
+                    "rule": "real_linarith",
+                    "th": "⊢ (v::real) * y + x * 1 + v * x * -1 = x + v * y + v * x * -1"
+                },
+                {
+                    "args": "",
+                    "id": "87",
+                    "prevs": [
+                        "85",
+                        "86"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ ((1::real) - v) * x + v * y = x + v * y + v * x * -1"
+                },
+                {
+                    "args": "plus (x::real)",
+                    "id": "88",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ plus (x::real) = plus x"
+                },
+                {
+                    "args": "real_poly_neg2, {x: (y::real), y: (x::real)}",
+                    "id": "89",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ (y::real) - x = y + -1 * x"
+                },
+                {
+                    "args": "",
+                    "id": "90",
+                    "prevs": [
+                        "18",
+                        "89"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ (v::real) * (y - x) = v * (y + -1 * x)"
+                },
+                {
+                    "args": "",
+                    "id": "91",
+                    "prevs": [
+                        "88",
+                        "90"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ (x::real) + v * (y - x) = x + v * (y + -1 * x)"
+                },
+                {
+                    "args": "plus (y::real)",
+                    "id": "92",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ plus (y::real) = plus y"
+                },
+                {
+                    "args": "",
+                    "id": "93",
+                    "prevs": [
+                        "92",
+                        "61"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ (y::real) + -1 * x = y + x * -1"
+                },
+                {
+                    "args": "",
+                    "id": "94",
+                    "prevs": [
+                        "18",
+                        "93"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ (v::real) * (y + -1 * x) = v * (y + x * -1)"
+                },
+                {
+                    "args": "real_add_ldistrib, {x: (v::real), y: (y::real), z: (x::real) * -1}",
+                    "id": "95",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ (v::real) * (y + x * -1) = v * y + v * (x * -1)"
+                },
+                {
+                    "args": "plus ((v::real) * y)",
+                    "id": "96",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ plus ((v::real) * y) = plus (v * y)"
+                },
+                {
+                    "args": "",
+                    "id": "97",
+                    "prevs": [
+                        "96",
+                        "64"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ (v::real) * y + v * (x * -1) = v * y + v * x * -1"
+                },
+                {
+                    "args": "",
+                    "id": "98",
+                    "prevs": [
+                        "95",
+                        "97"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ (v::real) * (y + x * -1) = v * y + v * x * -1"
+                },
+                {
+                    "args": "",
+                    "id": "99",
+                    "prevs": [
+                        "94",
+                        "98"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ (v::real) * (y + -1 * x) = v * y + v * x * -1"
+                },
+                {
+                    "args": "",
+                    "id": "100",
+                    "prevs": [
+                        "88",
+                        "99"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ (x::real) + v * (y + -1 * x) = x + (v * y + v * x * -1)"
+                },
+                {
+                    "args": "real_add_assoc, {x: (x::real), y: (v::real) * y, z: (v::real) * x * -1}",
+                    "id": "101",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ (x::real) + (v * y + v * x * -1) = x + v * y + v * x * -1"
+                },
+                {
+                    "args": "",
+                    "id": "102",
+                    "prevs": [
+                        "100",
+                        "101"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ (x::real) + v * (y + -1 * x) = x + v * y + v * x * -1"
+                },
+                {
+                    "args": "",
+                    "id": "103",
+                    "prevs": [
+                        "91",
+                        "102"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ (x::real) + v * (y - x) = x + v * y + v * x * -1"
+                },
+                {
+                    "args": "",
+                    "id": "104",
+                    "prevs": [
+                        "103"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ (x::real) + v * y + v * x * -1 = x + v * (y - x)"
+                },
+                {
+                    "args": "",
+                    "id": "105",
+                    "prevs": [
+                        "87",
+                        "104"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ ((1::real) - v) * x + v * y = x + v * (y - x)"
+                },
+                {
+                    "args": "",
+                    "id": "106",
+                    "prevs": [
+                        "45",
+                        "105"
+                    ],
+                    "rule": "transitive",
+                    "th": "(u::real) + v = 1 ⊢ (u::real) * x + v * y = x + v * (y - x)"
+                },
+                {
+                    "args": "(0::real) ≤ v",
+                    "id": "107",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "(0::real) ≤ v ⊢ (0::real) ≤ v"
+                },
+                {
+                    "args": "(0::real) ≤ u",
+                    "id": "108",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "(0::real) ≤ u ⊢ (0::real) ≤ u"
+                },
+                {
+                    "args": "(v::real) = 1 - u",
+                    "id": "109",
+                    "prevs": [
+                        "38"
+                    ],
+                    "rule": "real_linarith",
+                    "th": "(u::real) + v = 1 ⊢ (v::real) = 1 - u"
+                },
+                {
+                    "args": "(x::real) ≤ y",
+                    "id": "110",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "(x::real) ≤ y ⊢ (x::real) ≤ y"
+                },
+                {
+                    "args": "(0::real) ≤ y - x",
+                    "id": "111",
+                    "prevs": [
+                        "108",
+                        "107",
+                        "38",
+                        "108",
+                        "107",
+                        "38",
+                        "109",
+                        "39",
+                        "110"
+                    ],
+                    "rule": "real_linarith",
+                    "th": "(0::real) ≤ u, (0::real) ≤ v, (u::real) + v = 1, (x::real) ≤ y ⊢ (0::real) ≤ y - x"
+                },
+                {
+                    "args": "real_le_mul, {x: (v::real), y: (y::real) - x}",
+                    "id": "112",
+                    "prevs": [
+                        "107",
+                        "111"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "(0::real) ≤ v, (0::real) ≤ u, (u::real) + v = 1, (x::real) ≤ y ⊢ (0::real) ≤ v * (y - x)"
+                },
+                {
+                    "args": "(x::real) ≤ u * x + v * y",
+                    "id": "113",
+                    "prevs": [
+                        "106",
+                        "112"
+                    ],
+                    "rule": "real_linarith",
+                    "th": "(u::real) + v = 1, (0::real) ≤ v, (0::real) ≤ u, (x::real) ≤ y ⊢ (x::real) ≤ u * x + v * y"
+                },
+                {
+                    "args": "",
+                    "id": "114",
+                    "prevs": [
+                        "36",
+                        "113"
+                    ],
+                    "rule": "implies_elim",
+                    "th": "is_realinterval s, x ∈ s, y ∈ s, (u::real) + v = 1, (0::real) ≤ v, (0::real) ≤ u, (x::real) ≤ y ⊢ u * x + v * y ≤ y ⟶ u * x + v * y ∈ s"
+                },
+                {
+                    "args": "plus ((u::real) * x)",
+                    "id": "115",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ plus ((u::real) * x) = plus (u * x)"
+                },
+                {
+                    "args": "",
+                    "id": "116",
+                    "prevs": [
+                        "37",
+                        "109"
+                    ],
+                    "rule": "combination",
+                    "th": "(u::real) + v = 1 ⊢ times (v::real) = times (1 - u)"
+                },
+                {
+                    "args": "(y::real)",
+                    "id": "117",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ (y::real) = y"
+                },
+                {
+                    "args": "",
+                    "id": "118",
+                    "prevs": [
+                        "116",
+                        "117"
+                    ],
+                    "rule": "combination",
+                    "th": "(u::real) + v = 1 ⊢ (v::real) * y = (1 - u) * y"
+                },
+                {
+                    "args": "",
+                    "id": "119",
+                    "prevs": [
+                        "115",
+                        "118"
+                    ],
+                    "rule": "combination",
+                    "th": "(u::real) + v = 1 ⊢ (u::real) * x + v * y = u * x + (1 - u) * y"
+                },
+                {
+                    "args": "real_poly_neg2, {x: (1::real), y: (u::real)}",
+                    "id": "120",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ (1::real) - u = 1 + -1 * u"
+                },
+                {
+                    "args": "",
+                    "id": "121",
+                    "prevs": [
+                        "37",
+                        "120"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ times ((1::real) - u) = times (1 + -1 * u)"
+                },
+                {
+                    "args": "",
+                    "id": "122",
+                    "prevs": [
+                        "121",
+                        "117"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ ((1::real) - u) * y = (1 + -1 * u) * y"
+                },
+                {
+                    "args": "",
+                    "id": "123",
+                    "prevs": [
+                        "115",
+                        "122"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ (u::real) * x + (1 - u) * y = u * x + (1 + -1 * u) * y"
+                },
+                {
+                    "args": "real_mult_comm, {x: -(1::real), y: (u::real)}",
+                    "id": "124",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ -(1::real) * u = u * -1"
+                },
+                {
+                    "args": "",
+                    "id": "125",
+                    "prevs": [
+                        "51",
+                        "124"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ (1::real) + -1 * u = 1 + u * -1"
+                },
+                {
+                    "args": "",
+                    "id": "126",
+                    "prevs": [
+                        "37",
+                        "125"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ times ((1::real) + -1 * u) = times (1 + u * -1)"
+                },
+                {
+                    "args": "",
+                    "id": "127",
+                    "prevs": [
+                        "126",
+                        "117"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ ((1::real) + -1 * u) * y = (1 + u * -1) * y"
+                },
+                {
+                    "args": "real_add_rdistrib, {x: (1::real), y: (u::real) * -1, z: (y::real)}",
+                    "id": "128",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ ((1::real) + u * -1) * y = 1 * y + u * -1 * y"
+                },
+                {
+                    "args": "real_mult_comm, {x: (1::real), y: (y::real)}",
+                    "id": "129",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ (1::real) * y = y * 1"
+                },
+                {
+                    "args": "",
+                    "id": "130",
+                    "prevs": [
+                        "8",
+                        "129"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ plus ((1::real) * y) = plus (y * 1)"
+                },
+                {
+                    "args": "real_mult_assoc, {x: (u::real), y: -(1::real), z: (y::real)}",
+                    "id": "131",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ (u::real) * (-1 * y) = u * -1 * y"
+                },
+                {
+                    "args": "",
+                    "id": "132",
+                    "prevs": [
+                        "131"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ (u::real) * -1 * y = u * (-1 * y)"
+                },
+                {
+                    "args": "real_mult_comm, {x: -(1::real), y: (y::real)}",
+                    "id": "133",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ -(1::real) * y = y * -1"
+                },
+                {
+                    "args": "",
+                    "id": "134",
+                    "prevs": [
+                        "9",
+                        "133"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ (u::real) * (-1 * y) = u * (y * -1)"
+                },
+                {
+                    "args": "",
+                    "id": "135",
+                    "prevs": [
+                        "132",
+                        "134"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ (u::real) * -1 * y = u * (y * -1)"
+                },
+                {
+                    "args": "real_mult_assoc, {x: (u::real), y: (y::real), z: -(1::real)}",
+                    "id": "136",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ (u::real) * (y * -1) = u * y * -1"
+                },
+                {
+                    "args": "",
+                    "id": "137",
+                    "prevs": [
+                        "135",
+                        "136"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ (u::real) * -1 * y = u * y * -1"
+                },
+                {
+                    "args": "",
+                    "id": "138",
+                    "prevs": [
+                        "130",
+                        "137"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ (1::real) * y + u * -1 * y = y * 1 + u * y * -1"
+                },
+                {
+                    "args": "",
+                    "id": "139",
+                    "prevs": [
+                        "128",
+                        "138"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ ((1::real) + u * -1) * y = y * 1 + u * y * -1"
+                },
+                {
+                    "args": "",
+                    "id": "140",
+                    "prevs": [
+                        "127",
+                        "139"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ ((1::real) + -1 * u) * y = y * 1 + u * y * -1"
+                },
+                {
+                    "args": "",
+                    "id": "141",
+                    "prevs": [
+                        "115",
+                        "140"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ (u::real) * x + (1 + -1 * u) * y = u * x + (y * 1 + u * y * -1)"
+                },
+                {
+                    "args": "real_add_assoc, {x: (u::real) * x, y: (y::real) * 1, z: (u::real) * y * -1}",
+                    "id": "142",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ (u::real) * x + (y * 1 + u * y * -1) = u * x + y * 1 + u * y * -1"
+                },
+                {
+                    "args": "",
+                    "id": "143",
+                    "prevs": [
+                        "141",
+                        "142"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ (u::real) * x + (1 + -1 * u) * y = u * x + y * 1 + u * y * -1"
+                },
+                {
+                    "args": "",
+                    "id": "144",
+                    "prevs": [
+                        "123",
+                        "143"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ (u::real) * x + (1 - u) * y = u * x + y * 1 + u * y * -1"
+                },
+                {
+                    "args": "(u::real) * x + y * 1 + u * y * -1 = y + u * y * -1 + u * x * -1 * -1",
+                    "id": "145",
+                    "prevs": [],
+                    "rule": "real_linarith",
+                    "th": "⊢ (u::real) * x + y * 1 + u * y * -1 = y + u * y * -1 + u * x * -1 * -1"
+                },
+                {
+                    "args": "",
+                    "id": "146",
+                    "prevs": [
+                        "144",
+                        "145"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ (u::real) * x + (1 - u) * y = y + u * y * -1 + u * x * -1 * -1"
+                },
+                {
+                    "args": "real_poly_neg2, {x: (y::real), y: (u::real) * (y - x)}",
+                    "id": "147",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ (y::real) - u * (y - x) = y + -1 * (u * (y - x))"
+                },
+                {
+                    "args": "times (-(1::real))",
+                    "id": "148",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ times (-(1::real)) = times (-1)"
+                },
+                {
+                    "args": "",
+                    "id": "149",
+                    "prevs": [
+                        "9",
+                        "89"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ (u::real) * (y - x) = u * (y + -1 * x)"
+                },
+                {
+                    "args": "",
+                    "id": "150",
+                    "prevs": [
+                        "148",
+                        "149"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ -(1::real) * (u * (y - x)) = -1 * (u * (y + -1 * x))"
+                },
+                {
+                    "args": "",
+                    "id": "151",
+                    "prevs": [
+                        "92",
+                        "150"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ (y::real) + -1 * (u * (y - x)) = y + -1 * (u * (y + -1 * x))"
+                },
+                {
+                    "args": "",
+                    "id": "152",
+                    "prevs": [
+                        "147",
+                        "151"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ (y::real) - u * (y - x) = y + -1 * (u * (y + -1 * x))"
+                },
+                {
+                    "args": "",
+                    "id": "153",
+                    "prevs": [
+                        "9",
+                        "93"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ (u::real) * (y + -1 * x) = u * (y + x * -1)"
+                },
+                {
+                    "args": "real_add_ldistrib, {x: (u::real), y: (y::real), z: (x::real) * -1}",
+                    "id": "154",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ (u::real) * (y + x * -1) = u * y + u * (x * -1)"
+                },
+                {
+                    "args": "plus ((u::real) * y)",
+                    "id": "155",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ plus ((u::real) * y) = plus (u * y)"
+                },
+                {
+                    "args": "real_mult_assoc, {x: (u::real), y: (x::real), z: -(1::real)}",
+                    "id": "156",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ (u::real) * (x * -1) = u * x * -1"
+                },
+                {
+                    "args": "",
+                    "id": "157",
+                    "prevs": [
+                        "155",
+                        "156"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ (u::real) * y + u * (x * -1) = u * y + u * x * -1"
+                },
+                {
+                    "args": "",
+                    "id": "158",
+                    "prevs": [
+                        "154",
+                        "157"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ (u::real) * (y + x * -1) = u * y + u * x * -1"
+                },
+                {
+                    "args": "",
+                    "id": "159",
+                    "prevs": [
+                        "153",
+                        "158"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ (u::real) * (y + -1 * x) = u * y + u * x * -1"
+                },
+                {
+                    "args": "",
+                    "id": "160",
+                    "prevs": [
+                        "148",
+                        "159"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ -(1::real) * (u * (y + -1 * x)) = -1 * (u * y + u * x * -1)"
+                },
+                {
+                    "args": "real_add_ldistrib, {x: -(1::real), y: (u::real) * y, z: (u::real) * x * -1}",
+                    "id": "161",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ -(1::real) * (u * y + u * x * -1) = -1 * (u * y) + -1 * (u * x * -1)"
+                },
+                {
+                    "args": "real_mult_assoc, {x: -(1::real), y: (u::real), z: (y::real)}",
+                    "id": "162",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ -(1::real) * (u * y) = -1 * u * y"
+                },
+                {
+                    "args": "",
+                    "id": "163",
+                    "prevs": [
+                        "37",
+                        "124"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ times (-(1::real) * u) = times (u * -1)"
+                },
+                {
+                    "args": "",
+                    "id": "164",
+                    "prevs": [
+                        "163",
+                        "117"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ -(1::real) * u * y = u * -1 * y"
+                },
+                {
+                    "args": "",
+                    "id": "165",
+                    "prevs": [
+                        "162",
+                        "164"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ -(1::real) * (u * y) = u * -1 * y"
+                },
+                {
+                    "args": "",
+                    "id": "166",
+                    "prevs": [
+                        "165",
+                        "137"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ -(1::real) * (u * y) = u * y * -1"
+                },
+                {
+                    "args": "",
+                    "id": "167",
+                    "prevs": [
+                        "8",
+                        "166"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ plus (-(1::real) * (u * y)) = plus (u * y * -1)"
+                },
+                {
+                    "args": "real_mult_assoc, {x: -(1::real), y: (u::real) * x, z: -(1::real)}",
+                    "id": "168",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ -(1::real) * (u * x * -1) = -1 * (u * x) * -1"
+                },
+                {
+                    "args": "real_mult_assoc, {x: -(1::real), y: (u::real), z: (x::real)}",
+                    "id": "169",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ -(1::real) * (u * x) = -1 * u * x"
+                },
+                {
+                    "args": "",
+                    "id": "170",
+                    "prevs": [
+                        "163",
+                        "41"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ -(1::real) * u * x = u * -1 * x"
+                },
+                {
+                    "args": "",
+                    "id": "171",
+                    "prevs": [
+                        "169",
+                        "170"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ -(1::real) * (u * x) = u * -1 * x"
+                },
+                {
+                    "args": "real_mult_assoc, {x: (u::real), y: -(1::real), z: (x::real)}",
+                    "id": "172",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ (u::real) * (-1 * x) = u * -1 * x"
+                },
+                {
+                    "args": "",
+                    "id": "173",
+                    "prevs": [
+                        "172"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ (u::real) * -1 * x = u * (-1 * x)"
+                },
+                {
+                    "args": "",
+                    "id": "174",
+                    "prevs": [
+                        "9",
+                        "61"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ (u::real) * (-1 * x) = u * (x * -1)"
+                },
+                {
+                    "args": "",
+                    "id": "175",
+                    "prevs": [
+                        "173",
+                        "174"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ (u::real) * -1 * x = u * (x * -1)"
+                },
+                {
+                    "args": "",
+                    "id": "176",
+                    "prevs": [
+                        "175",
+                        "156"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ (u::real) * -1 * x = u * x * -1"
+                },
+                {
+                    "args": "",
+                    "id": "177",
+                    "prevs": [
+                        "171",
+                        "176"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ -(1::real) * (u * x) = u * x * -1"
+                },
+                {
+                    "args": "",
+                    "id": "178",
+                    "prevs": [
+                        "37",
+                        "177"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ times (-(1::real) * (u * x)) = times (u * x * -1)"
+                },
+                {
+                    "args": "-(1::real)",
+                    "id": "179",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ -(1::real) = -1"
+                },
+                {
+                    "args": "",
+                    "id": "180",
+                    "prevs": [
+                        "178",
+                        "179"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ -(1::real) * (u * x) * -1 = u * x * -1 * -1"
+                },
+                {
+                    "args": "",
+                    "id": "181",
+                    "prevs": [
+                        "168",
+                        "180"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ -(1::real) * (u * x * -1) = u * x * -1 * -1"
+                },
+                {
+                    "args": "",
+                    "id": "182",
+                    "prevs": [
+                        "167",
+                        "181"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ -(1::real) * (u * y) + -1 * (u * x * -1) = u * y * -1 + u * x * -1 * -1"
+                },
+                {
+                    "args": "",
+                    "id": "183",
+                    "prevs": [
+                        "161",
+                        "182"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ -(1::real) * (u * y + u * x * -1) = u * y * -1 + u * x * -1 * -1"
+                },
+                {
+                    "args": "",
+                    "id": "184",
+                    "prevs": [
+                        "160",
+                        "183"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ -(1::real) * (u * (y + -1 * x)) = u * y * -1 + u * x * -1 * -1"
+                },
+                {
+                    "args": "",
+                    "id": "185",
+                    "prevs": [
+                        "92",
+                        "184"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ (y::real) + -1 * (u * (y + -1 * x)) = y + (u * y * -1 + u * x * -1 * -1)"
+                },
+                {
+                    "args": "real_add_assoc, {x: (y::real), y: (u::real) * y * -1, z: (u::real) * x * -1 * -1}",
+                    "id": "186",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ (y::real) + (u * y * -1 + u * x * -1 * -1) = y + u * y * -1 + u * x * -1 * -1"
+                },
+                {
+                    "args": "",
+                    "id": "187",
+                    "prevs": [
+                        "185",
+                        "186"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ (y::real) + -1 * (u * (y + -1 * x)) = y + u * y * -1 + u * x * -1 * -1"
+                },
+                {
+                    "args": "",
+                    "id": "188",
+                    "prevs": [
+                        "152",
+                        "187"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ (y::real) - u * (y - x) = y + u * y * -1 + u * x * -1 * -1"
+                },
+                {
+                    "args": "",
+                    "id": "189",
+                    "prevs": [
+                        "188"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ (y::real) + u * y * -1 + u * x * -1 * -1 = y - u * (y - x)"
+                },
+                {
+                    "args": "",
+                    "id": "190",
+                    "prevs": [
+                        "146",
+                        "189"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ (u::real) * x + (1 - u) * y = y - u * (y - x)"
+                },
+                {
+                    "args": "",
+                    "id": "191",
+                    "prevs": [
+                        "119",
+                        "190"
+                    ],
+                    "rule": "transitive",
+                    "th": "(u::real) + v = 1 ⊢ (u::real) * x + v * y = y - u * (y - x)"
+                },
+                {
+                    "args": "real_le_mul, {x: (u::real), y: (y::real) - x}",
+                    "id": "192",
+                    "prevs": [
+                        "108",
+                        "111"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "(0::real) ≤ u, (0::real) ≤ v, (u::real) + v = 1, (x::real) ≤ y ⊢ (0::real) ≤ u * (y - x)"
+                },
+                {
+                    "args": "(u::real) * x + v * y ≤ y",
+                    "id": "193",
+                    "prevs": [
+                        "191",
+                        "192"
+                    ],
+                    "rule": "real_linarith",
+                    "th": "(u::real) + v = 1, (0::real) ≤ u, (0::real) ≤ v, (x::real) ≤ y ⊢ (u::real) * x + v * y ≤ y"
+                },
+                {
+                    "args": "",
+                    "id": "194",
+                    "prevs": [
+                        "114",
+                        "193"
+                    ],
+                    "rule": "implies_elim",
+                    "th": "is_realinterval s, x ∈ s, y ∈ s, (u::real) + v = 1, (0::real) ≤ v, (0::real) ≤ u, (x::real) ≤ y ⊢ u * x + v * y ∈ s"
+                },
+                {
+                    "args": "(x::real) ≤ y",
+                    "id": "195",
+                    "prevs": [
+                        "194"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "is_realinterval s, x ∈ s, y ∈ s, (u::real) + v = 1, (0::real) ≤ v, (0::real) ≤ u ⊢ x ≤ y ⟶ u * x + v * y ∈ s"
+                },
+                {
+                    "args": "(y::real)",
+                    "id": "196",
+                    "prevs": [
+                        "29"
+                    ],
+                    "rule": "forall_elim",
+                    "th": "is_realinterval s ⊢ ∀q. ∀r. y ∈ s ⟶ q ∈ s ⟶ y ≤ r ⟶ r ≤ q ⟶ r ∈ s"
+                },
+                {
+                    "args": "(x::real)",
+                    "id": "197",
+                    "prevs": [
+                        "196"
+                    ],
+                    "rule": "forall_elim",
+                    "th": "is_realinterval s ⊢ ∀r. y ∈ s ⟶ x ∈ s ⟶ y ≤ r ⟶ r ≤ x ⟶ r ∈ s"
+                },
+                {
+                    "args": "(u::real) * x + v * y",
+                    "id": "198",
+                    "prevs": [
+                        "197"
+                    ],
+                    "rule": "forall_elim",
+                    "th": "is_realinterval s ⊢ y ∈ s ⟶ x ∈ s ⟶ y ≤ u * x + v * y ⟶ u * x + v * y ≤ x ⟶ u * x + v * y ∈ s"
+                },
+                {
+                    "args": "",
+                    "id": "199",
+                    "prevs": [
+                        "198",
+                        "35"
+                    ],
+                    "rule": "implies_elim",
+                    "th": "is_realinterval s, y ∈ s ⊢ x ∈ s ⟶ y ≤ u * x + v * y ⟶ u * x + v * y ≤ x ⟶ u * x + v * y ∈ s"
+                },
+                {
+                    "args": "",
+                    "id": "200",
+                    "prevs": [
+                        "199",
+                        "33"
+                    ],
+                    "rule": "implies_elim",
+                    "th": "is_realinterval s, y ∈ s, x ∈ s ⊢ y ≤ u * x + v * y ⟶ u * x + v * y ≤ x ⟶ u * x + v * y ∈ s"
+                },
+                {
+                    "args": "(u::real) * x + y * 1 + u * y * -1 = y + u * x + u * y * -1",
+                    "id": "201",
+                    "prevs": [],
+                    "rule": "real_linarith",
+                    "th": "⊢ (u::real) * x + y * 1 + u * y * -1 = y + u * x + u * y * -1"
+                },
+                {
+                    "args": "",
+                    "id": "202",
+                    "prevs": [
+                        "144",
+                        "201"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ (u::real) * x + (1 - u) * y = y + u * x + u * y * -1"
+                },
+                {
+                    "args": "real_poly_neg2, {x: (x::real), y: (y::real)}",
+                    "id": "203",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ (x::real) - y = x + -1 * y"
+                },
+                {
+                    "args": "",
+                    "id": "204",
+                    "prevs": [
+                        "9",
+                        "203"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ (u::real) * (x - y) = u * (x + -1 * y)"
+                },
+                {
+                    "args": "",
+                    "id": "205",
+                    "prevs": [
+                        "92",
+                        "204"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ (y::real) + u * (x - y) = y + u * (x + -1 * y)"
+                },
+                {
+                    "args": "",
+                    "id": "206",
+                    "prevs": [
+                        "88",
+                        "133"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ (x::real) + -1 * y = x + y * -1"
+                },
+                {
+                    "args": "",
+                    "id": "207",
+                    "prevs": [
+                        "9",
+                        "206"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ (u::real) * (x + -1 * y) = u * (x + y * -1)"
+                },
+                {
+                    "args": "real_add_ldistrib, {x: (u::real), y: (x::real), z: (y::real) * -1}",
+                    "id": "208",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ (u::real) * (x + y * -1) = u * x + u * (y * -1)"
+                },
+                {
+                    "args": "",
+                    "id": "209",
+                    "prevs": [
+                        "115",
+                        "136"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ (u::real) * x + u * (y * -1) = u * x + u * y * -1"
+                },
+                {
+                    "args": "",
+                    "id": "210",
+                    "prevs": [
+                        "208",
+                        "209"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ (u::real) * (x + y * -1) = u * x + u * y * -1"
+                },
+                {
+                    "args": "",
+                    "id": "211",
+                    "prevs": [
+                        "207",
+                        "210"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ (u::real) * (x + -1 * y) = u * x + u * y * -1"
+                },
+                {
+                    "args": "",
+                    "id": "212",
+                    "prevs": [
+                        "92",
+                        "211"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ (y::real) + u * (x + -1 * y) = y + (u * x + u * y * -1)"
+                },
+                {
+                    "args": "real_add_assoc, {x: (y::real), y: (u::real) * x, z: (u::real) * y * -1}",
+                    "id": "213",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ (y::real) + (u * x + u * y * -1) = y + u * x + u * y * -1"
+                },
+                {
+                    "args": "",
+                    "id": "214",
+                    "prevs": [
+                        "212",
+                        "213"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ (y::real) + u * (x + -1 * y) = y + u * x + u * y * -1"
+                },
+                {
+                    "args": "",
+                    "id": "215",
+                    "prevs": [
+                        "205",
+                        "214"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ (y::real) + u * (x - y) = y + u * x + u * y * -1"
+                },
+                {
+                    "args": "",
+                    "id": "216",
+                    "prevs": [
+                        "215"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ (y::real) + u * x + u * y * -1 = y + u * (x - y)"
+                },
+                {
+                    "args": "",
+                    "id": "217",
+                    "prevs": [
+                        "202",
+                        "216"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ (u::real) * x + (1 - u) * y = y + u * (x - y)"
+                },
+                {
+                    "args": "",
+                    "id": "218",
+                    "prevs": [
+                        "119",
+                        "217"
+                    ],
+                    "rule": "transitive",
+                    "th": "(u::real) + v = 1 ⊢ (u::real) * x + v * y = y + u * (x - y)"
+                },
+                {
+                    "args": "¬((x::real) ≤ y)",
+                    "id": "219",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "¬((x::real) ≤ y) ⊢ ¬((x::real) ≤ y)"
+                },
+                {
+                    "args": "(0::real) ≤ x - y",
+                    "id": "220",
+                    "prevs": [
+                        "108",
+                        "107",
+                        "38",
+                        "108",
+                        "107",
+                        "38",
+                        "109",
+                        "39",
+                        "219"
+                    ],
+                    "rule": "real_linarith",
+                    "th": "(0::real) ≤ u, (0::real) ≤ v, (u::real) + v = 1, ¬((x::real) ≤ y) ⊢ (0::real) ≤ x - y"
+                },
+                {
+                    "args": "real_le_mul, {x: (u::real), y: (x::real) - y}",
+                    "id": "221",
+                    "prevs": [
+                        "108",
+                        "220"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "(0::real) ≤ u, (0::real) ≤ v, (u::real) + v = 1, ¬((x::real) ≤ y) ⊢ (0::real) ≤ u * (x - y)"
+                },
+                {
+                    "args": "(y::real) ≤ u * x + v * y",
+                    "id": "222",
+                    "prevs": [
+                        "218",
+                        "221"
+                    ],
+                    "rule": "real_linarith",
+                    "th": "(u::real) + v = 1, (0::real) ≤ u, (0::real) ≤ v, ¬((x::real) ≤ y) ⊢ (y::real) ≤ u * x + v * y"
+                },
+                {
+                    "args": "",
+                    "id": "223",
+                    "prevs": [
+                        "200",
+                        "222"
+                    ],
+                    "rule": "implies_elim",
+                    "th": "is_realinterval s, y ∈ s, x ∈ s, (u::real) + v = 1, (0::real) ≤ u, (0::real) ≤ v, ¬((x::real) ≤ y) ⊢ u * x + v * y ≤ x ⟶ u * x + v * y ∈ s"
+                },
+                {
+                    "args": "(v::real) * y + x * 1 + v * x * -1 = x + v * x * -1 + v * y * -1 * -1",
+                    "id": "224",
+                    "prevs": [],
+                    "rule": "real_linarith",
+                    "th": "⊢ (v::real) * y + x * 1 + v * x * -1 = x + v * x * -1 + v * y * -1 * -1"
+                },
+                {
+                    "args": "",
+                    "id": "225",
+                    "prevs": [
+                        "85",
+                        "224"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ ((1::real) - v) * x + v * y = x + v * x * -1 + v * y * -1 * -1"
+                },
+                {
+                    "args": "real_poly_neg2, {x: (x::real), y: (v::real) * (x - y)}",
+                    "id": "226",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ (x::real) - v * (x - y) = x + -1 * (v * (x - y))"
+                },
+                {
+                    "args": "",
+                    "id": "227",
+                    "prevs": [
+                        "18",
+                        "203"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ (v::real) * (x - y) = v * (x + -1 * y)"
+                },
+                {
+                    "args": "",
+                    "id": "228",
+                    "prevs": [
+                        "148",
+                        "227"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ -(1::real) * (v * (x - y)) = -1 * (v * (x + -1 * y))"
+                },
+                {
+                    "args": "",
+                    "id": "229",
+                    "prevs": [
+                        "88",
+                        "228"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ (x::real) + -1 * (v * (x - y)) = x + -1 * (v * (x + -1 * y))"
+                },
+                {
+                    "args": "",
+                    "id": "230",
+                    "prevs": [
+                        "226",
+                        "229"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ (x::real) - v * (x - y) = x + -1 * (v * (x + -1 * y))"
+                },
+                {
+                    "args": "",
+                    "id": "231",
+                    "prevs": [
+                        "18",
+                        "206"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ (v::real) * (x + -1 * y) = v * (x + y * -1)"
+                },
+                {
+                    "args": "real_add_ldistrib, {x: (v::real), y: (x::real), z: (y::real) * -1}",
+                    "id": "232",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ (v::real) * (x + y * -1) = v * x + v * (y * -1)"
+                },
+                {
+                    "args": "plus ((v::real) * x)",
+                    "id": "233",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ plus ((v::real) * x) = plus (v * x)"
+                },
+                {
+                    "args": "real_mult_assoc, {x: (v::real), y: (y::real), z: -(1::real)}",
+                    "id": "234",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ (v::real) * (y * -1) = v * y * -1"
+                },
+                {
+                    "args": "",
+                    "id": "235",
+                    "prevs": [
+                        "233",
+                        "234"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ (v::real) * x + v * (y * -1) = v * x + v * y * -1"
+                },
+                {
+                    "args": "",
+                    "id": "236",
+                    "prevs": [
+                        "232",
+                        "235"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ (v::real) * (x + y * -1) = v * x + v * y * -1"
+                },
+                {
+                    "args": "",
+                    "id": "237",
+                    "prevs": [
+                        "231",
+                        "236"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ (v::real) * (x + -1 * y) = v * x + v * y * -1"
+                },
+                {
+                    "args": "",
+                    "id": "238",
+                    "prevs": [
+                        "148",
+                        "237"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ -(1::real) * (v * (x + -1 * y)) = -1 * (v * x + v * y * -1)"
+                },
+                {
+                    "args": "real_add_ldistrib, {x: -(1::real), y: (v::real) * x, z: (v::real) * y * -1}",
+                    "id": "239",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ -(1::real) * (v * x + v * y * -1) = -1 * (v * x) + -1 * (v * y * -1)"
+                },
+                {
+                    "args": "real_mult_assoc, {x: -(1::real), y: (v::real), z: (x::real)}",
+                    "id": "240",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ -(1::real) * (v * x) = -1 * v * x"
+                },
+                {
+                    "args": "",
+                    "id": "241",
+                    "prevs": [
+                        "37",
+                        "52"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ times (-(1::real) * v) = times (v * -1)"
+                },
+                {
+                    "args": "",
+                    "id": "242",
+                    "prevs": [
+                        "241",
+                        "41"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ -(1::real) * v * x = v * -1 * x"
+                },
+                {
+                    "args": "",
+                    "id": "243",
+                    "prevs": [
+                        "240",
+                        "242"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ -(1::real) * (v * x) = v * -1 * x"
+                },
+                {
+                    "args": "",
+                    "id": "244",
+                    "prevs": [
+                        "243",
+                        "65"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ -(1::real) * (v * x) = v * x * -1"
+                },
+                {
+                    "args": "",
+                    "id": "245",
+                    "prevs": [
+                        "8",
+                        "244"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ plus (-(1::real) * (v * x)) = plus (v * x * -1)"
+                },
+                {
+                    "args": "real_mult_assoc, {x: -(1::real), y: (v::real) * y, z: -(1::real)}",
+                    "id": "246",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ -(1::real) * (v * y * -1) = -1 * (v * y) * -1"
+                },
+                {
+                    "args": "real_mult_assoc, {x: -(1::real), y: (v::real), z: (y::real)}",
+                    "id": "247",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ -(1::real) * (v * y) = -1 * v * y"
+                },
+                {
+                    "args": "",
+                    "id": "248",
+                    "prevs": [
+                        "241",
+                        "117"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ -(1::real) * v * y = v * -1 * y"
+                },
+                {
+                    "args": "",
+                    "id": "249",
+                    "prevs": [
+                        "247",
+                        "248"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ -(1::real) * (v * y) = v * -1 * y"
+                },
+                {
+                    "args": "real_mult_assoc, {x: (v::real), y: -(1::real), z: (y::real)}",
+                    "id": "250",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ (v::real) * (-1 * y) = v * -1 * y"
+                },
+                {
+                    "args": "",
+                    "id": "251",
+                    "prevs": [
+                        "250"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ (v::real) * -1 * y = v * (-1 * y)"
+                },
+                {
+                    "args": "",
+                    "id": "252",
+                    "prevs": [
+                        "18",
+                        "133"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ (v::real) * (-1 * y) = v * (y * -1)"
+                },
+                {
+                    "args": "",
+                    "id": "253",
+                    "prevs": [
+                        "251",
+                        "252"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ (v::real) * -1 * y = v * (y * -1)"
+                },
+                {
+                    "args": "",
+                    "id": "254",
+                    "prevs": [
+                        "253",
+                        "234"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ (v::real) * -1 * y = v * y * -1"
+                },
+                {
+                    "args": "",
+                    "id": "255",
+                    "prevs": [
+                        "249",
+                        "254"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ -(1::real) * (v * y) = v * y * -1"
+                },
+                {
+                    "args": "",
+                    "id": "256",
+                    "prevs": [
+                        "37",
+                        "255"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ times (-(1::real) * (v * y)) = times (v * y * -1)"
+                },
+                {
+                    "args": "",
+                    "id": "257",
+                    "prevs": [
+                        "256",
+                        "179"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ -(1::real) * (v * y) * -1 = v * y * -1 * -1"
+                },
+                {
+                    "args": "",
+                    "id": "258",
+                    "prevs": [
+                        "246",
+                        "257"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ -(1::real) * (v * y * -1) = v * y * -1 * -1"
+                },
+                {
+                    "args": "",
+                    "id": "259",
+                    "prevs": [
+                        "245",
+                        "258"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ -(1::real) * (v * x) + -1 * (v * y * -1) = v * x * -1 + v * y * -1 * -1"
+                },
+                {
+                    "args": "",
+                    "id": "260",
+                    "prevs": [
+                        "239",
+                        "259"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ -(1::real) * (v * x + v * y * -1) = v * x * -1 + v * y * -1 * -1"
+                },
+                {
+                    "args": "",
+                    "id": "261",
+                    "prevs": [
+                        "238",
+                        "260"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ -(1::real) * (v * (x + -1 * y)) = v * x * -1 + v * y * -1 * -1"
+                },
+                {
+                    "args": "",
+                    "id": "262",
+                    "prevs": [
+                        "88",
+                        "261"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ (x::real) + -1 * (v * (x + -1 * y)) = x + (v * x * -1 + v * y * -1 * -1)"
+                },
+                {
+                    "args": "real_add_assoc, {x: (x::real), y: (v::real) * x * -1, z: (v::real) * y * -1 * -1}",
+                    "id": "263",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ (x::real) + (v * x * -1 + v * y * -1 * -1) = x + v * x * -1 + v * y * -1 * -1"
+                },
+                {
+                    "args": "",
+                    "id": "264",
+                    "prevs": [
+                        "262",
+                        "263"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ (x::real) + -1 * (v * (x + -1 * y)) = x + v * x * -1 + v * y * -1 * -1"
+                },
+                {
+                    "args": "",
+                    "id": "265",
+                    "prevs": [
+                        "230",
+                        "264"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ (x::real) - v * (x - y) = x + v * x * -1 + v * y * -1 * -1"
+                },
+                {
+                    "args": "",
+                    "id": "266",
+                    "prevs": [
+                        "265"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ (x::real) + v * x * -1 + v * y * -1 * -1 = x - v * (x - y)"
+                },
+                {
+                    "args": "",
+                    "id": "267",
+                    "prevs": [
+                        "225",
+                        "266"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ ((1::real) - v) * x + v * y = x - v * (x - y)"
+                },
+                {
+                    "args": "",
+                    "id": "268",
+                    "prevs": [
+                        "45",
+                        "267"
+                    ],
+                    "rule": "transitive",
+                    "th": "(u::real) + v = 1 ⊢ (u::real) * x + v * y = x - v * (x - y)"
+                },
+                {
+                    "args": "real_le_mul, {x: (v::real), y: (x::real) - y}",
+                    "id": "269",
+                    "prevs": [
+                        "107",
+                        "220"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "(0::real) ≤ v, (0::real) ≤ u, (u::real) + v = 1, ¬((x::real) ≤ y) ⊢ (0::real) ≤ v * (x - y)"
+                },
+                {
+                    "args": "(u::real) * x + v * y ≤ x",
+                    "id": "270",
+                    "prevs": [
+                        "268",
+                        "269"
+                    ],
+                    "rule": "real_linarith",
+                    "th": "(u::real) + v = 1, (0::real) ≤ v, (0::real) ≤ u, ¬((x::real) ≤ y) ⊢ (u::real) * x + v * y ≤ x"
+                },
+                {
+                    "args": "",
+                    "id": "271",
+                    "prevs": [
+                        "223",
+                        "270"
+                    ],
+                    "rule": "implies_elim",
+                    "th": "is_realinterval s, y ∈ s, x ∈ s, (u::real) + v = 1, (0::real) ≤ u, (0::real) ≤ v, ¬((x::real) ≤ y) ⊢ u * x + v * y ∈ s"
+                },
+                {
+                    "args": "¬((x::real) ≤ y)",
+                    "id": "272",
+                    "prevs": [
+                        "271"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "is_realinterval s, y ∈ s, x ∈ s, (u::real) + v = 1, (0::real) ≤ u, (0::real) ≤ v ⊢ ¬(x ≤ y) ⟶ u * x + v * y ∈ s"
+                },
+                {
+                    "args": "classical_cases",
+                    "id": "273",
+                    "prevs": [
+                        "195",
+                        "272"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "is_realinterval s, x ∈ s, y ∈ s, (u::real) + v = 1, (0::real) ≤ v, (0::real) ≤ u ⊢ u * x + v * y ∈ s"
+                },
+                {
+                    "args": "",
+                    "id": "274",
+                    "prevs": [
+                        "26",
+                        "273"
+                    ],
+                    "rule": "implies_elim",
+                    "th": "∀x. x ∈ s ⟶ 0 < f x, is_realinterval s, x ∈ s, y ∈ s, (u::real) + v = 1, (0::real) ≤ v, (0::real) ≤ u ⊢ 0 < f (u * x + v * y)"
+                },
+                {
+                    "args": "exp_log, {x: f (u * x + v * y)}",
+                    "id": "275",
+                    "prevs": [
+                        "274"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "∀x. x ∈ s ⟶ 0 < f x, is_realinterval s, x ∈ s, y ∈ s, (u::real) + v = 1, (0::real) ≤ v, (0::real) ≤ u ⊢ exp (log (f (u * x + v * y))) = f (u * x + v * y)"
+                },
+                {
+                    "args": "",
+                    "id": "276",
+                    "prevs": [
+                        "2",
+                        "275"
+                    ],
+                    "rule": "combination",
+                    "th": "∀x. x ∈ s ⟶ 0 < f x, is_realinterval s, x ∈ s, y ∈ s, (u::real) + v = 1, (0::real) ≤ v, (0::real) ≤ u ⊢ less_eq (exp (log (f (u * x + v * y)))) = (less_eq (f (u * x + v * y)))"
+                },
+                {
+                    "args": "f x ^ (u::real) * f y ^ (v::real)",
+                    "id": "277",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ f x ^ (u::real) * f y ^ (v::real) = f x ^ (u::real) * f y ^ (v::real)"
+                },
+                {
+                    "args": "",
+                    "id": "278",
+                    "prevs": [
+                        "276",
+                        "277"
+                    ],
+                    "rule": "combination",
+                    "th": "∀x. x ∈ s ⟶ 0 < f x, is_realinterval s, x ∈ s, y ∈ s, (u::real) + v = 1, (0::real) ≤ v, (0::real) ≤ u ⊢ exp (log (f (u * x + v * y))) ≤ f x ^ u * f y ^ v ⟷ f (u * x + v * y) ≤ f x ^ u * f y ^ v"
+                },
+                {
+                    "args": "",
+                    "id": "279",
+                    "prevs": [
+                        "278"
+                    ],
+                    "rule": "symmetric",
+                    "th": "∀x. x ∈ s ⟶ 0 < f x, is_realinterval s, x ∈ s, y ∈ s, (u::real) + v = 1, (0::real) ≤ v, (0::real) ≤ u ⊢ f (u * x + v * y) ≤ f x ^ u * f y ^ v ⟷ exp (log (f (u * x + v * y))) ≤ f x ^ u * f y ^ v"
+                },
+                {
+                    "args": "less_eq (exp (log (f (u * x + v * y))))",
+                    "id": "280",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ less_eq (exp (log (f (u * x + v * y)))) = (less_eq (exp (log (f (u * x + v * y)))))"
+                },
+                {
+                    "args": "(x::real)",
+                    "id": "281",
+                    "prevs": [
+                        "25"
+                    ],
+                    "rule": "forall_elim",
+                    "th": "∀x. x ∈ s ⟶ 0 < f x ⊢ x ∈ s ⟶ 0 < f x"
+                },
+                {
+                    "args": "",
+                    "id": "282",
+                    "prevs": [
+                        "281",
+                        "33"
+                    ],
+                    "rule": "implies_elim",
+                    "th": "∀x. x ∈ s ⟶ 0 < f x, x ∈ s ⊢ 0 < f x"
+                },
+                {
+                    "args": "rpow_pos_lt, {x: f x, y: (u::real)}",
+                    "id": "283",
+                    "prevs": [
+                        "282"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "∀x. x ∈ s ⟶ 0 < f x, x ∈ s ⊢ 0 < f x ^ (u::real)"
+                },
+                {
+                    "args": "exp_log, {x: f x ^ (u::real)}",
+                    "id": "284",
+                    "prevs": [
+                        "283"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "∀x. x ∈ s ⟶ 0 < f x, x ∈ s ⊢ exp (log (f x ^ (u::real))) = f x ^ (u::real)"
+                },
+                {
+                    "args": "",
+                    "id": "285",
+                    "prevs": [
+                        "284"
+                    ],
+                    "rule": "symmetric",
+                    "th": "∀x. x ∈ s ⟶ 0 < f x, x ∈ s ⊢ f x ^ (u::real) = exp (log (f x ^ (u::real)))"
+                },
+                {
+                    "args": "exp",
+                    "id": "286",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ exp = exp"
+                },
+                {
+                    "args": "log_rpow, {x: f x, y: (u::real)}",
+                    "id": "287",
+                    "prevs": [
+                        "282"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "∀x. x ∈ s ⟶ 0 < f x, x ∈ s ⊢ log (f x ^ u) = u * log (f x)"
+                },
+                {
+                    "args": "",
+                    "id": "288",
+                    "prevs": [
+                        "286",
+                        "287"
+                    ],
+                    "rule": "combination",
+                    "th": "∀x. x ∈ s ⟶ 0 < f x, x ∈ s ⊢ exp (log (f x ^ u)) = exp (u * log (f x))"
+                },
+                {
+                    "args": "",
+                    "id": "289",
+                    "prevs": [
+                        "285",
+                        "288"
+                    ],
+                    "rule": "transitive",
+                    "th": "∀x. x ∈ s ⟶ 0 < f x, x ∈ s ⊢ f x ^ u = exp (u * log (f x))"
+                },
+                {
+                    "args": "",
+                    "id": "290",
+                    "prevs": [
+                        "37",
+                        "289"
+                    ],
+                    "rule": "combination",
+                    "th": "∀x. x ∈ s ⟶ 0 < f x, x ∈ s ⊢ times (f x ^ u) = times (exp (u * log (f x)))"
+                },
+                {
+                    "args": "f y ^ (v::real)",
+                    "id": "291",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ f y ^ (v::real) = f y ^ (v::real)"
+                },
+                {
+                    "args": "",
+                    "id": "292",
+                    "prevs": [
+                        "290",
+                        "291"
+                    ],
+                    "rule": "combination",
+                    "th": "∀x. x ∈ s ⟶ 0 < f x, x ∈ s ⊢ f x ^ u * f y ^ (v::real) = exp (u * log (f x)) * f y ^ (v::real)"
+                },
+                {
+                    "args": "times (exp (u * log (f x)))",
+                    "id": "293",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ times (exp (u * log (f x))) = times (exp (u * log (f x)))"
+                },
+                {
+                    "args": "(y::real)",
+                    "id": "294",
+                    "prevs": [
+                        "25"
+                    ],
+                    "rule": "forall_elim",
+                    "th": "∀x. x ∈ s ⟶ 0 < f x ⊢ y ∈ s ⟶ 0 < f y"
+                },
+                {
+                    "args": "",
+                    "id": "295",
+                    "prevs": [
+                        "294",
+                        "35"
+                    ],
+                    "rule": "implies_elim",
+                    "th": "∀x. x ∈ s ⟶ 0 < f x, y ∈ s ⊢ 0 < f y"
+                },
+                {
+                    "args": "rpow_pos_lt, {x: f y, y: (v::real)}",
+                    "id": "296",
+                    "prevs": [
+                        "295"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "∀x. x ∈ s ⟶ 0 < f x, y ∈ s ⊢ 0 < f y ^ (v::real)"
+                },
+                {
+                    "args": "exp_log, {x: f y ^ (v::real)}",
+                    "id": "297",
+                    "prevs": [
+                        "296"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "∀x. x ∈ s ⟶ 0 < f x, y ∈ s ⊢ exp (log (f y ^ (v::real))) = f y ^ (v::real)"
+                },
+                {
+                    "args": "",
+                    "id": "298",
+                    "prevs": [
+                        "297"
+                    ],
+                    "rule": "symmetric",
+                    "th": "∀x. x ∈ s ⟶ 0 < f x, y ∈ s ⊢ f y ^ (v::real) = exp (log (f y ^ (v::real)))"
+                },
+                {
+                    "args": "log_rpow, {x: f y, y: (v::real)}",
+                    "id": "299",
+                    "prevs": [
+                        "295"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "∀x. x ∈ s ⟶ 0 < f x, y ∈ s ⊢ log (f y ^ v) = v * log (f y)"
+                },
+                {
+                    "args": "",
+                    "id": "300",
+                    "prevs": [
+                        "286",
+                        "299"
+                    ],
+                    "rule": "combination",
+                    "th": "∀x. x ∈ s ⟶ 0 < f x, y ∈ s ⊢ exp (log (f y ^ v)) = exp (v * log (f y))"
+                },
+                {
+                    "args": "",
+                    "id": "301",
+                    "prevs": [
+                        "298",
+                        "300"
+                    ],
+                    "rule": "transitive",
+                    "th": "∀x. x ∈ s ⟶ 0 < f x, y ∈ s ⊢ f y ^ v = exp (v * log (f y))"
+                },
+                {
+                    "args": "",
+                    "id": "302",
+                    "prevs": [
+                        "293",
+                        "301"
+                    ],
+                    "rule": "combination",
+                    "th": "∀x. x ∈ s ⟶ 0 < f x, y ∈ s ⊢ exp (u * log (f x)) * f y ^ v = exp (u * log (f x)) * exp (v * log (f y))"
+                },
+                {
+                    "args": "",
+                    "id": "303",
+                    "prevs": [
+                        "292",
+                        "302"
+                    ],
+                    "rule": "transitive",
+                    "th": "∀x. x ∈ s ⟶ 0 < f x, x ∈ s, y ∈ s ⊢ f x ^ u * f y ^ v = exp (u * log (f x)) * exp (v * log (f y))"
+                },
+                {
+                    "args": "real_exp_add, {x: u * log (f x), y: v * log (f y)}",
+                    "id": "304",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ exp (u * log (f x) + v * log (f y)) = exp (u * log (f x)) * exp (v * log (f y))"
+                },
+                {
+                    "args": "",
+                    "id": "305",
+                    "prevs": [
+                        "304"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ exp (u * log (f x)) * exp (v * log (f y)) = exp (u * log (f x) + v * log (f y))"
+                },
+                {
+                    "args": "",
+                    "id": "306",
+                    "prevs": [
+                        "303",
+                        "305"
+                    ],
+                    "rule": "transitive",
+                    "th": "∀x. x ∈ s ⟶ 0 < f x, x ∈ s, y ∈ s ⊢ f x ^ u * f y ^ v = exp (u * log (f x) + v * log (f y))"
+                },
+                {
+                    "args": "",
+                    "id": "307",
+                    "prevs": [
+                        "280",
+                        "306"
+                    ],
+                    "rule": "combination",
+                    "th": "∀x. x ∈ s ⟶ 0 < f x, x ∈ s, y ∈ s ⊢ exp (log (f (u * x + v * y))) ≤ f x ^ u * f y ^ v ⟷ exp (log (f (u * x + v * y))) ≤ exp (u * log (f x) + v * log (f y))"
+                },
+                {
+                    "args": "",
+                    "id": "308",
+                    "prevs": [
+                        "279",
+                        "307"
+                    ],
+                    "rule": "transitive",
+                    "th": "∀x. x ∈ s ⟶ 0 < f x, is_realinterval s, x ∈ s, y ∈ s, (u::real) + v = 1, (0::real) ≤ v, (0::real) ≤ u ⊢ f (u * x + v * y) ≤ f x ^ u * f y ^ v ⟷ exp (log (f (u * x + v * y))) ≤ exp (u * log (f x) + v * log (f y))"
+                },
+                {
+                    "args": "real_exp_mono_le, {x: log (f (u * x + v * y)), y: u * log (f x) + v * log (f y)}",
+                    "id": "309",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ exp (log (f (u * x + v * y))) ≤ exp (u * log (f x) + v * log (f y)) ⟷ log (f (u * x + v * y)) ≤ u * log (f x) + v * log (f y)"
+                },
+                {
+                    "args": "",
+                    "id": "310",
+                    "prevs": [
+                        "308",
+                        "309"
+                    ],
+                    "rule": "transitive",
+                    "th": "∀x. x ∈ s ⟶ 0 < f x, is_realinterval s, x ∈ s, y ∈ s, (u::real) + v = 1, (0::real) ≤ v, (0::real) ≤ u ⊢ f (u * x + v * y) ≤ f x ^ u * f y ^ v ⟷ log (f (u * x + v * y)) ≤ u * log (f x) + v * log (f y)"
+                },
+                {
+                    "args": "0 ≤ f (u * x + v * y) ∧ f (u * x + v * y) ≤ f x ^ u * f y ^ v",
+                    "id": "311",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "0 ≤ f (u * x + v * y) ∧ f (u * x + v * y) ≤ f x ^ u * f y ^ v ⊢ 0 ≤ f (u * x + v * y) ∧ f (u * x + v * y) ≤ f x ^ u * f y ^ v"
+                },
+                {
+                    "args": "conjD2, {A: 0 ≤ f (u * x + v * y), B: f (u * x + v * y) ≤ f x ^ u * f y ^ v}",
+                    "id": "312",
+                    "prevs": [
+                        "311"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "0 ≤ f (u * x + v * y) ∧ f (u * x + v * y) ≤ f x ^ u * f y ^ v ⊢ f (u * x + v * y) ≤ f x ^ u * f y ^ v"
+                },
+                {
+                    "args": "",
+                    "id": "313",
+                    "prevs": [
+                        "310",
+                        "312"
+                    ],
+                    "rule": "equal_elim",
+                    "th": "∀x. x ∈ s ⟶ 0 < f x, is_realinterval s, x ∈ s, y ∈ s, (u::real) + v = 1, (0::real) ≤ v, (0::real) ≤ u, 0 ≤ f (u * x + v * y) ∧ f (u * x + v * y) ≤ f x ^ u * f y ^ v ⊢ log (f (u * x + v * y)) ≤ u * log (f x) + v * log (f y)"
+                },
+                {
+                    "args": "",
+                    "id": "314",
+                    "prevs": [
+                        "24",
+                        "313"
+                    ],
+                    "rule": "rewrite_fact_with_prev",
+                    "th": "∀x. x ∈ s ⟶ 0 < f x, is_realinterval s, x ∈ s, y ∈ s, (u::real) + v = 1, (0::real) ≤ v, (0::real) ≤ u, 0 ≤ f (u * x + v * y) ∧ f (u * x + v * y) ≤ f x ^ u * f y ^ v ⊢ (log ∘ f) (u * x + v * y) ≤ u * ((log ∘ f) x) + v * ((log ∘ f) y)"
+                },
+                {
+                    "args": "0 ≤ f (u * x + v * y) ∧ f (u * x + v * y) ≤ f x ^ u * f y ^ v",
+                    "id": "315",
+                    "prevs": [
+                        "314"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "∀x. x ∈ s ⟶ 0 < f x, is_realinterval s, x ∈ s, y ∈ s, (u::real) + v = 1, (0::real) ≤ v, (0::real) ≤ u ⊢ 0 ≤ f (u * x + v * y) ∧ f (u * x + v * y) ≤ f x ^ u * f y ^ v ⟶ (log ∘ f) (u * x + v * y) ≤ u * ((log ∘ f) x) + v * ((log ∘ f) y)"
+                },
+                {
+                    "args": "0 ≤ f (u * x + v * y)",
+                    "id": "316",
+                    "prevs": [
+                        "274"
+                    ],
+                    "rule": "real_linarith",
+                    "th": "∀x. x ∈ s ⟶ 0 < f x, is_realinterval s, x ∈ s, y ∈ s, (u::real) + v = 1, (0::real) ≤ v, (0::real) ≤ u ⊢ 0 ≤ f (u * x + v * y)"
+                },
+                {
+                    "args": "",
+                    "id": "317",
+                    "prevs": [
+                        "310"
+                    ],
+                    "rule": "symmetric",
+                    "th": "∀x. x ∈ s ⟶ 0 < f x, is_realinterval s, x ∈ s, y ∈ s, (u::real) + v = 1, (0::real) ≤ v, (0::real) ≤ u ⊢ log (f (u * x + v * y)) ≤ u * log (f x) + v * log (f y) ⟷ f (u * x + v * y) ≤ f x ^ u * f y ^ v"
+                },
+                {
+                    "args": "(log ∘ f) (u * x + v * y) ≤ u * ((log ∘ f) x) + v * ((log ∘ f) y)",
+                    "id": "318",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "(log ∘ f) (u * x + v * y) ≤ u * ((log ∘ f) x) + v * ((log ∘ f) y) ⊢ (log ∘ f) (u * x + v * y) ≤ u * ((log ∘ f) x) + v * ((log ∘ f) y)"
+                },
+                {
+                    "args": "",
+                    "id": "319",
+                    "prevs": [
+                        "23",
+                        "318"
+                    ],
+                    "rule": "equal_elim",
+                    "th": "(log ∘ f) (u * x + v * y) ≤ u * ((log ∘ f) x) + v * ((log ∘ f) y) ⊢ log (f (u * x + v * y)) ≤ u * log (f x) + v * log (f y)"
+                },
+                {
+                    "args": "",
+                    "id": "320",
+                    "prevs": [
+                        "317",
+                        "319"
+                    ],
+                    "rule": "rewrite_fact_with_prev",
+                    "th": "∀x. x ∈ s ⟶ 0 < f x, is_realinterval s, x ∈ s, y ∈ s, (u::real) + v = 1, (0::real) ≤ v, (0::real) ≤ u, (log ∘ f) (u * x + v * y) ≤ u * ((log ∘ f) x) + v * ((log ∘ f) y) ⊢ f (u * x + v * y) ≤ f x ^ u * f y ^ v"
+                },
+                {
+                    "args": "conjI, {A: 0 ≤ f (u * x + v * y), B: f (u * x + v * y) ≤ f x ^ u * f y ^ v}",
+                    "id": "321",
+                    "prevs": [
+                        "316",
+                        "320"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "∀x. x ∈ s ⟶ 0 < f x, is_realinterval s, x ∈ s, y ∈ s, (u::real) + v = 1, (0::real) ≤ v, (0::real) ≤ u, (log ∘ f) (u * x + v * y) ≤ u * ((log ∘ f) x) + v * ((log ∘ f) y) ⊢ 0 ≤ f (u * x + v * y) ∧ f (u * x + v * y) ≤ f x ^ u * f y ^ v"
+                },
+                {
+                    "args": "(log ∘ f) (u * x + v * y) ≤ u * ((log ∘ f) x) + v * ((log ∘ f) y)",
+                    "id": "322",
+                    "prevs": [
+                        "321"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "∀x. x ∈ s ⟶ 0 < f x, is_realinterval s, x ∈ s, y ∈ s, (u::real) + v = 1, (0::real) ≤ v, (0::real) ≤ u ⊢ (log ∘ f) (u * x + v * y) ≤ u * ((log ∘ f) x) + v * ((log ∘ f) y) ⟶ 0 ≤ f (u * x + v * y) ∧ f (u * x + v * y) ≤ f x ^ u * f y ^ v"
+                },
+                {
+                    "args": "iffI, {A: 0 ≤ f (u * x + v * y) ∧ f (u * x + v * y) ≤ f x ^ u * f y ^ v, B: (log ∘ f) (u * x + v * y) ≤ u * ((log ∘ f) x) + v * ((log ∘ f) y)}",
+                    "id": "323",
+                    "prevs": [
+                        "315",
+                        "322"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "∀x. x ∈ s ⟶ 0 < f x, is_realinterval s, x ∈ s, y ∈ s, (u::real) + v = 1, (0::real) ≤ v, (0::real) ≤ u ⊢ 0 ≤ f (u * x + v * y) ∧ f (u * x + v * y) ≤ f x ^ u * f y ^ v ⟷ (log ∘ f) (u * x + v * y) ≤ u * ((log ∘ f) x) + v * ((log ∘ f) y)"
+                },
+                {
+                    "args": "(u::real) + v = 1",
+                    "id": "324",
+                    "prevs": [
+                        "323"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "∀x. x ∈ s ⟶ 0 < f x, is_realinterval s, x ∈ s, y ∈ s, (0::real) ≤ v, (0::real) ≤ u ⊢ u + v = 1 ⟶ 0 ≤ f (u * x + v * y) ∧ f (u * x + v * y) ≤ f x ^ u * f y ^ v ⟷ (log ∘ f) (u * x + v * y) ≤ u * ((log ∘ f) x) + v * ((log ∘ f) y)"
+                },
+                {
+                    "args": "(0::real) ≤ v",
+                    "id": "325",
+                    "prevs": [
+                        "324"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "∀x. x ∈ s ⟶ 0 < f x, is_realinterval s, x ∈ s, y ∈ s, (0::real) ≤ u ⊢ 0 ≤ v ⟶ u + v = 1 ⟶ 0 ≤ f (u * x + v * y) ∧ f (u * x + v * y) ≤ f x ^ u * f y ^ v ⟷ (log ∘ f) (u * x + v * y) ≤ u * ((log ∘ f) x) + v * ((log ∘ f) y)"
+                },
+                {
+                    "args": "",
+                    "id": "326",
+                    "prevs": [
+                        "325",
+                        "107"
+                    ],
+                    "rule": "implies_elim",
+                    "th": "∀x. x ∈ s ⟶ 0 < f x, is_realinterval s, x ∈ s, y ∈ s, (0::real) ≤ u, (0::real) ≤ v ⊢ u + v = 1 ⟶ 0 ≤ f (u * x + v * y) ∧ f (u * x + v * y) ≤ f x ^ u * f y ^ v ⟷ (log ∘ f) (u * x + v * y) ≤ u * ((log ∘ f) x) + v * ((log ∘ f) y)"
+                },
+                {
+                    "args": "",
+                    "id": "327",
+                    "prevs": [
+                        "326",
+                        "38"
+                    ],
+                    "rule": "implies_elim",
+                    "th": "∀x. x ∈ s ⟶ 0 < f x, is_realinterval s, x ∈ s, y ∈ s, (0::real) ≤ u, (0::real) ≤ v, (u::real) + v = 1 ⊢ 0 ≤ f (u * x + v * y) ∧ f (u * x + v * y) ≤ f x ^ u * f y ^ v ⟷ (log ∘ f) (u * x + v * y) ≤ u * ((log ∘ f) x) + v * ((log ∘ f) y)"
+                },
+                {
+                    "args": "real_log_convex_on_def, {f: f, s: s}",
+                    "id": "328",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ real_log_convex_on f s ⟷ (∀x. ∀y. ∀u. ∀v. x ∈ s ⟶ y ∈ s ⟶ 0 ≤ u ⟶ 0 ≤ v ⟶ u + v = 1 ⟶ 0 ≤ f (u * x + v * y) ∧ f (u * x + v * y) ≤ f x ^ u * f y ^ v)"
+                },
+                {
+                    "args": "real_log_convex_on f s",
+                    "id": "329",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "real_log_convex_on f s ⊢ real_log_convex_on f s"
+                },
+                {
+                    "args": "",
+                    "id": "330",
+                    "prevs": [
+                        "328",
+                        "329"
+                    ],
+                    "rule": "equal_elim",
+                    "th": "real_log_convex_on f s ⊢ ∀x. ∀y. ∀u. ∀v. x ∈ s ⟶ y ∈ s ⟶ 0 ≤ u ⟶ 0 ≤ v ⟶ u + v = 1 ⟶ 0 ≤ f (u * x + v * y) ∧ f (u * x + v * y) ≤ f x ^ u * f y ^ v"
+                },
+                {
+                    "args": "(x::real)",
+                    "id": "331",
+                    "prevs": [
+                        "330"
+                    ],
+                    "rule": "forall_elim",
+                    "th": "real_log_convex_on f s ⊢ ∀y. ∀u. ∀v. x ∈ s ⟶ y ∈ s ⟶ 0 ≤ u ⟶ 0 ≤ v ⟶ u + v = 1 ⟶ 0 ≤ f (u * x + v * y) ∧ f (u * x + v * y) ≤ f x ^ u * f y ^ v"
+                },
+                {
+                    "args": "(y::real)",
+                    "id": "332",
+                    "prevs": [
+                        "331"
+                    ],
+                    "rule": "forall_elim",
+                    "th": "real_log_convex_on f s ⊢ ∀u. ∀v. x ∈ s ⟶ y ∈ s ⟶ 0 ≤ u ⟶ 0 ≤ v ⟶ u + v = 1 ⟶ 0 ≤ f (u * x + v * y) ∧ f (u * x + v * y) ≤ f x ^ u * f y ^ v"
+                },
+                {
+                    "args": "(u::real)",
+                    "id": "333",
+                    "prevs": [
+                        "332"
+                    ],
+                    "rule": "forall_elim",
+                    "th": "real_log_convex_on f s ⊢ ∀v. x ∈ s ⟶ y ∈ s ⟶ 0 ≤ u ⟶ 0 ≤ v ⟶ u + v = 1 ⟶ 0 ≤ f (u * x + v * y) ∧ f (u * x + v * y) ≤ f x ^ u * f y ^ v"
+                },
+                {
+                    "args": "(v::real)",
+                    "id": "334",
+                    "prevs": [
+                        "333"
+                    ],
+                    "rule": "forall_elim",
+                    "th": "real_log_convex_on f s ⊢ x ∈ s ⟶ y ∈ s ⟶ 0 ≤ u ⟶ 0 ≤ v ⟶ u + v = 1 ⟶ 0 ≤ f (u * x + v * y) ∧ f (u * x + v * y) ≤ f x ^ u * f y ^ v"
+                },
+                {
+                    "args": "",
+                    "id": "335",
+                    "prevs": [
+                        "334",
+                        "33"
+                    ],
+                    "rule": "implies_elim",
+                    "th": "real_log_convex_on f s, x ∈ s ⊢ y ∈ s ⟶ 0 ≤ u ⟶ 0 ≤ v ⟶ u + v = 1 ⟶ 0 ≤ f (u * x + v * y) ∧ f (u * x + v * y) ≤ f x ^ u * f y ^ v"
+                },
+                {
+                    "args": "",
+                    "id": "336",
+                    "prevs": [
+                        "335",
+                        "35"
+                    ],
+                    "rule": "implies_elim",
+                    "th": "real_log_convex_on f s, x ∈ s, y ∈ s ⊢ 0 ≤ u ⟶ 0 ≤ v ⟶ u + v = 1 ⟶ 0 ≤ f (u * x + v * y) ∧ f (u * x + v * y) ≤ f x ^ u * f y ^ v"
+                },
+                {
+                    "args": "",
+                    "id": "337",
+                    "prevs": [
+                        "336",
+                        "108"
+                    ],
+                    "rule": "implies_elim",
+                    "th": "real_log_convex_on f s, x ∈ s, y ∈ s, (0::real) ≤ u ⊢ 0 ≤ v ⟶ u + v = 1 ⟶ 0 ≤ f (u * x + v * y) ∧ f (u * x + v * y) ≤ f x ^ u * f y ^ v"
+                },
+                {
+                    "args": "",
+                    "id": "338",
+                    "prevs": [
+                        "337",
+                        "107"
+                    ],
+                    "rule": "implies_elim",
+                    "th": "real_log_convex_on f s, x ∈ s, y ∈ s, (0::real) ≤ u, (0::real) ≤ v ⊢ u + v = 1 ⟶ 0 ≤ f (u * x + v * y) ∧ f (u * x + v * y) ≤ f x ^ u * f y ^ v"
+                },
+                {
+                    "args": "",
+                    "id": "339",
+                    "prevs": [
+                        "338",
+                        "38"
+                    ],
+                    "rule": "implies_elim",
+                    "th": "real_log_convex_on f s, x ∈ s, y ∈ s, (0::real) ≤ u, (0::real) ≤ v, (u::real) + v = 1 ⊢ 0 ≤ f (u * x + v * y) ∧ f (u * x + v * y) ≤ f x ^ u * f y ^ v"
+                },
+                {
+                    "args": "",
+                    "id": "340",
+                    "prevs": [
+                        "327",
+                        "339"
+                    ],
+                    "rule": "equal_elim",
+                    "th": "∀x. x ∈ s ⟶ 0 < f x, is_realinterval s, x ∈ s, y ∈ s, (0::real) ≤ u, (0::real) ≤ v, (u::real) + v = 1, real_log_convex_on f s ⊢ (log ∘ f) (u * x + v * y) ≤ u * ((log ∘ f) x) + v * ((log ∘ f) y)"
+                },
+                {
+                    "args": "(u::real) + v = 1",
+                    "id": "341",
+                    "prevs": [
+                        "340"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "∀x. x ∈ s ⟶ 0 < f x, is_realinterval s, x ∈ s, y ∈ s, (0::real) ≤ u, (0::real) ≤ v, real_log_convex_on f s ⊢ u + v = 1 ⟶ (log ∘ f) (u * x + v * y) ≤ u * ((log ∘ f) x) + v * ((log ∘ f) y)"
+                },
+                {
+                    "args": "(0::real) ≤ v",
+                    "id": "342",
+                    "prevs": [
+                        "341"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "∀x. x ∈ s ⟶ 0 < f x, is_realinterval s, x ∈ s, y ∈ s, (0::real) ≤ u, real_log_convex_on f s ⊢ 0 ≤ v ⟶ u + v = 1 ⟶ (log ∘ f) (u * x + v * y) ≤ u * ((log ∘ f) x) + v * ((log ∘ f) y)"
+                },
+                {
+                    "args": "(0::real) ≤ u",
+                    "id": "343",
+                    "prevs": [
+                        "342"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "∀x. x ∈ s ⟶ 0 < f x, is_realinterval s, x ∈ s, y ∈ s, real_log_convex_on f s ⊢ 0 ≤ u ⟶ 0 ≤ v ⟶ u + v = 1 ⟶ (log ∘ f) (u * x + v * y) ≤ u * ((log ∘ f) x) + v * ((log ∘ f) y)"
+                },
+                {
+                    "args": "y ∈ s",
+                    "id": "344",
+                    "prevs": [
+                        "343"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "∀x. x ∈ s ⟶ 0 < f x, is_realinterval s, x ∈ s, real_log_convex_on f s ⊢ y ∈ s ⟶ 0 ≤ u ⟶ 0 ≤ v ⟶ u + v = 1 ⟶ (log ∘ f) (u * x + v * y) ≤ u * ((log ∘ f) x) + v * ((log ∘ f) y)"
+                },
+                {
+                    "args": "x ∈ s",
+                    "id": "345",
+                    "prevs": [
+                        "344"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "∀x. x ∈ s ⟶ 0 < f x, is_realinterval s, real_log_convex_on f s ⊢ x ∈ s ⟶ y ∈ s ⟶ 0 ≤ u ⟶ 0 ≤ v ⟶ u + v = 1 ⟶ (log ∘ f) (u * x + v * y) ≤ u * ((log ∘ f) x) + v * ((log ∘ f) y)"
+                },
+                {
+                    "args": "(v::real)",
+                    "id": "346",
+                    "prevs": [
+                        "345"
+                    ],
+                    "rule": "forall_intr",
+                    "th": "∀x. x ∈ s ⟶ 0 < f x, is_realinterval s, real_log_convex_on f s ⊢ ∀v. x ∈ s ⟶ y ∈ s ⟶ 0 ≤ u ⟶ 0 ≤ v ⟶ u + v = 1 ⟶ (log ∘ f) (u * x + v * y) ≤ u * ((log ∘ f) x) + v * ((log ∘ f) y)"
+                },
+                {
+                    "args": "(u::real)",
+                    "id": "347",
+                    "prevs": [
+                        "346"
+                    ],
+                    "rule": "forall_intr",
+                    "th": "∀x. x ∈ s ⟶ 0 < f x, is_realinterval s, real_log_convex_on f s ⊢ ∀u. ∀v. x ∈ s ⟶ y ∈ s ⟶ 0 ≤ u ⟶ 0 ≤ v ⟶ u + v = 1 ⟶ (log ∘ f) (u * x + v * y) ≤ u * ((log ∘ f) x) + v * ((log ∘ f) y)"
+                },
+                {
+                    "args": "(y::real)",
+                    "id": "348",
+                    "prevs": [
+                        "347"
+                    ],
+                    "rule": "forall_intr",
+                    "th": "∀x. x ∈ s ⟶ 0 < f x, is_realinterval s, real_log_convex_on f s ⊢ ∀y. ∀u. ∀v. x ∈ s ⟶ y ∈ s ⟶ 0 ≤ u ⟶ 0 ≤ v ⟶ u + v = 1 ⟶ (log ∘ f) (u * x + v * y) ≤ u * ((log ∘ f) x) + v * ((log ∘ f) y)"
+                },
+                {
+                    "args": "(x::real)",
+                    "id": "349",
+                    "prevs": [
+                        "348"
+                    ],
+                    "rule": "forall_intr",
+                    "th": "∀x. x ∈ s ⟶ 0 < f x, is_realinterval s, real_log_convex_on f s ⊢ ∀x. ∀y. ∀u. ∀v. x ∈ s ⟶ y ∈ s ⟶ 0 ≤ u ⟶ 0 ≤ v ⟶ u + v = 1 ⟶ (log ∘ f) (u * x + v * y) ≤ u * ((log ∘ f) x) + v * ((log ∘ f) y)"
+                },
+                {
+                    "args": "",
+                    "id": "350",
+                    "prevs": [
+                        "1",
+                        "349"
+                    ],
+                    "rule": "rewrite_fact_with_prev",
+                    "th": "∀x. x ∈ s ⟶ 0 < f x, is_realinterval s, real_log_convex_on f s ⊢ real_convex_on (log ∘ f) s"
+                },
+                {
+                    "args": "real_log_convex_on f s",
+                    "id": "351",
+                    "prevs": [
+                        "350"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "∀x. x ∈ s ⟶ 0 < f x, is_realinterval s ⊢ real_log_convex_on f s ⟶ real_convex_on (log ∘ f) s"
+                },
+                {
+                    "args": "",
+                    "id": "352",
+                    "prevs": [
+                        "328"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ (∀x. ∀y. ∀u. ∀v. x ∈ s ⟶ y ∈ s ⟶ 0 ≤ u ⟶ 0 ≤ v ⟶ u + v = 1 ⟶ 0 ≤ f (u * x + v * y) ∧ f (u * x + v * y) ≤ f x ^ u * f y ^ v) ⟷ real_log_convex_on f s"
+                },
+                {
+                    "args": "",
+                    "id": "353",
+                    "prevs": [
+                        "327"
+                    ],
+                    "rule": "symmetric",
+                    "th": "∀x. x ∈ s ⟶ 0 < f x, is_realinterval s, x ∈ s, y ∈ s, (0::real) ≤ u, (0::real) ≤ v, (u::real) + v = 1 ⊢ (log ∘ f) (u * x + v * y) ≤ u * ((log ∘ f) x) + v * ((log ∘ f) y) ⟷ 0 ≤ f (u * x + v * y) ∧ f (u * x + v * y) ≤ f x ^ u * f y ^ v"
+                },
+                {
+                    "args": "real_convex_on (log ∘ f) s",
+                    "id": "354",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "real_convex_on (log ∘ f) s ⊢ real_convex_on (log ∘ f) s"
+                },
+                {
+                    "args": "",
+                    "id": "355",
+                    "prevs": [
+                        "0",
+                        "354"
+                    ],
+                    "rule": "equal_elim",
+                    "th": "real_convex_on (log ∘ f) s ⊢ ∀x. ∀y. ∀u. ∀v. x ∈ s ⟶ y ∈ s ⟶ 0 ≤ u ⟶ 0 ≤ v ⟶ u + v = 1 ⟶ (log ∘ f) (u * x + v * y) ≤ u * ((log ∘ f) x) + v * ((log ∘ f) y)"
+                },
+                {
+                    "args": "(x::real)",
+                    "id": "356",
+                    "prevs": [
+                        "355"
+                    ],
+                    "rule": "forall_elim",
+                    "th": "real_convex_on (log ∘ f) s ⊢ ∀y. ∀u. ∀v. x ∈ s ⟶ y ∈ s ⟶ 0 ≤ u ⟶ 0 ≤ v ⟶ u + v = 1 ⟶ (log ∘ f) (u * x + v * y) ≤ u * ((log ∘ f) x) + v * ((log ∘ f) y)"
+                },
+                {
+                    "args": "(y::real)",
+                    "id": "357",
+                    "prevs": [
+                        "356"
+                    ],
+                    "rule": "forall_elim",
+                    "th": "real_convex_on (log ∘ f) s ⊢ ∀u. ∀v. x ∈ s ⟶ y ∈ s ⟶ 0 ≤ u ⟶ 0 ≤ v ⟶ u + v = 1 ⟶ (log ∘ f) (u * x + v * y) ≤ u * ((log ∘ f) x) + v * ((log ∘ f) y)"
+                },
+                {
+                    "args": "(u::real)",
+                    "id": "358",
+                    "prevs": [
+                        "357"
+                    ],
+                    "rule": "forall_elim",
+                    "th": "real_convex_on (log ∘ f) s ⊢ ∀v. x ∈ s ⟶ y ∈ s ⟶ 0 ≤ u ⟶ 0 ≤ v ⟶ u + v = 1 ⟶ (log ∘ f) (u * x + v * y) ≤ u * ((log ∘ f) x) + v * ((log ∘ f) y)"
+                },
+                {
+                    "args": "(v::real)",
+                    "id": "359",
+                    "prevs": [
+                        "358"
+                    ],
+                    "rule": "forall_elim",
+                    "th": "real_convex_on (log ∘ f) s ⊢ x ∈ s ⟶ y ∈ s ⟶ 0 ≤ u ⟶ 0 ≤ v ⟶ u + v = 1 ⟶ (log ∘ f) (u * x + v * y) ≤ u * ((log ∘ f) x) + v * ((log ∘ f) y)"
+                },
+                {
+                    "args": "",
+                    "id": "360",
+                    "prevs": [
+                        "359",
+                        "33"
+                    ],
+                    "rule": "implies_elim",
+                    "th": "real_convex_on (log ∘ f) s, x ∈ s ⊢ y ∈ s ⟶ 0 ≤ u ⟶ 0 ≤ v ⟶ u + v = 1 ⟶ (log ∘ f) (u * x + v * y) ≤ u * ((log ∘ f) x) + v * ((log ∘ f) y)"
+                },
+                {
+                    "args": "",
+                    "id": "361",
+                    "prevs": [
+                        "360",
+                        "35"
+                    ],
+                    "rule": "implies_elim",
+                    "th": "real_convex_on (log ∘ f) s, x ∈ s, y ∈ s ⊢ 0 ≤ u ⟶ 0 ≤ v ⟶ u + v = 1 ⟶ (log ∘ f) (u * x + v * y) ≤ u * ((log ∘ f) x) + v * ((log ∘ f) y)"
+                },
+                {
+                    "args": "",
+                    "id": "362",
+                    "prevs": [
+                        "361",
+                        "108"
+                    ],
+                    "rule": "implies_elim",
+                    "th": "real_convex_on (log ∘ f) s, x ∈ s, y ∈ s, (0::real) ≤ u ⊢ 0 ≤ v ⟶ u + v = 1 ⟶ (log ∘ f) (u * x + v * y) ≤ u * ((log ∘ f) x) + v * ((log ∘ f) y)"
+                },
+                {
+                    "args": "",
+                    "id": "363",
+                    "prevs": [
+                        "362",
+                        "107"
+                    ],
+                    "rule": "implies_elim",
+                    "th": "real_convex_on (log ∘ f) s, x ∈ s, y ∈ s, (0::real) ≤ u, (0::real) ≤ v ⊢ u + v = 1 ⟶ (log ∘ f) (u * x + v * y) ≤ u * ((log ∘ f) x) + v * ((log ∘ f) y)"
+                },
+                {
+                    "args": "",
+                    "id": "364",
+                    "prevs": [
+                        "363",
+                        "38"
+                    ],
+                    "rule": "implies_elim",
+                    "th": "real_convex_on (log ∘ f) s, x ∈ s, y ∈ s, (0::real) ≤ u, (0::real) ≤ v, (u::real) + v = 1 ⊢ (log ∘ f) (u * x + v * y) ≤ u * ((log ∘ f) x) + v * ((log ∘ f) y)"
+                },
+                {
+                    "args": "",
+                    "id": "365",
+                    "prevs": [
+                        "353",
+                        "364"
+                    ],
+                    "rule": "rewrite_fact_with_prev",
+                    "th": "∀x. x ∈ s ⟶ 0 < f x, is_realinterval s, x ∈ s, y ∈ s, (0::real) ≤ u, (0::real) ≤ v, (u::real) + v = 1, real_convex_on (log ∘ f) s ⊢ 0 ≤ f (u * x + v * y) ∧ f (u * x + v * y) ≤ f x ^ u * f y ^ v"
+                },
+                {
+                    "args": "(u::real) + v = 1",
+                    "id": "366",
+                    "prevs": [
+                        "365"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "∀x. x ∈ s ⟶ 0 < f x, is_realinterval s, x ∈ s, y ∈ s, (0::real) ≤ u, (0::real) ≤ v, real_convex_on (log ∘ f) s ⊢ u + v = 1 ⟶ 0 ≤ f (u * x + v * y) ∧ f (u * x + v * y) ≤ f x ^ u * f y ^ v"
+                },
+                {
+                    "args": "(0::real) ≤ v",
+                    "id": "367",
+                    "prevs": [
+                        "366"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "∀x. x ∈ s ⟶ 0 < f x, is_realinterval s, x ∈ s, y ∈ s, (0::real) ≤ u, real_convex_on (log ∘ f) s ⊢ 0 ≤ v ⟶ u + v = 1 ⟶ 0 ≤ f (u * x + v * y) ∧ f (u * x + v * y) ≤ f x ^ u * f y ^ v"
+                },
+                {
+                    "args": "(0::real) ≤ u",
+                    "id": "368",
+                    "prevs": [
+                        "367"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "∀x. x ∈ s ⟶ 0 < f x, is_realinterval s, x ∈ s, y ∈ s, real_convex_on (log ∘ f) s ⊢ 0 ≤ u ⟶ 0 ≤ v ⟶ u + v = 1 ⟶ 0 ≤ f (u * x + v * y) ∧ f (u * x + v * y) ≤ f x ^ u * f y ^ v"
+                },
+                {
+                    "args": "y ∈ s",
+                    "id": "369",
+                    "prevs": [
+                        "368"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "∀x. x ∈ s ⟶ 0 < f x, is_realinterval s, x ∈ s, real_convex_on (log ∘ f) s ⊢ y ∈ s ⟶ 0 ≤ u ⟶ 0 ≤ v ⟶ u + v = 1 ⟶ 0 ≤ f (u * x + v * y) ∧ f (u * x + v * y) ≤ f x ^ u * f y ^ v"
+                },
+                {
+                    "args": "x ∈ s",
+                    "id": "370",
+                    "prevs": [
+                        "369"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "∀x. x ∈ s ⟶ 0 < f x, is_realinterval s, real_convex_on (log ∘ f) s ⊢ x ∈ s ⟶ y ∈ s ⟶ 0 ≤ u ⟶ 0 ≤ v ⟶ u + v = 1 ⟶ 0 ≤ f (u * x + v * y) ∧ f (u * x + v * y) ≤ f x ^ u * f y ^ v"
+                },
+                {
+                    "args": "(v::real)",
+                    "id": "371",
+                    "prevs": [
+                        "370"
+                    ],
+                    "rule": "forall_intr",
+                    "th": "∀x. x ∈ s ⟶ 0 < f x, is_realinterval s, real_convex_on (log ∘ f) s ⊢ ∀v. x ∈ s ⟶ y ∈ s ⟶ 0 ≤ u ⟶ 0 ≤ v ⟶ u + v = 1 ⟶ 0 ≤ f (u * x + v * y) ∧ f (u * x + v * y) ≤ f x ^ u * f y ^ v"
+                },
+                {
+                    "args": "(u::real)",
+                    "id": "372",
+                    "prevs": [
+                        "371"
+                    ],
+                    "rule": "forall_intr",
+                    "th": "∀x. x ∈ s ⟶ 0 < f x, is_realinterval s, real_convex_on (log ∘ f) s ⊢ ∀u. ∀v. x ∈ s ⟶ y ∈ s ⟶ 0 ≤ u ⟶ 0 ≤ v ⟶ u + v = 1 ⟶ 0 ≤ f (u * x + v * y) ∧ f (u * x + v * y) ≤ f x ^ u * f y ^ v"
+                },
+                {
+                    "args": "(y::real)",
+                    "id": "373",
+                    "prevs": [
+                        "372"
+                    ],
+                    "rule": "forall_intr",
+                    "th": "∀x. x ∈ s ⟶ 0 < f x, is_realinterval s, real_convex_on (log ∘ f) s ⊢ ∀y. ∀u. ∀v. x ∈ s ⟶ y ∈ s ⟶ 0 ≤ u ⟶ 0 ≤ v ⟶ u + v = 1 ⟶ 0 ≤ f (u * x + v * y) ∧ f (u * x + v * y) ≤ f x ^ u * f y ^ v"
+                },
+                {
+                    "args": "(x::real)",
+                    "id": "374",
+                    "prevs": [
+                        "373"
+                    ],
+                    "rule": "forall_intr",
+                    "th": "∀x. x ∈ s ⟶ 0 < f x, is_realinterval s, real_convex_on (log ∘ f) s ⊢ ∀x. ∀y. ∀u. ∀v. x ∈ s ⟶ y ∈ s ⟶ 0 ≤ u ⟶ 0 ≤ v ⟶ u + v = 1 ⟶ 0 ≤ f (u * x + v * y) ∧ f (u * x + v * y) ≤ f x ^ u * f y ^ v"
+                },
+                {
+                    "args": "",
+                    "id": "375",
+                    "prevs": [
+                        "352",
+                        "374"
+                    ],
+                    "rule": "rewrite_fact_with_prev",
+                    "th": "∀x. x ∈ s ⟶ 0 < f x, is_realinterval s, real_convex_on (log ∘ f) s ⊢ real_log_convex_on f s"
+                },
+                {
+                    "args": "real_convex_on (log ∘ f) s",
+                    "id": "376",
+                    "prevs": [
+                        "375"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "∀x. x ∈ s ⟶ 0 < f x, is_realinterval s ⊢ real_convex_on (log ∘ f) s ⟶ real_log_convex_on f s"
+                },
+                {
+                    "args": "iffI, {A: real_log_convex_on f s, B: real_convex_on (log ∘ f) s}",
+                    "id": "377",
+                    "prevs": [
+                        "351",
+                        "376"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "∀x. x ∈ s ⟶ 0 < f x, is_realinterval s ⊢ real_log_convex_on f s ⟷ real_convex_on (log ∘ f) s"
+                },
+                {
+                    "args": "∀x. x ∈ s ⟶ 0 < f x",
+                    "id": "378",
+                    "prevs": [
+                        "377"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "is_realinterval s ⊢ (∀x. x ∈ s ⟶ 0 < f x) ⟶ real_log_convex_on f s ⟷ real_convex_on (log ∘ f) s"
+                },
+                {
+                    "args": "is_realinterval s",
+                    "id": "379",
+                    "prevs": [
+                        "378"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ is_realinterval s ⟶ (∀x. x ∈ s ⟶ 0 < f x) ⟶ real_log_convex_on f s ⟷ real_convex_on (log ∘ f) s"
+                }
+            ],
             "prop": [
                 "is_realinterval s ",
-                "⟶ (∀x. x ∈ s ⟶ 0 < f x) ⟶ real_log_convex_on f s ⟷ real_log_convex_on (log ∘ f) s"
+                "⟶ (∀x. x ∈ s ⟶ 0 < f x) ⟶ real_log_convex_on f s ⟷ real_convex_on (log ∘ f) s"
             ],
+            "source": {
+                "function": "real_log_convex_on",
+                "line": 4300,
+                "module": "scripts.library_pyproofs.transcendentals"
+            },
             "ty": "thm",
             "vars": {
                 "f": "real ⇒ real",

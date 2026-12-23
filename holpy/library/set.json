@@ -19906,10 +19906,791 @@
                 "hint_backward1"
             ],
             "name": "finite_induct_delete",
+            "num_gaps": 0,
+            "proof": [
+                {
+                    "args": "s = ∅",
+                    "id": "0",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "s = ∅ ⊢ s = ∅"
+                },
+                {
+                    "args": "",
+                    "id": "1",
+                    "prevs": [
+                        "0"
+                    ],
+                    "rule": "symmetric",
+                    "th": "s = ∅ ⊢ ∅ = s"
+                },
+                {
+                    "args": "P ∅",
+                    "id": "2",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "P ∅ ⊢ P ∅"
+                },
+                {
+                    "args": "",
+                    "id": "3",
+                    "prevs": [
+                        "1",
+                        "2"
+                    ],
+                    "rule": "rewrite_fact_with_prev",
+                    "th": "s = ∅, P ∅ ⊢ P s"
+                },
+                {
+                    "args": "s = ∅",
+                    "id": "4",
+                    "prevs": [
+                        "3"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "P ∅ ⊢ s = ∅ ⟶ P s"
+                },
+                {
+                    "args": "∀t. finite t ⟶ ¬(t = ∅) ⟶ (∃x. x ∈ t ∧ (P (delete t x) ⟶ P t))",
+                    "id": "5",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "∀t. finite t ⟶ ¬(t = ∅) ⟶ (∃x. x ∈ t ∧ (P (delete t x) ⟶ P t)) ⊢ ∀t. finite t ⟶ ¬(t = ∅) ⟶ (∃x. x ∈ t ∧ (P (delete t x) ⟶ P t))"
+                },
+                {
+                    "args": "s",
+                    "id": "6",
+                    "prevs": [
+                        "5"
+                    ],
+                    "rule": "forall_elim",
+                    "th": "∀t. finite t ⟶ ¬(t = ∅) ⟶ (∃x. x ∈ t ∧ (P (delete t x) ⟶ P t)) ⊢ finite s ⟶ ¬(s = ∅) ⟶ (∃x. x ∈ s ∧ (P (delete s x) ⟶ P s))"
+                },
+                {
+                    "args": "finite s",
+                    "id": "7",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "finite s ⊢ finite s"
+                },
+                {
+                    "args": "",
+                    "id": "8",
+                    "prevs": [
+                        "6",
+                        "7"
+                    ],
+                    "rule": "implies_elim",
+                    "th": "∀t. finite t ⟶ ¬(t = ∅) ⟶ (∃x. x ∈ t ∧ (P (delete t x) ⟶ P t)), finite s ⊢ ¬(s = ∅) ⟶ (∃x. x ∈ s ∧ (P (delete s x) ⟶ P s))"
+                },
+                {
+                    "args": "¬(s = ∅)",
+                    "id": "9",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "¬(s = ∅) ⊢ ¬(s = ∅)"
+                },
+                {
+                    "args": "",
+                    "id": "10",
+                    "prevs": [
+                        "8",
+                        "9"
+                    ],
+                    "rule": "implies_elim",
+                    "th": "∀t. finite t ⟶ ¬(t = ∅) ⟶ (∃x. x ∈ t ∧ (P (delete t x) ⟶ P t)), finite s, ¬(s = ∅) ⊢ ∃x. x ∈ s ∧ (P (delete s x) ⟶ P s)"
+                },
+                {
+                    "args": "x ∈ s ∧ (P (delete s x) ⟶ P s)",
+                    "id": "11",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "x ∈ s ∧ (P (delete s x) ⟶ P s) ⊢ x ∈ s ∧ (P (delete s x) ⟶ P s)"
+                },
+                {
+                    "args": "conjD2",
+                    "id": "12",
+                    "prevs": [
+                        "11"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "x ∈ s ∧ (P (delete s x) ⟶ P s) ⊢ P (delete s x) ⟶ P s"
+                },
+                {
+                    "args": "∀j. j < k ⟶ (∀s. ∀P. card s = j ⟶ finite s ⟶ P ∅ ⟶ (∀t. finite t ⟶ ¬(t = ∅) ⟶ (∃x::'a. x ∈ t ∧ (P (delete t x) ⟶ P t))) ⟶ P s)",
+                    "id": "13",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "∀j. j < k ⟶ (∀s. ∀P. card s = j ⟶ finite s ⟶ P ∅ ⟶ (∀t. finite t ⟶ ¬(t = ∅) ⟶ (∃x::'a. x ∈ t ∧ (P (delete t x) ⟶ P t))) ⟶ P s) ⊢ ∀j. j < k ⟶ (∀s. ∀P. card s = j ⟶ finite s ⟶ P ∅ ⟶ (∀t. finite t ⟶ ¬(t = ∅) ⟶ (∃x::'a. x ∈ t ∧ (P (delete t x) ⟶ P t))) ⟶ P s)"
+                },
+                {
+                    "args": "card (delete s x)",
+                    "id": "14",
+                    "prevs": [
+                        "13"
+                    ],
+                    "rule": "forall_elim",
+                    "th": "∀j. j < k ⟶ (∀s. ∀P. card s = j ⟶ finite s ⟶ P ∅ ⟶ (∀t. finite t ⟶ ¬(t = ∅) ⟶ (∃x::'a. x ∈ t ∧ (P (delete t x) ⟶ P t))) ⟶ P s) ⊢ card (delete s x) < k ⟶ (∀s1. ∀P. card s1 = card (delete s x) ⟶ finite s1 ⟶ P ∅ ⟶ (∀t. finite t ⟶ ¬(t = ∅) ⟶ (∃x1::'a. x1 ∈ t ∧ (P (delete t x1) ⟶ P t))) ⟶ P s1)"
+                },
+                {
+                    "args": "(equals::bool ⇒ bool ⇒ bool)",
+                    "id": "15",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ (equals::bool ⇒ bool ⇒ bool) = equals"
+                },
+                {
+                    "args": "(λ_taut_z. card (delete s x) < _taut_z) (card s)",
+                    "id": "16",
+                    "prevs": [],
+                    "rule": "beta_conv",
+                    "th": "⊢ (λ_taut_z. card (delete s x) < _taut_z) (card s) ⟷ card (delete s x) < card s"
+                },
+                {
+                    "args": "",
+                    "id": "17",
+                    "prevs": [
+                        "15",
+                        "16"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ (equals ((λ_taut_z. card (delete s x) < _taut_z) (card s))) = (equals (card (delete s x) < card s))"
+                },
+                {
+                    "args": "(λ_taut_z. card (delete s x) < _taut_z) k",
+                    "id": "18",
+                    "prevs": [],
+                    "rule": "beta_conv",
+                    "th": "⊢ (λ_taut_z. card (delete s x) < _taut_z) k ⟷ card (delete s x) < k"
+                },
+                {
+                    "args": "",
+                    "id": "19",
+                    "prevs": [
+                        "17",
+                        "18"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ ((λ_taut_z. card (delete s x) < _taut_z) (card s) ⟷ (λ_taut_z. card (delete s x) < _taut_z) k) ⟷ card (delete s x) < card s ⟷ card (delete s x) < k"
+                },
+                {
+                    "args": "λ_taut_z. card (delete s x) < _taut_z",
+                    "id": "20",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ (λ_taut_z. card (delete s x) < _taut_z) = (λ_taut_z. card (delete s x) < _taut_z)"
+                },
+                {
+                    "args": "card s = k",
+                    "id": "21",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "card s = k ⊢ card s = k"
+                },
+                {
+                    "args": "",
+                    "id": "22",
+                    "prevs": [
+                        "20",
+                        "21"
+                    ],
+                    "rule": "combination",
+                    "th": "card s = k ⊢ (λ_taut_z. card (delete s x) < _taut_z) (card s) ⟷ (λ_taut_z. card (delete s x) < _taut_z) k"
+                },
+                {
+                    "args": "",
+                    "id": "23",
+                    "prevs": [
+                        "19",
+                        "22"
+                    ],
+                    "rule": "equal_elim",
+                    "th": "card s = k ⊢ card (delete s x) < card s ⟷ card (delete s x) < k"
+                },
+                {
+                    "args": "(card::'a set ⇒ nat)",
+                    "id": "24",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ (card::'a set ⇒ nat) = card"
+                },
+                {
+                    "args": "conjD1",
+                    "id": "25",
+                    "prevs": [
+                        "11"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "x ∈ s ∧ (P (delete s x) ⟶ P s) ⊢ x ∈ s"
+                },
+                {
+                    "args": "insert_delete, {'a: 'a, A: s, x: (x::'a)}",
+                    "id": "26",
+                    "prevs": [
+                        "25"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "x ∈ s ∧ (P (delete s x) ⟶ P s) ⊢ insert x (delete s x) = s"
+                },
+                {
+                    "args": "",
+                    "id": "27",
+                    "prevs": [
+                        "24",
+                        "26"
+                    ],
+                    "rule": "combination",
+                    "th": "x ∈ s ∧ (P (delete s x) ⟶ P s) ⊢ card (insert x (delete s x)) = card s"
+                },
+                {
+                    "args": "",
+                    "id": "28",
+                    "prevs": [
+                        "27"
+                    ],
+                    "rule": "symmetric",
+                    "th": "x ∈ s ∧ (P (delete s x) ⟶ P s) ⊢ card s = card (insert x (delete s x))"
+                },
+                {
+                    "args": "finite_delete_imp, {'a: 'a, s: s, x: (x::'a)}",
+                    "id": "29",
+                    "prevs": [
+                        "7"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "finite s ⊢ finite (delete s x)"
+                },
+                {
+                    "args": "card_insert, {'a: 'a, s: delete s x, x: (x::'a)}",
+                    "id": "30",
+                    "prevs": [
+                        "29"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "finite s ⊢ card (insert x (delete s x)) = (if x ∈ delete s x then card (delete s x) else Suc (card (delete s x)))"
+                },
+                {
+                    "args": "",
+                    "id": "31",
+                    "prevs": [
+                        "28",
+                        "30"
+                    ],
+                    "rule": "transitive",
+                    "th": "x ∈ s ∧ (P (delete s x) ⟶ P s), finite s ⊢ card s = (if x ∈ delete s x then card (delete s x) else Suc (card (delete s x)))"
+                },
+                {
+                    "args": "classical, {A: ¬(x ∈ delete s x)}",
+                    "id": "32",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ ¬(x ∈ delete s x) ∨ ¬¬(x ∈ delete s x)"
+                },
+                {
+                    "args": "¬(x ∈ delete s x)",
+                    "id": "33",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "¬(x ∈ delete s x) ⊢ ¬(x ∈ delete s x)"
+                },
+                {
+                    "args": "¬(x ∈ delete s x)",
+                    "id": "34",
+                    "prevs": [
+                        "33"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ ¬(x ∈ delete s x) ⟶ ¬(x ∈ delete s x)"
+                },
+                {
+                    "args": "classical, {A: x ∈ delete s x}",
+                    "id": "35",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ x ∈ delete s x ∨ ¬(x ∈ delete s x)"
+                },
+                {
+                    "args": "member_delete, {'a: 'a, A: s, x: (x::'a), y: (x::'a)}",
+                    "id": "36",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ x ∈ delete s x ⟷ ¬(x = x) ∧ x ∈ s"
+                },
+                {
+                    "args": "x ∈ delete s x",
+                    "id": "37",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "x ∈ delete s x ⊢ x ∈ delete s x"
+                },
+                {
+                    "args": "",
+                    "id": "38",
+                    "prevs": [
+                        "36",
+                        "37"
+                    ],
+                    "rule": "equal_elim",
+                    "th": "x ∈ delete s x ⊢ ¬(x = x) ∧ x ∈ s"
+                },
+                {
+                    "args": "conjD1, {A: ¬((x::'a) = x), B: x ∈ s}",
+                    "id": "39",
+                    "prevs": [
+                        "38"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "x ∈ delete s x ⊢ ¬((x::'a) = x)"
+                },
+                {
+                    "args": "(x::'a)",
+                    "id": "40",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ (x::'a) = x"
+                },
+                {
+                    "args": "negE, {A: (x::'a) = x}",
+                    "id": "41",
+                    "prevs": [
+                        "39",
+                        "40"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "x ∈ delete s x ⊢ false"
+                },
+                {
+                    "args": "x ∈ delete s x",
+                    "id": "42",
+                    "prevs": [
+                        "41"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ x ∈ delete s x ⟶ false"
+                },
+                {
+                    "args": "¬¬(x ∈ delete s x)",
+                    "id": "43",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "¬¬(x ∈ delete s x) ⊢ ¬¬(x ∈ delete s x)"
+                },
+                {
+                    "args": "negE",
+                    "id": "44",
+                    "prevs": [
+                        "43",
+                        "33"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬¬(x ∈ delete s x), ¬(x ∈ delete s x) ⊢ false"
+                },
+                {
+                    "args": "¬(x ∈ delete s x)",
+                    "id": "45",
+                    "prevs": [
+                        "44"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬¬(x ∈ delete s x) ⊢ ¬(x ∈ delete s x) ⟶ false"
+                },
+                {
+                    "args": "disjE, {A: x ∈ delete s x, B: ¬(x ∈ delete s x), C: false}",
+                    "id": "46",
+                    "prevs": [
+                        "35",
+                        "42",
+                        "45"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬¬(x ∈ delete s x) ⊢ false"
+                },
+                {
+                    "args": "falseE, {A: ¬(x ∈ delete s x)}",
+                    "id": "47",
+                    "prevs": [
+                        "46"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬¬(x ∈ delete s x) ⊢ ¬(x ∈ delete s x)"
+                },
+                {
+                    "args": "¬¬(x ∈ delete s x)",
+                    "id": "48",
+                    "prevs": [
+                        "47"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ ¬¬(x ∈ delete s x) ⟶ ¬(x ∈ delete s x)"
+                },
+                {
+                    "args": "disjE, {A: ¬(x ∈ delete s x), B: ¬¬(x ∈ delete s x), C: ¬(x ∈ delete s x)}",
+                    "id": "49",
+                    "prevs": [
+                        "32",
+                        "34",
+                        "48"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ ¬(x ∈ delete s x)"
+                },
+                {
+                    "args": "if_not_P, {'a: nat, P: x ∈ delete s x, x: card (delete s x), y: Suc (card (delete s x))}",
+                    "id": "50",
+                    "prevs": [
+                        "49"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ (if x ∈ delete s x then card (delete s x) else Suc (card (delete s x))) = Suc (card (delete s x))"
+                },
+                {
+                    "args": "",
+                    "id": "51",
+                    "prevs": [
+                        "31",
+                        "50"
+                    ],
+                    "rule": "transitive",
+                    "th": "x ∈ s ∧ (P (delete s x) ⟶ P s), finite s ⊢ card s = Suc (card (delete s x))"
+                },
+                {
+                    "args": "",
+                    "id": "52",
+                    "prevs": [
+                        "51"
+                    ],
+                    "rule": "symmetric",
+                    "th": "x ∈ s ∧ (P (delete s x) ⟶ P s), finite s ⊢ Suc (card (delete s x)) = card s"
+                },
+                {
+                    "args": "less_Suc_lesseq, {m: card (delete s x), n: card (delete s x)}",
+                    "id": "53",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ card (delete s x) < Suc (card (delete s x)) ⟷ card (delete s x) ≤ card (delete s x)"
+                },
+                {
+                    "args": "",
+                    "id": "54",
+                    "prevs": [
+                        "53"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ card (delete s x) ≤ card (delete s x) ⟷ card (delete s x) < Suc (card (delete s x))"
+                },
+                {
+                    "args": "less_eq_refl, {n: card (delete s x)}",
+                    "id": "55",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ card (delete s x) ≤ card (delete s x)"
+                },
+                {
+                    "args": "",
+                    "id": "56",
+                    "prevs": [
+                        "54",
+                        "55"
+                    ],
+                    "rule": "rewrite_fact_with_prev",
+                    "th": "⊢ card (delete s x) < Suc (card (delete s x))"
+                },
+                {
+                    "args": "",
+                    "id": "57",
+                    "prevs": [
+                        "52",
+                        "56"
+                    ],
+                    "rule": "rewrite_fact_with_prev",
+                    "th": "x ∈ s ∧ (P (delete s x) ⟶ P s), finite s ⊢ card (delete s x) < card s"
+                },
+                {
+                    "args": "",
+                    "id": "58",
+                    "prevs": [
+                        "23",
+                        "57"
+                    ],
+                    "rule": "equal_elim",
+                    "th": "card s = k, x ∈ s ∧ (P (delete s x) ⟶ P s), finite s ⊢ card (delete s x) < k"
+                },
+                {
+                    "args": "",
+                    "id": "59",
+                    "prevs": [
+                        "14",
+                        "58"
+                    ],
+                    "rule": "implies_elim",
+                    "th": "∀j. j < k ⟶ (∀s. ∀P. card s = j ⟶ finite s ⟶ P ∅ ⟶ (∀t. finite t ⟶ ¬(t = ∅) ⟶ (∃x::'a. x ∈ t ∧ (P (delete t x) ⟶ P t))) ⟶ P s), card s = k, x ∈ s ∧ (P (delete s x) ⟶ P s), finite s ⊢ ∀s1. ∀P. card s1 = card (delete s x) ⟶ finite s1 ⟶ P ∅ ⟶ (∀t. finite t ⟶ ¬(t = ∅) ⟶ (∃x1::'a. x1 ∈ t ∧ (P (delete t x1) ⟶ P t))) ⟶ P s1"
+                },
+                {
+                    "args": "delete s x",
+                    "id": "60",
+                    "prevs": [
+                        "59"
+                    ],
+                    "rule": "forall_elim",
+                    "th": "∀j. j < k ⟶ (∀s. ∀P. card s = j ⟶ finite s ⟶ P ∅ ⟶ (∀t. finite t ⟶ ¬(t = ∅) ⟶ (∃x::'a. x ∈ t ∧ (P (delete t x) ⟶ P t))) ⟶ P s), card s = k, x ∈ s ∧ (P (delete s x) ⟶ P s), finite s ⊢ ∀P. card (delete s x) = card (delete s x) ⟶ finite (delete s x) ⟶ P ∅ ⟶ (∀t. finite t ⟶ ¬(t = ∅) ⟶ (∃x1. x1 ∈ t ∧ (P (delete t x1) ⟶ P t))) ⟶ P (delete s x)"
+                },
+                {
+                    "args": "P",
+                    "id": "61",
+                    "prevs": [
+                        "60"
+                    ],
+                    "rule": "forall_elim",
+                    "th": "∀j. j < k ⟶ (∀s. ∀P. card s = j ⟶ finite s ⟶ P ∅ ⟶ (∀t. finite t ⟶ ¬(t = ∅) ⟶ (∃x::'a. x ∈ t ∧ (P (delete t x) ⟶ P t))) ⟶ P s), card s = k, x ∈ s ∧ (P (delete s x) ⟶ P s), finite s ⊢ card (delete s x) = card (delete s x) ⟶ finite (delete s x) ⟶ P ∅ ⟶ (∀t. finite t ⟶ ¬(t = ∅) ⟶ (∃x1. x1 ∈ t ∧ (P (delete t x1) ⟶ P t))) ⟶ P (delete s x)"
+                },
+                {
+                    "args": "card (delete s x)",
+                    "id": "62",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ card (delete s x) = card (delete s x)"
+                },
+                {
+                    "args": "",
+                    "id": "63",
+                    "prevs": [
+                        "61",
+                        "62"
+                    ],
+                    "rule": "implies_elim",
+                    "th": "∀j. j < k ⟶ (∀s. ∀P. card s = j ⟶ finite s ⟶ P ∅ ⟶ (∀t. finite t ⟶ ¬(t = ∅) ⟶ (∃x::'a. x ∈ t ∧ (P (delete t x) ⟶ P t))) ⟶ P s), card s = k, x ∈ s ∧ (P (delete s x) ⟶ P s), finite s ⊢ finite (delete s x) ⟶ P ∅ ⟶ (∀t. finite t ⟶ ¬(t = ∅) ⟶ (∃x1. x1 ∈ t ∧ (P (delete t x1) ⟶ P t))) ⟶ P (delete s x)"
+                },
+                {
+                    "args": "",
+                    "id": "64",
+                    "prevs": [
+                        "63",
+                        "29"
+                    ],
+                    "rule": "implies_elim",
+                    "th": "∀j. j < k ⟶ (∀s. ∀P. card s = j ⟶ finite s ⟶ P ∅ ⟶ (∀t. finite t ⟶ ¬(t = ∅) ⟶ (∃x::'a. x ∈ t ∧ (P (delete t x) ⟶ P t))) ⟶ P s), card s = k, x ∈ s ∧ (P (delete s x) ⟶ P s), finite s ⊢ P ∅ ⟶ (∀t. finite t ⟶ ¬(t = ∅) ⟶ (∃x1. x1 ∈ t ∧ (P (delete t x1) ⟶ P t))) ⟶ P (delete s x)"
+                },
+                {
+                    "args": "",
+                    "id": "65",
+                    "prevs": [
+                        "64",
+                        "2"
+                    ],
+                    "rule": "implies_elim",
+                    "th": "∀j. j < k ⟶ (∀s. ∀P. card s = j ⟶ finite s ⟶ P ∅ ⟶ (∀t. finite t ⟶ ¬(t = ∅) ⟶ (∃x::'a. x ∈ t ∧ (P (delete t x) ⟶ P t))) ⟶ P s), card s = k, x ∈ s ∧ (P (delete s x) ⟶ P s), finite s, P ∅ ⊢ (∀t. finite t ⟶ ¬(t = ∅) ⟶ (∃x1. x1 ∈ t ∧ (P (delete t x1) ⟶ P t))) ⟶ P (delete s x)"
+                },
+                {
+                    "args": "",
+                    "id": "66",
+                    "prevs": [
+                        "65",
+                        "5"
+                    ],
+                    "rule": "implies_elim",
+                    "th": "∀j. j < k ⟶ (∀s. ∀P. card s = j ⟶ finite s ⟶ P ∅ ⟶ (∀t. finite t ⟶ ¬(t = ∅) ⟶ (∃x::'a. x ∈ t ∧ (P (delete t x) ⟶ P t))) ⟶ P s), card s = k, x ∈ s ∧ (P (delete s x) ⟶ P s), finite s, P ∅, ∀t. finite t ⟶ ¬(t = ∅) ⟶ (∃x. x ∈ t ∧ (P (delete t x) ⟶ P t)) ⊢ P (delete s x)"
+                },
+                {
+                    "args": "",
+                    "id": "67",
+                    "prevs": [
+                        "12",
+                        "66"
+                    ],
+                    "rule": "implies_elim",
+                    "th": "x ∈ s ∧ (P (delete s x) ⟶ P s), ∀j. j < k ⟶ (∀s. ∀P. card s = j ⟶ finite s ⟶ P ∅ ⟶ (∀t. finite t ⟶ ¬(t = ∅) ⟶ (∃x::'a. x ∈ t ∧ (P (delete t x) ⟶ P t))) ⟶ P s), card s = k, finite s, P ∅, ∀t. finite t ⟶ ¬(t = ∅) ⟶ (∃x. x ∈ t ∧ (P (delete t x) ⟶ P t)) ⊢ P s"
+                },
+                {
+                    "args": "x ∈ s ∧ (P (delete s x) ⟶ P s)",
+                    "id": "68",
+                    "prevs": [
+                        "67"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "∀j. j < k ⟶ (∀s. ∀P. card s = j ⟶ finite s ⟶ P ∅ ⟶ (∀t. finite t ⟶ ¬(t = ∅) ⟶ (∃x::'a. x ∈ t ∧ (P (delete t x) ⟶ P t))) ⟶ P s), card s = k, finite s, P ∅, ∀t. finite t ⟶ ¬(t = ∅) ⟶ (∃x. x ∈ t ∧ (P (delete t x) ⟶ P t)) ⊢ x ∈ s ∧ (P (delete s x) ⟶ P s) ⟶ P s"
+                },
+                {
+                    "args": "(x::'a)",
+                    "id": "69",
+                    "prevs": [
+                        "68"
+                    ],
+                    "rule": "forall_intr",
+                    "th": "∀j. j < k ⟶ (∀s. ∀P. card s = j ⟶ finite s ⟶ P ∅ ⟶ (∀t. finite t ⟶ ¬(t = ∅) ⟶ (∃x::'a. x ∈ t ∧ (P (delete t x) ⟶ P t))) ⟶ P s), card s = k, finite s, P ∅, ∀t. finite t ⟶ ¬(t = ∅) ⟶ (∃x. x ∈ t ∧ (P (delete t x) ⟶ P t)) ⊢ ∀x. x ∈ s ∧ (P (delete s x) ⟶ P s) ⟶ P s"
+                },
+                {
+                    "args": "exE",
+                    "id": "70",
+                    "prevs": [
+                        "10",
+                        "69"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "∀t. finite t ⟶ ¬(t = ∅) ⟶ (∃x. x ∈ t ∧ (P (delete t x) ⟶ P t)), finite s, ¬(s = ∅), ∀j. j < k ⟶ (∀s. ∀P. card s = j ⟶ finite s ⟶ P ∅ ⟶ (∀t. finite t ⟶ ¬(t = ∅) ⟶ (∃x::'a. x ∈ t ∧ (P (delete t x) ⟶ P t))) ⟶ P s), card s = k, P ∅ ⊢ P s"
+                },
+                {
+                    "args": "¬(s = ∅)",
+                    "id": "71",
+                    "prevs": [
+                        "70"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "∀t. finite t ⟶ ¬(t = ∅) ⟶ (∃x. x ∈ t ∧ (P (delete t x) ⟶ P t)), finite s, ∀j. j < k ⟶ (∀s. ∀P. card s = j ⟶ finite s ⟶ P ∅ ⟶ (∀t. finite t ⟶ ¬(t = ∅) ⟶ (∃x::'a. x ∈ t ∧ (P (delete t x) ⟶ P t))) ⟶ P s), card s = k, P ∅ ⊢ ¬(s = ∅) ⟶ P s"
+                },
+                {
+                    "args": "classical_cases",
+                    "id": "72",
+                    "prevs": [
+                        "4",
+                        "71"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "P ∅, ∀t. finite t ⟶ ¬(t = ∅) ⟶ (∃x. x ∈ t ∧ (P (delete t x) ⟶ P t)), finite s, ∀j. j < k ⟶ (∀s. ∀P. card s = j ⟶ finite s ⟶ P ∅ ⟶ (∀t. finite t ⟶ ¬(t = ∅) ⟶ (∃x::'a. x ∈ t ∧ (P (delete t x) ⟶ P t))) ⟶ P s), card s = k ⊢ P s"
+                },
+                {
+                    "args": "∀t. finite t ⟶ ¬(t = ∅) ⟶ (∃x. x ∈ t ∧ (P (delete t x) ⟶ P t))",
+                    "id": "73",
+                    "prevs": [
+                        "72"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "P ∅, finite s, ∀j. j < k ⟶ (∀s. ∀P. card s = j ⟶ finite s ⟶ P ∅ ⟶ (∀t. finite t ⟶ ¬(t = ∅) ⟶ (∃x::'a. x ∈ t ∧ (P (delete t x) ⟶ P t))) ⟶ P s), card s = k ⊢ (∀t. finite t ⟶ ¬(t = ∅) ⟶ (∃x. x ∈ t ∧ (P (delete t x) ⟶ P t))) ⟶ P s"
+                },
+                {
+                    "args": "P ∅",
+                    "id": "74",
+                    "prevs": [
+                        "73"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "finite s, ∀j. j < k ⟶ (∀s. ∀P. card s = j ⟶ finite s ⟶ P ∅ ⟶ (∀t. finite t ⟶ ¬(t = ∅) ⟶ (∃x::'a. x ∈ t ∧ (P (delete t x) ⟶ P t))) ⟶ P s), card s = k ⊢ P ∅ ⟶ (∀t. finite t ⟶ ¬(t = ∅) ⟶ (∃x. x ∈ t ∧ (P (delete t x) ⟶ P t))) ⟶ P s"
+                },
+                {
+                    "args": "finite s",
+                    "id": "75",
+                    "prevs": [
+                        "74"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "∀j. j < k ⟶ (∀s. ∀P. card s = j ⟶ finite s ⟶ P ∅ ⟶ (∀t. finite t ⟶ ¬(t = ∅) ⟶ (∃x::'a. x ∈ t ∧ (P (delete t x) ⟶ P t))) ⟶ P s), card s = k ⊢ finite s ⟶ P ∅ ⟶ (∀t. finite t ⟶ ¬(t = ∅) ⟶ (∃x. x ∈ t ∧ (P (delete t x) ⟶ P t))) ⟶ P s"
+                },
+                {
+                    "args": "card s = k",
+                    "id": "76",
+                    "prevs": [
+                        "75"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "∀j. j < k ⟶ (∀s. ∀P. card s = j ⟶ finite s ⟶ P ∅ ⟶ (∀t. finite t ⟶ ¬(t = ∅) ⟶ (∃x::'a. x ∈ t ∧ (P (delete t x) ⟶ P t))) ⟶ P s) ⊢ card s = k ⟶ finite s ⟶ P ∅ ⟶ (∀t. finite t ⟶ ¬(t = ∅) ⟶ (∃x. x ∈ t ∧ (P (delete t x) ⟶ P t))) ⟶ P s"
+                },
+                {
+                    "args": "P",
+                    "id": "77",
+                    "prevs": [
+                        "76"
+                    ],
+                    "rule": "forall_intr",
+                    "th": "∀j. j < k ⟶ (∀s. ∀P. card s = j ⟶ finite s ⟶ P ∅ ⟶ (∀t. finite t ⟶ ¬(t = ∅) ⟶ (∃x::'a. x ∈ t ∧ (P (delete t x) ⟶ P t))) ⟶ P s) ⊢ ∀P. card s = k ⟶ finite s ⟶ P ∅ ⟶ (∀t. finite t ⟶ ¬(t = ∅) ⟶ (∃x. x ∈ t ∧ (P (delete t x) ⟶ P t))) ⟶ P s"
+                },
+                {
+                    "args": "s",
+                    "id": "78",
+                    "prevs": [
+                        "77"
+                    ],
+                    "rule": "forall_intr",
+                    "th": "∀j. j < k ⟶ (∀s. ∀P. card s = j ⟶ finite s ⟶ P ∅ ⟶ (∀t. finite t ⟶ ¬(t = ∅) ⟶ (∃x::'a. x ∈ t ∧ (P (delete t x) ⟶ P t))) ⟶ P s) ⊢ ∀s. ∀P. card s = k ⟶ finite s ⟶ P ∅ ⟶ (∀t. finite t ⟶ ¬(t = ∅) ⟶ (∃x::'a. x ∈ t ∧ (P (delete t x) ⟶ P t))) ⟶ P s"
+                },
+                {
+                    "args": "∀j. j < k ⟶ (∀s. ∀P. card s = j ⟶ finite s ⟶ P ∅ ⟶ (∀t. finite t ⟶ ¬(t = ∅) ⟶ (∃x::'a. x ∈ t ∧ (P (delete t x) ⟶ P t))) ⟶ P s)",
+                    "id": "79",
+                    "prevs": [
+                        "78"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ (∀j. j < k ⟶ (∀s. ∀P. card s = j ⟶ finite s ⟶ P ∅ ⟶ (∀t. finite t ⟶ ¬(t = ∅) ⟶ (∃x::'a. x ∈ t ∧ (P (delete t x) ⟶ P t))) ⟶ P s)) ⟶ (∀s. ∀P. card s = k ⟶ finite s ⟶ P ∅ ⟶ (∀t. finite t ⟶ ¬(t = ∅) ⟶ (∃x::'a. x ∈ t ∧ (P (delete t x) ⟶ P t))) ⟶ P s)"
+                },
+                {
+                    "args": "(k::nat)",
+                    "id": "80",
+                    "prevs": [
+                        "79"
+                    ],
+                    "rule": "forall_intr",
+                    "th": "⊢ ∀k. (∀j. j < k ⟶ (∀s. ∀P. card s = j ⟶ finite s ⟶ P ∅ ⟶ (∀t. finite t ⟶ ¬(t = ∅) ⟶ (∃x::'a. x ∈ t ∧ (P (delete t x) ⟶ P t))) ⟶ P s)) ⟶ (∀s. ∀P. card s = k ⟶ finite s ⟶ P ∅ ⟶ (∀t. finite t ⟶ ¬(t = ∅) ⟶ (∃x::'a. x ∈ t ∧ (P (delete t x) ⟶ P t))) ⟶ P s)"
+                },
+                {
+                    "args": "nat_WF, (k::nat), ∀s. ∀P. card s = k ⟶ finite s ⟶ P ∅ ⟶ (∀t. finite t ⟶ ¬(t = ∅) ⟶ (∃x::'a. x ∈ t ∧ (P (delete t x) ⟶ P t))) ⟶ P s",
+                    "id": "81",
+                    "prevs": [
+                        "80"
+                    ],
+                    "rule": "induct",
+                    "th": "⊢ ∀s. ∀P. card s = k ⟶ finite s ⟶ P ∅ ⟶ (∀t. finite t ⟶ ¬(t = ∅) ⟶ (∃x::'a. x ∈ t ∧ (P (delete t x) ⟶ P t))) ⟶ P s"
+                },
+                {
+                    "args": "(k::nat)",
+                    "id": "82",
+                    "prevs": [
+                        "81"
+                    ],
+                    "rule": "forall_intr",
+                    "th": "⊢ ∀k. ∀s. ∀P. card s = k ⟶ finite s ⟶ P ∅ ⟶ (∀t. finite t ⟶ ¬(t = ∅) ⟶ (∃x::'a. x ∈ t ∧ (P (delete t x) ⟶ P t))) ⟶ P s"
+                },
+                {
+                    "args": "card s",
+                    "id": "83",
+                    "prevs": [
+                        "82"
+                    ],
+                    "rule": "forall_elim",
+                    "th": "⊢ ∀s1. ∀P. card s1 = card s ⟶ finite s1 ⟶ P ∅ ⟶ (∀t. finite t ⟶ ¬(t = ∅) ⟶ (∃x::'a. x ∈ t ∧ (P (delete t x) ⟶ P t))) ⟶ P s1"
+                },
+                {
+                    "args": "s",
+                    "id": "84",
+                    "prevs": [
+                        "83"
+                    ],
+                    "rule": "forall_elim",
+                    "th": "⊢ ∀P. card s = card s ⟶ finite s ⟶ P ∅ ⟶ (∀t. finite t ⟶ ¬(t = ∅) ⟶ (∃x. x ∈ t ∧ (P (delete t x) ⟶ P t))) ⟶ P s"
+                },
+                {
+                    "args": "P",
+                    "id": "85",
+                    "prevs": [
+                        "84"
+                    ],
+                    "rule": "forall_elim",
+                    "th": "⊢ card s = card s ⟶ finite s ⟶ P ∅ ⟶ (∀t. finite t ⟶ ¬(t = ∅) ⟶ (∃x. x ∈ t ∧ (P (delete t x) ⟶ P t))) ⟶ P s"
+                },
+                {
+                    "args": "card s",
+                    "id": "86",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ card s = card s"
+                },
+                {
+                    "args": "",
+                    "id": "87",
+                    "prevs": [
+                        "85",
+                        "86"
+                    ],
+                    "rule": "implies_elim",
+                    "th": "⊢ finite s ⟶ P ∅ ⟶ (∀t. finite t ⟶ ¬(t = ∅) ⟶ (∃x. x ∈ t ∧ (P (delete t x) ⟶ P t))) ⟶ P s"
+                }
+            ],
             "prop": [
                 "finite s ",
-                "⟶ P ∅ ⟶ (∀s1. finite s1 ⟶ ¬(s1 = ∅) ⟶ (∃x. x ∈ s1 ⟶ P (delete s1 x) ⟶ P s1)) ⟶ P s"
+                "⟶ P ∅ ⟶ (∀s1. finite s1 ⟶ ¬(s1 = ∅) ⟶ (∃x. x ∈ s1 ∧ (P (delete s1 x) ⟶ P s1))) ⟶ P s"
             ],
+            "source": {
+                "function": "finite_induct_delete",
+                "line": 68,
+                "module": "scripts.library_pyproofs.set"
+            },
             "ty": "thm",
             "vars": {
                 "P": "'a set ⇒ bool",
