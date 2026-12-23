@@ -138,6 +138,10 @@ Supported syntax
                                 disjunctions, defining equations ``x == t`` substituted,
                                 ``p / q`` and ``sqrt t`` with known signs (``1 / a > 0``);
                                 ``by(auto)`` tries it before ``nlinarith``
+``k: P = by(compute)``          a claim about concrete values, evaluated with the definitions
+                                of the theory: exact rationals, ``if``, bounded ``for .. in
+                                range(5)``; no facts, no oracle, and not
+                                tried by ``by(auto)``
 ``k: a == b = ring``            commutative (semi)ring identities; ``power(x, k)`` with a
                                 numeral ``k <= 32`` counts as ``x * ... * x``
 ``match m:`` / ``case Suc(k):`` induction on a datatype: one ``case`` per constructor, the
@@ -263,10 +267,11 @@ from holpy.pyproof.check import check_module
 from holpy.pyproof.resolvers import _resolve_auto  # noqa: F401  (registers by(auto))
 from holpy.pyproof import z3_resolver  # noqa: F401  (registers by(z3); imports no z3)
 from holpy.pyproof.mp_arith_resolver import _resolve_mp_arith  # noqa: F401  (registers by(mp_arith))
+from holpy.pyproof.compute_resolver import _resolve_compute  # noqa: F401  (registers by(compute))
 from holpy.pyproof.structures import Structure, hol_type
 from holpy.pyproof.tyvars import equal_up_to_tyvars, rename_tyvars
 from holpy.pyproof.syntax import (L, auto, Fn, Pred, by, choose, given, implies, inv,
-                                        decreasing, eventually, induct, limit, lemmas, linarith, mp_arith, nlinarith, arith, ring, show, simp, sorry)
+                                        decreasing, eventually, induct, limit, lemmas, linarith, mp_arith, nlinarith, arith, compute, ring, show, simp, sorry)
 from holpy.pyproof.syntax import axiom
 
 # type names usable as type arguments at class level: ``class NatLe(TotalOrder[nat])``
@@ -275,7 +280,7 @@ real = hol_type("real")
 
 __all__ = [
     "DOMAINS", "RESOLVERS", "SIDE_LEMMAS", "SORTS", "TRANS", "CompiledTheorem", "Domain", "Fn", "Gap", "L",
-    "LazyTheorem", "Pred", "PyProofError", "PyProofWarning", "Resolver", "Sort", "SortInst", "auto", "decreasing", "induct", "linarith", "mp_arith", "nlinarith", "arith", "ring", "simp", "by",
+    "LazyTheorem", "Pred", "PyProofError", "PyProofWarning", "Resolver", "Sort", "SortInst", "auto", "decreasing", "induct", "linarith", "mp_arith", "nlinarith", "arith", "compute", "ring", "simp", "by",
     "choose", "eventually", "limit", "register_eventually", "register_limit", "register_sup", "register_inf", "closure", "sort_function", "register_aggregate", "register_unary", "register_unit", "compile_function", "compile_source", "equal_up_to_tyvars", "given", "implies", "inv",
     "lemmas", "register_domain", "register_resolver", "register_side_condition", "register_transitivity",
     "rename_tyvars", "report", "definition", "LazyDefinition", "compile_module",

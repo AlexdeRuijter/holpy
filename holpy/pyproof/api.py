@@ -135,6 +135,7 @@ def compile_ast(fn: ast.FunctionDef, *, filename: str, keep_going: bool = False,
         raise PyProofError(f"{filename}:{fn.lineno}: the statement of {fn.name!r} is not "
                            f"well typed: {type(err).__name__} {err}") from None
     pt = c.run(givens, goal, rest)
+    automation = _automation(fn, c)  # may add to c.cited
     if optimise.ENABLED:
         pt = optimise.optimise(pt)
     cites = list(c.cited)
@@ -143,17 +144,23 @@ def compile_ast(fn: ast.FunctionDef, *, filename: str, keep_going: bool = False,
                            [c.vars[a.arg] for a in fn.args.args], cites, rests,
                            auto_steps=list(c.auto_steps), oracle_steps=list(c.oracle_steps),
                            hyps={n: givens[k] for n, k in c.given_names.items()},
-                           warnings=list(c.warnings), automation=_automation(fn, c))
+                           warnings=list(c.warnings), automation=automation)
 
 
 def _automation(fn: ast.FunctionDef, c: _Compiler) -> list[Any]:
     """What each resolver step cites that the proof does not name (see
-    :mod:`holpy.pyproof.basis`)."""
-    from holpy.pyproof.basis import step_cites, _WORD
+    :mod:`holpy.pyproof.basis`). A theorem of the same module among them is recorded as
+    cited, so that this theorem is conditional when that one is."""
+    from holpy.pyproof.basis import cites_by_tactic, step_cites, _WORD
+    members = session.ACTIVE.by_name if session.ACTIVE is not None else {}
     named = set(_WORD.findall(ast.unparse(fn)))
     out = []
     for line, head, pt in c.resolver_steps:
-        got = step_cites(line, head, pt, named)
+        by_tactic = cites_by_tactic(pt, head)
+        for name in sorted(set().union(*by_tactic.values())):
+            if hasattr(members.get(name), "conditional"):
+                c.cited.setdefault(name, members[name])
+        got = step_cites(line, head, pt, named, by_tactic)
         if got is not None:
             out.append(got)
     return out
