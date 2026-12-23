@@ -46640,90 +46640,88 @@
                     "th": "⊢ j ≤ n ⟷ j ∈ {j1. j1 ≤ n}"
                 },
                 {
-                    "args": "2 ≤ p",
+                    "args": "lt_pow2_refl, {n: (j::nat)}",
                     "id": "3",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ (j::nat) < 2 ^ (j::nat)"
+                },
+                {
+                    "args": "lt_imp_le, {m: (j::nat), n: (2::nat) ^ (j::nat)}",
+                    "id": "4",
+                    "prevs": [
+                        "3"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ (j::nat) ≤ 2 ^ (j::nat)"
+                },
+                {
+                    "args": "2 ≤ p",
+                    "id": "5",
                     "prevs": [],
                     "rule": "assume",
                     "th": "2 ≤ p ⊢ 2 ≤ p"
                 },
                 {
+                    "args": "exp_mono_le_imp, {n: (j::nat), x: (2::nat), y: p}",
+                    "id": "6",
+                    "prevs": [
+                        "5"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "2 ≤ p ⊢ 2 ^ (j::nat) ≤ p ^ (j::nat)"
+                },
+                {
+                    "args": "less_eq_trans, {k: (j::nat), m: (2::nat) ^ (j::nat), n: p ^ (j::nat)}",
+                    "id": "7",
+                    "prevs": [
+                        "4",
+                        "6"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "2 ≤ p ⊢ j ≤ p ^ j"
+                },
+                {
                     "args": "member_collect, {'a: nat, P: λj. P j ∧ p ^ j ≤ n, x: (j::nat)}",
-                    "id": "4",
+                    "id": "8",
                     "prevs": [],
                     "rule": "apply_theorem_for",
                     "th": "⊢ j ∈ {j1. P j1 ∧ p ^ j1 ≤ n} ⟷ P j ∧ p ^ j ≤ n"
                 },
                 {
                     "args": "j ∈ {j1. P j1 ∧ p ^ j1 ≤ n}",
-                    "id": "5",
+                    "id": "9",
                     "prevs": [],
                     "rule": "assume",
                     "th": "j ∈ {j1. P j1 ∧ p ^ j1 ≤ n} ⊢ j ∈ {j1. P j1 ∧ p ^ j1 ≤ n}"
                 },
                 {
                     "args": "",
-                    "id": "6",
+                    "id": "10",
                     "prevs": [
-                        "4",
-                        "5"
+                        "8",
+                        "9"
                     ],
                     "rule": "equal_elim",
                     "th": "j ∈ {j1. P j1 ∧ p ^ j1 ≤ n} ⊢ P j ∧ p ^ j ≤ n"
                 },
                 {
                     "args": "conjD2",
-                    "id": "7",
+                    "id": "11",
                     "prevs": [
-                        "6"
+                        "10"
                     ],
                     "rule": "apply_theorem",
                     "th": "j ∈ {j1. P j1 ∧ p ^ j1 ≤ n} ⊢ p ^ (j::nat) ≤ n"
                 },
                 {
-                    "args": "lt_pow2_refl, {n: (j::nat)}",
-                    "id": "8",
-                    "prevs": [],
-                    "rule": "apply_theorem_for",
-                    "th": "⊢ (j::nat) < 2 ^ (j::nat)"
-                },
-                {
-                    "args": "exp_mono_le_imp, {n: (j::nat), x: (2::nat), y: p}",
-                    "id": "9",
-                    "prevs": [
-                        "3"
-                    ],
-                    "rule": "apply_theorem_for",
-                    "th": "2 ≤ p ⊢ 2 ^ (j::nat) ≤ p ^ (j::nat)"
-                },
-                {
-                    "args": "lte_trans, {k: (j::nat), m: (2::nat) ^ (j::nat), n: p ^ (j::nat)}",
-                    "id": "10",
-                    "prevs": [
-                        "8",
-                        "9"
-                    ],
-                    "rule": "apply_theorem_for",
-                    "th": "2 ≤ p ⊢ j < p ^ j"
-                },
-                {
-                    "args": "lte_trans, {k: (j::nat), m: p ^ (j::nat), n: n}",
-                    "id": "11",
-                    "prevs": [
-                        "10",
-                        "7"
-                    ],
-                    "rule": "apply_theorem_for",
-                    "th": "2 ≤ p, j ∈ {j1. P j1 ∧ p ^ j1 ≤ n} ⊢ j < n"
-                },
-                {
-                    "args": "j ≤ n",
+                    "args": "less_eq_trans, {k: (j::nat), m: p ^ (j::nat), n: n}",
                     "id": "12",
                     "prevs": [
-                        "3",
                         "7",
                         "11"
                     ],
-                    "rule": "nat_linarith",
+                    "rule": "apply_theorem_for",
                     "th": "2 ≤ p, j ∈ {j1. P j1 ∧ p ^ j1 ≤ n} ⊢ j ≤ n"
                 },
                 {

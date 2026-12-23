@@ -3,7 +3,7 @@
 
 from __future__ import annotations
 
-from holpy.pyproof import L, auto, by, given, linarith, show, theorem
+from holpy.pyproof import L, auto, by, given, show, theorem
 
 # Helper theorems this theory lacks: (theorem it follows, item without proof).
 NEW: list[tuple[str, dict]] = []
@@ -47,8 +47,8 @@ def finite_exp_le(p: nat, P: Pred[nat], n: nat):
     for j in {j for j in nat if P(j) & (power(p, j) <= n)}:
         iff: (j in {j for j in nat if P(j) & (power(p, j) <= n)}) == (P(j) & (power(p, j) <= n)) = L.member_collect
         small: power(p, j) <= n = auto
-        bound: j < power(2, j) <= power(p, j) <= n = by(L.lt_pow2_refl, L.exp_mono_le_imp, small)
-        le: j <= n = linarith
+        exp: j < power(2, j) = L.lt_pow2_refl
+        le: j <= power(2, j) <= power(p, j) <= n = by(L.lt_imp_le, L.exp_mono_le_imp, small)
         mem: j in {j for j in nat if j <= n} = L.member_collect(le)
     sub: {j for j in nat if P(j) & (power(p, j) <= n)} <= {j for j in nat if j <= n} = L.subsetI
     fin: finite({j for j in nat if j <= n}) = L.finite_natseg_le
