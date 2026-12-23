@@ -4283,6 +4283,16 @@ def log_ge_zero(x: real):
 
 
 @theorem(theory="transcendentals")
+def log_gt_zero(x: real):
+    given(h=0 < x)
+    show((log(x) > 0) == (x > 1))
+    one: 0 < real(1) = linarith
+    l: log(1) == 0 = L.log_1
+    m: (log(1) < log(x)) == (1 < x) = L.log_mono_lt
+    chain: (0 < log(x)) == (log(1) < log(x)) == (1 < x) = by(l, m)
+
+
+@theorem(theory="transcendentals")
 def acs_asn_sqrt_neg(x: real):
     given(h1=-1 <= x, h2=x <= 0)
     show(acs(x) == pi - asn(sqrt(1 - power(x, 2))))

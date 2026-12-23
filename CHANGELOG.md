@@ -163,9 +163,12 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   rest on it follows `real_fundamental_theorem_of_calculus`. `atn_sqrt_3`, `atn_inv_sqrt_3`
   and `pow_2_sqrt_abs_alt` follow `rpow_sqrt`; the last one moves from `real` to
   `transcendentals`, where the real power is defined.
+- **`log_gt_zero` gets the premise `0 < x`** (library), like `log_ge_zero`, and is proved:
+  `0 < x ⟶ (log x > 0 ⟷ x > 1)`. Without the premise it could not be proved, because `log x`
+  is unspecified for `x ≤ 0`.
 
-  Over the whole library, with the corrections above: ok 2,779 to 2,852, without proof 1,190
-  to 1,154, `sorry` 8 to 4, failing 1 to 0.
+  Over the whole library, with all corrections above: ok 2,779 to 2,853, without proof 1,190
+  to 1,153, `sorry` 8 to 4, failing 1 to 0.
 
 ## [0.3.0] - 2026-12-17
 
