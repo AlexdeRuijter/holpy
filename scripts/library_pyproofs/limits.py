@@ -1,81 +1,49 @@
-# ruff: noqa: F821
 """Proofs of the ``limits`` theorems: ε/N arguments with ``N1 + N2`` past both thresholds."""
 
 from __future__ import annotations
 
-from holpy.pyproof import L, by, choose, given, show, theorem
+from holpy.pyproof import (Fn, L, auto, by, choose, given, linarith, nat, real, show,
+                           theorem)
+from holpy.pyproof.library import has_limit
 
 
 @theorem(theory="limits")
 def has_limit_D2(f: Fn[nat, real], x: real, e: real):
-    given(hl=has_limit(f, x), he=0 < e)
+    lim, pos = given(has_limit(f, x), 0 < e)
     show(any(abs(f(n) - x) < e for n in nat))
-    assert any(all(abs(f(n) - x) < e for n in nat if N <= n) for N in nat), \
-        by(L.has_limit_D1, hl, he, name="ev")
-    N = choose(ev)
-    assert N <= N, by(L.less_eq_refl)
-    assert abs(f(N) - x) < e, by(auto)
-    assert any(abs(f(n) - x) < e for n in nat), by(witness=N)
+    N, near = choose(L.has_limit_D1(lim, pos))
+    return by(near(N), witness=N)
 
 
 @theorem(theory="limits")
 def has_limit_unique(f: Fn[nat, real], x: real, y: real):
-    given(hx=has_limit(f, x), hy=has_limit(f, y))
+    to_x, to_y = given(has_limit(f, x), has_limit(f, y))
     show(x == y)
-    if x < y:
-        assert 0 < (y - x) / 2, by(linarith)
-        assert any(all(abs(f(n) - x) < (y - x) / 2 for n in nat if N <= n) for N in nat), \
-            by(L.has_limit_D1, hx, name="ex1")
-        assert any(all(abs(f(n) - y) < (y - x) / 2 for n in nat if N <= n) for N in nat), \
-            by(L.has_limit_D1, hy, name="ex2")
-        N1 = choose(ex1)
-        N2 = choose(ex2)
-        assert N1 <= N1 + N2, by(L.le_add)
-        assert N2 <= N2 + N1 == N1 + N2, by(L.le_add, L.add_comm)
-        assert abs(f(N1 + N2) - x) < (y - x) / 2, by(auto)
-        assert abs(f(N1 + N2) - y) < (y - x) / 2, by(auto)
-        assert x == y, by(linarith)
-    else:
-        assert y <= x, by(linarith)
-        if y < x:
-            assert 0 < (x - y) / 2, by(linarith)
-            assert any(all(abs(f(n) - x) < (x - y) / 2 for n in nat if N <= n) for N in nat), \
-                by(L.has_limit_D1, hx, name="ex3")
-            assert any(all(abs(f(n) - y) < (x - y) / 2 for n in nat if N <= n) for N in nat), \
-                by(L.has_limit_D1, hy, name="ex4")
-            N3 = choose(ex3)
-            N4 = choose(ex4)
-            assert N3 <= N3 + N4, by(L.le_add)
-            assert N4 <= N4 + N3 == N3 + N4, by(L.le_add, L.add_comm)
-            assert abs(f(N3 + N4) - x) < (x - y) / 2, by(auto)
-            assert abs(f(N3 + N4) - y) < (x - y) / 2, by(auto)
-            assert x == y, by(linarith)
-        else:
-            assert x == y, by(linarith)
+    if x != y:  # then f(n) is within half the gap of both x and y, for a large n
+        apart: x - y != 0 = L.real_sub_0
+        half: 0 < abs(x - y) / 2 = linarith(L.real_abs_nz(apart))
+        N1, near_x = choose(L.has_limit_D1(to_x, half))
+        N2, near_y = choose(L.has_limit_D1(to_y, half))
+        n = N1 + N2
+        _: False = linarith(near_x(n), near_y(n))
+    return auto
 
 
 @theorem(theory="limits")
 def has_limit_add(f: Fn[nat, real], g: Fn[nat, real], x: real, y: real):
-    given(hf=has_limit(f, x), hg=has_limit(g, y))
+    f_lim, g_lim = given(has_limit(f, x), has_limit(g, y))
     show(has_limit(lambda n: f(n) + g(n), x + y))
     for e in real:
         if 0 < e:
-            assert 0 < e / 2, by(linarith)
-            assert any(all(abs(f(n) - x) < e / 2 for n in nat if N <= n) for N in nat), \
-                by(L.has_limit_D1, hf, name="ef")
-            assert any(all(abs(g(n) - y) < e / 2 for n in nat if N <= n) for N in nat), \
-                by(L.has_limit_D1, hg, name="eg")
-            N1 = choose(ef)
-            N2 = choose(eg)
+            half: 0 < e / 2 = linarith
+            N1, f_near = choose(L.has_limit_D1(f_lim, half))
+            N2, g_near = choose(L.has_limit_D1(g_lim, half))
+
+            def near(n):
+                return abs(f(n) + g(n) - (x + y)) < e
+
             for n in nat:
                 if N1 + N2 <= n:
-                    assert N1 <= N1 + N2, by(L.le_add)
-                    assert N2 <= N2 + N1 == N1 + N2, by(L.le_add, L.add_comm)
-                    assert N1 <= n, by(L.less_eq_trans)
-                    assert N2 <= n, by(L.less_eq_trans)
-                    assert abs(f(n) - x) < e / 2, by(auto)
-                    assert abs(g(n) - y) < e / 2, by(auto)
-                    assert abs(f(n) + g(n) - (x + y)) < e, by(linarith)
-            assert any(all(abs(f(n) + g(n) - (x + y)) < e for n in nat if N <= n) for N in nat), \
-                by(witness=N1 + N2)
-    assert has_limit(lambda n: f(n) + g(n), x + y), by(L.has_limit_def)
+                    _: near(n) = linarith(f_near(n), g_near(n))
+            _: any(all(near(n) for n in nat if N <= n) for N in nat) = by(witness=N1 + N2)
+    return L.has_limit_def

@@ -180,7 +180,7 @@ class RecheckTest(unittest.TestCase):
         imports = json.loads(build.IMPORTS_PATH.read_text(encoding="utf-8"))
         keys = [k for k, e in imports.items()
                 if not k.startswith("_") and e["source"] == "hol_light"]
-        self.assertEqual(len(keys), 139)
+        self.assertEqual(len(keys), 142)
         memo: dict = {}
         for key in keys:
             with self.subTest(key=key):

@@ -24,6 +24,8 @@ from holpy.pyproof.discharge import DEPTH, _Discharge, _ground
 from holpy.pyproof.errors import Gap, PyProofError, PyProofWarning
 from holpy.pyproof.bindings import _Bindings
 from holpy.pyproof.imports import parse_import
+from holpy.pyproof.library import LibraryName
+from holpy.pyproof.locals import LocalValue
 from holpy.pyproof.rules import as_rule, beta, beta_pt
 from holpy.pyproof.matching import _Matching
 from holpy.pyproof.rewriting import _Rewriting
@@ -61,11 +63,17 @@ class _Compiler(_Terms, _Discharge, _Rewriting, _Matching, _Bindings):
     def __init__(self, tree: ast.FunctionDef, filename: str, keep_going: bool,
                  namespace: dict[str, Any] | None = None):
         self.namespace = namespace  # where sort names in annotations are looked up
+        for n, obj in (namespace or {}).items():
+            if isinstance(obj, LibraryName) and obj.name != n:
+                raise PyProofError(f"{filename}: `{obj.name}` is imported as `{n}`, but a proof "
+                                   "is read by the names of the logic: import it under its own "
+                                   "name")
         self.name = tree.name
         self.tree = tree
         self.filename = filename
         self.keep_going = keep_going
         self.vars: dict[str, Var] = {}
+        self.locals: dict[str, LocalValue] = {}  # names bound to values (gap = x - y)
         self.tyvars: set[str] = set()  # names used as type variables in annotations
         self.names: dict[str, ProofTerm] = {}  # named facts in scope
         self.out_of_scope: dict[str, int] = {}  # name bound in a block that has ended -> its line
@@ -114,10 +122,16 @@ class _Compiler(_Terms, _Discharge, _Rewriting, _Matching, _Bindings):
             self.given_names[name] = len(givens)
             givens.append(self.no_open_empty(self.term(prop), prop))
         i = 0
-        while i < len(body) and self._is(body[i], "given"):
-            call = self._call(body[i])
-            assert call is not None
+        while i < len(body) and (self._is(body[i], "given") or self.is_given(body[i])
+                                 or self.is_local_def(body[i])):
             in_scope()
+            if self.is_local_def(body[i]):  # a local name the statement may use
+                self.define_local(body[i])
+                i += 1
+                continue
+            call = self._call(body[i])
+            if call is None:  # `h = given(P)`, `h1, h2 = given(P, Q)`
+                call = self.name_givens(body[i], len(givens))
             for a in call.args:
                 givens.append(self.no_open_empty(self.term(a), a))
                 in_scope()
@@ -155,7 +169,7 @@ class _Compiler(_Terms, _Discharge, _Rewriting, _Matching, _Bindings):
         self.hyp_terms = {n: givens[k] for n, k in self.given_names.items()}
         self.param_vars = [self.vars[a.arg] for a in self.tree.args.args]
         for st in rest:
-            if self._is(st, "given") or self._is(st, "show"):
+            if self._is(st, "given") or self._is(st, "show") or self.is_given(st):
                 raise PyProofError(f"{self.loc(st)}: given/show are only allowed at the start "
                                    "of the theorem")
         return givens, goal, rest
@@ -170,6 +184,32 @@ class _Compiler(_Terms, _Discharge, _Rewriting, _Matching, _Bindings):
     def _is(self, st: ast.stmt, fname: str) -> bool:
         call = self._call(st)
         return call is not None and call.func.id == fname  # type: ignore[union-attr]
+
+    @staticmethod
+    def is_given(st: ast.stmt) -> bool:
+        """``h = given(P)``: hypotheses named by assignment."""
+        return (isinstance(st, ast.Assign) and isinstance(st.value, ast.Call)
+                and isinstance(st.value.func, ast.Name) and st.value.func.id == "given")
+
+    def name_givens(self, st: ast.stmt, first: int) -> ast.Call:
+        """Name the hypotheses of ``h1, h2 = given(P, Q)`` (the first has index ``first``)."""
+        assert isinstance(st, ast.Assign) and isinstance(st.value, ast.Call)
+        call, target = st.value, st.targets[0]
+        targets = target.elts if isinstance(target, ast.Tuple) else [target]
+        names = [t.id for t in targets if isinstance(t, ast.Name)]
+        if (len(st.targets) != 1 or len(names) != len(targets) or call.keywords
+                or len(names) != len(call.args)):
+            raise PyProofError(f"{self.loc(st)}: `{ast.unparse(st)}`: write one name per "
+                               "hypothesis, `h = given(P)` or `h1, h2 = given(P, Q)`; this has "
+                               f"{len(targets)} name(s) for {len(call.args)} hypothes"
+                               f"{'is' if len(call.args) == 1 else 'es'}"
+                               + (" and names some with `name=` as well" if call.keywords else ""))
+        for k, n in enumerate(names):
+            if n in self.given_names:
+                raise PyProofError(f"{self.loc(st)}: two hypotheses are named `{n}`")
+            if n != "_":
+                self.given_names[n] = first + k
+        return call
 
     def run(self, givens: list[Term], goal: Term, rest: list[ast.stmt]) -> ProofTerm:
         if (len(rest) == 1 and isinstance(rest[0], ast.Expr)
@@ -231,6 +271,7 @@ class _Compiler(_Terms, _Discharge, _Rewriting, _Matching, _Bindings):
         facts = list(facts)
         last: ProofTerm | None = None
         outer_names = dict(self.names)  # names introduced in this block stay inside it
+        outer_locals = dict(self.locals)
         for idx, st in enumerate(body):
             if isinstance(st, ast.For) and not st.orelse:
                 xs, bounds = self.fix_many(st.target, st.iter)
@@ -271,8 +312,20 @@ class _Compiler(_Terms, _Discharge, _Rewriting, _Matching, _Bindings):
                 facts.append(last)
                 if handed is not None and self.hands_back(st, handed):
                     self.names[handed] = last  # both branches end by binding this name
+            elif self.is_local_def(st):
+                self.define_local(st)
+                if idx == len(body) - 1:
+                    raise PyProofError(f"{self.loc(st)}: the block ends by naming a value, which "
+                                       "proves nothing; end it with a step")
             elif isinstance(st, ast.Assign) and self.not_a_step(st) is not None:
                 raise PyProofError(self.not_a_step(st))
+            elif (isinstance(st, ast.Assign) and self.is_chain_call(st.value)
+                  and len(st.targets) == 1 and isinstance(st.targets[0], ast.Name)):
+                self.scope_facts = facts
+                last = self.stated_fact(st, st.value, facts)
+                if st.targets[0].id != "_":
+                    self.names[st.targets[0].id] = last
+                facts.append(last)
             elif (isinstance(st, ast.Assign) and self.is_self_call(st.value)
                   and len(st.targets) == 1 and isinstance(st.targets[0], ast.Name)):
                 last = self.self_fact(st.value, facts)
@@ -332,6 +385,7 @@ class _Compiler(_Terms, _Discharge, _Rewriting, _Matching, _Bindings):
             if n not in outer_names and not n.startswith("_") and body:
                 self.out_of_scope[n] = body[0].lineno
         self.names = outer_names
+        self.locals = outer_locals
         return last, facts
 
     def branch(self, st: ast.stmt, hyp: Term, body: list[ast.stmt], facts: list[ProofTerm],
@@ -478,10 +532,20 @@ class _Compiler(_Terms, _Discharge, _Rewriting, _Matching, _Bindings):
         reason whose statement is left out (``k = auto``, ``k = by(...)``), unpacking, or
         ``choose`` of something that is not a named fact."""
         v, where = st.value, f"{self.loc(st)}: `{ast.unparse(st)}`"
-        if len(st.targets) != 1 or not isinstance(st.targets[0], ast.Name):
+        if self.is_given(st):
+            return (f"{self.loc(st)}: given/show are only allowed at the start of the theorem; "
+                    "to assume something inside a proof write `if P:`")
+        is_choose = (isinstance(v, ast.Call) and isinstance(v.func, ast.Name)
+                     and v.func.id == "choose")
+        if is_choose and len(st.targets) == 1 and isinstance(st.targets[0], ast.Tuple):
+            if len(st.targets[0].elts) != 2 or not all(isinstance(t, ast.Name)
+                                                       for t in st.targets[0].elts):
+                return (f"{where}\n  choose gives two things, the value and the fact about it: "
+                        "`k, hk = choose(h)`; for a second value choose again, from hk")
+        elif len(st.targets) != 1 or not isinstance(st.targets[0], ast.Name):
             return (f"{where}\n  a step binds one name; to split a conjunction `h`, write "
                     "`a = L.conjD1(h)` and `b = L.conjD2(h)`")
-        k = st.targets[0].id
+        k = ast.unparse(st.targets[0])
         reason = None
         if isinstance(v, ast.Name) and (v.id in RESOLVERS or v.id in ("auto", "sorry")):
             reason = v.id
@@ -492,8 +556,7 @@ class _Compiler(_Terms, _Discharge, _Rewriting, _Matching, _Bindings):
             return (f"{where}\n  `{reason}` proves a statement, but none is written here; "
                     f"write it: `{k}: <statement> = {reason}`\n  (only a lemma applied to "
                     f"facts, `{k} = L.lemma(h)`, can leave the statement out)")
-        if (isinstance(v, ast.Call) and isinstance(v.func, ast.Name) and v.func.id == "choose"
-                and len(v.args) == 1 and isinstance(v.args[0], ast.Name)
+        if (is_choose and len(v.args) == 1 and isinstance(v.args[0], ast.Name)
                 and v.args[0].id not in self.names):
             return (f"{where}\n  `{v.args[0].id}` is not a named fact; choose takes the "
                     f"name of an existential fact{self.named_facts_note()}")
@@ -502,32 +565,40 @@ class _Compiler(_Terms, _Discharge, _Rewriting, _Matching, _Bindings):
     def choose(self, st: ast.Assign, rest: list[ast.stmt], facts: list[ProofTerm],
                assumed: list[Term], goal: Term | None = None) -> ProofTerm:
         """``k = choose(h)`` for a fact ``h: ∃x. B x``: the rest of the block is proved
-        for a fresh ``k`` with ``B k`` as a fact, and must not mention ``k`` in its claim."""
+        for a fresh ``k`` with ``B k`` as a fact, and must not mention ``k`` in its claim.
+        ``k, hk = choose(h)`` also names the fact ``B k``. ``h`` is a named fact or anything
+        that states its own fact, such as ``L.lemma(h1, h2)``."""
         v = st.value
-        if not (len(st.targets) == 1 and isinstance(st.targets[0], ast.Name)
-                and isinstance(v, ast.Call) and isinstance(v.func, ast.Name)
-                and v.func.id == "choose" and len(v.args) == 1
-                and isinstance(v.args[0], ast.Name) and v.args[0].id in self.names):
-            raise PyProofError(self.not_a_step(st) or (
+        why = self.not_a_step(st)
+        if why is not None or not (
+                isinstance(v, ast.Call) and isinstance(v.func, ast.Name)
+                and v.func.id == "choose" and len(v.args) == 1 and not v.keywords
+                and self.states_fact(v.args[0])):
+            raise PyProofError(why or (
                 f"{self.loc(st)}: `{ast.unparse(st)}` is not a step\n  a step is "
                 "`k: <statement> = reason`, `k = L.lemma(facts)`, or `k = choose(h)` for an "
                 f"existential fact h{self.named_facts_note()}"))
-        h = self.names[v.args[0].id]
+        target = st.targets[0]
+        names = [t.id for t in (target.elts if isinstance(target, ast.Tuple) else [target])
+                 if isinstance(t, ast.Name)]
+        h = self.stated_fact(st, v.args[0], facts)
         if not h.prop.is_exists() and eventually.is_ev(h.prop):
             h = eventually.unpack(h)  # "from some N on": ∃N. ∀n. N ≤ n ⟶ P n
         if not h.prop.is_exists():
-            raise PyProofError(f"{self.loc(st)}: choose({v.args[0].id}): {h.prop} is not an "
+            raise PyProofError(f"{self.loc(st)}: choose({ast.unparse(v.args[0])}): {h.prop} is not an "
                                "existential")
-        k = Var(st.targets[0].id, h.prop.arg.var_T)
+        k = Var(names[0], h.prop.arg.var_T)
         if any(t.occurs_var(k) for f in facts for t in f.hyps):
             raise PyProofError(f"{self.loc(st)}: {k.name!r} is already free in a hypothesis "
                                "in scope; pick a fresh name")
         Bk = h.prop.arg.subst_bound(k)
         saved = self.vars.get(k.name)
         self.vars[k.name] = k
+        about_k = ProofTerm.assume(Bk)
+        if len(names) == 2 and names[1] != "_":
+            self.names[names[1]] = about_k
         try:
-            inner, _ = self.block(rest, facts + [ProofTerm.assume(Bk)], assumed + [Bk],
-                                  goal=goal)
+            inner, _ = self.block(rest, facts + [about_k], assumed + [Bk], goal=goal)
         finally:
             if saved is None:
                 del self.vars[k.name]
@@ -542,8 +613,9 @@ class _Compiler(_Terms, _Discharge, _Rewriting, _Matching, _Bindings):
         return logic.apply_theorem("exE", h, second)
 
     def exists_intro(self, st: ast.Assert, claim: Term, facts: list[ProofTerm],
-                     witness: ast.expr, where: str) -> ProofTerm:
-        """``by(witness=t)``: from the fact ``B t`` in scope, ``∃x. B x``."""
+                     witness: ast.expr, where: str, reasons: list[ast.expr]) -> ProofTerm:
+        """``by(witness=t)``: ``∃x. B x`` from ``B t``, a fact in scope or an instance of one;
+        ``by(reason, witness=t)`` proves ``B t`` by ``reason``."""
         if not claim.is_exists():
             raise PyProofError(f"{where}\n  witness=... needs an existential claim")
         T = claim.arg.var_T
@@ -552,9 +624,15 @@ class _Compiler(_Terms, _Discharge, _Rewriting, _Matching, _Bindings):
             raise PyProofError(f"{where}\n  the witness `{ast.unparse(witness)}` has type "
                                f"{t.get_type()}, the claim quantifies over {T}")
         body = claim.arg.subst_bound(t)
+        if reasons:
+            got = self.justify(st, beta(body), facts, reasons)
+            return logic.apply_theorem("exI", beta_pt(got), concl=claim)
         for f in facts:  # the macro takes the instance beta-normal (a lambda witness has redexes)
             if beta(f.prop) == beta(body):
                 return logic.apply_theorem("exI", beta_pt(f), concl=claim)
+        got = self.discharge(body, facts, DEPTH, [])
+        if got is not None:
+            return logic.apply_theorem("exI", beta_pt(got), concl=claim)
         scope = "\n".join(f"    - {f.prop}" for f in facts) or "    (none)"
         raise PyProofError(f"{where}\n  witness {t}: the fact {body} is not in scope\n"
                            f"  facts in scope:\n{scope}")
@@ -587,8 +665,12 @@ class _Compiler(_Terms, _Discharge, _Rewriting, _Matching, _Bindings):
             pt = ProofTerm.sorry(Thm(claim, tuple(dict.fromkeys(assumed))))
             self.label(st, pt)
             return pt
+        before = dict(self.names)
         try:
-            if isinstance(t, ast.Compare) and len(t.ops) > 1:
+            if isinstance(st.msg, ast.Call):  # facts given to a lemma or solver: L.x(h), auto(h)
+                st = ast.copy_location(ast.Assert(
+                    test=t, msg=self.by_call(st, st.msg, facts, self.is_chain(t))), st)
+            if self.is_chain(t):
                 self.chain_assumed = assumed
                 pt = self.chain(st, t)
             else:
@@ -604,6 +686,8 @@ class _Compiler(_Terms, _Discharge, _Rewriting, _Matching, _Bindings):
             self.gaps.append(Gap(st.lineno, claim, str(err)))
             hyps = tuple(dict.fromkeys(assumed))
             return ProofTerm.sorry(Thm(claim, hyps))
+        finally:
+            self.drop_hidden(before)
 
     @staticmethod
     def is_axiom_step(st: ast.stmt) -> bool:
@@ -664,7 +748,7 @@ class _Compiler(_Terms, _Discharge, _Rewriting, _Matching, _Bindings):
                     joined in self.aliases or theory.thy.has_theorem(joined)):
                 return joined
             return e.attr
-        if isinstance(e, ast.Name) and e.id not in self.vars:
+        if isinstance(e, ast.Name) and e.id not in self.vars and e.id not in self.locals:
             return e.id
         return None
 
@@ -785,7 +869,7 @@ class _Compiler(_Terms, _Discharge, _Rewriting, _Matching, _Bindings):
         """A real term given to by(nlinarith/arith/auto) as a hint (``x - y``, ``power(x, 2)``,
         a real variable), or None. A hint ``t`` adds the fact ``0 <= t * t``."""
         if isinstance(a, ast.Name):
-            ok = a.id in self.vars and a.id not in self.names
+            ok = (a.id in self.vars or a.id in self.locals) and a.id not in self.names
         elif isinstance(a, ast.BinOp):
             ok = isinstance(a.op, (ast.Add, ast.Sub, ast.Mult, ast.Div))
         elif isinstance(a, ast.UnaryOp):
@@ -805,6 +889,12 @@ class _Compiler(_Terms, _Discharge, _Rewriting, _Matching, _Bindings):
 
     def is_inline_fact(self, a: ast.expr) -> bool:
         """A reason written as a proposition, ``by(all(h(x) == f(g(x)) for x in real))``."""
+        head = a.func if isinstance(a, ast.Call) else a
+        if isinstance(head, ast.Name) and self.is_local(head.id):  # a local name for a proposition
+            try:
+                return self.term(a).get_type() == BoolType
+            except PyProofError:
+                return False
         return (isinstance(a, (ast.Compare, ast.BoolOp))
                 or (isinstance(a, ast.UnaryOp) and isinstance(a.op, (ast.Not, ast.Invert)))
                 or (isinstance(a, ast.BinOp) and isinstance(a.op, (ast.BitOr, ast.BitAnd)))
@@ -936,7 +1026,9 @@ class _Compiler(_Terms, _Discharge, _Rewriting, _Matching, _Bindings):
                     link = self.justify(st, self.relation(lrel, lhs, rhs), facts, rs)
             except PyProofError as err:  # name the link that failed and what was tried for it
                 text = str(err)
-                head = (f"{where}\n  failing link {k}: `{lhs} {_SPELL[lrel]} {rhs}` "
+                pairs = getattr(cmp, "links", None)
+                at = f"{self.loc(pairs[k - 1])}: {where.split(': ', 1)[1]}" if pairs else where
+                head = (f"{at}\n  failing link {k}: `{lhs} {_SPELL[lrel]} {rhs}` "
                         f"with by({', '.join(ast.unparse(r) for r in rs)})")
                 detail = text.split("\n", 1)[1] if text.startswith(where) and "\n" in text \
                     else text
@@ -989,7 +1081,7 @@ class _Compiler(_Terms, _Discharge, _Rewriting, _Matching, _Bindings):
                     f"`by(..., {ast.unparse(bad[0].value)})`")
             for kw in msg.keywords:
                 if kw.arg == "witness":
-                    return self.exists_intro(st, claim, facts, kw.value, where)
+                    return self.exists_intro(st, claim, facts, kw.value, where, list(msg.args))
         if args is not None:
             by_args = args
         elif msg is None:

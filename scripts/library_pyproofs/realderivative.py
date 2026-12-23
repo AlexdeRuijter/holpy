@@ -1,4 +1,4 @@
-# ruff: noqa: F821
+# ruff: noqa: F821, F722, F841
 """Proofs of the ``realderivative`` theorems: derivative rules (sum, chain rule, transform)."""
 
 from __future__ import annotations
@@ -19,3 +19,872 @@ def real_derivative_add(f: Fn[real, real], g: Fn[real, real], x: real):
     assert real_derivative(f, x) == f1, by(L.has_real_derivative_derivative)
     assert real_derivative(g, x) == g1, by(L.has_real_derivative_derivative)
     assert real_derivative(lambda x1: f(x1) + g(x1), x) == real_derivative(f, x) + real_derivative(g, x), by(auto)
+
+
+from typing import TypeVar  # noqa: E402
+
+a = TypeVar("a")  # the type variable of the stored statements
+
+
+@theorem(theory="realderivative")
+def has_real_derivative_neg(f: Fn[real, real], f1: real, net: "real net"):
+    given(h=has_real_derivative(f, f1, net))
+    show(has_real_derivative(lambda x: -f(x), -f1, net))
+    d: tendsto_real(lambda x: real_inverse(x - netlimit(net)) * (f(x) - (f(netlimit(net)) + f1 * (x - netlimit(net)))), 0, net) = by(L.has_real_derivative_def, h)
+    n: tendsto_real(lambda x: -(real_inverse(x - netlimit(net)) * (f(x) - (f(netlimit(net)) + f1 * (x - netlimit(net))))), 0, net) = by(L.reallim_null_neg, d)
+    for x in real:
+        eq: (-(real_inverse(x - netlimit(net)) * (f(x) - (f(netlimit(net)) + f1 * (x - netlimit(net)))))
+             == real_inverse(x - netlimit(net)) * (-f(x) - (-f(netlimit(net)) + -f1 * (x - netlimit(net))))) = ring
+    ev: eventually(lambda x: -(real_inverse(x - netlimit(net)) * (f(x) - (f(netlimit(net)) + f1 * (x - netlimit(net)))))
+                   == real_inverse(x - netlimit(net)) * (-f(x) - (-f(netlimit(net)) + -f1 * (x - netlimit(net)))), net) = L.always_eventually
+    t: tendsto_real(lambda x: real_inverse(x - netlimit(net)) * (-f(x) - (-f(netlimit(net)) + -f1 * (x - netlimit(net)))), 0, net) = L.reallim_transform_eventually(ev, n)
+    return by(L.has_real_derivative_def, t)
+
+
+@theorem(theory="realderivative")
+def has_real_derivative_inv_basic(x: real):
+    given(hx=~(x == 0))
+    show(has_real_derivative(real_inverse, -real_inverse(power(x, 2)), atreal(x)))
+    # (1/y - 1/x) / (y - x) = -(1/y * 1/x) near x, and 1/y tends to 1/x
+    id: tendsto_real(lambda y: y, x, atreal(x)) = L.reallim_atreal_id
+    inv0: tendsto_real(lambda y: real_inverse(y), real_inverse(x), atreal(x)) = L.reallim_inverse(id, hx)
+    inv: tendsto_real(real_inverse, real_inverse(x), atreal(x)) = inv0
+    m: tendsto_real(lambda y: -real_inverse(x) * real_inverse(y), -real_inverse(x) * real_inverse(x), atreal(x)) = L.reallim_lmul(inv)
+    pos: 0 < abs(x) = L.real_abs_nz(hx)
+    for y in real:
+        if 0 < abs(y - x):
+            if abs(y - x) < abs(x):
+                if y == 0:
+                    b1: False = arith
+                y0: ~(y == 0) = auto
+                if y - x == 0:
+                    b2: False = arith
+                yx0: ~(y - x == 0) = auto
+                iy: real_inverse(y) * y == 1 = L.real_mul_linv
+                ix: real_inverse(x) * x == 1 = L.real_mul_linv
+                iyx: real_inverse(y - x) * (y - x) == 1 = L.real_mul_linv
+                num: ((-real_inverse(x) * real_inverse(y)) * (y - x) == real_inverse(y) * (real_inverse(x) * x) - real_inverse(x) * (real_inverse(y) * y)
+                      == real_inverse(y) * 1 - real_inverse(x) * 1 == real_inverse(y) - real_inverse(x)) = by(ring, (ix, iy), ring)
+                q: ((real_inverse(y) - real_inverse(x)) / (y - x) == (-real_inverse(x) * real_inverse(y)) * (y - x) * real_inverse(y - x)
+                    == (-real_inverse(x) * real_inverse(y)) * (real_inverse(y - x) * (y - x)) == (-real_inverse(x) * real_inverse(y)) * 1
+                    == -real_inverse(x) * real_inverse(y)) = by((num, L.real_divide_def), ring, iyx, L.real_mul_rid)
+                q1: -real_inverse(x) * real_inverse(y) == (real_inverse(y) - real_inverse(x)) / (y - x) = q
+    both: 0 < abs(x) and all(implies(0 < abs(y - x), implies(abs(y - x) < abs(x), -real_inverse(x) * real_inverse(y) == (real_inverse(y) - real_inverse(x)) / (y - x))) for y in real) = auto
+    ex: any(0 < d and all(implies(0 < abs(y - x), implies(abs(y - x) < d, -real_inverse(x) * real_inverse(y) == (real_inverse(y) - real_inverse(x)) / (y - x))) for y in real) for d in real) = by(witness=abs(x))
+    ev: eventually(lambda y: -real_inverse(x) * real_inverse(y) == (real_inverse(y) - real_inverse(x)) / (y - x), atreal(x)) = L.eventually_atreal
+    lim: tendsto_real(lambda y: (real_inverse(y) - real_inverse(x)) / (y - x), -real_inverse(x) * real_inverse(x), atreal(x)) = L.reallim_transform_eventually(ev, m)
+    sq: real_inverse(power(x, 2)) == real_inverse(x * x) == real_inverse(x) * real_inverse(x) = by(L.real_pow_2, L.real_inv_mul)
+    val: -real_inverse(x) * real_inverse(x) == -(real_inverse(x) * real_inverse(x)) == -real_inverse(power(x, 2)) = by(ring, sq)
+    der: has_real_derivative(real_inverse, -real_inverse(x) * real_inverse(x), atreal(x)) = by(L.has_real_derivative_atreal, lim)
+    return by(val, der)
+
+
+@theorem(theory="realderivative")
+def real_differentiable_on_sum(s: Set[a], f: Fn[a, real, real], f1: Fn[a, real], t: Set[real]):
+    given(hs=finite(s), h=all(implies(i in s, real_differentiable_on(f(i), t)) for i in a))
+    show(real_differentiable_on(lambda x: sum(s, lambda i: f(i, x)), t))
+    for x in real:
+        if x in t:
+            for i in a:
+                if i in s:
+                    da: real_differentiable_on(f(i), t) = h
+                    d: all(implies(y in t, any(has_real_derivative(f(i), d1, within(atreal(y), t)) for d1 in real)) for y in real) = by(L.real_differentiable_on_def, da)
+                    e: any(has_real_derivative(f(i), d1, within(atreal(x), t)) for d1 in real) = d
+                    d1 = choose(e)
+                    c1: has_real_derivative(f(i), Some(lambda d1: has_real_derivative(f(i), d1, within(atreal(x), t))), within(atreal(x), t)) = L.someI(P=lambda d1: has_real_derivative(f(i), d1, within(atreal(x), t)), x=d1)
+            sm: has_real_derivative(lambda x1: sum(s, lambda i: f(i, x1)), sum(s, lambda i: Some(lambda d1: has_real_derivative(f(i), d1, within(atreal(x), t)))), within(atreal(x), t)) = L.has_real_derivative_sum
+            ex: any(has_real_derivative(lambda x1: sum(s, lambda i: f(i, x1)), d1, within(atreal(x), t)) for d1 in real) = by(witness=sum(s, lambda i: Some(lambda d1: has_real_derivative(f(i), d1, within(atreal(x), t)))))
+    return L.real_differentiable_on_def
+
+
+@theorem(theory="realderivative")
+def real_derivative_ivt_increasing(a: real, b: real, f: Fn[real, real], f1: Fn[real, real]):
+    given(hab=a <= b, h=all(implies(x in real_closed_interval(a, b), has_real_derivative(f, f1(x), within(atreal(x), real_closed_interval(a, b)))) for x in real))
+    show(all(implies(f1(a) <= t, implies(t <= f1(b), any(x in real_closed_interval(a, b) and f1(x) == t for x in real))) for t in real))
+    a_in: a in real_closed_interval(a, b) = by(L.in_real_closed_interval, auto)
+    b_in: b in real_closed_interval(a, b) = by(L.in_real_closed_interval, auto)
+    for t in real:
+        if f1(a) <= t:
+            if t <= f1(b):
+                # g x = f x - t * x has derivative f1 x - t, and attains its minimum on [a, b]
+                for x in real:
+                    if x in real_closed_interval(a, b):
+                        d1: has_real_derivative(f, f1(x), within(atreal(x), real_closed_interval(a, b))) = h
+                        d2: has_real_derivative(lambda y: y, 1, within(atreal(x), real_closed_interval(a, b))) = L.has_real_derivative_id
+                        d3: has_real_derivative(lambda y: t * y, t * 1, within(atreal(x), real_closed_interval(a, b))) = L.has_real_derivative_lmul_within(d2)
+                        dg: has_real_derivative(lambda y: f(y) - t * y, f1(x) - t * 1, within(atreal(x), real_closed_interval(a, b))) = L.has_real_derivative_sub(d1, d3)
+                for x in real:
+                    if x in real_closed_interval(a, b):
+                        dgx: has_real_derivative(lambda y: f(y) - t * y, f1(x) - t * 1, within(atreal(x), real_closed_interval(a, b))) = dg
+                        cx: real_continuous(lambda y: f(y) - t * y, within(atreal(x), real_closed_interval(a, b))) = L.has_real_derivative_imp_continuous_withinreal(dgx)
+                cont: real_continuous_on(lambda y: f(y) - t * y, real_closed_interval(a, b)) = L.real_continuous_on_eq_continuous_within
+                if real_closed_interval(a, b) == set():
+                    none: ~(a in real_closed_interval(a, b)) = by(real_closed_interval(a, b) == set(), L.member_empty)
+                    bad: False = L.negE(none, a_in)
+                nonempty: ~(real_closed_interval(a, b) == set()) = auto
+                cpt: real_compact(real_closed_interval(a, b)) = L.real_compact_interval
+                inf: any(x in real_closed_interval(a, b) and all(implies(y in real_closed_interval(a, b), f(x) - t * x <= f(y) - t * y) for y in real) for x in real) = L.real_continuous_attains_inf(cpt, nonempty, cont)
+                c = choose(inf)
+                c_in: c in real_closed_interval(a, b) = auto
+                bounds: a <= c and c <= b = by(L.in_real_closed_interval, c_in)
+                least: all(implies(y in real_closed_interval(a, b), f(c) - t * c <= f(y) - t * y) for y in real) = auto
+                dc: has_real_derivative(lambda y: f(y) - t * y, f1(c) - t * 1, within(atreal(c), real_closed_interval(a, b))) = dg
+                if f1(a) == t:
+                    wa: a in real_closed_interval(a, b) and f1(a) == t = auto
+                    ex: any(x in real_closed_interval(a, b) and f1(x) == t for x in real) = by(witness=a)
+                else:
+                    if f1(b) == t:
+                        wb: b in real_closed_interval(a, b) and f1(b) == t = auto
+                        ex: any(x in real_closed_interval(a, b) and f1(x) == t for x in real) = by(witness=b)
+                    else:
+                        if a == b:
+                            e1: f1(a) == f1(b) = auto
+                            e2: f1(a) == t = linarith
+                            e3: False = L.negE
+                        nab: ~(a == b) = L.negI
+                        lt: a < b = by(arith, hab, nab)
+                        one: 0 < real(1) = linarith
+                        if c == a:
+                            for y in real:
+                                if y in real_closed_interval(a, b) and abs(y - a) < 1:
+                                    y_in: y in real_closed_interval(a, b) = auto
+                                    m0: f(c) - t * c <= f(y) - t * y = least
+                                    m1: f(a) - t * a <= f(y) - t * y = by(c == a, m0)
+                            da: has_real_derivative(lambda y: f(y) - t * y, f1(a) - t * 1, within(atreal(a), real_closed_interval(a, b))) = dg
+                            p: 0 <= f1(a) - t * 1 = L.real_derivative_pos_left_minimum(lt, one, da, m1)
+                            na0: f1(a) == t = linarith
+                            na: False = L.negE
+                        if c == b:
+                            for y in real:
+                                if y in real_closed_interval(a, b) and abs(y - b) < 1:
+                                    y_in: y in real_closed_interval(a, b) = auto
+                                    m0: f(c) - t * c <= f(y) - t * y = least
+                                    m2: f(b) - t * b <= f(y) - t * y = by(c == b, m0)
+                            db: has_real_derivative(lambda y: f(y) - t * y, f1(b) - t * 1, within(atreal(b), real_closed_interval(a, b))) = dg
+                            q: f1(b) - t * 1 <= 0 = L.real_derivative_neg_right_minimum(lt, one, db, m2)
+                            nb0: f1(b) == t = linarith
+                            nb: False = L.negE
+                        ac: ~(c == a) = L.negI
+                        cb: ~(c == b) = L.negI
+                        ins: a < c and c < b = by(arith, bounds, ac, cb)
+                        c_open: c in real_open_interval(a, b) = L.in_real_open_interval
+                        sub: real_open_interval(a, b) <= real_closed_interval(a, b) = L.real_interval_open_subset_closed
+                        op: real_open(real_open_interval(a, b)) = L.real_open_real_interval
+                        do: has_real_derivative(lambda y: f(y) - t * y, f1(c) - t * 1, within(atreal(c), real_open_interval(a, b))) = L.has_real_derivative_within_subset(dc, sub)
+                        dat: has_real_derivative(lambda y: f(y) - t * y, f1(c) - t * 1, atreal(c)) = L.has_real_derivative_within_real_open(c_open, op, do)
+                        for y in real:
+                            if y in real_open_interval(a, b):
+                                y_in: y in real_closed_interval(a, b) = L.subsetE(sub)
+                                m3: f(c) - t * c <= f(y) - t * y = least
+                        ext: all(implies(y in real_open_interval(a, b), f(y) - t * y <= f(c) - t * c) for y in real) | all(implies(y in real_open_interval(a, b), f(c) - t * c <= f(y) - t * y) for y in real) = auto
+                        z: f1(c) - t * 1 == 0 = L.real_derivative_zero_maxmin(c_open, op, dat, ext)
+                        val: f1(c) == t = linarith
+                        wc: c in real_closed_interval(a, b) and f1(c) == t = auto
+                        ex: any(x in real_closed_interval(a, b) and f1(x) == t for x in real) = by(witness=c)
+
+
+@theorem(theory="realderivative")
+def has_real_derivative_inverse_basic(f: Fn[real, real], f1: real, g: Fn[real, real], t: Set[real], y: real):
+    given(hf=has_real_derivative(f, f1, atreal(g(y))), h0=~(f1 == 0), hg=real_continuous(g, atreal(y)),
+          ht=real_open(t), hy=y in t, hinv=all(implies(z in t, f(g(z)) == z) for z in real))
+    show(has_real_derivative(g, real_inverse(f1), atreal(y)))
+    # Caratheodory: f b - f (g y) = q b * (b - g y) with q continuous at g y, q (g y) = f1
+    car: any(all(f(b) - f(g(y)) == q(b) * (b - g(y)) for b in real) and real_continuous(q, atreal(g(y))) and q(g(y)) == f1 for q in type(f)) = by(L.has_real_derivative_caratheodory_atreal, hf)
+    q = choose(car)
+    slope: all(f(b) - f(g(y)) == q(b) * (b - g(y)) for b in real) = auto
+    qc: real_continuous(q, atreal(g(y))) = auto
+    qy: q(g(y)) == f1 = auto
+    gl: tendsto_real(g, g(y), atreal(y)) = by(L.real_continuous_atreal, hg)
+    ql: tendsto_real(lambda z: q(g(z)), q(g(y)), atreal(y)) = L.reallim_real_continuous_function(qc, gl)
+    ql1: tendsto_real(lambda z: q(g(z)), f1, atreal(y)) = by(qy, ql)
+    il: tendsto_real(lambda z: real_inverse(q(g(z))), real_inverse(f1), atreal(y)) = L.reallim_inverse(ql1, h0)
+    fy: f(g(y)) == y = hinv
+    opn: all(implies(x in t, any(0 < r and all(implies(abs(x1 - x) < r, x1 in t) for x1 in real) for r in real)) for x in real) = by(L.real_open_def, ht)
+    ball: any(0 < r and all(implies(abs(x1 - y) < r, x1 in t) for x1 in real) for r in real) = opn
+    r = choose(ball)
+    rpos: 0 < r = auto
+    rin: all(implies(abs(x1 - y) < r, x1 in t) for x1 in real) = auto
+    for z in real:
+        if 0 < abs(z - y):
+            if abs(z - y) < r:
+                zt: z in t = rin
+                fz: f(g(z)) == z = hinv
+                s1: f(g(z)) - f(g(y)) == q(g(z)) * (g(z) - g(y)) = slope
+                s_z: z == f(g(z)) = fz
+                s_y: y == f(g(y)) = fy
+                s2: z - y == f(g(z)) - f(g(y)) == q(g(z)) * (g(z) - g(y)) = by((s_z, s_y), s1)
+                zy: ~(z - y == 0) = by(arith, 0 < abs(z - y))
+                if q(g(z)) == 0:
+                    b2: z - y == 0 * (g(z) - g(y)) == 0 = by((s2, q(g(z)) == 0), L.real_mul_lzero)
+                    b3: False = L.negE(zy, b2)
+                q0: ~(q(g(z)) == 0) = L.negI
+                iq: real_inverse(q(g(z))) * q(g(z)) == 1 = L.real_mul_linv(q0)
+                iz: real_inverse(z - y) * (z - y) == 1 = L.real_mul_linv(zy)
+                num: real_inverse(q(g(z))) * (z - y) == real_inverse(q(g(z))) * (q(g(z)) * (g(z) - g(y))) == (real_inverse(q(g(z))) * q(g(z))) * (g(z) - g(y)) == 1 * (g(z) - g(y)) == g(z) - g(y) = by(s2, ring, iq, L.real_mul_lid)
+                res: ((g(z) - g(y)) / (z - y) == (real_inverse(q(g(z))) * (z - y)) * real_inverse(z - y) == real_inverse(q(g(z))) * (real_inverse(z - y) * (z - y))
+                      == real_inverse(q(g(z))) * 1 == real_inverse(q(g(z)))) = by((L.real_divide_def, num), ring, iz, L.real_mul_rid)
+                eq: real_inverse(q(g(z))) == (g(z) - g(y)) / (z - y) = res
+    near: 0 < r and all(implies(0 < abs(z - y), implies(abs(z - y) < r, real_inverse(q(g(z))) == (g(z) - g(y)) / (z - y))) for z in real) = auto
+    ex: any(0 < d and all(implies(0 < abs(z - y), implies(abs(z - y) < d, real_inverse(q(g(z))) == (g(z) - g(y)) / (z - y))) for z in real) for d in real) = by(witness=r)
+    ev: eventually(lambda z: real_inverse(q(g(z))) == (g(z) - g(y)) / (z - y), atreal(y)) = L.eventually_atreal
+    lim: tendsto_real(lambda z: (g(z) - g(y)) / (z - y), real_inverse(f1), atreal(y)) = L.reallim_transform_eventually(ev, il)
+    return by(L.has_real_derivative_atreal, lim)
+
+
+@theorem(theory="realderivative")
+def lhospital(c: real, d: real, f: Fn[real, real], f1: Fn[real, real], g: Fn[real, real], g1: Fn[real, real], l: real):
+    given(hd=0 < d,
+          h=all(implies(0 < abs(x - c), implies(abs(x - c) < d, has_real_derivative(f, f1(x), atreal(x)) and (has_real_derivative(g, g1(x), atreal(x)) and ~(g1(x) == 0)))) for x in real),
+          hf=tendsto_real(f, 0, atreal(c)), hg=tendsto_real(g, 0, atreal(c)), hq=tendsto_real(lambda x: f1(x) / g1(x), l, atreal(c)))
+    show(tendsto_real(lambda x: f(x) / g(x), l, atreal(c)))
+    # lhospital_lemma for f and g with their value at c replaced by 0
+    for x in real:
+        if 0 < abs(x - c):
+            xc: ~(x == c) = by(arith, 0 < abs(x - c))
+            nf: f(x) == IF(x == c, 0, f(x)) = L.if_not_P1
+            ng: g(x) == IF(x == c, 0, g(x)) = L.if_not_P1
+            nfg: f(x) == IF(x == c, 0, f(x)) and g(x) == IF(x == c, 0, g(x)) = L.conjI(nf, ng)
+    for x in real:
+        if 0 < abs(x - c):
+            if abs(x - c) < d:
+                hx: has_real_derivative(f, f1(x), atreal(x)) and (has_real_derivative(g, g1(x), atreal(x)) and ~(g1(x) == 0)) = h
+                dg: has_real_derivative(g, g1(x), atreal(x)) and ~(g1(x) == 0) = L.conjD2(hx)
+                for y in real:
+                    if abs(y - x) < abs(x - c):
+                        yc: 0 < abs(y - c) = by(arith, abs(y - x) < abs(x - c))
+                        ny: f(y) == IF(y == c, 0, f(y)) and g(y) == IF(y == c, 0, g(y)) = nfg
+                        nyf: f(y) == IF(y == c, 0, f(y)) = L.conjD1(ny)
+                for y in real:
+                    if abs(y - x) < abs(x - c):
+                        yc: 0 < abs(y - c) = by(arith, abs(y - x) < abs(x - c))
+                        ny: f(y) == IF(y == c, 0, f(y)) and g(y) == IF(y == c, 0, g(y)) = nfg
+                        nyg: g(y) == IF(y == c, 0, g(y)) = L.conjD2(ny)
+                df0: has_real_derivative(f, f1(x), atreal(x)) = L.conjD1(hx)
+                dg0: has_real_derivative(g, g1(x), atreal(x)) = L.conjD1(dg)
+                dF: has_real_derivative(lambda y: IF(y == c, 0, f(y)), f1(x), atreal(x)) = L.has_real_derivative_transform_atreal(0 < abs(x - c), nyf, df0)
+                dG: has_real_derivative(lambda y: IF(y == c, 0, g(y)), g1(x), atreal(x)) = L.has_real_derivative_transform_atreal(0 < abs(x - c), nyg, dg0)
+                gn: ~(g1(x) == 0) = L.conjD2(dg)
+                dGn: has_real_derivative(lambda y: IF(y == c, 0, g(y)), g1(x), atreal(x)) and ~(g1(x) == 0) = L.conjI(dG, gn)
+                dFG: has_real_derivative(lambda y: IF(y == c, 0, f(y)), f1(x), atreal(x)) and (has_real_derivative(lambda y: IF(y == c, 0, g(y)), g1(x), atreal(x)) and ~(g1(x) == 0)) = L.conjI(dF, dGn)
+    for x in real:
+        if 0 < abs(x - c):
+            if abs(x - c) < d:
+                a1: f(x) == IF(x == c, 0, f(x)) and g(x) == IF(x == c, 0, g(x)) = nfg
+                a2: f(x) == IF(x == c, 0, f(x)) = L.conjD1(a1)
+    for x in real:
+        if 0 < abs(x - c):
+            if abs(x - c) < d:
+                b1: f(x) == IF(x == c, 0, f(x)) and g(x) == IF(x == c, 0, g(x)) = nfg
+                b2: g(x) == IF(x == c, 0, g(x)) = L.conjD2(b1)
+    for x in real:
+        if 0 < abs(x - c):
+            if abs(x - c) < d:
+                e2: f(x) == IF(x == c, 0, f(x)) = auto
+                e3: g(x) == IF(x == c, 0, g(x)) = auto
+                e4: IF(x == c, 0, f(x)) / IF(x == c, 0, g(x)) == f(x) / IF(x == c, 0, g(x)) == f(x) / g(x) = by(e2, e3)
+    na: 0 < d and all(implies(0 < abs(x - c), implies(abs(x - c) < d, f(x) == IF(x == c, 0, f(x)))) for x in real) = L.conjI
+    xa: any(0 < r and all(implies(0 < abs(x - c), implies(abs(x - c) < r, f(x) == IF(x == c, 0, f(x)))) for x in real) for r in real) = by(witness=d)
+    ea: eventually(lambda x: f(x) == IF(x == c, 0, f(x)), atreal(c)) = L.eventually_atreal
+    nb: 0 < d and all(implies(0 < abs(x - c), implies(abs(x - c) < d, g(x) == IF(x == c, 0, g(x)))) for x in real) = L.conjI
+    xb: any(0 < r and all(implies(0 < abs(x - c), implies(abs(x - c) < r, g(x) == IF(x == c, 0, g(x)))) for x in real) for r in real) = by(witness=d)
+    eb: eventually(lambda x: g(x) == IF(x == c, 0, g(x)), atreal(c)) = L.eventually_atreal
+    nc: 0 < d and all(implies(0 < abs(x - c), implies(abs(x - c) < d, IF(x == c, 0, f(x)) / IF(x == c, 0, g(x)) == f(x) / g(x))) for x in real) = L.conjI
+    xc: any(0 < r and all(implies(0 < abs(x - c), implies(abs(x - c) < r, IF(x == c, 0, f(x)) / IF(x == c, 0, g(x)) == f(x) / g(x))) for x in real) for r in real) = by(witness=d)
+    ec: eventually(lambda x: IF(x == c, 0, f(x)) / IF(x == c, 0, g(x)) == f(x) / g(x), atreal(c)) = L.eventually_atreal
+    tf: tendsto_real(lambda x: IF(x == c, 0, f(x)), 0, atreal(c)) = L.reallim_transform_eventually(ea, hf)
+    tg: tendsto_real(lambda x: IF(x == c, 0, g(x)), 0, atreal(c)) = L.reallim_transform_eventually(eb, hg)
+    cc: c == c = auto
+    f0: IF(c == c, 0, f(c)) == 0 = L.if_P1
+    g0: IF(c == c, 0, g(c)) == 0 = L.if_P1
+    lim: tendsto_real(lambda x: IF(x == c, 0, f(x)) / IF(x == c, 0, g(x)), l, atreal(c)) = L.lhospital_lemma(hd, f0, g0, tf, tg, hq)
+    return L.reallim_transform_eventually(ec, lim)
+
+
+from holpy.data.set import setT  # noqa: E402
+from holpy.kernel.type import RealType  # noqa: E402
+from holpy.pyproof import Domain, register_domain  # noqa: E402
+
+
+
+@register_domain("real_sets")
+def _real_sets(compiler, node):
+    """``for s in real_sets``: pyproof has no domain for the sets of reals."""
+    return Domain(setT(RealType))
+
+
+# Helper theorems this theory lacks: (theorem it follows, item without proof).
+NEW: list[tuple[str, dict]] = [
+    ("real_differentiable_on_imp_differentiable_atreal", {
+        "name": "real_slope_function", "ty": "thm", "vars": {"a": "real", "f": "real ⇒ real", "f1": "real"},
+        "prop": "∃q. (∀b. f b - f a = q b * (b - a)) ∧ q a = f1 ∧ (∀b. ¬(b = a) ⟶ q b = (f b - f a) / (b - a))"}),
+    ("has_real_derivative_zero_unique", {
+        "name": "has_real_derivative_imp_reallim_within", "ty": "thm",
+        "vars": {"e": "real", "f": "real ⇒ real", "f1": "real", "s": "real set", "x": "real"},
+        "prop": "has_real_derivative f f1 (within (atreal x) s) ⟶ 0 < e ⟶ (∃d. 0 < d ∧ (∀y. y ∈ s ⟶ 0 < abs (y - x) ⟶ abs (y - x) < d ⟶ abs (f y - f x) < e))"}),
+    ("has_real_derivative_inverse_basic", {
+        "name": "real_continuous_injective_preimage", "ty": "thm",
+        "vars": {"e": "real", "f": "real ⇒ real", "g": "real ⇒ real", "x": "real"},
+        "prop": "0 < e ⟶ real_continuous_on f (real_closed_interval (x - e) (x + e)) ⟶ (∀u. u ∈ real_closed_interval (x - e) (x + e) ⟶ g (f u) = u) ⟶ (∃d. 0 < d ∧ (∀z. abs (z - f x) < d ⟶ (∃u. u ∈ real_closed_interval (x - e) (x + e) ∧ f u = z)))"}),
+]
+
+
+@theorem(theory="realderivative")
+def real_slope_function(f: Fn[real, real], a: real, f1: real):
+    show(any(all(f(b) - f(a) == q(b) * (b - a) for b in real) and (q(a) == f1 and all(implies(~(b == a), q(b) == (f(b) - f(a)) / (b - a)) for b in real)) for q in type(f)))
+    for b in real:
+        if ~(b == a):
+            off: IF(b == a, f1, (f(b) - f(a)) / (b - a)) == (f(b) - f(a)) / (b - a) = L.if_not_P1
+    for b in real:
+        if b == a:
+            z: b - a == 0 = by(arith, b == a)
+            for k in real:
+                kz: k * (b - a) == k * 0 == 0 = by(z, ring)
+            k0: IF(b == a, f1, (f(b) - f(a)) / (b - a)) * (b - a) == 0 = kz
+            s1: f(b) - f(a) == f(a) - f(a) == 0 == IF(b == a, f1, (f(b) - f(a)) / (b - a)) * (b - a) = by(b == a, ring, k0)
+        else:
+            nz: ~(b - a == 0) = by(arith, ~(b == a))
+            o: IF(b == a, f1, (f(b) - f(a)) / (b - a)) == (f(b) - f(a)) / (b - a) = off
+            i: real_inverse(b - a) * (b - a) == 1 = L.real_mul_linv(nz)
+            s2: f(b) - f(a) == (f(b) - f(a)) * 1 == (f(b) - f(a)) * (real_inverse(b - a) * (b - a)) == (f(b) - f(a)) * real_inverse(b - a) * (b - a) == (f(b) - f(a)) / (b - a) * (b - a) == IF(b == a, f1, (f(b) - f(a)) / (b - a)) * (b - a) = by(ring, i, ring, L.real_divide_def, o)
+    aa: a == a = auto
+    at: IF(a == a, f1, (f(a) - f(a)) / (a - a)) == f1 = L.if_P1
+    sl: all(f(b) - f(a) == IF(b == a, f1, (f(b) - f(a)) / (b - a)) * (b - a) for b in real) = auto
+    al = L.conjI(sl, L.conjI(at, off))
+    return by(witness=lambda b: IF(b == a, f1, (f(b) - f(a)) / (b - a)))
+
+
+@theorem(theory="realderivative")
+def has_real_derivative_caratheodory_atreal(f: Fn[real, real], f1: real, a: real):
+    show(has_real_derivative(f, f1, atreal(a)) == any(all(f(b) - f(a) == g(b) * (b - a) for b in real) and (real_continuous(g, atreal(a)) and g(a) == f1) for g in type(f)))
+    one: 0 < real(1) = linarith
+    if has_real_derivative(f, f1, atreal(a)):
+        lim: tendsto_real(lambda x: (f(x) - f(a)) / (x - a), f1, atreal(a)) = by(L.has_real_derivative_atreal)
+        ex: any(all(f(b) - f(a) == q(b) * (b - a) for b in real) and (q(a) == f1 and all(implies(~(b == a), q(b) == (f(b) - f(a)) / (b - a)) for b in real)) for q in type(f)) = L.real_slope_function
+        q = choose(ex)
+        q1: all(f(b) - f(a) == q(b) * (b - a) for b in real) = auto
+        q2: q(a) == f1 = auto
+        q3: all(implies(~(b == a), q(b) == (f(b) - f(a)) / (b - a)) for b in real) = auto
+        for x in real:
+            if 0 < abs(x - a):
+                if abs(x - a) < 1:
+                    ne: ~(x == a) = by(arith, 0 < abs(x - a))
+                    e1: q(x) == (f(x) - f(a)) / (x - a) = q3
+                    e2: (f(x) - f(a)) / (x - a) == q(x) = e1
+        near: 0 < real(1) and all(implies(0 < abs(x - a), implies(abs(x - a) < 1, (f(x) - f(a)) / (x - a) == q(x))) for x in real) = auto
+        w: any(0 < d and all(implies(0 < abs(x - a), implies(abs(x - a) < d, (f(x) - f(a)) / (x - a) == q(x))) for x in real) for d in real) = by(witness=1)
+        ev: eventually(lambda x: (f(x) - f(a)) / (x - a) == q(x), atreal(a)) = L.eventually_atreal
+        ql: tendsto_real(q, f1, atreal(a)) = L.reallim_transform_eventually(ev, lim)
+        ql2: tendsto_real(q, q(a), atreal(a)) = by(q2, ql)
+        qc: real_continuous(q, atreal(a)) = by(L.real_continuous_atreal, ql2)
+        al = L.conjI(q1, L.conjI(qc, q2))
+        right: any(all(f(b) - f(a) == g(b) * (b - a) for b in real) and (real_continuous(g, atreal(a)) and g(a) == f1) for g in type(f)) = by(witness=q)
+    if any(all(f(b) - f(a) == g(b) * (b - a) for b in real) and (real_continuous(g, atreal(a)) and g(a) == f1) for g in type(f)):
+        hyp: any(all(f(b) - f(a) == g(b) * (b - a) for b in real) and (real_continuous(g, atreal(a)) and g(a) == f1) for g in type(f))
+        g = choose(hyp)
+        g1: all(f(b) - f(a) == g(b) * (b - a) for b in real) = auto
+        gc: real_continuous(g, atreal(a)) = auto
+        ga: g(a) == f1 = auto
+        gl: tendsto_real(g, g(a), atreal(a)) = by(L.real_continuous_atreal, gc)
+        gl1: tendsto_real(g, f1, atreal(a)) = by(ga, gl)
+        for x in real:
+            if 0 < abs(x - a):
+                if abs(x - a) < 1:
+                    nz: ~(x - a == 0) = by(arith, 0 < abs(x - a))
+                    i: real_inverse(x - a) * (x - a) == 1 = L.real_mul_linv(nz)
+                    s: f(x) - f(a) == g(x) * (x - a) = g1
+                    r: (f(x) - f(a)) / (x - a) == g(x) * (x - a) * real_inverse(x - a) == g(x) * (real_inverse(x - a) * (x - a)) == g(x) * 1 == g(x) = by((s, L.real_divide_def), ring, i, L.real_mul_rid)
+                    r1: g(x) == (f(x) - f(a)) / (x - a) = r
+        near2: 0 < real(1) and all(implies(0 < abs(x - a), implies(abs(x - a) < 1, g(x) == (f(x) - f(a)) / (x - a))) for x in real) = auto
+        w2: any(0 < d and all(implies(0 < abs(x - a), implies(abs(x - a) < d, g(x) == (f(x) - f(a)) / (x - a))) for x in real) for d in real) = by(witness=1)
+        ev2: eventually(lambda x: g(x) == (f(x) - f(a)) / (x - a), atreal(a)) = L.eventually_atreal
+        l2: tendsto_real(lambda x: (f(x) - f(a)) / (x - a), f1, atreal(a)) = L.reallim_transform_eventually(ev2, gl1)
+        left: has_real_derivative(f, f1, atreal(a)) = by(L.has_real_derivative_atreal, l2)
+    return L.iffI
+
+
+@theorem(theory="realderivative")
+def is_realinterval_clauses_8(a: real, b: real):
+    show(is_realinterval({x for x in real if a <= x and x <= b}))
+    i: is_realinterval(real_closed_interval(a, b)) = L.is_realinterval_closed_interval
+    return by(L.real_closed_interval_def, i)
+
+
+@theorem(theory="realderivative")
+def has_real_derivative_imp_continuous_withinreal(f: Fn[real, real], f1: real, s: Set[real], x: real):
+    given(h=has_real_derivative(f, f1, within(atreal(x), s)))
+    show(real_continuous(f, within(atreal(x), s)))
+    ex: any(has_real_derivative(f, f1, within(atreal(x), s)) for f1 in real) = by(witness=f1)
+    d: real_differentiable(f, within(atreal(x), s)) = by(L.real_differentiable_def, ex)
+    return L.real_differentiable_imp_continuous_withinreal
+
+
+@theorem(theory="realderivative")
+def has_real_derivative_transform_within(d: real, f: Fn[real, real], f1: real, g: Fn[real, real], s: Set[real], x: real):
+    given(hd=0 < d, hx=x in s, h=all(implies(x1 in s, implies(abs(x1 - x) < d, f(x1) == g(x1))) for x1 in real),
+          hf=has_real_derivative(f, f1, within(atreal(x), s)))
+    show(has_real_derivative(g, f1, within(atreal(x), s)))
+    lim: tendsto_real(lambda y: (f(y) - f(x)) / (y - x), f1, within(atreal(x), s)) = by(L.has_real_derivative_withinreal, hf)
+    x0: abs(x - x) < d = by(arith, hd)
+    fx: f(x) == g(x) = h
+    for y in real:
+        if y in s:
+            if 0 < abs(y - x):
+                if abs(y - x) < d:
+                    fy: f(y) == g(y) = h
+                    eq: (f(y) - f(x)) / (y - x) == (g(y) - g(x)) / (y - x) == (g(y) - g(x)) / (y - x) = by((fx, fy), L.eq_refl)
+    near: 0 < d and all(implies(y in s, implies(0 < abs(y - x), implies(abs(y - x) < d, (f(y) - f(x)) / (y - x) == (g(y) - g(x)) / (y - x)))) for y in real) = auto
+    w: any(0 < d and all(implies(y in s, implies(0 < abs(y - x), implies(abs(y - x) < d, (f(y) - f(x)) / (y - x) == (g(y) - g(x)) / (y - x)))) for y in real) for d in real) = by(witness=d)
+    ev: eventually(lambda y: (f(y) - f(x)) / (y - x) == (g(y) - g(x)) / (y - x), within(atreal(x), s)) = L.eventually_withinreal
+    l2: tendsto_real(lambda y: (g(y) - g(x)) / (y - x), f1, within(atreal(x), s)) = L.reallim_transform_eventually(ev, lim)
+    return by(L.has_real_derivative_withinreal, l2)
+
+
+@theorem(theory="realderivative")
+def has_real_derivative_imp_reallim_within(f: Fn[real, real], f1: real, s: Set[real], x: real, e: real):
+    given(h=has_real_derivative(f, f1, within(atreal(x), s)), he=0 < e)
+    show(any(0 < d and all(implies(y in s, implies(0 < abs(y - x), implies(abs(y - x) < d, abs(f(y) - f(x)) < e))) for y in real) for d in real))
+    # f y - f x is the difference quotient times y - x, and y - x tends to 0
+    lim: tendsto_real(lambda y: (f(y) - f(x)) / (y - x), f1, within(atreal(x), s)) = by(L.has_real_derivative_withinreal, h)
+    for c in real:
+        if 0 < c:
+            for y in real:
+                if y in s:
+                    if 0 < abs(y - x):
+                        if abs(y - x) < c:
+                            small: abs(y - x - 0) < c = by(arith, abs(y - x) < c)
+            near: 0 < c and all(implies(y in s, implies(0 < abs(y - x), implies(abs(y - x) < c, abs(y - x - 0) < c))) for y in real) = auto
+            w: any(0 < d and all(implies(y in s, implies(0 < abs(y - x), implies(abs(y - x) < d, abs(y - x - 0) < c))) for y in real) for d in real) = by(witness=c)
+    id: tendsto_real(lambda y: y - x, 0, within(atreal(x), s)) = by(L.reallim_withinreal, w)
+    pr: tendsto_real(lambda y: (f(y) - f(x)) / (y - x) * (y - x), f1 * 0, within(atreal(x), s)) = L.reallim_mul(lim, id)
+    eps: all(implies(0 < e, any(0 < d and all(implies(y in s, implies(0 < abs(y - x), implies(abs(y - x) < d, abs((f(y) - f(x)) / (y - x) * (y - x) - f1 * 0) < e))) for y in real) for d in real)) for e in real) = by(L.reallim_withinreal, pr)
+    ex: any(0 < d and all(implies(y in s, implies(0 < abs(y - x), implies(abs(y - x) < d, abs((f(y) - f(x)) / (y - x) * (y - x) - f1 * 0) < e))) for y in real) for d in real) = eps
+    d = choose(ex)
+    dpos: 0 < d = auto
+    db: all(implies(y in s, implies(0 < abs(y - x), implies(abs(y - x) < d, abs((f(y) - f(x)) / (y - x) * (y - x) - f1 * 0) < e))) for y in real) = auto
+    for y in real:
+        if y in s:
+            if 0 < abs(y - x):
+                if abs(y - x) < d:
+                    b: abs((f(y) - f(x)) / (y - x) * (y - x) - f1 * 0) < e = db
+                    nz: ~(y - x == 0) = by(arith, 0 < abs(y - x))
+                    i: real_inverse(y - x) * (y - x) == 1 = L.real_mul_linv(nz)
+                    q: (f(y) - f(x)) / (y - x) * (y - x) - f1 * 0 == (f(y) - f(x)) * real_inverse(y - x) * (y - x) - f1 * 0 == (f(y) - f(x)) * (real_inverse(y - x) * (y - x)) == (f(y) - f(x)) * 1 == f(y) - f(x) = by(L.real_divide_def, ring, i, L.real_mul_rid)
+                    b1: abs(f(y) - f(x)) < e = by(q, b)
+    fin: 0 < d and all(implies(y in s, implies(0 < abs(y - x), implies(abs(y - x) < d, abs(f(y) - f(x)) < e))) for y in real) = auto
+    return by(witness=d)
+
+
+@theorem(theory="realderivative")
+def real_diff_chain_within(f: Fn[real, real], f1: real, g: Fn[real, real], g1: real, s: Set[real], x: real):
+    given(hf=has_real_derivative(f, f1, within(atreal(x), s)), hg=has_real_derivative(g, g1, within(atreal(f(x)), image(f, s))))
+    show(has_real_derivative(lambda x1: g(f(x1)), g1 * f1, within(atreal(x), s)))
+    # q is the slope of g at f x, with q (f x) = g1; q (f y) tends to g1, also where f y = f x
+    ex: any(all(g(b) - g(f(x)) == q(b) * (b - f(x)) for b in real) and (q(f(x)) == g1 and all(implies(~(b == f(x)), q(b) == (g(b) - g(f(x))) / (b - f(x))) for b in real)) for q in type(g)) = L.real_slope_function
+    q = choose(ex)
+    q1: all(g(b) - g(f(x)) == q(b) * (b - f(x)) for b in real) = auto
+    q2: q(f(x)) == g1 = auto
+    q3: all(implies(~(b == f(x)), q(b) == (g(b) - g(f(x))) / (b - f(x))) for b in real) = auto
+    fl: tendsto_real(lambda y: (f(y) - f(x)) / (y - x), f1, within(atreal(x), s)) = by(L.has_real_derivative_withinreal, hf)
+    gl: tendsto_real(lambda z: (g(z) - g(f(x))) / (z - f(x)), g1, within(atreal(f(x)), image(f, s))) = by(L.has_real_derivative_withinreal, hg)
+    ge: all(implies(0 < e, any(0 < d and all(implies(z in image(f, s), implies(0 < abs(z - f(x)), implies(abs(z - f(x)) < d, abs((g(z) - g(f(x))) / (z - f(x)) - g1) < e))) for z in real) for d in real)) for e in real) = by(L.reallim_withinreal, gl)
+    for e in real:
+        if 0 < e:
+            e1: any(0 < d and all(implies(z in image(f, s), implies(0 < abs(z - f(x)), implies(abs(z - f(x)) < d, abs((g(z) - g(f(x))) / (z - f(x)) - g1) < e))) for z in real) for d in real) = ge
+            c = choose(e1)
+            cpos: 0 < c = auto
+            cb: all(implies(z in image(f, s), implies(0 < abs(z - f(x)), implies(abs(z - f(x)) < c, abs((g(z) - g(f(x))) / (z - f(x)) - g1) < e))) for z in real) = auto
+            e2: any(0 < d and all(implies(y in s, implies(0 < abs(y - x), implies(abs(y - x) < d, abs(f(y) - f(x)) < c))) for y in real) for d in real) = L.has_real_derivative_imp_reallim_within(hf, cpos)
+            d = choose(e2)
+            dpos: 0 < d = auto
+            dbd: all(implies(y in s, implies(0 < abs(y - x), implies(abs(y - x) < d, abs(f(y) - f(x)) < c))) for y in real) = auto
+            for y in real:
+                if y in s:
+                    if 0 < abs(y - x):
+                        if abs(y - x) < d:
+                            if f(y) == f(x):
+                                v: q(f(y)) == q(f(x)) == g1 = by(f(y) == f(x), q2)
+                                t: abs(g1 - g1) < e = by(arith, 0 < e)
+                                t1: abs(q(f(y)) - g1) < e = by(v, t)
+                            else:
+                                near: abs(f(y) - f(x)) < c = dbd
+                                far: 0 < abs(f(y) - f(x)) = by(arith, ~(f(y) == f(x)))
+                                same: f(y) == f(y) and y in s = auto
+                                im0: any(f(y) == f(u) and u in s for u in real) = by(witness=y)
+                                im: f(y) in image(f, s) = L.in_image
+                                t0: abs((g(f(y)) - g(f(x))) / (f(y) - f(x)) - g1) < e = cb
+                                v2: q(f(y)) == (g(f(y)) - g(f(x))) / (f(y) - f(x)) = q3
+                                t2: abs(q(f(y)) - g1) < e = by(v2, t0)
+            both: 0 < d and all(implies(y in s, implies(0 < abs(y - x), implies(abs(y - x) < d, abs(q(f(y)) - g1) < e))) for y in real) = auto
+            w: any(0 < d and all(implies(y in s, implies(0 < abs(y - x), implies(abs(y - x) < d, abs(q(f(y)) - g1) < e))) for y in real) for d in real) = by(witness=d)
+    ql: tendsto_real(lambda y: q(f(y)), g1, within(atreal(x), s)) = by(L.reallim_withinreal, w)
+    pr: tendsto_real(lambda y: q(f(y)) * ((f(y) - f(x)) / (y - x)), g1 * f1, within(atreal(x), s)) = L.reallim_mul(ql, fl)
+    for y in real:
+        sl: g(f(y)) - g(f(x)) == q(f(y)) * (f(y) - f(x)) = q1
+        eq: q(f(y)) * ((f(y) - f(x)) / (y - x)) == q(f(y)) * ((f(y) - f(x)) * real_inverse(y - x)) == q(f(y)) * (f(y) - f(x)) * real_inverse(y - x) == (g(f(y)) - g(f(x))) / (y - x) = by(L.real_divide_def, ring, (sl, L.real_divide_def))
+    ev: eventually(lambda y: q(f(y)) * ((f(y) - f(x)) / (y - x)) == (g(f(y)) - g(f(x))) / (y - x), within(atreal(x), s)) = L.always_eventually
+    l2: tendsto_real(lambda y: (g(f(y)) - g(f(x))) / (y - x), g1 * f1, within(atreal(x), s)) = L.reallim_transform_eventually(ev, pr)
+    return by(L.has_real_derivative_withinreal, l2)
+
+
+@theorem(theory="realderivative")
+def has_real_derivative_chain(P: Fn[real, bool], f: Fn[real, real], f1: real, g: Fn[real, real], g1: Fn[real, real]):
+    given(h=all(implies(P(x), has_real_derivative(g, g1(x), atreal(x))) for x in real))
+    show(all(all(implies(has_real_derivative(f, f1, within(atreal(x), s)), implies(P(f(x)), has_real_derivative(lambda x1: g(f(x1)), f1 * g1(f(x)), within(atreal(x), s)))) for s in real_sets) for x in real)
+         and all(implies(has_real_derivative(f, f1, atreal(x)), implies(P(f(x)), has_real_derivative(lambda x1: g(f(x1)), f1 * g1(f(x)), atreal(x)))) for x in real))
+    for x in real:
+        for s in real_sets:
+            if has_real_derivative(f, f1, within(atreal(x), s)):
+                if P(f(x)):
+                    a1: has_real_derivative(g, g1(f(x)), atreal(f(x))) = h
+                    a2: has_real_derivative(g, g1(f(x)), within(atreal(f(x)), image(f, s))) = L.has_real_derivative_atreal_within
+                    a3: has_real_derivative(lambda x1: g(f(x1)), g1(f(x)) * f1, within(atreal(x), s)) = L.real_diff_chain_within
+                    c: g1(f(x)) * f1 == f1 * g1(f(x)) = ring
+                    a4: has_real_derivative(lambda x1: g(f(x1)), f1 * g1(f(x)), within(atreal(x), s)) = by(c, a3)
+    for x in real:
+        if has_real_derivative(f, f1, atreal(x)):
+            if P(f(x)):
+                b1: has_real_derivative(g, g1(f(x)), atreal(f(x))) = h
+                b3: has_real_derivative(lambda x1: g(f(x1)), g1(f(x)) * f1, atreal(x)) = L.real_diff_chain_atreal
+                c2: g1(f(x)) * f1 == f1 * g1(f(x)) = ring
+                b4: has_real_derivative(lambda x1: g(f(x1)), f1 * g1(f(x)), atreal(x)) = by(c2, b3)
+    within_form: all(all(implies(has_real_derivative(f, f1, within(atreal(x), s)), implies(P(f(x)), has_real_derivative(lambda x1: g(f(x1)), f1 * g1(f(x)), within(atreal(x), s)))) for s in real_sets) for x in real) = auto
+    at_form: all(implies(has_real_derivative(f, f1, atreal(x)), implies(P(f(x)), has_real_derivative(lambda x1: g(f(x1)), f1 * g1(f(x)), atreal(x)))) for x in real) = auto
+    return L.conjI(within_form, at_form)
+
+
+@theorem(theory="realderivative")
+def real_ivt_increasing(a: real, b: real, f: Fn[real, real], y: real):
+    given(hab=a <= b, hc=real_continuous_on(f, real_closed_interval(a, b)), hay=f(a) <= y, hyb=y <= f(b))
+    show(any(x in real_closed_interval(a, b) and f(x) == y for x in real))
+    # c is the supremum of the points of [a, b] where f is at most y
+    for x in real:
+        iff: (x in {x for x in real if x in real_closed_interval(a, b) and f(x) <= y}) == (x in real_closed_interval(a, b) and f(x) <= y) = L.member_collect(P=lambda x: x in real_closed_interval(a, b) and f(x) <= y, x=x)
+    exs: any(all((x in t) == (x in real_closed_interval(a, b) and f(x) <= y) for x in real) for t in real_sets) = by(witness={x for x in real if x in real_closed_interval(a, b) and f(x) <= y})
+    s = choose(exs)
+    mem: all((x in s) == (x in real_closed_interval(a, b) and f(x) <= y) for x in real) = auto
+    a_in: a in real_closed_interval(a, b) = by(L.in_real_closed_interval, auto)
+    sa0: a in real_closed_interval(a, b) and f(a) <= y = L.conjI(a_in, hay)
+    sa: a in s = by(mem, sa0)
+    if s == set():
+        none: ~(a in s) = by(s == set(), L.member_empty)
+        bad0: False = L.negE(none, sa)
+    ne: ~(s == set()) = L.negI
+    for x in real:
+        if x in s:
+            m1: x in real_closed_interval(a, b) and f(x) <= y = by(mem, x in s)
+            m2: x in real_closed_interval(a, b) = L.conjD1(m1)
+            m3: a <= x and x <= b = by(L.in_real_closed_interval, m2)
+            m4: x <= b = L.conjD2(m3)
+    bdd: any(all(implies(x in s, x <= c) for x in real) for c in real) = by(witness=b)
+    rfl: sup(s) == sup(s) = L.eq_refl
+    ex: any(z == sup(s) for z in real) = by(witness=sup(s))
+    c = choose(ex)
+    cdef: c == sup(s) = auto
+    ub0: a <= sup(s) = L.element_le_sup(bdd, sa)
+    ac: a <= c = by(cdef, ub0)
+    lb0: sup(s) <= b = L.real_sup_le(ne, m4)
+    cb: c <= b = by(cdef, lb0)
+    c_in: c in real_closed_interval(a, b) = by(L.in_real_closed_interval, auto)
+    cont: all(implies(x in real_closed_interval(a, b), all(implies(0 < e, any(0 < d and all(implies(x1 in real_closed_interval(a, b) and abs(x1 - x) < d, abs(f(x1) - f(x)) < e) for x1 in real) for d in real)) for e in real)) for x in real) = by(L.real_continuous_on_def, hc)
+    contc: all(implies(0 < e, any(0 < d and all(implies(x1 in real_closed_interval(a, b) and abs(x1 - c) < d, abs(f(x1) - f(c)) < e) for x1 in real) for d in real)) for e in real) = cont
+    if f(c) < y:
+        p1: 0 < y - f(c) = by(linarith, f(c) < y)
+        x1: any(0 < d and all(implies(x1 in real_closed_interval(a, b) and abs(x1 - c) < d, abs(f(x1) - f(c)) < y - f(c)) for x1 in real) for d in real) = contc
+        d = choose(x1)
+        dpos: 0 < d = auto
+        dbd: all(implies(x1 in real_closed_interval(a, b) and abs(x1 - c) < d, abs(f(x1) - f(c)) < y - f(c)) for x1 in real) = auto
+        if c == b:
+            bad: f(c) == f(b) == f(b) = by(c == b, L.eq_refl)
+            bad2: False = by(arith, bad, hyb, f(c) < y)
+        cnb: ~(c == b) = L.negI
+        clt: c < b = by(arith, cb, cnb)
+        if c + d / 2 <= b:
+            g1: c < c + d / 2 = by(linarith, dpos)
+            g2: c + d / 2 < c + d = by(linarith, dpos)
+            g3: abs(c + d / 2 - c) < d = by(arith, g1, g2)
+            k1 = L.conjI(g1, L.conjI(c + d / 2 <= b, g3))
+            k2: any(c < u and (u <= b and abs(u - c) < d) for u in real) = by(witness=c + d / 2)
+        else:
+            g4: b < c + d / 2 = by(linarith, ~(c + d / 2 <= b))
+            g5: b < c + d = by(linarith, g4, dpos)
+            k3: c < b and (b <= b and abs(b - c) < d) = by(arith, clt, g5)
+            k4: any(c < u and (u <= b and abs(u - c) < d) for u in real) = by(witness=b)
+        k5: any(c < u and (u <= b and abs(u - c) < d) for u in real) = auto
+        u = choose(k5)
+        cu: c < u = auto
+        ub: u <= b = auto
+        ud: abs(u - c) < d = auto
+        au: a <= u = by(linarith, ac, cu)
+        u_in: u in real_closed_interval(a, b) = by(L.in_real_closed_interval, auto)
+        fu: abs(f(u) - f(c)) < y - f(c) = dbd
+        fuy: f(u) <= y = by(arith, fu)
+        us0 = L.conjI(u_in, fuy)
+        us: u in s = by(mem, us0)
+        us2: u <= sup(s) = L.element_le_sup(bdd, us)
+        us3: u <= c = by(cdef, us2)
+        no1: False = by(arith, us3, cu)
+    nlt: ~(f(c) < y) = L.negI
+    if y < f(c):
+        p2: 0 < f(c) - y = by(linarith, y < f(c))
+        x2: any(0 < d and all(implies(x1 in real_closed_interval(a, b) and abs(x1 - c) < d, abs(f(x1) - f(c)) < f(c) - y) for x1 in real) for d in real) = contc
+        d = choose(x2)
+        dpos2: 0 < d = auto
+        dbd2: all(implies(x1 in real_closed_interval(a, b) and abs(x1 - c) < d, abs(f(x1) - f(c)) < f(c) - y) for x1 in real) = auto
+        lo: c - d < c = by(linarith, dpos2)
+        lo2: c - d < sup(s) = by(cdef, lo)
+        ap: any(x in s and c - d < x for x in real) = L.sup_approach(ne, bdd, lo2)
+        v = choose(ap)
+        vs: v in s = auto
+        vl: c - d < v = auto
+        vm: v in real_closed_interval(a, b) and f(v) <= y = by(mem, vs)
+        v_in: v in real_closed_interval(a, b) = L.conjD1(vm)
+        fvy: f(v) <= y = L.conjD2(vm)
+        vu0: v <= sup(s) = L.element_le_sup(bdd, vs)
+        vu: v <= c = by(cdef, vu0)
+        vd: abs(v - c) < d = by(arith, vl, vu, dpos2)
+        fv: abs(f(v) - f(c)) < f(c) - y = dbd2
+        no2: False = by(arith, fv, fvy)
+    ngt: ~(y < f(c)) = L.negI
+    fc: f(c) == y = by(arith, nlt, ngt)
+    fin = L.conjI(c_in, fc)
+    return by(witness=c)
+
+
+@theorem(theory="realderivative")
+def real_ivt_decreasing(a: real, b: real, f: Fn[real, real], y: real):
+    given(hab=a <= b, hc=real_continuous_on(f, real_closed_interval(a, b)), hby=f(b) <= y, hya=y <= f(a))
+    show(any(x in real_closed_interval(a, b) and f(x) == y for x in real))
+    c1: real_continuous_on(lambda x: -1 * f(x), real_closed_interval(a, b)) = L.real_continuous_on_lmul(hc)
+    l: -1 * f(a) <= -y = by(linarith, hya)
+    u: -y <= -1 * f(b) = by(linarith, hby)
+    ex: any(x in real_closed_interval(a, b) and -1 * f(x) == -y for x in real) = L.real_ivt_increasing(hab, c1, l, u)
+    x = choose(ex)
+    x_in: x in real_closed_interval(a, b) = auto
+    e: -1 * f(x) == -y = auto
+    fx: f(x) == y = by(linarith, e)
+    fin = L.conjI(x_in, fx)
+    return by(witness=x)
+
+
+@theorem(theory="realderivative")
+def real_continuous_injective_preimage(e: real, f: Fn[real, real], g: Fn[real, real], x: real):
+    given(he=0 < e, hc=real_continuous_on(f, real_closed_interval(x - e, x + e)), hg=all(implies(u in real_closed_interval(x - e, x + e), g(f(u)) == u) for u in real))
+    show(any(0 < d and all(implies(abs(z - f(x)) < d, any(u in real_closed_interval(x - e, x + e) and f(u) == z for u in real)) for z in real) for d in real))
+    l1: x - e <= x = by(linarith, he)
+    l2: x <= x + e = by(linarith, he)
+    l3: x - e <= x + e = by(linarith, he)
+    # f is continuous on the left and on the right half
+    cw: all(implies(u in real_closed_interval(x - e, x + e), real_continuous(f, within(atreal(u), real_closed_interval(x - e, x + e)))) for u in real) = by(L.real_continuous_on_eq_continuous_within, hc)
+    for u in real:
+        if u in real_closed_interval(x - e, x):
+            m1: x - e <= u and u <= x = by(L.in_real_closed_interval)
+            m2: x - e <= u and u <= x + e = by(arith, m1, he)
+            left_in: u in real_closed_interval(x - e, x + e) = by(L.in_real_closed_interval, m2)
+    for u in real:
+        if u in real_closed_interval(x, x + e):
+            m3: x <= u and u <= x + e = by(L.in_real_closed_interval)
+            m4: x - e <= u and u <= x + e = by(arith, m3, he)
+            right_in: u in real_closed_interval(x - e, x + e) = by(L.in_real_closed_interval, m4)
+    ls: real_closed_interval(x - e, x) <= real_closed_interval(x - e, x + e) = L.subsetI(left_in)
+    rs: real_closed_interval(x, x + e) <= real_closed_interval(x - e, x + e) = L.subsetI(right_in)
+    for u in real:
+        if u in real_closed_interval(x - e, x):
+            c1: u in real_closed_interval(x - e, x + e) = left_in
+            c2: real_continuous(f, within(atreal(u), real_closed_interval(x - e, x + e))) = cw
+            c3: real_continuous(f, within(atreal(u), real_closed_interval(x - e, x))) = L.real_continuous_withinreal_subset(c2, ls)
+    lc: real_continuous_on(f, real_closed_interval(x - e, x)) = by(L.real_continuous_on_eq_continuous_within, c3)
+    for u in real:
+        if u in real_closed_interval(x, x + e):
+            c4: u in real_closed_interval(x - e, x + e) = right_in
+            c5: real_continuous(f, within(atreal(u), real_closed_interval(x - e, x + e))) = cw
+            c6: real_continuous(f, within(atreal(u), real_closed_interval(x, x + e))) = L.real_continuous_withinreal_subset(c5, rs)
+    rc: real_continuous_on(f, real_closed_interval(x, x + e)) = by(L.real_continuous_on_eq_continuous_within, c6)
+    xb: x - e <= x and x <= x + e = L.conjI(l1, l2)
+    x_in: x in real_closed_interval(x - e, x + e) = by(L.in_real_closed_interval, xb)
+    rf: x - e <= x - e and x - e <= x + e = by(arith, he)
+    a_in: x - e in real_closed_interval(x - e, x + e) = by(L.in_real_closed_interval, rf)
+    rf2: x - e <= x + e and x + e <= x + e = by(arith, he)
+    b_in: x + e in real_closed_interval(x - e, x + e) = by(L.in_real_closed_interval, rf2)
+    ga: g(f(x - e)) == x - e = hg
+    gb: g(f(x + e)) == x + e = hg
+    gx: g(f(x)) == x = hg
+    # f x differs from both end values
+    if f(x - e) == f(x):
+        d1: x - e == g(f(x - e)) == g(f(x)) == x = by(ga, f(x - e) == f(x), gx)
+        d2: False = by(arith, d1, he)
+    na: ~(f(x - e) == f(x)) = L.negI
+    if f(x + e) == f(x):
+        d3: x + e == g(f(x + e)) == g(f(x)) == x = by(gb, f(x + e) == f(x), gx)
+        d4: False = by(arith, d3, he)
+    nb: ~(f(x + e) == f(x)) = L.negI
+    # an end value attained in the other half contradicts injectivity
+    for u in real:
+        if u in real_closed_interval(x - e, x) and f(u) == f(x + e):
+            p1: u in real_closed_interval(x - e, x) = auto
+            p2: f(u) == f(x + e) = auto
+            p3: u in real_closed_interval(x - e, x + e) = left_in
+            p4: g(f(u)) == u = hg
+            p5: x - e <= u and u <= x = by(L.in_real_closed_interval, p1)
+            p6: u == g(f(u)) == g(f(x + e)) == x + e = by(p4, p2, gb)
+            hit_right: False = by(arith, p5, p6, he)
+    for u in real:
+        if u in real_closed_interval(x, x + e) and f(u) == f(x - e):
+            p1: u in real_closed_interval(x, x + e) = auto
+            p2: f(u) == f(x - e) = auto
+            p3: u in real_closed_interval(x - e, x + e) = right_in
+            p4: g(f(u)) == u = hg
+            p5: x <= u and u <= x + e = by(L.in_real_closed_interval, p1)
+            p6: u == g(f(u)) == g(f(x - e)) == x - e = by(p4, p2, ga)
+            hit_left: False = by(arith, p5, p6, he)
+    # so f x lies strictly between the end values
+    if f(x - e) < f(x) and f(x + e) < f(x):
+        b1: f(x - e) <= f(x) = by(arith, f(x - e) < f(x) and f(x + e) < f(x))
+        b2: f(x + e) <= f(x) = by(arith, f(x - e) < f(x) and f(x + e) < f(x))
+        if f(x - e) <= f(x + e):
+            w1: any(u in real_closed_interval(x - e, x) and f(u) == f(x + e) for u in real) = L.real_ivt_increasing(l1, lc, f(x - e) <= f(x + e), b2)
+            u = choose(w1)
+            z1: False = hit_right
+        else:
+            b3: f(x + e) <= f(x - e) = by(linarith, ~(f(x - e) <= f(x + e)))
+            w2: any(u in real_closed_interval(x, x + e) and f(u) == f(x - e) for u in real) = L.real_ivt_decreasing(l2, rc, b3, b1)
+            u = choose(w2)
+            z2: False = hit_left
+    nmax: ~(f(x - e) < f(x) and f(x + e) < f(x)) = L.negI
+    if f(x) < f(x - e) and f(x) < f(x + e):
+        b4: f(x) <= f(x - e) = by(arith, f(x) < f(x - e) and f(x) < f(x + e))
+        b5: f(x) <= f(x + e) = by(arith, f(x) < f(x - e) and f(x) < f(x + e))
+        if f(x + e) <= f(x - e):
+            w3: any(u in real_closed_interval(x - e, x) and f(u) == f(x + e) for u in real) = L.real_ivt_decreasing(l1, lc, b5, f(x + e) <= f(x - e))
+            u = choose(w3)
+            z3: False = hit_right
+        else:
+            b6: f(x - e) <= f(x + e) = by(linarith, ~(f(x + e) <= f(x - e)))
+            w4: any(u in real_closed_interval(x, x + e) and f(u) == f(x - e) for u in real) = L.real_ivt_increasing(l2, rc, b4, b6)
+            u = choose(w4)
+            z4: False = hit_left
+    nmin: ~(f(x) < f(x - e) and f(x) < f(x + e)) = L.negI
+    if f(x - e) < f(x):
+        up: f(x) < f(x + e) = by(arith, f(x - e) < f(x), nmax, nb)
+        for z in real:
+            if abs(z - f(x)) < min(f(x) - f(x - e), f(x + e) - f(x)):
+                r1: f(x - e) <= z = by(arith, abs(z - f(x)) < min(f(x) - f(x - e), f(x + e) - f(x)))
+                r2: z <= f(x + e) = by(arith, abs(z - f(x)) < min(f(x) - f(x - e), f(x + e) - f(x)))
+                r3: any(u in real_closed_interval(x - e, x + e) and f(u) == z for u in real) = L.real_ivt_increasing(l3, hc, r1, r2)
+        r4: 0 < min(f(x) - f(x - e), f(x + e) - f(x)) = by(arith, f(x - e) < f(x), up)
+        r5 = L.conjI(r4, r3)
+        r6: any(0 < d and all(implies(abs(z - f(x)) < d, any(u in real_closed_interval(x - e, x + e) and f(u) == z for u in real)) for z in real) for d in real) = by(witness=min(f(x) - f(x - e), f(x + e) - f(x)))
+    else:
+        dn: f(x) < f(x - e) = by(arith, ~(f(x - e) < f(x)), na)
+        dn2: f(x + e) < f(x) = by(arith, dn, nmin, nb)
+        for z in real:
+            if abs(z - f(x)) < min(f(x - e) - f(x), f(x) - f(x + e)):
+                s1: f(x + e) <= z = by(arith, abs(z - f(x)) < min(f(x - e) - f(x), f(x) - f(x + e)))
+                s2: z <= f(x - e) = by(arith, abs(z - f(x)) < min(f(x - e) - f(x), f(x) - f(x + e)))
+                s3: any(u in real_closed_interval(x - e, x + e) and f(u) == z for u in real) = L.real_ivt_decreasing(l3, hc, s1, s2)
+        s4: 0 < min(f(x - e) - f(x), f(x) - f(x + e)) = by(arith, dn, dn2)
+        s5 = L.conjI(s4, s3)
+        s6: any(0 < d and all(implies(abs(z - f(x)) < d, any(u in real_closed_interval(x - e, x + e) and f(u) == z for u in real)) for z in real) for d in real) = by(witness=min(f(x - e) - f(x), f(x) - f(x + e)))
+
+
+@theorem(theory="realderivative")
+def has_real_derivative_inverse_strong(f: Fn[real, real], f1: real, g: Fn[real, real], s: Set[real], x: real):
+    given(hs=real_open(s), hx=x in s, hc=real_continuous_on(f, s), hg=all(implies(x1 in s, g(f(x1)) == x1) for x1 in real),
+          hf=has_real_derivative(f, f1, atreal(x)), h0=~(f1 == 0))
+    show(has_real_derivative(g, real_inverse(f1), atreal(f(x))))
+    opn: all(implies(x in s, any(0 < r and all(implies(abs(x1 - x) < r, x1 in s) for x1 in real) for r in real)) for x in real) = by(L.real_open_def, hs)
+    ball: any(0 < r and all(implies(abs(x1 - x) < r, x1 in s) for x1 in real) for r in real) = opn
+    r = choose(ball)
+    rpos: 0 < r = auto
+    rin: all(implies(abs(x1 - x) < r, x1 in s) for x1 in real) = auto
+    cw: all(implies(u in s, real_continuous(f, within(atreal(u), s))) for u in real) = by(L.real_continuous_on_eq_continuous_within, hc)
+    gx: g(f(x)) == x = hg
+    # every value near f x is taken within e of x, and g returns the point where it is taken
+    for e in real:
+        if 0 < e and e < r:
+            epos: 0 < e = auto
+            for u in real:
+                if u in real_closed_interval(x - e, x + e):
+                    m1: x - e <= u and u <= x + e = by(L.in_real_closed_interval)
+                    m2: abs(u - x) < r = by(arith, m1, 0 < e and e < r)
+                    us: u in s = rin
+            sub: real_closed_interval(x - e, x + e) <= s = L.subsetI(us)
+            for u in real:
+                if u in real_closed_interval(x - e, x + e):
+                    v1: u in s = us
+                    v2: real_continuous(f, within(atreal(u), s)) = cw
+                    v3: real_continuous(f, within(atreal(u), real_closed_interval(x - e, x + e))) = L.real_continuous_withinreal_subset(v2, sub)
+            ci: real_continuous_on(f, real_closed_interval(x - e, x + e)) = by(L.real_continuous_on_eq_continuous_within, v3)
+            for u in real:
+                if u in real_closed_interval(x - e, x + e):
+                    v4: u in s = us
+                    gu: g(f(u)) == u = hg
+            pre: any(0 < d and all(implies(abs(z - f(x)) < d, any(u in real_closed_interval(x - e, x + e) and f(u) == z for u in real)) for z in real) for d in real) = L.real_continuous_injective_preimage(epos, ci, gu)
+            d = choose(pre)
+            dpos: 0 < d = auto
+            dbd: all(implies(abs(z - f(x)) < d, any(u in real_closed_interval(x - e, x + e) and f(u) == z for u in real)) for z in real) = auto
+            for z in real:
+                if abs(z - f(x)) < d:
+                    ez: any(u in real_closed_interval(x - e, x + e) and f(u) == z for u in real) = dbd
+                    u = choose(ez)
+                    u_in: u in real_closed_interval(x - e, x + e) = auto
+                    fu: f(u) == z = auto
+                    gfu: g(f(u)) == u = gu
+                    gz: g(z) == g(f(u)) == u = by(fu, gfu)
+                    fgz: f(g(z)) == f(u) == z = by(gz, fu)
+                    ub: x - e <= u and u <= x + e = by(L.in_real_closed_interval, u_in)
+                    gzb: abs(g(z) - x) <= e = by(arith, ub, gz)
+                    res: abs(g(z) - x) <= e and f(g(z)) == z = L.conjI(gzb, fgz)
+            fin = L.conjI(dpos, res)
+            near: any(0 < d and all(implies(abs(z - f(x)) < d, abs(g(z) - x) <= e and f(g(z)) == z) for z in real) for d in real) = by(witness=d)
+    # g is continuous at f x
+    for c in real:
+        if 0 < c:
+            c2: 0 < c / 2 = by(linarith, 0 < c)
+            r2: 0 < r / 2 = by(linarith, rpos)
+            k1: 0 < min(c / 2, r / 2) = by(arith, c2, r2)
+            c3: min(c / 2, r / 2) <= c / 2 = by(L.real_min_le, auto)
+            r3: min(c / 2, r / 2) <= r / 2 = by(L.real_min_le, auto)
+            k2: min(c / 2, r / 2) < r = by(linarith, r3, rpos)
+            k3: min(c / 2, r / 2) < c = by(linarith, c3, 0 < c)
+            k0: 0 < min(c / 2, r / 2) and min(c / 2, r / 2) < r = L.conjI(k1, k2)
+            k4: any(0 < d and all(implies(abs(z - f(x)) < d, abs(g(z) - x) <= min(c / 2, r / 2) and f(g(z)) == z) for z in real) for d in real) = near
+            d = choose(k4)
+            kpos: 0 < d = auto
+            kb: all(implies(abs(z - f(x)) < d, abs(g(z) - x) <= min(c / 2, r / 2) and f(g(z)) == z) for z in real) = auto
+            for z in real:
+                if abs(z - f(x)) < d:
+                    k5: abs(g(z) - x) <= min(c / 2, r / 2) and f(g(z)) == z = kb
+                    k6: abs(g(z) - x) <= min(c / 2, r / 2) = L.conjD1(k5)
+                    k7: abs(g(z) - x) < c = by(linarith, k6, k3)
+                    k8: abs(g(z) - g(f(x))) < c = by(gx, k7)
+            k9 = L.conjI(kpos, k8)
+            gcx: any(0 < d and all(implies(abs(z - f(x)) < d, abs(g(z) - g(f(x))) < c) for z in real) for d in real) = by(witness=d)
+    gc: real_continuous(g, atreal(f(x))) = by(L.real_continuous_atreal1, gcx)
+    # f (g z) = z on an open interval around f x
+    h1: 0 < r / 2 = by(linarith, rpos)
+    h2: r / 2 < r = by(linarith, rpos)
+    h4: 0 < r / 2 and r / 2 < r = L.conjI(h1, h2)
+    h3: any(0 < d and all(implies(abs(z - f(x)) < d, abs(g(z) - x) <= r / 2 and f(g(z)) == z) for z in real) for d in real) = near
+    d = choose(h3)
+    hpos: 0 < d = auto
+    hb: all(implies(abs(z - f(x)) < d, abs(g(z) - x) <= r / 2 and f(g(z)) == z) for z in real) = auto
+    for z in real:
+        if z in real_open_interval(f(x) - d, f(x) + d):
+            t1: f(x) - d < z and z < f(x) + d = by(L.in_real_open_interval)
+            t2: abs(z - f(x)) < d = by(arith, t1)
+            t3: abs(g(z) - x) <= r / 2 and f(g(z)) == z = hb
+            t4: f(g(z)) == z = L.conjD2(t3)
+    op: real_open(real_open_interval(f(x) - d, f(x) + d)) = L.real_open_real_interval
+    t5: f(x) - d < f(x) and f(x) < f(x) + d = by(arith, hpos)
+    t6: f(x) in real_open_interval(f(x) - d, f(x) + d) = by(L.in_real_open_interval, t5)
+    hf1: has_real_derivative(f, f1, atreal(g(f(x)))) = by(gx, hf)
+    return L.has_real_derivative_inverse_basic(hf1, h0, gc, op, t6, t4)
+
+
+@theorem(theory="realderivative")
+def has_real_derivative_inverse_strong_x(f: Fn[real, real], f1: real, g: Fn[real, real], s: Set[real], y: real):
+    given(hs=real_open(s), hy=g(y) in s, hc=real_continuous_on(f, s), hg=all(implies(x in s, g(f(x)) == x) for x in real),
+          hf=has_real_derivative(f, f1, atreal(g(y))), h0=~(f1 == 0), fy=f(g(y)) == y)
+    show(has_real_derivative(g, real_inverse(f1), atreal(y)))
+    d: has_real_derivative(g, real_inverse(f1), atreal(f(g(y)))) = L.has_real_derivative_inverse_strong(hs, hy, hc, hg, hf, h0)
+    return by(fy, d)

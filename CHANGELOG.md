@@ -15,6 +15,58 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   Lean definition and the HolPy definitions and axioms that were proved for it.
 - **Theory `probability`** (library): `prob_space`, limits of real sequences (`seq_lim`), partial
   sums, and two imports from Lean: Fekete's lemma and the first Borel–Cantelli lemma.
+- **Three facts about nets are certified HOL Light imports** (library). Nets have no definition
+  in HolPy, so these can only come from outside: `eventually_and` (`EVENTUALLY_AND`),
+  `eventually_atreal_conj` (`EVENTUALLY_ATREAL`) and `real_continuous_withinreal1_conj`
+  (`real_continuous_withinreal`). `eventually_atreal`, `real_continuous_withinreal1` and
+  `eventually_forall` are proved from them, and `eventually_withinreal` and
+  `reallim_sequentially_within` without a new import of their own. Proved theorems that rest on
+  a statement that is neither proved nor a certified import: 728 to 124. 250 statements are
+  certified. Over the whole library: ok 2,779, without proof 1,190, `sorry` 8, failing 1. No
+  statement was changed.
+- **Chain rule, intermediate value theorem, Taylor's theorem and the inverse trigonometric
+  functions are proved** (library). 132 statements of `realanalysis`, `realderivative`,
+  `realseries` and `transcendentals` that had no proof now have one, written in pyproof, and 28
+  helper lemmas are new. Among them `real_diff_chain_within`,
+  `has_real_derivative_transform_within`, `real_ivt_increasing`, `real_ivt_decreasing`,
+  `has_real_derivative_inverse_strong`, `real_taylor`, `real_series_comparison_uniform`,
+  `sin_asn`, `asn_bounds`, the derivatives of asn and acs, and continuity of real powers. Many
+  of the proofs rest on `eventually_and`, `eventually_atreal` and `eventually_withinreal`, which
+  are stored without proof: nets have no definition in the library. Over the whole library:
+  ok 2,774, without proof 1,192, `sorry` 9, failing 1. No statement was changed.
+- **exp, sin and cos are proved from their series** (library). `exp_sums`, `cos_sums` and
+  `sin_sums` link the definitions to `real_sums`; from them follow `real_exp_0`,
+  `real_exp_add`, the derivatives of exp, sin and cos, `sin_circle`, `sin_add`, `cos_add`,
+  `sin_neg`, `cos_neg`, `sin_nearzero`, the derivatives of log and atn, and `sin_series` and
+  `cos_series`. All 15 stored proofs in `transcendentals` that failed to replay and 12 with a
+  `sorry` are replaced by pyproof proofs. Over the whole library: ok 2,614, without proof
+  1,324, `sorry` 9, failing 1 (`sum_pos_lt`, which is false as stated).
+- **278 more library theorems replay cleanly** (library). Proofs written in pyproof
+  (`scripts/library_pyproofs/`) replace missing, `sorry` and failing proofs in `logic`, `hoare`,
+  `gcl`, `set`, `card`, `topology`, `misc`, `metric`, `realset`, `real`, `floor`, `sums`, `gcd`,
+  `prime`, `interval_arith`, `realintegral`, `realanalysis`, `realderivative`, `realseries`,
+  `realgamma` and the `trig_*` theories; 30 of them are new helper lemmas. Over the whole
+  library: ok 2,212 to 2,490, without proof 1,550 to 1,360, `sorry` 60 to 23, failing 37 to 16.
+  No statement was changed. Statements found false were left without proof.
+- **Proofs that read more like Python** (pyproof). All additions; existing proofs compile as
+  before.
+  - Names come from ordinary assignments: `h1, h2 = given(P, Q)` names hypotheses, and
+    `N, near = choose(ev)` names the chosen value and the fact about it. `choose` also takes a
+    reason that states its fact, `choose(L.has_limit_D1(h, pos))`.
+  - Local names for formulas: `gap = abs(x - y) / 2`, `def near(n): return abs(f(n) - x) < e`.
+    They are abbreviations: the stored proof contains the formula itself.
+  - `holpy.pyproof.library`: constants and types of a theory can be imported
+    (`from holpy.pyproof.library import has_limit`), so a proof file no longer has to switch
+    off the linter's undefined-name check.
+  - A reason names its facts the same way everywhere: `linarith(h1, near(n))` is
+    `by(linarith, h1, near(n))`, and `L.lemma(h)` with a fact `h` now also works in
+    `assert ..., by(...)` and as the reason of one link of a chain.
+  - `chain((a <= b, reason), (... == c, reason))` writes a calculation with each step next to
+    its reason; `...` is the right side of the step before. `assert a <= b == c, by(r1, r2)`
+    keeps working.
+  - `by(reason, witness=t)` proves the instance by `reason`, and `by(witness=t)` also finds an
+    instance of a fact in scope. `linarith` proves `False` from contradictory facts.
+  - `scripts/library_pyproofs/limits.py` is rewritten in this style.
 - **`compute`: checked computation on concrete values** (macro and pyproof). `by(compute)`
   proves a closed claim by evaluating it: exact rational arithmetic, `if`, bounded
   quantifiers (`all(... for i in range(5))`), sums over a range, datatypes and any function

@@ -574,5 +574,17 @@
     "source": "lean",
     "name": "MeasureTheory.measure_setOfPred_frequently_eq_zero",
     "file": "certificates/lean/HolPy/Bridge.lean"
+  },
+  "metric.eventually_and": {
+    "source": "hol_light",
+    "name": "EVENTUALLY_AND"
+  },
+  "realanalysis.eventually_atreal_conj": {
+    "source": "hol_light",
+    "name": "EVENTUALLY_ATREAL"
+  },
+  "realanalysis.real_continuous_withinreal1_conj": {
+    "source": "hol_light",
+    "name": "real_continuous_withinreal"
   }
 }
