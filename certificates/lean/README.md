@@ -15,7 +15,9 @@ uses only `.lake/build/lib/lean/HolPy/*.olean` from the compiling machine, so co
   accepted, each constant with its exact Lean definition, and each with its obligations. Read every change to it.
 - `Audit.lean`: re-checks the compiled proofs and prints the statements in HolPy's text.
 - `HolPy/Vocabulary.lean`: one Lean definition per HolPy constant.
-- `HolPy/Bridge.lean`: our own Lean proofs, where Mathlib has no word-for-word theorem.
+- `HolPy/{Bridge,Expectation,Process,Probability}.lean`: our own Lean proofs, where Mathlib has no
+  word-for-word theorem. `Expectation` and `Process` prove that HolPy's definitions are Mathlib's
+  notions; `Probability` proves the imported results.
 - `HolPy/Attack*.lean`: false certificates the audit must refuse (tests, `HOLPY_LEAN=1`).
 - `proofs.json`: for each statement and obligation, the Lean theorem that is its proof.
 - `HolPy/Statements.lean`: generated.

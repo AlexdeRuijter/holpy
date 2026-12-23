@@ -15,6 +15,13 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   Lean definition and the HolPy definitions and axioms that were proved for it.
 - **Theory `probability`** (library): `prob_space`, limits of real sequences (`seq_lim`), partial
   sums, and two imports from Lean: Fekete's lemma and the first Borel–Cantelli lemma.
+- **Expectation, independence and martingales** (library, theory `probability`). `has_expect M P X m`
+  is defined by lower sums and proved in Lean to be Mathlib's integral; `indep`, `filtration`,
+  `martingale`, `submartingale` and `joint_event` are likewise proved equal to Mathlib's notions.
+  Imported from Lean: linearity and monotonicity of expectation, Jensen's inequality, Hoeffding's
+  and Azuma's inequalities, optional stopping at a bounded time, Doob's maximal inequality, the
+  submartingale convergence theorem and Fubini's theorem. The new theory `concentration` proves the
+  forms of Hoeffding's and Azuma's inequalities with `exp` in HolPy.
 - **Three facts about nets are certified HOL Light imports** (library). Nets have no definition
   in HolPy, so these can only come from outside: `eventually_and` (`EVENTUALLY_AND`),
   `eventually_atreal_conj` (`EVENTUALLY_ATREAL`) and `real_continuous_withinreal1_conj`
