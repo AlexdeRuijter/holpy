@@ -432,6 +432,13 @@ def script(entries: dict[str, tuple[Term, str]]) -> str:
     return "\n".join(out)
 
 
+def shown(t: Term | Type) -> str:
+    """How ``accepted.json`` writes a statement or type, whatever the printer is set to."""
+    from holpy.syntax.settings import global_setting
+    with global_setting(unicode=False, highlight=False, line_length=None):
+        return str(t)
+
+
 def propose() -> int:
     """Write ``accepted.json`` for the prototype as it is compiled now. It counts as accepted
     only once a person has read it: compare the changes with the version before."""
@@ -450,14 +457,14 @@ def propose() -> int:
         if lean == f"HolPy.{c.name}":  # one constant for all types
             c = Const(c.name, theory.thy.get_term_sig(c.name))
         found = meaning(c, items)
-        entries[lean] = {"constant": c.name, "type": str(c.T), "lean": lean,
+        entries[lean] = {"constant": c.name, "type": shown(c.T), "lean": lean,
                          "definition": definitions[lean], "obligations": sorted(found)}
         statements.update(found)
         todo.extend(d for p in found.values() for d in p.get_consts())
     data = {
         "constants": [entries[k] for k in sorted(entries)],
         "logic": sorted(logic),
-        "statements": {n: {"says": str(closed(p)), "sha256": canon.statement_hash(closed(p))}
+        "statements": {n: {"says": shown(closed(p)), "sha256": canon.statement_hash(closed(p))}
                        for n, p in sorted(statements.items())}}
     (LEAN_DIR / "accepted.json").write_text(
         json.dumps(data, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")

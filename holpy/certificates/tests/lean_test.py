@@ -13,6 +13,7 @@ from holpy.kernel.term import And, Const, Eq, Var
 from holpy.kernel.type import BoolType, RealType, TConst, TFun, TVar
 from holpy.logic import basic
 from holpy.server import items as server_items
+from holpy.syntax.settings import global_setting
 
 
 class LeanTest(unittest.TestCase):
@@ -60,10 +61,12 @@ class LeanTest(unittest.TestCase):
         items = {n: p for e in self.accepted.entries
                  for n, p in lean.meaning(e.const, self.items).items()}
         items.update(lean.logic_axioms(self.items))
-        self.assertEqual({n: str(lean.closed(p)) for n, p in items.items()},
-                         {n: s["says"] for n, s in self.data["statements"].items()})
-        for entry, e in zip(self.data["constants"], self.accepted.entries):
-            self.assertEqual(entry["type"], str(e.const.T))
+        with global_setting(unicode=True):  # the list must not depend on it
+            shown = {n: lean.shown(lean.closed(p)) for n, p in items.items()}
+            types = [lean.shown(e.const.T) for e in self.accepted.entries]
+        self.assertEqual(
+            shown, {n: s["says"] for n, s in self.data["statements"].items()})
+        self.assertEqual(types, [entry["type"] for entry in self.data["constants"]])
 
     def test_only_listed_constants_are_accepted(self):
         x = Var("x", RealType)
