@@ -33,6 +33,29 @@ A step is a binding, ``name: statement = reason``. ``assert statement, by(reason
 explicit form of the same step: it keeps working, and reads as "check this", which suits a
 step that deserves attention. Every reason in the table can be written either way.
 
+Names are bound by ordinary assignment, so a linter sees every one of them: hypotheses with
+``h1, h2 = given(P, Q)``, facts with ``k: P = reason``, a chosen value and the fact about it
+with ``N, near = choose(L.lemma(h))``, and a long formula with ``gap = abs(x - y) / 2`` or a
+small ``def``. Constants and types of the theory can be imported from
+:mod:`holpy.pyproof.library`; a proof file then needs no ``noqa`` for undefined names::
+
+    from holpy.pyproof.library import has_limit
+
+    @theorem(theory="limits")
+    def has_limit_unique(f: Fn[nat, real], x: real, y: real):
+        to_x, to_y = given(has_limit(f, x), has_limit(f, y))
+        show(x == y)
+        if x != y:
+            apart: x - y != 0 = L.real_sub_0
+            half: 0 < abs(x - y) / 2 = linarith(L.real_abs_nz(apart))
+            N1, near_x = choose(L.has_limit_D1(to_x, half))
+            N2, near_y = choose(L.has_limit_D1(to_y, half))
+            n = N1 + N2
+            _: False = linarith(near_x(n), near_y(n))
+        return auto
+
+A reason names the facts it uses: ``L.lemma(h1, h2)``, ``linarith(h1, h2)``, ``near_x(n)``.
+
 A module of proofs starts with ``from __future__ import annotations``: the types in a
 signature (``n: nat``, ``x: real``) are names of the logic, and without that line Python
 evaluates them when it defines the function and stops with a ``NameError``. A bare name in a reason is a fact only if it names a step or hypothesis that is in
@@ -50,7 +73,8 @@ Supported syntax
                                 ``Fn[T, U]`` (``T ⇒ U``), ``Set[T]`` (``T set``), nested
                                 (``Fn[nat, Fn[real, real]]``); ``for x in T`` ranges over
                                 it. The annotations are read as text: nothing to import
-``given(P, Q, h=R)``            hypotheses (leading statements); ``h=`` names one
+``h1, h2 = given(P, Q)``        hypotheses (leading statements) and their names;
+                                ``h = given(P)`` for one, ``given(P, h=R)`` names with ``h=``
 ``show(P)``                     the conclusion; exactly one, after the ``given`` calls
 ``def f(x: real, *, h: P) -> Q``  the statement in the signature: parameters after ``*``
                                 are named hypotheses (as ``given(h=P)``), ``-> Q`` is the
@@ -85,6 +109,10 @@ Supported syntax
                                 link: lemmas/equation facts rewriting in turn, ``(L.x, L.y)``;
                                 order link: ``by``-style arguments (lemma, cited facts,
                                 ``auto``). Joined by ``register_transitivity`` lemmas
+``k = chain((a <= b, r1), (... == c, r2))``  the same chain with each step next to its reason;
+                                ``...`` is the right side of the step before. The fact is
+                                ``a <= c``. Several reasons for one step go in a tuple. Also a
+                                reason: ``return chain(...)``
 ``k: P = L.lemma(u, h)``        a lemma applied to arguments: values fill its variables,
                                 facts (a named fact, a self-call, a nested ``L.x(...)``, a
                                 proposition that is a fact in scope when every argument is
@@ -96,6 +124,15 @@ Supported syntax
                                 fits); an error asks for the statement if they do not fix
                                 it. Only an applied lemma may leave the statement out:
                                 ``k = auto`` and ``k = L.lemma`` are errors
+``linarith(h1, h2)``            a solver and the facts it uses, as a reason: the same as
+                                ``by(linarith, h1, h2)``; an argument may be applied,
+                                ``linarith(near(n), L.x(h))``. In a chain it is the reason
+                                of one link
+``gap = abs(x - y) / 2``        a local name for a value, until the end of its block; it is
+                                an abbreviation, so the stored proof has the value itself.
+                                It proves nothing: ``c = x < y`` names a statement
+``def near(n): return P(n)``    a local name for a formula, called as ``near(N + 1)`` (or
+                                ``near = lambda n: P(n)``); allowed before ``show`` too
 ``return reason``               the statement being shown, by ``reason``: at the end of the
                                 theorem, of a ``match`` case, or of both branches of a final
                                 ``if/else``; ``return k`` for a fact ``k`` that states it
@@ -108,11 +145,14 @@ Supported syntax
 ``if A: if B: ..`` (nested)     gives ``A ⟶ B ⟶ C``, the curried form the library uses;
                                 ``if A and B:`` gives ``A ∧ B ⟶ C``, a different statement
 ``k: Ex = by(witness=t)``      ``Ex`` is ``any(P(x) for x in D)`` and ``P(t)`` is a fact
-                                in scope, as one fact: for ``any(A and B ...)`` first state
+                                in scope or an instance of one; ``by(reason, witness=t)``
+                                proves ``P(t)`` by ``reason``. As one fact: for ``any(A and B ...)`` first state
                                 ``A(t) and B(t)`` as a step (``by(auto)`` joins the parts)
 ``k = choose(h)``               ``h: any(P(x) ..)`` is a named fact: the rest of the block is
                                 proved for a fresh ``k`` with ``P(k)`` as a fact; its final
-                                claim may not mention ``k``. For ``∃x. ∃y. P``, choose ``x``,
+                                claim may not mention ``k``. ``h`` may also be a reason that
+                                states its fact, ``choose(L.lemma(h1))``.
+``k, hk = choose(h)``           the same, and names the fact ``P(k)``. For ``∃x. ∃y. P``, choose ``x``,
                                 state the inner ``any(...)`` as a named step, then choose ``y``
 ``for x in nat:`` block         fresh ``x`` (also ``bool``, ``type(v)``, ``range(n)``):
                                 adds ``∀x. (last claim)``; ``range(n)`` assumes ``x < n``
@@ -126,7 +166,8 @@ Supported syntax
 ``by(auto, L.a, L.b)``          ``by(auto)`` with instances of the lemmas as extra facts,
                                 found by matching their atoms against the claim and facts
 ``k: P = by(linarith, h)``     linear arithmetic on ``nat`` and ``real`` from the cited
-                                facts (``real_linarith``/``nat_linarith``, no oracle), with
+                                facts (``real_linarith``/``nat_linarith``, no oracle; ``False``
+                                from facts that contradict each other), with
                                 case splits for ``max``, ``min``, ``abs`` and nat subtraction
 ``k: P = by(nlinarith, h)``    real comparisons with products: ``linarith`` after adding the
                                 products of pairs of facts and the negated claim, and the
@@ -270,7 +311,7 @@ from holpy.pyproof.mp_arith_resolver import _resolve_mp_arith  # noqa: F401  (re
 from holpy.pyproof.compute_resolver import _resolve_compute  # noqa: F401  (registers by(compute))
 from holpy.pyproof.structures import Structure, hol_type
 from holpy.pyproof.tyvars import equal_up_to_tyvars, rename_tyvars
-from holpy.pyproof.syntax import (L, auto, Fn, Pred, by, choose, given, implies, inv,
+from holpy.pyproof.syntax import (L, auto, Fn, Pred, by, chain, choose, given, implies, inv,
                                         decreasing, eventually, induct, limit, lemmas, linarith, mp_arith, nlinarith, arith, compute, ring, show, simp, sorry)
 from holpy.pyproof.syntax import axiom
 
@@ -281,7 +322,7 @@ real = hol_type("real")
 __all__ = [
     "DOMAINS", "RESOLVERS", "SIDE_LEMMAS", "SORTS", "TRANS", "CompiledTheorem", "Domain", "Fn", "Gap", "L",
     "LazyTheorem", "Pred", "PyProofError", "PyProofWarning", "Resolver", "Sort", "SortInst", "auto", "decreasing", "induct", "linarith", "mp_arith", "nlinarith", "arith", "compute", "ring", "simp", "by",
-    "choose", "eventually", "limit", "register_eventually", "register_limit", "register_sup", "register_inf", "closure", "sort_function", "register_aggregate", "register_unary", "register_unit", "compile_function", "compile_source", "equal_up_to_tyvars", "given", "implies", "inv",
+    "chain", "choose", "eventually", "limit", "register_eventually", "register_limit", "register_sup", "register_inf", "closure", "sort_function", "register_aggregate", "register_unary", "register_unit", "compile_function", "compile_source", "equal_up_to_tyvars", "given", "implies", "inv",
     "lemmas", "register_domain", "register_resolver", "register_side_condition", "register_transitivity",
     "rename_tyvars", "report", "definition", "LazyDefinition", "compile_module",
     "CompiledModule", "check_module", "compare_sizes", "library_sizes", "Structure", "hol_type", "nat", "real", "Verdict", "item_of", "source_of", "recheck_theory", "ItemReport", "ModuleReport", "show", "theorem", "sorry",
