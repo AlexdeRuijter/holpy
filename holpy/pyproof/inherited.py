@@ -75,14 +75,38 @@ def _status(item) -> str:
 _index_cache: dict[tuple, dict] = {}
 
 
-def _current(name: str, found: list[tuple]) -> tuple | None:
+def _in_current_theory(name: str, thy_name: str, username: str) -> bool:
+    """Whether the current theory has everything ``thy_name`` says before it states ``name``: its
+    imports, and its own items up to there. Equal text means nothing if the constants in it
+    are defined differently."""
+    for nm in basic.get_import_order([thy_name], username):
+        for item in basic.theory_cache[username][nm].get("content", ()):
+            if nm == thy_name and item.name == name:
+                return True
+            for ext in item.get_extension() if item.error is None else ():
+                if ext.is_theorem():
+                    if not (theory.thy.has_theorem(ext.name)
+                            and theory.thy.get_theorem(ext.name, svar=False) == ext.th):
+                        return False
+                elif ext.is_constant() and not theory.thy.has_term_sig(ext.name):
+                    return False
+                elif ext.is_tconst() and not theory.thy.has_type_sig(ext.name):
+                    return False
+    return True
+
+
+def _current(name: str, found: list[tuple], username: str) -> tuple | None:
     """Of the theorems with this name in all theories read so far, the one that the current
-    theory has. If several state the same, the least trusted."""
+    theory has. If that leaves several, the least trusted: no proof and no source comes first,
+    a proof last."""
     same = found
     if theory.thy.has_theorem(name):
         prop = theory.thy.get_theorem(name, svar=False).prop
         same = [f for f in found if f[3] == prop]
-    return min(same, key=lambda f: f[1] == "proved", default=None)
+    if len(same) > 1:
+        same = [f for f in same if _in_current_theory(name, f[0], username)] or same
+    return min(same, default=None, key=lambda f: 2 if f[1] == "proved" else
+               1 if f[1] == "no proof" and import_of(f[0], name) else 0)
 
 
 def theorem_index(username: str = "master") -> dict[str, list[tuple]]:
@@ -96,7 +120,7 @@ def theorem_index(username: str = "master") -> dict[str, list[tuple]]:
     found = []
     for nm, c in cache.items():
         for item in c.get("content", ()):
-            if item.ty in ("thm", "thm.ax") and getattr(item, "name", None):
+            if item.ty in ("thm", "thm.ax") and item.error is None:
                 raw.add(item.name)
                 found.append((item.name, nm, item))
     index: dict[str, list[tuple]] = {}
@@ -128,7 +152,7 @@ def inherited_of(cited: Iterable[str], *, username: str = "master",
             if name in seen or name not in index or name in skip:
                 continue
             seen.add(name)
-            entry = _current(name, index[name])
+            entry = _current(name, index[name], username)
             if entry is None:
                 # the current theory has another statement under this name
                 found.setdefault(name, Inherited(name, "?", "no proof",
