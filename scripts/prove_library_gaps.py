@@ -42,7 +42,8 @@ from holpy._paths import library_dir  # noqa: E402
 from holpy.kernel import theory  # noqa: E402
 from holpy.kernel.proofterm import ProofTerm  # noqa: E402
 from holpy.kernel.report import ProofReport  # noqa: E402
-from holpy.kernel.term import Not, Term, false  # noqa: E402
+from holpy.kernel.term import Not, Term, Var, false  # noqa: E402
+from holpy.kernel.type import NatType  # noqa: E402
 from holpy.logic import basic, context  # noqa: E402
 from holpy.logic.conv import arg_conv, beta_norm_conv, rewr_conv, then_conv, top_conv, \
     top_sweep_conv  # noqa: E402
@@ -643,6 +644,25 @@ def real_max_le() -> ProofTerm:
                                                       apply_theorem("conjD2", h)]))
 
 
+def all_less_0() -> ProofTerm:
+    """``∀i. i < 0 ⟶ P i``: no number is below 0."""
+    i = Var("i", NatType)
+    return by_rewriting(T("∀i. i < 0 ⟶ P i"), [top_conv(rewr_conv("nat_less_def_1"))], lambda g: imp(
+        false, lambda h: apply_theorem("falseE", h, concl=T("P")(i))).forall_intr(i))
+
+
+# --- sums ---------------------------------------------------------------------------
+
+
+def sum_less_0(name: str) -> ProofTerm:
+    """``name ({i. i < 0}) f = 0``: the set is empty."""
+    pt = ProofTerm.theorem(name + "_empty").subst_type(a=NatType).substitution(f=T("f"))
+    empty = ProofTerm.theorem("empty_set_def").subst_type(a=NatType)
+    unfold = top_conv(rewr_conv(empty))
+    goal = T("%s ({i. i < 0}) f = 0" % name)
+    return by_rewriting(goal, [top_conv(rewr_conv("nat_less_def_1"))], lambda g: pt.on_prop(unfold))
+
+
 TARGETS: Dict[str, Dict[str, Callable[[], ProofTerm]]] = {
     "logic": {
         "de_morgan_thm1": de_morgan_thm1,
@@ -677,6 +697,7 @@ TARGETS: Dict[str, Dict[str, Callable[[], ProofTerm]]] = {
         "real_max_le": real_max_le,
     },
     "nat": {
+        "all_less_0": all_less_0,
         "nat_induct_add1": nat_induct_add1,
         "Pre_add1": Pre_add1,
         "nat_plus_add1": nat_plus_add1,
@@ -690,6 +711,10 @@ TARGETS: Dict[str, Dict[str, Callable[[], ProofTerm]]] = {
         "in_image_collect": in_image_collect,
         "image_collectI": image_collectI,
         "image_collect_forall": image_collect_forall,
+    },
+    "sums": {
+        "nsum_less_0": lambda: sum_less_0("nsum"),
+        "sum_less_0": lambda: sum_less_0("sum"),
     },
 }
 
@@ -754,6 +779,26 @@ NEW: List[Tuple[str, str, dict]] = [
         "name": "infsum_unique", "ty": "thm",
         "vars": {"f": "nat ⇒ real", "l": "real", "s": "nat set"},
         "prop": "real_sums f l s ⟶ infsum s f = l"}),
+    ("nat", "less_Suc_lesseq", {
+        "name": "all_less_0", "ty": "thm", "vars": {"P": "nat ⇒ bool"},
+        "prop": "∀i. i < 0 ⟶ P i"}),
+    ("nat", "let_cases", {
+        "name": "all_between_one", "ty": "thm", "vars": {"P": "nat ⇒ bool", "n": "nat"},
+        "prop": "P n ⟶ (∀i. n ≤ i ⟶ i < Suc n ⟶ P i)"}),
+    ("nat", "all_between_one", {
+        "name": "all_between_join", "ty": "thm",
+        "vars": {"P": "nat ⇒ bool", "a": "nat", "b": "nat", "c": "nat"},
+        "prop": "(∀i. a ≤ i ⟶ i < b ⟶ P i) ⟶ (∀i. b ≤ i ⟶ i < c ⟶ P i) ⟶ "
+                "(∀i. a ≤ i ⟶ i < c ⟶ P i)"}),
+    ("real", "real_divide_mult", {
+        "name": "real_neg_divide", "ty": "thm", "vars": {"x": "real", "y": "real"},
+        "prop": "-(x / y) = -x / y"}),
+    ("sums", "nsum_Suc_natseg_lt", {
+        "name": "nsum_less_0", "ty": "thm", "vars": {"f": "nat ⇒ nat"},
+        "prop": "nsum ({i. i < 0}) f = 0"}),
+    ("sums", "sum_Suc_natseg_lt", {
+        "name": "sum_less_0", "ty": "thm", "vars": {"f": "nat ⇒ real"},
+        "prop": "sum ({i. i < 0}) f = 0"}),
 ]
 
 
