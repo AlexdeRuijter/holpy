@@ -13858,42 +13858,309 @@
             "num_gaps": 0,
             "proof": [
                 {
-                    "args": "x * y = 1",
+                    "args": "real_mul_lid, {x: real_inverse y}",
                     "id": "0",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ 1 * real_inverse y = real_inverse y"
+                },
+                {
+                    "args": "",
+                    "id": "1",
+                    "prevs": [
+                        "0"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ real_inverse y = 1 * real_inverse y"
+                },
+                {
+                    "args": "(times::real ⇒ real ⇒ real)",
+                    "id": "2",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ (times::real ⇒ real ⇒ real) = times"
+                },
+                {
+                    "args": "x * y = 1",
+                    "id": "3",
                     "prevs": [],
                     "rule": "assume",
                     "th": "x * y = 1 ⊢ x * y = 1"
                 },
                 {
-                    "args": "real_inverse y = x",
-                    "id": "1",
+                    "args": "",
+                    "id": "4",
                     "prevs": [
-                        "0"
+                        "2",
+                        "3"
                     ],
-                    "rule": "z3",
-                    "th": "x * y = 1 ⊢ real_inverse y = x"
+                    "rule": "combination",
+                    "th": "x * y = 1 ⊢ times (x * y) = times 1"
+                },
+                {
+                    "args": "real_inverse y",
+                    "id": "5",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ real_inverse y = real_inverse y"
                 },
                 {
                     "args": "",
-                    "id": "2",
+                    "id": "6",
                     "prevs": [
-                        "0",
-                        "1"
+                        "4",
+                        "5"
                     ],
-                    "rule": "intros",
+                    "rule": "combination",
+                    "th": "x * y = 1 ⊢ x * y * real_inverse y = 1 * real_inverse y"
+                },
+                {
+                    "args": "",
+                    "id": "7",
+                    "prevs": [
+                        "6"
+                    ],
+                    "rule": "symmetric",
+                    "th": "x * y = 1 ⊢ 1 * real_inverse y = x * y * real_inverse y"
+                },
+                {
+                    "args": "",
+                    "id": "8",
+                    "prevs": [
+                        "1",
+                        "7"
+                    ],
+                    "rule": "transitive",
+                    "th": "x * y = 1 ⊢ real_inverse y = x * y * real_inverse y"
+                },
+                {
+                    "args": "real_mult_assoc, {x: x, y: y, z: real_inverse y}",
+                    "id": "9",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ x * (y * real_inverse y) = x * y * real_inverse y"
+                },
+                {
+                    "args": "",
+                    "id": "10",
+                    "prevs": [
+                        "9"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ x * y * real_inverse y = x * (y * real_inverse y)"
+                },
+                {
+                    "args": "",
+                    "id": "11",
+                    "prevs": [
+                        "8",
+                        "10"
+                    ],
+                    "rule": "transitive",
+                    "th": "x * y = 1 ⊢ real_inverse y = x * (y * real_inverse y)"
+                },
+                {
+                    "args": "times x",
+                    "id": "12",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ times x = times x"
+                },
+                {
+                    "args": "real_mult_comm, {x: y, y: real_inverse y}",
+                    "id": "13",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ y * real_inverse y = real_inverse y * y"
+                },
+                {
+                    "args": "",
+                    "id": "14",
+                    "prevs": [
+                        "12",
+                        "13"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ x * (y * real_inverse y) = x * (real_inverse y * y)"
+                },
+                {
+                    "args": "",
+                    "id": "15",
+                    "prevs": [
+                        "11",
+                        "14"
+                    ],
+                    "rule": "transitive",
+                    "th": "x * y = 1 ⊢ real_inverse y = x * (real_inverse y * y)"
+                },
+                {
+                    "args": "real_lt_01",
+                    "id": "16",
+                    "prevs": [],
+                    "rule": "theorem",
+                    "th": ""
+                },
+                {
+                    "args": "real_lt_neq, {x: (0::real), y: (1::real)}",
+                    "id": "17",
+                    "prevs": [
+                        "16"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ ¬((0::real) = 1)"
+                },
+                {
+                    "args": "",
+                    "id": "18",
+                    "prevs": [
+                        "3"
+                    ],
+                    "rule": "symmetric",
+                    "th": "x * y = 1 ⊢ 1 = x * y"
+                },
+                {
+                    "args": "y = 0",
+                    "id": "19",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "y = 0 ⊢ y = 0"
+                },
+                {
+                    "args": "",
+                    "id": "20",
+                    "prevs": [
+                        "12",
+                        "19"
+                    ],
+                    "rule": "combination",
+                    "th": "y = 0 ⊢ x * y = x * 0"
+                },
+                {
+                    "args": "",
+                    "id": "21",
+                    "prevs": [
+                        "18",
+                        "20"
+                    ],
+                    "rule": "transitive",
+                    "th": "x * y = 1, y = 0 ⊢ 1 = x * 0"
+                },
+                {
+                    "args": "real_mul_rzero, {x: x}",
+                    "id": "22",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ x * 0 = 0"
+                },
+                {
+                    "args": "",
+                    "id": "23",
+                    "prevs": [
+                        "21",
+                        "22"
+                    ],
+                    "rule": "transitive",
+                    "th": "x * y = 1, y = 0 ⊢ (1::real) = 0"
+                },
+                {
+                    "args": "",
+                    "id": "24",
+                    "prevs": [
+                        "23"
+                    ],
+                    "rule": "symmetric",
+                    "th": "x * y = 1, y = 0 ⊢ (0::real) = 1"
+                },
+                {
+                    "args": "negE, {A: (0::real) = 1}",
+                    "id": "25",
+                    "prevs": [
+                        "17",
+                        "24"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "x * y = 1, y = 0 ⊢ false"
+                },
+                {
+                    "args": "y = 0",
+                    "id": "26",
+                    "prevs": [
+                        "25"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "x * y = 1 ⊢ y = 0 ⟶ false"
+                },
+                {
+                    "args": "negI, {A: y = 0}",
+                    "id": "27",
+                    "prevs": [
+                        "26"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "x * y = 1 ⊢ ¬(y = 0)"
+                },
+                {
+                    "args": "real_mul_linv, {x: y}",
+                    "id": "28",
+                    "prevs": [
+                        "27"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "x * y = 1 ⊢ real_inverse y * y = 1"
+                },
+                {
+                    "args": "",
+                    "id": "29",
+                    "prevs": [
+                        "12",
+                        "28"
+                    ],
+                    "rule": "combination",
+                    "th": "x * y = 1 ⊢ x * (real_inverse y * y) = x * 1"
+                },
+                {
+                    "args": "",
+                    "id": "30",
+                    "prevs": [
+                        "15",
+                        "29"
+                    ],
+                    "rule": "transitive",
+                    "th": "x * y = 1 ⊢ real_inverse y = x * 1"
+                },
+                {
+                    "args": "real_mul_rid, {x: x}",
+                    "id": "31",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ x * 1 = x"
+                },
+                {
+                    "args": "",
+                    "id": "32",
+                    "prevs": [
+                        "30",
+                        "31"
+                    ],
+                    "rule": "transitive",
+                    "th": "x * y = 1 ⊢ real_inverse y = x"
+                },
+                {
+                    "args": "x * y = 1",
+                    "id": "33",
+                    "prevs": [
+                        "32"
+                    ],
+                    "rule": "implies_intr",
                     "th": "⊢ x * y = 1 ⟶ real_inverse y = x"
                 }
             ],
             "prop": "x * y = 1 ⟶ real_inverse y = x",
-            "steps": [
-                {
-                    "fact_ids": [
-                        "0"
-                    ],
-                    "goal_id": "1",
-                    "method_name": "z3"
-                }
-            ],
+            "source": {
+                "function": "real_mul_linv_uniq",
+                "line": 58,
+                "module": "scripts.library_pyproofs.real"
+            },
             "ty": "thm",
             "vars": {
                 "x": "real",
@@ -14290,42 +14557,357 @@
             "num_gaps": 0,
             "proof": [
                 {
-                    "args": "0 < x",
+                    "args": "real_lt_le, {x: (0::real), y: real_inverse x}",
                     "id": "0",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ 0 < real_inverse x ⟷ 0 ≤ real_inverse x ∧ ¬(0 = real_inverse x)"
+                },
+                {
+                    "args": "",
+                    "id": "1",
+                    "prevs": [
+                        "0"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ 0 ≤ real_inverse x ∧ ¬(0 = real_inverse x) ⟷ 0 < real_inverse x"
+                },
+                {
+                    "args": "real_mult_assoc, {x: real_inverse x, y: real_inverse x, z: x}",
+                    "id": "2",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ real_inverse x * (real_inverse x * x) = real_inverse x * real_inverse x * x"
+                },
+                {
+                    "args": "",
+                    "id": "3",
+                    "prevs": [
+                        "2"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ real_inverse x * real_inverse x * x = real_inverse x * (real_inverse x * x)"
+                },
+                {
+                    "args": "times (real_inverse x)",
+                    "id": "4",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ times (real_inverse x) = times (real_inverse x)"
+                },
+                {
+                    "args": "0 < x",
+                    "id": "5",
                     "prevs": [],
                     "rule": "assume",
                     "th": "0 < x ⊢ 0 < x"
                 },
                 {
-                    "args": "0 < real_inverse x",
-                    "id": "1",
+                    "args": "real_lt_neq, {x: (0::real), y: x}",
+                    "id": "6",
                     "prevs": [
-                        "0"
+                        "5"
                     ],
-                    "rule": "z3",
-                    "th": "0 < x ⊢ 0 < real_inverse x"
+                    "rule": "apply_theorem_for",
+                    "th": "0 < x ⊢ ¬(0 = x)"
+                },
+                {
+                    "args": "ineq_sym, {'a: real, x: (0::real), y: x}",
+                    "id": "7",
+                    "prevs": [
+                        "6"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "0 < x ⊢ ¬(x = 0)"
+                },
+                {
+                    "args": "real_mul_linv, {x: x}",
+                    "id": "8",
+                    "prevs": [
+                        "7"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "0 < x ⊢ real_inverse x * x = 1"
                 },
                 {
                     "args": "",
-                    "id": "2",
+                    "id": "9",
                     "prevs": [
-                        "0",
-                        "1"
+                        "4",
+                        "8"
                     ],
-                    "rule": "intros",
+                    "rule": "combination",
+                    "th": "0 < x ⊢ real_inverse x * (real_inverse x * x) = real_inverse x * 1"
+                },
+                {
+                    "args": "",
+                    "id": "10",
+                    "prevs": [
+                        "3",
+                        "9"
+                    ],
+                    "rule": "transitive",
+                    "th": "0 < x ⊢ real_inverse x * real_inverse x * x = real_inverse x * 1"
+                },
+                {
+                    "args": "real_mul_rid, {x: real_inverse x}",
+                    "id": "11",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ real_inverse x * 1 = real_inverse x"
+                },
+                {
+                    "args": "",
+                    "id": "12",
+                    "prevs": [
+                        "10",
+                        "11"
+                    ],
+                    "rule": "transitive",
+                    "th": "0 < x ⊢ real_inverse x * real_inverse x * x = real_inverse x"
+                },
+                {
+                    "args": "real_le_square, {x: real_inverse x}",
+                    "id": "13",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ 0 ≤ real_inverse x * real_inverse x"
+                },
+                {
+                    "args": "real_lt_imp_le, {x: (0::real), y: x}",
+                    "id": "14",
+                    "prevs": [
+                        "5"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "0 < x ⊢ 0 ≤ x"
+                },
+                {
+                    "args": "real_le_mul, {x: real_inverse x * real_inverse x, y: x}",
+                    "id": "15",
+                    "prevs": [
+                        "13",
+                        "14"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "0 < x ⊢ 0 ≤ real_inverse x * real_inverse x * x"
+                },
+                {
+                    "args": "",
+                    "id": "16",
+                    "prevs": [
+                        "12",
+                        "15"
+                    ],
+                    "rule": "rewrite_fact_with_prev",
+                    "th": "0 < x ⊢ 0 ≤ real_inverse x"
+                },
+                {
+                    "args": "real_mul_lid, {x: x}",
+                    "id": "17",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ 1 * x = x"
+                },
+                {
+                    "args": "",
+                    "id": "18",
+                    "prevs": [
+                        "17"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ x = 1 * x"
+                },
+                {
+                    "args": "(times::real ⇒ real ⇒ real)",
+                    "id": "19",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ (times::real ⇒ real ⇒ real) = times"
+                },
+                {
+                    "args": "",
+                    "id": "20",
+                    "prevs": [
+                        "8"
+                    ],
+                    "rule": "symmetric",
+                    "th": "0 < x ⊢ 1 = real_inverse x * x"
+                },
+                {
+                    "args": "real_inverse x = 0",
+                    "id": "21",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "real_inverse x = 0 ⊢ real_inverse x = 0"
+                },
+                {
+                    "args": "",
+                    "id": "22",
+                    "prevs": [
+                        "19",
+                        "21"
+                    ],
+                    "rule": "combination",
+                    "th": "real_inverse x = 0 ⊢ times (real_inverse x) = times 0"
+                },
+                {
+                    "args": "x",
+                    "id": "23",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ x = x"
+                },
+                {
+                    "args": "",
+                    "id": "24",
+                    "prevs": [
+                        "22",
+                        "23"
+                    ],
+                    "rule": "combination",
+                    "th": "real_inverse x = 0 ⊢ real_inverse x * x = 0 * x"
+                },
+                {
+                    "args": "",
+                    "id": "25",
+                    "prevs": [
+                        "20",
+                        "24"
+                    ],
+                    "rule": "transitive",
+                    "th": "0 < x, real_inverse x = 0 ⊢ 1 = 0 * x"
+                },
+                {
+                    "args": "real_mul_lzero, {x: x}",
+                    "id": "26",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ 0 * x = 0"
+                },
+                {
+                    "args": "",
+                    "id": "27",
+                    "prevs": [
+                        "25",
+                        "26"
+                    ],
+                    "rule": "transitive",
+                    "th": "0 < x, real_inverse x = 0 ⊢ (1::real) = 0"
+                },
+                {
+                    "args": "",
+                    "id": "28",
+                    "prevs": [
+                        "19",
+                        "27"
+                    ],
+                    "rule": "combination",
+                    "th": "0 < x, real_inverse x = 0 ⊢ times (1::real) = times 0"
+                },
+                {
+                    "args": "",
+                    "id": "29",
+                    "prevs": [
+                        "28",
+                        "23"
+                    ],
+                    "rule": "combination",
+                    "th": "0 < x, real_inverse x = 0 ⊢ 1 * x = 0 * x"
+                },
+                {
+                    "args": "",
+                    "id": "30",
+                    "prevs": [
+                        "18",
+                        "29"
+                    ],
+                    "rule": "transitive",
+                    "th": "0 < x, real_inverse x = 0 ⊢ x = 0 * x"
+                },
+                {
+                    "args": "",
+                    "id": "31",
+                    "prevs": [
+                        "30",
+                        "26"
+                    ],
+                    "rule": "transitive",
+                    "th": "0 < x, real_inverse x = 0 ⊢ x = 0"
+                },
+                {
+                    "args": "negE, {A: x = 0}",
+                    "id": "32",
+                    "prevs": [
+                        "7",
+                        "31"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "0 < x, real_inverse x = 0 ⊢ false"
+                },
+                {
+                    "args": "real_inverse x = 0",
+                    "id": "33",
+                    "prevs": [
+                        "32"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "0 < x ⊢ real_inverse x = 0 ⟶ false"
+                },
+                {
+                    "args": "negI, {A: real_inverse x = 0}",
+                    "id": "34",
+                    "prevs": [
+                        "33"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "0 < x ⊢ ¬(real_inverse x = 0)"
+                },
+                {
+                    "args": "ineq_sym, {'a: real, x: real_inverse x, y: (0::real)}",
+                    "id": "35",
+                    "prevs": [
+                        "34"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "0 < x ⊢ ¬(0 = real_inverse x)"
+                },
+                {
+                    "args": "conjI, {A: 0 ≤ real_inverse x, B: ¬(0 = real_inverse x)}",
+                    "id": "36",
+                    "prevs": [
+                        "16",
+                        "35"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "0 < x ⊢ 0 ≤ real_inverse x ∧ ¬(0 = real_inverse x)"
+                },
+                {
+                    "args": "",
+                    "id": "37",
+                    "prevs": [
+                        "1",
+                        "36"
+                    ],
+                    "rule": "rewrite_fact_with_prev",
+                    "th": "0 < x ⊢ 0 < real_inverse x"
+                },
+                {
+                    "args": "0 < x",
+                    "id": "38",
+                    "prevs": [
+                        "37"
+                    ],
+                    "rule": "implies_intr",
                     "th": "⊢ 0 < x ⟶ 0 < real_inverse x"
                 }
             ],
             "prop": "0 < x ⟶ 0 < real_inverse x",
-            "steps": [
-                {
-                    "fact_ids": [
-                        "0"
-                    ],
-                    "goal_id": "1",
-                    "method_name": "z3"
-                }
-            ],
+            "source": {
+                "function": "real_lt_inv",
+                "line": 75,
+                "module": "scripts.library_pyproofs.real"
+            },
             "ty": "thm",
             "vars": {
                 "x": "real"
@@ -14903,29 +15485,28 @@
             "num_gaps": 0,
             "proof": [
                 {
-                    "args": "real_inverse 1 = 1",
+                    "args": "real_mul_lid, {x: (1::real)}",
                     "id": "0",
                     "prevs": [],
-                    "rule": "z3",
-                    "th": "⊢ real_inverse 1 = 1"
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ (1::real) * 1 = 1"
                 },
                 {
-                    "args": "",
+                    "args": "real_mul_linv_uniq, {x: (1::real), y: (1::real)}",
                     "id": "1",
                     "prevs": [
                         "0"
                     ],
-                    "rule": "intros",
+                    "rule": "apply_theorem_for",
                     "th": "⊢ real_inverse 1 = 1"
                 }
             ],
             "prop": "real_inverse 1 = 1",
-            "steps": [
-                {
-                    "goal_id": "0",
-                    "method_name": "z3"
-                }
-            ],
+            "source": {
+                "function": "real_inv_1",
+                "line": 100,
+                "module": "scripts.library_pyproofs.real"
+            },
             "ty": "thm",
             "vars": {}
         },
@@ -15141,29 +15722,70 @@
             "num_gaps": 0,
             "proof": [
                 {
-                    "args": "x / 1 = x",
+                    "args": "real_divide_def, {x: x, y: (1::real)}",
                     "id": "0",
                     "prevs": [],
-                    "rule": "real_norm",
-                    "th": "⊢ x / 1 = x"
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ x / 1 = x * real_inverse 1"
+                },
+                {
+                    "args": "times x",
+                    "id": "1",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ times x = times x"
+                },
+                {
+                    "args": "real_inv_1, {}",
+                    "id": "2",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ real_inverse 1 = 1"
                 },
                 {
                     "args": "",
-                    "id": "1",
+                    "id": "3",
                     "prevs": [
-                        "0"
+                        "1",
+                        "2"
                     ],
-                    "rule": "intros",
+                    "rule": "combination",
+                    "th": "⊢ x * real_inverse 1 = x * 1"
+                },
+                {
+                    "args": "",
+                    "id": "4",
+                    "prevs": [
+                        "0",
+                        "3"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ x / 1 = x * 1"
+                },
+                {
+                    "args": "real_mul_rid, {x: x}",
+                    "id": "5",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ x * 1 = x"
+                },
+                {
+                    "args": "",
+                    "id": "6",
+                    "prevs": [
+                        "4",
+                        "5"
+                    ],
+                    "rule": "transitive",
                     "th": "⊢ x / 1 = x"
                 }
             ],
             "prop": "x / 1 = x",
-            "steps": [
-                {
-                    "goal_id": "0",
-                    "method_name": "real_norm"
-                }
-            ],
+            "source": {
+                "function": "real_div_1",
+                "line": 107,
+                "module": "scripts.library_pyproofs.real"
+            },
             "ty": "thm",
             "vars": {
                 "x": "real"
@@ -15640,298 +16262,935 @@
             "num_gaps": 0,
             "proof": [
                 {
-                    "args": "",
+                    "args": "real_inverse",
                     "id": "0",
                     "prevs": [],
-                    "rule": "subproof",
-                    "th": "⊢ x = 0 ⟶ real_inverse (x * y) = real_inverse x * real_inverse y"
+                    "rule": "reflexive",
+                    "th": "⊢ real_inverse = real_inverse"
+                },
+                {
+                    "args": "(times::real ⇒ real ⇒ real)",
+                    "id": "1",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ (times::real ⇒ real ⇒ real) = times"
                 },
                 {
                     "args": "x = 0",
-                    "id": "0.0",
+                    "id": "2",
                     "prevs": [],
                     "rule": "assume",
                     "th": "x = 0 ⊢ x = 0"
                 },
                 {
-                    "args": "real_mul_lzero, 0 = 0 * real_inverse y",
-                    "id": "0.1",
+                    "args": "",
+                    "id": "3",
+                    "prevs": [
+                        "1",
+                        "2"
+                    ],
+                    "rule": "combination",
+                    "th": "x = 0 ⊢ times x = times 0"
+                },
+                {
+                    "args": "y",
+                    "id": "4",
                     "prevs": [],
-                    "rule": "rewrite_goal",
+                    "rule": "reflexive",
+                    "th": "⊢ y = y"
+                },
+                {
+                    "args": "",
+                    "id": "5",
+                    "prevs": [
+                        "3",
+                        "4"
+                    ],
+                    "rule": "combination",
+                    "th": "x = 0 ⊢ x * y = 0 * y"
+                },
+                {
+                    "args": "",
+                    "id": "6",
+                    "prevs": [
+                        "0",
+                        "5"
+                    ],
+                    "rule": "combination",
+                    "th": "x = 0 ⊢ real_inverse (x * y) = real_inverse (0 * y)"
+                },
+                {
+                    "args": "real_mul_lzero, {x: y}",
+                    "id": "7",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ 0 * y = 0"
+                },
+                {
+                    "args": "",
+                    "id": "8",
+                    "prevs": [
+                        "0",
+                        "7"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ real_inverse (0 * y) = real_inverse 0"
+                },
+                {
+                    "args": "",
+                    "id": "9",
+                    "prevs": [
+                        "6",
+                        "8"
+                    ],
+                    "rule": "transitive",
+                    "th": "x = 0 ⊢ real_inverse (x * y) = real_inverse 0"
+                },
+                {
+                    "args": "real_inv_0, {}",
+                    "id": "10",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ real_inverse 0 = 0"
+                },
+                {
+                    "args": "",
+                    "id": "11",
+                    "prevs": [
+                        "9",
+                        "10"
+                    ],
+                    "rule": "transitive",
+                    "th": "x = 0 ⊢ real_inverse (x * y) = 0"
+                },
+                {
+                    "args": "real_mul_lzero, {x: real_inverse y}",
+                    "id": "12",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ 0 * real_inverse y = 0"
+                },
+                {
+                    "args": "",
+                    "id": "13",
+                    "prevs": [
+                        "12"
+                    ],
+                    "rule": "symmetric",
                     "th": "⊢ 0 = 0 * real_inverse y"
                 },
                 {
-                    "args": "real_inv_0, real_inverse 0 = real_inverse 0 * real_inverse y",
-                    "id": "0.2",
+                    "args": "",
+                    "id": "14",
                     "prevs": [
-                        "0.1"
+                        "11",
+                        "13"
                     ],
-                    "rule": "rewrite_goal",
-                    "th": "x = 0 ⊢ real_inverse 0 = real_inverse 0 * real_inverse y"
+                    "rule": "transitive",
+                    "th": "x = 0 ⊢ real_inverse (x * y) = 0 * real_inverse y"
                 },
                 {
-                    "args": "real_mul_lzero, real_inverse (0 * y) = real_inverse 0 * real_inverse y",
-                    "id": "0.3",
+                    "args": "",
+                    "id": "15",
                     "prevs": [
-                        "0.2"
+                        "1",
+                        "10"
                     ],
-                    "rule": "rewrite_goal",
-                    "th": "x = 0 ⊢ real_inverse (0 * y) = real_inverse 0 * real_inverse y"
+                    "rule": "combination",
+                    "th": "⊢ times (real_inverse 0) = times 0"
                 },
                 {
-                    "args": "real_inverse (x * y) = real_inverse x * real_inverse y",
-                    "id": "0.4",
+                    "args": "real_inverse y",
+                    "id": "16",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ real_inverse y = real_inverse y"
+                },
+                {
+                    "args": "",
+                    "id": "17",
                     "prevs": [
-                        "0.0",
-                        "0.3"
+                        "15",
+                        "16"
                     ],
-                    "rule": "rewrite_goal_with_prev",
+                    "rule": "combination",
+                    "th": "⊢ real_inverse 0 * real_inverse y = 0 * real_inverse y"
+                },
+                {
+                    "args": "",
+                    "id": "18",
+                    "prevs": [
+                        "17"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ 0 * real_inverse y = real_inverse 0 * real_inverse y"
+                },
+                {
+                    "args": "",
+                    "id": "19",
+                    "prevs": [
+                        "14",
+                        "18"
+                    ],
+                    "rule": "transitive",
+                    "th": "x = 0 ⊢ real_inverse (x * y) = real_inverse 0 * real_inverse y"
+                },
+                {
+                    "args": "",
+                    "id": "20",
+                    "prevs": [
+                        "0",
+                        "2"
+                    ],
+                    "rule": "combination",
+                    "th": "x = 0 ⊢ real_inverse x = real_inverse 0"
+                },
+                {
+                    "args": "",
+                    "id": "21",
+                    "prevs": [
+                        "1",
+                        "20"
+                    ],
+                    "rule": "combination",
+                    "th": "x = 0 ⊢ times (real_inverse x) = times (real_inverse 0)"
+                },
+                {
+                    "args": "",
+                    "id": "22",
+                    "prevs": [
+                        "21",
+                        "16"
+                    ],
+                    "rule": "combination",
+                    "th": "x = 0 ⊢ real_inverse x * real_inverse y = real_inverse 0 * real_inverse y"
+                },
+                {
+                    "args": "",
+                    "id": "23",
+                    "prevs": [
+                        "22"
+                    ],
+                    "rule": "symmetric",
+                    "th": "x = 0 ⊢ real_inverse 0 * real_inverse y = real_inverse x * real_inverse y"
+                },
+                {
+                    "args": "",
+                    "id": "24",
+                    "prevs": [
+                        "19",
+                        "23"
+                    ],
+                    "rule": "transitive",
                     "th": "x = 0 ⊢ real_inverse (x * y) = real_inverse x * real_inverse y"
                 },
                 {
-                    "args": "",
-                    "id": "0.5",
+                    "args": "x = 0",
+                    "id": "25",
                     "prevs": [
-                        "0.0",
-                        "0.4"
+                        "24"
                     ],
-                    "rule": "intros",
+                    "rule": "implies_intr",
                     "th": "⊢ x = 0 ⟶ real_inverse (x * y) = real_inverse x * real_inverse y"
                 },
                 {
-                    "args": "",
-                    "id": "1",
+                    "args": "times x",
+                    "id": "26",
                     "prevs": [],
-                    "rule": "subproof",
-                    "th": "⊢ ¬(x = 0) ⟶ real_inverse (x * y) = real_inverse x * real_inverse y"
-                },
-                {
-                    "args": "¬(x = 0)",
-                    "id": "1.0",
-                    "prevs": [],
-                    "rule": "assume",
-                    "th": "¬(x = 0) ⊢ ¬(x = 0)"
-                },
-                {
-                    "args": "",
-                    "id": "1.1",
-                    "prevs": [],
-                    "rule": "subproof",
-                    "th": "¬(x = 0) ⊢ y = 0 ⟶ real_inverse (x * y) = real_inverse x * real_inverse y"
+                    "rule": "reflexive",
+                    "th": "⊢ times x = times x"
                 },
                 {
                     "args": "y = 0",
-                    "id": "1.1.0",
+                    "id": "27",
                     "prevs": [],
                     "rule": "assume",
                     "th": "y = 0 ⊢ y = 0"
                 },
                 {
-                    "args": "real_mul_rzero, 0 = real_inverse x * 0",
-                    "id": "1.1.1",
+                    "args": "",
+                    "id": "28",
+                    "prevs": [
+                        "26",
+                        "27"
+                    ],
+                    "rule": "combination",
+                    "th": "y = 0 ⊢ x * y = x * 0"
+                },
+                {
+                    "args": "",
+                    "id": "29",
+                    "prevs": [
+                        "0",
+                        "28"
+                    ],
+                    "rule": "combination",
+                    "th": "y = 0 ⊢ real_inverse (x * y) = real_inverse (x * 0)"
+                },
+                {
+                    "args": "real_mul_rzero, {x: x}",
+                    "id": "30",
                     "prevs": [],
-                    "rule": "rewrite_goal",
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ x * 0 = 0"
+                },
+                {
+                    "args": "",
+                    "id": "31",
+                    "prevs": [
+                        "0",
+                        "30"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ real_inverse (x * 0) = real_inverse 0"
+                },
+                {
+                    "args": "",
+                    "id": "32",
+                    "prevs": [
+                        "29",
+                        "31"
+                    ],
+                    "rule": "transitive",
+                    "th": "y = 0 ⊢ real_inverse (x * y) = real_inverse 0"
+                },
+                {
+                    "args": "",
+                    "id": "33",
+                    "prevs": [
+                        "32",
+                        "10"
+                    ],
+                    "rule": "transitive",
+                    "th": "y = 0 ⊢ real_inverse (x * y) = 0"
+                },
+                {
+                    "args": "real_mul_rzero, {x: real_inverse x}",
+                    "id": "34",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ real_inverse x * 0 = 0"
+                },
+                {
+                    "args": "",
+                    "id": "35",
+                    "prevs": [
+                        "34"
+                    ],
+                    "rule": "symmetric",
                     "th": "⊢ 0 = real_inverse x * 0"
                 },
                 {
-                    "args": "real_inv_0, real_inverse 0 = real_inverse x * real_inverse 0",
-                    "id": "1.1.2",
-                    "prevs": [
-                        "1.1.1"
-                    ],
-                    "rule": "rewrite_goal",
-                    "th": "¬(x = 0), y = 0 ⊢ real_inverse 0 = real_inverse x * real_inverse 0"
-                },
-                {
-                    "args": "real_mul_rzero, real_inverse (x * 0) = real_inverse x * real_inverse 0",
-                    "id": "1.1.3",
-                    "prevs": [
-                        "1.1.2"
-                    ],
-                    "rule": "rewrite_goal",
-                    "th": "¬(x = 0), y = 0 ⊢ real_inverse (x * 0) = real_inverse x * real_inverse 0"
-                },
-                {
-                    "args": "real_inverse (x * y) = real_inverse x * real_inverse y",
-                    "id": "1.1.4",
-                    "prevs": [
-                        "1.1.0",
-                        "1.1.3"
-                    ],
-                    "rule": "rewrite_goal_with_prev",
-                    "th": "y = 0, ¬(x = 0) ⊢ real_inverse (x * y) = real_inverse x * real_inverse y"
-                },
-                {
                     "args": "",
-                    "id": "1.1.5",
+                    "id": "36",
                     "prevs": [
-                        "1.1.0",
-                        "1.1.4"
+                        "33",
+                        "35"
                     ],
-                    "rule": "intros",
-                    "th": "¬(x = 0) ⊢ y = 0 ⟶ real_inverse (x * y) = real_inverse x * real_inverse y"
+                    "rule": "transitive",
+                    "th": "y = 0 ⊢ real_inverse (x * y) = real_inverse x * 0"
                 },
                 {
-                    "args": "",
-                    "id": "1.2",
+                    "args": "times (real_inverse x)",
+                    "id": "37",
                     "prevs": [],
-                    "rule": "subproof",
-                    "th": "¬(x = 0) ⊢ ¬(y = 0) ⟶ real_inverse (x * y) = real_inverse x * real_inverse y"
+                    "rule": "reflexive",
+                    "th": "⊢ times (real_inverse x) = times (real_inverse x)"
+                },
+                {
+                    "args": "",
+                    "id": "38",
+                    "prevs": [
+                        "37",
+                        "10"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ real_inverse x * real_inverse 0 = real_inverse x * 0"
+                },
+                {
+                    "args": "",
+                    "id": "39",
+                    "prevs": [
+                        "38"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ real_inverse x * 0 = real_inverse x * real_inverse 0"
+                },
+                {
+                    "args": "",
+                    "id": "40",
+                    "prevs": [
+                        "36",
+                        "39"
+                    ],
+                    "rule": "transitive",
+                    "th": "y = 0 ⊢ real_inverse (x * y) = real_inverse x * real_inverse 0"
+                },
+                {
+                    "args": "",
+                    "id": "41",
+                    "prevs": [
+                        "0",
+                        "27"
+                    ],
+                    "rule": "combination",
+                    "th": "y = 0 ⊢ real_inverse y = real_inverse 0"
+                },
+                {
+                    "args": "",
+                    "id": "42",
+                    "prevs": [
+                        "37",
+                        "41"
+                    ],
+                    "rule": "combination",
+                    "th": "y = 0 ⊢ real_inverse x * real_inverse y = real_inverse x * real_inverse 0"
+                },
+                {
+                    "args": "",
+                    "id": "43",
+                    "prevs": [
+                        "42"
+                    ],
+                    "rule": "symmetric",
+                    "th": "y = 0 ⊢ real_inverse x * real_inverse 0 = real_inverse x * real_inverse y"
+                },
+                {
+                    "args": "",
+                    "id": "44",
+                    "prevs": [
+                        "40",
+                        "43"
+                    ],
+                    "rule": "transitive",
+                    "th": "y = 0 ⊢ real_inverse (x * y) = real_inverse x * real_inverse y"
+                },
+                {
+                    "args": "y = 0",
+                    "id": "45",
+                    "prevs": [
+                        "44"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ y = 0 ⟶ real_inverse (x * y) = real_inverse x * real_inverse y"
+                },
+                {
+                    "args": "real_mult_assoc, {x: real_inverse x * real_inverse y, y: x, z: y}",
+                    "id": "46",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ real_inverse x * real_inverse y * (x * y) = real_inverse x * real_inverse y * x * y"
+                },
+                {
+                    "args": "real_mult_assoc, {x: real_inverse x, y: real_inverse y, z: x}",
+                    "id": "47",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ real_inverse x * (real_inverse y * x) = real_inverse x * real_inverse y * x"
+                },
+                {
+                    "args": "",
+                    "id": "48",
+                    "prevs": [
+                        "47"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ real_inverse x * real_inverse y * x = real_inverse x * (real_inverse y * x)"
+                },
+                {
+                    "args": "real_mult_comm, {x: real_inverse y, y: x}",
+                    "id": "49",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ real_inverse y * x = x * real_inverse y"
+                },
+                {
+                    "args": "",
+                    "id": "50",
+                    "prevs": [
+                        "37",
+                        "49"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ real_inverse x * (real_inverse y * x) = real_inverse x * (x * real_inverse y)"
+                },
+                {
+                    "args": "",
+                    "id": "51",
+                    "prevs": [
+                        "48",
+                        "50"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ real_inverse x * real_inverse y * x = real_inverse x * (x * real_inverse y)"
+                },
+                {
+                    "args": "real_mult_assoc, {x: real_inverse x, y: x, z: real_inverse y}",
+                    "id": "52",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ real_inverse x * (x * real_inverse y) = real_inverse x * x * real_inverse y"
+                },
+                {
+                    "args": "",
+                    "id": "53",
+                    "prevs": [
+                        "51",
+                        "52"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ real_inverse x * real_inverse y * x = real_inverse x * x * real_inverse y"
+                },
+                {
+                    "args": "real_mult_comm, {x: real_inverse x, y: x}",
+                    "id": "54",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ real_inverse x * x = x * real_inverse x"
+                },
+                {
+                    "args": "",
+                    "id": "55",
+                    "prevs": [
+                        "1",
+                        "54"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ times (real_inverse x * x) = times (x * real_inverse x)"
+                },
+                {
+                    "args": "",
+                    "id": "56",
+                    "prevs": [
+                        "55",
+                        "16"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ real_inverse x * x * real_inverse y = x * real_inverse x * real_inverse y"
+                },
+                {
+                    "args": "",
+                    "id": "57",
+                    "prevs": [
+                        "53",
+                        "56"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ real_inverse x * real_inverse y * x = x * real_inverse x * real_inverse y"
+                },
+                {
+                    "args": "",
+                    "id": "58",
+                    "prevs": [
+                        "1",
+                        "57"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ times (real_inverse x * real_inverse y * x) = times (x * real_inverse x * real_inverse y)"
+                },
+                {
+                    "args": "",
+                    "id": "59",
+                    "prevs": [
+                        "58",
+                        "4"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ real_inverse x * real_inverse y * x * y = x * real_inverse x * real_inverse y * y"
+                },
+                {
+                    "args": "",
+                    "id": "60",
+                    "prevs": [
+                        "46",
+                        "59"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ real_inverse x * real_inverse y * (x * y) = x * real_inverse x * real_inverse y * y"
+                },
+                {
+                    "args": "real_mult_assoc, {x: x * real_inverse x, y: real_inverse y, z: y}",
+                    "id": "61",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ x * real_inverse x * (real_inverse y * y) = x * real_inverse x * real_inverse y * y"
+                },
+                {
+                    "args": "",
+                    "id": "62",
+                    "prevs": [
+                        "61"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ x * real_inverse x * real_inverse y * y = x * real_inverse x * (real_inverse y * y)"
+                },
+                {
+                    "args": "times (x * real_inverse x)",
+                    "id": "63",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ times (x * real_inverse x) = times (x * real_inverse x)"
+                },
+                {
+                    "args": "real_mult_comm, {x: real_inverse y, y: y}",
+                    "id": "64",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ real_inverse y * y = y * real_inverse y"
+                },
+                {
+                    "args": "",
+                    "id": "65",
+                    "prevs": [
+                        "63",
+                        "64"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ x * real_inverse x * (real_inverse y * y) = x * real_inverse x * (y * real_inverse y)"
+                },
+                {
+                    "args": "",
+                    "id": "66",
+                    "prevs": [
+                        "62",
+                        "65"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ x * real_inverse x * real_inverse y * y = x * real_inverse x * (y * real_inverse y)"
+                },
+                {
+                    "args": "real_mult_assoc, {x: x * real_inverse x, y: y, z: real_inverse y}",
+                    "id": "67",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ x * real_inverse x * (y * real_inverse y) = x * real_inverse x * y * real_inverse y"
+                },
+                {
+                    "args": "",
+                    "id": "68",
+                    "prevs": [
+                        "66",
+                        "67"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ x * real_inverse x * real_inverse y * y = x * real_inverse x * y * real_inverse y"
+                },
+                {
+                    "args": "real_mult_assoc, {x: x, y: real_inverse x, z: y}",
+                    "id": "69",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ x * (real_inverse x * y) = x * real_inverse x * y"
+                },
+                {
+                    "args": "",
+                    "id": "70",
+                    "prevs": [
+                        "69"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ x * real_inverse x * y = x * (real_inverse x * y)"
+                },
+                {
+                    "args": "real_mult_comm, {x: real_inverse x, y: y}",
+                    "id": "71",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ real_inverse x * y = y * real_inverse x"
+                },
+                {
+                    "args": "",
+                    "id": "72",
+                    "prevs": [
+                        "26",
+                        "71"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ x * (real_inverse x * y) = x * (y * real_inverse x)"
+                },
+                {
+                    "args": "",
+                    "id": "73",
+                    "prevs": [
+                        "70",
+                        "72"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ x * real_inverse x * y = x * (y * real_inverse x)"
+                },
+                {
+                    "args": "real_mult_assoc, {x: x, y: y, z: real_inverse x}",
+                    "id": "74",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ x * (y * real_inverse x) = x * y * real_inverse x"
+                },
+                {
+                    "args": "",
+                    "id": "75",
+                    "prevs": [
+                        "73",
+                        "74"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ x * real_inverse x * y = x * y * real_inverse x"
+                },
+                {
+                    "args": "",
+                    "id": "76",
+                    "prevs": [
+                        "1",
+                        "75"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ times (x * real_inverse x * y) = times (x * y * real_inverse x)"
+                },
+                {
+                    "args": "",
+                    "id": "77",
+                    "prevs": [
+                        "76",
+                        "16"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ x * real_inverse x * y * real_inverse y = x * y * real_inverse x * real_inverse y"
+                },
+                {
+                    "args": "",
+                    "id": "78",
+                    "prevs": [
+                        "68",
+                        "77"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ x * real_inverse x * real_inverse y * y = x * y * real_inverse x * real_inverse y"
+                },
+                {
+                    "args": "",
+                    "id": "79",
+                    "prevs": [
+                        "60",
+                        "78"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ real_inverse x * real_inverse y * (x * y) = x * y * real_inverse x * real_inverse y"
+                },
+                {
+                    "args": "",
+                    "id": "80",
+                    "prevs": [
+                        "55",
+                        "64"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ real_inverse x * x * (real_inverse y * y) = x * real_inverse x * (y * real_inverse y)"
+                },
+                {
+                    "args": "",
+                    "id": "81",
+                    "prevs": [
+                        "67",
+                        "77"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ x * real_inverse x * (y * real_inverse y) = x * y * real_inverse x * real_inverse y"
+                },
+                {
+                    "args": "",
+                    "id": "82",
+                    "prevs": [
+                        "80",
+                        "81"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ real_inverse x * x * (real_inverse y * y) = x * y * real_inverse x * real_inverse y"
+                },
+                {
+                    "args": "",
+                    "id": "83",
+                    "prevs": [
+                        "82"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ x * y * real_inverse x * real_inverse y = real_inverse x * x * (real_inverse y * y)"
+                },
+                {
+                    "args": "",
+                    "id": "84",
+                    "prevs": [
+                        "79",
+                        "83"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ real_inverse x * real_inverse y * (x * y) = real_inverse x * x * (real_inverse y * y)"
+                },
+                {
+                    "args": "¬(x = 0)",
+                    "id": "85",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "¬(x = 0) ⊢ ¬(x = 0)"
+                },
+                {
+                    "args": "real_mul_linv, {x: x}",
+                    "id": "86",
+                    "prevs": [
+                        "85"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(x = 0) ⊢ real_inverse x * x = 1"
+                },
+                {
+                    "args": "",
+                    "id": "87",
+                    "prevs": [
+                        "1",
+                        "86"
+                    ],
+                    "rule": "combination",
+                    "th": "¬(x = 0) ⊢ times (real_inverse x * x) = times 1"
+                },
+                {
+                    "args": "real_inverse y * y",
+                    "id": "88",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ real_inverse y * y = real_inverse y * y"
+                },
+                {
+                    "args": "",
+                    "id": "89",
+                    "prevs": [
+                        "87",
+                        "88"
+                    ],
+                    "rule": "combination",
+                    "th": "¬(x = 0) ⊢ real_inverse x * x * (real_inverse y * y) = 1 * (real_inverse y * y)"
+                },
+                {
+                    "args": "times (1::real)",
+                    "id": "90",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ times (1::real) = times 1"
                 },
                 {
                     "args": "¬(y = 0)",
-                    "id": "1.2.0",
+                    "id": "91",
                     "prevs": [],
                     "rule": "assume",
                     "th": "¬(y = 0) ⊢ ¬(y = 0)"
                 },
                 {
-                    "args": "real_inverse (x * y) = real_inverse x * real_inverse y",
-                    "id": "1.2.1",
+                    "args": "real_mul_linv, {x: y}",
+                    "id": "92",
                     "prevs": [
-                        "1.2.0",
-                        "1.0"
+                        "91"
                     ],
-                    "rule": "z3",
-                    "th": "¬(y = 0), ¬(x = 0) ⊢ real_inverse (x * y) = real_inverse x * real_inverse y"
+                    "rule": "apply_theorem_for",
+                    "th": "¬(y = 0) ⊢ real_inverse y * y = 1"
                 },
                 {
                     "args": "",
-                    "id": "1.2.2",
+                    "id": "93",
                     "prevs": [
-                        "1.2.0",
-                        "1.2.1"
+                        "90",
+                        "92"
                     ],
-                    "rule": "intros",
+                    "rule": "combination",
+                    "th": "¬(y = 0) ⊢ 1 * (real_inverse y * y) = 1 * 1"
+                },
+                {
+                    "args": "",
+                    "id": "94",
+                    "prevs": [
+                        "89",
+                        "93"
+                    ],
+                    "rule": "transitive",
+                    "th": "¬(x = 0), ¬(y = 0) ⊢ real_inverse x * x * (real_inverse y * y) = 1 * 1"
+                },
+                {
+                    "args": "",
+                    "id": "95",
+                    "prevs": [
+                        "84",
+                        "94"
+                    ],
+                    "rule": "transitive",
+                    "th": "¬(x = 0), ¬(y = 0) ⊢ real_inverse x * real_inverse y * (x * y) = 1 * 1"
+                },
+                {
+                    "args": "real_mul_lid, {x: (1::real)}",
+                    "id": "96",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ (1::real) * 1 = 1"
+                },
+                {
+                    "args": "",
+                    "id": "97",
+                    "prevs": [
+                        "95",
+                        "96"
+                    ],
+                    "rule": "transitive",
+                    "th": "¬(x = 0), ¬(y = 0) ⊢ real_inverse x * real_inverse y * (x * y) = 1"
+                },
+                {
+                    "args": "real_mul_linv_uniq, {x: real_inverse x * real_inverse y, y: x * y}",
+                    "id": "98",
+                    "prevs": [
+                        "97"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(x = 0), ¬(y = 0) ⊢ real_inverse (x * y) = real_inverse x * real_inverse y"
+                },
+                {
+                    "args": "¬(y = 0)",
+                    "id": "99",
+                    "prevs": [
+                        "98"
+                    ],
+                    "rule": "implies_intr",
                     "th": "¬(x = 0) ⊢ ¬(y = 0) ⟶ real_inverse (x * y) = real_inverse x * real_inverse y"
                 },
                 {
                     "args": "classical_cases",
-                    "id": "1.3",
+                    "id": "100",
                     "prevs": [
-                        "1.1",
-                        "1.2"
+                        "45",
+                        "99"
                     ],
                     "rule": "apply_theorem",
                     "th": "¬(x = 0) ⊢ real_inverse (x * y) = real_inverse x * real_inverse y"
                 },
                 {
-                    "args": "",
-                    "id": "1.4",
+                    "args": "¬(x = 0)",
+                    "id": "101",
                     "prevs": [
-                        "1.0",
-                        "1.3"
+                        "100"
                     ],
-                    "rule": "intros",
+                    "rule": "implies_intr",
                     "th": "⊢ ¬(x = 0) ⟶ real_inverse (x * y) = real_inverse x * real_inverse y"
                 },
                 {
                     "args": "classical_cases",
-                    "id": "2",
+                    "id": "102",
                     "prevs": [
-                        "0",
-                        "1"
+                        "25",
+                        "101"
                     ],
                     "rule": "apply_theorem",
-                    "th": "⊢ real_inverse (x * y) = real_inverse x * real_inverse y"
-                },
-                {
-                    "args": "",
-                    "id": "3",
-                    "prevs": [
-                        "2"
-                    ],
-                    "rule": "intros",
                     "th": "⊢ real_inverse (x * y) = real_inverse x * real_inverse y"
                 }
             ],
             "prop": "real_inverse (x * y) = real_inverse x * real_inverse y",
-            "steps": [
-                {
-                    "case": "x=0",
-                    "goal_id": "0",
-                    "method_name": "cases"
-                },
-                {
-                    "goal_id": "0",
-                    "method_name": "introduction"
-                },
-                {
-                    "fact_ids": [
-                        "0.0"
-                    ],
-                    "goal_id": "0.1",
-                    "method_name": "rewrite_goal_with_prev"
-                },
-                {
-                    "goal_id": "0.1",
-                    "method_name": "rewrite_goal",
-                    "sym": "false",
-                    "theorem": "real_mul_lzero"
-                },
-                {
-                    "goal_id": "0.1",
-                    "method_name": "rewrite_goal",
-                    "sym": "false",
-                    "theorem": "real_inv_0"
-                },
-                {
-                    "goal_id": "0.1",
-                    "method_name": "rewrite_goal",
-                    "sym": "false",
-                    "theorem": "real_mul_lzero"
-                },
-                {
-                    "goal_id": "1",
-                    "method_name": "introduction"
-                },
-                {
-                    "case": "y=0",
-                    "goal_id": "1.1",
-                    "method_name": "cases"
-                },
-                {
-                    "goal_id": "1.1",
-                    "method_name": "introduction"
-                },
-                {
-                    "fact_ids": [
-                        "1.1.0"
-                    ],
-                    "goal_id": "1.1.1",
-                    "method_name": "rewrite_goal_with_prev"
-                },
-                {
-                    "goal_id": "1.1.1",
-                    "method_name": "rewrite_goal",
-                    "sym": "false",
-                    "theorem": "real_mul_rzero"
-                },
-                {
-                    "goal_id": "1.1.1",
-                    "method_name": "rewrite_goal",
-                    "sym": "false",
-                    "theorem": "real_inv_0"
-                },
-                {
-                    "goal_id": "1.1.1",
-                    "method_name": "rewrite_goal",
-                    "sym": "false",
-                    "theorem": "real_mul_rzero"
-                },
-                {
-                    "goal_id": "1.2",
-                    "method_name": "introduction"
-                },
-                {
-                    "fact_ids": [
-                        "1.2.0",
-                        "1.0"
-                    ],
-                    "goal_id": "1.2.1",
-                    "method_name": "z3"
-                }
-            ],
+            "source": {
+                "function": "real_inv_mul",
+                "line": 114,
+                "module": "scripts.library_pyproofs.real"
+            },
             "ty": "thm",
             "vars": {
                 "x": "real",
@@ -18168,7 +19427,31 @@
         },
         {
             "name": "real_divide_1",
+            "num_gaps": 0,
+            "proof": [
+                {
+                    "args": "real_div_1, {x: x}",
+                    "id": "0",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ x / 1 = x"
+                },
+                {
+                    "args": "",
+                    "id": "1",
+                    "prevs": [
+                        "0"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ x = x / 1"
+                }
+            ],
             "prop": "x = x / 1",
+            "source": {
+                "function": "real_divide_1",
+                "line": 140,
+                "module": "scripts.library_pyproofs.real"
+            },
             "ty": "thm",
             "vars": {
                 "x": "real"
@@ -18176,7 +19459,636 @@
         },
         {
             "name": "real_divide_eq",
+            "num_gaps": 0,
+            "proof": [
+                {
+                    "args": "real_divide_def, {x: a, y: b}",
+                    "id": "0",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ a / b = a * real_inverse b"
+                },
+                {
+                    "args": "(times::real ⇒ real ⇒ real)",
+                    "id": "1",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ (times::real ⇒ real ⇒ real) = times"
+                },
+                {
+                    "args": "times a",
+                    "id": "2",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ times a = times a"
+                },
+                {
+                    "args": "¬(d = 0)",
+                    "id": "3",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "¬(d = 0) ⊢ ¬(d = 0)"
+                },
+                {
+                    "args": "real_mul_linv, {x: d}",
+                    "id": "4",
+                    "prevs": [
+                        "3"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(d = 0) ⊢ real_inverse d * d = 1"
+                },
+                {
+                    "args": "",
+                    "id": "5",
+                    "prevs": [
+                        "2",
+                        "4"
+                    ],
+                    "rule": "combination",
+                    "th": "¬(d = 0) ⊢ a * (real_inverse d * d) = a * 1"
+                },
+                {
+                    "args": "real_mul_rid, {x: a}",
+                    "id": "6",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ a * 1 = a"
+                },
+                {
+                    "args": "",
+                    "id": "7",
+                    "prevs": [
+                        "5",
+                        "6"
+                    ],
+                    "rule": "transitive",
+                    "th": "¬(d = 0) ⊢ a * (real_inverse d * d) = a"
+                },
+                {
+                    "args": "",
+                    "id": "8",
+                    "prevs": [
+                        "1",
+                        "7"
+                    ],
+                    "rule": "combination",
+                    "th": "¬(d = 0) ⊢ times (a * (real_inverse d * d)) = times a"
+                },
+                {
+                    "args": "real_inverse b",
+                    "id": "9",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ real_inverse b = real_inverse b"
+                },
+                {
+                    "args": "",
+                    "id": "10",
+                    "prevs": [
+                        "8",
+                        "9"
+                    ],
+                    "rule": "combination",
+                    "th": "¬(d = 0) ⊢ a * (real_inverse d * d) * real_inverse b = a * real_inverse b"
+                },
+                {
+                    "args": "",
+                    "id": "11",
+                    "prevs": [
+                        "10"
+                    ],
+                    "rule": "symmetric",
+                    "th": "¬(d = 0) ⊢ a * real_inverse b = a * (real_inverse d * d) * real_inverse b"
+                },
+                {
+                    "args": "",
+                    "id": "12",
+                    "prevs": [
+                        "0",
+                        "11"
+                    ],
+                    "rule": "transitive",
+                    "th": "¬(d = 0) ⊢ a / b = a * (real_inverse d * d) * real_inverse b"
+                },
+                {
+                    "args": "real_mult_comm, {x: real_inverse d, y: d}",
+                    "id": "13",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ real_inverse d * d = d * real_inverse d"
+                },
+                {
+                    "args": "",
+                    "id": "14",
+                    "prevs": [
+                        "2",
+                        "13"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ a * (real_inverse d * d) = a * (d * real_inverse d)"
+                },
+                {
+                    "args": "real_mult_assoc, {x: a, y: d, z: real_inverse d}",
+                    "id": "15",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ a * (d * real_inverse d) = a * d * real_inverse d"
+                },
+                {
+                    "args": "",
+                    "id": "16",
+                    "prevs": [
+                        "14",
+                        "15"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ a * (real_inverse d * d) = a * d * real_inverse d"
+                },
+                {
+                    "args": "",
+                    "id": "17",
+                    "prevs": [
+                        "1",
+                        "16"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ times (a * (real_inverse d * d)) = times (a * d * real_inverse d)"
+                },
+                {
+                    "args": "",
+                    "id": "18",
+                    "prevs": [
+                        "17",
+                        "9"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ a * (real_inverse d * d) * real_inverse b = a * d * real_inverse d * real_inverse b"
+                },
+                {
+                    "args": "real_mult_assoc, {x: a * d, y: real_inverse d, z: real_inverse b}",
+                    "id": "19",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ a * d * (real_inverse d * real_inverse b) = a * d * real_inverse d * real_inverse b"
+                },
+                {
+                    "args": "",
+                    "id": "20",
+                    "prevs": [
+                        "19"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ a * d * real_inverse d * real_inverse b = a * d * (real_inverse d * real_inverse b)"
+                },
+                {
+                    "args": "times (a * d)",
+                    "id": "21",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ times (a * d) = times (a * d)"
+                },
+                {
+                    "args": "real_mult_comm, {x: real_inverse d, y: real_inverse b}",
+                    "id": "22",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ real_inverse d * real_inverse b = real_inverse b * real_inverse d"
+                },
+                {
+                    "args": "",
+                    "id": "23",
+                    "prevs": [
+                        "21",
+                        "22"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ a * d * (real_inverse d * real_inverse b) = a * d * (real_inverse b * real_inverse d)"
+                },
+                {
+                    "args": "",
+                    "id": "24",
+                    "prevs": [
+                        "20",
+                        "23"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ a * d * real_inverse d * real_inverse b = a * d * (real_inverse b * real_inverse d)"
+                },
+                {
+                    "args": "real_mult_assoc, {x: a * d, y: real_inverse b, z: real_inverse d}",
+                    "id": "25",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ a * d * (real_inverse b * real_inverse d) = a * d * real_inverse b * real_inverse d"
+                },
+                {
+                    "args": "",
+                    "id": "26",
+                    "prevs": [
+                        "24",
+                        "25"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ a * d * real_inverse d * real_inverse b = a * d * real_inverse b * real_inverse d"
+                },
+                {
+                    "args": "",
+                    "id": "27",
+                    "prevs": [
+                        "18",
+                        "26"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ a * (real_inverse d * d) * real_inverse b = a * d * real_inverse b * real_inverse d"
+                },
+                {
+                    "args": "",
+                    "id": "28",
+                    "prevs": [
+                        "25"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ a * d * real_inverse b * real_inverse d = a * d * (real_inverse b * real_inverse d)"
+                },
+                {
+                    "args": "",
+                    "id": "29",
+                    "prevs": [
+                        "27",
+                        "28"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ a * (real_inverse d * d) * real_inverse b = a * d * (real_inverse b * real_inverse d)"
+                },
+                {
+                    "args": "",
+                    "id": "30",
+                    "prevs": [
+                        "12",
+                        "29"
+                    ],
+                    "rule": "transitive",
+                    "th": "¬(d = 0) ⊢ a / b = a * d * (real_inverse b * real_inverse d)"
+                },
+                {
+                    "args": "a * d = b * c",
+                    "id": "31",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "a * d = b * c ⊢ a * d = b * c"
+                },
+                {
+                    "args": "",
+                    "id": "32",
+                    "prevs": [
+                        "1",
+                        "31"
+                    ],
+                    "rule": "combination",
+                    "th": "a * d = b * c ⊢ times (a * d) = times (b * c)"
+                },
+                {
+                    "args": "real_inverse b * real_inverse d",
+                    "id": "33",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ real_inverse b * real_inverse d = real_inverse b * real_inverse d"
+                },
+                {
+                    "args": "",
+                    "id": "34",
+                    "prevs": [
+                        "32",
+                        "33"
+                    ],
+                    "rule": "combination",
+                    "th": "a * d = b * c ⊢ a * d * (real_inverse b * real_inverse d) = b * c * (real_inverse b * real_inverse d)"
+                },
+                {
+                    "args": "",
+                    "id": "35",
+                    "prevs": [
+                        "30",
+                        "34"
+                    ],
+                    "rule": "transitive",
+                    "th": "¬(d = 0), a * d = b * c ⊢ a / b = b * c * (real_inverse b * real_inverse d)"
+                },
+                {
+                    "args": "real_mult_assoc, {x: b * c, y: real_inverse b, z: real_inverse d}",
+                    "id": "36",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ b * c * (real_inverse b * real_inverse d) = b * c * real_inverse b * real_inverse d"
+                },
+                {
+                    "args": "real_mult_comm, {x: real_inverse b, y: b}",
+                    "id": "37",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ real_inverse b * b = b * real_inverse b"
+                },
+                {
+                    "args": "",
+                    "id": "38",
+                    "prevs": [
+                        "1",
+                        "37"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ times (real_inverse b * b) = times (b * real_inverse b)"
+                },
+                {
+                    "args": "c * real_inverse d",
+                    "id": "39",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ c * real_inverse d = c * real_inverse d"
+                },
+                {
+                    "args": "",
+                    "id": "40",
+                    "prevs": [
+                        "38",
+                        "39"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ real_inverse b * b * (c * real_inverse d) = b * real_inverse b * (c * real_inverse d)"
+                },
+                {
+                    "args": "real_mult_assoc, {x: b * real_inverse b, y: c, z: real_inverse d}",
+                    "id": "41",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ b * real_inverse b * (c * real_inverse d) = b * real_inverse b * c * real_inverse d"
+                },
+                {
+                    "args": "real_mult_assoc, {x: b, y: real_inverse b, z: c}",
+                    "id": "42",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ b * (real_inverse b * c) = b * real_inverse b * c"
+                },
+                {
+                    "args": "",
+                    "id": "43",
+                    "prevs": [
+                        "42"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ b * real_inverse b * c = b * (real_inverse b * c)"
+                },
+                {
+                    "args": "times b",
+                    "id": "44",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ times b = times b"
+                },
+                {
+                    "args": "real_mult_comm, {x: real_inverse b, y: c}",
+                    "id": "45",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ real_inverse b * c = c * real_inverse b"
+                },
+                {
+                    "args": "",
+                    "id": "46",
+                    "prevs": [
+                        "44",
+                        "45"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ b * (real_inverse b * c) = b * (c * real_inverse b)"
+                },
+                {
+                    "args": "",
+                    "id": "47",
+                    "prevs": [
+                        "43",
+                        "46"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ b * real_inverse b * c = b * (c * real_inverse b)"
+                },
+                {
+                    "args": "real_mult_assoc, {x: b, y: c, z: real_inverse b}",
+                    "id": "48",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ b * (c * real_inverse b) = b * c * real_inverse b"
+                },
+                {
+                    "args": "",
+                    "id": "49",
+                    "prevs": [
+                        "47",
+                        "48"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ b * real_inverse b * c = b * c * real_inverse b"
+                },
+                {
+                    "args": "",
+                    "id": "50",
+                    "prevs": [
+                        "1",
+                        "49"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ times (b * real_inverse b * c) = times (b * c * real_inverse b)"
+                },
+                {
+                    "args": "real_inverse d",
+                    "id": "51",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ real_inverse d = real_inverse d"
+                },
+                {
+                    "args": "",
+                    "id": "52",
+                    "prevs": [
+                        "50",
+                        "51"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ b * real_inverse b * c * real_inverse d = b * c * real_inverse b * real_inverse d"
+                },
+                {
+                    "args": "",
+                    "id": "53",
+                    "prevs": [
+                        "41",
+                        "52"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ b * real_inverse b * (c * real_inverse d) = b * c * real_inverse b * real_inverse d"
+                },
+                {
+                    "args": "",
+                    "id": "54",
+                    "prevs": [
+                        "40",
+                        "53"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ real_inverse b * b * (c * real_inverse d) = b * c * real_inverse b * real_inverse d"
+                },
+                {
+                    "args": "",
+                    "id": "55",
+                    "prevs": [
+                        "54"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ b * c * real_inverse b * real_inverse d = real_inverse b * b * (c * real_inverse d)"
+                },
+                {
+                    "args": "",
+                    "id": "56",
+                    "prevs": [
+                        "36",
+                        "55"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ b * c * (real_inverse b * real_inverse d) = real_inverse b * b * (c * real_inverse d)"
+                },
+                {
+                    "args": "",
+                    "id": "57",
+                    "prevs": [
+                        "35",
+                        "56"
+                    ],
+                    "rule": "transitive",
+                    "th": "¬(d = 0), a * d = b * c ⊢ a / b = real_inverse b * b * (c * real_inverse d)"
+                },
+                {
+                    "args": "¬(b = 0)",
+                    "id": "58",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "¬(b = 0) ⊢ ¬(b = 0)"
+                },
+                {
+                    "args": "real_mul_linv, {x: b}",
+                    "id": "59",
+                    "prevs": [
+                        "58"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(b = 0) ⊢ real_inverse b * b = 1"
+                },
+                {
+                    "args": "",
+                    "id": "60",
+                    "prevs": [
+                        "1",
+                        "59"
+                    ],
+                    "rule": "combination",
+                    "th": "¬(b = 0) ⊢ times (real_inverse b * b) = times 1"
+                },
+                {
+                    "args": "",
+                    "id": "61",
+                    "prevs": [
+                        "60",
+                        "39"
+                    ],
+                    "rule": "combination",
+                    "th": "¬(b = 0) ⊢ real_inverse b * b * (c * real_inverse d) = 1 * (c * real_inverse d)"
+                },
+                {
+                    "args": "real_mul_lid, {x: c * real_inverse d}",
+                    "id": "62",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ 1 * (c * real_inverse d) = c * real_inverse d"
+                },
+                {
+                    "args": "",
+                    "id": "63",
+                    "prevs": [
+                        "61",
+                        "62"
+                    ],
+                    "rule": "transitive",
+                    "th": "¬(b = 0) ⊢ real_inverse b * b * (c * real_inverse d) = c * real_inverse d"
+                },
+                {
+                    "args": "",
+                    "id": "64",
+                    "prevs": [
+                        "57",
+                        "63"
+                    ],
+                    "rule": "transitive",
+                    "th": "¬(d = 0), a * d = b * c, ¬(b = 0) ⊢ a / b = c * real_inverse d"
+                },
+                {
+                    "args": "real_divide_def, {x: c, y: d}",
+                    "id": "65",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ c / d = c * real_inverse d"
+                },
+                {
+                    "args": "",
+                    "id": "66",
+                    "prevs": [
+                        "65"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ c * real_inverse d = c / d"
+                },
+                {
+                    "args": "",
+                    "id": "67",
+                    "prevs": [
+                        "64",
+                        "66"
+                    ],
+                    "rule": "transitive",
+                    "th": "¬(d = 0), a * d = b * c, ¬(b = 0) ⊢ a / b = c / d"
+                },
+                {
+                    "args": "a * d = b * c",
+                    "id": "68",
+                    "prevs": [
+                        "67"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(d = 0), ¬(b = 0) ⊢ a * d = b * c ⟶ a / b = c / d"
+                },
+                {
+                    "args": "¬(d = 0)",
+                    "id": "69",
+                    "prevs": [
+                        "68"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(b = 0) ⊢ ¬(d = 0) ⟶ a * d = b * c ⟶ a / b = c / d"
+                },
+                {
+                    "args": "¬(b = 0)",
+                    "id": "70",
+                    "prevs": [
+                        "69"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ ¬(b = 0) ⟶ ¬(d = 0) ⟶ a * d = b * c ⟶ a / b = c / d"
+                }
+            ],
             "prop": "¬(b = 0) ⟶ ¬(d = 0) ⟶ a * d = b * c ⟶ a / b = c / d",
+            "source": {
+                "function": "real_divide_eq",
+                "line": 146,
+                "module": "scripts.library_pyproofs.real"
+            },
             "ty": "thm",
             "vars": {
                 "a": "real",
@@ -18187,7 +20099,877 @@
         },
         {
             "name": "real_divide_add",
+            "num_gaps": 0,
+            "proof": [
+                {
+                    "args": "real_divide_def, {x: a * d + b * c, y: b * d}",
+                    "id": "0",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ (a * d + b * c) / (b * d) = (a * d + b * c) * real_inverse (b * d)"
+                },
+                {
+                    "args": "times (a * d + b * c)",
+                    "id": "1",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ times (a * d + b * c) = times (a * d + b * c)"
+                },
+                {
+                    "args": "real_inv_mul, {x: b, y: d}",
+                    "id": "2",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ real_inverse (b * d) = real_inverse b * real_inverse d"
+                },
+                {
+                    "args": "",
+                    "id": "3",
+                    "prevs": [
+                        "1",
+                        "2"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ (a * d + b * c) * real_inverse (b * d) = (a * d + b * c) * (real_inverse b * real_inverse d)"
+                },
+                {
+                    "args": "",
+                    "id": "4",
+                    "prevs": [
+                        "0",
+                        "3"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ (a * d + b * c) / (b * d) = (a * d + b * c) * (real_inverse b * real_inverse d)"
+                },
+                {
+                    "args": "real_add_rdistrib, {x: a * d, y: b * c, z: real_inverse b * real_inverse d}",
+                    "id": "5",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ (a * d + b * c) * (real_inverse b * real_inverse d) = a * d * (real_inverse b * real_inverse d) + b * c * (real_inverse b * real_inverse d)"
+                },
+                {
+                    "args": "(plus::real ⇒ real ⇒ real)",
+                    "id": "6",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ (plus::real ⇒ real ⇒ real) = plus"
+                },
+                {
+                    "args": "real_mult_assoc, {x: a * d, y: real_inverse b, z: real_inverse d}",
+                    "id": "7",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ a * d * (real_inverse b * real_inverse d) = a * d * real_inverse b * real_inverse d"
+                },
+                {
+                    "args": "",
+                    "id": "8",
+                    "prevs": [
+                        "6",
+                        "7"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ plus (a * d * (real_inverse b * real_inverse d)) = plus (a * d * real_inverse b * real_inverse d)"
+                },
+                {
+                    "args": "real_mult_assoc, {x: b * c, y: real_inverse b, z: real_inverse d}",
+                    "id": "9",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ b * c * (real_inverse b * real_inverse d) = b * c * real_inverse b * real_inverse d"
+                },
+                {
+                    "args": "",
+                    "id": "10",
+                    "prevs": [
+                        "8",
+                        "9"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ a * d * (real_inverse b * real_inverse d) + b * c * (real_inverse b * real_inverse d) = a * d * real_inverse b * real_inverse d + b * c * real_inverse b * real_inverse d"
+                },
+                {
+                    "args": "",
+                    "id": "11",
+                    "prevs": [
+                        "5",
+                        "10"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ (a * d + b * c) * (real_inverse b * real_inverse d) = a * d * real_inverse b * real_inverse d + b * c * real_inverse b * real_inverse d"
+                },
+                {
+                    "args": "times (a * real_inverse b)",
+                    "id": "12",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ times (a * real_inverse b) = times (a * real_inverse b)"
+                },
+                {
+                    "args": "real_mult_comm, {x: real_inverse d, y: d}",
+                    "id": "13",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ real_inverse d * d = d * real_inverse d"
+                },
+                {
+                    "args": "",
+                    "id": "14",
+                    "prevs": [
+                        "12",
+                        "13"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ a * real_inverse b * (real_inverse d * d) = a * real_inverse b * (d * real_inverse d)"
+                },
+                {
+                    "args": "real_mult_assoc, {x: a * real_inverse b, y: d, z: real_inverse d}",
+                    "id": "15",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ a * real_inverse b * (d * real_inverse d) = a * real_inverse b * d * real_inverse d"
+                },
+                {
+                    "args": "(times::real ⇒ real ⇒ real)",
+                    "id": "16",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ (times::real ⇒ real ⇒ real) = times"
+                },
+                {
+                    "args": "real_mult_assoc, {x: a, y: real_inverse b, z: d}",
+                    "id": "17",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ a * (real_inverse b * d) = a * real_inverse b * d"
+                },
+                {
+                    "args": "",
+                    "id": "18",
+                    "prevs": [
+                        "17"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ a * real_inverse b * d = a * (real_inverse b * d)"
+                },
+                {
+                    "args": "times a",
+                    "id": "19",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ times a = times a"
+                },
+                {
+                    "args": "real_mult_comm, {x: real_inverse b, y: d}",
+                    "id": "20",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ real_inverse b * d = d * real_inverse b"
+                },
+                {
+                    "args": "",
+                    "id": "21",
+                    "prevs": [
+                        "19",
+                        "20"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ a * (real_inverse b * d) = a * (d * real_inverse b)"
+                },
+                {
+                    "args": "",
+                    "id": "22",
+                    "prevs": [
+                        "18",
+                        "21"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ a * real_inverse b * d = a * (d * real_inverse b)"
+                },
+                {
+                    "args": "real_mult_assoc, {x: a, y: d, z: real_inverse b}",
+                    "id": "23",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ a * (d * real_inverse b) = a * d * real_inverse b"
+                },
+                {
+                    "args": "",
+                    "id": "24",
+                    "prevs": [
+                        "22",
+                        "23"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ a * real_inverse b * d = a * d * real_inverse b"
+                },
+                {
+                    "args": "",
+                    "id": "25",
+                    "prevs": [
+                        "16",
+                        "24"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ times (a * real_inverse b * d) = times (a * d * real_inverse b)"
+                },
+                {
+                    "args": "real_inverse d",
+                    "id": "26",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ real_inverse d = real_inverse d"
+                },
+                {
+                    "args": "",
+                    "id": "27",
+                    "prevs": [
+                        "25",
+                        "26"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ a * real_inverse b * d * real_inverse d = a * d * real_inverse b * real_inverse d"
+                },
+                {
+                    "args": "",
+                    "id": "28",
+                    "prevs": [
+                        "15",
+                        "27"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ a * real_inverse b * (d * real_inverse d) = a * d * real_inverse b * real_inverse d"
+                },
+                {
+                    "args": "",
+                    "id": "29",
+                    "prevs": [
+                        "14",
+                        "28"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ a * real_inverse b * (real_inverse d * d) = a * d * real_inverse b * real_inverse d"
+                },
+                {
+                    "args": "",
+                    "id": "30",
+                    "prevs": [
+                        "6",
+                        "29"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ plus (a * real_inverse b * (real_inverse d * d)) = plus (a * d * real_inverse b * real_inverse d)"
+                },
+                {
+                    "args": "times (c * real_inverse d)",
+                    "id": "31",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ times (c * real_inverse d) = times (c * real_inverse d)"
+                },
+                {
+                    "args": "real_mult_comm, {x: real_inverse b, y: b}",
+                    "id": "32",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ real_inverse b * b = b * real_inverse b"
+                },
+                {
+                    "args": "",
+                    "id": "33",
+                    "prevs": [
+                        "31",
+                        "32"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ c * real_inverse d * (real_inverse b * b) = c * real_inverse d * (b * real_inverse b)"
+                },
+                {
+                    "args": "real_mult_assoc, {x: c * real_inverse d, y: b, z: real_inverse b}",
+                    "id": "34",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ c * real_inverse d * (b * real_inverse b) = c * real_inverse d * b * real_inverse b"
+                },
+                {
+                    "args": "real_mult_assoc, {x: c, y: real_inverse d, z: b}",
+                    "id": "35",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ c * (real_inverse d * b) = c * real_inverse d * b"
+                },
+                {
+                    "args": "",
+                    "id": "36",
+                    "prevs": [
+                        "35"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ c * real_inverse d * b = c * (real_inverse d * b)"
+                },
+                {
+                    "args": "times c",
+                    "id": "37",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ times c = times c"
+                },
+                {
+                    "args": "real_mult_comm, {x: real_inverse d, y: b}",
+                    "id": "38",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ real_inverse d * b = b * real_inverse d"
+                },
+                {
+                    "args": "",
+                    "id": "39",
+                    "prevs": [
+                        "37",
+                        "38"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ c * (real_inverse d * b) = c * (b * real_inverse d)"
+                },
+                {
+                    "args": "",
+                    "id": "40",
+                    "prevs": [
+                        "36",
+                        "39"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ c * real_inverse d * b = c * (b * real_inverse d)"
+                },
+                {
+                    "args": "real_mult_assoc, {x: c, y: b, z: real_inverse d}",
+                    "id": "41",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ c * (b * real_inverse d) = c * b * real_inverse d"
+                },
+                {
+                    "args": "",
+                    "id": "42",
+                    "prevs": [
+                        "40",
+                        "41"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ c * real_inverse d * b = c * b * real_inverse d"
+                },
+                {
+                    "args": "real_mult_comm, {x: c, y: b}",
+                    "id": "43",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ c * b = b * c"
+                },
+                {
+                    "args": "",
+                    "id": "44",
+                    "prevs": [
+                        "16",
+                        "43"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ times (c * b) = times (b * c)"
+                },
+                {
+                    "args": "",
+                    "id": "45",
+                    "prevs": [
+                        "44",
+                        "26"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ c * b * real_inverse d = b * c * real_inverse d"
+                },
+                {
+                    "args": "",
+                    "id": "46",
+                    "prevs": [
+                        "42",
+                        "45"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ c * real_inverse d * b = b * c * real_inverse d"
+                },
+                {
+                    "args": "",
+                    "id": "47",
+                    "prevs": [
+                        "16",
+                        "46"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ times (c * real_inverse d * b) = times (b * c * real_inverse d)"
+                },
+                {
+                    "args": "real_inverse b",
+                    "id": "48",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ real_inverse b = real_inverse b"
+                },
+                {
+                    "args": "",
+                    "id": "49",
+                    "prevs": [
+                        "47",
+                        "48"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ c * real_inverse d * b * real_inverse b = b * c * real_inverse d * real_inverse b"
+                },
+                {
+                    "args": "",
+                    "id": "50",
+                    "prevs": [
+                        "34",
+                        "49"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ c * real_inverse d * (b * real_inverse b) = b * c * real_inverse d * real_inverse b"
+                },
+                {
+                    "args": "real_mult_assoc, {x: b * c, y: real_inverse d, z: real_inverse b}",
+                    "id": "51",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ b * c * (real_inverse d * real_inverse b) = b * c * real_inverse d * real_inverse b"
+                },
+                {
+                    "args": "",
+                    "id": "52",
+                    "prevs": [
+                        "51"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ b * c * real_inverse d * real_inverse b = b * c * (real_inverse d * real_inverse b)"
+                },
+                {
+                    "args": "times (b * c)",
+                    "id": "53",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ times (b * c) = times (b * c)"
+                },
+                {
+                    "args": "real_mult_comm, {x: real_inverse d, y: real_inverse b}",
+                    "id": "54",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ real_inverse d * real_inverse b = real_inverse b * real_inverse d"
+                },
+                {
+                    "args": "",
+                    "id": "55",
+                    "prevs": [
+                        "53",
+                        "54"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ b * c * (real_inverse d * real_inverse b) = b * c * (real_inverse b * real_inverse d)"
+                },
+                {
+                    "args": "",
+                    "id": "56",
+                    "prevs": [
+                        "52",
+                        "55"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ b * c * real_inverse d * real_inverse b = b * c * (real_inverse b * real_inverse d)"
+                },
+                {
+                    "args": "",
+                    "id": "57",
+                    "prevs": [
+                        "56",
+                        "9"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ b * c * real_inverse d * real_inverse b = b * c * real_inverse b * real_inverse d"
+                },
+                {
+                    "args": "",
+                    "id": "58",
+                    "prevs": [
+                        "50",
+                        "57"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ c * real_inverse d * (b * real_inverse b) = b * c * real_inverse b * real_inverse d"
+                },
+                {
+                    "args": "",
+                    "id": "59",
+                    "prevs": [
+                        "33",
+                        "58"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ c * real_inverse d * (real_inverse b * b) = b * c * real_inverse b * real_inverse d"
+                },
+                {
+                    "args": "",
+                    "id": "60",
+                    "prevs": [
+                        "30",
+                        "59"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ a * real_inverse b * (real_inverse d * d) + c * real_inverse d * (real_inverse b * b) = a * d * real_inverse b * real_inverse d + b * c * real_inverse b * real_inverse d"
+                },
+                {
+                    "args": "",
+                    "id": "61",
+                    "prevs": [
+                        "60"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ a * d * real_inverse b * real_inverse d + b * c * real_inverse b * real_inverse d = a * real_inverse b * (real_inverse d * d) + c * real_inverse d * (real_inverse b * b)"
+                },
+                {
+                    "args": "",
+                    "id": "62",
+                    "prevs": [
+                        "11",
+                        "61"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ (a * d + b * c) * (real_inverse b * real_inverse d) = a * real_inverse b * (real_inverse d * d) + c * real_inverse d * (real_inverse b * b)"
+                },
+                {
+                    "args": "",
+                    "id": "63",
+                    "prevs": [
+                        "4",
+                        "62"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ (a * d + b * c) / (b * d) = a * real_inverse b * (real_inverse d * d) + c * real_inverse d * (real_inverse b * b)"
+                },
+                {
+                    "args": "plus (a * real_inverse b * (real_inverse d * d))",
+                    "id": "64",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ plus (a * real_inverse b * (real_inverse d * d)) = plus (a * real_inverse b * (real_inverse d * d))"
+                },
+                {
+                    "args": "¬(b = 0)",
+                    "id": "65",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "¬(b = 0) ⊢ ¬(b = 0)"
+                },
+                {
+                    "args": "real_mul_linv, {x: b}",
+                    "id": "66",
+                    "prevs": [
+                        "65"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(b = 0) ⊢ real_inverse b * b = 1"
+                },
+                {
+                    "args": "",
+                    "id": "67",
+                    "prevs": [
+                        "31",
+                        "66"
+                    ],
+                    "rule": "combination",
+                    "th": "¬(b = 0) ⊢ c * real_inverse d * (real_inverse b * b) = c * real_inverse d * 1"
+                },
+                {
+                    "args": "",
+                    "id": "68",
+                    "prevs": [
+                        "64",
+                        "67"
+                    ],
+                    "rule": "combination",
+                    "th": "¬(b = 0) ⊢ a * real_inverse b * (real_inverse d * d) + c * real_inverse d * (real_inverse b * b) = a * real_inverse b * (real_inverse d * d) + c * real_inverse d * 1"
+                },
+                {
+                    "args": "¬(d = 0)",
+                    "id": "69",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "¬(d = 0) ⊢ ¬(d = 0)"
+                },
+                {
+                    "args": "real_mul_linv, {x: d}",
+                    "id": "70",
+                    "prevs": [
+                        "69"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(d = 0) ⊢ real_inverse d * d = 1"
+                },
+                {
+                    "args": "",
+                    "id": "71",
+                    "prevs": [
+                        "12",
+                        "70"
+                    ],
+                    "rule": "combination",
+                    "th": "¬(d = 0) ⊢ a * real_inverse b * (real_inverse d * d) = a * real_inverse b * 1"
+                },
+                {
+                    "args": "",
+                    "id": "72",
+                    "prevs": [
+                        "6",
+                        "71"
+                    ],
+                    "rule": "combination",
+                    "th": "¬(d = 0) ⊢ plus (a * real_inverse b * (real_inverse d * d)) = plus (a * real_inverse b * 1)"
+                },
+                {
+                    "args": "c * real_inverse d * 1",
+                    "id": "73",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ c * real_inverse d * 1 = c * real_inverse d * 1"
+                },
+                {
+                    "args": "",
+                    "id": "74",
+                    "prevs": [
+                        "72",
+                        "73"
+                    ],
+                    "rule": "combination",
+                    "th": "¬(d = 0) ⊢ a * real_inverse b * (real_inverse d * d) + c * real_inverse d * 1 = a * real_inverse b * 1 + c * real_inverse d * 1"
+                },
+                {
+                    "args": "",
+                    "id": "75",
+                    "prevs": [
+                        "68",
+                        "74"
+                    ],
+                    "rule": "transitive",
+                    "th": "¬(b = 0), ¬(d = 0) ⊢ a * real_inverse b * (real_inverse d * d) + c * real_inverse d * (real_inverse b * b) = a * real_inverse b * 1 + c * real_inverse d * 1"
+                },
+                {
+                    "args": "real_mul_rid, {x: a * real_inverse b}",
+                    "id": "76",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ a * real_inverse b * 1 = a * real_inverse b"
+                },
+                {
+                    "args": "",
+                    "id": "77",
+                    "prevs": [
+                        "6",
+                        "76"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ plus (a * real_inverse b * 1) = plus (a * real_inverse b)"
+                },
+                {
+                    "args": "",
+                    "id": "78",
+                    "prevs": [
+                        "77",
+                        "73"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ a * real_inverse b * 1 + c * real_inverse d * 1 = a * real_inverse b + c * real_inverse d * 1"
+                },
+                {
+                    "args": "",
+                    "id": "79",
+                    "prevs": [
+                        "75",
+                        "78"
+                    ],
+                    "rule": "transitive",
+                    "th": "¬(b = 0), ¬(d = 0) ⊢ a * real_inverse b * (real_inverse d * d) + c * real_inverse d * (real_inverse b * b) = a * real_inverse b + c * real_inverse d * 1"
+                },
+                {
+                    "args": "plus (a * real_inverse b)",
+                    "id": "80",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ plus (a * real_inverse b) = plus (a * real_inverse b)"
+                },
+                {
+                    "args": "real_mul_rid, {x: c * real_inverse d}",
+                    "id": "81",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ c * real_inverse d * 1 = c * real_inverse d"
+                },
+                {
+                    "args": "",
+                    "id": "82",
+                    "prevs": [
+                        "80",
+                        "81"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ a * real_inverse b + c * real_inverse d * 1 = a * real_inverse b + c * real_inverse d"
+                },
+                {
+                    "args": "",
+                    "id": "83",
+                    "prevs": [
+                        "79",
+                        "82"
+                    ],
+                    "rule": "transitive",
+                    "th": "¬(b = 0), ¬(d = 0) ⊢ a * real_inverse b * (real_inverse d * d) + c * real_inverse d * (real_inverse b * b) = a * real_inverse b + c * real_inverse d"
+                },
+                {
+                    "args": "",
+                    "id": "84",
+                    "prevs": [
+                        "63",
+                        "83"
+                    ],
+                    "rule": "transitive",
+                    "th": "¬(b = 0), ¬(d = 0) ⊢ (a * d + b * c) / (b * d) = a * real_inverse b + c * real_inverse d"
+                },
+                {
+                    "args": "real_divide_def, {x: a, y: b}",
+                    "id": "85",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ a / b = a * real_inverse b"
+                },
+                {
+                    "args": "",
+                    "id": "86",
+                    "prevs": [
+                        "85"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ a * real_inverse b = a / b"
+                },
+                {
+                    "args": "",
+                    "id": "87",
+                    "prevs": [
+                        "6",
+                        "86"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ plus (a * real_inverse b) = plus (a / b)"
+                },
+                {
+                    "args": "c * real_inverse d",
+                    "id": "88",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ c * real_inverse d = c * real_inverse d"
+                },
+                {
+                    "args": "",
+                    "id": "89",
+                    "prevs": [
+                        "87",
+                        "88"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ a * real_inverse b + c * real_inverse d = a / b + c * real_inverse d"
+                },
+                {
+                    "args": "plus (a / b)",
+                    "id": "90",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ plus (a / b) = plus (a / b)"
+                },
+                {
+                    "args": "real_divide_def, {x: c, y: d}",
+                    "id": "91",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ c / d = c * real_inverse d"
+                },
+                {
+                    "args": "",
+                    "id": "92",
+                    "prevs": [
+                        "91"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ c * real_inverse d = c / d"
+                },
+                {
+                    "args": "",
+                    "id": "93",
+                    "prevs": [
+                        "90",
+                        "92"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ a / b + c * real_inverse d = a / b + c / d"
+                },
+                {
+                    "args": "",
+                    "id": "94",
+                    "prevs": [
+                        "89",
+                        "93"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ a * real_inverse b + c * real_inverse d = a / b + c / d"
+                },
+                {
+                    "args": "",
+                    "id": "95",
+                    "prevs": [
+                        "84",
+                        "94"
+                    ],
+                    "rule": "transitive",
+                    "th": "¬(b = 0), ¬(d = 0) ⊢ (a * d + b * c) / (b * d) = a / b + c / d"
+                },
+                {
+                    "args": "",
+                    "id": "96",
+                    "prevs": [
+                        "95"
+                    ],
+                    "rule": "symmetric",
+                    "th": "¬(b = 0), ¬(d = 0) ⊢ a / b + c / d = (a * d + b * c) / (b * d)"
+                },
+                {
+                    "args": "¬(d = 0)",
+                    "id": "97",
+                    "prevs": [
+                        "96"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(b = 0) ⊢ ¬(d = 0) ⟶ a / b + c / d = (a * d + b * c) / (b * d)"
+                },
+                {
+                    "args": "¬(b = 0)",
+                    "id": "98",
+                    "prevs": [
+                        "97"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ ¬(b = 0) ⟶ ¬(d = 0) ⟶ a / b + c / d = (a * d + b * c) / (b * d)"
+                }
+            ],
             "prop": "¬(b = 0) ⟶ ¬(d = 0) ⟶ a / b + c / d = (a * d + b * c) / (b * d)",
+            "source": {
+                "function": "real_divide_add",
+                "line": 180,
+                "module": "scripts.library_pyproofs.real"
+            },
             "ty": "thm",
             "vars": {
                 "a": "real",
@@ -18198,7 +20980,151 @@
         },
         {
             "name": "real_divide_add_same",
+            "num_gaps": 0,
+            "proof": [
+                {
+                    "args": "(plus::real ⇒ real ⇒ real)",
+                    "id": "0",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ (plus::real ⇒ real ⇒ real) = plus"
+                },
+                {
+                    "args": "real_divide_def, {x: a, y: c}",
+                    "id": "1",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ a / c = a * real_inverse c"
+                },
+                {
+                    "args": "",
+                    "id": "2",
+                    "prevs": [
+                        "0",
+                        "1"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ plus (a / c) = plus (a * real_inverse c)"
+                },
+                {
+                    "args": "b / c",
+                    "id": "3",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ b / c = b / c"
+                },
+                {
+                    "args": "",
+                    "id": "4",
+                    "prevs": [
+                        "2",
+                        "3"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ a / c + b / c = a * real_inverse c + b / c"
+                },
+                {
+                    "args": "plus (a * real_inverse c)",
+                    "id": "5",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ plus (a * real_inverse c) = plus (a * real_inverse c)"
+                },
+                {
+                    "args": "real_divide_def, {x: b, y: c}",
+                    "id": "6",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ b / c = b * real_inverse c"
+                },
+                {
+                    "args": "",
+                    "id": "7",
+                    "prevs": [
+                        "5",
+                        "6"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ a * real_inverse c + b / c = a * real_inverse c + b * real_inverse c"
+                },
+                {
+                    "args": "",
+                    "id": "8",
+                    "prevs": [
+                        "4",
+                        "7"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ a / c + b / c = a * real_inverse c + b * real_inverse c"
+                },
+                {
+                    "args": "real_add_rdistrib, {x: a, y: b, z: real_inverse c}",
+                    "id": "9",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ (a + b) * real_inverse c = a * real_inverse c + b * real_inverse c"
+                },
+                {
+                    "args": "",
+                    "id": "10",
+                    "prevs": [
+                        "9"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ a * real_inverse c + b * real_inverse c = (a + b) * real_inverse c"
+                },
+                {
+                    "args": "",
+                    "id": "11",
+                    "prevs": [
+                        "8",
+                        "10"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ a / c + b / c = (a + b) * real_inverse c"
+                },
+                {
+                    "args": "real_divide_def, {x: a + b, y: c}",
+                    "id": "12",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ (a + b) / c = (a + b) * real_inverse c"
+                },
+                {
+                    "args": "",
+                    "id": "13",
+                    "prevs": [
+                        "12"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ (a + b) * real_inverse c = (a + b) / c"
+                },
+                {
+                    "args": "",
+                    "id": "14",
+                    "prevs": [
+                        "11",
+                        "13"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ a / c + b / c = (a + b) / c"
+                },
+                {
+                    "args": "¬(c = 0)",
+                    "id": "15",
+                    "prevs": [
+                        "14"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ ¬(c = 0) ⟶ a / c + b / c = (a + b) / c"
+                }
+            ],
             "prop": "¬(c = 0) ⟶ a / c + b / c = (a + b) / c",
+            "source": {
+                "function": "real_divide_add_same",
+                "line": 171,
+                "module": "scripts.library_pyproofs.real"
+            },
             "ty": "thm",
             "vars": {
                 "a": "real",
@@ -18208,13 +21134,423 @@
         },
         {
             "name": "real_divide_mult",
+            "num_gaps": 0,
+            "proof": [
+                {
+                    "args": "(times::real ⇒ real ⇒ real)",
+                    "id": "0",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ (times::real ⇒ real ⇒ real) = times"
+                },
+                {
+                    "args": "real_divide_def, {x: a, y: b}",
+                    "id": "1",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ a / b = a * real_inverse b"
+                },
+                {
+                    "args": "",
+                    "id": "2",
+                    "prevs": [
+                        "0",
+                        "1"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ times (a / b) = times (a * real_inverse b)"
+                },
+                {
+                    "args": "c / d",
+                    "id": "3",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ c / d = c / d"
+                },
+                {
+                    "args": "",
+                    "id": "4",
+                    "prevs": [
+                        "2",
+                        "3"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ a / b * (c / d) = a * real_inverse b * (c / d)"
+                },
+                {
+                    "args": "times (a * real_inverse b)",
+                    "id": "5",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ times (a * real_inverse b) = times (a * real_inverse b)"
+                },
+                {
+                    "args": "real_divide_def, {x: c, y: d}",
+                    "id": "6",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ c / d = c * real_inverse d"
+                },
+                {
+                    "args": "",
+                    "id": "7",
+                    "prevs": [
+                        "5",
+                        "6"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ a * real_inverse b * (c / d) = a * real_inverse b * (c * real_inverse d)"
+                },
+                {
+                    "args": "",
+                    "id": "8",
+                    "prevs": [
+                        "4",
+                        "7"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ a / b * (c / d) = a * real_inverse b * (c * real_inverse d)"
+                },
+                {
+                    "args": "real_mult_assoc, {x: a * real_inverse b, y: c, z: real_inverse d}",
+                    "id": "9",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ a * real_inverse b * (c * real_inverse d) = a * real_inverse b * c * real_inverse d"
+                },
+                {
+                    "args": "real_mult_assoc, {x: a, y: real_inverse b, z: c}",
+                    "id": "10",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ a * (real_inverse b * c) = a * real_inverse b * c"
+                },
+                {
+                    "args": "",
+                    "id": "11",
+                    "prevs": [
+                        "10"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ a * real_inverse b * c = a * (real_inverse b * c)"
+                },
+                {
+                    "args": "times a",
+                    "id": "12",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ times a = times a"
+                },
+                {
+                    "args": "real_mult_comm, {x: real_inverse b, y: c}",
+                    "id": "13",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ real_inverse b * c = c * real_inverse b"
+                },
+                {
+                    "args": "",
+                    "id": "14",
+                    "prevs": [
+                        "12",
+                        "13"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ a * (real_inverse b * c) = a * (c * real_inverse b)"
+                },
+                {
+                    "args": "",
+                    "id": "15",
+                    "prevs": [
+                        "11",
+                        "14"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ a * real_inverse b * c = a * (c * real_inverse b)"
+                },
+                {
+                    "args": "real_mult_assoc, {x: a, y: c, z: real_inverse b}",
+                    "id": "16",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ a * (c * real_inverse b) = a * c * real_inverse b"
+                },
+                {
+                    "args": "",
+                    "id": "17",
+                    "prevs": [
+                        "15",
+                        "16"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ a * real_inverse b * c = a * c * real_inverse b"
+                },
+                {
+                    "args": "",
+                    "id": "18",
+                    "prevs": [
+                        "0",
+                        "17"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ times (a * real_inverse b * c) = times (a * c * real_inverse b)"
+                },
+                {
+                    "args": "real_inverse d",
+                    "id": "19",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ real_inverse d = real_inverse d"
+                },
+                {
+                    "args": "",
+                    "id": "20",
+                    "prevs": [
+                        "18",
+                        "19"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ a * real_inverse b * c * real_inverse d = a * c * real_inverse b * real_inverse d"
+                },
+                {
+                    "args": "",
+                    "id": "21",
+                    "prevs": [
+                        "9",
+                        "20"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ a * real_inverse b * (c * real_inverse d) = a * c * real_inverse b * real_inverse d"
+                },
+                {
+                    "args": "real_mult_assoc, {x: a * c, y: real_inverse b, z: real_inverse d}",
+                    "id": "22",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ a * c * (real_inverse b * real_inverse d) = a * c * real_inverse b * real_inverse d"
+                },
+                {
+                    "args": "",
+                    "id": "23",
+                    "prevs": [
+                        "22"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ a * c * real_inverse b * real_inverse d = a * c * (real_inverse b * real_inverse d)"
+                },
+                {
+                    "args": "",
+                    "id": "24",
+                    "prevs": [
+                        "21",
+                        "23"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ a * real_inverse b * (c * real_inverse d) = a * c * (real_inverse b * real_inverse d)"
+                },
+                {
+                    "args": "",
+                    "id": "25",
+                    "prevs": [
+                        "8",
+                        "24"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ a / b * (c / d) = a * c * (real_inverse b * real_inverse d)"
+                },
+                {
+                    "args": "times (a * c)",
+                    "id": "26",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ times (a * c) = times (a * c)"
+                },
+                {
+                    "args": "real_inv_mul, {x: b, y: d}",
+                    "id": "27",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ real_inverse (b * d) = real_inverse b * real_inverse d"
+                },
+                {
+                    "args": "",
+                    "id": "28",
+                    "prevs": [
+                        "26",
+                        "27"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ a * c * real_inverse (b * d) = a * c * (real_inverse b * real_inverse d)"
+                },
+                {
+                    "args": "",
+                    "id": "29",
+                    "prevs": [
+                        "28"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ a * c * (real_inverse b * real_inverse d) = a * c * real_inverse (b * d)"
+                },
+                {
+                    "args": "",
+                    "id": "30",
+                    "prevs": [
+                        "25",
+                        "29"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ a / b * (c / d) = a * c * real_inverse (b * d)"
+                },
+                {
+                    "args": "real_divide_def, {x: a * c, y: b * d}",
+                    "id": "31",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ a * c / (b * d) = a * c * real_inverse (b * d)"
+                },
+                {
+                    "args": "",
+                    "id": "32",
+                    "prevs": [
+                        "31"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ a * c * real_inverse (b * d) = a * c / (b * d)"
+                },
+                {
+                    "args": "",
+                    "id": "33",
+                    "prevs": [
+                        "30",
+                        "32"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ a / b * (c / d) = a * c / (b * d)"
+                },
+                {
+                    "args": "¬(d = 0)",
+                    "id": "34",
+                    "prevs": [
+                        "33"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ ¬(d = 0) ⟶ a / b * (c / d) = a * c / (b * d)"
+                },
+                {
+                    "args": "¬(b = 0)",
+                    "id": "35",
+                    "prevs": [
+                        "34"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ ¬(b = 0) ⟶ ¬(d = 0) ⟶ a / b * (c / d) = a * c / (b * d)"
+                }
+            ],
             "prop": "¬(b = 0) ⟶ ¬(d = 0) ⟶ a / b * (c / d) = a * c / (b * d)",
+            "source": {
+                "function": "real_divide_mult",
+                "line": 161,
+                "module": "scripts.library_pyproofs.real"
+            },
             "ty": "thm",
             "vars": {
                 "a": "real",
                 "b": "real",
                 "c": "real",
                 "d": "real"
+            }
+        },
+        {
+            "name": "real_neg_divide",
+            "num_gaps": 0,
+            "proof": [
+                {
+                    "args": "(uminus::real ⇒ real)",
+                    "id": "0",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ (uminus::real ⇒ real) = uminus"
+                },
+                {
+                    "args": "real_divide_def, {x: x, y: y}",
+                    "id": "1",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ x / y = x * real_inverse y"
+                },
+                {
+                    "args": "",
+                    "id": "2",
+                    "prevs": [
+                        "0",
+                        "1"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ -(x / y) = -(x * real_inverse y)"
+                },
+                {
+                    "args": "real_mul_lneg, {x: x, y: real_inverse y}",
+                    "id": "3",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ -x * real_inverse y = -(x * real_inverse y)"
+                },
+                {
+                    "args": "",
+                    "id": "4",
+                    "prevs": [
+                        "3"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ -(x * real_inverse y) = -x * real_inverse y"
+                },
+                {
+                    "args": "",
+                    "id": "5",
+                    "prevs": [
+                        "2",
+                        "4"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ -(x / y) = -x * real_inverse y"
+                },
+                {
+                    "args": "real_divide_def, {x: -x, y: y}",
+                    "id": "6",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ -x / y = -x * real_inverse y"
+                },
+                {
+                    "args": "",
+                    "id": "7",
+                    "prevs": [
+                        "6"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ -x * real_inverse y = -x / y"
+                },
+                {
+                    "args": "",
+                    "id": "8",
+                    "prevs": [
+                        "5",
+                        "7"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ -(x / y) = -x / y"
+                }
+            ],
+            "prop": "-(x / y) = -x / y",
+            "source": {
+                "function": "real_neg_divide",
+                "line": 194,
+                "module": "scripts.library_pyproofs.real"
+            },
+            "ty": "thm",
+            "vars": {
+                "x": "real",
+                "y": "real"
             }
         },
         {

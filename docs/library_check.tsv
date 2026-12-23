@@ -171,6 +171,8 @@ nat	mult_2	ok		2 * n = n + n	57		0.01
 nat	Sigma_plus	ok		Sigma (λx. f x + g x) n = Sigma f n + Sigma g n	144		0.04	
 nat	lesseq_Suc_less	ok		Suc m ≤ n ⟷ m < n	162		0.08	
 nat	less_Suc_lesseq	ok		m < Suc n ⟷ m ≤ n	189		0.04	
+nat	all_less_0	ok		∀i. i < 0 ⟶ P i	19		0.01	
+nat	all_less_SucI	ok		(∀i. i < n ⟶ P i) ⟶ P n ⟶ (∀i. i < Suc n ⟶ P i)	22		0.01	
 nat	le_suc	ok		Suc m ≤ Suc n ⟷ m ≤ n	27		0.00	
 nat	lt_suc	ok		Suc m < Suc n ⟷ m < n	27		0.00	
 nat	lt_imp_le	ok		m < n ⟶ m ≤ n	49		0.01	
@@ -785,23 +787,23 @@ real	real_abs_pow	ok		abs (x ^ n) = abs x ^ n	51		0.03
 real	real_le_lmul	ok		0 ≤ x ⟶ y ≤ z ⟶ x * y ≤ x * z	79		0.04	
 real	real_lt_lmul:	ok		0 < x ⟶ y < z ⟶ x * y < x * z	5	z3	0.02	
 real	real_inverse_divide	ok		real_inverse x = 1 / x	23		0.01	
-real	real_mul_linv_uniq	ok		x * y = 1 ⟶ real_inverse y = x	3	z3	0.03	
+real	real_mul_linv_uniq	ok		x * y = 1 ⟶ real_inverse y = x	48		0.01	
 real	real_inv_inv	ok		real_inverse (real_inverse x) = x	49		0.02	
 real	real_eq_inv2	noproof		real_inverse x = real_inverse y ⟷ x = y	0		0.00	
 real	real_inv_eq_0	ok		real_inverse x = 0 ⟷ x = 0	61		0.01	
-real	real_lt_inv	ok		0 < x ⟶ 0 < real_inverse x	3	z3	0.02	
+real	real_lt_inv	ok		0 < x ⟶ 0 < real_inverse x	72		0.02	
 real	real_lt_inv_eq	ok		0 < real_inverse x ⟷ 0 < x	48		0.01	
 real	real_lt_div	ok		0 < x ⟶ 0 < y ⟶ 0 < x / y	20		0.01	
 real	real_inv_neg	ok		real_inverse (-x) = -(real_inverse x)	42		0.01	
-real	real_inv_1	ok		real_inverse 1 = 1	4	z3	0.01	
+real	real_inv_1	ok		real_inverse 1 = 1	5		0.00	
 real	real_inv_eq_1	ok		real_inverse x = 1 ⟷ x = 1	52		0.02	
-real	real_div_1	ok		x / 1 = x	4	real_norm	0.00	
+real	real_div_1	ok		x / 1 = x	9		0.00	
 real	real_div_refl	ok		¬(x = 0) ⟶ x / x = 1	21		0.01	
 real	real_div_rmul	ok		¬(y = 0) ⟶ x / y * y = x	43		0.01	
 real	real_div_lmul	ok		¬(y = 0) ⟶ y * (x / y) = x	13		0.00	
 real	real_abs_inv	ok		abs (real_inverse x) = real_inverse (abs x)	48	z3	0.03	
 real	real_abs_div	ok		abs (x / y) = abs x / abs y	48		0.01	
-real	real_inv_mul	ok		real_inverse (x * y) = real_inverse x * real_inverse y	122	z3	0.06	
+real	real_inv_mul	ok		real_inverse (x * y) = real_inverse x * real_inverse y	131		0.05	
 real	real_pow_mul	ok		(x * y) ^ n = x ^ n * y ^ n	84	z3	0.04	
 real	real_pow_inv	ok		real_inverse x ^ n = real_inverse (x ^ n)	81	z3	0.03	
 real	real_pow_div	ok		(x / y) ^ n = x ^ n / y ^ n	56		0.01	
@@ -821,11 +823,12 @@ real	real_pow_eq_0	ok		x ^ n = 0 ⟷ x = 0 ∧ ¬(n = 0)	118	z3	0.05
 real	real_le_mul2	ok		0 ≤ w ⟶ w ≤ x ⟶ 0 ≤ y ⟶ y ≤ z ⟶ w * y ≤ x * z	32		0.01	
 real	real_lt_mul2	ok		0 ≤ w ⟶ w < x ⟶ 0 ≤ y ⟶ y < z ⟶ w * y < x * z	35		0.01	
 real	real_lt_square	ok		0 < x * x ⟷ ¬(x = 0)	4	z3	0.01	
-real	real_divide_1	noproof		x = x / 1	0		0.00	
-real	real_divide_eq	noproof		¬(b = 0) ⟶ ¬(d = 0) ⟶ a * d = b * c ⟶ a / b = c / d	0		0.00	
-real	real_divide_add	noproof		¬(b = 0) ⟶ ¬(d = 0) ⟶ a / b + c / d = (a * d + b * c) / (b * d)	0		0.00	
-real	real_divide_add_same	noproof		¬(c = 0) ⟶ a / c + b / c = (a + b) / c	0		0.00	
-real	real_divide_mult	noproof		¬(b = 0) ⟶ ¬(d = 0) ⟶ a / b * (c / d) = a * c / (b * d)	0		0.00	
+real	real_divide_1	ok		x = x / 1	3		0.00	
+real	real_divide_eq	ok		¬(b = 0) ⟶ ¬(d = 0) ⟶ a * d = b * c ⟶ a / b = c / d	90		0.04	
+real	real_divide_add	ok		¬(b = 0) ⟶ ¬(d = 0) ⟶ a / b + c / d = (a * d + b * c) / (b * d)	125		0.05	
+real	real_divide_add_same	ok		¬(c = 0) ⟶ a / c + b / c = (a + b) / c	20		0.01	
+real	real_divide_mult	ok		¬(b = 0) ⟶ ¬(d = 0) ⟶ a / b * (c / d) = a * c / (b * d)	45		0.02	
+real	real_neg_divide	ok		-(x / y) = -x / y	12		0.00	
 real	real_pow_1	ok		x ^ (1::nat) = x	48		0.01	
 real	real_pow_one	ok		(1::real) ^ n = 1	48		0.01	
 real	real_lt_inv2	ok		0 < x ⟶ x < y ⟶ real_inverse y < real_inverse x	5	z3	0.03	
@@ -1170,6 +1173,7 @@ sums	nsum_0_natseg	ok		nsum ({m..0}) f = (if m = 0 then f 0 else 0)	53		0.01
 sums	nsum_Suc_natseg	ok		nsum ({m..Suc n}) f = (if m ≤ Suc n then nsum ({m..n}) f + f (Suc n) else nsum ({m..n}) f)	39		0.01	
 sums	nsum_0_natseg_lt	ok		nsum ({i. i < 0}) f = 0	23		0.00	
 sums	nsum_Suc_natseg_lt	ok		nsum ({i. i < Suc k}) f = nsum ({i. i < k}) f + f k	30		0.01	
+sums	nsum_less_0	ok		nsum ({i. i < 0}) f = 0	25		0.01	
 sums	nsum_0_natseg_le	ok		nsum ({i. i ≤ 0}) f = f 0	26		0.00	
 sums	nsum_Suc_natseg_le	ok		nsum ({i. i ≤ Suc k}) f = nsum ({i. i ≤ k}) f + f (Suc k)	32		0.01	
 sums	nsum_swap_natseg	ok		nsum ({a..b}) (λi. nsum ({c..d}) (f i)) = nsum ({c..d}) (λj. nsum ({a..b}) (λi. f i j))	12		0.01	
@@ -1275,6 +1279,7 @@ sums	sum_0_natseg	ok		sum ({m..0}) f = (if m = 0 then f 0 else 0)	61		0.01
 sums	sum_Suc_natseg	ok		sum ({m..Suc n}) f = (if m ≤ Suc n then sum ({m..n}) f + f (Suc n) else sum ({m..n}) f)	39		0.01	
 sums	sum_0_natseg_lt	ok		sum ({i. i < 0}) f = 0	23		0.00	
 sums	sum_Suc_natseg_lt	ok		sum ({i. i < Suc k}) f = sum ({i. i < k}) f + f k	30		0.01	
+sums	sum_less_0	ok		sum ({i. i < 0}) f = 0	25		0.01	
 sums	sum_0_natseg_le	ok		sum ({i. i ≤ 0}) f = f 0	23		0.01	
 sums	sum_Suc_natseg_le	ok		sum ({i. i ≤ Suc k}) f = sum ({i. i ≤ k}) f + f (Suc k)	32		0.01	
 sums	sum_swap_natseg	ok		sum ({a..b}) (λi. sum ({c..d}) (f i)) = sum ({c..d}) (λj. sum ({a..b}) (λi. f i j))	12		0.01	
