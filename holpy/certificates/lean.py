@@ -1,29 +1,27 @@
-"""Statements proved in Lean: writing them, and judging what Lean's audit prints. Prototype.
+"""Statements proved in Lean: which constants are accepted, and what a stored certificate is
+worth now. Lean itself is run by :mod:`holpy.certificates.lean_build`.
 
-A HolPy statement is written in Lean with one Lean constant per HolPy constant, all from
-``certificates/lean/HolPy/Vocabulary.lean``. ``certificates/lean/Audit.lean``, a program of
-its own, re-checks the compiled proofs and gives each statement in HolPy's canonical text
+A HolPy statement is written in Lean with one Lean constant per HolPy constant. A separate
+audit re-checks the compiled proofs and prints each statement in HolPy's canonical text
 (:mod:`holpy.certificates.canon`), which is compared with the statement itself.
 
-Only the constants in ``certificates/lean/accepted.json`` are accepted. A person has read
+Only the constants in ``library/meta/lean_constants.json`` are accepted. A person has read
 each entry: the constant with its type, its exact Lean definition, and its obligations, the
 definitions and axioms HolPy has about it, which must be proved in Lean under the same
 reading. The obligations are found again in the library's items at every check, and an entry
 that no longer names exactly those is refused, as is any constant without an entry.
 
-Trusted here: everything up to "Writing the Lean file", ``accepted.json``, and in
-:func:`main` the half that audits. The functions that write are not.
+An install carries one hash per certified statement (``lean_certificates.json``).
+:func:`recheck` computes it again from the library and the list as they are now. A matching
+hash shows that nothing drifted since the run, not that the run happened: for that the
+repository repeats the run at every release.
+
+Everything here is trusted.
 """
 
 from __future__ import annotations
 
 import json
-import os
-import re
-import shutil
-import subprocess
-import sys
-import tempfile
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Iterable
@@ -32,11 +30,16 @@ from holpy.certificates import canon
 from holpy.kernel.term import Const, Forall, Term, Var
 from holpy.kernel.type import TConst, Type
 
-LEAN_DIR = Path(__file__).resolve().parents[2] / "certificates" / "lean"
+META = Path(__file__).resolve().parents[1] / "library" / "meta"
+CONSTANTS_PATH = META / "lean_constants.json"
+CERTIFIED_PATH = META / "lean_certificates.json"
+
+#: Where an import comes from: a theorem Mathlib has, or a Lean proof of ours that uses one.
+SOURCES = ("mathlib", "lean")
 
 
 class LeanError(Exception):
-    """A statement cannot be written in the vocabulary, or nothing says what it means."""
+    """A statement cannot be accepted: a constant or an entry is not what was read."""
 
 
 #: The axioms of the reals. HolPy stores them as statements without a proof, so unlike the
@@ -226,7 +229,7 @@ def parse_accepted(data: dict[str, Any]) -> Accepted:
     from holpy.syntax import parser
     entries: list[Entry] = []
     for d in data["constants"]:
-        const = Const(d["constant"], parser.parse_type(d["type"]))
+        const = Const(d["constant"], parser.parse_type(d["type"], check_type=False))
         for e in entries:
             if e.lean == d["lean"] or (
                     e.const.name == const.name and _may_overlap(e.const.T, const.T)):
@@ -237,7 +240,7 @@ def parse_accepted(data: dict[str, Any]) -> Accepted:
 
 
 def load_accepted() -> Accepted:
-    return parse_accepted(json.loads((LEAN_DIR / "accepted.json").read_text(encoding="utf-8")))
+    return parse_accepted(json.loads(CONSTANTS_PATH.read_text(encoding="utf-8")))
 
 
 def logic_axioms(items: Iterable[Any]) -> dict[str, Term]:
@@ -273,278 +276,57 @@ def obligations(prop: Term, items: list[Any], accepted: Accepted) -> dict[str, T
     return out
 
 
-# Judging a run --------------------------------------------------------------------------
+# What an install carries ----------------------------------------------------------------
 
-def read_audit(output: str, returncode: int) -> dict[str, Any]:
-    """What the audit reported: the last line, as JSON. Raises if it did not finish."""
-    lines = output.rstrip("\n").split("\n")
+def certificate_hash(prop: Term, needs: dict[str, Term], accepted: Accepted, source: str,
+                     mathlib: str) -> str:
+    """The one hash kept per certified statement. It binds the statement, its obligations, the
+    Lean definition of every constant in them, the source, and the Mathlib commit."""
+    used = {accepted.entry(c).lean: accepted.entry(c).definition
+            for p in [prop, *needs.values()] for c in p.get_consts()}
+    return canon.sha256_text(json.dumps([
+        canon.HASH_FORMAT, source, mathlib, canon.statement_hash(closed(prop)),
+        sorted((n, canon.statement_hash(closed(p))) for n, p in needs.items()),
+        sorted(used.items())], ensure_ascii=True))
+
+
+def statement(key: str) -> tuple[Term, dict[str, Term], Accepted]:
+    """The library statement ``theory.theorem``, its obligations, and the list. The theory
+    that was current is current again afterwards."""
+    from holpy.kernel import theory
+    before = theory.thy
+    theory_name, name = key.split(".", 1)
     try:
-        report = json.loads(lines[-1])
-        proved, failed, read = (report[k] for k in ("proved", "failed", "read"))
-    except (ValueError, KeyError, TypeError):
-        raise LeanError("the audit did not finish") from None
-    if (returncode == 0) == bool(failed) or returncode not in (0, 1):
-        raise LeanError("the audit did not finish")
-    return {"proved": proved, "failed": failed, "read": read}
+        items = library_items(theory_name)
+        props = [i.prop for i in items if i.ty == "thm" and i.name == name]
+        if len(props) != 1:
+            raise LeanError("the statement no longer exists")
+        accepted = load_accepted()
+        return props[0], obligations(props[0], items, accepted), accepted
+    finally:
+        theory.thy = before
 
 
-def copy_proofs(source: Path, target: Path) -> None:
-    """Copy the compiled ``HolPy/*.olean``, and nothing else that compiling left behind. Lean
-    and lake also look there for programs, shared libraries and modules of other names."""
-    if source.is_symlink() or not source.is_dir():
-        raise LeanError(f"no compiled proofs in {source}")
-    target.mkdir()
-    for f in source.glob("*.olean"):
-        if f.is_symlink() or not f.is_file():
-            raise LeanError(f"not a plain file: {f}")
-        shutil.copyfile(f, target / f.name)
+def recheck(key: str, source: str) -> tuple[str, str]:
+    """``(status, reason)`` of a library statement recorded as imported from ``source``:
+    ``"verified"``, ``"stale"`` (it, a definition it rests on or an entry of the list
+    changed) or ``"unverified"`` (no certificate). Lean is not run."""
+    try:
+        data = json.loads(CERTIFIED_PATH.read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        return "unverified", "no certificate"
+    if key not in data["certified"]:
+        return "unverified", "no certificate"
+    try:
+        prop, needs, accepted = statement(key)
+        now = certificate_hash(prop, needs, accepted, source, data["mathlib"])
+    except LeanError as e:
+        return "stale", str(e)
+    if now != data["certified"][key]:
+        return "stale", "the statement, or what its constants rest on, changed"
+    return "verified", ""
 
 
-def run_audit(module: str = "HolPy.Statements") -> subprocess.CompletedProcess[str]:
-    """Run the audit on a copy of our compiled proofs. Not through ``lake env``, which puts the
-    folder our files were compiled into on the paths for programs and libraries."""
-    prefix = subprocess.run(["lean", "--print-prefix"], cwd=LEAN_DIR, capture_output=True,
-                            text=True, check=True).stdout.strip()
-    packages = sorted((LEAN_DIR / ".lake" / "packages").glob("*/.lake/build/lib/lean"))
-    with tempfile.TemporaryDirectory() as d:
-        copy_proofs(LEAN_DIR / ".lake" / "build" / "lib" / "lean" / "HolPy", Path(d, "HolPy"))
-        env = os.environ | {
-            "PATH": os.pathsep.join([str(Path(prefix, "bin")), os.environ.get("PATH", "")]),
-            "LEAN_PATH": os.pathsep.join([str(p.resolve()) for p in packages] + [d])}
-        return subprocess.run(
-            [str(Path(prefix, "bin", "lean")), "--run", str(LEAN_DIR / "Audit.lean"), module],
-            cwd=d, env=env, capture_output=True, text=True)
-
-
-def audit() -> dict[str, Any]:
-    run = run_audit()
-    if run.stderr:
-        print("audit:", ascii(run.stderr))  # it can quote names from files that are not trusted
-    return read_audit(run.stdout, run.returncode)
-
-
-def judge(report: dict[str, Any], props: dict[str, Term],
-          needs: dict[str, dict[str, Term]], accepted: Accepted) -> dict[str, str]:
-    """``{statement: "ok" or what is wrong}``. A statement is ok only if it and every one of
-    its obligations were proved exactly as HolPy states them, and every constant in the run
-    has the definition that was accepted."""
-    def one(key: str, prop: Term) -> str:
-        if key in report["proved"]:
-            same = report["proved"][key]["text"] == expected_text(prop)
-            return "ok" if same else "a different statement was proved"
-        return report["failed"].get(key, "no result")
-
-    if report["failed"]:
-        return {k: f"the run has failures: {report['failed']}" for k in props}
-    definitions = {e.lean: e.definition for e in accepted.entries}
-    other = sorted({n for n, text in report["read"] if definitions.get(n) != text})
-    if other:
-        return {k: f"not the accepted definitions: {ascii(other)}" for k in props}
-    out = {}
-    for k, p in props.items():
-        wrong = {n: r for n, q in needs[k].items() if (r := one(obligation_key(n), q)) != "ok"}
-        own = one(k, p)
-        out[k] = own if own != "ok" else f"obligations fail: {wrong}" if wrong else "ok"
-    return out
-
-
-def obligation_key(name: str) -> str:
-    """The certificate's name of an obligation; never that of a statement."""
-    return "obligation." + name
-
-
-# Writing the Lean file (not trusted) ----------------------------------------------------
-
-_TYPES = {"bool": "Prop", "nat": "ℕ", "real": "ℝ"}
-
-
-def vocabulary() -> set[str]:
-    text = (LEAN_DIR / "HolPy" / "Vocabulary.lean").read_text(encoding="utf-8")
-    return {m.replace("«", "").replace("»", "") for m in re.findall(r"^def (\S+)", text, re.M)}
-
-
-def lean_name(c: Term, vocab: set[str]) -> str:
-    head = c.T.args[0] if c.T.is_fun() else c.T
-    options = [c.name]
-    if head.is_tconst():
-        options += [f"{c.name}.{head.name}"]
-        if c.T.is_fun():  # told apart by the result type too: of_nat, power
-            tail = c.T.strip_type()
-            options += [f"{c.name}.{tail[1].name}" if len(tail[0]) == 1 else
-                        f"{c.name}.{'_'.join(T.name for T in tail[0])}"]
-    found = [n for n in options if n in vocab]
-    if not found:
-        raise LeanError(f"constant {c.name} :: {c.T} is not in the Lean vocabulary")
-    return "HolPy." + ".".join(f"«{p}»" for p in found[-1].split("."))
-
-
-def lean_type(T: Type) -> str:
-    if not T.is_tconst():
-        return T.name.lstrip("'")
-    args = [lean_type(a) for a in T.args]
-    if T.name == "fun":
-        return f"({args[0]} → {args[1]})"
-    if T.name == "set":
-        return f"(Set {args[0]})"
-    if T.name in _TYPES:
-        return _TYPES[T.name]
-    raise LeanError(f"type {T.name} is not in the Lean vocabulary")
-
-
-def type_variables(prop: Term) -> list[str]:
-    return sorted(set(re.findall(r"\(V (\w+)\)", expected_text(prop))))
-
-
-def lean_statement(prop: Term) -> str:
-    """The Lean text of the closed statement."""
-    vocab = vocabulary()
-    taken = type_variables(prop)
-
-    def go(t: Term, names: list[str]) -> str:
-        if t.is_const():
-            return f"({lean_name(t, vocab)} : {lean_type(t.T)})"
-        if t.is_comb():
-            return f"({go(t.fun, names)} {go(t.arg, names)})"
-        if t.is_abs():
-            name = re.sub(r"\W", "", t.var_name).lstrip("_") or "v"
-            while name in names or name in taken:
-                name += "'"
-            return f"(fun («{name}» : {lean_type(t.var_T)}) => {go(t.body, [name] + names)})"
-        if t.is_bound():
-            return f"«{names[t.n]}»"
-        raise LeanError(f"free variable {t}")
-    return go(closed(prop), [])
-
-
-_NAME = re.compile(r"[\w.'₀-₉]+")
-
-
-def script(entries: dict[str, tuple[Term, str]]) -> str:
-    """The Lean file that proves ``{key: (statement, name of the theorem it is)}``."""
-    out = ["import HolPy.Bridge\n-- Generated by holpy.certificates.lean. Do not edit.\n"
-           "set_option linter.all false\n"]
-    for key, (prop, name) in entries.items():
-        if not _NAME.fullmatch(name) or not re.fullmatch(r"[\w.]+", key):
-            raise ValueError(f"not a theorem name: {key!r}, {name!r}")
-        binders = "".join(f" {{{a} : Type}} [Nonempty {a}]" for a in type_variables(prop))
-        out.append(f"theorem Cert.«{key}»{binders} :\n    {lean_statement(prop)} :=\n"
-                   f"  by holpy_exact {name}\n")
-    return "\n".join(out)
-
-
-def shown(t: Term | Type) -> str:
-    """How ``accepted.json`` writes a statement or type, whatever the printer is set to."""
-    from holpy.syntax.settings import global_setting
-    with global_setting(unicode=False, highlight=False, line_length=None):
-        return str(t)
-
-
-def propose() -> int:
-    """Write ``accepted.json`` for the prototype as it is compiled now. It counts as accepted
-    only once a person has read it: compare the changes with the version before."""
-    from holpy.kernel import theory
-    items, props = load_prototype()
-    vocab = vocabulary()
-    definitions = dict(audit()["read"])
-    logic = logic_axioms(items)
-    statements, entries = dict(logic), {}
-    todo = [c for p in [*props.values(), *logic.values()] for c in p.get_consts()]
-    while todo:
-        c = todo.pop()
-        lean = lean_name(c, vocab).replace("«", "").replace("»", "")
-        if lean in entries:
-            continue
-        if lean == f"HolPy.{c.name}":  # one constant for all types
-            c = Const(c.name, theory.thy.get_term_sig(c.name))
-        found = meaning(c, items)
-        entries[lean] = {"constant": c.name, "type": shown(c.T), "lean": lean,
-                         "definition": definitions[lean], "obligations": sorted(found)}
-        statements.update(found)
-        todo.extend(d for p in found.values() for d in p.get_consts())
-    data = {
-        "constants": [entries[k] for k in sorted(entries)],
-        "logic": sorted(logic),
-        "statements": {n: {"says": shown(closed(p)), "sha256": canon.statement_hash(closed(p))}
-                       for n, p in sorted(statements.items())}}
-    (LEAN_DIR / "accepted.json").write_text(
-        json.dumps(data, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
-    return 0
-
-
-# The prototype --------------------------------------------------------------------------
-
-def load_prototype() -> tuple[list[Any], dict[str, Term]]:
-    """The library's items with the prototype's on top, and the prototype's statements."""
-    from holpy.kernel import theory
-    from holpy.server import items as server_items
-    data = json.loads((LEAN_DIR / "prototype.json").read_text(encoding="utf-8"))
-    base, *more = data["imports"]
-    if more:
-        raise LeanError(f"only one import is loaded, so nothing would see {more}")
-    items = library_items(base)
-    props = {}
-    for d in data["content"]:
-        item = server_items.parse_item(d)
-        if item.error:
-            raise item.error
-        theory.thy.unchecked_extend(item.get_extension())
-        items.append(item)
-        if item.ty == "thm":
-            props[item.name] = item.prop
-    return items, props
-
-
-def prototype_entries() -> tuple[
-        dict[str, Term], dict[str, dict[str, Term]], dict[str, dict], Accepted]:
-    """The statements, the obligations of each, the proof named for each of them all, and the
-    accepted constants."""
-    items, props = load_prototype()
-    accepted = load_accepted()
-    table = json.loads((LEAN_DIR / "proofs.json").read_text(encoding="utf-8"))
-    proofs = {k: v if isinstance(v, dict) else {"by": v} for k, v in table.items()}
-    needs = {k: obligations(p, items, accepted) for k, p in props.items()}
-    missing = sorted({o for n in needs.values() for o in n if o not in proofs})
-    if missing:
-        raise LeanError(f"obligations without a proof: {', '.join(missing)}")
-    return props, needs, proofs, accepted
-
-
-def main() -> int:
-    """Check the prototype's statements and all their obligations in Lean. First, in
-    ``certificates/lean``: ``lake exe cache get`` (Mathlib, 7.7 GB). ``build`` and ``audit``
-    do one half each, so that the audit can run where our Lean files were never compiled.
-    ``propose`` writes ``accepted.json`` after a build, for a person to read."""
-    steps = sys.argv[1:] or ["build", "audit"]
-    if steps == ["propose"]:
-        return propose()
-    props, needs, proofs, accepted = prototype_entries()
-    if "build" in steps:
-        entries = {obligation_key(o): (p, proofs[o]["by"])
-                   for n in needs.values() for o, p in n.items()}
-        entries.update({k: (p, proofs[k]["by"]) for k, p in props.items()})
-        (LEAN_DIR / "HolPy" / "Statements.lean").write_text(script(entries), encoding="utf-8")
-        build = subprocess.run(["lake", "build", "HolPy.Statements"], cwd=LEAN_DIR,
-                               capture_output=True, text=True)
-        if build.returncode:
-            print(build.stdout[-3000:])
-            return 1
-    if "audit" not in steps:
-        return 0
-    report = audit()
-    state = judge(report, props, needs, accepted)
-    for k, s in state.items():
-        if s != "ok":
-            print(f"{k}: {s}")
-            continue
-        cert, src = report["proved"][k], proofs[k].get("from", "")
-        kind = "uses no lemma of ours" if not cert["ours"] else "uses our Lean lemmas" + (
-            f", which mention {src}" if src in cert["cites"] and _NAME.fullmatch(src) else "")
-        print(f"{k}: ok, {len(needs[k])} obligations, {kind}")
-    if "build" in steps:
-        print("Our Lean files were compiled on this machine, which can run any code in them: "
-              "this result counts only if they were read first.")
-    return int(any(s != "ok" for s in state.values()))
-
-
-if __name__ == "__main__":
-    raise SystemExit(main())
+__all__ = ["Accepted", "Entry", "LeanError", "SOURCES", "certificate_hash", "closed",
+           "expected_text", "load_accepted", "meaning", "obligations", "parse_accepted",
+           "recheck", "statement"]

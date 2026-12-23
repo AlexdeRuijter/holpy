@@ -3434,6 +3434,8 @@ limits	has_limit_D1	ok		has_limit f x ⟶ 0 < e ⟶ (∃N. ∀n. N ≤ n ⟶ abs
 limits	has_limit_D2	ok		has_limit f x ⟶ 0 < e ⟶ (∃n. abs (f n - x) < e)	50		0.02	
 limits	has_limit_unique	ok		has_limit f x ⟶ has_limit f y ⟶ x = y	5887		2.80	
 limits	has_limit_add	ok		has_limit f x ⟶ has_limit g y ⟶ has_limit (λn. f n + g n) (x + y)	7575		2.69	
+probability	fekete	noproof		subadditive u ⟶ (∃b. ∀n. b ≤ u n / of_nat n) ⟶ (∃l. seq_lim (λn. u n / of_nat n) l)	0		0.00	
+probability	borel_cantelli	noproof		prob_space M P ⟶ (∀n. A n ∈ M) ⟶ (∀n. psum (λi. P (A i)) n ≤ b) ⟶ P ({x. ∀N. ∃n. N ≤ n ∧ x ∈ A n}) = 0	0		0.00	
 sat	encode_conj	noproof		(l ⟷ r1 ∧ r2) ⟷ (¬l ∨ r1) ∧ (¬l ∨ r2) ∧ (¬r1 ∨ ¬r2 ∨ l)	0		0.00	
 sat	encode_disj	noproof		(l ⟷ r1 ∨ r2) ⟷ (¬l ∨ r1 ∨ r2) ∧ (¬r1 ∨ l) ∧ (¬r2 ∨ l)	0		0.00	
 sat	encode_imp	noproof		(l ⟷ (r1 ⟶ r2)) ⟷ (¬l ∨ ¬r1 ∨ r2) ∧ (r1 ∨ l) ∧ (¬r2 ∨ l)	0		0.00	

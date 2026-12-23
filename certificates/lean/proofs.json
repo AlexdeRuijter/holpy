@@ -1,14 +1,6 @@
 {
- "pow_eventually_lt": "exists_pow_lt_of_lt_one",
- "bernoulli": "one_add_mul_le_pow",
- "fekete": {
-  "by": "HolPyBridge.fekete",
-  "from": "Subadditive.tendsto_lim"
- },
- "borel_cantelli": {
-  "by": "HolPyBridge.borel_cantelli",
-  "from": "MeasureTheory.measure_setOfPred_frequently_eq_zero"
- },
+ "probability.fekete": "HolPyBridge.fekete",
+ "probability.borel_cantelli": "HolPyBridge.borel_cantelli",
  "classical": "Classical.em",
  "extension": "funext",
  "eta_conversion": "rfl",

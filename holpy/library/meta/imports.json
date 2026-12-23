@@ -564,5 +564,15 @@
   "real.real_lt_01": {
     "source": "hol_light",
     "name": "REAL_LT_01"
+  },
+  "probability.fekete": {
+    "source": "lean",
+    "name": "Subadditive.tendsto_lim",
+    "file": "certificates/lean/HolPy/Bridge.lean"
+  },
+  "probability.borel_cantelli": {
+    "source": "lean",
+    "name": "MeasureTheory.measure_setOfPred_frequently_eq_zero",
+    "file": "certificates/lean/HolPy/Bridge.lean"
   }
 }

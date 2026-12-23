@@ -68,7 +68,7 @@ def univ {a : Type} : Set a := Set.univ
 def diff {a : Type} (s t : Set a) : Set a := s \ t
 def inter {a : Type} (s t : Set a) : Set a := s ∩ t
 
--- sequences and probability: concepts HolPy does not have yet (`prototype.json` defines them)
+-- sequences and probability: defined in the theory `probability`
 def seq_lim (u : ℕ → ℝ) (l : ℝ) : Prop := Filter.Tendsto u Filter.atTop (nhds l)
 def psum (u : ℕ → ℝ) (n : ℕ) : ℝ := ∑ i ∈ Finset.range n, u i
 def subadditive (u : ℕ → ℝ) : Prop := Subadditive u

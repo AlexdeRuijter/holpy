@@ -2,7 +2,7 @@ import Lean
 /-!
 Checks compiled certificates and prints, as one line of JSON, each statement in HolPy's
 canonical text (`holpy/certificates/canon.py`), and the exact definition of every constant they
-use. Which definitions are accepted is for HolPy to say (`accepted.json`). Run as a program of its own:
+use. Which definitions are accepted is for HolPy to say (`holpy/library/meta/lean_constants.json`). Run as a program of its own:
 
     lake env lean --run Audit.lean [module]
 
@@ -205,7 +205,8 @@ def main (args : List String) : IO UInt32 := do
       -- anything of ours in the proof that is not in the statement makes the proof ours
       let used := (c.value? (allowOpaque := true)).elim [] (·.getUsedConstants.toList)
       let bridge := used.filter fun d => ours.contains d && !c.type.getUsedConstants.contains d
-      let cited := bridge.flatMap fun b => (ours.get! b).getUsedConstantsAsSet.toList
+      let cited := if bridge.isEmpty then used else
+        bridge.flatMap fun b => (ours.get! b).getUsedConstantsAsSet.toList
       certs' := (key, .mkObj [("text", .str text), ("ours", .bool !bridge.isEmpty),
         ("cites", .arr (cited.toArray.map fun n => .str n.toString))]) :: certs'
   -- the result is the last line, and JSON, so that no name or message can pass for another

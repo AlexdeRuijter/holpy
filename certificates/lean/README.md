@@ -1,22 +1,26 @@
-# Lean route (prototype)
+# Statements imported from Lean
 
-Tries out statements proved by Lean/Mathlib as certified imports. Not connected to the
-library, to the trust report or to CI.
+Library statements that `holpy/library/meta/imports.json` records as imported from `mathlib`
+(a theorem Mathlib has) or `lean` (a Lean proof of ours that uses the named Mathlib theorem).
+Using HolPy does not need Lean: an install compares hashes. To run the proofs again:
 
-    cd certificates/lean && lake exe cache get && cd ../..
-    python -m holpy.certificates.lean          # or `build`, then `audit` elsewhere
+    cd certificates/lean && lake exe cache get && cd ../..    # Mathlib, 7.7 GB
+    python -m holpy.certificates.lean_build                    # or `build`, then `audit` elsewhere
 
 Compiling a Lean file can run any code in it. Read our Lean files before compiling them on the
-machine that audits, or compile and audit on different machines. The audit uses only the files
-`.lake/build/lib/lean/HolPy/*.olean` from the compiling machine, so copy nothing else.
+machine that audits, or compile and audit on different machines, as the release does. The audit
+uses only `.lake/build/lib/lean/HolPy/*.olean` from the compiling machine, so copy nothing else.
 
-- `accepted.json`: the only constants that are accepted, each with its exact Lean definition and
-  its obligations. Read every change to it. `python -m holpy.certificates.lean propose` writes a
-  draft from the compiled files.
-- `HolPy/Vocabulary.lean`: one Lean definition per HolPy constant.
+- `holpy/library/meta/lean_constants.json` (in the package): the only constants that are accepted,
+  each with its exact Lean definition and its obligations. Read every change to it.
 - `Audit.lean`: re-checks the compiled proofs and prints the statements in HolPy's text.
-- `HolPy/Attack*.lean`: false certificates the audit must refuse (tests, `HOLPY_LEAN=1`).
+- `HolPy/Vocabulary.lean`: one Lean definition per HolPy constant.
 - `HolPy/Bridge.lean`: our own Lean proofs, where Mathlib has no word-for-word theorem.
-- `prototype.json`: HolPy definitions and four unproved statements, outside the library.
+- `HolPy/Attack*.lean`: false certificates the audit must refuse (tests, `HOLPY_LEAN=1`).
 - `proofs.json`: for each statement and obligation, the Lean theorem that is its proof.
 - `HolPy/Statements.lean`: generated.
+
+To add an import: put the statement in the library without a proof, add its line to
+`imports.json` and its proof to `proofs.json`, extend `Vocabulary.lean` if it uses a new constant,
+and run `build`. For a new constant, `propose` then drafts its entry in `lean_constants.json`, to be
+read before `audit` writes the certificates.

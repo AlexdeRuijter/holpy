@@ -8,6 +8,13 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- **Imports from Lean's Mathlib** (library). A library statement can be proved in Lean, checked by a
+  separate audit, and used in HolPy without Lean. Reports list it under `import:mathlib` (a theorem
+  Mathlib has) or `import:lean` (a Lean proof of ours that uses one), never as proved. Only the
+  constants in `library/meta/lean_constants.json` can be used; each entry has the constant's exact
+  Lean definition and the HolPy definitions and axioms that were proved for it.
+- **Theory `probability`** (library): `prob_space`, limits of real sequences (`seq_lim`), partial
+  sums, and two imports from Lean: Fekete's lemma and the first Borel–Cantelli lemma.
 - **`compute`: checked computation on concrete values** (macro and pyproof). `by(compute)`
   proves a closed claim by evaluating it: exact rational arithmetic, `if`, bounded
   quantifiers (`all(... for i in range(5))`), sums over a range, datatypes and any function

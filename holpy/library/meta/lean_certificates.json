@@ -1,0 +1,7 @@
+{
+ "mathlib": "adb3e4e397d5a792c064853eeac13f4df035a2bd",
+ "certified": {
+  "probability.borel_cantelli": "475f3fd84d64ef23879af106b0ddfa783744441f3393bf8b0706c96fbb3cfd62",
+  "probability.fekete": "8585640c3898202008f9551dbff2464af0b3de463dfa64862136124ac140c9cb"
+ }
+}

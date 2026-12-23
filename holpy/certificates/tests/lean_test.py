@@ -6,12 +6,17 @@ import os
 import tempfile
 import unittest
 from pathlib import Path
+from dataclasses import replace
 from types import SimpleNamespace
 
 from holpy.certificates import lean
+from holpy.certificates import lean_build as build
+from holpy.kernel import theory
 from holpy.kernel.term import And, Const, Eq, Var
 from holpy.kernel.type import BoolType, RealType, TConst, TFun, TVar
 from holpy.logic import basic
+from holpy.pyproof import trust
+from holpy.pyproof.inherited import inherited_of
 from holpy.server import items as server_items
 from holpy.syntax.settings import global_setting
 
@@ -19,9 +24,10 @@ from holpy.syntax.settings import global_setting
 class LeanTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.items, cls.props = lean.load_prototype()
+        cls.items = lean.library_items("probability")
+        cls.props = {i.name: i.prop for i in cls.items if i.name in ("fekete", "borel_cantelli")}
         cls.accepted = lean.load_accepted()
-        cls.data = json.loads((lean.LEAN_DIR / "accepted.json").read_text("utf-8"))
+        cls.data = json.loads(lean.CONSTANTS_PATH.read_text("utf-8"))
 
     @classmethod
     def tearDownClass(cls):
@@ -31,7 +37,50 @@ class LeanTest(unittest.TestCase):
         return lean.obligations(prop, items or self.items, accepted or self.accepted)
 
     def test_every_obligation_has_a_named_proof(self):
-        lean.prototype_entries()  # raises otherwise
+        proofs = json.loads((build.LEAN_DIR / "proofs.json").read_text("utf-8"))
+        for key in build.imported():
+            self.assertIn(key, proofs)
+            self.assertLessEqual(set(lean.statement(key)[1]), set(proofs))
+
+    def test_library_certificates_are_current(self):
+        certified = json.loads(lean.CERTIFIED_PATH.read_text("utf-8"))
+        self.assertEqual(build.mathlib_commit(), certified["mathlib"])
+        self.assertEqual(set(build.imported()), set(certified["certified"]))
+        for key, record in build.imported().items():
+            before = theory.thy
+            self.assertEqual(("verified", ""), lean.recheck(key, record["source"]))
+            self.assertIs(before, theory.thy)
+            other = "mathlib" if record["source"] == "lean" else "lean"
+            self.assertEqual("stale", lean.recheck(key, other)[0])
+        self.assertEqual("unverified", lean.recheck("real.real_add_comm", "lean")[0])
+
+    def test_a_certificate_goes_stale(self):
+        prop, needs, accepted = lean.statement("probability.fekete")
+        now = lean.certificate_hash(prop, needs, accepted, "lean", "commit")
+        fewer = dict(list(needs.items())[1:])
+        entry = accepted.entry(next(c for c in prop.get_consts() if c.name == "seq_lim"))
+        entries = tuple(replace(e, definition="other") if e == entry else e
+                        for e in accepted.entries)
+        for changed in ((Eq(prop, prop), needs, accepted, "lean", "commit"),
+                        (prop, fewer, accepted, "lean", "commit"),
+                        (prop, needs, replace(accepted, entries=entries), "lean", "commit"),
+                        (prop, needs, accepted, "mathlib", "commit"),
+                        (prop, needs, accepted, "lean", "another")):
+            self.assertNotEqual(now, lean.certificate_hash(*changed))
+
+    def test_the_label_says_whose_proof_it_is(self):
+        for source, ours, cites, good in (
+                ("mathlib", False, ["T"], True), ("mathlib", True, ["T"], False),
+                ("mathlib", False, [], False), ("lean", True, ["T"], True),
+                ("lean", False, ["T"], False), ("lean", True, ["U"], False)):
+            self.assertEqual(good, build.from_source(
+                {"source": source, "name": "T"}, {"ours": ours, "cites": cites}))
+
+    def test_reports_name_the_source(self):
+        basic.load_theory("probability")
+        groups = trust.groups_of([], inherited_of(["fekete"]))
+        self.assertEqual(["import:lean"], list(groups))
+        self.assertTrue(groups["import:lean"][0]["verified"])
 
     def test_obligations_follow_definitions(self):
         found = self.obligations(self.props["fekete"])
@@ -62,8 +111,8 @@ class LeanTest(unittest.TestCase):
                  for n, p in lean.meaning(e.const, self.items).items()}
         items.update(lean.logic_axioms(self.items))
         with global_setting(unicode=True):  # the list must not depend on it
-            shown = {n: lean.shown(lean.closed(p)) for n, p in items.items()}
-            types = [lean.shown(e.const.T) for e in self.accepted.entries]
+            shown = {n: build.shown(lean.closed(p)) for n, p in items.items()}
+            types = [build.shown(e.const.T) for e in self.accepted.entries]
         self.assertEqual(
             shown, {n: s["says"] for n, s in self.data["statements"].items()})
         self.assertEqual(types, [entry["type"] for entry in self.data["constants"]])
@@ -172,59 +221,59 @@ class LeanTest(unittest.TestCase):
     def test_constant_outside_vocabulary_is_refused(self):
         sqrt = Const("sqrt", TFun(RealType, RealType))(Var("x", RealType))
         with self.assertRaises(lean.LeanError):
-            lean.lean_statement(Eq(sqrt, sqrt))
+            build.lean_statement(Eq(sqrt, sqrt))
 
     def test_only_names_reach_the_script(self):
         with self.assertRaises(ValueError):
-            lean.script({"fekete": (self.props["fekete"], "by simp")})
+            build.script({"fekete": (self.props["fekete"], "by simp")})
 
-    def report(self, name="pow_eventually_lt"):
+    def report(self, name="fekete"):
         """An honest report about one statement, with what it needs."""
         props = {name: self.props[name]}
         needs = {name: self.obligations(props[name])}
-        proved = {name: props[name], **{lean.obligation_key(o): p for o, p in needs[name].items()}}
+        proved = {name: props[name], **{build.obligation_key(o): p for o, p in needs[name].items()}}
         return ({"proved": {k: {"text": lean.expected_text(p)} for k, p in proved.items()},
                  "failed": {}, "read": [[e.lean, e.definition] for e in self.accepted.entries]},
                 props, needs, self.accepted)
 
     def test_judge(self):
-        name = "pow_eventually_lt"
+        name = "fekete"
         report, *rest = self.report()
-        self.assertEqual({name: "ok"}, lean.judge(report, *rest))
+        self.assertEqual({name: "ok"}, build.judge(report, *rest))
         for key in (name, "obligation.real_inv_0"):
             report, *rest = self.report()
             report["proved"][key]["text"] += " "
-            self.assertNotEqual("ok", lean.judge(report, *rest)[name])
+            self.assertNotEqual("ok", build.judge(report, *rest)[name])
             del report["proved"][key]
-            self.assertNotEqual("ok", lean.judge(report, *rest)[name])
+            self.assertNotEqual("ok", build.judge(report, *rest)[name])
         report, *rest = self.report()
         report["failed"]["other"] = "rests on sorryAx"
-        self.assertNotEqual("ok", lean.judge(report, *rest)[name])
+        self.assertNotEqual("ok", build.judge(report, *rest)[name])
         for reading in (["HolPy.plus.real", "another"], ["HolPy.extra", "Nat := 0"]):
             report, *rest = self.report()
             report["read"].append(reading)
-            self.assertIn("not the accepted definitions", lean.judge(report, *rest)[name])
+            self.assertIn("not the accepted definitions", build.judge(report, *rest)[name])
 
     def test_only_compiled_proofs_reach_the_audit(self):
         with tempfile.TemporaryDirectory() as d:
-            build = Path(d, "HolPy")
-            build.mkdir()
+            made = Path(d, "HolPy")
+            made.mkdir()
             for name in ("Bridge.olean", "librt.so.1", "lean"):
-                (build / name).touch()
-            lean.copy_proofs(build, Path(d, "copy"))
+                (made / name).touch()
+            build.copy_proofs(made, Path(d, "copy"))
             self.assertEqual(["Bridge.olean"], [f.name for f in Path(d, "copy").iterdir()])
-            (build / "Link.olean").symlink_to(build / "lean")
+            (made / "Link.olean").symlink_to(made / "lean")
             with self.assertRaises(lean.LeanError):
-                lean.copy_proofs(build, Path(d, "again"))
+                build.copy_proofs(made, Path(d, "again"))
 
     def test_only_a_finished_audit_counts(self):
         good = 'noise\n{"proved":{},"failed":{},"read":[]}\n'
-        lean.read_audit(good, 0)
+        build.read_audit(good, 0)
         for out, code in ((good, 1), (good, 2), (good + "crash\n", 0), ("", 0), ("{}", 0),
                           ('{"proved":{},"failed":{"a":"b"},"read":[]}', 0),
                           ('{"proved":{},"failed":{}}', 0)):
             with self.assertRaises(lean.LeanError):
-                lean.read_audit(out, code)
+                build.read_audit(out, code)
 
 
 @unittest.skipUnless(os.environ.get("HOLPY_LEAN"), "set HOLPY_LEAN=1 after `lake build`")
@@ -232,10 +281,10 @@ class AttackTest(unittest.TestCase):
     """False certificates written in Lean. One audit at a time: each needs 12 GB."""
 
     def refused(self, module):
-        run = lean.run_audit(module)
-        report = lean.read_audit(run.stdout, run.returncode)
+        run = build.run_audit(module)
+        report = build.read_audit(run.stdout, run.returncode)
         self.assertEqual({}, report["proved"])
-        source = (lean.LEAN_DIR / (module.replace(".", "/") + ".lean")).read_text("utf-8")
+        source = (build.LEAN_DIR / (module.replace(".", "/") + ".lean")).read_text("utf-8")
         self.assertEqual(source.count("theorem Cert.") + source.count("axiom Cert."),
                          len(report["failed"]))
         return report["failed"]
@@ -251,18 +300,18 @@ class AttackTest(unittest.TestCase):
             self.assertIn(reason, failed[key])
 
     def test_programs_left_by_the_build_are_not_run(self):
-        build = lean.LEAN_DIR / ".lake" / "build"
-        planted = [build / "bin" / "lean", build / "lib" / "librt.so.1",
-                   build / "lib" / "lean" / "Lean.olean"]
+        out = build.LEAN_DIR / ".lake" / "build"
+        planted = [out / "bin" / "lean", out / "lib" / "librt.so.1",
+                   out / "lib" / "lean" / "Lean.olean"]
         made = [f.parent for f in planted if not f.parent.exists()]
         for d in made:
             d.mkdir()
         try:
             for f in planted:
-                with f.open("x") as out:  # never over a file that is there
-                    out.write("#!/bin/sh\necho planted\n")
+                with f.open("x") as file:  # never over a file that is there
+                    file.write("#!/bin/sh\necho planted\n")
                 f.chmod(0o755)
-            run = lean.run_audit("HolPy.AttackKernel")
+            run = build.run_audit("HolPy.AttackKernel")
         finally:
             for f in planted:
                 f.unlink(missing_ok=True)
@@ -276,10 +325,10 @@ class AttackTest(unittest.TestCase):
             self.assertIn("not Lean's own", reason)
 
     def test_proofs_the_kernel_did_not_check_are_refused(self):
-        run = lean.run_audit("HolPy.AttackKernel")
+        run = build.run_audit("HolPy.AttackKernel")
         self.assertIn("declaration type mismatch", run.stderr + run.stdout)
         with self.assertRaises(lean.LeanError):
-            lean.read_audit(run.stdout, run.returncode)
+            build.read_audit(run.stdout, run.returncode)
 
 
 if __name__ == "__main__":
