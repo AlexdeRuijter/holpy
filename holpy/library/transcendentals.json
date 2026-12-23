@@ -413,7 +413,372 @@
                 "hint_backward"
             ],
             "name": "real_exp_nz",
+            "num_gaps": 0,
+            "proof": [
+                {
+                    "args": "real_lt_01",
+                    "id": "0",
+                    "prevs": [],
+                    "rule": "theorem",
+                    "th": ""
+                },
+                {
+                    "args": "real_lt_neq, {x: (0::real), y: (1::real)}",
+                    "id": "1",
+                    "prevs": [
+                        "0"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ ¬((0::real) = 1)"
+                },
+                {
+                    "args": "real_exp_add, {x: x, y: -x}",
+                    "id": "2",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ exp (x + -x) = exp x * exp (-x)"
+                },
+                {
+                    "args": "exp",
+                    "id": "3",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ exp = exp"
+                },
+                {
+                    "args": "real_add_rinv, {x: x}",
+                    "id": "4",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ x + -x = 0"
+                },
+                {
+                    "args": "",
+                    "id": "5",
+                    "prevs": [
+                        "3",
+                        "4"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ exp (x + -x) = exp 0"
+                },
+                {
+                    "args": "real_exp_0",
+                    "id": "6",
+                    "prevs": [],
+                    "rule": "theorem",
+                    "th": ""
+                },
+                {
+                    "args": "exp x * exp (-x) = 1",
+                    "id": "7",
+                    "prevs": [
+                        "2",
+                        "5",
+                        "6"
+                    ],
+                    "rule": "real_linarith",
+                    "th": "⊢ exp x * exp (-x) = 1"
+                },
+                {
+                    "args": "exp x = 0",
+                    "id": "8",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "exp x = 0 ⊢ exp x = 0"
+                },
+                {
+                    "args": "classical, {A: 0 * exp (-x) = 1}",
+                    "id": "9",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ 0 * exp (-x) = 1 ∨ ¬(0 * exp (-x) = 1)"
+                },
+                {
+                    "args": "0 * exp (-x) = 1",
+                    "id": "10",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "0 * exp (-x) = 1 ⊢ 0 * exp (-x) = 1"
+                },
+                {
+                    "args": "0 * exp (-x) = 1",
+                    "id": "11",
+                    "prevs": [
+                        "10"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ 0 * exp (-x) = 1 ⟶ 0 * exp (-x) = 1"
+                },
+                {
+                    "args": "(equals::bool ⇒ bool ⇒ bool)",
+                    "id": "12",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ (equals::bool ⇒ bool ⇒ bool) = equals"
+                },
+                {
+                    "args": "(λ_taut_z. ¬(0 * exp (-x) = _taut_z * exp (-x))) (exp x)",
+                    "id": "13",
+                    "prevs": [],
+                    "rule": "beta_conv",
+                    "th": "⊢ (λ_taut_z. ¬(0 * exp (-x) = _taut_z * exp (-x))) (exp x) ⟷ ¬(0 * exp (-x) = exp x * exp (-x))"
+                },
+                {
+                    "args": "",
+                    "id": "14",
+                    "prevs": [
+                        "12",
+                        "13"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ (equals ((λ_taut_z. ¬(0 * exp (-x) = _taut_z * exp (-x))) (exp x))) = (equals (¬(0 * exp (-x) = exp x * exp (-x))))"
+                },
+                {
+                    "args": "(λ_taut_z. ¬(0 * exp (-x) = _taut_z * exp (-x))) 0",
+                    "id": "15",
+                    "prevs": [],
+                    "rule": "beta_conv",
+                    "th": "⊢ (λ_taut_z. ¬(0 * exp (-x) = _taut_z * exp (-x))) 0 ⟷ ¬(0 * exp (-x) = 0 * exp (-x))"
+                },
+                {
+                    "args": "",
+                    "id": "16",
+                    "prevs": [
+                        "14",
+                        "15"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ ((λ_taut_z. ¬(0 * exp (-x) = _taut_z * exp (-x))) (exp x) ⟷ (λ_taut_z. ¬(0 * exp (-x) = _taut_z * exp (-x))) 0) ⟷ ¬(0 * exp (-x) = exp x * exp (-x)) ⟷ ¬(0 * exp (-x) = 0 * exp (-x))"
+                },
+                {
+                    "args": "λ_taut_z. ¬(0 * exp (-x) = _taut_z * exp (-x))",
+                    "id": "17",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ (λ_taut_z. ¬(0 * exp (-x) = _taut_z * exp (-x))) = (λ_taut_z. ¬(0 * exp (-x) = _taut_z * exp (-x)))"
+                },
+                {
+                    "args": "",
+                    "id": "18",
+                    "prevs": [
+                        "17",
+                        "8"
+                    ],
+                    "rule": "combination",
+                    "th": "exp x = 0 ⊢ (λ_taut_z. ¬(0 * exp (-x) = _taut_z * exp (-x))) (exp x) ⟷ (λ_taut_z. ¬(0 * exp (-x) = _taut_z * exp (-x))) 0"
+                },
+                {
+                    "args": "",
+                    "id": "19",
+                    "prevs": [
+                        "16",
+                        "18"
+                    ],
+                    "rule": "equal_elim",
+                    "th": "exp x = 0 ⊢ ¬(0 * exp (-x) = exp x * exp (-x)) ⟷ ¬(0 * exp (-x) = 0 * exp (-x))"
+                },
+                {
+                    "args": "(λ_taut_z. ¬(0 * exp (-x) = _taut_z)) 1",
+                    "id": "20",
+                    "prevs": [],
+                    "rule": "beta_conv",
+                    "th": "⊢ (λ_taut_z. ¬(0 * exp (-x) = _taut_z)) 1 ⟷ ¬(0 * exp (-x) = 1)"
+                },
+                {
+                    "args": "",
+                    "id": "21",
+                    "prevs": [
+                        "12",
+                        "20"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ (equals ((λ_taut_z. ¬(0 * exp (-x) = _taut_z)) 1)) = (equals (¬(0 * exp (-x) = 1)))"
+                },
+                {
+                    "args": "(λ_taut_z. ¬(0 * exp (-x) = _taut_z)) (exp x * exp (-x))",
+                    "id": "22",
+                    "prevs": [],
+                    "rule": "beta_conv",
+                    "th": "⊢ (λ_taut_z. ¬(0 * exp (-x) = _taut_z)) (exp x * exp (-x)) ⟷ ¬(0 * exp (-x) = exp x * exp (-x))"
+                },
+                {
+                    "args": "",
+                    "id": "23",
+                    "prevs": [
+                        "21",
+                        "22"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ ((λ_taut_z. ¬(0 * exp (-x) = _taut_z)) 1 ⟷ (λ_taut_z. ¬(0 * exp (-x) = _taut_z)) (exp x * exp (-x))) ⟷ ¬(0 * exp (-x) = 1) ⟷ ¬(0 * exp (-x) = exp x * exp (-x))"
+                },
+                {
+                    "args": "λ_taut_z. ¬(0 * exp (-x) = _taut_z)",
+                    "id": "24",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ (λ_taut_z. ¬(0 * exp (-x) = _taut_z)) = (λ_taut_z. ¬(0 * exp (-x) = _taut_z))"
+                },
+                {
+                    "args": "",
+                    "id": "25",
+                    "prevs": [
+                        "7"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ 1 = exp x * exp (-x)"
+                },
+                {
+                    "args": "",
+                    "id": "26",
+                    "prevs": [
+                        "24",
+                        "25"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ (λ_taut_z. ¬(0 * exp (-x) = _taut_z)) 1 ⟷ (λ_taut_z. ¬(0 * exp (-x) = _taut_z)) (exp x * exp (-x))"
+                },
+                {
+                    "args": "",
+                    "id": "27",
+                    "prevs": [
+                        "23",
+                        "26"
+                    ],
+                    "rule": "equal_elim",
+                    "th": "⊢ ¬(0 * exp (-x) = 1) ⟷ ¬(0 * exp (-x) = exp x * exp (-x))"
+                },
+                {
+                    "args": "¬(0 * exp (-x) = 1)",
+                    "id": "28",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "¬(0 * exp (-x) = 1) ⊢ ¬(0 * exp (-x) = 1)"
+                },
+                {
+                    "args": "",
+                    "id": "29",
+                    "prevs": [
+                        "27",
+                        "28"
+                    ],
+                    "rule": "equal_elim",
+                    "th": "¬(0 * exp (-x) = 1) ⊢ ¬(0 * exp (-x) = exp x * exp (-x))"
+                },
+                {
+                    "args": "",
+                    "id": "30",
+                    "prevs": [
+                        "19",
+                        "29"
+                    ],
+                    "rule": "equal_elim",
+                    "th": "exp x = 0, ¬(0 * exp (-x) = 1) ⊢ ¬(0 * exp (-x) = 0 * exp (-x))"
+                },
+                {
+                    "args": "0 * exp (-x)",
+                    "id": "31",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ 0 * exp (-x) = 0 * exp (-x)"
+                },
+                {
+                    "args": "negE",
+                    "id": "32",
+                    "prevs": [
+                        "30",
+                        "31"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "exp x = 0, ¬(0 * exp (-x) = 1) ⊢ false"
+                },
+                {
+                    "args": "falseE, {A: 0 * exp (-x) = 1}",
+                    "id": "33",
+                    "prevs": [
+                        "32"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "exp x = 0, ¬(0 * exp (-x) = 1) ⊢ 0 * exp (-x) = 1"
+                },
+                {
+                    "args": "¬(0 * exp (-x) = 1)",
+                    "id": "34",
+                    "prevs": [
+                        "33"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "exp x = 0 ⊢ ¬(0 * exp (-x) = 1) ⟶ 0 * exp (-x) = 1"
+                },
+                {
+                    "args": "disjE, {A: 0 * exp (-x) = 1, B: ¬(0 * exp (-x) = 1), C: 0 * exp (-x) = 1}",
+                    "id": "35",
+                    "prevs": [
+                        "9",
+                        "11",
+                        "34"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "exp x = 0 ⊢ 0 * exp (-x) = 1"
+                },
+                {
+                    "args": "real_mul_lzero, {x: exp (-x)}",
+                    "id": "36",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ 0 * exp (-x) = 0"
+                },
+                {
+                    "args": "(0::real) = 1",
+                    "id": "37",
+                    "prevs": [
+                        "2",
+                        "5",
+                        "6",
+                        "7",
+                        "0",
+                        "8",
+                        "35",
+                        "36"
+                    ],
+                    "rule": "real_linarith",
+                    "th": "exp x = 0 ⊢ (0::real) = 1"
+                },
+                {
+                    "args": "negE, {A: (0::real) = 1}",
+                    "id": "38",
+                    "prevs": [
+                        "1",
+                        "37"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "exp x = 0 ⊢ false"
+                },
+                {
+                    "args": "exp x = 0",
+                    "id": "39",
+                    "prevs": [
+                        "38"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ exp x = 0 ⟶ false"
+                },
+                {
+                    "args": "negI, {A: exp x = 0}",
+                    "id": "40",
+                    "prevs": [
+                        "39"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ ¬(exp x = 0)"
+                }
+            ],
             "prop": "¬(exp x = 0)",
+            "source": {
+                "function": "real_exp_nz",
+                "line": 30,
+                "module": "scripts.library_pyproofs.transcendentals"
+            },
             "ty": "thm",
             "vars": {
                 "x": "real"
