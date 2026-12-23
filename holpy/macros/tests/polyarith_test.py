@@ -42,6 +42,25 @@ class PolyCertTest(unittest.TestCase):
     def test_compound_atoms_and_powers(self) -> None:
         self.cert("1:0*0 1:1", "0 <= (1 / x) ^ (2::nat)", "0 <= 1 / x")
 
+    def test_rational_coefficients(self) -> None:
+        """A division by a positive numeral is a coefficient, also inside a product, and the
+        plan's multipliers are those of the facts as they are written."""
+        self.cert("1:0", "3 / 2 <= (1::real) + 1 / 2")
+        self.cert("2:0 1:2", "x <= y + 2 * z", "(x - y) / 2 = z")
+        self.cert("1:2 2:3", "x / 3 * (7 * y / 2) <= 5 / 2 + x * y",
+                  "0 <= x", "0 <= y", "x * y / 3 <= 5 / 7")
+        self.cert("1:0*1 1:2", "0 <= x / 2 * y / 3", "0 <= x", "0 <= y / 6")
+
+    def test_search_finds_rational_plans(self) -> None:
+        for goal, facts in (("3 / 2 <= (1::real) + 1 / 2", ()),
+                            ("x <= y + 2 * z", ("(x - y) / 2 = z",)),
+                            ("(x - y) / 2 <= z * y", ("x = y + 2 * z * y",)),
+                            ("x / 3 * (7 * y / 2) <= 5 / 2 + x * y", ("x * y / 3 <= 5 / 7",)),
+                            ("x / 2 * (1 / y) / 3 <= z", ("x * (1 / y) <= 6 * z",))):
+            pts = [ProofTerm.assume(parser.parse_term(h)) for h in facts]
+            with self.subTest(goal=goal):
+                PA.prove_by_plan(parser.parse_term(goal), pts).check(rpt=ProofReport())
+
     def test_wrong_plans_fail(self) -> None:
         for plan, goal, facts in (
                 ("1:0 1:1", "0 <= x * y", ("0 <= x", "0 <= y")),  # does not cancel

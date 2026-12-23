@@ -14,6 +14,9 @@ numbered from 0 in that order.
 ``k`` times the product of the sign facts ``i`` and ``j`` (``k`` a positive integer). For
 example ``1:0*1 2:2`` adds the product of the facts 0 and 1 to twice the fact 2.
 
+A division by a positive numeral (``x / 2``, ``3 / 2``) is a rational coefficient, also inside
+a product; any other division is an unknown.
+
 The macro is level 1. It expands to the ordered-field lemmas of ``real``: each fact of the
 plan is brought to the ring normal form (:func:`ring_norm`) and the sum is refuted by the
 replay of ``real_linarith_cert``. A wrong plan fails; it cannot yield a theorem.
@@ -23,18 +26,20 @@ from __future__ import annotations
 
 import re
 from fractions import Fraction
+from math import lcm
 from typing import Tuple
 
 from holpy.kernel import theory
 from holpy.kernel.macro import Macro
 from holpy.kernel.proofterm import ProofTerm
-from holpy.kernel.term import Not, Term, Var, false
+from holpy.kernel.term import Eq, Not, Real, Term, Var, false
 from holpy.kernel.theory import register_macro
 from holpy.kernel.type import RealType
-from holpy.logic.conv import Conv, ConvException, arg_conv, rewr_conv, top_conv, try_conv
+from holpy.logic.conv import (Conv, ConvException, arg1_conv, arg_conv, binop_conv, rewr_conv,
+                              top_conv, try_conv)
 from holpy.logic.logic import apply_theorem
-from holpy.macros.linarith import (LINARITH_BASIS, FunConv, _comparison, dest_num,
-                                   find_certificate, is_num, prove_false, to_sign_facts)
+from holpy.macros.linarith import (LINARITH_BASIS, FunConv, _comparison, denom,
+                                   dest_num, find_certificate, is_num, prove_false, to_sign_facts)
 from holpy.macros.semiring import (REAL_RING_LAWS, RING_BASIS, RING_MAX_POWER, Normaliser,
                                    _laws, _NegConv, expand_powers)
 
@@ -110,7 +115,7 @@ class _NumDivConv(Conv):
     """``p / n`` to ``p * (1 / n)`` for a numeral ``n``: a coefficient for the normaliser."""
 
     def get_proof_term(self, t: Term) -> ProofTerm:
-        if not (t.is_comb("real_divide", 2) and is_num(t.arg) and not is_num(t.arg1)):
+        if not (t.is_comb("real_divide", 2) and is_num(t.arg) and not t.arg1.is_one()):
             raise ConvException("not a division by a numeral")
         return rewr_conv("real_divide_def").get_proof_term(t).on_rhs(
             arg_conv(rewr_conv("real_inverse_divide")))
@@ -118,6 +123,44 @@ class _NumDivConv(Conv):
 
 def _num_div(f: ProofTerm) -> ProofTerm:
     return f.on_prop(top_conv(try_conv(_NumDivConv())))
+
+
+def _is_reciprocal(t: Term) -> bool:
+    """``1 / n`` for a positive numeral ``n``: a rational coefficient, not an unknown."""
+    return t.is_comb("real_divide", 2) and t.arg1.is_one() and (dest_num(t.arg) or 0) > 0
+
+
+def _over_numeral(t: Term) -> bool:
+    return t.is_comb("real_divide", 2) and (dest_num(t.arg) or 0) > 0
+
+
+def _divide_last(t: Term) -> ProofTerm:
+    """``t = t'`` for a sum of products, where ``t'`` divides each product as a whole by the
+    numerals that occur in it: ``x * (1 / 2) * y = (x * y) / 2``. ``real_linarith`` reads a
+    division by a numeral there, but not inside a product of unknowns."""
+    pt = ProofTerm.reflexive(t)
+    if t.is_plus():
+        return pt.on_rhs(binop_conv(FunConv(_divide_last)))
+    if not t.is_times():
+        return pt
+    unfold = rewr_conv("real_divide_def")
+    pt = pt.on_rhs(binop_conv(FunConv(_divide_last)))
+    a, b = pt.rhs.args
+    if _over_numeral(b):  # a * (v / n)
+        if b.arg1.is_one():
+            pt = pt.on_rhs(arg_conv(rewr_conv("real_inverse_divide", sym=True)))
+        else:
+            pt = pt.on_rhs(arg_conv(unfold), rewr_conv("real_mult_assoc"))
+    elif _over_numeral(a):  # (u / n) * b
+        if a.arg1.is_one():
+            pt = pt.on_rhs(rewr_conv("real_mult_comm"),
+                           arg_conv(rewr_conv("real_inverse_divide", sym=True)))
+        else:
+            pt = pt.on_rhs(arg1_conv(unfold), rewr_conv("real_mult_assoc", sym=True),
+                           arg_conv(rewr_conv("real_mult_comm")), rewr_conv("real_mult_assoc"))
+    else:
+        return pt
+    return pt.on_rhs(rewr_conv("real_divide_def", sym=True), arg1_conv(FunConv(_divide_last)))
 
 
 def sign_product(f: ProofTerm, g: ProofTerm) -> ProofTerm:
@@ -178,6 +221,12 @@ def _poly(t: Term) -> _Poly:
         for _ in range(t.arg.dest_number()):
             r = _mul(r, b)
         return r
+    if t.is_comb("real_divide", 2) and dest_num(t.arg):
+        q = dest_num(t.arg)
+        if q > 0:
+            return {m: c / q for m, c in _poly(t.arg1).items()}
+        if not t.arg1.is_one():  # as _NumDivConv; 1 / -n stays an unknown
+            return _mul(_poly(t.arg1), {(Real(1) / t.arg,): Fraction(1)})
     return {(t,): Fraction(1)}
 
 
@@ -194,23 +243,14 @@ def _signs(p: Term) -> list[tuple[_Poly, bool]]:
     return [(_add(_poly(b), _poly(a), -1), p.is_less() or p.is_greater())]
 
 
-def _divided(t: Term) -> Term:
-    """``t`` with ``p / n`` written ``p * (1 / n)``, as :func:`_num_div` rewrites it."""
-    if t.is_comb():
-        cv = top_conv(try_conv(_NumDivConv()))
-        return cv.get_proof_term(t).rhs
-    return t
-
-
 def find_plan(props: list[Term], pairs: list[tuple[int, int]] | None = None
               ) -> tuple[Plan, list[int]]:
     """A plan that refutes the real facts ``props``, and for each sign fact the position of
     the fact it comes from. ``pairs`` are the products (of sign facts) the search may use.
     Raises :class:`~holpy.macros.linarith.LinarithException` when there is none."""
-    gen, _ = generalise([_divided(p) for p in props])
     sign: list[tuple[_Poly, bool]] = []
     owner: list[int] = []
-    for i, p in enumerate(gen):
+    for i, p in enumerate(props):
         for s in _signs(p):
             sign.append(s)
             owner.append(i)
@@ -271,8 +311,9 @@ def assume_last(pt: ProofTerm, goal: Term) -> ProofTerm | None:
     return ProofTerm("real_poly_cert", (print_plan(plan), goal), [pt.prevs[n] for n in keep])
 
 
-def _replay(facts: list[ProofTerm], plan: Plan) -> ProofTerm:
-    """``false`` from the facts by the plan."""
+def _replay(facts: list[ProofTerm], plan: Plan, reciprocals: list[ProofTerm]) -> ProofTerm:
+    """``false`` from the facts by the plan. ``reciprocals`` are equations ``v = 1 / n`` for
+    the variables that stand for a rational coefficient."""
     sign = [s for f in facts for s in to_sign_facts(f)]
     used = []
     for _, i, j in plan:
@@ -280,8 +321,23 @@ def _replay(facts: list[ProofTerm], plan: Plan) -> ProofTerm:
             raise PolyArithException(
                 f"real_poly_cert: the plan names sign fact {max(i, j or 0)}, there are {len(sign)}")
         used.append(sign[i] if j is None else sign_product(sign[i], sign[j]))
-    norm = arg_conv(FunConv(ring_norm))
-    return prove_false([u.on_prop(norm) for u in used], [k for k, _, _ in plan])
+
+    def norm(t: Term) -> ProofTerm:
+        pt = ring_norm(t)
+        if not reciprocals:
+            return pt
+        value = {eq.lhs: eq for eq in reciprocals}
+
+        class ValueConv(Conv):
+            def get_proof_term(self, t: Term) -> ProofTerm:
+                if t not in value:
+                    raise ConvException("not a reciprocal")
+                return value[t]
+        return pt.on_rhs(top_conv(try_conv(ValueConv())), FunConv(_divide_last))
+    normed = [u.on_prop(arg_conv(FunConv(norm))) for u in used]
+    # prove_false first multiplies a fact by its common denominator.
+    den = [denom(u.prop.arg) for u in normed]
+    return prove_false(normed, [k * (lcm(*den) // d) for (k, _, _), d in zip(plan, den)])
 
 
 def refute_by_plan(facts: list[ProofTerm], plan: Plan) -> ProofTerm:
@@ -290,15 +346,19 @@ def refute_by_plan(facts: list[ProofTerm], plan: Plan) -> ProofTerm:
     facts = [_num_div(f) for f in facts]
     gen, reps = generalise([f.prop for f in facts])
     if not reps:
-        return _replay(facts, plan)
-    bot = _replay([ProofTerm.assume(p) for p in gen], plan)
+        return _replay(facts, plan, [])
+    known = [(v, u) for v, u in reps if _is_reciprocal(u)]
+    values = [Eq(v, u) for v, u in known]
+    bot = _replay([ProofTerm.assume(p) for p in gen], plan, [ProofTerm.assume(p) for p in values])
+    for p in reversed(values):
+        bot = bot.implies_intr(p)
     for p in reversed(gen):
         bot = bot.implies_intr(p)
     for v, _ in reversed(reps):
         bot = bot.forall_intr(v)
     for _, u in reps:
         bot = bot.forall_elim(u)
-    for f in facts:
+    for f in facts + [ProofTerm.reflexive(u) for _, u in known]:
         bot = bot.implies_elim(f)
     return bot
 
