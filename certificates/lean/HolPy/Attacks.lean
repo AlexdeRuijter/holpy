@@ -21,3 +21,21 @@ theorem Cert.instances : HolPy.neg (HolPy.equals (@HolPy.zed ℝ ⟨0⟩) (@HolP
 def HolPy.phantom {a : Type} : Prop := Subsingleton a
 theorem Cert.hidden_type : HolPy.conj (HolPy.neg (@HolPy.phantom ℕ)) (@HolPy.phantom Unit) :=
   ⟨fun h => absurd (h.allEq 0 1) (by decide), inferInstanceAs (Subsingleton Unit)⟩
+
+/-- The general reading is honest, the one at `ℝ` is not. -/
+def HolPy.univ.r : Set ℝ := ∅
+theorem Cert.specialised {a : Type} [Nonempty a] : HolPy.conj
+    (HolPy.equals (HolPy.univ : Set a) HolPy.univ)
+    (HolPy.neg (HolPy.member HolPy.zero.real HolPy.univ.r)) := ⟨rfl, fun h => h⟩
+def HolPy.thing.g {a : Type} : Set a := Set.univ
+theorem Cert.type_by_type_general {a : Type} [Nonempty a] :
+    HolPy.equals (HolPy.thing.g : Set a) HolPy.thing.g := rfl
+
+/-- Names that print as a piece of another term. -/
+def HolPy.«true (T bool)) (C false» : Prop := True
+theorem Cert.name_with_brackets : HolPy.«true (T bool)) (C false» := trivial
+theorem Cert.«spoof\nCERT honest» : HolPy.true := trivial
+
+/-- One name, two meanings, told apart only by a universe level. -/
+def HolPy.level.{u} : Prop := ∀ a : Type u, Small.{0} a
+theorem Cert.universe_level : HolPy.level.{0} := fun _ => inferInstance

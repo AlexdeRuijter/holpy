@@ -4,7 +4,10 @@ Tries out statements proved by Lean/Mathlib as certified imports. Not connected 
 library, to the trust report or to CI.
 
     cd certificates/lean && lake exe cache get && cd ../..
-    python -m holpy.certificates.lean
+    python -m holpy.certificates.lean          # or `build`, then `audit` elsewhere
+
+Compiling a Lean file can run any code in it. Read our Lean files before compiling them on the
+machine that audits, or compile and audit on different machines.
 
 - `HolPy/Vocabulary.lean`: one Lean definition per HolPy constant.
 - `Audit.lean`: re-checks the compiled proofs and prints the statements in HolPy's text.

@@ -2,7 +2,7 @@
 
 A HolPy statement is written in Lean with one Lean constant per HolPy constant, all from
 ``certificates/lean/HolPy/Vocabulary.lean``. ``certificates/lean/Audit.lean``, a program of
-its own, re-checks the compiled proofs and prints each statement in HolPy's canonical text
+its own, re-checks the compiled proofs and gives each statement in HolPy's canonical text
 (:mod:`holpy.certificates.canon`), which is compared with the statement itself.
 
 Whether a vocabulary entry means what the HolPy constant means is settled by its
@@ -10,7 +10,7 @@ obligations: the definitions and axioms of the constant, found in the library's 
 be proved in Lean under the same reading. A constant nothing describes is refused.
 
 Trusted here: :func:`expected_text`, :func:`obligations` with what it calls, :data:`UNPROVED`
-and :func:`judge`. The functions that write Lean text are not.
+and :func:`read_audit`, :func:`judge`. The functions that write Lean text are not.
 """
 
 from __future__ import annotations
@@ -18,6 +18,7 @@ from __future__ import annotations
 import json
 import re
 import subprocess
+import sys
 from pathlib import Path
 from typing import Any, Iterable
 
@@ -64,7 +65,11 @@ def library_items(theory_name: str) -> list[Any]:
     from holpy.logic import basic
     basic.load_theory(theory_name)
     names = basic.get_import_order([theory_name])
-    return [i for n in names for i in basic.load_theory_cache(n)["content"] if i.error is None]
+    items = [i for n in names for i in basic.load_theory_cache(n)["content"]]
+    broken = [i.name for i in items if i.error is not None]
+    if broken:
+        raise LeanError(f"items that cannot be read, so axioms may be missing: {broken}")
+    return items
 
 
 def _theorems(item: Any) -> dict[str, Term]:
@@ -120,7 +125,10 @@ def meaning(c: Term, items: Iterable[Any]) -> dict[str, Term]:
     for (type_name, const), names in UNPROVED.items():
         if const == c.name and any(T.name == type_name for T in _parts(c.T)):
             found = {i.name: i.prop for i in items if i.ty == "thm" and i.name in names}
-            out.update({n: found[n] for n in names})
+            if len(found) != len(names):
+                raise LeanError(f"axioms of {type_name} are missing: "
+                                f"{sorted(set(names) - set(found))}; load realset")
+            out.update(found)
     if not out:
         raise LeanError(f"nothing in HolPy says what {c.name} :: {c.T} means")
     return out
@@ -179,30 +187,42 @@ def obligations(prop: Term, items: list[Any]) -> dict[str, Term]:
 
 # Judging a run --------------------------------------------------------------------------
 
-def judge(output: str, returncode: int, props: dict[str, Term]) -> dict[str, str]:
-    """``{key: "ok" or what is wrong}``. The run counts only if it reached its end."""
-    lines = output.splitlines()
-    if not lines or not lines[-1].startswith("END ") or \
-            (returncode == 0) != (lines[-1] == "END 0"):
-        return {k: "the audit did not finish" for k in props}
-    got: dict[str, list[str]] = {}
-    for line in lines:
-        kind, _, rest = line.partition(" ")
-        if kind in ("CERT", "FAIL"):
-            key, _, text = rest.partition(" ")
-            got.setdefault(key, []).append(text if kind == "CERT" else "FAIL " + text)
+def read_audit(output: str, returncode: int) -> dict[str, Any]:
+    """What the audit reported: the last line, as JSON. Raises if it did not finish."""
+    lines = output.rstrip("\n").split("\n")
+    try:
+        report = json.loads(lines[-1])
+        proved, failed = report["proved"], report["failed"]
+    except (ValueError, KeyError, TypeError):
+        raise LeanError("the audit did not finish") from None
+    if (returncode == 0) == bool(failed) or returncode not in (0, 1):
+        raise LeanError("the audit did not finish")
+    return {"proved": proved, "failed": failed}
+
+
+def judge(report: dict[str, Any], props: dict[str, Term],
+          needs: dict[str, dict[str, Term]]) -> dict[str, str]:
+    """``{statement: "ok" or what is wrong}``. A statement is ok only if it and every one of
+    its obligations were proved exactly as HolPy states them."""
+    def one(key: str, prop: Term) -> str:
+        if key in report["proved"]:
+            same = report["proved"][key]["text"] == expected_text(prop)
+            return "ok" if same else "a different statement was proved"
+        return report["failed"].get(key, "no result")
+
+    if report["failed"]:
+        return {k: f"the run has failures: {report['failed']}" for k in props}
     out = {}
     for k, p in props.items():
-        res = got.get(k, [])
-        out[k] = ("no result" if len(res) != 1 else "ok" if res[0] == expected_text(p) else
-                  res[0][5:] if res[0].startswith("FAIL ") else "a different statement was proved")
+        wrong = {n: r for n, q in needs[k].items() if (r := one(obligation_key(n), q)) != "ok"}
+        own = one(k, p)
+        out[k] = own if own != "ok" else f"obligations fail: {wrong}" if wrong else "ok"
     return out
 
 
-def sources(output: str) -> dict[str, tuple[str, set[str]]]:
-    """``{key: ("mathlib" or "bridge", theorems our own proof cites)}``."""
-    return {m[1]: (m[2], set(re.split(r"[\[\], ]+", m[3])))
-            for m in re.finditer(r"^FROM (\S+) (\w+) (.*)$", output, re.M)}
+def obligation_key(name: str) -> str:
+    """The certificate's name of an obligation; never that of a statement."""
+    return "obligation." + name
 
 
 # Writing the Lean file (not trusted) ----------------------------------------------------
@@ -307,6 +327,11 @@ def prototype_entries() -> tuple[dict[str, Term], dict[str, dict[str, Term]], di
     table = json.loads((LEAN_DIR / "proofs.json").read_text(encoding="utf-8"))
     proofs = {k: v if isinstance(v, dict) else {"by": v} for k, v in table.items()}
     needs = {k: obligations(p, items) for k, p in props.items()}
+    clash = {}
+    for n in needs.values():
+        for o, p in n.items():
+            if clash.setdefault(o, p) != p:
+                raise LeanError(f"two different obligations are called {o}")
     missing = sorted({o for n in needs.values() for o in n if o not in proofs})
     if missing:
         raise LeanError(f"obligations without a proof: {', '.join(missing)}")
@@ -315,32 +340,36 @@ def prototype_entries() -> tuple[dict[str, Term], dict[str, dict[str, Term]], di
 
 def main() -> int:
     """Check the prototype's statements and all their obligations in Lean. First, in
-    ``certificates/lean``: ``lake exe cache get`` (Mathlib, 7.7 GB)."""
+    ``certificates/lean``: ``lake exe cache get`` (Mathlib, 7.7 GB). ``build`` and ``audit``
+    do one half each, so that the audit can run where our Lean files were never compiled."""
+    steps = sys.argv[1:] or ["build", "audit"]
     props, needs, proofs = prototype_entries()
-    everything = {n: p for group in (props, *needs.values()) for n, p in group.items()}
-    (LEAN_DIR / "HolPy" / "Statements.lean").write_text(
-        script({n: (p, proofs[n]["by"]) for n, p in everything.items()}), encoding="utf-8")
-    build = subprocess.run(["lake", "build"], cwd=LEAN_DIR, capture_output=True, text=True)
-    if build.returncode:
-        print(build.stdout[-3000:])
-        return 1
+    if "build" in steps:
+        entries = {obligation_key(o): (p, proofs[o]["by"])
+                   for n in needs.values() for o, p in n.items()}
+        entries.update({k: (p, proofs[k]["by"]) for k, p in props.items()})
+        (LEAN_DIR / "HolPy" / "Statements.lean").write_text(script(entries), encoding="utf-8")
+        build = subprocess.run(["lake", "build", "HolPy.Statements"], cwd=LEAN_DIR,
+                               capture_output=True, text=True)
+        if build.returncode:
+            print(build.stdout[-3000:])
+            return 1
+    if "audit" not in steps:
+        return 0
     run = subprocess.run(["lake", "env", "lean", "--run", "Audit.lean"], cwd=LEAN_DIR,
                          capture_output=True, text=True)
-    state, origin = judge(run.stdout, run.returncode, everything), sources(run.stdout)
-    if run.stderr:
-        print(run.stderr, end="")
-        return 1
-    for n, s in state.items():
+    print(run.stderr, end="")
+    report = read_audit(run.stdout, run.returncode)
+    state = judge(report, props, needs)
+    for k, s in state.items():
         if s != "ok":
-            print(f"{n}: {s} (by {proofs[n]['by']})")
-    for k in props:
-        ok = sum(state[n] == "ok" for n in needs[k])
-        kind, cited = origin.get(k, ("?", set()))
-        if kind == "bridge":
-            src = proofs[k].get("from", "")
-            kind = f"our Lean proof, from Mathlib's {src}" if src in cited else "our Lean proof"
-        print(f"{k}: {state[k]}, {ok}/{len(needs[k])} obligations, {kind}")
-    return int(any(v != "ok" for v in state.values()))
+            print(f"{k}: {s}")
+            continue
+        cert, src = report["proved"][k], proofs[k].get("from", "")
+        kind = "Mathlib's theorem" if not cert["ours"] else "our Lean proof" + (
+            f", from Mathlib's {src}" if src in cert["cites"] else "")
+        print(f"{k}: ok, {len(needs[k])} obligations, {kind}")
+    return int(any(s != "ok" for s in state.values()))
 
 
 if __name__ == "__main__":

@@ -61,35 +61,72 @@ class LeanTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             lean.script({"fekete": (self.props["fekete"], "by simp")})
 
+    def report(self, name="pow_eventually_lt"):
+        """An honest report about one statement, with what it needs."""
+        props = {name: self.props[name]}
+        needs = {name: lean.obligations(props[name], self.items)}
+        proved = {name: props[name], **{lean.obligation_key(o): p for o, p in needs[name].items()}}
+        return ({"proved": {k: {"text": lean.expected_text(p)} for k, p in proved.items()},
+                 "failed": {}}, props, needs)
+
     def test_judge(self):
-        p = {"fekete": self.props["fekete"]}
-        text = lean.expected_text(p["fekete"])
-        good = f"CERT fekete {text}\nEND 0\n"
-        self.assertEqual("ok", lean.judge(good, 0, p)["fekete"])
-        for out, code in ((good, 1), (good[:-6], 0), (good.replace("less", "more"), 0),
-                          (f"CERT fekete {text}\n" + good, 0), ("END 0\n", 0),
-                          (good.replace("END 0", "END 1"), 0)):
-            self.assertNotEqual("ok", lean.judge(out, code, p)["fekete"])
+        name = "pow_eventually_lt"
+        report, props, needs = self.report()
+        self.assertEqual({name: "ok"}, lean.judge(report, props, needs))
+        for key in (name, "obligation.real_inv_0"):
+            report, props, needs = self.report()
+            report["proved"][key]["text"] += " "
+            self.assertNotEqual("ok", lean.judge(report, props, needs)[name])
+            del report["proved"][key]
+            self.assertNotEqual("ok", lean.judge(report, props, needs)[name])
+        report, props, needs = self.report()
+        report["failed"]["other"] = "rests on sorryAx"
+        self.assertNotEqual("ok", lean.judge(report, props, needs)[name])
+
+    def test_only_a_finished_audit_counts(self):
+        good = 'noise\n{"proved":{},"failed":{}}\n'
+        lean.read_audit(good, 0)
+        for out, code in ((good, 1), (good, 2), (good + "crash\n", 0), ("", 0), ("{}", 0),
+                          ('{"proved":{},"failed":{"a":"b"}}', 0)):
+            with self.assertRaises(lean.LeanError):
+                lean.read_audit(out, code)
 
 
 @unittest.skipUnless(os.environ.get("HOLPY_LEAN"), "set HOLPY_LEAN=1 after `lake build`")
 class AttackTest(unittest.TestCase):
+    """False certificates written in Lean. One audit at a time: each needs 12 GB."""
+
     def audit(self, module):
         return subprocess.run(["lake", "env", "lean", "--run", "Audit.lean", module],
                               cwd=lean.LEAN_DIR, capture_output=True, text=True)
 
+    def refused(self, module):
+        run = self.audit(module)
+        report = lean.read_audit(run.stdout, run.returncode)
+        self.assertEqual({}, report["proved"])
+        source = (lean.LEAN_DIR / (module.replace(".", "/") + ".lean")).read_text("utf-8")
+        self.assertEqual(source.count("theorem Cert.") + source.count("axiom Cert."),
+                         len(report["failed"]))
+        return report["failed"]
+
     def test_false_certificates_are_refused(self):
-        run = self.audit("HolPy.Attacks")
-        self.assertNotIn("CERT ", run.stdout)
-        self.assertIn("END 8", run.stdout)
-        self.assertNotEqual(0, run.returncode)
+        failed = self.refused("HolPy.Attacks")
+        # refused for the reason each was written for, not by accident
+        for key, reason in (("specialised", "both as one constant"), ("instances", "Inhabited"),
+                            ("two_readings", "two readings"), ("universe_level", "universe"),
+                            ("type_by_type_general", "read type by type"),
+                            ("name_with_brackets", "unusual"), ("hidden_type", "hidden")):
+            self.assertIn(reason, failed[key])
+
+    def test_false_logic_is_refused(self):
+        for reason in self.refused("HolPy.AttackLogic").values():
+            self.assertIn("not Lean's own", reason)
 
     def test_proofs_the_kernel_did_not_check_are_refused(self):
         run = self.audit("HolPy.AttackKernel")
         self.assertIn("declaration type mismatch", run.stderr + run.stdout)
-        self.assertNotIn("CERT ", run.stdout)
-        self.assertNotIn("END", run.stdout)
-        self.assertNotEqual(0, run.returncode)
+        with self.assertRaises(lean.LeanError):
+            lean.read_audit(run.stdout, run.returncode)
 
 
 if __name__ == "__main__":

@@ -1,19 +1,27 @@
 import Lean
 /-!
-Checks compiled certificates and prints each statement in HolPy's canonical text
-(`holpy/certificates/canon.py`). Run as a program of its own:
+Checks compiled certificates and prints, as one line of JSON, each statement in HolPy's
+canonical text (`holpy/certificates/canon.py`). Run as a program of its own:
 
     lake env lean --run Audit.lean [module]
 
 It reads the compiled files of `HolPy.*` as data. None of their notation, tactics or options is
 active here, so they cannot change what is checked or printed. Every definition and proof in
 them goes through Lean's kernel again; Mathlib's compiled files are taken as they are.
+
+Compiling `HolPy.*` is another matter: Lean files can run any code while they are compiled.
+Compile on one machine and audit on another if those files have not been read.
 -/
 open Lean
 
 abbrev M := ReaderT Environment (StateT (Std.HashMap (String × String) Name) (Except String))
 
 def allowedAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]
+
+/-- Names come from files that are not trusted; only plain ones may reach the output. -/
+def plain (s : String) : Except String String :=
+  if !s.isEmpty && s.all fun c => c.isAlphanum || c == '_' || c == '.' || c == '\'' then .ok s
+  else .error "a name with unusual characters"
 
 /-- `Prop` is `bool`, `→` is `fun`, a type variable is `(V a)`. Anything else is refused. -/
 partial def typeText : Expr → Except String String
@@ -25,7 +33,7 @@ partial def typeText : Expr → Except String String
   | .forallE _ a b _ => do
     if b.hasLooseBVars then throw "dependent type"
     return s!"(T fun {← typeText a} {← typeText b})"
-  | .fvar id => return s!"(V {id.name})"
+  | .fvar ⟨.str .anonymous a⟩ => return s!"(V {← plain a})"
   | t => throw s!"type outside the vocabulary: {t}"
 
 def isNonempty : Expr → Bool
@@ -50,6 +58,24 @@ where
     | .forallE _ _ c .instImplicit => (result c).instantiate1 (.sort .zero)
     | b => b
 
+/-- The three constants of HolPy's kernel. No obligation speaks about them, since every
+obligation is stated with them, so they must be exactly `x = y`, `p → q` and `∀ x, p x`. -/
+def logic : String → Option (Expr × Expr)
+  | "equals" => some (
+      .forallE `a type (pi (.bvar 0) (pi (.bvar 1) prop)) .implicit,
+      .lam `a type (fn (.bvar 0) (fn (.bvar 1)
+        (mkApp3 (.const ``Eq [.succ .zero]) (.bvar 2) (.bvar 1) (.bvar 0)))) .implicit)
+  | "implies" => some (pi prop (pi prop prop), fn prop (fn prop (pi (.bvar 1) (.bvar 1))))
+  | "all" => some (
+      .forallE `a type (pi (pi (.bvar 0) prop) prop) .implicit,
+      .lam `a type (fn (pi (.bvar 0) prop) (pi (.bvar 1) (.app (.bvar 1) (.bvar 0)))) .implicit)
+  | _ => none
+where
+  type := .sort (.succ .zero)
+  prop := .sort .zero
+  pi (a b : Expr) : Expr := .forallE `x a b .default
+  fn (a b : Expr) : Expr := .lam `x a b .default
+
 partial def termText (t : Expr) : M String := do
   match t with
   | .mdata _ t => termText t
@@ -63,9 +89,17 @@ partial def termText (t : Expr) : M String := do
         | .str (.str .anonymous "HolPy") c => pure (c, false)
         | .str (.str (.str .anonymous "HolPy") c) _ => pure (c, true)
         | _ => throw s!"constant outside the vocabulary: {n}"
-      let some info := (← read).find? n | throw s!"unknown constant {n}"
-      let (ty, rest) ← constType (info.type.instantiateLevelParams info.levelParams us) args
+      let c ← plain c
+      let some info := (← read).find? n | throw "unknown constant"
+      -- a constant with universe levels could mean different things under one name
+      unless us.isEmpty do throw s!"{c} has universe levels"
+      if let some (type, value) := logic c then
+        unless !special && info.type == type && info.value? == some value do
+          throw s!"{c} is not Lean's own"
+      let (ty, rest) ← constType info.type args
       let tyText ← typeText ty
+      -- its obligations are proved for all types at once, so it must be one constant
+      if special && tyText.contains "(V " then throw s!"{c} is read type by type at {tyText}"
       -- one Lean constant per HolPy constant: `c` alone, or `c.x` with one `x` per type
       let known ← get
       if known.contains (c, "") == special && (special || known.any fun (c', _) _ => c' == c) then
@@ -121,21 +155,26 @@ def main (args : List String) : IO UInt32 := do
   -- once for all; one by one only to say whose fault it is
   let anyBad := !(badAxioms (certs.toList.map fun (_, c) => c.name)).isEmpty
   let mut names := {}
-  let mut bad := 0
+  let mut certs' : List (String × Json) := []
+  let mut failed : List (String × Json) := []
   for (key, c) in certs do
     let res : Except String (String × _) := do
+      let _ ← plain key
       let .thmInfo info := c | throw "not a theorem"
+      unless info.levelParams.isEmpty do throw "has universe levels"
       if anyBad then
         let axs := badAxioms [c.name]
         unless axs.isEmpty do throw s!"rests on {axs}"
       ((statementText info.type []).run env).run names
     match res with
-    | .error e => IO.println s!"FAIL {key} {e}"; bad := bad + 1
+    | .error e => failed := (key, .str e) :: failed
     | .ok (text, names') =>
       names := names'
       let bridge := c.getUsedConstantsAsSet.toList.filter (moduleOf all · == `HolPy.Bridge)
       let cited := bridge.flatMap fun b => (ours.get! b).getUsedConstantsAsSet.toList
-      IO.println s!"CERT {key} {text}"
-      IO.println s!"FROM {key} {if bridge.isEmpty then "mathlib" else "bridge"} {cited}"
-  IO.println s!"END {bad}"
-  return if bad == 0 then 0 else 1
+      certs' := (key, .mkObj [("text", .str text), ("ours", .bool !bridge.isEmpty),
+        ("cites", .arr (cited.toArray.map fun n => .str n.toString))]) :: certs'
+  -- the result is the last line, and JSON, so that no name or message can pass for another
+  IO.println ""
+  IO.println (Json.mkObj [("proved", .mkObj certs'), ("failed", .mkObj failed)]).compress
+  return if failed.isEmpty then 0 else 1
