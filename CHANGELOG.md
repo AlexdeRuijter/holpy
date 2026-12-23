@@ -8,6 +8,15 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- **Three facts about nets are certified HOL Light imports** (library). Nets have no definition
+  in HolPy, so these can only come from outside: `eventually_and` (`EVENTUALLY_AND`),
+  `eventually_atreal_conj` (`EVENTUALLY_ATREAL`) and `real_continuous_withinreal1_conj`
+  (`real_continuous_withinreal`). `eventually_atreal`, `real_continuous_withinreal1` and
+  `eventually_forall` are proved from them, and `eventually_withinreal` and
+  `reallim_sequentially_within` without a new import of their own. Proved theorems that rest on
+  a statement that is neither proved nor a certified import: 728 to 124. 250 statements are
+  certified. Over the whole library: ok 2,779, without proof 1,190, `sorry` 8, failing 1. No
+  statement was changed.
 - **Chain rule, intermediate value theorem, Taylor's theorem and the inverse trigonometric
   functions are proved** (library). 132 statements of `realanalysis`, `realderivative`,
   `realseries` and `transcendentals` that had no proof now have one, written in pyproof, and 28

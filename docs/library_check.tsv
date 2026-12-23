@@ -1619,7 +1619,7 @@ metric	eventually_happens	noproof		eventually P net ⟶ trivial_limit net ∨ (�
 metric	always_eventually	noproof		(∀x. P x) ⟶ eventually P net	0		0.00	
 metric	eventually_mono_conj	noproof		(∀x. P x ⟶ Q x) ∧ eventually P net ⟶ eventually Q net	0		0.00	
 metric	eventually_mono	ok		(∀x. P x ⟶ Q x) ⟶ eventually P net ⟶ eventually Q net	12		0.00	
-metric	eventually_and	gaps		eventually (λx. P x ∧ Q x) net ⟷ eventually P net ∧ eventually Q net	71	z3	0.03	
+metric	eventually_and	noproof		eventually (λx. P x ∧ Q x) net ⟷ eventually P net ∧ eventually Q net	0		0.00	
 metric	eventually_mp	ok		eventually (λx. P x ⟶ Q x) net ⟶ eventually P net ⟶ eventually Q net	78		0.02	
 metric	eventually_eq_mp	ok		eventually (λx. P x ⟷ Q x) net ⟶ eventually P net ⟶ eventually Q net	53	z3	0.03	
 metric	eventually_iff	ok		eventually (λx. P x ⟷ Q x) net ⟶ eventually P net ⟷ eventually Q net	29		0.01	
@@ -1627,7 +1627,7 @@ metric	eventually_true	ok		eventually (λx. true) net ⟷ true	67		0.02
 metric	eventually_within_subset	ok		eventually P (within net s) ⟶ t ⊆ s ⟶ eventually P (within net t)	38	z3	0.05	
 metric	always_within_eventually	ok		(∀x. x ∈ s ⟶ P x) ⟶ eventually P (within net s)	23		0.01	
 metric	not_eventually	ok		(∀x. ¬(P x)) ⟶ ¬(trivial_limit net) ⟶ ¬(eventually P net)	41		0.01	
-metric	eventually_forall	noproof		finite s ⟶ ¬(s = ∅) ⟶ eventually (λx. ∀a. a ∈ s ⟶ P a x) net ⟷ (∀a. a ∈ s ⟶ eventually (P a) net)	0		0.00	
+metric	eventually_forall	ok		finite s ⟶ ¬(s = ∅) ⟶ eventually (λx. ∀a. a ∈ s ⟶ P a x) net ⟷ (∀a. a ∈ s ⟶ eventually (P a) net)	359		0.24	
 metric	forall_eventually	ok		finite s ⟶ ¬(s = ∅) ⟶ (∀a. a ∈ s ⟶ eventually (P a) net) ⟷ eventually (λx. ∀a. a ∈ s ⟶ P a x) net	13		0.01	
 metric	eventually_trivial	ok		trivial_limit net ⟶ eventually P net	33	z3	0.01	
 metric	eventually_sequentially	noproof		eventually P sequentially ⟷ (∃N. ∀n. N ≤ n ⟶ P n)	0		0.00	
@@ -1854,7 +1854,7 @@ realanalysis	reallim_null_comparison	ok		eventually (λx. abs (f x) ≤ g x) net
 realanalysis	convergent_real_bounded_monotone	noproof		real_bounded (image s univ) ⟶ (∀n. s n ≤ s (Suc n)) ∨ (∀n. s (Suc n) ≤ s n) ⟶ (∃l. tendsto_real s l sequentially)	0		0.00	
 realanalysis	reallim_eventually_ubound	ok		tendsto_real f l net ⟶ l < c ⟶ eventually (λx. f x < c) net	784		0.21	
 realanalysis	reallim_eventually_lbound	ok		tendsto_real f l net ⟶ c < l ⟶ eventually (λx. c < f x) net	792		0.22	
-realanalysis	reallim_sequentially_within	noproof		tendsto_real f l sequentially ⟶ tendsto_real f l (within sequentially s)	0		0.00	
+realanalysis	reallim_sequentially_within	ok		tendsto_real f l sequentially ⟶ tendsto_real f l (within sequentially s)	77		0.03	
 realanalysis	real_series_cauchy	noproof		(∃l. real_sums f l s) ⟷ (∀e. 0 < e ⟶ (∃N. ∀m. ∀n. m ≥ N ⟶ abs (sum (s ∩ {m..n}) f) < e))	0		0.00	
 realanalysis	real_summable_cauchy	noproof		real_summable s f ⟷ (∀e. 0 < e ⟶ (∃N. ∀m. ∀n. m ≥ N ⟶ abs (sum (s ∩ {m..n}) f) < e))	0		0.00	
 realanalysis	real_sums_summable	noproof		real_sums f l s ⟶ real_summable s f	0		0.00	
@@ -1955,9 +1955,10 @@ realanalysis	power_real_series_conv_imp_absconv_weak	noproof		real_summable s (�
 realanalysis	real_summable_mul_left	noproof		real_summable (from m) (λk. abs (x k)) ⟶ real_summable (from n) y ⟶ real_summable (from p) (λk. sum ({0..k}) (λi. x i * y (k - i)))	0		0.00	
 realanalysis	real_summable_mul_right	noproof		real_summable (from m) x ⟶ real_summable (from n) (λk. abs (y k)) ⟶ real_summable (from p) (λk. sum ({0..k}) (λi. x i * y (k - i)))	0		0.00	
 realanalysis	withinreal_univ	noproof		within (atreal x) univ = atreal x	0		0.00	
-realanalysis	eventually_atreal	noproof		eventually p (atreal a) ⟷ (∃d. 0 < d ∧ (∀x. 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ p x))	0		0.00	
+realanalysis	eventually_atreal_conj	noproof		eventually p (atreal a) ⟷ (∃d. 0 < d ∧ (∀x. 0 < abs (x - a) ∧ abs (x - a) < d ⟶ p x))	0		0.00	
+realanalysis	eventually_atreal	ok		eventually p (atreal a) ⟷ (∃d. 0 < d ∧ (∀x. 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ p x))	233		0.20	
 realanalysis	trivial_limit_atreal	noproof		¬(trivial_limit (atreal a))	0		0.00	
-realanalysis	eventually_withinreal	noproof		eventually p (within (atreal a) s) ⟷ (∃d. 0 < d ∧ (∀x. x ∈ s ⟶ 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ p x))	0		0.00	
+realanalysis	eventually_withinreal	ok		eventually p (within (atreal a) s) ⟷ (∃d. 0 < d ∧ (∀x. x ∈ s ⟶ 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ p x))	280		0.24	
 realanalysis	eventually_withinreal_le	noproof		eventually p (within (atreal a) s) ⟷ (∃d. 0 < d ∧ (∀x. x ∈ s ⟶ 0 < abs (x - a) ⟶ abs (x - a) ≤ d ⟶ p x))	0		0.00	
 realanalysis	reallim_withinreal_le	noproof		tendsto_real f l (within (atreal a) s) ⟷ (∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x. x ∈ s ⟶ 0 < abs (x - a) ⟶ abs (x - a) ≤ d ⟶ abs (f x - l) < e)))	0		0.00	
 realanalysis	reallim_withinreal	ok		tendsto_real f l (within (atreal a) s) ⟷ (∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x. x ∈ s ⟶ 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e)))	174		0.25	
@@ -1983,7 +1984,8 @@ realanalysis	real_abel_limit_theorem	noproof		real_summable s a ⟶ (∀r. abs r
 realanalysis	real_continuous_trivial_limit	ok		trivial_limit net ⟶ real_continuous f net	11		0.01	
 realanalysis	real_continuous_withinreal	noproof		real_continuous f (within (atreal x) s) ⟷ tendsto_real f (f x) (within (atreal x) s)	0		0.00	
 realanalysis	real_continuous_atreal	noproof		real_continuous f (atreal x) ⟷ tendsto_real f (f x) (atreal x)	0		0.00	
-realanalysis	real_continuous_withinreal1	noproof		real_continuous f (within (atreal x) s) ⟷ (∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x1. x1 ∈ s ⟶ abs (x1 - x) < d ⟶ abs (f x1 - f x) < e)))	0		0.00	
+realanalysis	real_continuous_withinreal1_conj	noproof		real_continuous f (within (atreal x) s) ⟷ (∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x1. x1 ∈ s ∧ abs (x1 - x) < d ⟶ abs (f x1 - f x) < e)))	0		0.00	
+realanalysis	real_continuous_withinreal1	ok		real_continuous f (within (atreal x) s) ⟷ (∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x1. x1 ∈ s ⟶ abs (x1 - x) < d ⟶ abs (f x1 - f x) < e)))	237		0.28	
 realanalysis	real_continuous_atreal1	ok		real_continuous f (atreal x) ⟷ (∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x1. abs (x1 - x) < d ⟶ abs (f x1 - f x) < e)))	1550		0.63	
 realanalysis	real_continuous_atreal_withinreal	noproof		real_continuous f (atreal x) ⟶ real_continuous f (within (atreal x) s)	0		0.00	
 realanalysis	real_continuous_withinreal_subset_conj	noproof		real_continuous f (within (atreal x) s) ∧ t ⊆ s ⟶ real_continuous f (within (atreal x) t)	0		0.00	
