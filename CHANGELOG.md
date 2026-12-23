@@ -19,6 +19,10 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Changed
 
+- **Library proof sources for more theories** (scripts). `scripts/prove_library_gaps.py` lists
+  one pyproof module per theory, 26 theories now. A module can declare the helper theorems it
+  adds in its own `NEW` list, and the script writes their statements into the theory file
+  before it compiles the proofs, so one run adds and proves a helper.
 - **`transcendentals` now comes after `realseries`** (library). It imports `realseries`, and
   `realintegral` imports it; `realanalysis` and `realderivative` no longer import it. The 165
   statements about exp, sin, cos, log, pi, roots and real powers that sat in `realanalysis` (3),

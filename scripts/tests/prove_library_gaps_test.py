@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 import unittest
 
 import scripts.check_library as check_library
@@ -41,7 +42,9 @@ class ProveLibraryGapsTest(unittest.TestCase):
             with open(f"{library_dir()}/{thy}.json", encoding="utf-8") as f:
                 names = {raw["name"] for raw in json.load(f)["content"]
                          if raw.get("source", {}).get("module") == "scripts.library_pyproofs." + thy}
-            self.assertTrue(names, thy)
+            with open(f"{os.path.dirname(prove_library_gaps.__file__)}/library_pyproofs/{thy}.py", encoding="utf-8") as f:
+                has_proofs = "@theorem" in f.read()
+            self.assertEqual(bool(names), has_proofs, thy)
             rows = [row for row in check_library.process_theory(thy) if row.name in names]
             self.assertEqual(sorted(row.name for row in rows), sorted(names))
             for row in rows:
