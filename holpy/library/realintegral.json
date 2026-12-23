@@ -5171,395 +5171,6 @@
             }
         },
         {
-            "attributes": [
-                "hint_backward",
-                "hint_forward"
-            ],
-            "name": "has_real_integral_const",
-            "num_gaps": 1,
-            "proof": [
-                {
-                    "args": "a ≤ b",
-                    "id": "0",
-                    "prevs": [],
-                    "rule": "assume",
-                    "th": "a ≤ b ⊢ a ≤ b"
-                },
-                {
-                    "args": "",
-                    "id": "1",
-                    "prevs": [],
-                    "rule": "sorry",
-                    "th": "a ≤ b ⊢ has_real_integral (λx. c) ((b - a) * c) (real_closed_interval a b)"
-                },
-                {
-                    "args": "real_mult_comm, has_real_integral (λx. c) (c * (b - a)) (real_closed_interval a b)",
-                    "id": "2",
-                    "prevs": [
-                        "1"
-                    ],
-                    "rule": "rewrite_goal",
-                    "th": "a ≤ b ⊢ has_real_integral (λx. c) (c * (b - a)) (real_closed_interval a b)"
-                },
-                {
-                    "args": "",
-                    "id": "3",
-                    "prevs": [
-                        "0",
-                        "2"
-                    ],
-                    "rule": "intros",
-                    "th": "⊢ a ≤ b ⟶ has_real_integral (λx. c) (c * (b - a)) (real_closed_interval a b)"
-                }
-            ],
-            "prop": "a ≤ b ⟶ has_real_integral (λx. c) (c * (b - a)) (real_closed_interval a b)",
-            "steps": [
-                {
-                    "goal_id": "1",
-                    "method_name": "rewrite_goal",
-                    "theorem": "real_mult_comm"
-                }
-            ],
-            "ty": "thm",
-            "vars": {
-                "a": "real",
-                "b": "real",
-                "c": "real"
-            }
-        },
-        {
-            "attributes": [
-                "hint_backward"
-            ],
-            "name": "real_integrable_const",
-            "num_gaps": 0,
-            "proof": [
-                {
-                    "args": "real_le_total, {x: a, y: b}",
-                    "id": "0",
-                    "prevs": [],
-                    "rule": "apply_theorem_for",
-                    "th": "⊢ a ≤ b ∨ b ≤ a"
-                },
-                {
-                    "args": "",
-                    "id": "1",
-                    "prevs": [],
-                    "rule": "subproof",
-                    "th": "⊢ a ≤ b ⟶ (∃y. has_real_integral (λx. c) y (real_closed_interval a b))"
-                },
-                {
-                    "args": "a ≤ b",
-                    "id": "1.0",
-                    "prevs": [],
-                    "rule": "assume",
-                    "th": "a ≤ b ⊢ a ≤ b"
-                },
-                {
-                    "args": "has_real_integral_const, {a: a, b: b, c: c}",
-                    "id": "1.1",
-                    "prevs": [
-                        "1.0"
-                    ],
-                    "rule": "apply_theorem_for",
-                    "th": "a ≤ b ⊢ has_real_integral (λx. c) (c * (b - a)) (real_closed_interval a b)"
-                },
-                {
-                    "args": "exI, {P: λy. has_real_integral (λx. c) y (real_closed_interval a b), a: c * (b - a)}",
-                    "id": "1.2",
-                    "prevs": [
-                        "1.1"
-                    ],
-                    "rule": "apply_theorem_for",
-                    "th": "a ≤ b ⊢ ∃a1. has_real_integral (λx. c) a1 (real_closed_interval a b)"
-                },
-                {
-                    "args": "",
-                    "id": "1.3",
-                    "prevs": [
-                        "1.0",
-                        "1.2"
-                    ],
-                    "rule": "intros",
-                    "th": "⊢ a ≤ b ⟶ (∃y. has_real_integral (λx. c) y (real_closed_interval a b))"
-                },
-                {
-                    "args": "",
-                    "id": "2",
-                    "prevs": [],
-                    "rule": "subproof",
-                    "th": "⊢ b ≤ a ⟶ (∃y. has_real_integral (λx. c) y (real_closed_interval a b))"
-                },
-                {
-                    "args": "b ≤ a",
-                    "id": "2.0",
-                    "prevs": [],
-                    "rule": "assume",
-                    "th": "b ≤ a ⊢ b ≤ a"
-                },
-                {
-                    "args": "has_real_integral_null, {a: a, b: b, f: λx::real. c}",
-                    "id": "2.1",
-                    "prevs": [
-                        "2.0"
-                    ],
-                    "rule": "apply_theorem_for",
-                    "th": "b ≤ a ⊢ has_real_integral (λx. c) 0 (real_closed_interval a b)"
-                },
-                {
-                    "args": "exI, {P: λy. has_real_integral (λx. c) y (real_closed_interval a b), a: (0::real)}",
-                    "id": "2.2",
-                    "prevs": [
-                        "2.1"
-                    ],
-                    "rule": "apply_theorem_for",
-                    "th": "b ≤ a ⊢ ∃a1. has_real_integral (λx. c) a1 (real_closed_interval a b)"
-                },
-                {
-                    "args": "",
-                    "id": "2.3",
-                    "prevs": [
-                        "2.0",
-                        "2.2"
-                    ],
-                    "rule": "intros",
-                    "th": "⊢ b ≤ a ⟶ (∃y. has_real_integral (λx. c) y (real_closed_interval a b))"
-                },
-                {
-                    "args": "disjE",
-                    "id": "3",
-                    "prevs": [
-                        "0",
-                        "1",
-                        "2"
-                    ],
-                    "rule": "apply_theorem",
-                    "th": "⊢ ∃y. has_real_integral (λx. c) y (real_closed_interval a b)"
-                },
-                {
-                    "args": "real_integrable_on_def, real_integrable_on (λx. c) (real_closed_interval a b)",
-                    "id": "4",
-                    "prevs": [
-                        "3"
-                    ],
-                    "rule": "rewrite_goal",
-                    "th": "⊢ real_integrable_on (λx. c) (real_closed_interval a b)"
-                },
-                {
-                    "args": "",
-                    "id": "5",
-                    "prevs": [
-                        "4"
-                    ],
-                    "rule": "intros",
-                    "th": "⊢ real_integrable_on (λx. c) (real_closed_interval a b)"
-                }
-            ],
-            "prop": "real_integrable_on (λx. c) (real_closed_interval a b)",
-            "steps": [
-                {
-                    "goal_id": "0",
-                    "method_name": "rewrite_goal",
-                    "theorem": "real_integrable_on_def"
-                },
-                {
-                    "goal": "a <= b | b <= a",
-                    "goal_id": "0",
-                    "method_name": "cut"
-                },
-                {
-                    "goal_id": "0",
-                    "method_name": "apply_backward_step",
-                    "theorem": "real_le_total"
-                },
-                {
-                    "fact_ids": [
-                        "0"
-                    ],
-                    "goal_id": "1",
-                    "method_name": "apply_backward_step",
-                    "theorem": "disjE"
-                },
-                {
-                    "goal_id": "1",
-                    "method_name": "introduction"
-                },
-                {
-                    "goal_id": "1.1",
-                    "method_name": "inst_exists_goal",
-                    "s": "c * (b - a)"
-                },
-                {
-                    "goal_id": "1.1",
-                    "method_name": "apply_backward_step",
-                    "theorem": "has_real_integral_const"
-                },
-                {
-                    "goal_id": "2",
-                    "method_name": "introduction"
-                },
-                {
-                    "goal_id": "2.1",
-                    "method_name": "inst_exists_goal",
-                    "s": "(0::real)"
-                },
-                {
-                    "goal_id": "2.1",
-                    "method_name": "apply_backward_step",
-                    "theorem": "has_real_integral_null"
-                }
-            ],
-            "ty": "thm",
-            "vars": {
-                "a": "real",
-                "b": "real",
-                "c": "real"
-            }
-        },
-        {
-            "attributes": [
-                "hint_rewrite"
-            ],
-            "name": "real_integral_const",
-            "num_gaps": 0,
-            "proof": [
-                {
-                    "args": "a ≤ b",
-                    "id": "0",
-                    "prevs": [],
-                    "rule": "assume",
-                    "th": "a ≤ b ⊢ a ≤ b"
-                },
-                {
-                    "args": "has_real_integral_const, {a: a, b: b, c: c}",
-                    "id": "1",
-                    "prevs": [
-                        "0"
-                    ],
-                    "rule": "apply_theorem_for",
-                    "th": "a ≤ b ⊢ has_real_integral (λx. c) (c * (b - a)) (real_closed_interval a b)"
-                },
-                {
-                    "args": "real_integral_unique",
-                    "id": "2",
-                    "prevs": [
-                        "1"
-                    ],
-                    "rule": "apply_theorem",
-                    "th": "a ≤ b ⊢ real_integral (real_closed_interval a b) (λx. c) = c * (b - a)"
-                },
-                {
-                    "args": "",
-                    "id": "3",
-                    "prevs": [
-                        "0",
-                        "2"
-                    ],
-                    "rule": "intros",
-                    "th": "⊢ a ≤ b ⟶ real_integral (real_closed_interval a b) (λx. c) = c * (b - a)"
-                }
-            ],
-            "prop": "a ≤ b ⟶ real_integral (real_closed_interval a b) (λx. c) = c * (b - a)",
-            "steps": [
-                {
-                    "goal_id": "1",
-                    "method_name": "apply_backward_step",
-                    "theorem": "real_integral_unique"
-                },
-                {
-                    "goal_id": "1",
-                    "method_name": "apply_backward_step",
-                    "theorem": "has_real_integral_const"
-                }
-            ],
-            "ty": "thm",
-            "vars": {
-                "a": "real",
-                "b": "real",
-                "c": "real"
-            }
-        },
-        {
-            "name": "real_integral_const_evalat",
-            "num_gaps": 0,
-            "proof": [
-                {
-                    "args": "a ≤ b",
-                    "id": "0",
-                    "prevs": [],
-                    "rule": "assume",
-                    "th": "a ≤ b ⊢ a ≤ b"
-                },
-                {
-                    "args": "c * (b - a) = c * b - c * a",
-                    "id": "1",
-                    "prevs": [],
-                    "rule": "real_norm",
-                    "th": "⊢ c * (b - a) = c * b - c * a"
-                },
-                {
-                    "args": "evalat_def, c * (b - a) = evalat (λx. c * x) a b",
-                    "id": "2",
-                    "prevs": [
-                        "1"
-                    ],
-                    "rule": "rewrite_goal",
-                    "th": "a ≤ b ⊢ c * (b - a) = evalat (λx. c * x) a b"
-                },
-                {
-                    "args": "real_integral_const, real_integral (real_closed_interval a b) (λx. c) = evalat (λx. c * x) a b",
-                    "id": "3",
-                    "prevs": [
-                        "2",
-                        "0"
-                    ],
-                    "rule": "rewrite_goal",
-                    "th": "a ≤ b ⊢ real_integral (real_closed_interval a b) (λx. c) = evalat (λx. c * x) a b"
-                },
-                {
-                    "args": "",
-                    "id": "4",
-                    "prevs": [
-                        "0",
-                        "3"
-                    ],
-                    "rule": "intros",
-                    "th": "⊢ a ≤ b ⟶ real_integral (real_closed_interval a b) (λx. c) = evalat (λx. c * x) a b"
-                }
-            ],
-            "prop": [
-                "a ≤ b ",
-                "⟶ real_integral (real_closed_interval a b) (λx. c) = evalat (λx. c * x) a b"
-            ],
-            "steps": [
-                {
-                    "fact_ids": [
-                        "0"
-                    ],
-                    "goal_id": "1",
-                    "method_name": "rewrite_goal",
-                    "sym": "false",
-                    "theorem": "real_integral_const"
-                },
-                {
-                    "goal_id": "1",
-                    "method_name": "rewrite_goal",
-                    "sym": "",
-                    "theorem": "evalat_def"
-                },
-                {
-                    "goal_id": "1",
-                    "method_name": "real_norm"
-                }
-            ],
-            "ty": "thm",
-            "vars": {
-                "a": "real",
-                "b": "real",
-                "c": "real"
-            }
-        },
-        {
             "attributes": [],
             "name": "has_real_integral_bound_conj",
             "prop": "0 ≤ B ∧ a ≤ b ∧ has_real_integral f i (real_closed_interval a b) ∧ (∀x. x ∈ real_closed_interval a b ⟶ abs (f x) ≤ B) ⟶ abs i ≤ B * (b - a)",
@@ -6153,386 +5764,6 @@
                 "f": "real ⇒ real",
                 "i": "real",
                 "s": "real set"
-            }
-        },
-        {
-            "attributes": [
-                "hint_backward",
-                "hint_backward1",
-                "hint_forward"
-            ],
-            "name": "has_real_integral_lbound",
-            "num_gaps": 0,
-            "proof": [
-                {
-                    "args": "a ≤ b",
-                    "id": "0",
-                    "prevs": [],
-                    "rule": "assume",
-                    "th": "a ≤ b ⊢ a ≤ b"
-                },
-                {
-                    "args": "has_real_integral f i (real_closed_interval a b)",
-                    "id": "1",
-                    "prevs": [],
-                    "rule": "assume",
-                    "th": "has_real_integral f i (real_closed_interval a b) ⊢ has_real_integral f i (real_closed_interval a b)"
-                },
-                {
-                    "args": "∀x. x ∈ real_closed_interval a b ⟶ B ≤ f x",
-                    "id": "2",
-                    "prevs": [],
-                    "rule": "assume",
-                    "th": "∀x. x ∈ real_closed_interval a b ⟶ B ≤ f x ⊢ ∀x. x ∈ real_closed_interval a b ⟶ B ≤ f x"
-                },
-                {
-                    "args": "has_real_integral_const, {a: a, b: b, c: B}",
-                    "id": "3",
-                    "prevs": [
-                        "0"
-                    ],
-                    "rule": "apply_theorem_for",
-                    "th": "a ≤ b ⊢ has_real_integral (λx. B) (B * (b - a)) (real_closed_interval a b)"
-                },
-                {
-                    "args": "has_real_integral_le",
-                    "id": "4",
-                    "prevs": [
-                        "3",
-                        "1",
-                        "2"
-                    ],
-                    "rule": "apply_theorem",
-                    "th": "a ≤ b, has_real_integral f i (real_closed_interval a b), ∀x. x ∈ real_closed_interval a b ⟶ B ≤ f x ⊢ B * (b - a) ≤ i"
-                },
-                {
-                    "args": "",
-                    "id": "5",
-                    "prevs": [
-                        "0",
-                        "1",
-                        "2",
-                        "4"
-                    ],
-                    "rule": "intros",
-                    "th": "⊢ a ≤ b ⟶ has_real_integral f i (real_closed_interval a b) ⟶ (∀x. x ∈ real_closed_interval a b ⟶ B ≤ f x) ⟶ B * (b - a) ≤ i"
-                }
-            ],
-            "prop": [
-                "a ≤ b ",
-                "⟶ has_real_integral f i (real_closed_interval a b) ",
-                "   ⟶ (∀x. x ∈ real_closed_interval a b ⟶ B ≤ f x) ⟶ B * (b - a) ≤ i"
-            ],
-            "steps": [
-                {
-                    "goal_id": "3",
-                    "method_name": "apply_backward_step",
-                    "param_f": "(%x::real. B)",
-                    "param_g": "f",
-                    "param_s": "(real_closed_interval a b)",
-                    "theorem": "has_real_integral_le"
-                },
-                {
-                    "fact_ids": [
-                        "0"
-                    ],
-                    "goal_id": "3",
-                    "method_name": "apply_backward_step",
-                    "theorem": "has_real_integral_const"
-                }
-            ],
-            "ty": "thm",
-            "vars": {
-                "B": "real",
-                "a": "real",
-                "b": "real",
-                "f": "real ⇒ real",
-                "i": "real"
-            }
-        },
-        {
-            "attributes": [
-                "hint_backward",
-                "hint_backward1",
-                "hint_forward"
-            ],
-            "name": "has_real_integral_ubound",
-            "num_gaps": 0,
-            "proof": [
-                {
-                    "args": "a ≤ b",
-                    "id": "0",
-                    "prevs": [],
-                    "rule": "assume",
-                    "th": "a ≤ b ⊢ a ≤ b"
-                },
-                {
-                    "args": "has_real_integral f i (real_closed_interval a b)",
-                    "id": "1",
-                    "prevs": [],
-                    "rule": "assume",
-                    "th": "has_real_integral f i (real_closed_interval a b) ⊢ has_real_integral f i (real_closed_interval a b)"
-                },
-                {
-                    "args": "∀x. x ∈ real_closed_interval a b ⟶ f x ≤ B",
-                    "id": "2",
-                    "prevs": [],
-                    "rule": "assume",
-                    "th": "∀x. x ∈ real_closed_interval a b ⟶ f x ≤ B ⊢ ∀x. x ∈ real_closed_interval a b ⟶ f x ≤ B"
-                },
-                {
-                    "args": "has_real_integral_const, {a: a, b: b, c: B}",
-                    "id": "3",
-                    "prevs": [
-                        "0"
-                    ],
-                    "rule": "apply_theorem_for",
-                    "th": "a ≤ b, has_real_integral f i (real_closed_interval a b), ∀x. x ∈ real_closed_interval a b ⟶ f x ≤ B ⊢ has_real_integral (λx. B) (B * (b - a)) (real_closed_interval a b)"
-                },
-                {
-                    "args": "has_real_integral_le",
-                    "id": "4",
-                    "prevs": [
-                        "1",
-                        "3",
-                        "2"
-                    ],
-                    "rule": "apply_theorem",
-                    "th": "has_real_integral f i (real_closed_interval a b), a ≤ b, ∀x. x ∈ real_closed_interval a b ⟶ f x ≤ B ⊢ i ≤ B * (b - a)"
-                },
-                {
-                    "args": "",
-                    "id": "5",
-                    "prevs": [
-                        "0",
-                        "1",
-                        "2",
-                        "4"
-                    ],
-                    "rule": "intros",
-                    "th": "⊢ a ≤ b ⟶ has_real_integral f i (real_closed_interval a b) ⟶ (∀x. x ∈ real_closed_interval a b ⟶ f x ≤ B) ⟶ i ≤ B * (b - a)"
-                }
-            ],
-            "prop": [
-                "a ≤ b ",
-                "⟶ has_real_integral f i (real_closed_interval a b) ",
-                "   ⟶ (∀x. x ∈ real_closed_interval a b ⟶ f x ≤ B) ⟶ i ≤ B * (b - a)"
-            ],
-            "steps": [
-                {
-                    "fact_ids": [
-                        "1"
-                    ],
-                    "goal_id": "3",
-                    "method_name": "apply_backward_step",
-                    "param_g": "(%x::real. B)",
-                    "theorem": "has_real_integral_le"
-                },
-                {
-                    "goal_id": "3",
-                    "method_name": "apply_backward_step",
-                    "theorem": "has_real_integral_const"
-                }
-            ],
-            "ty": "thm",
-            "vars": {
-                "B": "real",
-                "a": "real",
-                "b": "real",
-                "f": "real ⇒ real",
-                "i": "real"
-            }
-        },
-        {
-            "attributes": [
-                "hint_backward",
-                "hint_backward1",
-                "hint_forward"
-            ],
-            "name": "real_integral_lbound",
-            "num_gaps": 0,
-            "proof": [
-                {
-                    "args": "a ≤ b",
-                    "id": "0",
-                    "prevs": [],
-                    "rule": "assume",
-                    "th": "a ≤ b ⊢ a ≤ b"
-                },
-                {
-                    "args": "real_integrable_on f (real_closed_interval a b)",
-                    "id": "1",
-                    "prevs": [],
-                    "rule": "assume",
-                    "th": "real_integrable_on f (real_closed_interval a b) ⊢ real_integrable_on f (real_closed_interval a b)"
-                },
-                {
-                    "args": "∀x. x ∈ real_closed_interval a b ⟶ B ≤ f x",
-                    "id": "2",
-                    "prevs": [],
-                    "rule": "assume",
-                    "th": "∀x. x ∈ real_closed_interval a b ⟶ B ≤ f x ⊢ ∀x. x ∈ real_closed_interval a b ⟶ B ≤ f x"
-                },
-                {
-                    "args": "real_integrable_integral",
-                    "id": "3",
-                    "prevs": [
-                        "1"
-                    ],
-                    "rule": "apply_theorem",
-                    "th": "real_integrable_on f (real_closed_interval a b) ⊢ has_real_integral f (real_integral (real_closed_interval a b) f) (real_closed_interval a b)"
-                },
-                {
-                    "args": "has_real_integral_lbound",
-                    "id": "4",
-                    "prevs": [
-                        "0",
-                        "3",
-                        "2"
-                    ],
-                    "rule": "apply_theorem",
-                    "th": "a ≤ b, real_integrable_on f (real_closed_interval a b), ∀x. x ∈ real_closed_interval a b ⟶ B ≤ f x ⊢ B * (b - a) ≤ real_integral (real_closed_interval a b) f"
-                },
-                {
-                    "args": "",
-                    "id": "5",
-                    "prevs": [
-                        "0",
-                        "1",
-                        "2",
-                        "4"
-                    ],
-                    "rule": "intros",
-                    "th": "⊢ a ≤ b ⟶ real_integrable_on f (real_closed_interval a b) ⟶ (∀x. x ∈ real_closed_interval a b ⟶ B ≤ f x) ⟶ B * (b - a) ≤ real_integral (real_closed_interval a b) f"
-                }
-            ],
-            "prop": [
-                "a ≤ b ",
-                "⟶ real_integrable_on f (real_closed_interval a b) ",
-                "   ⟶ (∀x. x ∈ real_closed_interval a b ⟶ B ≤ f x) ",
-                "      ⟶ B * (b - a) ≤ real_integral (real_closed_interval a b) f"
-            ],
-            "steps": [
-                {
-                    "fact_ids": [
-                        "0"
-                    ],
-                    "goal_id": "3",
-                    "method_name": "apply_backward_step",
-                    "param_f": "f",
-                    "theorem": "has_real_integral_lbound"
-                },
-                {
-                    "fact_ids": [
-                        "1"
-                    ],
-                    "goal_id": "3",
-                    "method_name": "apply_backward_step",
-                    "theorem": "real_integrable_integral"
-                }
-            ],
-            "ty": "thm",
-            "vars": {
-                "B": "real",
-                "a": "real",
-                "b": "real",
-                "f": "real ⇒ real"
-            }
-        },
-        {
-            "attributes": [
-                "hint_backward",
-                "hint_backward1",
-                "hint_forward"
-            ],
-            "name": "real_integral_ubound",
-            "num_gaps": 0,
-            "proof": [
-                {
-                    "args": "a ≤ b",
-                    "id": "0",
-                    "prevs": [],
-                    "rule": "assume",
-                    "th": "a ≤ b ⊢ a ≤ b"
-                },
-                {
-                    "args": "real_integrable_on f (real_closed_interval a b)",
-                    "id": "1",
-                    "prevs": [],
-                    "rule": "assume",
-                    "th": "real_integrable_on f (real_closed_interval a b) ⊢ real_integrable_on f (real_closed_interval a b)"
-                },
-                {
-                    "args": "∀x. x ∈ real_closed_interval a b ⟶ f x ≤ B",
-                    "id": "2",
-                    "prevs": [],
-                    "rule": "assume",
-                    "th": "∀x. x ∈ real_closed_interval a b ⟶ f x ≤ B ⊢ ∀x. x ∈ real_closed_interval a b ⟶ f x ≤ B"
-                },
-                {
-                    "args": "real_integrable_integral",
-                    "id": "3",
-                    "prevs": [
-                        "1"
-                    ],
-                    "rule": "apply_theorem",
-                    "th": "real_integrable_on f (real_closed_interval a b) ⊢ has_real_integral f (real_integral (real_closed_interval a b) f) (real_closed_interval a b)"
-                },
-                {
-                    "args": "has_real_integral_ubound",
-                    "id": "4",
-                    "prevs": [
-                        "0",
-                        "3",
-                        "2"
-                    ],
-                    "rule": "apply_theorem",
-                    "th": "a ≤ b, real_integrable_on f (real_closed_interval a b), ∀x. x ∈ real_closed_interval a b ⟶ f x ≤ B ⊢ real_integral (real_closed_interval a b) f ≤ B * (b - a)"
-                },
-                {
-                    "args": "",
-                    "id": "5",
-                    "prevs": [
-                        "0",
-                        "1",
-                        "2",
-                        "4"
-                    ],
-                    "rule": "intros",
-                    "th": "⊢ a ≤ b ⟶ real_integrable_on f (real_closed_interval a b) ⟶ (∀x. x ∈ real_closed_interval a b ⟶ f x ≤ B) ⟶ real_integral (real_closed_interval a b) f ≤ B * (b - a)"
-                }
-            ],
-            "prop": [
-                "a ≤ b ",
-                "⟶ real_integrable_on f (real_closed_interval a b) ",
-                "   ⟶ (∀x. x ∈ real_closed_interval a b ⟶ f x ≤ B) ",
-                "      ⟶ real_integral (real_closed_interval a b) f ≤ B * (b - a)"
-            ],
-            "steps": [
-                {
-                    "fact_ids": [
-                        "0"
-                    ],
-                    "goal_id": "3",
-                    "method_name": "apply_backward_step",
-                    "param_f": "f",
-                    "theorem": "has_real_integral_ubound"
-                },
-                {
-                    "fact_ids": [
-                        "1"
-                    ],
-                    "goal_id": "3",
-                    "method_name": "apply_backward_step",
-                    "theorem": "real_integrable_integral"
-                }
-            ],
-            "ty": "thm",
-            "vars": {
-                "B": "real",
-                "a": "real",
-                "b": "real",
-                "f": "real ⇒ real"
             }
         },
         {
@@ -11539,6 +10770,1465 @@
                 "b": "real",
                 "f": "real ⇒ real",
                 "f1": "real ⇒ real"
+            }
+        },
+        {
+            "attributes": [
+                "hint_backward",
+                "hint_forward"
+            ],
+            "name": "has_real_integral_const",
+            "num_gaps": 0,
+            "proof": [
+                {
+                    "args": "real_poly_neg2, {x: c * b, y: c * a}",
+                    "id": "0",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ c * b - c * a = c * b + -1 * (c * a)"
+                },
+                {
+                    "args": "(plus::real ⇒ real ⇒ real)",
+                    "id": "1",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ (plus::real ⇒ real ⇒ real) = plus"
+                },
+                {
+                    "args": "real_mult_comm, {x: c, y: b}",
+                    "id": "2",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ c * b = b * c"
+                },
+                {
+                    "args": "",
+                    "id": "3",
+                    "prevs": [
+                        "1",
+                        "2"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ plus (c * b) = plus (b * c)"
+                },
+                {
+                    "args": "times (-(1::real))",
+                    "id": "4",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ times (-(1::real)) = times (-1)"
+                },
+                {
+                    "args": "real_mult_comm, {x: c, y: a}",
+                    "id": "5",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ c * a = a * c"
+                },
+                {
+                    "args": "",
+                    "id": "6",
+                    "prevs": [
+                        "4",
+                        "5"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ -1 * (c * a) = -1 * (a * c)"
+                },
+                {
+                    "args": "real_mult_assoc, {x: -(1::real), y: a, z: c}",
+                    "id": "7",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ -1 * (a * c) = -1 * a * c"
+                },
+                {
+                    "args": "(times::real ⇒ real ⇒ real)",
+                    "id": "8",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ (times::real ⇒ real ⇒ real) = times"
+                },
+                {
+                    "args": "real_mult_comm, {x: -(1::real), y: a}",
+                    "id": "9",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ -1 * a = a * -1"
+                },
+                {
+                    "args": "",
+                    "id": "10",
+                    "prevs": [
+                        "8",
+                        "9"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ times (-1 * a) = times (a * -1)"
+                },
+                {
+                    "args": "c",
+                    "id": "11",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ c = c"
+                },
+                {
+                    "args": "",
+                    "id": "12",
+                    "prevs": [
+                        "10",
+                        "11"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ -1 * a * c = a * -1 * c"
+                },
+                {
+                    "args": "",
+                    "id": "13",
+                    "prevs": [
+                        "7",
+                        "12"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ -1 * (a * c) = a * -1 * c"
+                },
+                {
+                    "args": "real_mult_assoc, {x: a, y: -(1::real), z: c}",
+                    "id": "14",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ a * (-1 * c) = a * -1 * c"
+                },
+                {
+                    "args": "",
+                    "id": "15",
+                    "prevs": [
+                        "14"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ a * -1 * c = a * (-1 * c)"
+                },
+                {
+                    "args": "times a",
+                    "id": "16",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ times a = times a"
+                },
+                {
+                    "args": "real_mult_comm, {x: -(1::real), y: c}",
+                    "id": "17",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ -1 * c = c * -1"
+                },
+                {
+                    "args": "",
+                    "id": "18",
+                    "prevs": [
+                        "16",
+                        "17"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ a * (-1 * c) = a * (c * -1)"
+                },
+                {
+                    "args": "",
+                    "id": "19",
+                    "prevs": [
+                        "15",
+                        "18"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ a * -1 * c = a * (c * -1)"
+                },
+                {
+                    "args": "real_mult_assoc, {x: a, y: c, z: -(1::real)}",
+                    "id": "20",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ a * (c * -1) = a * c * -1"
+                },
+                {
+                    "args": "",
+                    "id": "21",
+                    "prevs": [
+                        "19",
+                        "20"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ a * -1 * c = a * c * -1"
+                },
+                {
+                    "args": "",
+                    "id": "22",
+                    "prevs": [
+                        "13",
+                        "21"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ -1 * (a * c) = a * c * -1"
+                },
+                {
+                    "args": "",
+                    "id": "23",
+                    "prevs": [
+                        "6",
+                        "22"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ -1 * (c * a) = a * c * -1"
+                },
+                {
+                    "args": "",
+                    "id": "24",
+                    "prevs": [
+                        "3",
+                        "23"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ c * b + -1 * (c * a) = b * c + a * c * -1"
+                },
+                {
+                    "args": "",
+                    "id": "25",
+                    "prevs": [
+                        "0",
+                        "24"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ c * b - c * a = b * c + a * c * -1"
+                },
+                {
+                    "args": "times c",
+                    "id": "26",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ times c = times c"
+                },
+                {
+                    "args": "real_poly_neg2, {x: b, y: a}",
+                    "id": "27",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ b - a = b + -1 * a"
+                },
+                {
+                    "args": "",
+                    "id": "28",
+                    "prevs": [
+                        "26",
+                        "27"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ c * (b - a) = c * (b + -1 * a)"
+                },
+                {
+                    "args": "plus b",
+                    "id": "29",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ plus b = plus b"
+                },
+                {
+                    "args": "",
+                    "id": "30",
+                    "prevs": [
+                        "29",
+                        "9"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ b + -1 * a = b + a * -1"
+                },
+                {
+                    "args": "",
+                    "id": "31",
+                    "prevs": [
+                        "26",
+                        "30"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ c * (b + -1 * a) = c * (b + a * -1)"
+                },
+                {
+                    "args": "real_add_ldistrib, {x: c, y: b, z: a * -1}",
+                    "id": "32",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ c * (b + a * -1) = c * b + c * (a * -1)"
+                },
+                {
+                    "args": "real_mult_assoc, {x: c, y: a, z: -(1::real)}",
+                    "id": "33",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ c * (a * -1) = c * a * -1"
+                },
+                {
+                    "args": "",
+                    "id": "34",
+                    "prevs": [
+                        "8",
+                        "5"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ times (c * a) = times (a * c)"
+                },
+                {
+                    "args": "-(1::real)",
+                    "id": "35",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ -(1::real) = -1"
+                },
+                {
+                    "args": "",
+                    "id": "36",
+                    "prevs": [
+                        "34",
+                        "35"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ c * a * -1 = a * c * -1"
+                },
+                {
+                    "args": "",
+                    "id": "37",
+                    "prevs": [
+                        "33",
+                        "36"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ c * (a * -1) = a * c * -1"
+                },
+                {
+                    "args": "",
+                    "id": "38",
+                    "prevs": [
+                        "3",
+                        "37"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ c * b + c * (a * -1) = b * c + a * c * -1"
+                },
+                {
+                    "args": "",
+                    "id": "39",
+                    "prevs": [
+                        "32",
+                        "38"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ c * (b + a * -1) = b * c + a * c * -1"
+                },
+                {
+                    "args": "",
+                    "id": "40",
+                    "prevs": [
+                        "31",
+                        "39"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ c * (b + -1 * a) = b * c + a * c * -1"
+                },
+                {
+                    "args": "",
+                    "id": "41",
+                    "prevs": [
+                        "28",
+                        "40"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ c * (b - a) = b * c + a * c * -1"
+                },
+                {
+                    "args": "",
+                    "id": "42",
+                    "prevs": [
+                        "41"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ b * c + a * c * -1 = c * (b - a)"
+                },
+                {
+                    "args": "",
+                    "id": "43",
+                    "prevs": [
+                        "25",
+                        "42"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ c * b - c * a = c * (b - a)"
+                },
+                {
+                    "args": "implies ((?a::real) ≤ ?b)",
+                    "id": "44",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ (implies ((?a::real) ≤ ?b)) = (implies (?a ≤ ?b))"
+                },
+                {
+                    "args": "implies (∀x. x ∈ real_closed_interval ?a ?b ⟶ has_real_derivative (λy. c * y) (?f1 x) (within (atreal x) (real_closed_interval ?a ?b)))",
+                    "id": "45",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ (implies (∀x. x ∈ real_closed_interval ?a ?b ⟶ has_real_derivative (λy. c * y) (?f1 x) (within (atreal x) (real_closed_interval ?a ?b)))) = (implies (∀x. x ∈ real_closed_interval ?a ?b ⟶ has_real_derivative (λy. c * y) (?f1 x) (within (atreal x) (real_closed_interval ?a ?b))))"
+                },
+                {
+                    "args": "has_real_integral ?f1",
+                    "id": "46",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ has_real_integral ?f1 = has_real_integral ?f1"
+                },
+                {
+                    "args": "(minus::real ⇒ real ⇒ real)",
+                    "id": "47",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ (minus::real ⇒ real ⇒ real) = minus"
+                },
+                {
+                    "args": "(λy. c * y) ?b",
+                    "id": "48",
+                    "prevs": [],
+                    "rule": "beta_conv",
+                    "th": "⊢ (λy. c * y) ?b = c * ?b"
+                },
+                {
+                    "args": "",
+                    "id": "49",
+                    "prevs": [
+                        "47",
+                        "48"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ minus ((λy. c * y) ?b) = minus (c * ?b)"
+                },
+                {
+                    "args": "(λy. c * y) ?a",
+                    "id": "50",
+                    "prevs": [],
+                    "rule": "beta_conv",
+                    "th": "⊢ (λy. c * y) ?a = c * ?a"
+                },
+                {
+                    "args": "",
+                    "id": "51",
+                    "prevs": [
+                        "49",
+                        "50"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ (λy. c * y) ?b - (λy. c * y) ?a = c * ?b - c * ?a"
+                },
+                {
+                    "args": "",
+                    "id": "52",
+                    "prevs": [
+                        "46",
+                        "51"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ has_real_integral ?f1 ((λy. c * y) ?b - (λy. c * y) ?a) = has_real_integral ?f1 (c * ?b - c * ?a)"
+                },
+                {
+                    "args": "real_closed_interval ?a ?b",
+                    "id": "53",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ real_closed_interval ?a ?b = real_closed_interval ?a ?b"
+                },
+                {
+                    "args": "",
+                    "id": "54",
+                    "prevs": [
+                        "52",
+                        "53"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ has_real_integral ?f1 ((λy. c * y) ?b - (λy. c * y) ?a) (real_closed_interval ?a ?b) ⟷ has_real_integral ?f1 (c * ?b - c * ?a) (real_closed_interval ?a ?b)"
+                },
+                {
+                    "args": "",
+                    "id": "55",
+                    "prevs": [
+                        "45",
+                        "54"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ ((∀x. x ∈ real_closed_interval ?a ?b ⟶ has_real_derivative (λy. c * y) (?f1 x) (within (atreal x) (real_closed_interval ?a ?b))) ⟶ has_real_integral ?f1 ((λy. c * y) ?b - (λy. c * y) ?a) (real_closed_interval ?a ?b)) ⟷ ((∀x. x ∈ real_closed_interval ?a ?b ⟶ has_real_derivative (λy. c * y) (?f1 x) (within (atreal x) (real_closed_interval ?a ?b))) ⟶ has_real_integral ?f1 (c * ?b - c * ?a) (real_closed_interval ?a ?b))"
+                },
+                {
+                    "args": "",
+                    "id": "56",
+                    "prevs": [
+                        "44",
+                        "55"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ (?a ≤ ?b ⟶ (∀x. x ∈ real_closed_interval ?a ?b ⟶ has_real_derivative (λy. c * y) (?f1 x) (within (atreal x) (real_closed_interval ?a ?b))) ⟶ has_real_integral ?f1 ((λy. c * y) ?b - (λy. c * y) ?a) (real_closed_interval ?a ?b)) ⟷ (?a ≤ ?b ⟶ (∀x. x ∈ real_closed_interval ?a ?b ⟶ has_real_derivative (λy. c * y) (?f1 x) (within (atreal x) (real_closed_interval ?a ?b))) ⟶ has_real_integral ?f1 (c * ?b - c * ?a) (real_closed_interval ?a ?b))"
+                },
+                {
+                    "args": "real_fundamental_theorem_of_calculus",
+                    "id": "57",
+                    "prevs": [],
+                    "rule": "theorem",
+                    "th": ""
+                },
+                {
+                    "args": "{f: λy. c * y}",
+                    "id": "58",
+                    "prevs": [
+                        "57"
+                    ],
+                    "rule": "substitution",
+                    "th": "⊢ ?a ≤ ?b ⟶ (∀x. x ∈ real_closed_interval ?a ?b ⟶ has_real_derivative (λy. c * y) (?f1 x) (within (atreal x) (real_closed_interval ?a ?b))) ⟶ has_real_integral ?f1 ((λy. c * y) ?b - (λy. c * y) ?a) (real_closed_interval ?a ?b)"
+                },
+                {
+                    "args": "",
+                    "id": "59",
+                    "prevs": [
+                        "56",
+                        "58"
+                    ],
+                    "rule": "equal_elim",
+                    "th": "⊢ ?a ≤ ?b ⟶ (∀x. x ∈ real_closed_interval ?a ?b ⟶ has_real_derivative (λy. c * y) (?f1 x) (within (atreal x) (real_closed_interval ?a ?b))) ⟶ has_real_integral ?f1 (c * ?b - c * ?a) (real_closed_interval ?a ?b)"
+                },
+                {
+                    "args": "{a: a, b: b, f1: λx::real. c}",
+                    "id": "60",
+                    "prevs": [
+                        "59"
+                    ],
+                    "rule": "substitution",
+                    "th": "⊢ a ≤ b ⟶ (∀x. x ∈ real_closed_interval a b ⟶ has_real_derivative (λy. c * y) ((λx1. c) x) (within (atreal x) (real_closed_interval a b))) ⟶ has_real_integral (λx. c) (c * b - c * a) (real_closed_interval a b)"
+                },
+                {
+                    "args": "a ≤ b",
+                    "id": "61",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "a ≤ b ⊢ a ≤ b"
+                },
+                {
+                    "args": "",
+                    "id": "62",
+                    "prevs": [
+                        "60",
+                        "61"
+                    ],
+                    "rule": "implies_elim",
+                    "th": "a ≤ b ⊢ (∀x. x ∈ real_closed_interval a b ⟶ has_real_derivative (λy. c * y) ((λx1. c) x) (within (atreal x) (real_closed_interval a b))) ⟶ has_real_integral (λx. c) (c * b - c * a) (real_closed_interval a b)"
+                },
+                {
+                    "args": "(all::(real ⇒ bool) ⇒ bool)",
+                    "id": "63",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ (all::(real ⇒ bool) ⇒ bool) = all"
+                },
+                {
+                    "args": "implies (x ∈ real_closed_interval a b)",
+                    "id": "64",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ (implies (x ∈ real_closed_interval a b)) = (implies (x ∈ real_closed_interval a b))"
+                },
+                {
+                    "args": "has_real_derivative (λy. c * y)",
+                    "id": "65",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ has_real_derivative (λy. c * y) = has_real_derivative (λy. c * y)"
+                },
+                {
+                    "args": "(λx1::real. c) x",
+                    "id": "66",
+                    "prevs": [],
+                    "rule": "beta_conv",
+                    "th": "⊢ (λx1::real. c) x = c"
+                },
+                {
+                    "args": "",
+                    "id": "67",
+                    "prevs": [
+                        "65",
+                        "66"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ has_real_derivative (λy. c * y) ((λx1::real. c) x) = has_real_derivative (λy. c * y) c"
+                },
+                {
+                    "args": "within (atreal x) (real_closed_interval a b)",
+                    "id": "68",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ within (atreal x) (real_closed_interval a b) = within (atreal x) (real_closed_interval a b)"
+                },
+                {
+                    "args": "",
+                    "id": "69",
+                    "prevs": [
+                        "67",
+                        "68"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ has_real_derivative (λy. c * y) ((λx1. c) x) (within (atreal x) (real_closed_interval a b)) ⟷ has_real_derivative (λy. c * y) c (within (atreal x) (real_closed_interval a b))"
+                },
+                {
+                    "args": "",
+                    "id": "70",
+                    "prevs": [
+                        "64",
+                        "69"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ (x ∈ real_closed_interval a b ⟶ has_real_derivative (λy. c * y) ((λx1. c) x) (within (atreal x) (real_closed_interval a b))) ⟷ (x ∈ real_closed_interval a b ⟶ has_real_derivative (λy. c * y) c (within (atreal x) (real_closed_interval a b)))"
+                },
+                {
+                    "args": "(x::real)",
+                    "id": "71",
+                    "prevs": [
+                        "70"
+                    ],
+                    "rule": "abstraction",
+                    "th": "⊢ (λx. x ∈ real_closed_interval a b ⟶ has_real_derivative (λy. c * y) ((λx1. c) x) (within (atreal x) (real_closed_interval a b))) = (λx. x ∈ real_closed_interval a b ⟶ has_real_derivative (λy. c * y) c (within (atreal x) (real_closed_interval a b)))"
+                },
+                {
+                    "args": "",
+                    "id": "72",
+                    "prevs": [
+                        "63",
+                        "71"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ (∀x. x ∈ real_closed_interval a b ⟶ has_real_derivative (λy. c * y) ((λx1. c) x) (within (atreal x) (real_closed_interval a b))) ⟷ (∀x. x ∈ real_closed_interval a b ⟶ has_real_derivative (λy. c * y) c (within (atreal x) (real_closed_interval a b)))"
+                },
+                {
+                    "args": "",
+                    "id": "73",
+                    "prevs": [
+                        "72"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ (∀x. x ∈ real_closed_interval a b ⟶ has_real_derivative (λy. c * y) c (within (atreal x) (real_closed_interval a b))) ⟷ (∀x. x ∈ real_closed_interval a b ⟶ has_real_derivative (λy. c * y) ((λx1. c) x) (within (atreal x) (real_closed_interval a b)))"
+                },
+                {
+                    "args": "real_mul_rid, {x: c}",
+                    "id": "74",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ c * 1 = c"
+                },
+                {
+                    "args": "has_real_derivative_id, {net: within (atreal x) (real_closed_interval a b)}",
+                    "id": "75",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ has_real_derivative (λy. y) 1 (within (atreal x) (real_closed_interval a b))"
+                },
+                {
+                    "args": "has_real_derivative_lmul_within, {c: c, f: λx1::real. x1, f1: (1::real), s: real_closed_interval a b, x: (x::real)}",
+                    "id": "76",
+                    "prevs": [
+                        "75"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ has_real_derivative (λy. c * y) (c * 1) (within (atreal x) (real_closed_interval a b))"
+                },
+                {
+                    "args": "",
+                    "id": "77",
+                    "prevs": [
+                        "74",
+                        "76"
+                    ],
+                    "rule": "rewrite_fact_with_prev",
+                    "th": "⊢ has_real_derivative (λy. c * y) c (within (atreal x) (real_closed_interval a b))"
+                },
+                {
+                    "args": "x ∈ real_closed_interval a b",
+                    "id": "78",
+                    "prevs": [
+                        "77"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ x ∈ real_closed_interval a b ⟶ has_real_derivative (λy. c * y) c (within (atreal x) (real_closed_interval a b))"
+                },
+                {
+                    "args": "(x::real)",
+                    "id": "79",
+                    "prevs": [
+                        "78"
+                    ],
+                    "rule": "forall_intr",
+                    "th": "⊢ ∀x. x ∈ real_closed_interval a b ⟶ has_real_derivative (λy. c * y) c (within (atreal x) (real_closed_interval a b))"
+                },
+                {
+                    "args": "",
+                    "id": "80",
+                    "prevs": [
+                        "73",
+                        "79"
+                    ],
+                    "rule": "equal_elim",
+                    "th": "⊢ ∀x. x ∈ real_closed_interval a b ⟶ has_real_derivative (λy. c * y) ((λx1. c) x) (within (atreal x) (real_closed_interval a b))"
+                },
+                {
+                    "args": "",
+                    "id": "81",
+                    "prevs": [
+                        "62",
+                        "80"
+                    ],
+                    "rule": "implies_elim",
+                    "th": "a ≤ b ⊢ has_real_integral (λx. c) (c * b - c * a) (real_closed_interval a b)"
+                },
+                {
+                    "args": "",
+                    "id": "82",
+                    "prevs": [
+                        "43",
+                        "81"
+                    ],
+                    "rule": "rewrite_fact_with_prev",
+                    "th": "a ≤ b ⊢ has_real_integral (λx. c) (c * (b - a)) (real_closed_interval a b)"
+                },
+                {
+                    "args": "a ≤ b",
+                    "id": "83",
+                    "prevs": [
+                        "82"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ a ≤ b ⟶ has_real_integral (λx. c) (c * (b - a)) (real_closed_interval a b)"
+                }
+            ],
+            "prop": "a ≤ b ⟶ has_real_integral (λx. c) (c * (b - a)) (real_closed_interval a b)",
+            "source": {
+                "function": "has_real_integral_const",
+                "line": 825,
+                "module": "scripts.library_pyproofs.realintegral"
+            },
+            "ty": "thm",
+            "vars": {
+                "a": "real",
+                "b": "real",
+                "c": "real"
+            }
+        },
+        {
+            "attributes": [
+                "hint_backward"
+            ],
+            "name": "real_integrable_const",
+            "num_gaps": 0,
+            "proof": [
+                {
+                    "args": "real_le_total, {x: a, y: b}",
+                    "id": "0",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ a ≤ b ∨ b ≤ a"
+                },
+                {
+                    "args": "",
+                    "id": "1",
+                    "prevs": [],
+                    "rule": "subproof",
+                    "th": "⊢ a ≤ b ⟶ (∃y. has_real_integral (λx. c) y (real_closed_interval a b))"
+                },
+                {
+                    "args": "a ≤ b",
+                    "id": "1.0",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "a ≤ b ⊢ a ≤ b"
+                },
+                {
+                    "args": "has_real_integral_const, {a: a, b: b, c: c}",
+                    "id": "1.1",
+                    "prevs": [
+                        "1.0"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "a ≤ b ⊢ has_real_integral (λx. c) (c * (b - a)) (real_closed_interval a b)"
+                },
+                {
+                    "args": "exI, {P: λy. has_real_integral (λx. c) y (real_closed_interval a b), a: c * (b - a)}",
+                    "id": "1.2",
+                    "prevs": [
+                        "1.1"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "a ≤ b ⊢ ∃a1. has_real_integral (λx. c) a1 (real_closed_interval a b)"
+                },
+                {
+                    "args": "",
+                    "id": "1.3",
+                    "prevs": [
+                        "1.0",
+                        "1.2"
+                    ],
+                    "rule": "intros",
+                    "th": "⊢ a ≤ b ⟶ (∃y. has_real_integral (λx. c) y (real_closed_interval a b))"
+                },
+                {
+                    "args": "",
+                    "id": "2",
+                    "prevs": [],
+                    "rule": "subproof",
+                    "th": "⊢ b ≤ a ⟶ (∃y. has_real_integral (λx. c) y (real_closed_interval a b))"
+                },
+                {
+                    "args": "b ≤ a",
+                    "id": "2.0",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "b ≤ a ⊢ b ≤ a"
+                },
+                {
+                    "args": "has_real_integral_null, {a: a, b: b, f: λx::real. c}",
+                    "id": "2.1",
+                    "prevs": [
+                        "2.0"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "b ≤ a ⊢ has_real_integral (λx. c) 0 (real_closed_interval a b)"
+                },
+                {
+                    "args": "exI, {P: λy. has_real_integral (λx. c) y (real_closed_interval a b), a: (0::real)}",
+                    "id": "2.2",
+                    "prevs": [
+                        "2.1"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "b ≤ a ⊢ ∃a1. has_real_integral (λx. c) a1 (real_closed_interval a b)"
+                },
+                {
+                    "args": "",
+                    "id": "2.3",
+                    "prevs": [
+                        "2.0",
+                        "2.2"
+                    ],
+                    "rule": "intros",
+                    "th": "⊢ b ≤ a ⟶ (∃y. has_real_integral (λx. c) y (real_closed_interval a b))"
+                },
+                {
+                    "args": "disjE",
+                    "id": "3",
+                    "prevs": [
+                        "0",
+                        "1",
+                        "2"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "⊢ ∃y. has_real_integral (λx. c) y (real_closed_interval a b)"
+                },
+                {
+                    "args": "real_integrable_on_def, real_integrable_on (λx. c) (real_closed_interval a b)",
+                    "id": "4",
+                    "prevs": [
+                        "3"
+                    ],
+                    "rule": "rewrite_goal",
+                    "th": "⊢ real_integrable_on (λx. c) (real_closed_interval a b)"
+                },
+                {
+                    "args": "",
+                    "id": "5",
+                    "prevs": [
+                        "4"
+                    ],
+                    "rule": "intros",
+                    "th": "⊢ real_integrable_on (λx. c) (real_closed_interval a b)"
+                }
+            ],
+            "prop": "real_integrable_on (λx. c) (real_closed_interval a b)",
+            "steps": [
+                {
+                    "goal_id": "0",
+                    "method_name": "rewrite_goal",
+                    "theorem": "real_integrable_on_def"
+                },
+                {
+                    "goal": "a <= b | b <= a",
+                    "goal_id": "0",
+                    "method_name": "cut"
+                },
+                {
+                    "goal_id": "0",
+                    "method_name": "apply_backward_step",
+                    "theorem": "real_le_total"
+                },
+                {
+                    "fact_ids": [
+                        "0"
+                    ],
+                    "goal_id": "1",
+                    "method_name": "apply_backward_step",
+                    "theorem": "disjE"
+                },
+                {
+                    "goal_id": "1",
+                    "method_name": "introduction"
+                },
+                {
+                    "goal_id": "1.1",
+                    "method_name": "inst_exists_goal",
+                    "s": "c * (b - a)"
+                },
+                {
+                    "goal_id": "1.1",
+                    "method_name": "apply_backward_step",
+                    "theorem": "has_real_integral_const"
+                },
+                {
+                    "goal_id": "2",
+                    "method_name": "introduction"
+                },
+                {
+                    "goal_id": "2.1",
+                    "method_name": "inst_exists_goal",
+                    "s": "(0::real)"
+                },
+                {
+                    "goal_id": "2.1",
+                    "method_name": "apply_backward_step",
+                    "theorem": "has_real_integral_null"
+                }
+            ],
+            "ty": "thm",
+            "vars": {
+                "a": "real",
+                "b": "real",
+                "c": "real"
+            }
+        },
+        {
+            "attributes": [
+                "hint_rewrite"
+            ],
+            "name": "real_integral_const",
+            "num_gaps": 0,
+            "proof": [
+                {
+                    "args": "a ≤ b",
+                    "id": "0",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "a ≤ b ⊢ a ≤ b"
+                },
+                {
+                    "args": "has_real_integral_const, {a: a, b: b, c: c}",
+                    "id": "1",
+                    "prevs": [
+                        "0"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "a ≤ b ⊢ has_real_integral (λx. c) (c * (b - a)) (real_closed_interval a b)"
+                },
+                {
+                    "args": "real_integral_unique",
+                    "id": "2",
+                    "prevs": [
+                        "1"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "a ≤ b ⊢ real_integral (real_closed_interval a b) (λx. c) = c * (b - a)"
+                },
+                {
+                    "args": "",
+                    "id": "3",
+                    "prevs": [
+                        "0",
+                        "2"
+                    ],
+                    "rule": "intros",
+                    "th": "⊢ a ≤ b ⟶ real_integral (real_closed_interval a b) (λx. c) = c * (b - a)"
+                }
+            ],
+            "prop": "a ≤ b ⟶ real_integral (real_closed_interval a b) (λx. c) = c * (b - a)",
+            "steps": [
+                {
+                    "goal_id": "1",
+                    "method_name": "apply_backward_step",
+                    "theorem": "real_integral_unique"
+                },
+                {
+                    "goal_id": "1",
+                    "method_name": "apply_backward_step",
+                    "theorem": "has_real_integral_const"
+                }
+            ],
+            "ty": "thm",
+            "vars": {
+                "a": "real",
+                "b": "real",
+                "c": "real"
+            }
+        },
+        {
+            "name": "real_integral_const_evalat",
+            "num_gaps": 0,
+            "proof": [
+                {
+                    "args": "a ≤ b",
+                    "id": "0",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "a ≤ b ⊢ a ≤ b"
+                },
+                {
+                    "args": "c * (b - a) = c * b - c * a",
+                    "id": "1",
+                    "prevs": [],
+                    "rule": "real_norm",
+                    "th": "⊢ c * (b - a) = c * b - c * a"
+                },
+                {
+                    "args": "evalat_def, c * (b - a) = evalat (λx. c * x) a b",
+                    "id": "2",
+                    "prevs": [
+                        "1"
+                    ],
+                    "rule": "rewrite_goal",
+                    "th": "a ≤ b ⊢ c * (b - a) = evalat (λx. c * x) a b"
+                },
+                {
+                    "args": "real_integral_const, real_integral (real_closed_interval a b) (λx. c) = evalat (λx. c * x) a b",
+                    "id": "3",
+                    "prevs": [
+                        "2",
+                        "0"
+                    ],
+                    "rule": "rewrite_goal",
+                    "th": "a ≤ b ⊢ real_integral (real_closed_interval a b) (λx. c) = evalat (λx. c * x) a b"
+                },
+                {
+                    "args": "",
+                    "id": "4",
+                    "prevs": [
+                        "0",
+                        "3"
+                    ],
+                    "rule": "intros",
+                    "th": "⊢ a ≤ b ⟶ real_integral (real_closed_interval a b) (λx. c) = evalat (λx. c * x) a b"
+                }
+            ],
+            "prop": [
+                "a ≤ b ",
+                "⟶ real_integral (real_closed_interval a b) (λx. c) = evalat (λx. c * x) a b"
+            ],
+            "steps": [
+                {
+                    "fact_ids": [
+                        "0"
+                    ],
+                    "goal_id": "1",
+                    "method_name": "rewrite_goal",
+                    "sym": "false",
+                    "theorem": "real_integral_const"
+                },
+                {
+                    "goal_id": "1",
+                    "method_name": "rewrite_goal",
+                    "sym": "",
+                    "theorem": "evalat_def"
+                },
+                {
+                    "goal_id": "1",
+                    "method_name": "real_norm"
+                }
+            ],
+            "ty": "thm",
+            "vars": {
+                "a": "real",
+                "b": "real",
+                "c": "real"
+            }
+        },
+        {
+            "attributes": [
+                "hint_backward",
+                "hint_backward1",
+                "hint_forward"
+            ],
+            "name": "has_real_integral_lbound",
+            "num_gaps": 0,
+            "proof": [
+                {
+                    "args": "a ≤ b",
+                    "id": "0",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "a ≤ b ⊢ a ≤ b"
+                },
+                {
+                    "args": "has_real_integral f i (real_closed_interval a b)",
+                    "id": "1",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "has_real_integral f i (real_closed_interval a b) ⊢ has_real_integral f i (real_closed_interval a b)"
+                },
+                {
+                    "args": "∀x. x ∈ real_closed_interval a b ⟶ B ≤ f x",
+                    "id": "2",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "∀x. x ∈ real_closed_interval a b ⟶ B ≤ f x ⊢ ∀x. x ∈ real_closed_interval a b ⟶ B ≤ f x"
+                },
+                {
+                    "args": "has_real_integral_const, {a: a, b: b, c: B}",
+                    "id": "3",
+                    "prevs": [
+                        "0"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "a ≤ b ⊢ has_real_integral (λx. B) (B * (b - a)) (real_closed_interval a b)"
+                },
+                {
+                    "args": "has_real_integral_le",
+                    "id": "4",
+                    "prevs": [
+                        "3",
+                        "1",
+                        "2"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "a ≤ b, has_real_integral f i (real_closed_interval a b), ∀x. x ∈ real_closed_interval a b ⟶ B ≤ f x ⊢ B * (b - a) ≤ i"
+                },
+                {
+                    "args": "",
+                    "id": "5",
+                    "prevs": [
+                        "0",
+                        "1",
+                        "2",
+                        "4"
+                    ],
+                    "rule": "intros",
+                    "th": "⊢ a ≤ b ⟶ has_real_integral f i (real_closed_interval a b) ⟶ (∀x. x ∈ real_closed_interval a b ⟶ B ≤ f x) ⟶ B * (b - a) ≤ i"
+                }
+            ],
+            "prop": [
+                "a ≤ b ",
+                "⟶ has_real_integral f i (real_closed_interval a b) ",
+                "   ⟶ (∀x. x ∈ real_closed_interval a b ⟶ B ≤ f x) ⟶ B * (b - a) ≤ i"
+            ],
+            "steps": [
+                {
+                    "goal_id": "3",
+                    "method_name": "apply_backward_step",
+                    "param_f": "(%x::real. B)",
+                    "param_g": "f",
+                    "param_s": "(real_closed_interval a b)",
+                    "theorem": "has_real_integral_le"
+                },
+                {
+                    "fact_ids": [
+                        "0"
+                    ],
+                    "goal_id": "3",
+                    "method_name": "apply_backward_step",
+                    "theorem": "has_real_integral_const"
+                }
+            ],
+            "ty": "thm",
+            "vars": {
+                "B": "real",
+                "a": "real",
+                "b": "real",
+                "f": "real ⇒ real",
+                "i": "real"
+            }
+        },
+        {
+            "attributes": [
+                "hint_backward",
+                "hint_backward1",
+                "hint_forward"
+            ],
+            "name": "has_real_integral_ubound",
+            "num_gaps": 0,
+            "proof": [
+                {
+                    "args": "a ≤ b",
+                    "id": "0",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "a ≤ b ⊢ a ≤ b"
+                },
+                {
+                    "args": "has_real_integral f i (real_closed_interval a b)",
+                    "id": "1",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "has_real_integral f i (real_closed_interval a b) ⊢ has_real_integral f i (real_closed_interval a b)"
+                },
+                {
+                    "args": "∀x. x ∈ real_closed_interval a b ⟶ f x ≤ B",
+                    "id": "2",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "∀x. x ∈ real_closed_interval a b ⟶ f x ≤ B ⊢ ∀x. x ∈ real_closed_interval a b ⟶ f x ≤ B"
+                },
+                {
+                    "args": "has_real_integral_const, {a: a, b: b, c: B}",
+                    "id": "3",
+                    "prevs": [
+                        "0"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "a ≤ b, has_real_integral f i (real_closed_interval a b), ∀x. x ∈ real_closed_interval a b ⟶ f x ≤ B ⊢ has_real_integral (λx. B) (B * (b - a)) (real_closed_interval a b)"
+                },
+                {
+                    "args": "has_real_integral_le",
+                    "id": "4",
+                    "prevs": [
+                        "1",
+                        "3",
+                        "2"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "has_real_integral f i (real_closed_interval a b), a ≤ b, ∀x. x ∈ real_closed_interval a b ⟶ f x ≤ B ⊢ i ≤ B * (b - a)"
+                },
+                {
+                    "args": "",
+                    "id": "5",
+                    "prevs": [
+                        "0",
+                        "1",
+                        "2",
+                        "4"
+                    ],
+                    "rule": "intros",
+                    "th": "⊢ a ≤ b ⟶ has_real_integral f i (real_closed_interval a b) ⟶ (∀x. x ∈ real_closed_interval a b ⟶ f x ≤ B) ⟶ i ≤ B * (b - a)"
+                }
+            ],
+            "prop": [
+                "a ≤ b ",
+                "⟶ has_real_integral f i (real_closed_interval a b) ",
+                "   ⟶ (∀x. x ∈ real_closed_interval a b ⟶ f x ≤ B) ⟶ i ≤ B * (b - a)"
+            ],
+            "steps": [
+                {
+                    "fact_ids": [
+                        "1"
+                    ],
+                    "goal_id": "3",
+                    "method_name": "apply_backward_step",
+                    "param_g": "(%x::real. B)",
+                    "theorem": "has_real_integral_le"
+                },
+                {
+                    "goal_id": "3",
+                    "method_name": "apply_backward_step",
+                    "theorem": "has_real_integral_const"
+                }
+            ],
+            "ty": "thm",
+            "vars": {
+                "B": "real",
+                "a": "real",
+                "b": "real",
+                "f": "real ⇒ real",
+                "i": "real"
+            }
+        },
+        {
+            "attributes": [
+                "hint_backward",
+                "hint_backward1",
+                "hint_forward"
+            ],
+            "name": "real_integral_lbound",
+            "num_gaps": 0,
+            "proof": [
+                {
+                    "args": "a ≤ b",
+                    "id": "0",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "a ≤ b ⊢ a ≤ b"
+                },
+                {
+                    "args": "real_integrable_on f (real_closed_interval a b)",
+                    "id": "1",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "real_integrable_on f (real_closed_interval a b) ⊢ real_integrable_on f (real_closed_interval a b)"
+                },
+                {
+                    "args": "∀x. x ∈ real_closed_interval a b ⟶ B ≤ f x",
+                    "id": "2",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "∀x. x ∈ real_closed_interval a b ⟶ B ≤ f x ⊢ ∀x. x ∈ real_closed_interval a b ⟶ B ≤ f x"
+                },
+                {
+                    "args": "real_integrable_integral",
+                    "id": "3",
+                    "prevs": [
+                        "1"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "real_integrable_on f (real_closed_interval a b) ⊢ has_real_integral f (real_integral (real_closed_interval a b) f) (real_closed_interval a b)"
+                },
+                {
+                    "args": "has_real_integral_lbound",
+                    "id": "4",
+                    "prevs": [
+                        "0",
+                        "3",
+                        "2"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "a ≤ b, real_integrable_on f (real_closed_interval a b), ∀x. x ∈ real_closed_interval a b ⟶ B ≤ f x ⊢ B * (b - a) ≤ real_integral (real_closed_interval a b) f"
+                },
+                {
+                    "args": "",
+                    "id": "5",
+                    "prevs": [
+                        "0",
+                        "1",
+                        "2",
+                        "4"
+                    ],
+                    "rule": "intros",
+                    "th": "⊢ a ≤ b ⟶ real_integrable_on f (real_closed_interval a b) ⟶ (∀x. x ∈ real_closed_interval a b ⟶ B ≤ f x) ⟶ B * (b - a) ≤ real_integral (real_closed_interval a b) f"
+                }
+            ],
+            "prop": [
+                "a ≤ b ",
+                "⟶ real_integrable_on f (real_closed_interval a b) ",
+                "   ⟶ (∀x. x ∈ real_closed_interval a b ⟶ B ≤ f x) ",
+                "      ⟶ B * (b - a) ≤ real_integral (real_closed_interval a b) f"
+            ],
+            "steps": [
+                {
+                    "fact_ids": [
+                        "0"
+                    ],
+                    "goal_id": "3",
+                    "method_name": "apply_backward_step",
+                    "param_f": "f",
+                    "theorem": "has_real_integral_lbound"
+                },
+                {
+                    "fact_ids": [
+                        "1"
+                    ],
+                    "goal_id": "3",
+                    "method_name": "apply_backward_step",
+                    "theorem": "real_integrable_integral"
+                }
+            ],
+            "ty": "thm",
+            "vars": {
+                "B": "real",
+                "a": "real",
+                "b": "real",
+                "f": "real ⇒ real"
+            }
+        },
+        {
+            "attributes": [
+                "hint_backward",
+                "hint_backward1",
+                "hint_forward"
+            ],
+            "name": "real_integral_ubound",
+            "num_gaps": 0,
+            "proof": [
+                {
+                    "args": "a ≤ b",
+                    "id": "0",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "a ≤ b ⊢ a ≤ b"
+                },
+                {
+                    "args": "real_integrable_on f (real_closed_interval a b)",
+                    "id": "1",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "real_integrable_on f (real_closed_interval a b) ⊢ real_integrable_on f (real_closed_interval a b)"
+                },
+                {
+                    "args": "∀x. x ∈ real_closed_interval a b ⟶ f x ≤ B",
+                    "id": "2",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "∀x. x ∈ real_closed_interval a b ⟶ f x ≤ B ⊢ ∀x. x ∈ real_closed_interval a b ⟶ f x ≤ B"
+                },
+                {
+                    "args": "real_integrable_integral",
+                    "id": "3",
+                    "prevs": [
+                        "1"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "real_integrable_on f (real_closed_interval a b) ⊢ has_real_integral f (real_integral (real_closed_interval a b) f) (real_closed_interval a b)"
+                },
+                {
+                    "args": "has_real_integral_ubound",
+                    "id": "4",
+                    "prevs": [
+                        "0",
+                        "3",
+                        "2"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "a ≤ b, real_integrable_on f (real_closed_interval a b), ∀x. x ∈ real_closed_interval a b ⟶ f x ≤ B ⊢ real_integral (real_closed_interval a b) f ≤ B * (b - a)"
+                },
+                {
+                    "args": "",
+                    "id": "5",
+                    "prevs": [
+                        "0",
+                        "1",
+                        "2",
+                        "4"
+                    ],
+                    "rule": "intros",
+                    "th": "⊢ a ≤ b ⟶ real_integrable_on f (real_closed_interval a b) ⟶ (∀x. x ∈ real_closed_interval a b ⟶ f x ≤ B) ⟶ real_integral (real_closed_interval a b) f ≤ B * (b - a)"
+                }
+            ],
+            "prop": [
+                "a ≤ b ",
+                "⟶ real_integrable_on f (real_closed_interval a b) ",
+                "   ⟶ (∀x. x ∈ real_closed_interval a b ⟶ f x ≤ B) ",
+                "      ⟶ real_integral (real_closed_interval a b) f ≤ B * (b - a)"
+            ],
+            "steps": [
+                {
+                    "fact_ids": [
+                        "0"
+                    ],
+                    "goal_id": "3",
+                    "method_name": "apply_backward_step",
+                    "param_f": "f",
+                    "theorem": "has_real_integral_ubound"
+                },
+                {
+                    "fact_ids": [
+                        "1"
+                    ],
+                    "goal_id": "3",
+                    "method_name": "apply_backward_step",
+                    "theorem": "real_integrable_integral"
+                }
+            ],
+            "ty": "thm",
+            "vars": {
+                "B": "real",
+                "a": "real",
+                "b": "real",
+                "f": "real ⇒ real"
             }
         },
         {

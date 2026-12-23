@@ -815,15 +815,6 @@
             }
         },
         {
-            "name": "real_ge_divide",
-            "prop": "x ≥ 0 ⟶ y > 0 ⟶ x / y ≥ 0",
-            "ty": "thm",
-            "vars": {
-                "x": "real",
-                "y": "real"
-            }
-        },
-        {
             "name": "real_gt_add",
             "num_gaps": 0,
             "proof": [
@@ -1326,15 +1317,6 @@
                 "line": 215,
                 "module": "scripts.library_pyproofs.real"
             },
-            "ty": "thm",
-            "vars": {
-                "x": "real",
-                "y": "real"
-            }
-        },
-        {
-            "name": "real_gt_mul",
-            "prop": "x > 0 ⟶ y > 0 ⟶ x * y > 0",
             "ty": "thm",
             "vars": {
                 "x": "real",
@@ -7574,6 +7556,165 @@
                     "theorem": "conjD2"
                 }
             ],
+            "ty": "thm",
+            "vars": {
+                "x": "real",
+                "y": "real"
+            }
+        },
+        {
+            "name": "real_gt_mul",
+            "num_gaps": 0,
+            "proof": [
+                {
+                    "args": "implies",
+                    "id": "0",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ implies = implies"
+                },
+                {
+                    "args": "greater_def",
+                    "id": "1",
+                    "prevs": [],
+                    "rule": "theorem",
+                    "th": ""
+                },
+                {
+                    "args": "{'a: real, m: x, n: (0::real)}",
+                    "id": "2",
+                    "prevs": [
+                        "1"
+                    ],
+                    "rule": "substitution",
+                    "th": "⊢ x > 0 ⟷ 0 < x"
+                },
+                {
+                    "args": "",
+                    "id": "3",
+                    "prevs": [
+                        "0",
+                        "2"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ (implies (x > 0)) = (implies (0 < x))"
+                },
+                {
+                    "args": "{'a: real, m: y, n: (0::real)}",
+                    "id": "4",
+                    "prevs": [
+                        "1"
+                    ],
+                    "rule": "substitution",
+                    "th": "⊢ y > 0 ⟷ 0 < y"
+                },
+                {
+                    "args": "",
+                    "id": "5",
+                    "prevs": [
+                        "0",
+                        "4"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ (implies (y > 0)) = (implies (0 < y))"
+                },
+                {
+                    "args": "{'a: real, m: x * y, n: (0::real)}",
+                    "id": "6",
+                    "prevs": [
+                        "1"
+                    ],
+                    "rule": "substitution",
+                    "th": "⊢ x * y > 0 ⟷ 0 < x * y"
+                },
+                {
+                    "args": "",
+                    "id": "7",
+                    "prevs": [
+                        "5",
+                        "6"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ (y > 0 ⟶ x * y > 0) ⟷ (0 < y ⟶ 0 < x * y)"
+                },
+                {
+                    "args": "",
+                    "id": "8",
+                    "prevs": [
+                        "3",
+                        "7"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ (x > 0 ⟶ y > 0 ⟶ x * y > 0) ⟷ (0 < x ⟶ 0 < y ⟶ 0 < x * y)"
+                },
+                {
+                    "args": "",
+                    "id": "9",
+                    "prevs": [
+                        "8"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ (0 < x ⟶ 0 < y ⟶ 0 < x * y) ⟷ (x > 0 ⟶ y > 0 ⟶ x * y > 0)"
+                },
+                {
+                    "args": "0 < x",
+                    "id": "10",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "0 < x ⊢ 0 < x"
+                },
+                {
+                    "args": "0 < y",
+                    "id": "11",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "0 < y ⊢ 0 < y"
+                },
+                {
+                    "args": "real_lt_mul, {x: x, y: y}",
+                    "id": "12",
+                    "prevs": [
+                        "10",
+                        "11"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "0 < x, 0 < y ⊢ 0 < x * y"
+                },
+                {
+                    "args": "0 < y",
+                    "id": "13",
+                    "prevs": [
+                        "12"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "0 < x ⊢ 0 < y ⟶ 0 < x * y"
+                },
+                {
+                    "args": "0 < x",
+                    "id": "14",
+                    "prevs": [
+                        "13"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ 0 < x ⟶ 0 < y ⟶ 0 < x * y"
+                },
+                {
+                    "args": "",
+                    "id": "15",
+                    "prevs": [
+                        "9",
+                        "14"
+                    ],
+                    "rule": "equal_elim",
+                    "th": "⊢ x > 0 ⟶ y > 0 ⟶ x * y > 0"
+                }
+            ],
+            "prop": "x > 0 ⟶ y > 0 ⟶ x * y > 0",
+            "source": {
+                "function": "real_gt_mul",
+                "line": 754,
+                "module": "scripts.library_pyproofs.real"
+            },
             "ty": "thm",
             "vars": {
                 "x": "real",
@@ -17487,6 +17628,378 @@
             "ty": "thm",
             "vars": {
                 "x": "real"
+            }
+        },
+        {
+            "name": "real_ge_divide",
+            "num_gaps": 0,
+            "proof": [
+                {
+                    "args": "implies",
+                    "id": "0",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ implies = implies"
+                },
+                {
+                    "args": "greater_eq_def",
+                    "id": "1",
+                    "prevs": [],
+                    "rule": "theorem",
+                    "th": ""
+                },
+                {
+                    "args": "{'a: real, m: x, n: (0::real)}",
+                    "id": "2",
+                    "prevs": [
+                        "1"
+                    ],
+                    "rule": "substitution",
+                    "th": "⊢ x ≥ 0 ⟷ 0 ≤ x"
+                },
+                {
+                    "args": "",
+                    "id": "3",
+                    "prevs": [
+                        "0",
+                        "2"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ (implies (x ≥ 0)) = (implies (0 ≤ x))"
+                },
+                {
+                    "args": "(greater::real ⇒ real ⇒ bool)",
+                    "id": "4",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ (greater::real ⇒ real ⇒ bool) = greater"
+                },
+                {
+                    "args": "y",
+                    "id": "5",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ y = y"
+                },
+                {
+                    "args": "",
+                    "id": "6",
+                    "prevs": [
+                        "4",
+                        "5"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ greater y = (greater y)"
+                },
+                {
+                    "args": "(0::real)",
+                    "id": "7",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ (0::real) = 0"
+                },
+                {
+                    "args": "",
+                    "id": "8",
+                    "prevs": [
+                        "6",
+                        "7"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ y > 0 ⟷ y > 0"
+                },
+                {
+                    "args": "",
+                    "id": "9",
+                    "prevs": [
+                        "0",
+                        "8"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ (implies (y > 0)) = (implies (y > 0))"
+                },
+                {
+                    "args": "{'a: real, m: x / y, n: (0::real)}",
+                    "id": "10",
+                    "prevs": [
+                        "1"
+                    ],
+                    "rule": "substitution",
+                    "th": "⊢ x / y ≥ 0 ⟷ 0 ≤ x / y"
+                },
+                {
+                    "args": "",
+                    "id": "11",
+                    "prevs": [
+                        "9",
+                        "10"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ (y > 0 ⟶ x / y ≥ 0) ⟷ (y > 0 ⟶ 0 ≤ x / y)"
+                },
+                {
+                    "args": "",
+                    "id": "12",
+                    "prevs": [
+                        "3",
+                        "11"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ (x ≥ 0 ⟶ y > 0 ⟶ x / y ≥ 0) ⟷ (0 ≤ x ⟶ y > 0 ⟶ 0 ≤ x / y)"
+                },
+                {
+                    "args": "(less_eq::real ⇒ real ⇒ bool)",
+                    "id": "13",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ (less_eq::real ⇒ real ⇒ bool) = less_eq"
+                },
+                {
+                    "args": "",
+                    "id": "14",
+                    "prevs": [
+                        "13",
+                        "7"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ less_eq (0::real) = (less_eq 0)"
+                },
+                {
+                    "args": "x",
+                    "id": "15",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ x = x"
+                },
+                {
+                    "args": "",
+                    "id": "16",
+                    "prevs": [
+                        "14",
+                        "15"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ 0 ≤ x ⟷ 0 ≤ x"
+                },
+                {
+                    "args": "",
+                    "id": "17",
+                    "prevs": [
+                        "0",
+                        "16"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ (implies (0 ≤ x)) = (implies (0 ≤ x))"
+                },
+                {
+                    "args": "greater_def",
+                    "id": "18",
+                    "prevs": [],
+                    "rule": "theorem",
+                    "th": ""
+                },
+                {
+                    "args": "{'a: real, m: y, n: (0::real)}",
+                    "id": "19",
+                    "prevs": [
+                        "18"
+                    ],
+                    "rule": "substitution",
+                    "th": "⊢ y > 0 ⟷ 0 < y"
+                },
+                {
+                    "args": "",
+                    "id": "20",
+                    "prevs": [
+                        "0",
+                        "19"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ (implies (y > 0)) = (implies (0 < y))"
+                },
+                {
+                    "args": "real_divide",
+                    "id": "21",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ real_divide = real_divide"
+                },
+                {
+                    "args": "",
+                    "id": "22",
+                    "prevs": [
+                        "21",
+                        "15"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ real_divide x = real_divide x"
+                },
+                {
+                    "args": "",
+                    "id": "23",
+                    "prevs": [
+                        "22",
+                        "5"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ x / y = x / y"
+                },
+                {
+                    "args": "",
+                    "id": "24",
+                    "prevs": [
+                        "14",
+                        "23"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ 0 ≤ x / y ⟷ 0 ≤ x / y"
+                },
+                {
+                    "args": "",
+                    "id": "25",
+                    "prevs": [
+                        "20",
+                        "24"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ (y > 0 ⟶ 0 ≤ x / y) ⟷ (0 < y ⟶ 0 ≤ x / y)"
+                },
+                {
+                    "args": "",
+                    "id": "26",
+                    "prevs": [
+                        "17",
+                        "25"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ (0 ≤ x ⟶ y > 0 ⟶ 0 ≤ x / y) ⟷ (0 ≤ x ⟶ 0 < y ⟶ 0 ≤ x / y)"
+                },
+                {
+                    "args": "",
+                    "id": "27",
+                    "prevs": [
+                        "12",
+                        "26"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ (x ≥ 0 ⟶ y > 0 ⟶ x / y ≥ 0) ⟷ (0 ≤ x ⟶ 0 < y ⟶ 0 ≤ x / y)"
+                },
+                {
+                    "args": "",
+                    "id": "28",
+                    "prevs": [
+                        "27"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ (0 ≤ x ⟶ 0 < y ⟶ 0 ≤ x / y) ⟷ (x ≥ 0 ⟶ y > 0 ⟶ x / y ≥ 0)"
+                },
+                {
+                    "args": "real_divide_def, {x: x, y: y}",
+                    "id": "29",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ x / y = x * real_inverse y"
+                },
+                {
+                    "args": "",
+                    "id": "30",
+                    "prevs": [
+                        "29"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ x * real_inverse y = x / y"
+                },
+                {
+                    "args": "0 ≤ x",
+                    "id": "31",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "0 ≤ x ⊢ 0 ≤ x"
+                },
+                {
+                    "args": "0 < y",
+                    "id": "32",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "0 < y ⊢ 0 < y"
+                },
+                {
+                    "args": "real_lt_inv, {x: y}",
+                    "id": "33",
+                    "prevs": [
+                        "32"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "0 < y ⊢ 0 < real_inverse y"
+                },
+                {
+                    "args": "real_lt_imp_le, {x: (0::real), y: real_inverse y}",
+                    "id": "34",
+                    "prevs": [
+                        "33"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "0 < y ⊢ 0 ≤ real_inverse y"
+                },
+                {
+                    "args": "real_le_mul, {x: x, y: real_inverse y}",
+                    "id": "35",
+                    "prevs": [
+                        "31",
+                        "34"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "0 ≤ x, 0 < y ⊢ 0 ≤ x * real_inverse y"
+                },
+                {
+                    "args": "",
+                    "id": "36",
+                    "prevs": [
+                        "30",
+                        "35"
+                    ],
+                    "rule": "rewrite_fact_with_prev",
+                    "th": "0 ≤ x, 0 < y ⊢ 0 ≤ x / y"
+                },
+                {
+                    "args": "0 < y",
+                    "id": "37",
+                    "prevs": [
+                        "36"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "0 ≤ x ⊢ 0 < y ⟶ 0 ≤ x / y"
+                },
+                {
+                    "args": "0 ≤ x",
+                    "id": "38",
+                    "prevs": [
+                        "37"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ 0 ≤ x ⟶ 0 < y ⟶ 0 ≤ x / y"
+                },
+                {
+                    "args": "",
+                    "id": "39",
+                    "prevs": [
+                        "28",
+                        "38"
+                    ],
+                    "rule": "equal_elim",
+                    "th": "⊢ x ≥ 0 ⟶ y > 0 ⟶ x / y ≥ 0"
+                }
+            ],
+            "prop": "x ≥ 0 ⟶ y > 0 ⟶ x / y ≥ 0",
+            "source": {
+                "function": "real_ge_divide",
+                "line": 761,
+                "module": "scripts.library_pyproofs.real"
+            },
+            "ty": "thm",
+            "vars": {
+                "x": "real",
+                "y": "real"
             }
         },
         {
@@ -38934,14 +39447,6 @@
                     "theorem": "real_pow2_abs"
                 }
             ],
-            "ty": "thm",
-            "vars": {
-                "x": "real"
-            }
-        },
-        {
-            "name": "pow_2_sqrt_abs_alt",
-            "prop": "x ^ (2::nat) ^ (1 / 2) = abs x",
             "ty": "thm",
             "vars": {
                 "x": "real"

@@ -218,8 +218,8 @@ def has_real_measure_almost(s: Set[real], m: real, t: Set[real], s1: Set[real]):
 
 # Library gaps: the proofs with a gap, those that did not replay, and the two unproved
 # theorems they need. Everything is below the older proofs, so their source lines stay.
-# Not here: ``has_real_integral_const``. Nothing stored before it gives the integral of a
-# function that is not zero; it follows from ``real_fundamental_theorem_of_calculus``, stored later.
+# ``has_real_integral_const`` is at the end of this file: it is stored after
+# ``real_fundamental_theorem_of_calculus``, from which it follows.
 
 from holpy.data.set import setT  # noqa: E402
 from holpy.kernel.type import RealType  # noqa: E402
@@ -814,3 +814,21 @@ def has_real_integral_negligible_eq(f: Fn[real, real], s: Set[real]):
             z: f(x) == 0 = taut
         bwd: has_real_integral(f, 0, s) = L.has_real_integral_negligible
     return L.iffI(fwd, bwd)
+
+
+# ``has_real_integral_const`` and the seven theorems that rest on it are stored after
+# ``real_fundamental_theorem_of_calculus``: nothing before that gives the integral of a
+# function that is not zero.
+
+
+@theorem(theory="realintegral")
+def has_real_integral_const(a: real, b: real, c: real):
+    given(h=a <= b)
+    show(has_real_integral(lambda x: c, c * (b - a), real_closed_interval(a, b)))
+    for x in real_closed_interval(a, b):
+        i: has_real_derivative(lambda y: y, 1, within(atreal(x), real_closed_interval(a, b))) = L.has_real_derivative_id
+        d0: has_real_derivative(lambda y: c * y, c * 1, within(atreal(x), real_closed_interval(a, b))) = L.has_real_derivative_lmul_within(i)
+        d: has_real_derivative(lambda y: c * y, c, within(atreal(x), real_closed_interval(a, b))) = by(L.real_mul_rid, d0)
+    f: has_real_integral(lambda x: c, c * b - c * a, real_closed_interval(a, b)) = L.real_fundamental_theorem_of_calculus(h, d, f=lambda y: c * y)
+    e: c * b - c * a == c * (b - a) = ring
+    return by(e, f)

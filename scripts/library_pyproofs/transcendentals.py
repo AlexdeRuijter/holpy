@@ -4270,3 +4270,53 @@ def real_cauchy_hadamard_radius_absconv_derivative(a: Fn[nat, real], b: real, k:
                         dom: abs(abs(of_nat(i) * a(i) * power(x, i - 1))) <= real_inverse(r) * (of_nat(i) * (abs(a(i)) * power(r, i))) = by(linarith, u5, u6, u7, u8)
         dominated: any(all(implies(greater_eq(i, N), implies(i in k, abs(abs(of_nat(i) * a(i) * power(x, i - 1))) <= real_inverse(r) * (of_nat(i) * (abs(a(i)) * power(r, i))))) for i in nat) for N in nat) = by(witness=0)
         fin: real_summable(k, lambda n: abs(of_nat(n) * a(n) * power(x, n - 1))) = by(L.real_summable_comparison, sm2, dominated)
+
+
+# Three statements with a real exponent, stored after ``rpow_sqrt``: the real power is
+# defined later than the places where they stood.
+
+
+@theorem(theory="transcendentals")
+def pow_2_sqrt_abs_alt(x: real):
+    show(power(power(x, 2), real(1) / 2) == abs(x))
+    p: 0 <= power(x, 2) = L.real_le_pow_2
+    s: sqrt(power(x, 2)) == power(power(x, 2), real(1) / 2) = L.rpow_sqrt
+    return_: power(power(x, 2), real(1) / 2) == sqrt(power(x, 2)) == abs(x) = by(s, L.pow_2_sqrt_abs)
+
+
+@theorem(theory="transcendentals")
+def atn_sqrt_3():
+    show(atn(power(real(3), real(1) / 2)) == pi / 3)
+    pp: 0 < pi = L.pi_pos
+    three: 0 <= real(3) = linarith
+    s: sqrt(3) == power(real(3), real(1) / 2) = L.rpow_sqrt
+    t: tan(pi / 3) == sqrt(3) = L.tan_pi3
+    lo: -(pi / 2) < pi / 3 = by(linarith, pp)
+    hi: pi / 3 < pi / 2 = by(linarith, pp)
+    return_: atn(power(real(3), real(1) / 2)) == atn(sqrt(3)) == atn(tan(pi / 3)) == pi / 3 = by(s, t, L.tan_atn)
+
+
+@theorem(theory="transcendentals")
+def atn_inv_sqrt_3():
+    show(atn(real(1) / 3 * power(real(3), real(1) / 2)) == pi / 6)
+    pp: 0 < pi = L.pi_pos
+    three: 0 <= real(3) = linarith
+    three_pos: 0 < real(3) = linarith
+    s: sqrt(3) == power(real(3), real(1) / 2) = L.rpow_sqrt
+    q2: power(sqrt(3), 2) == 3 = L.sqrt_pow_2
+    qq: sqrt(3) * sqrt(3) == 3 = by(L.real_pow_2, q2)
+    root: 0 < sqrt(3) = L.sqrt_pos_lt
+    half: 0 < sqrt(3) / 2 = by(linarith, root)
+    nb: ~(sqrt(3) / 2 == 0) = by(auto, half)
+    nd: ~(real(3) == 0) = by(auto, three_pos)
+    c1: sqrt(3) / 2 * sqrt(3) == sqrt(3) * sqrt(3) / 2 = arith
+    cross: real(1) / 2 * 3 == sqrt(3) / 2 * sqrt(3) = by(linarith, c1, qq)
+    dv: real(1) / 2 / (sqrt(3) / 2) == sqrt(3) / 3 = L.real_divide_eq(nb, nd, cross)
+    e6: pi / 6 == 1 / 6 * pi = by(arith, pp)
+    sn: sin(pi / 6) == sin(1 / 6 * pi) == real(1) / 2 = by(e6, L.real_sin_pi6)
+    cs: cos(pi / 6) == cos(1 / 6 * pi) == sqrt(3) / 2 = by(e6, L.real_cos_pi6)
+    r3: sqrt(3) / 3 == real(1) / 3 * sqrt(3) = arith
+    t: tan(pi / 6) == sin(pi / 6) / cos(pi / 6) == real(1) / 2 / (sqrt(3) / 2) == sqrt(3) / 3 == real(1) / 3 * sqrt(3) == real(1) / 3 * power(real(3), real(1) / 2) = by(L.tan_def, (sn, cs), dv, r3, s)
+    lo: -(pi / 2) < pi / 6 = by(linarith, pp)
+    hi: pi / 6 < pi / 2 = by(linarith, pp)
+    return_: atn(real(1) / 3 * power(real(3), real(1) / 2)) == atn(tan(pi / 6)) == pi / 6 = by(t, L.tan_atn)
