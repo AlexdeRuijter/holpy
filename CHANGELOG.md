@@ -33,6 +33,11 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Changed
 
+- **Library proof sources for more theories** (scripts). `scripts/prove_library_gaps.py` lists
+  one pyproof module per theory, 26 theories now. A module can declare the helper theorems it
+  adds in its own `NEW` list, and the script writes their statements into the theory file
+  before it compiles the proofs, so one run adds and proves a helper. `--theory THEORY ...`
+  limits a run to the named theories.
 - **Five theorems about inverses no longer use an oracle** (library). `real_mul_linv_uniq`,
   `real_lt_inv`, `real_inv_1` and `real_inv_mul` had z3 steps and `real_div_1` a `real_norm`
   step; all are now proved in pyproof.

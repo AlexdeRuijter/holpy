@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 import unittest
 
 import scripts.check_library as check_library
@@ -12,6 +13,12 @@ from holpy._paths import library_dir
 
 class ProveLibraryGapsTest(unittest.TestCase):
     """The stored proofs are the ones the script builds, and they check."""
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        # As the command line does: without a limit one Z3 query that answers ``unknown``
+        # (realderivative.lhospital) never returns and the replay of its theory hangs.
+        check_library._set_z3_timeout(60)
 
     def test_new_theorems_are_stored_after_their_anchor(self) -> None:
         """Every theorem in NEW is in its theory file, right after the theorem it follows."""
@@ -41,7 +48,9 @@ class ProveLibraryGapsTest(unittest.TestCase):
             with open(f"{library_dir()}/{thy}.json", encoding="utf-8") as f:
                 names = {raw["name"] for raw in json.load(f)["content"]
                          if raw.get("source", {}).get("module") == "scripts.library_pyproofs." + thy}
-            self.assertTrue(names, thy)
+            with open(f"{os.path.dirname(prove_library_gaps.__file__)}/library_pyproofs/{thy}.py", encoding="utf-8") as f:
+                has_proofs = "@theorem" in f.read()
+            self.assertEqual(bool(names), has_proofs, thy)
             rows = [row for row in check_library.process_theory(thy) if row.name in names]
             self.assertEqual(sorted(row.name for row in rows), sorted(names))
             for row in rows:
