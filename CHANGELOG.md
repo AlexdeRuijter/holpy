@@ -52,6 +52,11 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Changed
 
+- **Checking proofs takes about a quarter less time**, with identical results. Reading a
+  statement no longer runs one parser step per operator priority (`holpy.syntax.lalr_driver`,
+  same tables and errors as Lark's loop), rewriting skips rules whose head cannot match, and
+  types are shared instead of copied when a substitution changes nothing. The test suite runs
+  in parallel with `pytest -n auto --dist loadfile` (`pytest-xdist`, a new dev dependency).
 - **Library proof sources for more theories** (scripts). `scripts/prove_library_gaps.py` lists
   one pyproof module per theory, 26 theories now. A module can declare the helper theorems it
   adds in its own `NEW` list, and the script writes their statements into the theory file
