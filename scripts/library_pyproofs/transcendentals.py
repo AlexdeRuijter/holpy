@@ -605,7 +605,7 @@ def _real_functions(compiler, node):
 
 NEW = [
     ("cos_npi", {
-        "name": "integer_of_nat", "ty": "thm", "vars": {"n": "nat"},
+        "name": "integer_real_of_nat", "ty": "thm", "vars": {"n": "nat"},
         "prop": "integer ((of_nat n)::real)"}),
     ("cos_sec_inverse", {
         "name": "tan_total", "ty": "thm", "vars": {"y": "real"},
@@ -736,7 +736,7 @@ def exp_log(x: real):
 
 
 @theorem(theory="transcendentals")
-def integer_of_nat(n: nat):
+def integer_real_of_nat(n: nat):
     show(integer(real(n)))
     r: real(n) == real(n) = auto
     some: any(real(n) == real(k) for k in nat) = by(witness=n)
@@ -902,7 +902,7 @@ def cos_eq_1(x: real):
             up: any(x == real(k) * 2 * pi for k in nat)
             k = choose(up)
             xk: x == real(k) * 2 * pi
-            ik: integer(real(k)) = L.integer_of_nat
+            ik: integer(real(k)) = L.integer_real_of_nat
             xk2: x == 2 * real(k) * pi = by(linarith, xk)
             both: integer(real(k)) & (x == 2 * real(k) * pi) = auto
             some: any(integer(n) & (x == 2 * n * pi) for n in real) = by(witness=real(k))
@@ -910,7 +910,7 @@ def cos_eq_1(x: real):
             down: any(x == -(real(k) * 2 * pi) for k in nat)
             k = choose(down)
             xk: x == -(real(k) * 2 * pi)
-            ik0: integer(real(k)) = L.integer_of_nat
+            ik0: integer(real(k)) = L.integer_real_of_nat
             neg: integer(-real(k)) = L.integer_neg
             # not -real(k): the stored form of that instance does not parse back
             same: 0 - real(k) == -real(k) = linarith
@@ -970,7 +970,7 @@ def sin_eq_minus1(x: real):
     neg: sin(-x) == -sin(x) = L.sin_neg
     key: (sin(-x) == 1) == any(integer(n) & (-x == (2 * n + 1 / 2) * pi) for n in real) = L.sin_eq_1
     e1: real(1) == of_nat(1) = L.real_one_def
-    i1n: integer(of_nat(1)) = L.integer_of_nat
+    i1n: integer(of_nat(1)) = L.integer_real_of_nat
     i1: integer(real(1)) = by(e1, i1n)
     if sin(x) == -1:
         sx: sin(x) == -1
@@ -1011,7 +1011,7 @@ def cos_eq_minus1(x: real):
     half: cos(x + pi) == -cos(x) = L.cos_periodic_pi
     key: (cos(x + pi) == 1) == any(integer(n) & (x + pi == 2 * n * pi) for n in real) = L.cos_eq_1
     e1: real(1) == of_nat(1) = L.real_one_def
-    i1n: integer(of_nat(1)) = L.integer_of_nat
+    i1n: integer(of_nat(1)) = L.integer_real_of_nat
     i1: integer(real(1)) = by(e1, i1n)
     if cos(x) == -1:
         sx: cos(x) == -1

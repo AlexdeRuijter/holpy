@@ -75584,7 +75584,7 @@
             }
         },
         {
-            "name": "integer_of_nat",
+            "name": "integer_real_of_nat",
             "num_gaps": 0,
             "proof": [
                 {
@@ -75641,7 +75641,7 @@
             ],
             "prop": "integer ((of_nat n)::real)",
             "source": {
-                "function": "integer_of_nat",
+                "function": "integer_real_of_nat",
                 "line": 739,
                 "module": "scripts.library_pyproofs.transcendentals"
             },
@@ -113462,7 +113462,7 @@
                     "th": "∃k. x = of_nat k * 2 * pi ⊢ ∃k. x = of_nat k * 2 * pi"
                 },
                 {
-                    "args": "integer_of_nat, {n: (k::nat)}",
+                    "args": "integer_real_of_nat, {n: (k::nat)}",
                     "id": "4",
                     "prevs": [],
                     "rule": "apply_theorem_for",
@@ -121759,7 +121759,7 @@
                     "th": "⊢ of_nat 1 = (1::real)"
                 },
                 {
-                    "args": "integer_of_nat, {n: (1::nat)}",
+                    "args": "integer_real_of_nat, {n: (1::nat)}",
                     "id": "27",
                     "prevs": [],
                     "rule": "apply_theorem_for",
@@ -129601,7 +129601,7 @@
                     "th": "⊢ of_nat 1 = (1::real)"
                 },
                 {
-                    "args": "integer_of_nat, {n: (1::nat)}",
+                    "args": "integer_real_of_nat, {n: (1::nat)}",
                     "id": "24",
                     "prevs": [],
                     "rule": "apply_theorem_for",
