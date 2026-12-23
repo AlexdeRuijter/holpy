@@ -172,7 +172,6 @@ nat	Sigma_plus	ok		Sigma (λx. f x + g x) n = Sigma f n + Sigma g n	144		0.04
 nat	lesseq_Suc_less	ok		Suc m ≤ n ⟷ m < n	162		0.08	
 nat	less_Suc_lesseq	ok		m < Suc n ⟷ m ≤ n	189		0.04	
 nat	all_less_0	ok		∀i. i < 0 ⟶ P i	19		0.01	
-nat	all_less_SucI	ok		(∀i. i < n ⟶ P i) ⟶ P n ⟶ (∀i. i < Suc n ⟶ P i)	22		0.01	
 nat	le_suc	ok		Suc m ≤ Suc n ⟷ m ≤ n	27		0.00	
 nat	lt_suc	ok		Suc m < Suc n ⟷ m < n	27		0.00	
 nat	lt_imp_le	ok		m < n ⟶ m ≤ n	49		0.01	
@@ -208,6 +207,8 @@ nat	lt_add2	ok		m < p ⟶ n < q ⟶ m + n < p + q	11		0.01
 nat	le_cases	ok		m ≤ n ∨ n ≤ m	132		0.16	
 nat	lt_cases	ok		m < n ∨ n < m ∨ m = n	205		0.07	
 nat	let_cases	ok		m ≤ n ∨ n < m	162		0.06	
+nat	all_between_one	ok		P n ⟶ (∀i. n ≤ i ⟶ i < Suc n ⟶ P i)	20		0.01	
+nat	all_between_join	ok		(∀i. a ≤ i ⟶ i < b ⟶ P i) ⟶ (∀i. b ≤ i ⟶ i < c ⟶ P i) ⟶ (∀i. a ≤ i ⟶ i < c ⟶ P i)	23		0.01	
 nat	lt_mult	ok		0 < m * n ⟷ 0 < m ∧ 0 < n	200		0.07	
 nat	le_mult2	ok		m ≤ n ⟶ p ≤ q ⟶ m * p ≤ n * q	242		0.04	
 nat	le_mult_rcancel	ok		m * p ≤ n * p ⟷ m ≤ n ∨ p = 0	4	z3	0.02	

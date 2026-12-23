@@ -5,7 +5,7 @@
 
 from __future__ import annotations
 
-from holpy.pyproof import L, Pred, by, choose, given, show, theorem
+from holpy.pyproof import L, Pred, by, choose, given, implies, show, theorem
 
 
 @theorem(theory="nat")
@@ -28,12 +28,28 @@ def less_lesseqI(m: nat, n: nat):
 
 
 @theorem(theory="nat")
-def all_less_SucI(P: Pred[nat], n: nat):
-    given(h=all(P(i) for i in range(n)), hn=P(n))
-    show(all(P(i) for i in range(Suc(n))))
-    for i in range(Suc(n)):
-        assert (i == n) | (i < n), by(L.nat_less_def_2)
-        if i == n:
-            assert P(i), by(i == n, hn)
-        elif i < n:
-            assert P(i), by(h)
+def all_between_one(P: Pred[nat], n: nat):
+    given(h=P(n))
+    show(all(implies(n <= i, implies(i < Suc(n), P(i))) for i in nat))
+    for i in nat:
+        if n <= i:
+            if i < Suc(n):
+                assert i <= n, by(L.less_Suc_lesseq)
+                assert (n <= i) & (i <= n), by(L.conjI)
+                assert n == i, by(L.le_antisym)
+                assert P(i), by(n == i, h)
+
+
+@theorem(theory="nat")
+def all_between_join(P: Pred[nat], a: nat, b: nat, c: nat):
+    given(h1=all(implies(a <= i, implies(i < b, P(i))) for i in nat))
+    given(h2=all(implies(b <= i, implies(i < c, P(i))) for i in nat))
+    show(all(implies(a <= i, implies(i < c, P(i))) for i in nat))
+    for i in nat:
+        if a <= i:
+            if i < c:
+                assert (b <= i) | (i < b), by(L.let_cases)
+                if b <= i:
+                    assert P(i), by(h2)
+                elif i < b:
+                    assert P(i), by(h1)

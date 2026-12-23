@@ -3,11 +3,15 @@
 from __future__ import annotations
 
 import unittest
+from unittest import mock
 
 from holpy.kernel import theory
 from holpy.kernel.report import ProofReport
+from holpy.macros import compute as compute_macro
 from holpy.pyproof import PyProofError, compile_module, compile_source
 from holpy.pyproof.tests import pyproof_fixture_compute as fixture
+from holpy.pyproof.tests import pyproof_fixture_compute_gap as gap_fixture
+
 
 class ByComputeTest(unittest.TestCase):
     def test_no_oracle_and_recorded(self):
@@ -23,6 +27,17 @@ class ByComputeTest(unittest.TestCase):
                          [("weights_bounded", "proved"), ("row_one", "proved")])
         for name, verdict in mod.check().items():
             self.assertTrue(verdict.describe().startswith("kernel-checked"), (name, verdict.describe()))
+
+    def test_a_theorem_named_like_a_definition_is_not_evaluated_with(self):
+        [_, item] = compile_module(gap_fixture, name="pp_compute_gap").items
+        [gap] = item.result.gaps
+        self.assertIn("no value for `7 DIV 2`", gap.message)
+
+    def test_a_gap_reached_by_evaluation_is_reported(self):
+        """If evaluation does use an unproved theorem of the module, the claim is conditional."""
+        with mock.patch.object(compute_macro, "_is_definition", return_value=True):
+            [_, item] = compile_module(gap_fixture, name="pp_compute_gap2").items
+        self.assertEqual((item.status, item.result.rests_on), ("conditional", ["halve_def"]))
 
     def refused(self, *lines: str, args: str = "") -> str:
         src = f"def f({args}):\n" + "".join(f"    {ln}\n" for ln in lines)

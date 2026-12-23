@@ -10649,152 +10649,6 @@
             }
         },
         {
-            "name": "all_less_SucI",
-            "num_gaps": 0,
-            "proof": [
-                {
-                    "args": "nat_less_def_2, {m: (i::nat), n: n}",
-                    "id": "0",
-                    "prevs": [],
-                    "rule": "apply_theorem_for",
-                    "th": "⊢ i < Suc n ⟷ i = n ∨ i < n"
-                },
-                {
-                    "args": "i < Suc n",
-                    "id": "1",
-                    "prevs": [],
-                    "rule": "assume",
-                    "th": "i < Suc n ⊢ i < Suc n"
-                },
-                {
-                    "args": "",
-                    "id": "2",
-                    "prevs": [
-                        "0",
-                        "1"
-                    ],
-                    "rule": "equal_elim",
-                    "th": "i < Suc n ⊢ i = n ∨ i < n"
-                },
-                {
-                    "args": "i = n",
-                    "id": "3",
-                    "prevs": [],
-                    "rule": "assume",
-                    "th": "i = n ⊢ i = n"
-                },
-                {
-                    "args": "",
-                    "id": "4",
-                    "prevs": [
-                        "3"
-                    ],
-                    "rule": "symmetric",
-                    "th": "i = n ⊢ n = i"
-                },
-                {
-                    "args": "P n",
-                    "id": "5",
-                    "prevs": [],
-                    "rule": "assume",
-                    "th": "P n ⊢ P n"
-                },
-                {
-                    "args": "",
-                    "id": "6",
-                    "prevs": [
-                        "4",
-                        "5"
-                    ],
-                    "rule": "rewrite_fact_with_prev",
-                    "th": "i = n, P n ⊢ P i"
-                },
-                {
-                    "args": "i = n",
-                    "id": "7",
-                    "prevs": [
-                        "6"
-                    ],
-                    "rule": "implies_intr",
-                    "th": "P n ⊢ i = n ⟶ P i"
-                },
-                {
-                    "args": "∀i. i < n ⟶ P i",
-                    "id": "8",
-                    "prevs": [],
-                    "rule": "assume",
-                    "th": "∀i. i < n ⟶ P i ⊢ ∀i. i < n ⟶ P i"
-                },
-                {
-                    "args": "(i::nat)",
-                    "id": "9",
-                    "prevs": [
-                        "8"
-                    ],
-                    "rule": "forall_elim",
-                    "th": "∀i. i < n ⟶ P i ⊢ i < n ⟶ P i"
-                },
-                {
-                    "args": "disjE",
-                    "id": "10",
-                    "prevs": [
-                        "2",
-                        "7",
-                        "9"
-                    ],
-                    "rule": "apply_theorem",
-                    "th": "i < Suc n, P n, ∀i. i < n ⟶ P i ⊢ P i"
-                },
-                {
-                    "args": "i < Suc n",
-                    "id": "11",
-                    "prevs": [
-                        "10"
-                    ],
-                    "rule": "implies_intr",
-                    "th": "P n, ∀i. i < n ⟶ P i ⊢ i < Suc n ⟶ P i"
-                },
-                {
-                    "args": "(i::nat)",
-                    "id": "12",
-                    "prevs": [
-                        "11"
-                    ],
-                    "rule": "forall_intr",
-                    "th": "P n, ∀i. i < n ⟶ P i ⊢ ∀i. i < Suc n ⟶ P i"
-                },
-                {
-                    "args": "P n",
-                    "id": "13",
-                    "prevs": [
-                        "12"
-                    ],
-                    "rule": "implies_intr",
-                    "th": "∀i. i < n ⟶ P i ⊢ P n ⟶ (∀i. i < Suc n ⟶ P i)"
-                },
-                {
-                    "args": "∀i. i < n ⟶ P i",
-                    "id": "14",
-                    "prevs": [
-                        "13"
-                    ],
-                    "rule": "implies_intr",
-                    "th": "⊢ (∀i. i < n ⟶ P i) ⟶ P n ⟶ (∀i. i < Suc n ⟶ P i)"
-                }
-            ],
-            "prop": "(∀i. i < n ⟶ P i) ⟶ P n ⟶ (∀i. i < Suc n ⟶ P i)",
-            "source": {
-                "function": "all_less_SucI",
-                "line": 31,
-                "module": "scripts.library_pyproofs.nat"
-            },
-            "ty": "thm",
-            "vars": {
-                "P": "nat ⇒ bool",
-                "n": "nat"
-            }
-        },
-        {
             "attributes": [
                 "hint_rewrite"
             ],
@@ -23596,6 +23450,308 @@
             "vars": {
                 "m": "nat",
                 "n": "nat"
+            }
+        },
+        {
+            "name": "all_between_one",
+            "num_gaps": 0,
+            "proof": [
+                {
+                    "args": "le_antisym, {m: n, n: (i::nat)}",
+                    "id": "0",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ n ≤ i ∧ i ≤ n ⟷ n = i"
+                },
+                {
+                    "args": "n ≤ i",
+                    "id": "1",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "n ≤ i ⊢ n ≤ i"
+                },
+                {
+                    "args": "less_Suc_lesseq, {m: (i::nat), n: n}",
+                    "id": "2",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ i < Suc n ⟷ i ≤ n"
+                },
+                {
+                    "args": "i < Suc n",
+                    "id": "3",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "i < Suc n ⊢ i < Suc n"
+                },
+                {
+                    "args": "",
+                    "id": "4",
+                    "prevs": [
+                        "2",
+                        "3"
+                    ],
+                    "rule": "equal_elim",
+                    "th": "i < Suc n ⊢ i ≤ n"
+                },
+                {
+                    "args": "conjI, {A: n ≤ i, B: i ≤ n}",
+                    "id": "5",
+                    "prevs": [
+                        "1",
+                        "4"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "n ≤ i, i < Suc n ⊢ n ≤ i ∧ i ≤ n"
+                },
+                {
+                    "args": "",
+                    "id": "6",
+                    "prevs": [
+                        "0",
+                        "5"
+                    ],
+                    "rule": "equal_elim",
+                    "th": "n ≤ i, i < Suc n ⊢ n = i"
+                },
+                {
+                    "args": "P n",
+                    "id": "7",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "P n ⊢ P n"
+                },
+                {
+                    "args": "",
+                    "id": "8",
+                    "prevs": [
+                        "6",
+                        "7"
+                    ],
+                    "rule": "rewrite_fact_with_prev",
+                    "th": "n ≤ i, i < Suc n, P n ⊢ P i"
+                },
+                {
+                    "args": "i < Suc n",
+                    "id": "9",
+                    "prevs": [
+                        "8"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "n ≤ i, P n ⊢ i < Suc n ⟶ P i"
+                },
+                {
+                    "args": "n ≤ i",
+                    "id": "10",
+                    "prevs": [
+                        "9"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "P n ⊢ n ≤ i ⟶ i < Suc n ⟶ P i"
+                },
+                {
+                    "args": "(i::nat)",
+                    "id": "11",
+                    "prevs": [
+                        "10"
+                    ],
+                    "rule": "forall_intr",
+                    "th": "P n ⊢ ∀i. n ≤ i ⟶ i < Suc n ⟶ P i"
+                },
+                {
+                    "args": "P n",
+                    "id": "12",
+                    "prevs": [
+                        "11"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ P n ⟶ (∀i. n ≤ i ⟶ i < Suc n ⟶ P i)"
+                }
+            ],
+            "prop": "P n ⟶ (∀i. n ≤ i ⟶ i < Suc n ⟶ P i)",
+            "source": {
+                "function": "all_between_one",
+                "line": 31,
+                "module": "scripts.library_pyproofs.nat"
+            },
+            "ty": "thm",
+            "vars": {
+                "P": "nat ⇒ bool",
+                "n": "nat"
+            }
+        },
+        {
+            "name": "all_between_join",
+            "num_gaps": 0,
+            "proof": [
+                {
+                    "args": "let_cases, {m: b, n: (i::nat)}",
+                    "id": "0",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ b ≤ i ∨ i < b"
+                },
+                {
+                    "args": "∀i. b ≤ i ⟶ i < c ⟶ P i",
+                    "id": "1",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "∀i. b ≤ i ⟶ i < c ⟶ P i ⊢ ∀i. b ≤ i ⟶ i < c ⟶ P i"
+                },
+                {
+                    "args": "(i::nat)",
+                    "id": "2",
+                    "prevs": [
+                        "1"
+                    ],
+                    "rule": "forall_elim",
+                    "th": "∀i. b ≤ i ⟶ i < c ⟶ P i ⊢ b ≤ i ⟶ i < c ⟶ P i"
+                },
+                {
+                    "args": "b ≤ i",
+                    "id": "3",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "b ≤ i ⊢ b ≤ i"
+                },
+                {
+                    "args": "",
+                    "id": "4",
+                    "prevs": [
+                        "2",
+                        "3"
+                    ],
+                    "rule": "implies_elim",
+                    "th": "∀i. b ≤ i ⟶ i < c ⟶ P i, b ≤ i ⊢ i < c ⟶ P i"
+                },
+                {
+                    "args": "i < c",
+                    "id": "5",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "i < c ⊢ i < c"
+                },
+                {
+                    "args": "",
+                    "id": "6",
+                    "prevs": [
+                        "4",
+                        "5"
+                    ],
+                    "rule": "implies_elim",
+                    "th": "∀i. b ≤ i ⟶ i < c ⟶ P i, b ≤ i, i < c ⊢ P i"
+                },
+                {
+                    "args": "b ≤ i",
+                    "id": "7",
+                    "prevs": [
+                        "6"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "∀i. b ≤ i ⟶ i < c ⟶ P i, i < c ⊢ b ≤ i ⟶ P i"
+                },
+                {
+                    "args": "∀i. a ≤ i ⟶ i < b ⟶ P i",
+                    "id": "8",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "∀i. a ≤ i ⟶ i < b ⟶ P i ⊢ ∀i. a ≤ i ⟶ i < b ⟶ P i"
+                },
+                {
+                    "args": "(i::nat)",
+                    "id": "9",
+                    "prevs": [
+                        "8"
+                    ],
+                    "rule": "forall_elim",
+                    "th": "∀i. a ≤ i ⟶ i < b ⟶ P i ⊢ a ≤ i ⟶ i < b ⟶ P i"
+                },
+                {
+                    "args": "a ≤ i",
+                    "id": "10",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "a ≤ i ⊢ a ≤ i"
+                },
+                {
+                    "args": "",
+                    "id": "11",
+                    "prevs": [
+                        "9",
+                        "10"
+                    ],
+                    "rule": "implies_elim",
+                    "th": "∀i. a ≤ i ⟶ i < b ⟶ P i, a ≤ i ⊢ i < b ⟶ P i"
+                },
+                {
+                    "args": "disjE",
+                    "id": "12",
+                    "prevs": [
+                        "0",
+                        "7",
+                        "11"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "∀i. b ≤ i ⟶ i < c ⟶ P i, i < c, ∀i. a ≤ i ⟶ i < b ⟶ P i, a ≤ i ⊢ P i"
+                },
+                {
+                    "args": "i < c",
+                    "id": "13",
+                    "prevs": [
+                        "12"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "∀i. b ≤ i ⟶ i < c ⟶ P i, ∀i. a ≤ i ⟶ i < b ⟶ P i, a ≤ i ⊢ i < c ⟶ P i"
+                },
+                {
+                    "args": "a ≤ i",
+                    "id": "14",
+                    "prevs": [
+                        "13"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "∀i. b ≤ i ⟶ i < c ⟶ P i, ∀i. a ≤ i ⟶ i < b ⟶ P i ⊢ a ≤ i ⟶ i < c ⟶ P i"
+                },
+                {
+                    "args": "(i::nat)",
+                    "id": "15",
+                    "prevs": [
+                        "14"
+                    ],
+                    "rule": "forall_intr",
+                    "th": "∀i. b ≤ i ⟶ i < c ⟶ P i, ∀i. a ≤ i ⟶ i < b ⟶ P i ⊢ ∀i. a ≤ i ⟶ i < c ⟶ P i"
+                },
+                {
+                    "args": "∀i. b ≤ i ⟶ i < c ⟶ P i",
+                    "id": "16",
+                    "prevs": [
+                        "15"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "∀i. a ≤ i ⟶ i < b ⟶ P i ⊢ (∀i. b ≤ i ⟶ i < c ⟶ P i) ⟶ (∀i. a ≤ i ⟶ i < c ⟶ P i)"
+                },
+                {
+                    "args": "∀i. a ≤ i ⟶ i < b ⟶ P i",
+                    "id": "17",
+                    "prevs": [
+                        "16"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ (∀i. a ≤ i ⟶ i < b ⟶ P i) ⟶ (∀i. b ≤ i ⟶ i < c ⟶ P i) ⟶ (∀i. a ≤ i ⟶ i < c ⟶ P i)"
+                }
+            ],
+            "prop": "(∀i. a ≤ i ⟶ i < b ⟶ P i) ⟶ (∀i. b ≤ i ⟶ i < c ⟶ P i) ⟶ (∀i. a ≤ i ⟶ i < c ⟶ P i)",
+            "source": {
+                "function": "all_between_join",
+                "line": 44,
+                "module": "scripts.library_pyproofs.nat"
+            },
+            "ty": "thm",
+            "vars": {
+                "P": "nat ⇒ bool",
+                "a": "nat",
+                "b": "nat",
+                "c": "nat"
             }
         },
         {

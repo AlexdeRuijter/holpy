@@ -780,9 +780,14 @@ NEW: List[Tuple[str, str, dict]] = [
     ("nat", "less_Suc_lesseq", {
         "name": "all_less_0", "ty": "thm", "vars": {"P": "nat ⇒ bool"},
         "prop": "∀i. i < 0 ⟶ P i"}),
-    ("nat", "all_less_0", {
-        "name": "all_less_SucI", "ty": "thm", "vars": {"P": "nat ⇒ bool", "n": "nat"},
-        "prop": "(∀i. i < n ⟶ P i) ⟶ P n ⟶ (∀i. i < Suc n ⟶ P i)"}),
+    ("nat", "let_cases", {
+        "name": "all_between_one", "ty": "thm", "vars": {"P": "nat ⇒ bool", "n": "nat"},
+        "prop": "P n ⟶ (∀i. n ≤ i ⟶ i < Suc n ⟶ P i)"}),
+    ("nat", "all_between_one", {
+        "name": "all_between_join", "ty": "thm",
+        "vars": {"P": "nat ⇒ bool", "a": "nat", "b": "nat", "c": "nat"},
+        "prop": "(∀i. a ≤ i ⟶ i < b ⟶ P i) ⟶ (∀i. b ≤ i ⟶ i < c ⟶ P i) ⟶ "
+                "(∀i. a ≤ i ⟶ i < c ⟶ P i)"}),
     ("real", "real_divide_mult", {
         "name": "real_neg_divide", "ty": "thm", "vars": {"x": "real", "y": "real"},
         "prop": "-(x / y) = -x / y"}),

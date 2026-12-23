@@ -37,6 +37,7 @@ bounded variables that show it, or naming the subterm that has no value.
 from __future__ import annotations
 
 import re
+import sys
 from contextlib import contextmanager
 from dataclasses import dataclass
 from fractions import Fraction
@@ -59,7 +60,7 @@ from holpy.macros import linarith as L
 #: Attribute of a theorem ``f args = rhs`` to be tried before the definition of ``f``.
 ROW_ATTRIBUTE = "compute_row"
 
-_DEF_NAME = re.compile(r".*_def(_\d+)?$")
+_DEF_NAME = re.compile(r"_def(_\d+)?$")
 
 
 @dataclass
@@ -96,7 +97,7 @@ class ComputeFailure(Exception):
     ----------
     kind : str
         ``false`` (the goal evaluates to false), ``stuck`` (a subterm has no value) or
-        ``limit`` (more steps than :attr:`Settings.max_steps`).
+        ``limit`` (more steps than :attr:`Settings.max_steps`, or nested too deeply).
     """
 
     def __init__(self, kind: str, message: str) -> None:
@@ -348,17 +349,23 @@ class Row:
         return cls(name, pt, pt.prop.lhs.args)
 
 
+def _is_definition(thy, name: str, head: Term) -> bool:
+    """Whether ``name`` is the name a definition of the constant ``head`` gives its equations:
+    ``f_def`` or ``f_def_1``, ``f_def_2``, ..."""
+    return _DEF_NAME.sub("", name) == thy.get_overload_const_name(head.name, head.get_type())
+
+
 def _rows(thy) -> Dict[str, List[Row]]:
     """Head constant to its equations: marked rows first, then definitions in order."""
     theorems = thy.data["theorems"]
     marked = [n for n, attrs in thy.data["attributes"].items() if ROW_ATTRIBUTE in attrs]
     out: Dict[str, List[Row]] = {}
-    for name in marked + [n for n in theorems if _DEF_NAME.match(n) and n not in set(marked)]:
+    for name in marked + [n for n in theorems if _DEF_NAME.search(n) and n not in set(marked)]:
         th = theorems.get(name)
         if th is None or th.hyps or not th.prop.is_equals():
             continue
         head = th.prop.lhs.head
-        if head.is_const():
+        if head.is_const() and (name in marked or _is_definition(thy, name, head)):
             out.setdefault(head.name, []).append(Row.make(name))
     return out
 
@@ -388,6 +395,7 @@ class Evaluator:
         self.memo: Dict[Term, ProofTerm] = {}
         self.steps = 0
         self.fresh = 0
+        self.depth = 0
 
     # -- entry ----------------------------------------------------------------
     def eval(self, t: Term) -> ProofTerm:
@@ -398,7 +406,11 @@ class Evaluator:
             if self.steps > settings.max_steps:
                 raise ComputeFailure("limit", "more than %d steps; raise "
                                      "compute.settings.max_steps to go on" % settings.max_steps)
+            if self.depth > sys.getrecursionlimit() // 5:
+                raise _too_deep()
+            self.depth += 1
             pt = self._eval(t)
+            self.depth -= 1
             self.memo[t] = pt
         return pt
 
@@ -661,18 +673,30 @@ class Evaluator:
     def _below(self, x: Var, n: int, P: Term, cases: List[ProofTerm]) -> ProofTerm:
         """``∀x. x < n ⟶ P`` from proofs of ``P`` at ``0 .. n - 1``."""
         lam = Lambda(x, P)
-        # P stays the unreduced (λx. P) k between the steps, so that no step walks through it
-        pt = _thm("all_less_0", P=lam)
-        for k in range(n):
-            case = ProofTerm.beta_conv(lam(Nat(k))).symmetric().equal_elim(cases[k])
-            inst = _thm("all_less_SucI", P=lam, n=Nat(k)).implies_elim(pt, case).forall_elim(x)
-            # Suc k is the numeral k + 1
-            guard = refl(inst.prop.arg1).on_rhs(arg_conv(L.EqConv(suc_form(k + 1).symmetric())))
-            below = guard.symmetric().equal_elim(ProofTerm.assume(guard.rhs))
-            pt = inst.implies_elim(below).implies_intr(guard.rhs).forall_intr(x)
+        if n == 0:
+            pt = _thm("all_less_0", P=lam).forall_elim(x)
+        else:
+            pt = self._between(x, lam, 0, n, cases).forall_elim(x).implies_elim(
+                _thm("le_0", n=x))
         h = ProofTerm.assume(x < Nat(n))
-        pt = ProofTerm.beta_conv(lam(x)).equal_elim(pt.forall_elim(x).implies_elim(h))
+        pt = ProofTerm.beta_conv(lam(x)).equal_elim(pt.implies_elim(h))
         return pt.implies_intr(h.prop).forall_intr(x)
+
+    def _between(self, x: Var, lam: Term, a: int, b: int, cases: List[ProofTerm]) -> ProofTerm:
+        """``∀x. a ≤ x ⟶ x < b ⟶ lam x`` for ``a < b``.  Halving the range keeps the proof
+        shallow.  ``lam x`` stays unreduced, so that no step walks through it."""
+        if b - a > 1:
+            m = (a + b) // 2
+            return _thm("all_between_join", P=lam, a=Nat(a), b=Nat(m), c=Nat(b)).implies_elim(
+                self._between(x, lam, a, m, cases), self._between(x, lam, m, b, cases))
+        case = ProofTerm.beta_conv(lam(Nat(a))).symmetric().equal_elim(cases[a])
+        pt = _thm("all_between_one", P=lam, n=Nat(a)).implies_elim(case).forall_elim(x)
+        low = ProofTerm.assume(Nat(a) <= x)
+        # Suc a is the numeral a + 1
+        guard = refl(pt.prop.arg.arg1).on_rhs(arg_conv(L.EqConv(suc_form(b).symmetric())))
+        below = guard.symmetric().equal_elim(ProofTerm.assume(guard.rhs))
+        pt = pt.implies_elim(low, below)
+        return pt.implies_intr(guard.rhs).implies_intr(low.prop).forall_intr(x)
 
     def _forall(self, t: Term) -> ProofTerm:
         if t.arg.is_abs() is False or t.arg.var_T != NatType:
@@ -889,8 +913,39 @@ def _false_message(goal: Term, ev: Evaluator) -> str:
     return msg
 
 
+def _too_deep() -> ComputeFailure:
+    return ComputeFailure("limit", "the evaluation is nested too deeply, for example a function "
+                          "that calls itself a few hundred times; split the claim, or raise "
+                          "sys.setrecursionlimit")
+
+
+def _depth(pt: ProofTerm) -> int:
+    """How deep a recursive walk over ``pt`` goes that visits each theorem once."""
+    seen, deepest = {pt.th}, 0
+    stack = [iter(pt.prevs)]
+    while stack:
+        deepest = max(deepest, len(stack))
+        prev = next(stack[-1], None)
+        if prev is None:
+            stack.pop()
+        elif prev.th not in seen:
+            seen.add(prev.th)
+            stack.append(iter(prev.prevs))
+    return deepest
+
+
 def prove(goal: Term) -> ProofTerm:
     """Proof of a closed ``goal`` by evaluation; raise :class:`ComputeFailure` otherwise."""
+    try:
+        pt = _prove(goal)
+    except RecursionError:
+        raise _too_deep() from None
+    if _depth(pt) > sys.getrecursionlimit() * 7 // 10:  # ProofTerm.export is recursive
+        raise _too_deep()
+    return pt
+
+
+def _prove(goal: Term) -> ProofTerm:
     ev = Evaluator()
     pt = ev.eval(goal)
     if pt.rhs == true:
@@ -927,9 +982,53 @@ def compute_step(goal: Term) -> ProofTerm:
     return ProofTerm("compute", goal, [], th=_check(goal))
 
 
+#: Library theorems a ``compute`` proof may cite, by the theory that stores each (see
+#: ``holpy.pyproof.basis``). The other citations are the equations it unfolds and the
+#: constructor facts of datatypes, which depend on the theory: ``ComputeMacro.in_basis``.
+COMPUTE_BASIS = {
+    "logic_base": (
+        "conjD1", "conjD2", "exE", "exI", "falseE", "if_P", "if_not_P", "ineq_sym", "negE",
+        "negI", "not_false_res", "trueI",
+    ),
+    "logic": (
+        "conj_false_left", "conj_false_right", "conj_true_left", "conj_true_right",
+        "disj_false_left", "disj_false_right", "disj_true_left", "disj_true_right", "eq_false",
+        "eq_true", "not_false", "not_true",
+    ),
+    "nat": (
+        "add_1_left", "add_1_right", "all_between_join", "all_between_one", "all_less_0",
+        "bit0_Suc", "bit0_bit0_add", "bit0_bit0_mult", "bit0_bit1_add", "bit0_bit1_mult",
+        "bit1_Suc", "bit1_bit0_add", "bit1_bit0_mult", "bit1_bit1_add", "bit1_bit1_mult",
+        "le_0", "less_Suc_lesseq", "mult_0_right", "mult_1_left", "mult_1_right",
+        "nat_plus_minus", "not_le", "not_lt", "one_Suc", "sub_eq_0",
+    ),
+    "real": (
+        "real_add_assoc", "real_add_comm", "real_add_lid", "real_add_linv", "real_add_rid",
+        "real_add_rinv", "real_div_1", "real_divide_1", "real_divide_add",
+        "real_divide_add_same", "real_divide_eq", "real_divide_mult", "real_greater_def",
+        "real_inv_0", "real_le_refl", "real_lt_div", "real_lt_imp_le", "real_lt_neq",
+        "real_mul_linv_uniq", "real_mul_lneg", "real_mul_lzero", "real_mul_rneg",
+        "real_mul_rzero", "real_neg_0", "real_neg_add", "real_neg_divide", "real_neg_neg",
+        "real_not_leq", "real_not_lt", "real_of_nat_add", "real_of_nat_id", "real_of_nat_lt",
+        "real_of_nat_mul", "real_sub_lt",
+    ),
+    "sums": (
+        "nsum_Suc_natseg_lt", "nsum_less_0", "sum_Suc_natseg_lt", "sum_less_0",
+    ),
+}
+
+
 @register_macro("compute")
 class ComputeMacro(Macro):
     """``compute goal``: prove a closed goal by evaluating it in the kernel."""
+
+    basis = COMPUTE_BASIS
+
+    @staticmethod
+    def in_basis(name: str) -> bool:
+        """Whether ``name`` is an equation or a constructor fact of the current theory."""
+        return name.endswith(("_neq", "_inject")) or any(
+            row.name == name for rows in rows_for_theory().values() for row in rows)
 
     def __init__(self) -> None:
         self.level = 1

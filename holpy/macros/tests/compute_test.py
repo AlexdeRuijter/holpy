@@ -11,6 +11,7 @@ import copy
 import unittest
 from fractions import Fraction
 from itertools import product
+from unittest import mock
 
 from holpy.kernel import theory
 from holpy.kernel.report import ProofReport
@@ -18,6 +19,7 @@ from holpy.kernel.term import Real, Term
 from holpy.logic import basic, context
 from holpy.macros import compute as C
 from holpy.macros.tests.mp_arith_test import ITEMS
+from holpy.pyproof.basis import step_cites
 from holpy.server import items
 from holpy.syntax import parser
 
@@ -140,6 +142,31 @@ class ComputeTest(unittest.TestCase):
         with C.max_steps(20):
             self.refuses("∀i::nat. i < 9 ⟶ i * i < 100", "limit")
         self.proves("∀i::nat. i < 9 ⟶ i * i < 100")
+
+    def test_long_range_and_deep_recursion(self):
+        """A long range is a shallow proof; what nests too deeply is refused with a message."""
+        self.proves("∀i::nat. i < 250 ⟶ i ≤ 300")
+        with mock.patch.object(C.sys, "getrecursionlimit", return_value=1000):
+            self.refuses("(2::real) ^ (400::nat) > 1", "limit", "nested too deeply")
+
+    def test_a_theorem_named_like_a_definition_is_no_row(self):
+        saved = theory.thy
+        try:
+            theory.thy = copy.deepcopy(saved)
+            item = items.parse_item({"ty": "thm.ax", "name": "halve_def", "vars": {},
+                                     "prop": "(7::nat) DIV 2 = 5"})
+            theory.thy.unchecked_extend(item.get_extension())
+            names = {row.name for rows in C.rows_for_theory().values() for row in rows}
+            self.assertNotIn("halve_def", names)
+        finally:
+            theory.thy = saved
+
+    def test_citations_stay_inside_the_declared_basis(self):
+        for goal in ("(1::real)/2 + 1/3 = 5/6", "∀i::nat. i < 5 ⟶ i * i ≤ 16",
+                     "ereal_max (ereal_real 1) ereal_bot = ereal_real 1",
+                     "star2 0 1 = ereal_real (-(1/2))"):
+            report = step_cites(1, "compute", C.prove(term(goal)), set())
+            self.assertEqual(report.outside, [], goal)
 
     def test_result_is_not_reused_in_another_theory(self):
         """A goal evaluated with one theory's definitions is evaluated again in another."""

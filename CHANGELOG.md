@@ -15,10 +15,13 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   evaluated on trust, unlike `real_eval` and `nat_eval`. A false claim is reported with the
   values where it fails; a theory adds evaluation rules with the attribute `compute_row`.
   `holpy.macros.compute.max_steps(n)` limits the work.
+- **A gap reached only through automation is reported** (pyproof). A theorem whose automated
+  step cites an unproved theorem of the same module is now `conditional`; before, only
+  theorems named in the proof counted.
 - **Proofs for the quotient rules of `real`** (library): `real_divide_1`, `real_divide_eq`,
   `real_divide_add`, `real_divide_add_same` and `real_divide_mult` had none. New theorems:
-  `real.real_neg_divide`, `nat.all_less_0`, `nat.all_less_SucI`, `sums.nsum_less_0` and
-  `sums.sum_less_0`.
+  `real.real_neg_divide`, `nat.all_less_0`, `nat.all_between_one`,
+  `nat.all_between_join`, `sums.nsum_less_0` and `sums.sum_less_0`.
 - **`from_` for the constant `from`** (pyproof). A HolPy constant whose name is a Python
   keyword is written with a trailing underscore, as PEP 8 suggests: `real_sums(f, l, from_(0))`.
   The "not a constant" error suggests that spelling.
