@@ -24946,10 +24946,385 @@
                 "hint_backward"
             ],
             "name": "sin_series",
+            "num_gaps": 0,
+            "proof": [
+                {
+                    "args": "real_divide",
+                    "id": "0",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ real_divide = real_divide"
+                },
+                {
+                    "args": "(times::real ⇒ real ⇒ real)",
+                    "id": "1",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ (times::real ⇒ real ⇒ real) = times"
+                },
+                {
+                    "args": "(power::real ⇒ nat ⇒ real) (-(1::real))",
+                    "id": "2",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ (power::real ⇒ nat ⇒ real) (-(1::real)) = power (-1)"
+                },
+                {
+                    "args": "(0::nat) < 2",
+                    "id": "3",
+                    "prevs": [],
+                    "rule": "nat_linarith",
+                    "th": "⊢ (0::nat) < 2"
+                },
+                {
+                    "args": "(1::nat) ≤ 2 * k + 1",
+                    "id": "4",
+                    "prevs": [
+                        "3"
+                    ],
+                    "rule": "nat_linarith",
+                    "th": "⊢ (1::nat) ≤ 2 * k + 1"
+                },
+                {
+                    "args": "sub_add, {x: (2::nat) * k + 1, y: (1::nat)}",
+                    "id": "5",
+                    "prevs": [
+                        "4"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ (2::nat) * k + 1 - 1 + 1 = 2 * k + 1"
+                },
+                {
+                    "args": "(2::nat) * k + 1 - 1 = k * 2 + 0",
+                    "id": "6",
+                    "prevs": [
+                        "3",
+                        "5"
+                    ],
+                    "rule": "nat_linarith",
+                    "th": "⊢ (2::nat) * k + 1 - 1 = k * 2 + 0"
+                },
+                {
+                    "args": "div_uniq, {m: (2::nat) * k + 1 - 1, n: (2::nat), q: (k::nat), r: (0::nat)}",
+                    "id": "7",
+                    "prevs": [
+                        "6",
+                        "3"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ (2 * k + 1 - 1) DIV 2 = k"
+                },
+                {
+                    "args": "",
+                    "id": "8",
+                    "prevs": [
+                        "2",
+                        "7"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ -(1::real) ^ ((2 * k + 1 - 1) DIV 2) = -1 ^ k"
+                },
+                {
+                    "args": "",
+                    "id": "9",
+                    "prevs": [
+                        "1",
+                        "8"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ times (-(1::real) ^ ((2 * k + 1 - 1) DIV 2)) = times (-1 ^ k)"
+                },
+                {
+                    "args": "x ^ ((2::nat) * k + 1)",
+                    "id": "10",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ x ^ ((2::nat) * k + 1) = x ^ (2 * k + 1)"
+                },
+                {
+                    "args": "",
+                    "id": "11",
+                    "prevs": [
+                        "9",
+                        "10"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ -1 ^ ((2 * k + 1 - 1) DIV 2) * x ^ (2 * k + 1) = -1 ^ k * x ^ (2 * k + 1)"
+                },
+                {
+                    "args": "",
+                    "id": "12",
+                    "prevs": [
+                        "0",
+                        "11"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ real_divide (-1 ^ ((2 * k + 1 - 1) DIV 2) * x ^ (2 * k + 1)) = real_divide (-1 ^ k * x ^ (2 * k + 1))"
+                },
+                {
+                    "args": "(of_nat::nat ⇒ real) (fact (2 * k + 1))",
+                    "id": "13",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ (of_nat::nat ⇒ real) (fact (2 * k + 1)) = of_nat (fact (2 * k + 1))"
+                },
+                {
+                    "args": "",
+                    "id": "14",
+                    "prevs": [
+                        "12",
+                        "13"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ -1 ^ ((2 * k + 1 - 1) DIV 2) * x ^ (2 * k + 1) / of_nat (fact (2 * k + 1)) = -1 ^ k * x ^ (2 * k + 1) / of_nat (fact (2 * k + 1))"
+                },
+                {
+                    "args": "real_mul_div_swap, {a: -(1::real) ^ (k::nat), b: x ^ ((2::nat) * k + 1), d: (of_nat::nat ⇒ real) (fact (2 * k + 1))}",
+                    "id": "15",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ -1 ^ k * x ^ (2 * k + 1) / of_nat (fact (2 * k + 1)) = -1 ^ k / of_nat (fact (2 * k + 1)) * x ^ (2 * k + 1)"
+                },
+                {
+                    "args": "",
+                    "id": "16",
+                    "prevs": [
+                        "14",
+                        "15"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ -1 ^ ((2 * k + 1 - 1) DIV 2) * x ^ (2 * k + 1) / of_nat (fact (2 * k + 1)) = -1 ^ k / of_nat (fact (2 * k + 1)) * x ^ (2 * k + 1)"
+                },
+                {
+                    "args": "(k::nat)",
+                    "id": "17",
+                    "prevs": [
+                        "16"
+                    ],
+                    "rule": "forall_intr",
+                    "th": "⊢ ∀k. -1 ^ ((2 * k + 1 - 1) DIV 2) * x ^ (2 * k + 1) / of_nat (fact (2 * k + 1)) = -1 ^ k / of_nat (fact (2 * k + 1)) * x ^ (2 * k + 1)"
+                },
+                {
+                    "args": "real_sums_image_odd, {f: λi. -1 ^ ((i - 1) DIV 2) * x ^ i / of_nat (fact i), l: sin x}",
+                    "id": "18",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ real_sums (λn. if odd n then -1 ^ ((n - 1) DIV 2) * x ^ n / of_nat (fact n) else 0) (sin x) univ ⟷ real_sums (λn. -1 ^ ((2 * n + 1 - 1) DIV 2) * x ^ (2 * n + 1) / of_nat (fact (2 * n + 1))) (sin x) univ"
+                },
+                {
+                    "args": "even n",
+                    "id": "19",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "even n ⊢ even n"
+                },
+                {
+                    "args": "if_P, {'a: real, P: even n, x: (0::real), y: -1 ^ ((n - 1) DIV 2) * x ^ n / of_nat (fact n)}",
+                    "id": "20",
+                    "prevs": [
+                        "19"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "even n ⊢ (if even n then 0 else -1 ^ ((n - 1) DIV 2) * x ^ n / of_nat (fact n)) = 0"
+                },
+                {
+                    "args": "not_odd, {n: (n::nat)}",
+                    "id": "21",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ ¬(odd n) ⟷ even n"
+                },
+                {
+                    "args": "",
+                    "id": "22",
+                    "prevs": [
+                        "21"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ even n ⟷ ¬(odd n)"
+                },
+                {
+                    "args": "",
+                    "id": "23",
+                    "prevs": [
+                        "22",
+                        "19"
+                    ],
+                    "rule": "rewrite_fact_with_prev",
+                    "th": "even n ⊢ ¬(odd n)"
+                },
+                {
+                    "args": "if_not_P, {'a: real, P: odd n, x: -1 ^ ((n - 1) DIV 2) * x ^ n / of_nat (fact n), y: (0::real)}",
+                    "id": "24",
+                    "prevs": [
+                        "23"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "even n ⊢ (if odd n then -1 ^ ((n - 1) DIV 2) * x ^ n / of_nat (fact n) else 0) = 0"
+                },
+                {
+                    "args": "(if even n then 0 else -1 ^ ((n - 1) DIV 2) * x ^ n / of_nat (fact n)) = (if odd n then -1 ^ ((n - 1) DIV 2) * x ^ n / of_nat (fact n) else 0)",
+                    "id": "25",
+                    "prevs": [
+                        "20",
+                        "24"
+                    ],
+                    "rule": "real_linarith",
+                    "th": "even n ⊢ (if even n then 0 else -1 ^ ((n - 1) DIV 2) * x ^ n / of_nat (fact n)) = (if odd n then -1 ^ ((n - 1) DIV 2) * x ^ n / of_nat (fact n) else 0)"
+                },
+                {
+                    "args": "even n",
+                    "id": "26",
+                    "prevs": [
+                        "25"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ even n ⟶ (if even n then 0 else -1 ^ ((n - 1) DIV 2) * x ^ n / of_nat (fact n)) = (if odd n then -1 ^ ((n - 1) DIV 2) * x ^ n / of_nat (fact n) else 0)"
+                },
+                {
+                    "args": "¬(even n)",
+                    "id": "27",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "¬(even n) ⊢ ¬(even n)"
+                },
+                {
+                    "args": "if_not_P, {'a: real, P: even n, x: (0::real), y: -1 ^ ((n - 1) DIV 2) * x ^ n / of_nat (fact n)}",
+                    "id": "28",
+                    "prevs": [
+                        "27"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(even n) ⊢ (if even n then 0 else -1 ^ ((n - 1) DIV 2) * x ^ n / of_nat (fact n)) = -1 ^ ((n - 1) DIV 2) * x ^ n / of_nat (fact n)"
+                },
+                {
+                    "args": "not_even, {n: (n::nat)}",
+                    "id": "29",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ ¬(even n) ⟷ odd n"
+                },
+                {
+                    "args": "",
+                    "id": "30",
+                    "prevs": [
+                        "29",
+                        "27"
+                    ],
+                    "rule": "equal_elim",
+                    "th": "¬(even n) ⊢ odd n"
+                },
+                {
+                    "args": "if_P, {'a: real, P: odd n, x: -1 ^ ((n - 1) DIV 2) * x ^ n / of_nat (fact n), y: (0::real)}",
+                    "id": "31",
+                    "prevs": [
+                        "30"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(even n) ⊢ (if odd n then -1 ^ ((n - 1) DIV 2) * x ^ n / of_nat (fact n) else 0) = -1 ^ ((n - 1) DIV 2) * x ^ n / of_nat (fact n)"
+                },
+                {
+                    "args": "(if even n then 0 else -1 ^ ((n - 1) DIV 2) * x ^ n / of_nat (fact n)) = (if odd n then -1 ^ ((n - 1) DIV 2) * x ^ n / of_nat (fact n) else 0)",
+                    "id": "32",
+                    "prevs": [
+                        "28",
+                        "31"
+                    ],
+                    "rule": "real_linarith",
+                    "th": "¬(even n) ⊢ (if even n then 0 else -1 ^ ((n - 1) DIV 2) * x ^ n / of_nat (fact n)) = (if odd n then -1 ^ ((n - 1) DIV 2) * x ^ n / of_nat (fact n) else 0)"
+                },
+                {
+                    "args": "¬(even n)",
+                    "id": "33",
+                    "prevs": [
+                        "32"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ ¬(even n) ⟶ (if even n then 0 else -1 ^ ((n - 1) DIV 2) * x ^ n / of_nat (fact n)) = (if odd n then -1 ^ ((n - 1) DIV 2) * x ^ n / of_nat (fact n) else 0)"
+                },
+                {
+                    "args": "classical_cases",
+                    "id": "34",
+                    "prevs": [
+                        "26",
+                        "33"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "⊢ (if even n then 0 else -1 ^ ((n - 1) DIV 2) * x ^ n / of_nat (fact n)) = (if odd n then -1 ^ ((n - 1) DIV 2) * x ^ n / of_nat (fact n) else 0)"
+                },
+                {
+                    "args": "(n::nat)",
+                    "id": "35",
+                    "prevs": [
+                        "34"
+                    ],
+                    "rule": "forall_intr",
+                    "th": "⊢ ∀n. (if even n then 0 else -1 ^ ((n - 1) DIV 2) * x ^ n / of_nat (fact n)) = (if odd n then -1 ^ ((n - 1) DIV 2) * x ^ n / of_nat (fact n) else 0)"
+                },
+                {
+                    "args": "from_0, {}",
+                    "id": "36",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ from 0 = univ"
+                },
+                {
+                    "args": "sin_sums, {x: x}",
+                    "id": "37",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ real_sums (λn. if even n then 0 else -1 ^ ((n - 1) DIV 2) * x ^ n / of_nat (fact n)) (sin x) (from 0)"
+                },
+                {
+                    "args": "",
+                    "id": "38",
+                    "prevs": [
+                        "36",
+                        "37"
+                    ],
+                    "rule": "rewrite_fact_with_prev",
+                    "th": "⊢ real_sums (λn. if even n then 0 else -1 ^ ((n - 1) DIV 2) * x ^ n / of_nat (fact n)) (sin x) univ"
+                },
+                {
+                    "args": "real_sums_ext, {f: λn. if even n then 0 else -1 ^ ((n - 1) DIV 2) * x ^ n / of_nat (fact n), g: λn. if odd n then -1 ^ ((n - 1) DIV 2) * x ^ n / of_nat (fact n) else 0, l: sin x, s: (univ::nat set)}",
+                    "id": "39",
+                    "prevs": [
+                        "35",
+                        "38"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ real_sums (λn. if odd n then -1 ^ ((n - 1) DIV 2) * x ^ n / of_nat (fact n) else 0) (sin x) univ"
+                },
+                {
+                    "args": "",
+                    "id": "40",
+                    "prevs": [
+                        "18",
+                        "39"
+                    ],
+                    "rule": "equal_elim",
+                    "th": "⊢ real_sums (λn. -1 ^ ((2 * n + 1 - 1) DIV 2) * x ^ (2 * n + 1) / of_nat (fact (2 * n + 1))) (sin x) univ"
+                },
+                {
+                    "args": "real_sums_ext, {f: λn. -1 ^ ((2 * n + 1 - 1) DIV 2) * x ^ (2 * n + 1) / of_nat (fact (2 * n + 1)), g: λk. -1 ^ k / of_nat (fact (2 * k + 1)) * x ^ (2 * k + 1), l: sin x, s: (univ::nat set)}",
+                    "id": "41",
+                    "prevs": [
+                        "17",
+                        "40"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ real_sums (λk. -1 ^ k / of_nat (fact (2 * k + 1)) * x ^ (2 * k + 1)) (sin x) univ"
+                }
+            ],
             "prop": [
                 "real_sums (λk. -1 ^ k / of_nat (fact (2 * k + 1)) * x ^ (2 * k + 1)) (sin x) ",
                 "  univ"
             ],
+            "source": {
+                "function": "sin_series",
+                "line": 10,
+                "module": "scripts.library_pyproofs.trig_series"
+            },
             "ty": "thm",
             "vars": {
                 "x": "real"
@@ -25029,7 +25404,203 @@
                 "hint_backward"
             ],
             "name": "cos_series",
+            "num_gaps": 0,
+            "proof": [
+                {
+                    "args": "real_divide",
+                    "id": "0",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ real_divide = real_divide"
+                },
+                {
+                    "args": "(times::real ⇒ real ⇒ real)",
+                    "id": "1",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ (times::real ⇒ real ⇒ real) = times"
+                },
+                {
+                    "args": "(power::real ⇒ nat ⇒ real) (-(1::real))",
+                    "id": "2",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ (power::real ⇒ nat ⇒ real) (-(1::real)) = power (-1)"
+                },
+                {
+                    "args": "(0::nat) < 2",
+                    "id": "3",
+                    "prevs": [],
+                    "rule": "nat_linarith",
+                    "th": "⊢ (0::nat) < 2"
+                },
+                {
+                    "args": "(2::nat) * k = k * 2 + 0",
+                    "id": "4",
+                    "prevs": [
+                        "3"
+                    ],
+                    "rule": "nat_linarith",
+                    "th": "⊢ (2::nat) * k = k * 2 + 0"
+                },
+                {
+                    "args": "div_uniq, {m: (2::nat) * k, n: (2::nat), q: (k::nat), r: (0::nat)}",
+                    "id": "5",
+                    "prevs": [
+                        "4",
+                        "3"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ 2 * k DIV 2 = k"
+                },
+                {
+                    "args": "",
+                    "id": "6",
+                    "prevs": [
+                        "2",
+                        "5"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ -(1::real) ^ (2 * k DIV 2) = -1 ^ k"
+                },
+                {
+                    "args": "",
+                    "id": "7",
+                    "prevs": [
+                        "1",
+                        "6"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ times (-(1::real) ^ (2 * k DIV 2)) = times (-1 ^ k)"
+                },
+                {
+                    "args": "x ^ ((2::nat) * k)",
+                    "id": "8",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ x ^ ((2::nat) * k) = x ^ (2 * k)"
+                },
+                {
+                    "args": "",
+                    "id": "9",
+                    "prevs": [
+                        "7",
+                        "8"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ -1 ^ (2 * k DIV 2) * x ^ (2 * k) = -1 ^ k * x ^ (2 * k)"
+                },
+                {
+                    "args": "",
+                    "id": "10",
+                    "prevs": [
+                        "0",
+                        "9"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ real_divide (-1 ^ (2 * k DIV 2) * x ^ (2 * k)) = real_divide (-1 ^ k * x ^ (2 * k))"
+                },
+                {
+                    "args": "(of_nat::nat ⇒ real) (fact (2 * k))",
+                    "id": "11",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ (of_nat::nat ⇒ real) (fact (2 * k)) = of_nat (fact (2 * k))"
+                },
+                {
+                    "args": "",
+                    "id": "12",
+                    "prevs": [
+                        "10",
+                        "11"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ -1 ^ (2 * k DIV 2) * x ^ (2 * k) / of_nat (fact (2 * k)) = -1 ^ k * x ^ (2 * k) / of_nat (fact (2 * k))"
+                },
+                {
+                    "args": "real_mul_div_swap, {a: -(1::real) ^ (k::nat), b: x ^ ((2::nat) * k), d: (of_nat::nat ⇒ real) (fact (2 * k))}",
+                    "id": "13",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ -1 ^ k * x ^ (2 * k) / of_nat (fact (2 * k)) = -1 ^ k / of_nat (fact (2 * k)) * x ^ (2 * k)"
+                },
+                {
+                    "args": "",
+                    "id": "14",
+                    "prevs": [
+                        "12",
+                        "13"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ -1 ^ (2 * k DIV 2) * x ^ (2 * k) / of_nat (fact (2 * k)) = -1 ^ k / of_nat (fact (2 * k)) * x ^ (2 * k)"
+                },
+                {
+                    "args": "(k::nat)",
+                    "id": "15",
+                    "prevs": [
+                        "14"
+                    ],
+                    "rule": "forall_intr",
+                    "th": "⊢ ∀k. -1 ^ (2 * k DIV 2) * x ^ (2 * k) / of_nat (fact (2 * k)) = -1 ^ k / of_nat (fact (2 * k)) * x ^ (2 * k)"
+                },
+                {
+                    "args": "real_sums_image_even, {f: λi. -1 ^ (i DIV 2) * x ^ i / of_nat (fact i), l: cos x}",
+                    "id": "16",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ real_sums (λn. if even n then -1 ^ (n DIV 2) * x ^ n / of_nat (fact n) else 0) (cos x) univ ⟷ real_sums (λn. -1 ^ (2 * n DIV 2) * x ^ (2 * n) / of_nat (fact (2 * n))) (cos x) univ"
+                },
+                {
+                    "args": "from_0, {}",
+                    "id": "17",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ from 0 = univ"
+                },
+                {
+                    "args": "cos_sums, {x: x}",
+                    "id": "18",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ real_sums (λn. if even n then -1 ^ (n DIV 2) * x ^ n / of_nat (fact n) else 0) (cos x) (from 0)"
+                },
+                {
+                    "args": "",
+                    "id": "19",
+                    "prevs": [
+                        "17",
+                        "18"
+                    ],
+                    "rule": "rewrite_fact_with_prev",
+                    "th": "⊢ real_sums (λn. if even n then -1 ^ (n DIV 2) * x ^ n / of_nat (fact n) else 0) (cos x) univ"
+                },
+                {
+                    "args": "",
+                    "id": "20",
+                    "prevs": [
+                        "16",
+                        "19"
+                    ],
+                    "rule": "equal_elim",
+                    "th": "⊢ real_sums (λn. -1 ^ (2 * n DIV 2) * x ^ (2 * n) / of_nat (fact (2 * n))) (cos x) univ"
+                },
+                {
+                    "args": "real_sums_ext, {f: λn. -1 ^ (2 * n DIV 2) * x ^ (2 * n) / of_nat (fact (2 * n)), g: λk. -1 ^ k / of_nat (fact (2 * k)) * x ^ (2 * k), l: cos x, s: (univ::nat set)}",
+                    "id": "21",
+                    "prevs": [
+                        "15",
+                        "20"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ real_sums (λk. -1 ^ k / of_nat (fact (2 * k)) * x ^ (2 * k)) (cos x) univ"
+                }
+            ],
             "prop": "real_sums (λk. -1 ^ k / of_nat (fact (2 * k)) * x ^ (2 * k)) (cos x) univ",
+            "source": {
+                "function": "cos_series",
+                "line": 37,
+                "module": "scripts.library_pyproofs.trig_series"
+            },
             "ty": "thm",
             "vars": {
                 "x": "real"
