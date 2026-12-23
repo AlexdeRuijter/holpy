@@ -891,3 +891,71 @@ def is_open_real_segment(a: real, b: real, x: real):
         if a < x and x < b:
             o: b < x and x < a = by(arith)
         r: (x in open_real_segment(a, b)) == ((a < x and x < b) or (b < x and x < a)) = by(auto, i, o)
+
+
+# The mean value bound: a function whose derivative is bounded by ``B`` on an interval is
+# ``B``-Lipschitz there.
+
+NEW += [
+    ("has_real_derivative_series", {"name": "real_differentiable_bound_ordered", "ty": "thm",
+                                    "vars": {"B": "real", "f": "real ⇒ real", "f1": "real ⇒ real", "s": "real set", "u": "real", "v": "real"},
+                                    "prop": "is_realinterval s ⟶ (∀x. x ∈ s ⟶ has_real_derivative f (f1 x) (within (atreal x) s) ∧ abs (f1 x) ≤ B) ⟶ u ∈ s ⟶ v ∈ s ⟶ u ≤ v ⟶ abs (f v - f u) ≤ B * (v - u)"}),
+]
+
+
+@theorem(theory="realseries")
+def real_differentiable_bound_ordered(B: real, f: Fn[real, real], f1: Fn[real, real], s: Set[real], u: real, v: real):
+    given(hs=is_realinterval(s),
+          h=all(implies(x in s, has_real_derivative(f, f1(x), within(atreal(x), s)) and abs(f1(x)) <= B) for x in real),
+          us=u in s, vs=v in s, uv=u <= v)
+    show(abs(f(v) - f(u)) <= B * (v - u))
+    hs1: all(all(all(implies(a in s, implies(b in s, implies(a <= c, implies(c <= b, c in s)))) for c in real) for b in real) for a in real) = by(L.is_realinterval_def, hs)
+    for y in real_closed_interval(u, v):
+        yb: u <= y and y <= v = L.in_real_closed_interval
+        y1: u <= y = L.conjD1(yb)
+        y2: y <= v = L.conjD2(yb)
+        sub0: y in s = hs1
+    sub: real_closed_interval(u, v) <= s = L.subsetI
+    for t in real:
+        if t in real_closed_interval(u, v):
+            ts: t in s = L.subsetE(sub)
+            both: has_real_derivative(f, f1(t), within(atreal(t), s)) and abs(f1(t)) <= B = h
+            dt = L.conjD1(both)
+            dc: has_real_derivative(f, f1(t), within(atreal(t), real_closed_interval(u, v))) = L.has_real_derivative_within_subset(dt, sub)
+    ex: any(x in real_closed_interval(u, v) and f(v) - f(u) == f1(x) * (v - u) for x in real) = L.real_mvt_very_simple
+    x = choose(ex)
+    xc: x in real_closed_interval(u, v) = auto
+    e: f(v) - f(u) == f1(x) * (v - u) = auto
+    xs: x in s = L.subsetE(sub, xc)
+    bx: has_real_derivative(f, f1(x), within(atreal(x), s)) and abs(f1(x)) <= B = h
+    b: abs(f1(x)) <= B = L.conjD2(bx)
+    n: 0 <= v - u = by(linarith, uv)
+    a: abs(v - u) == v - u = by(arith, n)
+    m: abs(f1(x) * (v - u)) == abs(f1(x)) * abs(v - u) = L.real_abs_mul
+    le: (v - u) * abs(f1(x)) <= (v - u) * B = L.real_le_lmul(n, b)
+    r: (abs(f(v) - f(u)) == abs(f1(x) * (v - u)) == abs(f1(x)) * abs(v - u) == abs(f1(x)) * (v - u) == (v - u) * abs(f1(x)) <= (v - u) * B == B * (v - u)) = by(e, m, a, L.real_mult_comm, le, L.real_mult_comm)
+    return r
+
+
+@theorem(theory="realseries")
+def real_differentiable_bound(B: real, f: Fn[real, real], f1: Fn[real, real], s: Set[real]):
+    given(hs=is_realinterval(s),
+          h=all(implies(x in s, has_real_derivative(f, f1(x), within(atreal(x), s)) and abs(f1(x)) <= B) for x in real))
+    show(all(all(implies(x in s, implies(y in s, abs(f(x) - f(y)) <= B * abs(x - y))) for y in real) for x in real))
+    for x in real:
+        for y in real:
+            if x in s:
+                if y in s:
+                    if x <= y:
+                        b: abs(f(y) - f(x)) <= B * (y - x) = L.real_differentiable_bound_ordered
+                        a: abs(x - y) == y - x = arith
+                        c: B * abs(x - y) == B * (y - x) == B * (y - x) = by(a, L.eq_refl)
+                        r: abs(f(x) - f(y)) <= B * abs(x - y) = by(arith, b, c)
+                    else:
+                        yx: y <= x = linarith
+                        b: abs(f(x) - f(y)) <= B * (x - y) = L.real_differentiable_bound_ordered
+                        a: abs(x - y) == x - y = by(arith, yx)
+                        c: B * abs(x - y) == B * (x - y) == B * (x - y) = by(a, L.eq_refl)
+                        r: abs(f(x) - f(y)) <= B * abs(x - y) = by(arith, b, c)
+                    rr: abs(f(x) - f(y)) <= B * abs(x - y) = auto
+    return auto

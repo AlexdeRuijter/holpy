@@ -1121,3 +1121,356 @@ def real_continuous_attains_sup(f: Fn[real, real], s: Set[real]):
             r: f(y) <= f(x) = linarith
     both: x in s and all(implies(y in s, f(y) <= f(x)) for y in real) = auto
     return by(witness=x)
+
+
+
+# Series with bounded partial sums, Dirichlet's test and Abel's lemma. The set of partial sums
+# ``{y. ∃n. y = sum {k..n} f}`` is HOL Light's ``{sum(k..n) f | n IN (:num)}``.
+
+NEW += [
+    ("real_summable_imp__bounded", {"name": "real_bounded_range", "ty": "thm", "vars": {"u": "nat ⇒ real"},
+                                    "prop": "real_bounded ({y. ∃n. y = u n}) ⟷ (∃B. ∀n. abs (u n) ≤ B)"}),
+    ("real_bounded_range", {"name": "abs_partial_sum_le", "ty": "thm",
+                            "vars": {"f": "nat ⇒ real", "k": "nat", "m": "nat", "n": "nat"},
+                            "prop": "n ≤ m ⟶ abs (sum ({k..n}) f) ≤ sum ({k..m}) (λi. abs (f i))"}),
+    ("real_summable_imp_real_sums_bounded", {"name": "partial_sums_from_0_bounded", "ty": "thm",
+                                             "vars": {"B": "real", "f": "nat ⇒ real", "k": "nat"},
+                                             "prop": "(∀n. abs (sum ({k..n}) f) ≤ B) ⟶ (∃C. ∀n. abs (sum ({0..n}) f) ≤ C)"}),
+    ("bounded_partial_real_sums", {"name": "antitone_from_add", "ty": "thm",
+                                   "vars": {"N": "nat", "d": "nat", "g": "nat ⇒ real", "i": "nat"},
+                                   "prop": "(∀i. N ≤ i ⟶ g (Suc i) ≤ g i) ⟶ N ≤ i ⟶ g (i + d) ≤ g i"}),
+    ("antitone_from_add", {"name": "antitone_to_0_nonneg", "ty": "thm",
+                           "vars": {"N": "nat", "g": "nat ⇒ real", "i": "nat"},
+                           "prop": "(∀i. N ≤ i ⟶ g (Suc i) ≤ g i) ⟶ tendsto_real g 0 sequentially ⟶ N ≤ i ⟶ 0 ≤ g i"}),
+    ("antitone_to_0_nonneg", {"name": "abel_step", "ty": "thm",
+                              "vars": {"B": "real", "a": "real", "b": "real", "c": "real", "s": "real", "t": "real", "u": "real", "x": "real"},
+                              "prop": "abs s ≤ B ⟶ c ≤ b ⟶ abs (u - b * t) ≤ B * (a - b) ⟶ s = t + x ⟶ abs (u + b * x - c * s) ≤ B * (a - c)"}),
+    ("abel_step", {"name": "abel_summation_bound", "ty": "thm",
+                              "vars": {"B": "real", "d": "nat", "f": "nat ⇒ real", "g": "nat ⇒ real", "p": "nat"},
+                              "prop": "(∀j. abs (sum ({p..j}) f) ≤ B) ⟶ (∀i. p ≤ i ⟶ g (Suc i) ≤ g i) ⟶ abs (sum ({p..p + d}) (λi. g i * f i) - g (p + d + 1) * sum ({p..p + d}) f) ≤ B * (g p - g (p + d + 1))"}),
+    ("abel_summation_bound", {"name": "dirichlet_tail", "ty": "thm",
+                              "vars": {"B": "real", "N": "nat", "f": "nat ⇒ real", "g": "nat ⇒ real", "n": "nat", "p": "nat"},
+                              "prop": "(∀j. abs (sum ({p..j}) f) ≤ B) ⟶ (∀i. N ≤ i ⟶ g (Suc i) ≤ g i) ⟶ tendsto_real g 0 sequentially ⟶ N ≤ p ⟶ abs (sum ({p..n}) (λi. g i * f i)) ≤ B * g p"}),
+]
+
+
+@theorem(theory="realanalysis")
+def real_bounded_range(u: Fn[nat, real]):
+    show(real_bounded({y for y in real if any(y == u(n) for n in nat)}) == any(all(abs(u(n)) <= B for n in nat) for B in real))
+    if real_bounded({y for y in real if any(y == u(n) for n in nat)}):
+        ex: any(all(implies(y in {y for y in real if any(y == u(n) for n in nat)}, abs(y) <= B) for y in real) for B in real) = L.real_bounded_def
+        B = choose(ex)
+        for n in nat:
+            r: u(n) == u(n) = L.eq_refl
+            w: any(u(n) == u(m) for m in nat) = by(witness=n)
+            i: u(n) in {y for y in real if any(y == u(n) for n in nat)} = L.member_collect
+            b: abs(u(n)) <= B = auto
+        fwd: any(all(abs(u(n)) <= B for n in nat) for B in real) = by(witness=B)
+    if any(all(abs(u(n)) <= B for n in nat) for B in real):
+        ex: any(all(abs(u(n)) <= B for n in nat) for B in real)
+        B = choose(ex)
+        for y in real:
+            if y in {y for y in real if any(y == u(n) for n in nat)}:
+                mc: (y in {y for y in real if any(y == u(n) for n in nat)}) == any(y == u(n) for n in nat) = L.member_collect
+                w: any(y == u(n) for n in nat) = auto
+                n = choose(w)
+                c: abs(u(n)) <= B = auto
+                b: abs(y) <= B = auto
+        e2: any(all(implies(y in {y for y in real if any(y == u(n) for n in nat)}, abs(y) <= B) for y in real) for B in real) = by(witness=B)
+        bwd: real_bounded({y for y in real if any(y == u(n) for n in nat)}) = L.real_bounded_def
+    return auto
+
+
+@theorem(theory="realanalysis")
+def abs_partial_sum_le(f: Fn[nat, real], k: nat, m: nat, n: nat):
+    given(h=n <= m)
+    show(abs(sum(nat_interval(k, n), f)) <= sum(nat_interval(k, m), lambda i: abs(f(i))))
+    a: abs(sum(nat_interval(k, n), f)) <= sum(nat_interval(k, n), lambda i: abs(f(i))) = L.sum_abs_natseg
+    fin: finite(nat_interval(k, m)) = L.finite_natseg
+    kk: k <= k = linarith
+    kn: k <= k and n <= m = L.conjI(kk, h)
+    c: n < k or (k <= k and n <= m) = L.disjI2(kn)
+    sub: nat_interval(k, n) <= nat_interval(k, m) = L.subset_natseg
+    for x in nat:
+        if x in nat_interval(k, m) - nat_interval(k, n):
+            pos: 0 <= abs(f(x)) = L.real_abs_pos
+    b: sum(nat_interval(k, n), lambda i: abs(f(i))) <= sum(nat_interval(k, m), lambda i: abs(f(i))) = L.sum_subset_simple(fin, sub, pos)
+    return by(linarith, a, b)
+
+
+@theorem(theory="realanalysis")
+def real_summable_imp_real_sums_bounded(f: Fn[nat, real], k: nat):
+    given(h=real_summable(from_(k), f))
+    show(real_bounded({y for y in real if any(y == sum(nat_interval(k, n), f) for n in nat)}))
+    ex: any(real_sums(f, l, from_(k)) for l in real) = by(L.real_summable_def, h)
+    l = choose(ex)
+    t: tendsto_real(lambda n: sum(nat_interval(k, n), f), l, sequentially) = L.real_series_from
+    lim: all(implies(0 < e, any(all(implies(N <= n, abs(sum(nat_interval(k, n), f) - l) < e) for n in nat) for N in nat)) for e in real) = L.reallim_sequentially
+    one: 0 < real(1) = linarith
+    near: any(all(implies(N <= n, abs(sum(nat_interval(k, n), f) - l) < real(1)) for n in nat) for N in nat) = lim
+    N, close = choose(near)
+    for n in nat:
+        p: abs(sum(nat_interval(k, N), f)) <= sum(nat_interval(k, N), lambda i: abs(f(i))) = L.sum_abs_natseg
+        if N <= n:
+            c: abs(sum(nat_interval(k, n), f) - l) < real(1) = close
+            b: abs(sum(nat_interval(k, n), f)) <= abs(l) + 1 + sum(nat_interval(k, N), lambda i: abs(f(i))) = by(arith, c, p)
+        else:
+            le: n <= N = linarith
+            q: abs(sum(nat_interval(k, n), f)) <= sum(nat_interval(k, N), lambda i: abs(f(i))) = L.abs_partial_sum_le
+            b: abs(sum(nat_interval(k, n), f)) <= abs(l) + 1 + sum(nat_interval(k, N), lambda i: abs(f(i))) = by(arith, q)
+    bd: any(all(abs(sum(nat_interval(k, n), f)) <= B for n in nat) for B in real) = by(witness=abs(l) + 1 + sum(nat_interval(k, N), lambda i: abs(f(i))))
+    return by(L.real_bounded_range, bd)
+
+
+@theorem(theory="realanalysis")
+def partial_sums_from_0_bounded(B: real, f: Fn[nat, real], k: nat):
+    given(h=all(abs(sum(nat_interval(k, n), f)) <= B for n in nat))
+    show(any(all(abs(sum(nat_interval(0, n), f)) <= C for n in nat) for C in real))
+    p: abs(sum(nat_interval(0, k), f)) <= sum(nat_interval(0, k), lambda i: abs(f(i))) = L.sum_abs_natseg
+    b0: abs(sum(nat_interval(k, k), f)) <= B = h
+    for n in nat:
+        if n <= k:
+            q: abs(sum(nat_interval(0, n), f)) <= sum(nat_interval(0, k), lambda i: abs(f(i))) = L.abs_partial_sum_le
+            b: abs(sum(nat_interval(0, n), f)) <= sum(nat_interval(0, k), lambda i: abs(f(i))) + 2 * B = by(arith, q, b0)
+        else:
+            kn: k <= n = linarith
+            z: 0 <= k + 1 = linarith
+            k1: k <= k + 1 = linarith
+            s1: sum(nat_interval(0, k), f) + sum(nat_interval(k + 1, n), f) == sum(nat_interval(0, n), f) = L.sum_combine_r
+            s2: sum(nat_interval(k, k), f) + sum(nat_interval(k + 1, n), f) == sum(nat_interval(k, n), f) = L.sum_combine_r
+            bn: abs(sum(nat_interval(k, n), f)) <= B = h
+            b: abs(sum(nat_interval(0, n), f)) <= sum(nat_interval(0, k), lambda i: abs(f(i))) + 2 * B = by(arith, s1, s2, bn, b0, p)
+    return by(witness=sum(nat_interval(0, k), lambda i: abs(f(i))) + 2 * B)
+
+
+@theorem(theory="realanalysis")
+def bounded_partial_real_sums(f: Fn[nat, real], k: nat):
+    given(h=real_bounded({y for y in real if any(y == sum(nat_interval(k, n), f) for n in nat)}))
+    show(real_bounded({y for y in real if any(any(y == sum(nat_interval(m, n), f) for n in nat) for m in nat)}))
+    ex: any(all(abs(sum(nat_interval(k, n), f)) <= B for n in nat) for B in real) = L.real_bounded_range
+    B, hB = choose(ex)
+    ex0: any(all(abs(sum(nat_interval(0, n), f)) <= C for n in nat) for C in real) = L.partial_sums_from_0_bounded
+    C, hC = choose(ex0)
+    c0: abs(sum(nat_interval(0, 0), f)) <= C = hC
+    for m in nat:
+        for n in nat:
+            cn: abs(sum(nat_interval(0, n), f)) <= C = hC
+            if n < m:
+                z: sum(nat_interval(m, n), f) == 0 = L.sum_triv_natseg
+                b: abs(sum(nat_interval(m, n), f)) <= 2 * C = by(arith, z, c0)
+            else:
+                if m == 0:
+                    e: sum(nat_interval(m, n), f) == sum(nat_interval(0, n), f) = auto
+                    b: abs(sum(nat_interval(m, n), f)) <= 2 * C = by(arith, e, cn, c0)
+                else:
+                    m0: 0 < m = auto
+                    z: 0 <= m = linarith
+                    mn: m <= n + 1 = linarith
+                    s: sum(nat_interval(0, m - 1), f) + sum(nat_interval(m, n), f) == sum(nat_interval(0, n), f) = L.sum_combine_l
+                    cm: abs(sum(nat_interval(0, m - 1), f)) <= C = hC
+                    b: abs(sum(nat_interval(m, n), f)) <= 2 * C = by(arith, s, cn, cm)
+            bb: abs(sum(nat_interval(m, n), f)) <= 2 * C = auto
+    for y in real:
+        if y in {y for y in real if any(any(y == sum(nat_interval(m, n), f) for n in nat) for m in nat)}:
+            mc: (y in {y for y in real if any(any(y == sum(nat_interval(m, n), f) for n in nat) for m in nat)}) == any(any(y == sum(nat_interval(m, n), f) for n in nat) for m in nat) = L.member_collect
+            w: any(any(y == sum(nat_interval(m, n), f) for n in nat) for m in nat) = auto
+            m, w1 = choose(w)
+            n, w2 = choose(w1)
+            c: abs(sum(nat_interval(m, n), f)) <= 2 * C = bb
+            r: abs(y) <= 2 * C = auto
+    e2: any(all(implies(y in {y for y in real if any(any(y == sum(nat_interval(m, n), f) for n in nat) for m in nat)}, abs(y) <= B) for y in real) for B in real) = by(witness=2 * C)
+    return L.real_bounded_def
+
+
+@theorem(theory="realanalysis")
+def antitone_from_add(N: nat, d: nat, g: Fn[nat, real], i: nat):
+    given(h=all(implies(N <= i, g(Suc(i)) <= g(i)) for i in nat), hi=N <= i)
+    show(g(i + d) <= g(i))
+    match d:
+        case 0:
+            e: i + 0 == i = auto
+            r: g(i) <= g(i) = linarith
+            return by(e, r)
+        case Suc(m):
+            ih = antitone_from_add(N, m, g, i)
+            le: N <= i + m = linarith
+            s: g(i + m + 1) <= g(i + m) = h
+            e: i + m + 1 == i + (m + 1) = auto
+            s1: g(i + (m + 1)) <= g(i + m) = by(e, s)
+            return by(linarith, s1, ih)
+
+
+@theorem(theory="realanalysis")
+def antitone_to_0_nonneg(N: nat, g: Fn[nat, real], i: nat):
+    given(h=all(implies(N <= i, g(Suc(i)) <= g(i)) for i in nat), t=tendsto_real(g, 0, sequentially), hi=N <= i)
+    show(0 <= g(i))
+    lim: all(implies(0 < e, any(all(implies(M <= n, abs(g(n) - 0) < e) for n in nat) for M in nat)) for e in real) = L.reallim_sequentially
+    if g(i) < 0:
+        pos: 0 < -g(i) = by(linarith)
+        ex: any(all(implies(M <= n, abs(g(n) - 0) < -g(i)) for n in nat) for M in nat) = lim
+        M, near = choose(ex)
+        le: M <= i + M = linarith
+        c: abs(g(i + M) - 0) < -g(i) = near
+        m = L.antitone_from_add(h, hi, d=M)
+        no: False = by(arith, c, m)
+    return by(arith, no)
+
+
+@theorem(theory="realanalysis")
+def abel_step(B: real, a: real, b: real, c: real, s: real, t: real, u: real, x: real):
+    given(hs=abs(s) <= B, hc=c <= b, hu=abs(u - b * t) <= B * (a - b), e=s == t + x)
+    show(abs(u + b * x - c * s) <= B * (a - c))
+    v: u + b * x - c * (t + x) == (u - b * t) + (b - c) * (t + x) = ring
+    v1: u + b * x - c * s == u + b * x - c * (t + x) == (u - b * t) + (b - c) * (t + x) == (u - b * t) + (b - c) * s = by(e, v, e)
+    nn: 0 <= b - c = by(linarith, hc)
+    m: abs((b - c) * s) == abs(b - c) * abs(s) = L.real_abs_mul
+    p: abs(b - c) == b - c = by(arith, nn)
+    le: (b - c) * abs(s) <= (b - c) * B = L.real_le_lmul(nn, hs)
+    k: abs((b - c) * s) <= (b - c) * B = by(auto, m, p, le)
+    d: B * (a - b) + (b - c) * B == B * (a - c) = ring
+    return by(arith, v1, hu, k, d)
+
+
+@theorem(theory="realanalysis")
+def abel_summation_bound(B: real, d: nat, f: Fn[nat, real], g: Fn[nat, real], p: nat):
+    given(h=all(abs(sum(nat_interval(p, j), f)) <= B for j in nat), hg=all(implies(p <= i, g(Suc(i)) <= g(i)) for i in nat))
+    show(abs(sum(nat_interval(p, p + d), lambda i: g(i) * f(i)) - g(p + d + 1) * sum(nat_interval(p, p + d), f)) <= B * (g(p) - g(p + d + 1)))
+    match d:
+        case 0:
+            q: Suc(p) == p + 1 = auto
+            e: p + 0 == p = auto
+            s1: sum(nat_interval(p, p), lambda i: g(i) * f(i)) == g(p) * f(p) == 0 + g(p) * f(p) = by(L.sum_sing_natseg, linarith)
+            s2: sum(nat_interval(p, p), f) == f(p) = L.sum_sing_natseg
+            b: abs(sum(nat_interval(p, p), f)) <= B = h
+            pp: p <= p = linarith
+            m0: g(Suc(p)) <= g(p) = hg
+            m1: g(p + 1) <= g(p) = by(q, m0)
+            z: abs(0 - g(p) * 0) <= B * (g(p) - g(p)) = arith
+            s3: sum(nat_interval(p, p), f) == 0 + f(p) = by(linarith, s2)
+            r0 = L.abel_step(b, m1, z, s3)
+            r1: abs(sum(nat_interval(p, p), lambda i: g(i) * f(i)) - g(p + 1) * sum(nat_interval(p, p), f)) <= B * (g(p) - g(p + 1)) = by(s1, r0)
+            return by(e, r1)
+        case Suc(m):
+            ih = abel_summation_bound(B, m, f, g, p)
+            q0: p + (m + 1) == p + m + 1 = auto
+            n1: p + m + 1 - 1 == p + m = auto
+            pos: 0 < p + m + 1 = linarith
+            le: p <= p + m + 1 = linarith
+            s1: sum(nat_interval(p, p + m + 1), lambda i: g(i) * f(i)) == sum(nat_interval(p, p + m + 1 - 1), lambda i: g(i) * f(i)) + g(p + m + 1) * f(p + m + 1) == sum(nat_interval(p, p + m), lambda i: g(i) * f(i)) + g(p + m + 1) * f(p + m + 1) = by(L.sum_clauses_right(pos, le), n1)
+            s2: sum(nat_interval(p, p + m + 1), f) == sum(nat_interval(p, p + m + 1 - 1), f) + f(p + m + 1) == sum(nat_interval(p, p + m), f) + f(p + m + 1) = by(L.sum_clauses_right(pos, le), n1)
+            b: abs(sum(nat_interval(p, p + m + 1), f)) <= B = h
+            mo: g(p + m + 1 + 1) <= g(p + m + 1) = hg
+            r0 = L.abel_step(b, mo, ih, s2)
+            r1: abs(sum(nat_interval(p, p + m + 1), lambda i: g(i) * f(i)) - g(p + m + 1 + 1) * sum(nat_interval(p, p + m + 1), f)) <= B * (g(p) - g(p + m + 1 + 1)) = by(s1, r0)
+            return by(q0, r1)
+
+
+@theorem(theory="realanalysis")
+def dirichlet_tail(B: real, N: nat, f: Fn[nat, real], g: Fn[nat, real], n: nat, p: nat):
+    given(h=all(abs(sum(nat_interval(p, j), f)) <= B for j in nat), mono=all(implies(N <= i, g(Suc(i)) <= g(i)) for i in nat),
+          t=tendsto_real(g, 0, sequentially), hp=N <= p)
+    show(abs(sum(nat_interval(p, n), lambda i: g(i) * f(i))) <= B * g(p))
+    b0: abs(sum(nat_interval(p, p), f)) <= B = h
+    B0: 0 <= B = by(arith, b0)
+    g0: 0 <= g(p) = L.antitone_to_0_nonneg(mono, t, hp)
+    if n < p:
+        z: sum(nat_interval(p, n), lambda i: g(i) * f(i)) == 0 = L.sum_triv_natseg
+        nn: 0 <= B * g(p) = L.real_le_mul(B0, g0)
+        r: abs(sum(nat_interval(p, n), lambda i: g(i) * f(i))) <= B * g(p) = by(arith, z, nn)
+    else:
+        for i in nat:
+            if p <= i:
+                Ni: N <= i = linarith
+                mi: g(Suc(i)) <= g(i) = mono
+        w: p + (n - p) == n = linarith
+        a0 = L.abel_summation_bound(h, mi, d=n - p)
+        a1: abs(sum(nat_interval(p, n), lambda i: g(i) * f(i)) - g(n + 1) * sum(nat_interval(p, n), f)) <= B * (g(p) - g(n + 1)) = by(w, a0)
+        Nn: N <= n + 1 = linarith
+        g1: 0 <= g(n + 1) = L.antitone_to_0_nonneg(mono, t, Nn)
+        b1: abs(sum(nat_interval(p, n), f)) <= B = h
+        m: abs(g(n + 1) * sum(nat_interval(p, n), f)) == abs(g(n + 1)) * abs(sum(nat_interval(p, n), f)) = L.real_abs_mul
+        q: abs(g(n + 1)) == g(n + 1) = by(arith, g1)
+        le: g(n + 1) * abs(sum(nat_interval(p, n), f)) <= g(n + 1) * B = L.real_le_lmul(g1, b1)
+        k: abs(g(n + 1) * sum(nat_interval(p, n), f)) <= g(n + 1) * B = by(auto, m, q, le)
+        for u in real:
+            for v in real:
+                d0: B * (u - v) + v * B == B * u = ring
+        d: B * (g(p) - g(n + 1)) + g(n + 1) * B == B * g(p) = d0
+        r: abs(sum(nat_interval(p, n), lambda i: g(i) * f(i))) <= B * g(p) = by(arith, a1, k, d)
+    return auto
+
+
+@theorem(theory="realanalysis")
+def real_series_dirichlet(N: nat, f: Fn[nat, real], g: Fn[nat, real], k: nat, m: nat):
+    given(h=real_bounded({y for y in real if any(y == sum(nat_interval(m, n), f) for n in nat)}),
+          hg=all(implies(N <= i, g(Suc(i)) <= g(i)) for i in nat) and tendsto_real(g, 0, sequentially))
+    show(real_summable(from_(k), lambda n: g(n) * f(n)))
+    mono: all(implies(N <= i, g(Suc(i)) <= g(i)) for i in nat) = auto
+    t: tendsto_real(g, 0, sequentially) = auto
+    lim: all(implies(0 < e, any(all(implies(M <= n, abs(g(n) - 0) < e) for n in nat) for M in nat)) for e in real) = L.reallim_sequentially
+    hb: real_bounded({y for y in real if any(any(y == sum(nat_interval(p, n), f) for n in nat) for p in nat)}) = L.bounded_partial_real_sums
+    ex: any(0 < B and all(implies(y in {y for y in real if any(any(y == sum(nat_interval(p, n), f) for n in nat) for p in nat)}, abs(y) <= B) for y in real) for B in real) = L.real_bounded_pos
+    B = choose(ex)
+    B0: 0 < B = auto
+    for p in nat:
+        for n in nat:
+            rr: sum(nat_interval(p, n), f) == sum(nat_interval(p, n), f) = L.eq_refl
+            w1: any(sum(nat_interval(p, n), f) == sum(nat_interval(p, n1), f) for n1 in nat) = by(witness=n)
+            w: any(any(sum(nat_interval(p, n), f) == sum(nat_interval(p1, n1), f) for n1 in nat) for p1 in nat) = by(witness=p)
+            i: sum(nat_interval(p, n), f) in {y for y in real if any(any(y == sum(nat_interval(p, n), f) for n in nat) for p in nat)} = L.member_collect
+            bd: abs(sum(nat_interval(p, n), f)) <= B = auto
+    for e in real:
+        if 0 < e:
+            pos: 0 < e / B = L.real_lt_div
+            exM: any(all(implies(M <= n, abs(g(n) - 0) < e / B) for n in nat) for M in nat) = lim
+            M, near = choose(exM)
+            for p in nat:
+                for n in nat:
+                    if greater_eq(p, N + M + k):
+                        pN: N <= p = by(linarith)
+                        pM: M <= p = by(linarith)
+                        pk: k <= p = by(linarith)
+                        npk: ~(p < k) = L.not_lt
+                        s: from_(k) & nat_interval(p, n) == IF(p < k, nat_interval(k, n), nat_interval(p, n)) == nat_interval(p, n) = by(L.from_inter_natseg_gen, L.if_not_P1(npk))
+                        gp: abs(g(p) - 0) < e / B = near
+                        g1: g(p) < e / B = by(arith, gp)
+                        for j in nat:
+                            bj: abs(sum(nat_interval(p, j), f)) <= B = bd
+                        ta: abs(sum(nat_interval(p, n), lambda i: g(i) * f(i))) <= B * g(p) = L.dirichlet_tail(bj, mono, t, pN)
+                        g2: g(p) * B < e = by(L.real_lt_rdiv_eq, g1)
+                        co: B * g(p) == g(p) * B = L.real_mult_comm
+                        r0: abs(sum(nat_interval(p, n), lambda i: g(i) * f(i))) < e = by(arith, ta, co, g2)
+                        r: abs(sum(from_(k) & nat_interval(p, n), lambda i: g(i) * f(i))) < e = by(s, r0)
+            c: any(all(all(implies(greater_eq(p, M1), abs(sum(from_(k) & nat_interval(p, n), lambda i: g(i) * f(i))) < e) for n in nat) for p in nat) for M1 in nat) = by(witness=N + M + k)
+    return L.real_summable_cauchy
+
+
+@theorem(theory="realanalysis")
+def real_abel_lemma(M: real, a: Fn[nat, real], r: real, r0: real, s: Set[nat]):
+    given(h0=0 <= r, h1=r < r0, h=all(implies(n in s, abs(a(n)) * power(r0, n) <= M) for n in nat))
+    show(real_summable(s, lambda k: abs(a(k)) * power(r, k)))
+    p0: 0 < r0 = by(linarith, h0, h1)
+    nz: ~(r0 == 0) = by(arith, p0)
+    z: 0 * r0 <= r = by(arith, h0)
+    q0: 0 <= r / r0 = L.real_le_rdiv_eq
+    o: r < 1 * r0 = by(arith, h1)
+    q1: r / r0 < 1 = L.real_lt_ldiv_eq
+    q: abs(r / r0) < 1 = by(arith, q0, q1)
+    gp: real_summable(s, lambda k: power(r / r0, k)) = L.real_summable_gp
+    gm: real_summable(s, lambda k: M * power(r / r0, k)) = L.real_summable_lmul
+    for i in nat:
+        if greater_eq(i, 0):
+            if i in s:
+                b: abs(a(i)) * power(r0, i) <= M = h
+                x: r / r0 * r0 == r = L.real_div_rmul
+                y: power(r, i) == power(r / r0 * r0, i) == power(r / r0, i) * power(r0, i) = by(x, L.real_pow_mul)
+                n0: 0 <= power(r / r0, i) = L.real_pow_le
+                l: power(r / r0, i) * (abs(a(i)) * power(r0, i)) <= power(r / r0, i) * M = L.real_le_lmul(n0, b)
+                v: abs(a(i)) * (power(r / r0, i) * power(r0, i)) == power(r / r0, i) * (abs(a(i)) * power(r0, i)) = ring
+                v1: abs(a(i)) * power(r, i) <= M * power(r / r0, i) = by(arith, v, l, y)
+                n1: 0 <= power(r, i) = L.real_pow_le
+                n2: 0 <= abs(a(i)) = L.real_abs_pos
+                n3: 0 <= abs(a(i)) * power(r, i) = L.real_le_mul
+                c: abs(abs(a(i)) * power(r, i)) <= M * power(r / r0, i) = by(arith, n3, v1)
+    ex: any(all(implies(greater_eq(i, N), implies(i in s, abs(abs(a(i)) * power(r, i)) <= M * power(r / r0, i))) for i in nat) for N in nat) = by(witness=0)
+    return L.real_summable_comparison
