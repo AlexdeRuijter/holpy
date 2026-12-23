@@ -140,16 +140,22 @@ def real_abs_pos_eq(x: real):
 
 @theorem(theory="real")
 def real_abs_neg_eq(x: real):
-    given(h=x <= 0)
+    given(x <= 0)
     show(abs(x) == -x)
-    nonneg: 0 <= -x = by(L.real_le_rneg, L.real_add_lid, h)
-    chain: abs(x) == abs(-x) == -x = by(L.real_abs_neg, L.real_abs_pos_eq)
+    if 0 <= x:
+        both: (x <= 0) & (0 <= x) = auto
+        zero: x == 0 = L.real_le_antisym
+        chain: abs(x) == x == 0 == -real(0) == -x = by(L.real_abs_pos_eq, zero, L.real_neg_0, zero)
+    else:
+        return by(L.abs_def, L.if_not_P)
 
 
 @theorem(theory="real")
 def real_divide_1(x: real):
     show(x == x / 1)
-    return L.real_div_1
+    pos: real(1) > 0 = L.real_lt_01
+    ne: ~(real(1) == 0) = L.real_gt_to_neq
+    chain: x == x / 1 * 1 == x / 1 = by(L.real_div_rmul, L.real_mul_rid)
 
 
 @theorem(theory="real")
@@ -195,9 +201,14 @@ def real_divide_add_same(a: real, b: real, c: real):
 def real_divide_mult(a: real, b: real, c: real, d: real):
     given(~(b == 0), ~(d == 0))
     show(a / b * (c / d) == a * c / (b * d))
-    chain: (a / b * (c / d) == a * real_inverse(b) * (c * real_inverse(d))
-            == a * c * (real_inverse(b) * real_inverse(d)) == a * c * real_inverse(b * d) == a * c / (b * d)) = by(
-        (L.real_divide_def(x=a, y=b), L.real_divide_def(x=c, y=d)), ring, L.real_inv_mul, L.real_divide_def)
+    bd: ~(b * d == 0) = by(L.real_entire, auto)
+    pos: real(1) > 0 = L.real_lt_01
+    ne: ~(real(1) == 0) = L.real_gt_to_neq
+    ab: a / b * b == a = L.real_div_rmul
+    cd: c / d * d == c = L.real_div_rmul
+    cross: a / b * (c / d) * (b * d) == a / b * b * (c / d * d) == a * c == 1 * (a * c) = by(
+        ring, (ab, cd), L.real_mul_lid)
+    chain: a / b * (c / d) == a / b * (c / d) / 1 == a * c / (b * d) = by(L.real_divide_1, L.real_divide_eq)
 
 
 @theorem(theory="real")
@@ -538,11 +549,21 @@ def real_simplex_delta2(x: real, y: real, z: real):
 def real_simplex_delta3(c: real, x: real, y: real):
     given(c > 0)
     show((c * x > y) == (x > 1 / c * y))
-    move: 1 / c * y == real_inverse(c) * y == y * real_inverse(c) == y / c = by(
-        L.real_inverse_divide, L.real_mult_comm, L.real_divide_def)
-    swap: c * x == x * c = L.real_mult_comm
-    chain: (c * x > y) == (x * c > y) == (x > y / c) == (x > 1 / c * y) = by(
-        swap, L.real_lt_ldiv_eq, move)
+    ne: ~(c == 0) = L.real_gt_to_neq
+    one: 1 / c * c == 1 = L.real_div_rmul
+    ck: c * (1 / c * y) == 1 / c * c * y == 1 * y == y = by(ring, one, L.real_mul_lid)
+    if c * x > y:
+        if x <= 1 / c * y:
+            _: c * x <= c * (1 / c * y) = L.real_geq_mul_pos
+            _: x > 1 / c * y = linarith
+        else:
+            _: x > 1 / c * y = linarith
+    if x > 1 / c * y:
+        gap: 0 < x - 1 / c * y = linarith
+        pos: 0 < c * (x - 1 / c * y) = L.real_lt_mul
+        split: c * (x - 1 / c * y) == c * x - c * (1 / c * y) = ring
+        _: c * x > y = linarith
+    return L.iffI
 
 
 @theorem(theory="real")
@@ -561,9 +582,12 @@ def real_neg_lt(x: real, y: real):
 def real_divides_larger_1(x: real, y: real):
     given(y >= 1, x > 0)
     show(x >= x / y)
-    pos: 0 < y = linarith
-    le: x == x * 1 <= x * y = by(L.real_mul_rid, L.real_geq_mul_pos)
-    return by(L.real_le_ldiv_eq, le)
+    pos: y > 0 = linarith
+    ne: ~(y == 0) = L.real_gt_to_neq
+    if x / y > 0:
+        chain: x / y == x / y * 1 <= x / y * y == x = by(L.real_mul_rid, L.real_geq_mul_pos, L.real_div_rmul)
+    else:
+        _: x / y <= x = linarith
 
 
 @theorem(theory="real")
@@ -591,9 +615,12 @@ def max_less_0(x: real, y: real):
 def real_neg_divides_larger_1(x: real, y: real):
     given(y >= 1, x < 0)
     show(x <= x / y)
-    pos: 0 < y = linarith
-    le: x * y <= x * 1 == x = by(L.real_leq_mul_neg, L.real_mul_rid)
-    return by(L.real_le_rdiv_eq, le)
+    pos: y > 0 = linarith
+    ne: ~(y == 0) = L.real_gt_to_neq
+    if x / y < 0:
+        chain: x == x / y * y <= x / y * 1 == x / y = by(L.real_div_rmul, L.real_leq_mul_neg, L.real_mul_rid)
+    else:
+        _: x <= x / y = linarith
 
 
 @theorem(theory="real")
@@ -607,8 +634,13 @@ def both_leq_max(x: real, y: real, z: real):
 def real_neg_div_pos(x: real, y: real):
     given(x < 0, y > 0)
     show(x / y < 0)
-    lt: x < 0 == 0 * y = by(auto, L.real_mul_lzero)
-    return by(L.real_lt_ldiv_eq, lt)
+    ne: ~(y == 0) = L.real_gt_to_neq
+    if x / y >= 0:
+        y0: 0 <= y = linarith
+        chain: 0 <= x / y * y == x = by(L.real_le_mul, L.real_div_rmul)
+        _: x / y < 0 = linarith
+    else:
+        _: x / y < 0 = linarith
 
 
 @theorem(theory="real")
