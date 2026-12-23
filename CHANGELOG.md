@@ -8,6 +8,13 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- **283 more library theorems replay cleanly** (library). Proofs written in pyproof
+  (`scripts/library_pyproofs/`) replace missing, `sorry` and failing proofs in `logic`, `hoare`,
+  `gcl`, `set`, `card`, `topology`, `misc`, `metric`, `realset`, `real`, `floor`, `sums`, `gcd`,
+  `prime`, `interval_arith`, `realintegral`, `realanalysis`, `realderivative`, `realseries`,
+  `realgamma` and the `trig_*` theories; 30 of them are new helper lemmas. Over the whole
+  library: ok 2,201 to 2,484, without proof 1,555 to 1,360, `sorry` 60 to 23, failing 37 to 16.
+  No statement was changed. Statements found false were left without proof.
 - **`from_` for the constant `from`** (pyproof). A HolPy constant whose name is a Python
   keyword is written with a trailing underscore, as PEP 8 suggests: `real_sums(f, l, from_(0))`.
   The "not a constant" error suggests that spelling.
