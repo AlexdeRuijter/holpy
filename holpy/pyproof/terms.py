@@ -6,6 +6,7 @@ import ast
 import contextlib
 import difflib
 import io
+import keyword
 import re
 from typing import TypeVar
 
@@ -32,6 +33,15 @@ from holpy.pyproof.carriers import _Carriers
 from holpy.pyproof.limits import _Limits
 from holpy.pyproof.sets import _Sets, elem_type, is_open_empty, set_type
 from holpy.pyproof.registries import (AGGREGATES, DOMAINS, UNARY, UNITS, Domain, _REL)
+
+
+def keyword_const(name: str) -> str:
+    """The HolPy constant that ``name`` stands for: a constant whose name is a Python keyword
+    (``from``) is written with a trailing underscore (``from_``), as PEP 8 suggests."""
+    if (name.endswith("_") and keyword.iskeyword(name[:-1]) and theory.thy is not None
+            and not theory.thy.has_term_sig(name) and theory.thy.has_term_sig(name[:-1])):
+        return name[:-1]
+    return name
 
 
 _DUNDER: dict[type, str] = {
@@ -756,8 +766,8 @@ class _Terms(_Sets, _Carriers, _Limits):
                 for name, term in UNITS.values():
                     if e.id == name:
                         return parser.parse_term(term), None
-            if e.id not in self.vars and theory.thy.has_term_sig(e.id):
-                return self.const_app(e, e.id, []), None
+            if e.id not in self.vars and theory.thy.has_term_sig(keyword_const(e.id)):
+                return self.const_app(e, keyword_const(e.id), []), None
             if e.id not in self.vars:
                 if e.id in getattr(self, "names", {}):
                     raise PyProofError(
@@ -943,8 +953,9 @@ class _Terms(_Sets, _Carriers, _Limits):
                     and isinstance(e.args[0], ast.GeneratorExp)):
                 return self.quantifier(e, f.id == "all"), None
             if isinstance(f, ast.Name) and f.id not in self.vars:
-                if theory.thy.has_term_sig(f.id):
-                    return self.const_app(e, f.id, self.args_of(f.id, e.args)), None
+                if theory.thy.has_term_sig(keyword_const(f.id)):
+                    name = keyword_const(f.id)
+                    return self.const_app(e, name, self.args_of(name, e.args)), None
             elif isinstance(f, ast.Lambda):  # `(lambda y: ...)(x)`: parameter types from the arguments
                 args = [self.term(a) for a in e.args]
                 names = [a.arg for a in f.args.args]
@@ -984,7 +995,8 @@ class _Terms(_Sets, _Carriers, _Limits):
                 "as a chain")
         if (isinstance(e, ast.Call) and isinstance(e.func, ast.Name)
                 and e.func.id not in self.vars and not theory.thy.has_term_sig(e.func.id)):
-            consts = list(theory.thy.get_data("term_sig"))
+            consts = [c + "_" if keyword.iskeyword(c) else c
+                      for c in theory.thy.get_data("term_sig")]
             near = difflib.get_close_matches(e.func.id, consts, n=3)
             lemma = any(n.startswith(e.func.id + "_def")
                         for n in theory.thy.get_data("theorems"))
