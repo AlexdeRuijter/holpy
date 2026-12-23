@@ -8,6 +8,17 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- **`compute`: checked computation on concrete values** (macro and pyproof). `by(compute)`
+  proves a closed claim by evaluating it: exact rational arithmetic, `if`, bounded
+  quantifiers (`all(... for i in range(5))`), sums over a range, datatypes and any function
+  with defining equations. The kernel expands the step to primitive steps, so nothing is
+  evaluated on trust, unlike `real_eval` and `nat_eval`. A false claim is reported with the
+  values where it fails; a theory adds evaluation rules with the attribute `compute_row`.
+  `holpy.macros.compute.max_steps(n)` limits the work.
+- **Proofs for the quotient rules of `real`** (library): `real_divide_1`, `real_divide_eq`,
+  `real_divide_add`, `real_divide_add_same` and `real_divide_mult` had none. New theorems:
+  `real.real_neg_divide`, `nat.all_less_0`, `nat.all_less_SucI`, `sums.nsum_less_0` and
+  `sums.sum_less_0`.
 - **`from_` for the constant `from`** (pyproof). A HolPy constant whose name is a Python
   keyword is written with a trailing underscore, as PEP 8 suggests: `real_sums(f, l, from_(0))`.
   The "not a constant" error suggests that spelling.
@@ -19,6 +30,9 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Changed
 
+- **Five theorems about inverses no longer use an oracle** (library). `real_mul_linv_uniq`,
+  `real_lt_inv`, `real_inv_1` and `real_inv_mul` had z3 steps and `real_div_1` a `real_norm`
+  step; all are now proved in pyproof.
 - **`transcendentals` now comes after `realseries`** (library). It imports `realseries`, and
   `realintegral` imports it; `realanalysis` and `realderivative` no longer import it. The 165
   statements about exp, sin, cos, log, pi, roots and real powers that sat in `realanalysis` (3),
