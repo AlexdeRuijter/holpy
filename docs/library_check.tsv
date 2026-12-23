@@ -2534,7 +2534,7 @@ transcendentals	tan_sec	noproof		¬(cos x = 0) ⟶ 1 + tan x ^ (2::nat) = sec x 
 transcendentals	tan_sec_alt	noproof		¬(cos x = 0) ⟶ tan x ^ (2::nat) = sec x ^ (2::nat) - 1	0		0.00	
 transcendentals	cot_csc_alt	noproof		¬(sin x = 0) ⟶ cot x ^ (2::nat) = csc x ^ (2::nat) - 1	0		0.00	
 transcendentals	cos_atn	noproof		cos (atn x) = 1 / sqrt (1 + x ^ (2::nat))	0		0.00	
-transcendentals	sin_atn	noproof		sin (atn x) = x / sqrt (1 + x ^ (2::nat))	0		0.00	
+transcendentals	sin_atn	ok		sin (atn x) = x / sqrt (1 + x ^ (2::nat))	19		0.01	
 transcendentals	atn_abs	noproof		atn (abs x) = abs (atn x)	0		0.00	
 transcendentals	atn_add	noproof		abs (atn x + atn y) < pi / 2 ⟶ atn x + atn y = atn ((x + y) / (1 - x * y))	0		0.00	
 transcendentals	atn_inv	noproof		0 < x ⟶ atn (real_inverse x) = pi / 2 - atn x	0		0.00	
@@ -2559,18 +2559,18 @@ transcendentals	asn_mono_lt_eq	noproof		abs x ≤ 1 ⟶ abs y ≤ 1 ⟶ asn x < 
 transcendentals	asn_mono_le_eq	noproof		abs x ≤ 1 ⟶ abs y ≤ 1 ⟶ asn x ≤ asn y ⟷ x ≤ y	0		0.00	
 transcendentals	asn_mono_lt	noproof		-1 ≤ x ⟶ x < y ⟶ y ≤ 1 ⟶ asn x < asn y	0		0.00	
 transcendentals	asn_mono_le	noproof		-1 ≤ x ⟶ x ≤ y ⟶ y ≤ 1 ⟶ asn x ≤ asn y	0		0.00	
-transcendentals	cos_asn	noproof		-1 ≤ x ⟶ x ≤ 1 ⟶ cos (asn x) = sqrt (1 - x ^ (2::nat))	0		0.00	
-transcendentals	cos_acs	noproof		-1 ≤ y ⟶ y ≤ 1 ⟶ cos (acs y) = y	0		0.00	
+transcendentals	cos_asn	ok		-1 ≤ x ⟶ x ≤ 1 ⟶ cos (asn x) = sqrt (1 - x ^ (2::nat))	544		0.52	
+transcendentals	cos_acs	ok		-1 ≤ y ⟶ y ≤ 1 ⟶ cos (acs y) = y	1606		0.59	
 transcendentals	acs_cos	noproof		0 ≤ x ⟶ x ≤ pi ⟶ acs (cos x) = x	0		0.00	
 transcendentals	acs_bounds_lt	noproof		-1 < y ⟶ y < 1 ⟶ 0 < acs y ∧ acs y < pi	0		0.00	
 transcendentals	acs_0	noproof		acs 0 = pi / 2	0		0.00	
 transcendentals	acs_1	noproof		acs 1 = 0	0		0.00	
 transcendentals	acs_neg_1	noproof		acs (-1) = pi	0		0.00	
-transcendentals	acs_bounds	noproof		-1 ≤ y ⟶ y ≤ 1 ⟶ 0 ≤ acs y ∧ acs y ≤ pi	0		0.00	
+transcendentals	acs_bounds	ok		-1 ≤ y ⟶ y ≤ 1 ⟶ 0 ≤ acs y ∧ acs y ≤ pi	1643		0.89	
 transcendentals	acs_neg	noproof		-1 ≤ x ⟶ x ≤ 1 ⟶ acs (-x) = pi - acs x	0		0.00	
 transcendentals	sin_acs_nz	noproof		-1 < x ⟶ x < 1 ⟶ ¬(sin (acs x) = 0)	0		0.00	
-transcendentals	acs_mono_lt_eq	noproof		abs x ≤ 1 ⟶ abs y ≤ 1 ⟶ acs x < acs y ⟷ y < x	0		0.00	
-transcendentals	acs_mono_le_eq	noproof		abs x ≤ 1 ⟶ abs y ≤ 1 ⟶ acs x ≤ acs y ⟷ y ≤ x	0		0.00	
+transcendentals	acs_mono_lt_eq	ok		abs x ≤ 1 ⟶ abs y ≤ 1 ⟶ acs x < acs y ⟷ y < x	2610		0.57	
+transcendentals	acs_mono_le_eq	ok		abs x ≤ 1 ⟶ abs y ≤ 1 ⟶ acs x ≤ acs y ⟷ y ≤ x	2610		0.85	
 transcendentals	acs_mono_lt	ok		abs x ≤ 1 ⟶ x < y ⟶ abs y ≤ 1 ⟶ acs y < acs x	12		0.00	
 transcendentals	acs_mono_le	ok		abs x ≤ 1 ⟶ x ≤ y ⟶ abs y ≤ 1 ⟶ acs y ≤ acs x	12		0.00	
 transcendentals	sin_acs	ok		-1 ≤ x ⟶ x ≤ 1 ⟶ sin (acs x) = sqrt (1 - x ^ (2::nat))	89	z3	0.18	
@@ -2703,7 +2703,7 @@ transcendentals	real_continuous_at_cos	ok		real_continuous cos (atreal x)	8		0.0
 transcendentals	real_continuous_within_cos	ok		real_continuous cos (within (atreal x) s)	8		0.00	
 transcendentals	real_continuous_on_cos	ok		real_continuous_on cos s	12		0.00	
 transcendentals	real_continuous_on_cos_compose	ok		real_continuous_on f s ⟶ real_continuous_on (λx. cos (f x)) s	8		0.00	
-transcendentals	has_real_derivative_tan	noproof		¬(cos x = 0) ⟶ has_real_derivative tan (sec x ^ (2::nat)) (atreal x)	0		0.00	
+transcendentals	has_real_derivative_tan	ok		¬(cos x = 0) ⟶ has_real_derivative tan (sec x ^ (2::nat)) (atreal x)	4302		2.63	
 transcendentals	real_differentiable_at_tan	gaps		¬(cos x = 0) ⟶ real_differentiable tan (atreal x)	19		0.01	
 transcendentals	real_differentiable_at_tan_compose	noproof		¬(cos (f x) = 0) ⟶ real_differentiable (λx1. tan (f x1)) (atreal x)	0		0.00	
 transcendentals	real_differentiable_within_tan	ok		¬(cos x = 0) ⟶ real_differentiable tan (within (atreal x) s)	8		0.00	
