@@ -25,7 +25,8 @@ from typing import Any
 from holpy.certificates import canon
 from holpy.certificates.lean import (
     CERTIFIED_PATH, CONSTANTS_PATH, SOURCES, Accepted, LeanError, certificate_hash, closed,
-    expected_text, library_items, load_accepted, logic_axioms, meaning, statement)
+    expected_text, library_items, load_accepted, logic_axioms, meaning, statement,
+    type_meaning, types_in)
 from holpy.kernel.term import Const, Term
 from holpy.kernel.type import Type
 
@@ -199,38 +200,55 @@ def shown(t: Term | Type) -> str:
 
 
 def propose() -> int:
-    """Write ``lean_constants.json`` for the statements as they are compiled now. It counts as
-    accepted only once a person has read it: compare the changes with the version before."""
+    """Write ``lean_constants.json`` for the imports as they are now, and compile them. It counts
+    as accepted only once a person has read it: compare the changes with the version before."""
     from holpy.kernel import theory
     vocab = vocabulary()
-    definitions = dict(audit()["read"])
+    imports: dict[str, Term] = {}
     statements: dict[str, Term] = {}
     entries: dict[str, dict[str, Any]] = {}
+    types: dict[str, dict[str, Any]] = {}
     logic: set[str] = set()
     for key in imported():
-        items = library_items(key.split(".", 1)[0])
+        theory_name, name = key.split(".", 1)
+        items = library_items(theory_name)
+        imports[key] = next(i.prop for i in items if i.ty == "thm" and i.name == name)
         axioms = logic_axioms(items)
         logic |= set(axioms)
         statements.update(axioms)
-        todo = [c for i in items if i.ty == "thm" and i.name == key.split(".", 1)[1]
-                for c in i.prop.get_consts()]
-        todo += [c for p in axioms.values() for c in p.get_consts()]
+        todo = [imports[key], *axioms.values()]
         while todo:
-            c = todo.pop()
-            lean = lean_name(c, vocab).replace("«", "").replace("»", "")
-            if lean in entries:
-                continue
-            if lean == f"HolPy.{c.name}":  # one constant for all types
-                c = Const(c.name, theory.thy.get_term_sig(c.name))
-            found = meaning(c, items)
-            entries[lean] = {"constant": c.name, "type": shown(c.T), "lean": lean,
-                             "definition": definitions[lean], "obligations": sorted(found)}
-            statements.update(found)
-            todo.extend(d for p in found.values() for d in p.get_consts())
+            prop = todo.pop()
+            for t in types_in(prop) - set(types):
+                declared, found = type_meaning(t, items)
+                types[t] = {"type": t, "declared": declared, "obligations": sorted(found)}
+                statements.update(found)
+                todo.extend(found.values())
+            for c in prop.get_consts():
+                lean = lean_name(c, vocab).replace("«", "").replace("»", "")
+                if lean in entries:
+                    continue
+                if lean == f"HolPy.{c.name}":  # one constant for all types
+                    c = Const(c.name, theory.thy.get_term_sig(c.name))
+                found = meaning(c, items)
+                entries[lean] = {"constant": c.name, "type": shown(c.T), "lean": lean,
+                                 "definition": "", "obligations": sorted(found)}
+                statements.update(found)
+                todo.extend(found.values())
+    if failed := compile_all(imports, statements):
+        return failed
+    report = audit()
+    if report["failed"]:
+        print(report["failed"])
+        return 1
+    for lean, definition in report["read"]:
+        entries[lean]["definition"] = definition
     data = {
-        "_about": "The HolPy constants a Lean import may use, and what each is in Lean. Trusted: "
-                  "read every change. See holpy/certificates/lean.py.",
+        "_about": "The HolPy constants and types a Lean import may use, and what each constant is "
+                  "in Lean. The types nat, real and set are Mathlib's Nat, Real and Set "
+                  "(Audit.lean). Trusted: read every change. See holpy/certificates/lean.py.",
         "constants": [entries[k] for k in sorted(entries)],
+        "types": [types[t] for t in sorted(types)],
         "logic": sorted(logic),
         "statements": {n: {"says": shown(closed(p)), "sha256": canon.statement_hash(closed(p))}
                        for n, p in sorted(statements.items())}}
@@ -252,16 +270,12 @@ def mathlib_commit() -> str:
     return next(p["rev"] for p in manifest["packages"] if p["name"] == "mathlib")
 
 
-def build_all() -> int:
+def compile_all(imports: dict[str, Term], needs: dict[str, Term]) -> int:
     proofs = json.loads((LEAN_DIR / "proofs.json").read_text(encoding="utf-8"))
-    entries = {}
-    for key in imported():
-        prop, needs, _ = statement(key)
-        entries[key] = (prop, proofs[key])
-        for o, p in needs.items():
-            if o not in proofs:
-                raise LeanError(f"no proof is named for the obligation {o}")
-            entries[obligation_key(o)] = (p, proofs[o])
+    if missing := sorted((set(imports) | set(needs)) - set(proofs)):
+        raise LeanError(f"proofs.json names no proof of {missing}")
+    entries = {k: (p, proofs[k]) for k, p in imports.items()}
+    entries.update({obligation_key(o): (p, proofs[o]) for o, p in sorted(needs.items())})
     (LEAN_DIR / "HolPy" / "Statements.lean").write_text(script(entries), encoding="utf-8")
     build = subprocess.run(["lake", "build", "HolPy.Statements"], cwd=LEAN_DIR,
                            capture_output=True, text=True)
@@ -270,10 +284,21 @@ def build_all() -> int:
     return build.returncode
 
 
+def build_all() -> int:
+    imports, needs = {}, {}
+    for key in imported():
+        imports[key], found, _ = statement(key)
+        needs.update(found)
+    return compile_all(imports, needs)
+
+
 def from_source(record: dict[str, Any], cert: dict[str, Any]) -> bool:
-    """Whether the proof is what the record says: for ``mathlib`` it uses the named theorem and
-    no lemma of ours, for ``lean`` our lemma behind it uses the named theorem."""
-    return record["name"] in cert["cites"] and cert["ours"] == (record["source"] == "lean")
+    """Whether the proof is what the record says. For ``mathlib`` it is the named theorem, applied
+    to the statement's variables and hypotheses, with no lemma of ours. For ``lean`` our lemma
+    behind it mentions the named theorem; how it uses it only the lemma can tell."""
+    if record["source"] == "mathlib":
+        return not cert["ours"] and cert["is"] == record["name"]
+    return cert["ours"] and record["name"] in cert["cites"]
 
 
 def audit_all() -> int:
@@ -293,7 +318,7 @@ def audit_all() -> int:
         return 1
     commit = mathlib_commit()
     data = {"mathlib": commit, "certified": {
-        k: certificate_hash(props[k], needs[k], accepted, records[k]["source"], commit)
+        k: certificate_hash(props[k], needs[k], accepted, records[k], commit)
         for k in sorted(props)}}
     CERTIFIED_PATH.write_text(json.dumps(data, indent=1) + "\n", encoding="utf-8")
     return 0

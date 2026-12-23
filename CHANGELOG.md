@@ -10,7 +10,7 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 - **Imports from Lean's Mathlib** (library). A library statement can be proved in Lean, checked by a
   separate audit, and used in HolPy without Lean. Reports list it under `import:mathlib` (a theorem
-  Mathlib has) or `import:lean` (a Lean proof of ours that uses one), never as proved. Only the
+  Mathlib has) or `import:lean` (a Lean proof of ours), never as proved. Only the
   constants in `library/meta/lean_constants.json` can be used; each entry has the constant's exact
   Lean definition and the HolPy definitions and axioms that were proved for it.
 - **Theory `probability`** (library): `prob_space`, limits of real sequences (`seq_lim`), partial

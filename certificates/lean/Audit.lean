@@ -158,6 +158,19 @@ partial def statementText (t : Expr) (bound : List Expr) : M String :=
   | .forallE .. => throw "unexpected hypothesis"
   | t => termText t
 
+/-- The theorem a proof consists of: one, applied without the help of another theorem, perhaps
+read as an equation of propositions or from right to left. -/
+partial def theoremOf (env : Environment) (proof : Expr) : Option Name :=
+  match proof with
+  | .mdata _ e => theoremOf env e
+  | .lam _ _ b _ => theoremOf env b
+  | _ => match proof.getAppFn, proof.getAppArgs with
+    | .const ``propext _, #[_, _, h] => theoremOf env h
+    | .const ``Iff.symm _, #[_, _, h] => theoremOf env h
+    | .const n _, args => if args.any (·.getUsedConstants.any fun d =>
+        env.find? d matches some (.thmInfo _)) then none else some n
+    | _, _ => none
+
 /-- All constants that `todo` rests on, through every definition and proof. -/
 partial def closure (env : Environment) (todo : List Name) (seen : NameSet) : NameSet :=
   match todo with
@@ -205,9 +218,9 @@ def main (args : List String) : IO UInt32 := do
       -- anything of ours in the proof that is not in the statement makes the proof ours
       let used := (c.value? (allowOpaque := true)).elim [] (·.getUsedConstants.toList)
       let bridge := used.filter fun d => ours.contains d && !c.type.getUsedConstants.contains d
-      let cited := if bridge.isEmpty then used else
-        bridge.flatMap fun b => (ours.get! b).getUsedConstantsAsSet.toList
+      let cited := bridge.flatMap fun b => (ours.get! b).getUsedConstantsAsSet.toList
       certs' := (key, .mkObj [("text", .str text), ("ours", .bool !bridge.isEmpty),
+        ("is", .str (((c.value? (allowOpaque := true)).bind (theoremOf env)).elim "" (·.toString))),
         ("cites", .arr (cited.toArray.map fun n => .str n.toString))]) :: certs'
   -- the result is the last line, and JSON, so that no name or message can pass for another
   IO.println ""

@@ -1,5 +1,5 @@
 {
- "_about": "The HolPy constants a Lean import may use, and what each is in Lean. Trusted: read every change. See holpy/certificates/lean.py.",
+ "_about": "The HolPy constants and types a Lean import may use, and what each constant is in Lean. The types nat, real and set are Mathlib's Nat, Real and Set (Audit.lean). Trusted: read every change. See holpy/certificates/lean.py.",
  "constants": [
   {
    "constant": "IF",
@@ -188,26 +188,13 @@
    "lean": "HolPy.less_eq.real",
    "definition": "(Real -> (Real -> (Sort 0))) := (fun Real => (fun Real => (LE.le.[0] Real Real.instLE #1 #0)))",
    "obligations": [
-    "real_add_assoc",
-    "real_add_comm",
-    "real_add_ldistrib",
-    "real_add_lid",
-    "real_add_linv",
-    "real_inv_0",
     "real_le_antisym",
     "real_le_ladd_imp",
     "real_le_mul_conj",
     "real_le_refl",
     "real_le_total",
     "real_le_trans_conj",
-    "real_mul_lid",
-    "real_mul_linv",
-    "real_mult_assoc",
-    "real_mult_comm",
-    "real_of_nat_add",
-    "real_of_nat_eq",
     "real_of_nat_le",
-    "real_of_nat_mul",
     "sup_conj"
    ]
   },
@@ -266,27 +253,10 @@
    "lean": "HolPy.of_nat.real",
    "definition": "(Nat -> Real) := (fun Nat => (Nat.cast.[0] Real Real.instNatCast #0))",
    "obligations": [
-    "real_add_assoc",
-    "real_add_comm",
-    "real_add_ldistrib",
-    "real_add_lid",
-    "real_add_linv",
-    "real_inv_0",
-    "real_le_antisym",
-    "real_le_ladd_imp",
-    "real_le_mul_conj",
-    "real_le_refl",
-    "real_le_total",
-    "real_le_trans_conj",
-    "real_mul_lid",
-    "real_mul_linv",
-    "real_mult_assoc",
-    "real_mult_comm",
     "real_of_nat_add",
     "real_of_nat_eq",
     "real_of_nat_le",
-    "real_of_nat_mul",
-    "sup_conj"
+    "real_of_nat_mul"
    ]
   },
   {
@@ -304,6 +274,8 @@
    "lean": "HolPy.one.real",
    "definition": "Real := (OfNat.ofNat.[0] Real 1 (One.toOfNat1.[0] Real Real.instOne))",
    "obligations": [
+    "real_mul_lid",
+    "real_mul_linv",
     "real_one_def"
    ]
   },
@@ -329,22 +301,8 @@
     "real_add_ldistrib",
     "real_add_lid",
     "real_add_linv",
-    "real_inv_0",
-    "real_le_antisym",
     "real_le_ladd_imp",
-    "real_le_mul_conj",
-    "real_le_refl",
-    "real_le_total",
-    "real_le_trans_conj",
-    "real_mul_lid",
-    "real_mul_linv",
-    "real_mult_assoc",
-    "real_mult_comm",
-    "real_of_nat_add",
-    "real_of_nat_eq",
-    "real_of_nat_le",
-    "real_of_nat_mul",
-    "sup_conj"
+    "real_of_nat_add"
    ]
   },
   {
@@ -381,27 +339,8 @@
    "lean": "HolPy.real_inverse",
    "definition": "(Real -> Real) := (fun Real => (Inv.inv.[0] Real Real.instInv #0))",
    "obligations": [
-    "real_add_assoc",
-    "real_add_comm",
-    "real_add_ldistrib",
-    "real_add_lid",
-    "real_add_linv",
     "real_inv_0",
-    "real_le_antisym",
-    "real_le_ladd_imp",
-    "real_le_mul_conj",
-    "real_le_refl",
-    "real_le_total",
-    "real_le_trans_conj",
-    "real_mul_lid",
-    "real_mul_linv",
-    "real_mult_assoc",
-    "real_mult_comm",
-    "real_of_nat_add",
-    "real_of_nat_eq",
-    "real_of_nat_le",
-    "real_of_nat_mul",
-    "sup_conj"
+    "real_mul_linv"
    ]
   },
   {
@@ -428,6 +367,7 @@
    "lean": "HolPy.sup",
    "definition": "((Set.[0] Real) -> Real) := (fun (Set.[0] Real) => (Classical.epsilon.[1] Real (instNonemptyOfInhabited.[1] Real Real.instInhabited) (fun Real => (And (Real -> ((Membership.mem.[0, 0] Real (Set.[0] Real) (Set.instMembership.[0] Real) #2 #0) -> (LE.le.[0] Real Real.instLE #1 #2))) (Real -> ((Real -> ((Membership.mem.[0, 0] Real (Set.[0] Real) (Set.instMembership.[0] Real) #3 #0) -> (LE.le.[0] Real Real.instLE #1 #2))) -> (LE.le.[0] Real Real.instLE #2 #1)))))))",
    "obligations": [
+    "sup_conj",
     "sup_def"
    ]
   },
@@ -448,27 +388,13 @@
    "lean": "HolPy.times.real",
    "definition": "(Real -> (Real -> Real)) := (fun Real => (fun Real => (HMul.hMul.[0, 0, 0] Real Real Real (instHMul.[0] Real Real.instMul) #1 #0)))",
    "obligations": [
-    "real_add_assoc",
-    "real_add_comm",
     "real_add_ldistrib",
-    "real_add_lid",
-    "real_add_linv",
-    "real_inv_0",
-    "real_le_antisym",
-    "real_le_ladd_imp",
     "real_le_mul_conj",
-    "real_le_refl",
-    "real_le_total",
-    "real_le_trans_conj",
     "real_mul_lid",
     "real_mul_linv",
     "real_mult_assoc",
     "real_mult_comm",
-    "real_of_nat_add",
-    "real_of_nat_eq",
-    "real_of_nat_le",
-    "real_of_nat_mul",
-    "sup_conj"
+    "real_of_nat_mul"
    ]
   },
   {
@@ -486,27 +412,7 @@
    "lean": "HolPy.uminus.real",
    "definition": "(Real -> Real) := (fun Real => (Neg.neg.[0] Real Real.instNeg #0))",
    "obligations": [
-    "real_add_assoc",
-    "real_add_comm",
-    "real_add_ldistrib",
-    "real_add_lid",
-    "real_add_linv",
-    "real_inv_0",
-    "real_le_antisym",
-    "real_le_ladd_imp",
-    "real_le_mul_conj",
-    "real_le_refl",
-    "real_le_total",
-    "real_le_trans_conj",
-    "real_mul_lid",
-    "real_mul_linv",
-    "real_mult_assoc",
-    "real_mult_comm",
-    "real_of_nat_add",
-    "real_of_nat_eq",
-    "real_of_nat_le",
-    "real_of_nat_mul",
-    "sup_conj"
+    "real_add_linv"
    ]
   },
   {
@@ -536,7 +442,59 @@
    "lean": "HolPy.zero.real",
    "definition": "Real := (OfNat.ofNat.[0] Real 0 (Zero.toOfNat0.[0] Real Real.instZero))",
    "obligations": [
+    "real_add_lid",
+    "real_add_linv",
+    "real_inv_0",
+    "real_le_mul_conj",
+    "real_mul_linv",
     "real_zero_def"
+   ]
+  }
+ ],
+ "types": [
+  {
+   "type": "nat",
+   "declared": "type.ind, 0 arguments",
+   "obligations": [
+    "division_0",
+    "nat_Suc_inject",
+    "nat_induct",
+    "nat_zero_Suc_neq"
+   ]
+  },
+  {
+   "type": "real",
+   "declared": "type.ax, 0 arguments",
+   "obligations": [
+    "real_add_assoc",
+    "real_add_comm",
+    "real_add_ldistrib",
+    "real_add_lid",
+    "real_add_linv",
+    "real_inv_0",
+    "real_le_antisym",
+    "real_le_ladd_imp",
+    "real_le_mul_conj",
+    "real_le_refl",
+    "real_le_total",
+    "real_le_trans_conj",
+    "real_mul_lid",
+    "real_mul_linv",
+    "real_mult_assoc",
+    "real_mult_comm",
+    "real_of_nat_add",
+    "real_of_nat_eq",
+    "real_of_nat_le",
+    "real_of_nat_mul",
+    "sup_conj"
+   ]
+  },
+  {
+   "type": "set",
+   "declared": "type.ax, 1 arguments",
+   "obligations": [
+    "member_collect",
+    "member_ext"
    ]
   }
  ],

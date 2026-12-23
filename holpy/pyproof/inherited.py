@@ -18,6 +18,7 @@ import re
 from dataclasses import dataclass
 from typing import Iterable
 
+from holpy.kernel import theory
 from holpy.logic import basic
 from holpy.pyproof.imports import import_of
 from holpy.proofs import levels
@@ -74,23 +75,36 @@ def _status(item) -> str:
 _index_cache: dict[tuple, dict] = {}
 
 
-def theorem_index(username: str = "master") -> dict[str, tuple[str, str, tuple[str, ...]]]:
-    """``{theorem: (theory, status, names in its stored proof)}`` for the loaded theories."""
+def _current(name: str, found: list[tuple]) -> tuple | None:
+    """Of the theorems with this name in all theories read so far, the one that the current
+    theory has. If several state the same, the least trusted."""
+    same = found
+    if theory.thy.has_theorem(name):
+        prop = theory.thy.get_theorem(name, svar=False).prop
+        same = [f for f in found if f[3] == prop]
+    return min(same, key=lambda f: f[1] == "proved", default=None)
+
+
+def theorem_index(username: str = "master") -> dict[str, list[tuple]]:
+    """``{theorem: [(theory, status, names in its stored proof, statement)]}`` for the theories
+    read so far; a name can be in several that do not import each other."""
     cache = basic.theory_cache.get(username, {})
     key = tuple(sorted((nm, len(c.get("content", ()))) for nm, c in cache.items()))
     if key in _index_cache:
         return _index_cache[key]
-    raw = {}
+    raw: set[str] = set()
+    found = []
     for nm, c in cache.items():
         for item in c.get("content", ()):
             if item.ty in ("thm", "thm.ax") and getattr(item, "name", None):
-                raw.setdefault(item.name, (nm, item))
-    index = {}
-    for name, (nm, item) in raw.items():
+                raw.add(item.name)
+                found.append((item.name, nm, item))
+    index: dict[str, list[tuple]] = {}
+    for name, nm, item in found:
         proof = getattr(item, "proof", None) or []
         mentioned = sorted({w for line in proof for w in _WORD.findall(str(line.get("args", "")))
                             if w in raw and w != name})
-        index[name] = (nm, _status(item), tuple(mentioned))
+        index.setdefault(name, []).append((nm, _status(item), tuple(mentioned), item.prop))
     _index_cache.clear()
     _index_cache[key] = index
     return index
@@ -114,7 +128,13 @@ def inherited_of(cited: Iterable[str], *, username: str = "master",
             if name in seen or name not in index or name in skip:
                 continue
             seen.add(name)
-            thy_name, status, mentioned = index[name]
+            entry = _current(name, index[name])
+            if entry is None:
+                # the current theory has another statement under this name
+                found.setdefault(name, Inherited(name, "?", "no proof",
+                                                 "direct" if name == root else root))
+                continue
+            thy_name, status, mentioned, _ = entry
             if status != "proved" and not (status == "axiom" and thy_name in BASE_LOGIC):
                 via = "direct" if name == root else root
                 if name not in found or (via == "direct" and found[name].via != "direct"):

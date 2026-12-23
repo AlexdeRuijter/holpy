@@ -8,6 +8,7 @@ import unittest
 from pathlib import Path
 from dataclasses import replace
 from types import SimpleNamespace
+from unittest import mock
 
 from holpy.certificates import lean
 from holpy.certificates import lean_build as build
@@ -48,39 +49,96 @@ class LeanTest(unittest.TestCase):
         self.assertEqual(set(build.imported()), set(certified["certified"]))
         for key, record in build.imported().items():
             before = theory.thy
-            self.assertEqual(("verified", ""), lean.recheck(key, record["source"]))
+            self.assertEqual(("verified", ""), lean.recheck(key, record))
             self.assertIs(before, theory.thy)
-            other = "mathlib" if record["source"] == "lean" else "lean"
-            self.assertEqual("stale", lean.recheck(key, other)[0])
-        self.assertEqual("unverified", lean.recheck("real.real_add_comm", "lean")[0])
+            for other in ({"source": "mathlib"}, {"name": "add_comm"}):
+                self.assertEqual("stale", lean.recheck(key, record | other)[0])
+        self.assertEqual("unverified", lean.recheck("real.real_add_comm", record)[0])
 
     def test_a_certificate_goes_stale(self):
         prop, needs, accepted = lean.statement("probability.fekete")
-        now = lean.certificate_hash(prop, needs, accepted, "lean", "commit")
+        record = {"source": "lean", "name": "T"}
+        now = lean.certificate_hash(prop, needs, accepted, record, "commit")
         fewer = dict(list(needs.items())[1:])
         entry = accepted.entry(next(c for c in prop.get_consts() if c.name == "seq_lim"))
         entries = tuple(replace(e, definition="other") if e == entry else e
                         for e in accepted.entries)
-        for changed in ((Eq(prop, prop), needs, accepted, "lean", "commit"),
-                        (prop, fewer, accepted, "lean", "commit"),
-                        (prop, needs, replace(accepted, entries=entries), "lean", "commit"),
-                        (prop, needs, accepted, "mathlib", "commit"),
-                        (prop, needs, accepted, "lean", "another")):
+        for changed in ((Eq(prop, prop), needs, accepted, record, "commit"),
+                        (prop, fewer, accepted, record, "commit"),
+                        (prop, needs, replace(accepted, entries=entries), record, "commit"),
+                        (prop, needs, accepted, record | {"source": "mathlib"}, "commit"),
+                        (prop, needs, accepted, record, "another")):
             self.assertNotEqual(now, lean.certificate_hash(*changed))
 
     def test_the_label_says_whose_proof_it_is(self):
-        for source, ours, cites, good in (
-                ("mathlib", False, ["T"], True), ("mathlib", True, ["T"], False),
-                ("mathlib", False, [], False), ("lean", True, ["T"], True),
-                ("lean", False, ["T"], False), ("lean", True, ["U"], False)):
+        for source, ours, theorem, cites, good in (
+                ("mathlib", False, "T", [], True), ("mathlib", True, "T", ["T"], False),
+                ("mathlib", False, "", [], False), ("lean", True, "L", ["T"], True),
+                ("lean", False, "T", [], False), ("lean", True, "L", ["U"], False)):
             self.assertEqual(good, build.from_source(
-                {"source": source, "name": "T"}, {"ours": ours, "cites": cites}))
+                {"source": source, "name": "T"}, {"ours": ours, "is": theorem, "cites": cites}))
 
     def test_reports_name_the_source(self):
         basic.load_theory("probability")
         groups = trust.groups_of([], inherited_of(["fekete"]))
         self.assertEqual(["import:lean"], list(groups))
         self.assertTrue(groups["import:lean"][0]["verified"])
+        self.assertIn("our Lean proof, which mentions Subadditive.tendsto_lim",
+                      trust.describe(groups)[0])
+
+    def test_a_type_is_what_was_read(self):
+        x = Var("f", TFun(TConst("nat"), RealType))
+        found = self.obligations(Eq(x, x))  # real occurs only as a type
+        self.assertLessEqual({"real_add_comm", "sup_conj", "nat_induct"}, set(found))
+        for ty, constrs in (("type.ax", {}), ("type.ind", {"constrs": [
+                {"name": "ra", "args": [], "type": "real"},
+                {"name": "rb", "args": [], "type": "real"}]})):
+            with theory.fresh_theory():
+                theory.thy = basic.load_theory("set") or theory.thy
+                fake = server_items.parse_item({"ty": ty, "name": "real", "args": []} | constrs)
+                items = lean.library_items("set") + [fake]
+                with self.assertRaises(lean.LeanError):
+                    self.obligations(Eq(x, x), items)
+        basic.load_theory("probability")
+        with self.assertRaisesRegex(lean.LeanError, "declared 2 times"):
+            lean.type_meaning("nat", self.items + [i for i in self.items if i.name == "nat"])
+        z = Var("z", TConst("int"))
+        with self.assertRaisesRegex(lean.LeanError, "type int is not on the list"):
+            self.obligations(Eq(z, z))
+
+    def test_another_theorem_of_the_same_name_changes_no_report(self):
+        cache = basic.theory_cache["master"]
+        for prop, proof in (("true", [{"rule": "theorem"}]), ("false", [])):
+            basic.load_theory("logic")
+            other = self.parse(ty="thm", name="fekete", vars={}, prop=prop)
+            other.proof = proof
+            for order in (lambda c: {"other": other_theory, **c},
+                          lambda c: {**c, "other": other_theory}):
+                other_theory = {"content": [other], "imports": [], "timestamp": 0}
+                basic.load_theory("probability")
+                basic.theory_cache["master"] = order(cache)
+                try:
+                    found, = inherited_of(["fekete"])
+                    self.assertEqual(("probability", "lean"), (found.theory, found.source))
+                    basic.load_theory("realset")
+                    theory.thy.unchecked_extend(other.get_extension())
+                    self.assertEqual("", "".join(i.source for i in inherited_of(["fekete"])))
+                finally:
+                    basic.theory_cache["master"] = cache
+
+    def test_a_changed_library_file_is_checked_again(self):
+        with tempfile.TemporaryDirectory() as d:
+            data = json.loads(Path(basic.user_file("probability")).read_text("utf-8"))
+            for item in data["content"]:
+                if item["name"] == "fekete":
+                    item["prop"] = "?l. seq_lim u l"
+            Path(d, "probability.json").write_text(json.dumps(data), "utf-8")
+            self.assertEqual("verified", trust._certificate("probability", "fekete", "lean")[0])
+            with mock.patch.dict(basic.theory_cache, clear=True), mock.patch.object(
+                    basic, "user_file", lambda n, *a, f=basic.user_file:
+                    str(Path(d, "probability.json")) if n == "probability" else f(n, *a)):
+                self.assertEqual("stale", trust._certificate("probability", "fekete", "lean")[0])
+        basic.load_theory("probability")
 
     def test_obligations_follow_definitions(self):
         found = self.obligations(self.props["fekete"])
@@ -204,7 +262,7 @@ class LeanTest(unittest.TestCase):
                                 th=SimpleNamespace(prop=prop))])
         entry = lean.Entry(double, "HolPy.dbl", "", frozenset({"dbl_def"}))
         statements = {"dbl_def": lean.canon.statement_hash(lean.closed(prop))}
-        accepted = lean.Accepted(self.accepted.entries + (entry,), self.accepted.logic,
+        accepted = lean.Accepted(self.accepted.entries + (entry,), self.accepted.types, self.accepted.logic,
                                  self.accepted.statements | statements)
         used = Const("dbl", TFun(RealType, RealType, RealType))
         with self.assertRaisesRegex(lean.LeanError, "plus .* not on the list"):
