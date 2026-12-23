@@ -1093,3 +1093,31 @@ def real_continuous_withinreal1(f: Fn[real, real], s: Set[real], x: real):
                 r: any(0 < d and all(implies(x1 in s and abs(x1 - x) < d, abs(f(x1) - f(x)) < e) for x1 in real) for d in real) = by(witness=d)
         res: real_continuous(f, within(atreal(x), s)) = L.real_continuous_withinreal1_conj
     return auto
+
+
+# Two statements that are stored after the facts they follow from:
+# ``real_continuous_withinreal`` after ``real_continuous_within_tendsto`` (the same fact,
+# proved where the net limit is known), ``real_continuous_attains_sup`` after
+# ``real_continuous_attains_inf``.
+
+
+@theorem(theory="realanalysis")
+def real_continuous_withinreal(f: Fn[real, real], x: real, s: Set[real]):
+    show(real_continuous(f, within(atreal(x), s)) == tendsto_real(f, f(x), within(atreal(x), s)))
+    return L.real_continuous_within_tendsto
+
+
+@theorem(theory="realanalysis")
+def real_continuous_attains_sup(f: Fn[real, real], s: Set[real]):
+    given(hc=real_compact(s), hn=~(s == empty_set), hf=real_continuous_on(f, s))
+    show(any(x in s and all(implies(y in s, f(y) <= f(x)) for y in real) for x in real))
+    n: real_continuous_on(lambda x: -f(x), s) = L.real_continuous_on_neg
+    ex: any(x in s and all(implies(y in s, -f(x) <= -f(y)) for y in real) for x in real) = L.real_continuous_attains_inf(hc, hn, n)
+    x = choose(ex)
+    B: all(implies(y in s, -f(x) <= -f(y)) for y in real) = auto
+    for y in real:
+        if y in s:
+            b: -f(x) <= -f(y) = B
+            r: f(y) <= f(x) = linarith
+    both: x in s and all(implies(y in s, f(y) <= f(x)) for y in real) = auto
+    return by(witness=x)

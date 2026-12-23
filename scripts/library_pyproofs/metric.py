@@ -98,3 +98,17 @@ def eventually_forall(P: Fn[b, a, bool], net: "'a net", s: Set[b]):
                     goal: eventually(lambda x: all(implies(c in insert(y, r), P(c, x)) for c in b), net) = L.eventually_mono
     back: implies(all(implies(c in s, eventually(P(c), net)) for c in b), eventually(lambda x: all(implies(c in s, P(c, x)) for c in b), net)) = induct(L.finite_induct, s)
     return auto
+
+
+# ``eventually_imp_within`` is stored after ``eventually_mono``, which its proof needs.
+
+
+@theorem(theory="metric")
+def eventually_imp_within(P: Pred[a], net: "'a net", s: Set[a]):
+    given(h=eventually(P, net))
+    show(eventually(P, within(net, s)))
+    for x in a:
+        if P(x):
+            q: implies(x in s, P(x)) = auto
+    e: eventually(lambda x: implies(x in s, P(x)), net) = L.eventually_mono
+    return by(L.eventually_within_imp, e)

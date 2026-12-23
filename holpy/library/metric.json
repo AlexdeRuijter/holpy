@@ -67,64 +67,6 @@
         },
         {
             "attributes": [
-                "hint_backward",
-                "hint_forward"
-            ],
-            "name": "eventually_imp_within",
-            "num_gaps": 1,
-            "proof": [
-                {
-                    "args": "eventually P net",
-                    "id": "0",
-                    "prevs": [],
-                    "rule": "assume",
-                    "th": "eventually P net ⊢ eventually P net"
-                },
-                {
-                    "args": "",
-                    "id": "1",
-                    "prevs": [],
-                    "rule": "sorry",
-                    "th": "eventually P net ⊢ eventually (λx. x ∈ s ⟶ P x) net"
-                },
-                {
-                    "args": "eventually_within_imp, eventually P (within net s)",
-                    "id": "2",
-                    "prevs": [
-                        "1"
-                    ],
-                    "rule": "rewrite_goal",
-                    "th": "eventually P net ⊢ eventually P (within net s)"
-                },
-                {
-                    "args": "",
-                    "id": "3",
-                    "prevs": [
-                        "0",
-                        "2"
-                    ],
-                    "rule": "intros",
-                    "th": "⊢ eventually P net ⟶ eventually P (within net s)"
-                }
-            ],
-            "prop": "eventually P net ⟶ eventually P (within net s)",
-            "steps": [
-                {
-                    "goal_id": "1",
-                    "method_name": "rewrite_goal",
-                    "sym": "false",
-                    "theorem": "eventually_within_imp"
-                }
-            ],
-            "ty": "thm",
-            "vars": {
-                "P": "'a ⇒ bool",
-                "net": "'a net",
-                "s": "'a set"
-            }
-        },
-        {
-            "attributes": [
                 "hint_rewrite"
             ],
             "name": "eventually_within_inter_imp",
@@ -192,88 +134,6 @@
                 "net": "'a net",
                 "s": "'a set",
                 "t": "'a set"
-            }
-        },
-        {
-            "attributes": [
-                "hint_backward",
-                "hint_forward"
-            ],
-            "name": "nontrivial_limit_within",
-            "num_gaps": 0,
-            "proof": [
-                {
-                    "args": "trivial_limit net",
-                    "id": "0",
-                    "prevs": [],
-                    "rule": "assume",
-                    "th": "trivial_limit net ⊢ trivial_limit net"
-                },
-                {
-                    "args": "trivial_limit_def",
-                    "id": "1",
-                    "prevs": [
-                        "0"
-                    ],
-                    "rule": "rewrite_fact",
-                    "th": "trivial_limit net ⊢ eventually (λx. false) net"
-                },
-                {
-                    "args": "eventually_imp_within, {P: λx::'a. false, net: net, s: s}",
-                    "id": "2",
-                    "prevs": [
-                        "1"
-                    ],
-                    "rule": "apply_theorem_for",
-                    "th": "trivial_limit net ⊢ eventually (λx. false) (within net s)"
-                },
-                {
-                    "args": "trivial_limit_def, trivial_limit (within net s)",
-                    "id": "3",
-                    "prevs": [
-                        "2"
-                    ],
-                    "rule": "rewrite_goal",
-                    "th": "trivial_limit net ⊢ trivial_limit (within net s)"
-                },
-                {
-                    "args": "",
-                    "id": "4",
-                    "prevs": [
-                        "0",
-                        "3"
-                    ],
-                    "rule": "intros",
-                    "th": "⊢ trivial_limit net ⟶ trivial_limit (within net s)"
-                }
-            ],
-            "prop": "trivial_limit net ⟶ trivial_limit (within net s)",
-            "steps": [
-                {
-                    "goal_id": "1",
-                    "method_name": "rewrite_goal",
-                    "sym": "false",
-                    "theorem": "trivial_limit_def"
-                },
-                {
-                    "fact_ids": [
-                        "0"
-                    ],
-                    "goal_id": "1",
-                    "method_name": "rewrite_fact",
-                    "sym": "false",
-                    "theorem": "trivial_limit_def"
-                },
-                {
-                    "goal_id": "2",
-                    "method_name": "apply_backward_step",
-                    "theorem": "eventually_imp_within"
-                }
-            ],
-            "ty": "thm",
-            "vars": {
-                "net": "'a net",
-                "s": "'a set"
             }
         },
         {
@@ -379,6 +239,196 @@
                 "P": "'a ⇒ bool",
                 "Q": "'a ⇒ bool",
                 "net": "'a net"
+            }
+        },
+        {
+            "attributes": [
+                "hint_backward",
+                "hint_forward"
+            ],
+            "name": "eventually_imp_within",
+            "num_gaps": 0,
+            "proof": [
+                {
+                    "args": "eventually_within_imp, {'a: 'a, P: P, net: net, s: s}",
+                    "id": "0",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ eventually P (within net s) ⟷ eventually (λx. x ∈ s ⟶ P x) net"
+                },
+                {
+                    "args": "",
+                    "id": "1",
+                    "prevs": [
+                        "0"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ eventually (λx. x ∈ s ⟶ P x) net ⟷ eventually P (within net s)"
+                },
+                {
+                    "args": "P x",
+                    "id": "2",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "P x ⊢ P x"
+                },
+                {
+                    "args": "x ∈ s",
+                    "id": "3",
+                    "prevs": [
+                        "2"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "P x ⊢ x ∈ s ⟶ P x"
+                },
+                {
+                    "args": "P x",
+                    "id": "4",
+                    "prevs": [
+                        "3"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ P x ⟶ x ∈ s ⟶ P x"
+                },
+                {
+                    "args": "(x::'a)",
+                    "id": "5",
+                    "prevs": [
+                        "4"
+                    ],
+                    "rule": "forall_intr",
+                    "th": "⊢ ∀x. P x ⟶ x ∈ s ⟶ P x"
+                },
+                {
+                    "args": "eventually P net",
+                    "id": "6",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "eventually P net ⊢ eventually P net"
+                },
+                {
+                    "args": "eventually_mono, {'a: 'a, P: P, Q: λx. x ∈ s ⟶ P x, net: net}",
+                    "id": "7",
+                    "prevs": [
+                        "5",
+                        "6"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "eventually P net ⊢ eventually (λx. x ∈ s ⟶ P x) net"
+                },
+                {
+                    "args": "",
+                    "id": "8",
+                    "prevs": [
+                        "1",
+                        "7"
+                    ],
+                    "rule": "rewrite_fact_with_prev",
+                    "th": "eventually P net ⊢ eventually P (within net s)"
+                },
+                {
+                    "args": "eventually P net",
+                    "id": "9",
+                    "prevs": [
+                        "8"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ eventually P net ⟶ eventually P (within net s)"
+                }
+            ],
+            "prop": "eventually P net ⟶ eventually P (within net s)",
+            "source": {
+                "function": "eventually_imp_within",
+                "line": 107,
+                "module": "scripts.library_pyproofs.metric"
+            },
+            "ty": "thm",
+            "vars": {
+                "P": "'a ⇒ bool",
+                "net": "'a net",
+                "s": "'a set"
+            }
+        },
+        {
+            "attributes": [
+                "hint_backward",
+                "hint_forward"
+            ],
+            "name": "nontrivial_limit_within",
+            "num_gaps": 0,
+            "proof": [
+                {
+                    "args": "trivial_limit net",
+                    "id": "0",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "trivial_limit net ⊢ trivial_limit net"
+                },
+                {
+                    "args": "trivial_limit_def",
+                    "id": "1",
+                    "prevs": [
+                        "0"
+                    ],
+                    "rule": "rewrite_fact",
+                    "th": "trivial_limit net ⊢ eventually (λx. false) net"
+                },
+                {
+                    "args": "eventually_imp_within, {P: λx::'a. false, net: net, s: s}",
+                    "id": "2",
+                    "prevs": [
+                        "1"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "trivial_limit net ⊢ eventually (λx. false) (within net s)"
+                },
+                {
+                    "args": "trivial_limit_def, trivial_limit (within net s)",
+                    "id": "3",
+                    "prevs": [
+                        "2"
+                    ],
+                    "rule": "rewrite_goal",
+                    "th": "trivial_limit net ⊢ trivial_limit (within net s)"
+                },
+                {
+                    "args": "",
+                    "id": "4",
+                    "prevs": [
+                        "0",
+                        "3"
+                    ],
+                    "rule": "intros",
+                    "th": "⊢ trivial_limit net ⟶ trivial_limit (within net s)"
+                }
+            ],
+            "prop": "trivial_limit net ⟶ trivial_limit (within net s)",
+            "steps": [
+                {
+                    "goal_id": "1",
+                    "method_name": "rewrite_goal",
+                    "sym": "false",
+                    "theorem": "trivial_limit_def"
+                },
+                {
+                    "fact_ids": [
+                        "0"
+                    ],
+                    "goal_id": "1",
+                    "method_name": "rewrite_fact",
+                    "sym": "false",
+                    "theorem": "trivial_limit_def"
+                },
+                {
+                    "goal_id": "2",
+                    "method_name": "apply_backward_step",
+                    "theorem": "eventually_imp_within"
+                }
+            ],
+            "ty": "thm",
+            "vars": {
+                "net": "'a net",
+                "s": "'a set"
             }
         },
         {

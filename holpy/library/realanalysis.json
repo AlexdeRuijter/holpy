@@ -24261,19 +24261,6 @@
             }
         },
         {
-            "name": "real_continuous_withinreal",
-            "prop": [
-                "real_continuous f (within (atreal x) s) ⟷ ",
-                "tendsto_real f (f x) (within (atreal x) s)"
-            ],
-            "ty": "thm",
-            "vars": {
-                "f": "real ⇒ real",
-                "s": "real set",
-                "x": "real"
-            }
-        },
-        {
             "attributes": [
                 "hint_rewrite"
             ],
@@ -28268,6 +28255,34 @@
             "source": {
                 "function": "real_continuous_within_tendsto",
                 "line": 615,
+                "module": "scripts.library_pyproofs.realanalysis"
+            },
+            "ty": "thm",
+            "vars": {
+                "f": "real ⇒ real",
+                "s": "real set",
+                "x": "real"
+            }
+        },
+        {
+            "name": "real_continuous_withinreal",
+            "num_gaps": 0,
+            "proof": [
+                {
+                    "args": "real_continuous_within_tendsto, {f: f, s: s, x: x}",
+                    "id": "0",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ real_continuous f (within (atreal x) s) ⟷ tendsto_real f (f x) (within (atreal x) s)"
+                }
+            ],
+            "prop": [
+                "real_continuous f (within (atreal x) s) ⟷ ",
+                "tendsto_real f (f x) (within (atreal x) s)"
+            ],
+            "source": {
+                "function": "real_continuous_withinreal",
+                "line": 1105,
                 "module": "scripts.library_pyproofs.realanalysis"
             },
             "ty": "thm",
@@ -33482,18 +33497,6 @@
             }
         },
         {
-            "name": "real_continuous_attains_sup",
-            "prop": [
-                "real_compact s ",
-                "⟶ ¬(s = ∅) ⟶ real_continuous_on f s ⟶ (∃x. x ∈ s ∧ (∀y. y ∈ s ⟶ f y ≤ f x))"
-            ],
-            "ty": "thm",
-            "vars": {
-                "f": "real ⇒ real",
-                "s": "real set"
-            }
-        },
-        {
             "attributes": [],
             "name": "real_continuous_attains_inf_conj",
             "prop": "real_compact s ∧ ¬(s = ∅) ∧ real_continuous_on f s ⟶ (∃x. x ∈ s ∧ (∀y. y ∈ s ⟶ f x ≤ f y))",
@@ -33594,6 +33597,219 @@
                 "⟶ ¬(s = ∅) ⟶ real_continuous_on f s ⟶ (∃x. x ∈ s ∧ (∀y. y ∈ s ⟶ f x ≤ f y))"
             ],
             "steps": [],
+            "ty": "thm",
+            "vars": {
+                "f": "real ⇒ real",
+                "s": "real set"
+            }
+        },
+        {
+            "name": "real_continuous_attains_sup",
+            "num_gaps": 0,
+            "proof": [
+                {
+                    "args": "real_compact s",
+                    "id": "0",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "real_compact s ⊢ real_compact s"
+                },
+                {
+                    "args": "¬(s = ∅)",
+                    "id": "1",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "¬(s = ∅) ⊢ ¬(s = ∅)"
+                },
+                {
+                    "args": "real_continuous_on f s",
+                    "id": "2",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "real_continuous_on f s ⊢ real_continuous_on f s"
+                },
+                {
+                    "args": "real_continuous_on_neg, {f: f, s: s}",
+                    "id": "3",
+                    "prevs": [
+                        "2"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "real_continuous_on f s ⊢ real_continuous_on (λx. -(f x)) s"
+                },
+                {
+                    "args": "real_continuous_attains_inf, {f: λx. -(f x), s: s}",
+                    "id": "4",
+                    "prevs": [
+                        "0",
+                        "1",
+                        "3"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "real_compact s, ¬(s = ∅), real_continuous_on f s ⊢ ∃x. x ∈ s ∧ (∀y. y ∈ s ⟶ -(f x) ≤ -(f y))"
+                },
+                {
+                    "args": "x ∈ s ∧ (∀y. y ∈ s ⟶ -(f x) ≤ -(f y))",
+                    "id": "5",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "x ∈ s ∧ (∀y. y ∈ s ⟶ -(f x) ≤ -(f y)) ⊢ x ∈ s ∧ (∀y. y ∈ s ⟶ -(f x) ≤ -(f y))"
+                },
+                {
+                    "args": "conjD1",
+                    "id": "6",
+                    "prevs": [
+                        "5"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "x ∈ s ∧ (∀y. y ∈ s ⟶ -(f x) ≤ -(f y)) ⊢ x ∈ s"
+                },
+                {
+                    "args": "conjD2",
+                    "id": "7",
+                    "prevs": [
+                        "5"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "x ∈ s ∧ (∀y. y ∈ s ⟶ -(f x) ≤ -(f y)) ⊢ ∀y. y ∈ s ⟶ -(f x) ≤ -(f y)"
+                },
+                {
+                    "args": "(y::real)",
+                    "id": "8",
+                    "prevs": [
+                        "7"
+                    ],
+                    "rule": "forall_elim",
+                    "th": "x ∈ s ∧ (∀y. y ∈ s ⟶ -(f x) ≤ -(f y)) ⊢ y ∈ s ⟶ -(f x) ≤ -(f y)"
+                },
+                {
+                    "args": "y ∈ s",
+                    "id": "9",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "y ∈ s ⊢ y ∈ s"
+                },
+                {
+                    "args": "",
+                    "id": "10",
+                    "prevs": [
+                        "8",
+                        "9"
+                    ],
+                    "rule": "implies_elim",
+                    "th": "x ∈ s ∧ (∀y. y ∈ s ⟶ -(f x) ≤ -(f y)), y ∈ s ⊢ -(f x) ≤ -(f y)"
+                },
+                {
+                    "args": "f y ≤ f x",
+                    "id": "11",
+                    "prevs": [
+                        "10"
+                    ],
+                    "rule": "real_linarith",
+                    "th": "x ∈ s ∧ (∀y. y ∈ s ⟶ -(f x) ≤ -(f y)), y ∈ s ⊢ f y ≤ f x"
+                },
+                {
+                    "args": "y ∈ s",
+                    "id": "12",
+                    "prevs": [
+                        "11"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "x ∈ s ∧ (∀y. y ∈ s ⟶ -(f x) ≤ -(f y)) ⊢ y ∈ s ⟶ f y ≤ f x"
+                },
+                {
+                    "args": "(y::real)",
+                    "id": "13",
+                    "prevs": [
+                        "12"
+                    ],
+                    "rule": "forall_intr",
+                    "th": "x ∈ s ∧ (∀y. y ∈ s ⟶ -(f x) ≤ -(f y)) ⊢ ∀y. y ∈ s ⟶ f y ≤ f x"
+                },
+                {
+                    "args": "conjI",
+                    "id": "14",
+                    "prevs": [
+                        "6",
+                        "13"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "x ∈ s ∧ (∀y. y ∈ s ⟶ -(f x) ≤ -(f y)) ⊢ x ∈ s ∧ (∀y. y ∈ s ⟶ f y ≤ f x)"
+                },
+                {
+                    "args": "exI, {'a: real, P: λa1. a1 ∈ s ∧ (∀y. y ∈ s ⟶ f y ≤ f a1), a: (x::real)}",
+                    "id": "15",
+                    "prevs": [
+                        "14"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "x ∈ s ∧ (∀y. y ∈ s ⟶ -(f x) ≤ -(f y)) ⊢ ∃x. x ∈ s ∧ (∀y. y ∈ s ⟶ f y ≤ f x)"
+                },
+                {
+                    "args": "x ∈ s ∧ (∀y. y ∈ s ⟶ -(f x) ≤ -(f y))",
+                    "id": "16",
+                    "prevs": [
+                        "15"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ x ∈ s ∧ (∀y. y ∈ s ⟶ -(f x) ≤ -(f y)) ⟶ (∃x1. x1 ∈ s ∧ (∀y. y ∈ s ⟶ f y ≤ f x1))"
+                },
+                {
+                    "args": "(x::real)",
+                    "id": "17",
+                    "prevs": [
+                        "16"
+                    ],
+                    "rule": "forall_intr",
+                    "th": "⊢ ∀x. x ∈ s ∧ (∀y. y ∈ s ⟶ -(f x) ≤ -(f y)) ⟶ (∃x1. x1 ∈ s ∧ (∀y. y ∈ s ⟶ f y ≤ f x1))"
+                },
+                {
+                    "args": "exE",
+                    "id": "18",
+                    "prevs": [
+                        "4",
+                        "17"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "real_compact s, ¬(s = ∅), real_continuous_on f s ⊢ ∃x. x ∈ s ∧ (∀y. y ∈ s ⟶ f y ≤ f x)"
+                },
+                {
+                    "args": "real_continuous_on f s",
+                    "id": "19",
+                    "prevs": [
+                        "18"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "real_compact s, ¬(s = ∅) ⊢ real_continuous_on f s ⟶ (∃x. x ∈ s ∧ (∀y. y ∈ s ⟶ f y ≤ f x))"
+                },
+                {
+                    "args": "¬(s = ∅)",
+                    "id": "20",
+                    "prevs": [
+                        "19"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "real_compact s ⊢ ¬(s = ∅) ⟶ real_continuous_on f s ⟶ (∃x. x ∈ s ∧ (∀y. y ∈ s ⟶ f y ≤ f x))"
+                },
+                {
+                    "args": "real_compact s",
+                    "id": "21",
+                    "prevs": [
+                        "20"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ real_compact s ⟶ ¬(s = ∅) ⟶ real_continuous_on f s ⟶ (∃x. x ∈ s ∧ (∀y. y ∈ s ⟶ f y ≤ f x))"
+                }
+            ],
+            "prop": [
+                "real_compact s ",
+                "⟶ ¬(s = ∅) ⟶ real_continuous_on f s ⟶ (∃x. x ∈ s ∧ (∀y. y ∈ s ⟶ f y ≤ f x))"
+            ],
+            "source": {
+                "function": "real_continuous_attains_sup",
+                "line": 1111,
+                "module": "scripts.library_pyproofs.realanalysis"
+            },
             "ty": "thm",
             "vars": {
                 "f": "real ⇒ real",
