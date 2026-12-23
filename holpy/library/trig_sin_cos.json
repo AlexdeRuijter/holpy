@@ -5355,12 +5355,1623 @@
             }
         },
         {
+            "name": "div_mul_cancel_factor",
+            "num_gaps": 0,
+            "proof": [
+                {
+                    "args": "(times::real ⇒ real ⇒ real)",
+                    "id": "0",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ (times::real ⇒ real ⇒ real) = times"
+                },
+                {
+                    "args": "real_divide_def, {x: c, y: k * q}",
+                    "id": "1",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ c / (k * q) = c * real_inverse (k * q)"
+                },
+                {
+                    "args": "times c",
+                    "id": "2",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ times c = times c"
+                },
+                {
+                    "args": "real_inv_mul, {x: k, y: q}",
+                    "id": "3",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ real_inverse (k * q) = real_inverse k * real_inverse q"
+                },
+                {
+                    "args": "",
+                    "id": "4",
+                    "prevs": [
+                        "2",
+                        "3"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ c * real_inverse (k * q) = c * (real_inverse k * real_inverse q)"
+                },
+                {
+                    "args": "",
+                    "id": "5",
+                    "prevs": [
+                        "1",
+                        "4"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ c / (k * q) = c * (real_inverse k * real_inverse q)"
+                },
+                {
+                    "args": "",
+                    "id": "6",
+                    "prevs": [
+                        "0",
+                        "5"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ times (c / (k * q)) = times (c * (real_inverse k * real_inverse q))"
+                },
+                {
+                    "args": "k * p * 1",
+                    "id": "7",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ k * p * 1 = k * p * 1"
+                },
+                {
+                    "args": "",
+                    "id": "8",
+                    "prevs": [
+                        "6",
+                        "7"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ c / (k * q) * (k * p * 1) = c * (real_inverse k * real_inverse q) * (k * p * 1)"
+                },
+                {
+                    "args": "times (c * (real_inverse k * real_inverse q))",
+                    "id": "9",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ times (c * (real_inverse k * real_inverse q)) = times (c * (real_inverse k * real_inverse q))"
+                },
+                {
+                    "args": "real_mul_rid, {x: k * p}",
+                    "id": "10",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ k * p * 1 = k * p"
+                },
+                {
+                    "args": "",
+                    "id": "11",
+                    "prevs": [
+                        "9",
+                        "10"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ c * (real_inverse k * real_inverse q) * (k * p * 1) = c * (real_inverse k * real_inverse q) * (k * p)"
+                },
+                {
+                    "args": "",
+                    "id": "12",
+                    "prevs": [
+                        "8",
+                        "11"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ c / (k * q) * (k * p * 1) = c * (real_inverse k * real_inverse q) * (k * p)"
+                },
+                {
+                    "args": "real_mult_assoc, {x: c, y: real_inverse k, z: real_inverse q}",
+                    "id": "13",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ c * (real_inverse k * real_inverse q) = c * real_inverse k * real_inverse q"
+                },
+                {
+                    "args": "",
+                    "id": "14",
+                    "prevs": [
+                        "0",
+                        "13"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ times (c * (real_inverse k * real_inverse q)) = times (c * real_inverse k * real_inverse q)"
+                },
+                {
+                    "args": "k * p",
+                    "id": "15",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ k * p = k * p"
+                },
+                {
+                    "args": "",
+                    "id": "16",
+                    "prevs": [
+                        "14",
+                        "15"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ c * (real_inverse k * real_inverse q) * (k * p) = c * real_inverse k * real_inverse q * (k * p)"
+                },
+                {
+                    "args": "real_mult_assoc, {x: c * real_inverse k * real_inverse q, y: k, z: p}",
+                    "id": "17",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ c * real_inverse k * real_inverse q * (k * p) = c * real_inverse k * real_inverse q * k * p"
+                },
+                {
+                    "args": "real_mult_assoc, {x: c * real_inverse k, y: real_inverse q, z: k}",
+                    "id": "18",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ c * real_inverse k * (real_inverse q * k) = c * real_inverse k * real_inverse q * k"
+                },
+                {
+                    "args": "",
+                    "id": "19",
+                    "prevs": [
+                        "18"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ c * real_inverse k * real_inverse q * k = c * real_inverse k * (real_inverse q * k)"
+                },
+                {
+                    "args": "times (c * real_inverse k)",
+                    "id": "20",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ times (c * real_inverse k) = times (c * real_inverse k)"
+                },
+                {
+                    "args": "real_mult_comm, {x: real_inverse q, y: k}",
+                    "id": "21",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ real_inverse q * k = k * real_inverse q"
+                },
+                {
+                    "args": "",
+                    "id": "22",
+                    "prevs": [
+                        "20",
+                        "21"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ c * real_inverse k * (real_inverse q * k) = c * real_inverse k * (k * real_inverse q)"
+                },
+                {
+                    "args": "",
+                    "id": "23",
+                    "prevs": [
+                        "19",
+                        "22"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ c * real_inverse k * real_inverse q * k = c * real_inverse k * (k * real_inverse q)"
+                },
+                {
+                    "args": "real_mult_assoc, {x: c * real_inverse k, y: k, z: real_inverse q}",
+                    "id": "24",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ c * real_inverse k * (k * real_inverse q) = c * real_inverse k * k * real_inverse q"
+                },
+                {
+                    "args": "",
+                    "id": "25",
+                    "prevs": [
+                        "23",
+                        "24"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ c * real_inverse k * real_inverse q * k = c * real_inverse k * k * real_inverse q"
+                },
+                {
+                    "args": "real_mult_assoc, {x: c, y: real_inverse k, z: k}",
+                    "id": "26",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ c * (real_inverse k * k) = c * real_inverse k * k"
+                },
+                {
+                    "args": "",
+                    "id": "27",
+                    "prevs": [
+                        "26"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ c * real_inverse k * k = c * (real_inverse k * k)"
+                },
+                {
+                    "args": "real_mult_comm, {x: real_inverse k, y: k}",
+                    "id": "28",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ real_inverse k * k = k * real_inverse k"
+                },
+                {
+                    "args": "",
+                    "id": "29",
+                    "prevs": [
+                        "2",
+                        "28"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ c * (real_inverse k * k) = c * (k * real_inverse k)"
+                },
+                {
+                    "args": "",
+                    "id": "30",
+                    "prevs": [
+                        "27",
+                        "29"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ c * real_inverse k * k = c * (k * real_inverse k)"
+                },
+                {
+                    "args": "real_mult_assoc, {x: c, y: k, z: real_inverse k}",
+                    "id": "31",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ c * (k * real_inverse k) = c * k * real_inverse k"
+                },
+                {
+                    "args": "",
+                    "id": "32",
+                    "prevs": [
+                        "30",
+                        "31"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ c * real_inverse k * k = c * k * real_inverse k"
+                },
+                {
+                    "args": "",
+                    "id": "33",
+                    "prevs": [
+                        "0",
+                        "32"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ times (c * real_inverse k * k) = times (c * k * real_inverse k)"
+                },
+                {
+                    "args": "real_inverse q",
+                    "id": "34",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ real_inverse q = real_inverse q"
+                },
+                {
+                    "args": "",
+                    "id": "35",
+                    "prevs": [
+                        "33",
+                        "34"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ c * real_inverse k * k * real_inverse q = c * k * real_inverse k * real_inverse q"
+                },
+                {
+                    "args": "",
+                    "id": "36",
+                    "prevs": [
+                        "25",
+                        "35"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ c * real_inverse k * real_inverse q * k = c * k * real_inverse k * real_inverse q"
+                },
+                {
+                    "args": "",
+                    "id": "37",
+                    "prevs": [
+                        "0",
+                        "36"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ times (c * real_inverse k * real_inverse q * k) = times (c * k * real_inverse k * real_inverse q)"
+                },
+                {
+                    "args": "p",
+                    "id": "38",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ p = p"
+                },
+                {
+                    "args": "",
+                    "id": "39",
+                    "prevs": [
+                        "37",
+                        "38"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ c * real_inverse k * real_inverse q * k * p = c * k * real_inverse k * real_inverse q * p"
+                },
+                {
+                    "args": "",
+                    "id": "40",
+                    "prevs": [
+                        "17",
+                        "39"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ c * real_inverse k * real_inverse q * (k * p) = c * k * real_inverse k * real_inverse q * p"
+                },
+                {
+                    "args": "real_mult_assoc, {x: c * k * real_inverse k, y: real_inverse q, z: p}",
+                    "id": "41",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ c * k * real_inverse k * (real_inverse q * p) = c * k * real_inverse k * real_inverse q * p"
+                },
+                {
+                    "args": "",
+                    "id": "42",
+                    "prevs": [
+                        "41"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ c * k * real_inverse k * real_inverse q * p = c * k * real_inverse k * (real_inverse q * p)"
+                },
+                {
+                    "args": "times (c * k * real_inverse k)",
+                    "id": "43",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ times (c * k * real_inverse k) = times (c * k * real_inverse k)"
+                },
+                {
+                    "args": "real_mult_comm, {x: real_inverse q, y: p}",
+                    "id": "44",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ real_inverse q * p = p * real_inverse q"
+                },
+                {
+                    "args": "",
+                    "id": "45",
+                    "prevs": [
+                        "43",
+                        "44"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ c * k * real_inverse k * (real_inverse q * p) = c * k * real_inverse k * (p * real_inverse q)"
+                },
+                {
+                    "args": "",
+                    "id": "46",
+                    "prevs": [
+                        "42",
+                        "45"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ c * k * real_inverse k * real_inverse q * p = c * k * real_inverse k * (p * real_inverse q)"
+                },
+                {
+                    "args": "real_mult_assoc, {x: c * k * real_inverse k, y: p, z: real_inverse q}",
+                    "id": "47",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ c * k * real_inverse k * (p * real_inverse q) = c * k * real_inverse k * p * real_inverse q"
+                },
+                {
+                    "args": "",
+                    "id": "48",
+                    "prevs": [
+                        "46",
+                        "47"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ c * k * real_inverse k * real_inverse q * p = c * k * real_inverse k * p * real_inverse q"
+                },
+                {
+                    "args": "real_mult_assoc, {x: c * k, y: real_inverse k, z: p}",
+                    "id": "49",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ c * k * (real_inverse k * p) = c * k * real_inverse k * p"
+                },
+                {
+                    "args": "",
+                    "id": "50",
+                    "prevs": [
+                        "49"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ c * k * real_inverse k * p = c * k * (real_inverse k * p)"
+                },
+                {
+                    "args": "times (c * k)",
+                    "id": "51",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ times (c * k) = times (c * k)"
+                },
+                {
+                    "args": "real_mult_comm, {x: real_inverse k, y: p}",
+                    "id": "52",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ real_inverse k * p = p * real_inverse k"
+                },
+                {
+                    "args": "",
+                    "id": "53",
+                    "prevs": [
+                        "51",
+                        "52"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ c * k * (real_inverse k * p) = c * k * (p * real_inverse k)"
+                },
+                {
+                    "args": "",
+                    "id": "54",
+                    "prevs": [
+                        "50",
+                        "53"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ c * k * real_inverse k * p = c * k * (p * real_inverse k)"
+                },
+                {
+                    "args": "real_mult_assoc, {x: c * k, y: p, z: real_inverse k}",
+                    "id": "55",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ c * k * (p * real_inverse k) = c * k * p * real_inverse k"
+                },
+                {
+                    "args": "",
+                    "id": "56",
+                    "prevs": [
+                        "54",
+                        "55"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ c * k * real_inverse k * p = c * k * p * real_inverse k"
+                },
+                {
+                    "args": "",
+                    "id": "57",
+                    "prevs": [
+                        "0",
+                        "56"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ times (c * k * real_inverse k * p) = times (c * k * p * real_inverse k)"
+                },
+                {
+                    "args": "",
+                    "id": "58",
+                    "prevs": [
+                        "57",
+                        "34"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ c * k * real_inverse k * p * real_inverse q = c * k * p * real_inverse k * real_inverse q"
+                },
+                {
+                    "args": "",
+                    "id": "59",
+                    "prevs": [
+                        "48",
+                        "58"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ c * k * real_inverse k * real_inverse q * p = c * k * p * real_inverse k * real_inverse q"
+                },
+                {
+                    "args": "",
+                    "id": "60",
+                    "prevs": [
+                        "40",
+                        "59"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ c * real_inverse k * real_inverse q * (k * p) = c * k * p * real_inverse k * real_inverse q"
+                },
+                {
+                    "args": "",
+                    "id": "61",
+                    "prevs": [
+                        "16",
+                        "60"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ c * (real_inverse k * real_inverse q) * (k * p) = c * k * p * real_inverse k * real_inverse q"
+                },
+                {
+                    "args": "",
+                    "id": "62",
+                    "prevs": [
+                        "0",
+                        "28"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ times (real_inverse k * k) = times (k * real_inverse k)"
+                },
+                {
+                    "args": "real_mult_assoc, {x: c, y: real_inverse q, z: p}",
+                    "id": "63",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ c * (real_inverse q * p) = c * real_inverse q * p"
+                },
+                {
+                    "args": "",
+                    "id": "64",
+                    "prevs": [
+                        "63"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ c * real_inverse q * p = c * (real_inverse q * p)"
+                },
+                {
+                    "args": "",
+                    "id": "65",
+                    "prevs": [
+                        "2",
+                        "44"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ c * (real_inverse q * p) = c * (p * real_inverse q)"
+                },
+                {
+                    "args": "",
+                    "id": "66",
+                    "prevs": [
+                        "64",
+                        "65"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ c * real_inverse q * p = c * (p * real_inverse q)"
+                },
+                {
+                    "args": "real_mult_assoc, {x: c, y: p, z: real_inverse q}",
+                    "id": "67",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ c * (p * real_inverse q) = c * p * real_inverse q"
+                },
+                {
+                    "args": "",
+                    "id": "68",
+                    "prevs": [
+                        "66",
+                        "67"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ c * real_inverse q * p = c * p * real_inverse q"
+                },
+                {
+                    "args": "",
+                    "id": "69",
+                    "prevs": [
+                        "62",
+                        "68"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ real_inverse k * k * (c * real_inverse q * p) = k * real_inverse k * (c * p * real_inverse q)"
+                },
+                {
+                    "args": "real_mult_assoc, {x: k * real_inverse k, y: c * p, z: real_inverse q}",
+                    "id": "70",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ k * real_inverse k * (c * p * real_inverse q) = k * real_inverse k * (c * p) * real_inverse q"
+                },
+                {
+                    "args": "real_mult_assoc, {x: k * real_inverse k, y: c, z: p}",
+                    "id": "71",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ k * real_inverse k * (c * p) = k * real_inverse k * c * p"
+                },
+                {
+                    "args": "real_mult_assoc, {x: k, y: real_inverse k, z: c}",
+                    "id": "72",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ k * (real_inverse k * c) = k * real_inverse k * c"
+                },
+                {
+                    "args": "",
+                    "id": "73",
+                    "prevs": [
+                        "72"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ k * real_inverse k * c = k * (real_inverse k * c)"
+                },
+                {
+                    "args": "times k",
+                    "id": "74",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ times k = times k"
+                },
+                {
+                    "args": "real_mult_comm, {x: real_inverse k, y: c}",
+                    "id": "75",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ real_inverse k * c = c * real_inverse k"
+                },
+                {
+                    "args": "",
+                    "id": "76",
+                    "prevs": [
+                        "74",
+                        "75"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ k * (real_inverse k * c) = k * (c * real_inverse k)"
+                },
+                {
+                    "args": "",
+                    "id": "77",
+                    "prevs": [
+                        "73",
+                        "76"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ k * real_inverse k * c = k * (c * real_inverse k)"
+                },
+                {
+                    "args": "real_mult_assoc, {x: k, y: c, z: real_inverse k}",
+                    "id": "78",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ k * (c * real_inverse k) = k * c * real_inverse k"
+                },
+                {
+                    "args": "",
+                    "id": "79",
+                    "prevs": [
+                        "77",
+                        "78"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ k * real_inverse k * c = k * c * real_inverse k"
+                },
+                {
+                    "args": "real_mult_comm, {x: k, y: c}",
+                    "id": "80",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ k * c = c * k"
+                },
+                {
+                    "args": "",
+                    "id": "81",
+                    "prevs": [
+                        "0",
+                        "80"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ times (k * c) = times (c * k)"
+                },
+                {
+                    "args": "real_inverse k",
+                    "id": "82",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ real_inverse k = real_inverse k"
+                },
+                {
+                    "args": "",
+                    "id": "83",
+                    "prevs": [
+                        "81",
+                        "82"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ k * c * real_inverse k = c * k * real_inverse k"
+                },
+                {
+                    "args": "",
+                    "id": "84",
+                    "prevs": [
+                        "79",
+                        "83"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ k * real_inverse k * c = c * k * real_inverse k"
+                },
+                {
+                    "args": "",
+                    "id": "85",
+                    "prevs": [
+                        "0",
+                        "84"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ times (k * real_inverse k * c) = times (c * k * real_inverse k)"
+                },
+                {
+                    "args": "",
+                    "id": "86",
+                    "prevs": [
+                        "85",
+                        "38"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ k * real_inverse k * c * p = c * k * real_inverse k * p"
+                },
+                {
+                    "args": "",
+                    "id": "87",
+                    "prevs": [
+                        "71",
+                        "86"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ k * real_inverse k * (c * p) = c * k * real_inverse k * p"
+                },
+                {
+                    "args": "",
+                    "id": "88",
+                    "prevs": [
+                        "87",
+                        "56"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ k * real_inverse k * (c * p) = c * k * p * real_inverse k"
+                },
+                {
+                    "args": "",
+                    "id": "89",
+                    "prevs": [
+                        "0",
+                        "88"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ times (k * real_inverse k * (c * p)) = times (c * k * p * real_inverse k)"
+                },
+                {
+                    "args": "",
+                    "id": "90",
+                    "prevs": [
+                        "89",
+                        "34"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ k * real_inverse k * (c * p) * real_inverse q = c * k * p * real_inverse k * real_inverse q"
+                },
+                {
+                    "args": "",
+                    "id": "91",
+                    "prevs": [
+                        "70",
+                        "90"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ k * real_inverse k * (c * p * real_inverse q) = c * k * p * real_inverse k * real_inverse q"
+                },
+                {
+                    "args": "",
+                    "id": "92",
+                    "prevs": [
+                        "69",
+                        "91"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ real_inverse k * k * (c * real_inverse q * p) = c * k * p * real_inverse k * real_inverse q"
+                },
+                {
+                    "args": "",
+                    "id": "93",
+                    "prevs": [
+                        "92"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ c * k * p * real_inverse k * real_inverse q = real_inverse k * k * (c * real_inverse q * p)"
+                },
+                {
+                    "args": "",
+                    "id": "94",
+                    "prevs": [
+                        "61",
+                        "93"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ c * (real_inverse k * real_inverse q) * (k * p) = real_inverse k * k * (c * real_inverse q * p)"
+                },
+                {
+                    "args": "",
+                    "id": "95",
+                    "prevs": [
+                        "12",
+                        "94"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ c / (k * q) * (k * p * 1) = real_inverse k * k * (c * real_inverse q * p)"
+                },
+                {
+                    "args": "real_poly_neg2, {x: (0::real), y: (0::real)}",
+                    "id": "96",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ (0::real) - 0 = 0 + -1 * 0"
+                },
+                {
+                    "args": "plus (0::real)",
+                    "id": "97",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ plus (0::real) = plus 0"
+                },
+                {
+                    "args": "real_mult_comm, {x: -(1::real), y: (0::real)}",
+                    "id": "98",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ -(1::real) * 0 = 0 * -1"
+                },
+                {
+                    "args": "",
+                    "id": "99",
+                    "prevs": [
+                        "97",
+                        "98"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ (0::real) + -1 * 0 = 0 + 0 * -1"
+                },
+                {
+                    "args": "",
+                    "id": "100",
+                    "prevs": [
+                        "96",
+                        "99"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ (0::real) - 0 = 0 + 0 * -1"
+                },
+                {
+                    "args": "real_sub_lt, {x: (0::real), y: (0::real)}",
+                    "id": "101",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ (0::real) < 0 - 0 ⟷ (0::real) < 0"
+                },
+                {
+                    "args": "",
+                    "id": "102",
+                    "prevs": [
+                        "101"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ (0::real) < 0 ⟷ (0::real) < 0 - 0"
+                },
+                {
+                    "args": "(equals::bool ⇒ bool ⇒ bool)",
+                    "id": "103",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ (equals::bool ⇒ bool ⇒ bool) = equals"
+                },
+                {
+                    "args": "(λ_arith_x. 0 < _arith_x) k",
+                    "id": "104",
+                    "prevs": [],
+                    "rule": "beta_conv",
+                    "th": "⊢ (λ_arith_x. 0 < _arith_x) k ⟷ 0 < k"
+                },
+                {
+                    "args": "",
+                    "id": "105",
+                    "prevs": [
+                        "103",
+                        "104"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ (equals ((λ_arith_x. 0 < _arith_x) k)) = (equals (0 < k))"
+                },
+                {
+                    "args": "(λ_arith_x::real. 0 < _arith_x) 0",
+                    "id": "106",
+                    "prevs": [],
+                    "rule": "beta_conv",
+                    "th": "⊢ (λ_arith_x::real. 0 < _arith_x) 0 ⟷ (0::real) < 0"
+                },
+                {
+                    "args": "",
+                    "id": "107",
+                    "prevs": [
+                        "105",
+                        "106"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ ((λ_arith_x. 0 < _arith_x) k ⟷ (λ_arith_x::real. 0 < _arith_x) 0) ⟷ 0 < k ⟷ (0::real) < 0"
+                },
+                {
+                    "args": "λ_arith_x::real. 0 < _arith_x",
+                    "id": "108",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ (λ_arith_x::real. 0 < _arith_x) = (λ_arith_x. 0 < _arith_x)"
+                },
+                {
+                    "args": "k = 0",
+                    "id": "109",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "k = 0 ⊢ k = 0"
+                },
+                {
+                    "args": "",
+                    "id": "110",
+                    "prevs": [
+                        "108",
+                        "109"
+                    ],
+                    "rule": "combination",
+                    "th": "k = 0 ⊢ (λ_arith_x. 0 < _arith_x) k ⟷ (λ_arith_x::real. 0 < _arith_x) 0"
+                },
+                {
+                    "args": "",
+                    "id": "111",
+                    "prevs": [
+                        "107",
+                        "110"
+                    ],
+                    "rule": "equal_elim",
+                    "th": "k = 0 ⊢ 0 < k ⟷ (0::real) < 0"
+                },
+                {
+                    "args": "0 < k",
+                    "id": "112",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "0 < k ⊢ 0 < k"
+                },
+                {
+                    "args": "",
+                    "id": "113",
+                    "prevs": [
+                        "111",
+                        "112"
+                    ],
+                    "rule": "equal_elim",
+                    "th": "k = 0, 0 < k ⊢ (0::real) < 0"
+                },
+                {
+                    "args": "",
+                    "id": "114",
+                    "prevs": [
+                        "102",
+                        "113"
+                    ],
+                    "rule": "rewrite_fact_with_prev",
+                    "th": "k = 0, 0 < k ⊢ (0::real) < 0 - 0"
+                },
+                {
+                    "args": "",
+                    "id": "115",
+                    "prevs": [
+                        "100",
+                        "114"
+                    ],
+                    "rule": "rewrite_fact_with_prev",
+                    "th": "k = 0, 0 < k ⊢ (0::real) < 0 + 0 * -1"
+                },
+                {
+                    "args": "false",
+                    "id": "116",
+                    "prevs": [
+                        "115"
+                    ],
+                    "rule": "real_linarith",
+                    "th": "k = 0, 0 < k ⊢ false"
+                },
+                {
+                    "args": "k = 0",
+                    "id": "117",
+                    "prevs": [
+                        "116"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "0 < k ⊢ k = 0 ⟶ false"
+                },
+                {
+                    "args": "negI",
+                    "id": "118",
+                    "prevs": [
+                        "117"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "0 < k ⊢ ¬(k = 0)"
+                },
+                {
+                    "args": "real_mul_linv, {x: k}",
+                    "id": "119",
+                    "prevs": [
+                        "118"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "0 < k ⊢ real_inverse k * k = 1"
+                },
+                {
+                    "args": "",
+                    "id": "120",
+                    "prevs": [
+                        "0",
+                        "119"
+                    ],
+                    "rule": "combination",
+                    "th": "0 < k ⊢ times (real_inverse k * k) = times 1"
+                },
+                {
+                    "args": "c * real_inverse q * p",
+                    "id": "121",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ c * real_inverse q * p = c * real_inverse q * p"
+                },
+                {
+                    "args": "",
+                    "id": "122",
+                    "prevs": [
+                        "120",
+                        "121"
+                    ],
+                    "rule": "combination",
+                    "th": "0 < k ⊢ real_inverse k * k * (c * real_inverse q * p) = 1 * (c * real_inverse q * p)"
+                },
+                {
+                    "args": "real_mul_lid, {x: c * real_inverse q * p}",
+                    "id": "123",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ 1 * (c * real_inverse q * p) = c * real_inverse q * p"
+                },
+                {
+                    "args": "",
+                    "id": "124",
+                    "prevs": [
+                        "122",
+                        "123"
+                    ],
+                    "rule": "transitive",
+                    "th": "0 < k ⊢ real_inverse k * k * (c * real_inverse q * p) = c * real_inverse q * p"
+                },
+                {
+                    "args": "real_divide_def, {x: c, y: q}",
+                    "id": "125",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ c / q = c * real_inverse q"
+                },
+                {
+                    "args": "",
+                    "id": "126",
+                    "prevs": [
+                        "0",
+                        "125"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ times (c / q) = times (c * real_inverse q)"
+                },
+                {
+                    "args": "",
+                    "id": "127",
+                    "prevs": [
+                        "126",
+                        "38"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ c / q * p = c * real_inverse q * p"
+                },
+                {
+                    "args": "",
+                    "id": "128",
+                    "prevs": [
+                        "127"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ c * real_inverse q * p = c / q * p"
+                },
+                {
+                    "args": "",
+                    "id": "129",
+                    "prevs": [
+                        "124",
+                        "128"
+                    ],
+                    "rule": "transitive",
+                    "th": "0 < k ⊢ real_inverse k * k * (c * real_inverse q * p) = c / q * p"
+                },
+                {
+                    "args": "",
+                    "id": "130",
+                    "prevs": [
+                        "95",
+                        "129"
+                    ],
+                    "rule": "transitive",
+                    "th": "0 < k ⊢ c / (k * q) * (k * p * 1) = c / q * p"
+                },
+                {
+                    "args": "0 < k",
+                    "id": "131",
+                    "prevs": [
+                        "130"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ 0 < k ⟶ c / (k * q) * (k * p * 1) = c / q * p"
+                }
+            ],
+            "prop": "0 < k ⟶ c / (k * q) * (k * p * 1) = c / q * p",
+            "source": {
+                "function": "div_mul_cancel_factor",
+                "line": 20,
+                "module": "scripts.library_pyproofs.trig_sin_cos"
+            },
+            "ty": "thm",
+            "vars": {
+                "c": "real",
+                "k": "real",
+                "p": "real",
+                "q": "real"
+            }
+        },
+        {
+            "name": "sin_term_derivative",
+            "num_gaps": 0,
+            "proof": [
+                {
+                    "args": "times (-1 ^ i / of_nat (fact (2 * i + 1)))",
+                    "id": "0",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ times (-1 ^ i / of_nat (fact (2 * i + 1))) = times (-1 ^ i / of_nat (fact (2 * i + 1)))"
+                },
+                {
+                    "args": "(times::real ⇒ real ⇒ real)",
+                    "id": "1",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ (times::real ⇒ real ⇒ real) = times"
+                },
+                {
+                    "args": "times ((of_nat::nat ⇒ real) (2 * i + 1))",
+                    "id": "2",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ times ((of_nat::nat ⇒ real) (2 * i + 1)) = times (of_nat (2 * i + 1))"
+                },
+                {
+                    "args": "(power::real ⇒ nat ⇒ real) t",
+                    "id": "3",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ (power::real ⇒ nat ⇒ real) t = power t"
+                },
+                {
+                    "args": "1 ≤ 2 * i + 1",
+                    "id": "4",
+                    "prevs": [],
+                    "rule": "nat_linarith",
+                    "th": "⊢ 1 ≤ 2 * i + 1"
+                },
+                {
+                    "args": "sub_add, {x: 2 * i + 1, y: (1::nat)}",
+                    "id": "5",
+                    "prevs": [
+                        "4"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ 2 * i + 1 - 1 + 1 = 2 * i + 1"
+                },
+                {
+                    "args": "2 * i + 1 - 1 = 2 * i",
+                    "id": "6",
+                    "prevs": [
+                        "5"
+                    ],
+                    "rule": "nat_linarith",
+                    "th": "⊢ 2 * i + 1 - 1 = 2 * i"
+                },
+                {
+                    "args": "",
+                    "id": "7",
+                    "prevs": [
+                        "3",
+                        "6"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ t ^ (2 * i + 1 - 1) = t ^ (2 * i)"
+                },
+                {
+                    "args": "",
+                    "id": "8",
+                    "prevs": [
+                        "2",
+                        "7"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ of_nat (2 * i + 1) * t ^ (2 * i + 1 - 1) = of_nat (2 * i + 1) * t ^ (2 * i)"
+                },
+                {
+                    "args": "",
+                    "id": "9",
+                    "prevs": [
+                        "1",
+                        "8"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ times (of_nat (2 * i + 1) * t ^ (2 * i + 1 - 1)) = times (of_nat (2 * i + 1) * t ^ (2 * i))"
+                },
+                {
+                    "args": "(1::real)",
+                    "id": "10",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ (1::real) = 1"
+                },
+                {
+                    "args": "",
+                    "id": "11",
+                    "prevs": [
+                        "9",
+                        "10"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ of_nat (2 * i + 1) * t ^ (2 * i + 1 - 1) * 1 = of_nat (2 * i + 1) * t ^ (2 * i) * 1"
+                },
+                {
+                    "args": "",
+                    "id": "12",
+                    "prevs": [
+                        "0",
+                        "11"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ -1 ^ i / of_nat (fact (2 * i + 1)) * (of_nat (2 * i + 1) * t ^ (2 * i + 1 - 1) * 1) = -1 ^ i / of_nat (fact (2 * i + 1)) * (of_nat (2 * i + 1) * t ^ (2 * i) * 1)"
+                },
+                {
+                    "args": "real_divide (-1 ^ i)",
+                    "id": "13",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ real_divide (-1 ^ i) = real_divide (-1 ^ i)"
+                },
+                {
+                    "args": "(of_nat::nat ⇒ real)",
+                    "id": "14",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ (of_nat::nat ⇒ real) = of_nat"
+                },
+                {
+                    "args": "fact",
+                    "id": "15",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ fact = fact"
+                },
+                {
+                    "args": "2 * i + 1 = Suc (2 * i)",
+                    "id": "16",
+                    "prevs": [],
+                    "rule": "nat_norm",
+                    "th": "⊢ 2 * i + 1 = Suc (2 * i)"
+                },
+                {
+                    "args": "",
+                    "id": "17",
+                    "prevs": [
+                        "15",
+                        "16"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ fact (2 * i + 1) = fact (Suc (2 * i))"
+                },
+                {
+                    "args": "fact_def_2, {n: 2 * i}",
+                    "id": "18",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ fact (Suc (2 * i)) = Suc (2 * i) * fact (2 * i)"
+                },
+                {
+                    "args": "",
+                    "id": "19",
+                    "prevs": [
+                        "17",
+                        "18"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ fact (2 * i + 1) = Suc (2 * i) * fact (2 * i)"
+                },
+                {
+                    "args": "(times::nat ⇒ nat ⇒ nat)",
+                    "id": "20",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ (times::nat ⇒ nat ⇒ nat) = times"
+                },
+                {
+                    "args": "",
+                    "id": "21",
+                    "prevs": [
+                        "20",
+                        "16"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ times (2 * i + 1) = times (Suc (2 * i))"
+                },
+                {
+                    "args": "fact (2 * i)",
+                    "id": "22",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ fact (2 * i) = fact (2 * i)"
+                },
+                {
+                    "args": "",
+                    "id": "23",
+                    "prevs": [
+                        "21",
+                        "22"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ (2 * i + 1) * fact (2 * i) = Suc (2 * i) * fact (2 * i)"
+                },
+                {
+                    "args": "",
+                    "id": "24",
+                    "prevs": [
+                        "23"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ Suc (2 * i) * fact (2 * i) = (2 * i + 1) * fact (2 * i)"
+                },
+                {
+                    "args": "",
+                    "id": "25",
+                    "prevs": [
+                        "19",
+                        "24"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ fact (2 * i + 1) = (2 * i + 1) * fact (2 * i)"
+                },
+                {
+                    "args": "",
+                    "id": "26",
+                    "prevs": [
+                        "14",
+                        "25"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ (of_nat::nat ⇒ real) (fact (2 * i + 1)) = of_nat ((2 * i + 1) * fact (2 * i))"
+                },
+                {
+                    "args": "real_of_nat_mul, {m: 2 * i + 1, n: fact (2 * i)}",
+                    "id": "27",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ (of_nat::nat ⇒ real) (2 * i + 1) * of_nat (fact (2 * i)) = of_nat ((2 * i + 1) * fact (2 * i))"
+                },
+                {
+                    "args": "",
+                    "id": "28",
+                    "prevs": [
+                        "27"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ (of_nat::nat ⇒ real) ((2 * i + 1) * fact (2 * i)) = of_nat (2 * i + 1) * of_nat (fact (2 * i))"
+                },
+                {
+                    "args": "",
+                    "id": "29",
+                    "prevs": [
+                        "26",
+                        "28"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ (of_nat::nat ⇒ real) (fact (2 * i + 1)) = of_nat (2 * i + 1) * of_nat (fact (2 * i))"
+                },
+                {
+                    "args": "",
+                    "id": "30",
+                    "prevs": [
+                        "13",
+                        "29"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ -1 ^ i / of_nat (fact (2 * i + 1)) = -1 ^ i / (of_nat (2 * i + 1) * of_nat (fact (2 * i)))"
+                },
+                {
+                    "args": "",
+                    "id": "31",
+                    "prevs": [
+                        "1",
+                        "30"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ times (-1 ^ i / of_nat (fact (2 * i + 1))) = times (-1 ^ i / (of_nat (2 * i + 1) * of_nat (fact (2 * i))))"
+                },
+                {
+                    "args": "of_nat (2 * i + 1) * t ^ (2 * i) * 1",
+                    "id": "32",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ of_nat (2 * i + 1) * t ^ (2 * i) * 1 = of_nat (2 * i + 1) * t ^ (2 * i) * 1"
+                },
+                {
+                    "args": "",
+                    "id": "33",
+                    "prevs": [
+                        "31",
+                        "32"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ -1 ^ i / of_nat (fact (2 * i + 1)) * (of_nat (2 * i + 1) * t ^ (2 * i) * 1) = -1 ^ i / (of_nat (2 * i + 1) * of_nat (fact (2 * i))) * (of_nat (2 * i + 1) * t ^ (2 * i) * 1)"
+                },
+                {
+                    "args": "",
+                    "id": "34",
+                    "prevs": [
+                        "12",
+                        "33"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ -1 ^ i / of_nat (fact (2 * i + 1)) * (of_nat (2 * i + 1) * t ^ (2 * i + 1 - 1) * 1) = -1 ^ i / (of_nat (2 * i + 1) * of_nat (fact (2 * i))) * (of_nat (2 * i + 1) * t ^ (2 * i) * 1)"
+                },
+                {
+                    "args": "real_zero_def, {}",
+                    "id": "35",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ (0::real) = of_nat 0"
+                },
+                {
+                    "args": "",
+                    "id": "36",
+                    "prevs": [
+                        "35"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ of_nat 0 = (0::real)"
+                },
+                {
+                    "args": "real_of_nat_lt, {m: (0::nat), n: 2 * i + 1}",
+                    "id": "37",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ (of_nat::nat ⇒ real) 0 < of_nat (2 * i + 1) ⟷ 0 < 2 * i + 1"
+                },
+                {
+                    "args": "",
+                    "id": "38",
+                    "prevs": [
+                        "37"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ 0 < 2 * i + 1 ⟷ (of_nat::nat ⇒ real) 0 < of_nat (2 * i + 1)"
+                },
+                {
+                    "args": "0 < 2 * i + 1",
+                    "id": "39",
+                    "prevs": [
+                        "6",
+                        "16",
+                        "25",
+                        "5"
+                    ],
+                    "rule": "nat_linarith",
+                    "th": "⊢ 0 < 2 * i + 1"
+                },
+                {
+                    "args": "",
+                    "id": "40",
+                    "prevs": [
+                        "38",
+                        "39"
+                    ],
+                    "rule": "rewrite_fact_with_prev",
+                    "th": "⊢ (of_nat::nat ⇒ real) 0 < of_nat (2 * i + 1)"
+                },
+                {
+                    "args": "",
+                    "id": "41",
+                    "prevs": [
+                        "36",
+                        "40"
+                    ],
+                    "rule": "rewrite_fact_with_prev",
+                    "th": "⊢ (0::real) < of_nat (2 * i + 1)"
+                },
+                {
+                    "args": "div_mul_cancel_factor, {c: -(1::real) ^ i, k: (of_nat::nat ⇒ real) (2 * i + 1), p: t ^ (2 * i), q: (of_nat::nat ⇒ real) (fact (2 * i))}",
+                    "id": "42",
+                    "prevs": [
+                        "41"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ -1 ^ i / (of_nat (2 * i + 1) * of_nat (fact (2 * i))) * (of_nat (2 * i + 1) * t ^ (2 * i) * 1) = -1 ^ i / of_nat (fact (2 * i)) * t ^ (2 * i)"
+                },
+                {
+                    "args": "",
+                    "id": "43",
+                    "prevs": [
+                        "34",
+                        "42"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ -1 ^ i / of_nat (fact (2 * i + 1)) * (of_nat (2 * i + 1) * t ^ (2 * i + 1 - 1) * 1) = -1 ^ i / of_nat (fact (2 * i)) * t ^ (2 * i)"
+                },
+                {
+                    "args": "has_real_derivative_id, {net: atreal t}",
+                    "id": "44",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ has_real_derivative (λx. x) 1 (atreal t)"
+                },
+                {
+                    "args": "has_real_derivative_pow_atreal, {f: λx1::real. x1, f1: (1::real), n: 2 * i + 1, x: t}",
+                    "id": "45",
+                    "prevs": [
+                        "44"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ has_real_derivative (λx. x ^ (2 * i + 1)) (of_nat (2 * i + 1) * t ^ (2 * i + 1 - 1) * 1) (atreal t)"
+                },
+                {
+                    "args": "has_real_derivative_lmul_atreal, {c: -1 ^ i / of_nat (fact (2 * i + 1)), f: λx1::real. x1 ^ (2 * i + 1), f1: of_nat (2 * i + 1) * t ^ (2 * i + 1 - 1) * 1, x: t}",
+                    "id": "46",
+                    "prevs": [
+                        "45"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ has_real_derivative (λx. -1 ^ i / of_nat (fact (2 * i + 1)) * x ^ (2 * i + 1)) (-1 ^ i / of_nat (fact (2 * i + 1)) * (of_nat (2 * i + 1) * t ^ (2 * i + 1 - 1) * 1)) (atreal t)"
+                },
+                {
+                    "args": "",
+                    "id": "47",
+                    "prevs": [
+                        "43",
+                        "46"
+                    ],
+                    "rule": "rewrite_fact_with_prev",
+                    "th": "⊢ has_real_derivative (λx. -1 ^ i / of_nat (fact (2 * i + 1)) * x ^ (2 * i + 1)) (-1 ^ i / of_nat (fact (2 * i)) * t ^ (2 * i)) (atreal t)"
+                }
+            ],
+            "prop": "has_real_derivative (λx. -1 ^ i / of_nat (fact (2 * i + 1)) * x ^ (2 * i + 1)) (-1 ^ i / of_nat (fact (2 * i)) * t ^ (2 * i)) (atreal t)",
+            "source": {
+                "function": "sin_term_derivative",
+                "line": 34,
+                "module": "scripts.library_pyproofs.trig_sin_cos"
+            },
+            "ty": "thm",
+            "vars": {
+                "i": "nat",
+                "t": "real"
+            }
+        },
+        {
             "attributes": [
                 "hint_backward",
                 "hint_backward1"
             ],
             "name": "sin_pos_poly_upper_bound",
-            "num_gaps": 2,
+            "num_gaps": 0,
             "proof": [
                 {
                     "args": "0 ≤ x",
@@ -5370,195 +6981,359 @@
                     "th": "0 ≤ x ⊢ 0 ≤ x"
                 },
                 {
-                    "args": "even n",
+                    "args": "finite_natseg, {m: (0::nat), n: n}",
                     "id": "1",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ finite ({0..n})"
+                },
+                {
+                    "args": "sin_term_derivative, {i: (i::nat), t: (y::real)}",
+                    "id": "2",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ has_real_derivative (λz. -1 ^ i / of_nat (fact (2 * i + 1)) * z ^ (2 * i + 1)) (-1 ^ i / of_nat (fact (2 * i)) * y ^ (2 * i)) (atreal y)"
+                },
+                {
+                    "args": "i ∈ {0..n}",
+                    "id": "3",
+                    "prevs": [
+                        "2"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ i ∈ {0..n} ⟶ has_real_derivative (λz. -1 ^ i / of_nat (fact (2 * i + 1)) * z ^ (2 * i + 1)) (-1 ^ i / of_nat (fact (2 * i)) * y ^ (2 * i)) (atreal y)"
+                },
+                {
+                    "args": "(i::nat)",
+                    "id": "4",
+                    "prevs": [
+                        "3"
+                    ],
+                    "rule": "forall_intr",
+                    "th": "⊢ ∀i. i ∈ {0..n} ⟶ has_real_derivative (λz. -1 ^ i / of_nat (fact (2 * i + 1)) * z ^ (2 * i + 1)) (-1 ^ i / of_nat (fact (2 * i)) * y ^ (2 * i)) (atreal y)"
+                },
+                {
+                    "args": "has_real_derivative_sum, {'a: nat, f: λa. λx. -1 ^ a / of_nat (fact (2 * a + 1)) * x ^ (2 * a + 1), f1: λi. -1 ^ i / of_nat (fact (2 * i)) * y ^ (2 * i), net: atreal y, s: {0..n}}",
+                    "id": "5",
+                    "prevs": [
+                        "1",
+                        "4"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ has_real_derivative (λz. sum ({0..n}) (λi. -1 ^ i / of_nat (fact (2 * i + 1)) * z ^ (2 * i + 1))) (sum ({0..n}) (λi. -1 ^ i / of_nat (fact (2 * i)) * y ^ (2 * i))) (atreal y)"
+                },
+                {
+                    "args": "has_real_derivative_sin, {x: (y::real)}",
+                    "id": "6",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ has_real_derivative sin (cos y) (atreal y)"
+                },
+                {
+                    "args": "has_real_derivative_sub, {f: λx. sum ({0..n}) (λi. -1 ^ i / of_nat (fact (2 * i + 1)) * x ^ (2 * i + 1)), f1: sum ({0..n}) (λi. -1 ^ i / of_nat (fact (2 * i)) * y ^ (2 * i)), g: sin, g1: cos y, net: atreal y}",
+                    "id": "7",
+                    "prevs": [
+                        "5",
+                        "6"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ has_real_derivative (λz. sum ({0..n}) (λi. -1 ^ i / of_nat (fact (2 * i + 1)) * z ^ (2 * i + 1)) - sin z) (sum ({0..n}) (λi. -1 ^ i / of_nat (fact (2 * i)) * y ^ (2 * i)) - cos y) (atreal y)"
+                },
+                {
+                    "args": "has_real_derivative_atreal_within, {f: λz. sum ({0..n}) (λi. -1 ^ i / of_nat (fact (2 * i + 1)) * z ^ (2 * i + 1)) - sin z, f1: sum ({0..n}) (λi. -1 ^ i / of_nat (fact (2 * i)) * y ^ (2 * i)) - cos y, s: real_closed_interval 0 x, x: (y::real)}",
+                    "id": "8",
+                    "prevs": [
+                        "7"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ has_real_derivative (λz. sum ({0..n}) (λi. -1 ^ i / of_nat (fact (2 * i + 1)) * z ^ (2 * i + 1)) - sin z) (sum ({0..n}) (λi. -1 ^ i / of_nat (fact (2 * i)) * y ^ (2 * i)) - cos y) (within (atreal y) (real_closed_interval 0 x))"
+                },
+                {
+                    "args": "y ∈ real_closed_interval 0 x",
+                    "id": "9",
+                    "prevs": [
+                        "8"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ y ∈ real_closed_interval 0 x ⟶ has_real_derivative (λz. sum ({0..n}) (λi. -1 ^ i / of_nat (fact (2 * i + 1)) * z ^ (2 * i + 1)) - sin z) (sum ({0..n}) (λi. -1 ^ i / of_nat (fact (2 * i)) * y ^ (2 * i)) - cos y) (within (atreal y) (real_closed_interval 0 x))"
+                },
+                {
+                    "args": "(y::real)",
+                    "id": "10",
+                    "prevs": [
+                        "9"
+                    ],
+                    "rule": "forall_intr",
+                    "th": "⊢ ∀y. y ∈ real_closed_interval 0 x ⟶ has_real_derivative (λz. sum ({0..n}) (λi. -1 ^ i / of_nat (fact (2 * i + 1)) * z ^ (2 * i + 1)) - sin z) (sum ({0..n}) (λi. -1 ^ i / of_nat (fact (2 * i)) * y ^ (2 * i)) - cos y) (within (atreal y) (real_closed_interval 0 x))"
+                },
+                {
+                    "args": "real_mvt_very_simple, {a: (0::real), b: x, f: λx. sum ({0..n}) (λi. -1 ^ i / of_nat (fact (2 * i + 1)) * x ^ (2 * i + 1)) - sin x, f1: λx1. sum ({0..n}) (λi. -1 ^ i / of_nat (fact (2 * i)) * x1 ^ (2 * i)) - cos x1}",
+                    "id": "11",
+                    "prevs": [
+                        "0",
+                        "10"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "0 ≤ x ⊢ ∃y. y ∈ real_closed_interval 0 x ∧ sum ({0..n}) (λi. -1 ^ i / of_nat (fact (2 * i + 1)) * x ^ (2 * i + 1)) - sin x - (sum ({0..n}) (λi. -1 ^ i / of_nat (fact (2 * i + 1)) * 0 ^ (2 * i + 1)) - sin 0) = (sum ({0..n}) (λi. -1 ^ i / of_nat (fact (2 * i)) * y ^ (2 * i)) - cos y) * (x - 0)"
+                },
+                {
+                    "args": "c ∈ real_closed_interval 0 x ∧ sum ({0..n}) (λi. -1 ^ i / of_nat (fact (2 * i + 1)) * x ^ (2 * i + 1)) - sin x - (sum ({0..n}) (λi. -1 ^ i / of_nat (fact (2 * i + 1)) * 0 ^ (2 * i + 1)) - sin 0) = (sum ({0..n}) (λi. -1 ^ i / of_nat (fact (2 * i)) * c ^ (2 * i)) - cos c) * (x - 0)",
+                    "id": "12",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "c ∈ real_closed_interval 0 x ∧ sum ({0..n}) (λi. -1 ^ i / of_nat (fact (2 * i + 1)) * x ^ (2 * i + 1)) - sin x - (sum ({0..n}) (λi. -1 ^ i / of_nat (fact (2 * i + 1)) * 0 ^ (2 * i + 1)) - sin 0) = (sum ({0..n}) (λi. -1 ^ i / of_nat (fact (2 * i)) * c ^ (2 * i)) - cos c) * (x - 0) ⊢ c ∈ real_closed_interval 0 x ∧ sum ({0..n}) (λi. -1 ^ i / of_nat (fact (2 * i + 1)) * x ^ (2 * i + 1)) - sin x - (sum ({0..n}) (λi. -1 ^ i / of_nat (fact (2 * i + 1)) * 0 ^ (2 * i + 1)) - sin 0) = (sum ({0..n}) (λi. -1 ^ i / of_nat (fact (2 * i)) * c ^ (2 * i)) - cos c) * (x - 0)"
+                },
+                {
+                    "args": "conjD2",
+                    "id": "13",
+                    "prevs": [
+                        "12"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "c ∈ real_closed_interval 0 x ∧ sum ({0..n}) (λi. -1 ^ i / of_nat (fact (2 * i + 1)) * x ^ (2 * i + 1)) - sin x - (sum ({0..n}) (λi. -1 ^ i / of_nat (fact (2 * i + 1)) * 0 ^ (2 * i + 1)) - sin 0) = (sum ({0..n}) (λi. -1 ^ i / of_nat (fact (2 * i)) * c ^ (2 * i)) - cos c) * (x - 0) ⊢ sum ({0..n}) (λi. -1 ^ i / of_nat (fact (2 * i + 1)) * x ^ (2 * i + 1)) - sin x - (sum ({0..n}) (λi. -1 ^ i / of_nat (fact (2 * i + 1)) * 0 ^ (2 * i + 1)) - sin 0) = (sum ({0..n}) (λi. -1 ^ i / of_nat (fact (2 * i)) * c ^ (2 * i)) - cos c) * (x - 0)"
+                },
+                {
+                    "args": "times (-1 ^ i / of_nat (fact (2 * i + 1)))",
+                    "id": "14",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ times (-1 ^ i / of_nat (fact (2 * i + 1))) = times (-1 ^ i / of_nat (fact (2 * i + 1)))"
+                },
+                {
+                    "args": "(power::real ⇒ nat ⇒ real) (0::real)",
+                    "id": "15",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ (power::real ⇒ nat ⇒ real) (0::real) = power 0"
+                },
+                {
+                    "args": "2 * i + 1 = Suc (2 * i)",
+                    "id": "16",
+                    "prevs": [],
+                    "rule": "nat_norm",
+                    "th": "⊢ 2 * i + 1 = Suc (2 * i)"
+                },
+                {
+                    "args": "",
+                    "id": "17",
+                    "prevs": [
+                        "15",
+                        "16"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ (0::real) ^ (2 * i + 1) = 0 ^ Suc (2 * i)"
+                },
+                {
+                    "args": "real_nat_power_def_2, {m: (2::nat) * i, x: (0::real)}",
+                    "id": "18",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ (0::real) ^ Suc (2 * i) = 0 * 0 ^ (2 * i)"
+                },
+                {
+                    "args": "",
+                    "id": "19",
+                    "prevs": [
+                        "17",
+                        "18"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ (0::real) ^ ((2::nat) * i + 1) = 0 * 0 ^ (2 * i)"
+                },
+                {
+                    "args": "real_mul_lzero, {x: (0::real) ^ ((2::nat) * i)}",
+                    "id": "20",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ (0::real) * 0 ^ ((2::nat) * i) = 0"
+                },
+                {
+                    "args": "",
+                    "id": "21",
+                    "prevs": [
+                        "19",
+                        "20"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ (0::real) ^ ((2::nat) * i + 1) = 0"
+                },
+                {
+                    "args": "",
+                    "id": "22",
+                    "prevs": [
+                        "14",
+                        "21"
+                    ],
+                    "rule": "combination",
+                    "th": "⊢ -1 ^ i / of_nat (fact (2 * i + 1)) * 0 ^ (2 * i + 1) = -1 ^ i / of_nat (fact (2 * i + 1)) * 0"
+                },
+                {
+                    "args": "real_mul_rzero, {x: -1 ^ i / of_nat (fact (2 * i + 1))}",
+                    "id": "23",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ -1 ^ i / of_nat (fact (2 * i + 1)) * 0 = 0"
+                },
+                {
+                    "args": "",
+                    "id": "24",
+                    "prevs": [
+                        "22",
+                        "23"
+                    ],
+                    "rule": "transitive",
+                    "th": "⊢ -1 ^ i / of_nat (fact (2 * i + 1)) * 0 ^ (2 * i + 1) = 0"
+                },
+                {
+                    "args": "i ∈ {0..n}",
+                    "id": "25",
+                    "prevs": [
+                        "24"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ i ∈ {0..n} ⟶ -1 ^ i / of_nat (fact (2 * i + 1)) * 0 ^ (2 * i + 1) = 0"
+                },
+                {
+                    "args": "(i::nat)",
+                    "id": "26",
+                    "prevs": [
+                        "25"
+                    ],
+                    "rule": "forall_intr",
+                    "th": "⊢ ∀i. i ∈ {0..n} ⟶ -1 ^ i / of_nat (fact (2 * i + 1)) * 0 ^ (2 * i + 1) = 0"
+                },
+                {
+                    "args": "sum_eq_0, {'a: nat, f: λi. -1 ^ i / of_nat (fact (2 * i + 1)) * 0 ^ (2 * i + 1), s: {0..n}}",
+                    "id": "27",
+                    "prevs": [
+                        "26"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ sum ({0..n}) (λi. -1 ^ i / of_nat (fact (2 * i + 1)) * 0 ^ (2 * i + 1)) = 0"
+                },
+                {
+                    "args": "real_sin_0",
+                    "id": "28",
+                    "prevs": [],
+                    "rule": "theorem",
+                    "th": ""
+                },
+                {
+                    "args": "even n",
+                    "id": "29",
                     "prevs": [],
                     "rule": "assume",
                     "th": "even n ⊢ even n"
                 },
                 {
-                    "args": "",
-                    "id": "2",
-                    "prevs": [],
-                    "rule": "subproof",
-                    "th": "even n, 0 ≤ x ⊢ n = 0 ⟶ sin x ≤ sum ({0..n}) (λi. -1 ^ i / of_nat (fact (2 * i + 1)) * x ^ (2 * i + 1))"
-                },
-                {
-                    "args": "n = 0",
-                    "id": "2.0",
-                    "prevs": [],
-                    "rule": "assume",
-                    "th": "n = 0 ⊢ n = 0"
-                },
-                {
-                    "args": "mult_1_right, Suc 0 * 1 = Suc 0",
-                    "id": "2.1",
-                    "prevs": [],
-                    "rule": "rewrite_goal",
-                    "th": "⊢ Suc 0 * 1 = Suc 0"
-                },
-                {
-                    "args": "fact_def_1, Suc 0 * fact 0 = Suc 0",
-                    "id": "2.2",
+                    "args": "cos_poly_upper_bound, {n: n, x: (c::real)}",
+                    "id": "30",
                     "prevs": [
-                        "2.1"
+                        "29"
                     ],
-                    "rule": "rewrite_goal",
-                    "th": "even n, n = 0, 0 ≤ x ⊢ Suc 0 * fact 0 = Suc 0"
+                    "rule": "apply_theorem_for",
+                    "th": "even n ⊢ cos c ≤ sum ({0..n}) (λi. -1 ^ i / of_nat (fact (2 * i)) * c ^ (2 * i))"
                 },
                 {
-                    "args": "fact_def_2, fact (Suc 0) = Suc 0",
-                    "id": "2.3",
+                    "args": "0 ≤ sum ({0..n}) (λi. -1 ^ i / of_nat (fact (2 * i)) * c ^ (2 * i)) - cos c",
+                    "id": "31",
                     "prevs": [
-                        "2.2"
+                        "0",
+                        "13",
+                        "13",
+                        "27",
+                        "28",
+                        "30"
                     ],
-                    "rule": "rewrite_goal",
-                    "th": "even n, n = 0, 0 ≤ x ⊢ fact (Suc 0) = Suc 0"
+                    "rule": "real_linarith",
+                    "th": "0 ≤ x, c ∈ real_closed_interval 0 x ∧ sum ({0..n}) (λi. -1 ^ i / of_nat (fact (2 * i + 1)) * x ^ (2 * i + 1)) - sin x - (sum ({0..n}) (λi. -1 ^ i / of_nat (fact (2 * i + 1)) * 0 ^ (2 * i + 1)) - sin 0) = (sum ({0..n}) (λi. -1 ^ i / of_nat (fact (2 * i)) * c ^ (2 * i)) - cos c) * (x - 0), even n ⊢ 0 ≤ sum ({0..n}) (λi. -1 ^ i / of_nat (fact (2 * i)) * c ^ (2 * i)) - cos c"
                 },
                 {
-                    "args": "nat_one_def, fact 1 = 1",
-                    "id": "2.4",
+                    "args": "0 ≤ x - 0",
+                    "id": "32",
                     "prevs": [
-                        "2.3"
+                        "0",
+                        "13",
+                        "13",
+                        "27",
+                        "28",
+                        "30",
+                        "31"
                     ],
-                    "rule": "rewrite_goal",
-                    "th": "even n, n = 0, 0 ≤ x ⊢ fact 1 = 1"
+                    "rule": "real_linarith",
+                    "th": "0 ≤ x, c ∈ real_closed_interval 0 x ∧ sum ({0..n}) (λi. -1 ^ i / of_nat (fact (2 * i + 1)) * x ^ (2 * i + 1)) - sin x - (sum ({0..n}) (λi. -1 ^ i / of_nat (fact (2 * i + 1)) * 0 ^ (2 * i + 1)) - sin 0) = (sum ({0..n}) (λi. -1 ^ i / of_nat (fact (2 * i)) * c ^ (2 * i)) - cos c) * (x - 0), even n ⊢ 0 ≤ x - 0"
                 },
                 {
-                    "args": "",
-                    "id": "2.5",
-                    "prevs": [],
-                    "rule": "sorry",
-                    "th": "even n, n = 0, 0 ≤ x ⊢ sin x ≤ x"
-                },
-                {
-                    "args": "real_mul_lid, sin x ≤ 1 * x",
-                    "id": "2.6",
+                    "args": "real_le_mul, {x: sum ({0..n}) (λi. -1 ^ i / of_nat (fact (2 * i)) * c ^ (2 * i)) - cos c, y: x - 0}",
+                    "id": "33",
                     "prevs": [
-                        "2.5"
+                        "31",
+                        "32"
                     ],
-                    "rule": "rewrite_goal",
-                    "th": "even n, n = 0, 0 ≤ x ⊢ sin x ≤ 1 * x"
-                },
-                {
-                    "args": "real_div_1, sin x ≤ 1 / 1 * x",
-                    "id": "2.7",
-                    "prevs": [
-                        "2.6"
-                    ],
-                    "rule": "rewrite_goal",
-                    "th": "even n, n = 0, 0 ≤ x ⊢ sin x ≤ 1 / 1 * x"
-                },
-                {
-                    "args": "real_one_def, sin x ≤ 1 / of_nat 1 * x",
-                    "id": "2.8",
-                    "prevs": [
-                        "2.7"
-                    ],
-                    "rule": "rewrite_goal_sym",
-                    "th": "even n, n = 0, 0 ≤ x ⊢ sin x ≤ 1 / of_nat 1 * x"
-                },
-                {
-                    "args": "sin x ≤ 1 / of_nat (fact 1) * x",
-                    "id": "2.9",
-                    "prevs": [
-                        "2.4",
-                        "2.8"
-                    ],
-                    "rule": "rewrite_goal_with_prev",
-                    "th": "even n, n = 0, 0 ≤ x ⊢ sin x ≤ 1 / of_nat (fact 1) * x"
-                },
-                {
-                    "args": "real_pow_1, sin x ≤ 1 / of_nat (fact 1) * x ^ (1::nat)",
-                    "id": "2.10",
-                    "prevs": [
-                        "2.9"
-                    ],
-                    "rule": "rewrite_goal",
-                    "th": "even n, n = 0, 0 ≤ x ⊢ sin x ≤ 1 / of_nat (fact 1) * x ^ (1::nat)"
-                },
-                {
-                    "args": "real_nat_power_def_1, sin x ≤ -1 ^ (0::nat) / of_nat (fact 1) * x ^ (1::nat)",
-                    "id": "2.11",
-                    "prevs": [
-                        "2.10"
-                    ],
-                    "rule": "rewrite_goal",
-                    "th": "even n, n = 0, 0 ≤ x ⊢ sin x ≤ -1 ^ (0::nat) / of_nat (fact 1) * x ^ (1::nat)"
-                },
-                {
-                    "args": "nat_plus_def_1, sin x ≤ -1 ^ (0::nat) / of_nat (fact (0 + 1)) * x ^ ((0::nat) + 1)",
-                    "id": "2.12",
-                    "prevs": [
-                        "2.11"
-                    ],
-                    "rule": "rewrite_goal",
-                    "th": "even n, n = 0, 0 ≤ x ⊢ sin x ≤ -1 ^ (0::nat) / of_nat (fact (0 + 1)) * x ^ ((0::nat) + 1)"
-                },
-                {
-                    "args": "mult_0_right, sin x ≤ -1 ^ (0::nat) / of_nat (fact (2 * 0 + 1)) * x ^ ((2::nat) * 0 + 1)",
-                    "id": "2.13",
-                    "prevs": [
-                        "2.12"
-                    ],
-                    "rule": "rewrite_goal",
-                    "th": "even n, n = 0, 0 ≤ x ⊢ sin x ≤ -1 ^ (0::nat) / of_nat (fact (2 * 0 + 1)) * x ^ ((2::nat) * 0 + 1)"
-                },
-                {
-                    "args": "sum_sing_natseg, sin x ≤ sum ({0..0}) (λi. -1 ^ i / of_nat (fact (2 * i + 1)) * x ^ (2 * i + 1))",
-                    "id": "2.14",
-                    "prevs": [
-                        "2.13"
-                    ],
-                    "rule": "rewrite_goal",
-                    "th": "even n, n = 0, 0 ≤ x ⊢ sin x ≤ sum ({0..0}) (λi. -1 ^ i / of_nat (fact (2 * i + 1)) * x ^ (2 * i + 1))"
+                    "rule": "apply_theorem_for",
+                    "th": "0 ≤ x, c ∈ real_closed_interval 0 x ∧ sum ({0..n}) (λi. -1 ^ i / of_nat (fact (2 * i + 1)) * x ^ (2 * i + 1)) - sin x - (sum ({0..n}) (λi. -1 ^ i / of_nat (fact (2 * i + 1)) * 0 ^ (2 * i + 1)) - sin 0) = (sum ({0..n}) (λi. -1 ^ i / of_nat (fact (2 * i)) * c ^ (2 * i)) - cos c) * (x - 0), even n ⊢ 0 ≤ (sum ({0..n}) (λi. -1 ^ i / of_nat (fact (2 * i)) * c ^ (2 * i)) - cos c) * (x - 0)"
                 },
                 {
                     "args": "sin x ≤ sum ({0..n}) (λi. -1 ^ i / of_nat (fact (2 * i + 1)) * x ^ (2 * i + 1))",
-                    "id": "2.15",
-                    "prevs": [
-                        "2.0",
-                        "2.14"
-                    ],
-                    "rule": "rewrite_goal_with_prev",
-                    "th": "even n, n = 0, 0 ≤ x ⊢ sin x ≤ sum ({0..n}) (λi. -1 ^ i / of_nat (fact (2 * i + 1)) * x ^ (2 * i + 1))"
-                },
-                {
-                    "args": "",
-                    "id": "2.16",
-                    "prevs": [
-                        "2.0",
-                        "2.15"
-                    ],
-                    "rule": "intros",
-                    "th": "even n, 0 ≤ x ⊢ n = 0 ⟶ sin x ≤ sum ({0..n}) (λi. -1 ^ i / of_nat (fact (2 * i + 1)) * x ^ (2 * i + 1))"
-                },
-                {
-                    "args": "",
-                    "id": "3",
-                    "prevs": [],
-                    "rule": "sorry",
-                    "th": "even n, 0 ≤ x ⊢ ¬(n = 0) ⟶ sin x ≤ sum ({0..n}) (λi. -1 ^ i / of_nat (fact (2 * i + 1)) * x ^ (2 * i + 1))"
-                },
-                {
-                    "args": "classical_cases",
-                    "id": "4",
-                    "prevs": [
-                        "2",
-                        "3"
-                    ],
-                    "rule": "apply_theorem",
-                    "th": "even n, 0 ≤ x ⊢ sin x ≤ sum ({0..n}) (λi. -1 ^ i / of_nat (fact (2 * i + 1)) * x ^ (2 * i + 1))"
-                },
-                {
-                    "args": "",
-                    "id": "5",
+                    "id": "34",
                     "prevs": [
                         "0",
-                        "1",
-                        "4"
+                        "13",
+                        "13",
+                        "27",
+                        "28",
+                        "30",
+                        "31",
+                        "32",
+                        "33"
                     ],
-                    "rule": "intros",
+                    "rule": "real_linarith",
+                    "th": "0 ≤ x, c ∈ real_closed_interval 0 x ∧ sum ({0..n}) (λi. -1 ^ i / of_nat (fact (2 * i + 1)) * x ^ (2 * i + 1)) - sin x - (sum ({0..n}) (λi. -1 ^ i / of_nat (fact (2 * i + 1)) * 0 ^ (2 * i + 1)) - sin 0) = (sum ({0..n}) (λi. -1 ^ i / of_nat (fact (2 * i)) * c ^ (2 * i)) - cos c) * (x - 0), even n ⊢ sin x ≤ sum ({0..n}) (λi. -1 ^ i / of_nat (fact (2 * i + 1)) * x ^ (2 * i + 1))"
+                },
+                {
+                    "args": "c ∈ real_closed_interval 0 x ∧ sum ({0..n}) (λi. -1 ^ i / of_nat (fact (2 * i + 1)) * x ^ (2 * i + 1)) - sin x - (sum ({0..n}) (λi. -1 ^ i / of_nat (fact (2 * i + 1)) * 0 ^ (2 * i + 1)) - sin 0) = (sum ({0..n}) (λi. -1 ^ i / of_nat (fact (2 * i)) * c ^ (2 * i)) - cos c) * (x - 0)",
+                    "id": "35",
+                    "prevs": [
+                        "34"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "0 ≤ x, even n ⊢ c ∈ real_closed_interval 0 x ∧ sum ({0..n}) (λi. -1 ^ i / of_nat (fact (2 * i + 1)) * x ^ (2 * i + 1)) - sin x - (sum ({0..n}) (λi. -1 ^ i / of_nat (fact (2 * i + 1)) * 0 ^ (2 * i + 1)) - sin 0) = (sum ({0..n}) (λi. -1 ^ i / of_nat (fact (2 * i)) * c ^ (2 * i)) - cos c) * (x - 0) ⟶ sin x ≤ sum ({0..n}) (λi. -1 ^ i / of_nat (fact (2 * i + 1)) * x ^ (2 * i + 1))"
+                },
+                {
+                    "args": "(c::real)",
+                    "id": "36",
+                    "prevs": [
+                        "35"
+                    ],
+                    "rule": "forall_intr",
+                    "th": "0 ≤ x, even n ⊢ ∀c. c ∈ real_closed_interval 0 x ∧ sum ({0..n}) (λi. -1 ^ i / of_nat (fact (2 * i + 1)) * x ^ (2 * i + 1)) - sin x - (sum ({0..n}) (λi. -1 ^ i / of_nat (fact (2 * i + 1)) * 0 ^ (2 * i + 1)) - sin 0) = (sum ({0..n}) (λi. -1 ^ i / of_nat (fact (2 * i)) * c ^ (2 * i)) - cos c) * (x - 0) ⟶ sin x ≤ sum ({0..n}) (λi. -1 ^ i / of_nat (fact (2 * i + 1)) * x ^ (2 * i + 1))"
+                },
+                {
+                    "args": "exE",
+                    "id": "37",
+                    "prevs": [
+                        "11",
+                        "36"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "0 ≤ x, even n ⊢ sin x ≤ sum ({0..n}) (λi. -1 ^ i / of_nat (fact (2 * i + 1)) * x ^ (2 * i + 1))"
+                },
+                {
+                    "args": "even n",
+                    "id": "38",
+                    "prevs": [
+                        "37"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "0 ≤ x ⊢ even n ⟶ sin x ≤ sum ({0..n}) (λi. -1 ^ i / of_nat (fact (2 * i + 1)) * x ^ (2 * i + 1))"
+                },
+                {
+                    "args": "0 ≤ x",
+                    "id": "39",
+                    "prevs": [
+                        "38"
+                    ],
+                    "rule": "implies_intr",
                     "th": "⊢ 0 ≤ x ⟶ even n ⟶ sin x ≤ sum ({0..n}) (λi. -1 ^ i / of_nat (fact (2 * i + 1)) * x ^ (2 * i + 1))"
                 }
             ],
@@ -5567,108 +7342,11 @@
                 "⟶ even n ",
                 "   ⟶ sin x ≤ sum ({0..n}) (λi. -1 ^ i / of_nat (fact (2 * i + 1)) * x ^ (2 * i + 1))"
             ],
-            "steps": [
-                {
-                    "case": "n=0",
-                    "goal_id": "2",
-                    "method_name": "cases"
-                },
-                {
-                    "goal_id": "2",
-                    "method_name": "introduction"
-                },
-                {
-                    "fact_ids": [
-                        "2.0"
-                    ],
-                    "goal_id": "2.1",
-                    "method_name": "rewrite_goal_with_prev"
-                },
-                {
-                    "goal_id": "2.1",
-                    "method_name": "rewrite_goal",
-                    "sym": "false",
-                    "theorem": "sum_sing_natseg"
-                },
-                {
-                    "goal_id": "2.1",
-                    "method_name": "rewrite_goal",
-                    "sym": "false",
-                    "theorem": "mult_0_right"
-                },
-                {
-                    "goal_id": "2.1",
-                    "method_name": "rewrite_goal",
-                    "sym": "false",
-                    "theorem": "nat_plus_def_1"
-                },
-                {
-                    "goal_id": "2.1",
-                    "method_name": "rewrite_goal",
-                    "sym": "false",
-                    "theorem": "real_nat_power_def_1"
-                },
-                {
-                    "goal_id": "2.1",
-                    "method_name": "rewrite_goal",
-                    "sym": "false",
-                    "theorem": "real_pow_1"
-                },
-                {
-                    "goal": "fact 1 = 1",
-                    "goal_id": "2.1",
-                    "method_name": "cut"
-                },
-                {
-                    "goal_id": "2.1",
-                    "method_name": "rewrite_goal",
-                    "sym": "false",
-                    "theorem": "nat_one_def"
-                },
-                {
-                    "goal_id": "2.1",
-                    "method_name": "rewrite_goal",
-                    "sym": "false",
-                    "theorem": "fact_def_2"
-                },
-                {
-                    "goal_id": "2.1",
-                    "method_name": "rewrite_goal",
-                    "sym": "false",
-                    "theorem": "fact_def_1"
-                },
-                {
-                    "goal_id": "2.1",
-                    "method_name": "rewrite_goal",
-                    "sym": "false",
-                    "theorem": "mult_1_right"
-                },
-                {
-                    "fact_ids": [
-                        "2.4"
-                    ],
-                    "goal_id": "2.5",
-                    "method_name": "rewrite_goal_with_prev"
-                },
-                {
-                    "goal_id": "2.5",
-                    "method_name": "rewrite_goal",
-                    "sym": "true",
-                    "theorem": "real_one_def"
-                },
-                {
-                    "goal_id": "2.5",
-                    "method_name": "rewrite_goal",
-                    "sym": "false",
-                    "theorem": "real_div_1"
-                },
-                {
-                    "goal_id": "2.5",
-                    "method_name": "rewrite_goal",
-                    "sym": "false",
-                    "theorem": "real_mul_lid"
-                }
-            ],
+            "source": {
+                "function": "sin_pos_poly_upper_bound",
+                "line": 52,
+                "module": "scripts.library_pyproofs.trig_sin_cos"
+            },
             "ty": "thm",
             "vars": {
                 "n": "nat",
