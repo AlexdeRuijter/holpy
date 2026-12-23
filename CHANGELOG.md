@@ -52,6 +52,10 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Changed
 
+- **HOL Light certificates run in native code** when `HOLLIGHT_NATIVE=1` is set
+  (`holpy.certificates.native`): re-checking all of them takes about 3 minutes instead of 15,
+  after a one-time compile of about 5 minutes. CI on pull requests uses it; a release is still
+  checked from HOL Light's sources.
 - **Library proof sources for more theories** (scripts). `scripts/prove_library_gaps.py` lists
   one pyproof module per theory, 26 theories now. A module can declare the helper theorems it
   adds in its own `NEW` list, and the script writes their statements into the theory file

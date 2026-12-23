@@ -31,6 +31,8 @@ jobs:
   # Statements taken from other proof checkers must reproduce, or nothing is published.
   external-checkers:
     uses: ./.github/workflows/external-checkers.yml
+    with:
+      native: false   # a release is checked from HOL Light's sources, without the compiled build
 
   build:
     needs: [test, external-checkers]
