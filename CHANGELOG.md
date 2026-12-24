@@ -176,6 +176,72 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   types are shared instead of copied when a substitution changes nothing. The test suite runs
   in parallel with `pytest -n auto --dist loadfile` (`pytest-xdist`, a new dev dependency).
 
+### Fixed
+
+- **Twelve false interval rules are corrected and proved, and the integral prover no longer
+  derives false bounds from them** (library, `holpy/integral/inequality.py`). The rules were
+  stored without proof and failed at boundary values, so `get_bounds_proof` returned false
+  theorems such as `x ∈ (1, 2) ⊢ 0 * x ∈ (0, 0)`. The corrected premises are
+  - `c > 0` for `mult_interval_pos_pos_lopen_ropen`, `mult_interval_pos_open`,
+    `mult_interval_pos_lopen` and `mult_interval_pos_ropen`;
+  - `¬(n = 0)` for `nat_power_interval_pos_open`, `nat_power_interval_pos_lopen`,
+    `nat_power_interval_pos_ropen` and `nat_power_interval_neg_even_open`;
+  - `p > 0` for `real_power_interval_pos_open`;
+  - `a > 0` for `real_power_interval_neg_open`, `real_power_interval_neg_lopen` and
+    `log_interval_open`.
+
+  With a factor or exponent 0 the bounds are now closed (`0 * x ∈ [0, 0]`, `x ^ 0 ∈ [1, 1]`).
+  `log x` and `x ^ p` with `p < 0` get no bounds on an interval that starts at 0, where they
+  are unbounded. New rules: `real_interval_lopen_subset_closed`,
+  `real_interval_ropen_subset_closed`, `mult_interval_nonneg_lopen_ropen`.
+- **Six statements that were false or could not be proved are corrected** (library), and each
+  corrected version is proved. The first five allowed a proof of `false`.
+  - `sum_pos_lt` (`sums`): the strict element must be in the set, `∃x. x ∈ s ∧ 0 < f x`; it
+    was `∃x. x ∈ s ⟶ 0 < f x`, which gave `0 < 0` for the empty set.
+  - `finite_induct_delete` (`set`): likewise `∃x. x ∈ s1 ∧ (P (delete s1 x) ⟶ P s1)`.
+  - `real_gt_neg_lt` (`real`): `x > y ⟷ ¬(x ≤ y)`, not `¬(x < y)`.
+  - `acs_asn_sqrt_neg` (`transcendentals`): `acs x = pi - asn (sqrt (1 - x ^ 2))`; the `pi`
+    was missing.
+  - `real_log_convex_on` (`transcendentals`): the right side is `real_convex_on (log ∘ f) s`,
+    not `real_log_convex_on (log ∘ f) s`.
+  - `log_ge_zero` (`transcendentals`): new premise `0 < x`, since `log x` is unspecified for
+    `x ≤ 0`.
+- **17 wrong statements in the analysis theories are corrected** (library), 14 of them with a
+  proof; they now agree with HOL Light where it has the same statement.
+  - `real_integration_by_parts_simple_evalat`, `real_integral_substitution_simple_incr` and
+    `real_integral_substitution_simple_decr` did not ask for continuity up to the end points.
+    The integral code (`holpy/integral/proof.py`) could prove 0 = 1 with each of them, for
+    example by parts on [0, 1] with u = 1 and v = x / x. By parts now also asks that
+    `u x * real_derivative v x` is integrable, and the code proves the new premises.
+  - `real_monotone_convergence_increasing`, `real_monotone_convergence_decreasing`,
+    `real_beppo_levi_increasing`, `real_beppo_levi_decreasing`,
+    `real_beppo_levi_monotone_convergence_increasing`,
+    `real_beppo_levi_monotone_convergence_decreasing` and `real_series_dirichlet` had a
+    boundedness premise about the wrong set (`{y. ∀k. y = ...}` for `{y. ∃k. y = ...}`), which
+    is nearly always true. `real_summable_imp_real_sums_bounded` and
+    `bounded_partial_real_sums` used the same set: true but empty statements, now the intended
+    ones. The three `_increasing` statements have no proof; the `_decreasing` ones follow from
+    them.
+  - `real_abel_lemma` needs `r < r0`, `real_differentiable_on_sqrt_compose` a differentiable
+    `f`, and `real_differentiable_bound` differentiability as a requirement.
+    `real_measure_unions_le` and `real_measure_unions_le_image` conclude `≤`, not `=`.
+- **Nine true statements are stored after the facts they follow from, and proved** (library).
+  Each stood before the facts its proof needs, so it could not be proved where it was. The
+  statements are unchanged. `eventually_imp_within` now follows `eventually_mono` (with
+  `nontrivial_limit_within`, which cites it), `real_gt_mul` follows `real_lt_mul`,
+  `real_ge_divide` follows `real_lt_inv`, `real_continuous_withinreal` follows
+  `real_continuous_within_tendsto`, `real_continuous_attains_sup` follows
+  `real_continuous_attains_inf`, and `has_real_integral_const` with the seven theorems that
+  rest on it follows `real_fundamental_theorem_of_calculus`. `atn_sqrt_3`, `atn_inv_sqrt_3`
+  and `pow_2_sqrt_abs_alt` follow `rpow_sqrt`; the last one moves from `real` to
+  `transcendentals`, where the real power is defined.
+- **`log_gt_zero` gets the premise `0 < x`** (library), like `log_ge_zero`, and is proved:
+  `0 < x ⟶ (log x > 0 ⟷ x > 1)`. Without the premise it could not be proved, because `log x`
+  is unspecified for `x ≤ 0`.
+
+  Over the whole library, with all corrections above: ok 2,800 to 2,874, without proof 1,197
+  to 1,160, `sorry` 8 to 4, failing 1 to 0.
+
 ## [0.3.0] - 2026-12-17
 
 This release makes the library more trustworthy and pyproof easier to write in. Loading a

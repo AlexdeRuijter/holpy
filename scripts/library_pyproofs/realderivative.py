@@ -888,3 +888,22 @@ def has_real_derivative_inverse_strong_x(f: Fn[real, real], f1: real, g: Fn[real
     show(has_real_derivative(g, real_inverse(f1), atreal(y)))
     d: has_real_derivative(g, real_inverse(f1), atreal(f(g(y)))) = L.has_real_derivative_inverse_strong(hs, hy, hc, hg, hf, h0)
     return by(fy, d)
+
+
+@theorem(theory="realderivative")
+def real_differentiable_on_sqrt_compose(f: Fn[real, real], s: Set[real]):
+    given(hf=real_differentiable_on(f, s), h=all(implies(x in s, 0 < f(x)) for x in real))
+    show(real_differentiable_on(lambda x: sqrt(f(x)), s))
+    for y in real:
+        if y in image(f, s):
+            ex: any(y == f(x) and x in s for x in real) = L.in_image
+            x = choose(ex)
+            xs: x in s = auto
+            e: y == f(x) = auto
+            fx: 0 < f(x) = h
+            pos: 0 < y = by(linarith, e, fx)
+            d0: has_real_derivative(sqrt, real_inverse(2 * sqrt(y)), atreal(y)) = L.has_real_derivative_sqrt
+            d1: has_real_derivative(sqrt, real_inverse(2 * sqrt(y)), within(atreal(y), image(f, s))) = L.has_real_derivative_atreal_within
+            d: any(has_real_derivative(sqrt, f1, within(atreal(y), image(f, s))) for f1 in real) = by(witness=real_inverse(2 * sqrt(y)))
+    g: real_differentiable_on(sqrt, image(f, s)) = L.real_differentiable_on_def
+    return L.real_differentiable_on_compose

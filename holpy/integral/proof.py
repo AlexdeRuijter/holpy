@@ -71,13 +71,17 @@ auto.add_global_autos(
         "real_continuous_on_real_pow",
         "real_continuous_on_real_pow2",
         "real_continuous_on_real_neg1_pow",
+
+        # Continuous although a factor is not
+        "real_continuous_on_log_mul_from_0",
     ])
 )
 
 auto.add_global_autos(
     Const('real_integrable_on', TFun(TFun(RealType, RealType), set.setT(RealType), BoolType)),
     auto.solve_rules([
-        "real_integrable_continuous"
+        "real_integrable_continuous",
+        "real_integrable_on_log_from_0",
     ])
 )
 
@@ -697,6 +701,26 @@ class substitution_inverse(Conv):
         return pt
 
 
+def integrable_from_integrand(goal, f):
+    """Prove goal, of the form real_integrable_on h (real_closed_interval a b).
+
+    Here h is u x * real_derivative v x, which need not be continuous at a and b. The
+    integrand f of the integral being rewritten equals h between a and b, so it is
+    enough that f is integrable.
+
+    """
+    h, S = goal.args
+    a, b = S.args
+    x = Var(h.var_name, RealType)
+    cond = set.mk_mem(x, real.open_interval(a, b))
+    eq_pt = fraction_rewr_conv(f.subst_bound(x)).get_proof_term(
+        h.subst_bound(x), [ProofTerm.assume(cond)])
+    eq_pt = eq_pt.implies_intr(cond).forall_intr(x)
+    f_pt = auto.auto_solve(goal.head(f, S))
+    return apply_theorem('real_integrable_spike_interior', eq_pt, f_pt,
+                         inst=Inst(a=a, b=b, f=f, g=h))
+
+
 class integrate_by_parts(Conv):
     """Evaluate using integration by parts.
     
@@ -727,7 +751,10 @@ class integrate_by_parts(Conv):
                               inst=Inst(a=a, b=b, u=self.u, v=self.v))
 
         for A in eq_pt.assums:
-            eq_pt = eq_pt.implies_elim(auto.auto_solve(A))
+            if A.is_comb('real_integrable_on', 2):
+                eq_pt = eq_pt.implies_elim(integrable_from_integrand(A, f))
+            else:
+                eq_pt = eq_pt.implies_elim(auto.auto_solve(A))
 
         # Use the equality to rewrite expression.
         eq_pt2 = fraction_rewr_integral(expr, eq_pt.lhs)

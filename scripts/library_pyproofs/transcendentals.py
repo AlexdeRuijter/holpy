@@ -4270,3 +4270,207 @@ def real_cauchy_hadamard_radius_absconv_derivative(a: Fn[nat, real], b: real, k:
                         dom: abs(abs(of_nat(i) * a(i) * power(x, i - 1))) <= real_inverse(r) * (of_nat(i) * (abs(a(i)) * power(r, i))) = by(linarith, u5, u6, u7, u8)
         dominated: any(all(implies(greater_eq(i, N), implies(i in k, abs(abs(of_nat(i) * a(i) * power(x, i - 1))) <= real_inverse(r) * (of_nat(i) * (abs(a(i)) * power(r, i))))) for i in nat) for N in nat) = by(witness=0)
         fin: real_summable(k, lambda n: abs(of_nat(n) * a(n) * power(x, n - 1))) = by(L.real_summable_comparison, sm2, dominated)
+
+
+@theorem(theory="transcendentals")
+def log_ge_zero(x: real):
+    given(h=0 < x)
+    show((log(x) >= 0) == (x >= 1))
+    one: 0 < real(1) = linarith
+    l: log(1) == 0 = L.log_1
+    m: (log(1) <= log(x)) == (1 <= x) = L.log_mono_le
+    chain: (0 <= log(x)) == (log(1) <= log(x)) == (1 <= x) = by(l, m)
+
+
+@theorem(theory="transcendentals")
+def log_gt_zero(x: real):
+    given(h=0 < x)
+    show((log(x) > 0) == (x > 1))
+    one: 0 < real(1) = linarith
+    l: log(1) == 0 = L.log_1
+    m: (log(1) < log(x)) == (1 < x) = L.log_mono_lt
+    chain: (0 < log(x)) == (log(1) < log(x)) == (1 < x) = by(l, m)
+
+
+@theorem(theory="transcendentals")
+def acs_asn_sqrt_neg(x: real):
+    given(h1=-1 <= x, h2=x <= 0)
+    show(acs(x) == pi - asn(sqrt(1 - power(x, 2))))
+    g: x <= 1 = by(linarith, h2)
+    a: 0 <= -x = by(linarith, h2)
+    b: -x <= 1 = by(linarith, h1)
+    e: acs(-x) == asn(sqrt(1 - power(-x, 2))) = by(L.acs_asn_sqrt_pos, a, b)
+    q: power(-x, 2) == power(x, 2) = ring
+    f: acs(-x) == asn(sqrt(1 - power(-x, 2))) == asn(sqrt(1 - power(x, 2))) = by(e, q)
+    n: acs(-x) == pi - acs(x) = by(L.acs_neg, h1, g)
+    return by(linarith, f, n)
+
+
+@theorem(theory="transcendentals")
+def real_log_convex_on(f: Fn[real, real], s: Set[real]):
+    given(hs=is_realinterval(s), pos=all(0 < f(x) for x in s))
+    show(real_log_convex_on(f, s) == real_convex_on(comp_fun(log, f), s))
+    ivd: all(all(all(implies(p in s, implies(q in s, implies(p <= r, implies(r <= q, r in s)))) for r in real) for q in real) for p in real) = by(L.is_realinterval_def, hs)
+    ld: real_log_convex_on(f, s) == all(all(all(all(implies(x in s, implies(y in s, implies(0 <= u, implies(0 <= v, implies(u + v == 1, 0 <= f(u * x + v * y) and f(u * x + v * y) <= power(f(x), u) * power(f(y), v)))))) for v in real) for u in real) for y in real) for x in real) = L.real_log_convex_on_def
+    cd: real_convex_on(comp_fun(log, f), s) == all(all(all(all(implies(x in s, implies(y in s, implies(0 <= u, implies(0 <= v, implies(u + v == 1, comp_fun(log, f)(u * x + v * y) <= u * comp_fun(log, f)(x) + v * comp_fun(log, f)(y)))))) for v in real) for u in real) for y in real) for x in real) = L.real_convex_on_def
+    # at one choice of x, y, u, v the two inequalities are the same, by taking the logarithm
+    for x in real:
+        for y in real:
+            for u in real:
+                for v in real:
+                    if x in s:
+                        if y in s:
+                            if 0 <= u:
+                                if 0 <= v:
+                                    if u + v == 1:
+                                        xs: x in s
+                                        ys: y in s
+                                        u0: 0 <= u
+                                        v0: 0 <= v
+                                        uv: u + v == 1
+                                        veq: v == 1 - u = by(linarith, uv)
+                                        ueq: u == 1 - v = by(linarith, uv)
+                                        if x <= y:
+                                            d: 0 <= y - x = linarith
+                                            d1: 0 <= u * (y - x) = by(L.real_le_mul, u0, d)
+                                            d2: 0 <= v * (y - x) = by(L.real_le_mul, v0, d)
+                                            r1: u * x + v * y == (1 - v) * x + v * y == x + v * (y - x) = by(ueq, ring)
+                                            r2: u * x + v * y == u * x + (1 - u) * y == y - u * (y - x) = by(veq, ring)
+                                            lo: x <= u * x + v * y = by(linarith, r1, d2)
+                                            hi: u * x + v * y <= y = by(linarith, r2, d1)
+                                            zs: u * x + v * y in s = by(ivd, xs, ys, lo, hi)
+                                        else:
+                                            d: 0 <= x - y = linarith
+                                            d1: 0 <= u * (x - y) = by(L.real_le_mul, u0, d)
+                                            d2: 0 <= v * (x - y) = by(L.real_le_mul, v0, d)
+                                            r1: u * x + v * y == (1 - v) * x + v * y == x - v * (x - y) = by(ueq, ring)
+                                            r2: u * x + v * y == u * x + (1 - u) * y == y + u * (x - y) = by(veq, ring)
+                                            lo: y <= u * x + v * y = by(linarith, r2, d1)
+                                            hi: u * x + v * y <= x = by(linarith, r1, d2)
+                                            zs: u * x + v * y in s = by(ivd, ys, xs, lo, hi)
+                                        fz: 0 < f(u * x + v * y) = pos
+                                        fx: 0 < f(x) = pos
+                                        fy: 0 < f(y) = pos
+                                        pex: 0 < power(f(x), u) = by(L.rpow_pos_lt, fx)
+                                        eex: exp(log(power(f(x), u))) == power(f(x), u) = by(L.exp_log, pex)
+                                        lex: log(power(f(x), u)) == u * log(f(x)) = by(L.log_rpow, fx)
+                                        ex: power(f(x), u) == exp(log(power(f(x), u))) == exp(u * log(f(x))) = by(eex, lex)
+                                        pey: 0 < power(f(y), v) = by(L.rpow_pos_lt, fy)
+                                        eey: exp(log(power(f(y), v))) == power(f(y), v) = by(L.exp_log, pey)
+                                        ley: log(power(f(y), v)) == v * log(f(y)) = by(L.log_rpow, fy)
+                                        ey: power(f(y), v) == exp(log(power(f(y), v))) == exp(v * log(f(y))) = by(eey, ley)
+                                        prod: power(f(x), u) * power(f(y), v) == exp(u * log(f(x))) * power(f(y), v) == exp(u * log(f(x))) * exp(v * log(f(y))) == exp(u * log(f(x)) + v * log(f(y))) = by(ex, ey, L.real_exp_add)
+                                        ez: exp(log(f(u * x + v * y))) == f(u * x + v * y) = by(L.exp_log, fz)
+                                        same: (f(u * x + v * y) <= power(f(x), u) * power(f(y), v)) == (exp(log(f(u * x + v * y))) <= power(f(x), u) * power(f(y), v)) == (exp(log(f(u * x + v * y))) <= exp(u * log(f(x)) + v * log(f(y)))) == (log(f(u * x + v * y)) <= u * log(f(x)) + v * log(f(y))) = by(ez, prod, L.real_exp_mono_le)
+                                        cz: comp_fun(log, f)(u * x + v * y) == log(f(u * x + v * y)) = L.comp_fun_eval
+                                        cx: comp_fun(log, f)(x) == log(f(x)) = L.comp_fun_eval
+                                        cy: comp_fun(log, f)(y) == log(f(y)) = L.comp_fun_eval
+                                        co: (comp_fun(log, f)(u * x + v * y) <= u * comp_fun(log, f)(x) + v * comp_fun(log, f)(y)) == (log(f(u * x + v * y)) <= u * comp_fun(log, f)(x) + v * comp_fun(log, f)(y)) == (log(f(u * x + v * y)) <= u * log(f(x)) + v * comp_fun(log, f)(y)) == (log(f(u * x + v * y)) <= u * log(f(x)) + v * log(f(y))) = by(cz, cx, cy)
+                                        z0: 0 <= f(u * x + v * y) = by(linarith, fz)
+                                        if 0 <= f(u * x + v * y) and f(u * x + v * y) <= power(f(x), u) * power(f(y), v):
+                                            a3: 0 <= f(u * x + v * y) and f(u * x + v * y) <= power(f(x), u) * power(f(y), v)
+                                            a4: f(u * x + v * y) <= power(f(x), u) * power(f(y), v) = by(L.conjD2, a3)
+                                            a5: log(f(u * x + v * y)) <= u * log(f(x)) + v * log(f(y)) = by(same, a4)
+                                            a6: comp_fun(log, f)(u * x + v * y) <= u * comp_fun(log, f)(x) + v * comp_fun(log, f)(y) = by(co, a5)
+                                        if comp_fun(log, f)(u * x + v * y) <= u * comp_fun(log, f)(x) + v * comp_fun(log, f)(y):
+                                            b3: comp_fun(log, f)(u * x + v * y) <= u * comp_fun(log, f)(x) + v * comp_fun(log, f)(y)
+                                            b4: log(f(u * x + v * y)) <= u * log(f(x)) + v * log(f(y)) = by(co, b3)
+                                            b5: f(u * x + v * y) <= power(f(x), u) * power(f(y), v) = by(same, b4)
+                                            b6: 0 <= f(u * x + v * y) and f(u * x + v * y) <= power(f(x), u) * power(f(y), v) = by(L.conjI, z0, b5)
+                                        point: (0 <= f(u * x + v * y) and f(u * x + v * y) <= power(f(x), u) * power(f(y), v)) == (comp_fun(log, f)(u * x + v * y) <= u * comp_fun(log, f)(x) + v * comp_fun(log, f)(y)) = by(L.iffI, a6, b6)
+    points: all(all(all(all(implies(x in s, implies(y in s, implies(0 <= u, implies(0 <= v, implies(u + v == 1, (0 <= f(u * x + v * y) and f(u * x + v * y) <= power(f(x), u) * power(f(y), v)) == (comp_fun(log, f)(u * x + v * y) <= u * comp_fun(log, f)(x) + v * comp_fun(log, f)(y))))))) for v in real) for u in real) for y in real) for x in real) = auto
+    if real_log_convex_on(f, s):
+        p0: real_log_convex_on(f, s)
+        p1: all(all(all(all(implies(x in s, implies(y in s, implies(0 <= u, implies(0 <= v, implies(u + v == 1, 0 <= f(u * x + v * y) and f(u * x + v * y) <= power(f(x), u) * power(f(y), v)))))) for v in real) for u in real) for y in real) for x in real) = by(ld, p0)
+        for x in real:
+            for y in real:
+                for u in real:
+                    for v in real:
+                        if x in s:
+                            pxs: x in s
+                            if y in s:
+                                pys: y in s
+                                if 0 <= u:
+                                    pu0: 0 <= u
+                                    if 0 <= v:
+                                        pv0: 0 <= v
+                                        if u + v == 1:
+                                            puv: u + v == 1
+                                            p2: 0 <= f(u * x + v * y) and f(u * x + v * y) <= power(f(x), u) * power(f(y), v) = by(p1, pxs, pys, pu0, pv0, puv)
+                                            p3: (0 <= f(u * x + v * y) and f(u * x + v * y) <= power(f(x), u) * power(f(y), v)) == (comp_fun(log, f)(u * x + v * y) <= u * comp_fun(log, f)(x) + v * comp_fun(log, f)(y)) = by(points, pxs, pys, pu0, pv0, puv)
+                                            p4: comp_fun(log, f)(u * x + v * y) <= u * comp_fun(log, f)(x) + v * comp_fun(log, f)(y) = by(p3, p2)
+        p5: all(all(all(all(implies(x in s, implies(y in s, implies(0 <= u, implies(0 <= v, implies(u + v == 1, comp_fun(log, f)(u * x + v * y) <= u * comp_fun(log, f)(x) + v * comp_fun(log, f)(y)))))) for v in real) for u in real) for y in real) for x in real) = auto
+        p6: real_convex_on(comp_fun(log, f), s) = by(cd, p5)
+    if real_convex_on(comp_fun(log, f), s):
+        q0: real_convex_on(comp_fun(log, f), s)
+        q1: all(all(all(all(implies(x in s, implies(y in s, implies(0 <= u, implies(0 <= v, implies(u + v == 1, comp_fun(log, f)(u * x + v * y) <= u * comp_fun(log, f)(x) + v * comp_fun(log, f)(y)))))) for v in real) for u in real) for y in real) for x in real) = by(cd, q0)
+        for x in real:
+            for y in real:
+                for u in real:
+                    for v in real:
+                        if x in s:
+                            qxs: x in s
+                            if y in s:
+                                qys: y in s
+                                if 0 <= u:
+                                    qu0: 0 <= u
+                                    if 0 <= v:
+                                        qv0: 0 <= v
+                                        if u + v == 1:
+                                            quv: u + v == 1
+                                            q2: comp_fun(log, f)(u * x + v * y) <= u * comp_fun(log, f)(x) + v * comp_fun(log, f)(y) = by(q1, qxs, qys, qu0, qv0, quv)
+                                            q3: (0 <= f(u * x + v * y) and f(u * x + v * y) <= power(f(x), u) * power(f(y), v)) == (comp_fun(log, f)(u * x + v * y) <= u * comp_fun(log, f)(x) + v * comp_fun(log, f)(y)) = by(points, qxs, qys, qu0, qv0, quv)
+                                            q4: 0 <= f(u * x + v * y) and f(u * x + v * y) <= power(f(x), u) * power(f(y), v) = by(q3, q2)
+        q5: all(all(all(all(implies(x in s, implies(y in s, implies(0 <= u, implies(0 <= v, implies(u + v == 1, 0 <= f(u * x + v * y) and f(u * x + v * y) <= power(f(x), u) * power(f(y), v)))))) for v in real) for u in real) for y in real) for x in real) = auto
+        q6: real_log_convex_on(f, s) = by(ld, q5)
+    return by(L.iffI, p6, q6)
+
+
+# Three statements with a real exponent, stored after ``rpow_sqrt``: the real power is
+# defined later than the places where they stood.
+
+
+@theorem(theory="transcendentals")
+def pow_2_sqrt_abs_alt(x: real):
+    show(power(power(x, 2), real(1) / 2) == abs(x))
+    p: 0 <= power(x, 2) = L.real_le_pow_2
+    s: sqrt(power(x, 2)) == power(power(x, 2), real(1) / 2) = L.rpow_sqrt
+    return_: power(power(x, 2), real(1) / 2) == sqrt(power(x, 2)) == abs(x) = by(s, L.pow_2_sqrt_abs)
+
+
+@theorem(theory="transcendentals")
+def atn_sqrt_3():
+    show(atn(power(real(3), real(1) / 2)) == pi / 3)
+    pp: 0 < pi = L.pi_pos
+    three: 0 <= real(3) = linarith
+    s: sqrt(3) == power(real(3), real(1) / 2) = L.rpow_sqrt
+    t: tan(pi / 3) == sqrt(3) = L.tan_pi3
+    lo: -(pi / 2) < pi / 3 = by(linarith, pp)
+    hi: pi / 3 < pi / 2 = by(linarith, pp)
+    return_: atn(power(real(3), real(1) / 2)) == atn(sqrt(3)) == atn(tan(pi / 3)) == pi / 3 = by(s, t, L.tan_atn)
+
+
+@theorem(theory="transcendentals")
+def atn_inv_sqrt_3():
+    show(atn(real(1) / 3 * power(real(3), real(1) / 2)) == pi / 6)
+    pp: 0 < pi = L.pi_pos
+    three: 0 <= real(3) = linarith
+    three_pos: 0 < real(3) = linarith
+    s: sqrt(3) == power(real(3), real(1) / 2) = L.rpow_sqrt
+    q2: power(sqrt(3), 2) == 3 = L.sqrt_pow_2
+    qq: sqrt(3) * sqrt(3) == 3 = by(L.real_pow_2, q2)
+    root: 0 < sqrt(3) = L.sqrt_pos_lt
+    half: 0 < sqrt(3) / 2 = by(linarith, root)
+    nb: ~(sqrt(3) / 2 == 0) = by(auto, half)
+    nd: ~(real(3) == 0) = by(auto, three_pos)
+    c1: sqrt(3) / 2 * sqrt(3) == sqrt(3) * sqrt(3) / 2 = arith
+    cross: real(1) / 2 * 3 == sqrt(3) / 2 * sqrt(3) = by(linarith, c1, qq)
+    dv: real(1) / 2 / (sqrt(3) / 2) == sqrt(3) / 3 = L.real_divide_eq(nb, nd, cross)
+    e6: pi / 6 == 1 / 6 * pi = by(arith, pp)
+    sn: sin(pi / 6) == sin(1 / 6 * pi) == real(1) / 2 = by(e6, L.real_sin_pi6)
+    cs: cos(pi / 6) == cos(1 / 6 * pi) == sqrt(3) / 2 = by(e6, L.real_cos_pi6)
+    r3: sqrt(3) / 3 == real(1) / 3 * sqrt(3) = arith
+    t: tan(pi / 6) == sin(pi / 6) / cos(pi / 6) == real(1) / 2 / (sqrt(3) / 2) == sqrt(3) / 3 == real(1) / 3 * sqrt(3) == real(1) / 3 * power(real(3), real(1) / 2) = by(L.tan_def, (sn, cs), dv, r3, s)
+    lo: -(pi / 2) < pi / 6 = by(linarith, pp)
+    hi: pi / 6 < pi / 2 = by(linarith, pp)
+    return_: atn(real(1) / 3 * power(real(3), real(1) / 2)) == atn(tan(pi / 6)) == pi / 6 = by(t, L.tan_atn)

@@ -744,3 +744,30 @@ def min_pos(x: real, y: real):
 def real_zero_minus(x: real):
     show(0 - x == -x)
     return auto
+
+
+@theorem(theory="real")
+def real_gt_neg_lt(x: real, y: real):
+    show((x > y) == (~(x <= y)))
+    return L.real_not_leq
+
+
+# Two statements that are stored after the facts they follow from: ``real_gt_mul`` after
+# ``real_lt_mul``, ``real_ge_divide`` after ``real_lt_inv``.
+
+
+@theorem(theory="real")
+def real_gt_mul(x: real, y: real):
+    given(hx=x > 0, hy=y > 0)
+    show(x * y > 0)
+    return L.real_lt_mul
+
+
+@theorem(theory="real")
+def real_ge_divide(x: real, y: real):
+    given(hx=x >= 0, hy=y > 0)
+    show(x / y >= 0)
+    i: 0 < real_inverse(y) = L.real_lt_inv
+    i2: 0 <= real_inverse(y) = L.real_lt_imp_le
+    m: 0 <= x * real_inverse(y) = L.real_le_mul
+    return by(L.real_divide_def, m)

@@ -160,6 +160,24 @@ def get_mem_bounds(pt):
     interval = pt.prop.arg
     return interval.arg1, interval.arg
 
+def mem_closed_interval(pt):
+    """Given pt is membership in an interval, return the membership in the
+    closed interval with the same bounds.
+
+    """
+    if is_mem_closed(pt):
+        return pt
+    elif is_mem_open(pt):
+        th_name = 'real_interval_open_subset_closed'
+    elif is_mem_lopen(pt):
+        th_name = 'real_interval_lopen_subset_closed'
+    elif is_mem_ropen(pt):
+        th_name = 'real_interval_ropen_subset_closed'
+    else:
+        raise NotImplementedError
+    a, b = get_mem_bounds(pt)
+    return apply_theorem('subsetE', apply_theorem(th_name, inst=Inst(a=a, b=b)), pt)
+
 def norm_mem_interval(pt):
     """Normalize membership in interval."""
     return pt.on_prop(arg_conv(binop_conv(auto.auto_conv())))
@@ -342,18 +360,24 @@ def get_nat_power_bounds(pt, n):
     a, b = get_mem_bounds(pt)
     if not n.is_number():
         raise NotImplementedError
+    if n.dest_number() == 0:
+        # t ^ 0 = 1 also on an open interval, so the bounds are not strict.
+        pt = mem_closed_interval(pt)
     if eval_hol_expr(a) >= 0 and is_mem_closed(pt):
         pt = apply_theorem(
             'nat_power_interval_pos_closed', auto.auto_solve(real_nonneg(a)), pt, inst=Inst(n=n))
     elif eval_hol_expr(a) >= 0 and is_mem_open(pt):
         pt = apply_theorem(
-            'nat_power_interval_pos_open', auto.auto_solve(real_nonneg(a)), pt, inst=Inst(n=n))
+            'nat_power_interval_pos_open', nat.nat_const_ineq(n, Nat(0)),
+            auto.auto_solve(real_nonneg(a)), pt)
     elif eval_hol_expr(a) >= 0 and is_mem_lopen(pt):
         pt = apply_theorem(
-            'nat_power_interval_pos_lopen', auto.auto_solve(real_nonneg(a)), pt, inst=Inst(n=n))
+            'nat_power_interval_pos_lopen', nat.nat_const_ineq(n, Nat(0)),
+            auto.auto_solve(real_nonneg(a)), pt)
     elif eval_hol_expr(a) >= 0 and is_mem_ropen(pt):
         pt = apply_theorem(
-            'nat_power_interval_pos_ropen', auto.auto_solve(real_nonneg(a)), pt, inst=Inst(n=n))
+            'nat_power_interval_pos_ropen', nat.nat_const_ineq(n, Nat(0)),
+            auto.auto_solve(real_nonneg(a)), pt)
     elif eval_hol_expr(b) <= 0 and is_mem_closed(pt):
         int_n = n.dest_number()
         if int_n % 2 == 0:
@@ -369,7 +393,8 @@ def get_nat_power_bounds(pt, n):
         if int_n % 2 == 0:
             even_pt = nat_as_even(int_n)
             pt = apply_theorem(
-                'nat_power_interval_neg_even_open', auto.auto_solve(real_nonpos(b)), even_pt, pt)
+                'nat_power_interval_neg_even_open', nat.nat_const_ineq(n, Nat(0)),
+                auto.auto_solve(real_nonpos(b)), even_pt, pt)
         else:
             odd_pt = nat_as_odd(int_n)
             pt = apply_theorem(
@@ -482,9 +507,14 @@ def get_bounds_proof(t, var_range):
                 pt = apply_theorem(
                     'mult_interval_pos_pos_closed', auto.auto_solve(real_nonneg(a)),
                     auto.auto_solve(real_nonneg(c)), pt1, pt2)
-            elif eval_hol_expr(a) >= 0 and eval_hol_expr(c) >= 0 and is_mem_lopen(pt1) and is_mem_ropen(pt2):
+            elif eval_hol_expr(a) >= 0 and eval_hol_expr(c) > 0 and is_mem_lopen(pt1) and is_mem_ropen(pt2):
                 pt = apply_theorem(
                     'mult_interval_pos_pos_lopen_ropen', auto.auto_solve(real_nonneg(a)),
+                    auto.auto_solve(real_pos(c)), pt1, pt2)
+            elif eval_hol_expr(a) >= 0 and eval_hol_expr(c) >= 0 and is_mem_lopen(pt1) and is_mem_ropen(pt2):
+                # The second factor can be 0, so the lower bound can be attained.
+                pt = apply_theorem(
+                    'mult_interval_nonneg_lopen_ropen', auto.auto_solve(real_nonneg(a)),
                     auto.auto_solve(real_nonneg(c)), pt1, pt2)
             elif eval_hol_expr(b) <= 0 and eval_hol_expr(c) >= 0 and is_mem_open(pt1) and is_mem_open(pt2):
                 pt = apply_theorem(
@@ -497,18 +527,21 @@ def get_bounds_proof(t, var_range):
             a, b = get_mem_bounds(pt)
             c = t.arg1
             nc = eval_hol_expr(c)
+            if nc == 0:
+                # 0 * t = 0 also on an open interval, so the bounds are not strict.
+                pt = mem_closed_interval(pt)
             if nc >= 0 and is_mem_closed(pt):
                 pt = apply_theorem(
                     'mult_interval_pos_closed', auto.auto_solve(real_nonneg(c)), pt)
-            elif nc >= 0 and is_mem_open(pt):
+            elif nc > 0 and is_mem_open(pt):
                 pt = apply_theorem(
-                    'mult_interval_pos_open', auto.auto_solve(real_nonneg(c)), pt)
-            elif nc >= 0 and is_mem_lopen(pt):
+                    'mult_interval_pos_open', auto.auto_solve(real_pos(c)), pt)
+            elif nc > 0 and is_mem_lopen(pt):
                 pt = apply_theorem(
-                    'mult_interval_pos_lopen', auto.auto_solve(real_nonneg(c)), pt)
-            elif nc >= 0 and is_mem_ropen(pt):
+                    'mult_interval_pos_lopen', auto.auto_solve(real_pos(c)), pt)
+            elif nc > 0 and is_mem_ropen(pt):
                 pt = apply_theorem(
-                    'mult_interval_pos_ropen', auto.auto_solve(real_nonneg(c)), pt)
+                    'mult_interval_pos_ropen', auto.auto_solve(real_pos(c)), pt)
             elif nc < 0 and is_mem_closed(pt):
                 pt = apply_theorem(
                     'mult_interval_neg_closed', auto.auto_solve(real_neg(c)), pt)
@@ -542,31 +575,35 @@ def get_bounds_proof(t, var_range):
         if not t.arg.is_number():
             raise NotImplementedError
         p = t.arg.dest_number()
+        if p == 0:
+            # t ^ 0 = 1 also on an open interval, so the bounds are not strict.
+            pt = mem_closed_interval(pt)
         if p >= 0 and eval_hol_expr(a) >= 0:
-            nonneg_p = auto.auto_solve(real_nonneg(t.arg))
             nonneg_a = auto.auto_solve(real_nonneg(a))
             if is_mem_closed(pt):
                 pt = apply_theorem(
-                    'real_power_interval_pos_closed', nonneg_p, nonneg_a, pt)
+                    'real_power_interval_pos_closed', auto.auto_solve(real_nonneg(t.arg)),
+                    nonneg_a, pt)
             elif is_mem_open(pt):
                 pt = apply_theorem(
-                    'real_power_interval_pos_open', nonneg_p, nonneg_a, pt)
+                    'real_power_interval_pos_open', auto.auto_solve(real_pos(t.arg)),
+                    nonneg_a, pt)
             else:
                 raise NotImplementedError
         elif p < 0:
+            if eval_hol_expr(a) <= 0:
+                raise TacticException("get_bounds: %s is not bounded for %s" % (t, pt.prop))
             neg_p = auto.auto_solve(real_neg(t.arg))
-            if is_mem_closed(pt) and eval_hol_expr(a) > 0:
-                pos_a = auto.auto_solve(real_pos(a))
+            pos_a = auto.auto_solve(real_pos(a))
+            if is_mem_closed(pt):
                 pt = apply_theorem(
                     'real_power_interval_neg_closed', neg_p, pos_a, pt)
             elif is_mem_open(pt):
-                nonneg_a = auto.auto_solve(real_nonneg(a))
                 pt = apply_theorem(
-                    'real_power_interval_neg_open', neg_p, nonneg_a, pt)
+                    'real_power_interval_neg_open', neg_p, pos_a, pt)
             elif is_mem_lopen(pt):
-                nonneg_a = auto.auto_solve(real_nonneg(a))
                 pt = apply_theorem(
-                    'real_power_interval_neg_lopen', neg_p, nonneg_a, pt)
+                    'real_power_interval_neg_lopen', neg_p, pos_a, pt)
             else:
                 print(pt)
                 raise NotImplementedError
@@ -577,12 +614,14 @@ def get_bounds_proof(t, var_range):
     elif t.head == real.log:
         pt = get_bounds_proof(t.arg, var_range)
         a, b = get_mem_bounds(pt)
-        if eval_hol_expr(a) > 0 and is_mem_closed(pt):
+        if eval_hol_expr(a) <= 0:
+            raise TacticException("get_bounds: %s is not bounded for %s" % (t, pt.prop))
+        elif is_mem_closed(pt):
             pt = apply_theorem(
                 'log_interval_closed', auto.auto_solve(real_pos(a)), pt)
-        elif eval_hol_expr(a) >= 0 and is_mem_open(pt):
+        elif is_mem_open(pt):
             pt = apply_theorem(
-                'log_interval_open', auto.auto_solve(real_nonneg(a)), pt)
+                'log_interval_open', auto.auto_solve(real_pos(a)), pt)
         else:
             raise NotImplementedError
         return norm_mem_interval(pt)

@@ -2,7 +2,7 @@
 
 import unittest
 
-from holpy.kernel.term import Term, Var
+from holpy.kernel.term import Inst, Real, Term, Var
 from holpy.kernel.thm import Thm
 from holpy.data import real
 from holpy.data.set import setT
@@ -10,6 +10,7 @@ from holpy.data.integral import within, atreal
 from holpy.integral import proof
 from holpy.logic import auto
 from holpy.logic import context
+from holpy.logic.logic import apply_theorem
 from holpy.kernel.proofterm import refl, ProofTerm, TacticException
 from holpy.logic.conv import top_conv, arg_conv
 from holpy.syntax import parser
@@ -332,6 +333,40 @@ class ProofTest(unittest.TestCase):
             cond_t = parser.parse_term(cond)
             cv = proof.combine_fraction([ProofTerm.assume(cond_t)])
             run_conv(self, 'interval_arith', cv, vars=vars, t=s, t_res=res, assms=[cond])
+
+    def testFalseIntervalRuleInstances(self):
+        """Premises of the by-parts and substitution rules exclude functions with a jump.
+
+        With u = 1, v = x / x (0 at 0, else 1) the by-parts rule used to give 0 = 1 on [0, 1],
+        and the substitution rules gave the same for f = 1, g = x / x and f = 1, g = -(x / x).
+
+        """
+        test_data = [
+            ('real_integration_by_parts_simple_evalat', {'u': '%x::real. (1::real)', 'v': '%x::real. x / x'}),
+            ('real_integral_substitution_simple_incr', {'f': '%x::real. (1::real)', 'g': '%x::real. x / x'}),
+            ('real_integral_substitution_simple_decr', {'f': '%x::real. (1::real)', 'g': '%x::real. -(x / x)'}),
+        ]
+
+        context.set_context('interval_arith')
+        for th_name, funs in test_data:
+            with self.subTest(th_name=th_name):
+                inst = Inst(a=Real(0), b=Real(1), **{nm: parser.parse_term(s) for nm, s in funs.items()})
+                failed = []
+                for A in apply_theorem(th_name, inst=inst).assums:
+                    try:
+                        auto.auto_solve(A)
+                    except TacticException:
+                        failed.append(A.head.name)
+                self.assertIn('real_continuous_on', failed)
+
+    def testLogTimesIdentityFromZero(self):
+        """x * log x is continuous and log x integrable from 0, although log is not continuous at 0."""
+        context.set_context('interval_arith')
+        for s in ("real_continuous_on (%x. log x * x) (real_closed_interval 0 1)",
+                  "real_integrable_on (%x. log x) (real_closed_interval 0 1)"):
+            with self.subTest(s=s):
+                t = parser.parse_term(s)
+                self.assertEqual(auto.auto_solve(t).th, Thm(t))
 
     @unittest.expectedFailure
     # WS5-A7: stale integral API (missing ctx/conds); stale expectation, see docs/integral_test_triage.md
