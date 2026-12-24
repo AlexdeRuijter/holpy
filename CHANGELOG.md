@@ -239,8 +239,8 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   `0 < x ⟶ (log x > 0 ⟷ x > 1)`. Without the premise it could not be proved, because `log x`
   is unspecified for `x ≤ 0`.
 
-  Over the whole library, with all corrections above: ok 2,794 to 2,868, without proof 1,184
-  to 1,147, `sorry` 8 to 4, failing 1 to 0.
+  Over the whole library, with all corrections above: ok 2,800 to 2,874, without proof 1,197
+  to 1,160, `sorry` 8 to 4, failing 1 to 0.
 
 ## [0.3.0] - 2026-12-17
 

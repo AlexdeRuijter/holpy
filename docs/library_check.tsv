@@ -1873,10 +1873,10 @@ realanalysis	real_summable_from_elsewhere_eq	noproof		real_summable (from m) f �
 realanalysis	real_series_goestozero	noproof		real_summable s f ⟶ (∀e. 0 < e ⟶ eventually (λn. n ∈ s ⟶ abs (f n) < e) sequentially)	0		0.00	
 realanalysis	real_summable_imp_tozero	noproof		real_summable s f ⟶ tendsto_real (λn. if n ∈ s then f n else 0) 0 sequentially	0		0.00	
 realanalysis	real_summable_imp__bounded	noproof		real_summable s f ⟶ real_bounded (image f s)	0		0.00	
-realanalysis	real_bounded_range	ok		real_bounded ({y. ∃n. y = u n}) ⟷ (∃B. ∀n. abs (u n) ≤ B)	1473		0.42	
-realanalysis	abs_partial_sum_le	ok		n ≤ m ⟶ abs (sum ({k..n}) f) ≤ sum ({k..m}) (λi. abs (f i))	490		0.09	
-realanalysis	real_summable_imp_real_sums_bounded	ok		real_summable (from k) f ⟶ real_bounded ({y. ∃n. y = sum ({k..n}) f})	9663		3.76	
-realanalysis	partial_sums_from_0_bounded	ok		(∀n. abs (sum ({k..n}) f) ≤ B) ⟶ (∃C. ∀n. abs (sum ({0..n}) f) ≤ C)	15733		6.27	
+realanalysis	real_bounded_range	ok		real_bounded ({y. ∃n. y = u n}) ⟷ (∃B. ∀n. abs (u n) ≤ B)	666		0.27	
+realanalysis	abs_partial_sum_le	ok		n ≤ m ⟶ abs (sum ({k..n}) f) ≤ sum ({k..m}) (λi. abs (f i))	221		0.06	
+realanalysis	real_summable_imp_real_sums_bounded	ok		real_summable (from k) f ⟶ real_bounded ({y. ∃n. y = sum ({k..n}) f})	6638		3.48	
+realanalysis	partial_sums_from_0_bounded	ok		(∀n. abs (sum ({k..n}) f) ≤ B) ⟶ (∃C. ∀n. abs (sum ({0..n}) f) ≤ C)	10314		4.78	
 realanalysis	real_series_0	noproof		real_sums (λn. 0) 0 s	0		0.00	
 realanalysis	real_series_add	ok		real_sums x x0 s ⟶ real_sums y y0 s ⟶ real_sums (λn. x n + y n) (x0 + y0) s	459		0.17	
 realanalysis	real_series_sub	ok		real_sums x x0 s ⟶ real_sums y y0 s ⟶ real_sums (λn. x n - y n) (x0 - y0) s	469		0.20	
@@ -1944,18 +1944,18 @@ realanalysis	real_series_comparison_uniform	ok		(∃l. real_sums g l s) ⟶ (∃
 realanalysis	real_summable_pos_subset	noproof		(∀x. x ∈ t ⟶ 0 ≤ f x) ⟶ real_summable t f ⟶ s ⊆ t ⟶ real_summable s f	0		0.00	
 realanalysis	real_series_ratio_conj	noproof		c < 1 ∧ (∀n. n ≥ N ⟶ abs (f (Suc n)) ≤ c * abs (f n)) ⟶ (∃l. real_sums f l s)	0		0.00	
 realanalysis	real_series_ratio	ok		c < 1 ⟶ (∀i. i ≥ N ⟶ abs (f (Suc i)) ≤ c * abs (f i)) ⟶ (∃l. real_sums f l s)	62		0.05	
-realanalysis	bounded_partial_real_sums	ok		real_bounded ({y. ∃n. y = sum ({k..n}) f}) ⟶ real_bounded ({y. ∃m. ∃n. y = sum ({m..n}) f})	7531		3.68	
-realanalysis	antitone_from_add	ok		(∀i1. N ≤ i1 ⟶ g (Suc i1) ≤ g i1) ⟶ N ≤ i ⟶ g (i + d) ≤ g i	792		0.15	
-realanalysis	antitone_to_0_nonneg	ok		(∀i1. N ≤ i1 ⟶ g (Suc i1) ≤ g i1) ⟶ tendsto_real g 0 sequentially ⟶ N ≤ i ⟶ 0 ≤ g i	1353		0.35	
-realanalysis	abel_step	ok		abs s ≤ B ⟶ c ≤ b ⟶ abs (u - b * t) ≤ B * (a - b) ⟶ s = t + x ⟶ abs (u + b * x - c * s) ≤ B * (a - c)	11550		6.30	
-realanalysis	abel_summation_bound	ok		(∀j. abs (sum ({p..j}) f) ≤ B) ⟶ (∀i. p ≤ i ⟶ g (Suc i) ≤ g i) ⟶ abs (sum ({p..p + d}) (λi. g i * f i) - g (p + d + 1) * sum ({p..p + d}) f) ≤ B * (g p - g (p + d + 1))	3265		2.23	
-realanalysis	dirichlet_tail	ok		(∀j. abs (sum ({p..j}) f) ≤ B) ⟶ (∀i. N ≤ i ⟶ g (Suc i) ≤ g i) ⟶ tendsto_real g 0 sequentially ⟶ N ≤ p ⟶ abs (sum ({p..n}) (λi. g i * f i)) ≤ B * g p	8339		4.11	
-realanalysis	real_series_dirichlet	ok		real_bounded ({y. ∃n. y = sum ({m..n}) f}) ⟶ (∀i. N ≤ i ⟶ g (Suc i) ≤ g i) ∧ tendsto_real g 0 sequentially ⟶ real_summable (from k) (λn. g n * f n)	2766		1.03	
+realanalysis	bounded_partial_real_sums	ok		real_bounded ({y. ∃n. y = sum ({k..n}) f}) ⟶ real_bounded ({y. ∃m. ∃n. y = sum ({m..n}) f})	5180		2.65	
+realanalysis	antitone_from_add	ok		(∀i1. N ≤ i1 ⟶ g (Suc i1) ≤ g i1) ⟶ N ≤ i ⟶ g (i + d) ≤ g i	278		0.08	
+realanalysis	antitone_to_0_nonneg	ok		(∀i1. N ≤ i1 ⟶ g (Suc i1) ≤ g i1) ⟶ tendsto_real g 0 sequentially ⟶ N ≤ i ⟶ 0 ≤ g i	890		0.33	
+realanalysis	abel_step	ok		abs s ≤ B ⟶ c ≤ b ⟶ abs (u - b * t) ≤ B * (a - b) ⟶ s = t + x ⟶ abs (u + b * x - c * s) ≤ B * (a - c)	7650		4.59	
+realanalysis	abel_summation_bound	ok		(∀j. abs (sum ({p..j}) f) ≤ B) ⟶ (∀i. p ≤ i ⟶ g (Suc i) ≤ g i) ⟶ abs (sum ({p..p + d}) (λi. g i * f i) - g (p + d + 1) * sum ({p..p + d}) f) ≤ B * (g p - g (p + d + 1))	1753		0.87	
+realanalysis	dirichlet_tail	ok		(∀j. abs (sum ({p..j}) f) ≤ B) ⟶ (∀i. N ≤ i ⟶ g (Suc i) ≤ g i) ⟶ tendsto_real g 0 sequentially ⟶ N ≤ p ⟶ abs (sum ({p..n}) (λi. g i * f i)) ≤ B * g p	5556		3.72	
+realanalysis	real_series_dirichlet	ok		real_bounded ({y. ∃n. y = sum ({m..n}) f}) ⟶ (∀i. N ≤ i ⟶ g (Suc i) ≤ g i) ∧ tendsto_real g 0 sequentially ⟶ real_summable (from k) (λn. g n * f n)	1581		0.56	
 realanalysis	real_series_absconv_imp_conv	noproof		real_summable s (λn. abs (f n)) ⟶ real_summable s f	0		0.00	
 realanalysis	real_sums_gp	noproof		abs x < 1 ⟶ real_sums (λk. x ^ k) (x ^ n / (1 - x)) (from n)	0		0.00	
 realanalysis	real_summable_gp	noproof		abs x < 1 ⟶ real_summable s (λk. x ^ k)	0		0.00	
 realanalysis	real_summable_zeta_integer	noproof		2 ≤ m ⟶ real_summable (from n) (λk. real_inverse (of_nat k ^ m))	0		0.00	
-realanalysis	real_abel_lemma	ok		0 ≤ r ⟶ r < r0 ⟶ (∀n. n ∈ s ⟶ abs (a n) * r0 ^ n ≤ M) ⟶ real_summable s (λk. abs (a k) * r ^ k)	5691		6.20	
+realanalysis	real_abel_lemma	ok		0 ≤ r ⟶ r < r0 ⟶ (∀n. n ∈ s ⟶ abs (a n) * r0 ^ n ≤ M) ⟶ real_summable s (λk. abs (a k) * r ^ k)	4892		3.60	
 realanalysis	real_power_series_conv_imp_absconv_conj	noproof		real_summable s (λk. a k * z ^ k) ∧ abs w < abs z ⟶ real_summable s (λk. abs (a k * w ^ k))	0		0.00	
 realanalysis	real_power_series_conv_imp_absconv	ok		real_summable s (λk. a k * z ^ k) ⟶ abs w < abs z ⟶ real_summable s (λk. abs (a k * w ^ k))	11		0.01	
 realanalysis	power_real_series_conv_imp_absconv_weak	noproof		real_summable s (λk. a k * z ^ k) ⟶ abs w < abs z ⟶ real_summable s (λk. abs (a k) * w ^ k)	0		0.00	
@@ -2058,7 +2058,7 @@ realanalysis	reallim_real_continuous_function	ok		real_continuous f (atreal l) �
 realanalysis	real_continuous_on_eq_real_continuous_at	noproof		real_open s ⟶ real_continuous_on f s ⟷ (∀x. x ∈ s ⟶ real_continuous f (atreal x))	0		0.00	
 realanalysis	real_continuous_attains_inf_conj	noproof		real_compact s ∧ ¬(s = ∅) ∧ real_continuous_on f s ⟶ (∃x. x ∈ s ∧ (∀y. y ∈ s ⟶ f x ≤ f y))	0		0.00	
 realanalysis	real_continuous_attains_inf	ok		real_compact s ⟶ ¬(s = ∅) ⟶ real_continuous_on f s ⟶ (∃x. x ∈ s ∧ (∀y. y ∈ s ⟶ f x ≤ f y))	17		0.01	
-realanalysis	real_continuous_attains_sup	ok		real_compact s ⟶ ¬(s = ∅) ⟶ real_continuous_on f s ⟶ (∃x. x ∈ s ∧ (∀y. y ∈ s ⟶ f y ≤ f x))	293		0.08	
+realanalysis	real_continuous_attains_sup	ok		real_compact s ⟶ ¬(s = ∅) ⟶ real_continuous_on f s ⟶ (∃x. x ∈ s ∧ (∀y. y ∈ s ⟶ f y ≤ f x))	208		0.04	
 realanalysis	real_uniformly_continuous_imp_real_continuous	noproof		real_uniformly_continuous_on f s ⟶ real_continuous_on f s	0		0.00	
 realanalysis	real_uniformly_continuous_on_sequentially	noproof		real_uniformly_continuous_on f s ⟷ (∀x. ∀y. (∀n. x n ∈ s) ⟶ (∀n. y n ∈ s) ⟶ tendsto_real (λn. x n - y n) 0 sequentially ⟶ tendsto_real (λn. f (x n) - f (y n)) 0 sequentially)	0		0.00	
 realanalysis	real_uniformly_continuous_on_subset	noproof		real_uniformly_continuous_on f s ⟶ t ⊆ s ⟶ real_uniformly_continuous_on f t	0		0.00	
@@ -2197,7 +2197,7 @@ realderivative	real_differentiable_at_sqrt	ok		0 < x ⟶ real_differentiable sqr
 realderivative	real_differentiable_at_sqrt_compose	noproof		0 < f x ⟶ real_differentiable f (atreal x) ⟶ real_differentiable (λx1. sqrt (f x1)) (atreal x)	0		0.00	
 realderivative	real_differentiable_within_sqrt	ok		0 < x ⟶ real_differentiable sqrt (within (atreal x) s)	8		0.00	
 realderivative	real_differentiable_on_sqrt	noproof		(∀x. x ∈ s ⟶ 0 < x) ⟶ real_differentiable_on sqrt s	0		0.00	
-realderivative	real_differentiable_on_sqrt_compose	ok		real_differentiable_on f s ⟶ (∀x. x ∈ s ⟶ 0 < f x) ⟶ real_differentiable_on (λx. sqrt (f x)) s	261		0.07	
+realderivative	real_differentiable_on_sqrt_compose	ok		real_differentiable_on f s ⟶ (∀x. x ∈ s ⟶ 0 < f x) ⟶ real_differentiable_on (λx. sqrt (f x)) s	120		0.03	
 realderivative	real_derivative_sqrt	noproof		0 < x ⟶ real_derivative sqrt x = 1 / (2 * sqrt x)	0		0.00	
 realderivative	real_derivative_sqrt_compose	noproof		real_differentiable f (atreal x) ⟶ 0 < f x ⟶ real_derivative (λx1. sqrt (f x1)) x = real_derivative f x / (2 * sqrt (f x))	0		0.00	
 realderivative	real_continuous_at_sqrt	ok		0 < x ⟶ real_continuous sqrt (atreal x)	8		0.00	
@@ -2277,8 +2277,8 @@ realseries	has_liminf_sequentially_reallim_inf	ok		has_liminf a l sequentially �
 realseries	has_real_derivative_sequence_conj	noproof		is_realinterval s ∧ (∀n. ∀x. x ∈ s ⟶ has_real_derivative (f n) (f1 n x) (within (atreal x) s)) ∧ (∀e. 0 < e ⟶ (∃N. ∀n. ∀x. n ≥ N ∧ x ∈ s ⟶ abs (f1 n x - g1 x) ≤ e)) ∧ (∃x. ∃l. x ∈ s ∧ tendsto_real (λn. f n x) l sequentially) ⟶ (∃g. ∀x. x ∈ s ⟶ tendsto_real (λn. f n x) (g x) sequentially ∧ has_real_derivative g (g1 x) (within (atreal x) s))	0		0.00	
 realseries	has_real_derivative_sequence	ok		is_realinterval s ⟶ (∀n. ∀x. x ∈ s ⟶ has_real_derivative (f n) (f1 n x) (within (atreal x) s)) ⟶ (∀e. 0 < e ⟶ (∃N. ∀n. ∀x. n ≥ N ∧ x ∈ s ⟶ abs (f1 n x - g1 x) ≤ e)) ⟶ (∃x. ∃l. x ∈ s ∧ tendsto_real (λn. f n x) l sequentially) ⟶ (∃g. ∀x. x ∈ s ⟶ tendsto_real (λn. f n x) (g x) sequentially ∧ has_real_derivative g (g1 x) (within (atreal x) s))	23		0.04	
 realseries	has_real_derivative_series	ok		is_realinterval s ⟶ (∀n. ∀x. x ∈ s ⟶ has_real_derivative (f n) (f1 n x) (within (atreal x) s)) ⟶ (∀e. 0 < e ⟶ (∃N. ∀n. ∀x. n ≥ N ∧ x ∈ s ⟶ abs (sum (k ∩ {0..n}) (λi. f1 i x) - g1 x) ≤ e)) ⟶ (∃x. ∃l. x ∈ s ∧ real_sums (λn. f n x) l k) ⟶ (∃g. ∀x. x ∈ s ⟶ real_sums (λn. f n x) (g x) k ∧ has_real_derivative g (g1 x) (within (atreal x) s))	235		0.15	
-realseries	real_differentiable_bound_ordered	ok		is_realinterval s ⟶ (∀x. x ∈ s ⟶ has_real_derivative f (f1 x) (within (atreal x) s) ∧ abs (f1 x) ≤ B) ⟶ u ∈ s ⟶ v ∈ s ⟶ u ≤ v ⟶ abs (f v - f u) ≤ B * (v - u)	1096		0.33	
-realseries	real_differentiable_bound	ok		is_realinterval s ⟶ (∀x. x ∈ s ⟶ has_real_derivative f (f1 x) (within (atreal x) s) ∧ abs (f1 x) ≤ B) ⟶ (∀x. ∀y. x ∈ s ⟶ y ∈ s ⟶ abs (f x - f y) ≤ B * abs (x - y))	6539		3.14	
+realseries	real_differentiable_bound_ordered	ok		is_realinterval s ⟶ (∀x. x ∈ s ⟶ has_real_derivative f (f1 x) (within (atreal x) s) ∧ abs (f1 x) ≤ B) ⟶ u ∈ s ⟶ v ∈ s ⟶ u ≤ v ⟶ abs (f v - f u) ≤ B * (v - u)	846		0.32	
+realseries	real_differentiable_bound	ok		is_realinterval s ⟶ (∀x. x ∈ s ⟶ has_real_derivative f (f1 x) (within (atreal x) s) ∧ abs (f1 x) ≤ B) ⟶ (∀x. ∀y. x ∈ s ⟶ y ∈ s ⟶ abs (f x - f y) ≤ B * abs (x - y))	4923		2.33	
 realseries	taylor_fact_pos	ok		(0::real) < of_nat (fact n)	202		0.04	
 realseries	taylor_fact_add1	ok		(of_nat::nat ⇒ real) (fact (n + 1)) = of_nat (n + 1) * of_nat (fact n)	21		0.01	
 realseries	taylor_quotient	ok		0 < F ⟶ 0 < G ⟶ G = k * F ⟶ (a * (k * p * -1) + b * q) / G = b * q / G - a * p / F	370		0.15	
@@ -2496,8 +2496,8 @@ transcendentals	log_le	ok		0 ≤ x ⟶ log (1 + x) ≤ x	6	z3	0.01
 transcendentals	log_lt_x	ok		0 < x ⟶ log x < x	25	z3	0.01	
 transcendentals	log_pos	ok		1 ≤ x ⟶ 0 ≤ log x	17	z3	0.01	
 transcendentals	log_pos_lt	ok		1 < x ⟶ 0 < log x	17	z3	0.01	
-transcendentals	log_ge_zero	ok		0 < x ⟶ log x ≥ 0 ⟷ x ≥ 1	136		0.06	
-transcendentals	log_gt_zero	ok		0 < x ⟶ log x > 0 ⟷ x > 1	135		0.03	
+transcendentals	log_ge_zero	ok		0 < x ⟶ log x ≥ 0 ⟷ x ≥ 1	95		0.02	
+transcendentals	log_gt_zero	ok		0 < x ⟶ log x > 0 ⟷ x > 1	94		0.02	
 transcendentals	log_le_zero	ok		0 < x ⟶ log x ≤ 0 ⟷ x ≤ 1	511		0.15	
 transcendentals	log_lt_zero	ok		0 < x ⟶ log x < 0 ⟷ x < 1	501		0.16	
 transcendentals	log_product	ok		finite s ⟶ (∀x. x ∈ s ⟶ 0 < f x) ⟶ log (product s f) = sum s (λx. log (f x))	234	z3	0.10	
@@ -2691,7 +2691,7 @@ transcendentals	asn_atn	ok		-1 < x ⟶ x < 1 ⟶ asn x = atn (x / sqrt (1 - x ^ 
 transcendentals	asn_acs_sqrt_pos	ok		0 ≤ x ⟶ x ≤ 1 ⟶ asn x = acs (sqrt (1 - x ^ (2::nat)))	576		0.10	
 transcendentals	asn_acs_sqrt_neg	ok		-1 ≤ x ⟶ x ≤ 0 ⟶ asn x = -(acs (sqrt (1 - x ^ (2::nat))))	1139		0.26	
 transcendentals	acs_asn_sqrt_pos	ok		0 ≤ x ⟶ x ≤ 1 ⟶ acs x = asn (sqrt (1 - x ^ (2::nat)))	1156		0.27	
-transcendentals	acs_asn_sqrt_neg	ok		-1 ≤ x ⟶ x ≤ 0 ⟶ acs x = pi - asn (sqrt (1 - x ^ (2::nat)))	1299		0.93	
+transcendentals	acs_asn_sqrt_neg	ok		-1 ≤ x ⟶ x ≤ 0 ⟶ acs x = pi - asn (sqrt (1 - x ^ (2::nat)))	610		0.08	
 transcendentals	root_0	ok		root n 0 = 0	41		0.01	
 transcendentals	root_1	ok		root n 1 = 1	292		0.40	
 transcendentals	root_2	ok		root 2 x = sqrt x	346	z3	0.07	
@@ -2749,8 +2749,8 @@ transcendentals	rpow_sub_alt	ok		0 ≤ x ⟶ (x = 0 ⟶ y = z ⟶ y = 0 ∨ z = 
 transcendentals	rpow_neg_one	ok		real_inverse x = x ^ -(1::real)	24		0.00	
 transcendentals	rpow_sqrt	ok		x ≥ 0 ⟶ sqrt x = x ^ (1 / 2)	120	real_norm,z3	0.08	
 transcendentals	pow_2_sqrt_abs_alt	ok		x ^ (2::nat) ^ (1 / 2) = abs x	35		0.01	
-transcendentals	atn_sqrt_3	ok		atn (3 ^ (1 / 2)) = pi / 3	953		0.17	
-transcendentals	atn_inv_sqrt_3	ok		atn (1 / 3 * 3 ^ (1 / 2)) = pi / 6	4294		2.08	
+transcendentals	atn_sqrt_3	ok		atn (3 ^ (1 / 2)) = pi / 3	675		0.08	
+transcendentals	atn_inv_sqrt_3	ok		atn (1 / 3 * 3 ^ (1 / 2)) = pi / 6	3102		1.29	
 transcendentals	rpow_mono_le	ok		1 ≤ x ⟶ a ≤ b ⟶ x ^ a ≤ x ^ b	42	z3	0.03	
 transcendentals	rpow_mono_lt	ok		1 < x ⟶ a < b ⟶ x ^ a < x ^ b	42	z3	0.03	
 transcendentals	rpow_mono_le_eq	ok		1 < x ⟶ x ^ a ≤ x ^ b ⟷ a ≤ b	44		0.01	
@@ -2930,7 +2930,7 @@ transcendentals	real_log_convex_on_eq	noproof		is_realinterval s ⟶ (∀x. x �
 transcendentals	real_log_convex_on_sing	noproof		real_log_convex_on f ({a}) ⟷ 0 ≤ f a	0		0.00	
 transcendentals	real_log_convex_imp_pos	noproof		real_log_convex_on f s ⟶ x ∈ s ⟶ 0 ≤ f x	0		0.00	
 transcendentals	real_log_convex_on_convex	noproof		is_realinterval s ⟶ real_log_convex_on f s ⟷ (∀x. x ∈ s ⟶ 0 ≤ f x) ∧ (∀x. ∀y. ∀u. ∀v. x ∈ s ⟶ y ∈ s ⟶ 0 ≤ u ⟶ 0 ≤ v ⟶ u + v = 1 ⟶ f (u * x + v * y) ≤ f x ^ u * f y ^ v)	0		0.00	
-transcendentals	real_log_convex_on	ok		is_realinterval s ⟶ (∀x. x ∈ s ⟶ 0 < f x) ⟶ real_log_convex_on f s ⟷ real_convex_on (log ∘ f) s	4257		2.16	
+transcendentals	real_log_convex_on	ok		is_realinterval s ⟶ (∀x. x ∈ s ⟶ 0 < f x) ⟶ real_log_convex_on f s ⟷ real_convex_on (log ∘ f) s	1803		0.43	
 transcendentals	real_log_convex_imp_convex	noproof		real_log_convex_on f s ⟶ real_convex_on f s	0		0.00	
 transcendentals	real_log_convex_add	noproof		real_log_convex_on f s ⟶ real_log_convex_on g s ⟶ real_log_convex_on (λx. f x + g x) s	0		0.00	
 transcendentals	real_log_convex_mul	noproof		real_log_convex_on f s ⟶ real_log_convex_on g s ⟶ real_log_convex_on (λx. f x * g x) s	0		0.00	
@@ -2949,7 +2949,7 @@ realintegral	real_the_cong	ok		(∀x. P x ⟷ Q x) ⟶ (The P) = (The Q)	8		0.01
 realintegral	has_real_integral_integrable_integral	ok		has_real_integral f i s ⟷ real_integrable_on f s ∧ real_integral s f = i	76		0.02	
 realintegral	real_integral_eq_has_integral	ok		real_integrable_on f s ⟶ real_integral s f = i ⟷ has_real_integral f i s	26		0.01	
 realintegral	has_real_integral_alt_conj	noproof		has_real_integral f i s ⟷ (∀a. ∀b. real_integrable_on (λx. if x ∈ s then f x else 0) (real_closed_interval a b)) ∧ (∀e. 0 < e ⟶ (∃B. 0 < B ∧ (∀a. ∀b. real_open_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e)))	0		0.00	
-realintegral	has_real_integral_alt	ok		has_real_integral f i s ⟷ (∀a. ∀b. real_integrable_on (λx. if x ∈ s then f x else 0) (real_closed_interval a b)) ∧ (∀e. 0 < e ⟶ (∃B. 0 < B ∧ (∀a. ∀b. real_closed_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e)))	1374		1.09	
+realintegral	has_real_integral_alt	ok		has_real_integral f i s ⟷ (∀a. ∀b. real_integrable_on (λx. if x ∈ s then f x else 0) (real_closed_interval a b)) ∧ (∀e. 0 < e ⟶ (∃B. 0 < B ∧ (∀a. ∀b. real_closed_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e)))	720		0.40	
 realintegral	has_real_integral_is_0	noproof		(∀x. x ∈ s ⟶ f x = 0) ⟶ has_real_integral f 0 s	0		0.00	
 realintegral	has_real_integral_0	ok		has_real_integral (λx. 0) 0 s	36		0.01	
 realintegral	has_real_integral_0_eq	ok		has_real_integral (λx. 0) i s ⟷ i = 0	27		0.01	
@@ -3003,7 +3003,7 @@ realintegral	has_real_integral_pos	ok		has_real_integral f i s ⟶ (∀x. x ∈ 
 realintegral	real_integral_pos	ok		real_integrable_on f s ⟶ (∀x. x ∈ s ⟶ 0 ≤ f x) ⟶ 0 ≤ real_integral s f	11		0.01	
 realintegral	has_real_integral_inneg	ok		has_real_integral f i s ⟶ (∀x. x ∈ s ⟶ f x ≤ 0) ⟶ i ≤ 0	47		0.01	
 realintegral	real_integrable_uniform_limit	noproof		(∀e. 0 < e ⟶ (∃g. (∀x. x ∈ real_closed_interval a b ⟶ abs (f x - g x) ≤ e) ∧ real_integrable_on g (real_closed_interval a b))) ⟶ real_integrable_on f (real_closed_interval a b)	0		0.00	
-realintegral	real_negligible_measure_0	ok		has_real_measure s 0 ⟷ real_negligible s	6749		4.98	
+realintegral	real_negligible_measure_0	ok		has_real_measure s 0 ⟷ real_negligible s	3600		1.78	
 realintegral	has_real_integral_spike_conj	noproof		real_negligible s ∧ (∀x. x ∈ diff t s ⟶ g x = f x) ∧ has_real_integral f y t ⟶ has_real_integral g y t	0		0.00	
 realintegral	has_real_integral_negligible	ok		real_negligible s ⟶ (∀x. x ∈ diff t s ⟶ f x = 0) ⟶ has_real_integral f 0 t	57		0.01	
 realintegral	has_real_integral_spike	ok		real_negligible s ⟶ (∀x. x ∈ diff t s ⟶ g x = f x) ⟶ has_real_integral f y t ⟶ has_real_integral g y t	17		0.01	
@@ -3036,7 +3036,7 @@ realintegral	real_integral_eq_0	ok		(∀x. x ∈ s ⟶ f x = 0) ⟶ real_integra
 realintegral	real_integrable_continuous	noproof		real_continuous_on f (real_closed_interval a b) ⟶ real_integrable_on f (real_closed_interval a b)	0		0.00	
 realintegral	real_fundamental_theorem_of_calculus_conj	noproof		a ≤ b ∧ (∀x. x ∈ real_closed_interval a b ⟶ has_real_derivative f (f1 x) (within (atreal x) (real_closed_interval a b))) ⟶ has_real_integral f1 (f b - f a) (real_closed_interval a b)	0		0.00	
 realintegral	real_fundamental_theorem_of_calculus	ok		a ≤ b ⟶ (∀x. x ∈ real_closed_interval a b ⟶ has_real_derivative f (f1 x) (within (atreal x) (real_closed_interval a b))) ⟶ has_real_integral f1 (f b - f a) (real_closed_interval a b)	11		0.01	
-realintegral	has_real_integral_const	ok		a ≤ b ⟶ has_real_integral (λx. c) (c * (b - a)) (real_closed_interval a b)	202		0.09	
+realintegral	has_real_integral_const	ok		a ≤ b ⟶ has_real_integral (λx. c) (c * (b - a)) (real_closed_interval a b)	185		0.05	
 realintegral	real_integrable_const	ok		real_integrable_on (λx. c) (real_closed_interval a b)	50		0.02	
 realintegral	real_integral_const	ok		a ≤ b ⟶ real_integral (real_closed_interval a b) (λx. c) = c * (b - a)	8		0.01	
 realintegral	real_integral_const_evalat	ok		a ≤ b ⟶ real_integral (real_closed_interval a b) (λx. c) = evalat (λx. c * x) a b	46	real_norm	0.02	
@@ -3112,42 +3112,42 @@ realintegral	real_integrable_on_subinterval	ok		real_integrable_on f s ⟶ real_
 realintegral	real_integrable_on_subinterval_gen	noproof		real_integrable_on f s ⟶ t ⊆ s ⟶ is_realinterval t ⟶ real_integrable_on f t	0		0.00	
 realintegral	real_integrable_straddle	noproof		(∀e. 0 < e ⟶ (∃g. ∃h. ∃i. ∃j. has_real_integral g i s ∧ has_real_integral h j s ∧ abs (i - j) < e ∧ (∀x. x ∈ s ⟶ g x ≤ f x ∧ f x ≤ h x))) ⟶ real_integrable_on f s	0		0.00	
 realintegral	has_real_integral_straddle_null	ok		(∀x. x ∈ s ⟶ 0 ≤ f x ∧ f x ≤ g x) ⟶ has_real_integral g 0 s ⟶ has_real_integral f 0 s	205	z3	0.15	
-realintegral	has_real_integral_union	ok		has_real_integral f i s ⟶ has_real_integral f j t ⟶ real_negligible (s ∩ t) ⟶ has_real_integral f (i + j) (s ∪ t)	1838		0.50	
+realintegral	has_real_integral_union	ok		has_real_integral f i s ⟶ has_real_integral f j t ⟶ real_negligible (s ∩ t) ⟶ has_real_integral f (i + j) (s ∪ t)	642		0.14	
 realintegral	has_real_integral_unions	noproof		finite t ⟶ (∀s. s ∈ t ⟶ has_real_integral f (i s) s) ⟶ (∀s. ∀s1. s ∈ t ⟶ s1 ∈ t ⟶ ¬(s = s1) ⟶ real_negligible (s ∩ s1)) ⟶ has_real_integral f (sum t i) (⋃t)	0		0.00	
 realintegral	real_indefinite_integral_continuous	noproof		real_integrable_on f (real_closed_interval a b) ⟶ c ∈ real_closed_interval a b ⟶ d ∈ real_closed_interval a b ⟶ 0 < e ⟶ (∃k. 0 < k ∧ (∀c1. ∀d1. c1 ∈ real_closed_interval a b ⟶ d1 ∈ real_closed_interval a b ⟶ abs (c1 - c) ≤ k ⟶ abs (d1 - d) ≤ k ⟶ abs (real_integral (real_closed_interval c1 d1) f - real_integral (real_closed_interval c d) f) < e))	0		0.00	
 realintegral	real_monotone_convergence_increasing	noproof		(∀k. real_integrable_on (f k) s) ⟶ (∀k. ∀x. x ∈ s ⟶ f k x ≤ f (Suc k) x) ⟶ (∀x. x ∈ s ⟶ tendsto_real (λk. f k x) (g x) sequentially) ⟶ real_bounded ({y. ∃k. y = real_integral s (f k)}) ⟶ real_integrable_on g s ∧ tendsto_real (λk. real_integral s (f k)) (real_integral s g) sequentially	0		0.00	
-realintegral	real_bounded_integrals_neg	ok		(∀k. real_integrable_on (f k) s) ⟶ real_bounded ({y. ∃k. y = real_integral s (f k)}) ⟶ real_bounded ({y. ∃k. y = real_integral s (λx. -(f k x))})	1616		0.41	
-realintegral	real_integrable_neg_rev	ok		real_integrable_on (λx. -(g x)) s ⟶ real_integrable_on g s	221		0.04	
+realintegral	real_bounded_integrals_neg	ok		(∀k. real_integrable_on (f k) s) ⟶ real_bounded ({y. ∃k. y = real_integral s (f k)}) ⟶ real_bounded ({y. ∃k. y = real_integral s (λx. -(f k x))})	599		0.13	
+realintegral	real_integrable_neg_rev	ok		real_integrable_on (λx. -(g x)) s ⟶ real_integrable_on g s	148		0.02	
 realintegral	reallim_integrals_neg	ok		(∀k. real_integrable_on (f k) s) ⟶ real_integrable_on g s ⟶ tendsto_real (λk. real_integral s (λx. -(f k x))) (real_integral s (λx. -(g x))) sequentially ⟶ tendsto_real (λk. real_integral s (f k)) (real_integral s g) sequentially	99		0.05	
-realintegral	reallim_integrals_neg_swap	ok		(∀k. real_integrable_on (f k) s) ⟶ real_integrable_on g s ⟶ tendsto_real (λk. real_integral s (λx. -(f k x))) (real_integral s g) sequentially ⟶ tendsto_real (λk. real_integral s (f k)) (real_integral s (λx. -(g x))) sequentially	254		0.05	
-realintegral	reallim_neg_swap	ok		tendsto_real (λk. -(u k)) l sequentially ⟶ tendsto_real u (-l) sequentially	178		0.04	
+realintegral	reallim_integrals_neg_swap	ok		(∀k. real_integrable_on (f k) s) ⟶ real_integrable_on g s ⟶ tendsto_real (λk. real_integral s (λx. -(f k x))) (real_integral s g) sequentially ⟶ tendsto_real (λk. real_integral s (f k)) (real_integral s (λx. -(g x))) sequentially	181		0.03	
+realintegral	reallim_neg_swap	ok		tendsto_real (λk. -(u k)) l sequentially ⟶ tendsto_real u (-l) sequentially	105		0.01	
 realintegral	exists_limit_from_neg	ok		(∃k. real_negligible k ∧ (∀x. x ∈ diff s k ⟶ tendsto_real (λk1. f k1 x) (-(g x)) sequentially)) ⟶ (∃g1. ∃k. real_negligible k ∧ (∀x. x ∈ diff s k ⟶ tendsto_real (λk1. f k1 x) (g1 x) sequentially))	45		0.02	
 realintegral	exists_limit_integral_from_neg	ok		(∃k. real_negligible k ∧ (∀x. x ∈ diff s k ⟶ tendsto_real (λk1. f k1 x) (-(g x)) sequentially) ∧ real_integrable_on (λx. -(g x)) s ∧ tendsto_real (λk1. real_integral s (f k1)) (real_integral s (λx. -(g x))) sequentially) ⟶ (∃g1. ∃k. real_negligible k ∧ (∀x. x ∈ diff s k ⟶ tendsto_real (λk1. f k1 x) (g1 x) sequentially) ∧ real_integrable_on g1 s ∧ tendsto_real (λk1. real_integral s (f k1)) (real_integral s g1) sequentially)	60		0.03	
-realintegral	real_monotone_convergence_decreasing	ok		(∀k. real_integrable_on (f k) s) ⟶ (∀k. ∀x. x ∈ s ⟶ f (Suc k) x ≤ f k x) ⟶ (∀x. x ∈ s ⟶ tendsto_real (λk. f k x) (g x) sequentially) ⟶ real_bounded ({y. ∃k. y = real_integral s (f k)}) ⟶ real_integrable_on g s ∧ tendsto_real (λk. real_integral s (f k)) (real_integral s g) sequentially	320		0.14	
+realintegral	real_monotone_convergence_decreasing	ok		(∀k. real_integrable_on (f k) s) ⟶ (∀k. ∀x. x ∈ s ⟶ f (Suc k) x ≤ f k x) ⟶ (∀x. x ∈ s ⟶ tendsto_real (λk. f k x) (g x) sequentially) ⟶ real_bounded ({y. ∃k. y = real_integral s (f k)}) ⟶ real_integrable_on g s ∧ tendsto_real (λk. real_integral s (f k)) (real_integral s g) sequentially	254		0.06	
 realintegral	real_beppo_levi_increasing	noproof		(∀k. real_integrable_on (f k) s) ⟶ (∀k. ∀x. x ∈ s ⟶ f k x ≤ f (Suc k) x) ⟶ real_bounded ({y. ∃k. y = real_integral s (f k)}) ⟶ (∃g. ∃k. real_negligible k ∧ (∀x. x ∈ diff s k ⟶ tendsto_real (λk1. f k1 x) (g x) sequentially))	0		0.00	
-realintegral	real_beppo_levi_decreasing	ok		(∀k. real_integrable_on (f k) s) ⟶ (∀k. ∀x. x ∈ s ⟶ f (Suc k) x ≤ f k x) ⟶ real_bounded ({y. ∃k. y = real_integral s (f k)}) ⟶ (∃g. ∃k. real_negligible k ∧ (∀x. x ∈ diff s k ⟶ tendsto_real (λk1. f k1 x) (g x) sequentially))	385		0.15	
+realintegral	real_beppo_levi_decreasing	ok		(∀k. real_integrable_on (f k) s) ⟶ (∀k. ∀x. x ∈ s ⟶ f (Suc k) x ≤ f k x) ⟶ real_bounded ({y. ∃k. y = real_integral s (f k)}) ⟶ (∃g. ∃k. real_negligible k ∧ (∀x. x ∈ diff s k ⟶ tendsto_real (λk1. f k1 x) (g x) sequentially))	319		0.13	
 realintegral	real_beppo_levi_monotone_convergence_increasing	noproof		(∀k. real_integrable_on (f k) s) ⟶ (∀k. ∀x. x ∈ s ⟶ f k x ≤ f (Suc k) x) ⟶ real_bounded ({y. ∃k. y = real_integral s (f k)}) ⟶ (∃g. ∃k. real_negligible k ∧ (∀x. x ∈ diff s k ⟶ tendsto_real (λk1. f k1 x) (g x) sequentially) ∧ real_integrable_on g s ∧ tendsto_real (λk1. real_integral s (f k1)) (real_integral s g) sequentially)	0		0.00	
-realintegral	real_beppo_levi_monotone_convergence_decreasing	ok		(∀k. real_integrable_on (f k) s) ⟶ (∀k. ∀x. x ∈ s ⟶ f (Suc k) x ≤ f k x) ⟶ real_bounded ({y. ∃k. y = real_integral s (f k)}) ⟶ (∃g. ∃k. real_negligible k ∧ (∀x. x ∈ diff s k ⟶ tendsto_real (λk1. f k1 x) (g x) sequentially) ∧ real_integrable_on g s ∧ tendsto_real (λk1. real_integral s (f k1)) (real_integral s g) sequentially)	425		0.23	
+realintegral	real_beppo_levi_monotone_convergence_decreasing	ok		(∀k. real_integrable_on (f k) s) ⟶ (∀k. ∀x. x ∈ s ⟶ f (Suc k) x ≤ f k x) ⟶ real_bounded ({y. ∃k. y = real_integral s (f k)}) ⟶ (∃g. ∃k. real_negligible k ∧ (∀x. x ∈ diff s k ⟶ tendsto_real (λk1. f k1 x) (g x) sequentially) ∧ real_integrable_on g s ∧ tendsto_real (λk1. real_integral s (f k1)) (real_integral s g) sequentially)	359		0.20	
 realintegral	real_integral_abs_bound_integral	ok		real_integrable_on f s ⟶ real_integrable_on g s ⟶ (∀x. x ∈ s ⟶ abs (f x) ≤ g x) ⟶ abs (real_integral s f) ≤ real_integral s g	90	z3	0.09	
 realintegral	absolutely_real_integrable_le	ok		absolutely_real_integrable_on f s ⟶ abs (real_integral s f) ≤ real_integral s (λx. abs (f x))	56	z3	0.03	
 realintegral	absolutely_real_integrable_eq	ok		(∀x. x ∈ s ⟶ f x = g x) ⟶ absolutely_real_integrable_on f s ⟶ absolutely_real_integrable_on g s	64		0.03	
-realintegral	absolutely_real_integrable_0	ok		absolutely_real_integrable_on (λx. 0) s	341		0.11	
+realintegral	absolutely_real_integrable_0	ok		absolutely_real_integrable_on (λx. 0) s	190		0.02	
 realintegral	absolutely_real_integrable_const	ok		absolutely_real_integrable_on (λx. c) (real_closed_interval a b)	40		0.01	
 realintegral	absolutely_real_integrable_lmul	ok		absolutely_real_integrable_on f s ⟶ absolutely_real_integrable_on (λx. c * f x) s	74		0.01	
 realintegral	absolutely_real_integrable_neg	ok		absolutely_real_integrable_on f s ⟶ absolutely_real_integrable_on (λx. -(f x)) s	52		0.01	
 realintegral	absolutely_real_integrable_abs	ok		absolutely_real_integrable_on f s ⟶ absolutely_real_integrable_on (λx. abs (f x)) s	52		0.01	
 realintegral	absolutely_real_integrable_on_subinterval	ok		absolutely_real_integrable_on f s ⟶ real_closed_interval a b ⊆ s ⟶ absolutely_real_integrable_on f (real_closed_interval a b)	29		0.01	
-realintegral	absolutely_real_integrable_restrict_univ	ok		absolutely_real_integrable_on (λx. if x ∈ s then f x else 0) univ ⟷ absolutely_real_integrable_on f s	3088		1.85	
+realintegral	absolutely_real_integrable_restrict_univ	ok		absolutely_real_integrable_on (λx. if x ∈ s then f x else 0) univ ⟷ absolutely_real_integrable_on f s	1320		0.37	
 realintegral	absolutely_real_integrable_add_conj	noproof		absolutely_real_integrable_on f s ∧ absolutely_real_integrable_on g s ⟶ absolutely_real_integrable_on (λx. f x + g x) s	0		0.00	
 realintegral	absolutely_real_integrable_add	ok		absolutely_real_integrable_on f s ⟶ absolutely_real_integrable_on g s ⟶ absolutely_real_integrable_on (λx. f x + g x) s	11		0.00	
 realintegral	absolutely_real_integrable_sub	ok		absolutely_real_integrable_on f s ⟶ absolutely_real_integrable_on g s ⟶ absolutely_real_integrable_on (λx. f x - g x) s	43		0.01	
 realintegral	absolutely_real_integrable_sum	noproof		finite t ⟶ (∀a. a ∈ t ⟶ absolutely_real_integrable_on (f a) s) ⟶ absolutely_real_integrable_on (λx. sum t (λa. f a x)) s	0		0.00	
-realintegral	absolutely_real_integrable_max	ok		absolutely_real_integrable_on f s ⟶ absolutely_real_integrable_on g s ⟶ absolutely_real_integrable_on (λx. max (f x) (g x)) s	3007		2.13	
+realintegral	absolutely_real_integrable_max	ok		absolutely_real_integrable_on f s ⟶ absolutely_real_integrable_on g s ⟶ absolutely_real_integrable_on (λx. max (f x) (g x)) s	1409		0.51	
 realintegral	absolutely_real_integrable_min_conj	noproof		absolutely_real_integrable_on f s ∧ absolutely_real_integrable_on g s ⟶ absolutely_real_integrable_on (λx. min (f x) (g x)) s	0		0.00	
 realintegral	absolutely_real_integrable_min	ok		absolutely_real_integrable_on f s ⟶ absolutely_real_integrable_on g s ⟶ absolutely_real_integrable_on (λx. min (f x) (g x)) s	11		0.01	
 realintegral	absolutely_real_integrable_imp_integrable	ok		absolutely_real_integrable_on f s ⟶ real_integrable_on f s	8		0.00	
 realintegral	absolutely_real_integrable_continuous	ok		real_continuous_on f (real_closed_interval a b) ⟶ absolutely_real_integrable_on f (real_closed_interval a b)	19		0.02	
-realintegral	monnegative_absolutely_real_integrable	ok		(∀x. x ∈ s ⟶ 0 ≤ f x) ⟶ real_integrable_on f s ⟶ absolutely_real_integrable_on f s	302		0.12	
+realintegral	monnegative_absolutely_real_integrable	ok		(∀x. x ∈ s ⟶ 0 ≤ f x) ⟶ real_integrable_on f s ⟶ absolutely_real_integrable_on f s	131		0.02	
 realintegral	absolutely_real_integrable_integrable_bound_conj	noproof		(∀x. x ∈ s ⟶ abs (f x) ≤ g x) ∧ real_integrable_on f s ∧ real_integrable_on g s ⟶ absolutely_real_integrable_on f s	0		0.00	
 realintegral	absolutely_real_integrable_integrable_bound	ok		(∀x. x ∈ s ⟶ abs (f x) ≤ g x) ⟶ real_integrable_on f s ⟶ real_integrable_on g s ⟶ absolutely_real_integrable_on f s	17		0.01	
 realintegral	absolutely_real_integrable_absolutely_real_integrable_bound	ok		(∀x. x ∈ s ⟶ abs (f x) ≤ abs (g x)) ⟶ real_integrable_on f s ⟶ absolutely_real_integrable_on g s ⟶ absolutely_real_integrable_on f s	52		0.01	
@@ -3189,7 +3189,7 @@ realintegral	real_measure_empty	ok		real_measure ∅ = 0	7		0.00
 realintegral	real_measurable_empty	ok		real_measurable ∅	21		0.00	
 realintegral	real_measurable_real_measure_eq_0	ok		real_measurable s ⟶ real_measure s = 0 ⟷ real_negligible s	43		0.01	
 realintegral	real_measurable_real_measure_pos_lt	ok		real_measurable s ⟶ 0 < real_measure s ⟷ ¬(real_negligible s)	80		0.03	
-realintegral	real_negligible_real_interval1	ok		real_negligible (real_closed_interval a b) ⟷ real_open_interval a b = ∅	876		0.28	
+realintegral	real_negligible_real_interval1	ok		real_negligible (real_closed_interval a b) ⟷ real_open_interval a b = ∅	415		0.06	
 realintegral	real_negligible_real_interval2	noproof		real_negligible (real_open_interval a b) ⟷ real_open_interval a b = ∅	0		0.00	
 realintegral	real_measurable_unions	noproof		finite f ⟶ (∀s. s ∈ f ⟶ real_measurable s) ⟶ real_measurable (⋃f)	0		0.00	
 realintegral	has_real_measure_diff_subset_conj	noproof		has_real_measure s1 m1 ∧ has_real_measure s2 m2 ∧ s2 ⊆ s1 ⟶ has_real_measure (diff s1 s2) (m1 - m2)	0		0.00	
@@ -3227,10 +3227,10 @@ realintegral	real_measure_disjoint_unions_image_strong	ok		finite ({x. x ∈ s �
 realintegral	real_measure_union	ok		real_measurable s ⟶ real_measurable t ⟶ real_measure (s ∪ t) = real_measure s + real_measure t - real_measure (s ∩ t)	157	z3	0.46	
 realintegral	real_measure_union_le	ok		real_measurable s ⟶ real_measurable t ⟶ real_measure (s ∪ t) ≤ real_measure s + real_measure t	34	z3	0.02	
 realintegral	Union_insert	ok		⋃(insert x r) = x ∪ ⋃r	345		0.14	
-realintegral	real_measure_unions_step	ok		finite r ⟶ ¬(x ∈ r) ⟶ real_measurable x ⟶ real_measurable (⋃r) ⟶ real_measure (⋃r) ≤ sum r (λs. real_measure s) ⟶ real_measurable (⋃(insert x r)) ∧ real_measure (⋃(insert x r)) ≤ sum (insert x r) (λs. real_measure s)	462		0.13	
+realintegral	real_measure_unions_step	ok		finite r ⟶ ¬(x ∈ r) ⟶ real_measurable x ⟶ real_measurable (⋃r) ⟶ real_measure (⋃r) ≤ sum r (λs. real_measure s) ⟶ real_measurable (⋃(insert x r)) ∧ real_measure (⋃(insert x r)) ≤ sum (insert x r) (λs. real_measure s)	153		0.04	
 realintegral	real_measure_unions_ih	ok		((∀s. s ∈ r ⟶ real_measurable s) ⟶ real_measurable (⋃r) ∧ real_measure (⋃r) ≤ sum r (λs. real_measure s)) ⟶ ¬(x ∈ r) ⟶ finite r ⟶ (∀s. s ∈ insert x r ⟶ real_measurable s) ⟶ real_measurable (⋃(insert x r)) ∧ real_measure (⋃(insert x r)) ≤ sum (insert x r) (λs. real_measure s)	44		0.03	
-realintegral	real_measure_unions_le	ok		finite f ⟶ (∀s. s ∈ f ⟶ real_measurable s) ⟶ real_measure (⋃f) ≤ sum f (λs. real_measure s)	273		0.09	
-realintegral	real_measure_unions_le_image	ok		finite f ⟶ (∀a. a ∈ f ⟶ real_measurable (s a)) ⟶ real_measure (⋃(image s f)) ≤ sum f (λa. real_measure (s a))	578		0.16	
+realintegral	real_measure_unions_le	ok		finite f ⟶ (∀s. s ∈ f ⟶ real_measurable s) ⟶ real_measure (⋃f) ≤ sum f (λs. real_measure s)	144		0.05	
+realintegral	real_measure_unions_le_image	ok		finite f ⟶ (∀a. a ∈ f ⟶ real_measurable (s a)) ⟶ real_measure (⋃(image s f)) ≤ sum f (λa. real_measure (s a))	236		0.05	
 realintegral	real_negligible_outer	noproof		real_negligible s ⟷ (∀e. 0 < e ⟶ (∃t. s ⊆ t ∧ real_measurable t ∧ real_measure t < e))	0		0.00	
 realintegral	real_negligible_outer_le	noproof		real_negligible s ⟷ (∀e. 0 < e ⟶ (∃t. s ⊆ t ∧ real_measurable t ∧ real_measure t ≤ e))	0		0.00	
 realintegral	real_measurable_inner_outer	noproof		real_measurable s ⟷ (∀e. 0 < e ⟶ (∃t. ∃u. t ⊆ s ∧ s ⊆ u ∧ real_measurable t ∧ real_measurable u ∧ abs (real_measure t - real_measure u) < e))	0		0.00	
@@ -3240,12 +3240,12 @@ realintegral	has_real_measure_affinity	noproof		has_real_measure s y ⟶ has_rea
 realintegral	has_real_measure_scaling	ok		has_real_measure s y ⟶ has_real_measure (image (λx. m * x) s) (abs m * y)	23		0.01	
 realintegral	has_real_measure_translation	ok		has_real_measure s m ⟶ has_real_measure (image (λx. x + a) s) m	37	z3	0.01	
 realintegral	real_negligible_translation	ok		real_negligible s ⟶ real_negligible (image (λx. x + a) s)	12		0.00	
-realintegral	has_real_measure_translation_eq	ok		has_real_measure (image (λx. x + a) s) m ⟷ has_real_measure s m	1047		0.63	
+realintegral	has_real_measure_translation_eq	ok		has_real_measure (image (λx. x + a) s) m ⟷ has_real_measure s m	668		0.13	
 realintegral	real_negligible_translation_rev	ok		real_negligible (image (λx. x + a) s) ⟶ real_negligible s	12		0.01	
 realintegral	real_negligible_translation_eq	ok		real_negligible (image (λx. x + a) s) ⟷ real_negligible s	17		0.01	
 realintegral	real_measurable_translation	ok		real_measurable (image (λx. x + a) s) ⟷ real_measurable s	23		0.01	
 realintegral	real_measure_translation	ok		real_measurable s ⟶ real_measure (image (λx. x + a) s) = real_measure s	12		0.00	
-realintegral	has_real_measure_scaling_eq	ok		¬(c = 0) ⟶ has_real_measure (image (λx. c * x) s) (abs c * m) ⟷ has_real_measure s m	1226		0.29	
+realintegral	has_real_measure_scaling_eq	ok		¬(c = 0) ⟶ has_real_measure (image (λx. c * x) s) (abs c * m) ⟷ has_real_measure s m	620		0.43	
 realintegral	real_measurable_scaling	ok		real_measurable s ⟶ real_measurable (image (λx. c * x) s)	24		0.01	
 realintegral	real_measurable_scaling_eq	ok		¬(c = 0) ⟶ real_measurable (image (λx. c * x) s) ⟷ real_measurable s	85		0.02	
 realintegral	real_measure_scaling	ok		real_measurable s ⟶ real_measure (image (λx. c * x) s) = abs c * real_measure s	11		0.00	
@@ -3255,8 +3255,8 @@ realintegral	has_real_measure_countable_real_negligible_unions	noproof		(∀n. r
 realintegral	real_negligible_countable_unions	ok		(∀n. real_negligible (s n)) ⟶ real_negligible (⋃({y. ∃n. y = s n}))	163		0.05	
 realintegral	member_Union_range	ok		x ∈ ⋃({y. ∃n. y = s n}) ⟷ (∃n. x ∈ s n)	222		0.09	
 realintegral	member_Union_upto	ok		x ∈ ⋃({y. ∃k. y = s k ∧ k ≤ n}) ⟷ (∃k. x ∈ s k ∧ k ≤ n)	240		0.13	
-realintegral	real_measurable_Union_upto	ok		(∀n1. real_measurable (s n1)) ⟶ real_measurable (⋃({y. ∃k. y = s k ∧ k ≤ n}))	1799		0.72	
-realintegral	real_measurable_countable_unions_strong	ok		(∀n. real_measurable (s n)) ⟶ (∀n. real_measure (⋃({y. ∃k. y = s k ∧ k ≤ n})) ≤ B) ⟶ real_measurable (⋃({y. ∃n. y = s n}))	782		0.35	
+realintegral	real_measurable_Union_upto	ok		(∀n1. real_measurable (s n1)) ⟶ real_measurable (⋃({y. ∃k. y = s k ∧ k ≤ n}))	1223		0.43	
+realintegral	real_measurable_countable_unions_strong	ok		(∀n. real_measurable (s n)) ⟶ (∀n. real_measure (⋃({y. ∃k. y = s k ∧ k ≤ n})) ≤ B) ⟶ real_measurable (⋃({y. ∃n. y = s n}))	615		0.26	
 realintegral	has_real_measure_countable_real_negligible_unions_bounded	noproof		(∀n. real_measurable (s n)) ⟶ (∀m. ∀n. ¬(m = n) ⟶ real_negligible (s m ∩ s n)) ⟶ real_bounded (⋃({y. ∃n. y = s n})) ⟶ real_measurable (⋃({y. ∃n. y = s n})) ∧ real_sums (λn. real_measure (s n)) (real_measure (⋃({y. ∃n. y = s n}))) (from 0)	0		0.00	
 realintegral	real_measurable_countable_unions	noproof		(∀n. real_measurable (s n)) ⟶ (∀n. sum ({0..n}) (λk. real_measure (s k)) ≤ B) ⟶ real_measurable (⋃({y. ∃n. y = s n}))	0		0.00	
 realintegral	real_measurable_countable_unions_bounded	noproof		(∀n. real_measurable (s n)) ⟶ real_bounded (⋃({y. ∃n. y = s n})) ⟶ real_measurable (⋃({y. ∃n. y = s n}))	0		0.00	
@@ -3264,16 +3264,16 @@ realintegral	real_measurable_countable_inters	noproof		(∀n. real_measurable (s
 realintegral	real_negligible_countable	noproof		countable s ⟶ real_negligible s	0		0.00	
 realintegral	real_measurable_compact	noproof		real_compact s ⟶ real_measurable s	0		0.00	
 realintegral	real_measurable_open	noproof		real_bounded s ⟶ real_open s ⟶ real_measurable s	0		0.00	
-realintegral	has_real_integral_negligible_eq	ok		(∀x. x ∈ s ⟶ 0 ≤ f x) ⟶ has_real_integral f 0 s ⟷ real_negligible ({x. x ∈ s ∧ ¬(f x = 0)})	1587		1.31	
+realintegral	has_real_integral_negligible_eq	ok		(∀x. x ∈ s ⟶ 0 ≤ f x) ⟶ has_real_integral f 0 s ⟷ real_negligible ({x. x ∈ s ∧ ¬(f x = 0)})	799		0.41	
 realintegral	real_integration_by_parts	ok		a ≤ b ⟶ countable c ⟶ real_continuous_on (λx. f x * g x) (real_closed_interval a b) ⟶ (∀x. x ∈ diff (real_open_interval a b) c ⟶ has_real_derivative f (f1 x) (atreal x) ∧ has_real_derivative g (g1 x) (atreal x)) ⟶ has_real_integral (λx. f x * g1 x) (f b * g b - f a * g a - y) (real_closed_interval a b) ⟶ has_real_integral (λx. f1 x * g x) y (real_closed_interval a b)	201	real_norm,z3	0.10	
 realintegral	real_integration_by_parts_simple	noproof		a ≤ b ⟶ (∀x. x ∈ real_closed_interval a b ⟶ has_real_derivative f (f1 x) (within (atreal x) (real_closed_interval a b)) ∧ has_real_derivative g (g1 x) (within (atreal x) (real_closed_interval a b))) ⟶ has_real_integral (λx. f x * g1 x) (f b * g b - f a * g a - y) (real_closed_interval a b) ⟶ has_real_integral (λx. f1 x * g x) y (real_closed_interval a b)	0		0.00	
 realintegral	real_differentiable_has_derivative	ok		real_differentiable f (atreal x) ⟶ has_real_derivative f (real_derivative f x) (atreal x)	48		0.02	
 realintegral	has_real_integral_value_eq	ok		i = j ⟶ has_real_integral f i s ⟶ has_real_integral f j s	11		0.00	
-realintegral	abs_log_mul_le	ok		0 < x ⟶ x ≤ 1 ⟶ abs (log x * x) ≤ 2 * sqrt x	3004		0.94	
-realintegral	log_mul_continuous_at_0	ok		0 < e ⟶ (∃d. 0 < d ∧ (∀x. x ∈ real_closed_interval 0 b ⟶ abs (x - 0) < d ⟶ abs (log x * x - log 0 * 0) < e))	5091		1.77	
-realintegral	real_continuous_on_log_mul_from_0	ok		real_continuous_on (λx. log x * x) (real_closed_interval 0 b)	359		0.15	
-realintegral	real_integrable_on_log_from_0	ok		real_integrable_on (λx. log x) (real_closed_interval 0 b)	839		0.29	
-realintegral	real_integration_by_parts_simple_evalat	ok		a ≤ b ⟶ real_continuous_on (λx. u x * v x) (real_closed_interval a b) ⟶ (∀x. x ∈ real_open_interval a b ⟶ real_differentiable u (atreal x) ∧ real_differentiable v (atreal x)) ⟶ real_integrable_on (λx. u x * real_derivative v x) (real_closed_interval a b) ⟶ real_integral (real_closed_interval a b) (λx. u x * real_derivative v x) = evalat (λx. u x * v x) a b - real_integral (real_closed_interval a b) (λx. real_derivative u x * v x)	1101		1.26	
+realintegral	abs_log_mul_le	ok		0 < x ⟶ x ≤ 1 ⟶ abs (log x * x) ≤ 2 * sqrt x	1009		0.25	
+realintegral	log_mul_continuous_at_0	ok		0 < e ⟶ (∃d. 0 < d ∧ (∀x. x ∈ real_closed_interval 0 b ⟶ abs (x - 0) < d ⟶ abs (log x * x - log 0 * 0) < e))	2299		1.09	
+realintegral	real_continuous_on_log_mul_from_0	ok		real_continuous_on (λx. log x * x) (real_closed_interval 0 b)	213		0.07	
+realintegral	real_integrable_on_log_from_0	ok		real_integrable_on (λx. log x) (real_closed_interval 0 b)	436		0.10	
+realintegral	real_integration_by_parts_simple_evalat	ok		a ≤ b ⟶ real_continuous_on (λx. u x * v x) (real_closed_interval a b) ⟶ (∀x. x ∈ real_open_interval a b ⟶ real_differentiable u (atreal x) ∧ real_differentiable v (atreal x)) ⟶ real_integrable_on (λx. u x * real_derivative v x) (real_closed_interval a b) ⟶ real_integral (real_closed_interval a b) (λx. u x * real_derivative v x) = evalat (λx. u x * v x) a b - real_integral (real_closed_interval a b) (λx. real_derivative u x * v x)	465		0.17	
 realintegral	real_integrable_by_parts	ok		countable c ⟶ real_continuous_on (λx. f x * g x) (real_closed_interval a b) ⟶ (∀x. x ∈ diff (real_open_interval a b) c ⟶ has_real_derivative f (f1 x) (atreal x) ∧ has_real_derivative g (g1 x) (atreal x)) ⟶ real_integrable_on (λx. f x * g1 x) (real_closed_interval a b) ⟶ real_integrable_on (λx. f1 x * g x) (real_closed_interval a b)	94	real_norm	0.05	
 realintegral	real_integrable_by_parts_eq	ok		countable c ⟶ real_continuous_on (λx. f x * g x) (real_closed_interval a b) ⟶ (∀x. x ∈ diff (real_open_interval a b) c ⟶ has_real_derivative f (f1 x) (atreal x) ∧ has_real_derivative g (g1 x) (atreal x)) ⟶ real_integrable_on (λx. f x * g1 x) (real_closed_interval a b) ⟷ real_integrable_on (λx. f1 x * g x) (real_closed_interval a b)	85		0.04	
 realintegral	absolute_real_integration_by_parts	noproof		a ≤ b ⟶ absolutely_real_integrable_on f1 (real_closed_interval a b) ⟶ absolutely_real_integrable_on g1 (real_closed_interval a b) ⟶ (∀x. x ∈ real_closed_interval a b ⟶ has_real_integral f1 (f x) (real_closed_interval a x)) ⟶ (∀x. x ∈ real_closed_interval a b ⟶ has_real_integral g1 (g x) (real_closed_interval a x)) ⟶ absolutely_real_integrable_on (λx. f x * g1 x) (real_closed_interval a b) ∧ absolutely_real_integrable_on (λx. f1 x * g x) (real_closed_interval a b) ∧ real_integral (real_closed_interval a b) (λx. f x * g1 x) + real_integral (real_closed_interval a b) (λx. f1 x * g x) = f b * g b - f a * g a	0		0.00	
@@ -3285,12 +3285,12 @@ realintegral	real_integral_substitution	ok		countable k ⟶ real_continuous_on f
 realintegral	has_real_integral_substitution_simple_conj	noproof		real_continuous_on f (real_closed_interval c d) ∧ (∀x. x ∈ real_closed_interval a b ⟶ has_real_derivative g (g1 x) (within (atreal x) (real_closed_interval a b))) ∧ image g (real_closed_interval a b) ⊆ real_closed_interval c d ∧ a ≤ b ∧ c ≤ d ∧ g a ≤ g b ⟶ has_real_integral (λx. f (g x) * g1 x) (real_integral (real_closed_interval (g a) (g b)) f) (real_closed_interval a b)	0		0.00	
 realintegral	has_real_integral_substitution_simple	ok		real_continuous_on f (real_closed_interval c d) ⟶ (∀x. x ∈ real_closed_interval a b ⟶ has_real_derivative g (g1 x) (within (atreal x) (real_closed_interval a b))) ⟶ image g (real_closed_interval a b) ⊆ real_closed_interval c d ⟶ a ≤ b ⟶ c ≤ d ⟶ g a ≤ g b ⟶ has_real_integral (λx. f (g x) * g1 x) (real_integral (real_closed_interval (g a) (g b)) f) (real_closed_interval a b)	35		0.04	
 realintegral	real_integral_substitution_simple	ok		real_continuous_on f (real_closed_interval c d) ⟶ (∀x. x ∈ real_closed_interval a b ⟶ has_real_derivative g (g1 x) (within (atreal x) (real_closed_interval a b))) ⟶ image g (real_closed_interval a b) ⊆ real_closed_interval c d ⟶ a ≤ b ⟶ c ≤ d ⟶ g a ≤ g b ⟶ real_integral (real_closed_interval a b) (λx. f (g x) * g1 x) = real_integral (real_closed_interval (g a) (g b)) f	23		0.02	
-realintegral	nonneg_derivative_interior_mono	ok		real_continuous_on g (real_closed_interval a b) ⟶ (∀x. x ∈ real_open_interval a b ⟶ has_real_derivative g (g1 x) (atreal x) ∧ 0 ≤ g1 x) ⟶ a ≤ u ⟶ u ≤ v ⟶ v ≤ b ⟶ g u ≤ g v	2559		0.87	
-realintegral	has_real_integral_substitution_interior	ok		real_continuous_on f (real_closed_interval (g a) (g b)) ⟶ real_continuous_on g (real_closed_interval a b) ⟶ (∀x. x ∈ real_open_interval a b ⟶ has_real_derivative g (g1 x) (atreal x) ∧ 0 ≤ g1 x) ⟶ a ≤ b ⟶ has_real_integral (λx. f (g x) * g1 x) (real_integral (real_closed_interval (g a) (g b)) f) (real_closed_interval a b)	1066		0.49	
+realintegral	nonneg_derivative_interior_mono	ok		real_continuous_on g (real_closed_interval a b) ⟶ (∀x. x ∈ real_open_interval a b ⟶ has_real_derivative g (g1 x) (atreal x) ∧ 0 ≤ g1 x) ⟶ a ≤ u ⟶ u ≤ v ⟶ v ≤ b ⟶ g u ≤ g v	605		0.16	
+realintegral	has_real_integral_substitution_interior	ok		real_continuous_on f (real_closed_interval (g a) (g b)) ⟶ real_continuous_on g (real_closed_interval a b) ⟶ (∀x. x ∈ real_open_interval a b ⟶ has_real_derivative g (g1 x) (atreal x) ∧ 0 ≤ g1 x) ⟶ a ≤ b ⟶ has_real_integral (λx. f (g x) * g1 x) (real_integral (real_closed_interval (g a) (g b)) f) (real_closed_interval a b)	520		0.28	
 realintegral	has_real_integral_substitution_ends	ok		real_continuous_on f (real_closed_interval c d) ⟶ real_continuous_on g (real_closed_interval a b) ⟶ (∀x. x ∈ real_open_interval a b ⟶ has_real_derivative g (g1 x) (atreal x) ∧ 0 ≤ g1 x) ⟶ a ≤ b ⟶ g a = c ⟶ g b = d ⟶ has_real_integral (λx. f (g x) * g1 x) (real_integral (real_closed_interval c d) f) (real_closed_interval a b)	36		0.04	
 realintegral	real_continuous_on_compose_maps	ok		real_continuous_on h t ⟶ real_continuous_on f s ⟶ (∀x. x ∈ t ⟶ h x ∈ s) ⟶ real_continuous_on (λx. f (h x)) t	66		0.03	
 realintegral	real_integral_substitution_simple_incr	ok		real_continuous_on f (real_closed_interval (g a) (g b)) ⟶ real_continuous_on g (real_closed_interval a b) ⟶ (∀x. x ∈ real_open_interval a b ⟶ real_differentiable g (atreal x) ∧ real_derivative g x ≥ 0) ⟶ a ≤ b ⟶ real_integral (real_closed_interval a b) (λx. f (g x) * real_derivative g x) = real_integral (real_closed_interval (g a) (g b)) f	55		0.05	
-realintegral	real_integral_substitution_simple_decr	ok		real_continuous_on f (real_closed_interval (g b) (g a)) ⟶ real_continuous_on g (real_closed_interval a b) ⟶ (∀x. x ∈ real_open_interval a b ⟶ real_differentiable g (atreal x) ∧ real_derivative g x ≤ 0) ⟶ a ≤ b ⟶ real_integral (real_closed_interval a b) (λx. f (g x) * real_derivative g x) = real_integral (real_closed_interval (g b) (g a)) (λx. -(f x))	1872		1.24	
+realintegral	real_integral_substitution_simple_decr	ok		real_continuous_on f (real_closed_interval (g b) (g a)) ⟶ real_continuous_on g (real_closed_interval a b) ⟶ (∀x. x ∈ real_open_interval a b ⟶ real_differentiable g (atreal x) ∧ real_derivative g x ≤ 0) ⟶ a ≤ b ⟶ real_integral (real_closed_interval a b) (λx. f (g x) * real_derivative g x) = real_integral (real_closed_interval (g b) (g a)) (λx. -(f x))	926		0.15	
 realintegral	real_monotone_convergence_increasing_ae	noproof		(∀k. real_integrable_on (f k) s) ⟶ (∀k. ∀x. x ∈ s ⟶ f k x ≤ f (Suc k) x) ⟶ (∃t. real_negligible t ∧ (∀x. x ∈ diff s t ⟶ tendsto_real (λk. f k x) (g x) sequentially)) ⟶ real_bounded ({y. ∃k. y = real_integral s (f k)}) ⟶ real_integrable_on g s ∧ tendsto_real (λk. real_integral s (f k)) (real_integral s g) sequentially	0		0.00	
 realintegral	real_open_set_rational_conj	noproof		real_open s ∧ ¬(s = ∅) ⟶ (∃x. rational x ∧ x ∈ s)	0		0.00	
 realintegral	real_open_set_rational	ok		real_open s ⟶ ¬(s = ∅) ⟶ (∃x. rational x ∧ x ∈ s)	11		0.01	
@@ -3349,8 +3349,8 @@ realgamma	euler_half_tail	ok		0 < e ⟶ (∃B. 0 < B ∧ (∀c. B ≤ c ⟶ abs 
 realgamma	gaussian_on_total	ok		(∀x. x ∈ U) ⟶ has_real_integral (λx. exp (-(x ^ (2::nat)))) (sqrt pi) U	3178		2.41	
 realgamma	gaussian_has_real_integral	ok		has_real_integral (λx. exp (-(x ^ (2::nat)))) (sqrt pi) univ	36		0.01	
 interval_arith	const_interval	ok		x ∈ real_closed_interval x x	12		0.00	
-interval_arith	real_interval_lopen_subset_closed	ok		real_lopen_interval a b ⊆ real_closed_interval a b	184		0.05	
-interval_arith	real_interval_ropen_subset_closed	ok		real_ropen_interval a b ⊆ real_closed_interval a b	184		0.04	
+interval_arith	real_interval_lopen_subset_closed	ok		real_lopen_interval a b ⊆ real_closed_interval a b	55		0.02	
+interval_arith	real_interval_ropen_subset_closed	ok		real_ropen_interval a b ⊆ real_closed_interval a b	55		0.01	
 interval_arith	add_interval_closed	ok		x ∈ real_closed_interval a b ⟶ y ∈ real_closed_interval c d ⟶ x + y ∈ real_closed_interval (a + c) (b + d)	38		0.01	
 interval_arith	add_interval_open	ok		x ∈ real_open_interval a b ⟶ y ∈ real_open_interval c d ⟶ x + y ∈ real_open_interval (a + c) (b + d)	665		0.17	
 interval_arith	add_interval_open_closed	ok		x ∈ real_open_interval a b ⟶ y ∈ real_closed_interval c d ⟶ x + y ∈ real_open_interval (a + c) (b + d)	665		0.17	
@@ -3365,32 +3365,32 @@ interval_arith	inverse_interval_pos_open	ok		a > 0 ⟶ x ∈ real_open_interval 
 interval_arith	inverse_interval_neg_open	ok		b < 0 ⟶ x ∈ real_open_interval a b ⟶ real_inverse x ∈ real_open_interval (real_inverse b) (real_inverse a)	1287		0.38	
 interval_arith	mult_interval_pos_pos_open	ok		a ≥ 0 ⟶ c ≥ 0 ⟶ x ∈ real_open_interval a b ⟶ y ∈ real_open_interval c d ⟶ x * y ∈ real_open_interval (a * c) (b * d)	1353		0.38	
 interval_arith	mult_interval_pos_pos_closed	ok		a ≥ 0 ⟶ c ≥ 0 ⟶ x ∈ real_closed_interval a b ⟶ y ∈ real_closed_interval c d ⟶ x * y ∈ real_closed_interval (a * c) (b * d)	1369		0.61	
-interval_arith	mult_interval_pos_pos_lopen_ropen	ok		a ≥ 0 ⟶ c > 0 ⟶ x ∈ real_lopen_interval a b ⟶ y ∈ real_ropen_interval c d ⟶ x * y ∈ real_open_interval (a * c) (b * d)	2728		1.14	
-interval_arith	mult_interval_nonneg_lopen_ropen	ok		a ≥ 0 ⟶ c ≥ 0 ⟶ x ∈ real_lopen_interval a b ⟶ y ∈ real_ropen_interval c d ⟶ x * y ∈ real_ropen_interval (a * c) (b * d)	2065		1.07	
+interval_arith	mult_interval_pos_pos_lopen_ropen	ok		a ≥ 0 ⟶ c > 0 ⟶ x ∈ real_lopen_interval a b ⟶ y ∈ real_ropen_interval c d ⟶ x * y ∈ real_open_interval (a * c) (b * d)	1452		0.43	
+interval_arith	mult_interval_nonneg_lopen_ropen	ok		a ≥ 0 ⟶ c ≥ 0 ⟶ x ∈ real_lopen_interval a b ⟶ y ∈ real_ropen_interval c d ⟶ x * y ∈ real_ropen_interval (a * c) (b * d)	977		0.18	
 interval_arith	mult_interval_neg_pos_open	ok		b ≤ 0 ⟶ c ≥ 0 ⟶ x ∈ real_open_interval a b ⟶ y ∈ real_open_interval c d ⟶ x * y ∈ real_open_interval (a * d) (b * c)	2193		0.85	
 interval_arith	mult_interval_pos_closed	ok		c ≥ 0 ⟶ x ∈ real_closed_interval a b ⟶ c * x ∈ real_closed_interval (c * a) (c * b)	508		0.12	
-interval_arith	mult_interval_pos_open	ok		c > 0 ⟶ x ∈ real_open_interval a b ⟶ c * x ∈ real_open_interval (c * a) (c * b)	1236		0.45	
-interval_arith	mult_interval_pos_lopen	ok		c > 0 ⟶ x ∈ real_lopen_interval a b ⟶ c * x ∈ real_lopen_interval (c * a) (c * b)	1376		0.75	
-interval_arith	mult_interval_pos_ropen	ok		c > 0 ⟶ x ∈ real_ropen_interval a b ⟶ c * x ∈ real_ropen_interval (c * a) (c * b)	1376		0.49	
+interval_arith	mult_interval_pos_open	ok		c > 0 ⟶ x ∈ real_open_interval a b ⟶ c * x ∈ real_open_interval (c * a) (c * b)	776		0.17	
+interval_arith	mult_interval_pos_lopen	ok		c > 0 ⟶ x ∈ real_lopen_interval a b ⟶ c * x ∈ real_lopen_interval (c * a) (c * b)	825		0.19	
+interval_arith	mult_interval_pos_ropen	ok		c > 0 ⟶ x ∈ real_ropen_interval a b ⟶ c * x ∈ real_ropen_interval (c * a) (c * b)	825		0.44	
 interval_arith	mult_interval_neg_closed	ok		c < 0 ⟶ x ∈ real_closed_interval a b ⟶ c * x ∈ real_closed_interval (c * b) (c * a)	1333		0.73	
 interval_arith	mult_interval_neg_open	ok		c < 0 ⟶ x ∈ real_open_interval a b ⟶ c * x ∈ real_open_interval (c * b) (c * a)	1320		0.51	
 interval_arith	mult_interval_neg_lopen	ok		c < 0 ⟶ x ∈ real_lopen_interval a b ⟶ c * x ∈ real_ropen_interval (c * b) (c * a)	1467		0.55	
 interval_arith	mult_interval_neg_ropen	ok		c < 0 ⟶ x ∈ real_ropen_interval a b ⟶ c * x ∈ real_lopen_interval (c * b) (c * a)	1467		0.76	
 interval_arith	nat_power_interval_pos_closed	ok		a ≥ 0 ⟶ x ∈ real_closed_interval a b ⟶ x ^ n ∈ real_closed_interval (a ^ n) (b ^ n)	700		0.16	
-interval_arith	nat_power_interval_pos_open	ok		¬(n = 0) ⟶ a ≥ 0 ⟶ x ∈ real_open_interval a b ⟶ x ^ n ∈ real_open_interval (a ^ n) (b ^ n)	704		0.17	
-interval_arith	nat_power_interval_pos_lopen	ok		¬(n = 0) ⟶ a ≥ 0 ⟶ x ∈ real_lopen_interval a b ⟶ x ^ n ∈ real_lopen_interval (a ^ n) (b ^ n)	706		0.17	
-interval_arith	nat_power_interval_pos_ropen	ok		¬(n = 0) ⟶ a ≥ 0 ⟶ x ∈ real_ropen_interval a b ⟶ x ^ n ∈ real_ropen_interval (a ^ n) (b ^ n)	708		0.18	
+interval_arith	nat_power_interval_pos_open	ok		¬(n = 0) ⟶ a ≥ 0 ⟶ x ∈ real_open_interval a b ⟶ x ^ n ∈ real_open_interval (a ^ n) (b ^ n)	201		0.06	
+interval_arith	nat_power_interval_pos_lopen	ok		¬(n = 0) ⟶ a ≥ 0 ⟶ x ∈ real_lopen_interval a b ⟶ x ^ n ∈ real_lopen_interval (a ^ n) (b ^ n)	203		0.06	
+interval_arith	nat_power_interval_pos_ropen	ok		¬(n = 0) ⟶ a ≥ 0 ⟶ x ∈ real_ropen_interval a b ⟶ x ^ n ∈ real_ropen_interval (a ^ n) (b ^ n)	202		0.06	
 interval_arith	nat_power_interval_neg_even_closed	ok		b ≤ 0 ⟶ even n ⟶ x ∈ real_closed_interval a b ⟶ x ^ n ∈ real_closed_interval (b ^ n) (a ^ n)	747		0.19	
 interval_arith	nat_power_interval_neg_odd_closed	ok		b ≤ 0 ⟶ odd n ⟶ x ∈ real_closed_interval a b ⟶ x ^ n ∈ real_closed_interval (a ^ n) (b ^ n)	1105		0.31	
-interval_arith	nat_power_interval_neg_even_open	ok		¬(n = 0) ⟶ b ≤ 0 ⟶ even n ⟶ x ∈ real_open_interval a b ⟶ x ^ n ∈ real_open_interval (b ^ n) (a ^ n)	743		0.21	
+interval_arith	nat_power_interval_neg_even_open	ok		¬(n = 0) ⟶ b ≤ 0 ⟶ even n ⟶ x ∈ real_open_interval a b ⟶ x ^ n ∈ real_open_interval (b ^ n) (a ^ n)	468		0.10	
 interval_arith	nat_power_interval_neg_odd_open	ok		b ≤ 0 ⟶ odd n ⟶ x ∈ real_open_interval a b ⟶ x ^ n ∈ real_open_interval (a ^ n) (b ^ n)	349		0.08	
 interval_arith	real_power_interval_pos_closed	ok		p ≥ 0 ⟶ a ≥ 0 ⟶ x ∈ real_closed_interval a b ⟶ x ^ p ∈ real_closed_interval (a ^ p) (b ^ p)	834		0.20	
-interval_arith	real_power_interval_pos_open	ok		p > 0 ⟶ a ≥ 0 ⟶ x ∈ real_open_interval a b ⟶ x ^ p ∈ real_open_interval (a ^ p) (b ^ p)	836		0.22	
+interval_arith	real_power_interval_pos_open	ok		p > 0 ⟶ a ≥ 0 ⟶ x ∈ real_open_interval a b ⟶ x ^ p ∈ real_open_interval (a ^ p) (b ^ p)	240		0.08	
 interval_arith	real_power_interval_neg_closed	ok		p < 0 ⟶ a > 0 ⟶ x ∈ real_closed_interval a b ⟶ x ^ p ∈ real_closed_interval (b ^ p) (a ^ p)	1322		0.38	
-interval_arith	real_power_interval_neg_open	ok		p < 0 ⟶ a > 0 ⟶ x ∈ real_open_interval a b ⟶ x ^ p ∈ real_open_interval (b ^ p) (a ^ p)	1315		0.40	
-interval_arith	real_power_interval_neg_lopen	ok		p < 0 ⟶ a > 0 ⟶ x ∈ real_lopen_interval a b ⟶ x ^ p ∈ real_ropen_interval (b ^ p) (a ^ p)	1451		0.72	
+interval_arith	real_power_interval_neg_open	ok		p < 0 ⟶ a > 0 ⟶ x ∈ real_open_interval a b ⟶ x ^ p ∈ real_open_interval (b ^ p) (a ^ p)	508		0.52	
+interval_arith	real_power_interval_neg_lopen	ok		p < 0 ⟶ a > 0 ⟶ x ∈ real_lopen_interval a b ⟶ x ^ p ∈ real_ropen_interval (b ^ p) (a ^ p)	597		0.12	
 interval_arith	log_interval_closed	ok		a > 0 ⟶ x ∈ real_closed_interval a b ⟶ log x ∈ real_closed_interval (log a) (log b)	688		0.15	
-interval_arith	log_interval_open	ok		a > 0 ⟶ x ∈ real_open_interval a b ⟶ log x ∈ real_open_interval (log a) (log b)	682		0.17	
+interval_arith	log_interval_open	ok		a > 0 ⟶ x ∈ real_open_interval a b ⟶ log x ∈ real_open_interval (log a) (log b)	179		0.04	
 interval_arith	exp_interval_closed	ok		x ∈ real_closed_interval a b ⟶ exp x ∈ real_closed_interval (exp a) (exp b)	27		0.01	
 interval_arith	exp_interval_open	ok		x ∈ real_open_interval a b ⟶ exp x ∈ real_open_interval (exp a) (exp b)	27		0.01	
 interval_arith	sin_interval_main_closed	ok		a ≥ -pi / 2 ⟶ b ≤ pi / 2 ⟶ x ∈ real_closed_interval a b ⟶ sin x ∈ real_closed_interval (sin a) (sin b)	1544		0.70	
