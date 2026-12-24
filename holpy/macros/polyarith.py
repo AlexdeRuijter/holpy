@@ -38,8 +38,10 @@ from holpy.kernel.type import RealType
 from holpy.logic.conv import (Conv, ConvException, arg1_conv, arg_conv, binop_conv, rewr_conv,
                               top_conv, try_conv)
 from holpy.logic.logic import apply_theorem
-from holpy.macros.linarith import (LINARITH_BASIS, FunConv, _comparison, denom,
-                                   dest_num, find_certificate, is_num, prove_false, to_sign_facts)
+from holpy.macros.linarith import (LINARITH_BASIS, FunConv, LinarithException, _comparison,
+                                   comparisons, denom, dest_num, find_certificate, is_num,
+                                   prove_false, to_sign_facts)
+from holpy.macros.polynorm import instance, refute
 from holpy.macros.semiring import (REAL_RING_LAWS, RING_BASIS, RING_MAX_POWER, Normaliser,
                                    _laws, _NegConv, expand_powers)
 
@@ -311,6 +313,27 @@ def assume_last(pt: ProofTerm, goal: Term) -> ProofTerm | None:
     return ProofTerm("real_poly_cert", (print_plan(plan), goal), [pt.prevs[n] for n in keep])
 
 
+def _nonneg(f: ProofTerm) -> ProofTerm:
+    """``0 ≤ b - a`` from ``a ≤ b`` (``0 ≤ b`` as it is), also for ``<``."""
+    a, b = f.prop.args
+    if a.is_zero():
+        return f
+    name = "real_sub_lt" if f.prop.is_less() else "real_sub_le"
+    return instance(name, x=b, y=a).symmetric().equal_elim(f)
+
+
+def _replay_sum(facts: list[ProofTerm], plan: Plan) -> ProofTerm:
+    """``false`` from the facts by the plan, normalising only the sum of its terms."""
+    sign = [s for f in facts for s in comparisons(f)]
+    used = []
+    for _, i, j in plan:
+        if max(i, j or 0) >= len(sign):
+            raise PolyArithException(
+                f"real_poly_cert: the plan names sign fact {max(i, j or 0)}, there are {len(sign)}")
+        used.append(sign[i] if j is None else sign_product(_nonneg(sign[i]), _nonneg(sign[j])))
+    return refute(used, [k for k, _, _ in plan], ring=True)
+
+
 def _replay(facts: list[ProofTerm], plan: Plan, reciprocals: list[ProofTerm]) -> ProofTerm:
     """``false`` from the facts by the plan. ``reciprocals`` are equations ``v = 1 / n`` for
     the variables that stand for a rational coefficient."""
@@ -343,6 +366,10 @@ def _replay(facts: list[ProofTerm], plan: Plan, reciprocals: list[ProofTerm]) ->
 def refute_by_plan(facts: list[ProofTerm], plan: Plan) -> ProofTerm:
     """``false`` from real facts by the plan, with compound atoms first replaced by fresh
     variables (:func:`generalise`) and the proof instantiated back."""
+    try:
+        return _replay_sum(facts, plan)
+    except LinarithException:  # atoms equal only after rewriting inside them
+        pass
     facts = [_num_div(f) for f in facts]
     gen, reps = generalise([f.prop for f in facts])
     if not reps:

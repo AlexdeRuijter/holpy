@@ -50,8 +50,8 @@ __all__ = ["LinarithException", "RealLinarithMacro", "NatLinarithMacro",
            "dest_num", "is_num", "num_add", "num_mul", "num_pos",
            "lin_norm", "norm_fact", "push_denom", "to_sign_facts",
            "find_certificate", "py_lin", "py_sign_facts", "check_goal",
-           "can_refute", "prove_false", "sign_facts_of", "certificate_data",
-           "replay_certificate", "simplex_certificate", "RealLinarithCertMacro", "is_disequality",
+           "can_refute", "certificate_of", "comparisons", "prove_false", "sign_facts_of",
+           "certificate_data", "replay_certificate", "simplex_certificate", "RealLinarithCertMacro", "is_disequality",
            "nat_preprocess", "nat_subtractions"]
 
 from fractions import Fraction
@@ -795,18 +795,89 @@ def replay_certificate(sign_facts: List[ProofTerm], ks: List[int]) -> ProofTerm:
     return _refute_const(acc)
 
 
+def comparisons(pt: ProofTerm) -> List[ProofTerm]:
+    """A fact as proofs of ``a ≤ b`` / ``a < b``, in the order of :func:`to_sign_facts`:
+    an equation ``a = b`` gives ``a ≤ b`` and ``b ≤ a``, any other fact one."""
+    from holpy.macros.polynorm import instance
+
+    def by(name: str, pt: ProofTerm, x: Term, y: Term) -> ProofTerm:
+        return instance(name, x=x, y=y).equal_elim(pt)
+
+    p = pt.prop
+    if p.is_not():
+        q = p.arg
+        if q.is_equals():
+            raise LinarithException("real_linarith: cannot use a disequality %s" % p)
+        if _comparison(q):
+            pt = by({"less_eq": "real_not_leq", "less": "real_not_lt", "greater_eq": "real_not_geq",
+                     "greater": "real_not_gt"}[q.head.name], pt, *q.args)
+            p = pt.prop
+    if p.is_equals() and p.lhs.get_type() == RealType:
+        a, b = p.args
+        out = []
+        for x, eq in ((a, pt), (b, pt.symmetric())):
+            le = instance("real_le_refl", x=x)
+            out.append(ProofTerm.reflexive(le.prop.fun).combination(eq).equal_elim(le))
+        return out
+    if not _comparison(p):
+        raise LinarithException("real_linarith: not a real comparison: %s" % p)
+    if p.is_greater_eq():
+        return [by("real_geq_to_leq", pt, *p.args)]
+    if p.is_greater():
+        return [by("real_ge_to_le", pt, *p.args)]
+    return [pt]
+
+
+def _fact_denom(p: Term) -> int:
+    """The common denominator of a real fact, by which :func:`norm_fact` multiplies it."""
+    q = p.arg if p.is_not() else p
+    return _lcm(denom(q.arg1), denom(q.arg))
+
+
+def certificate_of(props: List[Term]) -> List[int]:
+    """Multipliers that refute the facts ``props``, for :func:`prove_false`. The search reads
+    the statements only and compares atoms syntactically."""
+    data = []
+    for p in props:
+        for coeffs, const, strict in py_sign_facts(p):
+            d = _fact_denom(p)
+            data.append(({a: c * d for a, c in coeffs.items()}, const * d, strict))
+    return find_certificate(data)
+
+
 def prove_false(pts: List[ProofTerm], certificate: Optional[List[int]] = None) -> ProofTerm:
     """Derive false from real comparison facts by linear reasoning.
 
     With ``certificate`` (one multiplier per normalised sign fact, in the
     order of :func:`sign_facts_of`) no search is done; the multipliers are
     replayed and checked by the kernel steps themselves.
+
+    The search reads the statements only (:func:`py_sign_facts`), so facts that
+    the certificate does not use are never touched. If it fails, it is repeated
+    on the normalised facts, which identify more atoms.
     """
-    sign_facts = sign_facts_of(pts)
-    if not sign_facts:
+    from holpy.macros.polynorm import refute
+    if not pts:
         raise LinarithException("real_linarith: no facts")
-    ks = certificate if certificate is not None else find_certificate(certificate_data(sign_facts))
-    return replay_certificate(sign_facts, list(ks))
+    if certificate is None:
+        try:
+            certificate = certificate_of([pt.prop for pt in pts])
+        except LinarithException:
+            sign_facts = sign_facts_of(pts)
+            return replay_certificate(sign_facts, find_certificate(certificate_data(sign_facts)))
+    count = [2 if pt.prop.is_equals() else 1 for pt in pts]
+    if len(certificate) != sum(count):
+        raise LinarithException("real_linarith: certificate has %d multipliers for %d facts"
+                                % (len(certificate), sum(count)))
+    if any(not isinstance(k, int) or k < 0 for k in certificate):
+        raise LinarithException("real_linarith: multipliers must be non-negative integers")
+    used, start = [], 0
+    for pt, n in zip(pts, count):
+        ks, start = certificate[start:start + n], start + n
+        if any(ks):  # the certificate counts a fact with its denominators cleared
+            d = _fact_denom(pt.prop)
+            used += [(f, k * d) for f, k in zip(comparisons(pt), ks) if k]
+    return refute([f for f, _ in used], [k for _, k in used])
 
 
 def _by_contradiction(goal: Term, pts: List[ProofTerm]) -> ProofTerm:
@@ -1110,18 +1181,17 @@ LINARITH_BASIS = {
         "not_le", "not_lt", "one_Suc", "sub_add", "sub_eq_0",
     ),
     "real": (
-        "real_add_assoc", "real_add_comm", "real_add_ldistrib", "real_add_lid",
-        "real_add_linv", "real_add_rdistrib", "real_add_rid", "real_add_rinv",
-        "real_div_lmul", "real_ge_to_le", "real_geq_to_leq", "real_le_add2",
-        "real_le_antisym", "real_le_lmul", "real_le_refl", "real_le_rneg",
-        "real_let_add2", "real_lt_add2", "real_lt_imp_le", "real_lt_mul", "real_lt_neq",
-        "real_lte_add2", "real_lte_antisym", "real_mul_lid", "real_mul_lneg",
-        "real_mul_lzero", "real_mul_rneg", "real_mul_rzero", "real_mult_assoc",
-        "real_mult_comm", "real_neg_0", "real_neg_add", "real_neg_neg", "real_not_geq",
-        "real_not_gt", "real_not_leq", "real_not_lt", "real_of_nat_add",
-        "real_of_nat_id", "real_of_nat_le", "real_of_nat_lt", "real_of_nat_mul",
-        "real_one_def", "real_poly_neg1", "real_poly_neg2", "real_pos", "real_sub_le",
-        "real_sub_lt", "real_zero_def",
+        "real_add_ac3", "real_add_assoc", "real_add_comm", "real_add_ldistrib", "real_add_lid",
+        "real_add_linv", "real_add_rdistrib", "real_add_rid", "real_add_rinv", "real_div_lmul",
+        "real_ge_to_le", "real_geq_to_leq", "real_le_add2", "real_le_antisym", "real_le_lmul",
+        "real_le_refl", "real_le_rneg", "real_let_add2", "real_lt_add2", "real_lt_imp_le",
+        "real_lt_mul", "real_lt_neq", "real_lte_add2", "real_lte_antisym", "real_mul_lid",
+        "real_mul_lneg", "real_mul_lzero", "real_mul_rid", "real_mul_rneg", "real_mul_rzero",
+        "real_mult_assoc", "real_mult_comm", "real_neg_0", "real_neg_add", "real_neg_neg",
+        "real_not_geq", "real_not_gt", "real_not_leq", "real_not_lt", "real_of_nat_add",
+        "real_of_nat_id", "real_of_nat_le", "real_of_nat_lt", "real_of_nat_mul", "real_one_def",
+        "real_poly_neg1", "real_poly_neg2", "real_pos", "real_sub_le", "real_sub_lt",
+        "real_zero_def",
     ),
 }
 
