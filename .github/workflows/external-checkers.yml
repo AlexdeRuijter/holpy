@@ -43,3 +43,43 @@ jobs:
           key: hol-light-${{ hashFiles(matrix.pin_file) }}-ubuntu-24.04
       - name: Re-run ${{ matrix.checker }}
         run: scripts/external_checkers/${{ matrix.checker }}.sh
+
+  # Lean, in two jobs: compiling a Lean file can run any code in it, so the machine that judges
+  # the proofs never compiles them. It takes only the compiled proofs from the first job.
+  lean-build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: pip install -e .
+      - run: scripts/external_checkers/lean.sh build
+      - uses: actions/upload-artifact@v7
+        with:
+          name: lean-proofs
+          path: certificates/lean/.lake/build/lib/lean/HolPy/*.olean
+          include-hidden-files: true
+          if-no-files-found: error
+
+  lean-audit:
+    needs: lean-build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: pip install -e .
+      # into a folder of its own, so that nothing in it can take the place of a checked-out file
+      - uses: actions/download-artifact@v8
+        with:
+          name: lean-proofs
+          path: ${{ runner.temp }}/lean-proofs
+      - name: Take the compiled proofs, and only those
+        run: |
+          mkdir -p certificates/lean/.lake/build/lib/lean/HolPy
+          cp "$RUNNER_TEMP"/lean-proofs/*.olean certificates/lean/.lake/build/lib/lean/HolPy/
+      - run: scripts/external_checkers/lean.sh audit

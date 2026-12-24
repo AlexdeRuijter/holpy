@@ -18,6 +18,7 @@ import re
 from dataclasses import dataclass
 from typing import Iterable
 
+from holpy.kernel import theory
 from holpy.logic import basic
 from holpy.pyproof.imports import import_of
 from holpy.proofs import levels
@@ -74,23 +75,60 @@ def _status(item) -> str:
 _index_cache: dict[tuple, dict] = {}
 
 
-def theorem_index(username: str = "master") -> dict[str, tuple[str, str, tuple[str, ...]]]:
-    """``{theorem: (theory, status, names in its stored proof)}`` for the loaded theories."""
+def _in_current_theory(name: str, thy_name: str, username: str) -> bool:
+    """Whether the current theory has everything ``thy_name`` says before it states ``name``: its
+    imports, and its own items up to there. Equal text means nothing if the constants in it
+    are defined differently."""
+    for nm in basic.get_import_order([thy_name], username):
+        for item in basic.theory_cache[username][nm].get("content", ()):
+            if nm == thy_name and item.name == name:
+                return True
+            for ext in item.get_extension() if item.error is None else ():
+                if ext.is_theorem():
+                    if not (theory.thy.has_theorem(ext.name)
+                            and theory.thy.get_theorem(ext.name, svar=False) == ext.th):
+                        return False
+                elif ext.is_constant() and not theory.thy.has_term_sig(ext.name):
+                    return False
+                elif ext.is_tconst() and not theory.thy.has_type_sig(ext.name):
+                    return False
+    return True
+
+
+def _current(name: str, found: list[tuple], username: str) -> tuple | None:
+    """Of the theorems with this name in all theories read so far, the one that the current
+    theory has. If that leaves several, the least trusted: no proof and no source comes first,
+    a proof last."""
+    same = found
+    if theory.thy.has_theorem(name):
+        prop = theory.thy.get_theorem(name, svar=False).prop
+        same = [f for f in found if f[3] == prop]
+    if len(same) > 1:
+        same = [f for f in same if _in_current_theory(name, f[0], username)] or same
+    return min(same, default=None, key=lambda f: 2 if f[1] == "proved" else
+               1 if f[1] == "no proof" and import_of(f[0], name) else 0)
+
+
+def theorem_index(username: str = "master") -> dict[str, list[tuple]]:
+    """``{theorem: [(theory, status, names in its stored proof, statement)]}`` for the theories
+    read so far; a name can be in several that do not import each other."""
     cache = basic.theory_cache.get(username, {})
     key = tuple(sorted((nm, len(c.get("content", ()))) for nm, c in cache.items()))
     if key in _index_cache:
         return _index_cache[key]
-    raw = {}
+    raw: set[str] = set()
+    found = []
     for nm, c in cache.items():
         for item in c.get("content", ()):
-            if item.ty in ("thm", "thm.ax") and getattr(item, "name", None):
-                raw.setdefault(item.name, (nm, item))
-    index = {}
-    for name, (nm, item) in raw.items():
+            if item.ty in ("thm", "thm.ax") and item.error is None:
+                raw.add(item.name)
+                found.append((item.name, nm, item))
+    index: dict[str, list[tuple]] = {}
+    for name, nm, item in found:
         proof = getattr(item, "proof", None) or []
         mentioned = sorted({w for line in proof for w in _WORD.findall(str(line.get("args", "")))
                             if w in raw and w != name})
-        index[name] = (nm, _status(item), tuple(mentioned))
+        index.setdefault(name, []).append((nm, _status(item), tuple(mentioned), item.prop))
     _index_cache.clear()
     _index_cache[key] = index
     return index
@@ -114,7 +152,13 @@ def inherited_of(cited: Iterable[str], *, username: str = "master",
             if name in seen or name not in index or name in skip:
                 continue
             seen.add(name)
-            thy_name, status, mentioned = index[name]
+            entry = _current(name, index[name], username)
+            if entry is None:
+                # the current theory has another statement under this name
+                found.setdefault(name, Inherited(name, "?", "no proof",
+                                                 "direct" if name == root else root))
+                continue
+            thy_name, status, mentioned, _ = entry
             if status != "proved" and not (status == "axiom" and thy_name in BASE_LOGIC):
                 via = "direct" if name == root else root
                 if name not in found or (via == "direct" and found[name].via != "direct"):

@@ -8,6 +8,13 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- **Imports from Lean's Mathlib** (library). A library statement can be proved in Lean, checked by a
+  separate audit, and used in HolPy without Lean. Reports list it under `import:mathlib` (a theorem
+  Mathlib has) or `import:lean` (a Lean proof of ours), never as proved. Only the
+  constants in `library/meta/lean_constants.json` can be used; each entry has the constant's exact
+  Lean definition and the HolPy definitions and axioms that were proved for it.
+- **Theory `probability`** (library): `prob_space`, limits of real sequences (`seq_lim`), partial
+  sums, and two imports from Lean: Fekete's lemma and the first Borel–Cantelli lemma.
 - **Facts about negligible sets are certified HOL Light imports** (library). HolPy and HOL Light
   define a negligible set of reals differently, so the constant is tied to HOL Light's by a
   theorem instead of its definition: HolPy proves `real_negligible_measure_0` (a set is
