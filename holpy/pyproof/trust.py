@@ -13,8 +13,10 @@ oracle decided (group ``oracle:<name>``, with its ``line``), ``"library"`` for a
 
 from __future__ import annotations
 
+import os
 from typing import Any, Iterable
 
+from holpy.pyproof import imports
 from holpy.pyproof.errors import Gap
 
 #: the order groups are shown in: gaps first, then sources of decreasing trust
@@ -52,8 +54,7 @@ def groups_of(gaps: Iterable[Gap], assumptions: Iterable[Any],
         entry = {"name": a.name, "theory": a.theory, "where": "library", "via": a.via,
                  "status": a.status}
         if a.source:
-            status, why = _certificate(a.theory, a.name) if a.source == "hol_light" else (
-                "unverified", "no certificates for this source")
+            status, why = _certificate(a.theory, a.name, a.source)
             entry.update(source=a.source, ref=a.ref, file=a.file, verified=status == "verified",
                          certificate=status, certificate_note=why)
         for grp in group_of_status(a.status, a.source):
@@ -61,17 +62,29 @@ def groups_of(gaps: Iterable[Gap], assumptions: Iterable[Any],
     return dict(sorted(out.items(), key=lambda kv: (_rank(kv[0]), kv[0])))
 
 
-def _certificate(theory_name: str, name: str) -> tuple[str, str]:
-    """What the stored certificate of a library import is worth now (hashes only; HOL Light
-    is not run). Imported here so that proofs without imports never load the package."""
-    from holpy.certificates import hol_light, record
+def _certificate(theory_name: str, name: str, source: str) -> tuple[str, str]:
+    """What the stored certificate of a library import is worth now (hashes only; the outside
+    system is not run). Imported here so that proofs without imports never load the package."""
+    from holpy.certificates import hol_light, lean, record
+    from holpy.logic import basic
     global _CERTS
+    if source in lean.SOURCES:
+        key = f"{theory_name}.{name}"
+        files = [basic.user_file(n) for n in basic.get_import_order([theory_name])]
+        library = tuple((str(f), os.path.getmtime(f)) for f in files)
+        if (key, library) not in _LEAN:
+            _LEAN[key, library] = lean.recheck(key, imports.library_imports()[key])
+        return _LEAN[key, library]
+    if source != "hol_light":
+        return "unverified", "no certificates for this source"
     if _CERTS is None:
         _CERTS = (record.load_certified(), hol_light.ConstMap())
     return record.recheck(f"{theory_name}.{name}", record.library_lookup, *_CERTS)
 
 
 _CERTS = None
+#: Lean results, since each reads every item of the theory; for the library files as they were
+_LEAN: dict[Any, tuple[str, str]] = {}
 
 
 def _rank(group: str) -> int:
@@ -111,7 +124,10 @@ def describe(groups: dict[str, list[dict[str, Any]]]) -> list[str]:
                 tail = f"line {e['line']}" + (f", in {e['through']}" if e.get("through") else "")
                 parts.append(f"{label} ({tail})")
             else:
-                ref = f" = {e['ref']}" if e.get("ref") else ""
+                # a Lean proof of ours is not the theorem it starts from
+                ref = "" if not e.get("ref") else (
+                    f", our Lean proof, which mentions {e['ref']}" if e.get("source") == "lean"
+                    else f" = {e['ref']}")
                 if e.get("certificate"):
                     ref += " [verified]" if e["verified"] else f" [{e['certificate']}: {e['certificate_note']}]"
                 tail = e["theory"] + ("" if e["via"] == "direct" else f", through {e['via']}")

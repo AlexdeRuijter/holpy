@@ -9,7 +9,7 @@ from __future__ import annotations
 import json
 import unittest
 
-from holpy.certificates import build, canon, hol_light, record, runner
+from holpy.certificates import build, canon, hol_light, native, record, runner
 from holpy.kernel import term as T
 from holpy.kernel.type import NatType, RealType
 from holpy.logic import basic
@@ -178,7 +178,8 @@ class RecheckTest(unittest.TestCase):
 
     def test_every_library_import_is_verified(self):
         imports = json.loads(build.IMPORTS_PATH.read_text(encoding="utf-8"))
-        keys = [k for k in imports if not k.startswith("_")]
+        keys = [k for k, e in imports.items()
+                if not k.startswith("_") and e["source"] == "hol_light"]
         self.assertEqual(len(keys), 151)
         memo: dict = {}
         for key in keys:
@@ -315,6 +316,26 @@ class ReportTest(unittest.TestCase):
         # a step imported inside a proof has no certificate yet and says so
         step = cm.report["complete"].groups["import:hol_light"][0]
         self.assertIs(step["verified"], False)
+
+
+class NativeTest(unittest.TestCase):
+    def test_units_are_cut_between_phrases(self):
+        phrase = "let a =\n  1;;\n\n(* ------ *)\n(* text *)\n(* ------ *)\n\n"
+        open_phrase = "let b =\n(* ------ *)\n  2;;\n\n"
+        text = '#1 "f.ml"\n' + phrase * 3 + open_phrase * 3 + phrase
+        units = native.split_units(text, limit=5)
+        self.assertGreater(len(units), 2)
+        for unit in units[:-1]:
+            self.assertTrue(unit.rstrip().endswith(";;"))
+        # nothing is lost, and every later unit starts with the line it was cut at
+        lines = text.split("\n")
+        joined: list[str] = units[0].rstrip("\n").split("\n")
+        for unit in units[1:]:
+            directive, _, rest = unit.partition("\n")
+            number = int(directive.split()[0][1:])
+            self.assertEqual(rest.split("\n")[0], lines[number])
+            joined += rest.rstrip("\n").split("\n")
+        self.assertEqual([x for x in joined if x], [x for x in lines if x])
 
 
 @unittest.skipUnless(runner.hol_light_dir(), "needs HOLLIGHT_DIR (a built HOL Light checkout)")

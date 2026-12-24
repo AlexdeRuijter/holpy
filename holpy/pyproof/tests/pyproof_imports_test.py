@@ -93,7 +93,7 @@ def f(S: Set[real]):
         self.assertEqual(import_of("realset", "sup_exists")["file"], "sets.ml")
         self.assertEqual(import_of("real", "real_arch_simple")["source"], "hol_light")
         for key, rec in library_imports().items():
-            self.assertEqual(rec["source"], "hol_light", key)
+            self.assertIn(rec["source"], ("hol_light", "mathlib", "lean"), key)
             self.assertIn("name", rec, key)  # empty unless the library itself establishes it
 
 

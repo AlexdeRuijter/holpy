@@ -3585,9 +3585,28 @@ lcm	lcm_eq_mult	ok		lcm m n = m * n ⟷ m = 0 ∨ n = 0 ∨ coprime m n	301		0.4
 lcm	max_le_lcm_eq	ok		max m n ≤ lcm m n ⟷ m = 0 ⟷ n = 0	172		0.06	
 lcm	max_le_lcm	ok		m = 0 ⟷ n = 0 ⟶ max m n ≤ lcm m n	6		0.01	
 limits	has_limit_D1	ok		has_limit f x ⟶ 0 < e ⟶ (∃N. ∀n. N ≤ n ⟶ abs (f n - x) < e)	9		0.01	
-limits	has_limit_D2	ok		has_limit f x ⟶ 0 < e ⟶ (∃n. abs (f n - x) < e)	252		0.05	
-limits	has_limit_unique	ok		has_limit f x ⟶ has_limit f y ⟶ x = y	6048		2.27	
-limits	has_limit_add	ok		has_limit f x ⟶ has_limit g y ⟶ has_limit (λn. f n + g n) (x + y)	8329		3.68	
+limits	has_limit_D2	ok		has_limit f x ⟶ 0 < e ⟶ (∃n. abs (f n - x) < e)	50		0.02	
+limits	has_limit_unique	ok		has_limit f x ⟶ has_limit f y ⟶ x = y	5887		2.80	
+limits	has_limit_add	ok		has_limit f x ⟶ has_limit g y ⟶ has_limit (λn. f n + g n) (x + y)	7575		2.69	
+probability	expect_pos_unique	ok		expect_pos M P X p ⟶ expect_pos M P X q ⟶ p = q	264		0.08	
+probability	expect_unique	ok		has_expect M P X p ⟶ has_expect M P X q ⟶ p = q	982		0.40	
+probability	fekete	noproof		subadditive u ⟶ (∃b. ∀n. b ≤ u n / of_nat n) ⟶ (∃l. seq_lim (λn. u n / of_nat n) l)	0		0.00	
+probability	borel_cantelli	noproof		prob_space M P ⟶ (∀n. A n ∈ M) ⟶ (∀n. psum (λi. P (A i)) n ≤ b) ⟶ P ({x. ∀N. ∃n. N ≤ n ∧ x ∈ A n}) = 0	0		0.00	
+probability	expect_indicator	noproof		prob_space M P ⟶ A ∈ M ⟶ has_expect M P (λw. if w ∈ A then 1 else 0) (P A)	0		0.00	
+probability	expect_add	noproof		has_expect M P X p ⟶ has_expect M P Y q ⟶ has_expect M P (λw. X w + Y w) (p + q)	0		0.00	
+probability	expect_scale	noproof		has_expect M P X p ⟶ has_expect M P (λw. c * X w) (c * p)	0		0.00	
+probability	expect_mono	noproof		has_expect M P X p ⟶ has_expect M P Y q ⟶ (∀w. X w ≤ Y w) ⟶ p ≤ q	0		0.00	
+probability	jensen	noproof		(∀x. ∀y. ∀u. ∀v. 0 ≤ u ⟶ 0 ≤ v ⟶ u + v = 1 ⟶ g (u * x + v * y) ≤ u * g x + v * g y) ⟶ has_expect M P X p ⟶ has_expect M P (λw. g (X w)) q ⟶ g p ≤ q	0		0.00	
+probability	hoeffding_series	noproof		indep M P X ⟶ (∀i. ∀w. b i ≤ X i w ∧ X i w ≤ c i) ⟶ (∀i. has_expect M P (X i) (p i)) ⟶ 0 ≤ t ⟶ seq_lim (psum (λk. -(2 * t ^ (2::nat) / psum (λi. (c i - b i) ^ (2::nat)) n) ^ k / of_nat (fact k))) e ⟶ P ({w. t ≤ psum (λi. X i w - p i) n}) ≤ e	0		0.00	
+probability	azuma_series	noproof		martingale M P F X ⟶ (∀k. ∀w. abs (X (Suc k) w - X k w) ≤ c k) ⟶ 0 ≤ t ⟶ seq_lim (psum (λk. -(t ^ (2::nat) / (2 * psum (λi. c i ^ (2::nat)) n)) ^ k / of_nat (fact k))) e ⟶ P ({w. t ≤ X n w - X 0 w}) ≤ e	0		0.00	
+probability	optional_stopping	noproof		martingale M P F X ⟶ (∀n. {w. T w ≤ n} ∈ F n) ⟶ (∀w. T w ≤ N) ⟶ has_expect M P (X 0) p ⟶ has_expect M P (λw. X (T w) w) p	0		0.00	
+probability	doob_maximal	noproof		submartingale M P F X ⟶ (∀k. ∀w. 0 ≤ X k w) ⟶ 0 ≤ c ⟶ has_expect M P (X n) p ⟶ c * P ({w. ∃k. k ≤ n ∧ c ≤ X k w}) ≤ p	0		0.00	
+probability	submartingale_convergence	noproof		submartingale M P F X ⟶ (∀n. ∀p. has_expect M P (λw. abs (X n w)) p ⟶ p ≤ b) ⟶ P ({w. ∃l. seq_lim (λn. X n w) l}) = 1	0		0.00	
+probability	fubini	noproof		(∀r. joint_event M N (λx. λy. f x y ≤ r)) ⟶ (∀x. has_expect N Q (λy. abs (f x y)) (g x)) ⟶ has_expect M P g c ⟶ (∀x. has_expect N Q (λy. f x y) (G x)) ⟶ (∀y. has_expect M P (λx. f x y) (H y)) ⟶ (∃r. has_expect M P G r ∧ has_expect N Q H r)	0		0.00	
+concentration	psum_eq_sum	ok		psum f (Suc n) = sum ({0..n}) f	1155		0.56	
+concentration	exp_seq_lim	ok		seq_lim (psum (λk. x ^ k / of_nat (fact k))) (exp x)	1451		0.44	
+concentration	hoeffding	ok		indep M P X ⟶ (∀i. ∀w. b i ≤ X i w ∧ X i w ≤ c i) ⟶ (∀i. has_expect M P (X i) (p i)) ⟶ 0 ≤ t ⟶ P ({w. t ≤ psum (λi. X i w - p i) n}) ≤ exp (-(2 * t ^ (2::nat) / psum (λi. (c i - b i) ^ (2::nat)) n))	18		0.04	
+concentration	azuma	ok		martingale M P F X ⟶ (∀k. ∀w. abs (X (Suc k) w - X k w) ≤ c k) ⟶ 0 ≤ t ⟶ P ({w. t ≤ X n w - X 0 w}) ≤ exp (-(t ^ (2::nat) / (2 * psum (λi. c i ^ (2::nat)) n)))	15		0.03	
 sat	encode_conj	noproof		(l ⟷ r1 ∧ r2) ⟷ (¬l ∨ r1) ∧ (¬l ∨ r2) ∧ (¬r1 ∨ ¬r2 ∨ l)	0		0.00	
 sat	encode_disj	noproof		(l ⟷ r1 ∨ r2) ⟷ (¬l ∨ r1 ∨ r2) ∧ (¬r1 ∨ l) ∧ (¬r2 ∨ l)	0		0.00	
 sat	encode_imp	noproof		(l ⟷ (r1 ⟶ r2)) ⟷ (¬l ∨ ¬r1 ∨ r2) ∧ (r1 ∨ l) ∧ (¬r2 ∨ l)	0		0.00	

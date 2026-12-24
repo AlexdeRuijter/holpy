@@ -8,6 +8,20 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- **Imports from Lean's Mathlib** (library). A library statement can be proved in Lean, checked by a
+  separate audit, and used in HolPy without Lean. Reports list it under `import:mathlib` (a theorem
+  Mathlib has) or `import:lean` (a Lean proof of ours), never as proved. Only the
+  constants in `library/meta/lean_constants.json` can be used; each entry has the constant's exact
+  Lean definition and the HolPy definitions and axioms that were proved for it.
+- **Theory `probability`** (library): `prob_space`, limits of real sequences (`seq_lim`), partial
+  sums, and two imports from Lean: Fekete's lemma and the first Borel–Cantelli lemma.
+- **Expectation, independence and martingales** (library, theory `probability`). `has_expect M P X m`
+  is defined by lower sums and proved in Lean to be Mathlib's integral; `indep`, `filtration`,
+  `martingale`, `submartingale` and `joint_event` are likewise proved equal to Mathlib's notions.
+  Imported from Lean: linearity and monotonicity of expectation, Jensen's inequality, Hoeffding's
+  and Azuma's inequalities, optional stopping at a bounded time, Doob's maximal inequality, the
+  submartingale convergence theorem and Fubini's theorem. The new theory `concentration` proves the
+  forms of Hoeffding's and Azuma's inequalities with `exp` in HolPy.
 - **Facts about negligible sets are certified HOL Light imports** (library). HolPy and HOL Light
   define a negligible set of reals differently, so the constant is tied to HOL Light's by a
   theorem instead of its definition: HolPy proves `real_negligible_measure_0` (a set is
@@ -130,6 +144,10 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Changed
 
+- **HOL Light certificates run in native code** when `HOLLIGHT_NATIVE=1` is set
+  (`holpy.certificates.native`): re-checking all of them takes about 3 minutes instead of 15,
+  after a one-time compile of about 5 minutes. CI on pull requests uses it; a release is still
+  checked from HOL Light's sources.
 - **A constant or type can be declared only once** (kernel). An overloaded constant such as `+`
   has one instance per type; a theory could declare or define an instance a second time, for
   example real `+` by `x + y = 0`, which contradicts its axioms. A second declaration of a type
