@@ -8,6 +8,19 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- **Facts about negligible sets are certified HOL Light imports** (library). HolPy and HOL Light
+  define a negligible set of reals differently, so the constant is tied to HOL Light's by a
+  theorem instead of its definition: HolPy proves `real_negligible_measure_0` (a set is
+  negligible exactly when it has measure 0), and HOL Light certifies the same statement
+  (`HAS_REAL_MEASURE_0`). `Union` is tied in the same way, by `member_Union`. Both are stored
+  before every import that mentions the constant. New imports: `has_real_integral_spike_conj`
+  (`HAS_REAL_INTEGRAL_SPIKE`), `real_negligible_sing` (`REAL_NEGLIGIBLE_SING`), and
+  `has_real_measure_real_negligible_unions_conj`, `_unions_image_conj` and
+  `_unions_image_strong_conj` (`HAS_REAL_MEASURE_REAL_NEGLIGIBLE_UNIONS`, `_IMAGE`,
+  `_IMAGE_STRONG`). `has_real_integral_spike`, `has_real_integral_negligible` and the three
+  statements about unions are proved from them. Proved theorems that rest on a statement that is
+  neither proved nor a certified import: 113 to 54. 262 statements are certified. Over the whole
+  library: ok 2,794, without proof 1,184, `sorry` 8, failing 1. No statement was changed.
 - **Four integral and measure facts are certified HOL Light imports** (library).
   `has_real_integral_alt_conj` (`HAS_REAL_INTEGRAL_ALT`), `has_real_integral_affinity_conj`
   (`HAS_REAL_INTEGRAL_AFFINITY`), `has_real_measure_real_interval_conj`
