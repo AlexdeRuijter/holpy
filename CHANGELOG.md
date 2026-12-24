@@ -8,6 +8,20 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- **Imports from Lean's Mathlib** (library). A library statement can be proved in Lean, checked by a
+  separate audit, and used in HolPy without Lean. Reports list it under `import:mathlib` (a theorem
+  Mathlib has) or `import:lean` (a Lean proof of ours), never as proved. Only the
+  constants in `library/meta/lean_constants.json` can be used; each entry has the constant's exact
+  Lean definition and the HolPy definitions and axioms that were proved for it.
+- **Theory `probability`** (library): `prob_space`, limits of real sequences (`seq_lim`), partial
+  sums, and two imports from Lean: Fekete's lemma and the first Borel–Cantelli lemma.
+- **Expectation, independence and martingales** (library, theory `probability`). `has_expect M P X m`
+  is defined by lower sums and proved in Lean to be Mathlib's integral; `indep`, `filtration`,
+  `martingale`, `submartingale` and `joint_event` are likewise proved equal to Mathlib's notions.
+  Imported from Lean: linearity and monotonicity of expectation, Jensen's inequality, Hoeffding's
+  and Azuma's inequalities, optional stopping at a bounded time, Doob's maximal inequality, the
+  submartingale convergence theorem and Fubini's theorem. The new theory `concentration` proves the
+  forms of Hoeffding's and Azuma's inequalities with `exp` in HolPy.
 - **Facts about negligible sets are certified HOL Light imports** (library). HolPy and HOL Light
   define a negligible set of reals differently, so the constant is tied to HOL Light's by a
   theorem instead of its definition: HolPy proves `real_negligible_measure_0` (a set is
@@ -96,6 +110,15 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
     lines. `optimise.objective("peephole")` or `"kernel"` switches it off.
   - All these macros expand to kernel steps; none is an oracle. Proofs stored in the library
     are not rewritten by this change.
+- **Fewer kernel steps in arithmetic proofs** (macros). `real_linarith`, `real_poly_cert`,
+  `real_ring`, `nat_linarith` and `mp_arith` expand to shorter proofs, so proofs that are already
+  stored check faster too. Over the library: 760,000 to 430,000 kernel steps.
+  - `holpy.macros.polynorm` brings linear and polynomial terms to normal form by merging sorted
+    sums. A contradiction is found by adding the facts used and normalising once, instead of
+    normalising after every fact. Facts the search did not use are no longer in the expansion.
+  - `congruence` also works under binders, and the last pass of the compiler shortens equations
+    under binders and instances of theorems.
+  - A test keeps the theorems these macros cite free of z3 and `sorry`.
 - **`compute`: checked computation on concrete values** (macro and pyproof). `by(compute)`
   proves a closed claim by evaluating it: exact rational arithmetic, `if`, bounded
   quantifiers (`all(... for i in range(5))`), sums over a range, datatypes and any function
@@ -122,7 +145,7 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ### Changed
 
 - **HOL Light certificates run in native code** when `HOLLIGHT_NATIVE=1` is set
-  (`holpy.certificates.native`): re-checking all of them takes about 3 minutes instead of 15,
+  (`holpy.certificates.native`): re-checking all of them takes 3 to 5 minutes instead of 15,
   after a one-time compile of about 5 minutes. CI on pull requests uses it; a release is still
   checked from HOL Light's sources.
 - **A constant or type can be declared only once** (kernel). An overloaded constant such as `+`

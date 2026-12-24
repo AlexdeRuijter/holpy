@@ -408,7 +408,9 @@ def expand_powers(t: Term) -> ProofTerm:
 class RealRingMacro(Macro):
     """``real_ring lhs = rhs``: an identity of commutative-ring arithmetic on real.
 
-    Powers with a numeral exponent are written out as products
+    Both sides are brought to normal form by :class:`~holpy.macros.polynorm.PolyNorm`.
+    If the normal forms differ (a compound atom such as ``sin (x ^ 2)`` may need rewriting
+    inside), powers with a numeral exponent are written out as products
     (:func:`expand_powers`), subtraction and negation with the coefficient ``-1``
     (``real_poly_neg2``, ``real_poly_neg1``). Both sides are then brought to
     sums of sorted products by the normaliser of ``semiring_norm`` with the
@@ -436,6 +438,12 @@ class RealRingMacro(Macro):
         if missing:
             raise SemiringException("real_ring needs the theory real (missing %s)"
                                     % ", ".join(missing))
+        from holpy.macros.polynorm import ring_equation
+        eq = ring_equation(goal.lhs, goal.rhs)
+        if eq is not None:
+            return eq
+
+        # Atoms that are equal only after the powers and signs inside them are rewritten.
         unfold_sub = top_conv(try_conv(rewr_conv("real_poly_neg2")))
         unfold_neg = top_conv(try_conv(_NegConv()))
         norm = Normaliser(_laws(" ".join(REAL_RING_LAWS), []))
@@ -465,9 +473,17 @@ class RealRingMacro(Macro):
 #: Library theorems ``real_ring`` cites (see :data:`~holpy.macros.linarith.LINARITH_BASIS`,
 #: which covers the ``real_linarith`` step inside it).
 RING_BASIS = {
-    "nat": ("add_1_right", "bit0_Suc", "bit1_Suc", "nat_of_nat_def", "one_Suc"),
-    "real": REAL_RING_LAWS + ("real_nat_power_def_1", "real_nat_power_def_2", "real_poly_neg1",
-                              "real_poly_neg2", "real_pow_1"),
+    "nat": ("add_0_right", "add_1_left", "add_1_right", "bit0_Suc", "bit1_Suc",
+            "mult_0_right", "mult_1_left", "mult_1_right", "nat_of_nat_def", "one_Suc"),
+    "real": REAL_RING_LAWS + (
+        "real_add_ac3", "real_add_lid", "real_add_linv", "real_add_rid", "real_div_lmul",
+        "real_lt_neq", "real_mul_lid", "real_mul_linv", "real_mul_lneg", "real_mul_lzero",
+        "real_mul_rid", "real_mul_rneg", "real_mul_rzero", "real_nat_power_def_1",
+        "real_nat_power_def_2",
+        "real_neg_0", "real_neg_add", "real_neg_neg", "real_of_nat_add", "real_of_nat_id",
+        "real_of_nat_lt", "real_of_nat_mul", "real_one_def", "real_poly_neg1", "real_poly_neg2",
+        "real_pos", "real_pow_1", "real_zero_def",
+    ),
 }
 
 RealRingMacro.basis = RING_BASIS
