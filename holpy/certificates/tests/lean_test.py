@@ -30,6 +30,10 @@ class LeanTest(unittest.TestCase):
         cls.accepted = lean.load_accepted()
         cls.data = json.loads(lean.CONSTANTS_PATH.read_text("utf-8"))
 
+    def setUp(self):
+        # Every test starts in `probability`, whatever theory the test before it left in force.
+        basic.load_theory("probability")
+
     @classmethod
     def tearDownClass(cls):
         basic.load_theory("logic_base")
