@@ -305,6 +305,8 @@ def compile_in_place(fn: Callable[..., Any], place: tuple[str, Any], *,
             if ct.prop != normal_term(stored):  # `~A` / `A --> false`, eta
                 ct.pt = defeq.convert(ct.pt, normal_term(stored)) or ct.pt
             ct.pt = to_stored(ct.pt, stored)  # `>=`
+            if optimise.ENABLED:  # the conversion's own steps
+                ct.pt = optimise.optimise(ct.pt)
             ct.prop = ct.pt.prop
     finally:
         session.IN_PLACE.pop()

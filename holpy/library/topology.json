@@ -200,104 +200,75 @@
         },
         {
             "name": "open_union",
-            "num_gaps": 1,
+            "num_gaps": 0,
             "proof": [
                 {
-                    "args": "is_topology S",
+                    "args": "is_topology_def, {'a: 'a, S: S}",
                     "id": "0",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ is_topology S ⟷ (∀U. ∀V. open_in S U ⟶ open_in S V ⟶ open_in S (U ∪ V)) ∧ (∀K. (∀U. U ∈ K ⟶ open_in S U) ⟶ open_in S (⋃K))"
+                },
+                {
+                    "args": "is_topology S",
+                    "id": "1",
                     "prevs": [],
                     "rule": "assume",
                     "th": "is_topology S ⊢ is_topology S"
                 },
                 {
-                    "args": "open_in S U",
-                    "id": "1",
-                    "prevs": [],
-                    "rule": "assume",
-                    "th": "open_in S U ⊢ open_in S U"
-                },
-                {
-                    "args": "open_in S V",
+                    "args": "",
                     "id": "2",
-                    "prevs": [],
-                    "rule": "assume",
-                    "th": "open_in S V ⊢ open_in S V"
-                },
-                {
-                    "args": "is_topology_def",
-                    "id": "3",
                     "prevs": [
-                        "0"
+                        "0",
+                        "1"
                     ],
-                    "rule": "rewrite_fact",
+                    "rule": "equal_elim",
                     "th": "is_topology S ⊢ (∀U. ∀V. open_in S U ⟶ open_in S V ⟶ open_in S (U ∪ V)) ∧ (∀K. (∀U. U ∈ K ⟶ open_in S U) ⟶ open_in S (⋃K))"
                 },
                 {
-                    "args": "conjD2",
+                    "args": "conjD1, {A: ∀A. ∀B. open_in S A ⟶ open_in S B ⟶ open_in S (A ∪ B), B: ∀K. (∀U. U ∈ K ⟶ open_in S U) ⟶ open_in S (⋃K)}",
+                    "id": "3",
+                    "prevs": [
+                        "2"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "is_topology S ⊢ ∀A. ∀B. open_in S A ⟶ open_in S B ⟶ open_in S (A ∪ B)"
+                },
+                {
+                    "args": "U",
                     "id": "4",
                     "prevs": [
                         "3"
                     ],
-                    "rule": "apply_theorem",
-                    "th": "is_topology S ⊢ ∀K. (∀U. U ∈ K ⟶ open_in S U) ⟶ open_in S (⋃K)"
+                    "rule": "forall_elim",
+                    "th": "is_topology S ⊢ ∀B. open_in S U ⟶ open_in S B ⟶ open_in S (U ∪ B)"
                 },
                 {
-                    "args": "{U, V}",
+                    "args": "V",
                     "id": "5",
                     "prevs": [
                         "4"
                     ],
-                    "rule": "forall_elim_gen",
-                    "th": "is_topology S ⊢ (∀U1. U1 ∈ {U, V} ⟶ open_in S U1) ⟶ open_in S (⋃({U, V}))"
+                    "rule": "forall_elim",
+                    "th": "is_topology S ⊢ open_in S U ⟶ open_in S V ⟶ open_in S (U ∪ V)"
                 },
                 {
-                    "args": "",
+                    "args": "is_topology S",
                     "id": "6",
-                    "prevs": [],
-                    "rule": "sorry",
-                    "th": "is_topology S, open_in S U, open_in S V ⊢ open_in S (U ∪ V)"
-                },
-                {
-                    "args": "",
-                    "id": "7",
                     "prevs": [
-                        "0",
-                        "1",
-                        "2",
-                        "6"
+                        "5"
                     ],
-                    "rule": "intros",
+                    "rule": "implies_intr",
                     "th": "⊢ is_topology S ⟶ open_in S U ⟶ open_in S V ⟶ open_in S (U ∪ V)"
                 }
             ],
             "prop": "is_topology S ⟶ open_in S U ⟶ open_in S V ⟶ open_in S (U ∪ V)",
-            "steps": [
-                {
-                    "fact_ids": [
-                        "0"
-                    ],
-                    "goal_id": "3",
-                    "method_name": "rewrite_fact",
-                    "sym": "",
-                    "theorem": "is_topology_def"
-                },
-                {
-                    "fact_ids": [
-                        "3"
-                    ],
-                    "goal_id": "4",
-                    "method_name": "apply_forward_step",
-                    "theorem": "conjD2"
-                },
-                {
-                    "fact_ids": [
-                        "4"
-                    ],
-                    "goal_id": "5",
-                    "method_name": "forall_elim",
-                    "s": "{U,V}"
-                }
-            ],
+            "source": {
+                "function": "open_union",
+                "line": 17,
+                "module": "scripts.library_pyproofs.topology"
+            },
             "ty": "thm",
             "vars": {
                 "S": "'a topology",

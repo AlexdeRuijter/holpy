@@ -39,17 +39,17 @@ from __future__ import annotations
 
 __all__ = ["SemiringException", "SemiringNormMacro", "Normaliser",
            "Laws", "OpLaws", "parse_names", "semiring_norm_conv",
-           "REAL_RING_LAWS", "RealRingMacro"]
+           "REAL_RING_LAWS", "RING_MAX_POWER", "RealRingMacro", "expand_powers"]
 
 from typing import Dict, List, Optional, Tuple
 
 from holpy.kernel import term_ord, theory
 from holpy.kernel.macro import Macro
 from holpy.kernel.proofterm import ProofTerm, refl
-from holpy.kernel.term import SVar, Term
+from holpy.kernel.term import Nat, SVar, Term
 from holpy.kernel.theory import register_macro
-from holpy.logic.conv import Conv, ConvException, arg1_conv, arg_conv, binop_conv, rewr_conv, \
-    top_conv, try_conv
+from holpy.logic.conv import Conv, ConvException, arg1_conv, arg_conv, binop_conv, bottom_conv, \
+    rewr_conv, top_conv, try_conv
 
 
 class SemiringException(Exception):
@@ -365,11 +365,51 @@ class _NegConv(Conv):
         return rewr_conv("real_poly_neg1").get_proof_term(t)
 
 
+#: Largest numeral exponent ``by(ring)`` writes out as a product; a larger power stays an
+#: atom of the normal form (writing it out would only make the normal form huge).
+RING_MAX_POWER = 32
+
+#: Per base type: the defining equations of ``x ^ n`` and ``x ^ 1 = x``, used to write a
+#: power with a numeral exponent as a product.
+_POWER_LAWS = {"nat": ("nat_nat_power_def_1", "nat_nat_power_def_2", "exp_1"),
+               "real": ("real_nat_power_def_1", "real_nat_power_def_2", "real_pow_1")}
+
+
+def expand_powers(t: Term) -> ProofTerm:
+    """``t = t'`` where every ``x ^ k`` in ``t`` with a numeral ``k <= RING_MAX_POWER`` is
+    written as ``x * (x * ... x)``, by the defining equations of ``^`` (with ``k`` read as
+    ``Suc (k - 1)``). The ring normalisers treat ``x ^ k`` as an opaque atom, so without
+    this ``x ^ 2 = x * x`` is not closed. Returns ``t = t`` when nothing is expanded or the
+    theory lacks the laws."""
+    from holpy.data.nat import Suc, nat_conv
+
+    class PowConv(Conv):
+        def get_proof_term(self, t: Term) -> ProofTerm:
+            if not (t.is_nat_power() and t.arg.is_number()):
+                raise ConvException("not a power with a numeral exponent")
+            laws = _POWER_LAWS.get(getattr(t.get_type(), "name", None))
+            k = t.arg.dest_number()
+            if laws is None or not all(theory.thy.has_theorem(n) for n in laws) \
+                    or k > RING_MAX_POWER:
+                raise ConvException("power not expanded")
+            zero, suc, one = laws
+            if k == 0:
+                return rewr_conv(zero).get_proof_term(t)
+            if k == 1:
+                return rewr_conv(one).get_proof_term(t)
+            k_suc = nat_conv().get_proof_term(Suc(Nat(k - 1)))  # Suc (k - 1) = k
+            pt = ProofTerm.reflexive(t.fun).combination(k_suc.symmetric())
+            return pt.on_rhs(rewr_conv(suc), arg_conv(self))
+
+    return bottom_conv(try_conv(PowConv())).get_proof_term(t)
+
+
 @register_macro("real_ring")
 class RealRingMacro(Macro):
     """``real_ring lhs = rhs``: an identity of commutative-ring arithmetic on real.
 
-    Subtraction and negation are first written with the coefficient ``-1``
+    Powers with a numeral exponent are written out as products
+    (:func:`expand_powers`), subtraction and negation with the coefficient ``-1``
     (``real_poly_neg2``, ``real_poly_neg1``). Both sides are then brought to
     sums of sorted products by the normaliser of ``semiring_norm`` with the
     laws ``REAL_RING_LAWS``. Two sums that differ only in numeral coefficients
@@ -402,9 +442,10 @@ class RealRingMacro(Macro):
 
         def side(t: Term) -> ProofTerm:
             try:
-                p1 = unfold_sub.get_proof_term(t)
+                p0 = expand_powers(t)
+                p1 = unfold_sub.get_proof_term(p0.rhs)
                 p2 = unfold_neg.get_proof_term(p1.rhs)
-                return p1.transitive(p2).transitive(norm.norm(p2.rhs))
+                return p0.transitive(p1).transitive(p2).transitive(norm.norm(p2.rhs))
             except ConvException as e:
                 raise SemiringException("real_ring: %s" % e.str)
 
@@ -419,3 +460,14 @@ class RealRingMacro(Macro):
             raise SemiringException("real_ring: the sides are not equal as polynomials:\n  %s\n  %s"
                                     % (pl.rhs, pr.rhs))
         return pl.transitive(mid).transitive(pr.symmetric())
+
+
+#: Library theorems ``real_ring`` cites (see :data:`~holpy.macros.linarith.LINARITH_BASIS`,
+#: which covers the ``real_linarith`` step inside it).
+RING_BASIS = {
+    "nat": ("add_1_right", "bit0_Suc", "bit1_Suc", "nat_of_nat_def", "one_Suc"),
+    "real": REAL_RING_LAWS + ("real_nat_power_def_1", "real_nat_power_def_2", "real_poly_neg1",
+                              "real_poly_neg2", "real_pow_1"),
+}
+
+RealRingMacro.basis = RING_BASIS

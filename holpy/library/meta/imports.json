@@ -564,5 +564,53 @@
   "real.real_lt_01": {
     "source": "hol_light",
     "name": "REAL_LT_01"
+  },
+  "metric.eventually_and": {
+    "source": "hol_light",
+    "name": "EVENTUALLY_AND"
+  },
+  "realanalysis.eventually_atreal_conj": {
+    "source": "hol_light",
+    "name": "EVENTUALLY_ATREAL"
+  },
+  "realanalysis.real_continuous_withinreal1_conj": {
+    "source": "hol_light",
+    "name": "real_continuous_withinreal"
+  },
+  "realintegral.has_real_integral_alt_conj": {
+    "source": "hol_light",
+    "name": "HAS_REAL_INTEGRAL_ALT"
+  },
+  "realintegral.has_real_integral_affinity_conj": {
+    "source": "hol_light",
+    "name": "HAS_REAL_INTEGRAL_AFFINITY"
+  },
+  "realintegral.has_real_measure_real_interval_conj": {
+    "source": "hol_light",
+    "name": "HAS_REAL_MEASURE_REAL_INTERVAL"
+  },
+  "realintegral.real_open_set_rational_conj": {
+    "source": "hol_light",
+    "name": "REAL_OPEN_SET_RATIONAL"
+  },
+  "realintegral.real_negligible_sing": {
+    "source": "hol_light",
+    "name": "REAL_NEGLIGIBLE_SING"
+  },
+  "realintegral.has_real_integral_spike_conj": {
+    "source": "hol_light",
+    "name": "HAS_REAL_INTEGRAL_SPIKE"
+  },
+  "realintegral.has_real_measure_real_negligible_unions_conj": {
+    "source": "hol_light",
+    "name": "HAS_REAL_MEASURE_REAL_NEGLIGIBLE_UNIONS"
+  },
+  "realintegral.has_real_measure_real_negligible_unions_image_conj": {
+    "source": "hol_light",
+    "name": "HAS_REAL_MEASURE_REAL_NEGLIGIBLE_UNIONS_IMAGE"
+  },
+  "realintegral.has_real_measure_real_negligible_unions_image_strong_conj": {
+    "source": "hol_light",
+    "name": "HAS_REAL_MEASURE_REAL_NEGLIGIBLE_UNIONS_IMAGE_STRONG"
   }
 }

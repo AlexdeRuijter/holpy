@@ -8,6 +8,62 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- **Facts about negligible sets are certified HOL Light imports** (library). HolPy and HOL Light
+  define a negligible set of reals differently, so the constant is tied to HOL Light's by a
+  theorem instead of its definition: HolPy proves `real_negligible_measure_0` (a set is
+  negligible exactly when it has measure 0), and HOL Light certifies the same statement
+  (`HAS_REAL_MEASURE_0`). `Union` is tied in the same way, by `member_Union`. Both are stored
+  before every import that mentions the constant. New imports: `has_real_integral_spike_conj`
+  (`HAS_REAL_INTEGRAL_SPIKE`), `real_negligible_sing` (`REAL_NEGLIGIBLE_SING`), and
+  `has_real_measure_real_negligible_unions_conj`, `_unions_image_conj` and
+  `_unions_image_strong_conj` (`HAS_REAL_MEASURE_REAL_NEGLIGIBLE_UNIONS`, `_IMAGE`,
+  `_IMAGE_STRONG`). `has_real_integral_spike`, `has_real_integral_negligible` and the three
+  statements about unions are proved from them. Proved theorems that rest on a statement that is
+  neither proved nor a certified import: 113 to 54. 262 statements are certified. Over the whole
+  library: ok 2,794, without proof 1,184, `sorry` 8, failing 1. No statement was changed.
+- **Four integral and measure facts are certified HOL Light imports** (library).
+  `has_real_integral_alt_conj` (`HAS_REAL_INTEGRAL_ALT`), `has_real_integral_affinity_conj`
+  (`HAS_REAL_INTEGRAL_AFFINITY`), `has_real_measure_real_interval_conj`
+  (`HAS_REAL_MEASURE_REAL_INTERVAL`) and `real_open_set_rational_conj`
+  (`REAL_OPEN_SET_RATIONAL`). `has_real_integral_alt`, `has_real_integral_affinity`,
+  `has_real_measure_real_interval1` and `_interval2`, and `real_open_set_rational` are proved
+  from them. `real_integral_spike`, `real_negligible_translation` and `_rev`, and
+  `has_real_measure_translation_eq` are proved without an import of their own. 255 statements
+  are certified. Over the whole library: ok 2,788, without proof 1,185, `sorry` 8, failing 1.
+  No statement was changed.
+- **Three facts about nets are certified HOL Light imports** (library). Nets have no definition
+  in HolPy, so these can only come from outside: `eventually_and` (`EVENTUALLY_AND`),
+  `eventually_atreal_conj` (`EVENTUALLY_ATREAL`) and `real_continuous_withinreal1_conj`
+  (`real_continuous_withinreal`). `eventually_atreal`, `real_continuous_withinreal1` and
+  `eventually_forall` are proved from them, and `eventually_withinreal` and
+  `reallim_sequentially_within` without a new import of their own. Proved theorems that rest on
+  a statement that is neither proved nor a certified import: 728 to 124. 250 statements are
+  certified. Over the whole library: ok 2,779, without proof 1,190, `sorry` 8, failing 1. No
+  statement was changed.
+- **Chain rule, intermediate value theorem, Taylor's theorem and the inverse trigonometric
+  functions are proved** (library). 132 statements of `realanalysis`, `realderivative`,
+  `realseries` and `transcendentals` that had no proof now have one, written in pyproof, and 28
+  helper lemmas are new. Among them `real_diff_chain_within`,
+  `has_real_derivative_transform_within`, `real_ivt_increasing`, `real_ivt_decreasing`,
+  `has_real_derivative_inverse_strong`, `real_taylor`, `real_series_comparison_uniform`,
+  `sin_asn`, `asn_bounds`, the derivatives of asn and acs, and continuity of real powers. Many
+  of the proofs rest on `eventually_and`, `eventually_atreal` and `eventually_withinreal`, which
+  are stored without proof: nets have no definition in the library. Over the whole library:
+  ok 2,774, without proof 1,192, `sorry` 9, failing 1. No statement was changed.
+- **exp, sin and cos are proved from their series** (library). `exp_sums`, `cos_sums` and
+  `sin_sums` link the definitions to `real_sums`; from them follow `real_exp_0`,
+  `real_exp_add`, the derivatives of exp, sin and cos, `sin_circle`, `sin_add`, `cos_add`,
+  `sin_neg`, `cos_neg`, `sin_nearzero`, the derivatives of log and atn, and `sin_series` and
+  `cos_series`. All 15 stored proofs in `transcendentals` that failed to replay and 12 with a
+  `sorry` are replaced by pyproof proofs. Over the whole library: ok 2,614, without proof
+  1,324, `sorry` 9, failing 1 (`sum_pos_lt`, which is false as stated).
+- **278 more library theorems replay cleanly** (library). Proofs written in pyproof
+  (`scripts/library_pyproofs/`) replace missing, `sorry` and failing proofs in `logic`, `hoare`,
+  `gcl`, `set`, `card`, `topology`, `misc`, `metric`, `realset`, `real`, `floor`, `sums`, `gcd`,
+  `prime`, `interval_arith`, `realintegral`, `realanalysis`, `realderivative`, `realseries`,
+  `realgamma` and the `trig_*` theories; 30 of them are new helper lemmas. Over the whole
+  library: ok 2,212 to 2,490, without proof 1,550 to 1,360, `sorry` 60 to 23, failing 37 to 16.
+  No statement was changed. Statements found false were left without proof.
 - **Proofs that read more like Python** (pyproof). All additions; existing proofs compile as
   before.
   - Names come from ordinary assignments: `h1, h2 = given(P, Q)` names hypotheses, and
@@ -27,6 +83,19 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   - `by(reason, witness=t)` proves the instance by `reason`, and `by(witness=t)` also finds an
     instance of a fact in scope. `linarith` proves `False` from contradictory facts.
   - `scripts/library_pyproofs/limits.py` is rewritten in this style.
+- **Smaller stored proofs from pyproof.** Same statements, same proof language, kernel
+  unchanged; only what the compiler writes is shorter.
+  - Non-linear real arithmetic (`by(nlinarith)`, `by(arith)`, and `by(linarith)` on products)
+    is one line of the new macro `real_poly_cert`, which records which facts and products of
+    facts to add up. Checking replays that sum and searches for nothing. Before, every
+    pairwise product was multiplied out in the stored proof, used or not.
+  - `by(ring)` over the reals is one `real_ring` line; the macro now also expands numeral
+    powers.
+  - A last pass (`holpy.pyproof.compress`) derives equational steps by the new macro
+    `congruence`, and uses `rewrite_fact`, `intros` and `apply_fact`, where that leaves fewer
+    lines. `optimise.objective("peephole")` or `"kernel"` switches it off.
+  - All these macros expand to kernel steps; none is an oracle. Proofs stored in the library
+    are not rewritten by this change.
 - **`compute`: checked computation on concrete values** (macro and pyproof). `by(compute)`
   proves a closed claim by evaluating it: exact rational arithmetic, `if`, bounded
   quantifiers (`all(... for i in range(5))`), sums over a range, datatypes and any function
@@ -56,6 +125,10 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   (`holpy.certificates.native`): re-checking all of them takes about 3 minutes instead of 15,
   after a one-time compile of about 5 minutes. CI on pull requests uses it; a release is still
   checked from HOL Light's sources.
+- **A constant or type can be declared only once** (kernel). An overloaded constant such as `+`
+  has one instance per type; a theory could declare or define an instance a second time, for
+  example real `+` by `x + y = 0`, which contradicts its axioms. A second declaration of a type
+  was accepted too. Both are now refused. No theory in the library did this.
 - **Library proof sources for more theories** (scripts). `scripts/prove_library_gaps.py` lists
   one pyproof module per theory, 26 theories now. A module can declare the helper theorems it
   adds in its own `NEW` list, and the script writes their statements into the theory file
@@ -74,6 +147,11 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - **Stored pyproof proofs in `floor` and `realintegral` refreshed** (library). They had been
   stored by an older pyproof compiler, so `scripts/prove_library_gaps.py` rewrote them on every
   run. A second run now changes nothing.
+- **Checking proofs takes about a fifth less time**, with identical results. Reading a
+  statement no longer runs one parser step per operator priority (`holpy.syntax.lalr_driver`,
+  same tables and errors as Lark's loop), rewriting skips rules whose head cannot match, and
+  types are shared instead of copied when a substitution changes nothing. The test suite runs
+  in parallel with `pytest -n auto --dist loadfile` (`pytest-xdist`, a new dev dependency).
 
 ## [0.3.0] - 2026-12-17
 

@@ -81,7 +81,8 @@ class ProofTerm:
         if self.rule == 'sorry':
             self.gaps = [self.th]
         else:
-            self.gaps = list(set(sum([prev.gaps for prev in self.prevs], [])))
+            gaps = [gap for prev in self.prevs for gap in prev.gaps]
+            self.gaps = list(set(gaps)) if gaps else gaps
 
         # Used for checking
         self.checked = False
