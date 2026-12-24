@@ -264,7 +264,7 @@ class Term:
             raise TypeError
 
     def __hash__(self) -> int:
-        if not hasattr(self, "_hash_val"):
+        if "_hash_val" not in self.__dict__:
             if self.is_svar():
                 self._hash_val = hash(("SVAR", self.name, self.T))
             elif self.is_var():
@@ -399,9 +399,10 @@ class Term:
         """Returns type of the term with minimal type checking."""
         def rec(t: Term, bd_vars):
             """Helper function. bd_vars is the list of types of the bound variables."""
-            if t.is_svar() or t.is_var() or t.is_const():
+            ty = t.ty
+            if ty == Term.SVAR or ty == Term.VAR or ty == Term.CONST:
                 return t.T
-            elif t.is_comb():
+            elif ty == Term.COMB:
                 type_fun = rec(t.fun, bd_vars)
                 if type_fun.is_fun():
                     return type_fun.range_type()
@@ -934,9 +935,10 @@ class Term:
     def checked_get_type(self) -> Type:
         """Perform type-checking and return the type of self."""
         def rec(t, bd_vars):
-            if t.is_svar() or t.is_var() or t.is_const():
+            ty = t.ty
+            if ty == Term.SVAR or ty == Term.VAR or ty == Term.CONST:
                 return t.T
-            elif t.is_comb():
+            elif ty == Term.COMB:
                 funT = rec(t.fun, bd_vars)
                 argT = rec(t.arg, bd_vars)
                 if not funT.is_fun():

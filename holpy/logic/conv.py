@@ -392,12 +392,16 @@ class rewr_conv(Conv):
         if len(self.As) != len(self.conds):
             raise ConvException("rewr_conv: number of conds does not agree")
 
-        inst = Inst()
-        ts = [cond.prop for cond in self.conds]
         if not self.sym:
             lhs = self.C.lhs
         else:
             lhs = self.C.rhs
+        if not matcher.may_match(lhs, t):
+            # Most attempts of a sweep over a term end here; matching would fail too.
+            raise ConvException("rewr_conv: cannot match left side")
+
+        inst = Inst()
+        ts = [cond.prop for cond in self.conds]
         try:
             inst = matcher.first_order_match_list(self.As, ts, inst)
             inst = matcher.first_order_match(lhs, t, inst)

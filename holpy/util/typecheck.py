@@ -34,6 +34,10 @@ def checkinstance(*args: Any) -> None:
 
     fname = args[0]
 
+    # The common case, one value and one class, without building the helper below.
+    if len(args) == 3 and type(args[2]) is type and isinstance(args[1], args[2]):
+        return
+
     def check_type(v, T):
         if type(T) == list:
             if not isinstance(v, Iterable):

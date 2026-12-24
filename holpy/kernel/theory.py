@@ -15,6 +15,7 @@ from __future__ import annotations
 from copy import copy
 from typing import Any, Callable, Iterator, Tuple
 import contextlib
+import functools
 import inspect
 
 from holpy.kernel.type import Type, TVar, TFun, BoolType, TypeMatchException
@@ -23,6 +24,9 @@ from holpy.kernel.thm import Thm, primitive_deriv, InvalidDerivationException
 from holpy.kernel.proof import Proof, ProofItem, ProofStateException
 from holpy.kernel import extension
 from holpy.kernel.report import ExtensionReport, ProofReport
+
+# The signature of a rule never changes; reading it anew for every step is slow.
+_signature = functools.lru_cache(maxsize=None)(inspect.signature)
 
 
 class TheoryException(Exception):
@@ -435,7 +439,7 @@ class Theory:
                 rule_fun, _ = primitive_deriv[seq.rule]
                 fun_args = prev_ths if seq.args is None else (seq.args, *prev_ths)
                 try:
-                    inspect.signature(rule_fun).bind(*fun_args)
+                    _signature(rule_fun).bind(*fun_args)
                 except TypeError:
                     # The primitive rules have fixed signatures, so a call that
                     # does not bind has the wrong number of arguments. Other

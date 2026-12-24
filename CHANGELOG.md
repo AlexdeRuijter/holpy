@@ -143,6 +143,11 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - **Stored pyproof proofs in `floor` and `realintegral` refreshed** (library). They had been
   stored by an older pyproof compiler, so `scripts/prove_library_gaps.py` rewrote them on every
   run. A second run now changes nothing.
+- **Checking proofs takes about a fifth less time**, with identical results. Reading a
+  statement no longer runs one parser step per operator priority (`holpy.syntax.lalr_driver`,
+  same tables and errors as Lark's loop), rewriting skips rules whose head cannot match, and
+  types are shared instead of copied when a substitution changes nothing. The test suite runs
+  in parallel with `pytest -n auto --dist loadfile` (`pytest-xdist`, a new dev dependency).
 
 ## [0.3.0] - 2026-12-17
 
