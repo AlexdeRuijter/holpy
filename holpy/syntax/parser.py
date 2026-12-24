@@ -16,7 +16,7 @@ from holpy.kernel.proof import ProofItem
 from holpy.kernel import theory
 from holpy.kernel import extension
 from holpy.logic import context
-from holpy.syntax import infertype
+from holpy.syntax import infertype, lalr_driver
 
 
 class ParserException(Exception):
@@ -454,13 +454,13 @@ def _lark_cache(start: str) -> bool | str:
 
 
 def get_parser_for(start):
-    return Lark(
+    return lalr_driver.install(Lark(
         grammar,
         start=start,
         parser="lalr",
         transformer=HOLTransformer(),
         cache=_lark_cache(start),
-    )
+    ))
 
 type_parser = get_parser_for("type")
 term_parser = get_parser_for("term")

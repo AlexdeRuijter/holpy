@@ -130,7 +130,7 @@ class Type:
 
     def is_fun(self) -> bool:
         """Whether self is of the form a => b."""
-        return self.is_tconst() and self.name == "fun"
+        return self.ty == Type.TCONST and self.name == "fun"
     
     def domain_type(self) -> Type:
         """Given a type of form a => b, return a."""
@@ -198,7 +198,7 @@ class Type:
             raise TypeError
 
     def __hash__(self) -> int:
-        if not hasattr(self, "_hash_val"):
+        if "_hash_val" not in self.__dict__:
             if self.is_stvar():
                 self._hash_val = hash(("STVAR", self.name))
             if self.is_tvar():
@@ -208,12 +208,11 @@ class Type:
         return self._hash_val
     
     def __eq__(self, other: object) -> bool:
+        if self is other:
+            return True
         if other is None:
             return False
         assert isinstance(other, Type), "cannot compare Type with %s" % str(type(other))
-
-        if id(self) == id(other):
-            return True
 
         if self.ty != other.ty:
             return False
@@ -281,7 +280,10 @@ class Type:
         elif self.is_tvar():
             return self
         elif self.is_tconst():
-            return TConst(self.name, *(T.subst(tyinst) for T in self.args))
+            args = [T.subst(tyinst) for T in self.args]
+            if all(new is old for new, old in zip(args, self.args)):
+                return self  # nothing to substitute: types are immutable, so share it
+            return TConst(self.name, *args)
         else:
             raise TypeError
 

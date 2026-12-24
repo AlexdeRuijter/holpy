@@ -195,6 +195,19 @@ class ItemsTest(unittest.TestCase):
         # use at another instance does not even type-check.
         self.assertIsNotNone(item.error)
 
+    def testSecondDefinitionIsRefused(self):
+        """Real addition is declared with axioms, so a definition would contradict them."""
+        basic.load_theory("real")
+        for data in (
+                {"ty": "def", "name": "plus", "type": "real => real => real", "prop": "x + y = 0"},
+                {"ty": "type.ax", "name": "real", "args": []}):
+            item = items.parse_item(data)
+            self.assertIsNone(item.error)
+            with self.assertRaisesRegex(theory.TheoryException, "already exists"):
+                theory.thy.unchecked_extend(item.get_extension())
+        item = items.parse_item({"ty": "type.ind", "name": "real", "args": [], "constrs": []})
+        self.assertRegex(str(item.error), "real already exists")
+
     def testDefinitionRejectsExtraTypeVariable(self):
         basic.load_theory('logic_base')
         item = items.parse_item({
