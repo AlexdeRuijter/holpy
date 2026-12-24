@@ -25,8 +25,7 @@ def source_dict(fn: Any) -> dict[str, Any]:
 
 
 def _items(theory: str | None, username: str) -> list[tuple[str, Any]]:
-    if username not in basic.theory_cache:
-        basic.load_metadata(username)
+    basic.ensure_metadata(username)
     names = [theory] if theory else sorted(basic.theory_cache[username])
     out = []
     for name in names:

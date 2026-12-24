@@ -40,6 +40,23 @@ class BasicPathTest(unittest.TestCase):
         from holpy.kernel import theory
         self.assertTrue(theory.thy.has_theorem("add_0_right"))
 
+    def test_theory_path_variable_set_after_a_load(self) -> None:
+        # The loader had read its list of theories once and kept it, so this passed or failed
+        # by whether another test had loaded a theory first.
+        basic.load_theory("logic_base")
+        dir_path = self.tmp / "later"
+        dir_path.mkdir()
+        (dir_path / "laterthy.json").write_text(
+            '{"name":"laterthy","imports":["nat"],"description":"test","content":[]}', encoding="utf-8")
+        os.environ["HOLPY_THEORY_PATH"] = str(dir_path)
+        basic.load_theory("laterthy")
+        from holpy.kernel import theory
+        self.assertTrue(theory.thy.has_theorem("add_0_right"))
+        os.environ.pop("HOLPY_THEORY_PATH")
+        with self.assertRaises(KeyError):
+            basic.load_theory("laterthy")
+        basic.load_theory("nat")
+
     def test_add_theory_path_after_load(self) -> None:
         dir_path = self.tmp / "new"
         dir_path.mkdir()
