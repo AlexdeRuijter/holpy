@@ -87,11 +87,12 @@ class RealLinarithTest(unittest.TestCase):
         self.assertEqual(pt.th, Thm(g, *hs))
         self.assertTrue(th.can_prove(Thm(g, *hs)))
 
-        # The stored line round-trips through JSON.
+        # The stored line round-trips through JSON. It is printed in the context it is read in:
+        # the printer leaves out the types that the context gives.
         prf = pt.export()
-        lines = json.loads(json.dumps(sum((printer.export_proof_item(i) for i in prf.items), [])))
         prf2 = Proof()
         with context.fresh_context(vars=VARS):
+            lines = json.loads(json.dumps(sum((printer.export_proof_item(i) for i in prf.items), [])))
             for line in lines:
                 prf2.insert_item(parser.parse_proof_rule(line))
         self.assertEqual(theory.check_proof(prf2), th)

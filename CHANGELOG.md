@@ -178,6 +178,21 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Fixed
 
+- **`auto` no longer answers from another theory** (`holpy/logic/auto.py`). `auto.solve` and
+  `auto.norm` remembered what they found for a term in one table for the whole process. The
+  answer depends on the theory in force, since a rule applies only where its theorem exists:
+  `real_inverse 2` becomes `1 / 2` in `transcendentals` and stays as it is in `real`. After a
+  switch of theory `auto` could give the answer of the earlier one, which is a wrong normal
+  form, or a proof that cites a theorem the theory in force does not have. What `auto`
+  remembers now belongs to one theory, and is dropped when that theory gains an item or a
+  procedure is registered. Replaying the library gives the same result in the same time.
+- **A theory folder named in `HOLPY_THEORY_PATH` after the first load is found**
+  (`holpy/logic/basic.py`). The loader read its list of theories once, so a later change of
+  the variable in a running program had no effect on it. It now reads the list again when the
+  search path differs from the one it used; `basic.ensure_metadata` is the new entry point.
+- **Tests no longer depend on the order they run in.** The two faults above showed only as
+  tests that passed or failed by what ran before them in the same process: an interval test
+  after a pyproof division test, and a theory path test after any test that loads a theory.
 - **Twelve false interval rules are corrected and proved, and the integral prover no longer
   derives false bounds from them** (library, `holpy/integral/inequality.py`). The rules were
   stored without proof and failed at boundary values, so `get_bounds_proof` returned false
