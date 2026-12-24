@@ -1,5 +1,5 @@
 {
-  "_about": "Statements that fix what a mapped constant means (the 'obligations' of hol_light_map.json): HolPy axioms and definitions that must hold in HOL Light under the map. 'name': the statement is that HOL Light theorem as it stands. 'from': the statement follows from the listed HOL Light theorems by HOL Light's automatic prover (an empty list: by logic alone). They are not imports: HolPy does not take them from HOL Light, it checks its own reading against them.",
+  "_about": "Statements that fix what a mapped constant means (the 'obligations' of hol_light_map.json): HolPy axioms and definitions, or theorems proved from a definition that determine the constant, that must hold in HOL Light under the map. 'name': the statement is that HOL Light theorem as it stands. 'from': the statement follows from the listed HOL Light theorems by HOL Light's automatic prover (an empty list: by logic alone). They are not imports: HolPy does not take them from HOL Light, it checks its own reading against them.",
   "logic_base.some_AX": {
     "name": "SELECT_AX"
   },
@@ -404,5 +404,16 @@
   },
   "integral.indicator_def": {
     "from": []
+  },
+  "floor.rational_def": {
+    "name": "rational"
+  },
+  "set.member_Union": {
+    "from": [
+      "IN_UNIONS"
+    ]
+  },
+  "realintegral.real_negligible_measure_0": {
+    "name": "HAS_REAL_MEASURE_0"
   }
 }

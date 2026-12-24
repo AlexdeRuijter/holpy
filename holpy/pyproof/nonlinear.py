@@ -9,8 +9,9 @@ and to the facts and the negated claim (each as ``0 ≤ e`` or ``0 < e``) are ad
 
 Every fact is then brought to the ring normal form of ``by(ring)`` (powers with a numeral
 exponent written out, products multiplied out), so that each product of variables is one
-unknown, and ``real_linarith`` looks for a contradiction. All steps are kernel steps from
-the ordered-field lemmas of ``real``; nothing is trusted. It is not complete: a claim that
+unknown, and a linear combination that is a contradiction is looked for. The proof is the
+line ``real_poly_cert`` (:mod:`holpy.macros.polyarith`) with that combination as its plan; it
+expands to the ordered-field lemmas of ``real``, and nothing is trusted. It is not complete: a claim that
 needs a square the facts do not mention (``x*y <= x*x + y*y`` needs ``(x - y)^2``) is
 closed once that square is given as a fact, e.g. ``a: 0 <= (x - y) * (x - y) =
 L.real_le_square``.
@@ -22,10 +23,9 @@ normal form; ``by(linarith)`` falls back to it when the plain linear proof fails
 from __future__ import annotations
 
 from holpy.kernel.proofterm import ProofTerm
-from holpy.kernel.term import Not, Term, false
-from holpy.kernel.type import RealType
-from holpy.logic.conv import Conv, ConvException, arg_conv, rewr_conv, top_conv, try_conv
+from holpy.kernel.term import Not, Term
 from holpy.logic.logic import apply_theorem
+from holpy.macros.polyarith import is_real_fact, prove_by_plan
 
 #: Most facts (the negated claim included) whose pairwise products are formed: n facts give
 #: n (n + 1) / 2 products, each multiplied out.
@@ -34,52 +34,6 @@ NLINARITH_MAX_FACTS = 8
 
 class NlinarithException(Exception):
     """No proof found."""
-
-
-def ring_norm(t: Term) -> ProofTerm:
-    """``t = nf`` for a real term: numeral powers written out (``by(ring)``'s
-    ``_expand_powers``), subtraction and negation as the coefficient ``-1``, products
-    multiplied out and sorted by ``semiring_norm``'s normaliser. ``real_linarith`` reads
-    the result with each product of atoms as one unknown."""
-    from holpy.kernel import theory
-    from holpy.macros.linarith import is_num
-    from holpy.macros.semiring import Normaliser, _laws
-    from holpy.pyproof.resolvers import REAL_RING_LAWS, _expand_powers
-
-    class NegConv(Conv):  # `-t` to `-1 * t`, but never the numeral `-1` itself
-        def get_proof_term(self, t: Term) -> ProofTerm:
-            if not (t.is_uminus() and not is_num(t)):
-                raise ConvException("not a negation of a non-numeral")
-            return rewr_conv("real_poly_neg1").get_proof_term(t)
-
-    laws = " ".join(n for n in REAL_RING_LAWS if theory.thy.has_theorem(n))
-    p0 = _expand_powers(t)
-    p1 = top_conv(try_conv(rewr_conv("real_poly_neg2"))).get_proof_term(p0.rhs)
-    p2 = top_conv(try_conv(NegConv())).get_proof_term(p1.rhs)
-    p3 = Normaliser(_laws(laws, [])).norm(p2.rhs)
-    return p0.transitive(p1).transitive(p2).transitive(p3)
-
-
-def _norm_sign_fact(pt: ProofTerm) -> ProofTerm:
-    """``0 ≤/< nf`` from ``0 ≤/< e``, nf the ring normal form of e."""
-    return pt.on_prop(arg_conv(_FunConv(ring_norm)))
-
-
-class _FunConv(Conv):
-    def __init__(self, f) -> None:
-        self.f = f
-
-    def get_proof_term(self, t: Term) -> ProofTerm:
-        return self.f(t)
-
-
-def _is_real_fact(t: Term) -> bool:
-    from holpy.macros.linarith import _comparison
-    if t.is_not():
-        t = t.arg
-        if t.is_equals():
-            return False  # a disequality is a disjunction; linarith cannot use it
-    return _comparison(t) or (t.is_equals() and t.lhs.get_type() == RealType)
 
 
 def _squares(t: Term, out: list[Term]) -> None:
@@ -96,48 +50,40 @@ def _squares(t: Term, out: list[Term]) -> None:
             stack += [u.fun, u.arg]
 
 
-def _product(f: ProofTerm, g: ProofTerm) -> ProofTerm:
-    """``0 ≤/< a * b`` from ``0 ≤/< a`` and ``0 ≤/< b`` (strict only if both are)."""
-    if f.prop.is_less() and g.prop.is_less():
-        return apply_theorem("real_lt_mul", f, g)
-    if f.prop.is_less():
-        f = apply_theorem("real_lt_imp_le", f)
-    if g.prop.is_less():
-        g = apply_theorem("real_lt_imp_le", g)
-    return apply_theorem("real_le_mul", f, g)
+def square_facts(props: list[Term]) -> list[ProofTerm]:
+    """``0 ≤ t * t`` for every square written in the statements."""
+    sq: list[Term] = []
+    for p in props:
+        _squares(p, sq)
+    return [ProofTerm.theorem("real_le_square").substitution(x=t) for t in sq]
 
 
-def refute(facts: list[ProofTerm], products: bool = True) -> ProofTerm:
-    """``false`` from real comparison facts, by linear arithmetic on their ring normal forms
-    and (``products``) on their pairwise products and the squares written in them."""
-    from holpy.macros.linarith import to_sign_facts
-    sign = [s for f in facts if _is_real_fact(f.prop) for s in to_sign_facts(f)]
-    if products:
-        sq: list[Term] = []
-        for f in facts:
-            _squares(f.prop, sq)
-        sign += [ProofTerm.theorem("real_le_square").substitution(x=t) for t in sq]
-        if len(sign) > NLINARITH_MAX_FACTS:
-            raise NlinarithException(
-                f"{len(sign)} facts and squares (as 0 <= e / 0 < e) exceed the bound of "
-                f"{NLINARITH_MAX_FACTS} for pairwise products; cite only the facts needed")
-        sign += [_product(f, g) for i, f in enumerate(sign) for g in sign[i:]]
-    normed = [_norm_sign_fact(s) for s in sign]
-    return ProofTerm("real_linarith", args=false, prevs=normed)
+def n_signs(p: Term) -> int:
+    """How many facts ``0 ≤ e`` / ``0 < e`` a real fact gives: two for an equation."""
+    return 2 if p.is_equals() else 1
 
 
 def prove(goal: Term, facts: list[ProofTerm], products: bool = True) -> ProofTerm:
-    """``goal`` (a real comparison or equation) from ``facts``, by :func:`refute` on the facts
-    and the negated goal; an equation as two ``≤``."""
+    """``goal`` (a real comparison or equation) from ``facts``, by linear arithmetic on the
+    ring normal forms of the facts and the negated goal and (``products``) of their pairwise
+    products and the squares written in them; an equation as two ``≤``. A comparison is one
+    ``real_poly_cert`` line, which cites only the facts it needs."""
     if goal.is_equals():
         a, b = goal.args
         both = apply_theorem("conjI", prove(a <= b, facts, products),
                              prove(b <= a, facts, products))
         return ProofTerm.theorem("real_le_antisym").substitution(x=a, y=b).equal_elim(both)
-    neg = Not(goal)
-    false_pt = refute(list(facts) + [ProofTerm.assume(neg)], products)
-    goal_pt = apply_theorem("falseE", false_pt, concl=goal)
-    return apply_theorem("contradiction", goal_pt.implies_intr(neg))
+    facts = [f for f in facts if is_real_fact(f.prop)]
+    pairs = None
+    if products:
+        facts = facts + square_facts([f.prop for f in facts] + [Not(goal)])
+        n = sum(n_signs(f.prop) for f in facts) + 1
+        if n > NLINARITH_MAX_FACTS:
+            raise NlinarithException(
+                f"{n} facts and squares (as 0 <= e / 0 < e) exceed the bound of "
+                f"{NLINARITH_MAX_FACTS} for pairwise products; cite only the facts needed")
+        pairs = [(i, j) for i in range(n) for j in range(i, n)]
+    return prove_by_plan(goal, facts, pairs)
 
 
 def is_nonlinear(t: Term) -> bool:

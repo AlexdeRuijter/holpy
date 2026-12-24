@@ -179,12 +179,40 @@ class RecheckTest(unittest.TestCase):
     def test_every_library_import_is_verified(self):
         imports = json.loads(build.IMPORTS_PATH.read_text(encoding="utf-8"))
         keys = [k for k in imports if not k.startswith("_")]
-        self.assertEqual(len(keys), 142)
+        self.assertEqual(len(keys), 151)
         memo: dict = {}
         for key in keys:
             with self.subTest(key=key):
                 self.assertEqual(record.recheck(key, build.library_lookup, self.certified,
                                                 self.cmap, memo), ("verified", ""))
+
+    def test_proved_obligations_do_not_rest_on_what_they_support(self):
+        """``real_negligible`` and ``Union`` are tied to HOL Light by a theorem instead of their
+        definition. That is evidence only if HolPy proves the theorem without an import that
+        mentions the constant: it has a complete proof and is stored before all of them (a
+        proof can cite only what is stored earlier or in an imported theory)."""
+        imports = json.loads(build.IMPORTS_PATH.read_text(encoding="utf-8"))
+        for const, theory, obligation in (
+                ("real_negligible", "realintegral", "real_negligible_measure_0"),
+                ("Union", "set", "member_Union")):
+            with self.subTest(constant=const):
+                self.assertEqual(self.cmap.generic[const]["obligations"],
+                                 [f"{theory}.{obligation}"])
+                path = hol_light.MAP_PATH.parents[1] / f"{theory}.json"
+                items = json.loads(path.read_text(encoding="utf-8"))["content"]
+                names = [it.get("name") for it in items]
+                at = names.index(obligation)
+                self.assertTrue(items[at].get("proof"))
+                self.assertEqual(items[at].get("num_gaps"), 0)
+                using = [k for k in imports if not k.startswith("_")
+                         and any(c.name == const for c in prop(k).get_consts())]
+                self.assertTrue(using)
+                for key in using:
+                    thy, name = key.split(".", 1)
+                    if thy == theory:
+                        self.assertGreater(names.index(name), at, key)
+                    else:
+                        self.assertEqual(theory, "set")  # imported by every analysis theory
 
     def test_no_certificate(self):
         self.assertEqual(self.status("real.real_le_refl", certified={})[0], "unverified")

@@ -8,6 +8,29 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- **Facts about negligible sets are certified HOL Light imports** (library). HolPy and HOL Light
+  define a negligible set of reals differently, so the constant is tied to HOL Light's by a
+  theorem instead of its definition: HolPy proves `real_negligible_measure_0` (a set is
+  negligible exactly when it has measure 0), and HOL Light certifies the same statement
+  (`HAS_REAL_MEASURE_0`). `Union` is tied in the same way, by `member_Union`. Both are stored
+  before every import that mentions the constant. New imports: `has_real_integral_spike_conj`
+  (`HAS_REAL_INTEGRAL_SPIKE`), `real_negligible_sing` (`REAL_NEGLIGIBLE_SING`), and
+  `has_real_measure_real_negligible_unions_conj`, `_unions_image_conj` and
+  `_unions_image_strong_conj` (`HAS_REAL_MEASURE_REAL_NEGLIGIBLE_UNIONS`, `_IMAGE`,
+  `_IMAGE_STRONG`). `has_real_integral_spike`, `has_real_integral_negligible` and the three
+  statements about unions are proved from them. Proved theorems that rest on a statement that is
+  neither proved nor a certified import: 113 to 54. 262 statements are certified. Over the whole
+  library: ok 2,794, without proof 1,184, `sorry` 8, failing 1. No statement was changed.
+- **Four integral and measure facts are certified HOL Light imports** (library).
+  `has_real_integral_alt_conj` (`HAS_REAL_INTEGRAL_ALT`), `has_real_integral_affinity_conj`
+  (`HAS_REAL_INTEGRAL_AFFINITY`), `has_real_measure_real_interval_conj`
+  (`HAS_REAL_MEASURE_REAL_INTERVAL`) and `real_open_set_rational_conj`
+  (`REAL_OPEN_SET_RATIONAL`). `has_real_integral_alt`, `has_real_integral_affinity`,
+  `has_real_measure_real_interval1` and `_interval2`, and `real_open_set_rational` are proved
+  from them. `real_integral_spike`, `real_negligible_translation` and `_rev`, and
+  `has_real_measure_translation_eq` are proved without an import of their own. 255 statements
+  are certified. Over the whole library: ok 2,788, without proof 1,185, `sorry` 8, failing 1.
+  No statement was changed.
 - **Three facts about nets are certified HOL Light imports** (library). Nets have no definition
   in HolPy, so these can only come from outside: `eventually_and` (`EVENTUALLY_AND`),
   `eventually_atreal_conj` (`EVENTUALLY_ATREAL`) and `real_continuous_withinreal1_conj`
@@ -60,6 +83,19 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   - `by(reason, witness=t)` proves the instance by `reason`, and `by(witness=t)` also finds an
     instance of a fact in scope. `linarith` proves `False` from contradictory facts.
   - `scripts/library_pyproofs/limits.py` is rewritten in this style.
+- **Smaller stored proofs from pyproof.** Same statements, same proof language, kernel
+  unchanged; only what the compiler writes is shorter.
+  - Non-linear real arithmetic (`by(nlinarith)`, `by(arith)`, and `by(linarith)` on products)
+    is one line of the new macro `real_poly_cert`, which records which facts and products of
+    facts to add up. Checking replays that sum and searches for nothing. Before, every
+    pairwise product was multiplied out in the stored proof, used or not.
+  - `by(ring)` over the reals is one `real_ring` line; the macro now also expands numeral
+    powers.
+  - A last pass (`holpy.pyproof.compress`) derives equational steps by the new macro
+    `congruence`, and uses `rewrite_fact`, `intros` and `apply_fact`, where that leaves fewer
+    lines. `optimise.objective("peephole")` or `"kernel"` switches it off.
+  - All these macros expand to kernel steps; none is an oracle. Proofs stored in the library
+    are not rewritten by this change.
 - **`compute`: checked computation on concrete values** (macro and pyproof). `by(compute)`
   proves a closed claim by evaluating it: exact rational arithmetic, `if`, bounded
   quantifiers (`all(... for i in range(5))`), sums over a range, datatypes and any function
