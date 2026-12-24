@@ -6,7 +6,7 @@ import unittest
 
 from holpy.kernel.proofterm import ProofTerm
 from holpy.logic import basic
-from holpy.pyproof import basis, compile_module
+from holpy.pyproof import basis, compile_module, compile_source
 from holpy.pyproof.tests import pyproof_fixture_limits as limits_fx
 from holpy.pyproof.tests import pyproof_fixture_automation as linarith_fx
 
@@ -39,6 +39,13 @@ class BasisTest(unittest.TestCase):
             for it in mod.items:
                 for sc in getattr(it.result, "automation", None) or []:
                     self.assertEqual(sc.outside, [], (it.name, sc.line))
+
+    def test_polynomial_steps_stay_inside_the_declared_bases(self) -> None:
+        for claim, how in (("(x + 1) * (x - 1) == power(x, 2) - 1", "ring"),
+                           ("2 * x * y <= x * x + power(y, 2)", "nlinarith, x - y")):
+            src = f"def f(x: real, y: real):\n    show({claim})\n    assert {claim}, by({how})\n"
+            [sc] = compile_source(src, filename="t.py", theory_name="real").automation
+            self.assertEqual([o for o in sc.outside if o[0].startswith("real_")], [], claim)
 
     def test_stored_macro_steps_stay_inside_the_declared_bases(self) -> None:
         for thy in ("real", "limits"):
