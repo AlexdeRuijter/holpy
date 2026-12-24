@@ -96,6 +96,15 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
     lines. `optimise.objective("peephole")` or `"kernel"` switches it off.
   - All these macros expand to kernel steps; none is an oracle. Proofs stored in the library
     are not rewritten by this change.
+- **Fewer kernel steps in arithmetic proofs** (macros). `real_linarith`, `real_poly_cert`,
+  `real_ring`, `nat_linarith` and `mp_arith` expand to shorter proofs, so proofs that are already
+  stored check faster too. Over the library: 760,000 to 430,000 kernel steps.
+  - `holpy.macros.polynorm` brings linear and polynomial terms to normal form by merging sorted
+    sums. A contradiction is found by adding the facts used and normalising once, instead of
+    normalising after every fact. Facts the search did not use are no longer in the expansion.
+  - `congruence` also works under binders, and the last pass of the compiler shortens equations
+    under binders and instances of theorems.
+  - A test keeps the theorems these macros cite free of z3 and `sorry`.
 - **`compute`: checked computation on concrete values** (macro and pyproof). `by(compute)`
   proves a closed claim by evaluating it: exact rational arithmetic, `if`, bounded
   quantifiers (`all(... for i in range(5))`), sums over a range, datatypes and any function

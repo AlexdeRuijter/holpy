@@ -8,15 +8,20 @@ transitivity, congruence of application and beta conversion:
 * any other goal follows from the last previous fact ``F`` when the closure of the other
   previous facts, all equations, makes ``F`` and ``goal`` equal.
 
-The equations are used as they stand (no instantiation), and not under binders. The macro is
-level 1: it expands to those five primitive rules.
+The equations are used as they stand, without instantiation. Under a binder ``λx. s`` they are
+used when they are about a free variable of the type of ``x`` that no hypothesis mentions: from
+``f y = g y`` follows ``(λx. f x) = (λx. g x)``. Beta conversion reaches there too. The macro is
+level 1: it expands to those rules and ``abstraction``.
 """
 
 from __future__ import annotations
 
+from itertools import count
+from typing import Iterable
+
 from holpy.kernel.macro import Macro
 from holpy.kernel.proofterm import ProofTerm
-from holpy.kernel.term import Term
+from holpy.kernel.term import Term, Var
 from holpy.kernel.theory import register_macro
 from holpy.logic.conv import beta_norm_conv
 
@@ -28,27 +33,43 @@ class CongruenceException(Exception):
 
 
 class Closure:
-    """Congruence closure of proved equations that can prove the equalities it finds."""
+    """Congruence closure of proved equations that can prove the equalities it finds.
 
-    def __init__(self) -> None:
+    ``free`` are the variables that may stand for a bound variable: they must not occur in a
+    hypothesis of the equations."""
+
+    def __init__(self, free: Iterable[Var] = ()) -> None:
+        self.free = list(free)
+        # abstraction -> its body at each variable that may stand for the bound one
+        self.bodies: dict[Term, list[tuple[Var, Term]]] = {}
         self.rep: dict[Term, Term] = {}  # term -> representative of its class
         self.members: dict[Term, list[Term]] = {}  # representative -> its class
         self.users: dict[Term, list[Term]] = {}  # representative -> applications using it
-        self.table: dict[tuple[Term, Term], Term] = {}  # (rep of fun, rep of arg) -> application
+        # (rep of fun, rep of arg) -> application; (variable, rep of body, None) -> abstraction
+        self.table: dict[tuple, Term] = {}
         # Proof forest: term -> (parent, proof of ``term = parent``, or None for an edge by
-        # congruence). Two terms of one class are connected by a unique path, which later
-        # merges leave as it is, so :meth:`prove` terminates.
-        self.parent: dict[Term, tuple[Term, ProofTerm | None]] = {}
-        self.pending: list[tuple[Term, Term, ProofTerm | None]] = []
+        # congruence, or the variable at which two abstractions have equal bodies). Two terms
+        # of one class are connected by a unique path, which later merges leave as it is, so
+        # :meth:`prove` terminates.
+        self.parent: dict[Term, tuple[Term, ProofTerm | Var | None]] = {}
+        self.pending: list[tuple[Term, Term, ProofTerm | Var | None]] = []
         self.proved: dict[tuple[Term, Term], ProofTerm] = {}  # results of :meth:`_edge`
 
     def add_term(self, t: Term) -> None:
-        """Make ``t`` and its subterms outside binders known."""
+        """Make ``t`` and its subterms known."""
         if t in self.rep:
             return
         if t.is_comb():
             self.add_term(t.fun)
             self.add_term(t.arg)
+        if t.is_abs():
+            # A variable of the same name at another type cannot be abstracted over either.
+            names = {x.name for x in t.get_vars()}
+            new = next(name for name in (f"_bound{i}" for i in count()) if name not in names)
+            self.bodies[t] = [(x, t.subst_bound(x)) for x in self.free + [Var(new, t.var_T)]
+                              if x.T == t.var_T and x.name not in names]
+            for _, body in self.bodies[t]:
+                self.add_term(body)
         self.rep[t] = t
         self.members[t] = [t]
         self.users[t] = []
@@ -58,6 +79,8 @@ class Closure:
                 pt = beta_norm_conv().get_proof_term(t)
                 self.add_term(pt.rhs)
                 self.pending.append((t, pt.rhs, pt))
+        elif t.is_abs():
+            self._enter(t)
         self._propagate()
 
     def add_equation(self, pt: ProofTerm) -> None:
@@ -68,6 +91,14 @@ class Closure:
         self._propagate()
 
     def _enter(self, t: Term) -> None:
+        if t.is_abs():
+            for x, body in self.bodies[t]:
+                b = self.rep[body]
+                other = self.table.setdefault((x, b, None), t)
+                if other is not t:
+                    self.pending.append((t, other, x))
+                self.users[b].append(t)
+            return
         f, a = self.rep[t.fun], self.rep[t.arg]
         other = self.table.setdefault((f, a), t)
         if other is not t:
@@ -84,7 +115,7 @@ class Closure:
                 continue
             if len(self.members[a]) > len(self.members[b]):
                 s, t, a, b = t, s, b, a
-                pt = None if pt is None else pt.symmetric()
+                pt = pt.symmetric() if isinstance(pt, ProofTerm) else pt
             self._link(s, t, pt)
             for m in self.members.pop(a):
                 self.rep[m] = b
@@ -92,7 +123,7 @@ class Closure:
             for u in self.users.pop(a):
                 self._enter(u)
 
-    def _link(self, s: Term, t: Term, pt: ProofTerm | None) -> None:
+    def _link(self, s: Term, t: Term, pt: ProofTerm | Var | None) -> None:
         """Add the edge ``s -> t`` to the forest, first making ``s`` the root of its tree."""
         cur, new = s, (t, pt)
         while True:
@@ -101,7 +132,7 @@ class Closure:
             if old is None:
                 return
             nxt, q = old
-            cur, new = nxt, (cur, None if q is None else q.symmetric())
+            cur, new = nxt, (cur, q.symmetric() if isinstance(q, ProofTerm) else q)
 
     def equal(self, s: Term, t: Term) -> bool:
         return self.rep[s] == self.rep[t]
@@ -127,9 +158,14 @@ class Closure:
 
     def _edge(self, u: Term) -> ProofTerm:
         v, pt = self.parent[u]
-        if pt is not None:
+        if isinstance(pt, ProofTerm):
             return pt
-        if (u, v) not in self.proved:
+        if (u, v) in self.proved:
+            return self.proved[u, v]
+        if pt is not None:  # two abstractions
+            a, b = dict(self.bodies[u])[pt], dict(self.bodies[v])[pt]
+            self.proved[u, v] = self.prove(a, b).abstraction(pt)
+        else:
             self.proved[u, v] = self.prove(u.fun, v.fun).combination(self.prove(u.arg, v.arg))
         return self.proved[u, v]
 
@@ -159,7 +195,8 @@ class CongruenceMacro(Macro):
 
     @staticmethod
     def _closure(eqs, *terms: Term) -> Closure:
-        cc = Closure()
+        fixed = {x for eq in eqs for h in eq.hyps for x in h.get_vars()}
+        cc = Closure(dict.fromkeys(x for eq in eqs for x in eq.prop.get_vars() if x not in fixed))
         for t in terms:
             cc.add_term(t)
         for eq in eqs:
