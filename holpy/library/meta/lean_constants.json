@@ -58,6 +58,15 @@
    "obligations": []
   },
   {
+   "constant": "bit0",
+   "type": "nat => nat",
+   "lean": "HolPy.bit0",
+   "definition": "(Nat -> Nat) := (fun Nat => (HAdd.hAdd.[0, 0, 0] Nat Nat Nat (instHAdd.[0] Nat instAddNat) #0 #0))",
+   "obligations": [
+    "bit0_def"
+   ]
+  },
+  {
    "constant": "collect",
    "type": "('a => bool) => 'a set",
    "lean": "HolPy.collect",
@@ -126,6 +135,25 @@
    ]
   },
   {
+   "constant": "expect_pos",
+   "type": "'a set set => ('a set => real) => ('a => real) => real => bool",
+   "lean": "HolPy.expect_pos",
+   "definition": "((Sort 1) -> ((Set.[0] (Set.[0] #0)) -> (((Set.[0] #1) -> Real) -> ((#2 -> Real) -> (Real -> (Sort 0)))))) := (fun (Sort 1) => (fun (Set.[0] (Set.[0] #0)) => (fun ((Set.[0] #1) -> Real) => (fun (#2 -> Real) => (fun Real => (IsLUB.[0] Real Real.instLE (Set.ofPred.[0] Real (fun Real => (Exists.[1] Nat (fun Nat => (Exists.[1] (Nat -> Real) (fun (Nat -> Real) => (Exists.[1] (Nat -> (Set.[0] #8)) (fun (Nat -> (Set.[0] #8)) => (And (Nat -> (LE.le.[0] Real Real.instLE (OfNat.ofNat.[0] Real 0 (Zero.toOfNat0.[0] Real Real.instZero)) (#2 #0))) (And (Nat -> (Membership.mem.[0, 0] (Set.[0] #9) (Set.[0] (Set.[0] #9)) (Set.instMembership.[0] (Set.[0] #9)) #8 (#1 #0))) (And (#8 -> (LE.le.[0] Real Real.instLE (Finset.sum.[0, 0] Nat Real Real.instAddCommMonoid (Finset.range #3) (fun Nat => (ite.[1] Real (Membership.mem.[0, 0] #10 (Set.[0] #10) (Set.instMembership.[0] #10) (#2 #0) #1) (Classical.propDecidable (Membership.mem.[0, 0] #10 (Set.[0] #10) (Set.instMembership.[0] #10) (#2 #0) #1)) (#3 #0) (OfNat.ofNat.[0] Real 0 (Zero.toOfNat0.[0] Real Real.instZero))))) (#6 #0))) (Eq.[1] Real #3 (Finset.sum.[0, 0] Nat Real Real.instAddCommMonoid (Finset.range #2) (fun Nat => (HMul.hMul.[0, 0, 0] Real Real Real (instHMul.[0] Real Real.instMul) (#2 #0) (#7 (#1 #0))))))))))))))))) #0))))))",
+   "obligations": [
+    "expect_pos_def"
+   ]
+  },
+  {
+   "constant": "fact",
+   "type": "nat => nat",
+   "lean": "HolPy.fact",
+   "definition": "(Nat -> Nat) := (fun Nat => (Nat.factorial #0))",
+   "obligations": [
+    "fact_def_1",
+    "fact_def_2"
+   ]
+  },
+  {
    "constant": "false",
    "type": "bool",
    "lean": "HolPy.false",
@@ -137,11 +165,38 @@
    ]
   },
   {
+   "constant": "filtration",
+   "type": "'a set set => (nat => 'a set set) => bool",
+   "lean": "HolPy.filtration",
+   "definition": "((Sort 1) -> ((Set.[0] (Set.[0] #0)) -> ((Nat -> (Set.[0] (Set.[0] #2))) -> (Sort 0)))) := (fun (Sort 1) => (fun (Set.[0] (Set.[0] #0)) => (fun (Nat -> (Set.[0] (Set.[0] #2))) => (Exists.[1] (MeasurableSpace.[0] #2) (fun (MeasurableSpace.[0] #2) => (Exists.[1] (MeasureTheory.Filtration.[0, 0] #3 Nat Nat.instPreorder #0) (fun (MeasureTheory.Filtration.[0, 0] #3 Nat Nat.instPreorder #0) => (And ((Set.[0] #4) -> (Iff (Membership.mem.[0, 0] (Set.[0] #5) (Set.[0] (Set.[0] #5)) (Set.instMembership.[0] (Set.[0] #5)) #4 #0) (MeasurableSet.[0] #5 #2 #0))) (Nat -> ((Set.[0] #5) -> (Iff (Membership.mem.[0, 0] (Set.[0] #6) (Set.[0] (Set.[0] #6)) (Set.instMembership.[0] (Set.[0] #6)) (#4 #1) #0) (MeasurableSet.[0] #6 (MeasureTheory.Filtration.seq.[0, 0] #6 Nat Nat.instPreorder #3 #2 #1) #0))))))))))))",
+   "obligations": [
+    "filtration_def"
+   ]
+  },
+  {
+   "constant": "has_expect",
+   "type": "'a set set => ('a set => real) => ('a => real) => real => bool",
+   "lean": "HolPy.has_expect",
+   "definition": "((Sort 1) -> ((Set.[0] (Set.[0] #0)) -> (((Set.[0] #1) -> Real) -> ((#2 -> Real) -> (Real -> (Sort 0)))))) := (fun (Sort 1) => (fun (Set.[0] (Set.[0] #0)) => (fun ((Set.[0] #1) -> Real) => (fun (#2 -> Real) => (fun Real => (Exists.[1] (MeasurableSpace.[0] #4) (fun (MeasurableSpace.[0] #4) => (Exists.[1] (MeasureTheory.Measure.[0] #5 #0) (fun (MeasureTheory.Measure.[0] #5 #0) => (And (MeasureTheory.IsProbabilityMeasure.[0] #6 #1 #0) (And ((Set.[0] #6) -> (Iff (Membership.mem.[0, 0] (Set.[0] #7) (Set.[0] (Set.[0] #7)) (Set.instMembership.[0] (Set.[0] #7)) #6 #0) (MeasurableSet.[0] #7 #2 #0))) (And ((Set.[0] #6) -> ((Membership.mem.[0, 0] (Set.[0] #7) (Set.[0] (Set.[0] #7)) (Set.instMembership.[0] (Set.[0] #7)) #6 #0) -> (Eq.[1] Real (#6 #1) (MeasureTheory.Measure.real.[0] #8 #3 #2 #1)))) (And (Measurable.[0, 0] #6 Real #1 Real.measurableSpace #3) (And (MeasureTheory.Integrable.[0, 0] Real (UniformSpace.toTopologicalSpace.[0] Real (PseudoMetricSpace.toUniformSpace.[0] Real Real.pseudoMetricSpace)) (ESeminormedAddMonoid.toContinuousENorm.[0] Real (UniformSpace.toTopologicalSpace.[0] Real (PseudoMetricSpace.toUniformSpace.[0] Real Real.pseudoMetricSpace)) (SeminormedAddGroup.toESeminormedAddMonoid.[0] Real (SeminormedAddCommGroup.toSeminormedAddGroup.[0] Real (NonUnitalSeminormedRing.toSeminormedAddCommGroup.[0] Real (NonUnitalSeminormedCommRing.toNonUnitalSeminormedRing.[0] Real (SeminormedCommRing.toNonUnitalSeminormedCommRing.[0] Real (NormedCommRing.toSeminormedCommRing.[0] Real Real.normedCommRing))))))) #6 #1 #3 #0) (Eq.[1] Real (MeasureTheory.integral.[0, 0] #6 Real Real.normedAddCommGroup (InnerProductSpace.toNormedSpace.[0, 0] Real Real Real.instRCLike (NormedAddCommGroup.toSeminormedAddCommGroup.[0] Real Real.normedAddCommGroup) (RCLike.toInnerProductSpaceReal.[0] Real Real.instRCLike)) #1 #0 (fun #6 => (#4 #0))) #2)))))))))))))))",
+   "obligations": [
+    "has_expect_def"
+   ]
+  },
+  {
    "constant": "implies",
    "type": "bool => bool => bool",
    "lean": "HolPy.implies",
    "definition": "((Sort 0) -> ((Sort 0) -> (Sort 0))) := (fun (Sort 0) => (fun (Sort 0) => (#1 -> #1)))",
    "obligations": []
+  },
+  {
+   "constant": "indep",
+   "type": "'a set set => ('a set => real) => (nat => 'a => real) => bool",
+   "lean": "HolPy.indep",
+   "definition": "((Sort 1) -> ((Set.[0] (Set.[0] #0)) -> (((Set.[0] #1) -> Real) -> ((Nat -> (#3 -> Real)) -> (Sort 0))))) := (fun (Sort 1) => (fun (Set.[0] (Set.[0] #0)) => (fun ((Set.[0] #1) -> Real) => (fun (Nat -> (#3 -> Real)) => (Exists.[1] (MeasurableSpace.[0] #3) (fun (MeasurableSpace.[0] #3) => (Exists.[1] (MeasureTheory.Measure.[0] #4 #0) (fun (MeasureTheory.Measure.[0] #4 #0) => (And (MeasureTheory.IsProbabilityMeasure.[0] #5 #1 #0) (And ((Set.[0] #5) -> (Iff (Membership.mem.[0, 0] (Set.[0] #6) (Set.[0] (Set.[0] #6)) (Set.instMembership.[0] (Set.[0] #6)) #5 #0) (MeasurableSet.[0] #6 #2 #0))) (And ((Set.[0] #5) -> ((Membership.mem.[0, 0] (Set.[0] #6) (Set.[0] (Set.[0] #6)) (Set.instMembership.[0] (Set.[0] #6)) #5 #0) -> (Eq.[1] Real (#5 #1) (MeasureTheory.Measure.real.[0] #7 #3 #2 #1)))) (And (Nat -> (Measurable.[0, 0] #6 Real #2 Real.measurableSpace (#3 #0))) (ProbabilityTheory.iIndepFun.[0, 0, 0] #5 Nat #1 (fun Nat => Real) (fun Nat => Real.measurableSpace) #2 #0)))))))))))))",
+   "obligations": [
+    "indep_def"
+   ]
   },
   {
    "constant": "inter",
@@ -150,6 +205,15 @@
    "definition": "((Sort 1) -> ((Set.[0] #0) -> ((Set.[0] #1) -> (Set.[0] #2)))) := (fun (Sort 1) => (fun (Set.[0] #0) => (fun (Set.[0] #1) => (Min.min.[0] (Set.[0] #2) (Set.instMin.[0] #2) #1 #0))))",
    "obligations": [
     "inter_def"
+   ]
+  },
+  {
+   "constant": "joint_event",
+   "type": "'a set set => 'b set set => ('a => 'b => bool) => bool",
+   "lean": "HolPy.joint_event",
+   "definition": "((Sort 1) -> ((Sort 1) -> ((Set.[0] (Set.[0] #1)) -> ((Set.[0] (Set.[0] #1)) -> ((#3 -> (#3 -> (Sort 0))) -> (Sort 0)))))) := (fun (Sort 1) => (fun (Sort 1) => (fun (Set.[0] (Set.[0] #1)) => (fun (Set.[0] (Set.[0] #1)) => (fun (#3 -> (#3 -> (Sort 0))) => (Exists.[1] (MeasurableSpace.[0] #4) (fun (MeasurableSpace.[0] #4) => (Exists.[1] (MeasurableSpace.[0] #4) (fun (MeasurableSpace.[0] #4) => (And ((Set.[0] #6) -> (Iff (Membership.mem.[0, 0] (Set.[0] #7) (Set.[0] (Set.[0] #7)) (Set.instMembership.[0] (Set.[0] #7)) #5 #0) (MeasurableSet.[0] #7 #2 #0))) (And ((Set.[0] #5) -> (Iff (Membership.mem.[0, 0] (Set.[0] #6) (Set.[0] (Set.[0] #6)) (Set.instMembership.[0] (Set.[0] #6)) #4 #0) (MeasurableSet.[0] #6 #1 #0))) (MeasurableSet.[0] (Prod.[0, 0] #6 #5) (Prod.instMeasurableSpace.[0, 0] #6 #5 #1 #0) (Set.ofPred.[0] (Prod.[0, 0] #6 #5) (fun (Prod.[0, 0] #6 #5) => (#3 (Prod.fst.[0, 0] #7 #6 #0) (Prod.snd.[0, 0] #7 #6 #0))))))))))))))))",
+   "obligations": [
+    "joint_event_def"
    ]
   },
   {
@@ -199,6 +263,24 @@
    ]
   },
   {
+   "constant": "lower_sum",
+   "type": "'a set set => ('a set => real) => ('a => real) => real => bool",
+   "lean": "HolPy.lower_sum",
+   "definition": "((Sort 1) -> ((Set.[0] (Set.[0] #0)) -> (((Set.[0] #1) -> Real) -> ((#2 -> Real) -> (Real -> (Sort 0)))))) := (fun (Sort 1) => (fun (Set.[0] (Set.[0] #0)) => (fun ((Set.[0] #1) -> Real) => (fun (#2 -> Real) => (fun Real => (Exists.[1] Nat (fun Nat => (Exists.[1] (Nat -> Real) (fun (Nat -> Real) => (Exists.[1] (Nat -> (Set.[0] #7)) (fun (Nat -> (Set.[0] #7)) => (And (Nat -> (LE.le.[0] Real Real.instLE (OfNat.ofNat.[0] Real 0 (Zero.toOfNat0.[0] Real Real.instZero)) (#2 #0))) (And (Nat -> (Membership.mem.[0, 0] (Set.[0] #8) (Set.[0] (Set.[0] #8)) (Set.instMembership.[0] (Set.[0] #8)) #7 (#1 #0))) (And (#7 -> (LE.le.[0] Real Real.instLE (Finset.sum.[0, 0] Nat Real Real.instAddCommMonoid (Finset.range #3) (fun Nat => (ite.[1] Real (Membership.mem.[0, 0] #9 (Set.[0] #9) (Set.instMembership.[0] #9) (#2 #0) #1) (Classical.propDecidable (Membership.mem.[0, 0] #9 (Set.[0] #9) (Set.instMembership.[0] #9) (#2 #0) #1)) (#3 #0) (OfNat.ofNat.[0] Real 0 (Zero.toOfNat0.[0] Real Real.instZero))))) (#5 #0))) (Eq.[1] Real #3 (Finset.sum.[0, 0] Nat Real Real.instAddCommMonoid (Finset.range #2) (fun Nat => (HMul.hMul.[0, 0, 0] Real Real Real (instHMul.[0] Real Real.instMul) (#2 #0) (#6 (#1 #0))))))))))))))))))))",
+   "obligations": [
+    "lower_sum_def"
+   ]
+  },
+  {
+   "constant": "martingale",
+   "type": "'a set set => ('a set => real) => (nat => 'a set set) => (nat => 'a => real) => bool",
+   "lean": "HolPy.martingale",
+   "definition": "((Sort 1) -> ((Set.[0] (Set.[0] #0)) -> (((Set.[0] #1) -> Real) -> ((Nat -> (Set.[0] (Set.[0] #3))) -> ((Nat -> (#4 -> Real)) -> (Sort 0)))))) := (fun (Sort 1) => (fun (Set.[0] (Set.[0] #0)) => (fun ((Set.[0] #1) -> Real) => (fun (Nat -> (Set.[0] (Set.[0] #3))) => (fun (Nat -> (#4 -> Real)) => (Exists.[1] (MeasurableSpace.[0] #4) (fun (MeasurableSpace.[0] #4) => (Exists.[1] (MeasureTheory.Measure.[0] #5 #0) (fun (MeasureTheory.Measure.[0] #5 #0) => (Exists.[1] (MeasureTheory.Filtration.[0, 0] #6 Nat Nat.instPreorder #1) (fun (MeasureTheory.Filtration.[0, 0] #6 Nat Nat.instPreorder #1) => (And (MeasureTheory.IsProbabilityMeasure.[0] #7 #2 #1) (And ((Set.[0] #7) -> (Iff (Membership.mem.[0, 0] (Set.[0] #8) (Set.[0] (Set.[0] #8)) (Set.instMembership.[0] (Set.[0] #8)) #7 #0) (MeasurableSet.[0] #8 #3 #0))) (And ((Set.[0] #7) -> ((Membership.mem.[0, 0] (Set.[0] #8) (Set.[0] (Set.[0] #8)) (Set.instMembership.[0] (Set.[0] #8)) #7 #0) -> (Eq.[1] Real (#7 #1) (MeasureTheory.Measure.real.[0] #9 #4 #3 #1)))) (And (Nat -> ((Set.[0] #8) -> (Iff (Membership.mem.[0, 0] (Set.[0] #9) (Set.[0] (Set.[0] #9)) (Set.instMembership.[0] (Set.[0] #9)) (#6 #1) #0) (MeasurableSet.[0] #9 (MeasureTheory.Filtration.seq.[0, 0] #9 Nat Nat.instPreorder #4 #2 #1) #0)))) (MeasureTheory.Martingale.[0, 0, 0] #7 Real Nat Nat.instPreorder #2 Real.normedAddCommGroup (InnerProductSpace.toNormedSpace.[0, 0] Real Real Real.instRCLike (NormedAddCommGroup.toSeminormedAddCommGroup.[0] Real Real.normedAddCommGroup) (RCLike.toInnerProductSpaceReal.[0] Real Real.instRCLike)) #3 #0 #1))))))))))))))))",
+   "obligations": [
+    "martingale_def"
+   ]
+  },
+  {
    "constant": "member",
    "type": "'a => 'a set => bool",
    "lean": "HolPy.member",
@@ -245,6 +327,15 @@
     "if_not_P",
     "negE",
     "negI"
+   ]
+  },
+  {
+   "constant": "of_nat",
+   "type": "nat => nat",
+   "lean": "HolPy.of_nat.nat",
+   "definition": "(Nat -> Nat) := (fun Nat => #0)",
+   "obligations": [
+    "nat_of_nat_def"
    ]
   },
   {
@@ -306,6 +397,26 @@
    ]
   },
   {
+   "constant": "power",
+   "type": "real => nat => real",
+   "lean": "HolPy.power.real_nat",
+   "definition": "(Real -> (Nat -> Real)) := (fun Real => (fun Nat => (HPow.hPow.[0, 0, 0] Real Nat Real (instHPow.[0, 0] Real Nat (NPow.toPow.[0] Real (Monoid.toNPow.[0] Real Real.instMonoid))) #1 #0)))",
+   "obligations": [
+    "real_nat_power_def_1",
+    "real_nat_power_def_2"
+   ]
+  },
+  {
+   "constant": "pprod",
+   "type": "(nat => real) => nat => real",
+   "lean": "HolPy.pprod",
+   "definition": "((Nat -> Real) -> (Nat -> Real)) := (fun (Nat -> Real) => (fun Nat => (Finset.prod.[0, 0] Nat Real Real.instCommMonoid (Finset.range #0) (fun Nat => (#2 #0)))))",
+   "obligations": [
+    "pprod_def_1",
+    "pprod_def_2"
+   ]
+  },
+  {
    "constant": "prob_space",
    "type": "'a set set => ('a set => real) => bool",
    "lean": "HolPy.prob_space",
@@ -322,6 +433,15 @@
    "obligations": [
     "psum_def_1",
     "psum_def_2"
+   ]
+  },
+  {
+   "constant": "random_var",
+   "type": "'a set set => ('a => real) => bool",
+   "lean": "HolPy.random_var",
+   "definition": "((Sort 1) -> ((Set.[0] (Set.[0] #0)) -> ((#1 -> Real) -> (Sort 0)))) := (fun (Sort 1) => (fun (Set.[0] (Set.[0] #0)) => (fun (#1 -> Real) => (Real -> (Membership.mem.[0, 0] (Set.[0] #3) (Set.[0] (Set.[0] #3)) (Set.instMembership.[0] (Set.[0] #3)) #2 (Set.ofPred.[0] #3 (fun #3 => (LE.le.[0] Real Real.instLE (#2 #0) #1))))))))",
+   "obligations": [
+    "random_var_def"
    ]
   },
   {
@@ -353,12 +473,30 @@
    ]
   },
   {
+   "constant": "sigma_algebra",
+   "type": "'a set set => bool",
+   "lean": "HolPy.sigma_algebra",
+   "definition": "((Sort 1) -> ((Set.[0] (Set.[0] #0)) -> (Sort 0))) := (fun (Sort 1) => (fun (Set.[0] (Set.[0] #0)) => (Exists.[1] (MeasurableSpace.[0] #1) (fun (MeasurableSpace.[0] #1) => ((Set.[0] #2) -> (Iff (Membership.mem.[0, 0] (Set.[0] #3) (Set.[0] (Set.[0] #3)) (Set.instMembership.[0] (Set.[0] #3)) #2 #0) (MeasurableSet.[0] #3 #1 #0)))))))",
+   "obligations": [
+    "sigma_algebra_def"
+   ]
+  },
+  {
    "constant": "subadditive",
    "type": "(nat => real) => bool",
    "lean": "HolPy.subadditive",
    "definition": "((Nat -> Real) -> (Sort 0)) := (fun (Nat -> Real) => (Subadditive.[0, 0] Nat Real instAddNat Real.instAdd Real.instLE #0))",
    "obligations": [
     "subadditive_def"
+   ]
+  },
+  {
+   "constant": "submartingale",
+   "type": "'a set set => ('a set => real) => (nat => 'a set set) => (nat => 'a => real) => bool",
+   "lean": "HolPy.submartingale",
+   "definition": "((Sort 1) -> ((Set.[0] (Set.[0] #0)) -> (((Set.[0] #1) -> Real) -> ((Nat -> (Set.[0] (Set.[0] #3))) -> ((Nat -> (#4 -> Real)) -> (Sort 0)))))) := (fun (Sort 1) => (fun (Set.[0] (Set.[0] #0)) => (fun ((Set.[0] #1) -> Real) => (fun (Nat -> (Set.[0] (Set.[0] #3))) => (fun (Nat -> (#4 -> Real)) => (Exists.[1] (MeasurableSpace.[0] #4) (fun (MeasurableSpace.[0] #4) => (Exists.[1] (MeasureTheory.Measure.[0] #5 #0) (fun (MeasureTheory.Measure.[0] #5 #0) => (Exists.[1] (MeasureTheory.Filtration.[0, 0] #6 Nat Nat.instPreorder #1) (fun (MeasureTheory.Filtration.[0, 0] #6 Nat Nat.instPreorder #1) => (And (MeasureTheory.IsProbabilityMeasure.[0] #7 #2 #1) (And ((Set.[0] #7) -> (Iff (Membership.mem.[0, 0] (Set.[0] #8) (Set.[0] (Set.[0] #8)) (Set.instMembership.[0] (Set.[0] #8)) #7 #0) (MeasurableSet.[0] #8 #3 #0))) (And ((Set.[0] #7) -> ((Membership.mem.[0, 0] (Set.[0] #8) (Set.[0] (Set.[0] #8)) (Set.instMembership.[0] (Set.[0] #8)) #7 #0) -> (Eq.[1] Real (#7 #1) (MeasureTheory.Measure.real.[0] #9 #4 #3 #1)))) (And (Nat -> ((Set.[0] #8) -> (Iff (Membership.mem.[0, 0] (Set.[0] #9) (Set.[0] (Set.[0] #9)) (Set.instMembership.[0] (Set.[0] #9)) (#6 #1) #0) (MeasurableSet.[0] #9 (MeasureTheory.Filtration.seq.[0, 0] #9 Nat Nat.instPreorder #4 #2 #1) #0)))) (MeasureTheory.Submartingale.[0, 0, 0] #7 Real Nat Nat.instPreorder #2 Real.normedAddCommGroup (InnerProductSpace.toNormedSpace.[0, 0] Real Real Real.instRCLike (NormedAddCommGroup.toSeminormedAddCommGroup.[0] Real Real.normedAddCommGroup) (RCLike.toInnerProductSpaceReal.[0] Real Real.instRCLike)) Real.instLE #3 #0 #1))))))))))))))))",
+   "obligations": [
+    "submartingale_def"
    ]
   },
   {
@@ -511,6 +649,10 @@
    "says": "!n::real. abs n = (if 0 <= n then n else -n)",
    "sha256": "0f228a4cad9aa23c41d973fb95d14409040722b6f2662eebb915bcb2bc26886c"
   },
+  "bit0_def": {
+   "says": "!n. bit0 n = n + n",
+   "sha256": "1fc5a808885075c635146921597763ceebc030b754fe0d0d695e07fd1dd11d57"
+  },
   "classical": {
    "says": "!A. A | ~A",
    "sha256": "40752fdb84479ce27b21333f380bee3ea237ce5127bd96c3a7b0eeb634d5222d"
@@ -563,13 +705,33 @@
    "says": "!P. !a::'a. P a --> (?a1. P a1)",
    "sha256": "793ca4b8e66261bad6e1ceedcb252236c809ea8c7b1fe18486ec05834b2d3c6e"
   },
+  "expect_pos_def": {
+   "says": "!M::'a set set. !P. !X. !m. expect_pos M P X m <--> (!s. lower_sum M P X s --> s <= m) & (!b. (!s. lower_sum M P X s --> s <= b) --> m <= b)",
+   "sha256": "bb2581ba4be3f08af2f13306d75ab9b5f628d0cce69e9594b3d1cbb7f51f26e3"
+  },
   "extension": {
    "says": "!f::'a => 'b. !g. (!x::'a. f x = g x) --> f = g",
    "sha256": "64193861c6fa5c657e38dbfa95d19807790a63119d0f3bea3c3c8be0056a0ffc"
   },
+  "fact_def_1": {
+   "says": "fact 0 = 1",
+   "sha256": "2168652f025942a47938b1e8b110affc566f64fee8478354ae020b1fec3983d1"
+  },
+  "fact_def_2": {
+   "says": "!n. fact (Suc n) = Suc n * fact n",
+   "sha256": "825c4ccecfa57a14f90416fc2f8bc2f24f04e53d6fef7535049578ba747badd7"
+  },
   "falseE": {
    "says": "!A. false --> A",
    "sha256": "82bc017c44e7125142e19a0fb279372dbbce405fe472cbd4a07b6b23c0f81c5d"
+  },
+  "filtration_def": {
+   "says": "!F. !M. filtration M F <--> sigma_algebra M & (!n. sigma_algebra (F n)) & (!n. !A::'a set. A Mem F n --> A Mem M) & (!n. !A. A Mem F n --> A Mem F (Suc n))",
+   "sha256": "5fd3da3e5a77cceb4c4fe4c327624e04936037799674fbe0c8db1ce1f9b6fbe7"
+  },
+  "has_expect_def": {
+   "says": "!M. !P. !X. !m. has_expect M P X m <--> prob_space M P & random_var M X & (?p. ?q. expect_pos M P (%w::'a. if 0 <= X w then X w else 0) p & expect_pos M P (%w. if 0 <= X w then 0 else -(X w)) q & m = p - q)",
+   "sha256": "75c7195348c27ed2181ae246cd41db5b2882f14fdd99b307db69ea658fcd6143"
   },
   "if_P": {
    "says": "!P. !x::'a. !y. P --> (if P then x else y) = x",
@@ -579,9 +741,25 @@
    "says": "!P. !x::'a. !y. ~P --> (if P then x else y) = y",
    "sha256": "d0fecab3df0e4871e682665b9ac2b894a84bdc322a720e9e89c0390dc1a7f51d"
   },
+  "indep_def": {
+   "says": "!M. !P. !X. indep M P X <--> prob_space M P & (!i. random_var M (X i)) & (!S. !n. !c. P ({w::'a. !i. i < n --> i Mem S --> X i w <= c i}) = pprod (%i. if i Mem S then P ({w. X i w <= c i}) else 1) n)",
+   "sha256": "4d1598bb978e55141ffe1d8b8543b875404edcf960c3eb675f5f74ad98ec1c16"
+  },
   "inter_def": {
    "says": "!A. !B. A Int B = {x::'a. x Mem A & x Mem B}",
    "sha256": "e517fd2815e9afd1a8fa54f2e8e3204ce2e7b30d9ef517c00ff71be3742919ef"
+  },
+  "joint_event_def": {
+   "says": "!M. !N. !R. joint_event M N R <--> sigma_algebra M & sigma_algebra N & (!C. (!A. !B. A Mem M --> B Mem N --> C (%x::'a. %y::'b. x Mem A & y Mem B)) --> (!S. C S --> C (%x. %y. ~(S x y))) --> (!S. (!n::nat. C (S n)) --> C (%x. %y. ?n. S n x y)) --> C R)",
+   "sha256": "ff444af49c84a8de94f8f5bd745f9196bbe0249185866a319b96958d3774ef27"
+  },
+  "lower_sum_def": {
+   "says": "!M. !P. !X. !s. lower_sum M P X s <--> (?n. ?c. ?A. (!i. 0 <= c i) & (!i. A i Mem M) & (!w::'a. psum (%i. if w Mem A i then c i else 0) n <= X w) & s = psum (%i. c i * P (A i)) n)",
+   "sha256": "d177b26b4082543be1a2bcb974e9c07bef53fe1149bb0a265303a80159441a60"
+  },
+  "martingale_def": {
+   "says": "!F. !M. !P. !X. martingale M P F X <--> filtration M F & (!n. random_var (F n) (X n)) & (!n. ?r. has_expect M P (X n) r) & (!n. !A. !r. A Mem F n --> has_expect M P (%w::'a. if w Mem A then X n w else 0) r --> has_expect M P (%w. if w Mem A then X (Suc n) w else 0) r)",
+   "sha256": "4e0c15a36bfa34c46a418a30b17f19fc5baca281236246a8bccc01f4b08f3114"
   },
   "member_collect": {
    "says": "!P. !x::'a. x Mem collect P <--> P x",
@@ -615,6 +793,10 @@
    "says": "!m. !n. m <= Suc n <--> m = Suc n | m <= n",
    "sha256": "f8e383b4ea66d5d7ed421f4bc64f0c59ce9ff89284bbc795de822e360094bbf0"
   },
+  "nat_of_nat_def": {
+   "says": "!n. of_nat n = n",
+   "sha256": "6b4d91fa87d2ad0124566c10cca3da7dd406a89cae71b226454d9102b0ba2fd9"
+  },
   "nat_one_def": {
    "says": "1 = Suc 0",
    "sha256": "a1e09bd47af33f2bd9935a3637ff19f4f6df42644338ee67d8c2ca99a6e44f5f"
@@ -647,6 +829,14 @@
    "says": "!A. (A --> false) --> ~A",
    "sha256": "1592ce1bceea5e4a72f101850ad96fcde45dd5b445aaf582d13dfeb8e7113990"
   },
+  "pprod_def_1": {
+   "says": "!u. pprod u 0 = 1",
+   "sha256": "798ade26ade4a6917864af1c04391eb77e1a8cb148366ae1d0c83deca474bd3b"
+  },
+  "pprod_def_2": {
+   "says": "!n. !u. pprod u (Suc n) = pprod u n * u n",
+   "sha256": "7fcadfd6972d878021569a8226b6826c6711521a4526f6835df5908efa770e9f"
+  },
   "prob_space_def": {
    "says": "!M. !P. prob_space M P <--> univ Mem M & (!A. A Mem M --> diff univ A Mem M) & (!A. (!n::nat. A n Mem M) --> {x::'a. ?n. x Mem A n} Mem M) & (!A. A Mem M --> 0 <= P A) & P univ = 1 & (!A. (!n. A n Mem M) --> (!m. !n. ~(m = n) --> A m Int A n = {}) --> seq_lim (psum (%n. P (A n))) (P ({x. ?n. x Mem A n})))",
    "sha256": "670c9dc34b2f4c579d7da1752e90e75a8b5248fa26e81c90d08807a0a2c66468"
@@ -658,6 +848,10 @@
   "psum_def_2": {
    "says": "!n. !u. psum u (Suc n) = psum u n + u n",
    "sha256": "a5cbf17018ded4f8e6150118b37991f38c3b13493440f2f55c4fe2c9ae28c988"
+  },
+  "random_var_def": {
+   "says": "!M. !X. random_var M X <--> (!c. {w::'a. X w <= c} Mem M)",
+   "sha256": "b63c575182c277be6551d1992814b783d13ce800e63c55d00dfa9380a3e14f36"
   },
   "real_add_assoc": {
    "says": "!x::real. !y. !z. x + (y + z) = x + y + z",
@@ -735,6 +929,14 @@
    "says": "!x::real. !y. x * y = y * x",
    "sha256": "e3306b6128375296d564b1d223b144eaf2950f8d2c0f28160a434ff370d5b6c4"
   },
+  "real_nat_power_def_1": {
+   "says": "!x::real. x ^ (0::nat) = 1",
+   "sha256": "ee82de47b2369e3b5314fe6e1e95de215014584e57183825f158faad6067628e"
+  },
+  "real_nat_power_def_2": {
+   "says": "!m. !x::real. x ^ Suc m = x * x ^ m",
+   "sha256": "2cf7efe0e40050a9e538cb82b1bcbe8f158c52142cf6ce051583b8d0d5bb0839"
+  },
   "real_of_nat_add": {
    "says": "!m. !n. (of_nat::nat => real) m + of_nat n = of_nat (m + n)",
    "sha256": "6599a5ec9c4da130510500592f9c8fad1eea96046d5724c0d00cb3e0c8f3315e"
@@ -763,6 +965,10 @@
    "says": "!l. !u. seq_lim u l <--> (!e. 0 < e --> (?N. !n. N <= n --> abs (u n - l) < e))",
    "sha256": "16a95b814fda3eded8e1b80a9abf9bc3e729b99d0dbc286dff94c4c3ff077647"
   },
+  "sigma_algebra_def": {
+   "says": "!M. sigma_algebra M <--> univ Mem M & (!A. A Mem M --> diff univ A Mem M) & (!A. (!n::nat. A n Mem M) --> {x::'a. ?n. x Mem A n} Mem M)",
+   "sha256": "9924583c61d6b95568125de25a1e84c38777e539e19e58c3e2e3d8fc2efe52e2"
+  },
   "some_AX": {
    "says": "!P. !x::'a. P x --> P (Some P)",
    "sha256": "5c2dacfe5f88937bdacd4e6ab84673056dd71547bfef29ec85ee9e11e73753ea"
@@ -770,6 +976,10 @@
   "subadditive_def": {
    "says": "!u. subadditive u <--> (!m. !n. u (m + n) <= u m + u n)",
    "sha256": "3bdba21e59ef7e13ad1d2f37e8aca3cac13099371bf1e1ef42daea6cc8b94bcb"
+  },
+  "submartingale_def": {
+   "says": "!F. !M. !P. !X. submartingale M P F X <--> filtration M F & (!n. random_var (F n) (X n)) & (!n. ?r. has_expect M P (X n) r) & (!n. !A. !r. !s. A Mem F n --> has_expect M P (%w::'a. if w Mem A then X n w else 0) r --> has_expect M P (%w. if w Mem A then X (Suc n) w else 0) s --> r <= s)",
+   "sha256": "0228d6d1ab39b57746b51c449439c220c16ad13d052a118d26aceaa7960cca58"
   },
   "sup_conj": {
    "says": "!s. ~(s = {}) & (?b. !x. x Mem s --> x <= b) --> (!x. x Mem s --> x <= sup s) & (!b. (!x. x Mem s --> x <= b) --> sup s <= b)",
