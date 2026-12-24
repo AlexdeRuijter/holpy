@@ -1006,6 +1006,90 @@ class Datatype(Item):
             'constrs': constrs
         }
 
+class TypeDef(Item):
+    """A new type in bijection with a non-empty subset of an existing type.
+
+    This is HOL's ``new_type_definition``. The item names the new type, its
+    type arguments, the representing type, a predicate ``P`` on it, a proved
+    theorem ``∃x. P x`` (the witness), and the names of the two bijections.
+    It adds the type, ``abs :: rep_type ⇒ T`` and ``rep :: T ⇒ rep_type``,
+    and the two axioms
+
+        <name>_abs_rep:  abs (rep a) = a
+        <name>_rep_abs:  P r ⟷ rep (abs r) = r
+
+    which have a model exactly when ``P`` is non-empty, so the witness is
+    required. ``P`` must be closed and mention no type variable outside the
+    arguments, for the same reason as in a ``def``.
+    """
+    def __init__(self):
+        self.ty = 'type.def'
+        self.name = None
+        self.args = list()
+        self.rep_type = None
+        self.pred = None
+        self.witness = None
+        self.abs_name = None
+        self.rep_name = None
+        self.error = None
+
+    def parse(self, data):
+        self.name = data['name']
+        self.args = data['args']
+        self.witness = data['witness']
+        self.abs_name, self.rep_name = data['abs'], data['rep']
+        try:
+            self.rep_type = parser.parse_type(data['rep_type'])
+            self.pred = parser.parse_term(data['pred'])
+            if self.pred.get_type() != TFun(self.rep_type, BoolType):
+                raise ItemException("Typedef %s: pred must have type %s => bool" % (
+                    self.name, self.rep_type))
+            if self.pred.get_vars() or self.pred.get_svars():
+                raise ItemException("Typedef %s: pred has free variables" % self.name)
+            extra = term_tvars(self.pred) - set(TVar(a) for a in self.args)
+            if extra:
+                raise ItemException("Typedef %s: type variables not among the arguments: %s" % (
+                    self.name, ", ".join(sorted(str(T) for T in extra))))
+            if theory.thy.has_type_sig(self.name):
+                raise ItemException("Typedef %s: type already exists" % self.name)
+            for c in (self.abs_name, self.rep_name):
+                if theory.thy.has_term_sig(c):
+                    raise ItemException("Typedef %s: constant %s already exists" % (self.name, c))
+            x = Var("x", self.rep_type)
+            expected = term.Exists(x, self.pred(x).beta_norm())
+            if not theory.thy.has_theorem(self.witness) or \
+                    theory.thy.get_theorem(self.witness, svar=False).prop != expected:
+                raise ItemException("Typedef %s: witness %s must state %s" % (
+                    self.name, self.witness, expected))
+            theory.thy.add_type_sig(self.name, len(self.args))
+        except Exception as error:
+            self.error = error
+            self.trace = traceback.format_exc()
+
+    def get_extension(self):
+        assert self.error is None, "get_extension"
+        T = TConst(self.name, *(TVar(a) for a in self.args))
+        absT, repT = TFun(self.rep_type, T), TFun(T, self.rep_type)
+        Abs, Rep = Const(self.abs_name, absT), Const(self.rep_name, repT)
+        a, r = Var("a", T), Var("r", self.rep_type)
+        return [
+            extension.TConst(self.name, len(self.args)),
+            extension.Constant(self.abs_name, absT),
+            extension.Constant(self.rep_name, repT),
+            extension.Theorem(self.name + "_abs_rep", Thm(Eq(Abs(Rep(a)), a))),
+            extension.Theorem(self.name + "_rep_abs",
+                              Thm(Eq(self.pred(r).beta_norm(), Eq(Rep(Abs(r)), r)))),
+        ]
+
+    def get_display(self):
+        return {'ty': 'type.def', 'name': self.name, 'pred': str(self.pred)}
+
+    def export_json(self):
+        return {'ty': 'type.def', 'name': self.name, 'args': self.args,
+                'rep_type': str(self.rep_type), 'pred': str(self.pred),
+                'witness': self.witness, 'abs': self.abs_name, 'rep': self.rep_name}
+
+
 class Header(Item):
     """Header"""
     def __init__(self):
@@ -1052,6 +1136,7 @@ item_table = {
     'def.pred': Inductive,
     'type.ax': AxType,
     'type.ind': Datatype,
+    'type.def': TypeDef,
     'header': Header
 }
 
