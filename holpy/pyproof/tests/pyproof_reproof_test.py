@@ -22,10 +22,10 @@ class ReproofInPlaceTest(unittest.TestCase):
         self.assertEqual(it.result.reproves, "real")
 
     def test_automation_cannot_read_ahead(self) -> None:
-        # real_linarith rewrites with real_sub_lt (item 87), after real_lt_imp_le (item 77)
+        # real_linarith cites real_not_leq (item 304), after real_lt_imp_le (item 79)
         it = self.mod["real_lt_imp_le"]
         self.assertEqual(it.status, "conditional")
-        self.assertIn("real_sub_lt", it.result.gaps[0].message)
+        self.assertIn("real_not_leq", it.result.gaps[0].message)
 
     def test_reproof_cannot_cite_itself(self) -> None:
         it = self.mod["real_le_refl"]
