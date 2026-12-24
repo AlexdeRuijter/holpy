@@ -1128,10 +1128,1230 @@
             }
         },
         {
+            "name": "has_real_integral_alt_conj",
+            "prop": "has_real_integral f i s ⟷ (∀a. ∀b. real_integrable_on (λx. if x ∈ s then f x else 0) (real_closed_interval a b)) ∧ (∀e. 0 < e ⟶ (∃B. 0 < B ∧ (∀a. ∀b. real_open_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e)))",
+            "ty": "thm",
+            "vars": {
+                "f": "real ⇒ real",
+                "i": "real",
+                "s": "real set"
+            }
+        },
+        {
             "attributes": [
                 "hint_rewrite"
             ],
             "name": "has_real_integral_alt",
+            "num_gaps": 0,
+            "proof": [
+                {
+                    "args": "classical, {A: has_real_integral f i s ⟷ (∀a. ∀b. real_integrable_on (λx. if x ∈ s then f x else 0) (real_closed_interval a b)) ∧ (∀e. 0 < e ⟶ (∃B. 0 < B ∧ (∀a. ∀b. real_closed_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e)))}",
+                    "id": "0",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ (has_real_integral f i s ⟷ (∀a. ∀b. real_integrable_on (λx. if x ∈ s then f x else 0) (real_closed_interval a b)) ∧ (∀e. 0 < e ⟶ (∃B. 0 < B ∧ (∀a. ∀b. real_closed_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e)))) ∨ ¬(has_real_integral f i s ⟷ (∀a. ∀b. real_integrable_on (λx. if x ∈ s then f x else 0) (real_closed_interval a b)) ∧ (∀e. 0 < e ⟶ (∃B. 0 < B ∧ (∀a. ∀b. real_closed_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e))))"
+                },
+                {
+                    "args": "has_real_integral f i s ⟷ (∀a. ∀b. real_integrable_on (λx. if x ∈ s then f x else 0) (real_closed_interval a b)) ∧ (∀e. 0 < e ⟶ (∃B. 0 < B ∧ (∀a. ∀b. real_closed_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e)))",
+                    "id": "1",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "has_real_integral f i s ⟷ (∀a. ∀b. real_integrable_on (λx. if x ∈ s then f x else 0) (real_closed_interval a b)) ∧ (∀e. 0 < e ⟶ (∃B. 0 < B ∧ (∀a. ∀b. real_closed_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e))) ⊢ has_real_integral f i s ⟷ (∀a. ∀b. real_integrable_on (λx. if x ∈ s then f x else 0) (real_closed_interval a b)) ∧ (∀e. 0 < e ⟶ (∃B. 0 < B ∧ (∀a. ∀b. real_closed_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e)))"
+                },
+                {
+                    "args": "has_real_integral f i s ⟷ (∀a. ∀b. real_integrable_on (λx. if x ∈ s then f x else 0) (real_closed_interval a b)) ∧ (∀e. 0 < e ⟶ (∃B. 0 < B ∧ (∀a. ∀b. real_closed_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e)))",
+                    "id": "2",
+                    "prevs": [
+                        "1"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ has_real_integral f i s ⟷ (∀a. ∀b. real_integrable_on (λx. if x ∈ s then f x else 0) (real_closed_interval a b)) ∧ (∀e. 0 < e ⟶ (∃B. 0 < B ∧ (∀a. ∀b. real_closed_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e))) ⟶ has_real_integral f i s ⟷ (∀a. ∀b. real_integrable_on (λx. if x ∈ s then f x else 0) (real_closed_interval a b)) ∧ (∀e. 0 < e ⟶ (∃B. 0 < B ∧ (∀a. ∀b. real_closed_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e)))"
+                },
+                {
+                    "args": "classical, {A: has_real_integral f i s}",
+                    "id": "3",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ has_real_integral f i s ∨ ¬(has_real_integral f i s)"
+                },
+                {
+                    "args": "classical, {A: ∀a. ∀b. real_integrable_on (λx. if x ∈ s then f x else 0) (real_closed_interval a b)}",
+                    "id": "4",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ (∀a. ∀b. real_integrable_on (λx. if x ∈ s then f x else 0) (real_closed_interval a b)) ∨ ¬(∀a. ∀b. real_integrable_on (λx. if x ∈ s then f x else 0) (real_closed_interval a b))"
+                },
+                {
+                    "args": "¬(has_real_integral f i s ⟷ (∀a. ∀b. real_integrable_on (λx. if x ∈ s then f x else 0) (real_closed_interval a b)) ∧ (∀e. 0 < e ⟶ (∃B. 0 < B ∧ (∀a. ∀b. real_closed_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e))))",
+                    "id": "5",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "¬(has_real_integral f i s ⟷ (∀a. ∀b. real_integrable_on (λx. if x ∈ s then f x else 0) (real_closed_interval a b)) ∧ (∀e. 0 < e ⟶ (∃B. 0 < B ∧ (∀a. ∀b. real_closed_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e)))) ⊢ ¬(has_real_integral f i s ⟷ (∀a. ∀b. real_integrable_on (λx. if x ∈ s then f x else 0) (real_closed_interval a b)) ∧ (∀e. 0 < e ⟶ (∃B. 0 < B ∧ (∀a. ∀b. real_closed_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e))))"
+                },
+                {
+                    "args": "(∀a. ∀b. real_integrable_on (λx. if x ∈ s then f x else 0) (real_closed_interval a b)) ∧ (∀e. 0 < e ⟶ (∃B. 0 < B ∧ (∀a. ∀b. real_closed_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e)))",
+                    "id": "6",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "(∀a. ∀b. real_integrable_on (λx. if x ∈ s then f x else 0) (real_closed_interval a b)) ∧ (∀e. 0 < e ⟶ (∃B. 0 < B ∧ (∀a. ∀b. real_closed_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e))) ⊢ (∀a. ∀b. real_integrable_on (λx. if x ∈ s then f x else 0) (real_closed_interval a b)) ∧ (∀e. 0 < e ⟶ (∃B. 0 < B ∧ (∀a. ∀b. real_closed_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e)))"
+                },
+                {
+                    "args": "has_real_integral f i s",
+                    "id": "7",
+                    "prevs": [
+                        "6"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "(∀a. ∀b. real_integrable_on (λx. if x ∈ s then f x else 0) (real_closed_interval a b)) ∧ (∀e. 0 < e ⟶ (∃B. 0 < B ∧ (∀a. ∀b. real_closed_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e))) ⊢ has_real_integral f i s ⟶ (∀a. ∀b. real_integrable_on (λx. if x ∈ s then f x else 0) (real_closed_interval a b)) ∧ (∀e. 0 < e ⟶ (∃B. 0 < B ∧ (∀a. ∀b. real_closed_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e)))"
+                },
+                {
+                    "args": "has_real_integral f i s",
+                    "id": "8",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "has_real_integral f i s ⊢ has_real_integral f i s"
+                },
+                {
+                    "args": "(∀a. ∀b. real_integrable_on (λx. if x ∈ s then f x else 0) (real_closed_interval a b)) ∧ (∀e. 0 < e ⟶ (∃B. 0 < B ∧ (∀a. ∀b. real_closed_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e)))",
+                    "id": "9",
+                    "prevs": [
+                        "8"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "has_real_integral f i s ⊢ (∀a. ∀b. real_integrable_on (λx. if x ∈ s then f x else 0) (real_closed_interval a b)) ∧ (∀e. 0 < e ⟶ (∃B. 0 < B ∧ (∀a. ∀b. real_closed_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e))) ⟶ has_real_integral f i s"
+                },
+                {
+                    "args": "iffI",
+                    "id": "10",
+                    "prevs": [
+                        "7",
+                        "9"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "(∀a. ∀b. real_integrable_on (λx. if x ∈ s then f x else 0) (real_closed_interval a b)) ∧ (∀e. 0 < e ⟶ (∃B. 0 < B ∧ (∀a. ∀b. real_closed_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e))), has_real_integral f i s ⊢ has_real_integral f i s ⟷ (∀a. ∀b. real_integrable_on (λx. if x ∈ s then f x else 0) (real_closed_interval a b)) ∧ (∀e. 0 < e ⟶ (∃B. 0 < B ∧ (∀a. ∀b. real_closed_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e)))"
+                },
+                {
+                    "args": "negE",
+                    "id": "11",
+                    "prevs": [
+                        "5",
+                        "10"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬(has_real_integral f i s ⟷ (∀a. ∀b. real_integrable_on (λx. if x ∈ s then f x else 0) (real_closed_interval a b)) ∧ (∀e. 0 < e ⟶ (∃B. 0 < B ∧ (∀a. ∀b. real_closed_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e)))), (∀a. ∀b. real_integrable_on (λx. if x ∈ s then f x else 0) (real_closed_interval a b)) ∧ (∀e. 0 < e ⟶ (∃B. 0 < B ∧ (∀a. ∀b. real_closed_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e))), has_real_integral f i s ⊢ false"
+                },
+                {
+                    "args": "(∀a. ∀b. real_integrable_on (λx. if x ∈ s then f x else 0) (real_closed_interval a b)) ∧ (∀e. 0 < e ⟶ (∃B. 0 < B ∧ (∀a. ∀b. real_closed_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e)))",
+                    "id": "12",
+                    "prevs": [
+                        "11"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(has_real_integral f i s ⟷ (∀a. ∀b. real_integrable_on (λx. if x ∈ s then f x else 0) (real_closed_interval a b)) ∧ (∀e. 0 < e ⟶ (∃B. 0 < B ∧ (∀a. ∀b. real_closed_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e)))), has_real_integral f i s ⊢ (∀a. ∀b. real_integrable_on (λx. if x ∈ s then f x else 0) (real_closed_interval a b)) ∧ (∀e. 0 < e ⟶ (∃B. 0 < B ∧ (∀a. ∀b. real_closed_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e))) ⟶ false"
+                },
+                {
+                    "args": "negI",
+                    "id": "13",
+                    "prevs": [
+                        "12"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬(has_real_integral f i s ⟷ (∀a. ∀b. real_integrable_on (λx. if x ∈ s then f x else 0) (real_closed_interval a b)) ∧ (∀e. 0 < e ⟶ (∃B. 0 < B ∧ (∀a. ∀b. real_closed_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e)))), has_real_integral f i s ⊢ ¬((∀a. ∀b. real_integrable_on (λx. if x ∈ s then f x else 0) (real_closed_interval a b)) ∧ (∀e. 0 < e ⟶ (∃B. 0 < B ∧ (∀a. ∀b. real_closed_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e))))"
+                },
+                {
+                    "args": "∀a. ∀b. real_integrable_on (λx. if x ∈ s then f x else 0) (real_closed_interval a b)",
+                    "id": "14",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "∀a. ∀b. real_integrable_on (λx. if x ∈ s then f x else 0) (real_closed_interval a b) ⊢ ∀a. ∀b. real_integrable_on (λx. if x ∈ s then f x else 0) (real_closed_interval a b)"
+                },
+                {
+                    "args": "∀e. 0 < e ⟶ (∃B. 0 < B ∧ (∀a. ∀b. real_closed_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e))",
+                    "id": "15",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "∀e. 0 < e ⟶ (∃B. 0 < B ∧ (∀a. ∀b. real_closed_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e)) ⊢ ∀e. 0 < e ⟶ (∃B. 0 < B ∧ (∀a. ∀b. real_closed_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e))"
+                },
+                {
+                    "args": "conjI",
+                    "id": "16",
+                    "prevs": [
+                        "14",
+                        "15"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "∀a. ∀b. real_integrable_on (λx. if x ∈ s then f x else 0) (real_closed_interval a b), ∀e. 0 < e ⟶ (∃B. 0 < B ∧ (∀a. ∀b. real_closed_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e)) ⊢ (∀a. ∀b. real_integrable_on (λx. if x ∈ s then f x else 0) (real_closed_interval a b)) ∧ (∀e. 0 < e ⟶ (∃B. 0 < B ∧ (∀a. ∀b. real_closed_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e)))"
+                },
+                {
+                    "args": "negE",
+                    "id": "17",
+                    "prevs": [
+                        "13",
+                        "16"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬(has_real_integral f i s ⟷ (∀a. ∀b. real_integrable_on (λx. if x ∈ s then f x else 0) (real_closed_interval a b)) ∧ (∀e. 0 < e ⟶ (∃B. 0 < B ∧ (∀a. ∀b. real_closed_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e)))), has_real_integral f i s, ∀a. ∀b. real_integrable_on (λx. if x ∈ s then f x else 0) (real_closed_interval a b), ∀e. 0 < e ⟶ (∃B. 0 < B ∧ (∀a. ∀b. real_closed_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e)) ⊢ false"
+                },
+                {
+                    "args": "∀e. 0 < e ⟶ (∃B. 0 < B ∧ (∀a. ∀b. real_closed_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e))",
+                    "id": "18",
+                    "prevs": [
+                        "17"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(has_real_integral f i s ⟷ (∀a. ∀b. real_integrable_on (λx. if x ∈ s then f x else 0) (real_closed_interval a b)) ∧ (∀e. 0 < e ⟶ (∃B. 0 < B ∧ (∀a. ∀b. real_closed_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e)))), has_real_integral f i s, ∀a. ∀b. real_integrable_on (λx. if x ∈ s then f x else 0) (real_closed_interval a b) ⊢ (∀e. 0 < e ⟶ (∃B. 0 < B ∧ (∀a. ∀b. real_closed_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e))) ⟶ false"
+                },
+                {
+                    "args": "negI",
+                    "id": "19",
+                    "prevs": [
+                        "18"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬(has_real_integral f i s ⟷ (∀a. ∀b. real_integrable_on (λx. if x ∈ s then f x else 0) (real_closed_interval a b)) ∧ (∀e. 0 < e ⟶ (∃B. 0 < B ∧ (∀a. ∀b. real_closed_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e)))), has_real_integral f i s, ∀a. ∀b. real_integrable_on (λx. if x ∈ s then f x else 0) (real_closed_interval a b) ⊢ ¬(∀e. 0 < e ⟶ (∃B. 0 < B ∧ (∀a. ∀b. real_closed_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e)))"
+                },
+                {
+                    "args": "has_real_integral_alt_conj, {f: f, i: i, s: s}",
+                    "id": "20",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ has_real_integral f i s ⟷ (∀a. ∀b. real_integrable_on (λx. if x ∈ s then f x else 0) (real_closed_interval a b)) ∧ (∀e. 0 < e ⟶ (∃B. 0 < B ∧ (∀a. ∀b. real_open_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e)))"
+                },
+                {
+                    "args": "",
+                    "id": "21",
+                    "prevs": [
+                        "20",
+                        "8"
+                    ],
+                    "rule": "equal_elim",
+                    "th": "has_real_integral f i s ⊢ (∀a. ∀b. real_integrable_on (λx. if x ∈ s then f x else 0) (real_closed_interval a b)) ∧ (∀e. 0 < e ⟶ (∃B. 0 < B ∧ (∀a. ∀b. real_open_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e)))"
+                },
+                {
+                    "args": "conjD2",
+                    "id": "22",
+                    "prevs": [
+                        "21"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "has_real_integral f i s ⊢ ∀e. 0 < e ⟶ (∃B. 0 < B ∧ (∀a. ∀b. real_open_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e))"
+                },
+                {
+                    "args": "(e::real)",
+                    "id": "23",
+                    "prevs": [
+                        "22"
+                    ],
+                    "rule": "forall_elim",
+                    "th": "has_real_integral f i s ⊢ 0 < e ⟶ (∃B. 0 < B ∧ (∀a. ∀b. real_open_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e))"
+                },
+                {
+                    "args": "(0::real) < e",
+                    "id": "24",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "(0::real) < e ⊢ (0::real) < e"
+                },
+                {
+                    "args": "",
+                    "id": "25",
+                    "prevs": [
+                        "23",
+                        "24"
+                    ],
+                    "rule": "implies_elim",
+                    "th": "has_real_integral f i s, (0::real) < e ⊢ ∃B. 0 < B ∧ (∀a. ∀b. real_open_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e)"
+                },
+                {
+                    "args": "0 < B ∧ (∀a. ∀b. real_open_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e)",
+                    "id": "26",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "0 < B ∧ (∀a. ∀b. real_open_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e) ⊢ 0 < B ∧ (∀a. ∀b. real_open_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e)"
+                },
+                {
+                    "args": "conjD1",
+                    "id": "27",
+                    "prevs": [
+                        "26"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "0 < B ∧ (∀a. ∀b. real_open_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e) ⊢ (0::real) < B"
+                },
+                {
+                    "args": "conjD2",
+                    "id": "28",
+                    "prevs": [
+                        "26"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "0 < B ∧ (∀a. ∀b. real_open_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e) ⊢ ∀a. ∀b. real_open_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e"
+                },
+                {
+                    "args": "(a::real)",
+                    "id": "29",
+                    "prevs": [
+                        "28"
+                    ],
+                    "rule": "forall_elim",
+                    "th": "0 < B ∧ (∀a. ∀b. real_open_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e) ⊢ ∀b. real_open_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e"
+                },
+                {
+                    "args": "(b::real)",
+                    "id": "30",
+                    "prevs": [
+                        "29"
+                    ],
+                    "rule": "forall_elim",
+                    "th": "0 < B ∧ (∀a. ∀b. real_open_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e) ⊢ real_open_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e"
+                },
+                {
+                    "args": "in_real_closed_interval, {a: -(B::real), b: (B::real), x: (x::real)}",
+                    "id": "31",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ x ∈ real_closed_interval (-B) B ⟷ -B ≤ x ∧ x ≤ B"
+                },
+                {
+                    "args": "",
+                    "id": "32",
+                    "prevs": [
+                        "31"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ -B ≤ x ∧ x ≤ B ⟷ x ∈ real_closed_interval (-B) B"
+                },
+                {
+                    "args": "in_real_open_interval, {a: -(B::real), b: (B::real), x: (x::real)}",
+                    "id": "33",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ x ∈ real_open_interval (-B) B ⟷ -B < x ∧ x < B"
+                },
+                {
+                    "args": "x ∈ real_open_interval (-B) B",
+                    "id": "34",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "x ∈ real_open_interval (-B) B ⊢ x ∈ real_open_interval (-B) B"
+                },
+                {
+                    "args": "",
+                    "id": "35",
+                    "prevs": [
+                        "33",
+                        "34"
+                    ],
+                    "rule": "equal_elim",
+                    "th": "x ∈ real_open_interval (-B) B ⊢ -(B::real) < x ∧ x < B"
+                },
+                {
+                    "args": "conjD1",
+                    "id": "36",
+                    "prevs": [
+                        "35"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "x ∈ real_open_interval (-B) B ⊢ -(B::real) < x"
+                },
+                {
+                    "args": "conjD2",
+                    "id": "37",
+                    "prevs": [
+                        "35"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "x ∈ real_open_interval (-B) B ⊢ (x::real) < B"
+                },
+                {
+                    "args": "-(B::real) ≤ x",
+                    "id": "38",
+                    "prevs": [
+                        "24",
+                        "27",
+                        "36",
+                        "37"
+                    ],
+                    "rule": "real_linarith",
+                    "th": "(0::real) < e, 0 < B ∧ (∀a. ∀b. real_open_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e), x ∈ real_open_interval (-B) B ⊢ -(B::real) ≤ x"
+                },
+                {
+                    "args": "(x::real) ≤ B",
+                    "id": "39",
+                    "prevs": [
+                        "24",
+                        "27",
+                        "36",
+                        "37",
+                        "38"
+                    ],
+                    "rule": "real_linarith",
+                    "th": "(0::real) < e, 0 < B ∧ (∀a. ∀b. real_open_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e), x ∈ real_open_interval (-B) B ⊢ (x::real) ≤ B"
+                },
+                {
+                    "args": "conjI",
+                    "id": "40",
+                    "prevs": [
+                        "38",
+                        "39"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "(0::real) < e, 0 < B ∧ (∀a. ∀b. real_open_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e), x ∈ real_open_interval (-B) B ⊢ -(B::real) ≤ x ∧ x ≤ B"
+                },
+                {
+                    "args": "",
+                    "id": "41",
+                    "prevs": [
+                        "32",
+                        "40"
+                    ],
+                    "rule": "rewrite_fact_with_prev",
+                    "th": "(0::real) < e, 0 < B ∧ (∀a. ∀b. real_open_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e), x ∈ real_open_interval (-B) B ⊢ x ∈ real_closed_interval (-B) B"
+                },
+                {
+                    "args": "x ∈ real_open_interval (-B) B",
+                    "id": "42",
+                    "prevs": [
+                        "41"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "(0::real) < e, 0 < B ∧ (∀a. ∀b. real_open_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e) ⊢ x ∈ real_open_interval (-B) B ⟶ x ∈ real_closed_interval (-B) B"
+                },
+                {
+                    "args": "(x::real)",
+                    "id": "43",
+                    "prevs": [
+                        "42"
+                    ],
+                    "rule": "forall_intr",
+                    "th": "(0::real) < e, 0 < B ∧ (∀a. ∀b. real_open_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e) ⊢ ∀x. x ∈ real_open_interval (-B) B ⟶ x ∈ real_closed_interval (-B) B"
+                },
+                {
+                    "args": "subsetI, {'a: real, A: real_open_interval (-B) B, B: real_closed_interval (-B) B}",
+                    "id": "44",
+                    "prevs": [
+                        "43"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "(0::real) < e, 0 < B ∧ (∀a. ∀b. real_open_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e) ⊢ real_open_interval (-B) B ⊆ real_closed_interval (-B) B"
+                },
+                {
+                    "args": "real_closed_interval (-B) B ⊆ real_closed_interval a b",
+                    "id": "45",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "real_closed_interval (-B) B ⊆ real_closed_interval a b ⊢ real_closed_interval (-B) B ⊆ real_closed_interval a b"
+                },
+                {
+                    "args": "subset_trans, {'a: real, A: real_open_interval (-B) B, B: real_closed_interval (-B) B, C: real_closed_interval a b}",
+                    "id": "46",
+                    "prevs": [
+                        "44",
+                        "45"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "(0::real) < e, 0 < B ∧ (∀a. ∀b. real_open_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e), real_closed_interval (-B) B ⊆ real_closed_interval a b ⊢ real_open_interval (-B) B ⊆ real_closed_interval a b"
+                },
+                {
+                    "args": "",
+                    "id": "47",
+                    "prevs": [
+                        "30",
+                        "46"
+                    ],
+                    "rule": "implies_elim",
+                    "th": "0 < B ∧ (∀a. ∀b. real_open_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e), (0::real) < e, real_closed_interval (-B) B ⊆ real_closed_interval a b ⊢ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e"
+                },
+                {
+                    "args": "real_closed_interval (-B) B ⊆ real_closed_interval a b",
+                    "id": "48",
+                    "prevs": [
+                        "47"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "0 < B ∧ (∀a. ∀b. real_open_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e), (0::real) < e ⊢ real_closed_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e"
+                },
+                {
+                    "args": "(b::real)",
+                    "id": "49",
+                    "prevs": [
+                        "48"
+                    ],
+                    "rule": "forall_intr",
+                    "th": "0 < B ∧ (∀a. ∀b. real_open_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e), (0::real) < e ⊢ ∀b. real_closed_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e"
+                },
+                {
+                    "args": "(a::real)",
+                    "id": "50",
+                    "prevs": [
+                        "49"
+                    ],
+                    "rule": "forall_intr",
+                    "th": "0 < B ∧ (∀a. ∀b. real_open_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e), (0::real) < e ⊢ ∀a. ∀b. real_closed_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e"
+                },
+                {
+                    "args": "conjI",
+                    "id": "51",
+                    "prevs": [
+                        "27",
+                        "50"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "0 < B ∧ (∀a. ∀b. real_open_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e), (0::real) < e ⊢ 0 < B ∧ (∀a. ∀b. real_closed_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e)"
+                },
+                {
+                    "args": "exI, {'a: real, P: λa1. 0 < a1 ∧ (∀a. ∀b. real_closed_interval (-a1) a1 ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e), a: (B::real)}",
+                    "id": "52",
+                    "prevs": [
+                        "51"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "0 < B ∧ (∀a. ∀b. real_open_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e), (0::real) < e ⊢ ∃B. 0 < B ∧ (∀a. ∀b. real_closed_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e)"
+                },
+                {
+                    "args": "0 < B ∧ (∀a. ∀b. real_open_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e)",
+                    "id": "53",
+                    "prevs": [
+                        "52"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "(0::real) < e ⊢ 0 < B ∧ (∀a. ∀b. real_open_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e) ⟶ (∃B1. 0 < B1 ∧ (∀a. ∀b. real_closed_interval (-B1) B1 ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e))"
+                },
+                {
+                    "args": "(B::real)",
+                    "id": "54",
+                    "prevs": [
+                        "53"
+                    ],
+                    "rule": "forall_intr",
+                    "th": "(0::real) < e ⊢ ∀B. 0 < B ∧ (∀a. ∀b. real_open_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e) ⟶ (∃B1. 0 < B1 ∧ (∀a. ∀b. real_closed_interval (-B1) B1 ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e))"
+                },
+                {
+                    "args": "exE",
+                    "id": "55",
+                    "prevs": [
+                        "25",
+                        "54"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "has_real_integral f i s, (0::real) < e ⊢ ∃B. 0 < B ∧ (∀a. ∀b. real_closed_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e)"
+                },
+                {
+                    "args": "(0::real) < e",
+                    "id": "56",
+                    "prevs": [
+                        "55"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "has_real_integral f i s ⊢ 0 < e ⟶ (∃B. 0 < B ∧ (∀a. ∀b. real_closed_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e))"
+                },
+                {
+                    "args": "(e::real)",
+                    "id": "57",
+                    "prevs": [
+                        "56"
+                    ],
+                    "rule": "forall_intr",
+                    "th": "has_real_integral f i s ⊢ ∀e. 0 < e ⟶ (∃B. 0 < B ∧ (∀a. ∀b. real_closed_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e))"
+                },
+                {
+                    "args": "negE",
+                    "id": "58",
+                    "prevs": [
+                        "19",
+                        "57"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬(has_real_integral f i s ⟷ (∀a. ∀b. real_integrable_on (λx. if x ∈ s then f x else 0) (real_closed_interval a b)) ∧ (∀e. 0 < e ⟶ (∃B. 0 < B ∧ (∀a. ∀b. real_closed_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e)))), has_real_integral f i s, ∀a. ∀b. real_integrable_on (λx. if x ∈ s then f x else 0) (real_closed_interval a b) ⊢ false"
+                },
+                {
+                    "args": "∀a. ∀b. real_integrable_on (λx. if x ∈ s then f x else 0) (real_closed_interval a b)",
+                    "id": "59",
+                    "prevs": [
+                        "58"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(has_real_integral f i s ⟷ (∀a. ∀b. real_integrable_on (λx. if x ∈ s then f x else 0) (real_closed_interval a b)) ∧ (∀e. 0 < e ⟶ (∃B. 0 < B ∧ (∀a. ∀b. real_closed_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e)))), has_real_integral f i s ⊢ (∀a. ∀b. real_integrable_on (λx. if x ∈ s then f x else 0) (real_closed_interval a b)) ⟶ false"
+                },
+                {
+                    "args": "¬(∀a. ∀b. real_integrable_on (λx. if x ∈ s then f x else 0) (real_closed_interval a b))",
+                    "id": "60",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "¬(∀a. ∀b. real_integrable_on (λx. if x ∈ s then f x else 0) (real_closed_interval a b)) ⊢ ¬(∀a. ∀b. real_integrable_on (λx. if x ∈ s then f x else 0) (real_closed_interval a b))"
+                },
+                {
+                    "args": "conjD1",
+                    "id": "61",
+                    "prevs": [
+                        "21"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "has_real_integral f i s ⊢ ∀a. ∀b. real_integrable_on (λx. if x ∈ s then f x else 0) (real_closed_interval a b)"
+                },
+                {
+                    "args": "negE",
+                    "id": "62",
+                    "prevs": [
+                        "60",
+                        "61"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬(∀a. ∀b. real_integrable_on (λx. if x ∈ s then f x else 0) (real_closed_interval a b)), has_real_integral f i s ⊢ false"
+                },
+                {
+                    "args": "¬(∀a. ∀b. real_integrable_on (λx. if x ∈ s then f x else 0) (real_closed_interval a b))",
+                    "id": "63",
+                    "prevs": [
+                        "62"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "has_real_integral f i s ⊢ ¬(∀a. ∀b. real_integrable_on (λx. if x ∈ s then f x else 0) (real_closed_interval a b)) ⟶ false"
+                },
+                {
+                    "args": "disjE, {A: ∀a. ∀b. real_integrable_on (λx. if x ∈ s then f x else 0) (real_closed_interval a b), B: ¬(∀a. ∀b. real_integrable_on (λx. if x ∈ s then f x else 0) (real_closed_interval a b)), C: false}",
+                    "id": "64",
+                    "prevs": [
+                        "4",
+                        "59",
+                        "63"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(has_real_integral f i s ⟷ (∀a. ∀b. real_integrable_on (λx. if x ∈ s then f x else 0) (real_closed_interval a b)) ∧ (∀e. 0 < e ⟶ (∃B. 0 < B ∧ (∀a. ∀b. real_closed_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e)))), has_real_integral f i s ⊢ false"
+                },
+                {
+                    "args": "has_real_integral f i s",
+                    "id": "65",
+                    "prevs": [
+                        "64"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(has_real_integral f i s ⟷ (∀a. ∀b. real_integrable_on (λx. if x ∈ s then f x else 0) (real_closed_interval a b)) ∧ (∀e. 0 < e ⟶ (∃B. 0 < B ∧ (∀a. ∀b. real_closed_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e)))) ⊢ has_real_integral f i s ⟶ false"
+                },
+                {
+                    "args": "classical, {A: (∀a. ∀b. real_integrable_on (λx. if x ∈ s then f x else 0) (real_closed_interval a b)) ∧ (∀e. 0 < e ⟶ (∃B. 0 < B ∧ (∀a. ∀b. real_closed_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e)))}",
+                    "id": "66",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ (∀a. ∀b. real_integrable_on (λx. if x ∈ s then f x else 0) (real_closed_interval a b)) ∧ (∀e. 0 < e ⟶ (∃B. 0 < B ∧ (∀a. ∀b. real_closed_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e))) ∨ ¬((∀a. ∀b. real_integrable_on (λx. if x ∈ s then f x else 0) (real_closed_interval a b)) ∧ (∀e. 0 < e ⟶ (∃B. 0 < B ∧ (∀a. ∀b. real_closed_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e))))"
+                },
+                {
+                    "args": "¬(has_real_integral f i s)",
+                    "id": "67",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "¬(has_real_integral f i s) ⊢ ¬(has_real_integral f i s)"
+                },
+                {
+                    "args": "",
+                    "id": "68",
+                    "prevs": [
+                        "20"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ (∀a. ∀b. real_integrable_on (λx. if x ∈ s then f x else 0) (real_closed_interval a b)) ∧ (∀e. 0 < e ⟶ (∃B. 0 < B ∧ (∀a. ∀b. real_open_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e))) ⟷ has_real_integral f i s"
+                },
+                {
+                    "args": "conjD1",
+                    "id": "69",
+                    "prevs": [
+                        "6"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "(∀a. ∀b. real_integrable_on (λx. if x ∈ s then f x else 0) (real_closed_interval a b)) ∧ (∀e. 0 < e ⟶ (∃B. 0 < B ∧ (∀a. ∀b. real_closed_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e))) ⊢ ∀a. ∀b. real_integrable_on (λx. if x ∈ s then f x else 0) (real_closed_interval a b)"
+                },
+                {
+                    "args": "conjD2",
+                    "id": "70",
+                    "prevs": [
+                        "6"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "(∀a. ∀b. real_integrable_on (λx. if x ∈ s then f x else 0) (real_closed_interval a b)) ∧ (∀e. 0 < e ⟶ (∃B. 0 < B ∧ (∀a. ∀b. real_closed_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e))) ⊢ ∀e. 0 < e ⟶ (∃B. 0 < B ∧ (∀a. ∀b. real_closed_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e))"
+                },
+                {
+                    "args": "(e::real)",
+                    "id": "71",
+                    "prevs": [
+                        "70"
+                    ],
+                    "rule": "forall_elim",
+                    "th": "(∀a. ∀b. real_integrable_on (λx. if x ∈ s then f x else 0) (real_closed_interval a b)) ∧ (∀e. 0 < e ⟶ (∃B. 0 < B ∧ (∀a. ∀b. real_closed_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e))) ⊢ 0 < e ⟶ (∃B. 0 < B ∧ (∀a. ∀b. real_closed_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e))"
+                },
+                {
+                    "args": "",
+                    "id": "72",
+                    "prevs": [
+                        "71",
+                        "24"
+                    ],
+                    "rule": "implies_elim",
+                    "th": "(∀a. ∀b. real_integrable_on (λx. if x ∈ s then f x else 0) (real_closed_interval a b)) ∧ (∀e. 0 < e ⟶ (∃B. 0 < B ∧ (∀a. ∀b. real_closed_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e))), (0::real) < e ⊢ ∃B. 0 < B ∧ (∀a. ∀b. real_closed_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e)"
+                },
+                {
+                    "args": "0 < B ∧ (∀a. ∀b. real_closed_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e)",
+                    "id": "73",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "0 < B ∧ (∀a. ∀b. real_closed_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e) ⊢ 0 < B ∧ (∀a. ∀b. real_closed_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e)"
+                },
+                {
+                    "args": "conjD1",
+                    "id": "74",
+                    "prevs": [
+                        "73"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "0 < B ∧ (∀a. ∀b. real_closed_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e) ⊢ (0::real) < B"
+                },
+                {
+                    "args": "(0::real) < B + 1",
+                    "id": "75",
+                    "prevs": [
+                        "24",
+                        "74"
+                    ],
+                    "rule": "real_linarith",
+                    "th": "(0::real) < e, 0 < B ∧ (∀a. ∀b. real_closed_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e) ⊢ (0::real) < B + 1"
+                },
+                {
+                    "args": "conjD2",
+                    "id": "76",
+                    "prevs": [
+                        "73"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "0 < B ∧ (∀a. ∀b. real_closed_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e) ⊢ ∀a. ∀b. real_closed_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e"
+                },
+                {
+                    "args": "(a::real)",
+                    "id": "77",
+                    "prevs": [
+                        "76"
+                    ],
+                    "rule": "forall_elim",
+                    "th": "0 < B ∧ (∀a. ∀b. real_closed_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e) ⊢ ∀b. real_closed_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e"
+                },
+                {
+                    "args": "(b::real)",
+                    "id": "78",
+                    "prevs": [
+                        "77"
+                    ],
+                    "rule": "forall_elim",
+                    "th": "0 < B ∧ (∀a. ∀b. real_closed_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e) ⊢ real_closed_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e"
+                },
+                {
+                    "args": "in_real_open_interval, {a: -((B::real) + 1), b: (B::real) + 1, x: (x::real)}",
+                    "id": "79",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ x ∈ real_open_interval (-(B + 1)) (B + 1) ⟷ -(B + 1) < x ∧ x < B + 1"
+                },
+                {
+                    "args": "",
+                    "id": "80",
+                    "prevs": [
+                        "79"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ -(B + 1) < x ∧ x < B + 1 ⟷ x ∈ real_open_interval (-(B + 1)) (B + 1)"
+                },
+                {
+                    "args": "x ∈ real_closed_interval (-B) B",
+                    "id": "81",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "x ∈ real_closed_interval (-B) B ⊢ x ∈ real_closed_interval (-B) B"
+                },
+                {
+                    "args": "",
+                    "id": "82",
+                    "prevs": [
+                        "31",
+                        "81"
+                    ],
+                    "rule": "equal_elim",
+                    "th": "x ∈ real_closed_interval (-B) B ⊢ -(B::real) ≤ x ∧ x ≤ B"
+                },
+                {
+                    "args": "conjD1",
+                    "id": "83",
+                    "prevs": [
+                        "82"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "x ∈ real_closed_interval (-B) B ⊢ -(B::real) ≤ x"
+                },
+                {
+                    "args": "conjD2",
+                    "id": "84",
+                    "prevs": [
+                        "82"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "x ∈ real_closed_interval (-B) B ⊢ (x::real) ≤ B"
+                },
+                {
+                    "args": "-((B::real) + 1) < x",
+                    "id": "85",
+                    "prevs": [
+                        "24",
+                        "74",
+                        "83",
+                        "84"
+                    ],
+                    "rule": "real_linarith",
+                    "th": "(0::real) < e, 0 < B ∧ (∀a. ∀b. real_closed_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e), x ∈ real_closed_interval (-B) B ⊢ -((B::real) + 1) < x"
+                },
+                {
+                    "args": "(x::real) < B + 1",
+                    "id": "86",
+                    "prevs": [
+                        "24",
+                        "74",
+                        "83",
+                        "84",
+                        "85"
+                    ],
+                    "rule": "real_linarith",
+                    "th": "(0::real) < e, 0 < B ∧ (∀a. ∀b. real_closed_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e), x ∈ real_closed_interval (-B) B ⊢ (x::real) < B + 1"
+                },
+                {
+                    "args": "conjI",
+                    "id": "87",
+                    "prevs": [
+                        "85",
+                        "86"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "(0::real) < e, 0 < B ∧ (∀a. ∀b. real_closed_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e), x ∈ real_closed_interval (-B) B ⊢ -((B::real) + 1) < x ∧ x < B + 1"
+                },
+                {
+                    "args": "",
+                    "id": "88",
+                    "prevs": [
+                        "80",
+                        "87"
+                    ],
+                    "rule": "rewrite_fact_with_prev",
+                    "th": "(0::real) < e, 0 < B ∧ (∀a. ∀b. real_closed_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e), x ∈ real_closed_interval (-B) B ⊢ x ∈ real_open_interval (-(B + 1)) (B + 1)"
+                },
+                {
+                    "args": "x ∈ real_closed_interval (-B) B",
+                    "id": "89",
+                    "prevs": [
+                        "88"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "(0::real) < e, 0 < B ∧ (∀a. ∀b. real_closed_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e) ⊢ x ∈ real_closed_interval (-B) B ⟶ x ∈ real_open_interval (-(B + 1)) (B + 1)"
+                },
+                {
+                    "args": "(x::real)",
+                    "id": "90",
+                    "prevs": [
+                        "89"
+                    ],
+                    "rule": "forall_intr",
+                    "th": "(0::real) < e, 0 < B ∧ (∀a. ∀b. real_closed_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e) ⊢ ∀x. x ∈ real_closed_interval (-B) B ⟶ x ∈ real_open_interval (-(B + 1)) (B + 1)"
+                },
+                {
+                    "args": "subsetI, {'a: real, A: real_closed_interval (-B) B, B: real_open_interval (-(B + 1)) (B + 1)}",
+                    "id": "91",
+                    "prevs": [
+                        "90"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "(0::real) < e, 0 < B ∧ (∀a. ∀b. real_closed_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e) ⊢ real_closed_interval (-B) B ⊆ real_open_interval (-(B + 1)) (B + 1)"
+                },
+                {
+                    "args": "real_open_interval (-(B + 1)) (B + 1) ⊆ real_closed_interval a b",
+                    "id": "92",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "real_open_interval (-(B + 1)) (B + 1) ⊆ real_closed_interval a b ⊢ real_open_interval (-(B + 1)) (B + 1) ⊆ real_closed_interval a b"
+                },
+                {
+                    "args": "subset_trans, {'a: real, A: real_closed_interval (-B) B, B: real_open_interval (-(B + 1)) (B + 1), C: real_closed_interval a b}",
+                    "id": "93",
+                    "prevs": [
+                        "91",
+                        "92"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "(0::real) < e, 0 < B ∧ (∀a. ∀b. real_closed_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e), real_open_interval (-(B + 1)) (B + 1) ⊆ real_closed_interval a b ⊢ real_closed_interval (-B) B ⊆ real_closed_interval a b"
+                },
+                {
+                    "args": "",
+                    "id": "94",
+                    "prevs": [
+                        "78",
+                        "93"
+                    ],
+                    "rule": "implies_elim",
+                    "th": "0 < B ∧ (∀a. ∀b. real_closed_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e), (0::real) < e, real_open_interval (-(B + 1)) (B + 1) ⊆ real_closed_interval a b ⊢ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e"
+                },
+                {
+                    "args": "real_open_interval (-(B + 1)) (B + 1) ⊆ real_closed_interval a b",
+                    "id": "95",
+                    "prevs": [
+                        "94"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "0 < B ∧ (∀a. ∀b. real_closed_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e), (0::real) < e ⊢ real_open_interval (-(B + 1)) (B + 1) ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e"
+                },
+                {
+                    "args": "(b::real)",
+                    "id": "96",
+                    "prevs": [
+                        "95"
+                    ],
+                    "rule": "forall_intr",
+                    "th": "0 < B ∧ (∀a. ∀b. real_closed_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e), (0::real) < e ⊢ ∀b. real_open_interval (-(B + 1)) (B + 1) ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e"
+                },
+                {
+                    "args": "(a::real)",
+                    "id": "97",
+                    "prevs": [
+                        "96"
+                    ],
+                    "rule": "forall_intr",
+                    "th": "0 < B ∧ (∀a. ∀b. real_closed_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e), (0::real) < e ⊢ ∀a. ∀b. real_open_interval (-(B + 1)) (B + 1) ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e"
+                },
+                {
+                    "args": "conjI",
+                    "id": "98",
+                    "prevs": [
+                        "75",
+                        "97"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "(0::real) < e, 0 < B ∧ (∀a. ∀b. real_closed_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e) ⊢ 0 < B + 1 ∧ (∀a. ∀b. real_open_interval (-(B + 1)) (B + 1) ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e)"
+                },
+                {
+                    "args": "exI, {'a: real, P: λa1. 0 < a1 ∧ (∀a. ∀b. real_open_interval (-a1) a1 ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e), a: (B::real) + 1}",
+                    "id": "99",
+                    "prevs": [
+                        "98"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "(0::real) < e, 0 < B ∧ (∀a. ∀b. real_closed_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e) ⊢ ∃B. 0 < B ∧ (∀a. ∀b. real_open_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e)"
+                },
+                {
+                    "args": "0 < B ∧ (∀a. ∀b. real_closed_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e)",
+                    "id": "100",
+                    "prevs": [
+                        "99"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "(0::real) < e ⊢ 0 < B ∧ (∀a. ∀b. real_closed_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e) ⟶ (∃B1. 0 < B1 ∧ (∀a. ∀b. real_open_interval (-B1) B1 ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e))"
+                },
+                {
+                    "args": "(B::real)",
+                    "id": "101",
+                    "prevs": [
+                        "100"
+                    ],
+                    "rule": "forall_intr",
+                    "th": "(0::real) < e ⊢ ∀B. 0 < B ∧ (∀a. ∀b. real_closed_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e) ⟶ (∃B1. 0 < B1 ∧ (∀a. ∀b. real_open_interval (-B1) B1 ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e))"
+                },
+                {
+                    "args": "exE",
+                    "id": "102",
+                    "prevs": [
+                        "72",
+                        "101"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "(∀a. ∀b. real_integrable_on (λx. if x ∈ s then f x else 0) (real_closed_interval a b)) ∧ (∀e. 0 < e ⟶ (∃B. 0 < B ∧ (∀a. ∀b. real_closed_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e))), (0::real) < e ⊢ ∃B. 0 < B ∧ (∀a. ∀b. real_open_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e)"
+                },
+                {
+                    "args": "(0::real) < e",
+                    "id": "103",
+                    "prevs": [
+                        "102"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "(∀a. ∀b. real_integrable_on (λx. if x ∈ s then f x else 0) (real_closed_interval a b)) ∧ (∀e. 0 < e ⟶ (∃B. 0 < B ∧ (∀a. ∀b. real_closed_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e))) ⊢ 0 < e ⟶ (∃B. 0 < B ∧ (∀a. ∀b. real_open_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e))"
+                },
+                {
+                    "args": "(e::real)",
+                    "id": "104",
+                    "prevs": [
+                        "103"
+                    ],
+                    "rule": "forall_intr",
+                    "th": "(∀a. ∀b. real_integrable_on (λx. if x ∈ s then f x else 0) (real_closed_interval a b)) ∧ (∀e. 0 < e ⟶ (∃B. 0 < B ∧ (∀a. ∀b. real_closed_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e))) ⊢ ∀e. 0 < e ⟶ (∃B. 0 < B ∧ (∀a. ∀b. real_open_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e))"
+                },
+                {
+                    "args": "conjI, {A: ∀a. ∀b. real_integrable_on (λx. if x ∈ s then f x else 0) (real_closed_interval a b), B: ∀e. 0 < e ⟶ (∃B. 0 < B ∧ (∀a. ∀b. real_open_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e))}",
+                    "id": "105",
+                    "prevs": [
+                        "69",
+                        "104"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "(∀a. ∀b. real_integrable_on (λx. if x ∈ s then f x else 0) (real_closed_interval a b)) ∧ (∀e. 0 < e ⟶ (∃B. 0 < B ∧ (∀a. ∀b. real_closed_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e))) ⊢ (∀a. ∀b. real_integrable_on (λx. if x ∈ s then f x else 0) (real_closed_interval a b)) ∧ (∀e. 0 < e ⟶ (∃B. 0 < B ∧ (∀a. ∀b. real_open_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e)))"
+                },
+                {
+                    "args": "",
+                    "id": "106",
+                    "prevs": [
+                        "68",
+                        "105"
+                    ],
+                    "rule": "rewrite_fact_with_prev",
+                    "th": "(∀a. ∀b. real_integrable_on (λx. if x ∈ s then f x else 0) (real_closed_interval a b)) ∧ (∀e. 0 < e ⟶ (∃B. 0 < B ∧ (∀a. ∀b. real_closed_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e))) ⊢ has_real_integral f i s"
+                },
+                {
+                    "args": "negE",
+                    "id": "107",
+                    "prevs": [
+                        "67",
+                        "106"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬(has_real_integral f i s), (∀a. ∀b. real_integrable_on (λx. if x ∈ s then f x else 0) (real_closed_interval a b)) ∧ (∀e. 0 < e ⟶ (∃B. 0 < B ∧ (∀a. ∀b. real_closed_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e))) ⊢ false"
+                },
+                {
+                    "args": "(∀a. ∀b. real_integrable_on (λx. if x ∈ s then f x else 0) (real_closed_interval a b)) ∧ (∀e. 0 < e ⟶ (∃B. 0 < B ∧ (∀a. ∀b. real_closed_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e)))",
+                    "id": "108",
+                    "prevs": [
+                        "107"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(has_real_integral f i s) ⊢ (∀a. ∀b. real_integrable_on (λx. if x ∈ s then f x else 0) (real_closed_interval a b)) ∧ (∀e. 0 < e ⟶ (∃B. 0 < B ∧ (∀a. ∀b. real_closed_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e))) ⟶ false"
+                },
+                {
+                    "args": "negE",
+                    "id": "109",
+                    "prevs": [
+                        "67",
+                        "8"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬(has_real_integral f i s), has_real_integral f i s ⊢ false"
+                },
+                {
+                    "args": "has_real_integral f i s",
+                    "id": "110",
+                    "prevs": [
+                        "109"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(has_real_integral f i s) ⊢ has_real_integral f i s ⟶ false"
+                },
+                {
+                    "args": "¬((∀a. ∀b. real_integrable_on (λx. if x ∈ s then f x else 0) (real_closed_interval a b)) ∧ (∀e. 0 < e ⟶ (∃B. 0 < B ∧ (∀a. ∀b. real_closed_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e))))",
+                    "id": "111",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "¬((∀a. ∀b. real_integrable_on (λx. if x ∈ s then f x else 0) (real_closed_interval a b)) ∧ (∀e. 0 < e ⟶ (∃B. 0 < B ∧ (∀a. ∀b. real_closed_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e)))) ⊢ ¬((∀a. ∀b. real_integrable_on (λx. if x ∈ s then f x else 0) (real_closed_interval a b)) ∧ (∀e. 0 < e ⟶ (∃B. 0 < B ∧ (∀a. ∀b. real_closed_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e))))"
+                },
+                {
+                    "args": "(∀a. ∀b. real_integrable_on (λx. if x ∈ s then f x else 0) (real_closed_interval a b)) ∧ (∀e. 0 < e ⟶ (∃B. 0 < B ∧ (∀a. ∀b. real_closed_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e)))",
+                    "id": "112",
+                    "prevs": [
+                        "6"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ (∀a. ∀b. real_integrable_on (λx. if x ∈ s then f x else 0) (real_closed_interval a b)) ∧ (∀e. 0 < e ⟶ (∃B. 0 < B ∧ (∀a. ∀b. real_closed_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e))) ⟶ (∀a. ∀b. real_integrable_on (λx. if x ∈ s then f x else 0) (real_closed_interval a b)) ∧ (∀e. 0 < e ⟶ (∃B. 0 < B ∧ (∀a. ∀b. real_closed_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e)))"
+                },
+                {
+                    "args": "falseE, {A: (∀a. ∀b. real_integrable_on (λx. if x ∈ s then f x else 0) (real_closed_interval a b)) ∧ (∀e. 0 < e ⟶ (∃B. 0 < B ∧ (∀a. ∀b. real_closed_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e)))}",
+                    "id": "113",
+                    "prevs": [
+                        "109"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(has_real_integral f i s), has_real_integral f i s ⊢ (∀a. ∀b. real_integrable_on (λx. if x ∈ s then f x else 0) (real_closed_interval a b)) ∧ (∀e. 0 < e ⟶ (∃B. 0 < B ∧ (∀a. ∀b. real_closed_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e)))"
+                },
+                {
+                    "args": "has_real_integral f i s",
+                    "id": "114",
+                    "prevs": [
+                        "113"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(has_real_integral f i s) ⊢ has_real_integral f i s ⟶ (∀a. ∀b. real_integrable_on (λx. if x ∈ s then f x else 0) (real_closed_interval a b)) ∧ (∀e. 0 < e ⟶ (∃B. 0 < B ∧ (∀a. ∀b. real_closed_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e)))"
+                },
+                {
+                    "args": "negE",
+                    "id": "115",
+                    "prevs": [
+                        "111",
+                        "6"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬((∀a. ∀b. real_integrable_on (λx. if x ∈ s then f x else 0) (real_closed_interval a b)) ∧ (∀e. 0 < e ⟶ (∃B. 0 < B ∧ (∀a. ∀b. real_closed_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e)))), (∀a. ∀b. real_integrable_on (λx. if x ∈ s then f x else 0) (real_closed_interval a b)) ∧ (∀e. 0 < e ⟶ (∃B. 0 < B ∧ (∀a. ∀b. real_closed_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e))) ⊢ false"
+                },
+                {
+                    "args": "falseE, {A: has_real_integral f i s}",
+                    "id": "116",
+                    "prevs": [
+                        "115"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬((∀a. ∀b. real_integrable_on (λx. if x ∈ s then f x else 0) (real_closed_interval a b)) ∧ (∀e. 0 < e ⟶ (∃B. 0 < B ∧ (∀a. ∀b. real_closed_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e)))), (∀a. ∀b. real_integrable_on (λx. if x ∈ s then f x else 0) (real_closed_interval a b)) ∧ (∀e. 0 < e ⟶ (∃B. 0 < B ∧ (∀a. ∀b. real_closed_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e))) ⊢ has_real_integral f i s"
+                },
+                {
+                    "args": "(∀a. ∀b. real_integrable_on (λx. if x ∈ s then f x else 0) (real_closed_interval a b)) ∧ (∀e. 0 < e ⟶ (∃B. 0 < B ∧ (∀a. ∀b. real_closed_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e)))",
+                    "id": "117",
+                    "prevs": [
+                        "116"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬((∀a. ∀b. real_integrable_on (λx. if x ∈ s then f x else 0) (real_closed_interval a b)) ∧ (∀e. 0 < e ⟶ (∃B. 0 < B ∧ (∀a. ∀b. real_closed_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e)))) ⊢ (∀a. ∀b. real_integrable_on (λx. if x ∈ s then f x else 0) (real_closed_interval a b)) ∧ (∀e. 0 < e ⟶ (∃B. 0 < B ∧ (∀a. ∀b. real_closed_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e))) ⟶ has_real_integral f i s"
+                },
+                {
+                    "args": "iffI",
+                    "id": "118",
+                    "prevs": [
+                        "114",
+                        "117"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬(has_real_integral f i s), ¬((∀a. ∀b. real_integrable_on (λx. if x ∈ s then f x else 0) (real_closed_interval a b)) ∧ (∀e. 0 < e ⟶ (∃B. 0 < B ∧ (∀a. ∀b. real_closed_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e)))) ⊢ has_real_integral f i s ⟷ (∀a. ∀b. real_integrable_on (λx. if x ∈ s then f x else 0) (real_closed_interval a b)) ∧ (∀e. 0 < e ⟶ (∃B. 0 < B ∧ (∀a. ∀b. real_closed_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e)))"
+                },
+                {
+                    "args": "negE",
+                    "id": "119",
+                    "prevs": [
+                        "5",
+                        "118"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬(has_real_integral f i s ⟷ (∀a. ∀b. real_integrable_on (λx. if x ∈ s then f x else 0) (real_closed_interval a b)) ∧ (∀e. 0 < e ⟶ (∃B. 0 < B ∧ (∀a. ∀b. real_closed_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e)))), ¬(has_real_integral f i s), ¬((∀a. ∀b. real_integrable_on (λx. if x ∈ s then f x else 0) (real_closed_interval a b)) ∧ (∀e. 0 < e ⟶ (∃B. 0 < B ∧ (∀a. ∀b. real_closed_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e)))) ⊢ false"
+                },
+                {
+                    "args": "falseE, {A: (∀a. ∀b. real_integrable_on (λx. if x ∈ s then f x else 0) (real_closed_interval a b)) ∧ (∀e. 0 < e ⟶ (∃B. 0 < B ∧ (∀a. ∀b. real_closed_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e)))}",
+                    "id": "120",
+                    "prevs": [
+                        "119"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(has_real_integral f i s ⟷ (∀a. ∀b. real_integrable_on (λx. if x ∈ s then f x else 0) (real_closed_interval a b)) ∧ (∀e. 0 < e ⟶ (∃B. 0 < B ∧ (∀a. ∀b. real_closed_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e)))), ¬(has_real_integral f i s), ¬((∀a. ∀b. real_integrable_on (λx. if x ∈ s then f x else 0) (real_closed_interval a b)) ∧ (∀e. 0 < e ⟶ (∃B. 0 < B ∧ (∀a. ∀b. real_closed_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e)))) ⊢ (∀a. ∀b. real_integrable_on (λx. if x ∈ s then f x else 0) (real_closed_interval a b)) ∧ (∀e. 0 < e ⟶ (∃B. 0 < B ∧ (∀a. ∀b. real_closed_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e)))"
+                },
+                {
+                    "args": "¬((∀a. ∀b. real_integrable_on (λx. if x ∈ s then f x else 0) (real_closed_interval a b)) ∧ (∀e. 0 < e ⟶ (∃B. 0 < B ∧ (∀a. ∀b. real_closed_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e))))",
+                    "id": "121",
+                    "prevs": [
+                        "120"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(has_real_integral f i s ⟷ (∀a. ∀b. real_integrable_on (λx. if x ∈ s then f x else 0) (real_closed_interval a b)) ∧ (∀e. 0 < e ⟶ (∃B. 0 < B ∧ (∀a. ∀b. real_closed_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e)))), ¬(has_real_integral f i s) ⊢ ¬((∀a. ∀b. real_integrable_on (λx. if x ∈ s then f x else 0) (real_closed_interval a b)) ∧ (∀e. 0 < e ⟶ (∃B. 0 < B ∧ (∀a. ∀b. real_closed_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e)))) ⟶ (∀a. ∀b. real_integrable_on (λx. if x ∈ s then f x else 0) (real_closed_interval a b)) ∧ (∀e. 0 < e ⟶ (∃B. 0 < B ∧ (∀a. ∀b. real_closed_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e)))"
+                },
+                {
+                    "args": "disjE, {A: (∀a. ∀b. real_integrable_on (λx. if x ∈ s then f x else 0) (real_closed_interval a b)) ∧ (∀e. 0 < e ⟶ (∃B. 0 < B ∧ (∀a. ∀b. real_closed_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e))), B: ¬((∀a. ∀b. real_integrable_on (λx. if x ∈ s then f x else 0) (real_closed_interval a b)) ∧ (∀e. 0 < e ⟶ (∃B. 0 < B ∧ (∀a. ∀b. real_closed_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e)))), C: (∀a. ∀b. real_integrable_on (λx. if x ∈ s then f x else 0) (real_closed_interval a b)) ∧ (∀e. 0 < e ⟶ (∃B. 0 < B ∧ (∀a. ∀b. real_closed_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e)))}",
+                    "id": "122",
+                    "prevs": [
+                        "66",
+                        "112",
+                        "121"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(has_real_integral f i s ⟷ (∀a. ∀b. real_integrable_on (λx. if x ∈ s then f x else 0) (real_closed_interval a b)) ∧ (∀e. 0 < e ⟶ (∃B. 0 < B ∧ (∀a. ∀b. real_closed_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e)))), ¬(has_real_integral f i s) ⊢ (∀a. ∀b. real_integrable_on (λx. if x ∈ s then f x else 0) (real_closed_interval a b)) ∧ (∀e. 0 < e ⟶ (∃B. 0 < B ∧ (∀a. ∀b. real_closed_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e)))"
+                },
+                {
+                    "args": "negE",
+                    "id": "123",
+                    "prevs": [
+                        "111",
+                        "122"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬((∀a. ∀b. real_integrable_on (λx. if x ∈ s then f x else 0) (real_closed_interval a b)) ∧ (∀e. 0 < e ⟶ (∃B. 0 < B ∧ (∀a. ∀b. real_closed_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e)))), ¬(has_real_integral f i s ⟷ (∀a. ∀b. real_integrable_on (λx. if x ∈ s then f x else 0) (real_closed_interval a b)) ∧ (∀e. 0 < e ⟶ (∃B. 0 < B ∧ (∀a. ∀b. real_closed_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e)))), ¬(has_real_integral f i s) ⊢ false"
+                },
+                {
+                    "args": "¬(has_real_integral f i s)",
+                    "id": "124",
+                    "prevs": [
+                        "123"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬((∀a. ∀b. real_integrable_on (λx. if x ∈ s then f x else 0) (real_closed_interval a b)) ∧ (∀e. 0 < e ⟶ (∃B. 0 < B ∧ (∀a. ∀b. real_closed_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e)))), ¬(has_real_integral f i s ⟷ (∀a. ∀b. real_integrable_on (λx. if x ∈ s then f x else 0) (real_closed_interval a b)) ∧ (∀e. 0 < e ⟶ (∃B. 0 < B ∧ (∀a. ∀b. real_closed_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e)))) ⊢ ¬(has_real_integral f i s) ⟶ false"
+                },
+                {
+                    "args": "disjE, {A: has_real_integral f i s, B: ¬(has_real_integral f i s), C: false}",
+                    "id": "125",
+                    "prevs": [
+                        "3",
+                        "110",
+                        "124"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(has_real_integral f i s), ¬((∀a. ∀b. real_integrable_on (λx. if x ∈ s then f x else 0) (real_closed_interval a b)) ∧ (∀e. 0 < e ⟶ (∃B. 0 < B ∧ (∀a. ∀b. real_closed_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e)))), ¬(has_real_integral f i s ⟷ (∀a. ∀b. real_integrable_on (λx. if x ∈ s then f x else 0) (real_closed_interval a b)) ∧ (∀e. 0 < e ⟶ (∃B. 0 < B ∧ (∀a. ∀b. real_closed_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e)))) ⊢ false"
+                },
+                {
+                    "args": "¬((∀a. ∀b. real_integrable_on (λx. if x ∈ s then f x else 0) (real_closed_interval a b)) ∧ (∀e. 0 < e ⟶ (∃B. 0 < B ∧ (∀a. ∀b. real_closed_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e))))",
+                    "id": "126",
+                    "prevs": [
+                        "125"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(has_real_integral f i s), ¬(has_real_integral f i s ⟷ (∀a. ∀b. real_integrable_on (λx. if x ∈ s then f x else 0) (real_closed_interval a b)) ∧ (∀e. 0 < e ⟶ (∃B. 0 < B ∧ (∀a. ∀b. real_closed_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e)))) ⊢ ¬((∀a. ∀b. real_integrable_on (λx. if x ∈ s then f x else 0) (real_closed_interval a b)) ∧ (∀e. 0 < e ⟶ (∃B. 0 < B ∧ (∀a. ∀b. real_closed_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e)))) ⟶ false"
+                },
+                {
+                    "args": "disjE, {A: (∀a. ∀b. real_integrable_on (λx. if x ∈ s then f x else 0) (real_closed_interval a b)) ∧ (∀e. 0 < e ⟶ (∃B. 0 < B ∧ (∀a. ∀b. real_closed_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e))), B: ¬((∀a. ∀b. real_integrable_on (λx. if x ∈ s then f x else 0) (real_closed_interval a b)) ∧ (∀e. 0 < e ⟶ (∃B. 0 < B ∧ (∀a. ∀b. real_closed_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e)))), C: false}",
+                    "id": "127",
+                    "prevs": [
+                        "66",
+                        "108",
+                        "126"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(has_real_integral f i s), ¬(has_real_integral f i s ⟷ (∀a. ∀b. real_integrable_on (λx. if x ∈ s then f x else 0) (real_closed_interval a b)) ∧ (∀e. 0 < e ⟶ (∃B. 0 < B ∧ (∀a. ∀b. real_closed_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e)))) ⊢ false"
+                },
+                {
+                    "args": "¬(has_real_integral f i s)",
+                    "id": "128",
+                    "prevs": [
+                        "127"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(has_real_integral f i s ⟷ (∀a. ∀b. real_integrable_on (λx. if x ∈ s then f x else 0) (real_closed_interval a b)) ∧ (∀e. 0 < e ⟶ (∃B. 0 < B ∧ (∀a. ∀b. real_closed_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e)))) ⊢ ¬(has_real_integral f i s) ⟶ false"
+                },
+                {
+                    "args": "disjE, {A: has_real_integral f i s, B: ¬(has_real_integral f i s), C: false}",
+                    "id": "129",
+                    "prevs": [
+                        "3",
+                        "65",
+                        "128"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(has_real_integral f i s ⟷ (∀a. ∀b. real_integrable_on (λx. if x ∈ s then f x else 0) (real_closed_interval a b)) ∧ (∀e. 0 < e ⟶ (∃B. 0 < B ∧ (∀a. ∀b. real_closed_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e)))) ⊢ false"
+                },
+                {
+                    "args": "falseE, {A: has_real_integral f i s ⟷ (∀a. ∀b. real_integrable_on (λx. if x ∈ s then f x else 0) (real_closed_interval a b)) ∧ (∀e. 0 < e ⟶ (∃B. 0 < B ∧ (∀a. ∀b. real_closed_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e)))}",
+                    "id": "130",
+                    "prevs": [
+                        "129"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(has_real_integral f i s ⟷ (∀a. ∀b. real_integrable_on (λx. if x ∈ s then f x else 0) (real_closed_interval a b)) ∧ (∀e. 0 < e ⟶ (∃B. 0 < B ∧ (∀a. ∀b. real_closed_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e)))) ⊢ has_real_integral f i s ⟷ (∀a. ∀b. real_integrable_on (λx. if x ∈ s then f x else 0) (real_closed_interval a b)) ∧ (∀e. 0 < e ⟶ (∃B. 0 < B ∧ (∀a. ∀b. real_closed_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e)))"
+                },
+                {
+                    "args": "¬(has_real_integral f i s ⟷ (∀a. ∀b. real_integrable_on (λx. if x ∈ s then f x else 0) (real_closed_interval a b)) ∧ (∀e. 0 < e ⟶ (∃B. 0 < B ∧ (∀a. ∀b. real_closed_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e))))",
+                    "id": "131",
+                    "prevs": [
+                        "130"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ ¬(has_real_integral f i s ⟷ (∀a. ∀b. real_integrable_on (λx. if x ∈ s then f x else 0) (real_closed_interval a b)) ∧ (∀e. 0 < e ⟶ (∃B. 0 < B ∧ (∀a. ∀b. real_closed_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e)))) ⟶ has_real_integral f i s ⟷ (∀a. ∀b. real_integrable_on (λx. if x ∈ s then f x else 0) (real_closed_interval a b)) ∧ (∀e. 0 < e ⟶ (∃B. 0 < B ∧ (∀a. ∀b. real_closed_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e)))"
+                },
+                {
+                    "args": "disjE, {A: has_real_integral f i s ⟷ (∀a. ∀b. real_integrable_on (λx. if x ∈ s then f x else 0) (real_closed_interval a b)) ∧ (∀e. 0 < e ⟶ (∃B. 0 < B ∧ (∀a. ∀b. real_closed_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e))), B: ¬(has_real_integral f i s ⟷ (∀a. ∀b. real_integrable_on (λx. if x ∈ s then f x else 0) (real_closed_interval a b)) ∧ (∀e. 0 < e ⟶ (∃B. 0 < B ∧ (∀a. ∀b. real_closed_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e)))), C: has_real_integral f i s ⟷ (∀a. ∀b. real_integrable_on (λx. if x ∈ s then f x else 0) (real_closed_interval a b)) ∧ (∀e. 0 < e ⟶ (∃B. 0 < B ∧ (∀a. ∀b. real_closed_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e)))}",
+                    "id": "132",
+                    "prevs": [
+                        "0",
+                        "2",
+                        "131"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ has_real_integral f i s ⟷ (∀a. ∀b. real_integrable_on (λx. if x ∈ s then f x else 0) (real_closed_interval a b)) ∧ (∀e. 0 < e ⟶ (∃B. 0 < B ∧ (∀a. ∀b. real_closed_interval (-B) B ⊆ real_closed_interval a b ⟶ abs (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < e)))"
+                }
+            ],
             "prop": [
                 "has_real_integral f i s ⟷ ",
                 "(∀a. ∀b. real_integrable_on (λx. if x ∈ s then f x else 0) (real_closed_interval a b)) ∧ ",
@@ -1142,6 +2362,11 @@
                 "                   (real_integral (real_closed_interval a b) (λx. if x ∈ s then f x else 0) - i) < ",
                 "                 e)))"
             ],
+            "source": {
+                "function": "has_real_integral_alt",
+                "line": 823,
+                "module": "scripts.library_pyproofs.realintegral"
+            },
             "ty": "thm",
             "vars": {
                 "f": "real ⇒ real",
@@ -7109,10 +8334,121 @@
                 "hint_forward"
             ],
             "name": "real_integral_spike",
+            "num_gaps": 0,
+            "proof": [
+                {
+                    "args": "real_integral_def, {f: f, i: t}",
+                    "id": "0",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ real_integral t f = (THE y. has_real_integral f y t)"
+                },
+                {
+                    "args": "real_negligible s",
+                    "id": "1",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "real_negligible s ⊢ real_negligible s"
+                },
+                {
+                    "args": "∀x. x ∈ diff t s ⟶ g x = f x",
+                    "id": "2",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "∀x. x ∈ diff t s ⟶ g x = f x ⊢ ∀x. x ∈ diff t s ⟶ g x = f x"
+                },
+                {
+                    "args": "has_real_integral_spike_eq, {f: f, g: g, s: s, t: t, y: (y::real)}",
+                    "id": "3",
+                    "prevs": [
+                        "1",
+                        "2"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "real_negligible s, ∀x. x ∈ diff t s ⟶ g x = f x ⊢ has_real_integral f y t ⟷ has_real_integral g y t"
+                },
+                {
+                    "args": "(y::real)",
+                    "id": "4",
+                    "prevs": [
+                        "3"
+                    ],
+                    "rule": "forall_intr",
+                    "th": "real_negligible s, ∀x. x ∈ diff t s ⟶ g x = f x ⊢ ∀y. has_real_integral f y t ⟷ has_real_integral g y t"
+                },
+                {
+                    "args": "real_the_cong, {P: λy. has_real_integral f y t, Q: λy. has_real_integral g y t}",
+                    "id": "5",
+                    "prevs": [
+                        "4"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "real_negligible s, ∀x. x ∈ diff t s ⟶ g x = f x ⊢ (THE y. has_real_integral f y t) = (THE y. has_real_integral g y t)"
+                },
+                {
+                    "args": "",
+                    "id": "6",
+                    "prevs": [
+                        "0",
+                        "5"
+                    ],
+                    "rule": "transitive",
+                    "th": "real_negligible s, ∀x. x ∈ diff t s ⟶ g x = f x ⊢ real_integral t f = (THE y. has_real_integral g y t)"
+                },
+                {
+                    "args": "real_integral_def, {f: g, i: t}",
+                    "id": "7",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ real_integral t g = (THE y. has_real_integral g y t)"
+                },
+                {
+                    "args": "",
+                    "id": "8",
+                    "prevs": [
+                        "7"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ (THE y. has_real_integral g y t) = real_integral t g"
+                },
+                {
+                    "args": "",
+                    "id": "9",
+                    "prevs": [
+                        "6",
+                        "8"
+                    ],
+                    "rule": "transitive",
+                    "th": "real_negligible s, ∀x. x ∈ diff t s ⟶ g x = f x ⊢ real_integral t f = real_integral t g"
+                },
+                {
+                    "args": "∀x. x ∈ diff t s ⟶ g x = f x",
+                    "id": "10",
+                    "prevs": [
+                        "9"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "real_negligible s ⊢ (∀x. x ∈ diff t s ⟶ g x = f x) ⟶ real_integral t f = real_integral t g"
+                },
+                {
+                    "args": "real_negligible s",
+                    "id": "11",
+                    "prevs": [
+                        "10"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ real_negligible s ⟶ (∀x. x ∈ diff t s ⟶ g x = f x) ⟶ real_integral t f = real_integral t g"
+                }
+            ],
             "prop": [
                 "real_negligible s ",
                 "⟶ (∀x. x ∈ diff t s ⟶ g x = f x) ⟶ real_integral t f = real_integral t g"
             ],
+            "source": {
+                "function": "real_integral_spike",
+                "line": 875,
+                "module": "scripts.library_pyproofs.realintegral"
+            },
             "ty": "thm",
             "vars": {
                 "f": "real ⇒ real",
@@ -12987,18 +14323,90 @@
             }
         },
         {
+            "name": "has_real_integral_affinity_conj",
+            "prop": "has_real_integral f i (real_closed_interval a b) ∧ ¬(m = 0) ⟶ has_real_integral (λx. f (m * x + c)) (real_inverse (abs m) * i) (image (λx. real_inverse m * (x - c)) (real_closed_interval a b))",
+            "ty": "thm",
+            "vars": {
+                "a": "real",
+                "b": "real",
+                "c": "real",
+                "f": "real ⇒ real",
+                "i": "real",
+                "m": "real"
+            }
+        },
+        {
             "attributes": [
                 "hint_backward",
                 "hint_forward",
                 "hint_backward1"
             ],
             "name": "has_real_integral_affinity",
+            "num_gaps": 0,
+            "proof": [
+                {
+                    "args": "has_real_integral f i (real_closed_interval a b)",
+                    "id": "0",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "has_real_integral f i (real_closed_interval a b) ⊢ has_real_integral f i (real_closed_interval a b)"
+                },
+                {
+                    "args": "¬(m = 0)",
+                    "id": "1",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "¬(m = 0) ⊢ ¬(m = 0)"
+                },
+                {
+                    "args": "conjI, {A: has_real_integral f i (real_closed_interval a b), B: ¬(m = 0)}",
+                    "id": "2",
+                    "prevs": [
+                        "0",
+                        "1"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "has_real_integral f i (real_closed_interval a b), ¬(m = 0) ⊢ has_real_integral f i (real_closed_interval a b) ∧ ¬(m = 0)"
+                },
+                {
+                    "args": "has_real_integral_affinity_conj, {a: a, b: b, c: c, f: f, i: i, m: m}",
+                    "id": "3",
+                    "prevs": [
+                        "2"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "has_real_integral f i (real_closed_interval a b), ¬(m = 0) ⊢ has_real_integral (λx. f (m * x + c)) (real_inverse (abs m) * i) (image (λx. real_inverse m * (x - c)) (real_closed_interval a b))"
+                },
+                {
+                    "args": "¬(m = 0)",
+                    "id": "4",
+                    "prevs": [
+                        "3"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "has_real_integral f i (real_closed_interval a b) ⊢ ¬(m = 0) ⟶ has_real_integral (λx. f (m * x + c)) (real_inverse (abs m) * i) (image (λx. real_inverse m * (x - c)) (real_closed_interval a b))"
+                },
+                {
+                    "args": "has_real_integral f i (real_closed_interval a b)",
+                    "id": "5",
+                    "prevs": [
+                        "4"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ has_real_integral f i (real_closed_interval a b) ⟶ ¬(m = 0) ⟶ has_real_integral (λx. f (m * x + c)) (real_inverse (abs m) * i) (image (λx. real_inverse m * (x - c)) (real_closed_interval a b))"
+                }
+            ],
             "prop": [
                 "has_real_integral f i (real_closed_interval a b) ",
                 "⟶ ¬(m = 0) ",
                 "   ⟶ has_real_integral (λx. f (m * x + c)) (real_inverse (abs m) * i) ",
                 "        (image (λx. real_inverse m * (x - c)) (real_closed_interval a b))"
             ],
+            "source": {
+                "function": "has_real_integral_affinity",
+                "line": 885,
+                "module": "scripts.library_pyproofs.realintegral"
+            },
             "ty": "thm",
             "vars": {
                 "a": "real",
@@ -25247,11 +26655,59 @@
             }
         },
         {
+            "name": "has_real_measure_real_interval_conj",
+            "prop": "(∀a. ∀b. has_real_measure (real_closed_interval a b) (max (b - a) 0)) ∧ (∀a. ∀b. has_real_measure (real_open_interval a b) (max (b - a) 0))",
+            "ty": "thm",
+            "vars": {}
+        },
+        {
             "attributes": [
                 "hint_backward"
             ],
             "name": "has_real_measure_real_interval1",
+            "num_gaps": 0,
+            "proof": [
+                {
+                    "args": "has_real_measure_real_interval_conj",
+                    "id": "0",
+                    "prevs": [],
+                    "rule": "theorem",
+                    "th": ""
+                },
+                {
+                    "args": "conjD1",
+                    "id": "1",
+                    "prevs": [
+                        "0"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "⊢ ∀a. ∀b. has_real_measure (real_closed_interval a b) (max (b - a) 0)"
+                },
+                {
+                    "args": "a",
+                    "id": "2",
+                    "prevs": [
+                        "1"
+                    ],
+                    "rule": "forall_elim",
+                    "th": "⊢ ∀b. has_real_measure (real_closed_interval a b) (max (b - a) 0)"
+                },
+                {
+                    "args": "b",
+                    "id": "3",
+                    "prevs": [
+                        "2"
+                    ],
+                    "rule": "forall_elim",
+                    "th": "⊢ has_real_measure (real_closed_interval a b) (max (b - a) 0)"
+                }
+            ],
             "prop": "has_real_measure (real_closed_interval a b) (max (b - a) 0)",
+            "source": {
+                "function": "has_real_measure_real_interval1",
+                "line": 893,
+                "module": "scripts.library_pyproofs.realintegral"
+            },
             "ty": "thm",
             "vars": {
                 "a": "real",
@@ -25263,7 +26719,49 @@
                 "hint_backward"
             ],
             "name": "has_real_measure_real_interval2",
+            "num_gaps": 0,
+            "proof": [
+                {
+                    "args": "has_real_measure_real_interval_conj",
+                    "id": "0",
+                    "prevs": [],
+                    "rule": "theorem",
+                    "th": ""
+                },
+                {
+                    "args": "conjD2",
+                    "id": "1",
+                    "prevs": [
+                        "0"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "⊢ ∀a. ∀b. has_real_measure (real_open_interval a b) (max (b - a) 0)"
+                },
+                {
+                    "args": "a",
+                    "id": "2",
+                    "prevs": [
+                        "1"
+                    ],
+                    "rule": "forall_elim",
+                    "th": "⊢ ∀b. has_real_measure (real_open_interval a b) (max (b - a) 0)"
+                },
+                {
+                    "args": "b",
+                    "id": "3",
+                    "prevs": [
+                        "2"
+                    ],
+                    "rule": "forall_elim",
+                    "th": "⊢ has_real_measure (real_open_interval a b) (max (b - a) 0)"
+                }
+            ],
             "prop": "has_real_measure (real_open_interval a b) (max (b - a) 0)",
+            "source": {
+                "function": "has_real_measure_real_interval2",
+                "line": 900,
+                "module": "scripts.library_pyproofs.realintegral"
+            },
             "ty": "thm",
             "vars": {
                 "a": "real",
@@ -37159,7 +38657,83 @@
                 "hint_forward"
             ],
             "name": "real_negligible_translation",
+            "num_gaps": 0,
+            "proof": [
+                {
+                    "args": "has_real_measure_0, {s: image (λx. x + a) s}",
+                    "id": "0",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ has_real_measure (image (λx. x + a) s) 0 ⟷ real_negligible (image (λx. x + a) s)"
+                },
+                {
+                    "args": "has_real_measure_0, {s: s}",
+                    "id": "1",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ has_real_measure s 0 ⟷ real_negligible s"
+                },
+                {
+                    "args": "",
+                    "id": "2",
+                    "prevs": [
+                        "1"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ real_negligible s ⟷ has_real_measure s 0"
+                },
+                {
+                    "args": "real_negligible s",
+                    "id": "3",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "real_negligible s ⊢ real_negligible s"
+                },
+                {
+                    "args": "",
+                    "id": "4",
+                    "prevs": [
+                        "2",
+                        "3"
+                    ],
+                    "rule": "rewrite_fact_with_prev",
+                    "th": "real_negligible s ⊢ has_real_measure s 0"
+                },
+                {
+                    "args": "has_real_measure_translation, {a: a, m: (0::real), s: s}",
+                    "id": "5",
+                    "prevs": [
+                        "4"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "real_negligible s ⊢ has_real_measure (image (λx. x + a) s) 0"
+                },
+                {
+                    "args": "",
+                    "id": "6",
+                    "prevs": [
+                        "0",
+                        "5"
+                    ],
+                    "rule": "equal_elim",
+                    "th": "real_negligible s ⊢ real_negligible (image (λx. x + a) s)"
+                },
+                {
+                    "args": "real_negligible s",
+                    "id": "7",
+                    "prevs": [
+                        "6"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ real_negligible s ⟶ real_negligible (image (λx. x + a) s)"
+                }
+            ],
             "prop": "real_negligible s ⟶ real_negligible (image (λx. x + a) s)",
+            "source": {
+                "function": "real_negligible_translation",
+                "line": 907,
+                "module": "scripts.library_pyproofs.realintegral"
+            },
             "ty": "thm",
             "vars": {
                 "a": "real",
@@ -37171,7 +38745,822 @@
                 "hint_rewrite"
             ],
             "name": "has_real_measure_translation_eq",
+            "num_gaps": 0,
+            "proof": [
+                {
+                    "args": "classical, {A: has_real_measure (image (λx. x + a) s) m ⟷ has_real_measure s m}",
+                    "id": "0",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ (has_real_measure (image (λx. x + a) s) m ⟷ has_real_measure s m) ∨ ¬(has_real_measure (image (λx. x + a) s) m ⟷ has_real_measure s m)"
+                },
+                {
+                    "args": "has_real_measure (image (λx. x + a) s) m ⟷ has_real_measure s m",
+                    "id": "1",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "has_real_measure (image (λx. x + a) s) m ⟷ has_real_measure s m ⊢ has_real_measure (image (λx. x + a) s) m ⟷ has_real_measure s m"
+                },
+                {
+                    "args": "has_real_measure (image (λx. x + a) s) m ⟷ has_real_measure s m",
+                    "id": "2",
+                    "prevs": [
+                        "1"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ has_real_measure (image (λx. x + a) s) m ⟷ has_real_measure s m ⟶ has_real_measure (image (λx. x + a) s) m ⟷ has_real_measure s m"
+                },
+                {
+                    "args": "classical, {A: has_real_measure s m}",
+                    "id": "3",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ has_real_measure s m ∨ ¬(has_real_measure s m)"
+                },
+                {
+                    "args": "classical, {A: has_real_measure (image (λx. x + a) s) m}",
+                    "id": "4",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ has_real_measure (image (λx. x + a) s) m ∨ ¬(has_real_measure (image (λx. x + a) s) m)"
+                },
+                {
+                    "args": "¬(has_real_measure (image (λx. x + a) s) m ⟷ has_real_measure s m)",
+                    "id": "5",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "¬(has_real_measure (image (λx. x + a) s) m ⟷ has_real_measure s m) ⊢ ¬(has_real_measure (image (λx. x + a) s) m ⟷ has_real_measure s m)"
+                },
+                {
+                    "args": "has_real_measure s m",
+                    "id": "6",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "has_real_measure s m ⊢ has_real_measure s m"
+                },
+                {
+                    "args": "has_real_measure (image (λx. x + a) s) m",
+                    "id": "7",
+                    "prevs": [
+                        "6"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "has_real_measure s m ⊢ has_real_measure (image (λx. x + a) s) m ⟶ has_real_measure s m"
+                },
+                {
+                    "args": "has_real_measure (image (λx. x + a) s) m",
+                    "id": "8",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "has_real_measure (image (λx. x + a) s) m ⊢ has_real_measure (image (λx. x + a) s) m"
+                },
+                {
+                    "args": "has_real_measure s m",
+                    "id": "9",
+                    "prevs": [
+                        "8"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "has_real_measure (image (λx. x + a) s) m ⊢ has_real_measure s m ⟶ has_real_measure (image (λx. x + a) s) m"
+                },
+                {
+                    "args": "iffI",
+                    "id": "10",
+                    "prevs": [
+                        "7",
+                        "9"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "has_real_measure s m, has_real_measure (image (λx. x + a) s) m ⊢ has_real_measure (image (λx. x + a) s) m ⟷ has_real_measure s m"
+                },
+                {
+                    "args": "negE",
+                    "id": "11",
+                    "prevs": [
+                        "5",
+                        "10"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬(has_real_measure (image (λx. x + a) s) m ⟷ has_real_measure s m), has_real_measure s m, has_real_measure (image (λx. x + a) s) m ⊢ false"
+                },
+                {
+                    "args": "has_real_measure s m",
+                    "id": "12",
+                    "prevs": [
+                        "11"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(has_real_measure (image (λx. x + a) s) m ⟷ has_real_measure s m), has_real_measure (image (λx. x + a) s) m ⊢ has_real_measure s m ⟶ false"
+                },
+                {
+                    "args": "negI",
+                    "id": "13",
+                    "prevs": [
+                        "12"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬(has_real_measure (image (λx. x + a) s) m ⟷ has_real_measure s m), has_real_measure (image (λx. x + a) s) m ⊢ ¬(has_real_measure s m)"
+                },
+                {
+                    "args": "in_image, {'a: real, 'b: real, f: λx. x + -a, s: image (λx. x + a) s, y: (y::real)}",
+                    "id": "14",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ y ∈ image (λx. x + -a) (image (λx. x + a) s) ⟷ (∃x. y = x + -a ∧ x ∈ image (λx1. x1 + a) s)"
+                },
+                {
+                    "args": "y ∈ image (λx. x + -a) (image (λx. x + a) s)",
+                    "id": "15",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "y ∈ image (λx. x + -a) (image (λx. x + a) s) ⊢ y ∈ image (λx. x + -a) (image (λx. x + a) s)"
+                },
+                {
+                    "args": "",
+                    "id": "16",
+                    "prevs": [
+                        "14",
+                        "15"
+                    ],
+                    "rule": "equal_elim",
+                    "th": "y ∈ image (λx. x + -a) (image (λx. x + a) s) ⊢ ∃x. y = x + -a ∧ x ∈ image (λx1. x1 + a) s"
+                },
+                {
+                    "args": "in_image, {'a: real, 'b: real, f: λx. x + a, s: s, y: (u::real)}",
+                    "id": "17",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ u ∈ image (λx. x + a) s ⟷ (∃x. u = x + a ∧ x ∈ s)"
+                },
+                {
+                    "args": "y = u + -a ∧ u ∈ image (λx. x + a) s",
+                    "id": "18",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "y = u + -a ∧ u ∈ image (λx. x + a) s ⊢ y = u + -a ∧ u ∈ image (λx. x + a) s"
+                },
+                {
+                    "args": "conjD2",
+                    "id": "19",
+                    "prevs": [
+                        "18"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "y = u + -a ∧ u ∈ image (λx. x + a) s ⊢ u ∈ image (λx. x + a) s"
+                },
+                {
+                    "args": "",
+                    "id": "20",
+                    "prevs": [
+                        "17",
+                        "19"
+                    ],
+                    "rule": "equal_elim",
+                    "th": "y = u + -a ∧ u ∈ image (λx. x + a) s ⊢ ∃x. u = x + a ∧ x ∈ s"
+                },
+                {
+                    "args": "conjD1",
+                    "id": "21",
+                    "prevs": [
+                        "18"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "y = u + -a ∧ u ∈ image (λx. x + a) s ⊢ y = u + -a"
+                },
+                {
+                    "args": "u = v + a ∧ v ∈ s",
+                    "id": "22",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "u = v + a ∧ v ∈ s ⊢ u = v + a ∧ v ∈ s"
+                },
+                {
+                    "args": "conjD1",
+                    "id": "23",
+                    "prevs": [
+                        "22"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "u = v + a ∧ v ∈ s ⊢ u = v + a"
+                },
+                {
+                    "args": "(y::real) = v",
+                    "id": "24",
+                    "prevs": [
+                        "21",
+                        "23"
+                    ],
+                    "rule": "real_linarith",
+                    "th": "y = u + -a ∧ u ∈ image (λx. x + a) s, u = v + a ∧ v ∈ s ⊢ (y::real) = v"
+                },
+                {
+                    "args": "",
+                    "id": "25",
+                    "prevs": [
+                        "24"
+                    ],
+                    "rule": "symmetric",
+                    "th": "y = u + -a ∧ u ∈ image (λx. x + a) s, u = v + a ∧ v ∈ s ⊢ (v::real) = y"
+                },
+                {
+                    "args": "conjD2",
+                    "id": "26",
+                    "prevs": [
+                        "22"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "u = v + a ∧ v ∈ s ⊢ v ∈ s"
+                },
+                {
+                    "args": "",
+                    "id": "27",
+                    "prevs": [
+                        "25",
+                        "26"
+                    ],
+                    "rule": "rewrite_fact_with_prev",
+                    "th": "y = u + -a ∧ u ∈ image (λx. x + a) s, u = v + a ∧ v ∈ s ⊢ y ∈ s"
+                },
+                {
+                    "args": "u = v + a ∧ v ∈ s",
+                    "id": "28",
+                    "prevs": [
+                        "27"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "y = u + -a ∧ u ∈ image (λx. x + a) s ⊢ u = v + a ∧ v ∈ s ⟶ y ∈ s"
+                },
+                {
+                    "args": "(v::real)",
+                    "id": "29",
+                    "prevs": [
+                        "28"
+                    ],
+                    "rule": "forall_intr",
+                    "th": "y = u + -a ∧ u ∈ image (λx. x + a) s ⊢ ∀v. u = v + a ∧ v ∈ s ⟶ y ∈ s"
+                },
+                {
+                    "args": "exE",
+                    "id": "30",
+                    "prevs": [
+                        "20",
+                        "29"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "y = u + -a ∧ u ∈ image (λx. x + a) s ⊢ y ∈ s"
+                },
+                {
+                    "args": "y = u + -a ∧ u ∈ image (λx. x + a) s",
+                    "id": "31",
+                    "prevs": [
+                        "30"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ y = u + -a ∧ u ∈ image (λx. x + a) s ⟶ y ∈ s"
+                },
+                {
+                    "args": "(u::real)",
+                    "id": "32",
+                    "prevs": [
+                        "31"
+                    ],
+                    "rule": "forall_intr",
+                    "th": "⊢ ∀u. y = u + -a ∧ u ∈ image (λx. x + a) s ⟶ y ∈ s"
+                },
+                {
+                    "args": "exE",
+                    "id": "33",
+                    "prevs": [
+                        "16",
+                        "32"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "y ∈ image (λx. x + -a) (image (λx. x + a) s) ⊢ y ∈ s"
+                },
+                {
+                    "args": "y ∈ image (λx. x + -a) (image (λx. x + a) s)",
+                    "id": "34",
+                    "prevs": [
+                        "33"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ y ∈ image (λx. x + -a) (image (λx. x + a) s) ⟶ y ∈ s"
+                },
+                {
+                    "args": "(y::real)",
+                    "id": "35",
+                    "prevs": [
+                        "34"
+                    ],
+                    "rule": "forall_intr",
+                    "th": "⊢ ∀y. y ∈ image (λx. x + -a) (image (λx. x + a) s) ⟶ y ∈ s"
+                },
+                {
+                    "args": "subsetI, {'a: real, A: image (λx. x + -a) (image (λx. x + a) s), B: s}",
+                    "id": "36",
+                    "prevs": [
+                        "35"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ image (λx. x + -a) (image (λx. x + a) s) ⊆ s"
+                },
+                {
+                    "args": "",
+                    "id": "37",
+                    "prevs": [
+                        "14"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ (∃x. y = x + -a ∧ x ∈ image (λx1. x1 + a) s) ⟷ y ∈ image (λx. x + -a) (image (λx. x + a) s)"
+                },
+                {
+                    "args": "real_add_comm, {x: (y::real), y: a}",
+                    "id": "38",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ y + a = a + y"
+                },
+                {
+                    "args": "",
+                    "id": "39",
+                    "prevs": [
+                        "38"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ a + y = y + a"
+                },
+                {
+                    "args": "a + y",
+                    "id": "40",
+                    "prevs": [],
+                    "rule": "reflexive",
+                    "th": "⊢ a + y = a + y"
+                },
+                {
+                    "args": "",
+                    "id": "41",
+                    "prevs": [
+                        "39",
+                        "40"
+                    ],
+                    "rule": "rewrite_fact_with_prev",
+                    "th": "⊢ y + a = y + a"
+                },
+                {
+                    "args": "y ∈ s",
+                    "id": "42",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "y ∈ s ⊢ y ∈ s"
+                },
+                {
+                    "args": "conjI",
+                    "id": "43",
+                    "prevs": [
+                        "41",
+                        "42"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "y ∈ s ⊢ y + a = y + a ∧ y ∈ s"
+                },
+                {
+                    "args": "conjD1",
+                    "id": "44",
+                    "prevs": [
+                        "43"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "y ∈ s ⊢ y + a = y + a"
+                },
+                {
+                    "args": "y = y + a + -a",
+                    "id": "45",
+                    "prevs": [
+                        "44"
+                    ],
+                    "rule": "real_linarith",
+                    "th": "y ∈ s ⊢ y = y + a + -a"
+                },
+                {
+                    "args": "in_image, {'a: real, 'b: real, f: λx. x + a, s: s, y: y + a}",
+                    "id": "46",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ y + a ∈ image (λx. x + a) s ⟷ (∃x. y + a = x + a ∧ x ∈ s)"
+                },
+                {
+                    "args": "",
+                    "id": "47",
+                    "prevs": [
+                        "46"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ (∃x. y + a = x + a ∧ x ∈ s) ⟷ y + a ∈ image (λx. x + a) s"
+                },
+                {
+                    "args": "exI, {'a: real, P: λa1. y + a = a1 + a ∧ a1 ∈ s, a: (y::real)}",
+                    "id": "48",
+                    "prevs": [
+                        "43"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "y ∈ s ⊢ ∃x. y + a = x + a ∧ x ∈ s"
+                },
+                {
+                    "args": "",
+                    "id": "49",
+                    "prevs": [
+                        "47",
+                        "48"
+                    ],
+                    "rule": "rewrite_fact_with_prev",
+                    "th": "y ∈ s ⊢ y + a ∈ image (λx. x + a) s"
+                },
+                {
+                    "args": "conjI",
+                    "id": "50",
+                    "prevs": [
+                        "45",
+                        "49"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "y ∈ s ⊢ y = y + a + -a ∧ y + a ∈ image (λx. x + a) s"
+                },
+                {
+                    "args": "exI, {'a: real, P: λa1. y = a1 + -a ∧ a1 ∈ image (λx. x + a) s, a: y + a}",
+                    "id": "51",
+                    "prevs": [
+                        "50"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "y ∈ s ⊢ ∃x. y = x + -a ∧ x ∈ image (λx1. x1 + a) s"
+                },
+                {
+                    "args": "",
+                    "id": "52",
+                    "prevs": [
+                        "37",
+                        "51"
+                    ],
+                    "rule": "rewrite_fact_with_prev",
+                    "th": "y ∈ s ⊢ y ∈ image (λx. x + -a) (image (λx. x + a) s)"
+                },
+                {
+                    "args": "y ∈ s",
+                    "id": "53",
+                    "prevs": [
+                        "52"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ y ∈ s ⟶ y ∈ image (λx. x + -a) (image (λx. x + a) s)"
+                },
+                {
+                    "args": "(y::real)",
+                    "id": "54",
+                    "prevs": [
+                        "53"
+                    ],
+                    "rule": "forall_intr",
+                    "th": "⊢ ∀y. y ∈ s ⟶ y ∈ image (λx. x + -a) (image (λx. x + a) s)"
+                },
+                {
+                    "args": "subsetI, {'a: real, A: s, B: image (λx. x + -a) (image (λx. x + a) s)}",
+                    "id": "55",
+                    "prevs": [
+                        "54"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ s ⊆ image (λx. x + -a) (image (λx. x + a) s)"
+                },
+                {
+                    "args": "subset_antisym, {'a: real, A: image (λx. x + -a) (image (λx. x + a) s), B: s}",
+                    "id": "56",
+                    "prevs": [
+                        "36",
+                        "55"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ image (λx. x + -a) (image (λx. x + a) s) = s"
+                },
+                {
+                    "args": "has_real_measure_translation, {a: -a, m: m, s: image (λx. x + a) s}",
+                    "id": "57",
+                    "prevs": [
+                        "8"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "has_real_measure (image (λx. x + a) s) m ⊢ has_real_measure (image (λx. x + -a) (image (λx. x + a) s)) m"
+                },
+                {
+                    "args": "",
+                    "id": "58",
+                    "prevs": [
+                        "56",
+                        "57"
+                    ],
+                    "rule": "rewrite_fact_with_prev",
+                    "th": "has_real_measure (image (λx. x + a) s) m ⊢ has_real_measure s m"
+                },
+                {
+                    "args": "negE",
+                    "id": "59",
+                    "prevs": [
+                        "13",
+                        "58"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬(has_real_measure (image (λx. x + a) s) m ⟷ has_real_measure s m), has_real_measure (image (λx. x + a) s) m ⊢ false"
+                },
+                {
+                    "args": "has_real_measure (image (λx. x + a) s) m",
+                    "id": "60",
+                    "prevs": [
+                        "59"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(has_real_measure (image (λx. x + a) s) m ⟷ has_real_measure s m) ⊢ has_real_measure (image (λx. x + a) s) m ⟶ false"
+                },
+                {
+                    "args": "¬(has_real_measure (image (λx. x + a) s) m)",
+                    "id": "61",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "¬(has_real_measure (image (λx. x + a) s) m) ⊢ ¬(has_real_measure (image (λx. x + a) s) m)"
+                },
+                {
+                    "args": "has_real_measure_translation, {a: a, m: m, s: s}",
+                    "id": "62",
+                    "prevs": [
+                        "6"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "has_real_measure s m ⊢ has_real_measure (image (λx. x + a) s) m"
+                },
+                {
+                    "args": "negE",
+                    "id": "63",
+                    "prevs": [
+                        "61",
+                        "62"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬(has_real_measure (image (λx. x + a) s) m), has_real_measure s m ⊢ false"
+                },
+                {
+                    "args": "¬(has_real_measure (image (λx. x + a) s) m)",
+                    "id": "64",
+                    "prevs": [
+                        "63"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "has_real_measure s m ⊢ ¬(has_real_measure (image (λx. x + a) s) m) ⟶ false"
+                },
+                {
+                    "args": "disjE, {A: has_real_measure (image (λx. x + a) s) m, B: ¬(has_real_measure (image (λx. x + a) s) m), C: false}",
+                    "id": "65",
+                    "prevs": [
+                        "4",
+                        "60",
+                        "64"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(has_real_measure (image (λx. x + a) s) m ⟷ has_real_measure s m), has_real_measure s m ⊢ false"
+                },
+                {
+                    "args": "has_real_measure s m",
+                    "id": "66",
+                    "prevs": [
+                        "65"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(has_real_measure (image (λx. x + a) s) m ⟷ has_real_measure s m) ⊢ has_real_measure s m ⟶ false"
+                },
+                {
+                    "args": "¬(has_real_measure s m)",
+                    "id": "67",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "¬(has_real_measure s m) ⊢ ¬(has_real_measure s m)"
+                },
+                {
+                    "args": "negE",
+                    "id": "68",
+                    "prevs": [
+                        "67",
+                        "58"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬(has_real_measure s m), has_real_measure (image (λx. x + a) s) m ⊢ false"
+                },
+                {
+                    "args": "has_real_measure (image (λx. x + a) s) m",
+                    "id": "69",
+                    "prevs": [
+                        "68"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(has_real_measure s m) ⊢ has_real_measure (image (λx. x + a) s) m ⟶ false"
+                },
+                {
+                    "args": "has_real_measure s m",
+                    "id": "70",
+                    "prevs": [
+                        "6"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ has_real_measure s m ⟶ has_real_measure s m"
+                },
+                {
+                    "args": "negE",
+                    "id": "71",
+                    "prevs": [
+                        "61",
+                        "8"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬(has_real_measure (image (λx. x + a) s) m), has_real_measure (image (λx. x + a) s) m ⊢ false"
+                },
+                {
+                    "args": "falseE, {A: has_real_measure s m}",
+                    "id": "72",
+                    "prevs": [
+                        "71"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(has_real_measure (image (λx. x + a) s) m), has_real_measure (image (λx. x + a) s) m ⊢ has_real_measure s m"
+                },
+                {
+                    "args": "has_real_measure (image (λx. x + a) s) m",
+                    "id": "73",
+                    "prevs": [
+                        "72"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(has_real_measure (image (λx. x + a) s) m) ⊢ has_real_measure (image (λx. x + a) s) m ⟶ has_real_measure s m"
+                },
+                {
+                    "args": "negE",
+                    "id": "74",
+                    "prevs": [
+                        "67",
+                        "6"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬(has_real_measure s m), has_real_measure s m ⊢ false"
+                },
+                {
+                    "args": "falseE, {A: has_real_measure (image (λx. x + a) s) m}",
+                    "id": "75",
+                    "prevs": [
+                        "74"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(has_real_measure s m), has_real_measure s m ⊢ has_real_measure (image (λx. x + a) s) m"
+                },
+                {
+                    "args": "has_real_measure s m",
+                    "id": "76",
+                    "prevs": [
+                        "75"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(has_real_measure s m) ⊢ has_real_measure s m ⟶ has_real_measure (image (λx. x + a) s) m"
+                },
+                {
+                    "args": "iffI",
+                    "id": "77",
+                    "prevs": [
+                        "73",
+                        "76"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬(has_real_measure (image (λx. x + a) s) m), ¬(has_real_measure s m) ⊢ has_real_measure (image (λx. x + a) s) m ⟷ has_real_measure s m"
+                },
+                {
+                    "args": "negE",
+                    "id": "78",
+                    "prevs": [
+                        "5",
+                        "77"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬(has_real_measure (image (λx. x + a) s) m ⟷ has_real_measure s m), ¬(has_real_measure (image (λx. x + a) s) m), ¬(has_real_measure s m) ⊢ false"
+                },
+                {
+                    "args": "falseE, {A: has_real_measure s m}",
+                    "id": "79",
+                    "prevs": [
+                        "78"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(has_real_measure (image (λx. x + a) s) m ⟷ has_real_measure s m), ¬(has_real_measure (image (λx. x + a) s) m), ¬(has_real_measure s m) ⊢ has_real_measure s m"
+                },
+                {
+                    "args": "¬(has_real_measure s m)",
+                    "id": "80",
+                    "prevs": [
+                        "79"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(has_real_measure (image (λx. x + a) s) m ⟷ has_real_measure s m), ¬(has_real_measure (image (λx. x + a) s) m) ⊢ ¬(has_real_measure s m) ⟶ has_real_measure s m"
+                },
+                {
+                    "args": "disjE, {A: has_real_measure s m, B: ¬(has_real_measure s m), C: has_real_measure s m}",
+                    "id": "81",
+                    "prevs": [
+                        "3",
+                        "70",
+                        "80"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(has_real_measure (image (λx. x + a) s) m ⟷ has_real_measure s m), ¬(has_real_measure (image (λx. x + a) s) m) ⊢ has_real_measure s m"
+                },
+                {
+                    "args": "negE",
+                    "id": "82",
+                    "prevs": [
+                        "67",
+                        "81"
+                    ],
+                    "rule": "apply_theorem",
+                    "th": "¬(has_real_measure s m), ¬(has_real_measure (image (λx. x + a) s) m ⟷ has_real_measure s m), ¬(has_real_measure (image (λx. x + a) s) m) ⊢ false"
+                },
+                {
+                    "args": "¬(has_real_measure (image (λx. x + a) s) m)",
+                    "id": "83",
+                    "prevs": [
+                        "82"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(has_real_measure s m), ¬(has_real_measure (image (λx. x + a) s) m ⟷ has_real_measure s m) ⊢ ¬(has_real_measure (image (λx. x + a) s) m) ⟶ false"
+                },
+                {
+                    "args": "disjE, {A: has_real_measure (image (λx. x + a) s) m, B: ¬(has_real_measure (image (λx. x + a) s) m), C: false}",
+                    "id": "84",
+                    "prevs": [
+                        "4",
+                        "69",
+                        "83"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(has_real_measure s m), ¬(has_real_measure (image (λx. x + a) s) m ⟷ has_real_measure s m) ⊢ false"
+                },
+                {
+                    "args": "¬(has_real_measure s m)",
+                    "id": "85",
+                    "prevs": [
+                        "84"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "¬(has_real_measure (image (λx. x + a) s) m ⟷ has_real_measure s m) ⊢ ¬(has_real_measure s m) ⟶ false"
+                },
+                {
+                    "args": "disjE, {A: has_real_measure s m, B: ¬(has_real_measure s m), C: false}",
+                    "id": "86",
+                    "prevs": [
+                        "3",
+                        "66",
+                        "85"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(has_real_measure (image (λx. x + a) s) m ⟷ has_real_measure s m) ⊢ false"
+                },
+                {
+                    "args": "falseE, {A: has_real_measure (image (λx. x + a) s) m ⟷ has_real_measure s m}",
+                    "id": "87",
+                    "prevs": [
+                        "86"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "¬(has_real_measure (image (λx. x + a) s) m ⟷ has_real_measure s m) ⊢ has_real_measure (image (λx. x + a) s) m ⟷ has_real_measure s m"
+                },
+                {
+                    "args": "¬(has_real_measure (image (λx. x + a) s) m ⟷ has_real_measure s m)",
+                    "id": "88",
+                    "prevs": [
+                        "87"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ ¬(has_real_measure (image (λx. x + a) s) m ⟷ has_real_measure s m) ⟶ has_real_measure (image (λx. x + a) s) m ⟷ has_real_measure s m"
+                },
+                {
+                    "args": "disjE, {A: has_real_measure (image (λx. x + a) s) m ⟷ has_real_measure s m, B: ¬(has_real_measure (image (λx. x + a) s) m ⟷ has_real_measure s m), C: has_real_measure (image (λx. x + a) s) m ⟷ has_real_measure s m}",
+                    "id": "89",
+                    "prevs": [
+                        "0",
+                        "2",
+                        "88"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ has_real_measure (image (λx. x + a) s) m ⟷ has_real_measure s m"
+                }
+            ],
             "prop": "has_real_measure (image (λx. x + a) s) m ⟷ has_real_measure s m",
+            "source": {
+                "function": "has_real_measure_translation_eq",
+                "line": 916,
+                "module": "scripts.library_pyproofs.realintegral"
+            },
             "ty": "thm",
             "vars": {
                 "a": "real",
@@ -37185,7 +39574,91 @@
                 "hint_forward"
             ],
             "name": "real_negligible_translation_rev",
+            "num_gaps": 0,
+            "proof": [
+                {
+                    "args": "has_real_measure_0, {s: s}",
+                    "id": "0",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ has_real_measure s 0 ⟷ real_negligible s"
+                },
+                {
+                    "args": "has_real_measure_translation_eq, {a: a, m: (0::real), s: s}",
+                    "id": "1",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ has_real_measure (image (λx. x + a) s) 0 ⟷ has_real_measure s 0"
+                },
+                {
+                    "args": "has_real_measure_0, {s: image (λx. x + a) s}",
+                    "id": "2",
+                    "prevs": [],
+                    "rule": "apply_theorem_for",
+                    "th": "⊢ has_real_measure (image (λx. x + a) s) 0 ⟷ real_negligible (image (λx. x + a) s)"
+                },
+                {
+                    "args": "",
+                    "id": "3",
+                    "prevs": [
+                        "2"
+                    ],
+                    "rule": "symmetric",
+                    "th": "⊢ real_negligible (image (λx. x + a) s) ⟷ has_real_measure (image (λx. x + a) s) 0"
+                },
+                {
+                    "args": "real_negligible (image (λx. x + a) s)",
+                    "id": "4",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "real_negligible (image (λx. x + a) s) ⊢ real_negligible (image (λx. x + a) s)"
+                },
+                {
+                    "args": "",
+                    "id": "5",
+                    "prevs": [
+                        "3",
+                        "4"
+                    ],
+                    "rule": "rewrite_fact_with_prev",
+                    "th": "real_negligible (image (λx. x + a) s) ⊢ has_real_measure (image (λx. x + a) s) 0"
+                },
+                {
+                    "args": "",
+                    "id": "6",
+                    "prevs": [
+                        "1",
+                        "5"
+                    ],
+                    "rule": "equal_elim",
+                    "th": "real_negligible (image (λx. x + a) s) ⊢ has_real_measure s 0"
+                },
+                {
+                    "args": "",
+                    "id": "7",
+                    "prevs": [
+                        "0",
+                        "6"
+                    ],
+                    "rule": "equal_elim",
+                    "th": "real_negligible (image (λx. x + a) s) ⊢ real_negligible s"
+                },
+                {
+                    "args": "real_negligible (image (λx. x + a) s)",
+                    "id": "8",
+                    "prevs": [
+                        "7"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ real_negligible (image (λx. x + a) s) ⟶ real_negligible s"
+                }
+            ],
             "prop": "real_negligible (image (λx. x + a) s) ⟶ real_negligible s",
+            "source": {
+                "function": "real_negligible_translation_rev",
+                "line": 947,
+                "module": "scripts.library_pyproofs.realintegral"
+            },
             "ty": "thm",
             "vars": {
                 "a": "real",
@@ -49355,12 +51828,79 @@
             }
         },
         {
+            "name": "real_open_set_rational_conj",
+            "prop": "real_open s ∧ ¬(s = ∅) ⟶ (∃x. rational x ∧ x ∈ s)",
+            "ty": "thm",
+            "vars": {
+                "s": "real set"
+            }
+        },
+        {
             "attributes": [
                 "hint_backward",
                 "hint_backward1"
             ],
             "name": "real_open_set_rational",
+            "num_gaps": 0,
+            "proof": [
+                {
+                    "args": "real_open s",
+                    "id": "0",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "real_open s ⊢ real_open s"
+                },
+                {
+                    "args": "¬(s = ∅)",
+                    "id": "1",
+                    "prevs": [],
+                    "rule": "assume",
+                    "th": "¬(s = ∅) ⊢ ¬(s = ∅)"
+                },
+                {
+                    "args": "conjI, {A: real_open s, B: ¬(s = ∅)}",
+                    "id": "2",
+                    "prevs": [
+                        "0",
+                        "1"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "real_open s, ¬(s = ∅) ⊢ real_open s ∧ ¬(s = ∅)"
+                },
+                {
+                    "args": "real_open_set_rational_conj, {s: s}",
+                    "id": "3",
+                    "prevs": [
+                        "2"
+                    ],
+                    "rule": "apply_theorem_for",
+                    "th": "real_open s, ¬(s = ∅) ⊢ ∃x. rational x ∧ x ∈ s"
+                },
+                {
+                    "args": "¬(s = ∅)",
+                    "id": "4",
+                    "prevs": [
+                        "3"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "real_open s ⊢ ¬(s = ∅) ⟶ (∃x. rational x ∧ x ∈ s)"
+                },
+                {
+                    "args": "real_open s",
+                    "id": "5",
+                    "prevs": [
+                        "4"
+                    ],
+                    "rule": "implies_intr",
+                    "th": "⊢ real_open s ⟶ ¬(s = ∅) ⟶ (∃x. rational x ∧ x ∈ s)"
+                }
+            ],
             "prop": "real_open s ⟶ ¬(s = ∅) ⟶ (∃x. rational x ∧ x ∈ s)",
+            "source": {
+                "function": "real_open_set_rational",
+                "line": 957,
+                "module": "scripts.library_pyproofs.realintegral"
+            },
             "ty": "thm",
             "vars": {
                 "s": "real set"
