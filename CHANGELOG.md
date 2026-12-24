@@ -144,6 +144,10 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Changed
 
+- **HOL Light certificates run in native code** when `HOLLIGHT_NATIVE=1` is set
+  (`holpy.certificates.native`): re-checking all of them takes about 3 minutes instead of 15,
+  after a one-time compile of about 5 minutes. CI on pull requests uses it; a release is still
+  checked from HOL Light's sources.
 - **A constant or type can be declared only once** (kernel). An overloaded constant such as `+`
   has one instance per type; a theory could declare or define an instance a second time, for
   example real `+` by `x + y = 0`, which contradicts its axioms. A second declaration of a type

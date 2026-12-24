@@ -7,7 +7,17 @@ name: External checkers
 
 on:
   workflow_call:
+    inputs:
+      native:
+        description: Run HOL Light compiled to native code (faster) instead of from its sources
+        type: boolean
+        default: true
   workflow_dispatch:
+    inputs:
+      native:
+        description: Run HOL Light compiled to native code (faster) instead of from its sources
+        type: boolean
+        default: true
 
 permissions:
   contents: read
@@ -17,7 +27,7 @@ jobs:
     name: ${{ matrix.checker }}
     # Pinned, not ubuntu-latest: its apt OCaml (24.04: 4.14.1) is part of what the certificates record.
     runs-on: ubuntu-24.04
-    # the analysis session loads Multivariate/realanalysis.ml first (about 15 minutes)
+    # without native code, the analysis session loads Multivariate/realanalysis.ml for about 15 minutes
     timeout-minutes: 60
     strategy:
       fail-fast: false
@@ -27,6 +37,7 @@ jobs:
             # Packages the checker needs; its checkout is cached by the script's pin.
             apt: ocaml camlp5 ocaml-findlib libzarith-ocaml-dev
             pin_file: holpy/certificates/runner.py
+            build_file: holpy/certificates/native.py
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
@@ -39,10 +50,12 @@ jobs:
         uses: actions/cache@v5
         with:
           path: ${{ runner.temp }}/hol-light
-          # the build is OCaml bytecode: key it by the runner image, or an OCaml 5 build gets restored on 4.14
-          key: hol-light-${{ hashFiles(matrix.pin_file) }}-ubuntu-24.04
+          # the build is compiled OCaml: key it by the runner image, or an OCaml 5 build gets restored on 4.14
+          key: hol-light-${{ hashFiles(matrix.pin_file, matrix.build_file) }}-${{ inputs.native && 'native' || 'toplevel' }}-ubuntu-24.04
       - name: Re-run ${{ matrix.checker }}
         run: scripts/external_checkers/${{ matrix.checker }}.sh
+        env:
+          HOLLIGHT_NATIVE: ${{ inputs.native && '1' || '0' }}
 
   # Lean, in two jobs: compiling a Lean file can run any code in it, so the machine that judges
   # the proofs never compiles them. It takes only the compiled proofs from the first job.

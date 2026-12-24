@@ -4,6 +4,9 @@ Nothing in HolPy imports this module on its own, and it works in a checkout of t
 repository only (the prelude is not part of the installed package). ``HOLLIGHT_DIR`` names a HOL Light
 directory in which ``make`` has been run. All lines run in one HOL Light session, because
 loading HOL Light takes most of a minute; each line is still proved and judged on its own.
+
+With ``HOLLIGHT_NATIVE=1`` the lines run in natively compiled HOL Light instead of the OCaml
+toplevel, which is much faster (:mod:`holpy.certificates.native`).
 """
 
 from __future__ import annotations
@@ -13,7 +16,7 @@ import subprocess
 from pathlib import Path
 from typing import Any
 
-from holpy.certificates import canon
+from holpy.certificates import canon, native
 
 PRELUDE_PATH = Path(__file__).resolve().parents[2] / "certificates" / "hol_light" / "prelude.ml"
 
@@ -58,9 +61,17 @@ def tool_info(hol_dir: Path) -> dict[str, str]:
             "ocaml": out("ocamlc", "-version"), "axioms_sha256": AXIOMS_SHA256}
 
 
+def use_native() -> bool:
+    """Whether ``HOLLIGHT_NATIVE`` asks for the natively compiled HOL Light."""
+    return os.environ.get("HOLLIGHT_NATIVE", "") not in ("", "0")
+
+
 def run_raw(lines: list[str], hol_dir: Path, *, timeout: int = 1800,
             context: str = "core") -> str:
     """Run certificate lines in one HOL Light session; what the session printed."""
+    if use_native():
+        return native.run_raw(lines, PRELUDE_PATH.read_text(encoding="utf-8"), hol_dir,
+                              timeout=timeout, context=context, loads=CONTEXTS[context])
     loads = [f'needs "{f}";;' for f in CONTEXTS[context]]
     driver = "\n".join([*loads, f'#use "{PRELUDE_PATH}";;', *lines,
                         'Printf.printf "CERT-END\\n";;', ""])
@@ -110,4 +121,4 @@ def parse_output(stdout: str) -> dict[str, dict[str, Any]]:
 
 
 __all__ = ["AXIOMS_SHA256", "CONTEXTS", "PINNED_COMMIT", "RunError", "hol_light_dir", "parse_output", "run", "run_raw",
-           "tool_info"]
+           "tool_info", "use_native"]

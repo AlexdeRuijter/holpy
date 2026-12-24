@@ -5,6 +5,7 @@
 set -euo pipefail
 repo="$(cd "$(dirname "$0")/../.." && pwd)"
 hol_dir="${1:-${HOLLIGHT_DIR:-${RUNNER_TEMP:-$repo}/hol-light}}"
+# HOLLIGHT_NATIVE=1 compiles HOL Light to native code first and is much faster afterwards.
 # Must equal PINNED_COMMIT in holpy/certificates/runner.py (the runner refuses any other commit).
 pin="$(python3 -c "import re,sys;print(re.search(r'PINNED_COMMIT = \"(\w+)\"',open('$repo/holpy/certificates/runner.py').read()).group(1))")"
 if [ ! -d "$hol_dir/.git" ]; then
