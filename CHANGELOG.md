@@ -121,6 +121,10 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Changed
 
+- **A constant or type can be declared only once** (kernel). An overloaded constant such as `+`
+  has one instance per type; a theory could declare or define an instance a second time, for
+  example real `+` by `x + y = 0`, which contradicts its axioms. A second declaration of a type
+  was accepted too. Both are now refused. No theory in the library did this.
 - **Library proof sources for more theories** (scripts). `scripts/prove_library_gaps.py` lists
   one pyproof module per theory, 26 theories now. A module can declare the helper theorems it
   adds in its own `NEW` list, and the script writes their statements into the theory file
@@ -139,6 +143,11 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - **Stored pyproof proofs in `floor` and `realintegral` refreshed** (library). They had been
   stored by an older pyproof compiler, so `scripts/prove_library_gaps.py` rewrote them on every
   run. A second run now changes nothing.
+- **Checking proofs takes about a fifth less time**, with identical results. Reading a
+  statement no longer runs one parser step per operator priority (`holpy.syntax.lalr_driver`,
+  same tables and errors as Lark's loop), rewriting skips rules whose head cannot match, and
+  types are shared instead of copied when a substitution changes nothing. The test suite runs
+  in parallel with `pytest -n auto --dist loadfile` (`pytest-xdist`, a new dev dependency).
 
 ### Fixed
 

@@ -1,6 +1,7 @@
 # Author: Bohua Zhan
 
 import unittest
+from copy import copy
 
 from holpy.kernel.type import TConst, TVar, STVar, TFun, BoolType
 from holpy.kernel.term import Term, SVar, Var, Const, Comb, Abs, Bound, Implies, Eq, Inst, TyInst
@@ -142,6 +143,30 @@ class TheoryTest(unittest.TestCase):
         with self.assertRaises(TheoryException):
             theory.thy.add_theorem("trivial", Thm(Implies(A,B)))
         self.assertEqual(theory.get_theorem("trivial", svar=False), Thm(Implies(A,A)))
+
+    def testAddConstantTwice(self):
+        """An overloaded constant can be declared once for each type constructor."""
+        thy = theory.EmptyTheory()
+        for name in ("nat", "real"):
+            thy.add_type_sig(name, 0)
+        thy.add_type_sig("set", 1)
+        with self.assertRaisesRegex(TheoryException, "Type real already exists"):
+            thy.add_type_sig("real", 0)
+        thy.add_term_sig("plus", TFun(Ta, Ta, Ta))
+        thy.add_overload_const("plus")
+        nat, real = TConst("nat"), TConst("real")
+        thy.add_term_sig("plus", TFun(real, real, real))
+        before = copy(thy)
+        thy.add_term_sig("plus", TFun(nat, nat, nat))
+        with self.assertRaisesRegex(TheoryException, "Constant plus already exists for real"):
+            thy.add_term_sig("plus", TFun(real, real, real))
+        before.add_term_sig("plus", TFun(nat, nat, nat))  # a copy has its own instances
+        for T in (TConst("set", Ta), TConst("set", nat)):
+            if T.args[0] == Ta:
+                thy.add_term_sig("plus", TFun(T, T, T))
+            else:
+                with self.assertRaisesRegex(TheoryException, "already exists for set"):
+                    thy.add_term_sig("plus", TFun(T, T, T))
 
     def testCheckProof5(self):
         """Empty instantiation."""

@@ -2,6 +2,7 @@
 
 import traceback
 import itertools
+from copy import copy
 
 from holpy.kernel.type import TVar, TConst, TFun, BoolType
 from holpy.kernel import term
@@ -870,9 +871,11 @@ class Datatype(Item):
     def parse(self, data):
         self.name = data['name']
         self.args = data['args']
-        theory.thy.add_type_sig(self.name, len(self.args))
-
+        # The constructors mention the type, which the theory gets later, from the extension.
+        before = theory.thy
         try:
+            theory.thy = copy(before)
+            theory.thy.add_type_sig(self.name, len(self.args))
             for constr in data['constrs']:
                 constr_type = parser.parse_type(constr['type'])
                 self.constrs.append({
@@ -885,6 +888,8 @@ class Datatype(Item):
             self.constrs = data['constrs']
             self.error = error
             self.trace = traceback.format_exc()
+        finally:
+            theory.thy = before
 
     def get_extension(self):
         assert self.error is None, "get_extension"

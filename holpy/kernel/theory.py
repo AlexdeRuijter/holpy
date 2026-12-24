@@ -15,6 +15,7 @@ from __future__ import annotations
 from copy import copy
 from typing import Any, Callable, Iterator, Tuple
 import contextlib
+import functools
 import inspect
 
 from holpy.kernel.type import Type, TVar, TFun, BoolType, TypeMatchException
@@ -23,6 +24,9 @@ from holpy.kernel.thm import Thm, primitive_deriv, InvalidDerivationException
 from holpy.kernel.proof import Proof, ProofItem, ProofStateException
 from holpy.kernel import extension
 from holpy.kernel.report import ExtensionReport, ProofReport
+
+# The signature of a rule never changes; reading it anew for every step is slow.
+_signature = functools.lru_cache(maxsize=None)(inspect.signature)
 
 
 class TheoryException(Exception):
@@ -64,7 +68,7 @@ class Theory:
     * ``theorems``: proved theorems;
     * ``theorems_svar``: cache of theorems with schematic variables;
     * ``attributes``: attributes attached to theorems;
-    * ``overload``: registered overloaded constants.
+    * ``overload``: overloaded constants, each with the type constructors it is declared for.
 
     Extension data lives in ``self.data`` and is keyed by data-type name. The
     theory also checks proofs and applies checked or unchecked extensions.
@@ -123,7 +127,10 @@ class Theory:
         return self.data[name]
 
     def add_type_sig(self, name: str, n: int):
-        """Register a type constructor with arity ``n``."""
+        """Register a type constructor with arity ``n``; the name must be new."""
+        if self.has_type_sig(name):
+            raise TheoryException("Type %s already exists" % name)
+
         self.add_data("type_sig", name, n)
 
     def has_type_sig(self, name: str) -> bool:
@@ -142,7 +149,7 @@ class Theory:
         """Register a constant with most general type ``T``.
 
         Overloaded constants must be instantiated with concrete type
-        constructors; non-overloaded names must not already exist.
+        constructors, once for each; non-overloaded names must not already exist.
         """
         if self.is_overload_const(name):
             # An overloaded constant may be registered repeatedly, but only
@@ -156,6 +163,14 @@ class Theory:
             for _, v in sorted(inst.items()):
                 if not v.is_tconst():
                     raise TheoryException("When overloading %s with %s: cannot instantiate to type variables" % (aT, T))
+
+            # One instance per type constructor: a second one could define anew a constant
+            # that already has axioms.
+            instance = tuple(v.name for _, v in sorted(inst.items()))
+            instances = self.get_data("overload")[name]
+            if instance in instances:
+                raise TheoryException("Constant %s already exists for %s" % (name, ", ".join(instance)))
+            self.add_data("overload", name, instances + (instance,))
         else:
             # Make sure this name does not already occur in the theory
             if self.has_term_sig(name):
@@ -252,8 +267,7 @@ class Theory:
 
     def add_overload_const(self, name: str):
         """Register ``name`` as an overloaded constant."""
-        data = self.get_data("overload")
-        data[name] = True
+        self.add_data("overload", name, ())
 
     def is_overload_const(self, name: str) -> bool:
         """Return whether ``name`` is an overloaded constant."""
@@ -425,7 +439,7 @@ class Theory:
                 rule_fun, _ = primitive_deriv[seq.rule]
                 fun_args = prev_ths if seq.args is None else (seq.args, *prev_ths)
                 try:
-                    inspect.signature(rule_fun).bind(*fun_args)
+                    _signature(rule_fun).bind(*fun_args)
                 except TypeError:
                     # The primitive rules have fixed signatures, so a call that
                     # does not bind has the wrong number of arguments. Other

@@ -4,6 +4,7 @@ import unittest
 
 from holpy.kernel.type import TVar, Type, NatType, TyInst
 from holpy.kernel.term import Var, Const, Abs, Term, Inst
+from holpy.kernel import theory
 from holpy.logic import basic
 from holpy.logic import matcher
 from holpy.logic.matcher import first_order_match, MatchException
@@ -170,6 +171,25 @@ class MatcherTest(unittest.TestCase):
         self.run_test(
             'nat', '?x', 'P', vars={'P': 'bool'},
             svars={'x': 'nat'}, failed=MatchException)
+
+class MayMatchTest(unittest.TestCase):
+    def test_never_rejects_a_match(self):
+        """may_match is False only where first_order_match fails, over real's equations."""
+        basic.load_theory('real')
+        pats, terms = [], []
+        for name, _ in list(theory.thy.get_data("theorems").items())[::12]:
+            prop = theory.get_theorem(name).prop.strip_implies()[1]
+            if prop.is_equals():
+                pats += [prop.lhs, prop.rhs]
+            t = theory.get_theorem(name, svar=False).prop
+            terms += [t] + list(t.args)
+        rejected = 0
+        for pat in pats:
+            for t in terms[::3]:
+                if not matcher.may_match(pat, t):
+                    rejected += 1
+                    self.assertFalse(matcher.can_first_order_match(pat, t), f"{pat} / {t}")
+        self.assertGreater(rejected, 1000)
 
 
 if __name__ == "__main__":
