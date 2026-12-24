@@ -26,13 +26,15 @@ INLINE = False
 #: Replace congruence trees and ``theorem``+``substitution``+``implies_elim`` runs by the
 #: library's macros (``rewrite_fact_with_prev``, ``apply_theorem_for``): fewer stored lines.
 FUSE = True
+#: Derive lines by the macros of :mod:`.compress` where that leaves fewer of them.
+COMPRESS = True
 
 #: Named objectives: the stored proof as small as possible (default), the kernel's step
 #: count as small as possible, or the compiler's output as it is.
-OBJECTIVES = {"stored": dict(ENABLED=True, INLINE=False, FUSE=True),
-              "kernel": dict(ENABLED=True, INLINE=True, FUSE=False),
-              "peephole": dict(ENABLED=True, INLINE=False, FUSE=False),
-              "off": dict(ENABLED=False, INLINE=False, FUSE=False)}
+OBJECTIVES = {"stored": dict(ENABLED=True, INLINE=False, FUSE=True, COMPRESS=True),
+              "kernel": dict(ENABLED=True, INLINE=True, FUSE=False, COMPRESS=False),
+              "peephole": dict(ENABLED=True, INLINE=False, FUSE=False, COMPRESS=False),
+              "off": dict(ENABLED=False, INLINE=False, FUSE=False, COMPRESS=False)}
 
 
 @contextmanager
@@ -40,7 +42,7 @@ def objective(name: str) -> Iterator[None]:
     """Compile for ``name`` (``"stored"``, ``"kernel"``, ``"peephole"``, ``"off"``) inside
     the ``with`` block. ``set_objective`` changes it for good."""
     g = globals()
-    old = {k: g[k] for k in ("ENABLED", "INLINE", "FUSE")}
+    old = {k: g[k] for k in ("ENABLED", "INLINE", "FUSE", "COMPRESS")}
     set_objective(name)
     try:
         yield
@@ -254,4 +256,8 @@ def optimise(pt: ProofTerm) -> ProofTerm:
         by_node[key] = out
         return out
 
-    return rec(pt)
+    out = rec(pt)
+    if COMPRESS:
+        from holpy.pyproof.compress import compress
+        out = compress(out)
+    return out

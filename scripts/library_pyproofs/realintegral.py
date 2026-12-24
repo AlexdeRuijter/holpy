@@ -4,10 +4,10 @@
 Theorems are listed in the order they have in ``realintegral.json``: each one is compiled
 with only the theorems stored before it.
 
-Negligible sets (``real_negligible``). Not here: ``real_negligible_sing`` (no fact stored
-before it gives the integral of the indicator of a point on a closed interval) and
-``real_negligible_translation`` / ``_rev`` (pyproof cannot state ``image (λx. x + a) s``:
-the lambda is typed before the set argument, so ``x`` gets an unresolved type).
+Negligible sets (``real_negligible``). ``real_negligible_sing`` is a HOL Light import.
+``real_negligible_measure_0`` ties the constant to HOL Light's, which has another definition.
+``real_negligible_translation`` and ``_rev`` follow from ``has_real_measure_0``, since a set
+is negligible exactly when it has measure 0.
 
 ``real_fundamental_theorem_of_calculus_interior`` follows from
 ``real_fundamental_theorem_of_calculus``: a derivative at every point of the closed interval
@@ -814,3 +814,303 @@ def has_real_integral_negligible_eq(f: Fn[real, real], s: Set[real]):
             z: f(x) == 0 = taut
         bwd: has_real_integral(f, 0, s) = L.has_real_integral_negligible
     return L.iffI(fwd, bwd)
+
+
+# Bridges from the ``_conj`` imports to the forms stored here, and the translation facts.
+
+
+@theorem(theory="realintegral")
+def has_real_integral_alt(f: Fn[real, real], i: real, s: Set[real]):
+    show(has_real_integral(f, i, s) == (all(all(real_integrable_on(lambda x: f(x) if x in s else 0, real_closed_interval(a, b)) for b in real) for a in real) and all(implies(0 < e, any(0 < B and all(all(implies(real_closed_interval(-B, B) <= real_closed_interval(a, b), abs(real_integral(real_closed_interval(a, b), lambda x: f(x) if x in s else 0) - i) < e) for b in real) for a in real) for B in real)) for e in real)))
+    src: has_real_integral(f, i, s) == (all(all(real_integrable_on(lambda x: f(x) if x in s else 0, real_closed_interval(a, b)) for b in real) for a in real) and all(implies(0 < e, any(0 < B and all(all(implies(real_open_interval(-B, B) <= real_closed_interval(a, b), abs(real_integral(real_closed_interval(a, b), lambda x: f(x) if x in s else 0) - i) < e) for b in real) for a in real) for B in real)) for e in real)) = L.has_real_integral_alt_conj
+    if has_real_integral(f, i, s):
+        both: all(all(real_integrable_on(lambda x: f(x) if x in s else 0, real_closed_interval(a, b)) for b in real) for a in real) and all(implies(0 < e, any(0 < B and all(all(implies(real_open_interval(-B, B) <= real_closed_interval(a, b), abs(real_integral(real_closed_interval(a, b), lambda x: f(x) if x in s else 0) - i) < e) for b in real) for a in real) for B in real)) for e in real) = by(src)
+        lim: all(implies(0 < e, any(0 < B and all(all(implies(real_open_interval(-B, B) <= real_closed_interval(a, b), abs(real_integral(real_closed_interval(a, b), lambda x: f(x) if x in s else 0) - i) < e) for b in real) for a in real) for B in real)) for e in real) = auto
+        for e in real:
+            if 0 < e:
+                ex: any(0 < B and all(all(implies(real_open_interval(-B, B) <= real_closed_interval(a, b), abs(real_integral(real_closed_interval(a, b), lambda x: f(x) if x in s else 0) - i) < e) for b in real) for a in real) for B in real) = lim
+                B = choose(ex)
+                for a in real:
+                    for b in real:
+                        if real_closed_interval(-B, B) <= real_closed_interval(a, b):
+                            for x in real_open_interval(-B, B):
+                                lt: -B < x and x < B = L.in_real_open_interval
+                                le1: -B <= x = linarith
+                                le2: x <= B = linarith
+                                le: -B <= x and x <= B = auto
+                                xc: x in real_closed_interval(-B, B) = L.in_real_closed_interval
+                            oc: real_open_interval(-B, B) <= real_closed_interval(-B, B) = L.subsetI
+                            sub: real_open_interval(-B, B) <= real_closed_interval(a, b) = L.subset_trans
+                            r: abs(real_integral(real_closed_interval(a, b), lambda x: f(x) if x in s else 0) - i) < e = auto
+                w: 0 < B and all(all(implies(real_closed_interval(-B, B) <= real_closed_interval(a, b), abs(real_integral(real_closed_interval(a, b), lambda x: f(x) if x in s else 0) - i) < e) for b in real) for a in real) = auto
+                res: any(0 < B and all(all(implies(real_closed_interval(-B, B) <= real_closed_interval(a, b), abs(real_integral(real_closed_interval(a, b), lambda x: f(x) if x in s else 0) - i) < e) for b in real) for a in real) for B in real) = by(witness=B)
+    if all(all(real_integrable_on(lambda x: f(x) if x in s else 0, real_closed_interval(a, b)) for b in real) for a in real) and all(implies(0 < e, any(0 < B and all(all(implies(real_closed_interval(-B, B) <= real_closed_interval(a, b), abs(real_integral(real_closed_interval(a, b), lambda x: f(x) if x in s else 0) - i) < e) for b in real) for a in real) for B in real)) for e in real):
+        int2: all(all(real_integrable_on(lambda x: f(x) if x in s else 0, real_closed_interval(a, b)) for b in real) for a in real) = auto
+        lim2: all(implies(0 < e, any(0 < B and all(all(implies(real_closed_interval(-B, B) <= real_closed_interval(a, b), abs(real_integral(real_closed_interval(a, b), lambda x: f(x) if x in s else 0) - i) < e) for b in real) for a in real) for B in real)) for e in real) = auto
+        for e in real:
+            if 0 < e:
+                ex2: any(0 < B and all(all(implies(real_closed_interval(-B, B) <= real_closed_interval(a, b), abs(real_integral(real_closed_interval(a, b), lambda x: f(x) if x in s else 0) - i) < e) for b in real) for a in real) for B in real) = lim2
+                B = choose(ex2)
+                for x in real_closed_interval(-B, B):
+                    lo: -B <= x and x <= B = L.in_real_closed_interval
+                    st1: -(B + 1) < x = linarith
+                    st2: x < B + 1 = linarith
+                    st: -(B + 1) < x and x < B + 1 = auto
+                    xo: x in real_open_interval(-(B + 1), B + 1) = L.in_real_open_interval
+                co: real_closed_interval(-B, B) <= real_open_interval(-(B + 1), B + 1) = L.subsetI
+                for a in real:
+                    for b in real:
+                        if real_open_interval(-(B + 1), B + 1) <= real_closed_interval(a, b):
+                            sub2: real_closed_interval(-B, B) <= real_closed_interval(a, b) = L.subset_trans
+                            r2: abs(real_integral(real_closed_interval(a, b), lambda x: f(x) if x in s else 0) - i) < e = auto
+                w2: 0 < B + 1 = linarith
+                w3: 0 < B + 1 and all(all(implies(real_open_interval(-(B + 1), B + 1) <= real_closed_interval(a, b), abs(real_integral(real_closed_interval(a, b), lambda x: f(x) if x in s else 0) - i) < e) for b in real) for a in real) = auto
+                res2: any(0 < B and all(all(implies(real_open_interval(-B, B) <= real_closed_interval(a, b), abs(real_integral(real_closed_interval(a, b), lambda x: f(x) if x in s else 0) - i) < e) for b in real) for a in real) for B in real) = by(witness=B + 1)
+        full: all(all(real_integrable_on(lambda x: f(x) if x in s else 0, real_closed_interval(a, b)) for b in real) for a in real) and all(implies(0 < e, any(0 < B and all(all(implies(real_open_interval(-B, B) <= real_closed_interval(a, b), abs(real_integral(real_closed_interval(a, b), lambda x: f(x) if x in s else 0) - i) < e) for b in real) for a in real) for B in real)) for e in real) = L.conjI
+        done: has_real_integral(f, i, s) = by(src, full)
+    return auto
+
+
+@theorem(theory="realintegral")
+def real_integral_spike(f: Fn[real, real], g: Fn[real, real], s: Set[real], t: Set[real]):
+    given(hs=real_negligible(s), h=all(implies(x in diff(t, s), g(x) == f(x)) for x in real))
+    show(real_integral(t, f) == real_integral(t, g))
+    for y in real:
+        e: has_real_integral(f, y, t) == has_real_integral(g, y, t) = L.has_real_integral_spike_eq
+    c: The(lambda y: has_real_integral(f, y, t)) == The(lambda y: has_real_integral(g, y, t)) = L.real_the_cong
+    r: real_integral(t, f) == The(lambda y: has_real_integral(f, y, t)) == The(lambda y: has_real_integral(g, y, t)) == real_integral(t, g) = by(L.real_integral_def, c, L.real_integral_def)
+
+
+@theorem(theory="realintegral")
+def has_real_integral_affinity(a: real, b: real, c: real, f: Fn[real, real], i: real, m: real):
+    given(h=has_real_integral(f, i, real_closed_interval(a, b)), hm=~(m == 0))
+    show(has_real_integral(lambda x: f(m * x + c), real_inverse(abs(m)) * i, image(lambda x: real_inverse(m) * (x - c), real_closed_interval(a, b))))
+    p: has_real_integral(f, i, real_closed_interval(a, b)) and ~(m == 0) = L.conjI
+    return L.has_real_integral_affinity_conj
+
+
+@theorem(theory="realintegral")
+def has_real_measure_real_interval1(a: real, b: real):
+    show(has_real_measure(real_closed_interval(a, b), max(b - a, 0)))
+    h: all(all(has_real_measure(real_closed_interval(a, b), max(b - a, 0)) for b in real) for a in real) and all(all(has_real_measure(real_open_interval(a, b), max(b - a, 0)) for b in real) for a in real) = L.has_real_measure_real_interval_conj
+    return auto
+
+
+@theorem(theory="realintegral")
+def has_real_measure_real_interval2(a: real, b: real):
+    show(has_real_measure(real_open_interval(a, b), max(b - a, 0)))
+    h: all(all(has_real_measure(real_closed_interval(a, b), max(b - a, 0)) for b in real) for a in real) and all(all(has_real_measure(real_open_interval(a, b), max(b - a, 0)) for b in real) for a in real) = L.has_real_measure_real_interval_conj
+    return auto
+
+
+@theorem(theory="realintegral")
+def real_negligible_translation(a: real, s: Set[real]):
+    given(h=real_negligible(s))
+    show(real_negligible(image(lambda x: x + a, s)))
+    m: has_real_measure(s, 0) = L.has_real_measure_0
+    t: has_real_measure(image(lambda x: x + a, s), 0) = L.has_real_measure_translation
+    return L.has_real_measure_0
+
+
+@theorem(theory="realintegral")
+def has_real_measure_translation_eq(a: real, m: real, s: Set[real]):
+    show(has_real_measure(image(lambda x: x + a, s), m) == has_real_measure(s, m))
+    if has_real_measure(s, m):
+        t: has_real_measure(image(lambda x: x + a, s), m) = L.has_real_measure_translation
+    if has_real_measure(image(lambda x: x + a, s), m):
+        back: has_real_measure(image(lambda x: x + -a, image(lambda x: x + a, s)), m) = L.has_real_measure_translation
+        for y in image(lambda x: x + -a, image(lambda x: x + a, s)):
+            e1: any(y == x + -a and x in image(lambda x: x + a, s) for x in real) = L.in_image
+            u = choose(e1)
+            uin: u in image(lambda x: x + a, s) = auto
+            e2: any(u == x + a and x in s for x in real) = L.in_image
+            v = choose(e2)
+            vy: y == v = linarith
+            vs: v in s = auto
+            r: y in s = by(vy, vs)
+        for y in s:
+            k1: y + a == y + a and y in s = auto
+            k2: any(y + a == x + a and x in s for x in real) = by(witness=y)
+            k3: y + a in image(lambda x: x + a, s) = L.in_image
+            k4: y == (y + a) + -a = linarith
+            k45: y == y + a + -a and y + a in image(lambda x: x + a, s) = auto
+            k5: any(y == x + -a and x in image(lambda x: x + a, s) for x in real) = by(witness=y + a)
+            k6: y in image(lambda x: x + -a, image(lambda x: x + a, s)) = L.in_image
+        sub1: image(lambda x: x + -a, image(lambda x: x + a, s)) <= s = L.subsetI
+        sub2: s <= image(lambda x: x + -a, image(lambda x: x + a, s)) = L.subsetI
+        eq: image(lambda x: x + -a, image(lambda x: x + a, s)) == s = L.subset_antisym
+        r2: has_real_measure(s, m) = by(eq, back)
+    return auto
+
+
+@theorem(theory="realintegral")
+def real_negligible_translation_rev(a: real, s: Set[real]):
+    given(h=real_negligible(image(lambda x: x + a, s)))
+    show(real_negligible(s))
+    m: has_real_measure(image(lambda x: x + a, s), 0) = L.has_real_measure_0
+    t: has_real_measure(image(lambda x: x + a, s), 0) == has_real_measure(s, 0) = L.has_real_measure_translation_eq
+    m0: has_real_measure(s, 0) = by(t, m)
+    return L.has_real_measure_0
+
+
+@theorem(theory="realintegral")
+def real_open_set_rational(s: Set[real]):
+    given(h=real_open(s), hs=~(s == set()))
+    show(any(rational(x) and x in s for x in real))
+    p: real_open(s) and ~(s == set()) = L.conjI
+    return L.real_open_set_rational_conj
+
+
+# ``real_negligible_measure_0`` uses no fact about negligible sets: it is what allows the
+# imports about them, so it is stored before the first one.
+from typing import TypeVar  # noqa: E402
+
+a = TypeVar("a")
+
+NEW += [
+    ("real_integrable_uniform_limit", {
+        "name": "real_negligible_measure_0", "ty": "thm", "vars": {"s": "real set"},
+        "prop": "has_real_measure s 0 ⟷ real_negligible s"}),
+]
+
+
+@theorem(theory="realintegral")
+def real_negligible_measure_0(s: Set[real]):
+    show(has_real_measure(s, 0) == real_negligible(s))
+    ind: indicator(s) == (lambda x: real(1) if x in s else 0) = L.indicator_def
+    if real_negligible(s):
+        n: all(all(has_real_integral(indicator(s), 0, real_closed_interval(a, b)) for b in real) for a in real) = L.real_negligible_def
+        for a in real:
+            for b in real:
+                n1: has_real_integral(indicator(s), 0, real_closed_interval(a, b)) = n
+                n2: has_real_integral(lambda x: real(1) if x in s else 0, 0, real_closed_interval(a, b)) = by(ind, n1)
+                n3: real_integrable_on(lambda x: real(1) if x in s else 0, real_closed_interval(a, b)) = L.has_real_integral_integrable
+                n4: real_integral(real_closed_interval(a, b), lambda x: real(1) if x in s else 0) == 0 = L.real_integral_unique
+        for e in real:
+            if 0 < e:
+                for a in real:
+                    for b in real:
+                        if real_closed_interval(-1, 1) <= real_closed_interval(a, b):
+                            v0: real_integral(real_closed_interval(a, b), lambda x: real(1) if x in s else 0) == 0 = auto
+                            v: abs(real_integral(real_closed_interval(a, b), lambda x: real(1) if x in s else 0) - 0) < e = linarith
+                w0: 0 < real(1) = linarith
+                w: 0 < real(1) and all(all(implies(real_closed_interval(-1, 1) <= real_closed_interval(a, b), abs(real_integral(real_closed_interval(a, b), lambda x: real(1) if x in s else 0) - 0) < e) for b in real) for a in real) = auto
+                r: any(0 < B and all(all(implies(real_closed_interval(-B, B) <= real_closed_interval(a, b), abs(real_integral(real_closed_interval(a, b), lambda x: real(1) if x in s else 0) - 0) < e) for b in real) for a in real) for B in real) = by(witness=1)
+        both: all(all(real_integrable_on(lambda x: real(1) if x in s else 0, real_closed_interval(a, b)) for b in real) for a in real) and all(implies(0 < e, any(0 < B and all(all(implies(real_closed_interval(-B, B) <= real_closed_interval(a, b), abs(real_integral(real_closed_interval(a, b), lambda x: real(1) if x in s else 0) - 0) < e) for b in real) for a in real) for B in real)) for e in real) = L.conjI
+        i0: has_real_integral(lambda x: real(1), 0, s) = L.has_real_integral_alt
+        m: has_real_measure(s, 0) = L.has_real_measure_def
+    if has_real_measure(s, 0):
+        h0: has_real_integral(lambda x: real(1), 0, s) = L.has_real_measure_def
+        h1: all(all(real_integrable_on(lambda x: real(1) if x in s else 0, real_closed_interval(a, b)) for b in real) for a in real) and all(implies(0 < e, any(0 < B and all(all(implies(real_closed_interval(-B, B) <= real_closed_interval(a, b), abs(real_integral(real_closed_interval(a, b), lambda x: real(1) if x in s else 0) - 0) < e) for b in real) for a in real) for B in real)) for e in real) = L.has_real_integral_alt
+        hi: all(all(real_integrable_on(lambda x: real(1) if x in s else 0, real_closed_interval(a, b)) for b in real) for a in real) = auto
+        hl: all(implies(0 < e, any(0 < B and all(all(implies(real_closed_interval(-B, B) <= real_closed_interval(a, b), abs(real_integral(real_closed_interval(a, b), lambda x: real(1) if x in s else 0) - 0) < e) for b in real) for a in real) for B in real)) for e in real) = auto
+        for a in real:
+            for b in real:
+                j0: real_integrable_on(lambda x: real(1) if x in s else 0, real_closed_interval(a, b)) = hi
+                j1: any(has_real_integral(lambda x: real(1) if x in s else 0, k, real_closed_interval(a, b)) for k in real) = L.real_integrable_on_def
+                k = choose(j1)
+                for x in real_closed_interval(a, b):
+                    if x in s:
+                        p: 0 <= (real(1) if x in s else 0) = by(L.if_P, linarith)
+                    else:
+                        p: 0 <= (real(1) if x in s else 0) = by(L.if_not_P, linarith)
+                k0: 0 <= k = L.has_real_integral_pos
+                g1: all(all(real_integrable_on(lambda x: (real(1) if x in s else 0) if x in real_closed_interval(a, b) else 0, real_closed_interval(c, d)) for d in real) for c in real) and all(implies(0 < e, any(0 < B and all(all(implies(real_closed_interval(-B, B) <= real_closed_interval(c, d), abs(real_integral(real_closed_interval(c, d), lambda x: (real(1) if x in s else 0) if x in real_closed_interval(a, b) else 0) - k) < e) for d in real) for c in real) for B in real)) for e in real) = L.has_real_integral_alt
+                gi: all(all(real_integrable_on(lambda x: (real(1) if x in s else 0) if x in real_closed_interval(a, b) else 0, real_closed_interval(c, d)) for d in real) for c in real) = auto
+                gl: all(implies(0 < e, any(0 < B and all(all(implies(real_closed_interval(-B, B) <= real_closed_interval(c, d), abs(real_integral(real_closed_interval(c, d), lambda x: (real(1) if x in s else 0) if x in real_closed_interval(a, b) else 0) - k) < e) for d in real) for c in real) for B in real)) for e in real) = auto
+                if ~(k == 0):
+                    nz: ~(k == 0) = auto
+                    pk: 0 < k = by(arith, k0, nz)
+                    pos: 0 < k / 2 = linarith
+                    e1: any(0 < B and all(all(implies(real_closed_interval(-B, B) <= real_closed_interval(c, d), abs(real_integral(real_closed_interval(c, d), lambda x: real(1) if x in s else 0) - 0) < k / 2) for d in real) for c in real) for B in real) = hl
+                    B = choose(e1)
+                    e2: any(0 < B and all(all(implies(real_closed_interval(-B, B) <= real_closed_interval(c, d), abs(real_integral(real_closed_interval(c, d), lambda x: (real(1) if x in s else 0) if x in real_closed_interval(a, b) else 0) - k) < k / 2) for d in real) for c in real) for B in real) = gl
+                    C = choose(e2)
+                    for x in real_closed_interval(-B, B):
+                        q: -B <= x and x <= B = L.in_real_closed_interval
+                        q1: -(B + C) <= x = linarith
+                        q2: x <= B + C = linarith
+                        q3: x in real_closed_interval(-(B + C), B + C) = by(L.in_real_closed_interval, L.conjI(q1, q2))
+                    sb: real_closed_interval(-B, B) <= real_closed_interval(-(B + C), B + C) = L.subsetI
+                    for x in real_closed_interval(-C, C):
+                        q: -C <= x and x <= C = L.in_real_closed_interval
+                        q1: -(B + C) <= x = linarith
+                        q2: x <= B + C = linarith
+                        q3: x in real_closed_interval(-(B + C), B + C) = by(L.in_real_closed_interval, L.conjI(q1, q2))
+                    sc: real_closed_interval(-C, C) <= real_closed_interval(-(B + C), B + C) = L.subsetI
+                    u1: abs(real_integral(real_closed_interval(-(B + C), B + C), lambda x: real(1) if x in s else 0) - 0) < k / 2 = auto
+                    u2: abs(real_integral(real_closed_interval(-(B + C), B + C), lambda x: (real(1) if x in s else 0) if x in real_closed_interval(a, b) else 0) - k) < k / 2 = auto
+                    m1: real_integrable_on(lambda x: real(1) if x in s else 0, real_closed_interval(-(B + C), B + C)) = hi
+                    m2: real_integrable_on(lambda x: (real(1) if x in s else 0) if x in real_closed_interval(a, b) else 0, real_closed_interval(-(B + C), B + C)) = gi
+                    for x in real_closed_interval(-(B + C), B + C):
+                        if x in s:
+                            p: 0 <= (real(1) if x in s else 0) = by(L.if_P, linarith)
+                        else:
+                            p: 0 <= (real(1) if x in s else 0) = by(L.if_not_P, linarith)
+                        p1: 0 <= (real(1) if x in s else 0) = auto
+                        if x in real_closed_interval(a, b):
+                            ie: ((real(1) if x in s else 0) if x in real_closed_interval(a, b) else 0) == (real(1) if x in s else 0) = L.if_P
+                            le: ((real(1) if x in s else 0) if x in real_closed_interval(a, b) else 0) <= (real(1) if x in s else 0) = by(linarith, ie)
+                        else:
+                            ie: ((real(1) if x in s else 0) if x in real_closed_interval(a, b) else 0) == 0 = L.if_not_P
+                            le: ((real(1) if x in s else 0) if x in real_closed_interval(a, b) else 0) <= (real(1) if x in s else 0) = by(linarith, ie, p1)
+                    u3: real_integral(real_closed_interval(-(B + C), B + C), lambda x: (real(1) if x in s else 0) if x in real_closed_interval(a, b) else 0) <= real_integral(real_closed_interval(-(B + C), B + C), lambda x: real(1) if x in s else 0) = L.real_integral_le
+                    bad: k == 0 = by(linarith, u1, u2, u3)
+                kz: k == 0 = auto
+                z1: has_real_integral(lambda x: real(1) if x in s else 0, 0, real_closed_interval(a, b)) = auto
+                z: has_real_integral(indicator(s), 0, real_closed_interval(a, b)) = by(ind, z1)
+        neg: real_negligible(s) = L.real_negligible_def
+    return auto
+
+
+@theorem(theory="realintegral")
+def has_real_integral_negligible(f: Fn[real, real], s: Set[real], t: Set[real]):
+    given(hs=real_negligible(s), h=all(implies(x in diff(t, s), f(x) == 0) for x in real))
+    show(has_real_integral(f, 0, t))
+    z: has_real_integral(lambda x: real(0), 0, t) = L.has_real_integral_0
+    p: real_negligible(s) and all(implies(x in diff(t, s), f(x) == 0) for x in real) and has_real_integral(lambda x: real(0), 0, t) = auto
+    return L.has_real_integral_spike_conj
+
+
+@theorem(theory="realintegral")
+def has_real_integral_spike(f: Fn[real, real], g: Fn[real, real], s: Set[real], t: Set[real], y: real):
+    given(hs=real_negligible(s), h=all(implies(x in diff(t, s), g(x) == f(x)) for x in real), hf=has_real_integral(f, y, t))
+    show(has_real_integral(g, y, t))
+    p: real_negligible(s) and all(implies(x in diff(t, s), g(x) == f(x)) for x in real) and has_real_integral(f, y, t) = auto
+    return L.has_real_integral_spike_conj
+
+
+@theorem(theory="realintegral")
+def has_real_measure_real_negligible_unions(f: Set[Set[real]], m: Fn[Set[real], real]):
+    given(hf=finite(f), hm=all(implies(s in f, has_real_measure(s, m(s))) for s in real_sets), hn=all(all(implies(s in f, implies(t in f, implies(~(s == t), real_negligible(s & t)))) for t in real_sets) for s in real_sets))
+    show(has_real_measure(Union(f), sum(f, m)))
+    for s in real_sets:
+        for t in real_sets:
+            if s in f and t in f and ~(s == t):
+                n: real_negligible(s & t) = auto
+    p: finite(f) and all(implies(s in f, has_real_measure(s, m(s))) for s in real_sets) and all(all(implies(s in f and t in f and ~(s == t), real_negligible(s & t)) for t in real_sets) for s in real_sets) = auto
+    return L.has_real_measure_real_negligible_unions_conj
+
+
+@theorem(theory="realintegral")
+def has_real_measure_real_negligible_unions_image(f: Fn[a, Set[real]], s: Set[a]):
+    given(hf=finite(s), hm=all(implies(x in s, real_measurable(f(x))) for x in a), hn=all(all(implies(x in s, implies(y in s, implies(~(x == y), real_negligible(f(x) & f(y))))) for y in a) for x in a))
+    show(has_real_measure(Union(image(f, s)), sum(s, lambda x: real_measure(f(x)))))
+    for x in a:
+        for y in a:
+            if x in s and y in s and ~(x == y):
+                n: real_negligible(f(x) & f(y)) = auto
+    p: finite(s) and all(implies(x in s, real_measurable(f(x))) for x in a) and all(all(implies(x in s and y in s and ~(x == y), real_negligible(f(x) & f(y))) for y in a) for x in a) = auto
+    return L.has_real_measure_real_negligible_unions_image_conj
+
+
+@theorem(theory="realintegral")
+def has_real_measure_real_negligible_unions_image_strong(f: Fn[a, Set[real]], s: Set[a]):
+    given(hf=finite({x for x in a if x in s and ~(f(x) == set())}), hm=all(implies(x in s, real_measurable(f(x))) for x in a), hn=all(all(implies(x in s, implies(y in s, implies(~(x == y), real_negligible(f(x) & f(y))))) for y in a) for x in a))
+    show(has_real_measure(Union(image(f, s)), sum(s, lambda x: real_measure(f(x)))))
+    for x in a:
+        for y in a:
+            if x in s and y in s and ~(x == y):
+                n: real_negligible(f(x) & f(y)) = auto
+    p: finite({x for x in a if x in s and ~(f(x) == set())}) and all(implies(x in s, real_measurable(f(x))) for x in a) and all(all(implies(x in s and y in s and ~(x == y), real_negligible(f(x) & f(y))) for y in a) for x in a) = auto
+    return L.has_real_measure_real_negligible_unions_image_strong_conj
