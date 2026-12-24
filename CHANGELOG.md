@@ -193,6 +193,11 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - **Tests no longer depend on the order they run in.** The two faults above showed only as
   tests that passed or failed by what ran before them in the same process: an interval test
   after a pyproof division test, and a theory path test after any test that loads a theory.
+  A third was in the tests themselves. The theory in force and the parsing context are global,
+  so a test module that set neither started from what the module before it left behind. A
+  fixture in the new `conftest.py` starts every test module as a new process does, with no
+  theory and an empty context. Checked by running all tests reversed, shuffled test by test,
+  shuffled file by file, and each test file alone.
 - **Twelve false interval rules are corrected and proved, and the integral prover no longer
   derives false bounds from them** (library, `holpy/integral/inequality.py`). The rules were
   stored without proof and failed at boundary values, so `get_bounds_proof` returned false
