@@ -2,13 +2,19 @@
 
 from __future__ import annotations
 
+import json
 import unittest
+from pathlib import Path
 
+import holpy
+from holpy.kernel import theory
 from holpy.kernel.proofterm import ProofTerm
 from holpy.logic import basic
 from holpy.pyproof import basis, compile_module, compile_source
 from holpy.pyproof.tests import pyproof_fixture_limits as limits_fx
 from holpy.pyproof.tests import pyproof_fixture_automation as linarith_fx
+
+LIBRARY = Path(holpy.__file__).parent / "library"
 
 
 class BasisTest(unittest.TestCase):
@@ -21,7 +27,7 @@ class BasisTest(unittest.TestCase):
         ct = self.mod["le_from_lt"].result
         [sc] = ct.automation
         self.assertEqual(sc.tactic, "linarith")
-        self.assertIn("real_sub_lt", sc.cites["real_linarith"])
+        self.assertIn("real_not_leq", sc.cites["real_linarith"])
         self.assertEqual(sc.outside, [])
 
     def test_theorems_the_proof_names_are_not_listed(self) -> None:
@@ -61,6 +67,19 @@ class BasisTest(unittest.TestCase):
         self.assertIsNone(basis.step_cites(1, "no_such_tactic", pt, {"real_add_comm"}))
         self.assertTrue(basis.pinned("real_add_comm", "real"))
         self.assertFalse(basis.pinned("real_add_comm", "nat"))
+
+    def test_arithmetic_macros_cite_nothing_proved_by_an_oracle(self) -> None:
+        # Otherwise every proof that uses them would silently rest on z3.
+        basic.load_theory("real")
+        oracle = {}
+        for thy in LIBRARY.glob("*.json"):
+            for item in json.loads(thy.read_text(encoding="utf-8")).get("content", []):
+                rules = {line["rule"] for line in item.get("proof") or []}
+                if rules & {"z3", "sorry"}:
+                    oracle[item["name"]] = thy.stem
+        for macro in ("real_linarith", "real_poly_cert", "real_ring"):
+            for names in theory.get_macro(macro).basis.values():
+                self.assertEqual([n for n in names if n in oracle], [], macro)
 
 
 if __name__ == "__main__":

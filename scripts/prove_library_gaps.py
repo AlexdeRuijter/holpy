@@ -868,6 +868,8 @@ PYPROOF_THEORIES = [
     "trig_series",
     "trig_exp_log",
     "trig_sin_cos",
+    "probability",
+    "concentration",
 ]
 
 

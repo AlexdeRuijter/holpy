@@ -4,7 +4,7 @@ import unittest
 
 from holpy.kernel.proofterm import ProofTerm
 from holpy.kernel.report import ProofReport
-from holpy.kernel.term import Not
+from holpy.kernel.term import Inst, Not
 from holpy.logic import context
 from holpy.logic.conv import rewr_conv
 from holpy.logic.logic import apply_theorem
@@ -38,6 +38,22 @@ class CompressTest(unittest.TestCase):
         out = self.smaller(ProofTerm.reflexive(T("P")).combination(inner).equal_elim(fact),
                            "congruence")
         self.assertEqual(len(out.export().items), 4)
+
+    def test_equations_under_binders(self) -> None:
+        eq = apply_theorem("real_add_comm", inst=Inst(x=T("y"), y=T("z")))
+        under = ProofTerm.reflexive(T("P")).combination(ProofTerm.reflexive(T("f")).combination(eq))
+        fact = ProofTerm.assume(T("!y. P (f (y + z))"))
+        pt = ProofTerm.reflexive(fact.prop.fun).combination(under.abstraction(T("y")))
+        out = self.smaller(pt.equal_elim(fact), "congruence")
+        self.assertEqual(out.prop, T("!y. P (f (z + y))"))
+        self.assertEqual(len(out.export().items), 3)
+
+    def test_instance_of_a_theorem(self) -> None:
+        pt = ProofTerm.theorem("real_le_trans").substitution(Inst(x=T("x"), y=T("y"), z=T("z")))
+        pt = pt.implies_elim(ProofTerm.assume(T("x <= y"))).implies_elim(
+            ProofTerm.assume(T("y <= z")))
+        out = self.smaller(pt, "apply_theorem_for")
+        self.assertEqual(len(out.export().items), 3)
 
     def test_library_rewrite(self) -> None:
         pt = ProofTerm.assume(T("~(x <= y)")).on_prop(rewr_conv("real_not_leq"))

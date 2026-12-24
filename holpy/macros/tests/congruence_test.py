@@ -4,6 +4,8 @@ import unittest
 
 from holpy.kernel.proofterm import ProofTerm
 from holpy.kernel.report import ProofReport
+from holpy.kernel.term import Var
+from holpy.kernel.type import NatType
 from holpy.logic import context
 from holpy.syntax import parser
 
@@ -41,6 +43,29 @@ class CongruenceTest(unittest.TestCase):
     def test_beta(self) -> None:
         self.prove("(%x. f x + b) a = f a + b")
         self.prove("P (f a)", "P ((%x. f x) a)")
+
+    def test_under_binders(self) -> None:
+        self.prove("(%x. f x + b) = (%y. f y + a)", "a = b")
+        # nested binders of different types
+        self.prove("(%x. %p. p x & (%z. P z) x) = (%x::nat. %p::nat => bool. p x & P x)")
+
+    def test_equation_about_a_free_variable_under_a_binder(self) -> None:
+        comm = ProofTerm.theorem("add_comm").substitution(x=Var("c", NatType), y=Var("a", NatType))
+        self.assertEqual(comm.prop, parser.parse_term("c + a = a + c"))
+        for goal, facts in (("(%y. f (y + a)) = (%y. f (a + y))", ()),
+                            ("!y. P (a + y)", ("!y. P (y + a)",))):
+            pts = [comm] + [ProofTerm.assume(parser.parse_term(h)) for h in facts]
+            pt = ProofTerm("congruence", parser.parse_term(goal), pts)
+            pt.check(rpt=ProofReport())
+            self.assertEqual(pt.prop, parser.parse_term(goal))
+
+    def test_binder_needs_an_equation_for_every_value(self) -> None:
+        for goal, facts in (("(%x. f x) = (%x. x)", ("f a = a", "a = b")),
+                            ("(%x. x + a) = (%x. x + b)", ())):
+            pts = [ProofTerm.assume(parser.parse_term(h)) for h in facts]
+            with self.assertRaises(Exception, msg=goal) as cm:
+                ProofTerm("congruence", parser.parse_term(goal), pts).check(rpt=ProofReport())
+            self.assertIn("congruence", str(cm.exception))
 
     def test_refuses_what_does_not_follow(self) -> None:
         for goal, facts in (("f a = f b", ()), ("a = b", ("f a = f b",)),

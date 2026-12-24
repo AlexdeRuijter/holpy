@@ -131,3 +131,6 @@ smt/veriT/tests/smtlib_path.txt
 .pi/
 .pi-lens.json
 LOCAL-AGENT-INSTRUCTION.md
+
+# Lean build output and Mathlib (several GB)
+certificates/lean/.lake

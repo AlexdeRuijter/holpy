@@ -26,7 +26,8 @@ from holpy.kernel.term import false
 from holpy.kernel.thm import primitive_deriv
 
 #: Rules that ``congruence`` replaces.
-_EQUATIONAL = ("reflexive", "symmetric", "transitive", "combination", "beta_conv")
+_EQUATIONAL = ("reflexive", "symmetric", "transitive", "combination", "beta_conv",
+               "abstraction")
 #: Rules that rewrite a fact (their last premise) with equations (the others).
 _REWRITES = ("equal_elim", "rewrite_fact_with_prev")
 _ARITH = ("real_linarith", "nat_linarith")
@@ -111,8 +112,9 @@ class _Graph:
         proofs of the same sequents)."""
         return [self.node[q] for q in self.prevs[_key(p)]]
 
-    def replace(self, new: ProofTerm) -> bool:
-        """Derive ``new.th`` by the line ``new`` if that makes the proof shorter."""
+    def replace(self, new: ProofTerm, even: bool = False) -> bool:
+        """Derive ``new.th`` by the line ``new`` if that makes the proof shorter (or, with
+        ``even``, not longer)."""
         th = _key(new)
         old, old_prevs, before = self.node[th], self.prevs[th], len(self.node)
         saved = dict(self.node), dict(self.prevs), dict(self.uses)
@@ -122,7 +124,7 @@ class _Graph:
             self.uses[_key(q)] += 1
         for q in old_prevs:
             self.release(q)
-        if len(self.node) < before:
+        if len(self.node) < before + even:
             return True
         self.node, self.prevs, self.uses = saved
         assert self.node[th] is old
@@ -158,8 +160,11 @@ class _Graph:
 _Candidates = Iterator[Callable[[], "ProofTerm | None"]]
 
 
-def _is_equational(p: ProofTerm) -> bool:
-    """Whether the line derives an equation from equations alone."""
+def _is_equational(p: ProofTerm, binders: bool = True) -> bool:
+    """Whether the line derives an equation from equations alone; ``binders`` says whether an
+    equation of two abstractions counts."""
+    if p.rule == "abstraction" and not binders:
+        return False
     return p.rule in _EQUATIONAL or (p.rule == "congruence" and p.prop.is_equals()
                                      and all(q.prop.is_equals() for q in p.prevs))
 
@@ -170,7 +175,7 @@ def _is_rewrite(g: _Graph, p: ProofTerm) -> bool:
         (p.rule == "congruence" and not _is_equational(p))
 
 
-def _equations(g: _Graph, p: ProofTerm, out: list[ProofTerm], seen: set) -> None:
+def _equations(g: _Graph, p: ProofTerm, out: list[ProofTerm], seen: set, binders: bool) -> None:
     """The lines an equational derivation starts from, in order."""
     todo = [p]
     while todo:
@@ -178,28 +183,29 @@ def _equations(g: _Graph, p: ProofTerm, out: list[ProofTerm], seen: set) -> None
         if _key(p) in seen:
             continue
         seen.add(_key(p))
-        if _is_equational(p):
+        if _is_equational(p, binders):
             todo += reversed(g.premises(p))
         else:
             out.append(p)
 
 
 def _congruence(g: _Graph, p: ProofTerm) -> _Candidates:
-    if _is_equational(p) and p.rule not in ("reflexive", "beta_conv"):
-        leaves: list[ProofTerm] = []
-        _equations(g, p, leaves, set())
-        yield lambda: ProofTerm("congruence", p.prop, leaves)
-    chain: list[list[ProofTerm]] = []
-    eqs: list[ProofTerm] = []
-    seen: set = set()
-    fact = p
-    while _is_rewrite(g, fact):  # successive rewrites of one fact
-        *rules, fact = g.premises(fact)
-        for eq in rules:
-            _equations(g, eq, eqs, seen)
-        chain.append(eqs + [fact])
-    for prevs in reversed(chain):
-        yield lambda prevs=prevs: ProofTerm("congruence", p.prop, prevs)
+    for binders in (True, False):  # an equation used under a binder may not be usable there
+        if _is_equational(p, binders) and p.rule not in ("reflexive", "beta_conv"):
+            leaves: list[ProofTerm] = []
+            _equations(g, p, leaves, set(), binders)
+            yield lambda leaves=leaves: ProofTerm("congruence", p.prop, leaves)
+        chain: list[list[ProofTerm]] = []
+        eqs: list[ProofTerm] = []
+        seen: set = set()
+        fact = p
+        while _is_rewrite(g, fact):  # successive rewrites of one fact
+            *rules, fact = g.premises(fact)
+            for eq in rules:
+                _equations(g, eq, eqs, seen, binders)
+            chain.append(eqs + [fact])
+        for prevs in reversed(chain):
+            yield lambda prevs=prevs: ProofTerm("congruence", p.prop, prevs)
 
 
 def _rewrite_fact(g: _Graph, p: ProofTerm) -> _Candidates:
@@ -252,14 +258,34 @@ def _apply_fact(g: _Graph, p: ProofTerm) -> _Candidates:
         yield lambda: ProofTerm("apply_fact_for", terms, [fact] + prems)
 
 
-def _theorem_instance(g: _Graph, p: ProofTerm) -> _Candidates:
-    """``substitution`` in a theorem whose types were instantiated first."""
+def _instance(g: _Graph, p: ProofTerm) -> tuple | None:
+    """``(name, instantiation)`` if the line is an instance of a theorem, up to beta."""
+    while p.rule == "congruence" and len(g.prevs[_key(p)]) == 1:
+        p = g.premises(p)[0]
+    if p.rule == "apply_theorem_for" and not g.prevs[_key(p)]:
+        return p.args
     if p.rule == "substitution":
         root = g.premises(p)[0]
         if root.rule == "subst_type":
             root = g.premises(root)[0]
         if root.rule == "theorem":
-            yield lambda: ProofTerm("apply_theorem_for", (root.args, p.args), [])
+            return root.args, p.args
+    return None
+
+
+def _theorem_instance(g: _Graph, p: ProofTerm) -> _Candidates:
+    """An instance of a theorem, or its use on proved premises, as one line. The line for the
+    theorem itself goes with its last instance."""
+    prems: list[ProofTerm] = []
+    if p.rule == "apply_fact":
+        p, *prems = g.premises(p)
+    else:
+        while p.rule == "implies_elim":
+            p, a = g.premises(p)
+            prems.insert(0, a)
+    args = _instance(g, p)
+    if args is not None and (prems or p.rule != "apply_theorem_for"):
+        yield lambda: ProofTerm("apply_theorem_for", args, prems)
 
 
 def _by_contradiction(g: _Graph, p: ProofTerm) -> _Candidates:
@@ -329,6 +355,9 @@ def _shorten(g: _Graph, th: tuple) -> bool:
                 new = make()
             except Exception:  # the macro does not apply here
                 continue
-            if new is not None and _key(new) == th and g.replace(new):
+            if new is None or _key(new) != th:
+                continue
+            new.th = g.node[th].th  # the same sequent, with the names of its bound variables
+            if g.replace(new, even=rewriter is _theorem_instance):
                 return True
     return False

@@ -166,7 +166,6 @@ class Engine:
         self.budget = budget
         self.leaves = 0
         self.memo: Dict[Term, ProofTerm] = {}
-        self.sign_cache: Dict[int, tuple] = {}
         self.bound_cache: Dict[Term, List[ProofTerm]] = {}
         self.counts = {"S": 0, "D": 0, "I": 0, "X": 0, "F": 0, "M": 0, "N": 0, "Q": 0, "P": 0}
         self.notes: List[str] = []  # why a division or product step did not close a leaf
@@ -554,17 +553,6 @@ class Engine:
         disj = apply_theorem("disjI2", le_bb, concl=iff.prop.rhs)
         return [b1, iff.symmetric().equal_elim(disj)]
 
-    def _sign_facts(self, arith: List[ProofTerm]) -> List[ProofTerm]:
-        """Normalised sign facts of the literals; a literal met again is not normalised again."""
-        out: List[ProofTerm] = []
-        for pt in arith:
-            hit = self.sign_cache.get(id(pt))
-            if hit is None:
-                hit = (pt, L.sign_facts_of([pt]))
-                self.sign_cache[id(pt)] = hit
-            out.extend(hit[1])
-        return out
-
     def _nat_facts(self, lits: List[ProofTerm]) -> List[ProofTerm]:
         """The nat comparisons among the literals, moved to real through ``of_nat``.
 
@@ -621,18 +609,17 @@ class Engine:
             if kind == "F":
                 ks = [int(k) for k in tok[1:].split(".")] if len(tok) > 1 else []
                 self.counts["F"] += 1
-                return L.replay_certificate(self._sign_facts(arith), ks)
-            if arith and L.can_refute([pt.prop for pt in arith]):
-                sign_facts = self._sign_facts(arith)
+                return L.prove_false(arith, ks)
+            if arith:
                 try:
-                    ks = L.find_certificate(L.certificate_data(sign_facts))
+                    ks = L.certificate_of([pt.prop for pt in arith])
                 except L.LinarithException:
                     ks = None
                 if ks is not None:
                     self._count_leaf()
                     self.counts["F"] += 1
                     self.log.append("F" + ".".join(str(k) for k in ks))
-                    return L.replay_certificate(sign_facts, ks)
+                    return L.prove_false(arith, ks)
         # clear the denominators that are positive terms, then linear arithmetic again
         if kind == "Q" or (kind is None and not mm and not nes and field.quotients([pt.prop for pt in base])):
             try:
