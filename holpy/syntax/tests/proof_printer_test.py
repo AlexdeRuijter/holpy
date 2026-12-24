@@ -21,9 +21,9 @@ class ProofPrinterTest(unittest.TestCase):
 
     def test_proof_print_annotates_fresh_variable(self) -> None:
         term = Var("x", BoolType)
-        text = printer.print_term(term, proof=True)
-        self.assertEqual(text, "(x::bool)")
         with context.fresh_context(vars={}):
+            text = printer.print_term(term, proof=True)
+            self.assertEqual(text, "(x::bool)")
             self.assertEqual(parser.parse_term(text), term)
 
     def test_proof_print_annotates_fresh_schematic_variable(self) -> None:

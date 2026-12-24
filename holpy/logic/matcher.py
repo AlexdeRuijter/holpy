@@ -72,6 +72,19 @@ def find_term(t, sub_t):
         return find_term(t.body, sub_t)
     return False
 
+def may_match(pat, t):
+    """Quick test before :func:`first_order_match`: ``False`` only if matching must fail.
+
+    A pattern ``c p1 ... pn`` with a constant ``c`` at its head matches only terms of the
+    form ``c t1 ... tn``. Every other pattern gives ``True``.
+    """
+    while pat.ty == Term.COMB:
+        if t.ty != Term.COMB:
+            # Not decided yet if the head of pat is a schematic variable.
+            return pat.head.ty != Term.CONST
+        pat, t = pat.fun, t.fun
+    return pat.ty != Term.CONST or (t.ty == Term.CONST and t.name == pat.name)
+
 def first_order_match(pat, t, inst=None):
     """First-order matching of pat with t.
 
