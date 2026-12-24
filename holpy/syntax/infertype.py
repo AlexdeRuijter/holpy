@@ -63,8 +63,9 @@ def type_infer(t, *, forbid_internal=True):
                     new_reach.update(reach[int(T.name[2:])])
 
         # Update uf and reach, check for cycles in reach.
+        # T1 is a schematic variable, so it is equal to v only if the names agree.
         for k, v in uf.items():
-            if uf[k] == T1:
+            if v.is_stvar() and v.name == T1.name:
                 if k in new_reach:
                     raise TypeInferenceException("Infinite loop")
                 uf[k] = T2

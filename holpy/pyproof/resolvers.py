@@ -14,7 +14,7 @@ from holpy.kernel import theory
 from holpy.logic import auto, logic, matcher
 from holpy.logic.conv import beta_norm_conv
 import holpy.macros.linarith  # noqa: F401  (registers nat_linarith, real_linarith)
-import holpy.macros.semiring  # noqa: F401  (registers semiring_norm)
+from holpy.macros.semiring import expand_powers  # also registers semiring_norm, real_ring
 from holpy.pyproof import eventually, nonlinear, realarith, taut
 from holpy.pyproof.rules import as_rule, beta, beta_pt
 from holpy.pyproof.basis import declare_basis
@@ -386,89 +386,6 @@ def _resolve_nlinarith(c: _Compiler, st: ast.Assert, claim: Term, cited: list[Pr
     return pt
 
 
-#: Laws of the real field that ``by(ring)`` hands to ``semiring_norm``.
-REAL_RING_LAWS = ("real_add_comm", "real_add_assoc", "real_mult_comm", "real_mult_assoc",
-                  "real_add_ldistrib", "real_add_rdistrib")
-
-
-def _real_ring(claim: Term) -> ProofTerm:
-    """Real equation: subtraction and negation are first written with the coefficient ``-1``
-    (``real_poly_neg2``, ``real_poly_neg1``), both sides are then brought to sums of sorted
-    products by ``semiring_norm``'s normaliser (commutativity, associativity, distributivity),
-    and the two sums, which differ only in numeral coefficients, are equated by
-    ``real_linarith`` with each product as an atom."""
-    from holpy.kernel.term import Eq
-    from holpy.logic.conv import rewr_conv, top_conv, try_conv
-    from holpy.macros.semiring import Normaliser, _laws
-    laws = " ".join(n for n in REAL_RING_LAWS if theory.thy.has_theorem(n))
-    unfold = top_conv(try_conv(rewr_conv("real_poly_neg2")))
-    from holpy.logic.conv import Conv, ConvException
-    from holpy.macros.linarith import is_num
-
-    class NegConv(Conv):  # `-t` to `-1 * t`, but never the numeral `-1` itself
-        def get_proof_term(self, t: Term) -> ProofTerm:
-            if not (t.is_uminus() and not is_num(t)):
-                raise ConvException("not a negation of a non-numeral")
-            return rewr_conv("real_poly_neg1").get_proof_term(t)
-
-    unfold2 = top_conv(try_conv(NegConv()))
-    norm = Normaliser(_laws(laws, []))
-
-    def side(t: Term) -> ProofTerm:
-        p1 = unfold.get_proof_term(t)
-        p2 = unfold2.get_proof_term(p1.rhs)
-        p3 = norm.norm(p2.rhs)
-        return p1.transitive(p2).transitive(p3)
-
-    pl, pr = side(claim.lhs), side(claim.rhs)
-    mid = pl.rhs if pl.rhs == pr.rhs else None
-    if mid is None:
-        eq = ProofTerm("real_linarith", args=Eq(pl.rhs, pr.rhs), prevs=[])
-    else:
-        eq = ProofTerm.reflexive(mid)
-    return pl.transitive(eq).transitive(pr.symmetric())
-
-
-#: Largest numeral exponent ``by(ring)`` writes out as a product; a larger power stays an
-#: atom of the normal form (writing it out would only make the normal form huge).
-RING_MAX_POWER = 32
-
-#: Per base type: the defining equations of ``x ^ n`` and ``x ^ 1 = x``, used to write a
-#: power with a numeral exponent as a product.
-_POWER_LAWS = {"nat": ("nat_nat_power_def_1", "nat_nat_power_def_2", "exp_1"),
-               "real": ("real_nat_power_def_1", "real_nat_power_def_2", "real_pow_1")}
-
-
-def _expand_powers(t: Term) -> ProofTerm:
-    """``t = t'`` where every ``x ^ k`` in ``t`` with a numeral ``k <= RING_MAX_POWER`` is
-    written as ``x * (x * ... x)``, by the defining equations of ``^`` (with ``k`` read as
-    ``Suc (k - 1)``). The ring normalisers treat ``x ^ k`` as an opaque atom, so without
-    this ``x ^ 2 = x * x`` is not closed. Returns ``t = t`` when nothing is expanded or the
-    theory lacks the laws."""
-    from holpy.data.nat import Suc, nat_conv
-    from holpy.logic.conv import Conv, ConvException, arg_conv, bottom_conv, rewr_conv, try_conv
-
-    class PowConv(Conv):
-        def get_proof_term(self, t: Term) -> ProofTerm:
-            if not (t.is_nat_power() and t.arg.is_number()):
-                raise ConvException("not a power with a numeral exponent")
-            laws = _POWER_LAWS.get(getattr(t.get_type(), "name", None))
-            k = t.arg.dest_number()
-            if laws is None or not all(theory.thy.has_theorem(n) for n in laws) \
-                    or k > RING_MAX_POWER:
-                raise ConvException("power not expanded")
-            zero, suc, one = laws
-            if k == 0:
-                return rewr_conv(zero).get_proof_term(t)
-            if k == 1:
-                return rewr_conv(one).get_proof_term(t)
-            k_suc = nat_conv().get_proof_term(Suc(Nat(k - 1)))  # Suc (k - 1) = k
-            pt = ProofTerm.reflexive(t.fun).combination(k_suc.symmetric())
-            return pt.on_rhs(rewr_conv(suc), arg_conv(self))
-
-    return bottom_conv(try_conv(PowConv())).get_proof_term(t)
-
-
 def _resolve_ring(c: _Compiler, st: ast.Assert, claim: Term, cited: list[ProofTerm],
                   facts: list[ProofTerm]) -> ProofTerm:
     """``by(ring)``: an equation of nat by the ring normaliser ``nat_norm``, of real by
@@ -482,21 +399,21 @@ def _resolve_ring(c: _Compiler, st: ast.Assert, claim: Term, cited: list[ProofTe
     if not (claim.is_equals() and _tname(claim) in ("nat", "real")):
         raise PyProofError(f"{c.loc(st)}: by(ring) proves equations of nat or real, not `{shown}`")
     try:
-        pl, pr = _expand_powers(claim.lhs), _expand_powers(claim.rhs)
-        goal = Eq(pl.rhs, pr.rhs)
         if _tname(claim) == "nat":
+            pl, pr = expand_powers(claim.lhs), expand_powers(claim.rhs)
+            goal = Eq(pl.rhs, pr.rhs)
             pt = ProofTerm("nat_norm", args=goal)
+            if goal != claim:  # back from the written-out powers to the claim
+                pt = pl.transitive(pt).transitive(pr.symmetric())
         else:
-            pt = _real_ring(goal)
-        if goal != claim:  # back from the written-out powers to the claim
-            pt = pl.transitive(pt).transitive(pr.symmetric())
+            pt = ProofTerm("real_ring", args=claim)
         pt.check(rpt=ProofReport())
     except Exception as err:
         extra = ("\n  (for real, by(ring) proves identities of commutative-ring arithmetic with "
                  "numeral coefficients; the two sides must agree as polynomials)"
                  if _tname(claim) == "real" else "")
         why = cause(err)
-        sides = re.search(r"no linear proof of (.*) = (.*)$", why)
+        sides = re.search(r"not equal as polynomials:\n  (.*)\n  (.*)$", why)
         if sides:  # the normal forms differ: show them
             why = (f"the two sides are different polynomials\n    left:  {sides.group(1)}"
                    f"\n    right: {sides.group(2)}")

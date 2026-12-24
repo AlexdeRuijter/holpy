@@ -149,6 +149,14 @@ TEST_SAMPLES: dict[str, tuple[str, dict[str, str], str]] = {
         "x < z",
     ),
     # holpy/macros/tests/mp_arith_test.py::LinarithCertTest
+    # holpy/macros/tests/polyarith_test.py
+    "real_poly_cert": (
+        "real",
+        {"x": "real", "y": "real"},
+        "1:0*1 1:2, 0 ≤ x * y",
+    ),
+    # holpy/macros/tests/congruence_test.py
+    "congruence": ("nat", {"a": "nat", "f": "nat => nat"}, "f (f (f a)) = a"),
     "real_linarith_cert": ("real", {"x": "real", "y": "real"}, "1 1, false"),
     # holpy/macros/tests/mp_arith_test.py::PlanTest
     "mp_arith": ("real", {"x": "real", "y": "real"}, "x ≤ y ∨ y ≤ x"),

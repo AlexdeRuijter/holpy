@@ -45,6 +45,27 @@
   "statement_sha256": "d1732a7b0f187f9ba9bd1a6e2e0bb6813e7457ce2a9d463ea6505d309344e78d",
   "target_sha256": "94032e815067f3291d23b8091b8198f869cc6213e4afcf3deabe0ce16a64e18d"
  },
+ "floor.rational_def": {
+  "context": "analysis",
+  "name": "rational",
+  "obligations": [
+   "floor.integer_def",
+   "floor.rational_def",
+   "logic_base.conjD1",
+   "logic_base.conjD2",
+   "logic_base.conjI",
+   "logic_base.exE",
+   "logic_base.exI",
+   "logic_base.negE",
+   "logic_base.negI",
+   "real.real_divide_def"
+  ],
+  "result": "proved",
+  "script_sha256": "7951930552fa39b057707343ea39ffd7c79ecff89d619bb7f016f5572f37733b",
+  "source": "hol_light",
+  "statement_sha256": "ac19e423e6f834967e0639c04110ae20c2e9a073af2337155100fe27032fac05",
+  "target_sha256": "46024986f2f6d3df4b64ed0cf0fdc3662ac0191c42e6eb5e19c9df2f2ce4a89a"
+ },
  "floor.real_abs_integer_lemma_conj": {
   "context": "analysis",
   "name": "REAL_ABS_INTEGER_LEMMA",
@@ -2776,6 +2797,52 @@
   "statement_sha256": "ad7087ef585460008947935e8ad1eaac87381cf6f71e6ec276f2124926085eb8",
   "target_sha256": "49407ce0f969ccea3ec0e58833fedb4176a94b847754682e160a91e71416edd8"
  },
+ "realintegral.has_real_integral_affinity_conj": {
+  "context": "analysis",
+  "name": "HAS_REAL_INTEGRAL_AFFINITY",
+  "obligations": [
+   "logic_base.conjD1",
+   "logic_base.conjD2",
+   "logic_base.conjI",
+   "logic_base.negE",
+   "logic_base.negI",
+   "misc.real_closed_interval_def",
+   "real.real_abs_def",
+   "real.real_minus_def",
+   "set.image_def"
+  ],
+  "result": "proved",
+  "script_sha256": "c26f7dba87a35f9c294e562cd67f957bd0a4fba8f57f00c90386a44c36b7b9d2",
+  "source": "hol_light",
+  "statement_sha256": "3b281eeec302da82050371ec8deed99dfb539d359d04f756384a13b3605598c1",
+  "target_sha256": "f3462caab3f2382870a7cbfa854ddaca88af0945ba321ce2b60075395e2cbf87"
+ },
+ "realintegral.has_real_integral_alt_conj": {
+  "context": "analysis",
+  "name": "HAS_REAL_INTEGRAL_ALT",
+  "obligations": [
+   "logic_base.conjD1",
+   "logic_base.conjD2",
+   "logic_base.conjI",
+   "logic_base.exE",
+   "logic_base.exI",
+   "logic_base.if_P",
+   "logic_base.if_not_P",
+   "misc.real_closed_interval_def",
+   "misc.real_open_interval_def",
+   "real.real_abs_def",
+   "real.real_less_def",
+   "real.real_minus_def",
+   "realintegral.real_integrable_on_def",
+   "realintegral.real_integral_def",
+   "set.subset_def"
+  ],
+  "result": "proved",
+  "script_sha256": "12d104952ce033c67f642d675cd8cb3b03ff1b991d578a911e9d3d0734df6cf1",
+  "source": "hol_light",
+  "statement_sha256": "8f4eee5e32b537b29ac7b4e746ee4c8d04ad9f612be19123bd5c6942332d6990",
+  "target_sha256": "6530a2132cb6a37263d3ec5ba396b31227b4f8f5d683e980754f76dfbdfa37c0"
+ },
  "realintegral.has_real_integral_bound_conj": {
   "context": "analysis",
   "name": "HAS_REAL_INTEGRAL_BOUND",
@@ -2914,6 +2981,22 @@
   "source": "hol_light",
   "statement_sha256": "8fb5bd8b629d3b04dbfbc4225b3bbb8be364060080296a73baef258a4b6f9b10",
   "target_sha256": "1f03fdb92104e3d483960f90e63d3f4bd33f2982bbafc748a99c4c3063b19446"
+ },
+ "realintegral.has_real_integral_spike_conj": {
+  "context": "analysis",
+  "name": "HAS_REAL_INTEGRAL_SPIKE",
+  "obligations": [
+   "logic_base.conjD1",
+   "logic_base.conjD2",
+   "logic_base.conjI",
+   "realintegral.real_negligible_measure_0",
+   "set.diff_def"
+  ],
+  "result": "proved",
+  "script_sha256": "6f707672114a6d652fe643d543fec99f3391abe66d7090ac24c724c58010069e",
+  "source": "hol_light",
+  "statement_sha256": "9da8d17806aac19eabad342d3cb213572c3ab4a0c79f642848a936b9041b8fda",
+  "target_sha256": "cb8568780865b2e3753653afb1eab5278b757f0e30e469a1f0e13d3784bed190"
  },
  "realintegral.has_real_integral_substitution_conj": {
   "context": "analysis",
@@ -3055,6 +3138,108 @@
   "source": "hol_light",
   "statement_sha256": "faa5830ed448b89c7e5e7d94fd6211b169609158c99dee4887296ba690e89fb5",
   "target_sha256": "36e7d3886260086061521a0384f30f345a1040af6635ec1b907344be03b77ed5"
+ },
+ "realintegral.has_real_measure_real_interval_conj": {
+  "context": "analysis",
+  "name": "HAS_REAL_MEASURE_REAL_INTERVAL",
+  "obligations": [
+   "logic_base.conjD1",
+   "logic_base.conjD2",
+   "logic_base.conjI",
+   "misc.real_closed_interval_def",
+   "misc.real_open_interval_def",
+   "real.real_max_def",
+   "real.real_minus_def",
+   "realintegral.has_real_measure_def"
+  ],
+  "result": "proved",
+  "script_sha256": "8dd9d9e9fc506899a22a52926c12e69646de26e83b9fc81fedc54495c0069132",
+  "source": "hol_light",
+  "statement_sha256": "1210721a0b3526e4e8ac71164348962ce8fed8edbac69663911d18a018f5f039",
+  "target_sha256": "7bde4d277a13c96af1c2747eb5209a9f5683be2aaea6c0fda296b6cf88c90f77"
+ },
+ "realintegral.has_real_measure_real_negligible_unions_conj": {
+  "context": "analysis",
+  "name": "HAS_REAL_MEASURE_REAL_NEGLIGIBLE_UNIONS",
+  "obligations": [
+   "logic_base.conjD1",
+   "logic_base.conjD2",
+   "logic_base.conjI",
+   "logic_base.negE",
+   "logic_base.negI",
+   "realintegral.has_real_measure_def",
+   "realintegral.real_negligible_measure_0",
+   "set.finite_cases",
+   "set.finite_empty",
+   "set.finite_insert",
+   "set.finite_rule_induct",
+   "set.inter_def",
+   "set.member_Union",
+   "sums.sum_def"
+  ],
+  "result": "proved",
+  "script_sha256": "076089cce5c0de3fed6b69d1a02707f3265b866272e353a16ca4ee7e40b5c029",
+  "source": "hol_light",
+  "statement_sha256": "910466849718b484569fedfa2b2bd8e0e5f5a0a7aa3c527856b023073e1f8a87",
+  "target_sha256": "daaeac4b4296009c50f7334a8fd57477545ee241370a9f09bd2b15ec961c347c"
+ },
+ "realintegral.has_real_measure_real_negligible_unions_image_conj": {
+  "context": "analysis",
+  "name": "HAS_REAL_MEASURE_REAL_NEGLIGIBLE_UNIONS_IMAGE",
+  "obligations": [
+   "logic_base.conjD1",
+   "logic_base.conjD2",
+   "logic_base.conjI",
+   "logic_base.negE",
+   "logic_base.negI",
+   "realintegral.has_real_measure_def",
+   "realintegral.real_measurable_def",
+   "realintegral.real_measure_def",
+   "realintegral.real_negligible_measure_0",
+   "set.finite_cases",
+   "set.finite_empty",
+   "set.finite_insert",
+   "set.finite_rule_induct",
+   "set.image_def",
+   "set.inter_def",
+   "set.member_Union",
+   "sums.sum_def"
+  ],
+  "result": "proved",
+  "script_sha256": "040ffca2cb699dcfdf3f2f9d6f2d06a2cf12a296409b9a6a24da610a26b9fe8c",
+  "source": "hol_light",
+  "statement_sha256": "936e191c75f31ddc8a8810aeb6756c4691936ba3ca27fd118a620b6bdf3dfbb4",
+  "target_sha256": "3cdddbbf0ac427a994424516f5fab89bda5dfdfc818e2a859f231b8b8c2e504c"
+ },
+ "realintegral.has_real_measure_real_negligible_unions_image_strong_conj": {
+  "context": "analysis",
+  "name": "HAS_REAL_MEASURE_REAL_NEGLIGIBLE_UNIONS_IMAGE_STRONG",
+  "obligations": [
+   "logic_base.conjD1",
+   "logic_base.conjD2",
+   "logic_base.conjI",
+   "logic_base.negE",
+   "logic_base.negI",
+   "realintegral.has_real_measure_def",
+   "realintegral.real_measurable_def",
+   "realintegral.real_measure_def",
+   "realintegral.real_negligible_measure_0",
+   "set.finite_cases",
+   "set.finite_empty",
+   "set.finite_insert",
+   "set.finite_rule_induct",
+   "set.image_def",
+   "set.inter_def",
+   "set.member_Union",
+   "set.member_collect",
+   "set.member_ext",
+   "sums.sum_def"
+  ],
+  "result": "proved",
+  "script_sha256": "28bbf8455cce25bd339c7e12614117e46339af94835cc9a683bb785539f5b94c",
+  "source": "hol_light",
+  "statement_sha256": "6b06f0f5d3f64efb80940d5d4a2508401660a619e526a34321a1d9620ba6d1e7",
+  "target_sha256": "50497fa1d537054bde309eb6442c61c3f909ba5cf3a29a8e3552cb69f411a32d"
  },
  "realintegral.real_fundamental_theorem_of_calculus_conj": {
   "context": "analysis",
@@ -3255,6 +3440,51 @@
   "source": "hol_light",
   "statement_sha256": "34e075f91ced328a3c2e0e81fd0c4e9c4f73dda64bc4809e2e65d2f0fb9b0a36",
   "target_sha256": "1389058a284721a42e656527b5207098b35cfb546bc3bacc537db1207097bc10"
+ },
+ "realintegral.real_negligible_measure_0": {
+  "context": "analysis",
+  "name": "HAS_REAL_MEASURE_0",
+  "obligations": [
+   "realintegral.has_real_measure_def",
+   "realintegral.real_negligible_measure_0"
+  ],
+  "result": "proved",
+  "script_sha256": "978ccb98919ac599c1e38f2790bb59e8804cf3c6147ae501383da023da4b7e9f",
+  "source": "hol_light",
+  "statement_sha256": "130f0c200703c787aeb17645cf00eee39d72775d111940471e89c24844f2d14d",
+  "target_sha256": "3b0a04b64167c84c1191e17ddd460c47e26dad05a35b90b19d9e3f7722cdb32f"
+ },
+ "realintegral.real_negligible_sing": {
+  "context": "analysis",
+  "name": "REAL_NEGLIGIBLE_SING",
+  "obligations": [
+   "realintegral.real_negligible_measure_0"
+  ],
+  "result": "proved",
+  "script_sha256": "acc1f1491db0237843b078082fdea7c3e5fd42dcc98ce383ec9db5df62a68bda",
+  "source": "hol_light",
+  "statement_sha256": "9811cbdd655f9eb1e874f9e274decc27626a1efd85a21810f5a59f8f2bb5f904",
+  "target_sha256": "c3d504ab47b24bd71c9e563e99ddf44b3e156099a87dd0aa94925fba5813f272"
+ },
+ "realintegral.real_open_set_rational_conj": {
+  "context": "analysis",
+  "name": "REAL_OPEN_SET_RATIONAL",
+  "obligations": [
+   "floor.rational_def",
+   "logic_base.conjD1",
+   "logic_base.conjD2",
+   "logic_base.conjI",
+   "logic_base.exE",
+   "logic_base.exI",
+   "logic_base.negE",
+   "logic_base.negI",
+   "metric.real_open_def"
+  ],
+  "result": "proved",
+  "script_sha256": "92b164b0e31dac70485e0c75dfb023fdbdc36a52f40cdafaf881e2eaa452beda",
+  "source": "hol_light",
+  "statement_sha256": "da43e6c593eb19221b94ea4371244eb434ab0dbc5e60306b0b05fcbaca9a26cd",
+  "target_sha256": "43af4c7131a93b8edda3257f5b704fee89fe3d0411bc9d89c498e62e0b871da4"
  },
  "realseries.has_real_derivative_sequence_conj": {
   "context": "analysis",
@@ -3641,6 +3871,24 @@
   "source": "hol_light",
   "statement_sha256": "429931e6d5bf966ffe654ec36fd338ad3ed578489b7b9fe8697b3c0b2659d581",
   "target_sha256": "2e196026b4b90cbe373971e3200fdd46df76d096e018a169bb3ec48e81eb57ee"
+ },
+ "set.member_Union": {
+  "from": [
+   "IN_UNIONS"
+  ],
+  "obligations": [
+   "logic_base.conjD1",
+   "logic_base.conjD2",
+   "logic_base.conjI",
+   "logic_base.exE",
+   "logic_base.exI",
+   "set.member_Union"
+  ],
+  "result": "proved",
+  "script_sha256": "e7a72c98805d22a33cdfc8b3e87458af09dba145cc59d849a294d77f1fe9affd",
+  "source": "hol_light",
+  "statement_sha256": "87e3e32adf26e0e5e6ad52eb20a632e532e0c0c11f3d8e24dd094f452d78cd3f",
+  "target_sha256": "70a2182c2e16b17cc38299969c49192513c5d2ef2ea89b30a7ff5a409902618a"
  },
  "set.member_collect": {
   "from": [

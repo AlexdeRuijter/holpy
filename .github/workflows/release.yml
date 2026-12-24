@@ -24,7 +24,7 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
       - run: pip install -e ".[dev]"
-      - run: python -m pytest holpy -q -p no:cacheprovider --continue-on-collection-errors -rfE | tee pytest.txt
+      - run: python -m pytest holpy -n auto --dist loadfile -q -p no:cacheprovider --continue-on-collection-errors -rfE | tee pytest.txt
       - run: python scripts/compare_test_baseline.py pytest.txt docs/test_baseline.txt
       # macOS and Windows are deliberately not part of the release gate; they run in CI.
 

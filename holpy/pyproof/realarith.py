@@ -19,7 +19,7 @@ that need a little more around them, and every step is a kernel step:
 * **Hints.** Each hint term ``h`` adds ``0 ≤ h * h``: ``by(nlinarith, x - y)`` proves
   ``2*x*y <= x*x + y*y``.
 
-Each case (leaf) is refuted by ``real_linarith`` on the ring normal forms of the facts, and,
+Each case (leaf) is refuted by linear arithmetic on the ring normal forms of the facts, and,
 when that fails and something is non-linear, with the pairwise products of the facts as in
 :mod:`.nonlinear`. At most :data:`ARITH_MAX_LEAVES` cases are explored.
 """
@@ -27,12 +27,12 @@ when that fails and something is non-linear, with the pairwise products of the f
 from __future__ import annotations
 
 from holpy.kernel.proofterm import ProofTerm
-from holpy.kernel.report import ProofReport
 from holpy.kernel.term import Eq, Implies, Lambda, Not, Term, Var, false
 from holpy.kernel.type import BoolType, RealType
 from holpy.logic import logic
-from holpy.logic.conv import (Conv, ConvException, arg_conv, beta_norm_conv, rewr_conv,
-                              top_conv, try_conv)
+from holpy.logic.conv import (beta_norm_conv)
+from holpy.macros.linarith import LinarithException
+from holpy.macros.polyarith import is_real_fact, prove_by_plan
 from holpy.pyproof import nonlinear
 
 #: Most cases (leaves of the case splits) refuted for one claim.
@@ -61,232 +61,29 @@ def _is_iff(t: Term) -> bool:
     return t.is_equals() and t.lhs.get_type() == BoolType
 
 
-def _checked(pt: ProofTerm) -> ProofTerm:
-    pt.check(rpt=ProofReport())
-    return pt
-
-
-def _opaque(t: Term) -> bool:
-    """A real term that the ring normaliser should treat as one unknown: anything but a
-    variable, a numeral, ``+ - *``, negation and a numeral power."""
-    from holpy.macros.linarith import is_num
-    if not _real(t) or t.is_var() or is_num(t):
-        return False
-    if t.is_plus() or t.is_minus() or t.is_times() or t.is_uminus():
-        return False
-    if t.is_nat_power() and t.arg.is_number():
-        return False
-    return True
-
-
-def _generalise(facts: list[ProofTerm]) -> tuple[list[ProofTerm], list[tuple[Var, Term]]]:
-    """The facts with every maximal opaque subterm (``1 / x``, ``sqrt t``, ...) replaced by a
-    fresh variable, as assumptions, and the replacements. The ring normaliser places
-    numeral coefficients inside products of compound atoms where ``real_linarith`` does not
-    read them; on variables it does."""
-    reps: list[tuple[Var, Term]] = []
-
-    def gen(t: Term) -> Term:
-        if _opaque(t):
-            for v, u in reps:
-                if u == t:
-                    return v
-            v = Var(f"_arith{len(reps)}", RealType)
-            reps.append((v, t))
-            return v
-        if t.is_comb():
-            return gen(t.fun)(gen(t.arg))
-        return t
-    out = [ProofTerm.assume(gen(f.prop)) for f in facts]
-    return out, reps
-
-
-class _NumDivConv(Conv):
-    """``p / n`` to ``p * (1 / n)`` for a numeral ``n``: a coefficient for the normaliser."""
-    def get_proof_term(self, t: Term) -> ProofTerm:
-        from holpy.macros.linarith import is_num
-        if not (t.is_comb("real_divide", 2) and is_num(t.arg) and not is_num(t.arg1)):
-            raise ConvException("not a division by a numeral")
-        return rewr_conv("real_divide_def").get_proof_term(t).on_rhs(
-            arg_conv(rewr_conv("real_inverse_divide")))
-
-
-def _num_div(f: ProofTerm) -> ProofTerm:
-    return f.on_prop(top_conv(try_conv(_NumDivConv())))
-
-
-def _lin_refute(facts: list[ProofTerm], products: bool) -> ProofTerm:
-    """``false`` from the facts (see :func:`_lin_refute_plain`), with compound atoms first
-    replaced by fresh variables (:func:`_generalise`) and the proof instantiated back."""
-    facts = [_num_div(f) for f in facts if nonlinear._is_real_fact(f.prop)]
-    gen, reps = _generalise(facts)
-    if not reps:
-        return _lin_refute_plain(facts, products)
-    bot = _lin_refute_plain(gen, products)
-    for g in reversed(gen):
-        bot = bot.implies_intr(g.prop)
-    for v, _ in reversed(reps):
-        bot = bot.forall_intr(v)
-    for _, u in reps:
-        bot = bot.forall_elim(u)
-    for f in facts:
-        bot = bot.implies_elim(f)
-    return bot
-
-
-# A polynomial is a dict from monomials (sorted tuples of atoms) to coefficients.
-_Poly = dict
-
-
-def _py_poly(t: Term) -> _Poly:
-    """``t`` multiplied out, in Python: the ring normal form :func:`_lin_refute_plain`
-    hands to ``real_linarith``, without building its proof."""
-    from fractions import Fraction
-    from holpy.macros.linarith import dest_num
-
-    def add(p: _Poly, q: _Poly, k=1) -> _Poly:
-        r = dict(p)
-        for m, c in q.items():
-            r[m] = r.get(m, 0) + k * c
-            if r[m] == 0:
-                del r[m]
-        return r
-
-    def mul(p: _Poly, q: _Poly) -> _Poly:
-        r: _Poly = {}
-        for m1, c1 in p.items():
-            for m2, c2 in q.items():
-                m = tuple(sorted(m1 + m2, key=repr))
-                r[m] = r.get(m, 0) + c1 * c2
-                if r[m] == 0:
-                    del r[m]
-        return r
-
-    n = dest_num(t)
-    if n is not None:
-        return {(): Fraction(n)} if n else {}
-    if t.is_plus():
-        return add(_py_poly(t.arg1), _py_poly(t.arg))
-    if t.is_minus():
-        return add(_py_poly(t.arg1), _py_poly(t.arg), -1)
-    if t.is_uminus():
-        return add({}, _py_poly(t.arg), -1)
-    if t.is_times():
-        return mul(_py_poly(t.arg1), _py_poly(t.arg))
-    if t.is_nat_power() and t.arg.is_number():
-        r: _Poly = {(): Fraction(1)}
-        b = _py_poly(t.arg1)
-        for _ in range(t.arg.dest_number()):
-            r = mul(r, b)
-        return r
-    if t.is_comb("real_divide", 2):
-        q = dest_num(t.arg)
-        if q:
-            return {m: c / q for m, c in _py_poly(t.arg1).items()}
-    return {(t,): Fraction(1)}
-
-
-def _py_signs(p: Term) -> list[tuple[_Poly, bool]]:
-    """``0 ≤ e`` / ``0 < e`` (as ``(e, strict)``) for a real fact, as ``to_sign_facts``."""
-    if p.is_not():
-        q = p.arg
-        if q.is_less_eq() or q.is_greater_eq():
-            return _py_signs(q.arg < q.arg1 if q.is_less_eq() else q.arg1 < q.arg)
-        return _py_signs(q.arg <= q.arg1 if q.is_less() else q.arg1 <= q.arg)
-    if p.is_equals():
-        return _py_signs(p.lhs <= p.rhs) + _py_signs(p.rhs <= p.lhs)
-    a, b = (p.arg, p.arg1) if (p.is_greater_eq() or p.is_greater()) else (p.arg1, p.arg)
-    d = dict(_py_poly(b))
-    for m, c in _py_poly(a).items():
-        d[m] = d.get(m, 0) - c
-        if d[m] == 0:
-            del d[m]
-    return [(d, p.is_less() or p.is_greater())]
-
-
-def _py_refutable(props: list[Term], products: bool) -> set[int] | None:
-    """Whether :func:`_lin_refute_plain` can succeed on facts with these statements: the
-    same search on Python polynomials, so that failing branches build no proof terms.
-    Returns the positions of the facts the certificate uses (all of them where that is not
-    known), or None."""
-    from holpy.macros.linarith import LinarithException, find_certificate
-    every = set(range(len(props)))
+def _lin_refute(facts: list[ProofTerm], products: bool, goal: Term = false) -> ProofTerm:
+    """``goal`` (``false`` or a real comparison) from the real comparisons among ``facts`` as
+    one ``real_poly_cert`` line; with ``products`` the search may use their pairwise products
+    (as in ``nlinarith``, the last facts, the most specific ones, if there are too many)."""
+    facts = [f for f in facts if is_real_fact(f.prop)]
+    pairs = None
+    if products:
+        facts = facts + nonlinear.square_facts([f.prop for f in facts])
+        n = sum(nonlinear.n_signs(f.prop) for f in facts)
+        top = range(n)[::-1][:nonlinear.NLINARITH_MAX_FACTS]
+        pairs = [(i, j) for k, i in enumerate(top) for j in top[k:]]
     try:
-        sign, owner = [], []
-        for i, p in enumerate(props):
-            if nonlinear._is_real_fact(p):
-                for s in _py_signs(p):
-                    sign.append(s)
-                    owner.append(i)
-        if products:
-            sq: list[Term] = []
-            for p in props:
-                nonlinear._squares(p, sq)
-            sign += [(_square_poly(t), False)
-                     for t in sq]
-            top = list(reversed(sign))[:nonlinear.NLINARITH_MAX_FACTS]
-            sign += [(_mul_poly(f, g), sf and sg) for i, (f, sf) in enumerate(top)
-                     for (g, sg) in top[i:]]
-        data = [({m: c for m, c in e.items() if m}, e.get((), 0), strict) for e, strict in sign]
-        ks = find_certificate(data)
+        return prove_by_plan(goal, facts, pairs)
     except LinarithException:
-        return None
-    except Exception:
-        return every  # unexpected shape: let the kernel search decide
-    if products:
-        return every
-    return {owner[j] for j, k in enumerate(ks) if k}
-
-
-def _mul_poly(p: _Poly, q: _Poly) -> _Poly:
-    r: _Poly = {}
-    for m1, c1 in p.items():
-        for m2, c2 in q.items():
-            m = tuple(sorted(m1 + m2, key=repr))
-            r[m] = r.get(m, 0) + c1 * c2
-            if r[m] == 0:
-                del r[m]
-    return r
-
-
-def _square_poly(t: Term) -> _Poly:
-    p = _py_poly(t)
-    return _mul_poly(p, p)
-
-
-def _lin_refute_plain(facts: list[ProofTerm], products: bool) -> ProofTerm:
-    """``false`` from the real comparisons among ``facts`` by ``real_linarith`` on their ring
-    normal forms; with ``products``, also their pairwise products (as in ``nlinarith``,
-    the last facts, the most specific ones, first if there are too many)."""
-    from holpy.macros.linarith import to_sign_facts
-    used = _py_refutable([f.prop for f in facts], products)
-    if used is None:
-        raise ArithFail("no linear combination refutes the facts")
-    if not products:  # only the facts the certificate uses are normalised in the kernel
-        facts = [f for i, f in enumerate(facts) if i in used]
-    sign = [s for f in facts if nonlinear._is_real_fact(f.prop) for s in to_sign_facts(f)]
-    if products:
-        sq: list[Term] = []
-        for f in facts:
-            nonlinear._squares(f.prop, sq)
-        sign += [ProofTerm.theorem("real_le_square").substitution(x=t) for t in sq]
-        top = list(reversed(sign))[:nonlinear.NLINARITH_MAX_FACTS]
-        sign += [nonlinear._product(f, g) for i, f in enumerate(top) for g in top[i:]]
-    normed = [nonlinear._norm_sign_fact(s) for s in sign]
-    return _checked(ProofTerm("real_linarith", args=false, prevs=normed))
-
+        raise ArithFail("no linear combination refutes the facts") from None
 
 
 def _derive(goal: Term, facts: list[ProofTerm], products: bool = False) -> ProofTerm | None:
     """``goal`` (a real comparison) from the facts by linear arithmetic, or None."""
-    neg = Not(goal)
     try:
-        f = _lin_refute([g for g in facts if nonlinear._is_real_fact(g.prop)]
-                        + [ProofTerm.assume(neg)], products)
+        return _lin_refute(facts, products, goal)
     except Exception:
         return None
-    pt = logic.apply_theorem("falseE", f, concl=goal)
-    return logic.apply_theorem("contradiction", pt.implies_intr(neg))
 
 
 def _zero() -> Term:
@@ -381,7 +178,7 @@ def _occurs(x: Term, t: Term) -> bool:
 
 def _subst(pt: ProofTerm, eq: ProofTerm) -> ProofTerm:
     """``P[t/x]`` from ``P`` and ``x = t``."""
-    x, t = eq.prop.lhs, eq.prop.rhs
+    x = eq.prop.lhs
     fresh = Var("_arith_x", x.get_type())
     lam = Lambda(fresh, _abstract(pt.prop, x, fresh))
     link = ProofTerm.reflexive(lam).combination(eq).on_prop(beta_norm_conv())  # P = P[t/x]
@@ -426,7 +223,7 @@ def _substitute(pool: list[ProofTerm]) -> list[ProofTerm]:
 def _atoms(pool: list[ProofTerm]) -> list[ProofTerm]:
     """Facts about the quotients and square roots in the facts (see the module doc)."""
     zero = _zero()
-    real_facts = [f for f in pool if nonlinear._is_real_fact(f.prop)]
+    real_facts = [f for f in pool if is_real_fact(f.prop)]
     out: list[ProofTerm] = []
     for u in _subterms([f.prop for f in pool]):
         if u.is_comb("real_divide", 2) and not u.arg.is_number():
@@ -508,7 +305,7 @@ class _Search:
         self.leaves += 1
         if self.leaves > ARITH_MAX_LEAVES:
             raise ArithFail(f"more than {ARITH_MAX_LEAVES} cases")
-        if any(nonlinear.is_nonlinear(f.prop) for f in pool if nonlinear._is_real_fact(f.prop)):
+        if any(nonlinear.is_nonlinear(f.prop) for f in pool if is_real_fact(f.prop)):
             try:
                 return _lin_refute(pool, products=True)
             except Exception:
@@ -639,7 +436,7 @@ def _refute_root(s: _Search, pool: list[ProofTerm]) -> ProofTerm:
     pool = s.simplify(pool)
     pool = _substitute(pool)
     # hints first: products are formed from the last facts (the claim, the case), see
-    # _lin_refute_plain
+    # _lin_refute
     pool = s.hints + pool + _atoms(pool)
     return s.refute(pool)
 

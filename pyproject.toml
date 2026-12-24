@@ -40,6 +40,7 @@ dependencies = [
 dev = [
     "build",
     "pytest>=8",
+    "pytest-xdist>=3",
     "ruff",
     "twine",
 ]
