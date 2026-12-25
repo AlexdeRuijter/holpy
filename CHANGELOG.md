@@ -14,6 +14,15 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   increasing functions of variables, existence of expectations of dominated variables, Markov's
   inequality (`markov`), almost sure equality, monotone convergence, Beppo Levi's theorem and
   dominated convergence. The definition `simple_var` is a helper for these proofs.
+- **Ergodic theorems** (library, new theory `ergodic`, on `probability`). Kingman's subadditive ergodic
+  theorem (`kingman`): for a measure-preserving map and a subadditive cocycle `g` with
+  `n * c <= E (g n)`, the averages `g n / n` converge almost surely, the limit is invariant, and its
+  expectation is the limit of `E (g n) / n`. It is a constant for an ergodic map
+  (`kingman_ergodic`). Birkhoff's ergodic theorem is the additive case (`birkhoff`,
+  `birkhoff_ergodic`). `kingman_stationary` and `kingman_stationary_ergodic` state the theorem for a
+  subadditive process `X m n` that is stationary in law. The theory also has almost sure statements
+  (`almost_surely`), maps that preserve probabilities and expectations (`measure_map`), generated
+  sigma-algebras and image probabilities. All 172 theorems have proofs that replay in the kernel.
 
 ### Changed
 
