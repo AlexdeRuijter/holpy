@@ -8,6 +8,16 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- **`int` is constructed** (library). It was a type without a definition, and its arithmetic
+  was stated without proof. An int is now `of_nat n` or `neg_suc m` (which is `-(m + 1)`),
+  with the operations defined by cases. All 184 older statements of `int` have proofs, except
+  that three are corrected (see Fixed).
+- **Arithmetic on int** (macros and pyproof). `int_linarith` and `int_ring` move their facts
+  to the reals and are proved there, by kernel steps. In pyproof `by(linarith)`,
+  `by(nlinarith)`, `by(ring)`, `by(auto)`, chains of `<=` and `<`, and side conditions work on
+  int, and read facts on nat too.
+- **`f(a) == f(b)` by a cited `a == b`** (pyproof). `by(e)` with an equation fact `e` now
+  proves an equation whose sides differ by it.
 - **Measures of countable unions** (library). `has_real_measure_nested_unions` and
   `has_real_measure_countable_real_negligible_unions` in `realintegral` are proved; they were
   stated without proof. Among unproved statements they rest only on monotone convergence
@@ -23,6 +33,10 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Changed
 
+- **`int` comes after `real`** (library). `real` no longer imports `int`; `int` imports
+  `real`. `of_int` and the `real_of_int_*` theorems moved from `real` to `int`, so a theory or
+  proof that uses ints next to reals must load `int`.
+  `iterate` and `realset` import `rat`, so nothing changes for the theories on top of them.
 - **`countable` is a definition** (library, `set`). It was a constant without a meaning in
   HolPy. `countable s` now says that some `f: nat ⇒ 'a` reaches every element of `s`. HOL
   Light defines `COUNTABLE s` by an injection of `s` into the naturals and proves this form
@@ -31,6 +45,10 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Fixed
 
+- **Three statements of `int`** (library). `sub_move_0_l` and `le_le_sub_lt` were false: they
+  now say `n - m = 0 ⟷ -m = -n` (it had `-m = n`) and conclude `p ≤ q` (it had `p < q`).
+  `int_power_1` had an int as exponent, for which there is no power; it says
+  `m ^ (1::nat) = m`.
 - **A stored `compute` step checks without pyproof.** The macro was registered only when
   `holpy.pyproof` was imported, so a library proof with such a step failed when the theory
   was just loaded or replayed. Loading `nat` now registers it.

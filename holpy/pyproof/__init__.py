@@ -165,12 +165,13 @@ Supported syntax
                                 closed the claim is recorded as auto-generated
 ``by(auto, L.a, L.b)``          ``by(auto)`` with instances of the lemmas as extra facts,
                                 found by matching their atoms against the claim and facts
-``k: P = by(linarith, h)``     linear arithmetic on ``nat`` and ``real`` from the cited
-                                facts (``real_linarith``/``nat_linarith``, no oracle; ``False``
+``k: P = by(linarith, h)``     linear arithmetic on ``nat``, ``int`` and
+                                ``real`` from the cited facts (``real_linarith``,
+                                ``int_linarith``, ..., no oracle; ``False``
                                 from facts that contradict each other), with
                                 case splits for ``max``, ``min``, ``abs`` and nat subtraction
-``k: P = by(nlinarith, h)``    real comparisons with products: ``linarith`` after adding the
-                                products of pairs of facts and the negated claim, and the
+``k: P = by(nlinarith, h)``    int or real comparisons with products: ``linarith``
+                                after adding the products of pairs of facts and the negated claim, and the
                                 squares written in them (no oracle); ``by(auto)`` tries it last
 ``by(nlinarith, x - y)``        a hint term ``t`` adds the fact ``0 <= t * t``; also taken by
                                 ``by(arith, ..)`` and ``by(auto, ..)``

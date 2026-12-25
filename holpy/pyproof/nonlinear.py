@@ -23,7 +23,7 @@ normal form; ``by(linarith)`` falls back to it when the plain linear proof fails
 from __future__ import annotations
 
 from holpy.kernel.proofterm import ProofTerm
-from holpy.kernel.term import Not, Term
+from holpy.kernel.term import Not, Term, false
 from holpy.logic.logic import apply_theorem
 from holpy.macros.polyarith import is_real_fact, prove_by_plan
 
@@ -64,10 +64,10 @@ def n_signs(p: Term) -> int:
 
 
 def prove(goal: Term, facts: list[ProofTerm], products: bool = True) -> ProofTerm:
-    """``goal`` (a real comparison or equation) from ``facts``, by linear arithmetic on the
-    ring normal forms of the facts and the negated goal and (``products``) of their pairwise
-    products and the squares written in them; an equation as two ``≤``. A comparison is one
-    ``real_poly_cert`` line, which cites only the facts it needs."""
+    """``goal`` (a real comparison or equation, or ``false``) from ``facts``, by linear
+    arithmetic on the ring normal forms of the facts and the negated goal and (``products``)
+    of their pairwise products and the squares written in them; an equation as two ``≤``. A
+    comparison is one ``real_poly_cert`` line, which cites only the facts it needs."""
     if goal.is_equals():
         a, b = goal.args
         both = apply_theorem("conjI", prove(a <= b, facts, products),
@@ -77,7 +77,7 @@ def prove(goal: Term, facts: list[ProofTerm], products: bool = True) -> ProofTer
     pairs = None
     if products:
         facts = facts + square_facts([f.prop for f in facts] + [Not(goal)])
-        n = sum(n_signs(f.prop) for f in facts) + 1
+        n = sum(n_signs(f.prop) for f in facts) + (goal != false)
         if n > NLINARITH_MAX_FACTS:
             raise NlinarithException(
                 f"{n} facts and squares (as 0 <= e / 0 < e) exceed the bound of "

@@ -46,7 +46,7 @@ class CastsTest(unittest.TestCase):
 
     def test_int_to_real_and_nat_to_int(self) -> None:
         self.assertEqual(self.prop("def t(x: real, k: int):\n    show(x + k == k + x)\n"
-                                   "    return auto\n"), "x + of_int k = of_int k + x")
+                                   "    return auto\n", "int"), "x + of_int k = of_int k + x")
         self.assertEqual(self.prop("def t(k: int, m: nat):\n    show(k + m == m + k)\n"
                                    "    ...\n", "int"), "k + of_nat m = of_nat m + k")
 
@@ -60,7 +60,7 @@ class CastsTest(unittest.TestCase):
 
     def test_no_cast_down(self) -> None:
         with self.assertRaises(PyProofError) as cm:
-            compiles("def t(x: real):\n    show(int(x) == int(x))\n    ...\n")
+            compiles("def t(x: real):\n    show(int(x) == int(x))\n    ...\n", "int")
         self.assertIn("would cast real down to int, which needs a choice of rounding; write "
                       "it with `floor`, `ceil` or `round`", str(cm.exception))
 
