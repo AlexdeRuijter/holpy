@@ -872,6 +872,7 @@ PYPROOF_THEORIES = [
     "trig_sin_cos",
     "probability",
     "concentration",
+    "ergodic",
 ]
 
 
