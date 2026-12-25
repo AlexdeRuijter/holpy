@@ -681,5 +681,25 @@
   "realintegral.real_beppo_levi_monotone_convergence_increasing_conj": {
     "source": "hol_light",
     "name": "REAL_BEPPO_LEVI_MONOTONE_CONVERGENCE_INCREASING"
+  },
+  "realgamma.gamma_eq_0": {
+    "source": "hol_light",
+    "name": "GAMMA_EQ_0"
+  },
+  "realgamma.real_differentiable_atreal_recip_gamma": {
+    "source": "hol_light",
+    "name": "REAL_DIFFERENTIABLE_ATREAL_RECIP_GAMMA"
+  },
+  "realgamma.gamma_legendre_alt": {
+    "source": "hol_light",
+    "name": "GAMMA_LEGENDRE_ALT"
+  },
+  "realgamma.gamma_half": {
+    "source": "hol_light",
+    "name": "GAMMA_HALF"
+  },
+  "realgamma.euler_has_real_integral_gamma": {
+    "source": "hol_light",
+    "name": "EULER_HAS_REAL_INTEGRAL_GAMMA"
   }
 }

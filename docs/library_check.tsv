@@ -2306,6 +2306,7 @@ transcendentals	real_mul_one_add_zero	ok		a * (1 + 0) = a	10		0.00
 transcendentals	has_real_derivative_exp	ok		has_real_derivative exp (exp x) (atreal x)	199		0.03	
 transcendentals	real_exp_add	ok		exp (x + y) = exp x * exp y	609		0.10	
 transcendentals	real_exp_0	ok		exp 0 = 1	48		0.01	
+transcendentals	exp_unique_derivative	ok		(∀t. has_real_derivative f (f t) (atreal t)) ⟶ f 0 = 1 ⟶ f x = exp x	439		0.34	
 transcendentals	real_exp_nz	ok		¬(exp x = 0)	259		0.05	
 transcendentals	real_exp_add_mul	ok		exp (x + y) * exp (-x) = exp y	21	real_norm	0.00	
 transcendentals	real_exp_neg_mul	ok		exp x * exp (-x) = 1	26		0.00	
@@ -2409,6 +2410,7 @@ transcendentals	cos_haszero	ok		∃x. 0 < x ∧ cos x = 0	450		0.10
 transcendentals	sin_haszero	ok		∃x. 0 < x ∧ sin x = 0	77	z3	0.02	
 transcendentals	sin_haszero_minimal	ok		∃p. 0 < p ∧ sin p = 0 ∧ (∀x. 0 < x ⟶ x < p ⟶ ¬(sin x = 0))	900		0.26	
 transcendentals	pi_works	ok		0 < pi ∧ sin pi = 0 ∧ (∀x. 0 < x ⟶ x < pi ⟶ ¬(sin x = 0))	196		0.09	
+transcendentals	pi_unique	ok		0 < p ⟶ sin p = 0 ⟶ (∀x. 0 < x ⟶ x < p ⟶ ¬(sin x = 0)) ⟶ p = pi	164		0.05	
 transcendentals	pi_pos	ok		0 < pi	4		0.00	
 transcendentals	real_sin_pi	ok		sin pi = 0	7		0.00	
 transcendentals	sin_pos_pi	ok		0 < x ⟶ x < pi ⟶ 0 < sin x	558		0.13	
@@ -2425,6 +2427,7 @@ transcendentals	sin_periodic	ok		sin (x + 2 * pi) = sin x	57		0.01
 transcendentals	cos_periodic	ok		cos (x + 2 * pi) = cos x	57		0.01	
 transcendentals	real_sin_0	ok		sin 0 = 0	44		0.01	
 transcendentals	real_cos_0	ok		cos 0 = 1	37		0.01	
+transcendentals	sin_cos_unique_derivative	ok		(∀t. has_real_derivative s (c t) (atreal t)) ⟶ (∀t. has_real_derivative c (-(s t)) (atreal t)) ⟶ s 0 = 0 ⟶ c 0 = 1 ⟶ s x = sin x ∧ c x = cos x	1794		0.40	
 transcendentals	sin_npi	ok		sin (of_nat n * pi) = 0	196		0.03	
 transcendentals	cos_npi	ok		cos (of_nat n * pi) = -1 ^ n	313		0.05	
 transcendentals	integer_real_of_nat	ok		integer (of_nat n)	21		0.01	
@@ -3331,13 +3334,13 @@ realintegral	real_continuous_floor	ok		¬(integer x) ⟶ real_continuous floor (
 realgamma	euler_mascheroni	noproof		tendsto_real (λn. sum ({1..n}) (λk. real_inverse (of_nat k)) - log (of_nat n)) euler_mascheroni sequentially	0		0.00	
 realgamma	gamma	noproof		tendsto_real (λn. of_nat n ^ x * of_nat (fact n) / product ({0..n}) (λm. x + of_nat m)) (gamma x) sequentially	0		0.00	
 realgamma	gamma_eq_0	noproof		gamma x = 0 ⟷ (∃n. x + of_nat n = 0)	0		0.00	
-realgamma	real_differentiable_at_gamma	noproof		(∀n. ¬(x + of_nat n = 0)) ⟶ real_differentiable gamma (atreal x)	0		0.00	
+realgamma	real_differentiable_atreal_recip_gamma	noproof		real_differentiable (real_inverse ∘ gamma) (atreal x)	0		0.00	
+realgamma	real_differentiable_at_gamma	ok		(∀n. ¬(x + of_nat n = 0)) ⟶ real_differentiable gamma (atreal x)	158		0.05	
 realgamma	real_differentiable_within_gamma	ok		(∀n. ¬(x + of_nat n = 0)) ⟶ real_differentiable gamma (within (atreal x) s)	8		0.00	
 realgamma	real_differentiable_on_gamma	ok		s ⊆ {x. ∀n. ¬(x + of_nat n = 0)} ⟶ real_differentiable_on gamma s	37		0.01	
-realgamma	real_continuous_atreal_gamma	noproof		(∀n. ¬(x + of_nat n = 0)) ⟶ real_continuous gamma (atreal x)	0		0.00	
+realgamma	real_continuous_atreal_gamma	ok		(∀n. ¬(x + of_nat n = 0)) ⟶ real_continuous gamma (atreal x)	8		0.00	
 realgamma	real_continuous_within_gamma	ok		(∀n. ¬(x + of_nat n = 0)) ⟶ real_continuous gamma (within (atreal x) s)	8		0.00	
 realgamma	real_continuous_on_gamma	ok		s ⊆ {x. ∀n. ¬(x + of_nat n = 0)} ⟶ real_continuous_on gamma s	37		0.02	
-realgamma	real_differentiable_atreal_recip_gamma	noproof		real_differentiable (real_inverse ∘ gamma) (atreal x)	0		0.00	
 realgamma	real_differentiable_within_recip_gamma	ok		real_differentiable (real_inverse ∘ gamma) (within (atreal x) s)	5		0.00	
 realgamma	real_differentiable_on_recip_gamma	ok		real_differentiable_on (real_inverse ∘ gamma) s	9		0.00	
 realgamma	real_continuous_atreal_recip_gamma:	ok		real_continuous (real_inverse ∘ gamma) (atreal x)	5		0.00	
@@ -3349,16 +3352,17 @@ realgamma	gamma_recurrence	noproof		gamma (x + 1) = (if x = 0 then 1 else x * ga
 realgamma	gamma_fact	noproof		gamma (of_nat (n + 1)) = of_nat (fact n)	0		0.00	
 realgamma	gamma_poles	noproof		gamma (-(of_nat n)) = 0	0		0.00	
 realgamma	gamma_simple_poles	noproof		tendsto_real (λx. (x + of_nat n) * gamma x) (-1 ^ n / of_nat (fact n)) (atreal (-(of_nat n)))	0		0.00	
-realgamma	 gamma_pos_le	noproof		0 ≤ x ⟶ 0 ≤ gamma x	0		0.00	
+realgamma	euler_has_real_integral_gamma	noproof		0 < x ⟶ has_real_integral (λt. t ^ (x - 1) / exp t) (gamma x) ({t. 0 ≤ t})	0		0.00	
+realgamma	gamma_pos_le	ok		0 ≤ x ⟶ 0 ≤ gamma x	314		0.07	
 realgamma	gamma_pos_lt	ok		0 < x ⟶ 0 < gamma x	32	z3	0.02	
-realgamma	gamma_legendre_lt	noproof		gamma x * gamma (x + 1 / 2) = 2 ^ (1 - 2 * x) * gamma (1 / 2) * gamma (2 * x)	0		0.00	
+realgamma	gamma_legendre_alt	noproof		gamma x * gamma (x + 1 / 2) = 2 ^ (1 - 2 * x) * (gamma (1 / 2) * gamma (2 * x))	0		0.00	
+realgamma	gamma_legendre_lt	ok		gamma x * gamma (x + 1 / 2) = 2 ^ (1 - 2 * x) * gamma (1 / 2) * gamma (2 * x)	7		0.01	
 realgamma	gamma_reflection	noproof		gamma x * gamma (1 - x) = pi / sin (pi * x)	0		0.00	
 realgamma	gamma_half	noproof		gamma (1 / 2) = sqrt pi	0		0.00	
 realgamma	gamma_legendre	ok		gamma x * gamma (x + 1 / 2) = 2 ^ (1 - 2 * x) * sqrt pi * gamma (2 * x)	66		0.01	
 realgamma	gamma_weierstrass	noproof		tendsto_real (λn. exp (-euler_mascheroni * x) / x * product ({1..n}) (λk. exp (x / of_nat k) / (1 + x / of_nat k))) (gamma x) sequentially	0		0.00	
 realgamma	real_log_convex_gamma	noproof		(∀x. x ∈ s ⟶ 0 < x) ⟶ real_log_convex_on gamma s	0		0.00	
 realgamma	gamma_real_log_convex_unique	noproof		f 1 = 1 ⟶ (∀x. 0 < x ⟶ f (x + 1) = x * f x) ⟶ (∀x. 0 < x ⟶ 0 < f x) ⟶ real_log_convex_on f ({x. 0 < x}) ⟶ (∀x. 0 < x ⟶ f x = gamma x)	0		0.00	
-realgamma	euler_has_real_integral_gamma	noproof		0 < x ⟶ has_real_integral (λt. t ^ (x - 1) / exp t) (gamma x) ({t. 0 ≤ t})	0		0.00	
 realgamma	euler_real_integral	ok		0 < x ⟶ real_integral ({t. 0 ≤ t}) (λt. t ^ (x - 1) / exp t) = gamma x	8		0.00	
 realgamma	euler_real_integrable	ok		0 < x ⟶ real_integrable_on (λt. t ^ (x - 1) / exp t) ({t. 0 ≤ t})	22		0.01	
 realgamma	euler_original_real_integrable	noproof		0 < x ⟶ real_integrable_on (λt. -(log t) ^ (x - 1)) (real_closed_interval 0 1)	0		0.00	

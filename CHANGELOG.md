@@ -32,6 +32,24 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   against them as obligations. A HOL Light statement that uses the notation can now be
   imported as it stands; `gspec_setspec_univ` turns `{t k | k IN (:B)}` into HolPy's
   `{y. ∃k. y = t k}`.
+- **Eight gamma statements are imported or proved** (library, `realgamma`). Five are HOL
+  Light theorems imported as they stand: `gamma_eq_0`, `real_differentiable_atreal_recip_gamma`,
+  `gamma_half`, `euler_has_real_integral_gamma` and the new `gamma_legendre_alt`
+  (`GAMMA_LEGENDRE_ALT`, with HOL Light's bracketing). From them HolPy proves
+  `real_differentiable_at_gamma`, `real_continuous_atreal_gamma`, `gamma_pos_le` and
+  `gamma_legendre_lt`. With this the Gaussian integral `gaussian_has_real_integral` rests on
+  imports and proofs only.
+- **HOL Light readings of `exp`, `sin`, `cos`, `log`, `pi`, real powers, `product` and
+  `gamma`** (import certificates), which the gamma statements mention. `log`, real powers
+  and `product` are defined as in HOL Light and compared by definition; `gamma` is HolPy's
+  limit, which HOL Light proves (`GAMMA`). HOL Light defines `exp`, `sin` and `cos` through
+  the complex functions, so they are tied by facts that HolPy proves from its series
+  definitions: the derivative and the value at 0. `pi` is tied by `pi_works`. The new
+  theorems `exp_unique_derivative`, `sin_cos_unique_derivative` and `pi_unique` prove that
+  these facts leave no other function or number.
+- **A third HOL Light session, `gamma`** (import certificates): it loads
+  `Multivariate/gamma.ml` on top of the real analysis. Sessions are ordered, and a statement
+  is proved in the largest one that its constants ask for.
 - **A `lambda` with its type written out** (pyproof): `Fn[T, U](lambda x: ...)` and
   `Pred[T](lambda x: ...)`, for a place where the body does not say what `x` is.
 
@@ -42,6 +60,10 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   Light defines `COUNTABLE s` by an injection of `s` into the naturals and proves this form
   from it (`LE_C`); the certificates check HolPy's definition against HOL Light, as an
   obligation of the constant (`set.countable_def`).
+- **`gamma_pos_le` lost the space before its name** (library, `realgamma`); with the space
+  no proof written in Python could cite it. Two imported statements of `realgamma`
+  (`real_differentiable_atreal_recip_gamma`, `euler_has_real_integral_gamma`) are stored
+  earlier, so that the statements proved from them can cite them; no statement changed.
 
 ### Fixed
 
