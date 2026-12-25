@@ -657,5 +657,9 @@
   "realintegral.has_real_measure_real_negligible_unions_image_strong_conj": {
     "source": "hol_light",
     "name": "HAS_REAL_MEASURE_REAL_NEGLIGIBLE_UNIONS_IMAGE_STRONG"
+  },
+  "realintegral.real_beppo_levi_monotone_convergence_increasing_conj": {
+    "source": "hol_light",
+    "name": "REAL_BEPPO_LEVI_MONOTONE_CONVERGENCE_INCREASING"
   }
 }

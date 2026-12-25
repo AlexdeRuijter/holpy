@@ -872,6 +872,7 @@ PYPROOF_THEORIES = [
     "trig_sin_cos",
     "probability",
     "product_probability",
+    "uniform_law",
     "concentration",
 ]
 
