@@ -48,6 +48,12 @@ class RewritingTest(unittest.TestCase):
                      "sum(nat_interval(0, n), lambda i: f(i, w)) == "
                      "sum(nat_interval(0, n), lambda i: f(i, z))", "return by(e)")
 
+    def test_places_outside_binders_come_first(self) -> None:
+        # with `in_image` used under the ∃ as well, the claim would not be the fact `h`
+        self.compile("f: Fn[real, real], g: Fn[real, real], S: Set[real], y: real",
+                     "h=any(y == f(x) and x in image(g, S) for x in real)",
+                     "y in image(f, image(g, S))", "return by(L.in_image, h)")
+
     def test_the_bound_name_occurs_in_a_hypothesis(self) -> None:
         self.compile(FG, "h=all(implies(f(i) == 0, all(f(k) == g(k) for k in nat)) for i in nat)",
                      f"all(implies(f(i) == 0, {SUMS}) for i in nat)",

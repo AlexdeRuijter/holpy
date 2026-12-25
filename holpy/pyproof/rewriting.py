@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import ast
 from collections.abc import Iterator
-from typing import Any
+from typing import Any, Callable
 
 from holpy.kernel.proofterm import ProofTerm
 from holpy.kernel.term import Inst, SVar, Term
@@ -297,8 +297,30 @@ class _Rewriting:
         if first is None or target is not None:
             res = self.rewrite_everywhere(term, pt, backward)
             if res is not None and (first is None or res.prop.arg == target):
-                return res
+                if self.under_binders:
+                    return res
+                self.binders_left = True
         return first
+
+    def binders_last(self, attempt: Callable[[], ProofTerm]) -> ProofTerm:
+        """``attempt()`` with equations used outside binders only and, if that fails and an
+        equation fits under one, once more with those places rewritten too."""
+        if self.under_binders is not None:  # part of a step that does this already
+            return attempt()
+        self.under_binders, self.binders_left = False, False
+        try:
+            return attempt()
+        except PyProofError as err:
+            if err.final or not self.binders_left:
+                raise
+            self.under_binders = True
+            try:
+                return attempt()
+            except PyProofError:
+                pass
+            raise
+        finally:
+            self.under_binders = None
 
     @staticmethod
     def rewrite_everywhere(term: Term, pt: ProofTerm, backward: bool) -> ProofTerm | None:

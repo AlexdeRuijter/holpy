@@ -38,6 +38,15 @@ class ScopingTest(unittest.TestCase):
                     "for x in nat:", "    if P(x):", "        if Q(x):",
                     "            r: R(x) = k", "return r")
 
+    def test_a_kept_name_bound_again_to_the_last_fact(self) -> None:
+        # `b` is kept from the first block, and in the second it and `_` name the same fact
+        self.proves("f: Fn[nat, nat], g: Fn[nat, nat], A: bool",
+                    "h=implies(A, f(0) == g(0)), k=all(f(x) == g(x) for x in nat)",
+                    "all(f(x) == g(x) for x in nat)", "if A:", "    b: f(0) == g(0) = h",
+                    "for x in nat:", "    if A:", "        _ = chain((f(x) == g(x), k))",
+                    "    else:", "        _ = chain((f(x) == g(x), k))", "    b: f(x) == g(x)",
+                    "r: all(f(x) == g(x) for x in nat) = by(b)", "return r")
+
     def test_names_of_both_branches(self) -> None:
         self.proves("A: bool, B: bool, C: bool",
                     "h=implies(A, B), k=implies(~A, B), h2=implies(A, C), k2=implies(~A, C)",

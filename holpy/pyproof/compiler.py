@@ -80,6 +80,8 @@ class _Compiler(_Terms, _Discharge, _Rewriting, _Matching, _Bindings, _Scoping):
         self.out_of_scope: dict[str, int] = {}  # name bound in a block that has ended -> its line
         self.weak: dict[str, ProofTerm] = {}  # names kept from a finished block (scoping)
         self.lost: dict[str, str] = {}  # names a finished block could not keep -> why
+        self.under_binders: bool | None = None  # see binders_last
+        self.binders_left = False
         self.splitting = False  # a step is retried with the parts of the conjunctions
         self.given_names: dict[str, int] = {}  # given(h=...) name -> index in givens
         self.steps = 0
@@ -309,7 +311,9 @@ class _Compiler(_Terms, _Discharge, _Rewriting, _Matching, _Bindings, _Scoping):
                     raise PyProofError(f"{self.loc(st)}: `for` block establishes nothing; end "
                                        "it with an assert")
                 # every claim of the body is exported, generalised; names are kept
-                renamed = {id(pt): n for n, pt in inner_names.items()}
+                renamed: dict[int, list[str]] = {}  # two names may stand for one fact
+                for n, pt in inner_names.items():
+                    renamed.setdefault(id(pt), []).append(n)
 
                 def generalise(g: ProofTerm, bounds: list[Term] = bounds, xs: list[Var] = xs
                                ) -> ProofTerm:
@@ -326,8 +330,8 @@ class _Compiler(_Terms, _Discharge, _Rewriting, _Matching, _Bindings, _Scoping):
                     g = generalise(g0)
                     facts.append(g)
                     last = g
-                    if id(g0) in renamed:
-                        self.names[renamed[id(g0)]] = g
+                    for n in renamed.get(id(g0), []):
+                        self.names[n] = g
             elif isinstance(st, ast.If) and st.orelse:
                 handed = self.tail_name([st])
                 last = self.cases(st, facts, assumed, goal if idx == len(body) - 1 else None)
@@ -1007,6 +1011,10 @@ class _Compiler(_Terms, _Discharge, _Rewriting, _Matching, _Bindings, _Scoping):
                      k: int, where: str) -> ProofTerm:
         """Prove ``lhs == rhs`` by rewriting ``lhs`` with each reason (lemma or equation
         fact) in turn."""
+        return self.binders_last(lambda: self._rewrite_link(st, lhs, rhs, rs, k, where))
+
+    def _rewrite_link(self, st: ast.Assert, lhs: Term, rhs: Term, rs: list[ast.expr],
+                      k: int, where: str) -> ProofTerm:
         if any(isinstance(r, ast.Name) and r.id in RESOLVERS for r in rs):
             # a solver closes the link as a step of its own: `by(auto)`, `by(ring)`, ...
             return self.justify(st, Eq(lhs, rhs), list(self.scope_facts), rs)
@@ -1157,7 +1165,12 @@ class _Compiler(_Terms, _Discharge, _Rewriting, _Matching, _Bindings, _Scoping):
                 args: list[ast.expr] | None = None) -> ProofTerm:
         """Prove ``claim`` from ``by(...)`` of ``st``, or from ``args`` (one chain link). A step
         that fails is tried once more with the parts of the conjunctions in scope as facts;
-        not for a solver, which takes conjunctions apart itself."""
+        not for a solver, which takes conjunctions apart itself. Last, equations are used
+        under binders too."""
+        return self.binders_last(lambda: self._justify_split(st, claim, facts, args))
+
+    def _justify_split(self, st: ast.Assert, claim: Term, facts: list[ProofTerm],
+                       args: list[ast.expr] | None) -> ProofTerm:
         try:
             return self._justify(st, claim, facts, args)
         except PyProofError as err:
