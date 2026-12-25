@@ -187,6 +187,25 @@ class ItemsTest(unittest.TestCase):
             self.assertEqual(str(theory.thy.get_theorem("t2_A_B_neq", svar=False)),
                              "|- ~(A x y = B x1 x11)")
 
+    def testDatatypeRejectsUnsoundConstructors(self):
+        """Each of these would add axioms that no type satisfies."""
+        base = ("nil2", "'a foo", [])
+        for error, *constrs in [
+                # An injection of the predicates on foo into foo contradicts Cantor's theorem.
+                ("inside the argument type 'a foo => bool", base, ("K", "('a foo => bool) => 'a foo", ["f"])),
+                ("inside the argument type nat foo", base, ("K", "nat foo => 'a foo", ["x"])),
+                ("must return 'a foo, not bool", base, ("K", "nat => bool", ["n"])),
+                ("not arguments of the type: 'b", base, ("K", "'b => 'a foo", ["x"])),
+                ("one name for each argument", base, ("K", "nat => nat => 'a foo", ["n", "n"])),
+                ("one name for each argument", base, ("K", "nat => 'a foo", [])),
+                ("no argument of the type itself", ("K", "'a foo => 'a foo", ["x"])),
+                ("no argument of the type itself",)]:
+            with self.subTest(error, constrs=constrs):
+                basic.load_theory("nat")
+                item = items.parse_item({"ty": "type.ind", "name": "foo", "args": ["a"], "constrs": [
+                    {"name": name, "type": T, "args": args} for name, T, args in constrs]})
+                self.assertIn(error, str(item.error))
+
     def testDefinitionRejectsSelfReference(self):
         basic.load_theory('logic_base')
         item = items.parse_item({

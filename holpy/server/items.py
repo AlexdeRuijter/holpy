@@ -984,6 +984,46 @@ class AxType(Item):
             'args': self.args
         }
 
+def check_constructors(T: Type, constrs: list[dict]) -> None:
+    """Check that a datatype ``T`` with the constructors ``constrs`` exists.
+
+    The constructors are added with axioms: they are injective, have different values, and
+    reach all of ``T``. These hold of the finite trees built from the constructors if
+
+    * each constructor returns ``T``, with no type variables but those of ``T``;
+    * each argument is of type ``T`` or of a type that does not mention it. With
+      ``K :: (T => bool) => T`` there would be an injection from the subsets of ``T``
+      into ``T``, against Cantor's theorem;
+    * some constructor has no argument of type ``T``, or else there is no tree at all;
+    * each argument has its own name. The axioms name the arguments, so with a shared name
+      induction would cover only equal arguments.
+
+    Raises
+    ------
+    ItemException
+        If a constructor is not of that form.
+    """
+    def fail(msg: str) -> None:
+        raise ItemException("Datatype %s: %s" % (T.name, msg))
+
+    for constr in constrs:
+        name, args = constr['name'], constr['args']
+        arg_types, res_type = constr['type'].strip_type()
+        if res_type != T:
+            fail("constructor %s must return %s, not %s" % (name, T, res_type))
+        if len(args) != len(arg_types) or len(set(args)) != len(args):
+            fail("constructor %s needs one name for each argument, all different" % name)
+        extra = set(constr['type'].get_tvars()) - set(T.get_tvars())
+        if extra:
+            fail("type variables of constructor %s that are not arguments of the type: %s" % (
+                name, ", ".join(sorted(str(U) for U in extra))))
+        for U in arg_types:
+            if U != T and any(V.is_tconst() and V.name == T.name for V in U.get_tsubs()):
+                fail("constructor %s uses the type inside the argument type %s" % (name, U))
+    if all(T in constr['type'].strip_type()[0] for constr in constrs):
+        fail("some constructor must have no argument of the type itself")
+
+
 class Datatype(Item):
     """Inductive datatypes.
     
@@ -1028,6 +1068,7 @@ class Datatype(Item):
                     'cname': theory.thy.get_overload_const_name(constr['name'], constr_type),
                     'args': constr['args']
                 })
+            check_constructors(TConst(self.name, *(TVar(arg) for arg in self.args)), self.constrs)
         except Exception as error:
             self.constrs = data['constrs']
             self.error = error

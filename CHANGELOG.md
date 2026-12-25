@@ -53,6 +53,11 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   definitions, through another instance of the constant's own type, or through a type that
   does not exist yet. A second `overloaded` declaration of a constant is refused as well: it
   forgot which instances were defined, so each could be defined again.
+- **Datatypes check their constructors** (trusted: `holpy/server/items.py`). Loading accepted
+  any constructor type and added its axioms. `K :: (foo => bool) => foo` was injective, which
+  contradicts Cantor's theorem. Now a constructor must return the datatype, its arguments must
+  be of the datatype itself or not mention it, with names that differ and no extra type
+  variables, and some constructor must have no argument of the datatype.
 - **`closed_in` of `topology`** (library) used `-` on sets, which has no definition. It uses
   `diff` now.
 - **Three statements of `int`** (library). `sub_move_0_l` and `le_le_sub_lt` were false: they
