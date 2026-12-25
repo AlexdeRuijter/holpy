@@ -3080,6 +3080,42 @@ concentration	chernoff	ok		indep M P X ⟶ (∀i. has_expect M P (λw. exp (t * 
 concentration	expect_exp_pos	ok		has_expect M P (λw. exp (Y w)) z ⟶ 0 < z	350		0.07	
 concentration	pprod_exp	ok		pprod (λi. exp b) n = exp (of_nat n * b)	296		0.05	
 concentration	chernoff_mean	ok		indep M P X ⟶ (∀i. has_expect M P (λw. exp (t * X i w)) m) ⟶ 0 ≤ t ⟶ P ({w. of_nat n * c ≤ psum (λi. X i w) n}) ≤ exp (-(of_nat n * (t * c - log m)))	239		0.05	
+cramer	mul_mono	ok		x ≤ y ⟶ 0 ≤ z ⟶ z * x ≤ z * y	236		0.03	
+cramer	exp_mono	ok		x ≤ y ⟶ exp x ≤ exp y	6		0.00	
+cramer	exp_quadratic	ok		2 * y ≤ 1 ⟶ exp y ≤ 1 + y + 2 * (y * y)	1134		0.14	
+cramer	square_bound	ok		abs x ≤ K ⟶ x * x ≤ K * K	699		0.07	
+cramer	product_bound	ok		abs x ≤ K ⟶ 2 * (abs s * K) ≤ 1 ⟶ 2 * (s * x) ≤ 1	905		0.12	
+cramer	moment_slope	ok		has_expect M P (λw. exp (t * X w)) m ⟶ has_expect M P (λw. X w * exp (t * X w)) d ⟶ has_expect M P (λw. exp ((t + s) * X w)) z ⟶ (∀w. abs (X w) ≤ K) ⟶ 2 * (abs s * K) ≤ 1 ⟶ z ≤ m + s * d + 2 * (s * s * (K * K)) * m	535		0.11	
+cramer	log_below	ok		0 < m ⟶ 0 < z ⟶ z ≤ m + m * u ⟶ log z ≤ log m + u	204		0.03	
+cramer	log_moment_slope	ok		has_expect M P (λw. exp (t * X w)) m ⟶ has_expect M P (λw. X w * exp (t * X w)) (b * m) ⟶ has_expect M P (λw. exp ((t + s) * X w)) z ⟶ (∀w. abs (X w) ≤ K) ⟶ 2 * (abs s * K) ≤ 1 ⟶ log z ≤ log m + (s * b + 2 * (s * s * (K * K)))	236		0.05	
+cramer	expect_exp_same	ok		indep M P X ⟶ (∀i. has_expect M P (λw. exp (t * X i w)) m) ⟶ has_expect M P (λw. exp (t * psum (λi. X i w) n)) (exp (of_nat n * log m))	127		0.03	
+cramer	tilt_point	ok		0 ≤ s ⟶ exp (t * S) ≤ exp (N * (t * b + abs t * e)) * (if abs (S - N * b) < N * e then 1 else 0) + exp (-(s * (N * (b + e)))) * exp ((t + s) * S) + exp (s * (N * (b - e))) * exp ((t + -s) * S)	2354		0.38	
+cramer	exp_decay	ok		0 < c ⟶ 0 < q ⟶ (∃N. ∀n. N ≤ n ⟶ exp (-(of_nat n * c)) ≤ q)	354		0.05	
+cramer	near_event	ok		sigma_algebra M ⟶ random_var M S ⟶ {w. abs (S w - c) < r} ∈ M	1100		0.13	
+cramer	tilt_count	ok		indep M P X ⟶ (∀i. has_expect M P (λw. exp (t * X i w)) m) ⟶ (∀i. has_expect M P (λw. exp ((t + s) * X i w)) u) ⟶ (∀i. has_expect M P (λw. exp ((t + -s) * X i w)) v) ⟶ 0 ≤ s ⟶ exp (of_nat n * log m) ≤ exp (of_nat n * (t * b + abs t * e)) * P ({w. abs (psum (λi. X i w) n - of_nat n * b) < of_nat n * e}) + exp (-(s * (of_nat n * (b + e)))) * exp (of_nat n * log u) + exp (s * (of_nat n * (b - e))) * exp (of_nat n * log v)	525		0.40	
+cramer	tilt_rate	ok		exp (N * l) ≤ exp (N * r) * p + exp (-(s * (N * (b + e)))) * exp (N * lu) + exp (s * (N * (b - e))) * exp (N * lv) ⟶ 0 ≤ N ⟶ lu ≤ l + (s * b + q) ⟶ lv ≤ l + (-s * b + q) ⟶ q + g ≤ s * e ⟶ exp (N * l) * (1 - 2 * exp (-(N * g))) ≤ exp (N * r) * p	1114		0.16	
+cramer	small_inverse_step	ok		0 ≤ x ⟶ 0 ≤ y ⟶ 0 < e ⟶ (∃s. 0 < s ∧ s * (e + 2 * y + 4 * x) = e)	149		0.03	
+cramer	small_step_bounds	ok		0 ≤ K ⟶ 0 < e ⟶ 0 < s ⟶ s * (e + 2 * (K * e) + 4 * (K * K)) = e ⟶ 2 * (s * K) ≤ 1 ∧ 4 * (s * (K * K)) ≤ e	626		0.10	
+cramer	small_step	ok		0 ≤ K ⟶ 0 < e ⟶ (∃s. 0 < s ∧ 2 * (s * K) ≤ 1 ∧ 4 * (s * (K * K)) ≤ e)	103		0.03	
+cramer	rate_step	ok		exp (N * l) * (1 - 2 * z) ≤ exp (N * r) * p ⟶ z ≤ 1 / 4 ⟶ exp (-(N * e)) ≤ 1 / 2 ⟶ exp (-(N * (r - l + e))) ≤ p	644		0.10	
+cramer	cramer_tilted	ok		indep M P X ⟶ (∀i. ∀u. has_expect M P (λw. exp (u * X i w)) (m u)) ⟶ (∀w. abs (X 0 w) ≤ K) ⟶ 0 ≤ K ⟶ has_expect M P (λw. X 0 w * exp (t * X 0 w)) (b * m t) ⟶ 0 < e ⟶ (∃N. ∀n. N ≤ n ⟶ exp (-(of_nat n * (t * b + abs t * e - log (m t) + e))) ≤ P ({w. abs (psum (λi. X i w) n - of_nat n * b) < of_nat n * e}))	1965		0.40	
+cramer	near_top	ok		(∀u. f u ≤ R) ⟶ 0 < r ⟶ (∃t. ∀u. f u ≤ f t + r)	651		0.15	
+cramer	abs_step	ok		0 < h ⟶ h * c ≤ h * (h * C) ⟶ -h * c ≤ h * (h * C) ⟶ abs c ≤ h * C	671		0.08	
+cramer	top_slope	ok		(∀u. has_expect M P (λw. exp (u * X w)) (m u)) ⟶ (∀w. abs (X w) ≤ K) ⟶ has_expect M P (λw. X w * exp (t * X w)) (b * m t) ⟶ 0 < h ⟶ 2 * (h * K) ≤ 1 ⟶ (∀u. u * x - log (m u) - d * (u * u) ≤ t * x - log (m t) - d * (t * t) + h * h) ⟶ abs (x - 2 * (d * t) - b) ≤ h * (2 * (K * K) + d + 1)	2458		0.63	
+cramer	tilted_mean	ok		has_expect M P (λw. exp (t * X w)) m ⟶ (∀w. abs (X w) ≤ K) ⟶ random_var M X ⟶ (∃b. has_expect M P (λw. X w * exp (t * X w)) (b * m))	1720		0.26	
+cramer	pick_small	ok		0 ≤ D ⟶ 0 < e ⟶ (∃h. 0 < h ∧ h * (1 + D) ≤ 1 ∧ h * (1 + D) ≤ e)	981		0.15	
+cramer	abs_square	ok		abs t * abs t = t * t	107		0.01	
+cramer	tilt_shift	ok		0 < d ⟶ d * (64 * (R + 1)) = e * e ⟶ d * (t * t) ≤ R + 1 ⟶ 0 < e ⟶ 8 * (d * abs t) ≤ e	721		0.12	
+cramer	tilt_size	ok		0 < d ⟶ Q * d = R + 1 ⟶ d * (t * t) ≤ R + 1 ⟶ abs t ≤ 1 + Q	788		0.10	
+cramer	moment_at_zero	ok		has_expect M P (λw. exp (0 * X w)) m ⟶ log m = 0	73		0.02	
+cramer	near_inside	ok		prob_space M P ⟶ random_var M S ⟶ 0 ≤ N ⟶ abs (b - x) + g ≤ e ⟶ P ({w. abs (S w - N * b) < N * g}) ≤ P ({w. abs (S w - N * x) < N * e})	2079		0.60	
+cramer	tilt_exponent	ok		t * x - l ≤ R ⟶ abs (x - 2 * (d * t) - b) ≤ c ⟶ c * B ≤ e / 4 ⟶ abs t ≤ B ⟶ g * (1 + B) ≤ e / 2 ⟶ 0 ≤ d ⟶ 0 ≤ g ⟶ t * b + abs t * g - l + g ≤ R + e	2805		0.43	
+cramer	bound_nonneg	ok		(∀w. abs (f w) ≤ K) ⟶ 0 ≤ K	180		0.02	
+cramer	shift_choice	ok		0 ≤ R ⟶ 0 < e ⟶ (∃d. 0 < d ∧ d * (64 * (R + 1)) = e * e)	223		0.04	
+cramer	upper_step	ok		exp (N * g) * p ≤ exp (N * l) ⟶ 0 ≤ g - l - R ⟶ 0 ≤ N ⟶ p ≤ exp (-(N * R))	405		0.06	
+cramer	cramer_lower	ok		indep M P X ⟶ (∀i. ∀u. has_expect M P (λw. exp (u * X i w)) (m u)) ⟶ (∀w. abs (X 0 w) ≤ K) ⟶ (∀u. u * x - log (m u) ≤ R) ⟶ 0 < e ⟶ (∃N. ∀n. N ≤ n ⟶ exp (-(of_nat n * (R + e))) ≤ P ({w. abs (psum (λi. X i w) n - of_nat n * x) < of_nat n * e}))	13934		3.66	
+cramer	upper_point	ok		exp (N * (u * x - abs u * d)) * (if abs (S - N * x) < N * d then 1 else 0) ≤ exp (u * S)	947		0.14	
+cramer	cramer_upper	ok		indep M P X ⟶ (∀i. has_expect M P (λw. exp (u * X i w)) m) ⟶ R < u * x - log m ⟶ (∃d. 0 < d ∧ (∀n. P ({w. abs (psum (λi. X i w) n - of_nat n * x) < of_nat n * d}) ≤ exp (-(of_nat n * R))))	685		0.16	
 expr	aval_test1	ok		aval (Plus (V 1) (N 5)) ((λx. 0)(1 := 7)) = 12	180		0.03	
 expr	aval_test2	ok		aval (Plus (V 0) (N 5)) ((λx. 0)(1 := 7)) = 5	136		0.02	
 expr	avalI_test1	ok		avalI ((λx. 0)(1 := 7)) (Plus (V 1) (N 5)) 12	50		0.01	
