@@ -6,6 +6,34 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-25
+
+This release proves much more of the library and corrects what was false in it. 517
+theorems that had no proof, a `sorry` or a failing proof in 0.3.0 now have proofs that
+replay, no stored proof fails any more, and 4 still contain a `sorry` (60 in 0.3.0). exp,
+sin and cos are proved from their series, and the chain rule, the intermediate value
+theorem and Taylor's theorem have proofs. 36 statements that were false or did not say what
+they should are corrected. Statements can now also come from Lean's Mathlib, checked before
+every release like the HOL Light ones; the new theories `probability` and `concentration`
+rest on them. pyproof reads more like Python, stores much shorter proofs, and can evaluate
+concrete claims with `by(compute)`.
+
+When upgrading from 0.3.0:
+
+- **Proofs stored with 0.4.0 may not load in 0.3.0.** pyproof now writes steps with macros
+  that are new in this release (`real_poly_cert`, `congruence`, `compute`). Proofs stored
+  with 0.3.0 still check.
+- **36 library statements changed**, most by a new or corrected premise; they are listed under
+  "Fixed". A proof that cites one of them may need the extra premise.
+- **Statements about exp, sin, cos, log, pi, roots and real powers moved** from
+  `realanalysis`, `realderivative` and `realseries` to `transcendentals`, which now comes
+  after them. A theory that uses them has to import `transcendentals`. No theorem was
+  removed or renamed.
+- **A theory that declares a constant instance or a type twice no longer loads.**
+
+The kernel changes are that last check and faster hashing, comparison and type computation
+with the same results.
+
 ### Added
 
 - **Imports from Lean's Mathlib** (library). A library statement can be proved in Lean, checked by a
@@ -263,6 +291,25 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
   Over the whole library, with all corrections above: ok 2,800 to 2,874, without proof 1,197
   to 1,160, `sorry` 8 to 4, failing 1 to 0.
+- **The tutorial installs HolPy from the checkout that holds it** (docs, #191). Its first cell
+  installed an old development branch, so the next cell failed in a clean environment (#173).
+
+### Known issues
+
+- Measured on this release's branch (2026-12-25, Python 3.13): the test suite gives 1,528
+  passed, 6 skipped and 59 xfailed, with no failures. Library replay of all
+  4,038 theorem rows (`docs/library_check.tsv`) gives `ok` 2,874, `noproof` 1,160, `gaps`
+  4 and `fail` 0.
+- Of the 1,160 statements without a stored proof, 164 are certified imports (151 from HOL
+  Light, 13 from Lean) and 289 are proof reconstruction rules of `smt`, `verit` and `sat`,
+  not theorems. Most of the rest are in `integral` (132) and in the analysis theories from
+  `realanalysis` to `realgamma` (374).
+- `int` (181 statements) and `rat` are still declared types with no defining axioms. Their
+  construction was planned for this release and has moved to a later one.
+- The 4 theorems with a `sorry` are `realanalysis.reallim_within_le`, `smt.r003`, `smt.r004`
+  and `verit.verit_round_lia_gcd`.
+- pyproof's API may still change. The trusted oracle macros, the experimental
+  `holpy.integral`, and geometry issue #18 from earlier releases still apply.
 
 ## [0.3.0] - 2026-12-17
 
@@ -871,7 +918,8 @@ First alpha release. The public API may change before 1.0.
   reads `other.center` before its `isinstance` check, and `Fact.__init__`
   ignores `tail` (always `False`).
 
-[Unreleased]: https://github.com/AlexdeRuijter/holpy/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/AlexdeRuijter/holpy/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/AlexdeRuijter/holpy/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/AlexdeRuijter/holpy/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/AlexdeRuijter/holpy/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/AlexdeRuijter/holpy/releases/tag/v0.1.0

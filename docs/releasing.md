@@ -30,8 +30,8 @@ blocks publishing. To add a checker, add a script next to that one and a matrix 
 
 ```
 # bump version in pyproject.toml (and holpy/__init__.py if it is duplicated), merge to main
-git tag -s v0.3.0 -m "holpy 0.3.0"
-git push origin v0.3.0
+git tag -s v0.4.0 -m "holpy 0.4.0"
+git push origin v0.4.0
 ```
 
 PyPI versions can never be re-uploaded. If a release fails after upload, bump the version.
