@@ -280,6 +280,10 @@ a rule list ``by((L.a, L.b))``, or split the step. A body of ``...`` is only a w
 Not supported yet: three-way ``elif``, rewriting a fact in scope with a lemma (``by(L.lemma, h)``
 rewrites the claim only), rewriting with conditional lemmas. Errors are reported as ``file:line``.
 
+``by(blast, facts...)`` proves first-order goals with quantifiers, sets and arithmetic by
+kernel steps (:mod:`holpy.pyproof.tableau`); it takes longer than ``by(auto)``, which does
+not try it.
+
 Oracles are never used silently: ``by(auto)`` never calls one, an oracle such as
 ``by(z3)`` must be named in the source, and every oracle step is listed in
 ``CompiledTheorem.oracles``, in the report and in the trust verdict. ``by(z3, facts...)``
@@ -310,11 +314,12 @@ from holpy.pyproof.check import check_module
 from holpy.pyproof.resolvers import _resolve_auto  # noqa: F401  (registers by(auto))
 from holpy.pyproof import z3_resolver  # noqa: F401  (registers by(z3); imports no z3)
 from holpy.pyproof.mp_arith_resolver import _resolve_mp_arith  # noqa: F401  (registers by(mp_arith))
+from holpy.pyproof.tableau import _resolve_blast  # noqa: F401  (registers by(blast))
 from holpy.pyproof.compute_resolver import _resolve_compute  # noqa: F401  (registers by(compute))
 from holpy.pyproof.structures import Structure, hol_type
 from holpy.pyproof.tyvars import equal_up_to_tyvars, rename_tyvars
 from holpy.pyproof.syntax import (L, auto, Fn, Pred, by, chain, choose, given, implies, inv,
-                                        decreasing, eventually, induct, limit, lemmas, linarith, mp_arith, nlinarith, arith, compute, ring, show, simp, sorry)
+                                        decreasing, eventually, induct, limit, lemmas, linarith, mp_arith, nlinarith, arith, blast, compute, ring, show, simp, sorry)
 from holpy.pyproof.syntax import axiom
 
 # type names usable as type arguments at class level: ``class NatLe(TotalOrder[nat])``
@@ -324,7 +329,7 @@ rat = hol_type("rat")
 
 __all__ = [
     "DOMAINS", "RESOLVERS", "SIDE_LEMMAS", "SORTS", "TRANS", "CompiledTheorem", "Domain", "Fn", "Gap", "L",
-    "LazyTheorem", "Pred", "PyProofError", "PyProofWarning", "Resolver", "Sort", "SortInst", "auto", "decreasing", "induct", "linarith", "mp_arith", "nlinarith", "arith", "compute", "ring", "simp", "by",
+    "LazyTheorem", "Pred", "PyProofError", "PyProofWarning", "Resolver", "Sort", "SortInst", "auto", "decreasing", "induct", "linarith", "mp_arith", "nlinarith", "arith", "blast", "compute", "ring", "simp", "by",
     "chain", "choose", "eventually", "limit", "register_eventually", "register_limit", "register_sup", "register_inf", "closure", "sort_function", "register_aggregate", "register_unary", "register_unit", "compile_function", "compile_source", "equal_up_to_tyvars", "given", "implies", "inv",
     "lemmas", "register_domain", "register_resolver", "register_side_condition", "register_transitivity",
     "rename_tyvars", "report", "definition", "LazyDefinition", "compile_module",
