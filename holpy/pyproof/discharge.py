@@ -94,13 +94,29 @@ def linear_bound_from(goal: Term, facts: list[ProofTerm]) -> tuple[ProofTerm, li
     pool = [f for f in facts if _comparison_type(f.prop) == T]
     pt = _linear_proof(goal, pool, T)
     if pt is None:
-        return None
+        return _negation_or_cast(goal, facts)
     for f in list(pool):
         fewer = [g for g in pool if g is not f]
         smaller = _linear_proof(goal, fewer, T)
         if smaller is not None:
             pool, pt = fewer, smaller
     return pt, pool
+
+
+def _negation_or_cast(goal: Term, facts: list[ProofTerm]
+                      ) -> tuple[ProofTerm, list[ProofTerm]] | None:
+    """:func:`linear_bound_from` for ``~(a == b)``, ``~(a <= b)`` and reals ``real(n)``."""
+    from holpy.pyproof import linear, resolvers  # circular at import time
+    casts: list[Term] = []
+    linear._casts(goal, casts)
+    if not goal.is_not() and not casts:
+        return None
+    pool = [f for f in facts if linear.compared_type(f.prop) in resolvers.LINARITH]
+    try:
+        pt = resolvers.linear_proof(goal, pool)
+    except Exception:  # no linear proof from these facts
+        return None
+    return pt, [f for f in pool if f.prop in pt.hyps]
 
 
 def linear_bound(goal: Term, facts: list[ProofTerm]) -> ProofTerm | None:

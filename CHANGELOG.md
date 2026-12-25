@@ -15,6 +15,11 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - **`by(e, h)` with an equation `h`** (pyproof): `x == y` and `f(x) == z` give `f(y) == z`. All
   cited equations were rules before, so none could be the one to arrive at. `by(auto)` also
   reasons with the equations among its facts.
+- **`by(linarith)` on negations, conjunctions and casts** (pyproof). It proves `~(x == 0)`,
+  `~(a <= b)` and conjunctions of comparisons, and uses facts such as `~(x == 0)`. In a claim on
+  reals it reads `real(n)` for a nat `n`: `0 <= real(n)`, `real(n + 1) == real(n) + 1`, and
+  `real(m) <= real(n)` from `m <= n`. `by(auto)` and the search for conditions of cited facts
+  use the same.
 - **Names stay after a block** (pyproof), as in Python. A fact named inside `if` or `for` can be
   cited after the block, however deep it was bound: `a: Q(x) = ...` inside `for x in nat:`,
   `if P(x):` is then "for all x, P(x) implies Q(x)". Before, only the name of the last step

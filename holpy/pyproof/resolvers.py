@@ -16,7 +16,7 @@ from holpy.logic.conv import beta_norm_conv
 import holpy.macros.linarith  # noqa: F401  (registers nat_linarith, real_linarith)
 from holpy.macros.embedded import EMBEDDINGS, embedded_linarith  # also registers int_linarith, ...
 from holpy.macros.semiring import expand_powers  # also registers semiring_norm, real_ring
-from holpy.pyproof import eventually, nonlinear, realarith, taut
+from holpy.pyproof import eventually, linear, nonlinear, realarith, taut
 from holpy.pyproof.rewriting import congruence
 from holpy.pyproof.rules import as_rule, beta, beta_pt
 from holpy.pyproof.basis import declare_basis
@@ -290,16 +290,49 @@ def _conjuncts(facts: list[ProofTerm]) -> list[ProofTerm]:
     return out
 
 
+def _linear_core(T: str) -> linear.Core:
+    """The macro of the type ``T`` with the facts of :func:`_nat_extras`, checked."""
+    macro = LINARITH[T][0]
+
+    def core(goal: Term, facts: list[ProofTerm]) -> ProofTerm:
+        pool = facts + (_nat_extras(goal, facts) if T == "nat" else [])
+        pt = ProofTerm(macro, args=goal, prevs=pool)
+        pt.check(rpt=ProofReport())
+        return pt
+    return core
+
+
+def linear_proof(claim: Term, facts: list[ProofTerm]) -> ProofTerm:
+    """``claim``, also a negation or a conjunction, by :mod:`holpy.pyproof.linear`."""
+    facts = _conjuncts(facts)
+    try:
+        pt = linear.prove(claim, facts, _linear_core, lambda T: LINARITH[T][1])
+    except Exception:
+        T = _tname(claim)
+        if not claim.is_not() or not _if_defined(claim, facts, str(T)):
+            raise
+        known = _arith_facts(T, facts) + [ProofTerm.assume(claim.arg)]  # splits on abs, max, min
+        bot = _linarith_split(LINARITH[T][0], false, known)
+        pt = logic.apply_theorem("negI", bot.implies_intr(claim.arg))
+    pt.check(rpt=ProofReport())
+    return pt
+
+
 def _resolve_linarith(c: _Compiler, st: ast.Assert, claim: Term, cited: list[ProofTerm],
                       facts: list[ProofTerm]) -> ProofTerm:
     """``by(linarith, facts...)``: linear arithmetic over nat, int, rat or real (kernel-checked)."""
     if claim == false:  # facts that contradict each other, at whichever type they do
         return _linarith_contradiction(c, st, cited or facts)
+    if claim.is_conj():  # each part by itself
+        return logic.apply_theorem("conjI", _resolve_linarith(c, st, claim.arg1, cited, facts),
+                                   _resolve_linarith(c, st, claim.arg, cited, facts))
     macro = LINARITH.get(_tname(claim), (None,))[0]
     if macro is None:
-        raise PyProofError(f"{c.loc(st)}: by(linarith) proves numeric comparisons (or False "
-                           f"from contradictory ones), not `{ast.unparse(st.test)}`")
-    used = _arith_facts(_tname(claim), _conjuncts(cited or facts))
+        raise PyProofError(f"{c.loc(st)}: by(linarith) proves numeric comparisons, their "
+                           f"negations and conjunctions of these (or False from contradictory "
+                           f"ones), not `{claim}`")
+    given = _conjuncts(cited or facts)
+    used = _arith_facts(_tname(claim), given)
     try:
         pt = _linarith_split(macro, claim, used)  # case splits for what the macros cannot read
         pt.check(rpt=ProofReport())
@@ -314,9 +347,15 @@ def _resolve_linarith(c: _Compiler, st: ast.Assert, claim: Term, cited: list[Pro
                 return pt
             except Exception:
                 pass
+        try:  # negations, disequalities, casts of nats to the reals
+            return linear_proof(claim, given)
+        except Exception as other:
+            why = cause(other if claim.is_not() else err)
+        if cited and _tname(claim) == "real":
+            used = _arith_facts("nat", given) + used
         shown = "\n".join(f"    - {f.prop}" for f in used) or "    (none)"
         raise PyProofError(f"{c.loc(st)}: by(linarith) failed on `{ast.unparse(st.test)}`: "
-                           f"{cause(err)}\n  facts given to linarith:\n{shown}") from None
+                           f"{why}\n  facts given to linarith:\n{shown}") from None
     return pt
 
 
@@ -335,6 +374,10 @@ def _linarith_contradiction(c: _Compiler, st: ast.Assert, facts: list[ProofTerm]
                 return pt
         except Exception:
             continue
+    try:
+        return linear_proof(false, used)
+    except Exception:
+        pass
     shown = "\n".join(f"    - {f.prop}" for f in used if _tname(f.prop) in LINARITH)
     raise PyProofError(f"{c.loc(st)}: by(linarith) failed on `{ast.unparse(st.test)}`: the facts "
                        f"do not contradict each other linearly\n  facts given to linarith:\n"
@@ -706,6 +749,11 @@ def _resolve_arith(c: _Compiler, st: ast.Assert, claim: Term, cited: list[ProofT
         pt = realarith.prove(claim, used, hints)
         pt.check(rpt=ProofReport())
     except Exception as err:
+        if linear.compared_type(claim) in LINARITH and not hints:
+            try:  # the other number types, casts
+                return linear_proof(claim, cited or facts)
+            except Exception:
+                pass
         why = str(err) if isinstance(err, realarith.ArithFail) else cause(err)
         if hints:
             shown = ", ".join(f"0 <= ({h}) * ({h})" for h in hints)

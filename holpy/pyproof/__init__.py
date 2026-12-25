@@ -179,7 +179,12 @@ Supported syntax
                                 ``real`` from the cited facts (``real_linarith``,
                                 ``int_linarith``, ..., no oracle; ``False``
                                 from facts that contradict each other), with
-                                case splits for ``max``, ``min``, ``abs`` and nat subtraction
+                                case splits for ``max``, ``min``, ``abs`` and nat subtraction.
+                                Also proves negations (``~(x == 0)``, ``~(a <= b)``) and
+                                conjunctions of comparisons, uses facts ``a != b``, and
+                                for ``real(n)`` with ``n`` a nat knows ``0 <= real(n)``,
+                                ``real(n + 1) == real(n) + 1`` and what the facts about
+                                ``n`` say (``m <= n`` gives ``real(m) <= real(n)``)
 ``k: P = by(nlinarith, h)``    int, rat or real comparisons with products: ``linarith``
                                 after adding the products of pairs of facts and the negated claim, and the
                                 squares written in them (no oracle); ``by(auto)`` tries it last
