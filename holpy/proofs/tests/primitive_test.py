@@ -251,6 +251,21 @@ class PrimitiveTest(unittest.TestCase):
         self.assertEqual(set(failed), _NAT_FULL_EXPANSION_FAILURES)
         self.assertEqual(checked + len(failed), 225)
 
+    def test_expansions_whose_types_are_hard_to_print(self) -> None:
+        """A name at two types, and unknown types under an operator symbol, print back."""
+        for thy, names in (("logic_base", {"exists_thm"}), ("set", {"card_insert"}),
+                           ("real", {"real_abs_nat"})):
+            self.data.setdefault(thy, basic.load_json_data(thy))
+            for item in self._theorems(thy, names):
+                ctx = ProofContext(vars=item.vars, thy=theory.thy)
+                base = _outcome(item.proof, ctx)
+                self.assertEqual(base[0], "ok", item.name)
+                expanded = expand(item.proof, Level.PRIMITIVE, ctx=ctx)
+                with _without_non_oracle_macros():
+                    self.assertEqual(_outcome(expanded, ctx), base, item.name)
+                names = names - {item.name}
+            self.assertEqual(names, set())
+
     def test_z3_line_survives_and_is_reported(self) -> None:
         names = {"not_all"}
         item = next(iter(self._theorems("logic", names)))

@@ -6,6 +6,35 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-25
+
+This release proves much more of the library and corrects what was false in it. 517
+theorems that had no proof, a `sorry` or a failing proof in 0.3.0 now have proofs that
+replay, no stored proof fails any more, and 4 still contain a `sorry` (60 in 0.3.0). exp,
+sin and cos are proved from their series, and the chain rule, the intermediate value
+theorem and Taylor's theorem have proofs. 36 statements that were false or did not say what
+they should are corrected. Statements can now also come from Lean's Mathlib, checked before
+every release like the HOL Light ones; the new theories `probability` and `concentration`
+rest on them. pyproof reads more like Python, stores much shorter proofs, and can evaluate
+concrete claims with `by(compute)`. The library's own proofs are stored in that shorter
+form too: its files take 15 MB instead of 52 MB.
+
+When upgrading from 0.3.0:
+
+- **Proofs stored with 0.4.0 may not load in 0.3.0.** pyproof now writes steps with macros
+  that are new in this release (`real_poly_cert`, `congruence`, `compute`). Proofs stored
+  with 0.3.0 still check.
+- **36 library statements changed**, most by a new or corrected premise; they are listed under
+  "Fixed". A proof that cites one of them may need the extra premise.
+- **Statements about exp, sin, cos, log, pi, roots and real powers moved** from
+  `realanalysis`, `realderivative` and `realseries` to `transcendentals`, which now comes
+  after them. A theory that uses them has to import `transcendentals`. No theorem was
+  removed or renamed.
+- **A theory that declares a constant instance or a type twice no longer loads.**
+
+The kernel changes are that last check and faster hashing, comparison and type computation
+with the same results.
+
 ### Added
 
 - **Imports from Lean's Mathlib** (library). A library statement can be proved in Lean, checked by a
@@ -108,8 +137,7 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   - A last pass (`holpy.pyproof.compress`) derives equational steps by the new macro
     `congruence`, and uses `rewrite_fact`, `intros` and `apply_fact`, where that leaves fewer
     lines. `optimise.objective("peephole")` or `"kernel"` switches it off.
-  - All these macros expand to kernel steps; none is an oracle. Proofs stored in the library
-    are not rewritten by this change.
+  - All these macros expand to kernel steps; none is an oracle.
 - **Fewer kernel steps in arithmetic proofs** (macros). `real_linarith`, `real_poly_cert`,
   `real_ring`, `nat_linarith` and `mp_arith` expand to shorter proofs, so proofs that are already
   stored check faster too. Over the library: 760,000 to 430,000 kernel steps.
@@ -175,9 +203,39 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   same tables and errors as Lark's loop), rewriting skips rules whose head cannot match, and
   types are shared instead of copied when a substitution changes nothing. The test suite runs
   in parallel with `pytest -n auto --dist loadfile` (`pytest-xdist`, a new dev dependency).
+- **The library's proofs are stored in less than half the lines** (library). 121,775 to 56,890
+  proof lines, and the theory files take 15 instead of 52 MB. No statement was changed. The
+  pyproof sources were recompiled, and every other proof went through the compiler's last pass
+  with the new `scripts/shorten_proofs.py`, which also works on theories outside the library
+  (`--dir`). It keeps a shorter proof only if the kernel checks it and its expansion to
+  primitive rules (`holpy.proofs.expand(..., Level.PRIMITIVE)`) is printed, read back and
+  checked without any macro that is not an oracle. Theory files are written with one proof line
+  per text line, also by `prove_library_gaps.py`, `check_theory(rewrite=True)` and `JSONTheory`.
 
 ### Fixed
 
+- **`auto` no longer answers from another theory** (`holpy/logic/auto.py`). `auto.solve` and
+  `auto.norm` remembered what they found for a term in one table for the whole process. The
+  answer depends on the theory in force, since a rule applies only where its theorem exists:
+  `real_inverse 2` becomes `1 / 2` in `transcendentals` and stays as it is in `real`. After a
+  switch of theory `auto` could give the answer of the earlier one, which is a wrong normal
+  form, or a proof that cites a theorem the theory in force does not have. What `auto`
+  remembers now belongs to one theory, and is dropped when that theory gains an item or a
+  procedure is registered. Replaying the library gives the same result in the same time.
+- **A theory folder named in `HOLPY_THEORY_PATH` after the first load is found**
+  (`holpy/logic/basic.py`). The loader read its list of theories once, so a later change of
+  the variable in a running program had no effect on it. It now reads the list again when the
+  search path differs from the one it used; `basic.ensure_metadata` is the new entry point.
+- **Tests no longer depend on the order they run in.** The two faults above showed only as
+  tests that passed or failed by what ran before them in the same process: an interval test
+  after a pyproof division test, and a theory path test after any test that loads a theory.
+  A third was in the tests themselves. The theory in force and the parsing context are global,
+  so a test module that set neither started from what the module before it left behind. A
+  fixture in the new `conftest.py` starts every test module as a new process does, with no
+  theory and an empty context. Inside the Lean test file one test left another theory in
+  force; every test of that class now starts in its theory. Checked by running all tests
+  reversed, shuffled test by test and shuffled file by file, and each test file alone in
+  plain, reversed and shuffled order.
 - **Twelve false interval rules are corrected and proved, and the integral prover no longer
   derives false bounds from them** (library, `holpy/integral/inequality.py`). The rules were
   stored without proof and failed at boundary values, so `get_bounds_proof` returned false
@@ -241,6 +299,33 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
   Over the whole library, with all corrections above: ok 2,800 to 2,874, without proof 1,197
   to 1,160, `sorry` 8 to 4, failing 1 to 0.
+- **Every proof expanded to primitive rules can be read back** (proofs). For about 40 library
+  proofs the printed expansion could not be parsed: a variable name used at two types, or a
+  type that would have to be printed on an operator symbol. Types are now printed where a proof
+  line needs them.
+- **The tutorial installs HolPy from the checkout that holds it** (docs, #191). Its first cell
+  installed an old development branch, so the next cell failed in a clean environment (#173).
+- **A release is blocked when no tests run** (workflows). The test jobs piped pytest into `tee`,
+  which hid its exit code, so an empty test run could pass. pytest's exit code now decides, in
+  the release and in CI on Linux. CI's check of the built wheel imported the checkout; it now
+  imports the installed wheel.
+
+### Known issues
+
+- Measured on this release's branch (2026-12-25, Python 3.13): the test suite gives 1,529
+  passed, 6 skipped and 59 xfailed, with no failures. Library replay of all
+  4,038 theorem rows (`docs/library_check.tsv`) gives `ok` 2,874, `noproof` 1,160, `gaps`
+  4 and `fail` 0.
+- Of the 1,160 statements without a stored proof, 164 are certified imports (151 from HOL
+  Light, 13 from Lean) and 289 are proof reconstruction rules of `smt`, `verit` and `sat`,
+  not theorems. Most of the rest are in `integral` (132) and in the analysis theories from
+  `realanalysis` to `realgamma` (374).
+- `int` (181 statements) and `rat` are still declared types with no defining axioms. Their
+  construction was planned for this release and has moved to a later one.
+- The 4 theorems with a `sorry` are `realanalysis.reallim_within_le`, `smt.r003`, `smt.r004`
+  and `verit.verit_round_lia_gcd`.
+- pyproof's API may still change. The trusted oracle macros, the experimental
+  `holpy.integral`, and geometry issue #18 from earlier releases still apply.
 
 ## [0.3.0] - 2026-12-17
 
@@ -849,7 +934,8 @@ First alpha release. The public API may change before 1.0.
   reads `other.center` before its `isinstance` check, and `Fact.__init__`
   ignores `tail` (always `False`).
 
-[Unreleased]: https://github.com/AlexdeRuijter/holpy/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/AlexdeRuijter/holpy/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/AlexdeRuijter/holpy/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/AlexdeRuijter/holpy/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/AlexdeRuijter/holpy/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/AlexdeRuijter/holpy/releases/tag/v0.1.0

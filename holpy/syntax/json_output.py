@@ -2,11 +2,10 @@
 
 """Output theory to JSON file."""
 
-import json
-
 from holpy.kernel.term import get_vars
 from holpy.kernel import proof
 from holpy.logic import basic
+from holpy.proofs.jsonio import write_theory
 from holpy.server import items
 from holpy.syntax import printer
 
@@ -54,5 +53,4 @@ class JSONTheory():
             "description": self.description,
             "content": self.content
         }
-        with open(basic.user_file(self.name), 'w+', encoding='utf-8') as f:
-            json.dump(data, f, indent=4, ensure_ascii=False, sort_keys=True)
+        write_theory(basic.user_file(self.name), data)

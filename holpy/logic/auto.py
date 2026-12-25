@@ -6,9 +6,16 @@ Automation is registered as a mapping from head terms to proof procedures.
 Each procedure receives the goal and a list of condition proof terms and
 returns a proof term or raises :class:`~holpy.kernel.proofterm.TacticException`.
 Normalization is registered separately and returns an equality proof term.
+
+``solve`` and ``norm`` remember what they found for a call without conditions.
+What they find depends on the theory in force, since a rule applies only where
+its theorem exists, and on the registered procedures. So the records belong to
+one theory object, are dropped when that theory gains an item, and are all
+dropped when a procedure is registered.
 """
 
 import logging
+import weakref
 
 from holpy.kernel import term
 from holpy.kernel.term import Term, Var
@@ -41,8 +48,55 @@ global_autos_neg = dict()
 global_autos_norm = dict()
 
 
+class _Records:
+    """What ``solve`` and ``norm`` found in one theory, as it stood at ``size``."""
+    __slots__ = ("size", "solve", "norm")
+
+    def __init__(self, size):
+        self.size = size
+        self.solve = dict()
+        self.norm = dict()
+
+
+# The records of each theory object. They go when the theory does.
+_records = weakref.WeakKeyDictionary()
+
+# The theory of the last call and its records, so the usual call does one comparison.
+_last_thy = None
+_last_records = _Records(None)
+
+
+# The tables that hold a theory's items. ``theorems_svar`` is left out: reading a theorem fills it.
+_SIZED = ("theorems", "term_sig", "type_sig", "attributes", "overload")
+
+
+def _theory_size(thy):
+    """How many items ``thy`` holds. A theory only grows, so an equal size means no change."""
+    data = thy.data
+    try:
+        return (len(data["theorems"]), len(data["term_sig"]), len(data["type_sig"]),
+                len(data["attributes"]), len(data["overload"]))
+    except KeyError:  # a theory built by hand, without one of the usual tables
+        return tuple(len(data[name]) for name in _SIZED if name in data)
+
+
+def _current_records():
+    """Return the records that hold for the theory in force as it stands now."""
+    global _last_thy, _last_records
+    thy = theory.thy
+    if thy is None:
+        return _Records(None)
+    records = _last_records if thy is _last_thy else _records.get(thy)
+    size = _theory_size(thy)
+    if records is None or records.size != size:
+        records = _records[thy] = _Records(size)
+    _last_thy, _last_records = thy, records
+    return records
+
+
 def add_global_autos(head, f):
     """Register a proof procedure for goals headed by ``head``."""
+    clear_cache()
     if head not in global_autos:
         global_autos[head] = [f]
     else:
@@ -50,6 +104,7 @@ def add_global_autos(head, f):
 
 def add_global_autos_neg(head, f):
     """Register a proof procedure for negations headed by ``head``."""
+    clear_cache()
     if head not in global_autos_neg:
         global_autos_neg[head] = [f]
     else:
@@ -57,13 +112,12 @@ def add_global_autos_neg(head, f):
 
 def add_global_autos_norm(head, f):
     """Register a normalization procedure for terms headed by ``head``."""
+    clear_cache()
     if head not in global_autos_norm:
         global_autos_norm[head] = [f]
     else:
         global_autos_norm[head].append(f)
 
-
-solve_record = dict()
 
 def solve(goal, pts=None):
     """The main automation function.
@@ -147,8 +201,8 @@ def solve(goal, pts=None):
 
     res_pt = None
 
-    if not pts and goal in solve_record:
-        res_pt = solve_record[goal]
+    if not pts and goal in (record := _current_records().solve):
+        res_pt = record[goal]
 
     # Call registered functions
     elif goal.is_not() and goal.arg.head in global_autos_neg:
@@ -169,7 +223,7 @@ def solve(goal, pts=None):
 
     if res_pt is not None:
         if not pts:
-            solve_record[goal] = res_pt
+            _current_records().solve[goal] = res_pt
         return eq_pt.symmetric().equal_elim(res_pt)
     else:
         raise TacticException('Cannot solve %s' % goal)
@@ -203,8 +257,6 @@ def solve_rules(th_names):
     return solve_fun
 
 
-norm_record = dict()
-
 def norm(t, pts=None):
     """The main normalization function.
     
@@ -224,8 +276,8 @@ def norm(t, pts=None):
         return refl(t)
 
     # Record
-    if not pts and t in norm_record:
-        return norm_record[t]
+    if not pts and t in (record := _current_records().norm):
+        return record[t]
 
     eq_pt = refl(t.head)
 
@@ -263,7 +315,7 @@ def norm(t, pts=None):
         res_pt = eq_pt
 
     if not pts:
-        norm_record[t] = res_pt
+        _current_records().norm[t] = res_pt
     return res_pt
 
 def norm_rules(th_names):
@@ -342,11 +394,12 @@ class auto_conv(Conv):
 
 """Managing cache records."""
 def cache_stats():
-    """Return cache sizes as a human-readable string."""
-    return "Norm: %d\nSolve: %d" % (len(norm_record), len(solve_record))
+    """Return the cache sizes for the theory in force as a human-readable string."""
+    records = _current_records()
+    return "Norm: %d\nSolve: %d" % (len(records.norm), len(records.solve))
 
 def clear_cache():
-    """Clear the normalization and solve caches."""
-    global norm_record, solve_record
-    norm_record = dict()
-    solve_record = dict()
+    """Clear the normalization and solve caches of every theory."""
+    global _last_thy, _last_records
+    _records.clear()
+    _last_thy, _last_records = None, _Records(None)

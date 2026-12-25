@@ -4,7 +4,6 @@
 
 import os
 import traceback
-import json
 import copy
 import time
 from pstats import Stats
@@ -16,6 +15,7 @@ from holpy.logic import context
 from holpy.server import server
 from holpy.server import method
 from holpy.logic import logic
+from holpy.proofs.jsonio import write_theory
 from holpy.server import items
 from holpy.syntax import parser
 from holpy.prover import z3wrapper
@@ -143,8 +143,7 @@ def check_theory(filename, username='master', rewrite=False):
     if rewrite:
         data['content'] = content
         os.makedirs(basic.user_dir(username), exist_ok=True)
-        with open(basic.user_file(filename, username), 'w+', encoding='utf-8') as f:
-            json.dump(data, f, indent=4, ensure_ascii=False, sort_keys=True)
+        write_theory(basic.user_file(filename, username), data)
 
     stat['exec_time'] = time.perf_counter() - start_time
 

@@ -45,6 +45,17 @@ item_index = dict()
 
 _path_listeners.append(lambda: (theory_cache.clear(), item_index.clear()))
 
+# For each user, the search path that was in force when the metadata was read.
+_metadata_path = dict()
+
+def ensure_metadata(username="master"):
+    """Read the user's metadata if it was not read yet, or if the search path changed since.
+
+    The search path follows ``HOLPY_THEORY_PATH``, which a running program may change.
+    """
+    if username not in theory_cache or _metadata_path.get(username) != tuple(theory_path(username)):
+        load_metadata(username)
+
 def user_dir(username="master"):
     """Returns directory for the user."""
     return str(_user_dir(username))
@@ -66,7 +77,9 @@ def load_metadata(username="master"):
     theory_cache[username] = dict()
     item_index[username] = dict()
     found = {}
-    for directory in theory_path(username):
+    path = theory_path(username)
+    _metadata_path[username] = tuple(path)
+    for directory in path:
         if not directory.is_dir():
             continue
         try:
@@ -126,8 +139,7 @@ def get_import_order(filenames, username="master"):
     the imports in the theory given by the list of filenames.
 
     """
-    if username not in theory_cache:
-        load_metadata(username)
+    ensure_metadata(username)
 
     depend_list = []
     def dfs(name):
@@ -149,8 +161,7 @@ def load_theory_cache(filename, username="master"):
     Return the theory cache as a dictionary.
 
     """
-    if username not in theory_cache:
-        load_metadata(username)
+    ensure_metadata(username)
 
     cache = theory_cache[username][filename]
     timestamp = os.path.getmtime(user_file(filename, username))
