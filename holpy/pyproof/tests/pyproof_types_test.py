@@ -5,7 +5,8 @@ from __future__ import annotations
 import unittest
 
 from holpy.logic import basic
-from holpy.pyproof import CompiledTheorem, PyProofError, compile_source
+from holpy.pyproof import CompiledTheorem, PyProofError, compile_module, compile_source
+from holpy.pyproof.tests import pyproof_fixture_constant_names as constant_names
 from holpy.syntax.settings import settings
 
 
@@ -58,6 +59,12 @@ class TypesTest(unittest.TestCase):
         msg = self.error("def t(P: Pred[nat]):", "h = given(any(P(n) for n in nat))",
                          "show(any(P(n) for n in nat))", "Suc, hs = choose(h)", "return hs")
         self.assertIn("t.py:4: `Suc` cannot be the name of a variable", msg)
+
+    def test_a_parameter_of_a_definition_with_the_name_of_a_constant(self) -> None:
+        cm = compile_module(constant_names)
+        self.assertEqual([it.status for it in cm.items], ["defined", "proved"])
+        self.assertEqual(cm["neutral"].full["prop"], "neutral zero0 n ⟷ zero0 + n = n")
+        self.assertEqual(cm.check()["neutral_zero"].status, "checked")
 
     def test_a_numeral_as_a_keyword_argument(self) -> None:
         self.compile("def t(x: real):", "show(0 + x == x + 0)",

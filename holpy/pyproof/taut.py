@@ -207,12 +207,12 @@ class _Tableau:
             e = eqs.pop(0)
             for d in (e, e.symmetric()):
                 b = d.prop.lhs
-                if _occurs(d.prop.rhs, b):  # n = n / m * m + n % m: the literals would grow
-                    continue
+                grows = _occurs(d.prop.rhs, b)  # n = n / m * m + n % m: once in a literal
                 for f in list(pool):
                     if f.prop.is_equals() and not _is_iff(f.prop):
                         continue  # only literals, not equations: keeps the closure finite
-                    if (d.prop, f.prop) not in done and _occurs(f.prop, b):
+                    if (d.prop, f.prop) not in done and _occurs(f.prop, b) \
+                            and not (grows and _occurs(f.prop, d.prop.rhs)):
                         done.add((d.prop, f.prop))
                         spend_on([f] * 10)  # a rewrite costs that much more than a new fact
                         try:

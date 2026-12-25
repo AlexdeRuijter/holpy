@@ -76,7 +76,8 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 - **A variable with the name of a constant is refused** (pyproof), such as `one` or, with
   `transcendentals`, `pi`. It compiled, and the stored proof was then read back with the
-  constant in place of the variable.
+  constant in place of the variable. A parameter of a definition may have such a name; the stored
+  equation uses another one.
 - **A `by(auto)` step that never ended** (pyproof). The propositional search substituted an equation
   that contains its own side, such as `n == n / m * m + n % m`, again in every branch, so its
   terms grew without bound. It also repeated the rewrites made before a case split; without them

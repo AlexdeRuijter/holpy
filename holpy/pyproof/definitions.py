@@ -121,9 +121,9 @@ def build_definition(fn: ast.FunctionDef, filename: str, namespace: dict[str, An
     params: list[Var] = []
     for a in fn.args.args:
         T, spelled = c.type_of(a.annotation, a.arg)
-        c.vars[a.arg] = c.variable(a, a.arg, T)
+        c.vars[a.arg] = _parameter(fn, a.arg, T)
         params.append(c.vars[a.arg])
-        types[a.arg] = spelled
+        types[a.arg] = types[c.vars[a.arg].name] = spelled
     result, _ = c.type_of(fn.returns, "return")
     context.set_context(None, vars=types)
     c.ctx_types = types
@@ -145,6 +145,16 @@ def build_definition(fn: ast.FunctionDef, filename: str, namespace: dict[str, An
     return CompiledDefinition(name, T, prop, params)
 
 
+def _parameter(fn: ast.FunctionDef, name: str, T: Type) -> Var:
+    """The variable of the parameter ``name``. A definition holds for all values, so a
+    parameter with the name of a constant (``zero``) can have another one (``zero0``) in the
+    equation, which would be read back with the constant otherwise."""
+    taken = {a.arg for a in fn.args.args} - {name}
+    while theory.thy.has_term_sig(name) or name in taken:
+        name += "0"
+    return Var(name, T)
+
+
 def _build_recursive(c: _Compiler, fn: ast.FunctionDef, st: ast.Match, filename: str
                      ) -> CompiledDefinition:
     """The equations of ``match x: case C(a, ...): return e`` (``x`` a parameter, ``e`` the
@@ -158,11 +168,11 @@ def _build_recursive(c: _Compiler, fn: ast.FunctionDef, st: ast.Match, filename:
     types: dict[str, Type] = {}
     for a in fn.args.args:
         T0, spelled = c.type_of(a.annotation, a.arg)
-        c.vars[a.arg] = c.variable(a, a.arg, T0)
+        c.vars[a.arg] = _parameter(fn, a.arg, T0)
         params.append(c.vars[a.arg])
-        types[a.arg] = spelled
+        types[a.arg] = types[c.vars[a.arg].name] = spelled
     result, _ = c.type_of(fn.returns, "return")
-    names = [p.name for p in params]
+    names = [a.arg for a in fn.args.args]
     subj = st.subject
     if not (isinstance(subj, ast.Name) and subj.id in names):
         raise PyProofError(f"{filename}:{st.lineno}: a recursive definition matches on a "
