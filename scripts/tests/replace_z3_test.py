@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+import json
 import unittest
 
 import scripts.replace_z3 as replace_z3
+from holpy._paths import library_dir
 from holpy.kernel.type import NatType, RealType, TFun
 from holpy.logic import basic, context
 from holpy.prover import z3wrapper
@@ -51,6 +53,15 @@ class ReplaceZ3Test(unittest.TestCase):
         out = replace_z3.one_type_per_name(pt, {"x": NatType})
         self.assertEqual([v.name for v in out.prop.get_vars() if v.T == NatType], ["x"])
         self.assertEqual([v.name for v in out.prop.get_vars() if v.T == RealType], ["x1"])
+
+    def test_the_library_has_no_z3_step(self) -> None:
+        """Stored proofs are kernel proofs: see docs/z3.md."""
+        for path in sorted(library_dir().glob("*.json")):
+            if path.stem == "hoare_test_output":  # output of a test, not a theory
+                continue
+            for item in json.loads(path.read_text(encoding="utf-8")).get("content", []):
+                used = any(line["rule"] == "z3" for line in item.get("proof") or [])
+                self.assertFalse(used, f"{path.stem}.{item.get('name')}")
 
     def test_hints(self) -> None:
         """A statement on the way, proved by way of a theorem of the library."""
