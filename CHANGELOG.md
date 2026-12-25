@@ -54,6 +54,11 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Fixed
 
+- **The `z3` step proved false statements about bound natural numbers** (oracle). A `nat` bound
+  below the outermost `∀` became an integer for Z3 without `n ≥ 0`, so `∃n::nat. n < 0` was
+  accepted, and `of_nat n` for a bound `n` became one fixed real number, so
+  `∃x::real. ∀n::nat. of_nat n ≤ x` was. A quotient of two number terms, as in `1 / (3 * 1)`,
+  was rounded to a float. All three are translated exactly now.
 - **Three statements of `int`** (library). `sub_move_0_l` and `le_le_sub_lt` were false: they
   now say `n - m = 0 ⟷ -m = -n` (it had `-m = n`) and conclude `p ≤ q` (it had `p < q`).
   `int_power_1` had an int as exponent, for which there is no power; it says

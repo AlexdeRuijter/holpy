@@ -254,6 +254,40 @@ class Z3WrapperTest(unittest.TestCase):
                                         dropped=dropped))
         self.assertEqual(len(dropped), 1)
 
+    def check(self, text):
+        """What Z3 answers on the negation of a statement, within 3 seconds."""
+        s = z3wrapper.z3.Solver()
+        s.set("timeout", 3000)
+        return str(z3wrapper.solve_core(s, parser.parse_term(text)).check())
+
+    def testBoundNaturalNumbers(self):
+        if not z3wrapper.z3_loaded:
+            return
+        context.set_context('real')
+        for text in ("∃n::nat. n < 0",
+                     "¬(∀n::nat. 0 ≤ n)",
+                     "∀x::real. ∃n::nat. n < 0",
+                     "∃x::real. ∀n::nat. of_nat n ≤ x"):  # there is no largest number
+            with self.subTest(text):
+                self.assertNotEqual(self.check(text), 'unsat')
+        for text in ("∃n::nat. n = 0",
+                     "¬(∃m::nat. ∀n::nat. n ≤ m)",
+                     "¬(∃n::nat. n < 0)",
+                     "∀m::nat. ∀n. m < n ⟶ (∃k. n = m + k)",
+                     "∀f::nat=>nat. ∃n::nat. n = f 0",
+                     "¬(∃n::nat. of_nat n = (1/2::real))"):
+            with self.subTest(text):
+                self.assertEqual(self.check(text), 'unsat')
+
+    def testQuotientOfNumbersIsExact(self):
+        if not z3wrapper.z3_loaded:
+            return
+        context.set_context('real')
+        self.assertEqual(self.check("∀x::real. x = 1 / (3 * 1) ⟶ x * 3 = 1"), 'unsat')
+        self.assertEqual(self.check("∀x::real. x = 1 / (3 * 1) ⟶ "
+                                    "x * 10000000000000000 = 3333333333333333"), 'sat')
+        self.assertEqual(self.check("∀x::real. x = 1 / (1 - 1) ⟶ x = 7"), 'sat')
+
 
 if __name__ == "__main__":
     unittest.main()
