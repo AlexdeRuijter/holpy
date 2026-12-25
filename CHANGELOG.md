@@ -308,7 +308,7 @@ with the same results.
 
 ### Known issues
 
-- Measured on this release's branch (2026-12-25, Python 3.13): the test suite gives 1,528
+- Measured on this release's branch (2026-12-25, Python 3.13): the test suite gives 1,529
   passed, 6 skipped and 59 xfailed, with no failures. Library replay of all
   4,038 theorem rows (`docs/library_check.tsv`) gives `ok` 2,874, `noproof` 1,160, `gaps`
   4 and `fail` 0.
