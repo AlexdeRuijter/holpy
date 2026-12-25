@@ -1,342 +1,50 @@
-{
-    "content": [
-        {
-            "args": [],
-            "constrs": [
-                {
-                    "args": [
-                        "n"
-                    ],
-                    "name": "Ident",
-                    "type": "nat => varType"
-                },
-                {
-                    "args": [
-                        "v",
-                        "x"
-                    ],
-                    "name": "Para",
-                    "type": "varType => nat => varType"
-                }
-            ],
-            "name": "varType",
-            "ty": "type.ind"
-        },
-        {
-            "args": [],
-            "constrs": [
-                {
-                    "args": [
-                        "n"
-                    ],
-                    "name": "NatV",
-                    "type": "nat => scalarValue"
-                },
-                {
-                    "args": [
-                        "b"
-                    ],
-                    "name": "BoolV",
-                    "type": "bool => scalarValue"
-                }
-            ],
-            "name": "scalarValue",
-            "ty": "type.ind"
-        },
-        {
-            "name": "scalar_is_nat",
-            "rules": [
-                {
-                    "prop": "scalar_is_nat (NatV n) ⟷ true"
-                },
-                {
-                    "prop": "scalar_is_nat (BoolV b) ⟷ false"
-                }
-            ],
-            "ty": "def.ind",
-            "type": "scalarValue ⇒ bool"
-        },
-        {
-            "name": "scalar_is_bool",
-            "rules": [
-                {
-                    "prop": "scalar_is_bool (NatV n) ⟷ false"
-                },
-                {
-                    "prop": "scalar_is_bool (BoolV b) ⟷ true"
-                }
-            ],
-            "ty": "def.ind",
-            "type": "scalarValue ⇒ bool"
-        },
-        {
-            "name": "scalar_of_nat",
-            "rules": [
-                {
-                    "prop": "scalar_of_nat (NatV n) = n"
-                },
-                {
-                    "prop": "scalar_of_nat (BoolV b) = 0"
-                }
-            ],
-            "ty": "def.ind",
-            "type": "scalarValue ⇒ nat"
-        },
-        {
-            "name": "scalar_of_bool",
-            "rules": [
-                {
-                    "prop": "scalar_of_bool (NatV n) ⟷ false"
-                },
-                {
-                    "prop": "scalar_of_bool (BoolV b) ⟷ b"
-                }
-            ],
-            "ty": "def.ind",
-            "type": "scalarValue ⇒ bool"
-        },
-        {
-            "name": "scalar_of_nat_id",
-            "num_gaps": 0,
-            "proof": [
-                {
-                    "args": "NatV",
-                    "id": "0",
-                    "prevs": [],
-                    "rule": "reflexive",
-                    "th": "⊢ NatV = NatV"
-                },
-                {
-                    "args": "scalar_of_nat_def_1, {n: (n::nat)}",
-                    "id": "1",
-                    "prevs": [],
-                    "rule": "apply_theorem_for",
-                    "th": "⊢ scalar_of_nat (NatV n) = n"
-                },
-                {
-                    "args": "",
-                    "id": "2",
-                    "prevs": [
-                        "0",
-                        "1"
-                    ],
-                    "rule": "combination",
-                    "th": "⊢ NatV (scalar_of_nat (NatV n)) = NatV n"
-                },
-                {
-                    "args": "scalar_is_nat (NatV n)",
-                    "id": "3",
-                    "prevs": [
-                        "2"
-                    ],
-                    "rule": "implies_intr",
-                    "th": "⊢ scalar_is_nat (NatV n) ⟶ NatV (scalar_of_nat (NatV n)) = NatV n"
-                },
-                {
-                    "args": "(n::nat)",
-                    "id": "4",
-                    "prevs": [
-                        "3"
-                    ],
-                    "rule": "forall_intr",
-                    "th": "⊢ ∀n. scalar_is_nat (NatV n) ⟶ NatV (scalar_of_nat (NatV n)) = NatV n"
-                },
-                {
-                    "args": "scalar_is_nat_def_2, {b: (b::bool)}",
-                    "id": "5",
-                    "prevs": [],
-                    "rule": "apply_theorem_for",
-                    "th": "⊢ scalar_is_nat (BoolV b) ⟷ false"
-                },
-                {
-                    "args": "scalar_is_nat (BoolV b)",
-                    "id": "6",
-                    "prevs": [],
-                    "rule": "assume",
-                    "th": "scalar_is_nat (BoolV b) ⊢ scalar_is_nat (BoolV b)"
-                },
-                {
-                    "args": "",
-                    "id": "7",
-                    "prevs": [
-                        "5",
-                        "6"
-                    ],
-                    "rule": "equal_elim",
-                    "th": "scalar_is_nat (BoolV b) ⊢ false"
-                },
-                {
-                    "args": "falseE, {A: NatV (scalar_of_nat (BoolV b)) = BoolV b}",
-                    "id": "8",
-                    "prevs": [
-                        "7"
-                    ],
-                    "rule": "apply_theorem_for",
-                    "th": "scalar_is_nat (BoolV b) ⊢ NatV (scalar_of_nat (BoolV b)) = BoolV b"
-                },
-                {
-                    "args": "scalar_is_nat (BoolV b)",
-                    "id": "9",
-                    "prevs": [
-                        "8"
-                    ],
-                    "rule": "implies_intr",
-                    "th": "⊢ scalar_is_nat (BoolV b) ⟶ NatV (scalar_of_nat (BoolV b)) = BoolV b"
-                },
-                {
-                    "args": "(b::bool)",
-                    "id": "10",
-                    "prevs": [
-                        "9"
-                    ],
-                    "rule": "forall_intr",
-                    "th": "⊢ ∀b. scalar_is_nat (BoolV b) ⟶ NatV (scalar_of_nat (BoolV b)) = BoolV b"
-                },
-                {
-                    "args": "scalarValue_induct, s, scalar_is_nat s ⟶ NatV (scalar_of_nat s) = s",
-                    "id": "11",
-                    "prevs": [
-                        "4",
-                        "10"
-                    ],
-                    "rule": "induct",
-                    "th": "⊢ scalar_is_nat s ⟶ NatV (scalar_of_nat s) = s"
-                }
-            ],
-            "prop": "scalar_is_nat s ⟶ NatV (scalar_of_nat s) = s",
-            "source": {
-                "function": "scalar_of_nat_id",
-                "line": 13,
-                "module": "scripts.library_pyproofs.gcl"
-            },
-            "ty": "thm",
-            "vars": {
-                "s": "scalarValue"
-            }
-        },
-        {
-            "name": "scalar_of_bool_id",
-            "num_gaps": 0,
-            "proof": [
-                {
-                    "args": "scalar_is_bool_def_1, {n: (n::nat)}",
-                    "id": "0",
-                    "prevs": [],
-                    "rule": "apply_theorem_for",
-                    "th": "⊢ scalar_is_bool (NatV n) ⟷ false"
-                },
-                {
-                    "args": "scalar_is_bool (NatV n)",
-                    "id": "1",
-                    "prevs": [],
-                    "rule": "assume",
-                    "th": "scalar_is_bool (NatV n) ⊢ scalar_is_bool (NatV n)"
-                },
-                {
-                    "args": "",
-                    "id": "2",
-                    "prevs": [
-                        "0",
-                        "1"
-                    ],
-                    "rule": "equal_elim",
-                    "th": "scalar_is_bool (NatV n) ⊢ false"
-                },
-                {
-                    "args": "falseE, {A: BoolV (scalar_of_bool (NatV n)) = NatV n}",
-                    "id": "3",
-                    "prevs": [
-                        "2"
-                    ],
-                    "rule": "apply_theorem_for",
-                    "th": "scalar_is_bool (NatV n) ⊢ BoolV (scalar_of_bool (NatV n)) = NatV n"
-                },
-                {
-                    "args": "scalar_is_bool (NatV n)",
-                    "id": "4",
-                    "prevs": [
-                        "3"
-                    ],
-                    "rule": "implies_intr",
-                    "th": "⊢ scalar_is_bool (NatV n) ⟶ BoolV (scalar_of_bool (NatV n)) = NatV n"
-                },
-                {
-                    "args": "(n::nat)",
-                    "id": "5",
-                    "prevs": [
-                        "4"
-                    ],
-                    "rule": "forall_intr",
-                    "th": "⊢ ∀n. scalar_is_bool (NatV n) ⟶ BoolV (scalar_of_bool (NatV n)) = NatV n"
-                },
-                {
-                    "args": "BoolV",
-                    "id": "6",
-                    "prevs": [],
-                    "rule": "reflexive",
-                    "th": "⊢ BoolV = BoolV"
-                },
-                {
-                    "args": "scalar_of_bool_def_2, {b: (b::bool)}",
-                    "id": "7",
-                    "prevs": [],
-                    "rule": "apply_theorem_for",
-                    "th": "⊢ scalar_of_bool (BoolV b) ⟷ b"
-                },
-                {
-                    "args": "",
-                    "id": "8",
-                    "prevs": [
-                        "6",
-                        "7"
-                    ],
-                    "rule": "combination",
-                    "th": "⊢ BoolV (scalar_of_bool (BoolV b)) = BoolV b"
-                },
-                {
-                    "args": "scalar_is_bool (BoolV b)",
-                    "id": "9",
-                    "prevs": [
-                        "8"
-                    ],
-                    "rule": "implies_intr",
-                    "th": "⊢ scalar_is_bool (BoolV b) ⟶ BoolV (scalar_of_bool (BoolV b)) = BoolV b"
-                },
-                {
-                    "args": "(b::bool)",
-                    "id": "10",
-                    "prevs": [
-                        "9"
-                    ],
-                    "rule": "forall_intr",
-                    "th": "⊢ ∀b. scalar_is_bool (BoolV b) ⟶ BoolV (scalar_of_bool (BoolV b)) = BoolV b"
-                },
-                {
-                    "args": "scalarValue_induct, s, scalar_is_bool s ⟶ BoolV (scalar_of_bool s) = s",
-                    "id": "11",
-                    "prevs": [
-                        "5",
-                        "10"
-                    ],
-                    "rule": "induct",
-                    "th": "⊢ scalar_is_bool s ⟶ BoolV (scalar_of_bool s) = s"
-                }
-            ],
-            "prop": "scalar_is_bool s ⟶ BoolV (scalar_of_bool s) = s",
-            "source": {
-                "function": "scalar_of_bool_id",
-                "line": 25,
-                "module": "scripts.library_pyproofs.gcl"
-            },
-            "ty": "thm",
-            "vars": {
-                "s": "scalarValue"
-            }
-        }
-    ],
-    "description": "Guarded command language.",
-    "imports": [
-        "function"
-    ],
-    "name": "gcl"
-}
+{"content": [
+    {"args": [], "constrs": [
+        {"args": ["n"], "name": "Ident", "type": "nat => varType"},
+        {"args": ["v", "x"], "name": "Para", "type": "varType => nat => varType"}
+      ], "name": "varType", "ty": "type.ind"},
+    {"args": [], "constrs": [
+        {"args": ["n"], "name": "NatV", "type": "nat => scalarValue"},
+        {"args": ["b"], "name": "BoolV", "type": "bool => scalarValue"}
+      ], "name": "scalarValue", "ty": "type.ind"},
+    {"name": "scalar_is_nat", "rules": [
+        {"prop": "scalar_is_nat (NatV n) ⟷ true"},
+        {"prop": "scalar_is_nat (BoolV b) ⟷ false"}
+      ], "ty": "def.ind", "type": "scalarValue ⇒ bool"},
+    {"name": "scalar_is_bool", "rules": [
+        {"prop": "scalar_is_bool (NatV n) ⟷ false"},
+        {"prop": "scalar_is_bool (BoolV b) ⟷ true"}
+      ], "ty": "def.ind", "type": "scalarValue ⇒ bool"},
+    {"name": "scalar_of_nat", "rules": [
+        {"prop": "scalar_of_nat (NatV n) = n"},
+        {"prop": "scalar_of_nat (BoolV b) = 0"}
+      ], "ty": "def.ind", "type": "scalarValue ⇒ nat"},
+    {"name": "scalar_of_bool", "rules": [
+        {"prop": "scalar_of_bool (NatV n) ⟷ false"},
+        {"prop": "scalar_of_bool (BoolV b) ⟷ b"}
+      ], "ty": "def.ind", "type": "scalarValue ⇒ bool"},
+    {"name": "scalar_of_nat_id", "num_gaps": 0, "proof": [
+        {"args": "scalar_of_nat_def_1, {n: (n::nat)}", "id": "0", "prevs": [], "rule": "apply_theorem_for", "th": "⊢ scalar_of_nat (NatV n) = n"},
+        {"args": "NatV (scalar_of_nat (NatV n)) = NatV n", "id": "1", "prevs": ["0"], "rule": "congruence", "th": "⊢ NatV (scalar_of_nat (NatV n)) = NatV n"},
+        {"args": "scalar_is_nat (NatV n)", "id": "2", "prevs": ["1"], "rule": "implies_intr", "th": "⊢ scalar_is_nat (NatV n) ⟶ NatV (scalar_of_nat (NatV n)) = NatV n"},
+        {"args": "(n::nat)", "id": "3", "prevs": ["2"], "rule": "forall_intr", "th": "⊢ ∀n. scalar_is_nat (NatV n) ⟶ NatV (scalar_of_nat (NatV n)) = NatV n"},
+        {"args": "scalar_is_nat (BoolV b)", "id": "4", "prevs": [], "rule": "assume", "th": "scalar_is_nat (BoolV b) ⊢ scalar_is_nat (BoolV b)"},
+        {"args": "scalar_is_nat_def_2", "id": "5", "prevs": ["4"], "rule": "rewrite_fact", "th": "scalar_is_nat (BoolV b) ⊢ false"},
+        {"args": "falseE, {A: NatV (scalar_of_nat (BoolV b)) = BoolV b}", "id": "6", "prevs": ["5"], "rule": "apply_theorem_for", "th": "scalar_is_nat (BoolV b) ⊢ NatV (scalar_of_nat (BoolV b)) = BoolV b"},
+        {"args": "scalar_is_nat (BoolV b)", "id": "7", "prevs": ["6"], "rule": "implies_intr", "th": "⊢ scalar_is_nat (BoolV b) ⟶ NatV (scalar_of_nat (BoolV b)) = BoolV b"},
+        {"args": "(b::bool)", "id": "8", "prevs": ["7"], "rule": "forall_intr", "th": "⊢ ∀b. scalar_is_nat (BoolV b) ⟶ NatV (scalar_of_nat (BoolV b)) = BoolV b"},
+        {"args": "scalarValue_induct, s, scalar_is_nat s ⟶ NatV (scalar_of_nat s) = s", "id": "9", "prevs": ["3", "8"], "rule": "induct", "th": "⊢ scalar_is_nat s ⟶ NatV (scalar_of_nat s) = s"}
+      ], "prop": "scalar_is_nat s ⟶ NatV (scalar_of_nat s) = s", "source": {"function": "scalar_of_nat_id", "line": 13, "module": "scripts.library_pyproofs.gcl"}, "ty": "thm", "vars": {"s": "scalarValue"}},
+    {"name": "scalar_of_bool_id", "num_gaps": 0, "proof": [
+        {"args": "scalar_is_bool (NatV n)", "id": "0", "prevs": [], "rule": "assume", "th": "scalar_is_bool (NatV n) ⊢ scalar_is_bool (NatV n)"},
+        {"args": "scalar_is_bool_def_1", "id": "1", "prevs": ["0"], "rule": "rewrite_fact", "th": "scalar_is_bool (NatV n) ⊢ false"},
+        {"args": "falseE, {A: BoolV (scalar_of_bool (NatV n)) = NatV n}", "id": "2", "prevs": ["1"], "rule": "apply_theorem_for", "th": "scalar_is_bool (NatV n) ⊢ BoolV (scalar_of_bool (NatV n)) = NatV n"},
+        {"args": "scalar_is_bool (NatV n)", "id": "3", "prevs": ["2"], "rule": "implies_intr", "th": "⊢ scalar_is_bool (NatV n) ⟶ BoolV (scalar_of_bool (NatV n)) = NatV n"},
+        {"args": "(n::nat)", "id": "4", "prevs": ["3"], "rule": "forall_intr", "th": "⊢ ∀n. scalar_is_bool (NatV n) ⟶ BoolV (scalar_of_bool (NatV n)) = NatV n"},
+        {"args": "scalar_of_bool_def_2, {b: (b::bool)}", "id": "5", "prevs": [], "rule": "apply_theorem_for", "th": "⊢ scalar_of_bool (BoolV b) ⟷ b"},
+        {"args": "BoolV (scalar_of_bool (BoolV b)) = BoolV b", "id": "6", "prevs": ["5"], "rule": "congruence", "th": "⊢ BoolV (scalar_of_bool (BoolV b)) = BoolV b"},
+        {"args": "scalar_is_bool (BoolV b)", "id": "7", "prevs": ["6"], "rule": "implies_intr", "th": "⊢ scalar_is_bool (BoolV b) ⟶ BoolV (scalar_of_bool (BoolV b)) = BoolV b"},
+        {"args": "(b::bool)", "id": "8", "prevs": ["7"], "rule": "forall_intr", "th": "⊢ ∀b. scalar_is_bool (BoolV b) ⟶ BoolV (scalar_of_bool (BoolV b)) = BoolV b"},
+        {"args": "scalarValue_induct, s, scalar_is_bool s ⟶ BoolV (scalar_of_bool s) = s", "id": "9", "prevs": ["4", "8"], "rule": "induct", "th": "⊢ scalar_is_bool s ⟶ BoolV (scalar_of_bool s) = s"}
+      ], "prop": "scalar_is_bool s ⟶ BoolV (scalar_of_bool s) = s", "source": {"function": "scalar_of_bool_id", "line": 25, "module": "scripts.library_pyproofs.gcl"}, "ty": "thm", "vars": {"s": "scalarValue"}}
+  ], "description": "Guarded command language.", "imports": ["function"], "name": "gcl"}

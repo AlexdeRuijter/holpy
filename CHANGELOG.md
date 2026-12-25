@@ -176,7 +176,7 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   types are shared instead of copied when a substitution changes nothing. The test suite runs
   in parallel with `pytest -n auto --dist loadfile` (`pytest-xdist`, a new dev dependency).
 - **The library's proofs are stored in less than half the lines** (library). 121,775 to 56,890
-  proof lines, and the theory files take 15 instead of 51 MB. No statement was changed. The
+  proof lines, and the theory files take 15 instead of 52 MB. No statement was changed. The
   pyproof sources were recompiled, and every other proof went through the compiler's last pass
   with the new `scripts/shorten_proofs.py`, which also works on theories outside the library
   (`--dir`). It keeps a shorter proof only if the kernel checks it and its expansion to
