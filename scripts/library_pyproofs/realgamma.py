@@ -389,3 +389,77 @@ def gaussian_has_real_integral():
         m: x in {x for x in real if True} = by(L.member_collect, t)
     h: has_real_integral(lambda x: exp(-power(x, 2)), sqrt(pi), {x for x in real if True}) = L.gaussian_on_total
     return by(L.univ_def, h)
+
+
+# From the HOL Light imports of this theory (see holpy/library/meta/imports.json).
+
+@theorem(theory="realgamma")
+def real_differentiable_at_gamma(x: real):
+    given(h=all(~(x + of_nat(n) == 0) for n in nat))
+    show(real_differentiable(gamma, atreal(x)))
+    r: real_differentiable(comp_fun(real_inverse, gamma), atreal(x)) = L.real_differentiable_atreal_recip_gamma
+    z: (gamma(x) == 0) == any(x + of_nat(n) == 0 for n in nat) = L.gamma_eq_0
+    if gamma(x) == 0:
+        g0: gamma(x) == 0
+        ex: any(x + of_nat(n) == 0 for n in nat) = by(auto, z, g0)
+        n0 = choose(ex)
+        hn: x + of_nat(n0) == 0
+        nn: ~(x + of_nat(n0) == 0) = by(h)
+        assert False, by(auto, hn, nn)
+    nz: ~(gamma(x) == 0) = auto
+    e: comp_fun(real_inverse, gamma)(x) == real_inverse(gamma(x)) = L.comp_fun_eval
+    iz: (real_inverse(gamma(x)) == 0) == (gamma(x) == 0) = L.real_inv_eq_0
+    nz2: ~(comp_fun(real_inverse, gamma)(x) == 0) = by(auto, e, iz, nz)
+    d: real_differentiable(lambda t: real_inverse(comp_fun(real_inverse, gamma)(t)), atreal(x)) = by(L.real_differentiable_inv_atreal, r, nz2)
+    for t in real:
+        e1: comp_fun(real_inverse, gamma)(t) == real_inverse(gamma(t)) = L.comp_fun_eval
+        assert real_inverse(comp_fun(real_inverse, gamma)(t)) == real_inverse(real_inverse(gamma(t))) == gamma(t), by(e1, L.real_inv_inv)
+    fe: Fn[real, real](lambda t: real_inverse(comp_fun(real_inverse, gamma)(t))) == gamma = L.extension
+    assert real_differentiable(gamma, atreal(x)), by(fe, d)
+
+
+@theorem(theory="realgamma")
+def real_continuous_atreal_gamma(x: real):
+    given(h=all(~(x + of_nat(n) == 0) for n in nat))
+    show(real_continuous(gamma, atreal(x)))
+    d: real_differentiable(gamma, atreal(x)) = by(L.real_differentiable_at_gamma, h)
+    assert real_continuous(gamma, atreal(x)), by(L.real_differentiable_imp_continuous_atreal, d)
+
+
+@theorem(theory="realgamma")
+def gamma_legendre_lt(x: real):
+    show(gamma(x) * gamma(x + 1 / 2) == power(real(2), 1 - 2 * x) * gamma(1 / 2) * gamma(2 * x))
+    a: gamma(x) * gamma(x + 1 / 2) == power(real(2), 1 - 2 * x) * (gamma(1 / 2) * gamma(2 * x)) = L.gamma_legendre_alt
+    b: power(real(2), 1 - 2 * x) * (gamma(1 / 2) * gamma(2 * x)) == power(real(2), 1 - 2 * x) * gamma(1 / 2) * gamma(2 * x) = by(ring)
+    assert gamma(x) * gamma(x + 1 / 2) == power(real(2), 1 - 2 * x) * (gamma(1 / 2) * gamma(2 * x)) == power(real(2), 1 - 2 * x) * gamma(1 / 2) * gamma(2 * x), by(a, b)
+
+
+@theorem(theory="realgamma")
+def gamma_pos_le(x: real):
+    given(h=0 <= x)
+    show(0 <= gamma(x))
+    z: (gamma(x) == 0) == any(x + of_nat(n) == 0 for n in nat) = L.gamma_eq_0
+    if 0 == x:
+        x0: 0 == x
+        o: of_nat(nat(0)) == real(0) = by(compute)
+        w: x + of_nat(nat(0)) == 0 = by(linarith, x0, o)
+        ex: any(x + of_nat(n) == 0 for n in nat) = by(witness=nat(0))
+        g: gamma(x) == 0 = by(auto, z, ex)
+        assert 0 <= gamma(x), by(linarith, g)
+    if 0 < x:
+        px: 0 < x
+        e: has_real_integral(lambda t: power(t, x - 1) / exp(t), gamma(x), {t for t in real if 0 <= t}) = by(L.euler_has_real_integral_gamma, px)
+        for t in real:
+            if t in {t for t in real if 0 <= t}:
+                tm: t in {t for t in real if 0 <= t}
+                t0: 0 <= t = by(L.member_collect, tm)
+                p1: 0 <= power(t, x - 1) = by(L.rpow_pos_le, t0)
+                p2: 0 < exp(t) = L.real_exp_pos_lt
+                p3: 0 < real_inverse(exp(t)) = by(L.real_lt_inv, p2)
+                p4: 0 <= real_inverse(exp(t)) = by(linarith, p3)
+                p5: 0 <= power(t, x - 1) * real_inverse(exp(t)) = by(L.real_le_mul, p1, p4)
+                assert 0 <= power(t, x - 1) / exp(t), by(L.real_divide_def, p5)
+        assert 0 <= gamma(x), by(L.has_real_integral_pos, e)
+    c0: (0 <= x) == ((0 < x) | (0 == x)) = L.real_le_lt
+    c: (0 < x) | (0 == x) = by(auto, c0, h)
+    assert 0 <= gamma(x), by(L.disjE, c)

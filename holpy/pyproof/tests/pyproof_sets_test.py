@@ -66,6 +66,11 @@ class SetTest(unittest.TestCase):
         self.assertEqual(self.prop("S: Set[nat]", "S == set()"), "S = {}")
         self.assertEqual(self.prop("", "Set[nat]() <= {1}"), "{} Sub {(1::nat)}")
 
+    def test_universal_set_at_a_type(self) -> None:
+        # ``univ`` alone has no element type where nothing else fixes it; ``Set[T].univ`` names it.
+        self.assertEqual(self.prop("", "finite(Set[bool].univ)"), "finite (univ::bool set)")
+        self.assertEqual(self.prop("x: nat", "x in Set[nat].univ"), "x Mem univ")
+
     def test_set_operators_and_subset(self) -> None:
         self.assertEqual(self.prop("S: Set[nat], U: Set[nat]", "S | U <= S & U"),
                          "S Un U Sub S Int U")

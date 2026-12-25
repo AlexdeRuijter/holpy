@@ -415,5 +415,62 @@
   },
   "realintegral.real_negligible_measure_0": {
     "name": "HAS_REAL_MEASURE_0"
+  },
+  "set.countable_def": {
+    "from": [
+      "COUNTABLE",
+      "ge_c",
+      "LE_C",
+      "IN_UNIV"
+    ]
+  },
+  "set.gspec_def": {
+    "from": [
+      "GSPEC",
+      "I_THM"
+    ]
+  },
+  "set.setspec_def": {
+    "name": "SETSPEC"
+  },
+  "transcendentals.has_real_derivative_exp": {
+    "name": "HAS_REAL_DERIVATIVE_EXP"
+  },
+  "transcendentals.real_exp_0": {
+    "name": "REAL_EXP_0"
+  },
+  "transcendentals.has_real_derivative_sin": {
+    "name": "HAS_REAL_DERIVATIVE_SIN"
+  },
+  "transcendentals.has_real_derivative_cos": {
+    "name": "HAS_REAL_DERIVATIVE_COS"
+  },
+  "transcendentals.real_sin_0": {
+    "name": "SIN_0"
+  },
+  "transcendentals.real_cos_0": {
+    "name": "COS_0"
+  },
+  "transcendentals.log_def": {
+    "name": "log_def"
+  },
+  "transcendentals.pi_works": {
+    "from": [
+      "PI_WORKS"
+    ]
+  },
+  "transcendentals.real_real_power_def": {
+    "name": "rpow"
+  },
+  "products.product_def": {
+    "name": "product"
+  },
+  "realgamma.gamma_def": {
+    "from": [
+      "GAMMA",
+      "reallim",
+      "REALLIM_UNIQUE",
+      "TRIVIAL_LIMIT_SEQUENTIALLY"
+    ]
   }
 }
