@@ -202,9 +202,7 @@ def _parts(T: Type) -> list[Type]:
 def _by_type(c: Term) -> bool:
     """Whether what ``c`` means depends on what the variables in its type become."""
     from holpy.kernel import theory
-    # uminus is overloaded in use, but not declared so in the library
-    return bool(c.T.get_tvars()) and (
-        theory.thy.is_overload_const(c.name) or c.name == "uminus")
+    return bool(c.T.get_tvars()) and theory.thy.is_overload_const(c.name)
 
 
 def _overloaded(prop: Term, name: str) -> bool:
