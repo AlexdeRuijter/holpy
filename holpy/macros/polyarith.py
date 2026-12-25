@@ -425,6 +425,7 @@ def _merged(*bases: dict[str, tuple[str, ...]]) -> dict[str, tuple[str, ...]]:
 #: Library theorems the macro cites (see :data:`~holpy.macros.linarith.LINARITH_BASIS`).
 RealPolyCertMacro.basis = _merged(LINARITH_BASIS, RING_BASIS, {
     "logic_base": ("negI",),
+    "nat": ("bit0_bit0_add", "bit0_bit1_add", "bit1_Suc", "bit1_bit0_add", "bit1_bit1_add"),
     "real": ("real_divide_def", "real_inverse_divide", "real_le_mul")})
 
 

@@ -40,6 +40,7 @@ import holpy.logic.basic  # loads the real theory and its macro modules
 import holpy.logic.logic
 import holpy.logic.tactic
 import holpy.macros.induct
+import holpy.macros.embedded
 import holpy.macros.linarith
 import holpy.macros.mp_arith.macro
 import holpy.macros.semiring
@@ -157,6 +158,9 @@ TEST_SAMPLES: dict[str, tuple[str, dict[str, str], str]] = {
     ),
     # holpy/macros/tests/congruence_test.py
     "congruence": ("nat", {"a": "nat", "f": "nat => nat"}, "f (f (f a)) = a"),
+    # holpy/macros/tests/embedded_test.py
+    "int_linarith": ("int", {"i": "int", "j": "int"}, "i + 1 ≤ j"),
+    "int_ring": ("int", {"i": "int", "j": "int"}, "i + j = j + i"),
     "real_linarith_cert": ("real", {"x": "real", "y": "real"}, "1 1, false"),
     # holpy/macros/tests/mp_arith_test.py::PlanTest
     "mp_arith": ("real", {"x": "real", "y": "real"}, "x ≤ y ∨ y ≤ x"),

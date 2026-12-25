@@ -3649,4 +3649,4 @@
         {"goal_id": "2.11", "method_name": "introduction", "names": "x,y"},
         {"fact_ids": ["2.11.2", "2.11.3", "2.11.4"], "goal_id": "2.11.5", "method_name": "z3"}
       ], "ty": "thm", "vars": {"m": "nat", "n": "nat", "op": "'a ⇒ 'a ⇒ 'a", "x": "nat ⇒ 'a"}}
-  ], "description": "Basic results about iterate.", "imports": ["set", "real"], "name": "iterate"}
+  ], "description": "Basic results about iterate.", "imports": ["set", "rat"], "name": "iterate"}

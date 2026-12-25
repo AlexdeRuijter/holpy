@@ -54,7 +54,7 @@ class BasisTest(unittest.TestCase):
             self.assertEqual([o for o in sc.outside if o[0].startswith("real_")], [], claim)
 
     def test_stored_macro_steps_stay_inside_the_declared_bases(self) -> None:
-        for thy in ("real", "limits"):
+        for thy in ("real", "int", "limits"):
             for name, steps in basis.stored_cites(thy).items():
                 for sc in steps:
                     self.assertEqual(sc.outside, [], (thy, name, sc.tactic))
@@ -70,14 +70,14 @@ class BasisTest(unittest.TestCase):
 
     def test_arithmetic_macros_cite_nothing_proved_by_an_oracle(self) -> None:
         # Otherwise every proof that uses them would silently rest on z3.
-        basic.load_theory("real")
+        basic.load_theory("int")
         oracle = {}
         for thy in LIBRARY.glob("*.json"):
             for item in json.loads(thy.read_text(encoding="utf-8")).get("content", []):
                 rules = {line["rule"] for line in item.get("proof") or []}
                 if rules & {"z3", "sorry"}:
                     oracle[item["name"]] = thy.stem
-        for macro in ("real_linarith", "real_poly_cert", "real_ring"):
+        for macro in ("real_linarith", "real_poly_cert", "real_ring", "int_linarith", "int_ring"):
             for names in theory.get_macro(macro).basis.values():
                 self.assertEqual([n for n in names if n in oracle], [], macro)
 

@@ -23,15 +23,14 @@ import functools
 
 
 def _ensure_real_theory() -> None:
-    """Load the real theory the first time a real theorem is needed.
+    """Load the theory ``int`` the first time a ``real_of_int_*`` theorem is needed.
 
-    ``int_compare_to_real`` rewrites with the ``real_of_int_*`` theorems, which
-    live in the real theory.  Loading them at import time re-enters the theory
-    loader, because ``holpy.data.real`` imports this module, so the load
-    happens here instead.
+    ``int_compare_to_real`` rewrites with them.  Loading them at import time
+    re-enters the theory loader, because ``holpy.data.real`` imports this
+    module, so the load happens here instead.
     """
     if theory.thy is None or not theory.thy.has_theorem('real_of_int_eq'):
-        basic.load_theory('real')
+        basic.load_theory('int')
 
 
 def strip_plus(t):

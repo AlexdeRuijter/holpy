@@ -57,8 +57,9 @@ def _comparison_type(t: Term) -> Any:
 
 
 def _linear_proof(goal: Term, pool: list[ProofTerm], T) -> ProofTerm | None:
+    import holpy.macros.embedded
     import holpy.macros.linarith  # noqa: F401  (registers the macros)
-    from holpy.kernel.term import NatType
+    from holpy.kernel.term import NatType, RealType
 
     try:
         if T == NatType:
@@ -68,16 +69,18 @@ def _linear_proof(goal: Term, pool: list[ProofTerm], T) -> ProofTerm | None:
                 return ProofTerm("nat_linarith", args=goal, prevs=[
                     f for f in pool if not (f.prop.is_not() and f.prop.arg.is_equals())])
             return _nat_linarith(goal, pool)
+        if T != RealType:  # int
+            return holpy.macros.embedded.embedded_step(goal, pool)
         return ProofTerm("real_linarith", args=goal, prevs=pool)
     except Exception:  # no linear proof from these facts
         return None
 
 
 def linear_bound_from(goal: Term, facts: list[ProofTerm]) -> tuple[ProofTerm, list[ProofTerm]] | None:
-    """A linear-arithmetic proof of a nat or real comparison and the facts it needs, or None.
+    """A linear-arithmetic proof of a comparison of numbers and the facts it needs, or None.
 
     This is how an index condition such as ``j < n`` or ``i + 1 ≤ n`` is discharged when
-    it is not itself a fact in scope: by ``nat_linarith`` (``real_linarith`` on real)
+    it is not itself a fact in scope: by ``nat_linarith`` (or the macro of the other type)
     from the comparisons at the same type that are.  Quantified facts are not used.
 
     The proof is found once from all those comparisons and then built again from a
@@ -85,10 +88,8 @@ def linear_bound_from(goal: Term, facts: list[ProofTerm]) -> tuple[ProofTerm, li
     remains).  The step that ends up in the stored proof therefore names exactly the
     facts it uses, and the caller can report them.
     """
-    from holpy.kernel.term import NatType, RealType
-
     T = _comparison_type(goal)
-    if T not in (NatType, RealType) or goal.get_svars():
+    if str(T) not in ("nat", "int", "real") or goal.get_svars():
         return None
     pool = [f for f in facts if _comparison_type(f.prop) == T]
     pt = _linear_proof(goal, pool, T)

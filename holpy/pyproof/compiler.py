@@ -1286,13 +1286,19 @@ class _Compiler(_Terms, _Discharge, _Rewriting, _Matching, _Bindings):
     def by_cited_equations(self, claim: Term, cited: list[ProofTerm], facts: list[ProofTerm]
                            ) -> ProofTerm | None:
         """``by(e, h)`` with an equation fact ``e: a = b`` among the cited facts: ``e``
-        rewrites the claim (each equation in the direction that applies) and the result is
-        a cited fact or a fact in scope; or ``e`` rewrites a cited fact into the claim; or
+        turns one side of an equation claim into the other (``f(a) == f(b)`` by ``a == b``);
+        or it rewrites the claim (each equation in the direction that applies) and the result
+        is a cited fact or a fact in scope; or ``e`` rewrites a cited fact into the claim; or
         both meet in the same rewritten form."""
         eqs = [(str(f.prop), f) for f in cited if as_rule(f, curry=True).concl.is_equals()]
         if not eqs:
             return None
         others = [f for f in cited if all(f is not e for _, e in eqs)]
+        if claim.is_equals() and not others:
+            try:
+                return self.rewrite_with(claim.lhs, claim.rhs, eqs, "", "")
+            except PyProofError:
+                pass
         pool = others + [f for f in facts if all(f is not g for g in cited)]
         try:
             link = self.rewrite_with(claim, None, eqs, "", "")  # claim = claim'

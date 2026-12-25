@@ -30,7 +30,7 @@ _EQUATIONAL = ("reflexive", "symmetric", "transitive", "combination", "beta_conv
                "abstraction")
 #: Rules that rewrite a fact (their last premise) with equations (the others).
 _REWRITES = ("equal_elim", "rewrite_fact_with_prev")
-_ARITH = ("real_linarith", "nat_linarith")
+_ARITH = ("real_linarith", "nat_linarith", "int_linarith")
 _LEAVES = ("atom", "sorry", "variable")
 
 
