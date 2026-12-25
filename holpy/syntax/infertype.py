@@ -230,15 +230,31 @@ def infer_printed_type(t, *, annotate_vars: bool = False):
     4. Repeat until no internal type variables appear.
     
     """
-    from holpy.logic.context import Context
+    from holpy.data import function, interval
+    from holpy.data import list as hol_list
+    from holpy.data import set as hol_set
+    from holpy.logic import logic
 
-    def is_symbol(t):
-        """Whether the head of an application is printed as an operator or binder."""
-        op = operator.get_info_for_fun(t.head) if t.is_comb() else None
+    def symbol_args(t):
+        """If the head of an application is printed as an operator, a binder or brackets, so that
+        no type can be written on it: the subterms that are printed. Otherwise ``None``."""
+        if not t.is_comb():
+            return None
+        if hol_set.is_literal_set(t):
+            return hol_set.dest_literal_set(t)
+        if hol_list.is_literal_list(t):
+            return hol_list.dest_literal_list(t)
+        if hol_set.is_set_of(t):
+            return [t.arg1, t.arg.arg]
+        if interval.is_interval(t) or logic.is_if(t) or function.is_fun_upd(t):
+            return t.args
+        op = operator.get_info_for_fun(t.head)
         if op is not None:
-            return len(t.args) == (2 if op.arity == operator.BINARY else 1)
-        return t.is_comb() and len(t.args) == 1 and t.arg.is_abs() and \
-            operator.get_binder_info_for_fun(t.head) is not None
+            return t.args if len(t.args) == (2 if op.arity == operator.BINARY else 1) else None
+        if len(t.args) == 1 and t.arg.is_abs() and \
+                operator.get_binder_info_for_fun(t.head) is not None:
+            return t.args
+        return None
 
     def clear_const_type(t):
         if t.is_const() and not hasattr(t, "print_type"):
@@ -322,8 +338,8 @@ def infer_printed_type(t, *, annotate_vars: bool = False):
                         to_replace = t
                         to_replaceT = t.var_T
                 find_to_replace(t.body, skip_symbols)
-            elif skip_symbols and is_symbol(t):
-                for arg in t.args:
+            elif skip_symbols and (parts := symbol_args(t)) is not None:
+                for arg in parts:
                     find_to_replace(arg, skip_symbols)
             elif t.is_comb():
                 find_to_replace(t.fun, skip_symbols)

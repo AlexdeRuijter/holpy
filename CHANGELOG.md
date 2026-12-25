@@ -6,6 +6,17 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Changed
+
+- **A pyproof module's `save` writes one proof line per text line** (pyproof), like the library's
+  files. The files take about a third less space.
+
+### Fixed
+
+- **More printed proofs can be read back** (syntax). Where a type had to be written out, it could be
+  asked for on a set or list in brackets, an `if` or an image, where it is not printed. It is now
+  written on a variable inside. Expansions of stored proofs to primitive rules had such lines.
+
 ## [0.4.0] - 2026-12-25
 
 This release proves much more of the library and corrects what was false in it. 517
