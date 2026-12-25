@@ -1405,13 +1405,158 @@ realset	has_sup_approach	ok		has_sup s l ⟶ c < l ⟶ (∃x. x ∈ s ∧ c < x)
 realset	has_inf	ok		has_inf s l ⟷ ¬(s = ∅) ∧ (∀x. x ∈ s ⟶ l ≤ x) ∧ (∀c. l < c ⟶ (∃x. x ∈ s ∧ x < c))	278		0.14	
 realset	has_sup	noproof		has_sup s l ⟷ ¬(s = ∅) ∧ (∀x. x ∈ s ⟶ x ≤ l) ∧ (∀c. c < l ⟶ (∃x. x ∈ s ∧ c < x))	0		0.00	
 probability	expect_pos_unique	ok		expect_pos M P X p ⟶ expect_pos M P X q ⟶ p = q	90		0.02	
-probability	expect_unique	ok		has_expect M P X p ⟶ has_expect M P X q ⟶ p = q	440		0.27	
+probability	expect_unique	ok		has_expect M P X p ⟶ has_expect M P X q ⟶ p = q	440		0.13	
+probability	prob_space_sigma	ok		prob_space M P ⟶ sigma_algebra M	32		0.04	
+probability	event_same	ok		{w. Q w} ∈ M ⟶ (∀w. Q w ⟷ R w) ⟶ {w. R w} ∈ M	51		0.01	
+probability	event_member	ok		A ∈ M ⟶ {w. w ∈ A} ∈ M	27		0.01	
+probability	event_set	ok		{w. w ∈ A} ∈ M ⟶ A ∈ M	29		0.01	
+probability	event_eq	ok		A ∈ M ⟶ (∀w. w ∈ A ⟷ w ∈ B) ⟶ B ∈ M	12		0.00	
+probability	event_not	ok		sigma_algebra M ⟶ {w. Q w} ∈ M ⟶ {w. ¬(Q w)} ∈ M	229		0.07	
+probability	event_ex	ok		sigma_algebra M ⟶ (∀n. {w. Q n w} ∈ M) ⟶ {w. ∃n. Q n w} ∈ M	174		0.13	
+probability	event_all	ok		sigma_algebra M ⟶ (∀n. {w. Q n w} ∈ M) ⟶ {w. ∀n. Q n w} ∈ M	199		0.04	
+probability	event_const	ok		sigma_algebra M ⟶ {w. c} ∈ M	198		0.04	
+probability	event_or	ok		sigma_algebra M ⟶ {w. Q w} ∈ M ⟶ {w. R w} ∈ M ⟶ {w. Q w ∨ R w} ∈ M	601		0.16	
+probability	event_and	ok		sigma_algebra M ⟶ {w. Q w} ∈ M ⟶ {w. R w} ∈ M ⟶ {w. Q w ∧ R w} ∈ M	268		0.06	
+probability	seq_lim_near	ok		seq_lim u l ⟶ 0 < e ⟶ (∃N. ∀n. N ≤ n ⟶ abs (u n - l) < e)	6		0.00	
+probability	seq_lim_unique	ok		seq_lim u x ⟶ seq_lim u y ⟶ x = y	3189		0.53	
+probability	seq_lim_eventually	ok		(∀n. K ≤ n ⟶ u n = l) ⟶ seq_lim u l	216		0.03	
+probability	seq_lim_add	ok		seq_lim u x ⟶ seq_lim v y ⟶ seq_lim (λn. u n + v n) (x + y)	3650		0.64	
+probability	seq_lim_scale	ok		seq_lim u x ⟶ seq_lim (λn. c * u n) (c * x)	407		0.07	
+probability	seq_lim_le	ok		seq_lim u x ⟶ seq_lim v y ⟶ (∀n. u n ≤ v n) ⟶ x ≤ y	2324		0.42	
+probability	seq_lim_const	ok		seq_lim (λn. c) c	31		0.00	
+probability	seq_lim_Suc	ok		seq_lim u x ⟶ seq_lim (λn. u (Suc n)) x	266		0.04	
+probability	seq_lim_const_zero	ok		seq_lim (psum (λn. c)) l ⟶ c = 0	272		0.03	
+probability	seq_lim_same	ok		seq_lim u l ⟶ (∀n. u n = v n) ⟶ seq_lim v l	12		0.00	
+probability	seq_lim_value	ok		seq_lim u x ⟶ x = y ⟶ seq_lim u y	9		0.00	
+probability	increasing_sets	ok		(∀n1. ∀w1. w1 ∈ A n1 ⟶ w1 ∈ A (Suc n1)) ⟶ m ≤ n ⟶ w ∈ A m ⟶ w ∈ A n	529		0.07	
+probability	seq_lim_one_minus	ok		seq_lim u x ⟶ seq_lim (λn. 1 - u n) (1 - x)	983		0.13	
+probability	prob_same	ok		(∀w. w ∈ A ⟷ w ∈ B) ⟶ P A = P B	8		0.00	
+probability	prob_nonneg	ok		prob_space M P ⟶ A ∈ M ⟶ 0 ≤ P A	18		0.03	
+probability	prob_countable	ok		prob_space M P ⟶ (∀n. A n ∈ M) ⟶ (∀m. ∀n. ∀w. w ∈ A m ⟶ w ∈ A n ⟶ m = n) ⟶ (∀w. w ∈ C ⟷ (∃n. w ∈ A n)) ⟶ seq_lim (psum (λn. P (A n))) (P C)	314		0.25	
+probability	prob_none	ok		prob_space M P ⟶ (∀w. ¬(w ∈ A)) ⟶ P A = 0	325		0.08	
+probability	psum_two	ok		(∀n1. 2 ≤ n1 ⟶ u n1 = 0) ⟶ 2 ≤ n ⟶ psum u n = u 0 + u 1	1178		0.15	
+probability	prob_two	ok		prob_space M P ⟶ A ∈ M ⟶ B ∈ M ⟶ (∀w. ¬(w ∈ A ∧ w ∈ B)) ⟶ (∀w. w ∈ C ⟷ w ∈ A ∨ w ∈ B) ⟶ P C = P A + P B	2341		0.86	
+probability	prob_split	ok		prob_space M P ⟶ A ∈ M ⟶ B ∈ M ⟶ P A = P ({w. w ∈ A ∧ w ∈ B}) + P ({w. w ∈ A ∧ ¬(w ∈ B)})	436		0.31	
+probability	prob_mono	ok		prob_space M P ⟶ A ∈ M ⟶ B ∈ M ⟶ (∀w. w ∈ A ⟶ w ∈ B) ⟶ P A ≤ P B	329		0.09	
+probability	prob_all	ok		prob_space M P ⟶ (∀w. w ∈ A) ⟶ P A = 1	180		0.06	
+probability	prob_compl	ok		prob_space M P ⟶ A ∈ M ⟶ P ({w. ¬(w ∈ A)}) = 1 - P A	453		0.11	
+probability	prob_le_1	ok		prob_space M P ⟶ A ∈ M ⟶ P A ≤ 1	154		0.02	
+probability	prob_union_le	ok		prob_space M P ⟶ A ∈ M ⟶ B ∈ M ⟶ C ∈ M ⟶ (∀w. w ∈ C ⟶ w ∈ A ∨ w ∈ B) ⟶ P C ≤ P A + P B	367		0.11	
+probability	first_index	ok		Q n ⟶ (∃k. Q k ∧ ¬(∃m. m < k ∧ Q m))	247		0.05	
+probability	event_before	ok		sigma_algebra M ⟶ (∀n1. A n1 ∈ M) ⟶ {w. ∃m. m < n ∧ w ∈ A m} ∈ M	85		0.01	
+probability	event_new	ok		sigma_algebra M ⟶ (∀n1. A n1 ∈ M) ⟶ {w. w ∈ A n ∧ ¬(∃m. m < n ∧ w ∈ A m)} ∈ M	77		0.02	
+probability	prob_new_sum	ok		prob_space M P ⟶ (∀n1. A n1 ∈ M) ⟶ psum (λn1. P ({w. w ∈ A n1 ∧ ¬(∃m. m < n1 ∧ w ∈ A m)})) n = P ({w. ∃m. m < n ∧ w ∈ A m})	1582		0.69	
+probability	prob_unions_limit	ok		prob_space M P ⟶ (∀n. A n ∈ M) ⟶ (∀w. w ∈ C ⟷ (∃n. w ∈ A n)) ⟶ seq_lim (λn. P ({w. ∃m. m < n ∧ w ∈ A m})) (P C)	630		0.17	
+probability	prob_increasing	ok		prob_space M P ⟶ (∀n. A n ∈ M) ⟶ (∀n. ∀w. w ∈ A n ⟶ w ∈ A (Suc n)) ⟶ (∀w. w ∈ C ⟷ (∃n. w ∈ A n)) ⟶ seq_lim (λn. P (A n)) (P C)	543		0.30	
+probability	prob_decreasing	ok		prob_space M P ⟶ (∀n. A n ∈ M) ⟶ (∀n. ∀w. w ∈ A (Suc n) ⟶ w ∈ A n) ⟶ (∀w. w ∈ C ⟷ (∀n. w ∈ A n)) ⟶ seq_lim (λn. P (A n)) (P C)	1030		0.30	
+probability	prob_before_le	ok		prob_space M P ⟶ (∀n1. A n1 ∈ M) ⟶ P ({w. ∃m. m < n ∧ w ∈ A m}) ≤ psum (λn1. P (A n1)) n	350		0.14	
+probability	prob_union_bound	ok		prob_space M P ⟶ (∀n. A n ∈ M) ⟶ (∀w. w ∈ C ⟷ (∃n. w ∈ A n)) ⟶ (∀n. psum (λn1. P (A n1)) n ≤ b) ⟶ P C ≤ b	96		0.03	
+probability	psum_zero	ok		(∀k. u k = 0) ⟶ psum u n = 0	154		0.02	
+probability	prob_null_union	ok		prob_space M P ⟶ (∀n. A n ∈ M) ⟶ (∀n. P (A n) = 0) ⟶ (∀w. w ∈ C ⟷ (∃n. w ∈ A n)) ⟶ P C = 0	198		0.04	
+probability	small_inverse	ok		0 < e ⟶ (∃N. ∀n. N ≤ n ⟶ 1 / (of_nat n + 1) < e)	346		0.05	
+probability	small_inverse_pos	ok		0 < 1 / (of_nat n + 1)	166		0.02	
+probability	rv_le	ok		random_var M X ⟶ {w. X w ≤ c} ∈ M	6		0.00	
+probability	rv_gt	ok		sigma_algebra M ⟶ random_var M X ⟶ {w. c < X w} ∈ M	81		0.01	
+probability	rv_lt	ok		sigma_algebra M ⟶ random_var M X ⟶ {w. X w < c} ∈ M	472		0.06	
+probability	rv_ge	ok		sigma_algebra M ⟶ random_var M X ⟶ {w. c ≤ X w} ∈ M	69		0.01	
+probability	rv_const	ok		sigma_algebra M ⟶ random_var M (λw. c)	34		0.00	
+probability	rv_neg	ok		sigma_algebra M ⟶ random_var M X ⟶ random_var M (λw. -(X w))	280		0.14	
+probability	rv_scale	ok		sigma_algebra M ⟶ random_var M X ⟶ random_var M (λw. c * X w)	611		0.09	
+probability	rv_max	ok		sigma_algebra M ⟶ random_var M X ⟶ random_var M Y ⟶ random_var M (λw. max (X w) (Y w))	110		0.02	
+probability	rv_min	ok		sigma_algebra M ⟶ random_var M X ⟶ random_var M Y ⟶ random_var M (λw. min (X w) (Y w))	110		0.02	
+probability	rv_indicator	ok		sigma_algebra M ⟶ A ∈ M ⟶ random_var M (λw. if w ∈ A then 1 else 0)	419		0.09	
+probability	fraction_between	ok		x < y ⟶ (∃n. ∃i. ∃j. x < of_nat i / (of_nat n + 1) - of_nat j / (of_nat n + 1) ∧ of_nat i / (of_nat n + 1) - of_nat j / (of_nat n + 1) < y)	1695		0.37	
+probability	event_rv_lt	ok		sigma_algebra M ⟶ random_var M X ⟶ random_var M Y ⟶ {w. X w < Y w} ∈ M	352		0.26	
+probability	event_rv_le	ok		sigma_algebra M ⟶ random_var M X ⟶ random_var M Y ⟶ {w. X w ≤ Y w} ∈ M	72		0.01	
+probability	rv_add_const	ok		sigma_algebra M ⟶ random_var M X ⟶ random_var M (λw. X w + c)	270		0.03	
+probability	rv_add	ok		sigma_algebra M ⟶ random_var M X ⟶ random_var M Y ⟶ random_var M (λw. X w + Y w)	340		0.04	
+probability	rv_same	ok		random_var M X ⟶ (∀w. X w = Y w) ⟶ random_var M Y	12		0.00	
+probability	rv_limit	ok		sigma_algebra M ⟶ (∀n. random_var M (X n)) ⟶ (∀w. seq_lim (λn. X n w) (Y w)) ⟶ random_var M Y	2530		0.43	
+probability	psum_cong	ok		(∀i. i < n ⟶ u i = v i) ⟶ psum u n = psum v n	596		0.21	
+probability	psum_nonneg	ok		(∀i. 0 ≤ u i) ⟶ 0 ≤ psum u n	131		0.02	
+probability	psum_add	ok		psum (λi. u i + v i) n = psum u n + psum v n	394		0.07	
+probability	psum_scale	ok		psum (λi. c * u i) n = c * psum u n	302		0.05	
+probability	psum_concat	ok		psum (λi. if i < m then u i else v (i - m)) (m + n) = psum u m + psum v n	1368		0.21	
+probability	simple_nonneg	ok		prob_space M P ⟶ (∀i. A i ∈ M) ⟶ E ∈ M ⟶ (∀w. w ∈ E ⟶ 0 ≤ s + psum (λi. if w ∈ A i then c i else 0) n) ⟶ 0 ≤ s * P E + psum (λi. c i * P ({w. w ∈ A i ∧ w ∈ E})) n	1978		1.01	
+probability	simple_varI	ok		(∀i. 0 ≤ c i) ⟶ (∀i. A i ∈ M) ⟶ (∀w. Z w = psum (λi. if w ∈ A i then c i else 0) n) ⟶ s = psum (λi. c i * P (A i)) n ⟶ simple_var M P Z s	63		0.05	
+probability	simple_pos	ok		prob_space M P ⟶ simple_var M P Z s ⟶ (∀w. 0 ≤ Z w) ⟶ 0 ≤ s	185		0.22	
+probability	simple_le	ok		prob_space M P ⟶ simple_var M P X s ⟶ simple_var M P Y t ⟶ (∀w. X w ≤ Y w + d) ⟶ s ≤ t + d	1907		0.78	
+probability	simple_same	ok		simple_var M P X s ⟶ (∀w. X w = Y w) ⟶ s = t ⟶ simple_var M P Y t	14		0.01	
+probability	simple_indicator	ok		A ∈ M ⟶ 0 ≤ c ⟶ simple_var M P (λw. if w ∈ A then c else 0) (c * P A)	381		0.05	
+probability	simple_const	ok		prob_space M P ⟶ 0 ≤ c ⟶ simple_var M P (λw. c) c	128		0.02	
+probability	simple_scale	ok		simple_var M P X s ⟶ 0 ≤ d ⟶ simple_var M P (λw. d * X w) (d * s)	414		0.14	
+probability	simple_add	ok		simple_var M P X s ⟶ simple_var M P Y t ⟶ simple_var M P (λw. X w + Y w) (s + t)	1385		0.47	
+probability	rv_case	ok		sigma_algebra M ⟶ A ∈ M ⟶ random_var M (λw. if w ∈ A then c else 0)	109		0.02	
+probability	rv_psum	ok		sigma_algebra M ⟶ (∀i. random_var M (X i)) ⟶ random_var M (λw. psum (λi. X i w) n)	294		0.05	
+probability	simple_rv	ok		prob_space M P ⟶ simple_var M P X s ⟶ random_var M X	249		0.10	
+probability	psum_mono	ok		(∀i. u i ≤ v i) ⟶ psum u n ≤ psum v n	169		0.02	
+probability	simple_bounds	ok		simple_var M P X s ⟶ (∃K. ∀w. 0 ≤ X w ∧ X w ≤ K)	457		0.26	
+probability	lower_sum_simple	ok		simple_var M P Z s ⟶ (∀w. Z w ≤ X w) ⟶ lower_sum M P X s	224		0.13	
+probability	simple_lower_sum	ok		lower_sum M P X s ⟶ (∃Z. simple_var M P Z s ∧ (∀w. Z w ≤ X w))	193		0.09	
+probability	expect_pos_ge	ok		expect_pos M P X m ⟶ simple_var M P Z s ⟶ (∀w. Z w ≤ X w) ⟶ s ≤ m	19		0.01	
+probability	expect_pos_least	ok		expect_pos M P X m ⟶ (∀Z. ∀s. simple_var M P Z s ∧ (∀w. Z w ≤ X w) ⟶ s ≤ b) ⟶ m ≤ b	47		0.02	
+probability	expect_pos_exists	ok		prob_space M P ⟶ (∀w. 0 ≤ X w) ⟶ (∀Z. ∀s. simple_var M P Z s ∧ (∀w. Z w ≤ X w) ⟶ s ≤ b) ⟶ (∃m. expect_pos M P X m)	244		0.10	
+probability	expect_pos_simple	ok		prob_space M P ⟶ simple_var M P Z s ⟶ expect_pos M P Z s	149		0.04	
+probability	expect_pos_nonneg	ok		prob_space M P ⟶ expect_pos M P X m ⟶ (∀w. 0 ≤ X w) ⟶ 0 ≤ m	74		0.01	
+probability	expect_pos_mono	ok		expect_pos M P X p ⟶ expect_pos M P Y q ⟶ (∀w. X w ≤ Y w) ⟶ p ≤ q	69		0.02	
+probability	expect_pos_below	ok		prob_space M P ⟶ expect_pos M P Y q ⟶ (∀w. 0 ≤ X w) ⟶ (∀w. X w ≤ Y w) ⟶ (∃m. expect_pos M P X m)	72		0.02	
+probability	expect_pos_same	ok		expect_pos M P X p ⟶ (∀w. X w = Y w) ⟶ p = q ⟶ expect_pos M P Y q	14		0.00	
+probability	layers	ok		prob_space M P ⟶ random_var M X ⟶ (∀w. 0 ≤ X w) ⟶ 0 < d ⟶ (∃Z. ∃s. simple_var M P Z s ∧ (∀w. of_nat N * d ≤ X w ∧ Z w = of_nat N * d ∨ X w < of_nat N * d ∧ Z w ≤ X w ∧ X w ≤ Z w + d))	1278		0.50	
+probability	layer_le	ok		T ≤ x ∧ z = T ∨ x < T ∧ z ≤ x ∧ x ≤ z + d ⟶ z ≤ x	67		0.01	
+probability	layer_sum	ok		T ≤ x ∧ x1 = T ∨ x < T ∧ x1 ≤ x ∧ x ≤ x1 + d ⟶ T ≤ y ∧ y1 = T ∨ y < T ∧ y1 ≤ y ∧ y ≤ y1 + d ⟶ 0 ≤ x ⟶ 0 ≤ y ⟶ v ≤ x + y ⟶ v ≤ K ⟶ K < T ⟶ 0 < d ⟶ 0 ≤ T ⟶ v ≤ x1 + y1 + 2 * d	637		0.09	
+probability	expect_pos_add	ok		prob_space M P ⟶ random_var M X ⟶ random_var M Y ⟶ (∀w. 0 ≤ X w) ⟶ (∀w. 0 ≤ Y w) ⟶ expect_pos M P X p ⟶ expect_pos M P Y q ⟶ expect_pos M P (λw. X w + Y w) (p + q)	1700		0.58	
+probability	expect_pos_scale	ok		prob_space M P ⟶ expect_pos M P X p ⟶ (∀w. 0 ≤ X w) ⟶ 0 ≤ c ⟶ expect_pos M P (λw. c * X w) (c * p)	942		0.16	
+probability	event_monotone_gap	ok		prob_space M P ⟶ (∀n. random_var M (X n)) ⟶ random_var M Z ⟶ (∀n. ∀w. X n w ≤ X (Suc n) w) ⟶ (∀w. seq_lim (λn. X n w) (Y w)) ⟶ (∀w. Z w ≤ Y w) ⟶ 0 < d ⟶ seq_lim (λn. P ({w. X n w + d < Z w})) 0	965		0.21	
+probability	nonneg_bound	ok		(∀w. 0 ≤ Z w ∧ Z w ≤ K) ⟶ (∃k. 0 ≤ k ∧ (∀w. Z w ≤ k))	267		0.04	
+probability	increasing_steps	ok		(∀n1. u n1 ≤ u (Suc n1)) ⟶ u n ≤ u (n + m)	510		0.06	
+probability	expect_pos_limit_le	ok		prob_space M P ⟶ (∀n. random_var M (X n)) ⟶ (∀n. ∀w. 0 ≤ X n w) ⟶ (∀n. expect_pos M P (X n) (p n)) ⟶ (∀n. ∀w. X n w ≤ X (Suc n) w) ⟶ (∀w. seq_lim (λn. X n w) (Y w)) ⟶ (∀w. Z w ≤ Y w) ⟶ simple_var M P Z s ⟶ (∀n. p n ≤ b) ⟶ s ≤ b	3473		0.69	
+probability	increasing_le_limit	ok		seq_lim u l ⟶ (∀n1. u n1 ≤ u (Suc n1)) ⟶ u n ≤ l	668		0.08	
+probability	expect_pos_monotone	ok		prob_space M P ⟶ (∀n. random_var M (X n)) ⟶ (∀n. ∀w. 0 ≤ X n w) ⟶ (∀n. expect_pos M P (X n) (p n)) ⟶ (∀n. ∀w. X n w ≤ X (Suc n) w) ⟶ (∀w. seq_lim (λn. X n w) (Y w)) ⟶ seq_lim p m ⟶ expect_pos M P Y m	268		0.08	
+probability	rv_up	ok		sigma_algebra M ⟶ random_var M X ⟶ random_var M (λw. if 0 ≤ X w then X w else 0)	424		0.09	
+probability	rv_down	ok		sigma_algebra M ⟶ random_var M X ⟶ random_var M (λw. if 0 ≤ X w then 0 else -(X w))	479		0.09	
+probability	part_bounds	ok		(0 ≤ (if 0 ≤ x then x else 0) ∧ 0 ≤ (if 0 ≤ x then 0 else -x)) ∧ x = (if 0 ≤ x then x else 0) - (if 0 ≤ x then 0 else -x)	614		0.07	
+probability	part_least	ok		x = u - v ⟶ 0 ≤ u ⟶ 0 ≤ v ⟶ (if 0 ≤ x then x else 0) ≤ u ∧ (if 0 ≤ x then 0 else -x) ≤ v	396		0.04	
+probability	expect_difference	ok		prob_space M P ⟶ random_var M U ⟶ random_var M V ⟶ (∀w. 0 ≤ U w) ⟶ (∀w. 0 ≤ V w) ⟶ expect_pos M P U p ⟶ expect_pos M P V q ⟶ (∀w. X w = U w - V w) ⟶ has_expect M P X (p - q)	982		0.32	
+probability	expect_parts	ok		has_expect M P X m ⟶ (∃p. ∃q. expect_pos M P (λw. if 0 ≤ X w then X w else 0) p ∧ expect_pos M P (λw. if 0 ≤ X w then 0 else -(X w)) q ∧ m = p - q)	11		0.01	
+probability	expect_space	ok		has_expect M P X m ⟶ prob_space M P	8		0.01	
+probability	expect_rv	ok		has_expect M P X m ⟶ random_var M X	11		0.01	
+probability	expect_of_pos	ok		prob_space M P ⟶ random_var M X ⟶ (∀w. 0 ≤ X w) ⟶ expect_pos M P X p ⟶ has_expect M P X p	257		0.03	
+probability	pos_of_expect	ok		has_expect M P X p ⟶ (∀w. 0 ≤ X w) ⟶ expect_pos M P X p	149		0.05	
+probability	expect_nonneg	ok		has_expect M P X p ⟶ (∀w. 0 ≤ X w) ⟶ 0 ≤ p	19		0.01	
 probability	fekete	noproof		subadditive u ⟶ (∃b. ∀n. b ≤ u n / of_nat n) ⟶ (∃l. seq_lim (λn. u n / of_nat n) l)	0		0.00	
 probability	borel_cantelli	noproof		prob_space M P ⟶ (∀n. A n ∈ M) ⟶ (∀n. psum (λi. P (A i)) n ≤ b) ⟶ P ({x. ∀N. ∃n. N ≤ n ∧ x ∈ A n}) = 0	0		0.00	
-probability	expect_indicator	noproof		prob_space M P ⟶ A ∈ M ⟶ has_expect M P (λw. if w ∈ A then 1 else 0) (P A)	0		0.00	
-probability	expect_add	noproof		has_expect M P X p ⟶ has_expect M P Y q ⟶ has_expect M P (λw. X w + Y w) (p + q)	0		0.00	
-probability	expect_scale	noproof		has_expect M P X p ⟶ has_expect M P (λw. c * X w) (c * p)	0		0.00	
-probability	expect_mono	noproof		has_expect M P X p ⟶ has_expect M P Y q ⟶ (∀w. X w ≤ Y w) ⟶ p ≤ q	0		0.00	
+probability	expect_indicator	ok		prob_space M P ⟶ A ∈ M ⟶ has_expect M P (λw. if w ∈ A then 1 else 0) (P A)	229		0.04	
+probability	expect_add	ok		has_expect M P X p ⟶ has_expect M P Y q ⟶ has_expect M P (λw. X w + Y w) (p + q)	957		0.23	
+probability	expect_scale	ok		has_expect M P X p ⟶ has_expect M P (λw. c * X w) (c * p)	931		0.17	
+probability	expect_mono	ok		has_expect M P X p ⟶ has_expect M P Y q ⟶ (∀w. X w ≤ Y w) ⟶ p ≤ q	271		0.03	
+probability	expect_same	ok		has_expect M P X p ⟶ (∀w. X w = Y w) ⟶ p = q ⟶ has_expect M P Y q	14		0.01	
+probability	expect_const	ok		prob_space M P ⟶ has_expect M P (λw. c) c	280		0.15	
+probability	expect_dominated	ok		random_var M X ⟶ has_expect M P Y q ⟶ (∀w. -(Y w) ≤ X w) ⟶ (∀w. X w ≤ Y w) ⟶ (∃p. has_expect M P X p)	811		0.11	
+probability	expect_bounded	ok		prob_space M P ⟶ random_var M X ⟶ (∀w. -K ≤ X w) ⟶ (∀w. X w ≤ K) ⟶ (∃p. has_expect M P X p)	60		0.01	
+probability	markov	ok		has_expect M P X p ⟶ (∀w. 0 ≤ X w) ⟶ 0 ≤ c ⟶ c * P ({w. c ≤ X w}) ≤ p	246		0.05	
+probability	increasing_order	ok		(∀k. u k ≤ u (Suc k)) ⟶ m ≤ n ⟶ u m ≤ u n	47		0.01	
+probability	seq_lim_increasing	ok		(∀n. u n ≤ u (Suc n)) ⟶ (∀n. u n ≤ b) ⟶ (∃l. seq_lim u l ∧ l ≤ b)	865		0.20	
+probability	prob_null_below	ok		prob_space M P ⟶ A ∈ M ⟶ B ∈ M ⟶ P B = 0 ⟶ (∀w. w ∈ A ⟶ w ∈ B) ⟶ P A = 0	104		0.01	
+probability	prob_one_not	ok		prob_space M P ⟶ {w. Q w} ∈ M ⟶ P ({w. ¬(Q w)}) = 1 - P ({w. Q w})	320		0.09	
+probability	event_rv_eq	ok		sigma_algebra M ⟶ random_var M X ⟶ random_var M Y ⟶ {w. X w = Y w} ∈ M	255		0.04	
+probability	expect_pos_null	ok		prob_space M P ⟶ random_var M X ⟶ (∀w. 0 ≤ X w) ⟶ P ({w. X w = 0}) = 1 ⟶ expect_pos M P X 0	730		0.13	
+probability	expect_null	ok		prob_space M P ⟶ random_var M X ⟶ P ({w. X w = 0}) = 1 ⟶ has_expect M P X 0	974		0.36	
+probability	expect_sub	ok		has_expect M P X p ⟶ has_expect M P Y q ⟶ has_expect M P (λw. X w - Y w) (p - q)	105		0.02	
+probability	rv_sub	ok		sigma_algebra M ⟶ random_var M X ⟶ random_var M Y ⟶ random_var M (λw. X w - Y w)	77		0.01	
+probability	expect_ae_same	ok		has_expect M P X p ⟶ random_var M Y ⟶ P ({w. X w = Y w}) = 1 ⟶ has_expect M P Y p	894		0.15	
+probability	expect_zero_ae	ok		has_expect M P X 0 ⟶ (∀w. 0 ≤ X w) ⟶ P ({w. X w = 0}) = 1	999		0.25	
+probability	expect_monotone	ok		(∀n. has_expect M P (X n) (p n)) ⟶ (∀n. ∀w. X n w ≤ X (Suc n) w) ⟶ (∀w. seq_lim (λn. X n w) (Y w)) ⟶ seq_lim p m ⟶ has_expect M P Y m	1139		0.16	
+probability	rv_restrict	ok		sigma_algebra M ⟶ A ∈ M ⟶ random_var M X ⟶ random_var M (λw. if w ∈ A then X w else 0)	609		0.29	
+probability	rv_abs	ok		sigma_algebra M ⟶ random_var M X ⟶ random_var M (λw. abs (X w))	111		0.02	
+probability	rv_increasing	ok		sigma_algebra M ⟶ random_var M X ⟶ (∀u. ∀v. u ≤ v ⟶ g u ≤ g v) ⟶ random_var M (λw. g (X w))	976		0.30	
+probability	rv_square	ok		sigma_algebra M ⟶ random_var M X ⟶ random_var M (λw. X w * X w)	583		0.09	
+probability	rv_mult	ok		sigma_algebra M ⟶ random_var M X ⟶ random_var M Y ⟶ random_var M (λw. X w * Y w)	518		0.07	
+probability	seq_lim_cauchy	ok		(∀k. ∃N. ∀n. N ≤ n ⟶ abs (u n - u N) ≤ 1 / (of_nat k + 1)) ⟶ (∃l. seq_lim u l)	3300		0.70	
+probability	event_converges	ok		sigma_algebra M ⟶ (∀n. random_var M (X n)) ⟶ {w. ∃l. seq_lim (λn. X n w) l} ∈ M	3338		0.68	
+probability	prob_diverges	ok		(∀n. has_expect M P (X n) (p n)) ⟶ (∀n. ∀w. X n w ≤ X (Suc n) w) ⟶ seq_lim p l ⟶ P ({w. ∃b. seq_lim (λn. X n w) b}) = 1	1459		0.34	
+probability	beppo_levi	ok		(∀n. has_expect M P (X n) (p n)) ⟶ (∀n. ∀w. X n w ≤ X (Suc n) w) ⟶ seq_lim p l ⟶ (∃Y. has_expect M P Y l ∧ P ({w. seq_lim (λn. X n w) (Y w)}) = 1)	1056		0.49	
+probability	tail_sup	ok		(∀k. v k ≤ b) ⟶ (∃s. (∀k. n ≤ k ⟶ v k ≤ s) ∧ (∀c. (∀k. n ≤ k ⟶ v k ≤ c) ⟶ s ≤ c))	433		0.11	
+probability	dominated_convergence	ok		(∀n. has_expect M P (X n) (p n)) ⟶ has_expect M P Y q ⟶ (∀n. ∀w. abs (X n w) ≤ Y w) ⟶ (∀w. seq_lim (λn. X n w) (Z w)) ⟶ (∃z. has_expect M P Z z ∧ seq_lim p z)	5364		1.08	
 probability	jensen	noproof		(∀x. ∀y. ∀u. ∀v. 0 ≤ u ⟶ 0 ≤ v ⟶ u + v = 1 ⟶ g (u * x + v * y) ≤ u * g x + v * g y) ⟶ has_expect M P X p ⟶ has_expect M P (λw. g (X w)) q ⟶ g p ≤ q	0		0.00	
 probability	hoeffding_series	noproof		indep M P X ⟶ (∀i. ∀w. b i ≤ X i w ∧ X i w ≤ c i) ⟶ (∀i. has_expect M P (X i) (p i)) ⟶ 0 ≤ t ⟶ seq_lim (psum (λk. -(2 * t ^ (2::nat) / psum (λi. (c i - b i) ^ (2::nat)) n) ^ k / of_nat (fact k))) e ⟶ P ({w. t ≤ psum (λi. X i w - p i) n}) ≤ e	0		0.00	
 probability	azuma_series	noproof		martingale M P F X ⟶ (∀k. ∀w. abs (X (Suc k) w - X k w) ≤ c k) ⟶ 0 ≤ t ⟶ seq_lim (psum (λk. -(t ^ (2::nat) / (2 * psum (λi. c i ^ (2::nat)) n)) ^ k / of_nat (fact k))) e ⟶ P ({w. t ≤ X n w - X 0 w}) ≤ e	0		0.00	
@@ -2836,10 +2981,10 @@ transcendentals	real_log_convex_const	noproof		0 ≤ a ⟶ real_log_convex_on (�
 transcendentals	real_log_convex_product	noproof		finite k ⟶ (∀i. i ∈ k ⟶ real_log_convex_on (λx. f x i) s) ⟶ real_log_convex_on (λx. product k (f x)) s	0		0.00	
 transcendentals	real_log_convex_rpow_right	noproof		0 < a ⟶ real_log_convex_on (λx. a ^ x) s	0		0.00	
 transcendentals	real_log_convex_lim	noproof		¬(trivial_limit net) ⟶ (∀x. ∀y. ∀u. ∀v. x ∈ s ⟶ y ∈ s ⟶ 0 ≤ u ⟶ 0 ≤ v ⟶ u + v = 1 ⟶ tendsto_real (λi. f i (u * x + v * y)) (g (u * x + v * y)) net) ∧ eventually (λi. real_log_convex_on (f i) s) net ⟶ real_log_convex_on g s	0		0.00	
-concentration	psum_eq_sum	ok		psum f (Suc n) = sum ({0..n}) f	307		0.07	
-concentration	exp_seq_lim	ok		seq_lim (psum (λk. x ^ k / of_nat (fact k))) (exp x)	732		0.19	
+concentration	psum_eq_sum	ok		psum f (Suc n) = sum ({0..n}) f	307		0.06	
+concentration	exp_seq_lim	ok		seq_lim (psum (λk. x ^ k / of_nat (fact k))) (exp x)	732		0.14	
 concentration	hoeffding	ok		indep M P X ⟶ (∀i. ∀w. b i ≤ X i w ∧ X i w ≤ c i) ⟶ (∀i. has_expect M P (X i) (p i)) ⟶ 0 ≤ t ⟶ P ({w. t ≤ psum (λi. X i w - p i) n}) ≤ exp (-(2 * t ^ (2::nat) / psum (λi. (c i - b i) ^ (2::nat)) n))	18		0.02	
-concentration	azuma	ok		martingale M P F X ⟶ (∀k. ∀w. abs (X (Suc k) w - X k w) ≤ c k) ⟶ 0 ≤ t ⟶ P ({w. t ≤ X n w - X 0 w}) ≤ exp (-(t ^ (2::nat) / (2 * psum (λi. c i ^ (2::nat)) n)))	15		0.02	
+concentration	azuma	ok		martingale M P F X ⟶ (∀k. ∀w. abs (X (Suc k) w - X k w) ≤ c k) ⟶ 0 ≤ t ⟶ P ({w. t ≤ X n w - X 0 w}) ≤ exp (-(t ^ (2::nat) / (2 * psum (λi. c i ^ (2::nat)) n)))	15		0.20	
 expr	aval_test1	ok		aval (Plus (V 1) (N 5)) ((λx. 0)(1 := 7)) = 12	180		0.03	
 expr	aval_test2	ok		aval (Plus (V 0) (N 5)) ((λx. 0)(1 := 7)) = 5	136		0.02	
 expr	avalI_test1	ok		avalI ((λx. 0)(1 := 7)) (Plus (V 1) (N 5)) 12	50		0.01	

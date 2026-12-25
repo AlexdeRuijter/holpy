@@ -6,6 +6,20 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- **Basic probability proved in HolPy** (library, theory `probability`). About 150 theorems from the
+  axioms of `prob_space` alone: rules for events, union bound, continuity along increasing and
+  decreasing events, limits of real sequences, measurability of sums, products, maxima, limits and
+  increasing functions of variables, existence of expectations of dominated variables, Markov's
+  inequality (`markov`), almost sure equality, monotone convergence, Beppo Levi's theorem and
+  dominated convergence. The definition `simple_var` is a helper for these proofs.
+
+### Changed
+
+- **Four imports from Lean replaced by HolPy proofs** (library): `expect_indicator`, `expect_add`,
+  `expect_scale` and `expect_mono`. Nothing that rests on them needs Lean for them any more.
+
 ## [0.4.0] - 2026-12-25
 
 This release proves much more of the library and corrects what was false in it. 517
