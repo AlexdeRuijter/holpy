@@ -839,7 +839,8 @@ class _Terms(_Sets, _Carriers, _Limits, _Locals):
                         f"`{ast.unparse(e.left)}` has type {T}, "
                         f"`{ast.unparse(e.right)}` has type {r[1].get_type()}")
                 try:
-                    div = parser.parse_term(f"(_u::{T}) / (_v::{T})").fun.fun
+                    div = (Const("rat_divide", TFun(T, T, T)) if str(T) == "rat" else
+                           parser.parse_term(f"(_u::{T}) / (_v::{T})").fun.fun)
                 except Exception:
                     raise PyProofError(f"{self.loc(e)}: there is no division `/` on {T} "
                                        f"(in `{ast.unparse(e)}`)") from None

@@ -161,6 +161,8 @@ TEST_SAMPLES: dict[str, tuple[str, dict[str, str], str]] = {
     # holpy/macros/tests/embedded_test.py
     "int_linarith": ("int", {"i": "int", "j": "int"}, "i + 1 ≤ j"),
     "int_ring": ("int", {"i": "int", "j": "int"}, "i + j = j + i"),
+    "rat_linarith": ("rat", {"x": "rat", "y": "rat"}, "x ≤ y"),
+    "rat_ring": ("rat", {"x": "rat", "y": "rat"}, "x * y = y * x"),
     "real_linarith_cert": ("real", {"x": "real", "y": "real"}, "1 1, false"),
     # holpy/macros/tests/mp_arith_test.py::PlanTest
     "mp_arith": ("real", {"x": "real", "y": "real"}, "x ≤ y ∨ y ≤ x"),

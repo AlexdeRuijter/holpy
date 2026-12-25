@@ -114,7 +114,8 @@ def _tname(t: Term):
 
 #: The linear arithmetic macro of each numeric type, and the types whose facts it reads.
 LINARITH = {"nat": ("nat_linarith", ("nat",)), "real": ("real_linarith", ("real",)),
-            "int": ("int_linarith", ("nat", "int"))}
+            "int": ("int_linarith", ("nat", "int")),
+            "rat": ("rat_linarith", ("nat", "int", "rat"))}
 
 
 def _arith_facts(T: str | None, facts: list[ProofTerm]) -> list[ProofTerm]:
@@ -290,7 +291,7 @@ def _conjuncts(facts: list[ProofTerm]) -> list[ProofTerm]:
 
 def _resolve_linarith(c: _Compiler, st: ast.Assert, claim: Term, cited: list[ProofTerm],
                       facts: list[ProofTerm]) -> ProofTerm:
-    """``by(linarith, facts...)``: linear arithmetic over nat, int or real (kernel-checked)."""
+    """``by(linarith, facts...)``: linear arithmetic over nat, int, rat or real (kernel-checked)."""
     if claim == false:  # facts that contradict each other, at whichever type they do
         return _linarith_contradiction(c, st, cited or facts)
     macro = LINARITH.get(_tname(claim), (None,))[0]
@@ -322,7 +323,7 @@ def _linarith_contradiction(c: _Compiler, st: ast.Assert, facts: list[ProofTerm]
                             ) -> ProofTerm:
     """``False`` from comparisons that cannot all hold."""
     used = _conjuncts(facts)
-    for T in ("real", "nat", "int"):
+    for T in ("real", "nat", "int", "rat"):
         macro, mine = LINARITH[T][0], _arith_facts(T, used)
         if not any(_tname(f.prop) == T for f in mine):
             continue
@@ -353,8 +354,8 @@ def _resolve_nlinarith(c: _Compiler, st: ast.Assert, claim: Term, cited: list[Pr
     if _tname(claim) in EMBEDDINGS:
         return _embedded_nlinarith(c, st, claim, _conjuncts(cited or facts))
     if _tname(claim) != "real":
-        raise PyProofError(f"{c.loc(st)}: by(nlinarith) proves comparisons and equations of int "
-                           f"and real, "
+        raise PyProofError(f"{c.loc(st)}: by(nlinarith) proves comparisons and equations of int, "
+                           f"rat and real, "
                            f"not `{ast.unparse(st.test)}`")
     used = [f for f in _conjuncts(cited or facts) if _tname(f.prop) == "real"]
     hints = getattr(c, "hints", None)
@@ -404,7 +405,7 @@ def _resolve_nlinarith(c: _Compiler, st: ast.Assert, claim: Term, cited: list[Pr
 
 def _embedded_nlinarith(c: _Compiler, st: ast.Assert, claim: Term, facts: list[ProofTerm]
                         ) -> ProofTerm:
-    """``by(nlinarith)`` on int: the facts and the negated claim are moved to the
+    """``by(nlinarith)`` on int and rat: the facts and the negated claim are moved to the
     reals (:mod:`holpy.macros.embedded`) and refuted there."""
     T = _tname(claim)
     try:
@@ -422,8 +423,8 @@ def _embedded_nlinarith(c: _Compiler, st: ast.Assert, claim: Term, facts: list[P
 
 def _resolve_ring(c: _Compiler, st: ast.Assert, claim: Term, cited: list[ProofTerm],
                   facts: list[ProofTerm]) -> ProofTerm:
-    """``by(ring)``: an equation of nat by the ring normaliser ``nat_norm``, of int by
-    ``int_ring`` (its embedding in the reals), of real by
+    """``by(ring)``: an equation of nat by the ring normaliser ``nat_norm``, of int and rat by
+    ``int_ring`` and ``rat_ring`` (their embedding in the reals), of real by
     ``semiring_norm`` with the commutativity, associativity and distributivity laws
     (``REAL_RING_LAWS``, those the theory has). Both bring the two sides to a normal form
     and expand to primitive steps. For real, numeral coefficients and subtraction are handled
@@ -432,7 +433,7 @@ def _resolve_ring(c: _Compiler, st: ast.Assert, claim: Term, cited: list[ProofTe
     ``real_mult_comm`` and ``real_add_ldistrib`` have no proof there (axioms of the library)."""
     shown = ast.unparse(st.test)
     if not (claim.is_equals() and _tname(claim) in LINARITH):
-        raise PyProofError(f"{c.loc(st)}: by(ring) proves equations of nat, int or real, not `{shown}`")
+        raise PyProofError(f"{c.loc(st)}: by(ring) proves equations of nat, int, rat or real, not `{shown}`")
     try:
         if _tname(claim) == "nat":
             pl, pr = expand_powers(claim.lhs), expand_powers(claim.rhs)

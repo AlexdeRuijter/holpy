@@ -1,21 +1,24 @@
-"""Linear and ring arithmetic on ``int``, through its embedding in the reals.
+"""Linear and ring arithmetic on ``int`` and ``rat``, through their embedding in the reals.
 
-``int_linarith goal`` proves a comparison, an equation, the negation of one, or ``false``
-from the previous facts; ``int_ring`` proves an equation that holds in every commutative
-ring. Both move the facts to ``real``: with ``φ`` the embedding ``of_int``,
+``int_linarith goal`` and ``rat_linarith goal`` prove a comparison, an equation, the negation
+of one, or ``false`` from the previous facts; ``int_ring`` and ``rat_ring`` prove an equation
+that holds in every commutative ring. All of them move the facts to ``real``: with ``φ`` the
+embedding (``of_int``, ``of_rat``),
 
 * ``a ≤ b`` becomes ``φ a ≤ φ b`` and ``φ`` is pushed through ``+ - * ^``, negation and
-  numerals, so what remains under ``φ`` is an atom;
+  numerals (for rat also through division and through int), so what remains under ``φ`` is an
+  atom;
 * on int a strict fact is first made integral, ``a < b`` becoming ``a + 1 ≤ b``;
-* an atom ``of_nat n`` is not negative, and a fact on nat is used like the others.
+* an atom ``of_nat n`` is not negative, and a fact on nat (for rat also one on int) is used
+  like the others.
 
 The real facts are refuted by a ``real_poly_cert`` line or the equation is proved by
 ``real_ring``, so products are multiplied out and compared as polynomials. The search is over
 the rationals: the ``+ 1`` step covers the usual off-by-one reasoning on int, but a claim that
 needs divisibility (``2 * x = 1`` has no solution) is not proved.
 
-The macros are level 1. Their expansion uses the laws in :data:`EMBEDDINGS`, which ``int``
-proves, and the expansions of ``real_poly_cert`` and ``real_ring``.
+The macros are level 1. Their expansion uses the laws in :data:`EMBEDDINGS`, which ``int`` and
+``rat`` prove, and the expansions of ``real_poly_cert`` and ``real_ring``.
 """
 
 from __future__ import annotations
@@ -77,11 +80,19 @@ EMBEDDINGS = {
         ops={"plus": "real_of_int_add", "minus": "real_of_int_minus", "times": "real_of_int_mul",
              "uminus": "real_of_int_neg", "power": "real_of_int_pow"},
         less_add1="int_less_add1"),
+    "rat": Embedding(
+        "rat", "of_rat", eq="real_of_rat_eq", le="real_of_rat_leq", lt="real_of_rat_lt",
+        less_def="rat_less_def", antisym="rat_le_antisym",
+        zero="real_of_rat_0", one="real_of_rat_1", of_nat="real_of_rat_of_nat",
+        ops={"plus": "real_of_rat_add", "minus": "real_of_rat_minus", "times": "real_of_rat_mul",
+             "uminus": "real_of_rat_neg", "power": "real_of_rat_pow",
+             "rat_divide": "real_of_rat_divide", "rat_inverse": "real_of_rat_inverse"},
+        embeds={"rat_of_int": "real_of_rat_of_int"}),
 }
 
 
 def _embedding(t: Term) -> Embedding | None:
-    """The embedding for a comparison or an equation ``t`` between int terms."""
+    """The embedding for a comparison or an equation ``t`` between int or rat terms."""
     if not (t.is_compares() or t.is_equals()):
         return None
     return EMBEDDINGS.get(getattr(t.arg.get_type(), "name", ""))
@@ -112,14 +123,14 @@ def to_real(t: Term, atoms: list[Term]) -> ProofTerm:
 
 
 def fact_to_real(pt: ProofTerm, atoms: list[Term]) -> ProofTerm:
-    """A comparison or an equation on nat or int (or a negated comparison) as a real one."""
+    """A comparison or an equation on nat, int or rat (or a negated comparison) as a real one."""
     p = pt.prop
     q = p.arg if p.is_not() else p
     if (q.is_compares() or q.is_equals()) and q.arg.get_type() == NatType:
         return nat_fact_to_real(pt, atoms)
     emb = _embedding(q)
     if emb is None:
-        raise LinarithException(f"not a comparison on nat or int: {p}")
+        raise LinarithException(f"not a comparison on nat, int or rat: {p}")
     if q.is_greater() or q.is_greater_eq():
         cv = rewr_conv("greater_def" if q.is_greater() else "greater_eq_def")
         return fact_to_real(pt.on_prop(arg_conv(cv) if p.is_not() else cv), atoms)
@@ -197,7 +208,7 @@ def embedded_ring(type_name: str, goal: Term) -> ProofTerm:
 
 
 def embedded_step(goal: Term, pts: list[ProofTerm]) -> ProofTerm:
-    """The line ``int_linarith goal``, by the type ``goal`` compares."""
+    """The line ``int_linarith goal`` or ``rat_linarith goal``, by the type ``goal`` compares."""
     q = goal.arg if goal.is_not() else goal
     return ProofTerm(f"{q.arg.get_type()}_linarith", args=goal, prevs=pts)
 
@@ -232,9 +243,25 @@ class IntLinarithMacro(_Linarith):
     basis = _merged(_USED, _LAWS["int"])
 
 
+@register_macro("rat_linarith")
+class RatLinarithMacro(_Linarith):
+    """``rat_linarith goal``: linear arithmetic on rat."""
+
+    type_name = "rat"
+    basis = _merged(_USED, _LAWS["int"], _LAWS["rat"])
+
+
 @register_macro("int_ring")
 class IntRingMacro(_Ring):
     """``int_ring lhs = rhs``: an identity of commutative rings on int."""
 
     type_name = "int"
     basis = _merged(_USED, _LAWS["int"])
+
+
+@register_macro("rat_ring")
+class RatRingMacro(_Ring):
+    """``rat_ring lhs = rhs``: an identity of commutative rings on rat."""
+
+    type_name = "rat"
+    basis = _merged(_USED, _LAWS["int"], _LAWS["rat"])

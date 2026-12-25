@@ -52,6 +52,13 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - **A stored `compute` step checks without pyproof.** The macro was registered only when
   `holpy.pyproof` was imported, so a library proof with such a step failed when the theory
   was just loaded or replayed. Loading `nat` now registers it.
+- **`rat` is constructed** (library), as the reals that are a quotient of two ints, with
+  `type.def`. It was a type without a definition and four statements without proof. They are
+  proved, and `rat` gains 0, 1, negation, inverse, division, powers, an order, `rat_of_int`,
+  `of_rat` and the laws of an ordered field.
+- **Arithmetic on rat** (macros and pyproof). `rat_linarith` and `rat_ring` work like those of
+  int. `by(linarith)`, `by(nlinarith)`, `by(ring)` and `by(auto)` read rat, `rat` joins the
+  casts between `int` and `real`, and `x / y` on rat is `rat_divide`.
 - **Type definitions** (trusted: `holpy/server/items.py`). A theory item `type.def` cuts a new
   type out of an existing one: given a predicate and an earlier theorem that something
   satisfies it, it adds the type, the two maps between the types and the two axioms of HOL's
