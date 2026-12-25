@@ -1434,23 +1434,6 @@ class _Compiler(_Terms, _Discharge, _Rewriting, _Matching, _Bindings, _Scoping):
                 return self.rewrite_with(claim.lhs, claim.rhs, eqs, "", "")
             except PyProofError:
                 pass
-            for k, (_, h) in enumerate(eqs):  # one of them is the equation the claim becomes
-                if len(eqs) < 2:
-                    break
-                try:
-                    link = self.rewrite_with(claim, None, eqs[:k] + eqs[k + 1:], "", "")
-                except PyProofError:
-                    continue
-                for f in (h, beta_pt(h).symmetric() if h.prop.is_equals() else h):
-                    if beta(f.prop) == beta(link.rhs):
-                        return link.symmetric().equal_elim(beta_pt(f))
-            for k, (_, h) in enumerate(eqs):  # or the others rewrite it into the claim
-                got = self.rewrite_facts(claim, [h], eqs[:k] + eqs[k + 1:]) if eqs[1:] else None
-                if got is not None:
-                    return got
-        got = congruence(claim, cited)
-        if got is not None:
-            return got
         pool = others + [f for f in facts if all(f is not g for g in cited)]
         try:
             link = self.rewrite_with(claim, None, eqs, "", "")  # claim = claim'
@@ -1473,7 +1456,22 @@ class _Compiler(_Terms, _Discharge, _Rewriting, _Matching, _Bindings, _Scoping):
                     continue
                 if beta(flink.rhs) == beta(link.rhs):
                     return link.symmetric().equal_elim(beta_pt(flink.equal_elim(f)))
-        return None
+        if claim.is_equals() and not others:
+            for k, (_, h) in enumerate(eqs):  # one of them is the equation the claim becomes
+                if len(eqs) < 2:
+                    break
+                try:
+                    link = self.rewrite_with(claim, None, eqs[:k] + eqs[k + 1:], "", "")
+                except PyProofError:
+                    continue
+                for f in (h, beta_pt(h).symmetric() if h.prop.is_equals() else h):
+                    if beta(f.prop) == beta(link.rhs):
+                        return link.symmetric().equal_elim(beta_pt(f))
+            for k, (_, h) in enumerate(eqs):  # or the others rewrite it into the claim
+                got = self.rewrite_facts(claim, [h], eqs[:k] + eqs[k + 1:]) if eqs[1:] else None
+                if got is not None:
+                    return got
+        return congruence(claim, cited)
 
     def intro(self, claim: Term, facts: list[ProofTerm], depth: int = 0
               ) -> tuple[ProofTerm | None, list[str]]:
