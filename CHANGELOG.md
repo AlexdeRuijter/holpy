@@ -8,6 +8,11 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- **`by(blast)`** (pyproof). First-order goals with quantifiers, sets, `if`, `abs` and
+  arithmetic on nat, int, rat and real are proved by kernel steps, where only the oracle
+  `by(z3)` could do them in one step. See `docs/z3.md`.
+- **`scripts/replace_z3.py`** replaces the `z3` steps in stored proofs by kernel steps, for the
+  library or for theory files elsewhere (`--dir`).
 - **`int` is constructed** (library). It was a type without a definition, and its arithmetic
   was stated without proof. An int is now `of_nat n` or `neg_suc m` (which is `-(m + 1)`),
   with the operations defined by cases. All 184 older statements of `int` have proofs, except
