@@ -305,6 +305,10 @@ with the same results.
   line needs them.
 - **The tutorial installs HolPy from the checkout that holds it** (docs, #191). Its first cell
   installed an old development branch, so the next cell failed in a clean environment (#173).
+- **A release is blocked when no tests run** (workflows). The test jobs piped pytest into `tee`,
+  which hid its exit code, so an empty test run could pass. pytest's exit code now decides, in
+  the release and in CI on Linux. CI's check of the built wheel imported the checkout; it now
+  imports the installed wheel.
 
 ### Known issues
 

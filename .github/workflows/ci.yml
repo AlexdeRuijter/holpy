@@ -38,8 +38,8 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
       - run: pip install -e ".[dev]"
-      - run: python -m pytest holpy -n auto --dist loadfile -q -p no:cacheprovider --continue-on-collection-errors -rfE | tee pytest.txt
-      - run: python scripts/compare_test_baseline.py pytest.txt docs/test_baseline.txt
+      # pytest's own exit code decides: it is not 0 for a failure, an error or an empty collection.
+      - run: python -m pytest holpy -n auto --dist loadfile -q -p no:cacheprovider --continue-on-collection-errors -rfE
 
   # The tests of the scripts, among them the replay of every library proof that was compiled
   # from scripts/library_pyproofs. Slow, so one Python version only.
@@ -79,10 +79,20 @@ jobs:
       - run: python -m build
       - run: twine check dist/*
       - run: |
-          python -m venv $RUNNER_TEMP/venv
-          $RUNNER_TEMP/venv/bin/pip install dist/*.whl
-          cd $RUNNER_TEMP
-          python -c "import holpy; print(holpy.__version__); from holpy.logic import basic; basic.load_theory('real')"
+          python -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install dist/*.whl
+          cd "$RUNNER_TEMP"
+          "$RUNNER_TEMP/venv/bin/python" - <<'EOF'
+          import sys
+          from pathlib import Path
+          import holpy
+          from holpy.logic import basic
+          print(holpy.__version__, holpy.__file__)
+          # the installed wheel, not the checkout
+          if not Path(holpy.__file__).resolve().is_relative_to(Path(sys.prefix).resolve()):
+              raise SystemExit("holpy was not imported from the wheel's environment")
+          basic.load_theory("real")
+          EOF
 
   # Library check at both ends of the supported z3-solver range.  docs/library_check.tsv was
   # generated with 5.3.2.0; theorems in scripts/z3_brittle.txt may differ (see docs/z3.md).
