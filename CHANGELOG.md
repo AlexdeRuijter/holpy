@@ -175,6 +175,14 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   same tables and errors as Lark's loop), rewriting skips rules whose head cannot match, and
   types are shared instead of copied when a substitution changes nothing. The test suite runs
   in parallel with `pytest -n auto --dist loadfile` (`pytest-xdist`, a new dev dependency).
+- **The library's proofs are stored in less than half the lines** (library). 121,775 to 56,890
+  proof lines, and the theory files take 15 instead of 51 MB. No statement was changed. The
+  pyproof sources were recompiled, and every other proof went through the compiler's last pass
+  with the new `scripts/shorten_proofs.py`, which also works on theories outside the library
+  (`--dir`). It keeps a shorter proof only if the kernel checks it and its expansion to
+  primitive rules (`holpy.proofs.expand(..., Level.PRIMITIVE)`) is printed, read back and
+  checked without any macro that is not an oracle. Theory files are written with one proof line
+  per text line, also by `prove_library_gaps.py`, `check_theory(rewrite=True)` and `JSONTheory`.
 
 ### Fixed
 
@@ -241,6 +249,10 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
   Over the whole library, with all corrections above: ok 2,800 to 2,874, without proof 1,197
   to 1,160, `sorry` 8 to 4, failing 1 to 0.
+- **Every proof expanded to primitive rules can be read back** (proofs). For about 40 library
+  proofs the printed expansion could not be parsed: a variable name used at two types, or a
+  type that would have to be printed on an operator symbol. Types are now printed where a proof
+  line needs them.
 
 ## [0.3.0] - 2026-12-17
 

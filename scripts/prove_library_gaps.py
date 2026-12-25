@@ -48,6 +48,8 @@ from holpy.logic import basic, context  # noqa: E402
 from holpy.logic.conv import arg_conv, beta_norm_conv, rewr_conv, then_conv, top_conv, \
     top_sweep_conv  # noqa: E402
 from holpy.logic.logic import apply_theorem  # noqa: E402
+from holpy.proofs import write_theory  # noqa: E402
+from holpy.pyproof.compress import compress  # noqa: E402
 from holpy.server import items, server  # noqa: E402
 from holpy.syntax import parser, printer  # noqa: E402
 from holpy.syntax.settings import global_setting  # noqa: E402
@@ -957,7 +959,7 @@ def process(thy_name: str, write: bool, targets: Dict[str, Dict[str, Callable[[]
         if build is not None:
             with context.fresh_context(vars=raw["vars"]):
                 prop = parser.parse_term(raw["prop"])
-                pt = build()
+                pt = compress(build())
                 assert pt.prop == prop and not pt.hyps, (raw["name"], str(pt.th))
                 lines = export_lines(pt)
                 state = server.parse_proof(lines)  # as the loader reads it
@@ -976,7 +978,7 @@ def process(thy_name: str, write: bool, targets: Dict[str, Dict[str, Callable[[]
             theory.thy.unchecked_extend(item.get_extension())
     assert done == len(targets[thy_name]), "a target is missing from %s.json" % thy_name
     if write:
-        path.write_text(json.dumps(data, indent=4, ensure_ascii=False, sort_keys=True), encoding="utf-8")
+        write_theory(path, data)
     return done
 
 
@@ -994,7 +996,7 @@ def store_new_statements(only: List[str] = None) -> None:
         before = len(data["content"])
         insert_new(thy_name, data["content"])
         if len(data["content"]) != before:
-            path.write_text(json.dumps(data, indent=4, ensure_ascii=False, sort_keys=True), encoding="utf-8")
+            write_theory(path, data)
 
 
 def main() -> int:
