@@ -423,5 +423,14 @@
       "LE_C",
       "IN_UNIV"
     ]
+  },
+  "set.gspec_def": {
+    "from": [
+      "GSPEC",
+      "I_THM"
+    ]
+  },
+  "set.setspec_def": {
+    "name": "SETSPEC"
   }
 }

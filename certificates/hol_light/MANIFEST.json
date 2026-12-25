@@ -1,5 +1,5 @@
 {
- "certified": "97c430450080b52f2696e4ce002bd9e19f5af7d9e6aa289295f832e6caf2bb8a",
+ "certified": "6e82419bf2657d9f746d928da06bd65d55bd69df0bfc30cfcad96c7a9ec714fa",
  "entries": {
   "floor.integer_add_conj": {
    "pair": "8ae247d7a3a52e7c964cfad12a951f4d800e7f7579e5f4ad074874974030ecd6",
@@ -1091,6 +1091,11 @@
    "record": "ebc07aaef850b4bfccc79c7eab3df0e349f79c696ff65271622e01a27e575d9f",
    "script": "28bbf8455cce25bd339c7e12614117e46339af94835cc9a683bb785539f5b94c"
   },
+  "realintegral.real_beppo_levi_monotone_convergence_increasing_conj": {
+   "pair": "0088a13c016045c9ab33a297ac6b03a9c2e672fdc371434f260b17c5f4dd0a90",
+   "record": "2083bec98ddc9920a15bb775f3c046b5f0a1bba1260396092830256c09dd3cac",
+   "script": "5712c677e7150a76b69cd5a3c311a110179f8df5fc2436c87c1b659370f1a453"
+  },
   "realintegral.real_fundamental_theorem_of_calculus_conj": {
    "pair": "1a211f2b0badc19cb93e6dad30d7372cb2d268a21d1b429f4f77295a2a422038",
    "record": "6ebeedf77968e94e5608a7df3cc85e87ea85077ac54e98fe1ab21a00fda78135",
@@ -1266,6 +1271,11 @@
    "record": "76e97f5f0ce2424d12dd121bd6ffcd41342ec19682fc274db697f110adcaed39",
    "script": "96769002653c243bfb6e901c6886778eeca4aa5df176efd753654d99b4ceba46"
   },
+  "set.gspec_def": {
+   "pair": "4e6c2ad3b7eaf59bba14f505498e74d7e75a2efbfedd1f6b6ada3ccd858e84d1",
+   "record": "3fd4500c7c4d6d1fd13b2bf9f68400f0740e3a6e3577ab3c041516f72c7e7ddd",
+   "script": "3198d8198e5b9411c33994acbff5d87fb72a1154f1f5ff0e07b6b88b3111fbcc"
+  },
   "set.image_def": {
    "pair": "7ca620a310415c7721a4736b396b80864309c445d7fc92d806e6816ce20e8f0b",
    "record": "b9af794d47dad53734b7167e56d61d6547b304248244e1c9497063a2564b657c",
@@ -1296,6 +1306,11 @@
    "record": "0c34e1c08e2bd3a67a5b792b2a726a2085d2d23aa9d78a4701f7b6599ad1eb9f",
    "script": "15e662fb33ec5aa13e9ef43f4c3e7d0a5e31e054bc1f298adbf64dcd81feec3b"
   },
+  "set.setspec_def": {
+   "pair": "a58d6e4a8718a3e4bb4a625dd10e7d281379ff2cbdc5ef2da4180d25abfd29b6",
+   "record": "26f3bef25713082f2f5a6ce879713947a6efdad2da8a7a580413ff581a30f96b",
+   "script": "6c98086d75521484628b78ddfb922cbbb0d2cfb5df64105f41087b39a5c3ef72"
+  },
   "set.subset_def": {
    "pair": "dc735790cc09103427b8ef5e771037017e4199c3ee064d4b2b6571f1803441ed",
    "record": "cedddd039d1e241ad16812d891553e7f9e0179b5cfb6303bb4d1c67c7ec06863",
@@ -1317,7 +1332,7 @@
    "script": "63de4e97a9fb141cdd097a4eee2cd5b4ff9d37c31a7c209f06da5b85962f1827"
   }
  },
- "map": "61c4013b3fadb569bf94f21d2808ee407b4429b0efad25c4d4663e970d85b93d",
+ "map": "78e19a0a290866b215445bb25c0af39fedbd695fec900c359ef369ebf96a3277",
  "prelude": "667b67f577505df6a54df084d7198330415818c4b152898e4981042c65a19fff",
- "root": "e51492c5ef2a6297cb19be3ab7b1b5621570c50771dd177ed4e61d7d9cd6ad68"
+ "root": "3aff00e9fd1224f972e8cd9d98b2f4da2931042fdb350397bb52cf11142c471b"
 }

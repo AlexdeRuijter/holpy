@@ -3243,6 +3243,34 @@
   "statement_sha256": "6b06f0f5d3f64efb80940d5d4a2508401660a619e526a34321a1d9620ba6d1e7",
   "target_sha256": "50497fa1d537054bde309eb6442c61c3f909ba5cf3a29a8e3552cb69f411a32d"
  },
+ "realintegral.real_beppo_levi_monotone_convergence_increasing_conj": {
+  "context": "analysis",
+  "name": "REAL_BEPPO_LEVI_MONOTONE_CONVERGENCE_INCREASING",
+  "obligations": [
+   "logic_base.conjD1",
+   "logic_base.conjD2",
+   "logic_base.conjI",
+   "logic_base.exE",
+   "logic_base.exI",
+   "metric.real_bounded_def",
+   "nat.nat_Suc_inject",
+   "nat.nat_induct",
+   "nat.nat_zero_Suc_neq",
+   "realanalysis.tendsto_real_def",
+   "realintegral.real_integrable_on_def",
+   "realintegral.real_integral_def",
+   "realintegral.real_negligible_measure_0",
+   "set.diff_def",
+   "set.gspec_def",
+   "set.setspec_def",
+   "set.univ_def"
+  ],
+  "result": "proved",
+  "script_sha256": "5712c677e7150a76b69cd5a3c311a110179f8df5fc2436c87c1b659370f1a453",
+  "source": "hol_light",
+  "statement_sha256": "88cc60dcd49b5dec599b14bf751a705d803df6b81511cd3043b1b18c267330ca",
+  "target_sha256": "229be40dbbf56918ae94f34cf306ffd9a43741accfcbc686c12781994091df17"
+ },
  "realintegral.real_fundamental_theorem_of_calculus_conj": {
   "context": "analysis",
   "name": "REAL_FUNDAMENTAL_THEOREM_OF_CALCULUS",
@@ -3838,6 +3866,22 @@
   "statement_sha256": "14183c91b5f82004d5cdcc06efafc06552c8ab02e586760b6c9b18d52443a999",
   "target_sha256": "18ce7399d66adb7931eb21143bb371ed15a5572c79da01ae63a5fb87c6996a41"
  },
+ "set.gspec_def": {
+  "from": [
+   "GSPEC",
+   "I_THM"
+  ],
+  "obligations": [
+   "set.gspec_def",
+   "set.member_collect",
+   "set.member_ext"
+  ],
+  "result": "proved",
+  "script_sha256": "3198d8198e5b9411c33994acbff5d87fb72a1154f1f5ff0e07b6b88b3111fbcc",
+  "source": "hol_light",
+  "statement_sha256": "2b223845ae4d1e874d8b5ffb7695c5bb1bd481cbf595cad57e9ec0eabefe690d",
+  "target_sha256": "158ad14a56300a15a257d0c400ba2a4d21dc50a99140ae22a89d34b707edb4a6"
+ },
  "set.image_def": {
   "name": "IMAGE",
   "obligations": [
@@ -3936,6 +3980,20 @@
   "source": "hol_light",
   "statement_sha256": "081507397fb110a1eb391d80a1724b08089151c2dccfa20c9ab0086cc45dfcee",
   "target_sha256": "b6dd24e3a5b5b82febe2f32170e78886a0a55dda2f439f272dee663046a29914"
+ },
+ "set.setspec_def": {
+  "name": "SETSPEC",
+  "obligations": [
+   "logic_base.conjD1",
+   "logic_base.conjD2",
+   "logic_base.conjI",
+   "set.setspec_def"
+  ],
+  "result": "proved",
+  "script_sha256": "6c98086d75521484628b78ddfb922cbbb0d2cfb5df64105f41087b39a5c3ef72",
+  "source": "hol_light",
+  "statement_sha256": "536aef5350ed9218c1d7d8417438236efe61b989ab969ff2c4e5872447e94ceb",
+  "target_sha256": "a2adcef4d37a714a65619bb4d2d436c46b7270da8899b736841eb6707baffcc7"
  },
  "set.subset_def": {
   "name": "SUBSET",
