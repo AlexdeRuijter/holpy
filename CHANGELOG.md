@@ -45,6 +45,16 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Fixed
 
+- **A definition may use only what is already defined** (trusted: `holpy/server/items.py`).
+  Loading accepted a definition that used an overloaded constant at a type where it had no
+  definition yet. The later definition at that type could then use the first one, so that a
+  constant was defined by its own negation and `false` could be proved. `def`, `def.ind`,
+  `def.pred` and `type.def` items now refuse this, also when the use goes through other
+  definitions, through another instance of the constant's own type, or through a type that
+  does not exist yet. A second `overloaded` declaration of a constant is refused as well: it
+  forgot which instances were defined, so each could be defined again.
+- **`closed_in` of `topology`** (library) used `-` on sets, which has no definition. It uses
+  `diff` now.
 - **Three statements of `int`** (library). `sub_move_0_l` and `le_le_sub_lt` were false: they
   now say `n - m = 0 ⟷ -m = -n` (it had `-m = n`) and conclude `p ≤ q` (it had `p < q`).
   `int_power_1` had an int as exponent, for which there is no power; it says

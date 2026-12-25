@@ -3,7 +3,7 @@
     {"args": ["a"], "name": "topology", "ty": "type.ax"},
     {"name": "open_in", "ty": "def.ax", "type": "'a topology ⇒ 'a set ⇒ bool"},
     {"name": "top_total_space", "prop": "top_total_space S = ⋃({U. open_in S U})", "ty": "def", "type": "'a topology ⇒ 'a set"},
-    {"name": "closed_in", "prop": "closed_in S A ⟷ ⋃S - A ∈ S", "ty": "def", "type": "'a set set ⇒ 'a set ⇒ bool"},
+    {"name": "closed_in", "prop": "closed_in S A ⟷ diff (⋃S) A ∈ S", "ty": "def", "type": "'a set set ⇒ 'a set ⇒ bool"},
     {"name": "is_topology", "prop": ["is_topology S ⟷ ", "(∀U. ∀V. open_in S U ⟶ open_in S V ⟶ open_in S (U ∪ V)) ∧ ", "(∀K. (∀U. U ∈ K ⟶ open_in S U) ⟶ open_in S (⋃K))"], "ty": "def", "type": "'a topology ⇒ bool"},
     {"name": "open_empty", "num_gaps": 0, "proof": [
         {"args": "is_topology S", "id": "0", "prevs": [], "rule": "assume", "th": "is_topology S ⊢ is_topology S"},
