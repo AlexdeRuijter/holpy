@@ -23,6 +23,11 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - **Chernoff's bound** (library, theory `concentration`): `chernoff` for sums of independent
   variables and `chernoff_mean` for variables with the same exponential moment, proved in HolPy
   without an import.
+- **Borel sets and the uniform law** (library, new theory `uniform_law`, 35 items). `borel_reals` is
+  the least sigma-algebra on the reals with the half-lines, and `uniform_prob u v A` is the measure
+  of the part of `A` in `[u, v]` divided by `v - u`. It is a probability (`uniform_space`), a bounded
+  nonnegative Borel function is integrable on `[u, v]` (`uniform_integrable`), and its expectation
+  is the integral divided by `v - u` (`uniform_expect`).
 - **Measures of countable unions** (library). `has_real_measure_nested_unions` and
   `has_real_measure_countable_real_negligible_unions` in `realintegral` are proved; they were
   stated without proof. Their proofs use monotone convergence

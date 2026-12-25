@@ -1645,6 +1645,39 @@ product_probability	factor_indicator	ok		prob_space M P ⟶ random_var M X ⟶ e
 product_probability	prod_upto	ok		indep M P X ⟶ (∀V. ∀v. (∀i. has_expect M P (V i) (v i) ∧ (∀w. 0 ≤ V i w) ∧ (∀c. event_of (X i) ({w. c < V i w})) ∧ (i < k ∨ (∃A. event_of (X i) A ∧ (∀w. V i w = (if w ∈ A then 1 else 0))))) ⟶ has_expect M P (λw. pprod (λi. V i w) n) (pprod v n))	1148		0.51	
 product_probability	event_of_level	ok		(∀C. sigma_algebra C ⟶ random_var C X ⟶ random_var C U) ⟶ event_of X ({w. c < U w})	19		0.01	
 product_probability	expect_prod	ok		indep M P X ⟶ (∀i. has_expect M P (U i) (p i)) ⟶ (∀i. ∀w. 0 ≤ U i w) ⟶ (∀i. ∀C. sigma_algebra C ⟶ random_var C (X i) ⟶ random_var C (U i)) ⟶ has_expect M P (λw. pprod (λi. U i w) n) (pprod p n)	952		0.23	
+uniform_law	borel_in	ok		A ∈ borel_reals ⟷ event_of (λx. x) A	30		0.01	
+uniform_law	borel_least	ok		sigma_algebra C ⟶ random_var C (λx. x) ⟶ A ∈ borel_reals ⟶ A ∈ C	15		0.00	
+uniform_law	borel_id	ok		random_var borel_reals (λx. x)	75		0.02	
+uniform_law	borel_sigma	ok		sigma_algebra borel_reals	206		0.06	
+uniform_law	slab_in	ok		x ∈ A ∩ real_closed_interval u v ⟷ x ∈ A ∧ u ≤ x ∧ x ≤ v	197		0.08	
+uniform_law	slab_half	ok		real_measurable ({w. w ≤ c} ∩ real_closed_interval u v)	348		0.12	
+uniform_law	slab_not	ok		real_measurable (A ∩ real_closed_interval u v) ⟶ real_measurable ({w. ¬(w ∈ A)} ∩ real_closed_interval u v)	313		0.14	
+uniform_law	slab_union	ok		⋃({y. ∃n. y = S n ∩ real_closed_interval u v}) = {w. ∃n. w ∈ S n} ∩ real_closed_interval u v	409		0.38	
+uniform_law	slab_unions	ok		(∀n. real_measurable (S n ∩ real_closed_interval u v)) ⟶ real_measurable ({w. ∃n. w ∈ S n} ∩ real_closed_interval u v)	183		0.05	
+uniform_law	borel_measurable	ok		A ∈ borel_reals ⟶ real_measurable (A ∩ real_closed_interval u v)	263		0.09	
+uniform_law	below_step	ok		(∃k. k < Suc m ∧ x ∈ S k) ⟷ (∃k. k < m ∧ x ∈ S k) ∨ x ∈ S m	707		0.10	
+uniform_law	below_apart	ok		(∀i. ∀j. ∀w. w ∈ S i ∧ w ∈ S j ⟶ i = j) ⟶ ¬((∃k. k < m ∧ x ∈ S k) ∧ x ∈ S m)	190		0.04	
+uniform_law	measure_joined	ok		has_real_measure A p ⟶ has_real_measure B q ⟶ (∀x. x ∈ C ⟷ x ∈ A ∨ x ∈ B) ⟶ (∀x. ¬(x ∈ A ∧ x ∈ B)) ⟶ has_real_measure C (p + q)	264		0.08	
+uniform_law	slab_parts	ok		(∀k. real_measurable (S k ∩ real_closed_interval u v)) ⟶ (∀i. ∀j. ∀w. w ∈ S i ∧ w ∈ S j ⟶ i = j) ⟶ has_real_measure ({w. ∃k. k < n ∧ w ∈ S k} ∩ real_closed_interval u v) (psum (λk. real_measure (S k ∩ real_closed_interval u v)) n)	1048		0.86	
+uniform_law	some_before	ok		(∃n. x ∈ {w. ∃k. k < n ∧ w ∈ S k}) ⟷ (∃k. x ∈ S k)	256		0.05	
+uniform_law	measured	ok		has_real_measure A m ⟶ real_measurable A	10		0.00	
+uniform_law	tends_value	ok		tendsto_real f p sequentially ⟶ q = p ⟶ tendsto_real f q sequentially	10		0.00	
+uniform_law	slab_limit	ok		(∀k. real_measurable (S k ∩ real_closed_interval u v)) ⟶ (∀i. ∀j. ∀w. w ∈ S i ∧ w ∈ S j ⟶ i = j) ⟶ seq_lim (psum (λk. real_measure (S k ∩ real_closed_interval u v))) (real_measure ({w. ∃k. w ∈ S k} ∩ real_closed_interval u v))	784		0.39	
+uniform_law	quotient_nonneg	ok		0 ≤ x ⟶ 0 < c ⟶ 0 ≤ x / c	293		0.04	
+uniform_law	quotient_form	ok		x / c = 1 / c * x	118		0.01	
+uniform_law	uniform_unions	ok		u < v ⟶ (∀n. S n ∈ borel_reals) ⟶ (∀m. ∀n. ¬(m = n) ⟶ S m ∩ S n = ∅) ⟶ seq_lim (psum (λn. uniform_prob u v (S n))) (uniform_prob u v ({w. ∃n. w ∈ S n}))	351		0.09	
+uniform_law	uniform_space	ok		u < v ⟶ prob_space borel_reals (uniform_prob u v)	592		0.39	
+uniform_law	indicator_integral	ok		real_measurable (A ∩ real_closed_interval u v) ⟶ has_real_integral (λx. if x ∈ A then d else 0) (d * real_measure (A ∩ real_closed_interval u v)) (real_closed_interval u v)	165		0.04	
+uniform_law	psum_integral	ok		(∀i. has_real_integral (f i) (c i) I) ⟶ has_real_integral (λx. 0) 0 I ⟶ has_real_integral (λx. psum (λi. f i x) n) (psum c n) I	296		0.06	
+uniform_law	integral_value	ok		has_real_integral f p I ⟶ q = p ⟶ has_real_integral f q I	10		0.00	
+uniform_law	step_integral	ok		random_var borel_reals f ⟶ u < v ⟶ has_real_integral (λx. psum (λi. if of_nat i * d < f x then d else 0) n) ((v - u) * psum (λi. d * uniform_prob u v ({w. of_nat i * d < f w})) n) (real_closed_interval u v)	465		0.08	
+uniform_law	uniform_near	ok		(∀x1. 0 ≤ f x1) ⟶ (∀x1. f x1 ≤ K) ⟶ K ≤ of_nat n * (1 / (of_nat k + 1)) ⟶ f x ≤ psum (λi. if of_nat i * (1 / (of_nat k + 1)) < f x then 1 / (of_nat k + 1) else 0) n ∧ psum (λi. if of_nat i * (1 / (of_nat k + 1)) < f x then 1 / (of_nat k + 1) else 0) n ≤ f x + 1 / (of_nat k + 1)	58		0.03	
+uniform_law	uniform_integrable	ok		u < v ⟶ random_var borel_reals f ⟶ (∀x. 0 ≤ f x) ⟶ (∀x. f x ≤ K) ⟶ real_integrable_on f (real_closed_interval u v)	591		0.18	
+uniform_law	uniform_close	ok		0 < c ⟶ p ≤ s ⟶ s ≤ p + d ⟶ j ≤ c * s ⟶ c * s ≤ j + d * c ⟶ p * c ≤ j + d * c ∧ j ≤ p * c + d * c	176		0.03	
+uniform_law	commuted	ok		p * c = j ⟶ q * c = j ⟶ c * p = c * q	172		0.02	
+uniform_law	uniform_layer	ok		u < v ⟶ random_var borel_reals f ⟶ (∀x. 0 ≤ f x) ⟶ (∀x. f x ≤ K) ⟶ has_expect borel_reals (uniform_prob u v) f p ⟶ has_real_integral f (real_integral (real_closed_interval u v) f) (real_closed_interval u v) ⟶ p * (v - u) ≤ real_integral (real_closed_interval u v) f + 1 / (of_nat k + 1) * (v - u) ∧ real_integral (real_closed_interval u v) f ≤ p * (v - u) + 1 / (of_nat k + 1) * (v - u)	470		0.12	
+uniform_law	uniform_expect	ok		u < v ⟶ random_var borel_reals f ⟶ (∀x. 0 ≤ f x) ⟶ (∀x. f x ≤ K) ⟶ has_expect borel_reals (uniform_prob u v) f (real_integral (real_closed_interval u v) f / (v - u))	355		0.07	
+uniform_law	uniform_interval	ok		u ≤ c ⟶ c ≤ d ⟶ d ≤ v ⟶ uniform_prob u v (real_closed_interval c d) = (d - c) / (v - u)	490		0.11	
 floor	integer_cases	ok		integer x ⟷ (∃n. x = of_nat n) ∨ (∃n. x = -(of_nat n))	467		0.09	
 floor	integer_of_nat	ok		integer (of_nat n)	19		0.00	
 floor	real_abs_integer_lemma_conj	noproof		integer x ∧ ¬(x = 0) ⟶ 1 ≤ abs x	0		0.00	
