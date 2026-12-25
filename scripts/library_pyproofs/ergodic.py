@@ -56,7 +56,6 @@ from holpy.pyproof.library import (
     generated,
     has_expect,
     inter,
-    iterate,
     lower_lim,
     lower_neg_rate,
     lower_rate,
@@ -65,6 +64,7 @@ from holpy.pyproof.library import (
     measure_preserving,
     member,
     no_block,
+    orbit,
     orbit_sum,
     path_events,
     path_law,
@@ -859,74 +859,71 @@ def lower_lim_seq_lim(u: Fn[nat, real], K: real):
 
 
 @theorem(theory="ergodic")
-def iterate_add(T: Fn[a, a], m: nat, n: nat, w: a):
-    show(iterate(T, m + n, w) == iterate(T, n, iterate(T, m, w)))
+def orbit_add(T: Fn[a, a], m: nat, n: nat, w: a):
+    show(orbit(T, m + n, w) == orbit(T, n, orbit(T, m, w)))
     match n:
         case 0:
-            _: iterate(T, m + 0, w) == iterate(T, m, w) == iterate(T, 0, iterate(T, m, w)) = by(
-                L.add_0_right, L.iterate_def_1
+            _: orbit(T, m + 0, w) == orbit(T, m, w) == orbit(T, 0, orbit(T, m, w)) = by(
+                L.add_0_right, L.orbit_def_1
             )
         case Suc(k):
-            ih = iterate_add(T, m, k, w)
+            ih = orbit_add(T, m, k, w)
             assoc: m + Suc(k) == Suc(m + k) = auto
             _: (
-                iterate(T, m + Suc(k), w)
-                == iterate(T, Suc(m + k), w)
-                == T(iterate(T, m + k, w))
-                == T(iterate(T, k, iterate(T, m, w)))
-                == iterate(T, Suc(k), iterate(T, m, w))
-            ) = by(assoc, L.iterate_def_2, ih, L.iterate_def_2)
+                orbit(T, m + Suc(k), w)
+                == orbit(T, Suc(m + k), w)
+                == T(orbit(T, m + k, w))
+                == T(orbit(T, k, orbit(T, m, w)))
+                == orbit(T, Suc(k), orbit(T, m, w))
+            ) = by(assoc, L.orbit_def_2, ih, L.orbit_def_2)
 
 
 @theorem(theory="ergodic")
-def iterate_one(T: Fn[a, a], w: a):
-    show(iterate(T, 1, w) == T(w))
+def orbit_one(T: Fn[a, a], w: a):
+    show(orbit(T, 1, w) == T(w))
     one: 1 == Suc(0) = auto
-    _: iterate(T, 1, w) == iterate(T, Suc(0), w) == T(iterate(T, 0, w)) == T(w) = by(
-        one, L.iterate_def_2, L.iterate_def_1
+    _: orbit(T, 1, w) == orbit(T, Suc(0), w) == T(orbit(T, 0, w)) == T(w) = by(
+        one, L.orbit_def_2, L.orbit_def_1
     )
 
 
 @theorem(theory="ergodic")
-def iterate_inside(T: Fn[a, a], n: nat, w: a):
-    show(iterate(T, n + 1, w) == iterate(T, n, T(w)))
+def orbit_inside(T: Fn[a, a], n: nat, w: a):
+    show(orbit(T, n + 1, w) == orbit(T, n, T(w)))
     comm: n + 1 == 1 + n = auto
     _: (
-        iterate(T, n + 1, w)
-        == iterate(T, 1 + n, w)
-        == iterate(T, n, iterate(T, 1, w))
-        == iterate(T, n, T(w))
-    ) = by(comm, iterate_add, iterate_one)
+        orbit(T, n + 1, w) == orbit(T, 1 + n, w) == orbit(T, n, orbit(T, 1, w)) == orbit(T, n, T(w))
+    ) = by(comm, orbit_add, orbit_one)
 
 
 @theorem(theory="ergodic")
 def orbit_sum_0(T: Fn[a, a], f: Fn[a, real], w: a):
     show(orbit_sum(T, f, 0, w) == 0)
-    _: orbit_sum(T, f, 0, w) == psum(lambda i: f(iterate(T, i, w)), 0) == 0 = by(
+    _: orbit_sum(T, f, 0, w) == psum(lambda i: f(orbit(T, i, w)), 0) == 0 = by(
         L.orbit_sum_def, L.psum_def_1
     )
 
 
 @theorem(theory="ergodic")
 def orbit_sum_Suc(T: Fn[a, a], f: Fn[a, real], n: nat, w: a):
-    show(orbit_sum(T, f, Suc(n), w) == orbit_sum(T, f, n, w) + f(iterate(T, n, w)))
+    show(orbit_sum(T, f, Suc(n), w) == orbit_sum(T, f, n, w) + f(orbit(T, n, w)))
     _: (
         orbit_sum(T, f, Suc(n), w)
-        == psum(lambda i: f(iterate(T, i, w)), Suc(n))
-        == psum(lambda i: f(iterate(T, i, w)), n) + f(iterate(T, n, w))
-        == orbit_sum(T, f, n, w) + f(iterate(T, n, w))
+        == psum(lambda i: f(orbit(T, i, w)), Suc(n))
+        == psum(lambda i: f(orbit(T, i, w)), n) + f(orbit(T, n, w))
+        == orbit_sum(T, f, n, w) + f(orbit(T, n, w))
     ) = by(L.orbit_sum_def, L.psum_def_2, L.orbit_sum_def)
 
 
 @theorem(theory="ergodic")
 def orbit_sum_add(T: Fn[a, a], f: Fn[a, real], m: nat, n: nat, w: a):
-    show(orbit_sum(T, f, m + n, w) == orbit_sum(T, f, m, w) + orbit_sum(T, f, n, iterate(T, m, w)))
+    show(orbit_sum(T, f, m + n, w) == orbit_sum(T, f, m, w) + orbit_sum(T, f, n, orbit(T, m, w)))
     match n:
         case 0:
-            z: orbit_sum(T, f, 0, iterate(T, m, w)) == 0 = orbit_sum_0
+            z: orbit_sum(T, f, 0, orbit(T, m, w)) == 0 = orbit_sum_0
             z2: orbit_sum(T, f, m + 0, w) == orbit_sum(T, f, m, w) = by((L.add_0_right,))
             _: orbit_sum(T, f, m + 0, w) == orbit_sum(T, f, m, w) + orbit_sum(
-                T, f, 0, iterate(T, m, w)
+                T, f, 0, orbit(T, m, w)
             ) = linarith(z, z2)
         case Suc(k):
             ih = orbit_sum_add(T, f, m, k, w)
@@ -934,14 +931,14 @@ def orbit_sum_add(T: Fn[a, a], f: Fn[a, real], m: nat, n: nat, w: a):
             s1: (
                 orbit_sum(T, f, m + Suc(k), w)
                 == orbit_sum(T, f, Suc(m + k), w)
-                == orbit_sum(T, f, m + k, w) + f(iterate(T, m + k, w))
+                == orbit_sum(T, f, m + k, w) + f(orbit(T, m + k, w))
             ) = by(assoc, orbit_sum_Suc)
-            s2: orbit_sum(T, f, Suc(k), iterate(T, m, w)) == orbit_sum(
-                T, f, k, iterate(T, m, w)
-            ) + f(iterate(T, k, iterate(T, m, w))) = orbit_sum_Suc
-            s3: f(iterate(T, m + k, w)) == f(iterate(T, k, iterate(T, m, w))) = by((iterate_add,))
+            s2: orbit_sum(T, f, Suc(k), orbit(T, m, w)) == orbit_sum(T, f, k, orbit(T, m, w)) + f(
+                orbit(T, k, orbit(T, m, w))
+            ) = orbit_sum_Suc
+            s3: f(orbit(T, m + k, w)) == f(orbit(T, k, orbit(T, m, w))) = by((orbit_add,))
             _: orbit_sum(T, f, m + Suc(k), w) == orbit_sum(T, f, m, w) + orbit_sum(
-                T, f, Suc(k), iterate(T, m, w)
+                T, f, Suc(k), orbit(T, m, w)
             ) = linarith(ih, s1, s2, s3)
 
 
@@ -953,10 +950,10 @@ def orbit_sum_cocycle(T: Fn[a, a], f: Fn[a, real]):
         for n in nat:
             for w in a:
                 e: orbit_sum(T, f, m + n, w) == orbit_sum(T, f, m, w) + orbit_sum(
-                    T, f, n, iterate(T, m, w)
+                    T, f, n, orbit(T, m, w)
                 ) = orbit_sum_add
                 _: orbit_sum(T, f, m + n, w) <= orbit_sum(T, f, m, w) + orbit_sum(
-                    T, f, n, iterate(T, m, w)
+                    T, f, n, orbit(T, m, w)
                 ) = linarith(e)
     return L.subadditive_cocycle_def
 
@@ -988,7 +985,7 @@ def real_Suc(n: nat):
 
 @theorem(theory="ergodic")
 def orbit_sum_ge(T: Fn[a, a], f: Fn[a, real], c: real, n: nat, w: a):
-    low = given(all(implies(i < n, c <= f(iterate(T, i, w))) for i in nat))
+    low = given(all(implies(i < n, c <= f(orbit(T, i, w))) for i in nat))
     show(real(n) * c <= orbit_sum(T, f, n, w))
     match n:
         case 0:
@@ -1000,12 +997,12 @@ def orbit_sum_ge(T: Fn[a, a], f: Fn[a, real], c: real, n: nat, w: a):
             for i in nat:
                 if i < k:
                     lt: i < Suc(k) = linarith
-                    _: c <= f(iterate(T, i, w)) = low
+                    _: c <= f(orbit(T, i, w)) = low
             ih: real(k) * c <= orbit_sum(T, f, k, w) = orbit_sum_ge(T, f, c, k, w)
             lt: k < Suc(k) = linarith
-            last: c <= f(iterate(T, k, w)) = low
+            last: c <= f(orbit(T, k, w)) = low
             s: orbit_sum(T, f, Suc(k), w) == orbit_sum(T, f, k, w) + f(
-                iterate(T, k, w)
+                orbit(T, k, w)
             ) = orbit_sum_Suc
             r1: real(Suc(k)) == real(k) + 1 = real_Suc
             r: real(Suc(k)) * c == (real(k) + 1) * c == real(k) * c + c = by(r1, ring)
@@ -1015,24 +1012,23 @@ def orbit_sum_ge(T: Fn[a, a], f: Fn[a, real], c: real, n: nat, w: a):
 @theorem(theory="ergodic")
 def orbit_mono(T: Fn[a, a], G: Fn[a, real], n: nat, w: a):
     up = given(all(G(w) <= G(T(w)) for w in a))
-    show(G(w) <= G(iterate(T, n, w)))
+    show(G(w) <= G(orbit(T, n, w)))
     match n:
         case 0:
-            _: G(w) <= G(iterate(T, 0, w)) = by(L.iterate_def_1, L.real_le_refl)
+            _: G(w) <= G(orbit(T, 0, w)) = by(L.orbit_def_1, L.real_le_refl)
         case Suc(k):
             ih = orbit_mono(T, G, k, w)
-            s: G(iterate(T, k, w)) <= G(T(iterate(T, k, w))) = up
-            e: G(iterate(T, Suc(k), w)) == G(T(iterate(T, k, w))) = by((L.iterate_def_2,))
-            _: G(w) <= G(iterate(T, Suc(k), w)) = linarith(ih, s, e)
+            s: G(orbit(T, k, w)) <= G(T(orbit(T, k, w))) = up
+            e: G(orbit(T, Suc(k), w)) == G(T(orbit(T, k, w))) = by((L.orbit_def_2,))
+            _: G(w) <= G(orbit(T, Suc(k), w)) = linarith(ih, s, e)
 
 
 @theorem(theory="ergodic")
 def cocycle_split(T: Fn[a, a], g: Fn[nat, a, real], m: nat, n: nat, w: a):
     coc = given(subadditive_cocycle(T, g))
-    show(g(m + n, w) <= g(m, w) + g(n, iterate(T, m, w)))
+    show(g(m + n, w) <= g(m, w) + g(n, orbit(T, m, w)))
     sub: all(
-        all(all(g(m + n, w) <= g(m, w) + g(n, iterate(T, m, w)) for w in a) for n in nat)
-        for m in nat
+        all(all(g(m + n, w) <= g(m, w) + g(n, orbit(T, m, w)) for w in a) for n in nat) for m in nat
     ) = L.subadditive_cocycle_def(coc)
     return sub
 
@@ -1067,7 +1063,7 @@ def cover(T: Fn[a, a], g: Fn[nat, a, real], F: Fn[a, real], K: real, N: nat, n: 
     lN: l <= N = by(auto, more)
     block: g(l, w) <= orbit_sum(T, F, l, w) = by(auto, more)
     if l <= n:
-        v = iterate(T, l, w)
+        v = orbit(T, l, w)
         ih: g(n - l, v) <= orbit_sum(T, F, n - l, v) + 2 * real(N) * K = cover(
             T, g, F, K, N, n - l, v
         )
@@ -1085,7 +1081,7 @@ def cover(T: Fn[a, a], g: Fn[nat, a, real], F: Fn[a, real], K: real, N: nat, n: 
         hi: g(n, w) <= real(n) * K = high
         for i in nat:
             if i < n:
-                _: -K <= F(iterate(T, i, w)) = low
+                _: -K <= F(orbit(T, i, w)) = low
         lo: real(n) * -K <= orbit_sum(T, F, n, w) = orbit_sum_ge
         lo2: real(n) * -K == -(real(n) * K) = ring
         r: 2 * real(N) * K == 2 * (real(N) * K) = ring
@@ -1233,13 +1229,13 @@ def lower_rate_mono(T: Fn[a, a], g: Fn[nat, a, real], K: real, w: a):
                         v = cut_rate(g, K, n, T(w))
                         vl: -K <= v = cut_rate_ge
                         val: g(n, T(w)) <= real(n) * v = cut_rate_value(n1)
-                        one: iterate(T, 1, w) == T(w) = iterate_one
-                        c0: g(1 + n, w) <= g(1, w) + g(n, iterate(T, 1, w)) = cocycle_split(coc)
+                        one: orbit(T, 1, w) == T(w) = orbit_one
+                        c0: g(1 + n, w) <= g(1, w) + g(n, orbit(T, 1, w)) = cocycle_split(coc)
                         comm: n + 1 == 1 + n = auto
                         c: (
                             g(n + 1, w)
                             == g(1 + n, w)
-                            <= g(1, w) + g(n, iterate(T, 1, w))
+                            <= g(1, w) + g(n, orbit(T, 1, w))
                             == g(1, w) + g(n, T(w))
                         ) = by(comm, c0, one)
                         u: real(nat(1)) == 1 = L.real_one_def
@@ -1954,22 +1950,20 @@ def multiples_bounded(d: real, b: real):
 
 
 @theorem(theory="ergodic")
-def iterate_expect(
-    M: Set[Set[a]], P: Fn[Set[a], real], T: Fn[a, a], f: Fn[a, real], p: real, i: nat
-):
+def orbit_expect(M: Set[Set[a]], P: Fn[Set[a], real], T: Fn[a, a], f: Fn[a, real], p: real, i: nat):
     pres, h = given(measure_preserving(M, P, T), has_expect(M, P, f, p))
-    show(has_expect(M, P, lambda w: f(iterate(T, i, w)), p))
+    show(has_expect(M, P, lambda w: f(orbit(T, i, w)), p))
     match i:
         case 0:
             for w in a:
-                e: f(w) == f(iterate(T, 0, w)) = by(L.iterate_def_1, auto)
-            _: has_expect(M, P, lambda w: f(iterate(T, 0, w)), p) = expect_cong(h, e)
+                e: f(w) == f(orbit(T, 0, w)) = by(L.orbit_def_1, auto)
+            _: has_expect(M, P, lambda w: f(orbit(T, 0, w)), p) = expect_cong(h, e)
         case Suc(k):
             fT = preserving_expect(pres, h)
-            ih = iterate_expect(M, P, T, lambda w: f(T(w)), p, k)
+            ih = orbit_expect(M, P, T, lambda w: f(T(w)), p, k)
             for w in a:
-                e: f(T(iterate(T, k, w))) == f(iterate(T, Suc(k), w)) = by(L.iterate_def_2, auto)
-            _: has_expect(M, P, lambda w: f(iterate(T, Suc(k), w)), p) = expect_cong(ih, e)
+                e: f(T(orbit(T, k, w))) == f(orbit(T, Suc(k), w)) = by(L.orbit_def_2, auto)
+            _: has_expect(M, P, lambda w: f(orbit(T, Suc(k), w)), p) = expect_cong(ih, e)
 
 
 @theorem(theory="ergodic")
@@ -1991,12 +1985,12 @@ def orbit_sum_expect(
             ih: has_expect(M, P, orbit_sum(T, f, k), real(k) * p) = orbit_sum_expect(
                 M, P, T, f, p, k
             )
-            last: has_expect(M, P, lambda w: f(iterate(T, k, w)), p) = iterate_expect(pres, h)
+            last: has_expect(M, P, lambda w: f(orbit(T, k, w)), p) = orbit_expect(pres, h)
             s: has_expect(
-                M, P, lambda w: orbit_sum(T, f, k, w) + f(iterate(T, k, w)), real(k) * p + p
+                M, P, lambda w: orbit_sum(T, f, k, w) + f(orbit(T, k, w)), real(k) * p + p
             ) = L.expect_add(ih, last)
             for w in a:
-                e: orbit_sum(T, f, k, w) + f(iterate(T, k, w)) == orbit_sum(
+                e: orbit_sum(T, f, k, w) + f(orbit(T, k, w)) == orbit_sum(
                     T, f, Suc(k), w
                 ) = orbit_sum_Suc
             y: has_expect(M, P, orbit_sum(T, f, Suc(k)), real(k) * p + p) = expect_cong(s, e)
@@ -2149,12 +2143,12 @@ def cover_rate(T: Fn[a, a], g: Fn[nat, a, real], K: real, d: real, N: nat, n: na
         if no_block(g, K, d, Suc(N), v):
             big0: lower_rate(g, K, v) + d + 2 * K * 1 <= F(v) = by(L.if_P, L.real_le_refl)
             big: K <= F(v) = linarith(big0, G_low(v), d0)
-            one: iterate(T, 0, v) == v = L.iterate_def_1
+            one: orbit(T, 0, v) == v = L.orbit_def_1
             o1: Suc(0) == 1 = auto
             z = orbit_sum_0(T=T, f=lambda v: F(v), w=v)
             s: (
                 orbit_sum(T, lambda v: F(v), Suc(0), v)
-                == orbit_sum(T, lambda v: F(v), 0, v) + F(iterate(T, 0, v))
+                == orbit_sum(T, lambda v: F(v), 0, v) + F(orbit(T, 0, v))
                 == orbit_sum(T, lambda v: F(v), 0, v) + F(v)
             ) = by(orbit_sum_Suc, one)
             u: real(nat(1)) == 1 = L.real_one_def
@@ -2207,9 +2201,9 @@ def cover_rate(T: Fn[a, a], g: Fn[nat, a, real], K: real, d: real, N: nat, n: na
             p3: g(l, v) <= real(l) * (lower_rate(g, K, v) + d) = by(auto, parts)
             for i in nat:
                 if i < l:
-                    m1: lower_rate(g, K, v) <= lower_rate(g, K, iterate(T, i, v)) = orbit_mono(up)
-                    m2 = F_ge(iterate(T, i, v))
-                    m3: lower_rate(g, K, v) + d <= F(iterate(T, i, v)) = linarith(m1, m2)
+                    m1: lower_rate(g, K, v) <= lower_rate(g, K, orbit(T, i, v)) = orbit_mono(up)
+                    m2 = F_ge(orbit(T, i, v))
+                    m3: lower_rate(g, K, v) + d <= F(orbit(T, i, v)) = linarith(m1, m2)
             sm: real(l) * (lower_rate(g, K, v) + d) <= orbit_sum(
                 T, lambda v: F(v), l, v
             ) = orbit_sum_ge
@@ -2415,9 +2409,9 @@ def average_windows(T: Fn[a, a], g: Fn[nat, a, real], k: nat, m: nat, w: a):
             sh: psum(lambda j: g(Suc(i) + j, w), k) == psum(lambda j: g(i + j, w), k) + g(
                 i + k, w
             ) - g(i, w) = psum_shift(u=lambda n: g(n, w))
-            sp: g(i + k, w) <= g(i, w) + g(k, iterate(T, i, w)) = cocycle_split(coc)
+            sp: g(i + k, w) <= g(i, w) + g(k, orbit(T, i, w)) = cocycle_split(coc)
             o: orbit_sum(T, g(k), Suc(i), w) == orbit_sum(T, g(k), i, w) + g(
-                k, iterate(T, i, w)
+                k, orbit(T, i, w)
             ) = orbit_sum_Suc
             _: psum(lambda j: g(Suc(i) + j, w), k) <= orbit_sum(
                 T, g(k), Suc(i), w
@@ -2433,9 +2427,9 @@ def average_bound(T: Fn[a, a], g: Fn[nat, a, real], k: nat, m: nat, w: a):
         if j < k:
             split: m + k == (m + j) + (k - j) = linarith
             sp: g((m + j) + (k - j), w) <= g(m + j, w) + g(
-                k - j, iterate(T, m + j, w)
+                k - j, orbit(T, m + j, w)
             ) = cocycle_split(coc)
-            n0: g(k - j, iterate(T, m + j, w)) <= 0 = neg
+            n0: g(k - j, orbit(T, m + j, w)) <= 0 = neg
             s2: g(m + k, w) == g((m + j) + (k - j), w) == g((m + j) + (k - j), w) = by(split, auto)
             low: g(m + k, w) <= g(m + j, w) = linarith(sp, n0, s2)
     ge: real(k) * g(m + k, w) <= psum(lambda j: g(m + j, w), k) = psum_ge
@@ -2475,14 +2469,14 @@ def orbit_sum_scale(T: Fn[a, a], c: real, f: Fn[a, real], n: nat, w: a):
             ih = orbit_sum_scale(T, c, f, k, w)
             x: orbit_sum(T, lambda v: c * f(v), Suc(k), w) == orbit_sum(
                 T, lambda v: c * f(v), k, w
-            ) + c * f(iterate(T, k, w)) = orbit_sum_Suc
+            ) + c * f(orbit(T, k, w)) = orbit_sum_Suc
             y: orbit_sum(T, f, Suc(k), w) == orbit_sum(T, f, k, w) + f(
-                iterate(T, k, w)
+                orbit(T, k, w)
             ) = orbit_sum_Suc
             z: (
                 c * orbit_sum(T, f, Suc(k), w)
-                == c * (orbit_sum(T, f, k, w) + f(iterate(T, k, w)))
-                == c * orbit_sum(T, f, k, w) + c * f(iterate(T, k, w))
+                == c * (orbit_sum(T, f, k, w) + f(orbit(T, k, w)))
+                == c * orbit_sum(T, f, k, w) + c * f(orbit(T, k, w))
             ) = by(y, ring)
             _: orbit_sum(T, lambda v: c * f(v), Suc(k), w) == c * orbit_sum(
                 T, f, Suc(k), w
@@ -2512,14 +2506,14 @@ def orbit_sum_le(T: Fn[a, a], f: Fn[a, real], h: Fn[a, real], n: nat, w: a):
         case Suc(k):
             ih = orbit_sum_le(T, f, h, k, w)
             x: orbit_sum(T, f, Suc(k), w) == orbit_sum(T, f, k, w) + f(
-                iterate(T, k, w)
+                orbit(T, k, w)
             ) = orbit_sum_Suc
             y: orbit_sum(T, h, Suc(k), w) == orbit_sum(T, h, k, w) + h(
-                iterate(T, k, w)
+                orbit(T, k, w)
             ) = orbit_sum_Suc
             _: orbit_sum(T, f, Suc(k), w) <= orbit_sum(
                 T, h, Suc(k), w
-            ) = linarith(ih, x, y, le(iterate(T, k, w)))
+            ) = linarith(ih, x, y, le(orbit(T, k, w)))
 
 
 @theorem(theory="ergodic")
@@ -2535,12 +2529,12 @@ def orbit_sum_high(T: Fn[a, a], f: Fn[a, real], c: real, n: nat, w: a):
         case Suc(k):
             ih = orbit_sum_high(T, f, c, k, w)
             x: orbit_sum(T, f, Suc(k), w) == orbit_sum(T, f, k, w) + f(
-                iterate(T, k, w)
+                orbit(T, k, w)
             ) = orbit_sum_Suc
             r1: real(Suc(k)) == real(k) + 1 = real_Suc
             r: real(Suc(k)) * c == (real(k) + 1) * c == real(k) * c + c = by(r1, ring)
             _: orbit_sum(T, f, Suc(k), w) <= real(Suc(k)) * c = linarith(
-                ih, x, r, le(iterate(T, k, w))
+                ih, x, r, le(orbit(T, k, w))
             )
 
 
@@ -2661,14 +2655,14 @@ def window_rates(T: Fn[a, a], g: Fn[nat, a, real], K: real, k: nat, w: a):
         for v in a:
             for i in nat:
                 if i < n:
-                    _: 0 <= -1 * cut_rate(g, K, k, iterate(T, i, v)) = f_low
+                    _: 0 <= -1 * cut_rate(g, K, k, orbit(T, i, v)) = f_low
             sg: real(n) * 0 <= S(n, v) = orbit_sum_ge
             S_low: 0 <= S(n, v) = linarith(sg)
     for n in nat:
         for v in a:
             for i in nat:
                 if i < n:
-                    _: -K <= cut_rate(g, K, k, iterate(T, i, v)) = cut_rate_ge
+                    _: -K <= cut_rate(g, K, k, orbit(T, i, v)) = cut_rate_ge
             sg: real(n) * -K <= orbit_sum(T, cut_rate(g, K, k), n, v) = orbit_sum_ge
             sn: S(n, v) == -1 * orbit_sum(T, cut_rate(g, K, k), n, v) = orbit_sum_scale
             rr: real(n) * -K == -(real(n) * K) = ring
@@ -3600,14 +3594,12 @@ def cocycle_expect_subadditive(
     show(subadditive(e))
     for m in nat:
         for n in nat:
-            x: has_expect(M, P, lambda w: g(n, iterate(T, m, w)), e(n)) = iterate_expect(
-                pres, ex(n)
-            )
-            s: has_expect(M, P, lambda w: g(m, w) + g(n, iterate(T, m, w)), e(m) + e(n)) = (
+            x: has_expect(M, P, lambda w: g(n, orbit(T, m, w)), e(n)) = orbit_expect(pres, ex(n))
+            s: has_expect(M, P, lambda w: g(m, w) + g(n, orbit(T, m, w)), e(m) + e(n)) = (
                 L.expect_add(ex(m), x)
             )
             for w in a:
-                le: g(m + n, w) <= g(m, w) + g(n, iterate(T, m, w)) = cocycle_split(coc)
+                le: g(m + n, w) <= g(m, w) + g(n, orbit(T, m, w)) = cocycle_split(coc)
             _: e(m + n) <= e(m) + e(n) = L.expect_mono(ex(m + n), s, le)
     return L.subadditive_def
 
@@ -3661,12 +3653,12 @@ def orbit_sum_plus(T: Fn[a, a], f: Fn[a, real], h: Fn[a, real], n: nat, w: a):
             ih = orbit_sum_plus(T, f, h, k, w)
             x: orbit_sum(T, lambda v: f(v) + h(v), Suc(k), w) == orbit_sum(
                 T, lambda v: f(v) + h(v), k, w
-            ) + (f(iterate(T, k, w)) + h(iterate(T, k, w))) = orbit_sum_Suc
+            ) + (f(orbit(T, k, w)) + h(orbit(T, k, w))) = orbit_sum_Suc
             y: orbit_sum(T, f, Suc(k), w) == orbit_sum(T, f, k, w) + f(
-                iterate(T, k, w)
+                orbit(T, k, w)
             ) = orbit_sum_Suc
             z: orbit_sum(T, h, Suc(k), w) == orbit_sum(T, h, k, w) + h(
-                iterate(T, k, w)
+                orbit(T, k, w)
             ) = orbit_sum_Suc
             _: orbit_sum(T, lambda v: f(v) + h(v), Suc(k), w) == orbit_sum(
                 T, f, Suc(k), w
@@ -3884,9 +3876,9 @@ def cocycle_below_sum(T: Fn[a, a], g: Fn[nat, a, real], n: nat, w: a):
         case 0:
             x: (
                 orbit_sum(T, g(1), Suc(0), w)
-                == orbit_sum(T, g(1), 0, w) + g(1, iterate(T, 0, w))
+                == orbit_sum(T, g(1), 0, w) + g(1, orbit(T, 0, w))
                 == orbit_sum(T, g(1), 0, w) + g(1, w)
-            ) = by(orbit_sum_Suc, L.iterate_def_1)
+            ) = by(orbit_sum_Suc, L.orbit_def_1)
             y: orbit_sum(T, g(1), 0, w) == 0 = orbit_sum_0
             o: Suc(0) == 1 = auto
             z: g(Suc(0), w) == g(1, w) == g(1, w) = by(o, auto)
@@ -3894,9 +3886,9 @@ def cocycle_below_sum(T: Fn[a, a], g: Fn[nat, a, real], n: nat, w: a):
         case Suc(k):
             ih: g(Suc(k), w) <= orbit_sum(T, g(1), Suc(k), w) = cocycle_below_sum(T, g, k, w)
             x: orbit_sum(T, g(1), Suc(Suc(k)), w) == orbit_sum(T, g(1), Suc(k), w) + g(
-                1, iterate(T, Suc(k), w)
+                1, orbit(T, Suc(k), w)
             ) = orbit_sum_Suc
-            c: g(Suc(k) + 1, w) <= g(Suc(k), w) + g(1, iterate(T, Suc(k), w)) = cocycle_split(coc)
+            c: g(Suc(k) + 1, w) <= g(Suc(k), w) + g(1, orbit(T, Suc(k), w)) = cocycle_split(coc)
             o: Suc(Suc(k)) == Suc(k) + 1 = auto
             z: g(Suc(Suc(k)), w) == g(Suc(k) + 1, w) == g(Suc(k) + 1, w) = by(o, auto)
             _: g(Suc(Suc(k)), w) <= orbit_sum(T, g(1), Suc(Suc(k)), w) = linarith(ih, x, c, z)
@@ -3949,7 +3941,7 @@ def drift_cocycle(T: Fn[a, a], g: Fn[nat, a, real]):
         for n in nat:
             for w in a:
                 z1 = drift_0(T=T, g=g, w=w)
-                z2 = drift_0(T=T, g=g, w=iterate(T, m, w))
+                z2 = drift_0(T=T, g=g, w=orbit(T, m, w))
                 if m == 0:
                     m0: m == 0
                     s: m + n == n = linarith(m0)
@@ -3958,12 +3950,12 @@ def drift_cocycle(T: Fn[a, a], g: Fn[nat, a, real]):
                     )
                     e2: drift(T, g, m, w) == drift(T, g, 0, w) == drift(T, g, 0, w) = by(m0, auto)
                     e3: (
-                        drift(T, g, n, iterate(T, m, w))
-                        == drift(T, g, n, iterate(T, 0, w))
+                        drift(T, g, n, orbit(T, m, w))
+                        == drift(T, g, n, orbit(T, 0, w))
                         == drift(T, g, n, w)
-                    ) = by(m0, L.iterate_def_1)
+                    ) = by(m0, L.orbit_def_1)
                     _: drift(T, g, m + n, w) <= drift(T, g, m, w) + drift(
-                        T, g, n, iterate(T, m, w)
+                        T, g, n, orbit(T, m, w)
                     ) = linarith(z1, e1, e2, e3)
                 else:
                     m1: 1 <= m = auto
@@ -3974,12 +3966,12 @@ def drift_cocycle(T: Fn[a, a], g: Fn[nat, a, real]):
                             s, auto
                         )
                         e3: (
-                            drift(T, g, n, iterate(T, m, w))
-                            == drift(T, g, 0, iterate(T, m, w))
-                            == drift(T, g, 0, iterate(T, m, w))
+                            drift(T, g, n, orbit(T, m, w))
+                            == drift(T, g, 0, orbit(T, m, w))
+                            == drift(T, g, 0, orbit(T, m, w))
                         ) = by(n0, auto)
                         _: drift(T, g, m + n, w) <= drift(T, g, m, w) + drift(
-                            T, g, n, iterate(T, m, w)
+                            T, g, n, orbit(T, m, w)
                         ) = linarith(z2, e1, e3)
                     else:
                         n1: 1 <= n = auto
@@ -3988,15 +3980,15 @@ def drift_cocycle(T: Fn[a, a], g: Fn[nat, a, real]):
                             T, g(1), m + n, w
                         ) = drift_pos(mn)
                         d2: drift(T, g, m, w) == g(m, w) - orbit_sum(T, g(1), m, w) = drift_pos(m1)
-                        d3: drift(T, g, n, iterate(T, m, w)) == g(n, iterate(T, m, w)) - orbit_sum(
-                            T, g(1), n, iterate(T, m, w)
+                        d3: drift(T, g, n, orbit(T, m, w)) == g(n, orbit(T, m, w)) - orbit_sum(
+                            T, g(1), n, orbit(T, m, w)
                         ) = drift_pos(n1)
                         o: orbit_sum(T, g(1), m + n, w) == orbit_sum(T, g(1), m, w) + orbit_sum(
-                            T, g(1), n, iterate(T, m, w)
+                            T, g(1), n, orbit(T, m, w)
                         ) = orbit_sum_add
-                        c: g(m + n, w) <= g(m, w) + g(n, iterate(T, m, w)) = cocycle_split(coc)
+                        c: g(m + n, w) <= g(m, w) + g(n, orbit(T, m, w)) = cocycle_split(coc)
                         _: drift(T, g, m + n, w) <= drift(T, g, m, w) + drift(
-                            T, g, n, iterate(T, m, w)
+                            T, g, n, orbit(T, m, w)
                         ) = linarith(d1, d2, d3, o, c)
     return L.subadditive_cocycle_def
 
@@ -4176,11 +4168,11 @@ def limit_shift_le(T: Fn[a, a], g: Fn[nat, a, real], w: a, x: real, y: real):
         b2: (x - d) * real(n + 1) <= g(n + 1, w) = L.real_le_rdiv_eq(p2, b1)
         b3: g(n, T(w)) / real(n) <= y + d = linarith(a2)
         b4: g(n, T(w)) <= (y + d) * real(n) = L.real_le_ldiv_eq(p1, b3)
-        one: iterate(T, 1, w) == T(w) = iterate_one
+        one: orbit(T, 1, w) == T(w) = orbit_one
         comm: n + 1 == 1 + n = auto
-        c: (
-            g(n + 1, w) == g(1 + n, w) <= g(1, w) + g(n, iterate(T, 1, w)) == g(1, w) + g(n, T(w))
-        ) = by(comm, cocycle_split(coc), one)
+        c: g(n + 1, w) == g(1 + n, w) <= g(1, w) + g(n, orbit(T, 1, w)) == g(1, w) + g(n, T(w)) = (
+            by(comm, cocycle_split(coc), one)
+        )
         r1: (x - d) * real(n + 1) == (x - d) * (real(n) + 1) == real(n) * (x - d) + x - d = by(
             real_add1, ring
         )
@@ -4330,31 +4322,31 @@ def as_step(M: Set[Set[a]], P: Fn[Set[a], real], T: Fn[a, a], R: Pred[a]):
 
 
 @theorem(theory="ergodic")
-def as_iterate(M: Set[Set[a]], P: Fn[Set[a], real], T: Fn[a, a], R: Pred[a], n: nat):
+def as_orbit(M: Set[Set[a]], P: Fn[Set[a], real], T: Fn[a, a], R: Pred[a], n: nat):
     """What holds almost surely holds almost surely after n steps."""
     pres, h = given(measure_preserving(M, P, T), almost_surely(M, P, R))
-    show(almost_surely(M, P, lambda w: R(iterate(T, n, w))))
+    show(almost_surely(M, P, lambda w: R(orbit(T, n, w))))
     match n:
         case 0:
             for w in a:
-                z: R(w) == R(iterate(T, 0, w)) == R(iterate(T, 0, w)) = by(L.iterate_def_1, auto)
-            _: almost_surely(M, P, lambda w: R(iterate(T, 0, w))) = as_cong(h, z)
+                z: R(w) == R(orbit(T, 0, w)) == R(orbit(T, 0, w)) = by(L.orbit_def_1, auto)
+            _: almost_surely(M, P, lambda w: R(orbit(T, 0, w))) = as_cong(h, z)
         case Suc(k):
-            ih: almost_surely(M, P, lambda w: R(iterate(T, k, w))) = as_iterate(M, P, T, R, k)
+            ih: almost_surely(M, P, lambda w: R(orbit(T, k, w))) = as_orbit(M, P, T, R, k)
 
             def later(v: a):
-                return R(iterate(T, k, v))
+                return R(orbit(T, k, v))
 
-            s: almost_surely(M, P, lambda w: R(iterate(T, k, T(w)))) = as_step(pres, ih, R=later)
+            s: almost_surely(M, P, lambda w: R(orbit(T, k, T(w)))) = as_step(pres, ih, R=later)
             for w in a:
                 o: Suc(k) == k + 1 = auto
-                i: iterate(T, Suc(k), w) == iterate(T, k + 1, w) == iterate(T, k, T(w)) = by(
-                    o, iterate_inside
+                i: orbit(T, Suc(k), w) == orbit(T, k + 1, w) == orbit(T, k, T(w)) = by(
+                    o, orbit_inside
                 )
-                z: (
-                    R(iterate(T, k, T(w))) == R(iterate(T, Suc(k), w)) == R(iterate(T, Suc(k), w))
-                ) = by(i, auto)
-            _: almost_surely(M, P, lambda w: R(iterate(T, Suc(k), w))) = as_cong(s, z)
+                z: R(orbit(T, k, T(w))) == R(orbit(T, Suc(k), w)) == R(orbit(T, Suc(k), w)) = by(
+                    i, auto
+                )
+            _: almost_surely(M, P, lambda w: R(orbit(T, Suc(k), w))) = as_cong(s, z)
 
 
 @theorem(theory="ergodic")
@@ -4362,51 +4354,47 @@ def settle_shift(T: Fn[a, a], G: Fn[a, real], c: real, w: a):
     """Whether G stays below c along an orbit from some time on does not change when the orbit
     starts one step later."""
     show(
-        any(all(G(iterate(T, N + n, T(w))) <= c for n in nat) for N in nat)
-        == any(all(G(iterate(T, N + n, w)) <= c for n in nat) for N in nat)
+        any(all(G(orbit(T, N + n, T(w))) <= c for n in nat) for N in nat)
+        == any(all(G(orbit(T, N + n, w)) <= c for n in nat) for N in nat)
     )
-    if any(all(G(iterate(T, N + n, T(w))) <= c for n in nat) for N in nat):
-        N, low = choose(any(all(G(iterate(T, N + n, T(w))) <= c for n in nat) for N in nat))
+    if any(all(G(orbit(T, N + n, T(w))) <= c for n in nat) for N in nat):
+        N, low = choose(any(all(G(orbit(T, N + n, T(w))) <= c for n in nat) for N in nat))
         for n in nat:
             o: N + 1 + n == N + n + 1 = linarith
-            i: iterate(T, N + 1 + n, w) == iterate(T, N + n + 1, w) == iterate(T, N + n, T(w)) = by(
-                o, iterate_inside
+            i: orbit(T, N + 1 + n, w) == orbit(T, N + n + 1, w) == orbit(T, N + n, T(w)) = by(
+                o, orbit_inside
             )
-            l0: G(iterate(T, N + n, T(w))) <= c = low
-            l1: G(iterate(T, N + 1 + n, w)) <= c = by(i, l0)
-        one: any(all(G(iterate(T, N + n, w)) <= c for n in nat) for N in nat) = by(
-            l1, witness=N + 1
-        )
-    if any(all(G(iterate(T, N + n, w)) <= c for n in nat) for N in nat):
-        N, low = choose(any(all(G(iterate(T, N + n, w)) <= c for n in nat) for N in nat))
+            l0: G(orbit(T, N + n, T(w))) <= c = low
+            l1: G(orbit(T, N + 1 + n, w)) <= c = by(i, l0)
+        one: any(all(G(orbit(T, N + n, w)) <= c for n in nat) for N in nat) = by(l1, witness=N + 1)
+    if any(all(G(orbit(T, N + n, w)) <= c for n in nat) for N in nat):
+        N, low = choose(any(all(G(orbit(T, N + n, w)) <= c for n in nat) for N in nat))
         for n in nat:
             o: N + (n + 1) == N + n + 1 = linarith
-            i: iterate(T, N + (n + 1), w) == iterate(T, N + n + 1, w) == iterate(T, N + n, T(w)) = (
-                by(o, iterate_inside)
+            i: orbit(T, N + (n + 1), w) == orbit(T, N + n + 1, w) == orbit(T, N + n, T(w)) = by(
+                o, orbit_inside
             )
-            l0: G(iterate(T, N + (n + 1), w)) <= c = low
-            l1: G(iterate(T, N + n, T(w))) <= c = by(i, l0)
-        two: any(all(G(iterate(T, N + n, T(w))) <= c for n in nat) for N in nat) = by(l1, witness=N)
+            l0: G(orbit(T, N + (n + 1), w)) <= c = low
+            l1: G(orbit(T, N + n, T(w))) <= c = by(i, l0)
+        two: any(all(G(orbit(T, N + n, T(w))) <= c for n in nat) for N in nat) = by(l1, witness=N)
     return by(auto, one, two)
 
 
 @theorem(theory="ergodic")
 def orbit_const(T: Fn[a, a], G: Fn[a, real], w: a, n: nat):
     """A function that does not change along an orbit keeps its first value."""
-    h = given(all(G(iterate(T, n, T(w))) == G(iterate(T, n, w)) for n in nat))
-    show(G(iterate(T, n, w)) == G(w))
+    h = given(all(G(orbit(T, n, T(w))) == G(orbit(T, n, w)) for n in nat))
+    show(G(orbit(T, n, w)) == G(w))
     match n:
         case 0:
-            _: G(iterate(T, 0, w)) == G(w) == G(w) = by(L.iterate_def_1, auto)
+            _: G(orbit(T, 0, w)) == G(w) == G(w) = by(L.orbit_def_1, auto)
         case Suc(k):
-            ih: G(iterate(T, k, w)) == G(w) = orbit_const(T, G, w, k)
-            s: G(iterate(T, k, T(w))) == G(iterate(T, k, w)) = h
+            ih: G(orbit(T, k, w)) == G(w) = orbit_const(T, G, w, k)
+            s: G(orbit(T, k, T(w))) == G(orbit(T, k, w)) = h
             o: Suc(k) == k + 1 = auto
-            i: iterate(T, Suc(k), w) == iterate(T, k + 1, w) == iterate(T, k, T(w)) = by(
-                o, iterate_inside
-            )
-            _: G(iterate(T, Suc(k), w)) == G(iterate(T, k, T(w))) == G(iterate(T, k, w)) == G(w) = (
-                by(i, s, ih)
+            i: orbit(T, Suc(k), w) == orbit(T, k + 1, w) == orbit(T, k, T(w)) = by(o, orbit_inside)
+            _: G(orbit(T, Suc(k), w)) == G(orbit(T, k, T(w))) == G(orbit(T, k, w)) == G(w) = by(
+                i, s, ih
             )
 
 
@@ -4425,34 +4413,34 @@ def ergodic_const(M: Set[Set[a]], P: Fn[Set[a], real], T: Fn[a, a], G: Fn[a, rea
     sig = L.prob_space_sigma(prob)
     for N in nat:
         for n in nat:
-            eg: has_expect(M, P, lambda w: G(iterate(T, N + n, w)), l) = iterate_expect(pres, hG)
-            lv: {w for w in a if G(iterate(T, N + n, w)) <= l} in M = L.rv_le(L.expect_rv(eg))
+            eg: has_expect(M, P, lambda w: G(orbit(T, N + n, w)), l) = orbit_expect(pres, hG)
+            lv: {w for w in a if G(orbit(T, N + n, w)) <= l} in M = L.rv_le(L.expect_rv(eg))
         al: {
-            w for w in a if all(G(iterate(T, N + n, w)) <= l for n in nat)
+            w for w in a if all(G(orbit(T, N + n, w)) <= l for n in nat)
         } in M = L.event_all(sig, lv)
     ev: {
-        w for w in a if any(all(G(iterate(T, N + n, w)) <= l for n in nat) for N in nat)
+        w for w in a if any(all(G(orbit(T, N + n, w)) <= l for n in nat) for N in nat)
     } in M = L.event_ex(sig, al)
-    S = {w for w in a if any(all(G(iterate(T, N + n, w)) <= l for n in nat) for N in nat)}
+    S = {w for w in a if any(all(G(orbit(T, N + n, w)) <= l for n in nat) for N in nat)}
     for w in a:
         m1: (T(w) in S) == any(
-            all(G(iterate(T, N + n, T(w))) <= l for n in nat) for N in nat
+            all(G(orbit(T, N + n, T(w))) <= l for n in nat) for N in nat
         ) = L.member_collect
         m2: (w in S) == any(
-            all(G(iterate(T, N + n, w)) <= l for n in nat) for N in nat
+            all(G(orbit(T, N + n, w)) <= l for n in nat) for N in nat
         ) = L.member_collect
         sh = settle_shift(T=T, G=G, c=l, w=w)
         iff: (T(w) in S) == any(
-            all(G(iterate(T, N + n, w)) <= l for n in nat) for N in nat
+            all(G(orbit(T, N + n, w)) <= l for n in nat) for N in nat
         ) = by(auto, m1, sh)
     same: {w for w in a if T(w) in S} == S = collect_cong(iff)
     zero_one: P(S) == 0 or P(S) == 1 = by(zo, ev, same)
     for n in nat:
-        st: almost_surely(M, P, lambda w: G(T(iterate(T, n, w))) == G(iterate(T, n, w))) = (
-            as_iterate(pres, inv, R=lambda w: G(T(w)) == G(w))
+        st: almost_surely(M, P, lambda w: G(T(orbit(T, n, w))) == G(orbit(T, n, w))) = as_orbit(
+            pres, inv, R=lambda w: G(T(w)) == G(w)
         )
     orb: almost_surely(
-        M, P, lambda w: all(G(T(iterate(T, n, w))) == G(iterate(T, n, w)) for n in nat)
+        M, P, lambda w: all(G(T(orbit(T, n, w))) == G(orbit(T, n, w)) for n in nat)
     ) = as_all(prob, st)
     k = L.expect_const(prob, c=l)
     rG = L.expect_rv(hG)
@@ -4460,43 +4448,41 @@ def ergodic_const(M: Set[Set[a]], P: Fn[Set[a], real], T: Fn[a, a], G: Fn[a, rea
     lowev: {w for w in a if G(w) <= l} in M = L.rv_le(rG)
     upev: {w for w in a if l <= G(w)} in M = L.rv_ge(sig, rG)
     for w in a:
-        if all(G(T(iterate(T, n, w))) == G(iterate(T, n, w)) for n in nat):
-            step: all(G(T(iterate(T, n, w))) == G(iterate(T, n, w)) for n in nat)
+        if all(G(T(orbit(T, n, w))) == G(orbit(T, n, w)) for n in nat):
+            step: all(G(T(orbit(T, n, w))) == G(orbit(T, n, w)) for n in nat)
             for n in nat:
-                t1: iterate(T, n, T(w)) == iterate(T, n + 1, w) == iterate(T, n + 1, w) = by(
-                    iterate_inside, auto
+                t1: orbit(T, n, T(w)) == orbit(T, n + 1, w) == orbit(T, n + 1, w) = by(
+                    orbit_inside, auto
                 )
                 o: n + 1 == Suc(n) = auto
-                t2: iterate(T, n + 1, w) == iterate(T, Suc(n), w) == T(iterate(T, n, w)) = by(
-                    o, L.iterate_def_2
+                t2: orbit(T, n + 1, w) == orbit(T, Suc(n), w) == T(orbit(T, n, w)) = by(
+                    o, L.orbit_def_2
                 )
-                t3: G(T(iterate(T, n, w))) == G(iterate(T, n, w)) = step
-                t5: iterate(T, n, T(w)) == iterate(T, n + 1, w) == T(iterate(T, n, w)) = by(t1, t2)
-                t4: G(iterate(T, n, T(w))) == G(T(iterate(T, n, w))) == G(iterate(T, n, w)) = by(
-                    t5, t3
-                )
+                t3: G(T(orbit(T, n, w))) == G(orbit(T, n, w)) = step
+                t5: orbit(T, n, T(w)) == orbit(T, n + 1, w) == T(orbit(T, n, w)) = by(t1, t2)
+                t4: G(orbit(T, n, T(w))) == G(T(orbit(T, n, w))) == G(orbit(T, n, w)) = by(t5, t3)
             for n in nat:
-                con: G(iterate(T, n, w)) == G(w) = orbit_const(t4)
+                con: G(orbit(T, n, w)) == G(w) = orbit_const(t4)
         keep: implies(
-            all(G(T(iterate(T, n, w))) == G(iterate(T, n, w)) for n in nat),
-            all(G(iterate(T, n, w)) == G(w) for n in nat),
+            all(G(T(orbit(T, n, w))) == G(orbit(T, n, w)) for n in nat),
+            all(G(orbit(T, n, w)) == G(w) for n in nat),
         )
     if P(S) == 1:
         full: P(S) == 1
         hS: almost_surely(
-            M, P, lambda w: any(all(G(iterate(T, N + n, w)) <= l for n in nat) for N in nat)
+            M, P, lambda w: any(all(G(orbit(T, N + n, w)) <= l for n in nat) for N in nat)
         ) = L.almost_surely_def(L.conjI(ev, full))
         j = as_and(prob, orb, hS)
         for w in a:
-            if all(G(T(iterate(T, n, w))) == G(iterate(T, n, w)) for n in nat) and any(
-                all(G(iterate(T, N + n, w)) <= l for n in nat) for N in nat
+            if all(G(T(orbit(T, n, w))) == G(orbit(T, n, w)) for n in nat) and any(
+                all(G(orbit(T, N + n, w)) <= l for n in nat) for N in nat
             ):
-                h1: all(G(T(iterate(T, n, w))) == G(iterate(T, n, w)) for n in nat) = auto
-                h2: any(all(G(iterate(T, N + n, w)) <= l for n in nat) for N in nat) = auto
-                con: all(G(iterate(T, n, w)) == G(w) for n in nat) = by(keep, h1)
+                h1: all(G(T(orbit(T, n, w))) == G(orbit(T, n, w)) for n in nat) = auto
+                h2: any(all(G(orbit(T, N + n, w)) <= l for n in nat) for N in nat) = auto
+                con: all(G(orbit(T, n, w)) == G(w) for n in nat) = by(keep, h1)
                 N, low = choose(h2)
-                c1: G(iterate(T, N + 0, w)) == G(w) = con
-                c2: G(iterate(T, N + 0, w)) <= l = low
+                c1: G(orbit(T, N + 0, w)) == G(w) = con
+                c2: G(orbit(T, N + 0, w)) <= l = low
                 pt: G(w) <= l = linarith(c1, c2)
         le = as_mono(prob, j, lowev, pt)
         q = as_ge_equal(hG, k, le)
@@ -4510,32 +4496,32 @@ def ergodic_const(M: Set[Set[a]], P: Fn[Set[a], real], T: Fn[a, a], G: Fn[a, rea
         nil: P(S) == 0 = by(auto, zero_one, nf)
         cev = L.event_not(sig, ev)
         for w in a:
-            nn: (~~any(all(G(iterate(T, N + n, w)) <= l for n in nat) for N in nat)) == any(
-                all(G(iterate(T, N + n, w)) <= l for n in nat) for N in nat
+            nn: (~~any(all(G(orbit(T, N + n, w)) <= l for n in nat) for N in nat)) == any(
+                all(G(orbit(T, N + n, w)) <= l for n in nat) for N in nat
             ) = auto
         nsame: {
-            w for w in a if ~~any(all(G(iterate(T, N + n, w)) <= l for n in nat) for N in nat)
+            w for w in a if ~~any(all(G(orbit(T, N + n, w)) <= l for n in nat) for N in nat)
         } == S = collect_cong(nn)
         nz: (
-            P({w for w in a if ~~any(all(G(iterate(T, N + n, w)) <= l for n in nat) for N in nat)})
+            P({w for w in a if ~~any(all(G(orbit(T, N + n, w)) <= l for n in nat) for N in nat)})
             == P(S)
             == 0
         ) = by(nsame, nil)
         hS = as_of_null(prob, cev, nz)
         j = as_and(prob, orb, hS)
         for w in a:
-            if all(G(T(iterate(T, n, w))) == G(iterate(T, n, w)) for n in nat) and ~any(
-                all(G(iterate(T, N + n, w)) <= l for n in nat) for N in nat
+            if all(G(T(orbit(T, n, w))) == G(orbit(T, n, w)) for n in nat) and ~any(
+                all(G(orbit(T, N + n, w)) <= l for n in nat) for N in nat
             ):
-                h1: all(G(T(iterate(T, n, w))) == G(iterate(T, n, w)) for n in nat) = auto
-                h2: ~any(all(G(iterate(T, N + n, w)) <= l for n in nat) for N in nat) = auto
-                con: all(G(iterate(T, n, w)) == G(w) for n in nat) = by(keep, h1)
+                h1: all(G(T(orbit(T, n, w))) == G(orbit(T, n, w)) for n in nat) = auto
+                h2: ~any(all(G(orbit(T, N + n, w)) <= l for n in nat) for N in nat) = auto
+                con: all(G(orbit(T, n, w)) == G(w) for n in nat) = by(keep, h1)
                 if G(w) <= l:
                     gl: G(w) <= l
                     for n in nat:
-                        c1: G(iterate(T, 0 + n, w)) == G(w) = con
-                        c2: G(iterate(T, 0 + n, w)) <= l = linarith(c1, gl)
-                    ex: any(all(G(iterate(T, N + n, w)) <= l for n in nat) for N in nat) = by(
+                        c1: G(orbit(T, 0 + n, w)) == G(w) = con
+                        c2: G(orbit(T, 0 + n, w)) <= l = linarith(c1, gl)
+                    ex: any(all(G(orbit(T, N + n, w)) <= l for n in nat) for N in nat) = by(
                         c2, witness=0
                     )
                     _: False = by(auto, h2, ex)
@@ -5506,17 +5492,17 @@ def shift_subadditive(x: Fn[nat, nat, real]):
 
 
 @theorem(theory="ergodic")
-def step_iterate(x: Fn[nat, nat, real], m: nat):
-    """On subadditive double sequences the m-th iterate shifts both indices by m."""
+def step_orbit(x: Fn[nat, nat, real], m: nat):
+    """On subadditive double sequences the m-th orbit shifts both indices by m."""
     h = given(subadditive_path(x))
     show(
-        subadditive_path(iterate(path_step, m, x))
-        and iterate(path_step, m, x) == (lambda i, j: x(m + i, m + j))
+        subadditive_path(orbit(path_step, m, x))
+        and orbit(path_step, m, x) == (lambda i, j: x(m + i, m + j))
     )
     match m:
         case 0:
-            z: iterate(path_step, 0, x) == x = L.iterate_def_1
-            s: subadditive_path(iterate(path_step, 0, x)) = by(z, h)
+            z: orbit(path_step, 0, x) == x = L.orbit_def_1
+            s: subadditive_path(orbit(path_step, 0, x)) = by(z, h)
             for i in nat:
                 for j in nat:
                     o1: 0 + i == i = linarith
@@ -5524,21 +5510,21 @@ def step_iterate(x: Fn[nat, nat, real], m: nat):
                     e: x(i, j) == x(0 + i, j) == x(0 + i, 0 + j) = by(o1, o2)
                 f1: x(i) == (lambda j: x(0 + i, 0 + j))
             f2: x == (lambda i, j: x(0 + i, 0 + j))
-            q: iterate(path_step, 0, x) == x == (lambda i, j: x(0 + i, 0 + j)) = by(z, f2)
+            q: orbit(path_step, 0, x) == x == (lambda i, j: x(0 + i, 0 + j)) = by(z, f2)
             _ = L.conjI(s, q)
         case Suc(k):
-            ih: subadditive_path(iterate(path_step, k, x)) and iterate(path_step, k, x) == (
+            ih: subadditive_path(orbit(path_step, k, x)) and orbit(path_step, k, x) == (
                 lambda i, j: x(k + i, k + j)
-            ) = step_iterate(x, k)
+            ) = step_orbit(x, k)
             i1 = L.conjD1(ih)
             i2 = L.conjD2(ih)
             z: (
-                iterate(path_step, Suc(k), x)
-                == path_step(iterate(path_step, k, x))
-                == path_shift(iterate(path_step, k, x))
-            ) = by(L.iterate_def_2, path_step_in(i1))
+                orbit(path_step, Suc(k), x)
+                == path_step(orbit(path_step, k, x))
+                == path_shift(orbit(path_step, k, x))
+            ) = by(L.orbit_def_2, path_step_in(i1))
             s0 = shift_subadditive(i1)
-            s: subadditive_path(iterate(path_step, Suc(k), x)) = by(z, s0)
+            s: subadditive_path(orbit(path_step, Suc(k), x)) = by(z, s0)
             for i in nat:
                 for j in nat:
                     o1: k + Suc(i) == Suc(k) + i = linarith
@@ -5554,8 +5540,8 @@ def step_iterate(x: Fn[nat, nat, real], m: nat):
                 )
             f2: path_shift(lambda i, j: x(k + i, k + j)) == (lambda i, j: x(Suc(k) + i, Suc(k) + j))
             q: (
-                iterate(path_step, Suc(k), x)
-                == path_shift(iterate(path_step, k, x))
+                orbit(path_step, Suc(k), x)
+                == path_shift(orbit(path_step, k, x))
                 == path_shift(lambda i, j: x(k + i, k + j))
                 == (lambda i, j: x(Suc(k) + i, Suc(k) + j))
             ) = by(z, i2, f2)
@@ -5563,20 +5549,20 @@ def step_iterate(x: Fn[nat, nat, real], m: nat):
 
 
 @theorem(theory="ergodic")
-def step_iterate_out(x: Fn[nat, nat, real], m: nat):
+def step_orbit_out(x: Fn[nat, nat, real], m: nat):
     h = given(~subadditive_path(x))
-    show(iterate(path_step, m, x) == x)
+    show(orbit(path_step, m, x) == x)
     match m:
         case 0:
-            _: iterate(path_step, 0, x) == x = L.iterate_def_1
+            _: orbit(path_step, 0, x) == x = L.orbit_def_1
         case Suc(k):
-            ih: iterate(path_step, k, x) == x = step_iterate_out(x, k)
+            ih: orbit(path_step, k, x) == x = step_orbit_out(x, k)
             _: (
-                iterate(path_step, Suc(k), x)
-                == path_step(iterate(path_step, k, x))
+                orbit(path_step, Suc(k), x)
+                == path_step(orbit(path_step, k, x))
                 == path_step(x)
                 == x
-            ) = by(L.iterate_def_2, ih, path_step_out(h))
+            ) = by(L.orbit_def_2, ih, path_step_out(h))
 
 
 @theorem(theory="ergodic")
@@ -5589,7 +5575,7 @@ def path_cocycle():
                 if subadditive_path(x):
                     yes: subadditive_path(x)
                     d = L.subadditive_path_def(yes)
-                    it = step_iterate(x, m, yes)
+                    it = step_orbit(x, m, yes)
                     i1 = L.conjD1(it)
                     i2 = L.conjD2(it)
                     l1: 0 <= m = auto
@@ -5599,7 +5585,7 @@ def path_cocycle():
                     a1: path_value(m + n, x) == x(0, m + n) = path_value_in(yes)
                     a2: path_value(m, x) == x(0, m) = path_value_in(yes)
                     a3: (
-                        path_value(n, iterate(path_step, m, x))
+                        path_value(n, orbit(path_step, m, x))
                         == path_value(n, lambda i, j: x(m + i, m + j))
                         == path_value(n, lambda i, j: x(m + i, m + j))
                     ) = by(i2, auto)
@@ -5610,18 +5596,18 @@ def path_cocycle():
                     o: m + 0 == m = linarith
                     a5: x(m + 0, m + n) == x(m, m + n) == x(m, m + n) = by(o, auto)
                     _: path_value(m + n, x) <= path_value(m, x) + path_value(
-                        n, iterate(path_step, m, x)
+                        n, orbit(path_step, m, x)
                     ) = linarith(s, a1, a2, a3, a4, a5)
                 else:
                     no: ~subadditive_path(x)
-                    i0 = step_iterate_out(x, m, no)
+                    i0 = step_orbit_out(x, m, no)
                     a1: path_value(m + n, x) == 0 = path_value_out(no)
                     a2: path_value(m, x) == 0 = path_value_out(no)
-                    a3: path_value(n, iterate(path_step, m, x)) == path_value(n, x) == 0 = by(
+                    a3: path_value(n, orbit(path_step, m, x)) == path_value(n, x) == 0 = by(
                         i0, path_value_out(no)
                     )
                     _: path_value(m + n, x) <= path_value(m, x) + path_value(
-                        n, iterate(path_step, m, x)
+                        n, orbit(path_step, m, x)
                     ) = linarith(a1, a2, a3)
     return L.subadditive_cocycle_def
 

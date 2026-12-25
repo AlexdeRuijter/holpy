@@ -2989,15 +2989,15 @@ ergodic	expect_as	ok		has_expect M P X m ⟶ random_var M Y ⟶ almost_surely M 
 ergodic	collect_cong	ok		(∀w. Q w ⟷ R w) ⟶ {w. Q w} = {w. R w}	175		0.05	
 ergodic	as_null	ok		prob_space M P ⟶ almost_surely M P Q ⟶ {w. ¬(Q w)} ∈ M ∧ P ({w. ¬(Q w)}) = 0	239		0.04	
 ergodic	as_of_null	ok		prob_space M P ⟶ {w. Q w} ∈ M ⟶ P ({w. ¬(Q w)}) = 0 ⟶ almost_surely M P Q	238		0.04	
-ergodic	as_all	ok		prob_space M P ⟶ (∀n. almost_surely M P (Q n)) ⟶ almost_surely M P (λw. ∀n. Q n w)	389		0.20	
+ergodic	as_all	ok		prob_space M P ⟶ (∀n. almost_surely M P (Q n)) ⟶ almost_surely M P (λw. ∀n. Q n w)	389		0.22	
 ergodic	as_and	ok		prob_space M P ⟶ almost_surely M P Q ⟶ almost_surely M P R ⟶ almost_surely M P (λw. Q w ∧ R w)	367		0.09	
 ergodic	as_mono	ok		prob_space M P ⟶ almost_surely M P Q ⟶ {w. R w} ∈ M ⟶ (∀w. Q w ⟶ R w) ⟶ almost_surely M P R	155		0.03	
-ergodic	rv_eq_event	ok		prob_space M P ⟶ random_var M X ⟶ random_var M Y ⟶ {w. X w = Y w} ∈ M	687		0.12	
+ergodic	rv_eq_event	ok		prob_space M P ⟶ random_var M X ⟶ random_var M Y ⟶ {w. X w = Y w} ∈ M	687		0.13	
 ergodic	as_zero	ok		has_expect M P X 0 ⟶ (∀w. 0 ≤ X w) ⟶ almost_surely M P (λw. X w = 0)	96		0.02	
-ergodic	lim_event	ok		prob_space M P ⟶ (∀n. random_var M (X n)) ⟶ random_var M Y ⟶ {w. seq_lim (λn. X n w) (Y w)} ∈ M	2237		0.55	
-ergodic	expect_increasing_lim	ok		(∀n. has_expect M P (X n) (p n)) ⟶ (∀n. ∀w. X n w ≤ X (Suc n) w) ⟶ (∀w. seq_lim (λn. X n w) (Y w)) ⟶ has_expect M P Y l ⟶ seq_lim p l	104		0.04	
-ergodic	beppo_levi_as	ok		(∀n. has_expect M P (X n) (p n)) ⟶ (∀n. ∀w. X n w ≤ X (Suc n) w) ⟶ seq_lim p l ⟶ (∃Y. has_expect M P Y l ∧ almost_surely M P (λw. seq_lim (λn. X n w) (Y w)))	114		0.04	
-ergodic	prob_vanish	ok		prob_space M P ⟶ (∀n. {w. Q n w} ∈ M) ⟶ (∀n. ∀w. Q (Suc n) w ⟶ Q n w) ⟶ (∀w. ∃n. ¬(Q n w)) ⟶ seq_lim (λn. P ({w. Q n w})) 0	293		0.09	
+ergodic	lim_event	ok		prob_space M P ⟶ (∀n. random_var M (X n)) ⟶ random_var M Y ⟶ {w. seq_lim (λn. X n w) (Y w)} ∈ M	2237		0.59	
+ergodic	expect_increasing_lim	ok		(∀n. has_expect M P (X n) (p n)) ⟶ (∀n. ∀w. X n w ≤ X (Suc n) w) ⟶ (∀w. seq_lim (λn. X n w) (Y w)) ⟶ has_expect M P Y l ⟶ seq_lim p l	104		0.05	
+ergodic	beppo_levi_as	ok		(∀n. has_expect M P (X n) (p n)) ⟶ (∀n. ∀w. X n w ≤ X (Suc n) w) ⟶ seq_lim p l ⟶ (∃Y. has_expect M P Y l ∧ almost_surely M P (λw. seq_lim (λn. X n w) (Y w)))	114		0.05	
+ergodic	prob_vanish	ok		prob_space M P ⟶ (∀n. {w. Q n w} ∈ M) ⟶ (∀n. ∀w. Q (Suc n) w ⟶ Q n w) ⟶ (∀w. ∃n. ¬(Q n w)) ⟶ seq_lim (λn. P ({w. Q n w})) 0	293		0.10	
 ergodic	rv_min_const	ok		prob_space M P ⟶ random_var M X ⟶ random_var M (λw. min (X w) c)	43		0.01	
 ergodic	rv_max_const	ok		prob_space M P ⟶ random_var M X ⟶ random_var M (λw. max (X w) c)	43		0.01	
 ergodic	member_nonempty	ok		x ∈ s ⟶ ¬(s = ∅)	43		0.01	
@@ -3005,48 +3005,48 @@ ergodic	lower_lim_late	ok		(∀n. -K ≤ u n) ⟶ (∀n. u n ≤ K) ⟶ c < lowe
 ergodic	lower_lim_ge	ok		(∀n. u n ≤ K) ⟶ (∀n. N ≤ n ⟶ c ≤ u n) ⟶ c ≤ lower_lim u	257		0.04	
 ergodic	lower_lim_often	ok		(∀n. u n ≤ K) ⟶ lower_lim u < c ⟶ (∃n. N ≤ n ∧ u n < c)	125		0.03	
 ergodic	lower_lim_bounds	ok		(∀n. -K ≤ u n) ⟶ (∀n. u n ≤ K) ⟶ -K ≤ lower_lim u ∧ lower_lim u ≤ K	545		0.07	
-ergodic	lower_lim_mono	ok		(∀n. -K ≤ u n) ⟶ (∀n. u n ≤ K) ⟶ (∀n. v n ≤ K) ⟶ (∀e. ∀N. 0 < e ⟶ (∃N1. ∀n. N1 ≤ n ⟶ (∃m. N ≤ m ∧ u m ≤ v n + e))) ⟶ lower_lim u ≤ lower_lim v	1350		0.33	
-ergodic	lower_lim_neg	ok		(∀n. -K ≤ u n) ⟶ (∀n. u n ≤ K) ⟶ lower_lim u + lower_lim (λn. -(u n)) ≤ 0	1484		0.18	
+ergodic	lower_lim_mono	ok		(∀n. -K ≤ u n) ⟶ (∀n. u n ≤ K) ⟶ (∀n. v n ≤ K) ⟶ (∀e. ∀N. 0 < e ⟶ (∃N1. ∀n. N1 ≤ n ⟶ (∃m. N ≤ m ∧ u m ≤ v n + e))) ⟶ lower_lim u ≤ lower_lim v	1350		0.38	
+ergodic	lower_lim_neg	ok		(∀n. -K ≤ u n) ⟶ (∀n. u n ≤ K) ⟶ lower_lim u + lower_lim (λn. -(u n)) ≤ 0	1484		0.19	
 ergodic	lower_lim_seq_lim	ok		(∀n. -K ≤ u n) ⟶ (∀n. u n ≤ K) ⟶ 0 ≤ lower_lim u + lower_lim (λn. -(u n)) ⟶ seq_lim u (lower_lim u)	1778		0.22	
-ergodic	iterate_add	ok		iterate T (m + n) w = iterate T n (iterate T m w)	75		0.02	
-ergodic	iterate_one	ok		iterate T 1 w = T w	27		0.00	
-ergodic	iterate_inside	ok		iterate T (n + 1) w = iterate T n (T w)	23		0.00	
+ergodic	orbit_add	ok		orbit T (m + n) w = orbit T n (orbit T m w)	75		0.02	
+ergodic	orbit_one	ok		orbit T 1 w = T w	27		0.00	
+ergodic	orbit_inside	ok		orbit T (n + 1) w = orbit T n (T w)	23		0.00	
 ergodic	orbit_sum_0	ok		orbit_sum T f 0 w = 0	6		0.00	
-ergodic	orbit_sum_Suc	ok		orbit_sum T f (Suc n) w = orbit_sum T f n w + f (iterate T n w)	33		0.01	
-ergodic	orbit_sum_add	ok		orbit_sum T f (m + n) w = orbit_sum T f m w + orbit_sum T f n (iterate T m w)	393		0.08	
+ergodic	orbit_sum_Suc	ok		orbit_sum T f (Suc n) w = orbit_sum T f n w + f (orbit T n w)	33		0.01	
+ergodic	orbit_sum_add	ok		orbit_sum T f (m + n) w = orbit_sum T f m w + orbit_sum T f n (orbit T m w)	393		0.08	
 ergodic	orbit_sum_cocycle	ok		subadditive_cocycle T (orbit_sum T f)	46		0.01	
 ergodic	real_add1	ok		of_nat (n + 1) = of_nat n + (1::real)	8		0.00	
 ergodic	nat_above	ok		0 < e ⟶ (∃N. b ≤ of_nat N * e)	46		0.01	
 ergodic	real_Suc	ok		of_nat (Suc n) = of_nat n + (1::real)	16		0.00	
-ergodic	orbit_sum_ge	ok		(∀i. i < n ⟶ c ≤ f (iterate T i w)) ⟶ of_nat n * c ≤ orbit_sum T f n w	674		0.09	
-ergodic	orbit_mono	ok		(∀w1. G w1 ≤ G (T w1)) ⟶ G w ≤ G (iterate T n w)	92		0.02	
-ergodic	cocycle_split	ok		subadditive_cocycle T g ⟶ g (m + n) w ≤ g m w + g n (iterate T m w)	8		0.00	
+ergodic	orbit_sum_ge	ok		(∀i. i < n ⟶ c ≤ f (orbit T i w)) ⟶ of_nat n * c ≤ orbit_sum T f n w	674		0.09	
+ergodic	orbit_mono	ok		(∀w1. G w1 ≤ G (T w1)) ⟶ G w ≤ G (orbit T n w)	92		0.02	
+ergodic	cocycle_split	ok		subadditive_cocycle T g ⟶ g (m + n) w ≤ g m w + g n (orbit T m w)	8		0.00	
 ergodic	nat_mul_mono	ok		0 ≤ K ⟶ m ≤ n ⟶ of_nat m * K ≤ of_nat n * K	52		0.01	
-ergodic	cover	ok		0 ≤ K ⟶ subadditive_cocycle T g ⟶ (∀n1. ∀w1. g n1 w1 ≤ of_nat n1 * K) ⟶ (∀w1. -K ≤ F w1) ⟶ (∀w1. ∃l. 1 ≤ l ∧ l ≤ N ∧ g l w1 ≤ orbit_sum T F l w1) ⟶ g n w ≤ orbit_sum T F n w + 2 * of_nat N * K	1040		0.36	
+ergodic	cover	ok		0 ≤ K ⟶ subadditive_cocycle T g ⟶ (∀n1. ∀w1. g n1 w1 ≤ of_nat n1 * K) ⟶ (∀w1. -K ≤ F w1) ⟶ (∀w1. ∃l. 1 ≤ l ∧ l ≤ N ∧ g l w1 ≤ orbit_sum T F l w1) ⟶ g n w ≤ orbit_sum T F n w + 2 * of_nat N * K	1040		0.42	
 ergodic	max_ge_left	ok		x ≤ max x y	9		0.00	
 ergodic	max_ge_right	ok		y ≤ max x y	9		0.00	
-ergodic	real_pos_nat	ok		1 ≤ n ⟶ (0::real) < of_nat n	158		0.01	
+ergodic	real_pos_nat	ok		1 ≤ n ⟶ (0::real) < of_nat n	158		0.02	
 ergodic	cut_rate_ge	ok		-K ≤ cut_rate g K n w	12		0.00	
 ergodic	cut_rate_value	ok		1 ≤ n ⟶ g n w ≤ of_nat n * cut_rate g K n w	66		0.01	
 ergodic	cut_rate_le	ok		1 ≤ n ⟶ -K ≤ y ⟶ g n w ≤ of_nat n * y ⟶ cut_rate g K n w ≤ y	68		0.01	
-ergodic	cut_rate_high	ok		0 ≤ K ⟶ (∀n1. ∀w1. g n1 w1 ≤ of_nat n1 * K) ⟶ cut_rate g K n w ≤ K	413		0.04	
+ergodic	cut_rate_high	ok		0 ≤ K ⟶ (∀n1. ∀w1. g n1 w1 ≤ of_nat n1 * K) ⟶ cut_rate g K n w ≤ K	413		0.05	
 ergodic	lower_rate_bounds	ok		0 ≤ K ⟶ (∀n. ∀w1. g n w1 ≤ of_nat n * K) ⟶ -K ≤ lower_rate g K w ∧ lower_rate g K w ≤ K	62		0.01	
-ergodic	lower_rate_block	ok		0 ≤ K ⟶ (∀n. ∀w1. g n w1 ≤ of_nat n * K) ⟶ 0 < e ⟶ (∃l. 1 ≤ l ∧ g l w ≤ of_nat l * (lower_rate g K w + e))	254		0.05	
-ergodic	lower_rate_mono	ok		0 ≤ K ⟶ (∀n. ∀w1. g n w1 ≤ of_nat n * K) ⟶ subadditive_cocycle T g ⟶ lower_rate g K w ≤ lower_rate g K (T w)	1464		0.21	
+ergodic	lower_rate_block	ok		0 ≤ K ⟶ (∀n. ∀w1. g n w1 ≤ of_nat n * K) ⟶ 0 < e ⟶ (∃l. 1 ≤ l ∧ g l w ≤ of_nat l * (lower_rate g K w + e))	254		0.06	
+ergodic	lower_rate_mono	ok		0 ≤ K ⟶ (∀n. ∀w1. g n w1 ≤ of_nat n * K) ⟶ subadditive_cocycle T g ⟶ lower_rate g K w ≤ lower_rate g K (T w)	1464		0.22	
 ergodic	map_event	ok		measure_map M P N Q T ⟶ A ∈ N ⟶ {w. T w ∈ A} ∈ M ∧ P ({w. T w ∈ A}) = Q A	6		0.01	
 ergodic	map_rv	ok		measure_map M P N Q T ⟶ random_var N X ⟶ random_var M (λw. X (T w))	92		0.02	
 ergodic	map_lower_sum	ok		measure_map M P N Q T ⟶ lower_sum N Q X s ⟶ lower_sum M P (λw. X (T w)) s	639		0.20	
-ergodic	expect_pos_cong	ok		expect_pos M P X m ⟶ (∀w. X w = Y w) ⟶ expect_pos M P Y m	16		0.00	
+ergodic	expect_pos_cong	ok		expect_pos M P X m ⟶ (∀w. X w = Y w) ⟶ expect_pos M P Y m	16		0.01	
 ergodic	expect_cong	ok		has_expect M P X m ⟶ (∀w. X w = Y w) ⟶ has_expect M P Y m	16		0.01	
 ergodic	expect_pos_upper	ok		expect_pos M P X m ⟶ lower_sum M P X s ⟶ s ≤ m	9		0.01	
 ergodic	lower_sum_least	ok		expect_pos M P X m ⟶ (∀s. lower_sum M P X s ⟶ s ≤ b) ⟶ m ≤ b	9		0.01	
-ergodic	lower_sum_split	ok		lower_sum M P X s ⟶ (∃K. 0 ≤ K ∧ (∀Y. (∀w. (X w ≤ K ⟶ X w ≤ Y w) ∧ (K ≤ X w ⟶ K ≤ Y w)) ⟶ lower_sum M P Y s))	369		0.32	
+ergodic	lower_sum_split	ok		lower_sum M P X s ⟶ (∃K. 0 ≤ K ∧ (∀Y. (∀w. (X w ≤ K ⟶ X w ≤ Y w) ∧ (K ≤ X w ⟶ K ≤ Y w)) ⟶ lower_sum M P Y s))	369		0.21	
 ergodic	map_expect_le	ok		measure_map M P N Q T ⟶ expect_pos N Q X p ⟶ expect_pos M P (λw. X (T w)) q ⟶ p ≤ q	24		0.01	
-ergodic	map_bounded	ok		prob_space M P ⟶ prob_space N Q ⟶ measure_map M P N Q T ⟶ random_var N X ⟶ expect_pos N Q X p ⟶ (∀w. 0 ≤ X w) ⟶ (∀w. X w ≤ K) ⟶ expect_pos M P (λw. X (T w)) p	842		0.11	
-ergodic	map_expect_pos	ok		prob_space M P ⟶ prob_space N Q ⟶ measure_map M P N Q T ⟶ random_var N X ⟶ expect_pos N Q X p ⟶ (∀w. 0 ≤ X w) ⟶ expect_pos M P (λw. X (T w)) p	943		0.19	
+ergodic	map_bounded	ok		prob_space M P ⟶ prob_space N Q ⟶ measure_map M P N Q T ⟶ random_var N X ⟶ expect_pos N Q X p ⟶ (∀w. 0 ≤ X w) ⟶ (∀w. X w ≤ K) ⟶ expect_pos M P (λw. X (T w)) p	842		0.23	
+ergodic	map_expect_pos	ok		prob_space M P ⟶ prob_space N Q ⟶ measure_map M P N Q T ⟶ random_var N X ⟶ expect_pos N Q X p ⟶ (∀w. 0 ≤ X w) ⟶ expect_pos M P (λw. X (T w)) p	943		0.21	
 ergodic	expect_split	ok		has_expect M P X m ⟶ (∃p. ∃q. random_var M (λw. max (X w) 0) ∧ random_var M (λw. max (-1 * X w) 0) ∧ expect_pos M P (λw. max (X w) 0) p ∧ expect_pos M P (λw. max (-1 * X w) 0) q ∧ m = p - q)	950		0.23	
 ergodic	expect_join	ok		prob_space M P ⟶ random_var M X ⟶ random_var M (λw. max (X w) 0) ⟶ random_var M (λw. max (-1 * X w) 0) ⟶ expect_pos M P (λw. max (X w) 0) p ⟶ expect_pos M P (λw. max (-1 * X w) 0) q ⟶ has_expect M P X (p - q)	1063		0.15	
-ergodic	map_expect	ok		prob_space M P ⟶ measure_map M P N Q T ⟶ has_expect N Q X m ⟶ has_expect M P (λw. X (T w)) m	511		0.28	
+ergodic	map_expect	ok		prob_space M P ⟶ measure_map M P N Q T ⟶ has_expect N Q X m ⟶ has_expect M P (λw. X (T w)) m	511		0.30	
 ergodic	preserving_event	ok		measure_preserving M P T ⟶ A ∈ M ⟶ {w. T w ∈ A} ∈ M ∧ P ({w. T w ∈ A}) = P A	12		0.01	
 ergodic	preserving_rv	ok		measure_preserving M P T ⟶ random_var M X ⟶ random_var M (λw. X (T w))	12		0.00	
 ergodic	preserving_expect	ok		measure_preserving M P T ⟶ has_expect M P X m ⟶ has_expect M P (λw. X (T w)) m	17		0.01	
@@ -3054,42 +3054,42 @@ ergodic	lower_lim_rv	ok		prob_space M P ⟶ (∀n. random_var M (u n)) ⟶ (∀n
 ergodic	cut_rate_rv	ok		prob_space M P ⟶ random_var M (g n) ⟶ random_var M (cut_rate g K n)	93		0.02	
 ergodic	lower_rate_rv	ok		prob_space M P ⟶ (∀n. random_var M (g n)) ⟶ 0 ≤ K ⟶ (∀n. ∀w. g n w ≤ of_nat n * K) ⟶ random_var M (lower_rate g K)	70		0.02	
 ergodic	multiples_bounded	ok		(∀n. of_nat n * d ≤ b) ⟶ d ≤ 0	182		0.03	
-ergodic	iterate_expect	ok		measure_preserving M P T ⟶ has_expect M P f p ⟶ has_expect M P (λw. f (iterate T i w)) p	123		0.04	
+ergodic	orbit_expect	ok		measure_preserving M P T ⟶ has_expect M P f p ⟶ has_expect M P (λw. f (orbit T i w)) p	123		0.03	
 ergodic	orbit_sum_expect	ok		prob_space M P ⟶ measure_preserving M P T ⟶ has_expect M P f p ⟶ has_expect M P (orbit_sum T f n) (of_nat n * p)	221		0.04	
 ergodic	eps_le	ok		(∀e. 0 < e ⟶ x ≤ y + e) ⟶ x ≤ y	444		0.05	
 ergodic	no_block_event	ok		prob_space M P ⟶ (∀n. random_var M (g n)) ⟶ random_var M (lower_rate g K) ⟶ {w. no_block g K d N w} ∈ M	801		0.39	
 ergodic	no_block_vanish	ok		prob_space M P ⟶ (∀N. {w. no_block g K d N w} ∈ M) ⟶ 0 ≤ K ⟶ (∀n. ∀w. g n w ≤ of_nat n * K) ⟶ 0 < d ⟶ seq_lim (λN. P ({w. no_block g K d N w})) 0	306		0.07	
 ergodic	cover_rate	ok		subadditive_cocycle T g ⟶ 0 ≤ K ⟶ (∀n1. ∀w1. g n1 w1 ≤ of_nat n1 * K) ⟶ 0 < d ⟶ g n w ≤ orbit_sum T (λv. lower_rate g K v + d + 2 * K * (if no_block g K d (Suc N) v then 1 else 0)) n w + 2 * of_nat (Suc N) * K	1338		0.32	
-ergodic	cocycle_lower	ok		prob_space M P ⟶ measure_preserving M P T ⟶ subadditive_cocycle T g ⟶ 0 ≤ K ⟶ (∀n. ∀w. g n w ≤ of_nat n * K) ⟶ (∀n. has_expect M P (g n) (e n)) ⟶ (∀n. of_nat n * c ≤ e n) ⟶ has_expect M P (lower_rate g K) m ⟶ c ≤ m	1849		0.47	
-ergodic	psum_ge	ok		(∀i. i < n ⟶ c ≤ u i) ⟶ of_nat n * c ≤ psum u n	672		0.09	
+ergodic	cocycle_lower	ok		prob_space M P ⟶ measure_preserving M P T ⟶ subadditive_cocycle T g ⟶ 0 ≤ K ⟶ (∀n. ∀w. g n w ≤ of_nat n * K) ⟶ (∀n. has_expect M P (g n) (e n)) ⟶ (∀n. of_nat n * c ≤ e n) ⟶ has_expect M P (lower_rate g K) m ⟶ c ≤ m	1849		0.49	
+ergodic	psum_ge	ok		(∀i. i < n ⟶ c ≤ u i) ⟶ of_nat n * c ≤ psum u n	672		0.08	
 ergodic	psum_shift	ok		psum (λj. u (Suc m + j)) k = psum (λj. u (m + j)) k + u (m + k) - u m	509		0.09	
 ergodic	average_windows	ok		subadditive_cocycle T g ⟶ (∀n. ∀w1. g n w1 ≤ 0) ⟶ psum (λj. g (m + j) w) k ≤ orbit_sum T (g k) m w	335		0.06	
-ergodic	average_bound	ok		subadditive_cocycle T g ⟶ (∀n. ∀w1. g n w1 ≤ 0) ⟶ of_nat k * g (m + k) w ≤ orbit_sum T (g k) m w	584		0.10	
-ergodic	cut_rate_exact	ok		1 ≤ n ⟶ -(of_nat n * K) ≤ g n w ⟶ of_nat n * cut_rate g K n w ≤ g n w	264		0.03	
+ergodic	average_bound	ok		subadditive_cocycle T g ⟶ (∀n. ∀w1. g n w1 ≤ 0) ⟶ of_nat k * g (m + k) w ≤ orbit_sum T (g k) m w	584		0.11	
+ergodic	cut_rate_exact	ok		1 ≤ n ⟶ -(of_nat n * K) ≤ g n w ⟶ of_nat n * cut_rate g K n w ≤ g n w	264		0.04	
 ergodic	orbit_sum_scale	ok		orbit_sum T (λv. c * f v) n w = c * orbit_sum T f n w	308		0.06	
 ergodic	nat_mul_nonneg	ok		0 ≤ K ⟶ 0 ≤ of_nat n * K	62		0.01	
 ergodic	orbit_sum_le	ok		(∀v. f v ≤ h v) ⟶ orbit_sum T f n w ≤ orbit_sum T h n w	173		0.03	
-ergodic	orbit_sum_high	ok		(∀v. f v ≤ c) ⟶ orbit_sum T f n w ≤ of_nat n * c	214		0.04	
+ergodic	orbit_sum_high	ok		(∀v. f v ≤ c) ⟶ orbit_sum T f n w ≤ of_nat n * c	214		0.03	
 ergodic	neg_rate_bounds	ok		0 ≤ K ⟶ (∀n. ∀w1. g n w1 ≤ of_nat n * K) ⟶ -K ≤ lower_neg_rate g K w ∧ lower_neg_rate g K w ≤ K	266		0.03	
 ergodic	neg_rate_rv	ok		prob_space M P ⟶ (∀n. random_var M (g n)) ⟶ 0 ≤ K ⟶ (∀n. ∀w. g n w ≤ of_nat n * K) ⟶ random_var M (lower_neg_rate g K)	361		0.05	
 ergodic	cut_rate_nonpos	ok		0 ≤ K ⟶ (∀n1. ∀w1. g n1 w1 ≤ 0) ⟶ cut_rate g K n w ≤ 0	446		0.05	
 ergodic	cancel_left	ok		0 < c ⟶ c * x ≤ c * y ⟶ x ≤ y	282		0.03	
-ergodic	window_rates	ok		0 ≤ K ⟶ subadditive_cocycle T g ⟶ (∀n. ∀w1. g n w1 ≤ 0) ⟶ 1 ≤ k ⟶ lower_rate (orbit_sum T (λv. -1 * cut_rate g K k v)) K w ≤ lower_neg_rate g K w	3013		0.59	
+ergodic	window_rates	ok		0 ≤ K ⟶ subadditive_cocycle T g ⟶ (∀n. ∀w1. g n w1 ≤ 0) ⟶ 1 ≤ k ⟶ lower_rate (orbit_sum T (λv. -1 * cut_rate g K k v)) K w ≤ lower_neg_rate g K w	3013		0.60	
 ergodic	lower_neg_rate_ge	ok		prob_space M P ⟶ measure_preserving M P T ⟶ subadditive_cocycle T g ⟶ (∀n. ∀w. g n w ≤ 0) ⟶ 0 ≤ K ⟶ 1 ≤ k ⟶ has_expect M P (cut_rate g K k) p ⟶ has_expect M P (lower_neg_rate g K) q ⟶ -1 * p ≤ q	349		0.09	
-ergodic	cut_gap	ok		(∀n. -J ≤ u n) ⟶ (∀n. u n ≤ J) ⟶ 0 ≤ K ⟶ (∀n. v n = max (u n) (-K)) ⟶ lower_lim u + lower_lim (λn. -(u n)) ≤ lower_lim v + lower_lim (λn. -(v n))	3899		0.70	
+ergodic	cut_gap	ok		(∀n. -J ≤ u n) ⟶ (∀n. u n ≤ J) ⟶ 0 ≤ K ⟶ (∀n. v n = max (u n) (-K)) ⟶ lower_lim u + lower_lim (λn. -(u n)) ≤ lower_lim v + lower_lim (λn. -(v n))	3899		0.72	
 ergodic	rate_gap	ok		0 ≤ K ⟶ K ≤ J ⟶ (∀n. ∀w1. g n w1 ≤ 0) ⟶ lower_rate g J w + lower_neg_rate g J w ≤ lower_rate g K w + lower_neg_rate g K w ∧ lower_rate g K w + lower_neg_rate g K w ≤ 0 ∧ lower_rate g J w ≤ lower_rate g K w	1820		0.33	
-ergodic	seq_lim_scale_back	ok		seq_lim (λn. -1 * u n) (-1 * l) ⟶ seq_lim u l	800		0.12	
-ergodic	cut_rate_scaled	ok		cut_rate g K n w = max (real_inverse (of_nat n) * g n w) (-K)	570		0.10	
-ergodic	cut_expect_lim	ok		has_expect M P (g k) e ⟶ (∀j. has_expect M P (cut_rate g (of_nat j) k) (p j)) ⟶ seq_lim p (real_inverse (of_nat k) * e)	1909		0.33	
-ergodic	rate_expects	ok		prob_space M P ⟶ (∀n. random_var M (g n)) ⟶ (∀n. ∀w. g n w ≤ 0) ⟶ 0 ≤ K ⟶ (∃l. has_expect M P (lower_rate g K) l) ∧ (∃q. has_expect M P (lower_neg_rate g K) q) ∧ (∀k. ∃p. has_expect M P (cut_rate g K k) p)	144		0.05	
-ergodic	neg_rate_far	ok		prob_space M P ⟶ measure_preserving M P T ⟶ subadditive_cocycle T g ⟶ (∀n. ∀w. g n w ≤ 0) ⟶ (∀n. has_expect M P (g n) (e n)) ⟶ (∀t1. 0 < t1 ⟶ (∃k. 1 ≤ k ∧ e k ≤ of_nat k * (c + t1))) ⟶ 0 < t ⟶ (∃J. ∀j. ∀q. J ≤ j ⟶ has_expect M P (lower_neg_rate g (of_nat j)) q ⟶ -(c + t) ≤ q)	1852		0.47	
-ergodic	rates_meet	ok		prob_space M P ⟶ measure_preserving M P T ⟶ subadditive_cocycle T g ⟶ (∀n. ∀w. g n w ≤ 0) ⟶ (∀n. has_expect M P (g n) (e n)) ⟶ (∀n. of_nat n * c ≤ e n) ⟶ (∀t. 0 < t ⟶ (∃k. 1 ≤ k ∧ e k ≤ of_nat k * (c + t))) ⟶ 0 ≤ K ⟶ almost_surely M P (λw. -1 * (lower_rate g K w + lower_neg_rate g K w) = 0)	1169		0.26	
-ergodic	limit_point	ok		(∀n. ∀w1. g n w1 ≤ 0) ⟶ (∀j. -1 * (lower_rate g (of_nat j) w + lower_neg_rate g (of_nat j) w) = 0) ⟶ seq_lim (λj. -1 * lower_rate g (of_nat j) w) y ⟶ seq_lim (λn. g n w / of_nat n) (-1 * y)	6866		1.56	
-ergodic	kingman_nonpos	ok		prob_space M P ⟶ measure_preserving M P T ⟶ subadditive_cocycle T g ⟶ (∀n. ∀w. g n w ≤ 0) ⟶ (∀n. has_expect M P (g n) (e n)) ⟶ (∀n. of_nat n * c ≤ e n) ⟶ (∀t. 0 < t ⟶ (∃k. 1 ≤ k ∧ e k ≤ of_nat k * (c + t))) ⟶ (∃G. has_expect M P G c ∧ almost_surely M P (λw. seq_lim (λn. g n w / of_nat n) (G w)))	1616		0.56	
+ergodic	seq_lim_scale_back	ok		seq_lim (λn. -1 * u n) (-1 * l) ⟶ seq_lim u l	800		0.13	
+ergodic	cut_rate_scaled	ok		cut_rate g K n w = max (real_inverse (of_nat n) * g n w) (-K)	570		0.11	
+ergodic	cut_expect_lim	ok		has_expect M P (g k) e ⟶ (∀j. has_expect M P (cut_rate g (of_nat j) k) (p j)) ⟶ seq_lim p (real_inverse (of_nat k) * e)	1909		0.34	
+ergodic	rate_expects	ok		prob_space M P ⟶ (∀n. random_var M (g n)) ⟶ (∀n. ∀w. g n w ≤ 0) ⟶ 0 ≤ K ⟶ (∃l. has_expect M P (lower_rate g K) l) ∧ (∃q. has_expect M P (lower_neg_rate g K) q) ∧ (∀k. ∃p. has_expect M P (cut_rate g K k) p)	144		0.06	
+ergodic	neg_rate_far	ok		prob_space M P ⟶ measure_preserving M P T ⟶ subadditive_cocycle T g ⟶ (∀n. ∀w. g n w ≤ 0) ⟶ (∀n. has_expect M P (g n) (e n)) ⟶ (∀t1. 0 < t1 ⟶ (∃k. 1 ≤ k ∧ e k ≤ of_nat k * (c + t1))) ⟶ 0 < t ⟶ (∃J. ∀j. ∀q. J ≤ j ⟶ has_expect M P (lower_neg_rate g (of_nat j)) q ⟶ -(c + t) ≤ q)	1852		0.52	
+ergodic	rates_meet	ok		prob_space M P ⟶ measure_preserving M P T ⟶ subadditive_cocycle T g ⟶ (∀n. ∀w. g n w ≤ 0) ⟶ (∀n. has_expect M P (g n) (e n)) ⟶ (∀n. of_nat n * c ≤ e n) ⟶ (∀t. 0 < t ⟶ (∃k. 1 ≤ k ∧ e k ≤ of_nat k * (c + t))) ⟶ 0 ≤ K ⟶ almost_surely M P (λw. -1 * (lower_rate g K w + lower_neg_rate g K w) = 0)	1169		0.27	
+ergodic	limit_point	ok		(∀n. ∀w1. g n w1 ≤ 0) ⟶ (∀j. -1 * (lower_rate g (of_nat j) w + lower_neg_rate g (of_nat j) w) = 0) ⟶ seq_lim (λj. -1 * lower_rate g (of_nat j) w) y ⟶ seq_lim (λn. g n w / of_nat n) (-1 * y)	6866		1.65	
+ergodic	kingman_nonpos	ok		prob_space M P ⟶ measure_preserving M P T ⟶ subadditive_cocycle T g ⟶ (∀n. ∀w. g n w ≤ 0) ⟶ (∀n. has_expect M P (g n) (e n)) ⟶ (∀n. of_nat n * c ≤ e n) ⟶ (∀t. 0 < t ⟶ (∃k. 1 ≤ k ∧ e k ≤ of_nat k * (c + t))) ⟶ (∃G. has_expect M P G c ∧ almost_surely M P (λw. seq_lim (λn. g n w / of_nat n) (G w)))	1616		0.58	
 ergodic	seq_lim_ofI	ok		seq_lim u l ⟶ (∀n. N0 ≤ n ⟶ u n = v n) ⟶ l = m ⟶ seq_lim v m	1178		0.15	
 ergodic	subadditive_multiple	ok		subadditive u ⟶ u (Suc k * n) ≤ of_nat (Suc k) * u n	431		0.06	
 ergodic	multiple_ge	ok		1 ≤ n ⟶ k ≤ Suc k * n	376		0.04	
-ergodic	fekete_below	ok		subadditive u ⟶ seq_lim (λn1. u n1 / of_nat n1) l ⟶ of_nat n * l ≤ u n	1199		0.16	
+ergodic	fekete_below	ok		subadditive u ⟶ seq_lim (λn1. u n1 / of_nat n1) l ⟶ of_nat n * l ≤ u n	1199		0.17	
 ergodic	fekete_near	ok		seq_lim (λn. u n / of_nat n) l ⟶ 0 < t ⟶ (∃k. 1 ≤ k ∧ u k ≤ of_nat k * (l + t))	881		0.11	
 ergodic	cocycle_expect_subadditive	ok		measure_preserving M P T ⟶ subadditive_cocycle T g ⟶ (∀n. has_expect M P (g n) (e n)) ⟶ subadditive e	113		0.02	
 ergodic	cocycle_expect_lim	ok		measure_preserving M P T ⟶ subadditive_cocycle T g ⟶ (∀n. has_expect M P (g n) (e n)) ⟶ (∀n. of_nat n * c ≤ e n) ⟶ (∃l. seq_lim (λn. e n / of_nat n) l)	351		0.05	
@@ -3098,36 +3098,36 @@ ergodic	rate_rv	ok		prob_space M P ⟶ random_var M X ⟶ random_var M (λw. X w
 ergodic	limit_event	ok		(∀n. has_expect M P (g n) (e n)) ⟶ has_expect M P G c ⟶ {w. seq_lim (λn. g n w / of_nat n) (G w)} ∈ M	66		0.01	
 ergodic	birkhoff_nonpos	ok		measure_preserving M P T ⟶ (∀w. f w ≤ 0) ⟶ has_expect M P f p ⟶ (∃G. has_expect M P G p ∧ almost_surely M P (λw. seq_lim (λn. orbit_sum T f n w / of_nat n) (G w)))	286		0.04	
 ergodic	orbit_sum_ext	ok		(∀v. f v = h v) ⟶ orbit_sum T f n w = orbit_sum T h n w	12		0.00	
-ergodic	birkhoff_limit	ok		measure_preserving M P T ⟶ has_expect M P f p ⟶ (∃G. has_expect M P G p ∧ almost_surely M P (λw. seq_lim (λn. orbit_sum T f n w / of_nat n) (G w)))	2476		0.71	
+ergodic	birkhoff_limit	ok		measure_preserving M P T ⟶ has_expect M P f p ⟶ (∃G. has_expect M P G p ∧ almost_surely M P (λw. seq_lim (λn. orbit_sum T f n w / of_nat n) (G w)))	2476		0.72	
 ergodic	cocycle_below_sum	ok		subadditive_cocycle T g ⟶ g (Suc n) w ≤ orbit_sum T (g 1) (Suc n) w	210		0.04	
 ergodic	drift_0	ok		drift T g 0 w = 0	11		0.00	
 ergodic	drift_pos	ok		1 ≤ n ⟶ drift T g n w = g n w - orbit_sum T (g 1) n w	131		0.02	
 ergodic	drift_nonpos	ok		subadditive_cocycle T g ⟶ drift T g n w ≤ 0	336		0.04	
 ergodic	drift_cocycle	ok		subadditive_cocycle T g ⟶ subadditive_cocycle T (drift T g)	1017		0.14	
 ergodic	drift_expect	ok		measure_preserving M P T ⟶ (∀n1. has_expect M P (g n1) (e n1)) ⟶ has_expect M P (drift T g n) (if n = 0 then 0 else e n - of_nat n * e 1)	487		0.08	
-ergodic	kingman_limit	ok		measure_preserving M P T ⟶ subadditive_cocycle T g ⟶ (∀n. has_expect M P (g n) (e n)) ⟶ seq_lim (λn. e n / of_nat n) l ⟶ (∃G. has_expect M P G l ∧ almost_surely M P (λw. seq_lim (λn. g n w / of_nat n) (G w)))	1380		0.42	
-ergodic	limit_shift_le	ok		subadditive_cocycle T g ⟶ seq_lim (λn. g n w / of_nat n) x ⟶ seq_lim (λn. g n (T w) / of_nat n) y ⟶ x ≤ y	5703		1.00	
-ergodic	as_map	ok		measure_map M P N Q f ⟶ almost_surely N Q R ⟶ almost_surely M P (λw. R (f w))	115		0.02	
-ergodic	as_ge_equal	ok		has_expect M P X m ⟶ has_expect M P Y m ⟶ almost_surely M P (λw. X w ≤ Y w) ⟶ almost_surely M P (λw. Y w = X w)	933		0.14	
-ergodic	limit_invariant	ok		measure_preserving M P T ⟶ subadditive_cocycle T g ⟶ has_expect M P G l ⟶ almost_surely M P (λw. seq_lim (λn. g n w / of_nat n) (G w)) ⟶ almost_surely M P (λw. G (T w) = G w)	550		0.11	
+ergodic	kingman_limit	ok		measure_preserving M P T ⟶ subadditive_cocycle T g ⟶ (∀n. has_expect M P (g n) (e n)) ⟶ seq_lim (λn. e n / of_nat n) l ⟶ (∃G. has_expect M P G l ∧ almost_surely M P (λw. seq_lim (λn. g n w / of_nat n) (G w)))	1380		0.48	
+ergodic	limit_shift_le	ok		subadditive_cocycle T g ⟶ seq_lim (λn. g n w / of_nat n) x ⟶ seq_lim (λn. g n (T w) / of_nat n) y ⟶ x ≤ y	5703		1.10	
+ergodic	as_map	ok		measure_map M P N Q f ⟶ almost_surely N Q R ⟶ almost_surely M P (λw. R (f w))	115		0.03	
+ergodic	as_ge_equal	ok		has_expect M P X m ⟶ has_expect M P Y m ⟶ almost_surely M P (λw. X w ≤ Y w) ⟶ almost_surely M P (λw. Y w = X w)	933		0.15	
+ergodic	limit_invariant	ok		measure_preserving M P T ⟶ subadditive_cocycle T g ⟶ has_expect M P G l ⟶ almost_surely M P (λw. seq_lim (λn. g n w / of_nat n) (G w)) ⟶ almost_surely M P (λw. G (T w) = G w)	550		0.12	
 ergodic	as_cong	ok		almost_surely M P Q ⟶ (∀w. Q w ⟷ R w) ⟶ almost_surely M P R	37		0.01	
 ergodic	as_step	ok		measure_preserving M P T ⟶ almost_surely M P R ⟶ almost_surely M P (λw. R (T w))	12		0.00	
-ergodic	as_iterate	ok		measure_preserving M P T ⟶ almost_surely M P R ⟶ almost_surely M P (λw. R (iterate T n w))	119		0.03	
-ergodic	settle_shift	ok		(∃N. ∀n. G (iterate T (N + n) (T w)) ≤ c) ⟷ (∃N. ∀n. G (iterate T (N + n) w) ≤ c)	614		0.14	
-ergodic	orbit_const	ok		(∀n1. G (iterate T n1 (T w)) = G (iterate T n1 w)) ⟶ G (iterate T n w) = G w	49		0.01	
-ergodic	ergodic_const	ok		ergodic M P T ⟶ has_expect M P G l ⟶ almost_surely M P (λw. G (T w) = G w) ⟶ almost_surely M P (λw. G w = l)	1287		0.59	
+ergodic	as_orbit	ok		measure_preserving M P T ⟶ almost_surely M P R ⟶ almost_surely M P (λw. R (orbit T n w))	119		0.03	
+ergodic	settle_shift	ok		(∃N. ∀n. G (orbit T (N + n) (T w)) ≤ c) ⟷ (∃N. ∀n. G (orbit T (N + n) w) ≤ c)	614		0.14	
+ergodic	orbit_const	ok		(∀n1. G (orbit T n1 (T w)) = G (orbit T n1 w)) ⟶ G (orbit T n w) = G w	49		0.02	
+ergodic	ergodic_const	ok		ergodic M P T ⟶ has_expect M P G l ⟶ almost_surely M P (λw. G (T w) = G w) ⟶ almost_surely M P (λw. G w = l)	1287		0.65	
 ergodic	kingman	ok		measure_preserving M P T ⟶ subadditive_cocycle T g ⟶ (∀n. has_expect M P (g n) (e n)) ⟶ (∀n. of_nat n * c ≤ e n) ⟶ (∃l. ∃G. seq_lim (λn. e n / of_nat n) l ∧ has_expect M P G l ∧ almost_surely M P (λw. seq_lim (λn. g n w / of_nat n) (G w)) ∧ almost_surely M P (λw. G (T w) = G w))	107		0.07	
-ergodic	as_limit_const	ok		(∀n. has_expect M P (g n) (e n)) ⟶ almost_surely M P (λw. seq_lim (λn. g n w / of_nat n) (G w)) ⟶ almost_surely M P (λw. G w = l) ⟶ almost_surely M P (λw. seq_lim (λn. g n w / of_nat n) l)	137		0.04	
+ergodic	as_limit_const	ok		(∀n. has_expect M P (g n) (e n)) ⟶ almost_surely M P (λw. seq_lim (λn. g n w / of_nat n) (G w)) ⟶ almost_surely M P (λw. G w = l) ⟶ almost_surely M P (λw. seq_lim (λn. g n w / of_nat n) l)	137		0.03	
 ergodic	kingman_ergodic	ok		ergodic M P T ⟶ subadditive_cocycle T g ⟶ (∀n. has_expect M P (g n) (e n)) ⟶ (∀n. of_nat n * c ≤ e n) ⟶ (∃l. seq_lim (λn. e n / of_nat n) l ∧ almost_surely M P (λw. seq_lim (λn. g n w / of_nat n) l))	104		0.06	
-ergodic	birkhoff	ok		measure_preserving M P T ⟶ has_expect M P f m ⟶ (∃G. has_expect M P G m ∧ almost_surely M P (λw. seq_lim (λn. orbit_sum T f n w / of_nat n) (G w)) ∧ almost_surely M P (λw. G (T w) = G w))	71		0.03	
+ergodic	birkhoff	ok		measure_preserving M P T ⟶ has_expect M P f m ⟶ (∃G. has_expect M P G m ∧ almost_surely M P (λw. seq_lim (λn. orbit_sum T f n w / of_nat n) (G w)) ∧ almost_surely M P (λw. G (T w) = G w))	71		0.04	
 ergodic	birkhoff_ergodic	ok		ergodic M P T ⟶ has_expect M P f m ⟶ almost_surely M P (λw. seq_lim (λn. orbit_sum T f n w / of_nat n) m)	119		0.04	
 ergodic	generated_member	ok		A ∈ G ⟶ A ∈ generated G	62		0.03	
 ergodic	generated_least	ok		sigma_algebra F ⟶ (∀B. B ∈ G ⟶ B ∈ F) ⟶ A ∈ generated G ⟶ A ∈ F	67		0.04	
 ergodic	sigma_intro	ok		{w. true} ∈ M ⟶ (∀A. A ∈ M ⟶ {w. ¬(w ∈ A)} ∈ M) ⟶ (∀A. (∀n::nat. A n ∈ M) ⟶ {w. ∃n. w ∈ A n} ∈ M) ⟶ sigma_algebra M	275		0.10	
 ergodic	generated_sigma	ok		sigma_algebra (generated G)	191		0.06	
-ergodic	preimage_sigma	ok		sigma_algebra M ⟶ sigma_algebra ({S. {w. f w ∈ S} ∈ M})	351		0.08	
-ergodic	generated_preimage	ok		sigma_algebra M ⟶ (∀A. A ∈ G ⟶ {w. f w ∈ A} ∈ M) ⟶ S ∈ generated G ⟶ {w. f w ∈ S} ∈ M	86		0.19	
-ergodic	image_prob	ok		prob_space M P ⟶ sigma_algebra N ⟶ measure_map M P N Q f ⟶ prob_space N Q	758		0.25	
+ergodic	preimage_sigma	ok		sigma_algebra M ⟶ sigma_algebra ({S. {w. f w ∈ S} ∈ M})	351		0.09	
+ergodic	generated_preimage	ok		sigma_algebra M ⟶ (∀A. A ∈ G ⟶ {w. f w ∈ A} ∈ M) ⟶ S ∈ generated G ⟶ {w. f w ∈ S} ∈ M	86		0.04	
+ergodic	image_prob	ok		prob_space M P ⟶ sigma_algebra N ⟶ measure_map M P N Q f ⟶ prob_space N Q	758		0.43	
 ergodic	path_sigma	ok		sigma_algebra path_events	9		0.00	
 ergodic	path_rv	ok		random_var path_events (λx. x m n)	101		0.03	
 ergodic	path_measurable	ok		sigma_algebra M ⟶ (∀m. ∀n. random_var M (X m n)) ⟶ S ∈ path_events ⟶ {w. (λm. λn. X m n w) ∈ S} ∈ M	348		0.13	
@@ -3136,25 +3136,25 @@ ergodic	path_prob	ok		prob_space M P ⟶ (∀m. ∀n. random_var M (X m n)) ⟶ 
 ergodic	shift_event	ok		S ∈ path_events ⟶ {x. path_shift x ∈ S} ∈ path_events	174		0.04	
 ergodic	shift_law	ok		path_law P X ({x. path_shift x ∈ S}) = P ({w. (λm. λn. X (Suc m) (Suc n) w) ∈ S})	274		0.12	
 ergodic	shift_preserving	ok		stationary_law P X ⟶ measure_preserving path_events (path_law P X) path_shift	173		0.05	
-ergodic	path_subadditive_event	ok		{x. subadditive_path x} ∈ path_events	485		0.36	
+ergodic	path_subadditive_event	ok		{x. subadditive_path x} ∈ path_events	485		0.37	
 ergodic	map_expect_pos_back	ok		prob_space M P ⟶ prob_space N Q ⟶ measure_map M P N Q T ⟶ random_var N X ⟶ expect_pos M P (λw. X (T w)) p ⟶ (∀w. 0 ≤ X w) ⟶ expect_pos N Q X p	76		0.04	
-ergodic	map_expect_back	ok		prob_space M P ⟶ prob_space N Q ⟶ measure_map M P N Q T ⟶ random_var N X ⟶ has_expect M P (λw. X (T w)) m ⟶ has_expect N Q X m	512		0.16	
+ergodic	map_expect_back	ok		prob_space M P ⟶ prob_space N Q ⟶ measure_map M P N Q T ⟶ random_var N X ⟶ has_expect M P (λw. X (T w)) m ⟶ has_expect N Q X m	512		0.15	
 ergodic	path_step_in	ok		subadditive_path x ⟶ path_step x = path_shift x	9		0.00	
 ergodic	path_step_out	ok		¬(subadditive_path x) ⟶ path_step x = x	9		0.00	
 ergodic	path_value_in	ok		subadditive_path x ⟶ path_value n x = x 0 n	9		0.00	
 ergodic	path_value_out	ok		¬(subadditive_path x) ⟶ path_value n x = 0	9		0.00	
 ergodic	shift_subadditive	ok		subadditive_path x ⟶ subadditive_path (path_shift x)	455		0.06	
-ergodic	step_iterate	ok		subadditive_path x ⟶ subadditive_path (iterate path_step m x) ∧ iterate path_step m x = (λi. λj. x (m + i) (m + j))	988		0.15	
-ergodic	step_iterate_out	ok		¬(subadditive_path x) ⟶ iterate path_step m x = x	41		0.01	
+ergodic	step_orbit	ok		subadditive_path x ⟶ subadditive_path (orbit path_step m x) ∧ orbit path_step m x = (λi. λj. x (m + i) (m + j))	988		0.15	
+ergodic	step_orbit_out	ok		¬(subadditive_path x) ⟶ orbit path_step m x = x	41		0.01	
 ergodic	path_cocycle	ok		subadditive_cocycle path_step path_value	693		0.10	
 ergodic	as_always	ok		prob_space M P ⟶ (∀w. Q w) ⟶ almost_surely M P Q	126		0.02	
 ergodic	prob_as_le	ok		prob_space M P ⟶ A ∈ M ⟶ B ∈ M ⟶ almost_surely M P (λw. w ∈ A ⟶ w ∈ B) ⟶ P A ≤ P B	193		0.06	
 ergodic	path_value_rv	ok		random_var path_events (path_value n)	441		0.13	
-ergodic	step_preserving	ok		prob_space path_events Q ⟶ measure_preserving path_events Q path_shift ⟶ almost_surely path_events Q subadditive_path ⟶ measure_preserving path_events Q path_step	1235		0.71	
+ergodic	step_preserving	ok		prob_space path_events Q ⟶ measure_preserving path_events Q path_shift ⟶ almost_surely path_events Q subadditive_path ⟶ measure_preserving path_events Q path_step	1235		0.79	
 ergodic	as_subadditive	ok		prob_space M P ⟶ (∀i. ∀j. ∀k. i ≤ j ∧ j ≤ k ⟶ almost_surely M P (λw. X i k w ≤ X i j w + X j k w)) ⟶ almost_surely M P (λw. subadditive_path (λm. λn. X m n w))	342		0.13	
 ergodic	as_map_back	ok		measure_map M P N Q f ⟶ {x. R x} ∈ N ⟶ almost_surely M P (λw. R (f w)) ⟶ almost_surely N Q R	204		0.04	
-ergodic	stationary_limit	ok		(∀m. ∀n. random_var M (X m n)) ⟶ stationary_law P X ⟶ (∀i. ∀j. ∀k. i ≤ j ∧ j ≤ k ⟶ almost_surely M P (λw. X i k w ≤ X i j w + X j k w)) ⟶ (∀n. has_expect M P (X 0 n) (e n)) ⟶ (∀n. of_nat n * c ≤ e n) ⟶ (∃l. ∃G. seq_lim (λn. e n / of_nat n) l ∧ has_expect path_events (path_law P X) G l ∧ almost_surely M P (λw. seq_lim (λn. X 0 n w / of_nat n) (G (λm. λn. X m n w))) ∧ almost_surely path_events (path_law P X) (λx. G (path_shift x) = G x))	923		0.46	
-ergodic	kingman_stationary	ok		(∀m. ∀n. random_var M (X m n)) ⟶ stationary_law P X ⟶ (∀i. ∀j. ∀k. i ≤ j ∧ j ≤ k ⟶ almost_surely M P (λw. X i k w ≤ X i j w + X j k w)) ⟶ (∀n. has_expect M P (X 0 n) (e n)) ⟶ (∀n. of_nat n * c ≤ e n) ⟶ (∃l. ∃G. seq_lim (λn. e n / of_nat n) l ∧ has_expect M P G l ∧ almost_surely M P (λw. seq_lim (λn. X 0 n w / of_nat n) (G w)))	202		0.13	
+ergodic	stationary_limit	ok		(∀m. ∀n. random_var M (X m n)) ⟶ stationary_law P X ⟶ (∀i. ∀j. ∀k. i ≤ j ∧ j ≤ k ⟶ almost_surely M P (λw. X i k w ≤ X i j w + X j k w)) ⟶ (∀n. has_expect M P (X 0 n) (e n)) ⟶ (∀n. of_nat n * c ≤ e n) ⟶ (∃l. ∃G. seq_lim (λn. e n / of_nat n) l ∧ has_expect path_events (path_law P X) G l ∧ almost_surely M P (λw. seq_lim (λn. X 0 n w / of_nat n) (G (λm. λn. X m n w))) ∧ almost_surely path_events (path_law P X) (λx. G (path_shift x) = G x))	923		0.52	
+ergodic	kingman_stationary	ok		(∀m. ∀n. random_var M (X m n)) ⟶ stationary_law P X ⟶ (∀i. ∀j. ∀k. i ≤ j ∧ j ≤ k ⟶ almost_surely M P (λw. X i k w ≤ X i j w + X j k w)) ⟶ (∀n. has_expect M P (X 0 n) (e n)) ⟶ (∀n. of_nat n * c ≤ e n) ⟶ (∃l. ∃G. seq_lim (λn. e n / of_nat n) l ∧ has_expect M P G l ∧ almost_surely M P (λw. seq_lim (λn. X 0 n w / of_nat n) (G w)))	202		0.14	
 ergodic	preserving_stationary	ok		measure_preserving path_events (path_law P X) path_shift ⟶ stationary_law P X	178		0.04	
 ergodic	kingman_stationary_ergodic	ok		(∀m. ∀n. random_var M (X m n)) ⟶ ergodic path_events (path_law P X) path_shift ⟶ (∀i. ∀j. ∀k. i ≤ j ∧ j ≤ k ⟶ almost_surely M P (λw. X i k w ≤ X i j w + X j k w)) ⟶ (∀n. has_expect M P (X 0 n) (e n)) ⟶ (∀n. of_nat n * c ≤ e n) ⟶ (∃l. seq_lim (λn. e n / of_nat n) l ∧ almost_surely M P (λw. seq_lim (λn. X 0 n w / of_nat n) l))	196		0.15	
 expr	aval_test1	ok		aval (Plus (V 1) (N 5)) ((λx. 0)(1 := 7)) = 12	180		0.03	
