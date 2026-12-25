@@ -241,7 +241,7 @@ class Expr:
     def all_dependencies(self):
         """Return the set of all dependent variables in Skolem terms."""
         if self.ty == SKOLEMFUNC:
-            return self.dependent_vars
+            return set(self.dependent_vars)
         elif self.is_constant() or self.ty == VAR:
             return set()
         elif self.ty in (OP, FUN):
@@ -630,7 +630,8 @@ class Expr:
         elif self.is_skolem_func():
             return SkolemFunc(self.name, tuple(var.replace(e, repl_e) for var in self.dependent_vars))
         elif self.is_summation():
-            return Summation(self.index_var, self.lower, self.upper, self.body.replace(e, repl_e))
+            return Summation(self.index_var, self.lower.replace(e, repl_e), self.upper.replace(e, repl_e),
+                             self.body.replace(e, repl_e))
         elif self.is_limit():
             return Limit(self.var, self.lim.replace(e, repl_e), self.body.replace(e, repl_e), self.drt)
         else:
@@ -1437,6 +1438,8 @@ def eval_expr(e: Expr):
             return math.sqrt(eval_expr(e.args[0]))
         elif e.func_name == 'exp':
             return math.exp(eval_expr(e.args[0]))
+        elif e.func_name == 'log':
+            return math.log(eval_expr(e.args[0]))
         elif e.func_name == 'abs':
             return abs(eval_expr(e.args[0]))
         elif e.func_name == 'pi':

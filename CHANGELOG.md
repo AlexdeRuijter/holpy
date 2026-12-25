@@ -6,6 +6,27 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Fixed
+
+- **Wrong results in `holpy.integral`.** The 59 tests marked as expected failures hid several
+  rules that gave a false value. Corrected: roots of a product with a negative coefficient
+  (`(-2 * x) ^ (1/2)` lost the 2), the derivatives of `cot` and `acot`, `log(exp(pi) ^ 2)`,
+  `log(x ^ 2)` for negative x, `atan(tan(x))` and `acot(cot(x))` outside the principal range,
+  the sign of `sin(a) * sin(b)`, interval bounds of products, inverses and powers, and
+  substitutions `u = g(x)` that used the wrong solution for x.
+- **Conditions of integral identities are checked** (`holpy.integral`). `x ^ n` is integrated by
+  the power rule only where `n != -1` is known, and `x != 1` no longer implies `x ^ 2 - 1 != 0`.
+  A calculation that relied on this needs the extra condition.
+- `holpy.util.poly` compares all factors of a monomial and their exponents, so equal polynomials
+  are equal whatever order their monomials were given in.
+- `holpy.integral.slagle` uses the current rules again. Dividing polynomials and eliminating
+  `abs` are still missing there.
+
+### Changed
+
+- 56 of those tests run normally again and compare each result with a numerical value. Three
+  keep the mark, each with the name of the missing feature.
+
 ## [0.4.0] - 2026-12-25
 
 This release proves much more of the library and corrects what was false in it. 517

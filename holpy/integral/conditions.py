@@ -59,6 +59,8 @@ class Conditions:
         return res
     
     def check_condition(self, cond: Expr) -> bool:
+        if cond.is_not_equals():
+            return self.is_not_equal(cond.args[0], cond.args[1])
         res = Interval.from_condition(cond)
         if res:
             e, interval = res
@@ -131,7 +133,6 @@ class Conditions:
 
     def is_nonzero(self, e: Expr) -> bool:
         """Return whether conditions imply e is nonzero."""
-        from holpy.integral.poly import normalize
         if e.is_const():
             return e != expr.Const(0)
         elif e.is_op():
@@ -146,6 +147,9 @@ class Conditions:
                     return True
                 else:
                     return False
+            elif e.func_name == 'log':
+                if self.is_positive(e.args[0]) and self.is_not_equal(e.args[0], expr.Const(1)):
+                    return True
             elif e.func_name in ['cosh', 'exp', 'pi', 'G']:
                 return True
             elif e.func_name == 'abs':
@@ -155,13 +159,28 @@ class Conditions:
             if cond.is_not_equals():
                 if cond.args[0] == e and cond.args[1] == expr.Const(0):
                     return True
-                elif normalize(e.replace(cond.args[0], cond.args[1]), self) == expr.Const(0):
+                elif self._is_multiple_of_difference(e, cond.args[0], cond.args[1]):
                     return True
         if self.is_positive(e):
             return True
         if self.is_negative(e):
             return True
         return False
+
+    def _is_multiple_of_difference(self, e: Expr, a: Expr, b: Expr) -> bool:
+        """Whether e = c * (a - b) for a number c other than 0.
+
+        It is not enough that e is 0 where a = b: x ^ 2 - 1 is 0 at x = 1, but also at x = -1.
+        """
+        from holpy.integral.poly import normalize
+        from holpy.integral.solve import extract_linear
+        var = expr.Var("_v")
+        linear = extract_linear(e.replace(a, var), var.name)
+        if linear is None:
+            return False
+        c = normalize(linear[0], self)
+        return c.is_const() and c.val != 0 and \
+            normalize(e.replace(a, b), self) == expr.Const(0)
 
     def is_greater(self, e1: Expr, e2: Expr) -> bool:
         return self.is_positive(e1 - e2)
@@ -176,4 +195,6 @@ class Conditions:
         return self.is_not_positive(e1 - e2)
 
     def is_not_equal(self, e1: Expr, e2: Expr):
+        if e2 == expr.Const(0):
+            return self.is_nonzero(e1)
         return self.is_nonzero(e1 - e2)

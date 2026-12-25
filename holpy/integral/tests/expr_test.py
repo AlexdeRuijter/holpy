@@ -5,13 +5,29 @@ from decimal import Decimal
 from fractions import Fraction
 
 from holpy.logic import basic
-from holpy.logic import context
-from holpy.integral import expr
+from holpy.integral import expr, rules
+from holpy.integral.context import Context
 from holpy.integral.expr import Var, Const, Op, Fun, sin, cos, log, exp, Deriv, Integral, EvalAt, Symbol, \
     VAR, CONST, OP, FUN, match, pi, Const
 from holpy.integral.parser import parse_expr
+from holpy.integral.tests.numeric import same_value
 
 basic.load_theory('transcendentals')
+
+# Values used to compare expressions numerically
+VALUES = {"a": 1.62, "b": 0.74, "t": 0.31, "u": 0.45, "x": 0.67, "y": 1.21}
+
+
+def base_context(*conds):
+    ctx = Context()
+    ctx.load_book("base")
+    for cond in conds:
+        ctx.add_condition(parse_expr(cond))
+    return ctx
+
+
+def simplify(e, ctx):
+    return rules.FullSimplify().eval(e, ctx)
 
 
 class ExprTest(unittest.TestCase):
@@ -19,6 +35,14 @@ class ExprTest(unittest.TestCase):
         # Reload per test: the theory is process-wide and other test
         # modules load theirs after this one is imported.
         basic.load_theory('transcendentals')
+
+    def checkSimplify(self, s, expected, *conds):
+        """Under conds, s simplifies to exactly the printed form, which has the same value."""
+        with self.subTest(s=s):
+            e = parse_expr(s)
+            res = simplify(e, base_context(*conds))
+            self.assertEqual(str(res), expected)
+            self.assertTrue(same_value(e, res, VALUES))
 
     def testPrintExpr(self):
         x, y, z, k = Var("x"), Var("y"), Var("z"), Var("k")
@@ -92,8 +116,6 @@ class ExprTest(unittest.TestCase):
             self.assertFalse(t <= s)
             self.assertFalse(t < s)
 
-    @unittest.expectedFailure
-    # WS5-A7: stale integral API (missing ctx/conds); stale expectation, see docs/integral_test_triage.md
     def testNormalizeConstant(self):
         test_data = [
             ("(3 + sqrt(2)) * (2 + sqrt(2))", "5 * sqrt(2) + 8"),
@@ -106,13 +128,13 @@ class ExprTest(unittest.TestCase):
             ("(-9)^(1/3)", "-(3 ^ (2/3))"),
             ("(-8)^(2/3)", "4"),
             ("0 ^ 5", "0"),
-            ("sqrt(8) / sqrt(10)", "2/5 * sqrt(5)"),
-            ("sqrt(8) / (1 + sqrt(10))", "2 * sqrt(2) * (sqrt(2) * sqrt(5) + 1) ^ (-1)"),
+            ("sqrt(8) / sqrt(10)", "2 * sqrt(5) / 5"),
+            ("sqrt(8) / (1 + sqrt(10))", "2 * sqrt(2) / (sqrt(2) * sqrt(5) + 1)"),
             ("sqrt(8) ^ 2", "8"),
             ("(3 + sqrt(2)) ^ 2", "6 * sqrt(2) + 11"),
             ("(3 + sqrt(2)) ^ 3", "29 * sqrt(2) + 45"),
             ("(3 + sqrt(2)) ^ -1", "(sqrt(2) + 3) ^ (-1)"),
-            ("pi / 2 - pi / 3", "1/6 * pi"),
+            ("pi / 2 - pi / 3", "pi / 6"),
             ("exp(0)", "1"),
             ("exp(2) * exp(3)", "exp(5)"),
             ("exp(pi) * exp(3)", "exp(3) * exp(pi)"),
@@ -123,42 +145,36 @@ class ExprTest(unittest.TestCase):
             ("log(8)", "3 * log(2)"),
             ("log(1/2)", "-log(2)"),
             ("log(9/10)", "-log(2) + 2 * log(3) - log(5)"),
-            ("sin(pi/4)", "1/2 * sqrt(2)"),
+            ("sin(pi/4)", "sqrt(2) / 2"),
             ("sin(pi/4) * sqrt(2)", "1"),
-            ("sin(5*pi/4)", "-1/2 * sqrt(2)"),
-            ("sin(9*pi/4)", "1/2 * sqrt(2)"),
-            ("sin(-5*pi/4)", "1/2 * sqrt(2)"),
+            ("sin(5*pi/4)", "-(sqrt(2) / 2)"),
+            ("sin(9*pi/4)", "sqrt(2) / 2"),
+            ("sin(-5*pi/4)", "sqrt(2) / 2"),
             ("cos(5*pi/3)", "1/2"),
             ("cos(4*pi/3)", "-1/2"),
-            ("atan(1)", "1/4 * pi"),
+            ("atan(1)", "pi / 4"),
             ("abs(-2)", "2"),
             ("sqrt(1 - 1)", "0"),
             ("sqrt(2 + 1/4)", "3/2"),
             ("sin(2 * pi)", "0"),
             ("cos(2 * pi)", "1"),
-            ("sin((2 + 3/4) * pi)", "1/2 * sqrt(2)"),
-            ("(39 * (pi / 100)) / 2", "39/200 * pi"),
-            ("cos((39 * (pi / 100)) / 2)", "cos(39/200 * pi)")
+            ("sin((2 + 3/4) * pi)", "sqrt(2) / 2"),
+            ("(39 * (pi / 100)) / 2", "39 * pi / 200"),
+            ("cos((39 * (pi / 100)) / 2)", "cos(39 * pi / 200)")
         ]
 
-        context.set_context('interval_arith')
-        for s, res in test_data:
-            t = parse_expr(s)
-            self.assertEqual(str(t.normalize_constant()), res)
+        for row in test_data:
+            self.checkSimplify(*row)
 
-    @unittest.expectedFailure
-    # WS5-A7: stale integral API (missing ctx/conds); stale expectation, see docs/integral_test_triage.md
     def testNormalizeConstantTrig(self):
-        context.set_context('interval_arith')
-        table = expr.trig_table()
-        for func_name in ('sin', 'cos', 'tan', 'cot', 'csc', 'sec'):
-            for k, v in table[func_name].items():
-                self.assertEqual(Fun(func_name, k).normalize_constant(), v)
-
-        inv_table = expr.inverse_trig_table()
-        for func_name in ('asin', 'acos', 'atan', 'acot', 'acsc', 'asec'):
-            for k, v in inv_table[func_name].items():
-                self.assertEqual(Fun(func_name, k).normalize_constant(), v)
+        ctx = base_context()
+        tables = ctx.get_function_tables()
+        for func_name in ('sin', 'cos', 'tan', 'cot', 'csc', 'sec', 'asin', 'acos', 'atan', 'acot', 'acsc', 'asec'):
+            for k, v in tables[func_name].items():
+                with self.subTest(e="%s(%s)" % (func_name, k)):
+                    e = Fun(func_name, k)
+                    self.assertTrue(same_value(e, v))
+                    self.assertEqual(simplify(e, ctx), simplify(v, ctx))
 
     def testEqual(self):
         test_data = [("INT x:[0,1/2 * pi]. log(a * sin(x))" ,"INT t:[0,1/2 * pi]. log(a * sin(t))")]
@@ -166,8 +182,6 @@ class ExprTest(unittest.TestCase):
             a, b = parse_expr(a), parse_expr(b)
             self.assertEqual(a, b)
 
-    @unittest.expectedFailure
-    # WS5-A7: stale integral API (missing ctx/conds); stale expectation, see docs/integral_test_triage.md
     def testNormalize(self):
         test_data = [
             ("2 + 3", "5"),
@@ -176,27 +190,27 @@ class ExprTest(unittest.TestCase):
             ("1 + 1/3", "4/3"),
             ("2 + 3 * x + 4", "3 * x + 6"),
             ("0 / (x + y)", "0"),
-            ("2 + x / y + 2 * (x / y) + 3", "3 * x * y ^ (-1) + 5"),
+            ("2 + x / y + 2 * (x / y) + 3", "3 * (x / y) + 5"),
             ("(x + y) ^ 2", "(x + y) ^ 2"),
-            ("x^(1.5)","x ^ (3/2)"),
+            ("x^(1.5)", "x ^ (3/2)"),
             ("(x + y) * (x - y)", "(x + y) * (x - y)"),
             ("[x]_x=a,b", "-a + b"),
             ("[x ^ 2 * y]_x=a,b", "-(a ^ 2 * y) + b ^ 2 * y"),
             ("[x ^ 2]_x=3,4", "7"),
             ("cos(x ^ 2)", "cos(x ^ 2)"),
-            ("cos(pi/4)", "1/2 * sqrt(2)"),
+            ("cos(pi/4)", "sqrt(2) / 2"),
             ("-(-x)", "x"),
-            ("cos(0) - cos(pi/4)", "-1/2 * sqrt(2) + 1"),
+            ("cos(0) - cos(pi/4)", "-(sqrt(2) / 2) + 1"),
             ("cos(0) - cos(pi/2)", "1"),
-            ("([x]_x=a,b) + 2 * ([x ^ 2 / 2]_x=a,b) + [x ^ 3 / 3]_x=a,b",
+            ("([x]_x=a,b) + 2 * ([x ^ 2 / 2]_x=a,b) + [x ^ 3 / 3]_x=a,b", 
              "-(a ^ 2) - 1/3 * a ^ 3 + b ^ 2 + 1/3 * b ^ 3 - a + b"),
             ("x ^ (1/2) * x ^ (1/2) ", "x"),
             ("2 * (1 + 3)", "8"),
-            ("atan(1)", "1/4 * pi"),
-            ("atan(sqrt(3)/3)", "1/6 * pi"),
-            ("atan(sqrt(3))", "1/3 * pi"),
-            ("sin(3/4 * pi)", "1/2 * sqrt(2)"),
-            ("pi + pi / 3", "4/3 * pi"),
+            ("atan(1)", "pi / 4"),
+            ("atan(sqrt(3)/3)", "pi / 6"),
+            ("atan(sqrt(3))", "pi / 3"),
+            ("sin(3/4 * pi)", "sqrt(2) / 2"),
+            ("pi + pi / 3", "4 * pi / 3"),
             ("1 - cos(x) ^ 2", "-(cos(x) ^ 2) + 1"),
             ("x^2 * 6", "6 * x ^ 2"),
             ("(x * y)^2", "x ^ 2 * y ^ 2"),
@@ -208,18 +222,18 @@ class ExprTest(unittest.TestCase):
             ("(-1) * (1/3 * 2 ^ 3)", "-8/3"),
             ("5 + (1/3 * 3 ^ 3 + (-1) * (1/3 * 2 ^ 3))", "34/3"),
             ("2 * 8 ^ (1/2) * (1/2)", "2 * sqrt(2)"),
-            ("x / sqrt(5 - 4 * x)", "x * (-4 * x + 5) ^ (-1/2)"),
-            ("1 / (1 + sqrt(x))", "(sqrt(x) + 1) ^ (-1)"),
+            ("x / sqrt(5 - 4 * x)", "x / sqrt(-4 * x + 5)"),
+            ("1 / (1 + sqrt(x))", "1 / (sqrt(x) + 1)"),
             ("log(2) - log(3)", "log(2) - log(3)"),
-            ("(3 * x + 1) ^ -2", "(3 * x + 1) ^ (-2)"),
+            ("(3 * x + 1) ^ -2", "1 / (3 * x + 1) ^ 2"),
             ("-u/2", "-1/2 * u"),
             ("exp(-u/2)", "exp(-1/2 * u)"),
             ("log(exp(2))", "2"),
-            ("log(x^2)", "2 * log(x)"),
+            ("log(x^2)", "2 * log(x)", "x > 0"),
             ("sqrt(cos(x) - cos(x)^3)", "sqrt(-(cos(x) ^ 3) + cos(x))"),
             # ("sqrt(cos(x) * (1 - cos(x)^2))", "sqrt(cos(x) - cos(x) ^ 3)"),
-            ("1/2 * u ^ (-1) * 2 * u", "1"),
-            ("1/2 * u ^ (-1) * (2 * u / (1 + u ^ (2)))", "(u ^ 2 + 1) ^ (-1)"),
+            ("1/2 * u ^ (-1) * 2 * u", "1", "u != 0"),
+            ("1/2 * u ^ (-1) * (2 * u / (1 + u ^ (2)))", "1 / (u ^ 2 + 1)", "u != 0"),
             ("[log(1 + u ^ 2)]_u=-1,1", "0"),
             # ("sqrt(x ^ 2)", "abs(x)"),
             ("[abs(x)]_x=-2,3", "1"),
@@ -230,34 +244,34 @@ class ExprTest(unittest.TestCase):
             ("[exp(u) * sin(u)]_u=0,1", "exp(1) * sin(1)"),
             ("exp(1) ^ 2", "exp(2)"),
             ("cos(acos(u)) ^ 2 ", "u ^ 2"),
-            ("log(exp(t)) ^ (-2)", "t ^ (-2)"),
-            ("log(6^(1/2))", "1/2 * log(2) + 1/2 * log(3)"),
+            ("log(exp(t)) ^ (-2)", "1 / t ^ 2"),
+            ("log(6^(1/2))", "log(2) / 2 + log(3) / 2"),
             ("log(6*pi)", "log(2) + log(3) + log(pi)"),
             ("exp(-t) * exp(t)", "1"),
-            ("(u ^ (-2) * exp(u)) * exp(-u)", "u ^ (-2)"),
+            ("(u ^ (-2) * exp(u)) * exp(-u)", "1 / u ^ 2"),
             ("[u ^ 8 / 8]_u=-3,3", "0"),
             # ("(1 - exp(-x)) / (1 - exp(-x))", "1"),
             # ("sin(sqrt(x ^ 2))", "sin(abs(x))"),
             # ("sqrt((u/pi)^2)", "abs(u / pi)"),
             # ("sin(sqrt((u/pi)^2))", "sin(abs(u / pi))"),
-            ("u*pi^(-1) * (u/pi)^(-1)", "1"),
+            ("u*pi^(-1) * (u/pi)^(-1)", "1", "u != 0"),
             ("(2 * u) * pi ^ (-1) *(1/pi)^(-1)", "2 * u"),
-            ("((2 * u) * pi ^ (-1)) * (u / pi) ^ (-1)", "2"),
-            ("2 * (INT x:[1,exp(1)]. 1) - ([u * log(u)]_u=2,2 * exp(1))",
-             "-2 * exp(1) * log(2) - 2 * exp(1) + 2 * log(2) + 2 * (INT x:[1,exp(1)]. 1)"),
+            ("((2 * u) * pi ^ (-1)) * (u / pi) ^ (-1)", "2", "u != 0"),
+            ("2 * (INT x:[1,exp(1)]. 1) - ([u * log(u)]_u=2,2 * exp(1))", 
+             "-(2 * exp(1) * log(2)) - 2 * exp(1) + 2 * log(2) + 2 * (INT x:[1,exp(1)]. 1)"),
             ("3 ^ (1/2) * 3 ^ (1/2)", "3"),
             ("2 * ((1/2) * 3 ^ (1/2))", "sqrt(3)"),
-            ("exp(5 * x) * 3 / exp(3 * x)",  "3 * exp(2 * x)"),
+            ("exp(5 * x) * 3 / exp(3 * x)", "3 * exp(2 * x)"),
             ("exp(5 * x) * exp(2 * x) / 7", "1/7 * exp(7 * x)"),
             # ("(exp(4 * x) - 1) * exp(4 * x)  ", "-exp(4 * x) + exp(8 * x)"),
-            ("(-u + 1) ^ 3 * (1 - u) ^ 2 ^ (-1)", "-u + 1"),
+            ("(-u + 1) ^ 3 * (1 - u) ^ 2 ^ (-1)", "-u + 1", "u < 1"),
             ("2 * (-((1/2) * -(3 ^ (1/2))) + 1)", "sqrt(3) + 2"),
-            ("1/2 * (-2 * (INT t:[0,(-1)/2]. exp(t)))", "-(INT t:[0,-1/2]. exp(t))"),
-            ("(cos(x)^4 * sin(x) ^ 2) /  -(sin(x))", "-(cos(x) ^ 4 * sin(x))"),
+            ("1/2 * (-2 * (INT t:[0,(-1)/2]. exp(t)))", "INT t:[-1/2,0]. exp(t)"),
+            ("(cos(x)^4 * sin(x) ^ 2) /  -(sin(x))", "-(cos(x) ^ 4 * sin(x))", "sin(x) != 0"),
             ("2 ^ (1/2) ^ 6 / 6", "4/3"),
             # ("sin(x) ^ 2 * csc(x) ^ 3", "csc(x)"),
             # ("sin(x) ^ 3 * csc(x) ^ 2", "sin(x)"),
-            ("1 / (2 - sqrt(3))", "(-sqrt(3) + 2) ^ (-1)"),
+            ("1 / (2 - sqrt(3))", "1 / (-sqrt(3) + 2)"),
             ("x ^ (1/2) * x ^ (1/3)", "x ^ (5/6)"),
             ("sqrt(x ^ 2)", "abs(x)"),
             ("sqrt(2 * x ^ 2)", "sqrt(2) * abs(x)"),
@@ -267,19 +281,17 @@ class ExprTest(unittest.TestCase):
             ("abs (2 + exp(2))", "exp(2) + 2"),
             ("abs (2 - exp(2))", "exp(2) - 2"),
             ("exp (log(2))", "2"),
-            ('a / b', 'a * b ^ (-1)'),
-            ('- (a+b)','-a - b'),
-            ('- (a*b)', '-(a * b)'),
-            ('2*3^-1','2/3'),
-            ("(2/a) *(a*sin(x))*(a*cos(x))", "2 * a * cos(x) * sin(x)"),
+            ("a / b", "a / b"),
+            ("- (a+b)", "-a - b"),
+            ("- (a*b)", "-(a * b)"),
+            ("2*3^-1", "2/3"),
+            ("(2/a) *(a*sin(x))*(a*cos(x))", "2 * a * cos(x) * sin(x)", "a != 0"),
             # ("1/2 * (INT x:[0,1/2 * pi]. log(a * sin(x))) + 1/2 * (INT t:[0,1/2 * pi]. log(a * sin(t)))",\
             #  "(INT x:[0,1/2 * pi]. log(a * sin(x)))"),
         ]
 
-        context.set_context('interval_arith')
-        for s, res in test_data:
-            t = parse_expr(s)
-            self.assertEqual(str(t.normalize()), res)
+        for row in test_data:
+            self.checkSimplify(*row)
 
     def testGetSubExpr(self):
         test_data = [
@@ -309,6 +321,7 @@ class ExprTest(unittest.TestCase):
             ("1 / (x ^ 2 + 1)", "x ^ 2 + 1", "u", "1 / u"),
             ("(3 * x + 1) ^ -2", "3 * x + 1", "u", "u ^ -2"),
             ("(x + y) * (x + y + z)", "x + y", "u", "u * (u + z)"),
+            ("SUM(k, a, 2 * a, a ^ k)", "a", "b", "SUM(k, b, 2 * b, b ^ k)"),
         ]
 
         for s, e, repl_e, res in test_data:
@@ -318,8 +331,7 @@ class ExprTest(unittest.TestCase):
             res = parse_expr(res)
             self.assertEqual(s.replace(e, repl_e), res)
 
-    @unittest.expectedFailure
-    # WS5-A7: stale integral API (missing ctx/conds); stale expectation, see docs/integral_test_triage.md
+    @unittest.expectedFailure  # missing feature: Expr.replace does not see x ^ 4 as a power of x ^ 2
     def testReplace1(self):
         test_data = [
             ("x ^ 4", "x ^ 2", "u", "u ^ 2"),
@@ -333,24 +345,22 @@ class ExprTest(unittest.TestCase):
             res = parse_expr(res)
             self.assertEqual(s.replace(e, repl_e), res)
 
-    @unittest.expectedFailure
-    # WS5-A7: stale integral API (missing ctx/conds); stale expectation, see docs/integral_test_triage.md
     def testDecomposeMul(self):
-        test_data = [('-(b * exp(-(b * t)) * sin(t) * (b ^ 2 + 1) ^ -1)',
-                      ('b', 'exp(-(b * t))','sin(t)','(b ^ 2 + 1) ^ (-1)','-1')),
-                     ('b * exp(-(b * t)) * sin(t) * (b ^ 2 + 1) ^ -1',
-                      ('b', 'exp(-(b * t))','sin(t)','(b ^ 2 + 1) ^ (-1)')),
-                     ('- cos(t) * exp(-(b * t)) * (b ^ 2 + 1) ^ -1',
-                      ('cos(t)','-1','exp(-(b * t))', '(b ^ 2 + 1) ^ (-1)')),]
+        test_data = [
+            ('-(b * exp(-(b * t)) * sin(t) * (b ^ 2 + 1) ^ -1)',
+             ['-1', 'b', 'exp(-(b * t))', 'sin(t)', '(b ^ 2 + 1) ^ (-1)'], []),
+            ('b * exp(-(b * t)) * sin(t) * (b ^ 2 + 1) ^ -1',
+             ['b', 'exp(-(b * t))', 'sin(t)', '(b ^ 2 + 1) ^ (-1)'], []),
+            ('- cos(t) * exp(-(b * t)) * (b ^ 2 + 1) ^ -1',
+             ['-1', 'cos(t)', 'exp(-(b * t))', '(b ^ 2 + 1) ^ (-1)'], []),
+            ('b * sin(t) / ((b ^ 2 + 1) / t)', ['b', 'sin(t)', 't'], ['b ^ 2 + 1']),
+        ]
 
-        for a,b in test_data:
-            a = parse_expr(a)
-            muls = expr.decompose_expr_factor(a)
-            for i,j in zip(muls, b):
-                self.assertEqual(str(i),j)
+        for s, num, denom in test_data:
+            num_factors, denom_factors = expr.decompose_expr_factor(parse_expr(s))
+            self.assertEqual([str(f) for f in num_factors], num)
+            self.assertEqual([str(f) for f in denom_factors], denom)
 
-    @unittest.expectedFailure
-    # WS5-A7: stale integral API (missing ctx/conds); stale expectation, see docs/integral_test_triage.md
     def testDeriv(self):
         test_data = [
             ("1", "0"),
@@ -358,25 +368,39 @@ class ExprTest(unittest.TestCase):
             ("2 * x", "2"),
             ("x ^ 2", "2 * x"),
             ("x * y", "y"),
-            ("1 / x", "-(x ^ (-2))"),
+            ("1 / x", "-(1 / x ^ 2)"),
             ("3 * x + 1", "3"),
             ("x + pi / 3", "1"),
             ("2 * x + pi / 3", "2"),
             ("sin(x)", "cos(x)"),
             ("sin(x^2)", "2 * x * cos(x ^ 2)"),
             ("cos(x)", "-sin(x)"),
-            ("log(x)", "x ^ (-1)"),
-            ("x * log(x)", "log(x) + 1"),
+            ("log(x)", "1 / x"),
+            ("x * log(x)", "log(x) + 1", "x > 0"),
             ("exp(x)", "exp(x)"),
             ("exp(x^2)", "2 * x * exp(x ^ 2)"),
             ("tan(2*x)", "2 * sec(2 * x) ^ 2"),
             ("a^x", "exp(x * log(a)) * log(a)"),
-            ("log(a) ^ -1 * (a ^ x - 1)", "exp(x * log(a))"),
+            ("log(a) ^ -1 * (a ^ x - 1)", "exp(x * log(a))", "log(a) != 0"),
         ]
 
-        for s, s2 in test_data:
-            s = parse_expr(s)
-            self.assertEqual(str(expr.deriv("x", s)), s2)
+        for s, s2, *conds in test_data:
+            with self.subTest(s=s):
+                e = parse_expr(s)
+                res = rules.deriv("x", e, base_context(*conds))
+                self.assertEqual(str(res), s2)
+                self.assertTrue(same_value(Deriv("x", e), res, VALUES))
+
+    def testDerivTrig(self):
+        """Derivatives of the trigonometric functions and their inverses, compared with a finite
+        difference. Points are in the domain of the function."""
+        points = {"asec": 1.7, "acsc": 1.7}
+        for name in ("sin", "cos", "tan", "cot", "sec", "csc",
+                     "asin", "acos", "atan", "acot", "asec", "acsc", "sinh", "cosh"):
+            with self.subTest(name=name):
+                e = Fun(name, Var("x") ^ Const(2))
+                res = rules.deriv("x", e, base_context())
+                self.assertTrue(same_value(Deriv("x", e), res, {"x": points.get(name, 0.7)}))
 
     def testSeparateIntegral(self):
         test_data = [
@@ -408,10 +432,7 @@ class ExprTest(unittest.TestCase):
             s = parse_expr(s)
             self.assertEqual(s.is_constant(), s2)
 
-    @unittest.expectedFailure
-    # WS5-A7: stale integral API (missing ctx/conds); stale expectation, see docs/integral_test_triage.md
     def testPriority(self):
-        x = parse_expr("x")
         test_data = [
             ("1+(x^2)", "1 + x ^ 2"),
             ("1+(-2)","1 + -2"),
@@ -422,8 +443,7 @@ class ExprTest(unittest.TestCase):
         ]
 
         for s, s2 in test_data:
-            e = expr.parser.parse_expr(s)
-            self.assertEqual(str(e), s2)
+            self.assertEqual(str(parse_expr(s)), s2)
 
     def testReplaceExpr(self):
         test_data = [
@@ -440,8 +460,6 @@ class ExprTest(unittest.TestCase):
             s3 = parse_expr(s3)
             self.assertEqual(s.replace_expr(s1, s2), s3)
 
-    @unittest.expectedFailure
-    # WS5-A7: stale integral API (missing ctx/conds); stale expectation, see docs/integral_test_triage.md
     def testGetLocation(self):
         test_data = [
             ("$x$ + y", "0"),
@@ -454,8 +472,6 @@ class ExprTest(unittest.TestCase):
             s = parse_expr(s)
             self.assertEqual(s.get_location(), s1)
 
-    @unittest.expectedFailure
-    # WS5-A7: stale integral API (missing ctx/conds); stale expectation, see docs/integral_test_triage.md
     def testMatching(self):
         a = Symbol('a', [CONST])
         b = Symbol('b', [CONST])
@@ -463,31 +479,29 @@ class ExprTest(unittest.TestCase):
         y = Symbol('y', [VAR, OP, FUN])
 
         test_data = [
-            ('x - 1', x - a, {x: Var('x'), a: Const(1)}),
-            ('x - 2', x - Const(2), {x: Var('x')}),
+            ('x - 1', x - a, {'x': Var('x'), 'a': Const(1)}),
+            ('x - 2', x - Const(2), {'x': Var('x')}),
             ('x + 3', x - b, None),
             ('x', x + a, None),
-            ('3*x', a * x, {a: Const(3), x: Var('x')}),
-            ('3 * x + 5', a * x + b, {a: Const(3), x: Var('x'), b: Const(5)}),
+            ('3*x', a * x, {'a': Const(3), 'x': Var('x')}),
+            ('3 * x + 5', a * x + b, {'a': Const(3), 'x': Var('x'), 'b': Const(5)}),
             ('2 * x + 3', a * x + a, None),
-            ('x ^ 2', x ^ Const(2), {x: Var('x')}),
+            ('x ^ 2', x ^ Const(2), {'x': Var('x')}),
             ('x ^ 3 - 2', x ^ Const(3), None),
-            ('1 - x ^ 2', a - (x ^ Const(2)), {a: Const(1), x: Var('x')}),
-            ('cos(x) ^ 2', cos(x) ^ Const(2), {x: Var('x')}),
-            ('(1 - x ^ 2) ^ (1/2)', (Const(1) - (x ^ Const(2)))^(Const(Fraction(1/2))), {x: Var('x')}),
+            ('1 - x ^ 2', a - (x ^ Const(2)), {'a': Const(1), 'x': Var('x')}),
+            ('cos(x) ^ 2', cos(x) ^ Const(2), {'x': Var('x')}),
+            ('(1 - x ^ 2) ^ (1/2)', (Const(1) - (x ^ Const(2)))^(Const(Fraction(1/2))), {'x': Var('x')}),
             ('(1 - x ^ 3) ^ (1/2)', (Const(1) - (x ^ Const(2)))^(Const(Fraction(1/2))), None),
-            ('(1 - 2 * sin(x) ^ 2) ^ (1/2)', (b - a * (sin(x) ^ Const(2)))^Const(Fraction(1/2)), {b: Const(1), a: Const(2), x: Var('x')}),
+            ('(1 - 2 * sin(x) ^ 2) ^ (1/2)', (b - a * (sin(x) ^ Const(2)))^Const(Fraction(1/2)), {'b': Const(1), 'a': Const(2), 'x': Var('x')}),
             ('sin(x) ^ 2 + cos(y)^2', (sin(x)^Const(2))+(cos(x)^Const(2)), None),
-            ('sin(2*x+1)^2 + cos(2*x+1) ^ 2', (sin(y)^Const(2))+(cos(y)^Const(2)), {y: Op("+",Op("*",Const(2),Var('x')),Const(1))}),
-            ('2*pi', a * pi, {a: Const(2)}),
-            ('sin((1/2) * pi - x)', sin(Const(Fraction(1/2)) * pi - x), {x: Var('x')}),
+            ('sin(2*x+1)^2 + cos(2*x+1) ^ 2', (sin(y)^Const(2))+(cos(y)^Const(2)), {'y': Op("+",Op("*",Const(2),Var('x')),Const(1))}),
+            ('2*pi', a * pi, {'a': Const(2)}),
+            ('sin((1/2) * pi - x)', sin(Const(Fraction(1/2)) * pi - x), {'x': Var('x')}),
         ]
 
         for r1, r2, r3 in test_data:
             self.assertEqual(match(parse_expr(r1), r2), r3)
 
-    @unittest.expectedFailure
-    # WS5-A7: stale integral API (missing ctx/conds); stale expectation, see docs/integral_test_triage.md
     def testExpandPower(self):
         test_data = [
             ("(x+y)^2", "2*x*y + x^2 + y^2"),
@@ -497,43 +511,43 @@ class ExprTest(unittest.TestCase):
         ]
 
         for v, v_res in test_data:
+            ctx = base_context()
             v = parse_expr(v)
-            v_res = parse_expr(v_res)
-            self.assertEqual(v.expand().normalize(), v_res.normalize())
+            res = rules.OnSubterm(rules.ExpandPolynomial()).eval(v, ctx)
+            self.assertEqual(simplify(res, ctx), simplify(parse_expr(v_res), ctx))
+            self.assertTrue(same_value(v, res, VALUES))
 
-    @unittest.expectedFailure
-    # WS5-A7: stale integral API (missing ctx/conds); stale expectation, see docs/integral_test_triage.md
     def testNormalize1(self):
         test_data = [
-            ('x', 'x'),
+            ("x", "x"),
             ("2 + 3", "5"),
             ("x + 0", "x"),
             ("2 * 3", "6"),
             ("1 + 1/3", "4/3"),
             ("2 + 3 * x + 4", "3 * x + 6"),
             (" 0 / (x + y)", "0"),
-            ("2 + x / y + 2 * (x / y) + 3", "3 * x * y ^ (-1) + 5"),
-            ("x+y","x + y"),
+            ("2 + x / y + 2 * (x / y) + 3", "3 * (x / y) + 5"),
+            ("x+y", "x + y"),
             ("(x + y) ^ 2", "(x + y) ^ 2"),
-            ("x^(1.5)","x ^ (3/2)"),
+            ("x^(1.5)", "x ^ (3/2)"),
             ("(x + y) * (x - y)", "(x + y) * (x - y)"),
             ("[x]_x=a,b", "-a + b"),
             ("[x ^ 2 * y]_x=a,b", "-(a ^ 2 * y) + b ^ 2 * y"),
             ("[x ^ 2]_x=3,4", "7"),
             ("-(-x)", "x"),
             ("(x*y)^2", "x ^ 2 * y ^ 2"),
-            ("(x/y)^2", "x ^ 2 * y ^ (-2)"),
+            ("(x/y)^2", "x ^ 2 / y ^ 2"),
             ("exp(2*x)^2", "exp(4 * x)"),
             ("exp(3*x)*exp((1/2)*x)", "exp(7/2 * x)"),
             ("exp(2*x)^(-1)", "exp(-2 * x)"),
-            ("pi/2-pi/3", "1/6 * pi"),
+            ("pi/2-pi/3", "pi / 6"),
             ("(3/4)^(-1)", "4/3"),
-            ("3 ^ (1/2) * 2 ^ -1","1/2 * sqrt(3)"),
-            ("sin(pi/4)", "1/2 * sqrt(2)"),
-            ("sin(4/pi)", "sin(4 * pi ^ (-1))"),
+            ("3 ^ (1/2) * 2 ^ -1", "sqrt(3) / 2"),
+            ("sin(pi/4)", "sqrt(2) / 2"),
+            ("sin(4/pi)", "sin(4 / pi)"),
             ("pi*pi", "pi ^ 2"),
-            ("(1/4) * pi * (1/2)", "1/8 * pi"),
-            ("pi/2 - pi/3", "1/6 * pi"),
+            ("(1/4) * pi * (1/2)", "pi / 8"),
+            ("pi/2 - pi/3", "pi / 6"),
             ("(-1)*(3^(-1))", "-1/3"),
             # ("1 / (2 * (u ^ 2 + 1))", "1/2 * (1 + u ^ 2) ^ -1"), 
             # ("(1 + x) * 1/(2*(1 + x))", "1/2"),
@@ -545,12 +559,9 @@ class ExprTest(unittest.TestCase):
             ("2 * exp(2) + exp(-1) + -1 * ([exp(x)]_x=-1,2)", "2 * exp(-1) + exp(2)")
         ]
 
-        for v, v_res in test_data:
-            v = parse_expr(v)
-            self.assertEqual(str(v.normalize()), v_res)
+        for row in test_data:
+            self.checkSimplify(*row)
 
-    @unittest.expectedFailure
-    # WS5-A7: stale integral API (missing ctx/conds); stale expectation, see docs/integral_test_triage.md
     def testAllDependencies(self):
         test_data = [
                     ("SKOLEM_FUNC(E(b))", {Var('b')}),
@@ -559,6 +570,8 @@ class ExprTest(unittest.TestCase):
         for s, res in test_data:
             e = parse_expr(s)
             self.assertEqual(res, e.all_dependencies())
+
+
 if __name__ == "__main__":
     unittest.main()
 

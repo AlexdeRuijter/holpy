@@ -19,6 +19,10 @@
         },
         {
             "type": "axiom",
+            "expr": "(INT x. x ^ (-1)) = log(abs(x)) + SKOLEM_CONST(C)"
+        },
+        {
+            "type": "axiom",
             "expr": "(INT x. x ^ n) = x ^ (n + 1) / (n + 1) + SKOLEM_CONST(C)",
             "conds": [
                 "n != -1"
@@ -28,7 +32,7 @@
             "type": "axiom",
             "expr": "(INT x. 1 / x ^ n) = 1 / (-((n - 1) * (x ^ (n - 1)))) + SKOLEM_CONST(C)",
             "conds": [
-                "n = 1"
+                "n != 1"
             ]
         },
         {
@@ -632,7 +636,7 @@
         },
         {
             "type": "axiom",
-            "expr": "sin(a) * sin(b) = -(1 / 2) * (cos(a - b) - cos(a + b))",
+            "expr": "sin(a) * sin(b) = (1 / 2) * (cos(a - b) - cos(a + b))",
             "category": "trigonometric"
         },
         {
@@ -714,7 +718,8 @@
             "type": "problem",
             "expr": "(INT x. x ^ k * log(x)) = x ^ (k + 1) * log(x) / (k + 1) - x ^ (k + 1) / (k + 1) ^ 2 + SKOLEM_CONST(C)",
             "conds": [
-                "x > 0"
+                "x > 0",
+                "k != -1"
             ],
             "path": "standard"
         },

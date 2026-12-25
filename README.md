@@ -192,8 +192,10 @@ certified imports from HOL Light or Lean).
 
 ## Experimental
 
-`holpy.integral` (symbolic integration) is experimental in 0.4.0. Some of its
-tests are marked as expected failures, and its API may change.
+`holpy.integral` (symbolic integration) is experimental in 0.4.0. Its API
+may change, and three of its tests are marked as expected failures because the feature they
+test is missing (`docs/integral_test_triage.md`, which also lists rules that can still give
+a wrong answer).
 
 ## Development
 

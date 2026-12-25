@@ -274,7 +274,7 @@ class norm_log_conv(Conv):
             raise ConvException('norm_log_conv')
 
         n = t.arg.dest_number()
-        if n == 1 or sympy.isprime(n) or isinstance(n, Fraction):
+        if n == 1 or isinstance(n, Fraction) or sympy.isprime(n):
             return refl(t)
 
         int_factors = list(factorint(n).items())

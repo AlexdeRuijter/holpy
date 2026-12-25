@@ -1,14 +1,11 @@
 import unittest
 
-from holpy.integral import rules
-from holpy.integral.rules import FullSimplify, LHopital
+from holpy.integral.context import Context
+from holpy.integral.rules import FullSimplify
 from holpy.integral.parser import parse_expr
-from holpy.integral.expr import Limit
 
 
 class ImproperTest(unittest.TestCase):
-    @unittest.expectedFailure
-    # WS5-A7: stale integral API (missing ctx/conds); stale expectation, see docs/integral_test_triage.md
     def testNormalize(self):
         test_cases = [
             ("LIM {x -> oo}. x", "oo"),
@@ -27,12 +24,14 @@ class ImproperTest(unittest.TestCase):
             ("LIM {x -> oo}. exp(x+2)/x", "oo"),
             ("LIM {x -> oo}. x/exp(x+2)", "0"),
             ("LIM {t -> -oo}. -1 + -(t * exp(t)) + exp(t)", "-1"),
-            # ("LIM {x -> 1}. 1/(x-1)", "oo"), # error case
+            ("LIM {x -> oo}. -2 * x", "-oo"),
+            # The one-sided limits differ, so this stays a limit
+            ("LIM {x -> 1}. 1/(x-1)", "LIM {x -> 1}. 1/(x-1)"),
         ]
         for t, t_res in test_cases:
-            t = parse_expr(t)
-            t_res = parse_expr(t_res)
-            self.assertEqual(t.normalize(), t_res)
+            with self.subTest(t=t):
+                res = FullSimplify().eval(parse_expr(t), Context())
+                self.assertEqual(res, parse_expr(t_res))
 
     # def testLHopital(self):
     #     test_cases = [

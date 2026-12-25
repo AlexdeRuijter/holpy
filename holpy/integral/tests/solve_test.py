@@ -6,7 +6,6 @@ from holpy.integral.conditions import Conditions
 
 
 class SolveTest(unittest.TestCase):
-    @unittest.expectedFailure  # WS5-A7: solve_equation needs non-zero conditions; stale expectation, see docs/integral_test_triage.md
     def testSolveSimple(self):
         test_data = [
             ("x", "a", "a"),
@@ -15,16 +14,21 @@ class SolveTest(unittest.TestCase):
             ("-x", "a", "-a"),
             ("a - x", "b", "a - b"),
             ("x - a", "b", "a + b"),
-            ("x * a", "b", "b / a"),
-            ("a * x", "b", "b / a"),
+            ("x * a", "b", "b / a", "a != 0"),
+            ("a * x", "b", "b / a", "a != 0"),
+            # Without a != 0 there is no solution, or every x is one
+            ("x * a", "b", None),
+            ("a * x", "b", None),
             ("a / x", "b", "a / b"),
             ("x / a", "b", "a * b"),
         ]
 
-        for f, a, res in test_data:
-            f = parse_expr(f)
-            a = parse_expr(a)
-            self.assertEqual(str(solve_equation(f, a, 'x', Conditions())), res)
+        for f, a, res, *conds in test_data:
+            with self.subTest(f=f, conds=conds):
+                f = parse_expr(f)
+                a = parse_expr(a)
+                sol = solve_equation(f, a, 'x', Conditions([parse_expr(c) for c in conds]))
+                self.assertEqual(sol if sol is None else str(sol), res)
 
     def testSolveFunctions(self):
         test_data = [

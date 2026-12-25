@@ -6,17 +6,45 @@ from fractions import Fraction
 from holpy.integral import parser, context
 from holpy.integral.expr import Const
 from holpy.integral.parser import parse_expr
+from holpy.integral.poly import normalize
 from holpy.integral import rules
 from holpy.integral.context import Context
+from holpy.integral.tests.numeric import same_value
+
+# Values used to compare expressions numerically
+VALUES = {"a": 1.3, "b": 2.7, "c": 1.9, "k": 3, "n": 2, "u": 0.3, "x": 0.7, "y": 0.4, "z": 0.6}
+
+
+def base_context(*conds):
+    ctx = Context()
+    ctx.load_book('base')
+    for cond in conds:
+        ctx.add_condition(parse_expr(cond))
+    return ctx
 
 
 class RulesTest(unittest.TestCase):
-    @unittest.expectedFailure
-    # WS5-A7: simplification mismatch; stale expectation; stale expectation, see docs/integral_test_triage.md
+    def checkRule(self, rule, s, expected, *conds):
+        """Under conds, the rule gives exactly the printed result, with the value of the input."""
+        with self.subTest(s=s):
+            e = parse_expr(s)
+            res = rule.eval(e, base_context(*conds))
+            self.assertEqual(str(res), expected)
+            self.assertTrue(same_value(e, res, VALUES))
+
+    def evalSteps(self, s, *steps):
+        """Apply the rules in order, checking that no step changes the value."""
+        e = parse_expr(s)
+        for rule in steps:
+            res = rule.eval(e, base_context())
+            self.assertTrue(same_value(e, res, VALUES), "%s: %s => %s" % (rule, e, res))
+            e = res
+        return e
+
     def testIndefiniteIntegralIdentity(self):
         test_data = [
             ("INT x. x ^ -1", 'log(abs(x)) + SKOLEM_CONST(C)'),
-            ("INT x [a, y]. a / (1 + y^2)", "a / (1 + y ^ 2) * x + SKOLEM_FUNC(C(a, y))"),
+            ("INT x [a, y]. a / (1 + y^2)", "a / (1 + y ^ 2) * (1 * x) + SKOLEM_FUNC(C(a, y))"),
         ]
 
         ctx = Context()
@@ -26,8 +54,6 @@ class RulesTest(unittest.TestCase):
             e = rules.IndefiniteIntegralIdentity().eval(e, ctx=ctx)
             self.assertEqual(str(e), res)
 
-    @unittest.expectedFailure
-    # WS5-A7: format mismatch; stale expectation; stale expectation, see docs/integral_test_triage.md
     def testSimplify(self):
         # Note simplification does not expand products and powers.
         test_data = [
@@ -36,17 +62,15 @@ class RulesTest(unittest.TestCase):
             ("INT x:[4,9]. x^(1/2)*(1+x^(1/2))",
              "INT x:[4,9]. sqrt(x) * (sqrt(x) + 1)"),
             ("INT x:[0,pi/2]. (cos(x)^4 * sin(x) ^ 2) /  -(sin(x))",
-             "INT x:[0,1/2 * pi]. -(cos(x) ^ 4 * sin(x))"),
+             "INT x:[0,pi / 2]. -(cos(x) ^ 4 * sin(x))"),
             ('(sqrt(x) - 2) * (sqrt(x) + 2)','(sqrt(x) + 2) * (sqrt(x) - 2)'),
-            ('(-1)^n*x^(2*n+1)/(2*n+1)/x', "x ^ (2 * n) * (-1) ^ n * (2 * n + 1) ^ (-1)"),
+            ('(-1)^n*x^(2*n+1)/(2*n+1)/x', "x ^ (2 * n) * (-1) ^ n / (2 * n + 1)", "x > 0"),
+            # x / x is not cancelled where x may be 0
+            ('(-1)^n*x^(2*n+1)/(2*n+1)/x', "x ^ (2 * n + 1) * (-1) ^ n / (x * (2 * n + 1))"),
         ]
-        rule = rules.Simplify()
-        for s1, s2 in test_data:
-            s1 = parse_expr(s1)
-            self.assertEqual(str(rule.eval(s1, ctx=Context())), s2)
+        for row in test_data:
+            self.checkRule(rules.Simplify(), *row)
 
-    @unittest.expectedFailure
-    # WS5-A7: format mismatch; stale expectation; stale expectation, see docs/integral_test_triage.md
     def testLinearity(self):
         test_data = [
             ("INT x:[a,b]. 1 + 2 * x + x ^ 2",
@@ -58,152 +82,118 @@ class RulesTest(unittest.TestCase):
             ("(INT t:[0,-1/2]. (-2)*exp(t))",
              "-2 * (INT t:[0,-1/2]. exp(t))"),
             ("INT x:[-1, 1]. u / (u^2 + 1) + 1 / (u^2 + 1)",
-             "(INT x:[-1,1]. u / (u ^ 2 + 1)) + (INT x:[-1,1]. 1 / (u ^ 2 + 1))"),
+             "u / (u ^ 2 + 1) * (INT x:[-1,1]. 1) + 1 / (u ^ 2 + 1) * (INT x:[-1,1]. 1)"),
             ("INT x:[0,1]. 1/2 * x ^ 2 * (1 + x ^ 2) ^ -1",
-             "1/2 * (INT x:[0,1]. x ^ 2 * (x ^ 2 + 1) ^ (-1))"),
+             "1/2 * (INT x:[0,1]. x ^ 2 * (1 + x ^ 2) ^ (-1))"),
             ('SUM(k,0,oo,(-1) ^ k * x ^ (k + 1) / (k + 1)) / x',
              'SUM(k, 0, oo, (-1) ^ k * x ^ (k + 1) / (k + 1)) / x'),
             ("SUM(k,0,oo,(-1) ^ k * x ^ (k + 1) / (k + 1) * (1/x))",
-             'x ^ (-1) * SUM(k, 0, oo, x ^ (k + 1) * (-1) ^ k * (k + 1) ^ (-1))'),
+             'SUM(k, 0, oo, x ^ (k + 1) * (-1) ^ k / (k + 1)) / x'),
         ]
 
-        rule = rules.Linearity()
         for s, s2 in test_data:
-            s = parse_expr(s)
-            self.assertEqual(str(rule.eval(s, ctx=Context())), s2)
+            self.checkRule(rules.Linearity(), s, s2)
 
-    @unittest.expectedFailure
-    # WS5-A7: normalize missing; stale expectation; stale expectation, see docs/integral_test_triage.md
     def testCommonIntegral(self):
         test_data = [
             ("INT x:[a,b]. 1", "[x]_x=a,b"),
-            ("INT x:[a,b]. 2", "[2 * x]_x=a,b"),
-            ("INT x:[a,b]. x", "[x ^ 2 / 2]_x=a,b"),
-            ("INT x:[a,b]. x ^ 2", "[x ^ 3 / 3]_x=a,b"),
-            ("INT x:[a,b]. x ^ 3", "[x ^ 4 / 4]_x=a,b"),
+            ("INT x:[a,b]. 2", "2 * ([x]_x=a,b)"),
+            ("INT x:[a,b]. x", "[1/2 * x ^ 2]_x=a,b"),
+            ("INT x:[a,b]. x ^ 2", "[1/3 * x ^ 3]_x=a,b"),
+            ("INT x:[a,b]. x ^ 3", "[1/4 * x ^ 4]_x=a,b"),
             ("INT x:[a,b]. x ^ -1", "[log(abs(x))]_x=a,b"),
             ("INT x:[a,b]. 1 / x", "[log(abs(x))]_x=a,b"),
-            ("INT x:[a,b]. 1 / x ^ 2", "[x ^ (-1) / -1]_x=a,b"),
+            ("INT x:[a,b]. 1 / x ^ 2", "[-(1 / x)]_x=a,b"),
             ("INT x:[a,b]. sin(x)", "[-cos(x)]_x=a,b"),
             ("INT x:[a,b]. cos(x)", "[sin(x)]_x=a,b"),
             ("INT x:[a,b]. 1 / (x ^ 2 + 1)", "[atan(x)]_x=a,b"),
-            ("INT t:[a,b]. 8 ^ (1/2)", "[2 * sqrt(2) * t]_t=a,b"),
+            ("INT t:[a,b]. 8 ^ (1/2)", "2 * sqrt(2) * ([t]_t=a,b)"),
             ("INT x:[a,b]. (1 + x^2)^(-1)", "[atan(x)]_x=a,b"),
-            ("INT x:[0, pi/4]. csc(x) ^ 2", "[-cot(x)]_x=0,1/4 * pi")
+            # Not from 0, where the integral diverges
+            ("INT x:[pi/6, pi/4]. csc(x) ^ 2", "[-cot(x)]_x=pi / 6,pi / 4"),
         ]
 
-        rule = rules.CommonIntegral()
         for s, s2 in test_data:
-            s = parse_expr(s)
-            self.assertEqual(str(rule.eval(s.normalize(), ctx=Context())), s2)
+            with self.subTest(s=s):
+                ctx = base_context()
+                e = parse_expr(s)
+                res = rules.DefiniteIntegralIdentity().eval(normalize(e, ctx.get_conds()), ctx)
+                self.assertEqual(str(res), s2)
+                self.assertTrue(same_value(e, res, VALUES))
 
-    @unittest.expectedFailure
-    # WS5-A7: TrigSimplify removed; stale expectation; stale expectation, see docs/integral_test_triage.md
     def testTrigSimplify(self):
         test_data = [
             ("sin(1/2 * pi - x)", "cos(x)"),
             ("cos(1/2 * pi - x)", "sin(x)"),
         ]
 
-        rule = rules.TrigSimplify()
         for s, s2 in test_data:
-            s = parse_expr(s)
-            self.assertEqual(str(rule.eval(s, ctx=Context())), s2)
+            self.checkRule(rules.FullSimplify(), s, s2)
 
-    @unittest.expectedFailure
-    # WS5-A7: format mismatch; stale expectation; stale expectation, see docs/integral_test_triage.md
     def testOnSubterm(self):
         test_data = [
             ("(INT x:[a,b]. 1) + 2 * (INT x:[a,b]. x) + (INT x:[a,b]. x ^ 2)",
-             "([x]_x=a,b) + 2 * ([x ^ 2 / 2]_x=a,b) + [x ^ 3 / 3]_x=a,b"),
-             ("INT x:[0,pi]. cos(x) ^ 4", "INT x:[0,pi]. cos(x) ^ 4"),
-            ("(INT x:[0,pi]. cos(x) ^ 2) - (INT x:[0,pi]. cos(x) ^ 4)", "(INT x:[0,pi]. cos(x) ^ 2) - (INT x:[0,pi]. cos(x) ^ 4)")
+             "([x]_x=a,b) + 2 * ([1/2 * x ^ 2]_x=a,b) + ([1/3 * x ^ 3]_x=a,b)"),
+            ("INT x:[0,pi]. cos(x) ^ 4", "INT x:[0,pi]. cos(x) ^ 4"),
+            ("(INT x:[0,pi]. cos(x) ^ 2) - (INT x:[0,pi]. cos(x) ^ 4)",
+             "([1/4 * sin(2 * x) + 1/2 * x]_x=0,pi) - (INT x:[0,pi]. cos(x) ^ 4)"),
         ]
 
-        rule = rules.OnSubterm(rules.CommonIntegral())
         for s, s2 in test_data:
-            s = parse_expr(s)
-            s2 = parse_expr(s2)
-            self.assertEqual(rule.eval(s, ctx=Context()), s2)
+            self.checkRule(rules.OnSubterm(rules.DefiniteIntegralIdentity()), s, s2)
 
-    @unittest.expectedFailure
-    # WS5-A7: simplification mismatch; stale expectation; stale expectation, see docs/integral_test_triage.md
     def testIntegral1(self):
-        e = parse_expr("INT x:[2,3]. 2 * x + x ^ 2")
-        e = rules.Linearity().eval(e, ctx=Context())
-        e = rules.OnSubterm(rules.CommonIntegral()).eval(e, ctx=Context())
-        e = rules.Simplify().eval(e, ctx=Context())
+        e = self.evalSteps("INT x:[2,3]. 2 * x + x ^ 2", rules.Linearity(),
+                           rules.OnSubterm(rules.DefiniteIntegralIdentity()), rules.Simplify())
         self.assertEqual(e, Const(Fraction(34, 3)))
 
-    @unittest.expectedFailure
-    # WS5-A7: simplification mismatch; stale expectation; stale expectation, see docs/integral_test_triage.md
     def testSubstitution(self):
-        e = parse_expr("INT x:[0,1]. (3 * x + 1) ^ (-2)")
-        e = rules.Substitution("u", parse_expr("3 * x + 1")).eval(e, ctx=Context())
-        e = rules.Linearity().eval(e, ctx=Context())
-        e = rules.OnSubterm(rules.CommonIntegral()).eval(e, ctx=Context())
-        e = rules.Simplify().eval(e, ctx=Context())
+        e = self.evalSteps("INT x:[0,1]. (3 * x + 1) ^ (-2)",
+                           rules.Substitution("u", parse_expr("3 * x + 1")), rules.Linearity(),
+                           rules.OnSubterm(rules.DefiniteIntegralIdentity()), rules.Simplify())
         self.assertEqual(e, Const(Fraction("1/4")))
 
-    @unittest.expectedFailure
-    # WS5-A7: normalize missing; stale expectation; stale expectation, see docs/integral_test_triage.md
     def testSubstitution2(self):
-        e = parse_expr("INT x:[0,1]. exp(6*x)")
-        e = rules.Substitution("u", parse_expr("6 * x")).eval(e, ctx=Context())
-        e = rules.Linearity().eval(e, ctx=Context())
-        e = rules.OnSubterm(rules.CommonIntegral()).eval(e, ctx=Context())
-        e = rules.Simplify().eval(e, ctx=Context())
-        self.assertEqual(str(e.normalize()), "1/6 * exp(6) - 1/6")
+        e = self.evalSteps("INT x:[0,1]. exp(6*x)",
+                           rules.Substitution("u", parse_expr("6 * x")), rules.Linearity(),
+                           rules.OnSubterm(rules.DefiniteIntegralIdentity()), rules.Simplify())
+        self.assertEqual(str(e), "exp(6) / 6 - 1/6")
 
-    @unittest.expectedFailure
-    # WS5-A7: format mismatch; stale expectation; stale expectation, see docs/integral_test_triage.md
     def testSubstitution3(self):
-        e = parse_expr("INT x:[0, pi/2].sqrt(cos(x))*sin(x)")
-        e = rules.Substitution("u",parse_expr("cos(x)")).eval(e, ctx=Context())
-        self.assertEqual(e, parse_expr("INT u:[0,1]. sqrt(u)"))
+        rule = rules.Substitution("u", parse_expr("cos(x)"))
+        self.checkRule(rule, "INT x:[0, pi/2].sqrt(cos(x))*sin(x)", "INT u:[0,1]. sqrt(u)")
 
-    @unittest.expectedFailure
-    # WS5-A7: format mismatch; stale expectation; stale expectation, see docs/integral_test_triage.md
     def testSubstitution4(self):
-        e = parse_expr("INT x:[1, 4]. 1/(1+sqrt(x))")
-        e = rules.Substitution("u", parse_expr("sqrt(x)")).eval(e, ctx=Context())
-        self.assertEqual(str(e), "INT u:[1,2]. 2 * u * (u + 1) ^ (-1)")
+        rule = rules.Substitution("u", parse_expr("sqrt(x)"))
+        self.checkRule(rule, "INT x:[1, 4]. 1/(1+sqrt(x))", "INT u:[1,2]. 2 * (u / (u + 1))")
 
-    @unittest.expectedFailure
-    # WS5-A7: format mismatch; stale expectation; stale expectation, see docs/integral_test_triage.md
     def testSubstitution5(self):
-        e = parse_expr("INT t:[0, 1]. t * exp(-(t^2/2))")
-        e = rules.Substitution("u", parse_expr("-t^2/2")).eval(e, ctx=Context())
-        self.assertEqual(str(e), "INT u:[-1/2,0]. exp(u)")
+        rule = rules.Substitution("u", parse_expr("-t^2/2"))
+        self.checkRule(rule, "INT t:[0, 1]. t * exp(-(t^2/2))", "INT u:[-1/2,0]. exp(u)")
 
-    @unittest.expectedFailure
-    # WS5-A7: format mismatch; stale expectation; stale expectation, see docs/integral_test_triage.md
     def testSubstitution6(self):
-        e = parse_expr("INT x:[-2, 0]. (x + 2)/(x^2 + 2*x + 2)")
-        e.body = rules.Equation(e.body, parse_expr("((x+1) + 1)/((x+1)*(x+1) + 1)")).eval(e.body, ctx=Context())
-        e = rules.Substitution("u", parse_expr("x+1")).eval(e, ctx=Context())
-        self.assertEqual(str(e), "INT u:[-1,1]. (u + 1) * ((u - 1) ^ 2 + 2 * u) ^ (-1)")
+        rewrite = rules.Equation(parse_expr("(x + 2)/(x^2 + 2*x + 2)"),
+                                 parse_expr("((x+1) + 1)/((x+1)*(x+1) + 1)"))
+        e = self.evalSteps("INT x:[-2, 0]. (x + 2)/(x^2 + 2*x + 2)", rules.OnLocation(rewrite, "0"),
+                           rules.Substitution("u", parse_expr("x+1")))
+        self.assertEqual(str(e), "INT u:[-1,1]. (u + 1) / (u ^ 2 + 1)")
 
-    @unittest.expectedFailure
-    # WS5-A7: format mismatch; stale expectation; stale expectation, see docs/integral_test_triage.md
     def testSubstitution7(self):
-        e = parse_expr("INT x:[3/4, 1]. 1/(sqrt(1-x) - 1)")
-        e = rules.Substitution("u", parse_expr("sqrt(1 - x)")).eval(e, ctx=Context())
-        self.assertEqual(str(e), "INT u:[0,1/2]. 2 * u * (u - 1) ^ (-1)")
+        # The integrand is rewritten before the range of u is known, so abs(u) stays until the
+        # integral is simplified.
+        e = self.evalSteps("INT x:[3/4, 1]. 1/(sqrt(1-x) - 1)",
+                           rules.Substitution("u", parse_expr("sqrt(1 - x)")))
+        self.assertEqual(str(e), "INT u:[0,1/2]. 2 * (u / (abs(u) - 1))")
+        e = self.evalSteps(str(e), rules.FullSimplify())
+        self.assertEqual(str(e), "2 * (INT u:[0,1/2]. u / (u - 1))")
 
-    @unittest.expectedFailure
-    # WS5-A7: normalize missing; stale expectation; stale expectation, see docs/integral_test_triage.md
     def testSubstitution8(self):
-        e = parse_expr("INT x:[1, exp(1)]. sin(log(x))")
-        e = rules.Substitution("u", parse_expr("log(x)")).eval(e, ctx=Context())
-        self.assertEqual(e.normalize(), parse_expr("INT u:[0,1]. exp(u) * sin(u)"))
+        rule = rules.Substitution("u", parse_expr("log(x)"))
+        self.checkRule(rule, "INT x:[1, exp(1)]. sin(log(x))", "INT u:[0,1]. exp(u) * sin(u)")
 
-    @unittest.expectedFailure
-    # WS5-A7: format mismatch; stale expectation; stale expectation, see docs/integral_test_triage.md
     def testSubstitution9(self):
-        e = parse_expr("INT x:[1, exp(2)]. 1/(x * sqrt(1 + log(x)))")
-        e = rules.Substitution("u", parse_expr("1 + log(x)")).eval(e, ctx=Context())
-        self.assertEqual(e, parse_expr("INT u:[1,3]. u ^ (-1/2)"))
+        rule = rules.Substitution("u", parse_expr("1 + log(x)"))
+        self.checkRule(rule, "INT x:[1, exp(2)]. 1/(x * sqrt(1 + log(x)))", "INT u:[1,3]. 1 / sqrt(u)")
 
     def testSubstitution10(self):
         e = parse_expr("INT x:[0, 441]. (pi * sin(pi*sqrt(x))) / sqrt(x)")
@@ -268,65 +258,53 @@ class RulesTest(unittest.TestCase):
     #             result[i] = str(result[i][0])
     #         self.assertEqual(set(result), s2)
     
-    @unittest.expectedFailure
-    # WS5-A7: normalize missing; stale expectation; stale expectation, see docs/integral_test_triage.md
     def testIntegrationByParts(self):
-        e = parse_expr("INT x:[-1,2]. x * exp(x)")
-        e = rules.IntegrationByParts(parse_expr("x"), parse_expr("exp(x)")).eval(e, ctx=Context())
-        e = rules.Simplify().eval(e, ctx=Context())
-        e = rules.Linearity().eval(e, ctx=Context())
-        e = rules.OnSubterm(rules.CommonIntegral()).eval(e, ctx=Context())
-        e = rules.Simplify().eval(e, ctx=Context())
-        self.assertEqual(str(e.normalize()), "2 * exp(-1) + exp(2)")
+        e = self.evalSteps("INT x:[-1,2]. x * exp(x)",
+                           rules.IntegrationByParts(parse_expr("x"), parse_expr("exp(x)")),
+                           rules.Simplify(), rules.Linearity(),
+                           rules.OnSubterm(rules.DefiniteIntegralIdentity()), rules.Simplify())
+        self.assertEqual(str(e), "2 * exp(-1) + exp(2)")
 
-    @unittest.expectedFailure
-    # WS5-A7: stale expectation; lemma lookup fails; stale expectation, see docs/integral_test_triage.md
     def testApplyEquation(self):
         test_data = [("U = (INT x:[0, h/a]. (f(a*x) - f(0)) / x)", "U", "INT x:[0,h / a]. (f(a * x) - f(0)) / x"),
                      ("f(a,b) = a + b + 3", "f(a,2)", "a + 2 + 3"),
                      ("a = 3", "a", "3"),]
         for eq, e, res in test_data:
-            r = rules.ApplyEquation(parser.parse_expr(eq))
-            self.assertEqual(res, str(r.eval(parser.parse_expr(e), ctx=Context())))
+            with self.subTest(eq=eq):
+                r = rules.ApplyEquation(parser.parse_expr(eq))
+                e = parser.parse_expr(e)
+                # Only equations known in the context may be used
+                with self.assertRaises(AssertionError):
+                    r.eval(e, Context())
+                ctx = Context()
+                ctx.add_lemma(parser.parse_expr(eq))
+                self.assertEqual(str(r.eval(e, ctx)), res)
 
-    @unittest.expectedFailure
-    # WS5-A7: normalize missing; stale expectation; stale expectation, see docs/integral_test_triage.md
     def testIntegrateByEquation(self):
         test_data = [
-            ("INT x:[0,pi / 2]. exp(2 * x) * cos(x)", 
-             "(-2) + exp(pi) + (-4) * (INT x:[0,pi / 2]. cos(x) * exp(2 * x))", 
-             "-2/5 + exp(pi)/5"),
+            ("INT x:[0,pi / 2]. exp(2 * x) * cos(x)",
+             "(-2) + exp(pi) + (-4) * (INT x:[0,pi / 2]. cos(x) * exp(2 * x))",
+             "exp(pi) / 5 - 2/5"),
             ("INT u:[0,1]. exp(u) * sin(u)",
              "1 + (-1) * cos(1) * exp(1) + sin(1) * exp(1) + (-1) * (INT u:[0,1]. exp(u) * sin(u))",
-             "(1 + -1 * cos(1) * exp(1) + sin(1) * exp(1)) * (1/2)"),
+             "-(cos(1) * exp(1) / 2) + exp(1) * sin(1) / 2 + 1/2"),
             ("INT x:[0,pi / 2]. exp(2 * x) * cos(x)",
              "(-2 + exp(pi)) - 4 * (INT x:[0,pi / 2]. cos(x) * exp(2 * x))",
-             "-2/5 + 1/5 * exp(pi)")
+             "exp(pi) / 5 - 2/5")
         ]
 
         for s, s1, s2 in test_data:
-            s = parse_expr(s)
-            s1 = parse_expr(s1)
-            s2 = parse_expr(s2)
-            rule = rules.IntegrateByEquation(s)
-            res = rule.eval(s1, ctx=Context())
-            self.assertEqual(res.normalize(), s2.normalize())
+            with self.subTest(s1=s1):
+                e = parse_expr(s)
+                res = rules.IntegrateByEquation(e).eval(parse_expr(s1), ctx=Context())
+                self.assertEqual(str(res), s2)
+                self.assertTrue(same_value(e, res))
 
-    @unittest.expectedFailure
-    # WS5-A7: normalize missing; stale expectation; stale expectation, see docs/integral_test_triage.md
     def testTrigSubstitution1(self):
-        test_data = [
-            ("INT x:[0, 1]. sqrt(2 - x^2)", "u", "sqrt(2) * sin(u)",
-             "INT u:[0,pi / 4]. sqrt(2 - (sqrt(2) * sin(u)) ^ 2) * 2 ^ (1/2) * cos(u)"),   
-        ]
+        rule = rules.SubstitutionInverse("u", parse_expr("sqrt(2) * sin(u)"))
+        self.checkRule(rule, "INT x:[0, 1]. sqrt(2 - x^2)",
+                       "INT u:[0,pi / 4]. sqrt(2 - (sqrt(2) * sin(u)) ^ 2) * (sqrt(2) * cos(u))")
 
-        for s, s1, s2, s3 in test_data:
-            s = parse_expr(s)
-            s2 = parse_expr(s2)
-            s3 = parse_expr(s3)
-            rule = rules.SubstitutionInverse(s1, s2)
-            self.assertEqual(rule.eval(s, ctx=Context()).normalize(), s3.normalize())
-            
     def testElimInfInterval(self):
         test_data = [
             ("INT x:[-inf, inf]. 1/x",Const(2),"(LIM {t -> -oo}. INT x:[t,2]. 1 / x) + (LIM {t -> oo}. INT x:[2,t]. 1 / x)"),
@@ -350,23 +328,20 @@ class RulesTest(unittest.TestCase):
             e2 = parse_expr(s2)
             self.assertEqual(e1, e2)
 
-    @unittest.expectedFailure
-    # WS5-A7: format mismatch; stale expectation; stale expectation, see docs/integral_test_triage.md
     def testDerivativeSimplify(self):
         test_data = [
             ("D x. x", '1'),
-            ("D x. log(x)", 'x ^ (-1)'),
+            ("D x. log(x)", '1 / x'),
             ("D x. sin(x^2)", '2 * x * cos(x ^ 2)'),
             ("D x. sin(x+y) * y + 3", 'y * cos(x + y)'),
             ("D y. tan(log(x)+y) * y^2 + cos(y) - y + 3",
              'y ^ 2 * sec(log(x) + y) ^ 2 + 2 * y * tan(log(x) + y) - sin(y) - 1'),
-            ('D z. exp(2*z) + 1/cos(z) + 1/z * z', 'cos(z) ^ (-2) * sin(z) + 2 * exp(2 * z)'),
+            ('D z. exp(2*z) + 1/cos(z) + 1/z * z', 'sin(z) / cos(z) ^ 2 + 2 * exp(2 * z)', 'z != 0'),
             ('D x. (2*x +x^2 + cos(x)) / (sin(x) + tan(x))',
-             '(sin(x) + tan(x)) ^ -2 * (-((sec(x) ^ 2 + cos(x)) * (x ^ 2 + cos(x) + 2 * x)) + (sin(x) + tan(x)) * (-sin(x) + 2 * x + 2))'),
+             '(-((sec(x) ^ 2 + cos(x)) * (x ^ 2 + cos(x) + 2 * x)) + (sin(x) + tan(x)) * (-sin(x) + 2 * x + 2)) / (sin(x) + tan(x)) ^ 2'),
         ]
-        for a, b in test_data:
-            a, b = parser.parse_expr(a), parser.parse_expr(b)
-            self.assertEqual(str(rules.DerivativeSimplify().eval(a, ctx=Context())), str(b))
+        for row in test_data:
+            self.checkRule(rules.DerivativeSimplify(), *row)
 
     # def testLimitCompute1(self):
     #     t = 'LIM {x -> oo}. (x+3) / sqrt(9*x*x - 5 * x)'
@@ -383,26 +358,27 @@ class RulesTest(unittest.TestCase):
         # TODO: fix answer
         # print(rules.LimitSimplify().eval(e, ctx=Context()))
 
-    @unittest.expectedFailure
-    # WS5-A7: format mismatch; stale expectation; stale expectation, see docs/integral_test_triage.md
     def testFullSimplify(self):
         test_data = [
-            ('LIM {x -> 1 }. (x ^ 2 - 1) / (x ^ 2 + 3 * x - 4)', "LIM {x -> 1 }. (x ^ 2 - 1) * (x ^ 2 + 3 * x - 4) ^ (-1)"),
-            ('LIM {x -> 1 }. (x-1) * tan(pi/2 * x)', "LIM {x -> 1 }. (x - 1) * tan(1/2 * pi * x)"),
-            ('LIM {x -> 0 }. sin(x) / x', "LIM {x -> 0 }. x ^ (-1) * sin(x)"),
+            ('LIM {x -> 1 }. (x ^ 2 - 1) / (x ^ 2 + 3 * x - 4)', "LIM {x -> 1 }. (x ^ 2 - 1) / (x ^ 2 + 3 * x - 4)"),
+            ('LIM {x -> 1 }. (x-1) * tan(pi/2 * x)', "LIM {x -> 1 }. (x - 1) * tan(pi / 2 * x)"),
+            ('LIM {x -> 0 }. sin(x) / x', "LIM {x -> 0 }. sin(x) / x"),
+        ]
+        for s, res in test_data:
+            e = rules.FullSimplify().eval(parse_expr(s), ctx=Context())
+            self.assertEqual(str(e), res)
+
+        test_data = [
             ('SUM(k,0,oo,(-1) ^ k * x ^ (k + 1) / (k + 1) * (1/x))',
-             'x ^ (-1) * SUM(k, 0, oo, x ^ (k + 1) * (-1) ^ k * (k + 1) ^ (-1))'),
+             'SUM(k, 0, oo, x ^ (k + 1) * (-1) ^ k / (k + 1)) / x'),
             ('SUM(k,0,oo,(-1) ^ k * x ^ (k + 1) / (k + 1)) / x',
-             "x ^ (-1) * SUM(k, 0, oo, x ^ (k + 1) * (-1) ^ k * (k + 1) ^ (-1))"),
+             "SUM(k, 0, oo, x ^ (k + 1) * (-1) ^ k / (k + 1)) / x"),
             ("SUM(k, 0, oo, (-1) ^ (2*k+1) * x ^ (k + 1) / (k+1))",
-             "-SUM(k, 0, oo, x ^ (k + 1) * (k + 1) ^ (-1))"),
+             "-SUM(k, 0, oo, x ^ (k + 1) / (k + 1))"),
             ("(c * x ^ a) ^ k * log(x) ^ k", "log(x) ^ k * (c * x ^ a) ^ k"),
         ]
-
         for s, res in test_data:
-            e = parse_expr(s)
-            e = rules.FullSimplify().eval(e, ctx=Context())
-            self.assertEqual(str(e), res)
+            self.checkRule(rules.FullSimplify(), s, res)
 
     def testFullSimplify2(self):
         test_data = [
@@ -428,17 +404,14 @@ class RulesTest(unittest.TestCase):
             res = rules.SeriesExpansionIdentity().eval(e, ctx=ctx)
             self.assertEqual(str(res), b)
 
-    @unittest.expectedFailure
-    # WS5-A7: simplification mismatch; stale expectation; stale expectation, see docs/integral_test_triage.md
     def testExpandPolynomial(self):
         test_data = [
-            ('x ^ 3 * (x ^ (-2) + 1)', 'x ^ 3 + x'),
+            ('x ^ 3 * (x ^ (-2) + 1)', 'x ^ 3 + x', 'x != 0'),
+            ('x ^ 3 * (x ^ (-2) + 1)', 'x ^ 3 / x ^ 2 + x ^ 3'),
         ]
 
-        for a, b in test_data:
-            e = parser.parse_expr(a)
-            res = rules.ExpandPolynomial().eval(e, ctx=Context())
-            self.assertEqual(str(res), b)
+        for row in test_data:
+            self.checkRule(rules.ExpandPolynomial(), *row)
 
     def testSolveEquation(self):
         test_data = [

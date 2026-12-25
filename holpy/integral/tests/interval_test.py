@@ -17,8 +17,6 @@ class IntervalTest(unittest.TestCase):
         for s in test_data:
             self.assertEqual(str(parse_interval(s)), s)
 
-    @unittest.expectedFailure
-    # WS5-A7: stale integral API (missing ctx/conds); stale expectation, see docs/integral_test_triage.md
     def testGetBounds(self):
         test_data = [
             # Basic arithmetic
@@ -32,7 +30,7 @@ class IntervalTest(unittest.TestCase):
             # Square root
             ("sqrt(x)", "(1, 4)", "(1, 2)"),
             ("1 / sqrt(x)", "(1, 4)", "(1/2, 1)"),
-            ("1 / sqrt(2 * x)", "(1, 4)", "(1/4 * sqrt(2), 1/2 * sqrt(2))"),
+            ("1 / sqrt(2 * x)", "(1, 4)", "(sqrt(2) / 4, sqrt(2) / 2)"),
         ]
 
         for s, i1, i2 in test_data:

@@ -8,6 +8,8 @@ from holpy.data import real
 from holpy.data.set import setT
 from holpy.data.integral import within, atreal
 from holpy.integral import proof
+from holpy.integral.convert import expr_to_holpy
+from holpy.integral.parser import parse_expr
 from holpy.logic import auto
 from holpy.logic import context
 from holpy.logic.logic import apply_theorem
@@ -18,7 +20,6 @@ from holpy.logic.tests.logic_test import run_macro
 from holpy.logic.tests.conv_test import run_conv
 from holpy.prover import sympywrapper
 import holpy.integral
-from holpy.integral import convert
 
 
 class ProofTest(unittest.TestCase):
@@ -112,8 +113,6 @@ class ProofTest(unittest.TestCase):
         for expr in test_data:
             run_macro(self, 'interval_arith', 'auto', vars={'x': 'real'}, args=expr, res=expr)
 
-    @unittest.expectedFailure
-    # WS5-A7: stale integral API (missing ctx/conds); stale expectation, see docs/integral_test_triage.md
     def testNormTranscendental(self):
         test_data = [
             ("sin 0", "(0::real)"),
@@ -368,8 +367,6 @@ class ProofTest(unittest.TestCase):
                 t = parser.parse_term(s)
                 self.assertEqual(auto.auto_solve(t).th, Thm(t))
 
-    @unittest.expectedFailure
-    # WS5-A7: stale integral API (missing ctx/conds); stale expectation, see docs/integral_test_triage.md
     def testExprToHolpy(self):
         test_data = [
             ("INT x:[2,3]. 2 * x + x ^ 2", "real_integral (real_closed_interval 2 3) (%x. 2 * x + x ^ (2::nat))"),
@@ -377,9 +374,9 @@ class ProofTest(unittest.TestCase):
 
         context.set_context('interval_arith', vars={'x': 'real'})
         for s, res in test_data:
-            s = integral.parser.parse_expr(s)
+            s = parse_expr(s)
             res = parser.parse_term(res)
-            self.assertEqual(convert.expr_to_holpy(s), res)
+            self.assertEqual(expr_to_holpy(s), res)
 
 
 if __name__ == "__main__":
