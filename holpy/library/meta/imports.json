@@ -575,26 +575,6 @@
     "name": "MeasureTheory.measure_setOfPred_frequently_eq_zero",
     "file": "certificates/lean/HolPy/Bridge.lean"
   },
-  "probability.expect_indicator": {
-    "source": "lean",
-    "name": "MeasureTheory.integral_indicator_one",
-    "file": "certificates/lean/HolPy/Probability.lean"
-  },
-  "probability.expect_add": {
-    "source": "lean",
-    "name": "MeasureTheory.integral_add",
-    "file": "certificates/lean/HolPy/Probability.lean"
-  },
-  "probability.expect_scale": {
-    "source": "lean",
-    "name": "MeasureTheory.integral_const_mul",
-    "file": "certificates/lean/HolPy/Probability.lean"
-  },
-  "probability.expect_mono": {
-    "source": "lean",
-    "name": "MeasureTheory.integral_mono",
-    "file": "certificates/lean/HolPy/Probability.lean"
-  },
   "probability.jensen": {
     "source": "lean",
     "name": "ConvexOn.map_integral_le",

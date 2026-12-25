@@ -1,10 +1,6 @@
 {
  "probability.fekete": "HolPyBridge.fekete",
  "probability.borel_cantelli": "HolPyBridge.borel_cantelli",
- "probability.expect_indicator": "HolPyBridge.expect_indicator",
- "probability.expect_add": "HolPyBridge.expect_add",
- "probability.expect_scale": "HolPyBridge.expect_scale",
- "probability.expect_mono": "HolPyBridge.expect_mono",
  "probability.jensen": "HolPyBridge.jensen",
  "probability.hoeffding_series": "HolPyBridge.hoeffding",
  "probability.azuma_series": "HolPyBridge.azuma",
