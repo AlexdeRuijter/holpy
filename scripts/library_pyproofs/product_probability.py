@@ -9,7 +9,7 @@ from typing import TypeVar
 from holpy.kernel.type import BoolType, NatType, RealType, TConst, TFun, TVar
 from holpy.pyproof import (Domain, Fn, L, arith, auto, by, choose, given, linarith, nat, real,
                            register_domain, ring, show, theorem)
-from holpy.pyproof.library import (generated, has_expect, indep, joint_event, joint_prob, lambda_class,
+from holpy.pyproof.library import (event_of, has_expect, indep, joint_event, joint_prob, lambda_class,
                                    lambda_least, pprod, prob_space, psum, random_var, seq_lim, sigma_algebra)
 
 a = TypeVar("a")
@@ -1715,16 +1715,16 @@ def fubini_bounded(M: Set[Set[a]], P: Fn[Set[a], real], N: Set[Set[b]], Q: Fn[Se
 
 
 @theorem(theory="product_probability")
-def generated_in(X: Fn[a, real], A: Set[a], C: Set[Set[a]]):
-    g, s, r = given(generated(X, A), sigma_algebra(C), random_var(C, X))
+def event_of_in(X: Fn[a, real], A: Set[a], C: Set[Set[a]]):
+    g, s, r = given(event_of(X, A), sigma_algebra(C), random_var(C, X))
     show(A in C)
-    d: all(implies(sigma_algebra(C), implies(random_var(C, X), A in C)) for C in set_classes) = L.generated_def(g)
+    d: all(implies(sigma_algebra(C), implies(random_var(C, X), A in C)) for C in set_classes) = L.event_of_def(g)
     return by(d, s, r)
 
 
 @theorem(theory="product_probability")
-def generated_le(X: Fn[a, real], c: real):
-    show(generated(X, {w for w in a if X(w) <= c}))
+def event_of_le(X: Fn[a, real], c: real):
+    show(event_of(X, {w for w in a if X(w) <= c}))
     for C in set_classes:
         if sigma_algebra(C):
             s: sigma_algebra(C)
@@ -1732,18 +1732,18 @@ def generated_le(X: Fn[a, real], c: real):
                 r: random_var(C, X)
                 m: {w for w in a if X(w) <= c} in C = L.rv_le(r)
         m: implies(sigma_algebra(C), implies(random_var(C, X), {w for w in a if X(w) <= c} in C)) = auto
-    return L.generated_def
+    return L.event_of_def
 
 
 @theorem(theory="product_probability")
-def generated_all(X: Fn[a, real]):
-    show(generated(X, {w for w in a if True}))
+def event_of_all(X: Fn[a, real]):
+    show(event_of(X, {w for w in a if True}))
     for C in set_classes:
         if sigma_algebra(C):
             s: sigma_algebra(C)
             m: {w for w in a if True} in C = L.event_const(s)
         m: implies(sigma_algebra(C), implies(random_var(C, X), {w for w in a if True} in C)) = auto
-    return L.generated_def
+    return L.event_of_def
 
 
 @theorem(theory="product_probability")
@@ -1946,7 +1946,7 @@ def pi_lambda_sets(G: Set[Set[a]], K: Set[Set[a]], A: Set[a], G0: Set[a]):
 @theorem(theory="product_probability")
 def indep_extend(M: Set[Set[a]], P: Fn[Set[a], real], X: Fn[a, real], W: Set[a], B: Set[a]):
     "If all events ``X <= c`` are independent of ``W``, so are all events that ``X`` generates."
-    hp, x, wm, h, g = given(prob_space(M, P), random_var(M, X), W in M, all(P({w for w in a if X(w) <= c and w in W}) == P({w for w in a if X(w) <= c}) * P(W) for c in real), generated(X, B))
+    hp, x, wm, h, g = given(prob_space(M, P), random_var(M, X), W in M, all(P({w for w in a if X(w) <= c and w in W}) == P({w for w in a if X(w) <= c}) * P(W) for c in real), event_of(X, B))
     show(B in M and P({w for w in a if w in B and w in W}) == P(B) * P(W))
     sg = L.prob_space_sigma(hp)
     w0: {w for w in a if w in W} in M = L.event_member(wm)
@@ -2155,7 +2155,7 @@ def indep_extend(M: Set[Set[a]], P: Fn[Set[a], real], X: Fn[a, real], W: Set[a],
                     s2: {w for w in a if X(w) <= c} in {S for S in left_sets if GG(S)} = g2
                     s3: {w for w in a if X(w) <= c} in C = by(s1, s2)
                 s4: random_var(C, X) = L.random_var_def
-                gb: B in C = generated_in(g, s0, s4)
+                gb: B in C = event_of_in(g, s0, s4)
         gb: implies(sigma_algebra(C), implies(all(implies(S in {S for S in left_sets if GG(S)}, S in C) for S in left_sets), B in C)) = auto
     g3 = g2(real(0))
     fin: B in {S for S in left_sets if KK(S)} = pi_lambda_sets(g3, gi, gk, kz, kn, ku, gb)
@@ -2245,9 +2245,9 @@ def event_below(M: Set[Set[a]], A: Fn[nat, Set[a]], n: nat):
 
 
 @theorem(theory="product_probability")
-def generated_base(X: Fn[a, real], S: Set[a]):
+def event_of_base(X: Fn[a, real], S: Set[a]):
     h = given(any(all((w in S) == (X(w) <= c) for w in a) for c in real) or all(w in S for w in a))
-    show(generated(X, S))
+    show(event_of(X, S))
     for C in set_classes:
         if sigma_algebra(C):
             s: sigma_algebra(C)
@@ -2273,7 +2273,7 @@ def generated_base(X: Fn[a, real], S: Set[a]):
                     f: S in C = L.event_eq(m, i)
                 f: S in C = auto
         f: implies(sigma_algebra(C), implies(random_var(C, X), S in C)) = auto
-    return L.generated_def
+    return L.event_of_def
 
 
 @theorem(theory="product_probability")
@@ -2453,15 +2453,15 @@ def base_same(X: Fn[a, real], Y: Fn[a, real], A: Set[a], B: Set[a]):
 @theorem(theory="product_probability")
 def indep_upto(M: Set[Set[a]], P: Fn[Set[a], real], X: Fn[nat, a, real], n: nat, k: nat):
     x = given(indep(M, P, X))
-    show(all(implies(all((i < k and generated(X(i), A(i))) or (any(all((w in A(i)) == (X(i, w) <= c) for w in a) for c in real) or all(w in A(i) for w in a)) for i in nat),
+    show(all(implies(all((i < k and event_of(X(i), A(i))) or (any(all((w in A(i)) == (X(i, w) <= c) for w in a) for c in real) or all(w in A(i) for w in a)) for i in nat),
                      P({w for w in a if all(implies(i < n, w in A(i)) for i in nat)}) == pprod(lambda i: P(A(i)), n)) for A in event_sequences))
     match k:
         case 0:
             for A in event_sequences:
-                if all((i < 0 and generated(X(i), A(i))) or (any(all((w in A(i)) == (X(i, w) <= c) for w in a) for c in real) or all(w in A(i) for w in a)) for i in nat):
-                    h: all((i < 0 and generated(X(i), A(i))) or (any(all((w in A(i)) == (X(i, w) <= c) for w in a) for c in real) or all(w in A(i) for w in a)) for i in nat)
+                if all((i < 0 and event_of(X(i), A(i))) or (any(all((w in A(i)) == (X(i, w) <= c) for w in a) for c in real) or all(w in A(i) for w in a)) for i in nat):
+                    h: all((i < 0 and event_of(X(i), A(i))) or (any(all((w in A(i)) == (X(i, w) <= c) for w in a) for c in real) or all(w in A(i) for w in a)) for i in nat)
                     for i in nat:
-                        hi: (i < 0 and generated(X(i), A(i))) or (any(all((w in A(i)) == (X(i, w) <= c) for w in a) for c in real) or all(w in A(i) for w in a)) = h(i)
+                        hi: (i < 0 and event_of(X(i), A(i))) or (any(all((w in A(i)) == (X(i, w) <= c) for w in a) for c in real) or all(w in A(i) for w in a)) = h(i)
                         if i < 0:
                             y: i < 0
                             bad: False = linarith(y)
@@ -2469,29 +2469,29 @@ def indep_upto(M: Set[Set[a]], P: Fn[Set[a], real], X: Fn[nat, a, real], n: nat,
                         h1: any(all((w in A(i)) == (X(i, w) <= c) for w in a) for c in real) or all(w in A(i) for w in a) = by(auto, hi, no)
                     r: P({w for w in a if all(implies(i < n, w in A(i)) for i in nat)}) == pprod(lambda i: P(A(i)), n) = indep_base(x, h1)
         case Suc(k):
-            ih: all(implies(all((i < k and generated(X(i), A(i))) or (any(all((w in A(i)) == (X(i, w) <= c) for w in a) for c in real) or all(w in A(i) for w in a)) for i in nat), P({w for w in a if all(implies(i < n, w in A(i)) for i in nat)}) == pprod(lambda i: P(A(i)), n)) for A in event_sequences) = indep_upto(M, P, X, n, k)
+            ih: all(implies(all((i < k and event_of(X(i), A(i))) or (any(all((w in A(i)) == (X(i, w) <= c) for w in a) for c in real) or all(w in A(i) for w in a)) for i in nat), P({w for w in a if all(implies(i < n, w in A(i)) for i in nat)}) == pprod(lambda i: P(A(i)), n)) for A in event_sequences) = indep_upto(M, P, X, n, k)
             x0 = L.indep_def(x)
             hp = L.conjD1(x0)
             xr = L.conjD1(L.conjD2(x0))
             sg = L.prob_space_sigma(hp)
             for A in event_sequences:
-                if all((i < Suc(k) and generated(X(i), A(i))) or (any(all((w in A(i)) == (X(i, w) <= c) for w in a) for c in real) or all(w in A(i) for w in a)) for i in nat):
-                    h: all((i < Suc(k) and generated(X(i), A(i))) or (any(all((w in A(i)) == (X(i, w) <= c) for w in a) for c in real) or all(w in A(i) for w in a)) for i in nat)
+                if all((i < Suc(k) and event_of(X(i), A(i))) or (any(all((w in A(i)) == (X(i, w) <= c) for w in a) for c in real) or all(w in A(i) for w in a)) for i in nat):
+                    h: all((i < Suc(k) and event_of(X(i), A(i))) or (any(all((w in A(i)) == (X(i, w) <= c) for w in a) for c in real) or all(w in A(i) for w in a)) for i in nat)
                     for i in nat:
-                        hi: (i < Suc(k) and generated(X(i), A(i))) or (any(all((w in A(i)) == (X(i, w) <= c) for w in a) for c in real) or all(w in A(i) for w in a)) = h(i)
+                        hi: (i < Suc(k) and event_of(X(i), A(i))) or (any(all((w in A(i)) == (X(i, w) <= c) for w in a) for c in real) or all(w in A(i) for w in a)) = h(i)
                         if any(all((w in A(i)) == (X(i, w) <= c) for w in a) for c in real) or all(w in A(i) for w in a):
                             y: any(all((w in A(i)) == (X(i, w) <= c) for w in a) for c in real) or all(w in A(i) for w in a)
-                            y1: generated(X(i), A(i)) = generated_base(y)
-                        g: generated(X(i), A(i)) = by(auto, hi, y1)
+                            y1: event_of(X(i), A(i)) = event_of_base(y)
+                        g: event_of(X(i), A(i)) = by(auto, hi, y1)
                     for i in nat:
-                        gi: generated(X(i), A(i)) = g
+                        gi: event_of(X(i), A(i)) = g
                         ri: random_var(M, X(i)) = xr
-                        am: A(i) in M = generated_in(gi, sg, ri)
+                        am: A(i) in M = event_of_in(gi, sg, ri)
                     for B in left_sets:
                         if any(all((w in B) == (X(k, w) <= c) for w in a) for c in real) or all(w in B for w in a):
                             hb: any(all((w in B) == (X(k, w) <= c) for w in a) for c in real) or all(w in B for w in a)
                             for i in nat:
-                                hi: (i < Suc(k) and generated(X(i), A(i))) or (any(all((w in A(i)) == (X(i, w) <= c) for w in a) for c in real) or all(w in A(i) for w in a)) = h(i)
+                                hi: (i < Suc(k) and event_of(X(i), A(i))) or (any(all((w in A(i)) == (X(i, w) <= c) for w in a) for c in real) or all(w in A(i) for w in a)) = h(i)
                                 if i == k:
                                     e: i == k
                                     v: (B if i == k else A(i)) == B = L.if_P(e)
@@ -2500,7 +2500,7 @@ def indep_upto(M: Set[Set[a]], P: Fn[Set[a], real], X: Fn[nat, a, real], n: nat,
                                         e5: X(i, w) == X(k, w) == X(k, w) = by(e, L.eq_refl)
                                         e6: (w in (B if i == k else A(i))) == (w in B) == (w in B) = by(v, L.eq_refl)
                                     z1: any(all((w in (B if i == k else A(i))) == (X(i, w) <= c) for w in a) for c in real) or all(w in (B if i == k else A(i)) for w in a) = base_same(hb, e6, e5)
-                                    z: (i < k and generated(X(i), B if i == k else A(i))) or (any(all((w in (B if i == k else A(i))) == (X(i, w) <= c) for w in a) for c in real) or all(w in (B if i == k else A(i)) for w in a)) = auto
+                                    z: (i < k and event_of(X(i), B if i == k else A(i))) or (any(all((w in (B if i == k else A(i))) == (X(i, w) <= c) for w in a) for c in real) or all(w in (B if i == k else A(i)) for w in a)) = auto
                                 else:
                                     e: ~(i == k)
                                     v: (B if i == k else A(i)) == A(i) = L.if_not_P(e)
@@ -2512,18 +2512,18 @@ def indep_upto(M: Set[Set[a]], P: Fn[Set[a], real], X: Fn[nat, a, real], n: nat,
                                             bad: False = auto
                                         o2: ~(k <= i) = auto
                                         o3: i < k = by(L.not_le, o2)
-                                    z0: (i < k and generated(X(i), A(i))) or (any(all((w in A(i)) == (X(i, w) <= c) for w in a) for c in real) or all(w in A(i) for w in a)) = by(auto, hi, o3)
+                                    z0: (i < k and event_of(X(i), A(i))) or (any(all((w in A(i)) == (X(i, w) <= c) for w in a) for c in real) or all(w in A(i) for w in a)) = by(auto, hi, o3)
                                     if any(all((w in A(i)) == (X(i, w) <= c) for w in a) for c in real) or all(w in A(i) for w in a):
                                         za: any(all((w in A(i)) == (X(i, w) <= c) for w in a) for c in real) or all(w in A(i) for w in a)
                                         for w in a:
                                             e5: X(i, w) == X(i, w) = L.eq_refl
                                             e6: (w in (B if i == k else A(i))) == (w in A(i)) == (w in A(i)) = by(v, L.eq_refl)
                                         zb: any(all((w in (B if i == k else A(i))) == (X(i, w) <= c) for w in a) for c in real) or all(w in (B if i == k else A(i)) for w in a) = base_same(za, e6, e5)
-                                    if generated(X(i), A(i)):
-                                        zc: generated(X(i), A(i))
-                                        zd: generated(X(i), B if i == k else A(i)) = by(v, zc)
-                                    z: (i < k and generated(X(i), B if i == k else A(i))) or (any(all((w in (B if i == k else A(i))) == (X(i, w) <= c) for w in a) for c in real) or all(w in (B if i == k else A(i)) for w in a)) = by(auto, z0, zb, zd)
-                                z: (i < k and generated(X(i), B if i == k else A(i))) or (any(all((w in (B if i == k else A(i))) == (X(i, w) <= c) for w in a) for c in real) or all(w in (B if i == k else A(i)) for w in a)) = auto
+                                    if event_of(X(i), A(i)):
+                                        zc: event_of(X(i), A(i))
+                                        zd: event_of(X(i), B if i == k else A(i)) = by(v, zc)
+                                    z: (i < k and event_of(X(i), B if i == k else A(i))) or (any(all((w in (B if i == k else A(i))) == (X(i, w) <= c) for w in a) for c in real) or all(w in (B if i == k else A(i)) for w in a)) = by(auto, z0, zb, zd)
+                                z: (i < k and event_of(X(i), B if i == k else A(i))) or (any(all((w in (B if i == k else A(i))) == (X(i, w) <= c) for w in a) for c in real) or all(w in (B if i == k else A(i)) for w in a)) = auto
                             iha = ih(lambda i: B if i == k else A(i))
                             q: P({w for w in a if all(implies(i < n, w in (B if i == k else A(i))) for i in nat)}) == pprod(lambda i: P(B if i == k else A(i)), n) = by(iha, z)
                     for w in a:
@@ -2569,7 +2569,7 @@ def indep_upto(M: Set[Set[a]], P: Fn[Set[a], real], X: Fn[nat, a, real], n: nat,
                             b6: P({w for w in a if X(k, w) <= c}) * P(W) == P({w for w in a if X(k, w) <= c}) * R == P({w for w in a if X(k, w) <= c}) * R = by(pw, L.eq_refl)
                             b7: P({w for w in a if X(k, w) <= c and w in W}) == P({w for w in a if X(k, w) <= c}) * P(W) = linarith(b4, b5, b6)
                         xk: random_var(M, X(k)) = xr
-                        gk: generated(X(k), A(k)) = g
+                        gk: event_of(X(k), A(k)) = g
                         t1 = L.conjD2(indep_extend(hp, xk, wm, b7, gk))
                         t2: P(A(k)) * P(W) == P(A(k)) * R == P(A(k)) * R = by(pw, L.eq_refl)
 
@@ -2652,7 +2652,7 @@ def indep_upto(M: Set[Set[a]], P: Fn[Set[a], real], X: Fn[nat, a, real], n: nat,
 @theorem(theory="product_probability")
 def indep_generated(M: Set[Set[a]], P: Fn[Set[a], real], X: Fn[nat, a, real], A: Fn[nat, Set[a]], n: nat):
     "Independent variables generate independent events."
-    x, g = given(indep(M, P, X), all(implies(i < n, generated(X(i), A(i))) for i in nat))
+    x, g = given(indep(M, P, X), all(implies(i < n, event_of(X(i), A(i))) for i in nat))
     show(P({w for w in a if all(implies(i < n, w in A(i)) for i in nat)}) == pprod(lambda i: P(A(i)), n))
     for w in a:
         m1: (w in {w for w in a if True}) == True = L.member_collect
@@ -2661,17 +2661,17 @@ def indep_generated(M: Set[Set[a]], P: Fn[Set[a], real], X: Fn[nat, a, real], A:
         if i < n:
             o: i < n
             v: (A(i) if i < n else {w for w in a if True}) == A(i) = L.if_P(o)
-            g1: generated(X(i), A(i)) = by(g, o)
-            g2: generated(X(i), A(i) if i < n else {w for w in a if True}) = by(v, g1)
-            z: (i < n and generated(X(i), A(i) if i < n else {w for w in a if True})) or (any(all((w in (A(i) if i < n else {w for w in a if True})) == (X(i, w) <= c) for w in a) for c in real) or all(w in (A(i) if i < n else {w for w in a if True}) for w in a)) = by(auto, o, g2)
+            g1: event_of(X(i), A(i)) = by(g, o)
+            g2: event_of(X(i), A(i) if i < n else {w for w in a if True}) = by(v, g1)
+            z: (i < n and event_of(X(i), A(i) if i < n else {w for w in a if True})) or (any(all((w in (A(i) if i < n else {w for w in a if True})) == (X(i, w) <= c) for w in a) for c in real) or all(w in (A(i) if i < n else {w for w in a if True}) for w in a)) = by(auto, o, g2)
         else:
             o: ~(i < n)
             v: (A(i) if i < n else {w for w in a if True}) == {w for w in a if True} = L.if_not_P(o)
             for w in a:
                 u1: w in {w for w in a if True} = ut
                 u2: w in (A(i) if i < n else {w for w in a if True}) = by(v, u1)
-            z: (i < n and generated(X(i), A(i) if i < n else {w for w in a if True})) or (any(all((w in (A(i) if i < n else {w for w in a if True})) == (X(i, w) <= c) for w in a) for c in real) or all(w in (A(i) if i < n else {w for w in a if True}) for w in a)) = by(auto, u2)
-        zz: (i < n and generated(X(i), A(i) if i < n else {w for w in a if True})) or (any(all((w in (A(i) if i < n else {w for w in a if True})) == (X(i, w) <= c) for w in a) for c in real) or all(w in (A(i) if i < n else {w for w in a if True}) for w in a)) = auto
+            z: (i < n and event_of(X(i), A(i) if i < n else {w for w in a if True})) or (any(all((w in (A(i) if i < n else {w for w in a if True})) == (X(i, w) <= c) for w in a) for c in real) or all(w in (A(i) if i < n else {w for w in a if True}) for w in a)) = by(auto, u2)
+        zz: (i < n and event_of(X(i), A(i) if i < n else {w for w in a if True})) or (any(all((w in (A(i) if i < n else {w for w in a if True})) == (X(i, w) <= c) for w in a) for c in real) or all(w in (A(i) if i < n else {w for w in a if True}) for w in a)) = auto
     q = indep_upto(M, P, X, n, n, x)
     qa = q(lambda i: A(i) if i < n else {w for w in a if True})
     r: P({w for w in a if all(implies(i < n, w in (A(i) if i < n else {w for w in a if True})) for i in nat)}) == pprod(lambda i: P(A(i) if i < n else {w for w in a if True}), n) = by(qa, zz)
@@ -3052,19 +3052,19 @@ def pprod_nonneg(u: Fn[nat, real], n: nat):
 
 
 @theorem(theory="product_probability")
-def generated_indicator(X: Fn[a, real], A: Set[a], c: real):
-    g = given(generated(X, A))
-    show(generated(X, {w for w in a if c < (real(1) if w in A else real(0))}))
+def event_of_indicator(X: Fn[a, real], A: Set[a], c: real):
+    g = given(event_of(X, A))
+    show(event_of(X, {w for w in a if c < (real(1) if w in A else real(0))}))
     for C in set_classes:
         if sigma_algebra(C):
             s: sigma_algebra(C)
             if random_var(C, X):
                 r: random_var(C, X)
-                m: A in C = generated_in(g, s, r)
+                m: A in C = event_of_in(g, s, r)
                 i: random_var(C, lambda w: (real(1) if w in A else real(0))) = L.rv_indicator(s, m)
                 t: {w for w in a if c < (real(1) if w in A else real(0))} in C = L.rv_gt(s, i)
         m: implies(sigma_algebra(C), implies(random_var(C, X), {w for w in a if c < (real(1) if w in A else real(0))} in C)) = auto
-    return L.generated_def
+    return L.event_of_def
 
 
 @theorem(theory="product_probability")
@@ -3115,17 +3115,17 @@ def indicator_product(A: Fn[nat, Set[a]], w: a, n: nat):
 
 @theorem(theory="product_probability")
 def prod_indicators(M: Set[Set[a]], P: Fn[Set[a], real], X: Fn[nat, a, real], A: Fn[nat, Set[a]], n: nat):
-    x, g = given(indep(M, P, X), all(generated(X(i), A(i)) for i in nat))
+    x, g = given(indep(M, P, X), all(event_of(X(i), A(i)) for i in nat))
     show(has_expect(M, P, lambda w: pprod(lambda i: (real(1) if w in A(i) else real(0)), n), pprod(lambda i: P(A(i)), n)))
     x0 = L.indep_def(x)
     hp = L.conjD1(x0)
     xr = L.conjD1(L.conjD2(x0))
     sg = L.prob_space_sigma(hp)
     for i in nat:
-        gi: generated(X(i), A(i)) = g
+        gi: event_of(X(i), A(i)) = g
         ri: random_var(M, X(i)) = xr
-        am: A(i) in M = generated_in(gi, sg, ri)
-        gg: implies(i < n, generated(X(i), A(i))) = by(auto, gi)
+        am: A(i) in M = event_of_in(gi, sg, ri)
+        gg: implies(i < n, event_of(X(i), A(i))) = by(auto, gi)
         c1: {w for w in a if ~(i < n)} in M = L.event_const(sg)
         c3: {w for w in a if ~(i < n) or w in A(i)} in M = L.event_or(sg, c1, L.event_member(am))
         for w in a:
@@ -3141,10 +3141,10 @@ def prod_indicators(M: Set[Set[a]], P: Fn[Set[a], real], X: Fn[nat, a, real], A:
 
 @theorem(theory="product_probability")
 def prod_step(M: Set[Set[a]], P: Fn[Set[a], real], Y: Fn[a, real], V: Fn[nat, a, real], v: Fn[nat, real], k: nat, n: nat):
-    l, e, v0, g, q = given(k < n, has_expect(M, P, V(k), v(k)), all(all(0 <= V(i, w) for w in a) for i in nat), all(generated(Y, {w for w in a if c < V(k, w)}) for c in real),
-                           all(implies(generated(Y, A), has_expect(M, P, lambda w: pprod(lambda i: (real(1) if w in A else real(0)) if i == k else V(i, w), n), pprod(lambda i: P(A) if i == k else v(i), n))) for A in left_sets))
+    l, e, v0, g, q = given(k < n, has_expect(M, P, V(k), v(k)), all(all(0 <= V(i, w) for w in a) for i in nat), all(event_of(Y, {w for w in a if c < V(k, w)}) for c in real),
+                           all(implies(event_of(Y, A), has_expect(M, P, lambda w: pprod(lambda i: (real(1) if w in A else real(0)) if i == k else V(i, w), n), pprod(lambda i: P(A) if i == k else v(i), n))) for A in left_sets))
     show(has_expect(M, P, lambda w: pprod(lambda i: V(i, w), n), pprod(v, n)))
-    ga: generated(Y, {w for w in a if True}) = generated_all
+    ga: event_of(Y, {w for w in a if True}) = event_of_all
     q1: has_expect(M, P, lambda w: pprod(lambda i: (real(1) if w in {w for w in a if True} else real(0)) if i == k else V(i, w), n), pprod(lambda i: P({w for w in a if True}) if i == k else v(i), n)) = by(q, ga)
     hp = L.expect_space(e)
     for w in a:
@@ -3177,7 +3177,7 @@ def prod_step(M: Set[Set[a]], P: Fn[Set[a], real], Y: Fn[a, real], V: Fn[nat, a,
             z: 0 <= (1 if i == k else V(i, w)) = auto
         w0: 0 <= pprod(lambda i: 1 if i == k else V(i, w), n) = pprod_nonneg(z)
     for c in real:
-        gc: generated(Y, {w for w in a if c < V(k, w)}) = g
+        gc: event_of(Y, {w for w in a if c < V(k, w)}) = g
         q2: has_expect(M, P, lambda w: pprod(lambda i: (real(1) if w in {w for w in a if c < V(k, w)} else real(0)) if i == k else V(i, w), n), pprod(lambda i: P({w for w in a if c < V(k, w)}) if i == k else v(i), n)) = by(q, gc)
         for w in a:
             m1: (w in {w for w in a if c < V(k, w)}) == (c < V(k, w)) = L.member_collect
@@ -3220,32 +3220,32 @@ def prod_step(M: Set[Set[a]], P: Fn[Set[a], real], Y: Fn[a, real], V: Fn[nat, a,
 
 @theorem(theory="product_probability")
 def prod_base(M: Set[Set[a]], P: Fn[Set[a], real], X: Fn[nat, a, real], V: Fn[nat, a, real], v: Fn[nat, real], n: nat):
-    x, h = given(indep(M, P, X), all(has_expect(M, P, V(i), v(i)) and all(0 <= V(i, w) for w in a) and all(generated(X(i), {w for w in a if c < V(i, w)}) for c in real) and (i < 0 or any(generated(X(i), A) and all(V(i, w) == (real(1) if w in A else real(0)) for w in a) for A in left_sets)) for i in nat))
+    x, h = given(indep(M, P, X), all(has_expect(M, P, V(i), v(i)) and all(0 <= V(i, w) for w in a) and all(event_of(X(i), {w for w in a if c < V(i, w)}) for c in real) and (i < 0 or any(event_of(X(i), A) and all(V(i, w) == (real(1) if w in A else real(0)) for w in a) for A in left_sets)) for i in nat))
     show(has_expect(M, P, lambda w: pprod(lambda i: V(i, w), n), pprod(v, n)))
     x0 = L.indep_def(x)
     hp = L.conjD1(x0)
     xr = L.conjD1(L.conjD2(x0))
     sg = L.prob_space_sigma(hp)
     for i in nat:
-        hi: has_expect(M, P, V(i), v(i)) and all(0 <= V(i, w) for w in a) and all(generated(X(i), {w for w in a if c < V(i, w)}) for c in real) and (i < 0 or any(generated(X(i), A) and all(V(i, w) == (real(1) if w in A else real(0)) for w in a) for A in left_sets)) = h
+        hi: has_expect(M, P, V(i), v(i)) and all(0 <= V(i, w) for w in a) and all(event_of(X(i), {w for w in a if c < V(i, w)}) for c in real) and (i < 0 or any(event_of(X(i), A) and all(V(i, w) == (real(1) if w in A else real(0)) for w in a) for A in left_sets)) = h
         o = L.conjD2(L.conjD2(L.conjD2(hi)))
         if i < 0:
             y: i < 0
             bad: False = linarith(y)
         z: ~(i < 0) = auto
-        ex: any(generated(X(i), A) and all(V(i, w) == (real(1) if w in A else real(0)) for w in a) for A in left_sets) = by(auto, o, z)
-    sk: any(all(generated(X(i), A(i)) and all(V(i, w) == (real(1) if w in A(i) else real(0)) for w in a) for i in nat) for A in event_sequences) = by(L.skolem_thm, ex)
+        ex: any(event_of(X(i), A) and all(V(i, w) == (real(1) if w in A else real(0)) for w in a) for A in left_sets) = by(auto, o, z)
+    sk: any(all(event_of(X(i), A(i)) and all(V(i, w) == (real(1) if w in A(i) else real(0)) for w in a) for i in nat) for A in event_sequences) = by(L.skolem_thm, ex)
     A, ha = choose(sk)
     for i in nat:
-        hi: generated(X(i), A(i)) and all(V(i, w) == (real(1) if w in A(i) else real(0)) for w in a) = ha
+        hi: event_of(X(i), A(i)) and all(V(i, w) == (real(1) if w in A(i) else real(0)) for w in a) = ha
         g = L.conjD1(hi)
-        gi: generated(X(i), A(i)) = g
+        gi: event_of(X(i), A(i)) = g
     for i in nat:
-        hi: generated(X(i), A(i)) and all(V(i, w) == (real(1) if w in A(i) else real(0)) for w in a) = ha
+        hi: event_of(X(i), A(i)) and all(V(i, w) == (real(1) if w in A(i) else real(0)) for w in a) = ha
         ri: random_var(M, X(i)) = xr
         g1 = L.conjD1(hi)
         g2 = L.conjD2(hi)
-        am: A(i) in M = generated_in(g1, sg, ri)
+        am: A(i) in M = event_of_in(g1, sg, ri)
         e1: has_expect(M, P, lambda w: (real(1) if w in A(i) else real(0)), P(A(i))) = L.expect_indicator(hp, am)
         e2 = L.conjD1(h(i))
         for w in a:
@@ -3259,7 +3259,7 @@ def prod_base(M: Set[Set[a]], P: Fn[Set[a], real], X: Fn[nat, a, real], V: Fn[na
     c: pprod(lambda i: P(A(i)), n) == pprod(v, n) = pprod_cong(e6)
     for w in a:
         for i in nat:
-            hi: generated(X(i), A(i)) and all(V(i, w) == (real(1) if w in A(i) else real(0)) for w in a) = ha
+            hi: event_of(X(i), A(i)) and all(V(i, w) == (real(1) if w in A(i) else real(0)) for w in a) = ha
             g2 = L.conjD2(hi)
             e30: V(i, w) == (real(1) if w in A(i) else real(0)) = g2
             e3: (real(1) if w in A(i) else real(0)) == V(i, w) = linarith(e30)
@@ -3269,26 +3269,26 @@ def prod_base(M: Set[Set[a]], P: Fn[Set[a], real], X: Fn[nat, a, real], V: Fn[na
 
 
 @theorem(theory="product_probability")
-def generated_same(X: Fn[a, real], A: Set[a], B: Set[a]):
-    g, s = given(generated(X, A), all((w in A) == (w in B) for w in a))
-    show(generated(X, B))
+def event_of_same(X: Fn[a, real], A: Set[a], B: Set[a]):
+    g, s = given(event_of(X, A), all((w in A) == (w in B) for w in a))
+    show(event_of(X, B))
     for C in set_classes:
         if sigma_algebra(C):
             t: sigma_algebra(C)
             if random_var(C, X):
                 r: random_var(C, X)
-                m1: A in C = generated_in(g, t, r)
+                m1: A in C = event_of_in(g, t, r)
                 m: B in C = L.event_eq(m1, s)
         m: implies(sigma_algebra(C), implies(random_var(C, X), B in C)) = auto
-    return L.generated_def
+    return L.event_of_def
 
 
 @theorem(theory="product_probability")
 def factor_same(M: Set[Set[a]], P: Fn[Set[a], real], X: Fn[a, real], V: Fn[a, real], U: Fn[a, real], v: real, u: real, q: bool, r: bool):
     "The conditions on one factor of a product, for an equal factor."
-    h, s, t, o = given(has_expect(M, P, V, v) and all(0 <= V(w) for w in a) and all(generated(X, {w for w in a if c < V(w)}) for c in real) and (q or any(generated(X, A) and all(V(w) == (real(1) if w in A else real(0)) for w in a) for A in left_sets)),
+    h, s, t, o = given(has_expect(M, P, V, v) and all(0 <= V(w) for w in a) and all(event_of(X, {w for w in a if c < V(w)}) for c in real) and (q or any(event_of(X, A) and all(V(w) == (real(1) if w in A else real(0)) for w in a) for A in left_sets)),
                        all(V(w) == U(w) for w in a), v == u, implies(q, r))
-    show(has_expect(M, P, U, u) and all(0 <= U(w) for w in a) and all(generated(X, {w for w in a if c < U(w)}) for c in real) and (r or any(generated(X, A) and all(U(w) == (real(1) if w in A else real(0)) for w in a) for A in left_sets)))
+    show(has_expect(M, P, U, u) and all(0 <= U(w) for w in a) and all(event_of(X, {w for w in a if c < U(w)}) for c in real) and (r or any(event_of(X, A) and all(U(w) == (real(1) if w in A else real(0)) for w in a) for A in left_sets)))
     h1 = L.conjD1(h)
     h2 = L.conjD1(L.conjD2(h))
     h3 = L.conjD1(L.conjD2(L.conjD2(h)))
@@ -3305,10 +3305,10 @@ def factor_same(M: Set[Set[a]], P: Fn[Set[a], real], X: Fn[a, real], V: Fn[a, re
             b2: (w in {w for w in a if c < U(w)}) == (c < U(w)) = L.member_collect
             b3: (c < V(w)) == (c < U(w)) = arith(a2)
             b4: (w in {w for w in a if c < V(w)}) == (w in {w for w in a if c < U(w)}) = by(auto, b1, b2, b3)
-        g: generated(X, {w for w in a if c < V(w)}) = h3
-        k3: generated(X, {w for w in a if c < U(w)}) = generated_same(g, b4)
-    if any(generated(X, A) and all(V(w) == (real(1) if w in A else real(0)) for w in a) for A in left_sets):
-        y: any(generated(X, A) and all(V(w) == (real(1) if w in A else real(0)) for w in a) for A in left_sets)
+        g: event_of(X, {w for w in a if c < V(w)}) = h3
+        k3: event_of(X, {w for w in a if c < U(w)}) = event_of_same(g, b4)
+    if any(event_of(X, A) and all(V(w) == (real(1) if w in A else real(0)) for w in a) for A in left_sets):
+        y: any(event_of(X, A) and all(V(w) == (real(1) if w in A else real(0)) for w in a) for A in left_sets)
         A, ha = choose(y)
         ha1 = L.conjD1(ha)
         ha2 = L.conjD2(ha)
@@ -3317,17 +3317,17 @@ def factor_same(M: Set[Set[a]], P: Fn[Set[a], real], X: Fn[a, real], V: Fn[a, re
             a3: V(w) == (real(1) if w in A else real(0)) = ha2
             a4: U(w) == (real(1) if w in A else real(0)) = linarith(a2, a3)
         a5 = L.conjI(ha1, a4)
-        k4: any(generated(X, A) and all(U(w) == (real(1) if w in A else real(0)) for w in a) for A in left_sets) = by(a5, witness=A)
-    k5: r or any(generated(X, A) and all(U(w) == (real(1) if w in A else real(0)) for w in a) for A in left_sets) = by(auto, h4, o, k4)
+        k4: any(event_of(X, A) and all(U(w) == (real(1) if w in A else real(0)) for w in a) for A in left_sets) = by(a5, witness=A)
+    k5: r or any(event_of(X, A) and all(U(w) == (real(1) if w in A else real(0)) for w in a) for A in left_sets) = by(auto, h4, o, k4)
     return L.conjI(k1, L.conjI(k2, L.conjI(k3, k5)))
 
 
 @theorem(theory="product_probability")
 def factor_indicator(M: Set[Set[a]], P: Fn[Set[a], real], X: Fn[a, real], B: Set[a], q: bool):
-    hp, x, g = given(prob_space(M, P), random_var(M, X), generated(X, B))
-    show(has_expect(M, P, lambda w: (real(1) if w in B else real(0)), P(B)) and all(0 <= (real(1) if w in B else real(0)) for w in a) and all(generated(X, {w for w in a if c < (real(1) if w in B else real(0))}) for c in real) and (q or any(generated(X, A) and all((real(1) if w in B else real(0)) == (real(1) if w in A else real(0)) for w in a) for A in left_sets)))
+    hp, x, g = given(prob_space(M, P), random_var(M, X), event_of(X, B))
+    show(has_expect(M, P, lambda w: (real(1) if w in B else real(0)), P(B)) and all(0 <= (real(1) if w in B else real(0)) for w in a) and all(event_of(X, {w for w in a if c < (real(1) if w in B else real(0))}) for c in real) and (q or any(event_of(X, A) and all((real(1) if w in B else real(0)) == (real(1) if w in A else real(0)) for w in a) for A in left_sets)))
     sg = L.prob_space_sigma(hp)
-    bm: B in M = generated_in(g, sg, x)
+    bm: B in M = event_of_in(g, sg, x)
     k1: has_expect(M, P, lambda w: (real(1) if w in B else real(0)), P(B)) = L.expect_indicator(hp, bm)
     for w in a:
         if w in B:
@@ -3340,52 +3340,52 @@ def factor_indicator(M: Set[Set[a]], P: Fn[Set[a], real], X: Fn[a, real], B: Set
             k2: 0 <= (real(1) if w in B else real(0)) = linarith(v)
         k2: 0 <= (real(1) if w in B else real(0)) = auto
     for c in real:
-        k3: generated(X, {w for w in a if c < (real(1) if w in B else real(0))}) = generated_indicator(g)
+        k3: event_of(X, {w for w in a if c < (real(1) if w in B else real(0))}) = event_of_indicator(g)
     for w in a:
         r: (real(1) if w in B else real(0)) == (real(1) if w in B else real(0)) = L.eq_refl
     r1 = L.conjI(g, r)
-    r2: any(generated(X, A) and all((real(1) if w in B else real(0)) == (real(1) if w in A else real(0)) for w in a) for A in left_sets) = by(r1, witness=B)
-    k5: q or any(generated(X, A) and all((real(1) if w in B else real(0)) == (real(1) if w in A else real(0)) for w in a) for A in left_sets) = by(auto, r2)
+    r2: any(event_of(X, A) and all((real(1) if w in B else real(0)) == (real(1) if w in A else real(0)) for w in a) for A in left_sets) = by(r1, witness=B)
+    k5: q or any(event_of(X, A) and all((real(1) if w in B else real(0)) == (real(1) if w in A else real(0)) for w in a) for A in left_sets) = by(auto, r2)
     return L.conjI(k1, L.conjI(k2, L.conjI(k3, k5)))
 
 
 @theorem(theory="product_probability")
 def prod_upto(M: Set[Set[a]], P: Fn[Set[a], real], X: Fn[nat, a, real], n: nat, k: nat):
     x = given(indep(M, P, X))
-    show(all(all(implies(all(has_expect(M, P, V(i), v(i)) and all(0 <= V(i, w) for w in a) and all(generated(X(i), {w for w in a if c < V(i, w)}) for c in real) and (i < k or any(generated(X(i), A) and all(V(i, w) == (real(1) if w in A else real(0)) for w in a) for A in left_sets)) for i in nat), has_expect(M, P, lambda w: pprod(lambda i: V(i, w), n), pprod(v, n))) for v in coefficients) for V in variable_sequences))
+    show(all(all(implies(all(has_expect(M, P, V(i), v(i)) and all(0 <= V(i, w) for w in a) and all(event_of(X(i), {w for w in a if c < V(i, w)}) for c in real) and (i < k or any(event_of(X(i), A) and all(V(i, w) == (real(1) if w in A else real(0)) for w in a) for A in left_sets)) for i in nat), has_expect(M, P, lambda w: pprod(lambda i: V(i, w), n), pprod(v, n))) for v in coefficients) for V in variable_sequences))
     match k:
         case 0:
             for V in variable_sequences:
                 for v in coefficients:
-                    if all(has_expect(M, P, V(i), v(i)) and all(0 <= V(i, w) for w in a) and all(generated(X(i), {w for w in a if c < V(i, w)}) for c in real) and (i < 0 or any(generated(X(i), A) and all(V(i, w) == (real(1) if w in A else real(0)) for w in a) for A in left_sets)) for i in nat):
-                        h: all(has_expect(M, P, V(i), v(i)) and all(0 <= V(i, w) for w in a) and all(generated(X(i), {w for w in a if c < V(i, w)}) for c in real) and (i < 0 or any(generated(X(i), A) and all(V(i, w) == (real(1) if w in A else real(0)) for w in a) for A in left_sets)) for i in nat)
+                    if all(has_expect(M, P, V(i), v(i)) and all(0 <= V(i, w) for w in a) and all(event_of(X(i), {w for w in a if c < V(i, w)}) for c in real) and (i < 0 or any(event_of(X(i), A) and all(V(i, w) == (real(1) if w in A else real(0)) for w in a) for A in left_sets)) for i in nat):
+                        h: all(has_expect(M, P, V(i), v(i)) and all(0 <= V(i, w) for w in a) and all(event_of(X(i), {w for w in a if c < V(i, w)}) for c in real) and (i < 0 or any(event_of(X(i), A) and all(V(i, w) == (real(1) if w in A else real(0)) for w in a) for A in left_sets)) for i in nat)
                         r: has_expect(M, P, lambda w: pprod(lambda i: V(i, w), n), pprod(v, n)) = prod_base(x, h)
         case Suc(k):
-            ih: all(all(implies(all(has_expect(M, P, V(i), v(i)) and all(0 <= V(i, w) for w in a) and all(generated(X(i), {w for w in a if c < V(i, w)}) for c in real) and (i < k or any(generated(X(i), A) and all(V(i, w) == (real(1) if w in A else real(0)) for w in a) for A in left_sets)) for i in nat), has_expect(M, P, lambda w: pprod(lambda i: V(i, w), n), pprod(v, n))) for v in coefficients) for V in variable_sequences) = prod_upto(M, P, X, n, k)
+            ih: all(all(implies(all(has_expect(M, P, V(i), v(i)) and all(0 <= V(i, w) for w in a) and all(event_of(X(i), {w for w in a if c < V(i, w)}) for c in real) and (i < k or any(event_of(X(i), A) and all(V(i, w) == (real(1) if w in A else real(0)) for w in a) for A in left_sets)) for i in nat), has_expect(M, P, lambda w: pprod(lambda i: V(i, w), n), pprod(v, n))) for v in coefficients) for V in variable_sequences) = prod_upto(M, P, X, n, k)
             x0 = L.indep_def(x)
             hp = L.conjD1(x0)
             xr = L.conjD1(L.conjD2(x0))
             for V in variable_sequences:
                 for v in coefficients:
-                    if all(has_expect(M, P, V(i), v(i)) and all(0 <= V(i, w) for w in a) and all(generated(X(i), {w for w in a if c < V(i, w)}) for c in real) and (i < Suc(k) or any(generated(X(i), A) and all(V(i, w) == (real(1) if w in A else real(0)) for w in a) for A in left_sets)) for i in nat):
-                        h: all(has_expect(M, P, V(i), v(i)) and all(0 <= V(i, w) for w in a) and all(generated(X(i), {w for w in a if c < V(i, w)}) for c in real) and (i < Suc(k) or any(generated(X(i), A) and all(V(i, w) == (real(1) if w in A else real(0)) for w in a) for A in left_sets)) for i in nat)
+                    if all(has_expect(M, P, V(i), v(i)) and all(0 <= V(i, w) for w in a) and all(event_of(X(i), {w for w in a if c < V(i, w)}) for c in real) and (i < Suc(k) or any(event_of(X(i), A) and all(V(i, w) == (real(1) if w in A else real(0)) for w in a) for A in left_sets)) for i in nat):
+                        h: all(has_expect(M, P, V(i), v(i)) and all(0 <= V(i, w) for w in a) and all(event_of(X(i), {w for w in a if c < V(i, w)}) for c in real) and (i < Suc(k) or any(event_of(X(i), A) and all(V(i, w) == (real(1) if w in A else real(0)) for w in a) for A in left_sets)) for i in nat)
                         for B in left_sets:
-                            if generated(X(k), B):
-                                gb: generated(X(k), B)
+                            if event_of(X(k), B):
+                                gb: event_of(X(k), B)
                                 for i in nat:
-                                    hi: has_expect(M, P, V(i), v(i)) and all(0 <= V(i, w) for w in a) and all(generated(X(i), {w for w in a if c < V(i, w)}) for c in real) and (i < Suc(k) or any(generated(X(i), A) and all(V(i, w) == (real(1) if w in A else real(0)) for w in a) for A in left_sets)) = h(i)
+                                    hi: has_expect(M, P, V(i), v(i)) and all(0 <= V(i, w) for w in a) and all(event_of(X(i), {w for w in a if c < V(i, w)}) for c in real) and (i < Suc(k) or any(event_of(X(i), A) and all(V(i, w) == (real(1) if w in A else real(0)) for w in a) for A in left_sets)) = h(i)
                                     if i == k:
                                         e: i == k
                                         ri: random_var(M, X(i)) = xr
-                                        gi: generated(X(i), B) = by(e, gb)
-                                        f: has_expect(M, P, lambda w: (real(1) if w in B else real(0)), P(B)) and all(0 <= (real(1) if w in B else real(0)) for w in a) and all(generated(X(i), {w for w in a if c < (real(1) if w in B else real(0))}) for c in real) and (i < k or any(generated(X(i), A) and all((real(1) if w in B else real(0)) == (real(1) if w in A else real(0)) for w in a) for A in left_sets)) = factor_indicator(hp, ri, gi)
+                                        gi: event_of(X(i), B) = by(e, gb)
+                                        f: has_expect(M, P, lambda w: (real(1) if w in B else real(0)), P(B)) and all(0 <= (real(1) if w in B else real(0)) for w in a) and all(event_of(X(i), {w for w in a if c < (real(1) if w in B else real(0))}) for c in real) and (i < k or any(event_of(X(i), A) and all((real(1) if w in B else real(0)) == (real(1) if w in A else real(0)) for w in a) for A in left_sets)) = factor_indicator(hp, ri, gi)
                                         for w in a:
                                             s0: ((real(1) if w in B else real(0)) if i == k else V(i, w)) == (real(1) if w in B else real(0)) = L.if_P(e)
                                             s: (real(1) if w in B else real(0)) == ((real(1) if w in B else real(0)) if i == k else V(i, w)) = linarith(s0)
                                         t0: (P(B) if i == k else v(i)) == P(B) = L.if_P(e)
                                         t: P(B) == (P(B) if i == k else v(i)) = linarith(t0)
                                         o: implies(i < k, i < k) = auto
-                                        z: has_expect(M, P, lambda w: ((real(1) if w in B else real(0)) if i == k else V(i, w)), (P(B) if i == k else v(i))) and all(0 <= ((real(1) if w in B else real(0)) if i == k else V(i, w)) for w in a) and all(generated(X(i), {w for w in a if c < ((real(1) if w in B else real(0)) if i == k else V(i, w))}) for c in real) and (i < k or any(generated(X(i), A) and all(((real(1) if w in B else real(0)) if i == k else V(i, w)) == (real(1) if w in A else real(0)) for w in a) for A in left_sets)) = factor_same(f, s, t, o)
+                                        z: has_expect(M, P, lambda w: ((real(1) if w in B else real(0)) if i == k else V(i, w)), (P(B) if i == k else v(i))) and all(0 <= ((real(1) if w in B else real(0)) if i == k else V(i, w)) for w in a) and all(event_of(X(i), {w for w in a if c < ((real(1) if w in B else real(0)) if i == k else V(i, w))}) for c in real) and (i < k or any(event_of(X(i), A) and all(((real(1) if w in B else real(0)) if i == k else V(i, w)) == (real(1) if w in A else real(0)) for w in a) for A in left_sets)) = factor_same(f, s, t, o)
                                     else:
                                         e: ~(i == k)
                                         for w in a:
@@ -3401,23 +3401,23 @@ def prod_upto(M: Set[Set[a]], P: Fn[Set[a], real], X: Fn[nat, a, real], n: nat, 
                                                 bad: False = auto
                                             y3: ~(k <= i) = auto
                                             o: i < k = by(L.not_le, y3)
-                                        z: has_expect(M, P, lambda w: ((real(1) if w in B else real(0)) if i == k else V(i, w)), (P(B) if i == k else v(i))) and all(0 <= ((real(1) if w in B else real(0)) if i == k else V(i, w)) for w in a) and all(generated(X(i), {w for w in a if c < ((real(1) if w in B else real(0)) if i == k else V(i, w))}) for c in real) and (i < k or any(generated(X(i), A) and all(((real(1) if w in B else real(0)) if i == k else V(i, w)) == (real(1) if w in A else real(0)) for w in a) for A in left_sets)) = factor_same(hi, s, t, o)
-                                    z: has_expect(M, P, lambda w: ((real(1) if w in B else real(0)) if i == k else V(i, w)), (P(B) if i == k else v(i))) and all(0 <= ((real(1) if w in B else real(0)) if i == k else V(i, w)) for w in a) and all(generated(X(i), {w for w in a if c < ((real(1) if w in B else real(0)) if i == k else V(i, w))}) for c in real) and (i < k or any(generated(X(i), A) and all(((real(1) if w in B else real(0)) if i == k else V(i, w)) == (real(1) if w in A else real(0)) for w in a) for A in left_sets)) = auto
+                                        z: has_expect(M, P, lambda w: ((real(1) if w in B else real(0)) if i == k else V(i, w)), (P(B) if i == k else v(i))) and all(0 <= ((real(1) if w in B else real(0)) if i == k else V(i, w)) for w in a) and all(event_of(X(i), {w for w in a if c < ((real(1) if w in B else real(0)) if i == k else V(i, w))}) for c in real) and (i < k or any(event_of(X(i), A) and all(((real(1) if w in B else real(0)) if i == k else V(i, w)) == (real(1) if w in A else real(0)) for w in a) for A in left_sets)) = factor_same(hi, s, t, o)
+                                    z: has_expect(M, P, lambda w: ((real(1) if w in B else real(0)) if i == k else V(i, w)), (P(B) if i == k else v(i))) and all(0 <= ((real(1) if w in B else real(0)) if i == k else V(i, w)) for w in a) and all(event_of(X(i), {w for w in a if c < ((real(1) if w in B else real(0)) if i == k else V(i, w))}) for c in real) and (i < k or any(event_of(X(i), A) and all(((real(1) if w in B else real(0)) if i == k else V(i, w)) == (real(1) if w in A else real(0)) for w in a) for A in left_sets)) = auto
                                 i1 = ih(lambda i, w: ((real(1) if w in B else real(0)) if i == k else V(i, w)))
                                 i2 = i1(lambda i: (P(B) if i == k else v(i)))
                                 q: has_expect(M, P, lambda w: pprod(lambda i: ((real(1) if w in B else real(0)) if i == k else V(i, w)), n), pprod(lambda i: (P(B) if i == k else v(i)), n)) = by(i2, z)
                         if k < n:
                             l: k < n
-                            hk: has_expect(M, P, V(k), v(k)) and all(0 <= V(k, w) for w in a) and all(generated(X(k), {w for w in a if c < V(k, w)}) for c in real) and (k < Suc(k) or any(generated(X(k), A) and all(V(k, w) == (real(1) if w in A else real(0)) for w in a) for A in left_sets)) = h(k)
+                            hk: has_expect(M, P, V(k), v(k)) and all(0 <= V(k, w) for w in a) and all(event_of(X(k), {w for w in a if c < V(k, w)}) for c in real) and (k < Suc(k) or any(event_of(X(k), A) and all(V(k, w) == (real(1) if w in A else real(0)) for w in a) for A in left_sets)) = h(k)
                             e1 = L.conjD1(hk)
                             e3 = L.conjD1(L.conjD2(L.conjD2(hk)))
                             for i in nat:
-                                hi: has_expect(M, P, V(i), v(i)) and all(0 <= V(i, w) for w in a) and all(generated(X(i), {w for w in a if c < V(i, w)}) for c in real) and (i < Suc(k) or any(generated(X(i), A) and all(V(i, w) == (real(1) if w in A else real(0)) for w in a) for A in left_sets)) = h(i)
+                                hi: has_expect(M, P, V(i), v(i)) and all(0 <= V(i, w) for w in a) and all(event_of(X(i), {w for w in a if c < V(i, w)}) for c in real) and (i < Suc(k) or any(event_of(X(i), A) and all(V(i, w) == (real(1) if w in A else real(0)) for w in a) for A in left_sets)) = h(i)
                                 e2: all(0 <= V(i, w) for w in a) = L.conjD1(L.conjD2(hi))
                             r: has_expect(M, P, lambda w: pprod(lambda i: V(i, w), n), pprod(v, n)) = prod_step(l, e1, e2, e3, q)
                         else:
                             l: ~(k < n)
-                            ga: generated(X(k), {w for w in a if True}) = generated_all
+                            ga: event_of(X(k), {w for w in a if True}) = event_of_all
                             q1: has_expect(M, P, lambda w: pprod(lambda i: ((real(1) if w in {w for w in a if True} else real(0)) if i == k else V(i, w)), n), pprod(lambda i: (P({w for w in a if True}) if i == k else v(i)), n)) = by(q, ga)
                             for w in a:
 
@@ -3431,10 +3431,10 @@ def prod_upto(M: Set[Set[a]], P: Fn[Set[a], real], X: Fn[nat, a, real], n: nat, 
 
 
 @theorem(theory="product_probability")
-def generated_level(X: Fn[a, real], U: Fn[a, real], c: real):
+def event_of_level(X: Fn[a, real], U: Fn[a, real], c: real):
     "The layers of a variable that is measurable whenever ``X`` is."
     h = given(all(implies(sigma_algebra(C), implies(random_var(C, X), random_var(C, U))) for C in set_classes))
-    show(generated(X, {w for w in a if c < U(w)}))
+    show(event_of(X, {w for w in a if c < U(w)}))
     for C in set_classes:
         if sigma_algebra(C):
             s: sigma_algebra(C)
@@ -3443,7 +3443,7 @@ def generated_level(X: Fn[a, real], U: Fn[a, real], c: real):
                 u: random_var(C, U) = by(h, s, r)
                 m: {w for w in a if c < U(w)} in C = L.rv_gt(s, u)
         m: implies(sigma_algebra(C), implies(random_var(C, X), {w for w in a if c < U(w)} in C)) = auto
-    return L.generated_def
+    return L.event_of_def
 
 
 @theorem(theory="product_probability")
@@ -3468,11 +3468,11 @@ def expect_prod(M: Set[Set[a]], P: Fn[Set[a], real], X: Fn[nat, a, real], U: Fn[
                 h2: 0 <= U(i, w) = u0
             for c in real:
                 gi: all(implies(sigma_algebra(C), implies(random_var(C, X(i)), random_var(C, U(i)))) for C in set_classes) = g(i)
-                h3: generated(X(i), {w for w in a if c < U(i, w)}) = generated_level(gi)
-            h4: i < n or any(generated(X(i), A) and all(U(i, w) == (real(1) if w in A else real(0)) for w in a) for A in left_sets) = by(auto, o)
+                h3: event_of(X(i), {w for w in a if c < U(i, w)}) = event_of_level(gi)
+            h4: i < n or any(event_of(X(i), A) and all(U(i, w) == (real(1) if w in A else real(0)) for w in a) for A in left_sets) = by(auto, o)
             h5 = L.conjI(h1, L.conjI(h2, L.conjI(h3, h4)))
             oo: implies(i < n, i < n) = auto
-            z: has_expect(M, P, lambda w: (U(i, w) if i < n else real(1)), (p(i) if i < n else real(1))) and all(0 <= (U(i, w) if i < n else real(1)) for w in a) and all(generated(X(i), {w for w in a if c < (U(i, w) if i < n else real(1))}) for c in real) and (i < n or any(generated(X(i), A) and all((U(i, w) if i < n else real(1)) == (real(1) if w in A else real(0)) for w in a) for A in left_sets)) = factor_same(h5, s, t, oo)
+            z: has_expect(M, P, lambda w: (U(i, w) if i < n else real(1)), (p(i) if i < n else real(1))) and all(0 <= (U(i, w) if i < n else real(1)) for w in a) and all(event_of(X(i), {w for w in a if c < (U(i, w) if i < n else real(1))}) for c in real) and (i < n or any(event_of(X(i), A) and all((U(i, w) if i < n else real(1)) == (real(1) if w in A else real(0)) for w in a) for A in left_sets)) = factor_same(h5, s, t, oo)
         else:
             o: ~(i < n)
             for w in a:
@@ -3485,11 +3485,11 @@ def expect_prod(M: Set[Set[a]], P: Fn[Set[a], real], X: Fn[nat, a, real], U: Fn[
             t1: P({w for w in a if True}) == 1 = L.prob_all(hp, ut)
             t: P({w for w in a if True}) == (p(i) if i < n else real(1)) = linarith(t0, t1)
             ri: random_var(M, X(i)) = xr
-            ga: generated(X(i), {w for w in a if True}) = generated_all
-            f: has_expect(M, P, lambda w: (real(1) if w in {w for w in a if True} else real(0)), P({w for w in a if True})) and all(0 <= (real(1) if w in {w for w in a if True} else real(0)) for w in a) and all(generated(X(i), {w for w in a if c < (real(1) if w in {w for w in a if True} else real(0))}) for c in real) and (i < n or any(generated(X(i), A) and all((real(1) if w in {w for w in a if True} else real(0)) == (real(1) if w in A else real(0)) for w in a) for A in left_sets)) = factor_indicator(hp, ri, ga)
+            ga: event_of(X(i), {w for w in a if True}) = event_of_all
+            f: has_expect(M, P, lambda w: (real(1) if w in {w for w in a if True} else real(0)), P({w for w in a if True})) and all(0 <= (real(1) if w in {w for w in a if True} else real(0)) for w in a) and all(event_of(X(i), {w for w in a if c < (real(1) if w in {w for w in a if True} else real(0))}) for c in real) and (i < n or any(event_of(X(i), A) and all((real(1) if w in {w for w in a if True} else real(0)) == (real(1) if w in A else real(0)) for w in a) for A in left_sets)) = factor_indicator(hp, ri, ga)
             oo: implies(i < n, i < n) = auto
-            z: has_expect(M, P, lambda w: (U(i, w) if i < n else real(1)), (p(i) if i < n else real(1))) and all(0 <= (U(i, w) if i < n else real(1)) for w in a) and all(generated(X(i), {w for w in a if c < (U(i, w) if i < n else real(1))}) for c in real) and (i < n or any(generated(X(i), A) and all((U(i, w) if i < n else real(1)) == (real(1) if w in A else real(0)) for w in a) for A in left_sets)) = factor_same(f, s, t, oo)
-        z: has_expect(M, P, lambda w: (U(i, w) if i < n else real(1)), (p(i) if i < n else real(1))) and all(0 <= (U(i, w) if i < n else real(1)) for w in a) and all(generated(X(i), {w for w in a if c < (U(i, w) if i < n else real(1))}) for c in real) and (i < n or any(generated(X(i), A) and all((U(i, w) if i < n else real(1)) == (real(1) if w in A else real(0)) for w in a) for A in left_sets)) = auto
+            z: has_expect(M, P, lambda w: (U(i, w) if i < n else real(1)), (p(i) if i < n else real(1))) and all(0 <= (U(i, w) if i < n else real(1)) for w in a) and all(event_of(X(i), {w for w in a if c < (U(i, w) if i < n else real(1))}) for c in real) and (i < n or any(event_of(X(i), A) and all((U(i, w) if i < n else real(1)) == (real(1) if w in A else real(0)) for w in a) for A in left_sets)) = factor_same(f, s, t, oo)
+        z: has_expect(M, P, lambda w: (U(i, w) if i < n else real(1)), (p(i) if i < n else real(1))) and all(0 <= (U(i, w) if i < n else real(1)) for w in a) and all(event_of(X(i), {w for w in a if c < (U(i, w) if i < n else real(1))}) for c in real) and (i < n or any(event_of(X(i), A) and all((U(i, w) if i < n else real(1)) == (real(1) if w in A else real(0)) for w in a) for A in left_sets)) = auto
     q = prod_upto(M, P, X, n, n, x)
     q1 = q(lambda i, w: (U(i, w) if i < n else real(1)))
     q2 = q1(lambda i: (p(i) if i < n else real(1)))
