@@ -640,7 +640,7 @@ class _Compiler(_Terms, _Discharge, _Rewriting, _Matching, _Bindings, _Scoping):
         if not h.prop.is_exists():
             raise PyProofError(f"{self.loc(st)}: choose({ast.unparse(v.args[0])}): {h.prop} is not an "
                                "existential")
-        k = Var(names[0], h.prop.arg.var_T)
+        k = self.variable(st, names[0], h.prop.arg.var_T)
         if any(t.occurs_var(k) for f in facts for t in f.hyps):
             raise PyProofError(f"{self.loc(st)}: {k.name!r} is already free in a hypothesis "
                                "in scope; pick a fresh name")

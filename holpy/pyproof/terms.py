@@ -331,6 +331,9 @@ class _Terms(_Sets, _Carriers, _Limits, _Locals):
         if (isinstance(e, ast.Name) and e.id not in self.vars
                 and theory.thy.get_data("type_sig").get(e.id) == 0):  # `for b in real`
             return Domain(parser.parse_type(e.id))
+        if (isinstance(e, ast.Subscript) and isinstance(e.value, ast.Name)
+                and e.value.id in ("Fn", "Pred", "Set") and e.value.id not in self.vars):
+            return Domain(self.ann_type(e, ast.unparse(e)))  # `for g in Fn[nat, real]`
         if not (isinstance(e, ast.Call) and isinstance(e.func, ast.Name) and e.func.id in DOMAINS):
             try:
                 S = self.term(e)
@@ -340,14 +343,25 @@ class _Terms(_Sets, _Carriers, _Limits, _Locals):
             if T is not None:  # `for x in S`, S a set
                 return Domain(T, lambda x, S=S: self.const_app(e, "member", [x, S]), S)
         raise PyProofError(f"{self.loc(e)}: unknown iteration domain `{ast.unparse(e)}`; "
-                           f"known: {', '.join(sorted(DOMAINS))}")
+                           f"known: {', '.join(sorted(DOMAINS))}, a type such as "
+                           "`Fn[nat, real]` or `Set[real]`, and sets")
+
+    def variable(self, node: ast.AST, name: str, T: Type) -> Var:
+        """The variable ``name`` that the source introduces at ``node``. A constant's name is
+        refused: the stored proof would be read back with the constant in its place."""
+        if theory.thy.has_term_sig(name):
+            what = "the numeral" if name in ("zero", "one") else "a constant of the theory"
+            raise PyProofError(f"{self.loc(node)}: `{name}` cannot be the name of a variable: it "
+                               f"is {what}, so the stored proof would not mean the same; use "
+                               f"another name, such as `{name[0]}` or `{name}0`")
+        return Var(name, T)
 
     def fix(self, target: ast.expr, dom: ast.expr) -> tuple[Var, Term | None]:
         """Fresh variable for ``for target in dom`` and the hypothesis its domain imposes."""
         if not isinstance(target, ast.Name):
             raise PyProofError(f"{self.loc(target)}: `for` needs a single variable name")
         d = self.domain(dom)
-        x = Var(target.id, d.var_type)
+        x = self.variable(target, target.id, d.var_type)
         return x, (d.bound(x) if d.bound else None)
 
     def fix_many(self, target: ast.expr, dom: ast.expr) -> tuple[list[Var], list[Term]]:
@@ -471,7 +485,7 @@ class _Terms(_Sets, _Carriers, _Limits, _Locals):
             return None
         if head is None or not isinstance(g.target, ast.Name) or len(dom.args) != 1:  # type: ignore[attr-defined]
             return None
-        x = Var(g.target.id, NatType)
+        x = self.variable(g.target, g.target.id, NatType)
         body = self.with_vars([x], gen.elt)
         const = (AGGREGATES.get((name, head, str(body.get_type())))
                  or AGGREGATES.get((name, head, None)))
@@ -551,7 +565,7 @@ class _Terms(_Sets, _Carriers, _Limits, _Locals):
         vs, T = [], want
         for nm in names:
             if T is not None and T.is_fun() and not T.domain_type().get_stvars():
-                vs.append(Var(nm, T.domain_type()))
+                vs.append(self.variable(e, nm, T.domain_type()))
                 T = T.range_type()
                 continue
             dom = self.infer_param(nm, e.body, vs)
@@ -560,7 +574,7 @@ class _Terms(_Sets, _Carriers, _Limits, _Locals):
                                    f"`{ast.unparse(e)}`: it is not passed to a function "
                                    "of known type"
                                    + (f" (expected type {want})" if want is not None else ""))
-            vs.append(Var(nm, dom))
+            vs.append(self.variable(e, nm, dom))
             T = None
         return Lambda(*vs, self.with_vars(vs, e.body))
 
@@ -652,7 +666,7 @@ class _Terms(_Sets, _Carriers, _Limits, _Locals):
                 or not (isinstance(g.iter, ast.Name) and g.iter.id == "nat")):
             raise PyProofError(f"{self.loc(e)}: eventually takes one generator over nat, "
                                "`eventually(P(n) for n in nat)`")
-        n = Var(g.target.id, NatType)
+        n = self.variable(g.target, g.target.id, NatType)
         body = self.with_vars([n], gen.elt)
         if body.get_type() != BoolType:
             raise PyProofError(f"{self.loc(gen.elt)}: `{ast.unparse(gen.elt)}` is not a "

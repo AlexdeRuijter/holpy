@@ -110,7 +110,7 @@ def prepare(fn: ast.FunctionDef, filename: str, keep_going: bool, theory_name: s
     types: dict[str, Type] = {}
     for a in fn.args.args:
         T, spelled = c.type_of(a.annotation, a.arg)
-        c.vars[a.arg] = Var(a.arg, T)
+        c.vars[a.arg] = c.variable(a, a.arg, T)
         types[a.arg] = spelled
     # set_context loads the theory; arithmetic terms are read by the HolPy parser, which
     # needs the declared variables in context.

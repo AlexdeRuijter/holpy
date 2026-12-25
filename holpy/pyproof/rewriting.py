@@ -143,7 +143,14 @@ class _Rewriting:
         if isinstance(e, ast.Call) and not self.is_inv(e):  # type: ignore[attr-defined]
             name = self.lemma(st, e.func, where)  # type: ignore[attr-defined]
             pt = self.theorem_pt(name)  # type: ignore[attr-defined]
-            kw = {k.arg: self.term(k.value) for k in e.keywords if k.arg}  # type: ignore[attr-defined]
+            types = {v.name: v.T for v in pt.prop.get_svars()}
+            kw = {}
+            for k in e.keywords:
+                if k.arg is None:
+                    continue
+                kw[k.arg] = self.term_at(k.value, types.get(k.arg))  # type: ignore[attr-defined]
+                if k.arg in types:
+                    self.check_arg_type(k.value, kw[k.arg], types[k.arg], name, k.arg, where)
             if kw:
                 pt = pt.substitution(Inst(**kw))
             params = self.theorem_params(name, pt)

@@ -218,7 +218,7 @@ class _Matching:
             if nm in used and nm != "_":
                 raise PyProofError(f"{self.loc(case.pattern)}: the name {nm!r} is already a "
                                    "variable here; pick a fresh one")
-            v = Var(nm, body.arg.var_T)
+            v = self.variable(case.pattern, nm, body.arg.var_T)
             xs.append(v)
             used.add(nm)
             body = body.arg.subst_bound(v)

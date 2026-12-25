@@ -121,7 +121,7 @@ def build_definition(fn: ast.FunctionDef, filename: str, namespace: dict[str, An
     params: list[Var] = []
     for a in fn.args.args:
         T, spelled = c.type_of(a.annotation, a.arg)
-        c.vars[a.arg] = Var(a.arg, T)
+        c.vars[a.arg] = c.variable(a, a.arg, T)
         params.append(c.vars[a.arg])
         types[a.arg] = spelled
     result, _ = c.type_of(fn.returns, "return")
@@ -158,7 +158,7 @@ def _build_recursive(c: _Compiler, fn: ast.FunctionDef, st: ast.Match, filename:
     types: dict[str, Type] = {}
     for a in fn.args.args:
         T0, spelled = c.type_of(a.annotation, a.arg)
-        c.vars[a.arg] = Var(a.arg, T0)
+        c.vars[a.arg] = c.variable(a, a.arg, T0)
         params.append(c.vars[a.arg])
         types[a.arg] = spelled
     result, _ = c.type_of(fn.returns, "return")

@@ -22,6 +22,9 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   use the same.
 - **`by(auto)` has a work limit** (pyproof), counted in steps, so that the outcome does not depend
   on the machine. The error names the solver that reached it and the facts it was given.
+- **Types as domains** (pyproof): `all(P(g) for g in Fn[nat, real])`, and the same with `Set[real]`
+  and `Pred[nat]`, without `register_domain`. `x in univ` takes the type from `x`, and a numeral
+  given by keyword, `L.lemma(x=0)`, the type of the variable.
 - **Names stay after a block** (pyproof), as in Python. A fact named inside `if` or `for` can be
   cited after the block, however deep it was bound: `a: Q(x) = ...` inside `for x in nat:`,
   `if P(x):` is then "for all x, P(x) implies Q(x)". Before, only the name of the last step
@@ -67,6 +70,9 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Fixed
 
+- **A variable with the name of a constant is refused** (pyproof), such as `one` or, with
+  `transcendentals`, `pi`. It compiled, and the stored proof was then read back with the
+  constant in place of the variable.
 - **A `by(auto)` step that never ended** (pyproof). The propositional search substituted an equation
   that contains its own side, such as `n == n / m * m + n % m`, again in every branch, so its
   terms grew without bound. It also repeated the rewrites made before a case split; without them
