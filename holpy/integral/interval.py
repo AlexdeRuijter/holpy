@@ -52,7 +52,7 @@ class Interval:
             return cond.args[0].args[0], Interval.open(-cond.args[1], cond.args[1])
         if cond.is_less_eq() and cond.args[0].is_fun() and cond.args[0].func_name == 'abs' and cond.args[1].is_constant():
             # |x| <= const  ==>  x in [-const, const]
-            return cond.args[0].args[0], Interval.close(-cond.args[1], cond.args[1])
+            return cond.args[0].args[0], Interval.closed(-cond.args[1], cond.args[1])
 
         # Then cases where one side is constant, and other side is arbitrary
         if cond.is_less() and cond.args[1].is_constant():
@@ -133,21 +133,31 @@ class Interval:
                 return lim_mul(b, a)
             return normalize_constant(a * b)
 
-        bounds = [
-            (lim_mul(self.start, other.start), self.left_open or other.left_open),
-            (lim_mul(self.start, other.end), self.left_open or other.right_open),
-            (lim_mul(self.end, other.start), self.right_open or other.left_open),
-            (lim_mul(self.end, other.end), self.right_open or other.right_open)
-        ]
-        bounds = [bd for bd in bounds if bd[0] is not None]
+        def is_open(a: Expr, a_open: bool, b: Expr, b_open: bool) -> bool:
+            # The product is 0 as soon as one side is 0, whether or not the other bound is reached
+            if a == expr.Const(0) and not a_open or b == expr.Const(0) and not b_open:
+                return False
+            return a_open or b_open
 
+        bounds = [
+            (lim_mul(a, b), is_open(a, a_open, b, b_open))
+            for a, a_open in ((self.start, self.left_open), (self.end, self.right_open))
+            for b, b_open in ((other.start, other.left_open), (other.end, other.right_open))
+        ]
+        # A factor 0 with an unbounded other side still gives the product 0
+        bounds = [bd if bd[0] is not None else (expr.Const(0), bd[1]) for bd in bounds]
+
+        # Where two products are equal, the bound is reached if one of them is
         start, left_open = min(bounds, key=lambda p: (eval_expr(p[0]), p[1]))
-        end, right_open = max(bounds, key=lambda p: (eval_expr(p[0]), p[1]))
+        end, right_open = max(bounds, key=lambda p: (eval_expr(p[0]), not p[1]))
         return Interval(start, end, left_open, right_open)
 
     def inverse(self) -> "Interval":
         """Inverse of an interval."""
         from holpy.integral.poly import normalize_constant
+        if eval_expr(self.start) < 0 < eval_expr(self.end):
+            # 1/x is unbounded on both sides of 0
+            return Interval.open(expr.NEG_INF, expr.POS_INF)
         if self.end == expr.POS_INF:
             start = expr.Const(0)
             left_open = True
@@ -215,31 +225,52 @@ class Interval:
                                                     False, self.right_open)
                 return Interval.ropen(expr.Const(0), expr.POS_INF)
             elif eval_expr(other.start) > 0:
-                # TODO: distinguish by parity of denominator        
+                n = eval_expr(other.start)
+                if eval_expr(self.start) < 0:
+                    if n != int(n):
+                        # The sign depends on the parity of numerator and denominator
+                        return Interval.open(expr.NEG_INF, expr.POS_INF)
+                    if n % 2 == 0:
+                        # x ^ (2 * k) = (x ^ 2) ^ k, where x ^ 2 is not negative
+                        return (self ** Interval.point(expr.Const(2))) ** Interval.point(expr.Const(int(n) // 2))
+                # From here on the power is increasing on the interval
                 if self.start == expr.NEG_INF:
                     start = expr.NEG_INF
                 else:
-                    start = self.start ** other.start
+                    start = normalize_constant(self.start ** other.start)
                 if self.end == expr.POS_INF:
                     end = expr.POS_INF
                 else:
-                    end = self.end ** other.end
-                return Interval(start, end, self.left_open or other.left_open,
-                                self.right_open or other.right_open)
+                    end = normalize_constant(self.end ** other.end)
+                return Interval(start, end, self.left_open, self.right_open)
             elif eval_expr(other.start) < 0:
-                return (self ** Interval.point(-other.start)).inverse()
+                return (self ** Interval.point(normalize_constant(-other.start))).inverse()
         else:
             if eval_expr(self.start) > 0 or eval_expr(self.start) == 0 and self.left_open:
                 if eval_expr(other.start) > 0:
-                    r = eval_expr(self.end) ** eval_expr(other.end)
-                    l = eval_expr(self.start) ** eval_expr(other.start)
-                    if r != float('inf'):
-                        r = normalize_constant(self.end ** other.end)
-                        l = normalize_constant(self.start ** other.start)
-                        return Interval(l, r, self.left_open or other.left_open, self.right_open or other.right_open)
+                    # Monotone in base and in exponent, so the extreme values are at the corners.
+                    # Decreasing in the exponent where the base is less than 1.
+                    lower_exp, lower_open = other.start, other.left_open
+                    if eval_expr(self.start) < 1:
+                        lower_exp, lower_open = other.end, other.right_open
+                    upper_exp, upper_open = other.end, other.right_open
+                    if eval_expr(self.end) < 1:
+                        upper_exp, upper_open = other.start, other.left_open
+
+                    if eval_expr(self.start) == 0 or eval_expr(self.start) < 1 and lower_exp == expr.POS_INF:
+                        l, left_open = expr.Const(0), True
                     else:
-                        l = normalize_constant(self.start ** other.start)
-                        return Interval(l, expr.POS_INF, self.left_open or other.left_open, True)
+                        l = normalize_constant(self.start ** lower_exp)
+                        left_open = self.left_open or lower_open and eval_expr(self.start) != 1
+                    if eval_expr(self.end) == 1:
+                        r, right_open = expr.Const(1), self.right_open
+                    elif self.end == expr.POS_INF or upper_exp == expr.POS_INF:
+                        r, right_open = expr.POS_INF, True
+                    else:
+                        r = normalize_constant(self.end ** upper_exp)
+                        right_open = self.right_open or upper_open
+                    return Interval(l, r, left_open, right_open)
+                return Interval.open(expr.Const(0), expr.POS_INF)
             return Interval.open(expr.NEG_INF, expr.POS_INF)
 
     def less(self, other: "Interval") -> bool:

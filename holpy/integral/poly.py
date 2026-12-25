@@ -9,6 +9,7 @@ import math
 
 from holpy.integral import expr
 from holpy.integral.conditions import Conditions
+from holpy.integral.interval import Interval
 
 
 def collect_pairs(ps):
@@ -416,6 +417,20 @@ class Monomial:
         # Here using collect power version
         self.factors = tuple((i, j) for i, j in collect_pairs_power(self.factors, conds))
 
+        # (-x) ^ n = (-1) ^ n * x ^ n for integers n
+        def is_negated(base: expr.Expr, power: "Polynomial") -> bool:
+            return base.is_uminus() and power.is_fraction() and power.get_fraction() % 1 == 0
+
+        if any(is_negated(base, power) for base, power in self.factors):
+            factors = []
+            for base, power in self.factors:
+                if is_negated(base, power):
+                    if power.get_fraction() % 2 == 1:
+                        self.coeff = -self.coeff
+                    base = base.args[0]
+                factors.append((base, power))
+            self.factors = tuple((i, j) for i, j in collect_pairs_power(factors, conds))
+
     def __hash__(self):
         return hash(("MONO", self.coeff, self.factors))
 
@@ -487,13 +502,16 @@ class Monomial:
                     sqrt_factors.append((expr.Fun('abs', n), e * exp))
                 else:
                     sqrt_factors.append((n, e * exp))
-            # return Monomial(self.coeff ** exp, sqrt_factors)
             if self.coeff.is_fraction() and self.coeff.get_fraction() < 0 and len(sqrt_factors) > 0:
-                    tmp = sqrt_factors[0]
-                    sqrt_factors.remove(tmp)
-                    tmp = (-tmp[0], tmp[1])
-                    sqrt_factors.insert(0, tmp)
-                    return Monomial(1, sqrt_factors, self.conds)
+                # Move the sign into a factor: (-2 * x) ^ (1/2) = 2 ^ (1/2) * (-x) ^ (1/2)
+                coeff = (-self.coeff) ** exp
+                for i, (n, e) in enumerate(self.factors):
+                    if e.is_fraction() and e.get_fraction() % 2 == 1:
+                        sqrt_factors[i] = (-n, e * exp)
+                        return Monomial(coeff, sqrt_factors, self.conds)
+                # No factor changes sign with its base, so keep the product together
+                product = from_mono(Monomial(1, self.factors, self.conds))
+                return Monomial(coeff, [(-product, exp)], self.conds)
             return Monomial(self.coeff ** exp, sqrt_factors, self.conds)
 
         else:
@@ -733,8 +751,7 @@ def to_const_poly(e: expr.Expr) -> ConstantPolynomial:
                 elif isinstance(n, expr.Expr) and n == expr.E:
                     log_factors.append(const_fraction(e))
                 elif isinstance(n, expr.Expr) and n.is_fun() and n.func_name == "exp":
-                    body = n.args[0]
-                    log_factors.append(const_singleton(body))
+                    log_factors.append(const_fraction(e) * to_const_poly(n.args[0]))
                 else:
                     log_factors.append(const_fraction(e) * const_singleton(expr.log(n)))
             if mono.coeff == 1:
@@ -760,45 +777,17 @@ def to_const_poly(e: expr.Expr) -> ConstantPolynomial:
 
     elif e.is_fun() and e.func_name in ('sin', 'cos', 'tan', 'cot', 'csc', 'sec'):
         a = to_const_poly(e.args[0])
-        norm_a = from_const_poly(a)
-
-        c = expr.Symbol('c', [expr.CONST])
-        d = expr.Symbol('d', [expr.CONST])
-        if expr.match(norm_a, c * expr.pi):
-            x = norm_a.args[0]
-            n = int(x.val)
-            if n % 2 == 0:
-                norm_a = expr.Const(x.val - n) * expr.pi
-            else:
-                if n > 0:
-                    norm_a = expr.Const(x.val - (n + 1)) * expr.pi
-                else:
-                    norm_a = expr.Const(x.val - (n - 1)) * expr.pi
-        elif expr.match(norm_a, c * expr.pi / d):
-            x = norm_a.args[0].args[0]
-            y = norm_a.args[1]
-            val = Fraction(x.val, y.val)
-            n = int(val)
-            if n % 2 == 0:
-                norm_a = expr.Const(val - n) * expr.pi
-            else:
-                if n > 0:
-                    norm_a = expr.Const(val - (n + 1)) * expr.pi
-                else:
-                    norm_a = expr.Const(val - (n - 1)) * expr.pi
-        elif norm_a == -expr.pi:
-            norm_a = expr.pi
-
-        norm_a = normalize_constant(norm_a)
-        if expr.match(norm_a, c * expr.pi) and norm_a.args[0].val < 0:
-            neg_norm_a = expr.Const(-norm_a.args[0].val) * expr.pi
-            if e.func_name in ('sin', 'tan', 'cot', 'csc'):
-                val = -expr.Fun(e.func_name, neg_norm_a)
-            else:
-                val = expr.Fun(e.func_name, neg_norm_a)
-            return to_const_poly(val)
-        else:
-            return const_singleton(expr.Fun(e.func_name, norm_a))
+        sign = 1
+        if a.is_monomial() and a.get_monomial().factors == ((expr.pi, 1),):
+            # Move c * pi to the range (-pi, pi], then take out the sign
+            c = Fraction(a.get_monomial().coeff)
+            c -= 2 * math.ceil((c - 1) / 2)
+            if c < 0:
+                c = -c
+                if e.func_name in ('sin', 'tan', 'cot', 'csc'):
+                    sign = -1
+            a = const_fraction(c) * const_singleton(expr.pi)
+        return const_fraction(sign) * const_singleton(expr.Fun(e.func_name, from_const_poly(a)))
 
     elif e.is_fun() and e.func_name == "binom":
         norm_a = normalize_constant(e.args[0])
@@ -825,6 +814,20 @@ def to_const_poly(e: expr.Expr) -> ConstantPolynomial:
 
 def normalize_constant(e):
     return from_const_poly(to_const_poly(e))
+
+def in_principal_range(func_name: str, e: expr.Expr, conds: Conditions) -> bool:
+    """Whether the conditions put e in the range of values of atan or acot."""
+    half = expr.pi / 2
+    principal = {
+        "atan": Interval.closed(-half, half),
+        "acot": Interval.closed(expr.Const(0), expr.pi)
+    }[func_name]
+    return conds.get_bounds_for_expr(e).contained_in(principal)
+
+def is_even(e: expr.Expr) -> bool:
+    """Whether the constant e is an even integer."""
+    c = to_const_poly(e)
+    return c.is_fraction() and c.get_fraction() % 2 == 0
 
 def to_poly(e: expr.Expr, conds: Conditions) -> Polynomial:
     """Convert expression to polynomial."""
@@ -906,8 +909,9 @@ def to_poly(e: expr.Expr, conds: Conditions) -> Polynomial:
 
     elif e.is_fun() and e.func_name in ("asin", "acos", "atan", "acot", "acsc", "asec"):
         a, = e.args
-        if e.func_name in ("atan", "acot") and a.is_fun() and a.func_name == e.func_name[1:]:
-            # atan(tan(x)) = x
+        if e.func_name in ("atan", "acot") and a.is_fun() and a.func_name == e.func_name[1:] and \
+                in_principal_range(e.func_name, a.args[0], conds):
+            # atan(tan(x)) = x where x is between -pi / 2 and pi / 2
             return to_poly(a.args[0], conds)
         else:
             return singleton(expr.Fun(e.func_name, normalize(a, conds)), conds)
@@ -916,7 +920,8 @@ def to_poly(e: expr.Expr, conds: Conditions) -> Polynomial:
         a, = e.args
         if a.is_fun() and a.func_name == "exp":
             return to_poly(a.args[0], conds)
-        elif a.is_power() and a.args[1].is_constant():
+        elif a.is_power() and a.args[1].is_constant() and not (
+                is_even(a.args[1]) and not conds.is_not_negative(a.args[0])):
             return Polynomial([Monomial(to_const_poly(a.args[1]), [(expr.log(normalize(a.args[0], conds)), 1)], conds)], conds)
         elif a.is_divides() and a.args[0] == expr.Const(1):
             return to_poly(expr.Fun("log", a.args[1] ** expr.Const(-1)), conds)

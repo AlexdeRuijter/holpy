@@ -156,7 +156,8 @@ class Goal(StateItem):
         self.ctx.extend_condition(self.conds)
         self.wellformed, self.bad_parts = check_wellformed(goal, self.ctx.get_conds())
         self.sub_goals:List['Goal'] = list()
-        for p in self.bad_parts:
+        # check_wellformed returns a set, whose order changes from run to run
+        for p in sorted(self.bad_parts, key=str):
             self.sub_goals.append(Goal(self, self.ctx, p.e, p.conds))
 
     def __str__(self):
@@ -197,7 +198,7 @@ class Goal(StateItem):
             res['conds'] = self.conds.export()
         if not self.wellformed:
             res['wellformed'] = False
-            res['bad_parts'] = [p.export() for p in self.bad_parts]
+            res['bad_parts'] = [p.export() for p in sorted(self.bad_parts, key=str)]
         return res
 
     def export_book(self):

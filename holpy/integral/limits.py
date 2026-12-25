@@ -737,7 +737,7 @@ def is_indeterminate_form(e: Expr, conds: Conditions) -> bool:
         elif body.is_times():
             l = [normalize(a.subst(var, lim), conds) for a in body.args]
             # 0 * INF or INF * 0
-            if l[0].is_zero() and is_INF(l[1]) or l[1].is_zero() and is_INF(l[0]):
+            if l[0].is_zero() and is_INF(l[1], conds) or l[1].is_zero() and is_INF(l[0], conds):
                 return True
         elif body.is_fun():
             if body.func_name in ('sin', 'cos'):

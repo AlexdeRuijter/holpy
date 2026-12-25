@@ -12,16 +12,27 @@ from holpy.kernel import term_ord
 
 
 def compare_fst(p1: tuple[Any, ...], p2: tuple[Any, ...]) -> int:
-    """Compare two polynomial keys structurally (only the first factor; sorted up to ties)."""
-    if isinstance(p1[0], Term):
-        return term_ord.fast_compare(p1[0], p2[0])
-    else:
-        if len(p1[0]) != len(p2[0]):
-            return term_ord.compare_atom(len(p1[0]), len(p2[0]))
-        for i in range(len(p1[0])):
-            if p1[0][i] != p2[0][i]:
-                return compare_fst(p1[0][i], p2[0][i])
-            return 0
+    """Compare two pairs by first component.
+
+    The first component is a term, or the factors ``(base, exponent)`` of a monomial. Factors are
+    compared by their number, then in order, each by base and then by exponent.
+    """
+    return _compare_key(p1[0], p2[0])
+
+
+def _compare_key(k1: Any, k2: Any) -> int:
+    if isinstance(k1, Term):
+        return term_ord.fast_compare(k1, k2)
+    if not isinstance(k1, tuple):
+        return term_ord.compare_atom(k1, k2)
+    if len(k1) != len(k2):
+        return term_ord.compare_atom(len(k1), len(k2))
+    for f1, f2 in zip(k1, k2):
+        if f1 != f2:
+            c = _compare_key(f1, f2)
+            if c != 0:
+                return c
+    return 0
 
 
 def collect_pairs(ps: Iterable[tuple[Any, Any]]) -> tuple[tuple[Any, Any], ...]:
