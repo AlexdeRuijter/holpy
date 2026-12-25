@@ -1084,6 +1084,18 @@
   "statement_sha256": "d3deeda3dc61ddae313896fc58d72ed1e7e146fb323ca0b10851fcaa6b46ea36",
   "target_sha256": "2a3b8ddfa20bd34fc5d1c8828ddb06617d054073407ff5f6d444167f254787bb"
  },
+ "products.product_def": {
+  "name": "product",
+  "obligations": [
+   "iterate.iterate_def",
+   "products.product_def"
+  ],
+  "result": "proved",
+  "script_sha256": "7b694cfa2f3edb5bcc5c2468c8c007d69a7ec4dbda2d78dc9f4a4b8e0edfbb96",
+  "source": "hol_light",
+  "statement_sha256": "f3ebb233da4a68079132906df46e5b35c8bb21e9fa620edb321ceb6369931afc",
+  "target_sha256": "5015facaf0cd24b3ab1bffa7fb39cbd6b7803fa88ba10017bc1a0b122c1c9319"
+ },
  "real.real_abs_def": {
   "name": "real_abs",
   "obligations": [
@@ -2718,6 +2730,112 @@
   "statement_sha256": "73c5cafcae4899cc821a46327b38a19cd04647b16b528275a09dd4498381df67",
   "target_sha256": "4c3161fab0b358b945d74573c5a3cc1dbfbba2f37717478e10d75d93c67bfc74"
  },
+ "realgamma.euler_has_real_integral_gamma": {
+  "context": "gamma",
+  "name": "EULER_HAS_REAL_INTEGRAL_GAMMA",
+  "obligations": [
+   "real.real_divide_def",
+   "real.real_less_def",
+   "real.real_minus_def",
+   "realgamma.gamma_def",
+   "set.member_collect",
+   "set.member_ext",
+   "transcendentals.has_real_derivative_exp",
+   "transcendentals.real_exp_0",
+   "transcendentals.real_real_power_def"
+  ],
+  "result": "proved",
+  "script_sha256": "46a02fb02db268753303eb9fbd6b3e3362a44af2d9ca318cb2f3333bed76c1f1",
+  "source": "hol_light",
+  "statement_sha256": "6c6947f29c1c856e354594fc0a21e0763b3b373cc7a994b9312f8f4b5dfa5e13",
+  "target_sha256": "0697921ef5f81b5a1e3561a88686dbbd2c3c2198b0000d097a83dd36043124b4"
+ },
+ "realgamma.gamma_def": {
+  "context": "gamma",
+  "from": [
+   "GAMMA",
+   "reallim",
+   "REALLIM_UNIQUE",
+   "TRIVIAL_LIMIT_SEQUENTIALLY"
+  ],
+  "obligations": [
+   "iterate.nat_interval_def",
+   "nat.fact_def_1",
+   "nat.fact_def_2",
+   "products.product_def",
+   "real.real_divide_def",
+   "realanalysis.reallim_def",
+   "realgamma.gamma_def",
+   "transcendentals.real_real_power_def"
+  ],
+  "result": "proved",
+  "script_sha256": "969f0a5588fda55c9c57efd885fc6acecb659aa3ae37b00a23e061b2a6db27f3",
+  "source": "hol_light",
+  "statement_sha256": "1bc79b5650692e9842ec87167495544c8ebff7d7b136da1e7805ac57fcc0f671",
+  "target_sha256": "d7b988f2d48548b1ddac5858b9b4d6d7cc0746a3c41fcaf5f07463631d1d5129"
+ },
+ "realgamma.gamma_eq_0": {
+  "context": "gamma",
+  "name": "GAMMA_EQ_0",
+  "obligations": [
+   "logic_base.exE",
+   "logic_base.exI",
+   "realgamma.gamma_def"
+  ],
+  "result": "proved",
+  "script_sha256": "9afefe97b29eeb20dd933856219468bd3e566c04ba07f115a7447674fadc5104",
+  "source": "hol_light",
+  "statement_sha256": "c8b05e59e95ab560c9495f85034d4553e7bc7262e46e46aa03ad284b168831ae",
+  "target_sha256": "852b1df01029e050077a2b19704da10ce7512718d328fa269049eed20898742c"
+ },
+ "realgamma.gamma_half": {
+  "context": "gamma",
+  "name": "GAMMA_HALF",
+  "obligations": [
+   "nat.bit0_def",
+   "nat.nat_one_def",
+   "real.real_divide_def",
+   "real.sqrt_def",
+   "realgamma.gamma_def",
+   "transcendentals.pi_works"
+  ],
+  "result": "proved",
+  "script_sha256": "b7789dc1beb74a5f532dba18ca6b9f825d149cdd3824e462e13ba4d3e219e103",
+  "source": "hol_light",
+  "statement_sha256": "c22fcf38e5d5b7a24cdfe01c314d186bfe639860843a28d93cd987f63fa11c74",
+  "target_sha256": "2afa2803136921ef908cf268ceaca8dc65fba94c3766bf009ac527f430d8cc17"
+ },
+ "realgamma.gamma_legendre_alt": {
+  "context": "gamma",
+  "name": "GAMMA_LEGENDRE_ALT",
+  "obligations": [
+   "nat.bit0_def",
+   "nat.nat_one_def",
+   "real.real_divide_def",
+   "real.real_minus_def",
+   "realgamma.gamma_def",
+   "transcendentals.real_real_power_def"
+  ],
+  "result": "proved",
+  "script_sha256": "05b72224ff41b55b772e5c70b10fb4925c862a347cce8adc4366d5f30cb9da9c",
+  "source": "hol_light",
+  "statement_sha256": "87aa71790cc998ce1eeab5ab4d55b547f265f77f26457ecb8dbbd24931c30b36",
+  "target_sha256": "05de5223292216755cb6f2201bf2e7e39d93441bda807720bd39fb7cbaf2e33e"
+ },
+ "realgamma.real_differentiable_atreal_recip_gamma": {
+  "context": "gamma",
+  "name": "REAL_DIFFERENTIABLE_ATREAL_RECIP_GAMMA",
+  "obligations": [
+   "function.comp_fun_def",
+   "realderivative.real_differentiable_def",
+   "realgamma.gamma_def"
+  ],
+  "result": "proved",
+  "script_sha256": "82510b398a2811b6411d2c6b7fbfe75575fe18987df708d21705514e644e9d9e",
+  "source": "hol_light",
+  "statement_sha256": "424f27cdf84bdc9c4713854ff6fdf7fcb8f6fecdd5c4e676714f869f3101497d",
+  "target_sha256": "24c220afa7a8f0d8d13ba96bde9a169532dd25c3a4707204df7eaf7451129a23"
+ },
  "realintegral.absolutely_real_integrable_add_conj": {
   "context": "analysis",
   "name": "ABSOLUTELY_REAL_INTEGRABLE_ADD",
@@ -4049,5 +4167,160 @@
   "source": "hol_light",
   "statement_sha256": "ab93272cfebecde884bcc850f6d81ff9347d19162a9cf7f83d88fe9fd8ec368c",
   "target_sha256": "a1ef2e1fd1215e77ca35c1bcac51edf11c6efa7197324cf28cc8ea285c17585a"
+ },
+ "transcendentals.has_real_derivative_cos": {
+  "context": "analysis",
+  "name": "HAS_REAL_DERIVATIVE_COS",
+  "obligations": [
+   "realderivative.has_real_derivative_def",
+   "transcendentals.has_real_derivative_cos",
+   "transcendentals.has_real_derivative_sin",
+   "transcendentals.real_cos_0",
+   "transcendentals.real_sin_0"
+  ],
+  "result": "proved",
+  "script_sha256": "c84332d791448e6e20853cddda84fd2b089f096038279153b2dc45ac7548ba38",
+  "source": "hol_light",
+  "statement_sha256": "d507038ba117762a96a61101d23c36eef464fe2eea99bde9f85c8fded9c0656f",
+  "target_sha256": "1ad35b0126e78bef3d08437e784e912db8a4e6ecc5d0042be8b54d571d8d3f74"
+ },
+ "transcendentals.has_real_derivative_exp": {
+  "context": "analysis",
+  "name": "HAS_REAL_DERIVATIVE_EXP",
+  "obligations": [
+   "realderivative.has_real_derivative_def",
+   "transcendentals.has_real_derivative_exp",
+   "transcendentals.real_exp_0"
+  ],
+  "result": "proved",
+  "script_sha256": "bc9af1b274ec3d995a0fb5a637d597aae7a6f0103343166247e96ff32eee976d",
+  "source": "hol_light",
+  "statement_sha256": "eff9479aa56194d90407ee461dcb4ab4e73c977c6b5aca3b22ae24cc2473c622",
+  "target_sha256": "36640f7291fec618f5f99dd569e64ebfd4c50c836b3723662d889d0c89c18657"
+ },
+ "transcendentals.has_real_derivative_sin": {
+  "context": "analysis",
+  "name": "HAS_REAL_DERIVATIVE_SIN",
+  "obligations": [
+   "realderivative.has_real_derivative_def",
+   "transcendentals.has_real_derivative_cos",
+   "transcendentals.has_real_derivative_sin",
+   "transcendentals.real_cos_0",
+   "transcendentals.real_sin_0"
+  ],
+  "result": "proved",
+  "script_sha256": "76917fb4e352630115d966daaad10b4ea8883b6b92d94fe62989b1f5e66861a0",
+  "source": "hol_light",
+  "statement_sha256": "9d6e86a8a0766ff9618ea1dc7af74523f33bf7f37d3a63c82e52036a2cbff1bb",
+  "target_sha256": "c422f8e57e86c4e81752b62ad8131551870ceb16cc69ed8085adf176625b9fab"
+ },
+ "transcendentals.log_def": {
+  "context": "analysis",
+  "name": "log_def",
+  "obligations": [
+   "logic_base.The_def",
+   "transcendentals.has_real_derivative_exp",
+   "transcendentals.log_def",
+   "transcendentals.real_exp_0"
+  ],
+  "result": "proved",
+  "script_sha256": "a4f04340c9083aa0139a68710f1094d8188cb3686a217cac2515f6daaed9b16d",
+  "source": "hol_light",
+  "statement_sha256": "6e691832d0b9d2795a0681d2fef38c7d1149896da8dafffb0be6620324de2d71",
+  "target_sha256": "ae3e954236fcf6ffefcb4d8835b54cefed6cc083a39df1460f76ee44e1116e1a"
+ },
+ "transcendentals.pi_works": {
+  "context": "analysis",
+  "from": [
+   "PI_WORKS"
+  ],
+  "obligations": [
+   "logic_base.conjD1",
+   "logic_base.conjD2",
+   "logic_base.conjI",
+   "logic_base.negE",
+   "logic_base.negI",
+   "real.real_less_def",
+   "transcendentals.has_real_derivative_cos",
+   "transcendentals.has_real_derivative_sin",
+   "transcendentals.pi_works",
+   "transcendentals.real_cos_0",
+   "transcendentals.real_sin_0"
+  ],
+  "result": "proved",
+  "script_sha256": "6bca28f0e2effba8d2c212529187f3508179efe64ab9b916d7c42734abf9a8d1",
+  "source": "hol_light",
+  "statement_sha256": "5a7375e0f7962632735d0fa5039c21b2e2932c5ce526a46108cfcd9926812d6d",
+  "target_sha256": "d1331a119f3e40c9d7ef7258359331ec21bb04e29614c57856e3e688bc72dab7"
+ },
+ "transcendentals.real_cos_0": {
+  "context": "analysis",
+  "name": "COS_0",
+  "obligations": [
+   "transcendentals.has_real_derivative_cos",
+   "transcendentals.has_real_derivative_sin",
+   "transcendentals.real_cos_0",
+   "transcendentals.real_sin_0"
+  ],
+  "result": "proved",
+  "script_sha256": "3f91a467549309f34d2918bf42b1442d214c730ac107f7eaf17837395c895eec",
+  "source": "hol_light",
+  "statement_sha256": "bc5ab588f0d5f9ec40a0c30d0fa5a394f795345094ef446e385c6f119dbd379a",
+  "target_sha256": "ecc9192416b8fa296a13635f74dd48cad6d57b1fe589d56463aa509d12a2ca78"
+ },
+ "transcendentals.real_exp_0": {
+  "context": "analysis",
+  "name": "REAL_EXP_0",
+  "obligations": [
+   "transcendentals.has_real_derivative_exp",
+   "transcendentals.real_exp_0"
+  ],
+  "result": "proved",
+  "script_sha256": "ec7c7a59b10331542c41d506f511f301c7903d43d68b59007a29531b52f7bd86",
+  "source": "hol_light",
+  "statement_sha256": "9738fbda402cd7251b313f1860e7659a3975796d70d235ec23a7903813754d4b",
+  "target_sha256": "c0445629d9df52d16d61cb7795098479bcd4276bfd66cd3a2c8647605c39537c"
+ },
+ "transcendentals.real_real_power_def": {
+  "context": "analysis",
+  "name": "rpow",
+  "obligations": [
+   "logic_base.conjD1",
+   "logic_base.conjD2",
+   "logic_base.conjI",
+   "logic_base.exE",
+   "logic_base.exI",
+   "logic_base.if_P",
+   "logic_base.if_not_P",
+   "nat.odd_def_1",
+   "nat.odd_def_2",
+   "real.real_abs_def",
+   "real.real_divide_def",
+   "real.real_less_def",
+   "transcendentals.has_real_derivative_exp",
+   "transcendentals.log_def",
+   "transcendentals.real_exp_0",
+   "transcendentals.real_real_power_def"
+  ],
+  "result": "proved",
+  "script_sha256": "c99a6e71a61e23dd10f60d1a6b702ad480524e5de573ec86663cda22ef72cf03",
+  "source": "hol_light",
+  "statement_sha256": "8a4a56a51a9ed1fccce3377bfcf3a3c84aec038a6b4692f6f899fdba9c3a2c24",
+  "target_sha256": "4545fda3912dc155e30b501bd6514e061f05af0f329a0f099543221c689961d8"
+ },
+ "transcendentals.real_sin_0": {
+  "context": "analysis",
+  "name": "SIN_0",
+  "obligations": [
+   "transcendentals.has_real_derivative_cos",
+   "transcendentals.has_real_derivative_sin",
+   "transcendentals.real_cos_0",
+   "transcendentals.real_sin_0"
+  ],
+  "result": "proved",
+  "script_sha256": "14515e01339afb36fa0c5dc5963886b648fc495c0b086c1f0e7b82b5e80d9fc1",
+  "source": "hol_light",
+  "statement_sha256": "20cc6d103a8fce9620b542f1796ef46b23632cad2ea9a0fa6ceaae394f89a1e0",
+  "target_sha256": "f49dc9c95ed31cf21e9deae4b7c4d80ec2a51e70b21a436cab8a623facfb1ed2"
  }
 }
