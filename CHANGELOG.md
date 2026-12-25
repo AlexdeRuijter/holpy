@@ -14,6 +14,15 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   increasing functions of variables, existence of expectations of dominated variables, Markov's
   inequality (`markov`), almost sure equality, monotone convergence, Beppo Levi's theorem and
   dominated convergence. The definition `simple_var` is a helper for these proofs.
+- **Products of probabilities and independence** (library, new theory `product_probability`, 84
+  items). The pi-lambda theorem for relations (`pi_lambda`), measurable slices (`tonelli_event`,
+  `tonelli_bounded`), the product of two probabilities with its uniqueness (`joint_prob_exists`,
+  `joint_prob_rectangle`, `joint_prob_only`), Fubini's theorem for bounded functions
+  (`fubini_bounded`), and for independent variables the product rule for events
+  (`indep_generated`) and for expectations of nonnegative functions (`expect_prod`).
+- **Chernoff's bound** (library, theory `concentration`): `chernoff` for sums of independent
+  variables and `chernoff_mean` for variables with the same exponential moment, proved in HolPy
+  without an import.
 
 ### Changed
 
