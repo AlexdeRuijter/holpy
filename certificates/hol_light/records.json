@@ -3009,6 +3009,7 @@
    "realanalysis.real_continuous_on_def",
    "realderivative.has_real_derivative_def",
    "realintegral.real_integral_def",
+   "set.countable_def",
    "set.diff_def",
    "set.image_def",
    "set.subset_def"
@@ -3052,6 +3053,7 @@
    "realderivative.has_real_derivative_def",
    "realintegral.real_integrable_on_def",
    "realintegral.real_integral_def",
+   "set.countable_def",
    "set.diff_def",
    "set.image_def",
    "set.subset_def"
@@ -3270,6 +3272,7 @@
    "real.real_minus_def",
    "realanalysis.real_continuous_on_def",
    "realderivative.has_real_derivative_def",
+   "set.countable_def",
    "set.diff_def"
   ],
   "result": "proved",
@@ -3736,6 +3739,24 @@
   "source": "hol_light",
   "statement_sha256": "efde1b2ccb2c10bb06d238065b824d44461d6f3ef41240ff833bf1cbd8838964",
   "target_sha256": "d78dfdbfe090f519abaa052ee13adbf6de6984f52d5dbed00a82639d6e8e4283"
+ },
+ "set.countable_def": {
+  "from": [
+   "COUNTABLE",
+   "ge_c",
+   "LE_C",
+   "IN_UNIV"
+  ],
+  "obligations": [
+   "logic_base.exE",
+   "logic_base.exI",
+   "set.countable_def"
+  ],
+  "result": "proved",
+  "script_sha256": "7bcabb9b5c0198c0ba6abf7c236fce9f27663368c67e2dd974ed57bea4201e2e",
+  "source": "hol_light",
+  "statement_sha256": "95504ff609b57f92afc692990ab3d7e0cfb8f28a7192e88bef82083dc150d568",
+  "target_sha256": "29f0cb48f5d67cc46122215770614d5a0851842480b0a764ff6cd398f5e0ca6f"
  },
  "set.diff_def": {
   "name": "DIFF",

@@ -415,5 +415,13 @@
   },
   "realintegral.real_negligible_measure_0": {
     "name": "HAS_REAL_MEASURE_0"
+  },
+  "set.countable_def": {
+    "from": [
+      "COUNTABLE",
+      "ge_c",
+      "LE_C",
+      "IN_UNIV"
+    ]
   }
 }
