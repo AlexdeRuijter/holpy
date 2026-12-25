@@ -1358,15 +1358,15 @@ products	product_pos_le	ok		finite s ⟶ (∀x. x ∈ s ⟶ 0 ≤ f x) ⟶ 0 ≤
 products	product_pos_le_natseg	ok		(∀x. m ≤ x ⟶ x ≤ n ⟶ 0 ≤ f x) ⟶ 0 ≤ product ({m..n}) f	27	z3	0.02	
 products	product_pos_lt	ok		finite s ⟶ (∀x. x ∈ s ⟶ 0 < f x) ⟶ 0 < product s f	94	z3	0.06	
 products	product_pos_lt_natseg	ok		(∀x. m ≤ x ⟶ x ≤ n ⟶ 0 < f x) ⟶ 0 < product ({m..n}) f	27	z3	0.02	
-card	nat_countable	noproof		countable (univ::nat set)	0		0.00	
-card	countable_subset	noproof		countable t ⟶ s ⊆ t ⟶ countable s	0		0.00	
+card	nat_countable	ok		countable (univ::nat set)	53		0.01	
+card	countable_subset	ok		countable t ⟶ s ⊆ t ⟶ countable s	60		0.02	
 card	countable_restrict	ok		countable s ⟶ countable ({x. x ∈ s ∧ P x})	8	z3	0.02	
 card	countable_subset_nat	ok		countable s	9		0.00	
-card	finite_imp_countable	noproof		finite s ⟶ countable s	0		0.00	
-card	countable_image	noproof		countable s ⟶ countable (image f s)	0		0.00	
+card	finite_imp_countable	ok		finite s ⟶ countable s	287		0.08	
+card	countable_image	ok		countable s ⟶ countable (image f s)	158		0.04	
 card	countable_empty	ok		countable (∅::'a set)	7		0.00	
 card	countable_inter	ok		countable s ∨ countable t ⟶ countable (s ∩ t)	35		0.01	
-card	countable_union_imp	noproof		countable s ⟶ countable t ⟶ countable (s ∪ t)	0		0.00	
+card	countable_union_imp	ok		countable s ⟶ countable t ⟶ countable (s ∪ t)	341		0.11	
 card	countable_union	ok		countable (s ∪ t) ⟷ countable s ∧ countable t	47		0.01	
 card	countable_sing	ok		countable ({x})	11		0.00	
 realset	sup_eq	ok		(∀b. (∀x. x ∈ s ⟶ x ≤ b) ⟷ (∀x. x ∈ t ⟶ x ≤ b)) ⟶ sup s = sup t	37		0.02	
@@ -1752,10 +1752,10 @@ realanalysis	reallim_eventually_ubound	ok		tendsto_real f l net ⟶ l < c ⟶ ev
 realanalysis	reallim_eventually_lbound	ok		tendsto_real f l net ⟶ c < l ⟶ eventually (λx. c < f x) net	427		0.06	
 realanalysis	reallim_sequentially_within	ok		tendsto_real f l sequentially ⟶ tendsto_real f l (within sequentially s)	72		0.02	
 realanalysis	real_series_cauchy	noproof		(∃l. real_sums f l s) ⟷ (∀e. 0 < e ⟶ (∃N. ∀m. ∀n. m ≥ N ⟶ abs (sum (s ∩ {m..n}) f) < e))	0		0.00	
-realanalysis	real_summable_cauchy	noproof		real_summable s f ⟷ (∀e. 0 < e ⟶ (∃N. ∀m. ∀n. m ≥ N ⟶ abs (sum (s ∩ {m..n}) f) < e))	0		0.00	
+realanalysis	real_summable_cauchy	ok		real_summable s f ⟷ (∀e. 0 < e ⟶ (∃N. ∀m. ∀n. m ≥ N ⟶ abs (sum (s ∩ {m..n}) f) < e))	45		0.02	
 realanalysis	real_sums_summable	noproof		real_sums f l s ⟶ real_summable s f	0		0.00	
 realanalysis	real_sums_infsum	noproof		real_sums f (real_infsum s f) s ⟷ real_summable s f	0		0.00	
-realanalysis	real_series_from	noproof		real_sums f l (from k) ⟷ tendsto_real (λn. sum ({k..n}) f) l sequentially	0		0.00	
+realanalysis	real_series_from	ok		real_sums f l (from k) ⟷ tendsto_real (λn. sum ({k..n}) f) l sequentially	37		0.01	
 realanalysis	real_series_unique_conj	noproof		real_sums f l1 s ∧ real_sums f l2 s ⟶ l1 = l2	0		0.00	
 realanalysis	real_series_unique	ok		real_sums f l1 s ⟶ real_sums f l2 s ⟶ l1 = l2	11		0.00	
 realanalysis	real_infsum_unique	noproof		real_sums f l s ⟶ real_infsum s f = l	0		0.00	
@@ -1910,11 +1910,11 @@ realanalysis	real_continuous_pow	ok		real_continuous f net ⟶ real_continuous (
 realanalysis	real_continuous_abs	ok		real_continuous f net ⟶ real_continuous (λx. abs (f x)) net	27		0.01	
 realanalysis	real_continuous_max	ok		real_continuous f net ⟶ real_continuous g net ⟶ real_continuous (λx. max (f x) (g x)) net	33		0.01	
 realanalysis	real_continuous_min	ok		real_continuous f net ⟶ real_continuous g net ⟶ real_continuous (λx. min (f x) (g x)) net	33		0.01	
-realanalysis	real_continuous_within_id	noproof		real_continuous (λx1. x1) (within (atreal x) s)	0		0.00	
 realanalysis	real_continuous_at_id	noproof		real_continuous (λx1. x1) (atreal x)	0		0.00	
 realanalysis	netlimit_within_atreal	ok		¬(trivial_limit (within (atreal x) s)) ⟶ netlimit (within (atreal x) s) = x	38		0.01	
 realanalysis	real_continuous_within_tendsto	ok		real_continuous f (within (atreal x) s) ⟷ tendsto_real f (f x) (within (atreal x) s)	83		0.05	
 realanalysis	real_continuous_withinreal	ok		real_continuous f (within (atreal x) s) ⟷ tendsto_real f (f x) (within (atreal x) s)	2		0.00	
+realanalysis	real_continuous_within_id	ok		real_continuous (λx1. x1) (within (atreal x) s)	26		0.00	
 realanalysis	real_continuous_inv_withinreal	ok		real_continuous f (within (atreal a) s) ⟶ ¬(f a = 0) ⟶ real_continuous (λx. real_inverse (f x)) (within (atreal a) s)	36		0.01	
 realanalysis	real_continuous_inv_atreal	ok		real_continuous f (atreal a) ⟶ ¬(f a = 0) ⟶ real_continuous (λx. real_inverse (f x)) (atreal a)	32		0.01	
 realanalysis	real_continuous_div_withinreal	ok		real_continuous f (within (atreal a) s) ⟶ real_continuous g (within (atreal a) s) ⟶ ¬(g a = 0) ⟶ real_continuous (λx. f x / g x) (within (atreal a) s)	42		0.02	

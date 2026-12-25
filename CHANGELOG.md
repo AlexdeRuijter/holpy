@@ -12,6 +12,28 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   `has_real_measure_countable_real_negligible_unions` in `realintegral` are proved; they were
   stated without proof. Among unproved statements they rest only on monotone convergence
   (`real_monotone_convergence_increasing`). Seven lemmas that they need are new.
+- **Countable sets are proved** (library). `nat_countable`, `countable_subset`,
+  `finite_imp_countable`, `countable_image` and `countable_union_imp` in `card` have proofs;
+  they were stated without proof and 22 proved theorems rested on them.
+- **Three cited statements of `realanalysis` are proved**: `real_summable_cauchy`,
+  `real_series_from` and `real_continuous_within_id`. The last is stored after
+  `real_continuous_withinreal`, which its proof uses; no statement changed.
+- **`Set[T].univ`** (pyproof): the set of all elements of `T`, for a statement like
+  `countable(Set[nat].univ)` where nothing else fixes the element type of `univ`.
+
+### Changed
+
+- **`countable` is a definition** (library, `set`). It was a constant without a meaning in
+  HolPy. `countable s` now says that some `f: nat ⇒ 'a` reaches every element of `s`. HOL
+  Light defines `COUNTABLE s` by an injection of `s` into the naturals and proves this form
+  from it (`LE_C`); the certificates check HolPy's definition against HOL Light, as an
+  obligation of the constant (`set.countable_def`).
+
+### Fixed
+
+- **A stored `compute` step checks without pyproof.** The macro was registered only when
+  `holpy.pyproof` was imported, so a library proof with such a step failed when the theory
+  was just loaded or replayed. Loading `nat` now registers it.
 
 ## [0.4.0] - 2026-12-25
 

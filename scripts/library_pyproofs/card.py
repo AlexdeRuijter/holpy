@@ -1,8 +1,8 @@
 # ruff: noqa: F722, F821, F841
 """Proofs of ``card`` theorems.
 
-``countable s`` is defined in ``set`` as HOL Light defines ``COUNTABLE``: some sequence
-``f: nat ⇒ 'a`` reaches every element of ``s``. Each proof here gives such a sequence."""
+``countable s`` is defined in ``set``: some sequence ``f: nat ⇒ 'a`` reaches every element
+of ``s``, which HOL Light proves of its ``COUNTABLE``. Each proof here gives such a sequence."""
 
 from __future__ import annotations
 
