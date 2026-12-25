@@ -16,6 +16,9 @@ class Settings:
         # Line length
         self.line_length = None
 
+        # Free variables whose type is printed at every occurrence, in proofs
+        self.typed_vars = frozenset()
+
     def __copy__(self):
         res = Settings()
         res.__dict__.update(self.__dict__)

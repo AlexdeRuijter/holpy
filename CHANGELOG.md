@@ -16,7 +16,8 @@ theorem and Taylor's theorem have proofs. 36 statements that were false or did n
 they should are corrected. Statements can now also come from Lean's Mathlib, checked before
 every release like the HOL Light ones; the new theories `probability` and `concentration`
 rest on them. pyproof reads more like Python, stores much shorter proofs, and can evaluate
-concrete claims with `by(compute)`.
+concrete claims with `by(compute)`. The library's own proofs are stored in that shorter
+form too: its files take 15 MB instead of 52 MB.
 
 When upgrading from 0.3.0:
 
@@ -136,8 +137,7 @@ with the same results.
   - A last pass (`holpy.pyproof.compress`) derives equational steps by the new macro
     `congruence`, and uses `rewrite_fact`, `intros` and `apply_fact`, where that leaves fewer
     lines. `optimise.objective("peephole")` or `"kernel"` switches it off.
-  - All these macros expand to kernel steps; none is an oracle. Proofs stored in the library
-    are not rewritten by this change.
+  - All these macros expand to kernel steps; none is an oracle.
 - **Fewer kernel steps in arithmetic proofs** (macros). `real_linarith`, `real_poly_cert`,
   `real_ring`, `nat_linarith` and `mp_arith` expand to shorter proofs, so proofs that are already
   stored check faster too. Over the library: 760,000 to 430,000 kernel steps.
@@ -203,6 +203,14 @@ with the same results.
   same tables and errors as Lark's loop), rewriting skips rules whose head cannot match, and
   types are shared instead of copied when a substitution changes nothing. The test suite runs
   in parallel with `pytest -n auto --dist loadfile` (`pytest-xdist`, a new dev dependency).
+- **The library's proofs are stored in less than half the lines** (library). 121,775 to 56,890
+  proof lines, and the theory files take 15 instead of 52 MB. No statement was changed. The
+  pyproof sources were recompiled, and every other proof went through the compiler's last pass
+  with the new `scripts/shorten_proofs.py`, which also works on theories outside the library
+  (`--dir`). It keeps a shorter proof only if the kernel checks it and its expansion to
+  primitive rules (`holpy.proofs.expand(..., Level.PRIMITIVE)`) is printed, read back and
+  checked without any macro that is not an oracle. Theory files are written with one proof line
+  per text line, also by `prove_library_gaps.py`, `check_theory(rewrite=True)` and `JSONTheory`.
 
 ### Fixed
 
@@ -291,6 +299,10 @@ with the same results.
 
   Over the whole library, with all corrections above: ok 2,800 to 2,874, without proof 1,197
   to 1,160, `sorry` 8 to 4, failing 1 to 0.
+- **Every proof expanded to primitive rules can be read back** (proofs). For about 40 library
+  proofs the printed expansion could not be parsed: a variable name used at two types, or a
+  type that would have to be printed on an operator symbol. Types are now printed where a proof
+  line needs them.
 - **The tutorial installs HolPy from the checkout that holds it** (docs, #191). Its first cell
   installed an old development branch, so the next cell failed in a clean environment (#173).
 
