@@ -17,6 +17,9 @@ from holpy.kernel.thm import Thm
 class PyProofError(Exception):
     """A step of a plain-Python proof failed; the message explains how."""
 
+    #: The step cannot be repaired by searching further (its reason states something else).
+    final = False
+
 
 class PyProofWarning(UserWarning):
     """A proof that is accepted but likely contains a slip (for example a fact given to a

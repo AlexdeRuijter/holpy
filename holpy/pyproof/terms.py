@@ -780,6 +780,8 @@ class _Terms(_Sets, _Carriers, _Limits, _Locals):
                     raise PyProofError(
                         f"{self.loc(e)}: `{e.id}` names a fact, but a value is expected here"
                         " (a fact is cited as a positional argument of a lemma or of by())")
+                if ended := self.ended(e.id):
+                    raise PyProofError(f"{self.loc(e)}: `{e.id}` is not in scope here: {ended}")
                 near = difflib.get_close_matches(e.id, [*self.vars, *self.locals], n=2)
                 near_facts = difflib.get_close_matches(
                     e.id, [n for n in getattr(self, "names", {}) if not n.startswith("_")], n=2)

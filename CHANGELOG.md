@@ -8,6 +8,14 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- **Names stay after a block** (pyproof), as in Python. A fact named inside `if` or `for` can be
+  cited after the block, however deep it was bound: `a: Q(x) = ...` inside `for x in nat:`,
+  `if P(x):` is then "for all x, P(x) implies Q(x)". Before, only the name of the last step
+  survived, and not from a nested block. The search and the solvers do not use such a fact
+  unless it is cited. The error for a fact about a chosen value says why it ends.
+- **`a, b = h` takes a conjunction apart** (pyproof), and a step finds a part of a conjunction in
+  scope by itself: with `h: a < b and 0 < a`, `k: a < b = h` and a lemma that needs `a < b` work.
+- **`if / elif / else` with any number of branches** (pyproof).
 - **`int` is constructed** (library). It was a type without a definition, and its arithmetic
   was stated without proof. An int is now `of_nat n` or `neg_suc m` (which is `-(m + 1)`),
   with the operations defined by cases. All 184 older statements of `int` have proofs, except

@@ -38,6 +38,7 @@ from holpy.pyproof.discharge import DEPTH
 from holpy.pyproof.errors import PyProofError
 from holpy.pyproof.registries import RESOLVERS
 from holpy.pyproof.rules import as_rule, beta, beta_pt
+from holpy.pyproof.scoping import split_facts
 
 #: Callables that are part of the reason syntax, never lemmas applied to arguments.
 _NOT_LEMMAS = {"by", "chain", "inv", "induct", "choose", "all", "any", "implies"}
@@ -369,12 +370,15 @@ class _Bindings:
             return self.instance_fact(st, call, facts, where)  # type: ignore[attr-defined]
         cited = [self.stated_fact(st, a, facts) for a in prem]
         _, base = self.reason_pt(st, head, where)  # type: ignore[attr-defined]
-        pt = self.forward(base, [beta_pt(f) for f in cited], [beta_pt(f) for f in facts])
+        given = [beta_pt(f) for f in cited]
+        pt = self.forward(base, given, [beta_pt(f) for f in facts])
+        if pt is None and (parts := split_facts(facts)):
+            pt = self.forward(base, given, [beta_pt(f) for f in facts + parts])
         hint = (f"\n  write the statement: `name: <statement> = {ast.unparse(call)}`")
         if pt is None:
-            given = "\n".join(f"    - {f.prop}" for f in cited)
+            shown = "\n".join(f"    - {f.prop}" for f in cited)
             raise PyProofError(f"{where}\n  the lemma\n    {base.prop}\n  does not apply to "
-                               f"the facts given:\n{given}\n  (each fact given must be one "
+                               f"the facts given:\n{shown}\n  (each fact given must be one "
                                "of its premises, and together they must fix the premises "
                                "left to the search among the facts in scope)"
                                + hint)
@@ -601,7 +605,7 @@ class _Bindings:
         """A block's last name is kept after the block, except that a plain assignment
         (the 0.2.0 forms ``ih = thm(k)``, ``pm = L.x(u)``) does not replace a fact of that
         name from outside the block: sources written for 0.2.0 mean what they meant."""
-        if name not in self.names:
+        if name not in self.names or self.is_weak(name):  # type: ignore[attr-defined]
             return True
         tails = [st.body[-1]] + ([st.orelse[-1]] if st.orelse else [])
         while any(isinstance(t, ast.If) for t in tails):
@@ -627,7 +631,8 @@ class _Bindings:
                     return str(kw.value.value)
         if isinstance(st, ast.If) and st.orelse and not (
                 len(st.orelse) == 1 and isinstance(st.orelse[0], ast.If)
-                and st.orelse[0].col_offset == st.col_offset):  # not `elif`
+                and st.orelse[0].col_offset == st.col_offset
+                and not st.orelse[0].orelse):  # not `if A: .. elif B: ..`
             a, b = _Bindings.tail_name(st.body), _Bindings.tail_name(st.orelse)
             return a if a == b else None
         return None

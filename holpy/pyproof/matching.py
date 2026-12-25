@@ -267,8 +267,12 @@ class _Matching:
         saved_ih = self.ih_ctx
         self.ih_ctx = {"x": x, "ih": ih, "ys": ys, "Hs": Hs, "xs": xs, "T": T,
                        "motive": motive} if inductive else saved_ih
-        saved_names, saved_locals = self.names, self.locals
-        self.names = {n: move(f) for n, f in self.names.items()}
+        saved_names, saved_locals, saved_weak = self.names, self.locals, self.weak
+        bound = {v.name for v in xs}
+        self.names = {n: move(f) for n, f in saved_names.items()
+                      if not (n in bound and self.is_weak(n))}
+        self.weak = {n: self.names[n] for n in saved_weak
+                     if n in self.names and saved_weak[n] is saved_names[n]}
         saved = {v.name: self.vars.get(v.name) for v in xs}
         self.vars.update({v.name: v for v in xs})
         self.locals = {n: self.local_at(val, x, pat, conv) for n, val in self.locals.items()}
@@ -277,7 +281,7 @@ class _Matching:
             concl, scope = self.block(case.body, local, new_assumed, goal=goal_pat)
         finally:
             self.ih_ctx = saved_ih
-            self.names, self.locals = saved_names, saved_locals
+            self.names, self.locals, self.weak = saved_names, saved_locals, saved_weak
             for name, old in saved.items():
                 if old is None:
                     del self.vars[name]

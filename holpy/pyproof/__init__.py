@@ -59,8 +59,11 @@ A reason names the facts it uses: ``L.lemma(h1, h2)``, ``linarith(h1, h2)``, ``n
 A module of proofs starts with ``from __future__ import annotations``: the types in a
 signature (``n: nat``, ``x: real``) are names of the logic, and without that line Python
 evaluates them when it defines the function and stops with a ``NameError``. A bare name in a reason is a fact only if it names a step or hypothesis that is in
-scope: facts of the enclosing blocks are visible, facts stated inside a finished ``if`` or
-``for`` block are not, and what the block hands back is its last claim. A step may reuse the
+scope. As in Python, a name bound inside an ``if`` or ``for`` block can still be used after
+it; there it names the fact with the block's assumptions in front (``a: Q(x)`` inside
+``for x in nat:``, ``if P(x):`` is ``∀x. P x ⟶ Q x`` afterwards). Only a fact about a value
+from ``choose`` ends with its block. Such a fact has to be cited: the search and the solvers
+see only the last claim of a finished block. A step may reuse the
 name of a variable or hypothesis (``x: x <= y = ...``); that is allowed but generally bad
 practice, since the name then stands for the new fact in later reasons.
 
@@ -136,18 +139,25 @@ Supported syntax
 ``return reason``               the statement being shown, by ``reason``: at the end of the
                                 theorem, of a ``match`` case, or of both branches of a final
                                 ``if/else``; ``return k`` for a fact ``k`` that states it
-``if P:`` block                 hypothetical: adds the fact ``P ⟶ (last claim)``; a name
-                                bound by the block's last step names that fact afterwards
-                                (after ``if/else``: the name both branches end with)
+``if P:`` block                 hypothetical: adds the fact ``P ⟶ (last claim)``; every
+                                name bound in the block names its fact afterwards, under
+                                ``P ⟶`` (after ``if/else``: the plain fact, for a name that
+                                both branches bind to it)
 ``if A: .. else: ..``         excluded middle on ``A``; both branches end with the same
                                 claim, which becomes a fact
 ``if A: .. elif B: ..``         needs the fact ``A | B`` in scope (``disjE``); same rule
+``if .. elif .. else: ..``      any number of cases: each ``elif`` is an ``if`` inside the
+                                ``else`` before it, so nothing has to be in scope
 ``if A: if B: ..`` (nested)     gives ``A ⟶ B ⟶ C``, the curried form the library uses;
                                 ``if A and B:`` gives ``A ∧ B ⟶ C``, a different statement
 ``k: Ex = by(witness=t)``      ``Ex`` is ``any(P(x) for x in D)`` and ``P(t)`` is a fact
                                 in scope or an instance of one; ``by(reason, witness=t)``
                                 proves ``P(t)`` by ``reason``. As one fact: for ``any(A and B ...)`` first state
                                 ``A(t) and B(t)`` as a step (``by(auto)`` joins the parts)
+``a, b = h``                    takes the conjunction ``h: A and B`` apart (also ``h(x)`` and
+                                ``L.lemma(h1)``); ``a, b, c = h`` for three parts, and the
+                                last name takes what is left. A step finds a part of a
+                                conjunction in scope by itself: ``k: A = h``, ``k: A``
 ``k = choose(h)``               ``h: any(P(x) ..)`` is a named fact: the rest of the block is
                                 proved for a fresh ``k`` with ``P(k)`` as a fact; its final
                                 claim may not mention ``k``. ``h`` may also be a reason that
@@ -277,7 +287,7 @@ one instance at a time. ``by(...)`` takes at most one lemma besides facts; give 
 a rule list ``by((L.a, L.b))``, or split the step. A body of ``...`` is only a whole body
 (a statement without proof), not a placeholder after other steps.
 
-Not supported yet: three-way ``elif``, rewriting a fact in scope with a lemma (``by(L.lemma, h)``
+Not supported yet: rewriting a fact in scope with a lemma (``by(L.lemma, h)``
 rewrites the claim only), rewriting with conditional lemmas. Errors are reported as ``file:line``.
 
 Oracles are never used silently: ``by(auto)`` never calls one, an oracle such as

@@ -115,7 +115,17 @@ class _Discharge:
     uses: list[str]
 
     def discharge(self, goal: Term, facts: list[ProofTerm], budget: int,
-                  trace: list[str], indent: int = 0) -> ProofTerm | None:
+                  trace: list[str]) -> ProofTerm | None:
+        """Search a proof of ``goal`` from ``facts``; if there is none, again with the parts
+        of the conjunctions among them."""
+        from holpy.pyproof.scoping import split_facts  # circular at import time
+        got = self._discharge(goal, facts, budget, trace)
+        if got is None and (parts := split_facts(facts)):
+            got = self._discharge(goal, facts + parts, budget, [])
+        return got
+
+    def _discharge(self, goal: Term, facts: list[ProofTerm], budget: int,
+                   trace: list[str], indent: int = 0) -> ProofTerm | None:
         goal = beta(goal)
         pad = "    " * indent
         for f in facts:
@@ -138,15 +148,15 @@ class _Discharge:
             v0, body = goal.arg.dest_abs(None)
             v = _fresh(v0.name, v0.T, facts)
             body = goal.arg.subst_bound(v)
-            r = self.discharge(body, facts, budget, trace, indent)
+            r = self._discharge(body, facts, budget, trace, indent)
             return r.forall_intr(v) if r is not None else None
         if goal.is_implies():
             hyp = ProofTerm.assume(goal.arg1)
-            r = self.discharge(goal.arg, facts + [hyp], budget, trace, indent)
+            r = self._discharge(goal.arg, facts + [hyp], budget, trace, indent)
             return r.implies_intr(goal.arg1) if r is not None else None
         if goal.is_conj():  # both sides from the facts
-            left = self.discharge(goal.arg1, facts, budget, trace, indent)
-            right = self.discharge(goal.arg, facts, budget, trace, indent) \
+            left = self._discharge(goal.arg1, facts, budget, trace, indent)
+            right = self._discharge(goal.arg, facts, budget, trace, indent) \
                 if left is not None else None
             if left is not None and right is not None:
                 return logic.apply_theorem("conjI", left, right)
@@ -174,7 +184,7 @@ class _Discharge:
             trace.append(f"{pad}{goal}: trying {kind} {label}")
             pts = []
             for p in rule.pats:
-                sub = self.discharge(beta(p.subst(inst)), facts, budget - 1, trace, indent + 1)
+                sub = self._discharge(beta(p.subst(inst)), facts, budget - 1, trace, indent + 1)
                 if sub is None:
                     trace.append(f"{pad}  premise {beta(p.subst(inst))} not discharged")
                     break
