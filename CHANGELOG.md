@@ -20,6 +20,19 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   `real_continuous_withinreal`, which its proof uses; no statement changed.
 - **`Set[T].univ`** (pyproof): the set of all elements of `T`, for a statement like
   `countable(Set[nat].univ)` where nothing else fixes the element type of `univ`.
+- **Monotone convergence is imported and proved** (library). One HOL Light statement,
+  `REAL_BEPPO_LEVI_MONOTONE_CONVERGENCE_INCREASING`, is imported in exactly HOL Light's form
+  as `real_beppo_levi_monotone_convergence_increasing_conj`. From it HolPy proves
+  `real_beppo_levi_monotone_convergence_increasing`, `real_beppo_levi_increasing` and
+  `real_monotone_convergence_increasing`; the last because two limits of the same sequence
+  agree and an integral does not see a negligible set.
+- **`gspec` and `setspec`** (library, `set`): the two constants behind HOL Light's set-builder
+  notation `{t k | P k}`, defined as HOL Light defines `GSPEC` and `SETSPEC` and checked
+  against them as obligations. A HOL Light statement that uses the notation can now be
+  imported as it stands; `gspec_setspec_univ` turns `{t k | k IN (:B)}` into HolPy's
+  `{y. ∃k. y = t k}`.
+- **A `lambda` with its type written out** (pyproof): `Fn[T, U](lambda x: ...)` and
+  `Pred[T](lambda x: ...)`, for a place where the body does not say what `x` is.
 
 ### Changed
 
@@ -31,6 +44,13 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Fixed
 
+- **An equation between two lambda terms rewrites** (pyproof). `fe: (lambda x: ...) ==
+  (lambda x: ...) = L.extension` could be proved but not used: `by(fe, h)` and a chain
+  link skipped every abstraction.
+- **A polymorphic function no longer breaks the reading of a `lambda`** (pyproof).
+  `lambda z: insert(z, s)` failed with `abstract_over: wrong type`. The parameter now takes
+  its type from the function's other arguments, and where they do not fix it the error
+  says so and names the way out.
 - **A stored `compute` step checks without pyproof.** The macro was registered only when
   `holpy.pyproof` was imported, so a library proof with such a step failed when the theory
   was just loaded or replayed. Loading `nat` now registers it.
