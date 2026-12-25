@@ -729,31 +729,28 @@ def is_INF(e: Expr, conds: Conditions) -> bool:
     return False
 
 def is_indeterminate_form(e: Expr, conds: Conditions) -> bool:
-    """Determine whether e is a indeterminate form."""
-    var, body, lim, drt = e.var, normalize(e.body, conds), e.lim, e.drt
-    if e.drt == None:
-        if body.is_constant():
-            return False
-        elif body.is_times():
-            l = [normalize(a.subst(var, lim), conds) for a in body.args]
-            # 0 * INF or INF * 0
-            if l[0].is_zero() and is_INF(l[1], conds) or l[1].is_zero() and is_INF(l[0], conds):
-                return True
-        elif body.is_fun():
-            if body.func_name in ('sin', 'cos'):
-                a0 = body.args[0]
-                if a0.subst(var, lim).is_const():
-                    return False
-        else:
-            return False
-    else:
-        raise NotImplementedError
+    """Determine whether e is a indeterminate form.
+
+    The form is the same for the limit from one side.
+    """
+    var, body, lim = e.var, normalize(e.body, conds), e.lim
+    # 0 ^ 0, where the exponent is not 0 near the limit point
+    for power, _ in body.find_subexpr_pred(lambda t: t.is_power() and t.args[1].contains_var(var)):
+        if all(normalize(a.subst(var, lim), conds).is_zero() for a in power.args):
+            return True
+    if body.is_times():
+        l = [normalize(a.subst(var, lim), conds) for a in body.args]
+        # 0 * INF or INF * 0
+        return l[0].is_zero() and is_INF(l[1], conds) or l[1].is_zero() and is_INF(l[0], conds)
+    return False
 
 def reduce_finite_limit(e: Expr, conds: Conditions) -> Expr:
+    """Value of the body at the limit point, if it has one: the body is continuous there."""
+    from holpy.integral.rules import undefined_parts
     try:
-        if is_indeterminate_form(e, conds):
-            return e
         body = e.body.subst(e.var, e.lim)
+        if is_indeterminate_form(e, conds) or undefined_parts(body, conds):
+            return e
         return normalize(body, conds)
     except ZeroDivisionError:
         return e
