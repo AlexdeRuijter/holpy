@@ -52,6 +52,10 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - **A stored `compute` step checks without pyproof.** The macro was registered only when
   `holpy.pyproof` was imported, so a library proof with such a step failed when the theory
   was just loaded or replayed. Loading `nat` now registers it.
+- **Type definitions** (trusted: `holpy/server/items.py`). A theory item `type.def` cuts a new
+  type out of an existing one: given a predicate and an earlier theorem that something
+  satisfies it, it adds the type, the two maps between the types and the two axioms of HOL's
+  `new_type_definition`. The report of what a result rests on goes through that theorem.
 
 ## [0.4.0] - 2026-12-25
 

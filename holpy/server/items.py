@@ -6,7 +6,7 @@ from copy import copy
 
 from holpy.kernel.type import TVar, TConst, TFun, BoolType
 from holpy.kernel import term
-from holpy.kernel.term import Term, Var, Const, And, Implies, Not, Eq, Forall
+from holpy.kernel.term import Term, Var, Const, And, Implies, Not, Eq, Exists, Forall
 from holpy.kernel.thm import Thm
 from holpy.kernel import theory
 from holpy.kernel import extension
@@ -1011,6 +1011,148 @@ class Datatype(Item):
             'constrs': constrs
         }
 
+class TypeDef(Item):
+    """A new type in bijection with a non-empty subset of an existing type.
+
+    This is HOL's ``new_type_definition``. The item gives the new type and
+    its type arguments, the type ``rep_type`` it is cut out of, a predicate
+    ``P`` on that type, the name of an earlier theorem ``∃x. P x`` (the
+    witness), and names for the two maps. It adds the type, the constants
+    ``abs :: rep_type ⇒ T`` and ``rep :: T ⇒ rep_type``, and two axioms:
+
+        <name>_abs_rep:  abs (rep a) = a
+        <name>_rep_abs:  P r ⟷ rep (abs r) = r
+
+    They have a model exactly when ``P`` is not empty, which is what the
+    witness says. ``P`` must be closed and must not mention a type variable
+    that is not an argument of the type, for the same reason as in a ``def``.
+    An overloaded constant in ``P`` must already be declared at the type it is
+    used at: a later definition of it could mention the new type.
+
+    A witness that has no proof is accepted, as a citation of it would be.
+    ``pyproof``'s report of what a result rests on goes through the witness.
+    """
+    def __init__(self):
+        self.ty = 'type.def'
+        self.name = None  # name of the type
+        self.args = list()  # list of type arguments
+        self.rep_type = None  # the existing type
+        self.pred = None  # predicate that cuts out the subset
+        self.witness = None  # name of the theorem that the subset is not empty
+        self.abs_name = None  # name of the map to the new type
+        self.rep_name = None  # name of the map from the new type
+        self.error = None
+
+    def _key(self):
+        return (self.ty, self.name, self.args, self.rep_type, self.pred, self.witness,
+                self.abs_name, self.rep_name, self.error)
+
+    def __eq__(self, other):
+        return isinstance(other, TypeDef) and self._key() == other._key()
+
+    def parse(self, data):
+        self.name = data['name']
+        self.args = data['args']
+        self.witness = data['witness']
+        self.abs_name, self.rep_name = data['abs'], data['rep']
+
+        try:
+            self.rep_type = parser.parse_type(data['rep_type'])
+            with context.fresh_context():
+                self.pred = parser.parse_term(data['pred'])
+            self._check()
+        except Exception as error:
+            self.rep_type = data['rep_type']
+            self.pred = data['pred']
+            self.error = error
+            self.trace = traceback.format_exc()
+
+    def _check(self):
+        """Raise ItemException unless the item is a proper type definition."""
+        def fail(msg):
+            raise ItemException("Type definition %s: %s" % (self.name, msg))
+
+        thy = theory.thy
+        if len(set(self.args)) != len(self.args):
+            fail("the type arguments must be distinct")
+        if thy.has_type_sig(self.name):
+            fail("the type already exists")
+        if self.abs_name == self.rep_name:
+            fail("the two maps must have different names")
+        for nm in (self.abs_name, self.rep_name):
+            if thy.has_term_sig(nm):
+                fail("the constant %s already exists" % nm)
+        for nm in (self.name + "_abs_rep", self.name + "_rep_abs"):
+            if thy.has_theorem(nm):
+                fail("the theorem %s already exists" % nm)
+
+        T = self.pred.get_type()
+        if T != TFun(self.rep_type, BoolType):
+            fail("the predicate has type %s, not %s" % (T, TFun(self.rep_type, BoolType)))
+        if self.pred.get_vars() or self.pred.get_svars():
+            fail("the predicate has free variables")
+        extra = term_tvars(self.pred) - set(TVar(arg) for arg in self.args)
+        if extra:
+            fail("type variables that are not arguments of the type: %s" % (
+                ", ".join(sorted(str(T) for T in extra))))
+        for c in self.pred.get_consts():
+            if thy.is_overload_const(c.name):
+                inst = thy.get_term_sig(c.name, stvar=True).match(c.T)
+                heads = tuple(U.name for _, U in sorted(inst.items()))
+                if heads not in thy.get_data("overload")[c.name]:
+                    fail("%s is not declared at type %s" % (c.name, c.T))
+
+        if not thy.has_theorem(self.witness):
+            fail("there is no theorem %s" % self.witness)
+        x = Var("x", self.rep_type)
+        expected = Thm(Exists(x, self.pred(x).beta_norm()))
+        if thy.get_theorem(self.witness, svar=False) != expected:
+            fail("the theorem %s must state %s" % (self.witness, expected.prop))
+
+    def get_extension(self):
+        assert self.error is None, "get_extension"
+        T = TConst(self.name, *(TVar(arg) for arg in self.args))
+        absT, repT = TFun(self.rep_type, T), TFun(T, self.rep_type)
+        Abs, Rep = Const(self.abs_name, absT), Const(self.rep_name, repT)
+        a, r = Var("a", T), Var("r", self.rep_type)
+        return [
+            extension.TConst(self.name, len(self.args)),
+            extension.Constant(self.abs_name, absT),
+            extension.Constant(self.rep_name, repT),
+            extension.Theorem(self.name + "_abs_rep", Thm(Eq(Abs(Rep(a)), a))),
+            extension.Theorem(self.name + "_rep_abs",
+                              Thm(Eq(self.pred(r).beta_norm(), Eq(Rep(Abs(r)), r)))),
+        ]
+
+    def get_display(self):
+        T = TConst(self.name, *(TVar(arg) for arg in self.args))
+        return {
+            'ty': 'type.def',
+            'type': printer.print_type(T),
+            'rep_type': display_raw(self.rep_type) if self.error else printer.print_type(self.rep_type),
+            'pred': display_raw(self.pred) if self.error else display_term(self.pred),
+            'witness': self.witness,
+            'abs': self.abs_name,
+            'rep': self.rep_name
+        }
+
+    def parse_edit(self, edit_data):
+        T = parser.parse_type(edit_data['type'], check_type=False)
+        self.parse({**edit_data, 'name': T.name, 'args': [argT.name for argT in T.args]})
+
+    def export_json(self):
+        with global_setting(unicode=True):
+            return {
+                'ty': 'type.def',
+                'name': self.name,
+                'args': self.args,
+                'rep_type': self.rep_type if self.error else printer.print_type(self.rep_type),
+                'pred': self.pred if self.error else export_term(self.pred),
+                'witness': self.witness,
+                'abs': self.abs_name,
+                'rep': self.rep_name
+            }
+
 class Header(Item):
     """Header"""
     def __init__(self):
@@ -1057,6 +1199,7 @@ item_table = {
     'def.pred': Inductive,
     'type.ax': AxType,
     'type.ind': Datatype,
+    'type.def': TypeDef,
     'header': Header
 }
 

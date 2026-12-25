@@ -149,6 +149,10 @@ def meaning(c: Term, items: Iterable[Any]) -> dict[str, Term]:
             if any(c.name == k["name"] and _may_overlap(k["type"], c.T) for k in item.constrs):
                 for n, p in _theorems(item).items():
                     put(n, p)
+        elif item.ty == "type.def":
+            if c.name in (item.abs_name, item.rep_name):
+                for n, p in _theorems(item).items():
+                    put(n, p)
         elif item.ty == "thm.ax":
             if any(c.name == d.name and _may_overlap(d.T, c.T)
                    for d in item.prop.get_consts()):
