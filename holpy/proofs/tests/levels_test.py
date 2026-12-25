@@ -17,7 +17,7 @@ from holpy.proofs import (
     level_of,
     oracles,
 )
-from holpy.proofs.levels import ORACLES
+from holpy.proofs.levels import ORACLES, _is_expandable_macro
 from holpy.proofs.jsonio import dumps_theory
 from holpy.server import items, server
 from holpy.syntax import parser
@@ -133,7 +133,9 @@ def _required_level(proof: list[dict]) -> Level:
         index == last or line.get("rule") == "sorry"
         for index, line in enumerate(proof)
     ):
-        return Level.ANNOTATED
+        # Such a proof is primitive as it stands if none of its lines is a macro.
+        macro = any(_is_expandable_macro(str(line.get("rule", ""))) for line in proof)
+        return Level.ANNOTATED if macro else Level.PRIMITIVE
     return Level.MACRO
 
 

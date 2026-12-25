@@ -10,11 +10,12 @@ from typing import Any, Iterator
 from holpy.kernel import report as proof_report
 from holpy.kernel import theory
 from holpy.kernel.proof import ItemID
+from holpy.kernel.term import Inst, Term
 from holpy.kernel.thm import primitive_deriv
 from holpy.logic import basic, context
 from holpy.server import items, server
 from holpy.syntax import printer
-from holpy.syntax.settings import global_setting
+from holpy.syntax.settings import global_setting, settings
 
 __all__ = [
     "Level",
@@ -215,6 +216,10 @@ def _wrapper(item: Any, original: dict | None) -> dict:
     if original is not None:
         source = original
         th = original["th"] if _has_th(original) else printed["th"]
+        if original["rule"] == "intros" and len(item.id.id) > 1 and settings.typed_vars:
+            # The parser reads the statement of an ``intros`` line in the
+            # context around its subproof. A ``subproof`` line has no such rule.
+            th = printed["th"]
     else:
         source = printed
         th = printed["th"]
@@ -240,10 +245,24 @@ def _collect_known(prf: Any, known: dict[tuple[int, ...], Any]) -> None:
             _collect_known(item.subproof, known)
 
 
+def _terms_of(item: Any) -> Iterator[Term]:
+    """The terms printed for a proof item: its statement and arguments."""
+    if item.th is not None:
+        yield from item.th.hyps
+        yield item.th.prop
+    args = item.args if isinstance(item.args, (tuple, list)) else (item.args,)
+    for arg in args:
+        if isinstance(arg, Term):
+            yield arg
+        elif isinstance(arg, Inst):
+            yield from (t for t in arg.values() if isinstance(t, Term))
+
+
 def _expand_proof(
     prf: Any,
     known: dict[tuple[int, ...], Any],
     original: dict[str, dict],
+    types: dict[str, set[Any]],
     *,
     from_expansion: bool,
 ) -> list[dict]:
@@ -252,10 +271,16 @@ def _expand_proof(
     The output is the flat line list used by theory JSON: a macro's expansion
     follows its ``subproof`` wrapper in id order.  ``known`` is updated as new
     expansion lines appear, so later macros can use them as ``prevs``.
+    ``types`` collects the types at which each free variable occurs.
     """
     result: list[dict] = []
     for item in prf.items:
         known[item.id.id] = item.th
+        if item.rule == "variable":
+            types.setdefault(item.args[0], set()).add(item.args[1])
+        for t in _terms_of(item):
+            for v in t.get_vars():
+                types.setdefault(v.name, set()).add(v.T)
         source = None if from_expansion else original.get(str(item.id))
 
         if item.subproof is not None:
@@ -265,6 +290,7 @@ def _expand_proof(
                     item.subproof,
                     known,
                     original,
+                    types,
                     from_expansion=from_expansion,
                 )
             )
@@ -286,6 +312,7 @@ def _expand_proof(
                     expansion,
                     known,
                     original,
+                    types,
                     from_expansion=True,
                 )
             )
@@ -308,11 +335,22 @@ def _expand_primitive(proof: list[dict], ctx: ProofContext) -> list[dict]:
     known: dict[tuple[int, ...], Any] = {}
     _collect_known(state.prf, known)
     original = {str(line.get("id", "")): line for line in proof}
-    # Print in the theorem's own context, as _printed_th does.
-    with _installed(ctx), global_setting(unicode=True, highlight=False):
-        return _expand_proof(
-            state.prf, known, original, from_expansion=False
-        )
+
+    def expanded(typed_vars: frozenset[str]) -> tuple[list[dict], dict[str, set[Any]]]:
+        # Print in the theorem's own context, as _printed_th does.
+        with _installed(ctx), global_setting(
+            unicode=True, highlight=False, typed_vars=typed_vars
+        ):
+            types = {name: {T} for name, T in context.ctxt.vars.items()}
+            return _expand_proof(
+                state.prf, known, original, types, from_expansion=False
+            ), types
+
+    result, types = expanded(frozenset())
+    # Expansions can use one name at several types, also through a variable a
+    # subproof declares. The type then has to be printed wherever it occurs.
+    several = frozenset(name for name, Ts in types.items() if len(Ts) > 1)
+    return expanded(several)[0] if several else result
 
 
 def _collapse_expanded(proof: list[dict]) -> list[dict]:

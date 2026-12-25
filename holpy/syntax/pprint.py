@@ -286,6 +286,7 @@ def get_ast_term(t, *, annotate_vars: bool = False):
             tuple(sorted(context.ctxt.vars.items())),
             tuple(sorted(context.ctxt.svars.items())),
             tuple(sorted(context.ctxt.defs.items())),
+            settings.typed_vars,
         ))
     key = tuple(key)
     if key in term_ast:

@@ -8,6 +8,8 @@ from holpy.kernel.term import Term
 from holpy.kernel import term
 from holpy.kernel import theory
 from holpy.logic import context
+from holpy.syntax import operator
+from holpy.syntax.settings import settings
 from holpy.util import unionfind
 
 
@@ -219,7 +221,9 @@ def infer_printed_type(t, *, annotate_vars: bool = False):
     The algorithm is as follows:
     1. Replace all constant types with None.  When *annotate_vars* is true,
        variable and schematic-variable types are cleared as well, so that
-       they can be annotated if inference does not recover them.
+       they can be annotated if inference does not recover them. Variables in
+       ``settings.typed_vars``, and those with another type than the declared
+       one or with several types in the term, are annotated in any case.
     2. Apply type-inference on the resulting type.
     3. For the first internal type variable that appears, find a constant
        whose type contains that variable, set that constant to print_type.
@@ -227,6 +231,14 @@ def infer_printed_type(t, *, annotate_vars: bool = False):
     
     """
     from holpy.logic.context import Context
+
+    def is_symbol(t):
+        """Whether the head of an application is printed as an operator or binder."""
+        op = operator.get_info_for_fun(t.head) if t.is_comb() else None
+        if op is not None:
+            return len(t.args) == (2 if op.arity == operator.BINARY else 1)
+        return t.is_comb() and len(t.args) == 1 and t.arg.is_abs() and \
+            operator.get_binder_info_for_fun(t.head) is not None
 
     def clear_const_type(t):
         if t.is_const() and not hasattr(t, "print_type"):
@@ -257,6 +269,25 @@ def infer_printed_type(t, *, annotate_vars: bool = False):
             t.var_T = t.backup_var_T
             recover_const_type(t.body)
 
+    def mark_vars(t, names):
+        """Print the type of every occurrence of the variables ``names``."""
+        if t.is_var() and t.name in names:
+            t.print_type = True
+            t.backup_var_T = t.T
+        elif t.is_comb():
+            mark_vars(t.fun, names)
+            mark_vars(t.arg, names)
+        elif t.is_abs():
+            mark_vars(t.body, names)
+
+    if annotate_vars:
+        # Inference gives a name one type, the declared one if there is one.
+        types = dict(context.ctxt.vars)
+        names = set(settings.typed_vars)
+        names.update(v.name for v in t.get_vars() if types.setdefault(v.name, v.T) != v.T)
+        if names:
+            mark_vars(t, names)
+
     for i in range(100):
         clear_const_type(t)
         type_infer(t, forbid_internal=False)
@@ -265,7 +296,7 @@ def infer_printed_type(t, *, annotate_vars: bool = False):
             return any(is_internal_type(subT) for subT in T.get_tsubs())
 
         to_replace, to_replaceT = None, None
-        def find_to_replace(t):
+        def find_to_replace(t, skip_symbols=False):
             nonlocal to_replace, to_replaceT
             if (t.is_zero() or t.is_one() or \
                 (t.is_comb('of_nat', 1) and t.arg.is_binary() and t.arg.dest_binary() >= 2)) and \
@@ -290,12 +321,19 @@ def infer_printed_type(t, *, annotate_vars: bool = False):
                     if to_replace is None or t.var_T.size() < to_replaceT.size():
                         to_replace = t
                         to_replaceT = t.var_T
-                find_to_replace(t.body)
+                find_to_replace(t.body, skip_symbols)
+            elif skip_symbols and is_symbol(t):
+                for arg in t.args:
+                    find_to_replace(arg, skip_symbols)
             elif t.is_comb():
-                find_to_replace(t.fun)
-                find_to_replace(t.arg)
+                find_to_replace(t.fun, skip_symbols)
+                find_to_replace(t.arg, skip_symbols)
 
-        find_to_replace(t)
+        # A type cannot be printed on an operator symbol, so in proofs, where every type must
+        # be recovered, look for another place first.
+        find_to_replace(t, skip_symbols=annotate_vars)
+        if to_replace is None:
+            find_to_replace(t)
         recover_const_type(t)
 
         if to_replace is None:
