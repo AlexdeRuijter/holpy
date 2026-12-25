@@ -281,9 +281,10 @@ has the kernel check every proof in it.
 What rewrites what: ``by(L.lemma)`` rewrites the claim with an equation or iff lemma, and
 a rule list ``(L.a, L.b)`` rewrites the claim's left side with each rule in turn until it
 reaches the right side; a cited equation fact rewrites a chain link or a plain claim
-(``by(e, h)``, until the claim is ``h`` or a fact in scope), and nothing rewrites
-under a binder (``lambda``, ``all``, ``The``): unfold such a claim inside a ``for`` block,
-one instance at a time. ``by(...)`` takes at most one lemma besides facts; give several as
+(``by(e, h)``, until the claim is ``h`` or a fact in scope; ``h`` may be an equation too).
+An equation without conditions also rewrites under a binder (``lambda``, ``all``, the body of
+a sum), every instance at once; one with a condition does not, because the condition has to be
+shown for each value: prove the equation inside a ``for`` block first. ``by(...)`` takes at most one lemma besides facts; give several as
 a rule list ``by((L.a, L.b))``, or split the step. A body of ``...`` is only a whole body
 (a statement without proof), not a placeholder after other steps.
 

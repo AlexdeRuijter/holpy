@@ -28,7 +28,7 @@ from holpy.pyproof.library import LibraryName
 from holpy.pyproof.locals import LocalValue
 from holpy.pyproof.rules import as_rule, beta, beta_pt
 from holpy.pyproof.matching import _Matching
-from holpy.pyproof.rewriting import _Rewriting
+from holpy.pyproof.rewriting import _Rewriting, congruence
 from holpy.pyproof.scoping import _Scoping, split_facts
 from holpy.pyproof import session
 from holpy.pyproof import eventually
@@ -1302,10 +1302,13 @@ class _Compiler(_Terms, _Discharge, _Rewriting, _Matching, _Bindings, _Scoping):
                 if got is not None:
                     self.uses.append(f"{claim} by fact {f.prop}, up to ~/eta")
                     return got
+            rewriting = (", and rewriting with the equations among them does not give it"
+                         if any(as_rule(f).concl.is_equals() for f in cited) else "")
+            note = next(filter(None, (self.binder_note(claim, f) for f in cited)), "")
             raise PyProofError(f"{where}\n  none of the cited facts "
                                f"({', '.join(str(f.prop) for f in cited) or 'none'}) is the "
                                f"claim, a ∀ instance of it, or a conditional fact whose "
-                               f"conditions hold\n  facts in scope:\n{scope}"
+                               f"conditions hold{rewriting}{note}\n  facts in scope:\n{scope}"
                                + self.order_hint(claim, facts))
         if self.is_induct_call(lemma_args[0]):
             return self.by_induct(st, claim, cited, facts, lemma_args[0], where)
@@ -1410,6 +1413,23 @@ class _Compiler(_Terms, _Discharge, _Rewriting, _Matching, _Bindings, _Scoping):
                 return self.rewrite_with(claim.lhs, claim.rhs, eqs, "", "")
             except PyProofError:
                 pass
+            for k, (_, h) in enumerate(eqs):  # one of them is the equation the claim becomes
+                if len(eqs) < 2:
+                    break
+                try:
+                    link = self.rewrite_with(claim, None, eqs[:k] + eqs[k + 1:], "", "")
+                except PyProofError:
+                    continue
+                for f in (h, beta_pt(h).symmetric() if h.prop.is_equals() else h):
+                    if beta(f.prop) == beta(link.rhs):
+                        return link.symmetric().equal_elim(beta_pt(f))
+            for k, (_, h) in enumerate(eqs):  # or the others rewrite it into the claim
+                got = self.rewrite_facts(claim, [h], eqs[:k] + eqs[k + 1:]) if eqs[1:] else None
+                if got is not None:
+                    return got
+        got = congruence(claim, cited)
+        if got is not None:
+            return got
         pool = others + [f for f in facts if all(f is not g for g in cited)]
         try:
             link = self.rewrite_with(claim, None, eqs, "", "")  # claim = claim'

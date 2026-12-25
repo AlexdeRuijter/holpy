@@ -21,6 +21,7 @@ from holpy.pyproof.discharge import DEPTH
 from holpy.pyproof.errors import PyProofError
 from holpy.pyproof.registries import RESOLVERS
 from holpy.pyproof.rules import as_rule, beta, beta_pt
+from holpy.util.name import get_variant_name
 
 
 def subterms(t: Term) -> Iterator[Term]:
@@ -65,6 +66,69 @@ def numeral_hint(*terms: Term) -> str:
     return ("\n  numerals: " + "; ".join(notes) + ". Lemma patterns match the defined form, "
             "not the numeral: unfold it first, e.g. by(L." + notes[0].split(" by ")[1]
             + ", ...)")
+
+
+def congruence(claim: Term, facts: list[ProofTerm]) -> ProofTerm | None:
+    """``claim`` from the equations among ``facts`` as they stand, by equational reasoning
+    (transitivity, ``f a = f b`` from ``a = b``), or from another fact that they take to it."""
+    eqs = [beta_pt(f) for f in facts if f.prop.is_equals()]
+    if not eqs:
+        return None
+    rest = [] if claim.is_equals() else [f for f in facts if not f.prop.is_equals()
+                                         and f.prop.head == claim.head]
+    for prevs in [eqs] if claim.is_equals() else [[*eqs, beta_pt(f)] for f in rest]:
+        try:
+            pt = ProofTerm("congruence", claim, prevs)
+            if pt.prop == claim:
+                return pt
+        except Exception:
+            continue
+    return None
+
+
+class rule_conv(conv.Conv):
+    """Rewrite a term that an equation without conditions matches, with the instance that fits."""
+
+    def __init__(self, pt: ProofTerm, backward: bool):
+        self.rule, self.backward = as_rule(pt), backward
+        eq = self.rule.concl
+        self.side = eq.arg if backward else eq.arg1
+
+    def get_proof_term(self, t: Term) -> ProofTerm:
+        try:
+            inst = matcher.first_order_match(self.side, t)
+        except matcher.MatchException:
+            raise conv.ConvException("rule_conv") from None
+        if any(v.name not in inst for v in self.rule.bound):
+            raise conv.ConvException("rule_conv")
+        eq = beta_pt(self.rule.apply(inst, []))
+        return eq.symmetric() if self.backward else eq
+
+
+def sweep(cv: conv.Conv, t: Term, used: set[str]) -> ProofTerm:
+    """``t = t'`` by ``cv`` at the outermost terms it applies to, also under binders. ``used``
+    are the names in hypotheses, which a bound variable must not take when it is opened."""
+    try:
+        return cv.get_proof_term(t)
+    except conv.ConvException:
+        pass
+    if t.is_comb():
+        return sweep(cv, t.fun, used).combination(sweep(cv, t.arg, used))
+    if t.is_abs():
+        v, body = t.dest_abs(get_variant_name(
+            t.var_name, sorted(used | {x.name for x in t.get_vars()})))
+        pt = sweep(cv, body, used | {v.name})
+        return ProofTerm.reflexive(t) if pt.is_reflexive() else pt.abstraction(v)
+    return ProofTerm.reflexive(t)
+
+
+def under_binder(t: Term) -> Iterator[Term]:
+    """The bodies of the abstractions in ``t``, each with a fresh variable for the bound one."""
+    for sub in subterms(t):
+        if sub.is_abs():
+            body = sub.dest_abs(None)[1]
+            yield body
+            yield from under_binder(body)
 
 
 class _Rewriting:
@@ -223,7 +287,53 @@ class _Rewriting:
             if target is None or res.prop.arg == target:
                 return res
             first = first or res
+        if first is None or target is not None:
+            res = self.rewrite_everywhere(term, pt, backward)
+            if res is not None and (first is None or res.prop.arg == target):
+                return res
         return first
+
+    @staticmethod
+    def rewrite_everywhere(term: Term, pt: ProofTerm, backward: bool) -> ProofTerm | None:
+        """``term = term'`` with every instance of an equation without conditions rewritten,
+        also under ``λ``, ``∀`` and in the bodies of sums and sets."""
+        rule = as_rule(pt)
+        if rule.pats or not rule.concl.is_equals():
+            return None
+        side, other = rule.concl.arg1, rule.concl.arg
+        if backward:
+            side, other = other, side
+        if side.is_svar() or side.is_number() or (backward and side.is_var()):
+            return None
+        if not set(other.get_svars()) <= set(side.get_svars()):
+            return None  # the other side would be left with unknowns
+        try:
+            res = sweep(rule_conv(pt, backward), term, {v.name for h in pt.hyps
+                                                        for v in h.get_vars()})
+            res = res.on_rhs(conv.beta_norm_conv())
+        except Exception:
+            return None
+        return res if res.prop.arg != term else None
+
+    @staticmethod
+    def binder_note(term: Term, pt: ProofTerm) -> str:
+        """Why a conditional equation that fits only under a binder does not rewrite."""
+        rule = as_rule(pt)
+        if not rule.pats or not rule.concl.is_equals():
+            return ""
+        for body in under_binder(term):
+            for sub in subterms(body):
+                for side in (rule.concl.arg1, rule.concl.arg):
+                    if side.is_svar() or side.is_var() or sub.is_abs():
+                        continue
+                    try:
+                        matcher.first_order_match(side, sub)
+                    except matcher.MatchException:
+                        continue
+                    return (f"\n  it fits `{sub}` under a binder, where an equation with a "
+                            "condition is not used: prove the equation for one value in a "
+                            "`for` block, where its condition can be shown")
+        return ""
 
     def rewrite_with(self, lhs: Term, rhs: Term | None, eqs: list[tuple[str, ProofTerm]],
                      where: str, label: str) -> ProofTerm:
@@ -250,6 +360,7 @@ class _Rewriting:
                 raise PyProofError(f"{where}\n  {label}: {name} does not rewrite "
                                    f"{link.rhs} in either direction (conditions that cannot be "
                                    "discharged count as not applying)"
+                                   + self.binder_note(link.rhs, eq)
                                    + numeral_hint(link.rhs))
             link = link.transitive(pick)
         if rhs is not None and link.rhs != rhs:

@@ -8,6 +8,13 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- **Equations rewrite under binders** (pyproof). With `e: all(f(i) == g(i) for i in nat)`, `by(e)`
+  proves that two sums over `f` and `g` are equal, or takes `all(f(i) <= c ...)` to
+  `all(g(i) <= c ...)`. An equation with a condition is still only used outside a binder, and
+  the error says so.
+- **`by(e, h)` with an equation `h`** (pyproof): `x == y` and `f(x) == z` give `f(y) == z`. All
+  cited equations were rules before, so none could be the one to arrive at. `by(auto)` also
+  reasons with the equations among its facts.
 - **Names stay after a block** (pyproof), as in Python. A fact named inside `if` or `for` can be
   cited after the block, however deep it was bound: `a: Q(x) = ...` inside `for x in nat:`,
   `if P(x):` is then "for all x, P(x) implies Q(x)". Before, only the name of the last step

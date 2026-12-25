@@ -17,6 +17,7 @@ import holpy.macros.linarith  # noqa: F401  (registers nat_linarith, real_linari
 from holpy.macros.embedded import EMBEDDINGS, embedded_linarith  # also registers int_linarith, ...
 from holpy.macros.semiring import expand_powers  # also registers semiring_norm, real_ring
 from holpy.pyproof import eventually, nonlinear, realarith, taut
+from holpy.pyproof.rewriting import congruence
 from holpy.pyproof.rules import as_rule, beta, beta_pt
 from holpy.pyproof.basis import declare_basis
 from holpy.pyproof.compiler import _Compiler
@@ -720,6 +721,18 @@ def _resolve_arith(c: _Compiler, st: ast.Assert, claim: Term, cited: list[ProofT
 register_auto_solver("arith", _arith_applies, _resolve_arith)
 # last: it only adds something where linarith failed, and is the slowest to fail
 register_auto_solver("nlinarith", _nlinarith_applies, _resolve_nlinarith)
+
+
+def _congruence_run(c: _Compiler, st: ast.Assert, claim: Term, cited: list[ProofTerm],
+                    facts: list[ProofTerm]) -> ProofTerm:
+    got = congruence(claim, cited or facts)
+    if got is None:
+        raise PyProofError("the equations among the facts do not give the claim")
+    return got
+
+
+register_auto_solver("congruence", lambda c, claim, facts: any(f.prop.is_equals() for f in facts),
+                     _congruence_run)
 
 
 def _relevant(claim: Term, facts: list[ProofTerm]) -> list[ProofTerm]:
