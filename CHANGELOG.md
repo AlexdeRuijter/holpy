@@ -23,6 +23,11 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - **Chernoff's bound** (library, theory `concentration`): `chernoff` for sums of independent
   variables and `chernoff_mean` for variables with the same exponential moment, proved in HolPy
   without an import.
+- **Cramér's theorem** (library, new theory `cramer`, 36 theorems) for sums of independent bounded
+  variables with the same exponential moments: the mean of `n` variables is near `x` at least with
+  probability `exp (-(n (R + e)))` for large `n` if `R` bounds `u x - log E exp (u X)` for all `u`
+  (`cramer_lower`), and at most with probability `exp (-(n R))` if `R` is below it for some `u`
+  (`cramer_upper`). Proved in HolPy, without an import or a change of measure.
 
 ### Changed
 

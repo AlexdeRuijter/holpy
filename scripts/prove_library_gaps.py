@@ -873,6 +873,7 @@ PYPROOF_THEORIES = [
     "probability",
     "product_probability",
     "concentration",
+    "cramer",
 ]
 
 
