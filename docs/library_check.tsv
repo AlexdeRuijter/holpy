@@ -1564,6 +1564,86 @@ probability	optional_stopping	noproof		martingale M P F X ⟶ (∀n. {w. T w ≤
 probability	doob_maximal	noproof		submartingale M P F X ⟶ (∀k. ∀w. 0 ≤ X k w) ⟶ 0 ≤ c ⟶ has_expect M P (X n) p ⟶ c * P ({w. ∃k. k ≤ n ∧ c ≤ X k w}) ≤ p	0		0.00	
 probability	submartingale_convergence	noproof		submartingale M P F X ⟶ (∀n. ∀p. has_expect M P (λw. abs (X n w)) p ⟶ p ≤ b) ⟶ P ({w. ∃l. seq_lim (λn. X n w) l}) = 1	0		0.00	
 probability	fubini	noproof		(∀r. joint_event M N (λx. λy. f x y ≤ r)) ⟶ (∀x. has_expect N Q (λy. abs (f x y)) (g x)) ⟶ has_expect M P g c ⟶ (∀x. has_expect N Q (λy. f x y) (G x)) ⟶ (∀y. has_expect M P (λx. f x y) (H y)) ⟶ (∃r. has_expect M P G r ∧ has_expect N Q H r)	0		0.00	
+product_probability	class_same	ok		K S ⟶ (∀x. ∀y. S x y ⟷ T x y) ⟶ K T	16		0.01	
+product_probability	lambda_least_class	ok		lambda_class G (λR. lambda_least G R)	145		0.14	
+product_probability	lambda_least_in	ok		lambda_least G R ⟶ lambda_class G K ⟶ K R	6		0.00	
+product_probability	lambda_not	ok		lambda_class G K ⟶ K S ⟶ K (λx. λy. ¬(S x y))	15		0.02	
+product_probability	lambda_union	ok		lambda_class G K ⟶ (∀n. K (S n)) ⟶ (∀m. ∀n. ∀x. ∀y. S m x y ∧ S n x y ⟶ m = n) ⟶ K (λx. λy. ∃n. S n x y)	24		0.04	
+product_probability	lambda_or	ok		lambda_class G K ⟶ K S ⟶ K T ⟶ (∀x. ∀y. ¬(S x y ∧ T x y)) ⟶ K (λx. λy. S x y ∨ T x y)	1253		0.78	
+product_probability	lambda_minus	ok		lambda_class G K ⟶ K S ⟶ K (λx. λy. S x y ∧ T x y) ⟶ K (λx. λy. S x y ∧ ¬(T x y))	347		0.15	
+product_probability	lambda_and_from	ok		lambda_least G S ⟶ (∀T1. G T1 ⟶ lambda_least G (λx. λy. S x y ∧ T1 x y)) ⟶ lambda_least G T ⟶ lambda_least G (λx. λy. S x y ∧ T x y)	606		0.32	
+product_probability	lambda_and	ok		(∀S1. ∀T1. G S1 ∧ G T1 ⟶ G (λx. λy. S1 x y ∧ T1 x y)) ⟶ lambda_least G S ⟶ lambda_least G T ⟶ lambda_least G (λx. λy. S x y ∧ T x y)	310		0.32	
+product_probability	lambda_before	ok		(∀S1. ∀T. G S1 ∧ G T ⟶ G (λx. λy. S1 x y ∧ T x y)) ⟶ (∀k. lambda_least G (S k)) ⟶ lambda_least G (λx. λy. ∃k. k < n ∧ S k x y)	1520		0.66	
+product_probability	lambda_least_union	ok		(∀S1. ∀T. G S1 ∧ G T ⟶ G (λx. λy. S1 x y ∧ T x y)) ⟶ (∀k. lambda_least G (S k)) ⟶ lambda_least G (λx. λy. ∃n. S n x y)	752		0.52	
+product_probability	pi_lambda	ok		(∀S. ∀T. G S ∧ G T ⟶ G (λx. λy. S x y ∧ T x y)) ⟶ lambda_class G K ⟶ (∀C. (∀S. G S ⟶ C S) ⟶ (∀S. C S ⟶ C (λx. λy. ¬(S x y))) ⟶ (∀S. (∀n::nat. C (S n)) ⟶ C (λx. λy. ∃n. S n x y)) ⟶ C R) ⟶ K R	129		0.09	
+product_probability	joint_induct	ok		joint_event M N R ⟶ (∀A. ∀B. A ∈ M ⟶ B ∈ N ⟶ K (λx. λy. x ∈ A ∧ y ∈ B)) ⟶ (∀S. K S ⟶ K (λx. λy. ¬(S x y))) ⟶ (∀S. (∀n::nat. K (S n)) ∧ (∀m. ∀n. ∀x. ∀y. S m x y ∧ S n x y ⟶ m = n) ⟶ K (λx. λy. ∃n. S n x y)) ⟶ K R	1344		1.22	
+product_probability	joint_spaces	ok		joint_event M N R ⟶ sigma_algebra M ∧ sigma_algebra N	18		0.02	
+product_probability	slices_union	ok		prob_space N Q ⟶ (∀n. {y. S n x y} ∈ N) ⟶ (∀m. ∀n. ∀y. S m x y ∧ S n x y ⟶ m = n) ⟶ seq_lim (psum (λn. Q ({y. S n x y}))) (Q ({y. ∃n. S n x y}))	379		0.18	
+product_probability	slice_rectangle	ok		prob_space N Q ⟶ Q B * (if x ∈ A then 1 else 0) = Q ({y. x ∈ A ∧ y ∈ B})	400		0.16	
+product_probability	tonelli_event	ok		prob_space N Q ⟶ joint_event M N R ⟶ (∀x. {y. R x y} ∈ N) ∧ random_var M (λx. Q ({y. R x y}))	1162		0.77	
+product_probability	expect_psum	ok		prob_space M P ⟶ (∀i. has_expect M P (X i) (p i)) ⟶ has_expect M P (λw. psum (λi. X i w) n) (psum p n)	498		0.11	
+product_probability	expect_slices_union	ok		prob_space M P ⟶ prob_space N Q ⟶ (∀n. ∀x. {y. S n x y} ∈ N) ⟶ (∀n. has_expect M P (λx. Q ({y. S n x y})) (r n)) ⟶ (∀m. ∀n. ∀x. ∀y. S m x y ∧ S n x y ⟶ m = n) ⟶ (∃z. has_expect M P (λx. Q ({y. ∃n. S n x y})) z ∧ seq_lim (psum r) z)	466		0.22	
+product_probability	joint_flip	ok		joint_event M N R ⟶ joint_event N M (λy. λx. R x y)	475		0.30	
+product_probability	joint_prob_swap	ok		prob_space M P ⟶ prob_space N Q ⟶ joint_event M N R ⟶ (∃r. has_expect M P (λx. Q ({y. R x y})) r ∧ has_expect N Q (λy. P ({x. R x y})) r)	2312		2.01	
+product_probability	joint_probI	ok		prob_space M P ⟶ prob_space N Q ⟶ joint_event M N R ⟶ has_expect M P (λx. Q ({y. R x y})) r ⟶ joint_prob M P N Q R r	24		0.02	
+product_probability	joint_prob_exists	ok		prob_space M P ⟶ prob_space N Q ⟶ joint_event M N R ⟶ (∃r. joint_prob M P N Q R r)	51		0.04	
+product_probability	joint_prob_unique	ok		joint_prob M P N Q R r ⟶ joint_prob M P N Q R s ⟶ r = s	33		0.03	
+product_probability	joint_prob_bounds	ok		joint_prob M P N Q R r ⟶ 0 ≤ r ∧ r ≤ 1	118		0.05	
+product_probability	joint_event_rectangle	ok		sigma_algebra M ⟶ sigma_algebra N ⟶ A ∈ M ⟶ B ∈ N ⟶ joint_event M N (λx. λy. x ∈ A ∧ y ∈ B)	96		0.19	
+product_probability	joint_event_not	ok		joint_event M N R ⟶ joint_event M N (λx. λy. ¬(R x y))	46		0.07	
+product_probability	joint_event_union	ok		(∀n. joint_event M N (S n)) ⟶ joint_event M N (λx. λy. ∃n. S n x y)	49		0.07	
+product_probability	joint_prob_rectangle	ok		prob_space M P ⟶ prob_space N Q ⟶ A ∈ M ⟶ B ∈ N ⟶ joint_prob M P N Q (λx. λy. x ∈ A ∧ y ∈ B) (P A * Q B)	171		0.05	
+product_probability	joint_prob_not	ok		joint_prob M P N Q R r ⟶ joint_prob M P N Q (λx. λy. ¬(R x y)) (1 - r)	279		0.08	
+product_probability	joint_prob_union	ok		(∀n. joint_prob M P N Q (S n) (r n)) ⟶ (∀m. ∀n. ∀x. ∀y. S m x y ∧ S n x y ⟶ m = n) ⟶ (∃z. joint_prob M P N Q (λx. λy. ∃n. S n x y) z ∧ seq_lim (psum r) z)	159		0.11	
+product_probability	joint_prob_only	ok		joint_prob M P N Q R r ⟶ (∀A. ∀B. A ∈ M ⟶ B ∈ N ⟶ V (λx. λy. x ∈ A ∧ y ∈ B) = P A * Q B) ⟶ (∀S. joint_event M N S ⟶ V (λx. λy. ¬(S x y)) = 1 - V S) ⟶ (∀S. (∀n. joint_event M N (S n)) ∧ (∀m. ∀n. ∀x. ∀y. S m x y ∧ S n x y ⟶ m = n) ⟶ seq_lim (psum (λn. V (S n))) (V (λx. λy. ∃n. S n x y))) ⟶ V R = r	357		0.60	
+product_probability	step_sum	ok		0 ≤ y ⟶ 0 < d ⟶ (of_nat N * d < y ⟶ psum (λi. if of_nat i * d < y then d else 0) N = of_nat N * d) ∧ (y ≤ of_nat N * d ⟶ y ≤ psum (λi. if of_nat i * d < y then d else 0) N ∧ psum (λi. if of_nat i * d < y then d else 0) N ≤ y + d)	901		0.37	
+product_probability	step_expect	ok		prob_space M P ⟶ random_var M X ⟶ has_expect M P (λw. psum (λi. if of_nat i * d < X w then d else 0) n) (psum (λi. d * P ({w. of_nat i * d < X w})) n)	419		0.16	
+product_probability	layer_cake	ok		has_expect M P X p ⟶ (∀w. 0 ≤ X w) ⟶ (∀w. X w ≤ of_nat n * d) ⟶ 0 < d ⟶ p ≤ psum (λi. d * P ({w. of_nat i * d < X w})) n ∧ psum (λi. d * P ({w. of_nat i * d < X w})) n ≤ p + d	169		0.07	
+product_probability	grid	ok		∃n. B ≤ of_nat n * (1 / (of_nat k + 1))	383		0.08	
+product_probability	joint_level	ok		(∀r. joint_event M N (λx. λy. f x y ≤ r)) ⟶ joint_event M N (λx. λy. c < f x y)	115		0.04	
+product_probability	slices_rv	ok		prob_space N Q ⟶ (∀r. joint_event M N (λx1. λy. f x1 y ≤ r)) ⟶ random_var N (f x)	58		0.02	
+product_probability	layer_limit	ok		has_expect M P X p ⟶ (∀w. 0 ≤ X w) ⟶ (∀w. X w ≤ K) ⟶ (∀k. K ≤ of_nat (n k) * (1 / (of_nat k + 1))) ⟶ seq_lim (λk. psum (λi. 1 / (of_nat k + 1) * P ({w. of_nat i * (1 / (of_nat k + 1)) < X w})) (n k)) p	380		0.18	
+product_probability	tonelli_bounded	ok		prob_space N Q ⟶ sigma_algebra M ⟶ (∀r. joint_event M N (λx. λy. f x y ≤ r)) ⟶ (∀x. ∀y. 0 ≤ f x y) ⟶ (∀x. ∀y. f x y ≤ K) ⟶ (∃G. random_var M G ∧ (∀x. has_expect N Q (f x) (G x)))	446		0.38	
+product_probability	tonelli_layers	ok		(∀x. has_expect N Q (f x) (G x)) ⟶ has_expect M P G g ⟶ (∀x. ∀y. 0 ≤ f x y) ⟶ (∀x. ∀y. f x y ≤ of_nat n * d) ⟶ 0 < d ⟶ (∀i. has_expect M P (λx. Q ({y. of_nat i * d < f x y})) (r i)) ⟶ g ≤ psum (λi. d * r i) n ∧ psum (λi. d * r i) n ≤ g + d	231		0.11	
+product_probability	fubini_bounded	ok		prob_space M P ⟶ prob_space N Q ⟶ (∀r. joint_event M N (λx. λy. f x y ≤ r)) ⟶ (∀x. ∀y. 0 ≤ f x y) ⟶ (∀x. ∀y. f x y ≤ K) ⟶ (∃G. ∃H. ∃g. (∀x. has_expect N Q (f x) (G x)) ∧ (∀y. has_expect M P (λx. f x y) (H y)) ∧ has_expect M P G g ∧ has_expect N Q H g)	1940		0.81	
+product_probability	generated_in	ok		generated X A ⟶ sigma_algebra C ⟶ random_var C X ⟶ A ∈ C	6		0.19	
+product_probability	generated_le	ok		generated X ({w. X w ≤ c})	12		0.01	
+product_probability	generated_all	ok		generated X ({w. true})	70		0.04	
+product_probability	sigma_algebraI	ok		{w. true} ∈ C ⟶ (∀A. A ∈ C ⟶ {w. ¬(w ∈ A)} ∈ C) ⟶ (∀S. (∀n::nat. S n ∈ C) ⟶ {w. ∃n. w ∈ S n} ∈ C) ⟶ sigma_algebra C	273		0.15	
+product_probability	pi_lambda_step	ok		G0 ∈ G ⟶ (∀C1. sigma_algebra C1 ⟶ (∀S. S ∈ G ⟶ S ∈ C1) ⟶ A ∈ C1) ⟶ (∀S. {x. S x x} ∈ G ⟶ C S) ⟶ (∀S. C S ⟶ C (λx. λy. ¬(S x y))) ⟶ (∀S. (∀k::nat. C (S k)) ⟶ C (λx. λy. ∃k. S k x y)) ⟶ C (λx. λy. x ∈ A)	998		0.67	
+product_probability	pi_lambda_sets	ok		G0 ∈ G ⟶ (∀S. ∀T. S ∈ G ∧ T ∈ G ⟶ {w. w ∈ S ∧ w ∈ T} ∈ G) ⟶ (∀S. S ∈ G ⟶ S ∈ K) ⟶ {w. false} ∈ K ⟶ (∀S. S ∈ K ⟶ {w. ¬(w ∈ S)} ∈ K) ⟶ (∀S. (∀n::nat. S n ∈ K) ∧ (∀m. ∀n. ∀w. w ∈ S m ∧ w ∈ S n ⟶ m = n) ⟶ {w. ∃n. w ∈ S n} ∈ K) ⟶ (∀C. sigma_algebra C ⟶ (∀S. S ∈ G ⟶ S ∈ C) ⟶ A ∈ C) ⟶ A ∈ K	903		0.81	
+product_probability	indep_extend	ok		prob_space M P ⟶ random_var M X ⟶ W ∈ M ⟶ (∀c. P ({w. X w ≤ c ∧ w ∈ W}) = P ({w. X w ≤ c}) * P W) ⟶ generated X B ⟶ B ∈ M ∧ P ({w. w ∈ B ∧ w ∈ W}) = P B * P W	3341		2.66	
+product_probability	pprod_cong	ok		(∀i. i < n ⟶ u i = v i) ⟶ pprod u n = pprod v n	546		0.12	
+product_probability	pprod_pull	ok		k < n ⟶ pprod u n = u k * pprod (λi. if i = k then 1 else u i) n	1196		0.51	
+product_probability	event_below	ok		sigma_algebra M ⟶ (∀i. A i ∈ M) ⟶ {w. ∀i. i < n ⟶ w ∈ A i} ∈ M	251		0.11	
+product_probability	generated_base	ok		(∃c. ∀w. w ∈ S ⟷ X w ≤ c) ∨ (∀w. w ∈ S) ⟶ generated X S	295		0.16	
+product_probability	indep_base	ok		indep M P X ⟶ (∀i. (∃c. ∀w. w ∈ A i ⟷ X i w ≤ c) ∨ (∀w. w ∈ A i)) ⟶ P ({w. ∀i. i < n ⟶ w ∈ A i}) = pprod (λi. P (A i)) n	1197		1.17	
+product_probability	indep_replace	ok		k < n ⟶ P ({w. ∀i. i < n ⟶ w ∈ (if i = k then B else A i)}) = pprod (λi. P (if i = k then B else A i)) n ⟶ P ({w. w ∈ B ∧ w ∈ {w1. ∀i. i < n ⟶ ¬(i = k) ⟶ w1 ∈ A i}}) = P B * pprod (λi. if i = k then 1 else P (A i)) n	820		0.56	
+product_probability	base_same	ok		(∃c. ∀w. w ∈ A ⟷ X w ≤ c) ∨ (∀w. w ∈ A) ⟶ (∀w. w ∈ B ⟷ w ∈ A) ⟶ (∀w. Y w = X w) ⟶ (∃c. ∀w. w ∈ B ⟷ Y w ≤ c) ∨ (∀w. w ∈ B)	360		0.18	
+product_probability	indep_upto	ok		indep M P X ⟶ (∀A. (∀i. i < k ∧ generated (X i) (A i) ∨ (∃c. ∀w. w ∈ A i ⟷ X i w ≤ c) ∨ (∀w. w ∈ A i)) ⟶ P ({w. ∀i. i < n ⟶ w ∈ A i}) = pprod (λi. P (A i)) n)	2855		3.10	
+product_probability	indep_generated	ok		indep M P X ⟶ (∀i. i < n ⟶ generated (X i) (A i)) ⟶ P ({w. ∀i. i < n ⟶ w ∈ A i}) = pprod (λi. P (A i)) n	554		0.36	
+product_probability	weighted_layers	ok		prob_space M P ⟶ (∀c. has_expect M P (λw. if c < U w then W w else 0) (P ({w. c < U w}) * R)) ⟶ has_expect M P (λw. psum (λi. if of_nat i * d < U w then d else 0) n * W w) (psum (λi. d * P ({w. of_nat i * d < U w})) n * R)	1022		0.27	
+product_probability	mul_right	ok		x ≤ y ⟶ 0 ≤ z ⟶ x * z ≤ y * z	232		0.02	
+product_probability	close_enough	ok		0 ≤ R ⟶ (∀k. x ≤ y + 1 / (of_nat k + 1) * R ∧ y ≤ x + 1 / (of_nat k + 1) * R) ⟶ x = y	1442		0.20	
+product_probability	weighted_bounded	ok		has_expect M P U p ⟶ (∀w. 0 ≤ U w) ⟶ (∀w. U w ≤ K) ⟶ (∀w. 0 ≤ W w) ⟶ has_expect M P W R ⟶ (∀c. has_expect M P (λw. if c < U w then W w else 0) (P ({w. c < U w}) * R)) ⟶ has_expect M P (λw. U w * W w) (p * R)	974		0.27	
+product_probability	if_same	ok		p ⟷ q ⟶ (if p then x else 0) = (if q then x else 0)	231		0.15	
+product_probability	truncation_limit	ok		seq_lim (λm. min x (of_nat m)) x	347		0.05	
+product_probability	weighted_product	ok		has_expect M P U p ⟶ (∀w. 0 ≤ U w) ⟶ (∀w. 0 ≤ W w) ⟶ has_expect M P W R ⟶ (∀c. has_expect M P (λw. if c < U w then W w else 0) (P ({w. c < U w}) * R)) ⟶ has_expect M P (λw. U w * W w) (p * R)	2219		0.41	
+product_probability	pprod_put	ok		k < n ⟶ pprod (λi. if i = k then x else u i) n = x * pprod (λi. if i = k then 1 else u i) n	414		0.08	
+product_probability	pprod_out	ok		¬(k < n) ⟶ pprod (λi. if i = k then x else u i) n = pprod u n	80		0.01	
+product_probability	pprod_nonneg	ok		(∀i. 0 ≤ u i) ⟶ 0 ≤ pprod u n	180		0.02	
+product_probability	generated_indicator	ok		generated X A ⟶ generated X ({w. c < (if w ∈ A then 1 else 0)})	51		0.01	
+product_probability	pprod_one	ok		pprod (λi. 1) n = 1	155		0.02	
+product_probability	indicator_product	ok		(if w ∈ {w1. ∀i. i < n ⟶ w1 ∈ A i} then 1 else 0) = pprod (λi. if w ∈ A i then 1 else 0) n	496		0.12	
+product_probability	prod_indicators	ok		indep M P X ⟶ (∀i. generated (X i) (A i)) ⟶ has_expect M P (λw. pprod (λi. if w ∈ A i then 1 else 0) n) (pprod (λi. P (A i)) n)	334		0.11	
+product_probability	prod_step	ok		k < n ⟶ has_expect M P (V k) (v k) ⟶ (∀i. ∀w. 0 ≤ V i w) ⟶ (∀c. generated Y ({w. c < V k w})) ⟶ (∀A. generated Y A ⟶ has_expect M P (λw. pprod (λi. if i = k then if w ∈ A then 1 else 0 else V i w) n) (pprod (λi. if i = k then P A else v i) n)) ⟶ has_expect M P (λw. pprod (λi. V i w) n) (pprod v n)	1265		0.41	
+product_probability	prod_base	ok		indep M P X ⟶ (∀i. has_expect M P (V i) (v i) ∧ (∀w. 0 ≤ V i w) ∧ (∀c. generated (X i) ({w. c < V i w})) ∧ (i < 0 ∨ (∃A. generated (X i) A ∧ (∀w. V i w = (if w ∈ A then 1 else 0))))) ⟶ has_expect M P (λw. pprod (λi. V i w) n) (pprod v n)	534		0.18	
+product_probability	generated_same	ok		generated X A ⟶ (∀w. w ∈ A ⟷ w ∈ B) ⟶ generated X B	24		0.01	
+product_probability	factor_same	ok		has_expect M P V v ∧ (∀w. 0 ≤ V w) ∧ (∀c. generated X ({w. c < V w})) ∧ (q ∨ (∃A. generated X A ∧ (∀w. V w = (if w ∈ A then 1 else 0)))) ⟶ (∀w. V w = U w) ⟶ v = u ⟶ (q ⟶ r) ⟶ has_expect M P U u ∧ (∀w. 0 ≤ U w) ∧ (∀c. generated X ({w. c < U w})) ∧ (r ∨ (∃A. generated X A ∧ (∀w. U w = (if w ∈ A then 1 else 0))))	546		0.21	
+product_probability	factor_indicator	ok		prob_space M P ⟶ random_var M X ⟶ generated X B ⟶ has_expect M P (λw. if w ∈ B then 1 else 0) (P B) ∧ (∀w. (0::real) ≤ (if w ∈ B then 1 else 0)) ∧ (∀c::real. generated X ({w. c < (if w ∈ B then 1 else 0)})) ∧ (q ∨ (∃A. generated X A ∧ (∀w. (if w ∈ B then (1::real) else 0) = (if w ∈ A then 1 else 0))))	217		0.06	
+product_probability	prod_upto	ok		indep M P X ⟶ (∀V. ∀v. (∀i. has_expect M P (V i) (v i) ∧ (∀w. 0 ≤ V i w) ∧ (∀c. generated (X i) ({w. c < V i w})) ∧ (i < k ∨ (∃A. generated (X i) A ∧ (∀w. V i w = (if w ∈ A then 1 else 0))))) ⟶ has_expect M P (λw. pprod (λi. V i w) n) (pprod v n))	1148		0.51	
+product_probability	generated_level	ok		(∀C. sigma_algebra C ⟶ random_var C X ⟶ random_var C U) ⟶ generated X ({w. c < U w})	19		0.01	
+product_probability	expect_prod	ok		indep M P X ⟶ (∀i. has_expect M P (U i) (p i)) ⟶ (∀i. ∀w. 0 ≤ U i w) ⟶ (∀i. ∀C. sigma_algebra C ⟶ random_var C (X i) ⟶ random_var C (U i)) ⟶ has_expect M P (λw. pprod (λi. U i w) n) (pprod p n)	952		0.23	
 floor	integer_cases	ok		integer x ⟷ (∃n. x = of_nat n) ∨ (∃n. x = -(of_nat n))	467		0.09	
 floor	integer_of_nat	ok		integer (of_nat n)	19		0.00	
 floor	real_abs_integer_lemma_conj	noproof		integer x ∧ ¬(x = 0) ⟶ 1 ≤ abs x	0		0.00	
@@ -2982,9 +3062,17 @@ transcendentals	real_log_convex_product	noproof		finite k ⟶ (∀i. i ∈ k ⟶
 transcendentals	real_log_convex_rpow_right	noproof		0 < a ⟶ real_log_convex_on (λx. a ^ x) s	0		0.00	
 transcendentals	real_log_convex_lim	noproof		¬(trivial_limit net) ⟶ (∀x. ∀y. ∀u. ∀v. x ∈ s ⟶ y ∈ s ⟶ 0 ≤ u ⟶ 0 ≤ v ⟶ u + v = 1 ⟶ tendsto_real (λi. f i (u * x + v * y)) (g (u * x + v * y)) net) ∧ eventually (λi. real_log_convex_on (f i) s) net ⟶ real_log_convex_on g s	0		0.00	
 concentration	psum_eq_sum	ok		psum f (Suc n) = sum ({0..n}) f	307		0.06	
-concentration	exp_seq_lim	ok		seq_lim (psum (λk. x ^ k / of_nat (fact k))) (exp x)	732		0.14	
-concentration	hoeffding	ok		indep M P X ⟶ (∀i. ∀w. b i ≤ X i w ∧ X i w ≤ c i) ⟶ (∀i. has_expect M P (X i) (p i)) ⟶ 0 ≤ t ⟶ P ({w. t ≤ psum (λi. X i w - p i) n}) ≤ exp (-(2 * t ^ (2::nat) / psum (λi. (c i - b i) ^ (2::nat)) n))	18		0.02	
-concentration	azuma	ok		martingale M P F X ⟶ (∀k. ∀w. abs (X (Suc k) w - X k w) ≤ c k) ⟶ 0 ≤ t ⟶ P ({w. t ≤ X n w - X 0 w}) ≤ exp (-(t ^ (2::nat) / (2 * psum (λi. c i ^ (2::nat)) n)))	15		0.20	
+concentration	exp_seq_lim	ok		seq_lim (psum (λk. x ^ k / of_nat (fact k))) (exp x)	732		0.34	
+concentration	hoeffding	ok		indep M P X ⟶ (∀i. ∀w. b i ≤ X i w ∧ X i w ≤ c i) ⟶ (∀i. has_expect M P (X i) (p i)) ⟶ 0 ≤ t ⟶ P ({w. t ≤ psum (λi. X i w - p i) n}) ≤ exp (-(2 * t ^ (2::nat) / psum (λi. (c i - b i) ^ (2::nat)) n))	18		0.03	
+concentration	azuma	ok		martingale M P F X ⟶ (∀k. ∀w. abs (X (Suc k) w - X k w) ≤ c k) ⟶ 0 ≤ t ⟶ P ({w. t ≤ X n w - X 0 w}) ≤ exp (-(t ^ (2::nat) / (2 * psum (λi. c i ^ (2::nat)) n)))	15		0.02	
+concentration	rv_exp	ok		sigma_algebra M ⟶ random_var M X ⟶ random_var M (λw. exp (t * X w))	314		0.06	
+concentration	exp_psum	ok		exp (t * psum u n) = pprod (λi. exp (t * u i)) n	273		0.06	
+concentration	expect_exp_sum	ok		indep M P X ⟶ (∀i. has_expect M P (λw. exp (t * X i w)) (m i)) ⟶ has_expect M P (λw. exp (t * psum (λi. X i w) n)) (pprod m n)	216		0.06	
+concentration	exp_markov	ok		has_expect M P (λw. exp (t * S w)) z ⟶ random_var M S ⟶ 0 ≤ t ⟶ P ({w. c ≤ S w}) ≤ exp (-(t * c)) * z	722		0.14	
+concentration	chernoff	ok		indep M P X ⟶ (∀i. has_expect M P (λw. exp (t * X i w)) (m i)) ⟶ 0 ≤ t ⟶ P ({w. c ≤ psum (λi. X i w) n}) ≤ exp (-(t * c)) * pprod m n	89		0.05	
+concentration	expect_exp_pos	ok		has_expect M P (λw. exp (Y w)) z ⟶ 0 < z	350		0.07	
+concentration	pprod_exp	ok		pprod (λi. exp b) n = exp (of_nat n * b)	296		0.05	
+concentration	chernoff_mean	ok		indep M P X ⟶ (∀i. has_expect M P (λw. exp (t * X i w)) m) ⟶ 0 ≤ t ⟶ P ({w. of_nat n * c ≤ psum (λi. X i w) n}) ≤ exp (-(of_nat n * (t * c - log m)))	239		0.05
 expr	aval_test1	ok		aval (Plus (V 1) (N 5)) ((λx. 0)(1 := 7)) = 12	180		0.03	
 expr	aval_test2	ok		aval (Plus (V 0) (N 5)) ((λx. 0)(1 := 7)) = 5	136		0.02	
 expr	avalI_test1	ok		avalI ((λx. 0)(1 := 7)) (Plus (V 1) (N 5)) 12	50		0.01	
