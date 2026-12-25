@@ -101,9 +101,10 @@ class RulesTest(unittest.TestCase):
             ("INT x:[a,b]. x", "[1/2 * x ^ 2]_x=a,b"),
             ("INT x:[a,b]. x ^ 2", "[1/3 * x ^ 3]_x=a,b"),
             ("INT x:[a,b]. x ^ 3", "[1/4 * x ^ 4]_x=a,b"),
-            ("INT x:[a,b]. x ^ -1", "[log(abs(x))]_x=a,b"),
-            ("INT x:[a,b]. 1 / x", "[log(abs(x))]_x=a,b"),
-            ("INT x:[a,b]. 1 / x ^ 2", "[-(1 / x)]_x=a,b"),
+            # Not across 0, where the integrand has no value
+            ("INT x:[a,b]. x ^ -1", "[log(abs(x))]_x=a,b", "a > 0", "b > 0"),
+            ("INT x:[a,b]. 1 / x", "[log(abs(x))]_x=a,b", "a > 0", "b > 0"),
+            ("INT x:[a,b]. 1 / x ^ 2", "[-(1 / x)]_x=a,b", "a > 0", "b > 0"),
             ("INT x:[a,b]. sin(x)", "[-cos(x)]_x=a,b"),
             ("INT x:[a,b]. cos(x)", "[sin(x)]_x=a,b"),
             ("INT x:[a,b]. 1 / (x ^ 2 + 1)", "[atan(x)]_x=a,b"),
@@ -113,9 +114,9 @@ class RulesTest(unittest.TestCase):
             ("INT x:[pi/6, pi/4]. csc(x) ^ 2", "[-cot(x)]_x=pi / 6,pi / 4"),
         ]
 
-        for s, s2 in test_data:
+        for s, s2, *conds in test_data:
             with self.subTest(s=s):
-                ctx = base_context()
+                ctx = base_context(*conds)
                 e = parse_expr(s)
                 res = rules.DefiniteIntegralIdentity().eval(normalize(e, ctx.get_conds()), ctx)
                 self.assertEqual(str(res), s2)
@@ -394,12 +395,11 @@ class RulesTest(unittest.TestCase):
         test_data = [
             ('exp(x)', 'SUM(n, 0, oo, x ^ n / factorial(n))'),
             ('sin(x)', 'SUM(n, 0, oo, (-1) ^ n * x ^ (2 * n + 1) / factorial(2 * n + 1))'),
-            ('atan(x)', 'SUM(n, 0, oo, (-1) ^ n * x ^ (2 * n + 1) / (2 * n + 1))')
+            ('atan(x)', 'SUM(n, 0, oo, (-1) ^ n * x ^ (2 * n + 1) / (2 * n + 1))', 'abs(x) <= 1')
         ]
 
-        ctx = Context()
-        ctx.load_book('base')
-        for a, b in test_data:
+        for a, b, *conds in test_data:
+            ctx = base_context(*conds)
             e = parser.parse_expr(a)
             res = rules.SeriesExpansionIdentity().eval(e, ctx=ctx)
             self.assertEqual(str(res), b)

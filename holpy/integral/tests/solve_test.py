@@ -19,7 +19,10 @@ class SolveTest(unittest.TestCase):
             # Without a != 0 there is no solution, or every x is one
             ("x * a", "b", None),
             ("a * x", "b", None),
-            ("a / x", "b", "a / b"),
+            ("a / x", "b", "a / b", "a != 0"),
+            ("a / x", "b", "a / b", "b != 0"),
+            # With a = b = 0 every x other than 0 is a solution
+            ("a / x", "b", None),
             ("x / a", "b", "a * b"),
         ]
 

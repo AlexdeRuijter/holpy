@@ -191,6 +191,9 @@
             "type": "axiom",
             "expr": "a ^ x ^ y = a ^ (x*y)",
             "category": "power",
+            "conds": [
+                "a >= 0"
+            ],
             "attributes": [
                 "bidirectional"
             ]
@@ -642,7 +645,10 @@
         {
             "type": "axiom",
             "expr": "atan(x ^ -1) = pi/2 - atan(x)",
-            "category": "trigonometric"
+            "category": "trigonometric",
+            "conds": [
+                "x > 0"
+            ]
         },
         {
             "type": "axiom",
@@ -776,6 +782,10 @@
         {
             "type": "axiom",
             "expr": "(INT x:[0, oo]. x ^ (m - 1) / (x + 1)) = pi / sin(m * pi)",
+            "conds": [
+                "m > 0",
+                "m < 1"
+            ],
             "reference": "Inside interesting Integrals, Section 8.7.9"
         },
         {
@@ -787,6 +797,14 @@
             "type": "axiom",
             "expr": "B(m,n) = Gamma(m) * Gamma(n) / Gamma(m+n)",
             "category": "gamma-beta"
+        },
+        {
+            "type": "axiom",
+            "expr": "Gamma(n) = factorial(n - 1)",
+            "category": "gamma-beta",
+            "conds": [
+                "n > 0"
+            ]
         }
     ],
     "name": "Base theory"

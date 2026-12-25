@@ -47,29 +47,29 @@ class Interval:
         """Obtain interval from condition."""
 
         # First consider the absolute value cases
-        if cond.is_less() and cond.args[0].is_fun() and cond.args[0].func_name == 'abs' and cond.args[1].is_constant():
+        if cond.is_less() and cond.args[0].is_fun() and cond.args[0].func_name == 'abs' and cond.args[1].is_evaluable():
             # |x| < const  ==>  x in (-const, const)
             return cond.args[0].args[0], Interval.open(-cond.args[1], cond.args[1])
-        if cond.is_less_eq() and cond.args[0].is_fun() and cond.args[0].func_name == 'abs' and cond.args[1].is_constant():
+        if cond.is_less_eq() and cond.args[0].is_fun() and cond.args[0].func_name == 'abs' and cond.args[1].is_evaluable():
             # |x| <= const  ==>  x in [-const, const]
             return cond.args[0].args[0], Interval.closed(-cond.args[1], cond.args[1])
 
         # Then cases where one side is constant, and other side is arbitrary
-        if cond.is_less() and cond.args[1].is_constant():
+        if cond.is_less() and cond.args[1].is_evaluable():
             # x < const  ==>  x in (-oo, const)
             return cond.args[0], Interval.open(expr.NEG_INF, cond.args[1])
-        if cond.is_less() and cond.args[0].is_constant():
+        if cond.is_less() and cond.args[0].is_evaluable():
             # const < x  ==>  x in (const, oo)
             return cond.args[1], Interval.open(cond.args[0], expr.POS_INF)
-        if cond.is_less_eq() and cond.args[1].is_constant():
+        if cond.is_less_eq() and cond.args[1].is_evaluable():
             # x <= const  ==>  x in (-oo, const]
             return cond.args[0], Interval.lopen(expr.NEG_INF, cond.args[1])
-        if cond.is_less_eq() and cond.args[0].is_constant():
+        if cond.is_less_eq() and cond.args[0].is_evaluable():
             # const <= x  ==>  x in [const, oo)
             return cond.args[1], Interval.ropen(cond.args[0], expr.POS_INF)
-        if cond.is_equals() and cond.args[1].is_constant():
+        if cond.is_equals() and cond.args[1].is_evaluable():
             return cond.args[0], Interval.point(cond.args[1])
-        if cond.is_equals() and cond.args[0].is_constant():
+        if cond.is_equals() and cond.args[0].is_evaluable():
             return cond.args[1], Interval.point(cond.args[0])
         if cond.is_greater():
             return Interval.from_condition(expr.Op("<", cond.args[1], cond.args[0]))
@@ -111,6 +111,8 @@ class Interval:
         """Product in interval arithmetic."""
         from holpy.integral.poly import normalize_constant
         def lim_mul(a: Expr, b: Expr):
+            if a.is_inf() and eval_expr(b) == 0 or b.is_inf() and eval_expr(a) == 0:
+                return None
             if a == expr.POS_INF and eval_expr(b) > 0:
                 return expr.POS_INF
             if a == expr.POS_INF and eval_expr(b) < 0:
@@ -127,8 +129,6 @@ class Interval:
                 return expr.NEG_INF
             if a == expr.NEG_INF and b == expr.NEG_INF:
                 return expr.POS_INF
-            if a.is_inf() and b == expr.Const(0):
-                return None
             if b.is_inf():
                 return lim_mul(b, a)
             return normalize_constant(a * b)
@@ -338,15 +338,16 @@ class Interval:
     def sqrt(self) -> "Interval":
         """Square root of interval."""
         from holpy.integral.poly import normalize_constant
-        if eval_expr(self.start) <= 0:
-            start = expr.Const(0)
+        left_open = self.left_open
+        if eval_expr(self.start) < 0:
+            start, left_open = expr.Const(0), False
         else:
             start = normalize_constant(expr.Fun('sqrt', self.start))
         if self.end == expr.POS_INF:
             end = expr.POS_INF
         else:
             end = normalize_constant(expr.Fun('sqrt', self.end))
-        return Interval(start, end, self.left_open, self.right_open)
+        return Interval(start, end, left_open, self.right_open)
 
     def exp(self) -> "Interval":
         """Exp function of an interval."""
@@ -364,20 +365,21 @@ class Interval:
     def log(self) -> "Interval":
         """Log function of an interval."""
         from holpy.integral.poly import normalize_constant
+        left_open = self.left_open
         if eval_expr(self.start) <= 0:
-            start = expr.NEG_INF
+            start, left_open = expr.NEG_INF, True
         else:
             start = normalize_constant(expr.Fun('log', self.start))
         if self.end == expr.POS_INF:
             end = expr.POS_INF
         else:
             end = normalize_constant(expr.Fun('log', self.end))
-        return Interval(start, end, self.left_open, self.right_open)
+        return Interval(start, end, left_open, self.right_open)
 
     def sin(self) -> "Interval":
         """Sin function of an interval."""
         if self.contained_in(Interval.closed(-(expr.pi / 2), expr.pi / 2)):
-            return Interval(expr.Fun('sin', self.start), expr.Fun('sin', self.end),
+            return Interval(trig_value('sin', self.start), trig_value('sin', self.end),
                             self.left_open, self.right_open)
         elif self.contained_in(Interval.open(expr.Const(0), expr.pi)):
             return Interval.lopen(expr.Const(0), expr.Const(1))
@@ -389,12 +391,46 @@ class Interval:
     def cos(self) -> "Interval":
         """Cos function of an interval."""
         if self.contained_in(Interval.closed(expr.Const(0), expr.pi)):
-            return Interval(expr.Fun('cos', self.end), expr.Fun('cos', self.start),
+            return Interval(trig_value('cos', self.end), trig_value('cos', self.start),
                             self.right_open, self.left_open)
+        elif self.contained_in(Interval.open(-(expr.pi / 2), expr.pi / 2)):
+            return Interval.lopen(expr.Const(0), expr.Const(1))
         elif self.contained_in(Interval.closed(-(expr.pi / 2), expr.pi / 2)):
             return Interval.closed(expr.Const(0), expr.Const(1))
         else:
             return Interval.closed(expr.Const(-1), expr.Const(1))
+
+    def tan(self) -> "Interval":
+        """Tan function of an interval."""
+        half_pi = expr.pi / 2
+        if not self.contained_in(Interval.closed(-half_pi, half_pi)):
+            return Interval.open(expr.NEG_INF, expr.POS_INF)
+        # Increasing between -pi/2 and pi/2, and unbounded towards both ends
+        start, left_open = trig_value('tan', self.start), self.left_open
+        if start is None:
+            start, left_open = expr.NEG_INF, True
+        end, right_open = trig_value('tan', self.end), self.right_open
+        if end is None:
+            end, right_open = expr.POS_INF, True
+        return Interval(start, end, left_open, right_open)
+
+
+def trig_value(func_name: str, e: Expr) -> Optional[Expr]:
+    """Value of sin, cos or tan at the constant e, simplified where it is 0, 1 or -1.
+
+    Without this, rounding would turn cos(pi/2) = 0 into a small positive number. The value is None
+    where tan is not defined.
+    """
+    from holpy.integral.poly import normalize_constant
+    quarters = normalize_constant(e / expr.pi * expr.Const(2))
+    if quarters.is_uminus():
+        quarters = expr.Const(-quarters.args[0].val) if quarters.args[0].is_const() else quarters
+    if quarters.is_const() and quarters.val == int(quarters.val):
+        n = int(quarters.val) % 4
+        if func_name == 'tan':
+            return expr.Const(0) if n % 2 == 0 else None
+        return expr.Const((0, 1, 0, -1)[n if func_name == 'sin' else (n + 1) % 4])
+    return expr.Fun(func_name, e)
 
 
 def get_bounds_for_expr(e: Expr, bounds: Dict[Expr, Interval]) -> Interval:
@@ -450,6 +486,8 @@ def get_bounds_for_expr(e: Expr, bounds: Dict[Expr, Interval]) -> Interval:
                 return rec(e.args[0]).sin()
             elif e.func_name == 'cos':
                 return rec(e.args[0]).cos()
+            elif e.func_name == 'tan':
+                return rec(e.args[0]).tan()
             elif e.func_name == 'factorial':
                 return Interval.ropen(expr.Const(1), expr.POS_INF)
             elif e.func_name == 'Gamma':

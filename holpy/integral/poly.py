@@ -8,7 +8,7 @@ import sympy
 import math
 
 from holpy.integral import expr
-from holpy.integral.conditions import Conditions
+from holpy.integral.conditions import Conditions, limit_condition
 from holpy.integral.interval import Interval
 
 
@@ -979,9 +979,8 @@ def to_poly(e: expr.Expr, conds: Conditions) -> Polynomial:
 
     elif e.is_limit():
         conds2 = Conditions(conds)
-        if e.lim == expr.POS_INF:
-            conds2.add_condition(expr.Op(">", expr.Var(e.var), expr.Const(0)))
-        return singleton(expr.Limit(e.var, normalize(e.lim, conds), normalize(e.body, conds2)), conds)
+        conds2.add_condition(limit_condition(e))
+        return singleton(expr.Limit(e.var, normalize(e.lim, conds), normalize(e.body, conds2), e.drt), conds)
 
     elif e.is_inf():
         if e == expr.POS_INF:

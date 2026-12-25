@@ -17,6 +17,18 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - **Conditions of integral identities are checked** (`holpy.integral`). `x ^ n` is integrated by
   the power rule only where `n != -1` is known, and `x != 1` no longer implies `x ^ 2 - 1 != 0`.
   A calculation that relied on this needs the extra condition.
+- **Rules of `holpy.integral` refuse where they gave a false value.** A definite integral is
+  evaluated only if the antiderivative has a value everywhere between the bounds
+  (`INT x:[-1,1]. 1 / x ^ 2` gave -2). `LHopital` needs the form 0 / 0 or an infinite denominator,
+  a series is used only where it converges, and identities, lemmas and earlier equations are used
+  only under their conditions. Finite limits of the form 0 * oo are no longer 0
+  (`LIM {x -> 0}. x * cot(x)` is 1), and simplifying keeps the side of a one-sided limit.
+  Undefined parts inside functions and powers are reported as goals. Calculations may need extra
+  conditions; `docs/integral_test_triage.md` lists what each rule asks for, four results that hold
+  only as principal values, and what is still not checked.
+- Four entries in the lists of integrals lacked a condition: `pi / sin(m * pi)`, `pi / (4 * cos(a))`,
+  the series for `x ^ (c * x ^ a)`, and `atan(1 / x) = pi / 2 - atan(x)`, which is false for
+  negative x. So did `(a ^ x) ^ y = a ^ (x * y)`.
 - `holpy.util.poly` compares all factors of a monomial and their exponents, so equal polynomials
   are equal whatever order their monomials were given in.
 - `holpy.integral.slagle` uses the current rules again. Dividing polynomials and eliminating
