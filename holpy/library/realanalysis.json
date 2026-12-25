@@ -914,10 +914,24 @@
     {"name": "real_infsum", "prop": "real_infsum s f = (THE l. real_sums f l s)", "ty": "def", "type": "nat set ⇒ (nat ⇒ real) ⇒ real"},
     {"attributes": ["hint_rewrite"], "name": "real_summable", "prop": "real_summable s f ⟷ (∃l. real_sums f l s)", "ty": "def", "type": "nat set ⇒ (nat ⇒ real) ⇒ bool"},
     {"name": "real_series_cauchy", "prop": ["(∃l. real_sums f l s) ⟷ ", "(∀e. 0 < e ⟶ (∃N. ∀m. ∀n. m ≥ N ⟶ abs (sum (s ∩ {m..n}) f) < e))"], "ty": "thm", "vars": {"f": "nat ⇒ real", "s": "nat set"}},
-    {"name": "real_summable_cauchy", "prop": ["real_summable s f ⟷ ", "(∀e. 0 < e ⟶ (∃N. ∀m. ∀n. m ≥ N ⟶ abs (sum (s ∩ {m..n}) f) < e))"], "ty": "thm", "vars": {"f": "nat ⇒ real", "s": "nat set"}},
+    {"name": "real_summable_cauchy", "num_gaps": 0, "proof": [
+        {"args": "greater_eq_def, {'a: nat, m: (m::nat), n: (N::nat)}", "id": "0", "prevs": [], "rule": "apply_theorem_for", "th": "⊢ (m::nat) ≥ N ⟷ N ≤ m"},
+        {"args": "real_series_cauchy", "id": "1", "prevs": [], "rule": "theorem", "th": ""},
+        {"args": "(∃l. real_sums ?f l ?s) ⟷ (∀e. 0 < e ⟶ (∃N. ∀m. ∀n. N ≤ m ⟶ abs (sum (?s ∩ {m..n}) ?f) < e))", "id": "2", "prevs": ["0", "1"], "rule": "congruence", "th": "⊢ (∃l. real_sums ?f l ?s) ⟷ (∀e. 0 < e ⟶ (∃N. ∀m. ∀n. N ≤ m ⟶ abs (sum (?s ∩ {m..n}) ?f) < e))"},
+        {"args": "{f: f, s: s}", "id": "3", "prevs": ["2"], "rule": "substitution", "th": "⊢ (∃l. real_sums f l s) ⟷ (∀e. 0 < e ⟶ (∃N. ∀m. ∀n. N ≤ m ⟶ abs (sum (s ∩ {m..n}) f) < e))"},
+        {"args": "real_summable_def, {f: f, s: s}", "id": "4", "prevs": [], "rule": "apply_theorem_for", "th": "⊢ real_summable s f ⟷ (∃l. real_sums f l s)"},
+        {"args": "real_summable s f ⟷ (∀e. 0 < e ⟶ (∃N. ∀m. ∀n. m ≥ N ⟶ abs (sum (s ∩ {m..n}) f) < e))", "id": "5", "prevs": ["0", "3", "4"], "rule": "congruence", "th": "⊢ real_summable s f ⟷ (∀e. 0 < e ⟶ (∃N. ∀m. ∀n. m ≥ N ⟶ abs (sum (s ∩ {m..n}) f) < e))"}
+      ], "prop": ["real_summable s f ⟷ ", "(∀e. 0 < e ⟶ (∃N. ∀m. ∀n. m ≥ N ⟶ abs (sum (s ∩ {m..n}) f) < e))"], "source": {"function": "real_summable_cauchy", "line": 1480, "module": "scripts.library_pyproofs.realanalysis"}, "ty": "thm", "vars": {"f": "nat ⇒ real", "s": "nat set"}},
     {"name": "real_sums_summable", "prop": "real_sums f l s ⟶ real_summable s f", "ty": "thm", "vars": {"f": "nat ⇒ real", "l": "real", "s": "nat set"}},
     {"attributes": ["hint_rewrite"], "name": "real_sums_infsum", "prop": "real_sums f (real_infsum s f) s ⟷ real_summable s f", "ty": "thm", "vars": {"f": "nat ⇒ real", "s": "nat set"}},
-    {"name": "real_series_from", "prop": "real_sums f l (from k) ⟷ tendsto_real (λn. sum ({k..n}) f) l sequentially", "ty": "thm", "vars": {"f": "nat ⇒ real", "k": "nat", "l": "real"}},
+    {"name": "real_series_from", "num_gaps": 0, "proof": [
+        {"args": "from_inter_natseg, {k: k, n: (n::nat)}", "id": "0", "prevs": [], "rule": "apply_theorem_for", "th": "⊢ from k ∩ {0..n} = {k..n}"},
+        {"args": "sum (from k ∩ {0..n}) f = sum ({k..n}) f", "id": "1", "prevs": ["0"], "rule": "congruence", "th": "⊢ sum (from k ∩ {0..n}) f = sum ({k..n}) f"},
+        {"args": "(n::nat)", "id": "2", "prevs": ["1"], "rule": "forall_intr", "th": "⊢ ∀n. sum (from k ∩ {0..n}) f = sum ({k..n}) f"},
+        {"args": "extension, {'a: nat, 'b: real, f: λn. sum (from k ∩ {0..n}) f, g: λn. sum ({k..n}) f}", "id": "3", "prevs": ["2"], "rule": "apply_theorem_for", "th": "⊢ (λn. sum (from k ∩ {0..n}) f) = (λn. sum ({k..n}) f)"},
+        {"args": "real_sums_def, {f: f, l: l, s: from k}", "id": "4", "prevs": [], "rule": "apply_theorem_for", "th": "⊢ real_sums f l (from k) ⟷ tendsto_real (λn. sum (from k ∩ {0..n}) f) l sequentially"},
+        {"args": "real_sums f l (from k) ⟷ tendsto_real (λn. sum ({k..n}) f) l sequentially", "id": "5", "prevs": ["3", "4"], "rule": "congruence", "th": "⊢ real_sums f l (from k) ⟷ tendsto_real (λn. sum ({k..n}) f) l sequentially"}
+      ], "prop": "real_sums f l (from k) ⟷ tendsto_real (λn. sum ({k..n}) f) l sequentially", "source": {"function": "real_series_from", "line": 1487, "module": "scripts.library_pyproofs.realanalysis"}, "ty": "thm", "vars": {"f": "nat ⇒ real", "k": "nat", "l": "real"}},
     {"attributes": [], "name": "real_series_unique_conj", "prop": "real_sums f l1 s ∧ real_sums f l2 s ⟶ l1 = l2", "ty": "thm", "vars": {"f": "nat ⇒ real", "l1": "real", "l2": "real", "s": "nat set"}},
     {"attributes": ["hint_backward"], "name": "real_series_unique", "num_gaps": 0, "proof": [
         {"args": "real_sums f l1 s", "id": "0", "prevs": [], "rule": "assume", "th": "real_sums f l1 s ⊢ real_sums f l1 s"},
@@ -3255,7 +3269,6 @@
         {"args": "real_continuous_def", "id": "5", "prevs": ["4"], "rule": "rewrite_fact_sym", "th": "real_continuous f net, real_continuous g net ⊢ real_continuous (λx. min (f x) (g x)) net"},
         {"args": "", "id": "6", "prevs": ["0", "1", "5"], "rule": "intros", "th": "⊢ real_continuous f net ⟶ real_continuous g net ⟶ real_continuous (λx. min (f x) (g x)) net"}
       ], "prop": ["real_continuous f net ", "⟶ real_continuous g net ⟶ real_continuous (λx. min (f x) (g x)) net"], "source": {"function": "real_continuous_min", "line": 568, "module": "scripts.library_pyproofs.realanalysis"}, "ty": "thm", "vars": {"f": "'a ⇒ real", "g": "'a ⇒ real", "net": "'a net"}},
-    {"attributes": ["hint_backward"], "name": "real_continuous_within_id", "prop": "real_continuous (λx1. x1) (within (atreal x) s)", "ty": "thm", "vars": {"s": "real set", "x": "real"}},
     {"attributes": ["hint_backward"], "name": "real_continuous_at_id", "prop": "real_continuous (λx1. x1) (atreal x)", "ty": "thm", "vars": {"x": "real"}},
     {"name": "netlimit_within_atreal", "num_gaps": 0, "proof": [
         {"args": "¬(trivial_limit (within (atreal x) s))", "id": "0", "prevs": [], "rule": "assume", "th": "¬(trivial_limit (within (atreal x) s)) ⊢ ¬(trivial_limit (within (atreal x) s))"},
@@ -3304,6 +3317,10 @@
     {"name": "real_continuous_withinreal", "num_gaps": 0, "proof": [
         {"args": "real_continuous_within_tendsto, {f: f, s: s, x: x}", "id": "0", "prevs": [], "rule": "apply_theorem_for", "th": "⊢ real_continuous f (within (atreal x) s) ⟷ tendsto_real f (f x) (within (atreal x) s)"}
       ], "prop": ["real_continuous f (within (atreal x) s) ⟷ ", "tendsto_real f (f x) (within (atreal x) s)"], "source": {"function": "real_continuous_withinreal", "line": 1105, "module": "scripts.library_pyproofs.realanalysis"}, "ty": "thm", "vars": {"f": "real ⇒ real", "s": "real set", "x": "real"}},
+    {"attributes": ["hint_backward"], "name": "real_continuous_within_id", "num_gaps": 0, "proof": [
+        {"args": "reallim_withinreal_id, {a: x, s: s}", "id": "0", "prevs": [], "rule": "apply_theorem_for", "th": "⊢ tendsto_real (λx1. x1) x (within (atreal x) s)"},
+        {"args": "real_continuous_withinreal", "id": "1", "prevs": ["0"], "rule": "rewrite_fact_sym", "th": "⊢ real_continuous (λx1. x1) (within (atreal x) s)"}
+      ], "prop": "real_continuous (λx1. x1) (within (atreal x) s)", "source": {"function": "real_continuous_within_id", "line": 1497, "module": "scripts.library_pyproofs.realanalysis"}, "ty": "thm", "vars": {"s": "real set", "x": "real"}},
     {"attributes": ["hint_backward", "hint_backward1", "hint_forward"], "name": "real_continuous_inv_withinreal", "num_gaps": 0, "proof": [
         {"args": "real_continuous f (within (atreal a) s)", "id": "0", "prevs": [], "rule": "assume", "th": "real_continuous f (within (atreal a) s) ⊢ real_continuous f (within (atreal a) s)"},
         {"args": "¬(f a = 0)", "id": "1", "prevs": [], "rule": "assume", "th": "¬(f a = 0) ⊢ ¬(f a = 0)"},
