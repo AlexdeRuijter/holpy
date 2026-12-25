@@ -232,7 +232,8 @@ Supported syntax
 ``A | B``, ``A & B``, ``~A``    ∨, ∧, ¬
 ``implies(A, B)``, ``a == b``   ⟶, =
 ``x if c else y``               the term ``if c then x else y`` (also ``IF(c, x, y)``)
-``all(P(x) for x in nat)``      ∀x. P x (``f(x)`` is application); ``any(...)`` is ∃
+``all(P(x) for x in nat)``      ∀x. P x (``f(x)`` is application); ``any(...)`` is ∃; the
+                                domain may be a type, ``for g in Fn[nat, real]``
 ``2 * n + 1`` (nat)             arithmetic; a numeral takes the type of the term next to
                                 it (``x + 1`` with ``x: real``) and is nat when nothing
                                 fixes its type (``0 + 0 == 0`` alone is about nat)
@@ -283,7 +284,9 @@ it is saved as a library ``fun`` item with equations ``name_def_1``, ``name_def_
 theory; ``.save(dir)`` writes a HolPy theory file (same names, so ``L.name`` works after
 loading it), refusing to write theorems with gaps as proved unless ``allow_unproved=True``
 (they become statements without proof). ``recheck_theory(name)`` loads a saved theory and
-has the kernel check every proof in it.
+has the kernel check every proof in it. ``python -m holpy.pyproof check MODULE`` compiles a
+module and reads every stored proof back; ``--only NAME`` does so for one theorem, with the
+others as stated (``compile_module(module, only=[...])``), and ``--jobs 4`` uses four processes.
 
 What rewrites what: ``by(L.lemma)`` rewrites the claim with an equation or iff lemma, and
 a rule list ``(L.a, L.b)`` rewrites the claim's left side with each rule in turn until it

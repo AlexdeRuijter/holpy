@@ -215,9 +215,17 @@ class _Compiler(_Terms, _Discharge, _Rewriting, _Matching, _Bindings, _Scoping):
                 self.given_names[n] = first + k
         return call
 
+    @staticmethod
+    def _is_ellipsis(rest: list[ast.stmt]) -> bool:
+        return (len(rest) == 1 and isinstance(rest[0], ast.Expr)
+                and isinstance(rest[0].value, ast.Constant) and rest[0].value.value is ...)
+
+    def has_no_proof(self, rest: list[ast.stmt]) -> bool:
+        """Whether the body is ``...`` or one ``by(axiom)`` step."""
+        return self._is_ellipsis(rest) or (len(rest) == 1 and self.is_axiom_step(rest[0]))
+
     def run(self, givens: list[Term], goal: Term, rest: list[ast.stmt]) -> ProofTerm:
-        if (len(rest) == 1 and isinstance(rest[0], ast.Expr)
-                and isinstance(rest[0].value, ast.Constant) and rest[0].value.value is ...):
+        if self._is_ellipsis(rest):
             # a statement without proof: fully elaborated, one gap of kind "unproved"
             prop = Implies(*givens, goal)
             self.gaps.append(Gap(rest[0].lineno, prop, "statement without proof",

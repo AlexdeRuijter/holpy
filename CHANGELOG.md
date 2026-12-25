@@ -25,6 +25,10 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - **Types as domains** (pyproof): `all(P(g) for g in Fn[nat, real])`, and the same with `Set[real]`
   and `Pred[nat]`, without `register_domain`. `x in univ` takes the type from `x`, and a numeral
   given by keyword, `L.lemma(x=0)`, the type of the variable.
+- **`python -m holpy.pyproof check MODULE --only NAME --jobs 4`**. `--only` compiles the proof of one
+  theorem and takes the others as stated, also as `compile_module(module, only=[...])`; `--jobs`
+  splits the proofs over processes and checks at the end that no theorems cite each other in a
+  circle. A stored proof that does not read back is reported with the name of its theorem.
 - **Names stay after a block** (pyproof), as in Python. A fact named inside `if` or `for` can be
   cited after the block, however deep it was bound: `a: Q(x) = ...` inside `for x in nat:`,
   `if P(x):` is then "for all x, P(x) implies Q(x)". Before, only the name of the last step

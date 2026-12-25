@@ -45,6 +45,8 @@ def groups_of(gaps: Iterable[Gap], assumptions: Iterable[Any],
         out.setdefault("oracle:" + oracle, []).append(
             {"where": "oracle step", "line": line, "name": ""})
     for g in gaps:
+        if g.kind == "stated":  # proved elsewhere, not in this run
+            continue
         if g.kind == "import":
             out.setdefault("import:" + g.info["source"], []).append(
                 dict(g.info, where="gap", line=g.lineno))
