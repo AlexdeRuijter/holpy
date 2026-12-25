@@ -53,6 +53,7 @@ import holpy.prover.z3wrapper  # noqa: F401  (registers z3)
 from holpy.kernel import theory
 from holpy.kernel.macro import Macro
 from holpy.kernel.proof import Proof
+from holpy.kernel.term import Term
 from holpy.logic import basic, context
 from holpy.server import items
 from holpy.syntax import parser, printer
@@ -319,7 +320,11 @@ def _scan_library(
                     if seq.th is not None:
                         th_by_id[str(seq.id)] = seq.th
 
-                    if seq.rule in macros and seq.rule not in rule3:
+                    # a stored line can give the type of a variable that is not declared:
+                    # the printer for one argument does not, so take another sample
+                    declared = not isinstance(seq.args, Term) or all(
+                        v.name in context.ctxt.vars for v in seq.args.get_vars())
+                    if seq.rule in macros and seq.rule not in rule3 and declared:
                         rule3[seq.rule] = _round_trip(seq.rule, seq.args)
             except Exception as exc:
                 proof_ok = False
