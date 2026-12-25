@@ -237,17 +237,20 @@ class ItemsTest(unittest.TestCase):
         self.assertIsNone(item.error)
         self.assertFalse(theory.thy.has_type_sig("small"))
         theory.thy.unchecked_extend(item.get_extension())
-        self.assertEqual(str(theory.thy.get_theorem("small_abs_rep", svar=False)),
-                         "|- Abs_small (Rep_small a) = a")
-        self.assertEqual(str(theory.thy.get_theorem("small_rep_abs", svar=False)),
-                         "|- r <= 2 <--> Rep_small (Abs_small r) = r")
+        with global_setting(unicode=False, highlight=False):
+            self.assertEqual(str(theory.thy.get_theorem("small_abs_rep", svar=False)),
+                             "|- Abs_small (Rep_small a) = a")
+            self.assertEqual(str(theory.thy.get_theorem("small_rep_abs", svar=False)),
+                             "|- r <= 2 <--> Rep_small (Abs_small r) = r")
 
     def testTypedefTypeArgument(self):
         item = self.parseTypedef("%s::'a => bool. s = s", "?s::'a => bool. s = s",
                                  args=["a"], rep_type="'a => bool")
         self.assertIsNone(item.error)
         theory.thy.unchecked_extend(item.get_extension())
-        self.assertEqual(str(theory.thy.get_term_sig("Abs_small")), "('a => bool) => 'a small")
+        with global_setting(unicode=False, highlight=False):
+            self.assertEqual(str(theory.thy.get_term_sig("Abs_small")),
+                             "('a => bool) => 'a small")
 
     def testTypedefRoundTrip(self):
         item = self.parseTypedef("%n::nat. n <= 2", "?n::nat. n <= 2")
