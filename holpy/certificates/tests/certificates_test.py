@@ -110,6 +110,43 @@ class TranslationTest(unittest.TestCase):
         self.assertEqual(self.cmap.context(prop("real.real_le_lt")), "core")
         self.assertEqual(self.cmap.context(prop("realanalysis.reallim_def")), "analysis")
 
+    def test_a_statement_goes_to_the_largest_session_its_constants_ask_for(self):
+        # gamma_def mentions reallim and sequentially (analysis) next to gamma itself
+        self.assertEqual(self.cmap.context(prop("realgamma.gamma_def")), "gamma")
+        self.assertEqual(self.cmap.context(prop("transcendentals.real_exp_0")), "analysis")
+        self.assertEqual(list(runner.CONTEXTS), list(hol_light.CONTEXT_ORDER))
+        for small, large in zip(hol_light.CONTEXT_ORDER, hol_light.CONTEXT_ORDER[1:]):
+            self.assertLessEqual(set(runner.CONTEXTS[small]), set(runner.CONTEXTS[large]))
+
+    def test_exp_sin_cos_and_pi_are_tied_by_facts_holpy_proves(self):
+        # HOL Light defines them through complex functions, so the definitions cannot be
+        # compared; each obligation is a proved HolPy theorem, and the uniqueness theorems
+        # say that those facts leave no other function
+        for name, facts in (("exp", {"has_real_derivative_exp", "real_exp_0"}),
+                            ("sin", {"has_real_derivative_sin", "has_real_derivative_cos",
+                                     "real_sin_0", "real_cos_0"}),
+                            ("pi", {"pi_works"})):
+            entry = self.cmap.generic[name]
+            self.assertEqual({o.split(".")[1] for o in entry["obligations"]}, facts)
+        self.assertEqual(self.cmap.generic["cos"]["obligations"],
+                         self.cmap.generic["sin"]["obligations"])
+        path = hol_light.MAP_PATH.parents[1] / "transcendentals.json"
+        content = json.loads(path.read_text(encoding="utf-8"))["content"]
+        items = {i["name"]: i for i in content if i["ty"] == "thm"}
+        for name in ("has_real_derivative_exp", "real_exp_0", "has_real_derivative_sin",
+                     "has_real_derivative_cos", "real_sin_0", "real_cos_0", "pi_works",
+                     "exp_unique_derivative", "sin_cos_unique_derivative", "pi_unique"):
+            self.assertTrue(items[name].get("proof"), name)
+            self.assertEqual(items[name].get("num_gaps"), 0, name)
+        # no import of the theory that proves them mentions one of the four constants, so
+        # none of these proofs can rest on a statement that the tie supports
+        imports = json.loads(build.IMPORTS_PATH.read_text(encoding="utf-8"))
+        using = [k for k in imports if not k.startswith("_")
+                 and any(c.name in ("exp", "sin", "cos", "pi") for c in prop(k).get_consts())]
+        self.assertTrue(using)
+        for key in using:
+            self.assertEqual(key.split(".", 1)[0], "realgamma", key)
+
     def test_obligations_of_a_statement(self):
         self.assertIn("realset.sup_def", self.cmap.obligations(prop("realset.sup_conj")))
         self.assertEqual(self.cmap.obligations(prop("real.real_add_comm")), [])
@@ -180,7 +217,7 @@ class RecheckTest(unittest.TestCase):
         imports = json.loads(build.IMPORTS_PATH.read_text(encoding="utf-8"))
         keys = [k for k, e in imports.items()
                 if not k.startswith("_") and e["source"] == "hol_light"]
-        self.assertEqual(len(keys), 152)
+        self.assertEqual(len(keys), 157)
         memo: dict = {}
         for key in keys:
             with self.subTest(key=key):
@@ -250,7 +287,7 @@ class RecheckTest(unittest.TestCase):
         # one hash per certified statement (about 100 bytes each) and the map
         per_statement = record.CERTIFIED_PATH.stat().st_size / len(record.load_certified())
         self.assertLess(per_statement, 110)
-        self.assertLess(hol_light.MAP_PATH.stat().st_size, 20_000)
+        self.assertLess(hol_light.MAP_PATH.stat().st_size, 22_000)
 
 
 class LibraryTest(unittest.TestCase):

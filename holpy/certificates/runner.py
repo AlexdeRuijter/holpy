@@ -33,10 +33,15 @@ PINNED_COMMIT = "18bf208633d206f69a63d7691630ed5ade0626fb"
 
 #: HOL Light sessions certificates are made in, by the files each loads after ``hol.ml``.
 #: ``core`` is HOL Light as ``make`` builds it; ``analysis`` adds the real analysis of the
-#: Multivariate library, which takes about 15 minutes to load. Loading files defines
-#: constants and proves theorems but adds no axioms, which the axiom check of every line
-#: confirms.
-CONTEXTS: dict[str, list[str]] = {"core": [], "analysis": ["Multivariate/realanalysis.ml"]}
+#: Multivariate library, which takes about 15 minutes to load; ``gamma`` adds the gamma
+#: function on top of that (complex analysis first, about 25 minutes in all). Loading files
+#: defines constants and proves theorems but adds no axioms, which the axiom check of every
+#: line confirms. The order is ``holpy.certificates.hol_light.CONTEXT_ORDER``.
+CONTEXTS: dict[str, list[str]] = {
+    "core": [],
+    "analysis": ["Multivariate/realanalysis.ml"],
+    "gamma": ["Multivariate/realanalysis.ml", "Multivariate/gamma.ml"],
+}
 
 
 class RunError(Exception):

@@ -28,6 +28,11 @@ MAP_PATH = Path(__file__).resolve().parents[1] / "library" / "meta" / "hol_light
 HL = tuple  # a HOL Light term as nested tuples
 
 
+#: the HOL Light sessions, each loading everything the one before it loads (the files are in
+#: ``holpy.certificates.runner.CONTEXTS``).
+CONTEXT_ORDER = ("core", "analysis", "gamma")
+
+
 class TranslationError(Exception):
     """A type or constant of the statement has no entry in the map."""
 
@@ -66,12 +71,14 @@ class ConstMap:
 
     def context(self, prop: Term) -> str:
         """The HOL Light session ``prop`` is proved in: ``"core"`` (HOL Light as ``make``
-        builds it) unless one of its constants is only defined in a larger one."""
+        builds it) unless one of its constants is only defined in a larger one. Each session
+        of ``CONTEXT_ORDER`` loads everything the ones before it load, so the largest that a
+        constant asks for serves them all."""
         found = {self.entry(c).get("context", "core") for c in prop.get_consts()}
-        found.discard("core")
-        if len(found) > 1:
-            raise TranslationError(f"constants from more than one context: {sorted(found)}")
-        return found.pop() if found else "core"
+        unknown = found - set(CONTEXT_ORDER)
+        if unknown:
+            raise TranslationError(f"unknown context: {sorted(unknown)}")
+        return max(found, key=CONTEXT_ORDER.index, default="core")
 
     def obligations(self, prop: Term) -> list[str]:
         """``theory.theorem`` names that fix the meaning of the constants ``prop`` mentions."""
