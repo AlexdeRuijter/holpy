@@ -1878,3 +1878,271 @@ def real_integrable_on_log_from_0(b: real):
         i: has_real_integral(lambda x: log(x), log(b) * b - b - (log(0) * 0 - 0), real_closed_interval(0, b)) = L.real_fundamental_theorem_of_calculus_interior_strong(c0, b0, k, d)
         r: real_integrable_on(lambda x: log(x), real_closed_interval(0, b)) = L.has_real_integral_integrable(i)
     return auto
+
+
+# Countable unions. The limit step is ``real_monotone_convergence_increasing`` for the
+# indicators of the sets, which is the only unproved statement these proofs rest on. The
+# union of countably many sets is the union of the nested finite unions.
+
+NEW += [
+    ("real_measure_scaling", {"name": "in_Union_sequence", "ty": "thm", "vars": {"s": "nat ⇒ real set", "x": "real"},
+                              "prop": "x ∈ ⋃({y. ∃n. y = s n}) ⟷ (∃n. x ∈ s n)"}),
+    ("in_Union_sequence", {"name": "nested_sets_subset", "ty": "thm",
+                           "vars": {"s": "nat ⇒ real set", "m": "nat", "n": "nat"},
+                           "prop": "(∀n. s n ⊆ s (Suc n)) ⟶ m ≤ n ⟶ s m ⊆ s n"}),
+    ("nested_sets_subset", {"name": "reallim_nested_indicator", "ty": "thm",
+                            "vars": {"s": "nat ⇒ real set", "x": "real"},
+                            "prop": "(∀n. s n ⊆ s (Suc n)) ⟶ tendsto_real (λn. if x ∈ s n then 1 else 0) "
+                                    "(if x ∈ ⋃({y. ∃n. y = s n}) then 1 else 0) sequentially"}),
+    ("reallim_nested_indicator", {"name": "reallim_sequentially_cong", "ty": "thm",
+                                  "vars": {"f": "nat ⇒ real", "g": "nat ⇒ real", "l": "real"},
+                                  "prop": "(∀n. f n = g n) ⟶ tendsto_real f l sequentially ⟶ tendsto_real g l sequentially"}),
+    ("reallim_sequentially_cong", {"name": "real_monotone_convergence_increasing_univ", "ty": "thm",
+                                   "vars": {"f": "nat ⇒ real ⇒ real", "g": "real ⇒ real"},
+                                   "prop": "(∀k. real_integrable_on (f k) univ) ⟶ (∀k. ∀x. f k x ≤ f (Suc k) x) "
+                                           "⟶ (∀x. tendsto_real (λk. f k x) (g x) sequentially) "
+                                           "⟶ real_bounded ({y. ∃k. y = real_integral univ (f k)}) "
+                                           "⟶ real_integrable_on g univ ∧ "
+                                           "tendsto_real (λk. real_integral univ (f k)) (real_integral univ g) sequentially"}),
+    ("has_real_measure_nested_unions", {"name": "in_Union_image_upto", "ty": "thm",
+                                        "vars": {"s": "nat ⇒ real set", "n": "nat", "x": "real"},
+                                        "prop": "x ∈ ⋃(image s ({0..n})) ⟷ (∃k. x ∈ s k ∧ k ≤ n)"}),
+    ("in_Union_image_upto", {"name": "Union_sequence_image_upto", "ty": "thm", "vars": {"s": "nat ⇒ real set"},
+                             "prop": "⋃({y. ∃n. y = ⋃(image s ({0..n}))}) = ⋃({y. ∃n. y = s n})"}),
+]
+
+
+@theorem(theory="realintegral")
+def in_Union_sequence(s: Fn[nat, Set[real]], x: real):
+    family = {y for y in real_sets if any(y == s(n) for n in nat)}
+    show((x in Union(family)) == any(x in s(n) for n in nat))
+    if x in Union(family):
+        A, hA = choose(L.member_Union(x in Union(family)))
+        xA: x in A = L.conjD1(hA)
+        fam: A in family = L.conjD2(hA)
+        n, An = choose(L.member_collect(fam))
+        xn: x in s(n) = by(An, xA)
+        fwd: any(x in s(n) for n in nat) = by(witness=n)
+    if any(x in s(n) for n in nat):
+        e: any(x in s(n) for n in nat)
+        n, xn = choose(e)
+        w: any(s(n) == s(k) for k in nat) = by(L.eq_refl, witness=n)
+        m: s(n) in family = L.member_collect(w)
+        e: any(x in A and A in family for A in real_sets) = by(L.conjI(xn, m), witness=s(n))
+        bwd: x in Union(family) = L.member_Union(e)
+    return L.iffI(fwd, bwd)
+
+
+@theorem(theory="realintegral")
+def nested_sets_subset(s: Fn[nat, Set[real]], m: nat, n: nat):
+    nested = given(all(s(n) <= s(Suc(n)) for n in nat))
+    show(implies(m <= n, s(m) <= s(n)))
+    match n:
+        case 0:
+            if m <= 0:
+                m0: m == 0 = linarith
+                r: s(m) <= s(0) = by(m0, L.subset_refl)
+        case Suc(k):
+            if m <= k + 1:
+                if m <= k:
+                    ih: s(m) <= s(k) = nested_sets_subset(s, m, k)
+                    st: s(k) <= s(k + 1) = nested
+                    r: s(m) <= s(k + 1) = L.subset_trans(ih, st)
+                else:
+                    eq: m == k + 1 = linarith
+                    r: s(m) <= s(k + 1) = by(eq, L.subset_refl)
+
+
+@theorem(theory="realintegral")
+def reallim_nested_indicator(s: Fn[nat, Set[real]], x: real):
+    nested = given(all(s(n) <= s(Suc(n)) for n in nat))
+    union = Union({y for y in real_sets if any(y == s(n) for n in nat)})
+    show(tendsto_real(lambda n: real(1) if x in s(n) else 0, real(1) if x in union else 0, sequentially))
+    for e in real:
+        if 0 < e:
+            if x in union:
+                one: (real(1) if x in union else 0) == 1 = L.if_P1
+                N, xN = choose(L.in_Union_sequence(x in union))
+                for n in nat:
+                    if N <= n:
+                        sub: s(N) <= s(n) = L.nested_sets_subset(nested)
+                        xn: x in s(n) = L.subsetE(sub, xN)
+                        v: (real(1) if x in s(n) else 0) == 1 = L.if_P1
+                        near: abs((real(1) if x in s(n) else 0) - (real(1) if x in union else 0)) < e = linarith(one, v, 0 < e)
+                ex: any(all(abs((real(1) if x in s(n) else 0) - (real(1) if x in union else 0)) < e for n in nat if N <= n) for N in nat) = by(witness=N)
+            else:
+                zero: (real(1) if x in union else 0) == 0 = L.if_not_P1
+                for n in nat:
+                    if 0 <= n:
+                        if x in s(n):
+                            some: any(x in s(n) for n in nat) = by(witness=n)
+                            i: x in union = L.in_Union_sequence(some)
+                            _: False = auto
+                        out: ~(x in s(n)) = auto
+                        v: (real(1) if x in s(n) else 0) == 0 = L.if_not_P1
+                        near: abs((real(1) if x in s(n) else 0) - (real(1) if x in union else 0)) < e = linarith(zero, v, 0 < e)
+                ex: any(all(abs((real(1) if x in s(n) else 0) - (real(1) if x in union else 0)) < e for n in nat if N <= n) for N in nat) = by(witness=0)
+    return L.reallim_sequentially
+
+
+@theorem(theory="realintegral")
+def reallim_sequentially_cong(f: Fn[nat, real], g: Fn[nat, real], l: real):
+    eq, lim = given(all(f(n) == g(n) for n in nat), tendsto_real(f, l, sequentially))
+    show(tendsto_real(g, l, sequentially))
+    for n in nat:
+        assert f(n) == g(n), by(eq)
+    same: f == g = L.extension
+    return by(same, lim)
+
+
+@theorem(theory="realintegral")
+def real_monotone_convergence_increasing_univ(f: Fn[nat, Fn[real, real]], g: Fn[real, real]):
+    integrable, up, lim, bd = given(
+        all(real_integrable_on(f(k), univ) for k in nat),
+        all(all(f(k, x) <= f(Suc(k), x) for x in real) for k in nat),
+        all(tendsto_real(lambda k: f(k, x), g(x), sequentially) for x in real),
+        real_bounded({y for y in real if any(y == real_integral(univ, f(k)) for k in nat)}))
+    show(real_integrable_on(g, univ)
+         and tendsto_real(lambda k: real_integral(univ, f(k)), real_integral(univ, g), sequentially))
+    return L.real_monotone_convergence_increasing
+
+
+@theorem(theory="realintegral")
+def has_real_measure_nested_unions(s: Fn[nat, Set[real]], B: real):
+    meas, bound, nested = given(all(real_measurable(s(n)) for n in nat),
+                                all(real_measure(s(n)) <= B for n in nat),
+                                all(s(n) <= s(Suc(n)) for n in nat))
+    union = Union({y for y in real_sets if any(y == s(n) for n in nat)})
+    show(real_measurable(union)
+         and tendsto_real(lambda n: real_measure(s(n)), real_measure(union), sequentially))
+
+    for n in nat:
+        integrable: real_integrable_on(lambda x: real(1) if x in s(n) else 0, univ) = L.real_measurable_real_integrable(meas(n))
+    for n in nat:
+        value: real_integral(univ, lambda x: real(1) if x in s(n) else 0) == real_measure(s(n)) = L.real_integral_real_measure_univ(meas(n))
+    for n in nat:
+        for x in real:
+            if x in s(n):
+                xs: x in s(Suc(n)) = L.subsetE(nested(n))
+                v1: (real(1) if x in s(n) else 0) == 1 = L.if_P1
+                v2: (real(1) if x in s(Suc(n)) else 0) == 1 = L.if_P1(xs)
+                up: (real(1) if x in s(n) else 0) <= (real(1) if x in s(Suc(n)) else 0) = linarith(v1, v2)
+            else:
+                v1: (real(1) if x in s(n) else 0) == 0 = L.if_not_P1
+                if x in s(Suc(n)):
+                    v2: (real(1) if x in s(Suc(n)) else 0) == 1 = L.if_P1
+                    up: (real(1) if x in s(n) else 0) <= (real(1) if x in s(Suc(n)) else 0) = linarith(v1, v2)
+                else:
+                    v2: (real(1) if x in s(Suc(n)) else 0) == 0 = L.if_not_P1
+                    up: (real(1) if x in s(n) else 0) <= (real(1) if x in s(Suc(n)) else 0) = linarith(v1, v2)
+    for x in real:
+        lim: tendsto_real(lambda n: real(1) if x in s(n) else 0, real(1) if x in union else 0, sequentially) = L.reallim_nested_indicator(nested)
+    for y in real:
+        if y in {y for y in real if any(y == real_integral(univ, lambda x: real(1) if x in s(n) else 0) for n in nat)}:
+            n, yn = choose(L.member_collect(y in {y for y in real if any(y == real_integral(univ, lambda x: real(1) if x in s(n) else 0) for n in nat)}))
+            pos: 0 <= real_measure(s(n)) = L.real_measure_pos_le(meas(n))
+            r: abs(y) <= B = arith(yn, value(n), pos, bound(n))
+    ex: any(all(abs(y) <= b for y in {y for y in real if any(y == real_integral(univ, lambda x: real(1) if x in s(n) else 0) for n in nat)}) for b in real) = by(witness=B)
+    bd: real_bounded({y for y in real if any(y == real_integral(univ, lambda x: real(1) if x in s(n) else 0) for n in nat)}) = L.real_bounded_def(ex)
+    mono: real_integrable_on(lambda x: real(1) if x in union else 0, univ) and tendsto_real(lambda n: real_integral(univ, lambda x: real(1) if x in s(n) else 0), real_integral(univ, lambda x: real(1) if x in union else 0), sequentially) = L.real_monotone_convergence_increasing_univ(integrable, up, lim, bd)
+    m: real_measurable(union) = L.real_measurable_real_integrable(L.conjD1(mono))
+    total: real_integral(univ, lambda x: real(1) if x in union else 0) == real_measure(union) = L.real_integral_real_measure_univ(m)
+    lim1: tendsto_real(lambda n: real_measure(s(n)), real_integral(univ, lambda x: real(1) if x in union else 0), sequentially) = L.reallim_sequentially_cong(value, L.conjD2(mono))
+    conv: tendsto_real(lambda n: real_measure(s(n)), real_measure(union), sequentially) = by(total, lim1)
+    return L.conjI(m, conv)
+
+
+@theorem(theory="realintegral")
+def in_Union_image_upto(s: Fn[nat, Set[real]], n: nat, x: real):
+    upto = image(s, nat_interval(0, n))
+    show((x in Union(upto)) == any(x in s(k) and k <= n for k in nat))
+    if x in Union(upto):
+        A, hA = choose(L.member_Union(x in Union(upto)))
+        xA: x in A = L.conjD1(hA)
+        fam: A in upto = L.conjD2(hA)
+        k, hk = choose(L.in_image(fam))
+        Ak: A == s(k) = L.conjD1(hk)
+        xk: x in s(k) = by(Ak, xA)
+        ki: 0 <= k and k <= n = L.member_natseg(L.conjD2(hk))
+        kn: k <= n = L.conjD2(ki)
+        fwd: any(x in s(k) and k <= n for k in nat) = by(L.conjI(xk, kn), witness=k)
+    if any(x in s(k) and k <= n for k in nat):
+        e: any(x in s(k) and k <= n for k in nat)
+        k, hk = choose(e)
+        k0: 0 <= k = linarith
+        kn = L.conjI(k0, L.conjD2(hk))
+        ki: k in nat_interval(0, n) = L.member_natseg(kn)
+        r: s(k) == s(k) = L.eq_refl
+        w: any(s(k) == s(j) and j in nat_interval(0, n) for j in nat) = by(L.conjI(r, ki), witness=k)
+        m: s(k) in upto = L.in_image(w)
+        e: any(x in A and A in upto for A in real_sets) = by(L.conjI(L.conjD1(hk), m), witness=s(k))
+        bwd: x in Union(upto) = L.member_Union(e)
+    return L.iffI(fwd, bwd)
+
+
+@theorem(theory="realintegral")
+def Union_sequence_image_upto(s: Fn[nat, Set[real]]):
+    def upto(n):
+        return Union(image(s, nat_interval(0, n)))
+
+    finite_unions = Union({y for y in real_sets if any(y == upto(n) for n in nat)})
+    union = Union({y for y in real_sets if any(y == s(n) for n in nat)})
+    show(finite_unions == union)
+    for x in real:
+        if x in finite_unions:
+            e: any(x in upto(n) for n in nat) = L.in_Union_sequence
+            n, xn = choose(e)
+            k, hk = choose(L.in_Union_image_upto(xn))
+            w: any(x in s(n) for n in nat) = by(L.conjD1(hk), witness=k)
+            fwd: x in union = L.in_Union_sequence(w)
+        if x in union:
+            n, xn = choose(L.in_Union_sequence(x in union))
+            le: n <= n = L.less_eq_refl
+            w: any(x in s(k) and k <= n for k in nat) = by(L.conjI(xn, le), witness=n)
+            i: x in upto(n) = L.in_Union_image_upto(w)
+            e: any(x in upto(n) for n in nat) = by(witness=n)
+            bwd: x in finite_unions = L.in_Union_sequence(e)
+        same: (x in finite_unions) == (x in union) = L.iffI(fwd, bwd)
+    return L.member_ext(same)
+
+
+@theorem(theory="realintegral")
+def has_real_measure_countable_real_negligible_unions(s: Fn[nat, Set[real]], B: real):
+    meas, apart, bound = given(all(real_measurable(s(n)) for n in nat),
+                               all(all(implies(~(m == n), real_negligible(s(m) & s(n))) for n in nat) for m in nat),
+                               all(sum(nat_interval(0, n), lambda k: real_measure(s(k))) <= B for n in nat))
+    union = Union({y for y in real_sets if any(y == s(n) for n in nat)})
+    show(real_measurable(union) and real_sums(lambda n: real_measure(s(n)), real_measure(union), from_(0)))
+
+    def upto(n):
+        return Union(image(s, nat_interval(0, n)))
+
+    for n in nat:
+        fin: finite(nat_interval(0, n)) = L.finite_natseg
+        value: has_real_measure(upto(n), sum(nat_interval(0, n), lambda k: real_measure(s(k)))) = L.has_real_measure_real_negligible_unions_image(fin)
+    for n in nat:
+        size: real_measure(upto(n)) == sum(nat_interval(0, n), lambda k: real_measure(s(k))) = L.real_measure_unique(value(n))
+    for n in nat:
+        parts: real_measurable(upto(n)) and real_measure(upto(n)) == sum(nat_interval(0, n), lambda k: real_measure(s(k))) = L.has_real_measure_real_measurable_real_measure(value(n))
+        mt: real_measurable(upto(n)) = L.conjD1(parts)
+    for n in nat:
+        sz: real_measure(upto(n)) == sum(nat_interval(0, n), lambda k: real_measure(s(k))) = size
+        bt: real_measure(upto(n)) <= B = by(sz, bound(n))
+    for n in nat:
+        for x in upto(n):
+            k, hk = choose(L.in_Union_image_upto(x in upto(n)))
+            le: k <= Suc(n) = linarith(hk)
+            w: any(x in s(k) and k <= Suc(n) for k in nat) = by(L.conjI(L.conjD1(hk), le), witness=k)
+            i: x in upto(Suc(n)) = L.in_Union_image_upto(w)
+        inc: upto(n) <= upto(Suc(n)) = L.subsetI
+    same: Union({y for y in real_sets if any(y == upto(n) for n in nat)}) == union = L.Union_sequence_image_upto
+    both = L.has_real_measure_nested_unions(mt, bt, inc)
+    m0 = L.conjD1(both)
+    lim0 = L.conjD2(both)
+    m: real_measurable(union) = by(same, m0)
+    for n in nat:
+        partial: real_measure(upto(n)) == sum(nat_interval(0, n), lambda k: real_measure(s(k))) == sum(from_(0) & nat_interval(0, n), lambda k: real_measure(s(k))) = by(size, L.from_inter_natseg)
+    lim1: tendsto_real(lambda n: real_measure(upto(n)), real_measure(union), sequentially) = by(same, lim0)
+    lim: tendsto_real(lambda n: sum(from_(0) & nat_interval(0, n), lambda k: real_measure(s(k))), real_measure(union), sequentially) = L.reallim_sequentially_cong(partial, lim1)
+    sums: real_sums(lambda n: real_measure(s(n)), real_measure(union), from_(0)) = L.real_sums_def(lim)
+    return L.conjI(m, sums)

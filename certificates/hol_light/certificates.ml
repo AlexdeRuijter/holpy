@@ -263,3 +263,4 @@ cert_run "integral.indicator_def" `(!s:(real->bool). ((\x_ind:real. if x_ind IN 
 cert_run "floor.rational_def" `(!x:real. ((rational x) = (?m:real. (?n:real. ((integer m) /\ ((integer n) /\ ((~ (n = (&0))) /\ (x = (m / n)))))))))` (fun () -> REPEAT GEN_TAC THEN MATCH_ACCEPT_TAC rational);;
 cert_run "set.member_Union" `(!S:((A->bool)->bool). (!x:A. ((x IN (UNIONS S)) = (?A:(A->bool). ((x IN A) /\ (A IN S))))))` (fun () -> MESON_TAC[IN_UNIONS]);;
 cert_run "realintegral.real_negligible_measure_0" `(!s:(real->bool). ((s has_real_measure (&0)) = (real_negligible s)))` (fun () -> REPEAT GEN_TAC THEN MATCH_ACCEPT_TAC HAS_REAL_MEASURE_0);;
+cert_run "set.countable_def" `(!s:(A->bool). ((COUNTABLE s) = (?f:(num->A). (!y:A. ((y IN s) ==> (?n:num. ((f n) = y)))))))` (fun () -> MESON_TAC[COUNTABLE; ge_c; LE_C; IN_UNIV]);;

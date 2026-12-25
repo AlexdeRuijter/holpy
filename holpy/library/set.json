@@ -2821,5 +2821,5 @@
         {"goal_id": "2", "method_name": "apply_backward_step", "theorem": "surjective_iff_injective_gen"},
         {"goal_id": "2", "method_name": "apply_backward_step", "theorem": "eq_refl"}
       ], "ty": "thm", "vars": {"f": "'a ⇒ 'a", "s": "'a set"}},
-    {"name": "countable", "ty": "def.ax", "type": "'a set ⇒ bool"}
+    {"name": "countable", "prop": "countable s ⟷ (∃f. ∀y. y ∈ s ⟶ (∃n::nat. f n = y))", "ty": "def", "type": "'a set ⇒ bool"}
   ], "description": "Basic results about sets.", "imports": ["function"], "name": "set"}

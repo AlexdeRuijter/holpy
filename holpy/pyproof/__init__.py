@@ -208,6 +208,7 @@ Supported syntax
 ``x in s``, ``Set[T]``          membership; ``{x for x in real if P(x)}`` is a set
                                 (``{x. P x}``); ``for t in type(s)`` ranges over the
                                 element type of ``s``
+``Set[T]()``, ``Set[T].univ``  the empty set and the set of all elements of ``T``
 ``L.c_def``                     the equation of the definition ``c``; ``L.c`` is a theorem
                                 named ``c`` (the theorem wins where both exist)
 ``A | B``, ``A & B``, ``~A``    ∨, ∧, ¬
