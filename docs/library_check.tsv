@@ -3268,9 +3268,16 @@ realintegral	has_real_measure_scaling_eq	ok		¬(c = 0) ⟶ has_real_measure (ima
 realintegral	real_measurable_scaling	ok		real_measurable s ⟶ real_measurable (image (λx. c * x) s)	24		0.01	
 realintegral	real_measurable_scaling_eq	ok		¬(c = 0) ⟶ real_measurable (image (λx. c * x) s) ⟷ real_measurable s	85		0.02	
 realintegral	real_measure_scaling	ok		real_measurable s ⟶ real_measure (image (λx. c * x) s) = abs c * real_measure s	11		0.00	
-realintegral	has_real_measure_nested_unions	noproof		(∀n. real_measurable (s n)) ⟶ (∀n. real_measure (s n) ≤ B) ⟶ (∀n. s n ⊆ s (Suc n)) ⟶ real_measurable (⋃({y. ∃n. y = s n})) ∧ tendsto_real (λn. real_measure (s n)) (real_measure (⋃({y. ∃n. y = s n}))) sequentially	0		0.00	
+realintegral	in_Union_sequence	ok		x ∈ ⋃({y. ∃n. y = s n}) ⟷ (∃n. x ∈ s n)	189		0.07	
+realintegral	nested_sets_subset	ok		(∀n1. s n1 ⊆ s (Suc n1)) ⟶ m ≤ n ⟶ s m ⊆ s n	527		0.11	
+realintegral	reallim_nested_indicator	ok		(∀n. s n ⊆ s (Suc n)) ⟶ tendsto_real (λn. if x ∈ s n then 1 else 0) (if x ∈ ⋃({y. ∃n. y = s n}) then 1 else 0) sequentially	758		0.29	
+realintegral	reallim_sequentially_cong	ok		(∀n. f n = g n) ⟶ tendsto_real f l sequentially ⟶ tendsto_real g l sequentially	14		0.01	
+realintegral	real_monotone_convergence_increasing_univ	ok		(∀k. real_integrable_on (f k) univ) ⟶ (∀k. ∀x. f k x ≤ f (Suc k) x) ⟶ (∀x. tendsto_real (λk. f k x) (g x) sequentially) ⟶ real_bounded ({y. ∃k. y = real_integral univ (f k)}) ⟶ real_integrable_on g univ ∧ tendsto_real (λk. real_integral univ (f k)) (real_integral univ g) sequentially	22		0.02	
+realintegral	has_real_measure_nested_unions	ok		(∀n. real_measurable (s n)) ⟶ (∀n. real_measure (s n) ≤ B) ⟶ (∀n. s n ⊆ s (Suc n)) ⟶ real_measurable (⋃({y. ∃n. y = s n})) ∧ tendsto_real (λn. real_measure (s n)) (real_measure (⋃({y. ∃n. y = s n}))) sequentially	590		0.20	
+realintegral	in_Union_image_upto	ok		x ∈ ⋃(image s ({0..n})) ⟷ (∃k. x ∈ s k ∧ k ≤ n)	324		0.10	
+realintegral	Union_sequence_image_upto	ok		⋃({y. ∃n. y = ⋃(image s ({0..n}))}) = ⋃({y. ∃n. y = s n})	226		0.08	
 realintegral	real_measurable_nested_unions	ok		(∀n. real_measurable (s n)) ⟶ (∀n. real_measure (s n) ≤ B) ⟶ (∀n. s n ⊆ s (Suc n)) ⟶ real_measurable (⋃({y. ∃n. y = s n}))	14		0.01	
-realintegral	has_real_measure_countable_real_negligible_unions	noproof		(∀n. real_measurable (s n)) ⟶ (∀m. ∀n. ¬(m = n) ⟶ real_negligible (s m ∩ s n)) ⟶ (∀n. sum ({0..n}) (λk. real_measure (s k)) ≤ B) ⟶ real_measurable (⋃({y. ∃n. y = s n})) ∧ real_sums (λn. real_measure (s n)) (real_measure (⋃({y. ∃n. y = s n}))) (from 0)	0		0.00	
+realintegral	has_real_measure_countable_real_negligible_unions	ok		(∀n. real_measurable (s n)) ⟶ (∀m. ∀n. ¬(m = n) ⟶ real_negligible (s m ∩ s n)) ⟶ (∀n. sum ({0..n}) (λk. real_measure (s k)) ≤ B) ⟶ real_measurable (⋃({y. ∃n. y = s n})) ∧ real_sums (λn. real_measure (s n)) (real_measure (⋃({y. ∃n. y = s n}))) (from 0)	418		0.16	
 realintegral	real_negligible_countable_unions	ok		(∀n. real_negligible (s n)) ⟶ real_negligible (⋃({y. ∃n. y = s n}))	161		0.05	
 realintegral	member_Union_range	ok		x ∈ ⋃({y. ∃n. y = s n}) ⟷ (∃n. x ∈ s n)	222		0.07	
 realintegral	member_Union_upto	ok		x ∈ ⋃({y. ∃k. y = s k ∧ k ≤ n}) ⟷ (∃k. x ∈ s k ∧ k ≤ n)	240		0.10	
