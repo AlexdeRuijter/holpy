@@ -16,7 +16,7 @@ from holpy.logic.conv import beta_norm_conv
 import holpy.macros.linarith  # noqa: F401  (registers nat_linarith, real_linarith)
 from holpy.macros.embedded import EMBEDDINGS, embedded_linarith  # also registers int_linarith, ...
 from holpy.macros.semiring import expand_powers  # also registers semiring_norm, real_ring
-from holpy.pyproof import eventually, linear, nonlinear, realarith, taut
+from holpy.pyproof import eventually, linear, nonlinear, realarith, taut, work
 from holpy.pyproof.rewriting import congruence
 from holpy.pyproof.rules import as_rule, beta, beta_pt
 from holpy.pyproof.basis import declare_basis
@@ -223,6 +223,7 @@ def _linarith_split(macro: str, claim: Term, used: list[ProofTerm], depth: int =
     and under its negation. The branches are joined with ``classical_cases``; every step is
     kernel-checked, and at most ``SPLIT_SUBTRACTIONS`` splits are made on a branch."""
     T = macro.removesuffix("_linarith")
+    work.spend_on(used, work.LINEAR_CALL)
     pool = [f for f in used if not (f.prop.is_not() and f.prop.arg.is_equals())]
     extras, unresolved = _nat_extras_open(claim, used) if T != "real" else ([], [])
     try:
@@ -295,6 +296,7 @@ def _linear_core(T: str) -> linear.Core:
     macro = LINARITH[T][0]
 
     def core(goal: Term, facts: list[ProofTerm]) -> ProofTerm:
+        work.spend_on(facts, work.LINEAR_CALL)
         pool = facts + (_nat_extras(goal, facts) if T == "nat" else [])
         pt = ProofTerm(macro, args=goal, prevs=pool)
         pt.check(rpt=ProofReport())
@@ -811,8 +813,10 @@ def _try_solvers(c: _Compiler, st: ast.Assert, claim: Term, cited: list[ProofTer
         for solver in AUTO_SOLVERS:
             if not solver.applies(c, claim, pool):
                 continue
+            work.spend(work.SOLVER_CALL)  # raises when by(auto) as a whole has to stop
             try:
-                pt = solver.run(c, st, claim, cited, pool)
+                with work.limited(work.SOLVER_STEPS):
+                    pt = solver.run(c, st, claim, cited, pool)
                 if pt.prop != claim:
                     continue
             except Exception as err:  # solvers signal failure in several ways
@@ -907,6 +911,31 @@ def _resolve_auto(c: _Compiler, st: ast.Assert, claim: Term, cited: list[ProofTe
     the report. With no cited facts, the facts sharing a name with the claim are tried
     first, then all facts in scope."""
     errors: list[str] = []
+    try:
+        with work.limited(work.AUTO_STEPS):
+            got = _auto(c, st, claim, cited, facts, errors)
+    except work.WorkLimit as err:
+        errors.append(f"by(auto) as a whole: {err}")
+        got = None
+    if got is not None:
+        return got
+    given = _given(c, cited, facts)
+    shown = [f"    - {f.prop}" for f in given[:10]]
+    if len(given) > 10:
+        shown.append(f"    (+{len(given) - 10} more)")
+    tried = "\n".join(f"    {e}" for e in dict.fromkeys(errors))
+    if any("the work limit" in e for e in errors):
+        tried += ("\n  a solver that stops at the work limit may succeed with less to search: "
+                  "cite the facts this step needs, `by(auto, h)`, or name the solver, "
+                  "`by(taut, h)`, which has no work limit")
+    raise PyProofError(f"{c.loc(st)}: cannot show `{ast.unparse(st.test)}`\n  by(auto) could "
+                       f"not close the claim; solvers tried:\n{tried}\n  facts given to "
+                       f"the solvers:\n{chr(10).join(shown) or '    (none)'}")
+
+
+def _auto(c: _Compiler, st: ast.Assert, claim: Term, cited: list[ProofTerm],
+          facts: list[ProofTerm], errors: list[str]) -> ProofTerm | None:
+    """The proof :func:`_resolve_auto` finds, or None with what the solvers said in ``errors``."""
     got = c.from_false(claim, cited or facts)  # ex falso: a False fact proves any claim
     if got is not None:
         c.auto_steps.append((st.lineno, "false"))
@@ -924,16 +953,7 @@ def _resolve_auto(c: _Compiler, st: ast.Assert, claim: Term, cited: list[ProofTe
         got = _auto_disjunctions(c, st, claim, cited, facts)
         if got is not None:
             c.auto_steps.append((st.lineno, "disjunction"))
-    if got is not None:
-        return got
-    given = _given(c, cited, facts)
-    shown = [f"    - {f.prop}" for f in given[:10]]
-    if len(given) > 10:
-        shown.append(f"    (+{len(given) - 10} more)")
-    tried = "\n".join(f"    {e}" for e in dict.fromkeys(errors))
-    raise PyProofError(f"{c.loc(st)}: cannot show `{ast.unparse(st.test)}`\n  by(auto) could "
-                       f"not close the claim; solvers tried:\n{tried}\n  facts given to "
-                       f"the solvers:\n{chr(10).join(shown) or '    (none)'}")
+    return got
 
 
 #: Library theorems the linarith and auto resolvers cite directly (the macros they build declare their own).

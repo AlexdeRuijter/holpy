@@ -34,6 +34,7 @@ from holpy.logic.conv import (beta_norm_conv)
 from holpy.macros.linarith import LinarithException
 from holpy.macros.polyarith import is_real_fact, prove_by_plan
 from holpy.pyproof import nonlinear
+from holpy.pyproof.work import LINEAR_CALL, spend_on
 
 #: Most cases (leaves of the case splits) refuted for one claim.
 ARITH_MAX_LEAVES = 64
@@ -66,6 +67,7 @@ def _lin_refute(facts: list[ProofTerm], products: bool, goal: Term = false) -> P
     one ``real_poly_cert`` line; with ``products`` the search may use their pairwise products
     (as in ``nlinarith``, the last facts, the most specific ones, if there are too many)."""
     facts = [f for f in facts if is_real_fact(f.prop)]
+    spend_on(facts, LINEAR_CALL * (len(facts) if products else 1))
     pairs = None
     if products:
         facts = facts + nonlinear.square_facts([f.prop for f in facts])

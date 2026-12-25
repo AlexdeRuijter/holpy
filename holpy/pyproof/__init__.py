@@ -172,7 +172,9 @@ Supported syntax
                                 ``linarith``, beta, ``taut`` (complete propositional
                                 reasoning over the facts: iff, negation, case splits,
                                 ground equations), structure instances; the step that
-                                closed the claim is recorded as auto-generated
+                                closed the claim is recorded as auto-generated. The search
+                                stops at a work limit counted in steps, the same on every
+                                machine; the error names the solver that reached it
 ``by(auto, L.a, L.b)``          ``by(auto)`` with instances of the lemmas as extra facts,
                                 found by matching their atoms against the claim and facts
 ``k: P = by(linarith, h)``     linear arithmetic on ``nat``, ``int``, ``rat`` and

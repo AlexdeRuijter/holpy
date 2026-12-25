@@ -10,17 +10,19 @@ non-boolean terms in a branch are used once to substitute into the other literal
 Every step is a kernel ProofTerm built from ``logic_base`` rules (``classical``, ``disjE``,
 ``negE``, ``negI``, ``falseE``, ``conjI``/``conjD1``/``conjD2``, ``disjI1``/``disjI2``,
 ``iffI``) and primitive rules, so the prover is not trusted. The search is bounded by
-:data:`MAX_BRANCHES`; it fails rather than running long.
+:data:`MAX_BRANCHES` and, in ``by(auto)``, by :mod:`.work`; it fails rather than running long.
 """
 
 from __future__ import annotations
 
 from copy import copy
+from typing import AbstractSet
 
 from holpy.kernel.proofterm import ProofTerm
 from holpy.kernel.term import BoolType, Inst, Lambda, Not, Term, Var, false, true
 from holpy.logic import logic
 from holpy.logic.conv import beta_norm_conv
+from holpy.pyproof.work import spend_on
 
 #: Most branches one call explores before it gives up.
 MAX_BRANCHES = 256
@@ -91,12 +93,17 @@ def _rewrite(e: ProofTerm, pt: ProofTerm) -> ProofTerm:
     return eq.equal_elim(pt)
 
 
+#: Rewrites made: an equation and the literal it was used on.
+_Pairs = AbstractSet[tuple[Term, Term]]
+
+
 class _Tableau:
     def __init__(self) -> None:
         self.branches = 0
 
-    def refute(self, facts: list[ProofTerm]) -> ProofTerm:
-        """``false`` from ``facts`` (each a ProofTerm, possibly with hypotheses)."""
+    def refute(self, facts: list[ProofTerm], done: _Pairs = frozenset()) -> ProofTerm:
+        """``false`` from ``facts`` (each a ProofTerm, possibly with hypotheses). ``done``: the
+        rewrites made before the last split, whose results are among the facts."""
         self.branches += 1
         if self.branches > MAX_BRANCHES:
             raise TautFail("branch bound reached")
@@ -105,11 +112,13 @@ class _Tableau:
         todo = list(facts)
         splits: list[ProofTerm] = []
         eqs: list[ProofTerm] = []
+        now = set(done)
 
         def add(f: ProofTerm) -> ProofTerm | None:
             p = f.prop
             if p in props:
                 return None
+            spend_on([f])
             props[p] = f
             pool.append(f)
             if p == false:
@@ -139,13 +148,13 @@ class _Tableau:
                 got = self.expand(f, add, splits, eqs)
                 if got is not None:
                     return got
-            got = self.substitute(pool, eqs, add)
+            got = self.substitute(pool, eqs, add, now)
             if got is not None:
                 return got
             if not todo:
                 break
         for f in splits:
-            got = self.split(f, pool)
+            got = self.split(f, pool, now)
             if got is not None:
                 return got
         raise TautFail("open branch")
@@ -190,17 +199,22 @@ class _Tableau:
         return _app("disjE", em, _imp(A, lambda h: h),
                     _imp(Not(A), lambda h: _app("falseE", f(h), concl=A)), concl=A)
 
-    def substitute(self, pool: list[ProofTerm], eqs: list[ProofTerm], add):
+    def substitute(self, pool: list[ProofTerm], eqs: list[ProofTerm], add,
+                   done: set[tuple[Term, Term]]):
         """Each equation ``a = b`` once, both ways: rewrite the literals (not the other
         equations) that contain a side. One pass per equation, so it terminates."""
         while eqs:
             e = eqs.pop(0)
             for d in (e, e.symmetric()):
                 b = d.prop.lhs
+                if _occurs(d.prop.rhs, b):  # n = n / m * m + n % m: the literals would grow
+                    continue
                 for f in list(pool):
                     if f.prop.is_equals() and not _is_iff(f.prop):
                         continue  # only literals, not equations: keeps the closure finite
-                    if _occurs(f.prop, b):
+                    if (d.prop, f.prop) not in done and _occurs(f.prop, b):
+                        done.add((d.prop, f.prop))
+                        spend_on([f] * 10)  # a rewrite costs that much more than a new fact
                         try:
                             g = _rewrite(d, f)
                         except Exception:  # a binder or type mismatch: skip
@@ -210,38 +224,41 @@ class _Tableau:
                             return got
         return None
 
-    def split(self, f: ProofTerm, pool: list[ProofTerm]) -> ProofTerm | None:
+    def split(self, f: ProofTerm, pool: list[ProofTerm], done: _Pairs) -> ProofTerm | None:
         p = f.prop
+
+        def refute(facts: list[ProofTerm]) -> ProofTerm:
+            return self.refute(facts, done)
         rest = [g for g in pool if g is not f]
         if p.is_disj():
             A, B = p.arg1, p.arg
-            return _app("disjE", f, _imp(A, lambda h: self.refute(rest + [h])),
-                        _imp(B, lambda h: self.refute(rest + [h])), concl=false)
+            return _app("disjE", f, _imp(A, lambda h: refute(rest + [h])),
+                        _imp(B, lambda h: refute(rest + [h])), concl=false)
         if p.is_implies():
             A = p.arg1
-            return _cases(A, lambda h: self.refute(rest + [f.implies_elim(h)]),
-                          lambda h: self.refute(rest + [h]))
+            return _cases(A, lambda h: refute(rest + [f.implies_elim(h)]),
+                          lambda h: refute(rest + [h]))
         if _is_iff(p):
             A, B = p.arg1, p.arg
-            return _cases(A, lambda h: self.refute(rest + [h, f.equal_elim(h)]),
-                          lambda h: self.refute(rest + [h, _neg_intro(B, lambda b: _contra(
+            return _cases(A, lambda h: refute(rest + [h, f.equal_elim(h)]),
+                          lambda h: refute(rest + [h, _neg_intro(B, lambda b: _contra(
                               h, f.symmetric().equal_elim(b)))]))
         q = p.arg  # ¬(A ∧ B) or ¬(A ⟷ B)
         A, B = q.arg1, q.arg
         if q.is_conj():
-            return _cases(A, lambda h: self.refute(rest + [h, _neg_intro(
+            return _cases(A, lambda h: refute(rest + [h, _neg_intro(
                 B, lambda b: _contra(f, _app("conjI", h, b)))]),
-                lambda h: self.refute(rest + [h]))
+                lambda h: refute(rest + [h]))
         # ¬(A ⟷ B): A and ¬B, or ¬A and B
         def pos(h):
             nb = _neg_intro(B, lambda b: _contra(f, _iff_from(A, B, lambda _: b, lambda _: h)))
-            return self.refute(rest + [h, nb])
+            return refute(rest + [h, nb])
 
         def neg(h):
             b = self.by_contra(B, lambda nb: _contra(f, _iff_from(
                 A, B, lambda a: _app("falseE", _contra(h, a), concl=B),
                 lambda bb: _app("falseE", _contra(nb, bb), concl=A))))
-            return self.refute(rest + [h, b])
+            return refute(rest + [h, b])
         return _cases(A, pos, neg)
 
 

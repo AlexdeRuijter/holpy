@@ -20,6 +20,8 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   reals it reads `real(n)` for a nat `n`: `0 <= real(n)`, `real(n + 1) == real(n) + 1`, and
   `real(m) <= real(n)` from `m <= n`. `by(auto)` and the search for conditions of cited facts
   use the same.
+- **`by(auto)` has a work limit** (pyproof), counted in steps, so that the outcome does not depend
+  on the machine. The error names the solver that reached it and the facts it was given.
 - **Names stay after a block** (pyproof), as in Python. A fact named inside `if` or `for` can be
   cited after the block, however deep it was bound: `a: Q(x) = ...` inside `for x in nat:`,
   `if P(x):` is then "for all x, P(x) implies Q(x)". Before, only the name of the last step
@@ -65,6 +67,10 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Fixed
 
+- **A `by(auto)` step that never ended** (pyproof). The propositional search substituted an equation
+  that contains its own side, such as `n == n / m * m + n % m`, again in every branch, so its
+  terms grew without bound. It also repeated the rewrites made before a case split; without them
+  its largest searches take a third to a tenth of the work.
 - **Three statements of `int`** (library). `sub_move_0_l` and `le_le_sub_lt` were false: they
   now say `n - m = 0 ⟷ -m = -n` (it had `-m = n`) and conclude `p ≤ q` (it had `p < q`).
   `int_power_1` had an int as exponent, for which there is no power; it says
