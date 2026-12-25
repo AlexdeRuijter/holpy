@@ -38,6 +38,10 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Changed
 
+- **No library proof uses Z3** (library). The 1,054 `z3` steps in 567 stored proofs are replaced
+  by kernel steps, without a change to any statement. Of the 3,152 theorems with a proof,
+  2,744 now rest on no oracle, before 1,270; the others use `real_norm`. The library loads and
+  replays without `z3-solver`.
 - **`int` comes after `real`** (library). `real` no longer imports `int`; `int` imports
   `real`. `of_int` and the `real_of_int_*` theorems moved from `real` to `int`, so a theory or
   proof that uses ints next to reals must load `int`.
