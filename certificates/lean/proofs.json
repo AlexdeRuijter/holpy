@@ -1,5 +1,4 @@
 {
- "probability.fekete": "HolPyBridge.fekete",
  "probability.borel_cantelli": "HolPyBridge.borel_cantelli",
  "probability.jensen": "HolPyBridge.jensen",
  "probability.hoeffding_series": "HolPyBridge.hoeffding",
