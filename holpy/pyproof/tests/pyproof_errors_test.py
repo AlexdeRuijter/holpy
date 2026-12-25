@@ -85,15 +85,32 @@ class ErrorsTest(unittest.TestCase):
             self.assertIn(f"`{reason}` proves a statement, but none is written here; write "
                           f"it: `k: <statement> = {reason}`", msg)
 
-    def test_unpacking_is_not_a_step(self) -> None:
+    def test_unpacking_something_that_is_no_conjunction(self) -> None:
         msg = self.fails("x <= y", "    a, b = h\n    return linarith\n")
-        self.assertIn("a step binds one name", msg)
+        self.assertIn("this binds 2 names to the parts of a conjunction, but x < y has no parts",
+                      msg)
+        msg = self.fails("x <= y", "    a, b = auto\n    return linarith\n")
+        self.assertIn("`a, b = h` takes a conjunction apart", msg)
 
-    def test_name_bound_inside_a_block(self) -> None:
-        msg = self.fails("x <= x", "    if x < y:\n        a: x <= y = linarith\n"
-                                   "        b: x <= x = auto\n    return a\n")
-        self.assertIn("`a` is not in scope here: it was bound in the block that starts at "
-                      "line 5", msg)
+    def test_unpacking_an_existential_points_at_choose(self) -> None:
+        msg = self.fails("x <= y", "    ex: any(z == x for z in real) = by(witness=x)\n"
+                                   "    a, b = ex\n    return linarith\n")
+        self.assertIn("`a, b = choose(ex)` gives a value and the fact about it", msg)
+
+    def test_a_name_about_a_chosen_value_ends_with_its_block(self) -> None:
+        msg = self.fails("x <= y", "    ex: any(z == x for z in real) = by(witness=x)\n"
+                                   "    if x < y:\n        z, hz = choose(ex)\n"
+                                   "        a: z <= x = linarith(hz)\n"
+                                   "        b: x <= y = linarith(h)\n    return a\n")
+        self.assertIn("`a` is not in scope here: it is about `z`, which `choose` on line 6 "
+                      "gives only for the rest of that block", msg)
+
+    def test_a_name_that_means_different_things_in_the_branches(self) -> None:
+        msg = self.fails("x <= y", "    if x <= 0:\n        a: x <= 0 = auto\n"
+                                   "        b: x <= y = linarith(h)\n    else:\n"
+                                   "        a: 0 < x = linarith\n"
+                                   "        b: x <= y = linarith(h)\n    return a\n")
+        self.assertIn("the branches of the `if` on line 4 bind it to different statements", msg)
 
     def test_unknown_names(self) -> None:
         self.assertIn("did you mean the fact `h`?", self.fails("x <= y", "    return h2\n"))
@@ -170,12 +187,11 @@ class ErrorsTest(unittest.TestCase):
                        "        else:\n            return auto\n",
                        filename="t.py", theory_name="real", namespace={})
 
-    def test_three_way_elif_says_how_to_nest(self) -> None:
-        msg = self.fails("(x <= y) | (y < x)",
-                         "    if x <= y:\n        return auto\n    elif y < x:\n"
-                         "        return auto\n    else:\n        return auto\n")
-        self.assertIn("a three-way `if/elif/...` is not supported", msg)
-        self.assertIn("nest the third case inside an `else:` block", msg)
+    def test_a_long_elif_without_else(self) -> None:
+        msg = self.fails("x <= y", "    if x < 0:\n        a: x <= y = linarith\n"
+                                   "    elif x == 0:\n        a: x <= y = linarith\n"
+                                   "    elif 0 < x:\n        a: x <= y = linarith\n    return a\n")
+        self.assertIn("an `if/elif` with 3 branches ends with `else:`", msg)
 
     def test_theorem_named_like_a_constant(self) -> None:
         msg = self.fails("abs(x) == abs(x)", "    k = abs(x)\n    return auto\n",

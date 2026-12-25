@@ -18,7 +18,7 @@ from holpy.kernel.type import Type
 from holpy.logic import context
 from holpy.pyproof import optimise, session
 from holpy.pyproof.compiler import _Compiler
-from holpy.pyproof.errors import CompiledTheorem, PyProofError, cause
+from holpy.pyproof.errors import CompiledTheorem, Gap, PyProofError, cause
 from holpy.pyproof import defeq
 from holpy.pyproof.normal import normal_term, to_stored
 
@@ -110,7 +110,7 @@ def prepare(fn: ast.FunctionDef, filename: str, keep_going: bool, theory_name: s
     types: dict[str, Type] = {}
     for a in fn.args.args:
         T, spelled = c.type_of(a.annotation, a.arg)
-        c.vars[a.arg] = Var(a.arg, T)
+        c.vars[a.arg] = c.variable(a, a.arg, T)
         types[a.arg] = spelled
     # set_context loads the theory; arithmetic terms are read by the HolPy parser, which
     # needs the declared variables in context.
@@ -134,6 +134,11 @@ def compile_ast(fn: ast.FunctionDef, *, filename: str, keep_going: bool = False,
     except Exception as err:
         raise PyProofError(f"{filename}:{fn.lineno}: the statement of {fn.name!r} is not "
                            f"well typed: {type(err).__name__} {err}") from None
+    if session.taken_as_stated(fn.name) and not c.has_no_proof(rest):
+        return CompiledTheorem(fn.name, prop, ProofTerm.sorry(Thm(prop)), 0, [Gap(
+            fn.lineno, prop, "the proof was left out of this run", kind="stated")],
+            params=[c.vars[a.arg] for a in fn.args.args],
+            hyps={n: givens[k] for n, k in c.given_names.items()})
     pt = c.run(givens, goal, rest)
     automation = _automation(fn, c)  # may add to c.cited
     if optimise.ENABLED:

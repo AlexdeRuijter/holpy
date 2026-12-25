@@ -8,6 +8,35 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- **Equations rewrite under binders** (pyproof). With `e: all(f(i) == g(i) for i in nat)`, `by(e)`
+  proves that two sums over `f` and `g` are equal, or takes `all(f(i) <= c ...)` to
+  `all(g(i) <= c ...)`. An equation with a condition is still only used outside a binder, and
+  the error says so.
+- **`by(e, h)` with an equation `h`** (pyproof): `x == y` and `f(x) == z` give `f(y) == z`. All
+  cited equations were rules before, so none could be the one to arrive at. `by(auto)` also
+  reasons with the equations among its facts.
+- **`by(linarith)` on negations, conjunctions and casts** (pyproof). It proves `~(x == 0)`,
+  `~(a <= b)` and conjunctions of comparisons, and uses facts such as `~(x == 0)`. In a claim on
+  reals it reads `real(n)` for a nat `n`: `0 <= real(n)`, `real(n + 1) == real(n) + 1`, and
+  `real(m) <= real(n)` from `m <= n`. `by(auto)` and the search for conditions of cited facts
+  use the same.
+- **`by(auto)` has a work limit** (pyproof), counted in steps, so that the outcome does not depend
+  on the machine. The error names the solver that reached it and the facts it was given.
+- **Types as domains** (pyproof): `all(P(g) for g in Fn[nat, real])`, and the same with `Set[real]`
+  and `Pred[nat]`, without `register_domain`. `x in univ` takes the type from `x`, and a numeral
+  given by keyword, `L.lemma(x=0)`, the type of the variable.
+- **`python -m holpy.pyproof check MODULE --only NAME --jobs 4`**. `--only` compiles the proof of one
+  theorem and takes the others as stated, also as `compile_module(module, only=[...])`; `--jobs`
+  splits the proofs over processes and checks at the end that no theorems cite each other in a
+  circle. A stored proof that does not read back is reported with the name of its theorem.
+- **Names stay after a block** (pyproof), as in Python. A fact named inside `if` or `for` can be
+  cited after the block, however deep it was bound: `a: Q(x) = ...` inside `for x in nat:`,
+  `if P(x):` is then "for all x, P(x) implies Q(x)". Before, only the name of the last step
+  survived, and not from a nested block. The search and the solvers do not use such a fact
+  unless it is cited. The error for a fact about a chosen value says why it ends.
+- **`a, b = h` takes a conjunction apart** (pyproof), and a step finds a part of a conjunction in
+  scope by itself: with `h: a < b and 0 < a`, `k: a < b = h` and a lemma that needs `a < b` work.
+- **`if / elif / else` with any number of branches** (pyproof).
 - **`int` is constructed** (library). It was a type without a definition, and its arithmetic
   was stated without proof. An int is now `of_nat n` or `neg_suc m` (which is `-(m + 1)`),
   with the operations defined by cases. All 184 older statements of `int` have proofs, except
@@ -45,6 +74,14 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Fixed
 
+- **A variable with the name of a constant is refused** (pyproof), such as `one` or, with
+  `transcendentals`, `pi`. It compiled, and the stored proof was then read back with the
+  constant in place of the variable. A parameter of a definition may have such a name; the stored
+  equation uses another one.
+- **A `by(auto)` step that never ended** (pyproof). The propositional search substituted an equation
+  that contains its own side, such as `n == n / m * m + n % m`, again in every branch, so its
+  terms grew without bound. It also repeated the rewrites made before a case split; without them
+  its largest searches take a third to a tenth of the work.
 - **Three statements of `int`** (library). `sub_move_0_l` and `le_le_sub_lt` were false: they
   now say `n - m = 0 ⟷ -m = -n` (it had `-m = n`) and conclude `p ≤ q` (it had `p < q`).
   `int_power_1` had an int as exponent, for which there is no power; it says

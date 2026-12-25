@@ -9,6 +9,7 @@ loads such a file and has the kernel check every proof in it.
 
 from __future__ import annotations
 
+import difflib
 import json
 import types
 from contextlib import contextmanager
@@ -129,24 +130,24 @@ class CompiledModule:
             If a proof does not check, proves another statement, or uses an oracle or
             trusted macro that the report does not declare.
         """
-        out: dict[str, Verdict] = {}
+        return {it.name: self.check_item(it) for it in self.items
+                if isinstance(it.result, CompiledTheorem)}
+
+    def check_item(self, it: ModuleItem) -> "Verdict":
+        """:meth:`check` for one theorem."""
+        ct = it.result
+        assert isinstance(ct, CompiledTheorem)
+        if ct.conditional or ct.is_axiom or ct.is_stated:
+            return Verdict("assumed")
         with self.active():
-            for it in self.items:
-                if not isinstance(it.result, CompiledTheorem):
-                    continue
-                ct = it.result
-                if ct.conditional or ct.is_axiom:
-                    out[it.name] = Verdict("assumed")
-                    continue
-                v = _verdict_of_proof(it.name, {p.name: p.T for p in ct.params},
-                                      it.full["proof"], ct.prop)
-                if (v.oracles or v.macros) and not ct.oracles:
-                    raise PyProofError(
-                        f"{it.name}: the kernel found oracles {list(v.oracles)} / trusted "
-                        f"macros {list(v.macros)} in the exported proof, but the report "
-                        "declares none")
-                out[it.name] = v
-        return out
+            v = _verdict_of_proof(it.name, {p.name: p.T for p in ct.params},
+                                  it.full["proof"], ct.prop)
+        if (v.oracles or v.macros) and not ct.oracles:
+            raise PyProofError(
+                f"{it.name}: the kernel found oracles {list(v.oracles)} / trusted "
+                f"macros {list(v.macros)} in the exported proof, but the report "
+                "declares none")
+        return v
 
     def size_comparison(self, library: dict[str, str]) -> str:
         """Table of this module's theorems against the stored library proofs of the same
@@ -200,6 +201,12 @@ class CompiledModule:
         if reproofs:
             raise PyProofError("cannot export re-proofs of stored theorems; store each proof "
                                "in the theory file that has the theorem: " + ", ".join(reproofs))
+        stated = [it.name for it in self.items if not it.error and it.kind == "thm"
+                  and it.result.is_stated]
+        if stated:
+            raise PyProofError(f"cannot export a module compiled with only=...: the proofs of "
+                               f"{len(stated)} theorem(s) were left out ({', '.join(stated[:5])}"
+                               f"{', ...' if len(stated) > 5 else ''})")
         bad = self.unsaveable()
         errors = [it for it in self.items if it.error]
         if errors or (bad and not allow_unproved):
@@ -247,13 +254,16 @@ def _assumptions_json(a: Any) -> dict[str, str]:
 
 
 def compile_module(module: types.ModuleType | dict[str, Any], *, theory: str | None = None,
-                   name: str | None = None, keep_going: bool = True) -> CompiledModule:
+                   name: str | None = None, keep_going: bool = True,
+                   only: Iterable[str] | None = None) -> CompiledModule:
     with scoped(reachable(module)):  # only this module's registrations (and its imports')
-        return _compile_module(module, theory=theory, name=name, keep_going=keep_going)
+        return _compile_module(module, theory=theory, name=name, keep_going=keep_going,
+                               only=only)
 
 
 def _compile_module(module: types.ModuleType | dict[str, Any], *, theory: str | None = None,
-                    name: str | None = None, keep_going: bool = True) -> CompiledModule:
+                    name: str | None = None, keep_going: bool = True,
+                    only: Iterable[str] | None = None) -> CompiledModule:
     """Compile the definitions and theorems of ``module`` into one theory.
 
     Parameters
@@ -269,6 +279,10 @@ def _compile_module(module: types.ModuleType | dict[str, Any], *, theory: str | 
     keep_going : bool
         A failed step becomes a gap instead of ending that item (as for one theorem).
         An item that does not compile at all is listed as an error and never aborts the rest.
+    only : names, optional
+        Compile the proofs of these theorems alone. The other theorems up to the last of them
+        are taken as stated (status ``"stated"``), so a proof in a long module is tried in
+        the time it takes itself. Such a module cannot be exported.
     """
     items = items_of(module)
     base = theory or next((i.theory_name for i in items if i.theory_name), None)
@@ -278,11 +292,13 @@ def _compile_module(module: types.ModuleType | dict[str, Any], *, theory: str | 
     if name is None:
         name = module.__name__.rsplit(".", 1)[-1] if isinstance(module, types.ModuleType) \
             else module.get("__name__", "pyproof_module").rsplit(".", 1)[-1]
-    with session.Session(base) as s:
+    with session.Session(base, None if only is None else set(only)) as s:
         result = CompiledModule(name, base, s.thy)
         members: list[Any] = []
         for top in items:
             members += top.expand() if isinstance(top, StructureItem) else [top]
+        if s.only is not None:
+            members = _up_to(members, s.only, name)
         for it in members:
             line = it.line if isinstance(it, Member) else it.fn.__code__.co_firstlineno
             kind = it.kind if isinstance(it, Member) else (
@@ -314,7 +330,7 @@ def _compile_module(module: types.ModuleType | dict[str, Any], *, theory: str | 
                                    "type": printer.print_type(ct.type),
                                    "prop": export_term(ct.prop)}
             mi.full["source"] = mi.source
-            if kind == "thm":
+            if kind == "thm" and not ct.is_stated:
                 with result.active():
                     mi.full["assumptions"] = [_assumptions_json(a) for a in ct.assumptions(
                         exclude={x.__name__ for x in members})]
@@ -330,6 +346,16 @@ def _compile_module(module: types.ModuleType | dict[str, Any], *, theory: str | 
     result.order = [names[k] for k in s.done if k in names and not result[names[k]].error]
     result.report = _report_of(result)
     return result
+
+
+def _up_to(members: list[Any], only: set[str], module: str) -> list[Any]:
+    """The items up to the last one named in ``only``; the names must exist."""
+    names = [m.__name__ for m in members]
+    for n in sorted(only - set(names)):
+        near = difflib.get_close_matches(n, names, n=3)
+        raise PyProofError(f"{module} has no theorem or definition `{n}`"
+                           + (f" (nearest: {', '.join(near)})" if near else ""))
+    return members[:max((i for i, n in enumerate(names) if n in only), default=-1) + 1]
 
 
 def _sizes(mod: CompiledModule, ct: CompiledTheorem) -> dict[str, Any]:
@@ -384,7 +410,8 @@ def _report_of(mod: CompiledModule) -> ModuleReport:
                                    cites=list(ct.cites), oracles=sorted(ct.oracles),
                                    auto=[f"line {n}: {sv}" for n, sv in ct.auto_steps],
                                    automation=list(ct.automation), rests_on=deps, assumptions=assumed,
-                                   sizes=_sizes(mod, ct) if i.kind == "thm" else {}))
+                                   sizes=_sizes(mod, ct) if i.kind == "thm"
+                                   and not ct.is_stated else {}))
         elif i.result is not None:
             rows.append(ItemReport(i.name, "defined", i.line))
         else:
@@ -500,10 +527,16 @@ class Verdict:
 def _verdict_of_proof(name: str, vars_: dict[str, Any], proof: list[dict[str, Any]],
                       prop: Any, exclude: Iterable[str] = ()) -> Verdict:
     """Parse ``proof`` (JSON lines) back, check it in the current theory, compare."""
-    with context.fresh_context(vars=vars_):
-        prf = Proof()
-        for line in proof:
-            prf.insert_item(parser.parse_proof_rule(line))
+    line: dict[str, Any] = {}
+    try:
+        with context.fresh_context(vars=vars_):
+            prf = Proof()
+            for line in proof:
+                prf.insert_item(parser.parse_proof_rule(line))
+    except Exception as err:
+        raise PyProofError(f"{name}: line {line.get('id')} of the stored proof does not read "
+                           f"back: {type(err).__name__} {str(err).splitlines()[0]}\n"
+                           f"  {line.get('rule')}: {line.get('args')}") from None
     rpt = ProofReport()
     try:
         th = theory.check_proof(prf, rpt, no_gaps=True)
