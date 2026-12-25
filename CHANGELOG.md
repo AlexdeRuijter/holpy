@@ -10,8 +10,9 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 - **Measures of countable unions** (library). `has_real_measure_nested_unions` and
   `has_real_measure_countable_real_negligible_unions` in `realintegral` are proved; they were
-  stated without proof. Among unproved statements they rest only on monotone convergence
-  (`real_monotone_convergence_increasing`). Seven lemmas that they need are new.
+  stated without proof. Their proofs use monotone convergence
+  (`real_monotone_convergence_increasing`), which is proved from one import (below). Seven
+  lemmas that they need are new.
 - **Countable sets are proved** (library). `nat_countable`, `countable_subset`,
   `finite_imp_countable`, `countable_image` and `countable_union_imp` in `card` have proofs;
   they were stated without proof and 22 proved theorems rested on them.
