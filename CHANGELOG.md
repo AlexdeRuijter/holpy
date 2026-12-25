@@ -6,6 +6,13 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- **Measures of countable unions** (library). `has_real_measure_nested_unions` and
+  `has_real_measure_countable_real_negligible_unions` in `realintegral` are proved; they were
+  stated without proof. Among unproved statements they rest only on monotone convergence
+  (`real_monotone_convergence_increasing`). Seven lemmas that they need are new.
+
 ## [0.4.0] - 2026-12-25
 
 This release proves much more of the library and corrects what was false in it. 517
