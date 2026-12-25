@@ -849,6 +849,7 @@ PYPROOF_THEORIES = [
     "set",
     "real",
     "int",
+    "rat",
     "sums",
     "card",
     "realset",
@@ -944,7 +945,7 @@ def process(thy_name: str, write: bool, targets: Dict[str, Dict[str, Callable[[]
     data = json.loads(path.read_text(encoding="utf-8"))
     insert_new(thy_name, data["content"], new)
     depend = basic.get_import_order(data["imports"])
-    if thy_name in ("real", "int"):
+    if thy_name in ("real", "int", "rat"):
         basic.load_theory_cache(thy_name)  # registers its macros before the replay
     caches = {nm: basic.load_theory_cache(nm) for nm in depend}
     theory.thy = theory.EmptyTheory()

@@ -1,4 +1,4 @@
-"""Numeric casts nat ⊂ int ⊂ real: up automatically at the leaves, explicitly with
+"""Numeric casts nat ⊂ int ⊂ rat ⊂ real: up automatically at the leaves, explicitly with
 ``real(...)``/``int(...)`` as a whole value, never down."""
 
 from __future__ import annotations

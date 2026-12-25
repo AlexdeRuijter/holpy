@@ -1,4 +1,4 @@
-"""Numeric casts: ``nat`` ⊂ ``int`` ⊂ ``real``.
+"""Numeric casts: ``nat`` ⊂ ``int`` ⊂ ``rat`` ⊂ ``real``.
 
 A value of a narrower type next to a wider one is cast up without being asked: pyproof
 reads ``x <= m - 1`` (``x: real``, ``m: nat``) as ``x <= of_nat m - 1``, casting the
@@ -8,9 +8,8 @@ type. ``real(e)`` and ``int(e)`` cast explicitly, the whole value: ``real(m - 1)
 ``int(x)`` of a real is an error that asks for ``floor``/``ceil``/``round``, since each
 gives a different value.
 
-Upcasts are the library's embeddings: ``of_nat`` (``nat ⇒ 'a``) and ``of_int``
-(``int ⇒ real``). A rational type joins the chain between ``int`` and ``real`` once the
-library has one.
+Upcasts are the library's embeddings: ``of_nat`` (``nat ⇒ 'a``), ``rat_of_int``,
+``of_int`` (``int ⇒ real``) and ``of_rat`` (``rat ⇒ real``).
 """
 
 from __future__ import annotations
@@ -20,7 +19,10 @@ from holpy.kernel.term import Const, Term
 from holpy.kernel.type import TFun, Type
 
 #: the numeric types, narrowest first
-CHAIN = ("nat", "int", "real")
+CHAIN = ("nat", "int", "rat", "real")
+
+#: the library's map from one type of the chain to a wider one, except ``of_nat``
+_EMBEDS = {("int", "rat"): "rat_of_int", ("int", "real"): "of_int", ("rat", "real"): "of_rat"}
 
 
 def rank(T: Type) -> int | None:
@@ -41,6 +43,7 @@ def cast(t: Term, T: Type) -> Term:
         return t
     if str(S) == "nat":
         return Const("of_nat", TFun(S, T))(t)
-    if str(S) == "int" and str(T) == "real" and theory.thy.has_term_sig("of_int"):
-        return Const("of_int", TFun(S, T))(t)
+    name = _EMBEDS.get((str(S), str(T)))
+    if name is not None and theory.thy.has_term_sig(name):
+        return Const(name, TFun(S, T))(t)
     raise ValueError(f"no cast from {S} to {T}")

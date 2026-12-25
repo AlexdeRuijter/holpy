@@ -165,12 +165,12 @@ Supported syntax
                                 closed the claim is recorded as auto-generated
 ``by(auto, L.a, L.b)``          ``by(auto)`` with instances of the lemmas as extra facts,
                                 found by matching their atoms against the claim and facts
-``k: P = by(linarith, h)``     linear arithmetic on ``nat``, ``int`` and
+``k: P = by(linarith, h)``     linear arithmetic on ``nat``, ``int``, ``rat`` and
                                 ``real`` from the cited facts (``real_linarith``,
                                 ``int_linarith``, ..., no oracle; ``False``
                                 from facts that contradict each other), with
                                 case splits for ``max``, ``min``, ``abs`` and nat subtraction
-``k: P = by(nlinarith, h)``    int or real comparisons with products: ``linarith``
+``k: P = by(nlinarith, h)``    int, rat or real comparisons with products: ``linarith``
                                 after adding the products of pairs of facts and the negated claim, and the
                                 squares written in them (no oracle); ``by(auto)`` tries it last
 ``by(nlinarith, x - y)``        a hint term ``t`` adds the fact ``0 <= t * t``; also taken by
@@ -219,10 +219,10 @@ Supported syntax
 ``2 * n + 1`` (nat)             arithmetic; a numeral takes the type of the term next to
                                 it (``x + 1`` with ``x: real``) and is nat when nothing
                                 fixes its type (``0 + 0 == 0`` alone is about nat)
-``x <= m - 1`` (x real, m nat)  numeric casts ``nat`` ⊂ ``int`` ⊂ ``real``: a narrower
+``x <= m - 1`` (x real, m nat)  numeric casts ``nat`` ⊂ ``int`` ⊂ ``rat`` ⊂ ``real``: a narrower
                                 value next to a wider one is cast up at its leaves
                                 (``x <= of_nat m - 1``, real subtraction); ``real(e)``,
-                                ``int(e)`` cast the whole value (``real(m - 1)`` is
+                                ``rat(e)``, ``int(e)`` cast the whole value (``real(m - 1)`` is
                                 ``of_nat (m - 1)``) and type a numeral (``real(0)``); never
                                 down: use ``floor``/``ceil``/``round``
 ==============================  =====================================================
@@ -320,6 +320,7 @@ from holpy.pyproof.syntax import axiom
 # type names usable as type arguments at class level: ``class NatLe(TotalOrder[nat])``
 nat = hol_type("nat")
 real = hol_type("real")
+rat = hol_type("rat")
 
 __all__ = [
     "DOMAINS", "RESOLVERS", "SIDE_LEMMAS", "SORTS", "TRANS", "CompiledTheorem", "Domain", "Fn", "Gap", "L",
@@ -327,6 +328,6 @@ __all__ = [
     "chain", "choose", "eventually", "limit", "register_eventually", "register_limit", "register_sup", "register_inf", "closure", "sort_function", "register_aggregate", "register_unary", "register_unit", "compile_function", "compile_source", "equal_up_to_tyvars", "given", "implies", "inv",
     "lemmas", "register_domain", "register_resolver", "register_side_condition", "register_transitivity",
     "rename_tyvars", "report", "definition", "LazyDefinition", "compile_module",
-    "CompiledModule", "check_module", "compare_sizes", "library_sizes", "Structure", "hol_type", "nat", "real", "Verdict", "item_of", "source_of", "recheck_theory", "ItemReport", "ModuleReport", "show", "theorem", "sorry",
+    "CompiledModule", "check_module", "compare_sizes", "library_sizes", "Structure", "hol_type", "nat", "rat", "real", "Verdict", "item_of", "source_of", "recheck_theory", "ItemReport", "ModuleReport", "show", "theorem", "sorry",
     "hol_light", "register_import_source", "axiom", "register_auto_solver", "register_intro",
 ]

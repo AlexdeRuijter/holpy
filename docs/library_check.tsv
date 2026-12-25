@@ -1031,10 +1031,56 @@ int	int_eq_move_left	ok		x = y ⟷ x - y = 0	725		0.15
 int	int_ite01	ok		x = (if P then y else z) ⟷ P ∧ x = y ∨ ¬P ∧ x = z	1246		0.47	
 int	int_geq_leq_true	ok		(x ≤ y ⟶ false) ∧ (x ≥ y + 1 ⟶ false) ⟷ false	264		0.15	
 int	int_mul_neq_0	ok		¬(m = 0) ⟶ ¬(n = 0) ⟶ ¬(m * n = 0)	1835		0.39	
-rat	rat_add_assoc	noproof		x + (y + z) = x + y + z	0		0.00	
-rat	rat_add_comm	noproof		x + y = y + x	0		0.00	
-rat	rat_mult_assoc	noproof		x * (y * z) = x * y * z	0		0.00	
-rat	rat_mult_comm	noproof		x * y = y * x	0		0.00	
+rat	real_of_int_neq_0	ok		¬(m = 0) ⟶ ¬(of_int m = 0)	136		0.03	
+rat	is_rat_intro	ok		¬(q = 0) ⟶ x * of_int q = of_int p ⟶ is_rat x	151		0.03	
+rat	is_rat_elim	ok		is_rat x ⟶ (∃p. ∃q. ¬(q = 0) ∧ x * of_int q = of_int p)	106		0.04	
+rat	is_rat_of_int	ok		is_rat (of_int p)	92		0.02	
+rat	is_rat_of_nat	ok		is_rat (of_nat n)	7		0.00	
+rat	is_rat_add	ok		is_rat x ⟶ is_rat y ⟶ is_rat (x + y)	202		0.06	
+rat	is_rat_neg	ok		is_rat x ⟶ is_rat (-x)	364		0.07	
+rat	is_rat_mul	ok		is_rat x ⟶ is_rat y ⟶ is_rat (x * y)	189		0.07	
+rat	is_rat_inverse	ok		is_rat x ⟶ is_rat (real_inverse x)	207		0.10	
+rat	is_rat_exists	ok		∃x. is_rat x	6		0.00	
+rat	is_rat_of_rat	ok		is_rat (of_rat x)	8		0.01	
+rat	real_of_rat_of_nat	ok		of_rat (of_nat n) = of_nat n	14		0.01	
+rat	real_of_rat_of_int	ok		of_rat (rat_of_int m) = of_int m	14		0.00	
+rat	real_of_rat_0	ok		of_rat 0 = 0	13		0.00	
+rat	real_of_rat_1	ok		of_rat 1 = 1	13		0.00	
+rat	real_of_rat_add	ok		of_rat x + of_rat y = of_rat (x + y)	18		0.01	
+rat	real_of_rat_neg	ok		-(of_rat x) = of_rat (-x)	15		0.00	
+rat	real_of_rat_minus	ok		of_rat x - of_rat y = of_rat (x - y)	26		0.01	
+rat	real_of_rat_mul	ok		of_rat x * of_rat y = of_rat (x * y)	18		0.01	
+rat	real_of_rat_inverse	ok		real_inverse (of_rat x) = of_rat (rat_inverse x)	15		0.00	
+rat	real_of_rat_divide	ok		of_rat x / of_rat y = of_rat (rat_divide x y)	20		0.01	
+rat	real_of_rat_pow	ok		of_rat x ^ n = of_rat (x ^ n)	50		0.02	
+rat	real_of_rat_eq	ok		of_rat x = of_rat y ⟷ x = y	23		0.01	
+rat	real_of_rat_leq	ok		of_rat x ≤ of_rat y ⟷ x ≤ y	3		0.00	
+rat	real_of_rat_lt	ok		of_rat x < of_rat y ⟷ x < y	13		0.00	
+rat	rat_le_antisym	ok		x ≤ y ⟶ y ≤ x ⟶ x = y	79		0.01	
+rat	rat_add_assoc	ok		x + (y + z) = x + y + z	27		0.00	
+rat	rat_add_comm	ok		x + y = y + x	14		0.00	
+rat	rat_mult_assoc	ok		x * (y * z) = x * y * z	27		0.00	
+rat	rat_mult_comm	ok		x * y = y * x	14		0.00	
+rat	rat_add_0_left	ok		0 + x = x	15		0.00	
+rat	rat_add_opp_l	ok		-x + x = 0	70		0.01	
+rat	rat_mul_1_l	ok		1 * x = x	15		0.00	
+rat	rat_mul_add_distr_l	ok		x * (y + z) = x * y + x * z	27		0.01	
+rat	rat_inverse_0	ok		rat_inverse 0 = 0	17		0.00	
+rat	rat_mul_inverse_l	ok		¬(x = 0) ⟶ rat_inverse x * x = 1	159		0.03	
+rat	rat_le_refl	ok		x ≤ x	24		0.00	
+rat	rat_le_trans	ok		x ≤ y ⟶ y ≤ z ⟶ x ≤ z	52		0.01	
+rat	rat_lt_trans	ok		x < y ⟶ y < z ⟶ x < z	57		0.01	
+rat	rat_let_trans	ok		x ≤ y ⟶ y < z ⟶ x < z	57		0.01	
+rat	rat_lte_trans	ok		x < y ⟶ y ≤ z ⟶ x < z	57		0.01	
+rat	rat_le_total	ok		x ≤ y ∨ y ≤ x	96		0.27	
+rat	rat_le_add_mono_l	ok		y ≤ z ⟶ x + y ≤ x + z	57		0.01	
+rat	rat_mul_nonneg	ok		0 ≤ x ⟶ 0 ≤ y ⟶ 0 ≤ x * y	70		0.02	
+rat	rat_of_int_add	ok		rat_of_int m + rat_of_int n = rat_of_int (m + n)	72		0.01	
+rat	rat_of_int_mul	ok		rat_of_int m * rat_of_int n = rat_of_int (m * n)	20		0.00	
+rat	rat_of_int_eq	ok		rat_of_int m = rat_of_int n ⟷ m = n	26		0.01	
+rat	rat_of_int_leq	ok		rat_of_int m ≤ rat_of_int n ⟷ m ≤ n	19		0.00	
+rat	rat_as_quotient	ok		∃p. ∃q. ¬(q = 0) ∧ x = rat_divide (rat_of_int p) (rat_of_int q)	108		0.05	
+rat	rat_dense	ok		x < y ⟶ (∃z. x < z ∧ z < y)	348		0.07	
 iterate	finite_natseg	ok		finite ({m..n})	18	z3	0.02	
 iterate	natseg_combine_r	ok		m ≤ p + 1 ⟶ p ≤ n ⟶ {m..p} ∪ {p + 1..n} = {m..n}	17	z3	0.04	
 iterate	natseg_combine_l	ok		m ≤ p ⟶ p ≤ n + 1 ⟶ {m..p - 1} ∪ {p..n} = {m..n}	17	z3	0.04	

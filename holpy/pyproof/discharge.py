@@ -69,7 +69,7 @@ def _linear_proof(goal: Term, pool: list[ProofTerm], T) -> ProofTerm | None:
                 return ProofTerm("nat_linarith", args=goal, prevs=[
                     f for f in pool if not (f.prop.is_not() and f.prop.arg.is_equals())])
             return _nat_linarith(goal, pool)
-        if T != RealType:  # int
+        if T != RealType:  # int or rat
             return holpy.macros.embedded.embedded_step(goal, pool)
         return ProofTerm("real_linarith", args=goal, prevs=pool)
     except Exception:  # no linear proof from these facts
@@ -89,7 +89,7 @@ def linear_bound_from(goal: Term, facts: list[ProofTerm]) -> tuple[ProofTerm, li
     facts it uses, and the caller can report them.
     """
     T = _comparison_type(goal)
-    if str(T) not in ("nat", "int", "real") or goal.get_svars():
+    if str(T) not in ("nat", "int", "rat", "real") or goal.get_svars():
         return None
     pool = [f for f in facts if _comparison_type(f.prop) == T]
     pt = _linear_proof(goal, pool, T)

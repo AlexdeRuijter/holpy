@@ -29,7 +29,7 @@ from holpy.pyproof.registries import AGGREGATES, RESOLVERS, UNITS
 
 #: Calls that build a value although their head is no constant of the theory.
 _VALUE_CALLS = {"all", "any", "implies", "eventually", "greater", "greater_eq", "set", "IF",
-                "The", "real", "int", "nat"}
+                "The", "real", "rat", "int", "nat"}
 
 
 class LocalValue(NamedTuple):
