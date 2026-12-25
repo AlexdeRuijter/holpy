@@ -6,6 +6,13 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- **Type definitions** (trusted: `holpy/server/items.py`). A theory item `type.def` cuts a new
+  type out of an existing one: given a predicate and an earlier theorem that something
+  satisfies it, it adds the type, the two maps between the types and the two axioms of HOL's
+  `new_type_definition`. The report of what a result rests on goes through that theorem.
+
 ## [0.4.0] - 2026-12-25
 
 This release proves much more of the library and corrects what was false in it. 517

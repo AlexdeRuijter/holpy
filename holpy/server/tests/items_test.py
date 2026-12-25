@@ -3,9 +3,10 @@
 import unittest
 
 from holpy.kernel import theory
+from holpy.kernel.thm import Thm
 from holpy.logic import basic
 from holpy.server import items
-from holpy.syntax import printer
+from holpy.syntax import parser, printer
 from holpy.syntax.settings import global_setting
 
 
@@ -221,6 +222,67 @@ class ItemsTest(unittest.TestCase):
             "name": "all_eq", "prop": "all_eq x <--> (!y. x = y)", "ty": "def",
             "type": "'a => bool"})
         self.assertIsNone(item.error)
+
+    def parseTypedef(self, pred, witness_prop, *, args=(), rep_type="nat", name="small", **other):
+        """Parse a type.def item in theory nat whose witness states witness_prop."""
+        basic.load_theory('nat')
+        theory.thy.add_theorem("small_ex", Thm(parser.parse_term(witness_prop)))
+        return items.parse_item({
+            "ty": "type.def", "name": name, "args": list(args), "rep_type": rep_type,
+            "pred": pred, "witness": "small_ex", "abs": "Abs_" + name, "rep": "Rep_" + name,
+            **other})
+
+    def testTypedef(self):
+        item = self.parseTypedef("%n::nat. n <= 2", "?n::nat. n <= 2")
+        self.assertIsNone(item.error)
+        self.assertFalse(theory.thy.has_type_sig("small"))
+        theory.thy.unchecked_extend(item.get_extension())
+        self.assertEqual(str(theory.thy.get_theorem("small_abs_rep", svar=False)),
+                         "|- Abs_small (Rep_small a) = a")
+        self.assertEqual(str(theory.thy.get_theorem("small_rep_abs", svar=False)),
+                         "|- r <= 2 <--> Rep_small (Abs_small r) = r")
+
+    def testTypedefTypeArgument(self):
+        item = self.parseTypedef("%s::'a => bool. s = s", "?s::'a => bool. s = s",
+                                 args=["a"], rep_type="'a => bool")
+        self.assertIsNone(item.error)
+        theory.thy.unchecked_extend(item.get_extension())
+        self.assertEqual(str(theory.thy.get_term_sig("Abs_small")), "('a => bool) => 'a small")
+
+    def testTypedefRoundTrip(self):
+        item = self.parseTypedef("%n::nat. n <= 2", "?n::nat. n <= 2")
+        self.assertEqual(items.parse_item(item.export_json()), item)
+        with global_setting(unicode=True, highlight=False):
+            self.assertEqual(items.parse_edit(item.get_display()), item)
+
+    def testTypedefRejects(self):
+        two = "?n::nat. n <= 2"
+        for error, item in [
+                ("must state", self.parseTypedef("%n::nat. n = 0", two)),
+                ("no theorem", self.parseTypedef("%n::nat. n <= 2", two, witness="nothing")),
+                ("free variables", self.parseTypedef("%n::nat. n <= m", "?n::nat. n <= m")),
+                ("predicate has type", self.parseTypedef("%n::nat. n + 1", two)),
+                ("not arguments of the type", self.parseTypedef(
+                    "%s::'a => bool. s = s", "?s::'a => bool. s = s", rep_type="'a => bool")),
+                ("not arguments of the type", self.parseTypedef(
+                    "%n::nat. (!x::'a. !y. x = y)", "?n::nat. (!x::'a. !y. x = y)")),
+                ("must be distinct", self.parseTypedef("%n::nat. n <= 2", two, args=["a", "a"])),
+                ("type already exists", self.parseTypedef("%n::nat. n <= 2", two, name="nat")),
+                ("constant Suc already exists", self.parseTypedef("%n::nat. n <= 2", two, abs="Suc")),
+                ("different names", self.parseTypedef("%n::nat. n <= 2", two, abs="f", rep="f")),
+                ("plus is not declared", self.parseTypedef(
+                    "%b::bool. b + b", "?b::bool. b + b", rep_type="bool"))]:
+            with self.subTest(error):
+                self.assertIn(error, str(item.error))
+
+    def testTypedefRejectsWitnessWithHypothesis(self):
+        basic.load_theory('nat')
+        prop = parser.parse_term("?n::nat. n < 0")
+        theory.thy.add_theorem("none", Thm(prop, prop))
+        item = items.parse_item({
+            "ty": "type.def", "name": "none", "args": [], "rep_type": "nat",
+            "pred": "%n::nat. n < 0", "witness": "none", "abs": "f", "rep": "g"})
+        self.assertIn("must state", str(item.error))
 
     def parseFun(self, type, *props):
         """Parse a def.ind item named f in theory list; return its error as a string."""

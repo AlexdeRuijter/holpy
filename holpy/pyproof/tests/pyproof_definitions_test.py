@@ -260,6 +260,27 @@ class InheritedTest(unittest.TestCase):
         self.assertTrue(Verdict("checked").self_contained)
         self.assertIn("every library theorem it rests on is proved", Verdict("checked").describe())
 
+    def test_a_type_definition_rests_on_its_witness(self) -> None:
+        from holpy.kernel import theory
+        from holpy.pyproof.inherited import inherited_of
+        from holpy.server import items
+        basic.load_theory("nat")
+        content = []
+        for data in ({"ty": "thm", "name": "small_ex", "vars": {}, "prop": "?n::nat. n <= 2"},
+                     {"ty": "type.def", "name": "small", "args": [], "rep_type": "nat",
+                      "pred": "%n::nat. n <= 2", "witness": "small_ex",
+                      "abs": "Abs_small", "rep": "Rep_small"}):
+            item = items.parse_item(data)
+            self.assertIsNone(item.error)
+            theory.thy.unchecked_extend(item.get_extension())
+            content.append(item)
+        with mock.patch.dict(basic.theory_cache, {"typedef": {"small": {"content": content}}}):
+            for axiom in ("small_abs_rep", "small_rep_abs"):
+                with self.subTest(axiom):
+                    found, = inherited_of({axiom}, username="typedef")
+                    self.assertEqual((found.name, found.status, found.via),
+                                     ("small_ex", "no proof", axiom))
+
 
 class MisstatementTest(ModuleTestCase):
     """A proved theorem must say what the source says (statement round trip) and a changed
