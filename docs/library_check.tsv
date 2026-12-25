@@ -3072,7 +3072,7 @@ concentration	exp_markov	ok		has_expect M P (λw. exp (t * S w)) z ⟶ random_va
 concentration	chernoff	ok		indep M P X ⟶ (∀i. has_expect M P (λw. exp (t * X i w)) (m i)) ⟶ 0 ≤ t ⟶ P ({w. c ≤ psum (λi. X i w) n}) ≤ exp (-(t * c)) * pprod m n	89		0.05	
 concentration	expect_exp_pos	ok		has_expect M P (λw. exp (Y w)) z ⟶ 0 < z	350		0.07	
 concentration	pprod_exp	ok		pprod (λi. exp b) n = exp (of_nat n * b)	296		0.05	
-concentration	chernoff_mean	ok		indep M P X ⟶ (∀i. has_expect M P (λw. exp (t * X i w)) m) ⟶ 0 ≤ t ⟶ P ({w. of_nat n * c ≤ psum (λi. X i w) n}) ≤ exp (-(of_nat n * (t * c - log m)))	239		0.05
+concentration	chernoff_mean	ok		indep M P X ⟶ (∀i. has_expect M P (λw. exp (t * X i w)) m) ⟶ 0 ≤ t ⟶ P ({w. of_nat n * c ≤ psum (λi. X i w) n}) ≤ exp (-(of_nat n * (t * c - log m)))	239		0.05	
 expr	aval_test1	ok		aval (Plus (V 1) (N 5)) ((λx. 0)(1 := 7)) = 12	180		0.03	
 expr	aval_test2	ok		aval (Plus (V 0) (N 5)) ((λx. 0)(1 := 7)) = 5	136		0.02	
 expr	avalI_test1	ok		avalI ((λx. 0)(1 := 7)) (Plus (V 1) (N 5)) 12	50		0.01	
