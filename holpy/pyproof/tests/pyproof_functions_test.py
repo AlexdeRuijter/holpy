@@ -120,6 +120,47 @@ def f(a: Fn[real, real]):
     ...
 ''')
         self.assertIn("cannot infer the type of `x`", str(cm.exception))
+        self.assertIn("Fn[T, U](lambda ...)", str(cm.exception))  # the way out
+
+    def test_lambda_with_its_type_written_out(self) -> None:
+        ct = build('''
+def f(x: real):
+    show(Pred[real](lambda z: True)(x) and Fn[real, real](lambda y: y)(x) == x)
+    assert Pred[real](lambda z: True)(x) and Fn[real, real](lambda y: y)(x) == x, by(auto)
+''')
+        self.assertEqual(ct.check().hyps, ())
+
+    def test_a_polymorphic_function_types_the_parameter_through_its_other_arguments(self) -> None:
+        # `insert` alone says only that `z` has the element type; `s` says which
+        ct = build('''
+def f(s: Set[real]):
+    show((lambda z: insert(z, s)) == (lambda y: insert(y, s)))
+    for x in real:
+        assert (lambda z: insert(z, s))(x) == (lambda y: insert(y, s))(x), by(auto)
+''')
+        self.assertEqual(ct.check().hyps, ())
+
+    def test_a_polymorphic_function_alone_does_not_type_the_parameter(self) -> None:
+        # `{y}` cannot be read outside its generator, so nothing says what `z` is
+        with self.assertRaises(PyProofError) as cm:
+            build('''
+def f():
+    show((lambda z: any(insert(z, {y}) == {y} for y in real)) == (lambda z: any(insert(z, {y}) == {y} for y in real)))
+    ...
+''')
+        self.assertIn("cannot infer the type of `z`", str(cm.exception))
+
+    def test_an_equation_between_two_lambdas_rewrites(self) -> None:
+        ct = build('''
+def f(a: Fn[real, real], P: Fn[Fn[real, real], bool]):
+    given(h=P(lambda x: a(x) + 1))
+    show(P(lambda x: 1 + a(x)))
+    for x in real:
+        e: a(x) + 1 == 1 + a(x) = ring
+    fe: (lambda x: a(x) + 1) == (lambda x: 1 + a(x)) = L.extension
+    return by(fe, h)
+''')
+        self.assertEqual(ct.check().hyps, ())
 
 
 class SorryNameTest(unittest.TestCase):

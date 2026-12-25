@@ -105,6 +105,21 @@ class ImportSideEffectTest(unittest.TestCase):
         )
         self.assert_process_ok(proc)
 
+    def testLoadingNatRegistersCompute(self) -> None:
+        """A stored ``compute`` step must check without pyproof: loading ``nat`` registers the macro."""
+        proc = run_in_fresh_process(
+            """
+            import sys
+            from holpy.kernel import theory
+            from holpy.logic import basic
+
+            basic.load_theory('nat')
+            assert theory.has_macro('compute'), 'compute is not registered after loading nat'
+            assert 'holpy.pyproof' not in sys.modules, 'the check must not depend on pyproof'
+            """
+        )
+        self.assert_process_ok(proc)
+
 
 if __name__ == '__main__':
     unittest.main()

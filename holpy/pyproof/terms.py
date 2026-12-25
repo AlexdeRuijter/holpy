@@ -559,7 +559,8 @@ class _Terms(_Sets, _Carriers, _Limits, _Locals):
                 raise PyProofError(f"{self.loc(e)}: cannot infer the type of `{nm}` in "
                                    f"`{ast.unparse(e)}`: it is not passed to a function "
                                    "of known type"
-                                   + (f" (expected type {want})" if want is not None else ""))
+                                   + (f" (expected type {want})" if want is not None else "")
+                                   + "; write the type out as `Fn[T, U](lambda ...)`")
             vs.append(Var(nm, dom))
             T = None
         return Lambda(*vs, self.with_vars(vs, e.body))
@@ -601,12 +602,51 @@ class _Terms(_Sets, _Carriers, _Limits, _Locals):
                     if not head.is_fun():
                         break
                     head = head.range_type()
-                if head.is_fun():
-                    return head.domain_type()
+                if not head.is_fun():
+                    continue
+                dom = head.domain_type()
+                if dom.get_stvars():  # polymorphic (`insert(x, s)`): the other arguments say
+                    dom = self.domain_from_siblings(name, c, i, earlier)
+                if dom is not None:
+                    return dom
         return None
+
+    def domain_from_siblings(self, name: str, call: ast.Call, i: int,
+                             earlier: list[Var]) -> Type | None:
+        """The type of argument ``i`` of a polymorphic function, fixed by the types of its
+        other arguments that can be read without ``name``; ``None`` if they do not fix it."""
+        try:
+            T = (self.with_vars(earlier, call.func) if earlier
+                 else self.term(call.func)).get_type()
+        except Exception:
+            return None
+        tyinst, dom = TyInst(), None
+        for j, a in enumerate(call.args):
+            if not T.is_fun():
+                return None
+            if j == i:
+                dom = T.domain_type()
+            elif not any(isinstance(n, ast.Name) and n.id == name for n in ast.walk(a)):
+                try:
+                    t = self.with_vars(earlier, a) if earlier else self.term(a)
+                    T.domain_type().match_incr(t.get_type(), tyinst)
+                except Exception:
+                    pass  # an argument that cannot be read alone says nothing
+            T = T.range_type()
+        if dom is None or dom.subst(tyinst).get_stvars():
+            return None
+        return dom.subst(tyinst)
 
     def read_lambda(self, e: ast.Lambda) -> Term:
         return self.lambda_term(e, None)
+
+    @staticmethod
+    def is_typed_lambda(e: ast.expr) -> bool:
+        """``Fn[T, U](lambda x: ...)`` or ``Pred[T](lambda x: ...)``: a ``lambda`` with its
+        type written out, for a place where the type cannot be read off the body."""
+        return (isinstance(e, ast.Call) and not e.keywords and len(e.args) == 1
+                and isinstance(e.args[0], ast.Lambda) and isinstance(e.func, ast.Subscript)
+                and isinstance(e.func.value, ast.Name) and e.func.value.id in ("Fn", "Pred"))
 
     def term(self, e: ast.expr) -> Term:
         return self.read(e)[0]
@@ -760,6 +800,9 @@ class _Terms(_Sets, _Carriers, _Limits, _Locals):
         if (isinstance(e, ast.Call) and isinstance(e.func, ast.Name)
                 and self.is_local(e.func.id)):
             return self.local_call(e, e.func.id), None
+        if self.is_typed_lambda(e):
+            assert isinstance(e, ast.Call)
+            return self.lambda_term(e.args[0], self.ann_type(e.func, "lambda")), None  # type: ignore[arg-type]
         if self.is_set_syntax(e):
             return self.read_set_syntax(e), None
         if self.carriers:
