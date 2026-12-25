@@ -3,7 +3,8 @@
 
 In order: events; limits of real sequences; probabilities (union bound, continuity along monotone
 sequences); random variables; simple variables (``simple_var``, finite sums of ``c i`` on ``A i``);
-the expectation of a nonnegative variable up to monotone convergence; expectations of any sign."""
+the expectation of a nonnegative variable up to monotone convergence; expectations of any sign;
+almost sure equality; products of variables; Beppo Levi and dominated convergence."""
 
 from __future__ import annotations
 
@@ -87,6 +88,12 @@ def _coefficients(_compiler, _node):
 def _variables(_compiler, _node):
     """``X in variables``: ``X`` ranges over the real functions on ``'a``."""
     return Domain(TFun(TVar("a"), RealType))
+
+
+@register_domain("processes")
+def _processes(_compiler, _node):
+    """``X in processes``: ``X`` ranges over the sequences of real functions on ``'a``."""
+    return Domain(TFun(NatType, TVar("a"), RealType))
 
 
 # Statements added to the theory: (what each follows, item without proof).
@@ -448,6 +455,87 @@ NEW = [
     ('expect_mono', {"name": 'expect_same', "ty": 'thm',
       "vars": {"M": "'a set set", "P": "'a set ⇒ real", "X": "'a ⇒ real", "Y": "'a ⇒ real", "p": "real", "q": "real"},
       "prop": "has_expect M P X p ⟶ (∀w. X w = Y w) ⟶ p = q ⟶ has_expect M P Y q"}),
+    ('expect_same', {"name": 'expect_const', "ty": 'thm',
+      "vars": {"M": "'a set set", "P": "'a set ⇒ real", "c": "real"},
+      "prop": "prob_space M P ⟶ has_expect M P (λw. c) c"}),
+    ('expect_const', {"name": 'expect_dominated', "ty": 'thm',
+      "vars": {"M": "'a set set", "P": "'a set ⇒ real", "X": "'a ⇒ real", "Y": "'a ⇒ real", "q": "real"},
+      "prop": "random_var M X ⟶ has_expect M P Y q ⟶ (∀w. -(Y w) ≤ X w) ⟶ (∀w. X w ≤ Y w) ⟶ (∃p. has_expect M P X p)"}),
+    ('expect_dominated', {"name": 'expect_bounded', "ty": 'thm',
+      "vars": {"M": "'a set set", "P": "'a set ⇒ real", "X": "'a ⇒ real", "K": "real"},
+      "prop": "prob_space M P ⟶ random_var M X ⟶ (∀w. -K ≤ X w) ⟶ (∀w. X w ≤ K) ⟶ (∃p. has_expect M P X p)"}),
+    ('expect_bounded', {"name": 'markov', "ty": 'thm',
+      "vars": {"M": "'a set set", "P": "'a set ⇒ real", "X": "'a ⇒ real", "p": "real", "c": "real"},
+      "prop": "has_expect M P X p ⟶ (∀w. 0 ≤ X w) ⟶ 0 ≤ c ⟶ c * P ({w. c ≤ X w}) ≤ p"}),
+    ('markov', {"name": 'increasing_order', "ty": 'thm',
+      "vars": {"u": "nat ⇒ real", "m": "nat", "n": "nat"},
+      "prop": "(∀k. u k ≤ u (Suc k)) ⟶ m ≤ n ⟶ u m ≤ u n"}),
+    ('increasing_order', {"name": 'seq_lim_increasing', "ty": 'thm',
+      "vars": {"u": "nat ⇒ real", "b": "real"},
+      "prop": "(∀n. u n ≤ u (Suc n)) ⟶ (∀n. u n ≤ b) ⟶ (∃l. seq_lim u l ∧ l ≤ b)"}),
+    ('seq_lim_increasing', {"name": 'prob_null_below', "ty": 'thm',
+      "vars": {"M": "'a set set", "P": "'a set ⇒ real", "A": "'a set", "B": "'a set"},
+      "prop": "prob_space M P ⟶ A ∈ M ⟶ B ∈ M ⟶ P B = 0 ⟶ (∀w. w ∈ A ⟶ w ∈ B) ⟶ P A = 0"}),
+    ('prob_null_below', {"name": 'prob_one_not', "ty": 'thm',
+      "vars": {"M": "'a set set", "P": "'a set ⇒ real", "Q": "'a ⇒ bool"},
+      "prop": "prob_space M P ⟶ {w. Q w} ∈ M ⟶ P ({w. ¬(Q w)}) = 1 - P ({w. Q w})"}),
+    ('prob_one_not', {"name": 'event_rv_eq', "ty": 'thm',
+      "vars": {"M": "'a set set", "X": "'a ⇒ real", "Y": "'a ⇒ real"},
+      "prop": "sigma_algebra M ⟶ random_var M X ⟶ random_var M Y ⟶ {w. X w = Y w} ∈ M"}),
+    ('event_rv_eq', {"name": 'expect_pos_null', "ty": 'thm',
+      "vars": {"M": "'a set set", "P": "'a set ⇒ real", "X": "'a ⇒ real"},
+      "prop": "prob_space M P ⟶ random_var M X ⟶ (∀w. 0 ≤ X w) ⟶ P ({w. X w = 0}) = 1 ⟶ expect_pos M P X 0"}),
+    ('expect_pos_null', {"name": 'expect_null', "ty": 'thm',
+      "vars": {"M": "'a set set", "P": "'a set ⇒ real", "X": "'a ⇒ real"},
+      "prop": "prob_space M P ⟶ random_var M X ⟶ P ({w. X w = 0}) = 1 ⟶ has_expect M P X 0"}),
+    ('expect_null', {"name": 'expect_sub', "ty": 'thm',
+      "vars": {"M": "'a set set", "P": "'a set ⇒ real", "X": "'a ⇒ real", "Y": "'a ⇒ real", "p": "real", "q": "real"},
+      "prop": "has_expect M P X p ⟶ has_expect M P Y q ⟶ has_expect M P (λw. X w - Y w) (p - q)"}),
+    ('expect_sub', {"name": 'rv_sub', "ty": 'thm',
+      "vars": {"M": "'a set set", "X": "'a ⇒ real", "Y": "'a ⇒ real"},
+      "prop": "sigma_algebra M ⟶ random_var M X ⟶ random_var M Y ⟶ random_var M (λw. X w - Y w)"}),
+    ('rv_sub', {"name": 'expect_ae_same', "ty": 'thm',
+      "vars": {"M": "'a set set", "P": "'a set ⇒ real", "X": "'a ⇒ real", "Y": "'a ⇒ real", "p": "real"},
+      "prop": "has_expect M P X p ⟶ random_var M Y ⟶ P ({w. X w = Y w}) = 1 ⟶ has_expect M P Y p"}),
+    ('expect_ae_same', {"name": 'expect_zero_ae', "ty": 'thm',
+      "vars": {"M": "'a set set", "P": "'a set ⇒ real", "X": "'a ⇒ real"},
+      "prop": "has_expect M P X 0 ⟶ (∀w. 0 ≤ X w) ⟶ P ({w. X w = 0}) = 1"}),
+    ('expect_zero_ae', {"name": 'expect_monotone', "ty": 'thm',
+      "vars": {"M": "'a set set", "P": "'a set ⇒ real", "X": "nat ⇒ 'a ⇒ real", "p": "nat ⇒ real", "Y": "'a ⇒ real", "m": "real"},
+      "prop": "(∀n. has_expect M P (X n) (p n)) ⟶ (∀n. ∀w. X n w ≤ X (Suc n) w) ⟶ (∀w. seq_lim (λn. X n w) (Y w)) ⟶ seq_lim p m ⟶ has_expect M P Y m"}),
+    ('expect_monotone', {"name": 'rv_restrict', "ty": 'thm',
+      "vars": {"M": "'a set set", "A": "'a set", "X": "'a ⇒ real"},
+      "prop": "sigma_algebra M ⟶ A ∈ M ⟶ random_var M X ⟶ random_var M (λw. if w ∈ A then X w else 0)"}),
+    ('rv_restrict', {"name": 'rv_abs', "ty": 'thm',
+      "vars": {"M": "'a set set", "X": "'a ⇒ real"},
+      "prop": "sigma_algebra M ⟶ random_var M X ⟶ random_var M (λw. abs (X w))"}),
+    ('rv_abs', {"name": 'rv_increasing', "ty": 'thm',
+      "vars": {"M": "'a set set", "X": "'a ⇒ real", "g": "real ⇒ real"},
+      "prop": "sigma_algebra M ⟶ random_var M X ⟶ (∀u. ∀v. u ≤ v ⟶ g u ≤ g v) ⟶ random_var M (λw. g (X w))"}),
+    ('rv_increasing', {"name": 'rv_square', "ty": 'thm',
+      "vars": {"M": "'a set set", "X": "'a ⇒ real"},
+      "prop": "sigma_algebra M ⟶ random_var M X ⟶ random_var M (λw. X w * X w)"}),
+    ('rv_square', {"name": 'rv_mult', "ty": 'thm',
+      "vars": {"M": "'a set set", "X": "'a ⇒ real", "Y": "'a ⇒ real"},
+      "prop": "sigma_algebra M ⟶ random_var M X ⟶ random_var M Y ⟶ random_var M (λw. X w * Y w)"}),
+    ('rv_mult', {"name": 'seq_lim_cauchy', "ty": 'thm',
+      "vars": {"u": "nat ⇒ real"},
+      "prop": "(∀k. ∃N. ∀n. N ≤ n ⟶ abs (u n - u N) ≤ 1 / (of_nat k + 1)) ⟶ (∃l. seq_lim u l)"}),
+    ('seq_lim_cauchy', {"name": 'event_converges', "ty": 'thm',
+      "vars": {"M": "'a set set", "X": "nat ⇒ 'a ⇒ real"},
+      "prop": "sigma_algebra M ⟶ (∀n. random_var M (X n)) ⟶ {w. ∃l. seq_lim (λn. X n w) l} ∈ M"}),
+    ('event_converges', {"name": 'prob_diverges', "ty": 'thm',
+      "vars": {"M": "'a set set", "P": "'a set ⇒ real", "X": "nat ⇒ 'a ⇒ real", "p": "nat ⇒ real", "l": "real"},
+      "prop": "(∀n. has_expect M P (X n) (p n)) ⟶ (∀n. ∀w. X n w ≤ X (Suc n) w) ⟶ seq_lim p l ⟶ P ({w. ∃b. seq_lim (λn. X n w) b}) = 1"}),
+    ('prob_diverges', {"name": 'beppo_levi', "ty": 'thm',
+      "vars": {"M": "'a set set", "P": "'a set ⇒ real", "X": "nat ⇒ 'a ⇒ real", "p": "nat ⇒ real", "l": "real"},
+      "prop": "(∀n. has_expect M P (X n) (p n)) ⟶ (∀n. ∀w. X n w ≤ X (Suc n) w) ⟶ seq_lim p l ⟶ (∃Y. has_expect M P Y l ∧ P ({w. seq_lim (λn. X n w) (Y w)}) = 1)"}),
+    ('beppo_levi', {"name": 'tail_sup', "ty": 'thm',
+      "vars": {"v": "nat ⇒ real", "n": "nat", "b": "real"},
+      "prop": "(∀k. v k ≤ b) ⟶ (∃s. (∀k. n ≤ k ⟶ v k ≤ s) ∧ (∀c. (∀k. n ≤ k ⟶ v k ≤ c) ⟶ s ≤ c))"}),
+    ('tail_sup', {"name": 'dominated_convergence', "ty": 'thm',
+      "vars": {"M": "'a set set", "P": "'a set ⇒ real", "X": "nat ⇒ 'a ⇒ real", "p": "nat ⇒ real", "Y": "'a ⇒ real", "q": "real", "Z": "'a ⇒ real"},
+      "prop": "(∀n. has_expect M P (X n) (p n)) ⟶ has_expect M P Y q ⟶ (∀n. ∀w. abs (X n w) ≤ Y w) ⟶ (∀w. seq_lim (λn. X n w) (Z w)) ⟶ (∃z. has_expect M P Z z ∧ seq_lim p z)"}),
 ]
 
 
@@ -3531,3 +3619,1265 @@ def expect_same(M: Set[Set[a]], P: Fn[Set[a], real], X: Fn[a, real], Y: Fn[a, re
     show(has_expect(M, P, Y, q))
     g: X == Y = L.extension(e)
     return by(g, f, h)
+
+
+# Constants, dominated variables, Markov's inequality.
+
+@theorem(theory="probability")
+def expect_const(M: Set[Set[a]], P: Fn[Set[a], real], c: real):
+    h = given(prob_space(M, P))
+    show(has_expect(M, P, lambda w: c, c))
+    sg = L.prob_space_sigma(h)
+
+    def positive(b: real):
+        return implies(0 <= b, has_expect(M, P, lambda w: b, b))
+
+    for b in real:
+        if 0 <= b:
+            hb: 0 <= b
+            s = L.expect_pos_simple(h, L.simple_const(h, hb))
+            for w in a:
+                bw: 0 <= b = hb
+            pos: has_expect(M, P, lambda w: b, b) = L.expect_of_pos(h, L.rv_const(sg, c=b), bw, s)
+    if 0 <= c:
+        yes: 0 <= c
+        r1: has_expect(M, P, lambda w: c, c) = by(auto, pos, yes)
+    else:
+        no: ~(0 <= c)
+        n: 0 <= -c = arith(no)
+        r2: has_expect(M, P, lambda w: -c, -c) = by(auto, pos, n)
+        r3: has_expect(M, P, lambda w: -real(1) * -c, -real(1) * -c) = L.expect_scale(r2)
+        e: -real(1) * -c == c = ring
+        for w in a:
+            ew: -real(1) * -c == c = e
+        r4: has_expect(M, P, lambda w: c, c) = L.expect_same(r3, ew, e)
+    return auto
+
+
+@theorem(theory="probability")
+def expect_dominated(M: Set[Set[a]], P: Fn[Set[a], real], X: Fn[a, real], Y: Fn[a, real], q: real):
+    "A random variable between ``-Y`` and ``Y`` has an expectation if ``Y`` has one."
+    x, y, lo, up = given(random_var(M, X), has_expect(M, P, Y, q), all(-Y(w) <= X(w) for w in a), all(X(w) <= Y(w) for w in a))
+    show(any(has_expect(M, P, X, p) for p in real))
+    h = L.expect_space(y)
+    sg = L.prob_space_sigma(h)
+
+    def xu(w):
+        return X(w) if 0 <= X(w) else 0
+
+    def xd(w):
+        return 0 if 0 <= X(w) else -X(w)
+
+    for w in a:
+        l1: -Y(w) <= X(w) = lo
+        l2: X(w) <= Y(w) = up
+        y0: 0 <= Y(w) = linarith(l1, l2)
+        c: (0 <= xu(w) and 0 <= xd(w)) and X(w) == xu(w) - xd(w) = L.part_bounds
+        c1: 0 <= xu(w) = L.conjD1(L.conjD1(c))
+        c2: 0 <= xd(w) = L.conjD2(L.conjD1(c))
+        c3: X(w) == xu(w) - xd(w) = L.conjD2(c)
+        s: 0 <= Y(w) - X(w) = linarith(l2)
+        t: 0 <= Y(w) + X(w) = linarith(l1)
+        v: X(w) == Y(w) - (Y(w) - X(w)) = ring
+        d: xu(w) <= Y(w) = L.conjD1(L.part_least(v, y0, s))
+        v2: X(w) == Y(w) + X(w) - Y(w) = ring
+        e: xd(w) <= Y(w) = L.conjD2(L.part_least(v2, t, y0))
+    py = L.pos_of_expect(y, y0)
+    p1, e1 = choose(L.expect_pos_below(h, py, c1, d))
+    p2, e2 = choose(L.expect_pos_below(h, py, c2, e))
+    r1: random_var(M, lambda w: xu(w)) = L.rv_up(sg, x)
+    r2: random_var(M, lambda w: xd(w)) = L.rv_down(sg, x)
+    r: has_expect(M, P, X, p1 - p2) = L.expect_difference(h, r1, r2, c1, c2, e1, e2, c3)
+    return by(r, witness=p1 - p2)
+
+
+@theorem(theory="probability")
+def expect_bounded(M: Set[Set[a]], P: Fn[Set[a], real], X: Fn[a, real], K: real):
+    h, x, lo, up = given(prob_space(M, P), random_var(M, X), all(-K <= X(w) for w in a), all(X(w) <= K for w in a))
+    show(any(has_expect(M, P, X, p) for p in real))
+    k: has_expect(M, P, lambda w: K, K) = L.expect_const(h)
+    return L.expect_dominated(x, k, lo, up)
+
+
+@theorem(theory="probability")
+def markov(M: Set[Set[a]], P: Fn[Set[a], real], X: Fn[a, real], p: real, c: real):
+    x, x0, c0 = given(has_expect(M, P, X, p), all(0 <= X(w) for w in a), 0 <= c)
+    show(c * P({w for w in a if c <= X(w)}) <= p)
+    h = L.expect_space(x)
+    sg = L.prob_space_sigma(h)
+    A = {w for w in a if c <= X(w)}
+    m: A in M = L.rv_ge(sg, L.expect_rv(x))
+    i: has_expect(M, P, lambda w: real(1) if w in A else real(0), P(A)) = L.expect_indicator(h, m)
+    j: has_expect(M, P, lambda w: c * (real(1) if w in A else real(0)), c * P(A)) = L.expect_scale(i)
+    for w in a:
+        mw: (w in A) == (c <= X(w)) = L.member_collect
+        z: 0 <= X(w) = x0
+        if w in A:
+            i1: w in A
+            o: c <= X(w) = by(auto, mw, i1)
+            v: (real(1) if w in A else real(0)) == 1 = L.if_P(i1)
+            e: c * (real(1) if w in A else real(0)) == c * 1 == c = by(v, ring)
+            g: c * (real(1) if w in A else real(0)) <= X(w) = linarith(e, o)
+        else:
+            i2: ~(w in A)
+            v2: (real(1) if w in A else real(0)) == 0 = L.if_not_P(i2)
+            e: c * (real(1) if w in A else real(0)) == c * 0 == 0 = by(v2, ring)
+            g: c * (real(1) if w in A else real(0)) <= X(w) = linarith(e, z)
+        g2: c * (real(1) if w in A else real(0)) <= X(w) = auto
+    return L.expect_mono(j, x, g2)
+
+
+# Monotone sequences.
+
+@theorem(theory="probability")
+def increasing_order(u: Fn[nat, real], m: nat, n: nat):
+    s, h = given(all(u(k) <= u(Suc(k)) for k in nat), m <= n)
+    show(u(m) <= u(n))
+    k, e = choose(L.less_eq_exist(h))
+    r: u(m) <= u(m + k) = L.increasing_steps(s)
+    return by(e, r)
+
+
+@theorem(theory="probability")
+def seq_lim_increasing(u: Fn[nat, real], b: real):
+    "A bounded increasing sequence of reals converges."
+    s, h = given(all(u(n) <= u(Suc(n)) for n in nat), all(u(n) <= b for n in nat))
+    show(any(seq_lim(u, l) and l <= b for l in real))
+
+    def value(x: real):
+        return any(x == u(n) for n in nat)
+
+    for x in real:
+        i: (x in {x for x in real if value(x)}) == value(x) = L.member_collect
+        if x in {x for x in real if value(x)}:
+            x1: x in {x for x in real if value(x)}
+            ex: value(x) = by(auto, i, x1)
+            n, en = choose(ex)
+            bn: u(n) <= b = h
+            bx: x <= b = linarith(en, bn)
+    for n in nat:
+        r0: u(n) == u(n) = L.eq_refl
+        v0: value(u(n)) = by(r0, witness=n)
+        v1: u(n) in {x for x in real if value(x)} = by(auto, i(u(n)), v0)
+    bd: any(all(implies(x in {x for x in real if value(x)}, x <= b) for x in real) for b in real) = by(bx, witness=b)
+    if {x for x in real if value(x)} == Set[real]():
+        e: {x for x in real if value(x)} == Set[real]()
+        v2: u(0) in {x for x in real if value(x)} = v1
+        m1: u(0) in Set[real]() = by(e, v2)
+        m2: ~(u(0) in Set[real]()) = L.member_empty
+        bad: False = auto
+    ne: ~({x for x in real if value(x)} == Set[real]()) = auto
+    t = L.sup(ne, bd)
+    t1 = L.conjD1(t)
+    t2 = L.conjD2(t)
+    l = sup({x for x in real if value(x)})
+    for n in nat:
+        v3: u(n) in {x for x in real if value(x)} = v1
+        up: u(n) <= l = by(t1, v3)
+    lb: l <= b = by(t2, bx)
+    for d in real:
+        if 0 < d:
+            pos: 0 < d
+            if ~any(l - d < u(n) for n in nat):
+                no: ~any(l - d < u(n) for n in nat)
+                for x in real:
+                    if x in {x for x in real if value(x)}:
+                        x1: x in {x for x in real if value(x)}
+                        ex: value(x) = by(auto, i, x1)
+                        n, en = choose(ex)
+                        if l - d < u(n):
+                            lt: l - d < u(n)
+                            yes: any(l - d < u(n) for n in nat) = by(lt, witness=n)
+                            bad: False = auto
+                        nl: ~(l - d < u(n)) = auto
+                        le: u(n) <= l - d = arith(nl)
+                        xle: x <= l - d = linarith(en, le)
+                small: l <= l - d = by(t2, xle)
+                bad: False = linarith(small, pos)
+            ex2: any(l - d < u(n) for n in nat) = auto
+            N, near = choose(ex2)
+            for n in nat:
+                if N <= n:
+                    o: N <= n
+                    g1: u(N) <= u(n) = L.increasing_order(s, o)
+                    g2: u(n) <= l = up
+                    g: abs(u(n) - l) < d = by(arith, near, g1, g2, pos)
+            _: any(all(implies(N <= n, abs(u(n) - l) < d) for n in nat) for N in nat) = by(g, witness=N)
+    lim: seq_lim(u, l) = L.seq_lim_def
+    both = L.conjI(lim, lb)
+    return by(both, witness=l)
+
+
+# Events of probability zero and one.
+
+@theorem(theory="probability")
+def prob_null_below(M: Set[Set[a]], P: Fn[Set[a], real], A: Set[a], B: Set[a]):
+    h, m, n, z, s = given(prob_space(M, P), A in M, B in M, P(B) == 0, all(implies(w in A, w in B) for w in a))
+    show(P(A) == 0)
+    u: P(A) <= P(B) = L.prob_mono(h, m, n, s)
+    v: 0 <= P(A) = L.prob_nonneg(h, m)
+    return linarith(u, v, z)
+
+
+@theorem(theory="probability")
+def prob_one_not(M: Set[Set[a]], P: Fn[Set[a], real], Q: Pred[a]):
+    h, m = given(prob_space(M, P), {w for w in a if Q(w)} in M)
+    show(P({w for w in a if ~Q(w)}) == 1 - P({w for w in a if Q(w)}))
+    c: P({w for w in a if ~(w in {w for w in a if Q(w)})}) == 1 - P({w for w in a if Q(w)}) = L.prob_compl(h, m)
+    for w in a:
+        m1: (w in {w for w in a if ~(w in {w for w in a if Q(w)})}) == ~(w in {w for w in a if Q(w)}) = L.member_collect
+        m2: (w in {w for w in a if Q(w)}) == Q(w) = L.member_collect
+        m3: (w in {w for w in a if ~Q(w)}) == ~Q(w) = L.member_collect
+        e: (w in {w for w in a if ~(w in {w for w in a if Q(w)})}) == (w in {w for w in a if ~Q(w)}) = by(auto, m1, m2, m3)
+    s: P({w for w in a if ~(w in {w for w in a if Q(w)})}) == P({w for w in a if ~Q(w)}) = L.prob_same(e)
+    return linarith(c, s)
+
+
+@theorem(theory="probability")
+def event_rv_eq(M: Set[Set[a]], X: Fn[a, real], Y: Fn[a, real]):
+    s, x, y = given(sigma_algebra(M), random_var(M, X), random_var(M, Y))
+    show({w for w in a if X(w) == Y(w)} in M)
+    u: {w for w in a if X(w) <= Y(w) and Y(w) <= X(w)} in M = L.event_and(s, L.event_rv_le(s, x, y), L.event_rv_le(s, y, x))
+    for w in a:
+        e: (X(w) <= Y(w) and Y(w) <= X(w)) == (X(w) == Y(w)) = arith
+    return L.event_same(u, e)
+
+
+# Almost sure equality.
+
+@theorem(theory="probability")
+def expect_pos_null(M: Set[Set[a]], P: Fn[Set[a], real], X: Fn[a, real]):
+    "A nonnegative variable that is almost surely zero has expectation zero."
+    h, x, x0, z = given(prob_space(M, P), random_var(M, X), all(0 <= X(w) for w in a), P({w for w in a if X(w) == 0}) == 1)
+    show(expect_pos(M, P, X, 0))
+    sg = L.prob_space_sigma(h)
+    c0: random_var(M, lambda w: real(0)) = L.rv_const(sg)
+    me: {w for w in a if X(w) == 0} in M = L.event_rv_eq(sg, x, c0)
+    E = {w for w in a if ~(X(w) == 0)}
+    ne: E in M = L.event_not(sg, me)
+    q: P(E) == 1 - P({w for w in a if X(w) == 0}) = L.prob_one_not(h, me)
+    q0: P(E) == 0 = linarith(q, z)
+    for Z in variables:
+        for s in real:
+            if simple_var(M, P, Z, s) and all(Z(w) <= X(w) for w in a):
+                hz: simple_var(M, P, Z, s) and all(Z(w) <= X(w) for w in a)
+                z1 = L.conjD1(hz)
+                z2 = L.conjD2(hz)
+                K, b = choose(L.simple_bounds(z1))
+                K0, b0 = choose(L.nonneg_bound(b))
+                k0: 0 <= K0 = L.conjD1(b0)
+                k1 = L.conjD2(b0)
+                i: simple_var(M, P, lambda w: K0 if w in E else real(0), K0 * P(E)) = L.simple_indicator(ne, k0)
+                for w in a:
+                    m: (w in E) == ~(X(w) == 0) = L.member_collect
+                    zx: Z(w) <= X(w) = z2
+                    zk: Z(w) <= K0 = k1
+                    if w in E:
+                        w1: w in E
+                        v: (K0 if w in E else real(0)) == K0 = L.if_P(w1)
+                        g: Z(w) <= (K0 if w in E else real(0)) + 0 = linarith(v, zk)
+                    else:
+                        w2: ~(w in E)
+                        v: (K0 if w in E else real(0)) == 0 = L.if_not_P(w2)
+                        xz: X(w) == 0 = by(auto, m, w2)
+                        g: Z(w) <= (K0 if w in E else real(0)) + 0 = linarith(v, zx, xz)
+                    g1: Z(w) <= (K0 if w in E else real(0)) + 0 = auto
+                r: s <= K0 * P(E) + 0 = L.simple_le(h, z1, i, g1)
+                r1: K0 * P(E) == K0 * 0 == 0 = by(q0, ring)
+                up: s <= 0 = linarith(r, r1)
+    k, ek = choose(L.expect_pos_exists(h, x0, up))
+    m1: k <= 0 = L.expect_pos_least(ek, up)
+    m2: 0 <= k = L.expect_pos_nonneg(h, ek, x0)
+    eq: k == 0 = linarith(m1, m2)
+    for w in a:
+        rf: X(w) == X(w) = L.eq_refl
+    return L.expect_pos_same(ek, rf, eq)
+
+
+@theorem(theory="probability")
+def expect_null(M: Set[Set[a]], P: Fn[Set[a], real], X: Fn[a, real]):
+    h, x, z = given(prob_space(M, P), random_var(M, X), P({w for w in a if X(w) == 0}) == 1)
+    show(has_expect(M, P, X, 0))
+    sg = L.prob_space_sigma(h)
+    c0: random_var(M, lambda w: real(0)) = L.rv_const(sg)
+    me: {w for w in a if X(w) == 0} in M = L.event_rv_eq(sg, x, c0)
+
+    def xu(w):
+        return X(w) if 0 <= X(w) else 0
+
+    def xd(w):
+        return 0 if 0 <= X(w) else -X(w)
+
+    r1: random_var(M, lambda w: xu(w)) = L.rv_up(sg, x)
+    r2: random_var(M, lambda w: xd(w)) = L.rv_down(sg, x)
+    m1: {w for w in a if xu(w) == 0} in M = L.event_rv_eq(sg, r1, c0)
+    m2: {w for w in a if xd(w) == 0} in M = L.event_rv_eq(sg, r2, c0)
+    for w in a:
+        c: (0 <= xu(w) and 0 <= xd(w)) and X(w) == xu(w) - xd(w) = L.part_bounds
+        c1: 0 <= xu(w) = L.conjD1(L.conjD1(c))
+        c2: 0 <= xd(w) = L.conjD2(L.conjD1(c))
+        c3: X(w) == xu(w) - xd(w) = L.conjD2(c)
+        i0: (w in {w for w in a if X(w) == 0}) == (X(w) == 0) = L.member_collect
+        i1: (w in {w for w in a if xu(w) == 0}) == (xu(w) == 0) = L.member_collect
+        i2: (w in {w for w in a if xd(w) == 0}) == (xd(w) == 0) = L.member_collect
+        if w in {w for w in a if X(w) == 0}:
+            y: w in {w for w in a if X(w) == 0}
+            y1: X(w) == 0 = by(auto, i0, y)
+            z0: 0 <= real(0) = linarith
+            v: X(w) == real(0) - real(0) = linarith(y1)
+            pl = L.part_least(v, z0, z0)
+            p1: xu(w) <= 0 = L.conjD1(pl)
+            p2: xd(w) <= 0 = L.conjD2(pl)
+            e1: xu(w) == 0 = linarith(p1, c1)
+            e2: xd(w) == 0 = linarith(p2, c2)
+            f1: w in {w for w in a if xu(w) == 0} = by(auto, i1, e1)
+            f2: w in {w for w in a if xd(w) == 0} = by(auto, i2, e2)
+            both = L.conjI(f1, f2)
+        g1: implies(w in {w for w in a if X(w) == 0}, w in {w for w in a if xu(w) == 0}) = by(auto, both)
+        g2: implies(w in {w for w in a if X(w) == 0}, w in {w for w in a if xd(w) == 0}) = by(auto, both)
+    s1: P({w for w in a if X(w) == 0}) <= P({w for w in a if xu(w) == 0}) = L.prob_mono(h, me, m1, g1)
+    s2: P({w for w in a if X(w) == 0}) <= P({w for w in a if xd(w) == 0}) = L.prob_mono(h, me, m2, g2)
+    t1: P({w for w in a if xu(w) == 0}) <= 1 = L.prob_le_1(h, m1)
+    t2: P({w for w in a if xd(w) == 0}) <= 1 = L.prob_le_1(h, m2)
+    q1: P({w for w in a if xu(w) == 0}) == 1 = linarith(s1, t1, z)
+    q2: P({w for w in a if xd(w) == 0}) == 1 = linarith(s2, t2, z)
+    u: expect_pos(M, P, lambda w: xu(w), 0) = L.expect_pos_null(h, r1, c1, q1)
+    d: expect_pos(M, P, lambda w: xd(w), 0) = L.expect_pos_null(h, r2, c2, q2)
+    r: has_expect(M, P, X, real(0) - real(0)) = L.expect_difference(h, r1, r2, c1, c2, u, d, c3)
+    e: real(0) - real(0) == 0 = ring
+    return by(e, r)
+
+
+@theorem(theory="probability")
+def expect_sub(M: Set[Set[a]], P: Fn[Set[a], real], X: Fn[a, real], Y: Fn[a, real], p: real, q: real):
+    x, y = given(has_expect(M, P, X, p), has_expect(M, P, Y, q))
+    show(has_expect(M, P, lambda w: X(w) - Y(w), p - q))
+    n: has_expect(M, P, lambda w: -real(1) * Y(w), -real(1) * q) = L.expect_scale(y)
+    s: has_expect(M, P, lambda w: X(w) + -real(1) * Y(w), p + -real(1) * q) = L.expect_add(x, n)
+    for w in a:
+        e: X(w) + -real(1) * Y(w) == X(w) - Y(w) = ring
+    v: p + -real(1) * q == p - q = ring
+    return L.expect_same(s, e, v)
+
+
+@theorem(theory="probability")
+def rv_sub(M: Set[Set[a]], X: Fn[a, real], Y: Fn[a, real]):
+    s, x, y = given(sigma_algebra(M), random_var(M, X), random_var(M, Y))
+    show(random_var(M, lambda w: X(w) - Y(w)))
+    n: random_var(M, lambda w: -Y(w)) = L.rv_neg(s, y)
+    r: random_var(M, lambda w: X(w) + -Y(w)) = L.rv_add(s, x, n)
+    for w in a:
+        e: X(w) + -Y(w) == X(w) - Y(w) = ring
+    return L.rv_same(r, e)
+
+
+@theorem(theory="probability")
+def expect_ae_same(M: Set[Set[a]], P: Fn[Set[a], real], X: Fn[a, real], Y: Fn[a, real], p: real):
+    "Variables that are almost surely equal have the same expectation."
+    x, y, z = given(has_expect(M, P, X, p), random_var(M, Y), P({w for w in a if X(w) == Y(w)}) == 1)
+    show(has_expect(M, P, Y, p))
+    h = L.expect_space(x)
+    sg = L.prob_space_sigma(h)
+    d: random_var(M, lambda w: Y(w) - X(w)) = L.rv_sub(sg, y, L.expect_rv(x))
+    for w in a:
+        i: (w in {w for w in a if X(w) == Y(w)}) == (X(w) == Y(w)) = L.member_collect
+        j: (w in {w for w in a if Y(w) - X(w) == 0}) == (Y(w) - X(w) == 0) = L.member_collect
+        k: (X(w) == Y(w)) == (Y(w) - X(w) == 0) = arith
+        e: (w in {w for w in a if X(w) == Y(w)}) == (w in {w for w in a if Y(w) - X(w) == 0}) = by(auto, i, j, k)
+    s: P({w for w in a if X(w) == Y(w)}) == P({w for w in a if Y(w) - X(w) == 0}) = L.prob_same(e)
+    q: P({w for w in a if Y(w) - X(w) == 0}) == 1 = linarith(s, z)
+    n: has_expect(M, P, lambda w: Y(w) - X(w), 0) = L.expect_null(h, d, q)
+    r: has_expect(M, P, lambda w: X(w) + (Y(w) - X(w)), p + 0) = L.expect_add(x, n)
+    for w in a:
+        f: X(w) + (Y(w) - X(w)) == Y(w) = ring
+    v: p + 0 == p = ring
+    return L.expect_same(r, f, v)
+
+
+@theorem(theory="probability")
+def expect_zero_ae(M: Set[Set[a]], P: Fn[Set[a], real], X: Fn[a, real]):
+    "A nonnegative variable with expectation zero is almost surely zero."
+    x, x0 = given(has_expect(M, P, X, 0), all(0 <= X(w) for w in a))
+    show(P({w for w in a if X(w) == 0}) == 1)
+    h = L.expect_space(x)
+    sg = L.prob_space_sigma(h)
+    xr = L.expect_rv(x)
+
+    def level(n: nat):
+        return {w for w in a if real(1) / (real(n) + 1) <= X(w)}
+
+    for n in nat:
+        m: level(n) in M = L.rv_ge(sg, xr)
+        c: 0 < real(1) / (real(n) + 1) = L.small_inverse_pos
+        c1: 0 <= real(1) / (real(n) + 1) = linarith(c)
+        k: real(1) / (real(n) + 1) * P(level(n)) <= 0 = L.markov(x, x0, c1)
+        g: 0 <= P(level(n)) = L.prob_nonneg(h, m)
+        if 0 < P(level(n)):
+            y: 0 < P(level(n))
+            y1: 0 < real(1) / (real(n) + 1) * P(level(n)) = L.real_lt_mul(c, y)
+            bad: False = linarith(k, y1)
+        nl: ~(0 < P(level(n))) = auto
+        z: P(level(n)) == 0 = by(arith, nl, g)
+    c0: random_var(M, lambda w: real(0)) = L.rv_const(sg)
+    me: {w for w in a if X(w) == 0} in M = L.event_rv_eq(sg, xr, c0)
+    for w in a:
+        i: (w in {w for w in a if ~(X(w) == 0)}) == ~(X(w) == 0) = L.member_collect
+        z0: 0 <= X(w) = x0
+        if ~(X(w) == 0):
+            y: ~(X(w) == 0)
+            p: 0 < X(w) = by(arith, y, z0)
+            N, sm = choose(L.small_inverse(p))
+            s1: real(1) / (real(N) + 1) < X(w) = sm(N)
+            s2: real(1) / (real(N) + 1) <= X(w) = linarith(s1)
+            i1: (w in level(N)) == (real(1) / (real(N) + 1) <= X(w)) = L.member_collect
+            s3: w in level(N) = by(auto, i1, s2)
+            one: any(w in level(n) for n in nat) = by(s3, witness=N)
+        if any(w in level(n) for n in nat):
+            hx: any(w in level(n) for n in nat)
+            n, y2 = choose(hx)
+            i1: (w in level(n)) == (real(1) / (real(n) + 1) <= X(w)) = L.member_collect
+            s4: real(1) / (real(n) + 1) <= X(w) = by(auto, i1, y2)
+            c: 0 < real(1) / (real(n) + 1) = L.small_inverse_pos
+            two: ~(X(w) == 0) = by(arith, s4, c)
+        u: (w in {w for w in a if ~(X(w) == 0)}) == any(w in level(n) for n in nat) = by(auto, i, one, two)
+    r: P({w for w in a if ~(X(w) == 0)}) == 0 = L.prob_null_union(h, m, z, u)
+    q: P({w for w in a if ~(X(w) == 0)}) == 1 - P({w for w in a if X(w) == 0}) = L.prob_one_not(h, me)
+    return linarith(r, q)
+
+
+# Monotone convergence and series.
+
+@theorem(theory="probability")
+def expect_monotone(M: Set[Set[a]], P: Fn[Set[a], real], X: Fn[nat, a, real], p: Fn[nat, real], Y: Fn[a, real], m: real):
+    "Monotone convergence for variables of any sign."
+    h, i, l, q = given(all(has_expect(M, P, X(n), p(n)) for n in nat), all(all(X(n, w) <= X(Suc(n), w) for w in a) for n in nat),
+                       all(seq_lim(lambda n: X(n, w), Y(w)) for w in a), seq_lim(p, m))
+    show(has_expect(M, P, Y, m))
+    x0: has_expect(M, P, X(0), p(0)) = h
+    sp = L.expect_space(x0)
+    sg = L.prob_space_sigma(sp)
+    for w in a:
+        for k in nat:
+            j0: X(k, w) <= X(Suc(k), w) = i
+        for n in nat:
+            z: 0 <= n = linarith
+            j1: X(0, w) <= X(n, w) = L.increasing_order(j0, z, u=lambda k: X(k, w))
+    for n in nat:
+        xn: has_expect(M, P, X(n), p(n)) = h
+        d: has_expect(M, P, lambda w: X(n, w) - X(0, w), p(n) - p(0)) = L.expect_sub(xn, x0)
+        dr: random_var(M, lambda w: X(n, w) - X(0, w)) = L.expect_rv(d)
+        for w in a:
+            j2: X(0, w) <= X(n, w) = j1
+            j3: X(n, w) <= X(Suc(n), w) = i
+            d0: 0 <= X(n, w) - X(0, w) = linarith(j2)
+            d1: X(n, w) - X(0, w) <= X(Suc(n), w) - X(0, w) = linarith(j3)
+        e: expect_pos(M, P, lambda w: X(n, w) - X(0, w), p(n) - p(0)) = L.pos_of_expect(d, d0)
+    for w in a:
+        lw: seq_lim(lambda n: X(n, w), Y(w)) = l
+        l1: seq_lim(lambda n: X(n, w) + -X(0, w), Y(w) + -X(0, w)) = L.seq_lim_add(lw, L.seq_lim_const(c=-X(0, w)))
+        for n in nat:
+            s1: X(n, w) + -X(0, w) == X(n, w) - X(0, w) = ring
+        s2: Y(w) + -X(0, w) == Y(w) - X(0, w) = ring
+        l2: seq_lim(lambda n: X(n, w) - X(0, w), Y(w) - X(0, w)) = L.seq_lim_value(L.seq_lim_same(l1, s1), s2)
+    q1: seq_lim(lambda n: p(n) + -p(0), m + -p(0)) = L.seq_lim_add(q, L.seq_lim_const(c=-p(0)))
+    for n in nat:
+        t1: p(n) + -p(0) == p(n) - p(0) = ring
+    t2: m + -p(0) == m - p(0) = ring
+    q2: seq_lim(lambda n: p(n) - p(0), m - p(0)) = L.seq_lim_value(L.seq_lim_same(q1, t1), t2)
+    r: expect_pos(M, P, lambda w: Y(w) - X(0, w), m - p(0)) = L.expect_pos_monotone(sp, dr, d0, e, d1, l2, q2, X=lambda n, w: X(n, w) - X(0, w), p=lambda n: p(n) - p(0))
+    lr: random_var(M, lambda w: Y(w) - X(0, w)) = L.rv_limit(sg, dr, l2, X=lambda n, w: X(n, w) - X(0, w))
+    for w in a:
+        lw: seq_lim(lambda n: X(n, w), Y(w)) = l
+        for k in nat:
+            j4: X(k, w) <= X(Suc(k), w) = i
+        y0: X(0, w) <= Y(w) = L.increasing_le_limit(lw, j4, u=lambda k: X(k, w), n=0)
+        y1: 0 <= Y(w) - X(0, w) = linarith(y0)
+        f: Y(w) - X(0, w) + X(0, w) == Y(w) = ring
+    r1: has_expect(M, P, lambda w: Y(w) - X(0, w), m - p(0)) = L.expect_of_pos(sp, lr, y1, r)
+    r2: has_expect(M, P, lambda w: Y(w) - X(0, w) + X(0, w), m - p(0) + p(0)) = L.expect_add(r1, x0)
+    v: m - p(0) + p(0) == m = ring
+    return L.expect_same(r2, f, v)
+
+
+# Restrictions, absolute values, monotone functions and products.
+
+@theorem(theory="probability")
+def rv_restrict(M: Set[Set[a]], A: Set[a], X: Fn[a, real]):
+    s, m, x = given(sigma_algebra(M), A in M, random_var(M, X))
+    show(random_var(M, lambda w: X(w) if w in A else 0))
+    m0: {w for w in a if w in A} in M = L.event_member(m)
+    m1: {w for w in a if ~(w in A)} in M = L.event_not(s, m0)
+    for d in real:
+        x1: {w for w in a if X(w) <= d} in M = L.rv_le(x)
+        c1: {w for w in a if 0 <= d} in M = L.event_const(s)
+        e: {w for w in a if (w in A and X(w) <= d) or (~(w in A) and 0 <= d)} in M = L.event_or(s, L.event_and(s, m0, x1), L.event_and(s, m1, c1))
+        for w in a:
+            if w in A:
+                y: w in A
+                v: (X(w) if w in A else real(0)) == X(w) = L.if_P(y)
+                r: ((X(w) if w in A else 0) <= d) == (X(w) <= d) = by(arith, v)
+                i: ((w in A and X(w) <= d) or (~(w in A) and 0 <= d)) == ((X(w) if w in A else 0) <= d) = by(auto, r, y)
+            else:
+                n: ~(w in A)
+                v: (X(w) if w in A else real(0)) == 0 = L.if_not_P(n)
+                r: ((X(w) if w in A else 0) <= d) == (0 <= d) = by(arith, v)
+                i: ((w in A and X(w) <= d) or (~(w in A) and 0 <= d)) == ((X(w) if w in A else 0) <= d) = by(auto, r, n)
+            j: ((w in A and X(w) <= d) or (~(w in A) and 0 <= d)) == ((X(w) if w in A else 0) <= d) = auto
+        f: {w for w in a if (X(w) if w in A else 0) <= d} in M = L.event_same(e, j)
+    return L.random_var_def
+
+
+@theorem(theory="probability")
+def rv_abs(M: Set[Set[a]], X: Fn[a, real]):
+    s, x = given(sigma_algebra(M), random_var(M, X))
+    show(random_var(M, lambda w: abs(X(w))))
+    for d in real:
+        e1: {w for w in a if -d <= X(w)} in M = L.rv_ge(s, x)
+        e2: {w for w in a if X(w) <= d} in M = L.rv_le(x)
+        e: {w for w in a if -d <= X(w) and X(w) <= d} in M = L.event_and(s, e1, e2)
+        for w in a:
+            i: (-d <= X(w) and X(w) <= d) == (abs(X(w)) <= d) = by(auto, L.real_abs_bounds(x=X(w), k=d))
+        f: {w for w in a if abs(X(w)) <= d} in M = L.event_same(e, i)
+    return L.random_var_def
+
+
+@theorem(theory="probability")
+def rv_increasing(M: Set[Set[a]], X: Fn[a, real], g: Fn[real, real]):
+    "An increasing function of a random variable is a random variable."
+    s, x, inc = given(sigma_algebra(M), random_var(M, X), all(all(implies(u <= v, g(u) <= g(v)) for v in real) for u in real))
+    show(random_var(M, lambda w: g(X(w))))
+    for d in real:
+        for u in real:
+            i: (u in {u for u in real if g(u) <= d}) == (g(u) <= d) = L.member_collect
+        if all(g(u) <= d for u in real):
+            every: all(g(u) <= d for u in real)
+            c1: {w for w in a if True} in M = L.event_const(s)
+            for w in a:
+                e1: g(X(w)) <= d = every
+                e2: True == (g(X(w)) <= d) = by(auto, e1)
+            f: {w for w in a if g(X(w)) <= d} in M = L.event_same(c1, e2)
+        else:
+            na: ~all(g(u) <= d for u in real)
+            if {u for u in real if g(u) <= d} == Set[real]():
+                em: {u for u in real if g(u) <= d} == Set[real]()
+                c1: {w for w in a if False} in M = L.event_const(s)
+                for w in a:
+                    if g(X(w)) <= d:
+                        y: g(X(w)) <= d
+                        y1: X(w) in {u for u in real if g(u) <= d} = by(auto, i(X(w)), y)
+                        y2: X(w) in Set[real]() = by(em, y1)
+                        y3: ~(X(w) in Set[real]()) = L.member_empty
+                        bad: False = auto
+                    e2: False == (g(X(w)) <= d) = auto
+                f: {w for w in a if g(X(w)) <= d} in M = L.event_same(c1, e2)
+            else:
+                ne: ~({u for u in real if g(u) <= d} == Set[real]())
+                ex: any(~(g(u) <= d) for u in real) = by(auto, L.not_all(P=lambda u: g(u) <= d), na)
+                B, hb = choose(ex)
+                for u in real:
+                    if g(u) <= d:
+                        y: g(u) <= d
+                        if B <= u:
+                            z: B <= u
+                            z1: g(B) <= g(u) = inc
+                            bad: False = linarith(y, z1, hb)
+                        nb: ~(B <= u) = auto
+                        ub: u <= B = arith(nb)
+                    if u in {u for u in real if g(u) <= d}:
+                        z2: u in {u for u in real if g(u) <= d}
+                        z3: g(u) <= d = by(auto, i, z2)
+                        ub2: u <= B = ub
+                bd: any(all(implies(u in {u for u in real if g(u) <= d}, u <= b) for u in real) for b in real) = by(ub2, witness=B)
+                t = L.sup(ne, bd)
+                t1 = L.conjD1(t)
+                t2 = L.conjD2(t)
+                S = sup({u for u in real if g(u) <= d})
+                for u in real:
+                    if g(u) <= d:
+                        y: g(u) <= d
+                        y1: u in {u for u in real if g(u) <= d} = by(auto, i, y)
+                        up: u <= S = by(t1, y1)
+                    if u < S:
+                        lt: u < S
+                        if ~(g(u) <= d):
+                            no: ~(g(u) <= d)
+                            for v in real:
+                                if v in {u for u in real if g(u) <= d}:
+                                    z2: v in {u for u in real if g(u) <= d}
+                                    z3: g(v) <= d = by(auto, i(v), z2)
+                                    if u <= v:
+                                        z4: u <= v
+                                        z5: g(u) <= g(v) = inc
+                                        bad: False = linarith(z3, z5, no)
+                                    nb: ~(u <= v) = auto
+                                    vb: v <= u = arith(nb)
+                            le: S <= u = by(t2, vb)
+                            bad: False = linarith(le, lt)
+                        dn: g(u) <= d = auto
+                if g(S) <= d:
+                    at: g(S) <= d
+                    c2: {w for w in a if X(w) <= S} in M = L.rv_le(x)
+                    for w in a:
+                        if X(w) <= S:
+                            y: X(w) <= S
+                            y1: g(X(w)) <= g(S) = inc
+                            o1: g(X(w)) <= d = linarith(y1, at)
+                        o2: implies(g(X(w)) <= d, X(w) <= S) = up(X(w))
+                        e2: (X(w) <= S) == (g(X(w)) <= d) = by(auto, o1, o2)
+                    f: {w for w in a if g(X(w)) <= d} in M = L.event_same(c2, e2)
+                else:
+                    at: ~(g(S) <= d)
+                    c2: {w for w in a if X(w) < S} in M = L.rv_lt(s, x)
+                    for w in a:
+                        o1: implies(X(w) < S, g(X(w)) <= d) = dn(X(w))
+                        if g(X(w)) <= d:
+                            y: g(X(w)) <= d
+                            y1: X(w) <= S = up
+                            if X(w) == S:
+                                q: X(w) == S
+                                q1: g(S) <= d = by(q, y)
+                                bad: False = auto
+                            nq: ~(X(w) == S) = auto
+                            o2: X(w) < S = by(arith, y1, nq)
+                        e2: (X(w) < S) == (g(X(w)) <= d) = by(auto, o1, o2)
+                    f: {w for w in a if g(X(w)) <= d} in M = L.event_same(c2, e2)
+                f: {w for w in a if g(X(w)) <= d} in M = auto
+            f: {w for w in a if g(X(w)) <= d} in M = auto
+        f: {w for w in a if g(X(w)) <= d} in M = auto
+    return L.random_var_def
+
+
+@theorem(theory="probability")
+def rv_square(M: Set[Set[a]], X: Fn[a, real]):
+    s, x = given(sigma_algebra(M), random_var(M, X))
+    show(random_var(M, lambda w: X(w) * X(w)))
+
+    def g(u: real):
+        return u * u if 0 <= u else real(0)
+
+    for u in real:
+        for v in real:
+            if u <= v:
+                le: u <= v
+                if 0 <= u:
+                    p: 0 <= u
+                    q: 0 <= v = linarith(p, le)
+                    g1: g(u) == u * u = L.if_P(p)
+                    g2: g(v) == v * v = L.if_P(q)
+                    m1: u * u <= u * v = L.real_le_lmul(p, le)
+                    m2: v * u <= v * v = L.real_le_lmul(q, le)
+                    m3: v * u == u * v = ring
+                    r: g(u) <= g(v) = linarith(g1, g2, m1, m2, m3)
+                else:
+                    p: ~(0 <= u)
+                    g1: g(u) == 0 = L.if_not_P(p)
+                    if 0 <= v:
+                        q: 0 <= v
+                        g2: g(v) == v * v = L.if_P(q)
+                        m1: 0 <= v * v = L.real_le_mul(q, q)
+                        r: g(u) <= g(v) = linarith(g1, g2, m1)
+                    else:
+                        q: ~(0 <= v)
+                        g2: g(v) == 0 = L.if_not_P(q)
+                        r: g(u) <= g(v) = linarith(g1, g2)
+                    r: g(u) <= g(v) = auto
+                r: g(u) <= g(v) = auto
+    ab: random_var(M, lambda w: abs(X(w))) = L.rv_abs(s, x)
+    k: random_var(M, lambda w: g(abs(X(w)))) = L.rv_increasing(s, ab, r, g=g)
+    for w in a:
+        p: 0 <= abs(X(w)) = L.real_abs_pos
+        g1: g(abs(X(w))) == abs(X(w)) * abs(X(w)) = L.if_P(p)
+        if 0 <= X(w):
+            y: 0 <= X(w)
+            y1: abs(X(w)) == X(w) = by(arith, y)
+            y2: abs(X(w)) * abs(X(w)) == X(w) * X(w) == X(w) * X(w) = by(y1, ring)
+        else:
+            y: ~(0 <= X(w))
+            y1: abs(X(w)) == -X(w) = by(arith, y)
+            y2: abs(X(w)) * abs(X(w)) == -X(w) * -X(w) == X(w) * X(w) = by(y1, ring)
+        y3: abs(X(w)) * abs(X(w)) == X(w) * X(w) = auto
+        e: g(abs(X(w))) == X(w) * X(w) = linarith(g1, y3)
+    return L.rv_same(k, e)
+
+
+@theorem(theory="probability")
+def rv_mult(M: Set[Set[a]], X: Fn[a, real], Y: Fn[a, real]):
+    s, x, y = given(sigma_algebra(M), random_var(M, X), random_var(M, Y))
+    show(random_var(M, lambda w: X(w) * Y(w)))
+    p: random_var(M, lambda w: X(w) + Y(w)) = L.rv_add(s, x, y)
+    m: random_var(M, lambda w: X(w) - Y(w)) = L.rv_sub(s, x, y)
+    p2: random_var(M, lambda w: (X(w) + Y(w)) * (X(w) + Y(w))) = L.rv_square(s, p)
+    m2: random_var(M, lambda w: (X(w) - Y(w)) * (X(w) - Y(w))) = L.rv_square(s, m)
+    d: random_var(M, lambda w: (X(w) + Y(w)) * (X(w) + Y(w)) - (X(w) - Y(w)) * (X(w) - Y(w))) = L.rv_sub(s, p2, m2)
+    q: random_var(M, lambda w: real(1) / 4 * ((X(w) + Y(w)) * (X(w) + Y(w)) - (X(w) - Y(w)) * (X(w) - Y(w)))) = L.rv_scale(s, d)
+    for w in a:
+        e: real(1) / 4 * ((X(w) + Y(w)) * (X(w) + Y(w)) - (X(w) - Y(w)) * (X(w) - Y(w))) == X(w) * Y(w) = ring
+    return L.rv_same(q, e)
+
+
+# Where a sequence of variables converges.
+
+@theorem(theory="probability")
+def seq_lim_cauchy(u: Fn[nat, real]):
+    "A Cauchy sequence of reals converges."
+    h = given(all(any(all(implies(N <= n, abs(u(n) - u(N)) <= real(1) / (real(k) + 1)) for n in nat) for N in nat) for k in nat))
+    show(any(seq_lim(u, l) for l in real))
+
+    def low(x: real):
+        return any(all(implies(N <= n, x <= u(n)) for n in nat) for N in nat)
+
+    for x in real:
+        i: (x in {x for x in real if low(x)}) == low(x) = L.member_collect
+    for k in nat:
+        for N in nat:
+            if all(implies(N <= n, abs(u(n) - u(N)) <= real(1) / (real(k) + 1)) for n in nat):
+                near: all(implies(N <= n, abs(u(n) - u(N)) <= real(1) / (real(k) + 1)) for n in nat)
+                for n in nat:
+                    if N <= n:
+                        c: abs(u(n) - u(N)) <= real(1) / (real(k) + 1) = near
+                        c1: u(N) - real(1) / (real(k) + 1) <= u(n) = by(arith, c)
+                c2: low(u(N) - real(1) / (real(k) + 1)) = by(c1, witness=N)
+                below: u(N) - real(1) / (real(k) + 1) in {x for x in real if low(x)} = by(auto, i(u(N) - real(1) / (real(k) + 1)), c2)
+                for x in real:
+                    if x in {x for x in real if low(x)}:
+                        y: x in {x for x in real if low(x)}
+                        y1: low(x) = by(auto, i, y)
+                        K, y2 = choose(y1)
+                        o1: K <= N + K = linarith
+                        o2: N <= N + K = linarith
+                        y3: x <= u(N + K) = y2
+                        y4: abs(u(N + K) - u(N)) <= real(1) / (real(k) + 1) = near
+                        above: x <= u(N) + real(1) / (real(k) + 1) = by(arith, y3, y4)
+                both = L.conjI(below, above)
+    j, _ = choose(L.real_arch_simple(x=real(0)))
+    ex0: any(all(implies(N <= n, abs(u(n) - u(N)) <= real(1) / (real(j) + 1)) for n in nat) for N in nat) = h
+    N0, n0 = choose(ex0)
+    b0: u(N0) - real(1) / (real(j) + 1) in {x for x in real if low(x)} and all(implies(x in {x for x in real if low(x)}, x <= u(N0) + real(1) / (real(j) + 1)) for x in real) = both
+    b1 = L.conjD1(b0)
+    b2 = L.conjD2(b0)
+    bd: any(all(implies(x in {x for x in real if low(x)}, x <= b) for x in real) for b in real) = by(b2, witness=u(N0) + real(1) / (real(j) + 1))
+    if {x for x in real if low(x)} == Set[real]():
+        e: {x for x in real if low(x)} == Set[real]()
+        m1: u(N0) - real(1) / (real(j) + 1) in Set[real]() = by(e, b1)
+        m2: ~(u(N0) - real(1) / (real(j) + 1) in Set[real]()) = L.member_empty
+        bad: False = auto
+    ne: ~({x for x in real if low(x)} == Set[real]()) = auto
+    t = L.sup(ne, bd)
+    t1 = L.conjD1(t)
+    t2 = L.conjD2(t)
+    l = sup({x for x in real if low(x)})
+    for d in real:
+        if 0 < d:
+            pos: 0 < d
+            half: 0 < d / 2 = linarith(pos)
+            k, sm = choose(L.small_inverse(half))
+            sk: real(1) / (real(k) + 1) < d / 2 = sm(k)
+            ex: any(all(implies(N <= n, abs(u(n) - u(N)) <= real(1) / (real(k) + 1)) for n in nat) for N in nat) = h
+            N, near = choose(ex)
+            z0: u(N) - real(1) / (real(k) + 1) in {x for x in real if low(x)} and all(implies(x in {x for x in real if low(x)}, x <= u(N) + real(1) / (real(k) + 1)) for x in real) = both
+            z1 = L.conjD1(z0)
+            z2 = L.conjD2(z0)
+            z3: u(N) - real(1) / (real(k) + 1) <= l = by(t1, z1)
+            z4: l <= u(N) + real(1) / (real(k) + 1) = by(t2, z2)
+            for n in nat:
+                if N <= n:
+                    c: abs(u(n) - u(N)) <= real(1) / (real(k) + 1) = near
+                    g: abs(u(n) - l) < d = by(arith, c, z3, z4, sk)
+            _: any(all(implies(N <= n, abs(u(n) - l) < d) for n in nat) for N in nat) = by(g, witness=N)
+    lim: seq_lim(u, l) = L.seq_lim_def
+    return by(lim, witness=l)
+
+
+@theorem(theory="probability")
+def event_converges(M: Set[Set[a]], X: Fn[nat, a, real]):
+    "The set where a sequence of random variables converges is an event."
+    s, h = given(sigma_algebra(M), all(random_var(M, X(n)) for n in nat))
+    show({w for w in a if any(seq_lim(lambda n: X(n, w), l) for l in real)} in M)
+    for k in nat:
+        for N in nat:
+            for n in nat:
+                xn: random_var(M, X(n)) = h
+                xk: random_var(M, X(N)) = h
+                d: random_var(M, lambda w: abs(X(n, w) - X(N, w))) = L.rv_abs(s, L.rv_sub(s, xn, xk))
+                e0: {w for w in a if abs(X(n, w) - X(N, w)) <= real(1) / (real(k) + 1)} in M = L.rv_le(d)
+                c0: {w for w in a if ~(N <= n)} in M = L.event_const(s)
+                e1: {w for w in a if ~(N <= n) or abs(X(n, w) - X(N, w)) <= real(1) / (real(k) + 1)} in M = L.event_or(s, c0, e0)
+            e2: {w for w in a if all(~(N <= n) or abs(X(n, w) - X(N, w)) <= real(1) / (real(k) + 1) for n in nat)} in M = L.event_all(s, e1)
+        e3: {w for w in a if any(all(~(N <= n) or abs(X(n, w) - X(N, w)) <= real(1) / (real(k) + 1) for n in nat) for N in nat)} in M = L.event_ex(s, e2)
+    e4: {w for w in a if all(any(all(~(N <= n) or abs(X(n, w) - X(N, w)) <= real(1) / (real(k) + 1) for n in nat) for N in nat) for k in nat)} in M = L.event_all(s, e3)
+    for w in a:
+        if all(any(all(~(N <= n) or abs(X(n, w) - X(N, w)) <= real(1) / (real(k) + 1) for n in nat) for N in nat) for k in nat):
+            al: all(any(all(~(N <= n) or abs(X(n, w) - X(N, w)) <= real(1) / (real(k) + 1) for n in nat) for N in nat) for k in nat)
+            for k in nat:
+                ex: any(all(~(N <= n) or abs(X(n, w) - X(N, w)) <= real(1) / (real(k) + 1) for n in nat) for N in nat) = al
+                N, near = choose(ex)
+                for n in nat:
+                    if N <= n:
+                        o: N <= n
+                        b: ~(N <= n) or abs(X(n, w) - X(N, w)) <= real(1) / (real(k) + 1) = near
+                        b1: abs(X(n, w) - X(N, w)) <= real(1) / (real(k) + 1) = by(auto, b, o)
+                c: any(all(implies(N <= n, abs(X(n, w) - X(N, w)) <= real(1) / (real(k) + 1)) for n in nat) for N in nat) = by(b1, witness=N)
+            one: any(seq_lim(lambda n: X(n, w), l) for l in real) = L.seq_lim_cauchy(u=lambda n: X(n, w))
+        if any(seq_lim(lambda n: X(n, w), l) for l in real):
+            hl: any(seq_lim(lambda n: X(n, w), l) for l in real)
+            l, lw = choose(hl)
+            for k in nat:
+                p: 0 < real(1) / (real(k) + 1) = L.small_inverse_pos
+                q: 0 < real(1) / (real(k) + 1) / 2 = linarith(p)
+                N, near = choose(L.seq_lim_near(lw, q))
+                r: N <= N = linarith
+                b0: abs(X(N, w) - l) < real(1) / (real(k) + 1) / 2 = near
+                for n in nat:
+                    if N <= n:
+                        b: abs(X(n, w) - l) < real(1) / (real(k) + 1) / 2 = near
+                        b1: abs(X(n, w) - X(N, w)) <= real(1) / (real(k) + 1) = by(arith, b, b0)
+                    b2: ~(N <= n) or abs(X(n, w) - X(N, w)) <= real(1) / (real(k) + 1) = auto
+                two: any(all(~(N <= n) or abs(X(n, w) - X(N, w)) <= real(1) / (real(k) + 1) for n in nat) for N in nat) = by(b2, witness=N)
+        j: all(any(all(~(N <= n) or abs(X(n, w) - X(N, w)) <= real(1) / (real(k) + 1) for n in nat) for N in nat) for k in nat) == any(seq_lim(lambda n: X(n, w), l) for l in real) = L.iffI
+    return L.event_same(e4, j)
+
+
+# Series of variables and dominated convergence.
+
+@theorem(theory="probability")
+def prob_diverges(M: Set[Set[a]], P: Fn[Set[a], real], X: Fn[nat, a, real], p: Fn[nat, real], l: real):
+    "An increasing sequence of variables with bounded expectations converges almost surely."
+    h, i, q = given(all(has_expect(M, P, X(n), p(n)) for n in nat), all(all(X(n, w) <= X(Suc(n), w) for w in a) for n in nat), seq_lim(p, l))
+    show(P({w for w in a if any(seq_lim(lambda n: X(n, w), b) for b in real)}) == 1)
+    x0: has_expect(M, P, X(0), p(0)) = h
+    sp = L.expect_space(x0)
+    sg = L.prob_space_sigma(sp)
+    for n in nat:
+        xn: has_expect(M, P, X(n), p(n)) = h
+        rn: random_var(M, X(n)) = L.expect_rv(xn)
+    cm: {w for w in a if any(seq_lim(lambda n: X(n, w), b) for b in real)} in M = L.event_converges(sg, rn)
+    for w in a:
+        for k in nat:
+            j0: X(k, w) <= X(Suc(k), w) = i
+        for n in nat:
+            z: 0 <= n = linarith
+            j1: X(0, w) <= X(n, w) = L.increasing_order(j0, z, u=lambda k: X(k, w))
+    for n in nat:
+        e1: has_expect(M, P, X(Suc(n)), p(Suc(n))) = h
+        xn: has_expect(M, P, X(n), p(n)) = h
+        for w in a:
+            j2: X(n, w) <= X(Suc(n), w) = i
+        s1: p(n) <= p(Suc(n)) = L.expect_mono(xn, e1, j2)
+    for n in nat:
+        s2: p(n) <= l = L.increasing_le_limit(q, s1)
+    B = l - p(0)
+
+    def far(k: nat, n: nat):
+        return {w for w in a if real(k) <= X(n, w) - X(0, w)}
+
+    N = {w for w in a if ~any(seq_lim(lambda n: X(n, w), b) for b in real)}
+    nm: N in M = L.event_not(sg, cm)
+    for k in nat:
+        k0: 0 <= real(k) = L.real_pos
+        for n in nat:
+            xn: has_expect(M, P, X(n), p(n)) = h
+            d: has_expect(M, P, lambda w: X(n, w) - X(0, w), p(n) - p(0)) = L.expect_sub(xn, x0)
+            for w in a:
+                j3: X(0, w) <= X(n, w) = j1
+                d0: 0 <= X(n, w) - X(0, w) = linarith(j3)
+            fm: far(k, n) in M = L.rv_ge(sg, L.expect_rv(d))
+            mk: real(k) * P(far(k, n)) <= p(n) - p(0) = L.markov(d, d0, k0)
+            mb: real(k) * P(far(k, n)) <= B = linarith(mk, s2(n))
+        for n in nat:
+            for w in a:
+                m1: (w in far(k, n)) == (real(k) <= X(n, w) - X(0, w)) = L.member_collect
+                m2: (w in far(k, Suc(n))) == (real(k) <= X(Suc(n), w) - X(0, w)) = L.member_collect
+                if w in far(k, n):
+                    y: w in far(k, n)
+                    y1: real(k) <= X(n, w) - X(0, w) = by(auto, m1, y)
+                    y2: X(n, w) <= X(Suc(n), w) = i
+                    y3: real(k) <= X(Suc(n), w) - X(0, w) = linarith(y1, y2)
+                    y4: w in far(k, Suc(n)) = by(auto, m2, y3)
+            fu: {w for w in a if w in far(k, n)} in M = L.event_member(fm(n))
+        um: {w for w in a if any(w in far(k, n) for n in nat)} in M = L.event_ex(sg, fu)
+        for w in a:
+            c0: (w in {w for w in a if any(w in far(k, n) for n in nat)}) == any(w in far(k, n) for n in nat) = L.member_collect
+        li: seq_lim(lambda n: P(far(k, n)), P({w for w in a if any(w in far(k, n) for n in nat)})) = L.prob_increasing(sp, fm, y4, c0)
+        l2: seq_lim(lambda n: real(k) * P(far(k, n)), real(k) * P({w for w in a if any(w in far(k, n) for n in nat)})) = L.seq_lim_scale(li)
+        lb: real(k) * P({w for w in a if any(w in far(k, n) for n in nat)}) <= B = L.seq_lim_le(l2, L.seq_lim_const(c=B), mb)
+        for w in a:
+            nn: (w in N) == ~any(seq_lim(lambda n: X(n, w), b) for b in real) = L.member_collect
+            if w in N:
+                y: w in N
+                y1: ~any(seq_lim(lambda n: X(n, w), b) for b in real) = by(auto, nn, y)
+                if ~any(w in far(k, n) for n in nat):
+                    no: ~any(w in far(k, n) for n in nat)
+                    for n in nat:
+                        m1: (w in far(k, n)) == (real(k) <= X(n, w) - X(0, w)) = L.member_collect
+                        if real(k) <= X(n, w) - X(0, w):
+                            g: real(k) <= X(n, w) - X(0, w)
+                            g1: w in far(k, n) = by(auto, m1, g)
+                            g2: any(w in far(k, n) for n in nat) = by(g1, witness=n)
+                            bad: False = auto
+                        ng: ~(real(k) <= X(n, w) - X(0, w)) = auto
+                        ub: X(n, w) <= real(k) + X(0, w) = arith(ng)
+                    for n in nat:
+                        j5: X(n, w) <= X(Suc(n), w) = i
+                    ex: any(seq_lim(lambda n: X(n, w), b) and b <= real(k) + X(0, w) for b in real) = L.seq_lim_increasing(j5, ub, u=lambda n: X(n, w))
+                    b, hb = choose(ex)
+                    b1: seq_lim(lambda n: X(n, w), b) = L.conjD1(hb)
+                    b2: any(seq_lim(lambda n: X(n, w), b) for b in real) = by(b1, witness=b)
+                    bad: False = auto
+                g3: any(w in far(k, n) for n in nat) = auto
+                g4: w in {w for w in a if any(w in far(k, n) for n in nat)} = by(auto, c0, g3)
+        le: P(N) <= P({w for w in a if any(w in far(k, n) for n in nat)}) = L.prob_mono(sp, nm, um, g4)
+        le2: real(k) * P(N) <= real(k) * P({w for w in a if any(w in far(k, n) for n in nat)}) = L.real_le_lmul(k0, le)
+        fin: real(k) * P(N) <= B = linarith(le2, lb)
+    n0: 0 <= P(N) = L.prob_nonneg(sp, nm)
+    if 0 < P(N):
+        y: 0 < P(N)
+        ar: all(any(b < real(k) * P(N) for k in nat) for b in real) = L.real_arch(y)
+        ar1: any(B < real(k) * P(N) for k in nat) = ar
+        k, hk = choose(ar1)
+        f1: real(k) * P(N) <= B = fin
+        bad: False = linarith(hk, f1)
+    nz: ~(0 < P(N)) = auto
+    z0: P(N) == 0 = by(arith, nz, n0)
+    r: P(N) == 1 - P({w for w in a if any(seq_lim(lambda n: X(n, w), b) for b in real)}) = L.prob_one_not(sp, cm)
+    return linarith(r, z0)
+
+
+@theorem(theory="probability")
+def beppo_levi(M: Set[Set[a]], P: Fn[Set[a], real], X: Fn[nat, a, real], p: Fn[nat, real], l: real):
+    "Beppo Levi: the almost sure limit exists and its expectation is the limit of the expectations."
+    h, i, q = given(all(has_expect(M, P, X(n), p(n)) for n in nat), all(all(X(n, w) <= X(Suc(n), w) for w in a) for n in nat), seq_lim(p, l))
+    show(any(has_expect(M, P, Y, l) and P({w for w in a if seq_lim(lambda n: X(n, w), Y(w))}) == 1 for Y in variables))
+    x0: has_expect(M, P, X(0), p(0)) = h
+    sp = L.expect_space(x0)
+    sg = L.prob_space_sigma(sp)
+    for n in nat:
+        xn: has_expect(M, P, X(n), p(n)) = h
+        rn: random_var(M, X(n)) = L.expect_rv(xn)
+    C = {w for w in a if any(seq_lim(lambda n: X(n, w), b) for b in real)}
+    cm: C in M = L.event_converges(sg, rn)
+    one: P(C) == 1 = L.prob_diverges(h, i, q)
+
+    def cut(n: nat, w: a):
+        return X(n, w) if w in C else real(0)
+
+    for n in nat:
+        xn: has_expect(M, P, X(n), p(n)) = h
+        r1: random_var(M, lambda w: cut(n, w)) = L.rv_restrict(sg, cm, rn(n))
+        me: {w for w in a if X(n, w) == cut(n, w)} in M = L.event_rv_eq(sg, rn(n), r1)
+        for w in a:
+            m1: (w in {w for w in a if X(n, w) == cut(n, w)}) == (X(n, w) == cut(n, w)) = L.member_collect
+            if w in C:
+                y: w in C
+                v: cut(n, w) == X(n, w) = L.if_P(y)
+                v1: X(n, w) == cut(n, w) = linarith(v)
+                v2: w in {w for w in a if X(n, w) == cut(n, w)} = by(auto, m1, v1)
+        u1: P(C) <= P({w for w in a if X(n, w) == cut(n, w)}) = L.prob_mono(sp, cm, me, v2)
+        u2: P({w for w in a if X(n, w) == cut(n, w)}) <= 1 = L.prob_le_1(sp, me)
+        u3: P({w for w in a if X(n, w) == cut(n, w)}) == 1 = linarith(u1, u2, one)
+        e: has_expect(M, P, lambda w: cut(n, w), p(n)) = L.expect_ae_same(xn, r1, u3)
+        for w in a:
+            if w in C:
+                y: w in C
+                v: cut(n, w) == X(n, w) = L.if_P(y)
+                v1: cut(Suc(n), w) == X(Suc(n), w) = L.if_P(y)
+                v2: X(n, w) <= X(Suc(n), w) = i
+                g: cut(n, w) <= cut(Suc(n), w) = linarith(v, v1, v2)
+            else:
+                y: ~(w in C)
+                v: cut(n, w) == 0 = L.if_not_P(y)
+                v1: cut(Suc(n), w) == 0 = L.if_not_P(y)
+                g: cut(n, w) <= cut(Suc(n), w) = linarith(v, v1)
+            g1: cut(n, w) <= cut(Suc(n), w) = auto
+    for w in a:
+        mc: (w in C) == any(seq_lim(lambda n: X(n, w), b) for b in real) = L.member_collect
+        if w in C:
+            y: w in C
+            ex: any(seq_lim(lambda n: X(n, w), b) for b in real) = by(auto, mc, y)
+            b, hb = choose(ex)
+            for n in nat:
+                v: cut(n, w) == X(n, w) = L.if_P(y)
+                v1: X(n, w) == cut(n, w) = linarith(v)
+            t: seq_lim(lambda n: cut(n, w), b) = L.seq_lim_same(hb, v1)
+            t1: any(seq_lim(lambda n: cut(n, w), b) for b in real) = by(t, witness=b)
+        else:
+            y: ~(w in C)
+            c0: seq_lim(lambda n: real(0), real(0)) = L.seq_lim_const
+            for n in nat:
+                v: cut(n, w) == 0 = L.if_not_P(y)
+                v1: real(0) == cut(n, w) = linarith(v)
+            t: seq_lim(lambda n: cut(n, w), 0) = L.seq_lim_same(c0, v1)
+            t1: any(seq_lim(lambda n: cut(n, w), b) for b in real) = by(t, witness=real(0))
+        t2: any(seq_lim(lambda n: cut(n, w), b) for b in real) = auto
+    ys: any(all(seq_lim(lambda n: cut(n, w), Y(w)) for w in a) for Y in variables) = by(L.skolem_thm, t2)
+    Y, hy = choose(ys)
+    r: has_expect(M, P, Y, l) = L.expect_monotone(e, g1, hy, q, X=lambda n, w: cut(n, w))
+    for w in a:
+        mc: (w in C) == any(seq_lim(lambda n: X(n, w), b) for b in real) = L.member_collect
+        mz: (w in {w for w in a if seq_lim(lambda n: X(n, w), Y(w))}) == seq_lim(lambda n: X(n, w), Y(w)) = L.member_collect
+        if w in C:
+            y: w in C
+            yw: seq_lim(lambda n: cut(n, w), Y(w)) = hy
+            for n in nat:
+                v: cut(n, w) == X(n, w) = L.if_P(y)
+            f1: seq_lim(lambda n: X(n, w), Y(w)) = L.seq_lim_same(yw, v)
+        if seq_lim(lambda n: X(n, w), Y(w)):
+            y2: seq_lim(lambda n: X(n, w), Y(w))
+            f2: any(seq_lim(lambda n: X(n, w), b) for b in real) = by(y2, witness=Y(w))
+        eq: (w in C) == (w in {w for w in a if seq_lim(lambda n: X(n, w), Y(w))}) = by(auto, mc, mz, f1, f2)
+    ps: P(C) == P({w for w in a if seq_lim(lambda n: X(n, w), Y(w))}) = L.prob_same(eq)
+    pf: P({w for w in a if seq_lim(lambda n: X(n, w), Y(w))}) == 1 = linarith(ps, one)
+    both = L.conjI(r, pf)
+    return by(both, witness=Y)
+
+
+@theorem(theory="probability")
+def tail_sup(v: Fn[nat, real], n: nat, b: real):
+    "The least upper bound of a sequence from the index ``n`` on."
+    h = given(all(v(k) <= b for k in nat))
+    show(any(all(implies(n <= k, v(k) <= s) for k in nat) and all(implies(all(implies(n <= k, v(k) <= c) for k in nat), s <= c) for c in real) for s in real))
+
+    def value(x: real):
+        return any(n <= k and x == v(k) for k in nat)
+
+    for x in real:
+        i: (x in {x for x in real if value(x)}) == value(x) = L.member_collect
+        if x in {x for x in real if value(x)}:
+            x1: x in {x for x in real if value(x)}
+            ex: value(x) = by(auto, i, x1)
+            k, hk = choose(ex)
+            e = L.conjD2(hk)
+            bk: v(k) <= b = h
+            bx: x <= b = linarith(e, bk)
+    for k in nat:
+        if n <= k:
+            o: n <= k
+            r0: v(k) == v(k) = L.eq_refl
+            r1 = L.conjI(o, r0)
+            v0: value(v(k)) = by(r1, witness=k)
+            v1: v(k) in {x for x in real if value(x)} = by(auto, i(v(k)), v0)
+    bd: any(all(implies(x in {x for x in real if value(x)}, x <= b) for x in real) for b in real) = by(bx, witness=b)
+    if {x for x in real if value(x)} == Set[real]():
+        e: {x for x in real if value(x)} == Set[real]()
+        o: n <= n = linarith
+        v2: v(n) in {x for x in real if value(x)} = v1
+        m1: v(n) in Set[real]() = by(e, v2)
+        m2: ~(v(n) in Set[real]()) = L.member_empty
+        bad: False = auto
+    ne: ~({x for x in real if value(x)} == Set[real]()) = auto
+    t = L.sup(ne, bd)
+    t1 = L.conjD1(t)
+    t2 = L.conjD2(t)
+    for k in nat:
+        if n <= k:
+            o: n <= k
+            v3: v(k) in {x for x in real if value(x)} = v1
+            up: v(k) <= sup({x for x in real if value(x)}) = by(t1, v3)
+    for c in real:
+        if all(implies(n <= k, v(k) <= c) for k in nat):
+            hc: all(implies(n <= k, v(k) <= c) for k in nat)
+            for x in real:
+                if x in {x for x in real if value(x)}:
+                    x1: x in {x for x in real if value(x)}
+                    ex: value(x) = by(auto, i, x1)
+                    k, hk = choose(ex)
+                    o = L.conjD1(hk)
+                    e = L.conjD2(hk)
+                    bk: v(k) <= c = hc
+                    cx: x <= c = linarith(e, bk)
+            least: sup({x for x in real if value(x)}) <= c = by(t2, cx)
+    both = L.conjI(up, least)
+    return by(both, witness=sup({x for x in real if value(x)}))
+
+
+@theorem(theory="probability")
+def dominated_convergence(M: Set[Set[a]], P: Fn[Set[a], real], X: Fn[nat, a, real], p: Fn[nat, real], Y: Fn[a, real], q: real, Z: Fn[a, real]):
+    "Lebesgue's dominated convergence theorem."
+    h, y, d, l = given(all(has_expect(M, P, X(n), p(n)) for n in nat), has_expect(M, P, Y, q),
+                       all(all(abs(X(n, w)) <= Y(w) for w in a) for n in nat), all(seq_lim(lambda n: X(n, w), Z(w)) for w in a))
+    show(any(has_expect(M, P, Z, z) and seq_lim(p, z) for z in real))
+    sp = L.expect_space(y)
+    sg = L.prob_space_sigma(sp)
+    for n in nat:
+        xn: has_expect(M, P, X(n), p(n)) = h
+        rn: random_var(M, X(n)) = L.expect_rv(xn)
+    zr: random_var(M, Z) = L.rv_limit(sg, rn, l)
+    for w in a:
+        lw: seq_lim(lambda n: X(n, w), Z(w)) = l
+        for n in nat:
+            dn: abs(X(n, w)) <= Y(w) = d
+            d1: X(n, w) <= Y(w) = by(arith, dn)
+            d2: -Y(w) <= X(n, w) = by(arith, dn)
+        z1: Z(w) <= Y(w) = L.seq_lim_le(lw, L.seq_lim_const(c=Y(w)), d1)
+        z2: -Y(w) <= Z(w) = L.seq_lim_le(L.seq_lim_const(c=-Y(w)), lw, d2)
+        zb = L.conjI(z1, z2)
+    for w in a:
+        zw: Z(w) <= Y(w) and -Y(w) <= Z(w) = zb
+        zu: Z(w) <= Y(w) = L.conjD1(zw)
+        zl: -Y(w) <= Z(w) = L.conjD2(zw)
+    z, ez = choose(L.expect_dominated(zr, y, zl, zu))
+
+    def gap(k: nat, w: a):
+        return abs(X(k, w) - Z(w))
+
+    for n in nat:
+        for w in a:
+            for k in nat:
+                dn: abs(X(k, w)) <= Y(w) = d
+                zw: Z(w) <= Y(w) and -Y(w) <= Z(w) = zb
+                g1: gap(k, w) <= 2 * Y(w) = by(arith, dn, zw)
+            s0: any(all(implies(n <= k, gap(k, w) <= s) for k in nat) and all(implies(all(implies(n <= k, gap(k, w) <= c) for k in nat), s <= c) for c in real) for s in real) = L.tail_sup(v=lambda k: gap(k, w))
+        s1: any(all(all(implies(n <= k, gap(k, w) <= V(w)) for k in nat) and all(implies(all(implies(n <= k, gap(k, w) <= c) for k in nat), V(w) <= c) for c in real) for w in a) for V in variables) = by(L.skolem_thm, s0)
+    s2: any(all(all(all(implies(n <= k, gap(k, w) <= W(n, w)) for k in nat) and all(implies(all(implies(n <= k, gap(k, w) <= c) for k in nat), W(n, w) <= c) for c in real) for w in a) for n in nat) for W in processes) = by(L.skolem_thm, s1)
+    W, hw = choose(s2)
+    for n in nat:
+        for w in a:
+            b0: all(implies(n <= k, gap(k, w) <= W(n, w)) for k in nat) and all(implies(all(implies(n <= k, gap(k, w) <= c) for k in nat), W(n, w) <= c) for c in real) = hw
+            b1 = L.conjD1(b0)
+    for n in nat:
+        for w in a:
+            b0: all(implies(n <= k, gap(k, w) <= W(n, w)) for k in nat) and all(implies(all(implies(n <= k, gap(k, w) <= c) for k in nat), W(n, w) <= c) for c in real) = hw
+            b2 = L.conjD2(b0)
+    for n in nat:
+        for w in a:
+            for k in nat:
+                if n <= k:
+                    o: n <= k
+                    dn: abs(X(k, w)) <= Y(w) = d
+                    zw: Z(w) <= Y(w) and -Y(w) <= Z(w) = zb
+                    g1: gap(k, w) <= 2 * Y(w) = by(arith, dn, zw)
+            b3: all(implies(all(implies(n <= k, gap(k, w) <= c) for k in nat), W(n, w) <= c) for c in real) = b2(n, w)
+            wu: W(n, w) <= 2 * Y(w) = by(b3, g1)
+    for n in nat:
+        for w in a:
+            o: n <= n = linarith
+            b4: all(implies(n <= k, gap(k, w) <= W(n, w)) for k in nat) = b1(n, w)
+            b5: gap(n, w) <= W(n, w) = b4
+            b6: 0 <= gap(n, w) = L.real_abs_pos
+            w0: 0 <= W(n, w) = linarith(b5, b6)
+    for n in nat:
+        for w in a:
+            for k in nat:
+                if Suc(n) <= k:
+                    o: Suc(n) <= k
+                    o1: n <= k = linarith(o)
+                    b4: all(implies(n <= k, gap(k, w) <= W(n, w)) for k in nat) = b1(n, w)
+                    b5: gap(k, w) <= W(n, w) = b4
+            b3: all(implies(all(implies(Suc(n) <= k, gap(k, w) <= c) for k in nat), W(Suc(n), w) <= c) for c in real) = b2(Suc(n), w)
+            wd: W(Suc(n), w) <= W(n, w) = by(b3, b5)
+    for n in nat:
+        for e in real:
+            for k in nat:
+                rk: random_var(M, X(k)) = rn
+                gr: random_var(M, lambda w: gap(k, w)) = L.rv_abs(sg, L.rv_sub(sg, rk, zr))
+                e0: {w for w in a if gap(k, w) <= e} in M = L.rv_le(gr)
+                c0: {w for w in a if ~(n <= k)} in M = L.event_const(sg)
+                e1: {w for w in a if ~(n <= k) or gap(k, w) <= e} in M = L.event_or(sg, c0, e0)
+            e2: {w for w in a if all(~(n <= k) or gap(k, w) <= e for k in nat)} in M = L.event_all(sg, e1)
+            for w in a:
+                if all(~(n <= k) or gap(k, w) <= e for k in nat):
+                    al: all(~(n <= k) or gap(k, w) <= e for k in nat)
+                    for k in nat:
+                        if n <= k:
+                            o: n <= k
+                            a1: ~(n <= k) or gap(k, w) <= e = al
+                            a2: gap(k, w) <= e = by(auto, a1, o)
+                    b3: all(implies(all(implies(n <= k, gap(k, w) <= c) for k in nat), W(n, w) <= c) for c in real) = b2(n, w)
+                    one: W(n, w) <= e = by(b3, a2)
+                if W(n, w) <= e:
+                    le: W(n, w) <= e
+                    for k in nat:
+                        if n <= k:
+                            o: n <= k
+                            b4: all(implies(n <= k, gap(k, w) <= W(n, w)) for k in nat) = b1(n, w)
+                            b5: gap(k, w) <= W(n, w) = b4
+                            b6: gap(k, w) <= e = linarith(b5, le)
+                        b7: ~(n <= k) or gap(k, w) <= e = auto
+                    two: all(~(n <= k) or gap(k, w) <= e for k in nat) = b7
+                j: all(~(n <= k) or gap(k, w) <= e for k in nat) == (W(n, w) <= e) = L.iffI
+            f: {w for w in a if W(n, w) <= e} in M = L.event_same(e2, j)
+        wr: random_var(M, W(n)) = L.random_var_def
+    y2: has_expect(M, P, lambda w: 2 * Y(w), 2 * q) = L.expect_scale(y)
+    for n in nat:
+        for w in a:
+            c1: 0 <= W(n, w) = w0
+            c2: W(n, w) <= 2 * Y(w) = wu
+            c3: -(2 * Y(w)) <= W(n, w) = linarith(c1, c2)
+        we: any(has_expect(M, P, W(n), r) for r in real) = L.expect_dominated(wr(n), y2, c3, wu(n))
+    rs: any(all(has_expect(M, P, W(n), r(n)) for n in nat) for r in coefficients) = by(L.skolem_thm, we)
+    r, hr = choose(rs)
+    for n in nat:
+        r1: has_expect(M, P, W(n), r(n)) = hr
+        r2: has_expect(M, P, lambda w: -real(1) * W(n, w), -real(1) * r(n)) = L.expect_scale(r1)
+        for w in a:
+            c2: W(Suc(n), w) <= W(n, w) = wd
+            up: -real(1) * W(n, w) <= -real(1) * W(Suc(n), w) = linarith(c2)
+    for n in nat:
+        q1: has_expect(M, P, lambda w: -real(1) * W(n, w), -real(1) * r(n)) = r2
+        q2: has_expect(M, P, lambda w: -real(1) * W(Suc(n), w), -real(1) * r(Suc(n))) = r2
+        ri: -real(1) * r(n) <= -real(1) * r(Suc(n)) = L.expect_mono(q1, q2, up(n))
+    for n in nat:
+        q1: has_expect(M, P, W(n), r(n)) = hr
+        q2: 0 <= r(n) = L.expect_nonneg(q1, w0(n))
+        rb: -real(1) * r(n) <= 0 = linarith(q2)
+    m, hm = choose(L.seq_lim_increasing(ri, rb, u=lambda n: -real(1) * r(n)))
+    hm1: seq_lim(lambda n: -real(1) * r(n), m) = L.conjD1(hm)
+    for w in a:
+        lw: seq_lim(lambda n: X(n, w), Z(w)) = l
+        for e in real:
+            if 0 < e:
+                pos: 0 < e
+                half: 0 < e / 2 = linarith(pos)
+                N, near = choose(L.seq_lim_near(lw, half))
+                for n in nat:
+                    if N <= n:
+                        o: N <= n
+                        for k in nat:
+                            if n <= k:
+                                o1: n <= k
+                                o2: N <= k = linarith(o, o1)
+                                t1: abs(X(k, w) - Z(w)) < e / 2 = near
+                                t2: gap(k, w) <= e / 2 = linarith(t1)
+                        b3: all(implies(all(implies(n <= k, gap(k, w) <= c) for k in nat), W(n, w) <= c) for c in real) = b2(n, w)
+                        t3: W(n, w) <= e / 2 = by(b3, t2)
+                        t4: 0 <= W(n, w) = w0
+                        t5: abs(-real(1) * W(n, w) - 0) < e = by(arith, t3, t4, pos)
+                _: any(all(implies(N <= n, abs(-real(1) * W(n, w) - 0) < e) for n in nat) for N in nat) = by(t5, witness=N)
+        wl: seq_lim(lambda n: -real(1) * W(n, w), 0) = L.seq_lim_def
+    lim0: has_expect(M, P, lambda w: real(0), m) = L.expect_monotone(r2, up, wl, hm1, X=lambda n, w: -real(1) * W(n, w), p=lambda n: -real(1) * r(n))
+    zero: has_expect(M, P, lambda w: real(0), 0) = L.expect_const(sp)
+    m0: m == 0 = L.expect_unique(lim0, zero)
+    hm2: seq_lim(lambda n: -real(1) * r(n), 0) = L.seq_lim_value(hm1, m0)
+    for n in nat:
+        x1: has_expect(M, P, X(n), p(n)) = h
+        x2: has_expect(M, P, W(n), r(n)) = hr
+        x3: has_expect(M, P, lambda w: Z(w) + W(n, w), z + r(n)) = L.expect_add(ez, x2)
+        x4: has_expect(M, P, lambda w: Z(w) - W(n, w), z - r(n)) = L.expect_sub(ez, x2)
+        for w in a:
+            o: n <= n = linarith
+            b4: all(implies(n <= k, gap(k, w) <= W(n, w)) for k in nat) = b1(n, w)
+            b5: abs(X(n, w) - Z(w)) <= W(n, w) = b4
+            i1: X(n, w) <= Z(w) + W(n, w) = by(arith, b5)
+            i2: Z(w) - W(n, w) <= X(n, w) = by(arith, b5)
+            i3 = L.conjI(i1, i2)
+        for w in a:
+            i4: X(n, w) <= Z(w) + W(n, w) and Z(w) - W(n, w) <= X(n, w) = i3
+            i5: X(n, w) <= Z(w) + W(n, w) = L.conjD1(i4)
+        for w in a:
+            i4: X(n, w) <= Z(w) + W(n, w) and Z(w) - W(n, w) <= X(n, w) = i3
+            i6: Z(w) - W(n, w) <= X(n, w) = L.conjD2(i4)
+        u1: p(n) <= z + r(n) = L.expect_mono(x1, x3, i5)
+        u2: z - r(n) <= p(n) = L.expect_mono(x4, x1, i6)
+        u3: abs(p(n) - z) <= r(n) = by(arith, u1, u2)
+    for e in real:
+        if 0 < e:
+            pos: 0 < e
+            N, near = choose(L.seq_lim_near(hm2, pos))
+            for n in nat:
+                if N <= n:
+                    v1: abs(-real(1) * r(n) - 0) < e = near
+                    v2: abs(p(n) - z) <= r(n) = u3
+                    v3: abs(p(n) - z) < e = by(arith, v1, v2)
+            _: any(all(implies(N <= n, abs(p(n) - z) < e) for n in nat) for N in nat) = by(v3, witness=N)
+    pl: seq_lim(p, z) = L.seq_lim_def
+    both = L.conjI(ez, pl)
+    return by(both, witness=z)

@@ -8,11 +8,12 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
-- **Basic probability proved in HolPy** (library, theory `probability`). About 120 theorems from the
+- **Basic probability proved in HolPy** (library, theory `probability`). About 150 theorems from the
   axioms of `prob_space` alone: rules for events, union bound, continuity along increasing and
-  decreasing events, limits of real sequences, measurability of sums, multiples, maxima and limits,
-  existence of the expectation of a bounded nonnegative variable, and monotone convergence. The
-  definition `simple_var` is a helper for these proofs.
+  decreasing events, limits of real sequences, measurability of sums, products, maxima, limits and
+  increasing functions of variables, existence of expectations of dominated variables, Markov's
+  inequality (`markov`), almost sure equality, monotone convergence, Beppo Levi's theorem and
+  dominated convergence. The definition `simple_var` is a helper for these proofs.
 
 ### Changed
 

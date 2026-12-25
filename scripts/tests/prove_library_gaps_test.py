@@ -32,6 +32,8 @@ class ProveLibraryGapsTest(unittest.TestCase):
         """The checker replays the new proofs (and finite_induct) with status ok."""
         by_theory: dict[str, set[str]] = {}
         for thy, _after, item in prove_library_gaps.NEW:
+            if item["ty"] == "def":  # a helper definition has no proof to replay
+                continue
             by_theory.setdefault(thy, set()).add(item["name"])
         # finite_induct was stored with a sorry before finite_rule_induct existed.
         by_theory["set"].add("finite_induct")
