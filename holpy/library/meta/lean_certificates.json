@@ -4,7 +4,6 @@
   "probability.azuma_series": "d3bfcc0150c2f7ce54d3270e263eb2a6f269e472eeca3734fc045d7d5b4f7b49",
   "probability.borel_cantelli": "f6fb720e03acecf5d9c9ad0797f3cd466b889a9a38fdce864f034ae3f6497662",
   "probability.doob_maximal": "616daf8276a303fd2731f09d403bb696edbdbdf61787848337f6c76d09984336",
-  "probability.fekete": "aa1552e2969fc8985366161bd0edf1d4f18174eb1c7fe6b33f33f52b6f91ceed",
   "probability.fubini": "98a0b1dce1b90571bf1d5f3436f288b7c83c20934762628fbeb7be08eb67b0d5",
   "probability.hoeffding_series": "97bc5f15cd350b074c6ed8516f030b793bd3ff0738b3cc4c9d01a7b1436152d5",
   "probability.jensen": "7103e388bf4764f86b8d2768e6ee6258a7bfc074e97b633aa9d6ebf43a4a8a81",

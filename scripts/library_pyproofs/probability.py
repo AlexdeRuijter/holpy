@@ -14,7 +14,7 @@ from holpy.kernel.type import NatType, RealType, TConst, TFun, TVar
 from holpy.pyproof import (Domain, Fn, L, Pred, arith, auto, by, choose, decreasing, given, linarith, nat, real,
                            register_domain, ring, show, theorem)
 from holpy.pyproof.library import (expect_pos, has_expect, lower_sum, prob_space, psum, random_var, seq_lim,
-                                   sigma_algebra, simple_var)
+                                   sigma_algebra, simple_var, subadditive)
 
 a = TypeVar("a")
 
@@ -536,6 +536,27 @@ NEW = [
     ('tail_sup', {"name": 'dominated_convergence', "ty": 'thm',
       "vars": {"M": "'a set set", "P": "'a set ⇒ real", "X": "nat ⇒ 'a ⇒ real", "p": "nat ⇒ real", "Y": "'a ⇒ real", "q": "real", "Z": "'a ⇒ real"},
       "prop": "(∀n. has_expect M P (X n) (p n)) ⟶ has_expect M P Y q ⟶ (∀n. ∀w. abs (X n w) ≤ Y w) ⟶ (∀w. seq_lim (λn. X n w) (Z w)) ⟶ (∃z. has_expect M P Z z ∧ seq_lim p z)"}),
+    ('expect_nonneg', {"name": 'prefix_bounded', "ty": 'thm',
+      "vars": {"u": "nat ⇒ real", "N": "nat"},
+      "prop": "∃C. ∀r. r < N ⟶ u r ≤ C"}),
+    ('prefix_bounded', {"name": 'subadditive_blocks', "ty": 'thm',
+      "vars": {"u": "nat ⇒ real", "N": "nat", "q": "nat", "r": "nat"},
+      "prop": "subadditive u ⟶ u (q * N + r) ≤ of_nat q * u N + u r"}),
+    ('subadditive_blocks', {"name": 'subadditive_line', "ty": 'thm',
+      "vars": {"u": "nat ⇒ real", "N": "nat", "s": "real", "B": "real", "n": "nat"},
+      "prop": "subadditive u ⟶ 0 < N ⟶ u N = of_nat N * s ⟶ (∀r. r < N ⟶ u r ≤ B) ⟶ u n ≤ of_nat n * s + (B + of_nat N * abs s)"}),
+    ('subadditive_line', {"name": 'subadditive_slope', "ty": 'thm',
+      "vars": {"u": "nat ⇒ real", "N": "nat", "s": "real"},
+      "prop": "subadditive u ⟶ 0 < N ⟶ u N = of_nat N * s ⟶ (∃C. ∀n. u n ≤ of_nat n * s + C)"}),
+    ('subadditive_slope', {"name": 'rate_index', "ty": 'thm',
+      "vars": {"n": "nat"},
+      "prop": "(0::real) < of_nat (Suc n)"}),
+    ('rate_index', {"name": 'rate_near', "ty": 'thm',
+      "vars": {"u": "nat ⇒ real", "l": "real", "s": "real", "C": "real", "e": "real", "K": "nat", "n": "nat"},
+      "prop": "(∀n1. l ≤ u (Suc n1) / of_nat (Suc n1)) ⟶ (∀n1. u n1 ≤ of_nat n1 * s + C) ⟶ s < l + e / 2 ⟶ 0 < e ⟶ abs C / (e / 2) ≤ of_nat K ⟶ Suc K ≤ n ⟶ abs (u n / of_nat n - l) < e"}),
+    ('rate_near', {"name": 'greatest_bound', "ty": 'thm',
+      "vars": {"v": "nat ⇒ real", "b": "real"},
+      "prop": "(∀n. b ≤ v n) ⟶ (∃l. (∀n. l ≤ v n) ∧ (∀e. 0 < e ⟶ (∃n. v n < l + e)))"}),
 ]
 
 
@@ -4881,3 +4902,249 @@ def dominated_convergence(M: Set[Set[a]], P: Fn[Set[a], real], X: Fn[nat, a, rea
     pl: seq_lim(p, z) = L.seq_lim_def
     both = L.conjI(ez, pl)
     return by(both, witness=z)
+
+
+# Fekete's lemma.
+
+@theorem(theory="probability")
+def prefix_bounded(u: Fn[nat, real], N: nat):
+    show(any(all(implies(r < N, u(r) <= C) for r in nat) for C in real))
+    match N:
+        case 0:
+            for r in nat:
+                if r < 0:
+                    y: r < 0
+                    bad: False = linarith(y)
+                a1: implies(r < 0, u(r) <= 0) = auto
+            t: any(all(implies(r < 0, u(r) <= C) for r in nat) for C in real) = by(a1, witness=real(0))
+        case Suc(k):
+            ih: any(all(implies(r < k, u(r) <= C) for r in nat) for C in real) = prefix_bounded(u, k)
+            C, h = choose(ih)
+            for r in nat:
+                if r < Suc(k):
+                    y: r < Suc(k)
+                    if k <= r:
+                        y1: k <= r
+                        e: r == k = linarith(y, y1)
+                        f: u(r) == u(k) == u(k) = by(e, L.eq_refl)
+                        g: u(r) <= max(C, u(k)) = arith(f)
+                    else:
+                        y1: ~(k <= r)
+                        e: r < k = by(L.not_le, y1)
+                        f: u(r) <= C = by(h, e)
+                        g: u(r) <= max(C, u(k)) = arith(f)
+                    g: u(r) <= max(C, u(k)) = auto
+            t: any(all(implies(r < Suc(k), u(r) <= C) for r in nat) for C in real) = by(g, witness=max(C, u(k)))
+
+
+@theorem(theory="probability")
+def subadditive_blocks(u: Fn[nat, real], N: nat, q: nat, r: nat):
+    s = given(subadditive(u))
+    show(u(q * N + r) <= real(q) * u(N) + u(r))
+    match q:
+        case 0:
+            e: 0 * N + r == r = ring
+            e1: u(0 * N + r) == u(r) == u(r) = by(e, L.eq_refl)
+            z: real(nat(0)) * u(N) == 0 * u(N) == 0 = by(L.real_zero_def, ring)
+            t: u(0 * N + r) <= real(nat(0)) * u(N) + u(r) = linarith(e1, z)
+        case Suc(k):
+            ih: u(k * N + r) <= real(k) * u(N) + u(r) = subadditive_blocks(u, N, k, r)
+            sk: Suc(k) == k + 1 = linarith
+            e: Suc(k) * N + r == (k + 1) * N + r == N + (k * N + r) = by(sk, ring)
+            d: all(all(u(m + n) <= u(m) + u(n) for n in nat) for m in nat) = L.subadditive_def(s)
+            d1: u(N + (k * N + r)) <= u(N) + u(k * N + r) = d
+            e1: u(Suc(k) * N + r) == u(N + (k * N + r)) == u(N + (k * N + r)) = by(e, L.eq_refl)
+            rk: real(Suc(k)) * u(N) == real(k + 1) * u(N) == (real(k) + real(nat(1))) * u(N) == (real(k) + 1) * u(N) == real(k) * u(N) + u(N) = by(sk, L.real_of_nat_add, L.real_one_def, ring)
+            t: u(Suc(k) * N + r) <= real(Suc(k)) * u(N) + u(r) = linarith(ih, d1, e1, rk)
+
+
+@theorem(theory="probability")
+def subadditive_line(u: Fn[nat, real], N: nat, s: real, B: real, n: nat):
+    h, p, e, hb = given(subadditive(u), 0 < N, u(N) == real(N) * s, all(implies(r < N, u(r) <= B) for r in nat))
+    show(u(n) <= real(n) * s + (B + real(N) * abs(s)))
+    if N == 0:
+        y: N == 0
+        bad: False = linarith(p, y)
+    n0: ~(N == 0) = auto
+    ex: any(any(n == q * N + r and r < N for r in nat) for q in nat) = L.divmod_exist(n0)
+    q, h1 = choose(ex)
+    r, h2 = choose(h1)
+    d = L.conjD1(h2)
+    l = L.conjD2(h2)
+    b: u(q * N + r) <= real(q) * u(N) + u(r) = subadditive_blocks(h)
+    b0: u(n) == u(q * N + r) == u(q * N + r) = by(d, L.eq_refl)
+    b1: u(r) <= B = by(hb, l)
+    c1: real(q) * u(N) == real(q) * (real(N) * s) == real(q) * real(N) * s = by(e, ring)
+    c2: real(n) == real(q * N + r) == real(q * N) + real(r) == real(q) * real(N) + real(r) = by(d, L.real_of_nat_add, L.real_of_nat_mul)
+    c3: real(n) * s == (real(q) * real(N) + real(r)) * s == real(q) * real(N) * s + real(r) * s = by(c2, ring)
+    l1: r <= N = linarith(l)
+    r1: real(r) <= real(N) = by(L.real_of_nat_le, l1)
+    r0: 0 <= real(r) = L.real_pos
+    as0: 0 <= abs(s) + s = arith
+    as1: 0 <= abs(s) = arith
+    g0: 0 <= real(r) * (abs(s) + s) = L.real_le_mul(r0, as0)
+    g1: 0 <= real(N) - real(r) = linarith(r1)
+    g2: 0 <= (real(N) - real(r)) * abs(s) = L.real_le_mul(g1, as1)
+    g3: real(r) * (abs(s) + s) == real(r) * abs(s) + real(r) * s = ring
+    g4: (real(N) - real(r)) * abs(s) == real(N) * abs(s) - real(r) * abs(s) = ring
+    t: u(n) <= real(n) * s + (B + real(N) * abs(s)) = linarith(b, b0, b1, c1, c3, g0, g2, g3, g4)
+
+
+@theorem(theory="probability")
+def subadditive_slope(u: Fn[nat, real], N: nat, s: real):
+    "A subadditive sequence grows at most as fast as each of its rates."
+    h, p, e = given(subadditive(u), 0 < N, u(N) == real(N) * s)
+    show(any(all(u(n) <= real(n) * s + C for n in nat) for C in real))
+    B, hb = choose(prefix_bounded(u=u, N=N))
+    for n in nat:
+        t: u(n) <= real(n) * s + (B + real(N) * abs(s)) = subadditive_line(h, p, e, hb)
+    return by(t, witness=B + real(N) * abs(s))
+
+
+@theorem(theory="probability")
+def rate_index(n: nat):
+    show(0 < real(Suc(n)))
+    sm: Suc(n) == n + 1 = linarith
+    rm: real(Suc(n)) == real(n + 1) == real(n) + real(nat(1)) == real(n) + 1 = by(sm, L.real_of_nat_add, L.real_one_def)
+    z: 0 <= real(n) = L.real_pos
+    return linarith(rm, z)
+
+
+@theorem(theory="probability")
+def rate_near(u: Fn[nat, real], l: real, s: real, C: real, e: real, K: nat, n: nat):
+    lo, hc, hk, pos, hK, o = given(all(l <= u(Suc(n)) / real(Suc(n)) for n in nat), all(u(n) <= real(n) * s + C for n in nat), s < l + e / 2, 0 < e,
+                                   abs(C) / (e / 2) <= real(K), Suc(K) <= n)
+    show(abs(u(n) / real(n) - l) < e)
+    m, hm = choose(L.less_eq_exist(o))
+    sn: Suc(K + m) == n = linarith(hm)
+    a1: l <= u(Suc(K + m)) / real(Suc(K + m)) = lo
+    a2: l <= u(n) / real(n) = by(sn, a1)
+    np0: 0 < real(Suc(K + m)) = rate_index
+    np: 0 < real(n) = by(sn, np0)
+    nz: ~(real(n) == 0) = arith(np)
+    b1: u(n) <= real(n) * s + C = hc
+    kn: K <= n = linarith(o)
+    kr: real(K) <= real(n) = by(L.real_of_nat_le, kn)
+    p2: 0 < e / 2 = linarith(pos)
+    nz2: ~(e / 2 == 0) = arith(p2)
+    c1: abs(C) / (e / 2) * (e / 2) == abs(C) = L.real_div_rmul(nz2)
+    c2: 0 <= real(n) - abs(C) / (e / 2) = linarith(hK, kr)
+    p3: 0 <= e / 2 = linarith(p2)
+    c3: 0 <= (real(n) - abs(C) / (e / 2)) * (e / 2) = L.real_le_mul(c2, p3)
+    c4: (real(n) - abs(C) / (e / 2)) * (e / 2) == real(n) * (e / 2) - abs(C) / (e / 2) * (e / 2) = ring
+    c5: C <= abs(C) = arith
+    c6: C <= real(n) * (e / 2) = linarith(c1, c3, c4, c5)
+    d0: 0 < l + e / 2 - s = linarith(hk)
+    d1: 0 < real(n) * (l + e / 2 - s) = L.real_lt_mul(np, d0)
+    d2: real(n) * (l + e / 2 - s) == real(n) * l + real(n) * (e / 2) - real(n) * s = ring
+    d3: real(n) * (e / 2) + real(n) * (e / 2) == real(n) * e = ring
+    d4: u(n) < real(n) * l + real(n) * e = linarith(b1, c6, d1, d2, d3)
+    q: u(n) / real(n) * real(n) == u(n) = L.real_div_rmul(nz)
+    if l + e <= u(n) / real(n):
+        y: l + e <= u(n) / real(n)
+        y1: 0 <= u(n) / real(n) - (l + e) = linarith(y)
+        y2: 0 <= real(n) = linarith(np)
+        y3: 0 <= (u(n) / real(n) - (l + e)) * real(n) = L.real_le_mul(y1, y2)
+        y4: (u(n) / real(n) - (l + e)) * real(n) == u(n) / real(n) * real(n) - (real(n) * l + real(n) * e) = ring
+        bad: False = linarith(q, d4, y3, y4)
+    f: ~(l + e <= u(n) / real(n)) = auto
+    return arith(f, a2, pos)
+
+
+@theorem(theory="probability")
+def greatest_bound(v: Fn[nat, real], b: real):
+    "The greatest lower bound of a sequence."
+    h = given(all(b <= v(n) for n in nat))
+    show(any(all(l <= v(n) for n in nat) and all(implies(0 < e, any(v(n) < l + e for n in nat)) for e in real) for l in real))
+
+    def value(x: real):
+        return any(x == -(v(n)) for n in nat)
+
+    for x in real:
+        i: (x in {x for x in real if value(x)}) == value(x) = L.member_collect
+        if x in {x for x in real if value(x)}:
+            x1: x in {x for x in real if value(x)}
+            ex: value(x) = by(auto, i, x1)
+            n, en = choose(ex)
+            bn: b <= v(n) = h
+            bx: x <= -b = linarith(en, bn)
+    for n in nat:
+        r0: -(v(n)) == -(v(n)) = L.eq_refl
+        v0: value(-(v(n))) = by(r0, witness=n)
+        v1: -(v(n)) in {x for x in real if value(x)} = by(auto, i(-(v(n))), v0)
+    bd: any(all(implies(x in {x for x in real if value(x)}, x <= b) for x in real) for b in real) = by(bx, witness=-b)
+    if {x for x in real if value(x)} == Set[real]():
+        e: {x for x in real if value(x)} == Set[real]()
+        v2: -(v(0)) in {x for x in real if value(x)} = v1
+        m1: -(v(0)) in Set[real]() = by(e, v2)
+        m2: ~(-(v(0)) in Set[real]()) = L.member_empty
+        bad: False = auto
+    ne: ~({x for x in real if value(x)} == Set[real]()) = auto
+    t = L.sup(ne, bd)
+    t1 = L.conjD1(t)
+    t2 = L.conjD2(t)
+    l = sup({x for x in real if value(x)})
+    for n in nat:
+        v3: -(v(n)) in {x for x in real if value(x)} = v1
+        up: -(v(n)) <= l = by(t1, v3)
+        lo: -l <= v(n) = linarith(up)
+    for d in real:
+        if 0 < d:
+            pos: 0 < d
+            if ~any(v(n) < -l + d for n in nat):
+                no: ~any(v(n) < -l + d for n in nat)
+                for x in real:
+                    if x in {x for x in real if value(x)}:
+                        x1: x in {x for x in real if value(x)}
+                        ex: value(x) = by(auto, i, x1)
+                        n, en = choose(ex)
+                        if v(n) < -l + d:
+                            lt: v(n) < -l + d
+                            yes: any(v(n) < -l + d for n in nat) = by(lt, witness=n)
+                            bad: False = auto
+                        nl: ~(v(n) < -l + d) = auto
+                        le: -l + d <= v(n) = arith(nl)
+                        xle: x <= l - d = linarith(en, le)
+                small: l <= l - d = by(t2, xle)
+                bad: False = linarith(small, pos)
+            ex2: any(v(n) < -l + d for n in nat) = auto
+    both = L.conjI(lo, ex2)
+    return by(both, witness=-l)
+
+
+@theorem(theory="probability")
+def fekete(u: Fn[nat, real]):
+    "Fekete's lemma: a subadditive sequence with rates bounded below has a rate."
+    h, hb = given(subadditive(u), any(all(b <= u(n) / real(n) for n in nat) for b in real))
+    show(any(seq_lim(lambda n: u(n) / real(n), l) for l in real))
+    b, h1 = choose(hb)
+    for n in nat:
+        b1: b <= u(Suc(n)) / real(Suc(n)) = h1
+
+    def rate(n: nat):
+        return u(Suc(n)) / real(Suc(n))
+
+    l, hl = choose(greatest_bound(b1, v=rate))
+    lo = L.conjD1(hl)
+    near = L.conjD2(hl)
+    for e in real:
+        if 0 < e:
+            pos: 0 < e
+            pos2: 0 < e / 2 = linarith(pos)
+            nx: any(u(Suc(n)) / real(Suc(n)) < l + e / 2 for n in nat) = by(near, pos2)
+            k, hk = choose(nx)
+            kp: 0 < Suc(k) = linarith
+            rp: 0 < real(Suc(k)) = rate_index
+            nz: ~(real(Suc(k)) == 0) = arith(rp)
+            q: u(Suc(k)) / real(Suc(k)) * real(Suc(k)) == u(Suc(k)) = L.real_div_rmul(nz)
+            q0: u(Suc(k)) / real(Suc(k)) * real(Suc(k)) == real(Suc(k)) * (u(Suc(k)) / real(Suc(k))) = ring
+            q1: u(Suc(k)) == real(Suc(k)) * (u(Suc(k)) / real(Suc(k))) = linarith(q, q0)
+            C, hc = choose(subadditive_slope(h, kp, q1))
+            K, hK = choose(L.real_arch_simple(x=abs(C) / (e / 2)))
+            for n in nat:
+                if Suc(K) <= n:
+                    o: Suc(K) <= n
+                    r: abs(u(n) / real(n) - l) < e = rate_near(lo, hc, hk, pos, hK, o)
+            _: any(all(implies(N <= n, abs(u(n) / real(n) - l) < e) for n in nat) for N in nat) = by(r, witness=Suc(K))
+    s: seq_lim(lambda n: u(n) / real(n), l) = L.seq_lim_def
+    return by(s, witness=l)

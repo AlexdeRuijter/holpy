@@ -26,8 +26,8 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Changed
 
-- **Four imports from Lean replaced by HolPy proofs** (library): `expect_indicator`, `expect_add`,
-  `expect_scale` and `expect_mono`. Nothing that rests on them needs Lean for them any more.
+- **Five imports from Lean replaced by HolPy proofs** (library): `expect_indicator`, `expect_add`,
+  `expect_scale`, `expect_mono` and Fekete's lemma (`fekete`). Nothing that rests on them needs Lean for them any more.
 
 ## [0.4.0] - 2026-12-25
 

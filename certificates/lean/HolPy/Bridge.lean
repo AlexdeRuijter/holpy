@@ -57,12 +57,6 @@ theorem sqrt_differs : ¬ ∀ x : ℝ, Real.sqrt x =
   rw [← h (-4), Real.sqrt_eq_zero_of_nonpos (by norm_num)] at h2
   norm_num at h2
 
-/-! ### Fekete's lemma -/
-theorem fekete (u : ℕ → ℝ) (h : Subadditive u) (hb : ∃ b, ∀ n : ℕ, b ≤ u n / n) :
-    ∃ l, Tendsto (fun n : ℕ => u n / n) atTop (nhds l) :=
-  have ⟨b, hb⟩ := hb
-  ⟨_, h.tendsto_lim ⟨b, by rintro _ ⟨n, rfl⟩; exact hb n⟩⟩
-
 /-! ### Probability spaces: HolPy's axioms on events and their probabilities are Mathlib's -/
 theorem prob_space {a : Type} [Nonempty a] (M : Set (Set a)) (P : Set a → ℝ) :
     HolPy.prob_space M P =
