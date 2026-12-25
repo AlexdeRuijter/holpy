@@ -484,194 +484,6 @@ list	rev_rev	ok		rev (rev xs) = xs	164		0.09
 list	rev_length	ok		length (rev xs) = length xs	146		0.03	
 list	not_member_nil	ok		¬(x ∈ set []) ⟷ true	38		0.01	
 list	not_member_cons	ok		¬(x ∈ set (y # ys)) ⟷ ¬(x = y) ∧ ¬(x ∈ set ys)	45		0.01	
-int	int_add_assoc	ok		x + (y + z) = x + y + z	1	z3	0.02	
-int	int_add_comm	noproof		x + y = y + x	0		0.00	
-int	int_mult_assoc	noproof		x * (y * z) = x * y * z	0		0.00	
-int	int_mult_comm	noproof		x * y = y * x	0		0.00	
-int	add_opp_r	noproof		n + -m = n - m	0		0.00	
-int	sub_0_l	noproof		0 - n = -n	0		0.00	
-int	sub_diag	noproof		n - n = 0	0		0.00	
-int	add_opp_diag_l	noproof		-n + n = 0	0		0.00	
-int	add_opp_diag_r	noproof		n + -n = 0	0		0.00	
-int	add_opp_l	noproof		-m + n = n - m	0		0.00	
-int	add_sub_assoc	noproof		n + (m - p) = n + m - p	0		0.00	
-int	opp_involutive	noproof		--n = n	0		0.00	
-int	opp_add_distr	noproof		-(n + m) = -n + -m	0		0.00	
-int	opp_sub_distr	noproof		-(n - m) = -n + m	0		0.00	
-int	opp_inj	noproof		-n = -m ⟶ n = m	0		0.00	
-int	opp_inj_wd	noproof		-n = -m ⟷ n = m	0		0.00	
-int	eq_opp_l	noproof		-n = m ⟷ n = -m	0		0.00	
-int	eq_opp_r	noproof		n = -m ⟷ -n = m	0		0.00	
-int	int_sub_add_distr	noproof		n - (m + p) = n - m - p	0		0.00	
-int	int_sub_sub_distr	noproof		n - (m - p) = n - m + p	0		0.00	
-int	sub_opp_l	noproof		-n - m = -m - n	0		0.00	
-int	sub_opp_r	noproof		n - -m = n + m	0		0.00	
-int	add_sub_swap	noproof		n + m - p = n - p + m	0		0.00	
-int	sub_cancel_l	noproof		n - m = n - p ⟷ m = p	0		0.00	
-int	sub_cancel_r	noproof		n - p = m - p ⟷ n = m	0		0.00	
-int	add_move_l	noproof		n + m = p ⟷ m = p - n	0		0.00	
-int	add_move_r	noproof		n + m = p ⟷ n = p - m	0		0.00	
-int	sub_move_l	noproof		n - m = p ⟷ -m = p - n	0		0.00	
-int	add_move_0_1	noproof		n + m = 0 ⟷ m = -n	0		0.00	
-int	add_move_0_r	noproof		n + m = 0 ⟷ n = -m	0		0.00	
-int	sub_move_0_l	noproof		n - m = 0 ⟷ -m = n	0		0.00	
-int	int_sub_move_0_r	noproof		n - m = 0 ⟷ n = m	0		0.00	
-int	add_simpl_l	noproof		n + m - n = m	0		0.00	
-int	add_simpl_r	noproof		n + m - m = n	0		0.00	
-int	sub_simpl_l	noproof		-n - m + n = -m	0		0.00	
-int	sub_simp_r	noproof		n - m + m = n	0		0.00	
-int	add_add_simpl_l_l	noproof		n + m - (n + p) = m - p	0		0.00	
-int	add_add_simpl_l_r	noproof		n + m - (p + n) = m - p	0		0.00	
-int	add_add_simpl_r_l	noproof		n + m - (m + p) = n - p	0		0.00	
-int	add_add_simpl_r_r	noproof		n + m - (p + m) = n - p	0		0.00	
-int	sub_add_simpl_r_l	noproof		n - m + (m + p) = n + p	0		0.00	
-int	sub_add_simpl_r_r	noproof		n - m + (p + m) = n + p	0		0.00	
-int	add_neg_neg	noproof		n < 0 ⟶ m < 0 ⟶ n + m < 0	0		0.00	
-int	add_neg_nonpos	noproof		n < 0 ⟶ m ≤ 0 ⟶ n + m < 0	0		0.00	
-int	add_nonpos_neg	noproof		n ≤ 0 ⟶ m < 0 ⟶ n + m < 0	0		0.00	
-int	add_nonpos_nonpos	noproof		n ≤ 0 ⟶ m ≤ 0 ⟶ n + m ≤ 0	0		0.00	
-int	lt_0_sub	noproof		0 < m - n ⟷ n < m	0		0.00	
-int	le_0_sub	noproof		0 ≤ m - n ⟷ n ≤ m	0		0.00	
-int	opp_lt_mono	noproof		n < m ⟷ -m < -n	0		0.00	
-int	opp_le_mono	noproof		n ≤ m ⟷ -m ≤ -n	0		0.00	
-int	opp_pos_neg	noproof		0 < -n ⟷ n < 0	0		0.00	
-int	opp_neg_pos	noproof		-n < 0 ⟷ 0 < n	0		0.00	
-int	opp_nonneg_nonpos	noproof		0 ≤ -n ⟷ n ≤ 0	0		0.00	
-int	opp_nonpos_nonneg	noproof		-n ≤ 0 ⟷ 0 ≤ n	0		0.00	
-int	sub_lt_mono_l	noproof		n < m ⟷ p - m < p - n	0		0.00	
-int	sub_lt_mono_r	noproof		n < m ⟷ n - p < m - p	0		0.00	
-int	sub_lt_mono	noproof		n < m ⟶ q < p ⟶ n - p < m - q	0		0.00	
-int	sub_le_mono_l	noproof		n ≤ m ⟷ p - m ≤ p - n	0		0.00	
-int	sub_le_mono_r	noproof		n ≤ m ⟷ n - p ≤ m - p	0		0.00	
-int	sub_le_mono	noproof		n ≤ m ⟶ q ≤ p ⟶ n - p ≤ m - q	0		0.00	
-int	sub_lt_le_mono	noproof		n < m ⟶ q ≤ p ⟶ n - p < m - q	0		0.00	
-int	sub_le_lt_mono	noproof		n ≤ m ⟶ q < p ⟶ n - p < m - q	0		0.00	
-int	le_lt_sub_lt	noproof		n ≤ m ⟶ p - n < q - m ⟶ p < q	0		0.00	
-int	lt_le_sub_lt	noproof		n < m ⟶ p - n ≤ q - m ⟶ p < q	0		0.00	
-int	le_le_sub_lt	noproof		n ≤ m ⟶ p - n ≤ q - m ⟶ p < q	0		0.00	
-int	lt_add_lt_sub_r	noproof		n + p < m ⟷ n < m - p	0		0.00	
-int	le_add_le_sub_r	noproof		n + p ≤ m ⟷ n ≤ m - p	0		0.00	
-int	lt_add_lt_sub_l	noproof		n + p < m ⟷ p < m - n	0		0.00	
-int	le_add_le_sub_l	noproof		n + p ≤ m ⟷ p ≤ m - n	0		0.00	
-int	lt_sub_lt_add_r	noproof		n - p < m ⟷ n < m + p	0		0.00	
-int	le_sub_le_add_r	noproof		n - p ≤ m ⟷ n ≤ m + p	0		0.00	
-int	lt_sub_lt_add_l	noproof		n - m < p ⟷ n < m + p	0		0.00	
-int	le_sub_le_add_l	noproof		n - m ≤ p ⟷ n ≤ m + p	0		0.00	
-int	lt_sub_lt_add	noproof		n - m < p - q ⟷ n + q < m + p	0		0.00	
-int	le_sub_le_add	noproof		n - m ≤ p - q ⟷ n + q ≤ m + p	0		0.00	
-int	lt_sub_pos	noproof		0 < m ⟷ n - m < n	0		0.00	
-int	le_sub_nonneg	noproof		0 ≤ m ⟷ n - m ≤ n	0		0.00	
-int	sub_lt_cases	noproof		n - m < p - q ⟶ n < m ∨ q < p	0		0.00	
-int	sub_le_cases	noproof		n - m ≤ p - q ⟶ n ≤ m ∨ q ≤ p	0		0.00	
-int	sub_neg_cases	noproof		n - m < 0 ⟶ n < 0 ∨ 0 < m	0		0.00	
-int	sub_pos_cases	noproof		0 < n - m ⟶ 0 < n ∨ m < 0	0		0.00	
-int	sub_nonpos_cases	noproof		n - m ≤ 0 ⟶ n ≤ 0 ∨ 0 ≤ m	0		0.00	
-int	sub_nonneg_cases	noproof		0 ≤ n - m ⟶ 0 ≤ n ∨ m ≤ 0	0		0.00	
-int	neg_pos_cases	noproof		¬(n = 0) ⟷ n < 0 ∨ n > 0	0		0.00	
-int	nonpos_pos_cases	noproof		n ≤ 0 ∨ n > 0	0		0.00	
-int	neg_nonneg_cases	noproof		n < 0 ∨ n ≥ 0	0		0.00	
-int	nonpos_nonneg_cases	noproof		n ≤ 0 ∨ n ≥ 0	0		0.00	
-int	int_mul_0_r	noproof		n * 0 = 0	0		0.00	
-int	int_mul_add_distr_r	noproof		(n + m) * p = n * p + m * p	0		0.00	
-int	int_mul_add_distr_l	noproof		n * (m + p) = n * m + n * p	0		0.00	
-int	int_mul_1_l	noproof		1 * n = n	0		0.00	
-int	int_mul_1_r	noproof		n * 1 = n	0		0.00	
-int	mul_shuffle0	noproof		n * m * p = n * p * m	0		0.00	
-int	mul_shuffle1	noproof		n * m * (p * q) = n * p * (m * q)	0		0.00	
-int	mul_shuffle2	noproof		n * m * (p * q) = n * q * (m * p)	0		0.00	
-int	mul_shuffle3	noproof		n * (m * p) = m * (n * p)	0		0.00	
-int	mul_opp_l	noproof		-n * m = -(n * m)	0		0.00	
-int	mul_opp_r	noproof		n * -m = -(n * m)	0		0.00	
-int	mul_opp_opp	noproof		-n * -m = n * m	0		0.00	
-int	mul_opp_comm	noproof		-n * m = n * -m	0		0.00	
-int	mul_sub_distr_l	noproof		n * (m - p) = n * m - n * p	0		0.00	
-int	mul_sub_distr_r	noproof		(n - m) * p = n * p - m * p	0		0.00	
-int	int_poly_neg1	noproof		-m = -1 * m	0		0.00	
-int	int_poly_neg2	noproof		m - n = m + -1 * n	0		0.00	
-int	int_power_1	noproof		m ^ (1::int) = m	0		0.00	
-int	int_power_add	noproof		m ^ (p + q) = m ^ p * m ^ q	0		0.00	
-int	int_add_0_right	noproof		n + 0 = n	0		0.00	
-int	int_add_0_left	noproof		0 + n = n	0		0.00	
-int	int_sub_n_0	noproof		n - 0 = n	0		0.00	
-int	int_mul_0_l	noproof		0 * n = 0	0		0.00	
-int	int_pow_1_r	noproof		n ^ (1::nat) = n	0		0.00	
-int	int_less	noproof		m < n ⟷ m - n < 0	0		0.00	
-int	int_leq	noproof		m ≤ n ⟷ m - n ≤ 0	0		0.00	
-int	int_gt	noproof		m > n ⟷ m - n > 0	0		0.00	
-int	int_geq	noproof		m ≥ n ⟷ m - n ≥ 0	0		0.00	
-int	int_lesseq_0	noproof		m ≤ 0 ⟷ m < 1	0		0.00	
-int	int_greater_less	noproof		m > 0 ⟷ -m < 0	0		0.00	
-int	int_greatereq_less	noproof		m ≥ 0 ⟷ -m < 1	0		0.00	
-int	int_pos_mul_less	noproof		c > 0 ⟶ m < n ⟷ c * m < c * n	0		0.00	
-int	int_neg_mul_less	noproof		c < 0 ⟶ m < n ⟷ c * m > c * n	0		0.00	
-int	int_pos_mul_less_eq	noproof		c > 0 ⟶ m ≤ n ⟷ c * m ≤ c * n	0		0.00	
-int	int_neg_mul_less_eq	noproof		c < 0 ⟶ m ≤ n ⟷ c * m ≥ c * n	0		0.00	
-int	int_pos_mul_greater	noproof		c > 0 ⟶ m > n ⟷ c * m > c * n	0		0.00	
-int	int_neg_mul_greater	noproof		c < 0 ⟶ m > n ⟶ c * m < c * n	0		0.00	
-int	int_pos_mul_greater_eq	noproof		c > 0 ⟶ m ≥ n ⟶ c * m ≥ c * n	0		0.00	
-int	int_neg_mul_greater_eq	noproof		c < 0 ⟶ m ≥ n ⟶ c * m ≤ c * n	0		0.00	
-int	int_great_to_geq	noproof		m > 0 ⟷ m ≥ 1	0		0.00	
-int	int_leq_to_geq	noproof		m ≤ 0 ⟷ -m ≥ 0	0		0.00	
-int	int_less_to_geq	noproof		m < 0 ⟷ -m ≥ 1	0		0.00	
-int	int_geq_comp1	noproof		x ≥ a ⟶ x ≥ b ⟶ a ≥ b ⟶ x ≥ a	0		0.00	
-int	int_geq_comp2	noproof		x ≥ a ⟶ x ≥ b ⟶ b ≥ a ⟶ x ≥ b	0		0.00	
-int	int_leq_comp1	noproof		x ≤ a ⟶ x ≤ b ⟶ a ≤ b ⟶ x ≤ a	0		0.00	
-int	int_leq_comp2	noproof		x ≤ a ⟶ x ≤ b ⟶ b ≤ a ⟶ x ≤ b	0		0.00	
-int	int_comp_contr1	noproof		a < b ⟶ x ≥ b ⟶ x ≤ a ⟶ false	0		0.00	
-int	int_comp_contr2	noproof		a < b ⟶ b ≤ x ⟶ x ≤ a ⟶ false	0		0.00	
-int	int_times_0	noproof		x = 0 ⟶ a * x = 0	0		0.00	
-int	int_add_uminus	noproof		x + -1 * y = 0 ⟷ x = y	0		0.00	
-int	int_leq_mul_neg	noproof		x ≤ u ⟶ a < 0 ⟶ a * u ≤ a * x	0		0.00	
-int	int_geq_mul_pos	noproof		x ≥ l ⟶ a > 0 ⟶ a * l ≤ a * x	0		0.00	
-int	int_leq_pair_plus	noproof		a ≤ b ⟶ c ≤ d ⟶ a + c ≤ b + d	0		0.00	
-int	int_leq_mul_pos	noproof		x ≤ u ⟶ a > 0 ⟶ a * x ≤ a * u	0		0.00	
-int	int_geq_mul_less	noproof		x ≥ l ⟶ a < 0 ⟶ a * x ≤ a * l	0		0.00	
-int	int_link_interval	noproof		(x ≥ l ⟶ x ≤ i ⟶ false) ⟶ (x ≥ i + 1 ⟶ x ≤ u ⟶ false) ⟶ x ≥ l ⟶ x ≤ u ⟶ false	0		0.00	
-int	int_less_pair_add	noproof		a < b ⟶ c < d ⟶ a + c < b + d	0		0.00	
-int	int_lesseq_pair_add	noproof		a ≤ b ⟶ c ≤ d ⟶ a + c ≤ b + d	0		0.00	
-int	int_greater_pair_add	noproof		a > b ⟶ c > d ⟶ a + c > b + d	0		0.00	
-int	int_greatereq_pair_add	noproof		a ≥ b ⟶ c ≥ d ⟶ a + c ≥ b + d	0		0.00	
-int	int_gcd_pos	noproof		c > 0 ⟶ 0 ≤ c * x + d ⟶ 0 > c * n + d ⟶ 0 < c * (n + 1) + d ⟶ 0 ≤ x - (n + 1)	0		0.00	
-int	int_gcd_neg	noproof		c < 0 ⟶ 0 ≤ c * x + d ⟶ 0 < c * n + d ⟶ 0 > c * (n + 1) + d ⟶ 0 ≤ -1 * x + n	0		0.00	
-int	int_gcd_divide	noproof		c > 1 ⟶ 0 ≤ x ⟶ x = c * y ⟶ 0 ≤ y	0		0.00	
-int	int_gcd	ok		c > 0 ⟶ 0 ≤ x + d ⟶ c * y = x ⟶ c * n + d < 0 ⟶ c * (n + 1) + d > 0 ⟶ 0 ≤ 1 * y + -(n + 1)	11	z3	0.04	
-int	int_gcd_1	noproof		c > 0 ⟶ 0 ≤ x ⟶ x = c * y ⟶ 0 ≤ y	0		0.00	
-int	int_geq_zero_mul_pos	noproof		c > 0 ⟶ 0 ≤ x ⟶ 0 ≤ c * x	0		0.00	
-int	int_geq_zero_mul_neg	noproof		c < 0 ⟶ 0 ≤ x ⟶ 0 ≤ -1 * c * x	0		0.00	
-int	int_pos_plus	noproof		0 ≤ x ⟶ 0 ≤ y ⟶ 0 ≤ x + y	0		0.00	
-int	int_zero_less	noproof		x < y ⟷ 0 ≤ y - x - 1	0		0.00	
-int	int_zero_less_eq	noproof		x ≤ y ⟷ 0 ≤ y - x	0		0.00	
-int	int_zero_greater	noproof		x > y ⟷ 0 ≤ x - y - 1	0		0.00	
-int	int_zero_greater_eq	noproof		x ≥ y ⟷ 0 ≤ x - y	0		0.00	
-int	int_comp_contr	noproof		0 ≤ x + a ⟶ 0 ≤ -1 * x + b ⟶ -a > b ⟶ false	0		0.00	
-int	int_zero_less_eq_neg	ok		x < 0 ⟶ 0 ≤ x ⟶ false	5	z3	0.01	
-int	int_pos_neg_eq_0	noproof		x = 0 ⟷ -1 * x = 0	0		0.00	
-int	int_eq_leq_geq	noproof		x = y ⟷ x ≤ y ∧ x ≥ y	0		0.00	
-int	int_not_less	noproof		¬(x < y) ⟷ x ≥ y	0		0.00	
-int	int_not_less_eq	noproof		¬(x ≤ y) ⟷ x > y	0		0.00	
-int	int_not_greater	noproof		¬(x > y) ⟷ x ≤ y	0		0.00	
-int	int_not_greater_eq	noproof		¬(x ≥ y) ⟷ x < y	0		0.00	
-int	int_eq_geq_leq_conj	noproof		x = y ⟷ x ≥ y ∧ x ≤ y	0		0.00	
-int	int_omega_leq_comp_simp	noproof		c > 0 ⟶ 0 ≤ c * x ⟷ 0 ≤ x	0		0.00	
-int	int_simp_gt	noproof		c > 0 ⟶ c * x > 0 ⟷ x > 0	0		0.00	
-int	int_simp_geq	noproof		c > 0 ⟶ c * x ≥ 0 ⟷ x ≥ 0	0		0.00	
-int	int_simp_less	noproof		c > 0 ⟶ c * x < 0 ⟷ x < 0	0		0.00	
-int	int_simp_leq	noproof		c > 0 ⟶ c * x ≤ 0 ⟷ x ≤ 0	0		0.00	
-int	int_pos_neq_zero	noproof		x > 0 ⟶ x = 0 ⟷ false	0		0.00	
-int	int_neg_neq_zero	noproof		x < 0 ⟶ x = 0 ⟷ false	0		0.00	
-int	int_less_to_leq	noproof		x < y ⟷ x ≤ y - 1	0		0.00	
-int	int_gt_to_geq	noproof		x > y ⟷ x ≥ y + 1	0		0.00	
-int	int_geq_shift	noproof		x + c ≥ 0 ⟷ x ≥ -c	0		0.00	
-int	int_leq_shift	noproof		x + c ≤ 0 ⟷ x ≤ -c	0		0.00	
-int	int_neg_equal	noproof		¬(x = c) ⟷ x > c ∨ x < c	0		0.00	
-int	int_ite_tau	noproof		¬P ∨ x = (if P then x else y)	0		0.00	
-int	int_eq_move_left	noproof		x = y ⟷ x - y = 0	0		0.00	
-int	int_ite01	noproof		x = (if P then y else z) ⟷ P ∧ x = y ∨ ¬P ∧ x = z	0		0.00	
-int	int_geq_leq_true	noproof		(x ≤ y ⟶ false) ∧ (x ≥ y + 1 ⟶ false) ⟷ false	0		0.00	
-rat	rat_add_assoc	noproof		x + (y + z) = x + y + z	0		0.00	
-rat	rat_add_comm	noproof		x + y = y + x	0		0.00	
-rat	rat_mult_assoc	noproof		x * (y * z) = x * y * z	0		0.00	
-rat	rat_mult_comm	noproof		x * y = y * x	0		0.00	
 real	real_add_assoc	noproof		x + (y + z) = x + y + z	0		0.00	
 real	real_add_comm	noproof		x + y = y + x	0		0.00	
 real	real_add_lid	noproof		0 + x = x	0		0.00	
@@ -950,20 +762,10 @@ real	real_geq_mul_pos	ok		x ≥ l ⟶ a > 0 ⟶ a * l ≤ a * x	25		0.01
 real	real_leq_pair_plus	ok		a ≤ b ⟶ c ≤ d ⟶ a + c ≤ b + d	8		0.00	
 real	real_leq_mul_pos	ok		x ≤ u ⟶ a > 0 ⟶ a * x ≤ a * u	36		0.01	
 real	real_geq_mul_less	ok		x ≥ l ⟶ a < 0 ⟶ a * x ≤ a * l	17		0.00	
-real	real_of_int_eq	noproof		of_int m = of_int n ⟷ m = n	0		0.00	
-real	real_of_int_leq	noproof		of_int m ≤ of_int n ⟷ m ≤ n	0		0.00	
-real	real_of_int_lt	noproof		of_int m < of_int n ⟷ m < n	0		0.00	
-real	real_of_int_gt	noproof		of_int m > of_int n ⟷ m > n	0		0.00	
-real	real_of_int_geq	noproof		of_int m ≥ of_int n ⟷ m ≥ n	0		0.00	
-real	real_of_int_add	noproof		of_int m + of_int n = of_int (m + n)	0		0.00	
-real	real_of_int_minus	noproof		of_int m - of_int n = of_int (m - n)	0		0.00	
-real	real_of_int_mul	noproof		of_int m * of_int n = of_int (m * n)	0		0.00	
 real	real_ge_to_le	ok		x > y ⟷ y < x	12		0.00	
 real	real_geq_to_leq	ok		x ≥ y ⟷ y ≤ x	12		0.00	
 real	real_not_leq	ok		¬(x ≤ y) ⟷ x > y	8		0.00	
 real	real_ge_le_same_num	ok		x = y ⟷ x ≤ y ∧ x ≥ y	160		0.03	
-real	real_of_int_0	noproof		of_int 0 = 0	0		0.00	
-real	real_of_int_1	noproof		of_int 1 = 1	0		0.00	
 real	real_le_sub	ok		x < y ⟷ x - y < 0	187		0.02	
 real	real_leq_sub	ok		x ≤ y ⟷ x - y ≤ 0	193		0.02	
 real	real_gt_sub	ok		x > y ⟷ x - y > 0	207		0.02	
@@ -1019,6 +821,220 @@ real	real_min_assoc	ok		min (min x y) z = min x (min y z)	1941		0.36
 real	real_max_assoc	ok		max (max x y) z = max x (max y z)	1923		0.45	
 real	real_max_le	ok		max x y ≤ z ⟷ x ≤ z ∧ y ≤ z	352		0.05	
 real	real_zero_minus	ok		0 - x = -x	11		0.00	
+int	real_of_nat_suc	ok		of_nat (Suc n) = of_nat n + (1::real)	16		0.00	
+int	real_of_int_0	ok		of_int 0 = 0	13		0.00	
+int	real_of_int_1	ok		of_int 1 = 1	13		0.00	
+int	real_of_int_of_nat	ok		of_int (of_nat n) = of_nat n	2		0.00	
+int	real_of_int_neg_suc	ok		of_int (neg_suc m) = -(of_nat m + 1)	196		0.05	
+int	real_of_int_neg	ok		-(of_int m) = of_int (-m)	633		0.14	
+int	real_of_int_of_diff	ok		of_int (int_of_diff m n) = of_nat m - of_nat n	723		0.14	
+int	real_of_int_add	ok		of_int m + of_int n = of_int (m + n)	1348		0.43	
+int	real_of_int_minus	ok		of_int m - of_int n = of_int (m - n)	165		0.03	
+int	real_of_int_mul	ok		of_int m * of_int n = of_int (m * n)	259		0.08	
+int	real_of_int_pow	ok		of_int m ^ n = of_int (m ^ n)	50		0.02	
+int	real_of_int_inj	ok		of_int m = of_int n ⟶ m = n	838		0.35	
+int	real_of_int_eq	ok		of_int m = of_int n ⟷ m = n	13		0.01	
+int	int_nonneg_of_nat	ok		0 ≤ of_int m ⟶ (∃k. m = of_nat k)	211		0.04	
+int	real_of_int_leq	ok		of_int m ≤ of_int n ⟷ m ≤ n	510		0.10	
+int	real_of_int_lt	ok		of_int m < of_int n ⟷ m < n	13		0.00	
+int	real_of_int_gt	ok		of_int m > of_int n ⟷ m > n	23		0.01	
+int	real_of_int_geq	ok		of_int m ≥ of_int n ⟷ m ≥ n	23		0.01	
+int	int_less_add1	ok		m < n ⟷ m + 1 ≤ n	853		0.15	
+int	int_le_antisym	ok		m ≤ n ⟶ n ≤ m ⟶ m = n	79		0.02	
+int	int_le_refl	ok		m ≤ m	105		0.03	
+int	int_le_trans	ok		m ≤ n ⟶ n ≤ p ⟶ m ≤ p	134		0.05	
+int	int_lt_trans	ok		m < n ⟶ n < p ⟶ m < p	190		0.06	
+int	int_let_trans	ok		m ≤ n ⟶ n < p ⟶ m < p	143		0.04	
+int	int_lte_trans	ok		m < n ⟶ n ≤ p ⟶ m < p	139		0.03	
+int	int_add_assoc	ok		x + (y + z) = x + y + z	27		0.01	
+int	int_add_comm	ok		x + y = y + x	14		0.00	
+int	int_mult_assoc	ok		x * (y * z) = x * y * z	27		0.00	
+int	int_mult_comm	ok		x * y = y * x	14		0.00	
+int	add_opp_r	ok		n + -m = n - m	26		0.00	
+int	sub_0_l	ok		0 - n = -n	27		0.00	
+int	sub_diag	ok		n - n = 0	64		0.01	
+int	add_opp_diag_l	ok		-n + n = 0	70		0.01	
+int	add_opp_diag_r	ok		n + -n = 0	72		0.01	
+int	add_opp_l	ok		-m + n = n - m	33		0.00	
+int	add_sub_assoc	ok		n + (m - p) = n + m - p	35		0.01	
+int	opp_involutive	ok		--n = n	54		0.01	
+int	opp_add_distr	ok		-(n + m) = -n + -m	37		0.01	
+int	opp_sub_distr	ok		-(n - m) = -n + m	79		0.01	
+int	opp_inj	ok		-n = -m ⟶ n = m	358		0.07	
+int	opp_inj_wd	ok		-n = -m ⟷ n = m	731		0.14	
+int	eq_opp_l	ok		-n = m ⟷ n = -m	744		0.13	
+int	eq_opp_r	ok		n = -m ⟷ -n = m	744		0.15	
+int	int_sub_add_distr	ok		n - (m + p) = n - m - p	44		0.01	
+int	int_sub_sub_distr	ok		n - (m - p) = n - m + p	83		0.01	
+int	sub_opp_l	ok		-n - m = -m - n	45		0.01	
+int	sub_opp_r	ok		n - -m = n + m	63		0.01	
+int	add_sub_swap	ok		n + m - p = n - p + m	47		0.01	
+int	sub_cancel_l	ok		n - m = n - p ⟷ m = p	823		0.15	
+int	sub_cancel_r	ok		n - p = m - p ⟷ n = m	553		0.10	
+int	add_move_l	ok		n + m = p ⟷ m = p - n	751		0.32	
+int	add_move_r	ok		n + m = p ⟷ n = p - m	758		0.13	
+int	sub_move_l	ok		n - m = p ⟷ -m = p - n	787		0.17	
+int	add_move_0_1	ok		n + m = 0 ⟷ m = -n	729		0.14	
+int	add_move_0_r	ok		n + m = 0 ⟷ n = -m	736		0.17	
+int	sub_move_0_l	ok		n - m = 0 ⟷ -m = -n	765		0.14	
+int	int_sub_move_0_r	ok		n - m = 0 ⟷ n = m	725		0.12	
+int	add_simpl_l	ok		n + m - n = m	75		0.01	
+int	add_simpl_r	ok		n + m - m = n	77		0.01	
+int	sub_simpl_l	ok		-n - m + n = -m	100		0.01	
+int	sub_simp_r	ok		n - m + m = n	75		0.01	
+int	add_add_simpl_l_l	ok		n + m - (n + p) = m - p	92		0.02	
+int	add_add_simpl_l_r	ok		n + m - (p + n) = m - p	97		0.02	
+int	add_add_simpl_r_l	ok		n + m - (m + p) = n - p	94		0.03	
+int	add_add_simpl_r_r	ok		n + m - (p + m) = n - p	98		0.03	
+int	sub_add_simpl_r_l	ok		n - m + (m + p) = n + p	85		0.03	
+int	sub_add_simpl_r_r	ok		n - m + (p + m) = n + p	86		0.02	
+int	add_neg_neg	ok		n < 0 ⟶ m < 0 ⟶ n + m < 0	192		0.06	
+int	add_neg_nonpos	ok		n < 0 ⟶ m ≤ 0 ⟶ n + m < 0	145		0.03	
+int	add_nonpos_neg	ok		n ≤ 0 ⟶ m < 0 ⟶ n + m < 0	148		0.03	
+int	add_nonpos_nonpos	ok		n ≤ 0 ⟶ m ≤ 0 ⟶ n + m ≤ 0	142		0.02	
+int	lt_0_sub	ok		0 < m - n ⟷ n < m	373		0.06	
+int	le_0_sub	ok		0 ≤ m - n ⟷ n ≤ m	371		0.09	
+int	opp_lt_mono	ok		n < m ⟷ -m < -n	377		0.13	
+int	opp_le_mono	ok		n ≤ m ⟷ -m ≤ -n	369		0.07	
+int	opp_pos_neg	ok		0 < -n ⟷ n < 0	328		0.06	
+int	opp_neg_pos	ok		-n < 0 ⟷ 0 < n	334		0.06	
+int	opp_nonneg_nonpos	ok		0 ≤ -n ⟷ n ≤ 0	334		0.06	
+int	opp_nonpos_nonneg	ok		-n ≤ 0 ⟷ 0 ≤ n	330		0.05	
+int	sub_lt_mono_l	ok		n < m ⟷ p - m < p - n	426		0.34	
+int	sub_lt_mono_r	ok		n < m ⟷ n - p < m - p	293		0.06	
+int	sub_lt_mono	ok		n < m ⟶ q < p ⟶ n - p < m - q	275		0.05	
+int	sub_le_mono_l	ok		n ≤ m ⟷ p - m ≤ p - n	417		0.08	
+int	sub_le_mono_r	ok		n ≤ m ⟷ n - p ≤ m - p	282		0.05	
+int	sub_le_mono	ok		n ≤ m ⟶ q ≤ p ⟶ n - p ≤ m - q	226		0.04	
+int	sub_lt_le_mono	ok		n < m ⟶ q ≤ p ⟶ n - p < m - q	227		0.05	
+int	sub_le_lt_mono	ok		n ≤ m ⟶ q < p ⟶ n - p < m - q	230		0.05	
+int	le_lt_sub_lt	ok		n ≤ m ⟶ p - n < q - m ⟶ p < q	241		0.05	
+int	lt_le_sub_lt	ok		n < m ⟶ p - n ≤ q - m ⟶ p < q	237		0.05	
+int	le_le_sub_lt	ok		n ≤ m ⟶ p - n ≤ q - m ⟶ p ≤ q	234		0.05	
+int	lt_add_lt_sub_r	ok		n + p < m ⟷ n < m - p	394		0.07	
+int	le_add_le_sub_r	ok		n + p ≤ m ⟷ n ≤ m - p	387		0.07	
+int	lt_add_lt_sub_l	ok		n + p < m ⟷ p < m - n	392		0.07	
+int	le_add_le_sub_l	ok		n + p ≤ m ⟷ p ≤ m - n	384		0.08	
+int	lt_sub_lt_add_r	ok		n - p < m ⟷ n < m + p	396		0.12	
+int	le_sub_le_add_r	ok		n - p ≤ m ⟷ n ≤ m + p	385		0.07	
+int	lt_sub_lt_add_l	ok		n - m < p ⟷ n < m + p	397		0.06	
+int	le_sub_le_add_l	ok		n - m ≤ p ⟷ n ≤ m + p	381		0.06	
+int	lt_sub_lt_add	ok		n - m < p - q ⟷ n + q < m + p	461		0.10	
+int	le_sub_le_add	ok		n - m ≤ p - q ⟷ n + q ≤ m + p	450		0.14	
+int	lt_sub_pos	ok		0 < m ⟷ n - m < n	381		0.09	
+int	le_sub_nonneg	ok		0 ≤ m ⟷ n - m ≤ n	368		0.06	
+int	sub_lt_cases	ok		n - m < p - q ⟶ n < m ∨ q < p	289		0.07	
+int	sub_le_cases	ok		n - m ≤ p - q ⟶ n ≤ m ∨ q ≤ p	329		0.31	
+int	sub_neg_cases	ok		n - m < 0 ⟶ n < 0 ∨ 0 < m	265		0.06	
+int	sub_pos_cases	ok		0 < n - m ⟶ 0 < n ∨ m < 0	254		0.06	
+int	sub_nonpos_cases	ok		n - m ≤ 0 ⟶ n ≤ 0 ∨ 0 ≤ m	291		0.07	
+int	sub_nonneg_cases	ok		0 ≤ n - m ⟶ 0 ≤ n ∨ m ≤ 0	291		0.07	
+int	neg_pos_cases	ok		¬(n = 0) ⟷ n < 0 ∨ n > 0	643		0.15	
+int	nonpos_pos_cases	ok		n ≤ 0 ∨ n > 0	196		0.04	
+int	neg_nonneg_cases	ok		n < 0 ∨ n ≥ 0	196		0.04	
+int	nonpos_nonneg_cases	ok		n ≤ 0 ∨ n ≥ 0	227		0.04	
+int	int_mul_0_r	ok		n * 0 = 0	18		0.00	
+int	int_mul_add_distr_r	ok		(n + m) * p = n * p + m * p	29		0.01	
+int	int_mul_add_distr_l	ok		n * (m + p) = n * m + n * p	27		0.01	
+int	int_mul_1_l	ok		1 * n = n	15		0.00	
+int	int_mul_1_r	ok		n * 1 = n	16		0.00	
+int	mul_shuffle0	ok		n * m * p = n * p * m	36		0.01	
+int	mul_shuffle1	ok		n * m * (p * q) = n * p * (m * q)	45		0.01	
+int	mul_shuffle2	ok		n * m * (p * q) = n * q * (m * p)	41		0.01	
+int	mul_shuffle3	ok		n * (m * p) = m * (n * p)	32		0.01	
+int	mul_opp_l	ok		-n * m = -(n * m)	37		0.01	
+int	mul_opp_r	ok		n * -m = -(n * m)	40		0.01	
+int	mul_opp_opp	ok		-n * -m = n * m	75		0.02	
+int	mul_opp_comm	ok		-n * m = n * -m	49		0.01	
+int	mul_sub_distr_l	ok		n * (m - p) = n * m - n * p	48		0.01	
+int	mul_sub_distr_r	ok		(n - m) * p = n * p - m * p	45		0.02	
+int	int_poly_neg1	ok		-m = -1 * m	25		0.00	
+int	int_poly_neg2	ok		m - n = m + -1 * n	32		0.01	
+int	int_power_1	ok		m ^ (1::nat) = m	9		0.00	
+int	int_power_add	ok		m ^ (p + q) = m ^ p * m ^ q	27		0.02	
+int	int_add_0_right	ok		n + 0 = n	13		0.00	
+int	int_add_0_left	ok		0 + n = n	15		0.00	
+int	int_sub_n_0	ok		n - 0 = n	21		0.00	
+int	int_mul_0_l	ok		0 * n = 0	17		0.01	
+int	int_pow_1_r	ok		n ^ (1::nat) = n	9		0.00	
+int	int_less	ok		m < n ⟷ m - n < 0	377		0.07	
+int	int_leq	ok		m ≤ n ⟷ m - n ≤ 0	364		0.07	
+int	int_gt	ok		m > n ⟷ m - n > 0	391		0.07	
+int	int_geq	ok		m ≥ n ⟷ m - n ≥ 0	389		0.07	
+int	int_lesseq_0	ok		m ≤ 0 ⟷ m < 1	269		0.05	
+int	int_greater_less	ok		m > 0 ⟷ -m < 0	340		0.06	
+int	int_greatereq_less	ok		m ≥ 0 ⟷ -m < 1	378		0.06	
+int	int_pos_mul_less	ok		c > 0 ⟶ m < n ⟷ c * m < c * n	763		0.14	
+int	int_neg_mul_less	ok		c < 0 ⟶ m < n ⟷ c * m > c * n	789		0.34	
+int	int_pos_mul_less_eq	ok		c > 0 ⟶ m ≤ n ⟷ c * m ≤ c * n	764		0.14	
+int	int_neg_mul_less_eq	ok		c < 0 ⟶ m ≤ n ⟷ c * m ≥ c * n	785		0.15	
+int	int_pos_mul_greater	ok		c > 0 ⟶ m > n ⟷ c * m > c * n	788		0.14	
+int	int_neg_mul_greater	ok		c < 0 ⟶ m > n ⟶ c * m < c * n	459		0.09	
+int	int_pos_mul_greater_eq	ok		c > 0 ⟶ m ≥ n ⟶ c * m ≥ c * n	366		0.06	
+int	int_neg_mul_greater_eq	ok		c < 0 ⟶ m ≥ n ⟶ c * m ≤ c * n	380		0.24	
+int	int_great_to_geq	ok		m > 0 ⟷ m ≥ 1	274		0.05	
+int	int_leq_to_geq	ok		m ≤ 0 ⟷ -m ≥ 0	339		0.05	
+int	int_less_to_geq	ok		m < 0 ⟷ -m ≥ 1	365		0.06	
+int	int_geq_comp1	ok		x ≥ a ⟶ x ≥ b ⟶ a ≥ b ⟶ x ≥ a	22		0.01	
+int	int_geq_comp2	ok		x ≥ a ⟶ x ≥ b ⟶ b ≥ a ⟶ x ≥ b	22		0.01	
+int	int_leq_comp1	ok		x ≤ a ⟶ x ≤ b ⟶ a ≤ b ⟶ x ≤ a	4		0.00	
+int	int_leq_comp2	ok		x ≤ a ⟶ x ≤ b ⟶ b ≤ a ⟶ x ≤ b	4		0.00	
+int	int_comp_contr1	ok		a < b ⟶ x ≥ b ⟶ x ≤ a ⟶ false	136		0.03	
+int	int_comp_contr2	ok		a < b ⟶ b ≤ x ⟶ x ≤ a ⟶ false	125		0.02	
+int	int_times_0	ok		x = 0 ⟶ a * x = 0	23		0.00	
+int	int_add_uminus	ok		x + -1 * y = 0 ⟷ x = y	740		0.12	
+int	int_leq_mul_neg	ok		x ≤ u ⟶ a < 0 ⟶ a * u ≤ a * x	372		0.07	
+int	int_geq_mul_pos	ok		x ≥ l ⟶ a > 0 ⟶ a * l ≤ a * x	360		0.07	
+int	int_leq_pair_plus	ok		a ≤ b ⟶ c ≤ d ⟶ a + c ≤ b + d	145		0.03	
+int	int_leq_mul_pos	ok		x ≤ u ⟶ a > 0 ⟶ a * x ≤ a * u	367		0.06	
+int	int_geq_mul_less	ok		x ≥ l ⟶ a < 0 ⟶ a * x ≤ a * l	381		0.07	
+int	int_link_interval	ok		(x ≥ l ⟶ x ≤ i ⟶ false) ⟶ (x ≥ i + 1 ⟶ x ≤ u ⟶ false) ⟶ x ≥ l ⟶ x ≤ u ⟶ false	205		0.04	
+int	int_less_pair_add	ok		a < b ⟶ c < d ⟶ a + c < b + d	204		0.03	
+int	int_lesseq_pair_add	ok		a ≤ b ⟶ c ≤ d ⟶ a + c ≤ b + d	145		0.03	
+int	int_greater_pair_add	ok		a > b ⟶ c > d ⟶ a + c > b + d	236		0.04	
+int	int_greatereq_pair_add	ok		a ≥ b ⟶ c ≥ d ⟶ a + c ≥ b + d	177		0.04	
+int	int_gcd_pos	ok		c > 0 ⟶ 0 ≤ c * x + d ⟶ 0 > c * n + d ⟶ 0 < c * (n + 1) + d ⟶ 0 ≤ x - (n + 1)	445		0.11	
+int	int_gcd_neg	ok		c < 0 ⟶ 0 ≤ c * x + d ⟶ 0 < c * n + d ⟶ 0 > c * (n + 1) + d ⟶ 0 ≤ -1 * x + n	526		0.18	
+int	int_gcd_divide	ok		c > 1 ⟶ 0 ≤ x ⟶ x = c * y ⟶ 0 ≤ y	460		0.28	
+int	int_gcd	ok		c > 0 ⟶ 0 ≤ x + d ⟶ c * y = x ⟶ c * n + d < 0 ⟶ c * (n + 1) + d > 0 ⟶ 0 ≤ 1 * y + -(n + 1)	491		0.16	
+int	int_gcd_1	ok		c > 0 ⟶ 0 ≤ x ⟶ x = c * y ⟶ 0 ≤ y	421		0.15	
+int	int_geq_zero_mul_pos	ok		c > 0 ⟶ 0 ≤ x ⟶ 0 ≤ c * x	265		0.05	
+int	int_geq_zero_mul_neg	ok		c < 0 ⟶ 0 ≤ x ⟶ 0 ≤ -1 * c * x	274		0.06	
+int	int_pos_plus	ok		0 ≤ x ⟶ 0 ≤ y ⟶ 0 ≤ x + y	141		0.03	
+int	int_zero_less	ok		x < y ⟷ 0 ≤ y - x - 1	418		0.08	
+int	int_zero_less_eq	ok		x ≤ y ⟷ 0 ≤ y - x	371		0.07	
+int	int_zero_greater	ok		x > y ⟷ 0 ≤ x - y - 1	437		0.08	
+int	int_zero_greater_eq	ok		x ≥ y ⟷ 0 ≤ x - y	377		0.07	
+int	int_comp_contr	ok		0 ≤ x + a ⟶ 0 ≤ -1 * x + b ⟶ -a > b ⟶ false	270		0.05	
+int	int_zero_less_eq_neg	ok		x < 0 ⟶ 0 ≤ x ⟶ false	114		0.02	
+int	int_pos_neg_eq_0	ok		x = 0 ⟷ -1 * x = 0	657		0.13	
+int	int_eq_leq_geq	ok		x = y ⟷ x ≤ y ∧ x ≥ y	497		0.12	
+int	int_not_less	ok		¬(x < y) ⟷ x ≥ y	255		0.05	
+int	int_not_less_eq	ok		¬(x ≤ y) ⟷ x > y	261		0.05	
+int	int_not_greater	ok		¬(x > y) ⟷ x ≤ y	255		0.05	
+int	int_not_greater_eq	ok		¬(x ≥ y) ⟷ x < y	261		0.05	
+int	int_eq_geq_leq_conj	ok		x = y ⟷ x ≥ y ∧ x ≤ y	498		0.12	
+int	int_omega_leq_comp_simp	ok		c > 0 ⟶ 0 ≤ c * x ⟷ 0 ≤ x	606		0.32	
+int	int_simp_gt	ok		c > 0 ⟶ c * x > 0 ⟷ x > 0	645		0.08	
+int	int_simp_geq	ok		c > 0 ⟶ c * x ≥ 0 ⟷ x ≥ 0	603		0.09	
+int	int_simp_less	ok		c > 0 ⟶ c * x < 0 ⟷ x < 0	604		0.09	
+int	int_simp_leq	ok		c > 0 ⟶ c * x ≤ 0 ⟷ x ≤ 0	625		0.09	
+int	int_pos_neq_zero	ok		x > 0 ⟶ x = 0 ⟷ false	188		0.04	
+int	int_neg_neq_zero	ok		x < 0 ⟶ x = 0 ⟷ false	174		0.04	
+int	int_less_to_leq	ok		x < y ⟷ x ≤ y - 1	354		0.07	
+int	int_gt_to_geq	ok		x > y ⟷ x ≥ y + 1	300		0.06	
+int	int_geq_shift	ok		x + c ≥ 0 ⟷ x ≥ -c	399		0.08	
+int	int_leq_shift	ok		x + c ≤ 0 ⟷ x ≤ -c	377		0.12	
+int	int_neg_equal	ok		¬(x = c) ⟷ x > c ∨ x < c	641		0.19	
+int	int_ite_tau	ok		¬P ∨ x = (if P then x else y)	53		0.02	
+int	int_eq_move_left	ok		x = y ⟷ x - y = 0	725		0.15	
+int	int_ite01	ok		x = (if P then y else z) ⟷ P ∧ x = y ∨ ¬P ∧ x = z	1246		0.47	
+int	int_geq_leq_true	ok		(x ≤ y ⟶ false) ∧ (x ≥ y + 1 ⟶ false) ⟷ false	264		0.15	
+int	int_mul_neq_0	ok		¬(m = 0) ⟶ ¬(n = 0) ⟶ ¬(m * n = 0)	1835		0.39	
+rat	rat_add_assoc	noproof		x + (y + z) = x + y + z	0		0.00	
+rat	rat_add_comm	noproof		x + y = y + x	0		0.00	
+rat	rat_mult_assoc	noproof		x * (y * z) = x * y * z	0		0.00	
+rat	rat_mult_comm	noproof		x * y = y * x	0		0.00	
 iterate	finite_natseg	ok		finite ({m..n})	18	z3	0.02	
 iterate	natseg_combine_r	ok		m ≤ p + 1 ⟶ p ≤ n ⟶ {m..p} ∪ {p + 1..n} = {m..n}	17	z3	0.04	
 iterate	natseg_combine_l	ok		m ≤ p ⟶ p ≤ n + 1 ⟶ {m..p - 1} ∪ {p..n} = {m..n}	17	z3	0.04	
