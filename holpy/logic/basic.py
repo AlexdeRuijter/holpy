@@ -174,6 +174,10 @@ def load_theory_cache(filename, username="master"):
     # Make table for this later.
     if filename == 'logic':
         from holpy.prover import z3wrapper  # noqa: F401  (registers macros)
+    if filename == 'nat':
+        # ``compute`` evaluates from ``nat`` on, so a stored ``compute`` step must be
+        # checkable in any theory that has ``nat``, with or without pyproof imported.
+        from holpy.macros import compute  # noqa: F401  (registers compute)
     if filename == 'expr':
         from holpy.data import expr  # noqa: F401  (registers macros)
     if filename == 'real':
