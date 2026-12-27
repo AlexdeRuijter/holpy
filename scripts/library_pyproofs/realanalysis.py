@@ -4,7 +4,7 @@ comparison of series."""
 
 from __future__ import annotations
 
-from holpy.pyproof import L, by, choose, given, show, theorem
+from holpy.pyproof import L, auto, by, choose, given, show, theorem
 
 
 @theorem(theory="realanalysis")
@@ -1474,3 +1474,27 @@ def real_abel_lemma(M: real, a: Fn[nat, real], r: real, r0: real, s: Set[nat]):
                 c: abs(abs(a(i)) * power(r, i)) <= M * power(r / r0, i) = by(arith, n3, v1)
     ex: any(all(implies(greater_eq(i, N), implies(i in s, abs(abs(a(i)) * power(r, i)) <= M * power(r / r0, i))) for i in nat) for N in nat) = by(witness=0)
     return L.real_summable_comparison
+
+
+@theorem(theory="realanalysis")
+def real_summable_cauchy(s: Set[nat], f: Fn[nat, real]):
+    show(real_summable(s, f) == all(implies(0 < e, any(all(all(implies(greater_eq(m, N), abs(sum(s & nat_interval(m, n), f)) < e) for n in nat) for m in nat) for N in nat)) for e in real))
+    r: real_summable(s, f) == any(real_sums(f, l, s) for l in real) = L.real_summable_def
+    return by(r, L.real_series_cauchy)
+
+
+@theorem(theory="realanalysis")
+def real_series_from(f: Fn[nat, real], l: real, k: nat):
+    show(real_sums(f, l, from_(k)) == tendsto_real(lambda n: sum(nat_interval(k, n), f), l, sequentially))
+    for n in nat:
+        e: sum(from_(k) & nat_interval(0, n), f) == sum(nat_interval(k, n), f) = by(L.from_inter_natseg)
+    fe: (lambda n: sum(from_(k) & nat_interval(0, n), f)) == (lambda n: sum(nat_interval(k, n), f)) = L.extension
+    r: real_sums(f, l, from_(k)) == tendsto_real(lambda n: sum(from_(k) & nat_interval(0, n), f), l, sequentially) = L.real_sums_def
+    return by(auto, fe, r)
+
+
+@theorem(theory="realanalysis")
+def real_continuous_within_id(x: real, s: Set[real]):
+    show(real_continuous(lambda x1: x1, within(atreal(x), s)))
+    t: tendsto_real(lambda x1: x1, x, within(atreal(x), s)) = L.reallim_withinreal_id
+    return by(L.real_continuous_withinreal, t)
