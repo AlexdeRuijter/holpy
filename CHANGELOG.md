@@ -18,6 +18,10 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   int, and read facts on nat too.
 - **`f(a) == f(b)` by a cited `a == b`** (pyproof). `by(e)` with an equation fact `e` now
   proves an equation whose sides differ by it.
+- **Type definitions** (trusted: `holpy/server/items.py`). A theory item `type.def` cuts a new
+  type out of an existing one: given a predicate and an earlier theorem that something
+  satisfies it, it adds the type, the two maps between the types and the two axioms of HOL's
+  `new_type_definition`. The report of what a result rests on goes through that theorem.
 - **Measures of countable unions** (library). `has_real_measure_nested_unions` and
   `has_real_measure_countable_real_negligible_unions` in `realintegral` are proved; they were
   stated without proof. Their proofs use monotone convergence
