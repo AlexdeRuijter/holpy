@@ -173,7 +173,9 @@ class _Rewriting:
             return  # `t = x` or `t = 1` backwards would rewrite every x (every 1) to t
         seen: set[Term] = set()
         for sub in subterms(term):
-            if sub.is_abs() or sub in seen:
+            # an abstraction is rewritten only by an equation between abstractions (`f == g`
+            # proved by extensionality, with both sides written as lambdas)
+            if (sub.is_abs() and not side.is_abs()) or sub in seen:
                 continue
             seen.add(sub)
             try:

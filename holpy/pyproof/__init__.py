@@ -194,6 +194,9 @@ Supported syntax
 ``f(x)``, ``lambda y: ..``      function application; ``(lambda y: f(g(y)))(x)`` is a beta
                                 redex that ``by(auto)`` normalises; ``f == g`` is introduced
                                 from ``for x in T: assert f(x) == g(x)``
+``Fn[T, U](lambda y: ..)``    a ``lambda`` with its type written out (``Pred[T](...)`` for a
+                                predicate), where the body does not say what ``y`` is. A
+                                proved equation between two lambdas rewrites like any other
 ``all(P for b in D if C)``      ∀b. b∈D ⟶ C ⟶ P; ``any`` gives ∃b. b∈D ∧ C ∧ P
 ``by(all(P(x) for x in T))``    a reason written as a proposition: the fact in scope that
                                 states it (no name needed); ``by(auto)`` also closes an
@@ -208,6 +211,7 @@ Supported syntax
 ``x in s``, ``Set[T]``          membership; ``{x for x in real if P(x)}`` is a set
                                 (``{x. P x}``); ``for t in type(s)`` ranges over the
                                 element type of ``s``
+``Set[T]()``, ``Set[T].univ``  the empty set and the set of all elements of ``T``
 ``L.c_def``                     the equation of the definition ``c``; ``L.c`` is a theorem
                                 named ``c`` (the theorem wins where both exist)
 ``A | B``, ``A & B``, ``~A``    ∨, ∧, ¬
