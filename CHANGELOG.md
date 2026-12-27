@@ -18,10 +18,22 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   int, and read facts on nat too.
 - **`f(a) == f(b)` by a cited `a == b`** (pyproof). `by(e)` with an equation fact `e` now
   proves an equation whose sides differ by it.
+- **`rat` is constructed** (library), as the reals that are a quotient of two ints, with
+  `type.def`. It was a type without a definition and four statements without proof. They are
+  proved, and `rat` gains 0, 1, negation, inverse, division, powers, an order, `rat_of_int`,
+  `of_rat` and the laws of an ordered field.
+- **Arithmetic on rat** (macros and pyproof). `rat_linarith` and `rat_ring` work like those of
+  int. `by(linarith)`, `by(nlinarith)`, `by(ring)` and `by(auto)` read rat, `rat` joins the
+  casts between `int` and `real`, and `x / y` on rat is `rat_divide`.
+- **Type definitions** (trusted: `holpy/server/items.py`). A theory item `type.def` cuts a new
+  type out of an existing one: given a predicate and an earlier theorem that something
+  satisfies it, it adds the type, the two maps between the types and the two axioms of HOL's
+  `new_type_definition`. The report of what a result rests on goes through that theorem.
 - **Measures of countable unions** (library). `has_real_measure_nested_unions` and
   `has_real_measure_countable_real_negligible_unions` in `realintegral` are proved; they were
-  stated without proof. Among unproved statements they rest only on monotone convergence
-  (`real_monotone_convergence_increasing`). Seven lemmas that they need are new.
+  stated without proof. Their proofs use monotone convergence
+  (`real_monotone_convergence_increasing`), which is proved from one import (below). Seven
+  lemmas that they need are new.
 - **Countable sets are proved** (library). `nat_countable`, `countable_subset`,
   `finite_imp_countable`, `countable_image` and `countable_union_imp` in `card` have proofs;
   they were stated without proof and 22 proved theorems rested on them.
@@ -30,6 +42,37 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   `real_continuous_withinreal`, which its proof uses; no statement changed.
 - **`Set[T].univ`** (pyproof): the set of all elements of `T`, for a statement like
   `countable(Set[nat].univ)` where nothing else fixes the element type of `univ`.
+- **Monotone convergence is imported and proved** (library). One HOL Light statement,
+  `REAL_BEPPO_LEVI_MONOTONE_CONVERGENCE_INCREASING`, is imported in exactly HOL Light's form
+  as `real_beppo_levi_monotone_convergence_increasing_conj`. From it HolPy proves
+  `real_beppo_levi_monotone_convergence_increasing`, `real_beppo_levi_increasing` and
+  `real_monotone_convergence_increasing`; the last because two limits of the same sequence
+  agree and an integral does not see a negligible set.
+- **`gspec` and `setspec`** (library, `set`): the two constants behind HOL Light's set-builder
+  notation `{t k | P k}`, defined as HOL Light defines `GSPEC` and `SETSPEC` and checked
+  against them as obligations. A HOL Light statement that uses the notation can now be
+  imported as it stands; `gspec_setspec_univ` turns `{t k | k IN (:B)}` into HolPy's
+  `{y. ∃k. y = t k}`.
+- **Eight gamma statements are imported or proved** (library, `realgamma`). Five are HOL
+  Light theorems imported as they stand: `gamma_eq_0`, `real_differentiable_atreal_recip_gamma`,
+  `gamma_half`, `euler_has_real_integral_gamma` and the new `gamma_legendre_alt`
+  (`GAMMA_LEGENDRE_ALT`, with HOL Light's bracketing). From them HolPy proves
+  `real_differentiable_at_gamma`, `real_continuous_atreal_gamma`, `gamma_pos_le` and
+  `gamma_legendre_lt`. With this the Gaussian integral `gaussian_has_real_integral` rests on
+  imports and proofs only.
+- **HOL Light readings of `exp`, `sin`, `cos`, `log`, `pi`, real powers, `product` and
+  `gamma`** (import certificates), which the gamma statements mention. `log`, real powers
+  and `product` are defined as in HOL Light and compared by definition; `gamma` is HolPy's
+  limit, which HOL Light proves (`GAMMA`). HOL Light defines `exp`, `sin` and `cos` through
+  the complex functions, so they are tied by facts that HolPy proves from its series
+  definitions: the derivative and the value at 0. `pi` is tied by `pi_works`. The new
+  theorems `exp_unique_derivative`, `sin_cos_unique_derivative` and `pi_unique` prove that
+  these facts leave no other function or number.
+- **A third HOL Light session, `gamma`** (import certificates): it loads
+  `Multivariate/gamma.ml` on top of the real analysis. Sessions are ordered, and a statement
+  is proved in the largest one that its constants ask for.
+- **A `lambda` with its type written out** (pyproof): `Fn[T, U](lambda x: ...)` and
+  `Pred[T](lambda x: ...)`, for a place where the body does not say what `x` is.
 
 ### Changed
 
@@ -42,6 +85,10 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   Light defines `COUNTABLE s` by an injection of `s` into the naturals and proves this form
   from it (`LE_C`); the certificates check HolPy's definition against HOL Light, as an
   obligation of the constant (`set.countable_def`).
+- **`gamma_pos_le` lost the space before its name** (library, `realgamma`); with the space
+  no proof written in Python could cite it. Two imported statements of `realgamma`
+  (`real_differentiable_atreal_recip_gamma`, `euler_has_real_integral_gamma`) are stored
+  earlier, so that the statements proved from them can cite them; no statement changed.
 
 ### Fixed
 
@@ -64,20 +111,16 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   now say `n - m = 0 ⟷ -m = -n` (it had `-m = n`) and conclude `p ≤ q` (it had `p < q`).
   `int_power_1` had an int as exponent, for which there is no power; it says
   `m ^ (1::nat) = m`.
+- **An equation between two lambda terms rewrites** (pyproof). `fe: (lambda x: ...) ==
+  (lambda x: ...) = L.extension` could be proved but not used: `by(fe, h)` and a chain
+  link skipped every abstraction.
+- **A polymorphic function no longer breaks the reading of a `lambda`** (pyproof).
+  `lambda z: insert(z, s)` failed with `abstract_over: wrong type`. The parameter now takes
+  its type from the function's other arguments, and where they do not fix it the error
+  says so and names the way out.
 - **A stored `compute` step checks without pyproof.** The macro was registered only when
   `holpy.pyproof` was imported, so a library proof with such a step failed when the theory
   was just loaded or replayed. Loading `nat` now registers it.
-- **`rat` is constructed** (library), as the reals that are a quotient of two ints, with
-  `type.def`. It was a type without a definition and four statements without proof. They are
-  proved, and `rat` gains 0, 1, negation, inverse, division, powers, an order, `rat_of_int`,
-  `of_rat` and the laws of an ordered field.
-- **Arithmetic on rat** (macros and pyproof). `rat_linarith` and `rat_ring` work like those of
-  int. `by(linarith)`, `by(nlinarith)`, `by(ring)` and `by(auto)` read rat, `rat` joins the
-  casts between `int` and `real`, and `x / y` on rat is `rat_divide`.
-- **Type definitions** (trusted: `holpy/server/items.py`). A theory item `type.def` cuts a new
-  type out of an existing one: given a predicate and an earlier theorem that something
-  satisfies it, it adds the type, the two maps between the types and the two axioms of HOL's
-  `new_type_definition`. The report of what a result rests on goes through that theorem.
 
 ## [0.4.0] - 2026-12-25
 

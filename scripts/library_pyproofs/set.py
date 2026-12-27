@@ -6,10 +6,11 @@ from __future__ import annotations
 from typing import TypeVar
 
 from holpy.kernel.type import TConst, TVar
-from holpy.pyproof import Fn, L, auto, by, choose, decreasing, given, induct, show, theorem
+from holpy.pyproof import Fn, L, Pred, auto, by, chain, choose, decreasing, given, induct, show, theorem
 from holpy.pyproof.registries import Domain, register_domain
 
 a = TypeVar("a")
+b = TypeVar("b")
 
 
 @register_domain("sets")
@@ -93,3 +94,29 @@ def finite_induct_delete(s: Set[a], P: Fn[Set[a], bool]):
         smaller: card(delete(s, x)) < card(s) = by(size, lt)
         ih: P(delete(s, x)) = finite_induct_delete(delete(s, x), P)
         goal: P(s) = by(back, ih)
+
+
+@theorem(theory="set")
+def gspec_setspec_univ(t: Fn[b, a]):
+    # HOL Light reads `{t k | k IN (:B)}` as this `gspec` term; in HolPy it is the set below.
+    show(gspec(Pred[a](lambda v: any(setspec(v, k in Set[b].univ, t(k)) for k in b))) == {y for y in a if any(y == t(k) for k in b)})
+    for v in a:
+        if any(setspec(v, k in Set[b].univ, t(k)) for k in b):
+            ex: any(setspec(v, k in Set[b].univ, t(k)) for k in b)
+            k = choose(ex)
+            sk: setspec(v, k in Set[b].univ, t(k))
+            both: k in Set[b].univ and v == t(k) = by(L.setspec_def, sk)
+            e: v == t(k) = auto
+            r: any(v == t(k) for k in b) = by(witness=k)
+        if any(v == t(k) for k in b):
+            ex2: any(v == t(k) for k in b)
+            k = choose(ex2)
+            vk: v == t(k)
+            u: k in Set[b].univ = L.member_univ
+            sk2: setspec(v, k in Set[b].univ, t(k)) = by(L.setspec_def, u, vk)
+            r2: any(setspec(v, k in Set[b].univ, t(k)) for k in b) = by(witness=k)
+        iff: any(setspec(v, k in Set[b].univ, t(k)) for k in b) == any(v == t(k) for k in b) = auto
+    fe: Pred[a](lambda v: any(setspec(v, k in Set[b].univ, t(k)) for k in b)) == Pred[a](lambda v: any(v == t(k) for k in b)) = L.extension
+    return chain(
+        (gspec(Pred[a](lambda v: any(setspec(v, k in Set[b].univ, t(k)) for k in b))) == gspec(Pred[a](lambda v: any(v == t(k) for k in b))), fe),
+        (... == {v for v in a if any(v == t(k) for k in b)}, L.gspec_def))
