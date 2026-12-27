@@ -1,5 +1,5 @@
 {
- "certified": "6e82419bf2657d9f746d928da06bd65d55bd69df0bfc30cfcad96c7a9ec714fa",
+ "certified": "d6ac380fe505f5329e2d99dc31bac297152cd79be06cff2857be23f3b245f378",
  "entries": {
   "floor.integer_add_conj": {
    "pair": "8ae247d7a3a52e7c964cfad12a951f4d800e7f7579e5f4ad074874974030ecd6",
@@ -360,6 +360,11 @@
    "pair": "21d2bd67855b7bc9e2d219bf522fb23c231f40b67924e600bdd6dead23392c5a",
    "record": "89ec979a9737a86f118a9c0cb2c3cd69c7fc2ef3ef06512d641a928ff3632965",
    "script": "c708f4c28bd08b2346cb1f477b0de82c4c53da8cd7e7374f427f7ec67c4dd95b"
+  },
+  "products.product_def": {
+   "pair": "e94eea52a5cecbcc7affc113fee0b92133a8bfa6422245455e2ef670f0ed9464",
+   "record": "8f881c326e6c187088f98c6dd54c92ec6174e3ca8602484ff3407c42dd432967",
+   "script": "7b694cfa2f3edb5bcc5c2468c8c007d69a7ec4dbda2d78dc9f4a4b8e0edfbb96"
   },
   "real.real_abs_def": {
    "pair": "5a69ca4070306745ec34afc38e25da761ac7d27eebe2214b03fa55de0b49c2ca",
@@ -936,6 +941,36 @@
    "record": "2deac680acb023357ea1f2d46db7f0068bfcf5cb9ff0c77a1c69711d418fab75",
    "script": "0b4ac65fa64f3b1467af20e136af6eb8701f5e72a0bcfbf41392646c26b71e67"
   },
+  "realgamma.euler_has_real_integral_gamma": {
+   "pair": "1c62992682fcfa06d95041ced3ecd29399e8c2414346de095215aa30e8918472",
+   "record": "c9f76248d33be25951ccf2700b5a563e724e18e12d3ed0aa1c0321c630e7aa41",
+   "script": "46a02fb02db268753303eb9fbd6b3e3362a44af2d9ca318cb2f3333bed76c1f1"
+  },
+  "realgamma.gamma_def": {
+   "pair": "de45e440191c22196bfd4cfe97d57e765043819c387946eda502ada88c3142cd",
+   "record": "3d50df0d273a121408b1a99976001b70689aa0eb5c7b21f63a4ce6318a9b5d1c",
+   "script": "969f0a5588fda55c9c57efd885fc6acecb659aa3ae37b00a23e061b2a6db27f3"
+  },
+  "realgamma.gamma_eq_0": {
+   "pair": "d83e5a54a9f21ef3e259dd62970b13f81287c57df671f03d0081b376f63ab32d",
+   "record": "0c23477a6cf5ad126f13cf9bb1c61190d5ca553bc150217070a4c88b3844aa3f",
+   "script": "9afefe97b29eeb20dd933856219468bd3e566c04ba07f115a7447674fadc5104"
+  },
+  "realgamma.gamma_half": {
+   "pair": "a8bd4608135d30f28dd02fa5588987d996bd6e1d814687a9b4ec778f7cf151ad",
+   "record": "7691bcffc15b3edc35060c1873b283340af1fb7b071ccb4abd48dce9122ce264",
+   "script": "b7789dc1beb74a5f532dba18ca6b9f825d149cdd3824e462e13ba4d3e219e103"
+  },
+  "realgamma.gamma_legendre_alt": {
+   "pair": "5e5fd8f85d9de982ece201b0d57f96022650bdcf2de68b381411d8939b1dcdb2",
+   "record": "211e42d3cf810cf81dea18f747e351d7d098efb873f27d136e0c62fb2cd59561",
+   "script": "05b72224ff41b55b772e5c70b10fb4925c862a347cce8adc4366d5f30cb9da9c"
+  },
+  "realgamma.real_differentiable_atreal_recip_gamma": {
+   "pair": "ee2e5afc55f29da586ee082d7463a6cdd1546c6bb2a605c9007693ae7581330c",
+   "record": "98b98b2ae395b2751113c694e97268c193505faefbe789be609a0a09ee8bfd6e",
+   "script": "82510b398a2811b6411d2c6b7fbfe75575fe18987df708d21705514e644e9d9e"
+  },
   "realintegral.absolutely_real_integrable_add_conj": {
    "pair": "883f4601afa62d398ea5834eb23d3026863789128716a7b64e22501d7bfa9865",
    "record": "fa27d4a593470a29ce32938bf61f1ff5a74596e728998961637b37029b863ed0",
@@ -1330,9 +1365,54 @@
    "pair": "342f6f697229880a646d074200d12f5a5f645d92f3aee4053c784d7327023525",
    "record": "b4b5da2fdb9f095e5ea6aa97ca665908650842a9086f576a3692055cff4542f1",
    "script": "63de4e97a9fb141cdd097a4eee2cd5b4ff9d37c31a7c209f06da5b85962f1827"
+  },
+  "transcendentals.has_real_derivative_cos": {
+   "pair": "2d6936329d25d593fe7ec4f91cc1803019b09407079455227391955fcce869be",
+   "record": "b109cb9d7b354407313d6f4da7ee4f7e735b06d8fbc891b5474af3226cb8fbd9",
+   "script": "c84332d791448e6e20853cddda84fd2b089f096038279153b2dc45ac7548ba38"
+  },
+  "transcendentals.has_real_derivative_exp": {
+   "pair": "397e9ce6280a7d91a7562a04578a9f31c53c3fdbc95fc1efa209729fae5fefe1",
+   "record": "b72cb6660579fd4c56f454f31e820d861cdce14358e823bf76191ec2484f92dd",
+   "script": "bc9af1b274ec3d995a0fb5a637d597aae7a6f0103343166247e96ff32eee976d"
+  },
+  "transcendentals.has_real_derivative_sin": {
+   "pair": "36a0a0c344c7a388d44ce0441aa1b1fb6ebe8b3020ec86ed73a4c22297909c43",
+   "record": "7f48c38a018835752ddde9ef9075ff6ea9e8a7d3c707c49279385c9a1760cc4c",
+   "script": "76917fb4e352630115d966daaad10b4ea8883b6b92d94fe62989b1f5e66861a0"
+  },
+  "transcendentals.log_def": {
+   "pair": "ab84c01fbec1dea85538a081180230fc6a3ca6fa247283721fe4b1a82de8695d",
+   "record": "9b69f11e430086d53d936fd0ea5b8801dc2322eb02102eed725877233f23ea5e",
+   "script": "a4f04340c9083aa0139a68710f1094d8188cb3686a217cac2515f6daaed9b16d"
+  },
+  "transcendentals.pi_works": {
+   "pair": "b99e56abbcb788e323b9cf5d7e362bfcb807f1483754de71d2d00cde5983eb06",
+   "record": "54b1ae1f12fad6183c2fa63f7a2217a4759d31df08fe0b700994dfbff09af26a",
+   "script": "6bca28f0e2effba8d2c212529187f3508179efe64ab9b916d7c42734abf9a8d1"
+  },
+  "transcendentals.real_cos_0": {
+   "pair": "9f1eb250907dff774c729493287d6f93600a5ec11ea1cf4cfb8e70d6e74d02de",
+   "record": "731a4f7f8cf6a3c68fbacef659b01478a3a33c82a5cccf1c061394b1b63507a0",
+   "script": "3f91a467549309f34d2918bf42b1442d214c730ac107f7eaf17837395c895eec"
+  },
+  "transcendentals.real_exp_0": {
+   "pair": "3dc2210c011fb9944199069af45bbb6d8e7bf8b8a44eba3d5e25ca6290afd53c",
+   "record": "3b04facf452f3b0bb67d9f1f4cee61cf4fa24bf55e950047dba958c90505612f",
+   "script": "ec7c7a59b10331542c41d506f511f301c7903d43d68b59007a29531b52f7bd86"
+  },
+  "transcendentals.real_real_power_def": {
+   "pair": "1ac98b1c58df4ec455dd6be83801cf3e60632f2784a858b0589b534333b6260e",
+   "record": "9cd9c03ebfde90586784894f79dfdbecd58c4df219044d15be8496a054420322",
+   "script": "c99a6e71a61e23dd10f60d1a6b702ad480524e5de573ec86663cda22ef72cf03"
+  },
+  "transcendentals.real_sin_0": {
+   "pair": "c9551187bab717effbfafb85b7fd84cd739f60ac5cd0bb338f86cebae4a99042",
+   "record": "60b561ea026616e8e422306211821482624ba7ebba9d905f28dddbd19f5b9804",
+   "script": "14515e01339afb36fa0c5dc5963886b648fc495c0b086c1f0e7b82b5e80d9fc1"
   }
  },
- "map": "78e19a0a290866b215445bb25c0af39fedbd695fec900c359ef369ebf96a3277",
+ "map": "dba2cf3a27f25a586ea008ba9b1562b5037ebc271d4b661932380f740bdda5d8",
  "prelude": "667b67f577505df6a54df084d7198330415818c4b152898e4981042c65a19fff",
- "root": "3aff00e9fd1224f972e8cd9d98b2f4da2931042fdb350397bb52cf11142c471b"
+ "root": "cf5c99ae73aca4e55d3e4b1bc0fd2691d4ad6e913fc2b941365088e66e249142"
 }
