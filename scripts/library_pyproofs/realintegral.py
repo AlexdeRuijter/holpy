@@ -2146,3 +2146,63 @@ def has_real_measure_countable_real_negligible_unions(s: Fn[nat, Set[real]], B: 
     lim: tendsto_real(lambda n: sum(from_(0) & nat_interval(0, n), lambda k: real_measure(s(k))), real_measure(union), sequentially) = L.reallim_sequentially_cong(partial, lim1)
     sums: real_sums(lambda n: real_measure(s(n)), real_measure(union), from_(0)) = L.real_sums_def(lim)
     return L.conjI(m, sums)
+
+
+# Monotone convergence, from the one HOL Light statement imported for it.
+@theorem(theory="realintegral")
+def real_beppo_levi_monotone_convergence_increasing(f: Fn[nat, real, real], s: Set[real]):
+    given(hi=all(real_integrable_on(f(k), s) for k in nat), hm=all(all(implies(x in s, f(k, x) <= f(Suc(k), x)) for x in real) for k in nat),
+          hb=real_bounded({y for y in real if any(y == real_integral(s, f(k)) for k in nat)}))
+    show(any(any(real_negligible(k) and (all(implies(x in s - k, tendsto_real(lambda k1: f(k1, x), g(x), sequentially)) for x in real) and (real_integrable_on(g, s) and tendsto_real(lambda k1: real_integral(s, f(k1)), real_integral(s, g), sequentially))) for k in real_sets) for g in real_functions))
+    # HOL Light writes the set of the integrals as {real_integral s (f k) | k IN (:num)}
+    e: gspec(Pred[real](lambda v: any(setspec(v, k in Set[nat].univ, real_integral(s, f(k))) for k in nat))) == {y for y in real if any(y == real_integral(s, f(k)) for k in nat)} = L.gspec_setspec_univ
+    hb2: real_bounded(gspec(Pred[real](lambda v: any(setspec(v, k in Set[nat].univ, real_integral(s, f(k))) for k in nat)))) = by(e, hb)
+    return L.real_beppo_levi_monotone_convergence_increasing_conj
+
+
+@theorem(theory="realintegral")
+def real_beppo_levi_increasing(f: Fn[nat, real, real], s: Set[real]):
+    given(hi=all(real_integrable_on(f(k), s) for k in nat), hm=all(all(implies(x in s, f(k, x) <= f(Suc(k), x)) for x in real) for k in nat),
+          hb=real_bounded({y for y in real if any(y == real_integral(s, f(k)) for k in nat)}))
+    show(any(any(real_negligible(k) and all(implies(x in s - k, tendsto_real(lambda k1: f(k1, x), g(x), sequentially)) for x in real) for k in real_sets) for g in real_functions))
+    e: gspec(Pred[real](lambda v: any(setspec(v, k in Set[nat].univ, real_integral(s, f(k))) for k in nat))) == {y for y in real if any(y == real_integral(s, f(k)) for k in nat)} = L.gspec_setspec_univ
+    hb2: real_bounded(gspec(Pred[real](lambda v: any(setspec(v, k in Set[nat].univ, real_integral(s, f(k))) for k in nat)))) = by(e, hb)
+    r: any(any(real_negligible(k) and (all(implies(x in s - k, tendsto_real(lambda k1: f(k1, x), g(x), sequentially)) for x in real) and (real_integrable_on(g, s) and tendsto_real(lambda k1: real_integral(s, f(k1)), real_integral(s, g), sequentially))) for k in real_sets) for g in real_functions) = L.real_beppo_levi_monotone_convergence_increasing_conj
+    g, r1 = choose(r)
+    k, r2 = choose(r1)
+    kn = L.conjD1(r2)
+    kt = L.conjD1(L.conjD2(r2))
+    both: real_negligible(k) and all(implies(x in s - k, tendsto_real(lambda k1: f(k1, x), g(x), sequentially)) for x in real) = L.conjI(kn, kt)
+    ex: any(real_negligible(k) and all(implies(x in s - k, tendsto_real(lambda k1: f(k1, x), g(x), sequentially)) for x in real) for k in real_sets) = by(witness=k)
+    return by(witness=g)
+
+
+@theorem(theory="realintegral")
+def real_monotone_convergence_increasing(f: Fn[nat, real, real], g: Fn[real, real], s: Set[real]):
+    given(hi=all(real_integrable_on(f(k), s) for k in nat), hm=all(all(implies(x in s, f(k, x) <= f(Suc(k), x)) for x in real) for k in nat),
+          ht=all(implies(x in s, tendsto_real(lambda k: f(k, x), g(x), sequentially)) for x in real),
+          hb=real_bounded({y for y in real if any(y == real_integral(s, f(k)) for k in nat)}))
+    show(real_integrable_on(g, s) and tendsto_real(lambda k: real_integral(s, f(k)), real_integral(s, g), sequentially))
+    e: gspec(Pred[real](lambda v: any(setspec(v, k in Set[nat].univ, real_integral(s, f(k))) for k in nat))) == {y for y in real if any(y == real_integral(s, f(k)) for k in nat)} = L.gspec_setspec_univ
+    hb2: real_bounded(gspec(Pred[real](lambda v: any(setspec(v, k in Set[nat].univ, real_integral(s, f(k))) for k in nat)))) = by(e, hb)
+    r: any(any(real_negligible(k) and (all(implies(x in s - k, tendsto_real(lambda k1: f(k1, x), g1(x), sequentially)) for x in real) and (real_integrable_on(g1, s) and tendsto_real(lambda k1: real_integral(s, f(k1)), real_integral(s, g1), sequentially))) for k in real_sets) for g1 in real_functions) = L.real_beppo_levi_monotone_convergence_increasing_conj
+    g1, r1 = choose(r)
+    k, r2 = choose(r1)
+    kn = L.conjD1(r2)
+    r3 = L.conjD2(r2)
+    kt = L.conjD1(r3)
+    r4 = L.conjD2(r3)
+    gi: real_integrable_on(g1, s) = L.conjD1(r4)
+    gl: tendsto_real(lambda k1: real_integral(s, f(k1)), real_integral(s, g1), sequentially) = L.conjD2(r4)
+    # Outside the negligible set the two limits of f k x agree, so g is g1 up to a spike.
+    nt: ~trivial_limit(sequentially) = L.trivial_limit_sequentially
+    for x in real:
+        if x in s - k:
+            xs: x in s = by(auto, L.member_diff)
+            t1: tendsto_real(lambda k1: f(k1, x), g1(x), sequentially) = kt
+            t2: tendsto_real(lambda k1: f(k1, x), g(x), sequentially) = ht
+            same: g(x) == g1(x) = L.reallim_unique(nt, t2, t1)
+    i2: real_integrable_on(g, s) = L.real_integrable_spike(kn, same, gi)
+    eq: real_integral(s, g1) == real_integral(s, g) = L.real_integral_spike(kn, same)
+    lim: tendsto_real(lambda k1: real_integral(s, f(k1)), real_integral(s, g), sequentially) = by(eq, gl)
+    return L.conjI(i2, lim)
