@@ -195,7 +195,7 @@ class LeanTest(unittest.TestCase):
 
     def test_constants_without_meaning_are_refused(self):
         T = TConst("set", RealType)
-        for t in (Const("countable", TFun(T, BoolType))(Var("s", T)),
+        for t in (Const("real_compact", TFun(T, BoolType))(Var("s", T)),
                   Const("mystery", RealType)):
             with self.assertRaisesRegex(lean.LeanError, "nothing in HolPy says"):
                 lean.meaning(t.head, self.items)
