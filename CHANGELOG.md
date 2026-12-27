@@ -64,8 +64,9 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   no proof written in Python could cite it. Two imported statements of `realgamma`
   (`real_differentiable_atreal_recip_gamma`, `euler_has_real_integral_gamma`) are stored
   earlier, so that the statements proved from them can cite them; no statement changed.
-- 56 of those tests run normally again and compare each result with a numerical value. Three
-  keep the mark, each with the name of the missing feature.
+- 56 of the 59 `holpy.integral` tests marked as expected failures run normally again and compare
+  each result with a numerical value. Three keep the mark, each with the name of the missing
+  feature.
 
 ### Fixed
 
