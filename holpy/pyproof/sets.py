@@ -65,7 +65,14 @@ class _Sets:
             if (isinstance(f, ast.Subscript) and isinstance(f.value, ast.Name)
                     and f.value.id == "Set"):
                 return True
-        return False
+        return self.is_typed_univ(e)
+
+    @staticmethod
+    def is_typed_univ(e: ast.expr) -> bool:
+        """``Set[T].univ``: the set of all elements of ``T``."""
+        return (isinstance(e, ast.Attribute) and e.attr == "univ"
+                and isinstance(e.value, ast.Subscript) and isinstance(e.value.value, ast.Name)
+                and e.value.value.id == "Set")
 
     def read_set_syntax(self, e: ast.expr) -> Term:
         if isinstance(e, ast.Dict):
@@ -75,6 +82,9 @@ class _Sets:
             return self.set_display(e)
         if isinstance(e, ast.SetComp):
             return self.set_comprehension(e)
+        if isinstance(e, ast.Attribute):  # Set[T].univ
+            T = self.ann_type(e.value.slice, "Set")  # type: ignore[attr-defined]
+            return Const("univ", set_type(T))
         assert isinstance(e, ast.Call)
         if isinstance(e.func, ast.Subscript):  # Set[T]()
             if e.args:
