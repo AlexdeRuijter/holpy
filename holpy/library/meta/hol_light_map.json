@@ -1,5 +1,5 @@
 {
-  "_about": "How HolPy types and constants are read in HOL Light when an import certificate is made or rechecked. 'type' is the canonical text of the HolPy constant's type (holpy.certificates.canon) and is left out for a polymorphic constant, whose HOL Light type is then the translation of the type it has in the statement. 'const' names a HOL Light constant; 'term' gives a closed HOL Light term in the raw form. 'syntax' only shapes the readable script and is not relied on: HOL Light prints back the raw term it proved, and that is compared. 'obligations' are the HolPy axioms or definitions that say what the constant means; each must itself hold in HOL Light under this map. Where the systems define a constant differently (real_negligible, Union), the obligation is a theorem that HolPy proves from its own definition and that determines the constant; it is stored before every import that mentions the constant, so its proof cannot rest on one.",
+  "_about": "How HolPy types and constants are read in HOL Light when an import certificate is made or rechecked. 'type' is the canonical text of the HolPy constant's type (holpy.certificates.canon) and is left out for a polymorphic constant, whose HOL Light type is then the translation of the type it has in the statement. 'const' names a HOL Light constant; 'term' gives a closed HOL Light term in the raw form. 'syntax' only shapes the readable script and is not relied on: HOL Light prints back the raw term it proved, and that is compared. 'obligations' are the HolPy axioms or definitions that say what the constant means; each must itself hold in HOL Light under this map. Where the systems define a constant differently (real_negligible, Union, exp, sin, cos, pi), the obligations are theorems that HolPy proves from its own definition and that determine the constant; they are stored before every import that mentions the constant, so their proofs cannot rest on one. For exp, sin, cos and pi HolPy also proves that they determine it (exp_unique_derivative, sin_cos_unique_derivative, pi_unique). 'context' names the HOL Light session that defines the constant (core if absent); a statement is proved in the largest session its constants ask for.",
   "types": {
     "bool": "(T bool)",
     "fun": "(T fun $0 $1)",
@@ -76,7 +76,9 @@
     {"holpy": "Union", "const": "UNIONS", "syntax": ["prefix", "UNIONS"], "obligations": ["set.member_Union"]},
     {"holpy": "diff", "const": "DIFF", "syntax": ["infix", "DIFF"], "obligations": ["set.diff_def"]},
     {"holpy": "image", "const": "IMAGE", "syntax": ["prefix", "IMAGE"], "obligations": ["set.image_def"]},
-    {"holpy": "countable", "const": "COUNTABLE", "syntax": ["prefix", "COUNTABLE"]},
+    {"holpy": "countable", "const": "COUNTABLE", "syntax": ["prefix", "COUNTABLE"], "obligations": ["set.countable_def"]},
+    {"holpy": "gspec", "const": "GSPEC", "syntax": ["prefix", "GSPEC"], "obligations": ["set.gspec_def"]},
+    {"holpy": "setspec", "const": "SETSPEC", "syntax": ["prefix", "SETSPEC"], "obligations": ["set.setspec_def"]},
     {"holpy": "comp_fun", "const": "o", "syntax": ["infix", "o"], "obligations": ["function.comp_fun_def"]},
     {"holpy": "nat_interval", "type": "(T fun (T nat) (T fun (T nat) (T set (T nat))))", "const": "..", "syntax": ["infix", ".."], "obligations": ["iterate.nat_interval_def"]},
     {"holpy": "from", "type": "(T fun (T nat) (T set (T nat)))", "const": "from", "syntax": ["prefix", "from"], "obligations": ["misc.from_def"], "context": "analysis"},
@@ -120,6 +122,14 @@
     {"holpy": "real_closed", "const": "real_closed", "syntax": ["prefix", "real_closed"], "obligations": ["metric.real_closed_def"], "context": "analysis"},
     {"holpy": "real_bounded", "const": "real_bounded", "syntax": ["prefix", "real_bounded"], "obligations": ["metric.real_bounded_def"], "context": "analysis"},
     {"holpy": "real_compact", "const": "real_compact", "syntax": ["prefix", "real_compact"], "context": "analysis"},
-    {"holpy": "is_realinterval", "const": "is_realinterval", "syntax": ["prefix", "is_realinterval"], "obligations": ["misc.is_realinterval_def"], "context": "analysis"}
+    {"holpy": "is_realinterval", "const": "is_realinterval", "syntax": ["prefix", "is_realinterval"], "obligations": ["misc.is_realinterval_def"], "context": "analysis"},
+    {"holpy": "exp", "const": "exp", "syntax": ["prefix", "exp"], "obligations": ["transcendentals.has_real_derivative_exp", "transcendentals.real_exp_0"], "context": "analysis"},
+    {"holpy": "sin", "const": "sin", "syntax": ["prefix", "sin"], "obligations": ["transcendentals.has_real_derivative_sin", "transcendentals.has_real_derivative_cos", "transcendentals.real_sin_0", "transcendentals.real_cos_0"], "context": "analysis"},
+    {"holpy": "cos", "const": "cos", "syntax": ["prefix", "cos"], "obligations": ["transcendentals.has_real_derivative_sin", "transcendentals.has_real_derivative_cos", "transcendentals.real_sin_0", "transcendentals.real_cos_0"], "context": "analysis"},
+    {"holpy": "log", "const": "log", "syntax": ["prefix", "log"], "obligations": ["transcendentals.log_def"], "context": "analysis"},
+    {"holpy": "pi", "const": "pi", "syntax": ["atom", "pi"], "obligations": ["transcendentals.pi_works"], "context": "analysis"},
+    {"holpy": "power", "type": "(T fun (T real) (T fun (T real) (T real)))", "const": "rpow", "syntax": ["infix", "rpow"], "obligations": ["transcendentals.real_real_power_def"], "context": "analysis"},
+    {"holpy": "product", "const": "product", "syntax": ["prefix", "product"], "obligations": ["products.product_def"]},
+    {"holpy": "gamma", "const": "gamma", "syntax": ["prefix", "gamma"], "obligations": ["realgamma.gamma_def"], "context": "gamma"}
   ]
 }
