@@ -4474,3 +4474,93 @@ def atn_inv_sqrt_3():
     lo: -(pi / 2) < pi / 6 = by(linarith, pp)
     hi: pi / 6 < pi / 2 = by(linarith, pp)
     return_: atn(real(1) / 3 * power(real(3), real(1) / 2)) == atn(tan(pi / 6)) == pi / 6 = by(t, L.tan_atn)
+
+
+# What the HOL Light map reads exp, sin, cos and pi as rests on these: the facts used as
+# their obligations (derivative and value at 0; least positive zero of sin) leave no choice.
+
+@theorem(theory="transcendentals")
+def exp_unique_derivative(f: Fn[real, real], x: real):
+    given(h=all(has_real_derivative(f, f(t), atreal(t)) for t in real), h0=f(0) == 1)
+    show(f(x) == exp(x))
+    for t in real:
+        i: has_real_derivative(lambda t: t, 1, atreal(t)) = L.has_real_derivative_id
+        m0: has_real_derivative(lambda t: -t, -1, atreal(t)) = by(L.has_real_derivative_neg, i)
+        m: has_real_derivative(uminus, -1, atreal(t)) = by(m0)
+        e2: has_real_derivative(exp, exp(-t), atreal(-t)) = L.has_real_derivative_exp
+        c2: has_real_derivative(lambda t: exp(-t), exp(-t) * -1, atreal(t)) = by(L.real_diff_chain_atreal, m, e2)
+        ft: has_real_derivative(f, f(t), atreal(t)) = by(h)
+        p: has_real_derivative(lambda t: f(t) * exp(-t), f(t) * (exp(-t) * -1) + f(t) * exp(-t), atreal(t)) = by(L.has_real_derivative_mul_atreal, ft, c2)
+        z: f(t) * (exp(-t) * -1) + f(t) * exp(-t) == 0 = by(ring)
+        assert has_real_derivative(lambda t: f(t) * exp(-t), 0, atreal(t)), by(z, p)
+    ex: any(all(f(t) * exp(-t) == c for t in real) for c in real) = L.real_derivative_zero_const
+    c0 = choose(ex)
+    hc: all(f(t) * exp(-t) == c0 for t in real)
+    q1: f(x) * exp(-x) == c0 = by(hc)
+    q2: f(0) * exp(-0) == c0 = by(hc)
+    n0: -real(0) == 0 = by(linarith)
+    e00: exp(-0) == exp(0) == 1 = by(n0, L.real_exp_0)
+    q3: c0 == f(0) * exp(-0) == 1 * exp(-0) == 1 * 1 == 1 = by(q2, h0, e00, L.real_mul_lid)
+    a: exp(x + -x) == exp(x) * exp(-x) = L.real_exp_add
+    b: x + -x == 0 = by(linarith)
+    xx: exp(x) * exp(-x) == exp(x + -x) == exp(0) == 1 = by(a, b, L.real_exp_0)
+    assert f(x) == f(x) * 1 == f(x) * (exp(x) * exp(-x)) == exp(x) * (f(x) * exp(-x)) == exp(x) * c0 == exp(x) * 1 == exp(x), by(L.real_mul_rid, xx, L.real_mul_swap3, q1, q3, L.real_mul_rid)
+
+
+@theorem(theory="transcendentals")
+def pi_unique(p: real):
+    given(hp=0 < p, hs=sin(p) == 0, hm=all(implies(0 < x, implies(x < p, ~(sin(x) == 0))) for x in real))
+    show(p == pi)
+    w: 0 < pi and (sin(pi) == 0 and all(implies(0 < z, implies(z < pi, ~(sin(z) == 0))) for z in real)) = L.pi_works
+    w1: 0 < pi = L.conjD1
+    w0: sin(pi) == 0 and all(implies(0 < z, implies(z < pi, ~(sin(z) == 0))) for z in real) = L.conjD2
+    w2: sin(pi) == 0 = L.conjD1
+    w3: all(implies(0 < z, implies(z < pi, ~(sin(z) == 0))) for z in real) = L.conjD2
+    if pi < p:
+        n1: ~(sin(pi) == 0) = by(hm, w1)
+        assert False, by(auto, n1, w2)
+    if p < pi:
+        n2: ~(sin(p) == 0) = by(w3, hp)
+        assert False, by(auto, n2, hs)
+    a: ~(pi < p) = auto
+    b: ~(p < pi) = auto
+    assert p == pi, by(linarith, a, b)
+
+
+@theorem(theory="transcendentals")
+def sin_cos_unique_derivative(s: Fn[real, real], c: Fn[real, real], x: real):
+    given(hs=all(has_real_derivative(s, c(t), atreal(t)) for t in real),
+          hc=all(has_real_derivative(c, -s(t), atreal(t)) for t in real),
+          s0=s(0) == 0, c0=c(0) == 1)
+    show((s(x) == sin(x)) & (c(x) == cos(x)))
+    for t in real:
+        ds: has_real_derivative(s, c(t), atreal(t)) = by(hs)
+        dc: has_real_derivative(c, -s(t), atreal(t)) = by(hc)
+        dsin: has_real_derivative(sin, cos(t), atreal(t)) = L.has_real_derivative_sin
+        dcos: has_real_derivative(cos, -sin(t), atreal(t)) = L.has_real_derivative_cos
+        u: has_real_derivative(lambda t: s(t) - sin(t), c(t) - cos(t), atreal(t)) = by(L.has_real_derivative_sub, ds, dsin)
+        v: has_real_derivative(lambda t: c(t) - cos(t), -s(t) - -sin(t), atreal(t)) = by(L.has_real_derivative_sub, dc, dcos)
+        uu: has_real_derivative(lambda t: (s(t) - sin(t)) * (s(t) - sin(t)), (s(t) - sin(t)) * (c(t) - cos(t)) + (c(t) - cos(t)) * (s(t) - sin(t)), atreal(t)) = by(L.has_real_derivative_mul_atreal, u, u)
+        vv: has_real_derivative(lambda t: (c(t) - cos(t)) * (c(t) - cos(t)), (c(t) - cos(t)) * (-s(t) - -sin(t)) + (-s(t) - -sin(t)) * (c(t) - cos(t)), atreal(t)) = by(L.has_real_derivative_mul_atreal, v, v)
+        w: has_real_derivative(lambda t: (s(t) - sin(t)) * (s(t) - sin(t)) + (c(t) - cos(t)) * (c(t) - cos(t)), (s(t) - sin(t)) * (c(t) - cos(t)) + (c(t) - cos(t)) * (s(t) - sin(t)) + ((c(t) - cos(t)) * (-s(t) - -sin(t)) + (-s(t) - -sin(t)) * (c(t) - cos(t))), atreal(t)) = by(L.has_real_derivative_add, uu, vv)
+        z: (s(t) - sin(t)) * (c(t) - cos(t)) + (c(t) - cos(t)) * (s(t) - sin(t)) + ((c(t) - cos(t)) * (-s(t) - -sin(t)) + (-s(t) - -sin(t)) * (c(t) - cos(t))) == 0 = by(ring)
+        assert has_real_derivative(lambda t: (s(t) - sin(t)) * (s(t) - sin(t)) + (c(t) - cos(t)) * (c(t) - cos(t)), 0, atreal(t)), by(z, w)
+    ex: any(all((s(t) - sin(t)) * (s(t) - sin(t)) + (c(t) - cos(t)) * (c(t) - cos(t)) == k for t in real) for k in real) = L.real_derivative_zero_const
+    k0 = choose(ex)
+    hk: all((s(t) - sin(t)) * (s(t) - sin(t)) + (c(t) - cos(t)) * (c(t) - cos(t)) == k0 for t in real)
+    q1: (s(x) - sin(x)) * (s(x) - sin(x)) + (c(x) - cos(x)) * (c(x) - cos(x)) == k0 = by(hk)
+    q2: (s(0) - sin(0)) * (s(0) - sin(0)) + (c(0) - cos(0)) * (c(0) - cos(0)) == k0 = by(hk)
+    sn0: sin(0) == 0 = L.real_sin_0
+    cs0: cos(0) == 1 = L.real_cos_0
+    d1: s(0) - sin(0) == 0 = by(linarith, s0, sn0)
+    d2: c(0) - cos(0) == 0 = by(linarith, c0, cs0)
+    q3: (s(0) - sin(0)) * (s(0) - sin(0)) + (c(0) - cos(0)) * (c(0) - cos(0)) == real(0) * 0 + (c(0) - cos(0)) * (c(0) - cos(0)) == real(0) * 0 + real(0) * 0 = by(d1, d2)
+    q4: real(0) * 0 + real(0) * 0 == 0 = by(ring)
+    k: k0 == (s(0) - sin(0)) * (s(0) - sin(0)) + (c(0) - cos(0)) * (c(0) - cos(0)) == real(0) * 0 + real(0) * 0 == 0 = by(q2, q3, q4)
+    sq: power(s(x) - sin(x), nat(2)) + power(c(x) - cos(x), nat(2)) == 0 = by(arith, q1, k)
+    both: (s(x) - sin(x) == 0) & (c(x) - cos(x) == 0) = by(L.real_sos_eq_0, sq)
+    b1: s(x) - sin(x) == 0 = L.conjD1
+    b2: c(x) - cos(x) == 0 = by(L.conjD2, both)
+    r1: s(x) == sin(x) = by(linarith, b1)
+    r2: c(x) == cos(x) = by(linarith, b2)
+    assert (s(x) == sin(x)) & (c(x) == cos(x)), by(auto, r1, r2)
