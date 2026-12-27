@@ -21,5 +21,5 @@ python3 -m holpy.certificates.build          # non-zero if any statement is not 
 # The OCaml version is part of the comparison: the certificates were made with the OCaml that
 # the pinned runner image installs (Ubuntu 24.04: 4.14.1), so another version fails here
 # instead of being silently accepted. Moving it is a change of its own that re-runs every certificate.
-git diff --exit-code -- certificates holpy/library/meta ':!certificates/hol_light/run_output.txt' ':!certificates/hol_light/run_output_analysis.txt' \
+git diff --exit-code -- certificates holpy/library/meta ':!certificates/hol_light/run_output.txt' ':!certificates/hol_light/run_output_analysis.txt' ':!certificates/hol_light/run_output_gamma.txt' \
   || { echo "certificate files differ from a fresh run (or OCaml is not the pinned version): commit the regenerated files" >&2; exit 1; }
