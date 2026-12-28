@@ -277,6 +277,10 @@
     "source": "hol_light",
     "name": "REALLIM_1_OVER_N"
   },
+  "realintegral.real_indefinite_integral_continuous_conj": {
+    "source": "hol_light",
+    "name": "REAL_INDEFINITE_INTEGRAL_CONTINUOUS"
+  },
   "realintegral.has_real_integral_is_0": {
     "source": "hol_light",
     "name": "HAS_REAL_INTEGRAL_IS_0"

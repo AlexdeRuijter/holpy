@@ -30,9 +30,10 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   that had no proof have pyproof proofs, among them measurability of bounded open and compact
   sets, integrability on any subinterval, integrals over finite unions and continuous additive
   functions being linear. The fourteen facts that only the old theory `integral` had (splitting
-  at a point, difference of sets, translation) are proved in `realintegral`. No new import and no
-  statement changed; a few theorems moved after the lemmas their proofs use.
-  `real_indefinite_integral_continuous` stays without a proof.
+  at a point, difference of sets, translation) are proved in `realintegral`. No statement
+  changed; a few theorems moved after the lemmas their proofs use.
+  `real_indefinite_integral_continuous`, for any integrable function, is proved from one new HOL
+  Light import, `REAL_INDEFINITE_INTEGRAL_CONTINUOUS`.
 - **Convexity, means and logarithm facts are proved** (library). All 39 statements of
   `realseries` on convex functions that had no proof, and 49 of `transcendentals`: convexity of
   exp, -log and real powers, AM-GM, Young and Hölder, log-convexity, the arctangent formulas

@@ -3931,6 +3931,28 @@
   "statement_sha256": "54ff5a28d9dd27201bcb0998792fa1acbe6f9756fe1be68233f1c3f398ae14fb",
   "target_sha256": "6981da8c4fdabc1bb7fdba90048012506c7bfa98d7ad26318c1e53949185ed02"
  },
+ "realintegral.real_indefinite_integral_continuous_conj": {
+  "context": "analysis",
+  "name": "REAL_INDEFINITE_INTEGRAL_CONTINUOUS",
+  "obligations": [
+   "logic_base.conjD1",
+   "logic_base.conjD2",
+   "logic_base.conjI",
+   "logic_base.exE",
+   "logic_base.exI",
+   "misc.real_closed_interval_def",
+   "real.real_abs_def",
+   "real.real_less_def",
+   "real.real_minus_def",
+   "realintegral.real_integrable_on_def",
+   "realintegral.real_integral_def"
+  ],
+  "result": "proved",
+  "script_sha256": "9c6430d4b78a1cddf7d087245f44e5289b91b8b8ca33667c77cbcfdddf79a3bb",
+  "source": "hol_light",
+  "statement_sha256": "308b1bf7f7a455b3768eff0d6412e829b1e6eeb34280b2a4399814811631a734",
+  "target_sha256": "cf0874d2cab0913004f9507ed8b92f994a25e7de16470ecc19ca7ff3fb515389"
+ },
  "realintegral.real_integrable_continuous": {
   "context": "analysis",
   "name": "REAL_INTEGRABLE_CONTINUOUS",
