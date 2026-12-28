@@ -2935,3 +2935,498 @@ def real_partial_sums_le_infsum(f: Fn[nat, real], n: nat, s: Set[nat]):
             x1: x in s = L.conjD1(xs)
     sub: s & nat_interval(0, n) <= s = L.subsetI
     return L.real_partial_sums_le_infsum_gen(fi, sub, pos, h)
+
+
+@theorem(theory="realanalysis")
+def rea_series_cauchy_uniform(P: Pred[a], f: Fn[a, nat, real], s: Set[nat]):
+    show(any(all(implies(0 < e, any(all(all(implies(N <= n and P(x), abs(sum(s & nat_interval(0, n), f(x)) - l(x)) < e) for x in a) for n in nat) for N in nat)) for e in real) for l in real_functions)
+         == all(implies(0 < e, any(all(all(all(implies(N <= m and P(x), abs(sum(s & nat_interval(m, n), f(x))) < e) for x in a) for n in nat) for m in nat) for N in nat)) for e in real))
+    if any(all(implies(0 < e, any(all(all(implies(N <= n and P(x), abs(sum(s & nat_interval(0, n), f(x)) - l(x)) < e) for x in a) for n in nat) for N in nat)) for e in real) for l in real_functions):
+        h1: any(all(implies(0 < e, any(all(all(implies(N <= n and P(x), abs(sum(s & nat_interval(0, n), f(x)) - l(x)) < e) for x in a) for n in nat) for N in nat)) for e in real) for l in real_functions) = auto
+        l = choose(h1)
+        H: all(implies(0 < e, any(all(all(implies(N <= n and P(x), abs(sum(s & nat_interval(0, n), f(x)) - l(x)) < e) for x in a) for n in nat) for N in nat)) for e in real) = auto
+        for e in real:
+            if 0 < e:
+                e2: 0 < e / 2 = linarith
+                g1: any(all(all(implies(N <= n and P(x), abs(sum(s & nat_interval(0, n), f(x)) - l(x)) < e / 2) for x in a) for n in nat) for N in nat) = H
+                N = choose(g1)
+                for m in nat:
+                    for n in nat:
+                        for x in a:
+                            if N + 1 <= m and P(x):
+                                mm: N + 1 <= m = L.conjD1
+                                px: P(x) = L.conjD2
+                                if m <= n:
+                                    mn: m <= n = auto
+                                    u1: N <= n = by(arith, mm, mn)
+                                    u2: N <= m - 1 = by(arith, mm)
+                                    a1: N <= n and P(x) = L.conjI(u1, px)
+                                    a2: N <= m - 1 and P(x) = L.conjI(u2, px)
+                                    big: abs(sum(s & nat_interval(0, n), f(x)) - l(x)) < e / 2 = auto
+                                    small: abs(sum(s & nat_interval(0, m - 1), f(x)) - l(x)) < e / 2 = auto
+                                    le: m - 1 <= n = by(arith, mm, mn)
+                                    sp: sum(s & nat_interval(0, n), f(x)) == sum(s & nat_interval(0, m - 1), f(x)) + sum(s & nat_interval(m - 1 + 1, n), f(x)) = L.sum_inter_natseg_split(le)
+                                    m1: m - 1 + 1 == m = by(arith, mm)
+                                    sp2: sum(s & nat_interval(0, n), f(x)) == sum(s & nat_interval(0, m - 1), f(x)) + sum(s & nat_interval(m, n), f(x)) = by(m1, sp)
+                                    r1: abs(sum(s & nat_interval(m, n), f(x))) < e = by(linarith, big, small, sp2)
+                                if ~(m <= n):
+                                    nm: ~(m <= n) = auto
+                                    for y in nat:
+                                        i1: (y in s & nat_interval(m, n)) == (y in s and y in nat_interval(m, n)) = L.member_inter_iff
+                                        i2: (y in nat_interval(m, n)) == (m <= y and y <= n) = L.member_natseg
+                                        if y in s & nat_interval(m, n):
+                                            p1: m <= y and y <= n = by(auto, i1, i2)
+                                            p2: m <= y = L.conjD1(p1)
+                                            p3: y <= n = L.conjD2(p1)
+                                            le9: m <= n = by(linarith, p2, p3)
+                                            bad: false = by(auto, le9, nm)
+                                        q: (y in s & nat_interval(m, n)) == (y in Set[nat]()) = by(auto, L.member_empty)
+                                    emp: s & nat_interval(m, n) == Set[nat]() = L.member_ext
+                                    z0: sum(s & nat_interval(m, n), f(x)) == sum(Set[nat](), f(x)) = by(emp)
+                                    z1: sum(Set[nat](), f(x)) == 0 = L.sum_empty
+                                    z: sum(s & nat_interval(m, n), f(x)) == 0 = by(auto, z0, z1)
+                                    za: abs(sum(s & nat_interval(m, n), f(x))) == abs(real(0)) = by(z)
+                                    zb: abs(real(0)) == 0 = L.real_abs_0
+                                    ep: 0 < e = auto
+                                    r2: abs(sum(s & nat_interval(m, n), f(x))) < e = by(linarith, za, zb, ep)
+                                r: abs(sum(s & nat_interval(m, n), f(x))) < e = by(taut, r1, r2)
+                out: any(all(all(all(implies(M <= m and P(x), abs(sum(s & nat_interval(m, n), f(x))) < e) for x in a) for n in nat) for m in nat) for M in nat) = by(witness=N + 1)
+        right: all(implies(0 < e, any(all(all(all(implies(N <= m and P(x), abs(sum(s & nat_interval(m, n), f(x))) < e) for x in a) for n in nat) for m in nat) for N in nat)) for e in real) = auto
+    if all(implies(0 < e, any(all(all(all(implies(N <= m and P(x), abs(sum(s & nat_interval(m, n), f(x))) < e) for x in a) for n in nat) for m in nat) for N in nat)) for e in real):
+        C: all(implies(0 < e, any(all(all(all(implies(N <= m and P(x), abs(sum(s & nat_interval(m, n), f(x))) < e) for x in a) for n in nat) for m in nat) for N in nat)) for e in real) = auto
+        for x in a:
+            if P(x):
+                for e in real:
+                    if 0 < e:
+                        c1: any(all(all(all(implies(N <= m and P(y), abs(sum(s & nat_interval(m, n), f(y))) < e) for y in a) for n in nat) for m in nat) for N in nat) = C
+                        N = choose(c1)
+                        for m in nat:
+                            for n in nat:
+                                if greater_eq(m, N):
+                                    ge: N <= m = auto
+                                    k: abs(sum(s & nat_interval(m, n), f(x))) < e = auto
+                        w: any(all(all(implies(greater_eq(m, N), abs(sum(s & nat_interval(m, n), f(x))) < e) for n in nat) for m in nat) for N in nat) = by(witness=N)
+                c2: all(implies(0 < e, any(all(all(implies(greater_eq(m, N), abs(sum(s & nat_interval(m, n), f(x))) < e) for n in nat) for m in nat) for N in nat)) for e in real) = auto
+                sx: any(real_sums(f(x), l, s) for l in real) = by(L.real_series_cauchy, c2)
+                sm: real_summable(s, f(x)) = by(L.real_summable_def, sx)
+                ss: real_sums(f(x), real_infsum(s, f(x)), s) = by(L.real_sums_infsum, sm)
+                lim: tendsto_real(lambda n: sum(s & nat_interval(0, n), f(x)), real_infsum(s, f(x)), sequentially) = by(L.real_sums_def, ss)
+                T: all(implies(0 < e, any(all(implies(N <= n, abs(sum(s & nat_interval(0, n), f(x)) - real_infsum(s, f(x))) < e) for n in nat) for N in nat)) for e in real) = by(L.reallim_sequentially, lim)
+        for e in real:
+            if 0 < e:
+                e2: 0 < e / 2 = linarith
+                c3: any(all(all(all(implies(N <= m and P(x), abs(sum(s & nat_interval(m, n), f(x))) < e / 2) for x in a) for n in nat) for m in nat) for N in nat) = C
+                N = choose(c3)
+                for n in nat:
+                    for x in a:
+                        if N <= n and P(x):
+                            nn: N <= n = L.conjD1
+                            px: P(x) = L.conjD2
+                            tx: all(implies(0 < e, any(all(implies(M <= n, abs(sum(s & nat_interval(0, n), f(x)) - real_infsum(s, f(x))) < e) for n in nat) for M in nat)) for e in real) = T
+                            t2: any(all(implies(M <= k, abs(sum(s & nat_interval(0, k), f(x)) - real_infsum(s, f(x))) < e / 2) for k in nat) for M in nat) = tx
+                            M = choose(t2)
+                            m1: M <= n + M = linarith
+                            near: abs(sum(s & nat_interval(0, n + M), f(x)) - real_infsum(s, f(x))) < e / 2 = auto
+                            le: n <= n + M = linarith
+                            sp: sum(s & nat_interval(0, n + M), f(x)) == sum(s & nat_interval(0, n), f(x)) + sum(s & nat_interval(n + 1, n + M), f(x)) = L.sum_inter_natseg_split(le)
+                            u3: N <= n + 1 = by(arith, nn)
+                            cj: N <= n + 1 and P(x) = L.conjI(u3, px)
+                            tail: abs(sum(s & nat_interval(n + 1, n + M), f(x))) < e / 2 = auto
+                            r: abs(sum(s & nat_interval(0, n), f(x)) - real_infsum(s, f(x))) < e = by(linarith, near, tail, sp)
+                out2: any(all(all(implies(N <= n and P(x), abs(sum(s & nat_interval(0, n), f(x)) - real_infsum(s, f(x))) < e) for x in a) for n in nat) for N in nat) = by(witness=N)
+        left: any(all(implies(0 < e, any(all(all(implies(N <= n and P(x), abs(sum(s & nat_interval(0, n), f(x)) - l(x)) < e) for x in a) for n in nat) for N in nat)) for e in real) for l in real_functions) = by(witness=lambda x: real_infsum(s, f(x)))
+    return L.iffI
+
+
+@theorem(theory="realanalysis")
+def real_summable_pos_subset(f: Fn[nat, real], s: Set[nat], t: Set[nat]):
+    given(pos=all(implies(x in t, 0 <= f(x)) for x in nat), h=real_summable(t, f), sub=s <= t)
+    show(real_summable(s, f))
+    for n in nat:
+        if greater_eq(n, 0) and n in t:
+                nt: n in t = L.conjD2
+                p: 0 <= f(n) = pos
+                if n in s:
+                    v: (f(n) if n in s else 0) == f(n) = L.if_P
+                    a1: abs(f(n) if n in s else 0) <= f(n) = by(arith, v, p)
+                else:
+                    v2: (f(n) if n in s else 0) == 0 = L.if_not_P
+                    a2: abs(f(n) if n in s else 0) <= f(n) = by(arith, v2, p)
+                a: abs(f(n) if n in s else 0) <= f(n) = auto
+    ex: any(all(implies(greater_eq(n, N) and n in t, abs(f(n) if n in s else 0) <= f(n)) for n in nat) for N in nat) = by(witness=0)
+    cj: real_summable(t, f) and any(all(implies(greater_eq(n, N) and n in t, abs(f(n) if n in s else 0) <= f(n)) for n in nat) for N in nat) = L.conjI(h, ex)
+    g: real_summable(t, lambda i: f(i) if i in s else 0) = L.real_summable_comparison_conj(cj)
+    return L.real_summable_subset
+
+
+@theorem(theory="realanalysis")
+def real_summable_zeta_integer(m: nat, n: nat):
+    given(h=2 <= m)
+    show(real_summable(from_(n), lambda k: real_inverse(power(real(k), m))))
+    for e in real:
+        if 0 < e:
+            ev: eventually(lambda k: real_inverse(real(k)) < e, sequentially) = by(L.arch_eventually_inv)
+            for k in nat:
+                if real_inverse(real(k)) < e:
+                    p: 0 <= real(k) = auto
+                    if 0 < real(k):
+                        lt0: 0 < real_inverse(real(k)) = L.real_lt_inv
+                        q1: 0 <= real_inverse(real(k)) = by(linarith, lt0)
+                    if ~(0 < real(k)):
+                        np: ~(0 < real(k)) = auto
+                        z0: real(k) == 0 = by(arith, np, p)
+                        zi: real_inverse(real(k)) == real_inverse(real(0)) = by(z0)
+                        iz: real_inverse(real(0)) == 0 = L.real_inv_0
+                        q2: 0 <= real_inverse(real(k)) = by(linarith, zi, iz)
+                    q: 0 <= real_inverse(real(k)) = by(taut, q1, q2)
+                    a: abs(real_inverse(real(k)) - 0) < e = by(arith, q, real_inverse(real(k)) < e)
+            ev2: eventually(lambda k: abs(real_inverse(real(k)) - 0) < e, sequentially) = L.eventually_mono
+    g0: tendsto_real(lambda k: real_inverse(real(k)), 0, sequentially) = L.tendsto_real_def
+    d = L.real_series_diffs(g0, f=Fn[nat, real](lambda k: real_inverse(real(k))), k=1)
+    d2 = L.real_series_lmul(d, c=2)
+    sg: real_summable(from_(1), lambda k: 2 * (real_inverse(real(k)) - real_inverse(real(k + 1)))) = L.real_sums_summable(d2)
+    for k in nat:
+        if greater_eq(k, 1) and k in from_(1):
+                k1: 1 <= k = L.conjD1
+                kp: 0 < real(k) = by(arith, k1)
+                kq: 0 < real(k + 1) = by(arith, k1)
+                rk: 1 <= real(k) = by(arith, k1)
+                le2: power(real(k), 2) <= power(real(k), m) = by(L.real_pow_mono, h, rk)
+                sq: power(real(k), 2) == real(k) * real(k) = by(L.real_pow_2)
+                k2: real(k + 1) <= 2 * real(k) = by(arith, k1)
+                kp0: 0 <= real(k) = by(arith, k1)
+                k3: real(k) * real(k + 1) <= real(k) * (2 * real(k)) = L.real_le_lmul(kp0, k2)
+                prod: real(k) * real(k + 1) <= 2 * power(real(k), m) = by(linarith, k3, sq, le2)
+                pos: 0 < real(k) * real(k + 1) = L.real_lt_mul(kp, kq)
+                pm: 0 < power(real(k), m) = L.real_pow_lt
+                i1: real_inverse(2 * power(real(k), m)) <= real_inverse(real(k) * real(k + 1)) = L.real_le_inv2(pos, prod)
+                i2: real_inverse(2 * power(real(k), m)) == real_inverse(real(2)) * real_inverse(power(real(k), m)) = L.real_inv_mul
+                two: real(2) * real(1) / 2 == 1 = linarith
+                i3: real_inverse(real(2)) == 1 / 2 = L.real_inverse_divide
+                i4: real_inverse(2 * power(real(k), m)) == 1 / 2 * real_inverse(power(real(k), m)) = by(i2, i3)
+                half: real_inverse(power(real(k), m)) <= 2 * real_inverse(real(k) * real(k + 1)) = by(linarith, i1, i4)
+                nk: ~(real(k) == 0) = by(arith, kp)
+                nk1: ~(real(k + 1) == 0) = by(arith, kq)
+                l1: real_inverse(real(k)) * real(k) == 1 = L.real_mul_linv(nk)
+                l2: real_inverse(real(k + 1)) * real(k + 1) == 1 = L.real_mul_linv(nk1)
+                s1x: (real_inverse(real(k)) - real_inverse(real(k + 1))) * (real(k) * real(k + 1)) == (real_inverse(real(k)) * real(k)) * real(k + 1) - (real_inverse(real(k + 1)) * real(k + 1)) * real(k) = ring
+                t1x: (real_inverse(real(k)) * real(k)) * real(k + 1) == 1 * real(k + 1) = by(l1)
+                t2x: (real_inverse(real(k + 1)) * real(k + 1)) * real(k) == 1 * real(k) = by(l2)
+                plus: real(k + 1) == real(k) + 1 = by(arith)
+                s2x: (real_inverse(real(k)) - real_inverse(real(k + 1))) * (real(k) * real(k + 1)) == 1 = by(linarith, s1x, t1x, t2x, plus)
+                diff1: real_inverse(real(k) * real(k + 1)) == real_inverse(real(k)) - real_inverse(real(k + 1)) = L.real_mul_linv_uniq(s2x)
+                lp: 0 < real_inverse(power(real(k), m)) = L.real_lt_inv(pm)
+                nonneg: 0 <= real_inverse(power(real(k), m)) = by(linarith, lp)
+                ab: abs(real_inverse(power(real(k), m))) == real_inverse(power(real(k), m)) = by(arith, nonneg)
+                res: abs(real_inverse(power(real(k), m))) <= 2 * (real_inverse(real(k)) - real_inverse(real(k + 1))) = by(linarith, ab, half, diff1)
+    ex: any(all(implies(greater_eq(k, N) and k in from_(1), abs(real_inverse(power(real(k), m))) <= 2 * (real_inverse(real(k)) - real_inverse(real(k + 1)))) for k in nat) for N in nat) = by(witness=1)
+    cj: real_summable(from_(1), lambda k: 2 * (real_inverse(real(k)) - real_inverse(real(k + 1)))) and any(all(implies(greater_eq(k, N) and k in from_(1), abs(real_inverse(power(real(k), m))) <= 2 * (real_inverse(real(k)) - real_inverse(real(k + 1)))) for k in nat) for N in nat) = L.conjI(sg, ex)
+    s1: real_summable(from_(1), lambda k: real_inverse(power(real(k), m))) = L.real_summable_comparison_conj(cj)
+    q: real_summable(from_(1), lambda k: real_inverse(power(real(k), m))) == real_summable(from_(n), lambda k: real_inverse(power(real(k), m))) = L.real_summable_from_elsewhere_eq
+    return by(auto, q, s1)
+
+
+@theorem(theory="realanalysis")
+def power_real_series_conv_imp_absconv_weak(a: Fn[nat, real], s: Set[nat], w: real, z: real):
+    given(h=real_summable(s, lambda k: a(k) * power(z, k)), hw=abs(w) < abs(z))
+    show(real_summable(s, lambda k: abs(a(k)) * power(w, k)))
+    g: real_summable(s, lambda k: abs(a(k) * power(w, k))) = L.real_power_series_conv_imp_absconv(h, hw)
+    for k in nat:
+        if greater_eq(k, 0) and k in s:
+                v1: abs(abs(a(k)) * power(w, k)) == abs(a(k)) * abs(power(w, k)) = by(L.real_abs_mul, L.real_abs_abs)
+                v2: abs(a(k) * power(w, k)) == abs(a(k)) * abs(power(w, k)) = L.real_abs_mul
+                v: abs(abs(a(k)) * power(w, k)) == abs(a(k) * power(w, k)) = by(auto, v1, v2)
+                r: abs(abs(a(k)) * power(w, k)) <= abs(a(k) * power(w, k)) = by(arith, v)
+    ex: any(all(implies(greater_eq(k, N) and k in s, abs(abs(a(k)) * power(w, k)) <= abs(a(k) * power(w, k))) for k in nat) for N in nat) = by(witness=0)
+    cj: real_summable(s, lambda k: abs(a(k) * power(w, k))) and any(all(implies(greater_eq(k, N) and k in s, abs(abs(a(k)) * power(w, k)) <= abs(a(k) * power(w, k))) for k in nat) for N in nat) = L.conjI(g, ex)
+    return L.real_summable_comparison_conj(cj)
+
+
+NEW += [
+    ("real_series_absconv_imp_conv", {"name": "real_null_seq_bounded", "ty": "thm", "vars": {"f": "nat ⇒ real"},
+     "prop": "tendsto_real f 0 sequentially ⟶ (∃M. 0 ≤ M ∧ (∀n. abs (f n) ≤ M))"}),
+    ("real_null_seq_bounded", {"name": "real_cauchy_product_partial", "ty": "thm", "vars": {"x": "nat ⇒ real", "y": "nat ⇒ real", "n": "nat"},
+     "prop": "sum ({0..n}) (λk. sum ({0..k}) (λi. x i * y (k - i))) = sum ({0..n}) (λi. x i * sum ({0..n - i}) y)"}),
+    ("real_cauchy_product_partial", {"name": "real_convolution_null", "ty": "thm", "vars": {"x": "nat ⇒ real", "f": "nat ⇒ real"},
+     "prop": "real_summable (from 0) (λn. abs (x n)) ⟶ tendsto_real f 0 sequentially ⟶ tendsto_real (λn. sum ({0..n}) (λi. x i * f (n - i))) 0 sequentially"}),
+    ("real_convolution_null", {"name": "real_series_mul_left", "ty": "thm", "vars": {"x": "nat ⇒ real", "y": "nat ⇒ real", "a": "real", "b": "real"},
+     "prop": "real_sums x a (from 0) ⟶ real_sums y b (from 0) ⟶ real_summable (from 0) (λn. abs (x n)) ⟶ real_sums (λn. sum ({0..n}) (λi. x i * y (n - i))) (a * b) (from 0)"}),
+]
+
+
+@theorem(theory="realanalysis")
+def real_null_seq_bounded(f: Fn[nat, real]):
+    given(h=tendsto_real(f, 0, sequentially))
+    show(any(0 <= M and all(abs(f(n)) <= M for n in nat) for M in real))
+    u: all(implies(0 < e, any(all(implies(N <= n, abs(f(n) - 0) < e) for n in nat) for N in nat)) for e in real) = by(L.reallim_sequentially, h)
+    one: 0 < real(1) = linarith
+    v: any(all(implies(N <= n, abs(f(n) - 0) < 1) for n in nat) for N in nat) = u
+    N = choose(v)
+    for k in nat:
+        if k in nat_interval(0, N):
+            p: 0 <= abs(f(k)) = L.real_abs_pos
+    pos: all(implies(k in nat_interval(0, N), 0 <= abs(f(k))) for k in nat) = auto
+    fin: finite(nat_interval(0, N)) = L.finite_natseg
+    tot: sum(nat_interval(0, N), lambda k: abs(f(k))) <= sum(nat_interval(0, N), lambda k: abs(f(k))) = L.real_le_refl
+    each: all(implies(k in nat_interval(0, N), abs(f(k)) <= sum(nat_interval(0, N), lambda j: abs(f(j)))) for k in nat) = L.sum_pos_bound(fin, pos, tot)
+    pz: 0 <= sum(nat_interval(0, N), lambda k: abs(f(k))) = L.sum_pos_le(pos)
+    for n in nat:
+        if n <= N:
+            nl: n <= N = auto
+            z: 0 <= n = linarith
+            cj: 0 <= n and n <= N = L.conjI(z, nl)
+            ni: n in nat_interval(0, N) = by(L.member_natseg, cj)
+            b1: abs(f(n)) <= sum(nat_interval(0, N), lambda j: abs(f(j))) = each
+            r1: abs(f(n)) <= sum(nat_interval(0, N), lambda j: abs(f(j))) + 1 = by(linarith, b1)
+        if ~(n <= N):
+            nn: ~(n <= N) = auto
+            ge: N <= n = by(arith, nn)
+            t1: abs(f(n) - 0) < 1 = auto
+            t2: abs(f(n)) < 1 = by(L.real_sub_rzero, t1)
+            r2: abs(f(n)) <= sum(nat_interval(0, N), lambda j: abs(f(j))) + 1 = by(linarith, t2, pz)
+        r: abs(f(n)) <= sum(nat_interval(0, N), lambda j: abs(f(j))) + 1 = by(taut, r1, r2)
+    M0: 0 <= sum(nat_interval(0, N), lambda j: abs(f(j))) + 1 = by(linarith, pz)
+    al: all(abs(f(n)) <= sum(nat_interval(0, N), lambda j: abs(f(j))) + 1 for n in nat) = auto
+    both: 0 <= sum(nat_interval(0, N), lambda j: abs(f(j))) + 1 and all(abs(f(n)) <= sum(nat_interval(0, N), lambda j: abs(f(j))) + 1 for n in nat) = L.conjI(M0, al)
+    return by(witness=sum(nat_interval(0, N), lambda j: abs(f(j))) + 1)
+
+
+@theorem(theory="realanalysis")
+def real_cauchy_product_partial(x: Fn[nat, real], y: Fn[nat, real], n: nat):
+    show(sum(nat_interval(0, n), lambda k: sum(nat_interval(0, k), lambda i: x(i) * y(k - i))) == sum(nat_interval(0, n), lambda i: x(i) * sum(nat_interval(0, n - i), y)))
+    match n:
+        case 0:
+            a1: sum(nat_interval(0, 0), lambda k: sum(nat_interval(0, k), lambda i: x(i) * y(k - i))) == sum(nat_interval(0, 0), lambda i: x(i) * y(0 - i)) = L.sum_sing_natseg
+            a2: sum(nat_interval(0, 0), lambda i: x(i) * y(0 - i)) == x(0) * y(0 - 0) = L.sum_sing_natseg
+            a3: sum(nat_interval(0, 0), lambda i: x(i) * sum(nat_interval(0, 0 - i), y)) == x(0) * sum(nat_interval(0, 0 - 0), y) = L.sum_sing_natseg
+            z: 0 - 0 == 0 = by(arith)
+            a4: sum(nat_interval(0, 0 - 0), y) == sum(nat_interval(0, 0), y) = by(z)
+            a5: sum(nat_interval(0, 0), y) == y(0) = L.sum_sing_natseg
+            a6: y(0 - 0) == y(0) = by(z)
+            return by(auto, a1, a2, a3, a4, a5, a6)
+        case Suc(m):
+            ih = real_cauchy_product_partial(x, y, m)
+            p0: 0 < m + 1 = linarith
+            le0: 0 <= m + 1 = linarith
+            pm: m + 1 - 1 == m = by(arith)
+            l1: sum(nat_interval(0, m + 1), lambda k: sum(nat_interval(0, k), lambda i: x(i) * y(k - i))) == sum(nat_interval(0, m + 1 - 1), lambda k: sum(nat_interval(0, k), lambda i: x(i) * y(k - i))) + sum(nat_interval(0, m + 1), lambda i: x(i) * y(m + 1 - i)) = L.sum_clauses_right(p0, le0)
+            l2: sum(nat_interval(0, m + 1 - 1), lambda k: sum(nat_interval(0, k), lambda i: x(i) * y(k - i))) == sum(nat_interval(0, m), lambda k: sum(nat_interval(0, k), lambda i: x(i) * y(k - i))) = by(pm)
+            r1: sum(nat_interval(0, m + 1), lambda i: x(i) * sum(nat_interval(0, m + 1 - i), y)) == sum(nat_interval(0, m + 1 - 1), lambda i: x(i) * sum(nat_interval(0, m + 1 - i), y)) + x(m + 1) * sum(nat_interval(0, m + 1 - (m + 1)), y) = L.sum_clauses_right(p0, le0)
+            r2: sum(nat_interval(0, m + 1 - 1), lambda i: x(i) * sum(nat_interval(0, m + 1 - i), y)) == sum(nat_interval(0, m), lambda i: x(i) * sum(nat_interval(0, m + 1 - i), y)) = by(pm)
+            for i in nat:
+                if 0 <= i:
+                    if i <= m:
+                        im: i <= m = auto
+                        q0: 0 < m + 1 - i = by(arith, im)
+                        q1: 0 <= m + 1 - i = linarith
+                        q2: m + 1 - i - 1 == m - i = by(arith, im)
+                        s1: sum(nat_interval(0, m + 1 - i), y) == sum(nat_interval(0, m + 1 - i - 1), y) + y(m + 1 - i) = L.sum_clauses_right(q0, q1)
+                        s2: sum(nat_interval(0, m + 1 - i - 1), y) == sum(nat_interval(0, m - i), y) = by(q2)
+                        s3: sum(nat_interval(0, m + 1 - i), y) == sum(nat_interval(0, m - i), y) + y(m + 1 - i) = by(linarith, s1, s2)
+                        s4: x(i) * sum(nat_interval(0, m + 1 - i), y) == x(i) * (sum(nat_interval(0, m - i), y) + y(m + 1 - i)) = by(s3)
+                        s5: x(i) * (sum(nat_interval(0, m - i), y) + y(m + 1 - i)) == x(i) * sum(nat_interval(0, m - i), y) + x(i) * y(m + 1 - i) = L.real_add_ldistrib
+                        t: x(i) * sum(nat_interval(0, m + 1 - i), y) == x(i) * sum(nat_interval(0, m - i), y) + x(i) * y(m + 1 - i) = by(linarith, s4, s5)
+            r3: sum(nat_interval(0, m), lambda i: x(i) * sum(nat_interval(0, m + 1 - i), y)) == sum(nat_interval(0, m), lambda i: x(i) * sum(nat_interval(0, m - i), y) + x(i) * y(m + 1 - i)) = L.sum_eq_natseg
+            r4: sum(nat_interval(0, m), lambda i: x(i) * sum(nat_interval(0, m - i), y) + x(i) * y(m + 1 - i)) == sum(nat_interval(0, m), lambda i: x(i) * sum(nat_interval(0, m - i), y)) + sum(nat_interval(0, m), lambda i: x(i) * y(m + 1 - i)) = L.sum_add_natseg
+            l3: sum(nat_interval(0, m + 1), lambda i: x(i) * y(m + 1 - i)) == sum(nat_interval(0, m + 1 - 1), lambda i: x(i) * y(m + 1 - i)) + x(m + 1) * y(m + 1 - (m + 1)) = L.sum_clauses_right(p0, le0)
+            l4: sum(nat_interval(0, m + 1 - 1), lambda i: x(i) * y(m + 1 - i)) == sum(nat_interval(0, m), lambda i: x(i) * y(m + 1 - i)) = by(pm)
+            zz: m + 1 - (m + 1) == 0 = by(arith)
+            y0: sum(nat_interval(0, m + 1 - (m + 1)), y) == sum(nat_interval(0, 0), y) = by(zz)
+            y1: sum(nat_interval(0, 0), y) == y(0) = L.sum_sing_natseg
+            y2: x(m + 1) * sum(nat_interval(0, m + 1 - (m + 1)), y) == x(m + 1) * y(0) = by(y0, y1)
+            y3: x(m + 1) * y(m + 1 - (m + 1)) == x(m + 1) * y(0) = by(zz)
+            return by(linarith, ih, l1, l2, r1, r2, r3, r4, l3, l4, y2, y3)
+
+
+@theorem(theory="realanalysis")
+def real_convolution_null(x: Fn[nat, real], f: Fn[nat, real]):
+    given(hx=real_summable(from_(0), lambda n: abs(x(n))), hf=tendsto_real(f, 0, sequentially))
+    show(tendsto_real(lambda n: sum(nat_interval(0, n), lambda i: x(i) * f(n - i)), 0, sequentially))
+    K = real_infsum(from_(0), lambda n: abs(x(n)))
+    sm: real_sums(lambda n: abs(x(n)), real_infsum(from_(0), lambda n: abs(x(n))), from_(0)) = by(L.real_sums_infsum, hx)
+    tl: tendsto_real(lambda n: sum(nat_interval(0, n), lambda k: abs(x(k))), real_infsum(from_(0), lambda n: abs(x(n))), sequentially) = by(L.real_series_from, sm)
+    for n in nat:
+        for k in nat:
+            if k in from_(0):
+                p: 0 <= abs(x(k)) = L.real_abs_pos
+        nn: all(implies(k in from_(0), 0 <= abs(x(k))) for k in nat) = auto
+        a: sum(from_(0) & nat_interval(0, n), lambda k: abs(x(k))) <= real_infsum(from_(0), lambda n: abs(x(n))) = L.real_partial_sums_le_infsum(nn, hx)
+        e: from_(0) & nat_interval(0, n) == nat_interval(0, n) = L.from_inter_natseg
+        le: sum(nat_interval(0, n), lambda k: abs(x(k))) <= real_infsum(from_(0), lambda n: abs(x(n))) = by(e, a)
+    bound: all(sum(nat_interval(0, n), lambda k: abs(x(k))) <= real_infsum(from_(0), lambda n: abs(x(n))) for n in nat) = auto
+    z0: 0 <= sum(nat_interval(0, 0), lambda k: abs(x(k))) = by(L.sum_sing_natseg, L.real_abs_pos)
+    b0: sum(nat_interval(0, 0), lambda k: abs(x(k))) <= real_infsum(from_(0), lambda n: abs(x(n))) = bound
+    Kp: 0 <= real_infsum(from_(0), lambda n: abs(x(n))) = by(linarith, z0, b0)
+    bd: any(0 <= M and all(abs(f(n)) <= M for n in nat) for M in real) = by(L.real_null_seq_bounded, hf)
+    M = choose(bd)
+    Mp: 0 <= M = auto
+    Mb: all(abs(f(n)) <= M for n in nat) = auto
+    uf: all(implies(0 < e, any(all(implies(N <= n, abs(f(n) - 0) < e) for n in nat) for N in nat)) for e in real) = by(L.reallim_sequentially, hf)
+    ux: all(implies(0 < e, any(all(implies(N <= n, abs(sum(nat_interval(0, n), lambda k: abs(x(k))) - real_infsum(from_(0), lambda n: abs(x(n)))) < e) for n in nat) for N in nat)) for e in real) = by(L.reallim_sequentially, tl)
+    for e in real:
+        if 0 < e:
+            k1: ~(2 * (real_infsum(from_(0), lambda n: abs(x(n))) + 1) == 0) = by(arith, Kp)
+            m1: ~(2 * (M + 1) == 0) = by(arith, Mp)
+            d1: e / (2 * (real_infsum(from_(0), lambda n: abs(x(n))) + 1)) * (2 * (real_infsum(from_(0), lambda n: abs(x(n))) + 1)) == e = L.real_div_rmul(k1)
+            d2: e / (2 * (M + 1)) * (2 * (M + 1)) == e = L.real_div_rmul(m1)
+            Kq: 0 < 2 * (real_infsum(from_(0), lambda n: abs(x(n))) + 1) = by(linarith, Kp)
+            Mq: 0 < 2 * (M + 1) = by(linarith, Mp)
+            e1p: 0 < e / (2 * (real_infsum(from_(0), lambda n: abs(x(n))) + 1)) = L.real_lt_div(Kq)
+            e2p: 0 < e / (2 * (M + 1)) = L.real_lt_div(Mq)
+            g1: any(all(implies(N <= n, abs(f(n) - 0) < e / (2 * (real_infsum(from_(0), lambda n: abs(x(n))) + 1))) for n in nat) for N in nat) = uf
+            g2: any(all(implies(N <= n, abs(sum(nat_interval(0, n), lambda k: abs(x(k))) - real_infsum(from_(0), lambda n: abs(x(n)))) < e / (2 * (M + 1))) for n in nat) for N in nat) = ux
+            N1 = choose(g1)
+            N2 = choose(g2)
+            for n in nat:
+                if N1 + N2 <= n:
+                    nb: N1 + N2 <= n = auto
+                    le2: N2 <= n = by(arith, nb)
+                    z1: 0 <= N2 + 1 = linarith
+                    sp: sum(nat_interval(0, N2), lambda i: x(i) * f(n - i)) + sum(nat_interval(N2 + 1, n), lambda i: x(i) * f(n - i)) == sum(nat_interval(0, n), lambda i: x(i) * f(n - i)) = L.sum_combine_r
+                    spa: sum(nat_interval(0, N2), lambda i: abs(x(i))) + sum(nat_interval(N2 + 1, n), lambda i: abs(x(i))) == sum(nat_interval(0, n), lambda i: abs(x(i))) = L.sum_combine_r
+                    for i in nat:
+                        if 0 <= i:
+                            if i <= N2:
+                                iN: i <= N2 = auto
+                                big: N1 <= n - i = by(arith, iN, nb)
+                                s0: abs(f(n - i) - 0) < e / (2 * (real_infsum(from_(0), lambda n: abs(x(n))) + 1)) = auto
+                                s1: abs(f(n - i)) <= e / (2 * (real_infsum(from_(0), lambda n: abs(x(n))) + 1)) = by(arith, s0)
+                                ax: 0 <= abs(x(i)) = L.real_abs_pos
+                                s2: abs(x(i)) * abs(f(n - i)) <= abs(x(i)) * (e / (2 * (real_infsum(from_(0), lambda n: abs(x(n))) + 1))) = L.real_le_lmul(ax, s1)
+                                ab: abs(x(i) * f(n - i)) == abs(x(i)) * abs(f(n - i)) = L.real_abs_mul
+                                t1: abs(x(i) * f(n - i)) <= abs(x(i)) * (e / (2 * (real_infsum(from_(0), lambda n: abs(x(n))) + 1))) = by(linarith, s2, ab)
+                    for i in nat:
+                        if N2 + 1 <= i:
+                            if i <= n:
+                                mb: abs(f(n - i)) <= M = Mb
+                                ax2: 0 <= abs(x(i)) = L.real_abs_pos
+                                u2: abs(x(i)) * abs(f(n - i)) <= abs(x(i)) * M = L.real_le_lmul(ax2, mb)
+                                ab2: abs(x(i) * f(n - i)) == abs(x(i)) * abs(f(n - i)) = L.real_abs_mul
+                                t2: abs(x(i) * f(n - i)) <= abs(x(i)) * M = by(linarith, u2, ab2)
+                    fin1: finite(nat_interval(0, N2)) = L.finite_natseg
+                    fin2: finite(nat_interval(N2 + 1, n)) = L.finite_natseg
+                    A1: abs(sum(nat_interval(0, N2), lambda i: x(i) * f(n - i))) <= sum(nat_interval(0, N2), lambda i: abs(x(i) * f(n - i))) = L.sum_abs_natseg
+                    A2: sum(nat_interval(0, N2), lambda i: abs(x(i) * f(n - i))) <= sum(nat_interval(0, N2), lambda i: abs(x(i)) * (e / (2 * (real_infsum(from_(0), lambda n: abs(x(n))) + 1)))) = L.sum_le_natseg
+                    A3: sum(nat_interval(0, N2), lambda i: abs(x(i)) * (e / (2 * (real_infsum(from_(0), lambda n: abs(x(n))) + 1)))) == sum(nat_interval(0, N2), lambda i: abs(x(i))) * (e / (2 * (real_infsum(from_(0), lambda n: abs(x(n))) + 1))) = L.sum_rmul
+                    B1: abs(sum(nat_interval(N2 + 1, n), lambda i: x(i) * f(n - i))) <= sum(nat_interval(N2 + 1, n), lambda i: abs(x(i) * f(n - i))) = L.sum_abs_natseg
+                    B2: sum(nat_interval(N2 + 1, n), lambda i: abs(x(i) * f(n - i))) <= sum(nat_interval(N2 + 1, n), lambda i: abs(x(i)) * M) = L.sum_le_natseg
+                    B3: sum(nat_interval(N2 + 1, n), lambda i: abs(x(i)) * M) == sum(nat_interval(N2 + 1, n), lambda i: abs(x(i))) * M = L.sum_rmul
+                    S2: sum(nat_interval(0, N2), lambda i: abs(x(i))) <= real_infsum(from_(0), lambda n: abs(x(n))) = bound
+                    Sn: sum(nat_interval(0, n), lambda i: abs(x(i))) <= real_infsum(from_(0), lambda n: abs(x(n))) = bound
+                    refl: N2 <= N2 = linarith
+                    near: abs(sum(nat_interval(0, N2), lambda k: abs(x(k))) - real_infsum(from_(0), lambda n: abs(x(n)))) < e / (2 * (M + 1)) = auto
+                    tail: sum(nat_interval(N2 + 1, n), lambda i: abs(x(i))) <= e / (2 * (M + 1)) = by(arith, near, Sn, spa, S2)
+                    e1n: 0 <= (e / (2 * (real_infsum(from_(0), lambda n: abs(x(n))) + 1))) = by(linarith, e1p)
+                    W0: (e / (2 * (real_infsum(from_(0), lambda n: abs(x(n))) + 1))) * sum(nat_interval(0, N2), lambda i: abs(x(i))) <= (e / (2 * (real_infsum(from_(0), lambda n: abs(x(n))) + 1))) * real_infsum(from_(0), lambda n: abs(x(n))) = L.real_le_lmul(e1n, S2)
+                    c2: (e / (2 * (real_infsum(from_(0), lambda n: abs(x(n))) + 1))) * sum(nat_interval(0, N2), lambda i: abs(x(i))) == sum(nat_interval(0, N2), lambda i: abs(x(i))) * (e / (2 * (real_infsum(from_(0), lambda n: abs(x(n))) + 1))) = L.real_mult_comm
+                    c3: (e / (2 * (real_infsum(from_(0), lambda n: abs(x(n))) + 1))) * real_infsum(from_(0), lambda n: abs(x(n))) == real_infsum(from_(0), lambda n: abs(x(n))) * (e / (2 * (real_infsum(from_(0), lambda n: abs(x(n))) + 1))) = L.real_mult_comm
+                    W1: sum(nat_interval(0, N2), lambda i: abs(x(i))) * (e / (2 * (real_infsum(from_(0), lambda n: abs(x(n))) + 1))) <= real_infsum(from_(0), lambda n: abs(x(n))) * (e / (2 * (real_infsum(from_(0), lambda n: abs(x(n))) + 1))) = by(linarith, W0, c2, c3)
+                    W2: M * sum(nat_interval(N2 + 1, n), lambda i: abs(x(i))) <= M * (e / (2 * (M + 1))) = L.real_le_lmul(Mp, tail)
+                    c1: M * sum(nat_interval(N2 + 1, n), lambda i: abs(x(i))) == sum(nat_interval(N2 + 1, n), lambda i: abs(x(i))) * M = L.real_mult_comm
+                    h1: real_infsum(from_(0), lambda n: abs(x(n))) * (e / (2 * (real_infsum(from_(0), lambda n: abs(x(n))) + 1))) < e / 2 = by(arith, d1, e1p)
+                    h2: M * (e / (2 * (M + 1))) < e / 2 = by(arith, d2, e2p)
+                    res: abs(sum(nat_interval(0, n), lambda i: x(i) * f(n - i)) - 0) < e = by(arith, sp, A1, A2, A3, B1, B2, B3, W1, W2, c1, h1, h2)
+            out: any(all(implies(N <= n, abs(sum(nat_interval(0, n), lambda i: x(i) * f(n - i)) - 0) < e) for n in nat) for N in nat) = by(witness=N1 + N2)
+    return L.reallim_sequentially
+
+
+@theorem(theory="realanalysis")
+def real_series_mul_left(x: Fn[nat, real], y: Fn[nat, real], a: real, b: real):
+    given(hx=real_sums(x, a, from_(0)), hy=real_sums(y, b, from_(0)), hab=real_summable(from_(0), lambda n: abs(x(n))))
+    show(real_sums(lambda n: sum(nat_interval(0, n), lambda i: x(i) * y(n - i)), a * b, from_(0)))
+    A: tendsto_real(lambda n: sum(nat_interval(0, n), x), a, sequentially) = by(L.real_series_from, hx)
+    B: tendsto_real(lambda n: sum(nat_interval(0, n), y), b, sequentially) = by(L.real_series_from, hy)
+    k: tendsto_real(lambda n: b, b, sequentially) = L.reallim_const
+    beta: tendsto_real(lambda n: sum(nat_interval(0, n), y) - b, b - b, sequentially) = L.reallim_sub(B, k)
+    bz: b - b == 0 = linarith
+    beta0: tendsto_real(lambda n: sum(nat_interval(0, n), y) - b, 0, sequentially) = by(bz, beta)
+    cn: tendsto_real(lambda n: sum(nat_interval(0, n), lambda i: x(i) * (sum(nat_interval(0, n - i), y) - b)), 0, sequentially) = L.real_convolution_null(hab, beta0, f=Fn[nat, real](lambda n: sum(nat_interval(0, n), y) - b), x=x)
+    la: tendsto_real(lambda n: b * sum(nat_interval(0, n), x), b * a, sequentially) = L.reallim_lmul(A)
+    s: tendsto_real(lambda n: sum(nat_interval(0, n), lambda i: x(i) * (sum(nat_interval(0, n - i), y) - b)) + b * sum(nat_interval(0, n), x), 0 + b * a, sequentially) = L.reallim_add(cn, la)
+    for n in nat:
+        p: sum(nat_interval(0, n), lambda k: sum(nat_interval(0, k), lambda i: x(i) * y(k - i))) == sum(nat_interval(0, n), lambda i: x(i) * sum(nat_interval(0, n - i), y)) = L.real_cauchy_product_partial
+        for i in nat:
+            if 0 <= i:
+                if i <= n:
+                    q: x(i) * (sum(nat_interval(0, n - i), y) - b) + b * x(i) == x(i) * sum(nat_interval(0, n - i), y) = ring
+        q1: sum(nat_interval(0, n), lambda i: x(i) * (sum(nat_interval(0, n - i), y) - b) + b * x(i)) == sum(nat_interval(0, n), lambda i: x(i) * sum(nat_interval(0, n - i), y)) = L.sum_eq_natseg
+        q2: sum(nat_interval(0, n), lambda i: x(i) * (sum(nat_interval(0, n - i), y) - b) + b * x(i)) == sum(nat_interval(0, n), lambda i: x(i) * (sum(nat_interval(0, n - i), y) - b)) + sum(nat_interval(0, n), lambda i: b * x(i)) = L.sum_add_natseg
+        q3: sum(nat_interval(0, n), lambda i: b * x(i)) == b * sum(nat_interval(0, n), x) = L.sum_lmul
+        r: sum(nat_interval(0, n), lambda i: x(i) * (sum(nat_interval(0, n - i), y) - b)) + b * sum(nat_interval(0, n), x) == sum(nat_interval(0, n), lambda k: sum(nat_interval(0, k), lambda i: x(i) * y(k - i))) = by(linarith, p, q1, q2, q3)
+    ev: eventually(lambda n: sum(nat_interval(0, n), lambda i: x(i) * (sum(nat_interval(0, n - i), y) - b)) + b * sum(nat_interval(0, n), x) == sum(nat_interval(0, n), lambda k: sum(nat_interval(0, k), lambda i: x(i) * y(k - i))), sequentially) = L.always_eventually
+    t: tendsto_real(lambda n: sum(nat_interval(0, n), lambda k: sum(nat_interval(0, k), lambda i: x(i) * y(k - i))), 0 + b * a, sequentially) = L.reallim_transform_eventually(ev, s)
+    vv: 0 + b * a == a * b = ring
+    t2: tendsto_real(lambda n: sum(nat_interval(0, n), lambda k: sum(nat_interval(0, k), lambda i: x(i) * y(k - i))), a * b, sequentially) = by(vv, t)
+    return by(L.real_series_from, t2)
+
+
+@theorem(theory="realanalysis")
+def real_series_mul(x: Fn[nat, real], y: Fn[nat, real], a: real, b: real):
+    given(hx=real_sums(x, a, from_(0)), hy=real_sums(y, b, from_(0)),
+          hab=real_summable(from_(0), lambda n: abs(x(n))) or real_summable(from_(0), lambda n: abs(y(n))))
+    show(real_sums(lambda n: sum(nat_interval(0, n), lambda i: x(i) * y(n - i)), a * b, from_(0)))
+    if real_summable(from_(0), lambda n: abs(x(n))):
+        u: real_summable(from_(0), lambda n: abs(x(n))) = auto
+        r1: real_sums(lambda n: sum(nat_interval(0, n), lambda i: x(i) * y(n - i)), a * b, from_(0)) = L.real_series_mul_left(hx, hy, u)
+    if real_summable(from_(0), lambda n: abs(y(n))):
+        v: real_summable(from_(0), lambda n: abs(y(n))) = auto
+        s: real_sums(lambda n: sum(nat_interval(0, n), lambda i: y(i) * x(n - i)), b * a, from_(0)) = L.real_series_mul_left(hy, hx, v)
+        for n in nat:
+            rf: sum(nat_interval(0, n), lambda i: x(i) * y(n - i)) == (0 if n < 0 else sum(nat_interval(0, n - 0), lambda i: x(n - i) * y(n - (n - i)))) = L.sum_reflect
+            nz: ~(n < 0) = by(arith)
+            rf2: sum(nat_interval(0, n), lambda i: x(i) * y(n - i)) == sum(nat_interval(0, n - 0), lambda i: x(n - i) * y(n - (n - i))) = by(L.if_not_P, rf, nz)
+            z: n - 0 == n = by(arith)
+            rf3: sum(nat_interval(0, n), lambda i: x(i) * y(n - i)) == sum(nat_interval(0, n), lambda i: x(n - i) * y(n - (n - i))) = by(z, rf2)
+            for i in nat:
+                if 0 <= i:
+                    if i <= n:
+                        w: n - (n - i) == i = by(arith, i <= n)
+                        w2: x(n - i) * y(n - (n - i)) == x(n - i) * y(i) = by(w)
+                        w3: x(n - i) * y(i) == y(i) * x(n - i) = L.real_mult_comm
+                        w4: x(n - i) * y(n - (n - i)) == y(i) * x(n - i) = by(linarith, w2, w3)
+            rf4: sum(nat_interval(0, n), lambda i: x(n - i) * y(n - (n - i))) == sum(nat_interval(0, n), lambda i: y(i) * x(n - i)) = L.sum_eq_natseg
+            fin: sum(nat_interval(0, n), lambda i: x(i) * y(n - i)) == sum(nat_interval(0, n), lambda i: y(i) * x(n - i)) = by(linarith, rf3, rf4)
+        fe: (lambda n: sum(nat_interval(0, n), lambda i: x(i) * y(n - i))) == (lambda n: sum(nat_interval(0, n), lambda i: y(i) * x(n - i))) = L.extension
+        cm: b * a == a * b = ring
+        r2: real_sums(lambda n: sum(nat_interval(0, n), lambda i: x(i) * y(n - i)), a * b, from_(0)) = by(fe, cm, s)
+    return by(taut, hab, r1, r2)
+
+
+@theorem(theory="realanalysis")
+def real_summable_mul_left(x: Fn[nat, real], y: Fn[nat, real], m: nat, n: nat, p: nat):
+    given(hx=real_summable(from_(m), lambda k: abs(x(k))), hy=real_summable(from_(n), y))
+    show(real_summable(from_(p), lambda k: sum(nat_interval(0, k), lambda i: x(i) * y(k - i))))
+    e1: real_summable(from_(m), lambda k: abs(x(k))) == real_summable(from_(0), lambda k: abs(x(k))) = L.real_summable_from_elsewhere_eq
+    ax: real_summable(from_(0), lambda k: abs(x(k))) = by(auto, e1, hx)
+    e2: real_summable(from_(n), y) == real_summable(from_(0), y) = L.real_summable_from_elsewhere_eq
+    ay: real_summable(from_(0), y) = by(auto, e2, hy)
+    sx: real_summable(from_(0), x) = L.real_series_absconv_imp_conv(ax)
+    ex: any(real_sums(x, l, from_(0)) for l in real) = by(L.real_summable_def, sx)
+    ey: any(real_sums(y, l, from_(0)) for l in real) = by(L.real_summable_def, ay)
+    A = choose(ex)
+    B = choose(ey)
+    disj: real_summable(from_(0), lambda n: abs(x(n))) or real_summable(from_(0), lambda n: abs(y(n))) = auto
+    r: real_sums(lambda k: sum(nat_interval(0, k), lambda i: x(i) * y(k - i)), A * B, from_(0)) = L.real_series_mul
+    s: real_summable(from_(0), lambda k: sum(nat_interval(0, k), lambda i: x(i) * y(k - i))) = L.real_sums_summable(r)
+    e3: real_summable(from_(0), lambda k: sum(nat_interval(0, k), lambda i: x(i) * y(k - i))) == real_summable(from_(p), lambda k: sum(nat_interval(0, k), lambda i: x(i) * y(k - i))) = L.real_summable_from_elsewhere_eq
+    return by(auto, e3, s)
+
+
+@theorem(theory="realanalysis")
+def real_summable_mul_right(x: Fn[nat, real], y: Fn[nat, real], m: nat, n: nat, p: nat):
+    given(hx=real_summable(from_(m), x), hy=real_summable(from_(n), lambda k: abs(y(k))))
+    show(real_summable(from_(p), lambda k: sum(nat_interval(0, k), lambda i: x(i) * y(k - i))))
+    e1: real_summable(from_(n), lambda k: abs(y(k))) == real_summable(from_(0), lambda k: abs(y(k))) = L.real_summable_from_elsewhere_eq
+    ay: real_summable(from_(0), lambda k: abs(y(k))) = by(auto, e1, hy)
+    e2: real_summable(from_(m), x) == real_summable(from_(0), x) = L.real_summable_from_elsewhere_eq
+    ax: real_summable(from_(0), x) = by(auto, e2, hx)
+    sy: real_summable(from_(0), y) = L.real_series_absconv_imp_conv(ay)
+    ex: any(real_sums(x, l, from_(0)) for l in real) = by(L.real_summable_def, ax)
+    ey: any(real_sums(y, l, from_(0)) for l in real) = by(L.real_summable_def, sy)
+    A = choose(ex)
+    B = choose(ey)
+    disj: real_summable(from_(0), lambda n: abs(x(n))) or real_summable(from_(0), lambda n: abs(y(n))) = auto
+    r: real_sums(lambda k: sum(nat_interval(0, k), lambda i: x(i) * y(k - i)), A * B, from_(0)) = L.real_series_mul
+    s: real_summable(from_(0), lambda k: sum(nat_interval(0, k), lambda i: x(i) * y(k - i))) = L.real_sums_summable(r)
+    e3: real_summable(from_(0), lambda k: sum(nat_interval(0, k), lambda i: x(i) * y(k - i))) == real_summable(from_(p), lambda k: sum(nat_interval(0, k), lambda i: x(i) * y(k - i))) = L.real_summable_from_elsewhere_eq
+    return by(auto, e3, s)
