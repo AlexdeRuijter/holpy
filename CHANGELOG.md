@@ -177,6 +177,13 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Changed
 
+- **Seven more imports from Lean replaced by HolPy proofs** (library): `borel_cantelli`,
+  `jensen`, `doob_maximal`, `optional_stopping`, `fubini`, `hoeffding_series` and
+  `azuma_series`. `concentration.hoeffding` and `concentration.azuma` are proved directly too,
+  so of the probability theories only `submartingale_convergence` still needs Lean.
+  `fubini` moved from `probability` to `product_probability`, `hoeffding_series` and
+  `azuma_series` from `probability` to `concentration`, and `expect_psum` from
+  `product_probability` to `probability`; their statements are unchanged.
 - **`topology` is a type of its own** (library). It was a type without a definition, and
   `is_topology S` had to be assumed. Every value of the type is now a topology, so
   `open_empty` and `open_union` became `open_in_empty` and `open_in_union`, without that premise;
