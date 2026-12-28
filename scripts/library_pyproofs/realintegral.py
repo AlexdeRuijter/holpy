@@ -2228,3 +2228,404 @@ def absolute_real_integration_by_parts(a: real, b: real, f: Fn[real, real], f1: 
          and absolutely_real_integrable_on(lambda x: f1(x) * g(x), real_closed_interval(a, b))
          and real_integral(real_closed_interval(a, b), lambda x: f(x) * g1(x)) + real_integral(real_closed_interval(a, b), lambda x: f1(x) * g(x)) == f(b) * g(b) - f(a) * g(a))
     return L.absolute_real_integration_by_parts_conj
+
+# The integration rules that the integral checker applies.
+
+
+@theorem(theory="realintegral")
+def real_integral_lmul2(f: Fn[real, real], g: Fn[real, real], s: Set[real], c: real):
+    given(h=real_integrable_on(lambda x: f(x) * g(x), s))
+    show(real_integral(s, lambda x: c * f(x) * g(x)) == c * real_integral(s, lambda x: f(x) * g(x)))
+    ex: any(all(p(t) == f(t) * g(t) for t in real) for p in type(f)) = by(witness=lambda t: f(t) * g(t))
+    p = choose(ex)
+    pd: all(p(t) == f(t) * g(t) for t in real) = auto
+    eq: p == (lambda t: f(t) * g(t)) = L.extension
+    hp: real_integrable_on(p, s) = by(eq, h)
+    l: real_integral(s, lambda x: c * p(x)) == c * real_integral(s, lambda x: p(x)) = L.real_integral_lmul(hp)
+    for x in real:
+        d: p(x) == f(x) * g(x) = pd
+        ev: c * p(x) == c * (f(x) * g(x)) == c * f(x) * g(x) = by(d, ring)
+    eq2: (lambda x: c * p(x)) == (lambda x: c * f(x) * g(x)) = L.extension
+    eq3: (lambda x: p(x)) == (lambda x: f(x) * g(x)) = L.extension
+    return by((eq2, eq3, l))
+
+
+@theorem(theory="realintegral")
+def real_integral_lmul3(f: Fn[real, real], g: Fn[real, real], s: Set[real], c: real):
+    given(h=real_integrable_on(lambda x: f(x) / g(x), s))
+    show(real_integral(s, lambda x: f(x) / (c * g(x))) == 1 / c * real_integral(s, lambda x: f(x) / g(x)))
+    ex: any(all(p(t) == f(t) / g(t) for t in real) for p in type(f)) = by(witness=lambda t: f(t) / g(t))
+    p = choose(ex)
+    pd: all(p(t) == f(t) / g(t) for t in real) = auto
+    eq: p == (lambda t: f(t) / g(t)) = L.extension
+    hp: real_integrable_on(p, s) = by(eq, h)
+    l: real_integral(s, lambda x: 1 / c * p(x)) == 1 / c * real_integral(s, lambda x: p(x)) = L.real_integral_lmul(hp)
+    for x in real:
+        d: p(x) == f(x) / g(x) = pd
+        m: real_inverse(c * g(x)) == real_inverse(c) * real_inverse(g(x)) = L.real_inv_mul
+        a: f(x) / (c * g(x)) == f(x) * real_inverse(c * g(x)) = L.real_divide_def
+        b: f(x) / g(x) == f(x) * real_inverse(g(x)) = L.real_divide_def
+        k: 1 / c == 1 * real_inverse(c) = L.real_divide_def
+        k1: 1 / c == 1 * real_inverse(c) == real_inverse(c) = by(k, L.real_mul_lid)
+        lhs: 1 / c * p(x) == real_inverse(c) * (f(x) * real_inverse(g(x))) == f(x) * (real_inverse(c) * real_inverse(g(x))) = by((k1, d, b), ring)
+        rhs: f(x) / (c * g(x)) == f(x) * (real_inverse(c) * real_inverse(g(x))) = by((a, m))
+        ev: 1 / c * p(x) == f(x) / (c * g(x)) = by((lhs, rhs))
+    eq2: (lambda x: 1 / c * p(x)) == (lambda x: f(x) / (c * g(x))) = L.extension
+    eq3: (lambda x: p(x)) == (lambda x: f(x) / g(x)) = L.extension
+    return by((eq2, eq3, l))
+
+
+@theorem(theory="realintegral")
+def real_integral_sin_evalat(a: real, b: real):
+    given(hab=a <= b)
+    show(real_integral(real_closed_interval(a, b), lambda x: sin(x)) == evalat(lambda x: -cos(x), a, b))
+    for x in real_closed_interval(a, b):
+        cl: a <= x and x <= b = L.in_real_closed_interval
+        c1: a <= x = L.conjD1(cl)
+        c2: x <= b = L.conjD2(cl)
+        k: has_real_derivative(cos, -sin(x), atreal(x)) = L.has_real_derivative_cos
+        n: has_real_derivative(lambda x: -cos(x), --sin(x), atreal(x)) = L.has_real_derivative_neg(k)
+        q: --sin(x) == sin(x) = ring
+        d: has_real_derivative(lambda x: -cos(x), sin(x), atreal(x)) = by(q, n)
+        dw: has_real_derivative(lambda x: -cos(x), sin(x), within(atreal(x), real_closed_interval(a, b))) = by(L.has_real_derivative_atreal_within, d)
+    i: has_real_integral(lambda x: sin(x), -cos(b) - -cos(a), real_closed_interval(a, b)) = by(L.real_fundamental_theorem_of_calculus, hab)
+    u: real_integral(real_closed_interval(a, b), lambda x: sin(x)) == -cos(b) - -cos(a) = L.real_integral_unique(i)
+    e: evalat(lambda x: -cos(x), a, b) == -cos(b) - -cos(a) = L.evalat_def
+    return by((u, e))
+
+
+@theorem(theory="realintegral")
+def real_integral_cos_evalat(a: real, b: real):
+    given(hab=a <= b)
+    show(real_integral(real_closed_interval(a, b), lambda x: cos(x)) == evalat(lambda x: sin(x), a, b))
+    for x in real_closed_interval(a, b):
+        cl: a <= x and x <= b = L.in_real_closed_interval
+        c1: a <= x = L.conjD1(cl)
+        c2: x <= b = L.conjD2(cl)
+        d: has_real_derivative(sin, cos(x), atreal(x)) = L.has_real_derivative_sin
+        dw: has_real_derivative(sin, cos(x), within(atreal(x), real_closed_interval(a, b))) = by(L.has_real_derivative_atreal_within, d)
+    i: has_real_integral(lambda x: cos(x), sin(b) - sin(a), real_closed_interval(a, b)) = by(L.real_fundamental_theorem_of_calculus, hab)
+    u: real_integral(real_closed_interval(a, b), lambda x: cos(x)) == sin(b) - sin(a) = L.real_integral_unique(i)
+    e: evalat(lambda x: sin(x), a, b) == sin(b) - sin(a) = L.evalat_def
+    return by((u, e))
+
+
+@theorem(theory="realintegral")
+def real_integral_exp_evalat(a: real, b: real):
+    given(hab=a <= b)
+    show(real_integral(real_closed_interval(a, b), lambda x: exp(x)) == evalat(lambda x: exp(x), a, b))
+    for x in real_closed_interval(a, b):
+        cl: a <= x and x <= b = L.in_real_closed_interval
+        c1: a <= x = L.conjD1(cl)
+        c2: x <= b = L.conjD2(cl)
+        d: has_real_derivative(exp, exp(x), atreal(x)) = L.has_real_derivative_exp
+        dw: has_real_derivative(exp, exp(x), within(atreal(x), real_closed_interval(a, b))) = by(L.has_real_derivative_atreal_within, d)
+    i: has_real_integral(lambda x: exp(x), exp(b) - exp(a), real_closed_interval(a, b)) = by(L.real_fundamental_theorem_of_calculus, hab)
+    u: real_integral(real_closed_interval(a, b), lambda x: exp(x)) == exp(b) - exp(a) = L.real_integral_unique(i)
+    e: evalat(lambda x: exp(x), a, b) == exp(b) - exp(a) = L.evalat_def
+    return by((u, e))
+
+
+@theorem(theory="realintegral")
+def real_integral_pow_evalat(a: real, b: real, n: nat):
+    given(hab=a <= b)
+    show(real_integral(real_closed_interval(a, b), lambda x: power(x, n)) == evalat(lambda x: power(x, n + 1) / (real(n) + 1), a, b))
+    for x in real_closed_interval(a, b):
+        cl: a <= x and x <= b = L.in_real_closed_interval
+        c1: a <= x = L.conjD1(cl)
+        c2: x <= b = L.conjD2(cl)
+        i1: has_real_derivative(lambda x: x, 1, atreal(x)) = L.has_real_derivative_id
+        i2: has_real_derivative(lambda x: power(x, n + 1), real(n + 1) * power(x, n + 1 - 1) * 1, atreal(x)) = L.has_real_derivative_pow_atreal(i1)
+        i3: has_real_derivative(lambda x: power(x, n + 1) / (real(n) + 1), real(n + 1) * power(x, n + 1 - 1) * 1 / (real(n) + 1), atreal(x)) = L.has_real_derivative_cdiv_atreal(i2)
+        k: n + 1 - 1 == n = arith
+        sc: n + 1 == Suc(n) = arith
+        s1: real(Suc(n)) == real(n) + 1 = by(L.real_of_nat_Suc)
+        r: real(n + 1) == real(n) + 1 = by(sc, s1)
+        z: 0 <= real(n) = by(auto)
+        nz: ~(real(n) + 1 == 0) = by(arith, z)
+        linv: real_inverse(real(n) + 1) * (real(n) + 1) == 1 = by(L.real_mul_linv, nz)
+        inv: (real(n) + 1) * real_inverse(real(n) + 1) == real_inverse(real(n) + 1) * (real(n) + 1) == 1 = by(ring, linv)
+        q: (real(n + 1) * power(x, n + 1 - 1) * 1 / (real(n) + 1) == (real(n) + 1) * power(x, n) * 1 * real_inverse(real(n) + 1)
+            == power(x, n) * ((real(n) + 1) * real_inverse(real(n) + 1)) == power(x, n) * 1 == power(x, n)) = by((k, r, L.real_divide_def), ring, inv, L.real_mul_rid)
+        d: has_real_derivative(lambda x: power(x, n + 1) / (real(n) + 1), power(x, n), atreal(x)) = by(q, i3)
+        dw: has_real_derivative(lambda x: power(x, n + 1) / (real(n) + 1), power(x, n), within(atreal(x), real_closed_interval(a, b))) = by(L.has_real_derivative_atreal_within, d)
+    i: has_real_integral(lambda x: power(x, n), power(b, n + 1) / (real(n) + 1) - power(a, n + 1) / (real(n) + 1), real_closed_interval(a, b)) = by(L.real_fundamental_theorem_of_calculus, hab)
+    u: real_integral(real_closed_interval(a, b), lambda x: power(x, n)) == power(b, n + 1) / (real(n) + 1) - power(a, n + 1) / (real(n) + 1) = L.real_integral_unique(i)
+    e: evalat(lambda x: power(x, n + 1) / (real(n) + 1), a, b) == power(b, n + 1) / (real(n) + 1) - power(a, n + 1) / (real(n) + 1) = L.evalat_def
+    return by((u, e))
+
+
+@theorem(theory="realintegral")
+def real_integral_real_pow_evalat(a: real, b: real, p: real):
+    given(hab=a <= b, ha=0 < a, hp=~(p == -1))
+    show(real_integral(real_closed_interval(a, b), lambda x: power(x, p)) == evalat(lambda x: power(x, p + 1) / (p + 1), a, b))
+    for x in real_closed_interval(a, b):
+        cl: a <= x and x <= b = L.in_real_closed_interval
+        c1: a <= x = L.conjD1(cl)
+        c2: x <= b = L.conjD2(cl)
+        x0: 0 < x = by(linarith, ha, c1)
+        i2: has_real_derivative(lambda x: power(x, p + 1), (p + 1) * power(x, p + 1 - 1), atreal(x)) = L.has_real_derivative_rpow(x0)
+        i3: has_real_derivative(lambda x: power(x, p + 1) / (p + 1), (p + 1) * power(x, p + 1 - 1) / (p + 1), atreal(x)) = L.has_real_derivative_cdiv_atreal(i2)
+        k: p + 1 - 1 == p = ring
+        nz: ~(p + 1 == 0) = by(arith, hp)
+        linv: real_inverse(p + 1) * (p + 1) == 1 = by(L.real_mul_linv, nz)
+        inv: (p + 1) * real_inverse(p + 1) == real_inverse(p + 1) * (p + 1) == 1 = by(ring, linv)
+        q: ((p + 1) * power(x, p + 1 - 1) / (p + 1) == (p + 1) * power(x, p) * real_inverse(p + 1)
+            == power(x, p) * ((p + 1) * real_inverse(p + 1)) == power(x, p) * 1 == power(x, p)) = by((k, L.real_divide_def), ring, inv, L.real_mul_rid)
+        d: has_real_derivative(lambda x: power(x, p + 1) / (p + 1), power(x, p), atreal(x)) = by(q, i3)
+        dw: has_real_derivative(lambda x: power(x, p + 1) / (p + 1), power(x, p), within(atreal(x), real_closed_interval(a, b))) = by(L.has_real_derivative_atreal_within, d)
+    i: has_real_integral(lambda x: power(x, p), power(b, p + 1) / (p + 1) - power(a, p + 1) / (p + 1), real_closed_interval(a, b)) = by(L.real_fundamental_theorem_of_calculus, hab)
+    u: real_integral(real_closed_interval(a, b), lambda x: power(x, p)) == power(b, p + 1) / (p + 1) - power(a, p + 1) / (p + 1) = L.real_integral_unique(i)
+    e: evalat(lambda x: power(x, p + 1) / (p + 1), a, b) == power(b, p + 1) / (p + 1) - power(a, p + 1) / (p + 1) = L.evalat_def
+    return by((u, e))
+
+
+@theorem(theory="realintegral")
+def real_integral_inverse_pos_evalat(a: real, b: real):
+    given(hab=a <= b, ha=0 < a)
+    show(real_integral(real_closed_interval(a, b), lambda x: power(x, -real(1))) == evalat(lambda x: log(x), a, b))
+    for x in real_closed_interval(a, b):
+        cl: a <= x and x <= b = L.in_real_closed_interval
+        c1: a <= x = L.conjD1(cl)
+        c2: x <= b = L.conjD2(cl)
+        x0: 0 < x = by(linarith, ha, c1)
+        i: has_real_derivative(log, real_inverse(x), atreal(x)) = L.has_real_derivative_log(x0)
+        r: real_inverse(x) == power(x, -real(1)) = L.rpow_neg_one
+        d: has_real_derivative(log, power(x, -real(1)), atreal(x)) = by(r, i)
+        dw: has_real_derivative(log, power(x, -real(1)), within(atreal(x), real_closed_interval(a, b))) = by(L.has_real_derivative_atreal_within, d)
+    i: has_real_integral(lambda x: power(x, -real(1)), log(b) - log(a), real_closed_interval(a, b)) = by(L.real_fundamental_theorem_of_calculus, hab)
+    u: real_integral(real_closed_interval(a, b), lambda x: power(x, -real(1))) == log(b) - log(a) = L.real_integral_unique(i)
+    e: evalat(lambda x: log(x), a, b) == log(b) - log(a) = L.evalat_def
+    return by((u, e))
+
+
+@theorem(theory="realintegral")
+def real_integral_inverse_neg_evalat(a: real, b: real):
+    given(hab=a <= b, hb=b < 0)
+    show(real_integral(real_closed_interval(a, b), lambda x: power(x, -real(1))) == evalat(lambda x: log(-x), a, b))
+    for x in real_closed_interval(a, b):
+        cl: a <= x and x <= b = L.in_real_closed_interval
+        c1: a <= x = L.conjD1(cl)
+        c2: x <= b = L.conjD2(cl)
+        x0: 0 < -x = by(linarith, hb, c2)
+        i1: has_real_derivative(lambda x: x, 1, atreal(x)) = L.has_real_derivative_id
+        i0: has_real_derivative(lambda x: real(0), 0, atreal(x)) = L.has_real_derivative_const
+        i2: has_real_derivative(lambda x: 0 - x, 0 - 1, atreal(x)) = L.has_real_derivative_sub(i0, i1)
+        z0: 0 < 0 - x = by(arith, x0)
+        i3: has_real_derivative(log, real_inverse(0 - x), atreal(0 - x)) = L.has_real_derivative_log(z0)
+        i4: has_real_derivative(lambda x: log(0 - x), real_inverse(0 - x) * (0 - 1), atreal(x)) = L.real_diff_chain_atreal(i2, i3)
+        for t in real:
+            z1: 0 - t == -t = ring
+            z2: log(0 - t) == log(-t) = by(z1)
+        eq: Fn[real, real](lambda t: log(0 - t)) == (lambda t: log(-t)) = L.extension
+        w1: 0 - x == -x = ring
+        nz: ~(x == 0) = by(arith, x0)
+        r: real_inverse(x) == power(x, -real(1)) = L.rpow_neg_one
+        n: real_inverse(-x) == -real_inverse(x) = by(L.real_inv_neg)
+        m1: (0 - 1) == -real(1) = ring
+        q: (real_inverse(0 - x) * (0 - 1) == real_inverse(-x) * -real(1) == -real_inverse(x) * -real(1) == real_inverse(x) == power(x, -real(1))) = by((w1, m1), n, ring, r)
+        d1: has_real_derivative(lambda x: log(0 - x), power(x, -real(1)), atreal(x)) = by(q, i4)
+        d: has_real_derivative(lambda x: log(-x), power(x, -real(1)), atreal(x)) = by(eq, d1)
+        dw: has_real_derivative(lambda x: log(-x), power(x, -real(1)), within(atreal(x), real_closed_interval(a, b))) = by(L.has_real_derivative_atreal_within, d)
+    i: has_real_integral(lambda x: power(x, -real(1)), log(-b) - log(-a), real_closed_interval(a, b)) = by(L.real_fundamental_theorem_of_calculus, hab)
+    u: real_integral(real_closed_interval(a, b), lambda x: power(x, -real(1))) == log(-b) - log(-a) = L.real_integral_unique(i)
+    e: evalat(lambda x: log(-x), a, b) == log(-b) - log(-a) = L.evalat_def
+    return by((u, e))
+
+
+@theorem(theory="realintegral")
+def real_integral_to_atn_evalat(a: real, b: real):
+    given(hab=a <= b)
+    show(real_integral(real_closed_interval(a, b), lambda x: power(1 + power(x, 2), -real(1))) == evalat(lambda x: atn(x), a, b))
+    for x in real_closed_interval(a, b):
+        cl: a <= x and x <= b = L.in_real_closed_interval
+        c1: a <= x = L.conjD1(cl)
+        c2: x <= b = L.conjD2(cl)
+        i: has_real_derivative(atn, real_inverse(1 + power(x, 2)), atreal(x)) = L.has_real_derivative_atn
+        r: real_inverse(1 + power(x, 2)) == power(1 + power(x, 2), -real(1)) = L.rpow_neg_one
+        d: has_real_derivative(atn, power(1 + power(x, 2), -real(1)), atreal(x)) = by(r, i)
+        dw: has_real_derivative(atn, power(1 + power(x, 2), -real(1)), within(atreal(x), real_closed_interval(a, b))) = by(L.has_real_derivative_atreal_within, d)
+    i: has_real_integral(lambda x: power(1 + power(x, 2), -real(1)), atn(b) - atn(a), real_closed_interval(a, b)) = by(L.real_fundamental_theorem_of_calculus, hab)
+    u: real_integral(real_closed_interval(a, b), lambda x: power(1 + power(x, 2), -real(1))) == atn(b) - atn(a) = L.real_integral_unique(i)
+    e: evalat(lambda x: atn(x), a, b) == atn(b) - atn(a) = L.evalat_def
+    return by((u, e))
+
+
+@theorem(theory="realintegral")
+def real_integral_to_tan_evalat(a: real, b: real):
+    given(hab=a <= b, h=all(implies(x in real_closed_interval(a, b), ~(cos(x) == 0)) for x in real))
+    show(real_integral(real_closed_interval(a, b), lambda x: power(cos(x), -real(2))) == evalat(lambda x: tan(x), a, b))
+    for x in real_closed_interval(a, b):
+        cl: a <= x and x <= b = L.in_real_closed_interval
+        c1: a <= x = L.conjD1(cl)
+        c2: x <= b = L.conjD2(cl)
+        xi: x in real_closed_interval(a, b) = L.in_real_closed_interval
+        nz: ~(cos(x) == 0) = h
+        d0: has_real_derivative(tan, power(sec(x), 2), atreal(x)) = L.has_real_derivative_tan(nz)
+        s1: sec(x) == 1 / cos(x) = by(L.sec_def)
+        s2: 1 / cos(x) == 1 * real_inverse(cos(x)) == real_inverse(cos(x)) = by(L.real_divide_def, L.real_mul_lid)
+        s3: sec(x) == real_inverse(cos(x)) = by((s1, s2))
+        m: real_inverse(power(cos(x), 2)) == power(real_inverse(cos(x)), 2) = by(L.real_pow_inv)
+        p1: power(cos(x), -real(2)) == real_inverse(power(cos(x), real(2))) = L.rpow_neg
+        nn2: Suc(Suc(0)) == 2 = arith
+        two: real(Suc(Suc(0))) == 2 = by(auto, nn2)
+        rp: power(cos(x), real(Suc(Suc(0)))) == power(cos(x), Suc(Suc(0))) = by(L.rpow_pow)
+        nt: Suc(Suc(0)) == 2 = arith
+        p2: power(cos(x), real(2)) == power(cos(x), 2) = by((two, rp, nt))
+        q: power(sec(x), 2) == power(cos(x), -real(2)) = by((s3, m, p1, p2))
+        d: has_real_derivative(tan, power(cos(x), -real(2)), atreal(x)) = by(q, d0)
+        dw: has_real_derivative(tan, power(cos(x), -real(2)), within(atreal(x), real_closed_interval(a, b))) = by(L.has_real_derivative_atreal_within, d)
+    i: has_real_integral(lambda x: power(cos(x), -real(2)), tan(b) - tan(a), real_closed_interval(a, b)) = by(L.real_fundamental_theorem_of_calculus, hab)
+    u: real_integral(real_closed_interval(a, b), lambda x: power(cos(x), -real(2))) == tan(b) - tan(a) = L.real_integral_unique(i)
+    e: evalat(lambda x: tan(x), a, b) == tan(b) - tan(a) = L.evalat_def
+    return by((u, e))
+
+
+@theorem(theory="realintegral")
+def real_integral_to_cot_evalat(a: real, b: real):
+    given(hab=a <= b, h=all(implies(x in real_closed_interval(a, b), ~(sin(x) == 0)) for x in real))
+    show(real_integral(real_closed_interval(a, b), lambda x: power(sin(x), -real(2))) == evalat(lambda x: -cot(x), a, b))
+    for x in real_closed_interval(a, b):
+        cl: a <= x and x <= b = L.in_real_closed_interval
+        c1: a <= x = L.conjD1(cl)
+        c2: x <= b = L.conjD2(cl)
+        xi: x in real_closed_interval(a, b) = L.in_real_closed_interval
+        nz: ~(sin(x) == 0) = h
+        k: has_real_derivative(cot, -power(csc(x), 2), atreal(x)) = L.has_real_derivative_cot(nz)
+        n: has_real_derivative(lambda x: -cot(x), --power(csc(x), 2), atreal(x)) = L.has_real_derivative_neg(k)
+        nn: --power(csc(x), 2) == power(csc(x), 2) = ring
+        d0: has_real_derivative(lambda x: -cot(x), power(csc(x), 2), atreal(x)) = by(nn, n)
+        s1: csc(x) == 1 / sin(x) = by(L.csc_def)
+        s2: 1 / sin(x) == 1 * real_inverse(sin(x)) == real_inverse(sin(x)) = by(L.real_divide_def, L.real_mul_lid)
+        s3: csc(x) == real_inverse(sin(x)) = by((s1, s2))
+        m: real_inverse(power(sin(x), 2)) == power(real_inverse(sin(x)), 2) = by(L.real_pow_inv)
+        p1: power(sin(x), -real(2)) == real_inverse(power(sin(x), real(2))) = L.rpow_neg
+        nn2: Suc(Suc(0)) == 2 = arith
+        two: real(Suc(Suc(0))) == 2 = by(auto, nn2)
+        rp: power(sin(x), real(Suc(Suc(0)))) == power(sin(x), Suc(Suc(0))) = by(L.rpow_pow)
+        nt: Suc(Suc(0)) == 2 = arith
+        p2: power(sin(x), real(2)) == power(sin(x), 2) = by((two, rp, nt))
+        q: power(csc(x), 2) == power(sin(x), -real(2)) = by((s3, m, p1, p2))
+        d: has_real_derivative(lambda x: -cot(x), power(sin(x), -real(2)), atreal(x)) = by(q, d0)
+        dw: has_real_derivative(lambda x: -cot(x), power(sin(x), -real(2)), within(atreal(x), real_closed_interval(a, b))) = by(L.has_real_derivative_atreal_within, d)
+    i: has_real_integral(lambda x: power(sin(x), -real(2)), -cot(b) - -cot(a), real_closed_interval(a, b)) = by(L.real_fundamental_theorem_of_calculus, hab)
+    u: real_integral(real_closed_interval(a, b), lambda x: power(sin(x), -real(2))) == -cot(b) - -cot(a) = L.real_integral_unique(i)
+    e: evalat(lambda x: -cot(x), a, b) == -cot(b) - -cot(a) = L.evalat_def
+    return by((u, e))
+
+
+@theorem(theory="realintegral")
+def real_integral_inverse_pow_evalat_pos(a: real, b: real, n: nat):
+    given(hab=a <= b, ha=0 < a, hn=1 < n)
+    show(real_integral(real_closed_interval(a, b), lambda x: 1 / power(x, n)) == evalat(lambda x: 1 / (-(real(n) - 1) * power(x, n - 1)), a, b))
+    for x in real_closed_interval(a, b):
+        cl: a <= x and x <= b = L.in_real_closed_interval
+        c1: a <= x = L.conjD1(cl)
+        c2: x <= b = L.conjD2(cl)
+        x0: 0 < x = by(linarith, ha, c1)
+        xn: ~(x == 0) = by(arith, x0)
+        ex: any(n == Suc(Suc(k)) for k in nat) = by(witness=n - 2)
+        k = choose(ex)
+        kd: n == Suc(Suc(k)) = auto
+        e1: n - 1 == Suc(k) = by(arith, kd)
+        e2: Suc(k) - 1 == k = arith
+        r1: real(Suc(k)) == real(k) + 1 = by(L.real_of_nat_Suc)
+        r2: real(Suc(Suc(k))) == real(Suc(k)) + 1 = by(L.real_of_nat_Suc)
+        rn: real(n) == real(Suc(Suc(k))) = by(kd)
+        m1: real(n) - 1 == real(k) + 1 = by(arith, rn, r2, r1)
+        kz: 0 <= real(k) = by(auto)
+        mz: ~(real(k) + 1 == 0) = by(arith, kz)
+        y0: ~(power(x, k) == 0) = L.real_pow_nz(xn)
+        sk: Suc(k) == k + 1 = arith
+        pa: power(x, k + 1) == power(x, k) * power(x, 1) = by(L.real_pow_add)
+        p1: power(x, 1) == x = by(L.real_pow_1)
+        ps: power(x, Suc(k)) == power(x, k + 1) == power(x, k) * power(x, 1) == power(x, k) * x == x * power(x, k) = by(sk, pa, p1, ring)
+        sk2: Suc(Suc(k)) == Suc(k) + 1 = arith
+        pa2: power(x, Suc(k) + 1) == power(x, Suc(k)) * power(x, 1) = by(L.real_pow_add)
+        pn: (power(x, n) == power(x, Suc(Suc(k))) == power(x, Suc(k) + 1) == power(x, Suc(k)) * power(x, 1) == power(x, Suc(k)) * x
+            == x * power(x, Suc(k)) == x * (x * power(x, k))) = by(kd, sk2, pa2, p1, ring, ps)
+        i1: has_real_derivative(lambda x: x, 1, atreal(x)) = L.has_real_derivative_id
+        i2: has_real_derivative(lambda x: power(x, Suc(k)), real(Suc(k)) * power(x, Suc(k) - 1) * 1, atreal(x)) = L.has_real_derivative_pow_atreal(i1)
+        i3: has_real_derivative(lambda x: -(real(k) + 1) * power(x, Suc(k)), -(real(k) + 1) * (real(Suc(k)) * power(x, Suc(k) - 1) * 1), atreal(x)) = L.has_real_derivative_lmul_atreal(i2)
+        xk: ~(power(x, Suc(k)) == 0) = L.real_pow_nz(xn)
+        g0: ~(-(real(k) + 1) == 0) = by(arith, mz)
+        if -(real(k) + 1) * power(x, Suc(k)) == 0:
+            zz: -(real(k) + 1) * power(x, Suc(k)) == 0
+            dj: -(real(k) + 1) == 0 or power(x, Suc(k)) == 0 = by(L.real_entire, zz)
+            f0: False = by(auto, dj, g0, xk)
+        gn: ~(-(real(k) + 1) * power(x, Suc(k)) == 0) = L.negI
+        i4: has_real_derivative(lambda x: real_inverse(-(real(k) + 1) * power(x, Suc(k))), -(-(real(k) + 1) * (real(Suc(k)) * power(x, Suc(k) - 1) * 1)) / power(-(real(k) + 1) * power(x, Suc(k)), 2), atreal(x)) = L.has_real_derivative_inv_atreal(i3, gn)
+        # the value of the derivative is 1 / x ^ n
+        gdef: any(g == -(real(k) + 1) * power(x, Suc(k)) for g in real) = by(witness=-(real(k) + 1) * power(x, Suc(k)))
+        g = choose(gdef)
+        gd: g == -(real(k) + 1) * power(x, Suc(k)) = auto
+        gnz: ~(g == 0) = by(gd, gn)
+        g2: ~(power(g, 2) == 0) = L.real_pow_nz(gnz)
+        w: any(w == x * (x * power(x, k)) for w in real) = by(witness=x * (x * power(x, k)))
+        z = choose(w)
+        zd: z == x * (x * power(x, k)) = auto
+        xy: ~(x * power(x, k) == 0) = by(ps, xk)
+        if z == 0:
+            z0: z == 0
+            zz0: x * (x * power(x, k)) == 0 = by((zd, z0))
+            dj2: x == 0 or x * power(x, k) == 0 = by(L.real_entire, zz0)
+            f1: False = by(auto, dj2, xn, xy)
+        znz: ~(z == 0) = L.negI
+        v: (-(-(real(k) + 1) * (real(Suc(k)) * power(x, Suc(k) - 1) * 1)) == -(-(real(k) + 1) * ((real(k) + 1) * power(x, k) * 1))
+            == (real(k) + 1) * (real(k) + 1) * power(x, k)) = by((r1, e2), ring)
+        sq: power(g, 2) == g * g = by(L.real_pow_2)
+        gz: ((real(k) + 1) * (real(k) + 1) * power(x, k) * z == (real(k) + 1) * (real(k) + 1) * power(x, k) * (x * (x * power(x, k)))
+            == (-(real(k) + 1) * (x * power(x, k))) * (-(real(k) + 1) * (x * power(x, k))) == (-(real(k) + 1) * power(x, Suc(k))) * (-(real(k) + 1) * power(x, Suc(k)))
+            == g * g == power(g, 2)) = by(zd, ring, ps, gd, sq)
+        gi: real_inverse(power(g, 2)) * power(g, 2) == 1 = by(L.real_mul_linv, g2)
+        uz: (real(k) + 1) * (real(k) + 1) * power(x, k) * real_inverse(power(g, 2)) * z == real_inverse(power(g, 2)) * ((real(k) + 1) * (real(k) + 1) * power(x, k) * z) == real_inverse(power(g, 2)) * power(g, 2) == 1 = by(ring, gz, gi)
+        zi: real_inverse(z) * z == 1 = by(L.real_mul_linv, znz)
+        u: any(u == (real(k) + 1) * (real(k) + 1) * power(x, k) * real_inverse(power(g, 2)) for u in real) = by(witness=(real(k) + 1) * (real(k) + 1) * power(x, k) * real_inverse(power(g, 2)))
+        u = choose(u)
+        ud: u == (real(k) + 1) * (real(k) + 1) * power(x, k) * real_inverse(power(g, 2)) = auto
+        uz1: u * z == (real(k) + 1) * (real(k) + 1) * power(x, k) * real_inverse(power(g, 2)) * z == 1 = by(ud, uz)
+        uu: u == u * 1 == u * (real_inverse(z) * z) == (u * z) * real_inverse(z) == 1 * real_inverse(z) == real_inverse(z) = by(ring, zi, ring, uz1, L.real_mul_lid)
+        val: (-(-(real(k) + 1) * (real(Suc(k)) * power(x, Suc(k) - 1) * 1)) / power(-(real(k) + 1) * power(x, Suc(k)), 2) == (real(k) + 1) * (real(k) + 1) * power(x, k) / power(g, 2)
+              == (real(k) + 1) * (real(k) + 1) * power(x, k) * real_inverse(power(g, 2)) == u == real_inverse(z) == 1 * real_inverse(z) == 1 / z == 1 / power(x, n)) = by((v, gd), L.real_divide_def, ud, uu, L.real_mul_lid, L.real_divide_def, (zd, pn))
+        i5: has_real_derivative(lambda x: real_inverse(-(real(k) + 1) * power(x, Suc(k))), 1 / power(x, n), atreal(x)) = by(val, i4)
+        for t in real:
+            f1: real_inverse(-(real(k) + 1) * power(t, Suc(k))) == 1 / (-(real(n) - 1) * power(t, n - 1)) = by((m1, e1, L.real_divide_def, L.real_mul_lid))
+        eqf: Fn[real, real](lambda t: real_inverse(-(real(k) + 1) * power(t, Suc(k)))) == (lambda t: 1 / (-(real(n) - 1) * power(t, n - 1))) = L.extension
+        d: has_real_derivative(lambda x: 1 / (-(real(n) - 1) * power(x, n - 1)), 1 / power(x, n), atreal(x)) = by(eqf, i5)
+        dw: has_real_derivative(lambda x: 1 / (-(real(n) - 1) * power(x, n - 1)), 1 / power(x, n), within(atreal(x), real_closed_interval(a, b))) = by(L.has_real_derivative_atreal_within, d)
+    i: has_real_integral(lambda x: 1 / power(x, n), 1 / (-(real(n) - 1) * power(b, n - 1)) - 1 / (-(real(n) - 1) * power(a, n - 1)), real_closed_interval(a, b)) = by(L.real_fundamental_theorem_of_calculus, hab)
+    u: real_integral(real_closed_interval(a, b), lambda x: 1 / power(x, n)) == 1 / (-(real(n) - 1) * power(b, n - 1)) - 1 / (-(real(n) - 1) * power(a, n - 1)) = L.real_integral_unique(i)
+    e: evalat(lambda x: 1 / (-(real(n) - 1) * power(x, n - 1)), a, b) == 1 / (-(real(n) - 1) * power(b, n - 1)) - 1 / (-(real(n) - 1) * power(a, n - 1)) = L.evalat_def
+    return by((u, e))
+
+
+@theorem(theory="realintegral")
+def real_integral_real_pow_evalat_from_0(a: real, b: real, p: real):
+    given(hab=a <= b, ha=0 <= a, hp=-1 < p)
+    show(real_integral(real_closed_interval(a, b), lambda x: power(x, p)) == evalat(lambda x: power(x, p + 1) / (p + 1), a, b))
+    nz: ~(p + 1 == 0) = by(arith, hp)
+    p1: 0 <= p + 1 = by(linarith, hp)
+    h0: implies(0 in real_closed_interval(a, b), 0 <= p + 1) = by(auto, p1)
+    cp: real_continuous_on(lambda x: power(x, p + 1), real_closed_interval(a, b)) = L.real_continuous_on_rpow(h0)
+    ck: real_continuous_on(lambda x: p + 1, real_closed_interval(a, b)) = L.real_continuous_on_const
+    cn: all(implies(x in real_closed_interval(a, b), ~(p + 1 == 0)) for x in real) = by(auto, nz)
+    c: real_continuous_on(lambda x: power(x, p + 1) / (p + 1), real_closed_interval(a, b)) = L.real_continuous_on_div(cp, ck, cn)
+    ca: countable({a}) = L.countable_sing
+    for x in real:
+        if x in real_open_interval(a, b) - {a}:
+            w: x in real_open_interval(a, b) and ~(x in {a}) = L.member_diff
+            w1: x in real_open_interval(a, b) = L.conjD1(w)
+            o: a < x and x < b = L.in_real_open_interval
+            x0: 0 < x = by(arith, o, ha)
+            i2: has_real_derivative(lambda x: power(x, p + 1), (p + 1) * power(x, p + 1 - 1), atreal(x)) = L.has_real_derivative_rpow(x0)
+            i3: has_real_derivative(lambda x: power(x, p + 1) / (p + 1), (p + 1) * power(x, p + 1 - 1) / (p + 1), atreal(x)) = L.has_real_derivative_cdiv_atreal(i2)
+            k: p + 1 - 1 == p = ring
+            linv: real_inverse(p + 1) * (p + 1) == 1 = by(L.real_mul_linv, nz)
+            inv: (p + 1) * real_inverse(p + 1) == real_inverse(p + 1) * (p + 1) == 1 = by(ring, linv)
+            q: ((p + 1) * power(x, p + 1 - 1) / (p + 1) == (p + 1) * power(x, p) * real_inverse(p + 1)
+                == power(x, p) * ((p + 1) * real_inverse(p + 1)) == power(x, p) * 1 == power(x, p)) = by((k, L.real_divide_def), ring, inv, L.real_mul_rid)
+            d: has_real_derivative(lambda x: power(x, p + 1) / (p + 1), power(x, p), atreal(x)) = by(q, i3)
+    i: has_real_integral(lambda x: power(x, p), power(b, p + 1) / (p + 1) - power(a, p + 1) / (p + 1), real_closed_interval(a, b)) = by(L.real_fundamental_theorem_of_calculus_interior_strong, ca, hab, c)
+    u: real_integral(real_closed_interval(a, b), lambda x: power(x, p)) == power(b, p + 1) / (p + 1) - power(a, p + 1) / (p + 1) = L.real_integral_unique(i)
+    e: evalat(lambda x: power(x, p + 1) / (p + 1), a, b) == power(b, p + 1) / (p + 1) - power(a, p + 1) / (p + 1) = L.evalat_def
+    return by((u, e))
