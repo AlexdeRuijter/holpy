@@ -8,6 +8,12 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- **The gamma function facts are proved** (library, `realgamma`). The 15 statements that had no
+  proof have pyproof proofs from the imported limit and reflection formula: the Euler-Mascheroni
+  limit, the recurrence, values at the naturals and poles, the pole limits, the Weierstrass and
+  sine products, both Wallis products, log-convexity, the Bohr-Mollerup uniqueness theorem and
+  Euler's integral over [0, 1]. No new import and no statement changed;
+  `euler_original_real_integrable` moved after the import its proof uses.
 - **More derivative and integral facts are proved** (library, `realderivative` and `realintegral`).
   41 statements about derivatives, differentiability and intervals, and 37 about the integral
   that had no proof have pyproof proofs, among them measurability of bounded open and compact
@@ -17,6 +23,15 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   changed; a few theorems moved after the lemmas their proofs use.
   `real_indefinite_integral_continuous`, for any integrable function, is proved from one new HOL
   Light import, `REAL_INDEFINITE_INTEGRAL_CONTINUOUS`.
+- **Convexity, means and logarithm facts are proved** (library). All 39 statements of
+  `realseries` on convex functions that had no proof, and 49 of `transcendentals`: convexity of
+  exp, -log and real powers, AM-GM, Young and Hölder, log-convexity, the arctangent formulas
+  for pi, and the four exp and log rewrite rules the integral checker applies. All are in
+  pyproof, with no new import. `real_convex_lower_real_interval` was false as stated (for
+  `b < a` the interval is empty but the segment is not) and now takes `x` in
+  `real_closed_interval a b`. `exp_log_inv` and `exp_log_pow` are reworded without
+  `of_nat` at type `nat`, with the same meaning. Some statements moved after the lemmas their
+  proofs use.
 - **Five theorems imported from HOL Light** (library): dominated convergence and integration by
   parts for absolutely integrable functions (`realintegral`), and that `gamma` is the limit of
   Gauss's product, its reflection formula and Euler's original integral for it (`realgamma`).
