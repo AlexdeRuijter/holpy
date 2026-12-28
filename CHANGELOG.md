@@ -302,6 +302,12 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   `∃x::real. ∀n::nat. of_nat n ≤ x` was. A quotient of two number terms, as in `1 / (3 * 1)`,
   was rounded to a float. All three are translated exactly now.
 
+### Removed
+
+- **The theory `verit`** (library). It held 145 rules for replaying proofs of the veriT solver, 139
+  of them without a proof. The code that replays such proofs is not part of this distribution, so
+  nothing used them. Replay of Z3 proofs uses `smt`.
+
 ## [0.4.0] - 2026-12-25
 
 This release proves much more of the library and corrects what was false in it. 517
