@@ -9,13 +9,41 @@ from typing import TypeVar
 from holpy.kernel.type import BoolType, NatType, RealType, TConst, TFun, TVar
 from holpy.pyproof import (Domain, Fn, L, arith, auto, by, choose, given, linarith, nat, real,
                            register_domain, ring, show, theorem)
-from holpy.pyproof.library import (event_of, has_expect, indep, joint_event, joint_prob, lambda_class,
+from holpy.pyproof.library import (expect_pos, event_of, has_expect, indep, joint_event, joint_prob, lambda_class,
                                    lambda_least, pprod, prob_space, psum, random_var, seq_lim, sigma_algebra)
 
 a = TypeVar("a")
 b = TypeVar("b")
 
 _REL = TFun(TVar("a"), TVar("b"), BoolType)
+
+
+NEW = [
+    ("expect_prod", {"name": "joint_min", "ty": "thm",
+      "vars": {"M": "'a set set", "N": "'b set set", "F": "'a ⇒ 'b ⇒ real", "c": "real"},
+      "prop": "(∀r. joint_event M N (λx. λy. F x y ≤ r)) ⟶ (∀r. joint_event M N (λx. λy. min (F x y) c ≤ r))"}),
+    ("joint_min", {"name": "joint_const", "ty": "thm",
+      "vars": {"M": "'a set set", "N": "'b set set", "p": "bool"},
+      "prop": "sigma_algebra M ⟶ sigma_algebra N ⟶ joint_event M N (λx. λy. p)"}),
+    ("joint_const", {"name": "joint_lt", "ty": "thm",
+      "vars": {"M": "'a set set", "N": "'b set set", "f": "'a ⇒ 'b ⇒ real", "c": "real"},
+      "prop": "(∀r. joint_event M N (λx. λy. f x y ≤ r)) ⟶ joint_event M N (λx. λy. f x y < c)"}),
+    ("joint_lt", {"name": "joint_parts", "ty": "thm",
+      "vars": {"M": "'a set set", "N": "'b set set", "f": "'a ⇒ 'b ⇒ real"},
+      "prop": "(∀r. joint_event M N (λx. λy. f x y ≤ r)) ⟶ (∀r. joint_event M N (λx. λy. max (f x y) 0 ≤ r) ∧ joint_event M N (λx. λy. max (-(f x y)) 0 ≤ r))"}),
+    ("joint_parts", {"name": "min_facts", "ty": "thm",
+      "vars": {"x": "real", "n": "nat"},
+      "prop": "0 ≤ x ⟶ 0 ≤ min x (of_nat n) ∧ min x (of_nat n) ≤ x ∧ min x (of_nat n) ≤ of_nat n ∧ min x (of_nat n) ≤ min x (of_nat (Suc n))"}),
+    ("min_facts", {"name": "truncated_limit", "ty": "thm",
+      "vars": {"M": "'a set set", "P": "'a set ⇒ real", "X": "'a ⇒ real", "p": "real", "q": "nat ⇒ real"},
+      "prop": "has_expect M P X p ⟶ (∀w. 0 ≤ X w) ⟶ (∀n. has_expect M P (λw. min (X w) (of_nat n)) (q n)) ⟶ seq_lim q p"}),
+    ("truncated_limit", {"name": "parts_expect", "ty": "thm",
+      "vars": {"M": "'a set set", "P": "'a set ⇒ real", "X": "'a ⇒ real", "p": "real"},
+      "prop": "has_expect M P X p ⟶ (∃u. ∃v. has_expect M P (λw. max (X w) 0) u ∧ has_expect M P (λw. max (-(X w)) 0) v ∧ p = u - v)"}),
+    ("parts_expect", {"name": "fubini_nonneg", "ty": "thm",
+      "vars": {"M": "'a set set", "P": "'a set ⇒ real", "N": "'b set set", "Q": "'b set ⇒ real", "F": "'a ⇒ 'b ⇒ real", "A": "'a ⇒ real", "B": "'b ⇒ real", "g": "'a ⇒ real", "c": "real"},
+      "prop": "prob_space M P ⟶ prob_space N Q ⟶ (∀r. joint_event M N (λx. λy. F x y ≤ r)) ⟶ (∀x. ∀y. 0 ≤ F x y) ⟶ (∀x. has_expect N Q (F x) (A x)) ⟶ (∀y. has_expect M P (λx. F x y) (B y)) ⟶ has_expect M P g c ⟶ (∀x. A x ≤ g x) ⟶ (∃z. has_expect M P A z ∧ has_expect N Q B z)"}),
+]
 
 
 @register_domain("relations")
@@ -132,6 +160,18 @@ def _variable_sequences(_compiler, _node):
 
 
 # The pi-lambda theorem, for relations between two types.
+
+
+@register_domain("variable_sequences")
+def _variable_sequences(_compiler, _node):
+    """``G in variable_sequences``: ``G`` ranges over the sequences of real functions on ``'a``."""
+    return Domain(TFun(NatType, TFun(TVar("a"), RealType)))
+
+
+@register_domain("right_variable_sequences")
+def _right_variable_sequences(_compiler, _node):
+    """``H in right_variable_sequences``: ``H`` ranges over the sequences of real functions on ``'b``."""
+    return Domain(TFun(NatType, TFun(TVar("b"), RealType)))
 
 
 @theorem(theory="product_probability")
@@ -3481,3 +3521,470 @@ def expect_prod(M: Set[Set[a]], P: Fn[Set[a], real], X: Fn[nat, a, real], U: Fn[
             t0: (p(i) if i < n else real(1)) == p(i) = L.if_P(o)
     c2: pprod(lambda i: (p(i) if i < n else real(1)), n) == pprod(p, n) = pprod_cong(t0)
     return L.expect_same(r, c1, c2)
+
+
+@theorem(theory="product_probability")
+def joint_min(M: Set[Set[a]], N: Set[Set[b]], F: Fn[a, b, real], c: real):
+    "The minimum of a measurable function and a constant is measurable."
+    j = given(all(joint_event(M, N, lambda x, y: F(x, y) <= r) for r in real))
+    show(all(joint_event(M, N, lambda x, y: min(F(x, y), c) <= r) for r in real))
+    for r in real:
+        jr: joint_event(M, N, lambda x, y: F(x, y) <= r) = j
+        js = L.joint_spaces(jr)
+        sm: sigma_algebra(M) = L.conjD1(js)
+        sn: sigma_algebra(N) = L.conjD2(js)
+
+        def J(R: Fn[a, b, bool]):
+            return joint_event(M, N, R)
+
+        if c <= r:
+            le: c <= r
+            um: {x for x in a if True} in M = L.event_const(sm)
+            un: {y for y in b if True} in N = L.event_const(sn)
+            u: joint_event(M, N, lambda x, y: x in {x1 for x1 in a if True} and y in {y1 for y1 in b if True}) = L.joint_event_rectangle(sm, sn, um, un)
+            for x in a:
+                for y in b:
+                    m1: (x in {x1 for x1 in a if True}) == True = L.member_collect
+                    m2: (y in {y1 for y1 in b if True}) == True = L.member_collect
+                    k0: (min(F(x, y), c) <= r) == (F(x, y) <= r or c <= r) = L.real_min_le
+                    k: min(F(x, y), c) <= r = by(auto, k0, le)
+                    i: (x in {x1 for x1 in a if True} and y in {y1 for y1 in b if True}) == (min(F(x, y), c) <= r) = by(auto, m1, m2, k)
+            res: joint_event(M, N, lambda x, y: min(F(x, y), c) <= r) = L.class_same(u, i, K=J)
+        else:
+            no: ~(c <= r)
+            for x in a:
+                for y in b:
+                    k0: (min(F(x, y), c) <= r) == (F(x, y) <= r or c <= r) = L.real_min_le
+                    i: (F(x, y) <= r) == (min(F(x, y), c) <= r) = by(auto, k0, no)
+            res: joint_event(M, N, lambda x, y: min(F(x, y), c) <= r) = L.class_same(jr, i, K=J)
+        fin: joint_event(M, N, lambda x, y: min(F(x, y), c) <= r) = auto
+    return auto
+
+
+@theorem(theory="product_probability")
+def joint_const(M: Set[Set[a]], N: Set[Set[b]], p: bool):
+    sm, sn = given(sigma_algebra(M), sigma_algebra(N))
+    show(joint_event(M, N, lambda x, y: p))
+    um: {x for x in a if True} in M = L.event_const(sm)
+    un: {y for y in b if True} in N = L.event_const(sn)
+    u: joint_event(M, N, lambda x, y: x in {x1 for x1 in a if True} and y in {y1 for y1 in b if True}) = L.joint_event_rectangle(sm, sn, um, un)
+
+    def J(R: Fn[a, b, bool]):
+        return joint_event(M, N, R)
+
+    for x in a:
+        for y in b:
+            m1: (x in {x1 for x1 in a if True}) == True = L.member_collect
+            m2: (y in {y1 for y1 in b if True}) == True = L.member_collect
+            i: (x in {x1 for x1 in a if True} and y in {y1 for y1 in b if True}) == True = by(auto, m1, m2)
+    t: joint_event(M, N, lambda x, y: True) = L.class_same(u, i, K=J)
+    if p:
+        yes: p
+        for x in a:
+            for y in b:
+                i1: True == p = by(auto, yes)
+        r: joint_event(M, N, lambda x, y: p) = L.class_same(t, i1, K=J)
+    else:
+        no: ~p
+        f: joint_event(M, N, lambda x, y: ~True) = L.joint_event_not(t)
+        for x in a:
+            for y in b:
+                i2: ~True == p = by(auto, no)
+        r: joint_event(M, N, lambda x, y: p) = L.class_same(f, i2, K=J)
+    return auto
+
+
+@theorem(theory="product_probability")
+def joint_lt(M: Set[Set[a]], N: Set[Set[b]], f: Fn[a, b, real], c: real):
+    j = given(all(joint_event(M, N, lambda x, y: f(x, y) <= r) for r in real))
+    show(joint_event(M, N, lambda x, y: f(x, y) < c))
+    for n in nat:
+        jn: joint_event(M, N, lambda x, y: f(x, y) <= c - real(1) / (real(n) + 1)) = j
+    u: joint_event(M, N, lambda x, y: any(f(x, y) <= c - real(1) / (real(n) + 1) for n in nat)) = L.joint_event_union(jn, S=Fn[nat, a, b, bool](lambda n, x, y: f(x, y) <= c - real(1) / (real(n) + 1)))
+
+    def J(R: Fn[a, b, bool]):
+        return joint_event(M, N, R)
+
+    for x in a:
+        for y in b:
+            if any(f(x, y) <= c - real(1) / (real(n) + 1) for n in nat):
+                ex: any(f(x, y) <= c - real(1) / (real(n) + 1) for n in nat)
+                n, hn = choose(ex)
+                p: 0 < real(1) / (real(n) + 1) = L.small_inverse_pos
+                lt: f(x, y) < c = linarith(hn, p)
+            if f(x, y) < c:
+                lt2: f(x, y) < c
+                d: 0 < c - f(x, y) = linarith(lt2)
+                N0, near = choose(L.small_inverse(d))
+                s: 1 / (real(N0) + 1) < c - f(x, y) = near(N0)
+                le: f(x, y) <= c - real(1) / (real(N0) + 1) = linarith(s)
+                ex2: any(f(x, y) <= c - real(1) / (real(n) + 1) for n in nat) = by(le, witness=N0)
+            i: any(f(x, y) <= c - real(1) / (real(n) + 1) for n in nat) == (f(x, y) < c) = L.iffI
+    return L.class_same(u, i, K=J)
+
+
+@theorem(theory="product_probability")
+def joint_parts(M: Set[Set[a]], N: Set[Set[b]], f: Fn[a, b, real]):
+    "The positive and negative parts of a measurable function are measurable."
+    j = given(all(joint_event(M, N, lambda x, y: f(x, y) <= r) for r in real))
+    show(all(joint_event(M, N, lambda x, y: max(f(x, y), 0) <= r) and joint_event(M, N, lambda x, y: max(-(f(x, y)), 0) <= r) for r in real))
+    j0: joint_event(M, N, lambda x, y: f(x, y) <= 0) = j
+    js = L.joint_spaces(j0)
+    sm: sigma_algebra(M) = L.conjD1(js)
+    sn: sigma_algebra(N) = L.conjD2(js)
+
+    def J(R: Fn[a, b, bool]):
+        return joint_event(M, N, R)
+
+    for r in real:
+        if 0 <= r:
+            pos: 0 <= r
+            jr: joint_event(M, N, lambda x, y: f(x, y) <= r) = j
+            jl: joint_event(M, N, lambda x, y: f(x, y) < -r) = joint_lt(j)
+            jn: joint_event(M, N, lambda x, y: ~(f(x, y) < -r)) = L.joint_event_not(jl)
+            for x in a:
+                for y in b:
+                    k0: (max(f(x, y), 0) <= r) == (f(x, y) <= r and 0 <= r) = L.real_max_le
+                    i1: (f(x, y) <= r) == (max(f(x, y), 0) <= r) = by(auto, k0, pos)
+            for x in a:
+                for y in b:
+                    k1: (max(-(f(x, y)), 0) <= r) == (-(f(x, y)) <= r and 0 <= r) = L.real_max_le
+                    k2: ~(f(x, y) < -r) == (-r <= f(x, y)) = by(auto, L.real_not_lt(x=f(x, y), y=-r))
+                    k3: (-r <= f(x, y)) == (-(f(x, y)) <= r) = arith
+                    i2: ~(f(x, y) < -r) == (max(-(f(x, y)), 0) <= r) = by(auto, k1, k2, k3, pos)
+            a1: joint_event(M, N, lambda x, y: max(f(x, y), 0) <= r) = L.class_same(jr, i1, K=J)
+            a2: joint_event(M, N, lambda x, y: max(-(f(x, y)), 0) <= r) = L.class_same(jn, i2, K=J)
+            both: joint_event(M, N, lambda x, y: max(f(x, y), 0) <= r) and joint_event(M, N, lambda x, y: max(-(f(x, y)), 0) <= r) = L.conjI(a1, a2)
+        else:
+            neg: ~(0 <= r)
+            fls: joint_event(M, N, lambda x, y: False) = joint_const(sm, sn)
+            for x in a:
+                for y in b:
+                    k0: (max(f(x, y), 0) <= r) == (f(x, y) <= r and 0 <= r) = L.real_max_le
+                    i1: False == (max(f(x, y), 0) <= r) = by(auto, k0, neg)
+            for x in a:
+                for y in b:
+                    k1: (max(-(f(x, y)), 0) <= r) == (-(f(x, y)) <= r and 0 <= r) = L.real_max_le
+                    i2: False == (max(-(f(x, y)), 0) <= r) = by(auto, k1, neg)
+            a1: joint_event(M, N, lambda x, y: max(f(x, y), 0) <= r) = L.class_same(fls, i1, K=J)
+            a2: joint_event(M, N, lambda x, y: max(-(f(x, y)), 0) <= r) = L.class_same(fls, i2, K=J)
+            both: joint_event(M, N, lambda x, y: max(f(x, y), 0) <= r) and joint_event(M, N, lambda x, y: max(-(f(x, y)), 0) <= r) = L.conjI(a1, a2)
+        res: joint_event(M, N, lambda x, y: max(f(x, y), 0) <= r) and joint_event(M, N, lambda x, y: max(-(f(x, y)), 0) <= r) = auto
+    return auto
+
+
+@theorem(theory="product_probability")
+def min_facts(x: real, n: nat):
+    h = given(0 <= x)
+    show(0 <= min(x, real(n)) and min(x, real(n)) <= x and min(x, real(n)) <= real(n) and min(x, real(n)) <= min(x, real(Suc(n))))
+    p: 0 <= real(n) = L.real_pos
+    k0: (real(n) <= real(Suc(n))) == (n <= Suc(n)) = L.real_of_nat_le
+    l0: n <= Suc(n) = linarith
+    s: real(n) <= real(Suc(n)) = by(auto, k0, l0)
+    a1: (0 <= min(x, real(n))) == (0 <= x and 0 <= real(n)) = L.real_le_min
+    r1: 0 <= min(x, real(n)) = by(auto, a1, h, p)
+    a2: (min(x, real(n)) <= min(x, real(n))) == (min(x, real(n)) <= x and min(x, real(n)) <= real(n)) = L.real_le_min
+    q: min(x, real(n)) <= min(x, real(n)) = L.real_le_refl
+    r2: min(x, real(n)) <= x and min(x, real(n)) <= real(n) = by(auto, a2, q)
+    r3: min(x, real(n)) <= x = L.conjD1(r2)
+    r4: min(x, real(n)) <= real(n) = L.conjD2(r2)
+    r5: min(x, real(n)) <= real(Suc(n)) = linarith(r4, s)
+    a3: (min(x, real(n)) <= min(x, real(Suc(n)))) == (min(x, real(n)) <= x and min(x, real(n)) <= real(Suc(n))) = L.real_le_min
+    r6: min(x, real(n)) <= min(x, real(Suc(n))) = by(auto, a3, r3, r5)
+    return L.conjI(r1, L.conjI(r3, L.conjI(r4, r6)))
+
+
+@theorem(theory="product_probability")
+def truncated_limit(M: Set[Set[a]], P: Fn[Set[a], real], X: Fn[a, real], p: real, q: Fn[nat, real]):
+    "The expectations of the truncations converge to the expectation."
+    e, x0, t = given(has_expect(M, P, X, p), all(0 <= X(w) for w in a), all(has_expect(M, P, lambda w: min(X(w), real(n)), q(n)) for n in nat))
+    show(seq_lim(q, p))
+    for n in nat:
+        for w in a:
+            h: 0 <= X(w) = x0
+            k: 0 <= min(X(w), real(n)) and min(X(w), real(n)) <= X(w) and min(X(w), real(n)) <= real(n) and min(X(w), real(n)) <= min(X(w), real(Suc(n))) = min_facts(x=X(w), n=n)
+            b1: 0 <= min(X(w), real(n)) = L.conjD1(k)
+            b2: min(X(w), real(n)) <= X(w) = L.conjD1(L.conjD2(k))
+            bd: abs(min(X(w), real(n))) <= X(w) = by(arith, b1, b2)
+    for w in a:
+        l: seq_lim(lambda n: min(X(w), real(n)), X(w)) = L.truncation_limit
+    d: any(has_expect(M, P, X, z) and seq_lim(q, z) for z in real) = L.dominated_convergence(t, e, bd, l)
+    z, hz = choose(d)
+    u: z == p = L.expect_unique(L.conjD1(hz), e)
+    s: seq_lim(q, z) = L.conjD2(hz)
+    return by(u, s)
+
+
+@theorem(theory="product_probability")
+def parts_expect(M: Set[Set[a]], P: Fn[Set[a], real], X: Fn[a, real], p: real):
+    "The positive and negative parts of an integrable variable are integrable."
+    h = given(has_expect(M, P, X, p))
+    show(any(any(has_expect(M, P, lambda w: max(X(w), 0), u) and has_expect(M, P, lambda w: max(-(X(w)), 0), v) and p == u - v for v in real) for u in real))
+    sp = L.expect_space(h)
+    sg = L.prob_space_sigma(sp)
+    x = L.expect_rv(h)
+
+    def U(w: a):
+        return X(w) if 0 <= X(w) else real(0)
+
+    def V(w: a):
+        return real(0) if 0 <= X(w) else -(X(w))
+
+    parts = L.expect_parts(h)
+    u0, hu = choose(parts)
+    v0, hv = choose(hu)
+    pu: expect_pos(M, P, lambda w: X(w) if 0 <= X(w) else 0, u0) = L.conjD1(hv)
+    pv: expect_pos(M, P, lambda w: 0 if 0 <= X(w) else -(X(w)), v0) = L.conjD1(L.conjD2(hv))
+    pq: p == u0 - v0 = L.conjD2(L.conjD2(hv))
+    ru: random_var(M, U) = L.rv_up(sg, x)
+    rv: random_var(M, V) = L.rv_down(sg, x)
+    for w in a:
+        k = L.part_bounds(x=X(w))
+        b0: 0 <= U(w) = L.conjD1(L.conjD1(k))
+    for w in a:
+        k = L.part_bounds(x=X(w))
+        c0: 0 <= V(w) = L.conjD2(L.conjD1(k))
+    eu: has_expect(M, P, U, u0) = L.expect_of_pos(sp, ru, b0, pu)
+    ev: has_expect(M, P, V, v0) = L.expect_of_pos(sp, rv, c0, pv)
+    for w in a:
+        if 0 <= X(w):
+            y: 0 <= X(w)
+            i1: U(w) == X(w) = L.if_P1(y)
+            i2: V(w) == 0 = L.if_P1(y)
+            m0: max(X(w), 0) == max(0, X(w)) = L.real_max_comm
+            m3: max(0, X(w)) == X(w) = L.real_max_eq_right(y)
+            m1: max(X(w), 0) == X(w) = linarith(m0, m3)
+            y2: -(X(w)) <= 0 = linarith(y)
+            m2: max(-(X(w)), 0) == 0 = L.real_max_eq_right(y2)
+            f1: U(w) == max(X(w), 0) = linarith(i1, m1)
+        else:
+            n: ~(0 <= X(w))
+            y3: X(w) <= 0 = linarith(n)
+            y4: 0 <= -(X(w)) = linarith(n)
+            i1: U(w) == 0 = L.if_not_P(n)
+            i2: V(w) == -(X(w)) = L.if_not_P(n)
+            m1: max(X(w), 0) == 0 = L.real_max_eq_right(y3)
+            m4: max(-(X(w)), 0) == max(0, -(X(w))) = L.real_max_comm
+            m5: max(0, -(X(w))) == -(X(w)) = L.real_max_eq_right(y4)
+            m2: max(-(X(w)), 0) == -(X(w)) = linarith(m4, m5)
+            f1: U(w) == max(X(w), 0) = linarith(i1, m1)
+        ff: U(w) == max(X(w), 0) = auto
+    for w in a:
+        if 0 <= X(w):
+            y: 0 <= X(w)
+            i2: V(w) == 0 = L.if_P1(y)
+            y2: -(X(w)) <= 0 = linarith(y)
+            m2: max(-(X(w)), 0) == 0 = L.real_max_eq_right(y2)
+            g1: V(w) == max(-(X(w)), 0) = linarith(i2, m2)
+        else:
+            n: ~(0 <= X(w))
+            y4: 0 <= -(X(w)) = linarith(n)
+            i2: V(w) == -(X(w)) = L.if_not_P(n)
+            m4: max(-(X(w)), 0) == max(0, -(X(w))) = L.real_max_comm
+            m5: max(0, -(X(w))) == -(X(w)) = L.real_max_eq_right(y4)
+            m2: max(-(X(w)), 0) == -(X(w)) = linarith(m4, m5)
+            g1: V(w) == max(-(X(w)), 0) = linarith(i2, m2)
+        gg: V(w) == max(-(X(w)), 0) = auto
+    ru0: u0 == u0 = L.eq_refl
+    rv0: v0 == v0 = L.eq_refl
+    a1: has_expect(M, P, lambda w: max(X(w), 0), u0) = L.expect_same(eu, ff, ru0)
+    a2: has_expect(M, P, lambda w: max(-(X(w)), 0), v0) = L.expect_same(ev, gg, rv0)
+    r = L.conjI(a1, L.conjI(a2, pq))
+    r2: any(has_expect(M, P, lambda w: max(X(w), 0), u0) and has_expect(M, P, lambda w: max(-(X(w)), 0), v) and p == u0 - v for v in real) = by(r, witness=v0)
+    return by(r2, witness=u0)
+
+
+@theorem(theory="product_probability")
+def fubini_nonneg(M: Set[Set[a]], P: Fn[Set[a], real], N: Set[Set[b]], Q: Fn[Set[b], real], F: Fn[a, b, real], A: Fn[a, real], B: Fn[b, real], g: Fn[a, real], c: real):
+    "Fubini for a nonnegative function whose iterated expectation is dominated."
+    hp, hq, j, f0, ea, eb, eg, le = given(prob_space(M, P), prob_space(N, Q), all(joint_event(M, N, lambda x, y: F(x, y) <= r) for r in real),
+        all(all(0 <= F(x, y) for y in b) for x in a), all(has_expect(N, Q, F(x), A(x)) for x in a),
+        all(has_expect(M, P, lambda x: F(x, y), B(y)) for y in b), has_expect(M, P, g, c), all(A(x) <= g(x) for x in a))
+    show(any(has_expect(M, P, A, z) and has_expect(N, Q, B, z) for z in real))
+    for n in nat:
+        jm: all(joint_event(M, N, lambda x, y: min(F(x, y), real(n)) <= r) for r in real) = joint_min(j, c=real(n))
+        for y in b:
+            for x in a:
+                h0: 0 <= F(x, y) = f0
+                k: 0 <= min(F(x, y), real(n)) and min(F(x, y), real(n)) <= F(x, y) and min(F(x, y), real(n)) <= real(n) and min(F(x, y), real(n)) <= min(F(x, y), real(Suc(n))) = min_facts(x=F(x, y), n=n)
+                k1: 0 <= min(F(x, y), real(n)) = L.conjD1(k)
+        for x in a:
+            for y in b:
+                k: 0 <= min(F(x, y), real(n)) and min(F(x, y), real(n)) <= F(x, y) and min(F(x, y), real(n)) <= real(n) and min(F(x, y), real(n)) <= min(F(x, y), real(Suc(n))) = min_facts(x=F(x, y), n=n)
+                m0: 0 <= min(F(x, y), real(n)) = L.conjD1(k)
+        for x in a:
+            for y in b:
+                k: 0 <= min(F(x, y), real(n)) and min(F(x, y), real(n)) <= F(x, y) and min(F(x, y), real(n)) <= real(n) and min(F(x, y), real(n)) <= min(F(x, y), real(Suc(n))) = min_facts(x=F(x, y), n=n)
+                mn: min(F(x, y), real(n)) <= real(n) = L.conjD1(L.conjD2(L.conjD2(k)))
+        fb: any(any(any(all(has_expect(N, Q, lambda y: min(F(x, y), real(n)), G(x)) for x in a) and (all(has_expect(M, P, lambda x: min(F(x, y), real(n)), H(y)) for y in b)
+             and (has_expect(M, P, G, z) and has_expect(N, Q, H, z))) for z in real) for H in right_variables) for G in variables) = L.fubini_bounded(hp, hq, jm, m0, mn, f=Fn[a, b, real](lambda x, y: min(F(x, y), real(n))), K=real(n))
+    gs: any(all(any(any(all(has_expect(N, Q, lambda y: min(F(x, y), real(n)), G(n, x)) for x in a) and (all(has_expect(M, P, lambda x: min(F(x, y), real(n)), H(y)) for y in b)
+             and (has_expect(M, P, G(n), z) and has_expect(N, Q, H, z))) for z in real) for H in right_variables) for n in nat) for G in variable_sequences) = by(L.skolem_thm, fb)
+    G, hG = choose(gs)
+    hs: any(all(any(all(has_expect(N, Q, lambda y: min(F(x, y), real(n)), G(n, x)) for x in a) and (all(has_expect(M, P, lambda x: min(F(x, y), real(n)), H(n, y)) for y in b)
+             and (has_expect(M, P, G(n), z) and has_expect(N, Q, H(n), z))) for z in real) for n in nat) for H in right_variable_sequences) = by(L.skolem_thm, hG)
+    H, hH = choose(hs)
+    ks: any(all(all(has_expect(N, Q, lambda y: min(F(x, y), real(n)), G(n, x)) for x in a) and (all(has_expect(M, P, lambda x: min(F(x, y), real(n)), H(n, y)) for y in b)
+             and (has_expect(M, P, G(n), k(n)) and has_expect(N, Q, H(n), k(n)))) for n in nat) for k in coefficients) = by(L.skolem_thm, hH)
+    k, hk = choose(ks)
+    for n in nat:
+        h: all(has_expect(N, Q, lambda y: min(F(x, y), real(n)), G(n, x)) for x in a) and (all(has_expect(M, P, lambda x: min(F(x, y), real(n)), H(n, y)) for y in b)
+             and (has_expect(M, P, G(n), k(n)) and has_expect(N, Q, H(n), k(n)))) = hk
+        eG: all(has_expect(N, Q, lambda y: min(F(x, y), real(n)), G(n, x)) for x in a) = L.conjD1(h)
+    for n in nat:
+        h: all(has_expect(N, Q, lambda y: min(F(x, y), real(n)), G(n, x)) for x in a) and (all(has_expect(M, P, lambda x: min(F(x, y), real(n)), H(n, y)) for y in b)
+             and (has_expect(M, P, G(n), k(n)) and has_expect(N, Q, H(n), k(n)))) = hk
+        h2: all(has_expect(M, P, lambda x: min(F(x, y), real(n)), H(n, y)) for y in b) and (has_expect(M, P, G(n), k(n)) and has_expect(N, Q, H(n), k(n))) = L.conjD2(h)
+        eH: all(has_expect(M, P, lambda x: min(F(x, y), real(n)), H(n, y)) for y in b) = L.conjD1(h2)
+    for n in nat:
+        h: all(has_expect(N, Q, lambda y: min(F(x, y), real(n)), G(n, x)) for x in a) and (all(has_expect(M, P, lambda x: min(F(x, y), real(n)), H(n, y)) for y in b)
+             and (has_expect(M, P, G(n), k(n)) and has_expect(N, Q, H(n), k(n)))) = hk
+        h2: all(has_expect(M, P, lambda x: min(F(x, y), real(n)), H(n, y)) for y in b) and (has_expect(M, P, G(n), k(n)) and has_expect(N, Q, H(n), k(n))) = L.conjD2(h)
+        h3: has_expect(M, P, G(n), k(n)) and has_expect(N, Q, H(n), k(n)) = L.conjD2(h2)
+        eg1: has_expect(M, P, G(n), k(n)) = L.conjD1(h3)
+    for n in nat:
+        h: all(has_expect(N, Q, lambda y: min(F(x, y), real(n)), G(n, x)) for x in a) and (all(has_expect(M, P, lambda x: min(F(x, y), real(n)), H(n, y)) for y in b)
+             and (has_expect(M, P, G(n), k(n)) and has_expect(N, Q, H(n), k(n)))) = hk
+        h2: all(has_expect(M, P, lambda x: min(F(x, y), real(n)), H(n, y)) for y in b) and (has_expect(M, P, G(n), k(n)) and has_expect(N, Q, H(n), k(n))) = L.conjD2(h)
+        h3: has_expect(M, P, G(n), k(n)) and has_expect(N, Q, H(n), k(n)) = L.conjD2(h2)
+        eg2: has_expect(N, Q, H(n), k(n)) = L.conjD2(h3)
+    for x in a:
+        e: has_expect(N, Q, F(x), A(x)) = ea
+        for y in b:
+            q: 0 <= F(x, y) = f0
+        for n in nat:
+            t: has_expect(N, Q, lambda y: min(F(x, y), real(n)), G(n, x)) = eG
+        gl: seq_lim(lambda n: G(n, x), A(x)) = truncated_limit(e, q, t)
+    for y in b:
+        e2: has_expect(M, P, lambda x: F(x, y), B(y)) = eb
+        for x in a:
+            q2: 0 <= F(x, y) = f0
+        for n in nat:
+            t2: has_expect(M, P, lambda x: min(F(x, y), real(n)), H(n, y)) = eH
+        hl: seq_lim(lambda n: H(n, y), B(y)) = truncated_limit(e2, q2, t2)
+    for n in nat:
+        for x in a:
+            t: has_expect(N, Q, lambda y: min(F(x, y), real(n)), G(n, x)) = eG
+            e: has_expect(N, Q, F(x), A(x)) = ea
+            al: A(x) <= g(x) = le
+            for y in b:
+                q: 0 <= F(x, y) = f0
+                m: 0 <= min(F(x, y), real(n)) and min(F(x, y), real(n)) <= F(x, y) and min(F(x, y), real(n)) <= real(n) and min(F(x, y), real(n)) <= min(F(x, y), real(Suc(n))) = min_facts(x=F(x, y), n=n)
+                m0: 0 <= min(F(x, y), real(n)) = L.conjD1(m)
+            for y in b:
+                q: 0 <= F(x, y) = f0
+                m: 0 <= min(F(x, y), real(n)) and min(F(x, y), real(n)) <= F(x, y) and min(F(x, y), real(n)) <= real(n) and min(F(x, y), real(n)) <= min(F(x, y), real(Suc(n))) = min_facts(x=F(x, y), n=n)
+                m1: min(F(x, y), real(n)) <= F(x, y) = L.conjD1(L.conjD2(m))
+            u1: 0 <= G(n, x) = L.expect_nonneg(t, m0)
+            u2: G(n, x) <= A(x) = L.expect_mono(t, e, m1)
+            bd: abs(G(n, x)) <= g(x) = by(arith, u1, u2, al)
+    for x in a:
+        l: seq_lim(lambda n: G(n, x), A(x)) = gl
+    d1: any(has_expect(M, P, A, z) and seq_lim(k, z) for z in real) = L.dominated_convergence(eg1, eg, bd, l, X=G, Y=g, Z=A)
+    z, hz = choose(d1)
+    for n in nat:
+        for y in b:
+            t2: has_expect(M, P, lambda x: min(F(x, y), real(n)), H(n, y)) = eH
+            t3: has_expect(M, P, lambda x: min(F(x, y), real(Suc(n))), H(Suc(n), y)) = eH
+            for x in a:
+                m: 0 <= min(F(x, y), real(n)) and min(F(x, y), real(n)) <= F(x, y) and min(F(x, y), real(n)) <= real(n) and min(F(x, y), real(n)) <= min(F(x, y), real(Suc(n))) = min_facts(x=F(x, y), n=n)
+                st: min(F(x, y), real(n)) <= min(F(x, y), real(Suc(n))) = L.conjD2(L.conjD2(L.conjD2(m)))
+            up: H(n, y) <= H(Suc(n), y) = L.expect_mono(t2, t3, st)
+    for y in b:
+        l2: seq_lim(lambda n: H(n, y), B(y)) = hl
+    kl: seq_lim(k, z) = L.conjD2(hz)
+    en: has_expect(N, Q, B, z) = L.expect_monotone(eg2, up, l2, kl, X=H, Y=B)
+    res = L.conjI(L.conjD1(hz), en)
+    return by(res, witness=z)
+
+
+@theorem(theory="product_probability")
+def fubini(M: Set[Set[a]], P: Fn[Set[a], real], N: Set[Set[b]], Q: Fn[Set[b], real], f: Fn[a, b, real], g: Fn[a, real], c: real, G: Fn[a, real], H: Fn[b, real]):
+    j, ea, eg, eG, eH = given(all(joint_event(M, N, lambda x, y: f(x, y) <= r) for r in real),
+        all(has_expect(N, Q, lambda y: abs(f(x, y)), g(x)) for x in a), has_expect(M, P, g, c),
+        all(has_expect(N, Q, lambda y: f(x, y), G(x)) for x in a), all(has_expect(M, P, lambda x: f(x, y), H(y)) for y in b))
+    show(any(has_expect(M, P, G, r) and has_expect(N, Q, H, r) for r in real))
+    x0, t0 = choose(L.drinker(lambda x: abs(g(x)) <= 0))
+    hp = L.expect_space(eg)
+    e0: has_expect(N, Q, lambda y: abs(f(x0, y)), g(x0)) = ea
+    hq = L.expect_space(e0)
+    sm = L.prob_space_sigma(hp)
+    sn = L.prob_space_sigma(hq)
+    parts: all(joint_event(M, N, lambda x, y: max(f(x, y), 0) <= r) and joint_event(M, N, lambda x, y: max(-(f(x, y)), 0) <= r) for r in real) = joint_parts(j)
+    for r in real:
+        p: joint_event(M, N, lambda x, y: max(f(x, y), 0) <= r) and joint_event(M, N, lambda x, y: max(-(f(x, y)), 0) <= r) = parts
+        j1: joint_event(M, N, lambda x, y: max(f(x, y), 0) <= r) = L.conjD1(p)
+    for r in real:
+        p: joint_event(M, N, lambda x, y: max(f(x, y), 0) <= r) and joint_event(M, N, lambda x, y: max(-(f(x, y)), 0) <= r) = parts
+        j2: joint_event(M, N, lambda x, y: max(-(f(x, y)), 0) <= r) = L.conjD2(p)
+    for x in a:
+        fx: has_expect(N, Q, lambda y: f(x, y), G(x)) = eG
+        w: any(any(has_expect(N, Q, lambda y: max(f(x, y), 0), u) and has_expect(N, Q, lambda y: max(-(f(x, y)), 0), v) and G(x) == u - v for v in real) for u in real) = parts_expect(fx, X=Fn[b, real](lambda y: f(x, y)))
+    A: any(all(any(has_expect(N, Q, lambda y: max(f(x, y), 0), A1(x)) and has_expect(N, Q, lambda y: max(-(f(x, y)), 0), v) and G(x) == A1(x) - v for v in real) for x in a) for A1 in variables) = by(L.skolem_thm, w)
+    A1, h1 = choose(A)
+    B: any(all(has_expect(N, Q, lambda y: max(f(x, y), 0), A1(x)) and has_expect(N, Q, lambda y: max(-(f(x, y)), 0), A2(x)) and G(x) == A1(x) - A2(x) for x in a) for A2 in variables) = by(L.skolem_thm, h1)
+    A2, h2 = choose(B)
+    for y in b:
+        fy: has_expect(M, P, lambda x: f(x, y), H(y)) = eH
+        w2: any(any(has_expect(M, P, lambda x: max(f(x, y), 0), u) and has_expect(M, P, lambda x: max(-(f(x, y)), 0), v) and H(y) == u - v for v in real) for u in real) = parts_expect(fy, X=Fn[a, real](lambda x: f(x, y)))
+    C: any(all(any(has_expect(M, P, lambda x: max(f(x, y), 0), B1(y)) and has_expect(M, P, lambda x: max(-(f(x, y)), 0), v) and H(y) == B1(y) - v for v in real) for y in b) for B1 in right_variables) = by(L.skolem_thm, w2)
+    B1, h3 = choose(C)
+    D: any(all(has_expect(M, P, lambda x: max(f(x, y), 0), B1(y)) and has_expect(M, P, lambda x: max(-(f(x, y)), 0), B2(y)) and H(y) == B1(y) - B2(y) for y in b) for B2 in right_variables) = by(L.skolem_thm, h3)
+    B2, h4 = choose(D)
+    for x in a:
+        k: has_expect(N, Q, lambda y: max(f(x, y), 0), A1(x)) and has_expect(N, Q, lambda y: max(-(f(x, y)), 0), A2(x)) and G(x) == A1(x) - A2(x) = h2
+        a1: has_expect(N, Q, lambda y: max(f(x, y), 0), A1(x)) = L.conjD1(k)
+    for x in a:
+        k: has_expect(N, Q, lambda y: max(f(x, y), 0), A1(x)) and has_expect(N, Q, lambda y: max(-(f(x, y)), 0), A2(x)) and G(x) == A1(x) - A2(x) = h2
+        k2: has_expect(N, Q, lambda y: max(-(f(x, y)), 0), A2(x)) and G(x) == A1(x) - A2(x) = L.conjD2(k)
+        a2: has_expect(N, Q, lambda y: max(-(f(x, y)), 0), A2(x)) = L.conjD1(k2)
+    for x in a:
+        k: has_expect(N, Q, lambda y: max(f(x, y), 0), A1(x)) and has_expect(N, Q, lambda y: max(-(f(x, y)), 0), A2(x)) and G(x) == A1(x) - A2(x) = h2
+        k2: has_expect(N, Q, lambda y: max(-(f(x, y)), 0), A2(x)) and G(x) == A1(x) - A2(x) = L.conjD2(k)
+        a3: G(x) == A1(x) - A2(x) = L.conjD2(k2)
+    for y in b:
+        k: has_expect(M, P, lambda x: max(f(x, y), 0), B1(y)) and has_expect(M, P, lambda x: max(-(f(x, y)), 0), B2(y)) and H(y) == B1(y) - B2(y) = h4
+        b1: has_expect(M, P, lambda x: max(f(x, y), 0), B1(y)) = L.conjD1(k)
+    for y in b:
+        k: has_expect(M, P, lambda x: max(f(x, y), 0), B1(y)) and has_expect(M, P, lambda x: max(-(f(x, y)), 0), B2(y)) and H(y) == B1(y) - B2(y) = h4
+        k2: has_expect(M, P, lambda x: max(-(f(x, y)), 0), B2(y)) and H(y) == B1(y) - B2(y) = L.conjD2(k)
+        b2: has_expect(M, P, lambda x: max(-(f(x, y)), 0), B2(y)) = L.conjD1(k2)
+    for y in b:
+        k: has_expect(M, P, lambda x: max(f(x, y), 0), B1(y)) and has_expect(M, P, lambda x: max(-(f(x, y)), 0), B2(y)) and H(y) == B1(y) - B2(y) = h4
+        k2: has_expect(M, P, lambda x: max(-(f(x, y)), 0), B2(y)) and H(y) == B1(y) - B2(y) = L.conjD2(k)
+        b3: H(y) == B1(y) - B2(y) = L.conjD2(k2)
+    for x in a:
+        for y in b:
+            q: 0 <= max(f(x, y), 0) = arith
+    for x in a:
+        for y in b:
+            r: 0 <= max(-(f(x, y)), 0) = arith
+    for x in a:
+        e: has_expect(N, Q, lambda y: abs(f(x, y)), g(x)) = ea
+        u: has_expect(N, Q, lambda y: max(f(x, y), 0), A1(x)) = a1
+        for y in b:
+            m1: max(f(x, y), 0) <= abs(f(x, y)) = arith
+        le1: A1(x) <= g(x) = L.expect_mono(u, e, m1)
+    for x in a:
+        e: has_expect(N, Q, lambda y: abs(f(x, y)), g(x)) = ea
+        u: has_expect(N, Q, lambda y: max(-(f(x, y)), 0), A2(x)) = a2
+        for y in b:
+            m2: max(-(f(x, y)), 0) <= abs(f(x, y)) = arith
+        le2: A2(x) <= g(x) = L.expect_mono(u, e, m2)
+    z1: any(has_expect(M, P, A1, z) and has_expect(N, Q, B1, z) for z in real) = fubini_nonneg(hp, hq, j1, q, a1, b1, eg, le1, F=Fn[a, b, real](lambda x, y: max(f(x, y), 0)))
+    s, hs = choose(z1)
+    z2: any(has_expect(M, P, A2, z) and has_expect(N, Q, B2, z) for z in real) = fubini_nonneg(hp, hq, j2, r, a2, b2, eg, le2, F=Fn[a, b, real](lambda x, y: max(-(f(x, y)), 0)))
+    t, ht = choose(z2)
+    m: has_expect(M, P, lambda x: A1(x) - A2(x), s - t) = L.expect_sub(L.conjD1(hs), L.conjD1(ht))
+    n: has_expect(N, Q, lambda y: B1(y) - B2(y), s - t) = L.expect_sub(L.conjD2(hs), L.conjD2(ht))
+    for x in a:
+        a4: G(x) == A1(x) - A2(x) = a3
+        w: A1(x) - A2(x) == G(x) = linarith(a4)
+    for y in b:
+        b4: H(y) == B1(y) - B2(y) = b3
+        v: B1(y) - B2(y) == H(y) = linarith(b4)
+    rr: s - t == s - t = L.eq_refl
+    mm: has_expect(M, P, G, s - t) = L.expect_same(m, w, rr)
+    nn: has_expect(N, Q, H, s - t) = L.expect_same(n, v, rr)
+    res = L.conjI(mm, nn)
+    return by(res, witness=s - t)
