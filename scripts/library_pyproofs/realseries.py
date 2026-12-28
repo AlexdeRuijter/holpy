@@ -1034,3 +1034,680 @@ def reallim_zero_neginfinity(f: Fn[real, real], l: real):
                     c: abs(f(x) - l) < e = by(i, q)
             r: any(all(implies(x <= b, abs(f(x) - l) < e) for x in real) for b in real) = by(witness=-(2 / d))
     return L.reallim_at_neginfinity
+
+
+# Convex functions: the basic closure rules.
+
+from typing import TypeVar  # noqa: E402
+
+a = TypeVar("a")  # the type variable of the stored statements
+
+NEW += [
+    ("real_convex_on_empty", {"name": "real_convex_comb_in", "ty": "thm",
+                              "vars": {"s": "real set", "u": "real", "v": "real", "x": "real", "y": "real"},
+                              "prop": "is_realinterval s ⟶ x ∈ s ⟶ y ∈ s ⟶ 0 ≤ u ⟶ 0 ≤ v ⟶ u + v = 1 ⟶ u * x + v * y ∈ s"}),
+    ("real_convex_comb_in", {"name": "real_convex_onI", "ty": "thm",
+                             "vars": {"f": "real ⇒ real", "s": "real set"},
+                             "prop": "(∀x. ∀y. ∀u. ∀v. x ∈ s ⟶ y ∈ s ⟶ 0 ≤ u ⟶ 0 ≤ v ⟶ u + v = 1 ⟶ f (u * x + v * y) ≤ u * f x + v * f y) ⟶ real_convex_on f s"}),
+    ("real_convex_onI", {"name": "real_convex_onD", "ty": "thm",
+                         "vars": {"f": "real ⇒ real", "s": "real set", "u": "real", "v": "real", "x": "real", "y": "real"},
+                         "prop": "real_convex_on f s ⟶ x ∈ s ⟶ y ∈ s ⟶ 0 ≤ u ⟶ 0 ≤ v ⟶ u + v = 1 ⟶ f (u * x + v * y) ≤ u * f x + v * f y"}),
+]
+
+
+@theorem(theory="realseries")
+def real_convex_comb_in(s: Set[real], u: real, v: real, x: real, y: real):
+    given(hs=is_realinterval(s), xs=x in s, ys=y in s, u0=0 <= u, v0=0 <= v, uv=u + v == 1)
+    show(u * x + v * y in s)
+    hs1: all(all(all(implies(a in s, implies(b in s, implies(a <= c, implies(c <= b, c in s)))) for c in real) for b in real) for a in real) = by(L.is_realinterval_def, hs)
+    for a in real:
+        for b in real:
+            for p in real:
+                for q in real:
+                    if a in s:
+                        if b in s:
+                            if a <= b:
+                                if 0 <= p:
+                                    if 0 <= q:
+                                        if p + q == 1:
+                                            d: 0 <= b - a = by(linarith, a <= b)
+                                            m1: (b - a) * 0 <= (b - a) * q = L.real_le_lmul(d, 0 <= q)
+                                            m2: (b - a) * 0 <= (b - a) * p = L.real_le_lmul(d, 0 <= p)
+                                            z: (b - a) * 0 == 0 = ring
+                                            e0: p * a + q * b == (p + q) * a + q * (b - a) = ring
+                                            e1: (p + q) * a == 1 * a == a = by(p + q == 1, ring)
+                                            e2: q * (b - a) == (b - a) * q = ring
+                                            lo: a <= p * a + q * b = linarith(m1, z, e0, e1, e2)
+                                            f0: p * a + q * b == (p + q) * b - p * (b - a) = ring
+                                            f1: (p + q) * b == 1 * b == b = by(p + q == 1, ring)
+                                            f2: p * (b - a) == (b - a) * p = ring
+                                            hi: p * a + q * b <= b = linarith(m2, z, f0, f1, f2)
+                                            r: p * a + q * b in s = hs1
+    ord: all(all(all(all(implies(a in s, implies(b in s, implies(a <= b, implies(0 <= p, implies(0 <= q, implies(p + q == 1, p * a + q * b in s)))))) for q in real) for p in real) for b in real) for a in real) = by(auto)
+    if x <= y:
+        r1: u * x + v * y in s = ord
+    else:
+        yx: y <= x = linarith
+        vu: v + u == 1 = linarith(uv)
+        r2: v * y + u * x in s = ord
+        c: v * y + u * x == u * x + v * y = ring
+        r3: u * x + v * y in s = by(c, r2)
+
+
+@theorem(theory="realseries")
+def real_convex_onI(f: Fn[real, real], s: Set[real]):
+    given(h=all(all(all(all(implies(x in s, implies(y in s, implies(0 <= u, implies(0 <= v, implies(u + v == 1, f(u * x + v * y) <= u * f(x) + v * f(y)))))) for v in real) for u in real) for y in real) for x in real))
+    show(real_convex_on(f, s))
+    return by(L.real_convex_on_def, h)
+
+
+@theorem(theory="realseries")
+def real_convex_onD(f: Fn[real, real], s: Set[real], u: real, v: real, x: real, y: real):
+    given(hf=real_convex_on(f, s), xs=x in s, ys=y in s, u0=0 <= u, v0=0 <= v, uv=u + v == 1)
+    show(f(u * x + v * y) <= u * f(x) + v * f(y))
+    h: all(all(all(all(implies(x in s, implies(y in s, implies(0 <= u, implies(0 <= v, implies(u + v == 1, f(u * x + v * y) <= u * f(x) + v * f(y)))))) for v in real) for u in real) for y in real) for x in real) = by(L.real_convex_on_def, hf)
+    return by(h, xs, ys, u0, v0, uv)
+
+
+@theorem(theory="realseries")
+def real_convex_on_eq(f: Fn[real, real], g: Fn[real, real], s: Set[real]):
+    given(hs=is_realinterval(s), h=all(implies(x in s, f(x) == g(x)) for x in real), hf=real_convex_on(f, s))
+    show(real_convex_on(g, s))
+    for x in real:
+        for y in real:
+            for u in real:
+                for v in real:
+                    if x in s:
+                        if y in s:
+                            if 0 <= u:
+                                if 0 <= v:
+                                    if u + v == 1:
+                                        c: u * x + v * y in s = L.real_convex_comb_in(hs, x in s, y in s, 0 <= u, 0 <= v, u + v == 1)
+                                        le: f(u * x + v * y) <= u * f(x) + v * f(y) = L.real_convex_onD(hf, x in s, y in s, 0 <= u, 0 <= v, u + v == 1)
+                                        e1: f(x) == g(x) = h
+                                        e2: f(y) == g(y) = h
+                                        e3: f(u * x + v * y) == g(u * x + v * y) = h(u * x + v * y)
+                                        r: g(u * x + v * y) <= u * g(x) + v * g(y) = by(le, e1, e2, e3)
+    return L.real_convex_onI
+
+
+@theorem(theory="realseries")
+def real_convex_on_sing(f: Fn[real, real], a: real):
+    show(real_convex_on(f, {a}))
+    for x in real:
+        for y in real:
+            for u in real:
+                for v in real:
+                    if x in {a}:
+                        if y in {a}:
+                            if 0 <= u:
+                                if 0 <= v:
+                                    if u + v == 1:
+                                        xa: x == a = by(blast, x in {a})
+                                        ya: y == a = by(blast, y in {a})
+                                        d0: (u + v) * a == 1 * a = by(u + v == 1)
+                                        d1: u * a + v * a == (u + v) * a = ring
+                                        d2: 1 * a == a = ring
+                                        e1: u * a + v * a == a = linarith(d0, d1, d2)
+                                        g0: (u + v) * f(a) == 1 * f(a) = by(u + v == 1)
+                                        g1: u * f(a) + v * f(a) == (u + v) * f(a) = ring
+                                        g2: 1 * f(a) == f(a) = ring
+                                        e2: u * f(a) + v * f(a) == f(a) = linarith(g0, g1, g2)
+                                        e3: f(u * a + v * a) == f(a) = by(e1)
+                                        le: f(u * a + v * a) <= u * f(a) + v * f(a) = linarith(e2, e3)
+                                        r: f(u * x + v * y) <= u * f(x) + v * f(y) = by(le, xa, ya)
+    return L.real_convex_onI
+
+
+@theorem(theory="realseries")
+def real_convex_on_subset(f: Fn[real, real], s: Set[real], t: Set[real]):
+    given(hf=real_convex_on(f, t), st=s <= t)
+    show(real_convex_on(f, s))
+    for x in real:
+        for y in real:
+            for u in real:
+                for v in real:
+                    if x in s:
+                        if y in s:
+                            if 0 <= u:
+                                if 0 <= v:
+                                    if u + v == 1:
+                                        xt: x in t = L.subsetE(st)
+                                        yt: y in t = L.subsetE(st)
+                                        r: f(u * x + v * y) <= u * f(x) + v * f(y) = L.real_convex_onD(hf, xt, yt, 0 <= u, 0 <= v, u + v == 1)
+    return L.real_convex_onI
+
+
+@theorem(theory="realseries")
+def real_convex_on_const(c: real, s: Set[real]):
+    show(real_convex_on(lambda x: c, s))
+    for x in real:
+        for y in real:
+            for u in real:
+                for v in real:
+                    if x in s:
+                        if y in s:
+                            if 0 <= u:
+                                if 0 <= v:
+                                    if u + v == 1:
+                                        g0: (u + v) * c == 1 * c = by(u + v == 1)
+                                        g1: u * c + v * c == (u + v) * c = ring
+                                        g2: 1 * c == c = ring
+                                        r: c <= u * c + v * c = linarith(g0, g1, g2)
+    return L.real_convex_onI
+
+
+@theorem(theory="realseries")
+def real_convex_add(f: Fn[real, real], g: Fn[real, real], s: Set[real]):
+    given(hf=real_convex_on(f, s), hg=real_convex_on(g, s))
+    show(real_convex_on(lambda x: f(x) + g(x), s))
+    for x in real:
+        for y in real:
+            for u in real:
+                for v in real:
+                    if x in s:
+                        if y in s:
+                            if 0 <= u:
+                                if 0 <= v:
+                                    if u + v == 1:
+                                        a: f(u * x + v * y) <= u * f(x) + v * f(y) = L.real_convex_onD(hf, x in s, y in s, 0 <= u, 0 <= v, u + v == 1)
+                                        b: g(u * x + v * y) <= u * g(x) + v * g(y) = L.real_convex_onD(hg, x in s, y in s, 0 <= u, 0 <= v, u + v == 1)
+                                        e: u * (f(x) + g(x)) + v * (f(y) + g(y)) == (u * f(x) + v * f(y)) + (u * g(x) + v * g(y)) = ring
+                                        r: f(u * x + v * y) + g(u * x + v * y) <= u * (f(x) + g(x)) + v * (f(y) + g(y)) = linarith(a, b, e)
+    return L.real_convex_onI
+
+
+@theorem(theory="realseries")
+def real_convex_on_sum(f: Fn[a, real, real], s: Set[a], t: Set[real]):
+    given(hs=finite(s), h=all(implies(i in s, real_convex_on(f(i), t)) for i in a))
+    show(real_convex_on(lambda x: sum(s, lambda i: f(i, x)), t))
+    base_fn: (lambda x: sum(Set[a](), lambda i: f(i, x))) == (lambda x: real(0)) = by(L.sum_empty)
+    c0: real_convex_on(lambda x: real(0), t) = L.real_convex_on_const
+    b0: real_convex_on(lambda x: sum(Set[a](), lambda i: f(i, x)), t) = by(base_fn, c0)
+    for y in a:
+        for r in type(s):
+            if implies(all(implies(i in r, real_convex_on(f(i), t)) for i in a), real_convex_on(lambda x: sum(r, lambda i: f(i, x)), t)):
+                if ~(y in r):
+                    if finite(r):
+                        if all(implies(i in insert(y, r), real_convex_on(f(i), t)) for i in a):
+                            for i in a:
+                                if i in r:
+                                    iin: i in insert(y, r) = auto
+                                    ci: real_convex_on(f(i), t) = auto
+                            ih: real_convex_on(lambda x: sum(r, lambda i: f(i, x)), t) = auto
+                            yin: y in insert(y, r) = auto
+                            cy: real_convex_on(f(y), t) = auto
+                            add: real_convex_on(lambda x: f(y, x) + sum(r, lambda i: f(i, x)), t) = L.real_convex_add(cy, ih)
+                            for x in real:
+                                pt: sum(insert(y, r), lambda i: f(i, x)) == f(y, x) + sum(r, lambda i: f(i, x)) = by(L.sum_insert, L.if_not_P)
+                            fn: (lambda x: sum(insert(y, r), lambda i: f(i, x))) == (lambda x: f(y, x) + sum(r, lambda i: f(i, x))) = L.extension
+                            g2: real_convex_on(lambda x: sum(insert(y, r), lambda i: f(i, x)), t) = by(fn, add)
+    back: implies(all(implies(i in s, real_convex_on(f(i), t)) for i in a), real_convex_on(lambda x: sum(s, lambda i: f(i, x)), t)) = induct(L.finite_induct_strong, s)
+    return auto
+
+
+@theorem(theory="realseries")
+def real_convex_compose(f: Fn[real, real], g: Fn[real, real], s: Set[real], t: Set[real]):
+    given(hf=real_convex_on(f, s), hg=real_convex_on(g, t), hs=is_realinterval(s), ht=is_realinterval(t),
+          im=image(f, s) <= t,
+          mono=all(all(implies(x in t, implies(y in t, implies(x <= y, g(x) <= g(y)))) for y in real) for x in real))
+    show(real_convex_on(comp_fun(g, f), s))
+    for p in real:
+        if p in s:
+            ri: f(p) == f(p) and p in s = auto
+            ex: any(f(p) == f(q) and q in s for q in real) = by(witness=p)
+            m: f(p) in image(f, s) = by(L.in_image, ex)
+            mt: f(p) in t = L.subsetE(im)
+    into: all(implies(p in s, f(p) in t) for p in real) = auto
+    for x in real:
+        for y in real:
+            for u in real:
+                for v in real:
+                    if x in s:
+                        if y in s:
+                            if 0 <= u:
+                                if 0 <= v:
+                                    if u + v == 1:
+                                        c: u * x + v * y in s = L.real_convex_comb_in(hs, x in s, y in s, 0 <= u, 0 <= v, u + v == 1)
+                                        fx: f(x) in t = into
+                                        fy: f(y) in t = into
+                                        fc: f(u * x + v * y) in t = into(u * x + v * y)
+                                        d: u * f(x) + v * f(y) in t = L.real_convex_comb_in(ht, fx, fy, 0 <= u, 0 <= v, u + v == 1)
+                                        le: f(u * x + v * y) <= u * f(x) + v * f(y) = L.real_convex_onD(hf, x in s, y in s, 0 <= u, 0 <= v, u + v == 1)
+                                        m: g(f(u * x + v * y)) <= g(u * f(x) + v * f(y)) = mono(f(u * x + v * y), u * f(x) + v * f(y))
+                                        n: g(u * f(x) + v * f(y)) <= u * g(f(x)) + v * g(f(y)) = L.real_convex_onD(hg, fx, fy, 0 <= u, 0 <= v, u + v == 1)
+                                        r: g(f(u * x + v * y)) <= u * g(f(x)) + v * g(f(y)) = linarith(m, n)
+    k: real_convex_on(lambda x: g(f(x)), s) = L.real_convex_onI
+    e: comp_fun(g, f) == (lambda x: g(f(x))) = L.comp_fun_def
+    return by(e, k)
+
+
+@theorem(theory="realseries")
+def real_convex_lower(f: Fn[real, real], s: Set[real], u: real, v: real, x: real, y: real):
+    given(hf=real_convex_on(f, s), xs=x in s, ys=y in s, u0=0 <= u, v0=0 <= v, uv=u + v == 1)
+    show(f(u * x + v * y) <= max(f(x), f(y)))
+    le: f(u * x + v * y) <= u * f(x) + v * f(y) = L.real_convex_onD(hf, xs, ys, u0, v0, uv)
+    a: f(x) <= max(f(x), f(y)) = arith
+    b: f(y) <= max(f(x), f(y)) = arith
+    m1: u * f(x) <= u * max(f(x), f(y)) = L.real_le_lmul(u0, a)
+    m2: v * f(y) <= v * max(f(x), f(y)) = L.real_le_lmul(v0, b)
+    g0: (u + v) * max(f(x), f(y)) == 1 * max(f(x), f(y)) = by(uv)
+    g1: u * max(f(x), f(y)) + v * max(f(x), f(y)) == (u + v) * max(f(x), f(y)) = ring
+    g2: 1 * max(f(x), f(y)) == max(f(x), f(y)) = ring
+    return linarith(le, m1, m2, g0, g1, g2)
+
+
+@theorem(theory="realseries")
+def real_convex_lower_real_segment(f: Fn[real, real], s: Set[real], a: real, b: real, x: real):
+    given(hf=real_convex_on(f, s), hab=a in s, hb=b in s, hx=x in closed_real_segment(a, b))
+    show(f(x) <= max(f(a), f(b)))
+    ex: any(x == (1 - u) * a + u * b and 0 <= u and u <= 1 for u in real) = by(L.closed_real_segment_def, L.member_collect, hx)
+    u, hu = choose(ex)
+    u0: 0 <= u = by(blast, hu)
+    u1: u <= 1 = by(blast, hu)
+    e: x == (1 - u) * a + u * b = by(blast, hu)
+    w0: 0 <= 1 - u = linarith(u1)
+    wv: 1 - u + u == 1 = ring
+    r: f((1 - u) * a + u * b) <= max(f(a), f(b)) = L.real_convex_lower(hf, hab, hb, w0, u0, wv)
+    return by(e, r)
+
+
+@theorem(theory="realseries")
+def real_convex_distance(a: real, s: Set[real]):
+    show(real_convex_on(lambda x: abs(a - x), s))
+    for x in real:
+        for y in real:
+            for u in real:
+                for v in real:
+                    if x in s:
+                        if y in s:
+                            if 0 <= u:
+                                if 0 <= v:
+                                    if u + v == 1:
+                                        g0: (u + v) * a == 1 * a = by(u + v == 1)
+                                        g1: 1 * a == a = ring
+                                        g2: u * (a - x) + v * (a - y) == (u + v) * a - (u * x + v * y) = ring
+                                        e: a - (u * x + v * y) == u * (a - x) + v * (a - y) = linarith(g0, g1, g2)
+                                        t: abs(u * (a - x) + v * (a - y)) <= abs(u * (a - x)) + abs(v * (a - y)) = arith
+                                        au: abs(u) == u = by(arith, 0 <= u)
+                                        av: abs(v) == v = by(arith, 0 <= v)
+                                        m1: abs(u * (a - x)) == u * abs(a - x) = by(L.real_abs_mul, au)
+                                        m2: abs(v * (a - y)) == v * abs(a - y) = by(L.real_abs_mul, av)
+                                        c: abs(a - (u * x + v * y)) == abs(u * (a - x) + v * (a - y)) = by(e)
+                                        r: abs(a - (u * x + v * y)) <= u * abs(a - x) + v * abs(a - y) = linarith(c, t, m1, m2)
+    return L.real_convex_onI
+
+
+@theorem(theory="realseries")
+def real_convex_local_global_minimum(f: Fn[real, real], s: Set[real], t: Set[real], x: real):
+    given(hf=real_convex_on(f, s), xt=x in t, op=real_open(t), ts=t <= s,
+          low=all(implies(y in t, f(x) <= f(y)) for y in real))
+    show(all(implies(y in s, f(x) <= f(y)) for y in real))
+    od: all(implies(p in t, any(0 < e and all(implies(abs(q - p) < e, q in t) for q in real) for e in real)) for p in real) = by(L.real_open_def, op)
+    ex: any(0 < e and all(implies(abs(q - x) < e, q in t) for q in real) for e in real) = od
+    e, he = choose(ex)
+    e0: 0 < e = L.conjD1(he)
+    near: all(implies(abs(q - x) < e, q in t) for q in real) = L.conjD2(he)
+    xs: x in s = L.subsetE(ts)
+    for y in real:
+        if y in s:
+            d = abs(y - x)
+            d0: 0 <= d = L.real_abs_pos
+            dp: 0 < d + 1 = linarith(d0)
+            q = e / (d + 1)
+            q0: 0 < q = by(blast, e0, dp)
+            mex: any(0 < l and l < 1 and l < q for l in real) = L.real_down2
+            l, hl = choose(mex)
+            l0: 0 < l = by(blast, hl)
+            l1: l < 1 = by(blast, hl)
+            lq: l < q = by(blast, hl)
+            qd: q * (d + 1) == e = by(blast, dp)
+            m1: (d + 1) * l <= (d + 1) * q = by(L.real_le_lmul, dp, lq)
+            m2: (d + 1) * l == l * d + l = ring
+            m3: (d + 1) * q == q * (d + 1) = ring
+            ld: l * d < e = linarith(m1, m2, m3, qd, l0)
+            w0: 0 <= 1 - l = linarith(l1)
+            l0w: 0 <= l = linarith(l0)
+            wv: 1 - l + l == 1 = ring
+            z = (1 - l) * x + l * y
+            zx: z - x == l * (y - x) = ring
+            al: abs(l) == l = by(arith, l0w)
+            a0: abs(z - x) == abs(l * (y - x)) = by(zx)
+            am: abs(l * (y - x)) == abs(l) * abs(y - x) = L.real_abs_mul
+            az: abs(z - x) == l * d = by(a0, am, al)
+            zn: abs(z - x) < e = linarith(az, ld)
+            zt: z in t = near
+            a1: f(x) <= f(z) = low
+            a2: f(z) <= (1 - l) * f(x) + l * f(y) = L.real_convex_onD(hf, xs, y in s, w0, l0w, wv)
+            a3: (1 - l) * f(x) + l * f(y) == f(x) + l * (f(y) - f(x)) = ring
+            a4: l * 0 <= l * (f(y) - f(x)) = by(linarith, a1, a2, a3)
+            r: f(x) <= f(y) = by(blast, a4, l0)
+    return auto
+
+
+# Jensen's inequality, by induction on the finite set, and the arithmetic-geometric mean
+# inequality, by Bernoulli's inequality.
+
+NEW += [
+    ("real_convex_distance", {"name": "real_bernoulli_power", "ty": "thm", "vars": {"n": "nat", "t": "real"},
+                              "prop": "0 ≤ t ⟶ of_nat (n + 1) * t - of_nat n ≤ t ^ (n + 1)"}),
+    ("real_bernoulli_power", {"name": "real_agm_step", "ty": "thm", "vars": {"a": "real", "b": "real", "n": "nat", "y": "real"},
+                              "prop": "¬(n = 0) ⟶ 0 ≤ a ⟶ 0 ≤ y ⟶ of_nat (n + 1) * b = of_nat n * a + y ⟶ y * a ^ n ≤ b ^ (n + 1)"}),
+]
+
+
+@theorem(theory="realseries")
+def real_bernoulli_power(n: nat, t: real):
+    given(t0=0 <= t)
+    show(real(n + 1) * t - real(n) <= power(t, n + 1))
+    match n:
+        case 0:
+            ea: power(t, nat(0) + 1) == power(t, nat(0)) * power(t, 1) = L.real_pow_add
+            eb: power(t, nat(0)) == 1 = auto
+            ec: power(t, 1) == t = L.real_pow_1
+            ed: power(t, nat(0)) * power(t, 1) == 1 * t = by(eb, ec)
+            ee: 1 * t == t = ring
+            e: power(t, nat(0) + 1) == t = by(ea, ed, ee)
+            c1: real(nat(0) + 1) == 1 = auto
+            c0: real(nat(0)) == 0 = by(L.real_zero_def)
+            d: real(nat(0) + 1) * t == 1 * t = by(c1)
+            d1: 1 * t == t = ring
+            r: real(nat(0) + 1) * t - real(nat(0)) <= power(t, nat(0) + 1) = linarith(d, d1, e, c0)
+        case Suc(m):
+            ih: real(m + 1) * t - real(m) <= power(t, m + 1) = real_bernoulli_power(m, t)
+            mul: t * (real(m + 1) * t - real(m)) <= t * power(t, m + 1) = L.real_le_lmul(t0, ih)
+            sm: Suc(m) == m + 1 = auto
+            pa: power(t, m + 1 + 1) == power(t, m + 1) * power(t, 1) = L.real_pow_add
+            p1: power(t, 1) == t = L.real_pow_1
+            p2: power(t, m + 1) * power(t, 1) == power(t, m + 1) * t = by(p1)
+            p3: power(t, m + 1) * t == t * power(t, m + 1) = ring
+            p0: power(t, m + 1 + 1) == t * power(t, m + 1) = by(pa, p2, p3)
+            p: power(t, Suc(m) + 1) == t * power(t, m + 1) = by(sm, p0)
+            k1 = L.real_of_nat_add(m, 1)
+            c1: real(m + 1) == real(m) + 1 = by(L.real_one_def, k1)
+            c2: real(Suc(m)) == real(m) + 1 = by(sm, c1)
+            k2 = L.real_of_nat_add(Suc(m), 1)
+            c3: real(Suc(m) + 1) == real(Suc(m)) + 1 = by(L.real_one_def, k2)
+            zm: nat(0) <= m + 1 = auto
+            m00: real(nat(0)) <= real(m + 1) = by(L.real_of_nat_le, zm)
+            z0: 0 == real(nat(0)) = L.real_zero_def
+            m0: 0 <= real(m + 1) = linarith(m00, z0)
+            sq: 0 <= (t - 1) * (t - 1) = L.real_le_square
+            prod: (t - 1) * (t - 1) * 0 <= (t - 1) * (t - 1) * real(m + 1) = L.real_le_lmul(sq, m0)
+            z: (t - 1) * (t - 1) * 0 == 0 = ring
+            am: (t - 1) * (t - 1) * real(m + 1) == (t - 1) * (t - 1) * (real(m) + 1) = by(c1)
+            d1: real(Suc(m) + 1) == real(m) + 1 + 1 = linarith(c3, c2)
+            d2: real(Suc(m) + 1) * t == (real(m) + 1 + 1) * t = by(d1)
+            d3: t * (real(m + 1) * t - real(m)) == t * ((real(m) + 1) * t - real(m)) = by(c1)
+            id: t * ((real(m) + 1) * t - real(m)) - ((real(m) + 1 + 1) * t - (real(m) + 1)) == (t - 1) * (t - 1) * (real(m) + 1) = ring
+            r: real(Suc(m) + 1) * t - real(Suc(m)) <= power(t, Suc(m) + 1) = linarith(mul, p, prod, z, am, d2, d3, id, c2)
+
+
+@theorem(theory="realseries")
+def real_agm_step(a: real, b: real, n: nat, y: real):
+    given(hn=~(n == 0), a0=0 <= a, y0=0 <= y, e=real(n + 1) * b == real(n) * a + y)
+    show(y * power(a, n) <= power(b, n + 1))
+    zn: nat(0) <= n = auto
+    n00: real(nat(0)) <= real(n) = by(L.real_of_nat_le, zn)
+    z0: 0 == real(nat(0)) = L.real_zero_def
+    n0: 0 <= real(n) = linarith(n00, z0)
+    k1 = L.real_of_nat_add(n, 1)
+    c: real(n + 1) == real(n) + 1 = by(L.real_one_def, k1)
+    m1: 0 <= real(n) * a = L.real_le_mul(n0, a0)
+    nb: 0 <= real(n + 1) * b = linarith(m1, y0, e)
+    pos: 0 < real(n + 1) = linarith(n0, c)
+    if ~(0 <= b):
+        bn: b < 0 = linarith
+        nn: real(n + 1) * b < 0 = by(blast, pos, bn)
+        _: False = linarith(nn, nb)
+    b0: 0 <= b = auto
+    if a == 0:
+        pz: power(a, n) == 0 = by(L.real_pow_eq_0, a == 0, hn)
+        z1: y * power(a, n) == y * 0 = by(pz)
+        z: y * power(a, n) == 0 = linarith(z1)
+        bp: 0 <= power(b, n + 1) = L.real_pow_le(b0)
+        r: y * power(a, n) <= power(b, n + 1) = linarith(z, bp)
+    else:
+        ap: 0 < a = by(arith, a0, ~(a == 0))
+        q = b / a
+        q0: 0 <= q = by(blast, b0, ap)
+        qa: q * a == b = by(blast, ap)
+        bern: real(n + 1) * q - real(n) <= power(q, n + 1) = L.real_bernoulli_power
+        an: 0 <= power(a, n + 1) = L.real_pow_le(a0)
+        mul: power(a, n + 1) * (real(n + 1) * q - real(n)) <= power(a, n + 1) * power(q, n + 1) = L.real_le_lmul(an, bern)
+        pm: power(a, n + 1) * power(q, n + 1) == power(q * a, n + 1) = by(L.real_pow_mul, ring)
+        pa: power(a, n + 1) == power(a, n) * power(a, 1) = L.real_pow_add
+        p1: power(a, 1) == a = L.real_pow_1
+        p2: power(a, n) * power(a, 1) == power(a, n) * a = by(p1)
+        ps: power(a, n + 1) == power(a, n) * a = by(pa, p2)
+        l0: power(a, n + 1) * (real(n + 1) * q - real(n)) == (power(a, n) * a) * (real(n + 1) * q - real(n)) = by(ps)
+        l1: (power(a, n) * a) * (real(n + 1) * q - real(n)) == power(a, n) * (real(n + 1) * (q * a) - real(n) * a) = ring
+        l2a: real(n + 1) * (q * a) == real(n + 1) * b = by(qa)
+        l2: real(n + 1) * (q * a) - real(n) * a == y = linarith(l2a, e)
+        l3a: power(a, n) * (real(n + 1) * (q * a) - real(n) * a) == power(a, n) * y = by(l2)
+        l3b: power(a, n) * y == y * power(a, n) = ring
+        rq: power(q * a, n + 1) == power(b, n + 1) = by(qa)
+        r: y * power(a, n) <= power(b, n + 1) = linarith(mul, pm, l0, l1, l3a, l3b, rq)
+
+
+@theorem(theory="realseries")
+def real_convex_on_imp_jensen(f: Fn[real, real], s: Set[real], k: Set[a], u: Fn[a, real], x: Fn[a, real]):
+    given(hf=real_convex_on(f, s), hs=is_realinterval(s), hk=finite(k),
+          h=all(implies(i in k, 0 <= u(i) and x(i) in s) for i in a), hu=sum(k, u) == 1)
+    show(f(sum(k, lambda i: u(i) * x(i))) <= sum(k, lambda i: u(i) * f(x(i))))
+    for w in Fn[a, real]:
+        if all(implies(i in Set[a](), 0 <= w(i) and x(i) in s) for i in a):
+            if sum(Set[a](), w) == 1:
+                z: sum(Set[a](), w) == 0 = L.sum_empty
+                _: False = linarith(z, sum(Set[a](), w) == 1)
+                res: sum(Set[a](), lambda i: w(i) * x(i)) in s and f(sum(Set[a](), lambda i: w(i) * x(i))) <= sum(Set[a](), lambda i: w(i) * f(x(i))) = auto
+    b0: all(implies(all(implies(i in Set[a](), 0 <= w(i) and x(i) in s) for i in a), implies(sum(Set[a](), w) == 1, sum(Set[a](), lambda i: w(i) * x(i)) in s and f(sum(Set[a](), lambda i: w(i) * x(i))) <= sum(Set[a](), lambda i: w(i) * f(x(i))))) for w in Fn[a, real]) = auto
+    for y in a:
+        for r in type(k):
+            if all(implies(all(implies(i in r, 0 <= w(i) and x(i) in s) for i in a), implies(sum(r, w) == 1, sum(r, lambda i: w(i) * x(i)) in s and f(sum(r, lambda i: w(i) * x(i))) <= sum(r, lambda i: w(i) * f(x(i))))) for w in Fn[a, real]):
+                if ~(y in r):
+                    if finite(r):
+                        ih: all(implies(all(implies(i in r, 0 <= w(i) and x(i) in s) for i in a), implies(sum(r, w) == 1, sum(r, lambda i: w(i) * x(i)) in s and f(sum(r, lambda i: w(i) * x(i))) <= sum(r, lambda i: w(i) * f(x(i))))) for w in Fn[a, real]) = auto
+                        for w in Fn[a, real]:
+                            if all(implies(i in insert(y, r), 0 <= w(i) and x(i) in s) for i in a):
+                                if sum(insert(y, r), w) == 1:
+                                    hw: all(implies(i in insert(y, r), 0 <= w(i) and x(i) in s) for i in a) = auto
+                                    yin: y in insert(y, r) = auto
+                                    wy: 0 <= w(y) and x(y) in s = hw
+                                    w0: 0 <= w(y) = L.conjD1(wy)
+                                    xy: x(y) in s = L.conjD2(wy)
+                                    for i in a:
+                                        if i in r:
+                                            iin: i in insert(y, r) = auto
+                                            wi: 0 <= w(i) and x(i) in s = hw
+                                            wi0: 0 <= w(i) = L.conjD1(wi)
+                                    wr: all(implies(i in r, 0 <= w(i)) for i in a) = auto
+                                    for i in a:
+                                        if i in r:
+                                            iin2: i in insert(y, r) = auto
+                                            wi2: 0 <= w(i) and x(i) in s = hw
+                                            wis: x(i) in s = L.conjD2(wi2)
+                                    wxs: all(implies(i in r, x(i) in s) for i in a) = auto
+                                    sp: 0 <= sum(r, w) = L.sum_pos_le
+                                    s1: sum(insert(y, r), w) == w(y) + sum(r, w) = by(L.sum_insert, L.if_not_P)
+                                    s2: sum(insert(y, r), lambda i: w(i) * x(i)) == w(y) * x(y) + sum(r, lambda i: w(i) * x(i)) = by(L.sum_insert, L.if_not_P)
+                                    s3: sum(insert(y, r), lambda i: w(i) * f(x(i))) == w(y) * f(x(y)) + sum(r, lambda i: w(i) * f(x(i))) = by(L.sum_insert, L.if_not_P)
+                                    total: w(y) + sum(r, w) == 1 = linarith(s1, sum(insert(y, r), w) == 1)
+                                    if w(y) == 1:
+                                        rz: sum(r, w) == 0 = linarith(total, w(y) == 1)
+                                        fr: finite(r) = auto
+                                        allz: all(implies(i in r, w(i) == 0) for i in a) = L.sum_pos_eq_0(fr, wr, rz)
+                                        for i in a:
+                                            if i in r:
+                                                wz: w(i) == 0 = allz
+                                                t1a: w(i) * x(i) == 0 * x(i) = by(wz)
+                                                t1b: 0 * x(i) == 0 = ring
+                                                t1: w(i) * x(i) == 0 = linarith(t1a, t1b)
+                                        for i in a:
+                                            if i in r:
+                                                wz: w(i) == 0 = allz
+                                                t2a: w(i) * f(x(i)) == 0 * f(x(i)) = by(wz)
+                                                t2b: 0 * f(x(i)) == 0 = ring
+                                                t2: w(i) * f(x(i)) == 0 = linarith(t2a, t2b)
+                                        z1: sum(r, lambda i: w(i) * x(i)) == 0 = L.sum_eq_0
+                                        z2: sum(r, lambda i: w(i) * f(x(i))) == 0 = L.sum_eq_0
+                                        o1a: w(y) * x(y) == 1 * x(y) = by(w(y) == 1)
+                                        o1b: 1 * x(y) == x(y) = ring
+                                        one1: w(y) * x(y) == x(y) = linarith(o1a, o1b)
+                                        o2a: w(y) * f(x(y)) == 1 * f(x(y)) = by(w(y) == 1)
+                                        o2b: 1 * f(x(y)) == f(x(y)) = ring
+                                        one2: w(y) * f(x(y)) == f(x(y)) = linarith(o2a, o2b)
+                                        v1: sum(insert(y, r), lambda i: w(i) * x(i)) == x(y) = linarith(s2, z1, one1)
+                                        v2: sum(insert(y, r), lambda i: w(i) * f(x(i))) == f(x(y)) = linarith(s3, z2, one2)
+                                        m: sum(insert(y, r), lambda i: w(i) * x(i)) in s = by(v1, xy)
+                                        fe: f(sum(insert(y, r), lambda i: w(i) * x(i))) == f(x(y)) = by(v1)
+                                        le: f(sum(insert(y, r), lambda i: w(i) * x(i))) <= sum(insert(y, r), lambda i: w(i) * f(x(i))) = linarith(fe, v2)
+                                        res: sum(insert(y, r), lambda i: w(i) * x(i)) in s and f(sum(insert(y, r), lambda i: w(i) * x(i))) <= sum(insert(y, r), lambda i: w(i) * f(x(i))) = by(auto, m, le)
+                                    else:
+                                        q = 1 - w(y)
+                                        q0: 0 < q = linarith(total, sp, ~(w(y) == 1))
+                                        qne: ~(q == 0) = by(arith, q0)
+                                        c = real_inverse(q)
+                                        cq: c * q == 1 = L.real_mul_linv
+                                        c0: 0 <= c = by(blast, q0)
+                                        v = lambda i: c * w(i)
+                                        for i in a:
+                                            if i in r:
+                                                wi0: 0 <= w(i) = wr
+                                                xs: x(i) in s = wxs
+                                                vp: 0 <= c * w(i) = L.real_le_mul(c0, wi0)
+                                                both: 0 <= v(i) and x(i) in s = by(auto, vp, xs)
+                                        hv: all(implies(i in r, 0 <= v(i) and x(i) in s) for i in a) = auto
+                                        sv0: sum(r, lambda i: c * w(i)) == c * sum(r, w) = L.sum_lmul
+                                        rq: sum(r, w) == q = linarith(total)
+                                        sv: sum(r, v) == 1 = by(sv0, rq, cq)
+                                        both: sum(r, lambda i: v(i) * x(i)) in s and f(sum(r, lambda i: v(i) * x(i))) <= sum(r, lambda i: v(i) * f(x(i))) = by(ih(v), hv, sv)
+                                        z = sum(r, lambda i: v(i) * x(i))
+                                        zs: z in s = L.conjD1(both)
+                                        zle: f(z) <= sum(r, lambda i: v(i) * f(x(i))) = L.conjD2(both)
+                                        for i in a:
+                                            if i in r:
+                                                t1a: q * (c * w(i) * x(i)) == (c * q) * (w(i) * x(i)) = ring
+                                                t1c: (c * q) * (w(i) * x(i)) == 1 * (w(i) * x(i)) = by(cq)
+                                                t1d: 1 * (w(i) * x(i)) == w(i) * x(i) = ring
+                                                t1b: (c * q) * (w(i) * x(i)) == w(i) * x(i) = linarith(t1c, t1d)
+                                                t1: q * (v(i) * x(i)) == w(i) * x(i) = by(auto, t1a, t1b)
+                                        for i in a:
+                                            if i in r:
+                                                t2a: q * (c * w(i) * f(x(i))) == (c * q) * (w(i) * f(x(i))) = ring
+                                                t2c: (c * q) * (w(i) * f(x(i))) == 1 * (w(i) * f(x(i))) = by(cq)
+                                                t2d: 1 * (w(i) * f(x(i))) == w(i) * f(x(i)) = ring
+                                                t2b: (c * q) * (w(i) * f(x(i))) == w(i) * f(x(i)) = linarith(t2c, t2d)
+                                                t2: q * (v(i) * f(x(i))) == w(i) * f(x(i)) = by(auto, t2a, t2b)
+                                        l1: q * z == sum(r, lambda i: q * (v(i) * x(i))) = by(L.sum_lmul)
+                                        l2: sum(r, lambda i: q * (v(i) * x(i))) == sum(r, lambda i: w(i) * x(i)) = L.sum_eq
+                                        k1: q * sum(r, lambda i: v(i) * f(x(i))) == sum(r, lambda i: q * (v(i) * f(x(i)))) = by(L.sum_lmul)
+                                        k2: sum(r, lambda i: q * (v(i) * f(x(i)))) == sum(r, lambda i: w(i) * f(x(i))) = L.sum_eq
+                                        q0le: 0 <= q = linarith(q0)
+                                        wq: w(y) + q == 1 = linarith
+                                        v1: sum(insert(y, r), lambda i: w(i) * x(i)) == w(y) * x(y) + q * z = linarith(s2, l1, l2)
+                                        m0: w(y) * x(y) + q * z in s = L.real_convex_comb_in(hs, xy, zs, w0, q0le, wq)
+                                        m: sum(insert(y, r), lambda i: w(i) * x(i)) in s = by(v1, m0)
+                                        cv: f(w(y) * x(y) + q * z) <= w(y) * f(x(y)) + q * f(z) = L.real_convex_onD(hf, xy, zs, w0, q0le, wq)
+                                        qz: q * f(z) <= q * sum(r, lambda i: v(i) * f(x(i))) = L.real_le_lmul(q0le, zle)
+                                        fe: f(sum(insert(y, r), lambda i: w(i) * x(i))) == f(w(y) * x(y) + q * z) = by(v1)
+                                        le: f(sum(insert(y, r), lambda i: w(i) * x(i))) <= sum(insert(y, r), lambda i: w(i) * f(x(i))) = linarith(fe, cv, qz, k1, k2, s3)
+                                        res: sum(insert(y, r), lambda i: w(i) * x(i)) in s and f(sum(insert(y, r), lambda i: w(i) * x(i))) <= sum(insert(y, r), lambda i: w(i) * f(x(i))) = by(auto, m, le)
+    back: all(implies(all(implies(i in k, 0 <= w(i) and x(i) in s) for i in a), implies(sum(k, w) == 1, sum(k, lambda i: w(i) * x(i)) in s and f(sum(k, lambda i: w(i) * x(i))) <= sum(k, lambda i: w(i) * f(x(i))))) for w in Fn[a, real]) = induct(L.finite_induct_strong, k)
+    both: sum(k, lambda i: u(i) * x(i)) in s and f(sum(k, lambda i: u(i) * x(i))) <= sum(k, lambda i: u(i) * f(x(i))) = by(back(u), h, hu)
+    return L.conjD2(both)
+
+
+@theorem(theory="realseries")
+def agm_sqrt(x: real, y: real):
+    given(x0=0 <= x, y0=0 <= y)
+    show(sqrt(x * y) <= (x + y) / 2)
+    p: 0 <= x * y = L.real_le_mul(x0, y0)
+    s: power(sqrt(x * y), 2) == x * y = L.sqrt_pow_2(p)
+    sq: 0 <= (x - y) * (x - y) = L.real_le_square
+    m = (x + y) / 2
+    m0: 0 <= m = linarith(x0, y0)
+    e: power(m, 2) - x * y == (x - y) * (x - y) / 4 = ring
+    le: power(sqrt(x * y), 2) <= power(m, 2) = linarith(s, e, sq)
+    two: ~(nat(2) == 0) = auto
+    return L.real_pow_le2_rev(two, m0, le)
+
+
+@theorem(theory="realseries")
+def agm(k: Set[a], n: nat, x: Fn[a, real]):
+    given(hk=has_size(k, n), hn=~(n == 0), h=all(implies(i in k, 0 <= x(i)) for i in a))
+    show(product(k, x) <= power(sum(k, x) / real(n), n))
+    size: finite(k) and card(k) == n = by(L.has_size_def, hk)
+    fk: finite(k) = L.conjD1(size)
+    ck: card(k) == n = L.conjD2(size)
+    if all(implies(i in Set[a](), 0 <= x(i)) for i in a) and ~(Set[a]() == Set[a]()):
+        _: False = auto
+    b0: implies(all(implies(i in Set[a](), 0 <= x(i)) for i in a) and ~(Set[a]() == Set[a]()), product(Set[a](), x) <= power(sum(Set[a](), x) / real(card(Set[a]())), card(Set[a]()))) = auto
+    for y in a:
+        for r in type(k):
+            if implies(all(implies(i in r, 0 <= x(i)) for i in a) and ~(r == Set[a]()), product(r, x) <= power(sum(r, x) / real(card(r)), card(r))):
+                if ~(y in r):
+                    if finite(r):
+                        if all(implies(i in insert(y, r), 0 <= x(i)) for i in a) and ~(insert(y, r) == Set[a]()):
+                            hw: all(implies(i in insert(y, r), 0 <= x(i)) for i in a) = auto
+                            yin: y in insert(y, r) = auto
+                            y0: 0 <= x(y) = hw
+                            pi: product(insert(y, r), x) == x(y) * product(r, x) = by(L.product_insert, L.if_not_P)
+                            si: sum(insert(y, r), x) == x(y) + sum(r, x) = by(L.sum_insert, L.if_not_P)
+                            ci: card(insert(y, r)) == card(r) + 1 = by(L.card_insert, L.if_not_P, auto)
+                            if r == Set[a]():
+                                cz0: card(Set[a]()) == 0 = L.card_empty
+                                cz: card(r) == 0 = by(r == Set[a](), cz0)
+                                pz0: product(Set[a](), x) == 1 = L.product_empty
+                                pz: product(r, x) == 1 = by(r == Set[a](), pz0)
+                                sz0: sum(Set[a](), x) == 0 = L.sum_empty
+                                sz: sum(r, x) == 0 = by(r == Set[a](), sz0)
+                                c1: card(insert(y, r)) == 1 = by(ci, cz, auto)
+                                c2: real(card(insert(y, r))) == 1 = by(c1, auto)
+                                d0: sum(insert(y, r), x) == x(y) = linarith(si, sz)
+                                d1: sum(insert(y, r), x) / real(card(insert(y, r))) == x(y) / 1 = by(d0, c2)
+                                d2: x(y) / 1 == x(y) = L.real_div_1
+                                d: sum(insert(y, r), x) / real(card(insert(y, r))) == x(y) = by(d1, d2)
+                                p1: product(insert(y, r), x) == x(y) * 1 = by(pi, pz)
+                                p2: x(y) * 1 == x(y) = ring
+                                p3: power(x(y), 1) == x(y) = L.real_pow_1
+                                p4: power(sum(insert(y, r), x) / real(card(insert(y, r))), card(insert(y, r))) == power(x(y), 1) = by(d, c1)
+                                res: product(insert(y, r), x) <= power(sum(insert(y, r), x) / real(card(insert(y, r))), card(insert(y, r))) = linarith(p1, p2, p3, p4)
+                            else:
+                                for i in a:
+                                    if i in r:
+                                        iin: i in insert(y, r) = auto
+                                        xi: 0 <= x(i) = hw
+                                wr: all(implies(i in r, 0 <= x(i)) for i in a) = auto
+                                ih: product(r, x) <= power(sum(r, x) / real(card(r)), card(r)) = auto
+                                m = card(r)
+                                fr: finite(r) = auto
+                                rne: ~(r == Set[a]()) = auto
+                                m0: ~(m == 0) = by(L.card_eq_0, fr, rne)
+                                lt: 0 < m = by(arith, m0)
+                                lt2: real(nat(0)) < real(m) = L.real_of_nat_lt
+                                z0: 0 == real(nat(0)) = L.real_zero_def
+                                rm: 0 < real(m) = linarith(lt2, z0)
+                                k1 = L.real_of_nat_add(m, 1)
+                                cm: real(m + 1) == real(m) + 1 = by(L.real_one_def, k1)
+                                rm1: 0 < real(m + 1) = linarith(rm, cm)
+                                A = sum(r, x) / real(m)
+                                sp: 0 <= sum(r, x) = L.sum_pos_le
+                                A0: 0 <= A = by(blast, sp, rm)
+                                mA: real(m) * A == sum(r, x) = by(blast, rm)
+                                B = (x(y) + sum(r, x)) / real(m + 1)
+                                mB: real(m + 1) * B == x(y) + sum(r, x) = by(blast, rm1)
+                                e: real(m + 1) * B == real(m) * A + x(y) = linarith(mA, mB)
+                                step: x(y) * power(A, m) <= power(B, m + 1) = L.real_agm_step(m0, A0, y0, e)
+                                mono: x(y) * product(r, x) <= x(y) * power(A, m) = L.real_le_lmul(y0, ih)
+                                d: sum(insert(y, r), x) / real(card(insert(y, r))) == B = by(si, ci)
+                                le: x(y) * product(r, x) <= power(B, m + 1) = linarith(mono, step)
+                                res: product(insert(y, r), x) <= power(sum(insert(y, r), x) / real(card(insert(y, r))), card(insert(y, r))) = by(pi, d, ci, le)
+    back: implies(all(implies(i in k, 0 <= x(i)) for i in a) and ~(k == Set[a]()), product(k, x) <= power(sum(k, x) / real(card(k)), card(k))) = induct(L.finite_induct_strong, k)
+    if k == Set[a]():
+        z0: card(Set[a]()) == 0 = L.card_empty
+        z: card(k) == 0 = by(k == Set[a](), z0)
+        _: False = by(auto, z, ck, hn)
+    ne: ~(k == Set[a]()) = auto
+    r: product(k, x) <= power(sum(k, x) / real(card(k)), card(k)) = by(back, h, ne)
+    return by(ck, r)
