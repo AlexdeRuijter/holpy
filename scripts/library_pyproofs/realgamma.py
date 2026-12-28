@@ -964,3 +964,522 @@ def product_natseg_zero(f: Fn[nat, real]):
     e: product(Set[nat](), f) == 1 = L.product_empty
     z: f(0) * 1 == f(0) = L.real_mul_rid
     return by(c, v, p, e, z)
+
+
+NEW += [
+    ("gamma_prod_shift", {
+     "name": "product_natseg_one_empty", "ty": "thm",
+     "vars": {"f": "nat ⇒ real"},
+     "prop": "product ({1..0}) f = 1"}),
+    ("sin_product", {
+     "name": "wallis_prod", "ty": "thm",
+     "vars": {"n": "nat"},
+     "prop": "product ({1..n}) (λk. 2 * of_nat k / (2 * of_nat k - 1) * (2 * of_nat k) / (2 * of_nat k + 1)) * product ({1..n}) (λm. 1 - (pi / 2 / (pi * of_nat m)) ^ (2::nat)) = 1"}),
+]
+
+
+@theorem(theory="realgamma")
+def product_natseg_one_empty(f: Fn[nat, real]):
+    show(product(nat_interval(1, 0), f) == 1)
+    lt: 0 < 1 = by(arith)
+    e0: nat_interval(1, 0) == Set[nat]() = L.natseg_emptyI
+    p: product(Set[nat](), f) == 1 = L.product_empty
+    return by(e0, p)
+
+
+@theorem(theory="realgamma")
+def wallis_prod(n: nat):
+    show(product(nat_interval(1, n), lambda k: 2 * real(k) / (2 * real(k) - 1) * (2 * real(k)) / (2 * real(k) + 1)) * product(nat_interval(1, n), lambda m: 1 - power(pi / 2 / (pi * real(m)), 2)) == 1)
+
+    def A(n):
+        return product(nat_interval(1, n), lambda k: 2 * real(k) / (2 * real(k) - 1) * (2 * real(k)) / (2 * real(k) + 1))
+
+    def Q(n):
+        return product(nat_interval(1, n), lambda m: 1 - power(pi / 2 / (pi * real(m)), 2))
+
+    def q(n):
+        return A(n) * Q(n) == 1
+
+    a0: A(0) == 1 = L.product_natseg_one_empty
+    b0: Q(0) == 1 = L.product_natseg_one_empty
+    q0: q(0) = by(a0, b0, arith)
+    pp: 0 < pi = L.pi_pos
+    pz: ~(pi == 0) = by(arith, pp)
+    for n in nat:
+        if q(n):
+            le: 1 <= Suc(n) = by(arith)
+            sa: A(Suc(n)) == A(n) * (2 * real(Suc(n)) / (2 * real(Suc(n)) - 1) * (2 * real(Suc(n))) / (2 * real(Suc(n)) + 1)) = L.product_natseg_snoc
+            sb: Q(Suc(n)) == Q(n) * (1 - power(pi / 2 / (pi * real(Suc(n))), 2)) = L.product_natseg_snoc
+            ek: any(k == real(Suc(n)) for k in real) = by(witness=real(Suc(n)))
+            k = choose(ek)
+            ke: k == real(Suc(n)) = auto
+            s1: real(1) <= real(Suc(n)) = by(arith)
+            k1: 1 <= k = by(arith, ke, s1)
+            nz: ~(k == 0) = by(arith, k1)
+            n1: ~(2 * k - 1 == 0) = by(arith, k1)
+            n2: ~(2 * k + 1 == 0) = by(arith, k1)
+            a = real_inverse(2 * k - 1)
+            b = real_inverse(2 * k + 1)
+            c = real_inverse(k)
+            d = real_inverse(pi)
+            ia: a * (2 * k - 1) == 1 = L.real_mul_linv
+            ib: b * (2 * k + 1) == 1 = L.real_mul_linv
+            ic: c * k == 1 = L.real_mul_linv
+            idd: d * pi == 1 = L.real_mul_linv
+            nz2: ~(real(2) == 0) = by(arith)
+            two: real_inverse(real(2)) * 2 == 1 = L.real_mul_linv
+            h = real_inverse(real(2))
+            ip: real_inverse(pi * k) == d * c = L.real_inv_mul
+            y0: pi / 2 == pi * h = L.real_divide_def
+            y0b: pi / 2 / (pi * k) == pi / 2 * real_inverse(pi * k) = L.real_divide_def
+            y1: pi / 2 / (pi * k) == pi * h * (d * c) = by(y0b, y0, ip)
+            y2: pi * h * (d * c) == (d * pi) * (h * c) = ring
+            y2b: (d * pi) * (h * c) == 1 * (h * c) = by(idd)
+            y2c: 1 * (h * c) == h * c = ring
+            y3: pi / 2 / (pi * k) == h * c = by(y1, y2, y2b, y2c)
+            t1: power(h * c, 2) == h * c * (h * c) = L.real_pow_2
+            t: 1 - power(pi / 2 / (pi * k), 2) == 1 - h * c * (h * c) = by(y3, t1)
+            w1: 2 * k / (2 * k - 1) == 2 * k * a = L.real_divide_def
+            w2: 2 * k / (2 * k - 1) * (2 * k) / (2 * k + 1) == 2 * k / (2 * k - 1) * (2 * k) * b = L.real_divide_def
+            w: 2 * k / (2 * k - 1) * (2 * k) / (2 * k + 1) == 2 * k * a * (2 * k) * b = by(w2, w1)
+            m1: 2 * k * a * (2 * k) * b * (1 - h * c * (h * c)) == a * b * (4 * (k * k) - (h * 2) * (h * 2) * (c * k) * (c * k)) = ring
+            m2a: a * b * (4 * (k * k) - (h * 2) * (h * 2) * (c * k) * (c * k)) == a * b * (4 * (k * k) - 1 * 1 * 1 * 1) = by(two, ic)
+            m2b: a * b * (4 * (k * k) - 1 * 1 * 1 * 1) == a * b * (4 * (k * k) - 1) = ring
+            m2: a * b * (4 * (k * k) - (h * 2) * (h * 2) * (c * k) * (c * k)) == a * b * (4 * (k * k) - 1) = by(m2a, m2b)
+            m3: a * b * (4 * (k * k) - 1) == (a * (2 * k - 1)) * (b * (2 * k + 1)) = ring
+            m4: (a * (2 * k - 1)) * (b * (2 * k + 1)) == 1 * 1 = by(ia, ib)
+            m5: 1 * 1 == real(1) = ring
+            v1: 2 * k / (2 * k - 1) * (2 * k) / (2 * k + 1) * (1 - power(pi / 2 / (pi * k), 2)) == 2 * k * a * (2 * k) * b * (1 - h * c * (h * c)) = by(w, t)
+            wt: 2 * k / (2 * k - 1) * (2 * k) / (2 * k + 1) * (1 - power(pi / 2 / (pi * k), 2)) == 1 = by(v1, m1, m2, m3, m4, m5)
+            wt2: 2 * real(Suc(n)) / (2 * real(Suc(n)) - 1) * (2 * real(Suc(n))) / (2 * real(Suc(n)) + 1) * (1 - power(pi / 2 / (pi * real(Suc(n))), 2)) == 1 = by(ke, wt)
+            W = 2 * real(Suc(n)) / (2 * real(Suc(n)) - 1) * (2 * real(Suc(n))) / (2 * real(Suc(n)) + 1)
+            V = 1 - power(pi / 2 / (pi * real(Suc(n))), 2)
+            r1: A(Suc(n)) * Q(Suc(n)) == (A(n) * W) * (Q(n) * V) = by(sa, sb)
+            r2: (A(n) * W) * (Q(n) * V) == (A(n) * Q(n)) * (W * V) = ring
+            r3: (A(n) * Q(n)) * (W * V) == 1 * 1 = by(q(n), wt2)
+            nx: q(Suc(n)) = by(r1, r2, r3, m5)
+    for n in nat:
+        assert q(n), by(induct(n))
+    qs: all(q(n) for n in nat) = auto
+    return qs
+
+
+@theorem(theory="realgamma")
+def wallis_alt():
+    show(tendsto_real(lambda n: product(nat_interval(1, n), lambda k: 2 * real(k) / (2 * real(k) - 1) * (2 * real(k)) / (2 * real(k) + 1)), pi / 2, sequentially))
+    s: tendsto_real(lambda n: pi / 2 * product(nat_interval(1, n), lambda m: 1 - power(pi / 2 / (pi * real(m)), 2)), sin(pi / 2), sequentially) = L.sin_product
+    s2: sin(1 / 2 * pi + 0) == cos(0) = L.sin_periodic_pi_div2
+    c0: cos(0) == 1 = L.real_cos_0
+    a1: 1 / 2 * pi + 0 == pi / 2 = by(linarith)
+    s1: sin(pi / 2) == 1 = by(a1, s2, c0)
+    t: tendsto_real(lambda n: pi / 2 * product(nat_interval(1, n), lambda m: 1 - power(pi / 2 / (pi * real(m)), 2)), 1, sequentially) = by(s1, s)
+    pp: 0 < pi = L.pi_pos
+    hp: 0 < pi / 2 = by(arith, pp)
+    i: real_inverse(pi / 2) * (pi / 2) == 1 = by(L.real_mul_linv, arith)
+    m: tendsto_real(lambda n: real_inverse(pi / 2) * (pi / 2 * product(nat_interval(1, n), lambda m: 1 - power(pi / 2 / (pi * real(m)), 2))), real_inverse(pi / 2) * 1, sequentially) = L.reallim_lmul
+    for n in nat:
+        if 0 <= n:
+            Qn = product(nat_interval(1, n), lambda m: 1 - power(pi / 2 / (pi * real(m)), 2))
+            e1: real_inverse(pi / 2) * (pi / 2 * Qn) == (real_inverse(pi / 2) * (pi / 2)) * Qn = ring
+            e2: (real_inverse(pi / 2) * (pi / 2)) * Qn == 1 * Qn = by(i)
+            e3: 1 * Qn == Qn = ring
+            fin: real_inverse(pi / 2) * (pi / 2 * product(nat_interval(1, n), lambda m: 1 - power(pi / 2 / (pi * real(m)), 2))) == product(nat_interval(1, n), lambda m: 1 - power(pi / 2 / (pi * real(m)), 2)) = by(e1, e2, e3)
+    q: tendsto_real(lambda n: product(nat_interval(1, n), lambda m: 1 - power(pi / 2 / (pi * real(m)), 2)), real_inverse(pi / 2) * 1, sequentially) = L.seq_eventually_eq(fin, m)
+    nz: ~(real_inverse(pi / 2) * 1 == 0) = by(arith, L.real_lt_inv(hp))
+    v: tendsto_real(lambda n: real_inverse(product(nat_interval(1, n), lambda m: 1 - power(pi / 2 / (pi * real(m)), 2))), real_inverse(real_inverse(pi / 2) * 1), sequentially) = L.reallim_inverse
+    r1: real_inverse(pi / 2) * 1 == real_inverse(pi / 2) = L.real_mul_rid
+    r2: real_inverse(real_inverse(pi / 2)) == pi / 2 = L.real_inv_inv
+    v2: tendsto_real(lambda n: real_inverse(product(nat_interval(1, n), lambda m: 1 - power(pi / 2 / (pi * real(m)), 2))), pi / 2, sequentially) = by(r1, r2, v)
+    for n in nat:
+        if 0 <= n:
+            w: product(nat_interval(1, n), lambda k: 2 * real(k) / (2 * real(k) - 1) * (2 * real(k)) / (2 * real(k) + 1)) * product(nat_interval(1, n), lambda m: 1 - power(pi / 2 / (pi * real(m)), 2)) == 1 = L.wallis_prod
+            Ae = product(nat_interval(1, n), lambda k: 2 * real(k) / (2 * real(k) - 1) * (2 * real(k)) / (2 * real(k) + 1))
+            Qe = product(nat_interval(1, n), lambda m: 1 - power(pi / 2 / (pi * real(m)), 2))
+            if Qe == 0:
+                zz: Ae * Qe == Ae * 0 = by(Qe == 0)
+                zr: Ae * 0 == 0 = ring
+                assert False, by(arith, w, zz, zr)
+            qz: ~(Qe == 0) = auto
+            qi: real_inverse(Qe) * Qe == 1 = L.real_mul_linv
+            x1: real_inverse(Qe) * (Ae * Qe) == Ae * (real_inverse(Qe) * Qe) = ring
+            x2: real_inverse(Qe) * (Ae * Qe) == real_inverse(Qe) * 1 = by(w)
+            x3: Ae * (real_inverse(Qe) * Qe) == Ae * 1 = by(qi)
+            x4: real_inverse(Qe) * 1 == real_inverse(Qe) = ring
+            x5: Ae * 1 == Ae = ring
+            eq: real_inverse(Qe) == Ae = by(x1, x2, x3, x4, x5)
+    return L.seq_eventually_eq(eq, v2)
+
+
+@theorem(theory="realgamma")
+def wallis():
+    show(tendsto_real(lambda n: power(power(real(2), n) * real(fact(n)), 4) / (real(fact(2 * n)) * real(fact(2 * n + 1))), pi / 2, sequentially))
+    l: tendsto_real(lambda n: product(nat_interval(1, n), lambda k: 2 * real(k) / (2 * real(k) - 1) * (2 * real(k)) / (2 * real(k) + 1)), pi / 2, sequentially) = L.wallis_alt
+
+    def A(n):
+        return product(nat_interval(1, n), lambda k: 2 * real(k) / (2 * real(k) - 1) * (2 * real(k)) / (2 * real(k) + 1))
+
+    def q(n):
+        return A(n) * (real(fact(2 * n)) * real(fact(Suc(2 * n)))) == power(power(real(2), n) * real(fact(n)), 4)
+
+    a0: A(0) == 1 = L.product_natseg_one_empty
+    f00: fact(0) == 1 = L.fact_def_1
+    z0: 2 * 0 == 0 = by(arith)
+    f1: fact(Suc(0)) == Suc(0) * fact(0) = L.fact_def_2
+    f10: fact(Suc(0)) == 1 = by(arith, f1, f00)
+    r0: real(fact(0)) == 1 = by(arith, f00)
+    r1: real(fact(Suc(0))) == 1 = by(arith, f10)
+    p0: power(real(2), 0) == 1 = L.real_nat_power_def_1
+    p1: power(real(1), 4) == 1 = L.real_pow_one
+    l0: A(0) * (real(fact(2 * 0)) * real(fact(Suc(2 * 0)))) == 1 * (1 * 1) = by(a0, z0, r0, r1)
+    l1: power(real(2), 0) * real(fact(0)) == 1 * 1 = by(p0, r0)
+    l2: 1 * 1 == real(1) = ring
+    l3: 1 * (1 * 1) == real(1) = ring
+    l4: power(power(real(2), 0) * real(fact(0)), 4) == 1 = by(l1, l2, p1)
+    q0: q(0) = by(l0, l3, l4)
+    for n in nat:
+        if q(n):
+            le: 1 <= Suc(n) = by(arith)
+            sa: A(Suc(n)) == A(n) * (2 * real(Suc(n)) / (2 * real(Suc(n)) - 1) * (2 * real(Suc(n))) / (2 * real(Suc(n)) + 1)) = L.product_natseg_snoc
+            t2: 2 * Suc(n) == Suc(Suc(2 * n)) = by(arith)
+            fa: real(fact(Suc(Suc(2 * n)))) == real(Suc(Suc(2 * n))) * real(fact(Suc(2 * n))) = L.real_of_nat_fact_Suc
+            fb: real(fact(Suc(2 * n))) == real(Suc(2 * n)) * real(fact(2 * n)) = L.real_of_nat_fact_Suc
+            fc: real(fact(Suc(Suc(Suc(2 * n))))) == real(Suc(Suc(Suc(2 * n)))) * real(fact(Suc(Suc(2 * n)))) = L.real_of_nat_fact_Suc
+            fn: real(fact(Suc(n))) == real(Suc(n)) * real(fact(n)) = L.real_of_nat_fact_Suc
+            ek: any(k == real(Suc(n)) for k in real) = by(witness=real(Suc(n)))
+            k = choose(ek)
+            ke: k == real(Suc(n)) = auto
+            e1: real(Suc(Suc(2 * n))) == 2 * k = by(arith, ke)
+            e2: real(Suc(2 * n)) == 2 * k - 1 = by(arith, ke)
+            e3: real(Suc(Suc(Suc(2 * n)))) == 2 * k + 1 = by(arith, ke)
+            s1: real(1) <= real(Suc(n)) = by(arith)
+            k1: 1 <= k = by(arith, ke, s1)
+            n1: ~(2 * k - 1 == 0) = by(arith, k1)
+            n2: ~(2 * k + 1 == 0) = by(arith, k1)
+            a = real_inverse(2 * k - 1)
+            b = real_inverse(2 * k + 1)
+            ia: a * (2 * k - 1) == 1 = L.real_mul_linv
+            ib: b * (2 * k + 1) == 1 = L.real_mul_linv
+            w1: 2 * k / (2 * k - 1) == 2 * k * a = L.real_divide_def
+            w2: 2 * k / (2 * k - 1) * (2 * k) / (2 * k + 1) == 2 * k / (2 * k - 1) * (2 * k) * b = L.real_divide_def
+            w: 2 * k / (2 * k - 1) * (2 * k) / (2 * k + 1) == 2 * k * a * (2 * k) * b = by(w2, w1)
+            F0 = real(fact(2 * n))
+            F1 = real(fact(Suc(2 * n)))
+            N = real(fact(n))
+            T = power(real(2), n)
+            g1: real(fact(2 * Suc(n))) == 2 * k * F1 = by(t2, fa, e1)
+            g2: real(fact(Suc(2 * Suc(n)))) == (2 * k + 1) * (2 * k * F1) = by(t2, fc, fa, e3, e1)
+            g3: real(fact(Suc(n))) == k * N = by(fn, ke)
+            g4: power(real(2), Suc(n)) == 2 * T = L.real_nat_power_def_2
+            h1a: 2 * T * (k * N) == 2 * k * (T * N) = ring
+            h1b: power(2 * k * (T * N), 4) == power(2 * k, 4) * power(T * N, 4) = L.real_pow_mul
+            h1: power(2 * T * (k * N), 4) == power(2 * k, 4) * power(T * N, 4) = by(h1a, h1b)
+            h2: power(2 * k, 4) == 2 * k * (2 * k) * (2 * k) * (2 * k) = ring
+            F1e: F1 == (2 * k - 1) * F0 = by(fb, e2)
+            lhs: A(Suc(n)) * (real(fact(2 * Suc(n))) * real(fact(Suc(2 * Suc(n))))) == A(n) * (2 * k * a * (2 * k) * b) * (2 * k * F1 * ((2 * k + 1) * (2 * k * F1))) = by(sa, ke, w, g1, g2)
+            m1: A(n) * (2 * k * a * (2 * k) * b) * (2 * k * F1 * ((2 * k + 1) * (2 * k * ((2 * k - 1) * F0)))) == 2 * k * (2 * k) * (2 * k) * (2 * k) * (A(n) * (F0 * F1)) * ((a * (2 * k - 1)) * (b * (2 * k + 1))) = ring
+            x1: 2 * k * F1 * ((2 * k + 1) * (2 * k * F1)) == 2 * k * F1 * ((2 * k + 1) * (2 * k * ((2 * k - 1) * F0))) = by(F1e)
+            x2: A(Suc(n)) * (real(fact(2 * Suc(n))) * real(fact(Suc(2 * Suc(n))))) == 2 * k * (2 * k) * (2 * k) * (2 * k) * (A(n) * (F0 * F1)) * ((a * (2 * k - 1)) * (b * (2 * k + 1))) = by(lhs, x1, m1)
+            x3a: (a * (2 * k - 1)) * (b * (2 * k + 1)) == 1 * 1 = by(ia, ib)
+            x3b: 1 * 1 == real(1) = ring
+            x3: (a * (2 * k - 1)) * (b * (2 * k + 1)) == 1 = by(x3a, x3b)
+            y1: 2 * k * (2 * k) * (2 * k) * (2 * k) * (A(n) * (F0 * F1)) * ((a * (2 * k - 1)) * (b * (2 * k + 1))) == power(2 * k, 4) * power(T * N, 4) * 1 = by(h2, q(n), x3)
+            y2: power(2 * k, 4) * power(T * N, 4) * 1 == power(2 * k, 4) * power(T * N, 4) = L.real_mul_rid
+            x4: A(Suc(n)) * (real(fact(2 * Suc(n))) * real(fact(Suc(2 * Suc(n))))) == power(2 * k, 4) * power(T * N, 4) = by(x2, y1, y2)
+            x5: power(power(real(2), Suc(n)) * real(fact(Suc(n))), 4) == power(2 * k, 4) * power(T * N, 4) = by(g3, g4, h1)
+            nx: q(Suc(n)) = by(x4, x5)
+    for n in nat:
+        assert q(n), by(induct(n))
+    qs: all(q(n) for n in nat) = auto
+    for n in nat:
+        if 0 <= n:
+            qn: q(n) = qs
+            es: 2 * n + 1 == Suc(2 * n) = by(arith)
+            p0n: real(0) < real(fact(2 * n)) = L.real_of_nat_fact_pos
+            p1n: real(0) < real(fact(Suc(2 * n))) = L.real_of_nat_fact_pos
+            pp: 0 < real(fact(2 * n)) * real(fact(Suc(2 * n))) = L.real_lt_mul
+            dz: ~(real(fact(2 * n)) * real(fact(Suc(2 * n))) == 0) = by(arith, pp)
+            D = real(fact(2 * n)) * real(fact(Suc(2 * n)))
+            di: real_inverse(D) * D == 1 = L.real_mul_linv
+            E = power(power(real(2), n) * real(fact(n)), 4)
+            dd: E / D == E * real_inverse(D) = L.real_divide_def
+            d2: E * real_inverse(D) == A(n) * D * real_inverse(D) = by(qn)
+            c: A(n) * D * real_inverse(D) == A(n) * (real_inverse(D) * D) = ring
+            d3: A(n) * (real_inverse(D) * D) == A(n) * 1 = by(di)
+            d4: A(n) * 1 == A(n) = L.real_mul_rid
+            ft: real(fact(2 * n + 1)) == real(fact(Suc(2 * n))) = by(es)
+            fin: A(n) == power(power(real(2), n) * real(fact(n)), 4) / (real(fact(2 * n)) * real(fact(2 * n + 1))) = by(dd, d2, c, d3, d4, ft)
+    return L.seq_eventually_eq(fin, l)
+
+
+NEW += [
+    ("product_natseg_one_empty", {
+     "name": "product_natseg_one_zero", "ty": "thm",
+     "vars": {"f": "nat ⇒ real", "m": "nat", "n": "nat"},
+     "prop": "f m = 0 ⟶ 1 ≤ m ⟶ m ≤ n ⟶ product ({1..n}) f = 0"}),
+]
+
+
+@theorem(theory="realgamma")
+def product_natseg_one_zero(f: Fn[nat, real], m: nat, n: nat):
+    given(h0=f(m) == 0, h1=1 <= m, h2=m <= n)
+    show(product(nat_interval(1, n), f) == 0)
+
+    def q(k: nat):
+        return implies(m <= k, product(nat_interval(1, k), f) == 0)
+
+    lt: ~(m <= 0) = by(arith, h1)
+    q0: q(0) = auto
+    for k in nat:
+        if q(k):
+            if m <= Suc(k):
+                le: 1 <= Suc(k) = by(arith)
+                sn: product(nat_interval(1, Suc(k)), f) == product(nat_interval(1, k), f) * f(Suc(k)) = L.product_natseg_snoc
+                if m <= k:
+                    z: product(nat_interval(1, k), f) == 0 = by(q(k), m <= k)
+                    z1: product(nat_interval(1, k), f) * f(Suc(k)) == 0 * f(Suc(k)) = by(z)
+                    z2: 0 * f(Suc(k)) == 0 = ring
+                    a1: product(nat_interval(1, Suc(k)), f) == 0 = by(sn, z1, z2)
+                else:
+                    e: m == Suc(k) = by(arith, m <= Suc(k), ~(m <= k))
+                    w: f(Suc(k)) == 0 = by(h0, e)
+                    z3: product(nat_interval(1, k), f) * f(Suc(k)) == product(nat_interval(1, k), f) * 0 = by(w)
+                    z4: product(nat_interval(1, k), f) * 0 == 0 = ring
+                    a2: product(nat_interval(1, Suc(k)), f) == 0 = by(sn, z3, z4)
+                a3: product(nat_interval(1, Suc(k)), f) == 0 = auto
+    for k in nat:
+        assert q(k), by(induct(k))
+    qs: all(q(k) for k in nat) = auto
+    fin: product(nat_interval(1, n), f) == 0 = by(qs, h2)
+    return fin
+
+
+@theorem(theory="realgamma")
+def sin_product(x: real):
+    show(tendsto_real(lambda n: x * product(nat_interval(1, n), lambda m: 1 - power(x / (pi * real(m)), 2)), sin(x), sequentially))
+    pp: 0 < pi = L.pi_pos
+    pz: ~(pi == 0) = by(arith, pp)
+
+    def P(n):
+        return product(nat_interval(1, n), lambda m: 1 - power(x / (pi * real(m)), 2))
+
+    if sin(x) == 0:
+        sz: (sin(x) == 0) == (any(x == real(k) * pi for k in nat) or any(x == -(real(k) * pi) for k in nat)) = L.sin_zero_pi
+        cs: any(x == real(k) * pi for k in nat) or any(x == -(real(k) * pi) for k in nat) = by(auto, sz, sin(x) == 0)
+        if any(x == real(k) * pi for k in nat):
+            k1 = choose(any(x == real(k) * pi for k in nat))
+            h1: x == real(k1) * pi
+            ex: any(x == real(k) * pi or x == -(real(k) * pi) for k in nat) = by(auto, h1, witness=k1)
+        elif any(x == -(real(k) * pi) for k in nat):
+            k2 = choose(any(x == -(real(k) * pi) for k in nat))
+            h2: x == -(real(k2) * pi)
+            ex: any(x == real(k) * pi or x == -(real(k) * pi) for k in nat) = by(auto, h2, witness=k2)
+        k = choose(ex)
+        xk: x == real(k) * pi or x == -(real(k) * pi) = auto
+        if k == 0:
+            k0: real(k) == 0 = by(arith, k == 0)
+            ka: real(k) * pi == 0 * pi = by(k0)
+            kb: 0 * pi == real(0) = ring
+            kc: real(k) * pi == 0 = by(ka, kb)
+            x0: x == 0 = by(arith, xk, kc)
+            for n in nat:
+                if 0 <= n:
+                    v: x * P(n) == 0 * P(n) = by(x0)
+                    v2: 0 * P(n) == 0 = ring
+                    v3: sin(x) == x * product(nat_interval(1, n), lambda m: 1 - power(x / (pi * real(m)), 2)) = by(v, v2, sin(x) == 0)
+                    fin: sin(x) == x * product(nat_interval(1, n), lambda m: 1 - power(x / (pi * real(m)), 2)) = v3
+            c1: tendsto_real(lambda n: sin(x), sin(x), sequentially) = L.reallim_const
+            r1: tendsto_real(lambda n: x * product(nat_interval(1, n), lambda m: 1 - power(x / (pi * real(m)), 2)), sin(x), sequentially) = L.seq_eventually_eq(fin, c1)
+        else:
+            k1: 1 <= k = by(arith, ~(k == 0))
+            kp: real(1) <= real(k) = by(arith, k1)
+            knz: ~(real(k) == 0) = by(arith, kp)
+            ent: (pi * real(k) == 0) == (pi == 0 or real(k) == 0) = L.real_entire
+            pk: ~(pi * real(k) == 0) = by(auto, ent, pz, knz)
+            D = pi * real(k)
+            di: real_inverse(D) * D == 1 = L.real_mul_linv
+            if x == real(k) * pi:
+                a1: x * x == (real(k) * pi) * (real(k) * pi) = by(x == real(k) * pi)
+                a2: (real(k) * pi) * (real(k) * pi) == (pi * real(k)) * (pi * real(k)) = ring
+                xs: x * x == D * D = by(a1, a2)
+            elif x == -(real(k) * pi):
+                b1: x * x == (-(real(k) * pi)) * (-(real(k) * pi)) = by(x == -(real(k) * pi))
+                b2: (-(real(k) * pi)) * (-(real(k) * pi)) == (pi * real(k)) * (pi * real(k)) = ring
+                xs: x * x == D * D = by(b1, b2)
+            sq: power(x / (pi * real(k)), 2) == x / D * (x / D) = L.real_pow_2
+            dv: x / D == x * real_inverse(D) = L.real_divide_def
+            q1a: x / D * (x / D) == x * real_inverse(D) * (x * real_inverse(D)) = by(dv)
+            q1b: x * real_inverse(D) * (x * real_inverse(D)) == (x * x) * (real_inverse(D) * real_inverse(D)) = ring
+            q1: x / D * (x / D) == (x * x) * (real_inverse(D) * real_inverse(D)) = by(q1a, q1b)
+            q2: (x * x) * (real_inverse(D) * real_inverse(D)) == (D * D) * (real_inverse(D) * real_inverse(D)) = by(xs)
+            q3: (D * D) * (real_inverse(D) * real_inverse(D)) == (real_inverse(D) * D) * (real_inverse(D) * D) = ring
+            q4: (real_inverse(D) * D) * (real_inverse(D) * D) == 1 * 1 = by(di)
+            q5: 1 * 1 == real(1) = ring
+            one: power(x / (pi * real(k)), 2) == 1 = by(sq, q1, q2, q3, q4, q5)
+            fz: 1 - power(x / (pi * real(k)), 2) == 0 = by(arith, one)
+            for n in nat:
+                if k <= n:
+                    z: P(n) == 0 = by(L.product_natseg_one_zero, fz, k1)
+                    v: x * P(n) == x * 0 = by(z)
+                    v2: x * 0 == 0 = ring
+                    fin2: sin(x) == x * product(nat_interval(1, n), lambda m: 1 - power(x / (pi * real(m)), 2)) = by(v, v2, sin(x) == 0)
+            c2: tendsto_real(lambda n: sin(x), sin(x), sequentially) = L.reallim_const
+            r2: tendsto_real(lambda n: x * product(nat_interval(1, n), lambda m: 1 - power(x / (pi * real(m)), 2)), sin(x), sequentially) = L.seq_eventually_eq(fin2, c2)
+        r3: tendsto_real(lambda n: x * product(nat_interval(1, n), lambda m: 1 - power(x / (pi * real(m)), 2)), sin(x), sequentially) = auto
+    else:
+        xnz: ~(x == 0) = by(auto, L.real_sin_0)
+        ep: any(z == x / pi for z in real) = by(witness=x / pi)
+        z = choose(ep)
+        ze: z == x / pi = auto
+        ipi: real_inverse(pi) * pi == 1 = L.real_mul_linv
+        dz: x / pi == x * real_inverse(pi) = L.real_divide_def
+        z1: z * pi == x * real_inverse(pi) * pi = by(ze, dz)
+        z2a: x * real_inverse(pi) * pi == x * (real_inverse(pi) * pi) = ring
+        z3: x * (real_inverse(pi) * pi) == x * 1 = by(ipi)
+        z4: x * 1 == x = ring
+        zp: z * pi == x = by(z1, z2a, z3, z4)
+        znz: ~(z == 0) = by(auto, zp, xnz)
+
+        def R(w: real, n: nat):
+            return product(nat_interval(0, n), lambda m: w + real(m))
+
+        def q(n):
+            return R(z, n) * R(-z, n) == -(z * z) * (real(fact(n)) * real(fact(n))) * P(n)
+
+        ek: any(k == 0 for k in nat) = by(witness=0)
+        k = choose(ek)
+        kz: k == 0 = auto
+        ko: real(k) == 0 = by(arith, kz)
+        a0: R(z, 0) == z + real(k) = by(L.product_natseg_zero, kz)
+        b0: R(-z, 0) == -z + real(k) = by(L.product_natseg_zero, kz)
+        p0: P(0) == 1 = L.product_natseg_one_empty
+        fa0: fact(0) == 1 = L.fact_def_1
+        f0: real(fact(0)) == 1 = by(arith, fa0)
+        a1: R(z, 0) == z = by(arith, a0, ko)
+        b1: R(-z, 0) == -z = by(arith, b0, ko)
+        l0: R(z, 0) * R(-z, 0) == z * -z = by(a1, b1)
+        r0: -(z * z) * (real(fact(0)) * real(fact(0))) * P(0) == -(z * z) * (1 * 1) * 1 = by(f0, p0)
+        m0: -(z * z) * (1 * 1) * 1 == z * -z = ring
+        q0: q(0) = by(l0, r0, m0)
+        for n in nat:
+            if q(n):
+                le0: 0 <= Suc(n) = by(arith)
+                le1: 1 <= Suc(n) = by(arith)
+                sa: R(z, Suc(n)) == R(z, n) * (z + real(Suc(n))) = L.product_natseg_snoc
+                sb: R(-z, Suc(n)) == R(-z, n) * (-z + real(Suc(n))) = L.product_natseg_snoc
+                sp: P(Suc(n)) == P(n) * (1 - power(x / (pi * real(Suc(n))), 2)) = L.product_natseg_snoc
+                fs: real(fact(Suc(n))) == real(Suc(n)) * real(fact(n)) = L.real_of_nat_fact_Suc
+                ej: any(j == real(Suc(n)) for j in real) = by(witness=real(Suc(n)))
+                j = choose(ej)
+                je: j == real(Suc(n)) = auto
+                s1: real(1) <= real(Suc(n)) = by(arith)
+                j1: 1 <= j = by(arith, je, s1)
+                jnz: ~(j == 0) = by(arith, j1)
+                c = real_inverse(j)
+                d = real_inverse(pi)
+                jc: c * j == 1 = L.real_mul_linv
+                D = pi * j
+                iv: real_inverse(D) == d * c = L.real_inv_mul
+                t0: x / D == x * real_inverse(D) = L.real_divide_def
+                t1: x / D == x * (d * c) = by(t0, iv)
+                t2: x * (d * c) == (z * pi) * (d * c) = by(zp)
+                t3: (z * pi) * (d * c) == (d * pi) * (z * c) = ring
+                t4: (d * pi) * (z * c) == 1 * (z * c) = by(ipi)
+                t5: 1 * (z * c) == z * c = ring
+                tt: x / D == z * c = by(t1, t2, t3, t4, t5)
+                sq: power(x / D, 2) == x / D * (x / D) = L.real_pow_2
+                sq2: power(x / D, 2) == z * c * (z * c) = by(sq, tt)
+                m1: -(z * z) * (j * real(fact(n)) * (j * real(fact(n)))) * (P(n) * (1 - z * c * (z * c))) == -(z * z) * (real(fact(n)) * real(fact(n))) * P(n) * (j * j - (z * z) * (c * j) * (c * j)) = ring
+                m2: -(z * z) * (real(fact(n)) * real(fact(n))) * P(n) * (j * j - (z * z) * (c * j) * (c * j)) == -(z * z) * (real(fact(n)) * real(fact(n))) * P(n) * (j * j - (z * z) * 1 * 1) = by(jc)
+                m3: -(z * z) * (real(fact(n)) * real(fact(n))) * P(n) * (j * j - (z * z) * 1 * 1) == -(z * z) * (real(fact(n)) * real(fact(n))) * P(n) * ((z + j) * (-z + j)) = ring
+                l1: R(z, Suc(n)) * R(-z, Suc(n)) == (R(z, n) * (z + j)) * (R(-z, n) * (-z + j)) = by(sa, sb, je)
+                l2: (R(z, n) * (z + j)) * (R(-z, n) * (-z + j)) == (R(z, n) * R(-z, n)) * ((z + j) * (-z + j)) = ring
+                l3: (R(z, n) * R(-z, n)) * ((z + j) * (-z + j)) == -(z * z) * (real(fact(n)) * real(fact(n))) * P(n) * ((z + j) * (-z + j)) = by(q(n))
+                f1: real(fact(Suc(n))) == j * real(fact(n)) = by(fs, je)
+                p1: P(Suc(n)) == P(n) * (1 - z * c * (z * c)) = by(sp, sq2, je)
+                r1: -(z * z) * (real(fact(Suc(n))) * real(fact(Suc(n)))) * P(Suc(n)) == -(z * z) * (j * real(fact(n)) * (j * real(fact(n)))) * (P(n) * (1 - z * c * (z * c))) = by(f1, p1)
+                nx: q(Suc(n)) = by(l1, l2, l3, m3, m2, m1, r1)
+        for n in nat:
+            assert q(n), by(induct(n))
+        qs: all(q(n) for n in nat) = auto
+        g1: tendsto_real(lambda n: power(real(n), z) * real(fact(n)) / product(nat_interval(0, n), lambda m: z + real(m)), gamma(z), sequentially) = L.gamma
+        g2: tendsto_real(lambda n: power(real(n), -z) * real(fact(n)) / product(nat_interval(0, n), lambda m: -z + real(m)), gamma(-z), sequentially) = L.gamma
+        gg: tendsto_real(lambda n: power(real(n), z) * real(fact(n)) / product(nat_interval(0, n), lambda m: z + real(m)) * (power(real(n), -z) * real(fact(n)) / product(nat_interval(0, n), lambda m: -z + real(m))), gamma(z) * gamma(-z), sequentially) = L.reallim_mul
+        h: tendsto_real(lambda n: -(z * z) * (power(real(n), z) * real(fact(n)) / product(nat_interval(0, n), lambda m: z + real(m)) * (power(real(n), -z) * real(fact(n)) / product(nat_interval(0, n), lambda m: -z + real(m)))), -(z * z) * (gamma(z) * gamma(-z)), sequentially) = L.reallim_lmul
+        for n in nat:
+            if 1 <= n:
+                en: any(p == real(n) for p in real) = by(witness=real(n))
+                p = choose(en)
+                pe: p == real(n) = auto
+                s1: real(1) <= real(n) = by(arith)
+                p1: 0 < p = by(arith, pe, s1)
+                A = power(p, z)
+                ng: power(p, -z) == real_inverse(A) = L.rpow_neg
+                Ap: 0 < A = L.rpow_pos_lt
+                Anz: ~(A == 0) = by(arith, Ap)
+                Ai: real_inverse(A) * A == 1 = L.real_mul_linv
+                F = real(fact(n))
+                Fp: real(0) < F = L.real_of_nat_fact_pos
+                Fnz: ~(F == 0) = by(arith, Fp)
+                Fi: real_inverse(F) * F == 1 = L.real_mul_linv
+                ent: (z * z == 0) == (z == 0 or z == 0) = L.real_entire
+                z2: ~(z * z == 0) = by(auto, ent, znz)
+                Z = z * z
+                Zi: real_inverse(Z) * Z == 1 = L.real_mul_linv
+                RR = R(z, n)
+                SS = R(-z, n)
+                qn: RR * SS == -Z * (F * F) * P(n) = qs
+                iv: real_inverse(RR * SS) == real_inverse(RR) * real_inverse(SS) = L.real_inv_mul
+                i1: real_inverse(-Z * (F * F) * P(n)) == real_inverse(-Z * (F * F)) * real_inverse(P(n)) = L.real_inv_mul
+                i2: real_inverse(-Z * (F * F)) == real_inverse(-Z) * real_inverse(F * F) = L.real_inv_mul
+                i3: real_inverse(-Z) == -real_inverse(Z) = L.real_inv_neg
+                i4: real_inverse(F * F) == real_inverse(F) * real_inverse(F) = L.real_inv_mul
+                key: real_inverse(RR) * real_inverse(SS) == -real_inverse(Z) * (real_inverse(F) * real_inverse(F)) * real_inverse(P(n)) = by(iv, qn, i1, i2, i3, i4)
+                d1: power(p, z) * F / RR == A * F * real_inverse(RR) = L.real_divide_def
+                d2: power(p, -z) * F / SS == power(p, -z) * F * real_inverse(SS) = L.real_divide_def
+                v1: -Z * (A * F * real_inverse(RR) * (real_inverse(A) * F * real_inverse(SS))) == -Z * (F * F) * (real_inverse(A) * A) * (real_inverse(RR) * real_inverse(SS)) = ring
+                v2: -Z * (F * F) * (real_inverse(A) * A) * (real_inverse(RR) * real_inverse(SS)) == -Z * (F * F) * 1 * (-real_inverse(Z) * (real_inverse(F) * real_inverse(F)) * real_inverse(P(n))) = by(Ai, key)
+                v3: -Z * (F * F) * 1 * (-real_inverse(Z) * (real_inverse(F) * real_inverse(F)) * real_inverse(P(n))) == (real_inverse(Z) * Z) * (real_inverse(F) * F) * (real_inverse(F) * F) * real_inverse(P(n)) = ring
+                v4: (real_inverse(Z) * Z) * (real_inverse(F) * F) * (real_inverse(F) * F) * real_inverse(P(n)) == 1 * 1 * 1 * real_inverse(P(n)) = by(Zi, Fi)
+                v5: 1 * 1 * 1 * real_inverse(P(n)) == real_inverse(P(n)) = ring
+                e1: power(p, z) * F / RR * (power(p, -z) * F / SS) == A * F * real_inverse(RR) * (real_inverse(A) * F * real_inverse(SS)) = by(d1, d2, ng)
+                e2: -Z * (power(p, z) * F / RR * (power(p, -z) * F / SS)) == -Z * (A * F * real_inverse(RR) * (real_inverse(A) * F * real_inverse(SS))) = by(e1)
+                e3: -Z * (power(p, z) * F / RR * (power(p, -z) * F / SS)) == real_inverse(P(n)) = by(e2, v1, v2, v3, v4, v5)
+                fin: -(z * z) * (power(real(n), z) * real(fact(n)) / product(nat_interval(0, n), lambda m: z + real(m)) * (power(real(n), -z) * real(fact(n)) / product(nat_interval(0, n), lambda m: -z + real(m)))) == real_inverse(product(nat_interval(1, n), lambda m: 1 - power(x / (pi * real(m)), 2))) = by(e3, pe)
+        ip: tendsto_real(lambda n: real_inverse(product(nat_interval(1, n), lambda m: 1 - power(x / (pi * real(m)), 2))), -(z * z) * (gamma(z) * gamma(-z)), sequentially) = L.seq_eventually_eq(fin, h)
+        rf: gamma(z) * gamma(1 - z) == pi / sin(pi * z) = L.gamma_reflection
+        nz1: ~(-z == 0) = by(arith, znz)
+        rc: gamma(-z + 1) == -z * gamma(-z) = L.gamma_shift_limit
+        s2: -z + 1 == 1 - z = ring
+        rc2: gamma(1 - z) == -z * gamma(-z) = by(rc, s2)
+        pz1: pi * z == z * pi = ring
+        pz2: pi * z == x = by(pz1, zp)
+        sp2: sin(pi * z) == sin(x) = by(pz2)
+        dv: pi / sin(x) == pi * real_inverse(sin(x)) = L.real_divide_def
+        L1: -(z * z) * (gamma(z) * gamma(-z)) == z * (gamma(z) * (-z * gamma(-z))) = ring
+        L2: z * (gamma(z) * (-z * gamma(-z))) == z * (gamma(z) * gamma(1 - z)) = by(rc2)
+        L3: z * (gamma(z) * gamma(1 - z)) == z * (pi * real_inverse(sin(x))) = by(rf, sp2, dv)
+        L4: z * (pi * real_inverse(sin(x))) == (z * pi) * real_inverse(sin(x)) = ring
+        L5: (z * pi) * real_inverse(sin(x)) == x * real_inverse(sin(x)) = by(zp)
+        Lv: -(z * z) * (gamma(z) * gamma(-z)) == x * real_inverse(sin(x)) = by(L1, L2, L3, L4, L5)
+        ip2: tendsto_real(lambda n: real_inverse(product(nat_interval(1, n), lambda m: 1 - power(x / (pi * real(m)), 2))), x * real_inverse(sin(x)), sequentially) = by(Lv, ip)
+        si: real_inverse(sin(x)) * sin(x) == 1 = L.real_mul_linv
+        sinz: ~(real_inverse(sin(x)) == 0) = by(L.real_inv_eq_0)
+        ent2: (x * real_inverse(sin(x)) == 0) == (x == 0 or real_inverse(sin(x)) == 0) = L.real_entire
+        Lnz: ~(x * real_inverse(sin(x)) == 0) = by(auto, ent2, xnz, sinz)
+        iip: tendsto_real(lambda n: real_inverse(real_inverse(product(nat_interval(1, n), lambda m: 1 - power(x / (pi * real(m)), 2)))), real_inverse(x * real_inverse(sin(x))), sequentially) = L.reallim_inverse
+        for n in nat:
+            if 0 <= n:
+                ii: real_inverse(real_inverse(P(n))) == P(n) = L.real_inv_inv
+                w: x * real_inverse(real_inverse(P(n))) == x * product(nat_interval(1, n), lambda m: 1 - power(x / (pi * real(m)), 2)) = by(ii)
+                fin3: x * real_inverse(real_inverse(product(nat_interval(1, n), lambda m: 1 - power(x / (pi * real(m)), 2)))) == x * product(nat_interval(1, n), lambda m: 1 - power(x / (pi * real(m)), 2)) = w
+        lm: tendsto_real(lambda n: x * real_inverse(real_inverse(product(nat_interval(1, n), lambda m: 1 - power(x / (pi * real(m)), 2)))), x * real_inverse(x * real_inverse(sin(x))), sequentially) = L.reallim_lmul
+        w1: real_inverse(x * real_inverse(sin(x))) == real_inverse(x) * real_inverse(real_inverse(sin(x))) = L.real_inv_mul
+        w2: real_inverse(real_inverse(sin(x))) == sin(x) = L.real_inv_inv
+        xi: real_inverse(x) * x == 1 = L.real_mul_linv
+        w3: x * (real_inverse(x) * sin(x)) == (real_inverse(x) * x) * sin(x) = ring
+        w4: (real_inverse(x) * x) * sin(x) == 1 * sin(x) = by(xi)
+        w5: 1 * sin(x) == sin(x) = ring
+        lv: x * real_inverse(x * real_inverse(sin(x))) == sin(x) = by(w1, w2, w3, w4, w5)
+        lm2: tendsto_real(lambda n: x * real_inverse(real_inverse(product(nat_interval(1, n), lambda m: 1 - power(x / (pi * real(m)), 2)))), sin(x), sequentially) = by(lv, lm)
+        r4: tendsto_real(lambda n: x * product(nat_interval(1, n), lambda m: 1 - power(x / (pi * real(m)), 2)), sin(x), sequentially) = L.seq_eventually_eq(fin3, lm2)
+    return auto
