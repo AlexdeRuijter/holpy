@@ -5750,11 +5750,13 @@ def exp_strict_tangent(z: real):
         c: (1 + z / 2) * (1 + z / 2) <= exp(z / 2) * exp(z / 2) = by(L.real_le_mul2, b0, a)
         d: exp(z / 2 + z / 2) == exp(z / 2) * exp(z / 2) = by(L.real_exp_add)
         e: z / 2 + z / 2 == z = by(arith)
+        d2: exp(z) == exp(z / 2) * exp(z / 2) = by(d, e)
         f: (1 + z / 2) * (1 + z / 2) == 1 + z + (z / 2) * (z / 2) = by(ring)
-        assert 1 + z < exp(z), by(linarith, c, d, e, f, sq)
+        assert 1 + z < exp(z), by(linarith, c, d2, f, sq)
     if not (-2 < z):
+        nl: not (-2 < z)
         p: 0 < exp(z) = by(L.real_exp_pos_lt)
-        assert 1 + z < exp(z), by(linarith, p)
+        assert 1 + z < exp(z), by(linarith, p, nl)
     assert 1 + z < exp(z), by(auto)
 
 
@@ -5777,9 +5779,12 @@ def exp_convex_comb(x: real, y: real, u: real, v: real):
     a6: u * (exp(w) * (1 + (x - w))) <= u * exp(x) = by(L.real_le_lmul, hu, a5)
     b6: v * (exp(w) * (1 + (y - w))) <= v * exp(y) = by(L.real_le_lmul, hv, b5)
     s: u * (exp(w) * (1 + (x - w))) + v * (exp(w) * (1 + (y - w))) == exp(w) * ((u + v) * (1 - w) + (u * x + v * y)) = by(ring)
-    t: (u + v) * (1 - w) + (u * x + v * y) == 1 = by(nlinarith, h)
+    t0: (u + v) * (1 - w) == 1 * (1 - w) = by(h)
+    t1: 1 * (1 - w) + (u * x + v * y) == 1 = by(ring)
+    t: (u + v) * (1 - w) + (u * x + v * y) == 1 = by(t0, t1)
     r: exp(w) * 1 == exp(w) = by(ring)
-    assert exp(u * x + v * y) <= u * exp(x) + v * exp(y), by(linarith, a6, b6, s, t, r)
+    s2: exp(w) * ((u + v) * (1 - w) + (u * x + v * y)) == exp(w) * 1 = by(t)
+    assert exp(u * x + v * y) <= u * exp(x) + v * exp(y), by(linarith, a6, b6, s, s2, r)
 
 
 @theorem(theory="transcendentals")
@@ -5806,7 +5811,8 @@ def rpow_bernoulli(t: real, z: real):
     Y = 1 + t * (z - 1)
     pos: 0 <= power(z, t) = by(L.rpow_pos_le, hz)
     if Y <= 0:
-        assert 1 + t * (z - 1) <= power(z, t), by(linarith, pos)
+        yn: Y <= 0
+        assert 1 + t * (z - 1) <= power(z, t), by(linarith, pos, yn)
     if not (Y <= 0):
         yp: 0 < Y = by(linarith)
         tp: 0 < t = by(linarith, ht)
@@ -5824,13 +5830,18 @@ def rpow_bernoulli(t: real, z: real):
         a0: l * log(Y) + (1 - l) * 0 == l * log(Y) = by(ring)
         r0: (1 - l) * 1 == 1 - l = by(ring)
         e2: exp(l * log(Y)) <= l * Y + (1 - l) = by(e1, ly, e0, a0, r0)
-        lz: l * Y + (1 - l) == z = by(nlinarith, ti)
+        r1: l * Y + (1 - l) == (l * t) * (z - 1) + 1 = by(ring)
+        lt: l * t == 1 = by(ti)
+        r2: 1 * (z - 1) + 1 == z = by(ring)
+        lz: l * Y + (1 - l) == z = by(r1, lt, r2)
         e3: exp(l * log(Y)) <= z = by(linarith, e2, lz)
         q: 0 <= exp(l * log(Y)) = by(L.real_exp_pos_le)
         t0: 0 <= t = by(linarith, ht)
         m: power(exp(l * log(Y)), t) <= power(z, t) = by(L.rpow_le2, q, e3, t0)
         n: power(exp(l * log(Y)), t) == exp(l * log(Y) * t) = by(L.rpow_exp)
-        k: l * log(Y) * t == log(Y) = by(nlinarith, ti)
+        k0: l * log(Y) * t == (l * t) * log(Y) = by(ring)
+        k1: 1 * log(Y) == log(Y) = by(ring)
+        k: l * log(Y) * t == log(Y) = by(k0, lt, k1)
         o: exp(l * log(Y) * t) == Y = by(k, ly)
         assert 1 + t * (z - 1) <= power(z, t), by(m, n, o)
     assert 1 + t * (z - 1) <= power(z, t), by(auto)
@@ -5845,17 +5856,21 @@ def rpow_le_exp_tangent(x: real, a: real, m: real):
         xz: x == 0
         if a == 0:
             az: a == 0
-            r: power(x, a) == 1 = by(L.rpow_0, az)
+            r0: power(x, a) == power(x, real(0)) = by(az)
+            r1: power(x, real(0)) == 1 = L.rpow_0
+            r: power(x, a) == 1 = by(r0, r1)
             s: a * (log(m) + x / m - 1) == 0 = by(nlinarith, az)
             e0: exp(0) == 1 = L.real_exp_0
-            assert power(x, a) <= exp(a * (log(m) + x / m - 1)), by(linarith, r, s, e0)
+            s2: exp(a * (log(m) + x / m - 1)) == exp(0) = by(s)
+            assert power(x, a) <= exp(a * (log(m) + x / m - 1)), by(linarith, r, s2, e0)
         if not (a == 0):
             az: not (a == 0)
             r: power(x, a) == 0 = by(L.rpow_eq_0, xz, az)
             assert power(x, a) <= exp(a * (log(m) + x / m - 1)), by(linarith, r, p)
         assert power(x, a) <= exp(a * (log(m) + x / m - 1)), by(auto)
     if not (x == 0):
-        xp: 0 < x = by(linarith, hx)
+        xn: not (x == 0)
+        xp: 0 < x = by(arith, hx, xn)
         q: 0 < x / m = by(L.real_lt_div, xp, hm)
         l1: 1 + log(x / m) <= exp(log(x / m)) = by(L.real_exp_le_x)
         l2: exp(log(x / m)) == x / m = by(L.exp_log, q)
@@ -5873,11 +5888,11 @@ def rpow_le_exp_tangent(x: real, a: real, m: real):
 def real_product_le_induct(f: Fn[a, real], g: Fn[a, real], s: Set[a]):
     given(hs=finite(s), h=all(implies(x in s, 0 <= f(x) and f(x) <= g(x)) for x in a))
     show(0 <= product(s, f) and product(s, f) <= product(s, g))
-    base: implies(all(implies(x in set(), 0 <= f(x) and f(x) <= g(x)) for x in a), 0 <= product(set(), f) and product(set(), f) <= product(set(), g))
-    proof:
-        e1: product(set(), f) == 1 = L.product_empty
-        e2: product(set(), g) == 1 = L.product_empty
-        assert 0 <= product(set(), f) and product(set(), f) <= product(set(), g), by(arith, e1, e2)
+    e1: product(Set[a](), f) == 1 = L.product_empty
+    e2: product(Set[a](), g) == 1 = L.product_empty
+    b1: 0 <= product(Set[a](), f) = by(arith, e1)
+    b2: product(Set[a](), f) <= product(Set[a](), g) = by(arith, e1, e2)
+    base: implies(all(implies(x in Set[a](), 0 <= f(x) and f(x) <= g(x)) for x in a), 0 <= product(Set[a](), f) and product(Set[a](), f) <= product(Set[a](), g)) = by(auto, b1, b2)
     for y in a:
         for r in type(s):
             if finite(r):
@@ -5885,18 +5900,30 @@ def real_product_le_induct(f: Fn[a, real], g: Fn[a, real], s: Set[a]):
                     if all(implies(x in insert(y, r), 0 <= f(x) and f(x) <= g(x)) for x in a):
                         for x in a:
                             if x in r:
-                                xi: x in insert(y, r) = by(L.member_insert)
+                                dj: x == y or x in r = auto
+                                xi: x in insert(y, r) = by(L.member_insert, dj)
                                 q: 0 <= f(x) and f(x) <= g(x) = auto
                         sub: all(implies(x in r, 0 <= f(x) and f(x) <= g(x)) for x in a) = by(auto)
                         ih: 0 <= product(r, f) and product(r, f) <= product(r, g) = auto
                         if y in r:
-                            i1: product(insert(y, r), f) == product(r, f) = by(L.product_insert)
-                            i2: product(insert(y, r), g) == product(r, g) = by(L.product_insert)
+                            yr: y in r
+                            j1: product(insert(y, r), f) == IF(y in r, product(r, f), f(y) * product(r, f)) = by(L.product_insert)
+                            e1: IF(y in r, product(r, f), f(y) * product(r, f)) == product(r, f) = by(L.if_P, yr)
+                            i1: product(insert(y, r), f) == product(r, f) = by(j1, e1)
+                            j2: product(insert(y, r), g) == IF(y in r, product(r, g), g(y) * product(r, g)) = by(L.product_insert)
+                            e2: IF(y in r, product(r, g), g(y) * product(r, g)) == product(r, g) = by(L.if_P, yr)
+                            i2: product(insert(y, r), g) == product(r, g) = by(j2, e2)
                             assert 0 <= product(insert(y, r), f) and product(insert(y, r), f) <= product(insert(y, r), g), by(i1, i2, ih)
                         if not (y in r):
-                            i1: product(insert(y, r), f) == f(y) * product(r, f) = by(L.product_insert)
-                            i2: product(insert(y, r), g) == g(y) * product(r, g) = by(L.product_insert)
-                            yi: y in insert(y, r) = by(L.member_insert)
+                            yn: not (y in r)
+                            j1: product(insert(y, r), f) == IF(y in r, product(r, f), f(y) * product(r, f)) = by(L.product_insert)
+                            e1: IF(y in r, product(r, f), f(y) * product(r, f)) == f(y) * product(r, f) = by(L.if_not_P, yn)
+                            i1: product(insert(y, r), f) == f(y) * product(r, f) = by(j1, e1)
+                            j2: product(insert(y, r), g) == IF(y in r, product(r, g), g(y) * product(r, g)) = by(L.product_insert)
+                            e2: IF(y in r, product(r, g), g(y) * product(r, g)) == g(y) * product(r, g) = by(L.if_not_P, yn)
+                            i2: product(insert(y, r), g) == g(y) * product(r, g) = by(j2, e2)
+                            dj: y == y or y in r = auto
+                            yi: y in insert(y, r) = by(L.member_insert, dj)
                             fy: 0 <= f(y) and f(y) <= g(y) = auto
                             f0: 0 <= f(y) = by(fy)
                             fg: f(y) <= g(y) = by(fy)
@@ -6070,3 +6097,1233 @@ def real_convex_on_rpow_integer(s: Set[real], t: real):
         hs2: s <= {x for x in real if 0 <= x} = by(L.subsetI, sb)
         assert real_convex_on(lambda x: power(x, t), s), by(L.real_convex_on_rpow, hs2, t1)
     assert real_convex_on(lambda x: power(x, t), s), by(auto)
+
+
+NEW += [
+    ("real_product_le_induct", {
+        "name": "real_product_factor_induct", "ty": "thm",
+        "vars": {"f": "'a ⇒ real", "g": "'a ⇒ real", "h": "'a ⇒ real", "s": "'a set"},
+        "prop": "finite s ⟶ (∀x. x ∈ s ⟶ h x = f x * g x) ⟶ "
+                "product s h = product s f * product s g"}),
+    ("real_product_factor_induct", {
+        "name": "real_product_zero", "ty": "thm",
+        "vars": {"f": "'a ⇒ real", "s": "'a set", "i": "'a"},
+        "prop": "finite s ⟶ i ∈ s ⟶ f i = 0 ⟶ product s f = 0"}),
+]
+
+
+@theorem(theory="transcendentals")
+def real_product_factor_induct(f: Fn[a, real], g: Fn[a, real], h: Fn[a, real], s: Set[a]):
+    given(hs=finite(s), hh=all(implies(x in s, h(x) == f(x) * g(x)) for x in a))
+    show(product(s, h) == product(s, f) * product(s, g))
+    e1: product(Set[a](), f) == 1 = L.product_empty
+    e2: product(Set[a](), g) == 1 = L.product_empty
+    e3: product(Set[a](), h) == 1 = L.product_empty
+    m1: real(1) * 1 == 1 = by(ring)
+    b1: product(Set[a](), h) == product(Set[a](), f) * product(Set[a](), g) = by(e1, e2, e3, m1)
+    base: implies(all(implies(x in Set[a](), h(x) == f(x) * g(x)) for x in a), product(Set[a](), h) == product(Set[a](), f) * product(Set[a](), g)) = by(auto, b1)
+    for y in a:
+        for r in type(s):
+            if finite(r):
+                if implies(all(implies(x in r, h(x) == f(x) * g(x)) for x in a), product(r, h) == product(r, f) * product(r, g)):
+                    if all(implies(x in insert(y, r), h(x) == f(x) * g(x)) for x in a):
+                        for x in a:
+                            if x in r:
+                                dj: x == y or x in r = auto
+                                xi: x in insert(y, r) = by(L.member_insert, dj)
+                                q: h(x) == f(x) * g(x) = auto
+                        sub: all(implies(x in r, h(x) == f(x) * g(x)) for x in a) = by(auto)
+                        ih: product(r, h) == product(r, f) * product(r, g) = auto
+                        if y in r:
+                            yr: y in r
+                            jf: product(insert(y, r), f) == IF(y in r, product(r, f), f(y) * product(r, f)) = by(L.product_insert)
+                            jg: product(insert(y, r), g) == IF(y in r, product(r, g), g(y) * product(r, g)) = by(L.product_insert)
+                            jh: product(insert(y, r), h) == IF(y in r, product(r, h), h(y) * product(r, h)) = by(L.product_insert)
+                            ef: IF(y in r, product(r, f), f(y) * product(r, f)) == product(r, f) = by(L.if_P, yr)
+                            eg: IF(y in r, product(r, g), g(y) * product(r, g)) == product(r, g) = by(L.if_P, yr)
+                            eh: IF(y in r, product(r, h), h(y) * product(r, h)) == product(r, h) = by(L.if_P, yr)
+                            i1: product(insert(y, r), f) == product(r, f) = by(jf, ef)
+                            i2: product(insert(y, r), g) == product(r, g) = by(jg, eg)
+                            i3: product(insert(y, r), h) == product(r, h) = by(jh, eh)
+                            assert product(insert(y, r), h) == product(insert(y, r), f) * product(insert(y, r), g), by(i1, i2, i3, ih)
+                        if not (y in r):
+                            yn: not (y in r)
+                            jf: product(insert(y, r), f) == IF(y in r, product(r, f), f(y) * product(r, f)) = by(L.product_insert)
+                            jg: product(insert(y, r), g) == IF(y in r, product(r, g), g(y) * product(r, g)) = by(L.product_insert)
+                            jh: product(insert(y, r), h) == IF(y in r, product(r, h), h(y) * product(r, h)) = by(L.product_insert)
+                            ef: IF(y in r, product(r, f), f(y) * product(r, f)) == f(y) * product(r, f) = by(L.if_not_P, yn)
+                            eg: IF(y in r, product(r, g), g(y) * product(r, g)) == g(y) * product(r, g) = by(L.if_not_P, yn)
+                            eh: IF(y in r, product(r, h), h(y) * product(r, h)) == h(y) * product(r, h) = by(L.if_not_P, yn)
+                            i1: product(insert(y, r), f) == f(y) * product(r, f) = by(jf, ef)
+                            i2: product(insert(y, r), g) == g(y) * product(r, g) = by(jg, eg)
+                            i3: product(insert(y, r), h) == h(y) * product(r, h) = by(jh, eh)
+                            dj: y == y or y in r = auto
+                            yi: y in insert(y, r) = by(L.member_insert, dj)
+                            hy: h(y) == f(y) * g(y) = auto
+                            k: product(insert(y, r), h) == (f(y) * g(y)) * (product(r, f) * product(r, g)) = by(i3, hy, ih)
+                            m: (f(y) * g(y)) * (product(r, f) * product(r, g)) == (f(y) * product(r, f)) * (g(y) * product(r, g)) = by(ring)
+                            assert product(insert(y, r), h) == product(insert(y, r), f) * product(insert(y, r), g), by(k, m, i1, i2)
+    all_: implies(all(implies(x in s, h(x) == f(x) * g(x)) for x in a), product(s, h) == product(s, f) * product(s, g)) = induct(L.finite_induct_strong, s)
+    assert product(s, h) == product(s, f) * product(s, g), by(all_, hh)
+
+
+@theorem(theory="transcendentals")
+def real_product_zero(f: Fn[a, real], s: Set[a], i: a):
+    given(hs=finite(s), hi=i in s, hz=f(i) == 0)
+    show(product(s, f) == 0)
+    r = delete(s, i)
+    fr: finite(delete(s, i)) = by(L.finite_delete, hs)
+    j: product(insert(i, delete(s, i)), f) == IF(i in delete(s, i), product(delete(s, i), f), f(i) * product(delete(s, i), f)) = by(L.product_insert, fr)
+    md: (i in delete(s, i)) == (not (i == i) and i in s) = L.member_delete
+    nin: not (i in delete(s, i)) = by(auto, md)
+    e: IF(i in delete(s, i), product(delete(s, i), f), f(i) * product(delete(s, i), f)) == f(i) * product(delete(s, i), f) = by(L.if_not_P, nin)
+    z: f(i) * product(delete(s, i), f) == 0 = by(nlinarith, hz)
+    ins: insert(i, delete(s, i)) == s = by(L.insert_delete, hi)
+    k: product(insert(i, delete(s, i)), f) == 0 = by(j, e, z)
+    assert product(s, f) == 0, by(k, ins)
+
+
+@theorem(theory="transcendentals")
+def agm_gen(a: Fn[a, real], x: Fn[a, real], k: Set[a]):
+    given(hk=finite(k), hs=sum(k, a) == 1, h=all(implies(i in k, 0 <= a(i) and 0 <= x(i)) for i in a))
+    show(product(k, lambda i: power(x(i), a(i))) <= sum(k, lambda i: a(i) * x(i)))
+    m = sum(k, lambda i: a(i) * x(i))
+    for i in a:
+        if i in k:
+            q: 0 <= a(i) and 0 <= x(i) = by(h)
+            ai: 0 <= a(i) = by(q)
+            xi: 0 <= x(i) = by(q)
+            assert 0 <= a(i) * x(i), by(L.real_le_mul, ai, xi)
+    nn: all(implies(i in k, 0 <= a(i) * x(i)) for i in a) = by(auto)
+    m0: 0 <= sum(k, lambda i: a(i) * x(i)) = by(L.sum_pos_le, nn)
+    for i in a:
+        if i in k:
+            q: 0 <= a(i) and 0 <= x(i) = by(h)
+            xi: 0 <= x(i) = by(q)
+            assert 0 <= power(x(i), a(i)), by(L.rpow_pos_le, xi)
+    pn: all(implies(i in k, 0 <= power(x(i), a(i))) for i in a) = by(auto)
+    if m == 0:
+        mz: sum(k, lambda i: a(i) * x(i)) == 0
+        if all(implies(i in k, a(i) == 0) for i in a):
+            az: all(implies(i in k, a(i) == 0) for i in a)
+            sz: sum(k, a) == 0 = by(L.sum_eq_0, az)
+            assert False, by(arith, sz, hs)
+        ex: any(i in k and not (a(i) == 0) for i in a) = by(auto)
+        i = choose(ex)
+        ik: i in k = auto
+        ane: not (a(i) == 0) = auto
+        each: all(implies(j in k, a(j) * x(j) == 0) for j in a) = by(L.sum_pos_eq_0, hk, nn, mz)
+        z: a(i) * x(i) == 0 = by(each, ik)
+        xz: x(i) == 0 = by(L.real_entire, z, ane)
+        pz: power(x(i), a(i)) == 0 = by(L.rpow_eq_0, xz, ane)
+        prz: product(k, lambda j: power(x(j), a(j))) == 0 = by(L.real_product_zero, hk, ik, pz)
+        assert product(k, lambda i: power(x(i), a(i))) <= sum(k, lambda i: a(i) * x(i)), by(linarith, prz, mz)
+    if not (m == 0):
+        mn: not (sum(k, lambda i: a(i) * x(i)) == 0)
+        mp: 0 < m = by(arith, m0, mn)
+        for i in a:
+            if i in k:
+                q: 0 <= a(i) and 0 <= x(i) = by(h)
+                ai: 0 <= a(i) = by(q)
+                xi: 0 <= x(i) = by(q)
+                t: power(x(i), a(i)) <= exp(a(i) * (log(m) + x(i) / m - 1)) = by(L.rpow_le_exp_tangent, xi, ai, mp)
+                p: 0 <= power(x(i), a(i)) = by(L.rpow_pos_le, xi)
+                assert 0 <= power(x(i), a(i)) and power(x(i), a(i)) <= exp(a(i) * (log(m) + x(i) / m - 1)), by(p, t)
+        both: all(implies(i in k, 0 <= power(x(i), a(i)) and power(x(i), a(i)) <= exp(a(i) * (log(m) + x(i) / m - 1))) for i in a) = by(auto)
+        pr: 0 <= product(k, lambda i: power(x(i), a(i))) and product(k, lambda i: power(x(i), a(i))) <= product(k, lambda i: exp(a(i) * (log(m) + x(i) / m - 1))) = by(L.real_product_le_induct, hk, both)
+        es: exp(sum(k, lambda i: a(i) * (log(m) + x(i) / m - 1))) == product(k, lambda i: exp(a(i) * (log(m) + x(i) / m - 1))) = by(L.real_exp_sum, hk)
+        for i in a:
+            if i in k:
+                assert a(i) * (log(m) + x(i) / m - 1) == (log(m) - 1) * a(i) + real_inverse(m) * (a(i) * x(i)), by(field, mp)
+        cg: all(implies(i in k, a(i) * (log(m) + x(i) / m - 1) == (log(m) - 1) * a(i) + real_inverse(m) * (a(i) * x(i))) for i in a) = by(auto)
+        s1: sum(k, lambda i: a(i) * (log(m) + x(i) / m - 1)) == sum(k, lambda i: (log(m) - 1) * a(i) + real_inverse(m) * (a(i) * x(i))) = by(L.sum_eq, cg)
+        s2: sum(k, lambda i: (log(m) - 1) * a(i) + real_inverse(m) * (a(i) * x(i))) == sum(k, lambda i: (log(m) - 1) * a(i)) + sum(k, lambda i: real_inverse(m) * (a(i) * x(i))) = by(L.sum_add, hk)
+        s3: sum(k, lambda i: (log(m) - 1) * a(i)) == (log(m) - 1) * sum(k, a) = by(L.sum_lmul)
+        s4: sum(k, lambda i: real_inverse(m) * (a(i) * x(i))) == real_inverse(m) * sum(k, lambda i: a(i) * x(i)) = by(L.sum_lmul)
+        mne: not (m == 0) = by(linarith, mp)
+        inv: real_inverse(m) * m == 1 = by(L.real_mul_linv, mne)
+        s5: (log(m) - 1) * sum(k, a) == (log(m) - 1) * 1 = by(hs)
+        r: (log(m) - 1) * 1 == log(m) - 1 = by(ring)
+        tot: sum(k, lambda i: a(i) * (log(m) + x(i) / m - 1)) == log(m) = by(linarith, s1, s2, s3, s4, s5, r, inv)
+        el: exp(log(m)) == m = by(L.exp_log, mp)
+        le: product(k, lambda i: power(x(i), a(i))) <= product(k, lambda i: exp(a(i) * (log(m) + x(i) / m - 1))) = by(pr)
+        eq: product(k, lambda i: exp(a(i) * (log(m) + x(i) / m - 1))) == m = by(es, tot, el)
+        assert product(k, lambda i: power(x(i), a(i))) <= sum(k, lambda i: a(i) * x(i)), by(linarith, le, eq)
+    assert product(k, lambda i: power(x(i), a(i))) <= sum(k, lambda i: a(i) * x(i)), by(auto)
+
+
+@theorem(theory="transcendentals")
+def agm_rpow(x: Fn[a, real], k: Set[a], n: nat):
+    given(hk=has_size(k, n), hn=not (n == 0), h=all(implies(i in k, 0 <= x(i)) for i in a))
+    show(product(k, lambda i: power(x(i), 1 / of_nat(n))) <= sum(k, lambda i: x(i) / of_nat(n)))
+    c: finite(k) and card(k) == n = by(L.has_size_def, hk)
+    fk: finite(k) = by(c)
+    ck: card(k) == n = by(c)
+    nr: 0 < real(n) = by(auto, hn)
+    ne: not (real(n) == 0) = by(linarith, nr)
+    s0: sum(k, lambda i: 1 / real(n)) == real(card(k)) * (1 / real(n)) = by(L.sum_const, fk)
+    s1: real(card(k)) * (1 / real(n)) == 1 = by(field, ck, ne)
+    hs: sum(k, lambda i: 1 / real(n)) == 1 = by(s0, s1)
+    d0: 0 <= 1 / real(n) = by(auto, nr)
+    for i in a:
+        if i in k:
+            xi: 0 <= x(i) = by(h)
+            assert 0 <= 1 / real(n) and 0 <= x(i), by(d0, xi)
+    both: all(implies(i in k, 0 <= 1 / real(n) and 0 <= x(i)) for i in a) = by(auto)
+    g: product(k, lambda i: power(x(i), 1 / real(n))) <= sum(k, lambda i: 1 / real(n) * x(i)) = by(L.agm_gen, fk, hs, both)
+    for i in a:
+        if i in k:
+            assert 1 / real(n) * x(i) == x(i) / real(n), by(field, ne)
+    cg: all(implies(i in k, 1 / real(n) * x(i) == x(i) / real(n)) for i in a) = by(auto)
+    s2: sum(k, lambda i: 1 / real(n) * x(i)) == sum(k, lambda i: x(i) / real(n)) = by(L.sum_eq, cg)
+    assert product(k, lambda i: power(x(i), 1 / real(n))) <= sum(k, lambda i: x(i) / real(n)), by(linarith, g, s2)
+
+
+@theorem(theory="transcendentals")
+def agm_boot(x: Fn[a, real], k: Set[a], n: nat):
+    given(hk=has_size(k, n), hn=not (n == 0), h=all(implies(i in k, 0 <= x(i)) for i in a))
+    show(root(n, product(k, x)) <= sum(k, x) / of_nat(n))
+    c: finite(k) and card(k) == n = by(L.has_size_def, hk)
+    fk: finite(k) = by(c)
+    nr: 0 < real(n) = by(auto, hn)
+    ne: not (real(n) == 0) = by(linarith, nr)
+    r1: root(n, product(k, x)) == product(k, lambda i: root(n, x(i))) = by(L.root_product, fk)
+    for i in a:
+        if i in k:
+            xi: 0 <= x(i) = by(h)
+            d: 0 <= x(i) | odd(n) = by(auto, xi)
+            rr: root(n, x(i)) == power(x(i), real_inverse(of_nat(n))) = by(L.real_root_rpow, hn, d)
+            iv: real_inverse(of_nat(n)) == 1 / real(n) = by(field, ne)
+            pp: 0 <= power(x(i), 1 / real(n)) = by(L.rpow_pos_le, xi)
+            eqr: root(n, x(i)) == power(x(i), 1 / real(n)) = by(rr, iv)
+            assert root(n, x(i)) == power(x(i), 1 / real(n)), by(eqr)
+    cg: all(implies(i in k, root(n, x(i)) == power(x(i), 1 / real(n))) for i in a) = by(auto)
+    for i in a:
+        if i in k:
+            q: root(n, x(i)) == power(x(i), 1 / real(n)) = by(cg)
+            xi: 0 <= x(i) = by(h)
+            pp: 0 <= power(x(i), 1 / real(n)) = by(L.rpow_pos_le, xi)
+            assert 0 <= root(n, x(i)) and root(n, x(i)) <= power(x(i), 1 / real(n)), by(linarith, q, pp)
+    b1: all(implies(i in k, 0 <= root(n, x(i)) and root(n, x(i)) <= power(x(i), 1 / real(n))) for i in a) = by(auto)
+    pr: 0 <= product(k, lambda i: root(n, x(i))) and product(k, lambda i: root(n, x(i))) <= product(k, lambda i: power(x(i), 1 / real(n))) = by(L.real_product_le_induct, fk, b1)
+    p1: product(k, lambda i: root(n, x(i))) <= product(k, lambda i: power(x(i), 1 / real(n))) = by(pr)
+    ar: product(k, lambda i: power(x(i), 1 / of_nat(n))) <= sum(k, lambda i: x(i) / of_nat(n)) = by(L.agm_rpow, hk, hn, h)
+    for i in a:
+        if i in k:
+            assert x(i) / real(n) == x(i) * real_inverse(real(n)), by(L.real_divide_def)
+    dv: all(implies(i in k, x(i) / real(n) == x(i) * real_inverse(real(n))) for i in a) = by(auto)
+    s1: sum(k, lambda i: x(i) / real(n)) == sum(k, lambda i: x(i) * real_inverse(real(n))) = by(L.sum_eq, dv)
+    s2: sum(k, lambda i: x(i) * real_inverse(real(n))) == sum(k, x) * real_inverse(real(n)) = by(L.sum_rmul)
+    s3: sum(k, x) / real(n) == sum(k, x) * real_inverse(real(n)) = by(L.real_divide_def)
+    assert root(n, product(k, x)) <= sum(k, x) / real(n), by(linarith, r1, p1, ar, s1, s2, s3)
+
+
+@theorem(theory="transcendentals")
+def agm_2(x: real, y: real, u: real, v: real):
+    given(hx=0 <= x, hy=0 <= y, hu=0 <= u, hv=0 <= v, h=u + v == 1)
+    show(power(x, u) * power(y, v) <= u * x + v * y)
+    m = u * x + v * y
+    ux: 0 <= u * x = by(L.real_le_mul, hu, hx)
+    vy: 0 <= v * y = by(L.real_le_mul, hv, hy)
+    if m == 0:
+        mz: u * x + v * y == 0
+        a0: u * x == 0 = by(linarith, ux, vy, mz)
+        b0: v * y == 0 = by(linarith, ux, vy, mz)
+        if not (u == 0):
+            un: not (u == 0)
+            xz: x == 0 = by(L.real_entire, a0, un)
+            pz: power(x, u) == 0 = by(L.rpow_eq_0, xz, un)
+            z: power(x, u) * power(y, v) == 0 = by(nlinarith, pz)
+            assert power(x, u) * power(y, v) <= u * x + v * y, by(linarith, z, mz)
+        if u == 0:
+            uz: u == 0
+            vn: not (v == 0) = by(linarith, uz, h)
+            yz: y == 0 = by(L.real_entire, b0, vn)
+            pz: power(y, v) == 0 = by(L.rpow_eq_0, yz, vn)
+            z: power(x, u) * power(y, v) == 0 = by(nlinarith, pz)
+            assert power(x, u) * power(y, v) <= u * x + v * y, by(linarith, z, mz)
+        assert power(x, u) * power(y, v) <= u * x + v * y, by(auto)
+    if not (m == 0):
+        mn: not (u * x + v * y == 0)
+        mp: 0 < m = by(arith, ux, vy, mn)
+        t1: power(x, u) <= exp(u * (log(m) + x / m - 1)) = by(L.rpow_le_exp_tangent, hx, hu, mp)
+        t2: power(y, v) <= exp(v * (log(m) + y / m - 1)) = by(L.rpow_le_exp_tangent, hy, hv, mp)
+        p1: 0 <= power(x, u) = by(L.rpow_pos_le, hx)
+        p2: 0 <= power(y, v) = by(L.rpow_pos_le, hy)
+        pr: power(x, u) * power(y, v) <= exp(u * (log(m) + x / m - 1)) * exp(v * (log(m) + y / m - 1)) = by(L.real_le_mul2, p1, t1, p2, t2)
+        ad: exp(u * (log(m) + x / m - 1) + v * (log(m) + y / m - 1)) == exp(u * (log(m) + x / m - 1)) * exp(v * (log(m) + y / m - 1)) = by(L.real_exp_add)
+        mne: not (m == 0) = by(linarith, mp)
+        c1: u * (log(m) + x / m - 1) + v * (log(m) + y / m - 1) == (u + v) * (log(m) - 1) + (u * x + v * y) / m = by(field, mne)
+        c2: (u * x + v * y) / m == 1 = by(field, mne)
+        c3: (u + v) * (log(m) - 1) == 1 * (log(m) - 1) = by(h)
+        c4: 1 * (log(m) - 1) + 1 == log(m) = by(ring)
+        ex: u * (log(m) + x / m - 1) + v * (log(m) + y / m - 1) == log(m) = by(linarith, c1, c2, c3, c4)
+        el: exp(log(m)) == m = by(L.exp_log, mp)
+        fin: exp(u * (log(m) + x / m - 1)) * exp(v * (log(m) + y / m - 1)) == m = by(ad, ex, el)
+        assert power(x, u) * power(y, v) <= u * x + v * y, by(linarith, pr, fin)
+    assert power(x, u) * power(y, v) <= u * x + v * y, by(auto)
+
+
+@theorem(theory="transcendentals")
+def young_inequality(x: real, y: real, u: real, v: real):
+    given(hx=0 <= x, hy=0 <= y, hu=0 < u, hv=0 < v, h=real_inverse(u) + real_inverse(v) == 1)
+    show(x * y <= power(x, u) / u + power(y, v) / v)
+    iu: 0 < real_inverse(u) = by(L.real_lt_inv, hu)
+    iv: 0 < real_inverse(v) = by(L.real_lt_inv, hv)
+    iu0: 0 <= real_inverse(u) = by(linarith, iu)
+    iv0: 0 <= real_inverse(v) = by(linarith, iv)
+    u0: 0 <= u = by(linarith, hu)
+    v0: 0 <= v = by(linarith, hv)
+    X0: 0 <= power(x, u) = by(L.rpow_pos_le, hx)
+    Y0: 0 <= power(y, v) = by(L.rpow_pos_le, hy)
+    g: power(power(x, u), real_inverse(u)) * power(power(y, v), real_inverse(v)) <= real_inverse(u) * power(x, u) + real_inverse(v) * power(y, v) = by(L.agm_2, X0, Y0, iu0, iv0, h)
+    un: not (u == 0) = by(linarith, hu)
+    vn: not (v == 0) = by(linarith, hv)
+    a1: power(power(x, u), real_inverse(u)) == power(x, u * real_inverse(u)) = by(L.rpow_rpow, hx)
+    a2: u * real_inverse(u) == 1 = by(field, un)
+    a3: power(x, 1) == x = by(L.rpow_1)
+    a4: power(power(x, u), real_inverse(u)) == x = by(a1, a2, a3)
+    b1: power(power(y, v), real_inverse(v)) == power(y, v * real_inverse(v)) = by(L.rpow_rpow, hy)
+    b2: v * real_inverse(v) == 1 = by(field, vn)
+    b3: power(y, 1) == y = by(L.rpow_1)
+    b4: power(power(y, v), real_inverse(v)) == y = by(b1, b2, b3)
+    d1: power(x, u) / u == real_inverse(u) * power(x, u) = by(field, un)
+    d2: power(y, v) / v == real_inverse(v) * power(y, v) = by(field, vn)
+    g2: x * y <= real_inverse(u) * power(x, u) + real_inverse(v) * power(y, v) = by(g, a4, b4)
+    assert x * y <= power(x, u) / u + power(y, v) / v, by(linarith, g2, d1, d2)
+
+
+@theorem(theory="transcendentals")
+def hoelder(a: Fn[a, real], k: Set[a], x: Fn[a, real], y: Fn[a, real]):
+    given(hk=finite(k), hs=sum(k, a) == 1, h=all(implies(i in k, 0 <= a(i) and 0 <= x(i) and 0 <= y(i)) for i in a))
+    show(product(k, lambda i: power(x(i), a(i))) + product(k, lambda i: power(y(i), a(i))) <= product(k, lambda i: power(x(i) + y(i), a(i))))
+    for i in a:
+        if i in k:
+            q: 0 <= a(i) and 0 <= x(i) and 0 <= y(i) = by(h)
+            xi: 0 <= x(i) = by(q)
+            yi: 0 <= y(i) = by(q)
+            sm: 0 <= x(i) + y(i) = by(linarith, xi, yi)
+            assert 0 <= power(x(i) + y(i), a(i)), by(L.rpow_pos_le, sm)
+    pn: all(implies(i in k, 0 <= power(x(i) + y(i), a(i))) for i in a) = by(auto)
+    P0: 0 <= product(k, lambda i: power(x(i) + y(i), a(i))) = by(L.product_pos_le, hk, pn)
+    if any(i in k and x(i) + y(i) == 0 and not (a(i) == 0) for i in a):
+        ex: any(i in k and x(i) + y(i) == 0 and not (a(i) == 0) for i in a)
+        i = choose(ex)
+        ik: i in k = auto
+        sz: x(i) + y(i) == 0 = auto
+        ane: not (a(i) == 0) = auto
+        q: 0 <= a(i) and 0 <= x(i) and 0 <= y(i) = by(h, ik)
+        xi: 0 <= x(i) = by(q)
+        yi: 0 <= y(i) = by(q)
+        xz: x(i) == 0 = by(linarith, sz, xi, yi)
+        yz: y(i) == 0 = by(linarith, sz, xi, yi)
+        px: power(x(i), a(i)) == 0 = by(L.rpow_eq_0, xz, ane)
+        py: power(y(i), a(i)) == 0 = by(L.rpow_eq_0, yz, ane)
+        zx: product(k, lambda j: power(x(j), a(j))) == 0 = by(L.real_product_zero, hk, ik, px)
+        zy: product(k, lambda j: power(y(j), a(j))) == 0 = by(L.real_product_zero, hk, ik, py)
+        assert product(k, lambda i: power(x(i), a(i))) + product(k, lambda i: power(y(i), a(i))) <= product(k, lambda i: power(x(i) + y(i), a(i))), by(linarith, zx, zy, P0)
+    if not any(i in k and x(i) + y(i) == 0 and not (a(i) == 0) for i in a):
+        none: not any(i in k and x(i) + y(i) == 0 and not (a(i) == 0) for i in a)
+        X = lambda i: IF(x(i) + y(i) == 0, 0, x(i) / (x(i) + y(i)))
+        Y = lambda i: IF(x(i) + y(i) == 0, 0, y(i) / (x(i) + y(i)))
+        for i in a:
+            if i in k:
+                q: 0 <= a(i) and 0 <= x(i) and 0 <= y(i) = by(h)
+                ai: 0 <= a(i) = by(q)
+                xi: 0 <= x(i) = by(q)
+                yi: 0 <= y(i) = by(q)
+                if x(i) + y(i) == 0:
+                    sz: x(i) + y(i) == 0
+                    xz: x(i) == 0 = by(linarith, sz, xi, yi)
+                    yz: y(i) == 0 = by(linarith, sz, xi, yi)
+                    X1: IF(x(i) + y(i) == 0, 0, x(i) / (x(i) + y(i))) == 0 = by(L.if_P, sz)
+                    Y1: IF(x(i) + y(i) == 0, 0, y(i) / (x(i) + y(i))) == 0 = by(L.if_P, sz)
+                    if not (a(i) == 0):
+                        both: i in k and x(i) + y(i) == 0 and not (a(i) == 0) = auto
+                        e: any(j in k and x(j) + y(j) == 0 and not (a(j) == 0) for j in a) = by(witness=i)
+                        assert False, by(auto, e, none)
+                    az: a(i) == 0 = auto
+                    w1: a(i) * X(i) + a(i) * Y(i) == a(i) = by(nlinarith, az)
+                    X0: 0 <= X(i) = by(linarith, X1)
+                    Y0: 0 <= Y(i) = by(linarith, Y1)
+                    fx: x(i) == (x(i) + y(i)) * X(i) = by(nlinarith, xz, sz)
+                    fy: y(i) == (x(i) + y(i)) * Y(i) = by(nlinarith, yz, sz)
+                    assert 0 <= X(i) and 0 <= Y(i) and a(i) * X(i) + a(i) * Y(i) == a(i) and x(i) == (x(i) + y(i)) * X(i) and y(i) == (x(i) + y(i)) * Y(i), by(auto, X0, Y0, w1, fx, fy)
+                if not (x(i) + y(i) == 0):
+                    nz: not (x(i) + y(i) == 0)
+                    sp: 0 < x(i) + y(i) = by(arith, xi, yi, nz)
+                    X1: IF(x(i) + y(i) == 0, 0, x(i) / (x(i) + y(i))) == x(i) / (x(i) + y(i)) = by(L.if_not_P, nz)
+                    Y1: IF(x(i) + y(i) == 0, 0, y(i) / (x(i) + y(i))) == y(i) / (x(i) + y(i)) = by(L.if_not_P, nz)
+                    gx: x(i) / (x(i) + y(i)) >= 0 = by(L.real_ge_divide, xi, sp)
+                    gy: y(i) / (x(i) + y(i)) >= 0 = by(L.real_ge_divide, yi, sp)
+                    X0: 0 <= X(i) = by(linarith, X1, gx)
+                    Y0: 0 <= Y(i) = by(linarith, Y1, gy)
+                    one: x(i) / (x(i) + y(i)) + y(i) / (x(i) + y(i)) == 1 = by(field, nz)
+                    d0: a(i) * (x(i) / (x(i) + y(i))) + a(i) * (y(i) / (x(i) + y(i))) == a(i) * (x(i) / (x(i) + y(i)) + y(i) / (x(i) + y(i))) = by(ring)
+                    d1: a(i) * (x(i) / (x(i) + y(i)) + y(i) / (x(i) + y(i))) == a(i) * 1 = by(one)
+                    d2: a(i) * 1 == a(i) = by(ring)
+                    w1: a(i) * X(i) + a(i) * Y(i) == a(i) = by(X1, Y1, d0, d1, d2)
+                    cx: (x(i) + y(i)) * (x(i) / (x(i) + y(i))) == x(i) = by(field, nz)
+                    cy: (x(i) + y(i)) * (y(i) / (x(i) + y(i))) == y(i) = by(field, nz)
+                    fx: x(i) == (x(i) + y(i)) * X(i) = by(X1, cx)
+                    fy: y(i) == (x(i) + y(i)) * Y(i) = by(Y1, cy)
+                    assert 0 <= X(i) and 0 <= Y(i) and a(i) * X(i) + a(i) * Y(i) == a(i) and x(i) == (x(i) + y(i)) * X(i) and y(i) == (x(i) + y(i)) * Y(i), by(auto, X0, Y0, w1, fx, fy)
+                assert 0 <= X(i) and 0 <= Y(i) and a(i) * X(i) + a(i) * Y(i) == a(i) and x(i) == (x(i) + y(i)) * X(i) and y(i) == (x(i) + y(i)) * Y(i), by(auto)
+        allq: all(implies(i in k, 0 <= X(i) and 0 <= Y(i) and a(i) * X(i) + a(i) * Y(i) == a(i) and x(i) == (x(i) + y(i)) * X(i) and y(i) == (x(i) + y(i)) * Y(i)) for i in a) = by(auto)
+        for i in a:
+            if i in k:
+                q: 0 <= X(i) and 0 <= Y(i) and a(i) * X(i) + a(i) * Y(i) == a(i) and x(i) == (x(i) + y(i)) * X(i) and y(i) == (x(i) + y(i)) * Y(i) = by(allq)
+                hq: 0 <= a(i) and 0 <= x(i) and 0 <= y(i) = by(h)
+                ai: 0 <= a(i) = by(hq)
+                X0: 0 <= X(i) = by(q)
+                Y0: 0 <= Y(i) = by(q)
+                fx: x(i) == (x(i) + y(i)) * X(i) = by(q)
+                fy: y(i) == (x(i) + y(i)) * Y(i) = by(q)
+                gx: 0 <= a(i) and 0 <= X(i) = by(auto, ai, X0)
+                gy: 0 <= a(i) and 0 <= Y(i) = by(auto, ai, Y0)
+                m1: power((x(i) + y(i)) * X(i), a(i)) == power(x(i) + y(i), a(i)) * power(X(i), a(i)) = by(L.rpow_mul)
+                m2: power((x(i) + y(i)) * Y(i), a(i)) == power(x(i) + y(i), a(i)) * power(Y(i), a(i)) = by(L.rpow_mul)
+                n1: power(x(i), a(i)) == power((x(i) + y(i)) * X(i), a(i)) = by(fx)
+                n2: power(y(i), a(i)) == power((x(i) + y(i)) * Y(i), a(i)) = by(fy)
+                px: power(x(i), a(i)) == power(x(i) + y(i), a(i)) * power(X(i), a(i)) = by(n1, m1)
+                py: power(y(i), a(i)) == power(x(i) + y(i), a(i)) * power(Y(i), a(i)) = by(n2, m2)
+                assert 0 <= a(i) and 0 <= X(i), by(gx)
+                assert 0 <= a(i) and 0 <= Y(i), by(gy)
+                assert power(x(i), a(i)) == power(x(i) + y(i), a(i)) * power(X(i), a(i)), by(px)
+                assert power(y(i), a(i)) == power(x(i) + y(i), a(i)) * power(Y(i), a(i)), by(py)
+                wq: a(i) * X(i) + a(i) * Y(i) == a(i) = by(q)
+                assert 0 <= a(i) and 0 <= X(i) and 0 <= Y(i) and a(i) * X(i) + a(i) * Y(i) == a(i) and power(x(i), a(i)) == power(x(i) + y(i), a(i)) * power(X(i), a(i)) and power(y(i), a(i)) == power(x(i) + y(i), a(i)) * power(Y(i), a(i)), by(auto, ai, X0, Y0, wq, px, py)
+        al2: all(implies(i in k, 0 <= a(i) and 0 <= X(i) and 0 <= Y(i) and a(i) * X(i) + a(i) * Y(i) == a(i) and power(x(i), a(i)) == power(x(i) + y(i), a(i)) * power(X(i), a(i)) and power(y(i), a(i)) == power(x(i) + y(i), a(i)) * power(Y(i), a(i))) for i in a) = by(auto)
+        ax: all(implies(i in k, 0 <= a(i) and 0 <= X(i)) for i in a) = by(auto, al2)
+        ay: all(implies(i in k, 0 <= a(i) and 0 <= Y(i)) for i in a) = by(auto, al2)
+        ex_: all(implies(i in k, power(x(i), a(i)) == power(x(i) + y(i), a(i)) * power(X(i), a(i))) for i in a) = by(auto, al2)
+        ey_: all(implies(i in k, power(y(i), a(i)) == power(x(i) + y(i), a(i)) * power(Y(i), a(i))) for i in a) = by(auto, al2)
+        ea: all(implies(i in k, a(i) * X(i) + a(i) * Y(i) == a(i)) for i in a) = by(auto, al2)
+        gX: product(k, lambda i: power(X(i), a(i))) <= sum(k, lambda i: a(i) * X(i)) = by(L.agm_gen, hk, hs, ax)
+        gY: product(k, lambda i: power(Y(i), a(i))) <= sum(k, lambda i: a(i) * Y(i)) = by(L.agm_gen, hk, hs, ay)
+        s1: sum(k, lambda i: a(i) * X(i) + a(i) * Y(i)) == sum(k, lambda i: a(i) * X(i)) + sum(k, lambda i: a(i) * Y(i)) = by(L.sum_add, hk)
+        s2: sum(k, lambda i: a(i) * X(i) + a(i) * Y(i)) == sum(k, a) = by(L.sum_eq, ea)
+        tot: product(k, lambda i: power(X(i), a(i))) + product(k, lambda i: power(Y(i), a(i))) <= 1 = by(linarith, gX, gY, s1, s2, hs)
+        fx_: product(k, lambda i: power(x(i), a(i))) == product(k, lambda i: power(x(i) + y(i), a(i))) * product(k, lambda i: power(X(i), a(i))) = by(L.real_product_factor_induct, hk, ex_)
+        fy_: product(k, lambda i: power(y(i), a(i))) == product(k, lambda i: power(x(i) + y(i), a(i))) * product(k, lambda i: power(Y(i), a(i))) = by(L.real_product_factor_induct, hk, ey_)
+        le: product(k, lambda i: power(x(i) + y(i), a(i))) * (product(k, lambda i: power(X(i), a(i))) + product(k, lambda i: power(Y(i), a(i)))) <= product(k, lambda i: power(x(i) + y(i), a(i))) * 1 = by(L.real_le_lmul, P0, tot)
+        d: product(k, lambda i: power(x(i) + y(i), a(i))) * (product(k, lambda i: power(X(i), a(i))) + product(k, lambda i: power(Y(i), a(i)))) == product(k, lambda i: power(x(i) + y(i), a(i))) * product(k, lambda i: power(X(i), a(i))) + product(k, lambda i: power(x(i) + y(i), a(i))) * product(k, lambda i: power(Y(i), a(i))) = by(ring)
+        r: product(k, lambda i: power(x(i) + y(i), a(i))) * 1 == product(k, lambda i: power(x(i) + y(i), a(i))) = by(ring)
+        assert product(k, lambda i: power(x(i), a(i))) + product(k, lambda i: power(y(i), a(i))) <= product(k, lambda i: power(x(i) + y(i), a(i))), by(linarith, le, d, r, fx_, fy_)
+    assert product(k, lambda i: power(x(i), a(i))) + product(k, lambda i: power(y(i), a(i))) <= product(k, lambda i: power(x(i) + y(i), a(i))), by(auto)
+
+
+@theorem(theory="transcendentals")
+def rpow_minus1_quotient_lt(a: real, x: real, y: real):
+    given(ha=0 < a, h1=not (a == 1), hx=0 < x, hxy=x < y)
+    show((power(a, x) - 1) / x < (power(a, y) - 1) / y)
+    yp: 0 < y = by(linarith, hx, hxy)
+    L_ = log(a)
+    ln: not (L_ == 0)
+    if L_ == 0:
+        lz: log(a) == 0
+        e1: exp(log(a)) == a = by(L.exp_log, ha)
+        e2: exp(log(a)) == exp(0) = by(lz)
+        e0: exp(0) == 1 = L.real_exp_0
+        a1: a == 1 = by(e1, e2, e0)
+        assert False, by(auto, a1, h1)
+    ln: not (log(a) == 0) = by(auto)
+    l = x / y
+    lp: 0 < l = by(L.real_lt_div, hx, yp)
+    yn: not (y == 0) = by(linarith, yp)
+    xn: not (x == 0) = by(linarith, hx)
+    ly: (x / y) * y == x = by(field, yn)
+    l1: l < 1 = by(nlinarith, ly, hxy, yp)
+    wn: not (x * log(a) == 0) = by(auto, L.real_entire, xn, ln)
+    ywn: not ((y - x) * log(a) == 0) = by(auto, L.real_entire, hxy, ln)
+    dd: (y - x) * log(a) == y * log(a) - x * log(a) = by(ring)
+    d1: not (y * log(a) - x * log(a) == 0) = by(auto, ywn, dd)
+    w1: not (-(x * log(a)) == 0) = by(arith, wn)
+    t1: 1 + (y * log(a) - x * log(a)) < exp(y * log(a) - x * log(a)) = by(L.exp_strict_tangent, d1)
+    t2: 1 + -(x * log(a)) < exp(-(x * log(a))) = by(L.exp_strict_tangent, w1)
+    ew: 0 < exp(x * log(a)) = by(L.real_exp_pos_lt)
+    u1a: 0 < (exp(y * log(a) - x * log(a))) - (1 + (y * log(a) - x * log(a))) = by(linarith, t1)
+    u1b: 0 < (exp(x * log(a))) * ((exp(y * log(a) - x * log(a))) - (1 + (y * log(a) - x * log(a)))) = by(L.real_lt_mul, ew, u1a)
+    u1c: (exp(x * log(a))) * ((exp(y * log(a) - x * log(a))) - (1 + (y * log(a) - x * log(a)))) == (exp(x * log(a))) * (exp(y * log(a) - x * log(a))) - (exp(x * log(a))) * (1 + (y * log(a) - x * log(a))) = by(ring)
+    u1: (exp(x * log(a))) * (1 + (y * log(a) - x * log(a))) < (exp(x * log(a))) * (exp(y * log(a) - x * log(a))) = by(linarith, u1b, u1c)
+    u2a: 0 < (exp(-(x * log(a)))) - (1 + -(x * log(a))) = by(linarith, t2)
+    u2b: 0 < (exp(x * log(a))) * ((exp(-(x * log(a)))) - (1 + -(x * log(a)))) = by(L.real_lt_mul, ew, u2a)
+    u2c: (exp(x * log(a))) * ((exp(-(x * log(a)))) - (1 + -(x * log(a)))) == (exp(x * log(a))) * (exp(-(x * log(a)))) - (exp(x * log(a))) * (1 + -(x * log(a))) = by(ring)
+    u2: (exp(x * log(a))) * (1 + -(x * log(a))) < (exp(x * log(a))) * (exp(-(x * log(a)))) = by(linarith, u2b, u2c)
+    a1: exp(x * log(a) + (y * log(a) - x * log(a))) == exp(x * log(a)) * exp(y * log(a) - x * log(a)) = by(L.real_exp_add)
+    b1: x * log(a) + (y * log(a) - x * log(a)) == y * log(a) = by(ring)
+    c1: exp(x * log(a)) * exp(y * log(a) - x * log(a)) == exp(y * log(a)) = by(a1, b1)
+    c2: exp(x * log(a)) * exp(-(x * log(a))) == 1 = by(L.real_exp_neg_mul)
+    v1: exp(x * log(a)) * (1 + (y * log(a) - x * log(a))) < exp(y * log(a)) = by(u1, c1)
+    v2: exp(x * log(a)) * (1 + -(x * log(a))) < 1 = by(u2, c2)
+    lp0: 0 <= l = by(linarith, lp)
+    l10: 0 < 1 - l = by(linarith, l1)
+    m1a: 0 < (exp(y * log(a))) - (exp(x * log(a)) * (1 + (y * log(a) - x * log(a)))) = by(linarith, v1)
+    m1b: 0 < (l) * ((exp(y * log(a))) - (exp(x * log(a)) * (1 + (y * log(a) - x * log(a))))) = by(L.real_lt_mul, lp, m1a)
+    m1c: (l) * ((exp(y * log(a))) - (exp(x * log(a)) * (1 + (y * log(a) - x * log(a))))) == (l) * (exp(y * log(a))) - (l) * (exp(x * log(a)) * (1 + (y * log(a) - x * log(a)))) = by(ring)
+    m1: (l) * (exp(x * log(a)) * (1 + (y * log(a) - x * log(a)))) < (l) * (exp(y * log(a))) = by(linarith, m1b, m1c)
+    m2a: 0 < (1) - (exp(x * log(a)) * (1 + -(x * log(a)))) = by(linarith, v2)
+    m2b: 0 < (1 - l) * ((1) - (exp(x * log(a)) * (1 + -(x * log(a))))) = by(L.real_lt_mul, l10, m2a)
+    m2c: (1 - l) * ((1) - (exp(x * log(a)) * (1 + -(x * log(a))))) == (1 - l) * (1) - (1 - l) * (exp(x * log(a)) * (1 + -(x * log(a)))) = by(ring)
+    m2: (1 - l) * (exp(x * log(a)) * (1 + -(x * log(a)))) < (1 - l) * (1) = by(linarith, m2b, m2c)
+    sm: l * (exp(x * log(a)) * (1 + (y * log(a) - x * log(a)))) + (1 - l) * (exp(x * log(a)) * (1 + -(x * log(a)))) == exp(x * log(a)) * (1 + ((x / y) * y - x) * log(a)) = by(ring)
+    z: (x / y) * y - x == 0 = by(linarith, ly)
+    z2: exp(x * log(a)) * (1 + ((x / y) * y - x) * log(a)) == exp(x * log(a)) * (1 + 0 * log(a)) = by(z)
+    z3: exp(x * log(a)) * (1 + 0 * log(a)) == exp(x * log(a)) = by(ring)
+    r: (1 - l) * 1 == 1 - l = by(ring)
+    main: exp(x * log(a)) < l * exp(y * log(a)) + (1 - l) = by(linarith, m1, m2, sm, z2, z3, r)
+    px: power(a, x) == exp(x * log(a)) = by((L.real_real_power_def, L.if_P))
+    py: power(a, y) == exp(y * log(a)) = by((L.real_real_power_def, L.if_P))
+    main2: power(a, x) - 1 < (x / y) * (power(a, y) - 1) = by(nlinarith, main, px, py)
+    e: (x / y) * (power(a, y) - 1) == x * ((power(a, y) - 1) / y) = by(field, yn)
+    main3: power(a, x) - 1 < x * ((power(a, y) - 1) / y) = by(main2, e)
+    q: (power(a, x) - 1) == x * ((power(a, x) - 1) / x) = by(field, xn)
+    main4: x * ((power(a, x) - 1) / x) < x * ((power(a, y) - 1) / y) = by(linarith, main3, q)
+    assert (power(a, x) - 1) / x < (power(a, y) - 1) / y, by(nlinarith, hx, main4)
+
+
+@theorem(theory="transcendentals")
+def rpow_minus1_quotient_le(a: real, x: real, y: real):
+    given(ha=0 < a, h1=not (a == 1), hx=0 < x, hxy=x <= y)
+    show((power(a, x) - 1) / x <= (power(a, y) - 1) / y)
+    if x == y:
+        e: x == y
+        assert (power(a, x) - 1) / x <= (power(a, y) - 1) / y, by(auto, e)
+    if not (x == y):
+        ne: not (x == y)
+        lt: x < y = by(arith, hxy, ne)
+        s: (power(a, x) - 1) / x < (power(a, y) - 1) / y = by(L.rpow_minus1_quotient_lt, ha, h1, hx, lt)
+        assert (power(a, x) - 1) / x <= (power(a, y) - 1) / y, by(linarith, s)
+    assert (power(a, x) - 1) / x <= (power(a, y) - 1) / y, by(auto)
+
+
+@theorem(theory="transcendentals")
+def real_exp_limit_rpow_lt(r: real, s: real, x: real):
+    given(hr=0 < r, hrs=r < s, hx=not (x == 0), hxr=x < r)
+    show(power(1 - x / r, r) < power(1 - x / s, s))
+    sp: 0 < s = by(linarith, hr, hrs)
+    rn: not (r == 0) = by(linarith, hr)
+    sn: not (s == 0) = by(linarith, sp)
+    p = 1 - x / r
+    q = 1 - x / s
+    rx: (x / r) * r == x = by(field, rn)
+    sx: (x / s) * s == x = by(field, sn)
+    pp: 0 < p = by(nlinarith, rx, hxr, hr)
+    xs: x < s = by(linarith, hxr, hrs)
+    qp: 0 < q = by(nlinarith, sx, xs, sp)
+    l = r / s
+    lp: 0 < l = by(L.real_lt_div, hr, sp)
+    ls: (r / s) * s == r = by(field, sn)
+    l1: l < 1 = by(nlinarith, ls, hrs, sp)
+    comb: (r / s) * (1 - x / r) + (1 - r / s) == 1 - x / s = by(field, rn, sn)
+    pq: 0 < p / q = by(L.real_lt_div, pp, qp)
+    one0: real(0) < 1 = by(linarith)
+    iq: 0 < 1 / q = by(L.real_lt_div, one0, qp)
+    qn: not (q == 0) = by(linarith, qp)
+    pqn: (p / q) * q == p = by(field, qn)
+    iqn: (1 / q) * q == 1 = by(field, qn)
+    if p / q == 1:
+        e: p / q == 1
+        e2: (p / q) * q == 1 * q = by(e)
+        e3: 1 * q == q = by(ring)
+        pqe: p == q = by(pqn, e2, e3)
+        d: (1 - r / s) * (x / r) == 0 = by(nlinarith, pqe, comb)
+        l0: not (1 - r / s == 0) = by(linarith, l1)
+        xr: x / r == 0 = by(L.real_entire, d, l0)
+        z: (x / r) * r == 0 * r = by(xr)
+        z0: 0 * r == 0 = by(ring)
+        x0: x == 0 = by(rx, z, z0)
+        assert False, by(auto, x0, hx)
+    n1: not (p / q == 1) = by(auto)
+    if 1 / q == 1:
+        e: 1 / q == 1
+        e2: (1 / q) * q == 1 * q = by(e)
+        e3: 1 * q == q = by(ring)
+        q1: q == 1 = by(iqn, e2, e3)
+        xs0: x / s == 0 = by(linarith, q1)
+        z: (x / s) * s == 0 * s = by(xs0)
+        z0: 0 * s == 0 = by(ring)
+        x0: x == 0 = by(sx, z, z0)
+        assert False, by(auto, x0, hx)
+    n2: not (1 / q == 1) = by(auto)
+    t1: log(p / q) < p / q - 1 = by(L.log_strict_tangent, pq, n1)
+    t2: log(1 / q) < 1 / q - 1 = by(L.log_strict_tangent, iq, n2)
+    d1: log(p / q) == log(p) - log(q) = by(L.log_div, pp, qp)
+    d2: log(1 / q) == log(1) - log(q) = by(L.log_div, one0, qp)
+    l10: log(1) == 0 = L.log_1
+    l10p: 0 < 1 - l = by(linarith, l1)
+    a1: 0 < (p / q - 1) - (log(p) - log(q)) = by(linarith, t1, d1)
+    a2: 0 < (1 / q - 1) - (0 - log(q)) = by(linarith, t2, d2, l10)
+    b1: 0 < l * ((p / q - 1) - (log(p) - log(q))) = by(L.real_lt_mul, lp, a1)
+    b2: 0 < (1 - l) * ((1 / q - 1) - (0 - log(q))) = by(L.real_lt_mul, l10p, a2)
+    sm: l * ((p / q - 1) - (log(p) - log(q))) + (1 - l) * ((1 / q - 1) - (0 - log(q))) == (l * p + (1 - l)) / q - 1 - l * log(p) + log(q) = by(field, qn)
+    c: l * p + (1 - l) == q = by(comb)
+    cq: (l * p + (1 - l)) / q == q / q = by(c)
+    qq: q / q == 1 = by(field, qn)
+    main: l * log(p) < log(q) = by(linarith, b1, b2, sm, cq, qq)
+    m1: 0 < log(q) - l * log(p) = by(linarith, main)
+    m2: 0 < s * (log(q) - l * log(p)) = by(L.real_lt_mul, sp, m1)
+    m3: s * (log(q) - l * log(p)) == s * log(q) - ((r / s) * s) * log(p) = by(ring)
+    m4: ((r / s) * s) * log(p) == r * log(p) = by(ls)
+    m5: log(p) * r < log(q) * s = by(nlinarith, m2, m3, m4)
+    mo: (exp(log(p) * r) < exp(log(q) * s)) == (log(p) * r < log(q) * s) = L.real_exp_mono_lt
+    m6: exp(log(p) * r) < exp(log(q) * s) = by(auto, mo, m5)
+    ep: exp(log(p)) == p = by(L.exp_log, pp)
+    eq_: exp(log(q)) == q = by(L.exp_log, qp)
+    w1: power(exp(log(p)), r) == exp(log(p) * r) = by(L.rpow_exp)
+    w2: power(exp(log(q)), s) == exp(log(q) * s) = by(L.rpow_exp)
+    k1: power(p, r) == exp(log(p) * r) = by(w1, ep)
+    k2: power(q, s) == exp(log(q) * s) = by(w2, eq_)
+    assert power(1 - x / r, r) < power(1 - x / s, s), by(linarith, m6, k1, k2)
+
+
+@theorem(theory="transcendentals")
+def real_exp_limit_rpow_le(r: real, s: real, x: real):
+    given(hr=0 <= r, hrs=r <= s, hx=not (x == 0), hxr=x <= r)
+    show(power(1 - x / r, r) <= power(1 - x / s, s))
+    if r == s:
+        e: r == s
+        assert power(1 - x / r, r) <= power(1 - x / s, s), by(auto, e)
+    if not (r == s):
+        ne: not (r == s)
+        lt: r < s = by(arith, hrs, ne)
+        sp: 0 < s = by(linarith, hr, lt)
+        sn: not (s == 0) = by(linarith, sp)
+        sx: (x / s) * s == x = by(field, sn)
+        xs: x < s = by(linarith, hxr, lt)
+        qp: 0 < 1 - x / s = by(nlinarith, sx, xs, sp)
+        if r == 0:
+            rz: r == 0
+            x0: x <= 0 = by(linarith, hxr, rz)
+            xneg: x < 0 = by(arith, x0, hx)
+            base: 1 <= 1 - x / s = by(nlinarith, sx, xneg, sp)
+            s0: 0 <= s = by(linarith, sp)
+            g: 1 <= power(1 - x / s, s) = by(L.rpow_le_1, base, s0)
+            a1: power(1 - x / r, r) == power(1 - x / r, real(0)) = by(rz)
+            a2: power(1 - x / r, real(0)) == 1 = by(L.rpow_0)
+            assert power(1 - x / r, r) <= power(1 - x / s, s), by(linarith, g, a1, a2)
+        if not (r == 0):
+            rn: not (r == 0)
+            rp: 0 < r = by(arith, hr, rn)
+            if x == r:
+                xr: x == r
+                one: x / r == 1 = by(field, xr, rn)
+                z: 1 - x / r == 0 = by(linarith, one)
+                pz: power(1 - x / r, r) == 0 = by(L.rpow_eq_0, z, rn)
+                q0: 0 <= 1 - x / s = by(linarith, qp)
+                g: 0 <= power(1 - x / s, s) = by(L.rpow_pos_le, q0)
+                assert power(1 - x / r, r) <= power(1 - x / s, s), by(linarith, pz, g)
+            if not (x == r):
+                xn: not (x == r)
+                xl: x < r = by(arith, hxr, xn)
+                t: power(1 - x / r, r) < power(1 - x / s, s) = by(L.real_exp_limit_rpow_lt, rp, lt, hx, xl)
+                assert power(1 - x / r, r) <= power(1 - x / s, s), by(linarith, t)
+            assert power(1 - x / r, r) <= power(1 - x / s, s), by(auto)
+        assert power(1 - x / r, r) <= power(1 - x / s, s), by(auto)
+    assert power(1 - x / r, r) <= power(1 - x / s, s), by(auto)
+
+
+@theorem(theory="transcendentals")
+def real_le_x_sinh(x: real):
+    given(h=0 <= x)
+    show(x <= (exp(x) - real_inverse(exp(x))) / 2)
+    I = {t for t in real if 0 <= t and t <= x}
+    iv: is_realinterval({t for t in real if 0 <= t and t <= x}) = L.is_realinterval_clauses_8
+    f = lambda t: exp(t) - real_inverse(exp(t)) - 2 * t
+    f1 = lambda t: exp(t) - -exp(t) / power(exp(t), 2) - 2 * 1
+    for t in real:
+        if t in {t for t in real if 0 <= t and t <= x}:
+            de: has_real_derivative(exp, exp(t), atreal(t)) = L.has_real_derivative_exp
+            ep: 0 < exp(t) = by(L.real_exp_pos_lt)
+            en: not (exp(t) == 0) = by(linarith, ep)
+            di: has_real_derivative(lambda w: real_inverse(exp(w)), -exp(t) / power(exp(t), 2), atreal(t)) = by(L.has_real_derivative_inv_atreal, de, en)
+            dd: has_real_derivative(lambda w: exp(w) - real_inverse(exp(w)), exp(t) - -exp(t) / power(exp(t), 2), atreal(t)) = by(L.has_real_derivative_sub, de, di)
+            did: has_real_derivative(lambda w: w, 1, atreal(t)) = L.has_real_derivative_id
+            dl: has_real_derivative(lambda w: 2 * w, 2 * 1, atreal(t)) = by(L.has_real_derivative_lmul_atreal, did)
+            dt: has_real_derivative(lambda w: exp(w) - real_inverse(exp(w)) - 2 * w, exp(t) - -exp(t) / power(exp(t), 2) - 2 * 1, atreal(t)) = by(L.has_real_derivative_sub, dd, dl)
+            assert has_real_derivative(lambda w: exp(w) - real_inverse(exp(w)) - 2 * w, exp(t) - -exp(t) / power(exp(t), 2) - 2 * 1, within(atreal(t), {t for t in real if 0 <= t and t <= x})), by(L.has_real_derivative_atreal_within, dt)
+    der: all(implies(t in {t for t in real if 0 <= t and t <= x}, has_real_derivative(lambda w: exp(w) - real_inverse(exp(w)) - 2 * w, exp(t) - -exp(t) / power(exp(t), 2) - 2 * 1, within(atreal(t), {t for t in real if 0 <= t and t <= x}))) for t in real) = by(auto)
+    for t in real:
+        if t in {t for t in real if 0 <= t and t <= x}:
+            ep: 0 < exp(t) = by(L.real_exp_pos_lt)
+            en: not (exp(t) == 0) = by(linarith, ep)
+            k: (exp(t) - -exp(t) / power(exp(t), 2) - 2 * 1) * exp(t) == (exp(t) - 1) * (exp(t) - 1) = by(field, en)
+            sq: 0 <= (exp(t) - 1) * (exp(t) - 1) = by(L.real_le_square)
+            assert 0 <= exp(t) - -exp(t) / power(exp(t), 2) - 2 * 1, by(nlinarith, k, sq, ep)
+    nn: all(implies(t in {t for t in real if 0 <= t and t <= x}, 0 <= exp(t) - -exp(t) / power(exp(t), 2) - 2 * 1) for t in real) = by(auto)
+    z0: real(0) <= 0 and real(0) <= x = by(auto, h)
+    m0: real(0) in {t for t in real if 0 <= t and t <= x} = by(L.member_collect, z0)
+    z1: 0 <= x and x <= x = by(auto, h)
+    m1: x in {t for t in real if 0 <= t and t <= x} = by(L.member_collect, z1)
+    mono: exp(0) - real_inverse(exp(0)) - 2 * 0 <= exp(x) - real_inverse(exp(x)) - 2 * x = by(L.has_real_derivative_increasing_imp, iv, der, nn, m0, m1, h)
+    e0: exp(0) == 1 = L.real_exp_0
+    i1: real_inverse(1) == 1 = by(compute)
+    ie: real_inverse(exp(0)) == 1 = by(e0, i1)
+    r: (1 - 1) - 2 * 0 == real(0) = by(ring)
+    assert x <= (exp(x) - real_inverse(exp(x))) / 2, by(linarith, mono, e0, ie, r)
+
+
+@theorem(theory="transcendentals")
+def real_le_abs_sinh(x: real):
+    show(abs(x) <= abs((exp(x) - real_inverse(exp(x))) / 2))
+    if 0 <= x:
+        h: 0 <= x
+        a: x <= (exp(x) - real_inverse(exp(x))) / 2 = by(L.real_le_x_sinh, h)
+        assert abs(x) <= abs((exp(x) - real_inverse(exp(x))) / 2), by(arith, a, h)
+    if not (0 <= x):
+        n: not (0 <= x)
+        h: 0 <= -x = by(linarith, n)
+        a: -x <= (exp(-x) - real_inverse(exp(-x))) / 2 = by(L.real_le_x_sinh, h)
+        e1: exp(-x) == real_inverse(exp(x)) = by(L.real_exp_neg)
+        e2: real_inverse(exp(-x)) == real_inverse(real_inverse(exp(x))) = by(e1)
+        e3: real_inverse(real_inverse(exp(x))) == exp(x) = by(L.real_inv_inv)
+        b: -x <= (real_inverse(exp(x)) - exp(x)) / 2 = by(a, e1, e2, e3)
+        assert abs(x) <= abs((exp(x) - real_inverse(exp(x))) / 2), by(arith, b, h)
+    assert abs(x) <= abs((exp(x) - real_inverse(exp(x))) / 2), by(auto)
+
+
+@theorem(theory="transcendentals")
+def log_strict_tangent(z: real):
+    given(hz=0 < z, h=not (z == 1))
+    show(log(z) < z - 1)
+    e: exp(log(z)) == z = by(L.exp_log, hz)
+    if log(z) == 0:
+        lz: log(z) == 0
+        e2: exp(log(z)) == exp(0) = by(lz)
+        e0: exp(0) == 1 = L.real_exp_0
+        z1: z == 1 = by(e, e2, e0)
+        assert False, by(auto, z1, h)
+    ln: not (log(z) == 0) = by(auto)
+    t: 1 + log(z) < exp(log(z)) = by(L.exp_strict_tangent, ln)
+    assert log(z) < z - 1, by(linarith, t, e)
+
+
+NEW += [
+    ("real_product_zero", {
+        "name": "log_strict_tangent", "ty": "thm", "vars": {"z": "real"},
+        "prop": "0 < z ⟶ ¬(z = 1) ⟶ log z < z - 1"}),
+]
+
+
+NEW += [
+    ("log_strict_tangent", {
+        "name": "rpow_add_one", "ty": "thm", "vars": {"c": "real", "u": "real", "v": "real"},
+        "prop": "0 ≤ c ⟶ u + v = 1 ⟶ c ^ u * c ^ v = c"}),
+]
+
+
+@theorem(theory="transcendentals")
+def rpow_add_one(c: real, u: real, v: real):
+    given(hc=0 <= c, h=u + v == 1)
+    show(power(c, u) * power(c, v) == c)
+    side: implies(c == 0, implies(u + v == 0, u == 0 | v == 0))
+    if c == 0:
+        if u + v == 0:
+            z: u + v == 0
+            assert False, by(arith, z, h)
+    side: implies(c == 0, implies(u + v == 0, u == 0 | v == 0)) = by(auto)
+    a: power(c, u + v) == power(c, u) * power(c, v) = by(L.rpow_add_alt, hc, side)
+    b: power(c, u + v) == power(c, real(1)) = by(h)
+    d: power(c, real(1)) == c = by(L.rpow_1)
+    assert power(c, u) * power(c, v) == c, by(a, b, d)
+
+
+@theorem(theory="transcendentals")
+def real_log_convex_on_eq(f: Fn[real, real], g: Fn[real, real], s: Set[real]):
+    given(hi=is_realinterval(s), he=all(implies(x in s, f(x) == g(x)) for x in real), hf=real_log_convex_on(f, s))
+    show(real_log_convex_on(g, s))
+    d: all(all(all(all(implies(x in s, implies(y in s, implies(0 <= u, implies(0 <= v, implies(u + v == 1, 0 <= f(u * x + v * y) and f(u * x + v * y) <= power(f(x), u) * power(f(y), v)))))) for v in real) for u in real) for y in real) for x in real) = by(L.real_log_convex_on_def, hf)
+    for x in real:
+        for y in real:
+            for u in real:
+                for v in real:
+                    if x in s:
+                        if y in s:
+                            if 0 <= u:
+                                if 0 <= v:
+                                    if u + v == 1:
+                                        w: u * x + v * y in s = by(L.real_convex_comb_in, hi)
+                                        ex: f(x) == g(x) = by(he)
+                                        ey: f(y) == g(y) = by(he)
+                                        ew: f(u * x + v * y) == g(u * x + v * y) = by(he, w)
+                                        c: 0 <= f(u * x + v * y) and f(u * x + v * y) <= power(f(x), u) * power(f(y), v) = by(d)
+                                        assert 0 <= g(u * x + v * y) and g(u * x + v * y) <= power(g(x), u) * power(g(y), v), by(auto, c, ex, ey, ew)
+    a: all(all(all(all(implies(x in s, implies(y in s, implies(0 <= u, implies(0 <= v, implies(u + v == 1, 0 <= g(u * x + v * y) and g(u * x + v * y) <= power(g(x), u) * power(g(y), v)))))) for v in real) for u in real) for y in real) for x in real) = by(auto)
+    assert real_log_convex_on(g, s), by(L.real_log_convex_on_def, a)
+
+
+@theorem(theory="transcendentals")
+def real_log_convex_on_sing(f: Fn[real, real], a: real):
+    show(real_log_convex_on(f, {a}) == (0 <= f(a)))
+    if real_log_convex_on(f, {a}):
+        hf: real_log_convex_on(f, {a})
+        d: all(all(all(all(implies(x in {a}, implies(y in {a}, implies(0 <= u, implies(0 <= v, implies(u + v == 1, 0 <= f(u * x + v * y) and f(u * x + v * y) <= power(f(x), u) * power(f(y), v)))))) for v in real) for u in real) for y in real) for x in real) = by(L.real_log_convex_on_def, hf)
+        am: a in {a} = auto
+        u0: real(0) <= 1 = by(linarith)
+        u1: real(0) <= 0 = by(linarith)
+        us: real(1) + 0 == 1 = by(ring)
+        c: 0 <= f(1 * a + 0 * a) and f(1 * a + 0 * a) <= power(f(a), 1) * power(f(a), 0) = by(d, am, u0, u1, us)
+        e: 1 * a + 0 * a == a = by(ring)
+        fwd: 0 <= f(a) = by(auto, c, e)
+    if 0 <= f(a):
+        p: 0 <= f(a)
+        for x in real:
+            for y in real:
+                for u in real:
+                    for v in real:
+                        if x in {a}:
+                            if y in {a}:
+                                if 0 <= u:
+                                    if 0 <= v:
+                                        if u + v == 1:
+                                            ex: x == a = auto
+                                            ey: y == a = auto
+                                            h: u + v == 1
+                                            w1: u * x + v * y == (u + v) * a = by(auto, ex, ey, L.real_add_rdistrib)
+                                            w2: (u + v) * a == 1 * a = by(h)
+                                            w3: 1 * a == a = by(ring)
+                                            w: u * x + v * y == a = by(w1, w2, w3)
+                                            k: power(f(a), u) * power(f(a), v) == f(a) = by(L.rpow_add_one, p, h)
+                                            k2: f(a) <= power(f(a), u) * power(f(a), v) = by(linarith, k)
+                                            assert 0 <= f(u * x + v * y) and f(u * x + v * y) <= power(f(x), u) * power(f(y), v), by(auto, w, ex, ey, p, k2)
+        al: all(all(all(all(implies(x in {a}, implies(y in {a}, implies(0 <= u, implies(0 <= v, implies(u + v == 1, 0 <= f(u * x + v * y) and f(u * x + v * y) <= power(f(x), u) * power(f(y), v)))))) for v in real) for u in real) for y in real) for x in real) = by(auto)
+        bwd: real_log_convex_on(f, {a}) = by(L.real_log_convex_on_def, al)
+    return L.iffI
+
+
+@theorem(theory="transcendentals")
+def real_log_convex_imp_pos(f: Fn[real, real], s: Set[real], x: real):
+    given(hf=real_log_convex_on(f, s), hx=x in s)
+    show(0 <= f(x))
+    d: all(all(all(all(implies(x1 in s, implies(y in s, implies(0 <= u, implies(0 <= v, implies(u + v == 1, 0 <= f(u * x1 + v * y) and f(u * x1 + v * y) <= power(f(x1), u) * power(f(y), v)))))) for v in real) for u in real) for y in real) for x1 in real) = by(L.real_log_convex_on_def, hf)
+    u0: real(0) <= 1 = by(linarith)
+    u1: real(0) <= 0 = by(linarith)
+    us: real(1) + 0 == 1 = by(ring)
+    c: 0 <= f(1 * x + 0 * x) and f(1 * x + 0 * x) <= power(f(x), 1) * power(f(x), 0) = by(d, hx, u0, u1, us)
+    e: 1 * x + 0 * x == x = by(ring)
+    assert 0 <= f(x), by(auto, c, e)
+
+
+@theorem(theory="transcendentals")
+def real_log_convex_on_convex(f: Fn[real, real], s: Set[real]):
+    given(hi=is_realinterval(s))
+    show(real_log_convex_on(f, s) == (all(implies(x in s, 0 <= f(x)) for x in real) and all(all(all(all(implies(x in s, implies(y in s, implies(0 <= u, implies(0 <= v, implies(u + v == 1, f(u * x + v * y) <= power(f(x), u) * power(f(y), v)))))) for v in real) for u in real) for y in real) for x in real)))
+    if real_log_convex_on(f, s):
+        hf: real_log_convex_on(f, s)
+        d: all(all(all(all(implies(x in s, implies(y in s, implies(0 <= u, implies(0 <= v, implies(u + v == 1, 0 <= f(u * x + v * y) and f(u * x + v * y) <= power(f(x), u) * power(f(y), v)))))) for v in real) for u in real) for y in real) for x in real) = by(L.real_log_convex_on_def, hf)
+        for x in real:
+            if x in s:
+                assert 0 <= f(x), by(L.real_log_convex_imp_pos, hf)
+        p1: all(implies(x in s, 0 <= f(x)) for x in real) = by(auto)
+        for x in real:
+            for y in real:
+                for u in real:
+                    for v in real:
+                        if x in s:
+                            if y in s:
+                                if 0 <= u:
+                                    if 0 <= v:
+                                        if u + v == 1:
+                                            c: 0 <= f(u * x + v * y) and f(u * x + v * y) <= power(f(x), u) * power(f(y), v) = by(d)
+                                            assert f(u * x + v * y) <= power(f(x), u) * power(f(y), v), by(c)
+        p2: all(all(all(all(implies(x in s, implies(y in s, implies(0 <= u, implies(0 <= v, implies(u + v == 1, f(u * x + v * y) <= power(f(x), u) * power(f(y), v)))))) for v in real) for u in real) for y in real) for x in real) = by(auto)
+        fwd: all(implies(x in s, 0 <= f(x)) for x in real) and all(all(all(all(implies(x in s, implies(y in s, implies(0 <= u, implies(0 <= v, implies(u + v == 1, f(u * x + v * y) <= power(f(x), u) * power(f(y), v)))))) for v in real) for u in real) for y in real) for x in real) = by(p1, p2)
+    if all(implies(x in s, 0 <= f(x)) for x in real) and all(all(all(all(implies(x in s, implies(y in s, implies(0 <= u, implies(0 <= v, implies(u + v == 1, f(u * x + v * y) <= power(f(x), u) * power(f(y), v)))))) for v in real) for u in real) for y in real) for x in real):
+        q1: all(implies(x in s, 0 <= f(x)) for x in real) = auto
+        q2: all(all(all(all(implies(x in s, implies(y in s, implies(0 <= u, implies(0 <= v, implies(u + v == 1, f(u * x + v * y) <= power(f(x), u) * power(f(y), v)))))) for v in real) for u in real) for y in real) for x in real) = auto
+        for x in real:
+            for y in real:
+                for u in real:
+                    for v in real:
+                        if x in s:
+                            if y in s:
+                                if 0 <= u:
+                                    if 0 <= v:
+                                        if u + v == 1:
+                                            w: u * x + v * y in s = by(L.real_convex_comb_in, hi)
+                                            a1: 0 <= f(u * x + v * y) = by(q1, w)
+                                            a2: f(u * x + v * y) <= power(f(x), u) * power(f(y), v) = by(q2)
+                                            assert 0 <= f(u * x + v * y) and f(u * x + v * y) <= power(f(x), u) * power(f(y), v), by(a1, a2)
+        al: all(all(all(all(implies(x in s, implies(y in s, implies(0 <= u, implies(0 <= v, implies(u + v == 1, 0 <= f(u * x + v * y) and f(u * x + v * y) <= power(f(x), u) * power(f(y), v)))))) for v in real) for u in real) for y in real) for x in real) = by(auto)
+        bwd: real_log_convex_on(f, s) = by(L.real_log_convex_on_def, al)
+    return L.iffI
+
+
+@theorem(theory="transcendentals")
+def real_log_convex_imp_convex(f: Fn[real, real], s: Set[real]):
+    given(hf=real_log_convex_on(f, s))
+    show(real_convex_on(f, s))
+    d: all(all(all(all(implies(x in s, implies(y in s, implies(0 <= u, implies(0 <= v, implies(u + v == 1, 0 <= f(u * x + v * y) and f(u * x + v * y) <= power(f(x), u) * power(f(y), v)))))) for v in real) for u in real) for y in real) for x in real) = by(L.real_log_convex_on_def, hf)
+    for x in real:
+        for y in real:
+            for u in real:
+                for v in real:
+                    if x in s:
+                        if y in s:
+                            if 0 <= u:
+                                if 0 <= v:
+                                    if u + v == 1:
+                                        px: 0 <= f(x) = by(L.real_log_convex_imp_pos, hf)
+                                        py: 0 <= f(y) = by(L.real_log_convex_imp_pos, hf)
+                                        c: 0 <= f(u * x + v * y) and f(u * x + v * y) <= power(f(x), u) * power(f(y), v) = by(d)
+                                        g: power(f(x), u) * power(f(y), v) <= u * f(x) + v * f(y) = by(L.agm_2, px, py)
+                                        c2: f(u * x + v * y) <= power(f(x), u) * power(f(y), v) = by(c)
+                                        assert f(u * x + v * y) <= u * f(x) + v * f(y), by(linarith, c2, g)
+    a: all(all(all(all(implies(x in s, implies(y in s, implies(0 <= u, implies(0 <= v, implies(u + v == 1, f(u * x + v * y) <= u * f(x) + v * f(y)))))) for v in real) for u in real) for y in real) for x in real) = by(auto)
+    assert real_convex_on(f, s), by(L.real_convex_on_def, a)
+
+
+@theorem(theory="transcendentals")
+def real_log_convex_add(f: Fn[real, real], g: Fn[real, real], s: Set[real]):
+    given(hf=real_log_convex_on(f, s), hg=real_log_convex_on(g, s))
+    show(real_log_convex_on(lambda x: f(x) + g(x), s))
+    df: all(all(all(all(implies(x in s, implies(y in s, implies(0 <= u, implies(0 <= v, implies(u + v == 1, 0 <= f(u * x + v * y) and f(u * x + v * y) <= power(f(x), u) * power(f(y), v)))))) for v in real) for u in real) for y in real) for x in real) = by(L.real_log_convex_on_def, hf)
+    dg: all(all(all(all(implies(x in s, implies(y in s, implies(0 <= u, implies(0 <= v, implies(u + v == 1, 0 <= g(u * x + v * y) and g(u * x + v * y) <= power(g(x), u) * power(g(y), v)))))) for v in real) for u in real) for y in real) for x in real) = by(L.real_log_convex_on_def, hg)
+    for x in real:
+        for y in real:
+            for u in real:
+                for v in real:
+                    if x in s:
+                        if y in s:
+                            if 0 <= u:
+                                if 0 <= v:
+                                    if u + v == 1:
+                                        hu: 0 <= u
+                                        hv: 0 <= v
+                                        h: u + v == 1
+                                        fx: 0 <= f(x) = by(L.real_log_convex_imp_pos, hf)
+                                        fy: 0 <= f(y) = by(L.real_log_convex_imp_pos, hf)
+                                        gx: 0 <= g(x) = by(L.real_log_convex_imp_pos, hg)
+                                        gy: 0 <= g(y) = by(L.real_log_convex_imp_pos, hg)
+                                        cf: 0 <= f(u * x + v * y) and f(u * x + v * y) <= power(f(x), u) * power(f(y), v) = by(df)
+                                        cg: 0 <= g(u * x + v * y) and g(u * x + v * y) <= power(g(x), u) * power(g(y), v) = by(dg)
+                                        f0: 0 <= f(u * x + v * y) = by(cf)
+                                        g0: 0 <= g(u * x + v * y) = by(cg)
+                                        f1: f(u * x + v * y) <= power(f(x), u) * power(f(y), v) = by(cf)
+                                        g1: g(u * x + v * y) <= power(g(x), u) * power(g(y), v) = by(cg)
+                                        w0: 0 <= f(u * x + v * y) + g(u * x + v * y) = by(linarith, f0, g0)
+                                        two: power(f(x), u) * power(f(y), v) + power(g(x), u) * power(g(y), v) <= power(f(x) + g(x), u) * power(f(y) + g(y), v) = by(L.rpow_hoelder2, fx, fy, gx, gy, hu, hv, h)
+                                        assert 0 <= f(u * x + v * y) + g(u * x + v * y) and f(u * x + v * y) + g(u * x + v * y) <= power(f(x) + g(x), u) * power(f(y) + g(y), v), by(auto, w0, f1, g1, two)
+    a: all(all(all(all(implies(x in s, implies(y in s, implies(0 <= u, implies(0 <= v, implies(u + v == 1, 0 <= f(u * x + v * y) + g(u * x + v * y) and f(u * x + v * y) + g(u * x + v * y) <= power(f(x) + g(x), u) * power(f(y) + g(y), v)))))) for v in real) for u in real) for y in real) for x in real) = by(auto)
+    assert real_log_convex_on(lambda x: f(x) + g(x), s), by(L.real_log_convex_on_def, a)
+
+
+@theorem(theory="transcendentals")
+def real_log_convex_mul(f: Fn[real, real], g: Fn[real, real], s: Set[real]):
+    given(hf=real_log_convex_on(f, s), hg=real_log_convex_on(g, s))
+    show(real_log_convex_on(lambda x: f(x) * g(x), s))
+    df: all(all(all(all(implies(x in s, implies(y in s, implies(0 <= u, implies(0 <= v, implies(u + v == 1, 0 <= f(u * x + v * y) and f(u * x + v * y) <= power(f(x), u) * power(f(y), v)))))) for v in real) for u in real) for y in real) for x in real) = by(L.real_log_convex_on_def, hf)
+    dg: all(all(all(all(implies(x in s, implies(y in s, implies(0 <= u, implies(0 <= v, implies(u + v == 1, 0 <= g(u * x + v * y) and g(u * x + v * y) <= power(g(x), u) * power(g(y), v)))))) for v in real) for u in real) for y in real) for x in real) = by(L.real_log_convex_on_def, hg)
+    for x in real:
+        for y in real:
+            for u in real:
+                for v in real:
+                    if x in s:
+                        if y in s:
+                            if 0 <= u:
+                                if 0 <= v:
+                                    if u + v == 1:
+                                        cf: 0 <= f(u * x + v * y) and f(u * x + v * y) <= power(f(x), u) * power(f(y), v) = by(df)
+                                        cg: 0 <= g(u * x + v * y) and g(u * x + v * y) <= power(g(x), u) * power(g(y), v) = by(dg)
+                                        f0: 0 <= f(u * x + v * y) = by(cf)
+                                        g0: 0 <= g(u * x + v * y) = by(cg)
+                                        f1: f(u * x + v * y) <= power(f(x), u) * power(f(y), v) = by(cf)
+                                        g1: g(u * x + v * y) <= power(g(x), u) * power(g(y), v) = by(cg)
+                                        w0: 0 <= f(u * x + v * y) * g(u * x + v * y) = by(L.real_le_mul, f0, g0)
+                                        m: f(u * x + v * y) * g(u * x + v * y) <= (power(f(x), u) * power(f(y), v)) * (power(g(x), u) * power(g(y), v)) = by(L.real_le_mul2, f0, f1, g0, g1)
+                                        px: power(f(x) * g(x), u) == power(f(x), u) * power(g(x), u) = by(L.rpow_mul)
+                                        py: power(f(y) * g(y), v) == power(f(y), v) * power(g(y), v) = by(L.rpow_mul)
+                                        r: (power(f(x), u) * power(f(y), v)) * (power(g(x), u) * power(g(y), v)) == (power(f(x), u) * power(g(x), u)) * (power(f(y), v) * power(g(y), v)) = by(ring)
+                                        le: f(u * x + v * y) * g(u * x + v * y) <= power(f(x) * g(x), u) * power(f(y) * g(y), v) = by(m, r, px, py)
+                                        assert 0 <= f(u * x + v * y) * g(u * x + v * y) and f(u * x + v * y) * g(u * x + v * y) <= power(f(x) * g(x), u) * power(f(y) * g(y), v), by(w0, le)
+    a: all(all(all(all(implies(x in s, implies(y in s, implies(0 <= u, implies(0 <= v, implies(u + v == 1, 0 <= f(u * x + v * y) * g(u * x + v * y) and f(u * x + v * y) * g(u * x + v * y) <= power(f(x) * g(x), u) * power(f(y) * g(y), v)))))) for v in real) for u in real) for y in real) for x in real) = by(auto)
+    assert real_log_convex_on(lambda x: f(x) * g(x), s), by(L.real_log_convex_on_def, a)
+
+
+@theorem(theory="transcendentals")
+def real_log_convex_const(a: real, s: Set[real]):
+    given(ha=0 <= a)
+    show(real_log_convex_on(lambda x: a, s))
+    for x in real:
+        for y in real:
+            for u in real:
+                for v in real:
+                    if x in s:
+                        if y in s:
+                            if 0 <= u:
+                                if 0 <= v:
+                                    if u + v == 1:
+                                        h: u + v == 1
+                                        k: power(a, u) * power(a, v) == a = by(L.rpow_add_one, ha, h)
+                                        k2: a <= power(a, u) * power(a, v) = by(linarith, k)
+                                        assert 0 <= a and a <= power(a, u) * power(a, v), by(ha, k2)
+    al: all(all(all(all(implies(x in s, implies(y in s, implies(0 <= u, implies(0 <= v, implies(u + v == 1, 0 <= a and a <= power(a, u) * power(a, v)))))) for v in real) for u in real) for y in real) for x in real) = by(auto)
+    assert real_log_convex_on(lambda x: a, s), by(L.real_log_convex_on_def, al)
+
+
+@theorem(theory="transcendentals")
+def real_log_convex_rpow_right(a: real, s: Set[real]):
+    given(ha=0 < a)
+    show(real_log_convex_on(lambda x: power(a, x), s))
+    for x in real:
+        for y in real:
+            for u in real:
+                for v in real:
+                    if x in s:
+                        if y in s:
+                            if 0 <= u:
+                                if 0 <= v:
+                                    if u + v == 1:
+                                        a0: 0 <= a = by(linarith, ha)
+                                        p: 0 <= power(a, u * x + v * y) = by(L.rpow_pos_le, a0)
+                                        e1: power(a, u * x + v * y) == power(a, u * x) * power(a, v * y) = by(L.rpow_add, ha)
+                                        e2: power(power(a, x), u) == power(a, x * u) = by(L.rpow_rpow, a0)
+                                        e3: power(power(a, y), v) == power(a, y * v) = by(L.rpow_rpow, a0)
+                                        c1: x * u == u * x = by(ring)
+                                        c2: y * v == v * y = by(ring)
+                                        e4: power(power(a, x), u) == power(a, u * x) = by(e2, c1)
+                                        e5: power(power(a, y), v) == power(a, v * y) = by(e3, c2)
+                                        le: power(a, u * x + v * y) <= power(power(a, x), u) * power(power(a, y), v) = by(auto, e1, e4, e5)
+                                        assert 0 <= power(a, u * x + v * y) and power(a, u * x + v * y) <= power(power(a, x), u) * power(power(a, y), v), by(p, le)
+    al: all(all(all(all(implies(x in s, implies(y in s, implies(0 <= u, implies(0 <= v, implies(u + v == 1, 0 <= power(a, u * x + v * y) and power(a, u * x + v * y) <= power(power(a, x), u) * power(power(a, y), v)))))) for v in real) for u in real) for y in real) for x in real) = by(auto)
+    assert real_log_convex_on(lambda x: power(a, x), s), by(L.real_log_convex_on_def, al)
+
+
+@theorem(theory="transcendentals")
+def real_log_convex_product(f: Fn[real, a, real], k: Set[a], s: Set[real]):
+    given(hk=finite(k), h=all(implies(i in k, real_log_convex_on(lambda x: f(x, i), s)) for i in a))
+    show(real_log_convex_on(lambda x: product(k, f(x)), s))
+    for x in real:
+        for y in real:
+            for u in real:
+                for v in real:
+                    if x in s:
+                        if y in s:
+                            if 0 <= u:
+                                if 0 <= v:
+                                    if u + v == 1:
+                                        for i in a:
+                                            if i in k:
+                                                li: real_log_convex_on(lambda t: f(t, i), s) = by(h)
+                                                d: all(all(all(all(implies(x1 in s, implies(y1 in s, implies(0 <= u1, implies(0 <= v1, implies(u1 + v1 == 1, 0 <= f(u1 * x1 + v1 * y1, i) and f(u1 * x1 + v1 * y1, i) <= power(f(x1, i), u1) * power(f(y1, i), v1)))))) for v1 in real) for u1 in real) for y1 in real) for x1 in real) = by(L.real_log_convex_on_def, li)
+                                                c: 0 <= f(u * x + v * y, i) and f(u * x + v * y, i) <= power(f(x, i), u) * power(f(y, i), v) = by(d)
+                                                assert 0 <= f(u * x + v * y, i) and f(u * x + v * y, i) <= power(f(x, i), u) * power(f(y, i), v), by(c)
+                                        both: all(implies(i in k, 0 <= f(u * x + v * y, i) and f(u * x + v * y, i) <= power(f(x, i), u) * power(f(y, i), v)) for i in a) = by(auto)
+                                        pr: 0 <= product(k, lambda i: f(u * x + v * y, i)) and product(k, lambda i: f(u * x + v * y, i)) <= product(k, lambda i: power(f(x, i), u) * power(f(y, i), v)) = by(L.real_product_le_induct, hk, both)
+                                        for i in a:
+                                            if i in k:
+                                                assert power(f(x, i), u) * power(f(y, i), v) == power(f(x, i), u) * power(f(y, i), v), by(auto)
+                                        fa: all(implies(i in k, power(f(x, i), u) * power(f(y, i), v) == power(f(x, i), u) * power(f(y, i), v)) for i in a) = by(auto)
+                                        sp: product(k, lambda i: power(f(x, i), u) * power(f(y, i), v)) == product(k, lambda i: power(f(x, i), u)) * product(k, lambda i: power(f(y, i), v)) = by(L.real_product_factor_induct, hk, fa)
+                                        px: power(product(k, lambda i: f(x, i)), u) == product(k, lambda i: power(f(x, i), u)) = by(L.rpow_product, hk)
+                                        py: power(product(k, lambda i: f(y, i)), v) == product(k, lambda i: power(f(y, i), v)) = by(L.rpow_product, hk)
+                                        p0: 0 <= product(k, lambda i: f(u * x + v * y, i)) = by(pr)
+                                        le: product(k, lambda i: f(u * x + v * y, i)) <= power(product(k, lambda i: f(x, i)), u) * power(product(k, lambda i: f(y, i)), v) = by(pr, sp, px, py)
+                                        assert 0 <= product(k, f(u * x + v * y)) and product(k, f(u * x + v * y)) <= power(product(k, f(x)), u) * power(product(k, f(y)), v), by(auto, p0, le)
+    al: all(all(all(all(implies(x in s, implies(y in s, implies(0 <= u, implies(0 <= v, implies(u + v == 1, 0 <= product(k, f(u * x + v * y)) and product(k, f(u * x + v * y)) <= power(product(k, f(x)), u) * power(product(k, f(y)), v)))))) for v in real) for u in real) for y in real) for x in real) = by(auto)
+    assert real_log_convex_on(lambda x: product(k, f(x)), s), by(L.real_log_convex_on_def, al)
+
+
+@theorem(theory="transcendentals")
+def midpoint_real_log_convex(f: Fn[real, real], s: Set[real]):
+    given(hc=real_continuous_on(f, s), hi=is_realinterval(s), hp=all(implies(x in s, 0 < f(x)) for x in real), hm=all(all(implies(x in s, implies(y in s, power(f((x + y) / 2), 2) <= f(x) * f(y))) for y in real) for x in real))
+    show(real_log_convex_on(f, s))
+    lc: real_continuous_on(lambda x: log(f(x)), s) = by(L.real_continuous_on_log_compose, hp, hc)
+    for x in real:
+        for y in real:
+            if x in s:
+                if y in s:
+                    h2: real(1) / 2 + 1 / 2 == 1 = by(compute)
+                    h0: real(0) <= 1 / 2 = by(compute)
+                    m: 1 / 2 * x + 1 / 2 * y in s = by(L.real_convex_comb_in, hi, h0, h2)
+                    me: 1 / 2 * x + 1 / 2 * y == (x + y) / 2 = by(field)
+                    mm: (x + y) / 2 in s = by(m, me)
+                    pm: 0 < f((x + y) / 2) = by(hp, mm)
+                    px: 0 < f(x) = by(hp)
+                    py: 0 < f(y) = by(hp)
+                    q: power(f((x + y) / 2), 2) <= f(x) * f(y) = by(hm)
+                    pw: 0 < power(f((x + y) / 2), 2) = by(L.real_pow_lt, pm)
+                    pr: 0 < f(x) * f(y) = by(L.real_lt_mul, px, py)
+                    mo: (log(power(f((x + y) / 2), 2)) <= log(f(x) * f(y))) == (power(f((x + y) / 2), 2) <= f(x) * f(y)) = by(L.log_mono_le, pw, pr)
+                    lq: log(power(f((x + y) / 2), 2)) <= log(f(x) * f(y)) = by(auto, mo, q)
+                    l1: log(power(f((x + y) / 2), 2)) == real(2) * log(f((x + y) / 2)) = by(L.log_pow, pm)
+                    l2: log(f(x) * f(y)) == log(f(x)) + log(f(y)) = by(L.log_mul, px, py)
+                    assert log(f((x + y) / 2)) <= (log(f(x)) + log(f(y))) / 2, by(linarith, lq, l1, l2)
+    mid: all(all(implies(x in s, implies(y in s, log(f((x + y) / 2)) <= (log(f(x)) + log(f(y))) / 2)) for y in real) for x in real) = by(auto)
+    cv: real_convex_on(lambda x: log(f(x)), s) = by(L.real_continuous_midpoint_convex, lc, hi, mid)
+    for t in real:
+        assert comp_fun(log, f)(t) == log(f(t)), by(L.comp_fun_def)
+    eq: comp_fun(log, f) == (lambda t: log(f(t))) = by(L.extension)
+    cv2: real_convex_on(comp_fun(log, f), s) = by(cv, eq)
+    k: real_log_convex_on(f, s) == real_convex_on(comp_fun(log, f), s) = by(L.real_log_convex_on, hi, hp)
+    assert real_log_convex_on(f, s), by(auto, k, cv2)
+
+
+@theorem(theory="transcendentals")
+def real_log_convex_lim(f: Fn[a, real, real], g: Fn[real, real], s: Set[real], net: "'a net"):
+    given(ht=not trivial_limit(net), h=all(all(all(all(implies(x in s, implies(y in s, implies(0 <= u, implies(0 <= v, implies(u + v == 1, tendsto_real(lambda i: f(i, u * x + v * y), g(u * x + v * y), net)))))) for v in real) for u in real) for y in real) for x in real) and eventually(lambda i: real_log_convex_on(f(i), s), net))
+    show(real_log_convex_on(g, s))
+    hl: all(all(all(all(implies(x in s, implies(y in s, implies(0 <= u, implies(0 <= v, implies(u + v == 1, tendsto_real(lambda i: f(i, u * x + v * y), g(u * x + v * y), net)))))) for v in real) for u in real) for y in real) for x in real) = by(h)
+    hv: eventually(lambda i: real_log_convex_on(f(i), s), net) = by(h)
+    for x in real:
+        for y in real:
+            for u in real:
+                for v in real:
+                    if x in s:
+                        if y in s:
+                            if 0 <= u:
+                                if 0 <= v:
+                                    if u + v == 1:
+                                        hu: 0 <= u
+                                        hv0: 0 <= v
+                                        u1: real(0) <= 1 = by(linarith)
+                                        u0: real(0) <= 0 = by(linarith)
+                                        us: real(1) + 0 == 1 = by(ring)
+                                        tw: tendsto_real(lambda i: f(i, u * x + v * y), g(u * x + v * y), net) = by(hl)
+                                        tx0: tendsto_real(lambda i: f(i, 1 * x + 0 * x), g(1 * x + 0 * x), net) = by(hl, u1, u0, us)
+                                        ty0: tendsto_real(lambda i: f(i, 1 * y + 0 * y), g(1 * y + 0 * y), net) = by(hl, u1, u0, us)
+                                        ex: 1 * x + 0 * x == x = by(ring)
+                                        ey: 1 * y + 0 * y == y = by(ring)
+                                        tx: tendsto_real(lambda i: f(i, x), g(x), net) = by(auto, tx0, ex)
+                                        ty: tendsto_real(lambda i: f(i, y), g(y), net) = by(auto, ty0, ey)
+                                        for i in a:
+                                            if real_log_convex_on(f(i), s):
+                                                fi: real_log_convex_on(f(i), s)
+                                                d: all(all(all(all(implies(x1 in s, implies(y1 in s, implies(0 <= u1_, implies(0 <= v1, implies(u1_ + v1 == 1, 0 <= f(i, u1_ * x1 + v1 * y1) and f(i, u1_ * x1 + v1 * y1) <= power(f(i, x1), u1_) * power(f(i, y1), v1)))))) for v1 in real) for u1_ in real) for y1 in real) for x1 in real) = by(L.real_log_convex_on_def, fi)
+                                                c: 0 <= f(i, u * x + v * y) and f(i, u * x + v * y) <= power(f(i, x), u) * power(f(i, y), v) = by(d)
+                                                assert 0 <= f(i, u * x + v * y) and f(i, u * x + v * y) <= power(f(i, x), u) * power(f(i, y), v), by(c)
+                                        ev: eventually(lambda i: 0 <= f(i, u * x + v * y) and f(i, u * x + v * y) <= power(f(i, x), u) * power(f(i, y), v), net) = by(L.eventually_mono, hv)
+                                        for i in a:
+                                            if 0 <= f(i, u * x + v * y) and f(i, u * x + v * y) <= power(f(i, x), u) * power(f(i, y), v):
+                                                c: 0 <= f(i, u * x + v * y) and f(i, u * x + v * y) <= power(f(i, x), u) * power(f(i, y), v)
+                                                assert 0 <= f(i, u * x + v * y), by(c)
+                                        e1: eventually(lambda i: 0 <= f(i, u * x + v * y), net) = by(L.eventually_mono, ev)
+                                        for i in a:
+                                            if 0 <= f(i, u * x + v * y) and f(i, u * x + v * y) <= power(f(i, x), u) * power(f(i, y), v):
+                                                c: 0 <= f(i, u * x + v * y) and f(i, u * x + v * y) <= power(f(i, x), u) * power(f(i, y), v)
+                                                assert f(i, u * x + v * y) <= power(f(i, x), u) * power(f(i, y), v), by(c)
+                                        e2: eventually(lambda i: f(i, u * x + v * y) <= power(f(i, x), u) * power(f(i, y), v), net) = by(L.eventually_mono, ev)
+                                        g0: 0 <= g(u * x + v * y) = by(L.reallim_lbound, tw, ht, e1)
+                                        sx: implies(g(x) == 0, 0 <= u) = by(auto, hu)
+                                        sy: implies(g(y) == 0, 0 <= v) = by(auto, hv0)
+                                        rx: tendsto_real(lambda i: power(f(i, x), u), power(g(x), u), net) = by(L.reallim_rpow, tx, sx)
+                                        ry: tendsto_real(lambda i: power(f(i, y), v), power(g(y), v), net) = by(L.reallim_rpow, ty, sy)
+                                        rm: tendsto_real(lambda i: power(f(i, x), u) * power(f(i, y), v), power(g(x), u) * power(g(y), v), net) = by(L.reallim_mul, rx, ry)
+                                        g1: g(u * x + v * y) <= power(g(x), u) * power(g(y), v) = by(L.reallim_le, tw, rm, ht, e2)
+                                        assert 0 <= g(u * x + v * y) and g(u * x + v * y) <= power(g(x), u) * power(g(y), v), by(g0, g1)
+    al: all(all(all(all(implies(x in s, implies(y in s, implies(0 <= u, implies(0 <= v, implies(u + v == 1, 0 <= g(u * x + v * y) and g(u * x + v * y) <= power(g(x), u) * power(g(y), v)))))) for v in real) for u in real) for y in real) for x in real) = by(auto)
+    assert real_log_convex_on(g, s), by(L.real_log_convex_on_def, al)
+
+
+NEW += [
+    ("agm_2", {
+        "name": "rpow_hoelder2", "ty": "thm",
+        "vars": {"a": "real", "b": "real", "c": "real", "d": "real", "u": "real", "v": "real"},
+        "prop": "0 ≤ a ⟶ 0 ≤ b ⟶ 0 ≤ c ⟶ 0 ≤ d ⟶ 0 ≤ u ⟶ 0 ≤ v ⟶ u + v = 1 ⟶ "
+                "a ^ u * b ^ v + c ^ u * d ^ v ≤ (a + c) ^ u * (b + d) ^ v"}),
+]
+
+
+@theorem(theory="transcendentals")
+def rpow_hoelder2(a: real, b: real, c: real, d: real, u: real, v: real):
+    given(ha=0 <= a, hb=0 <= b, hc=0 <= c, hd=0 <= d, hu=0 <= u, hv=0 <= v, h=u + v == 1)
+    show(power(a, u) * power(b, v) + power(c, u) * power(d, v) <= power(a + c, u) * power(b + d, v))
+    P = a + c
+    Q = b + d
+    P0: 0 <= a + c = by(linarith, ha, hc)
+    Q0: 0 <= b + d = by(linarith, hb, hd)
+    pu: 0 <= power(a + c, u) = by(L.rpow_pos_le, P0)
+    qv: 0 <= power(b + d, v) = by(L.rpow_pos_le, Q0)
+    R: 0 <= power(a + c, u) * power(b + d, v) = by(L.real_le_mul, pu, qv)
+    if u == 0:
+        uz: u == 0
+        v1: v == 1 = by(linarith, uz, h)
+        z0: power(a, u) == power(a, real(0)) = by(uz)
+        z1: power(c, u) == power(c, real(0)) = by(uz)
+        z2: power(a + c, u) == power(a + c, real(0)) = by(uz)
+        a0: power(a, real(0)) == 1 = by(L.rpow_0)
+        c0: power(c, real(0)) == 1 = by(L.rpow_0)
+        s0: power(a + c, real(0)) == 1 = by(L.rpow_0)
+        bv: power(b, v) == b = by(v1, L.rpow_1)
+        dv: power(d, v) == d = by(v1, L.rpow_1)
+        qq: power(b + d, v) == b + d = by(v1, L.rpow_1)
+        l: power(a, u) * power(b, v) + power(c, u) * power(d, v) == b + d = by(auto, z0, z1, a0, c0, bv, dv)
+        r: power(a + c, u) * power(b + d, v) == b + d = by(auto, z2, s0, qq)
+        assert power(a, u) * power(b, v) + power(c, u) * power(d, v) <= power(a + c, u) * power(b + d, v), by(linarith, l, r)
+    if v == 0:
+        vz: v == 0
+        u1: u == 1 = by(linarith, vz, h)
+        z0: power(b, v) == power(b, real(0)) = by(vz)
+        z1: power(d, v) == power(d, real(0)) = by(vz)
+        z2: power(b + d, v) == power(b + d, real(0)) = by(vz)
+        b0: power(b, real(0)) == 1 = by(L.rpow_0)
+        d0: power(d, real(0)) == 1 = by(L.rpow_0)
+        s0: power(b + d, real(0)) == 1 = by(L.rpow_0)
+        au: power(a, u) == a = by(u1, L.rpow_1)
+        cu: power(c, u) == c = by(u1, L.rpow_1)
+        pp: power(a + c, u) == a + c = by(u1, L.rpow_1)
+        l: power(a, u) * power(b, v) + power(c, u) * power(d, v) == a + c = by(auto, z0, z1, b0, d0, au, cu)
+        r: power(a + c, u) * power(b + d, v) == a + c = by(auto, z2, s0, pp)
+        assert power(a, u) * power(b, v) + power(c, u) * power(d, v) <= power(a + c, u) * power(b + d, v), by(linarith, l, r)
+    if not (u == 0):
+        un: not (u == 0)
+        if not (v == 0):
+            vn: not (v == 0)
+            if a + c == 0:
+                pz: a + c == 0
+                az: a == 0 = by(linarith, pz, ha, hc)
+                cz: c == 0 = by(linarith, pz, ha, hc)
+                x1: power(a, u) == 0 = by(L.rpow_eq_0, az, un)
+                x2: power(c, u) == 0 = by(L.rpow_eq_0, cz, un)
+                l: power(a, u) * power(b, v) + power(c, u) * power(d, v) == 0 = by(nlinarith, x1, x2)
+                assert power(a, u) * power(b, v) + power(c, u) * power(d, v) <= power(a + c, u) * power(b + d, v), by(linarith, l, R)
+            if b + d == 0:
+                qz: b + d == 0
+                bz: b == 0 = by(linarith, qz, hb, hd)
+                dz: d == 0 = by(linarith, qz, hb, hd)
+                x1: power(b, v) == 0 = by(L.rpow_eq_0, bz, vn)
+                x2: power(d, v) == 0 = by(L.rpow_eq_0, dz, vn)
+                l: power(a, u) * power(b, v) + power(c, u) * power(d, v) == 0 = by(nlinarith, x1, x2)
+                assert power(a, u) * power(b, v) + power(c, u) * power(d, v) <= power(a + c, u) * power(b + d, v), by(linarith, l, R)
+            if not (a + c == 0):
+                pn: not (a + c == 0)
+                if not (b + d == 0):
+                    qn: not (b + d == 0)
+                    pp: 0 < a + c = by(arith, P0, pn)
+                    qp: 0 < b + d = by(arith, Q0, qn)
+                    g1: a / (a + c) >= 0 = by(L.real_ge_divide, ha, pp)
+                    g2: b / (b + d) >= 0 = by(L.real_ge_divide, hb, qp)
+                    g3: c / (a + c) >= 0 = by(L.real_ge_divide, hc, pp)
+                    g4: d / (b + d) >= 0 = by(L.real_ge_divide, hd, qp)
+                    h1: 0 <= a / (a + c) = by(linarith, g1)
+                    h2: 0 <= b / (b + d) = by(linarith, g2)
+                    h3: 0 <= c / (a + c) = by(linarith, g3)
+                    h4: 0 <= d / (b + d) = by(linarith, g4)
+                    m1: power(a / (a + c), u) * power(b / (b + d), v) <= u * (a / (a + c)) + v * (b / (b + d)) = by(L.agm_2, h1, h2, hu, hv, h)
+                    m2: power(c / (a + c), u) * power(d / (b + d), v) <= u * (c / (a + c)) + v * (d / (b + d)) = by(L.agm_2, h3, h4, hu, hv, h)
+                    s1: u * (a / (a + c)) + v * (b / (b + d)) + (u * (c / (a + c)) + v * (d / (b + d))) == u * ((a + c) / (a + c)) + v * ((b + d) / (b + d)) = by(field, pn, qn)
+                    s2: (a + c) / (a + c) == 1 = by(field, pn)
+                    s3: (b + d) / (b + d) == 1 = by(field, qn)
+                    s4: u * 1 + v * 1 == u + v = by(ring)
+                    s5: u * ((a + c) / (a + c)) + v * ((b + d) / (b + d)) == 1 = by(s2, s3, s4, h)
+                    tot: power(a / (a + c), u) * power(b / (b + d), v) + power(c / (a + c), u) * power(d / (b + d), v) <= 1 = by(linarith, m1, m2, s1, s5)
+                    e1: (a + c) * (a / (a + c)) == a = by(field, pn)
+                    e2: (b + d) * (b / (b + d)) == b = by(field, qn)
+                    e3: (a + c) * (c / (a + c)) == c = by(field, pn)
+                    e4: (b + d) * (d / (b + d)) == d = by(field, qn)
+                    r1: power((a + c) * (a / (a + c)), u) == power(a + c, u) * power(a / (a + c), u) = by(L.rpow_mul)
+                    r2: power((b + d) * (b / (b + d)), v) == power(b + d, v) * power(b / (b + d), v) = by(L.rpow_mul)
+                    r3: power((a + c) * (c / (a + c)), u) == power(a + c, u) * power(c / (a + c), u) = by(L.rpow_mul)
+                    r4: power((b + d) * (d / (b + d)), v) == power(b + d, v) * power(d / (b + d), v) = by(L.rpow_mul)
+                    k1: power(a, u) == power(a + c, u) * power(a / (a + c), u) = by(r1, e1)
+                    k2: power(b, v) == power(b + d, v) * power(b / (b + d), v) = by(r2, e2)
+                    k3: power(c, u) == power(a + c, u) * power(c / (a + c), u) = by(r3, e3)
+                    k4: power(d, v) == power(b + d, v) * power(d / (b + d), v) = by(r4, e4)
+                    sum_: power(a, u) * power(b, v) + power(c, u) * power(d, v) == (power(a + c, u) * power(b + d, v)) * (power(a / (a + c), u) * power(b / (b + d), v) + power(c / (a + c), u) * power(d / (b + d), v)) = by(auto, k1, k2, k3, k4)
+                    le: (power(a + c, u) * power(b + d, v)) * (power(a / (a + c), u) * power(b / (b + d), v) + power(c / (a + c), u) * power(d / (b + d), v)) <= (power(a + c, u) * power(b + d, v)) * 1 = by(L.real_le_lmul, R, tot)
+                    r1_: (power(a + c, u) * power(b + d, v)) * 1 == power(a + c, u) * power(b + d, v) = by(ring)
+                    assert power(a, u) * power(b, v) + power(c, u) * power(d, v) <= power(a + c, u) * power(b + d, v), by(linarith, sum_, le, r1_)
+                assert power(a, u) * power(b, v) + power(c, u) * power(d, v) <= power(a + c, u) * power(b + d, v), by(auto)
+            assert power(a, u) * power(b, v) + power(c, u) * power(d, v) <= power(a + c, u) * power(b + d, v), by(auto)
+        assert power(a, u) * power(b, v) + power(c, u) * power(d, v) <= power(a + c, u) * power(b + d, v), by(auto)
+    assert power(a, u) * power(b, v) + power(c, u) * power(d, v) <= power(a + c, u) * power(b + d, v), by(auto)
