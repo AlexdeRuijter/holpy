@@ -2966,3 +2966,876 @@ def measure_product_rectangle(D: Set[Set[a]], m: "'a set ⇒ real", E: Set[Set[b
             hd1 = hd(A0, B0, k(B0) * m(A0))
             low: k(B0) * m(A0) <= d = by(blast, hd1, a0, b0, f1)
     return by(L.has_product_def, L.conjI(j, L.conjI(ex1, low)))
+
+
+@theorem(theory='measures')
+def measure_on_parts(M: Set[Set[a]], D: Set[Set[a]], m: "'a set ⇒ real"):
+    h = given(measure_on(M, D, m))
+    show(is_measure(D, m) & (sigma_algebra(M) & (all(implies(A in D, A in M) for A in sets) & all(implies(A in M, implies(B in D, A & B in D)) for A in sets for B in sets))))
+    return by(L.measure_on_def, h)
+
+@theorem(theory='measures')
+def measure_on_intro(M: Set[Set[a]], D: Set[Set[a]], m: "'a set ⇒ real"):
+    h, s, sub, i = given(is_measure(D, m), sigma_algebra(M), all(implies(A in D, A in M) for A in sets), all(implies(A in M, implies(B in D, A & B in D)) for A in sets for B in sets))
+    show(measure_on(M, D, m))
+    return by(L.measure_on_def, L.conjI(h, L.conjI(s, L.conjI(sub, i))))
+
+@theorem(theory='measures')
+def measure_on_measurable_sets(D: Set[Set[a]], m: "'a set ⇒ real"):
+    "Without a sigma algebra of your own, the measurable sets are used."
+    h = given(is_measure(D, m))
+    show(measure_on(measurable_sets(D), D, m))
+    s = sigma_algebra_measurable_sets(h)
+    for A in sets:
+        if A in D:
+            hA: A in D
+            for B in sets:
+                if B in D:
+                    hB: B in D
+                    i1: A & B in D = measure_inter(h, hA, hB)
+                i2: implies(B in D, A & B in D) = auto
+            i3: A in measurable_sets(D) = by(auto, measure_measurable_in(D, A), i2)
+        sub: implies(A in D, A in measurable_sets(D)) = auto
+    for A in sets:
+        if A in measurable_sets(D):
+            x: A in measurable_sets(D)
+            y: all(implies(C in D, A & C in D) for C in sets) = by(auto, measure_measurable_in(D, A), x)
+            for B in sets:
+                if B in D:
+                    hB: B in D
+                    y1: A & B in D = by(y, hB)
+                y2: implies(B in D, A & B in D) = auto
+        for B in sets:
+            i: implies(A in measurable_sets(D), implies(B in D, A & B in D)) = auto
+    return measure_on_intro(h, s, sub, i)
+
+@theorem(theory='measures')
+def measure_on_largest(M: Set[Set[a]], D: Set[Set[a]], m: "'a set ⇒ real", A: Set[a]):
+    "The measurable sets are the largest sigma algebra that fits a measure."
+    h, hA = given(measure_on(M, D, m), A in M)
+    show(A in measurable_sets(D))
+    p = measure_on_parts(h)
+    i = L.conjD2(L.conjD2(L.conjD2(p)))
+    for B in sets:
+        if B in D:
+            hB: B in D
+            y: A & B in D = by(i, hA, hB)
+        z: implies(B in D, A & B in D) = auto
+    return by(auto, measure_measurable_in(D, A), z)
+
+@theorem(theory='measures')
+def random_var_measurable_sets(D: Set[Set[a]], m: "'a set ⇒ real", X: Fn[a, real], r: real):
+    "An integrable function is a random variable of the measurable sets."
+    h = given(has_lebesgue_integral(D, m, X, r))
+    show(random_var(measurable_sets(D), X))
+    g = lint_measure(h)
+    U, u1 = choose(lint_parts(h))
+    V, u2 = choose(u1)
+    p, u3 = choose(u2)
+    q, u4 = choose(u3)
+    u = L.conjI(L.conjD1(u4), L.conjD2(u4))
+    a1 = L.conjD1(L.conjD1(u))
+    a2 = L.conjD2(L.conjD1(u))
+    la1 = L.conjD1(L.conjD1(L.conjD2(u)))
+    la2 = L.conjD2(L.conjD1(L.conjD2(u)))
+    ga = L.conjD2(L.conjD2(L.conjD2(L.conjD2(u))))
+    for c in real:
+        for B in sets:
+            if B in D:
+                hB: B in D
+                sg = measure_cut_sigma(g, hB)
+                r1 = measure_cut_rv(g, hB, a1, la1)
+                r2 = measure_cut_rv(g, hB, a2, la2)
+                r3 = L.rv_sub(sg, r1, r2)
+                for w in a:
+                    x7: (X(w) == U(w) - V(w)) & (abs(X(w)) == U(w) + V(w)) = ga
+                    x8: U(w) - V(w) == X(w) = linarith(L.conjD1(x7))
+                r4: random_var(cut_sets(D, B), X) = L.rv_same(r3, x8)
+                r5: {w for w in a if X(w) <= c} in cut_sets(D, B) = L.rv_le(r4)
+            r6: implies(B in D, {w for w in a if X(w) <= c} in cut_sets(D, B)) = auto
+        r7: {w for w in a if X(w) <= c} in measurable_sets(D) = by(auto, measure_measurable_cut(D, {w for w in a if X(w) <= c}), r6)
+    return by(L.random_var_def, r7)
+
+@theorem(theory='measures')
+def has_integral_on_parts(M: Set[Set[a]], D: Set[Set[a]], m: "'a set ⇒ real", X: Fn[a, real], r: real):
+    h = given(has_integral_on(M, D, m, X, r))
+    show(measure_on(M, D, m) & (random_var(M, X) & has_lebesgue_integral(D, m, X, r)))
+    return by(L.has_integral_on_def, h)
+
+@theorem(theory='measures')
+def has_integral_on_intro(M: Set[Set[a]], D: Set[Set[a]], m: "'a set ⇒ real", X: Fn[a, real], r: real):
+    h, x, i = given(measure_on(M, D, m), random_var(M, X), has_lebesgue_integral(D, m, X, r))
+    show(has_integral_on(M, D, m, X, r))
+    return by(L.has_integral_on_def, L.conjI(h, L.conjI(x, i)))
+
+@theorem(theory='measures')
+def has_integral_on_measurable_sets(D: Set[Set[a]], m: "'a set ⇒ real", X: Fn[a, real], r: real):
+    "The simple integral is the exact one with the measurable sets."
+    show(has_integral_on(measurable_sets(D), D, m, X, r) == has_lebesgue_integral(D, m, X, r))
+    if has_integral_on(measurable_sets(D), D, m, X, r):
+        h: has_integral_on(measurable_sets(D), D, m, X, r)
+        one: has_lebesgue_integral(D, m, X, r) = L.conjD2(L.conjD2(has_integral_on_parts(h)))
+    if has_lebesgue_integral(D, m, X, r):
+        k: has_lebesgue_integral(D, m, X, r)
+        two: has_integral_on(measurable_sets(D), D, m, X, r) = has_integral_on_intro(measure_on_measurable_sets(lint_measure(k)), random_var_measurable_sets(k), k)
+    return by(auto, one, two)
+
+@theorem(theory='measures')
+def has_integral_on_value(M: Set[Set[a]], N: Set[Set[a]], D: Set[Set[a]], m: "'a set ⇒ real", X: Fn[a, real], r: real, s: real):
+    "The value of the integral does not depend on the sigma algebra."
+    h, k = given(has_integral_on(M, D, m, X, r), has_integral_on(N, D, m, X, s))
+    show(r == s)
+    return lebesgue_integral_unique(L.conjD2(L.conjD2(has_integral_on_parts(h))), L.conjD2(L.conjD2(has_integral_on_parts(k))))
+
+@theorem(theory='measures')
+def has_integral_on_add(M: Set[Set[a]], D: Set[Set[a]], m: "'a set ⇒ real", X: Fn[a, real], Y: Fn[a, real], r: real, s: real):
+    h, k = given(has_integral_on(M, D, m, X, r), has_integral_on(M, D, m, Y, s))
+    show(has_integral_on(M, D, m, lambda w: X(w) + Y(w), r + s))
+    p = has_integral_on_parts(h)
+    q = has_integral_on_parts(k)
+    o = L.conjD1(p)
+    sg = L.conjD1(L.conjD2(measure_on_parts(o)))
+    rv = L.rv_add(sg, L.conjD1(L.conjD2(p)), L.conjD1(L.conjD2(q)))
+    i = lebesgue_integral_add(L.conjD2(L.conjD2(p)), L.conjD2(L.conjD2(q)))
+    return has_integral_on_intro(o, rv, i)
+
+@theorem(theory='measures')
+def has_integral_on_scale(M: Set[Set[a]], D: Set[Set[a]], m: "'a set ⇒ real", X: Fn[a, real], r: real, c: real):
+    h = given(has_integral_on(M, D, m, X, r))
+    show(has_integral_on(M, D, m, lambda w: c * X(w), c * r))
+    p = has_integral_on_parts(h)
+    o = L.conjD1(p)
+    sg = L.conjD1(L.conjD2(measure_on_parts(o)))
+    rv = L.rv_scale(sg, L.conjD1(L.conjD2(p)), c=c)
+    i = lebesgue_integral_scale(L.conjD2(L.conjD2(p)), c=c)
+    return has_integral_on_intro(o, rv, i)
+
+@theorem(theory='measures')
+def has_integral_on_mono(M: Set[Set[a]], D: Set[Set[a]], m: "'a set ⇒ real", X: Fn[a, real], Y: Fn[a, real], r: real, s: real):
+    h, k, le = given(has_integral_on(M, D, m, X, r), has_integral_on(M, D, m, Y, s), all(X(w) <= Y(w) for w in a))
+    show(r <= s)
+    return lebesgue_integral_mono(L.conjD2(L.conjD2(has_integral_on_parts(h))), L.conjD2(L.conjD2(has_integral_on_parts(k))), le)
+
+@theorem(theory='measures')
+def measure_on_prob(M: Set[Set[a]], P: "'a set ⇒ real"):
+    "A probability space is a measure on its sigma algebra with total mass 1."
+    show(prob_space(M, P) == (measure_on(M, M, P) & (P(Set[a].univ) == 1)))
+    if prob_space(M, P):
+        h: prob_space(M, P)
+        k = is_measure_prob_space(h)
+        g = L.conjD1(L.conjD1(k))
+        sg = L.prob_space_sigma(h)
+        for A in sets:
+            sub: implies(A in M, A in M) = auto
+            for B in sets:
+                if A in M:
+                    hA: A in M
+                    if B in M:
+                        hB: B in M
+                        i1: A & B in M = measure_inter(g, hA, hB)
+                i: implies(A in M, implies(B in M, A & B in M)) = auto
+        o = measure_on_intro(g, sg, sub, i)
+        one = L.conjI(o, L.conjD2(k))
+    if measure_on(M, M, P) & (P(Set[a].univ) == 1):
+        y: measure_on(M, M, P) & (P(Set[a].univ) == 1)
+        p = measure_on_parts(L.conjD1(y))
+        sg = L.conjD1(L.conjD2(p))
+        u: Set[a].univ in M = L.conjD1(L.sigma_algebra_def(sg))
+        two: prob_space(M, P) = prob_space_of_is_measure(L.conjD1(p), u, L.conjD2(y))
+    return by(auto, one, two)
+
+@theorem(theory='measures')
+def has_expect_integral_on(M: Set[Set[a]], P: "'a set ⇒ real", X: Fn[a, real], r: real):
+    "The expectation of ``probability`` is this integral for a measure of total mass 1."
+    show(has_expect(M, P, X, r) == (has_integral_on(M, M, P, X, r) & (P(Set[a].univ) == 1)))
+    if has_expect(M, P, X, r):
+        h: has_expect(M, P, X, r)
+        d = L.has_expect_def(h)
+        sp = L.conjD1(d)
+        rv = L.conjD1(L.conjD2(d))
+        k: has_lebesgue_integral(M, P, X, r) & ((Set[a].univ in M) & (P(Set[a].univ) == 1)) = by(auto, has_expect_lebesgue(M, P, X, r), h)
+        e: (measure_on(M, M, P) & (P(Set[a].univ) == 1)) = by(auto, measure_on_prob(M, P), sp)
+        i = has_integral_on_intro(L.conjD1(e), rv, L.conjD1(k))
+        one = L.conjI(i, L.conjD2(e))
+    if has_integral_on(M, M, P, X, r) & (P(Set[a].univ) == 1):
+        y: has_integral_on(M, M, P, X, r) & (P(Set[a].univ) == 1)
+        p = has_integral_on_parts(L.conjD1(y))
+        o = L.conjD1(p)
+        sg = L.conjD1(L.conjD2(measure_on_parts(o)))
+        u: Set[a].univ in M = L.conjD1(L.sigma_algebra_def(sg))
+        z = L.conjI(L.conjD2(L.conjD2(p)), L.conjI(u, L.conjD2(y)))
+        two: has_expect(M, P, X, r) = by(auto, has_expect_lebesgue(M, P, X, r), z)
+    return by(auto, one, two)
+
+# Partial information: a sigma algebra F inside M.
+
+@theorem(theory='measures')
+def measure_sigma_inter(F: Set[Set[a]], A: Set[a], B: Set[a]):
+    s, hA, hB = given(sigma_algebra(F), A in F, B in F)
+    show(A & B in F)
+    a1: {w for w in a if w in A} in F = L.event_member(hA)
+    a2: {w for w in a if w in B} in F = L.event_member(hB)
+    k: {w for w in a if (w in A) & (w in B)} in F = L.event_and(s, a1, a2)
+    for w in a:
+        c1: (w in {w for w in a if (w in A) & (w in B)}) == ((w in A) & (w in B)) = L.member_collect
+        c2: (w in A & B) == ((w in A) & (w in B)) = L.member_inter_iff
+        e: (w in {w for w in a if (w in A) & (w in B)}) == (w in A & B) = by(auto, c1, c2)
+    return L.event_eq(k, e)
+
+@theorem(theory='measures')
+def measure_sigma_diff(F: Set[Set[a]], A: Set[a], B: Set[a]):
+    s, hA, hB = given(sigma_algebra(F), A in F, B in F)
+    show(diff(A, B) in F)
+    a1: {w for w in a if w in A} in F = L.event_member(hA)
+    a2: {w for w in a if w in B} in F = L.event_member(hB)
+    a3 = L.event_not(s, a2)
+    k: {w for w in a if (w in A) & ~(w in B)} in F = L.event_and(s, a1, a3)
+    for w in a:
+        c1: (w in {w for w in a if (w in A) & ~(w in B)}) == ((w in A) & ~(w in B)) = L.member_collect
+        c2: (w in diff(A, B)) == ((w in A) & ~(w in B)) = L.member_diff
+        e: (w in {w for w in a if (w in A) & ~(w in B)}) == (w in diff(A, B)) = by(auto, c1, c2)
+    return L.event_eq(k, e)
+
+@theorem(theory='measures')
+def measure_on_sub(M: Set[Set[a]], F: Set[Set[a]], D: Set[Set[a]], m: "'a set ⇒ real"):
+    "A measure restricted to a smaller sigma algebra."
+    h, sg, sub = given(measure_on(M, D, m), sigma_algebra(F), all(implies(A in F, A in M) for A in sets))
+    show(measure_on(F, F & D, m))
+    p = measure_on_parts(h)
+    g = L.conjD1(p)
+    mi = L.conjD2(L.conjD2(L.conjD2(p)))
+    sd = L.sigma_algebra_def(sg)
+    u: Set[a].univ in F = L.conjD1(sd)
+    for A in sets:
+        mem: (A in F & D) == ((A in F) & (A in D)) = L.member_inter_iff
+    for x in a:
+        d1: ~(x in Set[a]()) = L.member_empty
+        d4: x in Set[a].univ = L.member_univ
+        d2: (x in diff(Set[a].univ, Set[a].univ)) == ((x in Set[a].univ) & ~(x in Set[a].univ)) = L.member_diff
+        d3: (x in diff(Set[a].univ, Set[a].univ)) == (x in Set[a]()) = by(auto, d1, d2, d4)
+    ee: diff(Set[a].univ, Set[a].univ) == Set[a]() = L.member_ext(d3)
+    e1: Set[a]() in F = by(ee, measure_sigma_diff(sg, u, u))
+    em = measure_empty(g)
+    z1: Set[a]() in F & D = by(auto, mem(Set[a]()), e1, L.conjD1(em))
+    z2: m(Set[a]()) == 0 = L.conjD2(em)
+    for A in sets:
+        if A in F & D:
+            y: A in F & D
+            y1: A in D = by(auto, mem(A), y)
+            y2: 0 <= m(A) = measure_nonneg(g, y1)
+        z3: implies(A in F & D, 0 <= m(A)) = auto
+    for A in sets:
+        for B in sets:
+            if A in F & D:
+                y: A in F & D
+                if B in F & D:
+                    k: B in F & D
+                    y1: A in F = by(auto, mem(A), y)
+                    y2: A in D = by(auto, mem(A), y)
+                    k1: B in F = by(auto, mem(B), k)
+                    k2: B in D = by(auto, mem(B), k)
+                    d1: diff(A, B) in F = measure_sigma_diff(sg, y1, k1)
+                    d2: diff(A, B) in D = measure_diff(g, y2, k2)
+                    d3: diff(A, B) in F & D = by(auto, mem(diff(A, B)), d1, d2)
+            z4: implies(A in F & D, implies(B in F & D, diff(A, B) in F & D)) = auto
+    for S in setseqs:
+        if all(S(n) in F & D for n in nat):
+            s1: all(S(n) in F & D for n in nat)
+            if all(implies((w in S(i)) & (w in S(j)), i == j) for i in nat for j in nat for w in a):
+                dj: all(implies((w in S(i)) & (w in S(j)), i == j) for i in nat for j in nat for w in a)
+                if any(all(psum(lambda n: m(S(n)), k) <= b for k in nat) for b in real):
+                    bd: any(all(psum(lambda n: m(S(n)), k) <= b for k in nat) for b in real)
+                    for n in nat:
+                        q1: S(n) in F & D = s1
+                        q2: S(n) in F = by(auto, mem(S(n)), q1)
+                        q3: S(n) in D = by(auto, mem(S(n)), q1)
+                    b, hb = choose(bd)
+                    c = measure_count(g, q3, dj, hb)
+                    f1: {w for w in a if any(w in S(n) for n in nat)} in F = by(blast, sd, q2)
+                    f2: {w for w in a if any(w in S(n) for n in nat)} in F & D = by(auto, mem({w for w in a if any(w in S(n) for n in nat)}), f1, L.conjD1(c))
+                    f3 = L.conjI(f2, L.conjD2(c))
+                t5: implies(any(all(psum(lambda n: m(S(n)), k) <= b for k in nat) for b in real), ({w for w in a if any(w in S(n) for n in nat)} in F & D) & seq_lim(psum(lambda n: m(S(n))), m({w for w in a if any(w in S(n) for n in nat)}))) = auto
+            t6: implies(all(implies((w in S(i)) & (w in S(j)), i == j) for i in nat for j in nat for w in a), implies(any(all(psum(lambda n: m(S(n)), k) <= b for k in nat) for b in real), ({w for w in a if any(w in S(n) for n in nat)} in F & D) & seq_lim(psum(lambda n: m(S(n))), m({w for w in a if any(w in S(n) for n in nat)})))) = auto
+        t7: implies(all(S(n) in F & D for n in nat), implies(all(implies((w in S(i)) & (w in S(j)), i == j) for i in nat for j in nat for w in a), implies(any(all(psum(lambda n: m(S(n)), k) <= b for k in nat) for b in real), ({w for w in a if any(w in S(n) for n in nat)} in F & D) & seq_lim(psum(lambda n: m(S(n))), m({w for w in a if any(w in S(n) for n in nat)}))))) = auto
+    conj = L.conjI(z1, L.conjI(z2, L.conjI(z3, L.conjI(z4, t7))))
+    gs: is_measure(F & D, m) = by(L.is_measure_def, conj)
+    for A in sets:
+        if A in F & D:
+            y: A in F & D
+            y1: A in F = by(auto, mem(A), y)
+        sub2: implies(A in F & D, A in F) = auto
+    for A in sets:
+        for B in sets:
+            if A in F:
+                hA: A in F
+                if B in F & D:
+                    k: B in F & D
+                    k1: B in F = by(auto, mem(B), k)
+                    k2: B in D = by(auto, mem(B), k)
+                    j1: A & B in F = measure_sigma_inter(sg, hA, k1)
+                    j0: A in M = by(sub, hA)
+                    j2: A & B in D = by(mi, j0, k2)
+                    j3: A & B in F & D = by(auto, mem(A & B), j1, j2)
+            i: implies(A in F, implies(B in F & D, A & B in F & D)) = auto
+    return measure_on_intro(gs, sg, sub2, i)
+
+@theorem(theory='measures')
+def measure_simple_sub(D: Set[Set[a]], E: Set[Set[a]], m: "'a set ⇒ real", Z: Fn[a, real], s: real):
+    "A simple variable of fewer sets is one of more sets."
+    z, sub = given(simple_var(E, m, Z, s), all(implies(A in E, A in D) for A in sets))
+    show(simple_var(D, m, Z, s))
+    x0 = L.simple_var_def(z)
+    n, x1 = choose(x0)
+    c, x2 = choose(x1)
+    A, x3 = choose(x2)
+    c0 = L.conjD1(x3)
+    x4 = L.conjD2(x3)
+    ea = L.conjD1(x4)
+    x5 = L.conjD2(x4)
+    xv = L.conjD1(x5)
+    xs = L.conjD2(x5)
+    for i in nat:
+        ei: A(i) in E = ea
+        di: A(i) in D = by(sub, ei)
+    return L.simple_varI(c0, di, xv, xs)
+
+@theorem(theory='measures')
+def measure_simple_support(D: Set[Set[a]], m: "'a set ⇒ real", Z: Fn[a, real], s: real):
+    "A simple variable vanishes outside a set of finite measure."
+    h, z = given(is_measure(D, m), simple_var(D, m, Z, s))
+    show(any((E in D) & all(implies(~(w in E), Z(w) == 0) for w in a) for E in sets))
+    x0 = L.simple_var_def(z)
+    n, x1 = choose(x0)
+    c, x2 = choose(x1)
+    A, x3 = choose(x2)
+    x4 = L.conjD2(x3)
+    ea = L.conjD1(x4)
+    xv = L.conjD1(L.conjD2(x4))
+
+    E = {w for w in a if any((k < n) & (w in A(k)) for k in nat)}
+
+    b = measure_before(h, ea, n=n)
+    eE: E in D = L.conjD1(b)
+    for w in a:
+        e1: (w in E) == any((k < n) & (w in A(k)) for k in nat) = L.member_collect
+        if ~(w in E):
+            y: ~(w in E)
+            for i in nat:
+                if i < n:
+                    l: i < n
+                    if w in A(i):
+                        k: w in A(i)
+                        k1: any((k < n) & (w in A(k)) for k in nat) = by(L.conjI(l, k), witness=i)
+                        no: False = by(auto, e1, k1, y)
+                    nk: ~(w in A(i)) = auto
+                    t: (c(i) if w in A(i) else 0) == 0 = L.if_not_P1(nk)
+                g: implies(i < n, (c(i) if w in A(i) else 0) == real(0)) = auto
+                zz: real(0) == 0 = auto
+            p1: psum(lambda i: c(i) if w in A(i) else 0, n) == psum(lambda i: real(0), n) = L.psum_cong(g)
+            p2: psum(lambda i: real(0), n) == 0 = L.psum_zero(zz)
+            v0: Z(w) == psum(lambda i: c(i) if w in A(i) else 0, n) = xv
+            r: Z(w) == 0 = linarith(v0, p1, p2)
+        out: implies(~(w in E), Z(w) == 0) = auto
+    return by(L.conjI(eE, out), witness=E)
+
+@theorem(theory='measures')
+def measure_simple_restrict(D: Set[Set[a]], m: "'a set ⇒ real", Z: Fn[a, real], s: real, G: Set[a]):
+    h, z, eG = given(is_measure(D, m), simple_var(D, m, Z, s), G in D)
+    show(any(simple_var(D, m, lambda w: Z(w) if w in G else 0, t) for t in real))
+    x0 = L.simple_var_def(z)
+    n, x1 = choose(x0)
+    c, x2 = choose(x1)
+    A, x3 = choose(x2)
+    c0 = L.conjD1(x3)
+    x4 = L.conjD2(x3)
+    ea = L.conjD1(x4)
+    xv = L.conjD1(L.conjD2(x4))
+
+    def B(i: nat):
+        return A(i) & G
+
+    t: psum(lambda i: c(i) * m(A(i) & G), n) == psum(lambda i: c(i) * m(B(i)), n) = auto
+    for i in nat:
+        ei: A(i) in D = ea
+        bi: B(i) in D = measure_inter(h, ei, eG)
+    for w in a:
+        for i in nat:
+            y1: (w in A(i) & G) == ((w in A(i)) & (w in G)) = L.member_inter_iff
+        v0: Z(w) == psum(lambda i: c(i) if w in A(i) else 0, n) = xv
+        if w in G:
+            y: w in G
+            for i in nat:
+                y2: (w in B(i)) == (w in A(i)) = by(auto, y, y1(i))
+                y3: (c(i) if w in B(i) else 0) == (c(i) if w in A(i) else 0) == (c(i) if w in A(i) else 0) = by(y2, L.eq_refl)
+                y4: implies(i < n, (c(i) if w in B(i) else 0) == (c(i) if w in A(i) else 0)) = by(auto, y3)
+            y5: psum(lambda i: c(i) if w in B(i) else 0, n) == psum(lambda i: c(i) if w in A(i) else 0, n) = L.psum_cong(y4)
+            y6: (Z(w) if w in G else 0) == Z(w) = L.if_P1(y)
+            v: (Z(w) if w in G else 0) == psum(lambda i: c(i) if w in B(i) else 0, n) = linarith(v0, y5, y6)
+        else:
+            y: ~(w in G)
+            for i in nat:
+                y2: ~(w in B(i)) = by(auto, y, y1(i))
+                y3: (c(i) if w in B(i) else 0) == 0 = L.if_not_P1(y2)
+            y5: psum(lambda i: c(i) if w in B(i) else 0, n) == 0 = L.psum_zero(y3)
+            y6: (Z(w) if w in G else 0) == 0 = L.if_not_P1(y)
+            v: (Z(w) if w in G else 0) == psum(lambda i: c(i) if w in B(i) else 0, n) = linarith(y5, y6)
+    q: psum(lambda i: c(i) * m(B(i)), n) == psum(lambda i: c(i) * m(B(i)), n) = L.eq_refl
+    r: simple_var(D, m, lambda w: Z(w) if w in G else 0, psum(lambda i: c(i) * m(B(i)), n)) = L.simple_varI(c0, bi, v, q)
+    return by(r, witness=psum(lambda i: c(i) * m(B(i)), n))
+
+@theorem(theory='measures')
+def measure_le_all(x: real, y: real, c: real):
+    "x is at most y if it is within every small multiple of c."
+    c0, k = given(0 <= c, all(implies(0 < d, x <= y + d * c) for d in real))
+    show(x <= y)
+    if ~(x <= y):
+        n: ~(x <= y)
+        g: 0 < x - y = linarith(n)
+        cp: 0 < c + 1 = linarith(c0)
+        d0: 0 < (x - y) / (c + 1) = L.real_lt_div(g, cp)
+        k1: x <= y + (x - y) / (c + 1) * c = by(k, d0)
+        nz: ~(c + 1 == 0) = linarith(cp)
+        e: (x - y) / (c + 1) * (c + 1) == x - y = L.real_div_rmul(nz)
+        e2: (x - y) / (c + 1) * (c + 1) == (x - y) / (c + 1) * c + (x - y) / (c + 1) = ring
+        bad: False = linarith(k1, e, e2, d0)
+    return auto
+
+@theorem(theory='measures')
+def measure_simple_le_sub(D: Set[Set[a]], E: Set[Set[a]], m: "'a set ⇒ real", Z: Fn[a, real], U: Fn[a, real], s: real, q: real):
+    "A simple variable below a variable with level sets in the smaller family is no larger than its integral there."
+    h, g, sub, z, le, pos, lv, ex = given(is_measure(D, m), is_measure(E, m), all(implies(A in E, A in D) for A in sets), simple_var(D, m, Z, s), all(Z(w) <= U(w) for w in a), all(0 <= U(w) for w in a), all(implies(0 < c, {w for w in a if c <= U(w)} in E) for c in real), expect_pos(E, m, U, q))
+    show(s <= q)
+    Es, hEs = choose(measure_simple_support(h, z))
+    eEs = L.conjD1(hEs)
+    off = L.conjD2(hEs)
+    K, hK = choose(L.simple_bounds(z))
+    q0: 0 <= q = measure_pos_nonneg(g, ex, pos)
+    mEs: 0 <= m(Es) = measure_nonneg(h, eEs)
+    for d in real:
+        if 0 < d:
+            dp: 0 < d
+            G = {w for w in a if d <= U(w)}
+            eG: {w for w in a if d <= U(w)} in E = by(lv, dp)
+            eGD: {w for w in a if d <= U(w)} in D = by(sub, eG)
+            mG: 0 <= m(G) = measure_nonneg(h, eGD)
+
+            t, hz1 = choose(measure_simple_restrict(h, z, eGD))
+            d0: 0 <= d = linarith(dp)
+            ind: simple_var(D, m, lambda w: d if w in Es else 0, d * m(Es)) = L.simple_indicator(eEs, d0)
+            sm = L.simple_add(hz1, ind)
+            for w in a:
+                inG: (w in G) == (d <= U(w)) = L.member_collect
+                zl: Z(w) <= U(w) = le
+                if w in G:
+                    y: w in G
+                    r1: (Z(w) if w in G else 0) == Z(w) = L.if_P1(y)
+                    if w in Es:
+                        v: w in Es
+                        r2: (d if w in Es else 0) == d = L.if_P1(v)
+                        k: Z(w) <= (Z(w) if w in G else 0) + (d if w in Es else 0) = linarith(r1, r2, d0)
+                    else:
+                        v: ~(w in Es)
+                        r2: (d if w in Es else 0) == 0 = L.if_not_P1(v)
+                        k: Z(w) <= (Z(w) if w in G else 0) + (d if w in Es else 0) = linarith(r1, r2)
+                else:
+                    y: ~(w in G)
+                    r1: (Z(w) if w in G else 0) == 0 = L.if_not_P1(y)
+                    nd: ~(d <= U(w)) = by(auto, inG, y)
+                    if w in Es:
+                        v: w in Es
+                        r2: (d if w in Es else 0) == d = L.if_P1(v)
+                        k: Z(w) <= (Z(w) if w in G else 0) + (d if w in Es else 0) = linarith(r1, r2, nd, zl)
+                    else:
+                        v: ~(w in Es)
+                        r2: (d if w in Es else 0) == 0 = L.if_not_P1(v)
+                        z0: Z(w) == 0 = by(off, v)
+                        k: Z(w) <= (Z(w) if w in G else 0) + (d if w in Es else 0) = linarith(r1, r2, z0)
+            st: s <= t + d * m(Es) = measure_simple_below(h, z, sm, k)
+            if m(G) == 0:
+                o: m(G) == 0
+
+                def Kf(w: a):
+                    return K if w in G else 0
+
+                for w in a:
+                    bz: 0 <= Z(w) and Z(w) <= K = hK
+                    if w in G:
+                        y: w in G
+                        r1: (Z(w) if w in G else 0) == Z(w) = L.if_P1(y)
+                        r2: (K if w in G else 0) == K = L.if_P1(y)
+                        c1: (Z(w) if w in G else 0) <= (K if w in G else 0) = linarith(r1, r2, L.conjD2(bz))
+                    else:
+                        y: ~(w in G)
+                        r1: (Z(w) if w in G else 0) == 0 = L.if_not_P1(y)
+                        r2: (K if w in G else 0) == 0 = L.if_not_P1(y)
+                        c1: (Z(w) if w in G else 0) <= (K if w in G else 0) = linarith(r1, r2)
+                if any(w in G for w in a):
+                    ne: any(w in G for w in a)
+                    w0, hw = choose(ne)
+                    bz0: 0 <= Z(w0) and Z(w0) <= K = hK
+                    Kp: 0 <= K = linarith(L.conjD1(bz0), L.conjD2(bz0))
+                    kk: simple_var(D, m, lambda w: K if w in G else 0, K * m(G)) = L.simple_indicator(eGD, Kp)
+                    tk: t <= K * m(G) = measure_simple_below(h, hz1, kk, c1)
+                    km: K * m(G) == K * 0 == 0 = by(o, ring)
+                    tq1: t <= q = linarith(tk, km, q0)
+                else:
+                    ne: ~any(w in G for w in a)
+                    for w in a:
+                        nw: ~(w in G) = by(blast, ne)
+                        zz: (Z(w) if w in G else 0) == 0 = L.if_not_P1(nw)
+                        zle: (Z(w) if w in G else 0) <= real(0) = linarith(zz)
+                    zs: simple_var(D, m, lambda w: real(0), 0) = measure_zero_simple(h)
+                    tk0: t <= 0 = measure_simple_below(h, hz1, zs, zle)
+                    tq2: t <= q = linarith(tk0, q0)
+                tq: t <= q = auto
+            else:
+                o: ~(m(G) == 0)
+                gp: 0 < m(G) = by(arith, o, mG)
+                sp = measure_cut_space(g, eG, gp)
+                sc = L.prob_space_sigma(sp)
+                ur = measure_cut_rv(g, eG, pos, lv)
+
+                def X(w: a):
+                    return min(U(w), K)
+
+                xr = L.rv_min(sc, ur, L.rv_const(sc, c=K))
+                if any(w in G for w in a):
+                    ne: any(w in G for w in a)
+                    w0, hw = choose(ne)
+                    bz0: 0 <= Z(w0) and Z(w0) <= K = hK
+                    Kp: 0 <= K = linarith(L.conjD1(bz0), L.conjD2(bz0))
+                    for w in a:
+                        u0: 0 <= U(w) = pos
+                        x0: 0 <= min(U(w), K) = by(linarith, u0, Kp)
+                        xk: min(U(w), K) <= K = by(linarith)
+                        bz: 0 <= Z(w) and Z(w) <= K = hK
+                        zl: Z(w) <= U(w) = le
+                        zx: Z(w) <= min(U(w), K) = by(linarith, zl, L.conjD2(bz))
+                    for e in real:
+                        if 0 < e:
+                            ep: 0 < e
+                            arch: all(any(y < real(N) * e for N in nat) for y in real) = L.real_arch(ep)
+                            ex2: any(K < real(N) * e for N in nat) = by(arch)
+                            N, hN = choose(ex2)
+                            lay = L.layers(sp, xr, x0, ep, N=N)
+                            W, l1 = choose(lay)
+                            sw, l2 = choose(l1)
+                            wv = L.conjD1(l2)
+                            wc = L.conjD2(l2)
+                            wd = measure_cut_to_simple(g, eG, gp, wv)
+                            wD = measure_simple_sub(wd, sub)
+                            for w in a:
+                                cc: (real(N) * e <= min(U(w), K) and W(w) == real(N) * e) or (min(U(w), K) < real(N) * e and (W(w) <= min(U(w), K) and min(U(w), K) <= W(w) + e)) = wc
+                                nb: ~(real(N) * e <= min(U(w), K)) = by(arith, xk, hN)
+                                c3: W(w) <= min(U(w), K) and min(U(w), K) <= W(w) + e = by(auto, cc, nb)
+                                wu: W(w) <= U(w) = by(linarith, L.conjD1(c3))
+                                if w in G:
+                                    y: w in G
+                                    r1: (Z(w) if w in G else 0) == Z(w) = L.if_P1(y)
+                                    r2: (W(w) if w in G else 0) == W(w) = L.if_P1(y)
+                                    r3: (e if w in G else 0) == e = L.if_P1(y)
+                                    m1: (Z(w) if w in G else 0) <= (W(w) if w in G else 0) + (e if w in G else 0) = linarith(r1, r2, r3, zx(w), L.conjD2(c3))
+                                    m2: (W(w) if w in G else 0) <= U(w) = linarith(r2, wu)
+                                else:
+                                    y: ~(w in G)
+                                    r1: (Z(w) if w in G else 0) == 0 = L.if_not_P1(y)
+                                    r2: (W(w) if w in G else 0) == 0 = L.if_not_P1(y)
+                                    r3: (e if w in G else 0) == 0 = L.if_not_P1(y)
+                                    m1: (Z(w) if w in G else 0) <= (W(w) if w in G else 0) + (e if w in G else 0) = linarith(r1, r2, r3)
+                                    u1: 0 <= U(w) = pos
+                                    m2: (W(w) if w in G else 0) <= U(w) = linarith(r2, u1)
+                            e0: 0 <= e = linarith(ep)
+                            ie: simple_var(D, m, lambda w: e if w in G else 0, e * m(G)) = L.simple_indicator(eGD, e0)
+                            sm2 = L.simple_add(wD, ie)
+                            t1: t <= m(G) * sw + e * m(G) = measure_simple_below(h, hz1, sm2, m1)
+                            t2: m(G) * sw <= q = L.expect_pos_ge(ex, wd, m2)
+                            t3: t <= q + e * m(G) = linarith(t1, t2)
+                        t4: implies(0 < e, t <= q + e * m(G)) = auto
+                    tq1: t <= q = measure_le_all(mG, t4)
+                else:
+                    ne: ~any(w in G for w in a)
+                    for w in a:
+                        nw: ~(w in G) = by(blast, ne)
+                        zz: (Z(w) if w in G else 0) == 0 = L.if_not_P1(nw)
+                        zle: (Z(w) if w in G else 0) <= real(0) = linarith(zz)
+                    zs: simple_var(D, m, lambda w: real(0), 0) = measure_zero_simple(h)
+                    tk0: t <= 0 = measure_simple_below(h, hz1, zs, zle)
+                    tq2: t <= q = linarith(tk0, q0)
+                tq: t <= q = auto
+            fin: s <= q + d * m(Es) = linarith(st, tq)
+        all_d: implies(0 < d, s <= q + d * m(Es)) = auto
+    return measure_le_all(mEs, all_d)
+
+@theorem(theory='measures')
+def measure_expect_pos_sub(D: Set[Set[a]], E: Set[Set[a]], m: "'a set ⇒ real", U: Fn[a, real], p: real):
+    "A nonnegative variable with level sets in a smaller family has the same integral there."
+    h, g, sub, pos, lv = given(is_measure(D, m), is_measure(E, m), all(implies(A in E, A in D) for A in sets), all(0 <= U(w) for w in a), all(implies(0 < c, {w for w in a if c <= U(w)} in E) for c in real))
+    show(expect_pos(D, m, U, p) == expect_pos(E, m, U, p))
+    zs: simple_var(E, m, lambda w: real(0), 0) = measure_zero_simple(g)
+    for w in a:
+        z0: real(0) <= U(w) = pos
+    if expect_pos(D, m, U, p):
+        hd: expect_pos(D, m, U, p)
+        for Z in funs:
+            for s in real:
+                if simple_var(E, m, Z, s) & all(Z(w) <= U(w) for w in a):
+                    y: simple_var(E, m, Z, s) & all(Z(w) <= U(w) for w in a)
+                    zd: simple_var(D, m, Z, s) = measure_simple_sub(L.conjD1(y), sub)
+                    up: s <= p = L.expect_pos_ge(hd, zd, L.conjD2(y))
+        ex = lint_pos_exists(zs, z0, up)
+        q, hq = choose(ex)
+        eq = L.conjD1(hq)
+        qp = L.conjD2(hq)
+        for Z in funs:
+            for s in real:
+                if simple_var(D, m, Z, s) & all(Z(w) <= U(w) for w in a):
+                    y: simple_var(D, m, Z, s) & all(Z(w) <= U(w) for w in a)
+                    up2: s <= q = measure_simple_le_sub(h, g, sub, L.conjD1(y), L.conjD2(y), pos, lv, eq)
+        pq: p <= q = L.expect_pos_least(hd, up2)
+        e: q == p = linarith(pq, qp)
+        one: expect_pos(E, m, U, p) = by(e, eq)
+    if expect_pos(E, m, U, p):
+        he: expect_pos(E, m, U, p)
+        for Z in funs:
+            for s in real:
+                if simple_var(D, m, Z, s) & all(Z(w) <= U(w) for w in a):
+                    y: simple_var(D, m, Z, s) & all(Z(w) <= U(w) for w in a)
+                    up3: s <= p = measure_simple_le_sub(h, g, sub, L.conjD1(y), L.conjD2(y), pos, lv, he)
+        zd0: simple_var(D, m, lambda w: real(0), 0) = measure_zero_simple(h)
+        ex3 = lint_pos_exists(zd0, z0, up3)
+        r, hr = choose(ex3)
+        er = L.conjD1(hr)
+        rp = L.conjD2(hr)
+        for Z in funs:
+            for s in real:
+                if simple_var(E, m, Z, s) & all(Z(w) <= U(w) for w in a):
+                    y: simple_var(E, m, Z, s) & all(Z(w) <= U(w) for w in a)
+                    zd1: simple_var(D, m, Z, s) = measure_simple_sub(L.conjD1(y), sub)
+                    up4: s <= r = L.expect_pos_ge(er, zd1, L.conjD2(y))
+        pr: p <= r = L.expect_pos_least(he, up4)
+        e2: r == p = linarith(pr, rp)
+        two: expect_pos(D, m, U, p) = by(e2, er)
+    return by(auto, one, two)
+
+@theorem(theory='measures')
+def has_integral_on_sub(M: Set[Set[a]], F: Set[Set[a]], D: Set[Set[a]], m: "'a set ⇒ real", X: Fn[a, real], r: real):
+    "A variable of the smaller sigma algebra: integrate there or in the larger one."
+    h, sg, sub, rv = given(measure_on(M, D, m), sigma_algebra(F), all(implies(A in F, A in M) for A in sets), random_var(F, X))
+    show(has_integral_on(M, D, m, X, r) == has_integral_on(F, F & D, m, X, r))
+    o = measure_on_sub(h, sg, sub)
+    g = L.conjD1(measure_on_parts(h))
+    ge = L.conjD1(measure_on_parts(o))
+    sm = L.conjD1(L.conjD2(measure_on_parts(h)))
+    for A in sets:
+        mem: (A in F & D) == ((A in F) & (A in D)) = L.member_inter_iff
+        sb: implies(A in F & D, A in D) = by(auto, mem)
+    for c in real:
+        x1: {w for w in a if X(w) <= c} in F = L.rv_le(rv)
+        x2: {w for w in a if X(w) <= c} in M = by(sub, x1)
+    xm: random_var(M, X) = by(L.random_var_def, x2)
+
+    def up(w):
+        return X(w) if 0 <= X(w) else 0
+
+    def down(w):
+        return 0 if 0 <= X(w) else -X(w)
+
+    ru: random_var(F, lambda w: up(w)) = L.rv_up(sg, rv)
+    rd: random_var(F, lambda w: down(w)) = L.rv_down(sg, rv)
+    for w in a:
+        b: (0 <= up(w) and 0 <= down(w)) and X(w) == up(w) - down(w) = L.part_bounds
+        b1: 0 <= up(w) = L.conjD1(L.conjD1(b))
+        b2: 0 <= down(w) = L.conjD2(L.conjD1(b))
+    ld: level_sets(D, X) == all(implies(0 < c, ({w for w in a if c <= X(w)} in D) & ({w for w in a if X(w) <= -c} in D)) for c in real) = L.level_sets_def
+    le: level_sets(F & D, X) == all(implies(0 < c, ({w for w in a if c <= X(w)} in F & D) & ({w for w in a if X(w) <= -c} in F & D)) for c in real) = L.level_sets_def
+    for c in real:
+        f1: {w for w in a if c <= X(w)} in F = L.rv_ge(sg, rv)
+        f2: {w for w in a if X(w) <= -c} in F = L.rv_le(rv)
+        m1: ({w for w in a if c <= X(w)} in F & D) == (({w for w in a if c <= X(w)} in F) & ({w for w in a if c <= X(w)} in D)) = L.member_inter_iff
+        m2: ({w for w in a if X(w) <= -c} in F & D) == (({w for w in a if X(w) <= -c} in F) & ({w for w in a if X(w) <= -c} in D)) = L.member_inter_iff
+    if level_sets(D, X):
+        y: level_sets(D, X)
+        y1: all(implies(0 < c, ({w for w in a if c <= X(w)} in D) & ({w for w in a if X(w) <= -c} in D)) for c in real) = by(ld, y)
+        for c in real:
+            if 0 < c:
+                c0: 0 < c
+                lz1: ({w for w in a if c <= X(w)} in D) & ({w for w in a if X(w) <= -c} in D) = by(y1, c0)
+                lz2: ({w for w in a if c <= X(w)} in F & D) & ({w for w in a if X(w) <= -c} in F & D) = by(auto, lz1, f1(c), f2(c), m1(c), m2(c))
+            lz3: implies(0 < c, ({w for w in a if c <= X(w)} in F & D) & ({w for w in a if X(w) <= -c} in F & D)) = auto
+        fw: level_sets(F & D, X) = by(le, lz3)
+    if level_sets(F & D, X):
+        z: level_sets(F & D, X)
+        z1: all(implies(0 < c, ({w for w in a if c <= X(w)} in F & D) & ({w for w in a if X(w) <= -c} in F & D)) for c in real) = by(le, z)
+        for c in real:
+            if 0 < c:
+                c0: 0 < c
+                e1: ({w for w in a if c <= X(w)} in F & D) & ({w for w in a if X(w) <= -c} in F & D) = by(z1, c0)
+                e2: ({w for w in a if c <= X(w)} in D) & ({w for w in a if X(w) <= -c} in D) = by(auto, e1, m1(c), m2(c))
+            e3: implies(0 < c, ({w for w in a if c <= X(w)} in D) & ({w for w in a if X(w) <= -c} in D)) = auto
+        bw: level_sets(D, X) = by(ld, e3)
+    lse: level_sets(D, X) == level_sets(F & D, X) = by(auto, fw, bw)
+    for p in real:
+        if level_sets(F & D, X):
+            lvE: level_sets(F & D, X)
+            for c in real:
+                if 0 < c:
+                    c0: 0 < c
+                    lp = measure_level_parts(lvE, c0)
+                    l1: {w for w in a if c <= up(w)} in F & D = L.conjD1(lp)
+                l1a: implies(0 < c, {w for w in a if c <= up(w)} in F & D) = l1
+                if 0 < c:
+                    c0: 0 < c
+                    lp2 = measure_level_parts(lvE, c0)
+                    l2: {w for w in a if c <= down(w)} in F & D = L.conjD2(lp2)
+            l2a: all(implies(0 < c, {w for w in a if c <= down(w)} in F & D) for c in real) = auto
+            u0: expect_pos(D, m, lambda w: up(w), p) == expect_pos(F & D, m, lambda w: up(w), p) = measure_expect_pos_sub(g, ge, sb, b1, l1a)
+            v0: expect_pos(D, m, lambda w: down(w), p) == expect_pos(F & D, m, lambda w: down(w), p) = measure_expect_pos_sub(g, ge, sb, b2, l2a)
+            both = L.conjI(u0, v0)
+        ep: implies(level_sets(F & D, X), expect_pos(D, m, lambda w: up(w), p) == expect_pos(F & D, m, lambda w: up(w), p)) = auto
+        eq: implies(level_sets(F & D, X), expect_pos(D, m, lambda w: down(w), p) == expect_pos(F & D, m, lambda w: down(w), p)) = auto
+    if has_lebesgue_integral(D, m, X, r):
+        h1: has_lebesgue_integral(D, m, X, r)
+        d = L.has_lebesgue_integral_def(h1)
+        lv0: level_sets(D, X) = L.conjD1(L.conjD2(d))
+        lv1: level_sets(F & D, X) = by(lse, lv0)
+        p, d1 = choose(L.conjD2(L.conjD2(d)))
+        q, d2 = choose(d1)
+        j1: expect_pos(D, m, lambda w: up(w), p) == expect_pos(F & D, m, lambda w: up(w), p) = by(ep(p), lv1)
+        j2: expect_pos(D, m, lambda w: down(w), q) == expect_pos(F & D, m, lambda w: down(w), q) = by(eq(q), lv1)
+        f1: expect_pos(D, m, lambda w: up(w), p) = L.conjD1(d2)
+        e1: expect_pos(F & D, m, lambda w: up(w), p) = by(j1, f1)
+        f2: expect_pos(D, m, lambda w: down(w), q) = L.conjD1(L.conjD2(d2))
+        e2: expect_pos(F & D, m, lambda w: down(w), q) = by(j2, f2)
+        e3 = L.conjI(e1, L.conjI(e2, L.conjD2(L.conjD2(d2))))
+        x1: any(expect_pos(F & D, m, lambda w: up(w), p) & (expect_pos(F & D, m, lambda w: down(w), y) & (r == p - y)) for y in real) = by(e3, witness=q)
+        x2: any(any(expect_pos(F & D, m, lambda w: up(w), x) & (expect_pos(F & D, m, lambda w: down(w), y) & (r == x - y)) for y in real) for x in real) = by(x1, witness=p)
+        one: has_lebesgue_integral(F & D, m, X, r) = by(L.has_lebesgue_integral_def, L.conjI(ge, L.conjI(lv1, x2)))
+    if has_lebesgue_integral(F & D, m, X, r):
+        h2: has_lebesgue_integral(F & D, m, X, r)
+        d = L.has_lebesgue_integral_def(h2)
+        lv2: level_sets(F & D, X) = L.conjD1(L.conjD2(d))
+        lv3: level_sets(D, X) = by(lse, lv2)
+        p, d1 = choose(L.conjD2(L.conjD2(d)))
+        q, d2 = choose(d1)
+        j1: expect_pos(D, m, lambda w: up(w), p) == expect_pos(F & D, m, lambda w: up(w), p) = by(ep(p), lv2)
+        j2: expect_pos(D, m, lambda w: down(w), q) == expect_pos(F & D, m, lambda w: down(w), q) = by(eq(q), lv2)
+        f1: expect_pos(F & D, m, lambda w: up(w), p) = L.conjD1(d2)
+        e1: expect_pos(D, m, lambda w: up(w), p) = by(auto, j1, f1)
+        f2: expect_pos(F & D, m, lambda w: down(w), q) = L.conjD1(L.conjD2(d2))
+        e2: expect_pos(D, m, lambda w: down(w), q) = by(auto, j2, f2)
+        e3 = L.conjI(e1, L.conjI(e2, L.conjD2(L.conjD2(d2))))
+        x1: any(expect_pos(D, m, lambda w: up(w), p) & (expect_pos(D, m, lambda w: down(w), y) & (r == p - y)) for y in real) = by(e3, witness=q)
+        x2: any(any(expect_pos(D, m, lambda w: up(w), x) & (expect_pos(D, m, lambda w: down(w), y) & (r == x - y)) for y in real) for x in real) = by(x1, witness=p)
+        two: has_lebesgue_integral(D, m, X, r) = by(L.has_lebesgue_integral_def, L.conjI(g, L.conjI(lv3, x2)))
+    lint: has_lebesgue_integral(D, m, X, r) == has_lebesgue_integral(F & D, m, X, r) = by(auto, one, two)
+    if has_integral_on(M, D, m, X, r):
+        y: has_integral_on(M, D, m, X, r)
+        k1: has_lebesgue_integral(F & D, m, X, r) = by(auto, lint, L.conjD2(L.conjD2(has_integral_on_parts(y))))
+        t1: has_integral_on(F, F & D, m, X, r) = has_integral_on_intro(o, rv, k1)
+    if has_integral_on(F, F & D, m, X, r):
+        y: has_integral_on(F, F & D, m, X, r)
+        k2: has_lebesgue_integral(D, m, X, r) = by(auto, lint, L.conjD2(L.conjD2(has_integral_on_parts(y))))
+        t2: has_integral_on(M, D, m, X, r) = has_integral_on_intro(h, xm, k2)
+    return by(auto, t1, t2)
+
+@theorem(theory='measures')
+def measure_coarse_example(c: real):
+    "Why the exact layer: with no set of finite measure but the empty one, every set is measurable."
+    show(is_measure({A for A in rsets if A == Set[real]()}, lambda A: real(0)) & ((measurable_sets({A for A in rsets if A == Set[real]()}) == Set[Set[real]].univ) & measure_on(borel_reals, {A for A in rsets if A == Set[real]()}, lambda A: real(0))))
+
+    D = {A for A in rsets if A == Set[real]()}
+    for A in rsets:
+        mD: (A in D) == (A == Set[real]()) = L.member_collect
+    em: Set[real]() == Set[real]() = L.eq_refl
+    e0: Set[real]() in D = by(auto, mD(Set[real]()), em)
+    z0: (lambda A: real(0))(Set[real]()) == 0 = auto
+    for A in rsets:
+        nn: implies(A in D, 0 <= (lambda A: real(0))(A)) = auto
+    for A in rsets:
+        for B in rsets:
+            if A in D:
+                hA: A in D
+                if B in D:
+                    hB: B in D
+                    a0: A == Set[real]() = by(auto, mD(A), hA)
+                    for x in real:
+                        d1: (x in diff(A, B)) == ((x in A) & ~(x in B)) = L.member_diff
+                        d2: ~(x in Set[real]()) = L.member_empty
+                        d3: (x in diff(A, B)) == (x in Set[real]()) = by(auto, d1, d2, a0)
+                    d4: diff(A, B) == Set[real]() = L.member_ext(d3)
+                    d5: diff(A, B) in D = by(auto, mD(diff(A, B)), d4)
+            df: implies(A in D, implies(B in D, diff(A, B) in D)) = auto
+    for S in rseqs:
+        if all(S(n) in D for n in nat):
+            s1: all(S(n) in D for n in nat)
+            for n in nat:
+                q1: S(n) in D = s1
+                q2: S(n) == Set[real]() = by(auto, mD(S(n)), q1)
+            for x in real:
+                d2: ~(x in Set[real]()) = L.member_empty
+                for n in nat:
+                    ne: ~(x in S(n)) = by(auto, d2, q2(n))
+                u1: (x in {w for w in real if any(w in S(n) for n in nat)}) == any(x in S(n) for n in nat) = L.member_collect
+                u2: (x in {w for w in real if any(w in S(n) for n in nat)}) == (x in Set[real]()) = by(blast, u1, ne, d2)
+            u: {w for w in real if any(w in S(n) for n in nat)} == Set[real]() = L.member_ext(u2)
+            u3: {w for w in real if any(w in S(n) for n in nat)} in D = by(auto, mD({w for w in real if any(w in S(n) for n in nat)}), u)
+            for n in nat:
+                z1: real(0) == 0 = auto
+            for k in nat:
+                z2: psum(lambda n: real(0), k) == 0 = L.psum_zero(z1)
+            for k in nat:
+                z4: implies(0 <= k, psum(lambda n: real(0), k) == 0) = by(auto, z2(k))
+            sl: seq_lim(psum(lambda n: real(0)), 0) = L.seq_lim_eventually(z4)
+            z3: real(0) == 0 = auto
+            sl2: seq_lim(psum(lambda n: real(0)), real(0)) = by(z3, sl)
+            f3 = L.conjI(u3, sl2)
+        t: implies(all(S(n) in D for n in nat), implies(all(implies((w in S(i)) & (w in S(j)), i == j) for i in nat for j in nat for w in real), implies(any(all(psum(lambda n: real(0), k) <= b for k in nat) for b in real), ({w for w in real if any(w in S(n) for n in nat)} in D) & seq_lim(psum(lambda n: real(0)), real(0))))) = auto
+    ms: is_measure(D, lambda A: real(0)) = by(L.is_measure_def, L.conjI(e0, L.conjI(z0, L.conjI(nn, L.conjI(df, t)))))
+    for A in rsets:
+        for B in rsets:
+            if B in D:
+                hB: B in D
+                b0: B == Set[real]() = by(auto, mD(B), hB)
+                for x in real:
+                    i1: (x in A & B) == ((x in A) & (x in B)) = L.member_inter_iff
+                    d2: ~(x in Set[real]()) = L.member_empty
+                    i2: (x in A & B) == (x in Set[real]()) = by(auto, i1, d2, b0)
+                i3: A & B == Set[real]() = L.member_ext(i2)
+                i4: A & B in D = by(auto, mD(A & B), i3)
+            all_i: implies(B in D, A & B in D) = auto
+        mm: A in measurable_sets(D) = by(auto, measure_measurable_in(D, A), all_i)
+    for A in rsets:
+        uu: A in Set[Set[real]].univ = L.member_univ
+        mu: (A in measurable_sets(D)) == (A in Set[Set[real]].univ) = by(auto, mm(A), uu)
+    me: measurable_sets(D) == Set[Set[real]].univ = L.member_ext(mu)
+    bs: sigma_algebra(borel_reals) = L.borel_sigma
+    sd = L.sigma_algebra_def(bs)
+    u: Set[real].univ in borel_reals = L.conjD1(sd)
+    du = measure_sigma_diff(bs, u, u)
+    for x in real:
+        a1: (x in diff(Set[real].univ, Set[real].univ)) == ((x in Set[real].univ) & ~(x in Set[real].univ)) = L.member_diff
+        a2: ~(x in Set[real]()) = L.member_empty
+        a3: (x in diff(Set[real].univ, Set[real].univ)) == (x in Set[real]()) = by(auto, a1, a2)
+    ee: diff(Set[real].univ, Set[real].univ) == Set[real]() = L.member_ext(a3)
+    eb: Set[real]() in borel_reals = by(ee, du)
+    for A in rsets:
+        if A in D:
+            hA: A in D
+            a0: A == Set[real]() = by(auto, mD(A), hA)
+            s1: A in borel_reals = by(a0, eb)
+        sub: implies(A in D, A in borel_reals) = auto
+    for A in rsets:
+        for B in rsets:
+            if A in borel_reals:
+                if B in D:
+                    hB: B in D
+                    b0: B == Set[real]() = by(auto, mD(B), hB)
+                    for x in real:
+                        j1: (x in A & B) == ((x in A) & (x in B)) = L.member_inter_iff
+                        j2: ~(x in Set[real]()) = L.member_empty
+                        j3: (x in A & B) == (x in Set[real]()) = by(auto, j1, j2, b0)
+                    j4: A & B == Set[real]() = L.member_ext(j3)
+                    j5: A & B in D = by(auto, mD(A & B), j4)
+            ai: implies(A in borel_reals, implies(B in D, A & B in D)) = auto
+    mo: measure_on(borel_reals, D, lambda A: real(0)) = measure_on_intro(ms, bs, sub, ai)
+    return L.conjI(ms, L.conjI(me, mo))
