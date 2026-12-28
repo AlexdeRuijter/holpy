@@ -8,6 +8,26 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- **Cramér's theorem** (library, new theory `cramer`, 36 theorems) for sums of independent bounded
+  variables with the same exponential moments: the mean of `n` variables is near `x` at least with
+  probability `exp (-(n (R + e)))` for large `n` if `R` bounds `u x - log E exp (u X)` for all `u`
+  (`cramer_lower`), and at most with probability `exp (-(n R))` if `R` is below it for some `u`
+  (`cramer_upper`). Proved in HolPy, without an import or a change of measure.
+- **Products of probabilities and independence** (library, new theory `product_probability`, 84
+  items). The pi-lambda theorem for relations (`pi_lambda`), measurable slices (`tonelli_event`,
+  `tonelli_bounded`), the product of two probabilities with its uniqueness (`joint_prob_exists`,
+  `joint_prob_rectangle`, `joint_prob_only`), Fubini's theorem for bounded functions
+  (`fubini_bounded`), and for independent variables the product rule for events
+  (`indep_generated`) and for expectations of nonnegative functions (`expect_prod`).
+- **Chernoff's bound** (library, theory `concentration`): `chernoff` for sums of independent
+  variables and `chernoff_mean` for variables with the same exponential moment, proved in HolPy
+  without an import.
+- **Basic probability proved in HolPy** (library, theory `probability`). About 150 theorems from the
+  axioms of `prob_space` alone: rules for events, union bound, continuity along increasing and
+  decreasing events, limits of real sequences, measurability of sums, products, maxima, limits and
+  increasing functions of variables, existence of expectations of dominated variables, Markov's
+  inequality (`markov`), almost sure equality, monotone convergence, Beppo Levi's theorem and
+  dominated convergence. The definition `simple_var` is a helper for these proofs.
 - **Measures of countable unions** (library). `has_real_measure_nested_unions` and
   `has_real_measure_countable_real_negligible_unions` in `realintegral` are proved; they were
   stated without proof. Their proofs use monotone convergence
@@ -55,6 +75,10 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Changed
 
+- **Five imports from Lean replaced by HolPy proofs** (library): `expect_indicator`, `expect_add`,
+  `expect_scale`, `expect_mono` and Fekete's lemma (`fekete`). Nothing that rests on them needs Lean for them any more.
+- **Four imports from Lean replaced by HolPy proofs** (library): `expect_indicator`, `expect_add`,
+  `expect_scale` and `expect_mono`. Nothing that rests on them needs Lean for them any more.
 - **`countable` is a definition** (library, `set`). It was a constant without a meaning in
   HolPy. `countable s` now says that some `f: nat ⇒ 'a` reaches every element of `s`. HOL
   Light defines `COUNTABLE s` by an injection of `s` into the naturals and proves this form

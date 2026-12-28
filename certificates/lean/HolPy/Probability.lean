@@ -20,31 +20,6 @@ theorem two {a : Type} {M : Set (Set a)} {P : Set a → ℝ} {X Y : a → ℝ} {
 /-! ### Rules for expectations -/
 variable {a : Type} (M : Set (Set a)) (P : Set a → ℝ)
 
-open Classical in
-theorem expect_indicator (A : Set a) (h : HolPy.prob_space M P) (hA : A ∈ M) :
-    HolPy.has_expect M P (fun w => if w ∈ A then 1 else 0) (P A) := by
-  obtain ⟨m, μ, hμ, hM, hP⟩ := h
-  have hA' := (hM _).1 hA
-  have e : (fun w => if w ∈ A then (1 : ℝ) else 0) = A.indicator 1 := by ext; simp [Set.indicator]
-  rw [e]
-  exact ⟨m, μ, hμ, hM, hP, measurable_one.indicator hA', (integrable_const 1).indicator hA',
-    (integral_indicator_one hA').trans (hP _ hA).symm⟩
-
-theorem expect_add (X Y : a → ℝ) (p q : ℝ) (h : HolPy.has_expect M P X p)
-    (h' : HolPy.has_expect M P Y q) : HolPy.has_expect M P (fun w => X w + Y w) (p + q) := by
-  obtain ⟨m, μ, hμ, hM, hP, ⟨h1, h2, rfl⟩, h1', h2', rfl⟩ := two h h'
-  exact ⟨m, μ, hμ, hM, hP, h1.add h1', h2.add h2', integral_add h2 h2'⟩
-
-theorem expect_scale (X : a → ℝ) (p c : ℝ) (h : HolPy.has_expect M P X p) :
-    HolPy.has_expect M P (fun w => c * X w) (c * p) := by
-  obtain ⟨m, μ, hμ, hM, hP, h1, h2, rfl⟩ := h
-  exact ⟨m, μ, hμ, hM, hP, h1.const_mul c, h2.const_mul c, integral_const_mul c X⟩
-
-theorem expect_mono (X Y : a → ℝ) (p q : ℝ) (h : HolPy.has_expect M P X p)
-    (h' : HolPy.has_expect M P Y q) (hl : ∀ w, X w ≤ Y w) : p ≤ q := by
-  obtain ⟨m, μ, hμ, hM, hP, ⟨-, h2, rfl⟩, -, h2', rfl⟩ := two h h'
-  exact integral_mono h2 h2' hl
-
 theorem jensen (X : a → ℝ) (g : ℝ → ℝ) (p q : ℝ)
     (hg : ∀ x y u v : ℝ, 0 ≤ u → 0 ≤ v → u + v = 1 → g (u * x + v * y) ≤ u * g x + v * g y)
     (h : HolPy.has_expect M P X p) (h' : HolPy.has_expect M P (fun w => g (X w)) q) : g p ≤ q := by
