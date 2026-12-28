@@ -973,6 +973,9 @@ from typing import TypeVar  # noqa: E402
 a = TypeVar("a")
 
 NEW += [
+    ("real_integrable_on_subinterval", {"name": "real_integrable_on_halfline", "ty": "thm",
+      "vars": {"c": "real", "g": "real ⇒ real"},
+      "prop": "real_integrable_on g univ ⟶ real_integrable_on g {y. c ≤ y}"}),
     ("real_integrable_uniform_limit", {
         "name": "real_negligible_measure_0", "ty": "thm", "vars": {"s": "real set"},
         "prop": "has_real_measure s 0 ⟷ real_negligible s"}),
@@ -4811,3 +4814,789 @@ def real_measurable_compact(s: Set[real]):
             e: (x in diff(I, I & diff(Set[real].univ, s))) == (x in s) = by(blast, d1, d2, d3, ~(x in s), xu)
     se: diff(I, I & diff(Set[real].univ, s)) == s = L.member_ext
     r: real_measurable(s) = by(se, md)
+
+
+# ---------------------------------------------------------------------------
+# Integrability on half-lines and on subintervals of an arbitrary set
+# ---------------------------------------------------------------------------
+
+@theorem(theory="realintegral")
+def real_integrable_on_halfline(c: real, g: Fn[real, real]):
+    given(hg=real_integrable_on(g, Set[real].univ))
+    show(real_integrable_on(g, {y for y in real if c <= y}))
+    S = {y for y in real if c <= y}
+    # integrals over closed intervals
+    for u in real:
+        for v in real:
+            su: real_closed_interval(u, v) <= Set[real].univ = L.subset_univ
+            iv: real_integrable_on(g, real_closed_interval(u, v)) = L.real_integrable_on_subinterval(hg, su)
+    iall: all(all(real_integrable_on(g, real_closed_interval(u, v)) for v in real) for u in real) = auto
+    exU: any(all(U(b) == real_integral(real_closed_interval(c, b), g) for b in real) for U in Fn[real, real]) = by(witness=Fn[real, real](lambda b: real_integral(real_closed_interval(c, b), g)))
+    U = choose(exU)
+    Ud: all(U(b) == real_integral(real_closed_interval(c, b), g) for b in real) = auto
+    I = real_integral(Set[real].univ, g)
+    hI: has_real_integral(g, I, Set[real].univ) = L.real_integrable_integral(hg)
+    alt: (all(all(real_integrable_on(lambda x: g(x) if x in Set[real].univ else 0, real_closed_interval(a, b)) for b in real) for a in real) and all(implies(0 < e, any(0 < B and all(all(implies(real_closed_interval(-B, B) <= real_closed_interval(a, b), abs(real_integral(real_closed_interval(a, b), lambda x: g(x) if x in Set[real].univ else 0) - I) < e) for b in real) for a in real) for B in real)) for e in real)) = by(L.has_real_integral_alt, hI)
+    al2: all(implies(0 < e, any(0 < B and all(all(implies(real_closed_interval(-B, B) <= real_closed_interval(a, b), abs(real_integral(real_closed_interval(a, b), lambda x: g(x) if x in Set[real].univ else 0) - I) < e) for b in real) for a in real) for B in real)) for e in real) = L.conjD2(alt)
+    for x in real:
+        e0: x in Set[real].univ = L.member_univ
+        e1: (g(x) if x in Set[real].univ else 0) == g(x) = L.if_P1
+    gu: Fn[real, real](lambda x: g(x) if x in Set[real].univ else 0) == g = L.extension
+    absC: 0 <= abs(c) = L.real_abs_pos
+    for e in real:
+        if 0 < e:
+            ep: 0 < e
+            h2: 0 < e / 2 = linarith(ep)
+            exB: any(0 < B and all(all(implies(real_closed_interval(-B, B) <= real_closed_interval(a, b), abs(real_integral(real_closed_interval(a, b), lambda x: g(x) if x in Set[real].univ else 0) - I) < e / 2) for b in real) for a in real) for B in real) = by(al2, h2)
+            B = choose(exB)
+            Bp: 0 < B = auto
+            Bd: all(all(implies(real_closed_interval(-B, B) <= real_closed_interval(a, b), abs(real_integral(real_closed_interval(a, b), lambda x: g(x) if x in Set[real].univ else 0) - I) < e / 2) for b in real) for a in real) = auto
+            B1 = B + abs(c)
+            BB: B <= B1 = linarith(absC)
+            cB: -B1 <= c = by(arith, Bp)
+            cB2: c <= B1 = by(arith, Bp)
+            for b in real:
+                if B1 <= b:
+                    bb: B <= b = linarith(BB, B1 <= b)
+                    cb: c <= b = linarith(cB2, B1 <= b)
+                    for x in real:
+                        if x in real_closed_interval(-B, B):
+                            q: -B <= x and x <= B = by(L.in_real_closed_interval, x in real_closed_interval(-B, B))
+                            q1: -B <= x = L.conjD1(q)
+                            q2: x <= B = L.conjD2(q)
+                            lo: -B1 <= x = linarith(q1, BB)
+                            hi: x <= b = linarith(q2, bb)
+                            cj: -B1 <= x and x <= b = L.conjI(lo, hi)
+                            xi: x in real_closed_interval(-B1, b) = by(L.in_real_closed_interval, cj)
+                    sal: all(implies(x in real_closed_interval(-B, B), x in real_closed_interval(-B1, b)) for x in real) = auto
+                    sub: real_closed_interval(-B, B) <= real_closed_interval(-B1, b) = by(L.subsetI, sal)
+                    near: abs(real_integral(real_closed_interval(-B1, b), lambda x: g(x) if x in Set[real].univ else 0) - I) < e / 2 = Bd
+                    near2: abs(real_integral(real_closed_interval(-B1, b), g) - I) < e / 2 = by(gu, near)
+                    ib: real_integrable_on(g, real_closed_interval(-B1, b)) = iall
+                    cm: real_integral(real_closed_interval(-B1, c), g) + real_integral(real_closed_interval(c, b), g) == real_integral(real_closed_interval(-B1, b), g) = L.real_integral_combine(cB, cb, ib)
+                    ub: U(b) == real_integral(real_closed_interval(c, b), g) = Ud
+                    res: abs(U(b) + real_integral(real_closed_interval(-B1, c), g) - I) < e / 2 = by(arith, near2, cm, ub)
+            albb: all(implies(B1 <= b, abs(U(b) + real_integral(real_closed_interval(-B1, c), g) - I) < e / 2) for b in real) = auto
+            for b1 in real:
+                for b2 in real:
+                    if B1 <= b1:
+                        if B1 <= b2:
+                            r1: abs(U(b1) + real_integral(real_closed_interval(-B1, c), g) - I) < e / 2 = albb
+                            r2: abs(U(b2) + real_integral(real_closed_interval(-B1, c), g) - I) < e / 2 = albb
+                            r3: abs(U(b1) - U(b2)) < e = by(arith, r1, r2)
+            cau1: all(all(implies(B1 <= b1, implies(B1 <= b2, abs(U(b1) - U(b2)) < e)) for b2 in real) for b1 in real) = auto
+            exC: any(all(all(implies(M <= b1, implies(M <= b2, abs(U(b1) - U(b2)) < e)) for b2 in real) for b1 in real) for M in real) = by(witness=B1)
+    cauchy: all(implies(0 < e, any(all(all(implies(M <= b1, implies(M <= b2, abs(U(b1) - U(b2)) < e)) for b2 in real) for b1 in real) for M in real)) for e in real) = auto
+    # the limit, as a supremum of eventual lower bounds
+    T = {y for y in real if any(all(implies(M <= b, y <= U(b)) for b in real) for M in real)}
+    one: 0 < real(1) = linarith
+    ex1: any(all(all(implies(M <= b1, implies(M <= b2, abs(U(b1) - U(b2)) < real(1))) for b2 in real) for b1 in real) for M in real) = by(cauchy, one)
+    M1 = choose(ex1)
+    M1d: all(all(implies(M1 <= b1, implies(M1 <= b2, abs(U(b1) - U(b2)) < real(1))) for b2 in real) for b1 in real) = auto
+    mm: M1 <= M1 = linarith
+    y0 = U(M1) - 1
+    for b in real:
+        if M1 <= b:
+            k2: abs(U(M1) - U(b)) < real(1) = by(M1d, mm, M1 <= b)
+            k3: y0 <= U(b) = by(arith, k2)
+    y0a: all(implies(M1 <= b, y0 <= U(b)) for b in real) = auto
+    y0e: any(all(implies(M <= b, y0 <= U(b)) for b in real) for M in real) = by(witness=M1)
+    y0T: y0 in T = by(L.member_collect, y0e)
+    if T == Set[real]():
+        eT: T == Set[real]()
+        a0: y0 in Set[real]() = by(eT, y0T)
+        nm: (y0 in Set[real]()) == False = L.member_empty_simp
+        bad0: False = by(auto, a0, nm)
+    neT: ~(T == Set[real]()) = L.negI
+    top = U(M1) + 1
+    for y in real:
+        if y in T:
+            m: (y in T) == any(all(implies(M <= b, y <= U(b)) for b in real) for M in real) = L.member_collect
+            ey: any(all(implies(M <= b, y <= U(b)) for b in real) for M in real) = by(auto, m, y in T)
+            M = choose(ey)
+            Md: all(implies(M <= b, y <= U(b)) for b in real) = auto
+            z = max(M, M1)
+            zd: z == (M1 if M <= M1 else M) = L.real_max_def
+            if M <= M1:
+                p: (M1 if M <= M1 else M) == M1 = L.if_P1
+                zz: M <= z and M1 <= z = by(linarith, zd, p, M <= M1)
+            else:
+                q: (M1 if M <= M1 else M) == M = L.if_not_P1
+                zz: M <= z and M1 <= z = by(linarith, zd, q, ~(M <= M1))
+            z1: M <= z = L.conjD1(zz)
+            z2: M1 <= z = L.conjD2(zz)
+            v1: y <= U(z) = by(Md, z1)
+            k2: abs(U(M1) - U(z)) < real(1) = by(M1d, mm, z2)
+            k3: y <= top = by(arith, v1, k2)
+    ubT: all(implies(y in T, y <= top) for y in real) = auto
+    lim = sup(T)
+    for e in real:
+        if 0 < e:
+            ep: 0 < e
+            h4: 0 < e / 4 = linarith(ep)
+            ex2: any(all(all(implies(M <= b1, implies(M <= b2, abs(U(b1) - U(b2)) < e / 4)) for b2 in real) for b1 in real) for M in real) = by(cauchy, h4)
+            M2 = choose(ex2)
+            M2d: all(all(implies(M2 <= b1, implies(M2 <= b2, abs(U(b1) - U(b2)) < e / 4)) for b2 in real) for b1 in real) = auto
+            m22: M2 <= M2 = linarith
+            y1 = U(M2) - e / 4
+            for b in real:
+                if M2 <= b:
+                    k2: abs(U(M2) - U(b)) < e / 4 = by(M2d, m22, M2 <= b)
+                    k3: y1 <= U(b) = by(arith, k2)
+            y1a: all(implies(M2 <= b, y1 <= U(b)) for b in real) = auto
+            y1e: any(all(implies(M <= b, y1 <= U(b)) for b in real) for M in real) = by(witness=M2)
+            y1T: y1 in T = by(L.member_collect, y1e)
+            ry: y1 <= y1 = linarith
+            low: y1 <= sup(T) = L.real_le_sup(y1T, ry, ubT)
+            top2 = U(M2) + e / 4
+            for y in real:
+                if y in T:
+                    m: (y in T) == any(all(implies(M <= b, y <= U(b)) for b in real) for M in real) = L.member_collect
+                    ey: any(all(implies(M <= b, y <= U(b)) for b in real) for M in real) = by(auto, m, y in T)
+                    M = choose(ey)
+                    Md: all(implies(M <= b, y <= U(b)) for b in real) = auto
+                    z = max(M, M2)
+                    zd: z == (M2 if M <= M2 else M) = L.real_max_def
+                    if M <= M2:
+                        p: (M2 if M <= M2 else M) == M2 = L.if_P1
+                        zz: M <= z and M2 <= z = by(linarith, zd, p, M <= M2)
+                    else:
+                        q: (M2 if M <= M2 else M) == M = L.if_not_P1
+                        zz: M <= z and M2 <= z = by(linarith, zd, q, ~(M <= M2))
+                    z1: M <= z = L.conjD1(zz)
+                    z2: M2 <= z = L.conjD2(zz)
+                    v1: y <= U(z) = by(Md, z1)
+                    k2: abs(U(M2) - U(z)) < e / 4 = by(M2d, m22, z2)
+                    k3: y <= top2 = by(arith, v1, k2)
+            ub2: all(implies(y in T, y <= top2) for y in real) = auto
+            high: sup(T) <= top2 = L.real_sup_le(neT, ub2)
+            for b in real:
+                if M2 <= b:
+                    k2: abs(U(M2) - U(b)) < e / 4 = by(M2d, m22, M2 <= b)
+                    res: abs(U(b) - lim) < e = by(arith, k2, low, high, ep)
+            al3: all(implies(M2 <= b, abs(U(b) - lim) < e) for b in real) = auto
+            ex3: any(all(implies(M <= b, abs(U(b) - lim) < e) for b in real) for M in real) = by(witness=M2)
+    conv: all(implies(0 < e, any(all(implies(M <= b, abs(U(b) - lim) < e) for b in real) for M in real)) for e in real) = auto
+    # the Cauchy-free description of the integral over the half-line
+    exh: any(all(h(x) == (g(x) if x in S else 0) for x in real) for h in Fn[real, real]) = by(witness=Fn[real, real](lambda x: g(x) if x in S else 0))
+    h = choose(exh)
+    hd: all(h(x) == (g(x) if x in S else 0) for x in real) = auto
+    for a in real:
+        for b in real:
+            su: real_closed_interval(a, b) <= Set[real].univ = L.subset_univ
+            lo = max(a, c)
+            lod: lo == (c if a <= c else a) = L.real_max_def
+            if a <= c:
+                p: (c if a <= c else a) == c = L.if_P1
+                k1: a <= lo and c <= lo = by(linarith, lod, p, a <= c)
+                k2: lo <= c = by(linarith, lod, p)
+                o: lo <= a or lo <= c = by(blast, k2)
+                ka: a <= lo = L.conjD1(k1)
+                kc: c <= lo = L.conjD2(k1)
+                lp: a <= lo and c <= lo and (lo <= a or lo <= c) = L.conjI(ka, L.conjI(kc, o))
+            else:
+                q: (c if a <= c else a) == a = L.if_not_P1
+                k1: a <= lo and c <= lo = by(linarith, lod, q, ~(a <= c))
+                k2: lo <= a = by(linarith, lod, q)
+                o: lo <= a or lo <= c = by(blast, k2)
+                ka: a <= lo = L.conjD1(k1)
+                kc: c <= lo = L.conjD2(k1)
+                lp: a <= lo and c <= lo and (lo <= a or lo <= c) = L.conjI(ka, L.conjI(kc, o))
+            l1: a <= lo = L.conjD1(lp)
+            l23: c <= lo and (lo <= a or lo <= c) = L.conjD2(lp)
+            l2: c <= lo = L.conjD1(l23)
+            l3: lo <= a or lo <= c = L.conjD2(l23)
+            for x in real:
+                if x in real_closed_interval(lo, b):
+                    q0: lo <= x and x <= b = by(L.in_real_closed_interval, x in real_closed_interval(lo, b))
+                    q1: lo <= x = L.conjD1(q0)
+                    q2: x <= b = L.conjD2(q0)
+                    ax: a <= x = linarith(l1, q1)
+                    cj: a <= x and x <= b = L.conjI(ax, q2)
+                    xi: x in real_closed_interval(a, b) = by(L.in_real_closed_interval, cj)
+            sal: all(implies(x in real_closed_interval(lo, b), x in real_closed_interval(a, b)) for x in real) = auto
+            sj: real_closed_interval(lo, b) <= real_closed_interval(a, b) = by(L.subsetI, sal)
+            ij: real_integrable_on(g, real_closed_interval(lo, b)) = iall
+            hj: has_real_integral(g, real_integral(real_closed_interval(lo, b), g), real_closed_interval(lo, b)) = L.real_integrable_integral(ij)
+            hr: has_real_integral(lambda x: g(x) if x in real_closed_interval(lo, b) else 0, real_integral(real_closed_interval(lo, b), g), real_closed_interval(a, b)) = by(L.has_real_integral_restrict, sj, hj)
+            for x in real:
+                if x in real_closed_interval(a, b):
+                    q0: a <= x and x <= b = by(L.in_real_closed_interval, x in real_closed_interval(a, b))
+                    q1: a <= x = L.conjD1(q0)
+                    q2: x <= b = L.conjD2(q0)
+                    hv: h(x) == (g(x) if x in S else 0) = hd
+                    mS: (x in S) == (c <= x) = L.member_collect
+                    mJ: (x in real_closed_interval(lo, b)) == (lo <= x and x <= b) = L.in_real_closed_interval
+                    if c <= x:
+                        xs: x in S = by(auto, mS, c <= x)
+                        if ~(lo <= x):
+                            if lo <= a:
+                                bad1: False = by(linarith, lo <= a, q1, ~(lo <= x))
+                            else:
+                                lc: lo <= c = by(blast, l3, ~(lo <= a))
+                                bad2: False = by(linarith, lc, c <= x, ~(lo <= x))
+                            bad: False = by(auto, bad1, bad2)
+                        nn: ~(~(lo <= x)) = L.negI
+                        lx: lo <= x = by(blast, nn)
+                        cj: lo <= x and x <= b = L.conjI(lx, q2)
+                        xj: x in real_closed_interval(lo, b) = by(auto, mJ, cj)
+                        v1: (g(x) if x in S else 0) == g(x) = L.if_P1
+                        v2: (g(x) if x in real_closed_interval(lo, b) else 0) == g(x) = L.if_P1
+                        eq: (g(x) if x in real_closed_interval(lo, b) else 0) == h(x) = by(hv, v1, v2)
+                    else:
+                        nxs: ~(x in S) = by(auto, mS, ~(c <= x))
+                        if x in real_closed_interval(lo, b):
+                            q9: lo <= x and x <= b = by(auto, mJ, x in real_closed_interval(lo, b))
+                            lx: lo <= x = L.conjD1(q9)
+                            bad3: False = by(linarith, l2, lx, ~(c <= x))
+                        nxj: ~(x in real_closed_interval(lo, b)) = L.negI
+                        v1: (g(x) if x in S else 0) == 0 = L.if_not_P1
+                        v2: (g(x) if x in real_closed_interval(lo, b) else 0) == 0 = L.if_not_P1
+                        eq: (g(x) if x in real_closed_interval(lo, b) else 0) == h(x) = by(hv, v1, v2)
+            eqa: all(implies(x in real_closed_interval(a, b), Fn[real, real](lambda t: g(t) if t in real_closed_interval(lo, b) else 0)(x) == h(x)) for x in real) = auto
+            hh: has_real_integral(h, real_integral(real_closed_interval(lo, b), g), real_closed_interval(a, b)) = L.has_real_integral_eq(eqa, hr)
+    hab: all(all(has_real_integral(h, real_integral(real_closed_interval(max(a, c), b), g), real_closed_interval(a, b)) for b in real) for a in real) = auto
+    for a in real:
+        for b in real:
+            for x in real:
+                e0: x in Set[real].univ = L.member_univ
+                e1: (h(x) if x in Set[real].univ else 0) == h(x) = L.if_P1
+            hu: Fn[real, real](lambda x: h(x) if x in Set[real].univ else 0) == h = L.extension
+            h1: has_real_integral(h, real_integral(real_closed_interval(max(a, c), b), g), real_closed_interval(a, b)) = hab
+            ex6: any(has_real_integral(h, w, real_closed_interval(a, b)) for w in real) = by(witness=real_integral(real_closed_interval(max(a, c), b), g))
+            ih: real_integrable_on(h, real_closed_interval(a, b)) = by(L.real_integrable_on_def, ex6)
+            ih2: real_integrable_on(lambda x: h(x) if x in Set[real].univ else 0, real_closed_interval(a, b)) = by(hu, ih)
+    part1: all(all(real_integrable_on(lambda x: h(x) if x in Set[real].univ else 0, real_closed_interval(a, b)) for b in real) for a in real) = auto
+    for e in real:
+        if 0 < e:
+            ep: 0 < e
+            ex4: any(all(implies(M <= b, abs(U(b) - lim) < e) for b in real) for M in real) = by(conv, ep)
+            M = choose(ex4)
+            Md: all(implies(M <= b, abs(U(b) - lim) < e) for b in real) = auto
+            B = abs(M) + abs(c) + 1
+            am: 0 <= abs(M) = L.real_abs_pos
+            Bp: 0 < B = linarith(am, absC)
+            MB: M <= B = by(arith, absC)
+            cB: -B <= c = by(arith, am)
+            cB2: c <= B = by(arith, am)
+            for a in real:
+                for b in real:
+                    if real_closed_interval(-B, B) <= real_closed_interval(a, b):
+                        nB: -B <= B = linarith(Bp)
+                        rb: -B <= -B = linarith
+                        rc: B <= B = linarith
+                        l1: -B <= -B and -B <= B = L.conjI(rb, nB)
+                        l2: -B <= B and B <= B = L.conjI(nB, rc)
+                        m1: -B in real_closed_interval(-B, B) = by(L.in_real_closed_interval, l1)
+                        m2: B in real_closed_interval(-B, B) = by(L.in_real_closed_interval, l2)
+                        n1: -B in real_closed_interval(a, b) = by(L.subsetE, real_closed_interval(-B, B) <= real_closed_interval(a, b), m1)
+                        n2: B in real_closed_interval(a, b) = by(L.subsetE, real_closed_interval(-B, B) <= real_closed_interval(a, b), m2)
+                        o1: a <= -B and -B <= b = by(L.in_real_closed_interval, n1)
+                        o2: a <= B and B <= b = by(L.in_real_closed_interval, n2)
+                        aB: a <= -B = L.conjD1(o1)
+                        Bb: B <= b = L.conjD2(o2)
+                        ac: a <= c = linarith(aB, cB)
+                        lod: max(a, c) == (c if a <= c else a) = L.real_max_def
+                        p: (c if a <= c else a) == c = L.if_P1
+                        lc: max(a, c) == c = by(lod, p)
+                        h1: has_real_integral(h, real_integral(real_closed_interval(max(a, c), b), g), real_closed_interval(a, b)) = hab
+                        h2: has_real_integral(h, real_integral(real_closed_interval(c, b), g), real_closed_interval(a, b)) = by(lc, h1)
+                        v: real_integral(real_closed_interval(a, b), h) == real_integral(real_closed_interval(c, b), g) = L.real_integral_unique(h2)
+                        mb: M <= b = linarith(MB, Bb)
+                        cl: abs(U(b) - lim) < e = by(Md, mb)
+                        ub: U(b) == real_integral(real_closed_interval(c, b), g) = Ud
+                        for x in real:
+                            e0: x in Set[real].univ = L.member_univ
+                            e1: (h(x) if x in Set[real].univ else 0) == h(x) = L.if_P1
+                        hu: Fn[real, real](lambda x: h(x) if x in Set[real].univ else 0) == h = L.extension
+                        r1: abs(real_integral(real_closed_interval(a, b), h) - lim) < e = by(arith, v, ub, cl)
+                        r: abs(real_integral(real_closed_interval(a, b), lambda x: h(x) if x in Set[real].univ else 0) - lim) < e = by(hu, r1)
+            al5: all(all(implies(real_closed_interval(-B, B) <= real_closed_interval(a, b), abs(real_integral(real_closed_interval(a, b), lambda x: h(x) if x in Set[real].univ else 0) - lim) < e) for b in real) for a in real) = auto
+            cj: 0 < B and all(all(implies(real_closed_interval(-B, B) <= real_closed_interval(a, b), abs(real_integral(real_closed_interval(a, b), lambda x: h(x) if x in Set[real].univ else 0) - lim) < e) for b in real) for a in real) = L.conjI(Bp, al5)
+            ex5: any(0 < B0 and all(all(implies(real_closed_interval(-B0, B0) <= real_closed_interval(a, b), abs(real_integral(real_closed_interval(a, b), lambda x: h(x) if x in Set[real].univ else 0) - lim) < e) for b in real) for a in real) for B0 in real) = by(witness=B)
+    part2: all(implies(0 < e, any(0 < B0 and all(all(implies(real_closed_interval(-B0, B0) <= real_closed_interval(a, b), abs(real_integral(real_closed_interval(a, b), lambda x: h(x) if x in Set[real].univ else 0) - lim) < e) for b in real) for a in real) for B0 in real)) for e in real) = auto
+    both: all(all(real_integrable_on(lambda x: h(x) if x in Set[real].univ else 0, real_closed_interval(a, b)) for b in real) for a in real) and all(implies(0 < e, any(0 < B0 and all(all(implies(real_closed_interval(-B0, B0) <= real_closed_interval(a, b), abs(real_integral(real_closed_interval(a, b), lambda x: h(x) if x in Set[real].univ else 0) - lim) < e) for b in real) for a in real) for B0 in real)) for e in real) = L.conjI(part1, part2)
+    hH: has_real_integral(h, lim, Set[real].univ) = by(L.has_real_integral_alt, both)
+    he: h == (lambda x: g(x) if x in S else 0) = L.extension
+    hH2: has_real_integral(lambda x: g(x) if x in S else 0, lim, Set[real].univ) = by(he, hH)
+    hS: has_real_integral(g, lim, S) = by(L.has_real_integral_restrict_univ, hH2)
+    ex7: any(has_real_integral(g, w, S) for w in real) = by(witness=lim)
+    res: real_integrable_on(g, S) = by(L.real_integrable_on_def, ex7)
+    return res
+
+
+@theorem(theory="realintegral")
+def real_integrable_on_subinterval_gen(f: Fn[real, real], s: Set[real], t: Set[real]):
+    given(hf=real_integrable_on(f, s), ts=t <= s, hi=is_realinterval(t))
+    show(real_integrable_on(f, t))
+    int3: all(all(all(implies(u in t, implies(v in t, implies(u <= w, implies(w <= v, w in t)))) for w in real) for v in real) for u in real) = by(L.is_realinterval_def, hi)
+    exg: any(all(g(x) == (f(x) if x in s else 0) for x in real) for g in Fn[real, real]) = by(witness=Fn[real, real](lambda x: f(x) if x in s else 0))
+    g = choose(exg)
+    gd: all(g(x) == (f(x) if x in s else 0) for x in real) = auto
+    ge: g == (lambda x: f(x) if x in s else 0) = L.extension
+    g0: real_integrable_on(lambda x: f(x) if x in s else 0, Set[real].univ) = by(L.real_integrable_restrict_univ, hf)
+    gint: real_integrable_on(g, Set[real].univ) = by(ge, g0)
+    for x in real:
+        if x in t:
+            xs: x in s = by(L.subsetE, ts, x in t)
+    tsub: all(implies(x in t, x in s) for x in real) = auto
+    if ~any(w in t for w in real):
+        none: ~any(w in t for w in real)
+        for y in real:
+            if y in t:
+                e9: any(w in t for w in real) = by(witness=y)
+                bad9: False = by(auto, e9, none)
+            ny: ~(y in t) = L.negI
+            em: (y in Set[real]()) == False = L.member_empty_simp
+            w9: (y in t) == (y in Set[real]()) = by(auto, ny, em)
+        te: t == Set[real]() = L.member_ext
+        n0: real_integrable_on(f, Set[real]()) = L.real_integrable_on_empty
+        r0: real_integrable_on(f, t) = by(te, n0)
+    else:
+        ex0: any(w in t for w in real) = auto
+        w0 = choose(ex0)
+        w0t: w0 in t = auto
+        if t == Set[real]():
+            et: t == Set[real]()
+            a0: w0 in Set[real]() = by(et, w0t)
+            nm: (w0 in Set[real]()) == False = L.member_empty_simp
+            bad0: False = by(auto, a0, nm)
+        tne: ~(t == Set[real]()) = L.negI
+        c = inf(t)
+        d = sup(t)
+        if any(all(implies(x in t, p <= x) for x in real) for p in real):
+            below: any(all(implies(x in t, p <= x) for x in real) for p in real)
+            for x in real:
+                if x in t:
+                    bb: any(all(implies(z in t, p <= z) for z in real) for p in real) = below
+                    p = choose(bb)
+                    pd: all(implies(z in t, p <= z) for z in real) = auto
+                    rx: x <= x = linarith
+                    cx: inf(t) <= x = L.real_inf_le(x in t, rx, pd)
+            clb: all(implies(x in t, c <= x) for x in real) = auto
+            if any(all(implies(x in t, x <= q) for x in real) for q in real):
+                above: any(all(implies(x in t, x <= q) for x in real) for q in real)
+                for x in real:
+                    if x in t:
+                        aa: any(all(implies(z in t, z <= q) for z in real) for q in real) = above
+                        q = choose(aa)
+                        qd: all(implies(z in t, z <= q) for z in real) = auto
+                        rx: x <= x = linarith
+                        xd: x <= sup(t) = L.real_le_sup(x in t, rx, qd)
+                dub: all(implies(x in t, x <= d) for x in real) = auto
+                exg2: any(all(g2(x) == (f(x) if x in s or x == c or x == d else 0) for x in real) for g2 in Fn[real, real]) = by(witness=Fn[real, real](lambda x: f(x) if x in s or x == c or x == d else 0))
+                g2 = choose(exg2)
+                g2d: all(g2(x) == (f(x) if x in s or x == c or x == d else 0) for x in real) = auto
+                N = insert(c, insert(d, Set[real]()))
+                n1: real_negligible(insert(d, Set[real]())) = L.real_negligible_sing
+                n2: (real_negligible(N)) == real_negligible(insert(d, Set[real]())) = L.real_negligible_insert
+                nN: real_negligible(N) = by(n2, n1)
+                for x in real:
+                    if x in Set[real].univ - N:
+                        md: x in Set[real].univ and ~(x in N) = by(L.member_diff)
+                        nx: ~(x in N) = L.conjD2(md)
+                        m1: (x in N) == (x == c or x in insert(d, Set[real]())) = L.member_insert
+                        m2: (x in insert(d, Set[real]())) == (x == d or x in Set[real]()) = L.member_insert
+                        nc: ~(x == c) = by(blast, m1, nx)
+                        ndd: ~(x == d) = by(blast, m1, m2, nx)
+                        v: g2(x) == (f(x) if x in s or x == c or x == d else 0) = g2d
+                        u: g(x) == (f(x) if x in s else 0) = gd
+                        if x in s:
+                            h1: x in s or x == c or x == d = by(blast, x in s)
+                            p1: (f(x) if x in s or x == c or x == d else 0) == f(x) = L.if_P1
+                            p2: (f(x) if x in s else 0) == f(x) = L.if_P1
+                            e: g2(x) == g(x) = by(v, u, p1, p2)
+                        else:
+                            h2: ~(x in s or x == c or x == d) = by(blast, ~(x in s), nc, ndd)
+                            q1: (f(x) if x in s or x == c or x == d else 0) == 0 = L.if_not_P1
+                            q2: (f(x) if x in s else 0) == 0 = L.if_not_P1
+                            e: g2(x) == g(x) = by(v, u, q1, q2)
+                al: all(implies(x in Set[real].univ - N, g2(x) == g(x)) for x in real) = auto
+                g2int: real_integrable_on(g2, Set[real].univ) = L.real_integrable_spike(nN, al, gint)
+                I = real_closed_interval(c, d)
+                su: I <= Set[real].univ = L.subset_univ
+                g2I: real_integrable_on(g2, I) = L.real_integrable_on_subinterval(g2int, su)
+                for x in real:
+                    if x in I:
+                        xc: c <= x and x <= d = by(L.in_real_closed_interval, x in I)
+                        cx: c <= x = L.conjD1(xc)
+                        xd: x <= d = L.conjD2(xc)
+                        v: g2(x) == (f(x) if x in s or x == c or x == d else 0) = g2d
+                        if ~(x == c or x == d):
+                            lt1: inf(t) < x = by(arith, cx, ~(x == c or x == d))
+                            lt2: x < sup(t) = by(arith, xd, ~(x == c or x == d))
+                            exlb: any(all(implies(z in t, p <= z) for z in real) for p in real) = below
+                            ap1: any(y in t and y < x for y in real) = by(L.inf_approach, tne, exlb, lt1)
+                            y = choose(ap1)
+                            yt: y in t = auto
+                            yx: y < x = auto
+                            exub: any(all(implies(z in t, z <= q) for z in real) for q in real) = above
+                            ap2: any(z in t and x < z for z in real) = by(L.sup_approach, tne, exub, lt2)
+                            z = choose(ap2)
+                            zt: z in t = auto
+                            xz: x < z = auto
+                            l1: y <= x = linarith(yx)
+                            l2: x <= z = linarith(xz)
+                            xt: x in t = int3(y, z, x)
+                            xs: x in s = tsub
+                        h1: x in s or x == c or x == d = by(blast, xs)
+                        p1: (f(x) if x in s or x == c or x == d else 0) == f(x) = L.if_P1
+                        e: g2(x) == f(x) = by(v, p1)
+                alI: all(implies(x in I, g2(x) == f(x)) for x in real) = auto
+                fI: real_integrable_on(f, I) = L.real_integrable_eq(alI, g2I)
+                for x in real:
+                    if x in diff(I, t) | diff(t, I):
+                        u1: (x in diff(I, t) | diff(t, I)) == (x in diff(I, t) or x in diff(t, I)) = L.member_union_iff
+                        u2: (x in diff(I, t)) == (x in I and ~(x in t)) = L.member_diff
+                        u3: (x in diff(t, I)) == (x in t and ~(x in I)) = L.member_diff
+                        if x in t:
+                            cj: c <= x and x <= d = L.conjI(clb, dub)
+                            xi: x in I = by(L.in_real_closed_interval, cj)
+                            bad: False = by(blast, u1, u2, u3, x in diff(I, t) | diff(t, I), x in t, xi)
+                        nt: ~(x in t) = L.negI
+                        xI: x in I = by(blast, u1, u2, u3, x in diff(I, t) | diff(t, I), nt)
+                        xc: c <= x and x <= d = by(L.in_real_closed_interval, xI)
+                        cx: c <= x = L.conjD1(xc)
+                        xd: x <= d = L.conjD2(xc)
+                        if ~(x == c or x == d):
+                            lt1: inf(t) < x = by(arith, cx, ~(x == c or x == d))
+                            lt2: x < sup(t) = by(arith, xd, ~(x == c or x == d))
+                            exlb: any(all(implies(z in t, p <= z) for z in real) for p in real) = below
+                            ap1: any(y in t and y < x for y in real) = by(L.inf_approach, tne, exlb, lt1)
+                            y = choose(ap1)
+                            yt: y in t = auto
+                            yx: y < x = auto
+                            exub: any(all(implies(z in t, z <= q) for z in real) for q in real) = above
+                            ap2: any(z in t and x < z for z in real) = by(L.sup_approach, tne, exub, lt2)
+                            z = choose(ap2)
+                            zt: z in t = auto
+                            xz: x < z = auto
+                            l1: y <= x = linarith(yx)
+                            l2: x <= z = linarith(xz)
+                            xt: x in t = int3(y, z, x)
+                            bad2: False = by(auto, xt, nt)
+                        cd: x == c or x == d = by(blast, bad2)
+                        m1: (x in N) == (x == c or x in insert(d, Set[real]())) = L.member_insert
+                        m2: (x in insert(d, Set[real]())) == (x == d or x in Set[real]()) = L.member_insert
+                        xN: x in N = by(blast, m1, m2, cd)
+                alN: all(implies(x in diff(I, t) | diff(t, I), x in N) for x in real) = auto
+                subN: diff(I, t) | diff(t, I) <= N = by(L.subsetI, alN)
+                ng: real_negligible(diff(I, t) | diff(t, I)) = L.real_negligible_subset(nN, subN)
+                r1: real_integrable_on(f, t) = L.real_integrable_spike_set(ng, fI)
+            else:
+                nab: ~any(all(implies(x in t, x <= q) for x in real) for q in real)
+                exg3: any(all(g3(x) == (f(x) if x in s or x == c else 0) for x in real) for g3 in Fn[real, real]) = by(witness=Fn[real, real](lambda x: f(x) if x in s or x == c else 0))
+                g3 = choose(exg3)
+                g3d: all(g3(x) == (f(x) if x in s or x == c else 0) for x in real) = auto
+                N = insert(c, Set[real]())
+                nN: real_negligible(N) = L.real_negligible_sing
+                for x in real:
+                    if x in Set[real].univ - N:
+                        md: x in Set[real].univ and ~(x in N) = by(L.member_diff)
+                        nx: ~(x in N) = L.conjD2(md)
+                        m1: (x in N) == (x == c or x in Set[real]()) = L.member_insert
+                        nc: ~(x == c) = by(blast, m1, nx)
+                        v: g3(x) == (f(x) if x in s or x == c else 0) = g3d
+                        u: g(x) == (f(x) if x in s else 0) = gd
+                        if x in s:
+                            h1: x in s or x == c = by(blast, x in s)
+                            p1: (f(x) if x in s or x == c else 0) == f(x) = L.if_P1
+                            p2: (f(x) if x in s else 0) == f(x) = L.if_P1
+                            e: g3(x) == g(x) = by(v, u, p1, p2)
+                        else:
+                            h2: ~(x in s or x == c) = by(blast, ~(x in s), nc)
+                            q1: (f(x) if x in s or x == c else 0) == 0 = L.if_not_P1
+                            q2: (f(x) if x in s else 0) == 0 = L.if_not_P1
+                            e: g3(x) == g(x) = by(v, u, q1, q2)
+                al: all(implies(x in Set[real].univ - N, g3(x) == g(x)) for x in real) = auto
+                g3int: real_integrable_on(g3, Set[real].univ) = L.real_integrable_spike(nN, al, gint)
+                H = {y for y in real if c <= y}
+                g3H: real_integrable_on(g3, H) = L.real_integrable_on_halfline(g3int)
+                for x in real:
+                    if x in H:
+                        mH0: (x in H) == (c <= x) = L.member_collect
+                        cx: c <= x = by(auto, mH0, x in H)
+                        v: g3(x) == (f(x) if x in s or x == c else 0) = g3d
+                        if ~(x == c):
+                            lt1: inf(t) < x = by(arith, cx, ~(x == c))
+                            exlb: any(all(implies(z in t, p <= z) for z in real) for p in real) = below
+                            ap1: any(y in t and y < x for y in real) = by(L.inf_approach, tne, exlb, lt1)
+                            y = choose(ap1)
+                            yt: y in t = auto
+                            yx: y < x = auto
+                            if ~any(z in t and x < z for z in real):
+                                nz: ~any(z in t and x < z for z in real)
+                                for z in real:
+                                    if z in t:
+                                        if ~(z <= x):
+                                            lz: x < z = by(arith, ~(z <= x))
+                                            cz: z in t and x < z = L.conjI(z in t, lz)
+                                            ez: any(w in t and x < w for w in real) = by(witness=z)
+                                            bz: False = by(auto, ez, nz)
+                                        nn1: ~(~(z <= x)) = L.negI
+                                        zle: z <= x = by(blast, nn1)
+                                alz: all(implies(z in t, z <= x) for z in real) = auto
+                                eq: any(all(implies(z in t, z <= q) for z in real) for q in real) = by(witness=x)
+                                bad5: False = by(auto, eq, nab)
+                            nn2: ~(~any(z in t and x < z for z in real)) = L.negI
+                            ap2: any(z in t and x < z for z in real) = by(blast, nn2)
+                            z = choose(ap2)
+                            zt: z in t = auto
+                            xz: x < z = auto
+                            l1: y <= x = linarith(yx)
+                            l2: x <= z = linarith(xz)
+                            xt: x in t = int3(y, z, x)
+                            xs: x in s = tsub
+                        h1: x in s or x == c = by(blast, xs)
+                        p1: (f(x) if x in s or x == c else 0) == f(x) = L.if_P1
+                        e: g3(x) == f(x) = by(v, p1)
+                alH: all(implies(x in H, g3(x) == f(x)) for x in real) = auto
+                fH: real_integrable_on(f, H) = L.real_integrable_eq(alH, g3H)
+                for x in real:
+                    if x in diff(H, t) | diff(t, H):
+                        u1: (x in diff(H, t) | diff(t, H)) == (x in diff(H, t) or x in diff(t, H)) = L.member_union_iff
+                        u2: (x in diff(H, t)) == (x in H and ~(x in t)) = L.member_diff
+                        u3: (x in diff(t, H)) == (x in t and ~(x in H)) = L.member_diff
+                        mH: (x in H) == (c <= x) = L.member_collect
+                        if x in t:
+                            cx: c <= x = clb
+                            xi: x in H = by(auto, mH, cx)
+                            bad: False = by(blast, u1, u2, u3, x in diff(H, t) | diff(t, H), x in t, xi)
+                        nt: ~(x in t) = L.negI
+                        xH: x in H = by(blast, u1, u2, u3, x in diff(H, t) | diff(t, H), nt)
+                        cx2: c <= x = by(auto, mH, xH)
+                        if ~(x == c):
+                            lt1: inf(t) < x = by(arith, cx2, ~(x == c))
+                            exlb: any(all(implies(z in t, p <= z) for z in real) for p in real) = below
+                            ap1: any(y in t and y < x for y in real) = by(L.inf_approach, tne, exlb, lt1)
+                            y = choose(ap1)
+                            yt: y in t = auto
+                            yx: y < x = auto
+                            if ~any(z in t and x < z for z in real):
+                                nz: ~any(z in t and x < z for z in real)
+                                for z in real:
+                                    if z in t:
+                                        if ~(z <= x):
+                                            lz: x < z = by(arith, ~(z <= x))
+                                            cz: z in t and x < z = L.conjI(z in t, lz)
+                                            ez: any(w in t and x < w for w in real) = by(witness=z)
+                                            bz: False = by(auto, ez, nz)
+                                        nn1: ~(~(z <= x)) = L.negI
+                                        zle: z <= x = by(blast, nn1)
+                                alz: all(implies(z in t, z <= x) for z in real) = auto
+                                eq: any(all(implies(z in t, z <= q) for z in real) for q in real) = by(witness=x)
+                                bad5: False = by(auto, eq, nab)
+                            nn2: ~(~any(z in t and x < z for z in real)) = L.negI
+                            ap2: any(z in t and x < z for z in real) = by(blast, nn2)
+                            z = choose(ap2)
+                            zt: z in t = auto
+                            xz: x < z = auto
+                            l1: y <= x = linarith(yx)
+                            l2: x <= z = linarith(xz)
+                            xt: x in t = int3(y, z, x)
+                            bad2: False = by(auto, xt, nt)
+                        cd: x == c = by(blast, bad2)
+                        m1: (x in N) == (x == c or x in Set[real]()) = L.member_insert
+                        xN: x in N = by(blast, m1, cd)
+                alN: all(implies(x in diff(H, t) | diff(t, H), x in N) for x in real) = auto
+                subN: diff(H, t) | diff(t, H) <= N = by(L.subsetI, alN)
+                ng: real_negligible(diff(H, t) | diff(t, H)) = L.real_negligible_subset(nN, subN)
+                r2: real_integrable_on(f, t) = L.real_integrable_spike_set(ng, fH)
+        else:
+            nbe: ~any(all(implies(x in t, p <= x) for x in real) for p in real)
+            for x in real:
+                if ~any(y in t and y < x for y in real):
+                    ny: ~any(y in t and y < x for y in real)
+                    for y in real:
+                        if y in t:
+                            if ~(x <= y):
+                                ly: y < x = by(arith, ~(x <= y))
+                                cy: y in t and y < x = L.conjI(y in t, ly)
+                                ey: any(w in t and w < x for w in real) = by(witness=y)
+                                by0: False = by(auto, ey, ny)
+                            nn: ~(~(x <= y)) = L.negI
+                            xy: x <= y = by(blast, nn)
+                    aly: all(implies(y in t, x <= y) for y in real) = auto
+                    exl: any(all(implies(y in t, p <= y) for y in real) for p in real) = by(witness=x)
+                    bad6: False = by(auto, exl, nbe)
+                nn3: ~(~any(y in t and y < x for y in real)) = L.negI
+                lo1: any(y in t and y < x for y in real) = by(blast, nn3)
+            exlo: all(any(y in t and y < x for y in real) for x in real) = auto
+            if any(all(implies(x in t, x <= q) for x in real) for q in real):
+                above: any(all(implies(x in t, x <= q) for x in real) for q in real)
+                for x in real:
+                    if x in t:
+                        aa: any(all(implies(z in t, z <= q) for z in real) for q in real) = above
+                        q = choose(aa)
+                        qd: all(implies(z in t, z <= q) for z in real) = auto
+                        rx: x <= x = linarith
+                        xd: x <= sup(t) = L.real_le_sup(x in t, rx, qd)
+                dub: all(implies(x in t, x <= d) for x in real) = auto
+                exg4: any(all(g4(x) == (f(x) if x in s or x == d else 0) for x in real) for g4 in Fn[real, real]) = by(witness=Fn[real, real](lambda x: f(x) if x in s or x == d else 0))
+                g4 = choose(exg4)
+                g4d: all(g4(x) == (f(x) if x in s or x == d else 0) for x in real) = auto
+                N = insert(d, Set[real]())
+                nN: real_negligible(N) = L.real_negligible_sing
+                for x in real:
+                    if x in Set[real].univ - N:
+                        md: x in Set[real].univ and ~(x in N) = by(L.member_diff)
+                        nx: ~(x in N) = L.conjD2(md)
+                        m1: (x in N) == (x == d or x in Set[real]()) = L.member_insert
+                        nc: ~(x == d) = by(blast, m1, nx)
+                        v: g4(x) == (f(x) if x in s or x == d else 0) = g4d
+                        u: g(x) == (f(x) if x in s else 0) = gd
+                        if x in s:
+                            h1: x in s or x == d = by(blast, x in s)
+                            p1: (f(x) if x in s or x == d else 0) == f(x) = L.if_P1
+                            p2: (f(x) if x in s else 0) == f(x) = L.if_P1
+                            e: g4(x) == g(x) = by(v, u, p1, p2)
+                        else:
+                            h2: ~(x in s or x == d) = by(blast, ~(x in s), nc)
+                            q1: (f(x) if x in s or x == d else 0) == 0 = L.if_not_P1
+                            q2: (f(x) if x in s else 0) == 0 = L.if_not_P1
+                            e: g4(x) == g(x) = by(v, u, q1, q2)
+                al: all(implies(x in Set[real].univ - N, g4(x) == g(x)) for x in real) = auto
+                g4int: real_integrable_on(g4, Set[real].univ) = L.real_integrable_spike(nN, al, gint)
+                exn: any(all(n(y) == -y for y in real) for n in Fn[real, real]) = by(witness=Fn[real, real](lambda y: -y))
+                nf0 = choose(exn)
+                nfd: all(nf0(y) == -y for y in real) = auto
+                for y in real:
+                    nv: nf0(y) == uminus(y) = nfd
+                nfu: nf0 == uminus = L.extension
+                for x in real:
+                    m: (x in image(nf0, Set[real].univ)) == any(x == nf0(y) and y in Set[real].univ for y in real) = L.in_image
+                    nx: nf0(-x) == -(-x) = nfd
+                    xx: x == -(-x) == nf0(-x) = by(ring, nx)
+                    nu: -x in Set[real].univ = L.member_univ
+                    cj: x == nf0(-x) and -x in Set[real].univ = L.conjI(xx, nu)
+                    ex: any(x == nf0(y) and y in Set[real].univ for y in real) = by(witness=-x)
+                    xi: x in image(nf0, Set[real].univ) = by(m, ex)
+                    xu: x in Set[real].univ = L.member_univ
+                    e: (x in image(nf0, Set[real].univ)) == (x in Set[real].univ) = by(blast, xi, xu)
+                imu: image(nf0, Set[real].univ) == Set[real].univ = L.member_ext
+                k4: real_integrable_on(g4, image(nf0, Set[real].univ)) = by(imu, g4int)
+                r4: real_integrable_on(lambda x: g4(-x), Set[real].univ) = by(L.real_integrable_reflect_gen, nfu, k4)
+                H = {y for y in real if -d <= y}
+                g4H: real_integrable_on(lambda x: g4(-x), H) = L.real_integrable_on_halfline(r4)
+                K = {y for y in real if y <= d}
+                for x in real:
+                    m: (x in image(nf0, H)) == any(x == nf0(y) and y in H for y in real) = L.in_image
+                    mK: (x in K) == (x <= d) = L.member_collect
+                    if x <= d:
+                        nx: nf0(-x) == -(-x) = nfd
+                        xx: x == -(-x) == nf0(-x) = by(ring, nx)
+                        le: -d <= -x = linarith(x <= d)
+                        nu: -x in H = by(L.member_collect, le)
+                        cj: x == nf0(-x) and -x in H = L.conjI(xx, nu)
+                        ex: any(x == nf0(y) and y in H for y in real) = by(witness=-x)
+                        xi: x in image(nf0, H) = by(m, ex)
+                        e: (x in image(nf0, H)) == (x in K) = by(blast, xi, mK, x <= d)
+                    else:
+                        if x in image(nf0, H):
+                            ex: any(x == nf0(y) and y in H for y in real) = by(auto, m, x in image(nf0, H))
+                            y = choose(ex)
+                            xn: x == nf0(y) = auto
+                            ny2: nf0(y) == -y = nfd
+                            xy: x == -y = by(xn, ny2)
+                            yH: y in H = auto
+                            dy: -d <= y = by(L.member_collect, yH)
+                            bad7: False = by(linarith, xy, dy, ~(x <= d))
+                        ni: ~(x in image(nf0, H)) = L.negI
+                        e: (x in image(nf0, H)) == (x in K) = by(blast, ni, mK, ~(x <= d))
+                imH: image(nf0, H) == K = L.member_ext
+                rh: real_integrable_on(lambda x: g4(-x), H) == real_integrable_on(g4, image(nf0, H)) = by(nfu, L.real_integrable_reflect_gen)
+                k5: real_integrable_on(g4, image(nf0, H)) = by(rh, g4H)
+                g4K: real_integrable_on(g4, K) = by(imH, k5)
+                for x in real:
+                    if x in K:
+                        mK0: (x in K) == (x <= d) = L.member_collect
+                        xd: x <= d = by(auto, mK0, x in K)
+                        v: g4(x) == (f(x) if x in s or x == d else 0) = g4d
+                        if ~(x == d):
+                            lt2: x < sup(t) = by(arith, xd, ~(x == d))
+                            exub: any(all(implies(z in t, z <= q) for z in real) for q in real) = above
+                            ap2: any(z in t and x < z for z in real) = by(L.sup_approach, tne, exub, lt2)
+                            z = choose(ap2)
+                            zt: z in t = auto
+                            xz: x < z = auto
+                            ap1: any(y in t and y < x for y in real) = exlo
+                            y = choose(ap1)
+                            yt: y in t = auto
+                            yx: y < x = auto
+                            l1: y <= x = linarith(yx)
+                            l2: x <= z = linarith(xz)
+                            xt: x in t = int3(y, z, x)
+                            xs: x in s = tsub
+                        h1: x in s or x == d = by(blast, xs)
+                        p1: (f(x) if x in s or x == d else 0) == f(x) = L.if_P1
+                        e: g4(x) == f(x) = by(v, p1)
+                alK: all(implies(x in K, g4(x) == f(x)) for x in real) = auto
+                fK: real_integrable_on(f, K) = L.real_integrable_eq(alK, g4K)
+                for x in real:
+                    if x in diff(K, t) | diff(t, K):
+                        u1: (x in diff(K, t) | diff(t, K)) == (x in diff(K, t) or x in diff(t, K)) = L.member_union_iff
+                        u2: (x in diff(K, t)) == (x in K and ~(x in t)) = L.member_diff
+                        u3: (x in diff(t, K)) == (x in t and ~(x in K)) = L.member_diff
+                        mK: (x in K) == (x <= d) = L.member_collect
+                        if x in t:
+                            xd: x <= d = dub
+                            xi: x in K = by(auto, mK, xd)
+                            bad: False = by(blast, u1, u2, u3, x in diff(K, t) | diff(t, K), x in t, xi)
+                        nt: ~(x in t) = L.negI
+                        xK: x in K = by(blast, u1, u2, u3, x in diff(K, t) | diff(t, K), nt)
+                        xd2: x <= d = by(auto, mK, xK)
+                        if ~(x == d):
+                            lt2: x < sup(t) = by(arith, xd2, ~(x == d))
+                            exub: any(all(implies(z in t, z <= q) for z in real) for q in real) = above
+                            ap2: any(z in t and x < z for z in real) = by(L.sup_approach, tne, exub, lt2)
+                            z = choose(ap2)
+                            zt: z in t = auto
+                            xz: x < z = auto
+                            ap1: any(y in t and y < x for y in real) = exlo
+                            y = choose(ap1)
+                            yt: y in t = auto
+                            yx: y < x = auto
+                            l1: y <= x = linarith(yx)
+                            l2: x <= z = linarith(xz)
+                            xt: x in t = int3(y, z, x)
+                            bad2: False = by(auto, xt, nt)
+                        cd: x == d = by(blast, bad2)
+                        m1: (x in N) == (x == d or x in Set[real]()) = L.member_insert
+                        xN: x in N = by(blast, m1, cd)
+                alN: all(implies(x in diff(K, t) | diff(t, K), x in N) for x in real) = auto
+                subN: diff(K, t) | diff(t, K) <= N = by(L.subsetI, alN)
+                ng: real_negligible(diff(K, t) | diff(t, K)) = L.real_negligible_subset(nN, subN)
+                r3: real_integrable_on(f, t) = L.real_integrable_spike_set(ng, fK)
+            else:
+                nab2: ~any(all(implies(x in t, x <= q) for x in real) for q in real)
+                for x in real:
+                    if ~any(z in t and x < z for z in real):
+                        nz: ~any(z in t and x < z for z in real)
+                        for z in real:
+                            if z in t:
+                                if ~(z <= x):
+                                    lz: x < z = by(arith, ~(z <= x))
+                                    cz: z in t and x < z = L.conjI(z in t, lz)
+                                    ez: any(w in t and x < w for w in real) = by(witness=z)
+                                    bz: False = by(auto, ez, nz)
+                                nn1: ~(~(z <= x)) = L.negI
+                                zle: z <= x = by(blast, nn1)
+                        alz: all(implies(z in t, z <= x) for z in real) = auto
+                        eq: any(all(implies(z in t, z <= q) for z in real) for q in real) = by(witness=x)
+                        bad5: False = by(auto, eq, nab2)
+                    nn2: ~(~any(z in t and x < z for z in real)) = L.negI
+                    ap2: any(z in t and x < z for z in real) = by(blast, nn2)
+                    z = choose(ap2)
+                    zt: z in t = auto
+                    xz: x < z = auto
+                    ap1: any(y in t and y < x for y in real) = exlo
+                    y = choose(ap1)
+                    yt: y in t = auto
+                    yx: y < x = auto
+                    l1: y <= x = linarith(yx)
+                    l2: x <= z = linarith(xz)
+                    xt: x in t = int3(y, z, x)
+                    xs: x in s = tsub
+                    e: (x in t) == (x in s) = by(blast, xt, xs)
+                te: t == s = L.member_ext
+                r4: real_integrable_on(f, t) = by(te, hf)
