@@ -67,6 +67,8 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - 56 of the 59 `holpy.integral` tests marked as expected failures run normally again and compare
   each result with a numerical value. Three keep the mark, each with the name of the missing
   feature.
+- **A pyproof module's `save` writes one proof line per text line** (pyproof), like the library's
+  files. The files take about a third less space.
 
 ### Fixed
 
@@ -105,6 +107,9 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   are equal whatever order their monomials were given in.
 - `holpy.integral.slagle` uses the current rules again. Dividing polynomials and eliminating
   `abs` are still missing there.
+- **More printed proofs can be read back** (syntax). Where a type had to be written out, it could be
+  asked for on a set or list in brackets, an `if` or an image, where it is not printed. It is now
+  written on a variable inside. Expansions of stored proofs to primitive rules had such lines.
 
 ## [0.4.0] - 2026-12-25
 

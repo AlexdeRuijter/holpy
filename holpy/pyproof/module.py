@@ -9,7 +9,6 @@ loads such a file and has the kernel check every proof in it.
 
 from __future__ import annotations
 
-import json
 import types
 from contextlib import contextmanager
 from dataclasses import dataclass, field
@@ -21,7 +20,7 @@ from holpy.kernel.proof import Proof
 from holpy.kernel.report import ProofReport
 from holpy.logic import basic, context
 from holpy.pyproof import session
-from holpy.proofs import levels
+from holpy.proofs import levels, write_theory
 from holpy.pyproof.api import LazyTheorem
 from holpy.pyproof.registries import reachable, scoped
 from holpy.pyproof.definitions import CompiledDefinition, LazyDefinition
@@ -220,7 +219,7 @@ class CompiledModule:
         data = self.export(allow_unproved=allow_unproved)
         path = Path(directory) / f"{self.name}.json"
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        write_theory(path, data)
         return path
 
 
