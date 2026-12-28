@@ -158,6 +158,11 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   `by(z3)` could do them in one step. See `docs/z3.md`.
 - **`scripts/replace_z3.py`** replaces the `z3` steps in stored proofs by kernel steps, for the
   library or for theory files elsewhere (`--dir`).
+- **Limits, series and continuity proved** (library, `realanalysis`, `metric`). 91 statements
+  that had no proof are proved: limits of sequences and series, convergent and alternating
+  series, Cauchy products, Abel's limit theorem, continuity, uniform continuity, compactness
+  and Dini's theorem. No new import. Some statements moved later in their file, unchanged, so
+  that their proofs can cite what they need.
 
 ### Changed
 
@@ -192,6 +197,9 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   replays without `z3-solver`.
 
 ### Fixed
+
+- `real_continuous_on_cases` and `real_continuous_on_cases_open` were false: they asked `f`, not
+  `g`, to be continuous on the second set. They now say what HOL Light's theorems say.
 
 - **17 wrong rules on calculus corrected** (library: `realseries`, `transcendentals`,
   `realintegral`). None of them had a proof: 15 are false, and
