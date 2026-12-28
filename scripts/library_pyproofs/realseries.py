@@ -1716,6 +1716,9 @@ def agm(k: Set[a], n: nat, x: Fn[a, real]):
 # Secant and derivative tests for convexity.
 
 NEW += [
+    ("has_real_derivative_increasing_imp", {"name": "is_realinterval_limit_point", "ty": "thm",
+                                            "vars": {"d": "real", "s": "real set", "x": "real"},
+                                            "prop": "is_realinterval s ⟶ ¬(∃a. s = {a}) ⟶ x ∈ s ⟶ 0 < d ⟶ (∃z. z ∈ s ∧ 0 < abs (z - x) ∧ abs (z - x) < d)"}),
     ("real_convex_on_continuous", {"name": "real_segment_param_in", "ty": "thm",
                                    "vars": {"a": "real", "b": "real", "u": "real"},
                                    "prop": "0 ≤ u ⟶ u ≤ 1 ⟶ (1 - u) * a + u * b ∈ closed_real_segment a b"}),
@@ -2060,3 +2063,567 @@ def real_derivative_within_quotient(e: real, f: Fn[real, real], f1: real, s: Set
     t: tendsto_real(lambda y: (f(y) - f(x)) / (y - x), f1, within(atreal(x), s)) = by(L.has_real_derivative_withinreal, hf)
     k: all(implies(0 < e2, any(0 < d and all(implies(y in s, implies(0 < abs(y - x), implies(abs(y - x) < d, abs((f(y) - f(x)) / (y - x) - f1) < e2))) for y in real) for d in real)) for e2 in real) = by(L.reallim_withinreal, t)
     return by(k, e0)
+
+
+@theorem(theory="realseries")
+def real_convex_lower_real_interval(f: Fn[real, real], a: real, b: real, x: real):
+    given(hf=real_convex_on(f, real_closed_interval(a, b)), hx=x in real_closed_interval(a, b))
+    show(f(x) <= max(f(a), f(b)))
+    bx: a <= x and x <= b = by(L.in_real_closed_interval, hx)
+    ab: a <= b = by(linarith, bx)
+    aa: a <= a and a <= b = by(auto, ab)
+    ia: a in real_closed_interval(a, b) = by(L.in_real_closed_interval, aa)
+    bb: a <= b and b <= b = by(auto, ab)
+    ib: b in real_closed_interval(a, b) = by(L.in_real_closed_interval, bb)
+    sub: real_closed_interval(a, b) <= closed_real_segment(a, b) = L.closed_real_interval_subset_real_segment
+    xs: x in closed_real_segment(a, b) = L.subsetE(sub, hx)
+    return L.real_convex_lower_real_segment(hf, ia, ib, xs)
+
+
+@theorem(theory="realseries")
+def real_convex_on_derivative_secant_imp(f: Fn[real, real], f1: real, s: Set[real], x: real, y: real):
+    given(hf=real_convex_on(f, s), seg=closed_real_segment(x, y) <= s,
+          hd=has_real_derivative(f, f1, within(atreal(x), s)))
+    show(f1 * (y - x) <= f(y) - f(x))
+    xs: x in s = L.subsetE(seg, L.ends_in_real_segment1(a=x, b=y))
+    ys: y in s = L.subsetE(seg, L.ends_in_real_segment2(a=x, b=y))
+    if y == x:
+        z1: f1 * (y - x) == f1 * 0 = by(y == x, auto)
+        z2: f1 * 0 == 0 = ring
+        z3: f(y) == f(x) = by(y == x)
+        r1: f1 * (y - x) <= f(y) - f(x) = linarith(z1, z2, z3)
+    else:
+        if ~(f1 * (y - x) <= f(y) - f(x)):
+            gap = f1 * (y - x) - (f(y) - f(x))
+            g0: 0 < gap = linarith(~(f1 * (y - x) <= f(y) - f(x)))
+            n0: 0 < abs(y - x) = by(arith, ~(y == x))
+            e = gap / (2 * abs(y - x))
+            e0: 0 < e = by(blast, g0, n0)
+            ex: any(0 < d and all(implies(z in s, implies(0 < abs(z - x), implies(abs(z - x) < d, abs((f(z) - f(x)) / (z - x) - f1) < e))) for z in real) for d in real) = L.real_derivative_within_quotient(hd, e0)
+            d, hdd = choose(ex)
+            d0: 0 < d = L.conjD1(hdd)
+            near: all(implies(z in s, implies(0 < abs(z - x), implies(abs(z - x) < d, abs((f(z) - f(x)) / (z - x) - f1) < e))) for z in real) = L.conjD2(hdd)
+            np: 0 < abs(y - x) + 1 = linarith(n0)
+            q0 = d / (abs(y - x) + 1)
+            qp: 0 < q0 = by(blast, d0, np)
+            one: 0 < 1 = linarith
+            tex: any(0 < t and t < 1 and t < q0 for t in real) = L.real_down2(one, qp)
+            t, ht = choose(tex)
+            t0: 0 < t = by(blast, ht)
+            t1: t < 1 = by(blast, ht)
+            tq: t < q0 = by(blast, ht)
+            qd: q0 * (abs(y - x) + 1) == d = by(blast, np)
+            m1: (abs(y - x) + 1) * t <= (abs(y - x) + 1) * q0 = by(L.real_le_lmul, np, tq)
+            m2: (abs(y - x) + 1) * t == t * abs(y - x) + t = ring
+            m3: (abs(y - x) + 1) * q0 == q0 * (abs(y - x) + 1) = ring
+            td: t * abs(y - x) < d = linarith(m1, m2, m3, qd, t0)
+            w0: 0 <= 1 - t = linarith(t1)
+            tw: 0 <= t = linarith(t0)
+            wv: 1 - t + t == 1 = ring
+            z = (1 - t) * x + t * y
+            zx: z - x == t * (y - x) = ring
+            at: abs(t) == t = by(arith, tw)
+            ab: abs(t * (y - x)) == abs(t) * abs(y - x) = L.real_abs_mul
+            az: abs(z - x) == t * abs(y - x) = by(zx, ab, at)
+            tpos: 0 < t * abs(y - x) = L.real_lt_mul(t0, n0)
+            zp: 0 < abs(z - x) = linarith(az, tpos)
+            zd: abs(z - x) < d = linarith(az, td)
+            t1le: t <= 1 = linarith(t1)
+            zi: z in closed_real_segment(x, y) = L.real_segment_param_in(a=x, b=y, u=t)
+            zs: z in s = L.subsetE(seg, zi)
+            q: abs((f(z) - f(x)) / (z - x) - f1) < e = near(z)
+            zne: ~(z - x == 0) = by(arith, zp)
+            Q = (f(z) - f(x)) / (z - x)
+            qe: Q * (z - x) == f(z) - f(x) = by(blast, zne)
+            cv: f(z) <= (1 - t) * f(x) + t * f(y) = L.real_convex_onD(hf, xs, ys, w0, tw, wv)
+            r0: (1 - t) * f(x) + t * f(y) == f(x) + t * (f(y) - f(x)) = ring
+            le0: f(z) - f(x) <= t * (f(y) - f(x)) = linarith(cv, r0)
+            r1: Q * (z - x) == Q * (t * (y - x)) = by(zx)
+            r2: Q * (t * (y - x)) == (Q * (y - x)) * t = ring
+            r3: t * (f(y) - f(x)) == (f(y) - f(x)) * t = ring
+            le1: (Q * (y - x)) * t <= (f(y) - f(x)) * t = linarith(le0, qe, r1, r2, r3)
+            le2: Q * (y - x) <= f(y) - f(x) = L.real_le_rcancel_imp(t0, le1)
+            dm: abs((Q - f1) * (y - x)) == abs(Q - f1) * abs(y - x) = L.real_abs_mul
+            pa: 0 <= abs(y - x) = L.real_abs_pos
+            ql: abs(Q - f1) <= e = linarith(q)
+            mm: abs(y - x) * abs(Q - f1) <= abs(y - x) * e = L.real_le_lmul(pa, ql)
+            c1: abs(y - x) * abs(Q - f1) == abs(Q - f1) * abs(y - x) = ring
+            eg: abs(y - x) * e * 2 == gap = by(blast, n0)
+            h0: -((Q - f1) * (y - x)) <= abs((Q - f1) * (y - x)) = arith
+            h0e: -((Q - f1) * (y - x)) == f1 * (y - x) - Q * (y - x) = ring
+            h1: f1 * (y - x) - Q * (y - x) <= abs((Q - f1) * (y - x)) = linarith(h0, h0e)
+            _: False = linarith(h1, dm, c1, mm, eg, le2, g0)
+        r2: f1 * (y - x) <= f(y) - f(x) = auto
+    return auto
+
+
+@theorem(theory="realseries")
+def real_convex_on_secant_derivative_imp(f: Fn[real, real], f1: real, s: Set[real], x: real, y: real):
+    given(hf=real_convex_on(f, s), seg=closed_real_segment(x, y) <= s,
+          hd=has_real_derivative(f, f1, within(atreal(y), s)))
+    show(f(y) - f(x) <= f1 * (y - x))
+    sym: closed_real_segment(y, x) == closed_real_segment(x, y) = L.closed_real_segment_sym
+    seg2: closed_real_segment(y, x) <= s = by(sym, seg)
+    k: f1 * (x - y) <= f(x) - f(y) = L.real_convex_on_derivative_secant_imp(hf, seg2, hd)
+    r: f1 * (x - y) == -(f1 * (y - x)) = ring
+    return linarith(k, r)
+
+
+@theorem(theory="realseries")
+def real_convex_on_derivative_imp(f: Fn[real, real], f1x: real, f1y: real, s: Set[real], x: real, y: real):
+    given(hf=real_convex_on(f, s), seg=closed_real_segment(x, y) <= s,
+          hx=has_real_derivative(f, f1x, within(atreal(x), s)),
+          hy=has_real_derivative(f, f1y, within(atreal(y), s)))
+    show(f1x * (y - x) <= f1y * (y - x))
+    a: f1x * (y - x) <= f(y) - f(x) = L.real_convex_on_derivative_secant_imp(hf, seg, hx)
+    b: f(y) - f(x) <= f1y * (y - x) = L.real_convex_on_secant_derivative_imp(hf, seg, hy)
+    return linarith(a, b)
+
+
+@theorem(theory="realseries")
+def real_convex_on_derivative_increasing_imp(f: Fn[real, real], f1x: real, f1y: real, s: Set[real], x: real, y: real):
+    given(hf=real_convex_on(f, s), sub=real_closed_interval(x, y) <= s,
+          hx=has_real_derivative(f, f1x, within(atreal(x), s)),
+          hy=has_real_derivative(f, f1y, within(atreal(y), s)),
+          xy=x < y)
+    show(f1x <= f1y)
+    le: x <= y = linarith(xy)
+    e: closed_real_segment(x, y) == real_closed_interval(x, y) = L.closed_real_segment_ordered(p=x, q=y)
+    seg: closed_real_segment(x, y) <= s = by(e, sub)
+    k: f1x * (y - x) <= f1y * (y - x) = L.real_convex_on_derivative_imp(hf, seg, hx, hy)
+    p: 0 < y - x = linarith(xy)
+    return L.real_le_rcancel_imp(p, k)
+
+
+@theorem(theory="realseries")
+def real_convex_on_derivative_secant(f: Fn[real, real], f1: Fn[real, real], s: Set[real]):
+    given(hs=is_realinterval(s), hd=all(implies(x in s, has_real_derivative(f, f1(x), within(atreal(x), s))) for x in real))
+    show(real_convex_on(f, s) == all(all(implies(x in s, implies(y in s, f1(x) * (y - x) <= f(y) - f(x))) for y in real) for x in real))
+    sg: all(implies(a in s, implies(b in s, closed_real_segment(a, b) <= s)) for a in real for b in real) = by(L.is_real_interval_contains_segment, hs)
+    if real_convex_on(f, s):
+        cvx: real_convex_on(f, s) = auto
+        for x in real:
+            for y in real:
+                if x in s:
+                    if y in s:
+                        seg: closed_real_segment(x, y) <= s = sg
+                        dx: has_real_derivative(f, f1(x), within(atreal(x), s)) = hd
+                        r: f1(x) * (y - x) <= f(y) - f(x) = L.real_convex_on_derivative_secant_imp(cvx, seg, dx)
+    if all(all(implies(x in s, implies(y in s, f1(x) * (y - x) <= f(y) - f(x))) for y in real) for x in real):
+        h: all(all(implies(x in s, implies(y in s, f1(x) * (y - x) <= f(y) - f(x))) for y in real) for x in real) = auto
+        for x in real:
+            for y in real:
+                for u in real:
+                    for v in real:
+                        if x in s:
+                            if y in s:
+                                if 0 <= u:
+                                    if 0 <= v:
+                                        if u + v == 1:
+                                            zs: u * x + v * y in s = L.real_convex_comb_in(hs, x in s, y in s, 0 <= u, 0 <= v, u + v == 1)
+                                            z = u * x + v * y
+                                            a: f1(z) * (x - z) <= f(x) - f(z) = h
+                                            b: f1(z) * (y - z) <= f(y) - f(z) = h
+                                            ma: u * (f1(z) * (x - z)) <= u * (f(x) - f(z)) = L.real_le_lmul(0 <= u, a)
+                                            mb: v * (f1(z) * (y - z)) <= v * (f(y) - f(z)) = L.real_le_lmul(0 <= v, b)
+                                            z0: u * (f1(z) * (x - z)) + v * (f1(z) * (y - z)) == f1(z) * (u * x + v * y - (u + v) * z) = ring
+                                            z1: (u + v) * z == 1 * z = by(u + v == 1)
+                                            z2: 1 * z == u * x + v * y = ring
+                                            z3: u * x + v * y - (u + v) * z == 0 = linarith(z1, z2)
+                                            z4: f1(z) * (u * x + v * y - (u + v) * z) == f1(z) * 0 = by(z3)
+                                            z5: f1(z) * 0 == 0 = ring
+                                            w0: u * (f(x) - f(z)) + v * (f(y) - f(z)) == u * f(x) + v * f(y) - (u + v) * f(z) = ring
+                                            w1: (u + v) * f(z) == 1 * f(z) = by(u + v == 1)
+                                            w2: 1 * f(z) == f(z) = ring
+                                            r: f(u * x + v * y) <= u * f(x) + v * f(y) = linarith(ma, mb, z0, z4, z5, w0, w1, w2)
+        cv: real_convex_on(f, s) = L.real_convex_onI
+    return auto
+
+
+@theorem(theory="realseries")
+def real_convex_on_secant_derivative(f: Fn[real, real], f1: Fn[real, real], s: Set[real]):
+    given(hs=is_realinterval(s), hd=all(implies(x in s, has_real_derivative(f, f1(x), within(atreal(x), s))) for x in real))
+    show(real_convex_on(f, s) == all(all(implies(x in s, implies(y in s, f(y) - f(x) <= f1(y) * (y - x))) for y in real) for x in real))
+    m: real_convex_on(f, s) == all(all(implies(x in s, implies(y in s, f1(x) * (y - x) <= f(y) - f(x))) for y in real) for x in real) = L.real_convex_on_derivative_secant(hs, hd)
+    if all(all(implies(x in s, implies(y in s, f1(x) * (y - x) <= f(y) - f(x))) for y in real) for x in real):
+        h: all(all(implies(x in s, implies(y in s, f1(x) * (y - x) <= f(y) - f(x))) for y in real) for x in real) = auto
+        for x in real:
+            for y in real:
+                if x in s:
+                    if y in s:
+                        a: f1(y) * (x - y) <= f(x) - f(y) = h
+                        e: f1(y) * (x - y) == -(f1(y) * (y - x)) = ring
+                        r: f(y) - f(x) <= f1(y) * (y - x) = linarith(a, e)
+        k2: all(all(implies(x in s, implies(y in s, f(y) - f(x) <= f1(y) * (y - x))) for y in real) for x in real) = auto
+    if all(all(implies(x in s, implies(y in s, f(y) - f(x) <= f1(y) * (y - x))) for y in real) for x in real):
+        g: all(all(implies(x in s, implies(y in s, f(y) - f(x) <= f1(y) * (y - x))) for y in real) for x in real) = auto
+        for x in real:
+            for y in real:
+                if x in s:
+                    if y in s:
+                        a: f(x) - f(y) <= f1(x) * (x - y) = g
+                        e: f1(x) * (x - y) == -(f1(x) * (y - x)) = ring
+                        r: f1(x) * (y - x) <= f(y) - f(x) = linarith(a, e)
+        k1: all(all(implies(x in s, implies(y in s, f1(x) * (y - x) <= f(y) - f(x))) for y in real) for x in real) = auto
+    return by(blast, m)
+
+
+@theorem(theory="realseries")
+def real_convex_on_derivatives(f: Fn[real, real], f1: Fn[real, real], s: Set[real]):
+    given(hs=is_realinterval(s), hd=all(implies(x in s, has_real_derivative(f, f1(x), within(atreal(x), s))) for x in real))
+    show(real_convex_on(f, s) == all(all(implies(x in s, implies(y in s, f1(x) * (y - x) <= f1(y) * (y - x))) for y in real) for x in real))
+    m: real_convex_on(f, s) == all(all(implies(x in s, implies(y in s, f1(x) * (y - x) <= f(y) - f(x))) for y in real) for x in real) = L.real_convex_on_derivative_secant(hs, hd)
+    m2: real_convex_on(f, s) == all(all(implies(x in s, implies(y in s, f(y) - f(x) <= f1(y) * (y - x))) for y in real) for x in real) = L.real_convex_on_secant_derivative(hs, hd)
+    sg: all(implies(a in s, implies(b in s, closed_real_segment(a, b) <= s)) for a in real for b in real) = by(L.is_real_interval_contains_segment, hs)
+    if real_convex_on(f, s):
+        k1: all(all(implies(x in s, implies(y in s, f1(x) * (y - x) <= f(y) - f(x))) for y in real) for x in real) = by(m, real_convex_on(f, s))
+        k2: all(all(implies(x in s, implies(y in s, f(y) - f(x) <= f1(y) * (y - x))) for y in real) for x in real) = by(m2, real_convex_on(f, s))
+        for x in real:
+            for y in real:
+                if x in s:
+                    if y in s:
+                        a: f1(x) * (y - x) <= f(y) - f(x) = k1
+                        b: f(y) - f(x) <= f1(y) * (y - x) = k2
+                        r: f1(x) * (y - x) <= f1(y) * (y - x) = linarith(a, b)
+    if all(all(implies(x in s, implies(y in s, f1(x) * (y - x) <= f1(y) * (y - x))) for y in real) for x in real):
+        h: all(all(implies(x in s, implies(y in s, f1(x) * (y - x) <= f1(y) * (y - x))) for y in real) for x in real) = auto
+        for p in real:
+            for q in real:
+                if p in s:
+                    if q in s:
+                        if p < q:
+                            seg: closed_real_segment(p, q) <= s = sg
+                            pq: p <= q = linarith
+                            es: closed_real_segment(p, q) == real_closed_interval(p, q) = L.closed_real_segment_ordered(p=p, q=q)
+                            sub: real_closed_interval(p, q) <= s = by(es, seg)
+                            for t in real:
+                                if t in real_closed_interval(p, q):
+                                    ts: t in s = L.subsetE(sub)
+                                    dt: has_real_derivative(f, f1(t), within(atreal(t), s)) = hd
+                                    dk: has_real_derivative(f, f1(t), within(atreal(t), real_closed_interval(p, q))) = L.has_real_derivative_within_subset(dt, sub)
+                            mv: any(z in real_open_interval(p, q) and f(q) - f(p) == f1(z) * (q - p) for z in real) = L.real_mvt_simple
+                            z = choose(mv)
+                            zo: z in real_open_interval(p, q) = auto
+                            ze: f(q) - f(p) == f1(z) * (q - p) = auto
+                            zb: p < z and z < q = by(L.in_real_open_interval, zo)
+                            zl: p < z = L.conjD1(zb)
+                            zr: z < q = L.conjD2(zb)
+                            zc: p <= z and z <= q = by(linarith, zl, zr)
+                            zi: z in real_closed_interval(p, q) = by(L.in_real_closed_interval, zc)
+                            zs: z in s = L.subsetE(sub, zi)
+                            lo: f1(p) * (z - p) <= f1(z) * (z - p) = h
+                            pz: 0 < z - p = linarith(zl)
+                            lo1: f1(p) <= f1(z) = L.real_le_rcancel_imp(pz, lo)
+                            hi: f1(z) * (q - z) <= f1(q) * (q - z) = h
+                            qz: 0 < q - z = linarith(zr)
+                            hi1: f1(z) <= f1(q) = L.real_le_rcancel_imp(qz, hi)
+                            n: 0 <= q - p = linarith(pq)
+                            a: (q - p) * f1(p) <= (q - p) * f1(z) = L.real_le_lmul(n, lo1)
+                            b: (q - p) * f1(z) <= (q - p) * f1(q) = L.real_le_lmul(n, hi1)
+                            c1: (q - p) * f1(p) == f1(p) * (q - p) = ring
+                            c2: (q - p) * f1(z) == f1(z) * (q - p) = ring
+                            c3: (q - p) * f1(q) == f1(q) * (q - p) = ring
+                            left: f1(p) * (q - p) <= f(q) - f(p) = linarith(a, c1, c2, ze)
+                            right: f(q) - f(p) <= f1(q) * (q - p) = linarith(b, c2, c3, ze)
+                            both: f1(p) * (q - p) <= f(q) - f(p) and f(q) - f(p) <= f1(q) * (q - p) = by(auto, left, right)
+        ord: all(all(implies(p in s, implies(q in s, implies(p < q, f1(p) * (q - p) <= f(q) - f(p) and f(q) - f(p) <= f1(q) * (q - p)))) for q in real) for p in real) = auto
+        for x in real:
+            for y in real:
+                if x in s:
+                    if y in s:
+                        if x < y:
+                            o1: f1(x) * (y - x) <= f(y) - f(x) and f(y) - f(x) <= f1(y) * (y - x) = ord
+                            r1: f1(x) * (y - x) <= f(y) - f(x) = L.conjD1(o1)
+                        else:
+                            if y < x:
+                                o2: f1(y) * (x - y) <= f(x) - f(y) and f(x) - f(y) <= f1(x) * (x - y) = ord
+                                b2: f(x) - f(y) <= f1(x) * (x - y) = L.conjD2(o2)
+                                e: f1(x) * (x - y) == -(f1(x) * (y - x)) = ring
+                                r2: f1(x) * (y - x) <= f(y) - f(x) = linarith(b2, e)
+                            else:
+                                xy: x == y = linarith
+                                z1: f1(x) * (y - x) == f1(x) * 0 = by(xy, auto)
+                                z2: f1(x) * 0 == 0 = ring
+                                z3: f(y) == f(x) = by(xy)
+                                r3: f1(x) * (y - x) <= f(y) - f(x) = linarith(z1, z2, z3)
+                            r4: f1(x) * (y - x) <= f(y) - f(x) = auto
+                        r: f1(x) * (y - x) <= f(y) - f(x) = auto
+        k3: all(all(implies(x in s, implies(y in s, f1(x) * (y - x) <= f(y) - f(x))) for y in real) for x in real) = auto
+        cv: real_convex_on(f, s) = by(m, k3)
+    return auto
+
+
+@theorem(theory="realseries")
+def real_convex_on_derivatives_increasing(f: Fn[real, real], f1: Fn[real, real], s: Set[real]):
+    given(hs=is_realinterval(s), hd=all(implies(x in s, has_real_derivative(f, f1(x), within(atreal(x), s))) for x in real))
+    show(real_convex_on(f, s) == all(all(implies(x in s, implies(y in s and x <= y, f1(x) <= f1(y))) for y in real) for x in real))
+    m: real_convex_on(f, s) == all(all(implies(x in s, implies(y in s, f1(x) * (y - x) <= f1(y) * (y - x))) for y in real) for x in real) = L.real_convex_on_derivatives(hs, hd)
+    if all(all(implies(x in s, implies(y in s, f1(x) * (y - x) <= f1(y) * (y - x))) for y in real) for x in real):
+        h: all(all(implies(x in s, implies(y in s, f1(x) * (y - x) <= f1(y) * (y - x))) for y in real) for x in real) = auto
+        for x in real:
+            for y in real:
+                if x in s:
+                    if y in s and x <= y:
+                        ys: y in s = auto
+                        xy: x <= y = auto
+                        k: f1(x) * (y - x) <= f1(y) * (y - x) = h(x, y)
+                        if x < y:
+                            p: 0 < y - x = linarith
+                            r1: f1(x) <= f1(y) = L.real_le_rcancel_imp(p, k)
+                        else:
+                            e: x == y = linarith(xy, ~(x < y))
+                            r2: f1(x) <= f1(y) = by(e, L.real_le_refl)
+                        r: f1(x) <= f1(y) = auto
+        k2: all(all(implies(x in s, implies(y in s and x <= y, f1(x) <= f1(y))) for y in real) for x in real) = auto
+    if all(all(implies(x in s, implies(y in s and x <= y, f1(x) <= f1(y))) for y in real) for x in real):
+        g: all(all(implies(x in s, implies(y in s and x <= y, f1(x) <= f1(y))) for y in real) for x in real) = auto
+        for x in real:
+            for y in real:
+                if x in s:
+                    if y in s:
+                        if x <= y:
+                            c: y in s and x <= y = by(auto)
+                            le: f1(x) <= f1(y) = g
+                            n: 0 <= y - x = linarith
+                            m1: (y - x) * f1(x) <= (y - x) * f1(y) = L.real_le_lmul(n, le)
+                            a1: (y - x) * f1(x) == f1(x) * (y - x) = ring
+                            a2: (y - x) * f1(y) == f1(y) * (y - x) = ring
+                            r1: f1(x) * (y - x) <= f1(y) * (y - x) = linarith(m1, a1, a2)
+                        else:
+                            yx: y <= x = linarith
+                            c2: x in s and y <= x = by(auto, yx)
+                            le2: f1(y) <= f1(x) = g
+                            n2: 0 <= x - y = linarith(yx)
+                            m2: (x - y) * f1(y) <= (x - y) * f1(x) = L.real_le_lmul(n2, le2)
+                            a3: (x - y) * f1(y) == -(f1(y) * (y - x)) = ring
+                            a4: (x - y) * f1(x) == -(f1(x) * (y - x)) = ring
+                            r2: f1(x) * (y - x) <= f1(y) * (y - x) = linarith(m2, a3, a4)
+                        r: f1(x) * (y - x) <= f1(y) * (y - x) = auto
+        k3: all(all(implies(x in s, implies(y in s, f1(x) * (y - x) <= f1(y) * (y - x))) for y in real) for x in real) = auto
+    return by(blast, m)
+
+
+@theorem(theory="realseries")
+def has_real_derivative_increasing_imp(a: real, b: real, f: Fn[real, real], f1: Fn[real, real], s: Set[real]):
+    given(hs=is_realinterval(s), hd=all(implies(x in s, has_real_derivative(f, f1(x), within(atreal(x), s))) for x in real),
+          pos=all(implies(x in s, 0 <= f1(x)) for x in real), ha=a in s, hb=b in s, ab=a <= b)
+    show(f(a) <= f(b))
+    sg: all(implies(p in s, implies(q in s, closed_real_segment(p, q) <= s)) for p in real for q in real) = by(L.is_real_interval_contains_segment, hs)
+    seg: closed_real_segment(a, b) <= s = by(sg, ha, hb)
+    es: closed_real_segment(a, b) == real_closed_interval(a, b) = L.closed_real_segment_ordered(p=a, q=b)
+    sub: real_closed_interval(a, b) <= s = by(es, seg)
+    for t in real:
+        if t in real_closed_interval(a, b):
+            ts: t in s = L.subsetE(sub)
+            dt: has_real_derivative(f, f1(t), within(atreal(t), s)) = hd
+            dk: has_real_derivative(f, f1(t), within(atreal(t), real_closed_interval(a, b))) = L.has_real_derivative_within_subset(dt, sub)
+    mv: any(z in real_closed_interval(a, b) and f(b) - f(a) == f1(z) * (b - a) for z in real) = L.real_mvt_very_simple
+    z = choose(mv)
+    zi: z in real_closed_interval(a, b) = auto
+    ze: f(b) - f(a) == f1(z) * (b - a) = auto
+    zs: z in s = L.subsetE(sub, zi)
+    fz: 0 <= f1(z) = pos
+    n: 0 <= b - a = linarith(ab)
+    p: 0 <= f1(z) * (b - a) = L.real_le_mul(fz, n)
+    return linarith(p, ze)
+
+
+@theorem(theory="realseries")
+def has_real_derivative_increasing(f: Fn[real, real], f1: Fn[real, real], s: Set[real]):
+    given(h=is_realinterval(s) and ~any(s == {a} for a in real) and all(implies(x in s, has_real_derivative(f, f1(x), within(atreal(x), s))) for x in real))
+    show(all(implies(x in s, 0 <= f1(x)) for x in real) == all(all(implies(x in s and y in s and x <= y, f(x) <= f(y)) for y in real) for x in real))
+    hs: is_realinterval(s) = by(blast, h)
+    ns: ~any(s == {a} for a in real) = by(blast, h)
+    hd: all(implies(x in s, has_real_derivative(f, f1(x), within(atreal(x), s))) for x in real) = by(blast, h)
+    if all(implies(x in s, 0 <= f1(x)) for x in real):
+        pos: all(implies(x in s, 0 <= f1(x)) for x in real) = auto
+        for x in real:
+            for y in real:
+                if x in s and y in s and x <= y:
+                    xs: x in s = by(blast)
+                    ys: y in s = by(blast)
+                    xy: x <= y = by(blast)
+                    r: f(x) <= f(y) = L.has_real_derivative_increasing_imp(hs, hd, pos, xs, ys, xy)
+    if all(all(implies(x in s and y in s and x <= y, f(x) <= f(y)) for y in real) for x in real):
+        mono: all(all(implies(x in s and y in s and x <= y, f(x) <= f(y)) for y in real) for x in real) = auto
+        for x in real:
+            if x in s:
+                if ~(0 <= f1(x)):
+                    e = -f1(x)
+                    e0: 0 < e = linarith(~(0 <= f1(x)))
+                    dx: has_real_derivative(f, f1(x), within(atreal(x), s)) = hd
+                    ex: any(0 < d and all(implies(z in s, implies(0 < abs(z - x), implies(abs(z - x) < d, abs((f(z) - f(x)) / (z - x) - f1(x)) < e))) for z in real) for d in real) = L.real_derivative_within_quotient(dx, e0)
+                    d, hdd = choose(ex)
+                    d0: 0 < d = L.conjD1(hdd)
+                    near: all(implies(z in s, implies(0 < abs(z - x), implies(abs(z - x) < d, abs((f(z) - f(x)) / (z - x) - f1(x)) < e))) for z in real) = L.conjD2(hdd)
+                    lp: any(z in s and 0 < abs(z - x) and abs(z - x) < d for z in real) = L.is_realinterval_limit_point(hs, ns, x in s, d0)
+                    z, hz = choose(lp)
+                    zs: z in s = by(blast, hz)
+                    zp: 0 < abs(z - x) = by(blast, hz)
+                    zd: abs(z - x) < d = by(blast, hz)
+                    q: abs((f(z) - f(x)) / (z - x) - f1(x)) < e = near(z)
+                    Q = (f(z) - f(x)) / (z - x)
+                    zne: ~(z - x == 0) = by(arith, zp)
+                    qe: Q * (z - x) == f(z) - f(x) = by(blast, zne)
+                    qlt: Q - f1(x) < e = by(arith, q)
+                    qneg: Q < 0 = linarith(qlt)
+                    if x <= z:
+                        cxz: x in s and z in s and x <= z = by(auto, zs)
+                        m1: f(x) <= f(z) = mono
+                        lt: x < z = by(arith, zne, x <= z)
+                        p: 0 < z - x = linarith(lt)
+                        nq: (z - x) * Q < 0 = by(blast, p, qneg)
+                        c: Q * (z - x) == (z - x) * Q = ring
+                        _: False = linarith(nq, c, qe, m1)
+                    else:
+                        czx: z in s and x in s and z <= x = by(auto, zs, ~(x <= z))
+                        m2: f(z) <= f(x) = mono
+                        p2: 0 < x - z = linarith(~(x <= z))
+                        nq2: (x - z) * Q < 0 = by(blast, p2, qneg)
+                        c2: Q * (z - x) == -((x - z) * Q) = ring
+                        _: False = linarith(nq2, c2, qe, m2)
+                    ff: False = auto
+                r: 0 <= f1(x) = auto
+        k: all(implies(x in s, 0 <= f1(x)) for x in real) = auto
+    return by(blast)
+
+
+@theorem(theory="realseries")
+def has_real_derivative_strictly_increasing_imp(a: real, b: real, f: Fn[real, real], f1: Fn[real, real]):
+    given(h=all(implies(x in real_closed_interval(a, b), has_real_derivative(f, f1(x), within(atreal(x), real_closed_interval(a, b)))) for x in real) and all(implies(x in real_open_interval(a, b), 0 < f1(x)) for x in real) and a < b)
+    show(f(a) < f(b))
+    hd: all(implies(x in real_closed_interval(a, b), has_real_derivative(f, f1(x), within(atreal(x), real_closed_interval(a, b)))) for x in real) = by(blast, h)
+    pos: all(implies(x in real_open_interval(a, b), 0 < f1(x)) for x in real) = by(blast, h)
+    ab: a < b = by(blast, h)
+    mv: any(z in real_open_interval(a, b) and f(b) - f(a) == f1(z) * (b - a) for z in real) = L.real_mvt_simple
+    z = choose(mv)
+    zo: z in real_open_interval(a, b) = auto
+    ze: f(b) - f(a) == f1(z) * (b - a) = auto
+    fz: 0 < f1(z) = pos
+    n: 0 < b - a = linarith(ab)
+    p: 0 < f1(z) * (b - a) = L.real_lt_mul(fz, n)
+    return linarith(p, ze)
+
+
+@theorem(theory="realseries")
+def real_convex_on_second_derivative(f: Fn[real, real], f1: Fn[real, real], f2: Fn[real, real], s: Set[real]):
+    given(hs=is_realinterval(s), ns=~any(s == {a} for a in real),
+          hd=all(implies(x in s, has_real_derivative(f, f1(x), within(atreal(x), s))) for x in real),
+          hd2=all(implies(x in s, has_real_derivative(f1, f2(x), within(atreal(x), s))) for x in real))
+    show(real_convex_on(f, s) == all(implies(x in s, 0 <= f2(x)) for x in real))
+    m: real_convex_on(f, s) == all(all(implies(x in s, implies(y in s and x <= y, f1(x) <= f1(y))) for y in real) for x in real) = L.real_convex_on_derivatives_increasing(hs, hd)
+    c: is_realinterval(s) and ~any(s == {a} for a in real) and all(implies(x in s, has_real_derivative(f1, f2(x), within(atreal(x), s))) for x in real) = by(blast, hs, ns, hd2)
+    k: all(implies(x in s, 0 <= f2(x)) for x in real) == all(all(implies(x in s and y in s and x <= y, f1(x) <= f1(y)) for y in real) for x in real) = L.has_real_derivative_increasing(c)
+    e: all(all(implies(x in s, implies(y in s and x <= y, f1(x) <= f1(y))) for y in real) for x in real) == all(all(implies(x in s and y in s and x <= y, f1(x) <= f1(y)) for y in real) for x in real) = by(blast)
+    return by(blast, m, k, e)
+
+
+@theorem(theory="realseries")
+def real_convex_on_asym(f: Fn[real, real], s: Set[real]):
+    show(real_convex_on(f, s) == all(all(all(all(implies(x in s, implies(y in s, implies(x < y, implies(0 <= u, implies(0 <= v, implies(u + v == 1, f(u * x + v * y) <= u * f(x) + v * f(y))))))) for v in real) for u in real) for y in real) for x in real))
+    if real_convex_on(f, s):
+        cvx: real_convex_on(f, s) = auto
+        for x in real:
+            for y in real:
+                for u in real:
+                    for v in real:
+                        if x in s:
+                            if y in s:
+                                if x < y:
+                                    if 0 <= u:
+                                        if 0 <= v:
+                                            if u + v == 1:
+                                                r: f(u * x + v * y) <= u * f(x) + v * f(y) = L.real_convex_onD(cvx, x in s, y in s, 0 <= u, 0 <= v, u + v == 1)
+    if all(all(all(all(implies(x in s, implies(y in s, implies(x < y, implies(0 <= u, implies(0 <= v, implies(u + v == 1, f(u * x + v * y) <= u * f(x) + v * f(y))))))) for v in real) for u in real) for y in real) for x in real):
+        h: all(all(all(all(implies(x in s, implies(y in s, implies(x < y, implies(0 <= u, implies(0 <= v, implies(u + v == 1, f(u * x + v * y) <= u * f(x) + v * f(y))))))) for v in real) for u in real) for y in real) for x in real) = auto
+        for x in real:
+            for y in real:
+                for u in real:
+                    for v in real:
+                        if x in s:
+                            if y in s:
+                                if 0 <= u:
+                                    if 0 <= v:
+                                        if u + v == 1:
+                                            if x < y:
+                                                r1: f(u * x + v * y) <= u * f(x) + v * f(y) = h(x, y, u, v)
+                                            else:
+                                                if y < x:
+                                                    vu: v + u == 1 = linarith
+                                                    a: f(v * y + u * x) <= v * f(y) + u * f(x) = h(y, x, v, u)
+                                                    c: v * y + u * x == u * x + v * y = ring
+                                                    d: f(v * y + u * x) == f(u * x + v * y) = by(c)
+                                                    r2: f(u * x + v * y) <= u * f(x) + v * f(y) = linarith(a, d)
+                                                else:
+                                                    yx: y == x = linarith
+                                                    d0: u * x + v * x == (u + v) * x = ring
+                                                    d1: (u + v) * x == 1 * x = by(u + v == 1)
+                                                    d2: 1 * x == x = ring
+                                                    zx: u * x + v * x == x = linarith(d0, d1, d2)
+                                                    z: u * x + v * y == x = by(yx, zx)
+                                                    f1: f(u * x + v * y) == f(x) = by(z)
+                                                    g0: (u + v) * f(x) == 1 * f(x) = by(u + v == 1)
+                                                    g1: u * f(x) + v * f(x) == (u + v) * f(x) = ring
+                                                    g2: 1 * f(x) == f(x) = ring
+                                                    g3: v * f(y) == v * f(x) = by(yx)
+                                                    r3: f(u * x + v * y) <= u * f(x) + v * f(y) = linarith(f1, g0, g1, g2, g3)
+                                                r4: f(u * x + v * y) <= u * f(x) + v * f(y) = auto
+                                            r: f(u * x + v * y) <= u * f(x) + v * f(y) = auto
+        cv: real_convex_on(f, s) = L.real_convex_onI
+    return auto
+
+
+@theorem(theory="realseries")
+def is_realinterval_limit_point(d: real, s: Set[real], x: real):
+    given(hs=is_realinterval(s), ns=~any(s == {a} for a in real), xs=x in s, d0=0 < d)
+    show(any(z in s and 0 < abs(z - x) and abs(z - x) < d for z in real))
+    if ~any(y in s and ~(y == x) for y in real):
+        no: all(~(y in s and ~(y == x)) for y in real) = by(L.not_exists, ~any(y in s and ~(y == x) for y in real))
+        for y in real:
+            if y in s:
+                n1: ~(y in s and ~(y == x)) = no
+                e1: y == x = by(blast, n1, y in s)
+                m: y in {x} = by(blast, e1)
+        for y in real:
+            if y in {x}:
+                e2: y == x = by(blast, y in {x})
+                m2: y in s = by(e2, xs)
+        iff1: all((y in s) == (y in {x}) for y in real) = by(blast)
+        se: s == {x} = L.extension
+        ex1: any(s == {a} for a in real) = by(witness=x)
+        _: False = by(blast, ns, ex1)
+    oth: any(y in s and ~(y == x) for y in real) = auto
+    y, hy = choose(oth)
+    ys: y in s = by(blast, hy)
+    yne: ~(y == x) = by(blast, hy)
+    n0: 0 < abs(y - x) = by(arith, yne)
+    np: 0 < abs(y - x) + 1 = linarith(n0)
+    q0 = d / (abs(y - x) + 1)
+    qp: 0 < q0 = by(blast, d0, np)
+    one: 0 < 1 = linarith
+    tex: any(0 < t and t < 1 and t < q0 for t in real) = L.real_down2(one, qp)
+    t, ht = choose(tex)
+    t0: 0 < t = by(blast, ht)
+    t1: t < 1 = by(blast, ht)
+    tq: t < q0 = by(blast, ht)
+    qd: q0 * (abs(y - x) + 1) == d = by(blast, np)
+    tqle: t <= q0 = linarith(tq)
+    npo: 0 <= abs(y - x) + 1 = linarith(np)
+    m1: (abs(y - x) + 1) * t <= (abs(y - x) + 1) * q0 = L.real_le_lmul(npo, tqle)
+    m2: (abs(y - x) + 1) * t == t * abs(y - x) + t = ring
+    m3: (abs(y - x) + 1) * q0 == q0 * (abs(y - x) + 1) = ring
+    td: t * abs(y - x) < d = linarith(m1, m2, m3, qd, t0)
+    w0: 0 <= 1 - t = linarith(t1)
+    tw: 0 <= t = linarith(t0)
+    wv: 1 - t + t == 1 = ring
+    z = (1 - t) * x + t * y
+    zs: z in s = L.real_convex_comb_in(hs, xs, ys, w0, tw, wv)
+    zx: z - x == t * (y - x) = ring
+    at: abs(t) == t = by(arith, tw)
+    ab: abs(t * (y - x)) == abs(t) * abs(y - x) = L.real_abs_mul
+    az: abs(z - x) == t * abs(y - x) = by(zx, ab, at)
+    tpos: 0 < t * abs(y - x) = L.real_lt_mul(t0, n0)
+    zp: 0 < abs(z - x) = linarith(az, tpos)
+    zd: abs(z - x) < d = linarith(az, td)
+    res: z in s and 0 < abs(z - x) and abs(z - x) < d = by(auto, zs, zp, zd)
+    return by(witness=z)
