@@ -7,6 +7,7 @@ import unittest
 from holpy.logic import basic
 from holpy.pyproof import CompiledTheorem, PyProofError, compile_module, compile_source
 from holpy.pyproof.tests import pyproof_fixture_constant_names as constant_names
+from holpy.pyproof.tests import pyproof_fixture_open_lambda as open_lambda
 from holpy.syntax.settings import settings
 
 
@@ -65,6 +66,12 @@ class TypesTest(unittest.TestCase):
         self.assertEqual([it.status for it in cm.items], ["defined", "proved"])
         self.assertEqual(cm["neutral"].full["prop"], "neutral zero0 n ⟷ zero0 + n = n")
         self.assertEqual(cm.check()["neutral_zero"].status, "checked")
+
+    def test_a_lambda_that_only_passes_its_variable_to_a_polymorphic_function(self) -> None:
+        """`card(U)` leaves the elements of `U` open; the fact given to the lemma fixes them."""
+        cm = compile_module(open_lambda)
+        self.assertEqual([it.status for it in cm.items], ["proved", "proved"])
+        self.assertEqual(cm.check()["same_card"].status, "checked")
 
     def test_a_numeral_as_a_keyword_argument(self) -> None:
         self.compile("def t(x: real):", "show(0 + x == x + 0)",
