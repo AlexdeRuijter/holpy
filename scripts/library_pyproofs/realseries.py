@@ -2638,7 +2638,7 @@ def is_realinterval_limit_point(d: real, s: Set[real], x: real):
 # Continuity, midpoint convexity, powers and reciprocals; monotonicity of continuous functions.
 
 NEW += [
-    ("real_segment_param_in", {"name": "real_interval_between", "ty": "thm",
+    ("open_real_interval_subset_real_segment", {"name": "real_interval_between", "ty": "thm",
                                "vars": {"a": "real", "b": "real", "s": "real set", "t": "real"},
                                "prop": "is_realinterval s ⟶ a ∈ s ⟶ b ∈ s ⟶ a ≤ t ⟶ t ≤ b ⟶ t ∈ s"}),
     ("real_interval_between", {"name": "real_injective_between", "ty": "thm",
