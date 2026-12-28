@@ -105,29 +105,9 @@
     "source": "hol_light",
     "name": "REAL_LE_TOTAL"
   },
-  "metric.always_eventually": {
-    "source": "hol_light",
-    "name": "ALWAYS_EVENTUALLY"
-  },
-  "metric.eventually_happens": {
-    "source": "hol_light",
-    "name": "EVENTUALLY_HAPPENS"
-  },
-  "metric.eventually_sequentially": {
-    "source": "hol_light",
-    "name": "EVENTUALLY_SEQUENTIALLY"
-  },
-  "metric.eventually_within_imp": {
-    "source": "hol_light",
-    "name": "EVENTUALLY_WITHIN_IMP"
-  },
   "metric.real_compact_interval": {
     "source": "hol_light",
     "name": "REAL_COMPACT_INTERVAL"
-  },
-  "metric.within_within": {
-    "source": "hol_light",
-    "name": "WITHIN_WITHIN"
   },
   "real.real_eq_inv2": {
     "source": "hol_light",
@@ -168,14 +148,6 @@
   "realanalysis.real_continuous_at_id": {
     "source": "hol_light",
     "name": "REAL_CONTINUOUS_AT_ID"
-  },
-  "realanalysis.real_continuous_atreal": {
-    "source": "hol_light",
-    "name": "REAL_CONTINUOUS_ATREAL"
-  },
-  "realanalysis.real_continuous_atreal_withinreal": {
-    "source": "hol_light",
-    "name": "REAL_CONTINUOUS_ATREAL_WITHINREAL"
   },
   "realanalysis.real_continuous_const": {
     "source": "hol_light",
@@ -264,10 +236,6 @@
   "realanalysis.real_sums_summable": {
     "source": "hol_light",
     "name": "REAL_SUMS_SUMMABLE"
-  },
-  "realanalysis.withinreal_univ": {
-    "source": "hol_light",
-    "name": "WITHINREAL_UNIV"
   },
   "realderivative.has_real_derivative_atreal": {
     "source": "hol_light",
@@ -372,10 +340,6 @@
   "floor.real_abs_integer_lemma_conj": {
     "source": "hol_light",
     "name": "REAL_ABS_INTEGER_LEMMA"
-  },
-  "metric.eventually_mono_conj": {
-    "source": "hol_light",
-    "name": "EVENTUALLY_MONO"
   },
   "real.real_le_mul_conj": {
     "source": "hol_light",
@@ -569,14 +533,6 @@
     "source": "lean",
     "name": "MeasureTheory.Submartingale.exists_ae_tendsto_of_bdd",
     "file": "certificates/lean/HolPy/Probability.lean"
-  },
-  "metric.eventually_and": {
-    "source": "hol_light",
-    "name": "EVENTUALLY_AND"
-  },
-  "realanalysis.eventually_atreal_conj": {
-    "source": "hol_light",
-    "name": "EVENTUALLY_ATREAL"
   },
   "realanalysis.real_continuous_withinreal1_conj": {
     "source": "hol_light",

@@ -59,8 +59,11 @@ A reason names the facts it uses: ``L.lemma(h1, h2)``, ``linarith(h1, h2)``, ``n
 A module of proofs starts with ``from __future__ import annotations``: the types in a
 signature (``n: nat``, ``x: real``) are names of the logic, and without that line Python
 evaluates them when it defines the function and stops with a ``NameError``. A bare name in a reason is a fact only if it names a step or hypothesis that is in
-scope: facts of the enclosing blocks are visible, facts stated inside a finished ``if`` or
-``for`` block are not, and what the block hands back is its last claim. A step may reuse the
+scope. As in Python, a name bound inside an ``if`` or ``for`` block can still be used after
+it; there it names the fact with the block's assumptions in front (``a: Q(x)`` inside
+``for x in nat:``, ``if P(x):`` is ``∀x. P x ⟶ Q x`` afterwards). Only a fact about a value
+from ``choose`` ends with its block. Such a fact has to be cited: the search and the solvers
+see only the last claim of a finished block. A step may reuse the
 name of a variable or hypothesis (``x: x <= y = ...``); that is allowed but generally bad
 practice, since the name then stands for the new fact in later reasons.
 
@@ -136,18 +139,25 @@ Supported syntax
 ``return reason``               the statement being shown, by ``reason``: at the end of the
                                 theorem, of a ``match`` case, or of both branches of a final
                                 ``if/else``; ``return k`` for a fact ``k`` that states it
-``if P:`` block                 hypothetical: adds the fact ``P ⟶ (last claim)``; a name
-                                bound by the block's last step names that fact afterwards
-                                (after ``if/else``: the name both branches end with)
+``if P:`` block                 hypothetical: adds the fact ``P ⟶ (last claim)``; every
+                                name bound in the block names its fact afterwards, under
+                                ``P ⟶`` (after ``if/else``: the plain fact, for a name that
+                                both branches bind to it)
 ``if A: .. else: ..``         excluded middle on ``A``; both branches end with the same
                                 claim, which becomes a fact
 ``if A: .. elif B: ..``         needs the fact ``A | B`` in scope (``disjE``); same rule
+``if .. elif .. else: ..``      any number of cases: each ``elif`` is an ``if`` inside the
+                                ``else`` before it, so nothing has to be in scope
 ``if A: if B: ..`` (nested)     gives ``A ⟶ B ⟶ C``, the curried form the library uses;
                                 ``if A and B:`` gives ``A ∧ B ⟶ C``, a different statement
 ``k: Ex = by(witness=t)``      ``Ex`` is ``any(P(x) for x in D)`` and ``P(t)`` is a fact
                                 in scope or an instance of one; ``by(reason, witness=t)``
                                 proves ``P(t)`` by ``reason``. As one fact: for ``any(A and B ...)`` first state
                                 ``A(t) and B(t)`` as a step (``by(auto)`` joins the parts)
+``a, b = h``                    takes the conjunction ``h: A and B`` apart (also ``h(x)`` and
+                                ``L.lemma(h1)``); ``a, b, c = h`` for three parts, and the
+                                last name takes what is left. A step finds a part of a
+                                conjunction in scope by itself: ``k: A = h``, ``k: A``
 ``k = choose(h)``               ``h: any(P(x) ..)`` is a named fact: the rest of the block is
                                 proved for a fresh ``k`` with ``P(k)`` as a fact; its final
                                 claim may not mention ``k``. ``h`` may also be a reason that
@@ -162,15 +172,23 @@ Supported syntax
                                 ``linarith``, beta, ``taut`` (complete propositional
                                 reasoning over the facts: iff, negation, case splits,
                                 ground equations), structure instances; the step that
-                                closed the claim is recorded as auto-generated
+                                closed the claim is recorded as auto-generated. The search
+                                stops at a work limit counted in steps, the same on every
+                                machine; the error names the solver that reached it
 ``by(auto, L.a, L.b)``          ``by(auto)`` with instances of the lemmas as extra facts,
                                 found by matching their atoms against the claim and facts
-``k: P = by(linarith, h)``     linear arithmetic on ``nat`` and ``real`` from the cited
-                                facts (``real_linarith``/``nat_linarith``, no oracle; ``False``
+``k: P = by(linarith, h)``     linear arithmetic on ``nat``, ``int``, ``rat`` and
+                                ``real`` from the cited facts (``real_linarith``,
+                                ``int_linarith``, ..., no oracle; ``False``
                                 from facts that contradict each other), with
-                                case splits for ``max``, ``min``, ``abs`` and nat subtraction
-``k: P = by(nlinarith, h)``    real comparisons with products: ``linarith`` after adding the
-                                products of pairs of facts and the negated claim, and the
+                                case splits for ``max``, ``min``, ``abs`` and nat subtraction.
+                                Also proves negations (``~(x == 0)``, ``~(a <= b)``) and
+                                conjunctions of comparisons, uses facts ``a != b``, and
+                                for ``real(n)`` with ``n`` a nat knows ``0 <= real(n)``,
+                                ``real(n + 1) == real(n) + 1`` and what the facts about
+                                ``n`` say (``m <= n`` gives ``real(m) <= real(n)``)
+``k: P = by(nlinarith, h)``    int, rat or real comparisons with products: ``linarith``
+                                after adding the products of pairs of facts and the negated claim, and the
                                 squares written in them (no oracle); ``by(auto)`` tries it last
 ``by(nlinarith, x - y)``        a hint term ``t`` adds the fact ``0 <= t * t``; also taken by
                                 ``by(arith, ..)`` and ``by(auto, ..)``
@@ -217,14 +235,15 @@ Supported syntax
 ``A | B``, ``A & B``, ``~A``    ∨, ∧, ¬
 ``implies(A, B)``, ``a == b``   ⟶, =
 ``x if c else y``               the term ``if c then x else y`` (also ``IF(c, x, y)``)
-``all(P(x) for x in nat)``      ∀x. P x (``f(x)`` is application); ``any(...)`` is ∃
+``all(P(x) for x in nat)``      ∀x. P x (``f(x)`` is application); ``any(...)`` is ∃; the
+                                domain may be a type, ``for g in Fn[nat, real]``
 ``2 * n + 1`` (nat)             arithmetic; a numeral takes the type of the term next to
                                 it (``x + 1`` with ``x: real``) and is nat when nothing
                                 fixes its type (``0 + 0 == 0`` alone is about nat)
-``x <= m - 1`` (x real, m nat)  numeric casts ``nat`` ⊂ ``int`` ⊂ ``real``: a narrower
+``x <= m - 1`` (x real, m nat)  numeric casts ``nat`` ⊂ ``int`` ⊂ ``rat`` ⊂ ``real``: a narrower
                                 value next to a wider one is cast up at its leaves
                                 (``x <= of_nat m - 1``, real subtraction); ``real(e)``,
-                                ``int(e)`` cast the whole value (``real(m - 1)`` is
+                                ``rat(e)``, ``int(e)`` cast the whole value (``real(m - 1)`` is
                                 ``of_nat (m - 1)``) and type a numeral (``real(0)``); never
                                 down: use ``floor``/``ceil``/``round``
 ==============================  =====================================================
@@ -268,19 +287,26 @@ it is saved as a library ``fun`` item with equations ``name_def_1``, ``name_def_
 theory; ``.save(dir)`` writes a HolPy theory file (same names, so ``L.name`` works after
 loading it), refusing to write theorems with gaps as proved unless ``allow_unproved=True``
 (they become statements without proof). ``recheck_theory(name)`` loads a saved theory and
-has the kernel check every proof in it.
+has the kernel check every proof in it. ``python -m holpy.pyproof check MODULE`` compiles a
+module and reads every stored proof back; ``--only NAME`` does so for one theorem, with the
+others as stated (``compile_module(module, only=[...])``), and ``--jobs 4`` uses four processes.
 
 What rewrites what: ``by(L.lemma)`` rewrites the claim with an equation or iff lemma, and
 a rule list ``(L.a, L.b)`` rewrites the claim's left side with each rule in turn until it
 reaches the right side; a cited equation fact rewrites a chain link or a plain claim
-(``by(e, h)``, until the claim is ``h`` or a fact in scope), and nothing rewrites
-under a binder (``lambda``, ``all``, ``The``): unfold such a claim inside a ``for`` block,
-one instance at a time. ``by(...)`` takes at most one lemma besides facts; give several as
+(``by(e, h)``, until the claim is ``h`` or a fact in scope; ``h`` may be an equation too).
+An equation without conditions also rewrites under a binder (``lambda``, ``all``, the body of
+a sum), every instance at once; one with a condition does not, because the condition has to be
+shown for each value: prove the equation inside a ``for`` block first. ``by(...)`` takes at most one lemma besides facts; give several as
 a rule list ``by((L.a, L.b))``, or split the step. A body of ``...`` is only a whole body
 (a statement without proof), not a placeholder after other steps.
 
-Not supported yet: three-way ``elif``, rewriting a fact in scope with a lemma (``by(L.lemma, h)``
+Not supported yet: rewriting a fact in scope with a lemma (``by(L.lemma, h)``
 rewrites the claim only), rewriting with conditional lemmas. Errors are reported as ``file:line``.
+
+``by(blast, facts...)`` proves first-order goals with quantifiers, sets and arithmetic by
+kernel steps (:mod:`holpy.pyproof.tableau`); it takes longer than ``by(auto)``, which does
+not try it.
 
 Oracles are never used silently: ``by(auto)`` never calls one, an oracle such as
 ``by(z3)`` must be named in the source, and every oracle step is listed in
@@ -312,23 +338,25 @@ from holpy.pyproof.check import check_module
 from holpy.pyproof.resolvers import _resolve_auto  # noqa: F401  (registers by(auto))
 from holpy.pyproof import z3_resolver  # noqa: F401  (registers by(z3); imports no z3)
 from holpy.pyproof.mp_arith_resolver import _resolve_mp_arith  # noqa: F401  (registers by(mp_arith))
+from holpy.pyproof.tableau import _resolve_blast  # noqa: F401  (registers by(blast))
 from holpy.pyproof.compute_resolver import _resolve_compute  # noqa: F401  (registers by(compute))
 from holpy.pyproof.structures import Structure, hol_type
 from holpy.pyproof.tyvars import equal_up_to_tyvars, rename_tyvars
 from holpy.pyproof.syntax import (L, auto, Fn, Pred, by, chain, choose, given, implies, inv,
-                                        decreasing, eventually, induct, limit, lemmas, linarith, mp_arith, nlinarith, arith, compute, ring, show, simp, sorry)
+                                        decreasing, eventually, induct, limit, lemmas, linarith, mp_arith, nlinarith, arith, blast, compute, ring, show, simp, sorry)
 from holpy.pyproof.syntax import axiom
 
 # type names usable as type arguments at class level: ``class NatLe(TotalOrder[nat])``
 nat = hol_type("nat")
 real = hol_type("real")
+rat = hol_type("rat")
 
 __all__ = [
     "DOMAINS", "RESOLVERS", "SIDE_LEMMAS", "SORTS", "TRANS", "CompiledTheorem", "Domain", "Fn", "Gap", "L",
-    "LazyTheorem", "Pred", "PyProofError", "PyProofWarning", "Resolver", "Sort", "SortInst", "auto", "decreasing", "induct", "linarith", "mp_arith", "nlinarith", "arith", "compute", "ring", "simp", "by",
+    "LazyTheorem", "Pred", "PyProofError", "PyProofWarning", "Resolver", "Sort", "SortInst", "auto", "decreasing", "induct", "linarith", "mp_arith", "nlinarith", "arith", "blast", "compute", "ring", "simp", "by",
     "chain", "choose", "eventually", "limit", "register_eventually", "register_limit", "register_sup", "register_inf", "closure", "sort_function", "register_aggregate", "register_unary", "register_unit", "compile_function", "compile_source", "equal_up_to_tyvars", "given", "implies", "inv",
     "lemmas", "register_domain", "register_resolver", "register_side_condition", "register_transitivity",
     "rename_tyvars", "report", "definition", "LazyDefinition", "compile_module",
-    "CompiledModule", "check_module", "compare_sizes", "library_sizes", "Structure", "hol_type", "nat", "real", "Verdict", "item_of", "source_of", "recheck_theory", "ItemReport", "ModuleReport", "show", "theorem", "sorry",
+    "CompiledModule", "check_module", "compare_sizes", "library_sizes", "Structure", "hol_type", "nat", "rat", "real", "Verdict", "item_of", "source_of", "recheck_theory", "ItemReport", "ModuleReport", "show", "theorem", "sorry",
     "hol_light", "register_import_source", "axiom", "register_auto_solver", "register_intro",
 ]

@@ -32,6 +32,11 @@ def use_context(theory_name: str | None, vars: dict[str, Any] | None = None) -> 
     context.set_context(None if ACTIVE is not None else theory_name, vars=vars)
 
 
+def taken_as_stated(name: str) -> bool:
+    """Whether the session leaves the proof of the theorem ``name`` out."""
+    return ACTIVE is not None and ACTIVE.only is not None and name not in ACTIVE.only
+
+
 class Session:
     """The compiled items of one module, in the theory they extend.
 
@@ -39,10 +44,13 @@ class Session:
     ----------
     base : str
         Name of the theory loaded once at the start.
+    only : set of str, optional
+        The theorems whose proofs are compiled; every other one is taken as stated.
     """
 
-    def __init__(self, base: str):
+    def __init__(self, base: str, only: set[str] | None = None):
         self.base = base
+        self.only = only
         self.done: dict[int, Any] = {}  # id(lazy item) -> compiled result
         self.busy: set[int] = set()
         self.names: dict[str, Any] = {}  # python name -> lazy item

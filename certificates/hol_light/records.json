@@ -384,85 +384,410 @@
   "statement_sha256": "f18b7db3d213b1a3699979affc1da576db2a868d145e5d6ff79c980499bba3f5",
   "target_sha256": "08225111e528088ef5f4305c4f492d900e3ea5084002e4b81441fe4ca8deb915"
  },
- "metric.always_eventually": {
+ "metric.at_neginfinity_gspec": {
   "context": "analysis",
-  "name": "ALWAYS_EVENTUALLY",
-  "obligations": [],
+  "name": "at_neginfinity",
+  "obligations": [
+   "logic_base.exE",
+   "logic_base.exI",
+   "metric.at_neginfinity_gspec",
+   "metric.net_abs_rep",
+   "metric.net_rep_abs",
+   "pair.prod_Pair_inject",
+   "pair.prod_induct",
+   "set.gspec_def",
+   "set.member_collect",
+   "set.member_ext",
+   "set.setspec_def",
+   "set.univ_def"
+  ],
   "result": "proved",
-  "script_sha256": "e7bd7c3f48a1575cb68d22354a0665c420ec6defb0e03477da3af09819194760",
+  "script_sha256": "717d58b5186cde0161bfcb9a600ade1948c3936b0b44297ef9f2f249dfb18f28",
   "source": "hol_light",
-  "statement_sha256": "504a8372b3a1a49d509b8d35a96c4de6d11e13a07e22a31a2410e1455fd45c55",
-  "target_sha256": "6a7afa9aceed84c375e52793f8b6c3a596f9bae3917e408525c9eba1aa348e56"
+  "statement_sha256": "c2517187d032a8112d341fa2d070a3d0c088eca5a1cee968916f2c9e88d92719",
+  "target_sha256": "0f6fad9c22d7dda53d1625126cf4de0e90814080e19246c88d692dce1d2e9917"
  },
- "metric.eventually_and": {
+ "metric.at_posinfinity_gspec": {
   "context": "analysis",
-  "name": "EVENTUALLY_AND",
+  "name": "at_posinfinity",
+  "obligations": [
+   "logic_base.exE",
+   "logic_base.exI",
+   "metric.at_posinfinity_gspec",
+   "metric.net_abs_rep",
+   "metric.net_rep_abs",
+   "pair.prod_Pair_inject",
+   "pair.prod_induct",
+   "set.gspec_def",
+   "set.member_collect",
+   "set.member_ext",
+   "set.setspec_def",
+   "set.univ_def"
+  ],
+  "result": "proved",
+  "script_sha256": "ebf9497044670c093cdb0289a1fe553297ed19f1fe05295e1bf238c8bcbf7e83",
+  "source": "hol_light",
+  "statement_sha256": "b53b49ddfc4a81573a0b3420a53206b01e137401220ee70973c49806bbf8bd34",
+  "target_sha256": "041c9c2ff7deca8b521f2e162ce7f3d555c602bf2aa4d8f5261b8af0d6386ffa"
+ },
+ "metric.atpointof_def": {
+  "context": "analysis",
+  "name": "atpointof",
   "obligations": [
    "logic_base.conjD1",
    "logic_base.conjD2",
-   "logic_base.conjI"
+   "logic_base.conjI",
+   "metric.atpointof_def",
+   "metric.net_abs_rep",
+   "metric.net_rep_abs",
+   "pair.prod_Pair_inject",
+   "pair.prod_induct",
+   "set.member_collect",
+   "set.member_ext",
+   "topology.topology_abs_rep",
+   "topology.topology_rep_abs"
   ],
   "result": "proved",
-  "script_sha256": "7b5d08eaca4ff1a9400b662e3cc03d76c09259706d14af63ca27bdfd567c01fe",
+  "script_sha256": "e84efd2e0c2898dadc27b75973b8790364847e00f55eba04230c5bf067c92adf",
   "source": "hol_light",
-  "statement_sha256": "880d7a9bbe5fb3cb06ebdf51234b3cc72aaf3ff9920eb6a580db7472fdad2ded",
-  "target_sha256": "20916988e6354cea02889dee059520d3fbf62f5706dc53bb7b82501dd5160a7d"
+  "statement_sha256": "123ba0212129a88607e67d1b9a67aa9e7a19ff97944e722d8f32af1010525c2c",
+  "target_sha256": "5b91fc9896d454df3db2675bf5da5da021b761c6db11d74c0f8d30e9a8623433"
  },
- "metric.eventually_happens": {
+ "metric.euclideanreal_def": {
   "context": "analysis",
-  "name": "EVENTUALLY_HAPPENS",
+  "name": "euclideanreal",
   "obligations": [
+   "metric.euclideanreal_def",
+   "metric.real_open_def",
+   "topology.topology_abs_rep",
+   "topology.topology_rep_abs"
+  ],
+  "result": "proved",
+  "script_sha256": "a75456ea179b349eb93574c9e0bf8a36b890a5bab339ba0cc2997e970a581ae7",
+  "source": "hol_light",
+  "statement_sha256": "f688cbc95dabf4eb3e8edcf1eb0381950d57d62b478d8aaf837dc3bcabfe4658",
+  "target_sha256": "e04cec1548ded99c61431072230bfcb4e84bae307f33edcdb668d7b8a763b2a7"
+ },
+ "metric.eventually_def": {
+  "context": "analysis",
+  "name": "eventually",
+  "obligations": [
+   "logic_base.conjD1",
+   "logic_base.conjD2",
+   "logic_base.conjI",
    "logic_base.disjE",
    "logic_base.disjI1",
    "logic_base.disjI2",
    "logic_base.exE",
    "logic_base.exI",
-   "metric.trivial_limit_def"
+   "metric.eventually_def",
+   "metric.netfilter_def",
+   "metric.netlimits_def",
+   "set.diff_def"
   ],
   "result": "proved",
-  "script_sha256": "4e706029e3d6a6d184524964320bd78faa12652dcd7b74fabeb8b1741d454682",
+  "script_sha256": "37f20fcfbe975a9f0496d9919bf36a5d959e3805560cc02e5ddef2db0a4a6d0d",
   "source": "hol_light",
-  "statement_sha256": "59fad02782603c213db46bae964864b828737a09be7262457b6463f1cdaae841",
-  "target_sha256": "8ff7c6eac77ae751e6d8fe48b59b70e533de72b57c5b53b49ff906c42cd2d3be"
+  "statement_sha256": "4a565acca7b94bca8c8b924fe457d6b1a8c4812d156111164ab625f3d6196571",
+  "target_sha256": "3d83e3292ebfe5cec44a82ea0c433f377bd8c5ea97b4557583faaffee04ef2fb"
  },
- "metric.eventually_mono_conj": {
+ "metric.in_netfilter_within": {
   "context": "analysis",
-  "name": "EVENTUALLY_MONO",
+  "from": [
+   "WITHIN",
+   "relative_to",
+   "IN"
+  ],
   "obligations": [
    "logic_base.conjD1",
    "logic_base.conjD2",
-   "logic_base.conjI"
-  ],
-  "result": "proved",
-  "script_sha256": "3d4903e15e6d79110930d84ce876a3f66200d73bc3a7d8f81b38e6236e4835ff",
-  "source": "hol_light",
-  "statement_sha256": "02288feef7c0a11ca6605d88915af4cc505866c109951ec90a5b82623ac99af8",
-  "target_sha256": "c9b0c4a8306155cedf6c493bd7b67fcc202287dd6ca0232147d0e8b108f11b35"
- },
- "metric.eventually_sequentially": {
-  "context": "analysis",
-  "name": "EVENTUALLY_SEQUENTIALLY",
-  "obligations": [
+   "logic_base.conjI",
    "logic_base.exE",
    "logic_base.exI",
-   "nat.nat_less_eq_def_1",
-   "nat.nat_less_eq_def_2"
+   "metric.in_netfilter_within",
+   "metric.netfilter_def",
+   "metric.netlimits_within",
+   "set.inter_def"
   ],
   "result": "proved",
-  "script_sha256": "11852afc7668666b74b41b0e068480e7366e2da9c26929345274ef8bf8eba50a",
+  "script_sha256": "a24c0171e7c705defa511bdbe3fa5ff11cb2402f3564c9252de0f2d5618475d0",
   "source": "hol_light",
-  "statement_sha256": "a2783e4643f2c3e34d154f1bd2874eb02643ecb96cdfaf9e817a3af4ff135e55",
-  "target_sha256": "58f6d303a542ba3987c70e357781abf916e3ffaa3ecb1cf598e11a3194edf2e2"
+  "statement_sha256": "8e53c3d497a21079b590c68ec720710bc66f975ca6bb79cd9b708094798976ab",
+  "target_sha256": "6c4d9738585f9613033a61e64b9d16007753c0cd39df861192c9aafb692eb7f6"
  },
- "metric.eventually_within_imp": {
+ "metric.is_metric_space_def_1": {
   "context": "analysis",
-  "name": "EVENTUALLY_WITHIN_IMP",
-  "obligations": [],
+  "name": "is_metric_space",
+  "obligations": [
+   "logic_base.conjD1",
+   "logic_base.conjD2",
+   "logic_base.conjI",
+   "metric.is_metric_space_def_1",
+   "pair.prod_Pair_inject",
+   "pair.prod_induct"
+  ],
   "result": "proved",
-  "script_sha256": "4a4e2548515f86939e2984db16050f212e9c128d353dc0a814542f0f864d6561",
+  "script_sha256": "abb00688ae693110b4e93540a63af5645b9bdb620a5f73203f854f3f7991bda5",
   "source": "hol_light",
-  "statement_sha256": "bf0cb5327eb30d9ca20115bb1e9a951988d8337b336245e645710fa071e995d1",
-  "target_sha256": "b44e6049ce4b7ff3d6e0b1f8dc2f9f9dc4632d4a7229b2f04cca49c8cd26b3f3"
+  "statement_sha256": "95861add8f416a567eb787c6ed0a287f044994eb2593e22747031acbc903f3a4",
+  "target_sha256": "6098f1c2ceec8686b72c032fa5917d4e6d234adc8e03b713faa287d63e8c7e9d"
+ },
+ "metric.limitin_def": {
+  "context": "analysis",
+  "name": "limit",
+  "obligations": [
+   "logic_base.conjD1",
+   "logic_base.conjD2",
+   "logic_base.conjI",
+   "metric.eventually_def",
+   "metric.limitin_def",
+   "topology.topology_abs_rep",
+   "topology.topology_rep_abs",
+   "topology.topspace_def"
+  ],
+  "result": "proved",
+  "script_sha256": "20afbd06f89d741b21e7a19d44af53025b4a925041323dec94cdcad6772ed2a7",
+  "source": "hol_light",
+  "statement_sha256": "06a4be0754b48caf4915f0982be5ca9ce0e66536719a0070bb1361da000e1d4d",
+  "target_sha256": "58fce224c99736b66d5233c532bc2080aa9fe2c48ebd7399fa145a8b1c90784d"
+ },
+ "metric.mball_def_1": {
+  "context": "analysis",
+  "name": "mball",
+  "obligations": [
+   "logic_base.conjD1",
+   "logic_base.conjD2",
+   "logic_base.conjI",
+   "metric.mball_def_1",
+   "metric.mdist_def",
+   "metric.mspace_def",
+   "pair.prod_Pair_inject",
+   "pair.prod_induct",
+   "real.real_less_def",
+   "set.member_collect",
+   "set.member_ext"
+  ],
+  "result": "proved",
+  "script_sha256": "791633761b33c7561e7118bd481a1d69ef22d8b0c188b4c9a317c79d0821a127",
+  "source": "hol_light",
+  "statement_sha256": "857b19406a996d8255e2daff74fda4529f64d19a94ded476d38133b3e5815697",
+  "target_sha256": "300e32f840bf69ce49a56f15a5420f34a81f26ff68682c0a4aee7bf21d208b82"
+ },
+ "metric.mdist_def": {
+  "context": "analysis",
+  "name": "mdist",
+  "obligations": [
+   "metric.mdist_def",
+   "metric.metric_abs_rep",
+   "metric.metric_rep_abs",
+   "pair.pair_snd_def_1"
+  ],
+  "result": "proved",
+  "script_sha256": "64b06ae37582f5e7ed50721e2bbcaa850895537ef808aabd90a043785b2ce030",
+  "source": "hol_light",
+  "statement_sha256": "907473948ab59540d881ddccf25650f00c3fd060415a44647dbdba7ed0bc28aa",
+  "target_sha256": "2010d4db16bffb6cb6b92bdb4b7973924931979c2c98e9c75d5022f4a4b21500"
+ },
+ "metric.mdist_real_euclidean_metric": {
+  "context": "analysis",
+  "from": [
+   "REAL_EUCLIDEAN_METRIC"
+  ],
+  "obligations": [
+   "metric.mdist_def",
+   "metric.mdist_real_euclidean_metric",
+   "metric.mspace_real_euclidean_metric",
+   "pair.prod_Pair_inject",
+   "pair.prod_induct",
+   "real.real_abs_def",
+   "real.real_minus_def"
+  ],
+  "result": "proved",
+  "script_sha256": "d5bd0b7116378620c888b76d20f8085cf23e90e7009727e791400f303df6f5c4",
+  "source": "hol_light",
+  "statement_sha256": "bf8d0caeb502b9899031e6229956232ea61659c70208f37a8c60e6bd91e75430",
+  "target_sha256": "f21282627ebf2f3a9990da1faa14165a778b41f92c957ccc9f9342dfef4eacb4"
+ },
+ "metric.metric_abs_rep": {
+  "context": "analysis",
+  "from": [
+   "metric_tybij"
+  ],
+  "obligations": [
+   "metric.metric_abs_rep",
+   "metric.metric_rep_abs"
+  ],
+  "result": "proved",
+  "script_sha256": "1da3bf8f50ebf901695410e49d7ada98f581d0a2bdd9adb383acfa442d1923f0",
+  "source": "hol_light",
+  "statement_sha256": "d97e87f6b3a1ad166f11abee812976eff588d4ab00e55e5a64925f098c6cf7b5",
+  "target_sha256": "f3d5e2449e697e74f8cbb72ab332e646b7102a4f6540acb860caf572df2d1a42"
+ },
+ "metric.metric_rep_abs": {
+  "context": "analysis",
+  "from": [
+   "metric_tybij"
+  ],
+  "obligations": [
+   "metric.is_metric_space_def_1",
+   "metric.metric_abs_rep",
+   "metric.metric_rep_abs"
+  ],
+  "result": "proved",
+  "script_sha256": "cbe920bbc42f3e887bb114ce15f2bb0d4ac10883696d78f3aa824e6e0d39c27c",
+  "source": "hol_light",
+  "statement_sha256": "95d3dbd649935ce0427f4d95f1e5a6eb4047913f01a285cf22c57114dd68ce53",
+  "target_sha256": "a19e5b6360c107a94a879bbc80f57035f137b620ad6bd46f1b31349ad0a67edd"
+ },
+ "metric.mspace_def": {
+  "context": "analysis",
+  "name": "mspace",
+  "obligations": [
+   "metric.metric_abs_rep",
+   "metric.metric_rep_abs",
+   "metric.mspace_def",
+   "pair.pair_fst_def_1"
+  ],
+  "result": "proved",
+  "script_sha256": "f4c6e88df23c6ff94d3603ba8e5359003ed8256e923e0ec5d52197c0048d5bd7",
+  "source": "hol_light",
+  "statement_sha256": "8e3e6a6d58c3ba6b3c6bd45afcac8c526b6718cef4740403d7e46399a5fbf86f",
+  "target_sha256": "763fe0a974a19d47daf5b60ce540944b4498419a20134abf9d35011a5ad4d56b"
+ },
+ "metric.mspace_real_euclidean_metric": {
+  "context": "analysis",
+  "from": [
+   "REAL_EUCLIDEAN_METRIC"
+  ],
+  "obligations": [
+   "metric.mdist_real_euclidean_metric",
+   "metric.mspace_def",
+   "metric.mspace_real_euclidean_metric",
+   "set.univ_def"
+  ],
+  "result": "proved",
+  "script_sha256": "784851e7349a740f4ab48e42ea483a53479267e6268872a12be3945a664ce5f2",
+  "source": "hol_light",
+  "statement_sha256": "e3fda1a497dd4f017ebaabdcab76f8bcf6f0271f92181b38bc9648bc79663043",
+  "target_sha256": "b7d03293fd0936e2b1fe5da422e79a95c1421fdade1434628b6d8731e199b3ee"
+ },
+ "metric.net_abs_rep": {
+  "context": "analysis",
+  "from": [
+   "net_tybij"
+  ],
+  "obligations": [
+   "metric.net_abs_rep",
+   "metric.net_rep_abs"
+  ],
+  "result": "proved",
+  "script_sha256": "82f10720679309d18491535a92bd154ef50234cdbe40f85c5ddf1cceb8b92120",
+  "source": "hol_light",
+  "statement_sha256": "d967f90e061c72140a1f40083ede637929090a9e59aa0ebd49244c091cc020d1",
+  "target_sha256": "f0db5d4b2499ceca43c1f82e445cab5d454486a92eeb8f60ab69c02b5ef22c38"
+ },
+ "metric.net_rep_abs": {
+  "context": "analysis",
+  "from": [
+   "net_tybij"
+  ],
+  "obligations": [
+   "logic_base.conjD1",
+   "logic_base.conjD2",
+   "logic_base.conjI",
+   "metric.net_abs_rep",
+   "metric.net_rep_abs",
+   "pair.pair_fst_def_1",
+   "set.inter_def"
+  ],
+  "result": "proved",
+  "script_sha256": "bc417ada86b6e11082e270a0f3aaf84457c18998662a6e6b1bd50a5de9e16ec0",
+  "source": "hol_light",
+  "statement_sha256": "51282dce6a9b64b1ead426f5283fb7c908759861e81daa4987cfd428bb415f8e",
+  "target_sha256": "b8e86b6b7a371ea51989bf03a06c6069adb1a5fac1fccf7d50bae4acd63601b2"
+ },
+ "metric.netfilter_def": {
+  "context": "analysis",
+  "name": "netfilter",
+  "obligations": [
+   "metric.net_abs_rep",
+   "metric.net_rep_abs",
+   "metric.netfilter_def",
+   "pair.pair_fst_def_1"
+  ],
+  "result": "proved",
+  "script_sha256": "10ad162d9f5323fedaab6e2d20e443f9ab27b3c2ba242d3f156e763fd3f502f6",
+  "source": "hol_light",
+  "statement_sha256": "cbd41ad82543af71e60e45d8bc7d950ebf3f5137d9fdbd948ecfdcecf67d3b7e",
+  "target_sha256": "b7e34fefd47f8e68f3a4da63f76abd4df6153cefe10e5cf2ca324c24265d575f"
+ },
+ "metric.netlimit_def": {
+  "context": "analysis",
+  "name": "netlimit",
+  "obligations": [
+   "logic_base.some_AX",
+   "metric.netlimit_def",
+   "metric.netlimits_def"
+  ],
+  "result": "proved",
+  "script_sha256": "15fcfc44a37d298abf996817ff18a27dc1ddc09453b0ff5ce181038b90f788b1",
+  "source": "hol_light",
+  "statement_sha256": "772ea1af2af7f563d980e1797693e70f598518a2f27949ea9be18188b8cc2b1c",
+  "target_sha256": "1b15d85be354a659c8450734733009f40b913d73b160a1128a2c7daf2cbd9d46"
+ },
+ "metric.netlimits_def": {
+  "context": "analysis",
+  "name": "netlimits",
+  "obligations": [
+   "metric.net_abs_rep",
+   "metric.net_rep_abs",
+   "metric.netlimits_def",
+   "pair.pair_snd_def_1"
+  ],
+  "result": "proved",
+  "script_sha256": "0675323dab4c8f59a5a86d7a508a4ecc96e002e7000b76e4601dd7eaf280281e",
+  "source": "hol_light",
+  "statement_sha256": "9192dedb0ce40227e892b9670043e061df302af68c10ec7dab9570514bd62de3",
+  "target_sha256": "204944d7cc5c99088ea5e17095611d087ce2581558187f86c05f33187d2cbd87"
+ },
+ "metric.netlimits_within": {
+  "context": "analysis",
+  "name": "NETLIMITS_WITHIN",
+  "obligations": [
+   "metric.in_netfilter_within",
+   "metric.netlimits_def",
+   "metric.netlimits_within"
+  ],
+  "result": "proved",
+  "script_sha256": "b031621d5bdcc093aebbc9a5b486f9cb03badf972ef7e7bb8d88fc508b812f7b",
+  "source": "hol_light",
+  "statement_sha256": "59baea00542a29c3ad2b2f7efc154eb470793662a8a85a33f21782522528da71",
+  "target_sha256": "c1d8afddf58d64e8d3c8ef98302cfdf5dbf72a419ad06c49e0a979981d7c624a"
+ },
+ "metric.open_in_mtopology": {
+  "context": "analysis",
+  "name": "OPEN_IN_MTOPOLOGY",
+  "obligations": [
+   "logic_base.conjD1",
+   "logic_base.conjD2",
+   "logic_base.conjI",
+   "logic_base.exE",
+   "logic_base.exI",
+   "metric.mball_def_1",
+   "metric.mspace_def",
+   "metric.open_in_mtopology",
+   "pair.prod_Pair_inject",
+   "pair.prod_induct",
+   "real.real_less_def",
+   "set.subset_def",
+   "topology.topology_abs_rep",
+   "topology.topology_rep_abs"
+  ],
+  "result": "proved",
+  "script_sha256": "e2af445a84c2d5e2d061cd760534b99eb65f3c3ce851481529f1aa9df41d959d",
+  "source": "hol_light",
+  "statement_sha256": "e6ef7df4389cdfb202ccfb951ad05202e6a9e791676241741b6305ace67babb9",
+  "target_sha256": "b9b54062b2090a20276972aff484dd3316be55a301aaa7bd006930406e4779d1"
  },
  "metric.real_bounded_def": {
   "context": "analysis",
@@ -526,11 +851,34 @@
   "statement_sha256": "6103b96ead2b9119d07272722fb4de91a6975d3a314426d8ba313a5b9ec5978c",
   "target_sha256": "1f79fde4d8f3140c4601407a2db723df9df4210eced631f3f74a2cd0dc12b008"
  },
+ "metric.sequentially_def": {
+  "context": "analysis",
+  "from": [
+   "sequentially",
+   "SIMPLE_IMAGE"
+  ],
+  "obligations": [
+   "metric.net_abs_rep",
+   "metric.net_rep_abs",
+   "metric.sequentially_def",
+   "misc.from_def",
+   "pair.prod_Pair_inject",
+   "pair.prod_induct",
+   "set.image_def",
+   "set.univ_def"
+  ],
+  "result": "proved",
+  "script_sha256": "f913f13d7f0b82d4f04fd783662f26f3e522f3d7c7a96b3bab94484c67b203a7",
+  "source": "hol_light",
+  "statement_sha256": "e861bda2a8bef9a82f21dd6313b5e3fe878aaf5c3e546201632b6f2726b60476",
+  "target_sha256": "29d94bb4835f65e1942de350e52bd6893cb22b466b468e7292760d44f6258dc8"
+ },
  "metric.trivial_limit_def": {
   "context": "analysis",
   "name": "trivial_limit",
   "obligations": [
    "logic_base.falseE",
+   "metric.eventually_def",
    "metric.trivial_limit_def"
   ],
   "result": "proved",
@@ -538,18 +886,6 @@
   "source": "hol_light",
   "statement_sha256": "cea77375b59ba61ce67e4105bf0e31aeb5f4bee241491c5fe11348756916add8",
   "target_sha256": "cb87a9a13259b06b313407701e6aca654b263da8f7a5cff5b5b511fcd9f34a4d"
- },
- "metric.within_within": {
-  "context": "analysis",
-  "name": "WITHIN_WITHIN",
-  "obligations": [
-   "set.inter_def"
-  ],
-  "result": "proved",
-  "script_sha256": "d4be094b74285e8a32d09d10316899a0e7cb6eb8494feb6751439047284f4d4e",
-  "source": "hol_light",
-  "statement_sha256": "5f64c401b9b3fe6763cb9510114af0491116ffc25d9c9c790ee0ec2268336f85",
-  "target_sha256": "4e3580cbbe9587c985e6ead853d9152a28303fa4b56751827e4999642dcb217e"
  },
  "misc.from_def": {
   "context": "analysis",
@@ -1084,6 +1420,63 @@
   "statement_sha256": "d3deeda3dc61ddae313896fc58d72ed1e7e146fb323ca0b10851fcaa6b46ea36",
   "target_sha256": "2a3b8ddfa20bd34fc5d1c8828ddb06617d054073407ff5f6d444167f254787bb"
  },
+ "pair.pair_fst_def_1": {
+  "name": "FST",
+  "obligations": [
+   "pair.pair_fst_def_1",
+   "pair.prod_Pair_inject",
+   "pair.prod_induct"
+  ],
+  "result": "proved",
+  "script_sha256": "cb130d6c766e419f51c144c28d0cab4d207b6fced7cd38d40c56ed6fe9696279",
+  "source": "hol_light",
+  "statement_sha256": "e6acc5773dd61ec211ef2abeebac23c4c096a0782b33892b363b546793117ced",
+  "target_sha256": "ffa436010b78b3a69ab0be5b5d552f70004134597e7dc713f0b74d0e0da20b2f"
+ },
+ "pair.pair_snd_def_1": {
+  "name": "SND",
+  "obligations": [
+   "pair.pair_snd_def_1",
+   "pair.prod_Pair_inject",
+   "pair.prod_induct"
+  ],
+  "result": "proved",
+  "script_sha256": "df5c75a06b271f4e4fa19f13de4c63d32a9b434c4ecdb682ae068a8e0912c9e4",
+  "source": "hol_light",
+  "statement_sha256": "a64b43adced21598df2d9e3ec12d41dfec7c7abb7f3433c71a39de70ec4b7ab6",
+  "target_sha256": "68e4a8d0af164a8cc0d328bb6cc8565e9ba772d2d0f7e64dc951361c4ded0723"
+ },
+ "pair.prod_Pair_inject": {
+  "from": [
+   "PAIR_EQ"
+  ],
+  "obligations": [
+   "logic_base.conjD1",
+   "logic_base.conjD2",
+   "logic_base.conjI",
+   "pair.prod_Pair_inject",
+   "pair.prod_induct"
+  ],
+  "result": "proved",
+  "script_sha256": "19a078d9947a685e7319440b8833b78cd0fb63d19ab8584e41e7e2797b8948b1",
+  "source": "hol_light",
+  "statement_sha256": "ca06c8a82edd8ab8c781b1ff3cd1c713b706720193ed0fc00ba22c42cb485039",
+  "target_sha256": "5f31c762b37684a305116696f7a41cbf28fd010cec8807cbbe9f9b92921786cc"
+ },
+ "pair.prod_induct": {
+  "from": [
+   "PAIR_SURJECTIVE"
+  ],
+  "obligations": [
+   "pair.prod_Pair_inject",
+   "pair.prod_induct"
+  ],
+  "result": "proved",
+  "script_sha256": "27533e922468ec97e2530dc8fb0c502f08e0264a97f4c466bc154197cda06c9c",
+  "source": "hol_light",
+  "statement_sha256": "5d8836b6aa0497c43dbbd6e8a4d343b5bbf3f5f329d0b4ccba7fe76756dd4351",
+  "target_sha256": "16555e4b5c90278746307a4d68ed34c06b4b008cc8e8ae6594a7b54f818b9cb3"
+ },
  "products.product_def": {
   "name": "product",
   "obligations": [
@@ -1542,24 +1935,19 @@
   "statement_sha256": "f4fda1364702cc90617c9cb94a458499a44fdbcfed7a55f8eb76189d818a4458",
   "target_sha256": "bab73b232d1324f0420616afe1e6415d99e0c307e2dd79f8103760eb8ad93300"
  },
- "realanalysis.eventually_atreal_conj": {
+ "realanalysis.atreal_def": {
   "context": "analysis",
-  "name": "EVENTUALLY_ATREAL",
+  "name": "atreal",
   "obligations": [
-   "logic_base.conjD1",
-   "logic_base.conjD2",
-   "logic_base.conjI",
-   "logic_base.exE",
-   "logic_base.exI",
-   "real.real_abs_def",
-   "real.real_less_def",
-   "real.real_minus_def"
+   "metric.atpointof_def",
+   "metric.euclideanreal_def",
+   "realanalysis.atreal_def"
   ],
   "result": "proved",
-  "script_sha256": "ecd5c37c8e686b113a073cb52dcf8751330531bf8b858c8711bef564113b768d",
+  "script_sha256": "914ba591134adce7bfbb5a1eb3018209df8ce4d1095041c0cd31bbecf60ef3bd",
   "source": "hol_light",
-  "statement_sha256": "5a6d505ee59d1514f757a224a9f68588099579ac50aba00f323e4b355453dbef",
-  "target_sha256": "4a4db4b2a00b4bb5c8a4137868c9e6d5767b02865b903dddd3391299940d4306"
+  "statement_sha256": "6c0e239de4ccd05b7ee11c91352df3f884c0a6fa93af2b881ad1b562660f3811",
+  "target_sha256": "e19a094d03028dad5ef6c2d4f209943a5697842f13469c6b966e9a992e9b52d0"
  },
  "realanalysis.real_continuous_add_conj": {
   "context": "analysis",
@@ -1580,6 +1968,7 @@
   "context": "analysis",
   "name": "REAL_CONTINUOUS_AT_ID",
   "obligations": [
+   "realanalysis.atreal_def",
    "realanalysis.real_continuous_def"
   ],
   "result": "proved",
@@ -1587,31 +1976,6 @@
   "source": "hol_light",
   "statement_sha256": "c3b49e5d8b67996a7d4f92cc1f9dff3c6ce73bbd60056d23fa4b9a41a6cbcec6",
   "target_sha256": "039c89476b484512966d276a7f5a0c9aeae8006142ed273a8b8eaafd10097664"
- },
- "realanalysis.real_continuous_atreal": {
-  "context": "analysis",
-  "name": "REAL_CONTINUOUS_ATREAL",
-  "obligations": [
-   "realanalysis.real_continuous_def",
-   "realanalysis.tendsto_real_def"
-  ],
-  "result": "proved",
-  "script_sha256": "ff5cc216f10a21e7f5adc40780e462f8f9c10ccaa197df3ee5d7b8d1efb494a5",
-  "source": "hol_light",
-  "statement_sha256": "f674b16bccb36279062763d4188936d07dbb32736d1d83de4c92c762e583abb9",
-  "target_sha256": "cfdcbbc98d667496a90c05f1e76e258c766ca45a1589b67da436ddd0d720ebfc"
- },
- "realanalysis.real_continuous_atreal_withinreal": {
-  "context": "analysis",
-  "name": "REAL_CONTINUOUS_ATREAL_WITHINREAL",
-  "obligations": [
-   "realanalysis.real_continuous_def"
-  ],
-  "result": "proved",
-  "script_sha256": "7758c96c2dc444870420b011b1a9bde655e913486fdce095cfd353e49583257c",
-  "source": "hol_light",
-  "statement_sha256": "0543f239549ff390994979306c927b7933a7719e7f329df7d97bcfd25413c45f",
-  "target_sha256": "6ea65d04e1c5f6441fc3b7ee636a10081d2e7a6df8033d93794ce38f9eed1d39"
  },
  "realanalysis.real_continuous_attains_inf_conj": {
   "context": "analysis",
@@ -1648,6 +2012,7 @@
   "context": "analysis",
   "name": "real_continuous",
   "obligations": [
+   "metric.netlimit_def",
    "realanalysis.real_continuous_def",
    "realanalysis.tendsto_real_def"
   ],
@@ -1696,6 +2061,9 @@
   "context": "analysis",
   "name": "REAL_CONTINUOUS_ON_EQ_CONTINUOUS_WITHIN",
   "obligations": [
+   "metric.in_netfilter_within",
+   "metric.netlimits_within",
+   "realanalysis.atreal_def",
    "realanalysis.real_continuous_def",
    "realanalysis.real_continuous_on_def"
   ],
@@ -1766,9 +2134,12 @@
    "logic_base.conjI",
    "logic_base.exE",
    "logic_base.exI",
+   "metric.in_netfilter_within",
+   "metric.netlimits_within",
    "real.real_abs_def",
    "real.real_less_def",
    "real.real_minus_def",
+   "realanalysis.atreal_def",
    "realanalysis.real_continuous_def"
   ],
   "result": "proved",
@@ -1784,6 +2155,9 @@
    "logic_base.conjD1",
    "logic_base.conjD2",
    "logic_base.conjI",
+   "metric.in_netfilter_within",
+   "metric.netlimits_within",
+   "realanalysis.atreal_def",
    "realanalysis.real_continuous_def",
    "set.subset_def"
   ],
@@ -2000,6 +2374,7 @@
   "context": "analysis",
   "name": "REAL_SERIES_TERMS_TOZERO",
   "obligations": [
+   "metric.sequentially_def",
    "misc.from_def",
    "realanalysis.real_sums_def",
    "realanalysis.tendsto_real_def"
@@ -2152,6 +2527,7 @@
   "name": "real_sums",
   "obligations": [
    "iterate.nat_interval_def",
+   "metric.sequentially_def",
    "realanalysis.real_sums_def",
    "realanalysis.tendsto_real_def",
    "set.inter_def",
@@ -2293,6 +2669,7 @@
    "logic_base.conjD1",
    "logic_base.conjD2",
    "logic_base.conjI",
+   "metric.eventually_def",
    "real.real_abs_def",
    "realanalysis.tendsto_real_def"
   ],
@@ -2309,6 +2686,7 @@
    "logic_base.conjD1",
    "logic_base.conjD2",
    "logic_base.conjI",
+   "realanalysis.atreal_def",
    "realanalysis.real_continuous_def",
    "realanalysis.tendsto_real_def"
   ],
@@ -2327,6 +2705,7 @@
    "logic_base.conjI",
    "logic_base.negE",
    "logic_base.negI",
+   "metric.eventually_def",
    "metric.trivial_limit_def",
    "realanalysis.tendsto_real_def"
   ],
@@ -2340,6 +2719,7 @@
   "context": "analysis",
   "name": "tendsto_real",
   "obligations": [
+   "metric.eventually_def",
    "real.real_abs_def",
    "real.real_less_def",
    "real.real_minus_def",
@@ -2351,24 +2731,13 @@
   "statement_sha256": "0c98c3ce2b08c6513e82240aacf7105b31a7fcee90400f9aaa207d486aa13b1f",
   "target_sha256": "4e5aeecdfe09897dd7541407e7376ddf431fdae6a1a63d469f2b9624daf8988d"
  },
- "realanalysis.withinreal_univ": {
-  "context": "analysis",
-  "name": "WITHINREAL_UNIV",
-  "obligations": [
-   "set.univ_def"
-  ],
-  "result": "proved",
-  "script_sha256": "e53a260dc7ffe61f4c6edc8383249a96ee07956ba3cd05e3ea24706b8260a413",
-  "source": "hol_light",
-  "statement_sha256": "c947190f658b3b9f3f3617d4fd360ab2d6a206a59edc27a6daae03e882f6247c",
-  "target_sha256": "1d01f773ace0d698bfdf69d25ac82753d3055441d06614f10d2f49d2136d743f"
- },
  "realderivative.has_real_derivative_atreal": {
   "context": "analysis",
   "name": "HAS_REAL_DERIVATIVE_ATREAL",
   "obligations": [
    "real.real_divide_def",
    "real.real_minus_def",
+   "realanalysis.atreal_def",
    "realanalysis.tendsto_real_def",
    "realderivative.has_real_derivative_def"
   ],
@@ -2382,6 +2751,9 @@
   "context": "analysis",
   "name": "HAS_REAL_DERIVATIVE_ATREAL_WITHIN",
   "obligations": [
+   "metric.in_netfilter_within",
+   "metric.netlimits_within",
+   "realanalysis.atreal_def",
    "realderivative.has_real_derivative_def"
   ],
   "result": "proved",
@@ -2394,6 +2766,7 @@
   "context": "analysis",
   "name": "has_real_derivative",
   "obligations": [
+   "metric.netlimit_def",
    "real.real_minus_def",
    "realanalysis.tendsto_real_def",
    "realderivative.has_real_derivative_def"
@@ -2408,6 +2781,7 @@
   "context": "analysis",
   "name": "HAS_REAL_DERIVATIVE_IMP_CONTINUOUS_ATREAL",
   "obligations": [
+   "realanalysis.atreal_def",
    "realanalysis.real_continuous_def",
    "realderivative.has_real_derivative_def"
   ],
@@ -2421,6 +2795,9 @@
   "context": "analysis",
   "name": "HAS_REAL_DERIVATIVE_LMUL_WITHIN",
   "obligations": [
+   "metric.in_netfilter_within",
+   "metric.netlimits_within",
+   "realanalysis.atreal_def",
    "realderivative.has_real_derivative_def"
   ],
   "result": "proved",
@@ -2436,6 +2813,9 @@
    "logic_base.conjD1",
    "logic_base.conjD2",
    "logic_base.conjI",
+   "metric.in_netfilter_within",
+   "metric.netlimits_within",
+   "realanalysis.atreal_def",
    "realderivative.has_real_derivative_def"
   ],
   "result": "proved",
@@ -2452,6 +2832,7 @@
    "nat.nat_one_def",
    "real.real_less_def",
    "real.sqrt_def",
+   "realanalysis.atreal_def",
    "realderivative.has_real_derivative_def"
   ],
   "result": "proved",
@@ -2487,6 +2868,9 @@
    "logic_base.conjD1",
    "logic_base.conjD2",
    "logic_base.conjI",
+   "metric.in_netfilter_within",
+   "metric.netlimits_within",
+   "realanalysis.atreal_def",
    "realderivative.has_real_derivative_def",
    "set.subset_def"
   ],
@@ -2500,8 +2884,11 @@
   "context": "analysis",
   "name": "HAS_REAL_DERIVATIVE_WITHINREAL",
   "obligations": [
+   "metric.in_netfilter_within",
+   "metric.netlimits_within",
    "real.real_divide_def",
    "real.real_minus_def",
+   "realanalysis.atreal_def",
    "realanalysis.tendsto_real_def",
    "realderivative.has_real_derivative_def"
   ],
@@ -2520,7 +2907,10 @@
    "logic_base.conjI",
    "logic_base.exE",
    "logic_base.exI",
+   "metric.in_netfilter_within",
+   "metric.netlimits_within",
    "misc.is_realinterval_def",
+   "realanalysis.atreal_def",
    "realderivative.has_real_derivative_def"
   ],
   "result": "proved",
@@ -2534,6 +2924,7 @@
   "name": "real_derivative",
   "obligations": [
    "logic_base.The_def",
+   "realanalysis.atreal_def",
    "realderivative.has_real_derivative_def",
    "realderivative.real_derivative_def"
   ],
@@ -2550,10 +2941,13 @@
    "logic_base.conjD1",
    "logic_base.conjD2",
    "logic_base.conjI",
+   "metric.in_netfilter_within",
+   "metric.netlimits_within",
    "misc.real_closed_interval_def",
    "real.real_abs_def",
    "real.real_less_def",
    "real.real_minus_def",
+   "realanalysis.atreal_def",
    "realderivative.has_real_derivative_def"
   ],
   "result": "proved",
@@ -2569,10 +2963,13 @@
    "logic_base.conjD1",
    "logic_base.conjD2",
    "logic_base.conjI",
+   "metric.in_netfilter_within",
+   "metric.netlimits_within",
    "misc.real_closed_interval_def",
    "real.real_abs_def",
    "real.real_less_def",
    "real.real_minus_def",
+   "realanalysis.atreal_def",
    "realderivative.has_real_derivative_def"
   ],
   "result": "proved",
@@ -2588,6 +2985,7 @@
    "logic_base.conjD1",
    "logic_base.conjD2",
    "logic_base.conjI",
+   "realanalysis.atreal_def",
    "realderivative.has_real_derivative_def"
   ],
   "result": "proved",
@@ -2607,6 +3005,7 @@
    "logic_base.disjI1",
    "logic_base.disjI2",
    "metric.real_open_def",
+   "realanalysis.atreal_def",
    "realderivative.has_real_derivative_def"
   ],
   "result": "proved",
@@ -2634,6 +3033,7 @@
   "context": "analysis",
   "name": "REAL_DIFFERENTIABLE_IMP_CONTINUOUS_ATREAL",
   "obligations": [
+   "realanalysis.atreal_def",
    "realanalysis.real_continuous_def",
    "realderivative.real_differentiable_def"
   ],
@@ -2647,6 +3047,9 @@
   "context": "analysis",
   "name": "REAL_DIFFERENTIABLE_IMP_CONTINUOUS_WITHINREAL",
   "obligations": [
+   "metric.in_netfilter_within",
+   "metric.netlimits_within",
+   "realanalysis.atreal_def",
    "realanalysis.real_continuous_def",
    "realderivative.real_differentiable_def"
   ],
@@ -2662,6 +3065,9 @@
   "obligations": [
    "logic_base.exE",
    "logic_base.exI",
+   "metric.in_netfilter_within",
+   "metric.netlimits_within",
+   "realanalysis.atreal_def",
    "realderivative.has_real_derivative_def",
    "realderivative.real_differentiable_on_def"
   ],
@@ -2675,6 +3081,9 @@
   "context": "analysis",
   "name": "REAL_DIFFERENTIABLE_ON_DIFFERENTIABLE",
   "obligations": [
+   "metric.in_netfilter_within",
+   "metric.netlimits_within",
+   "realanalysis.atreal_def",
    "realderivative.real_differentiable_def",
    "realderivative.real_differentiable_on_def"
   ],
@@ -2709,6 +3118,7 @@
    "misc.real_closed_interval_def",
    "misc.real_open_interval_def",
    "real.real_less_def",
+   "realanalysis.atreal_def",
    "realanalysis.real_continuous_on_def",
    "realderivative.has_real_derivative_def"
   ],
@@ -2722,6 +3132,7 @@
   "context": "analysis",
   "name": "REALLIM_1_OVER_N",
   "obligations": [
+   "metric.sequentially_def",
    "realanalysis.tendsto_real_def"
   ],
   "result": "proved",
@@ -2760,6 +3171,7 @@
   ],
   "obligations": [
    "iterate.nat_interval_def",
+   "metric.sequentially_def",
    "nat.fact_def_1",
    "nat.fact_def_2",
    "products.product_def",
@@ -2827,6 +3239,7 @@
   "name": "REAL_DIFFERENTIABLE_ATREAL_RECIP_GAMMA",
   "obligations": [
    "function.comp_fun_def",
+   "realanalysis.atreal_def",
    "realderivative.real_differentiable_def",
    "realgamma.gamma_def"
   ],
@@ -3124,6 +3537,7 @@
    "logic_base.conjD2",
    "logic_base.conjI",
    "misc.real_closed_interval_def",
+   "realanalysis.atreal_def",
    "realanalysis.real_continuous_on_def",
    "realderivative.has_real_derivative_def",
    "realintegral.real_integral_def",
@@ -3145,7 +3559,10 @@
    "logic_base.conjD1",
    "logic_base.conjD2",
    "logic_base.conjI",
+   "metric.in_netfilter_within",
+   "metric.netlimits_within",
    "misc.real_closed_interval_def",
+   "realanalysis.atreal_def",
    "realanalysis.real_continuous_on_def",
    "realderivative.has_real_derivative_def",
    "realintegral.real_integral_def",
@@ -3165,7 +3582,10 @@
    "logic_base.conjD1",
    "logic_base.conjD2",
    "logic_base.conjI",
+   "metric.in_netfilter_within",
+   "metric.netlimits_within",
    "misc.real_closed_interval_def",
+   "realanalysis.atreal_def",
    "realanalysis.real_continuous_def",
    "realanalysis.real_continuous_on_def",
    "realderivative.has_real_derivative_def",
@@ -3371,6 +3791,7 @@
    "logic_base.exE",
    "logic_base.exI",
    "metric.real_bounded_def",
+   "metric.sequentially_def",
    "nat.nat_Suc_inject",
    "nat.nat_induct",
    "nat.nat_zero_Suc_neq",
@@ -3396,8 +3817,11 @@
    "logic_base.conjD1",
    "logic_base.conjD2",
    "logic_base.conjI",
+   "metric.in_netfilter_within",
+   "metric.netlimits_within",
    "misc.real_closed_interval_def",
    "real.real_minus_def",
+   "realanalysis.atreal_def",
    "realderivative.has_real_derivative_def"
   ],
   "result": "proved",
@@ -3416,6 +3840,7 @@
    "misc.real_closed_interval_def",
    "misc.real_open_interval_def",
    "real.real_minus_def",
+   "realanalysis.atreal_def",
    "realanalysis.real_continuous_on_def",
    "realderivative.has_real_derivative_def",
    "set.countable_def",
@@ -3533,7 +3958,10 @@
    "logic_base.conjD1",
    "logic_base.conjD2",
    "logic_base.conjI",
+   "metric.in_netfilter_within",
+   "metric.netlimits_within",
    "misc.real_closed_interval_def",
+   "realanalysis.atreal_def",
    "realanalysis.real_continuous_def",
    "realderivative.has_real_derivative_def",
    "realintegral.real_integrable_on_def",
@@ -3644,11 +4072,15 @@
    "logic_base.conjI",
    "logic_base.exE",
    "logic_base.exI",
+   "metric.in_netfilter_within",
+   "metric.netlimits_within",
+   "metric.sequentially_def",
    "misc.is_realinterval_def",
    "nat.nat_greater_eq_def",
    "real.real_abs_def",
    "real.real_less_def",
    "real.real_minus_def",
+   "realanalysis.atreal_def",
    "realanalysis.tendsto_real_def",
    "realderivative.has_real_derivative_def"
   ],
@@ -4168,10 +4600,100 @@
   "statement_sha256": "ab93272cfebecde884bcc850f6d81ff9347d19162a9cf7f83d88fe9fd8ec368c",
   "target_sha256": "a1ef2e1fd1215e77ca35c1bcac51edf11c6efa7197324cf28cc8ea285c17585a"
  },
+ "topology.closed_in_def": {
+  "context": "analysis",
+  "name": "closed_in",
+  "obligations": [
+   "logic_base.conjD1",
+   "logic_base.conjD2",
+   "logic_base.conjI",
+   "set.diff_def",
+   "set.subset_def",
+   "topology.closed_in_def",
+   "topology.topology_abs_rep",
+   "topology.topology_rep_abs",
+   "topology.topspace_def"
+  ],
+  "result": "proved",
+  "script_sha256": "4fcabfc0c81cf4ce880c50112564c94f33313eac91d666cfbbbc80b86f02fa6c",
+  "source": "hol_light",
+  "statement_sha256": "91a20d0cbb5905c204e407f26d2156e7d34f1cbad75125c2370240167148d04d",
+  "target_sha256": "d5ad806966355abcc300afcdaac5868aee7f77b9d6355251e70c69206e05dc41"
+ },
+ "topology.istopology_def": {
+  "context": "analysis",
+  "name": "istopology",
+  "obligations": [
+   "logic_base.conjD1",
+   "logic_base.conjD2",
+   "logic_base.conjI",
+   "set.inter_def",
+   "set.member_Union",
+   "set.subset_def",
+   "topology.istopology_def"
+  ],
+  "result": "proved",
+  "script_sha256": "44754ea4c30e068f6af7f195aa45b6dcfed96d85d25a0afd3b54bb858b282309",
+  "source": "hol_light",
+  "statement_sha256": "8d7bec3561571be3ae616385f90fb1c4945d8b678bbf01404b368a5874e7e962",
+  "target_sha256": "1a7ddeeaddb3fbc8e4e5245a2b8f4da0b9efd8a24b9b7b3cde9a140f4779eb9c"
+ },
+ "topology.topology_abs_rep": {
+  "context": "analysis",
+  "from": [
+   "topology_tybij"
+  ],
+  "obligations": [
+   "topology.topology_abs_rep",
+   "topology.topology_rep_abs"
+  ],
+  "result": "proved",
+  "script_sha256": "29430cf9dd89e1f38a36cc471bfea76f2a286aa08d2cf171e1e915de31d4d72c",
+  "source": "hol_light",
+  "statement_sha256": "eaeeae235f485153f00245ea703a1cbc8f39d16521fe758dcfb4c0a8ccbcc6dd",
+  "target_sha256": "0a51a508587213596e2f3c89a7beb032d3f2e1c1d972bdd4c1f70f4c03f5fb5e"
+ },
+ "topology.topology_rep_abs": {
+  "context": "analysis",
+  "from": [
+   "topology_tybij",
+   "I_THM"
+  ],
+  "obligations": [
+   "set.member_collect",
+   "set.member_ext",
+   "topology.istopology_def",
+   "topology.topology_abs_rep",
+   "topology.topology_rep_abs"
+  ],
+  "result": "proved",
+  "script_sha256": "36743023c48a8c44f54e37ea00cee3fac95b0f56fb88e63114ea1c34afc1e6ba",
+  "source": "hol_light",
+  "statement_sha256": "c6965d7b0d002d17d4b69fce39102278ee4134eb6af6b6a0c0349879d53ae42d",
+  "target_sha256": "addef9aa5ed8f605f7d777a53e07445a0d5a0b8350b3eefa4f6b52121dc34ef7"
+ },
+ "topology.topspace_def": {
+  "context": "analysis",
+  "name": "topspace",
+  "obligations": [
+   "set.member_Union",
+   "set.member_collect",
+   "set.member_ext",
+   "topology.topology_abs_rep",
+   "topology.topology_rep_abs",
+   "topology.topspace_def"
+  ],
+  "result": "proved",
+  "script_sha256": "77064d0acade272d8099abaff73582d78c4f359d1d692281619a25e00668acd8",
+  "source": "hol_light",
+  "statement_sha256": "d00adb70305c95d1c33e4256d2dd221487acf62497e58e77dd3e530ad324ab3f",
+  "target_sha256": "318c3e17331c286c2aad821931871032d0d8bc49918b982411339c2b44debde8"
+ },
  "transcendentals.has_real_derivative_cos": {
   "context": "analysis",
   "name": "HAS_REAL_DERIVATIVE_COS",
   "obligations": [
+   "realanalysis.atreal_def",
    "realderivative.has_real_derivative_def",
    "transcendentals.has_real_derivative_cos",
    "transcendentals.has_real_derivative_sin",
@@ -4188,6 +4710,7 @@
   "context": "analysis",
   "name": "HAS_REAL_DERIVATIVE_EXP",
   "obligations": [
+   "realanalysis.atreal_def",
    "realderivative.has_real_derivative_def",
    "transcendentals.has_real_derivative_exp",
    "transcendentals.real_exp_0"
@@ -4202,6 +4725,7 @@
   "context": "analysis",
   "name": "HAS_REAL_DERIVATIVE_SIN",
   "obligations": [
+   "realanalysis.atreal_def",
    "realderivative.has_real_derivative_def",
    "transcendentals.has_real_derivative_cos",
    "transcendentals.has_real_derivative_sin",

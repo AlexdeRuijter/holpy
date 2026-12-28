@@ -53,6 +53,7 @@ nlinarith = _stub("nlinarith")  # `by(nlinarith, facts...)`: linarith with produ
 arith = _stub("arith")  # `by(arith, facts..., hints...)`: real arithmetic with case splits, quotients, roots
 ring = _stub("ring")  # `by(ring)`: equations of nat or real by normalisation
 mp_arith = _stub("mp_arith")  # `by(mp_arith, facts...)`: case split on constructors + real arithmetic
+blast = _stub("blast")  # `by(blast)`: quantifiers, sets and arithmetic by a kernel-checked search
 compute = _stub("compute")  # `by(compute)`: evaluate a claim about concrete values
 simp = _stub("simp")  # `by(simp)`: the registered unfolding equivalences
 

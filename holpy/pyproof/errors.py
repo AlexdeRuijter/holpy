@@ -17,6 +17,9 @@ from holpy.kernel.thm import Thm
 class PyProofError(Exception):
     """A step of a plain-Python proof failed; the message explains how."""
 
+    #: The step cannot be repaired by searching further (its reason states something else).
+    final = False
+
 
 class PyProofWarning(UserWarning):
     """A proof that is accepted but likely contains a slip (for example a fact given to a
@@ -50,7 +53,7 @@ class Gap:
     lineno: int
     claim: Term
     message: str
-    kind: str = "failed"  # "failed" (keep-going), "sorry", "import" (by(hol_light(...))), "axiom" or "unproved"
+    kind: str = "failed"  # "failed" (keep-going), "sorry", "import" (by(hol_light(...))), "axiom", "unproved" or "stated" (compile_module(only=...))
     #: for kind "import": the source, the name there, file, commit, ``verified`` and the
     #: (empty) certificate; see :mod:`holpy.pyproof.imports`
     info: dict[str, Any] = field(default_factory=dict)
@@ -119,10 +122,18 @@ class CompiledTheorem:
         return bool(self.gaps) and all(g.kind == "axiom" for g in self.gaps)
 
     @property
+    def is_stated(self) -> bool:
+        """True when the theorem has a proof that this run did not compile
+        (``compile_module(only=...)``)."""
+        return any(g.kind == "stated" for g in self.gaps)
+
+    @property
     def conditional(self) -> bool:
         """True when the result depends on unproven gaps or on a conditional theorem. An
-        axiom is not conditional (nothing is owed); it has its own status."""
-        return (bool(self.gaps) and not self.is_axiom) or bool(self.rests_on)
+        axiom is not conditional (nothing is owed); it has its own status, and so has a
+        theorem that this run takes as stated."""
+        return (bool(self.gaps) and not self.is_axiom and not self.is_stated) \
+            or bool(self.rests_on)
 
     def rests_by_source(self) -> dict[str, list[dict[str, Any]]]:
         """What this result rests on, grouped by source: its own gaps and the library
@@ -133,9 +144,12 @@ class CompiledTheorem:
     @property
     def status(self) -> str:
         """``"proved"``, ``"conditional"`` (gaps or conditional dependencies),
-        ``"unproved"`` (a statement without proof) or ``"axiom"`` (declared, no proof)."""
+        ``"unproved"`` (a statement without proof), ``"axiom"`` (declared, no proof) or
+        ``"stated"`` (its proof was left out of this run)."""
         if self.is_axiom:
             return "axiom"
+        if self.is_stated:
+            return "stated"
         if any(g.kind == "unproved" for g in self.gaps):
             return "unproved"
         return "conditional" if self.conditional else "proved"
@@ -166,4 +180,5 @@ class CompiledTheorem:
         at level 1) rather than expanded to primitive steps; for proofs from this front
         end ``rpt.macros_eval`` should be empty.
         """
-        return theory.check_proof(self.export(), rpt, no_gaps=not (self.conditional or self.is_axiom))
+        return theory.check_proof(self.export(), rpt, no_gaps=not (
+            self.conditional or self.is_axiom or self.is_stated))

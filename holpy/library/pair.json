@@ -1,0 +1,61 @@
+{"content": [
+    {"depth": 0, "name": "Ordered pairs", "ty": "header"},
+    {"args": ["a", "b"], "constrs": [
+        {"args": ["x", "y"], "name": "Pair", "type": "'a ⇒ 'b ⇒ ('a, 'b) prod"}
+      ], "name": "prod", "ty": "type.ind"},
+    {"name": "pair_fst", "rules": [
+        {"prop": "pair_fst (Pair x y) = x"}
+      ], "ty": "def.ind", "type": "('a, 'b) prod ⇒ 'a"},
+    {"name": "pair_snd", "rules": [
+        {"prop": "pair_snd (Pair x y) = y"}
+      ], "ty": "def.ind", "type": "('a, 'b) prod ⇒ 'b"},
+    {"name": "pair_eta", "num_gaps": 0, "proof": [
+        {"args": "pair_fst_def_1, {'a: 'a, 'b: 'b, x: (x::'a), y: (y::'b)}", "id": "0", "prevs": [], "rule": "apply_theorem_for", "th": "⊢ pair_fst (Pair (x::'a) (y::'b)) = x"},
+        {"args": "pair_snd_def_1, {'a: 'a, 'b: 'b, x: (x::'a), y: (y::'b)}", "id": "1", "prevs": [], "rule": "apply_theorem_for", "th": "⊢ pair_snd (Pair (x::'a) (y::'b)) = y"},
+        {"args": "Pair (pair_fst (Pair (x::'a) (y::'b))) (pair_snd (Pair x (y::'b))) = Pair x y", "id": "2", "prevs": ["0", "1"], "rule": "congruence", "th": "⊢ Pair (pair_fst (Pair (x::'a) (y::'b))) (pair_snd (Pair x (y::'b))) = Pair x y"},
+        {"args": "(y::'b)", "id": "3", "prevs": ["2"], "rule": "forall_intr", "th": "⊢ ∀y::'b. Pair (pair_fst (Pair (x::'a) y)) (pair_snd (Pair x y)) = Pair x y"},
+        {"args": "(x::'a)", "id": "4", "prevs": ["3"], "rule": "forall_intr", "th": "⊢ ∀x::'a. ∀y::'b. Pair (pair_fst (Pair x y)) (pair_snd (Pair x y)) = Pair x y"},
+        {"args": "prod_induct, p, Pair (pair_fst p) (pair_snd p) = p", "id": "5", "prevs": ["4"], "rule": "induct", "th": "⊢ Pair (pair_fst p) (pair_snd p) = p"}
+      ], "prop": "Pair (pair_fst p) (pair_snd p) = p", "source": {"function": "pair_eta", "line": 18, "module": "scripts.library_pyproofs.pair"}, "ty": "thm", "vars": {"p": "('a, 'b) prod"}},
+    {"name": "pair_eq", "num_gaps": 0, "proof": [
+        {"args": "classical, {A: Pair a1 b1 = Pair c d ⟷ a1 = c ∧ b1 = d}", "id": "0", "prevs": [], "rule": "apply_theorem_for", "th": "⊢ (Pair a1 b1 = Pair c d ⟷ a1 = c ∧ b1 = d) ∨ ¬(Pair a1 b1 = Pair c d ⟷ a1 = c ∧ b1 = d)"},
+        {"args": "Pair a1 b1 = Pair c d ⟷ a1 = c ∧ b1 = d", "id": "1", "prevs": [], "rule": "assume", "th": "Pair a1 b1 = Pair c d ⟷ a1 = c ∧ b1 = d ⊢ Pair a1 b1 = Pair c d ⟷ a1 = c ∧ b1 = d"},
+        {"args": "Pair a1 b1 = Pair c d ⟷ a1 = c ∧ b1 = d", "id": "2", "prevs": ["1"], "rule": "implies_intr", "th": "⊢ Pair a1 b1 = Pair c d ⟷ a1 = c ∧ b1 = d ⟶ Pair a1 b1 = Pair c d ⟷ a1 = c ∧ b1 = d"},
+        {"args": "classical, {A: Pair a1 b1 = Pair c d}", "id": "3", "prevs": [], "rule": "apply_theorem_for", "th": "⊢ Pair a1 b1 = Pair c d ∨ ¬(Pair a1 b1 = Pair c d)"},
+        {"args": "¬(Pair a1 b1 = Pair c d ⟷ a1 = c ∧ b1 = d)", "id": "4", "prevs": [], "rule": "assume", "th": "¬(Pair a1 b1 = Pair c d ⟷ a1 = c ∧ b1 = d) ⊢ ¬(Pair a1 b1 = Pair c d ⟷ a1 = c ∧ b1 = d)"},
+        {"args": "a1 = c ∧ b1 = d", "id": "5", "prevs": [], "rule": "assume", "th": "a1 = c ∧ b1 = d ⊢ a1 = c ∧ b1 = d"},
+        {"args": "Pair a1 b1 = Pair c d", "id": "6", "prevs": ["5"], "rule": "implies_intr", "th": "a1 = c ∧ b1 = d ⊢ Pair a1 b1 = Pair c d ⟶ a1 = c ∧ b1 = d"},
+        {"args": "Pair a1 b1 = Pair c d", "id": "7", "prevs": [], "rule": "assume", "th": "Pair a1 b1 = Pair c d ⊢ Pair a1 b1 = Pair c d"},
+        {"args": "a1 = c ∧ b1 = d", "id": "8", "prevs": ["7"], "rule": "implies_intr", "th": "Pair a1 b1 = Pair c d ⊢ a1 = c ∧ b1 = d ⟶ Pair a1 b1 = Pair c d"},
+        {"args": "iffI", "id": "9", "prevs": ["6", "8"], "rule": "apply_theorem", "th": "a1 = c ∧ b1 = d, Pair a1 b1 = Pair c d ⊢ Pair a1 b1 = Pair c d ⟷ a1 = c ∧ b1 = d"},
+        {"args": "negE", "id": "10", "prevs": ["4", "9"], "rule": "apply_theorem", "th": "¬(Pair a1 b1 = Pair c d ⟷ a1 = c ∧ b1 = d), a1 = c ∧ b1 = d, Pair a1 b1 = Pair c d ⊢ false"},
+        {"args": "a1 = c ∧ b1 = d", "id": "11", "prevs": ["10"], "rule": "implies_intr", "th": "¬(Pair a1 b1 = Pair c d ⟷ a1 = c ∧ b1 = d), Pair a1 b1 = Pair c d ⊢ a1 = c ∧ b1 = d ⟶ false"},
+        {"args": "negI", "id": "12", "prevs": ["11"], "rule": "apply_theorem", "th": "¬(Pair a1 b1 = Pair c d ⟷ a1 = c ∧ b1 = d), Pair a1 b1 = Pair c d ⊢ ¬(a1 = c ∧ b1 = d)"},
+        {"args": "prod_Pair_inject, {'a: 'a, 'b: 'b, x: a1, x1: c, y: b1, y1: d}", "id": "13", "prevs": ["7"], "rule": "apply_theorem_for", "th": "Pair a1 b1 = Pair c d ⊢ a1 = c ∧ b1 = d"},
+        {"args": "negE", "id": "14", "prevs": ["12", "13"], "rule": "apply_theorem", "th": "¬(Pair a1 b1 = Pair c d ⟷ a1 = c ∧ b1 = d), Pair a1 b1 = Pair c d ⊢ false"},
+        {"args": "Pair a1 b1 = Pair c d", "id": "15", "prevs": ["14"], "rule": "implies_intr", "th": "¬(Pair a1 b1 = Pair c d ⟷ a1 = c ∧ b1 = d) ⊢ Pair a1 b1 = Pair c d ⟶ false"},
+        {"args": "classical, {A: a1 = c ∧ b1 = d}", "id": "16", "prevs": [], "rule": "apply_theorem_for", "th": "⊢ a1 = c ∧ b1 = d ∨ ¬(a1 = c ∧ b1 = d)"},
+        {"args": "¬(Pair a1 b1 = Pair c d)", "id": "17", "prevs": [], "rule": "assume", "th": "¬(Pair a1 b1 = Pair c d) ⊢ ¬(Pair a1 b1 = Pair c d)"},
+        {"args": "conjD1", "id": "18", "prevs": ["5"], "rule": "apply_theorem", "th": "a1 = c ∧ b1 = d ⊢ a1 = c"},
+        {"args": "conjD2", "id": "19", "prevs": ["5"], "rule": "apply_theorem", "th": "a1 = c ∧ b1 = d ⊢ b1 = d"},
+        {"args": "Pair a1 b1 = Pair c d", "id": "20", "prevs": ["18", "19"], "rule": "congruence", "th": "a1 = c ∧ b1 = d ⊢ Pair a1 b1 = Pair c d"},
+        {"args": "negE", "id": "21", "prevs": ["17", "20"], "rule": "apply_theorem", "th": "¬(Pair a1 b1 = Pair c d), a1 = c ∧ b1 = d ⊢ false"},
+        {"args": "a1 = c ∧ b1 = d", "id": "22", "prevs": ["21"], "rule": "implies_intr", "th": "¬(Pair a1 b1 = Pair c d) ⊢ a1 = c ∧ b1 = d ⟶ false"},
+        {"args": "negE", "id": "23", "prevs": ["17", "7"], "rule": "apply_theorem", "th": "¬(Pair a1 b1 = Pair c d), Pair a1 b1 = Pair c d ⊢ false"},
+        {"args": "falseE, {A: a1 = c ∧ b1 = d}", "id": "24", "prevs": ["23"], "rule": "apply_theorem_for", "th": "¬(Pair a1 b1 = Pair c d), Pair a1 b1 = Pair c d ⊢ a1 = c ∧ b1 = d"},
+        {"args": "Pair a1 b1 = Pair c d", "id": "25", "prevs": ["24"], "rule": "implies_intr", "th": "¬(Pair a1 b1 = Pair c d) ⊢ Pair a1 b1 = Pair c d ⟶ a1 = c ∧ b1 = d"},
+        {"args": "¬(a1 = c ∧ b1 = d)", "id": "26", "prevs": [], "rule": "assume", "th": "¬(a1 = c ∧ b1 = d) ⊢ ¬(a1 = c ∧ b1 = d)"},
+        {"args": "negE", "id": "27", "prevs": ["26", "5"], "rule": "apply_theorem", "th": "¬(a1 = c ∧ b1 = d), a1 = c ∧ b1 = d ⊢ false"},
+        {"args": "falseE, {A: Pair a1 b1 = Pair c d}", "id": "28", "prevs": ["27"], "rule": "apply_theorem_for", "th": "¬(a1 = c ∧ b1 = d), a1 = c ∧ b1 = d ⊢ Pair a1 b1 = Pair c d"},
+        {"args": "a1 = c ∧ b1 = d", "id": "29", "prevs": ["28"], "rule": "implies_intr", "th": "¬(a1 = c ∧ b1 = d) ⊢ a1 = c ∧ b1 = d ⟶ Pair a1 b1 = Pair c d"},
+        {"args": "iffI", "id": "30", "prevs": ["25", "29"], "rule": "apply_theorem", "th": "¬(Pair a1 b1 = Pair c d), ¬(a1 = c ∧ b1 = d) ⊢ Pair a1 b1 = Pair c d ⟷ a1 = c ∧ b1 = d"},
+        {"args": "negE", "id": "31", "prevs": ["4", "30"], "rule": "apply_theorem", "th": "¬(Pair a1 b1 = Pair c d ⟷ a1 = c ∧ b1 = d), ¬(Pair a1 b1 = Pair c d), ¬(a1 = c ∧ b1 = d) ⊢ false"},
+        {"args": "¬(a1 = c ∧ b1 = d)", "id": "32", "prevs": ["31"], "rule": "implies_intr", "th": "¬(Pair a1 b1 = Pair c d ⟷ a1 = c ∧ b1 = d), ¬(Pair a1 b1 = Pair c d) ⊢ ¬(a1 = c ∧ b1 = d) ⟶ false"},
+        {"args": "disjE, {A: a1 = c ∧ b1 = d, B: ¬(a1 = c ∧ b1 = d), C: false}", "id": "33", "prevs": ["16", "22", "32"], "rule": "apply_theorem_for", "th": "¬(Pair a1 b1 = Pair c d), ¬(Pair a1 b1 = Pair c d ⟷ a1 = c ∧ b1 = d) ⊢ false"},
+        {"args": "¬(Pair a1 b1 = Pair c d)", "id": "34", "prevs": ["33"], "rule": "implies_intr", "th": "¬(Pair a1 b1 = Pair c d ⟷ a1 = c ∧ b1 = d) ⊢ ¬(Pair a1 b1 = Pair c d) ⟶ false"},
+        {"args": "disjE, {A: Pair a1 b1 = Pair c d, B: ¬(Pair a1 b1 = Pair c d), C: false}", "id": "35", "prevs": ["3", "15", "34"], "rule": "apply_theorem_for", "th": "¬(Pair a1 b1 = Pair c d ⟷ a1 = c ∧ b1 = d) ⊢ false"},
+        {"args": "falseE, {A: Pair a1 b1 = Pair c d ⟷ a1 = c ∧ b1 = d}", "id": "36", "prevs": ["35"], "rule": "apply_theorem_for", "th": "¬(Pair a1 b1 = Pair c d ⟷ a1 = c ∧ b1 = d) ⊢ Pair a1 b1 = Pair c d ⟷ a1 = c ∧ b1 = d"},
+        {"args": "¬(Pair a1 b1 = Pair c d ⟷ a1 = c ∧ b1 = d)", "id": "37", "prevs": ["36"], "rule": "implies_intr", "th": "⊢ ¬(Pair a1 b1 = Pair c d ⟷ a1 = c ∧ b1 = d) ⟶ Pair a1 b1 = Pair c d ⟷ a1 = c ∧ b1 = d"},
+        {"args": "disjE, {A: Pair a1 b1 = Pair c d ⟷ a1 = c ∧ b1 = d, B: ¬(Pair a1 b1 = Pair c d ⟷ a1 = c ∧ b1 = d), C: Pair a1 b1 = Pair c d ⟷ a1 = c ∧ b1 = d}", "id": "38", "prevs": ["0", "2", "37"], "rule": "apply_theorem_for", "th": "⊢ Pair a1 b1 = Pair c d ⟷ a1 = c ∧ b1 = d"}
+      ], "prop": "Pair a1 b1 = Pair c d ⟷ a1 = c ∧ b1 = d", "source": {"function": "pair_eq", "line": 28, "module": "scripts.library_pyproofs.pair"}, "ty": "thm", "vars": {"a1": "'a", "b1": "'b", "c": "'a", "d": "'b"}}
+  ], "description": "Ordered pairs, as in HOL Light's pair.ml. The names are prefixed because fst and snd are common names of variables", "imports": ["function"], "name": "pair"}

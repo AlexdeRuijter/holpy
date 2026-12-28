@@ -13,7 +13,8 @@ from holpy.pyproof.trust import describe, groups_of
 
 @dataclass
 class ItemReport:
-    """One theorem: ``status`` is proved / conditional / unproved / axiom / error."""
+    """One theorem: ``status`` is proved / conditional / unproved / axiom / error, or
+    stated (its proof was left out, ``compile_module(only=...)``)."""
     name: str
     status: str
     line: int

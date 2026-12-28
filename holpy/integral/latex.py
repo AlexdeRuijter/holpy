@@ -45,17 +45,19 @@ def convert_expr(e: expr.Expr, mode: str = "large") -> str:
             sx = convert_expr(x, mode)
             sy = convert_expr(y, mode)
             if e.op == '^':
-                if x.is_fun() and len(x.args) > 0 and x.func_name == 'log':
+                if y == expr.Const(Fraction(1, 2)):
+                    return "\\sqrt{%s}" % sx
+                elif x.is_fun() and len(x.args) > 0 and x.func_name == 'log':
                     # Logarithmic function
                     sy = convert_expr(y, mode="short")
-                    return "\%s^{%s}(%s)" % (x.func_name, sy, convert_expr(x.args[0]))
+                    return "\\%s^{%s}(%s)" % (x.func_name, sy, convert_expr(x.args[0]))
                 elif x.is_fun() and x.func_name in ('cos', 'sin', 'tan', 'sec', 'csc', 'cot') \
                         and y not in (expr.Const(-1), -expr.Const(1)):
                     # For trigonometric function, use special format.
                     # This should NOT be used when the exponent is -1, since this conflicts with
                     # usual notation for inverse trigonometric functions
                     sy = convert_expr(y, mode="short")
-                    return "\%s^{%s}(%s)" % (x.func_name, sy, convert_expr(x.args[0]))
+                    return "\\%s^{%s}(%s)" % (x.func_name, sy, convert_expr(x.args[0]))
                 elif x.is_const() and x.val < 0:
                     return "(%s) ^ {%s}" % (sx,sy)
                 elif x.is_fun() and x.func_name == 'factorial':

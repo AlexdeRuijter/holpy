@@ -26,13 +26,16 @@
       ], "prop": "countable t ⟶ s ⊆ t ⟶ countable s", "source": {"function": "countable_subset", "line": 52, "module": "scripts.library_pyproofs.card"}, "ty": "thm", "vars": {"s": "'a set", "t": "'a set"}},
     {"attributes": ["hint_backward"], "name": "countable_restrict", "num_gaps": 0, "proof": [
         {"args": "countable s", "id": "0", "prevs": [], "rule": "assume", "th": "countable s ⊢ countable s"},
-        {"args": "{x. x ∈ s ∧ P x} ⊆ s", "id": "1", "prevs": [], "rule": "z3", "th": "⊢ {x. x ∈ s ∧ P x} ⊆ s"},
-        {"args": "countable_subset", "id": "2", "prevs": ["0", "1"], "rule": "apply_theorem", "th": "countable s ⊢ countable ({x. x ∈ s ∧ P x})"},
-        {"args": "", "id": "3", "prevs": ["0", "2"], "rule": "intros", "th": "⊢ countable s ⟶ countable ({x. x ∈ s ∧ P x})"}
-      ], "prop": "countable s ⟶ countable ({x. x ∈ s ∧ P x})", "steps": [
-        {"fact_ids": ["0"], "goal_id": "1", "method_name": "apply_backward_step", "theorem": "countable_subset"},
-        {"goal_id": "1", "method_name": "z3"}
-      ], "ty": "thm", "vars": {"P": "'a ⇒ bool", "s": "'a set"}},
+        {"args": "subset_def, {'a: 'a, A: {x. x ∈ s ∧ P x}, B: s}", "id": "1", "prevs": [], "rule": "apply_theorem_for", "th": "⊢ {x. x ∈ s ∧ P x} ⊆ s ⟷ (∀x. x ∈ {x1. x1 ∈ s ∧ P x1} ⟶ x ∈ s)"},
+        {"args": "member_collect, {'a: 'a, P: λx. x ∈ s ∧ P x, x: (x::'a)}", "id": "2", "prevs": [], "rule": "apply_theorem_for", "th": "⊢ x ∈ {x1. x1 ∈ s ∧ P x1} ⟷ x ∈ s ∧ P x"},
+        {"args": "x ∈ s ∧ P x", "id": "3", "prevs": [], "rule": "assume", "th": "x ∈ s ∧ P x ⊢ x ∈ s ∧ P x"},
+        {"args": "conjD1", "id": "4", "prevs": ["3"], "rule": "apply_theorem", "th": "x ∈ s ∧ P x ⊢ x ∈ s"},
+        {"args": "x ∈ s ∧ P x", "id": "5", "prevs": ["4"], "rule": "implies_intr", "th": "⊢ x ∈ s ∧ P x ⟶ x ∈ s"},
+        {"args": "(x::'a)", "id": "6", "prevs": ["5"], "rule": "forall_intr", "th": "⊢ ∀x. x ∈ s ∧ P x ⟶ x ∈ s"},
+        {"args": "{x. x ∈ s ∧ P x} ⊆ s", "id": "7", "prevs": ["1", "2", "6"], "rule": "congruence", "th": "⊢ {x. x ∈ s ∧ P x} ⊆ s"},
+        {"args": "countable_subset", "id": "8", "prevs": ["0", "7"], "rule": "apply_theorem", "th": "countable s ⊢ countable ({x. x ∈ s ∧ P x})"},
+        {"args": "", "id": "9", "prevs": ["0", "8"], "rule": "intros", "th": "⊢ countable s ⟶ countable ({x. x ∈ s ∧ P x})"}
+      ], "prop": "countable s ⟶ countable ({x. x ∈ s ∧ P x})", "ty": "thm", "vars": {"P": "'a ⇒ bool", "s": "'a set"}},
     {"attributes": ["hint_backward"], "name": "countable_subset_nat", "num_gaps": 0, "proof": [
         {"args": "nat_countable", "id": "0", "prevs": [], "rule": "apply_theorem", "th": "⊢ countable (univ::nat set)"},
         {"args": "subset_univ, {'a: nat, A: s}", "id": "1", "prevs": [], "rule": "apply_theorem_for", "th": "⊢ s ⊆ univ"},

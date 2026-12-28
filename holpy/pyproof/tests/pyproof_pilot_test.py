@@ -3,9 +3,11 @@
 from __future__ import annotations
 
 import unittest
+from unittest import mock
 
 from holpy.logic import basic
 from holpy.pyproof import L, PyProofError, by, compile_source, show, theorem  # noqa: F401
+from holpy.pyproof import registries
 from holpy.syntax.settings import settings
 
 
@@ -179,10 +181,12 @@ class PilotTest(unittest.TestCase):
     def test_a_missing_transitivity_registration_says_how_to_register(self) -> None:
         src = ("def f(u: int, v: int, w: int):\n    given(h1=u <= v, h2=v <= w)\n"
                "    show(u <= w)\n    assert u <= v <= w, by(h1, h2)\n")
-        with self.assertRaisesRegex(PyProofError, r"no transitivity lemma registered for "
-                                                  r"`<=` then `<=` on int.*\n.*"
-                                                  r"register_transitivity\('int', '<=', '<='"):
-            compile_in("int", src)
+        with mock.patch.dict(registries.TRANS):
+            del registries.TRANS["int", "<=", "<="]
+            with self.assertRaisesRegex(PyProofError, r"no transitivity lemma registered for "
+                                                      r"`<=` then `<=` on int.*\n.*"
+                                                      r"register_transitivity\('int', '<=', '<='"):
+                compile_in("int", src)
 
 
     def test_a_chain_link_that_is_no_rewrite_is_proved_as_a_step(self) -> None:

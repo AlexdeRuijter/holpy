@@ -156,7 +156,8 @@ class Goal(StateItem):
         self.ctx.extend_condition(self.conds)
         self.wellformed, self.bad_parts = check_wellformed(goal, self.ctx.get_conds())
         self.sub_goals:List['Goal'] = list()
-        for p in self.bad_parts:
+        # check_wellformed returns a set, whose order changes from run to run
+        for p in sorted(self.bad_parts, key=str):
             self.sub_goals.append(Goal(self, self.ctx, p.e, p.conds))
 
     def __str__(self):
@@ -197,7 +198,7 @@ class Goal(StateItem):
             res['conds'] = self.conds.export()
         if not self.wellformed:
             res['wellformed'] = False
-            res['bad_parts'] = [p.export() for p in self.bad_parts]
+            res['bad_parts'] = [p.export() for p in sorted(self.bad_parts, key=str)]
         return res
 
     def export_book(self):
@@ -576,6 +577,12 @@ class RewriteGoalProof(StateItem):
 
     def is_finished(self):
         conds = self.ctx.get_conds()
+        # The initial equation is known only under its own conditions. A variable that is no longer
+        # free in the goal was removed on the way, by a limit for example.
+        free_vars = self.goal.lhs.get_vars() | self.goal.rhs.get_vars()
+        for cond in self.begin.conds.data:
+            if cond.get_vars() <= free_vars and not conds.check_condition(cond):
+                return False
         f1 = normalize(self.begin.last_expr.lhs, conds) == normalize(self.goal.lhs, conds)
         f2 = normalize(self.begin.last_expr.rhs, conds) == normalize(self.goal.rhs, conds)
         return f1 and f2
@@ -642,9 +649,9 @@ class CompFile:
         for item in (self.content if index == -1 else self.content[:index]):
             if isinstance(item, FuncDef):
                 ctx.add_definition(item.eq)
-                ctx.add_lemma(item.eq)
+                ctx.add_lemma(item.eq, item.conds)
             elif isinstance(item, Goal):
-                ctx.add_lemma(item.goal)
+                ctx.add_lemma(item.goal, item.conds)
                 ctx.extend_by_item(item.export_book())
         return ctx
 
@@ -787,7 +794,7 @@ def parse_rule(item) -> Rule:
     elif item['name'] == 'LimitEquation':
         var = item['var']
         lim = parser.parse_expr(item['lim'])
-        return rules.LimitEquation(var, lim)
+        return rules.LimitEquation(var, lim, item.get('drt'))
     elif item['name'] == 'IntSumExchange':
         return rules.IntSumExchange()
     elif item['name'] == 'SimplifyPower':

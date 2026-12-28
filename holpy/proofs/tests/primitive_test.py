@@ -267,14 +267,15 @@ class PrimitiveTest(unittest.TestCase):
             self.assertEqual(names, set())
 
     def test_z3_line_survives_and_is_reported(self) -> None:
-        names = {"not_all"}
-        item = next(iter(self._theorems("logic", names)))
-        ctx = ProofContext(vars=item.vars, thy=theory.thy)
-        original_z3 = [
-            line for line in item.proof if line.get("rule") == "z3"
+        basic.load_theory("logic")
+        ctx = ProofContext(vars={"A": BoolType}, thy=theory.thy)
+        proof = [
+            {"id": "0", "rule": "z3", "args": "A ∨ ¬A", "prevs": [], "th": "⊢ A ∨ ¬A"},
+            {"id": "1", "rule": "rewrite_goal", "args": "disj_comm, ¬A ∨ A", "prevs": ["0"],
+             "th": "⊢ ¬A ∨ A"},
         ]
-        self.assertTrue(original_z3)
-        expanded = expand(item.proof, Level.PRIMITIVE, ctx=ctx)
+        original_z3 = proof[:1]
+        expanded = expand(proof, Level.PRIMITIVE, ctx=ctx)
         expanded_z3 = [
             line for line in expanded if line.get("rule") == "z3"
         ]

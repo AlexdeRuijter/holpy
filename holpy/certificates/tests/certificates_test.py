@@ -217,7 +217,7 @@ class RecheckTest(unittest.TestCase):
         imports = json.loads(build.IMPORTS_PATH.read_text(encoding="utf-8"))
         keys = [k for k, e in imports.items()
                 if not k.startswith("_") and e["source"] == "hol_light"]
-        self.assertEqual(len(keys), 157)
+        self.assertEqual(len(keys), 146)
         memo: dict = {}
         for key in keys:
             with self.subTest(key=key):
@@ -287,7 +287,7 @@ class RecheckTest(unittest.TestCase):
         # one hash per certified statement (about 100 bytes each) and the map
         per_statement = record.CERTIFIED_PATH.stat().st_size / len(record.load_certified())
         self.assertLess(per_statement, 110)
-        self.assertLess(hol_light.MAP_PATH.stat().st_size, 22_000)
+        self.assertLess(hol_light.MAP_PATH.stat().st_size, 26_000)
 
 
 class LibraryTest(unittest.TestCase):

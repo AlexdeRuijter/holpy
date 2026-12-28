@@ -97,6 +97,11 @@ class ExprTransformer(Transformer):
     def pow_expr(self, a, b):
         return expr.Op("^", a, b)
 
+    def trig_expr(self, e):
+        # $e$ marks a subexpression, see Expr.get_location.
+        e.selected = True
+        return e
+
     def eq_expr(self, a, b):
         return expr.Op("=", a, b)
 
