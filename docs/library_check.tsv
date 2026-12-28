@@ -3901,11 +3901,23 @@ realintegral	has_real_integral_translation_univ	ok		has_real_integral g i univ �
 realintegral	has_real_integral_translation	ok		has_real_integral (λx. f (a + x)) i s ⟷ has_real_integral f i (image (λx. a + x) s)	708		0.13	
 realintegral	real_integral_translation	ok		real_integral s (λx. f (a + x)) = real_integral (image (λx. a + x) s) f	33		0.01	
 realintegral	real_integrable_translation	ok		real_integrable_on (λx. f (a + x)) s ⟷ real_integrable_on f (image (λx. a + x) s)	33		0.01	
-realgamma	euler_mascheroni	noproof		tendsto_real (λn. sum ({1..n}) (λk. real_inverse (of_nat k)) - log (of_nat n)) euler_mascheroni sequentially	0		0.00	
+realgamma	euler_mascheroni	ok		tendsto_real (λn. sum ({1..n}) (λk. real_inverse (of_nat k)) - log (of_nat n)) euler_mascheroni sequentially	3900		0.64	
+realgamma	product_natseg_snoc	ok		m ≤ Suc n ⟶ product ({m..Suc n}) f = product ({m..n}) f * f (Suc n)	174		0.04	
+realgamma	product_natseg_zero	ok		product ({0..0}) f = f 0	153		0.02	
+realgamma	seq_eventually_eq	ok		(∀n. N ≤ n ⟶ f n = g n) ⟶ tendsto_real f l sequentially ⟶ tendsto_real g l sequentially	50		0.01	
+realgamma	seq_of_nat_ratio	ok		tendsto_real (λn. of_nat n * real_inverse (of_nat n + a)) 1 sequentially	445		0.06	
+realgamma	gamma_prod_shift	ok		x * product ({0..n}) (λm. x + 1 + of_nat m) = product ({0..n}) (λm. x + of_nat m) * (x + of_nat (Suc n))	1109		0.17	
+realgamma	product_natseg_one_empty	ok		product ({1..0}) f = 1	89		0.01	
+realgamma	product_natseg_one_zero	ok		f m = 0 ⟶ 1 ≤ m ⟶ m ≤ n ⟶ product ({1..n}) f = 0	626		0.09	
+realgamma	gamma_weierstrass_prod	ok		exp (-euler_mascheroni * x) / x * product ({1..n}) (λk. exp (x / of_nat k) / (1 + x / of_nat k)) = exp (x * sum ({1..n}) (λk. real_inverse (of_nat k)) - euler_mascheroni * x) * of_nat (fact n) * real_inverse (product ({0..n}) (λm. x + of_nat m))	1606		0.31	
+realgamma	gamma_log_convex_inverse	ok		0 ≤ m ⟶ (∀x. x ∈ s ⟶ 0 < x) ⟶ real_log_convex_on (λx. real_inverse (x + m)) s	1103		0.18	
+realgamma	gamma_log_convex_inverse_prod	ok		(∀x. x ∈ s ⟶ 0 < x) ⟶ real_log_convex_on (λx. real_inverse (product ({0..n}) (λm. x + of_nat m))) s	670		0.36	
+realgamma	gamma_one_plus_limit	ok		tendsto_real (λn. (1 + c * real_inverse (of_nat n)) ^ x) 1 sequentially	814		0.12	
 realgamma	gamma	noproof		tendsto_real (λn. of_nat n ^ x * of_nat (fact n) / product ({0..n}) (λm. x + of_nat m)) (gamma x) sequentially	0		0.00	
 realgamma	gamma_eq_0	noproof		gamma x = 0 ⟷ (∃n. x + of_nat n = 0)	0		0.00	
+realgamma	gamma_shift_limit	ok		¬(x = 0) ⟶ gamma (x + 1) = x * gamma x	1087		0.20	
 realgamma	real_differentiable_atreal_recip_gamma	noproof		real_differentiable (real_inverse ∘ gamma) (atreal x)	0		0.00	
-realgamma	real_differentiable_at_gamma	ok		(∀n. ¬(x + of_nat n = 0)) ⟶ real_differentiable gamma (atreal x)	158		0.04	
+realgamma	real_differentiable_at_gamma	ok		(∀n. ¬(x + of_nat n = 0)) ⟶ real_differentiable gamma (atreal x)	158		0.05	
 realgamma	real_differentiable_within_gamma	ok		(∀n. ¬(x + of_nat n = 0)) ⟶ real_differentiable gamma (within (atreal x) s)	8		0.00	
 realgamma	real_differentiable_on_gamma	ok		s ⊆ {x. ∀n. ¬(x + of_nat n = 0)} ⟶ real_differentiable_on gamma s	37		0.01	
 realgamma	real_continuous_atreal_gamma	ok		(∀n. ¬(x + of_nat n = 0)) ⟶ real_continuous gamma (atreal x)	8		0.00	
@@ -3916,39 +3928,40 @@ realgamma	real_differentiable_on_recip_gamma	ok		real_differentiable_on (real_in
 realgamma	real_continuous_atreal_recip_gamma:	ok		real_continuous (real_inverse ∘ gamma) (atreal x)	5		0.00	
 realgamma	real_continuous_withinreal_recip_gamm	ok		real_continuous (real_inverse ∘ gamma) (within (atreal x) s)	5		0.00	
 realgamma	real_continuous_on_recip_gamm	ok		real_continuous_on (real_inverse ∘ gamma) s	9		0.00	
-realgamma	gamma_recurrence_alt	noproof		gamma x = gamma (x + 1) / x	0		0.00	
-realgamma	gamma_1	noproof		gamma 1 = 1	0		0.00	
-realgamma	gamma_recurrence	noproof		gamma (x + 1) = (if x = 0 then 1 else x * gamma x)	0		0.00	
-realgamma	gamma_fact	noproof		gamma (of_nat (n + 1)) = of_nat (fact n)	0		0.00	
-realgamma	gamma_poles	noproof		gamma (-(of_nat n)) = 0	0		0.00	
-realgamma	gamma_simple_poles	noproof		tendsto_real (λx. (x + of_nat n) * gamma x) (-1 ^ n / of_nat (fact n)) (atreal (-(of_nat n)))	0		0.00	
+realgamma	gamma_recurrence_alt	ok		gamma x = gamma (x + 1) / x	341		0.05	
+realgamma	gamma_1	ok		gamma 1 = 1	1402		0.28	
+realgamma	gamma_recurrence	ok		gamma (x + 1) = (if x = 0 then 1 else x * gamma x)	104		0.02	
+realgamma	gamma_fact	ok		gamma (of_nat (n + 1)) = of_nat (fact n)	468		0.07	
+realgamma	gamma_poles	ok		gamma (-(of_nat n)) = 0	121		0.01	
+realgamma	gamma_simple_poles	ok		tendsto_real (λx. (x + of_nat n) * gamma x) (-1 ^ n / of_nat (fact n)) (atreal (-(of_nat n)))	2203		0.47	
 realgamma	euler_has_real_integral_gamma	noproof		0 < x ⟶ has_real_integral (λt. t ^ (x - 1) / exp t) (gamma x) ({t. 0 ≤ t})	0		0.00	
-realgamma	gamma_pos_le	ok		0 ≤ x ⟶ 0 ≤ gamma x	314		0.06	
-realgamma	gamma_pos_lt	ok		0 < x ⟶ 0 < gamma x	97		0.28	
+realgamma	gamma_pos_le	ok		0 ≤ x ⟶ 0 ≤ gamma x	314		0.07	
+realgamma	gamma_pos_lt	ok		0 < x ⟶ 0 < gamma x	97		0.02	
 realgamma	gamma_legendre_alt	noproof		gamma x * gamma (x + 1 / 2) = 2 ^ (1 - 2 * x) * (gamma (1 / 2) * gamma (2 * x))	0		0.00	
-realgamma	gamma_legendre_lt	ok		gamma x * gamma (x + 1 / 2) = 2 ^ (1 - 2 * x) * gamma (1 / 2) * gamma (2 * x)	7		0.00	
+realgamma	gamma_legendre_lt	ok		gamma x * gamma (x + 1 / 2) = 2 ^ (1 - 2 * x) * gamma (1 / 2) * gamma (2 * x)	7		0.01	
 realgamma	gamma_reflection	noproof		gamma x * gamma (1 - x) = pi / sin (pi * x)	0		0.00	
 realgamma	gamma_half	noproof		gamma (1 / 2) = sqrt pi	0		0.00	
 realgamma	gamma_legendre	ok		gamma x * gamma (x + 1 / 2) = 2 ^ (1 - 2 * x) * sqrt pi * gamma (2 * x)	66		0.01	
-realgamma	gamma_weierstrass	noproof		tendsto_real (λn. exp (-euler_mascheroni * x) / x * product ({1..n}) (λk. exp (x / of_nat k) / (1 + x / of_nat k))) (gamma x) sequentially	0		0.00	
-realgamma	real_log_convex_gamma	noproof		(∀x. x ∈ s ⟶ 0 < x) ⟶ real_log_convex_on gamma s	0		0.00	
-realgamma	gamma_real_log_convex_unique	noproof		f 1 = 1 ⟶ (∀x. 0 < x ⟶ f (x + 1) = x * f x) ⟶ (∀x. 0 < x ⟶ 0 < f x) ⟶ real_log_convex_on f ({x. 0 < x}) ⟶ (∀x. 0 < x ⟶ f x = gamma x)	0		0.00	
+realgamma	gamma_weierstrass	ok		tendsto_real (λn. exp (-euler_mascheroni * x) / x * product ({1..n}) (λk. exp (x / of_nat k) / (1 + x / of_nat k))) (gamma x) sequentially	744		0.40	
+realgamma	real_log_convex_gamma	ok		(∀x. x ∈ s ⟶ 0 < x) ⟶ real_log_convex_on gamma s	525		0.18	
+realgamma	gamma_real_log_convex_unique	ok		f 1 = 1 ⟶ (∀x. 0 < x ⟶ f (x + 1) = x * f x) ⟶ (∀x. 0 < x ⟶ 0 < f x) ⟶ real_log_convex_on f ({x. 0 < x}) ⟶ (∀x. 0 < x ⟶ f x = gamma x)	5514		1.52	
 realgamma	euler_real_integral	ok		0 < x ⟶ real_integral ({t. 0 ≤ t}) (λt. t ^ (x - 1) / exp t) = gamma x	8		0.00	
 realgamma	euler_real_integrable	ok		0 < x ⟶ real_integrable_on (λt. t ^ (x - 1) / exp t) ({t. 0 ≤ t})	22		0.01	
-realgamma	euler_original_real_integrable	noproof		0 < x ⟶ real_integrable_on (λt. -(log t) ^ (x - 1)) (real_closed_interval 0 1)	0		0.00	
 realgamma	euler_original_has_real_integral_gamma	noproof		0 < x ⟶ has_real_integral (λt. -(log t) ^ (x - 1)) (gamma x) (real_closed_interval 0 1)	0		0.00	
-realgamma	euler_original_real_integral	noproof		0 < x ⟶ real_integral (real_closed_interval 0 1) (λt. -(log t) ^ (x - 1)) = gamma x	0		0.00	
-realgamma	sin_product	noproof		tendsto_real (λn. x * product ({1..n}) (λm. 1 - (x / (pi * of_nat m)) ^ (2::nat))) (sin x) sequentially	0		0.00	
-realgamma	wallis_alt	noproof		tendsto_real (λn. product ({1..n}) (λk. 2 * of_nat k / (2 * of_nat k - 1) * (2 * of_nat k) / (2 * of_nat k + 1))) (pi / 2) sequentially	0		0.00	
-realgamma	wallis	noproof		tendsto_real (λn. (2 ^ n * of_nat (fact n)) ^ (4::nat) / (of_nat (fact (2 * n)) * of_nat (fact (2 * n + 1)))) (pi / 2) sequentially	0		0.00	
-realgamma	gaussian_subst_value	ok		0 < x ⟶ (x * x) ^ (1 / 2 - 1) / exp (x * x) * (2 * x) = 2 * exp (-(x * x))	644		0.09	
+realgamma	euler_original_real_integrable	ok		0 < x ⟶ real_integrable_on (λt. -(log t) ^ (x - 1)) (real_closed_interval 0 1)	8		0.00	
+realgamma	euler_original_real_integral	ok		0 < x ⟶ real_integral (real_closed_interval 0 1) (λt. -(log t) ^ (x - 1)) = gamma x	8		0.00	
+realgamma	sin_product	ok		tendsto_real (λn. x * product ({1..n}) (λm. 1 - (x / (pi * of_nat m)) ^ (2::nat))) (sin x) sequentially	5306		0.95	
+realgamma	wallis_prod	ok		product ({1..n}) (λk. 2 * of_nat k / (2 * of_nat k - 1) * (2 * of_nat k) / (2 * of_nat k + 1)) * product ({1..n}) (λm. 1 - (pi / 2 / (pi * of_nat m)) ^ (2::nat)) = 1	2119		0.43	
+realgamma	wallis_alt	ok		tendsto_real (λn. product ({1..n}) (λk. 2 * of_nat k / (2 * of_nat k - 1) * (2 * of_nat k) / (2 * of_nat k + 1))) (pi / 2) sequentially	1270		0.55	
+realgamma	wallis	ok		tendsto_real (λn. (2 ^ n * of_nat (fact n)) ^ (4::nat) / (of_nat (fact (2 * n)) * of_nat (fact (2 * n + 1)))) (pi / 2) sequentially	3764		0.77	
+realgamma	gaussian_subst_value	ok		0 < x ⟶ (x * x) ^ (1 / 2 - 1) / exp (x * x) * (2 * x) = 2 * exp (-(x * x))	644		0.10	
 realgamma	has_real_integral_square_subst	ok		0 ≤ b ⟶ real_integrable_on f (real_closed_interval 0 (b * b)) ⟶ (∀x. 0 < x ⟶ real_continuous f (within (atreal x) (real_closed_interval 0 (b * b)))) ⟶ has_real_integral (λx. f (x * x) * (2 * x)) (real_integral (real_closed_interval 0 (b * b)) f) (real_closed_interval 0 b)	735		0.15	
 realgamma	gaussian_half	ok		0 ≤ b ⟶ has_real_integral (λx. exp (-(x * x))) (1 / 2 * real_integral (real_closed_interval 0 (b * b)) (λt. t ^ (1 / 2 - 1) / exp t)) (real_closed_interval 0 b)	850		0.14	
 realgamma	gaussian_restrict	ok		0 ≤ c ⟶ real_integral (real_closed_interval (-c) c) (λt. if t ∈ {t1. 0 ≤ t1} then t ^ (1 / 2 - 1) / exp t else 0) = real_integral (real_closed_interval 0 c) (λt. t ^ (1 / 2 - 1) / exp t)	420		0.07	
-realgamma	gaussian_interval	ok		a ≤ 0 ⟶ 0 ≤ b ⟶ has_real_integral (λx. exp (-(x ^ (2::nat)))) (1 / 2 * real_integral (real_closed_interval 0 (-a * -a)) (λt. t ^ (1 / 2 - 1) / exp t) + 1 / 2 * real_integral (real_closed_interval 0 (b * b)) (λt. t ^ (1 / 2 - 1) / exp t)) (real_closed_interval a b)	354		0.06	
-realgamma	abs_average_lt	ok		abs (x - s) < e ⟶ abs (y - s) < e ⟶ abs (1 / 2 * x + 1 / 2 * y - s) < e	3107		0.51	
-realgamma	euler_half_tail	ok		0 < e ⟶ (∃B. 0 < B ∧ (∀c. B ≤ c ⟶ abs (real_integral (real_closed_interval 0 c) (λt. t ^ (1 / 2 - 1) / exp t) - sqrt pi) < e))	564		0.13	
-realgamma	gaussian_on_total	ok		(∀x. x ∈ U) ⟶ has_real_integral (λx. exp (-(x ^ (2::nat)))) (sqrt pi) U	1772		0.59	
+realgamma	gaussian_interval	ok		a ≤ 0 ⟶ 0 ≤ b ⟶ has_real_integral (λx. exp (-(x ^ (2::nat)))) (1 / 2 * real_integral (real_closed_interval 0 (-a * -a)) (λt. t ^ (1 / 2 - 1) / exp t) + 1 / 2 * real_integral (real_closed_interval 0 (b * b)) (λt. t ^ (1 / 2 - 1) / exp t)) (real_closed_interval a b)	354		0.05	
+realgamma	abs_average_lt	ok		abs (x - s) < e ⟶ abs (y - s) < e ⟶ abs (1 / 2 * x + 1 / 2 * y - s) < e	3107		0.74	
+realgamma	euler_half_tail	ok		0 < e ⟶ (∃B. 0 < B ∧ (∀c. B ≤ c ⟶ abs (real_integral (real_closed_interval 0 c) (λt. t ^ (1 / 2 - 1) / exp t) - sqrt pi) < e))	564		0.12	
+realgamma	gaussian_on_total	ok		(∀x. x ∈ U) ⟶ has_real_integral (λx. exp (-(x ^ (2::nat)))) (sqrt pi) U	1772		0.28	
 realgamma	gaussian_has_real_integral	ok		has_real_integral (λx. exp (-(x ^ (2::nat)))) (sqrt pi) univ	34		0.01	
 interval_arith	const_interval	ok		x ∈ real_closed_interval x x	9		0.00	
 interval_arith	real_interval_lopen_subset_closed	ok		real_lopen_interval a b ⊆ real_closed_interval a b	55		0.01	
