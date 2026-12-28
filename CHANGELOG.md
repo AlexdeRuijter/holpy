@@ -12,7 +12,8 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   is the family of the sets of finite measure with a real number for each; a set of infinite
   measure is not in the family. `has_lebesgue_integral` is the integral, with the lower sums of
   `probability`. Which sets are measurable follows from the family (`measurable_sets`), or is
-  given as a σ-algebra of its own (`measure_on`, `has_integral_on`).
+  given as a σ-algebra of its own (`measure_on`, `has_integral_on`). `has_cond_expect` says that
+  one function is the conditional expectation of another given a smaller σ-algebra.
 - **Vectors and the derivative in several variables** (library, new theory `vectors`).
   A vector is a function to the reals, with `+` and `-` taken point by point. A space is a set of
   vectors with a norm: the real line, `R^J` for a set `J` of indices, or a space of functions. The
