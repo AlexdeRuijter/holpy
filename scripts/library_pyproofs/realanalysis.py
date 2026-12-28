@@ -4349,3 +4349,404 @@ def real_continuous_on_eq_real_continuous_at(f: Fn[real, real], s: Set[real]):
                 p4: real_continuous(f, within(atreal(x), s)) = by(auto, p3, qy)
         bw: all(implies(x in s, real_continuous(f, within(atreal(x), s))) for x in real) = auto
     return by(auto, w, fw, bw)
+
+
+NEW += [
+    ("real_uniformly_continuous_imp_real_continuous", {"name": "reallim_inverse_suc", "ty": "thm", "vars": {},
+     "prop": "tendsto_real (λn. real_inverse (of_nat n + 1)) 0 sequentially"}),
+]
+
+
+@theorem(theory="realanalysis")
+def reallim_inverse_suc():
+    show(tendsto_real(lambda n: real_inverse(real(n) + 1), 0, sequentially))
+    for e in real:
+        if 0 < e:
+            ar: any(~(N == 0) and 0 < real_inverse(real(N)) and real_inverse(real(N)) < e for N in nat) = by(L.real_arch_inv, 0 < e)
+            N, hN = choose(ar)
+            n1: ~(N == 0) and 0 < real_inverse(real(N)) = by(auto, hN)
+            lt: real_inverse(real(N)) < e = by(auto, hN)
+            nz: ~(N == 0) = by(auto, n1)
+            for n in nat:
+                if greater_eq(n, N):
+                    le: N <= n = auto
+                    p: 0 < real(N) = by(arith, nz)
+                    q: real(N) <= real(n) + 1 = by(arith, le)
+                    i1: real_inverse(real(n) + 1) <= real_inverse(real(N)) = L.real_le_inv2(p, q)
+                    pn: 0 < real(n) + 1 = by(arith)
+                    i0: 0 < real_inverse(real(n) + 1) = L.real_lt_inv(pn)
+                    r: abs(real_inverse(real(n) + 1) - 0) < e = by(arith, i1, i0, lt)
+            w: any(all(implies(greater_eq(n, N), abs(real_inverse(real(n) + 1) - 0) < e) for n in nat) for N in nat) = by(witness=N)
+    c: all(implies(0 < e, any(all(implies(greater_eq(n, N), abs(real_inverse(real(n) + 1) - 0) < e) for n in nat) for N in nat)) for e in real) = auto
+    return by(L.reallim_sequentially, c)
+
+
+@theorem(theory="realanalysis")
+def real_uniformly_continuous_imp_real_continuous(f: Fn[real, real], s: Set[real]):
+    given(h=real_uniformly_continuous_on(f, s))
+    show(real_continuous_on(f, s))
+    u: all(implies(0 < e, any(0 < d and all(implies(x in s, implies(x1 in s, implies(abs(x1 - x) < d, abs(f(x1) - f(x)) < e))) for x in real for x1 in real) for d in real)) for e in real) = by(L.real_uniformly_continuous_on_def, h)
+    for x in real:
+        if x in s:
+            for e in real:
+                if 0 < e:
+                    w: any(0 < d and all(implies(x in s, implies(x1 in s, implies(abs(x1 - x) < d, abs(f(x1) - f(x)) < e))) for x in real for x1 in real) for d in real) = by(auto, u, 0 < e)
+                    d, hd = choose(w)
+                    dp: 0 < d = L.conjD1(hd)
+                    a1: all(implies(x in s, implies(x1 in s, implies(abs(x1 - x) < d, abs(f(x1) - f(x)) < e))) for x in real for x1 in real) = L.conjD2(hd)
+                    for x1 in real:
+                        if x1 in s and abs(x1 - x) < d:
+                            r: abs(f(x1) - f(x)) < e = by(auto, a1, x in s)
+                    al: all(implies(x1 in s and abs(x1 - x) < d, abs(f(x1) - f(x)) < e) for x1 in real) = auto
+                    cj: 0 < d and all(implies(x1 in s and abs(x1 - x) < d, abs(f(x1) - f(x)) < e) for x1 in real) = L.conjI(dp, al)
+                    out: any(0 < dd and all(implies(x1 in s and abs(x1 - x) < dd, abs(f(x1) - f(x)) < e) for x1 in real) for dd in real) = by(witness=d)
+    c: all(implies(x in s, all(implies(0 < e, any(0 < d and all(implies(x1 in s and abs(x1 - x) < d, abs(f(x1) - f(x)) < e) for x1 in real) for d in real)) for e in real)) for x in real) = auto
+    return by(L.real_continuous_on_def, c)
+
+
+@theorem(theory="realanalysis")
+def real_uniformly_continuous_on_sequentially(f: Fn[real, real], s: Set[real]):
+    show(real_uniformly_continuous_on(f, s) == all(all(implies(all(x(n) in s for n in nat), implies(all(y(n) in s for n in nat), implies(tendsto_real(lambda n: x(n) - y(n), 0, sequentially), tendsto_real(lambda n: f(x(n)) - f(y(n)), 0, sequentially)))) for y in Fn[nat, real]) for x in Fn[nat, real]))
+    if real_uniformly_continuous_on(f, s):
+        huc: real_uniformly_continuous_on(f, s) = auto
+        u: all(implies(0 < e, any(0 < d and all(implies(x in s, implies(x1 in s, implies(abs(x1 - x) < d, abs(f(x1) - f(x)) < e))) for x in real for x1 in real) for d in real)) for e in real) = by(L.real_uniformly_continuous_on_def, huc)
+        for x in Fn[nat, real]:
+            for y in Fn[nat, real]:
+                if all(x(n) in s for n in nat):
+                    if all(y(n) in s for n in nat):
+                        if tendsto_real(lambda n: x(n) - y(n), 0, sequentially):
+                            tx: tendsto_real(lambda n: x(n) - y(n), 0, sequentially) = auto
+                            v: all(implies(0 < e, any(all(implies(N <= n, abs((x(n) - y(n)) - 0) < e) for n in nat) for N in nat)) for e in real) = by(L.reallim_sequentially, tx)
+                            for e in real:
+                                if 0 < e:
+                                    w: any(0 < d and all(implies(x in s, implies(x1 in s, implies(abs(x1 - x) < d, abs(f(x1) - f(x)) < e))) for x in real for x1 in real) for d in real) = by(auto, u, 0 < e)
+                                    d, hd = choose(w)
+                                    dp: 0 < d = L.conjD1(hd)
+                                    a1: all(implies(x in s, implies(x1 in s, implies(abs(x1 - x) < d, abs(f(x1) - f(x)) < e))) for x in real for x1 in real) = L.conjD2(hd)
+                                    w2: any(all(implies(N <= n, abs((x(n) - y(n)) - 0) < d) for n in nat) for N in nat) = by(auto, v, dp)
+                                    N = choose(w2)
+                                    for n in nat:
+                                        if greater_eq(n, N):
+                                            le: N <= n = auto
+                                            sm: abs((x(n) - y(n)) - 0) < d = auto
+                                            sm2: abs(x(n) - y(n)) < d = by(L.real_sub_rzero, sm)
+                                            xs: x(n) in s = auto
+                                            ys: y(n) in s = auto
+                                            r0: abs(f(x(n)) - f(y(n))) < e = by(auto, a1, ys, xs, sm2)
+                                            r: abs((f(x(n)) - f(y(n))) - 0) < e = by(L.real_sub_rzero, r0)
+                                    wit: any(all(implies(greater_eq(n, N), abs((f(x(n)) - f(y(n))) - 0) < e) for n in nat) for N in nat) = by(witness=N)
+                            c: all(implies(0 < e, any(all(implies(greater_eq(n, N), abs((f(x(n)) - f(y(n))) - 0) < e) for n in nat) for N in nat)) for e in real) = auto
+                            out: tendsto_real(lambda n: f(x(n)) - f(y(n)), 0, sequentially) = by(L.reallim_sequentially, c)
+        fw: all(all(implies(all(x(n) in s for n in nat), implies(all(y(n) in s for n in nat), implies(tendsto_real(lambda n: x(n) - y(n), 0, sequentially), tendsto_real(lambda n: f(x(n)) - f(y(n)), 0, sequentially)))) for y in Fn[nat, real]) for x in Fn[nat, real]) = auto
+    if all(all(implies(all(x(n) in s for n in nat), implies(all(y(n) in s for n in nat), implies(tendsto_real(lambda n: x(n) - y(n), 0, sequentially), tendsto_real(lambda n: f(x(n)) - f(y(n)), 0, sequentially)))) for y in Fn[nat, real]) for x in Fn[nat, real]):
+        if ~real_uniformly_continuous_on(f, s):
+            nh: ~real_uniformly_continuous_on(f, s) = auto
+            nu: ~all(implies(0 < e, any(0 < d and all(implies(x in s, implies(x1 in s, implies(abs(x1 - x) < d, abs(f(x1) - f(x)) < e))) for x in real for x1 in real) for d in real)) for e in real) = by(L.real_uniformly_continuous_on_def, nh)
+            ex: any(~implies(0 < e, any(0 < d and all(implies(x in s, implies(x1 in s, implies(abs(x1 - x) < d, abs(f(x1) - f(x)) < e))) for x in real for x1 in real) for d in real)) for e in real) = by(L.not_all, nu)
+            e, he = choose(ex)
+            ni: 0 < e and ~any(0 < d and all(implies(x in s, implies(x1 in s, implies(abs(x1 - x) < d, abs(f(x1) - f(x)) < e))) for x in real for x1 in real) for d in real) = by(L.not_imp, he)
+            ep: 0 < e = L.conjD1(ni)
+            ne: ~any(0 < d and all(implies(x in s, implies(x1 in s, implies(abs(x1 - x) < d, abs(f(x1) - f(x)) < e))) for x in real for x1 in real) for d in real) = L.conjD2(ni)
+            na: all(~(0 < d and all(implies(x in s, implies(x1 in s, implies(abs(x1 - x) < d, abs(f(x1) - f(x)) < e))) for x in real for x1 in real)) for d in real) = by(L.not_exists, ne)
+            for n in nat:
+                pn: 0 < real(n) + 1 = by(arith)
+                ip: 0 < real_inverse(real(n) + 1) = L.real_lt_inv(pn)
+                nr: ~(0 < real_inverse(real(n) + 1) and all(implies(x in s, implies(x1 in s, implies(abs(x1 - x) < real_inverse(real(n) + 1), abs(f(x1) - f(x)) < e))) for x in real for x1 in real)) = by(auto, na)
+                nb: ~all(implies(x in s, implies(x1 in s, implies(abs(x1 - x) < real_inverse(real(n) + 1), abs(f(x1) - f(x)) < e))) for x in real for x1 in real) = by(taut, nr, ip)
+                w1: any(~all(implies(x in s, implies(x1 in s, implies(abs(x1 - x) < real_inverse(real(n) + 1), abs(f(x1) - f(x)) < e))) for x1 in real) for x in real) = by(L.not_all, nb)
+                u1, hu = choose(w1)
+                w2: any(~implies(u1 in s, implies(x1 in s, implies(abs(x1 - u1) < real_inverse(real(n) + 1), abs(f(x1) - f(u1)) < e))) for x1 in real) = by(L.not_all, hu)
+                v1, hv = choose(w2)
+                z1: u1 in s and ~implies(v1 in s, implies(abs(v1 - u1) < real_inverse(real(n) + 1), abs(f(v1) - f(u1)) < e)) = by(L.not_imp, hv)
+                z1a: u1 in s = L.conjD1(z1)
+                z1b: ~implies(v1 in s, implies(abs(v1 - u1) < real_inverse(real(n) + 1), abs(f(v1) - f(u1)) < e)) = L.conjD2(z1)
+                z2: v1 in s and ~implies(abs(v1 - u1) < real_inverse(real(n) + 1), abs(f(v1) - f(u1)) < e) = by(L.not_imp, z1b)
+                z2a: v1 in s = L.conjD1(z2)
+                z2b: ~implies(abs(v1 - u1) < real_inverse(real(n) + 1), abs(f(v1) - f(u1)) < e) = L.conjD2(z2)
+                z3: abs(v1 - u1) < real_inverse(real(n) + 1) and ~(abs(f(v1) - f(u1)) < e) = by(L.not_imp, z2b)
+                z4: u1 in s and v1 in s and abs(v1 - u1) < real_inverse(real(n) + 1) and ~(abs(f(v1) - f(u1)) < e) = by(taut, z1a, z2a, z3)
+                in1: any(u1 in s and v in s and abs(v - u1) < real_inverse(real(n) + 1) and ~(abs(f(v) - f(u1)) < e) for v in real) = by(witness=v1)
+                one: any(u in s and v in s and abs(v - u) < real_inverse(real(n) + 1) and ~(abs(f(v) - f(u)) < e) for u in real for v in real) = by(witness=u1)
+            pairs: all(any(u in s and v in s and abs(v - u) < real_inverse(real(n) + 1) and ~(abs(f(v) - f(u)) < e) for u in real for v in real) for n in nat) = auto
+            xs: any(all(any(x(n) in s and v in s and abs(v - x(n)) < real_inverse(real(n) + 1) and ~(abs(f(v) - f(x(n))) < e) for v in real) for n in nat) for x in Fn[nat, real]) = by(L.skolem_thm, pairs)
+            x, hx = choose(xs)
+            ys: any(all(x(n) in s and y(n) in s and abs(y(n) - x(n)) < real_inverse(real(n) + 1) and ~(abs(f(y(n)) - f(x(n))) < e) for n in nat) for y in Fn[nat, real]) = by(L.skolem_thm, hx)
+            y, hy = choose(ys)
+            props: all(x(n) in s and y(n) in s and abs(y(n) - x(n)) < real_inverse(real(n) + 1) and ~(abs(f(y(n)) - f(x(n))) < e) for n in nat) = by(auto, hy)
+            for n in nat:
+                p: x(n) in s and y(n) in s and abs(y(n) - x(n)) < real_inverse(real(n) + 1) and ~(abs(f(y(n)) - f(x(n))) < e) = by(auto, props)
+                p1: x(n) in s = by(auto, p)
+                p2: y(n) in s = by(auto, p)
+                p3: abs(y(n) - x(n)) < real_inverse(real(n) + 1) = by(auto, p)
+                p4: abs(y(n) - x(n)) == abs(x(n) - y(n)) = by(arith)
+                p5: abs(x(n) - y(n)) <= real_inverse(real(n) + 1) = by(arith, p3, p4)
+            xin: all(x(n) in s for n in nat) = auto
+            yin: all(y(n) in s for n in nat) = auto
+            bnd: all(abs(x(n) - y(n)) <= real_inverse(real(n) + 1) for n in nat) = auto
+            ev: eventually(lambda n: abs(x(n) - y(n)) <= real_inverse(real(n) + 1), sequentially) = by(L.always_eventually, bnd)
+            sz: tendsto_real(lambda n: real_inverse(real(n) + 1), 0, sequentially) = L.reallim_inverse_suc
+            z: tendsto_real(lambda n: x(n) - y(n), 0, sequentially) = by(L.reallim_null_comparison, ev, sz)
+            fz: tendsto_real(lambda n: f(x(n)) - f(y(n)), 0, sequentially) = by(auto, all(all(implies(all(x(n) in s for n in nat), implies(all(y(n) in s for n in nat), implies(tendsto_real(lambda n: x(n) - y(n), 0, sequentially), tendsto_real(lambda n: f(x(n)) - f(y(n)), 0, sequentially)))) for y in Fn[nat, real]) for x in Fn[nat, real]), xin, yin, z)
+            v2: all(implies(0 < e, any(all(implies(N <= n, abs((f(x(n)) - f(y(n))) - 0) < e) for n in nat) for N in nat)) for e in real) = by(L.reallim_sequentially, fz)
+            w3: any(all(implies(N <= n, abs((f(x(n)) - f(y(n))) - 0) < e) for n in nat) for N in nat) = by(auto, v2, ep)
+            N = choose(w3)
+            r1: abs((f(x(N)) - f(y(N))) - 0) < e = auto
+            r2: abs(f(x(N)) - f(y(N))) < e = by(L.real_sub_rzero, r1)
+            r3: abs(f(y(N)) - f(x(N))) == abs(f(x(N)) - f(y(N))) = by(arith)
+            r4: abs(f(y(N)) - f(x(N))) < e = by(arith, r2, r3)
+            pN: x(N) in s and y(N) in s and abs(y(N) - x(N)) < real_inverse(real(N) + 1) and ~(abs(f(y(N)) - f(x(N))) < e) = by(auto, props)
+            r5: ~(abs(f(y(N)) - f(x(N))) < e) = by(auto, pN)
+            no: false = by(taut, r4, r5)
+        bw: real_uniformly_continuous_on(f, s) = auto
+    return by(auto, fw, bw)
+
+
+@theorem(theory="realanalysis")
+def real_uniformly_continuous_on_subset(f: Fn[real, real], s: Set[real], t: Set[real]):
+    given(hf=real_uniformly_continuous_on(f, s), ts=t <= s)
+    show(real_uniformly_continuous_on(f, t))
+    uf: all(implies(0 < e, any(0 < d and all(implies(x in s, implies(x1 in s, implies(abs(x1 - x) < d, abs((f(x1)) - (f(x))) < e))) for x in real for x1 in real) for d in real)) for e in real) = by(L.real_uniformly_continuous_on_def, hf)
+    for x in real:
+        if x in t:
+            xs: x in s = L.subsetE
+    sub: all(implies(x in t, x in s) for x in real) = auto
+    for e in real:
+        if 0 < e:
+            wf: any(0 < d and all(implies(x in s, implies(x1 in s, implies(abs(x1 - x) < d, abs((f(x1)) - (f(x))) < e))) for x in real for x1 in real) for d in real) = by(auto, uf, 0 < e)
+            d, hf = choose(wf)
+            pf: 0 < d = L.conjD1(hf)
+            af: all(implies(x in s, implies(x1 in s, implies(abs(x1 - x) < d, abs((f(x1)) - (f(x))) < e))) for x in real for x1 in real) = L.conjD2(hf)
+            for x in real:
+                for x1 in real:
+                    if x in t:
+                        if x1 in t:
+                            if abs(x1 - x) < d:
+                                m: x in s = by(auto, sub)
+                                m1: x1 in s = by(auto, sub)
+                                r: abs(f(x1) - f(x)) < e = by(auto, af, m, m1)
+            al: all(implies(x in t, implies(x1 in t, implies(abs(x1 - x) < d, abs((f(x1)) - (f(x))) < e))) for x in real for x1 in real) = auto
+            cj: 0 < d and all(implies(x in t, implies(x1 in t, implies(abs(x1 - x) < d, abs((f(x1)) - (f(x))) < e))) for x in real for x1 in real) = L.conjI(pf, al)
+            out: any(0 < d and all(implies(x in t, implies(x1 in t, implies(abs(x1 - x) < d, abs((f(x1)) - (f(x))) < e))) for x in real for x1 in real) for d in real) = by(witness=d)
+    c: all(implies(0 < e, any(0 < d and all(implies(x in t, implies(x1 in t, implies(abs(x1 - x) < d, abs((f(x1)) - (f(x))) < e))) for x in real for x1 in real) for d in real)) for e in real) = auto
+    return by(L.real_uniformly_continuous_on_def, c)
+
+
+@theorem(theory="realanalysis")
+def real_uniformly_continuous_on_const(c: real, s: Set[real]):
+    
+    show(real_uniformly_continuous_on(lambda x: c, s))
+    for e in real:
+        if 0 < e:
+            one: 0 < 1 = by(arith)
+            z: abs((c) - (c)) < e = by(arith, 0 < e)
+            al: all(implies(x in s, implies(x1 in s, implies(abs(x1 - x) < 1, abs((c) - (c)) < e))) for x in real for x1 in real) = by(auto, z)
+            cj: 0 < 1 and all(implies(x in s, implies(x1 in s, implies(abs(x1 - x) < 1, abs((c) - (c)) < e))) for x in real for x1 in real) = L.conjI(one, al)
+            out: any(0 < d and all(implies(x in s, implies(x1 in s, implies(abs(x1 - x) < d, abs((c) - (c)) < e))) for x in real for x1 in real) for d in real) = by(witness=real(1))
+    c: all(implies(0 < e, any(0 < d and all(implies(x in s, implies(x1 in s, implies(abs(x1 - x) < d, abs((c) - (c)) < e))) for x in real for x1 in real) for d in real)) for e in real) = auto
+    return by(L.real_uniformly_continuous_on_def, c)
+
+
+@theorem(theory="realanalysis")
+def real_uniformly_continuous_on_id(s: Set[real]):
+    
+    show(real_uniformly_continuous_on(lambda x: x, s))
+    for e in real:
+        if 0 < e:
+            al: all(implies(x in s, implies(x1 in s, implies(abs(x1 - x) < e, abs((x1) - (x)) < e))) for x in real for x1 in real) = auto
+            cj: 0 < e and all(implies(x in s, implies(x1 in s, implies(abs(x1 - x) < e, abs((x1) - (x)) < e))) for x in real for x1 in real) = L.conjI(0 < e, al)
+            out: any(0 < d and all(implies(x in s, implies(x1 in s, implies(abs(x1 - x) < d, abs((x1) - (x)) < e))) for x in real for x1 in real) for d in real) = by(witness=e)
+    c: all(implies(0 < e, any(0 < d and all(implies(x in s, implies(x1 in s, implies(abs(x1 - x) < d, abs((x1) - (x)) < e))) for x in real for x1 in real) for d in real)) for e in real) = auto
+    return by(L.real_uniformly_continuous_on_def, c)
+
+
+@theorem(theory="realanalysis")
+def real_uniformly_continuous_on_compose(f: Fn[real, real], g: Fn[real, real], s: Set[real]):
+    given(hf=real_uniformly_continuous_on(f, s), hg=real_uniformly_continuous_on(g, image(f, s)))
+    show(real_uniformly_continuous_on(comp_fun(g, f), s))
+    uf: all(implies(0 < e, any(0 < d and all(implies(x in s, implies(x1 in s, implies(abs(x1 - x) < d, abs((f(x1)) - (f(x))) < e))) for x in real for x1 in real) for d in real)) for e in real) = by(L.real_uniformly_continuous_on_def, hf)
+    ug: all(implies(0 < e, any(0 < d and all(implies(x in image(f, s), implies(x1 in image(f, s), implies(abs(x1 - x) < d, abs((g(x1)) - (g(x))) < e))) for x in real for x1 in real) for d in real)) for e in real) = by(L.real_uniformly_continuous_on_def, hg)
+    for x in real:
+        if x in s:
+            ri: f(x) == f(x) and x in s = auto
+            ex: any(f(x) == f(x2) and x2 in s for x2 in real) = by(witness=x)
+            m: f(x) in image(f, s) = by(L.in_image, ex)
+    im: all(implies(x in s, f(x) in image(f, s)) for x in real) = auto
+    for e in real:
+        if 0 < e:
+            wg: any(0 < d and all(implies(x in image(f, s), implies(x1 in image(f, s), implies(abs(x1 - x) < d, abs((g(x1)) - (g(x))) < e))) for x in real for x1 in real) for d in real) = by(auto, ug, 0 < e)
+            d1, hg = choose(wg)
+            pg: 0 < d1 = L.conjD1(hg)
+            ag: all(implies(x in image(f, s), implies(x1 in image(f, s), implies(abs(x1 - x) < d1, abs((g(x1)) - (g(x))) < e))) for x in real for x1 in real) = L.conjD2(hg)
+            wf: any(0 < d and all(implies(x in s, implies(x1 in s, implies(abs(x1 - x) < d, abs((f(x1)) - (f(x))) < d1))) for x in real for x1 in real) for d in real) = by(auto, uf, 0 < d1)
+            d, hf = choose(wf)
+            pf: 0 < d = L.conjD1(hf)
+            af: all(implies(x in s, implies(x1 in s, implies(abs(x1 - x) < d, abs((f(x1)) - (f(x))) < d1))) for x in real for x1 in real) = L.conjD2(hf)
+            for x in real:
+                for x1 in real:
+                    if x in s:
+                        if x1 in s:
+                            if abs(x1 - x) < d:
+                                c1: abs(f(x1) - f(x)) < d1 = by(auto, af)
+                                m1: f(x) in image(f, s) = by(auto, im)
+                                m2: f(x1) in image(f, s) = by(auto, im)
+                                r: abs(g(f(x1)) - g(f(x))) < e = by(auto, ag, m1, m2, c1)
+            al: all(implies(x in s, implies(x1 in s, implies(abs(x1 - x) < d, abs((g(f(x1))) - (g(f(x)))) < e))) for x in real for x1 in real) = auto
+            cj: 0 < d and all(implies(x in s, implies(x1 in s, implies(abs(x1 - x) < d, abs((g(f(x1))) - (g(f(x)))) < e))) for x in real for x1 in real) = L.conjI(pf, al)
+            out: any(0 < d and all(implies(x in s, implies(x1 in s, implies(abs(x1 - x) < d, abs((g(f(x1))) - (g(f(x)))) < e))) for x in real for x1 in real) for d in real) = by(witness=d)
+    c: all(implies(0 < e, any(0 < d and all(implies(x in s, implies(x1 in s, implies(abs(x1 - x) < d, abs((g(f(x1))) - (g(f(x)))) < e))) for x in real for x1 in real) for d in real)) for e in real) = auto
+    r0: real_uniformly_continuous_on(lambda x: g(f(x)), s) = by(L.real_uniformly_continuous_on_def, c)
+    for x in real:
+        e1: comp_fun(g, f)(x) == g(f(x)) = by(L.comp_fun_def)
+    al: all(comp_fun(g, f)(x) == g(f(x)) for x in real) = auto
+    fe: comp_fun(g, f) == (lambda x: g(f(x))) = by(L.extension, al)
+    return by(fe, r0)
+
+
+@theorem(theory="realanalysis")
+def real_uniformly_continuous_on_lmul(c: real, f: Fn[real, real], s: Set[real]):
+    given(hf=real_uniformly_continuous_on(f, s))
+    show(real_uniformly_continuous_on(lambda x: c * f(x), s))
+    uf: all(implies(0 < e, any(0 < d and all(implies(x in s, implies(x1 in s, implies(abs(x1 - x) < d, abs((f(x1)) - (f(x))) < e))) for x in real for x1 in real) for d in real)) for e in real) = by(L.real_uniformly_continuous_on_def, hf)
+    for e in real:
+        if 0 < e:
+            cp: 0 < abs(c) + 1 = by(arith)
+            ip: 0 < real_inverse(abs(c) + 1) = L.real_lt_inv(cp)
+            ep: 0 < e * real_inverse(abs(c) + 1) = L.real_lt_mul(0 < e, ip)
+            wf: any(0 < d and all(implies(x in s, implies(x1 in s, implies(abs(x1 - x) < d, abs((f(x1)) - (f(x))) < e * real_inverse(abs(c) + 1)))) for x in real for x1 in real) for d in real) = by(auto, uf, ep)
+            d, hf = choose(wf)
+            pf: 0 < d = L.conjD1(hf)
+            af: all(implies(x in s, implies(x1 in s, implies(abs(x1 - x) < d, abs((f(x1)) - (f(x))) < e * real_inverse(abs(c) + 1)))) for x in real for x1 in real) = L.conjD2(hf)
+            for x in real:
+                for x1 in real:
+                    if x in s:
+                        if x1 in s:
+                            if abs(x1 - x) < d:
+                                sm: abs(f(x1) - f(x)) < e * real_inverse(abs(c) + 1) = by(auto, af)
+                                ab: abs(c * (f(x1) - f(x))) == abs(c) * abs(f(x1) - f(x)) = L.real_abs_mul
+                                z: 0 <= abs(f(x1) - f(x)) = by(arith)
+                                cz: 0 <= abs(c) = by(arith)
+                                sl: abs(f(x1) - f(x)) <= e * real_inverse(abs(c) + 1) = by(arith, sm)
+                                m1: abs(c) * abs(f(x1) - f(x)) <= abs(c) * (e * real_inverse(abs(c) + 1)) = L.real_le_lmul(cz, sl)
+                                nz: ~(abs(c) + 1 == 0) = by(arith, cp)
+                                inv: real_inverse(abs(c) + 1) * (abs(c) + 1) == 1 = L.real_mul_linv(nz)
+                                k1: abs(c) * real_inverse(abs(c) + 1) == 1 - real_inverse(abs(c) + 1) = by(arith, inv)
+                                k2: abs(c) * (e * real_inverse(abs(c) + 1)) == e * (abs(c) * real_inverse(abs(c) + 1)) = by(arith)
+                                k3: e * (abs(c) * real_inverse(abs(c) + 1)) == e * (1 - real_inverse(abs(c) + 1)) = by(k1)
+                                k4: e * (1 - real_inverse(abs(c) + 1)) == e - e * real_inverse(abs(c) + 1) = by(arith)
+                                m3: abs(c) * (e * real_inverse(abs(c) + 1)) == e - e * real_inverse(abs(c) + 1) = by(arith, k2, k3, k4)
+                                df: (c * f(x1)) - (c * f(x)) == c * (f(x1) - f(x)) = by(arith)
+                                r: abs((c * f(x1)) - (c * f(x))) < e = by(arith, df, ab, m1, m3, ep)
+            al: all(implies(x in s, implies(x1 in s, implies(abs(x1 - x) < d, abs((c * f(x1)) - (c * f(x))) < e))) for x in real for x1 in real) = auto
+            cj: 0 < d and all(implies(x in s, implies(x1 in s, implies(abs(x1 - x) < d, abs((c * f(x1)) - (c * f(x))) < e))) for x in real for x1 in real) = L.conjI(pf, al)
+            out: any(0 < d and all(implies(x in s, implies(x1 in s, implies(abs(x1 - x) < d, abs((c * f(x1)) - (c * f(x))) < e))) for x in real for x1 in real) for d in real) = by(witness=d)
+    c: all(implies(0 < e, any(0 < d and all(implies(x in s, implies(x1 in s, implies(abs(x1 - x) < d, abs((c * f(x1)) - (c * f(x))) < e))) for x in real for x1 in real) for d in real)) for e in real) = auto
+    return by(L.real_uniformly_continuous_on_def, c)
+
+
+@theorem(theory="realanalysis")
+def real_uniformly_continuous_on_rmul(c: real, f: Fn[real, real], s: Set[real]):
+    given(hf=real_uniformly_continuous_on(f, s))
+    show(real_uniformly_continuous_on(lambda x: f(x) * c, s))
+    l: real_uniformly_continuous_on(lambda x: c * f(x), s) = by(L.real_uniformly_continuous_on_lmul, hf)
+    for x in real:
+        e1: f(x) * c == c * f(x) = L.real_mult_comm
+    al: all(f(x) * c == c * f(x) for x in real) = auto
+    fe: (lambda x: f(x) * c) == (lambda x: c * f(x)) = by(L.extension, al)
+    return by(fe, l)
+
+
+@theorem(theory="realanalysis")
+def real_uniformly_continuous_on_neg(f: Fn[real, real], s: Set[real]):
+    given(hf=real_uniformly_continuous_on(f, s))
+    show(real_uniformly_continuous_on(lambda x: -f(x), s))
+    l: real_uniformly_continuous_on(lambda x: real(-1) * f(x), s) = by(L.real_uniformly_continuous_on_lmul, hf)
+    for x in real:
+        e1: -f(x) == real(-1) * f(x) = by(arith)
+    al: all(-f(x) == real(-1) * f(x) for x in real) = auto
+    fe: (lambda x: -f(x)) == (lambda x: real(-1) * f(x)) = by(L.extension, al)
+    return by(fe, l)
+
+
+@theorem(theory="realanalysis")
+def real_uniformly_continuous_on_add(f: Fn[real, real], g: Fn[real, real], s: Set[real]):
+    given(hf=real_uniformly_continuous_on(f, s), hg=real_uniformly_continuous_on(g, s))
+    show(real_uniformly_continuous_on(lambda x: f(x) + g(x), s))
+    uf: all(implies(0 < e, any(0 < d and all(implies(x in s, implies(x1 in s, implies(abs(x1 - x) < d, abs((f(x1)) - (f(x))) < e))) for x in real for x1 in real) for d in real)) for e in real) = by(L.real_uniformly_continuous_on_def, hf)
+    ug: all(implies(0 < e, any(0 < d and all(implies(x in s, implies(x1 in s, implies(abs(x1 - x) < d, abs((g(x1)) - (g(x))) < e))) for x in real for x1 in real) for d in real)) for e in real) = by(L.real_uniformly_continuous_on_def, hg)
+    for e in real:
+        if 0 < e:
+            ep: 0 < e / 2 = by(arith, 0 < e)
+            wf: any(0 < d and all(implies(x in s, implies(x1 in s, implies(abs(x1 - x) < d, abs((f(x1)) - (f(x))) < e / 2))) for x in real for x1 in real) for d in real) = by(auto, uf, ep)
+            d1, hf = choose(wf)
+            pf: 0 < d1 = L.conjD1(hf)
+            af: all(implies(x in s, implies(x1 in s, implies(abs(x1 - x) < d1, abs((f(x1)) - (f(x))) < e / 2))) for x in real for x1 in real) = L.conjD2(hf)
+            wg: any(0 < d and all(implies(x in s, implies(x1 in s, implies(abs(x1 - x) < d, abs((g(x1)) - (g(x))) < e / 2))) for x in real for x1 in real) for d in real) = by(auto, ug, ep)
+            d2, hg = choose(wg)
+            pg: 0 < d2 = L.conjD1(hg)
+            ag: all(implies(x in s, implies(x1 in s, implies(abs(x1 - x) < d2, abs((g(x1)) - (g(x))) < e / 2))) for x in real for x1 in real) = L.conjD2(hg)
+            mp: 0 < min(d1, d2) = by(linarith, pf, pg)
+            for x in real:
+                for x1 in real:
+                    if x in s:
+                        if x1 in s:
+                            if abs(x1 - x) < min(d1, d2):
+                                m: abs(x1 - x) < d1 and abs(x1 - x) < d2 = by(L.real_lt_min, auto)
+                                m1: abs(x1 - x) < d1 = L.conjD1(m)
+                                m2: abs(x1 - x) < d2 = L.conjD2(m)
+                                r1: abs(f(x1) - f(x)) < e / 2 = by(auto, af, m1)
+                                r2: abs(g(x1) - g(x)) < e / 2 = by(auto, ag, m2)
+                                r: abs((f(x1) + g(x1)) - (f(x) + g(x))) < e = by(arith, r1, r2)
+            al: all(implies(x in s, implies(x1 in s, implies(abs(x1 - x) < min(d1, d2), abs((f(x1) + g(x1)) - (f(x) + g(x))) < e))) for x in real for x1 in real) = auto
+            cj: 0 < min(d1, d2) and all(implies(x in s, implies(x1 in s, implies(abs(x1 - x) < min(d1, d2), abs((f(x1) + g(x1)) - (f(x) + g(x))) < e))) for x in real for x1 in real) = L.conjI(mp, al)
+            out: any(0 < d and all(implies(x in s, implies(x1 in s, implies(abs(x1 - x) < d, abs((f(x1) + g(x1)) - (f(x) + g(x))) < e))) for x in real for x1 in real) for d in real) = by(witness=min(d1, d2))
+    c: all(implies(0 < e, any(0 < d and all(implies(x in s, implies(x1 in s, implies(abs(x1 - x) < d, abs((f(x1) + g(x1)) - (f(x) + g(x))) < e))) for x in real for x1 in real) for d in real)) for e in real) = auto
+    return by(L.real_uniformly_continuous_on_def, c)
+
+
+@theorem(theory="realanalysis")
+def real_uniformly_continuous_on_sub(f: Fn[real, real], g: Fn[real, real], s: Set[real]):
+    given(hf=real_uniformly_continuous_on(f, s), hg=real_uniformly_continuous_on(g, s))
+    show(real_uniformly_continuous_on(lambda x: f(x) - g(x), s))
+    ng: real_uniformly_continuous_on(lambda x: -g(x), s) = by(L.real_uniformly_continuous_on_neg, hg)
+    ad: real_uniformly_continuous_on(lambda x: f(x) + -g(x), s) = by(L.real_uniformly_continuous_on_add, hf, ng)
+    for x in real:
+        e1: f(x) - g(x) == f(x) + -g(x) = by(arith)
+    al: all(f(x) - g(x) == f(x) + -g(x) for x in real) = auto
+    fe: (lambda x: f(x) - g(x)) == (lambda x: f(x) + -g(x)) = by(L.extension, al)
+    return by(fe, ad)
+
+
+@theorem(theory="realanalysis")
+def real_uniformly_continuous_on_sum(s: Set[a], f: Fn[a, real, real], t: Set[real]):
+    given(fs=finite(s), h=all(implies(i in s, real_uniformly_continuous_on(f(i), t)) for i in a))
+    show(real_uniformly_continuous_on(lambda x: sum(s, lambda i: f(i, x)), t))
+    base_fn: (lambda x: sum(Set[a](), lambda i: f(i, x))) == (lambda x: real(0)) = by(L.sum_empty)
+    zc: real_uniformly_continuous_on(lambda x: real(0), t) = L.real_uniformly_continuous_on_const
+    b0: real_uniformly_continuous_on(lambda x: sum(Set[a](), lambda i: f(i, x)), t) = by(base_fn, zc)
+    for y in a:
+        for r in type(s):
+            if implies(all(implies(i in r, real_uniformly_continuous_on(f(i), t)) for i in a), real_uniformly_continuous_on(lambda x: sum(r, lambda i: f(i, x)), t)):
+                if ~(y in r):
+                    if finite(r):
+                        if all(implies(i in insert(y, r), real_uniformly_continuous_on(f(i), t)) for i in a):
+                            for i in a:
+                                if i in r:
+                                    di: i == y or i in r = by(taut, i in r)
+                                    ii: i in insert(y, r) = by(L.member_insert, di)
+                                    ci: real_uniformly_continuous_on(f(i), t) = by(auto, all(implies(i in insert(y, r), real_uniformly_continuous_on(f(i), t)) for i in a), ii)
+                            ar: all(implies(i in r, real_uniformly_continuous_on(f(i), t)) for i in a) = auto
+                            rc: real_uniformly_continuous_on(lambda x: sum(r, lambda i: f(i, x)), t) = by(auto, ar, implies(all(implies(i in r, real_uniformly_continuous_on(f(i), t)) for i in a), real_uniformly_continuous_on(lambda x: sum(r, lambda i: f(i, x)), t)))
+                            yy: y == y or y in r = auto
+                            fr: finite(r) = auto
+                            yi: y in insert(y, r) = by(L.member_insert, yy)
+                            cy: real_uniformly_continuous_on(f(y), t) = by(auto, all(implies(i in insert(y, r), real_uniformly_continuous_on(f(i), t)) for i in a), yi)
+                            m: real_uniformly_continuous_on(lambda x: f(y, x) + sum(r, lambda i: f(i, x)), t) = by(L.real_uniformly_continuous_on_add, cy, rc)
+                            for x in real:
+                                st: sum(insert(y, r), lambda i: f(i, x)) == (sum(r, lambda i: f(i, x)) if y in r else f(y, x) + sum(r, lambda i: f(i, x))) = by(L.sum_insert, fr)
+                                np: (sum(r, lambda i: f(i, x)) if y in r else f(y, x) + sum(r, lambda i: f(i, x))) == f(y, x) + sum(r, lambda i: f(i, x)) = L.if_not_P
+                                eq: sum(insert(y, r), lambda i: f(i, x)) == f(y, x) + sum(r, lambda i: f(i, x)) = by(st, np)
+                            al: all(sum(insert(y, r), lambda i: f(i, x)) == f(y, x) + sum(r, lambda i: f(i, x)) for x in real) = auto
+                            fe: (lambda x: sum(insert(y, r), lambda i: f(i, x))) == (lambda x: f(y, x) + sum(r, lambda i: f(i, x))) = by(L.extension, al)
+                            out: real_uniformly_continuous_on(lambda x: sum(insert(y, r), lambda i: f(i, x)), t) = by(fe, m)
+    main: implies(all(implies(i in s, real_uniformly_continuous_on(f(i), t)) for i in a), real_uniformly_continuous_on(lambda x: sum(s, lambda i: f(i, x)), t)) = induct(L.finite_induct_strong, s)
+    return by(auto, main, h)
