@@ -1960,3 +1960,428 @@ def is_real_interval_cases(s: Set[real]):
             i9: is_realinterval(s) = by(eq, c)
         neg: is_realinterval(s) = by(blast, hw, i0, i1, i2, i3, i4, i5, i6, i7, i8, i9)
     return L.iffI
+
+
+# ---------------------------------------------------------------------------
+# Trivial limits, convexity, images of intervals
+# ---------------------------------------------------------------------------
+
+@theorem(theory="realderivative")
+def trivial_limit_within_realinterval(s: Set[real], x: real):
+    given(hi=is_realinterval(s), hx=x in s)
+    show(trivial_limit(within(atreal(x), s)) == (s == {x}))
+    dd: all(all(all(implies(a in s, implies(b in s, implies(a <= c, implies(c <= b, c in s)))) for c in real) for b in real) for a in real) = by(L.is_realinterval_def, hi)
+    ev: eventually(lambda y: False, within(atreal(x), s)) == any(0 < d and all(implies(y in s, implies(0 < abs(y - x), implies(abs(y - x) < d, False))) for y in real) for d in real) = L.eventually_withinreal
+    if s == {x}:
+        for y in real:
+            if y in s:
+                if 0 < abs(y - x):
+                    ys: (y in {x}) == (y == x) = L.member_singleton
+                    if abs(y - x) < 1:
+                        yx: y == x = by(auto, ys, s == {x}, y in s)
+                        bad: False = by(arith, yx, 0 < abs(y - x))
+        one: 0 < real(1) = linarith
+        al0: 0 < real(1) and all(implies(y in s, implies(0 < abs(y - x), implies(abs(y - x) < 1, False))) for y in real) = auto
+        w: any(0 < d and all(implies(y in s, implies(0 < abs(y - x), implies(abs(y - x) < d, False))) for y in real) for d in real) = by(witness=1)
+        e1: eventually(lambda y: False, within(atreal(x), s)) = by(auto, ev, w)
+        r1: trivial_limit(within(atreal(x), s)) = by(L.trivial_limit_def, e1)
+    if trivial_limit(within(atreal(x), s)):
+        e2: eventually(lambda y: False, within(atreal(x), s)) = by(L.trivial_limit_def)
+        w2: any(0 < d and all(implies(y in s, implies(0 < abs(y - x), implies(abs(y - x) < d, False))) for y in real) for d in real) = by(auto, ev, e2)
+        d = choose(w2)
+        d0: 0 < d = auto
+        dh: all(implies(y in s, implies(0 < abs(y - x), implies(abs(y - x) < d, False))) for y in real) = auto
+        for y in real:
+            ys: (y in {x}) == (y == x) = L.member_singleton
+            if y in s:
+                if ~(y == x):
+                    if x < y:
+                        mn: any(0 < m and (m < d and m < y - x) for m in real) = by(L.real_down2, d0)
+                        m = choose(mn)
+                        m0: 0 < m = auto
+                        md: m < d = auto
+                        my: m < y - x = auto
+                        c1: x <= x + m / 2 = by(linarith, m0)
+                        c2: x + m / 2 <= y = by(linarith, m0, my)
+                        zs: x + m / 2 in s = dd
+                        a1: abs(x + m / 2 - x) == m / 2 = by(arith, m0)
+                        a2: 0 < abs(x + m / 2 - x) = by(arith, a1, m0)
+                        a3: abs(x + m / 2 - x) < d = by(arith, a1, m0, md)
+                        f1: False = dh
+                    else:
+                        yx: y < x = by(arith, ~(y == x), ~(x < y))
+                        pos: 0 < x - y = by(linarith, yx)
+                        mn2: any(0 < m and (m < d and m < x - y) for m in real) = by(L.real_down2, d0, pos)
+                        k = choose(mn2)
+                        k0: 0 < k = auto
+                        kd: k < d = auto
+                        ky: k < x - y = auto
+                        c3: y <= x - k / 2 = by(linarith, k0, ky)
+                        c4: x - k / 2 <= x = by(linarith, k0)
+                        zs2: x - k / 2 in s = dd
+                        b1: abs(x - k / 2 - x) == k / 2 = by(arith, k0)
+                        b2: 0 < abs(x - k / 2 - x) = by(arith, b1, k0)
+                        b3: abs(x - k / 2 - x) < d = by(arith, b1, k0, kd)
+                        f2: False = dh
+                yx2: y == x = auto
+                yin: y in {x} = by(auto, ys, yx2)
+            if y in {x}:
+                h: y in {x}
+                yx3: y == x = by(auto, ys, h)
+                yin2: y in s = by(yx3, hx)
+            eq: (y in s) == (y in {x}) = L.iffI
+        r2: s == {x} = L.member_ext
+    return L.iffI
+
+
+@theorem(theory="realderivative")
+def real_convex(s: Set[real]):
+    show(is_realinterval(s) == all(all(all(all(implies(x in s, implies(y in s, implies(0 <= u, implies(0 <= v, implies(u + v == 1, u * x + v * y in s))))) for v in real) for u in real) for y in real) for x in real))
+    if is_realinterval(s):
+        dd: all(all(all(implies(a in s, implies(b in s, implies(a <= c, implies(c <= b, c in s)))) for c in real) for b in real) for a in real) = by(L.is_realinterval_def)
+        for x in real:
+            for y in real:
+                for u in real:
+                    for v in real:
+                        if x in s:
+                            if y in s:
+                                if 0 <= u:
+                                    if 0 <= v:
+                                        if u + v == 1:
+                                            v1: v == 1 - u = by(arith, u + v == 1)
+                                            u1: u == 1 - v = by(arith, u + v == 1)
+                                            e1: u * x + v * y == (1 - v) * x + v * y == x + v * (y - x) = by(u1, ring)
+                                            e2: u * x + v * y == u * x + (1 - u) * y == y - u * (y - x) = by(v1, ring)
+                                            if x <= y:
+                                                d0: 0 <= y - x = by(linarith, x <= y)
+                                                p1: 0 <= v * (y - x) = by(L.real_le_mul, 0 <= v, d0)
+                                                p2: 0 <= u * (y - x) = by(L.real_le_mul, 0 <= u, d0)
+                                                l1: x <= u * x + v * y = by(linarith, e1, p1)
+                                                l2: u * x + v * y <= y = by(linarith, e2, p2)
+                                                r1: u * x + v * y in s = dd
+                                            else:
+                                                d1: 0 <= x - y = by(linarith, ~(x <= y))
+                                                p3: 0 <= v * (x - y) = by(L.real_le_mul, 0 <= v, d1)
+                                                p4: 0 <= u * (x - y) = by(L.real_le_mul, 0 <= u, d1)
+                                                n3: v * (x - y) == -(v * (y - x)) = ring
+                                                n4: u * (x - y) == -(u * (y - x)) = ring
+                                                l3: y <= u * x + v * y = by(linarith, e2, p4, n4)
+                                                l4: u * x + v * y <= x = by(linarith, e1, p3, n3)
+                                                r2: u * x + v * y in s = dd
+    if all(all(all(all(implies(x in s, implies(y in s, implies(0 <= u, implies(0 <= v, implies(u + v == 1, u * x + v * y in s))))) for v in real) for u in real) for y in real) for x in real):
+        h: all(all(all(all(implies(x in s, implies(y in s, implies(0 <= u, implies(0 <= v, implies(u + v == 1, u * x + v * y in s))))) for v in real) for u in real) for y in real) for x in real)
+        for a in real:
+            for b in real:
+                for c in real:
+                    if a in s:
+                        if b in s:
+                            if a <= c:
+                                if c <= b:
+                                    if a == b:
+                                        ca: c == a = by(arith, a == b, a <= c, c <= b)
+                                        t1: c in s = by(ca, a in s)
+                                    else:
+                                        pos: 0 < b - a = by(arith, ~(a == b), a <= c, c <= b)
+                                        nz: ~(b - a == 0) = by(arith, pos)
+                                        i: real_inverse(b - a) * (b - a) == 1 = L.real_mul_linv(nz)
+                                        ip: 0 < real_inverse(b - a) = L.real_lt_inv(pos)
+                                        ipl: 0 <= real_inverse(b - a) = by(linarith, ip)
+                                        k: any(v == (c - a) * real_inverse(b - a) for v in real) = by(witness=(c - a) * real_inverse(b - a))
+                                        v = choose(k)
+                                        vd: v == (c - a) * real_inverse(b - a) = auto
+                                        ca0: 0 <= c - a = by(linarith, a <= c)
+                                        cb0: 0 <= b - c = by(linarith, c <= b)
+                                        m1: 0 <= (c - a) * real_inverse(b - a) = by(L.real_le_mul, ca0, ipl)
+                                        v0: 0 <= v = by(vd, m1)
+                                        m2: 0 <= (b - c) * real_inverse(b - a) = by(L.real_le_mul, cb0, ipl)
+                                        o4: 1 - v == real_inverse(b - a) * (b - a) - (c - a) * real_inverse(b - a) == (b - c) * real_inverse(b - a) = by((i, vd), ring)
+                                        u0: 0 <= 1 - v = by(o4, m2)
+                                        sm: (1 - v) + v == 1 = ring
+                                        vb: v * (b - a) == (c - a) * real_inverse(b - a) * (b - a) == (c - a) * (real_inverse(b - a) * (b - a)) == (c - a) * 1 == c - a = by(vd, ring, i, ring)
+                                        val: (1 - v) * a + v * b == a + v * (b - a) == a + (c - a) == c = by(ring, vb, ring)
+                                        t2: (1 - v) * a + v * b in s = h
+                                        t3: c in s = by(val, t2)
+        r3: is_realinterval(s) = by(L.is_realinterval_def)
+    return L.iffI
+
+
+@theorem(theory="realderivative")
+def real_convex_alt(s: Set[real]):
+    show(is_realinterval(s) == all(all(all(implies(x in s, implies(y in s, implies(0 <= u, implies(u <= 1, (1 - u) * x + u * y in s)))) for u in real) for y in real) for x in real))
+    conv: is_realinterval(s) == all(all(all(all(implies(x in s, implies(y in s, implies(0 <= u, implies(0 <= v, implies(u + v == 1, u * x + v * y in s))))) for v in real) for u in real) for y in real) for x in real) = L.real_convex
+    if is_realinterval(s):
+        h: all(all(all(all(implies(x in s, implies(y in s, implies(0 <= u, implies(0 <= v, implies(u + v == 1, u * x + v * y in s))))) for v in real) for u in real) for y in real) for x in real) = by(L.real_convex)
+        for x in real:
+            for y in real:
+                for u in real:
+                    if x in s:
+                        if y in s:
+                            if 0 <= u:
+                                if u <= 1:
+                                    u0: 0 <= 1 - u = by(linarith, u <= 1)
+                                    sm: (1 - u) + u == 1 = ring
+                                    r1: (1 - u) * x + u * y in s = h
+    if all(all(all(implies(x in s, implies(y in s, implies(0 <= u, implies(u <= 1, (1 - u) * x + u * y in s)))) for u in real) for y in real) for x in real):
+        g: all(all(all(implies(x in s, implies(y in s, implies(0 <= u, implies(u <= 1, (1 - u) * x + u * y in s)))) for u in real) for y in real) for x in real)
+        for x in real:
+            for y in real:
+                for u in real:
+                    for v in real:
+                        if x in s:
+                            if y in s:
+                                if 0 <= u:
+                                    if 0 <= v:
+                                        if u + v == 1:
+                                            v1: v <= 1 = by(arith, 0 <= u, u + v == 1)
+                                            u1: u == 1 - v = by(arith, u + v == 1)
+                                            t: (1 - v) * x + v * y in s = g
+                                            t2: u * x + v * y in s = by(u1, t)
+        r2: is_realinterval(s) = by(L.real_convex)
+    return L.iffI
+
+
+@theorem(theory="realderivative")
+def real_midpoint_in_convex(s: Set[real], x: real, y: real):
+    given(hi=is_realinterval(s), hx=x in s, hy=y in s)
+    show((x + y) / 2 in s)
+    h: all(all(all(implies(a in s, implies(b in s, implies(0 <= u, implies(u <= 1, (1 - u) * a + u * b in s)))) for u in real) for b in real) for a in real) = by(L.real_convex_alt, hi)
+    half: 0 <= 1 / real(2) = linarith
+    half1: 1 / real(2) <= 1 = linarith
+    t: (1 - 1 / real(2)) * x + 1 / real(2) * y in s = h
+    e: (1 - 1 / real(2)) * x + 1 / real(2) * y == (x + y) / 2 = by(ring)
+    return by(e, t)
+
+
+@theorem(theory="realderivative")
+def image_affinity_real_interval(a: real, b: real, c: real, m: real):
+    show(image(lambda x: m * x + c, real_closed_interval(a, b)) == (Set[real]() if real_closed_interval(a, b) == Set[real]() else (real_closed_interval(m * a + c, m * b + c) if 0 <= m else real_closed_interval(m * b + c, m * a + c))))
+    for y in real:
+        im: (y in image(lambda x: m * x + c, real_closed_interval(a, b))) == any(y == m * x + c and x in real_closed_interval(a, b) for x in real) = L.in_image
+    if real_closed_interval(a, b) == Set[real]():
+        r1: (Set[real]() if real_closed_interval(a, b) == Set[real]() else (real_closed_interval(m * a + c, m * b + c) if 0 <= m else real_closed_interval(m * b + c, m * a + c))) == Set[real]() = L.if_P1
+        im0: image(lambda x: m * x + c, Set[real]()) == Set[real]() = L.image_empty
+        im1: image(lambda x: m * x + c, real_closed_interval(a, b)) == image(lambda x: m * x + c, Set[real]()) = by(auto, real_closed_interval(a, b) == Set[real]())
+        g1: image(lambda x: m * x + c, real_closed_interval(a, b)) == (Set[real]() if real_closed_interval(a, b) == Set[real]() else (real_closed_interval(m * a + c, m * b + c) if 0 <= m else real_closed_interval(m * b + c, m * a + c))) = by((im1, im0, r1))
+    else:
+        ne: ~(real_closed_interval(a, b) == Set[real]())
+        if ~(a <= b):
+            for x in real:
+                xi: (x in real_closed_interval(a, b)) == (a <= x and x <= b) = L.in_real_closed_interval
+                em: (x in Set[real]()) == False = L.member_empty_simp
+                if x in real_closed_interval(a, b):
+                    q: a <= x and x <= b = by(auto, xi, x in real_closed_interval(a, b))
+                    q1: a <= x = L.conjD1(q)
+                    q2: x <= b = L.conjD2(q)
+                    bad: False = by(linarith, q1, q2, ~(a <= b))
+                nx: ~(x in real_closed_interval(a, b)) = L.negI
+                eqe: (x in real_closed_interval(a, b)) == (x in Set[real]()) = by(auto, nx, em)
+            ee: real_closed_interval(a, b) == Set[real]() = L.member_ext
+            bad2: False = by(auto, ee, ne)
+        ab: a <= b = auto
+        r2: (Set[real]() if real_closed_interval(a, b) == Set[real]() else (real_closed_interval(m * a + c, m * b + c) if 0 <= m else real_closed_interval(m * b + c, m * a + c))) == (real_closed_interval(m * a + c, m * b + c) if 0 <= m else real_closed_interval(m * b + c, m * a + c)) = L.if_not_P1
+        if 0 <= m:
+            r3: (real_closed_interval(m * a + c, m * b + c) if 0 <= m else real_closed_interval(m * b + c, m * a + c)) == real_closed_interval(m * a + c, m * b + c) = L.if_P1
+            for y in real:
+                im2: (y in image(lambda x: m * x + c, real_closed_interval(a, b))) == any(y == m * x + c and x in real_closed_interval(a, b) for x in real) = L.in_image
+                yi: (y in real_closed_interval(m * a + c, m * b + c)) == (m * a + c <= y and y <= m * b + c) = L.in_real_closed_interval
+                if y in image(lambda x: m * x + c, real_closed_interval(a, b)):
+                    h: any(y == m * x + c and x in real_closed_interval(a, b) for x in real) = by(auto, im2)
+                    x = choose(h)
+                    hx1: y == m * x + c = auto
+                    hx2: x in real_closed_interval(a, b) = auto
+                    q: a <= x and x <= b = by(L.in_real_closed_interval, hx2)
+                    q1: a <= x = L.conjD1(q)
+                    q2: x <= b = L.conjD2(q)
+                    d1: 0 <= x - a = by(linarith, q1)
+                    d2: 0 <= b - x = by(linarith, q2)
+                    p1: 0 <= m * (x - a) = by(L.real_le_mul, 0 <= m, d1)
+                    p2: 0 <= m * (b - x) = by(L.real_le_mul, 0 <= m, d2)
+                    n1: m * (x - a) == (m * x + c) - (m * a + c) = ring
+                    n2: m * (b - x) == (m * b + c) - (m * x + c) = ring
+                    l1: m * a + c <= y = by(linarith, hx1, p1, n1)
+                    l2: y <= m * b + c = by(linarith, hx1, p2, n2)
+                    l: m * a + c <= y and y <= m * b + c = L.conjI(l1, l2)
+                    f1: y in real_closed_interval(m * a + c, m * b + c) = by(auto, yi, l)
+                if y in real_closed_interval(m * a + c, m * b + c):
+                    k: m * a + c <= y and y <= m * b + c = by(L.in_real_closed_interval)
+                    k1: m * a + c <= y = L.conjD1(k)
+                    k2: y <= m * b + c = L.conjD2(k)
+                    if m == 0:
+                        z1: m * a == 0 * a == 0 = by(m == 0, ring)
+                        z2: m * b == 0 * b == 0 = by(m == 0, ring)
+                        yc: y == c = by(arith, k1, k2, z1, z2)
+                        e1: y == m * a + c = by(arith, yc, z1)
+                        aa: (a in real_closed_interval(a, b)) == (a <= a and a <= b) = L.in_real_closed_interval
+                        le: a <= a = linarith
+                        ai: a in real_closed_interval(a, b) = by(auto, aa, le, ab)
+                        al = L.conjI(e1, ai)
+                        w: any(y == m * x + c and x in real_closed_interval(a, b) for x in real) = by(witness=a)
+                        f2: y in image(lambda x: m * x + c, real_closed_interval(a, b)) = by(auto, im2, w)
+                    else:
+                        mp: 0 < m = by(arith, 0 <= m, ~(m == 0))
+                        nz: ~(m == 0) = by(arith, mp)
+                        i: real_inverse(m) * m == 1 = L.real_mul_linv(nz)
+                        ip: 0 < real_inverse(m) = L.real_lt_inv(mp)
+                        ipl: 0 <= real_inverse(m) = by(linarith, ip)
+                        xx: any(t == real_inverse(m) * (y - c) for t in real) = by(witness=real_inverse(m) * (y - c))
+                        t = choose(xx)
+                        td: t == real_inverse(m) * (y - c) = auto
+                        e3: m * t + c == m * (real_inverse(m) * (y - c)) + c == real_inverse(m) * m * (y - c) + c == 1 * (y - c) + c == y = by(td, ring, i, ring)
+                        u1: 0 <= y - (m * a + c) = by(linarith, k1)
+                        u2: 0 <= (m * b + c) - y = by(linarith, k2)
+                        s1: 0 <= real_inverse(m) * (y - (m * a + c)) = by(L.real_le_mul, ipl, u1)
+                        s2: 0 <= real_inverse(m) * ((m * b + c) - y) = by(L.real_le_mul, ipl, u2)
+                        v1: real_inverse(m) * (y - (m * a + c)) == real_inverse(m) * (y - c) - real_inverse(m) * m * a == t - 1 * a == t - a = by(ring, (td, i), ring)
+                        v2: real_inverse(m) * ((m * b + c) - y) == real_inverse(m) * m * b - real_inverse(m) * (y - c) == 1 * b - t == b - t = by(ring, (i, td), ring)
+                        t1: a <= t = by(linarith, s1, v1)
+                        t2: t <= b = by(linarith, s2, v2)
+                        ti: (t in real_closed_interval(a, b)) == (a <= t and t <= b) = L.in_real_closed_interval
+                        tt: a <= t and t <= b = L.conjI(t1, t2)
+                        tin: t in real_closed_interval(a, b) = by(auto, ti, tt)
+                        e4: y == m * t + c = by(auto, e3)
+                        al2 = L.conjI(e4, tin)
+                        w2: any(y == m * x + c and x in real_closed_interval(a, b) for x in real) = by(witness=t)
+                        f3: y in image(lambda x: m * x + c, real_closed_interval(a, b)) = by(auto, im2, w2)
+                eqy: (y in image(lambda x: m * x + c, real_closed_interval(a, b))) == (y in real_closed_interval(m * a + c, m * b + c)) = L.iffI
+            s1: image(lambda x: m * x + c, real_closed_interval(a, b)) == real_closed_interval(m * a + c, m * b + c) = L.member_ext
+            g2: image(lambda x: m * x + c, real_closed_interval(a, b)) == (Set[real]() if real_closed_interval(a, b) == Set[real]() else (real_closed_interval(m * a + c, m * b + c) if 0 <= m else real_closed_interval(m * b + c, m * a + c))) = by((s1, r3, r2))
+        else:
+            mn: m < 0 = by(arith, ~(0 <= m))
+            r4: (real_closed_interval(m * a + c, m * b + c) if 0 <= m else real_closed_interval(m * b + c, m * a + c)) == real_closed_interval(m * b + c, m * a + c) = L.if_not_P1
+            nm: 0 <= -m = by(linarith, mn)
+            nz2: ~(m == 0) = by(arith, mn)
+            npos: 0 < -m = by(linarith, mn)
+            iq: 0 < real_inverse(-m) = L.real_lt_inv(npos)
+            iql: 0 <= real_inverse(-m) = by(linarith, iq)
+            mz: ~(-m == 0) = by(arith, mn)
+            j: real_inverse(-m) * -m == 1 = by(L.real_mul_linv, mz)
+            for y in real:
+                im3: (y in image(lambda x: m * x + c, real_closed_interval(a, b))) == any(y == m * x + c and x in real_closed_interval(a, b) for x in real) = L.in_image
+                yi3: (y in real_closed_interval(m * b + c, m * a + c)) == (m * b + c <= y and y <= m * a + c) = L.in_real_closed_interval
+                if y in image(lambda x: m * x + c, real_closed_interval(a, b)):
+                    h3: any(y == m * x + c and x in real_closed_interval(a, b) for x in real) = by(auto, im3)
+                    z = choose(h3)
+                    z1: y == m * z + c = auto
+                    z2: z in real_closed_interval(a, b) = auto
+                    qz: a <= z and z <= b = by(L.in_real_closed_interval, z2)
+                    qz1: a <= z = L.conjD1(qz)
+                    qz2: z <= b = L.conjD2(qz)
+                    d3: 0 <= z - a = by(linarith, qz1)
+                    d4: 0 <= b - z = by(linarith, qz2)
+                    p3: 0 <= -m * (z - a) = by(L.real_le_mul, nm, d3)
+                    p4: 0 <= -m * (b - z) = by(L.real_le_mul, nm, d4)
+                    n3: -m * (z - a) == (m * a + c) - (m * z + c) = ring
+                    n4: -m * (b - z) == (m * z + c) - (m * b + c) = ring
+                    l3: m * b + c <= y = by(linarith, z1, p4, n4)
+                    l4: y <= m * a + c = by(linarith, z1, p3, n3)
+                    l5: m * b + c <= y and y <= m * a + c = L.conjI(l3, l4)
+                    f4: y in real_closed_interval(m * b + c, m * a + c) = by(auto, yi3, l5)
+                if y in real_closed_interval(m * b + c, m * a + c):
+                    k3: m * b + c <= y and y <= m * a + c = by(L.in_real_closed_interval)
+                    k4: m * b + c <= y = L.conjD1(k3)
+                    k5: y <= m * a + c = L.conjD2(k3)
+                    xx3: any(t == real_inverse(-m) * (c - y) for t in real) = by(witness=real_inverse(-m) * (c - y))
+                    w5 = choose(xx3)
+                    wd: w5 == real_inverse(-m) * (c - y) = auto
+                    e5: m * w5 + c == m * (real_inverse(-m) * (c - y)) + c == -(real_inverse(-m) * -m) * (c - y) + c == -1 * (c - y) + c == y = by(wd, ring, j, ring)
+                    u3: 0 <= (m * a + c) - y = by(linarith, k5)
+                    u4: 0 <= y - (m * b + c) = by(linarith, k4)
+                    s3: 0 <= real_inverse(-m) * ((m * a + c) - y) = by(L.real_le_mul, iql, u3)
+                    s4: 0 <= real_inverse(-m) * (y - (m * b + c)) = by(L.real_le_mul, iql, u4)
+                    v3: real_inverse(-m) * ((m * a + c) - y) == real_inverse(-m) * (c - y) - (real_inverse(-m) * -m) * a == w5 - 1 * a == w5 - a = by(ring, (wd, j), ring)
+                    v4: real_inverse(-m) * (y - (m * b + c)) == (real_inverse(-m) * -m) * b - real_inverse(-m) * (c - y) == 1 * b - w5 == b - w5 = by(ring, (j, wd), ring)
+                    w1a: a <= w5 = by(linarith, s3, v3)
+                    w1b: w5 <= b = by(linarith, s4, v4)
+                    wi: (w5 in real_closed_interval(a, b)) == (a <= w5 and w5 <= b) = L.in_real_closed_interval
+                    ww: a <= w5 and w5 <= b = L.conjI(w1a, w1b)
+                    win: w5 in real_closed_interval(a, b) = by(auto, wi, ww)
+                    e6: y == m * w5 + c = by(auto, e5)
+                    al3 = L.conjI(e6, win)
+                    w6: any(y == m * x + c and x in real_closed_interval(a, b) for x in real) = by(witness=w5)
+                    f5: y in image(lambda x: m * x + c, real_closed_interval(a, b)) = by(auto, im3, w6)
+                eqy2: (y in image(lambda x: m * x + c, real_closed_interval(a, b))) == (y in real_closed_interval(m * b + c, m * a + c)) = L.iffI
+            s5: image(lambda x: m * x + c, real_closed_interval(a, b)) == real_closed_interval(m * b + c, m * a + c) = L.member_ext
+            g3: image(lambda x: m * x + c, real_closed_interval(a, b)) == (Set[real]() if real_closed_interval(a, b) == Set[real]() else (real_closed_interval(m * a + c, m * b + c) if 0 <= m else real_closed_interval(m * b + c, m * a + c))) = by((s5, r4, r2))
+
+
+@theorem(theory="realderivative")
+def image_stretch_real_interval(a: real, b: real, m: real):
+    show(image(lambda x: m * x, real_closed_interval(a, b)) == (Set[real]() if real_closed_interval(a, b) == Set[real]() else (real_closed_interval(m * a, m * b) if 0 <= m else real_closed_interval(m * b, m * a))))
+    h: image(lambda x: m * x + 0, real_closed_interval(a, b)) == (Set[real]() if real_closed_interval(a, b) == Set[real]() else (real_closed_interval(m * a + 0, m * b + 0) if 0 <= m else real_closed_interval(m * b + 0, m * a + 0))) = L.image_affinity_real_interval
+    z1: m * a + 0 == m * a = ring
+    z2: m * b + 0 == m * b = ring
+    for x in real:
+        z3: m * x + 0 == m * x = ring
+    z4: Fn[real, real](lambda x: m * x + 0) == (lambda x: m * x) = L.extension
+    g1: image(lambda x: m * x, real_closed_interval(a, b)) == image(lambda x: m * x + 0, real_closed_interval(a, b)) = by(z4)
+    return by(g1, z1, z2, h)
+
+
+@theorem(theory="realderivative")
+def real_closed_interval_translation(a: real, b: real, c: real):
+    show(real_closed_interval(c + a, c + b) == image(lambda x: c + x, real_closed_interval(a, b)))
+    for y in real:
+        im: (y in image(lambda x: c + x, real_closed_interval(a, b))) == any(y == c + x and x in real_closed_interval(a, b) for x in real) = L.in_image
+        yi: (y in real_closed_interval(c + a, c + b)) == (c + a <= y and y <= c + b) = L.in_real_closed_interval
+        if y in image(lambda x: c + x, real_closed_interval(a, b)):
+            h: any(y == c + x and x in real_closed_interval(a, b) for x in real) = by(auto, im)
+            x = choose(h)
+            h1: y == c + x = auto
+            h2: x in real_closed_interval(a, b) = auto
+            q: a <= x and x <= b = by(L.in_real_closed_interval, h2)
+            q1: a <= x = L.conjD1(q)
+            q2: x <= b = L.conjD2(q)
+            l1: c + a <= y = by(linarith, h1, q1)
+            l2: y <= c + b = by(linarith, h1, q2)
+            l: c + a <= y and y <= c + b = L.conjI(l1, l2)
+            f1: y in real_closed_interval(c + a, c + b) = by(auto, yi, l)
+        if y in real_closed_interval(c + a, c + b):
+            k: c + a <= y and y <= c + b = by(L.in_real_closed_interval)
+            k1: c + a <= y = L.conjD1(k)
+            k2: y <= c + b = L.conjD2(k)
+            a1: a <= y - c = by(linarith, k1)
+            a2: y - c <= b = by(linarith, k2)
+            ti: (y - c in real_closed_interval(a, b)) == (a <= y - c and y - c <= b) = L.in_real_closed_interval
+            tt: a <= y - c and y - c <= b = L.conjI(a1, a2)
+            tin: y - c in real_closed_interval(a, b) = by(auto, ti, tt)
+            e: y == c + (y - c) = by(ring)
+            al = L.conjI(e, tin)
+            w: any(y == c + x and x in real_closed_interval(a, b) for x in real) = by(witness=y - c)
+            f2: y in image(lambda x: c + x, real_closed_interval(a, b)) = by(auto, im, w)
+        eqy: (y in real_closed_interval(c + a, c + b)) == (y in image(lambda x: c + x, real_closed_interval(a, b))) = L.iffI
+    return L.member_ext
+
+
+@theorem(theory="realderivative")
+def real_open_interval_translation(a: real, b: real, c: real):
+    show(real_open_interval(c + a, c + b) == image(lambda x: c + x, real_open_interval(a, b)))
+    for y in real:
+        im: (y in image(lambda x: c + x, real_open_interval(a, b))) == any(y == c + x and x in real_open_interval(a, b) for x in real) = L.in_image
+        yi: (y in real_open_interval(c + a, c + b)) == (c + a < y and y < c + b) = L.in_real_open_interval
+        if y in image(lambda x: c + x, real_open_interval(a, b)):
+            h: any(y == c + x and x in real_open_interval(a, b) for x in real) = by(auto, im)
+            x = choose(h)
+            h1: y == c + x = auto
+            h2: x in real_open_interval(a, b) = auto
+            q: a < x and x < b = by(L.in_real_open_interval, h2)
+            q1: a < x = L.conjD1(q)
+            q2: x < b = L.conjD2(q)
+            l1: c + a < y = by(linarith, h1, q1)
+            l2: y < c + b = by(linarith, h1, q2)
+            l: c + a < y and y < c + b = L.conjI(l1, l2)
+            f1: y in real_open_interval(c + a, c + b) = by(auto, yi, l)
+        if y in real_open_interval(c + a, c + b):
+            k: c + a < y and y < c + b = by(L.in_real_open_interval)
+            k1: c + a < y = L.conjD1(k)
+            k2: y < c + b = L.conjD2(k)
+            a1: a < y - c = by(linarith, k1)
+            a2: y - c < b = by(linarith, k2)
+            ti: (y - c in real_open_interval(a, b)) == (a < y - c and y - c < b) = L.in_real_open_interval
+            tt: a < y - c and y - c < b = L.conjI(a1, a2)
+            tin: y - c in real_open_interval(a, b) = by(auto, ti, tt)
+            e: y == c + (y - c) = by(ring)
+            al = L.conjI(e, tin)
+            w: any(y == c + x and x in real_open_interval(a, b) for x in real) = by(witness=y - c)
+            f2: y in image(lambda x: c + x, real_open_interval(a, b)) = by(auto, im, w)
+        eqy: (y in real_open_interval(c + a, c + b)) == (y in image(lambda x: c + x, real_open_interval(a, b))) = L.iffI
+    return L.member_ext
