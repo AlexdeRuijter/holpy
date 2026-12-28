@@ -3180,6 +3180,43 @@
   "statement_sha256": "6c6947f29c1c856e354594fc0a21e0763b3b373cc7a994b9312f8f4b5dfa5e13",
   "target_sha256": "0697921ef5f81b5a1e3561a88686dbbd2c3c2198b0000d097a83dd36043124b4"
  },
+ "realgamma.euler_original_has_real_integral_gamma": {
+  "context": "gamma",
+  "name": "EULER_ORIGINAL_HAS_REAL_INTEGRAL_GAMMA",
+  "obligations": [
+   "misc.real_closed_interval_def",
+   "real.real_less_def",
+   "real.real_minus_def",
+   "realgamma.gamma_def",
+   "transcendentals.log_def",
+   "transcendentals.real_real_power_def"
+  ],
+  "result": "proved",
+  "script_sha256": "0b8a13217ee894503abf009ae727264379a6b7c1e3bf754343e91c54c9abaaeb",
+  "source": "hol_light",
+  "statement_sha256": "868fd03a2b5099291777ec98e8c09df3bbe6f5aa2fc2373bb6f58a29564eb42d",
+  "target_sha256": "5af33209516175fd52af6032b6cdfb72f897006c5a80318dc7a851307e3ebaaa"
+ },
+ "realgamma.gamma": {
+  "context": "gamma",
+  "name": "GAMMA",
+  "obligations": [
+   "iterate.nat_interval_def",
+   "metric.sequentially_def",
+   "nat.fact_def_1",
+   "nat.fact_def_2",
+   "products.product_def",
+   "real.real_divide_def",
+   "realanalysis.tendsto_real_def",
+   "realgamma.gamma_def",
+   "transcendentals.real_real_power_def"
+  ],
+  "result": "proved",
+  "script_sha256": "82e5c96d57b453246ba8e84058885bd948254ceab84436a155a749a695c1c8da",
+  "source": "hol_light",
+  "statement_sha256": "c6625402c8825e5834bbe5104abbd60a51d941ae8e4d978f1385690ce798f2d9",
+  "target_sha256": "a41b1da13488784560263c32f7efaf73238e89458e4188c0b3ae99fc7cc54e2c"
+ },
  "realgamma.gamma_def": {
   "context": "gamma",
   "from": [
@@ -3253,6 +3290,25 @@
   "statement_sha256": "87aa71790cc998ce1eeab5ab4d55b547f265f77f26457ecb8dbbd24931c30b36",
   "target_sha256": "05de5223292216755cb6f2201bf2e7e39d93441bda807720bd39fb7cbaf2e33e"
  },
+ "realgamma.gamma_reflection": {
+  "context": "gamma",
+  "name": "GAMMA_REFLECTION",
+  "obligations": [
+   "real.real_divide_def",
+   "real.real_minus_def",
+   "realgamma.gamma_def",
+   "transcendentals.has_real_derivative_cos",
+   "transcendentals.has_real_derivative_sin",
+   "transcendentals.pi_works",
+   "transcendentals.real_cos_0",
+   "transcendentals.real_sin_0"
+  ],
+  "result": "proved",
+  "script_sha256": "9515a4459fedfe3b8ec0f22edc8112a1aca719f90933b83643cd26a7d267a175",
+  "source": "hol_light",
+  "statement_sha256": "0f8fd080578e11cb4cf849085c4facecc252661d9e17968e0637a1fa539360e3",
+  "target_sha256": "c930a2d0181481b3fd980f3ff42e94a7449a8d3f59a8a65161bfc5b287af5320"
+ },
  "realgamma.real_differentiable_atreal_recip_gamma": {
   "context": "gamma",
   "name": "REAL_DIFFERENTIABLE_ATREAL_RECIP_GAMMA",
@@ -3267,6 +3323,24 @@
   "source": "hol_light",
   "statement_sha256": "424f27cdf84bdc9c4713854ff6fdf7fcb8f6fecdd5c4e676714f869f3101497d",
   "target_sha256": "24c220afa7a8f0d8d13ba96bde9a169532dd25c3a4707204df7eaf7451129a23"
+ },
+ "realintegral.absolute_real_integration_by_parts_conj": {
+  "context": "analysis",
+  "name": "ABSOLUTE_REAL_INTEGRATION_BY_PARTS",
+  "obligations": [
+   "logic_base.conjD1",
+   "logic_base.conjD2",
+   "logic_base.conjI",
+   "misc.real_closed_interval_def",
+   "real.real_minus_def",
+   "realintegral.absolutely_real_integrable_on_def",
+   "realintegral.real_integral_def"
+  ],
+  "result": "proved",
+  "script_sha256": "114d108e73a88507ee1104b67b80a48d2207ce7a04b7e017ac9855811b4db135",
+  "source": "hol_light",
+  "statement_sha256": "610854550f40d94090ad93ea1924a55311da1d0d7d2e836bd4eb5c4671595579",
+  "target_sha256": "f375653c1bf2e35001f6de551f7806ac35d4790e68511e29ad56a9dc5a363eee"
  },
  "realintegral.absolutely_real_integrable_add_conj": {
   "context": "analysis",
@@ -3828,6 +3902,25 @@
   "source": "hol_light",
   "statement_sha256": "88cc60dcd49b5dec599b14bf751a705d803df6b81511cd3043b1b18c267330ca",
   "target_sha256": "229be40dbbf56918ae94f34cf306ffd9a43741accfcbc686c12781994091df17"
+ },
+ "realintegral.real_dominated_convergence_conj": {
+  "context": "analysis",
+  "name": "REAL_DOMINATED_CONVERGENCE",
+  "obligations": [
+   "logic_base.conjD1",
+   "logic_base.conjD2",
+   "logic_base.conjI",
+   "metric.sequentially_def",
+   "real.real_abs_def",
+   "realanalysis.tendsto_real_def",
+   "realintegral.real_integrable_on_def",
+   "realintegral.real_integral_def"
+  ],
+  "result": "proved",
+  "script_sha256": "5e4e38159ed51816cf507a990ba18794b278eabdb4da40f111d3c90ecd4a83e8",
+  "source": "hol_light",
+  "statement_sha256": "97df84b22d1c1d1f8249d0b34b47e6f9ee80b8fa32ab5da7439dcc93f87942ad",
+  "target_sha256": "2593034092bdf3814ec4b9dbeb9623233d590440828179e70605bb01afe047f4"
  },
  "realintegral.real_fundamental_theorem_of_calculus_conj": {
   "context": "analysis",

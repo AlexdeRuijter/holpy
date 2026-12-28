@@ -1,5 +1,5 @@
 {
- "certified": "14dc1558b36ef1c97f1fd83e1b341bb4e654c71ea12e92082988764f0f59fe4d",
+ "certified": "a6b60ac12487760871c97c51a7b0322ab3edbc3255101b58e838b05ad42ae907",
  "entries": {
   "floor.integer_add_conj": {
    "pair": "8ae247d7a3a52e7c964cfad12a951f4d800e7f7579e5f4ad074874974030ecd6",
@@ -1036,6 +1036,16 @@
    "record": "c9f76248d33be25951ccf2700b5a563e724e18e12d3ed0aa1c0321c630e7aa41",
    "script": "46a02fb02db268753303eb9fbd6b3e3362a44af2d9ca318cb2f3333bed76c1f1"
   },
+  "realgamma.euler_original_has_real_integral_gamma": {
+   "pair": "7c037393e8afc5d637ddd0f1e1fe79afabcb47a095d95fe5457ae69a5556948a",
+   "record": "e34d1ff9b574d8764c104b3f9ca9e7731929f71ccd4ef317263afdd93c690c51",
+   "script": "0b8a13217ee894503abf009ae727264379a6b7c1e3bf754343e91c54c9abaaeb"
+  },
+  "realgamma.gamma": {
+   "pair": "9a93cad8bb25d5336d33b9f698c1436929306aa2a289cb8563612271ed2049cd",
+   "record": "1f31609bfdc35eb1af3bab4386edfc7b80bd5ecd2a57d9576b519d71b6d6ca07",
+   "script": "82e5c96d57b453246ba8e84058885bd948254ceab84436a155a749a695c1c8da"
+  },
   "realgamma.gamma_def": {
    "pair": "9c4205b02a3a9597d325bb3bce549f5b7af000532fb8a5b375db2e50e45d2436",
    "record": "cace726f69c375590bfeb8cced43f876a4b20ff3df96aba1f434c28a6c80e625",
@@ -1056,10 +1066,20 @@
    "record": "211e42d3cf810cf81dea18f747e351d7d098efb873f27d136e0c62fb2cd59561",
    "script": "05b72224ff41b55b772e5c70b10fb4925c862a347cce8adc4366d5f30cb9da9c"
   },
+  "realgamma.gamma_reflection": {
+   "pair": "2c748f4301f55dd45f23e88eb000f96c90cea56618306b817868e8fb4d767180",
+   "record": "9902ec6cd642ce3f490b1e2b5a25cc7d4b29b15d76b3eac80f0a5953d3c5f9b0",
+   "script": "9515a4459fedfe3b8ec0f22edc8112a1aca719f90933b83643cd26a7d267a175"
+  },
   "realgamma.real_differentiable_atreal_recip_gamma": {
    "pair": "1e1811ca7201d2c6e14b295347b0988c44079082f480f349ab81c02b3fd29033",
    "record": "b062ada585fcfe97e9673901f68afe194a3ee36994931836a9e7eaa17e45b5cb",
    "script": "82510b398a2811b6411d2c6b7fbfe75575fe18987df708d21705514e644e9d9e"
+  },
+  "realintegral.absolute_real_integration_by_parts_conj": {
+   "pair": "66083aaf6841a0f4f6a796dedca3bed979ef01a6843f43782b4fb9cc954b1441",
+   "record": "6487297ec8f638c53858ae5588c8f123419f8c5ff7436a187667c69f614a64be",
+   "script": "114d108e73a88507ee1104b67b80a48d2207ce7a04b7e017ac9855811b4db135"
   },
   "realintegral.absolutely_real_integrable_add_conj": {
    "pair": "883f4601afa62d398ea5834eb23d3026863789128716a7b64e22501d7bfa9865",
@@ -1220,6 +1240,11 @@
    "pair": "3646c7ffa5a1cb01e57780560068adc3e0c1ca79083381ec589ea6324343338e",
    "record": "73cec189a7882d7096766d06f508f6334a9f5a1102c3acb6fadafd1d7b804581",
    "script": "5712c677e7150a76b69cd5a3c311a110179f8df5fc2436c87c1b659370f1a453"
+  },
+  "realintegral.real_dominated_convergence_conj": {
+   "pair": "cf3eab94305164ea42dbbb0587a940b9caaa76c3066e933d75baa982cfe7c6ad",
+   "record": "b95ac6e8514522668c50e59e6bb07e942581a351b9eb54054010dc4b1b80018b",
+   "script": "5e4e38159ed51816cf507a990ba18794b278eabdb4da40f111d3c90ecd4a83e8"
   },
   "realintegral.real_fundamental_theorem_of_calculus_conj": {
    "pair": "09b9dd4625b7a7605ab5d5e3f0d1f2ad3bd38b8ca8518bba999d121c284a4862",
@@ -1529,5 +1554,5 @@
  },
  "map": "0465cef700110ae5a0fea763f251320fc1d40840595b8ce79b6cf582a98f48b8",
  "prelude": "667b67f577505df6a54df084d7198330415818c4b152898e4981042c65a19fff",
- "root": "00cba7773dabf76b864d609f472ff718cd8153497c60ce7e572f3bf19d3eb8cc"
+ "root": "0b77962c7af11b9f19195e714bc727d80c3f31556cea93048b7eab0444958912"
 }
