@@ -304,7 +304,7 @@ NEW = [
      "prop": "¬(trivial_limit (within (atreal x) s)) ⟶ netlimit (within (atreal x) s) = x"}),
     ("netlimit_within_atreal", {"name": "real_continuous_within_tendsto", "ty": "thm", "vars": {"f": "real ⇒ real", "x": "real", "s": "real set"},
      "prop": "real_continuous f (within (atreal x) s) ⟷ tendsto_real f (f x) (within (atreal x) s)"}),
-    ("real_summable_comparison", {"name": "sum_inter_restrict", "ty": "thm", "vars": {"f": "nat ⇒ real", "s": "nat set", "t": "nat set"},
+    ("real_sums", {"name": "sum_inter_restrict", "ty": "thm", "vars": {"f": "nat ⇒ real", "s": "nat set", "t": "nat set"},
      "prop": "sum (s ∩ t) f = sum t (λk. if k ∈ s then f k else 0)"}),
     ("sum_inter_restrict", {"name": "sum_inter_natseg_split", "ty": "thm", "vars": {"f": "nat ⇒ real", "s": "nat set", "m": "nat", "n": "nat"},
      "prop": "m ≤ n ⟶ sum (s ∩ {0..n}) f = sum (s ∩ {0..m}) f + sum (s ∩ {m + 1..n}) f"}),
@@ -1129,7 +1129,7 @@ def real_continuous_attains_sup(f: Fn[real, real], s: Set[real]):
 # ``{y. ∃n. y = sum {k..n} f}`` is HOL Light's ``{sum(k..n) f | n IN (:num)}``.
 
 NEW += [
-    ("real_summable_imp__bounded", {"name": "real_bounded_range", "ty": "thm", "vars": {"u": "nat ⇒ real"},
+    ("real_summable_imp_tozero", {"name": "real_bounded_range", "ty": "thm", "vars": {"u": "nat ⇒ real"},
                                     "prop": "real_bounded ({y. ∃n. y = u n}) ⟷ (∃B. ∀n. abs (u n) ≤ B)"}),
     ("real_bounded_range", {"name": "abs_partial_sum_le", "ty": "thm",
                             "vars": {"f": "nat ⇒ real", "k": "nat", "m": "nat", "n": "nat"},
