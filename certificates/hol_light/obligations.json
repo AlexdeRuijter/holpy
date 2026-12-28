@@ -599,5 +599,8 @@
   },
   "realanalysis.atreal_def": {
     "name": "atreal"
+  },
+  "metric.real_compact_def": {
+    "name": "REAL_COMPACT_EQ_BOUNDED_CLOSED"
   }
 }

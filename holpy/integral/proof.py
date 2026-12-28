@@ -389,6 +389,7 @@ auto.add_global_autos_norm(
         "real_integral_pow_evalat",
         "real_integral_inverse_pow_evalat_pos",
         "real_integral_real_pow_evalat",
+        "real_integral_real_pow_evalat_from_0",
         "real_integral_inverse_pos_evalat",
         "real_integral_inverse_neg_evalat",
         "real_integral_sin_evalat",

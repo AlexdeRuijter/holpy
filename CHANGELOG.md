@@ -189,6 +189,20 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Fixed
 
+- **17 wrong rules on calculus corrected** (library: `realseries`, `transcendentals`,
+  `realintegral`). None of them had a proof: 15 are false, and
+  `real_integral_lmul2` and `real_integral_lmul3` cannot be proved. 11 were rules that the integral checker
+  (`holpy.integral.proof`) applies. It could for example show that `csc (f x)` is continuous for a
+  function `f` with a jump, or give a value to the integral of `x ^ -2` over `[0, 1]`. The
+  derivative and continuity rules for compositions now ask the same of the inner function;
+  `real_integral_lmul2` and `real_integral_lmul3` ask that the product or quotient is integrable;
+  the rules for `cos x ^ -2` and `sin x ^ -2` ask for a condition at the end points too; and
+  `real_integral_real_pow_evalat` is for `0 < a`, with the new
+  `real_integral_real_pow_evalat_from_0` for `0 ≤ a` and `-1 < p`. The others are the secant rules
+  for convex functions, `has_real_derivative_strictly_increasing_imp`, `agm_sqrt`,
+  `real_continuous_on_real_pow`, `real_derivative_rpow_right` and `real_convex_on_rpow_neg`.
+- **`real_compact` has a definition** (library, `metric`): bounded and closed, which HOL Light
+  proves of its own. It was a constant without a meaning.
 - **`at_posinfinity` and `at_neginfinity`** (library, `metric`) were both defined as
   `at_infinity`, so a limit at plus infinity was also one at minus infinity. Each is now the net
   of its own half-lines.

@@ -51,6 +51,7 @@
 "metric.open_in_mtopology": "5edf3ef1bba190fe41b4989e12eecb95af99954f90acbefc2346f6218c0ab4f1",
 "metric.real_bounded_def": "3c520ae3354c0f71a1c917d223359eccb895322f9f1a21d27eaf7f4cd59c8f46",
 "metric.real_closed_def": "10e50cb2b11fd1d86ed04a498bdab21e725c9588d361e81f3bfabca72528aa82",
+"metric.real_compact_def": "067a1a64ad502bc0e15016fe278b1c27e49d3701b04d1ccb55bdd2207accf268",
 "metric.real_compact_interval": "976d3bb4befc9a44f518f13d6e24fd9edb28bb6e3c6f6cea652bb65b1cb28cc8",
 "metric.real_open_def": "958e5570ff6ebd8274d72cc61472d090d55dfd4379ecd06ef0439ec5bee90280",
 "metric.sequentially_def": "0d29e5777390f9887b2375f3927e9e3f9f9c42e113332b0d9068af2efa21b363",

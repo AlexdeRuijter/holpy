@@ -3306,7 +3306,7 @@
         {"args": "not_exists, ¬(∃B::real. ∀x. x ∈ univ ⟶ abs x ≤ B)", "id": "37", "prevs": ["36"], "rule": "rewrite_goal", "th": "⊢ ¬(∃B::real. ∀x. x ∈ univ ⟶ abs x ≤ B)"},
         {"args": "real_bounded_def, ¬(real_bounded univ)", "id": "38", "prevs": ["37"], "rule": "rewrite_goal", "th": "⊢ ¬(real_bounded univ)"}
       ], "prop": "¬(real_bounded univ)", "ty": "thm", "vars": {}},
-    {"name": "real_compact", "ty": "def.ax", "type": "real set ⇒ bool"},
+    {"attributes": ["hint_rewrite"], "name": "real_compact", "prop": "real_compact s ⟷ real_bounded s ∧ real_closed s", "ty": "def", "type": "real set ⇒ bool"},
     {"attributes": ["hint_backward"], "name": "real_compact_interval", "prop": "real_compact (real_closed_interval a b)", "ty": "thm", "vars": {"a": "real", "b": "real"}},
     {"depth": 0, "name": "The net at a point of a topological space", "ty": "header"},
     {"name": "atpointof", "prop": "atpointof top a = mk_net (Pair ({u. open_in top u ∧ a ∈ u}) ({a}))", "ty": "def", "type": "'a topology ⇒ 'a ⇒ 'a net"},

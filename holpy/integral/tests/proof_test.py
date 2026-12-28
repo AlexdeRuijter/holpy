@@ -358,6 +358,29 @@ class ProofTest(unittest.TestCase):
                         failed.append(A.head.name)
                 self.assertIn('real_continuous_on', failed)
 
+    def testFalseCalculusRuleInstances(self):
+        """Instances of rules that were once stored without a premise they need."""
+        context.set_context("interval_arith", vars={"f": "real => real", "x": "real"})
+        not_provable = [
+            ("real_continuous_on (%x. csc (f x)) (real_closed_interval 0 1)",
+             "!x. x Mem real_closed_interval 0 1 --> ~(sin (f x) = 0)"),
+            ("real_differentiable (%x. tan (f x)) (atreal x)", "~(cos (f x) = 0)"),
+            ("real_differentiable (%x. sec (f x)) (atreal x)", "~(cos (f x) = 0)"),
+            ("real_differentiable (%x. cot (f x)) (atreal x)", "~(sin (f x) = 0)"),
+            ("real_differentiable (%x. csc (f x)) (atreal x)", "~(sin (f x) = 0)"),
+        ]
+        for goal, cond in not_provable:
+            with self.subTest(goal=goal):
+                with self.assertRaises(TacticException):
+                    auto.solve(parser.parse_term(goal), [ProofTerm.assume(parser.parse_term(cond))])
+
+        # The integrand is not integrable on the first two intervals.
+        for t in ("real_integral (real_closed_interval 0 (pi / 2)) (%x. cos x ^ (-(2::real)))",
+                  "real_integral (real_closed_interval 0 1) (%x. x ^ (-(2::real)))"):
+            with self.subTest(t=t):
+                t = parser.parse_term(t)
+                self.assertEqual(auto.norm(t).rhs.head.name, "real_integral")
+
     def testLogTimesIdentityFromZero(self):
         """x * log x is continuous and log x integrable from 0, although log is not continuous at 0."""
         context.set_context('interval_arith')

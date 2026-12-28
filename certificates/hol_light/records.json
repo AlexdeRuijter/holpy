@@ -819,10 +819,28 @@
   "statement_sha256": "3133d946137bb26d39073b9936420ed0cdcf64e4d302308957a94269be04a4d4",
   "target_sha256": "875c61821d568b5457172ae43f965e1cfbf8dd789da98a33c6768da80589f142"
  },
+ "metric.real_compact_def": {
+  "context": "analysis",
+  "name": "REAL_COMPACT_EQ_BOUNDED_CLOSED",
+  "obligations": [
+   "logic_base.conjD1",
+   "logic_base.conjD2",
+   "logic_base.conjI",
+   "metric.real_bounded_def",
+   "metric.real_closed_def",
+   "metric.real_compact_def"
+  ],
+  "result": "proved",
+  "script_sha256": "aac6a5fa48cff2f71ca1524fea7ba4c78675ecbfb3320cd8eeacfd52eccaa663",
+  "source": "hol_light",
+  "statement_sha256": "b3ae89cbb55dad045e9c334f734aac5b31a05711adb0e79429e4b49094ccc760",
+  "target_sha256": "bd1555474aae357bf57ab81c538edec6bcbd5905d900d17ee569cdda41936948"
+ },
  "metric.real_compact_interval": {
   "context": "analysis",
   "name": "REAL_COMPACT_INTERVAL",
   "obligations": [
+   "metric.real_compact_def",
    "misc.real_closed_interval_def"
   ],
   "result": "proved",
@@ -1988,6 +2006,7 @@
    "logic_base.exI",
    "logic_base.negE",
    "logic_base.negI",
+   "metric.real_compact_def",
    "realanalysis.real_continuous_on_def"
   ],
   "result": "proved",
