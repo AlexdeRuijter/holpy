@@ -95,20 +95,6 @@
   "statement_sha256": "64f1c2827862866e880064c2f937601b331e56820d59cf40cb08205cb8bdd840",
   "target_sha256": "d8e841f02f6d8b6263af18eea98710daf9db6ac37365c99051ffd61aa0e1d9bd"
  },
- "integral.indicator_def": {
-  "context": "analysis",
-  "from": [],
-  "obligations": [
-   "integral.indicator_def",
-   "logic_base.if_P",
-   "logic_base.if_not_P"
-  ],
-  "result": "proved",
-  "script_sha256": "9cda37f37a8440b31c65df4ebfe310e6e762d65df96d8d9ea4a3db01e0c20b13",
-  "source": "hol_light",
-  "statement_sha256": "a1ae650c4063c2a55fb7815df125d62903b1b166d940f72e0c5d43ca3a0e4757",
-  "target_sha256": "35c4c6bb039d6482be3842b205cc8e687087e48641ebf29c3c3d769923bf584e"
- },
  "iterate.iterate_def": {
   "name": "iterate",
   "obligations": [
@@ -835,19 +821,6 @@
   "source": "hol_light",
   "statement_sha256": "b3ae89cbb55dad045e9c334f734aac5b31a05711adb0e79429e4b49094ccc760",
   "target_sha256": "bd1555474aae357bf57ab81c538edec6bcbd5905d900d17ee569cdda41936948"
- },
- "metric.real_compact_interval": {
-  "context": "analysis",
-  "name": "REAL_COMPACT_INTERVAL",
-  "obligations": [
-   "metric.real_compact_def",
-   "misc.real_closed_interval_def"
-  ],
-  "result": "proved",
-  "script_sha256": "bd3eaee9575e788ffe94493b64186578a7164f751f1c4bf6558704671fc74bc2",
-  "source": "hol_light",
-  "statement_sha256": "f2a112371095dc2d26c773f24273d033741ef1a7f8da293a8ba316d6d99c7956",
-  "target_sha256": "75cb126416cd516ab32271d7ceb9cbbbf5c8fa40884848c9d26a31d4b7bf713b"
  },
  "metric.real_open_def": {
   "context": "analysis",
@@ -1994,26 +1967,6 @@
   "source": "hol_light",
   "statement_sha256": "c3b49e5d8b67996a7d4f92cc1f9dff3c6ce73bbd60056d23fa4b9a41a6cbcec6",
   "target_sha256": "039c89476b484512966d276a7f5a0c9aeae8006142ed273a8b8eaafd10097664"
- },
- "realanalysis.real_continuous_attains_inf_conj": {
-  "context": "analysis",
-  "name": "REAL_CONTINUOUS_ATTAINS_INF",
-  "obligations": [
-   "logic_base.conjD1",
-   "logic_base.conjD2",
-   "logic_base.conjI",
-   "logic_base.exE",
-   "logic_base.exI",
-   "logic_base.negE",
-   "logic_base.negI",
-   "metric.real_compact_def",
-   "realanalysis.real_continuous_on_def"
-  ],
-  "result": "proved",
-  "script_sha256": "e4697b1b644029f4e438d81b7df3ba64d90cc8126c7dbf51858b1cac6855dc0f",
-  "source": "hol_light",
-  "statement_sha256": "dcd24412e9e2623fa430c4bd76824279c51aa7da88fbfbeab3c44055c40dadce",
-  "target_sha256": "146472775d913d36417f69570bd90d51c44b3324e3b02ee77e9055cea83809aa"
  },
  "realanalysis.real_continuous_const": {
   "context": "analysis",
@@ -3873,6 +3826,20 @@
   "source": "hol_light",
   "statement_sha256": "6b06f0f5d3f64efb80940d5d4a2508401660a619e526a34321a1d9620ba6d1e7",
   "target_sha256": "50497fa1d537054bde309eb6442c61c3f909ba5cf3a29a8e3552cb69f411a32d"
+ },
+ "realintegral.indicator_def": {
+  "context": "analysis",
+  "from": [],
+  "obligations": [
+   "logic_base.if_P",
+   "logic_base.if_not_P",
+   "realintegral.indicator_def"
+  ],
+  "result": "proved",
+  "script_sha256": "c76bfea2ab6f771b852092f082ac57492aa425efb45efdadc17d74c2c3887c37",
+  "source": "hol_light",
+  "statement_sha256": "a1ae650c4063c2a55fb7815df125d62903b1b166d940f72e0c5d43ca3a0e4757",
+  "target_sha256": "35c4c6bb039d6482be3842b205cc8e687087e48641ebf29c3c3d769923bf584e"
  },
  "realintegral.real_beppo_levi_monotone_convergence_increasing_conj": {
   "context": "analysis",
