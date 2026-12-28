@@ -6105,3 +6105,32 @@ NEW += [
       "vars": {"g": "real ⇒ real", "a": "real", "i": "real"},
       "prop": "has_real_integral g i univ ⟶ has_real_integral (λx. g (a + x)) i univ"}),
 ]
+
+
+@theorem(theory="realintegral")
+def real_indefinite_integral_continuous(f: Fn[real, real], a: real, b: real, c: real, d: real, e: real):
+    given(hf=real_integrable_on(f, real_closed_interval(a, b)), hc=c in real_closed_interval(a, b),
+          hd=d in real_closed_interval(a, b), he=0 < e)
+    show(any(0 < k and all(all(implies(c1 in real_closed_interval(a, b), implies(d1 in real_closed_interval(a, b),
+         implies(abs(c1 - c) <= k, implies(abs(d1 - d) <= k,
+         abs(real_integral(real_closed_interval(c1, d1), f) - real_integral(real_closed_interval(c, d), f)) < e))))
+         for d1 in real) for c1 in real) for k in real))
+    k, hk = choose(L.real_indefinite_integral_continuous_conj(hf, hc, hd, he))
+    k0: 0 < k = L.conjD1(hk)
+    k1 = L.conjD2(hk)
+    for c1 in real:
+        for d1 in real:
+            if c1 in real_closed_interval(a, b):
+                if d1 in real_closed_interval(a, b):
+                    if abs(c1 - c) <= k:
+                        if abs(d1 - d) <= k:
+                            r: abs(real_integral(real_closed_interval(c1, d1), f) - real_integral(real_closed_interval(c, d), f)) < e = by(auto, k1)
+    k2: all(all(implies(c1 in real_closed_interval(a, b), implies(d1 in real_closed_interval(a, b),
+        implies(abs(c1 - c) <= k, implies(abs(d1 - d) <= k,
+        abs(real_integral(real_closed_interval(c1, d1), f) - real_integral(real_closed_interval(c, d), f)) < e))))
+        for d1 in real) for c1 in real) = by(auto)
+    k3: 0 < k and all(all(implies(c1 in real_closed_interval(a, b), implies(d1 in real_closed_interval(a, b),
+        implies(abs(c1 - c) <= k, implies(abs(d1 - d) <= k,
+        abs(real_integral(real_closed_interval(c1, d1), f) - real_integral(real_closed_interval(c, d), f)) < e))))
+        for d1 in real) for c1 in real) = L.conjI(k0, k2)
+    return L.exI(k3, a=k)

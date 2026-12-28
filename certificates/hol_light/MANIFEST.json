@@ -1,5 +1,5 @@
 {
- "certified": "44f4e3e6332044600f7971506ce7f6c330e0322e22f4423898e4cfceda0c0ad4",
+ "certified": "b189022bb7dbf5d84a2c6bfcccb69efd4cdff449d9077272269c4a1815eb4cb8",
  "entries": {
   "floor.integer_add_conj": {
    "pair": "8ae247d7a3a52e7c964cfad12a951f4d800e7f7579e5f4ad074874974030ecd6",
@@ -1246,6 +1246,11 @@
    "record": "4961ef28e629310d8705e4196658ff756878a0194d66f627fff3333e79955818",
    "script": "6216ebead84cfb0777fb452b5fdac223a186400289331494f95e7aecb7133c8c"
   },
+  "realintegral.real_indefinite_integral_continuous_conj": {
+   "pair": "6d7e218030388f5f793b1085fd3ffb7e7fa7756d53ad4d6ad80a196e6b672def",
+   "record": "29ced43889b268902f1b5b6194977b64b4379f7d59c81d7b4695c2755b76f262",
+   "script": "9c6430d4b78a1cddf7d087245f44e5289b91b8b8ca33667c77cbcfdddf79a3bb"
+  },
   "realintegral.real_integrable_continuous": {
    "pair": "993390ed17370b96ff83aa9136cbe9baa7e2aa0d850dbdac6a4a19c73268baba",
    "record": "d04c02a6720cccdec2a73c477c26db0119e332fd177734f64705fea843d4ab39",
@@ -1544,5 +1549,5 @@
  },
  "map": "344f1e5a1a45e553dcd04c7bd0d7d15a48fc203c91deaa8f7bf2847a175fe49b",
  "prelude": "667b67f577505df6a54df084d7198330415818c4b152898e4981042c65a19fff",
- "root": "a93a649d990512dd1c3de23b966448b287014052c150c5b4147bd6a2dd37532a"
+ "root": "3263e455a0c4003fb748cdfac9048436f1c53803794bd4cbe0a0213310938194"
 }
