@@ -3430,3 +3430,448 @@ def real_summable_mul_right(x: Fn[nat, real], y: Fn[nat, real], m: nat, n: nat, 
     s: real_summable(from_(0), lambda k: sum(nat_interval(0, k), lambda i: x(i) * y(k - i))) = L.real_sums_summable(r)
     e3: real_summable(from_(0), lambda k: sum(nat_interval(0, k), lambda i: x(i) * y(k - i))) == real_summable(from_(p), lambda k: sum(nat_interval(0, k), lambda i: x(i) * y(k - i))) = L.real_summable_from_elsewhere_eq
     return by(auto, e3, s)
+
+
+NEW += [
+    ("reallim_null_comparison", {"name": "real_step_mono", "ty": "thm", "vars": {"s": "nat ⇒ real", "m": "nat", "k": "nat"},
+     "prop": "(∀n. s n ≤ s (Suc n)) ⟶ s m ≤ s (m + k)"}),
+]
+
+
+@theorem(theory="realanalysis")
+def real_step_mono(s: Fn[nat, real], m: nat, k: nat):
+    given(h=all(s(n) <= s(Suc(n)) for n in nat))
+    show(s(m) <= s(m + k))
+    match k:
+        case 0:
+            e: m + 0 == m = by(arith)
+            r: s(m) <= s(m) = linarith
+            return by(e, r)
+        case Suc(j):
+            ih: s(m) <= s(m + j) = real_step_mono(s, m, j)
+            st: s(m + j) <= s(m + j + 1) = h
+            eq: m + (j + 1) == m + j + 1 = by(arith)
+            st3: s(m + j) <= s(m + (j + 1)) = by(eq, st)
+            return L.real_le_trans(ih, st3)
+
+
+@theorem(theory="realanalysis")
+def convergent_real_bounded_monotone(s: Fn[nat, real]):
+    given(hb=real_bounded(image(s, Set[nat].univ)),
+          hm=all(s(n) <= s(Suc(n)) for n in nat) or all(s(Suc(n)) <= s(n) for n in nat))
+    show(any(tendsto_real(s, l, sequentially) for l in real))
+    bd: any(all(implies(y in image(s, Set[nat].univ), abs(y) <= B) for y in real) for B in real) = by(L.real_bounded_def, hb)
+    B = choose(bd)
+    Bb: all(implies(y in image(s, Set[nat].univ), abs(y) <= B) for y in real) = auto
+    for n in nat:
+        nu: n in Set[nat].univ = L.member_univ
+        cj: s(n) == s(n) and n in Set[nat].univ = L.conjI(s(n) == s(n), nu)
+        ex: any(s(n) == s(x) and x in Set[nat].univ for x in nat) = by(witness=n)
+        im: s(n) in image(s, Set[nat].univ) = L.in_image
+        b: abs(s(n)) <= B = Bb
+    bs: all(abs(s(n)) <= B for n in nat) = auto
+    if all(s(n) <= s(Suc(n)) for n in nat):
+        inc: all(s(n) <= s(Suc(n)) for n in nat) = auto
+        for m in nat:
+            for n in nat:
+                if m <= n:
+                    mn: m <= n = auto
+                    st: s(m) <= s(m + (n - m)) = L.real_step_mono
+                    e: m + (n - m) == n = by(arith, mn)
+                    r: s(m) <= s(n) = by(e, st)
+        mo1: all(all(implies(m <= n, s(m) <= s(n)) for n in nat) for m in nat) = auto
+        both1: all(all(implies(m <= n, s(m) <= s(n)) for n in nat) for m in nat) or all(all(implies(m <= n, s(n) <= s(m)) for n in nat) for m in nat) = L.disjI1(mo1)
+    if all(s(Suc(n)) <= s(n) for n in nat):
+        dec: all(s(Suc(n)) <= s(n) for n in nat) = auto
+        for n in nat:
+            d: s(Suc(n)) <= s(n) = dec
+            g: -s(n) <= -s(Suc(n)) = by(linarith, d)
+        ginc: all(-s(n) <= -s(Suc(n)) for n in nat) = auto
+        for m in nat:
+            for n in nat:
+                if m <= n:
+                    mn2: m <= n = auto
+                    st2: -s(m) <= -s(m + (n - m)) = L.real_step_mono(ginc, s=Fn[nat, real](lambda i: -s(i)), m=m, k=n - m)
+                    e2: m + (n - m) == n = by(arith, mn2)
+                    st3: -s(m) <= -s(n) = by(e2, st2)
+                    r2: s(n) <= s(m) = by(linarith, st3)
+        mo2: all(all(implies(m <= n, s(n) <= s(m)) for n in nat) for m in nat) = auto
+        both2: all(all(implies(m <= n, s(m) <= s(n)) for n in nat) for m in nat) or all(all(implies(m <= n, s(n) <= s(m)) for n in nat) for m in nat) = L.disjI2(mo2)
+    both: all(all(implies(m <= n, s(m) <= s(n)) for n in nat) for m in nat) or all(all(implies(m <= n, s(n) <= s(m)) for n in nat) for m in nat) = by(taut, hm, both1, both2)
+    lim: any(all(implies(0 < e, any(all(implies(N <= n, abs(s(n) - l) < e) for n in nat) for N in nat)) for e in real) for l in real) = L.convergent_bounded_monotone(bs, both)
+    l = choose(lim)
+    hl: all(implies(0 < e, any(all(implies(N <= n, abs(s(n) - l) < e) for n in nat) for N in nat)) for e in real) = auto
+    t: tendsto_real(s, l, sequentially) = L.reallim_sequentially
+    return by(witness=l)
+
+
+@theorem(theory="realanalysis")
+def reallim_transform_withinreal_set_imp(a: real, f: Fn[real, real], l: real, s: Set[real], t: Set[real]):
+    given(h=eventually(lambda x: (x in s) == (x in t), atreal(a)))
+    show(implies(tendsto_real(f, l, within(atreal(a), s)), tendsto_real(f, l, within(atreal(a), t))))
+    if tendsto_real(f, l, within(atreal(a), s)):
+        H: all(implies(0 < e, any(0 < d and all(implies(x in s, implies(0 < abs(x - a), implies(abs(x - a) < d, abs(f(x) - l) < e))) for x in real) for d in real)) for e in real) = by(L.reallim_withinreal)
+        ev: any(0 < d and all(implies(0 < abs(x - a), implies(abs(x - a) < d, (x in s) == (x in t))) for x in real) for d in real) = by(L.eventually_atreal, h)
+        d0 = choose(ev)
+        d0p: 0 < d0 = auto
+        d0h: all(implies(0 < abs(x - a), implies(abs(x - a) < d0, (x in s) == (x in t))) for x in real) = auto
+        for e in real:
+            if 0 < e:
+                ex: any(0 < d and all(implies(x in s, implies(0 < abs(x - a), implies(abs(x - a) < d, abs(f(x) - l) < e))) for x in real) for d in real) = H
+                d = choose(ex)
+                dp: 0 < d = auto
+                dh: all(implies(x in s, implies(0 < abs(x - a), implies(abs(x - a) < d, abs(f(x) - l) < e))) for x in real) = auto
+                mp: 0 < min(d, d0) = by(linarith, dp, d0p)
+                for x in real:
+                    if x in t:
+                        if 0 < abs(x - a):
+                            if abs(x - a) < min(d, d0):
+                                c1: abs(x - a) < d0 = linarith
+                                c2: abs(x - a) < d = linarith
+                                eq: (x in s) == (x in t) = d0h
+                                xs: x in s = by(auto, eq)
+                                r: abs(f(x) - l) < e = dh
+                al: all(implies(x in t, implies(0 < abs(x - a), implies(abs(x - a) < min(d, d0), abs(f(x) - l) < e))) for x in real) = auto
+                cj: 0 < min(d, d0) and all(implies(x in t, implies(0 < abs(x - a), implies(abs(x - a) < min(d, d0), abs(f(x) - l) < e))) for x in real) = L.conjI(mp, al)
+                out: any(0 < dd and all(implies(x in t, implies(0 < abs(x - a), implies(abs(x - a) < dd, abs(f(x) - l) < e))) for x in real) for dd in real) = by(witness=min(d, d0))
+        r2: tendsto_real(f, l, within(atreal(a), t)) = L.reallim_withinreal
+
+
+@theorem(theory="realanalysis")
+def reallim_transform_withinreal_set(a: real, f: Fn[real, real], l: real, s: Set[real], t: Set[real]):
+    given(h=eventually(lambda x: (x in s) == (x in t), atreal(a)))
+    show(tendsto_real(f, l, within(atreal(a), s)) == tendsto_real(f, l, within(atreal(a), t)))
+    for x in real:
+        if (x in s) == (x in t):
+            q: (x in t) == (x in s) = by(auto)
+    h2: eventually(lambda x: (x in t) == (x in s), atreal(a)) = L.eventually_mono
+    if tendsto_real(f, l, within(atreal(a), s)):
+        r1: tendsto_real(f, l, within(atreal(a), t)) = L.reallim_transform_withinreal_set_imp
+    if tendsto_real(f, l, within(atreal(a), t)):
+        r2: tendsto_real(f, l, within(atreal(a), s)) = L.reallim_transform_withinreal_set_imp
+    return L.iffI
+
+
+@theorem(theory="realanalysis")
+def reallim_compose_within(f: Fn[a, real], g: Fn[real, real], net: "'a net", s: Set[real], y: real, z: real):
+    given(hf=tendsto_real(f, y, net), he=eventually(lambda w: f(w) in s and implies(f(w) == y, g(y) == z), net),
+          hg=tendsto_real(g, z, within(atreal(y), s)))
+    show(tendsto_real(comp_fun(g, f), z, net))
+    G: all(implies(0 < e, any(0 < d and all(implies(x in s, implies(0 < abs(x - y), implies(abs(x - y) < d, abs(g(x) - z) < e))) for x in real) for d in real)) for e in real) = by(L.reallim_withinreal, hg)
+    F: all(implies(0 < e, eventually(lambda w: abs(f(w) - y) < e, net)) for e in real) = by(L.tendsto_real_def, hf)
+    for e in real:
+        if 0 < e:
+            ex: any(0 < d and all(implies(x in s, implies(0 < abs(x - y), implies(abs(x - y) < d, abs(g(x) - z) < e))) for x in real) for d in real) = G
+            d = choose(ex)
+            dp: 0 < d = auto
+            dh: all(implies(x in s, implies(0 < abs(x - y), implies(abs(x - y) < d, abs(g(x) - z) < e))) for x in real) = auto
+            e1: eventually(lambda w: abs(f(w) - y) < d, net) = F
+            j: eventually(lambda w: abs(f(w) - y) < d and (f(w) in s and implies(f(w) == y, g(y) == z)), net) = by(L.eventually_and, L.conjI(e1, he))
+            for w in a:
+                if abs(f(w) - y) < d and (f(w) in s and implies(f(w) == y, g(y) == z)):
+                    p1: abs(f(w) - y) < d = auto
+                    p2: f(w) in s = auto
+                    if f(w) == y:
+                        gz: g(y) == z = auto
+                        fe: g(f(w)) == g(y) = by(f(w) == y)
+                        zz: g(f(w)) - z == 0 = by(linarith, gz, fe)
+                        za: abs(g(f(w)) - z) == abs(real(0)) = by(zz)
+                        zb: abs(real(0)) == 0 = L.real_abs_0
+                        ep: 0 < e = auto
+                        r1: abs(g(f(w)) - z) < e = by(linarith, za, zb, ep)
+                    if ~(f(w) == y):
+                        ne: ~(f(w) == y) = auto
+                        pos: 0 < abs(f(w) - y) = by(arith, ne)
+                        r2: abs(g(f(w)) - z) < e = dh
+                    r: abs(g(f(w)) - z) < e = by(taut, r1, r2)
+            ev: eventually(lambda w: abs(g(f(w)) - z) < e, net) = L.eventually_mono
+    t: tendsto_real(lambda w: g(f(w)), z, net) = L.tendsto_real_def
+    fe2: comp_fun(g, f) == (lambda w: g(f(w))) = L.comp_fun_def
+    return by(fe2, t)
+
+
+@theorem(theory="realanalysis")
+def reallim_compose_at(f: Fn[a, real], g: Fn[real, real], net: "'a net", y: real, z: real):
+    given(hf=tendsto_real(f, y, net), he=eventually(lambda w: implies(f(w) == y, g(y) == z), net),
+          hg=tendsto_real(g, z, atreal(y)))
+    show(tendsto_real(comp_fun(g, f), z, net))
+    for w in a:
+        if implies(f(w) == y, g(y) == z):
+            mu: f(w) in Set[real].univ = L.member_univ
+            both: f(w) in Set[real].univ and implies(f(w) == y, g(y) == z) = L.conjI
+    e2: eventually(lambda w: f(w) in Set[real].univ and implies(f(w) == y, g(y) == z), net) = L.eventually_mono
+    g2: tendsto_real(g, z, within(atreal(y), Set[real].univ)) = by(L.net_within_univ, hg)
+    return by(L.reallim_compose_within, e2, g2, hf)
+
+
+@theorem(theory="realanalysis")
+def reallim_atreal_zero(a: real, f: Fn[real, real], l: real):
+    show(tendsto_real(f, l, atreal(a)) == tendsto_real(lambda x: f(a + x), l, atreal(0)))
+    if tendsto_real(f, l, atreal(a)):
+        H: all(implies(0 < e, any(0 < d and all(implies(0 < abs(x - a), implies(abs(x - a) < d, abs(f(x) - l) < e)) for x in real) for d in real)) for e in real) = by(L.reallim_atreal)
+        for e in real:
+            if 0 < e:
+                ex: any(0 < d and all(implies(0 < abs(x - a), implies(abs(x - a) < d, abs(f(x) - l) < e)) for x in real) for d in real) = H
+                d = choose(ex)
+                dp: 0 < d = auto
+                dh: all(implies(0 < abs(x - a), implies(abs(x - a) < d, abs(f(x) - l) < e)) for x in real) = auto
+                for x in real:
+                    if 0 < abs(x - 0):
+                        if abs(x - 0) < d:
+                            v: a + x - a == x - 0 = ring
+                            p1: 0 < abs(a + x - a) = by(v)
+                            p2: abs(a + x - a) < d = by(v)
+                            r: abs(f(a + x) - l) < e = dh
+                al: all(implies(0 < abs(x - 0), implies(abs(x - 0) < d, abs(f(a + x) - l) < e)) for x in real) = auto
+                cj: 0 < d and all(implies(0 < abs(x - 0), implies(abs(x - 0) < d, abs(f(a + x) - l) < e)) for x in real) = L.conjI(dp, al)
+                out: any(0 < dd and all(implies(0 < abs(x - 0), implies(abs(x - 0) < dd, abs(f(a + x) - l) < e)) for x in real) for dd in real) = by(witness=d)
+        fwd: tendsto_real(lambda x: f(a + x), l, atreal(0)) = L.reallim_atreal
+    if tendsto_real(lambda x: f(a + x), l, atreal(0)):
+        H2: all(implies(0 < e, any(0 < d and all(implies(0 < abs(x - 0), implies(abs(x - 0) < d, abs(f(a + x) - l) < e)) for x in real) for d in real)) for e in real) = by(L.reallim_atreal)
+        for e in real:
+            if 0 < e:
+                ex2: any(0 < d and all(implies(0 < abs(x - 0), implies(abs(x - 0) < d, abs(f(a + x) - l) < e)) for x in real) for d in real) = H2
+                d = choose(ex2)
+                dp2: 0 < d = auto
+                dh2: all(implies(0 < abs(x - 0), implies(abs(x - 0) < d, abs(f(a + x) - l) < e)) for x in real) = auto
+                for x in real:
+                    if 0 < abs(x - a):
+                        if abs(x - a) < d:
+                            v2: x - a - 0 == x - a = ring
+                            q1: 0 < abs(x - a - 0) = by(v2)
+                            q2: abs(x - a - 0) < d = by(v2)
+                            r0: abs(f(a + (x - a)) - l) < e = dh2
+                            w: a + (x - a) == x = ring
+                            r2: abs(f(x) - l) < e = by(w, r0)
+                al2: all(implies(0 < abs(x - a), implies(abs(x - a) < d, abs(f(x) - l) < e)) for x in real) = auto
+                cj2: 0 < d and all(implies(0 < abs(x - a), implies(abs(x - a) < d, abs(f(x) - l) < e)) for x in real) = L.conjI(dp2, al2)
+                out2: any(0 < dd and all(implies(0 < abs(x - a), implies(abs(x - a) < dd, abs(f(x) - l) < e)) for x in real) for dd in real) = by(witness=d)
+        bwd: tendsto_real(f, l, atreal(a)) = L.reallim_atreal
+    return L.iffI
+
+
+@theorem(theory="realanalysis")
+def reallim_cong_withinreal(a: real, f: Fn[real, real], g: Fn[real, real], l: real, s: Set[real]):
+    given(h=all(implies(~(x == a), f(x) == g(x)) for x in real))
+    show(tendsto_real(f, l, within(atreal(a), s)) == tendsto_real(g, l, within(atreal(a), s)))
+    one: 0 < real(1) = linarith
+    for x in real:
+        if 0 < abs(x - a):
+            if abs(x - a) < 1:
+                ne: ~(x == a) = by(arith)
+                fg: f(x) == g(x) = h
+                gf: g(x) == f(x) = by(auto, fg)
+                both: f(x) == g(x) and g(x) == f(x) = L.conjI(fg, gf)
+    al: all(implies(0 < abs(x - a), implies(abs(x - a) < 1, f(x) == g(x) and g(x) == f(x))) for x in real) = auto
+    cj: 0 < real(1) and all(implies(0 < abs(x - a), implies(abs(x - a) < 1, f(x) == g(x) and g(x) == f(x))) for x in real) = L.conjI(one, al)
+    ex: any(0 < d and all(implies(0 < abs(x - a), implies(abs(x - a) < d, f(x) == g(x) and g(x) == f(x))) for x in real) for d in real) = by(witness=1)
+    ev: eventually(lambda x: f(x) == g(x) and g(x) == f(x), atreal(a)) = by(L.eventually_atreal, ex)
+    for x in real:
+        if f(x) == g(x) and g(x) == f(x):
+            u1: f(x) == g(x) = L.conjD1
+    ev1: eventually(lambda x: f(x) == g(x), atreal(a)) = L.eventually_mono
+    for x in real:
+        if f(x) == g(x) and g(x) == f(x):
+            u2: g(x) == f(x) = L.conjD2
+    ev2: eventually(lambda x: g(x) == f(x), atreal(a)) = L.eventually_mono
+    w1: eventually(lambda x: f(x) == g(x), within(atreal(a), s)) = L.eventually_imp_within
+    w2: eventually(lambda x: g(x) == f(x), within(atreal(a), s)) = L.eventually_imp_within
+    if tendsto_real(f, l, within(atreal(a), s)):
+        r1: tendsto_real(g, l, within(atreal(a), s)) = L.reallim_transform_eventually(w1)
+    if tendsto_real(g, l, within(atreal(a), s)):
+        r2: tendsto_real(f, l, within(atreal(a), s)) = L.reallim_transform_eventually(w2)
+    return L.iffI
+
+
+@theorem(theory="realanalysis")
+def reallim_cong_atreal(a: real, f: Fn[real, real], g: Fn[real, real], l: real):
+    given(h=all(implies(~(x == a), f(x) == g(x)) for x in real))
+    show(tendsto_real(f, l, atreal(a)) == tendsto_real(g, l, atreal(a)))
+    q: tendsto_real(f, l, within(atreal(a), Set[real].univ)) == tendsto_real(g, l, within(atreal(a), Set[real].univ)) = L.reallim_cong_withinreal
+    return by(L.net_within_univ, q)
+
+
+NEW += [
+    ("reallim_compose_at", {"name": "alternating_sum_step", "ty": "thm", "vars": {"a": "nat ⇒ real", "k": "nat"},
+     "prop": "(∀n. abs (a (Suc n)) ≤ abs (a n)) ⟶ (∀n. even n ⟶ 0 ≤ a n) ⟶ (∀n. odd n ⟶ a n ≤ 0) ⟶ (∀m. (even m ⟶ 0 ≤ sum ({m..m + k}) a ∧ sum ({m..m + k}) a ≤ a m) ∧ (odd m ⟶ a m ≤ sum ({m..m + k}) a ∧ sum ({m..m + k}) a ≤ 0))"}),
+]
+
+
+@theorem(theory="realanalysis")
+def alternating_sum_step(a: Fn[nat, real], k: nat):
+    given(hd=all(abs(a(Suc(n))) <= abs(a(n)) for n in nat), he=all(implies(even(n), 0 <= a(n)) for n in nat),
+          ho=all(implies(odd(n), a(n) <= 0) for n in nat))
+    show(all(implies(even(m), 0 <= sum(nat_interval(m, m + k), a) and sum(nat_interval(m, m + k), a) <= a(m))
+             and implies(odd(m), a(m) <= sum(nat_interval(m, m + k), a) and sum(nat_interval(m, m + k), a) <= 0) for m in nat))
+    match k:
+        case 0:
+            for m in nat:
+                e: m + 0 == m = by(arith)
+                v: sum(nat_interval(m, m), a) == a(m) = L.sum_sing_natseg
+                w: sum(nat_interval(m, m + 0), a) == a(m) = by(e, v)
+                if even(m):
+                    p: 0 <= a(m) = he
+                    u1: 0 <= sum(nat_interval(m, m + 0), a) = by(linarith, p, w)
+                    u2: sum(nat_interval(m, m + 0), a) <= a(m) = by(linarith, w)
+                    u: 0 <= sum(nat_interval(m, m + 0), a) and sum(nat_interval(m, m + 0), a) <= a(m) = L.conjI(u1, u2)
+                if odd(m):
+                    q: a(m) <= 0 = ho
+                    o1: a(m) <= sum(nat_interval(m, m + 0), a) = by(linarith, w)
+                    o2: sum(nat_interval(m, m + 0), a) <= 0 = by(linarith, w, q)
+                    o: a(m) <= sum(nat_interval(m, m + 0), a) and sum(nat_interval(m, m + 0), a) <= 0 = L.conjI(o1, o2)
+                both: implies(even(m), 0 <= sum(nat_interval(m, m + 0), a) and sum(nat_interval(m, m + 0), a) <= a(m)) and implies(odd(m), a(m) <= sum(nat_interval(m, m + 0), a) and sum(nat_interval(m, m + 0), a) <= 0) = L.conjI(u, o)
+            return by(auto)
+        case Suc(j):
+            ih = alternating_sum_step(a, j)
+            for m in nat:
+                e: m + 1 + j == m + (j + 1) = by(arith)
+                le: m <= m + (j + 1) = linarith
+                cl: sum(nat_interval(m, m + (j + 1)), a) == a(m) + sum(nat_interval(m + 1, m + (j + 1)), a) = L.sum_clauses_left(le)
+                c2: sum(nat_interval(m, m + (j + 1)), a) == a(m) + sum(nat_interval(m + 1, m + 1 + j), a) = by(e, cl)
+                nx: implies(even(m + 1), 0 <= sum(nat_interval(m + 1, m + 1 + j), a) and sum(nat_interval(m + 1, m + 1 + j), a) <= a(m + 1)) and implies(odd(m + 1), a(m + 1) <= sum(nat_interval(m + 1, m + 1 + j), a) and sum(nat_interval(m + 1, m + 1 + j), a) <= 0) = ih
+                n1: implies(even(m + 1), 0 <= sum(nat_interval(m + 1, m + 1 + j), a) and sum(nat_interval(m + 1, m + 1 + j), a) <= a(m + 1)) = L.conjD1(nx)
+                n2: implies(odd(m + 1), a(m + 1) <= sum(nat_interval(m + 1, m + 1 + j), a) and sum(nat_interval(m + 1, m + 1 + j), a) <= 0) = L.conjD2(nx)
+                dk1: abs(a(m + 1)) <= abs(a(m)) = hd
+                if even(m):
+                    p: 0 <= a(m) = he
+                    ex: any(m == 2 * i for i in nat) = by(L.even_exists)
+                    i = choose(ex)
+                    od1: odd(Suc(2 * i)) = L.odd_double
+                    sc: Suc(2 * i) == m + 1 = by(arith, m == 2 * i)
+                    od: odd(m + 1) = by(sc, od1)
+                    qq: a(m + 1) <= 0 = ho
+                    t: a(m + 1) <= sum(nat_interval(m + 1, m + 1 + j), a) and sum(nat_interval(m + 1, m + 1 + j), a) <= 0 = n2
+                    t1: a(m + 1) <= sum(nat_interval(m + 1, m + 1 + j), a) = L.conjD1(t)
+                    t2: sum(nat_interval(m + 1, m + 1 + j), a) <= 0 = L.conjD2(t)
+                    u1: 0 <= sum(nat_interval(m, m + (j + 1)), a) = by(arith, c2, t1, dk1, p, qq)
+                    u2: sum(nat_interval(m, m + (j + 1)), a) <= a(m) = by(linarith, c2, t2)
+                    u: 0 <= sum(nat_interval(m, m + (j + 1)), a) and sum(nat_interval(m, m + (j + 1)), a) <= a(m) = L.conjI(u1, u2)
+                if odd(m):
+                    exo: any(m == Suc(2 * i) for i in nat) = by(L.odd_exists)
+                    i = choose(exo)
+                    ev0: even(2 * (i + 1)) = L.even_double
+                    sc2: 2 * (i + 1) == m + 1 = by(arith, m == Suc(2 * i))
+                    ev1: even(m + 1) = by(sc2, ev0)
+                    q: a(m) <= 0 = ho
+                    pp: 0 <= a(m + 1) = he
+                    s: 0 <= sum(nat_interval(m + 1, m + 1 + j), a) and sum(nat_interval(m + 1, m + 1 + j), a) <= a(m + 1) = n1
+                    s1: 0 <= sum(nat_interval(m + 1, m + 1 + j), a) = L.conjD1(s)
+                    s2: sum(nat_interval(m + 1, m + 1 + j), a) <= a(m + 1) = L.conjD2(s)
+                    o1: a(m) <= sum(nat_interval(m, m + (j + 1)), a) = by(linarith, c2, s1)
+                    o2: sum(nat_interval(m, m + (j + 1)), a) <= 0 = by(arith, c2, s2, dk1, q, pp)
+                    o: a(m) <= sum(nat_interval(m, m + (j + 1)), a) and sum(nat_interval(m, m + (j + 1)), a) <= 0 = L.conjI(o1, o2)
+                both: implies(even(m), 0 <= sum(nat_interval(m, m + (j + 1)), a) and sum(nat_interval(m, m + (j + 1)), a) <= a(m)) and implies(odd(m), a(m) <= sum(nat_interval(m, m + (j + 1)), a) and sum(nat_interval(m, m + (j + 1)), a) <= 0) = L.conjI(u, o)
+            return by(auto)
+
+
+@theorem(theory="realanalysis")
+def alternating_sum_bounds(a: Fn[nat, real]):
+    given(hd=all(abs(a(Suc(n))) <= abs(a(n)) for n in nat), he=all(implies(even(n), 0 <= a(n)) for n in nat),
+          ho=all(implies(odd(n), a(n) <= 0) for n in nat))
+    show(all(all(implies(even(m), 0 <= sum(nat_interval(m, n), a) and sum(nat_interval(m, n), a) <= a(m))
+                 and all(all(implies(odd(m1), a(m1) <= sum(nat_interval(m1, n1), a) and sum(nat_interval(m1, n1), a) <= 0) for n1 in nat) for m1 in nat)
+                 for n in nat) for m in nat))
+    for m1 in nat:
+        for n1 in nat:
+            if odd(m1):
+                q: a(m1) <= 0 = ho
+                if m1 <= n1:
+                    e: m1 + (n1 - m1) == n1 = by(arith, m1 <= n1)
+                    st = L.alternating_sum_step(hd, he, ho, k=n1 - m1, a=a)
+                    at: implies(even(m1), 0 <= sum(nat_interval(m1, m1 + (n1 - m1)), a) and sum(nat_interval(m1, m1 + (n1 - m1)), a) <= a(m1)) and implies(odd(m1), a(m1) <= sum(nat_interval(m1, m1 + (n1 - m1)), a) and sum(nat_interval(m1, m1 + (n1 - m1)), a) <= 0) = st
+                    at1: implies(odd(m1), a(m1) <= sum(nat_interval(m1, m1 + (n1 - m1)), a) and sum(nat_interval(m1, m1 + (n1 - m1)), a) <= 0) = L.conjD2(at)
+                    at2: a(m1) <= sum(nat_interval(m1, m1 + (n1 - m1)), a) and sum(nat_interval(m1, m1 + (n1 - m1)), a) <= 0 = at1
+                    r1: a(m1) <= sum(nat_interval(m1, n1), a) and sum(nat_interval(m1, n1), a) <= 0 = by(e, at2)
+                if ~(m1 <= n1):
+                    lt: n1 < m1 = by(arith, ~(m1 <= n1))
+                    z: sum(nat_interval(m1, n1), a) == 0 = L.sum_triv_natseg(lt)
+                    z1: a(m1) <= sum(nat_interval(m1, n1), a) = by(linarith, z, q)
+                    z2: sum(nat_interval(m1, n1), a) <= 0 = by(linarith, z)
+                    r2: a(m1) <= sum(nat_interval(m1, n1), a) and sum(nat_interval(m1, n1), a) <= 0 = L.conjI(z1, z2)
+                r: a(m1) <= sum(nat_interval(m1, n1), a) and sum(nat_interval(m1, n1), a) <= 0 = by(taut, r1, r2)
+    odds: all(all(implies(odd(m1), a(m1) <= sum(nat_interval(m1, n1), a) and sum(nat_interval(m1, n1), a) <= 0) for n1 in nat) for m1 in nat) = auto
+    for m in nat:
+        for n in nat:
+            if even(m):
+                p: 0 <= a(m) = he
+                if m <= n:
+                    e: m + (n - m) == n = by(arith, m <= n)
+                    st = L.alternating_sum_step(hd, he, ho, k=n - m, a=a)
+                    at: implies(even(m), 0 <= sum(nat_interval(m, m + (n - m)), a) and sum(nat_interval(m, m + (n - m)), a) <= a(m)) and implies(odd(m), a(m) <= sum(nat_interval(m, m + (n - m)), a) and sum(nat_interval(m, m + (n - m)), a) <= 0) = st
+                    at1: implies(even(m), 0 <= sum(nat_interval(m, m + (n - m)), a) and sum(nat_interval(m, m + (n - m)), a) <= a(m)) = L.conjD1(at)
+                    at2: 0 <= sum(nat_interval(m, m + (n - m)), a) and sum(nat_interval(m, m + (n - m)), a) <= a(m) = at1
+                    r1: 0 <= sum(nat_interval(m, n), a) and sum(nat_interval(m, n), a) <= a(m) = by(e, at2)
+                if ~(m <= n):
+                    lt: n < m = by(arith, ~(m <= n))
+                    z: sum(nat_interval(m, n), a) == 0 = L.sum_triv_natseg(lt)
+                    z1: 0 <= sum(nat_interval(m, n), a) = by(linarith, z)
+                    z2: sum(nat_interval(m, n), a) <= a(m) = by(linarith, z, p)
+                    r2: 0 <= sum(nat_interval(m, n), a) and sum(nat_interval(m, n), a) <= a(m) = L.conjI(z1, z2)
+                r: 0 <= sum(nat_interval(m, n), a) and sum(nat_interval(m, n), a) <= a(m) = by(taut, r1, r2)
+            both: implies(even(m), 0 <= sum(nat_interval(m, n), a) and sum(nat_interval(m, n), a) <= a(m)) and all(all(implies(odd(m1), a(m1) <= sum(nat_interval(m1, n1), a) and sum(nat_interval(m1, n1), a) <= 0) for n1 in nat) for m1 in nat) = L.conjI(r, odds)
+    return by(auto)
+
+
+@theorem(theory="realanalysis")
+def alternating_sum_bound(a: Fn[nat, real]):
+    given(hd=all(abs(a(Suc(n))) <= abs(a(n)) for n in nat), he=all(implies(even(n), 0 <= a(n)) for n in nat),
+          ho=all(implies(odd(n), a(n) <= 0) for n in nat))
+    show(all(all(abs(sum(nat_interval(m, n), a)) <= abs(a(m)) for n in nat) for m in nat))
+    B: all(all(implies(even(m), 0 <= sum(nat_interval(m, n), a) and sum(nat_interval(m, n), a) <= a(m))
+                 and all(all(implies(odd(m1), a(m1) <= sum(nat_interval(m1, n1), a) and sum(nat_interval(m1, n1), a) <= 0) for n1 in nat) for m1 in nat)
+                 for n in nat) for m in nat) = L.alternating_sum_bounds
+    for m in nat:
+        for n in nat:
+            b: implies(even(m), 0 <= sum(nat_interval(m, n), a) and sum(nat_interval(m, n), a) <= a(m)) and all(all(implies(odd(m1), a(m1) <= sum(nat_interval(m1, n1), a) and sum(nat_interval(m1, n1), a) <= 0) for n1 in nat) for m1 in nat) = B
+            if even(m):
+                p: 0 <= a(m) = he
+                b1: implies(even(m), 0 <= sum(nat_interval(m, n), a) and sum(nat_interval(m, n), a) <= a(m)) = L.conjD1(b)
+                t: 0 <= sum(nat_interval(m, n), a) and sum(nat_interval(m, n), a) <= a(m) = b1
+                t1: 0 <= sum(nat_interval(m, n), a) = L.conjD1(t)
+                t2: sum(nat_interval(m, n), a) <= a(m) = L.conjD2(t)
+                r1: abs(sum(nat_interval(m, n), a)) <= abs(a(m)) = by(arith, t1, t2, p)
+            if odd(m):
+                q: a(m) <= 0 = ho
+                b2: all(all(implies(odd(m1), a(m1) <= sum(nat_interval(m1, n1), a) and sum(nat_interval(m1, n1), a) <= 0) for n1 in nat) for m1 in nat) = L.conjD2(b)
+                s: a(m) <= sum(nat_interval(m, n), a) and sum(nat_interval(m, n), a) <= 0 = b2
+                s1: a(m) <= sum(nat_interval(m, n), a) = L.conjD1(s)
+                s2: sum(nat_interval(m, n), a) <= 0 = L.conjD2(s)
+                r2: abs(sum(nat_interval(m, n), a)) <= abs(a(m)) = by(arith, s1, s2, q)
+            eo: even(m) or odd(m) = L.even_or_odd
+            r: abs(sum(nat_interval(m, n), a)) <= abs(a(m)) = by(taut, eo, r1, r2)
+    return by(auto)
+
+
+@theorem(theory="realanalysis")
+def real_summable_alternating_series(a: Fn[nat, real], m: nat):
+    given(hd=all(abs(a(Suc(n))) <= abs(a(n)) for n in nat), he=all(implies(even(n), 0 <= a(n)) for n in nat),
+          ho=all(implies(odd(n), a(n) <= 0) for n in nat), h0=tendsto_real(a, 0, sequentially))
+    show(real_summable(from_(m), a))
+    B: all(all(abs(sum(nat_interval(p, n), a)) <= abs(a(p)) for n in nat) for p in nat) = L.alternating_sum_bound
+    u: all(implies(0 < e, any(all(implies(N <= n, abs(a(n) - 0) < e) for n in nat) for N in nat)) for e in real) = by(L.reallim_sequentially, h0)
+    for e in real:
+        if 0 < e:
+            g: any(all(implies(N <= n, abs(a(n) - 0) < e) for n in nat) for N in nat) = u
+            N = choose(g)
+            for p in nat:
+                for n in nat:
+                    if greater_eq(p, N):
+                        pN: N <= p = auto
+                        md: max(m, p) == (p if m <= p else m) = L.max_def
+                        if m <= p:
+                            v1: (p if m <= p else m) == p = L.if_P
+                            x1: N <= max(m, p) = by(arith, md, v1, pN)
+                        if ~(m <= p):
+                            v2: (p if m <= p else m) == m = L.if_not_P
+                            x2: N <= max(m, p) = by(arith, md, v2, pN, ~(m <= p))
+                        le1: N <= max(m, p) = by(taut, x1, x2)
+                        small: abs(a(max(m, p)) - 0) < e = auto
+                        sm2: abs(a(max(m, p))) < e = by(L.real_sub_rzero, small)
+                        bd: abs(sum(nat_interval(max(m, p), n), a)) <= abs(a(max(m, p))) = B
+                        i: from_(m) & nat_interval(p, n) == nat_interval(max(m, p), n) = L.from_inter_natseg_max
+                        r0: abs(sum(nat_interval(max(m, p), n), a)) < e = by(linarith, bd, sm2)
+                        r: abs(sum(from_(m) & nat_interval(p, n), a)) < e = by(i, r0)
+            w: any(all(all(implies(greater_eq(p, N), abs(sum(from_(m) & nat_interval(p, n), a)) < e) for n in nat) for p in nat) for N in nat) = by(witness=N)
+    c: all(implies(0 < e, any(all(all(implies(greater_eq(p, N), abs(sum(from_(m) & nat_interval(p, n), a)) < e) for n in nat) for p in nat) for N in nat)) for e in real) = auto
+    ex: any(real_sums(a, l, from_(m)) for l in real) = by(L.real_series_cauchy, c)
+    return by(L.real_summable_def, ex)
