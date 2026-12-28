@@ -2540,6 +2540,157 @@ realderivative	has_real_derivative_inverse_basic	ok		has_real_derivative f f1 (a
 realderivative	real_continuous_injective_preimage	ok		0 < e ⟶ real_continuous_on f (real_closed_interval (x - e) (x + e)) ⟶ (∀u. u ∈ real_closed_interval (x - e) (x + e) ⟶ g (f u) = u) ⟶ (∃d. 0 < d ∧ (∀z. abs (z - f x) < d ⟶ (∃u. u ∈ real_closed_interval (x - e) (x + e) ∧ f u = z)))	5215		2.29	
 realderivative	has_real_derivative_inverse_strong	ok		real_open s ⟶ x ∈ s ⟶ real_continuous_on f s ⟶ (∀x1. x1 ∈ s ⟶ g (f x1) = x1) ⟶ has_real_derivative f f1 (atreal x) ⟶ ¬(f1 = 0) ⟶ has_real_derivative g (real_inverse f1) (atreal (f x))	2697		0.65	
 realderivative	has_real_derivative_inverse_strong_x	ok		real_open s ⟶ g y ∈ s ⟶ real_continuous_on f s ⟶ (∀x. x ∈ s ⟶ g (f x) = x) ⟶ has_real_derivative f f1 (atreal (g y)) ⟶ ¬(f1 = 0) ⟶ f (g y) = y ⟶ has_real_derivative g (real_inverse f1) (atreal y)	33		0.02	
+vectors	vs_comm	ok		is_vset S ⟶ x + y = y + x	13		0.03	
+vectors	vs_assoc	ok		is_vset S ⟶ x + y + z = x + (y + z)	17		0.03	
+vectors	vs_add_zero	ok		is_vset S ⟶ x + scale 0 y = x	19		0.04	
+vectors	vs_minus	ok		is_vset S ⟶ x - y = x + scale (-1) y	22		0.04	
+vectors	vs_one	ok		is_vset S ⟶ scale 1 x = x	24		0.05	
+vectors	vs_scale_scale	ok		is_vset S ⟶ scale s (scale t x) = scale (s * t) x	29		0.05	
+vectors	vs_scale_add_left	ok		is_vset S ⟶ scale (s + t) x = scale s x + scale t x	32		0.05	
+vectors	vs_scale_add	ok		is_vset S ⟶ scale s (x + y) = scale s x + scale s y	32		0.05	
+vectors	vs_nonempty	ok		is_vset S ⟶ (∃x. x ∈ S)	11		0.02	
+vectors	vs_add	ok		is_vset S ⟶ x ∈ S ⟶ y ∈ S ⟶ x + y ∈ S	16		0.02	
+vectors	vs_scale	ok		is_vset S ⟶ x ∈ S ⟶ scale s x ∈ S	16		0.02	
+vectors	vs_zero_unique	ok		is_vset S ⟶ scale 0 x = scale 0 y	17		0.01	
+vectors	vs_zero_in	ok		is_vset S ⟶ scale 0 x ∈ S	53		0.01	
+vectors	vs_sub_in	ok		is_vset S ⟶ x ∈ S ⟶ y ∈ S ⟶ x - y ∈ S	27		0.01	
+vectors	vs_sub_self	ok		is_vset S ⟶ x - x = scale 0 y	69		0.01	
+vectors	vs_zero_add	ok		is_vset S ⟶ scale 0 y + x = x	11		0.00	
+vectors	vs_add_sub	ok		is_vset S ⟶ y + (x - y) = x	45		0.01	
+vectors	vs_cancel	ok		is_vset S ⟶ y + x - y = x	45		0.01	
+vectors	vs_sub_eq	ok		is_vset S ⟶ y + z = x ⟶ x - y = z	17		0.00	
+vectors	vs_add4	ok		is_vset S ⟶ p + q + (r + s) = p + r + (q + s)	36		0.01	
+vectors	vs_sub_add4	ok		is_vset S ⟶ p + q - (r + s) = p - r + (q - s)	35		0.01	
+vectors	vs_scale_sub	ok		is_vset S ⟶ scale t (x - y) = scale t x - scale t y	45		0.01	
+vectors	vs_scale_zero	ok		is_vset S ⟶ scale t (scale 0 x) = scale 0 x	18		0.00	
+vectors	vs_regroup	ok		is_vset S ⟶ u - g = u - w + (w - g)	39		0.01	
+vectors	nm_nonneg	ok		is_norm S N ⟶ x ∈ S ⟶ 0 ≤ N x	9		0.01	
+vectors	nm_triangle	ok		is_norm S N ⟶ x ∈ S ⟶ y ∈ S ⟶ N (x + y) ≤ N x + N y	13		0.01	
+vectors	nm_scale	ok		is_norm S N ⟶ x ∈ S ⟶ N (scale s x) = abs s * N x	13		0.01	
+vectors	ns_vset	ok		is_nspace V ⟶ is_vset (nset V)	8		0.00	
+vectors	ns_norm	ok		is_nspace V ⟶ is_norm (nset V) (nnorm V)	8		0.00	
+vectors	ns_nonneg	ok		is_nspace V ⟶ x ∈ nset V ⟶ 0 ≤ nnorm V x	13		0.00	
+vectors	ns_triangle	ok		is_nspace V ⟶ x ∈ nset V ⟶ y ∈ nset V ⟶ nnorm V (x + y) ≤ nnorm V x + nnorm V y	16		0.01	
+vectors	ns_scale_norm	ok		is_nspace V ⟶ x ∈ nset V ⟶ nnorm V (scale s x) = abs s * nnorm V x	13		0.01	
+vectors	ns_add	ok		is_nspace V ⟶ x ∈ nset V ⟶ y ∈ nset V ⟶ x + y ∈ nset V	16		0.01	
+vectors	ns_sub	ok		is_nspace V ⟶ x ∈ nset V ⟶ y ∈ nset V ⟶ x - y ∈ nset V	16		0.01	
+vectors	ns_scale	ok		is_nspace V ⟶ x ∈ nset V ⟶ scale s x ∈ nset V	13		0.00	
+vectors	ns_zero_in	ok		is_nspace V ⟶ scale 0 x ∈ nset V	10		0.00	
+vectors	ns_zero_norm	ok		is_nspace V ⟶ nnorm V (scale 0 x) = 0	149		0.04	
+vectors	ns_norm_sub_self	ok		is_nspace V ⟶ nnorm V (x - x - scale 0 y) = 0	33		0.01	
+vectors	ns_norm_diff_zero	ok		is_nspace V ⟶ p = q ⟶ nnorm V (p - q) = 0	29		0.01	
+vectors	bl_in	ok		bounded_linear V W h ⟶ x ∈ nset V ⟶ h x ∈ nset W	9		0.01	
+vectors	bl_map_add	ok		bounded_linear V W h ⟶ x ∈ nset V ⟶ y ∈ nset V ⟶ h (x + y) = h x + h y	13		0.02	
+vectors	bl_map_scale	ok		bounded_linear V W h ⟶ x ∈ nset V ⟶ h (scale s x) = scale s (h x)	16		0.02	
+vectors	bl_bound	ok		bounded_linear V W h ⟶ (∃B. 0 ≤ B ∧ (∀x. x ∈ nset V ⟶ nnorm W (h x) ≤ B * nnorm V x))	14		0.02	
+vectors	bl_intro	ok		(∀x. x ∈ nset V ⟶ h x ∈ nset W) ⟶ (∀x. ∀y. x ∈ nset V ⟶ y ∈ nset V ⟶ h (x + y) = h x + h y) ⟶ (∀s. ∀x. x ∈ nset V ⟶ h (scale s x) = scale s (h x)) ⟶ 0 ≤ B ⟶ (∀x. x ∈ nset V ⟶ nnorm W (h x) ≤ B * nnorm V x) ⟶ bounded_linear V W h	43		0.05	
+vectors	bl_sub	ok		is_nspace V ⟶ is_nspace W ⟶ bounded_linear V W h ⟶ x ∈ nset V ⟶ y ∈ nset V ⟶ h (x - y) = h x - h y	44		0.02	
+vectors	bl_map_zero	ok		is_nspace V ⟶ bounded_linear V W h ⟶ h (scale 0 x) = scale 0 (h (scale 0 x))	36		0.01	
+vectors	bounded_linear_id	ok		is_nspace V ⟶ bounded_linear V V (λx. x)	203		0.04	
+vectors	bounded_linear_zero	ok		is_nspace W ⟶ (∀x. x ∈ nset V ⟶ h x ∈ nset W) ⟶ bounded_linear V W (λx. scale 0 (h x))	214		0.05	
+vectors	bounded_linear_comp	ok		bounded_linear V W h ⟶ bounded_linear W U k ⟶ bounded_linear V U (λx. k (h x))	312		0.31	
+vectors	bounded_linear_add	ok		is_nspace W ⟶ bounded_linear V W h ⟶ bounded_linear V W k ⟶ bounded_linear V W (λx. h x + k x)	400		0.13	
+vectors	bounded_linear_scale	ok		is_nspace W ⟶ bounded_linear V W h ⟶ bounded_linear V W (λx. scale t (h x))	290		0.09	
+vectors	df_blin	ok		has_frechet V W f h x D ⟶ bounded_linear V W h	8		0.01	
+vectors	df_eps	ok		has_frechet V W f h x D ⟶ 0 < e ⟶ (∃d. 0 < d ∧ (∀y. y ∈ nset V ⟶ y ∈ D ⟶ nnorm V (y - x) < d ⟶ nnorm W (f y - f x - h (y - x)) ≤ e * nnorm V (y - x)))	9		0.01	
+vectors	df_intro	ok		bounded_linear V W h ⟶ (∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀y. y ∈ nset V ⟶ y ∈ D ⟶ nnorm V (y - x) < d ⟶ nnorm W (f y - f x - h (y - x)) ≤ e * nnorm V (y - x)))) ⟶ has_frechet V W f h x D	12		0.02	
+vectors	has_frechet_affine	ok		is_nspace V ⟶ is_nspace W ⟶ x ∈ nset V ⟶ bounded_linear V W h ⟶ (∀y. y ∈ nset V ⟶ y ∈ D ⟶ f y - f x = h (y - x)) ⟶ has_frechet V W f h x D	213		0.08	
+vectors	has_frechet_const	ok		is_nspace V ⟶ is_nspace W ⟶ x ∈ nset V ⟶ has_frechet V W (λy. k) (λu. scale 0 k) x D	164		0.03	
+vectors	has_frechet_linear	ok		is_nspace V ⟶ is_nspace W ⟶ x ∈ nset V ⟶ bounded_linear V W h ⟶ has_frechet V W h h x D	29		0.02	
+vectors	has_frechet_id	ok		is_nspace V ⟶ x ∈ nset V ⟶ has_frechet V V (λy. y) (λy. y) x D	15		0.01	
+vectors	has_frechet_within_subset	ok		has_frechet V W f h x D ⟶ (∀y. y ∈ E ⟶ y ∈ D) ⟶ has_frechet V W f h x E	79		0.07	
+vectors	chain_choose	ok		0 < e ⟶ 0 ≤ K ⟶ 0 ≤ H ⟶ (∃p. ∃q. 0 < p ∧ 0 < q ∧ p ≤ 1 ∧ q * (K + 1) + H * p ≤ e)	806		0.14	
+vectors	chain_bound	ok		0 ≤ n ⟶ p ≤ 1 ⟶ 0 < q ⟶ 0 ≤ H ⟶ m ≤ K * n + r ⟶ r ≤ p * n ⟶ s ≤ q * m ⟶ t ≤ H * r ⟶ q * (K + 1) + H * p ≤ e ⟶ s + t ≤ e * n	444		0.08	
+vectors	has_frechet_chain	ok		is_nspace V ⟶ is_nspace W ⟶ is_nspace U ⟶ (∀y. y ∈ nset V ⟶ y ∈ D ⟶ f y ∈ nset W) ⟶ (∀y. y ∈ nset V ⟶ y ∈ D ⟶ f y ∈ E) ⟶ (∀z. z ∈ nset W ⟶ g z ∈ nset U) ⟶ x ∈ nset V ⟶ f x ∈ nset W ⟶ has_frechet V W f h x D ⟶ has_frechet W U g k (f x) E ⟶ has_frechet V U (λy. g (f y)) (λu. k (h u)) x D	948		0.73	
+vectors	has_frechet_add	ok		is_nspace V ⟶ is_nspace W ⟶ (∀y. y ∈ nset V ⟶ y ∈ D ⟶ f y ∈ nset W) ⟶ (∀y. y ∈ nset V ⟶ y ∈ D ⟶ g y ∈ nset W) ⟶ x ∈ nset V ⟶ f x ∈ nset W ⟶ g x ∈ nset W ⟶ has_frechet V W f h x D ⟶ has_frechet V W g k x D ⟶ has_frechet V W (λy. f y + g y) (λu. h u + k u) x D	690		0.33	
+vectors	has_frechet_scale	ok		is_nspace V ⟶ is_nspace W ⟶ (∀y. y ∈ nset V ⟶ y ∈ D ⟶ f y ∈ nset W) ⟶ x ∈ nset V ⟶ f x ∈ nset W ⟶ has_frechet V W f h x D ⟶ has_frechet V W (λy. scale t (f y)) (λu. scale t (h u)) x D	623		0.22	
+vectors	vs_norm_swap	ok		is_nspace V ⟶ x ∈ nset V ⟶ y ∈ nset V ⟶ nnorm V (x - y) = nnorm V (y - x)	439		0.09	
+vectors	small_zero	ok		0 ≤ p ⟶ 0 ≤ m ⟶ (∀e. 0 < e ⟶ p ≤ e * m) ⟶ p = 0	584		0.10	
+vectors	cancel_le	ok		0 < t ⟶ t * p ≤ t * q ⟶ p ≤ q	240		0.03	
+vectors	vs_definite_eq	ok		is_nspace V ⟶ is_definite V ⟶ x ∈ nset V ⟶ y ∈ nset V ⟶ nnorm V (x - y) = 0 ⟶ x = y	43		0.02	
+vectors	has_frechet_unique	ok		is_nspace V ⟶ is_nspace W ⟶ is_definite W ⟶ x ∈ nset V ⟶ f x ∈ nset W ⟶ (∀y. y ∈ nset V ⟶ y ∈ D ⟶ f y ∈ nset W) ⟶ 0 < r ⟶ (∀y. y ∈ nset V ⟶ nnorm V (y - x) < r ⟶ y ∈ D) ⟶ has_frechet V W f h x D ⟶ has_frechet V W f k x D ⟶ (∀u. u ∈ nset V ⟶ h u = k u)	1401		0.88	
+vectors	vs_intro	ok		(∀x::'a. ∀y. x + y = y + x) ⟶ (∀x::'a. ∀y. ∀z. x + y + z = x + (y + z)) ⟶ (∀x::'a. ∀y. x + scale 0 y = x) ⟶ (∀x::'a. ∀y. x - y = x + scale (-1) y) ⟶ (∀x::'a. scale 1 x = x) ⟶ (∀s. ∀t. ∀x::'a. scale s (scale t x) = scale (s * t) x) ⟶ (∀s. ∀t. ∀x::'a. scale (s + t) x = scale s x + scale t x) ⟶ (∀s. ∀x::'a. ∀y. scale s (x + y) = scale s x + scale s y) ⟶ (∃x. x ∈ S) ⟶ (∀x. ∀y. x ∈ S ⟶ y ∈ S ⟶ x + y ∈ S) ⟶ (∀s. ∀x. x ∈ S ⟶ scale s x ∈ S) ⟶ is_vset S	66		0.15	
+vectors	vs_subset	ok		is_vset S ⟶ (∃x. x ∈ T) ⟶ (∀x. ∀y. x ∈ T ⟶ y ∈ T ⟶ x + y ∈ T) ⟶ (∀s. ∀x. x ∈ T ⟶ scale s x ∈ T) ⟶ is_vset T	73		0.04	
+vectors	is_vset_real	ok		is_vset (univ::real set)	144		0.04	
+vectors	is_vset_fun	ok		is_vset (univ::'b set) ⟶ is_vset (univ::('a ⇒ 'b) set)	352		0.19	
+vectors	nm_intro	ok		(∀x. x ∈ S ⟶ 0 ≤ N x) ⟶ (∀x. ∀y. x ∈ S ⟶ y ∈ S ⟶ N (x + y) ≤ N x + N y) ⟶ (∀s. ∀x. x ∈ S ⟶ N (scale s x) = abs s * N x) ⟶ is_norm S N	18		0.02	
+vectors	ns_intro	ok		is_vset (nset V) ⟶ is_norm (nset V) (nnorm V) ⟶ is_nspace V	12		0.00	
+vectors	rl_nset	ok		nset real_line = univ	15		0.00	
+vectors	rl_norm	ok		nnorm real_line x = abs x	17		0.00	
+vectors	is_nspace_real_line	ok		is_nspace real_line	1275		0.20	
+vectors	is_definite_real_line	ok		is_definite real_line	268		0.04	
+vectors	vec_scale_at	ok		scale s x i = s * x i	10		0.00	
+vectors	vec_plus_at	ok		(x + y) i = x i + y i	7		0.01	
+vectors	vec_minus_at	ok		(x - y) i = x i - y i	7		0.00	
+vectors	vec_dot_comm	ok		vec_dot J x y = vec_dot J y x	47		0.01	
+vectors	vec_dot_add_left	ok		finite J ⟶ vec_dot J (x + y) z = vec_dot J x z + vec_dot J y z	98		0.03	
+vectors	vec_dot_scale_left	ok		vec_dot J (scale c0 x) y = c0 * vec_dot J x y	84		0.02	
+vectors	vec_dot_add_right	ok		finite J ⟶ vec_dot J z (x + y) = vec_dot J z x + vec_dot J z y	21		0.01	
+vectors	vec_dot_scale_right	ok		vec_dot J y (scale c0 x) = c0 * vec_dot J y x	14		0.00	
+vectors	vec_dot_nonneg	ok		0 ≤ vec_dot J x x	40		0.01	
+vectors	vec_dot_square	ok		finite J ⟶ vec_dot J (scale s x + scale t y) (scale s x + scale t y) = s * s * vec_dot J x x + 2 * (s * t) * vec_dot J x y + t * t * vec_dot J y y	329		0.10	
+vectors	cs_pos	ok		0 < q ⟶ 0 ≤ q * q * p + 2 * (q * -d) * d + -d * -d * q ⟶ d * d ≤ p * q	460		0.06	
+vectors	cs_zero	ok		0 ≤ p ⟶ q = 0 ⟶ 0 ≤ d * d * p + 2 * (d * -(p + 1)) * d + -(p + 1) * -(p + 1) * q ⟶ d * d ≤ p * q	714		0.31	
+vectors	cs_square	ok		finite J ⟶ vec_dot J x y * vec_dot J x y ≤ vec_dot J x x * vec_dot J y y	114		0.04	
+vectors	vec_norm_nonneg	ok		0 ≤ vec_norm J x	14		0.00	
+vectors	vec_norm_sq	ok		vec_norm J x * vec_norm J x = vec_dot J x x	21		0.01	
+vectors	vec_norm_least	ok		0 ≤ u ⟶ vec_dot J x x ≤ u * u ⟶ vec_norm J x ≤ u	63		0.01	
+vectors	vec_cauchy_schwarz	ok		finite J ⟶ abs (vec_dot J x y) ≤ vec_norm J x * vec_norm J y	35		0.01	
+vectors	vec_norm_triangle	ok		finite J ⟶ vec_norm J (x + y) ≤ vec_norm J x + vec_norm J y	648		0.14	
+vectors	vec_norm_scale	ok		vec_norm J (scale s x) = abs s * vec_norm J x	44		0.01	
+vectors	sum_term_le	ok		finite J ⟶ (∀j. j ∈ J ⟶ 0 ≤ g j) ⟶ i ∈ J ⟶ g i ≤ sum J g	132		0.02	
+vectors	vec_norm_coord	ok		finite J ⟶ i ∈ J ⟶ abs (x i) ≤ vec_norm J x	81		0.01	
+vectors	vec_norm_le_sum	ok		finite J ⟶ vec_norm J x ≤ sum J (λi. abs (x i))	286		0.06	
+vectors	vec_norm_eq_0	ok		finite J ⟶ vec_norm J x = 0 ⟷ (∀i. i ∈ J ⟶ x i = 0)	335		0.05	
+vectors	vecs_mem	ok		x ∈ vecs J ⟷ (∀i. ¬(i ∈ J) ⟶ x i = 0)	25		0.01	
+vectors	vec_space_nset	ok		nset (vec_space J) = vecs J	17		0.01	
+vectors	vec_space_norm	ok		nnorm (vec_space J) x = vec_norm J x	19		0.00	
+vectors	coord_space_nset	ok		nset (coord_space J) = univ	17		0.00	
+vectors	coord_space_norm	ok		nnorm (coord_space J) x = vec_norm J x	19		0.00	
+vectors	vec_zero_at	ok		scale 0 x i = 0	6		0.00	
+vectors	vecs_zero	ok		scale 0 x ∈ vecs J	9		0.00	
+vectors	vecs_add	ok		x ∈ vecs J ⟶ y ∈ vecs J ⟶ x + y ∈ vecs J	138		0.02	
+vectors	vecs_scale	ok		x ∈ vecs J ⟶ scale s x ∈ vecs J	30		0.01	
+vectors	is_vset_vec	ok		is_vset (vecs J)	46		0.01	
+vectors	is_norm_vec	ok		finite J ⟶ is_norm S (λx. vec_norm J x)	96		0.03	
+vectors	vec_norm_fun	ok		nnorm (vec_space J) = (λx. vec_norm J x)	30		0.00	
+vectors	coord_norm_fun	ok		nnorm (coord_space J) = (λx. vec_norm J x)	30		0.00	
+vectors	is_nspace_vec_space	ok		finite J ⟶ is_nspace (vec_space J)	31		0.01	
+vectors	is_nspace_coord_space	ok		finite J ⟶ is_nspace (coord_space J)	31		0.01	
+vectors	is_definite_vec_space	ok		finite J ⟶ is_definite (vec_space J)	79		0.03	
+vectors	ns_dist_metric	ok		is_nspace V ⟶ is_definite V ⟶ is_metric_space (Pair (nset V) (λp. nnorm V (pair_fst p - pair_snd p)))	373		0.17	
+vectors	nmetric_mspace	ok		is_nspace V ⟶ is_definite V ⟶ mspace (nmetric V) = nset V	23		0.01	
+vectors	nmetric_mdist	ok		is_nspace V ⟶ is_definite V ⟶ mdist (nmetric V) (Pair x y) = nnorm V (x - y)	55		0.02	
+vectors	nlimit_limitin	ok		is_nspace V ⟶ is_definite V ⟶ l ∈ nset V ⟶ (∀t. f t ∈ nset V) ⟶ nlimit V f l net ⟷ limitin (mtopology (nmetric V)) f l net	502		0.25	
+vectors	reallim_shift	ok		tendsto_real (λt. f t - l) 0 net ⟷ tendsto_real f l net	140		0.02	
+vectors	nlimit_real_line	ok		nlimit real_line f l net ⟷ tendsto_real f l net	66		0.01	
+vectors	nlimit_vec_space	ok		finite J ⟶ nlimit (vec_space J) f l net ⟷ (∀i. i ∈ J ⟶ tendsto_real (λt. f t i) (l i) net)	411		0.09	
+vectors	bounded_linear_mult	ok		bounded_linear real_line real_line (λu. c0 * u)	215		0.04	
+vectors	has_frechet_real	ok		has_frechet real_line real_line f (λu. f1 * u) x s ⟷ has_real_derivative f f1 (within (atreal x) s)	2190		0.75	
+vectors	vec_cut_at	ok		vec_cut J x i = (if i ∈ J then x i else 0)	7		0.01	
+vectors	vec_cut_on	ok		i ∈ J ⟶ vec_cut J x i = x i	10		0.00	
+vectors	vec_cut_off	ok		¬(i ∈ J) ⟶ vec_cut J x i = 0	10		0.00	
+vectors	vec_cut_in	ok		vec_cut J x ∈ vecs J	11		0.01	
+vectors	vec_cut_id	ok		x ∈ vecs J ⟶ vec_cut J x = x	55		0.02	
+vectors	vec_dot_cong_right	ok		(∀i. i ∈ J ⟶ y i = z i) ⟶ vec_dot J x y = vec_dot J x z	51		0.01	
+vectors	vec_norm_cut	ok		vec_norm J (vec_cut J x) = vec_norm J x	35		0.01	
+vectors	vec_cut_add	ok		vec_cut J (x + y) = vec_cut J x + vec_cut J y	226		0.07	
+vectors	vec_cut_scale	ok		vec_cut J (scale s x) = scale s (vec_cut J x)	210		0.05	
+vectors	bounded_linear_cut	ok		finite J ⟶ bounded_linear (coord_space J) (vec_space J) (vec_cut J)	198		0.06	
+vectors	has_frechet_cut	ok		finite J ⟶ is_nspace W ⟶ (∀y. y ∈ vecs J ⟶ f y ∈ nset W) ⟶ has_frechet (vec_space J) W f h (vec_cut J x) univ ⟶ has_frechet (coord_space J) W (λy. f (vec_cut J y)) (λu. h (vec_cut J u)) x univ	97		0.05	
+vectors	matrix_at	ok		matrix_map J K A x k = vec_cut K (λk1. vec_dot J (A k1) x) k	5		0.00	
+vectors	matrix_in	ok		matrix_map J K A x ∈ vecs K	13		0.00	
+vectors	matrix_on	ok		k ∈ K ⟶ matrix_map J K A x k = vec_dot J (A k) x	28		0.01	
+vectors	matrix_off	ok		¬(k ∈ K) ⟶ matrix_map J K A x k = 0	10		0.00	
+vectors	matrix_add	ok		finite J ⟶ matrix_map J K A (x + y) = matrix_map J K A x + matrix_map J K A y	229		0.08	
+vectors	matrix_scale	ok		matrix_map J K A (scale s x) = scale s (matrix_map J K A x)	210		0.07	
+vectors	bounded_linear_matrix	ok		finite J ⟶ finite K ⟶ bounded_linear (vec_space J) (vec_space K) (matrix_map J K A)	322		0.12	
+vectors	bounded_linear_dot	ok		finite J ⟶ bounded_linear (vec_space J) real_line (vec_dot J c0)	127		0.06	
+vectors	gradient_square	ok		finite J ⟶ c0 ∈ vecs J ⟶ has_gradient J (λx. vec_dot J x x) (scale 2 c0) c0 D	1011		0.25	
+vectors	gradient_least_squares	ok		finite J ⟶ finite K ⟶ c0 ∈ vecs J ⟶ has_frechet (vec_space J) real_line (λy. vec_dot K (matrix_map J K A y) (matrix_map J K A y)) (λu. 2 * vec_dot K (matrix_map J K A c0) (matrix_map J K A u)) c0 univ	204		0.11	
+vectors	gradient_least_squares_rn	ok		c0 ∈ vecs ({i. i < n}) ⟶ has_frechet (vec_space ({i. i < n})) real_line (λx. vec_dot ({k. k < m}) (matrix_map ({i. i < n}) ({k. k < m}) A x) (matrix_map ({i. i < n}) ({k. k < m}) A x)) (λu. 2 * vec_dot ({k. k < m}) (matrix_map ({i. i < n}) ({k. k < m}) A c0) (matrix_map ({i. i < n}) ({k. k < m}) A u)) c0 univ	12		0.01	
+vectors	gradient_along	ok		finite J ⟶ x ∈ vecs J ⟶ i ∈ J ⟶ has_gradient J f g x univ ⟶ (∀t. ∀j. path t j = (if j = i then t else x j)) ⟶ (∀j. e0 j = (if j = i then 1 else 0)) ⟶ has_real_derivative (λt. f (path t)) (g i) (atreal (x i))	1479		0.61	
+vectors	has_gradient_partial	ok		finite J ⟶ x ∈ vecs J ⟶ i ∈ J ⟶ has_gradient J f g x univ ⟶ has_real_derivative (λt. f (λj. if j = i then t else x j)) (g i) (atreal (x i))	100		0.02	
 realseries	has_limsup_transform	ok		eventually (λx. f x = g x) net ⟶ has_limsup f l net ⟶ has_limsup g l net	206		0.06	
 realseries	has_limsup_eventually_ubound	ok		¬(trivial_limit net) ⟶ has_limsup f l net ⟶ l < b ⟶ eventually (λx. f x < b) net	168		0.05	
 realseries	reallim_imp_has_limsup	ok		tendsto_real f l net ⟶ has_limsup f l net	1711		0.33	

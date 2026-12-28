@@ -13,6 +13,12 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   vectors with a norm: the real line, `R^J` for a set `J` of indices, or a space of functions. The
   norm may be 0 for a vector that is not 0. `nlimit` is the limit along a net, `has_frechet` the
   derivative within a set, `has_gradient` its form for real-valued functions on `R^J`.
+- **Vector calculus theorems** (library, theory `vectors`, all proved in pyproof): the spaces
+  (real line, `R^J`, functions), Cauchy-Schwarz and the norm, limits against `tendsto_real` and the
+  metric, bounded linear maps, the derivative with sum, multiple, chain rule and uniqueness, its
+  agreement with `has_real_derivative`, partial derivatives, the change to the convention that only
+  the entries in `J` count, and as worked examples the gradients of `x · x` and of least squares.
+  No new import, axiom or `sorry`.
 - **Five theorems imported from HOL Light** (library): dominated convergence and integration by
   parts for absolutely integrable functions (`realintegral`), and that `gamma` is the limit of
   Gauss's product, its reflection formula and Euler's original integral for it (`realgamma`).
