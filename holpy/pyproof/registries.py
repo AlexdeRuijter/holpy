@@ -300,6 +300,10 @@ for _a, _b, _lem in (("<=", "<=", "less_eq_trans"), ("<", "<", "lt_trans"),
 for _a, _b, _lem in (("<=", "<=", "real_le_trans"), ("<", "<", "real_lt_trans"),
                      ("<=", "<", "real_let_trans"), ("<", "<=", "real_lte_trans")):
     register_transitivity("real", _a, _b, _lem)
+for _typ in ("int", "rat"):
+    for _a, _b, _lem in (("<=", "<=", "le_trans"), ("<", "<", "lt_trans"),
+                         ("<=", "<", "let_trans"), ("<", "<=", "lte_trans")):
+        register_transitivity(_typ, _a, _b, f"{_typ}_{_lem}")
 
 
 #: Notation for a type: ``(symbol, type) -> constant``, e.g. ``("-", "ereal") -> "ereal_neg"``

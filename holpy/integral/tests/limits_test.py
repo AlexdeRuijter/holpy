@@ -278,11 +278,10 @@ class LimitsTest(unittest.TestCase):
                 res = parser.parse_expr(res)
                 self.assertEqual(l.e, res)
 
-    @unittest.expectedFailure  # WS5-A7: reduce_inf_limit result format changed, see docs/integral_test_triage.md
     def testReduceLimit(self):
         test_data = [
-            ("1 / x + (x + 1) / x", "LIM {x -> oo}. x ^ -1 * (x + 1)"),
-            ("n * ((x + 1) / x)", "n * LIM {x -> oo}. x ^ -1 * (x + 1)"),
+            ("1 / x + (x + 1) / x", "LIM {x -> oo}. (x + 1) / x"),
+            ("n * ((x + 1) / x)", "n * LIM {x -> oo}. (x + 1) / x"),
         ]
 
         conds = Conditions()

@@ -26,7 +26,7 @@ class LeanTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.items = lean.library_items("probability")
-        cls.props = {i.name: i.prop for i in cls.items if i.name in ("fekete", "borel_cantelli")}
+        cls.props = {i.name: i.prop for i in cls.items if i.name == "borel_cantelli"}
         cls.accepted = lean.load_accepted()
         cls.data = json.loads(lean.CONSTANTS_PATH.read_text("utf-8"))
 
@@ -60,11 +60,11 @@ class LeanTest(unittest.TestCase):
         self.assertEqual("unverified", lean.recheck("real.real_add_comm", record)[0])
 
     def test_a_certificate_goes_stale(self):
-        prop, needs, accepted = lean.statement("probability.fekete")
+        prop, needs, accepted = lean.statement("probability.borel_cantelli")
         record = {"source": "lean", "name": "T"}
         now = lean.certificate_hash(prop, needs, accepted, record, "commit")
         fewer = dict(list(needs.items())[1:])
-        entry = accepted.entry(next(c for c in prop.get_consts() if c.name == "seq_lim"))
+        entry = accepted.entry(next(c for c in prop.get_consts() if c.name == "prob_space"))
         entries = tuple(replace(e, definition="other") if e == entry else e
                         for e in accepted.entries)
         for changed in ((Eq(prop, prop), needs, accepted, record, "commit"),
@@ -84,10 +84,10 @@ class LeanTest(unittest.TestCase):
 
     def test_reports_name_the_source(self):
         basic.load_theory("probability")
-        groups = trust.groups_of([], inherited_of(["fekete"]))
+        groups = trust.groups_of([], inherited_of(["borel_cantelli"]))
         self.assertEqual(["import:lean"], list(groups))
         self.assertTrue(groups["import:lean"][0]["verified"])
-        self.assertIn("our Lean proof, which mentions Subadditive.tendsto_lim",
+        self.assertIn("our Lean proof, which mentions MeasureTheory.measure_setOfPred_frequently_eq_zero",
                       trust.describe(groups)[0])
 
     def test_a_type_is_what_was_read(self):
@@ -114,7 +114,7 @@ class LeanTest(unittest.TestCase):
         cache = basic.theory_cache["master"]
         for prop, proof in (("true", [{"rule": "theorem"}]), ("false", [])):
             basic.load_theory("logic")
-            other = self.parse(ty="thm", name="fekete", vars={}, prop=prop)
+            other = self.parse(ty="thm", name="borel_cantelli", vars={}, prop=prop)
             other.proof = proof
             for order in (lambda c: {"other": other_theory, **c},
                           lambda c: {**c, "other": other_theory}):
@@ -122,16 +122,16 @@ class LeanTest(unittest.TestCase):
                 basic.load_theory("probability")
                 basic.theory_cache["master"] = order(cache)
                 try:
-                    found, = inherited_of(["fekete"])
+                    found, = inherited_of(["borel_cantelli"])
                     self.assertEqual(("probability", "lean"), (found.theory, found.source))
                     basic.load_theory("realset")
                     theory.thy.unchecked_extend(other.get_extension())
-                    self.assertEqual("", "".join(i.source for i in inherited_of(["fekete"])))
+                    self.assertEqual("", "".join(i.source for i in inherited_of(["borel_cantelli"])))
                 finally:
                     basic.theory_cache["master"] = cache
 
     def test_equal_text_about_other_constants_is_not_the_import(self):
-        """Another theory defines ``seq_lim`` differently and states ``fekete`` word for word."""
+        """Another theory defines ``prob_space`` differently and states ``borel_cantelli`` word for word."""
         cache = basic.theory_cache["master"]
         with theory.fresh_theory():
             basic.load_theory("realset")
@@ -139,11 +139,17 @@ class LeanTest(unittest.TestCase):
             for data in (
                     {"ty": "def", "name": "seq_lim", "type": "(nat => real) => real => bool",
                      "prop": "seq_lim u l <--> false"},
-                    {"ty": "def", "name": "subadditive", "type": "(nat => real) => bool",
-                     "prop": "subadditive u <--> true"},
-                    {"ty": "thm", "name": "fekete", "vars": {"u": "nat => real"},
-                     "prop": "subadditive u --> (?b. !n. b <= u n / of_nat n) --> "
-                             "(?l. seq_lim (%n. u n / of_nat n) l)"},
+                    {"ty": "def", "name": "psum", "type": "(nat => real) => nat => real",
+                     "prop": "psum u n = 0"},
+                    {"ty": "def", "name": "prob_space",
+                     "type": "'a set set => ('a set => real) => bool",
+                     "prop": "prob_space M P <--> true"},
+                    {"ty": "thm", "name": "borel_cantelli",
+                     "vars": {"M": "'a set set", "P": "'a set => real", "A": "nat => 'a set",
+                              "b": "real"},
+                     "prop": "prob_space M P --> (!n. A n Mem M) --> "
+                             "(!n. psum (%i. P (A i)) n <= b) --> "
+                             "P {x. !N::nat. ?n. N <= n & x Mem A n} = 0"},
                     {"ty": "thm", "name": "expect", "vars": {}, "prop": "nonsense"}):
                 item = server_items.parse_item(data)
                 content.append(item)
@@ -155,10 +161,10 @@ class LeanTest(unittest.TestCase):
                 basic.theory_cache["master"] = order
                 try:
                     theory.thy = fake
-                    found, = inherited_of(["fekete"])
+                    found, = inherited_of(["borel_cantelli"])
                     self.assertEqual(("other", ""), (found.theory, found.source))
                     basic.load_theory("probability")
-                    found, = inherited_of(["fekete"])
+                    found, = inherited_of(["borel_cantelli"])
                     self.assertEqual(("probability", "lean"), (found.theory, found.source))
                     self.assertEqual((), inherited_of(["expect"]))
                 finally:
@@ -168,19 +174,19 @@ class LeanTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             data = json.loads(Path(basic.user_file("probability")).read_text("utf-8"))
             for item in data["content"]:
-                if item["name"] == "fekete":
-                    item["prop"] = "?l. seq_lim u l"
+                if item["name"] == "borel_cantelli":
+                    item["prop"] = "P (A 0) = b"
             Path(d, "probability.json").write_text(json.dumps(data), "utf-8")
-            self.assertEqual("verified", trust._certificate("probability", "fekete", "lean")[0])
+            self.assertEqual("verified", trust._certificate("probability", "borel_cantelli", "lean")[0])
             with mock.patch.dict(basic.theory_cache, clear=True), mock.patch.object(
                     basic, "user_file", lambda n, *a, f=basic.user_file:
                     str(Path(d, "probability.json")) if n == "probability" else f(n, *a)):
-                self.assertEqual("stale", trust._certificate("probability", "fekete", "lean")[0])
+                self.assertEqual("stale", trust._certificate("probability", "borel_cantelli", "lean")[0])
         basic.load_theory("probability")
 
     def test_obligations_follow_definitions(self):
-        found = self.obligations(self.props["fekete"])
-        for name in ("seq_lim_def", "real_divide_def", "real_inv_0", "nat_one_def",
+        found = self.obligations(self.props["borel_cantelli"])
+        for name in ("prob_space_def", "seq_lim_def", "real_inv_0", "nat_one_def",
                      "abs_def.real", "classical", "extension", "sup_conj"):
             self.assertIn(name, found)
 
@@ -321,9 +327,9 @@ class LeanTest(unittest.TestCase):
 
     def test_only_names_reach_the_script(self):
         with self.assertRaises(ValueError):
-            build.script({"fekete": (self.props["fekete"], "by simp")})
+            build.script({"borel_cantelli": (self.props["borel_cantelli"], "by simp")})
 
-    def report(self, name="fekete"):
+    def report(self, name="borel_cantelli"):
         """An honest report about one statement, with what it needs."""
         props = {name: self.props[name]}
         needs = {name: self.obligations(props[name])}
@@ -333,7 +339,7 @@ class LeanTest(unittest.TestCase):
                 props, needs, self.accepted)
 
     def test_judge(self):
-        name = "fekete"
+        name = "borel_cantelli"
         report, *rest = self.report()
         self.assertEqual({name: "ok"}, build.judge(report, *rest))
         for key in (name, "obligation.real_inv_0"):

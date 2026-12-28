@@ -121,7 +121,7 @@ class _Sets:
         if not isinstance(g.target, ast.Name):
             raise PyProofError(f"{self.loc(g)}: `for` needs a single variable name")  # type: ignore[attr-defined]
         dom = self.domain(g.iter)  # type: ignore[attr-defined]
-        x = Var(g.target.id, dom.var_type)
+        x = self.variable(g.target, g.target.id, dom.var_type)  # type: ignore[attr-defined]
         conds = [self.with_vars([x], c) for c in g.ifs]  # type: ignore[attr-defined]
         for c, src in zip(conds, g.ifs):
             if c.get_type() != BoolType:
@@ -176,6 +176,9 @@ class _Sets:
         if T is None:
             raise PyProofError(f"{self.loc(e)}: `{ast.unparse(e.comparators[0])}` is not a "  # type: ignore[attr-defined]
                                f"set (it has type {r[1].get_type()}), so `in` does not apply")
+        if T.get_stvars() and not l[1].get_type().get_stvars():  # `x in univ`: the type of x
+            r = (r[0], r[1].subst_type(T.match(l[1].get_type())), r[2])
+            T = l[1].get_type()
         if self.is_lit(l[0]) and l[1].get_type() != T:  # type: ignore[attr-defined]
             l = self.literal_as(l, T)
         if l[1].get_type() != T:

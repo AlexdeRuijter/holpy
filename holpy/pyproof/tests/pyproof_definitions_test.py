@@ -235,22 +235,22 @@ class InheritedTest(unittest.TestCase):
         from holpy.pyproof.inherited import inherited_of
         from holpy.pyproof.module import Verdict
         basic.load_theory("real")
-        deps = {d.name: d for d in inherited_of({"real_le_max", "real_abs_neg", "conjI"})}
+        deps = {d.name: d for d in inherited_of({"real_le_max", "sqrt_unique", "conjI"})}
         # real_le_max is proved, from an ordered-field axiom stored without a proof
         self.assertNotIn("real_le_max", deps)
         self.assertEqual((deps["real_le_total"].status, deps["real_le_total"].via),
                          ("no proof", "real_le_max"))
         self.assertFalse(deps["real_le_total"].oracle)
-        # cited directly and proved in the library with z3
-        self.assertEqual((deps["real_abs_neg"].status, deps["real_abs_neg"].via),
-                         ("oracle: z3", "direct"))
-        self.assertTrue(deps["real_abs_neg"].oracle)
+        # cited directly and proved in the library with real_norm
+        self.assertEqual((deps["sqrt_unique"].status, deps["sqrt_unique"].via),
+                         ("oracle: real_norm", "direct"))
+        self.assertTrue(deps["sqrt_unique"].oracle)
         self.assertNotIn("conjI", deps)  # an axiom of the logic is not a gap
         v = Verdict("checked", inherited=tuple(deps.values()))
         self.assertFalse(v.trusted)
         self.assertFalse(v.self_contained)
-        self.assertIn("real_abs_neg", [d.name for d in v.inherited_oracles])
-        self.assertIn("[oracle] real_abs_neg (real): oracle: z3", v.describe())
+        self.assertIn("sqrt_unique", [d.name for d in v.inherited_oracles])
+        self.assertIn("[oracle] sqrt_unique (real): oracle: real_norm", v.describe())
 
     def test_a_proof_from_proved_theorems_only_is_self_contained(self) -> None:
         from holpy.pyproof.inherited import inherited_of
@@ -259,6 +259,27 @@ class InheritedTest(unittest.TestCase):
         self.assertEqual(inherited_of({"de_morgan_thm1", "conj_true_left", "imp_disj_eq"}), ())
         self.assertTrue(Verdict("checked").self_contained)
         self.assertIn("every library theorem it rests on is proved", Verdict("checked").describe())
+
+    def test_a_type_definition_rests_on_its_witness(self) -> None:
+        from holpy.kernel import theory
+        from holpy.pyproof.inherited import inherited_of
+        from holpy.server import items
+        basic.load_theory("nat")
+        content = []
+        for data in ({"ty": "thm", "name": "small_ex", "vars": {}, "prop": "?n::nat. n <= 2"},
+                     {"ty": "type.def", "name": "small", "args": [], "rep_type": "nat",
+                      "pred": "%n::nat. n <= 2", "witness": "small_ex",
+                      "abs": "Abs_small", "rep": "Rep_small"}):
+            item = items.parse_item(data)
+            self.assertIsNone(item.error)
+            theory.thy.unchecked_extend(item.get_extension())
+            content.append(item)
+        with mock.patch.dict(basic.theory_cache, {"typedef": {"small": {"content": content}}}):
+            for axiom in ("small_abs_rep", "small_rep_abs"):
+                with self.subTest(axiom):
+                    found, = inherited_of({axiom}, username="typedef")
+                    self.assertEqual((found.name, found.status, found.via),
+                                     ("small_ex", "no proof", axiom))
 
 
 class MisstatementTest(ModuleTestCase):

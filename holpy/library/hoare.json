@@ -540,20 +540,50 @@
       ], "prop": ["Entail (λs. I s ∧ ¬(b s)) Q ", "⟶ Valid (λs. I s ∧ b s) c I ⟶ Valid I (While b I c) Q"], "source": {"function": "while_rule", "line": 267, "module": "scripts.library_pyproofs.hoare"}, "ty": "thm", "vars": {"I": "'a ⇒ bool", "Q": "'a ⇒ bool", "b": "'a ⇒ bool", "c": "'a com"}},
     {"name": "abs_test", "num_gaps": 0, "proof": [
         {"args": "true", "id": "0", "prevs": [], "rule": "assume", "th": "true ⊢ true"},
-        {"args": "if 0 ≤ a then a = (if 0 ≤ a then a else -a) else -a = (if 0 ≤ a then a else -a)", "id": "1", "prevs": [], "rule": "z3", "th": "⊢ if 0 ≤ a then a = (if 0 ≤ a then a else -a) else -a = (if 0 ≤ a then a else -a)"},
-        {"args": "abs_def, if 0 ≤ a then a = abs a else -a = abs a", "id": "2", "prevs": ["1"], "rule": "rewrite_goal", "th": "true ⊢ if 0 ≤ a then a = abs a else -a = abs a"},
-        {"args": "", "id": "3", "prevs": ["0", "2"], "rule": "intros", "th": "⊢ true ⟶ (if 0 ≤ a then a = abs a else -a = abs a)"}
-      ], "prop": "true ⟶ (if 0 ≤ a then a = abs a else -a = abs a)", "steps": [
-        {"goal_id": "1", "method_name": "rewrite_goal", "theorem": "abs_def"},
-        {"goal_id": "1", "method_name": "z3"}
-      ], "ty": "thm", "vars": {"a": "int"}},
+        {"args": "0 ≤ a", "id": "1", "prevs": [], "rule": "assume", "th": "0 ≤ a ⊢ 0 ≤ a"},
+        {"args": "if_P, {'a: bool, P: 0 ≤ a, x: a = a, y: -a = a}", "id": "2", "prevs": ["1"], "rule": "apply_theorem_for", "th": "0 ≤ a ⊢ (if 0 ≤ a then a = a else -a = a) ⟷ a = a"},
+        {"args": "if_P, {'a: int, P: 0 ≤ a, x: a, y: -a}", "id": "3", "prevs": ["1"], "rule": "apply_theorem_for", "th": "0 ≤ a ⊢ (if 0 ≤ a then a else -a) = a"},
+        {"args": "¬(if 0 ≤ a then a = (if 0 ≤ a then a else -a) else -a = (if 0 ≤ a then a else -a))", "id": "4", "prevs": [], "rule": "assume", "th": "¬(if 0 ≤ a then a = (if 0 ≤ a then a else -a) else -a = (if 0 ≤ a then a else -a)) ⊢ ¬(if 0 ≤ a then a = (if 0 ≤ a then a else -a) else -a = (if 0 ≤ a then a else -a))"},
+        {"args": "¬(a = a)", "id": "5", "prevs": ["2", "3", "4"], "rule": "congruence", "th": "0 ≤ a, ¬(if 0 ≤ a then a = (if 0 ≤ a then a else -a) else -a = (if 0 ≤ a then a else -a)) ⊢ ¬(a = a)"},
+        {"args": "a", "id": "6", "prevs": [], "rule": "reflexive", "th": "⊢ a = a"},
+        {"args": "negE", "id": "7", "prevs": ["5", "6"], "rule": "apply_theorem", "th": "0 ≤ a, ¬(if 0 ≤ a then a = (if 0 ≤ a then a else -a) else -a = (if 0 ≤ a then a else -a)) ⊢ false"},
+        {"args": "0 ≤ a", "id": "8", "prevs": ["7"], "rule": "implies_intr", "th": "¬(if 0 ≤ a then a = (if 0 ≤ a then a else -a) else -a = (if 0 ≤ a then a else -a)) ⊢ 0 ≤ a ⟶ false"},
+        {"args": "¬(0 ≤ a)", "id": "9", "prevs": [], "rule": "assume", "th": "¬(0 ≤ a) ⊢ ¬(0 ≤ a)"},
+        {"args": "if_not_P, {'a: bool, P: 0 ≤ a, x: a = -a, y: -a = -a}", "id": "10", "prevs": ["9"], "rule": "apply_theorem_for", "th": "¬(0 ≤ a) ⊢ (if 0 ≤ a then a = -a else -a = -a) ⟷ -a = -a"},
+        {"args": "if_not_P, {'a: int, P: 0 ≤ a, x: a, y: -a}", "id": "11", "prevs": ["9"], "rule": "apply_theorem_for", "th": "¬(0 ≤ a) ⊢ (if 0 ≤ a then a else -a) = -a"},
+        {"args": "¬(-a = -a)", "id": "12", "prevs": ["10", "11", "4"], "rule": "congruence", "th": "¬(0 ≤ a), ¬(if 0 ≤ a then a = (if 0 ≤ a then a else -a) else -a = (if 0 ≤ a then a else -a)) ⊢ ¬(-a = -a)"},
+        {"args": "-a", "id": "13", "prevs": [], "rule": "reflexive", "th": "⊢ -a = -a"},
+        {"args": "negE", "id": "14", "prevs": ["12", "13"], "rule": "apply_theorem", "th": "¬(0 ≤ a), ¬(if 0 ≤ a then a = (if 0 ≤ a then a else -a) else -a = (if 0 ≤ a then a else -a)) ⊢ false"},
+        {"args": "¬(0 ≤ a)", "id": "15", "prevs": ["14"], "rule": "implies_intr", "th": "¬(if 0 ≤ a then a = (if 0 ≤ a then a else -a) else -a = (if 0 ≤ a then a else -a)) ⊢ ¬(0 ≤ a) ⟶ false"},
+        {"args": "classical_cases, {A: 0 ≤ a, C: false}", "id": "16", "prevs": ["8", "15"], "rule": "apply_theorem_for", "th": "¬(if 0 ≤ a then a = (if 0 ≤ a then a else -a) else -a = (if 0 ≤ a then a else -a)) ⊢ false"},
+        {"args": "falseE, {A: if 0 ≤ a then a = (if 0 ≤ a then a else -a) else -a = (if 0 ≤ a then a else -a)}", "id": "17", "prevs": ["16"], "rule": "apply_theorem_for", "th": "¬(if 0 ≤ a then a = (if 0 ≤ a then a else -a) else -a = (if 0 ≤ a then a else -a)) ⊢ if 0 ≤ a then a = (if 0 ≤ a then a else -a) else -a = (if 0 ≤ a then a else -a)"},
+        {"args": "¬(if 0 ≤ a then a = (if 0 ≤ a then a else -a) else -a = (if 0 ≤ a then a else -a))", "id": "18", "prevs": ["17"], "rule": "implies_intr", "th": "⊢ ¬(if 0 ≤ a then a = (if 0 ≤ a then a else -a) else -a = (if 0 ≤ a then a else -a)) ⟶ (if 0 ≤ a then a = (if 0 ≤ a then a else -a) else -a = (if 0 ≤ a then a else -a))"},
+        {"args": "contradiction", "id": "19", "prevs": ["18"], "rule": "apply_theorem", "th": "⊢ if 0 ≤ a then a = (if 0 ≤ a then a else -a) else -a = (if 0 ≤ a then a else -a)"},
+        {"args": "abs_def, if 0 ≤ a then a = abs a else -a = abs a", "id": "20", "prevs": ["19"], "rule": "rewrite_goal", "th": "true ⊢ if 0 ≤ a then a = abs a else -a = abs a"},
+        {"args": "", "id": "21", "prevs": ["0", "20"], "rule": "intros", "th": "⊢ true ⟶ (if 0 ≤ a then a = abs a else -a = abs a)"}
+      ], "prop": "true ⟶ (if 0 ≤ a then a = abs a else -a = abs a)", "ty": "thm", "vars": {"a": "int"}},
     {"name": "max_test", "num_gaps": 0, "proof": [
         {"args": "true", "id": "0", "prevs": [], "rule": "assume", "th": "true ⊢ true"},
-        {"args": "if m ≤ n then n = (if m ≤ n then n else m) else m = (if m ≤ n then n else m)", "id": "1", "prevs": [], "rule": "z3", "th": "⊢ if m ≤ n then n = (if m ≤ n then n else m) else m = (if m ≤ n then n else m)"},
-        {"args": "max_def, if m ≤ n then n = max m n else m = max m n", "id": "2", "prevs": ["1"], "rule": "rewrite_goal", "th": "true ⊢ if m ≤ n then n = max m n else m = max m n"},
-        {"args": "", "id": "3", "prevs": ["0", "2"], "rule": "intros", "th": "⊢ true ⟶ (if m ≤ n then n = max m n else m = max m n)"}
-      ], "prop": "true ⟶ (if m ≤ n then n = max m n else m = max m n)", "steps": [
-        {"goal_id": "1", "method_name": "rewrite_goal", "theorem": "max_def"},
-        {"goal_id": "1", "method_name": "z3"}
-      ], "ty": "thm", "vars": {"m": "int", "n": "int"}}
+        {"args": "m ≤ n", "id": "1", "prevs": [], "rule": "assume", "th": "m ≤ n ⊢ m ≤ n"},
+        {"args": "if_P, {'a: bool, P: m ≤ n, x: n = n, y: m = n}", "id": "2", "prevs": ["1"], "rule": "apply_theorem_for", "th": "m ≤ n ⊢ (if m ≤ n then n = n else m = n) ⟷ n = n"},
+        {"args": "if_P, {'a: int, P: m ≤ n, x: n, y: m}", "id": "3", "prevs": ["1"], "rule": "apply_theorem_for", "th": "m ≤ n ⊢ (if m ≤ n then n else m) = n"},
+        {"args": "¬(if m ≤ n then n = (if m ≤ n then n else m) else m = (if m ≤ n then n else m))", "id": "4", "prevs": [], "rule": "assume", "th": "¬(if m ≤ n then n = (if m ≤ n then n else m) else m = (if m ≤ n then n else m)) ⊢ ¬(if m ≤ n then n = (if m ≤ n then n else m) else m = (if m ≤ n then n else m))"},
+        {"args": "¬(n = n)", "id": "5", "prevs": ["2", "3", "4"], "rule": "congruence", "th": "m ≤ n, ¬(if m ≤ n then n = (if m ≤ n then n else m) else m = (if m ≤ n then n else m)) ⊢ ¬(n = n)"},
+        {"args": "n", "id": "6", "prevs": [], "rule": "reflexive", "th": "⊢ n = n"},
+        {"args": "negE", "id": "7", "prevs": ["5", "6"], "rule": "apply_theorem", "th": "m ≤ n, ¬(if m ≤ n then n = (if m ≤ n then n else m) else m = (if m ≤ n then n else m)) ⊢ false"},
+        {"args": "m ≤ n", "id": "8", "prevs": ["7"], "rule": "implies_intr", "th": "¬(if m ≤ n then n = (if m ≤ n then n else m) else m = (if m ≤ n then n else m)) ⊢ m ≤ n ⟶ false"},
+        {"args": "¬(m ≤ n)", "id": "9", "prevs": [], "rule": "assume", "th": "¬(m ≤ n) ⊢ ¬(m ≤ n)"},
+        {"args": "if_not_P, {'a: bool, P: m ≤ n, x: n = m, y: m = m}", "id": "10", "prevs": ["9"], "rule": "apply_theorem_for", "th": "¬(m ≤ n) ⊢ (if m ≤ n then n = m else m = m) ⟷ m = m"},
+        {"args": "if_not_P, {'a: int, P: m ≤ n, x: n, y: m}", "id": "11", "prevs": ["9"], "rule": "apply_theorem_for", "th": "¬(m ≤ n) ⊢ (if m ≤ n then n else m) = m"},
+        {"args": "¬(m = m)", "id": "12", "prevs": ["10", "11", "4"], "rule": "congruence", "th": "¬(m ≤ n), ¬(if m ≤ n then n = (if m ≤ n then n else m) else m = (if m ≤ n then n else m)) ⊢ ¬(m = m)"},
+        {"args": "m", "id": "13", "prevs": [], "rule": "reflexive", "th": "⊢ m = m"},
+        {"args": "negE", "id": "14", "prevs": ["12", "13"], "rule": "apply_theorem", "th": "¬(m ≤ n), ¬(if m ≤ n then n = (if m ≤ n then n else m) else m = (if m ≤ n then n else m)) ⊢ false"},
+        {"args": "¬(m ≤ n)", "id": "15", "prevs": ["14"], "rule": "implies_intr", "th": "¬(if m ≤ n then n = (if m ≤ n then n else m) else m = (if m ≤ n then n else m)) ⊢ ¬(m ≤ n) ⟶ false"},
+        {"args": "classical_cases, {A: m ≤ n, C: false}", "id": "16", "prevs": ["8", "15"], "rule": "apply_theorem_for", "th": "¬(if m ≤ n then n = (if m ≤ n then n else m) else m = (if m ≤ n then n else m)) ⊢ false"},
+        {"args": "falseE, {A: if m ≤ n then n = (if m ≤ n then n else m) else m = (if m ≤ n then n else m)}", "id": "17", "prevs": ["16"], "rule": "apply_theorem_for", "th": "¬(if m ≤ n then n = (if m ≤ n then n else m) else m = (if m ≤ n then n else m)) ⊢ if m ≤ n then n = (if m ≤ n then n else m) else m = (if m ≤ n then n else m)"},
+        {"args": "¬(if m ≤ n then n = (if m ≤ n then n else m) else m = (if m ≤ n then n else m))", "id": "18", "prevs": ["17"], "rule": "implies_intr", "th": "⊢ ¬(if m ≤ n then n = (if m ≤ n then n else m) else m = (if m ≤ n then n else m)) ⟶ (if m ≤ n then n = (if m ≤ n then n else m) else m = (if m ≤ n then n else m))"},
+        {"args": "contradiction", "id": "19", "prevs": ["18"], "rule": "apply_theorem", "th": "⊢ if m ≤ n then n = (if m ≤ n then n else m) else m = (if m ≤ n then n else m)"},
+        {"args": "max_def, if m ≤ n then n = max m n else m = max m n", "id": "20", "prevs": ["19"], "rule": "rewrite_goal", "th": "true ⊢ if m ≤ n then n = max m n else m = max m n"},
+        {"args": "", "id": "21", "prevs": ["0", "20"], "rule": "intros", "th": "⊢ true ⟶ (if m ≤ n then n = max m n else m = max m n)"}
+      ], "prop": "true ⟶ (if m ≤ n then n = max m n else m = max m n)", "ty": "thm", "vars": {"m": "int", "n": "int"}}
   ], "description": "Hoare logic", "imports": ["function", "int"], "name": "hoare"}

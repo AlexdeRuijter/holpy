@@ -85,7 +85,9 @@ draw attention to a step.
 `report(module)` lists each theorem of a module as proved, conditional,
 unproved or axiom, with every `sorry`, axiom, import from another prover and
 oracle it rests on, and `python -m holpy.pyproof check <module>` exits
-non-zero when a proof fails or has a gap. The tutorial
+non-zero when a proof fails or has a gap. While you work on one theorem of a
+long module, `check <module> --only <theorem>` compiles that proof alone, and
+`--jobs 4` checks a whole module in four processes. The tutorial
 [`docs/tutorial/pyproof.ipynb`](docs/tutorial/pyproof.ipynb) walks through the
 language, and the docstring of `holpy.pyproof` holds its syntax table.
 
@@ -192,8 +194,10 @@ certified imports from HOL Light or Lean).
 
 ## Experimental
 
-`holpy.integral` (symbolic integration) is experimental in 0.4.0. Some of its
-tests are marked as expected failures, and its API may change.
+`holpy.integral` (symbolic integration) is experimental in 0.4.0. Its API
+may change, and three of its tests are marked as expected failures because the feature they
+test is missing (`docs/integral_test_triage.md`, which also lists what its rules do not
+check yet).
 
 ## Development
 

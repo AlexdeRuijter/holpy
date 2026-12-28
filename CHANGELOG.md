@@ -8,6 +8,35 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- **Cramér's theorem** (library, new theory `cramer`, 36 theorems) for sums of independent bounded
+  variables with the same exponential moments: the mean of `n` variables is near `x` at least with
+  probability `exp (-(n (R + e)))` for large `n` if `R` bounds `u x - log E exp (u X)` for all `u`
+  (`cramer_lower`), and at most with probability `exp (-(n R))` if `R` is below it for some `u`
+  (`cramer_upper`). Proved in HolPy, without an import or a change of measure.
+- **Products of probabilities and independence** (library, new theory `product_probability`, 84
+  items). The pi-lambda theorem for relations (`pi_lambda`), measurable slices (`tonelli_event`,
+  `tonelli_bounded`), the product of two probabilities with its uniqueness (`joint_prob_exists`,
+  `joint_prob_rectangle`, `joint_prob_only`), Fubini's theorem for bounded functions
+  (`fubini_bounded`), and for independent variables the product rule for events
+  (`indep_generated`) and for expectations of nonnegative functions (`expect_prod`).
+- **Chernoff's bound** (library, theory `concentration`): `chernoff` for sums of independent
+  variables and `chernoff_mean` for variables with the same exponential moment, proved in HolPy
+  without an import.
+- **Basic probability proved in HolPy** (library, theory `probability`). About 150 theorems from the
+  axioms of `prob_space` alone: rules for events, union bound, continuity along increasing and
+  decreasing events, limits of real sequences, measurability of sums, products, maxima, limits and
+  increasing functions of variables, existence of expectations of dominated variables, Markov's
+  inequality (`markov`), almost sure equality, monotone convergence, Beppo Levi's theorem and
+  dominated convergence. The definition `simple_var` is a helper for these proofs.
+- **Ergodic theorems** (library, new theory `ergodic`, on `probability`). Kingman's subadditive ergodic
+  theorem (`kingman`): for a measure-preserving map and a subadditive cocycle `g` with
+  `n * c <= E (g n)`, the averages `g n / n` converge almost surely, the limit is invariant, and its
+  expectation is the limit of `E (g n) / n`. It is a constant for an ergodic map
+  (`kingman_ergodic`). Birkhoff's ergodic theorem is the additive case (`birkhoff`,
+  `birkhoff_ergodic`). `kingman_stationary` and `kingman_stationary_ergodic` state the theorem for a
+  subadditive process `X m n` that is stationary in law. The theory also has almost sure statements
+  (`almost_surely`), maps that preserve probabilities and expectations (`measure_map`), generated
+  sigma-algebras and image probabilities. All 172 theorems have proofs that replay in the kernel.
 - **Measures of countable unions** (library). `has_real_measure_nested_unions` and
   `has_real_measure_countable_real_negligible_unions` in `realintegral` are proved; they were
   stated without proof. Their proofs use monotone convergence
@@ -52,9 +81,71 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   is proved in the largest one that its constants ask for.
 - **A `lambda` with its type written out** (pyproof): `Fn[T, U](lambda x: ...)` and
   `Pred[T](lambda x: ...)`, for a place where the body does not say what `x` is.
+- **Borel sets and the uniform law** (library, new theory `uniform_law`, 35 items). `borel_reals` is
+  the least sigma-algebra on the reals with the half-lines, and `uniform_prob u v A` is the measure
+  of the part of `A` in `[u, v]` divided by `v - u`. It is a probability (`uniform_space`), a bounded
+  nonnegative Borel function is integrable on `[u, v]` (`uniform_integrable`), and its expectation
+  is the integral divided by `v - u` (`uniform_expect`).
+- **`int` is constructed** (library). It was a type without a definition, and its arithmetic
+  was stated without proof. An int is now `of_nat n` or `neg_suc m` (which is `-(m + 1)`),
+  with the operations defined by cases. All 184 older statements of `int` have proofs, except
+  that three are corrected (see Fixed).
+- **Arithmetic on int** (macros and pyproof). `int_linarith` and `int_ring` move their facts
+  to the reals and are proved there, by kernel steps. In pyproof `by(linarith)`,
+  `by(nlinarith)`, `by(ring)`, `by(auto)`, chains of `<=` and `<`, and side conditions work on
+  int, and read facts on nat too.
+- **`f(a) == f(b)` by a cited `a == b`** (pyproof). `by(e)` with an equation fact `e` now
+  proves an equation whose sides differ by it.
+- **`rat` is constructed** (library), as the reals that are a quotient of two ints, with
+  `type.def`. It was a type without a definition and four statements without proof. They are
+  proved, and `rat` gains 0, 1, negation, inverse, division, powers, an order, `rat_of_int`,
+  `of_rat` and the laws of an ordered field.
+- **Arithmetic on rat** (macros and pyproof). `rat_linarith` and `rat_ring` work like those of
+  int. `by(linarith)`, `by(nlinarith)`, `by(ring)` and `by(auto)` read rat, `rat` joins the
+  casts between `int` and `real`, and `x / y` on rat is `rat_divide`.
+- **Type definitions** (trusted: `holpy/server/items.py`). A theory item `type.def` cuts a new
+  type out of an existing one: given a predicate and an earlier theorem that something
+  satisfies it, it adds the type, the two maps between the types and the two axioms of HOL's
+  `new_type_definition`. The report of what a result rests on goes through that theorem.
+- **Equations rewrite under binders** (pyproof). With `e: all(f(i) == g(i) for i in nat)`, `by(e)`
+  proves that two sums over `f` and `g` are equal, or takes `all(f(i) <= c ...)` to
+  `all(g(i) <= c ...)`. An equation with a condition is still only used outside a binder, and
+  the error says so.
+- **`by(e, h)` with an equation `h`** (pyproof): `x == y` and `f(x) == z` give `f(y) == z`. All
+  cited equations were rules before, so none could be the one to arrive at. `by(auto)` also
+  reasons with the equations among its facts.
+- **`by(linarith)` on negations, conjunctions and casts** (pyproof). It proves `~(x == 0)`,
+  `~(a <= b)` and conjunctions of comparisons, and uses facts such as `~(x == 0)`. In a claim on
+  reals it reads `real(n)` for a nat `n`: `0 <= real(n)`, `real(n + 1) == real(n) + 1`, and
+  `real(m) <= real(n)` from `m <= n`. `by(auto)` and the search for conditions of cited facts
+  use the same.
+- **`by(auto)` has a work limit** (pyproof), counted in steps, so that the outcome does not depend
+  on the machine. The error names the solver that reached it and the facts it was given.
+- **Types as domains** (pyproof): `all(P(g) for g in Fn[nat, real])`, and the same with `Set[real]`
+  and `Pred[nat]`, without `register_domain`. `x in univ` takes the type from `x`, and a numeral
+  given by keyword, `L.lemma(x=0)`, the type of the variable.
+- **`python -m holpy.pyproof check MODULE --only NAME --jobs 4`**. `--only` compiles the proof of one
+  theorem and takes the others as stated, also as `compile_module(module, only=[...])`; `--jobs`
+  splits the proofs over processes and checks at the end that no theorems cite each other in a
+  circle. A stored proof that does not read back is reported with the name of its theorem.
+- **Names stay after a block** (pyproof), as in Python. A fact named inside `if` or `for` can be
+  cited after the block, however deep it was bound: `a: Q(x) = ...` inside `for x in nat:`,
+  `if P(x):` is then "for all x, P(x) implies Q(x)". Before, only the name of the last step
+  survived, and not from a nested block. The search and the solvers do not use such a fact
+  unless it is cited. The error for a fact about a chosen value says why it ends.
+- **`a, b = h` takes a conjunction apart** (pyproof), and a step finds a part of a conjunction in
+  scope by itself: with `h: a < b and 0 < a`, `k: a < b = h` and a lemma that needs `a < b` work.
+- **`if / elif / else` with any number of branches** (pyproof).
+- **`by(blast)`** (pyproof). First-order goals with quantifiers, sets, `if`, `abs` and
+  arithmetic on nat, int, rat and real are proved by kernel steps, where only the oracle
+  `by(z3)` could do them in one step. See `docs/z3.md`.
+- **`scripts/replace_z3.py`** replaces the `z3` steps in stored proofs by kernel steps, for the
+  library or for theory files elsewhere (`--dir`).
 
 ### Changed
 
+- **Five imports from Lean replaced by HolPy proofs** (library): `expect_indicator`, `expect_add`,
+  `expect_scale`, `expect_mono` and Fekete's lemma (`fekete`). Nothing that rests on them needs Lean for them any more.
 - **`countable` is a definition** (library, `set`). It was a constant without a meaning in
   HolPy. `countable s` now says that some `f: nat ⇒ 'a` reaches every element of `s`. HOL
   Light defines `COUNTABLE s` by an injection of `s` into the naturals and proves this form
@@ -64,6 +155,19 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   no proof written in Python could cite it. Two imported statements of `realgamma`
   (`real_differentiable_atreal_recip_gamma`, `euler_has_real_integral_gamma`) are stored
   earlier, so that the statements proved from them can cite them; no statement changed.
+- 56 of the 59 `holpy.integral` tests marked as expected failures run normally again and compare
+  each result with a numerical value. Three keep the mark, each with the name of the missing
+  feature.
+- **A pyproof module's `save` writes one proof line per text line** (pyproof), like the library's
+  files. The files take about a third less space.
+- **`int` comes after `real`** (library). `real` no longer imports `int`; `int` imports
+  `real`. `of_int` and the `real_of_int_*` theorems moved from `real` to `int`, so a theory or
+  proof that uses ints next to reals must load `int`.
+  `iterate` and `realset` import `rat`, so nothing changes for the theories on top of them.
+- **No library proof uses Z3** (library). The 1,054 `z3` steps in 567 stored proofs are replaced
+  by kernel steps, without a change to any statement. Of the 3,152 theorems that had a
+  proof at that point, 2,744 rest on no oracle, before 1,270; the others use `real_norm`. The library loads and
+  replays without `z3-solver`.
 
 ### Fixed
 
@@ -77,6 +181,66 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - **A stored `compute` step checks without pyproof.** The macro was registered only when
   `holpy.pyproof` was imported, so a library proof with such a step failed when the theory
   was just loaded or replayed. Loading `nat` now registers it.
+- **Wrong results in `holpy.integral`.** The 59 tests marked as expected failures hid several
+  rules that gave a false value. Corrected: roots of a product with a negative coefficient
+  (`(-2 * x) ^ (1/2)` lost the 2), the derivatives of `cot` and `acot`, `log(exp(pi) ^ 2)`,
+  `log(x ^ 2)` for negative x, `atan(tan(x))` and `acot(cot(x))` outside the principal range,
+  the sign of `sin(a) * sin(b)`, interval bounds of products, inverses and powers, and
+  substitutions `u = g(x)` that used the wrong solution for x.
+- **Conditions of integral identities are checked** (`holpy.integral`). `x ^ n` is integrated by
+  the power rule only where `n != -1` is known, and `x != 1` no longer implies `x ^ 2 - 1 != 0`.
+  A calculation that relied on this needs the extra condition.
+- **Rules of `holpy.integral` refuse where they gave a false value.** A definite integral is
+  evaluated only if the antiderivative has a value everywhere between the bounds
+  (`INT x:[-1,1]. 1 / x ^ 2` gave -2). `LHopital` needs the form 0 / 0 or an infinite denominator,
+  a series is used only where it converges, and identities, lemmas and earlier equations are used
+  only under their conditions. Finite limits of the form 0 * oo are no longer 0
+  (`LIM {x -> 0}. x * cot(x)` is 1), and simplifying keeps the side of a one-sided limit.
+  Undefined parts inside functions and powers are reported as goals. Calculations may need extra
+  conditions; `docs/integral_test_triage.md` lists what each rule asks for, four results that hold
+  only as principal values, and what is still not checked.
+- Four entries in the lists of integrals lacked a condition: `pi / sin(m * pi)`, `pi / (4 * cos(a))`,
+  the series for `x ^ (c * x ^ a)`, and `atan(1 / x) = pi / 2 - atan(x)`, which is false for
+  negative x. So did `(a ^ x) ^ y = a ^ (x * y)`.
+- `holpy.util.poly` compares all factors of a monomial and their exponents, so equal polynomials
+  are equal whatever order their monomials were given in.
+- `holpy.integral.slagle` uses the current rules again. Dividing polynomials and eliminating
+  `abs` are still missing there.
+- **More printed proofs can be read back** (syntax). Where a type had to be written out, it could be
+  asked for on a set or list in brackets, an `if` or an image, where it is not printed. It is now
+  written on a variable inside. Expansions of stored proofs to primitive rules had such lines.
+- **A definition may use only what is already defined** (trusted: `holpy/server/items.py`).
+  Loading accepted a definition that used an overloaded constant at a type where it had no
+  definition yet. The later definition at that type could then use the first one, so that a
+  constant was defined by its own negation and `false` could be proved. `def`, `def.ind`,
+  `def.pred` and `type.def` items now refuse this, also when the use goes through other
+  definitions, through another instance of the constant's own type, or through a type that
+  does not exist yet. A second `overloaded` declaration of a constant is refused as well: it
+  forgot which instances were defined, so each could be defined again.
+- **Datatypes check their constructors** (trusted: `holpy/server/items.py`). Loading accepted
+  any constructor type and added its axioms. `K :: (foo => bool) => foo` was injective, which
+  contradicts Cantor's theorem. Now a constructor must return the datatype, its arguments must
+  be of the datatype itself or not mention it, with names that differ and no extra type
+  variables, and some constructor must have no argument of the datatype.
+- **`closed_in` of `topology`** (library) used `-` on sets, which has no definition. It uses
+  `diff` now.
+- **Three statements of `int`** (library). `sub_move_0_l` and `le_le_sub_lt` were false: they
+  now say `n - m = 0 ⟷ -m = -n` (it had `-m = n`) and conclude `p ≤ q` (it had `p < q`).
+  `int_power_1` had an int as exponent, for which there is no power; it says
+  `m ^ (1::nat) = m`.
+- **A variable with the name of a constant is refused** (pyproof), such as `one` or, with
+  `transcendentals`, `pi`. It compiled, and the stored proof was then read back with the
+  constant in place of the variable. A parameter of a definition may have such a name; the stored
+  equation uses another one.
+- **A `by(auto)` step that never ended** (pyproof). The propositional search substituted an equation
+  that contains its own side, such as `n == n / m * m + n % m`, again in every branch, so its
+  terms grew without bound. It also repeated the rewrites made before a case split; without them
+  its largest searches take a third to a tenth of the work.
+- **The `z3` step proved false statements about bound natural numbers** (oracle). A `nat` bound
+  below the outermost `∀` became an integer for Z3 without `n ≥ 0`, so `∃n::nat. n < 0` was
+  accepted, and `of_nat n` for a bound `n` became one fixed real number, so
+  `∃x::real. ∀n::nat. of_nat n ≤ x` was. A quotient of two number terms, as in `1 / (3 * 1)`,
+  was rounded to a float. All three are translated exactly now.
 
 ## [0.4.0] - 2026-12-25
 

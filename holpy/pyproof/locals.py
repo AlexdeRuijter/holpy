@@ -29,7 +29,7 @@ from holpy.pyproof.registries import AGGREGATES, RESOLVERS, UNITS
 
 #: Calls that build a value although their head is no constant of the theory.
 _VALUE_CALLS = {"all", "any", "implies", "eventually", "greater", "greater_eq", "set", "IF",
-                "The", "real", "int", "nat"}
+                "The", "real", "rat", "int", "nat"}
 
 
 class LocalValue(NamedTuple):
@@ -95,6 +95,7 @@ class _Locals:
         else:
             assert isinstance(st, ast.Assign) and isinstance(st.targets[0], ast.Name)
             name = st.targets[0].id
+        self.forget_weak(name)  # type: ignore[attr-defined]
         kind = ("a variable" if name in self.vars else "a local name" if name in self.locals
                 else "a fact" if name in self.names else None)
         if kind is not None:

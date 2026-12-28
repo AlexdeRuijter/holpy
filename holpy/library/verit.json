@@ -212,4 +212,4 @@
       ], "prop": "k > 0 ⟶ k * x ≥ c ⟶ k * lb < c ⟶ k * lb + k > c ⟶ k * x ≥ k * lb + k", "steps": [
         {"fact_ids": ["0", "1", "2"], "goal_id": "3", "method_name": "z3"}
       ], "ty": "thm", "vars": {"c": "int", "k": "int", "lb": "int", "x": "int"}}
-  ], "description": "Schematic verit proof rule.", "imports": ["real"], "name": "verit"}
+  ], "description": "Schematic verit proof rule.", "imports": ["int"], "name": "verit"}

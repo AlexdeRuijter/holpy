@@ -9,6 +9,19 @@ from holpy.integral import interval
 from holpy.integral.interval import Interval
 
 
+def limit_condition(e: Expr) -> Expr:
+    """Condition on the variable of the limit e that holds near the limit point.
+
+    The value at the point itself does not matter for the limit.
+    """
+    var = expr.Var(e.var)
+    if e.lim == expr.POS_INF:
+        return expr.Op(">", var, expr.Const(0))
+    if e.lim == expr.NEG_INF:
+        return expr.Op("<", var, expr.Const(0))
+    return expr.Op({"+": ">", "-": "<", None: "!="}[e.drt], var, e.lim)
+
+
 class Conditions:
     """A condition is represented by a list of boolean expressions."""
     def __init__(self, conds=None):
@@ -59,11 +72,23 @@ class Conditions:
         return res
     
     def check_condition(self, cond: Expr) -> bool:
+        """Return whether conditions imply cond."""
+        if cond in self.data:
+            return True
+        if cond.is_not_equals():
+            return self.is_not_equal(cond.args[0], cond.args[1])
+        if cond.is_fun() and cond.func_name == 'isInt':
+            return self.is_integer(cond.args[0])
         res = Interval.from_condition(cond)
         if res:
             e, interval = res
             interval2 = self.get_bounds_for_expr(e)
-            return interval2.contained_in(interval)
+            if interval2.contained_in(interval):
+                return True
+        for op, check in (('>', self.is_greater), ('<', self.is_less),
+                          ('>=', self.is_not_less), ('<=', self.is_not_greater)):
+            if cond.is_op() and cond.op == op:
+                return check(cond.args[0], cond.args[1])
         return False
 
     def is_positive(self, e: Expr) -> bool:
@@ -131,14 +156,13 @@ class Conditions:
 
     def is_nonzero(self, e: Expr) -> bool:
         """Return whether conditions imply e is nonzero."""
-        from holpy.integral.poly import normalize
         if e.is_const():
             return e != expr.Const(0)
         elif e.is_op():
             if e.is_times():
                 return self.is_nonzero(e.args[0]) and self.is_nonzero(e.args[1])
             elif e.is_power():
-                if self.is_positive(e.args[0]):
+                if self.is_nonzero(e.args[0]):
                     return True
         elif e.is_fun():
             if e.func_name == 'sqrt':
@@ -146,7 +170,11 @@ class Conditions:
                     return True
                 else:
                     return False
-            elif e.func_name in ['cosh', 'exp', 'pi', 'G']:
+            elif e.func_name == 'log':
+                if self.is_positive(e.args[0]) and self.is_not_equal(e.args[0], expr.Const(1)):
+                    return True
+            elif e.func_name in ['cosh', 'exp', 'pi', 'G', 'Gamma', 'sec', 'csc']:
+                # Gamma, sec and csc have no zeros where they are defined
                 return True
             elif e.func_name == 'abs':
                 if self.is_nonzero(e.args[0]):
@@ -155,7 +183,7 @@ class Conditions:
             if cond.is_not_equals():
                 if cond.args[0] == e and cond.args[1] == expr.Const(0):
                     return True
-                elif normalize(e.replace(cond.args[0], cond.args[1]), self) == expr.Const(0):
+                elif self._is_multiple_of_difference(e, cond.args[0], cond.args[1]):
                     return True
         if self.is_positive(e):
             return True
@@ -163,17 +191,48 @@ class Conditions:
             return True
         return False
 
+    def _is_multiple_of_difference(self, e: Expr, a: Expr, b: Expr) -> bool:
+        """Whether e = c * (a - b) for a number c other than 0.
+
+        It is not enough that e is 0 where a = b: x ^ 2 - 1 is 0 at x = 1, but also at x = -1.
+        """
+        from holpy.integral.poly import normalize
+        from holpy.integral.solve import extract_linear
+        var = expr.Var("_v")
+        linear = extract_linear(e.replace(a, var), var.name)
+        if linear is None:
+            return False
+        c = normalize(linear[0], self)
+        return c.is_const() and c.val != 0 and \
+            normalize(e.replace(a, b), self) == expr.Const(0)
+
+    def is_integer(self, e: Expr) -> bool:
+        """Return whether conditions imply e is an integer.
+
+        A variable is an integer if there is a condition isInt(x), such as for the index of a
+        summation.
+        """
+        if expr.is_int(e) in self.data:
+            return True
+        if e.is_const():
+            return e.val == int(e.val)
+        if e.is_plus() or e.is_minus() or e.is_uminus() or e.is_times():
+            return all(self.is_integer(arg) for arg in e.args)
+        return False
+
     def is_greater(self, e1: Expr, e2: Expr) -> bool:
-        return self.is_positive(e1 - e2)
+        return self.is_positive(e1 if e2 == expr.Const(0) else e1 - e2)
 
     def is_less(self, e1: Expr, e2:Expr) -> bool:
-        return self.is_negative(e1 - e2)
+        return self.is_negative(e1 if e2 == expr.Const(0) else e1 - e2)
 
     def is_not_less(self, e1:Expr, e2:Expr):
-        return self.is_not_negative(e1 - e2)
+        return self.is_not_negative(e1 if e2 == expr.Const(0) else e1 - e2)
 
     def is_not_greater(self, e1:Expr, e2:Expr):
-        return self.is_not_positive(e1 - e2)
+        return self.is_not_positive(e1 if e2 == expr.Const(0) else e1 - e2)
 
     def is_not_equal(self, e1: Expr, e2: Expr):
+        if e2 == expr.Const(0):
+            return self.is_nonzero(e1)
         return self.is_nonzero(e1 - e2)

@@ -40,6 +40,7 @@ import holpy.logic.basic  # loads the real theory and its macro modules
 import holpy.logic.logic
 import holpy.logic.tactic
 import holpy.macros.induct
+import holpy.macros.embedded
 import holpy.macros.linarith
 import holpy.macros.mp_arith.macro
 import holpy.macros.semiring
@@ -52,6 +53,7 @@ import holpy.prover.z3wrapper  # noqa: F401  (registers z3)
 from holpy.kernel import theory
 from holpy.kernel.macro import Macro
 from holpy.kernel.proof import Proof
+from holpy.kernel.term import Term
 from holpy.logic import basic, context
 from holpy.server import items
 from holpy.syntax import parser, printer
@@ -157,6 +159,11 @@ TEST_SAMPLES: dict[str, tuple[str, dict[str, str], str]] = {
     ),
     # holpy/macros/tests/congruence_test.py
     "congruence": ("nat", {"a": "nat", "f": "nat => nat"}, "f (f (f a)) = a"),
+    # holpy/macros/tests/embedded_test.py
+    "int_linarith": ("int", {"i": "int", "j": "int"}, "i + 1 ≤ j"),
+    "int_ring": ("int", {"i": "int", "j": "int"}, "i + j = j + i"),
+    "rat_linarith": ("rat", {"x": "rat", "y": "rat"}, "x ≤ y"),
+    "rat_ring": ("rat", {"x": "rat", "y": "rat"}, "x * y = y * x"),
     "real_linarith_cert": ("real", {"x": "real", "y": "real"}, "1 1, false"),
     # holpy/macros/tests/mp_arith_test.py::PlanTest
     "mp_arith": ("real", {"x": "real", "y": "real"}, "x ≤ y ∨ y ≤ x"),
@@ -313,7 +320,11 @@ def _scan_library(
                     if seq.th is not None:
                         th_by_id[str(seq.id)] = seq.th
 
-                    if seq.rule in macros and seq.rule not in rule3:
+                    # a stored line can give the type of a variable that is not declared:
+                    # the printer for one argument does not, so take another sample
+                    declared = not isinstance(seq.args, Term) or all(
+                        v.name in context.ctxt.vars for v in seq.args.get_vars())
+                    if seq.rule in macros and seq.rule not in rule3 and declared:
                         rule3[seq.rule] = _round_trip(seq.rule, seq.args)
             except Exception as exc:
                 proof_ok = False

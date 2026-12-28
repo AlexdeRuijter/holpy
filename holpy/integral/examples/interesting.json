@@ -119,6 +119,9 @@
         {
             "type": "problem",
             "expr": "(INT x:[0,oo]. x^2 / (x^4 + 2*x^2*cos(2*a) + 1)) = pi / (4 * cos(a))",
+            "conds": [
+                "cos(a) > 0"
+            ],
             "path": "partialFraction03"
         },
         {
@@ -602,6 +605,9 @@
         {
             "type": "problem",
             "expr": "(INT x:[0,1]. x^(c*x^a)) = SUM(k,0,oo,(-c)^k / (k*a+1)^(k+1))",
+            "conds": [
+                "a >= 0"
+            ],
             "path": "BernoulliIntegral"
         },
         {

@@ -2,11 +2,13 @@
 
 import traceback
 import itertools
+from collections import Counter
+from collections.abc import Iterator
 from copy import copy
 
-from holpy.kernel.type import TVar, TConst, TFun, BoolType
+from holpy.kernel.type import Type, TVar, TConst, TFun, BoolType, TypeMatchException
 from holpy.kernel import term
-from holpy.kernel.term import Term, Var, Const, And, Implies, Not, Eq, Forall
+from holpy.kernel.term import Term, Var, Const, And, Implies, Not, Eq, Exists, Forall
 from holpy.kernel.thm import Thm
 from holpy.kernel import theory
 from holpy.kernel import extension
@@ -40,6 +42,140 @@ def subterm_types(t):
 def term_tvars(t):
     """Return the set of type variables occurring anywhere in ``t``."""
     return set(tv for T in subterm_types(t) for tv in T.get_tvars())
+
+
+def overload_instance(name: str, T: Type) -> list[Type]:
+    """Return the types that ``T`` puts for the type variables of overloaded constant ``name``."""
+    aT = theory.thy.get_term_sig(name, stvar=True)
+    return [U for _, U in sorted(aT.match(T).items())]
+
+def type_heads(types: list[Type]) -> tuple[str, ...] | None:
+    """Return the type constructors of ``types``, or None if one of them is a type variable."""
+    return tuple(U.name for U in types) if all(U.is_tconst() for U in types) else None
+
+def defining_consts(name: str, T: Type) -> list[tuple[str, Type]]:
+    """Return the constants in the axioms that define constant ``name`` at type ``T``.
+
+    These are the equation of a ``def``, the rules of a ``def.ind`` and the case rule of a
+    ``def.pred``, read from the theory at the type instance ``T``. The list is empty if the
+    theory has no definition, as for the constructors of a datatype.
+
+    Raises
+    ------
+    ItemException
+        If the definition is for a type less general than ``T``.
+    """
+    thy = theory.thy
+    cname = thy.get_overload_const_name(name, T)
+    numbered = (cname + "_def_" + str(i) for i in itertools.count(1))
+    th_names = [cname + "_def", cname + "_cases", *itertools.takewhile(thy.has_theorem, numbered)]
+    res = []
+    for th_name in th_names:
+        if not thy.has_theorem(th_name):
+            continue
+        prop = thy.get_theorem(th_name, svar=False).prop
+        if th_name.endswith("_cases"):
+            head = prop.strip_implies()[0][0].head if prop.is_implies() else prop
+        else:
+            head = prop.lhs.head if prop.is_equals() else prop
+        if not head.is_const() or head.name != name:
+            continue  # a theorem that only has the name of a definition
+        try:
+            tyinst = head.T.convert_stvar().match(T)
+        except TypeMatchException:
+            if thy.is_overload_const(name):
+                # Defined at some instances of T only, say at nat list where T has 'a list.
+                raise ItemException("%s is defined at %s, not at all of %s" % (name, head.T, T))
+            continue
+        res.extend((c.name, c.T.convert_stvar().subst(tyinst))
+                   for c in prop.get_consts() if c != head)
+    return res
+
+def check_defined_before_use(kind: str, name: str, T: Type | None, terms: list[Term]) -> None:
+    """Check that a definition uses only what is already defined.
+
+    An overloaded constant can occur at a type where it has no definition yet. If that
+    definition came later it could use, directly or through other constants, what is
+    defined here, and then define a constant by its own negation. A type that does not
+    exist yet has the same problem. So every type in ``terms`` must exist, and every
+    constant that they rest on, through all the definitions in between, must be one of these:
+
+    * not overloaded, and not the constant being defined;
+    * overloaded, at a type where it is already declared;
+    * overloaded, at a type variable (``x < y`` rests on ``<=`` at ``'a``). What it rests on
+      is then known only at an instance. If the constant being defined is overloaded itself,
+      the types there must be smaller than its own, so that following the definitions at
+      any instance comes to an end. A type definition may not rest on such a constant,
+      because nothing records what a type rests on.
+
+    Parameters
+    ----------
+    kind : str
+        What is being defined, for the error message.
+    name : str
+        The name of the constant or type being defined.
+    T : Type or None
+        The type of the constant, or None for a type definition.
+    terms : list of Term
+        The defining terms. ``name`` at exactly the type ``T`` is skipped in them: the caller
+        checks the recursion of a definition.
+
+    Raises
+    ------
+    ItemException
+        If the terms rest on something else.
+    """
+    thy = theory.thy
+
+    def fail(c_name: str, U: Type, msg: str) -> None:
+        raise ItemException("%s %s: rests on %s :: %s, %s" % (kind, name, c_name, U, msg))
+
+    for t in terms:
+        for U in subterm_types(t):
+            thy.check_type(U)
+
+    own = None
+    if T is not None and thy.is_overload_const(name):
+        own = overload_instance(name, T)
+
+    todo = [(c.name, c.T) for t in terms for c in t.get_consts() if (c.name, c.T) != (name, T)]
+    seen = set(todo)
+    while todo:
+        c_name, U = todo.pop()
+        if thy.is_overload_const(c_name):
+            types = overload_instance(c_name, U)
+            heads = type_heads(types)
+            if heads is None:
+                if T is None:
+                    fail(c_name, U, "which has no definition yet at some types")
+                if own is not None and not smaller_types(types, own):
+                    fail(c_name, U, "whose definition could rest on this one in turn")
+                continue
+            if own is not None and c_name == name and heads == type_heads(own):
+                fail(c_name, U, "which is being defined")
+            if heads not in thy.get_data("overload")[c_name]:
+                fail(c_name, U, "which is not defined yet")
+        elif T is not None and c_name == name:
+            fail(c_name, U, "which is being defined")
+        for used in defining_consts(c_name, U):
+            if used not in seen:
+                seen.add(used)
+                todo.append(used)
+
+def smaller_types(types1: list[Type], types2: list[Type]) -> bool:
+    """Whether ``types1`` are together smaller than ``types2`` at every type instance."""
+    def var_count(types: list[Type]) -> Counter[Type]:
+        return Counter(V for U in types for V in type_leaves(U) if V.is_tvar())
+    return (sum(U.size() for U in types1) < sum(U.size() for U in types2)
+            and var_count(types1) <= var_count(types2))
+
+def type_leaves(T: Type) -> Iterator[Type]:
+    """Yield the type variables and constant types in ``T``, one entry per occurrence."""
+    if T.is_tconst() and T.args:
+        for arg in T.args:
+            yield from type_leaves(arg)
+    else:
+        yield T
 
 
 class Item:
@@ -140,6 +276,9 @@ class Constant(Item):
         try:
             self.type = parser.parse_type(data['type'])
             if self.overloaded:
+                # A second declaration would forget at which types the constant is defined.
+                if theory.thy.has_term_sig(self.name):
+                    raise ItemException("Constant %s already exists" % self.name)
                 self.cname = self.name
             else:
                 self.cname = theory.thy.get_overload_const_name(self.name, self.type)
@@ -382,6 +521,7 @@ class Definition(Item):
                 raise ItemException(
                     "Definition %s: type variables in rhs not in the type of the constant: %s" % (
                         self.name, ", ".join(sorted(str(T) for T in extra_tvars))))
+            check_defined_before_use("Definition", self.name, self.type, [self.prop.rhs])
 
         except Exception as error:
             self.type = data['type']
@@ -579,6 +719,8 @@ class Fun(Item):
 
             check_primitive_recursion(self.name, Const(self.name, self.type),
                                       [rule['prop'] for rule in self.rules])
+            check_defined_before_use("Fun", self.name, self.type,
+                                     [rule['prop'] for rule in self.rules])
 
         except Exception as error:
             self.type = data['type']
@@ -697,6 +839,8 @@ class Inductive(Item):
                         self.name, ", ".join(reserved)))
 
                 self.rules.append({'name': rule['name'], 'prop': prop})
+            check_defined_before_use("Inductive", self.name, self.type,
+                                     [rule['prop'] for rule in self.rules])
 
         except Exception as error:
             self.type = data['type']
@@ -840,6 +984,46 @@ class AxType(Item):
             'args': self.args
         }
 
+def check_constructors(T: Type, constrs: list[dict]) -> None:
+    """Check that a datatype ``T`` with the constructors ``constrs`` exists.
+
+    The constructors are added with axioms: they are injective, have different values, and
+    reach all of ``T``. These hold of the finite trees built from the constructors if
+
+    * each constructor returns ``T``, with no type variables but those of ``T``;
+    * each argument is of type ``T`` or of a type that does not mention it. With
+      ``K :: (T => bool) => T`` there would be an injection from the subsets of ``T``
+      into ``T``, against Cantor's theorem;
+    * some constructor has no argument of type ``T``, or else there is no tree at all;
+    * each argument has its own name. The axioms name the arguments, so with a shared name
+      induction would cover only equal arguments.
+
+    Raises
+    ------
+    ItemException
+        If a constructor is not of that form.
+    """
+    def fail(msg: str) -> None:
+        raise ItemException("Datatype %s: %s" % (T.name, msg))
+
+    for constr in constrs:
+        name, args = constr['name'], constr['args']
+        arg_types, res_type = constr['type'].strip_type()
+        if res_type != T:
+            fail("constructor %s must return %s, not %s" % (name, T, res_type))
+        if len(args) != len(arg_types) or len(set(args)) != len(args):
+            fail("constructor %s needs one name for each argument, all different" % name)
+        extra = set(constr['type'].get_tvars()) - set(T.get_tvars())
+        if extra:
+            fail("type variables of constructor %s that are not arguments of the type: %s" % (
+                name, ", ".join(sorted(str(U) for U in extra))))
+        for U in arg_types:
+            if U != T and any(V.is_tconst() and V.name == T.name for V in U.get_tsubs()):
+                fail("constructor %s uses the type inside the argument type %s" % (name, U))
+    if all(T in constr['type'].strip_type()[0] for constr in constrs):
+        fail("some constructor must have no argument of the type itself")
+
+
 class Datatype(Item):
     """Inductive datatypes.
     
@@ -884,6 +1068,7 @@ class Datatype(Item):
                     'cname': theory.thy.get_overload_const_name(constr['name'], constr_type),
                     'args': constr['args']
                 })
+            check_constructors(TConst(self.name, *(TVar(arg) for arg in self.args)), self.constrs)
         except Exception as error:
             self.constrs = data['constrs']
             self.error = error
@@ -1011,6 +1196,143 @@ class Datatype(Item):
             'constrs': constrs
         }
 
+class TypeDef(Item):
+    """A new type in bijection with a non-empty subset of an existing type.
+
+    This is HOL's ``new_type_definition``. The item gives the new type and
+    its type arguments, the type ``rep_type`` it is cut out of, a predicate
+    ``P`` on that type, the name of an earlier theorem ``∃x. P x`` (the
+    witness), and names for the two maps. It adds the type, the constants
+    ``abs :: rep_type ⇒ T`` and ``rep :: T ⇒ rep_type``, and two axioms:
+
+        <name>_abs_rep:  abs (rep a) = a
+        <name>_rep_abs:  P r ⟷ rep (abs r) = r
+
+    They have a model exactly when ``P`` is not empty, which is what the
+    witness says. ``P`` must be closed and must not mention a type variable
+    that is not an argument of the type, for the same reason as in a ``def``.
+    An overloaded constant in ``P`` must already be declared at the type it is
+    used at: a later definition of it could mention the new type.
+
+    A witness that has no proof is accepted, as a citation of it would be.
+    ``pyproof``'s report of what a result rests on goes through the witness.
+    """
+    def __init__(self):
+        self.ty = 'type.def'
+        self.name = None  # name of the type
+        self.args = list()  # list of type arguments
+        self.rep_type = None  # the existing type
+        self.pred = None  # predicate that cuts out the subset
+        self.witness = None  # name of the theorem that the subset is not empty
+        self.abs_name = None  # name of the map to the new type
+        self.rep_name = None  # name of the map from the new type
+        self.error = None
+
+    def _key(self):
+        return (self.ty, self.name, self.args, self.rep_type, self.pred, self.witness,
+                self.abs_name, self.rep_name, self.error)
+
+    def __eq__(self, other):
+        return isinstance(other, TypeDef) and self._key() == other._key()
+
+    def parse(self, data):
+        self.name = data['name']
+        self.args = data['args']
+        self.witness = data['witness']
+        self.abs_name, self.rep_name = data['abs'], data['rep']
+
+        try:
+            self.rep_type = parser.parse_type(data['rep_type'])
+            with context.fresh_context():
+                self.pred = parser.parse_term(data['pred'])
+            self._check()
+        except Exception as error:
+            self.rep_type = data['rep_type']
+            self.pred = data['pred']
+            self.error = error
+            self.trace = traceback.format_exc()
+
+    def _check(self):
+        """Raise ItemException unless the item is a proper type definition."""
+        def fail(msg):
+            raise ItemException("Type definition %s: %s" % (self.name, msg))
+
+        thy = theory.thy
+        if len(set(self.args)) != len(self.args):
+            fail("the type arguments must be distinct")
+        if thy.has_type_sig(self.name):
+            fail("the type already exists")
+        if self.abs_name == self.rep_name:
+            fail("the two maps must have different names")
+        for nm in (self.abs_name, self.rep_name):
+            if thy.has_term_sig(nm):
+                fail("the constant %s already exists" % nm)
+        for nm in (self.name + "_abs_rep", self.name + "_rep_abs"):
+            if thy.has_theorem(nm):
+                fail("the theorem %s already exists" % nm)
+
+        T = self.pred.get_type()
+        if T != TFun(self.rep_type, BoolType):
+            fail("the predicate has type %s, not %s" % (T, TFun(self.rep_type, BoolType)))
+        if self.pred.get_vars() or self.pred.get_svars():
+            fail("the predicate has free variables")
+        extra = term_tvars(self.pred) - set(TVar(arg) for arg in self.args)
+        if extra:
+            fail("type variables that are not arguments of the type: %s" % (
+                ", ".join(sorted(str(T) for T in extra))))
+        check_defined_before_use("Type definition", self.name, None, [self.pred])
+
+        if not thy.has_theorem(self.witness):
+            fail("there is no theorem %s" % self.witness)
+        x = Var("x", self.rep_type)
+        expected = Thm(Exists(x, self.pred(x).beta_norm()))
+        if thy.get_theorem(self.witness, svar=False) != expected:
+            fail("the theorem %s must state %s" % (self.witness, expected.prop))
+
+    def get_extension(self):
+        assert self.error is None, "get_extension"
+        T = TConst(self.name, *(TVar(arg) for arg in self.args))
+        absT, repT = TFun(self.rep_type, T), TFun(T, self.rep_type)
+        Abs, Rep = Const(self.abs_name, absT), Const(self.rep_name, repT)
+        a, r = Var("a", T), Var("r", self.rep_type)
+        return [
+            extension.TConst(self.name, len(self.args)),
+            extension.Constant(self.abs_name, absT),
+            extension.Constant(self.rep_name, repT),
+            extension.Theorem(self.name + "_abs_rep", Thm(Eq(Abs(Rep(a)), a))),
+            extension.Theorem(self.name + "_rep_abs",
+                              Thm(Eq(self.pred(r).beta_norm(), Eq(Rep(Abs(r)), r)))),
+        ]
+
+    def get_display(self):
+        T = TConst(self.name, *(TVar(arg) for arg in self.args))
+        return {
+            'ty': 'type.def',
+            'type': printer.print_type(T),
+            'rep_type': display_raw(self.rep_type) if self.error else printer.print_type(self.rep_type),
+            'pred': display_raw(self.pred) if self.error else display_term(self.pred),
+            'witness': self.witness,
+            'abs': self.abs_name,
+            'rep': self.rep_name
+        }
+
+    def parse_edit(self, edit_data):
+        T = parser.parse_type(edit_data['type'], check_type=False)
+        self.parse({**edit_data, 'name': T.name, 'args': [argT.name for argT in T.args]})
+
+    def export_json(self):
+        with global_setting(unicode=True):
+            return {
+                'ty': 'type.def',
+                'name': self.name,
+                'args': self.args,
+                'rep_type': self.rep_type if self.error else printer.print_type(self.rep_type),
+                'pred': self.pred if self.error else export_term(self.pred),
+                'witness': self.witness,
+                'abs': self.abs_name,
+                'rep': self.rep_name
+            }
+
 class Header(Item):
     """Header"""
     def __init__(self):
@@ -1057,6 +1379,7 @@ item_table = {
     'def.pred': Inductive,
     'type.ax': AxType,
     'type.ind': Datatype,
+    'type.def': TypeDef,
     'header': Header
 }
 
