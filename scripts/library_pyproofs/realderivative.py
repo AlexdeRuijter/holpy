@@ -1,4 +1,4 @@
-# ruff: noqa: F821, F722, F841
+# ruff: noqa: F821, F722, F841, F842  (F841, F842: a step that only states a fact is a local name)
 """Proofs of the ``realderivative`` theorems: derivative rules (sum, chain rule, transform)."""
 
 from __future__ import annotations

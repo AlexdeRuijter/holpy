@@ -8,6 +8,14 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- **More derivative and integral facts are proved** (library, `realderivative` and `realintegral`).
+  41 statements about derivatives, differentiability and intervals, and 37 about the integral
+  that had no proof have pyproof proofs, among them measurability of bounded open and compact
+  sets, integrability on any subinterval, integrals over finite unions and continuous additive
+  functions being linear. The fourteen facts that only the old theory `integral` had (splitting
+  at a point, difference of sets, translation) are proved in `realintegral`. No new import and no
+  statement changed; a few theorems moved after the lemmas their proofs use.
+  `real_indefinite_integral_continuous` stays without a proof.
 - **Five theorems imported from HOL Light** (library): dominated convergence and integration by
   parts for absolutely integrable functions (`realintegral`), and that `gamma` is the limit of
   Gauss's product, its reflection formula and Euler's original integral for it (`realgamma`).
