@@ -4039,6 +4039,152 @@ def absolutely_real_integrable_sup(k: Set[a], fs: Fn[real, Fn[a, real]], s: Set[
 
 
 @theorem(theory="realintegral")
+def absolutely_real_integrable_inf(k: Set[a], fs: Fn[real, Fn[a, real]], s: Set[real]):
+    given(hf=finite(k), hne=~(k == Set[a]()), h=all(implies(i in k, absolutely_real_integrable_on(lambda x: fs(x, i), s)) for i in a))
+    show(absolutely_real_integrable_on(lambda x: inf(image(fs(x), k)), s))
+    b0: ~(Set[a]() == Set[a]()) == False = auto
+    empty: implies(~(Set[a]() == Set[a]()), implies(all(implies(i in Set[a](), absolutely_real_integrable_on(lambda x: fs(x, i), s)) for i in a), absolutely_real_integrable_on(lambda x: inf(image(fs(x), Set[a]())), s))) = auto
+    for y in a:
+        for r in type(k):
+            if implies(~(r == Set[a]()), implies(all(implies(i in r, absolutely_real_integrable_on(lambda x: fs(x, i), s)) for i in a), absolutely_real_integrable_on(lambda x: inf(image(fs(x), r)), s))):
+                if ~(y in r):
+                    if finite(r):
+                        if ~(insert(y, r) == Set[a]()):
+                            if all(implies(i in insert(y, r), absolutely_real_integrable_on(lambda x: fs(x, i), s)) for i in a):
+                                yi: y in insert(y, r) = auto
+                                hy: absolutely_real_integrable_on(lambda x: fs(x, y), s) = auto
+                                for i in a:
+                                    if i in r:
+                                        ii: i in insert(y, r) = auto
+                                        ai: absolutely_real_integrable_on(lambda x: fs(x, i), s) = auto
+                                al: all(implies(i in r, absolutely_real_integrable_on(lambda x: fs(x, i), s)) for i in a) = auto
+                                if r == Set[a]():
+                                    er: r == Set[a]()
+                                    for x in real:
+                                        im: image(fs(x), insert(y, r)) == insert(fs(x, y), image(fs(x), r)) = L.image_insert
+                                        iz: image(fs(x), Set[a]()) == Set[real]() = L.image_empty
+                                        iy: image(fs(x), insert(y, r)) == insert(fs(x, y), Set[real]()) = by(im, iz, er)
+                                        U = insert(fs(x, y), Set[real]())
+                                        fu: finite(U) = L.finite_sing
+                                        ux: (fs(x, y) in U) == (fs(x, y) == fs(x, y) or fs(x, y) in Set[real]()) = L.member_insert
+                                        uin: fs(x, y) in U = by(auto, ux)
+                                        if U == Set[real]():
+                                            e0: U == Set[real]()
+                                            a0: fs(x, y) in Set[real]() = by(e0, uin)
+                                            nm: (fs(x, y) in Set[real]()) == False = L.member_empty_simp
+                                            bad0: False = by(auto, a0, nm)
+                                        une: ~(U == Set[real]()) = L.negI
+                                        for z in real:
+                                            if z in U:
+                                                mz: (z in U) == (z == fs(x, y) or z in Set[real]()) = L.member_insert
+                                                me: (z in Set[real]()) == False = L.member_empty_simp
+                                                zo: z == fs(x, y) or z in Set[real]() = by(auto, mz, z in U)
+                                                zz: z == fs(x, y) = by(blast, zo, me)
+                                                zle: fs(x, y) <= z = by(linarith, zz)
+                                        ub: all(implies(z in U, fs(x, y) <= z) for z in real) = auto
+                                        u1: fs(x, y) <= inf(U) = L.real_le_inf(une, ub)
+                                        rf: fs(x, y) <= fs(x, y) = linarith
+                                        u2: inf(U) <= fs(x, y) = L.real_inf_le(uin, rf, ub)
+                                        v: inf(U) == fs(x, y) = by(linarith, u1, u2)
+                                        w: inf(image(fs(x), insert(y, r))) == fs(x, y) = by(iy, v)
+                                    ge1: Fn[real, real](lambda x: inf(image(fs(x), insert(y, r)))) == (lambda x: fs(x, y)) = L.extension
+                                    res: absolutely_real_integrable_on(lambda x: inf(image(fs(x), insert(y, r))), s) = by(ge1, hy)
+                                else:
+                                    rne: ~(r == Set[a]())
+                                    ih: absolutely_real_integrable_on(lambda x: inf(image(fs(x), r)), s) = auto
+                                    mx: absolutely_real_integrable_on(lambda x: min(fs(x, y), inf(image(fs(x), r))), s) = L.absolutely_real_integrable_min(hy, ih)
+                                    for x in real:
+                                        T = image(fs(x), r)
+                                        U = insert(fs(x, y), T)
+                                        im: image(fs(x), insert(y, r)) == U = L.image_insert
+                                        ft: finite(T) = L.finite_image
+                                        fu: finite(U) = L.finite_insert
+                                        if ~any(v in r for v in a):
+                                            for v in a:
+                                                if v in r:
+                                                    exv: any(w in r for w in a) = by(witness=v)
+                                                    badv: False = by(auto, exv, ~any(v in r for v in a))
+                                                nv: ~(v in r) = L.negI
+                                                e2: (v in Set[a]()) == False = L.member_empty_simp
+                                                e: (v in r) == (v in Set[a]()) = by(blast, nv, e2)
+                                            er: r == Set[a]() = L.member_ext
+                                            bad: False = by(auto, er, rne)
+                                        nn: ~(~any(v in r for v in a)) = L.negI
+                                        exr: any(v in r for v in a) = by(blast, nn)
+                                        w0 = choose(exr)
+                                        wm: w0 in r = auto
+                                        rw0: fs(x, w0) == fs(x, w0) = auto
+                                        cw: fs(x, w0) == fs(x, w0) and w0 in r = L.conjI(rw0, wm)
+                                        exi: any(fs(x, w0) == fs(x, v) and v in r for v in a) = by(witness=w0)
+                                        iw: fs(x, w0) in T = by(L.in_image, exi)
+                                        if T == Set[real]():
+                                            et: T == Set[real]()
+                                            a1: fs(x, w0) in Set[real]() = by(et, iw)
+                                            nm1: (fs(x, w0) in Set[real]()) == False = L.member_empty_simp
+                                            bad1: False = by(auto, a1, nm1)
+                                        tne: ~(T == Set[real]()) = L.negI
+                                        ux: (fs(x, y) in U) == (fs(x, y) == fs(x, y) or fs(x, y) in T) = L.member_insert
+                                        uin: fs(x, y) in U = by(auto, ux)
+                                        if U == Set[real]():
+                                            e0: U == Set[real]()
+                                            a0: fs(x, y) in Set[real]() = by(e0, uin)
+                                            nm: (fs(x, y) in Set[real]()) == False = L.member_empty_simp
+                                            bad0: False = by(auto, a0, nm)
+                                        une: ~(U == Set[real]()) = L.negI
+                                        M = min(fs(x, y), inf(T))
+                                        md: M == (fs(x, y) if fs(x, y) <= inf(T) else inf(T)) = L.real_min_def
+                                        if fs(x, y) <= inf(T):
+                                            p: (fs(x, y) if fs(x, y) <= inf(T) else inf(T)) == fs(x, y) = L.if_P1
+                                            m1: M <= fs(x, y) and M <= inf(T) = by(linarith, md, p, fs(x, y) <= inf(T))
+                                        else:
+                                            q: (fs(x, y) if fs(x, y) <= inf(T) else inf(T)) == inf(T) = L.if_not_P1
+                                            m1: M <= fs(x, y) and M <= inf(T) = by(linarith, md, q, ~(fs(x, y) <= inf(T)))
+                                        ma: M <= fs(x, y) = L.conjD1(m1)
+                                        mb: M <= inf(T) = L.conjD2(m1)
+                                        for z in real:
+                                            if z in U:
+                                                mi: (z in U) == (z == fs(x, y) or z in T) = L.member_insert
+                                                zc: z == fs(x, y) or z in T = by(auto, mi, z in U)
+                                                if z == fs(x, y):
+                                                    zle: M <= z = by(linarith, ma, z == fs(x, y))
+                                                else:
+                                                    zt: z in T = by(blast, zc, ~(z == fs(x, y)))
+                                                    sf: (inf(T) <= z) == any(v in T and v <= z for v in real) = L.real_inf_le_finite
+                                                    rz: z <= z = linarith
+                                                    ex: any(v in T and v <= z for v in real) = by(witness=z)
+                                                    zs: inf(T) <= z = by(sf, ex)
+                                                    zle: M <= z = by(linarith, zs, mb)
+                                        ubm: all(implies(z in U, M <= z) for z in real) = auto
+                                        u1: M <= inf(U) = L.real_le_inf(une, ubm)
+                                        sy: (inf(U) <= fs(x, y)) == any(v in U and v <= fs(x, y) for v in real) = L.real_inf_le_finite
+                                        ry: fs(x, y) <= fs(x, y) = linarith
+                                        ey: any(v in U and v <= fs(x, y) for v in real) = by(witness=fs(x, y))
+                                        u2: inf(U) <= fs(x, y) = by(sy, ey)
+                                        for z in real:
+                                            if z in T:
+                                                mz2: (z in U) == (z == fs(x, y) or z in T) = L.member_insert
+                                                zu: z in U = by(auto, mz2, z in T)
+                                                su: (inf(U) <= z) == any(v in U and v <= z for v in real) = L.real_inf_le_finite
+                                                rz: z <= z = linarith
+                                                ex: any(v in U and v <= z for v in real) = by(witness=z)
+                                                zle: inf(U) <= z = by(su, ex)
+                                        ubt: all(implies(z in T, inf(U) <= z) for z in real) = auto
+                                        u3: inf(U) <= inf(T) = L.real_le_inf(tne, ubt)
+                                        if fs(x, y) <= inf(T):
+                                            p2: (fs(x, y) if fs(x, y) <= inf(T) else inf(T)) == fs(x, y) = L.if_P1
+                                            u4: inf(U) <= M = by(linarith, md, p2, u2)
+                                        else:
+                                            q2: (fs(x, y) if fs(x, y) <= inf(T) else inf(T)) == inf(T) = L.if_not_P1
+                                            u4: inf(U) <= M = by(linarith, md, q2, u3)
+                                        v: inf(U) == M = by(linarith, u1, u4)
+                                        w: inf(image(fs(x), insert(y, r))) == M = by(im, v)
+                                    ge2: Fn[real, real](lambda x: inf(image(fs(x), insert(y, r)))) == (lambda x: min(fs(x, y), inf(image(fs(x), r)))) = L.extension
+                                    res: absolutely_real_integrable_on(lambda x: inf(image(fs(x), insert(y, r))), s) = by(ge2, mx)
+    kk: implies(~(k == Set[a]()), implies(all(implies(i in k, absolutely_real_integrable_on(lambda x: fs(x, i), s)) for i in a), absolutely_real_integrable_on(lambda x: inf(image(fs(x), k)), s))) = induct(L.finite_induct_strong, k)
+    return kk
+
+
+@theorem(theory="realintegral")
 def has_real_integral_unions(f: Fn[real, real], i: Fn[Set[real], real], t: Set[Set[real]]):
     given(hf=finite(t), h=all(implies(s in t, has_real_integral(f, i(s), s)) for s in real_sets), hp=all(all(implies(s in t, implies(s1 in t, implies(~(s == s1), real_negligible(s & s1)))) for s1 in real_sets) for s in real_sets))
     show(has_real_integral(f, sum(t, i), Union(t)))
