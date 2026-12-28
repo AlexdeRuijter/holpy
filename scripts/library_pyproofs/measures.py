@@ -436,11 +436,11 @@ def measure_cut_sigma(D: Set[Set[a]], m: "'a set ⇒ real", E: Set[a]):
         a2: (w in {w for w in a if True}) == True = L.member_collect
         a3: (w in E) == (w in {w for w in a if True} & E) = by(auto, a1, a2)
     a4 = L.conjD1(measure_eq(hE, a3, m=m))
-    u: {w for w in a if True} in cut_sets(D, E) = by(auto, measure_cut_in(D, E, {w for w in a if True}), a4)
+    u: {w for w in a if True} in cut_sets(D, E) = by(auto, measure_cut_in(D=D, E=E, A={w for w in a if True}), a4)
     for A in sets:
         if A in cut_sets(D, E):
             x: A in cut_sets(D, E)
-            x1: A & E in D = by(auto, measure_cut_in(D, E, A), x)
+            x1: A & E in D = by(auto, measure_cut_in(D=D, E=E, A=A), x)
             x2: diff(E, A & E) in D = measure_diff(h, hE, x1)
             for w in a:
                 b1: (w in {w for w in a if ~(w in A)} & E) == ((w in {w for w in a if ~(w in A)}) & (w in E)) = L.member_inter_iff
@@ -449,13 +449,13 @@ def measure_cut_sigma(D: Set[Set[a]], m: "'a set ⇒ real", E: Set[a]):
                 b4: (w in A & E) == ((w in A) & (w in E)) = L.member_inter_iff
                 b5: (w in diff(E, A & E)) == (w in {w for w in a if ~(w in A)} & E) = by(auto, b1, b2, b3, b4)
             x3 = L.conjD1(measure_eq(x2, b5, m=m))
-            c: {w for w in a if ~(w in A)} in cut_sets(D, E) = by(auto, measure_cut_in(D, E, {w for w in a if ~(w in A)}), x3)
+            c: {w for w in a if ~(w in A)} in cut_sets(D, E) = by(auto, measure_cut_in(D=D, E=E, A={w for w in a if ~(w in A)}), x3)
     for S in setseqs:
         if all(S(n) in cut_sets(D, E) for n in nat):
             y: all(S(n) in cut_sets(D, E) for n in nat)
             for n in nat:
                 y0: S(n) in cut_sets(D, E) = y
-                y1: S(n) & E in D = by(auto, measure_cut_in(D, E, S(n)), y0)
+                y1: S(n) & E in D = by(auto, measure_cut_in(D=D, E=E, A=S(n)), y0)
                 for w in a:
                     y2: (w in S(n) & E) == ((w in S(n)) & (w in E)) = L.member_inter_iff
                     y3: implies(w in S(n) & E, w in E) = by(auto, y2)
@@ -469,7 +469,7 @@ def measure_cut_sigma(D: Set[Set[a]], m: "'a set ⇒ real", E: Set[a]):
                 z5: any(w in S(n) & E for n in nat) == (any(w in S(n) for n in nat) & (w in E)) = by(blast, z4)
                 z6: (w in {w for w in a if any(w in S(n) & E for n in nat)}) == (w in {w for w in a if any(w in S(n) for n in nat)} & E) = by(auto, z1, z2, z3, z5)
             z7 = L.conjD1(measure_eq(z, z6, m=m))
-            d: {w for w in a if any(w in S(n) for n in nat)} in cut_sets(D, E) = by(auto, measure_cut_in(D, E, {w for w in a if any(w in S(n) for n in nat)}), z7)
+            d: {w for w in a if any(w in S(n) for n in nat)} in cut_sets(D, E) = by(auto, measure_cut_in(D=D, E=E, A={w for w in a if any(w in S(n) for n in nat)}), z7)
     return L.sigma_algebraI(u, c, d)
 
 @theorem(theory='measures')
@@ -547,7 +547,7 @@ def measure_cut_space(D: Set[Set[a]], m: "'a set ⇒ real", E: Set[a]):
         f: cut_prob(m, E, A) == m(A & E) / m(E) == 1 / m(E) * m(A & E) = by(L.cut_prob_def, measure_quot_form)
         if A in cut_sets(D, E):
             x: A in cut_sets(D, E)
-            x1: A & E in D = by(auto, measure_cut_in(D, E, A), x)
+            x1: A & E in D = by(auto, measure_cut_in(D=D, E=E, A=A), x)
             x2: 0 <= m(A & E) = measure_nonneg(h, x1)
             x3: 0 <= 1 / m(E) * m(A & E) = L.real_le_mul(k0, x2)
             x4: 0 <= cut_prob(m, E, A) = linarith(x3, f)
@@ -564,7 +564,7 @@ def measure_cut_space(D: Set[Set[a]], m: "'a set ⇒ real", E: Set[a]):
                 d: all(all(implies(~(i == j), S(i) & S(j) == Set[a]()) for j in nat) for i in nat)
                 for n in nat:
                     y0: S(n) in cut_sets(D, E) = y
-                    y1: S(n) & E in D = by(auto, measure_cut_in(D, E, S(n)), y0)
+                    y1: S(n) & E in D = by(auto, measure_cut_in(D=D, E=E, A=S(n)), y0)
                     for w in a:
                         y2: (w in S(n) & E) == ((w in S(n)) & (w in E)) = L.member_inter_iff
                         y3: implies(w in S(n) & E, w in E) = by(auto, y2)
@@ -793,7 +793,7 @@ def measure_simple_to_cut(D: Set[Set[a]], m: "'a set ⇒ real", Z: Fn[a, real], 
         ei: A(i) in D = ea
         i0: 0 <= m(A(i)) = measure_nonneg(h, ei)
         i1: A(i) & E in D = measure_inter(h, ei, eE)
-        i2: A(i) in cut_sets(D, E) = by(auto, measure_cut_in(D, E, A(i)), i1)
+        i2: A(i) in cut_sets(D, E) = by(auto, measure_cut_in(D=D, E=E, A=A(i)), i1)
         if i < n:
             l: i < n
             for w in a:
@@ -854,7 +854,7 @@ def measure_cut_to_simple(D: Set[Set[a]], m: "'a set ⇒ real", E: Set[a], Z: Fn
     nz: ~(m(E) == 0) = linarith(pos)
     for i in nat:
         ei: A(i) in cut_sets(D, E) = ea
-        i1: A(i) & E in D = by(auto, measure_cut_in(D, E, A(i)), ei)
+        i1: A(i) & E in D = by(auto, measure_cut_in(D=D, E=E, A=A(i)), ei)
         f1: cut_prob(m, E, A(i)) == m(A(i) & E) / m(E) = L.cut_prob_def
         f2: m(A(i) & E) / m(E) * m(E) == m(A(i) & E) = L.real_div_rmul(nz)
         f3: m(E) * (c(i) * cut_prob(m, E, A(i))) == m(E) * (c(i) * (m(A(i) & E) / m(E))) == c(i) * (m(A(i) & E) / m(E) * m(E)) == c(i) * m(A(i) & E) = by(f1, ring, f2)
@@ -914,7 +914,7 @@ def measure_simple_to_cut2(D: Set[Set[a]], m: "'a set ⇒ real", Z: Fn[a, real],
                     ei: A(i) in D = ea
                     i0: 0 <= m(A(i)) = measure_nonneg(h, ei)
                     i1: A(i) & G in D = measure_inter(h, ei, eG)
-                    i2: A(i) in cut_sets(D, G) = by(auto, measure_cut_in(D, G, A(i)), i1)
+                    i2: A(i) in cut_sets(D, G) = by(auto, measure_cut_in(D=D, E=G, A=A(i)), i1)
                     if i < n:
                         l: i < n
                         for w in a:
@@ -1013,7 +1013,7 @@ def measure_simple_below(D: Set[Set[a]], m: "'a set ⇒ real", X: Fn[a, real], Y
 def measure_cut_lift(D: Set[Set[a]], m: "'a set ⇒ real", E: Set[a], Q: Fn[a, bool]):
     c, s = given({w for w in a if Q(w)} in cut_sets(D, E), all(implies(Q(w), w in E) for w in a))
     show({w for w in a if Q(w)} in D)
-    k: {w for w in a if Q(w)} & E in D = by(auto, measure_cut_in(D, E, {w for w in a if Q(w)}), c)
+    k: {w for w in a if Q(w)} & E in D = by(auto, measure_cut_in(D=D, E=E, A={w for w in a if Q(w)}), c)
     for w in a:
         e1: (w in {w for w in a if Q(w)} & E) == ((w in {w for w in a if Q(w)}) & (w in E)) = L.member_inter_iff
         e2: (w in {w for w in a if Q(w)}) == Q(w) = L.member_collect
@@ -1043,7 +1043,7 @@ def measure_cut_rv(D: Set[Set[a]], m: "'a set ⇒ real", E: Set[a], X: Fn[a, rea
                 i1: 0 < c + 1 / (real(n) + 1) = linarith(i, c0)
                 i2: {w for w in a if c + 1 / (real(n) + 1) <= X(w)} in D = by(lv, i1)
                 i3: {w for w in a if c + 1 / (real(n) + 1) <= X(w)} & E in D = measure_inter(h, i2, eE)
-                i4: {w for w in a if c + 1 / (real(n) + 1) <= X(w)} in cut_sets(D, E) = by(auto, measure_cut_in(D, E, {w for w in a if c + 1 / (real(n) + 1) <= X(w)}), i3)
+                i4: {w for w in a if c + 1 / (real(n) + 1) <= X(w)} in cut_sets(D, E) = by(auto, measure_cut_in(D=D, E=E, A={w for w in a if c + 1 / (real(n) + 1) <= X(w)}), i3)
             j: {w for w in a if any(c + 1 / (real(n) + 1) <= X(w) for n in nat)} in cut_sets(D, E) = L.event_ex(sg, i4)
             k: {w for w in a if ~any(c + 1 / (real(n) + 1) <= X(w) for n in nat)} in cut_sets(D, E) = L.event_not(sg, j)
             for w in a:
@@ -2449,7 +2449,7 @@ def measure_below_measurable(f: Fn[real, real], c: real, n: nat):
         b8 = L.absolutely_real_integrable_on_def(b7)
         k1: real_integrable_on(lambda x: min(real(1), real(k) * max(c - f(x), 0)), I) = L.conjD1(b8)
         for x in real:
-            r = measure_ramp_facts(f, c, k, x)
+            r = measure_ramp_facts(f=f, c=c, k=k, x=x)
             r1: 0 <= min(real(1), real(k) * max(c - f(x), 0)) = L.conjD1(L.conjD1(r))
             r2: min(real(1), real(k) * max(c - f(x), 0)) <= 1 = L.conjD2(L.conjD1(r))
             r3: min(real(1), real(k) * max(c - f(x), 0)) <= min(real(1), real(Suc(k)) * max(c - f(x), 0)) = L.conjD2(r)
@@ -2461,7 +2461,7 @@ def measure_below_measurable(f: Fn[real, real], c: real, n: nat):
         k4: 0 <= real_integral(I, lambda x: min(real(1), real(k) * max(c - f(x), 0))) = L.has_real_integral_pos(k2, r4)
         k5: abs(real_integral(I, lambda x: min(real(1), real(k) * max(c - f(x), 0)))) <= 1 * (real(n) - -real(n)) = by(arith, k3, k4)
     for x in real:
-        t1 = measure_ramp_limit(f, c, x)
+        t1 = measure_ramp_limit(f=f, c=c, x=x)
         t2 = L.seq_lim_def(t1)
         t3: tendsto_real(lambda k: min(real(1), real(k) * max(c - f(x), 0)), real(1) if x in {w for w in real if f(w) < c} else real(0), sequentially) = by(L.reallim_sequentially, t2)
         t4: implies(x in I, tendsto_real(lambda k: min(real(1), real(k) * max(c - f(x), 0)), real(1) if x in {w for w in real if f(w) < c} else real(0), sequentially)) = by(auto, t3)
@@ -2821,7 +2821,7 @@ def measure_measurable_in(D: Set[Set[a]], A: Set[a]):
 @theorem(theory='measures')
 def measure_measurable_cut(D: Set[Set[a]], A: Set[a]):
     show((A in measurable_sets(D)) == all(implies(B in D, A in cut_sets(D, B)) for B in sets))
-    i = measure_measurable_in(D, A)
+    i = measure_measurable_in(D=D, A=A)
     for B in sets:
         c: (A in cut_sets(D, B)) == (A & B in D) = measure_cut_in
     return by(blast, i, c)
@@ -2836,18 +2836,18 @@ def sigma_algebra_measurable_sets(D: Set[Set[a]], m: "'a set ⇒ real"):
             s = measure_cut_sigma(h, y)
             f: False == False = L.eq_refl
             u0: {w for w in a if True} in cut_sets(D, B) = L.event_const(s)
-    u: {w for w in a if True} in measurable_sets(D) = by(auto, measure_measurable_cut(D, {w for w in a if True}), u0)
+    u: {w for w in a if True} in measurable_sets(D) = by(auto, measure_measurable_cut(D=D, A={w for w in a if True}), u0)
     for A in sets:
         if A in measurable_sets(D):
             x: A in measurable_sets(D)
-            x1: all(implies(B in D, A in cut_sets(D, B)) for B in sets) = by(auto, measure_measurable_cut(D, A), x)
+            x1: all(implies(B in D, A in cut_sets(D, B)) for B in sets) = by(auto, measure_measurable_cut(D=D, A=A), x)
             for B in sets:
                 if B in D:
                     y: B in D
                     s = measure_cut_sigma(h, y)
                     x2: A in cut_sets(D, B) = by(x1, y)
                     x3: {w for w in a if ~(w in A)} in cut_sets(D, B) = L.event_not(s, L.event_member(x2))
-            c: {w for w in a if ~(w in A)} in measurable_sets(D) = by(auto, measure_measurable_cut(D, {w for w in a if ~(w in A)}), x3)
+            c: {w for w in a if ~(w in A)} in measurable_sets(D) = by(auto, measure_measurable_cut(D=D, A={w for w in a if ~(w in A)}), x3)
     for S in setseqs:
         if all(S(n) in measurable_sets(D) for n in nat):
             x: all(S(n) in measurable_sets(D) for n in nat)
@@ -2857,11 +2857,11 @@ def sigma_algebra_measurable_sets(D: Set[Set[a]], m: "'a set ⇒ real"):
                     s = measure_cut_sigma(h, y)
                     for n in nat:
                         x0: S(n) in measurable_sets(D) = x
-                        x1: all(implies(B in D, S(n) in cut_sets(D, B)) for B in sets) = by(auto, measure_measurable_cut(D, S(n)), x0)
+                        x1: all(implies(B in D, S(n) in cut_sets(D, B)) for B in sets) = by(auto, measure_measurable_cut(D=D, A=S(n)), x0)
                         x2: S(n) in cut_sets(D, B) = by(x1, y)
                         x3: {w for w in a if w in S(n)} in cut_sets(D, B) = L.event_member(x2)
                     x4: {w for w in a if any(w in S(n) for n in nat)} in cut_sets(D, B) = L.event_ex(s, x3)
-            d: {w for w in a if any(w in S(n) for n in nat)} in measurable_sets(D) = by(auto, measure_measurable_cut(D, {w for w in a if any(w in S(n) for n in nat)}), x4)
+            d: {w for w in a if any(w in S(n) for n in nat)} in measurable_sets(D) = by(auto, measure_measurable_cut(D=D, A={w for w in a if any(w in S(n) for n in nat)}), x4)
     return L.sigma_algebraI(u, c, d)
 
 @theorem(theory='measures')
@@ -2872,7 +2872,7 @@ def measure_measurable_finite(D: Set[Set[a]], m: "'a set ⇒ real", A: Set[a]):
         if B in D:
             y: B in D
             k: A & B in D = measure_inter(h, x, y)
-    return by(auto, measure_measurable_in(D, A), k)
+    return by(auto, measure_measurable_in(D=D, A=A), k)
 
 @theorem(theory='measures')
 def measure_rect_part(D: Set[Set[a]], m: "'a set ⇒ real", E: Set[Set[b]], k: "'b set ⇒ real", A0: Set[a], B0: Set[b], A: Set[a], B: Set[b]):
@@ -2994,12 +2994,12 @@ def measure_on_measurable_sets(D: Set[Set[a]], m: "'a set ⇒ real"):
                     hB: B in D
                     i1: A & B in D = measure_inter(h, hA, hB)
                 i2: implies(B in D, A & B in D) = auto
-            i3: A in measurable_sets(D) = by(auto, measure_measurable_in(D, A), i2)
+            i3: A in measurable_sets(D) = by(auto, measure_measurable_in(D=D, A=A), i2)
         sub: implies(A in D, A in measurable_sets(D)) = auto
     for A in sets:
         if A in measurable_sets(D):
             x: A in measurable_sets(D)
-            y: all(implies(C in D, A & C in D) for C in sets) = by(auto, measure_measurable_in(D, A), x)
+            y: all(implies(C in D, A & C in D) for C in sets) = by(auto, measure_measurable_in(D=D, A=A), x)
             for B in sets:
                 if B in D:
                     hB: B in D
@@ -3021,7 +3021,7 @@ def measure_on_largest(M: Set[Set[a]], D: Set[Set[a]], m: "'a set ⇒ real", A: 
             hB: B in D
             y: A & B in D = by(i, hA, hB)
         z: implies(B in D, A & B in D) = auto
-    return by(auto, measure_measurable_in(D, A), z)
+    return by(auto, measure_measurable_in(D=D, A=A), z)
 
 @theorem(theory='measures')
 def random_var_measurable_sets(D: Set[Set[a]], m: "'a set ⇒ real", X: Fn[a, real], r: real):
@@ -3053,7 +3053,7 @@ def random_var_measurable_sets(D: Set[Set[a]], m: "'a set ⇒ real", X: Fn[a, re
                 r4: random_var(cut_sets(D, B), X) = L.rv_same(r3, x8)
                 r5: {w for w in a if X(w) <= c} in cut_sets(D, B) = L.rv_le(r4)
             r6: implies(B in D, {w for w in a if X(w) <= c} in cut_sets(D, B)) = auto
-        r7: {w for w in a if X(w) <= c} in measurable_sets(D) = by(auto, measure_measurable_cut(D, {w for w in a if X(w) <= c}), r6)
+        r7: {w for w in a if X(w) <= c} in measurable_sets(D) = by(auto, measure_measurable_cut(D=D, A={w for w in a if X(w) <= c}), r6)
     return by(L.random_var_def, r7)
 
 @theorem(theory='measures')
@@ -3803,7 +3803,7 @@ def measure_coarse_example(c: real):
                 i3: A & B == Set[real]() = L.member_ext(i2)
                 i4: A & B in D = by(auto, mD(A & B), i3)
             all_i: implies(B in D, A & B in D) = auto
-        mm: A in measurable_sets(D) = by(auto, measure_measurable_in(D, A), all_i)
+        mm: A in measurable_sets(D) = by(auto, measure_measurable_in(D=D, A=A), all_i)
     for A in rsets:
         uu: A in Set[Set[real]].univ = L.member_univ
         mu: (A in measurable_sets(D)) == (A in Set[Set[real]].univ) = by(auto, mm(A), uu)
@@ -4068,7 +4068,7 @@ def lebesgue_integral_monotone_pos(D: Set[Set[a]], m: "'a set ⇒ real", X: Fn[n
                 e1: (x in A & U) == ((x in A) & (x in U)) = L.member_inter_iff
                 e2: (x in A & U) == (x in A) = by(blast, e1, sub)
             eq: A & U == A = L.member_ext(e2)
-            c1: (A in measurable_sets(D)) == all(implies(B in D, A & B in D) for B in sets) = measure_measurable_in(D, A)
+            c1: (A in measurable_sets(D)) == all(implies(B in D, A & B in D) for B in sets) = measure_measurable_in(D=D, A=A)
             c2: all(implies(B in D, A & B in D) for B in sets) = by(c1, ms)
             c3: A & U in D = by(c2, uD)
             up: A in D = by(eq, c3)
@@ -4250,7 +4250,7 @@ def lebesgue_integral_sub(D: Set[Set[a]], m: "'a set ⇒ real", X: Fn[a, real], 
 def measure_measurable_subset(D: Set[Set[a]], A: Set[a], B: Set[a]):
     ha, hb, sub = given(A in measurable_sets(D), B in D, all(implies(w in A, w in B) for w in a))
     show(A in D)
-    c1: (A in measurable_sets(D)) == all(implies(C in D, A & C in D) for C in sets) = measure_measurable_in(D, A)
+    c1: (A in measurable_sets(D)) == all(implies(C in D, A & C in D) for C in sets) = measure_measurable_in(D=D, A=A)
     c2: all(implies(C in D, A & C in D) for C in sets) = by(c1, ha)
     c3: A & B in D = by(c2, hb)
     for x in a:
@@ -4577,3 +4577,799 @@ def lebesgue_integral_dominated_convergence(D: Set[Set[a]], m: "'a set ⇒ real"
     pl: seq_lim(p, z) = L.seq_lim_def
     both = L.conjI(ez, pl)
     return by(both, witness=z)
+
+
+
+
+# The statements of the theorems above, each stored after the one before it.
+NEW = [
+    ('real_measurable_sets', {'name': 'measure_empty',
+      'ty': 'thm',
+      'vars': {'D': "'a set set", 'm': "'a set ⇒ real"},
+      'prop': 'is_measure D m ⟶ ∅ ∈ D ∧ m ∅ = 0'}),
+    ('measure_empty', {'name': 'measure_nonneg',
+      'ty': 'thm',
+      'vars': {'D': "'a set set", 'm': "'a set ⇒ real", 'A': "'a set"},
+      'prop': 'is_measure D m ⟶ A ∈ D ⟶ 0 ≤ m A'}),
+    ('measure_nonneg', {'name': 'measure_diff',
+      'ty': 'thm',
+      'vars': {'D': "'a set set", 'm': "'a set ⇒ real", 'A': "'a set", 'B': "'a set"},
+      'prop': 'is_measure D m ⟶ A ∈ D ⟶ B ∈ D ⟶ diff A B ∈ D'}),
+    ('measure_diff', {'name': 'measure_count',
+      'ty': 'thm',
+      'vars': {'D': "'a set set", 'm': "'a set ⇒ real", 'S': "nat ⇒ 'a set", 'b': 'real'},
+      'prop': ['is_measure D m ',
+               '⟶ (∀n. S n ∈ D) ',
+               '   ⟶ (∀i. ∀j. ∀w. w ∈ S i ∧ w ∈ S j ⟶ i = j) ',
+               '      ⟶ (∀k. psum (λn. m (S n)) k ≤ b) ',
+               '         ⟶ {w. ∃n. w ∈ S n} ∈ D ∧ seq_lim (psum (λn. m (S n))) (m ({w. ∃n. w ∈ S n}))']}),
+    ('measure_count', {'name': 'measure_inter',
+      'ty': 'thm',
+      'vars': {'D': "'a set set", 'm': "'a set ⇒ real", 'A': "'a set", 'B': "'a set"},
+      'prop': 'is_measure D m ⟶ A ∈ D ⟶ B ∈ D ⟶ A ∩ B ∈ D'}),
+    ('measure_inter', {'name': 'measure_eq',
+      'ty': 'thm',
+      'vars': {'D': "'a set set", 'm': "'a set ⇒ real", 'A': "'a set", 'B': "'a set"},
+      'prop': 'A ∈ D ⟶ (∀w. w ∈ A ⟷ w ∈ B) ⟶ B ∈ D ∧ m A = m B'}),
+    ('measure_eq', {'name': 'measure_nat_two', 'ty': 'thm', 'vars': {'n': 'nat'}, 'prop': '(n = 0 ∨ n = 1) ∨ 2 ≤ n'}),
+    ('measure_nat_two', {'name': 'measure_seq_exists',
+      'ty': 'thm',
+      'vars': {'A': "'a set", 'B': "'a set"},
+      'prop': '∃S. (S (0::nat) = A ∧ S 1 = B) ∧ (∀n. 2 ≤ n ⟶ S n = ∅)'}),
+    ('measure_seq_exists', {'name': 'measure_two_seq',
+      'ty': 'thm',
+      'vars': {'D': "'a set set",
+               'm': "'a set ⇒ real",
+               'A': "'a set",
+               'B': "'a set",
+               'S': "nat ⇒ 'a set",
+               'n': 'nat'},
+      'prop': ['is_measure D m ',
+               '⟶ A ∈ D ',
+               '   ⟶ B ∈ D ',
+               '      ⟶ S 0 = A ',
+               '         ⟶ S 1 = B ',
+               '            ⟶ (∀n1. 2 ≤ n1 ⟶ S n1 = ∅) ⟶ (S n ∈ D ∧ 0 ≤ m (S n)) ∧ (2 ≤ n ⟶ m (S n) = '
+               '0)']}),
+    ('measure_two_seq', {'name': 'measure_two_seq_apart',
+      'ty': 'thm',
+      'vars': {'A': "'a set", 'B': "'a set", 'S': "nat ⇒ 'a set", 'i': 'nat', 'j': 'nat', 'w': "'a"},
+      'prop': ['S 0 = A ',
+               '⟶ S 1 = B ',
+               '   ⟶ (∀n. 2 ≤ n ⟶ S n = ∅) ⟶ (∀w1. ¬(w1 ∈ A ∧ w1 ∈ B)) ⟶ w ∈ S i ⟶ w ∈ S j ⟶ i = j']}),
+    ('measure_two_seq_apart', {'name': 'measure_two',
+      'ty': 'thm',
+      'vars': {'D': "'a set set", 'm': "'a set ⇒ real", 'A': "'a set", 'B': "'a set", 'C': "'a set"},
+      'prop': ['is_measure D m ',
+               '⟶ A ∈ D ',
+               '   ⟶ B ∈ D ',
+               '      ⟶ (∀w. ¬(w ∈ A ∧ w ∈ B)) ⟶ (∀w. w ∈ C ⟷ w ∈ A ∨ w ∈ B) ⟶ C ∈ D ∧ m C = m A + m B']}),
+    ('measure_two', {'name': 'measure_union',
+      'ty': 'thm',
+      'vars': {'D': "'a set set", 'm': "'a set ⇒ real", 'A': "'a set", 'B': "'a set", 'C': "'a set"},
+      'prop': ['is_measure D m ',
+               '⟶ A ∈ D ⟶ B ∈ D ⟶ (∀w. w ∈ C ⟷ w ∈ A ∨ w ∈ B) ⟶ C ∈ D ∧ m C = m A + m (diff B A)']}),
+    ('measure_union', {'name': 'measure_mono',
+      'ty': 'thm',
+      'vars': {'D': "'a set set", 'm': "'a set ⇒ real", 'A': "'a set", 'B': "'a set"},
+      'prop': 'is_measure D m ⟶ A ∈ D ⟶ B ∈ D ⟶ (∀w. w ∈ A ⟶ w ∈ B) ⟶ m A ≤ m B'}),
+    ('measure_mono', {'name': 'measure_ex_below_step',
+      'ty': 'thm',
+      'vars': {'Q': 'nat ⇒ bool', 'n': 'nat'},
+      'prop': '(∃k. k < Suc n ∧ Q k) ⟷ (∃k. k < n ∧ Q k) ∨ Q n'}),
+    ('measure_ex_below_step', {'name': 'measure_before',
+      'ty': 'thm',
+      'vars': {'D': "'a set set", 'm': "'a set ⇒ real", 'S': "nat ⇒ 'a set", 'n': 'nat'},
+      'prop': ['is_measure D m ',
+               '⟶ (∀n1. S n1 ∈ D) ',
+               '   ⟶ {w. ∃k. k < n ∧ w ∈ S k} ∈ D ∧ ',
+               '      psum (λn1. m (diff (S n1) ({w. ∃k. k < n1 ∧ w ∈ S k}))) n = ',
+               '      m ({w. ∃k. k < n ∧ w ∈ S k})']}),
+    ('measure_before', {'name': 'measure_new_apart',
+      'ty': 'thm',
+      'vars': {'S': "nat ⇒ 'a set", 'i': 'nat', 'j': 'nat', 'w': "'a"},
+      'prop': ['w ∈ diff (S i) ({w1. ∃k. k < i ∧ w1 ∈ S k}) ',
+               '⟶ w ∈ diff (S j) ({w1. ∃k. k < j ∧ w1 ∈ S k}) ⟶ ¬(i < j)']}),
+    ('measure_new_apart', {'name': 'measure_bounded_union',
+      'ty': 'thm',
+      'vars': {'D': "'a set set", 'm': "'a set ⇒ real", 'S': "nat ⇒ 'a set", 'E': "'a set"},
+      'prop': ['is_measure D m ',
+               '⟶ (∀n. S n ∈ D) ⟶ E ∈ D ⟶ (∀n. ∀w. w ∈ S n ⟶ w ∈ E) ⟶ {w. ∃n. w ∈ S n} ∈ D']}),
+    ('measure_bounded_union', {'name': 'measure_cut_in',
+      'ty': 'thm',
+      'vars': {'D': "'a set set", 'E': "'a set", 'A': "'a set"},
+      'prop': 'A ∈ cut_sets D E ⟷ A ∩ E ∈ D'}),
+    ('measure_cut_in', {'name': 'measure_cut_sigma',
+      'ty': 'thm',
+      'vars': {'D': "'a set set", 'm': "'a set ⇒ real", 'E': "'a set"},
+      'prop': 'is_measure D m ⟶ E ∈ D ⟶ sigma_algebra (cut_sets D E)'}),
+    ('measure_cut_sigma', {'name': 'measure_count_in',
+      'ty': 'thm',
+      'vars': {'D': "'a set set", 'm': "'a set ⇒ real", 'S': "nat ⇒ 'a set", 'E': "'a set"},
+      'prop': ['is_measure D m ',
+               '⟶ (∀n. S n ∈ D) ',
+               '   ⟶ (∀i. ∀j. ∀w. w ∈ S i ∧ w ∈ S j ⟶ i = j) ',
+               '      ⟶ E ∈ D ',
+               '         ⟶ (∀n. ∀w. w ∈ S n ⟶ w ∈ E) ⟶ seq_lim (psum (λn. m (S n))) (m ({w. ∃n. w ∈ S '
+               'n}))']}),
+    ('measure_count_in', {'name': 'measure_apart_of_empty',
+      'ty': 'thm',
+      'vars': {'S': "nat ⇒ 'a set", 'i': 'nat', 'j': 'nat', 'w': "'a"},
+      'prop': '(∀m. ∀n. ¬(m = n) ⟶ S m ∩ S n = ∅) ⟶ w ∈ S i ⟶ w ∈ S j ⟶ i = j'}),
+    ('measure_apart_of_empty', {'name': 'measure_quot_form',
+      'ty': 'thm',
+      'vars': {'x': 'real', 'y': 'real'},
+      'prop': 'x / y = 1 / y * x'}),
+    ('measure_quot_form', {'name': 'measure_cut_space',
+      'ty': 'thm',
+      'vars': {'D': "'a set set", 'm': "'a set ⇒ real", 'E': "'a set"},
+      'prop': 'is_measure D m ⟶ E ∈ D ⟶ 0 < m E ⟶ prob_space (cut_sets D E) (cut_prob m E)'}),
+    ('measure_cut_space', {'name': 'is_measure_prob_space',
+      'ty': 'thm',
+      'vars': {'M': "'a set set", 'P': "'a set ⇒ real"},
+      'prop': 'prob_space M P ⟶ (is_measure M P ∧ univ ∈ M) ∧ P univ = 1'}),
+    ('is_measure_prob_space', {'name': 'prob_space_of_is_measure',
+      'ty': 'thm',
+      'vars': {'M': "'a set set", 'P': "'a set ⇒ real"},
+      'prop': 'is_measure M P ⟶ univ ∈ M ⟶ P univ = 1 ⟶ prob_space M P'}),
+    ('prob_space_of_is_measure', {'name': 'lint_pos_intro',
+      'ty': 'thm',
+      'vars': {'D': "'a set set", 'm': "'a set ⇒ real", 'X': "'a ⇒ real", 'p': 'real'},
+      'prop': ['(∀Z. ∀s. simple_var D m Z s ∧ (∀w. Z w ≤ X w) ⟶ s ≤ p) ',
+               '⟶ (∀b. (∀Z. ∀s. simple_var D m Z s ∧ (∀w. Z w ≤ X w) ⟶ s ≤ b) ⟶ p ≤ b) ',
+               '   ⟶ expect_pos D m X p']}),
+    ('lint_pos_intro', {'name': 'lint_pos_exists',
+      'ty': 'thm',
+      'vars': {'D': "'a set set",
+               'm': "'a set ⇒ real",
+               'X': "'a ⇒ real",
+               'b': 'real',
+               'Z0': "'a ⇒ real",
+               's0': 'real'},
+      'prop': ['simple_var D m Z0 s0 ',
+               '⟶ (∀w. Z0 w ≤ X w) ',
+               '   ⟶ (∀Z. ∀s. simple_var D m Z s ∧ (∀w. Z w ≤ X w) ⟶ s ≤ b) ',
+               '      ⟶ (∃p. expect_pos D m X p ∧ p ≤ b)']}),
+    ('lint_pos_exists', {'name': 'measure_zero_simple',
+      'ty': 'thm',
+      'vars': {'D': "'a set set", 'm': "'a set ⇒ real"},
+      'prop': 'is_measure D m ⟶ simple_var D m (λw. 0) 0'}),
+    ('measure_zero_simple', {'name': 'measure_pos_nonneg',
+      'ty': 'thm',
+      'vars': {'D': "'a set set", 'm': "'a set ⇒ real", 'X': "'a ⇒ real", 'p': 'real'},
+      'prop': 'is_measure D m ⟶ expect_pos D m X p ⟶ (∀w. 0 ≤ X w) ⟶ 0 ≤ p'}),
+    ('measure_pos_nonneg', {'name': 'measure_simple_to_cut',
+      'ty': 'thm',
+      'vars': {'D': "'a set set", 'm': "'a set ⇒ real", 'Z': "'a ⇒ real", 's': 'real'},
+      'prop': ['is_measure D m ',
+               '⟶ simple_var D m Z s ',
+               '   ⟶ (∃E. E ∈ D ∧ ',
+               '         (m E = 0 ⟶ s = 0) ∧ ',
+               '         (0 < m E ⟶ simple_var (cut_sets D E) (cut_prob m E) Z (1 / m E * s)))']}),
+    ('measure_simple_to_cut', {'name': 'measure_cut_to_simple',
+      'ty': 'thm',
+      'vars': {'D': "'a set set", 'm': "'a set ⇒ real", 'E': "'a set", 'Z': "'a ⇒ real", 't': 'real'},
+      'prop': ['is_measure D m ',
+               '⟶ E ∈ D ',
+               '   ⟶ 0 < m E ',
+               '      ⟶ simple_var (cut_sets D E) (cut_prob m E) Z t ',
+               '         ⟶ simple_var D m (λw. if w ∈ E then Z w else 0) (m E * t)']}),
+    ('measure_cut_to_simple', {'name': 'measure_simple_to_cut2',
+      'ty': 'thm',
+      'vars': {'D': "'a set set", 'm': "'a set ⇒ real", 'Z': "'a ⇒ real", 's': 'real'},
+      'prop': ['is_measure D m ',
+               '⟶ simple_var D m Z s ',
+               '   ⟶ (∃E. E ∈ D ∧ ',
+               '         (∀G. G ∈ D ',
+               '            ⟶ (∀w. w ∈ E ⟶ w ∈ G) ',
+               '               ⟶ (m G = 0 ⟶ s = 0) ∧ ',
+               '                  (0 < m G ⟶ simple_var (cut_sets D G) (cut_prob m G) Z (1 / m G * '
+               's))))']}),
+    ('measure_simple_to_cut2', {'name': 'measure_simple_below',
+      'ty': 'thm',
+      'vars': {'D': "'a set set",
+               'm': "'a set ⇒ real",
+               'X': "'a ⇒ real",
+               'Y': "'a ⇒ real",
+               's': 'real',
+               't': 'real'},
+      'prop': ['is_measure D m ', '⟶ simple_var D m X s ⟶ simple_var D m Y t ⟶ (∀w. X w ≤ Y w) ⟶ s ≤ t']}),
+    ('measure_simple_below', {'name': 'measure_cut_lift',
+      'ty': 'thm',
+      'vars': {'D': "'a set set", 'm': "'a set ⇒ real", 'E': "'a set", 'Q': "'a ⇒ bool"},
+      'prop': '{w. Q w} ∈ cut_sets D E ⟶ (∀w. Q w ⟶ w ∈ E) ⟶ {w. Q w} ∈ D'}),
+    ('measure_cut_lift', {'name': 'measure_cut_rv',
+      'ty': 'thm',
+      'vars': {'D': "'a set set", 'm': "'a set ⇒ real", 'E': "'a set", 'X': "'a ⇒ real"},
+      'prop': ['is_measure D m ',
+               '⟶ E ∈ D ',
+               '   ⟶ (∀w. 0 ≤ X w) ⟶ (∀c. 0 < c ⟶ {w. c ≤ X w} ∈ D) ⟶ random_var (cut_sets D E) X']}),
+    ('measure_cut_rv', {'name': 'lint_lev_diff',
+      'ty': 'thm',
+      'vars': {'D': "'a set set", 'm': "'a set ⇒ real", 'U': "'a ⇒ real", 'V': "'a ⇒ real", 'c': 'real'},
+      'prop': ['is_measure D m ',
+               '⟶ (∀w. 0 ≤ U w) ',
+               '   ⟶ (∀w. 0 ≤ V w) ',
+               '      ⟶ (∀c1. 0 < c1 ⟶ {w. c1 ≤ U w} ∈ D) ',
+               '         ⟶ (∀c1. 0 < c1 ⟶ {w. c1 ≤ V w} ∈ D) ⟶ 0 < c ⟶ {w. c ≤ U w - V w} ∈ D']}),
+    ('lint_lev_diff', {'name': 'lint_lev_add',
+      'ty': 'thm',
+      'vars': {'D': "'a set set", 'm': "'a set ⇒ real", 'U': "'a ⇒ real", 'V': "'a ⇒ real", 'c': 'real'},
+      'prop': ['is_measure D m ',
+               '⟶ (∀w. 0 ≤ U w) ',
+               '   ⟶ (∀w. 0 ≤ V w) ',
+               '      ⟶ (∀c1. 0 < c1 ⟶ {w. c1 ≤ U w} ∈ D) ',
+               '         ⟶ (∀c1. 0 < c1 ⟶ {w. c1 ≤ V w} ∈ D) ⟶ 0 < c ⟶ {w. c ≤ U w + V w} ∈ D']}),
+    ('lint_lev_add', {'name': 'lint_pos_cut',
+      'ty': 'thm',
+      'vars': {'D': "'a set set", 'm': "'a set ⇒ real", 'E': "'a set", 'X': "'a ⇒ real", 'p': 'real'},
+      'prop': ['is_measure D m ',
+               '⟶ E ∈ D ',
+               '   ⟶ 0 < m E ',
+               '      ⟶ (∀w. 0 ≤ X w) ',
+               '         ⟶ expect_pos D m X p ',
+               '            ⟶ (∃q. expect_pos (cut_sets D E) (cut_prob m E) X q ∧ m E * q ≤ p)']}),
+    ('lint_pos_cut', {'name': 'lint_pos_add',
+      'ty': 'thm',
+      'vars': {'D': "'a set set",
+               'm': "'a set ⇒ real",
+               'X': "'a ⇒ real",
+               'Y': "'a ⇒ real",
+               'p': 'real',
+               'q': 'real'},
+      'prop': ['is_measure D m ',
+               '⟶ (∀w. 0 ≤ X w) ',
+               '   ⟶ (∀w. 0 ≤ Y w) ',
+               '      ⟶ (∀c. 0 < c ⟶ {w. c ≤ X w} ∈ D) ',
+               '         ⟶ (∀c. 0 < c ⟶ {w. c ≤ Y w} ∈ D) ',
+               '            ⟶ expect_pos D m X p ⟶ expect_pos D m Y q ⟶ expect_pos D m (λw. X w + Y w) '
+               '(p + q)']}),
+    ('lint_pos_add', {'name': 'lint_pos_below',
+      'ty': 'thm',
+      'vars': {'D': "'a set set", 'm': "'a set ⇒ real", 'X': "'a ⇒ real", 'Y': "'a ⇒ real", 'q': 'real'},
+      'prop': ['is_measure D m ',
+               '⟶ expect_pos D m Y q ',
+               '   ⟶ (∀w. 0 ≤ X w) ⟶ (∀w. X w ≤ Y w) ⟶ (∃p. expect_pos D m X p ∧ p ≤ q)']}),
+    ('lint_pos_below', {'name': 'lebesgue_integral_difference',
+      'ty': 'thm',
+      'vars': {'D': "'a set set",
+               'm': "'a set ⇒ real",
+               'X': "'a ⇒ real",
+               'U': "'a ⇒ real",
+               'V': "'a ⇒ real",
+               'p': 'real',
+               'q': 'real'},
+      'prop': ['is_measure D m ',
+               '⟶ (∀w. 0 ≤ U w) ',
+               '   ⟶ (∀w. 0 ≤ V w) ',
+               '      ⟶ (∀c. 0 < c ⟶ {w. c ≤ U w} ∈ D) ',
+               '         ⟶ (∀c. 0 < c ⟶ {w. c ≤ V w} ∈ D) ',
+               '            ⟶ expect_pos D m U p ',
+               '               ⟶ expect_pos D m V q ⟶ (∀w. X w = U w - V w) ⟶ has_lebesgue_integral D m '
+               'X (p - q)']}),
+    ('lebesgue_integral_difference', {'name': 'measure_level_parts',
+      'ty': 'thm',
+      'vars': {'D': "'a set set", 'X': "'a ⇒ real", 'c': 'real'},
+      'prop': ['level_sets D X ',
+               '⟶ 0 < c ',
+               '   ⟶ {w. c ≤ (if 0 ≤ X w then X w else 0)} ∈ D ∧ ',
+               '      {w. c ≤ (if 0 ≤ X w then 0 else -(X w))} ∈ D']}),
+    ('measure_level_parts', {'name': 'lint_parts',
+      'ty': 'thm',
+      'vars': {'D': "'a set set", 'm': "'a set ⇒ real", 'X': "'a ⇒ real", 'r': 'real'},
+      'prop': ['has_lebesgue_integral D m X r ',
+               '⟶ (∃U. ∃V. ∃p. ∃q. ((∀w. 0 ≤ U w) ∧ (∀w. 0 ≤ V w)) ∧ ',
+               '            ((∀c. 0 < c ⟶ {w. c ≤ U w} ∈ D) ∧ (∀c. 0 < c ⟶ {w. c ≤ V w} ∈ D)) ∧ ',
+               '            (expect_pos D m U p ∧ expect_pos D m V q) ∧ ',
+               '            r = p - q ∧ (∀w. X w = U w - V w ∧ abs (X w) = U w + V w))']}),
+    ('lint_parts', {'name': 'lint_measure',
+      'ty': 'thm',
+      'vars': {'D': "'a set set", 'm': "'a set ⇒ real", 'X': "'a ⇒ real", 'r': 'real'},
+      'prop': 'has_lebesgue_integral D m X r ⟶ is_measure D m'}),
+    ('lint_measure', {'name': 'lebesgue_integral_unique',
+      'ty': 'thm',
+      'vars': {'D': "'a set set", 'm': "'a set ⇒ real", 'X': "'a ⇒ real", 'r': 'real', 's': 'real'},
+      'prop': 'has_lebesgue_integral D m X r ⟶ has_lebesgue_integral D m X s ⟶ r = s'}),
+    ('lebesgue_integral_unique', {'name': 'lebesgue_integral_eq',
+      'ty': 'thm',
+      'vars': {'D': "'a set set", 'm': "'a set ⇒ real", 'X': "'a ⇒ real", 'r': 'real'},
+      'prop': 'has_lebesgue_integral D m X r ⟶ lebesgue_integral D m X = r'}),
+    ('lebesgue_integral_eq', {'name': 'lint_same',
+      'ty': 'thm',
+      'vars': {'D': "'a set set",
+               'm': "'a set ⇒ real",
+               'X': "'a ⇒ real",
+               'Y': "'a ⇒ real",
+               'r': 'real',
+               's': 'real'},
+      'prop': ['has_lebesgue_integral D m X r ',
+               '⟶ (∀w. X w = Y w) ⟶ r = s ⟶ has_lebesgue_integral D m Y s']}),
+    ('lint_same', {'name': 'lint_pos',
+      'ty': 'thm',
+      'vars': {'D': "'a set set", 'm': "'a set ⇒ real", 'X': "'a ⇒ real", 'p': 'real'},
+      'prop': ['is_measure D m ',
+               '⟶ (∀w. 0 ≤ X w) ',
+               '   ⟶ (∀c. 0 < c ⟶ {w. c ≤ X w} ∈ D) ',
+               '      ⟶ expect_pos D m X p ⟶ has_lebesgue_integral D m X p']}),
+    ('lint_pos', {'name': 'lebesgue_integral_add',
+      'ty': 'thm',
+      'vars': {'D': "'a set set",
+               'm': "'a set ⇒ real",
+               'X': "'a ⇒ real",
+               'Y': "'a ⇒ real",
+               'r': 'real',
+               's': 'real'},
+      'prop': ['has_lebesgue_integral D m X r ',
+               '⟶ has_lebesgue_integral D m Y s ',
+               '   ⟶ has_lebesgue_integral D m (λw. X w + Y w) (r + s)']}),
+    ('lebesgue_integral_add', {'name': 'lebesgue_integral_abs',
+      'ty': 'thm',
+      'vars': {'D': "'a set set", 'm': "'a set ⇒ real", 'X': "'a ⇒ real", 'r': 'real'},
+      'prop': ['has_lebesgue_integral D m X r ',
+               '⟶ (∃s. has_lebesgue_integral D m (λw. abs (X w)) s ∧ abs r ≤ s)']}),
+    ('lebesgue_integral_abs', {'name': 'lebesgue_integral_neg',
+      'ty': 'thm',
+      'vars': {'D': "'a set set", 'm': "'a set ⇒ real", 'X': "'a ⇒ real", 'r': 'real'},
+      'prop': 'has_lebesgue_integral D m X r ⟶ has_lebesgue_integral D m (λw. -(X w)) (-r)'}),
+    ('lebesgue_integral_neg', {'name': 'has_expect_lebesgue',
+      'ty': 'thm',
+      'vars': {'M': "'a set set", 'P': "'a set ⇒ real", 'X': "'a ⇒ real", 'r': 'real'},
+      'prop': 'has_expect M P X r ⟷ has_lebesgue_integral M P X r ∧ univ ∈ M ∧ P univ = 1'}),
+    ('has_expect_lebesgue', {'name': 'lint_pos_scale',
+      'ty': 'thm',
+      'vars': {'D': "'a set set", 'm': "'a set ⇒ real", 'X': "'a ⇒ real", 'p': 'real', 'c': 'real'},
+      'prop': 'expect_pos D m X p ⟶ 0 < c ⟶ expect_pos D m (λw. c * X w) (c * p)'}),
+    ('lint_pos_scale', {'name': 'lint_lev_scale',
+      'ty': 'thm',
+      'vars': {'D': "'a set set", 'X': "'a ⇒ real", 'c': 'real', 'k': 'real'},
+      'prop': '(∀k1. 0 < k1 ⟶ {w. k1 ≤ X w} ∈ D) ⟶ 0 < c ⟶ 0 < k ⟶ {w. k ≤ c * X w} ∈ D'}),
+    ('lint_lev_scale', {'name': 'lint_scale_pos',
+      'ty': 'thm',
+      'vars': {'D': "'a set set", 'm': "'a set ⇒ real", 'X': "'a ⇒ real", 'r': 'real', 'c': 'real'},
+      'prop': ['has_lebesgue_integral D m X r ',
+               '⟶ 0 < c ⟶ has_lebesgue_integral D m (λw. c * X w) (c * r)']}),
+    ('lint_scale_pos', {'name': 'lebesgue_integral_scale',
+      'ty': 'thm',
+      'vars': {'D': "'a set set", 'm': "'a set ⇒ real", 'X': "'a ⇒ real", 'r': 'real', 'c': 'real'},
+      'prop': 'has_lebesgue_integral D m X r ⟶ has_lebesgue_integral D m (λw. c * X w) (c * r)'}),
+    ('lebesgue_integral_scale', {'name': 'measure_real_in',
+      'ty': 'thm',
+      'vars': {'A': 'real set'},
+      'prop': 'A ∈ real_measurable_sets ⟷ real_measurable A'}),
+    ('measure_real_in', {'name': 'measure_real_value',
+      'ty': 'thm',
+      'vars': {'A': 'real set'},
+      'prop': 'real_measurable A ⟶ has_real_measure A (real_measure A)'}),
+    ('measure_real_value', {'name': 'measure_real_parts',
+      'ty': 'thm',
+      'vars': {'S': 'nat ⇒ real set', 'n': 'nat'},
+      'prop': ['(∀k. real_measurable (S k)) ',
+               '⟶ (∀i. ∀j. ∀w. w ∈ S i ∧ w ∈ S j ⟶ i = j) ',
+               '   ⟶ has_real_measure ({w. ∃k. k < n ∧ w ∈ S k}) (psum (λk. real_measure (S k)) n)']}),
+    ('measure_real_parts', {'name': 'measure_nested_union',
+      'ty': 'thm',
+      'vars': {'T': 'nat ⇒ real set'},
+      'prop': '⋃({y. ∃n. y = T n}) = {w. ∃n. w ∈ T n}'}),
+    ('measure_nested_union', {'name': 'measure_nested_measure',
+      'ty': 'thm',
+      'vars': {'T': 'nat ⇒ real set', 'B': 'real'},
+      'prop': ['(∀n. real_measurable (T n)) ',
+               '⟶ (∀n. real_measure (T n) ≤ B) ',
+               '   ⟶ (∀n. ∀w. w ∈ T n ⟶ w ∈ T (Suc n)) ',
+               '      ⟶ real_measurable ({w. ∃n. w ∈ T n}) ∧ ',
+               '         seq_lim (λn. real_measure (T n)) (real_measure ({w. ∃n. w ∈ T n}))']}),
+    ('measure_nested_measure', {'name': 'is_measure_real_measure',
+      'ty': 'thm',
+      'vars': {},
+      'prop': 'is_measure real_measurable_sets real_measure'}),
+    ('is_measure_real_measure', {'name': 'measure_indicator_gauge',
+      'ty': 'thm',
+      'vars': {'A': 'real set', 'd': 'real'},
+      'prop': ['real_measurable A ',
+               '⟶ has_real_integral (λx. if x ∈ A then d else 0) (d * real_measure A) univ']}),
+    ('measure_indicator_gauge', {'name': 'measure_simple_gauge',
+      'ty': 'thm',
+      'vars': {'Z': 'real ⇒ real', 's': 'real'},
+      'prop': 'simple_var real_measurable_sets real_measure Z s ⟶ has_real_integral Z s univ'}),
+    ('measure_simple_gauge', {'name': 'measure_gauge_layers',
+      'ty': 'thm',
+      'vars': {'E': 'real set', 'V': 'real ⇒ real', 'K': 'real', 'p': 'real', 'e': 'real'},
+      'prop': ['E ∈ real_measurable_sets ',
+               '⟶ 0 < real_measure E ',
+               '   ⟶ (∀x. 0 ≤ V x) ',
+               '      ⟶ (∀x. V x ≤ K) ',
+               '         ⟶ (∀x. ¬(x ∈ E) ⟶ V x = 0) ',
+               '            ⟶ (∀c. 0 < c ⟶ {w. c ≤ V w} ∈ real_measurable_sets) ',
+               '               ⟶ expect_pos real_measurable_sets real_measure V p ',
+               '                  ⟶ 0 < e ',
+               '                     ⟶ (∃G. ∃H. ∃i. ∃j. has_real_integral G i univ ∧ ',
+               '                                 has_real_integral H j univ ∧ ',
+               '                                 abs (i - j) < e ∧ (∀x. x ∈ univ ⟶ G x ≤ V x ∧ V x ≤ H '
+               'x) ∧ i ≤ p)']}),
+    ('measure_gauge_layers', {'name': 'measure_gauge_bounded',
+      'ty': 'thm',
+      'vars': {'E': 'real set', 'V': 'real ⇒ real', 'K': 'real', 'p': 'real'},
+      'prop': ['E ∈ real_measurable_sets ',
+               '⟶ (∀x. 0 ≤ V x) ',
+               '   ⟶ (∀x. V x ≤ K) ',
+               '      ⟶ (∀x. ¬(x ∈ E) ⟶ V x = 0) ',
+               '         ⟶ (∀c. 0 < c ⟶ {w. c ≤ V w} ∈ real_measurable_sets) ',
+               '            ⟶ expect_pos real_measurable_sets real_measure V p ',
+               '               ⟶ real_integrable_on V univ ∧ real_integral univ V ≤ p']}),
+    ('measure_gauge_bounded', {'name': 'measure_trunc_near',
+      'ty': 'thm',
+      'vars': {'u': 'real'},
+      'prop': ['0 ≤ u ',
+               '⟶ (∃N. ∀n. N ≤ n ⟶ (if 1 / (of_nat n + 1) ≤ u then min u (of_nat n) else 0) = u)']}),
+    ('measure_trunc_near', {'name': 'measure_trunc_step',
+      'ty': 'thm',
+      'vars': {'u': 'real', 'n': 'nat'},
+      'prop': ['0 ≤ u ',
+               '⟶ (if 1 / (of_nat n + 1) ≤ u then min u (of_nat n) else 0) ≤ ',
+               '   (if 1 / (of_nat (Suc n) + 1) ≤ u then min u (of_nat (Suc n)) else 0) ∧ ',
+               '   0 ≤ (if 1 / (of_nat n + 1) ≤ u then min u (of_nat n) else 0) ∧ ',
+               '   (if 1 / (of_nat n + 1) ≤ u then min u (of_nat n) else 0) ≤ u ∧ ',
+               '   (if 1 / (of_nat n + 1) ≤ u then min u (of_nat n) else 0) ≤ of_nat n']}),
+    ('measure_trunc_step', {'name': 'measure_trunc_level',
+      'ty': 'thm',
+      'vars': {'U': 'real ⇒ real', 'n': 'nat', 'c': 'real'},
+      'prop': ['(∀x. 0 ≤ U x) ',
+               '⟶ (∀c1. 0 < c1 ⟶ {w. c1 ≤ U w} ∈ real_measurable_sets) ',
+               '   ⟶ 0 < c ',
+               '      ⟶ {w. c ≤ (if 1 / (of_nat n + 1) ≤ U w then min (U w) (of_nat n) else 0)} ∈ ',
+               '         real_measurable_sets']}),
+    ('measure_trunc_level', {'name': 'lint_gauge_pos',
+      'ty': 'thm',
+      'vars': {'U': 'real ⇒ real', 'p': 'real'},
+      'prop': ['(∀x. 0 ≤ U x) ',
+               '⟶ (∀c. 0 < c ⟶ {w. c ≤ U w} ∈ real_measurable_sets) ',
+               '   ⟶ expect_pos real_measurable_sets real_measure U p ⟶ has_real_integral U p univ']}),
+    ('lint_gauge_pos', {'name': 'measure_ramp_facts',
+      'ty': 'thm',
+      'vars': {'f': 'real ⇒ real', 'c': 'real', 'k': 'nat', 'x': 'real'},
+      'prop': ['(0 ≤ min 1 (of_nat k * max (c - f x) 0) ∧ min 1 (of_nat k * max (c - f x) 0) ≤ 1) ∧ ',
+               'min 1 (of_nat k * max (c - f x) 0) ≤ min 1 (of_nat (Suc k) * max (c - f x) 0)']}),
+    ('measure_ramp_facts', {'name': 'measure_ramp_limit',
+      'ty': 'thm',
+      'vars': {'f': 'real ⇒ real', 'c': 'real', 'x': 'real'},
+      'prop': ['seq_lim (λk. min 1 (of_nat k * max (c - f x) 0)) ',
+               '  (if x ∈ {w. f w < c} then 1 else 0)']}),
+    ('measure_ramp_limit', {'name': 'measure_below_measurable',
+      'ty': 'thm',
+      'vars': {'f': 'real ⇒ real', 'c': 'real', 'n': 'nat'},
+      'prop': ['real_integrable_on f univ ',
+               '⟶ (∀x. 0 ≤ f x) ',
+               '   ⟶ real_measurable ({w. f w < c} ∩ real_closed_interval (-(of_nat n)) (of_nat n))']}),
+    ('measure_below_measurable', {'name': 'measure_gauge_level',
+      'ty': 'thm',
+      'vars': {'f': 'real ⇒ real', 'J': 'real', 'c': 'real'},
+      'prop': ['has_real_integral f J univ ',
+               '⟶ (∀x. 0 ≤ f x) ⟶ 0 < c ⟶ {w. c ≤ f w} ∈ real_measurable_sets']}),
+    ('measure_gauge_level', {'name': 'measure_gauge_lint_pos',
+      'ty': 'thm',
+      'vars': {'f': 'real ⇒ real', 'J': 'real'},
+      'prop': ['has_real_integral f J univ ',
+               '⟶ (∀x. 0 ≤ f x) ',
+               '   ⟶ expect_pos real_measurable_sets real_measure f J ∧ ',
+               '      (∀c. 0 < c ⟶ {w. c ≤ f w} ∈ real_measurable_sets)']}),
+    ('measure_gauge_lint_pos', {'name': 'lebesgue_gauge',
+      'ty': 'thm',
+      'vars': {'f': 'real ⇒ real', 'r': 'real'},
+      'prop': ['has_lebesgue_integral real_measurable_sets real_measure f r ⟷ ',
+               'absolutely_real_integrable_on f univ ∧ has_real_integral f r univ']}),
+    ('lebesgue_gauge', {'name': 'lebesgue_integral_indicator',
+      'ty': 'thm',
+      'vars': {'D': "'a set set", 'm': "'a set ⇒ real", 'A': "'a set", 'c': 'real'},
+      'prop': ['is_measure D m ',
+               '⟶ A ∈ D ⟶ 0 ≤ c ⟶ has_lebesgue_integral D m (λw. if w ∈ A then c else 0) (c * m A)']}),
+    ('lebesgue_integral_indicator', {'name': 'measure_l1_mem',
+      'ty': 'thm',
+      'vars': {'D': "'a set set", 'm': "'a set ⇒ real", 'X': "'a ⇒ real"},
+      'prop': 'X ∈ nset (l1_space D m) ⟷ (∃r. has_lebesgue_integral D m X r)'}),
+    ('measure_l1_mem', {'name': 'measure_l1_norm',
+      'ty': 'thm',
+      'vars': {'D': "'a set set", 'm': "'a set ⇒ real", 'X': "'a ⇒ real", 'r': 'real'},
+      'prop': 'has_lebesgue_integral D m (λw. abs (X w)) r ⟶ nnorm (l1_space D m) X = r'}),
+    ('measure_l1_norm', {'name': 'lebesgue_integral_mono',
+      'ty': 'thm',
+      'vars': {'D': "'a set set",
+               'm': "'a set ⇒ real",
+               'X': "'a ⇒ real",
+               'Y': "'a ⇒ real",
+               'r': 'real',
+               's': 'real'},
+      'prop': ['has_lebesgue_integral D m X r ',
+               '⟶ has_lebesgue_integral D m Y s ⟶ (∀w. X w ≤ Y w) ⟶ r ≤ s']}),
+    ('lebesgue_integral_mono', {'name': 'is_nspace_l1_space',
+      'ty': 'thm',
+      'vars': {'D': "'a set set", 'm': "'a set ⇒ real"},
+      'prop': 'is_measure D m ⟶ is_nspace (l1_space D m)'}),
+    ('is_nspace_l1_space', {'name': 'measure_measurable_in',
+      'ty': 'thm',
+      'vars': {'D': "'a set set", 'A': "'a set"},
+      'prop': 'A ∈ measurable_sets D ⟷ (∀B. B ∈ D ⟶ A ∩ B ∈ D)'}),
+    ('measure_measurable_in', {'name': 'measure_measurable_cut',
+      'ty': 'thm',
+      'vars': {'D': "'a set set", 'A': "'a set"},
+      'prop': 'A ∈ measurable_sets D ⟷ (∀B. B ∈ D ⟶ A ∈ cut_sets D B)'}),
+    ('measure_measurable_cut', {'name': 'sigma_algebra_measurable_sets',
+      'ty': 'thm',
+      'vars': {'D': "'a set set", 'm': "'a set ⇒ real"},
+      'prop': 'is_measure D m ⟶ sigma_algebra (measurable_sets D)'}),
+    ('sigma_algebra_measurable_sets', {'name': 'measure_measurable_finite',
+      'ty': 'thm',
+      'vars': {'D': "'a set set", 'm': "'a set ⇒ real", 'A': "'a set"},
+      'prop': 'is_measure D m ⟶ A ∈ D ⟶ A ∈ measurable_sets D'}),
+    ('measure_measurable_finite', {'name': 'measure_rect_part',
+      'ty': 'thm',
+      'vars': {'D': "'a set set",
+               'm': "'a set ⇒ real",
+               'E': "'b set set",
+               'k': "'b set ⇒ real",
+               'A0': "'a set",
+               'B0': "'b set",
+               'A': "'a set",
+               'B': "'b set"},
+      'prop': ['is_measure D m ',
+               '⟶ is_measure E k ',
+               '   ⟶ A0 ∈ D ',
+               '      ⟶ B0 ∈ E ',
+               '         ⟶ A ∈ D ',
+               '            ⟶ B ∈ E ',
+               '               ⟶ has_lebesgue_integral D m ',
+               '                    (λx. if x ∈ A then k ({y. x ∈ A0 ∧ y ∈ B0} ∩ B) else 0) ',
+               '                    (k (B0 ∩ B) * m (A0 ∩ A))']}),
+    ('measure_rect_part', {'name': 'measure_product_rectangle',
+      'ty': 'thm',
+      'vars': {'D': "'a set set",
+               'm': "'a set ⇒ real",
+               'E': "'b set set",
+               'k': "'b set ⇒ real",
+               'A0': "'a set",
+               'B0': "'b set"},
+      'prop': ['is_measure D m ',
+               '⟶ is_measure E k ',
+               '   ⟶ A0 ∈ D ⟶ B0 ∈ E ⟶ has_product D m E k (λx. λy. x ∈ A0 ∧ y ∈ B0) (k B0 * m A0)']}),
+    ('measure_product_rectangle', {'name': 'measure_on_parts',
+      'ty': 'thm',
+      'vars': {'M': "'a set set", 'D': "'a set set", 'm': "'a set ⇒ real"},
+      'prop': ['measure_on M D m ',
+               '⟶ is_measure D m ∧ ',
+               '   sigma_algebra M ∧ (∀A. A ∈ D ⟶ A ∈ M) ∧ (∀A. ∀B. A ∈ M ⟶ B ∈ D ⟶ A ∩ B ∈ D)']}),
+    ('measure_on_parts', {'name': 'measure_on_intro',
+      'ty': 'thm',
+      'vars': {'M': "'a set set", 'D': "'a set set", 'm': "'a set ⇒ real"},
+      'prop': ['is_measure D m ',
+               '⟶ sigma_algebra M ',
+               '   ⟶ (∀A. A ∈ D ⟶ A ∈ M) ⟶ (∀A. ∀B. A ∈ M ⟶ B ∈ D ⟶ A ∩ B ∈ D) ⟶ measure_on M D m']}),
+    ('measure_on_intro', {'name': 'measure_on_measurable_sets',
+      'ty': 'thm',
+      'vars': {'D': "'a set set", 'm': "'a set ⇒ real"},
+      'prop': 'is_measure D m ⟶ measure_on (measurable_sets D) D m'}),
+    ('measure_on_measurable_sets', {'name': 'measure_on_largest',
+      'ty': 'thm',
+      'vars': {'M': "'a set set", 'D': "'a set set", 'm': "'a set ⇒ real", 'A': "'a set"},
+      'prop': 'measure_on M D m ⟶ A ∈ M ⟶ A ∈ measurable_sets D'}),
+    ('measure_on_largest', {'name': 'random_var_measurable_sets',
+      'ty': 'thm',
+      'vars': {'D': "'a set set", 'm': "'a set ⇒ real", 'X': "'a ⇒ real", 'r': 'real'},
+      'prop': 'has_lebesgue_integral D m X r ⟶ random_var (measurable_sets D) X'}),
+    ('random_var_measurable_sets', {'name': 'has_integral_on_parts',
+      'ty': 'thm',
+      'vars': {'M': "'a set set",
+               'D': "'a set set",
+               'm': "'a set ⇒ real",
+               'X': "'a ⇒ real",
+               'r': 'real'},
+      'prop': ['has_integral_on M D m X r ',
+               '⟶ measure_on M D m ∧ random_var M X ∧ has_lebesgue_integral D m X r']}),
+    ('has_integral_on_parts', {'name': 'has_integral_on_intro',
+      'ty': 'thm',
+      'vars': {'M': "'a set set",
+               'D': "'a set set",
+               'm': "'a set ⇒ real",
+               'X': "'a ⇒ real",
+               'r': 'real'},
+      'prop': ['measure_on M D m ',
+               '⟶ random_var M X ⟶ has_lebesgue_integral D m X r ⟶ has_integral_on M D m X r']}),
+    ('has_integral_on_intro', {'name': 'has_integral_on_measurable_sets',
+      'ty': 'thm',
+      'vars': {'D': "'a set set", 'm': "'a set ⇒ real", 'X': "'a ⇒ real", 'r': 'real'},
+      'prop': 'has_integral_on (measurable_sets D) D m X r ⟷ has_lebesgue_integral D m X r'}),
+    ('has_integral_on_measurable_sets', {'name': 'has_integral_on_value',
+      'ty': 'thm',
+      'vars': {'M': "'a set set",
+               'N': "'a set set",
+               'D': "'a set set",
+               'm': "'a set ⇒ real",
+               'X': "'a ⇒ real",
+               'r': 'real',
+               's': 'real'},
+      'prop': 'has_integral_on M D m X r ⟶ has_integral_on N D m X s ⟶ r = s'}),
+    ('has_integral_on_value', {'name': 'has_integral_on_add',
+      'ty': 'thm',
+      'vars': {'M': "'a set set",
+               'D': "'a set set",
+               'm': "'a set ⇒ real",
+               'X': "'a ⇒ real",
+               'Y': "'a ⇒ real",
+               'r': 'real',
+               's': 'real'},
+      'prop': ['has_integral_on M D m X r ',
+               '⟶ has_integral_on M D m Y s ⟶ has_integral_on M D m (λw. X w + Y w) (r + s)']}),
+    ('has_integral_on_add', {'name': 'has_integral_on_scale',
+      'ty': 'thm',
+      'vars': {'M': "'a set set",
+               'D': "'a set set",
+               'm': "'a set ⇒ real",
+               'X': "'a ⇒ real",
+               'r': 'real',
+               'c': 'real'},
+      'prop': 'has_integral_on M D m X r ⟶ has_integral_on M D m (λw. c * X w) (c * r)'}),
+    ('has_integral_on_scale', {'name': 'has_integral_on_mono',
+      'ty': 'thm',
+      'vars': {'M': "'a set set",
+               'D': "'a set set",
+               'm': "'a set ⇒ real",
+               'X': "'a ⇒ real",
+               'Y': "'a ⇒ real",
+               'r': 'real',
+               's': 'real'},
+      'prop': 'has_integral_on M D m X r ⟶ has_integral_on M D m Y s ⟶ (∀w. X w ≤ Y w) ⟶ r ≤ s'}),
+    ('has_integral_on_mono', {'name': 'measure_on_prob',
+      'ty': 'thm',
+      'vars': {'M': "'a set set", 'P': "'a set ⇒ real"},
+      'prop': 'prob_space M P ⟷ measure_on M M P ∧ P univ = 1'}),
+    ('measure_on_prob', {'name': 'has_expect_integral_on',
+      'ty': 'thm',
+      'vars': {'M': "'a set set", 'P': "'a set ⇒ real", 'X': "'a ⇒ real", 'r': 'real'},
+      'prop': 'has_expect M P X r ⟷ has_integral_on M M P X r ∧ P univ = 1'}),
+    ('has_expect_integral_on', {'name': 'measure_sigma_inter',
+      'ty': 'thm',
+      'vars': {'F': "'a set set", 'A': "'a set", 'B': "'a set"},
+      'prop': 'sigma_algebra F ⟶ A ∈ F ⟶ B ∈ F ⟶ A ∩ B ∈ F'}),
+    ('measure_sigma_inter', {'name': 'measure_sigma_diff',
+      'ty': 'thm',
+      'vars': {'F': "'a set set", 'A': "'a set", 'B': "'a set"},
+      'prop': 'sigma_algebra F ⟶ A ∈ F ⟶ B ∈ F ⟶ diff A B ∈ F'}),
+    ('measure_sigma_diff', {'name': 'measure_on_sub',
+      'ty': 'thm',
+      'vars': {'M': "'a set set", 'F': "'a set set", 'D': "'a set set", 'm': "'a set ⇒ real"},
+      'prop': ['measure_on M D m ', '⟶ sigma_algebra F ⟶ (∀A. A ∈ F ⟶ A ∈ M) ⟶ measure_on F (F ∩ D) m']}),
+    ('measure_on_sub', {'name': 'measure_simple_sub',
+      'ty': 'thm',
+      'vars': {'D': "'a set set",
+               'E': "'a set set",
+               'm': "'a set ⇒ real",
+               'Z': "'a ⇒ real",
+               's': 'real'},
+      'prop': 'simple_var E m Z s ⟶ (∀A. A ∈ E ⟶ A ∈ D) ⟶ simple_var D m Z s'}),
+    ('measure_simple_sub', {'name': 'measure_simple_support',
+      'ty': 'thm',
+      'vars': {'D': "'a set set", 'm': "'a set ⇒ real", 'Z': "'a ⇒ real", 's': 'real'},
+      'prop': 'is_measure D m ⟶ simple_var D m Z s ⟶ (∃E. E ∈ D ∧ (∀w. ¬(w ∈ E) ⟶ Z w = 0))'}),
+    ('measure_simple_support', {'name': 'measure_simple_restrict',
+      'ty': 'thm',
+      'vars': {'D': "'a set set", 'm': "'a set ⇒ real", 'Z': "'a ⇒ real", 's': 'real', 'G': "'a set"},
+      'prop': ['is_measure D m ',
+               '⟶ simple_var D m Z s ',
+               '   ⟶ G ∈ D ⟶ (∃t. simple_var D m (λw. if w ∈ G then Z w else 0) t)']}),
+    ('measure_simple_restrict', {'name': 'measure_le_all',
+      'ty': 'thm',
+      'vars': {'x': 'real', 'y': 'real', 'c': 'real'},
+      'prop': '0 ≤ c ⟶ (∀d. 0 < d ⟶ x ≤ y + d * c) ⟶ x ≤ y'}),
+    ('measure_le_all', {'name': 'measure_simple_le_sub',
+      'ty': 'thm',
+      'vars': {'D': "'a set set",
+               'E': "'a set set",
+               'm': "'a set ⇒ real",
+               'Z': "'a ⇒ real",
+               'U': "'a ⇒ real",
+               's': 'real',
+               'q': 'real'},
+      'prop': ['is_measure D m ',
+               '⟶ is_measure E m ',
+               '   ⟶ (∀A. A ∈ E ⟶ A ∈ D) ',
+               '      ⟶ simple_var D m Z s ',
+               '         ⟶ (∀w. Z w ≤ U w) ',
+               '            ⟶ (∀w. 0 ≤ U w) ⟶ (∀c. 0 < c ⟶ {w. c ≤ U w} ∈ E) ⟶ expect_pos E m U q ⟶ s ≤ '
+               'q']}),
+    ('measure_simple_le_sub', {'name': 'measure_expect_pos_sub',
+      'ty': 'thm',
+      'vars': {'D': "'a set set",
+               'E': "'a set set",
+               'm': "'a set ⇒ real",
+               'U': "'a ⇒ real",
+               'p': 'real'},
+      'prop': ['is_measure D m ',
+               '⟶ is_measure E m ',
+               '   ⟶ (∀A. A ∈ E ⟶ A ∈ D) ',
+               '      ⟶ (∀w. 0 ≤ U w) ',
+               '         ⟶ (∀c. 0 < c ⟶ {w. c ≤ U w} ∈ E) ⟶ expect_pos D m U p ⟷ expect_pos E m U p']}),
+    ('measure_expect_pos_sub', {'name': 'has_integral_on_sub',
+      'ty': 'thm',
+      'vars': {'M': "'a set set",
+               'F': "'a set set",
+               'D': "'a set set",
+               'm': "'a set ⇒ real",
+               'X': "'a ⇒ real",
+               'r': 'real'},
+      'prop': ['measure_on M D m ',
+               '⟶ sigma_algebra F ',
+               '   ⟶ (∀A. A ∈ F ⟶ A ∈ M) ',
+               '      ⟶ random_var F X ⟶ has_integral_on M D m X r ⟷ has_integral_on F (F ∩ D) m X r']}),
+    ('has_integral_on_sub', {'name': 'measure_coarse_example',
+      'ty': 'thm',
+      'vars': {'c': 'real'},
+      'prop': ['is_measure ({A::real set. A = ∅}) (λA. 0) ∧ ',
+               'measurable_sets ({A::real set. A = ∅}) = univ ∧ ',
+               'measure_on borel_reals ({A. A = ∅}) (λA. 0)']}),
+    ('measure_coarse_example', {'name': 'lint_nonneg_pos',
+      'ty': 'thm',
+      'vars': {'D': "'a set set", 'm': "'a set ⇒ real", 'X': "'a ⇒ real", 'r': 'real'},
+      'prop': 'has_lebesgue_integral D m X r ⟶ (∀w. 0 ≤ X w) ⟶ expect_pos D m X r'}),
+    ('lint_nonneg_pos', {'name': 'measure_increasing_union',
+      'ty': 'thm',
+      'vars': {'D': "'a set set", 'm': "'a set ⇒ real", 'T': "nat ⇒ 'a set", 'b': 'real'},
+      'prop': ['is_measure D m ',
+               '⟶ (∀n. T n ∈ D) ',
+               '   ⟶ (∀n. ∀w. w ∈ T n ⟶ w ∈ T (Suc n)) ⟶ (∀n. m (T n) ≤ b) ⟶ {w. ∃n. w ∈ T n} ∈ D']}),
+    ('measure_increasing_union', {'name': 'lebesgue_integral_monotone_pos',
+      'ty': 'thm',
+      'vars': {'D': "'a set set",
+               'm': "'a set ⇒ real",
+               'X': "nat ⇒ 'a ⇒ real",
+               'Y': "'a ⇒ real",
+               'p': 'nat ⇒ real',
+               'r': 'real'},
+      'prop': ['(∀n. has_lebesgue_integral D m (X n) (p n)) ',
+               '⟶ (∀n. ∀w. 0 ≤ X n w) ',
+               '   ⟶ (∀n. ∀w. X n w ≤ X (Suc n) w) ',
+               '      ⟶ (∀w. seq_lim (λn. X n w) (Y w)) ⟶ seq_lim p r ⟶ has_lebesgue_integral D m Y r']}),
+    ('lebesgue_integral_monotone_pos', {'name': 'lebesgue_integral_monotone',
+      'ty': 'thm',
+      'vars': {'D': "'a set set",
+               'm': "'a set ⇒ real",
+               'X': "nat ⇒ 'a ⇒ real",
+               'Y': "'a ⇒ real",
+               'p': 'nat ⇒ real',
+               'r': 'real'},
+      'prop': ['(∀n. has_lebesgue_integral D m (X n) (p n)) ',
+               '⟶ (∀n. ∀w. X n w ≤ X (Suc n) w) ',
+               '   ⟶ (∀w. seq_lim (λn. X n w) (Y w)) ⟶ seq_lim p r ⟶ has_lebesgue_integral D m Y r']}),
+    ('lebesgue_integral_monotone', {'name': 'lebesgue_integral_sub',
+      'ty': 'thm',
+      'vars': {'D': "'a set set",
+               'm': "'a set ⇒ real",
+               'X': "'a ⇒ real",
+               'Y': "'a ⇒ real",
+               'r': 'real',
+               's': 'real'},
+      'prop': ['has_lebesgue_integral D m X r ',
+               '⟶ has_lebesgue_integral D m Y s ',
+               '   ⟶ has_lebesgue_integral D m (λw. X w - Y w) (r - s)']}),
+    ('lebesgue_integral_sub', {'name': 'measure_measurable_subset',
+      'ty': 'thm',
+      'vars': {'D': "'a set set", 'A': "'a set", 'B': "'a set"},
+      'prop': 'A ∈ measurable_sets D ⟶ B ∈ D ⟶ (∀w. w ∈ A ⟶ w ∈ B) ⟶ A ∈ D'}),
+    ('measure_measurable_subset', {'name': 'lebesgue_integral_dominated',
+      'ty': 'thm',
+      'vars': {'D': "'a set set", 'm': "'a set ⇒ real", 'Y': "'a ⇒ real", 'Z': "'a ⇒ real", 'q': 'real'},
+      'prop': ['has_lebesgue_integral D m Y q ',
+               '⟶ random_var (measurable_sets D) Z ',
+               '   ⟶ (∀w. -(Y w) ≤ Z w) ⟶ (∀w. Z w ≤ Y w) ⟶ (∃p. has_lebesgue_integral D m Z p)']}),
+    ('lebesgue_integral_dominated', {'name': 'lebesgue_integral_dominated_convergence',
+      'ty': 'thm',
+      'vars': {'D': "'a set set",
+               'm': "'a set ⇒ real",
+               'X': "nat ⇒ 'a ⇒ real",
+               'p': 'nat ⇒ real',
+               'Y': "'a ⇒ real",
+               'q': 'real',
+               'Z': "'a ⇒ real"},
+      'prop': ['(∀n. has_lebesgue_integral D m (X n) (p n)) ',
+               '⟶ has_lebesgue_integral D m Y q ',
+               '   ⟶ (∀n. ∀w. abs (X n w) ≤ Y w) ',
+               '      ⟶ (∀w. seq_lim (λn. X n w) (Z w)) ',
+               '         ⟶ (∃z. has_lebesgue_integral D m Z z ∧ seq_lim p z)']}),
+]
