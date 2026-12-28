@@ -4750,3 +4750,484 @@ def real_uniformly_continuous_on_sum(s: Set[a], f: Fn[a, real, real], t: Set[rea
                             out: real_uniformly_continuous_on(lambda x: sum(insert(y, r), lambda i: f(i, x)), t) = by(fe, m)
     main: implies(all(implies(i in s, real_uniformly_continuous_on(f(i), t)) for i in a), real_uniformly_continuous_on(lambda x: sum(s, lambda i: f(i, x)), t)) = induct(L.finite_induct_strong, s)
     return by(auto, main, h)
+
+
+NEW += [
+    ("reallim_inverse_suc", {"name": "seq_strict_mono_ge", "ty": "thm", "vars": {"r": "nat ⇒ nat", "n": "nat"},
+     "prop": "(∀i. ∀j. i < j ⟶ r i < r j) ⟶ n ≤ r n"}),
+    ("seq_strict_mono_ge", {"name": "reallim_subsequence_mono", "ty": "thm", "vars": {"x": "nat ⇒ real", "r": "nat ⇒ nat", "l": "real"},
+     "prop": "tendsto_real x l sequentially ⟶ (∀m. ∀n. m < n ⟶ r m < r n) ⟶ tendsto_real (λn. x (r n)) l sequentially"}),
+    ("reallim_subsequence_mono", {"name": "real_compact_subsequence", "ty": "thm", "vars": {"s": "real set", "x": "nat ⇒ real"},
+     "prop": "real_compact s ⟶ (∀n. x n ∈ s) ⟶ (∃l. l ∈ s ∧ (∃r. (∀m. ∀n. m < n ⟶ r m < r n) ∧ tendsto_real (λn. x (r n)) l sequentially))"}),
+    ("real_compact_subsequence", {"name": "real_continuous_on_seqlim", "ty": "thm", "vars": {"f": "real ⇒ real", "s": "real set", "x": "nat ⇒ real", "l": "real"},
+     "prop": "real_continuous_on f s ⟶ (∀n. x n ∈ s) ⟶ l ∈ s ⟶ tendsto_real x l sequentially ⟶ tendsto_real (λn. f (x n)) (f l) sequentially"}),
+]
+
+
+@theorem(theory="realanalysis")
+def seq_strict_mono_ge(r: Fn[nat, nat], n: nat):
+    given(h=all(implies(i < j, r(i) < r(j)) for i in nat for j in nat))
+    show(n <= r(n))
+    match n:
+        case 0:
+            z: 0 <= r(0) = by(arith)
+        case Suc(k):
+            ih: k <= r(k) = seq_strict_mono_ge(r, k)
+            lt: k < Suc(k) = by(arith)
+            s1: r(k) < r(Suc(k)) = by(auto, h, lt)
+            z1: Suc(k) <= r(Suc(k)) = by(arith, ih, s1)
+
+
+@theorem(theory="realanalysis")
+def reallim_subsequence_mono(x: Fn[nat, real], r: Fn[nat, nat], l: real):
+    given(h=tendsto_real(x, l, sequentially), m=all(implies(p < n, r(p) < r(n)) for p in nat for n in nat))
+    show(tendsto_real(lambda n: x(r(n)), l, sequentially))
+    for n in nat:
+        g1: n <= r(n) = by(L.seq_strict_mono_ge, m)
+    ge: all(n <= r(n) for n in nat) = auto
+    u: all(implies(0 < e, any(all(implies(N <= n, abs(x(n) - l) < e) for n in nat) for N in nat)) for e in real) = by(L.reallim_sequentially, h)
+    for e in real:
+        if 0 < e:
+            w: any(all(implies(N <= n, abs(x(n) - l) < e) for n in nat) for N in nat) = by(auto, u, 0 < e)
+            N, hN = choose(w)
+            for n in nat:
+                if greater_eq(n, N):
+                    a1: N <= n = auto
+                    a2: n <= r(n) = by(auto, ge)
+                    a3: N <= r(n) = by(arith, a1, a2)
+                    q: abs(x(r(n)) - l) < e = by(auto, hN, a3)
+            wit: any(all(implies(greater_eq(n, N), abs(x(r(n)) - l) < e) for n in nat) for N in nat) = by(witness=N)
+    c: all(implies(0 < e, any(all(implies(greater_eq(n, N), abs(x(r(n)) - l) < e) for n in nat) for N in nat)) for e in real) = auto
+    return by(L.reallim_sequentially, c)
+
+
+@theorem(theory="realanalysis")
+def real_compact_subsequence(s: Set[real], x: Fn[nat, real]):
+    given(hc=real_compact(s), xs=all(x(n) in s for n in nat))
+    show(any(l in s and any(all(implies(m < n, r(m) < r(n)) for m in nat for n in nat) and tendsto_real(lambda n: x(r(n)), l, sequentially) for r in Fn[nat, nat]) for l in real))
+    cp: real_bounded(s) and real_closed(s) = by(L.real_compact_def, hc)
+    bd: real_bounded(s) = L.conjD1(cp)
+    cl: real_closed(s) = L.conjD2(cp)
+    bb: any(all(implies(y in s, abs(y) <= B) for y in real) for B in real) = by(L.real_bounded_def, bd)
+    B, hB = choose(bb)
+    ms: any(all(implies(m < n, r(m) < r(n)) for m in nat for n in nat) and (all(implies(m < n, x(r(m)) <= x(r(n))) for m in nat for n in nat) or all(implies(m < n, x(r(n)) <= x(r(m))) for m in nat for n in nat)) for r in Fn[nat, nat]) = L.monotone_subsequence
+    r, hr = choose(ms)
+    sm: all(implies(m < n, r(m) < r(n)) for m in nat for n in nat) = L.conjD1(hr)
+    mo: all(implies(m < n, x(r(m)) <= x(r(n))) for m in nat for n in nat) or all(implies(m < n, x(r(n)) <= x(r(m))) for m in nat for n in nat) = L.conjD2(hr)
+    for n in nat:
+        a1: x(r(n)) in s = by(auto, xs)
+        a2: abs(x(r(n))) <= B = by(auto, hB, a1)
+    bnd: all(abs(x(r(n))) <= B for n in nat) = auto
+    if all(implies(m < n, x(r(m)) <= x(r(n))) for m in nat for n in nat):
+        for m in nat:
+            for n in nat:
+                if m <= n:
+                    if m == n:
+                        em: m == n = auto
+                        rm: x(r(m)) <= x(r(m)) = by(arith)
+                        e1: x(r(m)) <= x(r(n)) = by(em, rm)
+                    if ~(m == n):
+                        lt: m < n = by(arith, m <= n, ~(m == n))
+                        e2: x(r(m)) <= x(r(n)) = by(auto, all(implies(m < n, x(r(m)) <= x(r(n))) for m in nat for n in nat), lt)
+                    e3: x(r(m)) <= x(r(n)) = by(taut, e1, e2)
+        up: all(implies(m <= n, x(r(m)) <= x(r(n))) for m in nat for n in nat) = auto
+    if all(implies(m < n, x(r(n)) <= x(r(m))) for m in nat for n in nat):
+        for m in nat:
+            for n in nat:
+                if m <= n:
+                    if m == n:
+                        em: m == n = auto
+                        rm: x(r(m)) <= x(r(m)) = by(arith)
+                        f1: x(r(n)) <= x(r(m)) = by(em, rm)
+                    if ~(m == n):
+                        lt2: m < n = by(arith, m <= n, ~(m == n))
+                        f2: x(r(n)) <= x(r(m)) = by(auto, all(implies(m < n, x(r(n)) <= x(r(m))) for m in nat for n in nat), lt2)
+                    f3: x(r(n)) <= x(r(m)) = by(taut, f1, f2)
+        dn: all(implies(m <= n, x(r(n)) <= x(r(m))) for m in nat for n in nat) = auto
+    either: all(implies(m <= n, x(r(m)) <= x(r(n))) for m in nat for n in nat) or all(implies(m <= n, x(r(n)) <= x(r(m))) for m in nat for n in nat) = by(taut, mo, up, dn)
+    cv: any(all(implies(0 < e, any(all(implies(N <= n, abs(x(r(n)) - l) < e) for n in nat) for N in nat)) for e in real) for l in real) = by(L.convergent_bounded_monotone, bnd, either)
+    l, hl = choose(cv)
+    t: tendsto_real(lambda n: x(r(n)), l, sequentially) = by(L.reallim_sequentially, hl)
+    if ~(l in s):
+        op: real_open(diff(Set[real].univ, s)) = by(L.real_closed_def, cl)
+        ms2: all(implies(y in diff(Set[real].univ, s), any(0 < d and all(implies(abs(z - y) < d, z in diff(Set[real].univ, s)) for z in real) for d in real)) for y in real) = by(L.real_open_def, op)
+        uni: l in Set[real].univ = L.member_univ
+        lo: l in diff(Set[real].univ, s) = by(L.member_diff, uni, ~(l in s))
+        dd: any(0 < d and all(implies(abs(z - l) < d, z in diff(Set[real].univ, s)) for z in real) for d in real) = by(auto, ms2, lo)
+        d, hd = choose(dd)
+        dp: 0 < d = L.conjD1(hd)
+        ball: all(implies(abs(z - l) < d, z in diff(Set[real].univ, s)) for z in real) = L.conjD2(hd)
+        nn: any(all(implies(N <= n, abs(x(r(n)) - l) < d) for n in nat) for N in nat) = by(auto, hl, dp)
+        N, hN = choose(nn)
+        nr: N <= N = by(arith)
+        near: abs(x(r(N)) - l) < d = by(auto, hN, nr)
+        out: x(r(N)) in diff(Set[real].univ, s) = by(auto, ball, near)
+        od: x(r(N)) in Set[real].univ and ~(x(r(N)) in s) = by(L.member_diff, out)
+        no1: ~(x(r(N)) in s) = L.conjD2(od)
+        yes1: x(r(N)) in s = by(auto, xs)
+        no: false = by(taut, no1, yes1)
+    ls: l in s = auto
+    inner: all(implies(m < n, r(m) < r(n)) for m in nat for n in nat) and tendsto_real(lambda n: x(r(n)), l, sequentially) = L.conjI(sm, t)
+    ex: any(all(implies(m < n, r(m) < r(n)) for m in nat for n in nat) and tendsto_real(lambda n: x(r(n)), l, sequentially) for r in Fn[nat, nat]) = by(witness=r)
+    both: l in s and any(all(implies(m < n, r(m) < r(n)) for m in nat for n in nat) and tendsto_real(lambda n: x(r(n)), l, sequentially) for r in Fn[nat, nat]) = L.conjI(ls, ex)
+    return by(witness=l)
+
+
+@theorem(theory="realanalysis")
+def real_continuous_on_seqlim(f: Fn[real, real], s: Set[real], x: Fn[nat, real], l: real):
+    given(hc=real_continuous_on(f, s), xs=all(x(n) in s for n in nat), ls=l in s, t=tendsto_real(x, l, sequentially))
+    show(tendsto_real(lambda n: f(x(n)), f(l), sequentially))
+    u: all(implies(y in s, all(implies(0 < e, any(0 < d and all(implies(x1 in s and abs(x1 - y) < d, abs(f(x1) - f(y)) < e) for x1 in real) for d in real)) for e in real)) for y in real) = by(L.real_continuous_on_def, hc)
+    v: all(implies(0 < e, any(all(implies(N <= n, abs(x(n) - l) < e) for n in nat) for N in nat)) for e in real) = by(L.reallim_sequentially, t)
+    for e in real:
+        if 0 < e:
+            w: any(0 < d and all(implies(x1 in s and abs(x1 - l) < d, abs(f(x1) - f(l)) < e) for x1 in real) for d in real) = by(auto, u, ls, 0 < e)
+            d, hd = choose(w)
+            dp: 0 < d = L.conjD1(hd)
+            a1: all(implies(x1 in s and abs(x1 - l) < d, abs(f(x1) - f(l)) < e) for x1 in real) = L.conjD2(hd)
+            w2: any(all(implies(N <= n, abs(x(n) - l) < d) for n in nat) for N in nat) = by(auto, v, dp)
+            N, hN = choose(w2)
+            for n in nat:
+                if greater_eq(n, N):
+                    le: N <= n = auto
+                    near: abs(x(n) - l) < d = by(auto, hN, le)
+                    xm: x(n) in s = by(auto, xs)
+                    both: x(n) in s and abs(x(n) - l) < d = L.conjI(xm, near)
+                    r: abs(f(x(n)) - f(l)) < e = by(auto, a1, both)
+            wit: any(all(implies(greater_eq(n, N), abs(f(x(n)) - f(l)) < e) for n in nat) for N in nat) = by(witness=N)
+    c: all(implies(0 < e, any(all(implies(greater_eq(n, N), abs(f(x(n)) - f(l)) < e) for n in nat) for N in nat)) for e in real) = auto
+    return by(L.reallim_sequentially, c)
+
+
+@theorem(theory="realanalysis")
+def real_compact_uniformly_continuous(f: Fn[real, real], s: Set[real]):
+    given(hc=real_continuous_on(f, s), hk=real_compact(s))
+    show(real_uniformly_continuous_on(f, s))
+    for x in Fn[nat, real]:
+        for y in Fn[nat, real]:
+            if all(x(n) in s for n in nat):
+                if all(y(n) in s for n in nat):
+                    if tendsto_real(lambda n: x(n) - y(n), 0, sequentially):
+                        tx: tendsto_real(lambda n: x(n) - y(n), 0, sequentially) = auto
+                        if ~tendsto_real(lambda n: f(x(n)) - f(y(n)), 0, sequentially):
+                            nt: ~tendsto_real(lambda n: f(x(n)) - f(y(n)), 0, sequentially) = auto
+                            nu: ~all(implies(0 < e, any(all(implies(N <= n, abs((f(x(n)) - f(y(n))) - 0) < e) for n in nat) for N in nat)) for e in real) = by(L.reallim_sequentially, nt)
+                            ex: any(~implies(0 < e, any(all(implies(N <= n, abs((f(x(n)) - f(y(n))) - 0) < e) for n in nat) for N in nat)) for e in real) = by(L.not_all, nu)
+                            e, he = choose(ex)
+                            ni: 0 < e and ~any(all(implies(N <= n, abs((f(x(n)) - f(y(n))) - 0) < e) for n in nat) for N in nat) = by(L.not_imp, he)
+                            ep: 0 < e = L.conjD1(ni)
+                            ne: ~any(all(implies(N <= n, abs((f(x(n)) - f(y(n))) - 0) < e) for n in nat) for N in nat) = L.conjD2(ni)
+                            na: all(~all(implies(N <= n, abs((f(x(n)) - f(y(n))) - 0) < e) for n in nat) for N in nat) = by(L.not_exists, ne)
+                            for N in nat:
+                                nb: ~all(implies(N <= n, abs((f(x(n)) - f(y(n))) - 0) < e) for n in nat) = by(auto, na)
+                                w1: any(~implies(N <= n, abs((f(x(n)) - f(y(n))) - 0) < e) for n in nat) = by(L.not_all, nb)
+                                n1, h1 = choose(w1)
+                                z1: N <= n1 and ~(abs((f(x(n1)) - f(y(n1))) - 0) < e) = by(L.not_imp, h1)
+                                one: any(N <= n and ~(abs((f(x(n)) - f(y(n))) - 0) < e) for n in nat) = by(witness=n1)
+                            pairs: all(any(N <= n and ~(abs((f(x(n)) - f(y(n))) - 0) < e) for n in nat) for N in nat) = auto
+                            ms: any(all(N <= m(N) and ~(abs((f(x(m(N))) - f(y(m(N)))) - 0) < e) for N in nat) for m in Fn[nat, nat]) = by(L.skolem_thm, pairs)
+                            m, hm = choose(ms)
+                            for k in nat:
+                                xk: x(m(k)) in s = by(auto, all(x(n) in s for n in nat))
+                            xms: all(x(m(k)) in s for k in nat) = auto
+                            sq: any(l in s and any(all(implies(p < q, r(p) < r(q)) for p in nat for q in nat) and tendsto_real(lambda k: x(m(r(k))), l, sequentially) for r in Fn[nat, nat]) for l in real) = L.real_compact_subsequence(hk, xms, x=Fn[nat, real](lambda k: x(m(k))))
+                            l, hl = choose(sq)
+                            ls: l in s = L.conjD1(hl)
+                            h2: any(all(implies(p < q, r(p) < r(q)) for p in nat for q in nat) and tendsto_real(lambda k: x(m(r(k))), l, sequentially) for r in Fn[nat, nat]) = L.conjD2(hl)
+                            r, hr = choose(h2)
+                            rm: all(implies(p < q, r(p) < r(q)) for p in nat for q in nat) = L.conjD1(hr)
+                            xl: tendsto_real(lambda k: x(m(r(k))), l, sequentially) = L.conjD2(hr)
+                            for k in nat:
+                                g1: k <= r(k) = by(L.seq_strict_mono_ge, rm)
+                                g0: r(k) <= m(r(k)) and ~(abs((f(x(m(r(k)))) - f(y(m(r(k))))) - 0) < e) = by(auto, hm)
+                                g2: r(k) <= m(r(k)) = L.conjD1(g0)
+                                g3: k <= m(r(k)) = by(arith, g1, g2)
+                            big: all(k <= m(r(k)) for k in nat) = auto
+                            v: all(implies(0 < d, any(all(implies(N <= n, abs((x(n) - y(n)) - 0) < d) for n in nat) for N in nat)) for d in real) = by(L.reallim_sequentially, tx)
+                            for d in real:
+                                if 0 < d:
+                                    w: any(all(implies(N <= n, abs((x(n) - y(n)) - 0) < d) for n in nat) for N in nat) = by(auto, v, 0 < d)
+                                    N, hN = choose(w)
+                                    for k in nat:
+                                        if greater_eq(k, N):
+                                            le: N <= k = auto
+                                            bg: k <= m(r(k)) = by(auto, big)
+                                            le2: N <= m(r(k)) = by(arith, le, bg)
+                                            q: abs((x(m(r(k))) - y(m(r(k)))) - 0) < d = by(auto, hN, le2)
+                                    wit: any(all(implies(greater_eq(k, N), abs((x(m(r(k))) - y(m(r(k)))) - 0) < d) for k in nat) for N in nat) = by(witness=N)
+                            c: all(implies(0 < d, any(all(implies(greater_eq(k, N), abs((x(m(r(k))) - y(m(r(k)))) - 0) < d) for k in nat) for N in nat)) for d in real) = auto
+                            dl: tendsto_real(lambda k: x(m(r(k))) - y(m(r(k))), 0, sequentially) = by(L.reallim_sequentially, c)
+                            sb: tendsto_real(lambda k: x(m(r(k))) - (x(m(r(k))) - y(m(r(k)))), l - 0, sequentially) = L.reallim_sub(xl, dl)
+                            for k in nat:
+                                c1: x(m(r(k))) - (x(m(r(k))) - y(m(r(k)))) == y(m(r(k))) = by(arith)
+                            al: all(x(m(r(k))) - (x(m(r(k))) - y(m(r(k)))) == y(m(r(k))) for k in nat) = auto
+                            fe: (lambda k: x(m(r(k))) - (x(m(r(k))) - y(m(r(k))))) == (lambda k: y(m(r(k)))) = by(L.extension, al)
+                            l0: l - 0 == l = L.real_sub_rzero
+                            yl: tendsto_real(lambda k: y(m(r(k))), l, sequentially) = by(fe, l0, sb)
+                            for k in nat:
+                                yk: y(m(r(k))) in s = by(auto, all(y(n) in s for n in nat))
+                                xk2: x(m(r(k))) in s = by(auto, all(x(n) in s for n in nat))
+                            yms: all(y(m(r(k))) in s for k in nat) = auto
+                            xms2: all(x(m(r(k))) in s for k in nat) = auto
+                            fx: tendsto_real(lambda k: f(x(m(r(k)))), f(l), sequentially) = by(L.real_continuous_on_seqlim, hc, xms2, ls, xl)
+                            fy: tendsto_real(lambda k: f(y(m(r(k)))), f(l), sequentially) = by(L.real_continuous_on_seqlim, hc, yms, ls, yl)
+                            df: tendsto_real(lambda k: f(x(m(r(k)))) - f(y(m(r(k)))), f(l) - f(l), sequentially) = L.reallim_sub(fx, fy)
+                            u: all(implies(0 < d, any(all(implies(N <= k, abs((f(x(m(r(k)))) - f(y(m(r(k))))) - (f(l) - f(l))) < d) for k in nat) for N in nat)) for d in real) = by(L.reallim_sequentially, df)
+                            w3: any(all(implies(N <= k, abs((f(x(m(r(k)))) - f(y(m(r(k))))) - (f(l) - f(l))) < e) for k in nat) for N in nat) = by(auto, u, ep)
+                            N, hN2 = choose(w3)
+                            nr: N <= N = by(arith)
+                            a1: abs((f(x(m(r(N)))) - f(y(m(r(N))))) - (f(l) - f(l))) < e = by(auto, hN2, nr)
+                            a2: abs((f(x(m(r(N)))) - f(y(m(r(N))))) - 0) < e = by(arith, a1)
+                            b1: r(N) <= m(r(N)) and ~(abs((f(x(m(r(N)))) - f(y(m(r(N))))) - 0) < e) = by(auto, hm)
+                            no: false = by(taut, a2, b1)
+                        res: tendsto_real(lambda n: f(x(n)) - f(y(n)), 0, sequentially) = auto
+    c: all(all(implies(all(x(n) in s for n in nat), implies(all(y(n) in s for n in nat), implies(tendsto_real(lambda n: x(n) - y(n), 0, sequentially), tendsto_real(lambda n: f(x(n)) - f(y(n)), 0, sequentially)))) for y in Fn[nat, real]) for x in Fn[nat, real]) = auto
+    return by(L.real_uniformly_continuous_on_sequentially, c)
+
+
+@theorem(theory="realanalysis")
+def real_compact_continuous_image(f: Fn[real, real], s: Set[real]):
+    given(hc=real_continuous_on(f, s), hk=real_compact(s))
+    show(real_compact(image(f, s)))
+    if ~real_bounded(image(f, s)):
+        nb: ~real_bounded(image(f, s)) = auto
+        n1: ~any(all(implies(y in image(f, s), abs(y) <= B) for y in real) for B in real) = by(L.real_bounded_def, nb)
+        na: all(~all(implies(y in image(f, s), abs(y) <= B) for y in real) for B in real) = by(L.not_exists, n1)
+        for n in nat:
+            z: ~all(implies(y in image(f, s), abs(y) <= real(n)) for y in real) = by(auto, na)
+            w: any(~implies(y in image(f, s), abs(y) <= real(n)) for y in real) = by(L.not_all, z)
+            y0, hy = choose(w)
+            zz: y0 in image(f, s) and ~(abs(y0) <= real(n)) = by(L.not_imp, hy)
+            yi: y0 in image(f, s) = L.conjD1(zz)
+            big: ~(abs(y0) <= real(n)) = L.conjD2(zz)
+            ex: any(y0 == f(x) and x in s for x in real) = by(L.in_image, yi)
+            x0, h0 = choose(ex)
+            e0: y0 == f(x0) = L.conjD1(h0)
+            x0s: x0 in s = L.conjD2(h0)
+            bg: ~(abs(f(x0)) <= real(n)) = by(auto, big, e0)
+            one: any(x in s and ~(abs(f(x)) <= real(n)) for x in real) = by(witness=x0)
+        pairs: all(any(x in s and ~(abs(f(x)) <= real(n)) for x in real) for n in nat) = auto
+        xs: any(all(x(n) in s and ~(abs(f(x(n))) <= real(n)) for n in nat) for x in Fn[nat, real]) = by(L.skolem_thm, pairs)
+        x, hx = choose(xs)
+        for n in nat:
+            p: x(n) in s and ~(abs(f(x(n))) <= real(n)) = by(auto, hx)
+            p1: x(n) in s = L.conjD1(p)
+        xin: all(x(n) in s for n in nat) = auto
+        sq: any(l in s and any(all(implies(p < q, r(p) < r(q)) for p in nat for q in nat) and tendsto_real(lambda k: x(r(k)), l, sequentially) for r in Fn[nat, nat]) for l in real) = by(L.real_compact_subsequence, hk, xin)
+        l, hl = choose(sq)
+        ls: l in s = L.conjD1(hl)
+        h2: any(all(implies(p < q, r(p) < r(q)) for p in nat for q in nat) and tendsto_real(lambda k: x(r(k)), l, sequentially) for r in Fn[nat, nat]) = L.conjD2(hl)
+        r, hr = choose(h2)
+        rm: all(implies(p < q, r(p) < r(q)) for p in nat for q in nat) = L.conjD1(hr)
+        xl: tendsto_real(lambda k: x(r(k)), l, sequentially) = L.conjD2(hr)
+        for k in nat:
+            rk: x(r(k)) in s = by(auto, xin)
+        rin: all(x(r(k)) in s for k in nat) = auto
+        fx: tendsto_real(lambda k: f(x(r(k))), f(l), sequentially) = by(L.real_continuous_on_seqlim, hc, rin, ls, xl)
+        u: all(implies(0 < d, any(all(implies(N <= k, abs(f(x(r(k))) - f(l)) < d) for k in nat) for N in nat)) for d in real) = by(L.reallim_sequentially, fx)
+        one1: 0 < 1 = by(arith)
+        w1: any(all(implies(N <= k, abs(f(x(r(k))) - f(l)) < 1) for k in nat) for N in nat) = by(auto, u, one1)
+        N, hN = choose(w1)
+        ar: any(abs(f(l)) + 1 <= real(M) for M in nat) = L.real_arch_simple
+        M, hM = choose(ar)
+        mx: max(N, M) == (M if N <= M else N) = L.max_def
+        if N <= M:
+            v1: (M if N <= M else N) == M = L.if_P
+            a1x: N <= max(N, M) and M <= max(N, M) = by(arith, mx, v1, N <= M)
+        if ~(N <= M):
+            v2: (M if N <= M else N) == N = L.if_not_P
+            a2x: N <= max(N, M) and M <= max(N, M) = by(arith, mx, v2, ~(N <= M))
+        mk: N <= max(N, M) and M <= max(N, M) = by(taut, a1x, a2x)
+        k0: N <= max(N, M) = L.conjD1(mk)
+        k1: M <= max(N, M) = L.conjD2(mk)
+        cl: abs(f(x(r(max(N, M)))) - f(l)) < 1 = by(auto, hN, k0)
+        g1: max(N, M) <= r(max(N, M)) = by(L.seq_strict_mono_ge, rm)
+        g2: M <= r(max(N, M)) = by(arith, k1, g1)
+        g3: real(M) <= real(r(max(N, M))) = by(arith, g2)
+        bad: x(r(max(N, M))) in s and ~(abs(f(x(r(max(N, M))))) <= real(r(max(N, M)))) = by(auto, hx)
+        bad2: ~(abs(f(x(r(max(N, M))))) <= real(r(max(N, M)))) = L.conjD2(bad)
+        no: false = by(arith, bad2, cl, hM, g3)
+    bd: real_bounded(image(f, s)) = auto
+    if ~real_closed(image(f, s)):
+        nc: ~real_closed(image(f, s)) = auto
+        o1: ~real_open(diff(Set[real].univ, image(f, s))) = by(L.real_closed_def, nc)
+        o2: ~all(implies(y in diff(Set[real].univ, image(f, s)), any(0 < d and all(implies(abs(z - y) < d, z in diff(Set[real].univ, image(f, s))) for z in real) for d in real)) for y in real) = by(L.real_open_def, o1)
+        o3: any(~implies(y in diff(Set[real].univ, image(f, s)), any(0 < d and all(implies(abs(z - y) < d, z in diff(Set[real].univ, image(f, s))) for z in real) for d in real)) for y in real) = by(L.not_all, o2)
+        y, hy = choose(o3)
+        o4: y in diff(Set[real].univ, image(f, s)) and ~any(0 < d and all(implies(abs(z - y) < d, z in diff(Set[real].univ, image(f, s))) for z in real) for d in real) = by(L.not_imp, hy)
+        yd: y in diff(Set[real].univ, image(f, s)) = L.conjD1(o4)
+        yd2: y in Set[real].univ and ~(y in image(f, s)) = by(L.member_diff, yd)
+        yni: ~(y in image(f, s)) = L.conjD2(yd2)
+        nd: ~any(0 < d and all(implies(abs(z - y) < d, z in diff(Set[real].univ, image(f, s))) for z in real) for d in real) = L.conjD2(o4)
+        na: all(~(0 < d and all(implies(abs(z - y) < d, z in diff(Set[real].univ, image(f, s))) for z in real)) for d in real) = by(L.not_exists, nd)
+        for n in nat:
+            pn: 0 < real(n) + 1 = by(arith)
+            ip: 0 < real_inverse(real(n) + 1) = L.real_lt_inv(pn)
+            nr: ~(0 < real_inverse(real(n) + 1) and all(implies(abs(z - y) < real_inverse(real(n) + 1), z in diff(Set[real].univ, image(f, s))) for z in real)) = by(auto, na)
+            nb: ~all(implies(abs(z - y) < real_inverse(real(n) + 1), z in diff(Set[real].univ, image(f, s))) for z in real) = by(taut, nr, ip)
+            w: any(~implies(abs(z - y) < real_inverse(real(n) + 1), z in diff(Set[real].univ, image(f, s))) for z in real) = by(L.not_all, nb)
+            z0, hz = choose(w)
+            z1: abs(z0 - y) < real_inverse(real(n) + 1) and ~(z0 in diff(Set[real].univ, image(f, s))) = by(L.not_imp, hz)
+            za: abs(z0 - y) < real_inverse(real(n) + 1) = L.conjD1(z1)
+            zb: ~(z0 in diff(Set[real].univ, image(f, s))) = L.conjD2(z1)
+            uni: z0 in Set[real].univ = L.member_univ
+            if ~(z0 in image(f, s)):
+                zd: z0 in diff(Set[real].univ, image(f, s)) = by(L.member_diff, uni, ~(z0 in image(f, s)))
+                no1: false = by(taut, zd, zb)
+            zi: z0 in image(f, s) = auto
+            ex: any(z0 == f(x) and x in s for x in real) = by(L.in_image, zi)
+            x0, h0 = choose(ex)
+            e0: z0 == f(x0) = L.conjD1(h0)
+            x0s: x0 in s = L.conjD2(h0)
+            cl: abs(f(x0) - y) < real_inverse(real(n) + 1) = by(auto, za, e0)
+            one: any(x in s and abs(f(x) - y) < real_inverse(real(n) + 1) for x in real) = by(witness=x0)
+        pairs: all(any(x in s and abs(f(x) - y) < real_inverse(real(n) + 1) for x in real) for n in nat) = auto
+        xs: any(all(x(n) in s and abs(f(x(n)) - y) < real_inverse(real(n) + 1) for n in nat) for x in Fn[nat, real]) = by(L.skolem_thm, pairs)
+        x, hx = choose(xs)
+        for n in nat:
+            p: x(n) in s and abs(f(x(n)) - y) < real_inverse(real(n) + 1) = by(auto, hx)
+            p1: x(n) in s = L.conjD1(p)
+            p2: abs(f(x(n)) - y) <= real_inverse(real(n) + 1) = by(arith, p)
+        xin: all(x(n) in s for n in nat) = auto
+        bnd: all(abs(f(x(n)) - y) <= real_inverse(real(n) + 1) for n in nat) = auto
+        ev: eventually(lambda n: abs(f(x(n)) - y) <= real_inverse(real(n) + 1), sequentially) = by(L.always_eventually, bnd)
+        sz: tendsto_real(lambda n: real_inverse(real(n) + 1), 0, sequentially) = L.reallim_inverse_suc
+        z: tendsto_real(lambda n: f(x(n)) - y, 0, sequentially) = by(L.reallim_null_comparison, ev, sz)
+        cy: tendsto_real(lambda n: y, y, sequentially) = L.reallim_const
+        sm: tendsto_real(lambda n: (f(x(n)) - y) + y, 0 + y, sequentially) = L.reallim_add(z, cy)
+        for n in nat:
+            c1: (f(x(n)) - y) + y == f(x(n)) = by(arith)
+        al: all((f(x(n)) - y) + y == f(x(n)) for n in nat) = auto
+        fe: (lambda n: (f(x(n)) - y) + y) == (lambda n: f(x(n))) = by(L.extension, al)
+        ze: 0 + y == y = by(arith)
+        fy: tendsto_real(lambda n: f(x(n)), y, sequentially) = by(fe, ze, sm)
+        sq: any(l in s and any(all(implies(p < q, r(p) < r(q)) for p in nat for q in nat) and tendsto_real(lambda k: x(r(k)), l, sequentially) for r in Fn[nat, nat]) for l in real) = by(L.real_compact_subsequence, hk, xin)
+        l, hl = choose(sq)
+        ls: l in s = L.conjD1(hl)
+        h2: any(all(implies(p < q, r(p) < r(q)) for p in nat for q in nat) and tendsto_real(lambda k: x(r(k)), l, sequentially) for r in Fn[nat, nat]) = L.conjD2(hl)
+        r, hr = choose(h2)
+        rm: all(implies(p < q, r(p) < r(q)) for p in nat for q in nat) = L.conjD1(hr)
+        xl: tendsto_real(lambda k: x(r(k)), l, sequentially) = L.conjD2(hr)
+        for k in nat:
+            rk: x(r(k)) in s = by(auto, xin)
+        rin: all(x(r(k)) in s for k in nat) = auto
+        fx: tendsto_real(lambda k: f(x(r(k))), f(l), sequentially) = by(L.real_continuous_on_seqlim, hc, rin, ls, xl)
+        fy2: tendsto_real(lambda k: f(x(r(k))), y, sequentially) = L.reallim_subsequence_mono(fy, rm, x=Fn[nat, real](lambda n: f(x(n))))
+        nt: ~trivial_limit(sequentially) = L.trivial_limit_sequentially
+        eq: f(l) == y = L.reallim_unique(nt, fx, fy2)
+        ri: y == f(l) and l in s = by(auto, eq, ls)
+        ex2: any(y == f(x) and x in s for x in real) = by(witness=l)
+        im: y in image(f, s) = by(L.in_image, ex2)
+        no: false = by(taut, im, yni)
+    cl2: real_closed(image(f, s)) = auto
+    both: real_bounded(image(f, s)) and real_closed(image(f, s)) = L.conjI(bd, cl2)
+    return by(L.real_compact_def, both)
+
+
+@theorem(theory="realanalysis")
+def real_dini(f: Fn[nat, real, real], g: Fn[real, real], s: Set[real]):
+    given(hk=real_compact(s), hf=all(real_continuous_on(f(n), s) for n in nat), hg=real_continuous_on(g, s),
+          conv=all(implies(x in s, tendsto_real(lambda n: f(n, x), g(x), sequentially)) for x in real),
+          mono=all(implies(x in s, f(n, x) <= f(n + 1, x)) for n in nat for x in real))
+    show(all(implies(0 < e, eventually(lambda n: all(implies(x in s, abs(f(n, x) - g(x)) < e) for x in real), sequentially)) for e in real))
+    for x in real:
+        if x in s:
+            for n in nat:
+                st: f(n, x) <= f(n + 1, x) = by(auto, mono)
+                su: Suc(n) == n + 1 = by(arith)
+                st2: f(n, x) <= f(Suc(n), x) = by(st, su)
+            up: all(f(n, x) <= f(Suc(n), x) for n in nat) = auto
+            for p in nat:
+                for q in nat:
+                    if p <= q:
+                        k1: f(p, x) <= f(p + (q - p), x) = L.real_step_mono(up, s=Fn[nat, real](lambda n: f(n, x)), m=p, k=q - p)
+                        pq: p + (q - p) == q = by(arith, p <= q)
+                        k2: f(p, x) <= f(q, x) = by(k1, pq)
+            ord: all(implies(p <= q, f(p, x) <= f(q, x)) for p in nat for q in nat) = auto
+            tc: tendsto_real(lambda n: f(n, x), g(x), sequentially) = by(auto, conv)
+            for p in nat:
+                for q in nat:
+                    if greater_eq(q, p):
+                        k3: p <= q = auto
+                        k4: f(p, x) <= f(q, x) = by(auto, ord, k3)
+                evi: any(all(implies(greater_eq(q, N), f(p, x) <= f(q, x)) for q in nat) for N in nat) = by(witness=p)
+                ev: eventually(lambda q: f(p, x) <= f(q, x), sequentially) = by(L.eventually_sequentially, evi)
+                nt: ~trivial_limit(sequentially) = L.trivial_limit_sequentially
+                lb: f(p, x) <= g(x) = L.reallim_lbound(tc, nt, ev)
+            le: all(f(p, x) <= g(x) for p in nat) = auto
+            both: all(implies(p <= q, f(p, x) <= f(q, x)) for p in nat for q in nat) and all(f(p, x) <= g(x) for p in nat) = L.conjI(ord, le)
+    facts: all(implies(x in s, all(implies(p <= q, f(p, x) <= f(q, x)) for p in nat for q in nat) and all(f(p, x) <= g(x) for p in nat)) for x in real) = auto
+    for e in real:
+        if 0 < e:
+            if ~eventually(lambda n: all(implies(x in s, abs(f(n, x) - g(x)) < e) for x in real), sequentially):
+                ne: ~eventually(lambda n: all(implies(x in s, abs(f(n, x) - g(x)) < e) for x in real), sequentially) = auto
+                n1: ~any(all(implies(greater_eq(n, N), all(implies(x in s, abs(f(n, x) - g(x)) < e) for x in real)) for n in nat) for N in nat) = by(L.eventually_sequentially, ne)
+                na: all(~all(implies(greater_eq(n, N), all(implies(x in s, abs(f(n, x) - g(x)) < e) for x in real)) for n in nat) for N in nat) = by(L.not_exists, n1)
+                for N in nat:
+                    nb: ~all(implies(greater_eq(n, N), all(implies(x in s, abs(f(n, x) - g(x)) < e) for x in real)) for n in nat) = by(auto, na)
+                    w: any(~implies(greater_eq(n, N), all(implies(x in s, abs(f(n, x) - g(x)) < e) for x in real)) for n in nat) = by(L.not_all, nb)
+                    m, hm = choose(w)
+                    z: greater_eq(m, N) and ~all(implies(x in s, abs(f(m, x) - g(x)) < e) for x in real) = by(L.not_imp, hm)
+                    zg: greater_eq(m, N) = L.conjD1(z)
+                    zn: ~all(implies(x in s, abs(f(m, x) - g(x)) < e) for x in real) = L.conjD2(z)
+                    w2: any(~implies(x in s, abs(f(m, x) - g(x)) < e) for x in real) = by(L.not_all, zn)
+                    y, hy = choose(w2)
+                    z2: y in s and ~(abs(f(m, y) - g(y)) < e) = by(L.not_imp, hy)
+                    ys: y in s = L.conjD1(z2)
+                    bad: ~(abs(f(m, y) - g(y)) < e) = L.conjD2(z2)
+                    fy: all(implies(p <= q, f(p, y) <= f(q, y)) for p in nat for q in nat) and all(f(p, y) <= g(y) for p in nat) = by(auto, facts, ys)
+                    o1: all(implies(p <= q, f(p, y) <= f(q, y)) for p in nat for q in nat) = L.conjD1(fy)
+                    o2: all(f(p, y) <= g(y) for p in nat) = L.conjD2(fy)
+                    Nm: N <= m = auto
+                    a1: f(N, y) <= f(m, y) = by(auto, o1, Nm)
+                    a2: f(m, y) <= g(y) = by(auto, o2)
+                    gap: e <= g(y) - f(N, y) = by(arith, bad, a1, a2)
+                    one: any(x in s and e <= g(x) - f(N, x) for x in real) = by(witness=y)
+                pairs: all(any(x in s and e <= g(x) - f(N, x) for x in real) for N in nat) = auto
+                xs: any(all(x(N) in s and e <= g(x(N)) - f(N, x(N)) for N in nat) for x in Fn[nat, real]) = by(L.skolem_thm, pairs)
+                x, hx = choose(xs)
+                for n in nat:
+                    p: x(n) in s and e <= g(x(n)) - f(n, x(n)) = by(auto, hx)
+                    p1: x(n) in s = L.conjD1(p)
+                xin: all(x(n) in s for n in nat) = auto
+                sq: any(l in s and any(all(implies(p < q, r(p) < r(q)) for p in nat for q in nat) and tendsto_real(lambda k: x(r(k)), l, sequentially) for r in Fn[nat, nat]) for l in real) = by(L.real_compact_subsequence, hk, xin)
+                l, hl = choose(sq)
+                ls: l in s = L.conjD1(hl)
+                h2: any(all(implies(p < q, r(p) < r(q)) for p in nat for q in nat) and tendsto_real(lambda k: x(r(k)), l, sequentially) for r in Fn[nat, nat]) = L.conjD2(hl)
+                r, hr = choose(h2)
+                rm: all(implies(p < q, r(p) < r(q)) for p in nat for q in nat) = L.conjD1(hr)
+                xl: tendsto_real(lambda k: x(r(k)), l, sequentially) = L.conjD2(hr)
+                for k in nat:
+                    rk: x(r(k)) in s = by(auto, xin)
+                rin: all(x(r(k)) in s for k in nat) = auto
+                gx: tendsto_real(lambda k: g(x(r(k))), g(l), sequentially) = by(L.real_continuous_on_seqlim, hg, rin, ls, xl)
+                for M in nat:
+                    cm: real_continuous_on(f(M), s) = by(auto, hf)
+                    fx: tendsto_real(lambda k: f(M, x(r(k))), f(M, l), sequentially) = by(L.real_continuous_on_seqlim, cm, rin, ls, xl)
+                    df: tendsto_real(lambda k: g(x(r(k))) - f(M, x(r(k))), g(l) - f(M, l), sequentially) = L.reallim_sub(gx, fx)
+                    for k in nat:
+                        if greater_eq(k, M):
+                            k1: M <= k = auto
+                            g1: k <= r(k) = by(L.seq_strict_mono_ge, rm)
+                            g2: M <= r(k) = by(arith, k1, g1)
+                            xk: x(r(k)) in s = by(auto, rin)
+                            fk: all(implies(p <= q, f(p, x(r(k))) <= f(q, x(r(k)))) for p in nat for q in nat) and all(f(p, x(r(k))) <= g(x(r(k))) for p in nat) = by(auto, facts, xk)
+                            o3: all(implies(p <= q, f(p, x(r(k))) <= f(q, x(r(k)))) for p in nat for q in nat) = L.conjD1(fk)
+                            a3: f(M, x(r(k))) <= f(r(k), x(r(k))) = by(auto, o3, g2)
+                            a4: x(r(k)) in s and e <= g(x(r(k))) - f(r(k), x(r(k))) = by(auto, hx)
+                            a5: e <= g(x(r(k))) - f(r(k), x(r(k))) = L.conjD2(a4)
+                            a6: e <= g(x(r(k))) - f(M, x(r(k))) = by(arith, a3, a5)
+                    evi2: any(all(implies(greater_eq(k, N), e <= g(x(r(k))) - f(M, x(r(k)))) for k in nat) for N in nat) = by(witness=M)
+                    ev2: eventually(lambda k: e <= g(x(r(k))) - f(M, x(r(k))), sequentially) = by(L.eventually_sequentially, evi2)
+                    nt2: ~trivial_limit(sequentially) = L.trivial_limit_sequentially
+                    lb2: e <= g(l) - f(M, l) = L.reallim_lbound(df, nt2, ev2)
+                lbs: all(e <= g(l) - f(M, l) for M in nat) = auto
+                cl: tendsto_real(lambda n: f(n, l), g(l), sequentially) = by(auto, conv, ls)
+                u: all(implies(0 < d, any(all(implies(N <= n, abs(f(n, l) - g(l)) < d) for n in nat) for N in nat)) for d in real) = by(L.reallim_sequentially, cl)
+                w3: any(all(implies(N <= n, abs(f(n, l) - g(l)) < e) for n in nat) for N in nat) = by(auto, u, 0 < e)
+                N, hN = choose(w3)
+                nr: N <= N = by(arith)
+                a7: abs(f(N, l) - g(l)) < e = by(auto, hN, nr)
+                a8: e <= g(l) - f(N, l) = by(auto, lbs)
+                no: false = by(arith, a7, a8)
+            res: eventually(lambda n: all(implies(x in s, abs(f(n, x) - g(x)) < e) for x in real), sequentially) = auto
