@@ -3361,3 +3361,222 @@ def has_real_measure_inner_outer_le(s: Set[real], m: real):
         bb: all(implies(0 < e, any(t <= s and (real_measurable(t) and m - e < real_measure(t)) for t in real_sets)) for e in real) and all(implies(0 < e, any(s <= u and (real_measurable(u) and real_measure(u) < m + e) for u in real_sets)) for e in real) = L.conjI(b1, b2)
         bwd: has_real_measure(s, m) = by(L.has_real_measure_inner_outer, bb)
     return L.iffI
+
+
+# ---------------------------------------------------------------------------
+# Countable unions, intersections and countable sets
+# ---------------------------------------------------------------------------
+
+@theorem(theory="realintegral")
+def real_measurable_countable_unions(s: Fn[nat, Set[real]], B: real):
+    given(hm=all(real_measurable(s(n)) for n in nat), hb=all(sum(nat_interval(0, n), lambda k: real_measure(s(k))) <= B for n in nat))
+    show(real_measurable(Union({y for y in real_sets if any(y == s(n) for n in nat)})))
+    for n in nat:
+        fin: finite(nat_interval(0, n)) = L.finite_natseg
+        each: all(implies(a1 in nat_interval(0, n), real_measurable(s(a1))) for a1 in nat) = by(auto, hm)
+        le: real_measure(Union(image(s, nat_interval(0, n)))) <= sum(nat_interval(0, n), lambda a: real_measure(s(a))) = L.real_measure_unions_le_image(fin, each)
+        for x in real:
+            a: (x in Union({y for y in real_sets if any(y == s(k) and k <= n for k in nat)})) == any(x in s(k) and k <= n for k in nat) = L.member_Union_upto
+            b: (x in Union(image(s, nat_interval(0, n)))) == any(x in s(k) and k <= n for k in nat) = L.in_Union_image_upto
+            c: (x in Union({y for y in real_sets if any(y == s(k) and k <= n for k in nat)})) == (x in Union(image(s, nat_interval(0, n)))) = by(auto, a, b)
+        e: Union({y for y in real_sets if any(y == s(k) and k <= n for k in nat)}) == Union(image(s, nat_interval(0, n))) = L.member_ext
+        bn: sum(nat_interval(0, n), lambda a: real_measure(s(a))) <= B = hb
+        m1: real_measure(Union({y for y in real_sets if any(y == s(k) and k <= n for k in nat)})) == real_measure(Union(image(s, nat_interval(0, n)))) = by(e)
+        r: real_measure(Union({y for y in real_sets if any(y == s(k) and k <= n for k in nat)})) <= B = by(linarith, le, bn, m1)
+    al: all(real_measure(Union({y for y in real_sets if any(y == s(k) and k <= n for k in nat)})) <= B for n in nat) = auto
+    return L.real_measurable_countable_unions_strong(hm, al)
+
+
+@theorem(theory="realintegral")
+def real_measurable_countable_unions_bounded(s: Fn[nat, Set[real]]):
+    given(hm=all(real_measurable(s(n)) for n in nat), hb=real_bounded(Union({y for y in real_sets if any(y == s(n) for n in nat)})))
+    show(real_measurable(Union({y for y in real_sets if any(y == s(n) for n in nat)})))
+    ex: any(all(implies(x in Union({y for y in real_sets if any(y == s(n) for n in nat)}), abs(x) <= C) for x in real) for C in real) = by(L.real_bounded_def, hb)
+    C = choose(ex)
+    Ch: all(implies(x in Union({y for y in real_sets if any(y == s(n) for n in nat)}), abs(x) <= C) for x in real) = auto
+    iv: real_measurable(real_closed_interval(-C, C)) = L.real_measurable_real_interval1
+    for n in nat:
+        each: all(real_measurable(s(k)) for k in nat) = hm
+        um: real_measurable(Union({y for y in real_sets if any(y == s(k) and k <= n for k in nat)})) = L.real_measurable_Union_upto(each)
+        for x in real:
+            if x in Union({y for y in real_sets if any(y == s(k) and k <= n for k in nat)}):
+                a: (x in Union({y for y in real_sets if any(y == s(k) and k <= n for k in nat)})) == any(x in s(k) and k <= n for k in nat) = L.member_Union_upto
+                e1: any(x in s(k) and k <= n for k in nat) = by(auto, a, x in Union({y for y in real_sets if any(y == s(k) and k <= n for k in nat)}))
+                k = choose(e1)
+                kx: x in s(k) = auto
+                e2: any(x in s(m) for m in nat) = by(witness=k)
+                xu: x in Union({y for y in real_sets if any(y == s(m) for m in nat)}) = by(L.member_Union_range, e2)
+                ab: abs(x) <= C = Ch
+                c1: -C <= x = by(arith, ab)
+                c2: x <= C = by(arith, ab)
+                cc: -C <= x and x <= C = L.conjI(c1, c2)
+                xi: x in real_closed_interval(-C, C) = by(L.in_real_closed_interval, cc)
+        sub: Union({y for y in real_sets if any(y == s(k) and k <= n for k in nat)}) <= real_closed_interval(-C, C) = L.subsetI
+        r: real_measure(Union({y for y in real_sets if any(y == s(k) and k <= n for k in nat)})) <= real_measure(real_closed_interval(-C, C)) = L.real_measure_subset(um, iv, sub)
+    al: all(real_measure(Union({y for y in real_sets if any(y == s(k) and k <= n for k in nat)})) <= real_measure(real_closed_interval(-C, C)) for n in nat) = auto
+    return L.real_measurable_countable_unions_strong(hm, al)
+
+
+@theorem(theory="realintegral")
+def has_real_measure_countable_real_negligible_unions_bounded(s: Fn[nat, Set[real]]):
+    given(hm=all(real_measurable(s(n)) for n in nat), hn=all(all(implies(~(m == n), real_negligible(s(m) & s(n))) for n in nat) for m in nat), hb=real_bounded(Union({y for y in real_sets if any(y == s(n) for n in nat)})))
+    show(real_measurable(Union({y for y in real_sets if any(y == s(n) for n in nat)})) and real_sums(lambda n: real_measure(s(n)), real_measure(Union({y for y in real_sets if any(y == s(n) for n in nat)})), from_(0)))
+    ex: any(all(implies(x in Union({y for y in real_sets if any(y == s(n) for n in nat)}), abs(x) <= C) for x in real) for C in real) = by(L.real_bounded_def, hb)
+    C = choose(ex)
+    Ch: all(implies(x in Union({y for y in real_sets if any(y == s(n) for n in nat)}), abs(x) <= C) for x in real) = auto
+    iv: real_measurable(real_closed_interval(-C, C)) = L.real_measurable_real_interval1
+    for n in nat:
+        fin: finite(nat_interval(0, n)) = L.finite_natseg
+        each: all(implies(a1 in nat_interval(0, n), real_measurable(s(a1))) for a1 in nat) = by(auto, hm)
+        pw: all(all(implies(a1 in nat_interval(0, n), implies(a2 in nat_interval(0, n), implies(~(a1 == a2), real_negligible(s(a1) & s(a2))))) for a2 in nat) for a1 in nat) = by(auto, hn)
+        eq: real_measure(Union(image(s, nat_interval(0, n)))) == sum(nat_interval(0, n), lambda x: real_measure(s(x))) = L.real_measure_real_negligible_unions_image(fin, each, pw)
+        for x in real:
+            a: (x in Union({y for y in real_sets if any(y == s(k) and k <= n for k in nat)})) == any(x in s(k) and k <= n for k in nat) = L.member_Union_upto
+            b: (x in Union(image(s, nat_interval(0, n)))) == any(x in s(k) and k <= n for k in nat) = L.in_Union_image_upto
+            c: (x in Union(image(s, nat_interval(0, n)))) == (x in Union({y for y in real_sets if any(y == s(k) and k <= n for k in nat)})) = by(auto, a, b)
+        e: Union(image(s, nat_interval(0, n))) == Union({y for y in real_sets if any(y == s(k) and k <= n for k in nat)}) = L.member_ext
+        um: real_measurable(Union({y for y in real_sets if any(y == s(k) and k <= n for k in nat)})) = L.real_measurable_Union_upto(hm)
+        for x in real:
+            if x in Union({y for y in real_sets if any(y == s(k) and k <= n for k in nat)}):
+                a2: (x in Union({y for y in real_sets if any(y == s(k) and k <= n for k in nat)})) == any(x in s(k) and k <= n for k in nat) = L.member_Union_upto
+                e1: any(x in s(k) and k <= n for k in nat) = by(auto, a2, x in Union({y for y in real_sets if any(y == s(k) and k <= n for k in nat)}))
+                k = choose(e1)
+                kx: x in s(k) = auto
+                e2: any(x in s(m) for m in nat) = by(witness=k)
+                xu: x in Union({y for y in real_sets if any(y == s(m) for m in nat)}) = by(L.member_Union_range, e2)
+                ab: abs(x) <= C = Ch
+                c1: -C <= x = by(arith, ab)
+                c2: x <= C = by(arith, ab)
+                cc: -C <= x and x <= C = L.conjI(c1, c2)
+                xi: x in real_closed_interval(-C, C) = by(L.in_real_closed_interval, cc)
+        sub: Union({y for y in real_sets if any(y == s(k) and k <= n for k in nat)}) <= real_closed_interval(-C, C) = L.subsetI
+        le: real_measure(Union({y for y in real_sets if any(y == s(k) and k <= n for k in nat)})) <= real_measure(real_closed_interval(-C, C)) = L.real_measure_subset(um, iv, sub)
+        m1: real_measure(Union(image(s, nat_interval(0, n)))) == real_measure(Union({y for y in real_sets if any(y == s(k) and k <= n for k in nat)})) = by(e)
+        r: sum(nat_interval(0, n), lambda k: real_measure(s(k))) <= real_measure(real_closed_interval(-C, C)) = by(linarith, le, eq, m1)
+    al: all(sum(nat_interval(0, n), lambda k: real_measure(s(k))) <= real_measure(real_closed_interval(-C, C)) for n in nat) = auto
+    return L.has_real_measure_countable_real_negligible_unions(hm, hn, al)
+
+
+@theorem(theory="realintegral")
+def real_measurable_countable_inters(s: Fn[nat, Set[real]]):
+    given(hm=all(real_measurable(s(n)) for n in nat))
+    show(real_measurable(Inter({y for y in real_sets if any(y == s(n) for n in nat)})))
+    s0: real_measurable(s(0)) = hm
+    w0: all(Fn[nat, Set[real]](lambda k: s(0) - s(k))(n) == s(0) - s(n) for n in nat) = auto
+    ex: any(all(q(n) == s(0) - s(n) for n in nat) for q in Fn[nat, Set[real]]) = by(witness=Fn[nat, Set[real]](lambda k: s(0) - s(k)))
+    q = choose(ex)
+    qd: all(q(n) == s(0) - s(n) for n in nat) = auto
+    for n in nat:
+        sn: real_measurable(s(n)) = hm
+        d: real_measurable(s(0) - s(n)) = L.real_measurable_diff(s0, sn)
+        qn: q(n) == s(0) - s(n) = qd
+        dq: real_measurable(q(n)) = by(qn, d)
+    dm: all(real_measurable(q(n)) for n in nat) = auto
+    for n in nat:
+        um: real_measurable(Union({y for y in real_sets if any(y == q(k) and k <= n for k in nat)})) = L.real_measurable_Union_upto(dm)
+        for x in real:
+            if x in Union({y for y in real_sets if any(y == q(k) and k <= n for k in nat)}):
+                a: (x in Union({y for y in real_sets if any(y == q(k) and k <= n for k in nat)})) == any(x in q(k) and k <= n for k in nat) = L.member_Union_upto
+                e1: any(x in q(k) and k <= n for k in nat) = by(auto, a, x in Union({y for y in real_sets if any(y == q(k) and k <= n for k in nat)}))
+                k = choose(e1)
+                kq: x in q(k) = auto
+                qk: q(k) == s(0) - s(k) = qd
+                kx: x in s(0) - s(k) = by(qk, kq)
+                md: x in s(0) and ~(x in s(k)) = by(L.member_diff, kx)
+                x0: x in s(0) = L.conjD1(md)
+        sub: Union({y for y in real_sets if any(y == q(k) and k <= n for k in nat)}) <= s(0) = L.subsetI
+        le: real_measure(Union({y for y in real_sets if any(y == q(k) and k <= n for k in nat)})) <= real_measure(s(0)) = L.real_measure_subset(um, s0, sub)
+    al: all(real_measure(Union({y for y in real_sets if any(y == q(k) and k <= n for k in nat)})) <= real_measure(s(0)) for n in nat) = auto
+    un: real_measurable(Union({y for y in real_sets if any(y == q(n) for n in nat)})) = L.real_measurable_countable_unions_strong(dm, al)
+    res: real_measurable(s(0) - Union({y for y in real_sets if any(y == q(n) for n in nat)})) = L.real_measurable_diff(s0, un)
+    for x in real:
+        md2: (x in s(0) - Union({y for y in real_sets if any(y == q(n) for n in nat)})) == (x in s(0) and ~(x in Union({y for y in real_sets if any(y == q(n) for n in nat)}))) = L.member_diff
+        mu: (x in Union({y for y in real_sets if any(y == q(n) for n in nat)})) == any(x in q(n) for n in nat) = L.member_Union_range
+        mi: (x in Inter({y for y in real_sets if any(y == s(n) for n in nat)})) == all(implies(A in {y for y in real_sets if any(y == s(n) for n in nat)}, x in A) for A in real_sets) = L.member_Inter
+        if x in Inter({y for y in real_sets if any(y == s(n) for n in nat)}):
+            hx: x in Inter({y for y in real_sets if any(y == s(n) for n in nat)})
+            al1: all(implies(A in {y for y in real_sets if any(y == s(n) for n in nat)}, x in A) for A in real_sets) = by(auto, mi, hx)
+            for n in nat:
+                rf: s(n) == s(n) = auto
+                ee: any(s(n) == s(m) for m in nat) = by(witness=n)
+                mc: (s(n) in {y for y in real_sets if any(y == s(m) for m in nat)}) == any(s(n) == s(m) for m in nat) = L.member_collect
+                inn: s(n) in {y for y in real_sets if any(y == s(m) for m in nat)} = by(auto, mc, ee)
+                xn: x in s(n) = al1
+            alx: all(x in s(n) for n in nat) = auto
+            x0b: x in s(0) = alx
+            if x in Union({y for y in real_sets if any(y == q(n) for n in nat)}):
+                hu: x in Union({y for y in real_sets if any(y == q(n) for n in nat)})
+                e3: any(x in q(n) for n in nat) = by(auto, mu, hu)
+                j = choose(e3)
+                jq: x in q(j) = auto
+                qj: q(j) == s(0) - s(j) = qd
+                jx: x in s(0) - s(j) = by(qj, jq)
+                jd: x in s(0) and ~(x in s(j)) = by(L.member_diff, jx)
+                jn: ~(x in s(j)) = L.conjD2(jd)
+                jy: x in s(j) = alx
+                bad: False = by(auto, jn, jy)
+            nu: ~(x in Union({y for y in real_sets if any(y == q(n) for n in nat)})) = L.negI
+            cj: x in s(0) and ~(x in Union({y for y in real_sets if any(y == q(n) for n in nat)})) = L.conjI(x0b, nu)
+            f1: x in s(0) - Union({y for y in real_sets if any(y == q(n) for n in nat)}) = by(auto, md2, cj)
+        if x in s(0) - Union({y for y in real_sets if any(y == q(n) for n in nat)}):
+            hy: x in s(0) - Union({y for y in real_sets if any(y == q(n) for n in nat)})
+            cj2: x in s(0) and ~(x in Union({y for y in real_sets if any(y == q(n) for n in nat)})) = by(auto, md2, hy)
+            y0: x in s(0) = L.conjD1(cj2)
+            y1: ~(x in Union({y for y in real_sets if any(y == q(n) for n in nat)})) = L.conjD2(cj2)
+            for A in real_sets:
+                if A in {y for y in real_sets if any(y == s(n) for n in nat)}:
+                    mc2: (A in {y for y in real_sets if any(y == s(m) for m in nat)}) == any(A == s(m) for m in nat) = L.member_collect
+                    e4: any(A == s(m) for m in nat) = by(auto, mc2, A in {y for y in real_sets if any(y == s(n) for n in nat)})
+                    m = choose(e4)
+                    Am: A == s(m) = auto
+                    if ~(x in s(m)):
+                        nm: ~(x in s(m))
+                        cj3: x in s(0) and ~(x in s(m)) = L.conjI(y0, nm)
+                        md3: (x in s(0) - s(m)) == (x in s(0) and ~(x in s(m))) = L.member_diff
+                        d3: x in s(0) - s(m) = by(auto, md3, cj3)
+                        qm: q(m) == s(0) - s(m) = qd
+                        d4: x in q(m) = by(qm, d3)
+                        e5: any(x in q(n) for n in nat) = by(witness=m)
+                        iu: x in Union({y for y in real_sets if any(y == q(n) for n in nat)}) = by(auto, mu, e5)
+                        bad2: False = by(auto, y1, iu)
+                    xm: x in s(m) = auto
+                    xA: x in A = by(Am, xm)
+            al2: all(implies(A in {y for y in real_sets if any(y == s(n) for n in nat)}, x in A) for A in real_sets) = auto
+            f2: x in Inter({y for y in real_sets if any(y == s(n) for n in nat)}) = by(auto, mi, al2)
+        iff: (x in Inter({y for y in real_sets if any(y == s(n) for n in nat)})) == (x in s(0) - Union({y for y in real_sets if any(y == q(n) for n in nat)})) = L.iffI
+    fin: Inter({y for y in real_sets if any(y == s(n) for n in nat)}) == s(0) - Union({y for y in real_sets if any(y == q(n) for n in nat)}) = L.member_ext
+    return by(fin, res)
+
+
+@theorem(theory="realintegral")
+def real_negligible_countable(s: Set[real]):
+    given(h=countable(s))
+    show(real_negligible(s))
+    ex: any(all(implies(y in s, any(g(n) == y for n in nat)) for y in real) for g in Fn[nat, real]) = by(L.countable_def, h)
+    g = choose(ex)
+    gh: all(implies(y in s, any(g(n) == y for n in nat)) for y in real) = auto
+    w0: all(Fn[nat, Set[real]](lambda k: {g(k)})(n) == {g(n)} for n in nat) = auto
+    ex2: any(all(q(n) == {g(n)} for n in nat) for q in Fn[nat, Set[real]]) = by(witness=Fn[nat, Set[real]](lambda k: {g(k)}))
+    q = choose(ex2)
+    qd: all(q(n) == {g(n)} for n in nat) = auto
+    for n in nat:
+        sg: real_negligible({g(n)}) = L.real_negligible_sing
+        qn: q(n) == {g(n)} = qd
+        sq: real_negligible(q(n)) = by(qn, sg)
+    all_: all(real_negligible(q(n)) for n in nat) = auto
+    u: real_negligible(Union({y for y in real_sets if any(y == q(n) for n in nat)})) = L.real_negligible_countable_unions(all_)
+    for x in real:
+        if x in s:
+            e: any(g(n) == x for n in nat) = gh
+            n = choose(e)
+            gn: g(n) == x = auto
+            ms: (x in {g(n)}) == (x == g(n)) = L.member_singleton
+            xg: x == g(n) = by(auto, gn)
+            xin: x in {g(n)} = by(auto, ms, xg)
+            qn2: q(n) == {g(n)} = qd
+            xq: x in q(n) = by(qn2, xin)
+            e2: any(x in q(m) for m in nat) = by(witness=n)
+            mu: (x in Union({y for y in real_sets if any(y == q(n) for n in nat)})) == any(x in q(n) for n in nat) = L.member_Union_range
+            r: x in Union({y for y in real_sets if any(y == q(n) for n in nat)}) = by(auto, mu, e2)
+    sub: s <= Union({y for y in real_sets if any(y == q(n) for n in nat)}) = L.subsetI
+    return L.real_negligible_subset(u, sub)
