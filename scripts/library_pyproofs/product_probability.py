@@ -848,31 +848,6 @@ def tonelli_event(M: Set[Set[a]], N: Set[Set[b]], Q: Fn[Set[b], real], R: Fn[a, 
 # The product of two probabilities.
 
 @theorem(theory="product_probability")
-def expect_psum(M: Set[Set[a]], P: Fn[Set[a], real], X: Fn[nat, a, real], p: Fn[nat, real], n: nat):
-    h, e = given(prob_space(M, P), all(has_expect(M, P, X(i), p(i)) for i in nat))
-    show(has_expect(M, P, lambda w: psum(lambda i: X(i, w), n), psum(p, n)))
-    match n:
-        case 0:
-            z: has_expect(M, P, lambda w: real(0), 0) = L.expect_const(h)
-            for w in a:
-                z0: psum(lambda i: X(i, w), 0) == 0 = L.psum_def_1
-                z1: real(0) == psum(lambda i: X(i, w), 0) = linarith(z0)
-            z0: psum(p, 0) == 0 = L.psum_def_1
-            z2: real(0) == psum(p, 0) = linarith(z0)
-            r: has_expect(M, P, lambda w: psum(lambda i: X(i, w), 0), psum(p, 0)) = L.expect_same(z, z1, z2)
-        case Suc(k):
-            ih: has_expect(M, P, lambda w: psum(lambda i: X(i, w), k), psum(p, k)) = expect_psum(M, P, X, p, k)
-            ek: has_expect(M, P, X(k), p(k)) = e
-            s: has_expect(M, P, lambda w: psum(lambda i: X(i, w), k) + X(k, w), psum(p, k) + p(k)) = L.expect_add(ih, ek)
-            for w in a:
-                z0: psum(lambda i: X(i, w), Suc(k)) == psum(lambda i: X(i, w), k) + X(k, w) = L.psum_def_2
-                z1: psum(lambda i: X(i, w), k) + X(k, w) == psum(lambda i: X(i, w), Suc(k)) = linarith(z0)
-            z0: psum(p, Suc(k)) == psum(p, k) + p(k) = L.psum_def_2
-            z2: psum(p, k) + p(k) == psum(p, Suc(k)) = linarith(z0)
-            r: has_expect(M, P, lambda w: psum(lambda i: X(i, w), Suc(k)), psum(p, Suc(k))) = L.expect_same(s, z1, z2)
-
-
-@theorem(theory="product_probability")
 def expect_slices_union(M: Set[Set[a]], P: Fn[Set[a], real], N: Set[Set[b]], Q: Fn[Set[b], real], S: Fn[nat, a, b, bool], r: Fn[nat, real]):
     hp, h, e, x, d = given(prob_space(M, P), prob_space(N, Q), all(all({y for y in b if S(n, x, y)} in N for x in a) for n in nat),
                            all(has_expect(M, P, lambda x: Q({y for y in b if S(n, x, y)}), r(n)) for n in nat),
@@ -880,7 +855,7 @@ def expect_slices_union(M: Set[Set[a]], P: Fn[Set[a], real], N: Set[Set[b]], Q: 
     show(any(has_expect(M, P, lambda x: Q({y for y in b if any(S(n, x, y) for n in nat)}), z) and seq_lim(psum(r), z) for z in real))
     sn = L.prob_space_sigma(h)
     for n in nat:
-        f: has_expect(M, P, lambda x: psum(lambda i: Q({y for y in b if S(i, x, y)}), n), psum(r, n)) = expect_psum(hp, x, X=lambda i, x: Q({y for y in b if S(i, x, y)}))
+        f: has_expect(M, P, lambda x: psum(lambda i: Q({y for y in b if S(i, x, y)}), n), psum(r, n)) = L.expect_psum(hp, x, X=lambda i, x: Q({y for y in b if S(i, x, y)}))
     for u in a:
         for n in nat:
             eu: {y for y in b if S(n, u, y)} in N = e
@@ -1423,7 +1398,7 @@ def step_expect(M: Set[Set[a]], P: Fn[Set[a], real], X: Fn[a, real], d: real, n:
     def r(i: nat):
         return d * P({w for w in a if real(i) * d < X(w)})
 
-    return expect_psum(hp, t, X=Y, p=r)
+    return L.expect_psum(hp, t, X=Y, p=r)
 
 
 @theorem(theory="product_probability")
@@ -1583,7 +1558,7 @@ def tonelli_layers(M: Set[Set[a]], P: Fn[Set[a], real], N: Set[Set[b]], Q: Fn[Se
     def q(i: nat):
         return d * r(i)
 
-    t: has_expect(M, P, lambda x: psum(lambda i: d * Q({y for y in b if real(i) * d < f(x, y)}), n), psum(lambda i: d * r(i), n)) = expect_psum(hp, s, X=Y, p=q)
+    t: has_expect(M, P, lambda x: psum(lambda i: d * Q({y for y in b if real(i) * d < f(x, y)}), n), psum(lambda i: d * r(i), n)) = L.expect_psum(hp, s, X=Y, p=q)
     for x in a:
         ex: has_expect(N, Q, f(x), G(x)) = e
         for y in b:
