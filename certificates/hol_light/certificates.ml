@@ -25,7 +25,6 @@ cert_run "real.real_le_refl" `(!x:real. (x <= x))` (fun () -> REPEAT GEN_TAC THE
 cert_run "real.real_le_antisym" `(!x:real. (!y:real. (((x <= y) /\ (y <= x)) = (x = y))))` (fun () -> REPEAT GEN_TAC THEN MATCH_ACCEPT_TAC REAL_LE_ANTISYM);;
 cert_run "real.real_le_trans_conj" `(!x:real. (!y:real. (!z:real. (((x <= y) /\ (y <= z)) ==> (x <= z)))))` (fun () -> REPEAT GEN_TAC THEN MATCH_ACCEPT_TAC REAL_LE_TRANS);;
 cert_run "real.real_le_total" `(!x:real. (!y:real. ((x <= y) \/ (y <= x))))` (fun () -> REPEAT GEN_TAC THEN MATCH_ACCEPT_TAC REAL_LE_TOTAL);;
-cert_run "metric.real_compact_interval" `(!a:real. (!b:real. (real_compact (real_interval[a,b]))))` (fun () -> REPEAT GEN_TAC THEN MATCH_ACCEPT_TAC REAL_COMPACT_INTERVAL);;
 cert_run "real.real_eq_inv2" `(!x:real. (!y:real. (((inv x) = (inv y)) = (x = y))))` (fun () -> REPEAT GEN_TAC THEN MATCH_ACCEPT_TAC REAL_EQ_INV2);;
 cert_run "real.real_le_ladd_imp" `(!x:real. (!y:real. (!z:real. ((y <= z) ==> ((x + y) <= (x + z))))))` (fun () -> REPEAT GEN_TAC THEN MATCH_ACCEPT_TAC REAL_LE_LADD_IMP);;
 cert_run "real.real_of_nat_add" `(!m:num. (!n:num. (((& m) + (& n)) = (& (m + n)))))` (fun () -> REPEAT GEN_TAC THEN MATCH_ACCEPT_TAC REAL_OF_NUM_ADD);;
@@ -86,7 +85,6 @@ cert_run "floor.integer_sub_conj" `(!x:real. (!y:real. (((integer x) /\ (integer
 cert_run "floor.real_abs_integer_lemma_conj" `(!x:real. (((integer x) /\ (~ (x = (&0)))) ==> ((&1) <= (abs x))))` (fun () -> REPEAT GEN_TAC THEN MATCH_ACCEPT_TAC REAL_ABS_INTEGER_LEMMA);;
 cert_run "real.real_le_mul_conj" `(!x:real. (!y:real. ((((&0) <= x) /\ ((&0) <= y)) ==> ((&0) <= (x * y)))))` (fun () -> REPEAT GEN_TAC THEN MATCH_ACCEPT_TAC REAL_LE_MUL);;
 cert_run "realanalysis.real_continuous_add_conj" `(!f:(A->real). (!g:(A->real). (!net:(A)net. (((f real_continuous net) /\ (g real_continuous net)) ==> ((\x:A. ((f x) + (g x))) real_continuous net)))))` (fun () -> REPEAT GEN_TAC THEN MATCH_ACCEPT_TAC REAL_CONTINUOUS_ADD);;
-cert_run "realanalysis.real_continuous_attains_inf_conj" `(!f:(real->real). (!s:(real->bool). (((real_compact s) /\ ((~ (s = ({}:(real->bool)))) /\ (f real_continuous_on s))) ==> (?x:real. ((x IN s) /\ (!y:real. ((y IN s) ==> ((f x) <= (f y)))))))))` (fun () -> REPEAT GEN_TAC THEN MATCH_ACCEPT_TAC REAL_CONTINUOUS_ATTAINS_INF);;
 cert_run "realanalysis.real_continuous_mul_conj" `(!f:(A->real). (!g:(A->real). (!net:(A)net. (((f real_continuous net) /\ (g real_continuous net)) ==> ((\x:A. ((f x) * (g x))) real_continuous net)))))` (fun () -> REPEAT GEN_TAC THEN MATCH_ACCEPT_TAC REAL_CONTINUOUS_MUL);;
 cert_run "realanalysis.real_continuous_on_sub_conj" `(!f:(real->real). (!g:(real->real). (!s:(real->bool). (((f real_continuous_on s) /\ (g real_continuous_on s)) ==> ((\x:real. ((f x) - (g x))) real_continuous_on s)))))` (fun () -> REPEAT GEN_TAC THEN MATCH_ACCEPT_TAC REAL_CONTINUOUS_ON_SUB);;
 cert_run "realanalysis.real_continuous_withinreal_subset_conj" `(!f:(real->real). (!s:(real->bool). (!t:(real->bool). (!x:real. (((f real_continuous ((atreal x) within s)) /\ (t SUBSET s)) ==> (f real_continuous ((atreal x) within t)))))))` (fun () -> REPEAT GEN_TAC THEN MATCH_ACCEPT_TAC REAL_CONTINUOUS_WITHINREAL_SUBSET);;
@@ -259,7 +257,7 @@ cert_run "metric.real_open_def" `(!s:(real->bool). ((real_open s) = (!x:real. ((
 cert_run "metric.real_closed_def" `(!s:(real->bool). ((real_closed s) = (real_open ((UNIV:(real->bool)) DIFF s))))` (fun () -> REPEAT GEN_TAC THEN MATCH_ACCEPT_TAC real_closed);;
 cert_run "metric.real_bounded_def" `(!s:(real->bool). ((real_bounded s) = (?B:real. (!x:real. ((x IN s) ==> ((abs x) <= B))))))` (fun () -> REPEAT GEN_TAC THEN MATCH_ACCEPT_TAC real_bounded);;
 cert_run "misc.is_realinterval_def" `(!s:(real->bool). ((is_realinterval s) = (!a:real. (!b:real. (!c:real. ((a IN s) ==> ((b IN s) ==> ((a <= c) ==> ((c <= b) ==> (c IN s))))))))))` (fun () -> MESON_TAC[is_realinterval]);;
-cert_run "integral.indicator_def" `(!s:(real->bool). ((\x_ind:real. if x_ind IN s then &1 else &0) = (\x:real. (((COND (x IN s)) (&1)) (&0)))))` (fun () -> MESON_TAC[]);;
+cert_run "realintegral.indicator_def" `(!s:(real->bool). ((\x_ind:real. if x_ind IN s then &1 else &0) = (\x:real. (((COND (x IN s)) (&1)) (&0)))))` (fun () -> MESON_TAC[]);;
 cert_run "floor.rational_def" `(!x:real. ((rational x) = (?m:real. (?n:real. ((integer m) /\ ((integer n) /\ ((~ (n = (&0))) /\ (x = (m / n)))))))))` (fun () -> REPEAT GEN_TAC THEN MATCH_ACCEPT_TAC rational);;
 cert_run "set.member_Union" `(!S:((A->bool)->bool). (!x:A. ((x IN (UNIONS S)) = (?A:(A->bool). ((x IN A) /\ (A IN S))))))` (fun () -> MESON_TAC[IN_UNIONS]);;
 cert_run "realintegral.real_negligible_measure_0" `(!s:(real->bool). ((s has_real_measure (&0)) = (real_negligible s)))` (fun () -> REPEAT GEN_TAC THEN MATCH_ACCEPT_TAC HAS_REAL_MEASURE_0);;

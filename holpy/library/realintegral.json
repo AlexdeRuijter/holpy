@@ -1,4 +1,5 @@
 {"content": [
+    {"attributes": ["hint_rewrite"], "name": "indicator", "prop": "indicator s = (λx. if x ∈ s then 1 else 0)", "ty": "def", "type": "real set ⇒ real ⇒ real"},
     {"attributes": ["hint_rewrite"], "name": "evalat", "prop": "evalat f a b = f b - f a", "ty": "def", "type": "(real ⇒ real) ⇒ real ⇒ real ⇒ real"},
     {"name": "has_real_integral", "ty": "def.ax", "type": "(real ⇒ real) ⇒ real ⇒ real set ⇒ bool"},
     {"attributes": ["hint_rewrite"], "name": "real_integrable_on", "prop": "real_integrable_on f i ⟷ (∃y. has_real_integral f y i)", "ty": "def", "type": "(real ⇒ real) ⇒ real set ⇒ bool"},
