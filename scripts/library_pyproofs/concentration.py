@@ -17,7 +17,7 @@ from holpy.pyproof.library import (atreal, exp, fact, from_, has_expect, has_rea
 a = TypeVar("a")
 
 NEW = [
-    ("azuma", {"name": "rv_exp", "ty": "thm",
+    ("exp_seq_lim", {"name": "rv_exp", "ty": "thm",
       "vars": {"M": "'a set set", "X": "'a ⇒ real", "t": "real"},
       "prop": "sigma_algebra M ⟶ random_var M X ⟶ random_var M (λw. exp (t * X w))"}),
     ("rv_exp", {"name": "exp_psum", "ty": "thm",
