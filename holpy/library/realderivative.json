@@ -10,9 +10,6 @@
     {"attributes": ["hint_rewrite"], "name": "has_real_derivative_withinreal", "prop": ["has_real_derivative f f1 (within (atreal a) s) ⟷ ", "tendsto_real (λx. (f x - f a) / (x - a)) f1 (within (atreal a) s)"], "ty": "thm", "vars": {"a": "real", "f": "real ⇒ real", "f1": "real", "s": "real set"}},
     {"attributes": ["hint_rewrite"], "name": "has_real_derivative_atreal", "prop": ["has_real_derivative f f1 (atreal a) ⟷ ", "tendsto_real (λx. (f x - f a) / (x - a)) f1 (atreal a)"], "ty": "thm", "vars": {"a": "real", "f": "real ⇒ real", "f1": "real"}},
     {"attributes": ["hint_rewrite"], "name": "real_differentiable_on_differentiable", "prop": ["real_differentiable_on f s ⟷ ", "(∀x. x ∈ s ⟶ real_differentiable f (within (atreal x) s))"], "ty": "thm", "vars": {"f": "real ⇒ real", "s": "real set"}},
-    {"name": "real_differentiable_on_real_open", "prop": ["real_open s ", "⟶ real_differentiable_on f s ⟷ ", "   (∀x. x ∈ s ⟶ (∃f1. has_real_derivative f f1 (atreal x)))"], "ty": "thm", "vars": {"f": "real ⇒ real", "s": "real set"}},
-    {"name": "real_differentiable_on_imp_differentiable_within", "prop": "real_differentiable_on f s ⟶ x ∈ s ⟶ real_differentiable f (within (atreal x) s)", "ty": "thm", "vars": {"f": "real ⇒ real", "s": "real set", "x": "real"}},
-    {"name": "real_differentiable_on_imp_differentiable_atreal", "prop": ["real_differentiable_on f s ", "⟶ real_open s ⟶ x ∈ s ⟶ real_differentiable f (atreal x)"], "ty": "thm", "vars": {"f": "real ⇒ real", "s": "real set", "x": "real"}},
     {"name": "real_slope_function", "num_gaps": 0, "proof": [
         {"args": "b = a", "id": "0", "prevs": [], "rule": "assume", "th": "b = a ⊢ b = a"},
         {"args": "f a - f a = 0", "id": "1", "prevs": [], "rule": "real_ring", "th": "⊢ f a - f a = 0"},
@@ -155,7 +152,6 @@
     {"name": "real_differentiable_caratheodory_atreal", "prop": ["real_differentiable f (atreal a) ⟷ ", "(∃g. (∀b. f b - f a = g b * (b - a)) ∧ real_continuous g (atreal a))"], "ty": "thm", "vars": {"a": "real", "f": "real ⇒ real"}},
     {"name": "real_differentiable_caratheodory_withinreal", "prop": ["real_differentiable f (within (atreal a) s) ⟷ ", "(∃g. (∀b. f b - f a = g b * (b - a)) ∧ real_continuous g (within (atreal a) s))"], "ty": "thm", "vars": {"a": "real", "f": "real ⇒ real", "s": "real set"}},
     {"name": "trivial_limit_within_realinterval", "prop": "is_realinterval s ⟶ x ∈ s ⟶ trivial_limit (within (atreal x) s) ⟷ s = {x}", "ty": "thm", "vars": {"s": "real set", "x": "real"}},
-    {"name": "is_real_interval_cases", "prop": ["is_realinterval s ⟷ ", "s = ∅ ∨ ", "s = univ ∨ ", "(∃a. s = {x. a < x}) ∨ ", "(∃a. s = {x. a ≤ x}) ∨ ", "(∃b. s = {x. x < b}) ∨ ", "(∃b. s = {x. x ≤ b}) ∨ ", "(∃a. ∃b. s = {x. a < x ∧ x < b}) ∨ ", "(∃a. ∃b. s = {x. a < x ∧ x ≤ b}) ∨ ", "(∃a. ∃b. s = {x. a ≤ x ∧ x < b}) ∨ (∃a. ∃b. s = {x. a ≤ x ∧ x ≤ b})"], "ty": "thm", "vars": {"s": "real set"}},
     {"attributes": ["hint_backward"], "name": "is_realinterval_clauses_1", "prop": "is_realinterval ({x. a < x})", "ty": "thm", "vars": {"a": "real"}},
     {"attributes": ["hint_backward"], "name": "is_realinterval_clauses_2", "prop": "is_realinterval ({x. a ≤ x})", "ty": "thm", "vars": {"a": "real"}},
     {"attributes": ["hint_backward"], "name": "is_realinterval_clauses_3", "prop": "is_realinterval ({x. x < a})", "ty": "thm", "vars": {"a": "real"}},
@@ -167,6 +163,7 @@
         {"args": "is_realinterval_closed_interval, {a: a, b: b}", "id": "0", "prevs": [], "rule": "apply_theorem_for", "th": "⊢ is_realinterval (real_closed_interval a b)"},
         {"args": "real_closed_interval_def", "id": "1", "prevs": ["0"], "rule": "rewrite_fact", "th": "⊢ is_realinterval ({x. a ≤ x ∧ x ≤ b})"}
       ], "prop": "is_realinterval ({x. a ≤ x ∧ x ≤ b})", "source": {"function": "is_realinterval_clauses_8", "line": 406, "module": "scripts.library_pyproofs.realderivative"}, "ty": "thm", "vars": {"a": "real", "b": "real"}},
+    {"name": "is_real_interval_cases", "prop": ["is_realinterval s ⟷ ", "s = ∅ ∨ ", "s = univ ∨ ", "(∃a. s = {x. a < x}) ∨ ", "(∃a. s = {x. a ≤ x}) ∨ ", "(∃b. s = {x. x < b}) ∨ ", "(∃b. s = {x. x ≤ b}) ∨ ", "(∃a. ∃b. s = {x. a < x ∧ x < b}) ∨ ", "(∃a. ∃b. s = {x. a < x ∧ x ≤ b}) ∨ ", "(∃a. ∃b. s = {x. a ≤ x ∧ x < b}) ∨ (∃a. ∃b. s = {x. a ≤ x ∧ x ≤ b})"], "ty": "thm", "vars": {"s": "real set"}},
     {"attributes": ["hint_rewrite"], "name": "real_convex", "prop": ["is_realinterval s ⟷ ", "(∀x. ∀y. ∀u. ∀v. x ∈ s ⟶ y ∈ s ⟶ 0 ≤ u ⟶ 0 ≤ v ⟶ u + v = 1 ⟶ u * x + v * y ∈ s)"], "ty": "thm", "vars": {"s": "real set"}},
     {"attributes": ["hint_rewrite"], "name": "real_convex_alt", "prop": ["is_realinterval s ⟷ ", "(∀x. ∀y. ∀u. x ∈ s ⟶ y ∈ s ⟶ 0 ≤ u ⟶ u ≤ 1 ⟶ (1 - u) * x + u * y ∈ s)"], "ty": "thm", "vars": {"s": "real set"}},
     {"attributes": ["hint_backward", "hint_backward1", "hint_forward"], "name": "real_midpoint_in_convex", "prop": "is_realinterval s ⟶ x ∈ s ⟶ y ∈ s ⟶ (x + y) / 2 ∈ s", "ty": "thm", "vars": {"s": "real set", "x": "real", "y": "real"}},
@@ -251,6 +248,9 @@
         {"goal_id": "2", "method_name": "rewrite_goal", "sym": "false", "theorem": "has_real_derivative_withinreal"},
         {"goal_id": "2", "method_name": "apply_backward_step", "theorem": "reallim_within_real_open"}
       ], "ty": "thm", "vars": {"a": "real", "f": "real ⇒ real", "f1": "real", "s": "real set"}},
+    {"name": "real_differentiable_on_real_open", "prop": ["real_open s ", "⟶ real_differentiable_on f s ⟷ ", "   (∀x. x ∈ s ⟶ (∃f1. has_real_derivative f f1 (atreal x)))"], "ty": "thm", "vars": {"f": "real ⇒ real", "s": "real set"}},
+    {"name": "real_differentiable_on_imp_differentiable_within", "prop": "real_differentiable_on f s ⟶ x ∈ s ⟶ real_differentiable f (within (atreal x) s)", "ty": "thm", "vars": {"f": "real ⇒ real", "s": "real set", "x": "real"}},
+    {"name": "real_differentiable_on_imp_differentiable_atreal", "prop": ["real_differentiable_on f s ", "⟶ real_open s ⟶ x ∈ s ⟶ real_differentiable f (atreal x)"], "ty": "thm", "vars": {"f": "real ⇒ real", "s": "real set", "x": "real"}},
     {"attributes": ["hint_backward", "hint_forward"], "name": "real_differentiable_atreal_within", "num_gaps": 0, "proof": [
         {"args": "real_differentiable f (atreal x)", "id": "0", "prevs": [], "rule": "assume", "th": "real_differentiable f (atreal x) ⊢ real_differentiable f (atreal x)"},
         {"args": "real_differentiable_def", "id": "1", "prevs": ["0"], "rule": "rewrite_fact", "th": "real_differentiable f (atreal x) ⊢ ∃f1. has_real_derivative f f1 (atreal x)"},
