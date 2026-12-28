@@ -106,24 +106,4 @@ theorem prob_space {a : Type} [Nonempty a] (M : Set (Set a)) (P : Set a → ℝ)
     exact ⟨m, μ, ⟨by simp [hμ _ h1, h5]⟩, fun s => Iff.rfl, fun s hs => by
       rw [measureReal_def, hμ s hs, ENNReal.toReal_ofReal (h4 s hs)]⟩
 
-theorem borel_cantelli {a : Type} [Nonempty a] (M : Set (Set a)) (P : Set a → ℝ)
-    (A : ℕ → Set a) (b : ℝ) (h : HolPy.prob_space M P) (hA : ∀ n, A n ∈ M)
-    (hb : ∀ n, ∑ i ∈ Finset.range n, P (A i) ≤ b) :
-    P {x | ∀ N, ∃ n, N ≤ n ∧ x ∈ A n} = 0 := by
-  obtain ⟨m, μ, hμ, hM, hP⟩ := h
-  have hs : Summable fun n => μ.real (A n) :=
-    summable_of_sum_range_le (fun _ => measureReal_nonneg) (c := b)
-      (by simpa only [fun i => hP _ (hA i)] using hb)
-  have hs' : ∑' n, μ {x | x ∈ A n} ≠ ⊤ := by
-    have := ENNReal.ofReal_tsum_of_nonneg (fun _ => measureReal_nonneg) hs
-    exact (tsum_congr fun n => (ofReal_measureReal (measure_ne_top μ _)).symm).trans this.symm ▸
-      ENNReal.ofReal_ne_top
-  have h0 := measure_setOfPred_frequently_eq_zero (p := fun n x => x ∈ A n) hs'
-  simp only [frequently_atTop] at h0
-  have hm : MeasurableSet {x | ∀ N, ∃ n, N ≤ n ∧ x ∈ A n} := by
-    have : {x | ∀ N, ∃ n, N ≤ n ∧ x ∈ A n} = ⋂ N, ⋃ n, ⋃ (_ : N ≤ n), A n := by ext; simp
-    exact this ▸ .iInter fun N => .iUnion fun n => .iUnion fun _ => (hM _).1 (hA n)
-  rw [hP _ ((hM _).2 hm), measureReal_def]
-  rw [h0, ENNReal.toReal_zero]
-
 end HolPyBridge

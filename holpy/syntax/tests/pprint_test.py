@@ -19,16 +19,17 @@ class PPrintTest(unittest.TestCase):
 
     def testPPrint1(self):
         self.run_test(
-            'realanalysis',
-            "a ≤ b ∧ continuous_on (λx. f x * g x) (real_closed_interval a b) ∧ (∀x. x ∈ real_closed_interval a b ⟶ has_v_derivative f (f2 x) (at x) ∧ has_v_derivative g (g2 x) (at x)) ∧ has_integral (λx. f x * g2 x) (f b * g b - f a * g a - y) (real_closed_interval a b) ⟶ has_integral (λx. f2 x * g x) y (real_closed_interval a b)",
+            'realintegral',
+            "a ≤ b ∧ real_continuous_on (λx. f x * g x) (real_closed_interval a b) ∧ (∀x. x ∈ real_closed_interval a b ⟶ has_real_derivative f (f2 x) (atreal x) ∧ has_real_derivative g (g2 x) (atreal x)) ∧ has_real_integral (λx. f x * g2 x) (f b * g b - f a * g a - y) (real_closed_interval a b) ⟶ has_real_integral (λx. f2 x * g x) y (real_closed_interval a b)",
             [
                 'a ≤ b ∧ ',
-                'continuous_on (λx. f x * g x) (real_closed_interval a b) ∧ ',
+                'real_continuous_on (λx. f x * g x) (real_closed_interval a b) ∧ ',
                 '(∀x. x ∈ real_closed_interval a b ',
-                '   ⟶ has_v_derivative f (f2 x) (at x) ∧ has_v_derivative g (g2 x) (at x)) ∧ ',
-                'has_integral (λx. f x * g2 x) (f b * g b - f a * g a - y) ',
+                '   ⟶ has_real_derivative f (f2 x) (atreal x) ∧ ',
+                '      has_real_derivative g (g2 x) (atreal x)) ∧ ',
+                'has_real_integral (λx. f x * g2 x) (f b * g b - f a * g a - y) ',
                 '  (real_closed_interval a b) ',
-                '⟶ has_integral (λx. f2 x * g x) y (real_closed_interval a b)'
+                '⟶ has_real_integral (λx. f2 x * g x) y (real_closed_interval a b)'
             ],
             unicode=True, line_length=80
         )

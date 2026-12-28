@@ -105,10 +105,6 @@
     "source": "hol_light",
     "name": "REAL_LE_TOTAL"
   },
-  "metric.real_compact_interval": {
-    "source": "hol_light",
-    "name": "REAL_COMPACT_INTERVAL"
-  },
   "real.real_eq_inv2": {
     "source": "hol_light",
     "name": "REAL_EQ_INV2"
@@ -349,10 +345,6 @@
     "source": "hol_light",
     "name": "REAL_CONTINUOUS_ADD"
   },
-  "realanalysis.real_continuous_attains_inf_conj": {
-    "source": "hol_light",
-    "name": "REAL_CONTINUOUS_ATTAINS_INF"
-  },
   "realanalysis.real_continuous_mul_conj": {
     "source": "hol_light",
     "name": "REAL_CONTINUOUS_MUL"
@@ -529,44 +521,9 @@
     "source": "hol_light",
     "name": "REAL_LT_01"
   },
-  "probability.borel_cantelli": {
-    "source": "lean",
-    "name": "MeasureTheory.measure_setOfPred_frequently_eq_zero",
-    "file": "certificates/lean/HolPy/Bridge.lean"
-  },
-  "probability.jensen": {
-    "source": "lean",
-    "name": "ConvexOn.map_integral_le",
-    "file": "certificates/lean/HolPy/Probability.lean"
-  },
-  "probability.hoeffding_series": {
-    "source": "lean",
-    "name": "ProbabilityTheory.HasSubgaussianMGF.measure_sum_ge_le_of_iIndepFun",
-    "file": "certificates/lean/HolPy/Probability.lean"
-  },
-  "probability.azuma_series": {
-    "source": "lean",
-    "name": "ProbabilityTheory.measure_ge_le_exp_mul_mgf",
-    "file": "certificates/lean/HolPy/Probability.lean"
-  },
-  "probability.optional_stopping": {
-    "source": "lean",
-    "name": "MeasureTheory.Submartingale.expected_stoppedValue_mono",
-    "file": "certificates/lean/HolPy/Probability.lean"
-  },
-  "probability.doob_maximal": {
-    "source": "lean",
-    "name": "MeasureTheory.maximal_ineq",
-    "file": "certificates/lean/HolPy/Probability.lean"
-  },
   "probability.submartingale_convergence": {
     "source": "lean",
     "name": "MeasureTheory.Submartingale.exists_ae_tendsto_of_bdd",
-    "file": "certificates/lean/HolPy/Probability.lean"
-  },
-  "probability.fubini": {
-    "source": "lean",
-    "name": "MeasureTheory.integral_integral_swap",
     "file": "certificates/lean/HolPy/Probability.lean"
   },
   "realanalysis.real_continuous_withinreal1_conj": {
