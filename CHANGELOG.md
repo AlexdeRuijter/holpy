@@ -14,6 +14,12 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   `probability`. Which sets are measurable follows from the family (`measurable_sets`), or is
   given as a σ-algebra of its own (`measure_on`, `has_integral_on`). `has_cond_expect` says that
   one function is the conditional expectation of another given a smaller σ-algebra.
+- **Measure and integral theorems** (library, theory `measures`, 120 theorems, all proved in
+  pyproof). The integral is unique, linear and monotone, agrees with `has_expect` for total mass 1
+  and, on the real line, with the absolutely convergent gauge integral. Monotone and dominated
+  convergence hold. The integrable functions are a normed space of the theory `vectors`. With a
+  σ-algebra of your own (`has_integral_on`) the value is the same, also for a smaller σ-algebra
+  for which the function is measurable. No new import, axiom or `sorry`.
 - **Vectors and the derivative in several variables** (library, new theory `vectors`).
   A vector is a function to the reals, with `+` and `-` taken point by point. A space is a set of
   vectors with a norm: the real line, `R^J` for a set `J` of indices, or a space of functions. The

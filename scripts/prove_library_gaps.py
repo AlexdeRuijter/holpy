@@ -879,6 +879,7 @@ PYPROOF_THEORIES = [
     "probability",
     "product_probability",
     "uniform_law",
+    "measures",
     "concentration",
     "cramer",
     "ergodic",
