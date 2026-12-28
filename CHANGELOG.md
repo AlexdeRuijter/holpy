@@ -146,8 +146,6 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 - **Five imports from Lean replaced by HolPy proofs** (library): `expect_indicator`, `expect_add`,
   `expect_scale`, `expect_mono` and Fekete's lemma (`fekete`). Nothing that rests on them needs Lean for them any more.
-- **Four imports from Lean replaced by HolPy proofs** (library): `expect_indicator`, `expect_add`,
-  `expect_scale` and `expect_mono`. Nothing that rests on them needs Lean for them any more.
 - **`countable` is a definition** (library, `set`). It was a constant without a meaning in
   HolPy. `countable s` now says that some `f: nat ⇒ 'a` reaches every element of `s`. HOL
   Light defines `COUNTABLE s` by an injection of `s` into the naturals and proves this form
@@ -167,8 +165,8 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   proof that uses ints next to reals must load `int`.
   `iterate` and `realset` import `rat`, so nothing changes for the theories on top of them.
 - **No library proof uses Z3** (library). The 1,054 `z3` steps in 567 stored proofs are replaced
-  by kernel steps, without a change to any statement. Of the 3,152 theorems with a proof,
-  2,744 now rest on no oracle, before 1,270; the others use `real_norm`. The library loads and
+  by kernel steps, without a change to any statement. Of the 3,152 theorems that had a
+  proof at that point, 2,744 rest on no oracle, before 1,270; the others use `real_norm`. The library loads and
   replays without `z3-solver`.
 
 ### Fixed
