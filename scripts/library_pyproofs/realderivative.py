@@ -2804,3 +2804,20 @@ NEW += [
         "name": "real_continuous_atreal_sqrt_all", "ty": "thm", "vars": {"y": "real"},
         "prop": "real_continuous sqrt (atreal y)"}),
 ]
+
+
+@theorem(theory="realderivative")
+def real_continuous_withinreal_sqrt_compose(f: Fn[real, real], s: Set[real], x: real):
+    given(h=real_continuous(f, within(atreal(x), s)))
+    show(real_continuous(lambda x1: sqrt(f(x1)), within(atreal(x), s)))
+    g: real_continuous(sqrt, atreal(f(x))) = L.real_continuous_atreal_sqrt_all
+    gw: real_continuous(sqrt, within(atreal(f(x)), image(f, s))) = L.real_continuous_atreal_withinreal(g)
+    return L.real_continuous_withinreal_compose(h, gw)
+
+
+@theorem(theory="realderivative")
+def real_continuous_atreal_sqrt_compose(f: Fn[real, real], s: Set[real], x: real):
+    given(h=real_continuous(f, atreal(x)))
+    show(real_continuous(lambda x1: sqrt(f(x1)), atreal(x)))
+    g: real_continuous(sqrt, atreal(f(x))) = L.real_continuous_atreal_sqrt_all
+    return L.real_continuous_atreal_compose(h, g)
