@@ -185,6 +185,13 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Changed
 
+- **Seven more imports from Lean replaced by HolPy proofs** (library): `borel_cantelli`,
+  `jensen`, `doob_maximal`, `optional_stopping`, `fubini`, `hoeffding_series` and
+  `azuma_series`. `concentration.hoeffding` and `concentration.azuma` are proved directly too,
+  so of the probability theories only `submartingale_convergence` still needs Lean.
+  `fubini` moved from `probability` to `product_probability`, `hoeffding_series` and
+  `azuma_series` from `probability` to `concentration`, and `expect_psum` from
+  `product_probability` to `probability`; their statements are unchanged.
 - **`topology` is a type of its own** (library). It was a type without a definition, and
   `is_topology S` had to be assumed. Every value of the type is now a topology, so
   `open_empty` and `open_union` became `open_in_empty` and `open_in_union`, without that premise;
@@ -309,6 +316,12 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   accepted, and `of_nat n` for a bound `n` became one fixed real number, so
   `∃x::real. ∀n::nat. of_nat n ≤ x` was. A quotient of two number terms, as in `1 / (3 * 1)`,
   was rounded to a float. All three are translated exactly now.
+
+### Removed
+
+- **The theory `verit`** (library). It held 145 rules for replaying proofs of the veriT solver, 139
+  of them without a proof. The code that replays such proofs is not part of this distribution, so
+  nothing used them. Replay of Z3 proofs uses `smt`.
 
 ## [0.4.0] - 2026-12-25
 
