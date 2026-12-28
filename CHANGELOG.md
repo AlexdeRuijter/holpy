@@ -8,7 +8,7 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
-- **Vectors and the derivative in several variables** (library, new theory `vectors`; definitions).
+- **Vectors and the derivative in several variables** (library, new theory `vectors`).
   A vector is a function to the reals, with `+` and `-` taken point by point. A space is a set of
   vectors with a norm: the real line, `R^J` for a set `J` of indices, or a space of functions. The
   norm may be 0 for a vector that is not 0. `nlimit` is the limit along a net, `has_frechet` the

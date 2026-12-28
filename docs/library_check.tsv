@@ -2700,12 +2700,12 @@ vectors	vec_cut_add	ok		vec_cut J (x + y) = vec_cut J x + vec_cut J y	226		0.07
 vectors	vec_cut_scale	ok		vec_cut J (scale s x) = scale s (vec_cut J x)	210		0.05	
 vectors	bounded_linear_cut	ok		finite J ⟶ bounded_linear (coord_space J) (vec_space J) (vec_cut J)	198		0.06	
 vectors	has_frechet_cut	ok		finite J ⟶ is_nspace W ⟶ (∀y. y ∈ vecs J ⟶ f y ∈ nset W) ⟶ has_frechet (vec_space J) W f h (vec_cut J x) univ ⟶ has_frechet (coord_space J) W (λy. f (vec_cut J y)) (λu. h (vec_cut J u)) x univ	97		0.05	
-vectors	matrix_at	ok		matrix_map J K A x k = vec_cut K (λk1. vec_dot J (A k1) x) k	5		0.00	
-vectors	matrix_in	ok		matrix_map J K A x ∈ vecs K	13		0.00	
-vectors	matrix_on	ok		k ∈ K ⟶ matrix_map J K A x k = vec_dot J (A k) x	28		0.01	
-vectors	matrix_off	ok		¬(k ∈ K) ⟶ matrix_map J K A x k = 0	10		0.00	
-vectors	matrix_add	ok		finite J ⟶ matrix_map J K A (x + y) = matrix_map J K A x + matrix_map J K A y	229		0.08	
-vectors	matrix_scale	ok		matrix_map J K A (scale s x) = scale s (matrix_map J K A x)	210		0.07	
+vectors	matrix_map_at	ok		matrix_map J K A x k = vec_cut K (λk1. vec_dot J (A k1) x) k	5		0.00	
+vectors	matrix_map_in	ok		matrix_map J K A x ∈ vecs K	13		0.00	
+vectors	matrix_map_on	ok		k ∈ K ⟶ matrix_map J K A x k = vec_dot J (A k) x	28		0.01	
+vectors	matrix_map_off	ok		¬(k ∈ K) ⟶ matrix_map J K A x k = 0	10		0.00	
+vectors	matrix_map_add	ok		finite J ⟶ matrix_map J K A (x + y) = matrix_map J K A x + matrix_map J K A y	229		0.08	
+vectors	matrix_map_scale	ok		matrix_map J K A (scale s x) = scale s (matrix_map J K A x)	210		0.07	
 vectors	bounded_linear_matrix	ok		finite J ⟶ finite K ⟶ bounded_linear (vec_space J) (vec_space K) (matrix_map J K A)	322		0.12	
 vectors	bounded_linear_dot	ok		finite J ⟶ bounded_linear (vec_space J) real_line (vec_dot J c0)	127		0.06	
 vectors	gradient_square	ok		finite J ⟶ c0 ∈ vecs J ⟶ has_gradient J (λx. vec_dot J x x) (scale 2 c0) c0 D	1011		0.25	

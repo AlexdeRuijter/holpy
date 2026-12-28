@@ -2664,13 +2664,13 @@ def has_frechet_cut(J: Set[a], W: "('b set, 'b ⇒ real) prod", f: "('a ⇒ real
 
 
 @theorem(theory="vectors")
-def matrix_at(J: Set[a], K: Set[b], A: "'b ⇒ 'a ⇒ real", x: Fn[a, real], k: b):
+def matrix_map_at(J: Set[a], K: Set[b], A: "'b ⇒ 'a ⇒ real", x: Fn[a, real], k: b):
     show(matrix_map(J, K, A, x)(k) == vec_cut(K, lambda k: vec_dot(J, A(k), x))(k))
     return by(L.matrix_map_def)
 
 
 @theorem(theory="vectors")
-def matrix_in(J: Set[a], K: Set[b], A: "'b ⇒ 'a ⇒ real", x: Fn[a, real]):
+def matrix_map_in(J: Set[a], K: Set[b], A: "'b ⇒ 'a ⇒ real", x: Fn[a, real]):
     show(matrix_map(J, K, A, x) in vecs(K))
     e: matrix_map(J, K, A, x) == vec_cut(K, lambda k: vec_dot(J, A(k), x)) = L.matrix_map_def
     c0: vec_cut(K, lambda k: vec_dot(J, A(k), x)) in vecs(K) = vec_cut_in
@@ -2678,61 +2678,61 @@ def matrix_in(J: Set[a], K: Set[b], A: "'b ⇒ 'a ⇒ real", x: Fn[a, real]):
 
 
 @theorem(theory="vectors")
-def matrix_on(J: Set[a], K: Set[b], A: "'b ⇒ 'a ⇒ real", x: Fn[a, real], k: b):
+def matrix_map_on(J: Set[a], K: Set[b], A: "'b ⇒ 'a ⇒ real", x: Fn[a, real], k: b):
     kK = given(k in K)
     show(matrix_map(J, K, A, x)(k) == vec_dot(J, A(k), x))
-    d: matrix_map(J, K, A, x)(k) == vec_cut(K, lambda k: vec_dot(J, A(k), x))(k) = matrix_at
+    d: matrix_map(J, K, A, x)(k) == vec_cut(K, lambda k: vec_dot(J, A(k), x))(k) = matrix_map_at
     c0: vec_cut(K, lambda k: vec_dot(J, A(k), x))(k) == vec_dot(J, A(k), x) = vec_cut_on(kK)
     return by(d, c0)
 
 
 @theorem(theory="vectors")
-def matrix_off(J: Set[a], K: Set[b], A: "'b ⇒ 'a ⇒ real", x: Fn[a, real], k: b):
+def matrix_map_off(J: Set[a], K: Set[b], A: "'b ⇒ 'a ⇒ real", x: Fn[a, real], k: b):
     kK = given(~(k in K))
     show(matrix_map(J, K, A, x)(k) == 0)
-    d: matrix_map(J, K, A, x)(k) == vec_cut(K, lambda k: vec_dot(J, A(k), x))(k) = matrix_at
+    d: matrix_map(J, K, A, x)(k) == vec_cut(K, lambda k: vec_dot(J, A(k), x))(k) = matrix_map_at
     c0: vec_cut(K, lambda k: vec_dot(J, A(k), x))(k) == 0 = vec_cut_off(kK)
     return by(d, c0)
 
 
 @theorem(theory="vectors")
-def matrix_add(J: Set[a], K: Set[b], A: "'b ⇒ 'a ⇒ real", x: Fn[a, real], y: Fn[a, real]):
+def matrix_map_add(J: Set[a], K: Set[b], A: "'b ⇒ 'a ⇒ real", x: Fn[a, real], y: Fn[a, real]):
     fin = given(finite(J))
     show(matrix_map(J, K, A, x + y) == matrix_map(J, K, A, x) + matrix_map(J, K, A, y))
     for k in vb:
         p: (matrix_map(J, K, A, x) + matrix_map(J, K, A, y))(k) == matrix_map(J, K, A, x)(k) + matrix_map(J, K, A, y)(k) = vec_plus_at
         if k in K:
             kK: k in K
-            a1: matrix_map(J, K, A, x + y)(k) == vec_dot(J, A(k), x + y) = matrix_on(kK)
+            a1: matrix_map(J, K, A, x + y)(k) == vec_dot(J, A(k), x + y) = matrix_map_on(kK)
             a2: vec_dot(J, A(k), x + y) == vec_dot(J, A(k), x) + vec_dot(J, A(k), y) = vec_dot_add_right(fin)
-            a3: matrix_map(J, K, A, x)(k) == vec_dot(J, A(k), x) = matrix_on(kK)
-            a4: matrix_map(J, K, A, y)(k) == vec_dot(J, A(k), y) = matrix_on(kK)
+            a3: matrix_map(J, K, A, x)(k) == vec_dot(J, A(k), x) = matrix_map_on(kK)
+            a4: matrix_map(J, K, A, y)(k) == vec_dot(J, A(k), y) = matrix_map_on(kK)
             r1: matrix_map(J, K, A, x + y)(k) == (matrix_map(J, K, A, x) + matrix_map(J, K, A, y))(k) = by(a1, a2, a3, a4, p)
         else:
             nK: ~(k in K)
-            b1: matrix_map(J, K, A, x + y)(k) == 0 = matrix_off(nK)
-            b3: matrix_map(J, K, A, x)(k) == 0 = matrix_off(nK)
-            b4: matrix_map(J, K, A, y)(k) == 0 = matrix_off(nK)
+            b1: matrix_map(J, K, A, x + y)(k) == 0 = matrix_map_off(nK)
+            b3: matrix_map(J, K, A, x)(k) == 0 = matrix_map_off(nK)
+            b4: matrix_map(J, K, A, y)(k) == 0 = matrix_map_off(nK)
             r2: matrix_map(J, K, A, x + y)(k) == (matrix_map(J, K, A, x) + matrix_map(J, K, A, y))(k) = linarith(b1, b3, b4, p)
         e: matrix_map(J, K, A, x + y)(k) == (matrix_map(J, K, A, x) + matrix_map(J, K, A, y))(k) = auto(r1, r2)
     return by(L.extension, e)
 
 
 @theorem(theory="vectors")
-def matrix_scale(J: Set[a], K: Set[b], A: "'b ⇒ 'a ⇒ real", s: real, x: Fn[a, real]):
+def matrix_map_scale(J: Set[a], K: Set[b], A: "'b ⇒ 'a ⇒ real", s: real, x: Fn[a, real]):
     show(matrix_map(J, K, A, scale(s, x)) == scale(s, matrix_map(J, K, A, x)))
     for k in vb:
         p: scale(s, matrix_map(J, K, A, x))(k) == s * matrix_map(J, K, A, x)(k) = vec_scale_at
         if k in K:
             kK: k in K
-            a1: matrix_map(J, K, A, scale(s, x))(k) == vec_dot(J, A(k), scale(s, x)) = matrix_on(kK)
+            a1: matrix_map(J, K, A, scale(s, x))(k) == vec_dot(J, A(k), scale(s, x)) = matrix_map_on(kK)
             a2: vec_dot(J, A(k), scale(s, x)) == s * vec_dot(J, A(k), x) = vec_dot_scale_right
-            a3: matrix_map(J, K, A, x)(k) == vec_dot(J, A(k), x) = matrix_on(kK)
+            a3: matrix_map(J, K, A, x)(k) == vec_dot(J, A(k), x) = matrix_map_on(kK)
             r1: matrix_map(J, K, A, scale(s, x))(k) == scale(s, matrix_map(J, K, A, x))(k) = by(a1, a2, a3, p)
         else:
             nK: ~(k in K)
-            b1: matrix_map(J, K, A, scale(s, x))(k) == 0 = matrix_off(nK)
-            b3: matrix_map(J, K, A, x)(k) == 0 = matrix_off(nK)
+            b1: matrix_map(J, K, A, scale(s, x))(k) == 0 = matrix_map_off(nK)
+            b3: matrix_map(J, K, A, x)(k) == 0 = matrix_map_off(nK)
             m: s * matrix_map(J, K, A, x)(k) == s * 0 = by(b3)
             z: s * 0 == 0 = ring
             r2: matrix_map(J, K, A, scale(s, x))(k) == scale(s, matrix_map(J, K, A, x))(k) = linarith(b1, p, m, z)
@@ -2753,7 +2753,7 @@ def bounded_linear_matrix(J: Set[a], K: Set[b], A: "'b ⇒ 'a ⇒ real"):
     B0: 0 <= sum(K, lambda k: vec_norm(J, A(k))) = L.sum_pos_le(nn)
     for x in vecsA:
         if x in nset(vec_space(J)):
-            i1: matrix_map(J, K, A, x) in vecs(K) = matrix_in
+            i1: matrix_map(J, K, A, x) in vecs(K) = matrix_map_in
             i: matrix_map(J, K, A, x) in nset(vec_space(K)) = by(vK, i1)
             N = vec_norm(J, x)
             N0: 0 <= vec_norm(J, x) = vec_norm_nonneg
@@ -2761,7 +2761,7 @@ def bounded_linear_matrix(J: Set[a], K: Set[b], A: "'b ⇒ 'a ⇒ real"):
             for k in vb:
                 if k in K:
                     kK: k in K
-                    m1: matrix_map(J, K, A, x)(k) == vec_dot(J, A(k), x) = matrix_on(kK)
+                    m1: matrix_map(J, K, A, x)(k) == vec_dot(J, A(k), x) = matrix_map_on(kK)
                     cs: abs(vec_dot(J, A(k), x)) <= vec_norm(J, A(k)) * vec_norm(J, x) = vec_cauchy_schwarz(finJ)
                     cm: vec_norm(J, A(k)) * vec_norm(J, x) == vec_norm(J, x) * vec_norm(J, A(k)) = ring
                     c0: abs(matrix_map(J, K, A, x)(k)) == abs(vec_dot(J, A(k), x)) = by(m1)
@@ -2775,9 +2775,9 @@ def bounded_linear_matrix(J: Set[a], K: Set[b], A: "'b ⇒ 'a ⇒ real"):
             n: nnorm(vec_space(K), matrix_map(J, K, A, x)) <= sum(K, lambda k: vec_norm(J, A(k))) * nnorm(vec_space(J), x) = linarith(n1, b0, s1, s2, cm2, n3)
             for y in vecsA:
                 if y in nset(vec_space(J)):
-                    p: matrix_map(J, K, A, x + y) == matrix_map(J, K, A, x) + matrix_map(J, K, A, y) = matrix_add(finJ)
+                    p: matrix_map(J, K, A, x + y) == matrix_map(J, K, A, x) + matrix_map(J, K, A, y) = matrix_map_add(finJ)
             for s in real:
-                q: matrix_map(J, K, A, scale(s, x)) == scale(s, matrix_map(J, K, A, x)) = matrix_scale
+                q: matrix_map(J, K, A, scale(s, x)) == scale(s, matrix_map(J, K, A, x)) = matrix_map_scale
     a1: all(implies(x in nset(vec_space(J)), matrix_map(J, K, A, x) in nset(vec_space(K))) for x in vecsA) = auto(i)
     a2: all(implies(x in nset(vec_space(J)), implies(y in nset(vec_space(J)), matrix_map(J, K, A, x + y) == matrix_map(J, K, A, x) + matrix_map(J, K, A, y))) for x in vecsA for y in vecsA) = auto(p)
     a3: all(implies(x in nset(vec_space(J)), matrix_map(J, K, A, scale(s, x)) == scale(s, matrix_map(J, K, A, x))) for s in real for x in vecsA) = auto(q)
@@ -2890,7 +2890,7 @@ def gradient_least_squares(J: Set[a], K: Set[b], A: "'b ⇒ 'a ⇒ real", c0: Fn
     sn: nset(real_line) == Set[real].univ = rl_nset
     bl: bounded_linear(vec_space(J), vec_space(K), matrix_map(J, K, A)) = bounded_linear_matrix(finJ, finK)
     cx: c0 in nset(vec_space(J)) = by(vJ, av)
-    mm: matrix_map(J, K, A, c0) in vecs(K) = matrix_in
+    mm: matrix_map(J, K, A, c0) in vecs(K) = matrix_map_in
     mx: matrix_map(J, K, A, c0) in nset(vec_space(K)) = by(vK, mm)
     df: has_frechet(vec_space(J), vec_space(K), matrix_map(J, K, A), matrix_map(J, K, A), c0, Set[Fn[a, real]].univ) = has_frechet_linear(sv, sw, cx, bl)
     gg: has_gradient(K, lambda z: vec_dot(K, z, z), scale(2, matrix_map(J, K, A, c0)), matrix_map(J, K, A, c0), Set[Fn[b, real]].univ) = gradient_square(finK, mm)
@@ -2898,7 +2898,7 @@ def gradient_least_squares(J: Set[a], K: Set[b], A: "'b ⇒ 'a ⇒ real", c0: Fn
     for y in vecsA:
         if y in nset(vec_space(J)):
             if y in Set[Fn[a, real]].univ:
-                i1: matrix_map(J, K, A, y) in vecs(K) = matrix_in
+                i1: matrix_map(J, K, A, y) in vecs(K) = matrix_map_in
                 m1: matrix_map(J, K, A, y) in nset(vec_space(K)) = by(vK, i1)
                 m2: matrix_map(J, K, A, y) in Set[Fn[b, real]].univ = L.member_univ
     for z in vecsB:
@@ -3398,19 +3398,19 @@ NEW = [
       "prop": 'finite J ⟶ bounded_linear (coord_space J) (vec_space J) (vec_cut J)'}),
     ('bounded_linear_cut', {"name": 'has_frechet_cut', "ty": "thm", "vars": {'J': "'a set", 'W': "('b set, 'b ⇒ real) prod", 'f': "('a ⇒ real) ⇒ 'b", 'h': "('a ⇒ real) ⇒ 'b", 'x': "'a ⇒ real"},
       "prop": 'finite J ⟶ is_nspace W ⟶ (∀y. y ∈ vecs J ⟶ f y ∈ nset W) ⟶ has_frechet (vec_space J) W f h (vec_cut J x) univ ⟶ has_frechet (coord_space J) W (λy. f (vec_cut J y)) (λu. h (vec_cut J u)) x univ'}),
-    ('has_frechet_cut', {"name": 'matrix_at', "ty": "thm", "vars": {'J': "'a set", 'K': "'b set", 'A': "'b ⇒ 'a ⇒ real", 'x': "'a ⇒ real", 'k': "'b"},
+    ('has_frechet_cut', {"name": 'matrix_map_at', "ty": "thm", "vars": {'J': "'a set", 'K': "'b set", 'A': "'b ⇒ 'a ⇒ real", 'x': "'a ⇒ real", 'k': "'b"},
       "prop": 'matrix_map J K A x k = vec_cut K (λk1. vec_dot J (A k1) x) k'}),
-    ('matrix_at', {"name": 'matrix_in', "ty": "thm", "vars": {'J': "'a set", 'K': "'b set", 'A': "'b ⇒ 'a ⇒ real", 'x': "'a ⇒ real"},
+    ('matrix_map_at', {"name": 'matrix_map_in', "ty": "thm", "vars": {'J': "'a set", 'K': "'b set", 'A': "'b ⇒ 'a ⇒ real", 'x': "'a ⇒ real"},
       "prop": 'matrix_map J K A x ∈ vecs K'}),
-    ('matrix_in', {"name": 'matrix_on', "ty": "thm", "vars": {'k': "'b", 'K': "'b set", 'J': "'a set", 'A': "'b ⇒ 'a ⇒ real", 'x': "'a ⇒ real"},
+    ('matrix_map_in', {"name": 'matrix_map_on', "ty": "thm", "vars": {'k': "'b", 'K': "'b set", 'J': "'a set", 'A': "'b ⇒ 'a ⇒ real", 'x': "'a ⇒ real"},
       "prop": 'k ∈ K ⟶ matrix_map J K A x k = vec_dot J (A k) x'}),
-    ('matrix_on', {"name": 'matrix_off', "ty": "thm", "vars": {'k': "'b", 'K': "'b set", 'J': "'a set", 'A': "'b ⇒ 'a ⇒ real", 'x': "'a ⇒ real"},
+    ('matrix_map_on', {"name": 'matrix_map_off', "ty": "thm", "vars": {'k': "'b", 'K': "'b set", 'J': "'a set", 'A': "'b ⇒ 'a ⇒ real", 'x': "'a ⇒ real"},
       "prop": '¬(k ∈ K) ⟶ matrix_map J K A x k = 0'}),
-    ('matrix_off', {"name": 'matrix_add', "ty": "thm", "vars": {'J': "'a set", 'K': "'b set", 'A': "'b ⇒ 'a ⇒ real", 'x': "'a ⇒ real", 'y': "'a ⇒ real"},
+    ('matrix_map_off', {"name": 'matrix_map_add', "ty": "thm", "vars": {'J': "'a set", 'K': "'b set", 'A': "'b ⇒ 'a ⇒ real", 'x': "'a ⇒ real", 'y': "'a ⇒ real"},
       "prop": 'finite J ⟶ matrix_map J K A (x + y) = matrix_map J K A x + matrix_map J K A y'}),
-    ('matrix_add', {"name": 'matrix_scale', "ty": "thm", "vars": {'J': "'a set", 'K': "'b set", 'A': "'b ⇒ 'a ⇒ real", 's': 'real', 'x': "'a ⇒ real"},
+    ('matrix_map_add', {"name": 'matrix_map_scale', "ty": "thm", "vars": {'J': "'a set", 'K': "'b set", 'A': "'b ⇒ 'a ⇒ real", 's': 'real', 'x': "'a ⇒ real"},
       "prop": 'matrix_map J K A (scale s x) = scale s (matrix_map J K A x)'}),
-    ('matrix_scale', {"name": 'bounded_linear_matrix', "ty": "thm", "vars": {'J': "'a set", 'K': "'b set", 'A': "'b ⇒ 'a ⇒ real"},
+    ('matrix_map_scale', {"name": 'bounded_linear_matrix', "ty": "thm", "vars": {'J': "'a set", 'K': "'b set", 'A': "'b ⇒ 'a ⇒ real"},
       "prop": 'finite J ⟶ finite K ⟶ bounded_linear (vec_space J) (vec_space K) (matrix_map J K A)'}),
     ('bounded_linear_matrix', {"name": 'bounded_linear_dot', "ty": "thm", "vars": {'J': "'a set", 'c0': "'a ⇒ real"},
       "prop": 'finite J ⟶ bounded_linear (vec_space J) real_line (vec_dot J c0)'}),
