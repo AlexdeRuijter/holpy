@@ -1208,15 +1208,6 @@
         {"goal_id": "0", "method_name": "rewrite_goal", "sym": "false", "theorem": "real_sub_rzero"},
         {"goal_id": "0", "method_name": "rewrite_goal", "sym": "false", "theorem": "real_abs_abs"}
       ], "ty": "thm", "vars": {"f": "'a ⇒ real", "net": "'a net"}},
-    {"attributes": ["hint_rewrite"], "name": "reallim_within_le", "num_gaps": 1, "proof": [
-        {"args": "", "id": "0", "prevs": [], "rule": "sorry", "th": "⊢ (∀e. 0 < e ⟶ eventually (λx. abs (f x - l) < e) (within (at a) s)) ⟷ (∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x. x ∈ s ⟶ 0 < abs (x - a) ⟶ abs (x - a) ≤ d ⟶ abs (f x - l) < e)))"},
-        {"args": "tendsto_real_def, tendsto_real f l (within (at a) s) ⟷ (∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x. x ∈ s ⟶ 0 < abs (x - a) ⟶ abs (x - a) ≤ d ⟶ abs (f x - l) < e)))", "id": "1", "prevs": ["0"], "rule": "rewrite_goal", "th": "⊢ tendsto_real f l (within (at a) s) ⟷ (∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x. x ∈ s ⟶ 0 < abs (x - a) ⟶ abs (x - a) ≤ d ⟶ abs (f x - l) < e)))"},
-        {"args": "", "id": "2", "prevs": ["1"], "rule": "intros", "th": "⊢ tendsto_real f l (within (at a) s) ⟷ (∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x. x ∈ s ⟶ 0 < abs (x - a) ⟶ abs (x - a) ≤ d ⟶ abs (f x - l) < e)))"}
-      ], "prop": ["tendsto_real f l (within (at a) s) ⟷ ", "(∀e. 0 < e ", "   ⟶ (∃d. 0 < d ∧ (∀x. x ∈ s ⟶ 0 < abs (x - a) ⟶ abs (x - a) ≤ d ⟶ abs (f x - l) < e)))"], "steps": [
-        {"goal_id": "0", "method_name": "rewrite_goal", "sym": "false", "theorem": "tendsto_real_def"}
-      ], "ty": "thm", "vars": {"a": "real", "f": "real ⇒ real", "l": "real", "s": "real set"}},
-    {"attributes": ["hint_rewrite"], "name": "reallim_within", "prop": ["tendsto_real f l (within (at a) s) ⟷ ", "(∀e. 0 < e ", "   ⟶ (∃d. 0 < d ∧ (∀x. x ∈ s ⟶ 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e)))"], "ty": "thm", "vars": {"a": "real", "f": "real ⇒ real", "l": "real", "s": "real set"}},
-    {"attributes": ["hint_rewrite"], "name": "reallim_at", "prop": ["tendsto_real f l (at a) ⟷ ", "(∀e. 0 < e ", "   ⟶ (∃d. 0 < d ∧ (∀x. 0 < abs (x - a) ⟶ abs (x - a) < d ⟶ abs (f x - l) < e)))"], "ty": "thm", "vars": {"a": "real", "f": "real ⇒ real", "l": "real"}},
     {"name": "reallim_at_infinity", "num_gaps": 0, "proof": [
         {"args": "greater_eq_def, {'a: real, m: abs (x::real), n: (b::real)}", "id": "0", "prevs": [], "rule": "apply_theorem_for", "th": "⊢ abs (x::real) ≥ b ⟷ b ≤ abs x"},
         {"args": "tendsto_real_def, {'a: real, f: f, l: l, net: at_infinity}", "id": "1", "prevs": [], "rule": "apply_theorem_for", "th": "⊢ tendsto_real f l at_infinity ⟷ (∀e. 0 < e ⟶ eventually (λx. abs (f x - l) < e) at_infinity)"},
@@ -12503,4 +12494,4 @@
         {"args": "real_sums (λn. sum ({0..n}) (λi. x i * y (n - i))) c (from 0)", "id": "305", "prevs": ["304"], "rule": "implies_intr", "th": "real_sums x a (from 0), real_sums y b (from 0) ⊢ real_sums (λn. sum ({0..n}) (λi. x i * y (n - i))) c (from 0) ⟶ a * b = c"},
         {"args": "", "id": "306", "prevs": ["0", "1", "305"], "rule": "intros", "th": "⊢ real_sums x a (from 0) ⟶ real_sums y b (from 0) ⟶ real_sums (λn. sum ({0..n}) (λi. x i * y (n - i))) c (from 0) ⟶ a * b = c"}
       ], "prop": ["real_sums x a (from 0) ", "⟶ real_sums y b (from 0) ", "   ⟶ real_sums (λn. sum ({0..n}) (λi. x i * y (n - i))) c (from 0) ⟶ a * b = c"], "source": {"function": "real_series_mul_unique", "line": 5436, "module": "scripts.library_pyproofs.realanalysis"}, "ty": "thm", "vars": {"a": "real", "b": "real", "c": "real", "x": "nat ⇒ real", "y": "nat ⇒ real"}}
-  ], "description": "Some analytic concepts for real.", "imports": ["metric", "function", "integral"], "name": "realanalysis"}
+  ], "description": "Some analytic concepts for real.", "imports": ["metric", "function"], "name": "realanalysis"}

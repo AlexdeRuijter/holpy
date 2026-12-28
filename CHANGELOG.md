@@ -19,6 +19,14 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   agreement with `has_real_derivative`, partial derivatives, the change to the convention that only
   the entries in `J` count, and as worked examples the gradients of `x · x` and of least squares.
   No new import, axiom or `sorry`.
+- **More derivative and integral facts are proved** (library, `realderivative` and `realintegral`).
+  41 statements about derivatives, differentiability and intervals, and 37 about the integral
+  that had no proof have pyproof proofs, among them measurability of bounded open and compact
+  sets, integrability on any subinterval, integrals over finite unions and continuous additive
+  functions being linear. The fourteen facts that only the old theory `integral` had (splitting
+  at a point, difference of sets, translation) are proved in `realintegral`. No new import and no
+  statement changed; a few theorems moved after the lemmas their proofs use.
+  `real_indefinite_integral_continuous` stays without a proof.
 - **Five theorems imported from HOL Light** (library): dominated convergence and integration by
   parts for absolutely integrable functions (`realintegral`), and that `gamma` is the limit of
   Gauss's product, its reflection formula and Euler's original integral for it (`realgamma`).
@@ -322,6 +330,11 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Removed
 
+- **The theory `integral`** (library). It stated 135 facts about an undefined integral, almost all
+  without a proof, and only `realanalysis` imported it. `realintegral` has the same facts about
+  `has_real_integral`; six of the old ones were false for `b < a`. `indicator` moved to
+  `realintegral`. Three statements of `realanalysis` about the undefined net `at` are gone too:
+  `reallim_within_le`, `reallim_within` and `reallim_at`; use the versions with `atreal`.
 - **The theory `verit`** (library). It held 145 rules for replaying proofs of the veriT solver, 139
   of them without a proof. The code that replays such proofs is not part of this distribution, so
   nothing used them. Replay of Z3 proofs uses `smt`.

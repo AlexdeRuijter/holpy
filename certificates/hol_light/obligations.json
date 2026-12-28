@@ -402,7 +402,7 @@
       "is_realinterval"
     ]
   },
-  "integral.indicator_def": {
+  "realintegral.indicator_def": {
     "from": []
   },
   "floor.rational_def": {

@@ -1,5 +1,5 @@
 {
- "certified": "a6b60ac12487760871c97c51a7b0322ab3edbc3255101b58e838b05ad42ae907",
+ "certified": "44f4e3e6332044600f7971506ce7f6c330e0322e22f4423898e4cfceda0c0ad4",
  "entries": {
   "floor.integer_add_conj": {
    "pair": "8ae247d7a3a52e7c964cfad12a951f4d800e7f7579e5f4ad074874974030ecd6",
@@ -30,11 +30,6 @@
    "pair": "9b460fb5a55030cd971d97ef2fb04089c6bdaba81c8703728d7d142472e57241",
    "record": "ed86186fe47a52d31c4d9ad35911d2d82482e318c86dc04c7c0d74345d687935",
    "script": "610fcfe1764e589ce6fd3884c7fc269a01e5d5dee83cba2252bac4224864520e"
-  },
-  "integral.indicator_def": {
-   "pair": "71f973992f0c1152bf64bfca6bbcaf375b9f1f8b01eb07f509660483c94f3034",
-   "record": "c354cecadd2619588f1d05f40d9aed4d43c71e85db8029dfa6e608aa2ec6e0e0",
-   "script": "9cda37f37a8440b31c65df4ebfe310e6e762d65df96d8d9ea4a3db01e0c20b13"
   },
   "iterate.iterate_def": {
    "pair": "5bb6f7842cbc0ad1913a7db04ba8dbb74577fc7d6f47e265901ccb3355b54273",
@@ -260,11 +255,6 @@
    "pair": "10a661701dae70ba3b0485afaa12dadadcc4d922eb41e5f00c6204d2d24121b2",
    "record": "7381adc9762cbd10fa5ea57892b10e0af308b9f1e448b3e72e47fad5f53000d9",
    "script": "aac6a5fa48cff2f71ca1524fea7ba4c78675ecbfb3320cd8eeacfd52eccaa663"
-  },
-  "metric.real_compact_interval": {
-   "pair": "3f03c773f7ea27cfbcb978c3286f33c003efd5751463b3a1bf575381bfb8211a",
-   "record": "de323ddf7aae414a293147d48a7d3c470739a6110accfefad236939fa65b83cd",
-   "script": "bd3eaee9575e788ffe94493b64186578a7164f751f1c4bf6558704671fc74bc2"
   },
   "metric.real_open_def": {
    "pair": "93ae5b24581f7b345c886122c98aaa9eb16cc70679a8a8f8f2b5ca7949777947",
@@ -675,11 +665,6 @@
    "pair": "fe83383043fa40023a4e35cd4363136931b07efcc31b9636b0f56a1898b575cd",
    "record": "c5461bf4d220fdf6baf2a3abf3533483a9eaa8477869f0ab0117ee2894251127",
    "script": "1c5f369dc2c0dfade679661d53dac262a212b1f3d1c0d1c937a0dada5d0404be"
-  },
-  "realanalysis.real_continuous_attains_inf_conj": {
-   "pair": "506d79e3cb94d2cf891dc8ec323fdc8cb499186705f8d5ec2b0cc4a29054bbf0",
-   "record": "dfb4976393813d1c30dd4622514489e09e0586487ade6f3133cc70930281a24d",
-   "script": "e4697b1b644029f4e438d81b7df3ba64d90cc8126c7dbf51858b1cac6855dc0f"
   },
   "realanalysis.real_continuous_const": {
    "pair": "246983212947b80d3cc5af61e8b97807824160a74300829ac1bf2eb3d76eb658",
@@ -1236,6 +1221,11 @@
    "record": "ebc07aaef850b4bfccc79c7eab3df0e349f79c696ff65271622e01a27e575d9f",
    "script": "28bbf8455cce25bd339c7e12614117e46339af94835cc9a683bb785539f5b94c"
   },
+  "realintegral.indicator_def": {
+   "pair": "15f3fd4d414e8d1388cb00db0d5ccdb8072ddb1883d2ef015f5970549ec8b73e",
+   "record": "0ff04e0e5c2c1e064f0927b756289c88c09180f058a0dd7852e11f7c855a283f",
+   "script": "c76bfea2ab6f771b852092f082ac57492aa425efb45efdadc17d74c2c3887c37"
+  },
   "realintegral.real_beppo_levi_monotone_convergence_increasing_conj": {
    "pair": "3646c7ffa5a1cb01e57780560068adc3e0c1ca79083381ec589ea6324343338e",
    "record": "73cec189a7882d7096766d06f508f6334a9f5a1102c3acb6fadafd1d7b804581",
@@ -1552,7 +1542,7 @@
    "script": "14515e01339afb36fa0c5dc5963886b648fc495c0b086c1f0e7b82b5e80d9fc1"
   }
  },
- "map": "0465cef700110ae5a0fea763f251320fc1d40840595b8ce79b6cf582a98f48b8",
+ "map": "344f1e5a1a45e553dcd04c7bd0d7d15a48fc203c91deaa8f7bf2847a175fe49b",
  "prelude": "667b67f577505df6a54df084d7198330415818c4b152898e4981042c65a19fff",
- "root": "0b77962c7af11b9f19195e714bc727d80c3f31556cea93048b7eab0444958912"
+ "root": "a93a649d990512dd1c3de23b966448b287014052c150c5b4147bd6a2dd37532a"
 }
