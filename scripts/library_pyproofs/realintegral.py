@@ -3129,3 +3129,235 @@ def real_negligible_outer(s: Set[real]):
         ms: has_real_measure(s, 0) = by(L.has_real_measure, hv0)
         r: real_negligible(s) = by(L.has_real_measure_0, ms)
     return L.iffI
+
+
+@theorem(theory="realintegral")
+def real_negligible_outer_le(s: Set[real]):
+    show(real_negligible(s) == all(implies(0 < e, any(s <= t and (real_measurable(t) and real_measure(t) <= e) for t in real_sets)) for e in real))
+    k: real_negligible(s) == all(implies(0 < e, any(s <= t and (real_measurable(t) and real_measure(t) < e) for t in real_sets)) for e in real) = L.real_negligible_outer
+    if real_negligible(s):
+        lt: all(implies(0 < e, any(s <= t and (real_measurable(t) and real_measure(t) < e) for t in real_sets)) for e in real) = by(L.real_negligible_outer)
+        for e in real:
+            if 0 < e:
+                ex: any(s <= t and (real_measurable(t) and real_measure(t) < e) for t in real_sets) = lt
+                t = choose(ex)
+                st: s <= t = auto
+                tm: real_measurable(t) = auto
+                tl: real_measure(t) < e = auto
+                le: real_measure(t) <= e = by(linarith, tl)
+                al = L.conjI(st, L.conjI(tm, le))
+                w: any(s <= t and (real_measurable(t) and real_measure(t) <= e) for t in real_sets) = by(witness=t)
+    if all(implies(0 < e, any(s <= t and (real_measurable(t) and real_measure(t) <= e) for t in real_sets)) for e in real):
+        h: all(implies(0 < e, any(s <= t and (real_measurable(t) and real_measure(t) <= e) for t in real_sets)) for e in real)
+        for e in real:
+            if 0 < e:
+                half: 0 < e / 2 = by(linarith, 0 < e)
+                ex2: any(s <= t and (real_measurable(t) and real_measure(t) <= e / 2) for t in real_sets) = h
+                t = choose(ex2)
+                st2: s <= t = auto
+                tm2: real_measurable(t) = auto
+                tl2: real_measure(t) <= e / 2 = auto
+                lt2: real_measure(t) < e = by(linarith, tl2, 0 < e)
+                al2 = L.conjI(st2, L.conjI(tm2, lt2))
+                w2: any(s <= t and (real_measurable(t) and real_measure(t) < e) for t in real_sets) = by(witness=t)
+        lt3: all(implies(0 < e, any(s <= t and (real_measurable(t) and real_measure(t) < e) for t in real_sets)) for e in real) = auto
+        r: real_negligible(s) = by(auto, k, lt3)
+    return L.iffI
+
+
+@theorem(theory="realintegral")
+def real_measurable_inner_outer(s: Set[real]):
+    show(real_measurable(s) == all(implies(0 < e, any(any(t <= s and (s <= u and (real_measurable(t) and (real_measurable(u) and abs(real_measure(t) - real_measure(u)) < e))) for u in real_sets) for t in real_sets)) for e in real))
+    if real_measurable(s):
+        for e in real:
+            if 0 < e:
+                z: abs(real_measure(s) - real_measure(s)) < e = by(arith, 0 < e)
+                sr: s <= s = L.subset_refl
+                al = L.conjI(sr, L.conjI(sr, L.conjI(real_measurable(s), L.conjI(real_measurable(s), z))))
+                w0: any(s <= s and (s <= u and (real_measurable(s) and (real_measurable(u) and abs(real_measure(s) - real_measure(u)) < e))) for u in real_sets) = by(witness=s)
+                w: any(any(t <= s and (s <= u and (real_measurable(t) and (real_measurable(u) and abs(real_measure(t) - real_measure(u)) < e))) for u in real_sets) for t in real_sets) = by(witness=s)
+    if all(implies(0 < e, any(any(t <= s and (s <= u and (real_measurable(t) and (real_measurable(u) and abs(real_measure(t) - real_measure(u)) < e))) for u in real_sets) for t in real_sets)) for e in real):
+        h: all(implies(0 < e, any(any(t <= s and (s <= u and (real_measurable(t) and (real_measurable(u) and abs(real_measure(t) - real_measure(u)) < e))) for u in real_sets) for t in real_sets)) for e in real)
+        for e in real:
+            if 0 < e:
+                ex: any(any(t <= s and (s <= u and (real_measurable(t) and (real_measurable(u) and abs(real_measure(t) - real_measure(u)) < e))) for u in real_sets) for t in real_sets) = h
+                t = choose(ex)
+                exu: any(t <= s and (s <= u and (real_measurable(t) and (real_measurable(u) and abs(real_measure(t) - real_measure(u)) < e))) for u in real_sets) = auto
+                u = choose(exu)
+                ts: t <= s = auto
+                su: s <= u = auto
+                tm: real_measurable(t) = auto
+                um: real_measurable(u) = auto
+                d: abs(real_measure(t) - real_measure(u)) < e = auto
+                hmt: has_real_measure(t, real_measure(t)) = by(L.has_real_measure_mesure, tm)
+                hmu: has_real_measure(u, real_measure(u)) = by(L.has_real_measure_mesure, um)
+                i1: has_real_integral(lambda x: real(1) if x in t else real(0), real_measure(t), Set[real].univ) = by(L.has_real_measure, hmt)
+                i2: has_real_integral(lambda x: real(1) if x in u else real(0), real_measure(u), Set[real].univ) = by(L.has_real_measure, hmu)
+                for x in real:
+                    if x in Set[real].univ:
+                        if x in t:
+                            xs: x in s = L.subsetE(ts)
+                            xu: x in u = L.subsetE(su)
+                            p1: (real(1) if x in t else real(0)) == 1 = L.if_P1
+                            p2: (real(1) if x in s else real(0)) == 1 = L.if_P1
+                            p3: (real(1) if x in u else real(0)) == 1 = L.if_P1
+                            r: (real(1) if x in t else real(0)) <= (real(1) if x in s else real(0)) and (real(1) if x in s else real(0)) <= (real(1) if x in u else real(0)) = by(auto, p1, p2, p3)
+                        else:
+                            q1: (real(1) if x in t else real(0)) == 0 = L.if_not_P1
+                            if x in s:
+                                xu2: x in u = L.subsetE(su)
+                                q2: (real(1) if x in s else real(0)) == 1 = L.if_P1
+                                q3: (real(1) if x in u else real(0)) == 1 = L.if_P1
+                                r: (real(1) if x in t else real(0)) <= (real(1) if x in s else real(0)) and (real(1) if x in s else real(0)) <= (real(1) if x in u else real(0)) = by(auto, q1, q2, q3)
+                            else:
+                                q4: (real(1) if x in s else real(0)) == 0 = L.if_not_P1
+                                if x in u:
+                                    q5: (real(1) if x in u else real(0)) == 1 = L.if_P1
+                                    r: (real(1) if x in t else real(0)) <= (real(1) if x in s else real(0)) and (real(1) if x in s else real(0)) <= (real(1) if x in u else real(0)) = by(auto, q1, q4, q5)
+                                else:
+                                    q6: (real(1) if x in u else real(0)) == 0 = L.if_not_P1
+                                    r: (real(1) if x in t else real(0)) <= (real(1) if x in s else real(0)) and (real(1) if x in s else real(0)) <= (real(1) if x in u else real(0)) = by(auto, q1, q4, q6)
+                cmp: all(implies(x in Set[real].univ, (real(1) if x in t else real(0)) <= (real(1) if x in s else real(0)) and (real(1) if x in s else real(0)) <= (real(1) if x in u else real(0))) for x in real) = auto
+                al = L.conjI(i1, L.conjI(i2, L.conjI(d, cmp)))
+                w1: any(has_real_integral(lambda x: real(1) if x in t else real(0), real_measure(t), Set[real].univ) and (has_real_integral(lambda x: real(1) if x in u else real(0), j, Set[real].univ) and (abs(real_measure(t) - j) < e and all(implies(x in Set[real].univ, (real(1) if x in t else real(0)) <= (real(1) if x in s else real(0)) and (real(1) if x in s else real(0)) <= (real(1) if x in u else real(0))) for x in real))) for j in real) = by(witness=real_measure(u))
+                w2: any(any(has_real_integral(lambda x: real(1) if x in t else real(0), i, Set[real].univ) and (has_real_integral(lambda x: real(1) if x in u else real(0), j, Set[real].univ) and (abs(i - j) < e and all(implies(x in Set[real].univ, (real(1) if x in t else real(0)) <= (real(1) if x in s else real(0)) and (real(1) if x in s else real(0)) <= (real(1) if x in u else real(0))) for x in real))) for j in real) for i in real) = by(witness=real_measure(t))
+                w3: any(any(any(has_real_integral(lambda x: real(1) if x in t else real(0), i, Set[real].univ) and (has_real_integral(hh, j, Set[real].univ) and (abs(i - j) < e and all(implies(x in Set[real].univ, (real(1) if x in t else real(0)) <= (real(1) if x in s else real(0)) and (real(1) if x in s else real(0)) <= hh(x)) for x in real))) for j in real) for i in real) for hh in Fn[real, real]) = by(witness=Fn[real, real](lambda y: real(1) if y in u else real(0)))
+                w4: any(any(any(any(has_real_integral(g, i, Set[real].univ) and (has_real_integral(hh, j, Set[real].univ) and (abs(i - j) < e and all(implies(x in Set[real].univ, g(x) <= (real(1) if x in s else real(0)) and (real(1) if x in s else real(0)) <= hh(x)) for x in real))) for j in real) for i in real) for hh in Fn[real, real]) for g in Fn[real, real]) = by(witness=Fn[real, real](lambda y: real(1) if y in t else real(0)))
+        str: all(implies(0 < e, any(any(any(any(has_real_integral(g, i, Set[real].univ) and (has_real_integral(hh, j, Set[real].univ) and (abs(i - j) < e and all(implies(x in Set[real].univ, g(x) <= (real(1) if x in s else real(0)) and (real(1) if x in s else real(0)) <= hh(x)) for x in real))) for j in real) for i in real) for hh in Fn[real, real]) for g in Fn[real, real])) for e in real) = auto
+        ig: real_integrable_on(lambda x: real(1) if x in s else real(0), Set[real].univ) = L.real_integrable_straddle(str)
+        r2: real_measurable(s) = by(L.real_measurable_real_integrable, ig)
+    return L.iffI
+
+
+@theorem(theory="realintegral")
+def has_real_measure_inner_outer(s: Set[real], m: real):
+    show(has_real_measure(s, m) == (all(implies(0 < e, any(t <= s and (real_measurable(t) and m - e < real_measure(t)) for t in real_sets)) for e in real) and all(implies(0 < e, any(s <= u and (real_measurable(u) and real_measure(u) < m + e) for u in real_sets)) for e in real)))
+    if has_real_measure(s, m):
+        k: real_measurable(s) and real_measure(s) == m = by(L.has_real_measure_real_measurable_real_measure)
+        k1: real_measurable(s) = L.conjD1(k)
+        k2: real_measure(s) == m = L.conjD2(k)
+        for e in real:
+            if 0 < e:
+                lo: m - e < real_measure(s) = by(arith, k2, 0 < e)
+                hi: real_measure(s) < m + e = by(arith, k2, 0 < e)
+                sr: s <= s = L.subset_refl
+                al = L.conjI(sr, L.conjI(k1, lo))
+                w: any(t <= s and (real_measurable(t) and m - e < real_measure(t)) for t in real_sets) = by(witness=s)
+        for e in real:
+            if 0 < e:
+                hi: real_measure(s) < m + e = by(arith, k2, 0 < e)
+                sr: s <= s = L.subset_refl
+                al2 = L.conjI(sr, L.conjI(k1, hi))
+                w2: any(s <= u and (real_measurable(u) and real_measure(u) < m + e) for u in real_sets) = by(witness=s)
+        a1: all(implies(0 < e, any(t <= s and (real_measurable(t) and m - e < real_measure(t)) for t in real_sets)) for e in real) = auto
+        a2: all(implies(0 < e, any(s <= u and (real_measurable(u) and real_measure(u) < m + e) for u in real_sets)) for e in real) = auto
+        fwd: all(implies(0 < e, any(t <= s and (real_measurable(t) and m - e < real_measure(t)) for t in real_sets)) for e in real) and all(implies(0 < e, any(s <= u and (real_measurable(u) and real_measure(u) < m + e) for u in real_sets)) for e in real) = L.conjI(a1, a2)
+    if all(implies(0 < e, any(t <= s and (real_measurable(t) and m - e < real_measure(t)) for t in real_sets)) for e in real) and all(implies(0 < e, any(s <= u and (real_measurable(u) and real_measure(u) < m + e) for u in real_sets)) for e in real):
+        both: all(implies(0 < e, any(t <= s and (real_measurable(t) and m - e < real_measure(t)) for t in real_sets)) for e in real) and all(implies(0 < e, any(s <= u and (real_measurable(u) and real_measure(u) < m + e) for u in real_sets)) for e in real)
+        h1: all(implies(0 < e, any(t <= s and (real_measurable(t) and m - e < real_measure(t)) for t in real_sets)) for e in real) = L.conjD1(both)
+        h2: all(implies(0 < e, any(s <= u and (real_measurable(u) and real_measure(u) < m + e) for u in real_sets)) for e in real) = L.conjD2(both)
+        for e in real:
+            if 0 < e:
+                half: 0 < e / 2 = by(linarith, 0 < e)
+                ex1: any(t <= s and (real_measurable(t) and m - e / 2 < real_measure(t)) for t in real_sets) = h1
+                t = choose(ex1)
+                ts: t <= s = auto
+                tm: real_measurable(t) = auto
+                tl: m - e / 2 < real_measure(t) = auto
+                ex2: any(s <= u and (real_measurable(u) and real_measure(u) < m + e / 2) for u in real_sets) = h2
+                u = choose(ex2)
+                su: s <= u = auto
+                um: real_measurable(u) = auto
+                ul: real_measure(u) < m + e / 2 = auto
+                tu: t <= u = L.subset_trans(ts, su)
+                mono: real_measure(t) <= real_measure(u) = L.real_measure_subset(tm, um, tu)
+                d: abs(real_measure(t) - real_measure(u)) < e = by(arith, mono, tl, ul)
+                al = L.conjI(ts, L.conjI(su, L.conjI(tm, L.conjI(um, d))))
+                w0: any(t <= s and (s <= u and (real_measurable(t) and (real_measurable(u) and abs(real_measure(t) - real_measure(u)) < e))) for u in real_sets) = by(witness=u)
+                w: any(any(t <= s and (s <= u and (real_measurable(t) and (real_measurable(u) and abs(real_measure(t) - real_measure(u)) < e))) for u in real_sets) for t in real_sets) = by(witness=t)
+        io: all(implies(0 < e, any(any(t <= s and (s <= u and (real_measurable(t) and (real_measurable(u) and abs(real_measure(t) - real_measure(u)) < e))) for u in real_sets) for t in real_sets)) for e in real) = auto
+        sm: real_measurable(s) = by(L.real_measurable_inner_outer, io)
+        if ~(real_measure(s) == m):
+            ne: ~(real_measure(s) == m)
+            pos: 0 < abs(real_measure(s) - m) = by(arith, ne)
+            ex3: any(t <= s and (real_measurable(t) and m - abs(real_measure(s) - m) < real_measure(t)) for t in real_sets) = h1
+            t = choose(ex3)
+            ts3: t <= s = auto
+            tm3: real_measurable(t) = auto
+            tl3: m - abs(real_measure(s) - m) < real_measure(t) = auto
+            ex4: any(s <= u and (real_measurable(u) and real_measure(u) < m + abs(real_measure(s) - m)) for u in real_sets) = h2
+            u = choose(ex4)
+            su4: s <= u = auto
+            um4: real_measurable(u) = auto
+            ul4: real_measure(u) < m + abs(real_measure(s) - m) = auto
+            m1: real_measure(t) <= real_measure(s) = L.real_measure_subset(tm3, sm, ts3)
+            m2: real_measure(s) <= real_measure(u) = L.real_measure_subset(sm, um4, su4)
+            bad: False = by(arith, m1, m2, tl3, ul4)
+        eqm: real_measure(s) == m = auto
+        cj: real_measurable(s) and real_measure(s) == m = L.conjI(sm, eqm)
+        bwd: has_real_measure(s, m) = by(L.has_real_measure_real_measurable_real_measure, cj)
+    return L.iffI
+
+
+@theorem(theory="realintegral")
+def has_real_measure_inner_outer_le(s: Set[real], m: real):
+    show(has_real_measure(s, m) == (all(implies(0 < e, any(t <= s and (real_measurable(t) and m - e <= real_measure(t)) for t in real_sets)) for e in real) and all(implies(0 < e, any(s <= u and (real_measurable(u) and real_measure(u) <= m + e) for u in real_sets)) for e in real)))
+    k: has_real_measure(s, m) == (all(implies(0 < e, any(t <= s and (real_measurable(t) and m - e < real_measure(t)) for t in real_sets)) for e in real) and all(implies(0 < e, any(s <= u and (real_measurable(u) and real_measure(u) < m + e) for u in real_sets)) for e in real)) = L.has_real_measure_inner_outer
+    if has_real_measure(s, m):
+        lt: all(implies(0 < e, any(t <= s and (real_measurable(t) and m - e < real_measure(t)) for t in real_sets)) for e in real) and all(implies(0 < e, any(s <= u and (real_measurable(u) and real_measure(u) < m + e) for u in real_sets)) for e in real) = by(auto, k)
+        l1: all(implies(0 < e, any(t <= s and (real_measurable(t) and m - e < real_measure(t)) for t in real_sets)) for e in real) = L.conjD1(lt)
+        l2: all(implies(0 < e, any(s <= u and (real_measurable(u) and real_measure(u) < m + e) for u in real_sets)) for e in real) = L.conjD2(lt)
+        for e in real:
+            if 0 < e:
+                ex1: any(t <= s and (real_measurable(t) and m - e < real_measure(t)) for t in real_sets) = l1
+                t = choose(ex1)
+                ts: t <= s = auto
+                tm: real_measurable(t) = auto
+                tl: m - e < real_measure(t) = auto
+                tle: m - e <= real_measure(t) = by(linarith, tl)
+                al = L.conjI(ts, L.conjI(tm, tle))
+                w: any(t <= s and (real_measurable(t) and m - e <= real_measure(t)) for t in real_sets) = by(witness=t)
+        for e in real:
+            if 0 < e:
+                ex2: any(s <= u and (real_measurable(u) and real_measure(u) < m + e) for u in real_sets) = l2
+                u = choose(ex2)
+                su: s <= u = auto
+                um: real_measurable(u) = auto
+                ul: real_measure(u) < m + e = auto
+                ule: real_measure(u) <= m + e = by(linarith, ul)
+                al2 = L.conjI(su, L.conjI(um, ule))
+                w2: any(s <= u and (real_measurable(u) and real_measure(u) <= m + e) for u in real_sets) = by(witness=u)
+        a1: all(implies(0 < e, any(t <= s and (real_measurable(t) and m - e <= real_measure(t)) for t in real_sets)) for e in real) = auto
+        a2: all(implies(0 < e, any(s <= u and (real_measurable(u) and real_measure(u) <= m + e) for u in real_sets)) for e in real) = auto
+        fwd: all(implies(0 < e, any(t <= s and (real_measurable(t) and m - e <= real_measure(t)) for t in real_sets)) for e in real) and all(implies(0 < e, any(s <= u and (real_measurable(u) and real_measure(u) <= m + e) for u in real_sets)) for e in real) = L.conjI(a1, a2)
+    if all(implies(0 < e, any(t <= s and (real_measurable(t) and m - e <= real_measure(t)) for t in real_sets)) for e in real) and all(implies(0 < e, any(s <= u and (real_measurable(u) and real_measure(u) <= m + e) for u in real_sets)) for e in real):
+        both: all(implies(0 < e, any(t <= s and (real_measurable(t) and m - e <= real_measure(t)) for t in real_sets)) for e in real) and all(implies(0 < e, any(s <= u and (real_measurable(u) and real_measure(u) <= m + e) for u in real_sets)) for e in real)
+        h1: all(implies(0 < e, any(t <= s and (real_measurable(t) and m - e <= real_measure(t)) for t in real_sets)) for e in real) = L.conjD1(both)
+        h2: all(implies(0 < e, any(s <= u and (real_measurable(u) and real_measure(u) <= m + e) for u in real_sets)) for e in real) = L.conjD2(both)
+        for e in real:
+            if 0 < e:
+                half: 0 < e / 2 = by(linarith, 0 < e)
+                ex3: any(t <= s and (real_measurable(t) and m - e / 2 <= real_measure(t)) for t in real_sets) = h1
+                t = choose(ex3)
+                ts3: t <= s = auto
+                tm3: real_measurable(t) = auto
+                tl3: m - e / 2 <= real_measure(t) = auto
+                tl4: m - e < real_measure(t) = by(linarith, tl3, 0 < e)
+                al3 = L.conjI(ts3, L.conjI(tm3, tl4))
+                w3: any(t <= s and (real_measurable(t) and m - e < real_measure(t)) for t in real_sets) = by(witness=t)
+        for e in real:
+            if 0 < e:
+                half: 0 < e / 2 = by(linarith, 0 < e)
+                ex4: any(s <= u and (real_measurable(u) and real_measure(u) <= m + e / 2) for u in real_sets) = h2
+                u = choose(ex4)
+                su4: s <= u = auto
+                um4: real_measurable(u) = auto
+                ul4: real_measure(u) <= m + e / 2 = auto
+                ul5: real_measure(u) < m + e = by(linarith, ul4, 0 < e)
+                al4 = L.conjI(su4, L.conjI(um4, ul5))
+                w4: any(s <= u and (real_measurable(u) and real_measure(u) < m + e) for u in real_sets) = by(witness=u)
+        b1: all(implies(0 < e, any(t <= s and (real_measurable(t) and m - e < real_measure(t)) for t in real_sets)) for e in real) = auto
+        b2: all(implies(0 < e, any(s <= u and (real_measurable(u) and real_measure(u) < m + e) for u in real_sets)) for e in real) = auto
+        bb: all(implies(0 < e, any(t <= s and (real_measurable(t) and m - e < real_measure(t)) for t in real_sets)) for e in real) and all(implies(0 < e, any(s <= u and (real_measurable(u) and real_measure(u) < m + e) for u in real_sets)) for e in real) = L.conjI(b1, b2)
+        bwd: has_real_measure(s, m) = by(L.has_real_measure_inner_outer, bb)
+    return L.iffI
