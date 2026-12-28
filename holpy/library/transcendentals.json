@@ -13132,6 +13132,9 @@
         {"args": "has_real_derivative_transform_atreal, {d: abs x + 1, f: λx1. sin x1 / cos x1, f1: sec x ^ (2::nat), g: tan, x: x}", "id": "56", "prevs": ["11", "15", "55"], "rule": "apply_theorem_for", "th": "¬(cos x = 0) ⊢ has_real_derivative tan (sec x ^ (2::nat)) (atreal x)"},
         {"args": "¬(cos x = 0)", "id": "57", "prevs": ["56"], "rule": "implies_intr", "th": "⊢ ¬(cos x = 0) ⟶ has_real_derivative tan (sec x ^ (2::nat)) (atreal x)"}
       ], "prop": "¬(cos x = 0) ⟶ has_real_derivative tan (sec x ^ (2::nat)) (atreal x)", "source": {"function": "has_real_derivative_tan", "line": 566, "module": "scripts.library_pyproofs.transcendentals"}, "ty": "thm", "vars": {"x": "real"}},
+    {"name": "has_real_derivative_cot", "prop": "¬(sin x = 0) ⟶ has_real_derivative cot (-(csc x ^ (2::nat))) (atreal x)", "ty": "thm", "vars": {"x": "real"}},
+    {"name": "has_real_derivative_sec", "prop": "¬(cos x = 0) ⟶ has_real_derivative sec (tan x * sec x) (atreal x)", "ty": "thm", "vars": {"x": "real"}},
+    {"name": "has_real_derivative_csc", "prop": "¬(sin x = 0) ⟶ has_real_derivative csc (-(cot x) * csc x) (atreal x)", "ty": "thm", "vars": {"x": "real"}},
     {"attributes": ["hint_backward"], "name": "real_differentiable_at_tan", "num_gaps": 0, "proof": [
         {"args": "¬(cos x = 0)", "id": "0", "prevs": [], "rule": "assume", "th": "¬(cos x = 0) ⊢ ¬(cos x = 0)"},
         {"args": "has_real_derivative_tan, {x: x}", "id": "1", "prevs": ["0"], "rule": "apply_theorem_for", "th": "¬(cos x = 0) ⊢ has_real_derivative tan (sec x ^ (2::nat)) (atreal x)"},

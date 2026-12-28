@@ -4564,3 +4564,421 @@ def sin_cos_unique_derivative(s: Fn[real, real], c: Fn[real, real], x: real):
     r1: s(x) == sin(x) = by(linarith, b1)
     r2: c(x) == cos(x) = by(linarith, b2)
     assert (s(x) == sin(x)) & (c(x) == cos(x)), by(auto, r1, r2)
+
+
+# The derivative, differentiability and continuity rules that the integral checker applies.
+
+
+NEW += [
+    ("has_real_derivative_tan", {
+        "name": "has_real_derivative_cot", "ty": "thm", "vars": {"x": "real"},
+        "prop": "¬(sin x = 0) ⟶ has_real_derivative cot (-(csc x ^ (2::nat))) (atreal x)"}),
+    ("has_real_derivative_cot", {
+        "name": "has_real_derivative_sec", "ty": "thm", "vars": {"x": "real"},
+        "prop": "¬(cos x = 0) ⟶ has_real_derivative sec (tan x * sec x) (atreal x)"}),
+    ("has_real_derivative_sec", {
+        "name": "has_real_derivative_csc", "ty": "thm", "vars": {"x": "real"},
+        "prop": "¬(sin x = 0) ⟶ has_real_derivative csc (-(cot x) * csc x) (atreal x)"}),
+]
+
+
+@theorem(theory="transcendentals")
+def has_real_derivative_cot(x: real):
+    given(hc=~(sin(x) == 0))
+    show(has_real_derivative(cot, -power(csc(x), 2), atreal(x)))
+    for x1 in real:
+        assert cos(x1) / sin(x1) == cot(x1), by(L.cot_def)
+    one: 0 < real(1) = L.real_lt_01
+    same: all(implies(abs(x1 - x) < 1, cos(x1) / sin(x1) == cot(x1)) for x1 in real)
+    ds: has_real_derivative(sin, cos(x), atreal(x)) = L.has_real_derivative_sin
+    dc: has_real_derivative(cos, -sin(x), atreal(x)) = L.has_real_derivative_cos
+    d: has_real_derivative(lambda x2: cos(x2) / sin(x2), (-sin(x) * sin(x) - cos(x) * cos(x)) / power(sin(x), 2), atreal(x)) = L.has_real_derivative_div_atreal(dc, ds, hc)
+    circle: power(sin(x), 2) + power(cos(x), 2) == 1 = L.sin_circle
+    num: -sin(x) * sin(x) - cos(x) * cos(x) == -1 = by(auto, circle)
+    d2: has_real_derivative(lambda x2: cos(x2) / sin(x2), -1 / power(sin(x), 2), atreal(x)) = by(num, d)
+    s1: csc(x) * sin(x) == 1 / sin(x) * sin(x) == 1 = by(L.csc_def, (L.real_div_rmul, hc))
+    prod: -power(csc(x), 2) * power(sin(x), 2) == -1 = by(auto, s1)
+    pos: 0 < power(sin(x), 2) = by(auto, hc)
+    q: -power(csc(x), 2) == -1 / power(sin(x), 2) = by(L.real_eq_rdiv_eq, pos, prod)
+    d3: has_real_derivative(lambda x2: cos(x2) / sin(x2), -power(csc(x), 2), atreal(x)) = by(q, d2)
+    return by(L.has_real_derivative_transform_atreal, one, same, d3)
+
+
+@theorem(theory="transcendentals")
+def has_real_derivative_sec(x: real):
+    given(hc=~(cos(x) == 0))
+    show(has_real_derivative(sec, tan(x) * sec(x), atreal(x)))
+    for x1 in real:
+        assert 1 / cos(x1) == sec(x1), by(L.sec_def)
+    one: 0 < real(1) = L.real_lt_01
+    same: all(implies(abs(x1 - x) < 1, 1 / cos(x1) == sec(x1)) for x1 in real)
+    k: has_real_derivative(lambda x2: real(1), 0, atreal(x)) = L.has_real_derivative_const
+    dc: has_real_derivative(cos, -sin(x), atreal(x)) = L.has_real_derivative_cos
+    d: has_real_derivative(lambda x2: 1 / cos(x2), (0 * cos(x) - 1 * -sin(x)) / power(cos(x), 2), atreal(x)) = L.has_real_derivative_div_atreal(k, dc, hc)
+    num: 0 * cos(x) - 1 * -sin(x) == sin(x) = ring
+    d2: has_real_derivative(lambda x2: 1 / cos(x2), sin(x) / power(cos(x), 2), atreal(x)) = by(num, d)
+    s1: sec(x) * cos(x) == 1 / cos(x) * cos(x) == 1 = by(L.sec_def, (L.real_div_rmul, hc))
+    t1: tan(x) * cos(x) == sin(x) / cos(x) * cos(x) == sin(x) = by(L.tan_def, (L.real_div_rmul, hc))
+    prod: tan(x) * sec(x) * power(cos(x), 2) == (tan(x) * cos(x)) * (sec(x) * cos(x)) == sin(x) * 1 == sin(x) = by(ring, (t1, s1), ring)
+    pos: 0 < power(cos(x), 2) = by(auto, hc)
+    q: tan(x) * sec(x) == sin(x) / power(cos(x), 2) = by(L.real_eq_rdiv_eq, pos, prod)
+    d3: has_real_derivative(lambda x2: 1 / cos(x2), tan(x) * sec(x), atreal(x)) = by(q, d2)
+    return by(L.has_real_derivative_transform_atreal, one, same, d3)
+
+
+@theorem(theory="transcendentals")
+def has_real_derivative_csc(x: real):
+    given(hc=~(sin(x) == 0))
+    show(has_real_derivative(csc, -cot(x) * csc(x), atreal(x)))
+    for x1 in real:
+        assert 1 / sin(x1) == csc(x1), by(L.csc_def)
+    one: 0 < real(1) = L.real_lt_01
+    same: all(implies(abs(x1 - x) < 1, 1 / sin(x1) == csc(x1)) for x1 in real)
+    k: has_real_derivative(lambda x2: real(1), 0, atreal(x)) = L.has_real_derivative_const
+    ds: has_real_derivative(sin, cos(x), atreal(x)) = L.has_real_derivative_sin
+    d: has_real_derivative(lambda x2: 1 / sin(x2), (0 * sin(x) - 1 * cos(x)) / power(sin(x), 2), atreal(x)) = L.has_real_derivative_div_atreal(k, ds, hc)
+    num: 0 * sin(x) - 1 * cos(x) == -cos(x) = ring
+    d2: has_real_derivative(lambda x2: 1 / sin(x2), -cos(x) / power(sin(x), 2), atreal(x)) = by(num, d)
+    s1: csc(x) * sin(x) == 1 / sin(x) * sin(x) == 1 = by(L.csc_def, (L.real_div_rmul, hc))
+    t1: cot(x) * sin(x) == cos(x) / sin(x) * sin(x) == cos(x) = by(L.cot_def, (L.real_div_rmul, hc))
+    prod: -cot(x) * csc(x) * power(sin(x), 2) == -((cot(x) * sin(x)) * (csc(x) * sin(x))) == -(cos(x) * 1) == -cos(x) = by(ring, (t1, s1), ring)
+    pos: 0 < power(sin(x), 2) = by(auto, hc)
+    q: -cot(x) * csc(x) == -cos(x) / power(sin(x), 2) = by(L.real_eq_rdiv_eq, pos, prod)
+    d3: has_real_derivative(lambda x2: 1 / sin(x2), -cot(x) * csc(x), atreal(x)) = by(q, d2)
+    return by(L.has_real_derivative_transform_atreal, one, same, d3)
+
+
+@theorem(theory="transcendentals")
+def real_derivative_exp(x: real):
+    show(real_derivative(exp, x) == exp(x))
+    d: has_real_derivative(exp, exp(x), atreal(x)) = L.has_real_derivative_exp
+    return L.has_real_derivative_derivative(d)
+
+
+@theorem(theory="transcendentals")
+def real_derivative_sin(x: real):
+    show(real_derivative(sin, x) == cos(x))
+    d: has_real_derivative(sin, cos(x), atreal(x)) = L.has_real_derivative_sin
+    return L.has_real_derivative_derivative(d)
+
+
+@theorem(theory="transcendentals")
+def real_derivative_tan(x: real):
+    given(h=~(cos(x) == 0))
+    show(real_derivative(tan, x) == power(sec(x), 2))
+    d: has_real_derivative(tan, power(sec(x), 2), atreal(x)) = L.has_real_derivative_tan(h)
+    return L.has_real_derivative_derivative(d)
+
+
+@theorem(theory="transcendentals")
+def real_derivative_cot(x: real):
+    given(h=~(sin(x) == 0))
+    show(real_derivative(cot, x) == -power(csc(x), 2))
+    d: has_real_derivative(cot, -power(csc(x), 2), atreal(x)) = L.has_real_derivative_cot(h)
+    return L.has_real_derivative_derivative(d)
+
+
+@theorem(theory="transcendentals")
+def real_derivative_sec(x: real):
+    given(h=~(cos(x) == 0))
+    show(real_derivative(sec, x) == tan(x) * sec(x))
+    d: has_real_derivative(sec, tan(x) * sec(x), atreal(x)) = L.has_real_derivative_sec(h)
+    return L.has_real_derivative_derivative(d)
+
+
+@theorem(theory="transcendentals")
+def real_derivative_csc(x: real):
+    given(h=~(sin(x) == 0))
+    show(real_derivative(csc, x) == -cot(x) * csc(x))
+    d: has_real_derivative(csc, -cot(x) * csc(x), atreal(x)) = L.has_real_derivative_csc(h)
+    return L.has_real_derivative_derivative(d)
+
+
+@theorem(theory="transcendentals")
+def real_derivative_atn(x: real):
+    show(real_derivative(atn, x) == real_inverse(1 + power(x, 2)))
+    d: has_real_derivative(atn, real_inverse(1 + power(x, 2)), atreal(x)) = L.has_real_derivative_atn
+    return L.has_real_derivative_derivative(d)
+
+
+@theorem(theory="transcendentals")
+def real_derivative_log(x: real):
+    given(h=x > 0)
+    show(real_derivative(log, x) == 1 / x)
+    d: has_real_derivative(log, real_inverse(x), atreal(x)) = L.has_real_derivative_log(h)
+    e: real_derivative(log, x) == real_inverse(x) = L.has_real_derivative_derivative(d)
+    q: real_inverse(x) == 1 * real_inverse(x) == 1 / x = by(L.real_mul_lid, L.real_divide_def)
+    return by(e, q)
+
+
+@theorem(theory="transcendentals")
+def real_derivative_exp_compose(f: Fn[real, real], x: real):
+    given(hf=real_differentiable(f, atreal(x)))
+    show(real_derivative(lambda x1: exp(f(x1)), x) == exp(f(x)) * real_derivative(f, x))
+    d: has_real_derivative(exp, exp(f(x)), atreal(f(x))) = L.has_real_derivative_exp
+    return L.real_derivative_compose_atreal(hf, d)
+
+
+@theorem(theory="transcendentals")
+def real_derivative_tan_compose(f: Fn[real, real], x: real):
+    given(hf=real_differentiable(f, atreal(x)), h0=~(cos(f(x)) == 0))
+    show(real_derivative(lambda x1: tan(f(x1)), x) == power(sec(f(x)), 2) * real_derivative(f, x))
+    d: has_real_derivative(tan, power(sec(f(x)), 2), atreal(f(x))) = L.has_real_derivative_tan(h0)
+    return L.real_derivative_compose_atreal(hf, d)
+
+
+@theorem(theory="transcendentals")
+def real_derivative_cot_compose(f: Fn[real, real], x: real):
+    given(hf=real_differentiable(f, atreal(x)), h0=~(sin(f(x)) == 0))
+    show(real_derivative(lambda x1: cot(f(x1)), x) == -power(csc(f(x)), 2) * real_derivative(f, x))
+    d: has_real_derivative(cot, -power(csc(f(x)), 2), atreal(f(x))) = L.has_real_derivative_cot(h0)
+    return L.real_derivative_compose_atreal(hf, d)
+
+
+@theorem(theory="transcendentals")
+def real_derivative_sec_compose(f: Fn[real, real], x: real):
+    given(hf=real_differentiable(f, atreal(x)), h0=~(cos(f(x)) == 0))
+    show(real_derivative(lambda x1: sec(f(x1)), x) == tan(f(x)) * sec(f(x)) * real_derivative(f, x))
+    d: has_real_derivative(sec, tan(f(x)) * sec(f(x)), atreal(f(x))) = L.has_real_derivative_sec(h0)
+    return L.real_derivative_compose_atreal(hf, d)
+
+
+@theorem(theory="transcendentals")
+def real_derivative_csc_compose(f: Fn[real, real], x: real):
+    given(hf=real_differentiable(f, atreal(x)), h0=~(sin(f(x)) == 0))
+    show(real_derivative(lambda x1: csc(f(x1)), x) == -cot(f(x)) * csc(f(x)) * real_derivative(f, x))
+    d: has_real_derivative(csc, -cot(f(x)) * csc(f(x)), atreal(f(x))) = L.has_real_derivative_csc(h0)
+    return L.real_derivative_compose_atreal(hf, d)
+
+
+@theorem(theory="transcendentals")
+def real_derivative_atn_compose(f: Fn[real, real], x: real):
+    given(hf=real_differentiable(f, atreal(x)))
+    show(real_derivative(lambda x1: atn(f(x1)), x) == real_inverse(1 + power(f(x), 2)) * real_derivative(f, x))
+    d: has_real_derivative(atn, real_inverse(1 + power(f(x), 2)), atreal(f(x))) = L.has_real_derivative_atn
+    return L.real_derivative_compose_atreal(hf, d)
+
+
+@theorem(theory="transcendentals")
+def real_derivative_log_compose(f: Fn[real, real], x: real):
+    given(hf=real_differentiable(f, atreal(x)), h0=0 < f(x))
+    show(real_derivative(lambda x1: log(f(x1)), x) == real_derivative(f, x) / f(x))
+    d: has_real_derivative(log, real_inverse(f(x)), atreal(f(x))) = L.has_real_derivative_log(h0)
+    e: real_derivative(lambda x1: log(f(x1)), x) == real_inverse(f(x)) * real_derivative(f, x) = L.real_derivative_compose_atreal(hf, d)
+    q: (real_inverse(f(x)) * real_derivative(f, x) == real_derivative(f, x) * real_inverse(f(x))
+        == real_derivative(f, x) / f(x)) = by(ring, L.real_divide_def)
+    return by(e, q)
+
+
+@theorem(theory="transcendentals")
+def real_differentiable_at_cot(x: real):
+    given(h=~(sin(x) == 0))
+    show(real_differentiable(cot, atreal(x)))
+    d: has_real_derivative(cot, -power(csc(x), 2), atreal(x)) = L.has_real_derivative_cot(h)
+    e: any(has_real_derivative(cot, f1, atreal(x)) for f1 in real) = by(witness=-power(csc(x), 2))
+    return by(L.real_differentiable_def, e)
+
+
+@theorem(theory="transcendentals")
+def real_differentiable_at_sec(x: real):
+    given(h=~(cos(x) == 0))
+    show(real_differentiable(sec, atreal(x)))
+    d: has_real_derivative(sec, tan(x) * sec(x), atreal(x)) = L.has_real_derivative_sec(h)
+    e: any(has_real_derivative(sec, f1, atreal(x)) for f1 in real) = by(witness=tan(x) * sec(x))
+    return by(L.real_differentiable_def, e)
+
+
+@theorem(theory="transcendentals")
+def real_differentiable_at_csc(x: real):
+    given(h=~(sin(x) == 0))
+    show(real_differentiable(csc, atreal(x)))
+    d: has_real_derivative(csc, -cot(x) * csc(x), atreal(x)) = L.has_real_derivative_csc(h)
+    e: any(has_real_derivative(csc, f1, atreal(x)) for f1 in real) = by(witness=-cot(x) * csc(x))
+    return by(L.real_differentiable_def, e)
+
+
+@theorem(theory="transcendentals")
+def real_differentiable_at_exp_compose(f: Fn[real, real], x: real):
+    given(hf=real_differentiable(f, atreal(x)))
+    show(real_differentiable(lambda x1: exp(f(x1)), atreal(x)))
+    d: has_real_derivative(exp, exp(f(x)), atreal(f(x))) = L.has_real_derivative_exp
+    return L.real_differentiable_compose_has_derivative(hf, d)
+
+
+@theorem(theory="transcendentals")
+def real_differentiable_at_sin_compose(f: Fn[real, real], x: real):
+    given(hf=real_differentiable(f, atreal(x)))
+    show(real_differentiable(lambda x1: sin(f(x1)), atreal(x)))
+    d: has_real_derivative(sin, cos(f(x)), atreal(f(x))) = L.has_real_derivative_sin
+    return L.real_differentiable_compose_has_derivative(hf, d)
+
+
+@theorem(theory="transcendentals")
+def real_differentiable_at_cos_compose(f: Fn[real, real], x: real):
+    given(hf=real_differentiable(f, atreal(x)))
+    show(real_differentiable(lambda x1: cos(f(x1)), atreal(x)))
+    d: has_real_derivative(cos, -sin(f(x)), atreal(f(x))) = L.has_real_derivative_cos
+    return L.real_differentiable_compose_has_derivative(hf, d)
+
+
+@theorem(theory="transcendentals")
+def real_differentiable_at_tan_compose(f: Fn[real, real], x: real):
+    given(hf=real_differentiable(f, atreal(x)), h0=~(cos(f(x)) == 0))
+    show(real_differentiable(lambda x1: tan(f(x1)), atreal(x)))
+    d: has_real_derivative(tan, power(sec(f(x)), 2), atreal(f(x))) = L.has_real_derivative_tan(h0)
+    return L.real_differentiable_compose_has_derivative(hf, d)
+
+
+@theorem(theory="transcendentals")
+def real_differentiable_at_cot_compose(f: Fn[real, real], x: real):
+    given(hf=real_differentiable(f, atreal(x)), h0=~(sin(f(x)) == 0))
+    show(real_differentiable(lambda x1: cot(f(x1)), atreal(x)))
+    d: has_real_derivative(cot, -power(csc(f(x)), 2), atreal(f(x))) = L.has_real_derivative_cot(h0)
+    return L.real_differentiable_compose_has_derivative(hf, d)
+
+
+@theorem(theory="transcendentals")
+def real_differentiable_at_sec_compose(f: Fn[real, real], x: real):
+    given(hf=real_differentiable(f, atreal(x)), h0=~(cos(f(x)) == 0))
+    show(real_differentiable(lambda x1: sec(f(x1)), atreal(x)))
+    d: has_real_derivative(sec, tan(f(x)) * sec(f(x)), atreal(f(x))) = L.has_real_derivative_sec(h0)
+    return L.real_differentiable_compose_has_derivative(hf, d)
+
+
+@theorem(theory="transcendentals")
+def real_differentiable_at_csc_compose(f: Fn[real, real], x: real):
+    given(hf=real_differentiable(f, atreal(x)), h0=~(sin(f(x)) == 0))
+    show(real_differentiable(lambda x1: csc(f(x1)), atreal(x)))
+    d: has_real_derivative(csc, -cot(f(x)) * csc(f(x)), atreal(f(x))) = L.has_real_derivative_csc(h0)
+    return L.real_differentiable_compose_has_derivative(hf, d)
+
+
+@theorem(theory="transcendentals")
+def real_differentiable_at_log_compose(f: Fn[real, real], x: real):
+    given(h0=0 < f(x), hf=real_differentiable(f, atreal(x)))
+    show(real_differentiable(lambda x1: log(f(x1)), atreal(x)))
+    d: has_real_derivative(log, real_inverse(f(x)), atreal(f(x))) = L.has_real_derivative_log(h0)
+    return L.real_differentiable_compose_has_derivative(hf, d)
+
+
+@theorem(theory="transcendentals")
+def real_differentiable_at_atn_compose(f: Fn[real, real], x: real):
+    given(hf=real_differentiable(f, atreal(x)))
+    show(real_differentiable(lambda x1: atn(f(x1)), atreal(x)))
+    d: has_real_derivative(atn, real_inverse(1 + power(f(x), 2)), atreal(f(x))) = L.has_real_derivative_atn
+    return L.real_differentiable_compose_has_derivative(hf, d)
+
+
+@theorem(theory="transcendentals")
+def real_continuous_on_log_compose(f: Fn[real, real], s: Set[real]):
+    given(h=all(implies(x in s, 0 < f(x)) for x in real), hf=real_continuous_on(f, s))
+    show(real_continuous_on(lambda x: log(f(x)), s))
+    for y in real:
+        if y in image(f, s):
+            ex: any(y == f(x) and x in s for x in real) = L.in_image
+            x = choose(ex)
+            xs: x in s = auto
+            e: y == f(x) = auto
+            fx: 0 < f(x) = h
+            pos: 0 < y = by(linarith, e, fx)
+    g: real_continuous_on(log, image(f, s)) = L.real_continuous_on_log
+    return L.real_continuous_on_compose(hf, g)
+
+
+@theorem(theory="transcendentals")
+def real_continuous_on_atn_compose(f: Fn[real, real], s: Set[real]):
+    given(hf=real_continuous_on(f, s))
+    show(real_continuous_on(lambda x: atn(f(x)), s))
+    g: real_continuous_on(atn, image(f, s)) = L.real_continuous_on_atn
+    return L.real_continuous_on_compose(hf, g)
+
+
+@theorem(theory="transcendentals")
+def real_continuous_on_tan_compose(f: Fn[real, real], s: Set[real]):
+    given(h=all(implies(x in s, ~(cos(f(x)) == 0)) for x in real), hf=real_continuous_on(f, s))
+    show(real_continuous_on(lambda x: tan(f(x)), s))
+    cn: real_continuous_on(lambda x: sin(f(x)), s) = L.real_continuous_on_sin_compose(hf)
+    cd: real_continuous_on(lambda x: cos(f(x)), s) = L.real_continuous_on_cos_compose(hf)
+    c: real_continuous_on(lambda x: sin(f(x)) / cos(f(x)), s) = L.real_continuous_on_div(cn, cd, h)
+    for x in real:
+        if x in s:
+            e: sin(f(x)) / cos(f(x)) == tan(f(x)) = by(L.tan_def)
+    return L.real_continuous_on_eq
+
+
+@theorem(theory="transcendentals")
+def real_continuous_on_cot(s: Set[real]):
+    given(h=all(implies(x in s, ~(sin(x) == 0)) for x in real))
+    show(real_continuous_on(cot, s))
+    cn: real_continuous_on(cos, s) = L.real_continuous_on_cos
+    cd: real_continuous_on(sin, s) = L.real_continuous_on_sin
+    c: real_continuous_on(lambda x: cos(x) / sin(x), s) = L.real_continuous_on_div(cn, cd, h)
+    for x in real:
+        if x in s:
+            e: cos(x) / sin(x) == cot(x) = by(L.cot_def)
+    return L.real_continuous_on_eq
+
+
+@theorem(theory="transcendentals")
+def real_continuous_on_cot_compose(f: Fn[real, real], s: Set[real]):
+    given(h=all(implies(x in s, ~(sin(f(x)) == 0)) for x in real), hf=real_continuous_on(f, s))
+    show(real_continuous_on(lambda x: cot(f(x)), s))
+    cn: real_continuous_on(lambda x: cos(f(x)), s) = L.real_continuous_on_cos_compose(hf)
+    cd: real_continuous_on(lambda x: sin(f(x)), s) = L.real_continuous_on_sin_compose(hf)
+    c: real_continuous_on(lambda x: cos(f(x)) / sin(f(x)), s) = L.real_continuous_on_div(cn, cd, h)
+    for x in real:
+        if x in s:
+            e: cos(f(x)) / sin(f(x)) == cot(f(x)) = by(L.cot_def)
+    return L.real_continuous_on_eq
+
+
+@theorem(theory="transcendentals")
+def real_continuous_on_sec(s: Set[real]):
+    given(h=all(implies(x in s, ~(cos(x) == 0)) for x in real))
+    show(real_continuous_on(sec, s))
+    cn: real_continuous_on(lambda x: real(1), s) = L.real_continuous_on_const
+    cd: real_continuous_on(cos, s) = L.real_continuous_on_cos
+    c: real_continuous_on(lambda x: 1 / cos(x), s) = L.real_continuous_on_div(cn, cd, h)
+    for x in real:
+        if x in s:
+            e: 1 / cos(x) == sec(x) = by(L.sec_def)
+    return L.real_continuous_on_eq
+
+
+@theorem(theory="transcendentals")
+def real_continuous_on_sec_compose(f: Fn[real, real], s: Set[real]):
+    given(h=all(implies(x in s, ~(cos(f(x)) == 0)) for x in real), hf=real_continuous_on(f, s))
+    show(real_continuous_on(lambda x: sec(f(x)), s))
+    cn: real_continuous_on(lambda x: real(1), s) = L.real_continuous_on_const
+    cd: real_continuous_on(lambda x: cos(f(x)), s) = L.real_continuous_on_cos_compose(hf)
+    c: real_continuous_on(lambda x: 1 / cos(f(x)), s) = L.real_continuous_on_div(cn, cd, h)
+    for x in real:
+        if x in s:
+            e: 1 / cos(f(x)) == sec(f(x)) = by(L.sec_def)
+    return L.real_continuous_on_eq
+
+
+@theorem(theory="transcendentals")
+def real_continuous_on_csc(s: Set[real]):
+    given(h=all(implies(x in s, ~(sin(x) == 0)) for x in real))
+    show(real_continuous_on(csc, s))
+    cn: real_continuous_on(lambda x: real(1), s) = L.real_continuous_on_const
+    cd: real_continuous_on(sin, s) = L.real_continuous_on_sin
+    c: real_continuous_on(lambda x: 1 / sin(x), s) = L.real_continuous_on_div(cn, cd, h)
+    for x in real:
+        if x in s:
+            e: 1 / sin(x) == csc(x) = by(L.csc_def)
+    return L.real_continuous_on_eq
+
+
+@theorem(theory="transcendentals")
+def real_continuous_on_csc_compose(f: Fn[real, real], s: Set[real]):
+    given(h=all(implies(x in s, ~(sin(f(x)) == 0)) for x in real), hf=real_continuous_on(f, s))
+    show(real_continuous_on(lambda x: csc(f(x)), s))
+    cn: real_continuous_on(lambda x: real(1), s) = L.real_continuous_on_const
+    cd: real_continuous_on(lambda x: sin(f(x)), s) = L.real_continuous_on_sin_compose(hf)
+    c: real_continuous_on(lambda x: 1 / sin(f(x)), s) = L.real_continuous_on_div(cn, cd, h)
+    for x in real:
+        if x in s:
+            e: 1 / sin(f(x)) == csc(f(x)) = by(L.csc_def)
+    return L.real_continuous_on_eq

@@ -907,3 +907,203 @@ def real_differentiable_on_sqrt_compose(f: Fn[real, real], s: Set[real]):
             d: any(has_real_derivative(sqrt, f1, within(atreal(y), image(f, s))) for f1 in real) = by(witness=real_inverse(2 * sqrt(y)))
     g: real_differentiable_on(sqrt, image(f, s)) = L.real_differentiable_on_def
     return L.real_differentiable_on_compose
+
+
+# The derivative and continuity rules that the integral checker applies.
+
+NEW += [
+    ("has_real_derivative_differentiable", {
+        "name": "real_derivative_compose_atreal", "ty": "thm",
+        "vars": {"f": "real ⇒ real", "g": "real ⇒ real", "g1": "real", "x": "real"},
+        "prop": "real_differentiable f (atreal x) ⟶ has_real_derivative g g1 (atreal (f x)) ⟶ real_derivative (λx1. g (f x1)) x = g1 * real_derivative f x"}),
+    ("real_derivative_compose_atreal", {
+        "name": "real_differentiable_compose_has_derivative", "ty": "thm",
+        "vars": {"f": "real ⇒ real", "g": "real ⇒ real", "g1": "real", "x": "real"},
+        "prop": "real_differentiable f (atreal x) ⟶ has_real_derivative g g1 (atreal (f x)) ⟶ real_differentiable (λx1. g (f x1)) (atreal x)"}),
+]
+
+
+@theorem(theory="realderivative")
+def real_derivative_compose_atreal(f: Fn[real, real], g: Fn[real, real], g1: real, x: real):
+    given(hf=real_differentiable(f, atreal(x)), hg=has_real_derivative(g, g1, atreal(f(x))))
+    show(real_derivative(lambda x1: g(f(x1)), x) == g1 * real_derivative(f, x))
+    d: has_real_derivative(f, real_derivative(f, x), atreal(x)) = by(L.has_real_derivative_differentiable, hf)
+    c: has_real_derivative(lambda x1: g(f(x1)), g1 * real_derivative(f, x), atreal(x)) = L.real_diff_chain_atreal(d, hg)
+    return L.has_real_derivative_derivative(c)
+
+
+@theorem(theory="realderivative")
+def real_differentiable_compose_has_derivative(f: Fn[real, real], g: Fn[real, real], g1: real, x: real):
+    given(hf=real_differentiable(f, atreal(x)), hg=has_real_derivative(g, g1, atreal(f(x))))
+    show(real_differentiable(lambda x1: g(f(x1)), atreal(x)))
+    d: has_real_derivative(f, real_derivative(f, x), atreal(x)) = by(L.has_real_derivative_differentiable, hf)
+    c: has_real_derivative(lambda x1: g(f(x1)), g1 * real_derivative(f, x), atreal(x)) = L.real_diff_chain_atreal(d, hg)
+    e: any(has_real_derivative(lambda x1: g(f(x1)), h, atreal(x)) for h in real) = by(witness=g1 * real_derivative(f, x))
+    return by(L.real_differentiable_def, e)
+
+
+@theorem(theory="realderivative")
+def real_derivative_neg(f: Fn[real, real], x: real):
+    given(hf=real_differentiable(f, atreal(x)))
+    show(real_derivative(lambda x1: -f(x1), x) == -real_derivative(f, x))
+    d: has_real_derivative(f, real_derivative(f, x), atreal(x)) = by(L.has_real_derivative_differentiable, hf)
+    n: has_real_derivative(lambda x1: -f(x1), -real_derivative(f, x), atreal(x)) = L.has_real_derivative_neg(d)
+    return L.has_real_derivative_derivative(n)
+
+
+@theorem(theory="realderivative")
+def real_derivative_uminus(x: real):
+    show(real_derivative(uminus, x) == -1)
+    i: has_real_derivative(lambda x1: x1, 1, atreal(x)) = L.has_real_derivative_id
+    n: has_real_derivative(lambda x1: -x1, -1, atreal(x)) = L.has_real_derivative_neg(i)
+    for t in real:
+        r: -t == uminus(t) = L.eq_refl
+    eq: Fn[real, real](lambda t: -t) == uminus = L.extension
+    u: has_real_derivative(uminus, -1, atreal(x)) = by(eq, n)
+    return L.has_real_derivative_derivative(u)
+
+
+@theorem(theory="realderivative")
+def real_derivative_sub(f: Fn[real, real], g: Fn[real, real], x: real):
+    given(hf=real_differentiable(f, atreal(x)), hg=real_differentiable(g, atreal(x)))
+    show(real_derivative(lambda x1: f(x1) - g(x1), x) == real_derivative(f, x) - real_derivative(g, x))
+    df: has_real_derivative(f, real_derivative(f, x), atreal(x)) = by(L.has_real_derivative_differentiable, hf)
+    dg: has_real_derivative(g, real_derivative(g, x), atreal(x)) = by(L.has_real_derivative_differentiable, hg)
+    d: has_real_derivative(lambda x1: f(x1) - g(x1), real_derivative(f, x) - real_derivative(g, x), atreal(x)) = L.has_real_derivative_sub(df, dg)
+    return L.has_real_derivative_derivative(d)
+
+
+@theorem(theory="realderivative")
+def real_derivative_mul(f: Fn[real, real], g: Fn[real, real], x: real):
+    given(hf=real_differentiable(f, atreal(x)), hg=real_differentiable(g, atreal(x)))
+    show(real_derivative(lambda x1: f(x1) * g(x1), x) == f(x) * real_derivative(g, x) + real_derivative(f, x) * g(x))
+    df: has_real_derivative(f, real_derivative(f, x), atreal(x)) = by(L.has_real_derivative_differentiable, hf)
+    dg: has_real_derivative(g, real_derivative(g, x), atreal(x)) = by(L.has_real_derivative_differentiable, hg)
+    d: has_real_derivative(lambda x1: f(x1) * g(x1), f(x) * real_derivative(g, x) + real_derivative(f, x) * g(x), atreal(x)) = L.has_real_derivative_mul_atreal(df, dg)
+    return L.has_real_derivative_derivative(d)
+
+
+@theorem(theory="realderivative")
+def real_derivative_pow(f: Fn[real, real], n: nat, x: real):
+    given(hf=real_differentiable(f, atreal(x)))
+    show(real_derivative(lambda x1: power(f(x1), n), x) == real(n) * power(f(x), n - 1) * real_derivative(f, x))
+    df: has_real_derivative(f, real_derivative(f, x), atreal(x)) = by(L.has_real_derivative_differentiable, hf)
+    d: has_real_derivative(lambda x1: power(f(x1), n), real(n) * power(f(x), n - 1) * real_derivative(f, x), atreal(x)) = L.has_real_derivative_pow_atreal(df)
+    return L.has_real_derivative_derivative(d)
+
+
+@theorem(theory="realderivative")
+def real_derivative_div_atreal(f: Fn[real, real], g: Fn[real, real], x: real):
+    given(hf=real_differentiable(f, atreal(x)), hg=real_differentiable(g, atreal(x)), h0=~(g(x) == 0))
+    show(real_derivative(lambda x1: f(x1) / g(x1), x) == (real_derivative(f, x) * g(x) - f(x) * real_derivative(g, x)) / power(g(x), 2))
+    df: has_real_derivative(f, real_derivative(f, x), atreal(x)) = by(L.has_real_derivative_differentiable, hf)
+    dg: has_real_derivative(g, real_derivative(g, x), atreal(x)) = by(L.has_real_derivative_differentiable, hg)
+    d: has_real_derivative(lambda x1: f(x1) / g(x1), (real_derivative(f, x) * g(x) - f(x) * real_derivative(g, x)) / power(g(x), 2), atreal(x)) = L.has_real_derivative_div_atreal(df, dg, h0)
+    return L.has_real_derivative_derivative(d)
+
+
+@theorem(theory="realderivative")
+def real_differentiable_uminus(net: "real net"):
+    show(real_differentiable(uminus, net))
+    i: has_real_derivative(lambda x: x, 1, net) = L.has_real_derivative_id
+    n: has_real_derivative(lambda x: -x, -1, net) = L.has_real_derivative_neg(i)
+    for t in real:
+        r: -t == uminus(t) = L.eq_refl
+    eq: Fn[real, real](lambda t: -t) == uminus = L.extension
+    u: has_real_derivative(uminus, -1, net) = by(eq, n)
+    e: any(has_real_derivative(uminus, h, net) for h in real) = by(witness=-1)
+    return by(L.real_differentiable_def, e)
+
+
+@theorem(theory="realderivative")
+def real_differentiable_at_sqrt_compose(f: Fn[real, real], x: real):
+    given(h0=0 < f(x), hf=real_differentiable(f, atreal(x)))
+    show(real_differentiable(lambda x1: sqrt(f(x1)), atreal(x)))
+    d: has_real_derivative(sqrt, real_inverse(2 * sqrt(f(x))), atreal(f(x))) = L.has_real_derivative_sqrt
+    return L.real_differentiable_compose_has_derivative(hf, d)
+
+
+@theorem(theory="realderivative")
+def real_derivative_sqrt(x: real):
+    given(h0=0 < x)
+    show(real_derivative(sqrt, x) == 1 / (2 * sqrt(x)))
+    d: has_real_derivative(sqrt, real_inverse(2 * sqrt(x)), atreal(x)) = L.has_real_derivative_sqrt
+    e: real_derivative(sqrt, x) == real_inverse(2 * sqrt(x)) = L.has_real_derivative_derivative(d)
+    q: real_inverse(2 * sqrt(x)) == 1 * real_inverse(2 * sqrt(x)) == 1 / (2 * sqrt(x)) = by(L.real_mul_lid, L.real_divide_def)
+    return by(e, q)
+
+
+@theorem(theory="realderivative")
+def real_derivative_sqrt_compose(f: Fn[real, real], x: real):
+    given(hf=real_differentiable(f, atreal(x)), h0=0 < f(x))
+    show(real_derivative(lambda x1: sqrt(f(x1)), x) == real_derivative(f, x) / (2 * sqrt(f(x))))
+    d: has_real_derivative(sqrt, real_inverse(2 * sqrt(f(x))), atreal(f(x))) = L.has_real_derivative_sqrt
+    e: real_derivative(lambda x1: sqrt(f(x1)), x) == real_inverse(2 * sqrt(f(x))) * real_derivative(f, x) = L.real_derivative_compose_atreal(hf, d)
+    q: (real_inverse(2 * sqrt(f(x))) * real_derivative(f, x) == real_derivative(f, x) * real_inverse(2 * sqrt(f(x)))
+        == real_derivative(f, x) / (2 * sqrt(f(x)))) = by(ring, L.real_divide_def)
+    return by(e, q)
+
+
+@theorem(theory="realderivative")
+def real_continuous_on_sqrt(s: Set[real]):
+    given(h=all(implies(x in s, 0 <= x) for x in real))
+    show(real_continuous_on(sqrt, s))
+    for x in real:
+        if x in s:
+            x0: 0 <= x = h
+            for e in real:
+                if 0 < e:
+                    he: 0 < e
+                    for y in real:
+                        if (y in s) & (abs(y - x) < e * e):
+                            ys: y in s = auto
+                            near: abs(y - x) < e * e = auto
+                            y0: 0 <= y = h
+                            u0: 0 <= sqrt(y) = L.sqrt_pos_le
+                            v0: 0 <= sqrt(x) = L.sqrt_pos_le
+                            u2: power(sqrt(y), 2) == y = L.sqrt_pow_2
+                            v2: power(sqrt(x), 2) == x = L.sqrt_pow_2
+                            if sqrt(y) - sqrt(x) < e:
+                                a1: sqrt(y) - sqrt(x) < e
+                                if sqrt(x) - sqrt(y) < e:
+                                    a2: sqrt(x) - sqrt(y) < e
+                                    res: abs(sqrt(y) - sqrt(x)) < e = by(arith, a1, a2)
+                                else:
+                                    a3: ~(sqrt(x) - sqrt(y) < e)
+                                    big: e <= sqrt(x) - sqrt(y) = by(linarith, a3)
+                                    se: e <= sqrt(x) + sqrt(y) = by(linarith, big, u0, v0)
+                                    e0: 0 <= e = by(linarith, he)
+                                    pm: e * e <= (sqrt(x) - sqrt(y)) * (sqrt(x) + sqrt(y)) = by(L.real_le_mul2, e0, big, e0, se)
+                                    fac: (sqrt(x) - sqrt(y)) * (sqrt(x) + sqrt(y)) == power(sqrt(x), 2) - power(sqrt(y), 2) = ring
+                                    m: e * e <= power(sqrt(x), 2) - power(sqrt(y), 2) = by(fac, pm)
+                                    res: abs(sqrt(y) - sqrt(x)) < e = by(arith, m, u2, v2, near)
+                            else:
+                                a4: ~(sqrt(y) - sqrt(x) < e)
+                                big: e <= sqrt(y) - sqrt(x) = by(linarith, a4)
+                                se: e <= sqrt(y) + sqrt(x) = by(linarith, big, v0, u0)
+                                e0: 0 <= e = by(linarith, he)
+                                pm: e * e <= (sqrt(y) - sqrt(x)) * (sqrt(y) + sqrt(x)) = by(L.real_le_mul2, e0, big, e0, se)
+                                fac: (sqrt(y) - sqrt(x)) * (sqrt(y) + sqrt(x)) == power(sqrt(y), 2) - power(sqrt(x), 2) = ring
+                                m: e * e <= power(sqrt(y), 2) - power(sqrt(x), 2) = by(fac, pm)
+                                res: abs(sqrt(y) - sqrt(x)) < e = by(arith, m, u2, v2, near)
+                    dpos: 0 < e * e = by(nlinarith, he)
+                    dall: all(implies((y in s) & (abs(y - x) < e * e), abs(sqrt(y) - sqrt(x)) < e) for y in real)
+                    both: 0 < e * e and all(implies((y in s) & (abs(y - x) < e * e), abs(sqrt(y) - sqrt(x)) < e) for y in real) = by(L.conjI, dpos, dall)
+                    g: any(0 < d and all(implies((y in s) & (abs(y - x) < d), abs(sqrt(y) - sqrt(x)) < e) for y in real) for d in real) = by(witness=e * e)
+    return L.real_continuous_on_def
+
+
+@theorem(theory="realderivative")
+def real_continuous_on_sqrt_compose(f: Fn[real, real], s: Set[real]):
+    given(h=all(implies(x in s, 0 <= f(x)) for x in real), hf=real_continuous_on(f, s))
+    show(real_continuous_on(lambda x: sqrt(f(x)), s))
+    for y in real:
+        if y in image(f, s):
+            ex: any(y == f(x) and x in s for x in real) = L.in_image
+            x = choose(ex)
+            xs: x in s = auto
+            e: y == f(x) = auto
+            fx: 0 <= f(x) = h
+            pos: 0 <= y = by(linarith, e, fx)
+    g: real_continuous_on(sqrt, image(f, s)) = L.real_continuous_on_sqrt
+    return L.real_continuous_on_compose(hf, g)
