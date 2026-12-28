@@ -314,7 +314,7 @@ def _real_sets(compiler, node):
 
 # Helper theorems this theory lacks: (theorem it follows, item without proof).
 NEW: list[tuple[str, dict]] = [
-    ("real_differentiable_on_imp_differentiable_atreal", {
+    ("real_differentiable_on_differentiable", {
         "name": "real_slope_function", "ty": "thm", "vars": {"a": "real", "f": "real ⇒ real", "f1": "real"},
         "prop": "∃q. (∀b. f b - f a = q b * (b - a)) ∧ q a = f1 ∧ (∀b. ¬(b = a) ⟶ q b = (f b - f a) / (b - a))"}),
     ("has_real_derivative_zero_unique", {

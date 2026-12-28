@@ -1166,7 +1166,7 @@ NEW += [
     ("has_real_integral_substitution_ends", {"name": "real_continuous_on_compose_maps", "ty": "thm",
                                                  "vars": {"f": "real ⇒ real", "h": "real ⇒ real", "s": "real set", "t": "real set"},
                                                  "prop": "real_continuous_on h t ⟶ real_continuous_on f s ⟶ (∀x. x ∈ t ⟶ h x ∈ s) ⟶ real_continuous_on (λx. f (h x)) t"}),
-    ("real_measure_union_le", {"name": "Union_insert", "ty": "thm",
+    ("real_negligible_finite", {"name": "Union_insert", "ty": "thm",
                                "vars": {"r": "'a set set", "x": "'a set"},
                                "prop": "⋃(insert x r) = x ∪ ⋃r"}),
     ("Union_insert", {"name": "real_measure_unions_step", "ty": "thm",
