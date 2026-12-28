@@ -568,7 +568,7 @@ class _Terms(_Sets, _Carriers, _Limits, _Locals):
                 vs.append(self.variable(e, nm, T.domain_type()))
                 T = T.range_type()
                 continue
-            dom = self.infer_param(nm, e.body, vs)
+            dom = self.infer_param(nm, e.body, vs, partial=want is not None)
             if dom is None:
                 raise PyProofError(f"{self.loc(e)}: cannot infer the type of `{nm}` in "
                                    f"`{ast.unparse(e)}`: it is not passed to a function "
@@ -579,9 +579,13 @@ class _Terms(_Sets, _Carriers, _Limits, _Locals):
             T = None
         return Lambda(*vs, self.with_vars(vs, e.body))
 
-    def infer_param(self, name: str, body: ast.expr, earlier: list[Var]) -> Type | None:
+    def infer_param(self, name: str, body: ast.expr, earlier: list[Var],
+                    partial: bool = False) -> Type | None:
         """Type of the lambda parameter ``name``: the domain of a function of known type it
-        is passed to somewhere in ``body`` (``b(x)``, ``g(x)(y)``)."""
+        is passed to somewhere in ``body`` (``b(x)``, ``g(x)(y)``). With ``partial``, a type
+        with open parts will do (``set ?a`` for ``S`` in ``card(S)``): the lambda is an argument
+        of a lemma, whose other arguments fill them in."""
+        open_dom: Type | None = None
         for c in ast.walk(body):
             if isinstance(c, (ast.Compare, ast.BinOp)):  # `y == x`, `y + a`: x's type
                 sides = ([c.left, *c.comparators] if isinstance(c, ast.Compare)
@@ -620,10 +624,11 @@ class _Terms(_Sets, _Carriers, _Limits, _Locals):
                     continue
                 dom = head.domain_type()
                 if dom.get_stvars():  # polymorphic (`insert(x, s)`): the other arguments say
+                    open_dom = open_dom or dom
                     dom = self.domain_from_siblings(name, c, i, earlier)
                 if dom is not None:
                     return dom
-        return None
+        return open_dom if partial else None
 
     def domain_from_siblings(self, name: str, call: ast.Call, i: int,
                              earlier: list[Var]) -> Type | None:
