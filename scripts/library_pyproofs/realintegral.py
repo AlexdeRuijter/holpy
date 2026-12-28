@@ -2898,3 +2898,234 @@ def has_real_derivative_indefinite_integral(a: real, b: real, f: Fn[real, real])
             dx: has_real_derivative(lambda x1: real_integral(real_closed_interval(a, x1), f), f(x), within(atreal(x), real_closed_interval(a, b))) = d
     al = L.conjI(n, all(implies(x in real_closed_interval(a, b) - Set[real](), has_real_derivative(lambda x1: real_integral(real_closed_interval(a, x1), f), f(x), within(atreal(x), real_closed_interval(a, b)))) for x in real))
     return by(witness=Set[real]())
+
+
+# ---------------------------------------------------------------------------
+# Negligible intervals and open sets, outer and inner measure
+# ---------------------------------------------------------------------------
+
+@theorem(theory="realintegral")
+def real_negligible_real_interval2(a: real, b: real):
+    show(real_negligible(real_open_interval(a, b)) == (real_open_interval(a, b) == Set[real]()))
+    k: real_negligible(real_closed_interval(a, b)) == (real_open_interval(a, b) == Set[real]()) = L.real_negligible_real_interval1
+    nf: real_negligible(real_closed_interval(a, b) - real_open_interval(a, b)) = L.real_integrable_frontier_interval
+    for x in real:
+        m: (x in real_closed_interval(a, b) - real_open_interval(a, b)) == (x in real_closed_interval(a, b) and ~(x in real_open_interval(a, b))) = L.member_diff
+        u: (x in real_open_interval(a, b) | (real_closed_interval(a, b) - real_open_interval(a, b))) == (x in real_open_interval(a, b) or x in real_closed_interval(a, b) - real_open_interval(a, b)) = L.member_union_iff
+        o: (x in real_open_interval(a, b)) == (a < x and x < b) = L.in_real_open_interval
+        c: (x in real_closed_interval(a, b)) == (a <= x and x <= b) = L.in_real_closed_interval
+        if x in real_open_interval(a, b):
+            h: x in real_open_interval(a, b)
+            oc: a < x and x < b = by(auto, o, h)
+            o1: a < x = L.conjD1(oc)
+            o2: x < b = L.conjD2(oc)
+            l1: a <= x = by(linarith, o1)
+            l2: x <= b = by(linarith, o2)
+            cc: a <= x and x <= b = L.conjI(l1, l2)
+            xc: x in real_closed_interval(a, b) = by(auto, c, cc)
+    if real_negligible(real_open_interval(a, b)):
+        nu: real_negligible(real_open_interval(a, b) | (real_closed_interval(a, b) - real_open_interval(a, b))) = L.real_negligible_union(real_negligible(real_open_interval(a, b)), nf)
+        for x in real:
+            if x in real_closed_interval(a, b):
+                xc: x in real_closed_interval(a, b)
+                um: (x in real_open_interval(a, b) | (real_closed_interval(a, b) - real_open_interval(a, b))) == (x in real_open_interval(a, b) or x in real_closed_interval(a, b) - real_open_interval(a, b)) = L.member_union_iff
+                dm: (x in real_closed_interval(a, b) - real_open_interval(a, b)) == (x in real_closed_interval(a, b) and ~(x in real_open_interval(a, b))) = L.member_diff
+                r: x in real_open_interval(a, b) | (real_closed_interval(a, b) - real_open_interval(a, b)) = by(blast, um, dm, xc)
+        sb: real_closed_interval(a, b) <= real_open_interval(a, b) | (real_closed_interval(a, b) - real_open_interval(a, b)) = L.subsetI
+        nc: real_negligible(real_closed_interval(a, b)) = L.real_negligible_subset(nu, sb)
+        r1: real_open_interval(a, b) == Set[real]() = by(auto, k, nc)
+    if real_open_interval(a, b) == Set[real]():
+        nc2: real_negligible(real_closed_interval(a, b)) = by(auto, k, real_open_interval(a, b) == Set[real]())
+        ne: real_negligible(Set[real]()) = L.real_negligible_empty
+        r2: real_negligible(real_open_interval(a, b)) = by(real_open_interval(a, b) == Set[real](), ne)
+    return L.iffI
+
+
+@theorem(theory="realintegral")
+def real_open_not_real_negligible(s: Set[real]):
+    given(ho=real_open(s), hn=~(s == Set[real]()))
+    show(~(real_negligible(s)))
+    if real_negligible(s):
+        neg: real_negligible(s)
+        if ~any(y in s for y in real):
+            none: ~any(y in s for y in real)
+            for y in real:
+                if y in s:
+                    e9: any(t in s for t in real) = by(witness=y)
+                    bad9: False = by(auto, e9, none)
+                ny: ~(y in s) = L.negI
+                em: (y in Set[real]()) == False = L.member_empty_simp
+                w9: (y in s) == (y in Set[real]()) = by(auto, ny, em)
+            se: s == Set[real]() = L.member_ext
+            bad10: False = by(auto, se, hn)
+        ex: any(y in s for y in real) = auto
+        x = choose(ex)
+        xs: x in s = auto
+        op: all(implies(y in s, any(0 < e and all(implies(abs(z - y) < e, z in s) for z in real) for e in real)) for y in real) = by(L.real_open_def, ho)
+        ee: any(0 < e and all(implies(abs(z - x) < e, z in s) for z in real) for e in real) = op
+        e = choose(ee)
+        e0: 0 < e = auto
+        eh: all(implies(abs(z - x) < e, z in s) for z in real) = auto
+        for z in real:
+            if z in real_open_interval(x - e, x + e):
+                o: x - e < z and z < x + e = by(L.in_real_open_interval)
+                o1: x - e < z = L.conjD1(o)
+                o2: z < x + e = L.conjD2(o)
+                d: abs(z - x) < e = by(arith, o1, o2)
+                zs: z in s = eh
+        sb: real_open_interval(x - e, x + e) <= s = L.subsetI
+        ni: real_negligible(real_open_interval(x - e, x + e)) = L.real_negligible_subset(neg, sb)
+        em2: real_open_interval(x - e, x + e) == Set[real]() = by(L.real_negligible_real_interval2, ni)
+        m: (x in real_open_interval(x - e, x + e)) == (x - e < x and x < x + e) = L.in_real_open_interval
+        l1: x - e < x = by(linarith, e0)
+        l2: x < x + e = by(linarith, e0)
+        cj: x - e < x and x < x + e = L.conjI(l1, l2)
+        xin: x in real_open_interval(x - e, x + e) = by(auto, m, cj)
+        xem: x in Set[real]() = by(em2, xin)
+        nem: (x in Set[real]()) == False = L.member_empty_simp
+        bad: False = by(auto, xem, nem)
+    return L.negI
+
+
+@theorem(theory="realintegral")
+def real_measurable_unions(f: Set[Set[real]]):
+    given(hf=finite(f), h=all(implies(s in f, real_measurable(s)) for s in real_sets))
+    show(real_measurable(Union(f)))
+    u: Union(Set[Set[real]]()) == Set[real]() = L.Union_empty
+    n: real_measurable(Set[real]()) = L.real_measurable_empty
+    b0: real_measurable(Union(Set[Set[real]]())) = by(u, n)
+    for x in real_sets:
+        for r in type(f):
+            if implies(all(implies(t in r, real_measurable(t)) for t in real_sets), real_measurable(Union(r))):
+                if ~(x in r):
+                    if finite(r):
+                        if all(implies(t in insert(x, r), real_measurable(t)) for t in real_sets):
+                            xi: x in insert(x, r) = auto
+                            nx1: real_measurable(x) = auto
+                            for t in real_sets:
+                                if t in r:
+                                    ti: t in insert(x, r) = auto
+                                    nt: real_measurable(t) = auto
+                            al: all(implies(t in r, real_measurable(t)) for t in real_sets) = auto
+                            nr: real_measurable(Union(r)) = auto
+                            nu: real_measurable(x | Union(r)) = L.real_measurable_union(nx1, nr)
+                            ue: Union(insert(x, r)) == x | Union(r) = L.Union_insert
+                            res: real_measurable(Union(insert(x, r))) = by(ue, nu)
+    k: implies(all(implies(t in f, real_measurable(t)) for t in real_sets), real_measurable(Union(f))) = induct(L.finite_induct_strong, f)
+    return by(auto, k, h)
+
+
+@theorem(theory="realintegral")
+def has_real_measure_diff_real_negligible_eq(s: Set[real], t: Set[real], m: real):
+    given(h=real_negligible(t))
+    show(has_real_measure(s - t, m) == has_real_measure(s, m))
+    if has_real_measure(s - t, m):
+        o: real_negligible(s) or real_negligible(t) = auto
+        n: real_negligible(s & t) = L.real_negligible_inter(o)
+        u: has_real_measure((s - t) | (s & t), m) = L.has_real_measure_union_real_negligible(has_real_measure(s - t, m), n)
+        for x in real:
+            a: (x in (s - t) | (s & t)) == (x in s - t or x in s & t) = L.member_union_iff
+            b: (x in s - t) == (x in s and ~(x in t)) = L.member_diff
+            c: (x in s & t) == (x in s and x in t) = L.member_inter_iff
+            d: (x in (s - t) | (s & t)) == (x in s) = by(blast, a, b, c)
+        e: (s - t) | (s & t) == s = L.member_ext
+        r1: has_real_measure(s, m) = by(e, u)
+    if has_real_measure(s, m):
+        r2: has_real_measure(s - t, m) = L.has_real_measure_diff_real_negligible(has_real_measure(s, m), h)
+    return L.iffI
+
+
+@theorem(theory="realintegral")
+def real_negligible_outer(s: Set[real]):
+    show(real_negligible(s) == all(implies(0 < e, any(s <= t and (real_measurable(t) and real_measure(t) < e) for t in real_sets)) for e in real))
+    if real_negligible(s):
+        m0: has_real_measure(s, 0) = by(L.has_real_measure_0)
+        k: real_measurable(s) and real_measure(s) == 0 = by(L.has_real_measure_real_measurable_real_measure, m0)
+        k1: real_measurable(s) = L.conjD1(k)
+        k2: real_measure(s) == 0 = L.conjD2(k)
+        for e in real:
+            if 0 < e:
+                lt: real_measure(s) < e = by(arith, k2, 0 < e)
+                sr: s <= s = L.subset_refl
+                al = L.conjI(sr, L.conjI(k1, lt))
+                w: any(s <= t and (real_measurable(t) and real_measure(t) < e) for t in real_sets) = by(witness=s)
+    if all(implies(0 < e, any(s <= t and (real_measurable(t) and real_measure(t) < e) for t in real_sets)) for e in real):
+        h: all(implies(0 < e, any(s <= t and (real_measurable(t) and real_measure(t) < e) for t in real_sets)) for e in real)
+        for e in real:
+            if 0 < e:
+                ex: any(s <= t and (real_measurable(t) and real_measure(t) < e) for t in real_sets) = h
+                t = choose(ex)
+                st: s <= t = auto
+                tm: real_measurable(t) = auto
+                tl: real_measure(t) < e = auto
+                i0: has_real_integral(lambda x: real(0), real(0), Set[real].univ) = L.has_real_integral_0
+                hm: has_real_measure(t, real_measure(t)) = by(L.has_real_measure_mesure, tm)
+                i1: has_real_integral(lambda x: real(1) if x in t else real(0), real_measure(t), Set[real].univ) = by(L.has_real_measure, hm)
+                pos: 0 <= real_measure(t) = L.real_measure_pos_le(tm)
+                ab: abs(0 - real_measure(t)) < e = by(arith, pos, tl)
+                for x in real:
+                    if x in Set[real].univ:
+                        if x in s:
+                            xt: x in t = L.subsetE(st)
+                            p1: (real(1) if x in s else real(0)) == 1 = L.if_P1
+                            p2: (real(1) if x in t else real(0)) == 1 = L.if_P1
+                            r: real(0) <= (real(1) if x in s else real(0)) and (real(1) if x in s else real(0)) <= (real(1) if x in t else real(0)) = by(auto, p1, p2)
+                        else:
+                            q1: (real(1) if x in s else real(0)) == 0 = L.if_not_P1
+                            if x in t:
+                                q2: (real(1) if x in t else real(0)) == 1 = L.if_P1
+                                r: real(0) <= (real(1) if x in s else real(0)) and (real(1) if x in s else real(0)) <= (real(1) if x in t else real(0)) = by(auto, q1, q2)
+                            else:
+                                q3: (real(1) if x in t else real(0)) == 0 = L.if_not_P1
+                                r: real(0) <= (real(1) if x in s else real(0)) and (real(1) if x in s else real(0)) <= (real(1) if x in t else real(0)) = by(auto, q1, q3)
+                cmp: all(implies(x in Set[real].univ, real(0) <= (real(1) if x in s else real(0)) and (real(1) if x in s else real(0)) <= (real(1) if x in t else real(0))) for x in real) = auto
+                al = L.conjI(i0, L.conjI(i1, L.conjI(ab, cmp)))
+                w1: any(has_real_integral(lambda x: real(0), real(0), Set[real].univ) and (has_real_integral(lambda x: real(1) if x in t else real(0), j, Set[real].univ) and (abs(0 - j) < e and all(implies(x in Set[real].univ, real(0) <= (real(1) if x in s else real(0)) and (real(1) if x in s else real(0)) <= (real(1) if x in t else real(0))) for x in real))) for j in real) = by(witness=real_measure(t))
+                w2: any(any(has_real_integral(lambda x: real(0), i, Set[real].univ) and (has_real_integral(lambda x: real(1) if x in t else real(0), j, Set[real].univ) and (abs(i - j) < e and all(implies(x in Set[real].univ, real(0) <= (real(1) if x in s else real(0)) and (real(1) if x in s else real(0)) <= (real(1) if x in t else real(0))) for x in real))) for j in real) for i in real) = by(witness=real(0))
+                w3: any(any(any(has_real_integral(lambda x: real(0), i, Set[real].univ) and (has_real_integral(hh, j, Set[real].univ) and (abs(i - j) < e and all(implies(x in Set[real].univ, real(0) <= (real(1) if x in s else real(0)) and (real(1) if x in s else real(0)) <= hh(x)) for x in real))) for j in real) for i in real) for hh in Fn[real, real]) = by(witness=Fn[real, real](lambda y: real(1) if y in t else real(0)))
+                w4: any(any(any(any(has_real_integral(g, i, Set[real].univ) and (has_real_integral(hh, j, Set[real].univ) and (abs(i - j) < e and all(implies(x in Set[real].univ, g(x) <= (real(1) if x in s else real(0)) and (real(1) if x in s else real(0)) <= hh(x)) for x in real))) for j in real) for i in real) for hh in Fn[real, real]) for g in Fn[real, real]) = by(witness=Fn[real, real](lambda y: real(0)))
+        str: all(implies(0 < e, any(any(any(any(has_real_integral(g, i, Set[real].univ) and (has_real_integral(hh, j, Set[real].univ) and (abs(i - j) < e and all(implies(x in Set[real].univ, g(x) <= (real(1) if x in s else real(0)) and (real(1) if x in s else real(0)) <= hh(x)) for x in real))) for j in real) for i in real) for hh in Fn[real, real]) for g in Fn[real, real])) for e in real) = auto
+        ig: real_integrable_on(lambda x: real(1) if x in s else real(0), Set[real].univ) = L.real_integrable_straddle(str)
+        hv: has_real_integral(lambda x: real(1) if x in s else real(0), real_integral(Set[real].univ, lambda x: real(1) if x in s else real(0)), Set[real].univ) = L.real_integrable_integral(ig)
+        for x in real:
+            if x in Set[real].univ:
+                if x in s:
+                    p3: (real(1) if x in s else real(0)) == 1 = L.if_P1
+                    nn: 0 <= (real(1) if x in s else real(0)) = by(auto, p3)
+                else:
+                    p4: (real(1) if x in s else real(0)) == 0 = L.if_not_P1
+                    nn: 0 <= (real(1) if x in s else real(0)) = by(auto, p4)
+        nna: all(implies(x in Set[real].univ, 0 <= (real(1) if x in s else real(0))) for x in real) = auto
+        vpos: 0 <= real_integral(Set[real].univ, lambda x: real(1) if x in s else real(0)) = L.has_real_integral_pos(hv, nna)
+        if ~(real_integral(Set[real].univ, lambda x: real(1) if x in s else real(0)) == 0):
+            vp: 0 < real_integral(Set[real].univ, lambda x: real(1) if x in s else real(0)) = by(arith, vpos, ~(real_integral(Set[real].univ, lambda x: real(1) if x in s else real(0)) == 0))
+            ex2: any(s <= t and (real_measurable(t) and real_measure(t) < real_integral(Set[real].univ, lambda x: real(1) if x in s else real(0))) for t in real_sets) = h
+            t = choose(ex2)
+            st2: s <= t = auto
+            tm2: real_measurable(t) = auto
+            tl2: real_measure(t) < real_integral(Set[real].univ, lambda x: real(1) if x in s else real(0)) = auto
+            hm2: has_real_measure(t, real_measure(t)) = by(L.has_real_measure_mesure, tm2)
+            i2: has_real_integral(lambda x: real(1) if x in t else real(0), real_measure(t), Set[real].univ) = by(L.has_real_measure, hm2)
+            for x in real:
+                if x in Set[real].univ:
+                    if x in s:
+                        xt2: x in t = L.subsetE(st2)
+                        p5: (real(1) if x in s else real(0)) == 1 = L.if_P1
+                        p6: (real(1) if x in t else real(0)) == 1 = L.if_P1
+                        le: (real(1) if x in s else real(0)) <= (real(1) if x in t else real(0)) = by(auto, p5, p6)
+                    else:
+                        q5: (real(1) if x in s else real(0)) == 0 = L.if_not_P1
+                        if x in t:
+                            q6: (real(1) if x in t else real(0)) == 1 = L.if_P1
+                            le: (real(1) if x in s else real(0)) <= (real(1) if x in t else real(0)) = by(auto, q5, q6)
+                        else:
+                            q7: (real(1) if x in t else real(0)) == 0 = L.if_not_P1
+                            le: (real(1) if x in s else real(0)) <= (real(1) if x in t else real(0)) = by(auto, q5, q7)
+            lea: all(implies(x in Set[real].univ, (real(1) if x in s else real(0)) <= (real(1) if x in t else real(0))) for x in real) = auto
+            vle: real_integral(Set[real].univ, lambda x: real(1) if x in s else real(0)) <= real_measure(t) = L.has_real_integral_le(hv, i2, lea)
+            bad: False = by(linarith, vle, tl2)
+        v0: real_integral(Set[real].univ, lambda x: real(1) if x in s else real(0)) == 0 = auto
+        hv0: has_real_integral(lambda x: real(1) if x in s else real(0), 0, Set[real].univ) = by(v0, hv)
+        ms: has_real_measure(s, 0) = by(L.has_real_measure, hv0)
+        r: real_negligible(s) = by(L.has_real_measure_0, ms)
+    return L.iffI
