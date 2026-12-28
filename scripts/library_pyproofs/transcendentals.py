@@ -5335,3 +5335,187 @@ def log_pow_real(p: real, x: real):
     k1: power(x, p) == exp(p * log(x)) = by(hl, hr, hc)
     k2: log(exp(p * log(x))) == p * log(x) = by(L.log_exp)
     assert log(power(x, p)) == p * log(x), by(k1, k2)
+
+
+@theorem(theory="transcendentals")
+def real_exp_bound_lemma(x: real):
+    given(h0=0 <= x, h1=x <= real_inverse(2))
+    show(exp(x) <= 1 + 2 * x)
+    half: real_inverse(2) == 1 / 2 = by(compute)
+    hx: x <= 1 / 2 = by(h1, half)
+    a: 1 + -x <= exp(-x) = by(L.real_exp_le_x)
+    b: exp(x) * exp(-x) == 1 = by(L.real_exp_neg_mul)
+    p: 0 < exp(x) = by(L.real_exp_pos_lt)
+    c: exp(x) * (1 + -x) <= exp(x) * exp(-x) = by(L.real_le_lmul, p, a)
+    d: 0 <= x * (1 - 2 * x) = by(L.real_le_mul, h0, hx)
+    e: (1 + 2 * x) * (1 + -x) == 1 + x * (1 - 2 * x) = by(ring)
+    f: exp(x) * (1 + -x) <= (1 + 2 * x) * (1 + -x) = by(linarith, b, c, d, e)
+    g: 0 < 1 + -x = by(linarith, hx)
+    assert exp(x) <= 1 + 2 * x, by(L.real_le_rcancel_imp, g, f)
+
+
+@theorem(theory="transcendentals")
+def has_real_derivative_sin_within(x: real, s: Set[real]):
+    show(has_real_derivative(sin, cos(x), within(atreal(x), s)))
+    d: has_real_derivative(sin, cos(x), atreal(x)) = L.has_real_derivative_sin
+    assert has_real_derivative(sin, cos(x), within(atreal(x), s)), by(L.has_real_derivative_atreal_within, d)
+
+
+@theorem(theory="transcendentals")
+def real_differentiable_on_log(s: Set[real]):
+    given(h=all(implies(x in s, 0 < x) for x in real))
+    show(real_differentiable_on(log, s))
+    for x in real:
+        if x in s:
+            p: 0 < x = by(h)
+            d: has_real_derivative(log, real_inverse(x), atreal(x)) = by(L.has_real_derivative_log, p)
+            w: has_real_derivative(log, real_inverse(x), within(atreal(x), s)) = by(L.has_real_derivative_atreal_within, d)
+            assert any(has_real_derivative(log, f1, within(atreal(x), s)) for f1 in real), by(witness=real_inverse(x))
+    a: all(implies(x in s, any(has_real_derivative(log, f1, within(atreal(x), s)) for f1 in real)) for x in real) = by(auto)
+    assert real_differentiable_on(log, s), by(L.real_differentiable_on_def, a)
+
+
+@theorem(theory="transcendentals")
+def real_differentiable_on_log_compose(f: Fn[real, real], s: Set[real]):
+    given(h=all(implies(x in s, 0 < f(x)) for x in real), hf=real_differentiable_on(f, s))
+    show(real_differentiable_on(lambda x: log(f(x)), s))
+    for y in real:
+        if y in image(f, s):
+            ex: any(y == f(x) and x in s for x in real) = by(L.in_image)
+            x = choose(ex)
+            eq: y == f(x) = by(auto)
+            xs: x in s = by(auto)
+            p: 0 < f(x) = by(h, xs)
+            assert 0 < y, by(p, eq)
+    pos: all(implies(y in image(f, s), 0 < y) for y in real) = by(auto)
+    lg: real_differentiable_on(log, image(f, s)) = by(L.real_differentiable_on_log, pos)
+    assert real_differentiable_on(lambda x: log(f(x)), s), by(L.real_differentiable_on_compose, hf, lg)
+
+
+@theorem(theory="transcendentals")
+def real_differentiable_on_real_pow(f: Fn[real, real], p: Fn[real, real], s: Set[real]):
+    given(hf=real_differentiable_on(f, s), hp=real_differentiable_on(p, s), h=all(implies(x in s, f(x) > 0) for x in real))
+    show(real_differentiable_on(lambda x: power(f(x), p(x)), s))
+    for x in real:
+        if x in s:
+            q: f(x) > 0 = by(h)
+            assert 0 < f(x), by(linarith, q)
+    pos: all(implies(x in s, 0 < f(x)) for x in real) = by(auto)
+    lf: real_differentiable_on(lambda x: log(f(x)), s) = by(L.real_differentiable_on_log_compose, pos, hf)
+    pl: real_differentiable_on(lambda x: p(x) * log(f(x)), s) = by(L.real_differentiable_on_mul, hp, lf)
+    ep: real_differentiable_on(lambda x: exp(p(x) * log(f(x))), s) = by(L.real_differentiable_on_exp_compose, pl)
+    ed: all(implies(x in s, any(has_real_derivative(lambda x: exp(p(x) * log(f(x))), f1, within(atreal(x), s)) for f1 in real)) for x in real) = by(L.real_differentiable_on_def, ep)
+    for x in real:
+        if x in s:
+            ex: any(has_real_derivative(lambda x: exp(p(x) * log(f(x))), f1, within(atreal(x), s)) for f1 in real) = by(ed)
+            f1 = choose(ex)
+            for y in real:
+                if y in s:
+                    q: 0 < f(y) = by(pos)
+                    if abs(y - x) < 1:
+                        v: power(f(y), p(y)) == exp(p(y) * log(f(y))) = by((L.real_real_power_def, L.if_P))
+                        assert exp(p(y) * log(f(y))) == power(f(y), p(y)), by(v)
+            eq: all(implies(y in s, implies(abs(y - x) < 1, exp(p(y) * log(f(y))) == power(f(y), p(y)))) for y in real) = by(auto)
+            d0: real(0) < 1 = by(linarith)
+            g: has_real_derivative(lambda x: power(f(x), p(x)), f1, within(atreal(x), s)) = by(L.has_real_derivative_transform_within, d0, eq)
+            assert any(has_real_derivative(lambda x: power(f(x), p(x)), f2, within(atreal(x), s)) for f2 in real), by(witness=f1)
+    a: all(implies(x in s, any(has_real_derivative(lambda x: power(f(x), p(x)), f2, within(atreal(x), s)) for f2 in real)) for x in real) = by(auto)
+    assert real_differentiable_on(lambda x: power(f(x), p(x)), s), by(L.real_differentiable_on_def, a)
+
+
+@theorem(theory="transcendentals")
+def real_continuous_rpow_compose_within(f: Fn[real, real], g: Fn[real, real], x: real, s: Set[real]):
+    given(hf=real_continuous(f, within(atreal(x), s)), hg=real_continuous(g, within(atreal(x), s)), h=0 < f(x))
+    show(real_continuous(lambda x1: power(f(x1), g(x1)), within(atreal(x), s)))
+    lf: tendsto_real(f, f(x), within(atreal(x), s)) = by(L.real_continuous_withinreal, hf)
+    lg: tendsto_real(g, g(x), within(atreal(x), s)) = by(L.real_continuous_withinreal, hg)
+    lp: tendsto_real(lambda x1: power(f(x1), g(x1)), power(f(x), g(x)), within(atreal(x), s)) = by(L.reallim_rpow_compose, lf, lg, h)
+    assert real_continuous(lambda x1: power(f(x1), g(x1)), within(atreal(x), s)), by(L.real_continuous_withinreal, lp)
+
+
+@theorem(theory="transcendentals")
+def reallim_1_over_log():
+    show(tendsto_real(lambda n: real_inverse(log(of_nat(n))), 0, sequentially))
+    for e in real:
+        if 0 < e:
+            ex: any(exp(real_inverse(e)) < real(n) for n in nat) = by(L.real_arch_lt)
+            N = choose(ex)
+            hN: exp(real_inverse(e)) < real(N)
+            for n in nat:
+                if N <= n:
+                    le: real(N) <= real(n) = by(L.real_of_nat_le)
+                    l: exp(real_inverse(e)) < real(n) = by(linarith, le, hN)
+                    ie: 0 < real_inverse(e) = by(L.real_lt_inv)
+                    one: 1 < exp(real_inverse(e)) = by(L.real_exp_lt_1, ie)
+                    xp: 0 < exp(real_inverse(e)) = by(L.real_exp_pos_lt)
+                    np: 0 < real(n) = by(linarith, l, xp)
+                    m: log(exp(real_inverse(e))) < log(real(n)) = by(L.log_mono_lt, l, xp, np)
+                    le2: log(exp(real_inverse(e))) == real_inverse(e) = by(L.log_exp)
+                    m2: real_inverse(e) < log(real(n)) = by(m, le2)
+                    lp: 0 < log(real(n)) = by(linarith, m2, ie)
+                    i: real_inverse(log(real(n))) < real_inverse(real_inverse(e)) = by(L.real_lt_inv2, ie, m2)
+                    ii: real_inverse(real_inverse(e)) == e = by(L.real_inv_inv)
+                    j: real_inverse(log(real(n))) < e = by(i, ii)
+                    k: 0 < real_inverse(log(real(n))) = by(L.real_lt_inv, lp)
+                    ab: abs(real_inverse(log(real(n))) - 0) == real_inverse(log(real(n))) = by(arith, k)
+                    assert abs(real_inverse(log(real(n))) - 0) < e, by(ab, j)
+            assert any(all(implies(N <= n, abs(real_inverse(log(of_nat(n))) - 0) < e) for n in nat) for N in nat), by(witness=N)
+    a: all(implies(0 < e, any(all(implies(N <= n, abs(real_inverse(log(of_nat(n))) - 0) < e) for n in nat) for N in nat)) for e in real) = by(auto)
+    assert tendsto_real(lambda n: real_inverse(log(of_nat(n))), 0, sequentially), by(L.reallim_sequentially, a)
+
+
+@theorem(theory="transcendentals")
+def reallim_x_times_log():
+    show(tendsto_real(lambda x: x * log(x), 0, within(atreal(0), {x for x in real if 0 <= x})))
+    for e in real:
+        if 0 < e:
+            ie: 0 < 4 / e = by(L.real_lt_div)
+            d = exp(-(4 / e))
+            dp: 0 < d = by(L.real_exp_pos_lt)
+            for x in real:
+                if x in {x for x in real if 0 <= x}:
+                    if 0 < abs(x - 0):
+                        if abs(x - 0) < d:
+                            xm: x in {x for x in real if 0 <= x} = by(auto)
+                            x0: 0 <= x = by(L.member_collect, xm)
+                            ab: abs(x - 0) == x = by(arith, x0)
+                            ap: 0 < abs(x - 0) = auto
+                            xp: 0 < x = by(ab, ap)
+                            au: abs(x - 0) < d = auto
+                            xd: x < d = by(ab, au)
+                            lm: log(x) < log(d) = by(L.log_mono_lt, xp, dp, xd)
+                            ld: log(d) == -(4 / e) = by(L.log_exp)
+                            t = -(log(x))
+                            tl: 4 / e < t = by(linarith, lm, ld)
+                            tp: 0 < t = by(linarith, tl, ie)
+                            et: exp(t) == real_inverse(exp(log(x))) = by(L.real_exp_neg)
+                            el: exp(log(x)) == x = by(L.exp_log, xp)
+                            tt: exp(t) == real_inverse(x) = by(et, el)
+                            nz: not (x == 0) = by(linarith, xp)
+                            il: real_inverse(x) * x == 1 = by(L.real_mul_linv, nz)
+                            ic: x * real_inverse(x) == real_inverse(x) * x = by(ring)
+                            ix: x * real_inverse(x) == 1 = by(il, ic)
+                            xe: x * exp(t) == 1 = by(ix, tt)
+                            h2: 1 + t / 2 <= exp(t / 2) = by(L.real_exp_le_x)
+                            h3: t / 2 <= exp(t / 2) = by(linarith, h2)
+                            h4: 0 <= t / 2 = by(linarith, tp)
+                            h5: (t / 2) * (t / 2) <= exp(t / 2) * exp(t / 2) = by(L.real_le_mul2, h4, h3)
+                            h6: exp(t / 2 + t / 2) == exp(t / 2) * exp(t / 2) = by(L.real_exp_add)
+                            h7: t / 2 + t / 2 == t = by(arith)
+                            h8: (t / 2) * (t / 2) <= exp(t) = by(h5, h6, h7)
+                            h9: (t / 2) * (t / 2) == (t * t) / 4 = by(ring)
+                            h10: t * t <= 4 * exp(t) = by(linarith, h8, h9)
+                            x0l: 0 <= x = by(linarith, xp)
+                            h11: x * (t * t) <= x * (4 * exp(t)) = by(L.real_le_lmul, x0l, h10)
+                            h12: x * (4 * exp(t)) == 4 * (x * exp(t)) = by(ring)
+                            h13: (t * x) * t <= 4 = by(nlinarith, h11, h12, xe)
+                            te: 4 < t * e = by(L.real_lt_ldiv_eq, tl)
+                            h14: (t * x) * t < e * t = by(linarith, h13, te)
+                            h15: t * x < e = by(nlinarith, h14, tp)
+                            h16: x * log(x) == -(t * x) = by(ring)
+                            h17: 0 <= t * x = by(L.real_le_mul, tp, x0l)
+                            assert abs(x * log(x) - 0) < e, by(arith, h15, h16, h17)
+            al: all(implies(x in {x for x in real if 0 <= x}, implies(0 < abs(x - 0), implies(abs(x - 0) < d, abs(x * log(x) - 0) < e))) for x in real) = by(auto)
+            assert any(0 < d and all(implies(x in {x for x in real if 0 <= x}, implies(0 < abs(x - 0), implies(abs(x - 0) < d, abs(x * log(x) - 0) < e))) for x in real) for d in real), by(witness=d)
+    a: all(implies(0 < e, any(0 < d and all(implies(x in {x for x in real if 0 <= x}, implies(0 < abs(x - 0), implies(abs(x - 0) < d, abs(x * log(x) - 0) < e))) for x in real) for d in real)) for e in real) = by(auto)
+    assert tendsto_real(lambda x: x * log(x), 0, within(atreal(0), {x for x in real if 0 <= x})), by(L.reallim_withinreal, a)
