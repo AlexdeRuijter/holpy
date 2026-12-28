@@ -1,5 +1,5 @@
 {
- "certified": "5236ca02644389617702c802de17c317f2bc045eee490953a277b4ec6a56c5ec",
+ "certified": "14dc1558b36ef1c97f1fd83e1b341bb4e654c71ea12e92082988764f0f59fe4d",
  "entries": {
   "floor.integer_add_conj": {
    "pair": "8ae247d7a3a52e7c964cfad12a951f4d800e7f7579e5f4ad074874974030ecd6",
@@ -256,9 +256,14 @@
    "record": "278cc69209fe238d7f828359dfb0ffb8f8924ec74d11c65a3e135020451c0964",
    "script": "0d93e4ed6482c7c351cf3eb925253e2db4a02c389450a201cf19c2ad6fc1ed80"
   },
+  "metric.real_compact_def": {
+   "pair": "10a661701dae70ba3b0485afaa12dadadcc4d922eb41e5f00c6204d2d24121b2",
+   "record": "7381adc9762cbd10fa5ea57892b10e0af308b9f1e448b3e72e47fad5f53000d9",
+   "script": "aac6a5fa48cff2f71ca1524fea7ba4c78675ecbfb3320cd8eeacfd52eccaa663"
+  },
   "metric.real_compact_interval": {
-   "pair": "dabd70bc788af3a685559942c721cf29199e9212658283cd4daf651fdeaa8892",
-   "record": "73ad18a3601bb86f1f7e0c0c913fc148a1f76a6d9648fbd9eb5822c8fea2a987",
+   "pair": "3f03c773f7ea27cfbcb978c3286f33c003efd5751463b3a1bf575381bfb8211a",
+   "record": "de323ddf7aae414a293147d48a7d3c470739a6110accfefad236939fa65b83cd",
    "script": "bd3eaee9575e788ffe94493b64186578a7164f751f1c4bf6558704671fc74bc2"
   },
   "metric.real_open_def": {
@@ -672,8 +677,8 @@
    "script": "1c5f369dc2c0dfade679661d53dac262a212b1f3d1c0d1c937a0dada5d0404be"
   },
   "realanalysis.real_continuous_attains_inf_conj": {
-   "pair": "dc7826a6039adb8a04a2338ca791997931767060bb0c4d58dc4d754152b6a6f2",
-   "record": "b2e2a1304f9ab6e19574ccdc8271e52d146097372a51fee1dacd36c58bb2741e",
+   "pair": "506d79e3cb94d2cf891dc8ec323fdc8cb499186705f8d5ec2b0cc4a29054bbf0",
+   "record": "dfb4976393813d1c30dd4622514489e09e0586487ade6f3133cc70930281a24d",
    "script": "e4697b1b644029f4e438d81b7df3ba64d90cc8126c7dbf51858b1cac6855dc0f"
   },
   "realanalysis.real_continuous_const": {
@@ -1522,7 +1527,7 @@
    "script": "14515e01339afb36fa0c5dc5963886b648fc495c0b086c1f0e7b82b5e80d9fc1"
   }
  },
- "map": "9ffe4fdf8b8c0bb5c0039a155d8c1eb8b54b8c7741a4c0473c486b2e54b27fa0",
+ "map": "0465cef700110ae5a0fea763f251320fc1d40840595b8ce79b6cf582a98f48b8",
  "prelude": "667b67f577505df6a54df084d7198330415818c4b152898e4981042c65a19fff",
- "root": "9884f1c18f677db955fd973810a8f8c861f7d43cd7af98509b5e24d1c90866a6"
+ "root": "00cba7773dabf76b864d609f472ff718cd8153497c60ce7e572f3bf19d3eb8cc"
 }
