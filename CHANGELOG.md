@@ -8,6 +8,14 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- **The rules of the integral checker are proved.** `holpy.integral` applies 68 derivative,
+  differentiability, continuity and integration rules of `realderivative`, `transcendentals` and
+  `realintegral` that were stored without a proof. All now have pyproof proofs. So do the
+  derivative and differentiability of real powers (`has_real_derivative_rpow`,
+  `has_real_derivative_rpow_right`, `real_differentiable_at_rpow`,
+  `real_differentiable_at_rpow_right`), and seven helpers are new, among them
+  `has_real_derivative_cot`, `has_real_derivative_sec` and `has_real_derivative_csc`.
+  No statement changed; four moved after the lemmas their proofs use.
 - **Nets are defined** (library, `metric`). `net`, `within`, `eventually`, `sequentially`,
   `netlimit`, `at_infinity` and `atreal` were types and constants without a meaning in HolPy.
   They are now defined as HOL Light does: a net is a family of sets closed under intersection
