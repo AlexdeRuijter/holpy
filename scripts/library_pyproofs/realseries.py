@@ -2865,3 +2865,346 @@ def real_continuous_injective_iff_monotonic(f: Fn[real, real], s: Set[real]):
                             r2: x == y = auto
         r3: all(all(implies(x in s, implies(y in s, implies(f(x) == f(y), x == y))) for y in real) for x in real) = auto
     return by(blast)
+
+
+@theorem(theory="realseries")
+def floor_continuous_monotone_floor(f: Fn[real, real], s: Set[real]):
+    given(hs=is_realinterval(s), hf=real_continuous_on(f, s),
+          h=all(all(implies(x in s, implies(y in s, implies(x <= y, f(x) <= f(y)))) for y in real) for x in real) and all(implies(x in s, implies(integer(f(x)), integer(x))) for x in real))
+    show(all(implies(floor(x) in s, implies(x in s, floor(f(floor(x))) == floor(f(x)))) for x in real))
+    mono: all(all(implies(x in s, implies(y in s, implies(x <= y, f(x) <= f(y)))) for y in real) for x in real) = by(blast, h)
+    ints: all(implies(x in s, implies(integer(f(x)), integer(x))) for x in real) = by(blast, h)
+    for x in real:
+        if floor(x) in s:
+            if x in s:
+                sp: integer(floor(x)) and floor(x) <= x and x < floor(x) + 1 = L.floor
+                fi: integer(floor(x)) = by(blast, sp)
+                fl: floor(x) <= x = by(blast, sp)
+                fu: x < floor(x) + 1 = by(blast, sp)
+                le: f(floor(x)) <= f(x) = mono(floor(x), x)
+                m1: floor(f(floor(x))) <= floor(f(x)) = L.floor_mono
+                n = floor(f(x))
+                spn: integer(floor(f(x))) and floor(f(x)) <= f(x) and f(x) < floor(f(x)) + 1 = L.floor
+                ni: integer(n) = by(blast, spn)
+                nl: n <= f(x) = by(blast, spn)
+                if ~(floor(f(floor(x))) == floor(f(x))):
+                    lt: floor(f(floor(x))) < n = by(arith, m1, ~(floor(f(floor(x))) == floor(f(x))))
+                    q: (n <= floor(f(floor(x)))) == (n <= f(floor(x))) = L.real_le_floor(ni)
+                    lt2: f(floor(x)) < n = by(arith, q, lt)
+                    lo: f(floor(x)) <= n = linarith(lt2)
+                    for t in real:
+                        if t in real_closed_interval(floor(x), x):
+                            tb: floor(x) <= t and t <= x = by(L.in_real_closed_interval, t in real_closed_interval(floor(x), x))
+                            t1: floor(x) <= t = L.conjD1(tb)
+                            t2: t <= x = L.conjD2(tb)
+                            ts: t in s = L.real_interval_between(hs, floor(x) in s, x in s, t1, t2)
+                    sub: real_closed_interval(floor(x), x) <= s = L.subsetI
+                    cs: real_continuous_on(f, real_closed_interval(floor(x), x)) = L.real_continuous_on_subset(hf, sub)
+                    iv: any(c in real_closed_interval(floor(x), x) and f(c) == n for c in real) = L.real_ivt_increasing(fl, cs, lo, nl)
+                    c, hc = choose(iv)
+                    ci: c in real_closed_interval(floor(x), x) = by(blast, hc)
+                    fc: f(c) == n = by(blast, hc)
+                    cb: floor(x) <= c and c <= x = by(L.in_real_closed_interval, ci)
+                    c1: floor(x) <= c = L.conjD1(cb)
+                    c2: c <= x = L.conjD2(cb)
+                    cin: c in s = L.real_interval_between(hs, floor(x) in s, x in s, c1, c2)
+                    ifc: integer(f(c)) = by(fc, ni)
+                    ic: integer(c) = ints(c)
+                    cu: c < floor(x) + 1 = linarith(c2, fu)
+                    u: integer(floor(x)) and floor(x) <= c and c < floor(x) + 1 = by(auto, fi, c1, cu)
+                    u2: integer(c) and c <= c and c < c + 1 = by(auto, ic)
+                    e1: floor(c) == floor(x) = L.floor_eqI(fi, c1, cu)
+                    e2: floor(c) == c = L.real_floor_refl(ic)
+                    ce: c == floor(x) = linarith(e1, e2)
+                    fe: f(c) == f(floor(x)) = by(ce)
+                    _: False = linarith(fe, fc, lt2)
+                r: floor(f(floor(x))) == floor(f(x)) = auto
+    return auto
+
+
+@theorem(theory="realseries")
+def real_convex_lipschitz_step(M: real, a: real, b: real, f: Fn[real, real], s: Set[real], t: real, x: real, y: real):
+    given(hf=real_convex_on(f, s), ha=a in s, hb=b in s, hx=x in s, hy=y in s, eb=b == 2 * x - a,
+          t0=0 <= t, t1=t <= 1, ey=y == (1 - t) * x + t * a, Ma=f(a) - f(x) <= M, Mb=f(b) - f(x) <= M)
+    show(abs(f(y) - f(x)) <= t * M)
+    w0: 0 <= 1 - t = linarith(t1)
+    wv: 1 - t + t == 1 = ring
+    c1: f((1 - t) * x + t * a) <= (1 - t) * f(x) + t * f(a) = L.real_convex_onD(hf, hx, ha, w0, t0, wv)
+    fy: f(y) == f((1 - t) * x + t * a) = by(ey)
+    r1: (1 - t) * f(x) + t * f(a) == f(x) + t * (f(a) - f(x)) = ring
+    m1: t * (f(a) - f(x)) <= t * M = L.real_le_lmul(t0, Ma)
+    up: f(y) - f(x) <= t * M = linarith(c1, fy, r1, m1)
+    pos: 0 < 1 + t = linarith(t0)
+    w = real_inverse(1 + t)
+    wi: w * (1 + t) == 1 = by(blast, pos)
+    w00: 0 <= w = by(blast, pos)
+    v00: 0 <= t * w = L.real_le_mul(t0, w00)
+    vv1: w + t * w == w * (1 + t) = ring
+    vv: w + t * w == 1 = by(vv1, wi)
+    k1: w * y + (t * w) * b == w * (y + t * b) = ring
+    k2: y + t * b == (1 - t) * x + t * a + t * (2 * x - a) = by(ey, eb)
+    k3: (1 - t) * x + t * a + t * (2 * x - a) == (1 + t) * x = ring
+    k4: y + t * b == (1 + t) * x = by(k2, k3)
+    k5: w * (y + t * b) == w * ((1 + t) * x) = by(k4)
+    k6: w * ((1 + t) * x) == (w * (1 + t)) * x = ring
+    k7: (w * (1 + t)) * x == 1 * x = by(wi)
+    k8: 1 * x == x = ring
+    xr: w * y + (t * w) * b == x = by(k1, k5, k6, k7, k8)
+    c2: f(w * y + (t * w) * b) <= w * f(y) + (t * w) * f(b) = L.real_convex_onD(hf, hy, hb, w00, v00, vv)
+    fx: f(x) == f(w * y + (t * w) * b) = by(xr)
+    le: f(x) <= w * f(y) + (t * w) * f(b) = linarith(c2, fx)
+    pl: 0 <= 1 + t = linarith(pos)
+    m2: (1 + t) * f(x) <= (1 + t) * (w * f(y) + (t * w) * f(b)) = L.real_le_lmul(pl, le)
+    r2: (1 + t) * (w * f(y) + (t * w) * f(b)) == (w * (1 + t)) * (f(y) + t * f(b)) = ring
+    r3: (w * (1 + t)) * (f(y) + t * f(b)) == 1 * (f(y) + t * f(b)) = by(wi)
+    r4: 1 * (f(y) + t * f(b)) == f(y) + t * f(b) = ring
+    r5: (1 + t) * f(x) == f(x) + t * f(x) = ring
+    m3: t * (f(b) - f(x)) <= t * M = L.real_le_lmul(t0, Mb)
+    r6: t * (f(b) - f(x)) == t * f(b) - t * f(x) = ring
+    lo: f(x) - f(y) <= t * M = linarith(m2, r2, r3, r4, r5, m3, r6)
+    return by(arith, up, lo)
+
+
+@theorem(theory="realseries")
+def real_convex_on_continuous(f: Fn[real, real], s: Set[real]):
+    given(op=real_open(s), hf=real_convex_on(f, s))
+    show(real_continuous_on(f, s))
+    od: all(implies(p in s, any(0 < e and all(implies(abs(q - p) < e, q in s) for q in real) for e in real)) for p in real) = by(L.real_open_def, op)
+    for x in real:
+        if x in s:
+            for e in real:
+                if 0 < e:
+                    ex: any(0 < r and all(implies(abs(q - x) < r, q in s) for q in real) for r in real) = od
+                    r, hr = choose(ex)
+                    r0: 0 < r = L.conjD1(hr)
+                    near: all(implies(abs(q - x) < r, q in s) for q in real) = L.conjD2(hr)
+                    h = r / 2
+                    h0: 0 < h = linarith(r0)
+                    a = x + h
+                    b = x - h
+                    da: abs(a - x) < r = by(arith, r0)
+                    db: abs(b - x) < r = by(arith, r0)
+                    ain: a in s = near
+                    bin: b in s = near(b)
+                    M = abs(f(a) - f(x)) + abs(f(b) - f(x)) + 1
+                    p1: 0 <= abs(f(a) - f(x)) = L.real_abs_pos
+                    p2: 0 <= abs(f(b) - f(x)) = L.real_abs_pos
+                    M0: 0 < M = linarith(p1, p2)
+                    Ma: f(a) - f(x) <= M = by(arith, p2)
+                    Mb: f(b) - f(x) <= M = by(arith, p1)
+                    q = e * h / M
+                    q0: 0 < q = by(blast, 0 < e, h0, M0)
+                    dex: any(0 < d and d < h and d < q for d in real) = L.real_down2(h0, q0)
+                    d, hd = choose(dex)
+                    d0: 0 < d = by(blast, hd)
+                    dh: d < h = by(blast, hd)
+                    dq: d < q = by(blast, hd)
+                    for y in real:
+                        if y in s and abs(y - x) < d:
+                            ys: y in s = by(blast)
+                            yd: abs(y - x) < d = by(blast)
+                            t = abs(y - x) / h
+                            ay: 0 <= abs(y - x) = L.real_abs_pos
+                            t0: 0 <= t = by(blast, ay, h0)
+                            th: t * h == abs(y - x) = by(blast, h0)
+                            tl0: abs(y - x) <= h = linarith(yd, dh)
+                            tl1: t * h <= 1 * h = linarith(th, tl0)
+                            t1: t <= 1 = L.real_le_rcancel_imp(h0, tl1)
+                            if x <= y:
+                                av: abs(y - x) == y - x = by(arith, x <= y)
+                                c0: (1 - t) * x + t * a == x + t * h = ring
+                                ey: y == (1 - t) * x + t * a = linarith(c0, th, av)
+                                eb: b == 2 * x - a = ring
+                                k1: abs(f(y) - f(x)) <= t * M = L.real_convex_lipschitz_step(hf, ain, bin, x in s, ys, eb, t0, t1, ey, Ma, Mb)
+                            else:
+                                av2: abs(y - x) == x - y = by(arith, ~(x <= y))
+                                c02: (1 - t) * x + t * b == x - t * h = ring
+                                ey2: y == (1 - t) * x + t * b = linarith(c02, th, av2)
+                                ea: a == 2 * x - b = ring
+                                k2: abs(f(y) - f(x)) <= t * M = L.real_convex_lipschitz_step(hf, bin, ain, x in s, ys, ea, t0, t1, ey2, Mb, Ma)
+                            k: abs(f(y) - f(x)) <= t * M = auto
+                            qM: q * M == e * h = by(blast, M0)
+                            yq: abs(y - x) < q = linarith(yd, dq)
+                            m1: M * abs(y - x) < M * q = by(blast, M0, yq)
+                            m2a: (t * M) * h == M * (t * h) = ring
+                            m2b: M * (t * h) == M * abs(y - x) = by(th)
+                            m2: (t * M) * h == M * abs(y - x) = by(m2a, m2b)
+                            m3a: M * q == q * M = ring
+                            m3: M * q == e * h = by(m3a, qM)
+                            m4: (t * M) * h < e * h = linarith(m1, m2, m3)
+                            m5: t * M < e = by(blast, m4, h0)
+                            res: abs(f(y) - f(x)) < e = linarith(k, m5)
+                    w: any(0 < d and all(implies(y in s and abs(y - x) < d, abs(f(y) - f(x)) < e) for y in real) for d in real) = by(witness=d)
+    return by(L.real_continuous_on_def, auto)
+
+
+@theorem(theory="realseries")
+def real_convex_on_real_inv(s: Set[real]):
+    given(hs=s <= {x for x in real if 0 < x})
+    show(real_convex_on(real_inverse, s))
+    for x in real:
+        for y in real:
+            for u in real:
+                for v in real:
+                    if x in s:
+                        if y in s:
+                            if 0 <= u:
+                                if 0 <= v:
+                                    if u + v == 1:
+                                        xm: x in {x for x in real if 0 < x} = L.subsetE(hs)
+                                        ym: y in {x for x in real if 0 < x} = L.subsetE(hs)
+                                        x0: 0 < x = by(L.member_collect, xm)
+                                        y0: 0 < y = by(L.member_collect, ym)
+                                        z = u * x + v * y
+                                        if x <= y:
+                                            a1: 0 <= y - x = linarith
+                                            b1: v * 0 <= v * (y - x) = L.real_le_lmul(0 <= v, a1)
+                                            b0: v * 0 == 0 = ring
+                                            e0: u * x + v * x == (u + v) * x = ring
+                                            e1: (u + v) * x == 1 * x = by(u + v == 1)
+                                            e2: 1 * x == x = ring
+                                            e3: u * x + v * y == u * x + v * x + v * (y - x) = ring
+                                            zp1: 0 < z = linarith(b1, b0, e0, e1, e2, e3, x0)
+                                        else:
+                                            a2: 0 <= x - y = linarith
+                                            b2: u * 0 <= u * (x - y) = L.real_le_lmul(0 <= u, a2)
+                                            b02: u * 0 == 0 = ring
+                                            f0: u * y + v * y == (u + v) * y = ring
+                                            f1: (u + v) * y == 1 * y = by(u + v == 1)
+                                            f2: 1 * y == y = ring
+                                            f3: u * x + v * y == u * y + v * y + u * (x - y) = ring
+                                            zp2: 0 < z = linarith(b2, b02, f0, f1, f2, f3, y0)
+                                        zp: 0 < z = auto
+                                        ix = real_inverse(x)
+                                        iy = real_inverse(y)
+                                        iz = real_inverse(z)
+                                        px: ix * x == 1 = by(blast, x0)
+                                        py: iy * y == 1 = by(blast, y0)
+                                        pz: iz * z == 1 = by(blast, zp)
+                                        ix0: 0 <= ix = by(blast, x0)
+                                        iy0: 0 <= iy = by(blast, y0)
+                                        iz0: 0 <= iz = by(blast, zp)
+                                        sq: 0 <= (x - y) * (x - y) = L.real_le_square
+                                        uv: 0 <= u * v = L.real_le_mul(0 <= u, 0 <= v)
+                                        big: 0 <= (u * v) * ((x - y) * (x - y)) = L.real_le_mul(uv, sq)
+                                        i1: (u * y + v * x) * (u * x + v * y) - (u + v) * (u + v) * (x * y) == (u * v) * ((x - y) * (x - y)) = ring
+                                        i2: (u + v) * (u + v) * (x * y) == 1 * 1 * (x * y) = by(u + v == 1)
+                                        i3: 1 * 1 * (x * y) == x * y = ring
+                                        i4: (u * y + v * x) * (u * x + v * y) - x * y == (u * v) * ((x - y) * (x - y)) = linarith(i1, i2, i3)
+                                        le: x * y <= (u * y + v * x) * z = linarith(i4, big)
+                                        k0: 0 <= ix * iy = L.real_le_mul(ix0, iy0)
+                                        k: 0 <= ix * iy * iz = L.real_le_mul(k0, iz0)
+                                        m: (ix * iy * iz) * (x * y) <= (ix * iy * iz) * ((u * y + v * x) * z) = L.real_le_lmul(k, le)
+                                        l1: (ix * iy * iz) * (x * y) == (ix * x) * (iy * y) * iz = ring
+                                        l2: (ix * x) * (iy * y) * iz == 1 * 1 * iz = by(px, py)
+                                        l3: 1 * 1 * iz == iz = ring
+                                        r1: (ix * iy * iz) * ((u * y + v * x) * z) == (iz * z) * (u * ix * (iy * y) + v * iy * (ix * x)) = ring
+                                        r2: (iz * z) * (u * ix * (iy * y) + v * iy * (ix * x)) == 1 * (u * ix * 1 + v * iy * 1) = by(pz, py, px)
+                                        r3: 1 * (u * ix * 1 + v * iy * 1) == u * ix + v * iy = ring
+                                        res: iz <= u * ix + v * iy = linarith(m, l1, l2, l3, r1, r2, r3)
+    return L.real_convex_onI
+
+
+@theorem(theory="realseries")
+def real_convex_on_jensen(f: Fn[real, real], s: Set[real]):
+    given(hs=is_realinterval(s))
+    show(real_convex_on(f, s) == all(implies(all(implies(1 <= i, implies(i <= k, 0 < u(i) and x(i) in s)) for i in nat), implies(sum(nat_interval(1, k), u) == 1, f(sum(nat_interval(1, k), lambda i: u(i) * x(i))) <= sum(nat_interval(1, k), lambda i: u(i) * f(x(i))))) for k in nat for u in Fn[nat, real] for x in Fn[nat, real]))
+    if real_convex_on(f, s):
+        cvx: real_convex_on(f, s) = auto
+        for k in nat:
+            for u in Fn[nat, real]:
+                for x in Fn[nat, real]:
+                    if all(implies(1 <= i, implies(i <= k, 0 < u(i) and x(i) in s)) for i in nat):
+                        if sum(nat_interval(1, k), u) == 1:
+                            h: all(implies(1 <= i, implies(i <= k, 0 < u(i) and x(i) in s)) for i in nat) = auto
+                            su: sum(nat_interval(1, k), u) == 1 = auto
+                            for i in nat:
+                                if i in nat_interval(1, k):
+                                    ib: 1 <= i and i <= k = by(L.member_natseg, i in nat_interval(1, k))
+                                    i1: 1 <= i = L.conjD1(ib)
+                                    i2: i <= k = L.conjD2(ib)
+                                    p: 0 < u(i) and x(i) in s = h
+                                    p1: 0 < u(i) = L.conjD1(p)
+                                    p2: x(i) in s = L.conjD2(p)
+                                    p3: 0 <= u(i) = linarith(p1)
+                                    p4: 0 <= u(i) and x(i) in s = by(auto, p3, p2)
+                            all2: all(implies(i in nat_interval(1, k), 0 <= u(i) and x(i) in s) for i in nat) = auto
+                            fin: finite(nat_interval(1, k)) = L.finite_natseg
+                            r: f(sum(nat_interval(1, k), lambda i: u(i) * x(i))) <= sum(nat_interval(1, k), lambda i: u(i) * f(x(i))) = L.real_convex_on_imp_jensen(cvx, hs, fin, all2, su)
+    if all(implies(all(implies(1 <= i, implies(i <= k, 0 < u(i) and x(i) in s)) for i in nat), implies(sum(nat_interval(1, k), u) == 1, f(sum(nat_interval(1, k), lambda i: u(i) * x(i))) <= sum(nat_interval(1, k), lambda i: u(i) * f(x(i))))) for k in nat for u in Fn[nat, real] for x in Fn[nat, real]):
+        j: all(implies(all(implies(1 <= i, implies(i <= k, 0 < u(i) and x(i) in s)) for i in nat), implies(sum(nat_interval(1, k), u) == 1, f(sum(nat_interval(1, k), lambda i: u(i) * x(i))) <= sum(nat_interval(1, k), lambda i: u(i) * f(x(i))))) for k in nat for u in Fn[nat, real] for x in Fn[nat, real]) = auto
+        for p in real:
+            for q in real:
+                for a in real:
+                    for b in real:
+                        if p in s:
+                            if q in s:
+                                if 0 <= a:
+                                    if 0 <= b:
+                                        if a + b == 1:
+                                            if a == 0:
+                                                b1: b == 1 = linarith(a + b == 1, a == 0)
+                                                z1: a * p == 0 * p = by(a == 0)
+                                                z2: b * q == 1 * q = by(b1)
+                                                z3: 0 * p + 1 * q == q = ring
+                                                e1: a * p + b * q == q = linarith(z1, z2, z3)
+                                                w1: a * f(p) == 0 * f(p) = by(a == 0)
+                                                w2: b * f(q) == 1 * f(q) = by(b1)
+                                                w3: 0 * f(p) + 1 * f(q) == f(q) = ring
+                                                fe: f(a * p + b * q) == f(q) = by(e1)
+                                                r1: f(a * p + b * q) <= a * f(p) + b * f(q) = linarith(fe, w1, w2, w3)
+                                            else:
+                                                if b == 0:
+                                                    a1: a == 1 = linarith(a + b == 1, b == 0)
+                                                    y1: b * q == 0 * q = by(b == 0)
+                                                    y2: a * p == 1 * p = by(a1)
+                                                    y3: 1 * p + 0 * q == p = ring
+                                                    e2: a * p + b * q == p = linarith(y1, y2, y3)
+                                                    v1: b * f(q) == 0 * f(q) = by(b == 0)
+                                                    v2: a * f(p) == 1 * f(p) = by(a1)
+                                                    v3: 1 * f(p) + 0 * f(q) == f(p) = ring
+                                                    fe2: f(a * p + b * q) == f(p) = by(e2)
+                                                    r2: f(a * p + b * q) <= a * f(p) + b * f(q) = linarith(fe2, v1, v2, v3)
+                                                else:
+                                                    a0: 0 < a = by(arith, 0 <= a, ~(a == 0))
+                                                    b0: 0 < b = by(arith, 0 <= b, ~(b == 0))
+                                                    uu = Fn[nat, real](lambda i: IF(i == 1, a, b))
+                                                    xx = Fn[nat, real](lambda i: IF(i == 1, p, q))
+                                                    n21: ~(nat(2) == 1) = auto
+                                                    u1: uu(1) == a = by(L.if_P, auto)
+                                                    x1: xx(1) == p = by(L.if_P, auto)
+                                                    u2: uu(2) == b = by(L.if_not_P, n21)
+                                                    x2: xx(2) == q = by(L.if_not_P, n21)
+                                                    two: nat(1) + 1 == 2 = auto
+                                                    le12: nat(1) <= 2 = auto
+                                                    for g in Fn[nat, real]:
+                                                        c1: sum(nat_interval(1, 2), g) == g(1) + sum(nat_interval(nat(1) + 1, 2), g) = L.sum_clauses_left(le12)
+                                                        c2: sum(nat_interval(2, 2), g) == g(2) = L.sum_sing_natseg
+                                                        c3: sum(nat_interval(1, 2), g) == g(1) + g(2) = by(c1, two, c2)
+                                                    s2: all(sum(nat_interval(1, 2), g) == g(1) + g(2) for g in Fn[nat, real]) = auto
+                                                    for i in nat:
+                                                        if 1 <= i:
+                                                            if i <= 2:
+                                                                if i == 1:
+                                                                    m1: 0 < uu(i) and xx(i) in s = by(auto, i == 1, u1, x1, a0, p in s)
+                                                                else:
+                                                                    i1a: 1 < i = by(arith, 1 <= i, ~(i == 1))
+                                                                    i2a: 2 <= i = by(arith, i1a)
+                                                                    i2: i == 2 = L.le_antisym(i <= 2, i2a)
+                                                                    m2: 0 < uu(i) and xx(i) in s = by(auto, i2, u2, x2, b0, q in s)
+                                                                m: 0 < uu(i) and xx(i) in s = auto
+                                                    pre: all(implies(1 <= i, implies(i <= 2, 0 < uu(i) and xx(i) in s)) for i in nat) = auto
+                                                    s1: sum(nat_interval(1, 2), uu) == uu(1) + uu(2) = s2(uu)
+                                                    su: sum(nat_interval(1, 2), uu) == 1 = linarith(s1, u1, u2, a + b == 1)
+                                                    res: f(sum(nat_interval(1, 2), lambda i: uu(i) * xx(i))) <= sum(nat_interval(1, 2), lambda i: uu(i) * f(xx(i))) = by(j(nat(2), uu, xx), pre, su)
+                                                    t1: sum(nat_interval(1, 2), lambda i: uu(i) * xx(i)) == uu(1) * xx(1) + uu(2) * xx(2) = s2(lambda i: uu(i) * xx(i))
+                                                    t2: sum(nat_interval(1, 2), lambda i: uu(i) * f(xx(i))) == uu(1) * f(xx(1)) + uu(2) * f(xx(2)) = s2(lambda i: uu(i) * f(xx(i)))
+                                                    t3: uu(1) * xx(1) + uu(2) * xx(2) == a * p + b * q = by(u1, x1, u2, x2)
+                                                    t4: uu(1) * f(xx(1)) + uu(2) * f(xx(2)) == a * f(p) + b * f(q) = by(u1, x1, u2, x2)
+                                                    t5: sum(nat_interval(1, 2), lambda i: uu(i) * xx(i)) == a * p + b * q = by(t1, t3)
+                                                    t6: f(sum(nat_interval(1, 2), lambda i: uu(i) * xx(i))) == f(a * p + b * q) = by(t5)
+                                                    r3: f(a * p + b * q) <= a * f(p) + b * f(q) = linarith(res, t2, t4, t6)
+                                                r4: f(a * p + b * q) <= a * f(p) + b * f(q) = auto
+                                            r: f(a * p + b * q) <= a * f(p) + b * f(q) = auto
+        cv: real_convex_on(f, s) = L.real_convex_onI
+    return auto
