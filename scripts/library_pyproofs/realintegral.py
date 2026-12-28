@@ -2647,3 +2647,254 @@ def real_integral_eq_closed_interval(a: real, b: real, f: Fn[real, real], g: Fn[
             e: f(x) == g(x) = h
             e2: g(x) == f(x) = by(auto, e)
     return L.real_integral_spike(ng)
+
+
+# ---------------------------------------------------------------------------
+# Quotients, negligible and measurable finite unions, indefinite integrals
+# ---------------------------------------------------------------------------
+
+@theorem(theory="realintegral")
+def real_integral_div(f: Fn[real, real], s: Set[real], c: real):
+    given(h=real_integrable_on(f, s), hc=~(c == 0))
+    show(real_integral(s, lambda x: f(x) / c) == 1 / c * real_integral(s, f))
+    m: real_integral(s, lambda x: (1 / c) * f(x)) == (1 / c) * real_integral(s, lambda x: f(x)) = L.real_integral_lmul(h)
+    for x in real:
+        e: f(x) / c == f(x) * real_inverse(c) == (1 * real_inverse(c)) * f(x) == (1 / c) * f(x) = by(L.real_divide_def, ring, L.real_divide_def)
+    fe: Fn[real, real](lambda x: f(x) / c) == (lambda x: (1 / c) * f(x)) = L.extension
+    eta: Fn[real, real](lambda x: f(x)) == f = L.extension
+    return by(fe, m, eta)
+
+
+@theorem(theory="realintegral")
+def real_negligible_unions(s: Set[Set[real]]):
+    given(hf=finite(s), h=all(implies(t in s, real_negligible(t)) for t in real_sets))
+    show(real_negligible(Union(s)))
+    u: Union(Set[Set[real]]()) == Set[real]() = L.Union_empty
+    n: real_negligible(Set[real]()) = L.real_negligible_empty
+    b0: real_negligible(Union(Set[Set[real]]())) = by(u, n)
+    for x in real_sets:
+        for r in type(s):
+            if implies(all(implies(t in r, real_negligible(t)) for t in real_sets), real_negligible(Union(r))):
+                if ~(x in r):
+                    if finite(r):
+                        if all(implies(t in insert(x, r), real_negligible(t)) for t in real_sets):
+                            xi: x in insert(x, r) = auto
+                            nx1: real_negligible(x) = auto
+                            for t in real_sets:
+                                if t in r:
+                                    ti: t in insert(x, r) = auto
+                                    nt: real_negligible(t) = auto
+                            al: all(implies(t in r, real_negligible(t)) for t in real_sets) = auto
+                            nr: real_negligible(Union(r)) = auto
+                            nu: real_negligible(x | Union(r)) = L.real_negligible_union(nx1, nr)
+                            ue: Union(insert(x, r)) == x | Union(r) = L.Union_insert
+                            res: real_negligible(Union(insert(x, r))) = by(ue, nu)
+    k: implies(all(implies(t in s, real_negligible(t)) for t in real_sets), real_negligible(Union(s))) = induct(L.finite_induct_strong, s)
+    return by(auto, k, h)
+
+
+@theorem(theory="realintegral")
+def real_negligible_on_interval(s: Set[real]):
+    show(real_negligible(s) == all(all(real_negligible(s & real_closed_interval(a, b)) for b in real) for a in real))
+    if real_negligible(s):
+        for a in real:
+            for b in real:
+                o: real_negligible(s) or real_negligible(real_closed_interval(a, b)) = auto
+                r: real_negligible(s & real_closed_interval(a, b)) = L.real_negligible_inter(o)
+    if all(all(real_negligible(s & real_closed_interval(a, b)) for b in real) for a in real):
+        h: all(all(real_negligible(s & real_closed_interval(a, b)) for b in real) for a in real)
+        for a in real:
+            for b in real:
+                n: real_negligible(s & real_closed_interval(a, b)) = h
+                d: all(all(has_real_integral(indicator(s & real_closed_interval(a, b)), 0, real_closed_interval(c, e)) for e in real) for c in real) = by(L.real_negligible_def, n)
+                i1: has_real_integral(indicator(s & real_closed_interval(a, b)), 0, real_closed_interval(a, b)) = d
+                for x in real:
+                    if x in real_closed_interval(a, b):
+                        m: (x in s & real_closed_interval(a, b)) == (x in s and x in real_closed_interval(a, b)) = L.member_inter_iff
+                        if x in s:
+                            yi: x in s & real_closed_interval(a, b) = by(auto, m)
+                            e1: indicator(s & real_closed_interval(a, b))(x) == 1 = by(L.indicator_def, L.if_P1)
+                            e2: indicator(s)(x) == 1 = by(L.indicator_def, L.if_P1)
+                            eq: indicator(s & real_closed_interval(a, b))(x) == indicator(s)(x) = by(auto, e1, e2)
+                        else:
+                            nxs: ~(x in s)
+                            no: ~(x in s & real_closed_interval(a, b)) = by(blast, m, nxs)
+                            e3: indicator(s & real_closed_interval(a, b))(x) == 0 = by(L.indicator_def, L.if_not_P1)
+                            e4: indicator(s)(x) == 0 = by(L.indicator_def, L.if_not_P1)
+                            eq: indicator(s & real_closed_interval(a, b))(x) == indicator(s)(x) = by(auto, e3, e4)
+                al: all(implies(x in real_closed_interval(a, b), indicator(s & real_closed_interval(a, b))(x) == indicator(s)(x)) for x in real) = auto
+                i2: has_real_integral(indicator(s), 0, real_closed_interval(a, b)) = L.has_real_integral_eq(al, i1)
+        al2: all(all(has_real_integral(indicator(s), 0, real_closed_interval(a, b)) for b in real) for a in real) = auto
+        r2: real_negligible(s) = by(L.real_negligible_def, al2)
+    return L.iffI
+
+
+@theorem(theory="realintegral")
+def real_indefinite_integral_continuous_right(a: real, b: real, f: Fn[real, real]):
+    given(h=real_continuous_on(f, real_closed_interval(a, b)))
+    show(real_continuous_on(lambda x: real_integral(real_closed_interval(a, x), f), real_closed_interval(a, b)))
+    d: all(implies(x in real_closed_interval(a, b), has_real_derivative(lambda u: real_integral(real_closed_interval(a, u), f), f(x), within(atreal(x), real_closed_interval(a, b)))) for x in real) = L.real_integral_has_real_derivative(h)
+    for x in real:
+        if x in real_closed_interval(a, b):
+            dx: has_real_derivative(lambda u: real_integral(real_closed_interval(a, u), f), f(x), within(atreal(x), real_closed_interval(a, b))) = d
+            e: any(has_real_derivative(lambda u: real_integral(real_closed_interval(a, u), f), f1, within(atreal(x), real_closed_interval(a, b))) for f1 in real) = by(witness=f(x))
+    don: real_differentiable_on(lambda u: real_integral(real_closed_interval(a, u), f), real_closed_interval(a, b)) = by(L.real_differentiable_on_def)
+    return L.real_differentiable_on_imp_real_continuous_on(don)
+
+
+@theorem(theory="realintegral")
+def real_indefinite_integral_continuous_left(a: real, b: real, f: Fn[real, real]):
+    given(h=real_continuous_on(f, real_closed_interval(a, b)))
+    show(real_continuous_on(lambda x: real_integral(real_closed_interval(x, b), f), real_closed_interval(a, b)))
+    r: real_continuous_on(lambda x: real_integral(real_closed_interval(a, x), f), real_closed_interval(a, b)) = L.real_indefinite_integral_continuous_right(h)
+    k: real_continuous_on(lambda x: real_integral(real_closed_interval(a, b), f), real_closed_interval(a, b)) = L.real_continuous_on_const
+    s: real_continuous_on(lambda x: real_integral(real_closed_interval(a, b), f) - real_integral(real_closed_interval(a, x), f), real_closed_interval(a, b)) = L.real_continuous_on_sub(k, r)
+    fi: real_integrable_on(f, real_closed_interval(a, b)) = L.real_integrable_continuous(h)
+    for x in real:
+        if x in real_closed_interval(a, b):
+            cl: a <= x and x <= b = by(L.in_real_closed_interval)
+            c1: a <= x = L.conjD1(cl)
+            c2: x <= b = L.conjD2(cl)
+            com: real_integral(real_closed_interval(a, x), f) + real_integral(real_closed_interval(x, b), f) == real_integral(real_closed_interval(a, b), f) = L.real_integral_combine(c1, c2, fi)
+            e: real_integral(real_closed_interval(a, b), f) - real_integral(real_closed_interval(a, x), f) == real_integral(real_closed_interval(x, b), f) = by(linarith, com)
+    al: all(implies(x in real_closed_interval(a, b), real_integral(real_closed_interval(a, b), f) - real_integral(real_closed_interval(a, x), f) == real_integral(real_closed_interval(x, b), f)) for x in real) = auto
+    return L.real_continuous_on_eq(al, s)
+
+
+@theorem(theory="realintegral")
+def has_real_derivative_zero_uniqe_strong_interval(a: real, b: real, f: Fn[real, real], s: Set[real], y: real):
+    given(hc=countable(s), hco=real_continuous_on(f, real_closed_interval(a, b)), fa=f(a) == y, hd=all(implies(x in real_closed_interval(a, b) - s, has_real_derivative(f, 0, within(atreal(x), real_closed_interval(a, b)))) for x in real))
+    show(all(implies(x in real_closed_interval(a, b), f(x) == y) for x in real))
+    for x in real:
+        if x in real_closed_interval(a, b):
+            cl: a <= x and x <= b = by(L.in_real_closed_interval)
+            c1: a <= x = L.conjD1(cl)
+            c2: x <= b = L.conjD2(cl)
+            for t in real:
+                if t in real_closed_interval(a, x):
+                    q: a <= t and t <= x = by(L.in_real_closed_interval)
+                    q1: a <= t = L.conjD1(q)
+                    q2: t <= x = L.conjD2(q)
+                    tb: t <= b = by(linarith, q2, c2)
+                    ti: (t in real_closed_interval(a, b)) == (a <= t and t <= b) = L.in_real_closed_interval
+                    tc: a <= t and t <= b = L.conjI(q1, tb)
+                    r: t in real_closed_interval(a, b) = by(auto, ti, tc)
+            sub: real_closed_interval(a, x) <= real_closed_interval(a, b) = L.subsetI
+            coax: real_continuous_on(f, real_closed_interval(a, x)) = L.real_continuous_on_subset(hco, sub)
+            for t in real:
+                if t in real_open_interval(a, x) - s:
+                    w: t in real_open_interval(a, x) and ~(t in s) = by(L.member_diff)
+                    w1: t in real_open_interval(a, x) = L.conjD1(w)
+                    w2: ~(t in s) = L.conjD2(w)
+                    o: a < t and t < x = by(L.in_real_open_interval, w1)
+                    o1: a < t = L.conjD1(o)
+                    o2: t < x = L.conjD2(o)
+                    tb1: a <= t = by(linarith, o1)
+                    tb2: t <= b = by(linarith, o2, c2)
+                    ti2: (t in real_closed_interval(a, b)) == (a <= t and t <= b) = L.in_real_closed_interval
+                    tc2: a <= t and t <= b = L.conjI(tb1, tb2)
+                    tin: t in real_closed_interval(a, b) = by(auto, ti2, tc2)
+                    md: (t in real_closed_interval(a, b) - s) == (t in real_closed_interval(a, b) and ~(t in s)) = L.member_diff
+                    tds: t in real_closed_interval(a, b) - s = by(auto, md, tin, w2)
+                    dw: has_real_derivative(f, 0, within(atreal(t), real_closed_interval(a, b))) = hd
+                    for z in real:
+                        if z in real_open_interval(a, x):
+                            oz: a < z and z < x = by(L.in_real_open_interval)
+                            oz1: a < z = L.conjD1(oz)
+                            oz2: z < x = L.conjD2(oz)
+                            za: a <= z = by(linarith, oz1)
+                            zb: z <= b = by(linarith, oz2, c2)
+                            tiz: (z in real_closed_interval(a, b)) == (a <= z and z <= b) = L.in_real_closed_interval
+                            tcz: a <= z and z <= b = L.conjI(za, zb)
+                            zin: z in real_closed_interval(a, b) = by(auto, tiz, tcz)
+                    sub2: real_open_interval(a, x) <= real_closed_interval(a, b) = L.subsetI
+                    dw2: has_real_derivative(f, 0, within(atreal(t), real_open_interval(a, x))) = L.has_real_derivative_within_subset(dw, sub2)
+                    op: real_open(real_open_interval(a, x)) = L.real_open_real_interval
+                    dat: has_real_derivative(f, 0, atreal(t)) = by(L.has_real_derivative_within_real_open, w1, op, dw2)
+            alld: all(implies(t in real_open_interval(a, x) - s, has_real_derivative(f, Fn[real, real](lambda u: real(0))(t), atreal(t))) for t in real) = auto
+            i: has_real_integral(lambda u: real(0), f(x) - f(a), real_closed_interval(a, x)) = by(L.real_fundamental_theorem_of_calculus_interior_strong, hc, c1, coax, alld)
+            z: has_real_integral(lambda u: real(0), 0, real_closed_interval(a, x)) = L.has_real_integral_0
+            u: f(x) - f(a) == 0 = L.has_real_integral_unique(i, z)
+            res: f(x) == y = by(linarith, u, fa)
+
+
+@theorem(theory="realintegral")
+def has_real_derivative_zero_uniqe_strong_convex(s: Set[real], k: Set[real], f: Fn[real, real], c: real, y: real):
+    given(hi=is_realinterval(s), hk=countable(k), hco=real_continuous_on(f, s), hcs=c in s, fc=f(c) == y, hd=all(implies(x in s - k, has_real_derivative(f, 0, within(atreal(x), s))) for x in real))
+    show(all(implies(x in s, f(x) == y) for x in real))
+    dd: all(all(all(implies(a in s, implies(b in s, implies(a <= c0, implies(c0 <= b, c0 in s)))) for c0 in real) for b in real) for a in real) = by(L.is_realinterval_def, hi)
+    for x in real:
+        if x in s:
+            if c <= x:
+                al: c in s and (x in s and (c <= x and ((c == c and x == x) or (c == x and x == c)))) = auto
+                w1: any(c in s and (b in s and (c <= b and ((c == c and b == x) or (c == x and b == c)))) for b in real) = by(witness=x)
+                r1: any(any(a in s and (b in s and (a <= b and ((a == c and b == x) or (a == x and b == c)))) for b in real) for a in real) = by(witness=c)
+            else:
+                xc: x <= c = by(arith, ~(c <= x))
+                al2: x in s and (c in s and (x <= c and ((x == c and c == x) or (x == x and c == c)))) = auto
+                w2: any(x in s and (b in s and (x <= b and ((x == c and b == x) or (x == x and b == c)))) for b in real) = by(witness=c)
+                r2: any(any(a in s and (b in s and (a <= b and ((a == c and b == x) or (a == x and b == c)))) for b in real) for a in real) = by(witness=x)
+            ex: any(any(a in s and (b in s and (a <= b and ((a == c and b == x) or (a == x and b == c)))) for b in real) for a in real) = auto
+            a = choose(ex)
+            exb: any(a in s and (b in s and (a <= b and ((a == c and b == x) or (a == x and b == c)))) for b in real) = auto
+            b = choose(exb)
+            ha: a in s = auto
+            hb: b in s = auto
+            ab: a <= b = auto
+            ends: (a == c and b == x) or (a == x and b == c) = auto
+            for t in real:
+                if t in real_closed_interval(a, b):
+                    q: a <= t and t <= b = by(L.in_real_closed_interval)
+                    q1: a <= t = L.conjD1(q)
+                    q2: t <= b = L.conjD2(q)
+                    r: t in s = dd
+            sub: real_closed_interval(a, b) <= s = L.subsetI
+            co: real_continuous_on(f, real_closed_interval(a, b)) = L.real_continuous_on_subset(hco, sub)
+            for t in real:
+                if t in real_closed_interval(a, b) - k:
+                    w: t in real_closed_interval(a, b) and ~(t in k) = by(L.member_diff)
+                    w1t: t in real_closed_interval(a, b) = L.conjD1(w)
+                    w2t: ~(t in k) = L.conjD2(w)
+                    ts: t in s = L.subsetE(sub)
+                    md: (t in s - k) == (t in s and ~(t in k)) = L.member_diff
+                    tds: t in s - k = by(auto, md, ts, w2t)
+                    dw: has_real_derivative(f, 0, within(atreal(t), s)) = hd
+                    dw2: has_real_derivative(f, 0, within(atreal(t), real_closed_interval(a, b))) = L.has_real_derivative_within_subset(dw, sub)
+            alld: all(implies(t in real_closed_interval(a, b) - k, has_real_derivative(f, 0, within(atreal(t), real_closed_interval(a, b)))) for t in real) = auto
+            faa: f(a) == f(a) = auto
+            res0: all(implies(t in real_closed_interval(a, b), f(t) == f(a)) for t in real) = L.has_real_derivative_zero_uniqe_strong_interval(hk, co, faa, alld)
+            ai: (a in real_closed_interval(a, b)) == (a <= a and a <= b) = L.in_real_closed_interval
+            bi: (b in real_closed_interval(a, b)) == (a <= b and b <= b) = L.in_real_closed_interval
+            aa: a <= a = linarith
+            bb: b <= b = linarith
+            aij: a <= a and a <= b = L.conjI(aa, ab)
+            bij: a <= b and b <= b = L.conjI(ab, bb)
+            ain: a in real_closed_interval(a, b) = by(auto, ai, aij)
+            bin: b in real_closed_interval(a, b) = by(auto, bi, bij)
+            fb: f(b) == f(a) = res0
+            if a == c and b == x:
+                h1: a == c and b == x
+                ac: a == c = L.conjD1(h1)
+                bx: b == x = L.conjD2(h1)
+                res: f(x) == y = by(fb, ac, bx, fc)
+            else:
+                nh: ~(a == c and b == x)
+                h2: a == x and b == c = by(blast, ends, nh)
+                ax: a == x = L.conjD1(h2)
+                bc: b == c = L.conjD2(h2)
+                res2: f(x) == y = by(fb, ax, bc, fc)
+
+
+@theorem(theory="realintegral")
+def has_real_derivative_indefinite_integral(a: real, b: real, f: Fn[real, real]):
+    given(h=real_continuous_on(f, real_closed_interval(a, b)))
+    show(any(real_negligible(k) and all(implies(x in real_closed_interval(a, b) - k, has_real_derivative(lambda x1: real_integral(real_closed_interval(a, x1), f), f(x), within(atreal(x), real_closed_interval(a, b)))) for x in real) for k in real_sets))
+    n: real_negligible(Set[real]()) = L.real_negligible_empty
+    d: all(implies(x in real_closed_interval(a, b), has_real_derivative(lambda u: real_integral(real_closed_interval(a, u), f), f(x), within(atreal(x), real_closed_interval(a, b)))) for x in real) = L.real_integral_has_real_derivative(h)
+    for x in real:
+        if x in real_closed_interval(a, b) - Set[real]():
+            w: x in real_closed_interval(a, b) and ~(x in Set[real]()) = by(L.member_diff)
+            w1: x in real_closed_interval(a, b) = L.conjD1(w)
+            dx: has_real_derivative(lambda x1: real_integral(real_closed_interval(a, x1), f), f(x), within(atreal(x), real_closed_interval(a, b))) = d
+    al = L.conjI(n, all(implies(x in real_closed_interval(a, b) - Set[real](), has_real_derivative(lambda x1: real_integral(real_closed_interval(a, x1), f), f(x), within(atreal(x), real_closed_interval(a, b)))) for x in real))
+    return by(witness=Set[real]())
