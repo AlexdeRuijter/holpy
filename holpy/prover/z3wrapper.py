@@ -3,6 +3,7 @@
 import importlib
 import importlib.util
 import logging
+from fractions import Fraction
 
 logger = logging.getLogger(__name__)
 
@@ -92,26 +93,40 @@ def convert_const(name, T, ctx):
     else:
         return z3.Const(name, z3_T)
 
+def _and(a, b, ctx):
+    return z3.And(a, b) if ctx is None else z3.And(a, b, ctx)
+
 def convert(t, var_names, assms, to_real, ctx):
-    """Convert term t to Z3 input."""
+    """Convert term t to Z3 input.
+
+    A natural number becomes a Z3 integer, so ``n >= 0`` has to be said each time: in ``assms``
+    for a free variable and for a term ``f t`` without bound variables, and at the quantifier
+    for a bound variable. Without it Z3 looks for ``n`` among the negative numbers too, and
+    proves ``∃n::nat. n < 0``.
+    """
+    bound = set()
+
+    def quantified(t):
+        """The variable and the body of a quantified term, and the bound on a natural number."""
+        nm = name.get_variant_name(t.arg.var_name, var_names)
+        var_names.append(nm)
+        bound.add(nm)
+        z3_v = convert_const(nm, t.arg.var_T, ctx)
+        return z3_v, rec(t.arg.subst_bound(Var(nm, t.arg.var_T))), (
+            z3_v >= 0 if t.arg.var_T == NatType else None)
+
     def rec(t):
         if t.is_var():
             z3_t = convert_const(t.name, t.T, ctx)
-            if t.T == NatType and t.name not in assms:
+            if t.T == NatType and t.name not in assms and t.name not in bound:
                 assms[t.name] = z3_t >= 0
             return z3_t
         elif t.is_forall():
-            nm = name.get_variant_name(t.arg.var_name, var_names)
-            var_names.append(nm)
-            v = Var(nm, t.arg.var_T)
-            z3_v = convert_const(nm, t.arg.var_T, ctx)
-            return z3.ForAll(z3_v, rec(t.arg.subst_bound(v)))
+            z3_v, body, low = quantified(t)
+            return z3.ForAll(z3_v, body if low is None else z3.Implies(low, body))
         elif t.is_exists():
-            nm = name.get_variant_name(t.arg.var_name, var_names)
-            var_names.append(nm)
-            v = Var(nm, t.arg.var_T)
-            z3_v = convert_const(nm, t.arg.var_T, ctx)
-            return z3.Exists(z3_v, rec(t.arg.subst_bound(v)))
+            z3_v, body, low = quantified(t)
+            return z3.Exists(z3_v, body if low is None else _and(low, body, ctx))
         elif t.is_number():
             return t.dest_number()
         elif t.is_implies():
@@ -119,7 +134,7 @@ def convert(t, var_names, assms, to_real, ctx):
         elif t.is_equals():
             return rec(t.arg1) == rec(t.arg)
         elif t.is_conj():
-            return z3.And(rec(t.arg1), rec(t.arg)) if ctx is None else z3.And(rec(t.arg1), rec(t.arg), ctx)
+            return _and(rec(t.arg1), rec(t.arg), ctx)
         elif t.is_disj():
             return z3.Or(rec(t.arg1), rec(t.arg)) if ctx is None else z3.Or(rec(t.arg1), rec(t.arg), ctx)
         elif logic.is_if(t):
@@ -150,10 +165,15 @@ def convert(t, var_names, assms, to_real, ctx):
         elif t.is_greater():
             return rec(t.arg1) > rec(t.arg)
         elif t.is_divides():
-            return rec(t.arg1) / rec(t.arg)
+            a, b = rec(t.arg1), rec(t.arg)
+            if isinstance(a, (int, Fraction)) and isinstance(b, (int, Fraction)):
+                # Python would divide to a float, which is another number
+                a = z3.RealVal(a, ctx)
+            return a / b
         elif t.is_comb('of_nat', 1):
             if t.get_type() == RealType:
-                if t.arg.is_var():
+                # one real number stands for n: not for a bound n, which has many values
+                if t.arg.is_var() and t.arg.name not in bound:
                     if t.arg.name not in to_real:
                         nm = name.get_variant_name("r" + t.arg.name, var_names)
                         var_names.append(nm)
@@ -181,7 +201,10 @@ def convert(t, var_names, assms, to_real, ctx):
             a, S = rec(t.arg1), rec(t.arg)
             return S(a)
         elif t.is_comb():
-            return rec(t.fun)(rec(t.arg))
+            z3_t = rec(t.fun)(rec(t.arg))
+            if t.get_type() == NatType and not any(v.name in bound for v in t.get_vars()):
+                assms[str(t)] = z3_t >= 0
+            return z3_t
         elif t.is_const():
             if t == true:
                 return z3.BoolVal(True, ctx)

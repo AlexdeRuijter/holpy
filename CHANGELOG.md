@@ -136,6 +136,11 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - **`a, b = h` takes a conjunction apart** (pyproof), and a step finds a part of a conjunction in
   scope by itself: with `h: a < b and 0 < a`, `k: a < b = h` and a lemma that needs `a < b` work.
 - **`if / elif / else` with any number of branches** (pyproof).
+- **`by(blast)`** (pyproof). First-order goals with quantifiers, sets, `if`, `abs` and
+  arithmetic on nat, int, rat and real are proved by kernel steps, where only the oracle
+  `by(z3)` could do them in one step. See `docs/z3.md`.
+- **`scripts/replace_z3.py`** replaces the `z3` steps in stored proofs by kernel steps, for the
+  library or for theory files elsewhere (`--dir`).
 
 ### Changed
 
@@ -161,6 +166,10 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   `real`. `of_int` and the `real_of_int_*` theorems moved from `real` to `int`, so a theory or
   proof that uses ints next to reals must load `int`.
   `iterate` and `realset` import `rat`, so nothing changes for the theories on top of them.
+- **No library proof uses Z3** (library). The 1,054 `z3` steps in 567 stored proofs are replaced
+  by kernel steps, without a change to any statement. Of the 3,152 theorems with a proof,
+  2,744 now rest on no oracle, before 1,270; the others use `real_norm`. The library loads and
+  replays without `z3-solver`.
 
 ### Fixed
 
@@ -229,6 +238,11 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   that contains its own side, such as `n == n / m * m + n % m`, again in every branch, so its
   terms grew without bound. It also repeated the rewrites made before a case split; without them
   its largest searches take a third to a tenth of the work.
+- **The `z3` step proved false statements about bound natural numbers** (oracle). A `nat` bound
+  below the outermost `∀` became an integer for Z3 without `n ≥ 0`, so `∃n::nat. n < 0` was
+  accepted, and `of_nat n` for a bound `n` became one fixed real number, so
+  `∃x::real. ∀n::nat. of_nat n ≤ x` was. A quotient of two number terms, as in `1 / (3 * 1)`,
+  was rounded to a float. All three are translated exactly now.
 
 ## [0.4.0] - 2026-12-25
 
