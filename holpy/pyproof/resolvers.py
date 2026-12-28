@@ -16,7 +16,8 @@ from holpy.logic.conv import beta_norm_conv
 import holpy.macros.linarith  # noqa: F401  (registers nat_linarith, real_linarith)
 from holpy.macros.embedded import EMBEDDINGS, embedded_linarith  # also registers int_linarith, ...
 from holpy.macros.semiring import expand_powers  # also registers semiring_norm, real_ring
-from holpy.pyproof import eventually, nonlinear, realarith, taut
+from holpy.pyproof import eventually, linear, nonlinear, realarith, taut, work
+from holpy.pyproof.rewriting import congruence
 from holpy.pyproof.rules import as_rule, beta, beta_pt
 from holpy.pyproof.basis import declare_basis
 from holpy.pyproof.compiler import _Compiler
@@ -222,6 +223,7 @@ def _linarith_split(macro: str, claim: Term, used: list[ProofTerm], depth: int =
     and under its negation. The branches are joined with ``classical_cases``; every step is
     kernel-checked, and at most ``SPLIT_SUBTRACTIONS`` splits are made on a branch."""
     T = macro.removesuffix("_linarith")
+    work.spend_on(used, work.LINEAR_CALL)
     pool = [f for f in used if not (f.prop.is_not() and f.prop.arg.is_equals())]
     extras, unresolved = _nat_extras_open(claim, used) if T != "real" else ([], [])
     try:
@@ -289,16 +291,50 @@ def _conjuncts(facts: list[ProofTerm]) -> list[ProofTerm]:
     return out
 
 
+def _linear_core(T: str) -> linear.Core:
+    """The macro of the type ``T`` with the facts of :func:`_nat_extras`, checked."""
+    macro = LINARITH[T][0]
+
+    def core(goal: Term, facts: list[ProofTerm]) -> ProofTerm:
+        work.spend_on(facts, work.LINEAR_CALL)
+        pool = facts + (_nat_extras(goal, facts) if T == "nat" else [])
+        pt = ProofTerm(macro, args=goal, prevs=pool)
+        pt.check(rpt=ProofReport())
+        return pt
+    return core
+
+
+def linear_proof(claim: Term, facts: list[ProofTerm]) -> ProofTerm:
+    """``claim``, also a negation or a conjunction, by :mod:`holpy.pyproof.linear`."""
+    facts = _conjuncts(facts)
+    try:
+        pt = linear.prove(claim, facts, _linear_core, lambda T: LINARITH[T][1])
+    except Exception:
+        T = _tname(claim)
+        if not claim.is_not() or not _if_defined(claim, facts, str(T)):
+            raise
+        known = _arith_facts(T, facts) + [ProofTerm.assume(claim.arg)]  # splits on abs, max, min
+        bot = _linarith_split(LINARITH[T][0], false, known)
+        pt = logic.apply_theorem("negI", bot.implies_intr(claim.arg))
+    pt.check(rpt=ProofReport())
+    return pt
+
+
 def _resolve_linarith(c: _Compiler, st: ast.Assert, claim: Term, cited: list[ProofTerm],
                       facts: list[ProofTerm]) -> ProofTerm:
     """``by(linarith, facts...)``: linear arithmetic over nat, int, rat or real (kernel-checked)."""
     if claim == false:  # facts that contradict each other, at whichever type they do
         return _linarith_contradiction(c, st, cited or facts)
+    if claim.is_conj():  # each part by itself
+        return logic.apply_theorem("conjI", _resolve_linarith(c, st, claim.arg1, cited, facts),
+                                   _resolve_linarith(c, st, claim.arg, cited, facts))
     macro = LINARITH.get(_tname(claim), (None,))[0]
     if macro is None:
-        raise PyProofError(f"{c.loc(st)}: by(linarith) proves numeric comparisons (or False "
-                           f"from contradictory ones), not `{ast.unparse(st.test)}`")
-    used = _arith_facts(_tname(claim), _conjuncts(cited or facts))
+        raise PyProofError(f"{c.loc(st)}: by(linarith) proves numeric comparisons, their "
+                           f"negations and conjunctions of these (or False from contradictory "
+                           f"ones), not `{claim}`")
+    given = _conjuncts(cited or facts)
+    used = _arith_facts(_tname(claim), given)
     try:
         pt = _linarith_split(macro, claim, used)  # case splits for what the macros cannot read
         pt.check(rpt=ProofReport())
@@ -313,9 +349,15 @@ def _resolve_linarith(c: _Compiler, st: ast.Assert, claim: Term, cited: list[Pro
                 return pt
             except Exception:
                 pass
+        try:  # negations, disequalities, casts of nats to the reals
+            return linear_proof(claim, given)
+        except Exception as other:
+            why = cause(other if claim.is_not() else err)
+        if cited and _tname(claim) == "real":
+            used = _arith_facts("nat", given) + used
         shown = "\n".join(f"    - {f.prop}" for f in used) or "    (none)"
         raise PyProofError(f"{c.loc(st)}: by(linarith) failed on `{ast.unparse(st.test)}`: "
-                           f"{cause(err)}\n  facts given to linarith:\n{shown}") from None
+                           f"{why}\n  facts given to linarith:\n{shown}") from None
     return pt
 
 
@@ -334,6 +376,10 @@ def _linarith_contradiction(c: _Compiler, st: ast.Assert, facts: list[ProofTerm]
                 return pt
         except Exception:
             continue
+    try:
+        return linear_proof(false, used)
+    except Exception:
+        pass
     shown = "\n".join(f"    - {f.prop}" for f in used if _tname(f.prop) in LINARITH)
     raise PyProofError(f"{c.loc(st)}: by(linarith) failed on `{ast.unparse(st.test)}`: the facts "
                        f"do not contradict each other linearly\n  facts given to linarith:\n"
@@ -705,6 +751,11 @@ def _resolve_arith(c: _Compiler, st: ast.Assert, claim: Term, cited: list[ProofT
         pt = realarith.prove(claim, used, hints)
         pt.check(rpt=ProofReport())
     except Exception as err:
+        if linear.compared_type(claim) in LINARITH and not hints:
+            try:  # the other number types, casts
+                return linear_proof(claim, cited or facts)
+            except Exception:
+                pass
         why = str(err) if isinstance(err, realarith.ArithFail) else cause(err)
         if hints:
             shown = ", ".join(f"0 <= ({h}) * ({h})" for h in hints)
@@ -720,6 +771,18 @@ def _resolve_arith(c: _Compiler, st: ast.Assert, claim: Term, cited: list[ProofT
 register_auto_solver("arith", _arith_applies, _resolve_arith)
 # last: it only adds something where linarith failed, and is the slowest to fail
 register_auto_solver("nlinarith", _nlinarith_applies, _resolve_nlinarith)
+
+
+def _congruence_run(c: _Compiler, st: ast.Assert, claim: Term, cited: list[ProofTerm],
+                    facts: list[ProofTerm]) -> ProofTerm:
+    got = congruence(claim, cited or facts)
+    if got is None:
+        raise PyProofError("the equations among the facts do not give the claim")
+    return got
+
+
+register_auto_solver("congruence", lambda c, claim, facts: any(f.prop.is_equals() for f in facts),
+                     _congruence_run)
 
 
 def _relevant(claim: Term, facts: list[ProofTerm]) -> list[ProofTerm]:
@@ -750,8 +813,10 @@ def _try_solvers(c: _Compiler, st: ast.Assert, claim: Term, cited: list[ProofTer
         for solver in AUTO_SOLVERS:
             if not solver.applies(c, claim, pool):
                 continue
+            work.spend(work.SOLVER_CALL)  # raises when by(auto) as a whole has to stop
             try:
-                pt = solver.run(c, st, claim, cited, pool)
+                with work.limited(work.SOLVER_STEPS):
+                    pt = solver.run(c, st, claim, cited, pool)
                 if pt.prop != claim:
                     continue
             except Exception as err:  # solvers signal failure in several ways
@@ -846,6 +911,31 @@ def _resolve_auto(c: _Compiler, st: ast.Assert, claim: Term, cited: list[ProofTe
     the report. With no cited facts, the facts sharing a name with the claim are tried
     first, then all facts in scope."""
     errors: list[str] = []
+    try:
+        with work.limited(work.AUTO_STEPS):
+            got = _auto(c, st, claim, cited, facts, errors)
+    except work.WorkLimit as err:
+        errors.append(f"by(auto) as a whole: {err}")
+        got = None
+    if got is not None:
+        return got
+    given = _given(c, cited, facts)
+    shown = [f"    - {f.prop}" for f in given[:10]]
+    if len(given) > 10:
+        shown.append(f"    (+{len(given) - 10} more)")
+    tried = "\n".join(f"    {e}" for e in dict.fromkeys(errors))
+    if any("the work limit" in e for e in errors):
+        tried += ("\n  a solver that stops at the work limit may succeed with less to search: "
+                  "cite the facts this step needs, `by(auto, h)`, or name the solver, "
+                  "`by(taut, h)`, which has no work limit")
+    raise PyProofError(f"{c.loc(st)}: cannot show `{ast.unparse(st.test)}`\n  by(auto) could "
+                       f"not close the claim; solvers tried:\n{tried}\n  facts given to "
+                       f"the solvers:\n{chr(10).join(shown) or '    (none)'}")
+
+
+def _auto(c: _Compiler, st: ast.Assert, claim: Term, cited: list[ProofTerm],
+          facts: list[ProofTerm], errors: list[str]) -> ProofTerm | None:
+    """The proof :func:`_resolve_auto` finds, or None with what the solvers said in ``errors``."""
     got = c.from_false(claim, cited or facts)  # ex falso: a False fact proves any claim
     if got is not None:
         c.auto_steps.append((st.lineno, "false"))
@@ -863,16 +953,7 @@ def _resolve_auto(c: _Compiler, st: ast.Assert, claim: Term, cited: list[ProofTe
         got = _auto_disjunctions(c, st, claim, cited, facts)
         if got is not None:
             c.auto_steps.append((st.lineno, "disjunction"))
-    if got is not None:
-        return got
-    given = _given(c, cited, facts)
-    shown = [f"    - {f.prop}" for f in given[:10]]
-    if len(given) > 10:
-        shown.append(f"    (+{len(given) - 10} more)")
-    tried = "\n".join(f"    {e}" for e in dict.fromkeys(errors))
-    raise PyProofError(f"{c.loc(st)}: cannot show `{ast.unparse(st.test)}`\n  by(auto) could "
-                       f"not close the claim; solvers tried:\n{tried}\n  facts given to "
-                       f"the solvers:\n{chr(10).join(shown) or '    (none)'}")
+    return got
 
 
 #: Library theorems the linarith and auto resolvers cite directly (the macros they build declare their own).

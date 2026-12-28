@@ -21,7 +21,7 @@ from __future__ import annotations
 import ast
 
 from holpy.kernel import theory
-from holpy.kernel.term import Lambda, Term, Var
+from holpy.kernel.term import Lambda, Term
 from holpy.kernel.type import NatType
 from holpy.pyproof.errors import PyProofError
 from holpy.pyproof.registries import RELATIONS
@@ -62,7 +62,7 @@ class _Limits:
                 raise PyProofError(f"{loc}: limit takes one generator over nat, a limit of a "
                                    "sequence: `limit(u(n) for n in nat) == l` (limits at a "
                                    "point are not available yet)")
-            n = Var(g.target.id, NatType)
+            n = self.variable(g.target, g.target.id, NatType)  # type: ignore[attr-defined]
             body = self.with_vars([n], gen.elt)  # type: ignore[attr-defined]
             return Lambda(n, body), str(body.get_type()), kind
         if len(gen.generators) < 1 or gen.generators[0].is_async:
