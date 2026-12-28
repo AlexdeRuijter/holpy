@@ -8,6 +8,12 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- **The gamma function facts are proved** (library, `realgamma`). The 15 statements that had no
+  proof have pyproof proofs from the imported limit and reflection formula: the Euler-Mascheroni
+  limit, the recurrence, values at the naturals and poles, the pole limits, the Weierstrass and
+  sine products, both Wallis products, log-convexity, the Bohr-Mollerup uniqueness theorem and
+  Euler's integral over [0, 1]. No new import and no statement changed;
+  `euler_original_real_integrable` moved after the import its proof uses.
 - **More derivative and integral facts are proved** (library, `realderivative` and `realintegral`).
   41 statements about derivatives, differentiability and intervals, and 37 about the integral
   that had no proof have pyproof proofs, among them measurability of bounded open and compact

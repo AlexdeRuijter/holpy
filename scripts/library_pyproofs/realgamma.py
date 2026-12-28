@@ -1739,3 +1739,498 @@ def gamma_simple_poles(n: nat):
     qs: all(q(k) for k in nat) = auto
     fin: q(n) = qs
     return fin
+
+
+NEW += [
+    ("gamma_weierstrass_prod", {
+     "name": "gamma_log_convex_inverse", "ty": "thm",
+     "vars": {"m": "real", "s": "real set"},
+     "prop": "0 ≤ m ⟶ (∀x. x ∈ s ⟶ 0 < x) ⟶ real_log_convex_on (λx. real_inverse (x + m)) s"}),
+    ("gamma_log_convex_inverse", {
+     "name": "gamma_log_convex_inverse_prod", "ty": "thm",
+     "vars": {"n": "nat", "s": "real set"},
+     "prop": "(∀x. x ∈ s ⟶ 0 < x) ⟶ real_log_convex_on (λx. real_inverse (product ({0..n}) (λm. x + of_nat m))) s"}),
+]
+
+
+@theorem(theory="realgamma")
+def gamma_log_convex_inverse(m: real, s: Set[real]):
+    given(hm=0 <= m, hs=all(implies(x in s, 0 < x) for x in real))
+    show(real_log_convex_on(lambda x: real_inverse(x + m), s))
+    sub: {t for t in real if 0 < t} <= {t for t in real if 0 < t} = L.subset_refl
+    cv: real_convex_on(lambda t: -log(t), {t for t in real if 0 < t}) = L.real_convex_on_log
+    C: all(all(all(all(implies(a in {t for t in real if 0 < t}, implies(b in {t for t in real if 0 < t}, implies(0 <= u, implies(0 <= v, implies(u + v == 1, -log(u * a + v * b) <= u * -log(a) + v * -log(b)))))) for v in real) for u in real) for b in real) for a in real) = by(L.real_convex_on_def, cv)
+    for x in real:
+        for y in real:
+            for u in real:
+                for v in real:
+                    if x in s:
+                        if y in s:
+                            if 0 <= u:
+                                if 0 <= v:
+                                    if u + v == 1:
+                                        x0: 0 < x = hs
+                                        y0: 0 < y = hs
+                                        a = x + m
+                                        b = y + m
+                                        a0: 0 < x + m = by(arith, x0, hm)
+                                        b0: 0 < y + m = by(arith, y0, hm)
+                                        am: x + m in {t for t in real if 0 < t} = by(L.member_collect, a0)
+                                        bm: y + m in {t for t in real if 0 < t} = by(L.member_collect, b0)
+                                        ineq: -log(u * (x + m) + v * (y + m)) <= u * -log(x + m) + v * -log(y + m) = by(C, am, bm, 0 <= u, 0 <= v, u + v == 1)
+                                        ve: v == 1 - u = by(arith, u + v == 1)
+                                        z1: u * x + v * y + m == u * x + (1 - u) * y + m = by(ve)
+                                        z2: u * (x + m) + (1 - u) * (y + m) == u * x + (1 - u) * y + m = ring
+                                        z3: u * (x + m) + v * (y + m) == u * (x + m) + (1 - u) * (y + m) = by(ve)
+                                        ze: u * (x + m) + v * (y + m) == u * x + v * y + m = by(z1, z2, z3)
+                                        ineq2: -log(u * x + v * y + m) <= u * -log(x + m) + v * -log(y + m) = by(ze, ineq)
+                                        u1: u <= 1 = by(arith, u + v == 1, 0 <= v)
+                                        if u == 0:
+                                            w1: v == 1 = by(arith, u == 0, u + v == 1)
+                                            w2: u * (x + m) == 0 * (x + m) = by(u == 0)
+                                            w3: v * (y + m) == 1 * (y + m) = by(w1)
+                                            w4a: u * (x + m) + v * (y + m) == 0 * (x + m) + 1 * (y + m) = by(w2, w3)
+                                            w4b: 0 * (x + m) + 1 * (y + m) == y + m = ring
+                                            w4: u * (x + m) + v * (y + m) == y + m = by(w4a, w4b)
+                                            z1p: 0 < u * (x + m) + v * (y + m) = by(w4, b0)
+                                        else:
+                                            up: 0 < u = by(arith, 0 <= u, ~(u == 0))
+                                            m1: 0 < u * (x + m) = L.real_lt_mul(up, a0)
+                                            yn: 0 <= y + m = by(arith, b0)
+                                            m2: 0 <= v * (y + m) = L.real_le_mul(0 <= v, yn)
+                                            z2p: 0 < u * (x + m) + v * (y + m) = by(arith, m1, m2)
+                                        z3p: 0 < u * (x + m) + v * (y + m) = auto
+                                        zp: 0 < u * x + v * y + m = by(ze, z3p)
+                                        ip: 0 < real_inverse(u * x + v * y + m) = L.real_lt_inv
+                                        nn: 0 <= real_inverse(u * x + v * y + m) = by(arith, ip)
+                                        mono: exp(-log(u * x + v * y + m)) <= exp(u * -log(x + m) + v * -log(y + m)) = by(L.real_exp_mono_le, ineq2)
+                                        el: exp(log(u * x + v * y + m)) == u * x + v * y + m = L.exp_log
+                                        en: exp(-log(u * x + v * y + m)) == real_inverse(exp(log(u * x + v * y + m))) = L.real_exp_neg
+                                        left: exp(-log(u * x + v * y + m)) == real_inverse(u * x + v * y + m) = by(en, el)
+                                        ea: exp(u * -log(x + m) + v * -log(y + m)) == exp(u * -log(x + m)) * exp(v * -log(y + m)) = L.real_exp_add
+                                        ax: exp(log(x + m)) == x + m = L.exp_log
+                                        ay: exp(log(y + m)) == y + m = L.exp_log
+                                        for w in real:
+                                            for c in real:
+                                                nx: real_inverse(exp(c)) == exp(-c) = by(L.real_exp_neg)
+                                                rp: power(exp(-c), w) == exp(-c * w) = L.rpow_exp
+                                                cm: -c * w == w * -c = ring
+                                                gen: power(real_inverse(exp(c)), w) == exp(w * -c) = by(nx, rp, cm)
+                                        xa: power(real_inverse(exp(log(x + m))), u) == exp(u * -log(x + m)) = gen
+                                        ya: power(real_inverse(exp(log(y + m))), v) == exp(v * -log(y + m)) = gen
+                                        xb: power(real_inverse(x + m), u) == exp(u * -log(x + m)) = by(ax, xa)
+                                        yb: power(real_inverse(y + m), v) == exp(v * -log(y + m)) = by(ay, ya)
+                                        le: real_inverse(u * x + v * y + m) <= power(real_inverse(x + m), u) * power(real_inverse(y + m), v) = by(mono, left, ea, xb, yb)
+                                        both = L.conjI(nn, le)
+    F: all(all(all(all(implies(x in s, implies(y in s, implies(0 <= u, implies(0 <= v, implies(u + v == 1, 0 <= real_inverse(u * x + v * y + m) and real_inverse(u * x + v * y + m) <= power(real_inverse(x + m), u) * power(real_inverse(y + m), v)))))) for v in real) for u in real) for y in real) for x in real) = auto
+    return by(L.real_log_convex_on_def, F)
+
+
+@theorem(theory="realgamma")
+def gamma_log_convex_inverse_prod(n: nat, s: Set[real]):
+    given(hs=all(implies(x in s, 0 < x) for x in real))
+    show(real_log_convex_on(lambda x: real_inverse(product(nat_interval(0, n), lambda m: x + real(m))), s))
+
+    def q(k: nat):
+        return real_log_convex_on(Fn[real, real](lambda x: real_inverse(product(nat_interval(0, k), lambda m: x + real(m)))), s)
+
+    ez: any(z == 0 for z in nat) = by(witness=0)
+    z = choose(ez)
+    zz: z == 0 = auto
+    z0: 0 <= real(z) = by(arith)
+    b: real_log_convex_on(lambda x: real_inverse(x + real(z)), s) = L.gamma_log_convex_inverse
+    for x in real:
+        p: product(nat_interval(0, 0), lambda m: x + real(m)) == x + real(z) = by(L.product_natseg_zero, zz)
+        e0: real_inverse(product(nat_interval(0, 0), lambda m: x + real(m))) == real_inverse(x + real(z)) = by(p)
+    fe0: Fn[real, real](lambda x: real_inverse(product(nat_interval(0, 0), lambda m: x + real(m)))) == Fn[real, real](lambda x: real_inverse(x + real(z))) = L.extension
+    q0: q(0) = by(fe0, b)
+    for k in nat:
+        if q(k):
+            le0: 0 <= Suc(k) = by(arith)
+            j0: 0 <= real(Suc(k)) = by(arith)
+            c: real_log_convex_on(lambda x: real_inverse(x + real(Suc(k))), s) = L.gamma_log_convex_inverse
+            pr: real_log_convex_on(Fn[real, real](lambda x: real_inverse(product(nat_interval(0, k), lambda m: x + real(m))) * real_inverse(x + real(Suc(k)))), s) = L.real_log_convex_mul(q(k), c)
+            for x in real:
+                sn: product(nat_interval(0, Suc(k)), lambda m: x + real(m)) == product(nat_interval(0, k), lambda m: x + real(m)) * (x + real(Suc(k))) = L.product_natseg_snoc
+                iv: real_inverse(product(nat_interval(0, k), lambda m: x + real(m)) * (x + real(Suc(k)))) == real_inverse(product(nat_interval(0, k), lambda m: x + real(m))) * real_inverse(x + real(Suc(k))) = L.real_inv_mul
+                e1: real_inverse(product(nat_interval(0, k), lambda m: x + real(m))) * real_inverse(x + real(Suc(k))) == real_inverse(product(nat_interval(0, Suc(k)), lambda m: x + real(m))) = by(sn, iv)
+            fe: Fn[real, real](lambda x: real_inverse(product(nat_interval(0, k), lambda m: x + real(m))) * real_inverse(x + real(Suc(k)))) == Fn[real, real](lambda x: real_inverse(product(nat_interval(0, Suc(k)), lambda m: x + real(m)))) = L.extension
+            nx: q(Suc(k)) = by(fe, pr)
+    for k in nat:
+        assert q(k), by(induct(k))
+    qs: all(q(k) for k in nat) = auto
+    fin: q(n) = qs
+    return fin
+
+
+@theorem(theory="realgamma")
+def real_log_convex_gamma(s: Set[real]):
+    given(hs=all(implies(x in s, 0 < x) for x in real))
+    show(real_log_convex_on(gamma, s))
+    for i in nat:
+        beta: (Fn[nat, Fn[real, real]](lambda i1: Fn[real, real](lambda x: power(real(i1), x) * real(fact(i1)) / product(nat_interval(0, i1), lambda m: x + real(m)))))(i) == Fn[real, real](lambda x: power(real(i), x) * real(fact(i)) / product(nat_interval(0, i), lambda m: x + real(m))) = auto
+    ex: any(all(F(i) == Fn[real, real](lambda x: power(real(i), x) * real(fact(i)) / product(nat_interval(0, i), lambda m: x + real(m))) for i in nat) for F in Fn[nat, Fn[real, real]]) = by(witness=Fn[nat, Fn[real, real]](lambda i: Fn[real, real](lambda x: power(real(i), x) * real(fact(i)) / product(nat_interval(0, i), lambda m: x + real(m)))))
+    F = choose(ex)
+    Fd: all(F(i) == Fn[real, real](lambda x: power(real(i), x) * real(fact(i)) / product(nat_interval(0, i), lambda m: x + real(m))) for i in nat) = auto
+    for i in nat:
+        for x in real:
+            fi: F(i) == Fn[real, real](lambda x: power(real(i), x) * real(fact(i)) / product(nat_interval(0, i), lambda m: x + real(m))) = Fd
+            fv: F(i)(x) == power(real(i), x) * real(fact(i)) / product(nat_interval(0, i), lambda m: x + real(m)) = by(fi)
+    for x in real:
+        for y in real:
+            for u in real:
+                for v in real:
+                    if x in s:
+                        if y in s:
+                            if 0 <= u:
+                                if 0 <= v:
+                                    if u + v == 1:
+                                        g: tendsto_real(lambda n: power(real(n), u * x + v * y) * real(fact(n)) / product(nat_interval(0, n), lambda m: u * x + v * y + real(m)), gamma(u * x + v * y), sequentially) = L.gamma
+                                        fe: Fn[nat, real](lambda i: F(i)(u * x + v * y)) == Fn[nat, real](lambda n: power(real(n), u * x + v * y) * real(fact(n)) / product(nat_interval(0, n), lambda m: u * x + v * y + real(m))) = by(L.extension, fv)
+                                        t: tendsto_real(lambda i: F(i)(u * x + v * y), gamma(u * x + v * y), sequentially) = by(fe, g)
+    T: all(all(all(all(implies(x in s, implies(y in s, implies(0 <= u, implies(0 <= v, implies(u + v == 1, tendsto_real(lambda i: F(i)(u * x + v * y), gamma(u * x + v * y), sequentially)))))) for v in real) for u in real) for y in real) for x in real) = auto
+    for i in nat:
+        if 1 <= i:
+            ei: any(p == real(i) for p in real) = by(witness=real(i))
+            p = choose(ei)
+            pe: p == real(i) = auto
+            s1: real(1) <= real(i) = by(arith)
+            p0: 0 < p = by(arith, pe, s1)
+            a: real_log_convex_on(lambda x: power(p, x), s) = L.real_log_convex_rpow_right
+            f0: real(0) < real(fact(i)) = L.real_of_nat_fact_pos
+            f1: 0 <= real(fact(i)) = by(arith, f0)
+            b: real_log_convex_on(lambda x: real(fact(i)), s) = L.real_log_convex_const
+            c: real_log_convex_on(lambda x: real_inverse(product(nat_interval(0, i), lambda m: x + real(m))), s) = L.gamma_log_convex_inverse_prod
+            ab: real_log_convex_on(Fn[real, real](lambda x: power(p, x) * real(fact(i))), s) = L.real_log_convex_mul(a, b)
+            abc: real_log_convex_on(Fn[real, real](lambda x: power(p, x) * real(fact(i)) * real_inverse(product(nat_interval(0, i), lambda m: x + real(m)))), s) = L.real_log_convex_mul(ab, c)
+            for x in real:
+                d: power(p, x) * real(fact(i)) / product(nat_interval(0, i), lambda m: x + real(m)) == power(p, x) * real(fact(i)) * real_inverse(product(nat_interval(0, i), lambda m: x + real(m))) = L.real_divide_def
+                fx: F(i)(x) == power(real(i), x) * real(fact(i)) / product(nat_interval(0, i), lambda m: x + real(m)) = fv
+                e: power(p, x) * real(fact(i)) * real_inverse(product(nat_interval(0, i), lambda m: x + real(m))) == F(i)(x) = by(d, fx, pe)
+            fe2: Fn[real, real](lambda x: power(p, x) * real(fact(i)) * real_inverse(product(nat_interval(0, i), lambda m: x + real(m)))) == F(i) = L.extension
+            lc: real_log_convex_on(F(i), s) = by(fe2, abc)
+    ev0: any(all(implies(N <= i, real_log_convex_on(F(i), s)) for i in nat) for N in nat) = by(witness=1)
+    ev: eventually(lambda i: real_log_convex_on(F(i), s), sequentially) = by(L.eventually_sequentially, ev0)
+    nt: ~(trivial_limit(sequentially)) = L.trivial_limit_sequentially
+    cj = L.conjI(T, ev)
+    return by(L.real_log_convex_lim, nt, cj)
+
+
+NEW += [
+    ("gamma_log_convex_inverse_prod", {
+     "name": "gamma_one_plus_limit", "ty": "thm",
+     "vars": {"c": "real", "x": "real"},
+     "prop": "tendsto_real (λn. (1 + c * real_inverse (of_nat n)) ^ x) 1 sequentially"}),
+]
+
+
+@theorem(theory="realgamma")
+def gamma_one_plus_limit(c: real, x: real):
+    show(tendsto_real(lambda n: power(1 + c * real_inverse(real(n)), x), 1, sequentially))
+    i: tendsto_real(lambda n: real_inverse(real(n)), 0, sequentially) = L.reallim_1_over_n
+    m: tendsto_real(lambda n: c * real_inverse(real(n)), c * 0, sequentially) = L.reallim_lmul
+    k: tendsto_real(lambda n: real(1), 1, sequentially) = L.reallim_const
+    a: tendsto_real(lambda n: 1 + c * real_inverse(real(n)), 1 + c * 0, sequentially) = L.reallim_add
+    v: 1 + c * 0 == real(1) = ring
+    a1: tendsto_real(lambda n: 1 + c * real_inverse(real(n)), 1, sequentially) = by(v, a)
+    lt: real(0) < 1 = by(arith)
+    lc: real_continuous(log, atreal(1)) = L.real_continuous_at_log
+    lg: tendsto_real(lambda n: log(1 + c * real_inverse(real(n))), log(1), sequentially) = L.reallim_real_continuous_function(lc, a1)
+    l1: log(1) == 0 = L.log_1
+    lg0: tendsto_real(lambda n: log(1 + c * real_inverse(real(n))), 0, sequentially) = by(l1, lg)
+    mx: tendsto_real(lambda n: x * log(1 + c * real_inverse(real(n))), x * 0, sequentially) = L.reallim_lmul
+    x0: x * 0 == real(0) = ring
+    mx0: tendsto_real(lambda n: x * log(1 + c * real_inverse(real(n))), 0, sequentially) = by(x0, mx)
+    ec: real_continuous(exp, atreal(0)) = L.real_continuous_at_exp
+    ex: tendsto_real(lambda n: exp(x * log(1 + c * real_inverse(real(n)))), exp(0), sequentially) = L.reallim_real_continuous_function(ec, mx0)
+    e1: exp(0) == 1 = L.real_exp_0
+    ex1: tendsto_real(lambda n: exp(x * log(1 + c * real_inverse(real(n)))), 1, sequentially) = by(e1, ex)
+    big: any(abs(c) < real(N) for N in nat) = L.real_arch_lt
+    N = choose(big)
+    hN: abs(c) < real(N) = auto
+    for n in nat:
+        if N + 1 <= n:
+            ab: -abs(c) <= c and c <= abs(c) = by(L.real_abs_bounds, arith)
+            s1: real(N) + 1 <= real(n) = by(arith)
+            az: 0 <= abs(c) = L.real_abs_pos
+            pn: real(0) < real(n) = by(arith, s1, hN, az)
+            nz: ~(real(n) == 0) = by(arith, pn)
+            ic: real_inverse(real(n)) * real(n) == 1 = L.real_mul_linv
+            ip: 0 < real_inverse(real(n)) = L.real_lt_inv
+            sm: 0 < real(n) + c = by(arith, ab, hN, s1)
+            pr: 0 < real_inverse(real(n)) * (real(n) + c) = L.real_lt_mul(ip, sm)
+            d1: real_inverse(real(n)) * (real(n) + c) == real_inverse(real(n)) * real(n) + c * real_inverse(real(n)) = ring
+            d2: real_inverse(real(n)) * (real(n) + c) == 1 + c * real_inverse(real(n)) = by(d1, ic)
+            bp: 0 < 1 + c * real_inverse(real(n)) = by(pr, d2)
+            y = 1 + c * real_inverse(real(n))
+            el: exp(log(y)) == y = L.exp_log
+            rp: power(exp(log(y)), x) == exp(log(y) * x) = L.rpow_exp
+            cm: log(y) * x == x * log(y) = ring
+            fin: exp(x * log(1 + c * real_inverse(real(n)))) == power(1 + c * real_inverse(real(n)), x) = by(el, rp, cm)
+    return L.seq_eventually_eq(fin, ex1)
+
+
+@theorem(theory="realgamma")
+def gamma_real_log_convex_unique(f: Fn[real, real]):
+    given(h1=f(1) == 1, hr=all(implies(0 < x, f(x + 1) == x * f(x)) for x in real), hp=all(implies(0 < x, 0 < f(x)) for x in real), hl=real_log_convex_on(f, {x for x in real if 0 < x}))
+    show(all(implies(0 < x, f(x) == gamma(x)) for x in real))
+    C: all(all(all(all(implies(a in {t for t in real if 0 < t}, implies(b in {t for t in real if 0 < t}, implies(0 <= u, implies(0 <= v, implies(u + v == 1, 0 <= f(u * a + v * b) and f(u * a + v * b) <= power(f(a), u) * power(f(b), v)))))) for v in real) for u in real) for b in real) for a in real) = by(L.real_log_convex_on_def, hl)
+
+    # f at the integers
+    def qf(n: nat):
+        return f(real(Suc(n))) == real(fact(n))
+
+    n1: real(Suc(0)) == 1 = by(arith)
+    fa0: fact(0) == 1 = L.fact_def_1
+    f0: real(fact(0)) == 1 = by(arith, fa0)
+    q0: qf(0) = by(n1, h1, f0)
+    for n in nat:
+        if qf(n):
+            es: real(Suc(Suc(n))) == real(Suc(n)) + 1 = L.real_of_nat_Suc
+            pos: 0 < real(Suc(n)) = by(arith)
+            r: f(real(Suc(n)) + 1) == real(Suc(n)) * f(real(Suc(n))) = hr
+            fs: real(fact(Suc(n))) == real(Suc(n)) * real(fact(n)) = L.real_of_nat_fact_Suc
+            nx: qf(Suc(n)) = by(es, r, qf(n), fs)
+    for n in nat:
+        assert qf(n), by(induct(n))
+    qfs: all(qf(n) for n in nat) = auto
+
+    # the two bounds for x in (0, 1]
+    for x in real:
+        if 0 < x:
+            if x <= 1:
+                def R(n: nat):
+                    return product(nat_interval(0, n), lambda m: x + real(m))
+
+                def qr(n: nat):
+                    return f(x + real(Suc(n))) == f(x) * R(n) and 0 < R(n)
+
+                ez: any(z == 0 for z in nat) = by(witness=0)
+                z = choose(ez)
+                zz: z == 0 = auto
+                zo: real(z) == 0 = by(arith, zz)
+                r0a: R(0) == x + real(z) = by(L.product_natseg_zero, zz)
+                r0: R(0) == x = by(arith, r0a, zo)
+                e1: x + real(Suc(0)) == x + 1 = by(n1)
+                rx: f(x + 1) == x * f(x) = hr
+                l0a: f(x + real(Suc(0))) == x * f(x) = by(e1, rx)
+                l0c: f(x) * R(0) == f(x) * x = by(r0)
+                l0d: f(x) * x == x * f(x) = ring
+                l0b: f(x) * R(0) == x * f(x) = by(l0c, l0d)
+                l0: f(x + real(Suc(0))) == f(x) * R(0) = by(l0a, l0b)
+                p0: 0 < R(0) = by(arith, r0, 0 < x)
+                qr0: qr(0) = L.conjI(l0, p0)
+                for n in nat:
+                    if qr(n):
+                        le0: 0 <= Suc(n) = by(arith)
+                        ih1: f(x + real(Suc(n))) == f(x) * R(n) = auto
+                        ih2: 0 < R(n) = auto
+                        es: real(Suc(Suc(n))) == real(Suc(n)) + 1 = L.real_of_nat_Suc
+                        s0: real(0) <= real(Suc(n)) = by(arith)
+                        ys: 0 < x + real(Suc(n)) = by(arith, s0, 0 < x)
+                        r: f(x + real(Suc(n)) + 1) == (x + real(Suc(n))) * f(x + real(Suc(n))) = hr
+                        sr: R(Suc(n)) == R(n) * (x + real(Suc(n))) = L.product_natseg_snoc
+                        c1: x + real(Suc(Suc(n))) == x + real(Suc(n)) + 1 = by(arith, es)
+                        c2: f(x + real(Suc(Suc(n)))) == (x + real(Suc(n))) * (f(x) * R(n)) = by(c1, r, ih1)
+                        c3a: f(x) * R(Suc(n)) == f(x) * (R(n) * (x + real(Suc(n)))) = by(sr)
+                        c3b: f(x) * (R(n) * (x + real(Suc(n)))) == (x + real(Suc(n))) * (f(x) * R(n)) = ring
+                        c3: f(x) * R(Suc(n)) == (x + real(Suc(n))) * (f(x) * R(n)) = by(c3a, c3b)
+                        a1: f(x + real(Suc(Suc(n)))) == f(x) * R(Suc(n)) = by(c2, c3)
+                        a2p: 0 < R(n) * (x + real(Suc(n))) = L.real_lt_mul(ih2, ys)
+                        a2: 0 < R(Suc(n)) = by(sr, a2p)
+                        nx: qr(Suc(n)) = L.conjI(a1, a2)
+                for n in nat:
+                    assert qr(n), by(induct(n))
+                qrs: all(qr(n) for n in nat) = auto
+
+                def G(n: nat):
+                    return power(real(n), x) * real(fact(n)) / R(n)
+
+                for n in nat:
+                    if 1 <= n:
+                        en: any(p == real(n) for p in real) = by(witness=real(n))
+                        p = choose(en)
+                        pe: p == real(n) = auto
+                        s1: real(1) <= real(n) = by(arith)
+                        p1: 1 <= p = by(arith, pe, s1)
+                        p0: 0 < p = by(arith, p1)
+                        F = real(fact(n))
+                        Fp: real(0) < F = L.real_of_nat_fact_pos
+                        A = f(x + real(Suc(n)))
+                        es: real(Suc(n)) == p + 1 = by(arith, pe)
+                        ess: real(Suc(Suc(n))) == p + 2 = by(arith, pe)
+                        fn1: f(real(Suc(n))) == F = qfs
+                        fsn: f(real(Suc(Suc(n)))) == real(fact(Suc(n))) = qfs
+                        facs: real(fact(Suc(n))) == real(Suc(n)) * F = L.real_of_nat_fact_Suc
+                        m1: real(Suc(n)) in {t for t in real if 0 < t} = by(L.member_collect, arith)
+                        m2: real(Suc(Suc(n))) in {t for t in real if 0 < t} = by(L.member_collect, arith)
+                        u0: 0 <= 1 - x = by(arith, x <= 1)
+                        v0: 0 <= x = by(arith, 0 < x)
+                        uv: 1 - x + x == 1 = ring
+                        up: 0 <= f((1 - x) * real(Suc(n)) + x * real(Suc(Suc(n)))) and f((1 - x) * real(Suc(n)) + x * real(Suc(Suc(n)))) <= power(f(real(Suc(n))), 1 - x) * power(f(real(Suc(Suc(n)))), x) = by(C, m1, m2, u0, v0, uv)
+                        up2: f((1 - x) * real(Suc(n)) + x * real(Suc(Suc(n)))) <= power(f(real(Suc(n))), 1 - x) * power(f(real(Suc(Suc(n)))), x) = auto
+                        pt1: (1 - x) * real(Suc(n)) + x * real(Suc(Suc(n))) == (1 - x) * (p + 1) + x * (p + 2) = by(es, ess)
+                        pt2: (1 - x) * (p + 1) + x * (p + 2) == x + (p + 1) = ring
+                        pt: (1 - x) * real(Suc(n)) + x * real(Suc(Suc(n))) == x + real(Suc(n)) = by(pt1, pt2, es)
+                        f2: f(real(Suc(Suc(n)))) == real(Suc(n)) * F = by(fsn, facs)
+                        sp: 0 < real(Suc(n)) = by(arith)
+                        U: A <= power(F, 1 - x) * power(real(Suc(n)) * F, x) = by(up2, pt, fn1, f2)
+                        rm: power(real(Suc(n)) * F, x) == power(real(Suc(n)), x) * power(F, x) = L.rpow_mul
+                        ra: power(F, 1 - x + x) == power(F, 1 - x) * power(F, x) = by(L.rpow_add, Fp)
+                        r1: power(F, real(1)) == F = L.rpow_1
+                        rf: power(F, 1 - x) * power(F, x) == F = by(ra, uv, r1)
+                        g1: power(F, 1 - x) * (power(real(Suc(n)), x) * power(F, x)) == power(real(Suc(n)), x) * (power(F, 1 - x) * power(F, x)) = ring
+                        g2: power(real(Suc(n)), x) * (power(F, 1 - x) * power(F, x)) == power(real(Suc(n)), x) * F = by(rf)
+                        U2: A <= power(real(Suc(n)), x) * F = by(U, rm, g1, g2)
+                        # the lower bound: n + 1 between n + x and n + 1 + x
+                        B = p + x
+                        Bp: 0 < B = by(arith, p0, 0 < x)
+                        fb: f(B + 1) == B * f(B) = hr
+                        bb: B + 1 == x + real(Suc(n)) = by(arith, es)
+                        fB: A == B * f(B) = by(bb, fb)
+                        m3: B in {t for t in real if 0 < t} = by(L.member_collect, Bp)
+                        Ap0: 0 < x + real(Suc(n)) = by(arith, Bp, bb)
+                        m4: x + real(Suc(n)) in {t for t in real if 0 < t} = by(L.member_collect, Ap0)
+                        vu: x + (1 - x) == 1 = ring
+                        lo: 0 <= f(x * B + (1 - x) * (x + real(Suc(n)))) and f(x * B + (1 - x) * (x + real(Suc(n)))) <= power(f(B), x) * power(A, 1 - x) = by(C, m3, m4, v0, u0, vu)
+                        lo2: f(x * B + (1 - x) * (x + real(Suc(n)))) <= power(f(B), x) * power(A, 1 - x) = auto
+                        qt1: x * B + (1 - x) * (x + real(Suc(n))) == x * (p + x) + (1 - x) * (x + (p + 1)) = by(es)
+                        qt2: x * (p + x) + (1 - x) * (x + (p + 1)) == p + 1 = ring
+                        qt: x * B + (1 - x) * (x + real(Suc(n))) == real(Suc(n)) = by(qt1, qt2, es)
+                        LO: F <= power(f(B), x) * power(A, 1 - x) = by(lo2, qt, fn1)
+                        fBp: 0 < f(B) = hp
+                        iB: real_inverse(B) * B == 1 = by(L.real_mul_linv, arith)
+                        s1a: A * real_inverse(B) == B * f(B) * real_inverse(B) = by(fB)
+                        s1b: B * f(B) * real_inverse(B) == (real_inverse(B) * B) * f(B) = ring
+                        s1c: (real_inverse(B) * B) * f(B) == 1 * f(B) = by(iB)
+                        s1d: 1 * f(B) == f(B) = ring
+                        fBv: f(B) == A * real_inverse(B) = by(s1a, s1b, s1c, s1d)
+                        Ap1: 0 < B * f(B) = L.real_lt_mul(Bp, fBp)
+                        Apos: 0 < A = by(Ap1, fB)
+                        iBp: 0 < real_inverse(B) = L.real_lt_inv
+                        pm: power(A * real_inverse(B), x) == power(A, x) * power(real_inverse(B), x) = L.rpow_mul
+                        pa: power(A, x + (1 - x)) == power(A, x) * power(A, 1 - x) = by(L.rpow_add, Apos)
+                        a1: power(A, real(1)) == A = L.rpow_1
+                        aa: power(A, x) * power(A, 1 - x) == A = by(pa, vu, a1)
+                        h1a: power(f(B), x) * power(A, 1 - x) == power(A, x) * power(real_inverse(B), x) * power(A, 1 - x) = by(fBv, pm)
+                        h1b: power(A, x) * power(real_inverse(B), x) * power(A, 1 - x) == (power(A, x) * power(A, 1 - x)) * power(real_inverse(B), x) = ring
+                        h1c: (power(A, x) * power(A, 1 - x)) * power(real_inverse(B), x) == A * power(real_inverse(B), x) = by(aa)
+                        LO2: F <= A * power(real_inverse(B), x) = by(LO, h1a, h1b, h1c)
+                        iv: power(real_inverse(B), x) == real_inverse(power(B, x)) = L.rpow_inv
+                        Bx: 0 < power(B, x) = L.rpow_pos_lt
+                        iBx: real_inverse(power(B, x)) * power(B, x) == 1 = by(L.real_mul_linv, arith)
+                        LO3: F <= A * real_inverse(power(B, x)) = by(LO2, iv)
+                        Bx0: 0 <= power(B, x) = by(arith, Bx)
+                        mm: F * power(B, x) <= A * real_inverse(power(B, x)) * power(B, x) = by(nlinarith, LO3, Bx0)
+                        m5: A * real_inverse(power(B, x)) * power(B, x) == A * (real_inverse(power(B, x)) * power(B, x)) = ring
+                        m6: A * (real_inverse(power(B, x)) * power(B, x)) == A * 1 = by(iBx)
+                        m7: A * 1 == A = L.real_mul_rid
+                        L1: F * power(B, x) <= A = by(mm, m5, m6, m7)
+                        # divide by R(n)
+                        both: qr(n) = qrs
+                        fr: A == f(x) * R(n) = auto
+                        Rp: 0 < R(n) = auto
+                        ir: real_inverse(R(n)) * R(n) == 1 = by(L.real_mul_linv, arith)
+                        irp: 0 < real_inverse(R(n)) = L.real_lt_inv
+                        ar1: A * real_inverse(R(n)) == f(x) * R(n) * real_inverse(R(n)) = by(fr)
+                        ar1b: f(x) * R(n) * real_inverse(R(n)) == f(x) * (real_inverse(R(n)) * R(n)) = ring
+                        ar1c: f(x) * (real_inverse(R(n)) * R(n)) == f(x) * 1 = by(ir)
+                        ar1d: f(x) * 1 == f(x) = ring
+                        ar2: A * real_inverse(R(n)) == f(x) = by(ar1, ar1b, ar1c, ar1d)
+                        irn: 0 <= real_inverse(R(n)) = by(arith, irp)
+                        um: A * real_inverse(R(n)) <= power(real(Suc(n)), x) * F * real_inverse(R(n)) = by(nlinarith, U2, irn)
+                        lm: F * power(B, x) * real_inverse(R(n)) <= A * real_inverse(R(n)) = by(nlinarith, L1, irn)
+                        # in terms of G
+                        ip: real_inverse(p) * p == 1 = by(L.real_mul_linv, arith)
+                        k1a: p * (1 + 1 * real_inverse(p)) == p + real_inverse(p) * p = ring
+                        k1: real(Suc(n)) == p * (1 + 1 * real_inverse(p)) = by(es, k1a, ip)
+                        k2a: p * (1 + x * real_inverse(p)) == p + x * (real_inverse(p) * p) = ring
+                        k2b: p + x * (real_inverse(p) * p) == p + x * 1 = by(ip)
+                        k2c: p + x * 1 == B = ring
+                        k2: B == p * (1 + x * real_inverse(p)) = by(k2a, k2b, k2c)
+                        w1: power(p * (1 + 1 * real_inverse(p)), x) == power(p, x) * power(1 + 1 * real_inverse(p), x) = L.rpow_mul
+                        w2: power(p * (1 + x * real_inverse(p)), x) == power(p, x) * power(1 + x * real_inverse(p), x) = L.rpow_mul
+                        g3: G(n) == power(p, x) * F * real_inverse(R(n)) = by(L.real_divide_def, pe)
+                        T1 = power(1 + 1 * real_inverse(p), x)
+                        T2 = power(1 + x * real_inverse(p), x)
+                        ua: power(real(Suc(n)), x) == power(p * (1 + 1 * real_inverse(p)), x) = by(k1)
+                        ub: power(real(Suc(n)), x) == power(p, x) * T1 = by(ua, w1)
+                        uc: power(real(Suc(n)), x) * F * real_inverse(R(n)) == power(p, x) * T1 * F * real_inverse(R(n)) = by(ub)
+                        ud: power(p, x) * T1 * F * real_inverse(R(n)) == power(p, x) * F * real_inverse(R(n)) * T1 = ring
+                        ue: power(p, x) * F * real_inverse(R(n)) * T1 == G(n) * T1 = by(g3)
+                        uu: power(real(Suc(n)), x) * F * real_inverse(R(n)) == G(n) * T1 = by(uc, ud, ue)
+                        la: power(B, x) == power(p * (1 + x * real_inverse(p)), x) = by(k2)
+                        lb: power(B, x) == power(p, x) * T2 = by(la, w2)
+                        lc: F * power(B, x) * real_inverse(R(n)) == F * (power(p, x) * T2) * real_inverse(R(n)) = by(lb)
+                        ld: F * (power(p, x) * T2) * real_inverse(R(n)) == power(p, x) * F * real_inverse(R(n)) * T2 = ring
+                        le: power(p, x) * F * real_inverse(R(n)) * T2 == G(n) * T2 = by(g3)
+                        ll: F * power(B, x) * real_inverse(R(n)) == G(n) * T2 = by(lc, ld, le)
+                        up3: f(x) <= G(n) * T1 = by(um, ar2, uu)
+                        lo3: G(n) * T2 <= f(x) = by(lm, ar2, ll)
+                        up4: f(x) <= power(real(n), x) * real(fact(n)) / product(nat_interval(0, n), lambda m: x + real(m)) * power(1 + 1 * real_inverse(real(n)), x) = by(up3, pe)
+                        lo4: power(real(n), x) * real(fact(n)) / product(nat_interval(0, n), lambda m: x + real(m)) * power(1 + x * real_inverse(real(n)), x) <= f(x) = by(lo3, pe)
+                        bb4 = L.conjI(up4, lo4)
+                for n in nat:
+                    if 1 <= n:
+                        cj: f(x) <= power(real(n), x) * real(fact(n)) / product(nat_interval(0, n), lambda m: x + real(m)) * power(1 + 1 * real_inverse(real(n)), x) and power(real(n), x) * real(fact(n)) / product(nat_interval(0, n), lambda m: x + real(m)) * power(1 + x * real_inverse(real(n)), x) <= f(x) = bb4
+                        uw: f(x) <= power(real(n), x) * real(fact(n)) / product(nat_interval(0, n), lambda m: x + real(m)) * power(1 + 1 * real_inverse(real(n)), x) = L.conjD1(cj)
+                for n in nat:
+                    if 1 <= n:
+                        ck2: f(x) <= power(real(n), x) * real(fact(n)) / product(nat_interval(0, n), lambda m: x + real(m)) * power(1 + 1 * real_inverse(real(n)), x) and power(real(n), x) * real(fact(n)) / product(nat_interval(0, n), lambda m: x + real(m)) * power(1 + x * real_inverse(real(n)), x) <= f(x) = bb4
+                        lw: power(real(n), x) * real(fact(n)) / product(nat_interval(0, n), lambda m: x + real(m)) * power(1 + x * real_inverse(real(n)), x) <= f(x) = L.conjD2(ck2)
+                gl: tendsto_real(lambda n: power(real(n), x) * real(fact(n)) / product(nat_interval(0, n), lambda m: x + real(m)), gamma(x), sequentially) = L.gamma
+                o1: tendsto_real(lambda n: power(1 + 1 * real_inverse(real(n)), x), 1, sequentially) = L.gamma_one_plus_limit
+                o2: tendsto_real(lambda n: power(1 + x * real_inverse(real(n)), x), 1, sequentially) = L.gamma_one_plus_limit
+                t1: tendsto_real(lambda n: power(real(n), x) * real(fact(n)) / product(nat_interval(0, n), lambda m: x + real(m)) * power(1 + 1 * real_inverse(real(n)), x), gamma(x) * 1, sequentially) = L.reallim_mul
+                t2: tendsto_real(lambda n: power(real(n), x) * real(fact(n)) / product(nat_interval(0, n), lambda m: x + real(m)) * power(1 + x * real_inverse(real(n)), x), gamma(x) * 1, sequentially) = L.reallim_mul
+                g1m: gamma(x) * 1 == gamma(x) = L.real_mul_rid
+                t1b: tendsto_real(lambda n: power(real(n), x) * real(fact(n)) / product(nat_interval(0, n), lambda m: x + real(m)) * power(1 + 1 * real_inverse(real(n)), x), gamma(x), sequentially) = by(g1m, t1)
+                t2b: tendsto_real(lambda n: power(real(n), x) * real(fact(n)) / product(nat_interval(0, n), lambda m: x + real(m)) * power(1 + x * real_inverse(real(n)), x), gamma(x), sequentially) = by(g1m, t2)
+                e1x: any(all(implies(N <= n, f(x) <= power(real(n), x) * real(fact(n)) / product(nat_interval(0, n), lambda m: x + real(m)) * power(1 + 1 * real_inverse(real(n)), x)) for n in nat) for N in nat) = by(witness=1)
+                e2x: any(all(implies(N <= n, power(real(n), x) * real(fact(n)) / product(nat_interval(0, n), lambda m: x + real(m)) * power(1 + x * real_inverse(real(n)), x) <= f(x)) for n in nat) for N in nat) = by(witness=1)
+                v1: eventually(lambda n: f(x) <= power(real(n), x) * real(fact(n)) / product(nat_interval(0, n), lambda m: x + real(m)) * power(1 + 1 * real_inverse(real(n)), x), sequentially) = by(L.eventually_sequentially, e1x)
+                v2: eventually(lambda n: power(real(n), x) * real(fact(n)) / product(nat_interval(0, n), lambda m: x + real(m)) * power(1 + x * real_inverse(real(n)), x) <= f(x), sequentially) = by(L.eventually_sequentially, e2x)
+                ck: tendsto_real(lambda n: f(x), f(x), sequentially) = L.reallim_const
+                nt: ~(trivial_limit(sequentially)) = L.trivial_limit_sequentially
+                A1: f(x) <= gamma(x) = by(L.reallim_le, ck, t1b, nt, v1)
+                A2: gamma(x) <= f(x) = by(L.reallim_le, t2b, ck, nt, v2)
+                base: f(x) == gamma(x) = by(arith, A1, A2)
+
+    # extend from (0, 1] by the recurrence
+    def qe(k: nat):
+        return all(implies(0 < x, implies(x <= real(Suc(k)), f(x) == gamma(x))) for x in real)
+
+    for x in real:
+        if 0 < x:
+            if x <= real(Suc(0)):
+                x1: x <= 1 = by(arith, x <= real(Suc(0)), n1)
+                b0: f(x) == gamma(x) = base
+    qe0: qe(0) = auto
+    for k in nat:
+        if qe(k):
+            es: real(Suc(Suc(k))) == real(Suc(k)) + 1 = L.real_of_nat_Suc
+            for x in real:
+                if 0 < x:
+                    if x <= real(Suc(Suc(k))):
+                        if x <= 1:
+                            b1: f(x) == gamma(x) = base
+                        else:
+                            yp: 0 < x - 1 = by(arith, ~(x <= 1))
+                            yk: x - 1 <= real(Suc(k)) = by(arith, x <= real(Suc(Suc(k))), es)
+                            ih: f(x - 1) == gamma(x - 1) = qe(k)
+                            r: f(x - 1 + 1) == (x - 1) * f(x - 1) = hr
+                            ynz: ~(x - 1 == 0) = by(arith, yp)
+                            g: gamma(x - 1 + 1) == (x - 1) * gamma(x - 1) = L.gamma_shift_limit
+                            c: x - 1 + 1 == x = ring
+                            b2: f(x) == gamma(x) = by(c, r, g, ih)
+                        b3: f(x) == gamma(x) = auto
+            nx: qe(Suc(k)) = auto
+    for x in real:
+        if 0 < x:
+            big: any(x <= real(N) for N in nat) = L.real_arch_simple
+            N = choose(big)
+            hN: x <= real(N) = auto
+            sN: x <= real(Suc(N)) = by(arith, hN)
+            assert qe(N), by(induct(N))
+            fin: f(x) == gamma(x) = qe(N)
+    return auto
