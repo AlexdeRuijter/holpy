@@ -2229,6 +2229,7 @@ def absolute_real_integration_by_parts(a: real, b: real, f: Fn[real, real], f1: 
          and real_integral(real_closed_interval(a, b), lambda x: f(x) * g1(x)) + real_integral(real_closed_interval(a, b), lambda x: f1(x) * g(x)) == f(b) * g(b) - f(a) * g(a))
     return L.absolute_real_integration_by_parts_conj
 
+
 # The integration rules that the integral checker applies.
 
 
