@@ -1483,3 +1483,259 @@ def sin_product(x: real):
         lm2: tendsto_real(lambda n: x * real_inverse(real_inverse(product(nat_interval(1, n), lambda m: 1 - power(x / (pi * real(m)), 2)))), sin(x), sequentially) = by(lv, lm)
         r4: tendsto_real(lambda n: x * product(nat_interval(1, n), lambda m: 1 - power(x / (pi * real(m)), 2)), sin(x), sequentially) = L.seq_eventually_eq(fin3, lm2)
     return auto
+
+
+NEW += [
+    ("product_natseg_one_zero", {
+     "name": "gamma_weierstrass_prod", "ty": "thm",
+     "vars": {"n": "nat", "x": "real"},
+     "prop": "exp (-euler_mascheroni * x) / x * product ({1..n}) (λk. exp (x / of_nat k) / (1 + x / of_nat k)) = exp (x * sum ({1..n}) (λk. real_inverse (of_nat k)) - euler_mascheroni * x) * of_nat (fact n) * real_inverse (product ({0..n}) (λm. x + of_nat m))"}),
+]
+
+
+@theorem(theory="realgamma")
+def gamma_weierstrass_prod(n: nat, x: real):
+    show(exp(-euler_mascheroni * x) / x * product(nat_interval(1, n), lambda k: exp(x / real(k)) / (1 + x / real(k))) == exp(x * sum(nat_interval(1, n), lambda k: real_inverse(real(k))) - euler_mascheroni * x) * real(fact(n)) * real_inverse(product(nat_interval(0, n), lambda m: x + real(m))))
+
+    def P(n: nat):
+        return product(nat_interval(1, n), lambda k: exp(x / real(k)) / (1 + x / real(k)))
+
+    def H(n: nat):
+        return sum(nat_interval(1, n), lambda k: real_inverse(real(k)))
+
+    def R(n: nat):
+        return product(nat_interval(0, n), lambda m: x + real(m))
+
+    def q(k: nat):
+        return exp(-euler_mascheroni * x) / x * P(k) == exp(x * H(k) - euler_mascheroni * x) * real(fact(k)) * real_inverse(R(k))
+
+    ez: any(z == 0 for z in nat) = by(witness=0)
+    z = choose(ez)
+    zz: z == 0 = auto
+    zo: real(z) == 0 = by(arith, zz)
+    p0: P(0) == 1 = L.product_natseg_one_empty
+    lt01: 0 < 1 = by(arith)
+    e0: nat_interval(1, 0) == Set[nat]() = L.natseg_emptyI
+    se: sum(Set[nat](), lambda k: real_inverse(real(k))) == real(0) = L.sum_empty
+    h0: H(0) == real(0) = by(e0, se)
+    r0a: R(0) == x + real(z) = by(L.product_natseg_zero, zz)
+    r0: R(0) == x = by(arith, r0a, zo)
+    fa0: fact(0) == 1 = L.fact_def_1
+    f0: real(fact(0)) == 1 = by(arith, fa0)
+    a1a: x * H(0) - euler_mascheroni * x == x * 0 - euler_mascheroni * x = by(h0)
+    a1b: x * 0 - euler_mascheroni * x == -euler_mascheroni * x = ring
+    a1: x * H(0) - euler_mascheroni * x == -euler_mascheroni * x = by(a1a, a1b)
+    d1: exp(-euler_mascheroni * x) / x == exp(-euler_mascheroni * x) * real_inverse(x) = L.real_divide_def
+    l1: exp(-euler_mascheroni * x) / x * P(0) == exp(-euler_mascheroni * x) * real_inverse(x) * 1 = by(d1, p0)
+    r1: exp(x * H(0) - euler_mascheroni * x) * real(fact(0)) * real_inverse(R(0)) == exp(-euler_mascheroni * x) * 1 * real_inverse(x) = by(a1, f0, r0)
+    m1: exp(-euler_mascheroni * x) * real_inverse(x) * 1 == exp(-euler_mascheroni * x) * 1 * real_inverse(x) = ring
+    q0: q(0) = by(l1, r1, m1)
+    for k in nat:
+        if q(k):
+            le0: 0 <= Suc(k) = by(arith)
+            le1: 1 <= Suc(k) = by(arith)
+            ej: any(j == real(Suc(k)) for j in real) = by(witness=real(Suc(k)))
+            j = choose(ej)
+            je: j == real(Suc(k)) = auto
+            s1: real(1) <= real(Suc(k)) = by(arith)
+            j1: 1 <= j = by(arith, je, s1)
+            jnz: ~(j == 0) = by(arith, j1)
+            c = real_inverse(j)
+            jc: c * j == 1 = L.real_mul_linv
+            sp: P(Suc(k)) == P(k) * (exp(x / real(Suc(k))) / (1 + x / real(Suc(k)))) = L.product_natseg_snoc
+            sr: R(Suc(k)) == R(k) * (x + real(Suc(k))) = L.product_natseg_snoc
+            sh: H(Suc(k)) == H(k) + real_inverse(real(Suc(k))) = by(L.sum_Suc_natseg, L.if_P, arith)
+            fs: real(fact(Suc(k))) == real(Suc(k)) * real(fact(k)) = L.real_of_nat_fact_Suc
+            dj: x / j == x * c = L.real_divide_def
+            u1a: 1 + x / j == 1 + x * c = by(dj)
+            u1b: (j + x) * c == c * j + x * c = ring
+            u1c: c * j + x * c == 1 + x * c = by(jc)
+            u1: 1 + x / j == (j + x) * c = by(u1a, u1b, u1c)
+            u2: real_inverse((j + x) * c) == real_inverse(j + x) * real_inverse(c) = L.real_inv_mul
+            u3: real_inverse(c) == j = L.real_inv_inv
+            d2: exp(x / j) / (1 + x / j) == exp(x / j) * real_inverse(1 + x / j) = L.real_divide_def
+            t: exp(x / j) / (1 + x / j) == exp(x * c) * (real_inverse(j + x) * j) = by(d2, dj, u1, u2, u3)
+            tk: exp(x / real(Suc(k))) / (1 + x / real(Suc(k))) == exp(x * c) * (real_inverse(j + x) * j) = by(je, t)
+            hk: H(Suc(k)) == H(k) + c = by(sh, je)
+            a2a: x * H(Suc(k)) - euler_mascheroni * x == x * (H(k) + c) - euler_mascheroni * x = by(hk)
+            a2b: x * (H(k) + c) - euler_mascheroni * x == (x * H(k) - euler_mascheroni * x) + x * c = ring
+            a2: x * H(Suc(k)) - euler_mascheroni * x == (x * H(k) - euler_mascheroni * x) + x * c = by(a2a, a2b)
+            ea: exp((x * H(k) - euler_mascheroni * x) + x * c) == exp(x * H(k) - euler_mascheroni * x) * exp(x * c) = L.real_exp_add
+            a3: exp(x * H(Suc(k)) - euler_mascheroni * x) == exp(x * H(k) - euler_mascheroni * x) * exp(x * c) = by(a2, ea)
+            fk: real(fact(Suc(k))) == j * real(fact(k)) = by(fs, je)
+            c1: x + j == j + x = ring
+            rk: R(Suc(k)) == R(k) * (j + x) = by(sr, je, c1)
+            ri: real_inverse(R(k) * (j + x)) == real_inverse(R(k)) * real_inverse(j + x) = L.real_inv_mul
+            rik: real_inverse(R(Suc(k))) == real_inverse(R(k)) * real_inverse(j + x) = by(rk, ri)
+            E = exp(-euler_mascheroni * x) / x
+            W = exp(x * c) * (real_inverse(j + x) * j)
+            v1a: E * P(Suc(k)) == E * (P(k) * W) = by(sp, tk)
+            v1b: E * (P(k) * W) == (E * P(k)) * W = ring
+            v1: E * P(Suc(k)) == (E * P(k)) * (exp(x * c) * (real_inverse(j + x) * j)) = by(v1a, v1b)
+            v2: (E * P(k)) * (exp(x * c) * (real_inverse(j + x) * j)) == (exp(x * H(k) - euler_mascheroni * x) * real(fact(k)) * real_inverse(R(k))) * (exp(x * c) * (real_inverse(j + x) * j)) = by(q(k))
+            v3: (exp(x * H(k) - euler_mascheroni * x) * real(fact(k)) * real_inverse(R(k))) * (exp(x * c) * (real_inverse(j + x) * j)) == (exp(x * H(k) - euler_mascheroni * x) * exp(x * c)) * (j * real(fact(k))) * (real_inverse(R(k)) * real_inverse(j + x)) = ring
+            v4: exp(x * H(Suc(k)) - euler_mascheroni * x) * real(fact(Suc(k))) * real_inverse(R(Suc(k))) == (exp(x * H(k) - euler_mascheroni * x) * exp(x * c)) * (j * real(fact(k))) * (real_inverse(R(k)) * real_inverse(j + x)) = by(a3, fk, rik)
+            nx: q(Suc(k)) = by(v1, v2, v3, v4)
+    for k in nat:
+        assert q(k), by(induct(k))
+    qs: all(q(k) for k in nat) = auto
+    fin: q(n) = qs
+    return fin
+
+
+@theorem(theory="realgamma")
+def gamma_weierstrass(x: real):
+    show(tendsto_real(lambda n: exp(-euler_mascheroni * x) / x * product(nat_interval(1, n), lambda k: exp(x / real(k)) / (1 + x / real(k))), gamma(x), sequentially))
+
+    def D(n: nat):
+        return sum(nat_interval(1, n), lambda k: real_inverse(real(k))) - log(real(n))
+
+    em: tendsto_real(lambda n: sum(nat_interval(1, n), lambda k: real_inverse(real(k))) - log(real(n)), euler_mascheroni, sequentially) = L.euler_mascheroni
+    cg: tendsto_real(lambda n: euler_mascheroni, euler_mascheroni, sequentially) = L.reallim_const
+    d: tendsto_real(lambda n: sum(nat_interval(1, n), lambda k: real_inverse(real(k))) - log(real(n)) - euler_mascheroni, euler_mascheroni - euler_mascheroni, sequentially) = L.reallim_sub
+    gg: euler_mascheroni - euler_mascheroni == 0 = ring
+    d0: tendsto_real(lambda n: sum(nat_interval(1, n), lambda k: real_inverse(real(k))) - log(real(n)) - euler_mascheroni, 0, sequentially) = by(gg, d)
+    dx: tendsto_real(lambda n: x * (sum(nat_interval(1, n), lambda k: real_inverse(real(k))) - log(real(n)) - euler_mascheroni), x * 0, sequentially) = L.reallim_lmul
+    xz: x * 0 == real(0) = ring
+    dx0: tendsto_real(lambda n: x * (sum(nat_interval(1, n), lambda k: real_inverse(real(k))) - log(real(n)) - euler_mascheroni), 0, sequentially) = by(xz, dx)
+    ce: real_continuous(exp, atreal(0)) = L.real_continuous_at_exp
+    ex: tendsto_real(lambda n: exp(x * (sum(nat_interval(1, n), lambda k: real_inverse(real(k))) - log(real(n)) - euler_mascheroni)), exp(0), sequentially) = L.reallim_real_continuous_function(ce, dx0)
+    e1: exp(0) == 1 = L.real_exp_0
+    ex1: tendsto_real(lambda n: exp(x * (sum(nat_interval(1, n), lambda k: real_inverse(real(k))) - log(real(n)) - euler_mascheroni)), 1, sequentially) = by(e1, ex)
+    gl: tendsto_real(lambda n: power(real(n), x) * real(fact(n)) / product(nat_interval(0, n), lambda m: x + real(m)), gamma(x), sequentially) = L.gamma
+    pr: tendsto_real(lambda n: power(real(n), x) * real(fact(n)) / product(nat_interval(0, n), lambda m: x + real(m)) * exp(x * (sum(nat_interval(1, n), lambda k: real_inverse(real(k))) - log(real(n)) - euler_mascheroni)), gamma(x) * 1, sequentially) = L.reallim_mul
+    gm: gamma(x) * 1 == gamma(x) = L.real_mul_rid
+    pr1: tendsto_real(lambda n: power(real(n), x) * real(fact(n)) / product(nat_interval(0, n), lambda m: x + real(m)) * exp(x * (sum(nat_interval(1, n), lambda k: real_inverse(real(k))) - log(real(n)) - euler_mascheroni)), gamma(x), sequentially) = by(gm, pr)
+    for n in nat:
+        if 1 <= n:
+            en: any(p == real(n) for p in real) = by(witness=real(n))
+            p = choose(en)
+            pe: p == real(n) = auto
+            s1: real(1) <= real(n) = by(arith)
+            p1: 0 < p = by(arith, pe, s1)
+            H = sum(nat_interval(1, n), lambda k: real_inverse(real(k)))
+            R = product(nat_interval(0, n), lambda m: x + real(m))
+            F = real(fact(n))
+            el: exp(log(p)) == p = L.exp_log
+            rp: exp(log(p)) ^ x == exp(log(p) * x) = L.rpow_exp
+            pw: power(p, x) == exp(log(p) * x) = by(el, rp)
+            dv: power(p, x) * F / R == power(p, x) * F * real_inverse(R) = L.real_divide_def
+            ea: exp(log(p) * x + x * (H - log(p) - euler_mascheroni)) == exp(log(p) * x) * exp(x * (H - log(p) - euler_mascheroni)) = L.real_exp_add
+            a1: log(p) * x + x * (H - log(p) - euler_mascheroni) == x * H - euler_mascheroni * x = ring
+            E2 = exp(x * (H - log(p) - euler_mascheroni))
+            v1a: power(p, x) * F / R * E2 == exp(log(p) * x) * F * real_inverse(R) * E2 = by(dv, pw)
+            v1b: exp(log(p) * x) * F * real_inverse(R) * E2 == (exp(log(p) * x) * E2) * F * real_inverse(R) = ring
+            v1: power(p, x) * F / R * exp(x * (H - log(p) - euler_mascheroni)) == (exp(log(p) * x) * exp(x * (H - log(p) - euler_mascheroni))) * F * real_inverse(R) = by(v1a, v1b)
+            v2: exp(log(p) * x) * exp(x * (H - log(p) - euler_mascheroni)) == exp(x * H - euler_mascheroni * x) = by(ea, a1)
+            v3: power(p, x) * F / R * exp(x * (H - log(p) - euler_mascheroni)) == exp(x * H - euler_mascheroni * x) * F * real_inverse(R) = by(v1, v2)
+            w: exp(-euler_mascheroni * x) / x * product(nat_interval(1, n), lambda k: exp(x / real(k)) / (1 + x / real(k))) == exp(x * H - euler_mascheroni * x) * F * real_inverse(R) = L.gamma_weierstrass_prod
+            fin: power(real(n), x) * real(fact(n)) / product(nat_interval(0, n), lambda m: x + real(m)) * exp(x * (sum(nat_interval(1, n), lambda k: real_inverse(real(k))) - log(real(n)) - euler_mascheroni)) == exp(-euler_mascheroni * x) / x * product(nat_interval(1, n), lambda k: exp(x / real(k)) / (1 + x / real(k))) = by(v3, w, pe)
+    return L.seq_eventually_eq(fin, pr1)
+
+
+@theorem(theory="realgamma")
+def gamma_simple_poles(n: nat):
+    show(tendsto_real(lambda x: (x + real(n)) * gamma(x), power(-real(1), n) / real(fact(n)), atreal(-real(n))))
+
+    def q(k: nat):
+        return tendsto_real(lambda x: (x + real(k)) * gamma(x), power(-real(1), k) / real(fact(k)), atreal(-real(k)))
+
+    ez: any(z == 0 for z in nat) = by(witness=0)
+    z = choose(ez)
+    zz: z == 0 = auto
+    zo: real(z) == 0 = by(arith, zz)
+    # the base: x * gamma x = gamma (x + 1) tends to 1 at 0
+    for m in nat:
+        pm: real(0) <= real(m) = by(arith)
+        pos1: ~(1 + real(m) == 0) = by(arith, pm)
+    cg: real_continuous(gamma, atreal(1)) = L.real_continuous_atreal_gamma
+    tg: tendsto_real(gamma, gamma(1), atreal(1)) = by(L.real_continuous_atreal, cg)
+    g1: gamma(1) == 1 = L.gamma_1
+    tg1: tendsto_real(gamma, 1, atreal(1)) = by(g1, tg)
+    D1: all(implies(0 < e, any(0 < d and all(implies(0 < abs(x - 1), implies(abs(x - 1) < d, abs(gamma(x) - 1) < e)) for x in real) for d in real)) for e in real) = by(L.reallim_atreal, tg1)
+    for e in real:
+        if 0 < e:
+            ed: any(0 < d and all(implies(0 < abs(x - 1), implies(abs(x - 1) < d, abs(gamma(x) - 1) < e)) for x in real) for d in real) = D1
+            d = choose(ed)
+            dp: 0 < d = auto
+            hd: all(implies(0 < abs(x - 1), implies(abs(x - 1) < d, abs(gamma(x) - 1) < e)) for x in real) = auto
+            for x in real:
+                if 0 < abs(x - (-real(z))):
+                    if abs(x - (-real(z))) < d:
+                        s1: x - (-real(z)) == x + 1 - 1 = by(arith, zo)
+                        a: 0 < abs(x + 1 - 1) = by(s1, 0 < abs(x - (-real(z))))
+                        b: abs(x + 1 - 1) < d = by(s1, abs(x - (-real(z))) < d)
+                        c: abs(gamma(x + 1) - 1) < e = hd
+                        rec: gamma(x) == gamma(x + 1) / x = L.gamma_recurrence_alt
+                        x0: ~(x == 0) = by(arith, zo, 0 < abs(x - (-real(z))))
+                        xi: real_inverse(x) * x == 1 = L.real_mul_linv
+                        dv: gamma(x + 1) / x == gamma(x + 1) * real_inverse(x) = L.real_divide_def
+                        xz2: x + real(z) == x = by(arith, zo)
+                        v1: (x + real(z)) * gamma(x) == x * (gamma(x + 1) * real_inverse(x)) = by(xz2, rec, dv)
+                        v2: x * (gamma(x + 1) * real_inverse(x)) == (real_inverse(x) * x) * gamma(x + 1) = ring
+                        v3: (real_inverse(x) * x) * gamma(x + 1) == 1 * gamma(x + 1) = by(xi)
+                        v4: 1 * gamma(x + 1) == gamma(x + 1) = L.real_mul_lid
+                        v5: (x + real(z)) * gamma(x) == gamma(x + 1) = by(v1, v2, v3, v4)
+                        f1: fact(0) == 1 = L.fact_def_1
+                        f2: real(fact(0)) == 1 = by(arith, f1)
+                        p1: power(-real(1), 0) == 1 = L.real_nat_power_def_1
+                        pz1: power(-real(1), z) == 1 = by(zz, p1)
+                        fz1: real(fact(z)) == 1 = by(zz, f2)
+                        dd: real(1) / 1 == 1 = L.real_div_1
+                        fz: power(-real(1), z) / real(fact(z)) == 1 = by(pz1, fz1, dd)
+                        r: abs((x + real(z)) * gamma(x) - power(-real(1), z) / real(fact(z))) < e = by(v5, fz, c)
+            res0: any(0 < d1 and all(implies(0 < abs(x - (-real(z))), implies(abs(x - (-real(z))) < d1, abs((x + real(z)) * gamma(x) - power(-real(1), z) / real(fact(z))) < e)) for x in real) for d1 in real) = by(dp, r, witness=d)
+    qz: q(z) = by(L.reallim_atreal, res0)
+    q0: q(0) = by(qz, zz)
+    for k in nat:
+        if q(k):
+            ih: all(implies(0 < e, any(0 < d and all(implies(0 < abs(x - (-real(k))), implies(abs(x - (-real(k))) < d, abs((x + real(k)) * gamma(x) - power(-real(1), k) / real(fact(k))) < e)) for x in real) for d in real)) for e in real) = by(L.reallim_atreal, q(k))
+            es: real(Suc(k)) == real(k) + real(1) = L.real_of_nat_Suc
+            L1 = power(-real(1), k) / real(fact(k))
+            for e in real:
+                if 0 < e:
+                    ed: any(0 < d and all(implies(0 < abs(x - (-real(k))), implies(abs(x - (-real(k))) < d, abs((x + real(k)) * gamma(x) - L1) < e)) for x in real) for d in real) = ih
+                    d = choose(ed)
+                    dp: 0 < d = auto
+                    hd: all(implies(0 < abs(x - (-real(k))), implies(abs(x - (-real(k))) < d, abs((x + real(k)) * gamma(x) - L1) < e)) for x in real) = auto
+                    for x in real:
+                        if 0 < abs(x - (-real(Suc(k)))):
+                            if abs(x - (-real(Suc(k)))) < d:
+                                s1: x - (-real(Suc(k))) == x + 1 - (-real(k)) = by(arith, es)
+                                a: 0 < abs(x + 1 - (-real(k))) = by(s1, 0 < abs(x - (-real(Suc(k)))))
+                                b: abs(x + 1 - (-real(k))) < d = by(s1, abs(x - (-real(Suc(k)))) < d)
+                                c: abs((x + 1 + real(k)) * gamma(x + 1) - L1) < e = hd
+                    res1: any(0 < d1 and all(implies(0 < abs(x - (-real(Suc(k)))), implies(abs(x - (-real(Suc(k)))) < d1, abs((x + 1 + real(k)) * gamma(x + 1) - L1) < e)) for x in real) for d1 in real) = by(dp, c, witness=d)
+            shifted: tendsto_real(lambda x: (x + 1 + real(k)) * gamma(x + 1), L1, atreal(-real(Suc(k)))) = by(L.reallim_atreal, res1)
+            idl: tendsto_real(lambda x: x, -real(Suc(k)), atreal(-real(Suc(k)))) = L.reallim_atreal_id
+            s2: real(0) <= real(k) = by(arith)
+            nz: ~(-real(Suc(k)) == 0) = by(arith, es, s2)
+            prd: tendsto_real(Fn[real, real](lambda x: (x + 1 + real(k)) * gamma(x + 1) / x), L1 / (-real(Suc(k))), atreal(-real(Suc(k)))) = L.reallim_div
+            for x in real:
+                rec: gamma(x) == gamma(x + 1) / x = L.gamma_recurrence_alt
+                dv: gamma(x + 1) / x == gamma(x + 1) * real_inverse(x) = L.real_divide_def
+                dv2: (x + 1 + real(k)) * gamma(x + 1) / x == (x + 1 + real(k)) * gamma(x + 1) * real_inverse(x) = L.real_divide_def
+                c1: x + real(Suc(k)) == x + 1 + real(k) = by(arith, es)
+                v1: (x + real(Suc(k))) * gamma(x) == (x + 1 + real(k)) * (gamma(x + 1) * real_inverse(x)) = by(c1, rec, dv)
+                v2: (x + 1 + real(k)) * (gamma(x + 1) * real_inverse(x)) == (x + 1 + real(k)) * gamma(x + 1) * real_inverse(x) = ring
+                eqf: (x + 1 + real(k)) * gamma(x + 1) / x == (x + real(Suc(k))) * gamma(x) = by(v1, v2, dv2)
+            fe: Fn[real, real](lambda x: (x + 1 + real(k)) * gamma(x + 1) / x) == Fn[real, real](lambda x: (x + real(Suc(k))) * gamma(x)) = L.extension
+            prd2: tendsto_real(lambda x: (x + real(Suc(k))) * gamma(x), L1 / (-real(Suc(k))), atreal(-real(Suc(k)))) = by(fe, prd)
+            pw: power(-real(1), Suc(k)) == -real(1) * power(-real(1), k) = L.real_nat_power_def_2
+            fs: real(fact(Suc(k))) == real(Suc(k)) * real(fact(k)) = L.real_of_nat_fact_Suc
+            F = real(fact(k))
+            m = real(Suc(k))
+            w1: L1 == power(-real(1), k) * real_inverse(F) = L.real_divide_def
+            w2a: L1 / (-m) == L1 * real_inverse(-m) = L.real_divide_def
+            w2: real_inverse(-m) == -real_inverse(m) = L.real_inv_neg
+            w3: power(-real(1), Suc(k)) / real(fact(Suc(k))) == power(-real(1), Suc(k)) * real_inverse(real(fact(Suc(k)))) = L.real_divide_def
+            w4: real_inverse(m * F) == real_inverse(m) * real_inverse(F) = L.real_inv_mul
+            w5: power(-real(1), Suc(k)) / real(fact(Suc(k))) == (-real(1) * power(-real(1), k)) * (real_inverse(m) * real_inverse(F)) = by(w3, pw, fs, w4)
+            w6: (-real(1) * power(-real(1), k)) * (real_inverse(m) * real_inverse(F)) == (power(-real(1), k) * real_inverse(F)) * (-real_inverse(m)) = ring
+            val: L1 / (-m) == power(-real(1), Suc(k)) / real(fact(Suc(k))) = by(w2a, w1, w2, w5, w6)
+            nx: q(Suc(k)) = by(val, prd2)
+    for k in nat:
+        assert q(k), by(induct(k))
+    qs: all(q(k) for k in nat) = auto
+    fin: q(n) = qs
+    return fin
