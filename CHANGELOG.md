@@ -8,6 +8,10 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- **Five theorems imported from HOL Light** (library): dominated convergence and integration by
+  parts for absolutely integrable functions (`realintegral`), and that `gamma` is the limit of
+  Gauss's product, its reflection formula and Euler's original integral for it (`realgamma`).
+  They were stored without a proof.
 - **Nets are defined** (library, `metric`). `net`, `within`, `eventually`, `sequentially`,
   `netlimit`, `at_infinity` and `atreal` were types and constants without a meaning in HolPy.
   They are now defined as HOL Light does: a net is a family of sets closed under intersection

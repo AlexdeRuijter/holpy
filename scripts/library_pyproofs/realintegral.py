@@ -2206,3 +2206,25 @@ def real_monotone_convergence_increasing(f: Fn[nat, real, real], g: Fn[real, rea
     eq: real_integral(s, g1) == real_integral(s, g) = L.real_integral_spike(kn, same)
     lim: tendsto_real(lambda k1: real_integral(s, f(k1)), real_integral(s, g), sequentially) = by(eq, gl)
     return L.conjI(i2, lim)
+
+
+@theorem(theory="realintegral")
+def real_dominated_convergence(f: Fn[nat, Fn[real, real]], g: Fn[real, real], h: Fn[real, real], s: Set[real]):
+    given(hf=all(real_integrable_on(f(k), s) for k in nat), hh=real_integrable_on(h, s),
+          hb=all(all(implies(x in s, abs(f(k, x)) <= h(x)) for x in real) for k in nat),
+          hl=all(implies(x in s, tendsto_real(lambda k: f(k, x), g(x), sequentially)) for x in real))
+    show(real_integrable_on(g, s) and tendsto_real(lambda k: real_integral(s, f(k)), real_integral(s, g), sequentially))
+    return L.real_dominated_convergence_conj
+
+
+@theorem(theory="realintegral")
+def absolute_real_integration_by_parts(a: real, b: real, f: Fn[real, real], f1: Fn[real, real], g: Fn[real, real],
+                                       g1: Fn[real, real]):
+    given(ab=a <= b, h1=absolutely_real_integrable_on(f1, real_closed_interval(a, b)),
+          h2=absolutely_real_integrable_on(g1, real_closed_interval(a, b)),
+          h3=all(implies(x in real_closed_interval(a, b), has_real_integral(f1, f(x), real_closed_interval(a, x))) for x in real),
+          h4=all(implies(x in real_closed_interval(a, b), has_real_integral(g1, g(x), real_closed_interval(a, x))) for x in real))
+    show(absolutely_real_integrable_on(lambda x: f(x) * g1(x), real_closed_interval(a, b))
+         and absolutely_real_integrable_on(lambda x: f1(x) * g(x), real_closed_interval(a, b))
+         and real_integral(real_closed_interval(a, b), lambda x: f(x) * g1(x)) + real_integral(real_closed_interval(a, b), lambda x: f1(x) * g(x)) == f(b) * g(b) - f(a) * g(a))
+    return L.absolute_real_integration_by_parts_conj

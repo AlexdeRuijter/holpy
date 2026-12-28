@@ -632,5 +632,25 @@
   "realgamma.euler_has_real_integral_gamma": {
     "source": "hol_light",
     "name": "EULER_HAS_REAL_INTEGRAL_GAMMA"
+  },
+  "realintegral.real_dominated_convergence_conj": {
+    "source": "hol_light",
+    "name": "REAL_DOMINATED_CONVERGENCE"
+  },
+  "realintegral.absolute_real_integration_by_parts_conj": {
+    "source": "hol_light",
+    "name": "ABSOLUTE_REAL_INTEGRATION_BY_PARTS"
+  },
+  "realgamma.gamma": {
+    "source": "hol_light",
+    "name": "GAMMA"
+  },
+  "realgamma.gamma_reflection": {
+    "source": "hol_light",
+    "name": "GAMMA_REFLECTION"
+  },
+  "realgamma.euler_original_has_real_integral_gamma": {
+    "source": "hol_light",
+    "name": "EULER_ORIGINAL_HAS_REAL_INTEGRAL_GAMMA"
   }
 }
