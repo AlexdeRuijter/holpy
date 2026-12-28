@@ -9,7 +9,7 @@ from holpy.integral import rules
 from holpy.integral import calc
 from holpy.integral import latex
 from holpy.integral import context
-from holpy.integral.poly import from_poly, to_poly
+from holpy.integral.poly import from_poly, normalize, to_poly
 
 a = Symbol('a', [CONST])
 b = Symbol('b', [CONST])
@@ -102,7 +102,7 @@ class DividePolynomial(AlgorithmRule):
         
         mapping2 = match(e_body, pat2)
         if mapping2 is not None:
-            c_value = mapping2[c].val
+            c_value = mapping2['c'].val
             if c_value > 0 or not isinstance(c_value, int):
                 return e, None
 
@@ -730,13 +730,13 @@ class HeuristicElimQuadratic(HeuristicRule):
 
         quadratic_patterns = [
             (x + (x^Const(2)), lambda m: (Const(0), Const(1), Const(1))),
-            (x + a * (x^Const(2)), lambda m: (Const(0), Const(1), m[a])),
-            (b * x + a * (x^Const(2)), lambda m: (Const(0), m[b], m[a])),
-            (c + x + (x^Const(2)), lambda m: (m[c], Const(1), Const(1))),
-            (c + x + a * (x^Const(2)), lambda m: (m[c], Const(1), m[a])),
-            (c + b * x + (x^Const(2)), lambda m: (m[c], m[b], Const(1))),
-            (c + b * x + a*(x^Const(2)), lambda m: (m[c], m[b], m[a])),
-            (c + (x ^ Const(2)), lambda m: (m[c], Const(0), Const(1))),
+            (x + a * (x^Const(2)), lambda m: (Const(0), Const(1), m['a'])),
+            (b * x + a * (x^Const(2)), lambda m: (Const(0), m['b'], m['a'])),
+            (c + x + (x^Const(2)), lambda m: (m['c'], Const(1), Const(1))),
+            (c + x + a * (x^Const(2)), lambda m: (m['c'], Const(1), m['a'])),
+            (c + b * x + (x^Const(2)), lambda m: (m['c'], m['b'], Const(1))),
+            (c + b * x + a*(x^Const(2)), lambda m: (m['c'], m['b'], m['a'])),
+            (c + (x ^ Const(2)), lambda m: (m['c'], Const(0), Const(1))),
         ]
 
         quadratic_terms = []
@@ -777,11 +777,11 @@ class HeuristicTrigSubstitution(HeuristicRule):
         x = Symbol('x', [VAR])
 
         pats = [
-            (a + (x ^ Const(2)), lambda m: (m[a], Const(1))),
-            (a + b * (x ^ Const(2)), lambda m: (m[a], m[b])),
-            (a - b * (x ^ Const(2)), lambda m: (m[a], Const(-(m[b].val)))),
-            (a + -(x ^ Const(2)), lambda m: (m[a], Const(-1))),
-            (a - (x ^ Const(2)), lambda m: (m[a], Const(-1)))
+            (a + (x ^ Const(2)), lambda m: (m['a'], Const(1))),
+            (a + b * (x ^ Const(2)), lambda m: (m['a'], m['b'])),
+            (a - b * (x ^ Const(2)), lambda m: (m['a'], Const(-(m['b'].val)))),
+            (a + -(x ^ Const(2)), lambda m: (m['a'], Const(-1))),
+            (a - (x ^ Const(2)), lambda m: (m['a'], Const(-1)))
         ]
 
         all_subterms = []
@@ -797,13 +797,13 @@ class HeuristicTrigSubstitution(HeuristicRule):
             a, b = a.val, b.val
             assert not a < 0 or not b < 0, "Invalid value: a=%s, b=%s" % (a, b)
             if a > 0 and b > 0:
-                subst = Op("^", Const(Fraction(a, b)), Const(Fraction(1,2))).normalize() * tan(new_var)
+                subst = normalize(sqrt(Const(Fraction(a, b))), ctx.get_conds()) * tan(new_var)
                 
             elif a > 0 and b < 0:
-                subst = Op("^", Const(Fraction(a, -b)), Const(Fraction(1,2))).normalize() * sin(new_var)
+                subst = normalize(sqrt(Const(Fraction(a, -b))), ctx.get_conds()) * sin(new_var)
             
             elif a < 0 and b > 0:
-                subst = Op("^", Const(Fraction(-a, b)), Const(Fraction(1,2))).normalize() * sec(new_var)
+                subst = normalize(sqrt(Const(Fraction(-a, b))), ctx.get_conds()) * sec(new_var)
             new_integral = rules.SubstitutionInverse(str(new_var), subst).eval(e, ctx=ctx)
             step = [calc.SubstitutionInverseStep(new_integral, str(new_var), subst)]
             res.append((new_integral, step))
@@ -826,7 +826,7 @@ class HeuristicExpandPower(HeuristicRule):
 
         expand_expr = e
         for s, l, _ in subexpr:
-            base = to_poly(s.args[0])
+            base = to_poly(s.args[0], ctx.get_conds())
             exp = s.args[1].val
             if isinstance(exp, int) and exp > 1 and exp <= 3:
                 pw = base
@@ -1261,7 +1261,7 @@ def perform_steps(node):
                 }
             })
         elif step.reason == "Unfold power":
-            rule = rules.UnfoldPower()
+            rule = rules.ExpandPolynomial()
             current = rules.OnLocation(rule, loc).eval(current, ctx=ctx)
             real_steps.append({
                 "text": str(current),
@@ -1298,7 +1298,7 @@ def perform_steps(node):
             raise NotImplementedError(step.reason)
 
     last_expr = parse_expr(real_steps[-1]["text"])
-    if last_expr.is_constant() and last_expr.normalize() == last_expr:
+    if last_expr.is_constant() and normalize(last_expr, ctx.get_conds()) == last_expr:
         return real_steps
     final_expr = rules.FullSimplify().eval(last_expr, ctx=ctx)
     real_steps.append({

@@ -3,91 +3,100 @@
 import unittest
 
 from holpy.integral.parser import parse_expr
-from holpy.integral import slagle, expr, rules
+from holpy.integral import slagle, rules
+from holpy.integral.tests.numeric import same_value
+
+
+def simplify(e):
+    """Simplify e the way slagle.OrNode.expand does after each rule."""
+    return rules.FullSimplify().eval(e, slagle.ctx)
 
 
 class SlagleTest(unittest.TestCase):
-    @unittest.expectedFailure  # WS5-A7: stale expectation; CommonIntegral not applying, see docs/integral_test_triage.md
+    def checkAlgorithm(self, rule, test_data):
+        """The rule gives exactly the printed result, which has the value of the input."""
+        for v, v_res in test_data:
+            with self.subTest(v=v):
+                v = parse_expr(v)
+                res = rule.eval(v)[0]
+                self.assertEqual(str(res), v_res)
+                self.assertTrue(same_value(v, res))
+
+    def checkHeuristic(self, rule, test_data):
+        """After simplification the rule gives exactly the printed results, all with the value of
+        the input."""
+        for v, v_res in test_data:
+            with self.subTest(v=v):
+                v = parse_expr(v)
+                res = [simplify(r) for r, _ in rule.eval(v)]
+                self.assertEqual([str(r) for r in res], v_res)
+                for r in res:
+                    self.assertTrue(same_value(v, r))
+
     def testCommonIntegral(self):
         test_data = [
-            ('INT y:[tan(2),tan(1)]. (y ^ 2 + 1) ^ -1', '[atan(y)]_y=tan(2),tan(1)'),
+            ('INT y:[tan(2),tan(1)]. 1 / (y ^ 2 + 1)', '[atan(y)]_y=tan(2),tan(1)'),
             ('INT y:[tan(2),tan(1)]. 1', '[y]_y=tan(2),tan(1)'),
         ]
 
-        for v, v_res in test_data:
-            v = parse_expr(v)
-            self.assertEqual(str(slagle.CommonIntegral().eval(v)[0]), v_res)
+        self.checkAlgorithm(slagle.CommonIntegral(), test_data)
 
-    @unittest.expectedFailure  # WS5-A7: KeyError on Symbol mapping; stale source, see docs/integral_test_triage.md
+    @unittest.expectedFailure  # missing feature: rules.PolynomialDivision (divide a polynomial by a polynomial)
     def testDividePolynomial(self):
-        test_data = [
-            ('INT y:[tan(2),tan(1)]. -y ^ 4 * (1 + y ^ 2) ^ -1',
-             'INT y:[tan(2),tan(1)]. -((y ^ 2 + 1) ^ (-1)) - y ^ 2 + 1'),
-        ]
+        v = parse_expr('INT y:[tan(2),tan(1)]. -y ^ 4 * (1 + y ^ 2) ^ -1')
+        v_res = parse_expr('INT y:[tan(2),tan(1)]. 1 - y ^ 2 - 1 / (y ^ 2 + 1)')
+        res = slagle.DividePolynomial().eval(v)[0]
+        self.assertEqual(simplify(res), simplify(v_res))
 
-        for v, v_res in test_data:
-            v = parse_expr(v)
-            self.assertEqual(str(slagle.DividePolynomial().eval(v)[0]), v_res)
-
-    @unittest.expectedFailure  # WS5-A7: stale expectation; .normalize removed, see docs/integral_test_triage.md
     def testHalfAngleIdentity(self):
         test_data = [
-            ('INT x:[0, pi/2]. sin(2*x) * cos(2*x)', 'INT x:[0,1/2 * pi]. 1/2 * sin(4 * x)'),
-            ('INT x:[0, pi/2]. sin(x) ^ 2', 'INT x:[0,1/2 * pi]. -1/2 * cos(2 * x) + 1/2'),
-            ('INT x:[0, pi/2]. cos(x) ^ 2', 'INT x:[0,1/2 * pi]. 1/2 * cos(2 * x) + 1/2')
+            ('INT x:[0, pi/2]. sin(2*x) * cos(2*x)', 'INT x:[0,pi / 2]. 1/2 * sin(2 * (2 * x))'),
+            ('INT x:[0, pi/2]. sin(x) ^ 2', 'INT x:[0,pi / 2]. 1/2 - 1/2 * cos(2 * x)'),
+            ('INT x:[0, pi/2]. cos(x) ^ 2', 'INT x:[0,pi / 2]. 1/2 + 1/2 * cos(2 * x)')
         ]
 
-        for v, v_res in test_data:
-            v = parse_expr(v)
-            self.assertEqual(str(slagle.HalfAngleIdentity().eval(v)[0]), v_res)
+        self.checkAlgorithm(slagle.HalfAngleIdentity(), test_data)
 
-    @unittest.expectedFailure  # WS5-A7: stale expectation; .normalize removed, see docs/integral_test_triage.md
     def testLinearity(self):
         test_data = [
             ('INT x:[1, 2]. 3*x', '3 * (INT x:[1,2]. x)'),
-            ('INT x:[1, 2]. 3*x + exp(x)', '(INT x:[1,2]. exp(x)) + 3 * (INT x:[1,2]. x)'),
+            ('INT x:[1, 2]. 3*x + exp(x)', '3 * (INT x:[1,2]. x) + (INT x:[1,2]. exp(x))'),
             ('INT x:[1, 2]. x*exp(x)', 'INT x:[1,2]. x * exp(x)'),
             ('INT x:[1, 2]. 4*exp(x) - sin(x)', '4 * (INT x:[1,2]. exp(x)) - (INT x:[1,2]. sin(x))')
         ]
 
-        for v, v_res in test_data:
-            v = parse_expr(v)
-            self.assertEqual(str(slagle.Linearity().eval(v)[0]), v_res)            
+        self.checkAlgorithm(slagle.Linearity(), test_data)
 
-    @unittest.expectedFailure  # WS5-A7: stale expectation; .normalize removed, see docs/integral_test_triage.md
     def testTrigIdentity(self):
         test_data = [
             ('INT u:[0,1/2 * pi]. cos(u) * (1 + -1 * sin(u) ^ 2) ^ (1/2)',
-             'INT u:[0,1/2 * pi]. cos(u) * abs(cos(u))'),
+             'INT u:[0,1/2 * pi]. cos(u) * (1 * cos(u) ^ 2) ^ (1/2)'),
             ('INT u:[0,1/2 * pi]. cos(u) * (1 + -1 * cos(u) ^ 2) ^ (1/2)',
-             'INT u:[0,1/2 * pi]. cos(u) * abs(sin(u))'),
-            ('INT u:[0,1/2 * pi]. 6 + (-6) * sin(x) ^ 2', 'INT u:[0,1/2 * pi]. 6 * cos(x) ^ 2'),
-            ('INT u:[0,1/2 * pi]. 6 + (-5) * sin(x) ^ 2', 'INT u:[0,1/2 * pi]. -5 * sin(x) ^ 2 + 6')
+             'INT u:[0,1/2 * pi]. cos(u) * (1 * sin(u) ^ 2) ^ (1/2)'),
+            ('INT u:[0,1/2 * pi]. 6 + (-6) * sin(u) ^ 2', 'INT u:[0,1/2 * pi]. 6 * cos(u) ^ 2'),
+            ('INT u:[0,1/2 * pi]. 6 + (-5) * sin(u) ^ 2', 'INT u:[0,1/2 * pi]. 6 + -5 * sin(u) ^ 2')
         ]
 
-        for v, v_res in test_data:
-            v = parse_expr(v)
-            self.assertEqual(str(slagle.TrigIdentity().eval(v)[0]), v_res)
+        self.checkAlgorithm(slagle.TrigIdentity(), test_data)
 
-    @unittest.expectedFailure  # WS5-A7: missing rule ElimAbs, see docs/integral_test_triage.md
+    @unittest.expectedFailure  # missing feature: rules.ElimAbs (find where the argument of abs changes sign)
     def testElimAbs(self):
         test_data = [
-            ("INT x:[0, 1]. abs(-x)", "INT x:[0,1]. --x"),
+            ("INT x:[0, 1]. abs(-x)", "INT x:[0,1]. x"),
             ("INT x:[0, pi/2]. abs(sin(x)) + 1", "INT x:[0,pi / 2]. sin(x) + 1"),
             ("INT x:[-pi/2, pi/2]. abs(sin(x))", "(INT x:[0,pi / 2]. sin(x)) + (INT x:[-pi / 2,0]. -sin(x))"),
-            ]
+        ]
         for v, v_res in test_data:
-            v = parse_expr(v)
-            self.assertEqual(str(slagle.ElimAbsRule().eval(v)[0]), v_res)
+            res = slagle.ElimAbsRule().eval(parse_expr(v))[0]
+            self.assertEqual(simplify(res), simplify(parse_expr(v_res)))
 
-    @unittest.expectedFailure  # WS5-A7: missing rule ElimAbs and .normalize removed, see docs/integral_test_triage.md
-    def testElimAbs2(self):
-        test_data = ("INT x:[-pi/2, pi/2]. abs(sin(x))", "2 * (INT x:[0,pi / 2]. sin(x))")
-        v = parse_expr(test_data[0])
-        v = rules.FullSimplify().eval(v)
-        v = rules.ElimAbs().eval(v)
-        v = rules.OnLocation(rules.ElimAbs(), '1').eval(v)
-        self.assertEqual(str(v), test_data[1])
+    def testElimAbsSplit(self):
+        """abs is eliminated once the region is split where its argument changes sign."""
+        v = parse_expr("INT x:[-pi/2, pi/2]. abs(sin(x))")
+        self.assertIn("abs", str(simplify(v)))
+        res = simplify(rules.SplitRegion(parse_expr("0")).eval(v, slagle.ctx))
+        self.assertEqual(str(res), "-(INT x:[-(pi / 2),0]. sin(x)) + (INT x:[0,pi / 2]. sin(x))")
+        self.assertTrue(same_value(res, parse_expr("2")))
 
     # def testTrigFunction(self):
     #     test_data = [
@@ -107,53 +116,41 @@ class SlagleTest(unittest.TestCase):
             ('INT x:[0,1].tan(x)', 'INT c:[0,tan(1)]. c * (1 + c ^ 2) ^ -1'),
         ]
 
-    @unittest.expectedFailure  # WS5-A7: stale expectation; .normalize removed, see docs/integral_test_triage.md
     def testHeuristicSubstitution(self):
         test_data = [
-            ('INT x:[1,2]. tan(x)^4',
-             ['INT u:[tan(2),tan(1)]. -(u ^ 4 * (u ^ 2 + 1) ^ (-1))']),
+            ('INT x:[0,1]. tan(x)^4', ['INT u:[0,tan(1)]. u ^ 4 / (u ^ 2 + 1)']),
         ]
 
-        for v, v_res in test_data:
-            v = parse_expr(v)
-            self.assertEqual([str(r)
-                              for r, _ in slagle.HeuristicSubstitution().eval(v)], v_res)
+        self.checkHeuristic(slagle.HeuristicSubstitution(), test_data)
 
-    @unittest.expectedFailure  # WS5-A7: KeyError on Symbol mapping; stale source, see docs/integral_test_triage.md
+    def testHeuristicSubstitutionPole(self):
+        """tan has a pole at pi / 2, so the integral diverges and u = tan(x) must not be used."""
+        v = parse_expr('INT x:[1,2]. tan(x)^4')
+        self.assertEqual(slagle.HeuristicSubstitution().eval(v), [])
+
     def testHeuristicElimQuadratic(self):
         test_data = [
             ('INT x:[0,1]. x / (sqrt(5 + 2 * x + x ^ 2))',
-             'INT u:[1,2]. (u - 1) * (u ^ 2 + 4) ^ (-1/2)'),
+             ['INT u:[1,2]. (u - 1) / sqrt(u ^ 2 + 4)']),
         ]
 
-        for v, v_res in test_data:
-            v = parse_expr(v)
-            self.assertEqual([str(r)
-                              for r, _ in slagle.HeuristicElimQuadratic().eval(v)], [v_res])
+        self.checkHeuristic(slagle.HeuristicElimQuadratic(), test_data)
 
-    @unittest.expectedFailure  # WS5-A7: KeyError on Symbol mapping; stale source, see docs/integral_test_triage.md
     def testHeuristicTrigSubstitution(self):
         test_data = [
             ('INT x:[-1/2,1/2]. x^4/(1-x^2)^(5/2)',
-             ['INT u:[-1/6 * pi,1/6 * pi]. cos(u) * sin(u) ^ 4 * (-(sin(u) ^ 2) + 1) ^ (-5/2)']),
+             ['INT u:[-(pi / 6),pi / 6]. cos(u) * sin(u) ^ 4 / (-(sin(u) ^ 2) + 1) ^ (5/2)']),
         ]
 
-        for v, v_res in test_data:
-            v = parse_expr(v)
-            self.assertEqual([str(e)
-                              for e, _ in slagle.HeuristicTrigSubstitution().eval(v)], v_res)
+        self.checkHeuristic(slagle.HeuristicTrigSubstitution(), test_data)
 
-    @unittest.expectedFailure  # WS5-A7: TypeError missing conds; stale source, see docs/integral_test_triage.md
     def testHeuristicExpandPower(self):
         test_data = [
             ('INT x:[0,1]. x * (x ^ (1/2) + x ^ (-1/2)) ^ 2',
-             ['INT x:[0,1]. x * (x ^ (-1) + x + 2)']),
+             ['INT x:[0,1]. x * (1 / x + x + 2)']),
         ]
 
-        for v, v_res in test_data:
-            v = parse_expr(v)
-            self.assertEqual([str(r)
-                              for r, _ in slagle.HeuristicExpandPower().eval(v)], v_res)
+        self.checkHeuristic(slagle.HeuristicExpandPower(), test_data)
 
     # def testHeuristicExponentBase(self):
     #     test_data = [

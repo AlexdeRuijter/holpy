@@ -17,8 +17,9 @@ from holpy.integral import limits
 from holpy.integral import norm
 from holpy.integral.context import Context
 from holpy.integral import poly
-from holpy.integral.poly import from_poly, to_poly, normalize
-from holpy.integral.conditions import Conditions
+from holpy.integral.poly import from_poly, to_poly, normalize, normalize_constant
+from holpy.integral.conditions import Conditions, limit_condition
+from holpy.integral.interval import Interval
 
 
 def deriv(var: str, e: Expr, ctx: Context) -> Expr:
@@ -98,10 +99,7 @@ def deriv(var: str, e: Expr, ctx: Context) -> Expr:
                 return normal(-expr.csc(x) * expr.cot(x) * rec(x))
             elif e.func_name == "cot":
                 x, = e.args
-                return normal(-(expr.csc(x) ^ Const(2)))
-            elif e.func_name == "cot":
-                x, = e.args
-                return normal(-(sin(x) ^ Const(-2)) * rec(x))
+                return normal(-(expr.csc(x) ^ Const(2)) * rec(x))
             elif e.func_name == "log":
                 x, = e.args
                 return normal(rec(x) / x)
@@ -126,7 +124,7 @@ def deriv(var: str, e: Expr, ctx: Context) -> Expr:
                 return normal(-(rec(x) / expr.sqrt(Const(1) - (x ^ Const(2)))))
             elif e.func_name == "acot":
                 x, = e.args
-                return normal(-rec(x)) / (Const(1) + x ^ Const(2))
+                return normal(-(rec(x) / (Const(1) + (x ^ Const(2)))))
             elif e.func_name == "binom":
                 # Arguments should be integers
                 assert not e.contains_var(var), "deriv: binom applied to real variables"
@@ -138,7 +136,7 @@ def deriv(var: str, e: Expr, ctx: Context) -> Expr:
                           + e.body.subst(e.var, e.upper) * rec(e.upper)
                           - e.body.subst(e.var, e.lower) * rec(e.lower))
         elif e.is_limit():
-            return Limit(e.var, e.lim, rec(e.body))
+            return Limit(e.var, e.lim, rec(e.body), e.drt)
         elif e.is_summation():
             return Summation(e.index_var, e.lower, e.upper, rec(e.body))
         elif e.is_inf():
@@ -163,6 +161,9 @@ class BadPart:
     def __hash__(self):
         return hash((self.e, self.conds))
 
+    def __str__(self):
+        return "%s when %s" % (self.e, self.conds)
+
     def export(self):
         res = {
             'expr': str(self.e),
@@ -170,115 +171,154 @@ class BadPart:
         }
         return res
 
-def check_wellformed(e: Expr, conds: Conditions) -> bool:
-    bad_parts: Set['BadPart'] = set()
-    def rec(e:Expr, conds:Conditions):
-        nonlocal bad_parts
-        if e.is_var() or e.is_const():
-            return (True, set())
-        elif e.is_op():
+def integer_exponents(e: Expr) -> List[Expr]:
+    """Conditions isInt(n) for the variables n in e that occur as (-1) ^ n.
+
+    Such a power has a value for integers n only, so writing it down says that n is an integer.
+    """
+    res = []
+    for sub, _ in e.find_subexpr_pred(
+            lambda t: t.is_power() and t.args[1].is_var() and t.args[0].is_evaluable()):
+        if expr.eval_expr(sub.args[0]) < 0 and expr.is_int(sub.args[1]) not in res:
+            res.append(expr.is_int(sub.args[1]))
+    return res
+
+
+def check_wellformed(e: Expr, conds: Conditions) -> Tuple[bool, Set[BadPart]]:
+    """Whether every part of e has a value under conds, with the parts for which this is not known.
+
+    A variable n in (-1) ^ n is taken to be an integer. The body of a limit is not checked: it only
+    has to have a value near the limit point.
+    """
+    conds_int = Conditions(conds)
+    for cond in integer_exponents(e):
+        conds_int.add_condition(cond)
+    bad_parts = {BadPart(part.e, Conditions(c for c in part.conds.data if not is_int_cond(c)))
+                 for part in undefined_parts(e, conds_int) if not is_int_cond(part.e)}
+    return len(bad_parts) == 0, bad_parts
+
+
+def is_int_cond(cond: Expr) -> bool:
+    return cond.is_fun() and cond.func_name == 'isInt'
+
+
+def undefined_parts(e: Expr, conds: Conditions) -> Set[BadPart]:
+    """The parts of e for which it does not follow from conds that they have a value."""
+    bad_parts: Set[BadPart] = set()
+
+    def require(op: str, a: Expr, b: Expr, conds: Conditions):
+        cond = Op(op, a, b)
+        if op == '!=':
+            ok = conds.is_not_equal(a, b)
+        else:
+            ok = conds.check_condition(cond)
+        if not ok:
+            bad_parts.add(BadPart(cond, conds))
+
+    def rec(e: Expr, conds: Conditions):
+        if e.is_op():
             for arg in e.args:
-                flag, tmp = rec(arg, conds)
-                if not flag:
-                    bad_parts.union(tmp)
+                rec(arg, conds)
             if e.is_divides():
-                flag = conds.is_nonzero(e.args[1])
-                if flag and len(bad_parts) == 0:
-                    return (True, set())
-                elif not flag:
-                    if e.args[1].is_fun():
-                        if e.args[1].func_name == 'sqrt':
-                            bad_parts.remove(BadPart(Op('>=', e.args[1].args[0], Const(0)), conds))
-                            bad_parts.add(BadPart(Op('>', e.args[1].args[0], Const(0)), conds))
-                        elif e.args[1].func_name == 'log':
-                            bad_parts.remove(BadPart(Op('>', e.args[1].args[0], Const(0)), conds))
-                            bad_parts.add(BadPart(Op('>', e.args[1].args[0], Const(1)), conds))
-                        else:
-                            bad_parts.add(BadPart(Op("!=", e.args[1], Const(0)), conds))
-                    else:
-                        bad_parts.add(BadPart(Op("!=", e.args[1], Const(0)), conds))
-            else:
-                # TODO: add checks for power
-                if len(bad_parts) == 0:
-                    return (True, set())
+                a = e.args[1]
+                if a.is_fun() and a.func_name == 'sqrt':
+                    bad_parts.discard(BadPart(Op('>=', a.args[0], Const(0)), conds))
+                    require('>', a.args[0], Const(0), conds)
+                else:
+                    require('!=', a, Const(0), conds)
+            elif e.is_power():
+                rec_power(e.args[0], e.args[1], conds)
         elif e.is_fun():
             for arg in e.args:
-                flag, tmp = check_wellformed(arg, conds)
-                if not flag:
-                    bad_parts.union(tmp)
-            if e.func_name == 'log':
-                if conds.is_positive(e.args[0]):
-                    return (True, set())
-                else:
-                    bad_parts.add(BadPart(Op(">", e.args[0], Const(0)),conds))
-            elif e.func_name == 'sqrt':
-                if conds.is_not_negative(e.args[0]):
-                    return (True, set())
-                else:
-                    bad_parts.add(BadPart(Op(">=", e.args[0], Const(0)), conds))
-            if len(bad_parts) == 0:
-                return (True,set())
+                rec(arg, conds)
+            if len(e.args) == 1:
+                a, = e.args
+                if e.func_name == 'log':
+                    require('>', a, Const(0), conds)
+                elif e.func_name == 'sqrt':
+                    require('>=', a, Const(0), conds)
+                elif e.func_name in ('tan', 'sec'):
+                    require('!=', expr.cos(a), Const(0), conds)
+                elif e.func_name in ('cot', 'csc'):
+                    require('!=', sin(a), Const(0), conds)
+                elif e.func_name in ('asin', 'acos'):
+                    require('>=', a, Const(-1), conds)
+                    require('<=', a, Const(1), conds)
         elif e.is_integral():
+            rec(e.lower, conds)
+            rec(e.upper, conds)
             conds2 = Conditions(conds)
             if e.lower != NEG_INF:
                 conds2.add_condition(expr.Op(">", Var(e.var), e.lower))
             if e.upper != POS_INF:
                 conds2.add_condition(expr.Op("<", Var(e.var), e.upper))
-            f1, tmp1 = check_wellformed(e.lower, conds)
-            f2, tmp2 = check_wellformed(e.upper, conds)
-            f3, tmp3 = check_wellformed(e.body, conds2)
-            if f1 and f2 and f3 and len(bad_parts) == 0:
-                return (True, set())
-            bad_parts = bad_parts.union(tmp1)
-            bad_parts = bad_parts.union(tmp2)
-            bad_parts = bad_parts.union(tmp3)
-        elif e.is_deriv():
-            f, tmp = check_wellformed(e.body, conds)
-            if f:
-                return (True, set())
-            else:
-                bad_parts = bad_parts.union(tmp)
+            rec(e.body, conds2)
+        elif e.is_deriv() or e.is_indefinite_integral():
+            rec(e.body, conds)
         elif e.is_summation():
             conds2 = Conditions(conds)
-            # TODO: add integer constraint to index variable
+            conds2.add_condition(expr.is_int(Var(e.index_var)))
             if e.lower != NEG_INF:
                 conds2.add_condition(expr.Op(">=", Var(e.index_var), e.lower))
             if e.upper != POS_INF:
                 conds2.add_condition(expr.Op("<=", Var(e.index_var), e.upper))
-            f, tmp = check_wellformed(e.body, conds2)
-            if f and len(bad_parts) == 0:
-                return (True, set())
+            rec(e.body, conds2)
+
+    def rec_power(a: Expr, p: Expr, conds: Conditions):
+        """Condition for a ^ p to have a value."""
+        if conds.is_positive(a):
+            return
+        if p.is_evaluable():
+            q = normalize_constant(p)
+            if q.is_uminus() and q.args[0].is_const():
+                q = Const(-q.args[0].val)
+            if q.is_const() and Fraction(q.val).denominator % 2 == 1:
+                # Defined for negative a as well
+                if q.val < 0:
+                    require('!=', a, Const(0), conds)
+            elif expr.eval_expr(p) > 0:
+                require('>=', a, Const(0), conds)
+            else:
+                require('>', a, Const(0), conds)
+        elif conds.is_integer(p):
+            if not conds.is_not_negative(p):
+                require('!=', a, Const(0), conds)
+        elif conds.is_negative(a):
+            bad_parts.add(BadPart(expr.is_int(p), conds))
+        elif conds.is_positive(p):
+            require('>=', a, Const(0), conds)
         else:
-            if len(bad_parts) == 0:
-                return (True, set())
-        return (False, bad_parts)
-    return rec(e, conds)
-    # if e.is_var() or e.is_const():
-    #     return True
-    # elif e.is_op():
-    #     for arg in e.args:
-    #         if not check_wellformed(arg, conds):
-    #             return False
-    #     if e.is_divides():
-    #         if conds.is_nonzero(e.args[1]):
-    #             return True
-    #         return False
-    #     else:
-    #         # TODO: add checks for power
-    #         return True
-    # elif e.is_fun():
-    #     for arg in e.args:
-    #         if not check_wellformed(arg, conds):
-    #             return False
-    #     return True
-    # elif e.is_integral():
-    #     conds2 = Conditions(conds)
-    #     conds2.add_condition(expr.Op(">", Var(e.var), e.lower))
-    #     conds2.add_condition(expr.Op("<", Var(e.var), e.upper))
-    #     return check_wellformed(e.lower, conds) and check_wellformed(e.upper, conds) and \
-    #            check_wellformed(e.body, conds2)
-    # else:
-    #     return True
+            require('>', a, Const(0), conds)
+
+    rec(e, conds)
+    return bad_parts
+
+
+def check_rewrite_defined(source: Expr, target: Expr, conds: Conditions) -> bool:
+    """Whether target has a value wherever source has one."""
+    conds = Conditions(conds)
+    for cond in integer_exponents(source):
+        conds.add_condition(cond)
+    return undefined_parts(target, conds) <= undefined_parts(source, conds)
+
+
+def antiderivative_defined(e: Expr, F: Expr, ctx: Context) -> bool:
+    """Whether F has a value everywhere between the bounds of the definite integral e.
+
+    Then F is continuous there, and the integral is the difference of F at the bounds. The bounds
+    themselves are not checked, since the integral is improper there and F is replaced by its limit.
+    """
+    outer = ctx.get_conds()
+    lower, upper = (Interval.point(b) if b.is_inf() else outer.get_bounds_for_expr(b)
+                    for b in (e.lower, e.upper))
+    # Conditions on a free variable of the same name say nothing about the integration variable
+    conds = Conditions(cond for cond in outer.data if not cond.contains_var(e.var))
+    start = min(lower.start, upper.start, key=expr.eval_expr)
+    end = max(lower.end, upper.end, key=expr.eval_expr)
+    conds.add_condition(Op(">", Var(e.var), start))
+    conds.add_condition(Op("<", Var(e.var), end))
+    return check_wellformed(F, conds)[0]
+
 
 class Rule:
     """
@@ -411,7 +451,7 @@ class Linearity(Rule):
                     return e
             elif e.is_limit():
                 if e.body.is_uminus():
-                    return -Limit(e.var, e.lim, e.body.args[0])
+                    return -Limit(e.var, e.lim, e.body.args[0], e.drt)
                 elif e.body.is_times() or e.body.is_divides():
                     num_factors, denom_factors = decompose_expr_factor(e.body)
                     b, c = Const(1), Const(1)
@@ -425,7 +465,7 @@ class Linearity(Rule):
                             c = c / f
                         else:
                             b = b / f
-                    return c * Limit(e.var, e.lim, b)
+                    return c * Limit(e.var, e.lim, b, e.drt)
                 else:
                     return e
             elif e.is_summation():
@@ -456,6 +496,60 @@ class Linearity(Rule):
             else:
                 return e
         return rec(e)
+
+
+def integral_context(e: Expr, ctx: Context) -> Context:
+    """Context for the body of a definite integral: the variable is between the bounds."""
+    ctx2 = Context(ctx)
+    ctx2.add_condition(expr.Op(">", Var(e.var), e.lower))
+    ctx2.add_condition(expr.Op("<", Var(e.var), e.upper))
+    return ctx2
+
+
+def summation_context(e: Expr, ctx: Context) -> Context:
+    """Context for the body of a summation: the index is between the bounds."""
+    ctx2 = Context(ctx)
+    ctx2.add_condition(expr.is_int(Var(e.index_var)))
+    ctx2.add_condition(expr.Op(">=", Var(e.index_var), e.lower))
+    ctx2.add_condition(expr.Op("<=", Var(e.index_var), e.upper))
+    return ctx2
+
+
+def limit_context(e: Expr, ctx: Context) -> Context:
+    """Context for the body of a limit: only values of the variable near the limit point matter."""
+    ctx2 = Context(ctx)
+    ctx2.add_condition(limit_condition(e))
+    return ctx2
+
+
+def check_identity_conds(identity, inst: Dict[str, Expr], ctx: Context) -> bool:
+    """Whether the conditions of identity hold in ctx after instantiation with inst."""
+    if identity.conds is None:
+        return True
+    conds = ctx.get_conds()
+    return all(conds.check_condition(expr.expr_to_pattern(cond).inst_pat(inst))
+               for cond in identity.conds.data)
+
+
+def check_lemma_conds(lemma, inst: Dict[str, Expr], ctx: Context) -> bool:
+    """Whether the conditions of lemma hold in ctx, with its free variables replaced as in inst.
+
+    A condition on a variable that is not free in the lemma is about a variable of integration, and
+    was used up in the proof of the lemma.
+    """
+    if lemma.conds is None:
+        return True
+    conds = ctx.get_conds()
+    free_vars = lemma.lhs.get_vars() | lemma.rhs.get_vars()
+    for cond in lemma.conds.data:
+        if not cond.get_vars() <= free_vars:
+            continue
+        for var in cond.get_vars():
+            if var in inst:
+                cond = cond.subst(var, inst[var])
+        if not conds.check_condition(cond):
+            return False
+    return True
 
 
 class CommonIntegral(Rule):
@@ -548,7 +642,7 @@ class ApplyIdentity(Rule):
         res = []
         for identity in ctx.get_other_identities():
             inst = expr.match(e, identity.lhs)
-            if inst is not None:
+            if inst is not None and check_identity_conds(identity, inst, ctx):
                 expected_rhs = identity.rhs.inst_pat(inst)
                 res.append(normalize(expected_rhs, ctx.get_conds()))
         return res
@@ -569,8 +663,11 @@ class ApplyIdentity(Rule):
             if inst is not None:
                 expected_rhs = identity.rhs.inst_pat(inst)
                 if full_normalize(expected_rhs, ctx) == full_normalize(self.target, ctx):
-                    if check_wellformed(self.target, ctx.get_conds()):
+                    if check_identity_conds(identity, inst, ctx) and \
+                            check_rewrite_defined(e, expected_rhs, ctx.get_conds()):
                         return self.target
+                    raise AssertionError("ApplyIdentity: conditions for %s = %s are not known to hold" % (
+                        e, self.target))
 
         raise AssertionError("ApplyIdentity: no matching identity for %s" % e)
 
@@ -598,13 +695,7 @@ class DefiniteIntegralIdentity(Rule):
         if not (e.is_integral() or e.is_indefinite_integral()):
             sep_ints = e.separate_integral()
             for _, loc in sep_ints:
-                if e.is_summation():
-                    ctx2 = Context(ctx)
-                    ctx2.add_condition(Op(">=", Var(e.index_var), e.lower))
-                    ctx2.add_condition(Op("<=", Var(e.index_var), e.upper))
-                    e = OnLocation(self, loc).eval(e, ctx2)
-                else:
-                    e = OnLocation(self, loc).eval(e, ctx)
+                e = OnLocation(self, loc).eval(e, ctx)
             return e
 
         # First, look for indefinite integrals identities
@@ -614,22 +705,20 @@ class DefiniteIntegralIdentity(Rule):
                 continue
 
             inst[identity.lhs.var] = Var(e.var)
+            if not check_identity_conds(identity, inst, integral_context(e, ctx)):
+                continue
+
             assert identity.rhs.is_plus() and identity.rhs.args[1].is_skolem_func()
-            pat_rhs = identity.rhs.args[0]  # remove Skolem constant C
-            return EvalAt(e.var, e.lower, e.upper, normalize(pat_rhs.inst_pat(inst), ctx.get_conds()))
+            F = identity.rhs.args[0].inst_pat(inst)  # remove Skolem constant C
+            if not antiderivative_defined(e, F, ctx):
+                continue
+            return EvalAt(e.var, e.lower, e.upper, normalize(F, ctx.get_conds()))
 
         # Look for definite integral identities
         for identity in ctx.get_definite_integrals():
             inst = expr.match(e, identity.lhs)
             if inst is not None:
-                # Check conditions
-                satisfied = True
-                for cond in identity.conds.data:
-                    cond = expr.expr_to_pattern(cond)
-                    cond = cond.inst_pat(inst)
-                    if not ctx.get_conds().check_condition(cond):
-                        satisfied = False
-                if satisfied:
+                if check_identity_conds(identity, inst, ctx):
                     return normalize(identity.rhs.inst_pat(inst), ctx.get_conds())
 
         # No matching identity found
@@ -676,6 +765,10 @@ class SeriesExpansionIdentity(Rule):
             if inst is None:
                 continue
 
+            if not check_identity_conds(identity, inst, ctx):
+                raise AssertionError("SeriesExpansionIdentity: the series for %s converges only if %s" % (
+                    e, identity.conds))
+
             res = identity.rhs.inst_pat(inst)
             assert res.is_summation()
             res = res.alpha_convert(self.index_var)
@@ -703,7 +796,7 @@ class SeriesEvaluationIdentity(Rule):
     def eval(self, e: Expr, ctx: Context) -> Expr:
         for identity in ctx.get_series_evaluations():
             inst = expr.match(e, identity.lhs)
-            if inst is None:
+            if inst is None or not check_identity_conds(identity, inst, ctx):
                 continue
 
             return identity.rhs.inst_pat(inst)
@@ -736,7 +829,10 @@ class IndefiniteIntegralIdentity(Rule):
                 if inst is None:
                     continue
 
-                inst['x'] = Var(e.var)
+                inst[indef.lhs.var] = Var(e.var)
+                if not check_identity_conds(indef, inst, ctx):
+                    continue
+
                 assert indef.rhs.is_plus() and indef.rhs.args[1].is_skolem_func()
                 return indef.rhs.args[0].inst_pat(inst)
 
@@ -751,16 +847,16 @@ class IndefiniteIntegralIdentity(Rule):
             return OnLocation(self, "1").eval(e, ctx)
 
         integrals = e.separate_integral()
-        skolem_args = set()
+        skolem_args = dict()  # used as a set that keeps the order
         for sub_e, loc in integrals:
             new_e = apply(sub_e)
             if new_e != sub_e:
                 e = e.replace_expr(loc, new_e)
-                skolem_args = skolem_args.union(set(sub_e.skolem_args))
+                skolem_args.update(dict.fromkeys(sub_e.skolem_args))
 
         if e.is_plus() and e.args[1].is_skolem_func():
             # If already has Skolem variable at right
-            skolem_args = skolem_args.union(set(arg.name for arg in e.args[1].dependent_vars))
+            skolem_args.update(dict.fromkeys(arg.name for arg in e.args[1].dependent_vars))
             e = e.args[0] + expr.SkolemFunc(e.args[1].name, tuple(Var(arg) for arg in skolem_args))
         else:
             # If no Skolem variable at right
@@ -830,14 +926,7 @@ class SimplifyIdentity(Rule):
         for identity in ctx.get_simp_identities():
             inst = expr.match(e, identity.lhs)
             if inst is not None:
-                # Check conditions
-                satisfied = True
-                for cond in identity.conds.data:
-                    cond = expr.expr_to_pattern(cond)
-                    cond = cond.inst_pat(inst)
-                    if not ctx.get_conds().check_condition(cond):
-                        satisfied = False
-                if satisfied:
+                if check_identity_conds(identity, inst, ctx):
                     return identity.rhs.inst_pat(inst)
 
         return e
@@ -883,9 +972,7 @@ class OnSubterm(Rule):
             return rule.eval(expr.Deriv(e.var, self.eval(e.body, ctx)), ctx)
         elif e.is_integral():
             # When evaluating the body, add interval constraint to context
-            ctx2 = Context(ctx)
-            ctx2.add_condition(expr.Op(">", Var(e.var), e.lower))
-            ctx2.add_condition(expr.Op("<", Var(e.var), e.upper))
+            ctx2 = integral_context(e, ctx)
             lower = self.eval(e.lower, ctx)
             upper = self.eval(e.upper, ctx)
             body = self.eval(e.body, ctx2)
@@ -895,18 +982,13 @@ class OnSubterm(Rule):
                 e.var, self.eval(e.lower, ctx), self.eval(e.upper, ctx),
                 self.eval(e.body, ctx)), ctx)
         elif e.is_limit():
-            if e.lim == POS_INF:
-                ctx2 = Context(ctx)
-                ctx2.add_condition(expr.Op(">", Var(e.var), Const(0)))
-                return rule.eval(expr.Limit(e.var, e.lim, self.eval(e.body, ctx2)), ctx)
-            else:
-                return rule.eval(expr.Limit(e.var, e.lim, self.eval(e.body, ctx)), ctx)
+            return rule.eval(expr.Limit(e.var, e.lim, self.eval(e.body, limit_context(e, ctx)), e.drt), ctx)
         elif e.is_indefinite_integral():
             return rule.eval(expr.IndefiniteIntegral(e.var, self.eval(e.body, ctx), e.skolem_args), ctx)
         elif e.is_summation():
             return rule.eval(
                 expr.Summation(e.index_var, self.eval(e.lower, ctx), self.eval(e.upper, ctx),
-                               self.eval(e.body, ctx)), ctx)
+                               self.eval(e.body, summation_context(e, ctx))), ctx)
         else:
             raise NotImplementedError
 
@@ -959,9 +1041,7 @@ class OnLocation(Rule):
                 new_args[loc.head] = rec(cur_e.args[loc.head], loc.rest, ctx)
                 return Fun(cur_e.func_name, *tuple(new_args))
             elif cur_e.is_integral():
-                ctx2 = Context(ctx)
-                ctx2.add_condition(expr.Op(">", Var(cur_e.var), cur_e.lower))
-                ctx2.add_condition(expr.Op("<", Var(cur_e.var), cur_e.upper))
+                ctx2 = integral_context(cur_e, ctx)
                 if loc.head == 0:
                     return Integral(cur_e.var, cur_e.lower, cur_e.upper, rec(cur_e.body, loc.rest, ctx2))
                 elif loc.head == 1:
@@ -984,7 +1064,8 @@ class OnLocation(Rule):
                 return Deriv(cur_e.var, rec(cur_e.body, loc.rest, ctx))
             elif cur_e.is_limit():
                 if loc.head == 0:
-                    return Limit(cur_e.var, cur_e.lim, rec(cur_e.body, loc.rest, ctx), drt=cur_e.drt)
+                    return Limit(cur_e.var, cur_e.lim, rec(cur_e.body, loc.rest, limit_context(cur_e, ctx)),
+                                 drt=cur_e.drt)
                 elif loc.head == 1:
                     return Limit(cur_e.var, rec(cur_e.lim, loc.rest, ctx), cur_e.body, drt=cur_e.drt)
                 else:
@@ -994,9 +1075,10 @@ class OnLocation(Rule):
                 return IndefiniteIntegral(cur_e.var, rec(cur_e.body, loc.rest, ctx), cur_e.skolem_args)
             elif cur_e.is_summation():
                 if loc.head == 0:
-                    return Summation(cur_e.index_var, cur_e.lower, cur_e.upper, rec(cur_e.body, loc.rest, ctx))
+                    return Summation(cur_e.index_var, cur_e.lower, cur_e.upper,
+                                     rec(cur_e.body, loc.rest, summation_context(cur_e, ctx)))
                 elif loc.head == 1:
-                    return Summation(cur_e.index_var, rec(cur_e.lower, loc.rest), cur_e.upper, cur_e.body, ctx)
+                    return Summation(cur_e.index_var, rec(cur_e.lower, loc.rest, ctx), cur_e.upper, cur_e.body)
                 elif loc.head == 2:
                     return Summation(cur_e.index_var, cur_e.lower, rec(cur_e.upper, loc.rest, ctx), cur_e.body)
                 else:
@@ -1083,6 +1165,14 @@ class ReduceLimit(Rule):
         }
 
     def eval(self, e: Expr, ctx: Context) -> Expr:
+        if e.is_times() and e.args[1].is_inf():
+            # A constant factor is taken out of the limit before the limit is known
+            c, inf = e.args
+            conds = ctx.get_conds()
+            if conds.is_positive(c):
+                return inf
+            elif conds.is_negative(c):
+                return NEG_INF if inf == POS_INF else POS_INF
         if not e.is_limit():
             return e
         if e.var not in e.body.get_vars():
@@ -1091,7 +1181,7 @@ class ReduceLimit(Rule):
         if e.lim == POS_INF:
             return limits.reduce_inf_limit(e.body, e.var, conds=ctx.get_conds())
         elif e.lim == NEG_INF:
-            raise limits.reduce_neg_inf_limit(e.body, e.var, conds=ctx.get_conds())
+            return limits.reduce_neg_inf_limit(e.body, e.var, conds=ctx.get_conds())
         else:
             return limits.reduce_finite_limit(e, conds=ctx.get_conds())
 
@@ -1170,11 +1260,13 @@ class ApplyEquation(Rule):
         }
 
     def eval(self, e: Expr, ctx: Context) -> Expr:
-        found = False
-        for identity in ctx.get_lemmas():
-            if self.eq == Op("=", identity.lhs, identity.rhs):
-                found = True
-        assert found, "ApplyEquation: lemma %s not found" % self.eq
+        lemmas = [lemma for lemma in ctx.get_lemmas() if self.eq == Op("=", lemma.lhs, lemma.rhs)]
+        assert lemmas, "ApplyEquation: lemma %s not found" % self.eq
+
+        def check_conds(inst: Dict[str, Expr]):
+            assert any(check_lemma_conds(lemma, inst, ctx) for lemma in lemmas), \
+                "ApplyEquation: conditions of %s are not known to hold for %s: %s" % (
+                    self.eq, e, "; ".join(str(lemma.conds) for lemma in lemmas))
 
         # First try to match the current term with left or right side.
         pat = expr.expr_to_pattern(self.eq)
@@ -1183,22 +1275,27 @@ class ApplyEquation(Rule):
         if inst_lhs is not None:
             tmp = pat.rhs.inst_pat(inst_lhs)
             if not tmp.has_symbol():
+                check_conds(inst_lhs)
                 return tmp
             else:
                 tmp_inst_rhs = expr.match(self.eq.rhs, pat.rhs)
+                check_conds({**tmp_inst_rhs, **inst_lhs})
                 return tmp.inst_pat(tmp_inst_rhs)
 
         if inst_rhs is not None:
             tmp = pat.lhs.inst_pat(inst_rhs)
             if not tmp.has_symbol():
+                check_conds(inst_rhs)
                 return tmp
             else:
                 tmp_inst_lhs = expr.match(self.eq.lhs, pat.lhs)
+                check_conds({**tmp_inst_lhs, **inst_rhs})
                 return tmp.inst_pat(tmp_inst_lhs)
 
         # Finally, try to solve for e in the equation.
         res = solve_for_term(self.eq, e, ctx.get_conds())
         if res is not None:
+            check_conds({})
             return res
         else:
             return e
@@ -1226,6 +1323,41 @@ class ApplyInductHyp(Rule):
 
         # Not found
         return e
+
+
+def is_inverse_on(g: Expr, h: Expr, e: Expr, new_var: str) -> bool:
+    """Whether h(g(x)) = x at sample points between the bounds of the integral e.
+
+    Solving u = g(x) for x gives one branch only: x = sqrt(u) for u = x ^ 2, which is wrong for
+    negative x. This is a numerical check, made where the bounds are numbers and g and h have no
+    parameters.
+    """
+    if not (e.lower.is_evaluable() and e.upper.is_evaluable()):
+        return True
+    lower, upper = expr.eval_expr(e.lower), expr.eval_expr(e.upper)
+    if lower > upper:
+        lower, upper = upper, lower
+    if lower == float('-inf'):
+        lower = min(upper, 0) - 10
+    if upper == float('inf'):
+        upper = max(lower, 0) + 10
+
+    for i in range(1, 16):
+        x = Fraction(lower) + (Fraction(upper) - Fraction(lower)) * Fraction(i, 16)
+        x = x.limit_denominator(10 ** 6)
+        x2 = h.subst(new_var, g.subst(e.var, Const(x)))
+        if not x2.is_evaluable():
+            return True
+        try:
+            x2 = expr.eval_expr(x2)
+        except (ValueError, ArithmeticError, NotImplementedError):
+            continue
+        if isinstance(x2, complex):
+            # Python takes the complex root of a negative number, also where a real root exists
+            continue
+        if abs(x2 - x) > 1e-4 * max(1, abs(x)):
+            return False
+    return True
 
 
 class Substitution(Rule):
@@ -1309,6 +1441,9 @@ class Substitution(Rule):
                 raise AssertionError("Substitution: unable to solve equation")
 
             gu = normalize(gu, ctx.get_conds())
+            if e.is_integral() and not is_inverse_on(var_subst, gu, e, self.var_name):
+                raise AssertionError("Substitution: %s = %s is not a solution of %s = %s on the whole interval" % (
+                    e.var, gu, self.var_name, var_subst))
             c = e.body.replace(parser.parse_expr(e.var), gu)
             new_problem_body = c * deriv(str(var_name), gu, ctx)
             self.f = new_problem_body
@@ -1736,7 +1871,7 @@ class ElimInfInterval(Rule):
             # INT x:[a,oo]. body => lim t->oo. INT x:[a,t]. body
             return gen_lim_expr(new_var, inf, lower, Var(new_var))
         elif upper == neg_inf and lower != neg_inf and lower != inf:
-            return gen_lim_expr(new_var, inf, lower, Var(new_var))
+            return gen_lim_expr(new_var, neg_inf, lower, Var(new_var))
         elif upper != inf and upper != neg_inf and lower == neg_inf:
             # INT x:[-oo,a]. body => lim t->-oo. INT x:[t,a]. body
             return gen_lim_expr(new_var, neg_inf, Var(new_var), upper)
@@ -1756,6 +1891,34 @@ class ElimInfInterval(Rule):
             return Op('+', lim1, lim2)
         else:
             raise NotImplementedError
+
+
+def is_lhopital_form(e: Expr, ctx: Context) -> bool:
+    """Whether numerator and denominator of the limit e both go to 0, or the denominator to oo or -oo."""
+    conds = ctx.get_conds()
+
+    def is_infinite(lim: Expr) -> bool:
+        return lim in (POS_INF, NEG_INF)
+
+    def one_sided(f: Expr, sign: int) -> Expr:
+        """Limit of f at e.lim from above (sign = 1) or from below (sign = -1)."""
+        t = Var("_t")
+        f = normalize(f.subst(e.var, e.lim + Const(sign) / t), conds)
+        return limits.reduce_inf_limit(f, t.name, conds) if f.contains_var(t.name) else f
+
+    def is_form(lims) -> bool:
+        a, b = lims
+        return a == Const(0) and b == Const(0) or is_infinite(b)
+
+    if is_infinite(e.lim):
+        reduce = limits.reduce_inf_limit if e.lim == POS_INF else limits.reduce_neg_inf_limit
+        return is_form([reduce(f, e.var, conds) for f in e.body.args])
+
+    if all(full_normalize(limits.reduce_finite_limit(Limit(e.var, e.lim, f, e.drt), conds), ctx) == Const(0)
+           for f in e.body.args):
+        return True
+    signs = {None: (1, -1), "+": (1,), "-": (-1,)}[e.drt]
+    return all(is_form([one_sided(f, sign) for f in e.body.args]) for sign in signs)
 
 
 class LHopital(Rule):
@@ -1785,6 +1948,8 @@ class LHopital(Rule):
             return e
 
         numerator, denominator = e.body.args
+        if not is_lhopital_form(e, ctx):
+            raise AssertionError("LHopital: %s is not known to have the form 0 / 0 or oo / oo" % e)
         rule = DerivativeSimplify()
         return expr.Limit(e.var, e.lim, Op('/', rule.eval(Deriv(e.var, numerator), ctx),
                                            rule.eval(Deriv(e.var, denominator), ctx)), e.drt)
@@ -1910,11 +2075,11 @@ class DerivIntExchange(Rule):
         if e.is_deriv() and e.body.is_integral():
             return Integral(e.body.var, e.body.lower, e.body.upper, Deriv(e.var, e.body.body))
         elif e.is_deriv() and e.body.is_indefinite_integral():
-            return IndefiniteIntegral(e.body.var, Deriv(e.var, e.body.body), e.skolem_args)
+            return IndefiniteIntegral(e.body.var, Deriv(e.var, e.body.body), e.body.skolem_args)
         elif e.is_indefinite_integral() and e.body.is_deriv():
             return Deriv(e.body.var, IndefiniteIntegral(e.var, e.body.body, e.skolem_args))
         elif e.is_integral() and e.body.is_deriv():
-            return Deriv(e.body.var, Integral(e.var, e.upper, e.lower, e.body.body))
+            return Deriv(e.body.var, Integral(e.var, e.lower, e.upper, e.body.body))
         else:
             return e
 
@@ -2053,31 +2218,37 @@ class LimitEquation(Rule):
     
         A = B -> LIM {x -> a}. A = LIM {x -> a}. B
 
+    With drt "+" or "-" the limit is taken from above or from below.
+
     """
 
-    def __init__(self, var: str, lim: Expr):
+    def __init__(self, var: str, lim: Expr, drt: Optional[str] = None):
         self.name = "LimitEquation"
         self.var: str = var
         self.lim: Expr = lim
+        self.drt = drt
 
     def __str__(self):
-        return "apply limit %s -> %s to equation" % (self.var, self.lim)
+        return "apply limit %s -> %s%s to equation" % (self.var, self.lim, " " + self.drt if self.drt else "")
 
     def eval(self, e: Expr, ctx: Context):
         v, lim = self.var, self.lim
-        lim1 = Limit(v, lim, e.lhs)
-        lim2 = Limit(v, lim, e.rhs)
+        lim1 = Limit(v, lim, e.lhs, self.drt)
+        lim2 = Limit(v, lim, e.rhs, self.drt)
         return Op('=', lim1, lim2)
 
     def export(self):
-        return {
+        res = {
             "name": self.name,
             "str": str(self),
             "var": self.var,
             "lim": str(self.lim),
             "latex_str": "apply limit \\(%s \\to %s\\) to equation" %
-                         (self.var, latex.convert_expr(self.lim))
+                         (self.var, latex.convert_expr(self.lim) + ("^" + self.drt if self.drt else ""))
         }
+        if self.drt:
+            res["drt"] = self.drt
+        return res
 
 
 class IntSumExchange(Rule):

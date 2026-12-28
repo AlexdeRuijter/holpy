@@ -241,7 +241,7 @@ class Expr:
     def all_dependencies(self):
         """Return the set of all dependent variables in Skolem terms."""
         if self.ty == SKOLEMFUNC:
-            return self.dependent_vars
+            return set(self.dependent_vars)
         elif self.is_constant() or self.ty == VAR:
             return set()
         elif self.ty in (OP, FUN):
@@ -420,7 +420,7 @@ class Expr:
             return Deriv(self.var, self.body.replace_expr(loc.rest, new_expr))
         elif self.is_limit():
             assert loc.head == 0, "replace_expr: invalid location"
-            return Limit(self.var, self.limit, self.body.replace_expr(loc.rest, new_expr))
+            return Limit(self.var, self.lim, self.body.replace_expr(loc.rest, new_expr), self.drt)
         else:
             raise NotImplementedError
 
@@ -514,7 +514,7 @@ class Expr:
         elif self.is_deriv():
             return Deriv(self.var, self.body.subst(var, e))
         elif self.is_limit():
-            return Limit(self.var, self.lim.subst(var, e), self.body.subst(var, e))
+            return Limit(self.var, self.lim.subst(var, e), self.body.subst(var, e), self.drt)
         elif self.is_inf():
             return self
         elif self.is_integral():
@@ -543,8 +543,16 @@ class Expr:
         else:
             return False
         
-    def is_evaluable(self):
-        return self.is_constant() or self.is_inf()
+    def is_evaluable(self) -> bool:
+        """Determine whether eval_expr gives a value: a number or infinity.
+
+        This excludes f(0) for a function f that is only known by its definition.
+        """
+        if self.is_fun():
+            return self.func_name in EVALUABLE_FUNCS and all(arg.is_evaluable() for arg in self.args)
+        elif self.is_op():
+            return all(arg.is_evaluable() for arg in self.args)
+        return self.is_const() or self.is_inf()
 
     def get_vars(self) -> Set[str]:
         """Obtain the set of variables in self."""
@@ -630,7 +638,8 @@ class Expr:
         elif self.is_skolem_func():
             return SkolemFunc(self.name, tuple(var.replace(e, repl_e) for var in self.dependent_vars))
         elif self.is_summation():
-            return Summation(self.index_var, self.lower, self.upper, self.body.replace(e, repl_e))
+            return Summation(self.index_var, self.lower.replace(e, repl_e), self.upper.replace(e, repl_e),
+                             self.body.replace(e, repl_e))
         elif self.is_limit():
             return Limit(self.var, self.lim.replace(e, repl_e), self.body.replace(e, repl_e), self.drt)
         else:
@@ -1412,6 +1421,11 @@ class Summation(Expr):
         return Summation(new_var, self.lower, self.upper, self.body.subst(self.index_var, Var(new_var)))
 
 
+# Functions for which eval_expr gives a value
+EVALUABLE_FUNCS = ('sqrt', 'exp', 'log', 'abs', 'pi', 'sin', 'cos', 'tan', 'cot', 'sec', 'csc',
+                   'asin', 'acos', 'atan')
+
+
 def eval_expr(e: Expr):
     if e.is_inf():
         if e == POS_INF:
@@ -1437,6 +1451,8 @@ def eval_expr(e: Expr):
             return math.sqrt(eval_expr(e.args[0]))
         elif e.func_name == 'exp':
             return math.exp(eval_expr(e.args[0]))
+        elif e.func_name == 'log':
+            return math.log(eval_expr(e.args[0]))
         elif e.func_name == 'abs':
             return abs(eval_expr(e.args[0]))
         elif e.func_name == 'pi':
@@ -1460,8 +1476,12 @@ def eval_expr(e: Expr):
         elif e.func_name == 'atan':
             return math.atan(eval_expr(e.args[0]))
 
-    print(e)
-    raise NotImplementedError
+    raise NotImplementedError("eval_expr: %s" % e)
+
+
+def is_int(e: Expr) -> Expr:
+    """The condition that e is an integer."""
+    return Fun('isInt', e)
 
 
 def neg_expr(ex: Expr):

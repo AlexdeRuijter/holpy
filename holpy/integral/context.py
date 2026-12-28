@@ -188,13 +188,13 @@ class Context:
         symb_rhs = expr_to_pattern(eq.rhs)
         self.definitions.append(Identity(symb_lhs, symb_rhs))
 
-    def add_indefinite_integral(self, eq: Expr):
+    def add_indefinite_integral(self, eq: Expr, conds: Optional[Conditions] = None):
         if not (eq.is_equals() and eq.lhs.is_indefinite_integral()):
             raise TypeError
         
         symb_lhs = expr_to_pattern(eq.lhs)
         symb_rhs = expr_to_pattern(eq.rhs)
-        self.indefinite_integrals.append(Identity(symb_lhs, symb_rhs))
+        self.indefinite_integrals.append(Identity(symb_lhs, symb_rhs, conds=conds))
 
     def add_definite_integral(self, eq: Expr, conds: Conditions):
         if not (eq.is_equals() and eq.lhs.is_integral()):
@@ -204,31 +204,32 @@ class Context:
         symb_rhs = expr_to_pattern(eq.rhs)
         self.definite_integrals.append(Identity(symb_lhs, symb_rhs, conds=conds))
 
-    def add_series_expansion(self, eq: Expr):
+    def add_series_expansion(self, eq: Expr, conds: Optional[Conditions] = None):
         if not (eq.is_equals() and not eq.lhs.is_summation() and eq.rhs.is_summation()):
             raise TypeError
         
         symb_lhs = expr_to_pattern(eq.lhs)
         symb_rhs = expr_to_pattern(eq.rhs)
-        self.series_expansions.append(Identity(symb_lhs, symb_rhs))
+        self.series_expansions.append(Identity(symb_lhs, symb_rhs, conds=conds))
 
-    def add_series_evaluation(self, eq: Expr):
+    def add_series_evaluation(self, eq: Expr, conds: Optional[Conditions] = None):
         if not (eq.is_equals() and eq.lhs.is_summation() and not eq.rhs.is_summation()):
             raise TypeError
         
         symb_lhs = expr_to_pattern(eq.lhs)
         symb_rhs = expr_to_pattern(eq.rhs)
-        self.series_evaluations.append(Identity(symb_lhs, symb_rhs))
+        self.series_evaluations.append(Identity(symb_lhs, symb_rhs, conds=conds))
 
-    def add_other_identities(self, eq: Expr, category: str, attributes: Optional[List[str]] = None):
+    def add_other_identities(self, eq: Expr, category: str, attributes: Optional[List[str]] = None,
+                             conds: Optional[Conditions] = None):
         if not eq.is_equals():
             raise TypeError
         
         symb_lhs = expr_to_pattern(eq.lhs)
         symb_rhs = expr_to_pattern(eq.rhs)
-        self.other_identities.append(Identity(symb_lhs, symb_rhs, category=category))
+        self.other_identities.append(Identity(symb_lhs, symb_rhs, conds=conds, category=category))
         if attributes is not None and 'bidirectional' in attributes:
-            self.other_identities.append(Identity(symb_rhs, symb_lhs, category=category))
+            self.other_identities.append(Identity(symb_rhs, symb_lhs, conds=conds, category=category))
 
     def add_simp_identity(self, eq: Expr, conds: Conditions):
         if not eq.is_equals():
@@ -245,7 +246,7 @@ class Context:
             output = parser.parse_expr(output)
             self.function_tables[funcname][input] = output
 
-    def add_lemma(self, eq: Union[Expr, str]):
+    def add_lemma(self, eq: Union[Expr, str], conds: Optional[Conditions] = None):
         if isinstance(eq, str):
             eq = parser.parse_expr(eq)
         if not eq.is_equals():
@@ -253,7 +254,7 @@ class Context:
             pass
         else:
             # Note: no conversion to symbols for lemmas within a file.
-            self.lemmas.append(Identity(eq.lhs, eq.rhs))
+            self.lemmas.append(Identity(eq.lhs, eq.rhs, conds=conds))
 
     def add_induct_hyp(self, eq: Expr):
         if not eq.is_equals():
@@ -281,20 +282,17 @@ class Context:
     def extend_by_item(self, item):
         if item['type'] == 'axiom' or item['type'] == 'problem':
             e = parser.parse_expr(item['expr'])
+            conds = Conditions(parser.parse_expr(cond) for cond in item.get('conds', []))
             if e.is_equals() and e.lhs.is_indefinite_integral():
-                self.add_indefinite_integral(e)
+                self.add_indefinite_integral(e, conds)
             elif e.is_equals() and e.lhs.is_integral():
-                conds = Conditions()
-                if 'conds' in item:
-                    for cond in item['conds']:
-                        conds.add_condition(parser.parse_expr(cond))
                 self.add_definite_integral(e, conds)
             elif e.is_equals() and not e.lhs.is_summation() and e.rhs.is_summation():
-                self.add_series_expansion(e)
+                self.add_series_expansion(e, conds)
             elif e.is_equals() and e.lhs.is_summation() and not e.rhs.is_summation():
-                self.add_series_evaluation(e)
+                self.add_series_evaluation(e, conds)
             elif e.is_equals() and 'category' in item:
-                self.add_other_identities(e, item['category'], item.get('attributes'))
+                self.add_other_identities(e, item['category'], item.get('attributes'), conds)
         if 'attributes' in item and 'simplify' in item['attributes']:
             e = parser.parse_expr(item['expr'])
             conds = Conditions()

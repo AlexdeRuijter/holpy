@@ -53,7 +53,7 @@ def solve_equation(f: Expr, a: Expr, x: str, conds: Conditions) -> Optional[Expr
             return solve_equation(u, a / v, x, conds)
     if f.is_divides():
         u, v = f.args
-        if not u.contains_var(x):
+        if not u.contains_var(x) and (conds.is_nonzero(u) or conds.is_nonzero(a)):
             # u / v = a  ==>  v = a / u
             rhs = u / a
             if u.is_constant() and a in (POS_INF, NEG_INF):

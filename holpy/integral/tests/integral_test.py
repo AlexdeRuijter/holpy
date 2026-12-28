@@ -472,8 +472,6 @@ class IntegralTest(unittest.TestCase):
 
         self.checkAndOutput(file)
 
-    @unittest.expectedFailure
-    # WS5-A7: stale integral API (missing ctx/conds); stale expectation, see docs/integral_test_triage.md
     def testExponential(self):
         file = compstate.CompFile("UCDavis", 'Exponential')
 
@@ -493,6 +491,8 @@ class IntegralTest(unittest.TestCase):
         proof = goal.proof_by_calculation()
         calc = proof.lhs_calc
         calc.perform_rule(rules.Substitution("u", "1 + 3 * exp(-x)"))
+        # exp(-x) > 0, needed to cancel u - 1
+        calc.ctx.add_condition("u > 1")
         calc.perform_rule(rules.FullSimplify())
         calc.perform_rule(rules.OnLocation(rules.ExpandPolynomial(), "1.0"))
         calc.perform_rule(rules.FullSimplify())
@@ -523,6 +523,8 @@ class IntegralTest(unittest.TestCase):
                                               "exp(9*x) ^ (1/3) * (27 + exp(3*x)) ^ (1/3)"))
         calc.perform_rule(rules.Equation("exp(9*x) ^ (1/3)", "exp(3*x)"))
         calc.perform_rule(rules.Substitution("u", "27 + exp(3*x)"))
+        # exp(3 * x) > 0, needed to cancel u - 27
+        calc.ctx.add_condition("u > 27")
         calc.perform_rule(rules.FullSimplify())
         calc.perform_rule(rules.IndefiniteIntegralIdentity())
         calc.perform_rule(rules.FullSimplify())
@@ -860,11 +862,6 @@ class IntegralTest(unittest.TestCase):
         calc.perform_rule(rules.ApplyIdentity("sec(u) ^ 2" , "tan(u)^2 + 1"))
         calc.perform_rule(rules.FullSimplify())
 
-        sub_goal = file.add_goal(goal01.sub_goals[0])
-        proof = sub_goal.proof_by_calculation()
-        calc = proof.lhs_calc
-        calc.perform_rule(rules.OnLocation(rules.ApplyIdentity("tan(x)", "sin(x) / cos(x)"), "0"))
-
         goal02 = file.add_goal("(INT x:[0,1]. log(x+1) / (x^2 + 1)) "\
                                 +"= (pi / 4 * log(2) - (INT x:[0,1]. log(x+1) / (x^2 + 1)))")
         proof = goal02.proof_by_calculation()
@@ -963,14 +960,13 @@ class IntegralTest(unittest.TestCase):
 
         self.checkAndOutput(file)
 
-    @unittest.expectedFailure
-    # WS5-A7: stale integral API (missing ctx/conds); stale expectation, see docs/integral_test_triage.md
     def testPartialFraction03(self):
         # Reference
         # Inside interesting integrals, Section 2.3, example 3
         file = compstate.CompFile("interesting", 'partialFraction03')
+        # The denominators have no zero where cos(a) != 0: they equal (x^2 - 1)^2 + 4 * x^2 * cos(a)^2
         file.add_definition("I(a) = (INT x:[0,oo]. 1 / (x^4 + 2*x^2*cos(2*a) + 1))")
-        goal01 = file.add_goal("I(a) = (INT x:[0,oo]. x^2 / (x^4 + 2*x^2*cos(2*a) + 1))")
+        goal01 = file.add_goal("I(a) = (INT x:[0,oo]. x^2 / (x^4 + 2*x^2*cos(2*a) + 1))", conds=["x^4 + 2*x^2*cos(2*a) + 1 != 0"])
         proof = goal01.proof_by_calculation()
         calc = proof.lhs_calc
         calc.perform_rule(rules.ExpandDefinition("I"))
@@ -981,7 +977,7 @@ class IntegralTest(unittest.TestCase):
         calc = proof.rhs_calc
         calc.perform_rule(rules.FullSimplify())
 
-        goal02 = file.add_goal("2*I(a) = (INT x:[0,oo]. (1+x^2) / (x^4 + 2*x^2*cos(2*a) + 1))")
+        goal02 = file.add_goal("2*I(a) = (INT x:[0,oo]. (1+x^2) / (x^4 + 2*x^2*cos(2*a) + 1))", conds=["x^4 + 2*x^2*cos(2*a) + 1 != 0"])
         proof = goal02.proof_by_calculation()
         calc = proof.lhs_calc
         calc.perform_rule(rules.Equation("2*I(a)", "I(a) + I(a)"))
@@ -997,21 +993,23 @@ class IntegralTest(unittest.TestCase):
         calc.perform_rule(rules.FullSimplify())
 
         goal03a = file.add_goal("(INT x:[-oo,oo]. (x ^ 2 + 1) / (2 * x ^ 2 * cos(2 * a) + x ^ 4 + 1)) = " \
-                                "2 * (INT x:[0,oo]. (x ^ 2 + 1) / (2 * x ^ 2 * cos(2 * a) + x ^ 4 + 1))")
+                                "2 * (INT x:[0,oo]. (x ^ 2 + 1) / (2 * x ^ 2 * cos(2 * a) + x ^ 4 + 1))",
+                                conds=["2*x^2*cos(2*a) + x^4 + 1 != 0"])
         proof = goal03a.proof_by_calculation()
         calc = proof.lhs_calc
         calc.perform_rule(rules.SplitRegion("0"))
         calc.perform_rule(rules.Substitution("x", "-x"))
         calc.perform_rule(rules.FullSimplify())
 
-        goal03b = file.add_goal("(INT x:[-oo,oo]. (-2*x*sin(a)) / ((x^2-2*x*sin(a)+1)*(x^2+2*x*sin(a)+1))) = 0")
+        goal03b = file.add_goal("(INT x:[-oo,oo]. (-2*x*sin(a)) / ((x^2-2*x*sin(a)+1)*(x^2+2*x*sin(a)+1))) = 0",
+                                conds=["x^2-2*x*sin(a)+1 != 0", "x^2+2*x*sin(a)+1 != 0"])
         proof = goal03b.proof_by_calculation()
         calc = proof.lhs_calc
         calc.perform_rule(rules.SplitRegion("0"))
         calc.perform_rule(rules.Substitution("x", "-x"))
         calc.perform_rule(rules.FullSimplify())
 
-        goal03 = file.add_goal("I(a) = (1/4 * (INT x:[-oo,oo]. 1 / (cos(a) ^ 2 + x ^ 2)))")
+        goal03 = file.add_goal("I(a) = (1/4 * (INT x:[-oo,oo]. 1 / (cos(a) ^ 2 + x ^ 2)))", conds=["cos(a) != 0"])
         proof = goal03.proof_by_rewrite_goal(begin=goal02)
         calc = proof.begin
         calc.perform_rule(rules.SolveEquation("I(a)"))
@@ -1131,7 +1129,7 @@ class IntegralTest(unittest.TestCase):
             "exp(-1/2 * t ^ 2 * y ^ 2) * exp(-1/2 * t ^ 2)"))
         calc.perform_rule(rules.FullSimplify())
 
-        Eq3 = file.add_goal("2 * (INT y:[0,1]. exp(1/2 * t ^ 2 * (-(y ^ 2) - 1)) * (y ^ 2 + 1) ^ -1) + g(t) = SKOLEM_CONST(C)")
+        Eq3 = file.add_goal("2 * (INT y:[0,1]. exp(1/2 * t ^ 2 * (-(y ^ 2) - 1)) * (y ^ 2 + 1) ^ -1) + g(t) = SKOLEM_CONST(C)", conds=["t > 0"])
         Eq3_proof = Eq3.proof_by_rewrite_goal(begin=Eq2)
         calc = Eq3_proof.begin
         calc.perform_rule(rules.IntegralEquation())
@@ -1141,13 +1139,13 @@ class IntegralTest(unittest.TestCase):
         Eq5 = file.add_goal("pi/2 = SKOLEM_CONST(C)")
         proof_of_Eq5 = Eq5.proof_by_rewrite_goal(begin = Eq3)
         calc = proof_of_Eq5.begin
-        calc.perform_rule(rules.LimitEquation('t', expr.Const(0)))
+        calc.perform_rule(rules.LimitEquation('t', expr.Const(0), "+"))
         calc.perform_rule(rules.FullSimplify())
         calc.perform_rule(rules.OnSubterm(rules.ExpandDefinition("g")))
         calc.perform_rule(rules.DefiniteIntegralIdentity())
         calc.perform_rule(rules.FullSimplify())
 
-        Eq6 = file.add_goal("g(t) = -2 * (INT y:[0,1]. exp(1/2 * t ^ 2 * (-(y ^ 2) - 1)) / (y ^ 2 + 1)) + pi / 2")
+        Eq6 = file.add_goal("g(t) = -2 * (INT y:[0,1]. exp(1/2 * t ^ 2 * (-(y ^ 2) - 1)) / (y ^ 2 + 1)) + pi / 2", conds=["t > 0"])
         proof_of_Eq6 = Eq6.proof_by_calculation()
         calc = proof_of_Eq6.lhs_calc
         calc.perform_rule(rules.ApplyEquation(Eq3.goal))
@@ -1187,8 +1185,6 @@ class IntegralTest(unittest.TestCase):
 
         self.checkAndOutput(file)
 
-    @unittest.expectedFailure
-    # WS5-A7: stale integral API (missing ctx/conds); stale expectation, see docs/integral_test_triage.md
     def testLeibniz03(self):
         # Reference:
         # Inside interesting integrals, Section 3.1, example #3
@@ -1227,14 +1223,15 @@ class IntegralTest(unittest.TestCase):
         calc.perform_rule(rules.OnSubterm(rules.ExpandDefinition("I")))
         calc.perform_rule(rules.FullSimplify())
 
-        Eq2 = file.add_goal("(D t. log(I(t)) + t^2/2) = 0")
+        # The derivation takes the logarithm of I(t), so it needs I(t) > 0
+        Eq2 = file.add_goal("(D t. log(I(t)) + t^2/2) = 0", conds=["I(t) > 0"])
         Eq2_proof = Eq2.proof_by_calculation()
         calc = Eq2_proof.lhs_calc
         calc.perform_rule(rules.FullSimplify())
         calc.perform_rule(rules.OnLocation(rules.ApplyEquation(Eq1.goal), '0.0'))
         calc.perform_rule(rules.FullSimplify())
 
-        Eq3 = file.add_goal("1/2 * t ^ 2 + log(I(t)) = SKOLEM_CONST(C)")
+        Eq3 = file.add_goal("1/2 * t ^ 2 + log(I(t)) = SKOLEM_CONST(C)", conds=["I(t) > 0"])
         Eq3_proof = Eq3.proof_by_rewrite_goal(begin=Eq2)
         calc = Eq3_proof.begin
         calc.perform_rule(rules.IntegralEquation())
@@ -1244,10 +1241,13 @@ class IntegralTest(unittest.TestCase):
         Eq4_proof = Eq4.proof_by_rewrite_goal(begin=Eq3)
         calc = Eq4_proof.begin
         calc.perform_rule(rules.LimitEquation('t', expr.Const(0)))
+        # The limit needs I(0) > 0, which the integral shows
+        calc.perform_rule(rules.OnSubterm(rules.ExpandDefinition("I")))
         calc.perform_rule(rules.FullSimplify())
-        calc.perform_rule(rules.OnLocation(rules.ApplyEquation(Eq0.goal), '0.0'))
+        calc.perform_rule(rules.Equation("-1/2 * x ^ 2", "-(x ^ 2) / 2"))
+        calc.perform_rule(rules.DefiniteIntegralIdentity())
 
-        Eq5 = file.add_goal("log(I(t)) = -t ^ 2 / 2 + log(sqrt(pi / 2))")
+        Eq5 = file.add_goal("log(I(t)) = -t ^ 2 / 2 + log(sqrt(pi / 2))", conds=["I(t) > 0"])
         Eq5_proof = Eq5.proof_by_calculation()
         calc = Eq5_proof.lhs_calc
         calc.perform_rule(rules.ApplyEquation(Eq3.goal))
@@ -1256,7 +1256,7 @@ class IntegralTest(unittest.TestCase):
         calc = Eq5_proof.rhs_calc
         calc.perform_rule(rules.FullSimplify())
 
-        Eq6 = file.add_goal("I(t) = sqrt(pi/2) * exp(-t^2/2)")
+        Eq6 = file.add_goal("I(t) = sqrt(pi/2) * exp(-t^2/2)", conds=["I(t) > 0"])
         Eq6_proof = Eq6.proof_by_rewrite_goal(begin=Eq5)
         calc = Eq6_proof.begin
         calc.perform_rule(rules.SolveEquation(parser.parse_expr("I(t)")))
@@ -1476,23 +1476,30 @@ class IntegralTest(unittest.TestCase):
         calc = proof.rhs_calc
         calc.perform_rule(rules.FullSimplify())
 
+        # g is continuous from the right at y = 0. The equation for g(y, a) is known only for y > 0.
+        goal_lim = file.add_goal("(LIM {y -> 0 +}. g(y, a)) = (INT x:[0,oo]. sin(a * x) / x)")
+        proof = goal_lim.proof_by_calculation()
+        calc = proof.lhs_calc
+        calc.perform_rule(rules.OnSubterm(rules.ExpandDefinition("g")))
+        calc.perform_rule(rules.FullSimplify())
+
         # Final result: case a > 0
         goal8 = file.add_goal("(INT x:[0,oo]. sin(a * x) / x) = pi / 2", conds=["a > 0"])
-        proof = goal8.proof_by_calculation()
-        calc = proof.lhs_calc
-        calc.perform_rule(rules.ApplyEquation(goal7.goal))
-        calc.perform_rule(rules.ApplyEquation(goal3.goal))
-        calc.perform_rule(rules.OnLocation(rules.ApplyEquation(goal5.goal), "1"))
+        proof = goal8.proof_by_rewrite_goal(begin=goal3)
+        calc = proof.begin
+        calc.perform_rule(rules.LimitEquation("y", parser.parse_expr("0"), "+"))
+        calc.perform_rule(rules.OnLocation(rules.ApplyEquation(goal_lim.goal), "0"))
         calc.perform_rule(rules.FullSimplify())
+        calc.perform_rule(rules.OnLocation(rules.ApplyEquation(goal5.goal), "1"))
 
         # Final result: case a < 0
         goal9 = file.add_goal("(INT x:[0,oo]. sin(a * x) / x) = -(pi / 2)", conds=["a < 0"])
-        proof = goal9.proof_by_calculation()
-        calc = proof.lhs_calc
-        calc.perform_rule(rules.ApplyEquation(goal7.goal))
-        calc.perform_rule(rules.ApplyEquation(goal3.goal))
-        calc.perform_rule(rules.OnLocation(rules.ApplyEquation(goal6.goal), "1"))
+        proof = goal9.proof_by_rewrite_goal(begin=goal3)
+        calc = proof.begin
+        calc.perform_rule(rules.LimitEquation("y", parser.parse_expr("0"), "+"))
+        calc.perform_rule(rules.OnLocation(rules.ApplyEquation(goal_lim.goal), "0"))
         calc.perform_rule(rules.FullSimplify())
+        calc.perform_rule(rules.OnLocation(rules.ApplyEquation(goal6.goal), "1"))
 
         # Final result: case a = 0
         goal10 = file.add_goal("(INT x:[0,oo]. sin(a * x) / x) = 0", conds=["a = 0"])
@@ -1990,7 +1997,7 @@ class IntegralTest(unittest.TestCase):
         file = compstate.CompFile("interesting", "Chapter3Practice02")
 
         goal = file.add_goal("(INT x:[-oo, oo]. cos(a * x) / (b ^ 2 - x ^ 2)) = pi * (sin(a * b) / b)",
-                             conds=["a > 0", "b > 0", "b!=x"])
+                             conds=["a > 0", "b > 0", "b^2 != x^2"])
         proof = goal.proof_by_calculation()
         calc = proof.lhs_calc
         calc.perform_rule(rules.Equation("b ^ 2 - x ^ 2",
@@ -2027,7 +2034,7 @@ class IntegralTest(unittest.TestCase):
 
         goal = file.add_goal(
             "(INT x:[-oo, oo]. cos(a * x) / (b ^ 4 - x ^ 4)) = pi * (exp(-a * b) + sin(a * b)) / (2 * b ^ 3)",
-            conds=["a > 0", "b > 0", "b!=x"])
+            conds=["a > 0", "b > 0", "b^4 != x^4"])
         proof_of_goal = goal.proof_by_calculation()
         calc = proof_of_goal.lhs_calc
         calc.perform_rule(rules.Equation("b ^ 4 - x ^ 4", "(b ^ 2 + x ^ 2) * (b ^ 2- x ^ 2)"))
@@ -2053,7 +2060,7 @@ class IntegralTest(unittest.TestCase):
         goal01 = file.add_goal(
             "(INT x:[0, oo]. x * sin(a * x) / (x ^ 2 - b ^ 2)) = \
             1/2 * (INT x:[-oo, oo]. x * sin(a * x) / (x ^ 2 - b ^ 2))",\
-            conds = ["x!=b"])
+            conds = ["x^2 != b^2"])
         proof_of_goal01 = goal01.proof_by_calculation()
         calc = proof_of_goal01.lhs_calc
         calc.perform_rule(rules.FullSimplify())
@@ -2064,7 +2071,7 @@ class IntegralTest(unittest.TestCase):
         calc.perform_rule(rules.FullSimplify())
 
         goal02 = file.add_goal("(INT x:[0, oo]. x * sin(a * x) / (x ^ 2 - b ^ 2)) = pi / 2 * cos(a * b)",
-                               conds=["a > 0", "b > 0","b!=x"])
+                               conds=["a > 0", "b > 0","x^2 != b^2"])
         proof_of_goal02 = goal02.proof_by_rewrite_goal(begin=goal01)
         calc = proof_of_goal02.begin
         calc.perform_rule(rules.OnLocation(rules.Equation("x ^ 2 - b ^ 2", "(x + b) * (x - b)"), "1"))
@@ -2323,6 +2330,11 @@ class IntegralTest(unittest.TestCase):
         calc.perform_rule(rules.ApplyIdentity("Gamma(n + 1)", "factorial(n)"))
         calc.perform_rule(rules.ApplyIdentity("Gamma(2 * n + 2)", "factorial(2 * n + 1)"))
 
+        sub_goal = file.add_goal(goal02.sub_goals[0])
+        proof_of_sub_goal = sub_goal.proof_by_calculation()
+        calc = proof_of_sub_goal.lhs_calc
+        calc.perform_rule(rules.Equation("x - x ^ 2", "x * (1 - x)"))
+
         goal03 = file.add_goal("(INT x:[0, 1]. (x - x ^ 2) ^ (1/2)) = pi / 8")
         proof_of_goal03 = goal03.proof_by_calculation()
         calc = proof_of_goal03.lhs_calc
@@ -2333,12 +2345,22 @@ class IntegralTest(unittest.TestCase):
         calc.perform_rule(rules.DefiniteIntegralIdentity())
         calc.perform_rule(rules.FullSimplify())
 
+        sub_goal = file.add_goal(goal03.sub_goals[0])
+        proof_of_sub_goal = sub_goal.proof_by_calculation()
+        calc = proof_of_sub_goal.lhs_calc
+        calc.perform_rule(rules.Equation("x - x ^ 2", "x * (1 - x)"))
+
         goal04 = file.add_goal("(INT x:[0, 1]. (x - x ^ 2) ^ (1/2)) = (factorial(1/2) ^ 2) / 2")
         proof_of_goal04 = goal04.proof_by_calculation()
         calc = proof_of_goal04.lhs_calc
         calc.perform_rule(rules.ApplyEquation(goal02.goal))
         calc.perform_rule(rules.Equation("2 * (1/2) + 1", "2"))
         calc.perform_rule(rules.FullSimplify())
+
+        sub_goal = file.add_goal(goal04.sub_goals[0])
+        proof_of_sub_goal = sub_goal.proof_by_calculation()
+        calc = proof_of_sub_goal.lhs_calc
+        calc.perform_rule(rules.Equation("x - x ^ 2", "x * (1 - x)"))
 
         goal05 = file.add_goal("factorial(1/2) = sqrt(pi) / 2")
         proof_of_goal05 = goal05.proof_by_rewrite_goal(begin=goal03)
@@ -2523,13 +2545,12 @@ class IntegralTest(unittest.TestCase):
         self.checkAndOutput(file)
 
 
-    @unittest.expectedFailure
-    # WS5-A7: stale integral API (missing ctx/conds); stale expectation, see docs/integral_test_triage.md
     def testChapter1Practice0101(self):
         # Reference:
         # Inside interesting integrals, C1.1
         file = compstate.CompFile("interesting", "chapter1_practice01_01")
-        goal = file.add_goal("(INT x:[0,8]. 1/(x-2)) = log(3)")
+        # The integral is a principal value: 1/(x-2) has no value at x = 2
+        goal = file.add_goal("(INT x:[0,8]. 1/(x-2)) = log(3)", conds=["x != 2"])
         proof = goal.proof_by_calculation()
         calc = proof.lhs_calc
         calc.perform_rule(rules.Substitution("u", "x-2"))
@@ -2657,7 +2678,7 @@ class IntegralTest(unittest.TestCase):
         calc.perform_rule(rules.ExpandDefinition("B"))
         calc = proof.rhs_calc
         calc.perform_rule(rules.FullSimplify())
-        goal02 = file.add_goal("(INT x:[0,1]. (1-sqrt(x))^n) = 2 / ((n+1)*(n+2))", conds=["n!=-1", "n!=-2"])
+        goal02 = file.add_goal("(INT x:[0,1]. (1-sqrt(x))^n) = 2 / ((n+1)*(n+2))", conds=["n > -1"])
         proof = goal02.proof_by_calculation()
         calc = proof.lhs_calc
         calc.perform_rule(rules.Substitution("u", "sqrt(x)"))
@@ -2685,7 +2706,7 @@ class IntegralTest(unittest.TestCase):
         proof = goal01.proof_by_calculation()
         calc = proof.lhs_calc
         calc.perform_rule(rules.ExpandDefinition("Gamma"))
-        goal02 = file.add_goal("(INT x:[0,1].x^m * log(x)^n) = (-1)^n * factorial(n) / (m+1)^(n+1)", conds=["m+1>0"])
+        goal02 = file.add_goal("(INT x:[0,1].x^m * log(x)^n) = (-1)^n * factorial(n) / (m+1)^(n+1)", conds=["m+1>0", "n >= 0"])
         proof = goal02.proof_by_calculation()
         calc = proof.lhs_calc
         calc.perform_rule(rules.SubstitutionInverse("u", "exp(-u)"))
@@ -2716,7 +2737,7 @@ class IntegralTest(unittest.TestCase):
         calc = proof.lhs_calc
         calc.perform_rule(rules.ExpandDefinition("B"))
 
-        goal02 = file.add_goal("(INT x:[0,1]. x^a * (INT y:[0 ,1-x]. y^b)) = factorial(a) * factorial(b) / factorial(a+b+2)", conds=["b >= 0"])
+        goal02 = file.add_goal("(INT x:[0,1]. x^a * (INT y:[0 ,1-x]. y^b)) = factorial(a) * factorial(b) / factorial(a+b+2)", conds=["a > -1", "b >= 0"])
         proof = goal02.proof_by_calculation()
         calc = proof.lhs_calc
         calc.perform_rule(rules.OnLocation(rules.DefiniteIntegralIdentity(),"0.1"))
