@@ -305,3 +305,4 @@ cert_run "metric.euclideanreal_def" `(euclideanreal = (topology ((real_open):((r
 cert_run "metric.mspace_real_euclidean_metric" `((mspace real_euclidean_metric) = (UNIV:(real->bool)))` (fun () -> MESON_TAC[REAL_EUCLIDEAN_METRIC]);;
 cert_run "metric.mdist_real_euclidean_metric" `(!x:real. (!y:real. (((mdist real_euclidean_metric) (x , y)) = (abs (y - x)))))` (fun () -> MESON_TAC[REAL_EUCLIDEAN_METRIC]);;
 cert_run "realanalysis.atreal_def" `(!a:real. ((atreal a) = ((atpointof euclideanreal) a)))` (fun () -> REPEAT GEN_TAC THEN MATCH_ACCEPT_TAC atreal);;
+cert_run "metric.real_compact_def" `(!s:(real->bool). ((real_compact s) = ((real_bounded s) /\ (real_closed s))))` (fun () -> REPEAT GEN_TAC THEN MATCH_ACCEPT_TAC REAL_COMPACT_EQ_BOUNDED_CLOSED);;

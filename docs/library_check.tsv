@@ -2619,8 +2619,8 @@ realseries	real_convex_on_imp_jensen	noproof		real_convex_on f s ⟶ is_realinte
 realseries	real_convex_on_continuous	noproof		real_open s ⟶ real_convex_on f s ⟶ real_continuous_on f s	0		0.00	
 realseries	real_convex_on_left_secant_mul	noproof		real_convex_on f s ⟷ (∀a. ∀b. ∀x. a ∈ s ⟶ b ∈ s ⟶ x ∈ closed_real_segment a b ⟶ (f x - f a) * abs (b - a) ≤ (f b - f a) * abs (x - a))	0		0.00	
 realseries	real_convex_on_right_secant_mul	noproof		real_convex_on f s ⟷ (∀a. ∀b. ∀x. a ∈ s ⟶ b ∈ s ⟶ x ∈ closed_real_segment a b ⟶ (f b - f a) * abs (b - x) ≤ (f b - f x) * abs (b - a))	0		0.00	
-realseries	real_convex_on_left_secant	noproof		real_convex_on f s ⟷ (∀a. ∀b. ∀x. a ∈ s ⟶ b ∈ s ⟶ x ∈ closed_real_segment a b ⟶ (f x - f a) / abs (x - a) ≤ (f b - f a) / abs (b - a))	0		0.00	
-realseries	real_convex_on_right_secant	noproof		real_convex_on f s ⟷ (∀a. ∀b. ∀x. a ∈ s ⟶ b ∈ s ⟶ x ∈ closed_real_segment a b ⟶ (f b - f a) / abs (b - a) ≤ (f b - f x) * abs (b - x))	0		0.00	
+realseries	real_convex_on_left_secant	noproof		real_convex_on f s ⟷ (∀a. ∀b. ∀x. a ∈ s ⟶ b ∈ s ⟶ x ∈ open_real_segment a b ⟶ (f x - f a) / abs (x - a) ≤ (f b - f a) / abs (b - a))	0		0.00	
+realseries	real_convex_on_right_secant	noproof		real_convex_on f s ⟷ (∀a. ∀b. ∀x. a ∈ s ⟶ b ∈ s ⟶ x ∈ open_real_segment a b ⟶ (f b - f a) / abs (b - a) ≤ (f b - f x) / abs (b - x))	0		0.00	
 realseries	real_convex_on_derivative_secant_imp	noproof		real_convex_on f s ⟶ closed_real_segment x y ⊆ s ⟶ has_real_derivative f f1 (within (atreal x) s) ⟶ f1 * (y - x) ≤ f y - f x	0		0.00	
 realseries	real_convex_on_secant_derivative_imp	noproof		real_convex_on f s ⟶ closed_real_segment x y ⊆ s ⟶ has_real_derivative f f1 (within (atreal y) s) ⟶ f y - f x ≤ f1 * (y - x)	0		0.00	
 realseries	real_convex_on_derivative_imp	noproof		real_convex_on f s ⟶ closed_real_segment x y ⊆ s ⟶ has_real_derivative f f1x (within (atreal x) s) ⟶ has_real_derivative f f1y (within (atreal y) s) ⟶ f1x * (y - x) ≤ f1y * (y - x)	0		0.00	
@@ -2631,13 +2631,13 @@ realseries	real_convex_on_derivatives	noproof		is_realinterval s ⟶ (∀x. x �
 realseries	real_convex_on_derivatives_increasing	noproof		is_realinterval s ⟶ (∀x. x ∈ s ⟶ has_real_derivative f (f1 x) (within (atreal x) s)) ⟶ real_convex_on f s ⟷ (∀x. ∀y. x ∈ s ⟶ y ∈ s ∧ x ≤ y ⟶ f1 x ≤ f1 y)	0		0.00	
 realseries	has_real_derivative_increasing_imp	noproof		is_realinterval s ⟶ (∀x. x ∈ s ⟶ has_real_derivative f (f1 x) (within (atreal x) s)) ⟶ (∀x. x ∈ s ⟶ 0 ≤ f1 x) ⟶ a ∈ s ⟶ b ∈ s ⟶ a ≤ b ⟶ f a ≤ f b	0		0.00	
 realseries	has_real_derivative_increasing	noproof		is_realinterval s ∧ ¬(∃a. s = {a}) ∧ (∀x. x ∈ s ⟶ has_real_derivative f (f1 x) (within (atreal x) s)) ⟶ (∀x. x ∈ s ⟶ 0 ≤ f1 x) ⟷ (∀x. ∀y. x ∈ s ∧ y ∈ s ∧ x ≤ y ⟶ f x ≤ f y)	0		0.00	
-realseries	has_real_derivative_strictly_increasing_imp	noproof		(∀x. x ∈ real_closed_interval a b ⟶ has_real_derivative f (f1 x) (within (atreal x) (real_closed_interval a b))) ∧ (∀x. x ∈ real_closed_interval a b ⟶ 0 ≤ f1 x) ∧ a < b ⟶ f a < f b	0		0.00	
+realseries	has_real_derivative_strictly_increasing_imp	noproof		(∀x. x ∈ real_closed_interval a b ⟶ has_real_derivative f (f1 x) (within (atreal x) (real_closed_interval a b))) ∧ (∀x. x ∈ real_open_interval a b ⟶ 0 < f1 x) ∧ a < b ⟶ f a < f b	0		0.00	
 realseries	real_convex_on_second_derivative	noproof		is_realinterval s ⟶ ¬(∃a. s = {a}) ⟶ (∀x. x ∈ s ⟶ has_real_derivative f (f1 x) (within (atreal x) s)) ⟶ (∀x. x ∈ s ⟶ has_real_derivative f1 (f2 x) (within (atreal x) s)) ⟶ real_convex_on f s ⟷ (∀x. x ∈ s ⟶ 0 ≤ f2 x)	0		0.00	
 realseries	real_convex_on_asym	noproof		real_convex_on f s ⟷ (∀x. ∀y. ∀u. ∀v. x ∈ s ⟶ y ∈ s ⟶ x < y ⟶ 0 ≤ u ⟶ 0 ≤ v ⟶ u + v = 1 ⟶ f (u * x + v * y) ≤ u * f x + v * f y)	0		0.00	
 realseries	real_convex_on_real_inv	noproof		s ⊆ {x. 0 < x} ⟶ real_convex_on real_inverse s	0		0.00	
 realseries	real_convex_on_real_	noproof		real_convex_on f s ⟶ is_realinterval s ⟶ (∀x. x ∈ s ⟶ 0 ≤ f x) ⟶ real_convex_on (λx. f x ^ n) s	0		0.00	
 realseries	real_continuous_midpoint_convex	noproof		real_continuous_on f s ⟶ is_realinterval s ⟶ (∀x. ∀y. x ∈ s ⟶ y ∈ s ⟶ f ((x + y) / 2) ≤ (f x + f y) / 2) ⟶ real_convex_on f s	0		0.00	
-realseries	agm_sqrt	noproof		0 ≤ x ⟶ 0 ≤ y ⟶ sqrt (x + y) ≤ (x + y) / 2	0		0.00	
+realseries	agm_sqrt	noproof		0 ≤ x ⟶ 0 ≤ y ⟶ sqrt (x * y) ≤ (x + y) / 2	0		0.00	
 realseries	agm	noproof		has_size k n ⟶ ¬(n = 0) ⟶ (∀i. i ∈ k ⟶ 0 ≤ x i) ⟶ product k x ≤ (sum k x / of_nat n) ^ n	0		0.00	
 transcendentals	real_sums_eventually	ok		real_sums f l s ⟷ (∀e. 0 < e ⟶ eventually (λn. abs (sum (s ∩ {0..n}) f - l) < e) sequentially)	40		0.02	
 transcendentals	infsum_unique	ok		real_sums f l s ⟶ infsum s f = l	51		0.05	
@@ -3055,7 +3055,7 @@ transcendentals	rpow_abs	ok		x ^ (2::nat) ^ (1 / 2) = abs x	105	real_norm	0.02
 transcendentals	test1	ok		0 < x ⟶ x < pi / 4 ⟶ -(sin x) + cos x ≥ 0	1043	real_norm	0.20	
 transcendentals	test2	ok		-3 * pi / 4 ≤ x ⟶ x ≤ pi / 4 ⟶ -(sin x) + cos x ≥ 0	784	real_norm	0.16	
 transcendentals	test3	ok		1 < x ⟶ x < 2 ⟶ x ^ (4::nat) > 0	202		0.03	
-transcendentals	real_continuous_on_real_pow	noproof		real_continuous_on p s ⟶ real_continuous_on f s ⟶ (∀x. x ∈ s ⟶ p x ≥ 0) ⟶ (∀x. x ∈ s ⟶ f x ≥ 0) ⟶ real_continuous_on (λx. f x ^ p x) s	0		0.00	
+transcendentals	real_continuous_on_real_pow	noproof		real_continuous_on p s ⟶ real_continuous_on f s ⟶ (∀x. x ∈ s ⟶ p x > 0) ⟶ (∀x. x ∈ s ⟶ f x ≥ 0) ⟶ real_continuous_on (λx. f x ^ p x) s	0		0.00	
 transcendentals	real_continuous_on_real_pow2	noproof		real_continuous_on f s ⟶ real_continuous_on p s ⟶ (∀x. x ∈ s ⟶ f x > 0) ⟶ real_continuous_on (λx. f x ^ p x) s	0		0.00	
 transcendentals	real_continuous_on_real_neg1_pow	noproof		real_continuous_on f s ⟶ (∀x. x ∈ s ⟶ f x < 0) ⟶ real_continuous_on (λx. f x ^ -(1::real)) s	0		0.00	
 transcendentals	real_differentiable_real_pow_atreal	noproof		real_differentiable f (atreal x) ⟶ real_differentiable p (atreal x) ⟶ f x > 0 ⟶ real_differentiable (λx1. f x1 ^ p x1) (atreal x)	0		0.00	
@@ -3098,7 +3098,7 @@ transcendentals	real_continuous_on_cos	ok		real_continuous_on cos s	9		0.00
 transcendentals	real_continuous_on_cos_compose	ok		real_continuous_on f s ⟶ real_continuous_on (λx. cos (f x)) s	8		0.00	
 transcendentals	has_real_derivative_tan	ok		¬(cos x = 0) ⟶ has_real_derivative tan (sec x ^ (2::nat)) (atreal x)	1385		0.22	
 transcendentals	real_differentiable_at_tan	ok		¬(cos x = 0) ⟶ real_differentiable tan (atreal x)	22		0.01	
-transcendentals	real_differentiable_at_tan_compose	noproof		¬(cos (f x) = 0) ⟶ real_differentiable (λx1. tan (f x1)) (atreal x)	0		0.00	
+transcendentals	real_differentiable_at_tan_compose	noproof		real_differentiable f (atreal x) ⟶ ¬(cos (f x) = 0) ⟶ real_differentiable (λx1. tan (f x1)) (atreal x)	0		0.00	
 transcendentals	real_differentiable_within_tan	ok		¬(cos x = 0) ⟶ real_differentiable tan (within (atreal x) s)	8		0.00	
 transcendentals	real_derivative_tan	noproof		¬(cos x = 0) ⟶ real_derivative tan x = sec x ^ (2::nat)	0		0.00	
 transcendentals	real_derivative_tan_compose	noproof		real_differentiable f (atreal x) ⟶ ¬(cos (f x) = 0) ⟶ real_derivative (λx1. tan (f x1)) x = sec (f x) ^ (2::nat) * real_derivative f x	0		0.00	
@@ -3107,7 +3107,7 @@ transcendentals	real_continuous_within_tan	ok		¬(cos x = 0) ⟶ real_continuous
 transcendentals	real_continuous_on_tan	ok		(∀x. x ∈ s ⟶ ¬(cos x = 0)) ⟶ real_continuous_on tan s	14		0.01	
 transcendentals	real_continuous_on_tan_compose	noproof		(∀x. x ∈ s ⟶ ¬(cos (f x) = 0)) ⟶ real_continuous_on f s ⟶ real_continuous_on (λx. tan (f x)) s	0		0.00	
 transcendentals	real_differentiable_at_cot	noproof		¬(sin x = 0) ⟶ real_differentiable cot (atreal x)	0		0.00	
-transcendentals	real_differentiable_at_cot_compose	noproof		¬(sin (f x) = 0) ⟶ real_differentiable (λx1. cot (f x1)) (atreal x)	0		0.00	
+transcendentals	real_differentiable_at_cot_compose	noproof		real_differentiable f (atreal x) ⟶ ¬(sin (f x) = 0) ⟶ real_differentiable (λx1. cot (f x1)) (atreal x)	0		0.00	
 transcendentals	real_derivative_cot	noproof		¬(sin x = 0) ⟶ real_derivative cot x = -(csc x ^ (2::nat))	0		0.00	
 transcendentals	real_derivative_cot_compose	noproof		real_differentiable f (atreal x) ⟶ ¬(sin (f x) = 0) ⟶ real_derivative (λx1. cot (f x1)) x = -(csc (f x) ^ (2::nat)) * real_derivative f x	0		0.00	
 transcendentals	real_continuous_on_cot	noproof		(∀x. x ∈ s ⟶ ¬(sin x = 0)) ⟶ real_continuous_on cot s	0		0.00	
@@ -3115,15 +3115,15 @@ transcendentals	real_continuous_on_cot_compose	noproof		(∀x. x ∈ s ⟶ ¬(si
 transcendentals	real_derivative_sec	noproof		¬(cos x = 0) ⟶ real_derivative sec x = tan x * sec x	0		0.00	
 transcendentals	real_derivative_sec_compose	noproof		real_differentiable f (atreal x) ⟶ ¬(cos (f x) = 0) ⟶ real_derivative (λx1. sec (f x1)) x = tan (f x) * sec (f x) * real_derivative f x	0		0.00	
 transcendentals	real_differentiable_at_sec	noproof		¬(cos x = 0) ⟶ real_differentiable sec (atreal x)	0		0.00	
-transcendentals	real_differentiable_at_sec_compose	noproof		¬(cos (f x) = 0) ⟶ real_differentiable (λx1. sec (f x1)) (atreal x)	0		0.00	
+transcendentals	real_differentiable_at_sec_compose	noproof		real_differentiable f (atreal x) ⟶ ¬(cos (f x) = 0) ⟶ real_differentiable (λx1. sec (f x1)) (atreal x)	0		0.00	
 transcendentals	real_continuous_on_sec	noproof		(∀x. x ∈ s ⟶ ¬(cos x = 0)) ⟶ real_continuous_on sec s	0		0.00	
 transcendentals	real_continuous_on_sec_compose	noproof		(∀x. x ∈ s ⟶ ¬(cos (f x) = 0)) ⟶ real_continuous_on f s ⟶ real_continuous_on (λx. sec (f x)) s	0		0.00	
 transcendentals	real_derivative_csc	noproof		¬(sin x = 0) ⟶ real_derivative csc x = -(cot x) * csc x	0		0.00	
 transcendentals	real_derivative_csc_compose	noproof		real_differentiable f (atreal x) ⟶ ¬(sin (f x) = 0) ⟶ real_derivative (λx1. csc (f x1)) x = -(cot (f x)) * csc (f x) * real_derivative f x	0		0.00	
 transcendentals	real_differentiable_at_csc	noproof		¬(sin x = 0) ⟶ real_differentiable csc (atreal x)	0		0.00	
-transcendentals	real_differentiable_at_csc_compose	noproof		¬(sin (f x) = 0) ⟶ real_differentiable (λx1. csc (f x1)) (atreal x)	0		0.00	
+transcendentals	real_differentiable_at_csc_compose	noproof		real_differentiable f (atreal x) ⟶ ¬(sin (f x) = 0) ⟶ real_differentiable (λx1. csc (f x1)) (atreal x)	0		0.00	
 transcendentals	real_continuous_on_csc	noproof		(∀x. x ∈ s ⟶ ¬(sin x = 0)) ⟶ real_continuous_on csc s	0		0.00	
-transcendentals	real_continuous_on_csc_compose	noproof		(∀x. x ∈ s ⟶ ¬(sin (f x) = 0)) ⟶ real_continuous_on (λx. csc (f x)) s	0		0.00	
+transcendentals	real_continuous_on_csc_compose	noproof		(∀x. x ∈ s ⟶ ¬(sin (f x) = 0)) ⟶ real_continuous_on f s ⟶ real_continuous_on (λx. csc (f x)) s	0		0.00	
 transcendentals	has_real_derivative_log	ok		0 < x ⟶ has_real_derivative log (real_inverse x) (atreal x)	270		0.05	
 transcendentals	real_differentiable_at_log	ok		0 < x ⟶ real_differentiable log (atreal x)	22		0.01	
 transcendentals	real_differentiable_at_log_compose	noproof		0 < f x ⟶ real_differentiable f (atreal x) ⟶ real_differentiable (λx1. log (f x1)) (atreal x)	0		0.00	
@@ -3173,7 +3173,7 @@ transcendentals	real_continuous_rpow_compose_within	noproof		real_continuous f (
 transcendentals	has_real_derivative_rpow	noproof		0 < x ⟶ has_real_derivative (λx1. x1 ^ y) (y * x ^ (y - 1)) (atreal x)	0		0.00	
 transcendentals	real_derivative_rpow	noproof		real_differentiable f (atreal x) ⟶ 0 < f x ⟶ real_derivative (λx1. f x1 ^ y) x = y * f x ^ (y - 1) * real_derivative f x	0		0.00	
 transcendentals	has_real_derivative_rpow_right	noproof		0 < a ⟶ has_real_derivative (λx1. a ^ x1) (log a * a ^ x) (atreal x)	0		0.00	
-transcendentals	real_derivative_rpow_right	noproof		real_differentiable f (atreal a) ⟶ 0 < f a ⟶ real_derivative (λx1. a ^ f x1) x = log a * a ^ f x * real_derivative f x	0		0.00	
+transcendentals	real_derivative_rpow_right	noproof		real_differentiable f (atreal x) ⟶ 0 < a ⟶ real_derivative (λx1. a ^ f x1) x = log a * a ^ f x * real_derivative f x	0		0.00	
 transcendentals	real_differentiable_at_rpow	noproof		0 < x ⟶ real_differentiable (λx1. x1 ^ y) (atreal x)	0		0.00	
 transcendentals	real_differentiable_at_rpow_right	noproof		0 < a ⟶ real_differentiable (λx1. a ^ x1) (atreal x)	0		0.00	
 transcendentals	real_continuous_at_rpow	ok		(x = 0 ⟶ 0 ≤ y) ⟶ real_continuous (λx1. x1 ^ y) (atreal x)	3250		1.08	
@@ -3189,7 +3189,7 @@ transcendentals	real_cauchy_hadamard_radius_uniform	ok		has_limsup (λn. root n 
 transcendentals	real_cauchy_hadamard_radius_uniform_derivative	noproof		has_limsup (λn. root n (abs (a n))) b (within sequentially k) ⟶ real_compact s ⟶ (∀x. x ∈ s ⟶ b * abs x < 1) ⟶ (∃l. ∀e. 0 < e ⟶ (∃N. ∀n. ∀x. N ≤ n ∧ x ∈ s ⟶ abs (sum (k ∩ {0..n}) (λi. of_nat i * a i * x ^ (i - 1)) - l x) < e))	0		0.00	
 transcendentals	real_convex_on_exp	noproof		real_convex_on exp s	0		0.00	
 transcendentals	real_convex_on_rpow	noproof		s ⊆ {x. 0 ≤ x} ⟶ 1 ≤ t ⟶ real_convex_on (λx. x ^ t) s	0		0.00	
-transcendentals	real_convex_on_rpow_neg	noproof		s ⊆ {x. x < 0} ⟶ t ≤ 0 ⟶ real_convex_on (λx. x ^ t) s	0		0.00	
+transcendentals	real_convex_on_rpow_neg	noproof		s ⊆ {x. 0 < x} ⟶ t ≤ 0 ⟶ real_convex_on (λx. x ^ t) s	0		0.00	
 transcendentals	real_convex_on_rpow_integer	noproof		s ⊆ {x. 0 < x} ⟶ integer t ⟶ real_convex_on (λx. x ^ t) s	0		0.00	
 transcendentals	real_convex_on_log	noproof		s ⊆ {x. 0 < x} ⟶ real_convex_on (λx. -(log x)) s	0		0.00	
 transcendentals	agm_gen	noproof		finite k ⟶ sum k a = 1 ⟶ (∀i. i ∈ k ⟶ 0 ≤ a i ∧ 0 ≤ x i) ⟶ product k (λi. x i ^ a i) ≤ sum k (λi. a i * x i)	0		0.00	
@@ -3580,8 +3580,8 @@ realintegral	has_real_integral_sub	ok		has_real_integral f k s ⟶ has_real_inte
 realintegral	real_integral_0	ok		real_integral s (λx. 0) = 0	5		0.00	
 realintegral	real_integral_add	ok		real_integrable_on f s ⟶ real_integrable_on g s ⟶ real_integral s (λx. f x + g x) = real_integral s (λx. f x) + real_integral s (λx. g x)	43		0.02	
 realintegral	real_integral_lmul	ok		real_integrable_on f s ⟶ real_integral s (λx. c * f x) = c * real_integral s (λx. f x)	24		0.01	
-realintegral	real_integral_lmul2	noproof		real_integrable_on f s ⟶ real_integrable_on g s ⟶ real_integral s (λx. c * f x * g x) = c * real_integral s (λx. f x * g x)	0		0.00	
-realintegral	real_integral_lmul3	noproof		real_integrable_on f s ⟶ real_integrable_on g s ⟶ ¬(c = 0) ⟶ (∀x. x ∈ s ⟶ ¬(g x = 0)) ⟶ real_integral s (λx. f x / (c * g x)) = 1 / c * real_integral s (λx. f x / g x)	0		0.00	
+realintegral	real_integral_lmul2	noproof		real_integrable_on (λx. f x * g x) s ⟶ real_integral s (λx. c * f x * g x) = c * real_integral s (λx. f x * g x)	0		0.00	
+realintegral	real_integral_lmul3	noproof		real_integrable_on (λx. f x / g x) s ⟶ real_integral s (λx. f x / (c * g x)) = 1 / c * real_integral s (λx. f x / g x)	0		0.00	
 realintegral	real_integral_rmul	ok		real_integrable_on f s ⟶ real_integral s (λx. f x * c) = real_integral s (λx. f x) * c	18		0.01	
 realintegral	real_integral_div	noproof		real_integrable_on f s ⟶ ¬(c = 0) ⟶ real_integral s (λx. f x / c) = 1 / c * real_integral s f	0		0.00	
 realintegral	real_integral_neg	ok		real_integrable_on f s ⟶ real_integral s (λx. -(f x)) = -(real_integral s f)	11		0.00	
@@ -3691,7 +3691,8 @@ realintegral	real_fundamental_theorem_of_calculus_interior_strong	ok		countable 
 realintegral	real_fundamental_theorem_of_calculus_strong	ok		countable s ⟶ a ≤ b ⟶ real_continuous_on f (real_closed_interval a b) ⟶ (∀x. x ∈ diff (real_closed_interval a b) s ⟶ has_real_derivative f (f1 x) (atreal x)) ⟶ has_real_integral f1 (f b - f a) (real_closed_interval a b)	220		0.06	
 realintegral	real_integral_id_evalat	ok		a ≤ b ⟶ real_integral (real_closed_interval a b) (λx. x) = evalat (λx. x ^ (2::nat) / 2) a b	942		0.20	
 realintegral	real_integral_pow_evalat	noproof		a ≤ b ⟶ real_integral (real_closed_interval a b) (λx. x ^ n) = evalat (λx. x ^ (n + 1) / (of_nat n + 1)) a b	0		0.00	
-realintegral	real_integral_real_pow_evalat	noproof		a ≤ b ⟶ ¬(p = -1) ⟶ real_integral (real_closed_interval a b) (λx. x ^ p) = evalat (λx. x ^ (p + 1) / (p + 1)) a b	0		0.00	
+realintegral	real_integral_real_pow_evalat	noproof		a ≤ b ⟶ 0 < a ⟶ ¬(p = -1) ⟶ real_integral (real_closed_interval a b) (λx. x ^ p) = evalat (λx. x ^ (p + 1) / (p + 1)) a b	0		0.00	
+realintegral	real_integral_real_pow_evalat_from_0	noproof		a ≤ b ⟶ 0 ≤ a ⟶ -1 < p ⟶ real_integral (real_closed_interval a b) (λx. x ^ p) = evalat (λx. x ^ (p + 1) / (p + 1)) a b	0		0.00	
 realintegral	real_integral_inverse_pos_evalat	noproof		a ≤ b ⟶ 0 < a ⟶ real_integral (real_closed_interval a b) (λx. x ^ -(1::real)) = evalat (λx. log x) a b	0		0.00	
 realintegral	real_integral_inverse_neg_evalat	noproof		a ≤ b ⟶ b < 0 ⟶ real_integral (real_closed_interval a b) (λx. x ^ -(1::real)) = evalat (λx. log (-x)) a b	0		0.00	
 realintegral	real_integral_inverse_pow_evalat_pos	noproof		a ≤ b ⟶ 0 < a ⟶ 1 < n ⟶ real_integral (real_closed_interval a b) (λx. 1 / x ^ n) = evalat (λx. 1 / (-(of_nat n - 1) * x ^ (n - 1))) a b	0		0.00	
@@ -3699,8 +3700,8 @@ realintegral	real_integral_sin_evalat	noproof		a ≤ b ⟶ real_integral (real_c
 realintegral	real_integral_cos_evalat	noproof		a ≤ b ⟶ real_integral (real_closed_interval a b) (λx. cos x) = evalat (λx. sin x) a b	0		0.00	
 realintegral	real_integral_exp_evalat	noproof		a ≤ b ⟶ real_integral (real_closed_interval a b) (λx. exp x) = evalat (λx. exp x) a b	0		0.00	
 realintegral	real_integral_to_atn_evalat	noproof		a ≤ b ⟶ real_integral (real_closed_interval a b) (λx. (1 + x ^ (2::nat)) ^ -(1::real)) = evalat (λx. atn x) a b	0		0.00	
-realintegral	real_integral_to_tan_evalat	noproof		a ≤ b ⟶ (∀x. x ∈ real_open_interval a b ⟶ ¬(cos x = 0)) ⟶ real_integral (real_closed_interval a b) (λx. cos x ^ -(2::real)) = evalat (λx. tan x) a b	0		0.00	
-realintegral	real_integral_to_cot_evalat	noproof		a ≤ b ⟶ (∀x. x ∈ real_open_interval a b ⟶ ¬(sin x = 0)) ⟶ real_integral (real_closed_interval a b) (λx. sin x ^ -(2::real)) = evalat (λx. -(cot x)) a b	0		0.00	
+realintegral	real_integral_to_tan_evalat	noproof		a ≤ b ⟶ (∀x. x ∈ real_closed_interval a b ⟶ ¬(cos x = 0)) ⟶ real_integral (real_closed_interval a b) (λx. cos x ^ -(2::real)) = evalat (λx. tan x) a b	0		0.00	
+realintegral	real_integral_to_cot_evalat	noproof		a ≤ b ⟶ (∀x. x ∈ real_closed_interval a b ⟶ ¬(sin x = 0)) ⟶ real_integral (real_closed_interval a b) (λx. sin x ^ -(2::real)) = evalat (λx. -(cot x)) a b	0		0.00	
 realintegral	real_indefinite_integral_continuous_right	noproof		real_continuous_on f (real_closed_interval a b) ⟶ real_continuous_on (λx. real_integral (real_closed_interval a x) f) (real_closed_interval a b)	0		0.00	
 realintegral	real_indefinite_integral_continuous_left	noproof		real_continuous_on f (real_closed_interval a b) ⟶ real_continuous_on (λx. real_integral (real_closed_interval x b) f) (real_closed_interval a b)	0		0.00	
 realintegral	has_real_derivative_zero_uniqe_strong_interval	noproof		countable s ⟶ real_continuous_on f (real_closed_interval a b) ⟶ f a = y ⟶ (∀x. x ∈ diff (real_closed_interval a b) s ⟶ has_real_derivative f 0 (within (atreal x) (real_closed_interval a b))) ⟶ (∀x. x ∈ real_closed_interval a b ⟶ f x = y)	0		0.00	
