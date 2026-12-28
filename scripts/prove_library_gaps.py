@@ -875,6 +875,7 @@ PYPROOF_THEORIES = [
     "uniform_law",
     "concentration",
     "cramer",
+    "ergodic",
 ]
 
 
