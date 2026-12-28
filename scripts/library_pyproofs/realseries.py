@@ -2276,8 +2276,9 @@ def real_convex_on_derivatives(f: Fn[real, real], f1: Fn[real, real], s: Set[rea
     m2: real_convex_on(f, s) == all(all(implies(x in s, implies(y in s, f(y) - f(x) <= f1(y) * (y - x))) for y in real) for x in real) = L.real_convex_on_secant_derivative(hs, hd)
     sg: all(implies(a in s, implies(b in s, closed_real_segment(a, b) <= s)) for a in real for b in real) = by(L.is_real_interval_contains_segment, hs)
     if real_convex_on(f, s):
-        k1: all(all(implies(x in s, implies(y in s, f1(x) * (y - x) <= f(y) - f(x))) for y in real) for x in real) = by(m, real_convex_on(f, s))
-        k2: all(all(implies(x in s, implies(y in s, f(y) - f(x) <= f1(y) * (y - x))) for y in real) for x in real) = by(m2, real_convex_on(f, s))
+        cvx: real_convex_on(f, s) = auto
+        k1: all(all(implies(x in s, implies(y in s, f1(x) * (y - x) <= f(y) - f(x))) for y in real) for x in real) = by(m, cvx)
+        k2: all(all(implies(x in s, implies(y in s, f(y) - f(x) <= f1(y) * (y - x))) for y in real) for x in real) = by(m2, cvx)
         for x in real:
             for y in real:
                 if x in s:
@@ -2391,7 +2392,7 @@ def real_convex_on_derivatives_increasing(f: Fn[real, real], f1: Fn[real, real],
                             r1: f1(x) * (y - x) <= f1(y) * (y - x) = linarith(m1, a1, a2)
                         else:
                             yx: y <= x = linarith
-                            c2: x in s and y <= x = by(auto, yx)
+                            c2: x in s and y <= x = by(auto, x in s, yx)
                             le2: f1(y) <= f1(x) = g
                             n2: 0 <= x - y = linarith(yx)
                             m2: (x - y) * f1(y) <= (x - y) * f1(x) = L.real_le_lmul(n2, le2)
@@ -2400,7 +2401,10 @@ def real_convex_on_derivatives_increasing(f: Fn[real, real], f1: Fn[real, real],
                             r2: f1(x) * (y - x) <= f1(y) * (y - x) = linarith(m2, a3, a4)
                         r: f1(x) * (y - x) <= f1(y) * (y - x) = auto
         k3: all(all(implies(x in s, implies(y in s, f1(x) * (y - x) <= f1(y) * (y - x))) for y in real) for x in real) = auto
-    return by(blast, m)
+    i1: implies(all(all(implies(x in s, implies(y in s, f1(x) * (y - x) <= f1(y) * (y - x))) for y in real) for x in real), all(all(implies(x in s, implies(y in s and x <= y, f1(x) <= f1(y))) for y in real) for x in real)) = auto
+    i2: implies(all(all(implies(x in s, implies(y in s and x <= y, f1(x) <= f1(y))) for y in real) for x in real), all(all(implies(x in s, implies(y in s, f1(x) * (y - x) <= f1(y) * (y - x))) for y in real) for x in real)) = auto
+    e: all(all(implies(x in s, implies(y in s, f1(x) * (y - x) <= f1(y) * (y - x))) for y in real) for x in real) == all(all(implies(x in s, implies(y in s and x <= y, f1(x) <= f1(y))) for y in real) for x in real) = L.iffI(i1, i2)
+    return by(m, e)
 
 
 @theorem(theory="realseries")
@@ -2468,7 +2472,7 @@ def has_real_derivative_increasing(f: Fn[real, real], f1: Fn[real, real], s: Set
                     qlt: Q - f1(x) < e = by(arith, q)
                     qneg: Q < 0 = linarith(qlt)
                     if x <= z:
-                        cxz: x in s and z in s and x <= z = by(auto, zs)
+                        cxz: x in s and z in s and x <= z = by(auto, x in s, zs, x <= z)
                         m1: f(x) <= f(z) = mono
                         lt: x < z = by(arith, zne, x <= z)
                         p: 0 < z - x = linarith(lt)
@@ -2476,7 +2480,7 @@ def has_real_derivative_increasing(f: Fn[real, real], f1: Fn[real, real], s: Set
                         c: Q * (z - x) == (z - x) * Q = ring
                         _: False = linarith(nq, c, qe, m1)
                     else:
-                        czx: z in s and x in s and z <= x = by(auto, zs, ~(x <= z))
+                        czx: z in s and x in s and z <= x = by(auto, x in s, zs, ~(x <= z))
                         m2: f(z) <= f(x) = mono
                         p2: 0 < x - z = linarith(~(x <= z))
                         nq2: (x - z) * Q < 0 = by(blast, p2, qneg)
@@ -2589,7 +2593,9 @@ def is_realinterval_limit_point(d: real, s: Set[real], x: real):
                 e2: y == x = by(blast, y in {x})
                 m2: y in s = by(e2, xs)
         iff1: all((y in s) == (y in {x}) for y in real) = by(blast)
-        se: s == {x} = L.extension
+        s1: s <= {x} = L.subsetI
+        s2: {x} <= s = L.subsetI
+        se: s == {x} = L.subset_antisym(s1, s2)
         ex1: any(s == {a} for a in real) = by(witness=x)
         _: False = by(blast, ns, ex1)
     oth: any(y in s and ~(y == x) for y in real) = auto
