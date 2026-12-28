@@ -1960,9 +1960,33 @@
         {"args": "exE", "id": "58", "prevs": ["45", "57"], "rule": "apply_theorem", "th": "0 < x ⊢ exp (log x) = x"},
         {"args": "0 < x", "id": "59", "prevs": ["58"], "rule": "implies_intr", "th": "⊢ 0 < x ⟶ exp (log x) = x"}
       ], "prop": "0 < x ⟶ exp (log x) = x", "source": {"function": "exp_log", "line": 2138, "module": "scripts.library_pyproofs.transcendentals"}, "ty": "thm", "vars": {"x": "real"}},
-    {"name": "exp_log_inv", "prop": "0 < x ⟶ exp (-(of_nat c) * log x) = 1 / x ^ (of_nat::nat ⇒ nat) c", "ty": "thm", "vars": {"c": "nat", "x": "real"}},
-    {"name": "exp_log_inv2", "prop": "0 < x ⟶ exp (-1 * log x) = 1 / x", "ty": "thm", "vars": {"x": "real"}},
-    {"name": "exp_log_pow", "prop": "0 < x ⟶ exp (of_nat n * log x) = x ^ (of_nat::nat ⇒ nat) n", "ty": "thm", "vars": {"n": "nat", "x": "real"}},
+    {"name": "exp_log_inv", "num_gaps": 0, "proof": [
+        {"args": "0 < x", "id": "0", "prevs": [], "rule": "assume", "th": "0 < x ⊢ 0 < x"},
+        {"args": "exp_log, {x: x}", "id": "1", "prevs": ["0"], "rule": "apply_theorem_for", "th": "0 < x ⊢ exp (log x) = x"},
+        {"args": "real_exp_n, {n: c, x: log x}", "id": "2", "prevs": [], "rule": "apply_theorem_for", "th": "⊢ exp (of_nat c * log x) = exp (log x) ^ c"},
+        {"args": "-(of_nat c) * log x = -(of_nat c * log x)", "id": "3", "prevs": [], "rule": "real_ring", "th": "⊢ -(of_nat c) * log x = -(of_nat c * log x)"},
+        {"args": "real_exp_neg, {x: of_nat c * log x}", "id": "4", "prevs": [], "rule": "apply_theorem_for", "th": "⊢ exp (-(of_nat c * log x)) = real_inverse (exp (of_nat c * log x))"},
+        {"args": "real_divide_def, {x: (1::real), y: x ^ c}", "id": "5", "prevs": [], "rule": "apply_theorem_for", "th": "⊢ 1 / x ^ c = 1 * real_inverse (x ^ c)"},
+        {"args": "real_mul_lid, {x: real_inverse (x ^ c)}", "id": "6", "prevs": [], "rule": "apply_theorem_for", "th": "⊢ 1 * real_inverse (x ^ c) = real_inverse (x ^ c)"},
+        {"args": "exp (-(of_nat c) * log x) = 1 / x ^ c", "id": "7", "prevs": ["1", "2", "3", "4", "5", "6"], "rule": "congruence", "th": "0 < x ⊢ exp (-(of_nat c) * log x) = 1 / x ^ c"},
+        {"args": "0 < x", "id": "8", "prevs": ["7"], "rule": "implies_intr", "th": "⊢ 0 < x ⟶ exp (-(of_nat c) * log x) = 1 / x ^ c"}
+      ], "prop": "0 < x ⟶ exp (-(of_nat c) * log x) = 1 / x ^ c", "source": {"function": "exp_log_inv", "line": 5293, "module": "scripts.library_pyproofs.transcendentals"}, "ty": "thm", "vars": {"c": "nat", "x": "real"}},
+    {"name": "exp_log_inv2", "num_gaps": 0, "proof": [
+        {"args": "0 < x", "id": "0", "prevs": [], "rule": "assume", "th": "0 < x ⊢ 0 < x"},
+        {"args": "exp_log, {x: x}", "id": "1", "prevs": ["0"], "rule": "apply_theorem_for", "th": "0 < x ⊢ exp (log x) = x"},
+        {"args": "-1 * log x = -(log x)", "id": "2", "prevs": [], "rule": "real_ring", "th": "⊢ -1 * log x = -(log x)"},
+        {"args": "real_divide_def, {x: (1::real), y: x}", "id": "3", "prevs": [], "rule": "apply_theorem_for", "th": "⊢ 1 / x = 1 * real_inverse x"},
+        {"args": "real_mul_lid, {x: real_inverse x}", "id": "4", "prevs": [], "rule": "apply_theorem_for", "th": "⊢ 1 * real_inverse x = real_inverse x"},
+        {"args": "real_exp_neg, {x: log x}", "id": "5", "prevs": [], "rule": "apply_theorem_for", "th": "⊢ exp (-(log x)) = real_inverse (exp (log x))"},
+        {"args": "exp (-1 * log x) = 1 / x", "id": "6", "prevs": ["1", "2", "3", "4", "5"], "rule": "congruence", "th": "0 < x ⊢ exp (-1 * log x) = 1 / x"},
+        {"args": "0 < x", "id": "7", "prevs": ["6"], "rule": "implies_intr", "th": "⊢ 0 < x ⟶ exp (-1 * log x) = 1 / x"}
+      ], "prop": "0 < x ⟶ exp (-1 * log x) = 1 / x", "source": {"function": "exp_log_inv2", "line": 5307, "module": "scripts.library_pyproofs.transcendentals"}, "ty": "thm", "vars": {"x": "real"}},
+    {"name": "exp_log_pow", "num_gaps": 0, "proof": [
+        {"args": "real_exp_n, {n: n, x: log x}", "id": "0", "prevs": [], "rule": "apply_theorem_for", "th": "⊢ exp (of_nat n * log x) = exp (log x) ^ n"},
+        {"args": "0 < x", "id": "1", "prevs": [], "rule": "assume", "th": "0 < x ⊢ 0 < x"},
+        {"args": "exp_log", "id": "2", "prevs": ["0", "1"], "rule": "rewrite_fact", "th": "0 < x ⊢ exp (of_nat n * log x) = x ^ n"},
+        {"args": "0 < x", "id": "3", "prevs": ["2"], "rule": "implies_intr", "th": "⊢ 0 < x ⟶ exp (of_nat n * log x) = x ^ n"}
+      ], "prop": "0 < x ⟶ exp (of_nat n * log x) = x ^ n", "source": {"function": "exp_log_pow", "line": 5320, "module": "scripts.library_pyproofs.transcendentals"}, "ty": "thm", "vars": {"n": "nat", "x": "real"}},
     {"attributes": ["hint_rewrite"], "name": "log_exp", "num_gaps": 0, "proof": [
         {"args": "real_exp_pos_lt, {x: x}", "id": "0", "prevs": [], "rule": "apply_theorem_for", "th": "⊢ 0 < exp x"},
         {"args": "exp_log", "id": "1", "prevs": ["0"], "rule": "apply_theorem", "th": "⊢ exp (log (exp x)) = exp x"},
@@ -2202,7 +2226,6 @@
         {"fact_ids": ["0"], "goal_id": "3", "method_name": "apply_forward_step", "theorem": "exp_log"},
         {"fact_ids": ["3"], "goal_id": "4", "method_name": "rewrite_goal_with_prev"}
       ], "ty": "thm", "vars": {"n": "nat", "x": "real"}},
-    {"name": "log_pow_real", "prop": "0 < x ⟶ 0 < p ⟶ log (x ^ p) = p * log x", "ty": "thm", "vars": {"p": "real", "x": "real"}},
     {"attributes": ["hint_backward"], "name": "log_le_strong", "num_gaps": 0, "proof": [
         {"args": "0 < 1 + x", "id": "0", "prevs": [], "rule": "assume", "th": "0 < 1 + x ⊢ 0 < 1 + x"},
         {"args": "exp_log, {x: 1 + x}", "id": "1", "prevs": ["0"], "rule": "apply_theorem_for", "th": "0 < 1 + x ⊢ exp (log (1 + x)) = 1 + x"},
@@ -12691,6 +12714,16 @@
         {"goal_id": "1", "method_name": "rewrite_goal", "sym": "false", "theorem": "real_exp_inj"},
         {"goal_id": "1", "method_name": "apply_backward_step", "theorem": "real_mult_comm"}
       ], "ty": "thm", "vars": {"p": "real", "x": "real"}},
+    {"name": "log_pow_real", "num_gaps": 0, "proof": [
+        {"args": "0 < x", "id": "0", "prevs": [], "rule": "assume", "th": "0 < x ⊢ 0 < x"},
+        {"args": "exp_log, {x: x}", "id": "1", "prevs": ["0"], "rule": "apply_theorem_for", "th": "0 < x ⊢ exp (log x) = x"},
+        {"args": "log x * p = p * log x", "id": "2", "prevs": [], "rule": "real_ring", "th": "⊢ log x * p = p * log x"},
+        {"args": "rpow_exp, {p: p, x: log x}", "id": "3", "prevs": [], "rule": "apply_theorem_for", "th": "⊢ exp (log x) ^ p = exp (log x * p)"},
+        {"args": "log_exp, {x: p * log x}", "id": "4", "prevs": [], "rule": "apply_theorem_for", "th": "⊢ log (exp (p * log x)) = p * log x"},
+        {"args": "log (x ^ p) = p * log x", "id": "5", "prevs": ["1", "2", "3", "4"], "rule": "congruence", "th": "0 < x ⊢ log (x ^ p) = p * log x"},
+        {"args": "0 < p", "id": "6", "prevs": ["5"], "rule": "implies_intr", "th": "0 < x ⊢ 0 < p ⟶ log (x ^ p) = p * log x"},
+        {"args": "0 < x", "id": "7", "prevs": ["6"], "rule": "implies_intr", "th": "⊢ 0 < x ⟶ 0 < p ⟶ log (x ^ p) = p * log x"}
+      ], "prop": "0 < x ⟶ 0 < p ⟶ log (x ^ p) = p * log x", "source": {"function": "log_pow_real", "line": 5329, "module": "scripts.library_pyproofs.transcendentals"}, "ty": "thm", "vars": {"p": "real", "x": "real"}},
     {"name": "rpow_abs", "num_gaps": 0, "proof": [
         {"args": "real_abs_pos, {x: x}", "id": "0", "prevs": [], "rule": "apply_theorem_for", "th": "⊢ 0 ≤ abs x"},
         {"args": "rpow_rpow, {m: (2::real), n: 1 / 2, x: abs x}", "id": "1", "prevs": ["0"], "rule": "apply_theorem_for", "th": "⊢ abs x ^ (2::real) ^ (1 / 2) = abs x ^ (2 * (1 / 2))"},

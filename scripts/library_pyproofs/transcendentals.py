@@ -5287,3 +5287,51 @@ def real_continuous_on_real_neg1_pow(f: Fn[real, real], s: Set[real]):
         if x in s:
             e: real_inverse(f(x)) == power(f(x), -real(1)) = L.rpow_neg_one
     return L.real_continuous_on_eq
+
+
+@theorem(theory="transcendentals")
+def exp_log_inv(c: nat, x: real):
+    given(h=0 < x)
+    show(exp(-(real(c)) * log(x)) == 1 / power(x, c))
+    k1: exp(log(x)) == x = by(L.exp_log, h)
+    k2: exp(real(c) * log(x)) == power(exp(log(x)), c) = by(L.real_exp_n)
+    k3: -(real(c)) * log(x) == -(real(c) * log(x)) = by(ring)
+    k4: exp(-(real(c) * log(x))) == real_inverse(exp(real(c) * log(x))) = by(L.real_exp_neg)
+    k6: 1 / power(x, c) == 1 * real_inverse(power(x, c)) = by(L.real_divide_def)
+    k7: 1 * real_inverse(power(x, c)) == real_inverse(power(x, c)) = by(L.real_mul_lid)
+    k5: 1 / power(x, c) == real_inverse(power(x, c)) = by(k6, k7)
+    assert exp(-(real(c)) * log(x)) == 1 / power(x, c), by(k1, k2, k3, k4, k5)
+
+
+@theorem(theory="transcendentals")
+def exp_log_inv2(x: real):
+    given(h=0 < x)
+    show(exp(-1 * log(x)) == 1 / x)
+    k1: exp(log(x)) == x = by(L.exp_log, h)
+    k3: -1 * log(x) == -(log(x)) = by(ring)
+    k4: exp(-(log(x))) == real_inverse(exp(log(x))) = by(L.real_exp_neg)
+    k6: 1 / x == 1 * real_inverse(x) = by(L.real_divide_def)
+    k7: 1 * real_inverse(x) == real_inverse(x) = by(L.real_mul_lid)
+    k5: 1 / x == real_inverse(x) = by(k6, k7)
+    assert exp(-1 * log(x)) == 1 / x, by(k1, k3, k4, k5)
+
+
+@theorem(theory="transcendentals")
+def exp_log_pow(n: nat, x: real):
+    given(h=0 < x)
+    show(exp(real(n) * log(x)) == power(x, n))
+    k1: exp(log(x)) == x = by(L.exp_log, h)
+    k2: exp(real(n) * log(x)) == power(exp(log(x)), n) = by(L.real_exp_n)
+    assert exp(real(n) * log(x)) == power(x, n), by(k1, k2)
+
+
+@theorem(theory="transcendentals")
+def log_pow_real(p: real, x: real):
+    given(h=0 < x, hp=0 < p)
+    show(log(power(x, p)) == p * log(x))
+    hl: exp(log(x)) == x = by(L.exp_log, h)
+    hr: power(exp(log(x)), p) == exp(log(x) * p) = by(L.rpow_exp)
+    hc: log(x) * p == p * log(x) = by(ring)
+    k1: power(x, p) == exp(p * log(x)) = by(hl, hr, hc)
+    k2: log(exp(p * log(x))) == p * log(x) = by(L.log_exp)
+    assert log(power(x, p)) == p * log(x), by(k1, k2)
