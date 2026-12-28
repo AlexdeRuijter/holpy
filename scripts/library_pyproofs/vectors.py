@@ -20,6 +20,7 @@ c = TypeVar("c")
 for _n, _v in (("va", "a"), ("vb", "b"), ("vc", "c")):
     register_domain(_n)(lambda _c, _e, _v=_v: Domain(TVar(_v)))
 register_domain("vecsA")(lambda _c, _e: Domain(TFun(TVar("a"), RealType)))
+register_domain("vecsB")(lambda _c, _e: Domain(TFun(TVar("b"), RealType)))
 register_domain("fab")(lambda _c, _e: Domain(TFun(TVar("a"), TVar("b"))))
 
 
@@ -2327,3 +2328,793 @@ def nlimit_vec_space(J: Set[a], f: "'b ⇒ 'a ⇒ real", l: Fn[a, real], net: "'
         nl: nlimit(vec_space(J), f, l, net) = by(d, zn)
     bwd: implies(all(implies(i in J, tendsto_real(lambda t: f(t)(i), l(i), net)) for i in va), nlimit(vec_space(J), f, l, net)) = auto(nl)
     return by(blast, fwd, bwd)
+
+
+# --- The real line and the one-variable derivative -------------------------------------------
+
+
+@theorem(theory="vectors")
+def bounded_linear_mult(c0: real):
+    show(bounded_linear(real_line, real_line, lambda u: c0 * u))
+    rl: is_nspace(real_line) = is_nspace_real_line
+    sn: nset(real_line) == Set[real].univ = rl_nset
+    for x in real:
+        if x in nset(real_line):
+            i1: c0 * x in Set[real].univ = L.member_univ
+            i: c0 * x in nset(real_line) = by(sn, i1)
+            n1: nnorm(real_line, x) == abs(x) = rl_norm
+            n2: nnorm(real_line, c0 * x) == abs(c0 * x) = rl_norm
+            n3: abs(c0 * x) == abs(c0) * abs(x) = L.real_abs_mul
+            n4: abs(c0) * nnorm(real_line, x) == abs(c0) * abs(x) = by(n1)
+            n: nnorm(real_line, c0 * x) <= abs(c0) * nnorm(real_line, x) = linarith(n2, n3, n4)
+            for y in real:
+                if y in nset(real_line):
+                    p: c0 * (x + y) == c0 * x + c0 * y = ring
+            for s in real:
+                s1: scale(s, x) == s * x = L.real_scale_def
+                s2: scale(s, c0 * x) == s * (c0 * x) = L.real_scale_def
+                s3: c0 * (s * x) == s * (c0 * x) = ring
+                q: c0 * scale(s, x) == scale(s, c0 * x) = by(s1, s2, s3)
+    a1: all(implies(x in nset(real_line), c0 * x in nset(real_line)) for x in real) = auto(i)
+    a2: all(implies(x in nset(real_line), implies(y in nset(real_line), c0 * (x + y) == c0 * x + c0 * y)) for x in real for y in real) = auto(p)
+    a3: all(implies(x in nset(real_line), c0 * scale(s, x) == scale(s, c0 * x)) for s in real for x in real) = auto(q)
+    z: 0 <= abs(c0) = L.real_abs_pos
+    a5: all(implies(x in nset(real_line), nnorm(real_line, c0 * x) <= abs(c0) * nnorm(real_line, x)) for x in real) = auto(n)
+    return bl_intro(a1, a2, a3, z, a5)
+
+
+@theorem(theory="vectors")
+def has_frechet_real(f: Fn[real, real], f1: real, x: real, s: "real set"):
+    show(has_frechet(real_line, real_line, f, lambda u: f1 * u, x, s) == has_real_derivative(f, f1, within(atreal(x), s)))
+    sn: nset(real_line) == Set[real].univ = rl_nset
+    dl: has_real_derivative(f, f1, within(atreal(x), s)) == tendsto_real(lambda y: (f(y) - f(x)) / (y - x), f1, within(atreal(x), s)) = by(L.has_real_derivative_withinreal)
+    rw: tendsto_real(lambda y: (f(y) - f(x)) / (y - x), f1, within(atreal(x), s)) == all(implies(0 < e, any(0 < d and all(implies(y in s, implies(0 < abs(y - x), implies(abs(y - x) < d, abs((f(y) - f(x)) / (y - x) - f1) < e))) for y in real) for d in real)) for e in real) = by(L.reallim_withinreal)
+    if has_frechet(real_line, real_line, f, lambda u: f1 * u, x, s):
+        h: has_frechet(real_line, real_line, f, lambda u: f1 * u, x, s)
+        for e in real:
+            if 0 < e:
+                e2: 0 < e / 2 = linarith
+                dd = L.has_frechet_def(h)
+                k = L.conjD2(dd)
+                imp = k(e / 2)
+                ex: any(0 < d1 and all(implies(y in nset(real_line), implies(y in s, implies(nnorm(real_line, y - x) < d1, nnorm(real_line, f(y) - f(x) - f1 * (y - x)) <= e / 2 * nnorm(real_line, y - x)))) for y in real) for d1 in real) = by(blast, imp, e2)
+                d, hd = choose(ex)
+                d0: 0 < d = auto
+                near: all(implies(y in nset(real_line), implies(y in s, implies(nnorm(real_line, y - x) < d, nnorm(real_line, f(y) - f(x) - f1 * (y - x)) <= e / 2 * nnorm(real_line, y - x)))) for y in real) = auto
+                for y in real:
+                    if y in s:
+                        if 0 < abs(y - x):
+                            if abs(y - x) < d:
+                                ys: y in s
+                                p0: 0 < abs(y - x)
+                                lt: abs(y - x) < d
+                                yu: y in Set[real].univ = L.member_univ
+                                yv: y in nset(real_line) = by(sn, yu)
+                                n1: nnorm(real_line, y - x) == abs(y - x) = rl_norm
+                                n2: nnorm(real_line, f(y) - f(x) - f1 * (y - x)) == abs(f(y) - f(x) - f1 * (y - x)) = rl_norm
+                                lt2: nnorm(real_line, y - x) < d = by(n1, lt)
+                                r0: nnorm(real_line, f(y) - f(x) - f1 * (y - x)) <= e / 2 * nnorm(real_line, y - x) = near
+                                r: abs(f(y) - f(x) - f1 * (y - x)) <= e / 2 * abs(y - x) = by(r0, n1, n2)
+                                ne: ~(y - x == 0) = linarith(p0)
+                                a3: (f(y) - f(x)) / (y - x) * (y - x) == f(y) - f(x) = L.real_div_rmul(ne)
+                                a4: ((f(y) - f(x)) / (y - x) - f1) * (y - x) == (f(y) - f(x)) / (y - x) * (y - x) - f1 * (y - x) = ring
+                                a5: ((f(y) - f(x)) / (y - x) - f1) * (y - x) == f(y) - f(x) - f1 * (y - x) = linarith(a3, a4)
+                                a6: abs(((f(y) - f(x)) / (y - x) - f1) * (y - x)) == abs((f(y) - f(x)) / (y - x) - f1) * abs(y - x) = L.real_abs_mul
+                                a7: abs((f(y) - f(x)) / (y - x) - f1) * abs(y - x) == abs(f(y) - f(x) - f1 * (y - x)) = by(a5, a6)
+                                cm: abs((f(y) - f(x)) / (y - x) - f1) * abs(y - x) == abs(y - x) * abs((f(y) - f(x)) / (y - x) - f1) = ring
+                                cm2: e / 2 * abs(y - x) == abs(y - x) * (e / 2) = ring
+                                le: abs(y - x) * abs((f(y) - f(x)) / (y - x) - f1) <= abs(y - x) * (e / 2) = linarith(r, a7, cm, cm2)
+                                le2: abs((f(y) - f(x)) / (y - x) - f1) <= e / 2 = cancel_le(p0, le)
+                                res: abs((f(y) - f(x)) / (y - x) - f1) < e = linarith(le2, e2)
+                w1: all(implies(y in s, implies(0 < abs(y - x), implies(abs(y - x) < d, abs((f(y) - f(x)) / (y - x) - f1) < e))) for y in real) = auto(res)
+                w = L.conjI(d0, w1)
+                wx: any(0 < d1 and all(implies(y in s, implies(0 < abs(y - x), implies(abs(y - x) < d1, abs((f(y) - f(x)) / (y - x) - f1) < e))) for y in real) for d1 in real) = by(w, witness=d)
+        all_: all(implies(0 < e, any(0 < d1 and all(implies(y in s, implies(0 < abs(y - x), implies(abs(y - x) < d1, abs((f(y) - f(x)) / (y - x) - f1) < e))) for y in real) for d1 in real)) for e in real) = auto(wx)
+        lim: tendsto_real(lambda y: (f(y) - f(x)) / (y - x), f1, within(atreal(x), s)) = by(rw, all_)
+        dv: has_real_derivative(f, f1, within(atreal(x), s)) = by(dl, lim)
+    fwd: implies(has_frechet(real_line, real_line, f, lambda u: f1 * u, x, s), has_real_derivative(f, f1, within(atreal(x), s))) = auto(dv)
+    if has_real_derivative(f, f1, within(atreal(x), s)):
+        g: has_real_derivative(f, f1, within(atreal(x), s))
+        lim2: tendsto_real(lambda y: (f(y) - f(x)) / (y - x), f1, within(atreal(x), s)) = by(dl, g)
+        eps: all(implies(0 < e, any(0 < d1 and all(implies(y in s, implies(0 < abs(y - x), implies(abs(y - x) < d1, abs((f(y) - f(x)) / (y - x) - f1) < e))) for y in real) for d1 in real)) for e in real) = by(rw, lim2)
+        for e in real:
+            if 0 < e:
+                ex2: any(0 < d1 and all(implies(y in s, implies(0 < abs(y - x), implies(abs(y - x) < d1, abs((f(y) - f(x)) / (y - x) - f1) < e))) for y in real) for d1 in real) = eps
+                d, hd = choose(ex2)
+                d0: 0 < d = auto
+                near2: all(implies(y in s, implies(0 < abs(y - x), implies(abs(y - x) < d, abs((f(y) - f(x)) / (y - x) - f1) < e))) for y in real) = auto
+                for y in real:
+                    if y in nset(real_line):
+                        if y in s:
+                            if nnorm(real_line, y - x) < d:
+                                ys: y in s
+                                lt0: nnorm(real_line, y - x) < d
+                                n1: nnorm(real_line, y - x) == abs(y - x) = rl_norm
+                                n2: nnorm(real_line, f(y) - f(x) - f1 * (y - x)) == abs(f(y) - f(x) - f1 * (y - x)) = rl_norm
+                                lt: abs(y - x) < d = by(n1, lt0)
+                                if y - x == 0:
+                                    yz: y - x == 0
+                                    yx: y == x = linarith(yz)
+                                    fy: f(y) == f(x) = by(yx)
+                                    m0: f1 * (y - x) == f1 * 0 = by(yz)
+                                    m1: f1 * 0 == 0 = ring
+                                    z5: f(y) - f(x) - f1 * (y - x) == 0 = linarith(fy, m0, m1)
+                                    z7: abs(real(0)) == 0 = L.real_abs_0
+                                    z10: abs(f(y) - f(x) - f1 * (y - x)) == 0 = by(z5, z7)
+                                    z6: e * abs(y - x) == e * abs(real(0)) = by(yz)
+                                    z8: e * abs(real(0)) == e * 0 = by(z7)
+                                    z9: e * 0 == 0 = ring
+                                    r1: abs(f(y) - f(x) - f1 * (y - x)) <= e * abs(y - x) = linarith(z6, z8, z9, z10)
+                                else:
+                                    nz: ~(y - x == 0)
+                                    p0: 0 < abs(y - x) = by(L.real_abs_nz, nz)
+                                    a2: abs((f(y) - f(x)) / (y - x) - f1) < e = near2
+                                    a3: (f(y) - f(x)) / (y - x) * (y - x) == f(y) - f(x) = L.real_div_rmul(nz)
+                                    a4: ((f(y) - f(x)) / (y - x) - f1) * (y - x) == (f(y) - f(x)) / (y - x) * (y - x) - f1 * (y - x) = ring
+                                    a5: ((f(y) - f(x)) / (y - x) - f1) * (y - x) == f(y) - f(x) - f1 * (y - x) = linarith(a3, a4)
+                                    a6: abs(((f(y) - f(x)) / (y - x) - f1) * (y - x)) == abs((f(y) - f(x)) / (y - x) - f1) * abs(y - x) = L.real_abs_mul
+                                    a7: abs(f(y) - f(x) - f1 * (y - x)) == abs((f(y) - f(x)) / (y - x) - f1) * abs(y - x) = by(a5, a6)
+                                    p1: abs((f(y) - f(x)) / (y - x) - f1) <= e = linarith(a2)
+                                    a0: 0 <= abs(y - x) = linarith(p0)
+                                    a8: abs(y - x) * abs((f(y) - f(x)) / (y - x) - f1) <= abs(y - x) * e = L.real_le_lmul(a0, p1)
+                                    a9: abs(y - x) * abs((f(y) - f(x)) / (y - x) - f1) == abs((f(y) - f(x)) / (y - x) - f1) * abs(y - x) = ring
+                                    a10: abs(y - x) * e == e * abs(y - x) = ring
+                                    r2: abs(f(y) - f(x) - f1 * (y - x)) <= e * abs(y - x) = linarith(a7, a8, a9, a10)
+                                r: abs(f(y) - f(x) - f1 * (y - x)) <= e * abs(y - x) = auto(r1, r2)
+                                res2: nnorm(real_line, f(y) - f(x) - f1 * (y - x)) <= e * nnorm(real_line, y - x) = by(r, n1, n2)
+                w1: all(implies(y in nset(real_line), implies(y in s, implies(nnorm(real_line, y - x) < d, nnorm(real_line, f(y) - f(x) - f1 * (y - x)) <= e * nnorm(real_line, y - x)))) for y in real) = auto(res2)
+                w = L.conjI(d0, w1)
+                wy: any(0 < d1 and all(implies(y in nset(real_line), implies(y in s, implies(nnorm(real_line, y - x) < d1, nnorm(real_line, f(y) - f(x) - f1 * (y - x)) <= e * nnorm(real_line, y - x)))) for y in real) for d1 in real) = by(w, witness=d)
+        all2: all(implies(0 < e, any(0 < d1 and all(implies(y in nset(real_line), implies(y in s, implies(nnorm(real_line, y - x) < d1, nnorm(real_line, f(y) - f(x) - f1 * (y - x)) <= e * nnorm(real_line, y - x)))) for y in real) for d1 in real)) for e in real) = auto(wy)
+        bl: bounded_linear(real_line, real_line, lambda u: f1 * u) = bounded_linear_mult
+        hf: has_frechet(real_line, real_line, f, lambda u: f1 * u, x, s) = df_intro(bl, all2)
+    bwd: implies(has_real_derivative(f, f1, within(atreal(x), s)), has_frechet(real_line, real_line, f, lambda u: f1 * u, x, s)) = auto(hf)
+    return by(blast, fwd, bwd)
+
+
+# --- Coordinates and matrices ----------------------------------------------------------------
+
+
+@theorem(theory="vectors")
+def vec_cut_at(J: Set[a], x: Fn[a, real], i: a):
+    show(vec_cut(J, x)(i) == (x(i) if i in J else 0))
+    return by(L.vec_cut_def)
+
+
+@theorem(theory="vectors")
+def vec_cut_on(J: Set[a], x: Fn[a, real], i: a):
+    iJ = given(i in J)
+    show(vec_cut(J, x)(i) == x(i))
+    d: vec_cut(J, x)(i) == (x(i) if i in J else 0) = vec_cut_at
+    k: (x(i) if i in J else 0) == x(i) = L.if_P(iJ)
+    return by(d, k)
+
+
+@theorem(theory="vectors")
+def vec_cut_off(J: Set[a], x: Fn[a, real], i: a):
+    iJ = given(~(i in J))
+    show(vec_cut(J, x)(i) == 0)
+    d: vec_cut(J, x)(i) == (x(i) if i in J else 0) = vec_cut_at
+    k: (x(i) if i in J else 0) == 0 = L.if_not_P(iJ)
+    return by(d, k)
+
+
+@theorem(theory="vectors")
+def vec_cut_in(J: Set[a], x: Fn[a, real]):
+    show(vec_cut(J, x) in vecs(J))
+    for i in va:
+        if ~(i in J):
+            out_: ~(i in J)
+            z: vec_cut(J, x)(i) == 0 = vec_cut_off(out_)
+    k: all(implies(~(i in J), vec_cut(J, x)(i) == 0) for i in va) = auto(z)
+    return by(L.vecs_mem, k)
+
+
+@theorem(theory="vectors")
+def vec_cut_id(J: Set[a], x: Fn[a, real]):
+    hx = given(x in vecs(J))
+    show(vec_cut(J, x) == x)
+    zx: all(implies(~(i in J), x(i) == 0) for i in va) = by(L.vecs_mem, hx)
+    for i in va:
+        if i in J:
+            iJ: i in J
+            a1: vec_cut(J, x)(i) == x(i) = vec_cut_on(iJ)
+        else:
+            nJ: ~(i in J)
+            b1: vec_cut(J, x)(i) == 0 = vec_cut_off(nJ)
+            b2: x(i) == 0 = zx
+            a2: vec_cut(J, x)(i) == x(i) = by(b1, b2)
+        e: vec_cut(J, x)(i) == x(i) = auto(a1, a2)
+    return by(L.extension, e)
+
+
+@theorem(theory="vectors")
+def vec_dot_cong_right(J: Set[a], x: Fn[a, real], y: Fn[a, real], z: Fn[a, real]):
+    same = given(all(implies(i in J, y(i) == z(i)) for i in va))
+    show(vec_dot(J, x, y) == vec_dot(J, x, z))
+    for i in va:
+        if i in J:
+            q: y(i) == z(i) = same
+            e: x(i) * y(i) == x(i) * z(i) = by(q)
+    s: sum(J, lambda i: x(i) * y(i)) == sum(J, lambda i: x(i) * z(i)) = L.sum_eq(e)
+    d1: vec_dot(J, x, y) == sum(J, lambda i: x(i) * y(i)) = L.vec_dot_def
+    d2: vec_dot(J, x, z) == sum(J, lambda i: x(i) * z(i)) = L.vec_dot_def
+    return by(d1, s, d2)
+
+
+@theorem(theory="vectors")
+def vec_norm_cut(J: Set[a], x: Fn[a, real]):
+    show(vec_norm(J, vec_cut(J, x)) == vec_norm(J, x))
+    for i in va:
+        if i in J:
+            iJ: i in J
+            q: vec_cut(J, x)(i) == x(i) = vec_cut_on(iJ)
+    k: all(implies(i in J, vec_cut(J, x)(i) == x(i)) for i in va) = auto(q)
+    a1: vec_dot(J, vec_cut(J, x), vec_cut(J, x)) == vec_dot(J, vec_cut(J, x), x) = vec_dot_cong_right(k)
+    a2: vec_dot(J, x, vec_cut(J, x)) == vec_dot(J, x, x) = vec_dot_cong_right(k)
+    cm: vec_dot(J, vec_cut(J, x), x) == vec_dot(J, x, vec_cut(J, x)) = vec_dot_comm
+    d: vec_dot(J, vec_cut(J, x), vec_cut(J, x)) == vec_dot(J, x, x) = by(a1, cm, a2)
+    n1: vec_norm(J, vec_cut(J, x)) == sqrt(vec_dot(J, vec_cut(J, x), vec_cut(J, x))) = L.vec_norm_def
+    n2: vec_norm(J, x) == sqrt(vec_dot(J, x, x)) = L.vec_norm_def
+    return by(n1, d, n2)
+
+
+@theorem(theory="vectors")
+def vec_cut_add(J: Set[a], x: Fn[a, real], y: Fn[a, real]):
+    show(vec_cut(J, x + y) == vec_cut(J, x) + vec_cut(J, y))
+    for i in va:
+        p: (vec_cut(J, x) + vec_cut(J, y))(i) == vec_cut(J, x)(i) + vec_cut(J, y)(i) = vec_plus_at
+        if i in J:
+            iJ: i in J
+            a1: vec_cut(J, x + y)(i) == (x + y)(i) = vec_cut_on(iJ)
+            a2: (x + y)(i) == x(i) + y(i) = vec_plus_at
+            a3: vec_cut(J, x)(i) == x(i) = vec_cut_on(iJ)
+            a4: vec_cut(J, y)(i) == y(i) = vec_cut_on(iJ)
+            r1: vec_cut(J, x + y)(i) == (vec_cut(J, x) + vec_cut(J, y))(i) = by(a1, a2, a3, a4, p)
+        else:
+            nJ: ~(i in J)
+            b1: vec_cut(J, x + y)(i) == 0 = vec_cut_off(nJ)
+            b3: vec_cut(J, x)(i) == 0 = vec_cut_off(nJ)
+            b4: vec_cut(J, y)(i) == 0 = vec_cut_off(nJ)
+            r2: vec_cut(J, x + y)(i) == (vec_cut(J, x) + vec_cut(J, y))(i) = linarith(b1, b3, b4, p)
+        e: vec_cut(J, x + y)(i) == (vec_cut(J, x) + vec_cut(J, y))(i) = auto(r1, r2)
+    return by(L.extension, e)
+
+
+@theorem(theory="vectors")
+def vec_cut_scale(J: Set[a], s: real, x: Fn[a, real]):
+    show(vec_cut(J, scale(s, x)) == scale(s, vec_cut(J, x)))
+    for i in va:
+        p: scale(s, vec_cut(J, x))(i) == s * vec_cut(J, x)(i) = vec_scale_at
+        if i in J:
+            iJ: i in J
+            a1: vec_cut(J, scale(s, x))(i) == scale(s, x)(i) = vec_cut_on(iJ)
+            a2: scale(s, x)(i) == s * x(i) = vec_scale_at
+            a3: vec_cut(J, x)(i) == x(i) = vec_cut_on(iJ)
+            r1: vec_cut(J, scale(s, x))(i) == scale(s, vec_cut(J, x))(i) = by(a1, a2, a3, p)
+        else:
+            nJ: ~(i in J)
+            b1: vec_cut(J, scale(s, x))(i) == 0 = vec_cut_off(nJ)
+            b3: vec_cut(J, x)(i) == 0 = vec_cut_off(nJ)
+            m: s * vec_cut(J, x)(i) == s * 0 = by(b3)
+            z: s * 0 == 0 = ring
+            r2: vec_cut(J, scale(s, x))(i) == scale(s, vec_cut(J, x))(i) = linarith(b1, p, m, z)
+        e: vec_cut(J, scale(s, x))(i) == scale(s, vec_cut(J, x))(i) = auto(r1, r2)
+    return by(L.extension, e)
+
+
+@theorem(theory="vectors")
+def bounded_linear_cut(J: Set[a]):
+    fin = given(finite(J))
+    show(bounded_linear(coord_space(J), vec_space(J), vec_cut(J)))
+    sn: nset(coord_space(J)) == Set[Fn[a, real]].univ = coord_space_nset
+    vn: nset(vec_space(J)) == vecs(J) = vec_space_nset
+    for x in vecsA:
+        if x in nset(coord_space(J)):
+            i1: vec_cut(J, x) in vecs(J) = vec_cut_in
+            i: vec_cut(J, x) in nset(vec_space(J)) = by(vn, i1)
+            n1: nnorm(vec_space(J), vec_cut(J, x)) == vec_norm(J, vec_cut(J, x)) = vec_space_norm
+            n2: vec_norm(J, vec_cut(J, x)) == vec_norm(J, x) = vec_norm_cut
+            n3: nnorm(coord_space(J), x) == vec_norm(J, x) = coord_space_norm
+            n: nnorm(vec_space(J), vec_cut(J, x)) <= 1 * nnorm(coord_space(J), x) = linarith(n1, n2, n3)
+            for y in vecsA:
+                if y in nset(coord_space(J)):
+                    p: vec_cut(J, x + y) == vec_cut(J, x) + vec_cut(J, y) = vec_cut_add
+            for s in real:
+                q: vec_cut(J, scale(s, x)) == scale(s, vec_cut(J, x)) = vec_cut_scale
+    a1: all(implies(x in nset(coord_space(J)), vec_cut(J, x) in nset(vec_space(J))) for x in vecsA) = auto(i)
+    a2: all(implies(x in nset(coord_space(J)), implies(y in nset(coord_space(J)), vec_cut(J, x + y) == vec_cut(J, x) + vec_cut(J, y))) for x in vecsA for y in vecsA) = auto(p)
+    a3: all(implies(x in nset(coord_space(J)), vec_cut(J, scale(s, x)) == scale(s, vec_cut(J, x))) for s in real for x in vecsA) = auto(q)
+    z: 0 <= real(1) = linarith
+    a5: all(implies(x in nset(coord_space(J)), nnorm(vec_space(J), vec_cut(J, x)) <= 1 * nnorm(coord_space(J), x)) for x in vecsA) = auto(n)
+    return bl_intro(a1, a2, a3, z, a5)
+
+
+@theorem(theory="vectors")
+def has_frechet_cut(J: Set[a], W: "('b set, 'b ⇒ real) prod", f: "('a ⇒ real) ⇒ 'b", h: "('a ⇒ real) ⇒ 'b", x: Fn[a, real]):
+    """A derivative on ``vecs J`` gives one on all functions, with the entries outside ``J`` ignored."""
+    fin, sw, fW, df = given(
+        finite(J), is_nspace(W), all(implies(y in vecs(J), f(y) in nset(W)) for y in vecsA),
+        has_frechet(vec_space(J), W, f, h, vec_cut(J, x), Set[Fn[a, real]].univ))
+    show(has_frechet(coord_space(J), W, lambda y: f(vec_cut(J, y)), lambda u: h(vec_cut(J, u)), x, Set[Fn[a, real]].univ))
+    sc: is_nspace(coord_space(J)) = is_nspace_coord_space(fin)
+    sv: is_nspace(vec_space(J)) = is_nspace_vec_space(fin)
+    sn: nset(coord_space(J)) == Set[Fn[a, real]].univ = coord_space_nset
+    vn: nset(vec_space(J)) == vecs(J) = vec_space_nset
+    xu: x in Set[Fn[a, real]].univ = L.member_univ
+    xc: x in nset(coord_space(J)) = by(sn, xu)
+    bl: bounded_linear(coord_space(J), vec_space(J), vec_cut(J)) = bounded_linear_cut(fin)
+    dc: has_frechet(coord_space(J), vec_space(J), vec_cut(J), vec_cut(J), x, Set[Fn[a, real]].univ) = has_frechet_linear(sc, sv, xc, bl)
+    for y in vecsA:
+        if y in nset(coord_space(J)):
+            if y in Set[Fn[a, real]].univ:
+                i1: vec_cut(J, y) in vecs(J) = vec_cut_in
+                m1: vec_cut(J, y) in nset(vec_space(J)) = by(vn, i1)
+                m2: vec_cut(J, y) in Set[Fn[a, real]].univ = L.member_univ
+        if y in nset(vec_space(J)):
+            ys: y in nset(vec_space(J))
+            yv: y in vecs(J) = by(vn, ys)
+            g1: f(y) in nset(W) = fW
+    a1: all(implies(y in nset(coord_space(J)), implies(y in Set[Fn[a, real]].univ, vec_cut(J, y) in nset(vec_space(J)))) for y in vecsA) = auto(m1)
+    a2: all(implies(y in nset(coord_space(J)), implies(y in Set[Fn[a, real]].univ, vec_cut(J, y) in Set[Fn[a, real]].univ)) for y in vecsA) = auto(m2)
+    a3: all(implies(z in nset(vec_space(J)), f(z) in nset(W)) for z in vecsA) = auto(g1)
+    cx0: vec_cut(J, x) in vecs(J) = vec_cut_in
+    cx: vec_cut(J, x) in nset(vec_space(J)) = by(vn, cx0)
+    return has_frechet_chain(sc, sv, sw, a1, a2, a3, xc, cx, dc, df)
+
+
+@theorem(theory="vectors")
+def matrix_at(J: Set[a], K: Set[b], A: "'b ⇒ 'a ⇒ real", x: Fn[a, real], k: b):
+    show(matrix_map(J, K, A, x)(k) == vec_cut(K, lambda k: vec_dot(J, A(k), x))(k))
+    return by(L.matrix_map_def)
+
+
+@theorem(theory="vectors")
+def matrix_in(J: Set[a], K: Set[b], A: "'b ⇒ 'a ⇒ real", x: Fn[a, real]):
+    show(matrix_map(J, K, A, x) in vecs(K))
+    e: matrix_map(J, K, A, x) == vec_cut(K, lambda k: vec_dot(J, A(k), x)) = L.matrix_map_def
+    c0: vec_cut(K, lambda k: vec_dot(J, A(k), x)) in vecs(K) = vec_cut_in
+    return by(e, c0)
+
+
+@theorem(theory="vectors")
+def matrix_on(J: Set[a], K: Set[b], A: "'b ⇒ 'a ⇒ real", x: Fn[a, real], k: b):
+    kK = given(k in K)
+    show(matrix_map(J, K, A, x)(k) == vec_dot(J, A(k), x))
+    d: matrix_map(J, K, A, x)(k) == vec_cut(K, lambda k: vec_dot(J, A(k), x))(k) = matrix_at
+    c0: vec_cut(K, lambda k: vec_dot(J, A(k), x))(k) == vec_dot(J, A(k), x) = vec_cut_on(kK)
+    return by(d, c0)
+
+
+@theorem(theory="vectors")
+def matrix_off(J: Set[a], K: Set[b], A: "'b ⇒ 'a ⇒ real", x: Fn[a, real], k: b):
+    kK = given(~(k in K))
+    show(matrix_map(J, K, A, x)(k) == 0)
+    d: matrix_map(J, K, A, x)(k) == vec_cut(K, lambda k: vec_dot(J, A(k), x))(k) = matrix_at
+    c0: vec_cut(K, lambda k: vec_dot(J, A(k), x))(k) == 0 = vec_cut_off(kK)
+    return by(d, c0)
+
+
+@theorem(theory="vectors")
+def matrix_add(J: Set[a], K: Set[b], A: "'b ⇒ 'a ⇒ real", x: Fn[a, real], y: Fn[a, real]):
+    fin = given(finite(J))
+    show(matrix_map(J, K, A, x + y) == matrix_map(J, K, A, x) + matrix_map(J, K, A, y))
+    for k in vb:
+        p: (matrix_map(J, K, A, x) + matrix_map(J, K, A, y))(k) == matrix_map(J, K, A, x)(k) + matrix_map(J, K, A, y)(k) = vec_plus_at
+        if k in K:
+            kK: k in K
+            a1: matrix_map(J, K, A, x + y)(k) == vec_dot(J, A(k), x + y) = matrix_on(kK)
+            a2: vec_dot(J, A(k), x + y) == vec_dot(J, A(k), x) + vec_dot(J, A(k), y) = vec_dot_add_right(fin)
+            a3: matrix_map(J, K, A, x)(k) == vec_dot(J, A(k), x) = matrix_on(kK)
+            a4: matrix_map(J, K, A, y)(k) == vec_dot(J, A(k), y) = matrix_on(kK)
+            r1: matrix_map(J, K, A, x + y)(k) == (matrix_map(J, K, A, x) + matrix_map(J, K, A, y))(k) = by(a1, a2, a3, a4, p)
+        else:
+            nK: ~(k in K)
+            b1: matrix_map(J, K, A, x + y)(k) == 0 = matrix_off(nK)
+            b3: matrix_map(J, K, A, x)(k) == 0 = matrix_off(nK)
+            b4: matrix_map(J, K, A, y)(k) == 0 = matrix_off(nK)
+            r2: matrix_map(J, K, A, x + y)(k) == (matrix_map(J, K, A, x) + matrix_map(J, K, A, y))(k) = linarith(b1, b3, b4, p)
+        e: matrix_map(J, K, A, x + y)(k) == (matrix_map(J, K, A, x) + matrix_map(J, K, A, y))(k) = auto(r1, r2)
+    return by(L.extension, e)
+
+
+@theorem(theory="vectors")
+def matrix_scale(J: Set[a], K: Set[b], A: "'b ⇒ 'a ⇒ real", s: real, x: Fn[a, real]):
+    show(matrix_map(J, K, A, scale(s, x)) == scale(s, matrix_map(J, K, A, x)))
+    for k in vb:
+        p: scale(s, matrix_map(J, K, A, x))(k) == s * matrix_map(J, K, A, x)(k) = vec_scale_at
+        if k in K:
+            kK: k in K
+            a1: matrix_map(J, K, A, scale(s, x))(k) == vec_dot(J, A(k), scale(s, x)) = matrix_on(kK)
+            a2: vec_dot(J, A(k), scale(s, x)) == s * vec_dot(J, A(k), x) = vec_dot_scale_right
+            a3: matrix_map(J, K, A, x)(k) == vec_dot(J, A(k), x) = matrix_on(kK)
+            r1: matrix_map(J, K, A, scale(s, x))(k) == scale(s, matrix_map(J, K, A, x))(k) = by(a1, a2, a3, p)
+        else:
+            nK: ~(k in K)
+            b1: matrix_map(J, K, A, scale(s, x))(k) == 0 = matrix_off(nK)
+            b3: matrix_map(J, K, A, x)(k) == 0 = matrix_off(nK)
+            m: s * matrix_map(J, K, A, x)(k) == s * 0 = by(b3)
+            z: s * 0 == 0 = ring
+            r2: matrix_map(J, K, A, scale(s, x))(k) == scale(s, matrix_map(J, K, A, x))(k) = linarith(b1, p, m, z)
+        e: matrix_map(J, K, A, scale(s, x))(k) == scale(s, matrix_map(J, K, A, x))(k) = auto(r1, r2)
+    return by(L.extension, e)
+
+
+@theorem(theory="vectors")
+def bounded_linear_matrix(J: Set[a], K: Set[b], A: "'b ⇒ 'a ⇒ real"):
+    finJ, finK = given(finite(J), finite(K))
+    show(bounded_linear(vec_space(J), vec_space(K), matrix_map(J, K, A)))
+    vJ: nset(vec_space(J)) == vecs(J) = vec_space_nset
+    vK: nset(vec_space(K)) == vecs(K) = vec_space_nset
+    B = sum(K, lambda k: vec_norm(J, A(k)))
+    for k in vb:
+        if k in K:
+            nn: 0 <= vec_norm(J, A(k)) = vec_norm_nonneg
+    B0: 0 <= sum(K, lambda k: vec_norm(J, A(k))) = L.sum_pos_le(nn)
+    for x in vecsA:
+        if x in nset(vec_space(J)):
+            i1: matrix_map(J, K, A, x) in vecs(K) = matrix_in
+            i: matrix_map(J, K, A, x) in nset(vec_space(K)) = by(vK, i1)
+            N = vec_norm(J, x)
+            N0: 0 <= vec_norm(J, x) = vec_norm_nonneg
+            b0: vec_norm(K, matrix_map(J, K, A, x)) <= sum(K, lambda k: abs(matrix_map(J, K, A, x)(k))) = vec_norm_le_sum(finK)
+            for k in vb:
+                if k in K:
+                    kK: k in K
+                    m1: matrix_map(J, K, A, x)(k) == vec_dot(J, A(k), x) = matrix_on(kK)
+                    cs: abs(vec_dot(J, A(k), x)) <= vec_norm(J, A(k)) * vec_norm(J, x) = vec_cauchy_schwarz(finJ)
+                    cm: vec_norm(J, A(k)) * vec_norm(J, x) == vec_norm(J, x) * vec_norm(J, A(k)) = ring
+                    c0: abs(matrix_map(J, K, A, x)(k)) == abs(vec_dot(J, A(k), x)) = by(m1)
+                    c1: abs(matrix_map(J, K, A, x)(k)) <= vec_norm(J, x) * vec_norm(J, A(k)) = linarith(c0, cs, cm)
+            s1: sum(K, lambda k: abs(matrix_map(J, K, A, x)(k))) <= sum(K, lambda k: vec_norm(J, x) * vec_norm(J, A(k))) = L.sum_le(finK, c1)
+            s2: sum(K, lambda k: vec_norm(J, x) * vec_norm(J, A(k))) == vec_norm(J, x) * sum(K, lambda k: vec_norm(J, A(k))) = L.sum_lmul
+            cm2: vec_norm(J, x) * sum(K, lambda k: vec_norm(J, A(k))) == sum(K, lambda k: vec_norm(J, A(k))) * vec_norm(J, x) = ring
+            n1: nnorm(vec_space(K), matrix_map(J, K, A, x)) == vec_norm(K, matrix_map(J, K, A, x)) = vec_space_norm
+            n2: nnorm(vec_space(J), x) == vec_norm(J, x) = vec_space_norm
+            n3: sum(K, lambda k: vec_norm(J, A(k))) * nnorm(vec_space(J), x) == sum(K, lambda k: vec_norm(J, A(k))) * vec_norm(J, x) = by(n2)
+            n: nnorm(vec_space(K), matrix_map(J, K, A, x)) <= sum(K, lambda k: vec_norm(J, A(k))) * nnorm(vec_space(J), x) = linarith(n1, b0, s1, s2, cm2, n3)
+            for y in vecsA:
+                if y in nset(vec_space(J)):
+                    p: matrix_map(J, K, A, x + y) == matrix_map(J, K, A, x) + matrix_map(J, K, A, y) = matrix_add(finJ)
+            for s in real:
+                q: matrix_map(J, K, A, scale(s, x)) == scale(s, matrix_map(J, K, A, x)) = matrix_scale
+    a1: all(implies(x in nset(vec_space(J)), matrix_map(J, K, A, x) in nset(vec_space(K))) for x in vecsA) = auto(i)
+    a2: all(implies(x in nset(vec_space(J)), implies(y in nset(vec_space(J)), matrix_map(J, K, A, x + y) == matrix_map(J, K, A, x) + matrix_map(J, K, A, y))) for x in vecsA for y in vecsA) = auto(p)
+    a3: all(implies(x in nset(vec_space(J)), matrix_map(J, K, A, scale(s, x)) == scale(s, matrix_map(J, K, A, x))) for s in real for x in vecsA) = auto(q)
+    a5: all(implies(x in nset(vec_space(J)), nnorm(vec_space(K), matrix_map(J, K, A, x)) <= sum(K, lambda k: vec_norm(J, A(k))) * nnorm(vec_space(J), x)) for x in vecsA) = auto(n)
+    return bl_intro(a1, a2, a3, B0, a5)
+
+
+@theorem(theory="vectors")
+def bounded_linear_dot(J: Set[a], c0: Fn[a, real]):
+    fin = given(finite(J))
+    show(bounded_linear(vec_space(J), real_line, vec_dot(J, c0)))
+    sn: nset(real_line) == Set[real].univ = rl_nset
+    for x in vecsA:
+        if x in nset(vec_space(J)):
+            i1: vec_dot(J, c0, x) in Set[real].univ = L.member_univ
+            i: vec_dot(J, c0, x) in nset(real_line) = by(sn, i1)
+            n1: nnorm(real_line, vec_dot(J, c0, x)) == abs(vec_dot(J, c0, x)) = rl_norm
+            cs: abs(vec_dot(J, c0, x)) <= vec_norm(J, c0) * vec_norm(J, x) = vec_cauchy_schwarz(fin)
+            n2: nnorm(vec_space(J), x) == vec_norm(J, x) = vec_space_norm
+            n3: vec_norm(J, c0) * nnorm(vec_space(J), x) == vec_norm(J, c0) * vec_norm(J, x) = by(n2)
+            n: nnorm(real_line, vec_dot(J, c0, x)) <= vec_norm(J, c0) * nnorm(vec_space(J), x) = linarith(n1, cs, n3)
+            for y in vecsA:
+                if y in nset(vec_space(J)):
+                    p: vec_dot(J, c0, x + y) == vec_dot(J, c0, x) + vec_dot(J, c0, y) = vec_dot_add_right(fin)
+            for s in real:
+                q1: vec_dot(J, c0, scale(s, x)) == s * vec_dot(J, c0, x) = vec_dot_scale_right
+                q2: scale(s, vec_dot(J, c0, x)) == s * vec_dot(J, c0, x) = L.real_scale_def
+                q: vec_dot(J, c0, scale(s, x)) == scale(s, vec_dot(J, c0, x)) = by(q1, q2)
+    a1: all(implies(x in nset(vec_space(J)), vec_dot(J, c0, x) in nset(real_line)) for x in vecsA) = auto(i)
+    a2: all(implies(x in nset(vec_space(J)), implies(y in nset(vec_space(J)), vec_dot(J, c0, x + y) == vec_dot(J, c0, x) + vec_dot(J, c0, y))) for x in vecsA for y in vecsA) = auto(p)
+    a3: all(implies(x in nset(vec_space(J)), vec_dot(J, c0, scale(s, x)) == scale(s, vec_dot(J, c0, x))) for s in real for x in vecsA) = auto(q)
+    z: 0 <= vec_norm(J, c0) = vec_norm_nonneg
+    a5: all(implies(x in nset(vec_space(J)), nnorm(real_line, vec_dot(J, c0, x)) <= vec_norm(J, c0) * nnorm(vec_space(J), x)) for x in vecsA) = auto(n)
+    return bl_intro(a1, a2, a3, z, a5)
+
+
+# --- Worked examples -------------------------------------------------------------------------
+
+
+@theorem(theory="vectors")
+def gradient_square(J: Set[a], c0: Fn[a, real], D: "('a ⇒ real) set"):
+    """The gradient of the square of the length, ``x ↦ x · x``, at ``c0`` is ``2 c0``.
+
+    The pattern to copy: give the linear map, then for each ``e`` a distance ``d`` within which the
+    remainder is at most ``e`` times the distance.  Here the remainder is ``|y - c0|²``, so
+    ``d = e``.
+    """
+    fin, av = given(finite(J), c0 in vecs(J))
+    show(has_gradient(J, lambda x: vec_dot(J, x, x), scale(2, c0), c0, D))
+    sv: is_nspace(vec_space(J)) = is_nspace_vec_space(fin)
+    bl: bounded_linear(vec_space(J), real_line, vec_dot(J, scale(2, c0))) = bounded_linear_dot(fin)
+    vn: nset(vec_space(J)) == vecs(J) = vec_space_nset
+    for e in real:
+        if 0 < e:
+            e0: 0 < e
+            for y in vecsA:
+                if y in nset(vec_space(J)):
+                    if y in D:
+                        if nnorm(vec_space(J), y - c0) < e:
+                            lt: nnorm(vec_space(J), y - c0) < e
+                            v = y - c0
+                            n1: nnorm(vec_space(J), y - c0) == vec_norm(J, y - c0) = vec_space_norm
+                            for i in va:
+                                p1: (scale(1, c0) + scale(1, y - c0))(i) == scale(1, c0)(i) + scale(1, y - c0)(i) = vec_plus_at
+                                p2: scale(1, c0)(i) == 1 * c0(i) = vec_scale_at
+                                p3: scale(1, y - c0)(i) == 1 * (y - c0)(i) = vec_scale_at
+                                p4: (y - c0)(i) == y(i) - c0(i) = vec_minus_at
+                                pe: y(i) == (scale(1, c0) + scale(1, y - c0))(i) = linarith(p1, p2, p3, p4)
+                            ye: y == scale(1, c0) + scale(1, y - c0) = L.extension(pe)
+                            sq: vec_dot(J, scale(1, c0) + scale(1, y - c0), scale(1, c0) + scale(1, y - c0)) == 1 * 1 * vec_dot(J, c0, c0) + 2 * (1 * 1) * vec_dot(J, c0, y - c0) + 1 * 1 * vec_dot(J, y - c0, y - c0) = vec_dot_square(fin)
+                            yy: vec_dot(J, y, y) == 1 * 1 * vec_dot(J, c0, c0) + 2 * (1 * 1) * vec_dot(J, c0, y - c0) + 1 * 1 * vec_dot(J, y - c0, y - c0) = by(ye, sq)
+                            d2: vec_dot(J, scale(2, c0), y - c0) == 2 * vec_dot(J, c0, y - c0) = vec_dot_scale_left
+                            nsq: vec_norm(J, y - c0) * vec_norm(J, y - c0) == vec_dot(J, y - c0, y - c0) = vec_norm_sq
+                            rem: vec_dot(J, y, y) - vec_dot(J, c0, c0) - vec_dot(J, scale(2, c0), y - c0) == vec_norm(J, y - c0) * vec_norm(J, y - c0) = linarith(yy, d2, nsq)
+                            n0: 0 <= vec_norm(J, y - c0) = vec_norm_nonneg
+                            le0: vec_norm(J, y - c0) <= e = linarith(n1, lt)
+                            le: vec_norm(J, y - c0) * vec_norm(J, y - c0) <= vec_norm(J, y - c0) * e = L.real_le_lmul(n0, le0)
+                            cm: vec_norm(J, y - c0) * e == e * vec_norm(J, y - c0) = ring
+                            sq0: 0 <= vec_norm(J, y - c0) * vec_norm(J, y - c0) = L.real_le_square
+                            ab: abs(vec_norm(J, y - c0) * vec_norm(J, y - c0)) == vec_norm(J, y - c0) * vec_norm(J, y - c0) = linarith(sq0)
+                            r0: abs(vec_dot(J, y, y) - vec_dot(J, c0, c0) - vec_dot(J, scale(2, c0), y - c0)) == abs(vec_norm(J, y - c0) * vec_norm(J, y - c0)) = by(rem)
+                            r1: abs(vec_dot(J, y, y) - vec_dot(J, c0, c0) - vec_dot(J, scale(2, c0), y - c0)) <= e * vec_norm(J, y - c0) = linarith(r0, ab, le, cm)
+                            m1: nnorm(real_line, vec_dot(J, y, y) - vec_dot(J, c0, c0) - vec_dot(J, scale(2, c0), y - c0)) == abs(vec_dot(J, y, y) - vec_dot(J, c0, c0) - vec_dot(J, scale(2, c0), y - c0)) = rl_norm
+                            m2: e * nnorm(vec_space(J), y - c0) == e * vec_norm(J, y - c0) = by(n1)
+                            fin_: nnorm(real_line, vec_dot(J, y, y) - vec_dot(J, c0, c0) - vec_dot(J, scale(2, c0), y - c0)) <= e * nnorm(vec_space(J), y - c0) = linarith(m1, r1, m2)
+            w1: all(implies(y in nset(vec_space(J)), implies(y in D, implies(nnorm(vec_space(J), y - c0) < e, nnorm(real_line, vec_dot(J, y, y) - vec_dot(J, c0, c0) - vec_dot(J, scale(2, c0), y - c0)) <= e * nnorm(vec_space(J), y - c0)))) for y in vecsA) = auto(fin_)
+            w = L.conjI(e0, w1)
+            ex: any(0 < d and all(implies(y in nset(vec_space(J)), implies(y in D, implies(nnorm(vec_space(J), y - c0) < d, nnorm(real_line, vec_dot(J, y, y) - vec_dot(J, c0, c0) - vec_dot(J, scale(2, c0), y - c0)) <= e * nnorm(vec_space(J), y - c0)))) for y in vecsA) for d in real) = by(w, witness=e)
+    all_: all(implies(0 < e, any(0 < d and all(implies(y in nset(vec_space(J)), implies(y in D, implies(nnorm(vec_space(J), y - c0) < d, nnorm(real_line, vec_dot(J, y, y) - vec_dot(J, c0, c0) - vec_dot(J, scale(2, c0), y - c0)) <= e * nnorm(vec_space(J), y - c0)))) for y in vecsA) for d in real)) for e in real) = auto(ex)
+    hf: has_frechet(vec_space(J), real_line, lambda x: vec_dot(J, x, x), vec_dot(J, scale(2, c0)), c0, D) = df_intro(bl, all_)
+    return by(L.has_gradient_def, hf)
+
+
+@theorem(theory="vectors")
+def gradient_least_squares(J: Set[a], K: Set[b], A: "'b ⇒ 'a ⇒ real", c0: Fn[a, real]):
+    """The derivative of the squared length of ``A x`` at ``c0``, by the chain rule.
+
+    ``x ↦ A x`` is linear, so it is its own derivative; ``z ↦ z · z`` has the derivative
+    ``2 z`` (``gradient_square``); ``has_frechet_chain`` composes the two.
+    """
+    finJ, finK, av = given(finite(J), finite(K), c0 in vecs(J))
+    show(has_frechet(vec_space(J), real_line, lambda x: vec_dot(K, matrix_map(J, K, A, x), matrix_map(J, K, A, x)),
+                     lambda u: 2 * vec_dot(K, matrix_map(J, K, A, c0), matrix_map(J, K, A, u)), c0, Set[Fn[a, real]].univ))
+    M = matrix_map(J, K, A, c0)
+    sv: is_nspace(vec_space(J)) = is_nspace_vec_space(finJ)
+    sw: is_nspace(vec_space(K)) = is_nspace_vec_space(finK)
+    su: is_nspace(real_line) = is_nspace_real_line
+    vJ: nset(vec_space(J)) == vecs(J) = vec_space_nset
+    vK: nset(vec_space(K)) == vecs(K) = vec_space_nset
+    sn: nset(real_line) == Set[real].univ = rl_nset
+    bl: bounded_linear(vec_space(J), vec_space(K), matrix_map(J, K, A)) = bounded_linear_matrix(finJ, finK)
+    cx: c0 in nset(vec_space(J)) = by(vJ, av)
+    mm: matrix_map(J, K, A, c0) in vecs(K) = matrix_in
+    mx: matrix_map(J, K, A, c0) in nset(vec_space(K)) = by(vK, mm)
+    df: has_frechet(vec_space(J), vec_space(K), matrix_map(J, K, A), matrix_map(J, K, A), c0, Set[Fn[a, real]].univ) = has_frechet_linear(sv, sw, cx, bl)
+    gg: has_gradient(K, lambda z: vec_dot(K, z, z), scale(2, matrix_map(J, K, A, c0)), matrix_map(J, K, A, c0), Set[Fn[b, real]].univ) = gradient_square(finK, mm)
+    dg: has_frechet(vec_space(K), real_line, lambda z: vec_dot(K, z, z), vec_dot(K, scale(2, matrix_map(J, K, A, c0))), matrix_map(J, K, A, c0), Set[Fn[b, real]].univ) = by(L.has_gradient_def, gg)
+    for y in vecsA:
+        if y in nset(vec_space(J)):
+            if y in Set[Fn[a, real]].univ:
+                i1: matrix_map(J, K, A, y) in vecs(K) = matrix_in
+                m1: matrix_map(J, K, A, y) in nset(vec_space(K)) = by(vK, i1)
+                m2: matrix_map(J, K, A, y) in Set[Fn[b, real]].univ = L.member_univ
+    for z in vecsB:
+        if z in nset(vec_space(K)):
+            u1: vec_dot(K, z, z) in Set[real].univ = L.member_univ
+            g1: vec_dot(K, z, z) in nset(real_line) = by(sn, u1)
+    a1: all(implies(y in nset(vec_space(J)), implies(y in Set[Fn[a, real]].univ, matrix_map(J, K, A, y) in nset(vec_space(K)))) for y in vecsA) = auto(m1)
+    a2: all(implies(y in nset(vec_space(J)), implies(y in Set[Fn[a, real]].univ, matrix_map(J, K, A, y) in Set[Fn[b, real]].univ)) for y in vecsA) = auto(m2)
+    a3: all(implies(z in nset(vec_space(K)), vec_dot(K, z, z) in nset(real_line)) for z in vecsB) = auto(g1)
+    ch: has_frechet(vec_space(J), real_line, lambda y: vec_dot(K, matrix_map(J, K, A, y), matrix_map(J, K, A, y)),
+                    lambda u: vec_dot(K, scale(2, matrix_map(J, K, A, c0)), matrix_map(J, K, A, u)), c0, Set[Fn[a, real]].univ) = L.has_frechet_chain(sv, sw, su, a1, a2, a3, cx, mx, df, dg, g=Fn[Fn[b, real], real](lambda z: vec_dot(K, z, z)),
+                                                                                             k=vec_dot(K, scale(2, matrix_map(J, K, A, c0))), f=matrix_map(J, K, A), h=matrix_map(J, K, A))
+    for u in vecsA:
+        e: vec_dot(K, scale(2, matrix_map(J, K, A, c0)), matrix_map(J, K, A, u)) == 2 * vec_dot(K, matrix_map(J, K, A, c0), matrix_map(J, K, A, u)) = vec_dot_scale_left
+    fe: Fn[Fn[a, real], real](lambda u: vec_dot(K, scale(2, matrix_map(J, K, A, c0)), matrix_map(J, K, A, u))) == Fn[Fn[a, real], real](lambda u: 2 * vec_dot(K, matrix_map(J, K, A, c0), matrix_map(J, K, A, u))) = L.extension(e)
+    return by(fe, ch)
+
+
+@theorem(theory="vectors")
+def gradient_least_squares_rn(n: nat, m: nat, A: "nat ⇒ nat ⇒ real", c0: Fn[nat, real]):
+    """``gradient_least_squares`` for ``x ∈ R^n`` and an ``m × n`` matrix: ``R^n`` is ``J = {i. i < n}``."""
+    av = given(c0 in vecs({i for i in nat if i < n}))
+    show(has_frechet(vec_space({i for i in nat if i < n}), real_line,
+                     lambda x: vec_dot({k for k in nat if k < m}, matrix_map({i for i in nat if i < n}, {k for k in nat if k < m}, A, x),
+                                       matrix_map({i for i in nat if i < n}, {k for k in nat if k < m}, A, x)),
+                     lambda u: 2 * vec_dot({k for k in nat if k < m}, matrix_map({i for i in nat if i < n}, {k for k in nat if k < m}, A, c0),
+                                           matrix_map({i for i in nat if i < n}, {k for k in nat if k < m}, A, u)),
+                     c0, Set[Fn[nat, real]].univ))
+    finJ: finite({i for i in nat if i < n}) = L.finite_natseg_lt
+    finK: finite({k for k in nat if k < m}) = L.finite_natseg_lt
+    return gradient_least_squares(finJ, finK, av)
+
+
+# --- Partial derivatives ---------------------------------------------------------------------
+
+
+@theorem(theory="vectors")
+def gradient_along(J: Set[a], f: "('a ⇒ real) ⇒ real", g: Fn[a, real], x: Fn[a, real], i: a,
+                   e0: Fn[a, real], path: "real ⇒ 'a ⇒ real"):
+    """The derivative of ``f`` along the line ``path``, which moves coordinate ``i`` only."""
+    fin, xv, iJ, gr, pdef, edef = given(
+        finite(J), x in vecs(J), i in J, has_gradient(J, f, g, x, Set[Fn[a, real]].univ),
+        all(path(t)(j) == (t if j == i else x(j)) for t in real for j in va),
+        all(e0(j) == (real(1) if j == i else real(0)) for j in va))
+    show(has_real_derivative(lambda t: f(path(t)), g(i), atreal(x(i))))
+    for j in va:
+        if ~(j in J):
+            nJ: ~(j in J)
+            if j == i:
+                ji: j == i
+                jJ: j in J = by(ji, iJ)
+                no: False = by(blast, nJ, jJ)
+            ne: ~(j == i) = auto(no)
+            v: (real(1) if j == i else real(0)) == real(0) = L.if_not_P(ne)
+            w: e0(j) == (real(1) if j == i else real(0)) = edef
+            z: e0(j) == 0 = by(w, v)
+    ek: all(implies(~(j in J), e0(j) == 0) for j in va) = auto(z)
+    ev: e0 in vecs(J) = by(L.vecs_mem, ek)
+    zx: all(implies(~(j in J), x(j) == 0) for j in va) = by(L.vecs_mem, xv)
+    for t in real:
+        for j in va:
+            if ~(j in J):
+                nJ2: ~(j in J)
+                if j == i:
+                    ji2: j == i
+                    jJ2: j in J = by(ji2, iJ)
+                    no2: False = by(blast, nJ2, jJ2)
+                ne2: ~(j == i) = auto(no2)
+                v2: (t if j == i else x(j)) == x(j) = L.if_not_P(ne2)
+                w2: path(t)(j) == (t if j == i else x(j)) = pdef
+                x0: x(j) == 0 = zx
+                z2: path(t)(j) == 0 = by(w2, v2, x0)
+        pk: all(implies(~(j in J), path(t)(j) == 0) for j in va) = auto(z2)
+        pv: path(t) in vecs(J) = by(L.vecs_mem, pk)
+    sv: is_nspace(vec_space(J)) = is_nspace_vec_space(fin)
+    su: is_nspace(real_line) = is_nspace_real_line
+    vv: is_vset(nset(vec_space(J))) = ns_vset(sv)
+    vn: nset(vec_space(J)) == vecs(J) = vec_space_nset
+    sn: nset(real_line) == Set[real].univ = rl_nset
+    evs: e0 in nset(vec_space(J)) = by(vn, ev)
+    xvs: x in nset(vec_space(J)) = by(vn, xv)
+    for u in real:
+        if u in nset(real_line):
+            l0: scale(u, e0) in nset(vec_space(J)) = ns_scale(sv, evs)
+            n1: nnorm(vec_space(J), scale(u, e0)) == abs(u) * nnorm(vec_space(J), e0) = ns_scale_norm(sv, evs)
+            n2: nnorm(real_line, u) == abs(u) = rl_norm
+            n3a: nnorm(vec_space(J), e0) * nnorm(real_line, u) == nnorm(vec_space(J), e0) * abs(u) = by(n2)
+            n3b: nnorm(vec_space(J), e0) * abs(u) == abs(u) * nnorm(vec_space(J), e0) = ring
+            n3: nnorm(vec_space(J), e0) * nnorm(real_line, u) == abs(u) * nnorm(vec_space(J), e0) = by(n3a, n3b)
+            n: nnorm(vec_space(J), scale(u, e0)) <= nnorm(vec_space(J), e0) * nnorm(real_line, u) = linarith(n1, n3)
+            for w in real:
+                if w in nset(real_line):
+                    p: scale(u + w, e0) == scale(u, e0) + scale(w, e0) = vs_scale_add_left(vv)
+            for s in real:
+                q1: scale(s, u) == s * u = L.real_scale_def
+                q2: scale(s, scale(u, e0)) == scale(s * u, e0) = vs_scale_scale(vv)
+                q: scale(scale(s, u), e0) == scale(s, scale(u, e0)) = by(q1, q2)
+    a1: all(implies(u in nset(real_line), scale(u, e0) in nset(vec_space(J))) for u in real) = auto(l0)
+    a2: all(implies(u in nset(real_line), implies(w in nset(real_line), scale(u + w, e0) == scale(u, e0) + scale(w, e0))) for u in real for w in real) = auto(p)
+    a3: all(implies(u in nset(real_line), scale(scale(s, u), e0) == scale(s, scale(u, e0))) for s in real for u in real) = auto(q)
+    z3: 0 <= nnorm(vec_space(J), e0) = ns_nonneg(sv, evs)
+    a5: all(implies(u in nset(real_line), nnorm(vec_space(J), scale(u, e0)) <= nnorm(vec_space(J), e0) * nnorm(real_line, u)) for u in real) = auto(n)
+    lin = Fn[real, Fn[a, real]](lambda u: scale(u, e0))
+    bl: bounded_linear(real_line, vec_space(J), lambda u: scale(u, e0)) = bl_intro(a1, a2, a3, z3, a5)
+    xu: x(i) in Set[real].univ = L.member_univ
+    xr: x(i) in nset(real_line) = by(sn, xu)
+    for t in real:
+        for j in va:
+            w3: path(t)(j) == (t if j == i else x(j)) = pdef
+            w4: path(x(i))(j) == (x(i) if j == i else x(j)) = pdef
+            m1: (path(t) - path(x(i)))(j) == path(t)(j) - path(x(i))(j) = vec_minus_at
+            m2: scale(t - x(i), e0)(j) == (t - x(i)) * e0(j) = vec_scale_at
+            m3: e0(j) == (real(1) if j == i else real(0)) = edef
+            if j == i:
+                ji3: j == i
+                c1: (t if j == i else x(j)) == t = L.if_P(ji3)
+                c2: (x(i) if j == i else x(j)) == x(i) = L.if_P(ji3)
+                c3: (real(1) if j == i else real(0)) == real(1) = L.if_P(ji3)
+                k1: path(t)(j) == t = by(w3, c1)
+                k2: path(x(i))(j) == x(i) = by(w4, c2)
+                k3: e0(j) == 1 = by(m3, c3)
+                k4: (t - x(i)) * e0(j) == (t - x(i)) * 1 = by(k3)
+                k5: (t - x(i)) * 1 == t - x(i) = ring
+                r1: (path(t) - path(x(i)))(j) == scale(t - x(i), e0)(j) = linarith(m1, m2, k1, k2, k4, k5)
+            else:
+                nj: ~(j == i)
+                d1: (t if j == i else x(j)) == x(j) = L.if_not_P(nj)
+                d2: (x(i) if j == i else x(j)) == x(j) = L.if_not_P(nj)
+                d3: (real(1) if j == i else real(0)) == real(0) = L.if_not_P(nj)
+                g1: path(t)(j) == x(j) = by(w3, d1)
+                g2: path(x(i))(j) == x(j) = by(w4, d2)
+                g3: e0(j) == 0 = by(m3, d3)
+                g4: (t - x(i)) * e0(j) == (t - x(i)) * 0 = by(g3)
+                g5: (t - x(i)) * 0 == 0 = ring
+                r2: (path(t) - path(x(i)))(j) == scale(t - x(i), e0)(j) = linarith(m1, m2, g1, g2, g4, g5)
+            pe: (path(t) - path(x(i)))(j) == scale(t - x(i), e0)(j) = auto(r1, r2)
+        move: path(t) - path(x(i)) == scale(t - x(i), e0) = L.extension(pe)
+    mv: all(implies(t in nset(real_line), implies(t in Set[real].univ, path(t) - path(x(i)) == scale(t - x(i), e0))) for t in real) = auto(move)
+    dp: has_frechet(real_line, vec_space(J), path, lambda u: scale(u, e0), x(i), Set[real].univ) = has_frechet_affine(su, sv, xr, bl, mv)
+    for j in va:
+        w5: path(x(i))(j) == (x(i) if j == i else x(j)) = pdef
+        if j == i:
+            ji4: j == i
+            h1: (x(i) if j == i else x(j)) == x(i) = L.if_P(ji4)
+            h2: x(j) == x(i) = by(ji4)
+            r3: path(x(i))(j) == x(j) = by(w5, h1, h2)
+        else:
+            nj4: ~(j == i)
+            h3: (x(i) if j == i else x(j)) == x(j) = L.if_not_P(nj4)
+            r4: path(x(i))(j) == x(j) = by(w5, h3)
+        at_: path(x(i))(j) == x(j) = auto(r3, r4)
+    px: path(x(i)) == x = L.extension(at_)
+    dg0: has_frechet(vec_space(J), real_line, f, vec_dot(J, g), x, Set[Fn[a, real]].univ) = by(L.has_gradient_def, gr)
+    dg: has_frechet(vec_space(J), real_line, f, vec_dot(J, g), path(x(i)), Set[Fn[a, real]].univ) = by(px, dg0)
+    for t in real:
+        if t in nset(real_line):
+            if t in Set[real].univ:
+                i1: path(t) in vecs(J) = pv
+                m4: path(t) in nset(vec_space(J)) = by(vn, i1)
+                m5: path(t) in Set[Fn[a, real]].univ = L.member_univ
+    for z in vecsA:
+        if z in nset(vec_space(J)):
+            u2: f(z) in Set[real].univ = L.member_univ
+            g6: f(z) in nset(real_line) = by(sn, u2)
+    b1: all(implies(t in nset(real_line), implies(t in Set[real].univ, path(t) in nset(vec_space(J)))) for t in real) = auto(m4)
+    b2: all(implies(t in nset(real_line), implies(t in Set[real].univ, path(t) in Set[Fn[a, real]].univ)) for t in real) = auto(m5)
+    b3: all(implies(z in nset(vec_space(J)), f(z) in nset(real_line)) for z in vecsA) = auto(g6)
+    px1: path(x(i)) in nset(vec_space(J)) = by(px, xvs)
+    ch: has_frechet(real_line, real_line, lambda t: f(path(t)), lambda u: vec_dot(J, g, scale(u, e0)), x(i), Set[real].univ) = has_frechet_chain(su, sv, su, b1, b2, b3, xr, px1, dp, dg)
+    for j in va:
+        if j in J:
+            m6: e0(j) == (real(1) if j == i else real(0)) = edef
+            if j == i:
+                ji5: j == i
+                c4: (real(1) if j == i else real(0)) == real(1) = L.if_P(ji5)
+                c5: (g(i) if j == i else real(0)) == g(i) = L.if_P(ji5)
+                gj: g(j) == g(i) = by(ji5)
+                k6: e0(j) == 1 = by(m6, c4)
+                k7: g(j) * e0(j) == g(i) * 1 = by(gj, k6)
+                k8: g(i) * 1 == g(i) = ring
+                s1: g(j) * e0(j) == (g(i) if j == i else real(0)) = by(k7, k8, c5)
+            else:
+                nj5: ~(j == i)
+                d4: (real(1) if j == i else real(0)) == real(0) = L.if_not_P(nj5)
+                d5: (g(i) if j == i else real(0)) == real(0) = L.if_not_P(nj5)
+                k9: e0(j) == 0 = by(m6, d4)
+                k10: g(j) * e0(j) == g(j) * 0 = by(k9)
+                k11: g(j) * 0 == 0 = ring
+                s2: g(j) * e0(j) == (g(i) if j == i else real(0)) = by(k10, k11, d5)
+            se: g(j) * e0(j) == (g(i) if j == i else real(0)) = auto(s1, s2)
+    s3: sum(J, lambda j: g(j) * e0(j)) == sum(J, lambda j: g(i) if j == i else real(0)) = L.sum_eq(se)
+    s4: sum(J, lambda j: g(i) if j == i else real(0)) == (g(i) if i in J else real(0)) = L.sum_delta
+    s5: (g(i) if i in J else real(0)) == g(i) = L.if_P(iJ)
+    s6: vec_dot(J, g, e0) == sum(J, lambda j: g(j) * e0(j)) = L.vec_dot_def
+    ge: vec_dot(J, g, e0) == g(i) = by(s6, s3, s4, s5)
+    for u in real:
+        r5: vec_dot(J, g, scale(u, e0)) == u * vec_dot(J, g, e0) = vec_dot_scale_right
+        r6: u * vec_dot(J, g, e0) == u * g(i) = by(ge)
+        r7: u * g(i) == g(i) * u = ring
+        r8: vec_dot(J, g, scale(u, e0)) == g(i) * u = by(r5, r6, r7)
+    fe: Fn[real, real](lambda u: vec_dot(J, g, scale(u, e0))) == Fn[real, real](lambda u: g(i) * u) = L.extension(r8)
+    ch2: has_frechet(real_line, real_line, lambda t: f(path(t)), lambda u: g(i) * u, x(i), Set[real].univ) = by(fe, ch)
+    iff_: has_frechet(real_line, real_line, lambda t: f(path(t)), lambda u: g(i) * u, x(i), Set[real].univ) == has_real_derivative(lambda t: f(path(t)), g(i), within(atreal(x(i)), Set[real].univ)) = has_frechet_real
+    dr: has_real_derivative(lambda t: f(path(t)), g(i), within(atreal(x(i)), Set[real].univ)) = by(blast, iff_, ch2)
+    wu: within(atreal(x(i)), Set[real].univ) == atreal(x(i)) = L.withinreal_univ
+    dr2: has_real_derivative(lambda t: f(path(t)), g(i), atreal(x(i))) = by(wu, dr)
+    return dr2
+
+
+@theorem(theory="vectors")
+def has_gradient_partial(J: Set[a], f: "('a ⇒ real) ⇒ real", g: Fn[a, real], x: Fn[a, real], i: a):
+    """A gradient gives the derivative in one coordinate."""
+    fin, xv, iJ, gr = given(finite(J), x in vecs(J), i in J, has_gradient(J, f, g, x, Set[Fn[a, real]].univ))
+    show(has_real_derivative(lambda t: f(lambda j: t if j == i else x(j)), g(i), atreal(x(i))))
+    e0 = Fn[a, real](lambda j: real(1) if j == i else real(0))
+    path = Fn[real, Fn[a, real]](lambda t: Fn[a, real](lambda j: t if j == i else x(j)))
+    pdef: all(path(t)(j) == (t if j == i else x(j)) for t in real for j in va) = auto
+    edef: all(e0(j) == (real(1) if j == i else real(0)) for j in va) = auto
+    return gradient_along(fin, xv, iJ, gr, pdef, edef)
