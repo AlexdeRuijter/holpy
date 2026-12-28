@@ -72,6 +72,11 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   is proved in the largest one that its constants ask for.
 - **A `lambda` with its type written out** (pyproof): `Fn[T, U](lambda x: ...)` and
   `Pred[T](lambda x: ...)`, for a place where the body does not say what `x` is.
+- **Borel sets and the uniform law** (library, new theory `uniform_law`, 35 items). `borel_reals` is
+  the least sigma-algebra on the reals with the half-lines, and `uniform_prob u v A` is the measure
+  of the part of `A` in `[u, v]` divided by `v - u`. It is a probability (`uniform_space`), a bounded
+  nonnegative Borel function is integrable on `[u, v]` (`uniform_integrable`), and its expectation
+  is the integral divided by `v - u` (`uniform_expect`).
 
 ### Changed
 
