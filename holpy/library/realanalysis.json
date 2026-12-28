@@ -1980,8 +1980,8 @@
     {"name": "real_series_odd", "prop": ["real_sums f l (from n) ⟷ ", "real_sums (λi. if odd i then f (i DIV 2) else 0) l (from (2 * n + 1))"], "ty": "thm", "vars": {"f": "nat ⇒ real", "l": "real", "n": "nat"}},
     {"attributes": ["hint_backward"], "name": "real_series_terms_tozero", "prop": "real_sums f l (from n) ⟶ tendsto_real f 0 sequentially", "ty": "thm", "vars": {"f": "nat ⇒ real", "l": "real", "n": "nat"}},
     {"attributes": ["hint_forward", "hint_backward1"], "name": "real_series_le", "prop": "real_sums f y s ⟶ real_sums g z s ⟶ (∀i. i ∈ s ⟶ f i ≤ g i) ⟶ y ≤ z", "ty": "thm", "vars": {"f": "nat ⇒ real", "g": "nat ⇒ real", "s": "nat set", "y": "real", "z": "real"}},
-    {"attributes": ["hint_backward"], "name": "real_partial_sums_le_infsum", "prop": "(∀i. i ∈ s ⟶ 0 ≤ f i) ⟶ real_summable s f ⟶ sum (s ∩ {0..n}) f ≤ real_infsum s f", "ty": "thm", "vars": {"f": "nat ⇒ real", "n": "nat", "s": "nat set"}},
     {"attributes": ["hint_backward"], "name": "real_partial_sums_le_infsum_gen", "prop": ["finite t ", "⟶ t ⊆ s ⟶ (∀i. i ∈ s ⟶ 0 ≤ f i) ⟶ real_summable s f ⟶ sum t f ≤ real_infsum s f"], "ty": "thm", "vars": {"f": "nat ⇒ real", "s": "nat set", "t": "nat set"}},
+    {"attributes": ["hint_backward"], "name": "real_partial_sums_le_infsum", "prop": "(∀i. i ∈ s ⟶ 0 ≤ f i) ⟶ real_summable s f ⟶ sum (s ∩ {0..n}) f ≤ real_infsum s f", "ty": "thm", "vars": {"f": "nat ⇒ real", "n": "nat", "s": "nat set"}},
     {"attributes": [], "name": "real_series_pos_conj", "prop": "real_sums f y s ∧ (∀i. i ∈ s ⟶ 0 ≤ f i) ⟶ 0 ≤ y", "ty": "thm", "vars": {"f": "nat ⇒ real", "s": "nat set", "y": "real"}},
     {"attributes": ["hint_forward", "hint_backward1"], "name": "real_series_pos", "num_gaps": 0, "proof": [
         {"args": "real_sums f y s", "id": "0", "prevs": [], "rule": "assume", "th": "real_sums f y s ⊢ real_sums f y s"},
