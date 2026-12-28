@@ -7266,8 +7266,8 @@
     {"attributes": ["hint_backward", "hint_backward1", "hint_forward"], "name": "real_measurable_countable_unions_bounded", "prop": ["(∀n. real_measurable (s n)) ", "⟶ real_bounded (⋃({y. ∃n. y = s n})) ⟶ real_measurable (⋃({y. ∃n. y = s n}))"], "ty": "thm", "vars": {"s": "nat ⇒ real set"}},
     {"attributes": ["hint_backward", "hint_forward"], "name": "real_measurable_countable_inters", "prop": "(∀n. real_measurable (s n)) ⟶ real_measurable (⋂({y. ∃n. y = s n}))", "ty": "thm", "vars": {"s": "nat ⇒ real set"}},
     {"attributes": ["hint_backward", "hint_forward"], "name": "real_negligible_countable", "prop": "countable s ⟶ real_negligible s", "ty": "thm", "vars": {"s": "real set"}},
-    {"attributes": ["hint_backward", "hint_forward"], "name": "real_measurable_compact", "prop": "real_compact s ⟶ real_measurable s", "ty": "thm", "vars": {"s": "real set"}},
     {"attributes": ["hint_backward", "hint_backward1", "hint_forward"], "name": "real_measurable_open", "prop": "real_bounded s ⟶ real_open s ⟶ real_measurable s", "ty": "thm", "vars": {"s": "real set"}},
+    {"attributes": ["hint_backward", "hint_forward"], "name": "real_measurable_compact", "prop": "real_compact s ⟶ real_measurable s", "ty": "thm", "vars": {"s": "real set"}},
     {"attributes": ["hint_backward", "hint_forward"], "name": "has_real_integral_negligible_eq", "num_gaps": 0, "proof": [
         {"args": "classical, {A: ¬(x ∈ {x1. x1 ∈ s ∧ 1 ≤ of_nat n * f x1})}", "id": "0", "prevs": [], "rule": "apply_theorem_for", "th": "⊢ ¬(x ∈ {x1. x1 ∈ s ∧ 1 ≤ of_nat n * f x1}) ∨ ¬¬(x ∈ {x1. x1 ∈ s ∧ 1 ≤ of_nat n * f x1})"},
         {"args": "¬(x ∈ {x1. x1 ∈ s ∧ 1 ≤ of_nat n * f x1})", "id": "1", "prevs": [], "rule": "assume", "th": "¬(x ∈ {x1. x1 ∈ s ∧ 1 ≤ of_nat n * f x1}) ⊢ ¬(x ∈ {x1. x1 ∈ s ∧ 1 ≤ of_nat n * f x1})"},

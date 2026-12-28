@@ -4282,3 +4282,386 @@ def real_continuous_additive_imp_linear(f: Fn[real, real]):
             res: f(a * x) == a * f(x) = linarith(at)
     r: all(all(f(a * x) == a * f(x) for x in real) for a in real) = auto
     return r
+
+
+# ---------------------------------------------------------------------------
+# Bounded open sets and compact sets are measurable
+# ---------------------------------------------------------------------------
+
+@theorem(theory="realintegral")
+def real_measurable_open(s: Set[real]):
+    given(hb=real_bounded(s), ho=real_open(s))
+    show(real_measurable(s))
+    if ~any(y in s for y in real):
+        none: ~any(y in s for y in real)
+        for y in real:
+            if y in s:
+                e9: any(t in s for t in real) = by(witness=y)
+                bad9: False = by(auto, e9, none)
+            ny: ~(y in s) = L.negI
+            em: (y in Set[real]()) == False = L.member_empty_simp
+            w9: (y in s) == (y in Set[real]()) = by(auto, ny, em)
+        se: s == Set[real]() = L.member_ext
+        m0: real_measurable(Set[real]()) = L.real_measurable_empty
+        r0: real_measurable(s) = by(se, m0)
+    else:
+        exb: any(all(implies(x in s, abs(x) <= C) for x in real) for C in real) = by(L.real_bounded_def, hb)
+        C0 = choose(exb)
+        C0d: all(implies(x in s, abs(x) <= C0) for x in real) = auto
+        C = abs(C0) + 1
+        absC: 0 <= abs(C0) = L.real_abs_pos
+        cc: C0 <= abs(C0) = by(arith)
+        C1: 1 <= C = linarith(absC)
+        Cp: 0 <= C = linarith(absC)
+        for x in real:
+            if x in s:
+                xb: abs(x) <= C0 = C0d
+                lo: -C <= x = by(arith, xb, cc)
+                hi: x <= C = by(arith, xb, cc)
+                both: -C <= x and x <= C = L.conjI(lo, hi)
+                xi: x in real_closed_interval(-C, C) = by(L.in_real_closed_interval, both)
+        sub_al: all(implies(x in s, x in real_closed_interval(-C, C)) for x in real) = auto
+        sub: s <= real_closed_interval(-C, C) = by(L.subsetI, sub_al)
+        if C in s:
+            cb: abs(C) <= C0 = C0d
+            aC: C <= abs(C) = by(arith)
+            bad: False = by(linarith, cb, aC, cc)
+        nC: ~(C in s) = L.negI
+        # distance to the complement
+        exd: any(all(dd(x) == inf({z for z in real if any(z == abs(x - y) and ~(y in s) for y in real)}) for x in real) for dd in Fn[real, real]) = by(witness=Fn[real, real](lambda x: inf({z for z in real if any(z == abs(x - y) and ~(y in s) for y in real)})))
+        d = choose(exd)
+        dd: all(d(x) == inf({z for z in real if any(z == abs(x - y) and ~(y in s) for y in real)}) for x in real) = auto
+        for x in real:
+            S = {z for z in real if any(z == abs(x - y) and ~(y in s) for y in real)}
+            for y in real:
+                if ~(y in s):
+                    r1: abs(x - y) == abs(x - y) = auto
+                    c1: abs(x - y) == abs(x - y) and ~(y in s) = L.conjI(r1, ~(y in s))
+                    e1: any(abs(x - y) == abs(x - w) and ~(w in s) for w in real) = by(witness=y)
+                    m1: abs(x - y) in S = by(L.member_collect, e1)
+            mem: all(implies(~(y in s), abs(x - y) in S) for y in real) = auto
+            mC: abs(x - C) in S = mem
+            if S == Set[real]():
+                es: S == Set[real]()
+                a0: abs(x - C) in Set[real]() = by(es, mC)
+                nm: (abs(x - C) in Set[real]()) == False = L.member_empty_simp
+                bad0: False = by(auto, a0, nm)
+            ne: ~(S == Set[real]()) = L.negI
+            for z in real:
+                if z in S:
+                    m2: (z in S) == any(z == abs(x - w) and ~(w in s) for w in real) = L.member_collect
+                    e2: any(z == abs(x - w) and ~(w in s) for w in real) = by(auto, m2, z in S)
+                    w = choose(e2)
+                    zw: z == abs(x - w) = auto
+                    ap: 0 <= abs(x - w) = L.real_abs_pos
+                    z0: 0 <= z = by(linarith, zw, ap)
+            lb0: all(implies(z in S, 0 <= z) for z in real) = auto
+            dx: d(x) == inf(S) = dd
+            d0: 0 <= inf(S) = L.real_le_inf(ne, lb0)
+            dpos: 0 <= d(x) = by(linarith, dx, d0)
+            for y in real:
+                if ~(y in s):
+                    iny: abs(x - y) in S = mem
+                    rr: abs(x - y) <= abs(x - y) = linarith
+                    le1: inf(S) <= abs(x - y) = L.real_inf_le(iny, rr, lb0)
+                    le2: d(x) <= abs(x - y) = by(linarith, le1, dx)
+            upper: all(implies(~(y in s), d(x) <= abs(x - y)) for y in real) = auto
+            for b in real:
+                if all(implies(~(y in s), b <= abs(x - y)) for y in real):
+                    for z in real:
+                        if z in S:
+                            m3: (z in S) == any(z == abs(x - w) and ~(w in s) for w in real) = L.member_collect
+                            e3: any(z == abs(x - w) and ~(w in s) for w in real) = by(auto, m3, z in S)
+                            w = choose(e3)
+                            zw: z == abs(x - w) = auto
+                            nw: ~(w in s) = auto
+                            bw: b <= abs(x - w) = auto
+                            bz: b <= z = by(linarith, zw, bw)
+                    lbz: all(implies(z in S, b <= z) for z in real) = auto
+                    gl: b <= inf(S) = L.real_le_inf(ne, lbz)
+                    gl2: b <= d(x) = by(linarith, gl, dx)
+            great: all(implies(all(implies(~(y in s), b <= abs(x - y)) for y in real), b <= d(x)) for b in real) = auto
+        nonneg: all(0 <= d(x) for x in real) = auto
+        up: all(all(implies(~(y in s), d(x) <= abs(x - y)) for y in real) for x in real) = auto
+        gr: all(all(implies(all(implies(~(y in s), b <= abs(x - y)) for y in real), b <= d(x)) for b in real) for x in real) = auto
+        for x in real:
+            for x1 in real:
+                for y in real:
+                    if ~(y in s):
+                        u1: d(x) <= abs(x - y) = up
+                        tri: abs(x - y) <= abs(x1 - y) + abs(x - x1) = arith
+                        k: d(x) - abs(x - x1) <= abs(x1 - y) = by(linarith, u1, tri)
+                al: all(implies(~(y in s), d(x) - abs(x - x1) <= abs(x1 - y)) for y in real) = auto
+                g1: d(x) - abs(x - x1) <= d(x1) = gr
+                lip1: d(x) - d(x1) <= abs(x - x1) = linarith(g1)
+        lip: all(all(d(x) - d(x1) <= abs(x - x1) for x1 in real) for x in real) = auto
+        for x in real:
+            if x in s:
+                oc: all(implies(z in s, any(0 < e and all(implies(abs(x1 - z) < e, x1 in s) for x1 in real) for e in real)) for z in real) = by(L.real_open_def, ho)
+                ex: any(0 < e and all(implies(abs(x1 - x) < e, x1 in s) for x1 in real) for e in real) = oc
+                e = choose(ex)
+                e0: 0 < e = auto
+                eh: all(implies(abs(x1 - x) < e, x1 in s) for x1 in real) = auto
+                for y in real:
+                    if ~(y in s):
+                        if ~(e <= abs(x - y)):
+                            lt: abs(y - x) < e = by(arith, ~(e <= abs(x - y)))
+                            ys: y in s = eh
+                            bad1: False = by(auto, ys, ~(y in s))
+                        nn1: ~(~(e <= abs(x - y))) = L.negI
+                        le: e <= abs(x - y) = by(blast, nn1)
+                al: all(implies(~(y in s), e <= abs(x - y)) for y in real) = auto
+                ge: e <= d(x) = gr
+                pos: 0 < d(x) = by(linarith, e0, ge)
+        inpos: all(implies(x in s, 0 < d(x)) for x in real) = auto
+        for x in real:
+            if ~(x in s):
+                u2: d(x) <= abs(x - x) = up
+                z1: abs(x - x) == 0 = by(arith)
+                nx: 0 <= d(x) = nonneg
+                z2: d(x) == 0 = by(linarith, u2, z1, nx)
+        outzero: all(implies(~(x in s), d(x) == 0) for x in real) = auto
+        # the approximating functions
+        exf: any(all(all(F(n, x) == min(1, real(n) * d(x)) for x in real) for n in nat) for F in Fn[nat, real, real]) = by(witness=Fn[nat, real, real](lambda n, x: min(1, real(n) * d(x))))
+        F = choose(exf)
+        Fd: all(all(F(n, x) == min(1, real(n) * d(x)) for x in real) for n in nat) = auto
+        for n in nat:
+            np: 0 <= real(n) = L.real_pos
+            for x in real:
+                v: F(n, x) == min(1, real(n) * d(x)) = Fd
+                md: min(1, real(n) * d(x)) == (real(1) if real(1) <= real(n) * d(x) else real(n) * d(x)) = L.real_min_def
+                nd: 0 <= real(n) * d(x) = L.real_le_mul(np, nonneg)
+                if real(1) <= real(n) * d(x):
+                    p: (real(1) if real(1) <= real(n) * d(x) else real(n) * d(x)) == real(1) = L.if_P1
+                    bnd: 0 <= F(n, x) and F(n, x) <= 1 and F(n, x) <= real(n) * d(x) = by(linarith, v, md, p, real(1) <= real(n) * d(x))
+                else:
+                    q: (real(1) if real(1) <= real(n) * d(x) else real(n) * d(x)) == real(n) * d(x) = L.if_not_P1
+                    bnd: 0 <= F(n, x) and F(n, x) <= 1 and F(n, x) <= real(n) * d(x) = by(linarith, v, md, q, nd, ~(real(1) <= real(n) * d(x)))
+        fb: all(all(0 <= F(n, x) and F(n, x) <= 1 and F(n, x) <= real(n) * d(x) for x in real) for n in nat) = auto
+        for n in nat:
+            np: 0 <= real(n) = L.real_pos
+            for x in real:
+                for x1 in real:
+                    v: F(n, x) == min(1, real(n) * d(x)) = Fd
+                    v1: F(n, x1) == min(1, real(n) * d(x1)) = Fd
+                    md: min(1, real(n) * d(x)) == (real(1) if real(1) <= real(n) * d(x) else real(n) * d(x)) = L.real_min_def
+                    md1: min(1, real(n) * d(x1)) == (real(1) if real(1) <= real(n) * d(x1) else real(n) * d(x1)) = L.real_min_def
+                    l1: d(x1) - d(x) <= abs(x1 - x) = lip
+                    l2: d(x) - d(x1) <= abs(x - x1) = lip
+                    sym: abs(x - x1) == abs(x1 - x) = by(arith)
+                    l3: d(x) - d(x1) <= abs(x1 - x) = by(linarith, l2, sym)
+                    m1: real(n) * (d(x1) - d(x)) <= real(n) * abs(x1 - x) = L.real_le_lmul(np, l1)
+                    m2: real(n) * (d(x) - d(x1)) <= real(n) * abs(x1 - x) = L.real_le_lmul(np, l3)
+                    r1: real(n) * (d(x1) - d(x)) == real(n) * d(x1) - real(n) * d(x) = ring
+                    r2: real(n) * (d(x) - d(x1)) == real(n) * d(x) - real(n) * d(x1) = ring
+                    ap: 0 <= abs(x1 - x) = L.real_abs_pos
+                    na: 0 <= real(n) * abs(x1 - x) = L.real_le_mul(np, ap)
+                    if real(1) <= real(n) * d(x):
+                        p: (real(1) if real(1) <= real(n) * d(x) else real(n) * d(x)) == real(1) = L.if_P1
+                        if real(1) <= real(n) * d(x1):
+                            p1: (real(1) if real(1) <= real(n) * d(x1) else real(n) * d(x1)) == real(1) = L.if_P1
+                            lp: abs(F(n, x1) - F(n, x)) <= real(n) * abs(x1 - x) = by(arith, v, v1, md, md1, p, p1, na)
+                        else:
+                            q1: (real(1) if real(1) <= real(n) * d(x1) else real(n) * d(x1)) == real(n) * d(x1) = L.if_not_P1
+                            lp: abs(F(n, x1) - F(n, x)) <= real(n) * abs(x1 - x) = by(arith, v, v1, md, md1, p, q1, m2, r2, ~(real(1) <= real(n) * d(x1)), real(1) <= real(n) * d(x), na)
+                    else:
+                        q: (real(1) if real(1) <= real(n) * d(x) else real(n) * d(x)) == real(n) * d(x) = L.if_not_P1
+                        if real(1) <= real(n) * d(x1):
+                            p1: (real(1) if real(1) <= real(n) * d(x1) else real(n) * d(x1)) == real(1) = L.if_P1
+                            lp: abs(F(n, x1) - F(n, x)) <= real(n) * abs(x1 - x) = by(arith, v, v1, md, md1, q, p1, m1, r1, ~(real(1) <= real(n) * d(x)), real(1) <= real(n) * d(x1), na)
+                        else:
+                            q1: (real(1) if real(1) <= real(n) * d(x1) else real(n) * d(x1)) == real(n) * d(x1) = L.if_not_P1
+                            lp: abs(F(n, x1) - F(n, x)) <= real(n) * abs(x1 - x) = by(arith, v, v1, md, md1, q, q1, m1, m2, r1, r2, na)
+        lpf: all(all(all(abs(F(n, x1) - F(n, x)) <= real(n) * abs(x1 - x) for x1 in real) for x in real) for n in nat) = auto
+        for n in nat:
+            np: 0 <= real(n) = L.real_pos
+            for x in real:
+                if x in real_closed_interval(-C, C):
+                    for e in real:
+                        if 0 < e:
+                            ep: 0 < e
+                            n1: 0 < real(n) + 1 = linarith(np)
+                            dk = e / (real(n) + 1)
+                            kp: 0 < dk = L.real_lt_div(ep, n1)
+                            for x1 in real:
+                                if x1 in real_closed_interval(-C, C) and abs(x1 - x) < dk:
+                                    near: abs(x1 - x) < dk = L.conjD2(x1 in real_closed_interval(-C, C) and abs(x1 - x) < dk)
+                                    l: abs(F(n, x1) - F(n, x)) <= real(n) * abs(x1 - x) = lpf
+                                    nle: abs(x1 - x) <= dk = linarith(near)
+                                    m: real(n) * abs(x1 - x) <= real(n) * dk = L.real_le_lmul(np, nle)
+                                    ek: (real(n) + 1) * dk == e = by(auto, n1)
+                                    ek2: (real(n) + 1) * dk == real(n) * dk + dk = ring
+                                    fin: abs(F(n, x1) - F(n, x)) < e = by(linarith, l, m, ek, ek2, kp)
+                            al: all(implies(x1 in real_closed_interval(-C, C) and abs(x1 - x) < dk, abs(F(n, x1) - F(n, x)) < e) for x1 in real) = auto
+                            cj: 0 < dk and all(implies(x1 in real_closed_interval(-C, C) and abs(x1 - x) < dk, abs(F(n, x1) - F(n, x)) < e) for x1 in real) = L.conjI(kp, al)
+                            exk: any(0 < dl and all(implies(x1 in real_closed_interval(-C, C) and abs(x1 - x) < dl, abs(F(n, x1) - F(n, x)) < e) for x1 in real) for dl in real) = by(witness=dk)
+                    ale: all(implies(0 < e, any(0 < dl and all(implies(x1 in real_closed_interval(-C, C) and abs(x1 - x) < dl, abs(F(n, x1) - F(n, x)) < e) for x1 in real) for dl in real)) for e in real) = auto
+            alx: all(implies(x in real_closed_interval(-C, C), all(implies(0 < e, any(0 < dl and all(implies(x1 in real_closed_interval(-C, C) and abs(x1 - x) < dl, abs(F(n, x1) - F(n, x)) < e) for x1 in real) for dl in real)) for e in real)) for x in real) = auto
+            cont: real_continuous_on(F(n), real_closed_interval(-C, C)) = by(L.real_continuous_on_def, alx)
+            integ: real_integrable_on(F(n), real_closed_interval(-C, C)) = L.real_integrable_continuous(cont)
+        alint: all(real_integrable_on(F(n), real_closed_interval(-C, C)) for n in nat) = auto
+        for n in nat:
+            np: 0 <= real(n) = L.real_pos
+            for x in real:
+                if x in real_closed_interval(-C, C):
+                    b1: 0 <= F(n, x) and F(n, x) <= 1 and F(n, x) <= real(n) * d(x) = fb
+                    b2: 0 <= F(Suc(n), x) and F(Suc(n), x) <= 1 and F(Suc(n), x) <= real(Suc(n)) * d(x) = fb
+                    v: F(n, x) == min(1, real(n) * d(x)) = Fd
+                    v1: F(Suc(n), x) == min(1, real(Suc(n)) * d(x)) = Fd
+                    md: min(1, real(n) * d(x)) == (real(1) if real(1) <= real(n) * d(x) else real(n) * d(x)) = L.real_min_def
+                    md1: min(1, real(Suc(n)) * d(x)) == (real(1) if real(1) <= real(Suc(n)) * d(x) else real(Suc(n)) * d(x)) = L.real_min_def
+                    sk: real(Suc(n)) == real(n) + 1 = L.real_of_nat_suc
+                    nx: 0 <= d(x) = nonneg
+                    nn: real(Suc(n)) * d(x) == (real(n) + 1) * d(x) == real(n) * d(x) + d(x) = by(sk, ring)
+                    if real(1) <= real(Suc(n)) * d(x):
+                        p1: (real(1) if real(1) <= real(Suc(n)) * d(x) else real(Suc(n)) * d(x)) == real(1) = L.if_P1
+                        le: F(n, x) <= F(Suc(n), x) = by(linarith, b1, v1, md1, p1)
+                    else:
+                        q1: (real(1) if real(1) <= real(Suc(n)) * d(x) else real(Suc(n)) * d(x)) == real(Suc(n)) * d(x) = L.if_not_P1
+                        le: F(n, x) <= F(Suc(n), x) = by(linarith, b1, v1, md1, q1, nn, nx)
+        mono: all(all(implies(x in real_closed_interval(-C, C), F(n, x) <= F(Suc(n), x)) for x in real) for n in nat) = auto
+        exg: any(all(G(x) == (real(1) if x in s else 0) for x in real) for G in Fn[real, real]) = by(witness=Fn[real, real](lambda x: real(1) if x in s else 0))
+        G = choose(exg)
+        Gd: all(G(x) == (real(1) if x in s else 0) for x in real) = auto
+        for x in real:
+            if x in real_closed_interval(-C, C):
+                g: G(x) == (real(1) if x in s else 0) = Gd
+                if x in s:
+                    g1: (real(1) if x in s else 0) == real(1) = L.if_P1
+                    dp: 0 < d(x) = inpos
+                    ar0: all(any(y < real(M) * d(x) for M in nat) for y in real) = L.real_arch(dp)
+                    ar: any(real(1) < real(N) * d(x) for N in nat) = ar0
+                    N = choose(ar)
+                    Nd: real(1) < real(N) * d(x) = auto
+                    for e in real:
+                        if 0 < e:
+                            for n in nat:
+                                if N <= n:
+                                    nl: real(N) <= real(n) = by(L.real_of_nat_le, N <= n)
+                                    nx: 0 <= d(x) = nonneg
+                                    pr: d(x) * real(N) <= d(x) * real(n) = L.real_le_lmul(nx, nl)
+                                    c1: d(x) * real(N) == real(N) * d(x) = ring
+                                    c2: d(x) * real(n) == real(n) * d(x) = ring
+                                    big: real(1) <= real(n) * d(x) = by(linarith, pr, c1, c2, Nd)
+                                    v: F(n, x) == min(1, real(n) * d(x)) = Fd
+                                    md: min(1, real(n) * d(x)) == (real(1) if real(1) <= real(n) * d(x) else real(n) * d(x)) = L.real_min_def
+                                    p: (real(1) if real(1) <= real(n) * d(x) else real(n) * d(x)) == real(1) = L.if_P1
+                                    one: F(n, x) == 1 = by(linarith, v, md, p)
+                                    gx: G(x) == 1 = by(linarith, g, g1)
+                                    close: abs(F(n, x) - G(x)) < e = by(arith, one, gx, 0 < e)
+                            aln: all(implies(N <= n, abs(F(n, x) - G(x)) < e) for n in nat) = auto
+                            exN: any(all(implies(M <= n, abs(F(n, x) - G(x)) < e) for n in nat) for M in nat) = by(witness=N)
+                    ale: all(implies(0 < e, any(all(implies(M <= n, abs(F(n, x) - G(x)) < e) for n in nat) for M in nat)) for e in real) = auto
+                    lim: tendsto_real(lambda n: F(n, x), G(x), sequentially) = by(L.reallim_sequentially, ale)
+                else:
+                    g0: (real(1) if x in s else 0) == real(0) = L.if_not_P1
+                    gz: G(x) == real(0) = by(g, g0)
+                    dz: d(x) == 0 = outzero
+                    for n in nat:
+                        v: F(n, x) == min(1, real(n) * d(x)) = Fd
+                        md: min(1, real(n) * d(x)) == (real(1) if real(1) <= real(n) * d(x) else real(n) * d(x)) = L.real_min_def
+                        pz: real(n) * d(x) == real(n) * real(0) == real(0) = by(dz, ring)
+                        nle: ~(real(1) <= real(n) * d(x)) = by(arith, pz)
+                        q: (real(1) if real(1) <= real(n) * d(x) else real(n) * d(x)) == real(n) * d(x) = L.if_not_P1
+                        fz: F(n, x) == real(0) = by(linarith, v, md, q, pz)
+                    allz: all(F(n, x) == real(0) for n in nat) = auto
+                    fe: Fn[nat, real](lambda n: F(n, x)) == (lambda n: real(0)) = L.extension
+                    c0: tendsto_real(lambda n: real(0), real(0), sequentially) = L.reallim_const
+                    lim: tendsto_real(lambda n: F(n, x), G(x), sequentially) = by(fe, gz, c0)
+        allim: all(implies(x in real_closed_interval(-C, C), tendsto_real(lambda n: F(n, x), G(x), sequentially)) for x in real) = auto
+        CC: -C <= C = linarith(Cp)
+        z0: real_continuous_on(lambda x: real(0), real_closed_interval(-C, C)) = L.real_continuous_on_const
+        o1: real_continuous_on(lambda x: real(1), real_closed_interval(-C, C)) = L.real_continuous_on_const
+        iz: real_integrable_on(lambda x: real(0), real_closed_interval(-C, C)) = L.real_integrable_continuous(z0)
+        io: real_integrable_on(lambda x: real(1), real_closed_interval(-C, C)) = L.real_integrable_continuous(o1)
+        vz: real_integral(real_closed_interval(-C, C), lambda x: real(0)) == real(0) * (C - -C) = L.real_integral_const(CC)
+        vo: real_integral(real_closed_interval(-C, C), lambda x: real(1)) == real(1) * (C - -C) = L.real_integral_const(CC)
+        for n in nat:
+            integ: real_integrable_on(F(n), real_closed_interval(-C, C)) = alint
+            for x in real:
+                if x in real_closed_interval(-C, C):
+                    b1: 0 <= F(n, x) and F(n, x) <= 1 and F(n, x) <= real(n) * d(x) = fb
+                    lo1: real(0) <= F(n, x) = by(L.conjD1, b1)
+            for x in real:
+                if x in real_closed_interval(-C, C):
+                    b2: 0 <= F(n, x) and F(n, x) <= 1 and F(n, x) <= real(n) * d(x) = fb
+                    hi0: F(n, x) <= 1 and F(n, x) <= real(n) * d(x) = L.conjD2(b2)
+                    hi1: F(n, x) <= real(1) = by(L.conjD1, hi0)
+            alo: all(implies(x in real_closed_interval(-C, C), real(0) <= F(n, x)) for x in real) = auto
+            ahi: all(implies(x in real_closed_interval(-C, C), F(n, x) <= real(1)) for x in real) = auto
+            l1: real_integral(real_closed_interval(-C, C), lambda x: real(0)) <= real_integral(real_closed_interval(-C, C), F(n)) = L.real_integral_le(iz, integ, alo)
+            l2: real_integral(real_closed_interval(-C, C), F(n)) <= real_integral(real_closed_interval(-C, C), lambda x: real(1)) = L.real_integral_le(integ, io, ahi)
+            v0: real(0) * (C - -C) == 0 = ring
+            v1: real(1) * (C - -C) == 2 * C = ring
+            bb: abs(real_integral(real_closed_interval(-C, C), F(n))) <= 2 * C = by(arith, l1, l2, vz, vo, v0, v1, Cp)
+        albb: all(abs(real_integral(real_closed_interval(-C, C), F(n))) <= 2 * C for n in nat) = auto
+        for z in real:
+            if z in {y for y in real if any(y == real_integral(real_closed_interval(-C, C), F(k)) for k in nat)}:
+                m4: (z in {y for y in real if any(y == real_integral(real_closed_interval(-C, C), F(k)) for k in nat)}) == any(z == real_integral(real_closed_interval(-C, C), F(k)) for k in nat) = L.member_collect
+                e4: any(z == real_integral(real_closed_interval(-C, C), F(k)) for k in nat) = by(auto, m4, z in {y for y in real if any(y == real_integral(real_closed_interval(-C, C), F(k)) for k in nat)})
+                k = choose(e4)
+                zk: z == real_integral(real_closed_interval(-C, C), F(k)) = auto
+                bk: abs(real_integral(real_closed_interval(-C, C), F(k))) <= 2 * C = albb
+                zb: abs(z) <= 2 * C = by(zk, bk)
+        abz: all(implies(z in {y for y in real if any(y == real_integral(real_closed_interval(-C, C), F(k)) for k in nat)}, abs(z) <= 2 * C) for z in real) = auto
+        exB: any(all(implies(z in {y for y in real if any(y == real_integral(real_closed_interval(-C, C), F(k)) for k in nat)}, abs(z) <= D) for z in real) for D in real) = by(witness=2 * C)
+        bdd: real_bounded({y for y in real if any(y == real_integral(real_closed_interval(-C, C), F(k)) for k in nat)}) = by(L.real_bounded_def, exB)
+        res: real_integrable_on(G, real_closed_interval(-C, C)) and tendsto_real(lambda k: real_integral(real_closed_interval(-C, C), F(k)), real_integral(real_closed_interval(-C, C), G), sequentially) = L.real_monotone_convergence_increasing(alint, mono, allim, bdd)
+        Gi: real_integrable_on(G, real_closed_interval(-C, C)) = L.conjD1(res)
+        ge: G == (lambda x: real(1) if x in s else 0) = L.extension
+        Gi2: real_integrable_on(lambda x: real(1) if x in s else 0, real_closed_interval(-C, C)) = by(ge, Gi)
+        exi: any(has_real_integral(lambda x: real(1) if x in s else 0, i, real_closed_interval(-C, C)) for i in real) = by(L.real_integrable_on_def, Gi2)
+        i = choose(exi)
+        hi1: has_real_integral(lambda x: real(1) if x in s else 0, i, real_closed_interval(-C, C)) = auto
+        rs: has_real_integral(lambda x: real(1), i, s) = by(L.has_real_integral_restrict, sub, hi1)
+        hm: has_real_measure(s, i) = by(L.has_real_measure_def, rs)
+        exm: any(has_real_measure(s, m) for m in real) = by(witness=i)
+        r0: real_measurable(s) = by(L.real_measurable_def, exm)
+
+
+@theorem(theory="realintegral")
+def real_measurable_compact(s: Set[real]):
+    given(hc=real_compact(s))
+    show(real_measurable(s))
+    bc: real_bounded(s) and real_closed(s) = by(L.real_compact_def, hc)
+    bs: real_bounded(s) = L.conjD1(bc)
+    cs: real_closed(s) = L.conjD2(bc)
+    os: real_open(diff(Set[real].univ, s)) = by(L.real_closed_def, cs)
+    ex: any(s <= real_closed_interval(-a, a) for a in real) = L.real_bounded_subset_closed_interval_symetric(bs)
+    a = choose(ex)
+    sa: s <= real_closed_interval(-a, a) = auto
+    b = abs(a) + 1
+    I = real_open_interval(-b, b)
+    oI: real_open(I) = L.real_open_real_interval
+    ub: real_bounded(I) = L.real_bounded_real_open_interval
+    opd: real_open(I & diff(Set[real].univ, s)) = L.real_open_inter(oI, os)
+    for x in real:
+        if x in I & diff(Set[real].univ, s):
+            both: x in I and x in diff(Set[real].univ, s) = by(L.member_inter_iff)
+            xI: x in I = L.conjD1(both)
+    al: all(implies(x in I & diff(Set[real].univ, s), x in I) for x in real) = auto
+    sub2: I & diff(Set[real].univ, s) <= I = by(L.subsetI, al)
+    bd: real_bounded(I & diff(Set[real].univ, s)) = L.real_bounded_subset(ub, sub2)
+    mI: real_measurable(I) = L.real_measurable_open(ub, oI)
+    mD: real_measurable(I & diff(Set[real].univ, s)) = L.real_measurable_open(bd, opd)
+    md: real_measurable(diff(I, I & diff(Set[real].univ, s))) = L.real_measurable_diff(mI, mD)
+    for x in real:
+        d1: (x in diff(I, I & diff(Set[real].univ, s))) == (x in I and ~(x in I & diff(Set[real].univ, s))) = L.member_diff
+        d2: (x in I & diff(Set[real].univ, s)) == (x in I and x in diff(Set[real].univ, s)) = L.member_inter_iff
+        d3: (x in diff(Set[real].univ, s)) == (x in Set[real].univ and ~(x in s)) = L.member_diff
+        xu: x in Set[real].univ = L.member_univ
+        if x in s:
+            xa: x in real_closed_interval(-a, a) = by(L.subsetE, sa, x in s)
+            q: -a <= x and x <= a = by(L.in_real_closed_interval, xa)
+            q1: -a <= x = L.conjD1(q)
+            q2: x <= a = L.conjD2(q)
+            aa: a <= abs(a) = by(arith)
+            lo: -b < x = by(linarith, q1, aa)
+            hi: x < b = by(linarith, q2, aa)
+            cj: -b < x and x < b = L.conjI(lo, hi)
+            xI: x in I = by(L.in_real_open_interval, cj)
+            e: (x in diff(I, I & diff(Set[real].univ, s))) == (x in s) = by(blast, d1, d2, d3, xI, x in s, xu)
+        else:
+            e: (x in diff(I, I & diff(Set[real].univ, s))) == (x in s) = by(blast, d1, d2, d3, ~(x in s), xu)
+    se: diff(I, I & diff(Set[real].univ, s)) == s = L.member_ext
+    r: real_measurable(s) = by(se, md)
