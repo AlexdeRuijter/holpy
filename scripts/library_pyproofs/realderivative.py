@@ -2385,3 +2385,422 @@ def real_open_interval_translation(a: real, b: real, c: real):
             f2: y in image(lambda x: c + x, real_open_interval(a, b)) = by(auto, im, w)
         eqy: (y in real_open_interval(c + a, c + b)) == (y in image(lambda x: c + x, real_open_interval(a, b))) = L.iffI
     return L.member_ext
+
+
+# ---------------------------------------------------------------------------
+# Square roots, limits of sequences, fractional part, polynomials, extrema
+# ---------------------------------------------------------------------------
+
+@theorem(theory="realderivative")
+def real_continuous_transform_withinreal_set_imp(f: Fn[real, real], s: Set[real], t: Set[real], a: real):
+    given(h=eventually(lambda x: implies(x in t, x in s), atreal(a)), hc=real_continuous(f, within(atreal(a), s)))
+    show(real_continuous(f, within(atreal(a), t)))
+    ev: any(0 < d and all(implies(0 < abs(x - a), implies(abs(x - a) < d, implies(x in t, x in s))) for x in real) for d in real) = by(L.eventually_atreal, h)
+    d1 = choose(ev)
+    d10: 0 < d1 = auto
+    d1h: all(implies(0 < abs(x - a), implies(abs(x - a) < d1, implies(x in t, x in s))) for x in real) = auto
+    tl: tendsto_real(f, f(a), within(atreal(a), s)) = by(L.real_continuous_withinreal, hc)
+    lim: all(implies(0 < e, any(0 < d and all(implies(x in s, implies(0 < abs(x - a), implies(abs(x - a) < d, abs(f(x) - f(a)) < e))) for x in real) for d in real)) for e in real) = by(L.reallim_withinreal, tl)
+    for e in real:
+        if 0 < e:
+            ex: any(0 < d and all(implies(x in s, implies(0 < abs(x - a), implies(abs(x - a) < d, abs(f(x) - f(a)) < e))) for x in real) for d in real) = lim
+            d2 = choose(ex)
+            d20: 0 < d2 = auto
+            d2h: all(implies(x in s, implies(0 < abs(x - a), implies(abs(x - a) < d2, abs(f(x) - f(a)) < e))) for x in real) = auto
+            mn: any(0 < m and (m < d1 and m < d2) for m in real) = by(L.real_down2, d10)
+            m = choose(mn)
+            m0: 0 < m = auto
+            m1: m < d1 = auto
+            m2: m < d2 = auto
+            for x in real:
+                if x in t:
+                    if 0 < abs(x - a):
+                        if abs(x - a) < m:
+                            l1: abs(x - a) < d1 = by(linarith, abs(x - a) < m, m1)
+                            l2: abs(x - a) < d2 = by(linarith, abs(x - a) < m, m2)
+                            xs: x in s = d1h
+                            r: abs(f(x) - f(a)) < e = d2h
+            al: 0 < m and all(implies(x in t, implies(0 < abs(x - a), implies(abs(x - a) < m, abs(f(x) - f(a)) < e))) for x in real) = auto
+            w: any(0 < d and all(implies(x in t, implies(0 < abs(x - a), implies(abs(x - a) < d, abs(f(x) - f(a)) < e))) for x in real) for d in real) = by(witness=m)
+    tl2: tendsto_real(f, f(a), within(atreal(a), t)) = by(L.reallim_withinreal)
+    return by(L.real_continuous_withinreal, tl2)
+
+
+@theorem(theory="realderivative")
+def real_differentiable_on_sqrt(s: Set[real]):
+    given(h=all(implies(x in s, 0 < x) for x in real))
+    show(real_differentiable_on(sqrt, s))
+    for x in real:
+        if x in s:
+            p: 0 < x = h
+            d: has_real_derivative(sqrt, real_inverse(2 * sqrt(x)), atreal(x)) = L.has_real_derivative_sqrt(p)
+            dw: has_real_derivative(sqrt, real_inverse(2 * sqrt(x)), within(atreal(x), s)) = L.has_real_derivative_atreal_within(d)
+            r: any(has_real_derivative(sqrt, f1, within(atreal(x), s)) for f1 in real) = by(witness=real_inverse(2 * sqrt(x)))
+    return by(L.real_differentiable_on_def)
+
+
+@theorem(theory="realderivative")
+def real_continuous_atreal_sqrt_all(y: real):
+    show(real_continuous(sqrt, atreal(y)))
+    if 0 < y:
+        r1: real_continuous(sqrt, atreal(y)) = L.real_continuous_at_sqrt
+    else:
+        for e in real:
+            if 0 < e:
+                if y == 0:
+                    e2: 0 < power(e, 2) = L.real_pow_lt
+                    for x in real:
+                        if 0 < abs(x - y):
+                            if abs(x - y) < power(e, 2):
+                                ax: abs(x) < power(e, 2) = by(arith, abs(x - y) < power(e, 2), y == 0)
+                                sq: power(sqrt(x), 2) == abs(x) = L.sqrt_works_gen_2
+                                sa: power(abs(sqrt(x)), 2) == abs(power(sqrt(x), 2)) == abs(abs(x)) == abs(x) = by(L.real_abs_pow, sq, L.real_abs_abs)
+                                if ~(abs(sqrt(x)) < e):
+                                    le: e <= abs(sqrt(x)) = by(arith, ~(abs(sqrt(x)) < e))
+                                    e0: 0 <= e = by(linarith, 0 < e)
+                                    pl: power(e, 2) <= power(abs(sqrt(x)), 2) = by(L.real_pow_le2, e0, le)
+                                    bad: False = by(arith, pl, sa, ax)
+                                lt: abs(sqrt(x)) < e = auto
+                                s0: sqrt(y) == sqrt(0) == 0 = by(y == 0, L.sqrt_0)
+                                g: abs(sqrt(x) - sqrt(y)) < e = by(arith, lt, s0)
+                    al: 0 < power(e, 2) and all(implies(0 < abs(x - y), implies(abs(x - y) < power(e, 2), abs(sqrt(x) - sqrt(y)) < e)) for x in real) = auto
+                    w: any(0 < d and all(implies(0 < abs(x - y), implies(abs(x - y) < d, abs(sqrt(x) - sqrt(y)) < e)) for x in real) for d in real) = by(witness=power(e, 2))
+                else:
+                    ny: 0 < -y = by(arith, ~(0 < y), ~(y == 0))
+                    cn: real_continuous(sqrt, atreal(-y)) = L.real_continuous_at_sqrt(ny)
+                    tl: tendsto_real(sqrt, sqrt(-y), atreal(-y)) = by(L.real_continuous_atreal, cn)
+                    lim: all(implies(0 < k, any(0 < d and all(implies(0 < abs(x - -y), implies(abs(x - -y) < d, abs(sqrt(x) - sqrt(-y)) < k)) for x in real) for d in real)) for k in real) = by(L.reallim_atreal, tl)
+                    ex: any(0 < d and all(implies(0 < abs(x - -y), implies(abs(x - -y) < d, abs(sqrt(x) - sqrt(-y)) < e)) for x in real) for d in real) = lim
+                    d = choose(ex)
+                    d0: 0 < d = auto
+                    dh: all(implies(0 < abs(x - -y), implies(abs(x - -y) < d, abs(sqrt(x) - sqrt(-y)) < e)) for x in real) = auto
+                    for x in real:
+                        if 0 < abs(x - y):
+                            if abs(x - y) < d:
+                                a1: 0 < abs(-x - -y) = by(arith, 0 < abs(x - y))
+                                a2: abs(-x - -y) < d = by(arith, abs(x - y) < d)
+                                r: abs(sqrt(-x) - sqrt(-y)) < e = dh
+                                n1: sqrt(-x) == -sqrt(x) = L.sqrt_neg
+                                n2: sqrt(-y) == -sqrt(y) = L.sqrt_neg
+                                g2: abs(sqrt(x) - sqrt(y)) < e = by(arith, r, n1, n2)
+                    al2: 0 < d and all(implies(0 < abs(x - y), implies(abs(x - y) < d, abs(sqrt(x) - sqrt(y)) < e)) for x in real) = auto
+                    w2: any(0 < d0 and all(implies(0 < abs(x - y), implies(abs(x - y) < d0, abs(sqrt(x) - sqrt(y)) < e)) for x in real) for d0 in real) = by(witness=d)
+        tl3: tendsto_real(sqrt, sqrt(y), atreal(y)) = by(L.reallim_atreal)
+        r2: real_continuous(sqrt, atreal(y)) = by(L.real_continuous_atreal, tl3)
+
+
+@theorem(theory="realderivative")
+def reallim_1_over_n_offset(a: real):
+    show(tendsto_real(lambda n: real_inverse(real(n) + a), 0, sequentially))
+    for e in real:
+        if 0 < e:
+            ie: 0 < real_inverse(e) = L.real_lt_inv
+            ar: any(real_inverse(e) + abs(a) + 1 <= real(n) for n in nat) = L.real_arch_simple
+            N = choose(ar)
+            Nh: real_inverse(e) + abs(a) + 1 <= real(N) = auto
+            for n in nat:
+                if N <= n:
+                    le: real(N) <= real(n) = by(L.real_of_nat_le)
+                    big: real_inverse(e) + 1 <= real(n) + a = by(arith, le, Nh)
+                    pos: 0 < real(n) + a = by(linarith, big, ie)
+                    ip: 0 < real_inverse(real(n) + a) = L.real_lt_inv(pos)
+                    ei: real_inverse(e) <= real(n) + a = by(linarith, big)
+                    le2: real_inverse(real(n) + a) <= real_inverse(real_inverse(e)) = by(L.real_le_inv2, ie, ei)
+                    ii: real_inverse(real_inverse(e)) == e = L.real_inv_inv
+                    if real_inverse(real(n) + a) == e:
+                        eq: real_inverse(real(n) + a) == e
+                        inv2: real(n) + a == real_inverse(real_inverse(real(n) + a)) == real_inverse(e) = by(L.real_inv_inv, eq)
+                        bad: False = by(arith, inv2, big)
+                    ne: ~(real_inverse(real(n) + a) == e) = L.negI
+                    lt: real_inverse(real(n) + a) < e = by(arith, le2, ii, ne)
+                    g: abs(real_inverse(real(n) + a) - 0) < e = by(arith, lt, ip)
+            al: all(implies(N <= n, abs(real_inverse(real(n) + a) - 0) < e) for n in nat) = auto
+            w: any(all(implies(M <= n, abs(real_inverse(real(n) + a) - 0) < e) for n in nat) for M in nat) = by(witness=N)
+    return by(L.reallim_sequentially)
+
+
+@theorem(theory="realderivative")
+def reallim_1_over_pow(k: nat):
+    given(h=1 <= k)
+    show(tendsto_real(lambda n: real_inverse(power(real(n), k)), 0, sequentially))
+    base: tendsto_real(lambda n: real_inverse(real(n)), 0, sequentially) = L.reallim_1_over_n
+    for n in nat:
+        if n == 0:
+            z: real(n) == 0 = by(auto, n == 0)
+            kn: ~(k == 0) = by(arith, h)
+            pz: power(real(n), k) == 0 = by(L.real_pow_eq_0, z, kn)
+            i0: real_inverse(power(real(n), k)) == real_inverse(0) == 0 = by(pz, L.real_inv_0)
+            i1: real_inverse(real(n)) == real_inverse(0) == 0 = by(z, L.real_inv_0)
+            r0: abs(real_inverse(power(real(n), k))) <= real_inverse(real(n)) = by(arith, i0, i1)
+        else:
+            n1: 1 <= n = by(arith, ~(n == 0))
+            ex: any(n == Suc(j) for j in nat) = by(witness=n - 1)
+            j = choose(ex)
+            jd: n == Suc(j) = auto
+            r1: real(Suc(j)) == real(j) + 1 = by(L.real_of_nat_suc)
+            jz: 0 <= real(j) = by(auto)
+            rn: real(n) == real(Suc(j)) = by(jd)
+            rn1: 1 <= real(n) = by(arith, rn, r1, jz)
+            pm: power(real(n), 1) <= power(real(n), k) = by(L.real_pow_mono, rn1, h)
+            p1: power(real(n), 1) == real(n) = L.real_pow_1
+            le: real(n) <= power(real(n), k) = by(arith, pm, p1)
+            pos: 0 < real(n) = by(linarith, rn1)
+            inv: real_inverse(power(real(n), k)) <= real_inverse(real(n)) = by(L.real_le_inv2, pos, le)
+            pp: 0 < power(real(n), k) = L.real_pow_lt(pos)
+            ip: 0 < real_inverse(power(real(n), k)) = L.real_lt_inv(pp)
+            r1: abs(real_inverse(power(real(n), k))) <= real_inverse(real(n)) = by(arith, inv, ip)
+    al: all(abs(real_inverse(power(real(n), k))) <= real_inverse(real(n)) for n in nat) = auto
+    ev: eventually(lambda n: abs(real_inverse(power(real(n), k))) <= real_inverse(real(n)), sequentially) = L.always_eventually
+    return L.reallim_null_comparison(ev, base)
+
+
+@theorem(theory="realderivative")
+def reallim_pown(x: real):
+    given(h=abs(x) < 1)
+    show(tendsto_real(lambda n: power(x, n), 0, sequentially))
+    for e in real:
+        if 0 < e:
+            ar: any(power(abs(x), n) < e for n in nat) = by(L.real_arch_pow_inv, h)
+            N = choose(ar)
+            Nh: power(abs(x), N) < e = auto
+            for n in nat:
+                if N <= n:
+                    ax: 0 <= abs(x) = by(auto)
+                    ax1: abs(x) <= 1 = by(linarith, h)
+                    mono: power(abs(x), n) <= power(abs(x), N) = by(L.real_pow_mono_inv, ax, ax1)
+                    ab: abs(power(x, n)) == power(abs(x), n) = L.real_abs_pow
+                    g: abs(power(x, n) - 0) < e = by(arith, mono, ab, Nh)
+            al: all(implies(N <= n, abs(power(x, n) - 0) < e) for n in nat) = auto
+            w: any(all(implies(M <= n, abs(power(x, n) - 0) < e) for n in nat) for M in nat) = by(witness=N)
+    return by(L.reallim_sequentially)
+
+
+@theorem(theory="realderivative")
+def reallim_null_pow_eq(f: Fn[a, real], n: nat, net: "'a net"):
+    given(hn=~(n == 0))
+    show(tendsto_real(lambda x: power(f(x), n), 0, net) == tendsto_real(f, 0, net))
+    if tendsto_real(lambda x: power(f(x), n), 0, net):
+        d: all(implies(0 < e, eventually(lambda x: abs(power(f(x), n) - 0) < e, net)) for e in real) = by(L.tendsto_real_def)
+        for e in real:
+            if 0 < e:
+                en: 0 < power(e, n) = L.real_pow_lt
+                ev: eventually(lambda x: abs(power(f(x), n) - 0) < power(e, n), net) = d
+                for x in a:
+                    if abs(power(f(x), n) - 0) < power(e, n):
+                        if ~(abs(f(x) - 0) < e):
+                            le: e <= abs(f(x)) = by(arith, ~(abs(f(x) - 0) < e))
+                            e0: 0 <= e = by(linarith, 0 < e)
+                            pl: power(e, n) <= power(abs(f(x)), n) = by(L.real_pow_le2, e0, le)
+                            ab: abs(power(f(x), n)) == power(abs(f(x)), n) = L.real_abs_pow
+                            bad: False = by(arith, pl, ab, abs(power(f(x), n) - 0) < power(e, n))
+                        r: abs(f(x) - 0) < e = auto
+                al: all(implies(abs(power(f(x), n) - 0) < power(e, n), abs(f(x) - 0) < e) for x in a) = auto
+                ev2: eventually(lambda x: abs(f(x) - 0) < e, net) = L.eventually_mono(al, ev)
+        r1: tendsto_real(f, 0, net) = by(L.tendsto_real_def)
+    if tendsto_real(f, 0, net):
+        t0: tendsto_real(f, 0, net)
+        r2: tendsto_real(lambda x: power(f(x), n), 0, net) = by(L.reallim_null_pow, t0, hn)
+    return L.iffI
+
+
+@theorem(theory="realderivative")
+def has_real_derivative_frac(x: real):
+    given(h=~(integer(x)))
+    show(has_real_derivative(frac, 1, atreal(x)))
+    f1: integer(floor(x)) = L.floor_frac_1
+    f2: x == floor(x) + frac(x) = L.floor_frac_4
+    f3: 0 < frac(x) = by(L.real_frac_pos_lt, h)
+    f4: frac(x) < 1 = L.floor_frac_3
+    pos: 0 < 1 - frac(x) = by(linarith, f4)
+    mn: any(0 < m and (m < frac(x) and m < 1 - frac(x)) for m in real) = by(L.real_down2, f3)
+    d = choose(mn)
+    d0: 0 < d = auto
+    d1: d < frac(x) = auto
+    d2: d < 1 - frac(x) = auto
+    i1: has_real_derivative(lambda y: y, 1, atreal(x)) = L.has_real_derivative_id
+    i2: has_real_derivative(lambda y: floor(x), 0, atreal(x)) = L.has_real_derivative_const
+    i3: has_real_derivative(lambda y: y - floor(x), 1 - 0, atreal(x)) = L.has_real_derivative_sub(i1, i2)
+    one: 1 - 0 == real(1) = by(arith)
+    i4: has_real_derivative(lambda y: y - floor(x), 1, atreal(x)) = by(one, i3)
+    for y in real:
+        if abs(y - x) < d:
+            lo: floor(x) <= y = by(arith, abs(y - x) < d, d1, f2)
+            hi: y < floor(x) + 1 = by(arith, abs(y - x) < d, d2, f2)
+            cj: integer(floor(x)) and (floor(x) <= y and y < floor(x) + 1) = L.conjI(f1, L.conjI(lo, hi))
+            fy: floor(y) == floor(x) = by(L.floor_unique, cj)
+            fr: frac(y) == y - floor(y) = L.frac_floor
+            e: y - floor(x) == frac(y) = by(fr, fy)
+    al: all(implies(abs(y - x) < d, y - floor(x) == frac(y)) for y in real) = auto
+    return L.has_real_derivative_transform_atreal(d0, al, i4)
+
+
+@theorem(theory="realderivative")
+def real_differentiable_frac(x: real):
+    given(h=~(integer(x)))
+    show(real_differentiable(frac, atreal(x)))
+    d: has_real_derivative(frac, 1, atreal(x)) = L.has_real_derivative_frac(h)
+    e: any(has_real_derivative(frac, f1, atreal(x)) for f1 in real) = by(witness=1)
+    return by(L.real_differentiable_def, e)
+
+
+@theorem(theory="realderivative")
+def real_differentiable_polynomial_function_atreal(p: Fn[real, real], x: real):
+    given(h=polynomial_function(p))
+    show(real_differentiable(p, atreal(x)))
+    ex: any(any(all(p(y) == sum(nat_interval(0, m), lambda i: c(i) * power(y, i)) for y in real) for c in Fn[nat, real]) for m in nat) = by(L.polynomial_function_def, h)
+    m = choose(ex)
+    ex2: any(all(p(y) == sum(nat_interval(0, m), lambda i: c(i) * power(y, i)) for y in real) for c in Fn[nat, real]) = auto
+    c = choose(ex2)
+    ch: all(p(y) == sum(nat_interval(0, m), lambda i: c(i) * power(y, i)) for y in real) = auto
+    fin: finite(nat_interval(0, m)) = L.finite_natseg
+    for i in nat:
+        if i in nat_interval(0, m):
+            d1: has_real_derivative(lambda y: y, 1, atreal(x)) = L.has_real_derivative_id
+            d2: has_real_derivative(lambda y: power(y, i), real(i) * power(x, i - 1) * 1, atreal(x)) = L.has_real_derivative_pow_atreal(d1)
+            d3: has_real_derivative(lambda y: c(i) * power(y, i), c(i) * (real(i) * power(x, i - 1) * 1), atreal(x)) = L.has_real_derivative_lmul_atreal(d2)
+    each: all(implies(i in nat_interval(0, m), has_real_derivative(lambda y: c(i) * power(y, i), c(i) * (real(i) * power(x, i - 1) * 1), atreal(x))) for i in nat) = auto
+    s: has_real_derivative(lambda y: sum(nat_interval(0, m), lambda i: c(i) * power(y, i)), sum(nat_interval(0, m), lambda i: c(i) * (real(i) * power(x, i - 1) * 1)), atreal(x)) = L.has_real_derivative_sum(fin, each)
+    pe: p == (lambda y: sum(nat_interval(0, m), lambda i: c(i) * power(y, i))) = L.extension
+    s2: has_real_derivative(p, sum(nat_interval(0, m), lambda i: c(i) * (real(i) * power(x, i - 1) * 1)), atreal(x)) = by(pe, s)
+    e: any(has_real_derivative(p, f1, atreal(x)) for f1 in real) = by(witness=sum(nat_interval(0, m), lambda i: c(i) * (real(i) * power(x, i - 1) * 1)))
+    return by(L.real_differentiable_def, e)
+
+
+@theorem(theory="realderivative")
+def real_differentiable_polynomial_function_within(p: Fn[real, real], s: Set[real], x: real):
+    given(h=polynomial_function(p))
+    show(real_differentiable(p, within(atreal(x), s)))
+    d: real_differentiable(p, atreal(x)) = L.real_differentiable_polynomial_function_atreal(h)
+    return L.real_differentiable_atreal_within(d)
+
+
+@theorem(theory="realderivative")
+def real_differentiable_on_polynomial_function(p: Fn[real, real], s: Set[real]):
+    given(h=polynomial_function(p))
+    show(real_differentiable_on(p, s))
+    for x in real:
+        if x in s:
+            d: real_differentiable(p, within(atreal(x), s)) = L.real_differentiable_polynomial_function_within(h)
+    al: all(implies(x in s, real_differentiable(p, within(atreal(x), s))) for x in real) = auto
+    return by(L.real_differentiable_on_differentiable, al)
+
+
+@theorem(theory="realderivative")
+def real_continuous_polynomial_function_atreal(p: Fn[real, real], x: real):
+    given(h=polynomial_function(p))
+    show(real_continuous(p, atreal(x)))
+    d: real_differentiable(p, atreal(x)) = L.real_differentiable_polynomial_function_atreal(h)
+    return L.real_differentiable_imp_continuous_atreal(d)
+
+
+@theorem(theory="realderivative")
+def real_continuous_polynomial_function_within(p: Fn[real, real], s: Set[real], x: real):
+    given(h=polynomial_function(p))
+    show(real_continuous(p, within(atreal(x), s)))
+    d: real_differentiable(p, within(atreal(x), s)) = L.real_differentiable_polynomial_function_within(h)
+    return L.real_differentiable_imp_continuous_withinreal(d)
+
+
+@theorem(theory="realderivative")
+def real_continuous_on_polynomial_function(p: Fn[real, real], s: Set[real]):
+    given(h=polynomial_function(p))
+    show(real_continuous_on(p, s))
+    d: real_differentiable_on(p, s) = L.real_differentiable_on_polynomial_function(h)
+    return L.real_differentiable_on_imp_real_continuous_on(d)
+
+
+@theorem(theory="realderivative")
+def is_realinterval_continuous_image(f: Fn[real, real], s: Set[real]):
+    given(hc=real_continuous_on(f, s), hi=is_realinterval(s))
+    show(is_realinterval(image(f, s)))
+    dd: all(all(all(implies(a in s, implies(b in s, implies(a <= c, implies(c <= b, c in s)))) for c in real) for b in real) for a in real) = by(L.is_realinterval_def, hi)
+    for a in real:
+        for b in real:
+            for c in real:
+                if a in image(f, s):
+                    if b in image(f, s):
+                        if a <= c:
+                            if c <= b:
+                                ea: any(a == f(x) and x in s for x in real) = by(L.in_image)
+                                p = choose(ea)
+                                pa: a == f(p) = auto
+                                ps: p in s = auto
+                                eb: any(b == f(x) and x in s for x in real) = by(L.in_image)
+                                q = choose(eb)
+                                qb: b == f(q) = auto
+                                qs: q in s = auto
+                                if p <= q:
+                                    for t in real:
+                                        if t in real_closed_interval(p, q):
+                                            k: p <= t and t <= q = by(L.in_real_closed_interval)
+                                            k1: p <= t = L.conjD1(k)
+                                            k2: t <= q = L.conjD2(k)
+                                            ts: t in s = dd
+                                    sb: real_closed_interval(p, q) <= s = L.subsetI
+                                    cn: real_continuous_on(f, real_closed_interval(p, q)) = L.real_continuous_on_subset(hc, sb)
+                                    l1: f(p) <= c = by(arith, pa, a <= c)
+                                    l2: c <= f(q) = by(arith, qb, c <= b)
+                                    iv: any(x in real_closed_interval(p, q) and f(x) == c for x in real) = by(L.real_ivt_increasing, p <= q, cn, l1, l2)
+                                    z = choose(iv)
+                                    zi: z in real_closed_interval(p, q) = auto
+                                    zc: f(z) == c = auto
+                                    zs: z in s = L.subsetE(sb)
+                                    cz: c == f(z) and z in s = by(auto, zc, zs)
+                                    w: any(c == f(x) and x in s for x in real) = by(witness=z)
+                                    r1: c in image(f, s) = by(L.in_image, w)
+                                else:
+                                    qp: q <= p = by(arith, ~(p <= q))
+                                    for t in real:
+                                        if t in real_closed_interval(q, p):
+                                            k3: q <= t and t <= p = by(L.in_real_closed_interval)
+                                            k4: q <= t = L.conjD1(k3)
+                                            k5: t <= p = L.conjD2(k3)
+                                            ts2: t in s = dd
+                                    sb2: real_closed_interval(q, p) <= s = L.subsetI
+                                    cn2: real_continuous_on(f, real_closed_interval(q, p)) = L.real_continuous_on_subset(hc, sb2)
+                                    l3: f(p) <= c = by(arith, pa, a <= c)
+                                    l4: c <= f(q) = by(arith, qb, c <= b)
+                                    iv2: any(x in real_closed_interval(q, p) and f(x) == c for x in real) = by(L.real_ivt_decreasing, qp, cn2, l3, l4)
+                                    z2 = choose(iv2)
+                                    zi2: z2 in real_closed_interval(q, p) = auto
+                                    zc2: f(z2) == c = auto
+                                    zs2: z2 in s = L.subsetE(sb2)
+                                    cz2: c == f(z2) and z2 in s = by(auto, zc2, zs2)
+                                    w3: any(c == f(x) and x in s for x in real) = by(witness=z2)
+                                    r2: c in image(f, s) = by(L.in_image, w3)
+    return by(L.is_realinterval_def)
+
+
+@theorem(theory="realderivative")
+def real_derivative_neg_left_maximum(a: real, b: real, e: real, f: Fn[real, real], f1: real):
+    given(hab=a < b, he=0 < e, hd=has_real_derivative(f, f1, within(atreal(a), real_closed_interval(a, b))), hm=all(implies(x in real_closed_interval(a, b) and abs(x - a) < e, f(x) <= f(a)) for x in real))
+    show(f1 <= 0)
+    n: has_real_derivative(lambda x: -f(x), -f1, within(atreal(a), real_closed_interval(a, b))) = L.has_real_derivative_neg(hd)
+    for x in real:
+        if x in real_closed_interval(a, b) and abs(x - a) < e:
+            le: f(x) <= f(a) = hm
+            r: -f(a) <= -f(x) = by(linarith, le)
+    al: all(implies(x in real_closed_interval(a, b) and abs(x - a) < e, -f(a) <= -f(x)) for x in real) = auto
+    r2: 0 <= -f1 = L.real_derivative_pos_left_minimum(hab, he, n, al)
+    return by(linarith, r2)
+
+
+@theorem(theory="realderivative")
+def real_derivative_pos_right_maximum(a: real, b: real, e: real, f: Fn[real, real], f1: real):
+    given(hab=a < b, he=0 < e, hd=has_real_derivative(f, f1, within(atreal(b), real_closed_interval(a, b))), hm=all(implies(x in real_closed_interval(a, b) and abs(x - b) < e, f(x) <= f(b)) for x in real))
+    show(0 <= f1)
+    n: has_real_derivative(lambda x: -f(x), -f1, within(atreal(b), real_closed_interval(a, b))) = L.has_real_derivative_neg(hd)
+    for x in real:
+        if x in real_closed_interval(a, b) and abs(x - b) < e:
+            le: f(x) <= f(b) = hm
+            r: -f(b) <= -f(x) = by(linarith, le)
+    al: all(implies(x in real_closed_interval(a, b) and abs(x - b) < e, -f(b) <= -f(x)) for x in real) = auto
+    r2: -f1 <= 0 = L.real_derivative_neg_right_minimum(hab, he, n, al)
+    return by(linarith, r2)
+
+
+NEW += [
+    ("real_continuous_within_sqrt", {
+        "name": "real_continuous_atreal_sqrt_all", "ty": "thm", "vars": {"y": "real"},
+        "prop": "real_continuous sqrt (atreal y)"}),
+]
