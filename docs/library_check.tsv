@@ -4234,162 +4234,162 @@ limits	has_limit_D1	ok		has_limit f x ⟶ 0 < e ⟶ (∃N. ∀n. N ≤ n ⟶ abs
 limits	has_limit_D2	ok		has_limit f x ⟶ 0 < e ⟶ (∃n. abs (f n - x) < e)	158		0.07	
 limits	has_limit_unique	ok		has_limit f x ⟶ has_limit f y ⟶ x = y	3189		1.19	
 limits	has_limit_add	ok		has_limit f x ⟶ has_limit g y ⟶ has_limit (λn. f n + g n) (x + y)	3650		1.55	
-sat	encode_conj	noproof		(l ⟷ r1 ∧ r2) ⟷ (¬l ∨ r1) ∧ (¬l ∨ r2) ∧ (¬r1 ∨ ¬r2 ∨ l)	0		0.00	
-sat	encode_disj	noproof		(l ⟷ r1 ∨ r2) ⟷ (¬l ∨ r1 ∨ r2) ∧ (¬r1 ∨ l) ∧ (¬r2 ∨ l)	0		0.00	
-sat	encode_imp	noproof		(l ⟷ (r1 ⟶ r2)) ⟷ (¬l ∨ ¬r1 ∨ r2) ∧ (r1 ∨ l) ∧ (¬r2 ∨ l)	0		0.00	
-sat	encode_eq	noproof		(l ⟷ r1 ⟷ r2) ⟷ (¬l ∨ ¬r1 ∨ r2) ∧ (¬l ∨ r1 ∨ ¬r2) ∧ (l ∨ ¬r1 ∨ ¬r2) ∧ (l ∨ r1 ∨ r2)	0		0.00	
-sat	encode_not	noproof		(l ⟷ ¬r) ⟷ (l ∨ r) ∧ (¬l ∨ ¬r)	0		0.00	
+sat	encode_conj	ok		(l ⟷ r1 ∧ r2) ⟷ (¬l ∨ r1) ∧ (¬l ∨ r2) ∧ (¬r1 ∨ ¬r2 ∨ l)	424		0.19	
+sat	encode_disj	ok		(l ⟷ r1 ∨ r2) ⟷ (¬l ∨ r1 ∨ r2) ∧ (¬r1 ∨ l) ∧ (¬r2 ∨ l)	355		0.10	
+sat	encode_imp	ok		(l ⟷ (r1 ⟶ r2)) ⟷ (¬l ∨ ¬r1 ∨ r2) ∧ (r1 ∨ l) ∧ (¬r2 ∨ l)	409		0.11	
+sat	encode_eq	ok		(l ⟷ r1 ⟷ r2) ⟷ (¬l ∨ ¬r1 ∨ r2) ∧ (¬l ∨ r1 ∨ ¬r2) ∧ (l ∨ ¬r1 ∨ ¬r2) ∧ (l ∨ r1 ∨ r2)	495		0.10	
+sat	encode_not	ok		(l ⟷ ¬r) ⟷ (l ∨ r) ∧ (¬l ∨ ¬r)	254		0.06	
 smt	r001	ok		x = y ⟷ y = x	16		0.01	
 smt	r002	ok		x = x ⟷ true	12		0.00	
-smt	r003	gaps		(p ⟷ true) ⟷ p	23		0.01	
-smt	r004	gaps		(true ⟷ p) ⟷ p	21		0.00	
-smt	r005	noproof		(p ⟷ false) ⟷ ¬p	0		0.00	
-smt	r006	noproof		(false ⟷ p) ⟷ ¬p	0		0.00	
+smt	r003	ok		(p ⟷ true) ⟷ p	111		0.02	
+smt	r004	ok		(true ⟷ p) ⟷ p	122		0.09	
+smt	r005	ok		(p ⟷ false) ⟷ ¬p	127		0.03	
+smt	r006	ok		(false ⟷ p) ⟷ ¬p	146		0.03	
 smt	r038	ok		¬true ⟷ false	18		0.00	
-smt	r065	noproof		x = y ⟷ x + -1 * y = 0	0		0.00	
-smt	r007	noproof		(¬p ⟷ ¬q) ⟷ p ⟷ q	0		0.00	
-smt	r008	noproof		¬(p ⟷ ¬q) ⟷ p ⟷ q	0		0.00	
-smt	r009	noproof		¬(¬p ⟷ q) ⟷ p ⟷ q	0		0.00	
-smt	r010	noproof		(if true then x else y) ⟷ x	0		0.00	
-smt	r011	noproof		(if false then x else y) ⟷ y	0		0.00	
-smt	r012	noproof		(if p then q else true) ⟷ ¬p ∨ q	0		0.00	
-smt	r041	noproof		p ∨ q ⟷ q ∨ p	0		0.00	
-smt	r031	noproof		(p ⟶ q) ⟷ ¬p ∨ q	0		0.00	
-smt	d001	noproof		¬(p ⟷ q) ∨ ¬p ∨ q	0		0.00	
-smt	d002	noproof		¬(p ⟷ q) ∨ p ∨ ¬q	0		0.00	
-smt	d003	noproof		(p ⟷ ¬q) ∨ ¬p ∨ q	0		0.00	
-smt	d004	noproof		(¬p ⟷ q) ∨ p ∨ ¬q	0		0.00	
-smt	d005	noproof		(p ⟷ q) ∨ ¬p ∨ ¬q	0		0.00	
-smt	d006	noproof		(p ⟷ q) ∨ p ∨ q	0		0.00	
-smt	d007	noproof		¬(¬p ⟷ q) ∨ p ∨ q	0		0.00	
-smt	d008	noproof		¬(p ⟷ ¬q) ∨ p ∨ q	0		0.00	
-smt	d009	noproof		¬p ∨ q ∨ ¬(p ⟷ q)	0		0.00	
-smt	d010	noproof		p ∨ ¬q ∨ ¬(p ⟷ q)	0		0.00	
-smt	d011	noproof		p ∨ q ∨ ¬(¬p ⟷ q)	0		0.00	
-smt	d012	noproof		p ∨ q ∨ ¬(p ⟷ ¬q)	0		0.00	
-smt	d013	noproof		¬p ∧ ¬q ∨ p ∨ q	0		0.00	
-smt	d014	noproof		¬p ∧ q ∨ p ∨ ¬q	0		0.00	
-smt	d015	noproof		p ∧ ¬q ∨ ¬p ∨ q	0		0.00	
-smt	d016	noproof		p ∧ q ∨ ¬p ∨ ¬q	0		0.00	
-smt	r013	noproof		(if p then q else true) ⟷ q ∨ ¬p	0		0.00	
-smt	r014	noproof		(if p then q else ¬q) ⟷ p ⟷ q	0		0.00	
-smt	r015	noproof		(if p then q else ¬q) ⟷ q ⟷ p	0		0.00	
-smt	r016	noproof		(if p then ¬q else q) ⟷ p ⟷ ¬q	0		0.00	
-smt	r017	noproof		(if p then ¬q else q) ⟷ ¬q ⟷ p	0		0.00	
-smt	r018	noproof		(if ¬p then x else y) = (if p then y else x)	0		0.00	
-smt	r019	noproof		(if p then if q then x else y else x) = (if p ∧ ¬q then y else x)	0		0.00	
-smt	r020	noproof		(if p then if q then x else y else x) = (if ¬q ∧ p then y else x)	0		0.00	
-smt	r021	noproof		(if p then if q then x else y else y) = (if p ∧ q then x else y)	0		0.00	
-smt	r022	noproof		(if p then if q then x else y else y) = (if q ∧ p then x else y)	0		0.00	
-smt	r023	noproof		(if p then x else if p then y else z) = (if p then x else z)	0		0.00	
-smt	r024	noproof		(if p then x else if q then x else y) = (if p ∨ q then x else y)	0		0.00	
-smt	r025	noproof		(if p then x else if q then x else y) = (if q ∨ p then x else y)	0		0.00	
-smt	r026	noproof		(if p then x = y else x = z) ⟷ x = (if p then y else z)	0		0.00	
-smt	r027	noproof		(if p then x = y else y = z) ⟷ y = (if p then x else z)	0		0.00	
-smt	r028	noproof		(if p then x = y else z = y) ⟷ y = (if p then x else z)	0		0.00	
-smt	r029	noproof		(¬p ⟶ q) ⟷ p ∨ q	0		0.00	
-smt	r030	noproof		(¬p ⟶ q) ⟷ q ∨ p	0		0.00	
-smt	r032	noproof		(p ⟶ q) ⟷ q ∨ ¬p	0		0.00	
-smt	r033	noproof		(true ⟶ p) ⟷ p	0		0.00	
-smt	r034	noproof		(p ⟶ true) ⟷ true	0		0.00	
-smt	r035	noproof		(false ⟶ p) ⟷ true	0		0.00	
-smt	r036	noproof		(p ⟶ p) ⟷ true	0		0.00	
-smt	r037	noproof		(p ⟷ q ⟶ r) ⟷ r ∨ (q ⟷ ¬p)	0		0.00	
-smt	r039	noproof		¬false ⟷ true	0		0.00	
-smt	r040	noproof		¬¬p ⟷ p	0		0.00	
-smt	r042	noproof		p ∨ true ⟷ true	0		0.00	
-smt	r043	noproof		p ∨ ¬p ⟷ true	0		0.00	
-smt	r044	noproof		¬p ∨ p ⟷ true	0		0.00	
-smt	r045	noproof		true ∨ p ⟷ true	0		0.00	
-smt	r046	noproof		p ∨ false ⟷ p	0		0.00	
-smt	r047	noproof		false ∨ p ⟷ p	0		0.00	
-smt	r048	noproof		p ∧ q ⟷ q ∧ p	0		0.00	
-smt	r049	noproof		p ∧ true ⟷ p	0		0.00	
-smt	r050	noproof		true ∧ p ⟷ p	0		0.00	
-smt	r051	noproof		p ∧ false ⟷ false	0		0.00	
-smt	r052	noproof		false ∧ p ⟷ false	0		0.00	
-smt	r053	noproof		p ∧ q ⟷ ¬(¬p ∨ ¬q)	0		0.00	
-smt	r054	noproof		¬p ∧ q ⟷ ¬(p ∨ ¬q)	0		0.00	
-smt	r055	noproof		p ∧ ¬q ⟷ ¬(¬p ∨ q)	0		0.00	
-smt	r056	noproof		¬p ∧ ¬q ⟷ ¬(p ∨ q)	0		0.00	
-smt	r057	noproof		p ∧ q ⟷ ¬(¬q ∨ ¬p)	0		0.00	
-smt	r058	noproof		¬p ∧ q ⟷ ¬(¬q ∨ p)	0		0.00	
-smt	r059	noproof		p ∧ ¬q ⟷ ¬(q ∨ ¬p)	0		0.00	
-smt	r060	noproof		¬p ∧ ¬q ⟷ ¬(q ∨ p)	0		0.00	
-smt	r066	noproof		x = y + z ⟷ x + -1 * z = y	0		0.00	
-smt	r067	noproof		x = y + -1 * z ⟷ x + (-1 * y + z) = 0	0		0.00	
-smt	r068	noproof		x = -1 * y + z ⟷ y + (-1 * z + x) = 0	0		0.00	
-smt	r069	noproof		x = y + z ⟷ x + (-1 * y + -1 * z) = 0	0		0.00	
-smt	r070	noproof		x = y + z ⟷ y + (z + -1 * x) = 0	0		0.00	
-smt	r071	noproof		x = y + z ⟷ y + (-1 * x + z) = 0	0		0.00	
-smt	r072	noproof		x = y + z ⟷ z + -1 * x = -y	0		0.00	
-smt	r073	noproof		x = -y + z ⟷ z + -1 * x = y	0		0.00	
-smt	r074	noproof		-1 * x = -y ⟷ x = y	0		0.00	
-smt	r075	noproof		-1 * x + y = z ⟷ x + -1 * y = -z	0		0.00	
-smt	r076	noproof		x + y = 0 ⟷ y = -x	0		0.00	
-smt	r077	noproof		x + y = z ⟷ y + -1 * z = -x	0		0.00	
-smt	r078	noproof		a + (-1 * x + (v * y + w * z)) = 0 ⟷ x + (-v * y + -w * z) = a	0		0.00	
-smt	r079	noproof		0 + x = x	0		0.00	
-smt	r080	noproof		x + 0 = x	0		0.00	
-smt	r081	noproof		x + y = y + x	0		0.00	
-smt	r082	noproof		x + x = 2 * x	0		0.00	
-smt	r083	noproof		x + y + z = x + (y + z)	0		0.00	
-smt	r084	noproof		x + y + z = x + (z + y)	0		0.00	
-smt	r085	noproof		x + (y + z) = y + (z + x)	0		0.00	
-smt	r086	noproof		x + (y + z) = y + (x + z)	0		0.00	
-smt	r087	noproof		x + (y + (z + u)) = y + (z + (u + x))	0		0.00	
-smt	r088	noproof		x ≥ x ⟷ true	0		0.00	
-smt	r089	noproof		x ≥ y ⟷ x + -1 * y ≥ 0	0		0.00	
-smt	r090	noproof		x ≥ y ⟷ y + -1 * x ≤ 0	0		0.00	
-smt	r091	noproof		x ≥ y + z ⟷ y + (z + -1 * x) ≤ 0	0		0.00	
-smt	r092	noproof		-1 * x ≥ 0 ⟷ x ≤ 0	0		0.00	
-smt	r093	noproof		-1 * x ≥ -y ⟷ x ≤ y	0		0.00	
-smt	r094	noproof		-1 * x + y ≥ 0 ⟷ x + -1 * y ≤ 0	0		0.00	
-smt	r095	noproof		x + -1 * y ≥ 0 ⟷ y ≤ x	0		0.00	
-smt	r096	noproof		x > y ⟷ ¬(y ≥ x)	0		0.00	
-smt	r097	noproof		x > y ⟷ ¬(x ≤ y)	0		0.00	
-smt	r098	noproof		x > y ⟷ ¬(x + -1 * y ≤ 0)	0		0.00	
-smt	r099	noproof		x > y ⟷ ¬(y + -1 * x ≥ 0)	0		0.00	
-smt	r100	noproof		x > y + z ⟷ ¬(z + -1 * x ≥ -y)	0		0.00	
-smt	r101	noproof		x ≤ x ⟷ true	0		0.00	
-smt	r102	noproof		(0::int) ≤ 1 ⟷ true	0		0.00	
-smt	r103	noproof		x ≤ y ⟷ y ≥ x	0		0.00	
-smt	r104	noproof		0 ≤ -x + y ⟷ y ≥ x	0		0.00	
-smt	r105	noproof		-1 * x ≤ 0 ⟷ x ≥ 0	0		0.00	
-smt	r106	noproof		x ≤ y ⟷ x + -1 * y ≤ 0	0		0.00	
-smt	r107	noproof		x ≤ y ⟷ y + -1 * x ≥ 0	0		0.00	
-smt	r108	noproof		-1 * x + y ≤ 0 ⟷ x + -1 * y ≥ 0	0		0.00	
-smt	r109	noproof		-1 * x + y ≤ -z ⟷ x + -1 * y ≥ z	0		0.00	
-smt	r110	noproof		-x + y ≤ z ⟷ y + -1 * z ≤ x	0		0.00	
-smt	r111	noproof		x + -1 * y ≤ z ⟷ x + (-1 * y + -1 * z) ≤ 0	0		0.00	
-smt	r112	noproof		x ≤ y + z ⟷ x + -1 * z ≤ y	0		0.00	
-smt	r113	noproof		x ≤ y + z ⟷ z + -1 * x ≥ -y	0		0.00	
-smt	r114	noproof		x ≤ y + z ⟷ x + (-1 * y + -1 * z) ≤ 0	0		0.00	
-smt	r115	noproof		x < y ⟷ ¬(y ≤ x)	0		0.00	
-smt	r116	noproof		x < y ⟷ ¬(x ≥ y)	0		0.00	
-smt	r117	noproof		x < y ⟷ ¬(y + -1 * x ≤ 0)	0		0.00	
-smt	r118	noproof		x < y ⟷ ¬(x + -1 * y ≥ 0)	0		0.00	
-smt	r119	noproof		x < y + -1 * z ⟷ ¬(x + -1 * y + z ≥ 0)	0		0.00	
-smt	r120	noproof		x < y + -1 * z ⟷ ¬(x + (-1 * y + z) ≥ 0)	0		0.00	
-smt	r121	noproof		x < -y + z ⟷ ¬(z + -1 * x ≤ y)	0		0.00	
-smt	r122	noproof		x < -y + (z + u) ⟷ ¬(z + (u + -1 * x) ≤ y)	0		0.00	
-smt	r123	noproof		x < -y + (z + (u + v)) ⟷ ¬(z + (u + (v + -1 * x)) ≤ y)	0		0.00	
-smt	r124	noproof		-x + y < z ⟷ ¬(y + -1 * z ≥ x)	0		0.00	
-smt	r125	noproof		x + y < z ⟷ ¬(z + -1 * y ≤ x)	0		0.00	
-smt	r126	noproof		0 < -x + y ⟷ ¬(y ≤ x)	0		0.00	
-smt	r127	noproof		x - 0 = x	0		0.00	
-smt	r128	noproof		0 - x = -x	0		0.00	
-smt	r129	noproof		0 - x = -1 * x	0		0.00	
-smt	r130	noproof		x - y = -y + x	0		0.00	
-smt	r131	noproof		x - y = x + -1 * y	0		0.00	
-smt	r132	noproof		x - y = -1 * y + x	0		0.00	
-smt	r133	noproof		x - 1 = -1 + x	0		0.00	
-smt	r134	noproof		x + y - z = x + (y + -1 * z)	0		0.00	
-smt	r135	noproof		x + y - z = x + (-1 * z + y)	0		0.00	
-smt	t036	noproof		x = y ∨ ¬(x ≤ y) ∨ ¬(x ≥ y)	0		0.00	
-smt	t037	noproof		x = y ∨ ¬(y ≤ x) ∨ ¬(y ≥ x)	0		0.00	
-smt	t099	noproof		¬(x = y) ∨ y ≤ x	0		0.00	
-smt	t100	noproof		¬(x = y) ∨ y ≥ x	0		0.00	
+smt	r065	ok		x = y ⟷ x + -1 * y = 0	740		0.10	
+smt	r007	ok		(¬p ⟷ ¬q) ⟷ p ⟷ q	252		0.05	
+smt	r008	ok		¬(p ⟷ ¬q) ⟷ p ⟷ q	245		0.05	
+smt	r009	ok		¬(¬p ⟷ q) ⟷ p ⟷ q	258		0.05	
+smt	r010	ok		(if true then x else y) ⟷ x	58		0.01	
+smt	r011	ok		(if false then x else y) ⟷ y	53		0.01	
+smt	r012	ok		(if p then q else true) ⟷ ¬p ∨ q	91		0.02	
+smt	r041	ok		p ∨ q ⟷ q ∨ p	121		0.02	
+smt	r031	ok		(p ⟶ q) ⟷ ¬p ∨ q	136		0.03	
+smt	d001	ok		¬(p ⟷ q) ∨ ¬p ∨ q	82		0.02	
+smt	d002	ok		¬(p ⟷ q) ∨ p ∨ ¬q	92		0.02	
+smt	d003	ok		(p ⟷ ¬q) ∨ ¬p ∨ q	87		0.02	
+smt	d004	ok		(¬p ⟷ q) ∨ p ∨ ¬q	96		0.02	
+smt	d005	ok		(p ⟷ q) ∨ ¬p ∨ ¬q	87		0.02	
+smt	d006	ok		(p ⟷ q) ∨ p ∨ q	109		0.02	
+smt	d007	ok		¬(¬p ⟷ q) ∨ p ∨ q	91		0.02	
+smt	d008	ok		¬(p ⟷ ¬q) ∨ p ∨ q	92		0.02	
+smt	d009	ok		¬p ∨ q ∨ ¬(p ⟷ q)	82		0.02	
+smt	d010	ok		p ∨ ¬q ∨ ¬(p ⟷ q)	92		0.02	
+smt	d011	ok		p ∨ q ∨ ¬(¬p ⟷ q)	91		0.02	
+smt	d012	ok		p ∨ q ∨ ¬(p ⟷ ¬q)	92		0.02	
+smt	d013	ok		¬p ∧ ¬q ∨ p ∨ q	94		0.02	
+smt	d014	ok		¬p ∧ q ∨ p ∨ ¬q	94		0.02	
+smt	d015	ok		p ∧ ¬q ∨ ¬p ∨ q	85		0.02	
+smt	d016	ok		p ∧ q ∨ ¬p ∨ ¬q	85		0.02	
+smt	r013	ok		(if p then q else true) ⟷ q ∨ ¬p	91		0.02	
+smt	r014	ok		(if p then q else ¬q) ⟷ p ⟷ q	89		0.02	
+smt	r015	ok		(if p then q else ¬q) ⟷ q ⟷ p	90		0.02	
+smt	r016	ok		(if p then ¬q else q) ⟷ p ⟷ ¬q	91		0.02	
+smt	r017	ok		(if p then ¬q else q) ⟷ ¬q ⟷ p	101		0.02	
+smt	r018	ok		(if ¬p then x else y) = (if p then y else x)	65		0.01	
+smt	r019	ok		(if p then if q then x else y else x) = (if p ∧ ¬q then y else x)	174		0.04	
+smt	r020	ok		(if p then if q then x else y else x) = (if ¬q ∧ p then y else x)	180		0.04	
+smt	r021	ok		(if p then if q then x else y else y) = (if p ∧ q then x else y)	174		0.04	
+smt	r022	ok		(if p then if q then x else y else y) = (if q ∧ p then x else y)	169		0.04	
+smt	r023	ok		(if p then x else if p then y else z) = (if p then x else z)	64		0.01	
+smt	r024	ok		(if p then x else if q then x else y) = (if p ∨ q then x else y)	155		0.04	
+smt	r025	ok		(if p then x else if q then x else y) = (if q ∨ p then x else y)	155		0.04	
+smt	r026	ok		(if p then x = y else x = z) ⟷ x = (if p then y else z)	90		0.09	
+smt	r027	ok		(if p then x = y else y = z) ⟷ y = (if p then x else z)	93		0.02	
+smt	r028	ok		(if p then x = y else z = y) ⟷ y = (if p then x else z)	96		0.02	
+smt	r029	ok		(¬p ⟶ q) ⟷ p ∨ q	159		0.03	
+smt	r030	ok		(¬p ⟶ q) ⟷ q ∨ p	159		0.03	
+smt	r032	ok		(p ⟶ q) ⟷ q ∨ ¬p	136		0.03	
+smt	r033	ok		(true ⟶ p) ⟷ p	111		0.02	
+smt	r034	ok		(p ⟶ true) ⟷ true	58		0.01	
+smt	r035	ok		(false ⟶ p) ⟷ true	68		0.01	
+smt	r036	ok		(p ⟶ p) ⟷ true	51		0.01	
+smt	r037	ok		(p ⟷ q ⟶ r) ⟷ r ∨ (q ⟷ ¬p)	304		0.07	
+smt	r039	ok		¬false ⟷ true	59		0.01	
+smt	r040	ok		¬¬p ⟷ p	97		0.02	
+smt	r042	ok		p ∨ true ⟷ true	60		0.01	
+smt	r043	ok		p ∨ ¬p ⟷ true	73		0.01	
+smt	r044	ok		¬p ∨ p ⟷ true	73		0.01	
+smt	r045	ok		true ∨ p ⟷ true	60		0.01	
+smt	r046	ok		p ∨ false ⟷ p	96		0.02	
+smt	r047	ok		false ∨ p ⟷ p	96		0.02	
+smt	r048	ok		p ∧ q ⟷ q ∧ p	151		0.03	
+smt	r049	ok		p ∧ true ⟷ p	99		0.02	
+smt	r050	ok		true ∧ p ⟷ p	116		0.02	
+smt	r051	ok		p ∧ false ⟷ false	60		0.01	
+smt	r052	ok		false ∧ p ⟷ false	60		0.01	
+smt	r053	ok		p ∧ q ⟷ ¬(¬p ∨ ¬q)	154		0.03	
+smt	r054	ok		¬p ∧ q ⟷ ¬(p ∨ ¬q)	163		0.03	
+smt	r055	ok		p ∧ ¬q ⟷ ¬(¬p ∨ q)	154		0.03	
+smt	r056	ok		¬p ∧ ¬q ⟷ ¬(p ∨ q)	163		0.03	
+smt	r057	ok		p ∧ q ⟷ ¬(¬q ∨ ¬p)	154		0.03	
+smt	r058	ok		¬p ∧ q ⟷ ¬(¬q ∨ p)	163		0.03	
+smt	r059	ok		p ∧ ¬q ⟷ ¬(q ∨ ¬p)	154		0.03	
+smt	r060	ok		¬p ∧ ¬q ⟷ ¬(q ∨ p)	163		0.03	
+smt	r066	ok		x = y + z ⟷ x + -1 * z = y	773		0.10	
+smt	r067	ok		x = y + -1 * z ⟷ x + (-1 * y + z) = 0	886		0.12	
+smt	r068	ok		x = -1 * y + z ⟷ y + (-1 * z + x) = 0	899		0.13	
+smt	r069	ok		x = y + z ⟷ x + (-1 * y + -1 * z) = 0	888		0.19	
+smt	r070	ok		x = y + z ⟷ y + (z + -1 * x) = 0	777		0.10	
+smt	r071	ok		x = y + z ⟷ y + (-1 * x + z) = 0	789		0.10	
+smt	r072	ok		x = y + z ⟷ z + -1 * x = -y	853		0.11	
+smt	r073	ok		x = -y + z ⟷ z + -1 * x = y	882		0.12	
+smt	r074	ok		-1 * x = -y ⟷ x = y	737		0.10	
+smt	r075	ok		-1 * x + y = z ⟷ x + -1 * y = -z	882		0.13	
+smt	r076	ok		x + y = 0 ⟷ y = -x	729		0.09	
+smt	r077	ok		x + y = z ⟷ y + -1 * z = -x	854		0.12	
+smt	r078	ok		a + (-1 * x + (v * y + w * z)) = 0 ⟷ x + (-v * y + -w * z) = a	1144		0.25	
+smt	r079	ok		0 + x = x	15		0.00	
+smt	r080	ok		x + 0 = x	13		0.00	
+smt	r081	ok		x + y = y + x	14		0.00	
+smt	r082	ok		x + x = 2 * x	47		0.00	
+smt	r083	ok		x + y + z = x + (y + z)	26		0.00	
+smt	r084	ok		x + y + z = x + (z + y)	32		0.00	
+smt	r085	ok		x + (y + z) = y + (z + x)	29		0.00	
+smt	r086	ok		x + (y + z) = y + (x + z)	24		0.00	
+smt	r087	ok		x + (y + (z + u)) = y + (z + (u + x))	42		0.01	
+smt	r088	ok		x ≥ x ⟷ true	120		0.02	
+smt	r089	ok		x ≥ y ⟷ x + -1 * y ≥ 0	411		0.05	
+smt	r090	ok		x ≥ y ⟷ y + -1 * x ≤ 0	395		0.05	
+smt	r091	ok		x ≥ y + z ⟷ y + (z + -1 * x) ≤ 0	421		0.06	
+smt	r092	ok		-1 * x ≥ 0 ⟷ x ≤ 0	350		0.04	
+smt	r093	ok		-1 * x ≥ -y ⟷ x ≤ y	387		0.05	
+smt	r094	ok		-1 * x + y ≥ 0 ⟷ x + -1 * y ≤ 0	436		0.06	
+smt	r095	ok		x + -1 * y ≥ 0 ⟷ y ≤ x	399		0.05	
+smt	r096	ok		x > y ⟷ ¬(y ≥ x)	258		0.04	
+smt	r097	ok		x > y ⟷ ¬(x ≤ y)	261		0.03	
+smt	r098	ok		x > y ⟷ ¬(x + -1 * y ≤ 0)	413		0.05	
+smt	r099	ok		x > y ⟷ ¬(y + -1 * x ≥ 0)	399		0.05	
+smt	r100	ok		x > y + z ⟷ ¬(z + -1 * x ≥ -y)	460		0.07	
+smt	r101	ok		x ≤ x ⟷ true	112		0.01	
+smt	r102	ok		(0::int) ≤ 1 ⟷ true	124		0.02	
+smt	r103	ok		x ≤ y ⟷ y ≥ x	4		0.00	
+smt	r104	ok		0 ≤ -x + y ⟷ y ≥ x	394		0.05	
+smt	r105	ok		-1 * x ≤ 0 ⟷ x ≥ 0	348		0.04	
+smt	r106	ok		x ≤ y ⟷ x + -1 * y ≤ 0	389		0.05	
+smt	r107	ok		x ≤ y ⟷ y + -1 * x ≥ 0	398		0.05	
+smt	r108	ok		-1 * x + y ≤ 0 ⟷ x + -1 * y ≥ 0	434		0.06	
+smt	r109	ok		-1 * x + y ≤ -z ⟷ x + -1 * y ≥ z	483		0.07	
+smt	r110	ok		-x + y ≤ z ⟷ y + -1 * z ≤ x	466		0.13	
+smt	r111	ok		x + -1 * y ≤ z ⟷ x + (-1 * y + -1 * z) ≤ 0	430		0.06	
+smt	r112	ok		x ≤ y + z ⟷ x + -1 * z ≤ y	410		0.05	
+smt	r113	ok		x ≤ y + z ⟷ z + -1 * x ≥ -y	458		0.06	
+smt	r114	ok		x ≤ y + z ⟷ x + (-1 * y + -1 * z) ≤ 0	475		0.07	
+smt	r115	ok		x < y ⟷ ¬(y ≤ x)	247		0.03	
+smt	r116	ok		x < y ⟷ ¬(x ≥ y)	261		0.03	
+smt	r117	ok		x < y ⟷ ¬(y + -1 * x ≤ 0)	389		0.04	
+smt	r118	ok		x < y ⟷ ¬(x + -1 * y ≥ 0)	402		0.04	
+smt	r119	ok		x < y + -1 * z ⟷ ¬(x + -1 * y + z ≥ 0)	514		0.06	
+smt	r120	ok		x < y + -1 * z ⟷ ¬(x + (-1 * y + z) ≥ 0)	503		0.06	
+smt	r121	ok		x < -y + z ⟷ ¬(z + -1 * x ≤ y)	467		0.05	
+smt	r122	ok		x < -y + (z + u) ⟷ ¬(z + (u + -1 * x) ≤ y)	496		0.06	
+smt	r123	ok		x < -y + (z + (u + v)) ⟷ ¬(z + (u + (v + -1 * x)) ≤ y)	530		0.06	
+smt	r124	ok		-x + y < z ⟷ ¬(y + -1 * z ≥ x)	492		0.05	
+smt	r125	ok		x + y < z ⟷ ¬(z + -1 * y ≤ x)	409		0.04	
+smt	r126	ok		0 < -x + y ⟷ ¬(y ≤ x)	382		0.11	
+smt	r127	ok		x - 0 = x	21		0.00	
+smt	r128	ok		0 - x = -x	27		0.00	
+smt	r129	ok		0 - x = -1 * x	34		0.00	
+smt	r130	ok		x - y = -y + x	33		0.00	
+smt	r131	ok		x - y = x + -1 * y	32		0.00	
+smt	r132	ok		x - y = -1 * y + x	38		0.00	
+smt	r133	ok		x - 1 = -1 + x	37		0.00	
+smt	r134	ok		x + y - z = x + (y + -1 * z)	47		0.00	
+smt	r135	ok		x + y - z = x + (-1 * z + y)	55		0.00	
+smt	t036	ok		x = y ∨ ¬(x ≤ y) ∨ ¬(x ≥ y)	309		0.04	
+smt	t037	ok		x = y ∨ ¬(y ≤ x) ∨ ¬(y ≥ x)	309		0.04	
+smt	t099	ok		¬(x = y) ∨ y ≤ x	150		0.02	
+smt	t100	ok		¬(x = y) ∨ y ≥ x	163		0.02	
 trig_series	abs_neg_pow	ok		abs (-x ^ n) = abs x ^ n	30		0.00	
 trig_series	abs_neg_one_pow	ok		abs (-(1::real) ^ n) = 1	128		0.02	
 trig_series	real_infsum_offset	ok		real_summable (from m) f ⟶ m ≤ k ⟶ real_infsum (from m) f = sum ({m..k}) f + real_infsum (from (k + 1)) f	241	real_norm	0.05	

@@ -12,6 +12,9 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   parts for absolutely integrable functions (`realintegral`), and that `gamma` is the limit of
   Gauss's product, its reflection formula and Euler's original integral for it (`realgamma`).
   They were stored without a proof.
+- **The rules of proof replay are proved** (library, `smt` and `sat`). The 153 rules that replay
+  of Z3 proofs and the SAT encoding apply had no proof or a proof with a gap. All are proved now,
+  in pyproof, without an import of their own.
 - **Nets are defined** (library, `metric`). `net`, `within`, `eventually`, `sequentially`,
   `netlimit`, `at_infinity` and `atreal` were types and constants without a meaning in HolPy.
   They are now defined as HOL Light does: a net is a family of sets closed under intersection
