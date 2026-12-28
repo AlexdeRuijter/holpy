@@ -5519,3 +5519,109 @@ def real_series_mul_unique(x: Fn[nat, real], y: Fn[nat, real], a: real, b: real,
         bad: abs(a * b - c) < abs(a * b - c) = by(auto, sml, pos)
         no: false = by(arith, bad)
     return by(auto)
+
+
+@theorem(theory="realanalysis")
+def real_continuous_attains_inf_conj(f: Fn[real, real], s: Set[real]):
+    given(h=real_compact(s) and ~(s == Set[real]()) and real_continuous_on(f, s))
+    show(any(x in s and all(implies(y in s, f(x) <= f(y)) for y in real) for x in real))
+    hk: real_compact(s) = by(auto, h)
+    hn: ~(s == Set[real]()) = by(auto, h)
+    hc: real_continuous_on(f, s) = by(auto, h)
+    ik: real_compact(image(f, s)) = by(L.real_compact_continuous_image, hc, hk)
+    cp: real_bounded(image(f, s)) and real_closed(image(f, s)) = by(L.real_compact_def, ik)
+    bd: real_bounded(image(f, s)) = L.conjD1(cp)
+    cl: real_closed(image(f, s)) = L.conjD2(cp)
+    bb: any(all(implies(y in image(f, s), abs(y) <= B) for y in real) for B in real) = by(L.real_bounded_def, bd)
+    B, hB = choose(bb)
+    for x in real:
+        if x in s:
+            ri: f(x) == f(x) and x in s = auto
+            ex: any(f(x) == f(x2) and x2 in s for x2 in real) = by(witness=x)
+            im: f(x) in image(f, s) = by(L.in_image, ex)
+    imall: all(implies(x in s, f(x) in image(f, s)) for x in real) = auto
+    if ~any(x in s for x in real):
+        nx: ~any(x in s for x in real) = auto
+        allnot: all(~(x in s) for x in real) = by(L.not_exists, nx)
+        for x in real:
+            ne0: ~(x in s) = by(auto, allnot)
+            em0: ~(x in Set[real]()) = L.member_empty
+            iff: (x in s) == (x in Set[real]()) = by(taut, ne0, em0)
+        alx: all((x in s) == (x in Set[real]()) for x in real) = auto
+        se: s == Set[real]() = by(L.set_equal_iff, alx)
+        no: false = by(taut, se, hn)
+    x0: any(x in s for x in real) = auto
+    x1, h1 = choose(x0)
+    for b in real:
+        mc: (b in {b for b in real if all(implies(x in s, b <= f(x)) for x in real)}) == all(implies(x in s, b <= f(x)) for x in real) = L.member_collect
+    mem: all((b in {b for b in real if all(implies(x in s, b <= f(x)) for x in real)}) == all(implies(x in s, b <= f(x)) for x in real) for b in real) = auto
+    for x in real:
+        if x in s:
+            im2: f(x) in image(f, s) = by(auto, imall)
+            ab: abs(f(x)) <= B = by(auto, hB, im2)
+            low: -B <= f(x) = by(arith, ab)
+    lowB: all(implies(x in s, -B <= f(x)) for x in real) = auto
+    inB: -B in {b for b in real if all(implies(x in s, b <= f(x)) for x in real)} = by(auto, mem, lowB)
+    if {b for b in real if all(implies(x in s, b <= f(x)) for x in real)} == Set[real]():
+        e0: {b for b in real if all(implies(x in s, b <= f(x)) for x in real)} == Set[real]() = auto
+        bad: -B in Set[real]() = by(e0, inB)
+        nb: ~(-B in Set[real]()) = L.member_empty
+        no2: false = by(taut, bad, nb)
+    ne: ~({b for b in real if all(implies(x in s, b <= f(x)) for x in real)} == Set[real]()) = auto
+    for y in real:
+        if y in {b for b in real if all(implies(x in s, b <= f(x)) for x in real)}:
+            my1: (y in {b for b in real if all(implies(x in s, b <= f(x)) for x in real)}) == all(implies(x in s, y <= f(x)) for x in real) = by(auto, mem)
+            yl: all(implies(x in s, y <= f(x)) for x in real) = by(my1, y in {b for b in real if all(implies(x in s, b <= f(x)) for x in real)})
+            up: y <= f(x1) = by(auto, yl, h1)
+    upper: all(implies(y in {b for b in real if all(implies(x in s, b <= f(x)) for x in real)}, y <= f(x1)) for y in real) = auto
+    ub: any(all(implies(y in {b for b in real if all(implies(x in s, b <= f(x)) for x in real)}, y <= c) for y in real) for c in real) = by(witness=f(x1))
+    pre: ~({b for b in real if all(implies(x in s, b <= f(x)) for x in real)} == Set[real]()) and any(all(implies(y in {b for b in real if all(implies(x in s, b <= f(x)) for x in real)}, y <= c) for y in real) for c in real) = L.conjI(ne, ub)
+    sp: all(implies(y in {b for b in real if all(implies(x in s, b <= f(x)) for x in real)}, y <= sup({b for b in real if all(implies(x in s, b <= f(x)) for x in real)})) for y in real) and all(implies(all(implies(y in {b for b in real if all(implies(x in s, b <= f(x)) for x in real)}, y <= c) for y in real), sup({b for b in real if all(implies(x in s, b <= f(x)) for x in real)}) <= c) for c in real) = by(L.sup_conj, pre)
+    mex: any(m == sup({b for b in real if all(implies(x in s, b <= f(x)) for x in real)}) for m in real) = by(witness=sup({b for b in real if all(implies(x in s, b <= f(x)) for x in real)}))
+    m, hm = choose(mex)
+    sp1: all(implies(y in {b for b in real if all(implies(x in s, b <= f(x)) for x in real)}, y <= sup({b for b in real if all(implies(x in s, b <= f(x)) for x in real)})) for y in real) = L.conjD1(sp)
+    sp2: all(implies(all(implies(y in {b for b in real if all(implies(x in s, b <= f(x)) for x in real)}, y <= c) for y in real), sup({b for b in real if all(implies(x in s, b <= f(x)) for x in real)}) <= c) for c in real) = L.conjD2(sp)
+    s1: all(implies(y in {b for b in real if all(implies(x in s, b <= f(x)) for x in real)}, y <= m) for y in real) = by(auto, sp1, hm)
+    s2: all(implies(all(implies(y in {b for b in real if all(implies(x in s, b <= f(x)) for x in real)}, y <= c) for y in real), m <= c) for c in real) = by(auto, sp2, hm)
+    for x in real:
+        if x in s:
+            for y in real:
+                if y in {b for b in real if all(implies(x in s, b <= f(x)) for x in real)}:
+                    my2: (y in {b for b in real if all(implies(x in s, b <= f(x)) for x in real)}) == all(implies(x in s, y <= f(x)) for x in real) = by(auto, mem)
+                    yl2: all(implies(x in s, y <= f(x)) for x in real) = by(my2, y in {b for b in real if all(implies(x in s, b <= f(x)) for x in real)})
+                    q: y <= f(x) = by(auto, yl2, x in s)
+            u: all(implies(y in {b for b in real if all(implies(x in s, b <= f(x)) for x in real)}, y <= f(x)) for y in real) = auto
+            le: m <= f(x) = by(auto, s2, u)
+    mlow: all(implies(x in s, m <= f(x)) for x in real) = auto
+    if ~(m in image(f, s)):
+        op: real_open(diff(Set[real].univ, image(f, s))) = by(L.real_closed_def, cl)
+        o1: all(implies(y in diff(Set[real].univ, image(f, s)), any(0 < d and all(implies(abs(z - y) < d, z in diff(Set[real].univ, image(f, s))) for z in real) for d in real)) for y in real) = by(L.real_open_def, op)
+        uni: m in Set[real].univ = L.member_univ
+        md: m in diff(Set[real].univ, image(f, s)) = by(L.member_diff, uni, ~(m in image(f, s)))
+        dd: any(0 < d and all(implies(abs(z - m) < d, z in diff(Set[real].univ, image(f, s))) for z in real) for d in real) = by(auto, o1, md)
+        d, hd = choose(dd)
+        dp: 0 < d = L.conjD1(hd)
+        ball: all(implies(abs(z - m) < d, z in diff(Set[real].univ, image(f, s))) for z in real) = L.conjD2(hd)
+        for x in real:
+            if x in s:
+                lx: m <= f(x) = by(auto, mlow)
+                if f(x) < m + d / 2:
+                    nr: abs(f(x) - m) < d = by(arith, lx, f(x) < m + d / 2, dp)
+                    o2: f(x) in diff(Set[real].univ, image(f, s)) = by(auto, ball, nr)
+                    od: f(x) in Set[real].univ and ~(f(x) in image(f, s)) = by(L.member_diff, o2)
+                    nim: ~(f(x) in image(f, s)) = L.conjD2(od)
+                    im3: f(x) in image(f, s) = by(auto, imall)
+                    no3: false = by(taut, nim, im3)
+                ge: m + d / 2 <= f(x) = auto
+        big: all(implies(x in s, m + d / 2 <= f(x)) for x in real) = auto
+        inm: m + d / 2 in {b for b in real if all(implies(x in s, b <= f(x)) for x in real)} = by(auto, mem, big)
+        c9: m + d / 2 <= m = by(auto, s1, inm)
+        no4: false = by(arith, c9, dp)
+    mi: m in image(f, s) = auto
+    ex2: any(m == f(x) and x in s for x in real) = by(L.in_image, mi)
+    x2, h2 = choose(ex2)
+    e2: m == f(x2) = L.conjD1(h2)
+    x2s: x2 in s = L.conjD2(h2)
+    fin: all(implies(y in s, f(x2) <= f(y)) for y in real) = by(e2, mlow)
+    both: x2 in s and all(implies(y in s, f(x2) <= f(y)) for y in real) = L.conjI(x2s, fin)
+    return by(witness=x2)
