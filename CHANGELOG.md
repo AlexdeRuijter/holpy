@@ -16,6 +16,15 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   at a point, difference of sets, translation) are proved in `realintegral`. No new import and no
   statement changed; a few theorems moved after the lemmas their proofs use.
   `real_indefinite_integral_continuous` stays without a proof.
+- **Convexity, means and logarithm facts are proved** (library). All 39 statements of
+  `realseries` on convex functions that had no proof, and 49 of `transcendentals`: convexity of
+  exp, -log and real powers, AM-GM, Young and Hölder, log-convexity, the arctangent formulas
+  for pi, and the four exp and log rewrite rules the integral checker applies. All are in
+  pyproof, with no new import. `real_convex_lower_real_interval` was false as stated (for
+  `b < a` the interval is empty but the segment is not) and now takes `x` in
+  `real_closed_interval a b`. `exp_log_inv` and `exp_log_pow` are reworded without
+  `of_nat` at type `nat`, with the same meaning. Some statements moved after the lemmas their
+  proofs use.
 - **Five theorems imported from HOL Light** (library): dominated convergence and integration by
   parts for absolutely integrable functions (`realintegral`), and that `gamma` is the limit of
   Gauss's product, its reflection formula and Euler's original integral for it (`realgamma`).
