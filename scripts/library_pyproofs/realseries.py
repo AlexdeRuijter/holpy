@@ -1711,3 +1711,352 @@ def agm(k: Set[a], n: nat, x: Fn[a, real]):
     ne: ~(k == Set[a]()) = auto
     r: product(k, x) <= power(sum(k, x) / real(card(k)), card(k)) = by(back, h, ne)
     return by(ck, r)
+
+
+# Secant and derivative tests for convexity.
+
+NEW += [
+    ("real_convex_on_continuous", {"name": "real_segment_param_in", "ty": "thm",
+                                   "vars": {"a": "real", "b": "real", "u": "real"},
+                                   "prop": "0 ≤ u ⟶ u ≤ 1 ⟶ (1 - u) * a + u * b ∈ closed_real_segment a b"}),
+    ("real_segment_param_in", {"name": "real_segment_paramE", "ty": "thm",
+                               "vars": {"a": "real", "b": "real", "x": "real"},
+                               "prop": "x ∈ closed_real_segment a b ⟶ (∃u. x = (1 - u) * a + u * b ∧ 0 ≤ u ∧ u ≤ 1)"}),
+    ("real_segment_paramE", {"name": "real_div_le_div_cross", "ty": "thm",
+                             "vars": {"p": "real", "q": "real", "r": "real", "t": "real"},
+                             "prop": "0 < q ⟶ 0 < t ⟶ p / q ≤ r / t ⟷ p * t ≤ r * q"}),
+    ("real_convex_on_right_secant", {"name": "real_derivative_within_quotient", "ty": "thm",
+                                     "vars": {"e": "real", "f": "real ⇒ real", "f1": "real", "s": "real set", "x": "real"},
+                                     "prop": "has_real_derivative f f1 (within (atreal x) s) ⟶ 0 < e ⟶ (∃d. 0 < d ∧ (∀y. y ∈ s ⟶ 0 < abs (y - x) ⟶ abs (y - x) < d ⟶ abs ((f y - f x) / (y - x) - f1) < e))"}),
+]
+
+
+@theorem(theory="realseries")
+def real_segment_param_in(a: real, b: real, u: real):
+    given(u0=0 <= u, u1=u <= 1)
+    show((1 - u) * a + u * b in closed_real_segment(a, b))
+    ex: any((1 - u) * a + u * b == (1 - w) * a + w * b and 0 <= w and w <= 1 for w in real) = by(witness=u)
+    return by(L.closed_real_segment_def, L.member_collect, ex)
+
+
+@theorem(theory="realseries")
+def real_segment_paramE(a: real, b: real, x: real):
+    given(hx=x in closed_real_segment(a, b))
+    show(any(x == (1 - u) * a + u * b and 0 <= u and u <= 1 for u in real))
+    return by(L.closed_real_segment_def, L.member_collect, hx)
+
+
+@theorem(theory="realseries")
+def real_div_le_div_cross(p: real, q: real, r: real, t: real):
+    given(q0=0 < q, t0=0 < t)
+    show((p / q <= r / t) == (p * t <= r * q))
+    a1: (p / q <= r / t) == (p <= r / t * q) = L.real_le_ldiv_eq
+    e: r / t * q == r * q / t = auto
+    a2: (p <= r * q / t) == (p * t <= r * q) = L.real_le_rdiv_eq
+    return by(a1, e, a2)
+
+
+@theorem(theory="realseries")
+def real_convex_on_left_secant_mul(f: Fn[real, real], s: Set[real]):
+    show(real_convex_on(f, s) == all(all(all(implies(a in s, implies(b in s, implies(x in closed_real_segment(a, b), (f(x) - f(a)) * abs(b - a) <= (f(b) - f(a)) * abs(x - a)))) for x in real) for b in real) for a in real))
+    if real_convex_on(f, s):
+        cvx: real_convex_on(f, s) = auto
+        for a in real:
+            for b in real:
+                for x in real:
+                    if a in s:
+                        if b in s:
+                            if x in closed_real_segment(a, b):
+                                ex: any(x == (1 - u) * a + u * b and 0 <= u and u <= 1 for u in real) = L.real_segment_paramE
+                                u, hu = choose(ex)
+                                e: x == (1 - u) * a + u * b = by(blast, hu)
+                                u0: 0 <= u = by(blast, hu)
+                                u1: u <= 1 = by(blast, hu)
+                                w0: 0 <= 1 - u = linarith(u1)
+                                wv: 1 - u + u == 1 = ring
+                                le: f((1 - u) * a + u * b) <= (1 - u) * f(a) + u * f(b) = L.real_convex_onD(cvx, a in s, b in s, w0, u0, wv)
+                                fe: f(x) == f((1 - u) * a + u * b) = by(e)
+                                r0: (1 - u) * f(a) + u * f(b) == f(a) + u * (f(b) - f(a)) = ring
+                                le2: f(x) - f(a) <= u * (f(b) - f(a)) = linarith(le, fe, r0)
+                                n0: 0 <= abs(b - a) = L.real_abs_pos
+                                m: abs(b - a) * (f(x) - f(a)) <= abs(b - a) * (u * (f(b) - f(a))) = L.real_le_lmul(n0, le2)
+                                d0: x - a == (1 - u) * a + u * b - a = by(e)
+                                d1: (1 - u) * a + u * b - a == u * (b - a) = ring
+                                d: x - a == u * (b - a) = by(d0, d1)
+                                au: abs(u) == u = by(arith, u0)
+                                ab: abs(u * (b - a)) == abs(u) * abs(b - a) = L.real_abs_mul
+                                ax: abs(x - a) == u * abs(b - a) = by(d, ab, au)
+                                c1: abs(b - a) * (f(x) - f(a)) == (f(x) - f(a)) * abs(b - a) = ring
+                                c2: abs(b - a) * (u * (f(b) - f(a))) == (f(b) - f(a)) * (u * abs(b - a)) = ring
+                                c3: (f(b) - f(a)) * (u * abs(b - a)) == (f(b) - f(a)) * abs(x - a) = by(ax)
+                                r: (f(x) - f(a)) * abs(b - a) <= (f(b) - f(a)) * abs(x - a) = linarith(m, c1, c2, c3)
+    if all(all(all(implies(a in s, implies(b in s, implies(x in closed_real_segment(a, b), (f(x) - f(a)) * abs(b - a) <= (f(b) - f(a)) * abs(x - a)))) for x in real) for b in real) for a in real):
+        for x in real:
+            for y in real:
+                for u in real:
+                    for v in real:
+                        if x in s:
+                            if y in s:
+                                if 0 <= u:
+                                    if 0 <= v:
+                                        if u + v == 1:
+                                            h: all(all(all(implies(a in s, implies(b in s, implies(z in closed_real_segment(a, b), (f(z) - f(a)) * abs(b - a) <= (f(b) - f(a)) * abs(z - a)))) for z in real) for b in real) for a in real) = auto
+                                            v1: v <= 1 = linarith
+                                            uv: u == 1 - v = linarith
+                                            zin: (1 - v) * x + v * y in closed_real_segment(x, y) = L.real_segment_param_in
+                                            z = u * x + v * y
+                                            ze: z == (1 - v) * x + v * y = by(uv)
+                                            zs: z in closed_real_segment(x, y) = by(ze, zin)
+                                            sec: (f(z) - f(x)) * abs(y - x) <= (f(y) - f(x)) * abs(z - x) = h
+                                            if y == x:
+                                                d00: z == u * x + v * x = by(y == x)
+                                                d01: u * x + v * x == (u + v) * x = ring
+                                                d0: z == (u + v) * x = by(d00, d01)
+                                                d1: (u + v) * x == 1 * x = by(u + v == 1)
+                                                d2: 1 * x == x = ring
+                                                zx: z == x = by(d0, d1, d2)
+                                                f1: f(z) == f(x) = by(zx)
+                                                f2: f(y) == f(x) = by(y == x)
+                                                g0: (u + v) * f(x) == 1 * f(x) = by(u + v == 1)
+                                                g1: u * f(x) + v * f(x) == (u + v) * f(x) = ring
+                                                g2: 1 * f(x) == f(x) = ring
+                                                g3: v * f(y) == v * f(x) = by(f2)
+                                                r1: f(u * x + v * y) <= u * f(x) + v * f(y) = linarith(f1, g0, g1, g2, g3)
+                                            else:
+                                                p: 0 < abs(y - x) = by(arith, ~(y == x))
+                                                d0: z - x == (1 - v) * x + v * y - x = by(ze)
+                                                d1: (1 - v) * x + v * y - x == v * (y - x) = ring
+                                                d: z - x == v * (y - x) = by(d0, d1)
+                                                av: abs(v) == v = by(arith, 0 <= v)
+                                                ab: abs(v * (y - x)) == abs(v) * abs(y - x) = L.real_abs_mul
+                                                az: abs(z - x) == v * abs(y - x) = by(d, ab, av)
+                                                c3: (f(y) - f(x)) * abs(z - x) == (f(y) - f(x)) * (v * abs(y - x)) = by(az)
+                                                c4: (f(y) - f(x)) * (v * abs(y - x)) == (v * (f(y) - f(x))) * abs(y - x) = ring
+                                                le: (f(z) - f(x)) * abs(y - x) <= (v * (f(y) - f(x))) * abs(y - x) = linarith(sec, c3, c4)
+                                                k: f(z) - f(x) <= v * (f(y) - f(x)) = L.real_le_rcancel_imp(p, le)
+                                                g0: (u + v) * f(x) == 1 * f(x) = by(u + v == 1)
+                                                g1: u * f(x) + v * f(x) == (u + v) * f(x) = ring
+                                                g2: 1 * f(x) == f(x) = ring
+                                                g4: v * (f(y) - f(x)) == v * f(y) - v * f(x) = ring
+                                                r2: f(u * x + v * y) <= u * f(x) + v * f(y) = linarith(k, g0, g1, g2, g4)
+                                            r: f(u * x + v * y) <= u * f(x) + v * f(y) = auto
+        cv: real_convex_on(f, s) = L.real_convex_onI
+    return auto
+
+
+@theorem(theory="realseries")
+def real_convex_on_right_secant_mul(f: Fn[real, real], s: Set[real]):
+    show(real_convex_on(f, s) == all(all(all(implies(a in s, implies(b in s, implies(x in closed_real_segment(a, b), (f(b) - f(a)) * abs(b - x) <= (f(b) - f(x)) * abs(b - a)))) for x in real) for b in real) for a in real))
+    if real_convex_on(f, s):
+        cvx: real_convex_on(f, s) = auto
+        for a in real:
+            for b in real:
+                for x in real:
+                    if a in s:
+                        if b in s:
+                            if x in closed_real_segment(a, b):
+                                ex: any(x == (1 - u) * a + u * b and 0 <= u and u <= 1 for u in real) = L.real_segment_paramE
+                                u, hu = choose(ex)
+                                e: x == (1 - u) * a + u * b = by(blast, hu)
+                                u0: 0 <= u = by(blast, hu)
+                                u1: u <= 1 = by(blast, hu)
+                                w0: 0 <= 1 - u = linarith(u1)
+                                wv: 1 - u + u == 1 = ring
+                                le: f((1 - u) * a + u * b) <= (1 - u) * f(a) + u * f(b) = L.real_convex_onD(cvx, a in s, b in s, w0, u0, wv)
+                                fe: f(x) == f((1 - u) * a + u * b) = by(e)
+                                r0: (1 - u) * f(a) + u * f(b) == f(b) - (1 - u) * (f(b) - f(a)) = ring
+                                le2: (1 - u) * (f(b) - f(a)) <= f(b) - f(x) = linarith(le, fe, r0)
+                                n0: 0 <= abs(b - a) = L.real_abs_pos
+                                m: abs(b - a) * ((1 - u) * (f(b) - f(a))) <= abs(b - a) * (f(b) - f(x)) = L.real_le_lmul(n0, le2)
+                                d0: b - x == b - ((1 - u) * a + u * b) = by(e)
+                                d1: b - ((1 - u) * a + u * b) == (1 - u) * (b - a) = ring
+                                d: b - x == (1 - u) * (b - a) = by(d0, d1)
+                                au: abs(1 - u) == 1 - u = by(arith, w0)
+                                ab: abs((1 - u) * (b - a)) == abs(1 - u) * abs(b - a) = L.real_abs_mul
+                                ax: abs(b - x) == (1 - u) * abs(b - a) = by(d, ab, au)
+                                c1: abs(b - a) * (f(b) - f(x)) == (f(b) - f(x)) * abs(b - a) = ring
+                                c2: abs(b - a) * ((1 - u) * (f(b) - f(a))) == (f(b) - f(a)) * ((1 - u) * abs(b - a)) = ring
+                                c3: (f(b) - f(a)) * ((1 - u) * abs(b - a)) == (f(b) - f(a)) * abs(b - x) = by(ax)
+                                r: (f(b) - f(a)) * abs(b - x) <= (f(b) - f(x)) * abs(b - a) = linarith(m, c1, c2, c3)
+    if all(all(all(implies(a in s, implies(b in s, implies(x in closed_real_segment(a, b), (f(b) - f(a)) * abs(b - x) <= (f(b) - f(x)) * abs(b - a)))) for x in real) for b in real) for a in real):
+        for x in real:
+            for y in real:
+                for u in real:
+                    for v in real:
+                        if x in s:
+                            if y in s:
+                                if 0 <= u:
+                                    if 0 <= v:
+                                        if u + v == 1:
+                                            h: all(all(all(implies(a in s, implies(b in s, implies(z in closed_real_segment(a, b), (f(b) - f(a)) * abs(b - z) <= (f(b) - f(z)) * abs(b - a)))) for z in real) for b in real) for a in real) = auto
+                                            v1: v <= 1 = linarith
+                                            uv: u == 1 - v = linarith
+                                            zin: (1 - v) * x + v * y in closed_real_segment(x, y) = L.real_segment_param_in
+                                            z = u * x + v * y
+                                            ze: z == (1 - v) * x + v * y = by(uv)
+                                            zs: z in closed_real_segment(x, y) = by(ze, zin)
+                                            sec: (f(y) - f(x)) * abs(y - z) <= (f(y) - f(z)) * abs(y - x) = h
+                                            if y == x:
+                                                d00: z == u * x + v * x = by(y == x)
+                                                d01: u * x + v * x == (u + v) * x = ring
+                                                d0: z == (u + v) * x = by(d00, d01)
+                                                d1: (u + v) * x == 1 * x = by(u + v == 1)
+                                                d2: 1 * x == x = ring
+                                                zx: z == x = by(d0, d1, d2)
+                                                f1: f(z) == f(x) = by(zx)
+                                                f2: f(y) == f(x) = by(y == x)
+                                                g0: (u + v) * f(x) == 1 * f(x) = by(u + v == 1)
+                                                g1: u * f(x) + v * f(x) == (u + v) * f(x) = ring
+                                                g2: 1 * f(x) == f(x) = ring
+                                                g3: v * f(y) == v * f(x) = by(f2)
+                                                r1: f(u * x + v * y) <= u * f(x) + v * f(y) = linarith(f1, g0, g1, g2, g3)
+                                            else:
+                                                p: 0 < abs(y - x) = by(arith, ~(y == x))
+                                                d0: y - z == y - ((1 - v) * x + v * y) = by(ze)
+                                                d1: y - ((1 - v) * x + v * y) == (1 - v) * (y - x) = ring
+                                                d2: (1 - v) * (y - x) == u * (y - x) = by(uv)
+                                                d: y - z == u * (y - x) = by(d0, d1, d2)
+                                                au: abs(u) == u = by(arith, 0 <= u)
+                                                ab: abs(u * (y - x)) == abs(u) * abs(y - x) = L.real_abs_mul
+                                                az: abs(y - z) == u * abs(y - x) = by(d, ab, au)
+                                                c3: (f(y) - f(x)) * abs(y - z) == (f(y) - f(x)) * (u * abs(y - x)) = by(az)
+                                                c4: (f(y) - f(x)) * (u * abs(y - x)) == (u * (f(y) - f(x))) * abs(y - x) = ring
+                                                le: (u * (f(y) - f(x))) * abs(y - x) <= (f(y) - f(z)) * abs(y - x) = linarith(sec, c3, c4)
+                                                k: u * (f(y) - f(x)) <= f(y) - f(z) = L.real_le_rcancel_imp(p, le)
+                                                g0: (u + v) * f(y) == 1 * f(y) = by(u + v == 1)
+                                                g1: u * f(y) + v * f(y) == (u + v) * f(y) = ring
+                                                g2: 1 * f(y) == f(y) = ring
+                                                g4: u * (f(y) - f(x)) == u * f(y) - u * f(x) = ring
+                                                r2: f(u * x + v * y) <= u * f(x) + v * f(y) = linarith(k, g0, g1, g2, g4)
+                                            r: f(u * x + v * y) <= u * f(x) + v * f(y) = auto
+        cv: real_convex_on(f, s) = L.real_convex_onI
+    return auto
+
+
+@theorem(theory="realseries")
+def real_convex_on_left_secant(f: Fn[real, real], s: Set[real]):
+    show(real_convex_on(f, s) == all(all(all(implies(a in s, implies(b in s, implies(x in open_real_segment(a, b), (f(x) - f(a)) / abs(x - a) <= (f(b) - f(a)) / abs(b - a)))) for x in real) for b in real) for a in real))
+    m = L.real_convex_on_left_secant_mul(f=f, s=s)
+    if real_convex_on(f, s):
+        cvx: real_convex_on(f, s) = auto
+        sm: all(all(all(implies(a in s, implies(b in s, implies(x in closed_real_segment(a, b), (f(x) - f(a)) * abs(b - a) <= (f(b) - f(a)) * abs(x - a)))) for x in real) for b in real) for a in real) = by(m, cvx)
+        for a in real:
+            for b in real:
+                for x in real:
+                    if a in s:
+                        if b in s:
+                            if x in open_real_segment(a, b):
+                                o: (a < x and x < b) or (b < x and x < a) = by(L.is_open_real_segment, x in open_real_segment(a, b))
+                                c: (a <= x and x <= b) or (b <= x and x <= a) = by(arith, o)
+                                xc: x in closed_real_segment(a, b) = by(L.is_closed_real_segment, c)
+                                le: (f(x) - f(a)) * abs(b - a) <= (f(b) - f(a)) * abs(x - a) = sm
+                                p1: 0 < abs(x - a) = by(arith, o)
+                                p2: 0 < abs(b - a) = by(arith, o)
+                                q: ((f(x) - f(a)) / abs(x - a) <= (f(b) - f(a)) / abs(b - a)) == ((f(x) - f(a)) * abs(b - a) <= (f(b) - f(a)) * abs(x - a)) = L.real_div_le_div_cross(p1, p2)
+                                r: (f(x) - f(a)) / abs(x - a) <= (f(b) - f(a)) / abs(b - a) = by(q, le)
+    if all(all(all(implies(a in s, implies(b in s, implies(x in open_real_segment(a, b), (f(x) - f(a)) / abs(x - a) <= (f(b) - f(a)) / abs(b - a)))) for x in real) for b in real) for a in real):
+        h: all(all(all(implies(a in s, implies(b in s, implies(x in open_real_segment(a, b), (f(x) - f(a)) / abs(x - a) <= (f(b) - f(a)) / abs(b - a)))) for x in real) for b in real) for a in real) = auto
+        for a in real:
+            for b in real:
+                for x in real:
+                    if a in s:
+                        if b in s:
+                            if x in closed_real_segment(a, b):
+                                c: (a <= x and x <= b) or (b <= x and x <= a) = by(L.is_closed_real_segment, x in closed_real_segment(a, b))
+                                if x == a:
+                                    z0: f(x) == f(a) = by(x == a)
+                                    z1: f(x) - f(a) == 0 = linarith(z0)
+                                    z2: abs(x - a) == 0 = by(x == a, auto)
+                                    z3a: (f(x) - f(a)) * abs(b - a) == 0 * abs(b - a) = by(z1)
+                                    z3b: 0 * abs(b - a) == 0 = ring
+                                    z3: (f(x) - f(a)) * abs(b - a) == 0 = by(z3a, z3b)
+                                    z4a: (f(b) - f(a)) * abs(x - a) == (f(b) - f(a)) * 0 = by(z2)
+                                    z4b: (f(b) - f(a)) * 0 == 0 = ring
+                                    z4: (f(b) - f(a)) * abs(x - a) == 0 = by(z4a, z4b)
+                                    r1: (f(x) - f(a)) * abs(b - a) <= (f(b) - f(a)) * abs(x - a) = linarith(z3, z4)
+                                else:
+                                    if x == b:
+                                        e1: (f(x) - f(a)) * abs(b - a) == (f(b) - f(a)) * abs(x - a) = by(x == b)
+                                        r2: (f(x) - f(a)) * abs(b - a) <= (f(b) - f(a)) * abs(x - a) = linarith(e1)
+                                    else:
+                                        o: (a < x and x < b) or (b < x and x < a) = by(arith, c, ~(x == a), ~(x == b))
+                                        xo: x in open_real_segment(a, b) = by(L.is_open_real_segment, o)
+                                        le: (f(x) - f(a)) / abs(x - a) <= (f(b) - f(a)) / abs(b - a) = h
+                                        p1: 0 < abs(x - a) = by(arith, o)
+                                        p2: 0 < abs(b - a) = by(arith, o)
+                                        q: ((f(x) - f(a)) / abs(x - a) <= (f(b) - f(a)) / abs(b - a)) == ((f(x) - f(a)) * abs(b - a) <= (f(b) - f(a)) * abs(x - a)) = L.real_div_le_div_cross(p1, p2)
+                                        r3: (f(x) - f(a)) * abs(b - a) <= (f(b) - f(a)) * abs(x - a) = by(q, le)
+                                    r4: (f(x) - f(a)) * abs(b - a) <= (f(b) - f(a)) * abs(x - a) = auto
+                                r: (f(x) - f(a)) * abs(b - a) <= (f(b) - f(a)) * abs(x - a) = auto
+        sm2: all(all(all(implies(a in s, implies(b in s, implies(x in closed_real_segment(a, b), (f(x) - f(a)) * abs(b - a) <= (f(b) - f(a)) * abs(x - a)))) for x in real) for b in real) for a in real) = auto
+        cv: real_convex_on(f, s) = by(m, sm2)
+    return auto
+
+
+@theorem(theory="realseries")
+def real_convex_on_right_secant(f: Fn[real, real], s: Set[real]):
+    show(real_convex_on(f, s) == all(all(all(implies(a in s, implies(b in s, implies(x in open_real_segment(a, b), (f(b) - f(a)) / abs(b - a) <= (f(b) - f(x)) / abs(b - x)))) for x in real) for b in real) for a in real))
+    m = L.real_convex_on_right_secant_mul(f=f, s=s)
+    if real_convex_on(f, s):
+        cvx: real_convex_on(f, s) = auto
+        sm: all(all(all(implies(a in s, implies(b in s, implies(x in closed_real_segment(a, b), (f(b) - f(a)) * abs(b - x) <= (f(b) - f(x)) * abs(b - a)))) for x in real) for b in real) for a in real) = by(m, cvx)
+        for a in real:
+            for b in real:
+                for x in real:
+                    if a in s:
+                        if b in s:
+                            if x in open_real_segment(a, b):
+                                o: (a < x and x < b) or (b < x and x < a) = by(L.is_open_real_segment, x in open_real_segment(a, b))
+                                c: (a <= x and x <= b) or (b <= x and x <= a) = by(arith, o)
+                                xc: x in closed_real_segment(a, b) = by(L.is_closed_real_segment, c)
+                                le: (f(b) - f(a)) * abs(b - x) <= (f(b) - f(x)) * abs(b - a) = sm
+                                p1: 0 < abs(b - a) = by(arith, o)
+                                p2: 0 < abs(b - x) = by(arith, o)
+                                q: ((f(b) - f(a)) / abs(b - a) <= (f(b) - f(x)) / abs(b - x)) == ((f(b) - f(a)) * abs(b - x) <= (f(b) - f(x)) * abs(b - a)) = L.real_div_le_div_cross(p1, p2)
+                                r: (f(b) - f(a)) / abs(b - a) <= (f(b) - f(x)) / abs(b - x) = by(q, le)
+    if all(all(all(implies(a in s, implies(b in s, implies(x in open_real_segment(a, b), (f(b) - f(a)) / abs(b - a) <= (f(b) - f(x)) / abs(b - x)))) for x in real) for b in real) for a in real):
+        h: all(all(all(implies(a in s, implies(b in s, implies(x in open_real_segment(a, b), (f(b) - f(a)) / abs(b - a) <= (f(b) - f(x)) / abs(b - x)))) for x in real) for b in real) for a in real) = auto
+        for a in real:
+            for b in real:
+                for x in real:
+                    if a in s:
+                        if b in s:
+                            if x in closed_real_segment(a, b):
+                                c: (a <= x and x <= b) or (b <= x and x <= a) = by(L.is_closed_real_segment, x in closed_real_segment(a, b))
+                                if x == a:
+                                    e1: (f(b) - f(a)) * abs(b - x) == (f(b) - f(x)) * abs(b - a) = by(x == a)
+                                    r1: (f(b) - f(a)) * abs(b - x) <= (f(b) - f(x)) * abs(b - a) = linarith(e1)
+                                else:
+                                    if x == b:
+                                        z0: f(x) == f(b) = by(x == b)
+                                        z1: f(b) - f(x) == 0 = linarith(z0)
+                                        z2: abs(b - x) == 0 = by(x == b, auto)
+                                        z3a: (f(b) - f(x)) * abs(b - a) == 0 * abs(b - a) = by(z1)
+                                        z3b: 0 * abs(b - a) == 0 = ring
+                                        z3: (f(b) - f(x)) * abs(b - a) == 0 = by(z3a, z3b)
+                                        z4a: (f(b) - f(a)) * abs(b - x) == (f(b) - f(a)) * 0 = by(z2)
+                                        z4b: (f(b) - f(a)) * 0 == 0 = ring
+                                        z4: (f(b) - f(a)) * abs(b - x) == 0 = by(z4a, z4b)
+                                        r2: (f(b) - f(a)) * abs(b - x) <= (f(b) - f(x)) * abs(b - a) = linarith(z3, z4)
+                                    else:
+                                        o: (a < x and x < b) or (b < x and x < a) = by(arith, c, ~(x == a), ~(x == b))
+                                        xo: x in open_real_segment(a, b) = by(L.is_open_real_segment, o)
+                                        le: (f(b) - f(a)) / abs(b - a) <= (f(b) - f(x)) / abs(b - x) = h
+                                        p1: 0 < abs(b - a) = by(arith, o)
+                                        p2: 0 < abs(b - x) = by(arith, o)
+                                        q: ((f(b) - f(a)) / abs(b - a) <= (f(b) - f(x)) / abs(b - x)) == ((f(b) - f(a)) * abs(b - x) <= (f(b) - f(x)) * abs(b - a)) = L.real_div_le_div_cross(p1, p2)
+                                        r3: (f(b) - f(a)) * abs(b - x) <= (f(b) - f(x)) * abs(b - a) = by(q, le)
+                                    r4: (f(b) - f(a)) * abs(b - x) <= (f(b) - f(x)) * abs(b - a) = auto
+                                r: (f(b) - f(a)) * abs(b - x) <= (f(b) - f(x)) * abs(b - a) = auto
+        sm2: all(all(all(implies(a in s, implies(b in s, implies(x in closed_real_segment(a, b), (f(b) - f(a)) * abs(b - x) <= (f(b) - f(x)) * abs(b - a)))) for x in real) for b in real) for a in real) = auto
+        cv: real_convex_on(f, s) = by(m, sm2)
+    return auto
+
+
+@theorem(theory="realseries")
+def real_derivative_within_quotient(e: real, f: Fn[real, real], f1: real, s: Set[real], x: real):
+    given(hf=has_real_derivative(f, f1, within(atreal(x), s)), e0=0 < e)
+    show(any(0 < d and all(implies(y in s, implies(0 < abs(y - x), implies(abs(y - x) < d, abs((f(y) - f(x)) / (y - x) - f1) < e))) for y in real) for d in real))
+    t: tendsto_real(lambda y: (f(y) - f(x)) / (y - x), f1, within(atreal(x), s)) = by(L.has_real_derivative_withinreal, hf)
+    k: all(implies(0 < e2, any(0 < d and all(implies(y in s, implies(0 < abs(y - x), implies(abs(y - x) < d, abs((f(y) - f(x)) / (y - x) - f1) < e2))) for y in real) for d in real)) for e2 in real) = by(L.reallim_withinreal, t)
+    return by(k, e0)
