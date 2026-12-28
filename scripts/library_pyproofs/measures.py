@@ -3839,3 +3839,397 @@ def measure_coarse_example(c: real):
             ai: implies(A in borel_reals, implies(B in D, A & B in D)) = auto
     mo: measure_on(borel_reals, D, lambda A: real(0)) = measure_on_intro(ms, bs, sub, ai)
     return L.conjI(ms, L.conjI(me, mo))
+
+# Convergence theorems.
+
+@theorem(theory='measures')
+def lint_nonneg_pos(D: Set[Set[a]], m: "'a set ⇒ real", X: Fn[a, real], r: real):
+    "The integral of a nonnegative function is its integral by lower sums."
+    h, pos = given(has_lebesgue_integral(D, m, X, r), all(0 <= X(w) for w in a))
+    show(expect_pos(D, m, X, r))
+    g = lint_measure(h)
+
+    def up(w: a):
+        return X(w) if 0 <= X(w) else 0
+
+    def down(w: a):
+        return 0 if 0 <= X(w) else -X(w)
+
+    d = L.has_lebesgue_integral_def(h)
+    p, d1 = choose(L.conjD2(L.conjD2(d)))
+    q, d2 = choose(d1)
+    ep: expect_pos(D, m, lambda w: up(w), p) = L.conjD1(d2)
+    en: expect_pos(D, m, lambda w: down(w), q) = L.conjD1(L.conjD2(d2))
+    e: r == p - q = L.conjD2(L.conjD2(d2))
+    zs: simple_var(D, m, lambda w: real(0), 0) = measure_zero_simple(g)
+    for w in a:
+        x0: 0 <= X(w) = pos
+        u1: up(w) == X(w) = L.if_P1(x0)
+        d0: down(w) == 0 = L.if_P1(x0)
+        z1: real(0) <= down(w) = linarith(d0)
+    q0: 0 <= q = L.expect_pos_ge(en, zs, z1)
+    for Z in funs:
+        for s in real:
+            if simple_var(D, m, Z, s) & all(Z(w) <= down(w) for w in a):
+                y: simple_var(D, m, Z, s) & all(Z(w) <= down(w) for w in a)
+                y2 = L.conjD2(y)
+                for w in a:
+                    k1: Z(w) <= down(w) = y2
+                    k2: down(w) == 0 = d0
+                    k3: Z(w) <= real(0) = linarith(k1, k2)
+                up0: s <= 0 = measure_simple_below(g, L.conjD1(y), zs, k3)
+    q1: q <= 0 = L.expect_pos_least(en, up0)
+    pr: p == r = linarith(e, q0, q1)
+    return L.expect_pos_same(ep, u1, pr)
+
+@theorem(theory='measures')
+def measure_increasing_union(D: Set[Set[a]], m: "'a set ⇒ real", T: Fn[nat, Set[a]], b: real):
+    "The union of increasing sets of bounded measure has finite measure."
+    h, hT, inc, bd = given(is_measure(D, m), all(T(n) in D for n in nat), all(all(implies(w in T(n), w in T(Suc(n))) for w in a) for n in nat), all(m(T(n)) <= b for n in nat))
+    show({w for w in a if any(w in T(n) for n in nat)} in D)
+
+    def U(n: nat):
+        return {w for w in a if any((k < n) & (w in T(k)) for k in nat)}
+
+    for n in nat:
+        u = measure_before(h, hT, n=n)
+        u1: U(n) in D = L.conjD1(u)
+        t1: T(n) in D = hT
+        for w in a:
+
+            def f(j: nat):
+                return real(1) if w in T(j) else real(0)
+
+            for j in nat:
+                s0: implies(w in T(j), w in T(Suc(j))) = by(blast, inc)
+                if w in T(j):
+                    y: w in T(j)
+                    y1: w in T(Suc(j)) = by(s0, y)
+                    z1: f(j) == 1 = L.if_P1(y)
+                    z2: f(Suc(j)) == 1 = L.if_P1(y1)
+                    z3: f(j) <= f(Suc(j)) = linarith(z1, z2)
+                else:
+                    y: ~(w in T(j))
+                    z1: f(j) == 0 = L.if_not_P1(y)
+                    if w in T(Suc(j)):
+                        k1: w in T(Suc(j))
+                        z2: f(Suc(j)) == 1 = L.if_P1(k1)
+                        z3: f(j) <= f(Suc(j)) = linarith(z1, z2)
+                    else:
+                        k1: ~(w in T(Suc(j)))
+                        z2: f(Suc(j)) == 0 = L.if_not_P1(k1)
+                        z3: f(j) <= f(Suc(j)) = linarith(z1, z2)
+            c1: (w in U(n)) == any((k < n) & (w in T(k)) for k in nat) = L.member_collect
+            if any((k < n) & (w in T(k)) for k in nat):
+                k, hk = choose(any((k < n) & (w in T(k)) for k in nat))
+                lt: k < n = L.conjD1(hk)
+                kin: w in T(k) = L.conjD2(hk)
+                st: f(k) <= f(k + (n - k)) = L.increasing_steps(z3, u=lambda j: f(j), n=k, m=n - k)
+                nn: k + (n - k) == n = linarith(lt)
+                fk: f(k) == 1 = L.if_P1(kin)
+                le: f(k) <= f(n) = by(nn, st)
+                if ~(w in T(n)):
+                    no: ~(w in T(n))
+                    fn: f(n) == 0 = L.if_not_P1(no)
+                    bad: False = linarith(fk, fn, le)
+                x: w in T(n) = auto
+            c2: implies(w in U(n), w in T(n)) = by(auto, c1, x)
+        u2: m(U(n)) <= m(T(n)) = measure_mono(h, u1, t1, c2)
+        tb: m(T(n)) <= b = bd
+        u3: psum(lambda n: m(diff(T(n), U(n))), n) <= b = linarith(u2, tb, L.conjD2(u))
+        v1: diff(T(n), U(n)) in D = measure_diff(h, t1, u1)
+    for i in nat:
+        for j in nat:
+            for w in a:
+                if (w in diff(T(i), U(i))) & (w in diff(T(j), U(j))):
+                    x: (w in diff(T(i), U(i))) & (w in diff(T(j), U(j)))
+                    x1 = L.conjD1(x)
+                    x2 = L.conjD2(x)
+                    y1: ~(i < j) = measure_new_apart(x1, x2)
+                    y2: ~(j < i) = measure_new_apart(x2, x1)
+                    ap: i == j = linarith(y1, y2)
+    r = measure_count(h, v1, ap, u3, S=lambda n: diff(T(n), U(n)))
+    r1: {w for w in a if any(w in diff(T(n), U(n)) for n in nat)} in D = L.conjD1(r)
+    for w in a:
+        c1: (w in {w for w in a if any(w in diff(T(n), U(n)) for n in nat)}) == any(w in diff(T(n), U(n)) for n in nat) = L.member_collect
+        c2: (w in {w for w in a if any(w in T(n) for n in nat)}) == any(w in T(n) for n in nat) = L.member_collect
+        if any(w in diff(T(n), U(n)) for n in nat):
+            n, hn = choose(any(w in diff(T(n), U(n)) for n in nat))
+            d1: (w in diff(T(n), U(n))) == ((w in T(n)) & ~(w in U(n))) = L.member_diff
+            d2: w in T(n) = by(auto, d1, hn)
+            p1: any(w in T(n) for n in nat) = by(d2, witness=n)
+        if any(w in T(n) for n in nat):
+            n0, h0 = choose(any(w in T(n) for n in nat))
+            fi: any((w in T(k)) & ~any((l < k) & (w in T(l)) for l in nat) for k in nat) = L.first_index(h0, Q=lambda k: w in T(k))
+            n, hn = choose(fi)
+            d1: (w in diff(T(n), U(n))) == ((w in T(n)) & ~(w in U(n))) = L.member_diff
+            d3: (w in U(n)) == any((k < n) & (w in T(k)) for k in nat) = L.member_collect
+            d2: w in diff(T(n), U(n)) = by(auto, d1, d3, hn)
+            p2: any(w in diff(T(n), U(n)) for n in nat) = by(d2, witness=n)
+        e: (w in {w for w in a if any(w in diff(T(n), U(n)) for n in nat)}) == (w in {w for w in a if any(w in T(n) for n in nat)}) = by(auto, c1, c2, p1, p2)
+    return L.conjD1(measure_eq(r1, e, m=m))
+
+@theorem(theory='measures')
+def lebesgue_integral_monotone_pos(D: Set[Set[a]], m: "'a set ⇒ real", X: Fn[nat, a, real], Y: Fn[a, real], p: Fn[nat, real], r: real):
+    hx, px, inc, lim, pl = given(all(has_lebesgue_integral(D, m, X(n), p(n)) for n in nat), all(all(0 <= X(n, w) for w in a) for n in nat), all(all(X(n, w) <= X(Suc(n), w) for w in a) for n in nat), all(seq_lim(lambda n: X(n, w), Y(w)) for w in a), seq_lim(p, r))
+    show(has_lebesgue_integral(D, m, Y, r))
+    h0: has_lebesgue_integral(D, m, X(0), p(0)) = hx
+    g = lint_measure(h0)
+    for n in nat:
+        hn: has_lebesgue_integral(D, m, X(n), p(n)) = hx
+        pn: all(0 <= X(n, w) for w in a) = by(blast, px)
+        ex: expect_pos(D, m, X(n), p(n)) = lint_nonneg_pos(hn, pn)
+        hs: has_lebesgue_integral(D, m, X(Suc(n)), p(Suc(n))) = hx
+        i1: all(X(n, w) <= X(Suc(n), w) for w in a) = by(blast, inc)
+        pi: p(n) <= p(Suc(n)) = lebesgue_integral_mono(hn, hs, i1)
+        sm = sigma_algebra_measurable_sets(g)
+        rv: random_var(measurable_sets(D), X(n)) = random_var_measurable_sets(hn)
+    for n in nat:
+        pr: p(n) <= r = L.increasing_le_limit(pl, pi)
+    sm = sigma_algebra_measurable_sets(g)
+    rvY: random_var(measurable_sets(D), Y) = L.rv_limit(sm, rv, lim)
+    for n in nat:
+        for w in a:
+            mono: all(X(k, w) <= X(Suc(k), w) for k in nat) = by(blast, inc)
+            below: X(n, w) <= Y(w) = L.increasing_le_limit(lim(w), mono, u=lambda k: X(k, w), n=n)
+    for w in a:
+        y0: 0 <= Y(w) = linarith(px(0, w), below(0, w))
+    zs: simple_var(D, m, lambda w: real(0), 0) = measure_zero_simple(g)
+
+    # The level sets of the limit have finite measure.
+    for c in real:
+        if 0 < c:
+            c0: 0 < c
+            d = c / 2
+            d0: 0 < d = linarith(c0)
+            d1: 0 <= d = linarith(c0)
+            for n in nat:
+                hn: has_lebesgue_integral(D, m, X(n), p(n)) = hx
+                d9 = L.has_lebesgue_integral_def(hn)
+                lv: level_sets(D, X(n)) = L.conjD1(L.conjD2(d9))
+            T = lambda n: {w for w in a if d <= X(n, w)}
+            for n in nat:
+                hn: has_lebesgue_integral(D, m, X(n), p(n)) = hx
+                d9 = L.has_lebesgue_integral_def(hn)
+                lv: level_sets(D, X(n)) = L.conjD1(L.conjD2(d9))
+                lv2: all(implies(0 < e, ({w for w in a if e <= X(n, w)} in D) & ({w for w in a if X(n, w) <= -e} in D)) for e in real) = by(L.level_sets_def, lv)
+                lv3: ({w for w in a if d <= X(n, w)} in D) & ({w for w in a if X(n, w) <= -d} in D) = by(lv2, d0)
+                t0: T(n) in D = L.conjD1(lv3)
+                zi: simple_var(D, m, lambda w: d if w in T(n) else 0, d * m(T(n))) = L.simple_indicator(t0, d1)
+                for w in a:
+                    mc: (w in T(n)) == (d <= X(n, w)) = L.member_collect
+                    pn: 0 <= X(n, w) = px
+                    if w in T(n):
+                        y: w in T(n)
+                        y1: d <= X(n, w) = by(auto, mc, y)
+                        v: (d if w in T(n) else 0) == d = L.if_P1(y)
+                        le0: (d if w in T(n) else 0) <= X(n, w) = linarith(y1, v)
+                    else:
+                        y: ~(w in T(n))
+                        v: (d if w in T(n) else 0) == 0 = L.if_not_P1(y)
+                        le0: (d if w in T(n) else 0) <= X(n, w) = linarith(v, pn)
+                ex: expect_pos(D, m, X(n), p(n)) = lint_nonneg_pos(hn, px(n))
+                m1: d * m(T(n)) <= p(n) = L.expect_pos_ge(ex, zi, le0)
+                prn: p(n) <= r = pr
+                m2: m(T(n)) <= r / d = by(arith, m1, prn, d0)
+                for w in a:
+                    i: X(n, w) <= X(Suc(n), w) = inc
+                    a1: (w in T(n)) == (d <= X(n, w)) = L.member_collect
+                    a2: (w in T(Suc(n))) == (d <= X(Suc(n), w)) = L.member_collect
+                    if w in T(n):
+                        y: w in T(n)
+                        y1: d <= X(n, w) = by(auto, a1, y)
+                        y2: d <= X(Suc(n), w) = linarith(y1, i)
+                        y3: w in T(Suc(n)) = by(auto, a2, y2)
+                    st: implies(w in T(n), w in T(Suc(n))) = auto
+            U = {w for w in a if any(w in T(n) for n in nat)}
+            uD: U in D = measure_increasing_union(g, t0, st, m2, T=lambda n: T(n))
+            A = {w for w in a if c <= Y(w)}
+            ms: A in measurable_sets(D) = L.rv_ge(sm, rvY)
+            for w in a:
+                a0: (w in A) == (c <= Y(w)) = L.member_collect
+                au: (w in U) == any(w in T(n) for n in nat) = L.member_collect
+                if w in A:
+                    y: w in A
+                    y1: c <= Y(w) = by(auto, a0, y)
+                    if ~any(w in T(n) for n in nat):
+                        no: ~any(w in T(n) for n in nat)
+                        for n in nat:
+                            tn: (w in T(n)) == (d <= X(n, w)) = L.member_collect
+                            nn: ~(w in T(n)) = by(blast, no)
+                            sm2: X(n, w) <= d = by(arith, tn, nn)
+                        u: seq_lim(lambda n: X(n, w), Y(w)) = lim
+                        cd: seq_lim(lambda n: d, d) = L.seq_lim_const
+                        k: Y(w) <= d = L.seq_lim_le(u, cd, sm2, u=lambda n: X(n, w), v=lambda n: d)
+                        bad: False = linarith(y1, k, d0)
+                    z: any(w in T(n) for n in nat) = auto
+                sub: implies(w in A, w in U) = by(auto, au, z)
+            for x in a:
+                e1: (x in A & U) == ((x in A) & (x in U)) = L.member_inter_iff
+                e2: (x in A & U) == (x in A) = by(blast, e1, sub)
+            eq: A & U == A = L.member_ext(e2)
+            c1: (A in measurable_sets(D)) == all(implies(B in D, A & B in D) for B in sets) = measure_measurable_in(D, A)
+            c2: all(implies(B in D, A & B in D) for B in sets) = by(c1, ms)
+            c3: A & U in D = by(c2, uD)
+            up: A in D = by(eq, c3)
+        k1: implies(0 < c, {w for w in a if c <= Y(w)} in D) = up
+    # The integral: below r on simple functions, and no bound below r.
+    for Z in funs:
+        for s in real:
+            if simple_var(D, m, Z, s) & all(Z(w) <= Y(w) for w in a):
+                y: simple_var(D, m, Z, s) & all(Z(w) <= Y(w) for w in a)
+                z = L.conjD1(y)
+                zy = L.conjD2(y)
+                E, hE = choose(measure_simple_to_cut2(g, z))
+                eE = L.conjD1(hE)
+                fE = L.conjD2(hE)
+                for w in a:
+                    ee: implies(w in E, w in E) = auto
+                k1: implies(m(E) == 0, s == 0) & implies(0 < m(E), simple_var(cut_sets(D, E), cut_prob(m, E), Z, 1 / m(E) * s)) = by(blast, fE(E), eE, ee)
+                r0: 0 <= r = linarith(pr(0), measure_pos_nonneg(g, lint_nonneg_pos(h0, px(0)), px(0)))
+                if m(E) == 0:
+                    o: m(E) == 0
+                    kk1: implies(m(E) == 0, s == 0) = L.conjD1(k1)
+                    o1: s == 0 = by(kk1, o)
+                    up: s <= r = linarith(o1, r0)
+                else:
+                    o: ~(m(E) == 0)
+                    o1: 0 <= m(E) = measure_nonneg(g, eE)
+                    o2: 0 < m(E) = by(arith, o, o1)
+                    kk2: implies(0 < m(E), simple_var(cut_sets(D, E), cut_prob(m, E), Z, 1 / m(E) * s)) = L.conjD2(k1)
+                    zc: simple_var(cut_sets(D, E), cut_prob(m, E), Z, 1 / m(E) * s) = by(kk2, o2)
+                    sp = measure_cut_space(g, eE, o2)
+                    bnd = r / m(E)
+
+                    def qf(n: nat):
+                        return The(lambda v: expect_pos(cut_sets(D, E), cut_prob(m, E), X(n), v))
+
+                    for n in nat:
+                        hn: has_lebesgue_integral(D, m, X(n), p(n)) = hx
+                        d9 = L.has_lebesgue_integral_def(hn)
+                        lv: level_sets(D, X(n)) = L.conjD1(L.conjD2(d9))
+                        lv2: all(implies(0 < e, ({w for w in a if e <= X(n, w)} in D) & ({w for w in a if X(n, w) <= -e} in D)) for e in real) = by(L.level_sets_def, lv)
+                        for e in real:
+                            if 0 < e:
+                                ep: 0 < e
+                                lv3: ({w for w in a if e <= X(n, w)} in D) & ({w for w in a if X(n, w) <= -e} in D) = by(lv2, ep)
+                                lv4: {w for w in a if e <= X(n, w)} in D = L.conjD1(lv3)
+                            lv5: implies(0 < e, {w for w in a if e <= X(n, w)} in D) = lv4
+                        rv1: random_var(cut_sets(D, E), X(n)) = measure_cut_rv(g, eE, px(n), lv5)
+                        ex: expect_pos(D, m, X(n), p(n)) = lint_nonneg_pos(hn, px(n))
+                        for W in funs:
+                            for t in real:
+                                if simple_var(cut_sets(D, E), cut_prob(m, E), W, t) & all(W(w) <= X(n, w) for w in a):
+                                    v: simple_var(cut_sets(D, E), cut_prob(m, E), W, t) & all(W(w) <= X(n, w) for w in a)
+                                    wd = measure_cut_to_simple(g, eE, o2, L.conjD1(v))
+                                    vle = L.conjD2(v)
+                                    for w in a:
+                                        pn: 0 <= X(n, w) = px
+                                        if w in E:
+                                            y1: w in E
+                                            q1: (W(w) if w in E else 0) == W(w) = L.if_P1(y1)
+                                            q2: W(w) <= X(n, w) = vle
+                                            wle: (W(w) if w in E else 0) <= X(n, w) = linarith(q1, q2)
+                                        else:
+                                            y1: ~(w in E)
+                                            q1: (W(w) if w in E else 0) == 0 = L.if_not_P1(y1)
+                                            wle: (W(w) if w in E else 0) <= X(n, w) = linarith(q1, pn)
+                                    t1: m(E) * t <= p(n) = L.expect_pos_ge(ex, wd, wle)
+                                    prn: p(n) <= r = pr
+                                    tb: t <= bnd = by(arith, t1, prn, o2)
+                        for w in a:
+                            pn: 0 <= X(n, w) = px
+                        q = L.expect_pos_exists(sp, pn, tb, X=X(n))
+                        qv, hq = choose(q)
+                        qb: qv <= bnd = L.expect_pos_least(hq, tb)
+                        for v in real:
+                            if expect_pos(cut_sets(D, E), cut_prob(m, E), X(n), v):
+                                vv: expect_pos(cut_sets(D, E), cut_prob(m, E), X(n), v)
+                                uq: v == qv = L.expect_pos_unique(vv, hq)
+                        th: The(lambda v: expect_pos(cut_sets(D, E), cut_prob(m, E), X(n), v)) == qv = L.the_equality(hq, uq)
+                        f1: expect_pos(cut_sets(D, E), cut_prob(m, E), X(n), qf(n)) = by(th, hq)
+                        f2: qf(n) <= bnd = by(th, qb)
+                    lim2: all(seq_lim(lambda n: X(n, w), Y(w)) for w in a) = lim
+                    ll: 1 / m(E) * s <= bnd = L.expect_pos_limit_le(sp, rv1, px, f1, inc, lim2, zy, zc, f2)
+                    l1: m(E) * (1 / m(E) * s) <= m(E) * bnd = L.real_le_lmul(o1, ll)
+                    k3: 1 / m(E) * m(E) == 1 = L.real_div_rmul(o)
+                    l2: m(E) * (1 / m(E) * s) == 1 / m(E) * m(E) * s == 1 * s == s = by(ring, k3, ring)
+                    l3: r / m(E) * m(E) == r = L.real_div_rmul(o)
+                    l4: m(E) * bnd == r / m(E) * m(E) = ring
+                    up: s <= r = linarith(l1, l2, l3, l4)
+    for bb in real:
+        if all(implies(simple_var(D, m, Z, s) & all(Z(w) <= Y(w) for w in a), s <= bb) for Z in funs for s in real):
+            hb: all(implies(simple_var(D, m, Z, s) & all(Z(w) <= Y(w) for w in a), s <= bb) for Z in funs for s in real)
+            for n in nat:
+                hn: has_lebesgue_integral(D, m, X(n), p(n)) = hx
+                ex: expect_pos(D, m, X(n), p(n)) = lint_nonneg_pos(hn, px(n))
+                for Z in funs:
+                    for t in real:
+                        if simple_var(D, m, Z, t) & all(Z(w) <= X(n, w) for w in a):
+                            v: simple_var(D, m, Z, t) & all(Z(w) <= X(n, w) for w in a)
+                            vle = L.conjD2(v)
+                            for w in a:
+                                q1: Z(w) <= X(n, w) = vle
+                                q2: X(n, w) <= Y(w) = below
+                                q3: Z(w) <= Y(w) = linarith(q1, q2)
+                            c9 = L.conjI(L.conjD1(v), q3)
+                            g1: t <= bb = by(hb, c9)
+                pb: p(n) <= bb = L.expect_pos_least(ex, g1)
+            cb: seq_lim(lambda n: bb, bb) = L.seq_lim_const
+            low: r <= bb = L.seq_lim_le(pl, cb, pb, v=lambda n: bb)
+    e: expect_pos(D, m, Y, r) = lint_pos_intro(up, low)
+    return lint_pos(g, y0, k1, e)
+
+@theorem(theory='measures')
+def lebesgue_integral_monotone(D: Set[Set[a]], m: "'a set ⇒ real", X: Fn[nat, a, real], Y: Fn[a, real], p: Fn[nat, real], r: real):
+    "Monotone convergence."
+    hx, inc, lim, pl = given(all(has_lebesgue_integral(D, m, X(n), p(n)) for n in nat), all(all(X(n, w) <= X(Suc(n), w) for w in a) for n in nat), all(seq_lim(lambda n: X(n, w), Y(w)) for w in a), seq_lim(p, r))
+    show(has_lebesgue_integral(D, m, Y, r))
+    h0: has_lebesgue_integral(D, m, X(0), p(0)) = hx
+
+    def V(n: nat, w: a):
+        return X(n, w) - X(0, w)
+
+    def q(n: nat):
+        return p(n) - p(0)
+
+    for n in nat:
+        hn: has_lebesgue_integral(D, m, X(n), p(n)) = hx
+        neg = lebesgue_integral_neg(h0)
+        ad = lebesgue_integral_add(hn, neg)
+        for w in a:
+            e1: X(n, w) + -X(0, w) == V(n, w) = ring
+        rf: p(n) + -p(0) == q(n) = ring
+        v1: has_lebesgue_integral(D, m, lambda w: V(n, w), q(n)) = lint_same(ad, e1, rf)
+    for n in nat:
+        for w in a:
+            u: seq_lim(lambda n: X(n, w), Y(w)) = lim
+            i: X(n, w) <= X(Suc(n), w) = inc
+        for w in a:
+            st0: X(0, w) <= X(nat(0) + n, w) = L.increasing_steps(i(w), u=lambda k: X(k, w), n=nat(0), m=n)
+            nn: nat(0) + n == n = linarith
+            st: X(0, w) <= X(n, w) = by(nn, st0)
+            pos: 0 <= V(n, w) = linarith(st)
+            vi: V(n, w) <= V(Suc(n), w) = linarith(i(w))
+    for w in a:
+        u: seq_lim(lambda n: X(n, w), Y(w)) = lim
+        cx: seq_lim(lambda n: -X(0, w), -X(0, w)) = L.seq_lim_const
+        c: seq_lim(lambda n: X(n, w) + -X(0, w), Y(w) + -X(0, w)) = L.seq_lim_add(u, cx)
+        for n in nat:
+            e2: X(n, w) + -X(0, w) == V(n, w) = ring
+        e3: (lambda n: X(n, w) + -X(0, w)) == (lambda n: V(n, w)) = L.extension(e2)
+        e4: Y(w) + -X(0, w) == Y(w) - X(0, w) = ring
+        vl: seq_lim(lambda n: V(n, w), Y(w) - X(0, w)) = by(auto, c, e3, e4)
+    cq: seq_lim(lambda n: -p(0), -p(0)) = L.seq_lim_const
+    cp: seq_lim(lambda n: p(n) + -p(0), r + -p(0)) = L.seq_lim_add(pl, cq)
+    for n in nat:
+        f2: p(n) + -p(0) == q(n) = ring
+    f3: (lambda n: p(n) + -p(0)) == (lambda n: q(n)) = L.extension(f2)
+    f4: r + -p(0) == r - p(0) = ring
+    ql: seq_lim(lambda n: q(n), r - p(0)) = by(auto, cp, f3, f4)
+    main = lebesgue_integral_monotone_pos(v1, pos, vi, vl, ql, X=lambda n: lambda w: V(n, w), p=lambda n: q(n))
+    fin = lebesgue_integral_add(main, h0)
+    for w in a:
+        e6: Y(w) - X(0, w) + X(0, w) == Y(w) = ring
+    rf2: r - p(0) + p(0) == r = ring
+    return lint_same(fin, e6, rf2)
