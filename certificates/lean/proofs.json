@@ -1,12 +1,5 @@
 {
- "probability.borel_cantelli": "HolPyBridge.borel_cantelli",
- "probability.jensen": "HolPyBridge.jensen",
- "probability.hoeffding_series": "HolPyBridge.hoeffding",
- "probability.azuma_series": "HolPyBridge.azuma",
- "probability.optional_stopping": "HolPyBridge.optional_stopping",
- "probability.doob_maximal": "HolPyBridge.doob_maximal",
  "probability.submartingale_convergence": "HolPyBridge.submartingale_convergence",
- "probability.fubini": "HolPyBridge.fubini",
  "classical": "Classical.em",
  "extension": "funext",
  "eta_conversion": "rfl",
