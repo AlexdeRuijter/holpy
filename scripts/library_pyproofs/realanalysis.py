@@ -288,7 +288,7 @@ def reallim_withinreal(f: Fn[real, real], l: real, a: real, s: Set[real]):
 # test. ``within`` limits at a point need to know that the limit point of the net is that point
 # (or that the net is trivial), which is the first helper.
 
-from holpy.kernel.type import RealType, TFun, TVar  # noqa: E402
+from holpy.kernel.type import RealType, TConst, TFun, TVar  # noqa: E402
 from holpy.pyproof import Domain, Pred, register_domain  # noqa: E402
 
 
@@ -1498,3 +1498,217 @@ def real_continuous_within_id(x: real, s: Set[real]):
     show(real_continuous(lambda x1: x1, within(atreal(x), s)))
     t: tendsto_real(lambda x1: x1, x, within(atreal(x), s)) = L.reallim_withinreal_id
     return by(L.real_continuous_withinreal, t)
+
+
+# ``atreal`` as the net of the punctured open neighbourhoods of a point of the real line, and the
+# real limit as the case of the general limit whose target is the real line.
+
+from holpy.pyproof import linarith  # noqa: E402
+
+
+@register_domain("real_sets")
+def _real_sets(compiler, node):
+    """``any(P(u) for u in real_sets)``: pyproof has no domain for sets of real numbers."""
+    return Domain(TConst("set", RealType))
+
+
+@theorem(theory="realanalysis")
+def tendsto_real_limitin(f: Fn[a, real], l: real, net: "'a net"):
+    show(tendsto_real(f, l, net) == limitin(euclideanreal, f, l, net))
+    d: tendsto_real(f, l, net) == all(implies(0 < e, eventually(lambda x: abs(f(x) - l) < e, net)) for e in real) = L.tendsto_real_def
+    g: limitin(euclideanreal, f, l, net) == all(implies(0 < e, eventually(lambda x: abs(f(x) - l) < e, net)) for e in real) = L.limitin_euclideanreal
+    return by(d, g)
+
+
+@theorem(theory="realanalysis")
+def netlimit_atreal(a: real):
+    show(netlimit(atreal(a)) == a)
+    n: netlimit(atpointof(euclideanreal, a)) == a = L.netlimit_atpointof
+    return by(L.atreal_def, n)
+
+
+@theorem(theory="realanalysis")
+def withinreal_univ(x: real):
+    show(within(atreal(x), Set[real].univ) == atreal(x))
+    return L.net_within_univ
+
+
+@theorem(theory="realanalysis")
+def eventually_atreal_conj(a: real, p: Pred[real]):
+    show(eventually(p, atreal(a)) == any(0 < d and all(implies(0 < abs(x - a) and abs(x - a) < d, p(x)) for x in real) for d in real))
+    e0: eventually(p, atpointof(euclideanreal, a)) == implies(a in topspace(euclideanreal), any(open_in(euclideanreal, u) and a in u and all(implies(y in u, implies(~(y == a), p(y))) for y in real) for u in real_sets)) = L.eventually_atpointof
+    e1: eventually(p, atreal(a)) == implies(a in topspace(euclideanreal), any(open_in(euclideanreal, u) and a in u and all(implies(y in u, implies(~(y == a), p(y))) for y in real) for u in real_sets)) = by(L.atreal_def, e0)
+    ts: topspace(euclideanreal) == Set[real].univ = L.topspace_euclideanreal
+    au: a in Set[real].univ = L.member_univ
+    at: a in topspace(euclideanreal) = by(ts, au)
+    if eventually(p, atreal(a)):
+        ex: any(open_in(euclideanreal, u) and a in u and all(implies(y in u, implies(~(y == a), p(y))) for y in real) for u in real_sets) = by(auto, e1, at)
+        u, cu = choose(ex)
+        ou: open_in(euclideanreal, u) = L.conjD1(cu)
+        cu2: a in u and all(implies(y in u, implies(~(y == a), p(y))) for y in real) = L.conjD2(cu)
+        mu: a in u = L.conjD1(cu2)
+        hu: all(implies(y in u, implies(~(y == a), p(y))) for y in real) = L.conjD2(cu2)
+        ro: real_open(u) = by(L.open_in_euclideanreal, ou)
+        bl: all(implies(x in u, any(0 < e and all(implies(abs(x1 - x) < e, x1 in u) for x1 in real) for e in real)) for x in real) = by(L.real_open_def, ro)
+        ba: any(0 < e and all(implies(abs(x1 - a) < e, x1 in u) for x1 in real) for e in real) = by(bl, mu)
+        d, cd = choose(ba)
+        d0: 0 < d = L.conjD1(cd)
+        hd: all(implies(abs(x1 - a) < d, x1 in u) for x1 in real) = L.conjD2(cd)
+        for x in real:
+            if 0 < abs(x - a) and abs(x - a) < d:
+                h1: 0 < abs(x - a) = auto
+                h2: abs(x - a) < d = auto
+                xu: x in u = by(hd, h2)
+                if x == a:
+                    xa: x == a = auto
+                    no: False = linarith(h1, xa)
+                ne: ~(x == a) = auto
+                px: p(x) = by(hu, xu, ne)
+        w: 0 < d and all(implies(0 < abs(x - a) and abs(x - a) < d, p(x)) for x in real) = auto
+        r1: any(0 < d and all(implies(0 < abs(x - a) and abs(x - a) < d, p(x)) for x in real) for d in real) = by(witness=d)
+    if any(0 < d and all(implies(0 < abs(x - a) and abs(x - a) < d, p(x)) for x in real) for d in real):
+        ex2: any(0 < d and all(implies(0 < abs(x - a) and abs(x - a) < d, p(x)) for x in real) for d in real) = auto
+        d, cd = choose(ex2)
+        d0: 0 < d = L.conjD1(cd)
+        hd: all(implies(0 < abs(x - a) and abs(x - a) < d, p(x)) for x in real) = L.conjD2(cd)
+        U = real_open_interval(a - d, a + d)
+        ro: real_open(U) = L.real_open_real_interval
+        oU: open_in(euclideanreal, U) = by(L.open_in_euclideanreal, ro)
+        for y in real:
+            iy: (y in U) == (a - d < y and y < a + d) = L.in_real_open_interval
+        l1: a - d < a = linarith(d0)
+        l2: a < a + d = linarith(d0)
+        ia: (a in U) == (a - d < a and a < a + d) = iy(a)
+        aU: a in U = by(blast, ia, l1, l2)
+        for y in real:
+            if y in U:
+                if ~(y == a):
+                    yU: y in U = auto
+                    ny: ~(y == a) = auto
+                    i: (y in U) == (a - d < y and y < a + d) = iy(y)
+                    b1: a - d < y = by(blast, i, yU)
+                    b2: y < a + d = by(blast, i, yU)
+                    if ~(0 < abs(y - a)):
+                        z0: ~(0 < abs(y - a)) = auto
+                        ya: y == a = linarith(z0)
+                        no: False = auto
+                    g1: 0 < abs(y - a) = auto
+                    g2: abs(y - a) < d = linarith(b1, b2)
+                    g: 0 < abs(y - a) and abs(y - a) < d = L.conjI(g1, g2)
+                    py: p(y) = by(hd, g)
+        w: open_in(euclideanreal, U) and a in U and all(implies(y in U, implies(~(y == a), p(y))) for y in real) = auto
+        r: any(open_in(euclideanreal, u) and a in u and all(implies(y in u, implies(~(y == a), p(y))) for y in real) for u in real_sets) = by(witness=U)
+        r2: eventually(p, atreal(a)) = by(auto, e1, r)
+    return auto
+
+
+@theorem(theory="realanalysis")
+def trivial_limit_atreal(a: real):
+    show(~trivial_limit(atreal(a)))
+    if trivial_limit(atreal(a)):
+        t: trivial_limit(atreal(a)) = auto
+        e: eventually(lambda x: False, atreal(a)) = by(L.trivial_limit_def, t)
+        ex: any(0 < d and all(implies(0 < abs(x - a), implies(abs(x - a) < d, False)) for x in real) for d in real) = by(L.eventually_atreal, e)
+        d, cd = choose(ex)
+        d0: 0 < d = L.conjD1(cd)
+        hd: all(implies(0 < abs(x - a), implies(abs(x - a) < d, False)) for x in real) = L.conjD2(cd)
+        g1: 0 < abs(a + d / 2 - a) = linarith(d0)
+        g2: abs(a + d / 2 - a) < d = linarith(d0)
+        z: False = by(blast, hd(a + d / 2), g1, g2)
+    return auto
+
+
+@theorem(theory="realanalysis")
+def eventually_withinreal_le(a: real, p: Pred[real], s: Set[real]):
+    show(eventually(p, within(atreal(a), s)) == any(0 < d and all(implies(x in s, implies(0 < abs(x - a), implies(abs(x - a) <= d, p(x)))) for x in real) for d in real))
+    if eventually(p, within(atreal(a), s)):
+        ex: any(0 < d and all(implies(x in s, implies(0 < abs(x - a), implies(abs(x - a) < d, p(x)))) for x in real) for d in real) = L.eventually_withinreal
+        d, cd = choose(ex)
+        d0: 0 < d = L.conjD1(cd)
+        hd: all(implies(x in s, implies(0 < abs(x - a), implies(abs(x - a) < d, p(x)))) for x in real) = L.conjD2(cd)
+        for x in real:
+            if x in s:
+                if 0 < abs(x - a):
+                    if abs(x - a) <= d / 2:
+                        k: abs(x - a) <= d / 2 = auto
+                        k2: abs(x - a) < d = linarith(k, d0)
+                        px: p(x) = auto
+        h0: 0 < d / 2 = linarith(d0)
+        w: 0 < d / 2 and all(implies(x in s, implies(0 < abs(x - a), implies(abs(x - a) <= d / 2, p(x)))) for x in real) = auto
+        r1: any(0 < d and all(implies(x in s, implies(0 < abs(x - a), implies(abs(x - a) <= d, p(x)))) for x in real) for d in real) = by(witness=d / 2)
+    if any(0 < d and all(implies(x in s, implies(0 < abs(x - a), implies(abs(x - a) <= d, p(x)))) for x in real) for d in real):
+        ex2: any(0 < d and all(implies(x in s, implies(0 < abs(x - a), implies(abs(x - a) <= d, p(x)))) for x in real) for d in real) = auto
+        d, cd = choose(ex2)
+        d0: 0 < d = L.conjD1(cd)
+        hd: all(implies(x in s, implies(0 < abs(x - a), implies(abs(x - a) <= d, p(x)))) for x in real) = L.conjD2(cd)
+        for x in real:
+            if x in s:
+                if 0 < abs(x - a):
+                    if abs(x - a) < d:
+                        k: abs(x - a) < d = auto
+                        k2: abs(x - a) <= d = linarith(k)
+                        px: p(x) = auto
+        w: 0 < d and all(implies(x in s, implies(0 < abs(x - a), implies(abs(x - a) < d, p(x)))) for x in real) = auto
+        r: any(0 < d and all(implies(x in s, implies(0 < abs(x - a), implies(abs(x - a) < d, p(x)))) for x in real) for d in real) = by(witness=d)
+        r2: eventually(p, within(atreal(a), s)) = L.eventually_withinreal
+    return auto
+
+
+@theorem(theory="realanalysis")
+def reallim_withinreal_le(a: real, f: Fn[real, real], l: real, s: Set[real]):
+    show(tendsto_real(f, l, within(atreal(a), s)) == all(implies(0 < e, any(0 < d and all(implies(x in s, implies(0 < abs(x - a), implies(abs(x - a) <= d, abs(f(x) - l) < e))) for x in real) for d in real)) for e in real))
+    t: tendsto_real(f, l, within(atreal(a), s)) == all(implies(0 < e, eventually(lambda x: abs(f(x) - l) < e, within(atreal(a), s))) for e in real) = L.tendsto_real_def
+    for e in real:
+        ev: eventually(lambda x: abs(f(x) - l) < e, within(atreal(a), s)) == any(0 < d and all(implies(x in s, implies(0 < abs(x - a), implies(abs(x - a) <= d, abs(f(x) - l) < e))) for x in real) for d in real) = L.eventually_withinreal_le
+    q: all(implies(0 < e, eventually(lambda x: abs(f(x) - l) < e, within(atreal(a), s))) for e in real) == all(implies(0 < e, any(0 < d and all(implies(x in s, implies(0 < abs(x - a), implies(abs(x - a) <= d, abs(f(x) - l) < e))) for x in real) for d in real)) for e in real) = by(blast, ev)
+    return by(t, q)
+
+
+@theorem(theory="realanalysis")
+def reallim_at_infinity(f: Fn[real, real], l: real):
+    show(tendsto_real(f, l, at_infinity) == all(implies(0 < e, any(all(implies(abs(x) >= b, abs(f(x) - l) < e) for x in real) for b in real)) for e in real))
+    t: tendsto_real(f, l, at_infinity) == all(implies(0 < e, eventually(lambda x: abs(f(x) - l) < e, at_infinity)) for e in real) = L.tendsto_real_def
+    for e in real:
+        ev: eventually(lambda x: abs(f(x) - l) < e, at_infinity) == any(all(implies(abs(x) >= b, abs(f(x) - l) < e) for x in real) for b in real) = L.eventually_at_infinity
+    q: all(implies(0 < e, eventually(lambda x: abs(f(x) - l) < e, at_infinity)) for e in real) == all(implies(0 < e, any(all(implies(abs(x) >= b, abs(f(x) - l) < e) for x in real) for b in real)) for e in real) = by(blast, ev)
+    return by(t, q)
+
+
+@theorem(theory="realanalysis")
+def reallim_at_posinfinity(f: Fn[real, real], l: real):
+    show(tendsto_real(f, l, at_posinfinity) == all(implies(0 < e, any(all(implies(x >= b, abs(f(x) - l) < e) for x in real) for b in real)) for e in real))
+    t: tendsto_real(f, l, at_posinfinity) == all(implies(0 < e, eventually(lambda x: abs(f(x) - l) < e, at_posinfinity)) for e in real) = L.tendsto_real_def
+    for e in real:
+        ev: eventually(lambda x: abs(f(x) - l) < e, at_posinfinity) == any(all(implies(x >= b, abs(f(x) - l) < e) for x in real) for b in real) = L.eventually_at_posinfinity
+    q: all(implies(0 < e, eventually(lambda x: abs(f(x) - l) < e, at_posinfinity)) for e in real) == all(implies(0 < e, any(all(implies(x >= b, abs(f(x) - l) < e) for x in real) for b in real)) for e in real) = by(blast, ev)
+    return by(t, q)
+
+
+@theorem(theory="realanalysis")
+def reallim_at_neginfinity(f: Fn[real, real], l: real):
+    show(tendsto_real(f, l, at_neginfinity) == all(implies(0 < e, any(all(implies(x <= b, abs(f(x) - l) < e) for x in real) for b in real)) for e in real))
+    t: tendsto_real(f, l, at_neginfinity) == all(implies(0 < e, eventually(lambda x: abs(f(x) - l) < e, at_neginfinity)) for e in real) = L.tendsto_real_def
+    for e in real:
+        ev: eventually(lambda x: abs(f(x) - l) < e, at_neginfinity) == any(all(implies(x <= b, abs(f(x) - l) < e) for x in real) for b in real) = L.eventually_at_neginfinity
+    q: all(implies(0 < e, eventually(lambda x: abs(f(x) - l) < e, at_neginfinity)) for e in real) == all(implies(0 < e, any(all(implies(x <= b, abs(f(x) - l) < e) for x in real) for b in real)) for e in real) = by(blast, ev)
+    return by(t, q)
+
+
+@theorem(theory="realanalysis")
+def real_continuous_atreal(f: Fn[real, real], x: real):
+    show(real_continuous(f, atreal(x)) == tendsto_real(f, f(x), atreal(x)))
+    d: real_continuous(f, atreal(x)) == tendsto_real(f, f(netlimit(atreal(x))), atreal(x)) = L.real_continuous_def
+    n: netlimit(atreal(x)) == x = L.netlimit_atreal
+    return by(d, n)
+
+
+@theorem(theory="realanalysis")
+def real_continuous_atreal_withinreal(f: Fn[real, real], s: Set[real], x: real):
+    given(h=real_continuous(f, atreal(x)))
+    show(real_continuous(f, within(atreal(x), s)))
+    t: tendsto_real(f, f(x), atreal(x)) = by(L.real_continuous_atreal, h)
+    w: tendsto_real(f, f(x), within(atreal(x), s)) = L.reallim_atreal_withinreal
+    n0: netlimit(within(atpointof(euclideanreal, x), s)) == x = L.netlimit_atpointof_within
+    n: netlimit(within(atreal(x), s)) == x = by(L.atreal_def, n0)
+    w2: tendsto_real(f, f(netlimit(within(atreal(x), s))), within(atreal(x), s)) = by(n, w)
+    return by(L.real_continuous_def, w2)

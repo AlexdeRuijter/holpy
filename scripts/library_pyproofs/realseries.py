@@ -959,3 +959,78 @@ def real_differentiable_bound(B: real, f: Fn[real, real], f1: Fn[real, real], s:
                         r: abs(f(x) - f(y)) <= B * abs(x - y) = by(arith, b, c)
                     rr: abs(f(x) - f(y)) <= B * abs(x - y) = auto
     return auto
+
+
+# Limits at plus and minus infinity: along the naturals, and by the substitution 1 / x.
+
+
+@theorem(theory="realseries")
+def reallim_posinfinity_sequentially(f: Fn[real, real], l: real):
+    given(h=tendsto_real(f, l, at_posinfinity))
+    show(tendsto_real(lambda n: f(of_nat(n)), l, sequentially))
+    k: all(implies(0 < e, any(all(implies(x >= b, abs(f(x) - l) < e) for x in real) for b in real)) for e in real) = by(L.reallim_at_posinfinity, h)
+    for e in real:
+        if 0 < e:
+            ex: any(all(implies(x >= b, abs(f(x) - l) < e) for x in real) for b in real) = k
+            b, hb = choose(ex)
+            ev: eventually(lambda n: b <= of_nat(n), sequentially) = L.arch_eventually_le
+            for n in nat:
+                if b <= of_nat(n):
+                    g: of_nat(n) >= b = linarith
+                    c: abs(f(of_nat(n)) - l) < e = by(hb, g)
+            r: eventually(lambda n: abs(f(of_nat(n)) - l) < e, sequentially) = L.eventually_mono
+    return L.tendsto_real_def
+
+
+@theorem(theory="realseries")
+def reallim_zero_posinfinity(f: Fn[real, real], l: real):
+    given(h=tendsto_real(lambda x: f(1 / x), l, atreal(0)))
+    show(tendsto_real(f, l, at_posinfinity))
+    k: all(implies(0 < e, any(0 < d and all(implies(0 < abs(x - 0), implies(abs(x - 0) < d, abs(f(1 / x) - l) < e)) for x in real) for d in real)) for e in real) = by(L.reallim_atreal, h)
+    for e in real:
+        if 0 < e:
+            ex: any(0 < d and all(implies(0 < abs(x - 0), implies(abs(x - 0) < d, abs(f(1 / x) - l) < e)) for x in real) for d in real) = k
+            d, cd = choose(ex)
+            d0: 0 < d = L.conjD1(cd)
+            hd: all(implies(0 < abs(x - 0), implies(abs(x - 0) < d, abs(f(1 / x) - l) < e)) for x in real) = L.conjD2(cd)
+            p: 0 < 2 / d = by(blast, d0)
+            for x in real:
+                if x >= 2 / d:
+                    xb: x >= 2 / d = auto
+                    x0: 0 < x = linarith(p, xb)
+                    y0: 0 < 1 / x = by(blast, x0)
+                    y1: 1 / x < d = by(blast, x0, d0, xb)
+                    a0: 0 < abs(1 / x - 0) = linarith(y0)
+                    a1: abs(1 / x - 0) < d = linarith(y0, y1)
+                    q: abs(f(1 / (1 / x)) - l) < e = by(hd(1 / x), a0, a1)
+                    i: 1 / (1 / x) == x = by(blast, x0)
+                    c: abs(f(x) - l) < e = by(i, q)
+            r: any(all(implies(x >= b, abs(f(x) - l) < e) for x in real) for b in real) = by(witness=2 / d)
+    return L.reallim_at_posinfinity
+
+
+@theorem(theory="realseries")
+def reallim_zero_neginfinity(f: Fn[real, real], l: real):
+    given(h=tendsto_real(lambda x: f(1 / x), l, atreal(0)))
+    show(tendsto_real(f, l, at_neginfinity))
+    k: all(implies(0 < e, any(0 < d and all(implies(0 < abs(x - 0), implies(abs(x - 0) < d, abs(f(1 / x) - l) < e)) for x in real) for d in real)) for e in real) = by(L.reallim_atreal, h)
+    for e in real:
+        if 0 < e:
+            ex: any(0 < d and all(implies(0 < abs(x - 0), implies(abs(x - 0) < d, abs(f(1 / x) - l) < e)) for x in real) for d in real) = k
+            d, cd = choose(ex)
+            d0: 0 < d = L.conjD1(cd)
+            hd: all(implies(0 < abs(x - 0), implies(abs(x - 0) < d, abs(f(1 / x) - l) < e)) for x in real) = L.conjD2(cd)
+            p: 0 < 2 / d = by(blast, d0)
+            for x in real:
+                if x <= -(2 / d):
+                    xb: x <= -(2 / d) = auto
+                    x0: x < 0 = linarith(p, xb)
+                    y0: 1 / x < 0 = by(blast, x0)
+                    y1: -d < 1 / x = by(blast, x0, d0, xb)
+                    a0: 0 < abs(1 / x - 0) = linarith(y0)
+                    a1: abs(1 / x - 0) < d = linarith(y0, y1)
+                    q: abs(f(1 / (1 / x)) - l) < e = by(hd(1 / x), a0, a1)
+                    i: 1 / (1 / x) == x = by(blast, x0)
+                    c: abs(f(x) - l) < e = by(i, q)
+            r: any(all(implies(x <= b, abs(f(x) - l) < e) for x in real) for b in real) = by(witness=-(2 / d))
+    return L.reallim_at_neginfinity
