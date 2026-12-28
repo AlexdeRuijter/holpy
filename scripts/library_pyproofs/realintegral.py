@@ -4117,3 +4117,168 @@ def has_real_integral_unions(f: Fn[real, real], i: Fn[Set[real], real], t: Set[S
                                 res: has_real_integral(f, sum(insert(x, r), i), Union(insert(x, r))) = by(ui, sm, un)
     k: implies(all(implies(s in t, has_real_integral(f, i(s), s)) for s in real_sets), implies(all(all(implies(s in t, implies(s1 in t, implies(~(s == s1), real_negligible(s & s1)))) for s1 in real_sets) for s in real_sets), has_real_integral(f, sum(t, i), Union(t)))) = induct(L.finite_induct_strong, t)
     return k
+
+
+# ---------------------------------------------------------------------------
+# Continuous functions on the dyadic rationals, additive functions
+# ---------------------------------------------------------------------------
+
+@theorem(theory="realintegral")
+def real_continuous_on_const_dyadic_rationals(a: real, f: Fn[real, real]):
+    given(hc=real_continuous_on(f, Set[real].univ), hi=all(implies(integer(x), f(x) == a) for x in real), hh=all(implies(f(x) == a, f(x / 2) == a) for x in real))
+    show(all(f(x) == a for x in real))
+    for m in real:
+        if integer(m):
+            for n in nat:
+                p0: power(real(2), nat(0)) == 1 = L.real_nat_power_def_1
+                e0: m / power(real(2), nat(0)) == m = by(auto, p0)
+                v0: f(m) == a = hi
+                b: f(m / power(real(2), nat(0))) == a = by(e0, v0)
+                for k in nat:
+                    if f(m / power(real(2), k)) == a:
+                        h2: f((m / power(real(2), k)) / 2) == a = hh
+                        ps: power(real(2), Suc(k)) == real(2) * power(real(2), k) = L.real_nat_power_def_2
+                        pp: 0 < power(real(2), k) = L.real_lt_pow2
+                        es: (m / power(real(2), k)) / 2 == m / (real(2) * power(real(2), k)) = by(auto, pp)
+                        st: f(m / power(real(2), Suc(k))) == a = by(ps, es, h2)
+                stp: all(implies(f(m / power(real(2), k)) == a, f(m / power(real(2), Suc(k))) == a) for k in nat) = auto
+                res: f(m / power(real(2), n)) == a = induct(L.nat_induct, n)
+    dy: all(implies(integer(m), all(f(m / power(real(2), n)) == a for n in nat)) for m in real) = auto
+    for x in real:
+        if ~(f(x) == a):
+            ep: 0 < abs(a - f(x)) = by(arith, ~(f(x) == a))
+            xu: x in Set[real].univ = L.member_univ
+            ct: all(implies(y in Set[real].univ, all(implies(0 < e, any(0 < d and all(implies(x1 in Set[real].univ and abs(x1 - y) < d, abs(f(x1) - f(y)) < e) for x1 in real) for d in real)) for e in real)) for y in real) = by(L.real_continuous_on_def, hc)
+            c1: all(implies(0 < e, any(0 < d and all(implies(x1 in Set[real].univ and abs(x1 - x) < d, abs(f(x1) - f(x)) < e) for x1 in real) for d in real)) for e in real) = by(ct, xu)
+            ex: any(0 < d and all(implies(x1 in Set[real].univ and abs(x1 - x) < d, abs(f(x1) - f(x)) < abs(a - f(x))) for x1 in real) for d in real) = by(c1, ep)
+            d = choose(ex)
+            d0: 0 < d = auto
+            dh: all(implies(x1 in Set[real].univ and abs(x1 - x) < d, abs(f(x1) - f(x)) < abs(a - f(x))) for x1 in real) = auto
+            half: real(1) / 2 < 1 = linarith
+            ar: any(power(real(1) / 2, n) < d for n in nat) = L.real_arch_pow_inv(d0, half)
+            n = choose(ar)
+            nd: power(real(1) / 2, n) < d = auto
+            p = power(real(2), n)
+            pp: 0 < p = L.real_lt_pow2
+            pm: power(real(1) / 2 * real(2), n) == power(real(1) / 2, n) * p = L.real_pow_mul
+            p1: real(1) / 2 * real(2) == 1 = ring
+            po: power(real(1), n) == 1 = L.real_pow_one
+            pq: power(real(1) / 2, n) * p == 1 = by(pm, p1, po)
+            m = floor(x * p)
+            sp: integer(m) and 0 <= x * p - m and x * p - m < 1 = L.floor_spec
+            mi: integer(m) = L.conjD1(sp)
+            sp2: 0 <= x * p - m and x * p - m < 1 = L.conjD2(sp)
+            fl0: 0 <= x * p - m = L.conjD1(sp2)
+            fl1: x * p - m < 1 = L.conjD2(sp2)
+            u = m / p
+            mu: m == u * p = by(auto, pp)
+            diff0: x * p - u * p == (x - u) * p = ring
+            if ~(x - u < power(real(1) / 2, n)):
+                le: power(real(1) / 2, n) <= x - u = by(arith, ~(x - u < power(real(1) / 2, n)))
+                p0: 0 <= p = linarith(pp)
+                ml: p * power(real(1) / 2, n) <= p * (x - u) = L.real_le_lmul(p0, le)
+                c1: p * power(real(1) / 2, n) == power(real(1) / 2, n) * p = ring
+                c2: p * (x - u) == x * p - u * p = ring
+                bad1: False = by(linarith, ml, c1, c2, mu, fl1, pq)
+            nl2: ~(~(x - u < power(real(1) / 2, n))) = L.negI
+            l2: x - u < power(real(1) / 2, n) = by(blast, nl2)
+            if ~(0 <= x - u):
+                ux: 0 < u - x = by(arith, ~(0 <= x - u))
+                ml2: 0 < p * (u - x) = L.real_lt_mul(pp, ux)
+                c3: p * (u - x) == u * p - x * p = ring
+                bad2: False = by(linarith, ml2, c3, mu, fl0)
+            nl4: ~(~(0 <= x - u)) = L.negI
+            l4: 0 <= x - u = by(blast, nl4)
+            cl: abs(u - x) < d = by(arith, l2, l4, nd)
+            uu: u in Set[real].univ = L.member_univ
+            both: u in Set[real].univ and abs(u - x) < d = L.conjI(uu, cl)
+            cv: abs(f(u) - f(x)) < abs(a - f(x)) = dh
+            al: all(f(m / power(real(2), k)) == a for k in nat) = dy
+            fu: f(u) == a = al
+            bad: abs(a - f(x)) < abs(a - f(x)) = by(fu, cv)
+            f0: False = by(linarith, bad)
+        r: f(x) == a = auto
+    res: all(f(x) == a for x in real) = auto
+    return res
+
+
+@theorem(theory="realintegral")
+def real_continuous_additive_imp_linear(f: Fn[real, real]):
+    given(hc=real_continuous_on(f, Set[real].univ), ha=all(all(f(x + y) == f(x) + f(y) for y in real) for x in real))
+    show(all(all(f(a * x) == a * f(x) for x in real) for a in real))
+    for a in real:
+        for x in real:
+            s0: f(real(0) + real(0)) == f(real(0)) + f(real(0)) = ha
+            z0: real(0) + real(0) == real(0) = ring
+            s1: f(real(0)) == f(real(0)) + f(real(0)) = by(z0, s0)
+            f0: f(real(0)) == 0 = linarith(s1)
+            for y in real:
+                sn: f(y + -y) == f(y) + f(-y) = ha
+                zn: y + -y == real(0) = ring
+                sn2: f(real(0)) == f(y) + f(-y) = by(zn, sn)
+                ng: f(-y) == -f(y) = linarith(sn2, f0)
+                sh: f(y / 2 + y / 2) == f(y / 2) + f(y / 2) = ha
+                zh: y / 2 + y / 2 == y = ring
+                sh2: f(y) == f(y / 2) + f(y / 2) = by(zh, sh)
+                hf: f(y / 2) == f(y) / 2 = linarith(sh2)
+                for n in nat:
+                    zz: real(nat(0)) == real(0) = by(L.real_zero_def)
+                    z1: real(nat(0)) * y == real(0) * y == real(0) = by(zz, ring)
+                    bl: f(real(nat(0)) * y) == f(real(0)) = by(z1)
+                    br: real(nat(0)) * f(y) == real(0) * f(y) == 0 = by(zz, ring)
+                    b: f(real(nat(0)) * y) == real(nat(0)) * f(y) = by(bl, br, f0)
+                    for k in nat:
+                        if f(real(k) * y) == real(k) * f(y):
+                            sk: real(Suc(k)) == real(k) + 1 = L.real_of_nat_suc
+                            e1: real(Suc(k)) * y == (real(k) + 1) * y == real(k) * y + y = by(sk, ring)
+                            e2: f(real(k) * y + y) == f(real(k) * y) + f(y) = ha
+                            e3: real(k) * f(y) + f(y) == (real(k) + 1) * f(y) == real(Suc(k)) * f(y) = by(ring, sk)
+                            st: f(real(Suc(k)) * y) == real(Suc(k)) * f(y) = by(e1, e2, e3, f(real(k) * y) == real(k) * f(y))
+                    stp: all(implies(f(real(k) * y) == real(k) * f(y), f(real(Suc(k)) * y) == real(Suc(k)) * f(y)) for k in nat) = auto
+                    res: f(real(n) * y) == real(n) * f(y) = induct(L.nat_induct, n)
+            ng_all: all(f(-y) == -f(y) for y in real) = auto
+            hf_all: all(f(y / 2) == f(y) / 2 for y in real) = auto
+            nm: all(all(f(real(n) * y) == real(n) * f(y) for n in nat) for y in real) = auto
+            for z in real:
+                if integer(z):
+                    iz: integer(z)
+                    ex: any(abs(z) == real(n) for n in nat) = by(L.integer_def, iz)
+                    n = choose(ex)
+                    zn: abs(z) == real(n) = auto
+                    a1: all(f(real(n) * y) == real(n) * f(y) for y in real) = auto
+                    a2: f(real(n) * x) == real(n) * f(x) = nm
+                    if 0 <= z:
+                        az: abs(z) == z = by(arith, 0 <= z)
+                        zv: z == real(n) = by(arith, az, zn)
+                        l1: f(z * x) == f(real(n) * x) = by(zv)
+                        l2: z * f(x) == real(n) * f(x) = by(zv)
+                        r: f(z * x) - z * f(x) == 0 = by(linarith, l1, l2, a2)
+                    else:
+                        az2: abs(z) == -z = by(arith, ~(0 <= z))
+                        zv2: z == -(real(n)) = by(arith, az2, zn)
+                        e1: z * x == -(real(n)) * x == -(real(n) * x) = by(zv2, ring)
+                        e2: f(-(real(n) * x)) == -f(real(n) * x) = ng_all
+                        e3: f(z * x) == -(real(n) * f(x)) = by(e1, e2, a2)
+                        e4: -(real(n) * f(x)) == -(real(n)) * f(x) == z * f(x) = by(ring, zv2)
+                        r: f(z * x) - z * f(x) == 0 = by(linarith, e3, e4)
+            gi: all(implies(integer(z), f(z * x) - z * f(x) == 0) for z in real) = auto
+            for z in real:
+                if f(z * x) - z * f(x) == 0:
+                    e1: z / 2 * x == (z * x) / 2 = ring
+                    e2: f((z * x) / 2) == f(z * x) / 2 = hf_all
+                    e3: f(z / 2 * x) == f(z * x) / 2 = by(e1, e2)
+                    e4: z / 2 * f(x) == z * f(x) / 2 = ring
+                    r: f(z / 2 * x) - z / 2 * f(x) == 0 = by(linarith, e3, e4, f(z * x) - z * f(x) == 0)
+            gh: all(implies(f(z * x) - z * f(x) == 0, f(z / 2 * x) - z / 2 * f(x) == 0) for z in real) = auto
+            c1: real_continuous_on(lambda t: t, Set[real].univ) = L.real_continuous_on_id
+            c2: real_continuous_on(lambda t: t * x, Set[real].univ) = L.real_continuous_on_rmul(c1)
+            sub: image(lambda t: t * x, Set[real].univ) <= Set[real].univ = L.subset_univ
+            c3: real_continuous_on(f, image(lambda t: t * x, Set[real].univ)) = L.real_continuous_on_subset(hc, sub)
+            c4: real_continuous_on(lambda t: f(t * x), Set[real].univ) = L.real_continuous_on_compose(c2, c3)
+            c5: real_continuous_on(lambda t: t * f(x), Set[real].univ) = L.real_continuous_on_rmul(c1)
+            c6: real_continuous_on(lambda t: f(t * x) - t * f(x), Set[real].univ) = L.real_continuous_on_sub(c4, c5)
+            al: all(f(z * x) - z * f(x) == 0 for z in real) = L.real_continuous_on_const_dyadic_rationals(c6, gi, gh)
+            at: f(a * x) - a * f(x) == 0 = al
+            res: f(a * x) == a * f(x) = linarith(at)
+    r: all(all(f(a * x) == a * f(x) for x in real) for a in real) = auto
+    return r
