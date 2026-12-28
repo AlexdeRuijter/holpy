@@ -868,6 +868,7 @@ PYPROOF_THEORIES = [
     "realgamma",
     "interval_arith",
     "prime",
+    "pair",
     "topology",
     "trig_series",
     "trig_exp_log",

@@ -8,6 +8,19 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- **Nets are defined** (library, `metric`). `net`, `within`, `eventually`, `sequentially`,
+  `netlimit`, `at_infinity` and `atreal` were types and constants without a meaning in HolPy.
+  They are now defined as HOL Light does: a net is a family of sets closed under intersection
+  with a set of points left out. 21 statements about nets and limits that had no proof are
+  proved, and 11 of them were HOL Light imports. HOL Light checks each definition against its
+  own, except `at_infinity`, which is about vectors there.
+- **Pairs, topologies and metric spaces** (library, new theory `pair`; `topology`, `metric`): the
+  type `('a, 'b) prod` with `Pair`, `pair_fst` and `pair_snd`; the type `topology` with
+  `topspace` and `closed_in`; the type `metric` with `mspace`, `mdist`, `mball` and
+  `mtopology`; and the real line as a topology (`euclideanreal`) and as a metric space.
+- **A general limit** (library, `metric`): `limitin top f l net` is a limit into any topological
+  space, `limitin_metric` is its form for a metric space, and `tendsto_real_limitin` says that
+  `tendsto_real` is the case of the real line.
 - **Cramér's theorem** (library, new theory `cramer`, 36 theorems) for sums of independent bounded
   variables with the same exponential moments: the mean of `n` variables is near `x` at least with
   probability `exp (-(n (R + e)))` for large `n` if `R` bounds `u x - log E exp (u X)` for all `u`
@@ -144,6 +157,11 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Changed
 
+- **`topology` is a type of its own** (library). It was a type without a definition, and
+  `is_topology S` had to be assumed. Every value of the type is now a topology, so
+  `open_empty` and `open_union` became `open_in_empty` and `open_in_union`, without that premise;
+  `is_topology` became `istopology`, about a family of sets, and `top_total_space` became
+  `topspace`.
 - **Five imports from Lean replaced by HolPy proofs** (library): `expect_indicator`, `expect_add`,
   `expect_scale`, `expect_mono` and Fekete's lemma (`fekete`). Nothing that rests on them needs Lean for them any more.
 - **`countable` is a definition** (library, `set`). It was a constant without a meaning in
@@ -171,6 +189,11 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Fixed
 
+- **`at_posinfinity` and `at_neginfinity`** (library, `metric`) were both defined as
+  `at_infinity`, so a limit at plus infinity was also one at minus infinity. Each is now the net
+  of its own half-lines.
+- **`closed_in`** (library, `topology`) did not say that a set is closed; it is now
+  the complement of an open set in the space.
 - **An equation between two lambda terms rewrites** (pyproof). `fe: (lambda x: ...) ==
   (lambda x: ...) = L.extension` could be proved but not used: `by(fe, h)` and a chain
   link skipped every abstraction.

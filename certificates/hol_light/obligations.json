@@ -472,5 +472,132 @@
       "REALLIM_UNIQUE",
       "TRIVIAL_LIMIT_SEQUENTIALLY"
     ]
+  },
+  "pair.prod_Pair_inject": {
+    "from": [
+      "PAIR_EQ"
+    ]
+  },
+  "pair.prod_induct": {
+    "from": [
+      "PAIR_SURJECTIVE"
+    ]
+  },
+  "pair.pair_fst_def_1": {
+    "name": "FST"
+  },
+  "pair.pair_snd_def_1": {
+    "name": "SND"
+  },
+  "topology.istopology_def": {
+    "name": "istopology"
+  },
+  "topology.topology_abs_rep": {
+    "from": [
+      "topology_tybij"
+    ]
+  },
+  "topology.topology_rep_abs": {
+    "from": [
+      "topology_tybij",
+      "I_THM"
+    ]
+  },
+  "topology.topspace_def": {
+    "name": "topspace"
+  },
+  "topology.closed_in_def": {
+    "name": "closed_in"
+  },
+  "metric.net_abs_rep": {
+    "from": [
+      "net_tybij"
+    ]
+  },
+  "metric.net_rep_abs": {
+    "from": [
+      "net_tybij"
+    ]
+  },
+  "metric.netfilter_def": {
+    "name": "netfilter"
+  },
+  "metric.netlimits_def": {
+    "name": "netlimits"
+  },
+  "metric.netlimit_def": {
+    "name": "netlimit"
+  },
+  "metric.in_netfilter_within": {
+    "from": [
+      "WITHIN",
+      "relative_to",
+      "IN"
+    ]
+  },
+  "metric.netlimits_within": {
+    "name": "NETLIMITS_WITHIN"
+  },
+  "metric.eventually_def": {
+    "name": "eventually"
+  },
+  "metric.sequentially_def": {
+    "from": [
+      "sequentially",
+      "SIMPLE_IMAGE"
+    ]
+  },
+  "metric.at_posinfinity_gspec": {
+    "name": "at_posinfinity"
+  },
+  "metric.at_neginfinity_gspec": {
+    "name": "at_neginfinity"
+  },
+  "metric.atpointof_def": {
+    "name": "atpointof"
+  },
+  "metric.limitin_def": {
+    "name": "limit"
+  },
+  "metric.is_metric_space_def_1": {
+    "name": "is_metric_space"
+  },
+  "metric.metric_abs_rep": {
+    "from": [
+      "metric_tybij"
+    ]
+  },
+  "metric.metric_rep_abs": {
+    "from": [
+      "metric_tybij"
+    ]
+  },
+  "metric.mspace_def": {
+    "name": "mspace"
+  },
+  "metric.mdist_def": {
+    "name": "mdist"
+  },
+  "metric.mball_def_1": {
+    "name": "mball"
+  },
+  "metric.open_in_mtopology": {
+    "name": "OPEN_IN_MTOPOLOGY"
+  },
+  "metric.euclideanreal_def": {
+    "name": "euclideanreal"
+  },
+  "metric.mspace_real_euclidean_metric": {
+    "from": [
+      "REAL_EUCLIDEAN_METRIC"
+    ]
+  },
+  "metric.mdist_real_euclidean_metric": {
+    "from": [
+      "REAL_EUCLIDEAN_METRIC"
+    ]
+  },
+  "realanalysis.atreal_def": {
+    "name": "atreal"
   }
 }

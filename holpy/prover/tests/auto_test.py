@@ -7,13 +7,13 @@ from holpy.prover.auto import auto
 
 
 class AutoTest(unittest.TestCase):
-    def testOpenEmpty(self):
+    def testIstopologyEmpty(self):
         basic.load_theory('topology')
 
-        st = auto.init_proof_theorem('open_empty')
+        st = auto.init_proof_theorem('istopology_empty')
         st.step_for(20, debug=False)
-        self.assertEqual(st.step_count, 7)
-        self.assertEqual(len(st.updates), 6)
+        self.assertEqual(st.step_count, 8)
+        self.assertEqual(len(st.updates), 7)
 
 
 if __name__ == "__main__":

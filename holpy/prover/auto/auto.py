@@ -241,7 +241,7 @@ global_prfsteps1.append(TermProofStep())
 from holpy.logic import basic
 basic.load_theory('topology')
 forward_ths = [
-    'is_topology_def'
+    'istopology_def'
 ]
 
 for th_name in forward_ths:
