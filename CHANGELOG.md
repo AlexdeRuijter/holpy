@@ -86,6 +86,27 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   of the part of `A` in `[u, v]` divided by `v - u`. It is a probability (`uniform_space`), a bounded
   nonnegative Borel function is integrable on `[u, v]` (`uniform_integrable`), and its expectation
   is the integral divided by `v - u` (`uniform_expect`).
+- **`int` is constructed** (library). It was a type without a definition, and its arithmetic
+  was stated without proof. An int is now `of_nat n` or `neg_suc m` (which is `-(m + 1)`),
+  with the operations defined by cases. All 184 older statements of `int` have proofs, except
+  that three are corrected (see Fixed).
+- **Arithmetic on int** (macros and pyproof). `int_linarith` and `int_ring` move their facts
+  to the reals and are proved there, by kernel steps. In pyproof `by(linarith)`,
+  `by(nlinarith)`, `by(ring)`, `by(auto)`, chains of `<=` and `<`, and side conditions work on
+  int, and read facts on nat too.
+- **`f(a) == f(b)` by a cited `a == b`** (pyproof). `by(e)` with an equation fact `e` now
+  proves an equation whose sides differ by it.
+- **`rat` is constructed** (library), as the reals that are a quotient of two ints, with
+  `type.def`. It was a type without a definition and four statements without proof. They are
+  proved, and `rat` gains 0, 1, negation, inverse, division, powers, an order, `rat_of_int`,
+  `of_rat` and the laws of an ordered field.
+- **Arithmetic on rat** (macros and pyproof). `rat_linarith` and `rat_ring` work like those of
+  int. `by(linarith)`, `by(nlinarith)`, `by(ring)` and `by(auto)` read rat, `rat` joins the
+  casts between `int` and `real`, and `x / y` on rat is `rat_divide`.
+- **Type definitions** (trusted: `holpy/server/items.py`). A theory item `type.def` cuts a new
+  type out of an existing one: given a predicate and an earlier theorem that something
+  satisfies it, it adds the type, the two maps between the types and the two axioms of HOL's
+  `new_type_definition`. The report of what a result rests on goes through that theorem.
 
 ### Changed
 
@@ -107,6 +128,10 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   feature.
 - **A pyproof module's `save` writes one proof line per text line** (pyproof), like the library's
   files. The files take about a third less space.
+- **`int` comes after `real`** (library). `real` no longer imports `int`; `int` imports
+  `real`. `of_int` and the `real_of_int_*` theorems moved from `real` to `int`, so a theory or
+  proof that uses ints next to reals must load `int`.
+  `iterate` and `realset` import `rat`, so nothing changes for the theories on top of them.
 
 ### Fixed
 
@@ -148,6 +173,25 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - **More printed proofs can be read back** (syntax). Where a type had to be written out, it could be
   asked for on a set or list in brackets, an `if` or an image, where it is not printed. It is now
   written on a variable inside. Expansions of stored proofs to primitive rules had such lines.
+- **A definition may use only what is already defined** (trusted: `holpy/server/items.py`).
+  Loading accepted a definition that used an overloaded constant at a type where it had no
+  definition yet. The later definition at that type could then use the first one, so that a
+  constant was defined by its own negation and `false` could be proved. `def`, `def.ind`,
+  `def.pred` and `type.def` items now refuse this, also when the use goes through other
+  definitions, through another instance of the constant's own type, or through a type that
+  does not exist yet. A second `overloaded` declaration of a constant is refused as well: it
+  forgot which instances were defined, so each could be defined again.
+- **Datatypes check their constructors** (trusted: `holpy/server/items.py`). Loading accepted
+  any constructor type and added its axioms. `K :: (foo => bool) => foo` was injective, which
+  contradicts Cantor's theorem. Now a constructor must return the datatype, its arguments must
+  be of the datatype itself or not mention it, with names that differ and no extra type
+  variables, and some constructor must have no argument of the datatype.
+- **`closed_in` of `topology`** (library) used `-` on sets, which has no definition. It uses
+  `diff` now.
+- **Three statements of `int`** (library). `sub_move_0_l` and `le_le_sub_lt` were false: they
+  now say `n - m = 0 ⟷ -m = -n` (it had `-m = n`) and conclude `p ≤ q` (it had `p < q`).
+  `int_power_1` had an int as exponent, for which there is no power; it says
+  `m ^ (1::nat) = m`.
 
 ## [0.4.0] - 2026-12-25
 

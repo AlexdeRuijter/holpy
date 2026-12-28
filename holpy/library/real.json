@@ -1,10 +1,12 @@
 {"content": [
+    {"name": "uminus", "overloaded": true, "ty": "def.ax", "type": "'a ⇒ 'a"},
+    {"attributes": ["hint_rewrite"], "name": "abs", "prop": "abs n = (if 0 ≤ n then n else -n)", "ty": "def", "type": "'a ⇒ 'a"},
     {"args": [], "name": "real", "ty": "type.ax"},
     {"name": "of_nat", "ty": "def.ax", "type": "nat ⇒ real"},
-    {"name": "of_int", "ty": "def.ax", "type": "int ⇒ real"},
     {"attributes": ["hint_rewrite", "hint_rewrite_sym"], "name": "zero", "prop": "(0::real) = of_nat 0", "ty": "def", "type": "real"},
     {"attributes": ["hint_rewrite", "hint_rewrite_sym"], "name": "one", "prop": "(1::real) = of_nat 1", "ty": "def", "type": "real"},
     {"name": "plus", "ty": "def.ax", "type": "real ⇒ real ⇒ real"},
+    {"name": "uminus", "ty": "def.ax", "type": "real ⇒ real"},
     {"attributes": ["hint_rewrite"], "name": "minus", "prop": "x - y = x + -y", "ty": "def", "type": "real ⇒ real ⇒ real"},
     {"name": "times", "ty": "def.ax", "type": "real ⇒ real ⇒ real"},
     {"name": "real_inverse", "ty": "def.ax", "type": "real ⇒ real"},
@@ -4625,14 +4627,6 @@
         {"args": "", "id": "4", "prevs": ["1", "2", "3"], "rule": "intros", "th": "⊢ l ≤ x ⟶ a < 0 ⟶ a * x ≤ a * l"},
         {"args": "x ≥ l ⟶ a < 0 ⟶ a * x ≤ a * l", "id": "5", "prevs": ["0", "4"], "rule": "congruence", "th": "⊢ x ≥ l ⟶ a < 0 ⟶ a * x ≤ a * l"}
       ], "prop": "x ≥ l ⟶ a < 0 ⟶ a * x ≤ a * l", "source": {"function": "real_geq_mul_less", "line": 396, "module": "scripts.library_pyproofs.real"}, "ty": "thm", "vars": {"a": "real", "l": "real", "x": "real"}},
-    {"name": "real_of_int_eq", "prop": "of_int m = of_int n ⟷ m = n", "ty": "thm", "vars": {"m": "int", "n": "int"}},
-    {"name": "real_of_int_leq", "prop": "of_int m ≤ of_int n ⟷ m ≤ n", "ty": "thm", "vars": {"m": "int", "n": "int"}},
-    {"name": "real_of_int_lt", "prop": "of_int m < of_int n ⟷ m < n", "ty": "thm", "vars": {"m": "int", "n": "int"}},
-    {"name": "real_of_int_gt", "prop": "of_int m > of_int n ⟷ m > n", "ty": "thm", "vars": {"m": "int", "n": "int"}},
-    {"name": "real_of_int_geq", "prop": "of_int m ≥ of_int n ⟷ m ≥ n", "ty": "thm", "vars": {"m": "int", "n": "int"}},
-    {"name": "real_of_int_add", "prop": "of_int m + of_int n = of_int (m + n)", "ty": "thm", "vars": {"m": "int", "n": "int"}},
-    {"name": "real_of_int_minus", "prop": "of_int m - of_int n = of_int (m - n)", "ty": "thm", "vars": {"m": "int", "n": "int"}},
-    {"name": "real_of_int_mul", "prop": "of_int m * of_int n = of_int (m * n)", "ty": "thm", "vars": {"m": "int", "n": "int"}},
     {"name": "real_ge_to_le", "num_gaps": 0, "proof": [
         {"args": "greater_def, x > y ⟷ y < x", "id": "0", "prevs": [], "rule": "rewrite_goal", "th": "⊢ x > y ⟷ y < x"}
       ], "prop": "x > y ⟷ y < x", "steps": [
@@ -4687,8 +4681,6 @@
         {"args": "iffI", "id": "35", "prevs": ["9", "34"], "rule": "apply_theorem", "th": "⊢ x = y ⟷ x ≤ y ∧ y ≤ x"},
         {"args": "x = y ⟷ x ≤ y ∧ x ≥ y", "id": "36", "prevs": ["0", "35"], "rule": "congruence", "th": "⊢ x = y ⟷ x ≤ y ∧ x ≥ y"}
       ], "prop": "x = y ⟷ x ≤ y ∧ x ≥ y", "source": {"function": "real_ge_le_same_num", "line": 403, "module": "scripts.library_pyproofs.real"}, "ty": "thm", "vars": {"x": "real", "y": "real"}},
-    {"name": "real_of_int_0", "prop": "of_int 0 = 0", "ty": "thm", "vars": {}},
-    {"name": "real_of_int_1", "prop": "of_int 1 = 1", "ty": "thm", "vars": {}},
     {"name": "real_le_sub", "num_gaps": 0, "proof": [
         {"args": "x < y", "id": "0", "prevs": [], "rule": "assume", "th": "x < y ⊢ x < y"},
         {"args": "1:0 1:1, x - y < 0", "id": "1", "prevs": ["0"], "rule": "real_poly_cert", "th": "x < y ⊢ x - y < 0"},
@@ -5663,4 +5655,4 @@
         {"args": "real_poly_neg1, {x: x}", "id": "2", "prevs": [], "rule": "apply_theorem_for", "th": "⊢ -x = -1 * x"},
         {"args": "0 - x = -x", "id": "3", "prevs": ["0", "1", "2"], "rule": "congruence", "th": "⊢ 0 - x = -x"}
       ], "prop": "0 - x = -x", "source": {"function": "real_zero_minus", "line": 744, "module": "scripts.library_pyproofs.real"}, "ty": "thm", "vars": {"x": "real"}}
-  ], "description": "real numbers", "imports": ["rat"], "name": "real"}
+  ], "description": "real numbers", "imports": ["list"], "name": "real"}

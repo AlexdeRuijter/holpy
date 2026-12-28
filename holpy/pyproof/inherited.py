@@ -118,12 +118,22 @@ def theorem_index(username: str = "master") -> dict[str, list[tuple]]:
         return _index_cache[key]
     raw: set[str] = set()
     found = []
+    typedefs = []
     for nm, c in cache.items():
         for item in c.get("content", ()):
             if item.ty in ("thm", "thm.ax") and item.error is None:
                 raw.add(item.name)
                 found.append((item.name, nm, item))
+            elif item.ty == "type.def" and item.error is None:
+                typedefs.append((nm, item))
     index: dict[str, list[tuple]] = {}
+    # the two axioms of a type definition are as good as the proof that the type is not empty
+    for nm, item in typedefs:
+        for ext in item.get_extension():
+            if ext.is_theorem():
+                index.setdefault(ext.name, []).append(
+                    (nm, "proved", (item.witness,), ext.th.prop))
+                raw.add(ext.name)
     for name, nm, item in found:
         proof = getattr(item, "proof", None) or []
         mentioned = sorted({w for line in proof for w in _WORD.findall(str(line.get("args", "")))
