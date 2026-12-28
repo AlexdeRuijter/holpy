@@ -4589,7 +4589,7 @@ def has_real_derivative_cot(x: real):
     for x1 in real:
         assert cos(x1) / sin(x1) == cot(x1), by(L.cot_def)
     one: 0 < real(1) = L.real_lt_01
-    same: all(implies(abs(x1 - x) < 1, cos(x1) / sin(x1) == cot(x1)) for x1 in real)
+    same: all(implies(abs(x1 - x) < 1, cos(x1) / sin(x1) == cot(x1)) for x1 in real) = auto
     ds: has_real_derivative(sin, cos(x), atreal(x)) = L.has_real_derivative_sin
     dc: has_real_derivative(cos, -sin(x), atreal(x)) = L.has_real_derivative_cos
     d: has_real_derivative(lambda x2: cos(x2) / sin(x2), (-sin(x) * sin(x) - cos(x) * cos(x)) / power(sin(x), 2), atreal(x)) = L.has_real_derivative_div_atreal(dc, ds, hc)
@@ -4611,7 +4611,7 @@ def has_real_derivative_sec(x: real):
     for x1 in real:
         assert 1 / cos(x1) == sec(x1), by(L.sec_def)
     one: 0 < real(1) = L.real_lt_01
-    same: all(implies(abs(x1 - x) < 1, 1 / cos(x1) == sec(x1)) for x1 in real)
+    same: all(implies(abs(x1 - x) < 1, 1 / cos(x1) == sec(x1)) for x1 in real) = auto
     k: has_real_derivative(lambda x2: real(1), 0, atreal(x)) = L.has_real_derivative_const
     dc: has_real_derivative(cos, -sin(x), atreal(x)) = L.has_real_derivative_cos
     d: has_real_derivative(lambda x2: 1 / cos(x2), (0 * cos(x) - 1 * -sin(x)) / power(cos(x), 2), atreal(x)) = L.has_real_derivative_div_atreal(k, dc, hc)
@@ -4633,7 +4633,7 @@ def has_real_derivative_csc(x: real):
     for x1 in real:
         assert 1 / sin(x1) == csc(x1), by(L.csc_def)
     one: 0 < real(1) = L.real_lt_01
-    same: all(implies(abs(x1 - x) < 1, 1 / sin(x1) == csc(x1)) for x1 in real)
+    same: all(implies(abs(x1 - x) < 1, 1 / sin(x1) == csc(x1)) for x1 in real) = auto
     k: has_real_derivative(lambda x2: real(1), 0, atreal(x)) = L.has_real_derivative_const
     ds: has_real_derivative(sin, cos(x), atreal(x)) = L.has_real_derivative_sin
     d: has_real_derivative(lambda x2: 1 / sin(x2), (0 * sin(x) - 1 * cos(x)) / power(sin(x), 2), atreal(x)) = L.has_real_derivative_div_atreal(k, ds, hc)
@@ -4981,4 +4981,309 @@ def real_continuous_on_csc_compose(f: Fn[real, real], s: Set[real]):
     for x in real:
         if x in s:
             e: 1 / sin(f(x)) == csc(f(x)) = by(L.csc_def)
+    return L.real_continuous_on_eq
+
+
+# Real powers.
+
+
+@theorem(theory="transcendentals")
+def has_real_derivative_rpow(x: real, y: real):
+    given(hx=0 < x)
+    show(has_real_derivative(lambda x1: power(x1, y), y * power(x, y - 1), atreal(x)))
+    for x1 in real:
+        if abs(x1 - x) < x:
+            near: abs(x1 - x) < x
+            p: 0 < x1 = by(arith, near)
+            e1: exp(log(x1)) == x1 = L.exp_log
+            r: power(exp(log(x1)), y) == exp(log(x1) * y) = L.rpow_exp
+            comm: y * log(x1) == log(x1) * y = ring
+            eq: exp(y * log(x1)) == power(x1, y) = by((comm, r, e1))
+    same: all(implies(abs(x1 - x) < x, exp(y * log(x1)) == power(x1, y)) for x1 in real) = auto
+    dl: has_real_derivative(log, real_inverse(x), atreal(x)) = L.has_real_derivative_log(hx)
+    dm: has_real_derivative(lambda x1: y * log(x1), y * real_inverse(x), atreal(x)) = L.has_real_derivative_lmul_atreal(dl)
+    de: has_real_derivative(exp, exp(y * log(x)), atreal(y * log(x))) = L.has_real_derivative_exp
+    d: has_real_derivative(lambda x1: exp(y * log(x1)), exp(y * log(x)) * (y * real_inverse(x)), atreal(x)) = L.real_diff_chain_atreal(dm, de)
+    ex: exp(log(x)) == x = L.exp_log
+    rx: power(exp(log(x)), y) == exp(log(x) * y) = L.rpow_exp
+    comx: y * log(x) == log(x) * y = ring
+    px: exp(y * log(x)) == power(x, y) = by((comx, rx, ex))
+    s: power(x, y - 1) == power(x, y) / power(x, real(1)) = L.rpow_sub(hx)
+    one: power(x, real(1)) == x = L.rpow_1
+    s2: (power(x, y - 1) == power(x, y) / x == power(x, y) * real_inverse(x)) = by((s, one), L.real_divide_def)
+    num: (exp(y * log(x)) * (y * real_inverse(x)) == power(x, y) * (y * real_inverse(x)) == y * (power(x, y) * real_inverse(x))
+          == y * power(x, y - 1)) = by(px, ring, s2)
+    d2: has_real_derivative(lambda x1: exp(y * log(x1)), y * power(x, y - 1), atreal(x)) = by(num, d)
+    return by(L.has_real_derivative_transform_atreal, hx, same, d2)
+
+
+@theorem(theory="transcendentals")
+def has_real_derivative_rpow_right(a: real, x: real):
+    given(ha=0 < a)
+    show(has_real_derivative(lambda x1: power(a, x1), log(a) * power(a, x), atreal(x)))
+    e1: exp(log(a)) == a = L.exp_log
+    for t in real:
+        r: power(exp(log(a)), t) == exp(log(a) * t) = L.rpow_exp
+        eq: exp(log(a) * t) == power(exp(log(a)), t) == power(a, t) = by(r, e1)
+    one: 0 < real(1) = L.real_lt_01
+    same: all(implies(abs(x1 - x) < 1, exp(log(a) * x1) == power(a, x1)) for x1 in real) = auto
+    di: has_real_derivative(lambda x1: x1, 1, atreal(x)) = L.has_real_derivative_id
+    dm: has_real_derivative(lambda x1: log(a) * x1, log(a) * 1, atreal(x)) = L.has_real_derivative_lmul_atreal(di)
+    de: has_real_derivative(exp, exp(log(a) * x), atreal(log(a) * x)) = L.has_real_derivative_exp
+    d: has_real_derivative(lambda x1: exp(log(a) * x1), exp(log(a) * x) * (log(a) * 1), atreal(x)) = L.real_diff_chain_atreal(dm, de)
+    px: exp(log(a) * x) == power(a, x) = eq
+    num: exp(log(a) * x) * (log(a) * 1) == power(a, x) * (log(a) * 1) == log(a) * power(a, x) = by(px, ring)
+    d2: has_real_derivative(lambda x1: exp(log(a) * x1), log(a) * power(a, x), atreal(x)) = by(num, d)
+    return by(L.has_real_derivative_transform_atreal, one, same, d2)
+
+
+@theorem(theory="transcendentals")
+def real_differentiable_at_rpow(x: real, y: real):
+    given(hx=0 < x)
+    show(real_differentiable(lambda x1: power(x1, y), atreal(x)))
+    d: has_real_derivative(lambda x1: power(x1, y), y * power(x, y - 1), atreal(x)) = L.has_real_derivative_rpow(hx)
+    e: any(has_real_derivative(lambda x1: power(x1, y), f1, atreal(x)) for f1 in real) = by(witness=y * power(x, y - 1))
+    return by(L.real_differentiable_def, e)
+
+
+@theorem(theory="transcendentals")
+def real_differentiable_at_rpow_right(a: real, x: real):
+    given(ha=0 < a)
+    show(real_differentiable(lambda x1: power(a, x1), atreal(x)))
+    d: has_real_derivative(lambda x1: power(a, x1), log(a) * power(a, x), atreal(x)) = L.has_real_derivative_rpow_right(ha)
+    e: any(has_real_derivative(lambda x1: power(a, x1), f1, atreal(x)) for f1 in real) = by(witness=log(a) * power(a, x))
+    return by(L.real_differentiable_def, e)
+
+
+@theorem(theory="transcendentals")
+def real_derivative_rpow(f: Fn[real, real], x: real, y: real):
+    given(hf=real_differentiable(f, atreal(x)), h0=0 < f(x))
+    show(real_derivative(lambda x1: power(f(x1), y), x) == y * power(f(x), y - 1) * real_derivative(f, x))
+    # a name for the outer function, which the chain rule can match
+    ex: any(all(g(t) == power(t, y) for t in real) for g in type(f)) = by(witness=lambda t: power(t, y))
+    g = choose(ex)
+    gd: all(g(t) == power(t, y) for t in real) = auto
+    eq: g == (lambda t: power(t, y)) = L.extension
+    d0: has_real_derivative(lambda t: power(t, y), y * power(f(x), y - 1), atreal(f(x))) = L.has_real_derivative_rpow(h0)
+    d: has_real_derivative(g, y * power(f(x), y - 1), atreal(f(x))) = by(eq, d0)
+    df: has_real_derivative(f, real_derivative(f, x), atreal(x)) = by(L.has_real_derivative_differentiable, hf)
+    c: has_real_derivative(lambda x1: g(f(x1)), y * power(f(x), y - 1) * real_derivative(f, x), atreal(x)) = L.real_diff_chain_atreal(df, d)
+    for x1 in real:
+        ev: g(f(x1)) == power(f(x1), y) = gd
+    eq2: (lambda x1: g(f(x1))) == (lambda x1: power(f(x1), y)) = L.extension
+    c2: has_real_derivative(lambda x1: power(f(x1), y), y * power(f(x), y - 1) * real_derivative(f, x), atreal(x)) = by(eq2, c)
+    return L.has_real_derivative_derivative(c2)
+
+
+@theorem(theory="transcendentals")
+def real_derivative_rpow_right(f: Fn[real, real], a: real, x: real):
+    given(hf=real_differentiable(f, atreal(x)), ha=0 < a)
+    show(real_derivative(lambda x1: power(a, f(x1)), x) == log(a) * power(a, f(x)) * real_derivative(f, x))
+    # a name for the outer function, which the chain rule can match
+    ex: any(all(g(t) == power(a, t) for t in real) for g in type(f)) = by(witness=lambda t: power(a, t))
+    g = choose(ex)
+    gd: all(g(t) == power(a, t) for t in real) = auto
+    eq: g == (lambda t: power(a, t)) = L.extension
+    d0: has_real_derivative(lambda t: power(a, t), log(a) * power(a, f(x)), atreal(f(x))) = L.has_real_derivative_rpow_right(ha)
+    d: has_real_derivative(g, log(a) * power(a, f(x)), atreal(f(x))) = by(eq, d0)
+    df: has_real_derivative(f, real_derivative(f, x), atreal(x)) = by(L.has_real_derivative_differentiable, hf)
+    c: has_real_derivative(lambda x1: g(f(x1)), log(a) * power(a, f(x)) * real_derivative(f, x), atreal(x)) = L.real_diff_chain_atreal(df, d)
+    for x1 in real:
+        ev: g(f(x1)) == power(a, f(x1)) = gd
+    eq2: (lambda x1: g(f(x1))) == (lambda x1: power(a, f(x1))) = L.extension
+    c2: has_real_derivative(lambda x1: power(a, f(x1)), log(a) * power(a, f(x)) * real_derivative(f, x), atreal(x)) = by(eq2, c)
+    return L.has_real_derivative_derivative(c2)
+
+
+@theorem(theory="transcendentals")
+def real_differentiable_real_pow_atreal(f: Fn[real, real], p: Fn[real, real], x: real):
+    given(hf=real_differentiable(f, atreal(x)), hp=real_differentiable(p, atreal(x)), h0=f(x) > 0)
+    show(real_differentiable(lambda x1: power(f(x1), p(x1)), atreal(x)))
+    pos: 0 < f(x) = by(linarith, h0)
+    c: real_continuous(f, atreal(x)) = L.real_differentiable_imp_continuous_atreal(hf)
+    eps: all(implies(0 < e, any(0 < d and all(implies(abs(t - x) < d, abs(f(t) - f(x)) < e) for t in real) for d in real)) for e in real) = by(L.real_continuous_atreal1, c)
+    ex: any(0 < d and all(implies(abs(t - x) < d, abs(f(t) - f(x)) < f(x)) for t in real) for d in real) = by(eps, pos)
+    d0 = choose(ex)
+    dpos: 0 < d0 = L.conjD1
+    dall: all(implies(abs(t - x) < d0, abs(f(t) - f(x)) < f(x)) for t in real) = L.conjD2
+    for t in real:
+        if abs(t - x) < d0:
+            near: abs(f(t) - f(x)) < f(x) = dall
+            ft: 0 < f(t) = by(arith, near)
+            e1: exp(log(f(t))) == f(t) = L.exp_log
+            r: power(exp(log(f(t))), p(t)) == exp(log(f(t)) * p(t)) = L.rpow_exp
+            comm: p(t) * log(f(t)) == log(f(t)) * p(t) = ring
+            eq: exp(p(t) * log(f(t))) == power(f(t), p(t)) = by((comm, r, e1))
+    same: all(implies(abs(t - x) < d0, exp(p(t) * log(f(t))) == power(f(t), p(t))) for t in real) = auto
+    lf: real_differentiable(lambda t: log(f(t)), atreal(x)) = L.real_differentiable_at_log_compose(pos, hf)
+    m: real_differentiable(lambda t: p(t) * log(f(t)), atreal(x)) = L.real_differentiable_mul_atreal(hp, lf)
+    e: real_differentiable(lambda t: exp(p(t) * log(f(t))), atreal(x)) = L.real_differentiable_at_exp_compose(m)
+    return by(L.real_differentiable_transform_atreal, dpos, same, e)
+
+
+NEW += [
+    ("reallim_rpow", {
+        "name": "reallim_rpow_at_zero", "ty": "thm",
+        "vars": {"f": "real ⇒ real", "p": "real ⇒ real", "s": "real set", "x": "real"},
+        "prop": "real_continuous f (within (atreal x) s) ⟶ real_continuous p (within (atreal x) s) ⟶ (∀t. t ∈ s ⟶ 0 ≤ f t) ⟶ x ∈ s ⟶ f x = 0 ⟶ 0 < p x ⟶ real_continuous (λt. f t ^ p t) (within (atreal x) s)"}),
+]
+
+
+@theorem(theory="transcendentals")
+def reallim_rpow_at_zero(f: Fn[real, real], p: Fn[real, real], s: Set[real], x: real):
+    given(cf=real_continuous(f, within(atreal(x), s)), cp=real_continuous(p, within(atreal(x), s)),
+          hf=all(implies(t in s, 0 <= f(t)) for t in real), hx=x in s, z=f(x) == 0, hp=0 < p(x))
+    show(real_continuous(lambda t: power(f(t), p(t)), within(atreal(x), s)))
+    q: any(q == p(x) / 2 for q in real) = by(witness=p(x) / 2)
+    q = choose(q)
+    qd: q == p(x) / 2 = auto
+    qpos: 0 < q = by(arith, hp, qd)
+    ef: all(implies(0 < e, any(0 < d and all(implies(t in s, implies(abs(t - x) < d, abs(f(t) - f(x)) < e)) for t in real) for d in real)) for e in real) = by(L.real_continuous_withinreal1, cf)
+    ep: all(implies(0 < e, any(0 < d and all(implies(t in s, implies(abs(t - x) < d, abs(p(t) - p(x)) < e)) for t in real) for d in real)) for e in real) = by(L.real_continuous_withinreal1, cp)
+    zx: power(f(x), p(x)) == power(real(0), p(x)) == 0 = by(z, (L.rpow_zero, L.if_not_P))
+    for e in real:
+        if 0 < e:
+            he: 0 < e
+            # u = e ^ (1 / q), so that u ^ q = e
+            dpos: 0 < power(e, 1 / q) = by(L.rpow_pos_lt, he)
+            qn: ~(q == 0) = by(arith, qpos)
+            uq: 1 / q * q == 1 = by(L.real_div_rmul, qn)
+            he0: 0 <= e = by(linarith, he)
+            back: power(power(e, 1 / q), q) == power(e, 1 / q * q) == power(e, real(1)) == e = by(L.rpow_rpow, uq, L.rpow_1)
+            if power(e, 1 / q) <= 1:
+                c1: power(e, 1 / q) <= 1
+                c2: power(e, 1 / q) <= power(e, 1 / q) = L.real_le_refl
+                cc: 0 < power(e, 1 / q) and power(e, 1 / q) <= 1 and power(e, 1 / q) <= power(e, 1 / q) = by(auto, dpos, c1, c2)
+                ew: any(0 < w and w <= 1 and w <= power(e, 1 / q) for w in real) = by(witness=power(e, 1 / q))
+            else:
+                n1: ~(power(e, 1 / q) <= 1)
+                c3: 1 <= power(e, 1 / q) = by(linarith, n1)
+                cc2: 0 < real(1) and real(1) <= 1 and 1 <= power(e, 1 / q) = by(auto, c3)
+                ew: any(0 < w and w <= 1 and w <= power(e, 1 / q) for w in real) = by(witness=real(1))
+            w = choose(ew)
+            wpos: 0 < w = auto
+            w1: w <= 1 = auto
+            wu: w <= power(e, 1 / q) = auto
+            x1: any(0 < d and all(implies(t in s, implies(abs(t - x) < d, abs(f(t) - f(x)) < w)) for t in real) for d in real) = by(ef, wpos)
+            d1 = choose(x1)
+            d1pos: 0 < d1 = L.conjD1
+            d1all: all(implies(t in s, implies(abs(t - x) < d1, abs(f(t) - f(x)) < w)) for t in real) = L.conjD2
+            x2: any(0 < d and all(implies(t in s, implies(abs(t - x) < d, abs(p(t) - p(x)) < q)) for t in real) for d in real) = by(ep, qpos)
+            d2 = choose(x2)
+            d2pos: 0 < d2 = L.conjD1
+            d2all: all(implies(t in s, implies(abs(t - x) < d2, abs(p(t) - p(x)) < q)) for t in real) = L.conjD2
+            if d1 <= d2:
+                k1: d1 <= d2
+                k2: d1 <= d1 = L.real_le_refl
+                cc3: 0 < d1 and d1 <= d1 and d1 <= d2 = by(auto, d1pos, k1, k2)
+                md: any(0 < d and d <= d1 and d <= d2 for d in real) = by(witness=d1)
+            else:
+                n2: ~(d1 <= d2)
+                k3: d2 <= d1 = by(linarith, n2)
+                k4: d2 <= d2 = L.real_le_refl
+                cc4: 0 < d2 and d2 <= d1 and d2 <= d2 = by(auto, d2pos, k3, k4)
+                md: any(0 < d and d <= d1 and d <= d2 for d in real) = by(witness=d2)
+            d = choose(md)
+            mpos: 0 < d = auto
+            m1: d <= d1 = auto
+            m2: d <= d2 = auto
+            for t in real:
+                if t in s:
+                    ts: t in s
+                    if abs(t - x) < d:
+                        td: abs(t - x) < d
+                        a1: abs(t - x) < d1 = by(linarith, td, m1)
+                        a2: abs(t - x) < d2 = by(linarith, td, m2)
+                        near: abs(f(t) - f(x)) < w = d1all
+                        pn: abs(p(t) - p(x)) < q = d2all
+                        t0: 0 <= f(t) = hf
+                        tw: f(t) < w = by(arith, near, z, t0)
+                        t1: f(t) <= 1 = by(linarith, tw, w1)
+                        pq: q <= p(t) = by(arith, pn, qd)
+                        pt0: 0 < p(t) = by(linarith, pq, qpos)
+                        tu: f(t) < power(e, 1 / q) = by(linarith, tw, wu)
+                        v1: power(f(t), q) < power(power(e, 1 / q), q) = by(L.rpow_lt2, t0, tu, qpos)
+                        v2: power(f(t), q) < e = by(back, v1)
+                        v0: 0 <= power(f(t), p(t)) = by(L.rpow_pos_le, t0)
+                        if f(t) == 0:
+                            zt: f(t) == 0
+                            pn0: ~(p(t) == 0) = by(arith, pt0)
+                            val: power(f(t), p(t)) == power(real(0), p(t)) == 0 = by(zt, (L.rpow_zero, L.if_not_P))
+                            res: abs(power(f(t), p(t)) - power(f(x), p(x))) < e = by(arith, val, zx, he)
+                        else:
+                            nz: ~(f(t) == 0)
+                            tpos: 0 < f(t) = by(arith, nz, t0)
+                            mono: power(f(t), p(t)) <= power(f(t), q) = by(L.rpow_mono_inv, tpos, t1, pq)
+                            res: abs(power(f(t), p(t)) - power(f(x), p(x))) < e = by(arith, mono, v2, v0, zx)
+            tall: all(implies(t in s, implies(abs(t - x) < d, abs(power(f(t), p(t)) - power(f(x), p(x))) < e)) for t in real)
+            both: 0 < d and all(implies(t in s, implies(abs(t - x) < d, abs(power(f(t), p(t)) - power(f(x), p(x))) < e)) for t in real) = by(L.conjI, mpos, tall)
+            g: any(0 < d0 and all(implies(t in s, implies(abs(t - x) < d0, abs(power(f(t), p(t)) - power(f(x), p(x))) < e)) for t in real) for d0 in real) = by(witness=d)
+    return L.real_continuous_withinreal1
+
+
+@theorem(theory="transcendentals")
+def real_continuous_on_real_pow2(f: Fn[real, real], p: Fn[real, real], s: Set[real]):
+    given(hf=real_continuous_on(f, s), hp=real_continuous_on(p, s), h=all(implies(x in s, f(x) > 0) for x in real))
+    show(real_continuous_on(lambda x: power(f(x), p(x)), s))
+    hf1: all(implies(x in s, real_continuous(f, within(atreal(x), s))) for x in real) = by(L.real_continuous_on_eq_continuous_within, hf)
+    hp1: all(implies(x in s, real_continuous(p, within(atreal(x), s))) for x in real) = by(L.real_continuous_on_eq_continuous_within, hp)
+    for x in real:
+        if x in s:
+            cf: real_continuous(f, within(atreal(x), s)) = hf1
+            cp: real_continuous(p, within(atreal(x), s)) = hp1
+            fx: f(x) > 0 = h
+            pos: 0 < f(x) = by(linarith, fx)
+            tf: tendsto_real(f, f(x), within(atreal(x), s)) = by(L.real_continuous_withinreal, cf)
+            tp: tendsto_real(p, p(x), within(atreal(x), s)) = by(L.real_continuous_withinreal, cp)
+            l: tendsto_real(lambda t: power(f(t), p(t)), power(f(x), p(x)), within(atreal(x), s)) = L.reallim_rpow_compose(tf, tp, pos)
+            c: real_continuous(lambda t: power(f(t), p(t)), within(atreal(x), s)) = by(L.real_continuous_withinreal, l)
+    return L.real_continuous_on_eq_continuous_within
+
+
+@theorem(theory="transcendentals")
+def real_continuous_on_real_pow(p: Fn[real, real], f: Fn[real, real], s: Set[real]):
+    given(hp=real_continuous_on(p, s), hf=real_continuous_on(f, s), h=all(implies(x in s, p(x) > 0) for x in real),
+          h0=all(implies(x in s, f(x) >= 0) for x in real))
+    show(real_continuous_on(lambda x: power(f(x), p(x)), s))
+    hf1: all(implies(x in s, real_continuous(f, within(atreal(x), s))) for x in real) = by(L.real_continuous_on_eq_continuous_within, hf)
+    hp1: all(implies(x in s, real_continuous(p, within(atreal(x), s))) for x in real) = by(L.real_continuous_on_eq_continuous_within, hp)
+    for t in real:
+        if t in s:
+            a: f(t) >= 0 = h0
+            b: 0 <= f(t) = by(linarith, a)
+    nonneg: all(implies(t in s, 0 <= f(t)) for t in real)
+    for x in real:
+        if x in s:
+            xs: x in s
+            cf: real_continuous(f, within(atreal(x), s)) = hf1
+            cp: real_continuous(p, within(atreal(x), s)) = hp1
+            px: p(x) > 0 = h
+            ppos: 0 < p(x) = by(linarith, px)
+            fx: 0 <= f(x) = nonneg
+            if f(x) == 0:
+                z: f(x) == 0
+                c: real_continuous(lambda t: power(f(t), p(t)), within(atreal(x), s)) = L.reallim_rpow_at_zero(cf, cp, nonneg, xs, z, ppos)
+            else:
+                nz: ~(f(x) == 0)
+                pos: 0 < f(x) = by(arith, nz, fx)
+                tf: tendsto_real(f, f(x), within(atreal(x), s)) = by(L.real_continuous_withinreal, cf)
+                tp: tendsto_real(p, p(x), within(atreal(x), s)) = by(L.real_continuous_withinreal, cp)
+                l: tendsto_real(lambda t: power(f(t), p(t)), power(f(x), p(x)), within(atreal(x), s)) = L.reallim_rpow_compose(tf, tp, pos)
+                c: real_continuous(lambda t: power(f(t), p(t)), within(atreal(x), s)) = by(L.real_continuous_withinreal, l)
+    return L.real_continuous_on_eq_continuous_within
+
+
+@theorem(theory="transcendentals")
+def real_continuous_on_real_neg1_pow(f: Fn[real, real], s: Set[real]):
+    given(hf=real_continuous_on(f, s), h=all(implies(x in s, f(x) < 0) for x in real))
+    show(real_continuous_on(lambda x: power(f(x), -real(1)), s))
+    for x in real:
+        if x in s:
+            a: f(x) < 0 = h
+            b: ~(f(x) == 0) = by(arith, a)
+    nz: all(implies(x in s, ~(f(x) == 0)) for x in real)
+    c: real_continuous_on(lambda x: real_inverse(f(x)), s) = L.real_continuous_on_inv(hf, nz)
+    for x in real:
+        if x in s:
+            e: real_inverse(f(x)) == power(f(x), -real(1)) = L.rpow_neg_one
     return L.real_continuous_on_eq
