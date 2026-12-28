@@ -2633,3 +2633,235 @@ def is_realinterval_limit_point(d: real, s: Set[real], x: real):
     zd: abs(z - x) < d = linarith(az, td)
     res: z in s and 0 < abs(z - x) and abs(z - x) < d = by(auto, zs, zp, zd)
     return by(witness=z)
+
+
+# Continuity, midpoint convexity, powers and reciprocals; monotonicity of continuous functions.
+
+NEW += [
+    ("real_segment_param_in", {"name": "real_interval_between", "ty": "thm",
+                               "vars": {"a": "real", "b": "real", "s": "real set", "t": "real"},
+                               "prop": "is_realinterval s ⟶ a ∈ s ⟶ b ∈ s ⟶ a ≤ t ⟶ t ≤ b ⟶ t ∈ s"}),
+    ("real_interval_between", {"name": "real_injective_between", "ty": "thm",
+                               "vars": {"a": "real", "b": "real", "c": "real", "f": "real ⇒ real", "s": "real set"},
+                               "prop": "real_continuous_on f s ⟶ is_realinterval s ⟶ (∀x. ∀y. x ∈ s ⟶ y ∈ s ⟶ f x = f y ⟶ x = y) ⟶ a ∈ s ⟶ c ∈ s ⟶ a < b ⟶ b < c ⟶ f a < f b ∧ f b < f c ∨ f c < f b ∧ f b < f a"}),
+    ("real_injective_between", {"name": "real_injective_extend", "ty": "thm",
+                                "vars": {"a": "real", "b": "real", "f": "real ⇒ real", "p": "real", "q": "real", "s": "real set"},
+                                "prop": "real_continuous_on f s ⟶ is_realinterval s ⟶ (∀x. ∀y. x ∈ s ⟶ y ∈ s ⟶ f x = f y ⟶ x = y) ⟶ p ∈ s ⟶ q ∈ s ⟶ p ≤ a ⟶ a < b ⟶ b ≤ q ⟶ f a < f b ⟷ f p < f q"}),
+    ("real_convex_on_imp_jensen", {"name": "real_convex_lipschitz_step", "ty": "thm",
+                                   "vars": {"M": "real", "a": "real", "b": "real", "f": "real ⇒ real", "s": "real set", "t": "real", "x": "real", "y": "real"},
+                                   "prop": "real_convex_on f s ⟶ a ∈ s ⟶ b ∈ s ⟶ x ∈ s ⟶ y ∈ s ⟶ b = 2 * x - a ⟶ 0 ≤ t ⟶ t ≤ 1 ⟶ y = (1 - t) * x + t * a ⟶ f a - f x ≤ M ⟶ f b - f x ≤ M ⟶ abs (f y - f x) ≤ t * M"}),
+]
+
+
+@theorem(theory="realseries")
+def real_interval_between(a: real, b: real, s: Set[real], t: real):
+    given(hs=is_realinterval(s), ha=a in s, hb=b in s, at=a <= t, tb=t <= b)
+    show(t in s)
+    hs1: all(all(all(implies(p in s, implies(q in s, implies(p <= c, implies(c <= q, c in s)))) for c in real) for q in real) for p in real) = by(L.is_realinterval_def, hs)
+    return by(hs1, ha, hb, at, tb)
+
+
+@theorem(theory="realseries")
+def real_injective_between(a: real, b: real, c: real, f: Fn[real, real], s: Set[real]):
+    given(hf=real_continuous_on(f, s), hs=is_realinterval(s),
+          inj=all(all(implies(x in s, implies(y in s, implies(f(x) == f(y), x == y))) for y in real) for x in real),
+          ha=a in s, hc=c in s, ab=a < b, bc=b < c)
+    show((f(a) < f(b) and f(b) < f(c)) or (f(c) < f(b) and f(b) < f(a)))
+    al: a <= b = linarith(ab)
+    bl: b <= c = linarith(bc)
+    hb: b in s = L.real_interval_between(hs, ha, hc, al, bl)
+    for p in real:
+        for q in real:
+            if p in s:
+                if q in s:
+                    for t in real:
+                        if t in real_closed_interval(p, q):
+                            tb: p <= t and t <= q = by(L.in_real_closed_interval, t in real_closed_interval(p, q))
+                            t1: p <= t = L.conjD1(tb)
+                            t2: t <= q = L.conjD2(tb)
+                            ts: t in s = L.real_interval_between(hs, p in s, q in s, t1, t2)
+                    sub: real_closed_interval(p, q) <= s = L.subsetI
+                    cpq: real_continuous_on(f, real_closed_interval(p, q)) = L.real_continuous_on_subset(hf, sub)
+    cont: all(implies(p in s, implies(q in s, real_continuous_on(f, real_closed_interval(p, q)))) for p in real for q in real) = auto
+    cab: real_continuous_on(f, real_closed_interval(a, b)) = by(cont, ha, hb)
+    cbc: real_continuous_on(f, real_closed_interval(b, c)) = by(cont, hb, hc)
+    if f(a) == f(b):
+        e1: a == b = by(inj, ha, hb, f(a) == f(b))
+        _: False = linarith(e1, ab)
+    nab: ~(f(a) == f(b)) = auto
+    if f(b) == f(c):
+        e2: b == c = by(inj, hb, hc, f(b) == f(c))
+        _: False = linarith(e2, bc)
+    nbc: ~(f(b) == f(c)) = auto
+    if f(a) < f(b):
+        if ~(f(b) < f(c)):
+            cb: f(c) < f(b) = by(arith, ~(f(b) < f(c)), nbc)
+            m = max(f(a), f(c))
+            v = (m + f(b)) / 2
+            mlt: m < f(b) = by(arith, f(a) < f(b), cb)
+            am: f(a) <= m = arith
+            cm: f(c) <= m = arith
+            v1: f(a) <= v = linarith(am, mlt)
+            v2: v <= f(b) = linarith(mlt)
+            v3: f(c) <= v = linarith(cm, mlt)
+            vb: v < f(b) = linarith(mlt)
+            p1: any(z in real_closed_interval(a, b) and f(z) == v for z in real) = L.real_ivt_increasing(al, cab, v1, v2)
+            p2: any(z in real_closed_interval(b, c) and f(z) == v for z in real) = L.real_ivt_decreasing(bl, cbc, v3, v2)
+            z, hz = choose(p1)
+            w, hw = choose(p2)
+            zi: z in real_closed_interval(a, b) = by(blast, hz)
+            fz: f(z) == v = by(blast, hz)
+            wi: w in real_closed_interval(b, c) = by(blast, hw)
+            fw: f(w) == v = by(blast, hw)
+            zb: a <= z and z <= b = by(L.in_real_closed_interval, zi)
+            wb: b <= w and w <= c = by(L.in_real_closed_interval, wi)
+            z1: a <= z = L.conjD1(zb)
+            z2: z <= b = L.conjD2(zb)
+            w1: b <= w = L.conjD1(wb)
+            w2: w <= c = L.conjD2(wb)
+            zs: z in s = L.real_interval_between(hs, ha, hb, z1, z2)
+            ws: w in s = L.real_interval_between(hs, hb, hc, w1, w2)
+            fe: f(z) == f(w) = by(fz, fw)
+            zw: z == w = by(inj, zs, ws, fe)
+            zeq: z == b = linarith(zw, z2, w1)
+            fb: f(z) == f(b) = by(zeq)
+            _: False = linarith(fb, fz, vb)
+        bc1: f(b) < f(c) = auto
+        r1: (f(a) < f(b) and f(b) < f(c)) or (f(c) < f(b) and f(b) < f(a)) = by(blast, f(a) < f(b), bc1)
+    else:
+        ba: f(b) < f(a) = by(arith, ~(f(a) < f(b)), nab)
+        if ~(f(c) < f(b)):
+            bc2: f(b) < f(c) = by(arith, ~(f(c) < f(b)), nbc)
+            m = min(f(a), f(c))
+            v = (m + f(b)) / 2
+            mlt: f(b) < m = by(arith, ba, bc2)
+            am: m <= f(a) = arith
+            cm: m <= f(c) = arith
+            v1: v <= f(a) = linarith(am, mlt)
+            v2: f(b) <= v = linarith(mlt)
+            v3: v <= f(c) = linarith(cm, mlt)
+            vb: f(b) < v = linarith(mlt)
+            p1: any(z in real_closed_interval(a, b) and f(z) == v for z in real) = L.real_ivt_decreasing(al, cab, v2, v1)
+            p2: any(z in real_closed_interval(b, c) and f(z) == v for z in real) = L.real_ivt_increasing(bl, cbc, v2, v3)
+            z, hz = choose(p1)
+            w, hw = choose(p2)
+            zi: z in real_closed_interval(a, b) = by(blast, hz)
+            fz: f(z) == v = by(blast, hz)
+            wi: w in real_closed_interval(b, c) = by(blast, hw)
+            fw: f(w) == v = by(blast, hw)
+            zb: a <= z and z <= b = by(L.in_real_closed_interval, zi)
+            wb: b <= w and w <= c = by(L.in_real_closed_interval, wi)
+            z1: a <= z = L.conjD1(zb)
+            z2: z <= b = L.conjD2(zb)
+            w1: b <= w = L.conjD1(wb)
+            w2: w <= c = L.conjD2(wb)
+            zs: z in s = L.real_interval_between(hs, ha, hb, z1, z2)
+            ws: w in s = L.real_interval_between(hs, hb, hc, w1, w2)
+            fe: f(z) == f(w) = by(fz, fw)
+            zw: z == w = by(inj, zs, ws, fe)
+            zeq: z == b = linarith(zw, z2, w1)
+            fb: f(z) == f(b) = by(zeq)
+            _: False = linarith(fb, fz, vb)
+        cb1: f(c) < f(b) = auto
+        r2: (f(a) < f(b) and f(b) < f(c)) or (f(c) < f(b) and f(b) < f(a)) = by(blast, ba, cb1)
+    return auto
+
+
+@theorem(theory="realseries")
+def real_injective_extend(a: real, b: real, f: Fn[real, real], p: real, q: real, s: Set[real]):
+    given(hf=real_continuous_on(f, s), hs=is_realinterval(s),
+          inj=all(all(implies(x in s, implies(y in s, implies(f(x) == f(y), x == y))) for y in real) for x in real),
+          hp=p in s, hq=q in s, pa=p <= a, ab=a < b, bq=b <= q)
+    show((f(a) < f(b)) == (f(p) < f(q)))
+    aq: a <= q = linarith(ab, bq)
+    ha: a in s = L.real_interval_between(hs, hp, hq, pa, aq)
+    pb: p <= b = linarith(pa, ab)
+    hb: b in s = L.real_interval_between(hs, hp, hq, pb, bq)
+    pblt: p < b = linarith(pa, ab)
+    if p < a:
+        k: (f(p) < f(a) and f(a) < f(b)) or (f(b) < f(a) and f(a) < f(p)) = L.real_injective_between(hf, hs, inj, hp, hb, p < a, ab)
+        t1: (f(a) < f(b)) == (f(p) < f(b)) = by(arith, k)
+    else:
+        e: p == a = linarith(pa, ~(p < a))
+        t2: (f(a) < f(b)) == (f(p) < f(b)) = by(e)
+    s1: (f(a) < f(b)) == (f(p) < f(b)) = auto
+    if b < q:
+        k2: (f(p) < f(b) and f(b) < f(q)) or (f(q) < f(b) and f(b) < f(p)) = L.real_injective_between(hf, hs, inj, hp, hq, pblt, b < q)
+        t3: (f(p) < f(b)) == (f(p) < f(q)) = by(arith, k2)
+    else:
+        e2: b == q = linarith(bq, ~(b < q))
+        t4: (f(p) < f(b)) == (f(p) < f(q)) = by(e2)
+    s2: (f(p) < f(b)) == (f(p) < f(q)) = auto
+    return by(s1, s2)
+
+
+@theorem(theory="realseries")
+def real_continuous_injective_iff_monotonic(f: Fn[real, real], s: Set[real]):
+    given(hf=real_continuous_on(f, s), hs=is_realinterval(s))
+    show(all(all(implies(x in s, implies(y in s, implies(f(x) == f(y), x == y))) for y in real) for x in real) == (all(all(implies(x in s, implies(y in s, implies(x < y, f(x) < f(y)))) for y in real) for x in real) or all(all(implies(x in s, implies(y in s, implies(x < y, f(y) < f(x)))) for y in real) for x in real)))
+    if all(all(implies(x in s, implies(y in s, implies(f(x) == f(y), x == y))) for y in real) for x in real):
+        inj: all(all(implies(x in s, implies(y in s, implies(f(x) == f(y), x == y))) for y in real) for x in real) = auto
+        if ~(all(all(implies(x in s, implies(y in s, implies(x < y, f(x) < f(y)))) for y in real) for x in real) or all(all(implies(x in s, implies(y in s, implies(x < y, f(y) < f(x)))) for y in real) for x in real)):
+            nu: ~all(all(implies(x in s, implies(y in s, implies(x < y, f(x) < f(y)))) for y in real) for x in real) = by(blast)
+            nd: ~all(all(implies(x in s, implies(y in s, implies(x < y, f(y) < f(x)))) for y in real) for x in real) = by(blast)
+            a1: any(any(a in s and b in s and a < b and ~(f(a) < f(b)) for b in real) for a in real) = by(blast, nu)
+            a2: any(any(c in s and d in s and c < d and ~(f(d) < f(c)) for d in real) for c in real) = by(blast, nd)
+            a, ha = choose(a1)
+            b, hb = choose(ha)
+            c, hc = choose(a2)
+            d, hd = choose(hc)
+            as1: a in s = by(blast, hb)
+            bs: b in s = by(blast, hb)
+            ab: a < b = by(blast, hb)
+            nab: ~(f(a) < f(b)) = by(blast, hb)
+            cs: c in s = by(blast, hd)
+            ds: d in s = by(blast, hd)
+            cd: c < d = by(blast, hd)
+            ncd: ~(f(d) < f(c)) = by(blast, hd)
+            p = min(a, c)
+            q = max(b, d)
+            if a <= c:
+                e1: p == a = arith
+                m1: p in s = by(e1, as1)
+            else:
+                e2: p == c = arith
+                m2: p in s = by(e2, cs)
+            ps: p in s = auto
+            if b <= d:
+                e3: q == d = arith
+                m3: q in s = by(e3, ds)
+            else:
+                e4: q == b = arith
+                m4: q in s = by(e4, bs)
+            qs: q in s = auto
+            pa: p <= a = arith
+            pc: p <= c = arith
+            bq: b <= q = arith
+            dq: d <= q = arith
+            e5: (f(a) < f(b)) == (f(p) < f(q)) = L.real_injective_extend(hf, hs, inj, ps, qs, pa, ab, bq)
+            e6: (f(c) < f(d)) == (f(p) < f(q)) = L.real_injective_extend(hf, hs, inj, ps, qs, pc, cd, dq)
+            if f(c) == f(d):
+                e7: c == d = by(inj, cs, ds, f(c) == f(d))
+                _: False = linarith(e7, cd)
+            cd2: f(c) < f(d) = by(arith, ncd, ~(f(c) == f(d)))
+            ab2: f(a) < f(b) = by(e5, e6, cd2)
+            _: False = by(blast, ab2, nab)
+        r: all(all(implies(x in s, implies(y in s, implies(x < y, f(x) < f(y)))) for y in real) for x in real) or all(all(implies(x in s, implies(y in s, implies(x < y, f(y) < f(x)))) for y in real) for x in real) = auto
+    if all(all(implies(x in s, implies(y in s, implies(x < y, f(x) < f(y)))) for y in real) for x in real) or all(all(implies(x in s, implies(y in s, implies(x < y, f(y) < f(x)))) for y in real) for x in real):
+        um: all(all(implies(x in s, implies(y in s, implies(x < y, f(x) < f(y)))) for y in real) for x in real) or all(all(implies(x in s, implies(y in s, implies(x < y, f(y) < f(x)))) for y in real) for x in real) = auto
+        for x in real:
+            for y in real:
+                if x in s:
+                    if y in s:
+                        if f(x) == f(y):
+                            if ~(x == y):
+                                if x < y:
+                                    k: f(x) < f(y) or f(y) < f(x) = by(blast, um, x in s, y in s, x < y)
+                                    _: False = by(arith, k, f(x) == f(y))
+                                else:
+                                    yx: y < x = by(arith, ~(x < y), ~(x == y))
+                                    k2: f(y) < f(x) or f(x) < f(y) = by(blast, um, x in s, y in s, yx)
+                                    _: False = by(arith, k2, f(x) == f(y))
+                            r2: x == y = auto
+        r3: all(all(implies(x in s, implies(y in s, implies(f(x) == f(y), x == y))) for y in real) for x in real) = auto
+    return by(blast)
