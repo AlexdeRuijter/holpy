@@ -2630,3 +2630,20 @@ def real_integral_real_pow_evalat_from_0(a: real, b: real, p: real):
     u: real_integral(real_closed_interval(a, b), lambda x: power(x, p)) == power(b, p + 1) / (p + 1) - power(a, p + 1) / (p + 1) = L.real_integral_unique(i)
     e: evalat(lambda x: power(x, p + 1) / (p + 1), a, b) == power(b, p + 1) / (p + 1) - power(a, p + 1) / (p + 1) = L.evalat_def
     return by((u, e))
+
+
+@theorem(theory="realintegral")
+def real_integral_eq_closed_interval(a: real, b: real, f: Fn[real, real], g: Fn[real, real]):
+    given(hab=a <= b, h=all(implies(x in real_open_interval(a, b), f(x) == g(x)) for x in real))
+    show(real_integral(real_closed_interval(a, b), lambda x: f(x)) == real_integral(real_closed_interval(a, b), lambda x: g(x)))
+    ng: real_negligible(real_closed_interval(a, b) - real_open_interval(a, b)) = L.real_integrable_frontier_interval
+    for x in real:
+        if x in real_closed_interval(a, b) - (real_closed_interval(a, b) - real_open_interval(a, b)):
+            w: x in real_closed_interval(a, b) and ~(x in real_closed_interval(a, b) - real_open_interval(a, b)) = by(auto, L.member_diff)
+            c: x in real_closed_interval(a, b) = L.conjD1(w)
+            nd: ~(x in real_closed_interval(a, b) - real_open_interval(a, b)) = L.conjD2(w)
+            m: (x in real_closed_interval(a, b) - real_open_interval(a, b)) == (x in real_closed_interval(a, b) and ~(x in real_open_interval(a, b))) = L.member_diff
+            o2: x in real_open_interval(a, b) = by(auto, m, nd, c)
+            e: f(x) == g(x) = h
+            e2: g(x) == f(x) = by(auto, e)
+    return L.real_integral_spike(ng)
