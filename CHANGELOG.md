@@ -6,6 +6,13 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- The theory `stopping_times`: stopping times in discrete time and the events up to a stopping
+  time, the first hitting time, the martingale transform, stopped martingales and submartingales,
+  Doob's optional sampling theorem (for a closed martingale at any finite stopping time, and at
+  bounded stopping times), its converse, and the gambler's ruin probability.
+
 ## [0.5.0] - 2026-12-29
 
 Every theorem of the library now has a proof that replays or a certified import: 4,720 are proved,
