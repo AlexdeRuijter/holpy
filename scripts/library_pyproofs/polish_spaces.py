@@ -803,7 +803,7 @@ def polish_seq_sup_nonneg(m: Fn[nat, "'a metric"], x: "nat ⇒ 'a", y: "nat ⇒ 
         iv1: 0 < 1 / (real(n) + 1) = L.conjD1(iv)
         iv0: 0 <= 1 / (real(n) + 1) = by(linarith, iv1)
         mn: 0 <= min(mdist(m(n), Pair(x(n), y(n))), 1 / (real(n) + 1)) = L.polish_le_min(p0, iv0)
-        tm: min(mdist(m(n), Pair(x(n), y(n))), 1 / (real(n) + 1)) <= sup({r for r in real if any(r == min(mdist(m(n), Pair(x(n), y(n))), 1 / (real(n) + 1)) for n in nat)}) = L.polish_seq_term(m, x, y, n, hx, hy)
+        tm: min(mdist(m(n), Pair(x(n), y(n))), 1 / (real(n) + 1)) <= sup({r for r in real if any(r == min(mdist(m(n), Pair(x(n), y(n))), 1 / (real(n) + 1)) for n in nat)}) = L.polish_seq_term
         nn: 0 <= sup({r for r in real if any(r == min(mdist(m(n), Pair(x(n), y(n))), 1 / (real(n) + 1)) for n in nat)}) = by(linarith, mn, tm)
     alln: all(0 <= sup({r for r in real if any(r == min(mdist(m(n), Pair(x(n), y(n))), 1 / (real(n) + 1)) for n in nat)}) for n in nat) = auto
     return alln(0)
@@ -893,8 +893,10 @@ def is_metric_space_seq_metric(m: Fn[nat, "'a metric"]):
                     xn3: x(n) in mspace(m(n)) = xs3(n)
                     yn3: y(n) in mspace(m(n)) = ys3(n)
                     sy: mdist(m(n), Pair(x(n), y(n))) == mdist(m(n), Pair(y(n), x(n))) = L.mdist_sym
-                    t1: min(mdist(m(n), Pair(x(n), y(n))), 1 / (real(n) + 1)) <= sup({r for r in real if any(r == min(mdist(m(n), Pair(y(n), x(n))), 1 / (real(n) + 1)) for n in nat)}) = by(sy, L.polish_seq_term(m, y, x, n, ys3, xs3))
-                    t2: min(mdist(m(n), Pair(y(n), x(n))), 1 / (real(n) + 1)) <= sup({r for r in real if any(r == min(mdist(m(n), Pair(x(n), y(n))), 1 / (real(n) + 1)) for n in nat)}) = by(sy, L.polish_seq_term(m, x, y, n, xs3, ys3))
+                    t1a: min(mdist(m(n), Pair(y(n), x(n))), 1 / (real(n) + 1)) <= sup({r for r in real if any(r == min(mdist(m(n), Pair(y(n), x(n))), 1 / (real(n) + 1)) for n in nat)}) = L.polish_seq_term
+                    t1: min(mdist(m(n), Pair(x(n), y(n))), 1 / (real(n) + 1)) <= sup({r for r in real if any(r == min(mdist(m(n), Pair(y(n), x(n))), 1 / (real(n) + 1)) for n in nat)}) = by(sy, t1a)
+                    t2a: min(mdist(m(n), Pair(x(n), y(n))), 1 / (real(n) + 1)) <= sup({r for r in real if any(r == min(mdist(m(n), Pair(x(n), y(n))), 1 / (real(n) + 1)) for n in nat)}) = L.polish_seq_term
+                    t2: min(mdist(m(n), Pair(y(n), x(n))), 1 / (real(n) + 1)) <= sup({r for r in real if any(r == min(mdist(m(n), Pair(x(n), y(n))), 1 / (real(n) + 1)) for n in nat)}) = by(sy, t2a)
                 a1: all(min(mdist(m(n), Pair(x(n), y(n))), 1 / (real(n) + 1)) <= sup({r for r in real if any(r == min(mdist(m(n), Pair(y(n), x(n))), 1 / (real(n) + 1)) for n in nat)}) for n in nat) = auto
                 a2: all(min(mdist(m(n), Pair(y(n), x(n))), 1 / (real(n) + 1)) <= sup({r for r in real if any(r == min(mdist(m(n), Pair(x(n), y(n))), 1 / (real(n) + 1)) for n in nat)}) for n in nat) = auto
                 s1: sup({r for r in real if any(r == min(mdist(m(n), Pair(x(n), y(n))), 1 / (real(n) + 1)) for n in nat)}) <= sup({r for r in real if any(r == min(mdist(m(n), Pair(y(n), x(n))), 1 / (real(n) + 1)) for n in nat)}) = L.polish_seq_sup_le(xs3, ys3, a1)
@@ -924,8 +926,8 @@ def is_metric_space_seq_metric(m: Fn[nat, "'a metric"]):
                         iv5: 0 < 1 / (real(n) + 1) = L.conjD1(iv4)
                         iv6: 0 <= 1 / (real(n) + 1) = by(linarith, iv5)
                         mt: min(mdist(m(n), Pair(x(n), z(n))), 1 / (real(n) + 1)) <= min(mdist(m(n), Pair(x(n), y(n))), 1 / (real(n) + 1)) + min(mdist(m(n), Pair(y(n), z(n))), 1 / (real(n) + 1)) = L.polish_min_triangle(tr, g1, g2, iv6)
-                        t3: min(mdist(m(n), Pair(x(n), y(n))), 1 / (real(n) + 1)) <= sup({r for r in real if any(r == min(mdist(m(n), Pair(x(n), y(n))), 1 / (real(n) + 1)) for n in nat)}) = L.polish_seq_term(m, x, y, n, xs4, ys4)
-                        t4: min(mdist(m(n), Pair(y(n), z(n))), 1 / (real(n) + 1)) <= sup({r for r in real if any(r == min(mdist(m(n), Pair(y(n), z(n))), 1 / (real(n) + 1)) for n in nat)}) = L.polish_seq_term(m, y, z, n, ys4, zs4)
+                        t3: min(mdist(m(n), Pair(x(n), y(n))), 1 / (real(n) + 1)) <= sup({r for r in real if any(r == min(mdist(m(n), Pair(x(n), y(n))), 1 / (real(n) + 1)) for n in nat)}) = L.polish_seq_term
+                        t4: min(mdist(m(n), Pair(y(n), z(n))), 1 / (real(n) + 1)) <= sup({r for r in real if any(r == min(mdist(m(n), Pair(y(n), z(n))), 1 / (real(n) + 1)) for n in nat)}) = L.polish_seq_term
                         t5: min(mdist(m(n), Pair(x(n), z(n))), 1 / (real(n) + 1)) <= sup({r for r in real if any(r == min(mdist(m(n), Pair(x(n), y(n))), 1 / (real(n) + 1)) for n in nat)}) + sup({r for r in real if any(r == min(mdist(m(n), Pair(y(n), z(n))), 1 / (real(n) + 1)) for n in nat)}) = by(linarith, mt, t3, t4)
                     a3: all(min(mdist(m(n), Pair(x(n), z(n))), 1 / (real(n) + 1)) <= sup({r for r in real if any(r == min(mdist(m(n), Pair(x(n), y(n))), 1 / (real(n) + 1)) for n in nat)}) + sup({r for r in real if any(r == min(mdist(m(n), Pair(y(n), z(n))), 1 / (real(n) + 1)) for n in nat)}) for n in nat) = auto
                     s3: sup({r for r in real if any(r == min(mdist(m(n), Pair(x(n), z(n))), 1 / (real(n) + 1)) for n in nat)}) <= sup({r for r in real if any(r == min(mdist(m(n), Pair(x(n), y(n))), 1 / (real(n) + 1)) for n in nat)}) + sup({r for r in real if any(r == min(mdist(m(n), Pair(y(n), z(n))), 1 / (real(n) + 1)) for n in nat)}) = L.polish_seq_sup_le(xs4, zs4, a3)
