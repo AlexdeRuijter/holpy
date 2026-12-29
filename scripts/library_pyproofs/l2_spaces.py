@@ -979,3 +979,247 @@ def l2_measurable_complete(D: Set[Set[a]], m: "'a set ⇒ real", F: Set[Set[a]])
         t1: implies(ncauchy(V, u), implies(all(u(n) in C for n in nat), any((l in C) and nlimit(V, u, l, sequentially) for l in l2funs))) = auto(t2)
     ts: all(implies(ncauchy(V, u), implies(all(u(n) in C for n in nat), any((l in C) and nlimit(V, u, l, sequentially) for l in l2funs))) for u in l2seqs) = auto(t1)
     return by(L.ncomplete_in_def, L.conjI(subs, ts))
+
+
+# --- projection, conditional expectation, finite measures ---------------------------------------
+
+
+@theorem(theory='l2_spaces')
+def l2_indicator_in(D: Set[Set[a]], m: "'a set ⇒ real", A: Set[a]):
+    "The indicator of a set of finite measure is in L2."
+    h, aD = given(is_measure(D, m), A in D)
+    show(Fn[a, real](lambda w: real(1) if w in A else 0) in iset(l2_space(D, m)))
+    z: 0 <= real(1) = linarith
+    i1 = L.lebesgue_integral_indicator(h, aD, z)
+    for w in a:
+        if w in A:
+            y: w in A
+            y1: (real(1) if w in A else 0) == 1 = L.if_P1(y)
+            r1: (real(1) if w in A else 0) == (real(1) if w in A else 0) * (real(1) if w in A else 0) = by(auto, y1)
+        else:
+            y: ~(w in A)
+            y2: (real(1) if w in A else 0) == 0 = L.if_not_P1(y)
+            r2: (real(1) if w in A else 0) == (real(1) if w in A else 0) * (real(1) if w in A else 0) = by(auto, y2)
+        e: (real(1) if w in A else 0) == (real(1) if w in A else 0) * (real(1) if w in A else 0) = by(blast, r1, r2)
+    q: 1 * m(A) == 1 * m(A) = L.eq_refl
+    sq: has_lebesgue_integral(D, m, lambda w: (real(1) if w in A else 0) * (real(1) if w in A else 0), 1 * m(A)) = L.lint_same(i1, e, q)
+    rv: random_var(measurable_sets(D), lambda w: real(1) if w in A else 0) = L.random_var_measurable_sets(i1)
+    return l2_mem_intro(rv, sq)
+
+
+@theorem(theory='l2_spaces')
+def l2_integrable_finite(D: Set[Set[a]], m: "'a set ⇒ real", X: Fn[a, real]):
+    "On a finite measure the square integrable functions are integrable."
+    h, uD, hx = given(is_measure(D, m), Set[a].univ in D, X in iset(l2_space(D, m)))
+    show(any(has_lebesgue_integral(D, m, X, r) for r in real))
+    one = l2_indicator_in(h, uD)
+    p = L.conjD1(l2_product_integrable(hx, one))
+    r, hr = choose(p)
+    for w in a:
+        uw: w in Set[a].univ = L.member_univ
+        y1: (real(1) if w in Set[a].univ else 0) == 1 = L.if_P1(uw)
+        e1: X(w) * (real(1) if w in Set[a].univ else 0) == X(w) * 1 = by(y1)
+        e2: X(w) * 1 == X(w) = ring
+        e: X(w) * (real(1) if w in Set[a].univ else 0) == X(w) = linarith(e1, e2)
+    rf: r == r = L.eq_refl
+    res: has_lebesgue_integral(D, m, X, r) = L.lint_same(hr, e, rf)
+    return by(res, witness=r)
+
+
+@theorem(theory='l2_spaces')
+def l2_measurable_subspace(D: Set[Set[a]], m: "'a set ⇒ real", F: Set[Set[a]]):
+    "The functions of L2 measurable for a smaller sigma algebra are closed under sums and multiples, and contain a function."
+    h, sg = given(is_measure(D, m), sigma_algebra(F))
+    show(all(implies(X in {Z for Z in l2funs if (Z in iset(l2_space(D, m))) and random_var(F, Z)}, implies(Y in {Z for Z in l2funs if (Z in iset(l2_space(D, m))) and random_var(F, Z)}, X + Y in {Z for Z in l2funs if (Z in iset(l2_space(D, m))) and random_var(F, Z)})) for X in l2funs for Y in l2funs)
+        and all(implies(X in {Z for Z in l2funs if (Z in iset(l2_space(D, m))) and random_var(F, Z)}, scale(c, X) in {Z for Z in l2funs if (Z in iset(l2_space(D, m))) and random_var(F, Z)}) for c in real for X in l2funs)
+        and any(X in {Z for Z in l2funs if (Z in iset(l2_space(D, m))) and random_var(F, Z)} for X in l2funs))
+    C = {Z for Z in l2funs if (Z in iset(l2_space(D, m))) and random_var(F, Z)}
+    for X in l2funs:
+        mx: (X in C) == ((X in iset(l2_space(D, m))) and random_var(F, X)) = L.member_collect
+        for Y in l2funs:
+            my: (Y in C) == ((Y in iset(l2_space(D, m))) and random_var(F, Y)) = L.member_collect
+            ms: (X + Y in C) == ((X + Y in iset(l2_space(D, m))) and random_var(F, X + Y)) = L.member_collect
+            if X in C:
+                xc: X in C
+                if Y in C:
+                    yc: Y in C
+                    xp: (X in iset(l2_space(D, m))) and random_var(F, X) = by(mx, xc)
+                    yp: (Y in iset(l2_space(D, m))) and random_var(F, Y) = by(my, yc)
+                    s1: X + Y in iset(l2_space(D, m)) = l2_add_in(L.conjD1(xp), L.conjD1(yp))
+                    r1: random_var(F, lambda w: X(w) + Y(w)) = L.rv_add(sg, L.conjD2(xp), L.conjD2(yp))
+                    for w in a:
+                        at: (X + Y)(w) == X(w) + Y(w) = L.vec_plus_at
+                        v: X(w) + Y(w) == (X + Y)(w) = linarith(at)
+                    r2: random_var(F, X + Y) = L.rv_same(r1, v)
+                    res: X + Y in C = by(ms, L.conjI(s1, r2))
+            t: implies(X in C, implies(Y in C, X + Y in C)) = auto(res)
+        for c in real:
+            mc: (scale(c, X) in C) == ((scale(c, X) in iset(l2_space(D, m))) and random_var(F, scale(c, X))) = L.member_collect
+            if X in C:
+                xc2: X in C
+                xp2: (X in iset(l2_space(D, m))) and random_var(F, X) = by(mx, xc2)
+                s2: scale(c, X) in iset(l2_space(D, m)) = l2_scale_in(D, m, X, c)
+                r3: random_var(F, lambda w: c * X(w)) = L.rv_scale(sg, L.conjD2(xp2))
+                for w in a:
+                    at: scale(c, X)(w) == c * X(w) = L.vec_scale_at
+                    v2: c * X(w) == scale(c, X)(w) = linarith(at)
+                r4: random_var(F, scale(c, X)) = L.rv_same(r3, v2)
+                res2: scale(c, X) in C = by(mc, L.conjI(s2, r4))
+            t2: implies(X in C, scale(c, X) in C) = auto(res2)
+    a1: all(implies(X in C, implies(Y in C, X + Y in C)) for X in l2funs for Y in l2funs) = auto(t)
+    a2: all(implies(X in C, scale(c, X) in C) for c in real for X in l2funs) = auto(t2)
+
+    def zero(w: a):
+        return real(0)
+
+    g = L.measure_empty(h)
+    e0: Set[a]() in D = L.conjD1(g)
+    z1 = l2_indicator_in(h, e0)
+    for w in a:
+        ne: ~(w in Set[a]()) = L.member_empty
+        zz: (real(1) if w in Set[a]() else 0) == 0 = L.if_not_P1(ne)
+    fe: Fn[a, real](lambda w: real(1) if w in Set[a]() else 0) == Fn[a, real](lambda w: zero(w)) = L.extension(zz)
+    zin: Fn[a, real](lambda w: zero(w)) in iset(l2_space(D, m)) = by(fe, z1)
+    rz: random_var(F, lambda w: zero(w)) = L.rv_const(sg)
+    mz: (Fn[a, real](lambda w: zero(w)) in C) == ((Fn[a, real](lambda w: zero(w)) in iset(l2_space(D, m))) and random_var(F, lambda w: zero(w))) = L.member_collect
+    zc: Fn[a, real](lambda w: zero(w)) in C = by(mz, L.conjI(zin, rz))
+    a3: any(X in C for X in l2funs) = by(zc, witness=lambda w: zero(w))
+    return L.conjI(a1, L.conjI(a2, a3))
+
+
+@theorem(theory='l2_spaces')
+def l2_projection(D: Set[Set[a]], m: "'a set ⇒ real", F: Set[Set[a]], X: Fn[a, real]):
+    "The projection of L2 onto the functions of a smaller sigma algebra: the error is orthogonal to all of them."
+    h, sg, sub, hx = given(is_measure(D, m), sigma_algebra(F), all(implies(A in F, A in measurable_sets(D)) for A in l2sets), X in iset(l2_space(D, m)))
+    show(any((Y in iset(l2_space(D, m))) and random_var(F, Y) and all(implies(Z in iset(l2_space(D, m)), implies(random_var(F, Z), inner(l2_space(D, m), X - Y, Z) == 0)) for Z in l2funs) for Y in l2funs))
+    C = {Z for Z in l2funs if (Z in iset(l2_space(D, m))) and random_var(F, Z)}
+    H = l2_space(D, m)
+    isp: is_ispace(H) = is_ispace_l2_space(h)
+    sp = l2_measurable_subspace(h, sg)
+    adds = L.conjD1(sp)
+    scls = L.conjD1(L.conjD2(sp))
+    ne: any(Z in C for Z in l2funs) = L.conjD2(L.conjD2(sp))
+    for Z in l2funs:
+        mz: (Z in C) == ((Z in iset(l2_space(D, m))) and random_var(F, Z)) = L.member_collect
+        if Z in C:
+            zc: Z in C
+            zp: (Z in iset(l2_space(D, m))) and random_var(F, Z) = by(mz, zc)
+            zi: Z in iset(H) = L.conjD1(zp)
+        sb: implies(Z in C, Z in iset(H)) = auto(zi)
+    sbs: all(implies(Z in C, Z in iset(H)) for Z in l2funs) = auto(sb)
+    cv: vec_convex(C) = L.hilbert_subspace_convex(adds, scls)
+    comp: ncomplete_in(inner_nspace(H), C) = l2_measurable_complete(h, sg, sub)
+    pr = L.hilbert_projection(isp, sbs, cv, comp, ne, hx)
+    p, hp = choose(pr)
+    pc: p in C = L.conjD1(hp)
+    ineq = L.conjD2(L.conjD2(hp))
+    mp: (p in C) == ((p in iset(l2_space(D, m))) and random_var(F, p)) = L.member_collect
+    pp: (p in iset(l2_space(D, m))) and random_var(F, p) = by(mp, pc)
+    for Z in l2funs:
+        mz: (Z in C) == ((Z in iset(l2_space(D, m))) and random_var(F, Z)) = L.member_collect
+        if Z in iset(H):
+            zi: Z in iset(H)
+            if random_var(F, Z):
+                zr: random_var(F, Z)
+                zc: Z in C = by(mz, L.conjI(zi, zr))
+                o: inner(H, X - p, Z) == 0 = L.hilbert_proj_orthogonal(isp, sbs, adds, scls, hx, pc, zc, ineq)
+        t: implies(Z in iset(H), implies(random_var(F, Z), inner(H, X - p, Z) == 0)) = auto(o)
+    ts: all(implies(Z in iset(l2_space(D, m)), implies(random_var(F, Z), inner(l2_space(D, m), X - p, Z) == 0)) for Z in l2funs) = auto(t)
+    res = L.conjI(L.conjD1(pp), L.conjI(L.conjD2(pp), ts))
+    return by(res, witness=p)
+
+
+@theorem(theory='l2_spaces')
+def l2_cond_expect(M: Set[Set[a]], P: Fn[Set[a], real], F: Set[Set[a]], X: Fn[a, real], s: real):
+    "On a probability the projection of a square integrable variable is its conditional expectation."
+    h, sg, sub, rx, ex = given(prob_space(M, P), sigma_algebra(F), all(implies(A in F, A in M) for A in l2sets),
+        random_var(M, X), has_expect(M, P, lambda w: X(w) * X(w), s))
+    show(any(has_cond_expect(M, M, P, F, X, Y) and random_var(F, Y) and (Y in iset(l2_space(M, P))) and all(implies(Z in iset(l2_space(M, P)), implies(random_var(F, Z), inner(l2_space(M, P), X - Y, Z) == 0)) for Z in l2funs) for Y in l2funs))
+    pm = L.is_measure_prob_space(h)
+    g: is_measure(M, P) = L.conjD1(L.conjD1(pm))
+    um: Set[a].univ in M = L.conjD2(L.conjD1(pm))
+    msm = L.prob_space_sigma(h)
+    for A in l2sets:
+        if A in F:
+            aF: A in F
+            aM: A in M = by(sub, aF)
+            aMM: A in measurable_sets(M) = L.measure_measurable_finite(g, aM)
+        t: implies(A in F, A in measurable_sets(M)) = auto(aMM)
+    subm: all(implies(A in F, A in measurable_sets(M)) for A in l2sets) = auto(t)
+    hxs: has_lebesgue_integral(M, P, lambda w: X(w) * X(w), s) = L.conjD1(L.has_expect_lebesgue(ex))
+    for B in l2sets:
+        if B in M:
+            bM: B in M
+            bm: B in measurable_sets(M) = L.measure_measurable_finite(g, bM)
+        tm: implies(B in M, B in measurable_sets(M)) = auto(bm)
+    mss: all(implies(B in M, B in measurable_sets(M)) for B in l2sets) = auto(tm)
+    rxm: random_var(measurable_sets(M), X) = L.cond_rv_larger(rx, mss)
+    xl: X in iset(l2_space(M, P)) = l2_mem_intro(rxm, hxs)
+    pr = l2_projection(g, sg, subm, xl)
+    Y, hY = choose(pr)
+    yl: Y in iset(l2_space(M, P)) = L.conjD1(hY)
+    yf: random_var(F, Y) = L.conjD1(L.conjD2(hY))
+    orth = L.conjD2(L.conjD2(hY))
+    xi = l2_integrable_finite(g, um, xl)
+    p, hp = choose(xi)
+    yi = l2_integrable_finite(g, um, yl)
+    q, hq = choose(yi)
+    mo: measure_on(M, M, P) = L.conjD1(L.measure_on_prob(h))
+    ix: has_integral_on(M, M, P, X, p) = L.has_integral_on_intro(mo, rx, hp)
+    ry: random_var(M, Y) = L.cond_rv_larger(yf, sub)
+    iy: has_integral_on(M, M, P, Y, q) = L.has_integral_on_intro(mo, ry, hq)
+    isp: is_ispace(l2_space(M, P)) = is_ispace_l2_space(g)
+    for A in l2sets:
+        for r in real:
+            if A in F:
+                aF: A in F
+                if has_lebesgue_integral(M, P, lambda w: X(w) if w in A else 0, r):
+                    hr: has_lebesgue_integral(M, P, lambda w: X(w) if w in A else 0, r)
+                    aM: A in M = by(sub, aF)
+                    ind: Fn[a, real](lambda w: real(1) if w in A else 0) in iset(l2_space(M, P)) = l2_indicator_in(g, aM)
+                    indF: random_var(F, Fn[a, real](lambda w: real(1) if w in A else 0)) = L.rv_indicator(sg, aF)
+                    o0 = orth(Fn[a, real](lambda w: real(1) if w in A else 0))
+                    o: inner(l2_space(M, P), X - Y, Fn[a, real](lambda w: real(1) if w in A else 0)) == 0 = by(blast, o0, ind, indF)
+                    d: X - Y in iset(l2_space(M, P)) = L.hilbert_sub_in(isp, xl, yl)
+                    dp = L.conjD2(l2_product_integrable(d, ind))
+                    yp = L.conjD1(l2_product_integrable(yl, ind))
+                    v, hv = choose(yp)
+                    xpr = L.lebesgue_integral_sub(hr, hr)
+                    for w in a:
+                        if w in A:
+                            y: w in A
+                            y1: (real(1) if w in A else 0) == 1 = L.if_P1(y)
+                            y2: (X(w) if w in A else 0) == X(w) = L.if_P1(y)
+                            y3: (Y(w) if w in A else 0) == Y(w) = L.if_P1(y)
+                            a1: Y(w) * (real(1) if w in A else 0) == Y(w) * 1 = by(y1)
+                            a2: Y(w) * 1 == Y(w) = ring
+                            s1: Y(w) * (real(1) if w in A else 0) == (Y(w) if w in A else 0) = linarith(a1, a2, y3)
+                            at: (X - Y)(w) == X(w) - Y(w) = L.vec_minus_at
+                            a3: (X - Y)(w) * (real(1) if w in A else 0) == (X(w) - Y(w)) * 1 = by(y1, at)
+                            a4: (X(w) - Y(w)) * 1 == X(w) - Y(w) = ring
+                            s3: (X - Y)(w) * (real(1) if w in A else 0) + Y(w) * (real(1) if w in A else 0) == (X(w) if w in A else 0) = linarith(a3, a4, a1, a2, y2)
+                        else:
+                            y: ~(w in A)
+                            z1: (real(1) if w in A else 0) == 0 = L.if_not_P1(y)
+                            z2: (X(w) if w in A else 0) == 0 = L.if_not_P1(y)
+                            z3: (Y(w) if w in A else 0) == 0 = L.if_not_P1(y)
+                            b1: Y(w) * (real(1) if w in A else 0) == Y(w) * 0 = by(z1)
+                            b2: Y(w) * 0 == 0 = ring
+                            s4: Y(w) * (real(1) if w in A else 0) == (Y(w) if w in A else 0) = linarith(b1, b2, z3)
+                            b3: (X - Y)(w) * (real(1) if w in A else 0) == (X - Y)(w) * 0 = by(z1)
+                            b4: (X - Y)(w) * 0 == 0 = ring
+                            s5: (X - Y)(w) * (real(1) if w in A else 0) + Y(w) * (real(1) if w in A else 0) == (X(w) if w in A else 0) = linarith(b3, b4, b1, b2, z2)
+                        e1: Y(w) * (real(1) if w in A else 0) == (Y(w) if w in A else 0) = by(blast, s1, s4)
+                        e2: (X - Y)(w) * (real(1) if w in A else 0) + Y(w) * (real(1) if w in A else 0) == (X(w) if w in A else 0) = by(blast, s3, s5)
+                    sm = L.lebesgue_integral_add(dp, hv)
+                    rf: inner(l2_space(M, P), X - Y, Fn[a, real](lambda w: real(1) if w in A else 0)) + v == inner(l2_space(M, P), X - Y, Fn[a, real](lambda w: real(1) if w in A else 0)) + v = L.eq_refl
+                    sm2: has_lebesgue_integral(M, P, lambda w: X(w) if w in A else 0, inner(l2_space(M, P), X - Y, Fn[a, real](lambda w: real(1) if w in A else 0)) + v) = L.lint_same(sm, e2, rf)
+                    uq: r == inner(l2_space(M, P), X - Y, Fn[a, real](lambda w: real(1) if w in A else 0)) + v = L.lebesgue_integral_unique(hr, sm2)
+                    rv_: r == v = linarith(uq, o)
+                    ev: v == r = linarith(rv_)
+                    res: has_lebesgue_integral(M, P, lambda w: Y(w) if w in A else 0, r) = L.lint_same(hv, e1, ev)
+            t3: implies(A in F, implies(has_lebesgue_integral(M, P, lambda w: X(w) if w in A else 0, r), has_lebesgue_integral(M, P, lambda w: Y(w) if w in A else 0, r))) = auto(res)
+    cnd: all(implies(A in F, implies(has_lebesgue_integral(M, P, lambda w: X(w) if w in A else 0, r), has_lebesgue_integral(M, P, lambda w: Y(w) if w in A else 0, r))) for A in l2sets for r in real) = auto(t3)
+    ce: has_cond_expect(M, M, P, F, X, Y) = L.cond_expect_intro(sg, sub, ix, iy, yf, cnd)
+    res2 = L.conjI(ce, L.conjI(yf, L.conjI(yl, orth)))
+    return by(res2, witness=Y)
