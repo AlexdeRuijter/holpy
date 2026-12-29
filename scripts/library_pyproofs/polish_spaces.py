@@ -8,7 +8,7 @@ from typing import TypeVar
 from holpy.data.set import setT
 from holpy.kernel.type import NatType, RealType, TConst, TFun, TVar
 from holpy.pyproof import (
-    Domain, L, auto, blast, by, chain, choose, given, implies, induct, linarith, register_domain,
+    Domain, Fn, L, Pred, auto, blast, by, chain, choose, given, implies, induct, linarith, register_domain,
     ring, show, theorem)
 
 a = TypeVar("a")
@@ -54,6 +54,24 @@ def _pts_b(_compiler, _node):
 @register_domain("seq_points")
 def _seq_points(_compiler, _node):
     """``x in seq_points``: ``x`` ranges over the sequences of points."""
+    return Domain(TFun(NatType, TVar("a")))
+
+
+@register_domain("real_seqs")
+def _real_seqs(_compiler, _node):
+    """``u in real_seqs``: ``u`` ranges over the real sequences."""
+    return Domain(TFun(NatType, RealType))
+
+
+@register_domain("nat_maps")
+def _nat_maps(_compiler, _node):
+    """``r in nat_maps``: ``r`` ranges over the maps of the naturals."""
+    return Domain(TFun(NatType, NatType))
+
+
+@register_domain("pt_seqs")
+def _pt_seqs(_compiler, _node):
+    """``u in pt_seqs``: ``u`` ranges over the sequences of points."""
     return Domain(TFun(NatType, TVar("a")))
 
 
@@ -1015,6 +1033,478 @@ def polish_seq_dist_le(m: Fn[nat, "'a metric"], x: "nat ⇒ 'a", y: "nat ⇒ 'a"
     e: mdist(seq_metric(m), Pair(x, y)) == sup({r for r in real if any(r == min(mdist(m(n), Pair(x(n), y(n))), 1 / (real(n) + 1)) for n in nat)}) = L.mdist_seq_metric
     return by(e, s)
 
+
+# Convergence, coordinate by coordinate.
+
+@theorem(theory="polish_spaces")
+def polish_eventually_upto(P: "nat ⇒ nat ⇒ bool", N: nat):
+    given(h=all(eventually(lambda j: P(k, j), sequentially) for k in nat))
+    show(eventually(lambda j: all(implies(k <= N, P(k, j)) for k in nat), sequentially))
+    A = {k for k in nat if k <= N}
+    for k in nat:
+        mem: (k in A) == (k <= N) = L.member_collect
+    fin: finite(A) = L.finite_natseg_le
+    z: 0 <= N = linarith
+    in0: 0 in A = by(mem, z)
+    ne: ~(A == Set[nat]()) = by(blast, in0)
+    each: all(implies(k in A, eventually(lambda j: P(k, j), sequentially)) for k in nat) = auto
+    all1: eventually(lambda j: all(implies(k in A, P(k, j)) for k in nat), sequentially) = by(L.eventually_forall, fin, ne, each)
+    for j in nat:
+        if all(implies(k in A, P(k, j)) for k in nat):
+            hj: all(implies(k in A, P(k, j)) for k in nat) = auto
+            for k in nat:
+                if k <= N:
+                    kn: k <= N = auto
+                    ka: k in A = by(mem, kn)
+                    i: implies(k in A, P(k, j)) = hj(k)
+                    pk: P(k, j) = by(i, ka)
+            res: all(implies(k <= N, P(k, j)) for k in nat) = auto
+    imp: all(implies(all(implies(k in A, P(k, j)) for k in nat), all(implies(k <= N, P(k, j)) for k in nat)) for j in nat) = auto
+    return by(L.eventually_mono, imp, all1)
+
+
+@theorem(theory="polish_spaces")
+def limitin_seq_metric(m: Fn[nat, "'a metric"], u: "nat ⇒ nat ⇒ 'a", l: "nat ⇒ 'a"):
+    show(limitin(mtopology(seq_metric(m)), u, l, sequentially) == (l in mspace(seq_metric(m)) and eventually(lambda j: u(j) in mspace(seq_metric(m)), sequentially) and all(limitin(mtopology(m(k)), lambda j: u(j)(k), l(k), sequentially) for k in nat)))
+    sm = seq_metric(m)
+    lm: limitin(mtopology(sm), u, l, sequentially) == (l in mspace(sm) and all(implies(0 < e, eventually(lambda j: u(j) in mspace(sm) and mdist(sm, Pair(u(j), l)) < e, sequentially)) for e in real)) = L.limitin_metric
+    for k in nat:
+        lk: limitin(mtopology(m(k)), lambda j: u(j)(k), l(k), sequentially) == (l(k) in mspace(m(k)) and all(implies(0 < e, eventually(lambda j: u(j)(k) in mspace(m(k)) and mdist(m(k), Pair(u(j)(k), l(k))) < e, sequentially)) for e in real)) = L.limitin_metric
+    if limitin(mtopology(sm), u, l, sequentially):
+        h: limitin(mtopology(sm), u, l, sequentially) = auto
+        d: l in mspace(sm) and all(implies(0 < e, eventually(lambda j: u(j) in mspace(sm) and mdist(sm, Pair(u(j), l)) < e, sequentially)) for e in real) = by(lm, h)
+        ls: l in mspace(sm) = auto
+        da: all(implies(0 < e, eventually(lambda j: u(j) in mspace(sm) and mdist(sm, Pair(u(j), l)) < e, sequentially)) for e in real) = auto
+        one: 0 < real(1) = linarith
+        ev1: eventually(lambda j: u(j) in mspace(sm) and mdist(sm, Pair(u(j), l)) < real(1), sequentially) = da(real(1))
+        imp1: all(implies(u(j) in mspace(sm) and mdist(sm, Pair(u(j), l)) < real(1), u(j) in mspace(sm)) for j in nat) = auto
+        evs: eventually(lambda j: u(j) in mspace(sm), sequentially) = by(L.eventually_mono, imp1, ev1)
+        for k in nat:
+            lall: all(l(n) in mspace(m(n)) for n in nat) = by(L.polish_in_seq_mspace, ls)
+            lks: l(k) in mspace(m(k)) = lall(k)
+            for e in real:
+                if 0 < e:
+                    iv: 0 < 1 / (real(k) + 1) and 1 / (real(k) + 1) <= 1 = L.polish_inv_suc
+                    iv1: 0 < 1 / (real(k) + 1) = L.conjD1(iv)
+                    e0: 0 < e = auto
+                    f0: 0 < min(e, 1 / (real(k) + 1)) = by(linarith, e0, iv1)
+                    fe: min(e, 1 / (real(k) + 1)) <= e = L.polish_min_le_left
+                    fk: min(e, 1 / (real(k) + 1)) <= 1 / (real(k) + 1) = L.polish_min_le_right
+                    ev2: eventually(lambda j: u(j) in mspace(sm) and mdist(sm, Pair(u(j), l)) < min(e, 1 / (real(k) + 1)), sequentially) = da(min(e, 1 / (real(k) + 1)))
+                    for j in nat:
+                        if u(j) in mspace(sm) and mdist(sm, Pair(u(j), l)) < min(e, 1 / (real(k) + 1)):
+                            us: u(j) in mspace(sm) = auto
+                            dl: mdist(sm, Pair(u(j), l)) < min(e, 1 / (real(k) + 1)) = auto
+                            dk: mdist(sm, Pair(u(j), l)) < 1 / (real(k) + 1) = by(linarith, dl, fk)
+                            cc: u(j)(k) in mspace(m(k)) and l(k) in mspace(m(k)) and mdist(m(k), Pair(u(j)(k), l(k))) <= mdist(sm, Pair(u(j), l)) = L.polish_seq_coord(us, ls, dk)
+                            c1: u(j)(k) in mspace(m(k)) = auto
+                            c2: mdist(m(k), Pair(u(j)(k), l(k))) <= mdist(sm, Pair(u(j), l)) = auto
+                            c3: mdist(m(k), Pair(u(j)(k), l(k))) < e = by(linarith, c2, dl, fe)
+                            r: u(j)(k) in mspace(m(k)) and mdist(m(k), Pair(u(j)(k), l(k))) < e = auto
+                    imp2: all(implies(u(j) in mspace(sm) and mdist(sm, Pair(u(j), l)) < min(e, 1 / (real(k) + 1)), u(j)(k) in mspace(m(k)) and mdist(m(k), Pair(u(j)(k), l(k))) < e) for j in nat) = auto
+                    ev3: eventually(lambda j: u(j)(k) in mspace(m(k)) and mdist(m(k), Pair(u(j)(k), l(k))) < e, sequentially) = by(L.eventually_mono, imp2, ev2)
+            g: l(k) in mspace(m(k)) and all(implies(0 < e, eventually(lambda j: u(j)(k) in mspace(m(k)) and mdist(m(k), Pair(u(j)(k), l(k))) < e, sequentially)) for e in real) = auto
+            res: limitin(mtopology(m(k)), lambda j: u(j)(k), l(k), sequentially) = by(lk, g)
+        right: l in mspace(sm) and eventually(lambda j: u(j) in mspace(sm), sequentially) and all(limitin(mtopology(m(k)), lambda j: u(j)(k), l(k), sequentially) for k in nat) = auto
+    if l in mspace(sm) and eventually(lambda j: u(j) in mspace(sm), sequentially) and all(limitin(mtopology(m(k)), lambda j: u(j)(k), l(k), sequentially) for k in nat):
+        ls2: l in mspace(sm) = auto
+        evs2: eventually(lambda j: u(j) in mspace(sm), sequentially) = auto
+        co: all(limitin(mtopology(m(k)), lambda j: u(j)(k), l(k), sequentially) for k in nat) = auto
+        for e in real:
+            if 0 < e:
+                h2: 0 < e / 2 = linarith
+                sm1: any(1 / (real(N) + 1) < e / 2 for N in nat) = L.polish_small_inv(h2)
+                N, hN = choose(sm1)
+                for k in nat:
+                    ck: limitin(mtopology(m(k)), lambda j: u(j)(k), l(k), sequentially) = co(k)
+                    dk: l(k) in mspace(m(k)) and all(implies(0 < e, eventually(lambda j: u(j)(k) in mspace(m(k)) and mdist(m(k), Pair(u(j)(k), l(k))) < e, sequentially)) for e in real) = by(lk, ck)
+                    dk2: all(implies(0 < e, eventually(lambda j: u(j)(k) in mspace(m(k)) and mdist(m(k), Pair(u(j)(k), l(k))) < e, sequentially)) for e in real) = auto
+                    evk: eventually(lambda j: u(j)(k) in mspace(m(k)) and mdist(m(k), Pair(u(j)(k), l(k))) < e / 2, sequentially) = dk2(e / 2)
+                    for j in nat:
+                        if u(j)(k) in mspace(m(k)) and mdist(m(k), Pair(u(j)(k), l(k))) < e / 2:
+                            lt3: mdist(m(k), Pair(u(j)(k), l(k))) < e / 2 = auto
+                            le3: mdist(m(k), Pair(u(j)(k), l(k))) <= e / 2 = by(linarith, lt3)
+                    imp3: all(implies(u(j)(k) in mspace(m(k)) and mdist(m(k), Pair(u(j)(k), l(k))) < e / 2, mdist(m(k), Pair(u(j)(k), l(k))) <= e / 2) for j in nat) = auto
+                    evk2: eventually(lambda j: mdist(m(k), Pair(u(j)(k), l(k))) <= e / 2, sequentially) = by(L.eventually_mono, imp3, evk)
+                evall: all(eventually(lambda j: mdist(m(k), Pair(u(j)(k), l(k))) <= e / 2, sequentially) for k in nat) = auto
+                upto: eventually(lambda j: all(implies(k <= N, mdist(m(k), Pair(u(j)(k), l(k))) <= e / 2) for k in nat), sequentially) = L.polish_eventually_upto(evall)
+                both1: eventually(lambda j: u(j) in mspace(sm), sequentially) & eventually(lambda j: all(implies(k <= N, mdist(m(k), Pair(u(j)(k), l(k))) <= e / 2) for k in nat), sequentially) = L.conjI
+                both2: eventually(lambda j: (u(j) in mspace(sm)) & (all(implies(k <= N, mdist(m(k), Pair(u(j)(k), l(k))) <= e / 2) for k in nat)), sequentially) = L.eventually_and
+                for j in nat:
+                    if (u(j) in mspace(sm)) & (all(implies(k <= N, mdist(m(k), Pair(u(j)(k), l(k))) <= e / 2) for k in nat)):
+                        us2: u(j) in mspace(sm) = auto
+                        al: all(implies(k <= N, mdist(m(k), Pair(u(j)(k), l(k))) <= e / 2) for k in nat) = auto
+                        small: 1 / (real(N) + 1) <= e / 2 = by(linarith, hN)
+                        le: mdist(sm, Pair(u(j), l)) <= e / 2 = L.polish_seq_dist_le(us2, ls2, al, small)
+                        lt: mdist(sm, Pair(u(j), l)) < e = by(linarith, le, h2)
+                        r2: u(j) in mspace(sm) and mdist(sm, Pair(u(j), l)) < e = auto
+                imp4: all(implies((u(j) in mspace(sm)) & (all(implies(k <= N, mdist(m(k), Pair(u(j)(k), l(k))) <= e / 2) for k in nat)), u(j) in mspace(sm) and mdist(sm, Pair(u(j), l)) < e) for j in nat) = auto
+                fin: eventually(lambda j: u(j) in mspace(sm) and mdist(sm, Pair(u(j), l)) < e, sequentially) = by(L.eventually_mono, imp4, both2)
+        g2: l in mspace(sm) and all(implies(0 < e, eventually(lambda j: u(j) in mspace(sm) and mdist(sm, Pair(u(j), l)) < e, sequentially)) for e in real) = auto
+        res2: limitin(mtopology(sm), u, l, sequentially) = by(lm, g2)
+    return auto
+
+
+# Complete spaces.
+
+@theorem(theory="polish_spaces")
+def polish_le_nat_max_left(i: nat, j: nat):
+    show(i <= max(i, j))
+    if i <= j:
+        h: i <= j = auto
+        d: max(i, j) == (j if i <= j else i) = L.max_def
+        f: (j if i <= j else i) == j = L.if_P(h)
+        e: max(i, j) == j = by(d, f)
+        r1: i <= max(i, j) = by(linarith, e, h)
+    else:
+        h2: ~(i <= j) = auto
+        d2: max(i, j) == (j if i <= j else i) = L.max_def
+        f2: (j if i <= j else i) == i = L.if_not_P(h2)
+        e2: max(i, j) == i = by(d2, f2)
+        r2: i <= max(i, j) = by(linarith, e2)
+    return auto
+
+
+@theorem(theory="polish_spaces")
+def polish_le_nat_max_right(i: nat, j: nat):
+    show(j <= max(i, j))
+    if i <= j:
+        h: i <= j = auto
+        d: max(i, j) == (j if i <= j else i) = L.max_def
+        f: (j if i <= j else i) == j = L.if_P(h)
+        e: max(i, j) == j = by(d, f)
+        r1: j <= max(i, j) = by(linarith, e)
+    else:
+        h2: ~(i <= j) = auto
+        d2: max(i, j) == (j if i <= j else i) = L.max_def
+        f2: (j if i <= j else i) == i = L.if_not_P(h2)
+        e2: max(i, j) == i = by(d2, f2)
+        r2: j <= max(i, j) = by(linarith, e2, h2)
+    return auto
+
+
+@theorem(theory="polish_spaces")
+def polish_mcauchy_parts(m: "'a metric", u: Fn[nat, a]):
+    show(mcauchy(m, u) == (all(u(n) in mspace(m) for n in nat) and all(implies(0 < e, any(all(implies(N <= i, implies(N <= j, mdist(m, Pair(u(i), u(j))) < e)) for i in nat for j in nat) for N in nat)) for e in real)))
+    return L.mcauchy_def
+
+
+@theorem(theory="polish_spaces")
+def convergent_imp_mcauchy(m: "'a metric", u: Fn[nat, a], l: a):
+    given(hu=all(u(n) in mspace(m) for n in nat), h=limitin(mtopology(m), u, l, sequentially))
+    show(mcauchy(m, u))
+    d: l in mspace(m) and all(implies(0 < e, any(all(implies(N <= n, u(n) in mspace(m) and mdist(m, Pair(u(n), l)) < e) for n in nat) for N in nat)) for e in real) = by(L.polish_limitin_seq, h)
+    ls: l in mspace(m) = auto
+    dd: all(implies(0 < e, any(all(implies(N <= n, u(n) in mspace(m) and mdist(m, Pair(u(n), l)) < e) for n in nat) for N in nat)) for e in real) = auto
+    for e in real:
+        if 0 < e:
+            h2: 0 < e / 2 = linarith
+            w: any(all(implies(N <= n, u(n) in mspace(m) and mdist(m, Pair(u(n), l)) < e / 2) for n in nat) for N in nat) = dd(e / 2)
+            N, hN = choose(w)
+            for i in nat:
+                for j in nat:
+                    if N <= i:
+                        if N <= j:
+                            ni: N <= i = auto
+                            nj: N <= j = auto
+                            a1: implies(N <= i, u(i) in mspace(m) and mdist(m, Pair(u(i), l)) < e / 2) = hN(i)
+                            a2: implies(N <= j, u(j) in mspace(m) and mdist(m, Pair(u(j), l)) < e / 2) = hN(j)
+                            b1: u(i) in mspace(m) and mdist(m, Pair(u(i), l)) < e / 2 = by(a1, ni)
+                            b2: u(j) in mspace(m) and mdist(m, Pair(u(j), l)) < e / 2 = by(a2, nj)
+                            ui: u(i) in mspace(m) = auto
+                            uj: u(j) in mspace(m) = auto
+                            d1: mdist(m, Pair(u(i), l)) < e / 2 = auto
+                            d2: mdist(m, Pair(u(j), l)) < e / 2 = auto
+                            sy: mdist(m, Pair(l, u(j))) == mdist(m, Pair(u(j), l)) = L.mdist_sym
+                            tr: mdist(m, Pair(u(i), u(j))) <= mdist(m, Pair(u(i), l)) + mdist(m, Pair(l, u(j))) = L.mdist_triangle
+                            r: mdist(m, Pair(u(i), u(j))) < e = by(linarith, sy, tr, d1, d2)
+            al: all(implies(N <= i, implies(N <= j, mdist(m, Pair(u(i), u(j))) < e)) for i in nat for j in nat) = auto
+            ex: any(all(implies(M <= i, implies(M <= j, mdist(m, Pair(u(i), u(j))) < e)) for i in nat for j in nat) for M in nat) = by(al, witness=N)
+    c: all(u(n) in mspace(m) for n in nat) and all(implies(0 < e, any(all(implies(N <= i, implies(N <= j, mdist(m, Pair(u(i), u(j))) < e)) for i in nat for j in nat) for N in nat)) for e in real) = auto
+    return by(L.polish_mcauchy_parts, c)
+
+
+@theorem(theory="polish_spaces")
+def mcauchy_convergent_subsequence(m: "'a metric", u: Fn[nat, a], r: Fn[nat, nat], l: a):
+    given(hu=mcauchy(m, u), hr=all(implies(i < j, r(i) < r(j)) for i in nat for j in nat), h=limitin(mtopology(m), lambda n: u(r(n)), l, sequentially))
+    show(limitin(mtopology(m), u, l, sequentially))
+    cp: all(u(n) in mspace(m) for n in nat) and all(implies(0 < e, any(all(implies(N <= i, implies(N <= j, mdist(m, Pair(u(i), u(j))) < e)) for i in nat for j in nat) for N in nat)) for e in real) = by(L.polish_mcauchy_parts, hu)
+    um: all(u(n) in mspace(m) for n in nat) = auto
+    cc: all(implies(0 < e, any(all(implies(N <= i, implies(N <= j, mdist(m, Pair(u(i), u(j))) < e)) for i in nat for j in nat) for N in nat)) for e in real) = auto
+    d: l in mspace(m) and all(implies(0 < e, any(all(implies(N <= n, u(r(n)) in mspace(m) and mdist(m, Pair(u(r(n)), l)) < e) for n in nat) for N in nat)) for e in real) = by(L.polish_limitin_seq, h)
+    ls: l in mspace(m) = auto
+    dd: all(implies(0 < e, any(all(implies(N <= n, u(r(n)) in mspace(m) and mdist(m, Pair(u(r(n)), l)) < e) for n in nat) for N in nat)) for e in real) = auto
+    for e in real:
+        if 0 < e:
+            h2: 0 < e / 2 = linarith
+            w1: any(all(implies(N <= i, implies(N <= j, mdist(m, Pair(u(i), u(j))) < e / 2)) for i in nat for j in nat) for N in nat) = cc(e / 2)
+            w2: any(all(implies(N <= n, u(r(n)) in mspace(m) and mdist(m, Pair(u(r(n)), l)) < e / 2) for n in nat) for N in nat) = dd(e / 2)
+            N1, hN1 = choose(w1)
+            N2, hN2 = choose(w2)
+            for n in nat:
+                if N1 <= n:
+                    nn: N1 <= n = auto
+                    k = max(N1, N2)
+                    k1: N1 <= max(N1, N2) = L.polish_le_nat_max_left
+                    k2: N2 <= max(N1, N2) = L.polish_le_nat_max_right
+                    rg: max(N1, N2) <= r(max(N1, N2)) = L.seq_strict_mono_ge(hr)
+                    rk: N1 <= r(max(N1, N2)) = by(linarith, k1, rg)
+                    a1: implies(N2 <= max(N1, N2), u(r(max(N1, N2))) in mspace(m) and mdist(m, Pair(u(r(max(N1, N2))), l)) < e / 2) = hN2(max(N1, N2))
+                    b1: u(r(max(N1, N2))) in mspace(m) and mdist(m, Pair(u(r(max(N1, N2))), l)) < e / 2 = by(a1, k2)
+                    urm: u(r(max(N1, N2))) in mspace(m) = auto
+                    d2: mdist(m, Pair(u(r(max(N1, N2))), l)) < e / 2 = auto
+                    a2: implies(N1 <= n, implies(N1 <= r(max(N1, N2)), mdist(m, Pair(u(n), u(r(max(N1, N2))))) < e / 2)) = hN1(n, r(max(N1, N2)))
+                    d1: mdist(m, Pair(u(n), u(r(max(N1, N2))))) < e / 2 = by(a2, nn, rk)
+                    un: u(n) in mspace(m) = um(n)
+                    tr: mdist(m, Pair(u(n), l)) <= mdist(m, Pair(u(n), u(r(max(N1, N2))))) + mdist(m, Pair(u(r(max(N1, N2))), l)) = L.mdist_triangle
+                    res: mdist(m, Pair(u(n), l)) < e = by(linarith, tr, d1, d2)
+                    res2: u(n) in mspace(m) and mdist(m, Pair(u(n), l)) < e = auto
+            al: all(implies(N1 <= n, u(n) in mspace(m) and mdist(m, Pair(u(n), l)) < e) for n in nat) = auto
+            ex: any(all(implies(M <= n, u(n) in mspace(m) and mdist(m, Pair(u(n), l)) < e) for n in nat) for M in nat) = by(al, witness=N1)
+    g: l in mspace(m) and all(implies(0 < e, any(all(implies(N <= n, u(n) in mspace(m) and mdist(m, Pair(u(n), l)) < e) for n in nat) for N in nat)) for e in real) = auto
+    return by(L.polish_limitin_seq, g)
+
+
+@theorem(theory="polish_spaces")
+def mcomplete_real_euclidean_metric():
+    show(mcomplete(real_euclidean_metric))
+    R = real_euclidean_metric
+    for u in real_seqs:
+        if mcauchy(R, u):
+            hu: mcauchy(R, u) = auto
+            cp: all(u(n) in mspace(R) for n in nat) and all(implies(0 < e, any(all(implies(N <= i, implies(N <= j, mdist(R, Pair(u(i), u(j))) < e)) for i in nat for j in nat) for N in nat)) for e in real) = by(L.polish_mcauchy_parts, hu)
+            cc: all(implies(0 < e, any(all(implies(N <= i, implies(N <= j, mdist(R, Pair(u(i), u(j))) < e)) for i in nat for j in nat) for N in nat)) for e in real) = auto
+            one: 0 < real(1) = linarith
+            w: any(all(implies(N <= i, implies(N <= j, mdist(R, Pair(u(i), u(j))) < real(1))) for i in nat for j in nat) for N in nat) = cc(real(1))
+            N, hN = choose(w)
+            I = {n for n in nat if n <= N}
+            for n in nat:
+                mem: (n in I) == (n <= N) = L.member_collect
+            fin: finite(I) = L.finite_natseg_le
+            S = image(lambda n: abs(u(n)), I)
+            fin2: finite(image(lambda n: abs(u(n)), I)) = L.finite_image
+            Nle: N <= N = linarith
+            inN: N in I = by(mem, Nle)
+            inS: abs(u(N)) in image(lambda n: abs(u(n)), I) = L.image_collectI
+            ne: ~(image(lambda n: abs(u(n)), I) == Set[real]()) = by(blast, inS)
+            sf: sup(image(lambda n: abs(u(n)), I)) in image(lambda n: abs(u(n)), I) and all(implies(y in image(lambda n: abs(u(n)), I), y <= sup(image(lambda n: abs(u(n)), I))) for y in real) = L.sup_finite(fin2, ne)
+            top: all(implies(y in image(lambda n: abs(u(n)), I), y <= sup(image(lambda n: abs(u(n)), I))) for y in real) = L.conjD2(sf)
+            B = sup(image(lambda n: abs(u(n)), I)) + 1
+            tN: abs(u(N)) <= sup(image(lambda n: abs(u(n)), I)) = by(top, inS)
+            for n in nat:
+                if n <= N:
+                    a1: n <= N = auto
+                    an: n in I = by(mem, a1)
+                    bn: abs(u(n)) in image(lambda n: abs(u(n)), I) = L.image_collectI
+                    t1: abs(u(n)) <= sup(image(lambda n: abs(u(n)), I)) = by(top, bn)
+                    r1: abs(u(n)) <= sup(image(lambda n: abs(u(n)), I)) + 1 = by(linarith, t1)
+                else:
+                    a2: N <= n = linarith
+                    c1: implies(N <= n, implies(N <= N, mdist(R, Pair(u(n), u(N))) < real(1))) = hN(n, N)
+                    c2: mdist(R, Pair(u(n), u(N))) < real(1) = by(c1, a2, Nle)
+                    dd: mdist(R, Pair(u(n), u(N))) == abs(u(N) - u(n)) = L.mdist_real_euclidean_metric
+                    d3: abs(u(N) - u(n)) < 1 = by(linarith, c2, dd)
+                    d4: -real(1) < u(N) - u(n) and u(N) - u(n) < real(1) = by(L.real_abs_lt, d3)
+                    d5: -sup(image(lambda n: abs(u(n)), I)) <= u(N) and u(N) <= sup(image(lambda n: abs(u(n)), I)) = by(L.real_abs_bounds, tN)
+                    d6: -(sup(image(lambda n: abs(u(n)), I)) + 1) <= u(n) and u(n) <= sup(image(lambda n: abs(u(n)), I)) + 1 = by(linarith, d4, d5)
+                    r2: abs(u(n)) <= sup(image(lambda n: abs(u(n)), I)) + 1 = by(L.real_abs_bounds, d6)
+                res: abs(u(n)) <= sup(image(lambda n: abs(u(n)), I)) + 1 = auto
+            for n in nat:
+                bnd: abs(u(n)) <= sup(image(lambda n: abs(u(n)), I)) + 1 = auto
+                b2: -(sup(image(lambda n: abs(u(n)), I)) + 1) <= u(n) and u(n) <= sup(image(lambda n: abs(u(n)), I)) + 1 = by(L.real_abs_bounds, bnd)
+                e: real_closed_interval(-(sup(image(lambda n: abs(u(n)), I)) + 1), sup(image(lambda n: abs(u(n)), I)) + 1) == {p for p in real if -(sup(image(lambda n: abs(u(n)), I)) + 1) <= p and p <= sup(image(lambda n: abs(u(n)), I)) + 1} = L.real_closed_interval_def
+                c: (u(n) in {p for p in real if -(sup(image(lambda n: abs(u(n)), I)) + 1) <= p and p <= sup(image(lambda n: abs(u(n)), I)) + 1}) == (-(sup(image(lambda n: abs(u(n)), I)) + 1) <= u(n) and u(n) <= sup(image(lambda n: abs(u(n)), I)) + 1) = L.member_collect
+                mm: u(n) in real_closed_interval(-(sup(image(lambda n: abs(u(n)), I)) + 1), sup(image(lambda n: abs(u(n)), I)) + 1) = by(auto, e, c, b2)
+            inI: all(u(n) in real_closed_interval(-(sup(image(lambda n: abs(u(n)), I)) + 1), sup(image(lambda n: abs(u(n)), I)) + 1) for n in nat) = auto
+            cpt: real_compact(real_closed_interval(-(sup(image(lambda n: abs(u(n)), I)) + 1), sup(image(lambda n: abs(u(n)), I)) + 1)) = L.real_compact_interval
+            sub: any(l in real_closed_interval(-(sup(image(lambda n: abs(u(n)), I)) + 1), sup(image(lambda n: abs(u(n)), I)) + 1) and any(all(implies(i < j, r(i) < r(j)) for i in nat for j in nat) and tendsto_real(lambda n: u(r(n)), l, sequentially) for r in nat_maps) for l in real) = L.real_compact_subsequence(cpt, inI)
+            l, hl = choose(sub)
+            hl2: any(all(implies(i < j, r(i) < r(j)) for i in nat for j in nat) and tendsto_real(lambda n: u(r(n)), l, sequentially) for r in nat_maps) = auto
+            r, hr = choose(hl2)
+            rm: all(implies(i < j, r(i) < r(j)) for i in nat for j in nat) = auto
+            tr: tendsto_real(lambda n: u(r(n)), l, sequentially) = auto
+            ts: all(implies(0 < e, any(all(implies(N <= n, abs(u(r(n)) - l) < e) for n in nat) for N in nat)) for e in real) = by(L.reallim_sequentially, tr)
+            for e in real:
+                if 0 < e:
+                    w2: any(all(implies(M <= n, abs(u(r(n)) - l) < e) for n in nat) for M in nat) = ts(e)
+                    M, hM = choose(w2)
+                    for n in nat:
+                        if M <= n:
+                            mn: M <= n = auto
+                            i: implies(M <= n, abs(u(r(n)) - l) < e) = hM(n)
+                            a3: abs(u(r(n)) - l) < e = by(i, mn)
+                            dd2: mdist(R, Pair(u(r(n)), l)) == abs(l - u(r(n))) = L.mdist_real_euclidean_metric
+                            sp: mspace(R) == Set[real].univ = L.mspace_real_euclidean_metric
+                            iu: u(r(n)) in Set[real].univ = L.member_univ
+                            im: u(r(n)) in mspace(R) = by(sp, iu)
+                            a4: mdist(R, Pair(u(r(n)), l)) < e = by(linarith, dd2, a3)
+                            a5: u(r(n)) in mspace(R) and mdist(R, Pair(u(r(n)), l)) < e = auto
+                    al: all(implies(M <= n, u(r(n)) in mspace(R) and mdist(R, Pair(u(r(n)), l)) < e) for n in nat) = auto
+                    ex: any(all(implies(K <= n, u(r(n)) in mspace(R) and mdist(R, Pair(u(r(n)), l)) < e) for n in nat) for K in nat) = by(al, witness=M)
+            sp2: mspace(R) == Set[real].univ = L.mspace_real_euclidean_metric
+            lu: l in Set[real].univ = L.member_univ
+            lm: l in mspace(R) = by(sp2, lu)
+            g: l in mspace(R) and all(implies(0 < e, any(all(implies(N <= n, u(r(n)) in mspace(R) and mdist(R, Pair(u(r(n)), l)) < e) for n in nat) for N in nat)) for e in real) = auto
+            lim: limitin(mtopology(R), lambda n: u(r(n)), l, sequentially) = by(L.polish_limitin_seq, g)
+            full: limitin(mtopology(R), u, l, sequentially) = L.mcauchy_convergent_subsequence(hu, rm, lim)
+            ex3: any(limitin(mtopology(R), u, x, sequentially) for x in real) = by(full, witness=l)
+    all1: all(implies(mcauchy(R, u), any(limitin(mtopology(R), u, x, sequentially) for x in real)) for u in real_seqs) = auto
+    return by(L.mcomplete_def, all1)
+
+
+@theorem(theory="polish_spaces")
+def polish_closed_in_limit(m: "'a metric", s: Set[a], u: Fn[nat, a], l: a):
+    given(hc=closed_in(mtopology(m), s), hu=all(u(n) in s for n in nat), h=limitin(mtopology(m), u, l, sequentially))
+    show(l in s)
+    d: l in mspace(m) and all(implies(0 < e, any(all(implies(N <= n, u(n) in mspace(m) and mdist(m, Pair(u(n), l)) < e) for n in nat) for N in nat)) for e in real) = by(L.polish_limitin_seq, h)
+    ls: l in mspace(m) = auto
+    tp: topspace(mtopology(m)) == mspace(m) = L.topspace_mtopology
+    cd: s <= topspace(mtopology(m)) and open_in(mtopology(m), diff(topspace(mtopology(m)), s)) = by(L.closed_in_def, hc)
+    od: open_in(mtopology(m), diff(topspace(mtopology(m)), s)) = auto
+    od2: open_in(mtopology(m), diff(mspace(m), s)) = by(tp, od)
+    if l in s:
+        r0: l in s = auto
+    else:
+        nl: ~(l in s) = auto
+        md: (l in diff(mspace(m), s)) == (l in mspace(m) and ~(l in s)) = L.member_diff
+        ld: l in diff(mspace(m), s) = by(auto, md, ls, nl)
+        lf: l in topspace(mtopology(m)) and all(implies(open_in(mtopology(m), v) and l in v, eventually(lambda n: u(n) in v, sequentially)) for v in polish_sets) = by(L.limitin_def, h)
+        la: all(implies(open_in(mtopology(m), v) and l in v, eventually(lambda n: u(n) in v, sequentially)) for v in polish_sets) = auto
+        i: implies(open_in(mtopology(m), diff(mspace(m), s)) and l in diff(mspace(m), s), eventually(lambda n: u(n) in diff(mspace(m), s), sequentially)) = la(diff(mspace(m), s))
+        both: open_in(mtopology(m), diff(mspace(m), s)) and l in diff(mspace(m), s) = auto
+        ev: eventually(lambda n: u(n) in diff(mspace(m), s), sequentially) = by(i, both)
+        ex: any(u(n) in diff(mspace(m), s) for n in nat) = L.eventually_happens_sequentially(ev)
+        n, hn = choose(ex)
+        md2: (u(n) in diff(mspace(m), s)) == (u(n) in mspace(m) and ~(u(n) in s)) = L.member_diff
+        a1: ~(u(n) in s) = by(auto, md2, hn)
+        a2: u(n) in s = hu(n)
+        no: False = by(auto, a1, a2)
+        r1: l in s = auto
+    return auto
+
+
+@theorem(theory="polish_spaces")
+def polish_closed_in_seq(m: "'a metric", s: Set[a]):
+    given(hs=s <= mspace(m), h=all(implies(all(u(n) in s for n in nat), implies(limitin(mtopology(m), u, l, sequentially), l in s)) for u in pt_seqs for l in pts_a))
+    show(closed_in(mtopology(m), s))
+    tp: topspace(mtopology(m)) == mspace(m) = L.topspace_mtopology
+    D = diff(mspace(m), s)
+    for x in pts_a:
+        md: (x in diff(mspace(m), s)) == (x in mspace(m) and ~(x in s)) = L.member_diff
+    for x in pts_a:
+        if x in diff(mspace(m), s):
+            xd: x in diff(mspace(m), s) = auto
+            x1: x in mspace(m) and ~(x in s) = by(md, xd)
+            xm: x in mspace(m) = auto
+            xn: ~(x in s) = auto
+            if any(0 < r and mball(m, Pair(x, r)) <= diff(mspace(m), s) for r in real):
+                got: any(0 < r and mball(m, Pair(x, r)) <= diff(mspace(m), s) for r in real) = auto
+            else:
+                none: ~any(0 < r and mball(m, Pair(x, r)) <= diff(mspace(m), s) for r in real) = auto
+                for n in nat:
+                    iv: 0 < 1 / (real(n) + 1) and 1 / (real(n) + 1) <= 1 = L.polish_inv_suc
+                    iv1: 0 < 1 / (real(n) + 1) = L.conjD1(iv)
+                    if any(y in s and y in mball(m, Pair(x, 1 / (real(n) + 1))) for y in pts_a):
+                        ok: any(y in s and y in mball(m, Pair(x, 1 / (real(n) + 1))) for y in pts_a) = auto
+                    else:
+                        nok: ~any(y in s and y in mball(m, Pair(x, 1 / (real(n) + 1))) for y in pts_a) = auto
+                        for y in pts_a:
+                            if y in mball(m, Pair(x, 1 / (real(n) + 1))):
+                                yb: y in mball(m, Pair(x, 1 / (real(n) + 1))) = auto
+                                i1: (y in mball(m, Pair(x, 1 / (real(n) + 1)))) == (x in mspace(m) and y in mspace(m) and mdist(m, Pair(x, y)) < 1 / (real(n) + 1)) = L.in_mball
+                                yall: x in mspace(m) and y in mspace(m) and mdist(m, Pair(x, y)) < 1 / (real(n) + 1) = by(i1, yb)
+                                ym: y in mspace(m) = auto
+                                if y in s:
+                                    ys: y in s = auto
+                                    pr: y in s and y in mball(m, Pair(x, 1 / (real(n) + 1))) = auto
+                                    ex: any(z in s and z in mball(m, Pair(x, 1 / (real(n) + 1))) for z in pts_a) = by(pr, witness=y)
+                                    no0: False = by(auto, ex, nok)
+                                ys2: ~(y in s) = auto
+                                md3: (y in diff(mspace(m), s)) == (y in mspace(m) and ~(y in s)) = L.member_diff
+                                yd: y in diff(mspace(m), s) = by(auto, md3, ym, ys2)
+                        bs: mball(m, Pair(x, 1 / (real(n) + 1))) <= diff(mspace(m), s) = L.subsetI
+                        pr2: 0 < 1 / (real(n) + 1) and mball(m, Pair(x, 1 / (real(n) + 1))) <= diff(mspace(m), s) = auto
+                        ex2: any(0 < r and mball(m, Pair(x, r)) <= diff(mspace(m), s) for r in real) = by(pr2, witness=1 / (real(n) + 1))
+                        no1: False = by(auto, ex2, none)
+                        ok2: any(y in s and y in mball(m, Pair(x, 1 / (real(n) + 1))) for y in pts_a) = auto
+                    fin: any(y in s and y in mball(m, Pair(x, 1 / (real(n) + 1))) for y in pts_a) = auto
+                u = Fn[nat, "'a"](lambda n: Some(Pred[a](lambda y: y in s and y in mball(m, Pair(x, 1 / (real(n) + 1))))))
+                for n in nat:
+                    ex3: any(y in s and y in mball(m, Pair(x, 1 / (real(n) + 1))) for y in pts_a) = fin(n)
+                    wex3, hwex3 = choose(ex3)
+                    pick: Some(Pred[a](lambda y: y in s and y in mball(m, Pair(x, 1 / (real(n) + 1))))) in s and Some(Pred[a](lambda y: y in s and y in mball(m, Pair(x, 1 / (real(n) + 1))))) in mball(m, Pair(x, 1 / (real(n) + 1))) = L.someI(P=Pred[a](lambda y: y in s and y in mball(m, Pair(x, 1 / (real(n) + 1)))), x=wex3)
+                    us: u(n) in s = L.conjD1(pick)
+                for n in nat:
+                    ex4: any(y in s and y in mball(m, Pair(x, 1 / (real(n) + 1))) for y in pts_a) = fin(n)
+                    wex4, hwex4 = choose(ex4)
+                    pick2: Some(Pred[a](lambda y: y in s and y in mball(m, Pair(x, 1 / (real(n) + 1))))) in s and Some(Pred[a](lambda y: y in s and y in mball(m, Pair(x, 1 / (real(n) + 1))))) in mball(m, Pair(x, 1 / (real(n) + 1))) = L.someI(P=Pred[a](lambda y: y in s and y in mball(m, Pair(x, 1 / (real(n) + 1)))), x=wex4)
+                    ub: u(n) in mball(m, Pair(x, 1 / (real(n) + 1))) = L.conjD2(pick2)
+                uall: all(u(n) in s for n in nat) = auto
+                for e in real:
+                    if 0 < e:
+                        sm: any(1 / (real(N) + 1) < e for N in nat) = L.polish_small_inv
+                        N, hN = choose(sm)
+                        for n in nat:
+                            if N <= n:
+                                Nn: N <= n = auto
+                                mono: 1 / (real(n) + 1) <= 1 / (real(N) + 1) = L.polish_inv_suc_mono(Nn)
+                                b0: u(n) in mball(m, Pair(x, 1 / (real(n) + 1))) = ub(n)
+                                i2: (u(n) in mball(m, Pair(x, 1 / (real(n) + 1)))) == (x in mspace(m) and u(n) in mspace(m) and mdist(m, Pair(x, u(n))) < 1 / (real(n) + 1)) = L.in_mball
+                                al: x in mspace(m) and u(n) in mspace(m) and mdist(m, Pair(x, u(n))) < 1 / (real(n) + 1) = by(i2, b0)
+                                um: u(n) in mspace(m) = auto
+                                dl: mdist(m, Pair(x, u(n))) < 1 / (real(n) + 1) = auto
+                                sy: mdist(m, Pair(u(n), x)) == mdist(m, Pair(x, u(n))) = L.mdist_sym
+                                dr: mdist(m, Pair(u(n), x)) < e = by(linarith, sy, dl, mono, hN)
+                                pr3: u(n) in mspace(m) and mdist(m, Pair(u(n), x)) < e = auto
+                        al2: all(implies(N <= n, u(n) in mspace(m) and mdist(m, Pair(u(n), x)) < e) for n in nat) = auto
+                        ex5: any(all(implies(M <= n, u(n) in mspace(m) and mdist(m, Pair(u(n), x)) < e) for n in nat) for M in nat) = by(al2, witness=N)
+                g: x in mspace(m) and all(implies(0 < e, any(all(implies(N <= n, u(n) in mspace(m) and mdist(m, Pair(u(n), x)) < e) for n in nat) for N in nat)) for e in real) = auto
+                lim: limitin(mtopology(m), u, x, sequentially) = by(L.polish_limitin_seq, g)
+                i4: implies(all(u(n) in s for n in nat), implies(limitin(mtopology(m), u, x, sequentially), x in s)) = h(u, x)
+                xs: x in s = by(i4, uall, lim)
+                no2: False = by(auto, xs, xn)
+                got2: any(0 < r and mball(m, Pair(x, r)) <= diff(mspace(m), s) for r in real) = auto
+            res: any(0 < r and mball(m, Pair(x, r)) <= diff(mspace(m), s) for r in real) = auto
+    for x in pts_a:
+        if x in diff(mspace(m), s):
+            z1: x in diff(mspace(m), s) = auto
+            z2: x in mspace(m) and ~(x in s) = by(md, z1)
+            z3: x in mspace(m) = auto
+    Dsub: diff(mspace(m), s) <= mspace(m) = L.subsetI
+    o: diff(mspace(m), s) <= mspace(m) and all(implies(x in diff(mspace(m), s), any(0 < r and mball(m, Pair(x, r)) <= diff(mspace(m), s) for r in real)) for x in pts_a) = auto
+    od: open_in(mtopology(m), diff(mspace(m), s)) = by(L.open_in_mtopology, o)
+    od2: open_in(mtopology(m), diff(topspace(mtopology(m)), s)) = by(tp, od)
+    ss: s <= topspace(mtopology(m)) = by(tp, hs)
+    both: s <= topspace(mtopology(m)) and open_in(mtopology(m), diff(topspace(mtopology(m)), s)) = auto
+    return by(L.closed_in_def, both)
+
+
+@theorem(theory="polish_spaces")
+def polish_limitin_submetric(m: "'a metric", s: Set[a], u: Fn[nat, a], l: a):
+    given(hu=all(u(n) in s for n in nat), hl=l in s)
+    show(limitin(mtopology(submetric(m, s)), u, l, sequentially) == limitin(mtopology(m), u, l, sequentially))
+    k = submetric(m, s)
+    sp: mspace(k) == s & mspace(m) = L.mspace_submetric
+    dd: mdist(k) == mdist(m) = L.mdist_submetric
+    a1: limitin(mtopology(k), u, l, sequentially) == (l in mspace(k) and all(implies(0 < e, any(all(implies(N <= n, u(n) in mspace(k) and mdist(k, Pair(u(n), l)) < e) for n in nat) for N in nat)) for e in real)) = L.polish_limitin_seq
+    a2: limitin(mtopology(m), u, l, sequentially) == (l in mspace(m) and all(implies(0 < e, any(all(implies(N <= n, u(n) in mspace(m) and mdist(m, Pair(u(n), l)) < e) for n in nat) for N in nat)) for e in real)) = L.polish_limitin_seq
+    for n in nat:
+        us: u(n) in s = hu(n)
+        mi: (u(n) in s & mspace(m)) == (u(n) in s and u(n) in mspace(m)) = L.member_inter_iff
+        q: (u(n) in mspace(k)) == (u(n) in mspace(m)) = by(auto, sp, mi, us)
+    ml: (l in s & mspace(m)) == (l in s and l in mspace(m)) = L.member_inter_iff
+    ql: (l in mspace(k)) == (l in mspace(m)) = by(auto, sp, ml, hl)
+    for e in real:
+        for N in nat:
+            for n in nat:
+                q1: (u(n) in mspace(k)) == (u(n) in mspace(m)) = q(n)
+                q2: mdist(k, Pair(u(n), l)) == mdist(m, Pair(u(n), l)) = by(dd)
+                q3: implies(N <= n, u(n) in mspace(k) and mdist(k, Pair(u(n), l)) < e) == implies(N <= n, u(n) in mspace(m) and mdist(m, Pair(u(n), l)) < e) = by(q1, q2)
+            q4: all(implies(N <= n, u(n) in mspace(k) and mdist(k, Pair(u(n), l)) < e) for n in nat) == all(implies(N <= n, u(n) in mspace(m) and mdist(m, Pair(u(n), l)) < e) for n in nat) = by(q3)
+        q5: any(all(implies(N <= n, u(n) in mspace(k) and mdist(k, Pair(u(n), l)) < e) for n in nat) for N in nat) == any(all(implies(N <= n, u(n) in mspace(m) and mdist(m, Pair(u(n), l)) < e) for n in nat) for N in nat) = by(q4)
+    q6: all(implies(0 < e, any(all(implies(N <= n, u(n) in mspace(k) and mdist(k, Pair(u(n), l)) < e) for n in nat) for N in nat)) for e in real) == all(implies(0 < e, any(all(implies(N <= n, u(n) in mspace(m) and mdist(m, Pair(u(n), l)) < e) for n in nat) for N in nat)) for e in real) = by(q5)
+    return by(auto, a1, a2, ql, q6)
+
 NEW += [
     ('polish_rec', {'name': 'is_metric_space_submetric', 'ty': 'thm', 'vars': {'m': "'a metric", 's': "'a set"}, 'prop': 'is_metric_space (Pair (s ∩ mspace m) (mdist m))'}),
     ('is_metric_space_submetric', {'name': 'mspace_submetric', 'ty': 'thm', 'vars': {'m': "'a metric", 's': "'a set"}, 'prop': 'mspace (submetric m s) = s ∩ mspace m'}),
@@ -1052,4 +1542,15 @@ NEW += [
     ('polish_in_seq_mspace', {'name': 'mdist_seq_metric', 'ty': 'thm', 'vars': {'m': "nat ⇒ 'a metric", 'x': "nat ⇒ 'a", 'y': "nat ⇒ 'a"}, 'prop': ['mdist (seq_metric m) (Pair x y) = ', 'sup ({r. ∃n. r = min (mdist (m n) (Pair (x n) (y n))) (1 / (of_nat n + 1))})']}),
     ('mdist_seq_metric', {'name': 'polish_seq_coord', 'ty': 'thm', 'vars': {'m': "nat ⇒ 'a metric", 'x': "nat ⇒ 'a", 'y': "nat ⇒ 'a", 'n': 'nat'}, 'prop': ['x ∈ mspace (seq_metric m) ', '⟶ y ∈ mspace (seq_metric m) ', '   ⟶ mdist (seq_metric m) (Pair x y) < 1 / (of_nat n + 1) ', '      ⟶ x n ∈ mspace (m n) ∧ ', '         y n ∈ mspace (m n) ∧ ', '         mdist (m n) (Pair (x n) (y n)) ≤ mdist (seq_metric m) (Pair x y)']}),
     ('polish_seq_coord', {'name': 'polish_seq_dist_le', 'ty': 'thm', 'vars': {'m': "nat ⇒ 'a metric", 'x': "nat ⇒ 'a", 'y': "nat ⇒ 'a", 'N': 'nat', 'c': 'real'}, 'prop': ['x ∈ mspace (seq_metric m) ', '⟶ y ∈ mspace (seq_metric m) ', '   ⟶ (∀n. n ≤ N ⟶ mdist (m n) (Pair (x n) (y n)) ≤ c) ', '      ⟶ 1 / (of_nat N + 1) ≤ c ⟶ mdist (seq_metric m) (Pair x y) ≤ c']}),
+    ('polish_seq_dist_le', {'name': 'polish_eventually_upto', 'ty': 'thm', 'vars': {'P': 'nat ⇒ nat ⇒ bool', 'N': 'nat'}, 'prop': ['(∀k. eventually (λj. P k j) sequentially) ', '⟶ eventually (λj. ∀k. k ≤ N ⟶ P k j) sequentially']}),
+    ('polish_eventually_upto', {'name': 'limitin_seq_metric', 'ty': 'thm', 'vars': {'m': "nat ⇒ 'a metric", 'u': "nat ⇒ nat ⇒ 'a", 'l': "nat ⇒ 'a"}, 'prop': ['limitin (mtopology (seq_metric m)) u l sequentially ⟷ ', 'l ∈ mspace (seq_metric m) ∧ ', 'eventually (λj. u j ∈ mspace (seq_metric m)) sequentially ∧ ', '(∀k. limitin (mtopology (m k)) (λj. u j k) (l k) sequentially)']}),
+    ('limitin_seq_metric', {'name': 'polish_le_nat_max_left', 'ty': 'thm', 'vars': {'i': 'nat', 'j': 'nat'}, 'prop': 'i ≤ max i j'}),
+    ('polish_le_nat_max_left', {'name': 'polish_le_nat_max_right', 'ty': 'thm', 'vars': {'i': 'nat', 'j': 'nat'}, 'prop': 'j ≤ max i j'}),
+    ('polish_le_nat_max_right', {'name': 'polish_mcauchy_parts', 'ty': 'thm', 'vars': {'m': "'a metric", 'u': "nat ⇒ 'a"}, 'prop': ['mcauchy m u ⟷ ', '(∀n. u n ∈ mspace m) ∧ ', '(∀e. 0 < e ⟶ (∃N. ∀i. ∀j. N ≤ i ⟶ N ≤ j ⟶ mdist m (Pair (u i) (u j)) < e))']}),
+    ('polish_mcauchy_parts', {'name': 'convergent_imp_mcauchy', 'ty': 'thm', 'vars': {'m': "'a metric", 'u': "nat ⇒ 'a", 'l': "'a"}, 'prop': '(∀n. u n ∈ mspace m) ⟶ limitin (mtopology m) u l sequentially ⟶ mcauchy m u'}),
+    ('convergent_imp_mcauchy', {'name': 'mcauchy_convergent_subsequence', 'ty': 'thm', 'vars': {'m': "'a metric", 'u': "nat ⇒ 'a", 'r': 'nat ⇒ nat', 'l': "'a"}, 'prop': ['mcauchy m u ', '⟶ (∀i. ∀j. i < j ⟶ r i < r j) ', '   ⟶ limitin (mtopology m) (λn. u (r n)) l sequentially ', '      ⟶ limitin (mtopology m) u l sequentially']}),
+    ('mcauchy_convergent_subsequence', {'name': 'mcomplete_real_euclidean_metric', 'ty': 'thm', 'vars': {}, 'prop': 'mcomplete real_euclidean_metric'}),
+    ('mcomplete_real_euclidean_metric', {'name': 'polish_closed_in_limit', 'ty': 'thm', 'vars': {'m': "'a metric", 's': "'a set", 'u': "nat ⇒ 'a", 'l': "'a"}, 'prop': ['closed_in (mtopology m) s ', '⟶ (∀n. u n ∈ s) ⟶ limitin (mtopology m) u l sequentially ⟶ l ∈ s']}),
+    ('polish_closed_in_limit', {'name': 'polish_closed_in_seq', 'ty': 'thm', 'vars': {'m': "'a metric", 's': "'a set"}, 'prop': ['s ⊆ mspace m ', '⟶ (∀u. ∀l. (∀n. u n ∈ s) ⟶ limitin (mtopology m) u l sequentially ⟶ l ∈ s) ', '   ⟶ closed_in (mtopology m) s']}),
+    ('polish_closed_in_seq', {'name': 'polish_limitin_submetric', 'ty': 'thm', 'vars': {'m': "'a metric", 's': "'a set", 'u': "nat ⇒ 'a", 'l': "'a"}, 'prop': ['(∀n. u n ∈ s) ', '⟶ l ∈ s ', '   ⟶ limitin (mtopology (submetric m s)) u l sequentially ⟷ ', '      limitin (mtopology m) u l sequentially']}),
 ]
