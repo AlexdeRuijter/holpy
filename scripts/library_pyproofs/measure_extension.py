@@ -673,3 +673,181 @@ def caratheodory(H: Set[Set[a]], u: "'a set ⇒ real"):
             x: (A in H) & (u(A) == 0)
             cm: A in caratheodory_sets(H, u) = extend_car_complete(h, L.conjD1(x), L.conjD2(x))
     return L.conjI(L.conjI(sg, mo), cm)
+
+
+@theorem(theory='measure_extension')
+def extend_walk_step(n: nat):
+    "One step of the walk through the pairs of naturals, diagonal by diagonal."
+    show(((pair_fst(extend_walk(Suc(n))) + pair_snd(extend_walk(Suc(n))) == pair_fst(extend_walk(n)) + pair_snd(extend_walk(n))) & (pair_snd(extend_walk(Suc(n))) == pair_snd(extend_walk(n)) + 1)) | ((pair_fst(extend_walk(Suc(n))) + pair_snd(extend_walk(Suc(n))) == pair_fst(extend_walk(n)) + pair_snd(extend_walk(n)) + 1) & (pair_snd(extend_walk(Suc(n))) == 0)))
+    d: extend_walk(Suc(n)) == (Pair(Suc(pair_snd(extend_walk(n))), 0) if pair_fst(extend_walk(n)) == 0 else Pair(pair_fst(extend_walk(n)) - 1, Suc(pair_snd(extend_walk(n))))) = L.extend_walk_def_2
+    if pair_fst(extend_walk(n)) == 0:
+        z: pair_fst(extend_walk(n)) == 0
+        e: extend_walk(Suc(n)) == Pair(Suc(pair_snd(extend_walk(n))), 0) = by(d, L.if_P1(z))
+        e1: pair_fst(extend_walk(Suc(n))) == pair_fst(Pair(Suc(pair_snd(extend_walk(n))), 0)) == Suc(pair_snd(extend_walk(n))) = by(e, L.pair_fst_def_1)
+        e2: pair_snd(extend_walk(Suc(n))) == pair_snd(Pair(Suc(pair_snd(extend_walk(n))), 0)) == 0 = by(e, L.pair_snd_def_1)
+        s1: pair_fst(extend_walk(Suc(n))) + pair_snd(extend_walk(Suc(n))) == pair_fst(extend_walk(n)) + pair_snd(extend_walk(n)) + 1 = linarith(z, e1, e2)
+        r2 = L.conjI(s1, e2)
+        res: ((pair_fst(extend_walk(Suc(n))) + pair_snd(extend_walk(Suc(n))) == pair_fst(extend_walk(n)) + pair_snd(extend_walk(n))) & (pair_snd(extend_walk(Suc(n))) == pair_snd(extend_walk(n)) + 1)) | ((pair_fst(extend_walk(Suc(n))) + pair_snd(extend_walk(Suc(n))) == pair_fst(extend_walk(n)) + pair_snd(extend_walk(n)) + 1) & (pair_snd(extend_walk(Suc(n))) == 0)) = by(auto, r2)
+    else:
+        z: ~(pair_fst(extend_walk(n)) == 0)
+        e: extend_walk(Suc(n)) == Pair(pair_fst(extend_walk(n)) - 1, Suc(pair_snd(extend_walk(n)))) = by(d, L.if_not_P1(z))
+        e1: pair_fst(extend_walk(Suc(n))) == pair_fst(Pair(pair_fst(extend_walk(n)) - 1, Suc(pair_snd(extend_walk(n))))) == pair_fst(extend_walk(n)) - 1 = by(e, L.pair_fst_def_1)
+        e2: pair_snd(extend_walk(Suc(n))) == pair_snd(Pair(pair_fst(extend_walk(n)) - 1, Suc(pair_snd(extend_walk(n))))) == Suc(pair_snd(extend_walk(n))) = by(e, L.pair_snd_def_1)
+        pos: 0 < pair_fst(extend_walk(n)) = linarith(z)
+        s2: pair_snd(extend_walk(Suc(n))) == pair_snd(extend_walk(n)) + 1 = linarith(e2)
+        s1: pair_fst(extend_walk(Suc(n))) + pair_snd(extend_walk(Suc(n))) == pair_fst(extend_walk(n)) + pair_snd(extend_walk(n)) = linarith(e1, s2, pos)
+        r1 = L.conjI(s1, s2)
+        res: ((pair_fst(extend_walk(Suc(n))) + pair_snd(extend_walk(Suc(n))) == pair_fst(extend_walk(n)) + pair_snd(extend_walk(n))) & (pair_snd(extend_walk(Suc(n))) == pair_snd(extend_walk(n)) + 1)) | ((pair_fst(extend_walk(Suc(n))) + pair_snd(extend_walk(Suc(n))) == pair_fst(extend_walk(n)) + pair_snd(extend_walk(n)) + 1) & (pair_snd(extend_walk(Suc(n))) == 0)) = by(auto, r1)
+    return res
+
+
+@theorem(theory='measure_extension')
+def extend_walk_less(n: nat, k: nat):
+    "The walk goes through later and later pairs, ordered by diagonal and then by the second entry."
+    show((pair_fst(extend_walk(n)) + pair_snd(extend_walk(n)) < pair_fst(extend_walk(Suc(n + k))) + pair_snd(extend_walk(Suc(n + k)))) | ((pair_fst(extend_walk(n)) + pair_snd(extend_walk(n)) == pair_fst(extend_walk(Suc(n + k))) + pair_snd(extend_walk(Suc(n + k)))) & (pair_snd(extend_walk(n)) < pair_snd(extend_walk(Suc(n + k))))))
+    match k:
+        case 0:
+            st = extend_walk_step(n=n)
+            if (pair_fst(extend_walk(Suc(n))) + pair_snd(extend_walk(Suc(n))) == pair_fst(extend_walk(n)) + pair_snd(extend_walk(n))) & (pair_snd(extend_walk(Suc(n))) == pair_snd(extend_walk(n)) + 1):
+                x: (pair_fst(extend_walk(Suc(n))) + pair_snd(extend_walk(Suc(n))) == pair_fst(extend_walk(n)) + pair_snd(extend_walk(n))) & (pair_snd(extend_walk(Suc(n))) == pair_snd(extend_walk(n)) + 1)
+                x1: pair_snd(extend_walk(n)) < pair_snd(extend_walk(Suc(n))) = linarith(L.conjD2(x))
+                x2: pair_fst(extend_walk(n)) + pair_snd(extend_walk(n)) == pair_fst(extend_walk(Suc(n))) + pair_snd(extend_walk(Suc(n))) = linarith(L.conjD1(x))
+                r1 = L.conjI(x2, x1)
+                res: (pair_fst(extend_walk(n)) + pair_snd(extend_walk(n)) < pair_fst(extend_walk(Suc(n))) + pair_snd(extend_walk(Suc(n)))) | ((pair_fst(extend_walk(n)) + pair_snd(extend_walk(n)) == pair_fst(extend_walk(Suc(n))) + pair_snd(extend_walk(Suc(n)))) & (pair_snd(extend_walk(n)) < pair_snd(extend_walk(Suc(n))))) = by(auto, r1)
+            else:
+                nx: ~((pair_fst(extend_walk(Suc(n))) + pair_snd(extend_walk(Suc(n))) == pair_fst(extend_walk(n)) + pair_snd(extend_walk(n))) & (pair_snd(extend_walk(Suc(n))) == pair_snd(extend_walk(n)) + 1))
+                y: (pair_fst(extend_walk(Suc(n))) + pair_snd(extend_walk(Suc(n))) == pair_fst(extend_walk(n)) + pair_snd(extend_walk(n)) + 1) & (pair_snd(extend_walk(Suc(n))) == 0) = by(auto, st, nx)
+                r2: pair_fst(extend_walk(n)) + pair_snd(extend_walk(n)) < pair_fst(extend_walk(Suc(n))) + pair_snd(extend_walk(Suc(n))) = linarith(L.conjD1(y))
+                res: (pair_fst(extend_walk(n)) + pair_snd(extend_walk(n)) < pair_fst(extend_walk(Suc(n))) + pair_snd(extend_walk(Suc(n)))) | ((pair_fst(extend_walk(n)) + pair_snd(extend_walk(n)) == pair_fst(extend_walk(Suc(n))) + pair_snd(extend_walk(Suc(n)))) & (pair_snd(extend_walk(n)) < pair_snd(extend_walk(Suc(n))))) = by(auto, r2)
+            zz: Suc(n + 0) == Suc(n) = linarith
+            return by(zz, res)
+        case Suc(j):
+            ih = extend_walk_less(n, j)
+            st = extend_walk_step(n=Suc(n + j))
+            e: Suc(n + Suc(j)) == Suc(Suc(n + j)) = linarith
+            if (pair_fst(extend_walk(Suc(Suc(n + j)))) + pair_snd(extend_walk(Suc(Suc(n + j)))) == pair_fst(extend_walk(Suc(n + j))) + pair_snd(extend_walk(Suc(n + j)))) & (pair_snd(extend_walk(Suc(Suc(n + j)))) == pair_snd(extend_walk(Suc(n + j))) + 1):
+                x: (pair_fst(extend_walk(Suc(Suc(n + j)))) + pair_snd(extend_walk(Suc(Suc(n + j)))) == pair_fst(extend_walk(Suc(n + j))) + pair_snd(extend_walk(Suc(n + j)))) & (pair_snd(extend_walk(Suc(Suc(n + j)))) == pair_snd(extend_walk(Suc(n + j))) + 1)
+                x1 = L.conjD1(x)
+                x2 = L.conjD2(x)
+                if pair_fst(extend_walk(n)) + pair_snd(extend_walk(n)) < pair_fst(extend_walk(Suc(n + j))) + pair_snd(extend_walk(Suc(n + j))):
+                    p: pair_fst(extend_walk(n)) + pair_snd(extend_walk(n)) < pair_fst(extend_walk(Suc(n + j))) + pair_snd(extend_walk(Suc(n + j)))
+                    r1: pair_fst(extend_walk(n)) + pair_snd(extend_walk(n)) < pair_fst(extend_walk(Suc(Suc(n + j)))) + pair_snd(extend_walk(Suc(Suc(n + j)))) = linarith(p, x1)
+                    res: (pair_fst(extend_walk(n)) + pair_snd(extend_walk(n)) < pair_fst(extend_walk(Suc(Suc(n + j)))) + pair_snd(extend_walk(Suc(Suc(n + j))))) | ((pair_fst(extend_walk(n)) + pair_snd(extend_walk(n)) == pair_fst(extend_walk(Suc(Suc(n + j)))) + pair_snd(extend_walk(Suc(Suc(n + j))))) & (pair_snd(extend_walk(n)) < pair_snd(extend_walk(Suc(Suc(n + j)))))) = by(auto, r1)
+                else:
+                    np: ~(pair_fst(extend_walk(n)) + pair_snd(extend_walk(n)) < pair_fst(extend_walk(Suc(n + j))) + pair_snd(extend_walk(Suc(n + j))))
+                    q: (pair_fst(extend_walk(n)) + pair_snd(extend_walk(n)) == pair_fst(extend_walk(Suc(n + j))) + pair_snd(extend_walk(Suc(n + j)))) & (pair_snd(extend_walk(n)) < pair_snd(extend_walk(Suc(n + j)))) = by(auto, ih, np)
+                    q1: pair_fst(extend_walk(n)) + pair_snd(extend_walk(n)) == pair_fst(extend_walk(Suc(Suc(n + j)))) + pair_snd(extend_walk(Suc(Suc(n + j)))) = linarith(L.conjD1(q), x1)
+                    q2: pair_snd(extend_walk(n)) < pair_snd(extend_walk(Suc(Suc(n + j)))) = linarith(L.conjD2(q), x2)
+                    r2 = L.conjI(q1, q2)
+                    res: (pair_fst(extend_walk(n)) + pair_snd(extend_walk(n)) < pair_fst(extend_walk(Suc(Suc(n + j)))) + pair_snd(extend_walk(Suc(Suc(n + j))))) | ((pair_fst(extend_walk(n)) + pair_snd(extend_walk(n)) == pair_fst(extend_walk(Suc(Suc(n + j)))) + pair_snd(extend_walk(Suc(Suc(n + j))))) & (pair_snd(extend_walk(n)) < pair_snd(extend_walk(Suc(Suc(n + j)))))) = by(auto, r2)
+            else:
+                nx: ~((pair_fst(extend_walk(Suc(Suc(n + j)))) + pair_snd(extend_walk(Suc(Suc(n + j)))) == pair_fst(extend_walk(Suc(n + j))) + pair_snd(extend_walk(Suc(n + j)))) & (pair_snd(extend_walk(Suc(Suc(n + j)))) == pair_snd(extend_walk(Suc(n + j))) + 1))
+                y: (pair_fst(extend_walk(Suc(Suc(n + j)))) + pair_snd(extend_walk(Suc(Suc(n + j)))) == pair_fst(extend_walk(Suc(n + j))) + pair_snd(extend_walk(Suc(n + j))) + 1) & (pair_snd(extend_walk(Suc(Suc(n + j)))) == 0) = by(auto, st, nx)
+                y1 = L.conjD1(y)
+                if pair_fst(extend_walk(n)) + pair_snd(extend_walk(n)) < pair_fst(extend_walk(Suc(n + j))) + pair_snd(extend_walk(Suc(n + j))):
+                    p: pair_fst(extend_walk(n)) + pair_snd(extend_walk(n)) < pair_fst(extend_walk(Suc(n + j))) + pair_snd(extend_walk(Suc(n + j)))
+                    r3: pair_fst(extend_walk(n)) + pair_snd(extend_walk(n)) < pair_fst(extend_walk(Suc(Suc(n + j)))) + pair_snd(extend_walk(Suc(Suc(n + j)))) = linarith(p, y1)
+                    res: (pair_fst(extend_walk(n)) + pair_snd(extend_walk(n)) < pair_fst(extend_walk(Suc(Suc(n + j)))) + pair_snd(extend_walk(Suc(Suc(n + j))))) | ((pair_fst(extend_walk(n)) + pair_snd(extend_walk(n)) == pair_fst(extend_walk(Suc(Suc(n + j)))) + pair_snd(extend_walk(Suc(Suc(n + j))))) & (pair_snd(extend_walk(n)) < pair_snd(extend_walk(Suc(Suc(n + j)))))) = by(auto, r3)
+                else:
+                    np: ~(pair_fst(extend_walk(n)) + pair_snd(extend_walk(n)) < pair_fst(extend_walk(Suc(n + j))) + pair_snd(extend_walk(Suc(n + j))))
+                    q: (pair_fst(extend_walk(n)) + pair_snd(extend_walk(n)) == pair_fst(extend_walk(Suc(n + j))) + pair_snd(extend_walk(Suc(n + j)))) & (pair_snd(extend_walk(n)) < pair_snd(extend_walk(Suc(n + j)))) = by(auto, ih, np)
+                    r4: pair_fst(extend_walk(n)) + pair_snd(extend_walk(n)) < pair_fst(extend_walk(Suc(Suc(n + j)))) + pair_snd(extend_walk(Suc(Suc(n + j)))) = linarith(L.conjD1(q), y1)
+                    res: (pair_fst(extend_walk(n)) + pair_snd(extend_walk(n)) < pair_fst(extend_walk(Suc(Suc(n + j)))) + pair_snd(extend_walk(Suc(Suc(n + j))))) | ((pair_fst(extend_walk(n)) + pair_snd(extend_walk(n)) == pair_fst(extend_walk(Suc(Suc(n + j)))) + pair_snd(extend_walk(Suc(Suc(n + j))))) & (pair_snd(extend_walk(n)) < pair_snd(extend_walk(Suc(Suc(n + j)))))) = by(auto, r4)
+            f: (pair_fst(extend_walk(n)) + pair_snd(extend_walk(n)) < pair_fst(extend_walk(Suc(n + Suc(j)))) + pair_snd(extend_walk(Suc(n + Suc(j))))) | ((pair_fst(extend_walk(n)) + pair_snd(extend_walk(n)) == pair_fst(extend_walk(Suc(n + Suc(j)))) + pair_snd(extend_walk(Suc(n + Suc(j))))) & (pair_snd(extend_walk(n)) < pair_snd(extend_walk(Suc(n + Suc(j)))))) = by(e, res)
+            kk: Suc(n + Suc(j)) == n + (j + 1) + 1 = linarith
+            return by(kk, f)
+
+
+@theorem(theory='measure_extension')
+def extend_walk_apart(i: nat, j: nat):
+    l, e1, e2 = given(i < j, pair_fst(extend_walk(i)) == pair_fst(extend_walk(j)), pair_snd(extend_walk(i)) == pair_snd(extend_walk(j)))
+    show(False)
+    ej: Suc(i + (j - i - 1)) == j = linarith(l)
+    le = extend_walk_less(n=i, k=j - i - 1)
+    lt: (pair_fst(extend_walk(i)) + pair_snd(extend_walk(i)) < pair_fst(extend_walk(j)) + pair_snd(extend_walk(j))) | ((pair_fst(extend_walk(i)) + pair_snd(extend_walk(i)) == pair_fst(extend_walk(j)) + pair_snd(extend_walk(j))) & (pair_snd(extend_walk(i)) < pair_snd(extend_walk(j)))) = by(ej, le)
+    s: pair_fst(extend_walk(i)) + pair_snd(extend_walk(i)) == pair_fst(extend_walk(j)) + pair_snd(extend_walk(j)) = linarith(e1, e2)
+    t: ~(pair_snd(extend_walk(i)) < pair_snd(extend_walk(j))) = linarith(e2)
+    u: ~(pair_fst(extend_walk(i)) + pair_snd(extend_walk(i)) < pair_fst(extend_walk(j)) + pair_snd(extend_walk(j))) = linarith(s)
+    return by(auto, lt, t, u)
+
+
+@theorem(theory='measure_extension')
+def extend_walk_inj(m: nat, n: nat):
+    e1, e2 = given(pair_fst(extend_walk(m)) == pair_fst(extend_walk(n)), pair_snd(extend_walk(m)) == pair_snd(extend_walk(n)))
+    show(m == n)
+    if m < n:
+        l: m < n
+        b1: False = extend_walk_apart(l, e1, e2)
+    if n < m:
+        l: n < m
+        f1: pair_fst(extend_walk(n)) == pair_fst(extend_walk(m)) = by(auto, e1)
+        f2: pair_snd(extend_walk(n)) == pair_snd(extend_walk(m)) = by(auto, e2)
+        b2: False = extend_walk_apart(l, f1, f2)
+    a1: ~(m < n) = by(auto, b1)
+    a2: ~(n < m) = by(auto, b2)
+    return linarith(a1, a2)
+
+
+@theorem(theory='measure_extension')
+def extend_walk_row(s: nat, j: nat):
+    "From the start of a diagonal the walk reaches every pair on it."
+    st0, le = given(any((pair_fst(extend_walk(n)) == s) & (pair_snd(extend_walk(n)) == 0) for n in nat), j <= s)
+    show(any((pair_fst(extend_walk(n)) == s - j) & (pair_snd(extend_walk(n)) == j) for n in nat))
+    match j:
+        case 0:
+            n, hn = choose(st0)
+            z: pair_fst(extend_walk(n)) == s - 0 = linarith(L.conjD1(hn))
+            w: (pair_fst(extend_walk(n)) == s - 0) & (pair_snd(extend_walk(n)) == 0) = L.conjI(z, L.conjD2(hn))
+            return by(w, witness=n)
+        case Suc(k):
+            kl: k <= s = linarith(le)
+            prev = extend_walk_row(s, k)
+            n, hn = choose(prev)
+            h1 = L.conjD1(hn)
+            h2 = L.conjD2(hn)
+            nz: ~(pair_fst(extend_walk(n)) == 0) = linarith(h1, le)
+            d: extend_walk(Suc(n)) == (Pair(Suc(pair_snd(extend_walk(n))), 0) if pair_fst(extend_walk(n)) == 0 else Pair(pair_fst(extend_walk(n)) - 1, Suc(pair_snd(extend_walk(n))))) = L.extend_walk_def_2
+            e: extend_walk(Suc(n)) == Pair(pair_fst(extend_walk(n)) - 1, Suc(pair_snd(extend_walk(n)))) = by(d, L.if_not_P1(nz))
+            e1: pair_fst(extend_walk(Suc(n))) == pair_fst(Pair(pair_fst(extend_walk(n)) - 1, Suc(pair_snd(extend_walk(n))))) == pair_fst(extend_walk(n)) - 1 = by(e, L.pair_fst_def_1)
+            e2: pair_snd(extend_walk(Suc(n))) == pair_snd(Pair(pair_fst(extend_walk(n)) - 1, Suc(pair_snd(extend_walk(n))))) == Suc(pair_snd(extend_walk(n))) = by(e, L.pair_snd_def_1)
+            g1: pair_fst(extend_walk(Suc(n))) == s - (k + 1) = linarith(e1, h1, le)
+            g2: pair_snd(extend_walk(Suc(n))) == k + 1 = linarith(e2, h2)
+            w: (pair_fst(extend_walk(Suc(n))) == s - (k + 1)) & (pair_snd(extend_walk(Suc(n))) == k + 1) = L.conjI(g1, g2)
+            res: any((pair_fst(extend_walk(n)) == s - (k + 1)) & (pair_snd(extend_walk(n)) == k + 1) for n in nat) = by(w, witness=Suc(n))
+            sk: Suc(k) == k + 1 = linarith
+            return by(sk, res)
+
+
+@theorem(theory='measure_extension')
+def extend_walk_start(s: nat):
+    show(any((pair_fst(extend_walk(n)) == s) & (pair_snd(extend_walk(n)) == 0) for n in nat))
+    match s:
+        case 0:
+            d0: extend_walk(0) == Pair(nat(0), nat(0)) = L.extend_walk_def_1
+            f0: pair_fst(extend_walk(0)) == pair_fst(Pair(nat(0), nat(0))) == 0 = by(d0, L.pair_fst_def_1)
+            s0: pair_snd(extend_walk(0)) == pair_snd(Pair(nat(0), nat(0))) == 0 = by(d0, L.pair_snd_def_1)
+            w: (pair_fst(extend_walk(0)) == 0) & (pair_snd(extend_walk(0)) == 0) = L.conjI(f0, s0)
+            return by(w, witness=0)
+        case Suc(t):
+            ih = extend_walk_start(t)
+            tt: t <= t = linarith
+            prev = extend_walk_row(ih, tt)
+            n, hn = choose(prev)
+            h1: pair_fst(extend_walk(n)) == 0 = linarith(L.conjD1(hn))
+            h2 = L.conjD2(hn)
+            d: extend_walk(Suc(n)) == (Pair(Suc(pair_snd(extend_walk(n))), 0) if pair_fst(extend_walk(n)) == 0 else Pair(pair_fst(extend_walk(n)) - 1, Suc(pair_snd(extend_walk(n))))) = L.extend_walk_def_2
+            e: extend_walk(Suc(n)) == Pair(Suc(pair_snd(extend_walk(n))), 0) = by(d, L.if_P1(h1))
+            e1: pair_fst(extend_walk(Suc(n))) == pair_fst(Pair(Suc(pair_snd(extend_walk(n))), 0)) == Suc(pair_snd(extend_walk(n))) = by(e, L.pair_fst_def_1)
+            e2: pair_snd(extend_walk(Suc(n))) == pair_snd(Pair(Suc(pair_snd(extend_walk(n))), 0)) == 0 = by(e, L.pair_snd_def_1)
+            g1: pair_fst(extend_walk(Suc(n))) == Suc(t) = linarith(e1, h2)
+            w: (pair_fst(extend_walk(Suc(n))) == Suc(t)) & (pair_snd(extend_walk(Suc(n))) == 0) = L.conjI(g1, e2)
+            return by(w, witness=Suc(n))
+
+
+@theorem(theory='measure_extension')
+def extend_walk_surj(s: nat, j: nat):
+    "Every pair occurs in the walk."
+    le = given(j <= s)
+    show(any((pair_fst(extend_walk(n)) == s - j) & (pair_snd(extend_walk(n)) == j) for n in nat))
+    st = extend_walk_start(s=s)
+    return extend_walk_row(st, le)
