@@ -2415,3 +2415,189 @@ def extend_outer_approx(R: Set[Set[a]], p: "'a set ⇒ real", A: Set[a], e: real
         u2: psum(lambda n: p(S(n)), k) <= outer_value(R, p, A) + e = linarith(u1, le)
     all3 = L.conjI(sr, L.conjI(cv, u2))
     return by(all3, witness=lambda i: S(i))
+
+
+@theorem(theory='measure_extension')
+def extend_outer_countable(R: Set[Set[a]], p: "'a set ⇒ real", S: Fn[nat, Set[a]], C: Set[a], b: real):
+    "The outer value is countably subadditive."
+    h, hS, bd, c = given(is_premeasure(R, p), all(S(n) in outer_sets(R, p) for n in nat), all(psum(lambda n: outer_value(R, p, S(n)), k) <= b for k in nat), all((w in C) == any(w in S(n) for n in nat) for w in a))
+    show((C in outer_sets(R, p)) & (outer_value(R, p, C) <= b))
+    pn = L.conjD2(L.conjD2(extend_pre_parts(h)))
+    for e in real:
+        if 0 < e:
+            he: 0 < e
+            for n in nat:
+                g = L.cond_geo(n=n)
+                pos: 0 < power(real(1) / 2, n) = L.conjD1(g)
+                ee: 0 < e / 4 * (2 * power(real(1) / 2, n)) = by(auto, pos, he)
+                sn: S(n) in outer_sets(R, p) = hS
+                ap = extend_outer_approx(h, sn, ee)
+            qq: all(any(all(T(i) in R for i in nat) & (all(implies(w in S(n), any(w in T(i) for i in nat)) for w in a) & all(psum(lambda i: p(T(i)), k) <= outer_value(R, p, S(n)) + e / 4 * (2 * power(real(1) / 2, n)) for k in nat)) for T in setseqs) for n in nat) = ap
+            sk: any(all(all(V(n)(i) in R for i in nat) & (all(implies(w in S(n), any(w in V(n)(i) for i in nat)) for w in a) & all(psum(lambda i: p(V(n)(i)), k) <= outer_value(R, p, S(n)) + e / 4 * (2 * power(real(1) / 2, n)) for k in nat)) for n in nat) for V in setsqs) = by(L.skolem_thm, qq)
+            V, hV = choose(sk)
+            for n in nat:
+                hv = hV(n)
+                vr: all(V(n)(i) in R for i in nat) = L.conjD1(hv)
+                vc: all(implies(w in S(n), any(w in V(n)(i) for i in nat)) for w in a) = L.conjD1(L.conjD2(hv))
+                vb: all(psum(lambda i: p(V(n)(i)), k) <= outer_value(R, p, S(n)) + e / 4 * (2 * power(real(1) / 2, n)) for k in nat) = L.conjD2(L.conjD2(hv))
+
+            def W(k: nat):
+                return V(pair_fst(extend_walk(k)))(pair_snd(extend_walk(k)))
+
+            for k in nat:
+                wR: W(k) in R = vr(pair_fst(extend_walk(k)), pair_snd(extend_walk(k)))
+            for w in a:
+                cc: (w in C) == any(w in S(n) for n in nat) = c
+                if w in C:
+                    y: w in C
+                    ex: any(w in S(n) for n in nat) = by(cc, y)
+                    n, hn = choose(ex)
+                    cv = vc(n, w)
+                    ex2: any(w in V(n)(i) for i in nat) = by(cv, hn)
+                    i, hi = choose(ex2)
+                    le0: i <= n + i = linarith
+                    wk: any((pair_fst(extend_walk(k)) == (n + i) - i) & (pair_snd(extend_walk(k)) == i) for k in nat) = extend_walk_surj(le0, s=n + i, j=i)
+                    k, hk = choose(wk)
+                    kk: (n + i) - i == n = linarith
+                    h1: pair_fst(extend_walk(k)) == (n + i) - i = L.conjD1(hk)
+                    e1: pair_fst(extend_walk(k)) == n = linarith(h1, kk)
+                    e2: pair_snd(extend_walk(k)) == i = L.conjD2(hk)
+                    wq: w in V(pair_fst(extend_walk(k)))(pair_snd(extend_walk(k))) = by(e1, e2, hi)
+                    got: any(w in W(k) for k in nat) = by(wq, witness=k)
+                wc: implies(w in C, any(w in W(k) for k in nat)) = auto
+            for i in nat:
+                for j in nat:
+                    vij: V(i)(j) in R = vr
+                    nn: 0 <= p(V(i)(j)) = by(pn, vij)
+            for i in nat:
+                for k in nat:
+                    row: psum(lambda j: p(V(i)(j)), k) <= outer_value(R, p, S(i)) + e / 4 * (2 * power(real(1) / 2, i)) = vb
+            for k in nat:
+                g = L.cond_geo(n=k)
+                gp: 0 < power(real(1) / 2, k) = L.conjD1(g)
+                gs: psum(lambda j: 2 * power(real(1) / 2, j), k) == 4 - 4 * power(real(1) / 2, k) = L.conjD2(L.conjD2(L.conjD2(L.conjD2(g))))
+                sc: psum(lambda j: e / 4 * (2 * power(real(1) / 2, j)), k) == e / 4 * psum(lambda j: 2 * power(real(1) / 2, j), k) = L.psum_scale
+                ad: psum(lambda i: outer_value(R, p, S(i)) + e / 4 * (2 * power(real(1) / 2, i)), k) == psum(lambda i: outer_value(R, p, S(i)), k) + psum(lambda i: e / 4 * (2 * power(real(1) / 2, i)), k) = L.psum_add
+                s1: e / 4 * psum(lambda j: 2 * power(real(1) / 2, j), k) == e / 4 * (4 - 4 * power(real(1) / 2, k)) = by(gs)
+                s2: e / 4 * (4 - 4 * power(real(1) / 2, k)) == e - e * power(real(1) / 2, k) = by(ring)
+                sc2: psum(lambda j: e / 4 * (2 * power(real(1) / 2, j)), k) == e - e * power(real(1) / 2, k) = linarith(sc, s1, s2)
+                ep: 0 <= e * power(real(1) / 2, k) = by(auto, he, gp)
+                bk: psum(lambda n: outer_value(R, p, S(n)), k) <= b = bd
+                tot: psum(lambda i: outer_value(R, p, S(i)) + e / 4 * (2 * power(real(1) / 2, i)), k) <= b + e = linarith(ad, sc2, ep, bk)
+            for N in nat:
+                le: psum(lambda n: p(W(n)), N) <= b + e = extend_double_le(nn, row, tot, v=lambda i: lambda j: p(V(i)(j)), r=lambda i: outer_value(R, p, S(i)) + e / 4 * (2 * power(real(1) / 2, i)), B=b + e, N=N)
+            res = extend_cover_le(h, wR, wc, le, S=lambda k: W(k), A=C, b=b + e)
+        all1: implies(0 < e, (C in outer_sets(R, p)) & (outer_value(R, p, C) <= b + e)) = auto
+    one: 0 < 1 = linarith
+    a1 = all1(1)
+    r1: (C in outer_sets(R, p)) & (outer_value(R, p, C) <= b + 1) = by(a1, one)
+    for d in real:
+        if 0 < d:
+            hd: 0 < d
+            a2 = all1(d)
+            r2: (C in outer_sets(R, p)) & (outer_value(R, p, C) <= b + d) = by(a2, hd)
+            r3: outer_value(R, p, C) <= b + d * 1 = linarith(L.conjD2(r2))
+        le1: implies(0 < d, outer_value(R, p, C) <= b + d * 1) = auto
+    z1: 0 <= real(1) = linarith
+    fin: outer_value(R, p, C) <= b = L.measure_le_all(z1, le1)
+    return L.conjI(L.conjD1(r1), fin)
+
+
+@theorem(theory='measure_extension')
+def extend_outer_is(R: Set[Set[a]], p: "'a set ⇒ real"):
+    "The outer value of a premeasure is an outer measure."
+    h = given(is_premeasure(R, p))
+    show(is_outer_measure(outer_sets(R, p), outer_value(R, p)))
+    s = L.conjD1(extend_pre_parts(h))
+    pz = L.conjD1(L.conjD2(extend_pre_parts(h)))
+    e0 = L.conjD1(extend_semi_parts(s))
+
+    def Z(n: nat):
+        return Set[a]()
+
+    for n in nat:
+        zr: Z(n) in R = e0
+        zp: p(Z(n)) == 0 = by(pz)
+    for w in a:
+        em: ~(w in Set[a]()) = L.member_empty
+        cz: implies(w in Set[a](), any(w in Z(n) for n in nat)) = by(auto, em)
+    for k in nat:
+        ps: psum(lambda n: p(Z(n)), k) == 0 = L.psum_zero(zp)
+        zb: psum(lambda n: p(Z(n)), k) <= 0 = linarith(ps)
+    em0 = extend_cover_le(h, zr, cz, zb, A=Set[a](), S=lambda n: Z(n), b=0)
+    mem0: Set[a]() in outer_sets(R, p) = L.conjD1(em0)
+    for A in sets:
+        if A in outer_sets(R, p):
+            hA: A in outer_sets(R, p)
+            for t in real:
+                if cover_sum(R, p, A, t):
+                    ct: cover_sum(R, p, A, t)
+                    b1 = extend_cover_bounds(h, ct)
+                    nt: 0 <= t = L.conjD2(b1)
+                lb: implies(cover_sum(R, p, A, t), 0 <= t) = auto
+            nn: 0 <= outer_value(R, p, A) = extend_outer_ge(hA, lb, c=0)
+        pos: implies(A in outer_sets(R, p), 0 <= outer_value(R, p, A)) = auto
+    z0a: 0 <= outer_value(R, p, Set[a]()) = by(pos, mem0)
+    z0: outer_value(R, p, Set[a]()) == 0 = linarith(L.conjD2(em0), z0a)
+    for A in sets:
+        for B in sets:
+            if (A <= B) & (B in outer_sets(R, p)):
+                x: (A <= B) & (B in outer_sets(R, p))
+                sub: A <= B = L.conjD1(x)
+                hB: B in outer_sets(R, p) = L.conjD2(x)
+                for t in real:
+                    if cover_sum(R, p, B, t):
+                        ct: cover_sum(R, p, B, t)
+                        b1 = extend_cover_bounds(h, ct)
+                        k = L.conjD1(b1)
+                        S, hS = choose(k)
+                        sr = L.conjD1(hS)
+                        cv = L.conjD1(L.conjD2(hS))
+                        up = L.conjD2(L.conjD2(hS))
+                        for w in a:
+                            if w in A:
+                                wa: w in A
+                                wb: w in B = L.subsetE(sub, wa)
+                                cw = cv(w)
+                                got: any(w in S(n) for n in nat) = by(cw, wb)
+                            ca: implies(w in A, any(w in S(n) for n in nat)) = auto
+                        r = extend_cover_le(h, sr, ca, up, A=A, S=lambda n: S(n), b=t)
+                    lb: implies(cover_sum(R, p, B, t), (A in outer_sets(R, p)) & (outer_value(R, p, A) <= t)) = auto
+                m = extend_outer_sets_member(R=R, p=p, A=B)
+                ex: any(cover_sum(R, p, B, t) for t in real) = by(auto, m, hB)
+                t0, h0 = choose(ex)
+                l0 = lb(t0)
+                q0: (A in outer_sets(R, p)) & (outer_value(R, p, A) <= t0) = by(l0, h0)
+                hA: A in outer_sets(R, p) = L.conjD1(q0)
+                for t in real:
+                    if cover_sum(R, p, B, t):
+                        ct: cover_sum(R, p, B, t)
+                        l1 = lb(t)
+                        q1: (A in outer_sets(R, p)) & (outer_value(R, p, A) <= t) = by(l1, ct)
+                        v: outer_value(R, p, A) <= t = L.conjD2(q1)
+                    lb2: implies(cover_sum(R, p, B, t), outer_value(R, p, A) <= t) = auto
+                le: outer_value(R, p, A) <= outer_value(R, p, B) = extend_outer_ge(hB, lb2, c=outer_value(R, p, A))
+                res: (A in outer_sets(R, p)) & (outer_value(R, p, A) <= outer_value(R, p, B)) = L.conjI(hA, le)
+            mono: implies((A <= B) & (B in outer_sets(R, p)), (A in outer_sets(R, p)) & (outer_value(R, p, A) <= outer_value(R, p, B))) = auto
+    for A in sets:
+        for B in sets:
+            if A <= B:
+                s1: A <= B
+                if B in outer_sets(R, p):
+                    s2: B in outer_sets(R, p)
+                    k = mono(A, B)
+                    res: (A in outer_sets(R, p)) & (outer_value(R, p, A) <= outer_value(R, p, B)) = by(k, L.conjI(s1, s2))
+            mono2: implies(A <= B, implies(B in outer_sets(R, p), (A in outer_sets(R, p)) & (outer_value(R, p, A) <= outer_value(R, p, B)))) = auto
+    for S in setseqs:
+        for b in real:
+            if all(S(n) in outer_sets(R, p) for n in nat):
+                y1: all(S(n) in outer_sets(R, p) for n in nat)
+                if all(psum(lambda n: outer_value(R, p, S(n)), k) <= b for k in nat):
+                    y2: all(psum(lambda n: outer_value(R, p, S(n)), k) <= b for k in nat)
+                    for w in a:
+                        c1: (w in {w for w in a if any(w in S(n) for n in nat)}) == any(w in S(n) for n in nat) = L.member_collect
+                    r: ({w for w in a if any(w in S(n) for n in nat)} in outer_sets(R, p)) & (outer_value(R, p, {w for w in a if any(w in S(n) for n in nat)}) <= b) = extend_outer_countable(h, y1, y2, c1)
+            cnt: implies(all(S(n) in outer_sets(R, p) for n in nat), implies(all(psum(lambda n: outer_value(R, p, S(n)), k) <= b for k in nat), ({w for w in a if any(w in S(n) for n in nat)} in outer_sets(R, p)) & (outer_value(R, p, {w for w in a if any(w in S(n) for n in nat)}) <= b))) = auto
+    d = L.is_outer_measure_def(H=outer_sets(R, p), u=outer_value(R, p))
+    all5 = L.conjI(mem0, L.conjI(z0, L.conjI(pos, L.conjI(mono2, cnt))))
+    return by(d, all5)
