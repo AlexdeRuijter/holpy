@@ -2918,6 +2918,761 @@ def is_hilbert_subspace(H: "('a set, 'a ⇒ 'a ⇒ real) prod", S: Set[a]):
     return by(L.is_hilbert_def, L.conjI(isp, bn))
 
 
+# --- orthonormal sequences ------------------------------------------------------------------------
+
+
+@theorem(theory="hilbert_spaces")
+def hilbert_psum_in(H: "('a set, 'a ⇒ 'a ⇒ real) prod", u: "nat ⇒ 'a", n: nat):
+    h, um = given(is_ispace(H), all(u(i) in iset(H) for i in nat))
+    show(vec_psum(u, n) in iset(H))
+    V = inner_nspace(H)
+    sv: is_nspace(V) = is_nspace_inner_nspace(h)
+    ns = hilbert_nset(H)
+    uv: all(u(i) in nset(V) for i in nat) = by(ns, um)
+    a: vec_psum(u, n) in nset(V) = L.banach_vec_psum_in(sv, uv)
+    return by(ns, a)
+
+
+@theorem(theory="hilbert_spaces")
+def inner_vec_psum(H: "('a set, 'a ⇒ 'a ⇒ real) prod", u: "nat ⇒ 'a", y: a, n: nat):
+    """The inner product commutes with finite sums."""
+    h, um, hy = given(is_ispace(H), all(u(i) in iset(H) for i in nat), y in iset(H))
+    show(inner(H, vec_psum(u, n), y) == vec_psum(lambda i: inner(H, u(i), y), n))
+    match n:
+        case 0:
+            v = Fn[nat, real](lambda i: inner(H, u(i), y))
+            u0: u(0) in iset(H) = um
+            a: vec_psum(u, 0) == scale(0, u(0)) = L.vec_psum_def_1
+            b: vec_psum(v, 0) == scale(0, v(0)) = L.vec_psum_def_1
+            c: inner(H, scale(0, u(0)), y) == 0 = inner_zero_left(h, u0, hy)
+            d: scale(0, v(0)) == 0 * v(0) = L.real_scale_def
+            e: 0 * v(0) == 0 = ring
+            return by(a, b, c, d, e)
+        case Suc(k):
+            v = Fn[nat, real](lambda i: inner(H, u(i), y))
+            ih: inner(H, vec_psum(u, k), y) == vec_psum(v, k) = inner_vec_psum(H, u, y, k)
+            a_s: Suc(k) == k + 1 = by(arith)
+            a_0: vec_psum(u, Suc(k)) == vec_psum(u, k) + u(k) = L.vec_psum_def_2
+            a: vec_psum(u, k + 1) == vec_psum(u, k) + u(k) = by(a_0, a_s)
+            b_s: Suc(k) == k + 1 = by(arith)
+            b_0: vec_psum(v, Suc(k)) == vec_psum(v, k) + v(k) = L.vec_psum_def_2
+            b: vec_psum(v, k + 1) == vec_psum(v, k) + v(k) = by(b_0, b_s)
+            p: vec_psum(u, k) in iset(H) = hilbert_psum_in(h, um)
+            uk: u(k) in iset(H) = um
+            c: inner(H, vec_psum(u, k) + u(k), y) == inner(H, vec_psum(u, k), y) + inner(H, u(k), y) = inner_add_left(h, p, uk, hy)
+            return by(a, b, c, ih)
+
+
+@theorem(theory="hilbert_spaces")
+def hilbert_ortho_later(H: "('a set, 'a ⇒ 'a ⇒ real) prod", e: "nat ⇒ 'a", c: "nat ⇒ real", j: nat, n: nat):
+    """A combination of the first n of orthonormal vectors is orthogonal to the later ones."""
+    h, em, orth = given(is_ispace(H), all(e(i) in iset(H) for i in nat),
+                            all(implies(~(i == k), inner(H, e(i), e(k)) == 0) for i in nat for k in nat))
+    show(implies(n <= j, inner(H, vec_psum(lambda i: scale(c(i), e(i)), n), e(j)) == 0))
+    match n:
+        case 0:
+            if 0 <= j:
+                le: 0 <= j
+                u = Fn[nat, a](lambda i: scale(c(i), e(i)))
+                for i in nat:
+                    ei: e(i) in iset(H) = em
+                    ui: u(i) in iset(H) = hilbert_scale_in(h, ei)
+                um: all(u(i) in iset(H) for i in nat) = auto(ui)
+                ej: e(j) in iset(H) = em
+                u0: u(0) in iset(H) = um
+                a_: vec_psum(u, 0) == scale(0, u(0)) = L.vec_psum_def_1
+                z: inner(H, scale(0, u(0)), e(j)) == 0 = inner_zero_left(h, u0, ej)
+                rr: inner(H, vec_psum(lambda i: scale(c(i), e(i)), 0), e(j)) == 0 = by(a_, z)
+            return auto(rr)
+        case Suc(k):
+            if k + 1 <= j:
+                le: k + 1 <= j
+                u = Fn[nat, a](lambda i: scale(c(i), e(i)))
+                for i in nat:
+                    ei: e(i) in iset(H) = em
+                    ui: u(i) in iset(H) = hilbert_scale_in(h, ei)
+                um: all(u(i) in iset(H) for i in nat) = auto(ui)
+                ej: e(j) in iset(H) = em
+                kj: k <= j = by(arith, le)
+                nk: ~(k == j) = by(arith, le)
+                ih0: implies(k <= j, inner(H, vec_psum(u, k), e(j)) == 0) = hilbert_ortho_later(H, e, c, j, k)
+                ih: inner(H, vec_psum(u, k), e(j)) == 0 = by(ih0, kj)
+                a2_s: Suc(k) == k + 1 = by(arith)
+                a2_0: vec_psum(u, Suc(k)) == vec_psum(u, k) + u(k) = L.vec_psum_def_2
+                a2: vec_psum(u, k + 1) == vec_psum(u, k) + u(k) = by(a2_0, a2_s)
+                p: vec_psum(u, k) in iset(H) = hilbert_psum_in(h, um)
+                uk: u(k) in iset(H) = um
+                ek: e(k) in iset(H) = em
+                c2: inner(H, vec_psum(u, k) + u(k), e(j)) == inner(H, vec_psum(u, k), e(j)) + inner(H, u(k), e(j)) = inner_add_left(h, p, uk, ej)
+                c3: inner(H, scale(c(k), e(k)), e(j)) == c(k) * inner(H, e(k), e(j)) = inner_scale_left(h, ek, ej)
+                o: inner(H, e(k), e(j)) == 0 = by(orth, nk)
+                c4a: c(k) * inner(H, e(k), e(j)) == c(k) * 0 = by(o)
+                c4b: c(k) * 0 == 0 = ring
+                c4: c(k) * inner(H, e(k), e(j)) == 0 = by(c4a, c4b)
+                a2i: inner(H, vec_psum(u, k + 1), e(j)) == inner(H, vec_psum(u, k) + u(k), e(j)) = by(a2)
+                rr: inner(H, vec_psum(lambda i: scale(c(i), e(i)), k + 1), e(j)) == 0 = by(linarith, a2i, c2, c3, c4, ih)
+            return auto(rr)
+
+
+@theorem(theory="hilbert_spaces")
+def hilbert_ortho_coeff(H: "('a set, 'a ⇒ 'a ⇒ real) prod", e: "nat ⇒ 'a", c: "nat ⇒ real", j: nat, n: nat):
+    """The coefficients of a combination of orthonormal vectors are its inner products with them."""
+    h, em, orth, unit = given(is_ispace(H), all(e(i) in iset(H) for i in nat),
+                                  all(implies(~(i == k), inner(H, e(i), e(k)) == 0) for i in nat for k in nat),
+                                  all(inner(H, e(i), e(i)) == 1 for i in nat))
+    show(implies(j < n, inner(H, vec_psum(lambda i: scale(c(i), e(i)), n), e(j)) == c(j)))
+    match n:
+        case 0:
+            if j < 0:
+                lt: j < 0
+                u = Fn[nat, a](lambda i: scale(c(i), e(i)))
+                for i in nat:
+                    ei: e(i) in iset(H) = em
+                    ui: u(i) in iset(H) = hilbert_scale_in(h, ei)
+                um: all(u(i) in iset(H) for i in nat) = auto(ui)
+                ej: e(j) in iset(H) = em
+                nl: ~(j < 0) = by(arith)
+                rr: inner(H, vec_psum(lambda i: scale(c(i), e(i)), 0), e(j)) == c(j) = by(blast, lt, nl)
+            return auto(rr)
+        case Suc(k):
+            if j < k + 1:
+                lt: j < k + 1
+                u = Fn[nat, a](lambda i: scale(c(i), e(i)))
+                for i in nat:
+                    ei: e(i) in iset(H) = em
+                    ui: u(i) in iset(H) = hilbert_scale_in(h, ei)
+                um: all(u(i) in iset(H) for i in nat) = auto(ui)
+                ej: e(j) in iset(H) = em
+                a2_s: Suc(k) == k + 1 = by(arith)
+                a2_0: vec_psum(u, Suc(k)) == vec_psum(u, k) + u(k) = L.vec_psum_def_2
+                a2: vec_psum(u, k + 1) == vec_psum(u, k) + u(k) = by(a2_0, a2_s)
+                p: vec_psum(u, k) in iset(H) = hilbert_psum_in(h, um)
+                uk: u(k) in iset(H) = um
+                ek: e(k) in iset(H) = em
+                c2: inner(H, vec_psum(u, k) + u(k), e(j)) == inner(H, vec_psum(u, k), e(j)) + inner(H, u(k), e(j)) = inner_add_left(h, p, uk, ej)
+                c3: inner(H, scale(c(k), e(k)), e(j)) == c(k) * inner(H, e(k), e(j)) = inner_scale_left(h, ek, ej)
+                if j == k:
+                    jk: j == k
+                    kj: k <= j = by(arith, jk)
+                    z: inner(H, vec_psum(u, k), e(j)) == 0 = hilbert_ortho_later(h, em, orth, kj)
+                    ue: inner(H, e(k), e(k)) == 1 = unit
+                    o: inner(H, e(k), e(j)) == 1 = by(jk, ue)
+                    c4a: c(k) * inner(H, e(k), e(j)) == c(k) * 1 = by(o)
+                    c4b: c(k) * 1 == c(k) = ring
+                    c4c: c(k) == c(j) = by(jk)
+                    c4: c(k) * inner(H, e(k), e(j)) == c(j) = by(c4a, c4b, c4c)
+                    a2i: inner(H, vec_psum(u, k + 1), e(j)) == inner(H, vec_psum(u, k) + u(k), e(j)) = by(a2)
+                    rr: inner(H, vec_psum(lambda i: scale(c(i), e(i)), k + 1), e(j)) == c(j) = by(linarith, a2i, c2, c3, c4, z)
+                else:
+                    nj: ~(j == k)
+                    jl: j < k = by(arith, lt, nj)
+                    ih0: implies(j < k, inner(H, vec_psum(u, k), e(j)) == c(j)) = hilbert_ortho_coeff(H, e, c, j, k)
+                    ih: inner(H, vec_psum(u, k), e(j)) == c(j) = by(ih0, jl)
+                    nk: ~(k == j) = by(arith, nj)
+                    o0: inner(H, e(k), e(j)) == 0 = by(orth, nk)
+                    c5a: c(k) * inner(H, e(k), e(j)) == c(k) * 0 = by(o0)
+                    c5b: c(k) * 0 == 0 = ring
+                    c5: c(k) * inner(H, e(k), e(j)) == 0 = by(c5a, c5b)
+                    a2j: inner(H, vec_psum(u, k + 1), e(j)) == inner(H, vec_psum(u, k) + u(k), e(j)) = by(a2)
+                    rr: inner(H, vec_psum(lambda i: scale(c(i), e(i)), k + 1), e(j)) == c(j) = by(linarith, a2j, c2, c3, c5, ih)
+            return auto(rr)
+
+
+@theorem(theory="hilbert_spaces")
+def hilbert_ortho_identity(H: "('a set, 'a ⇒ 'a ⇒ real) prod", e: "nat ⇒ 'a", c: "nat ⇒ real", x: a, n: nat):
+    """The squared distance from x to a combination of orthonormal vectors."""
+    h, em, orth, unit, hx = given(is_ispace(H), all(e(i) in iset(H) for i in nat),
+                                  all(implies(~(i == k), inner(H, e(i), e(k)) == 0) for i in nat for k in nat),
+                                  all(inner(H, e(i), e(i)) == 1 for i in nat), x in iset(H))
+    show(inner(H, x - vec_psum(lambda i: scale(c(i), e(i)), n), x - vec_psum(lambda i: scale(c(i), e(i)), n))
+         == inner(H, x, x) - vec_psum(lambda i: inner(H, x, e(i)) * inner(H, x, e(i)), n)
+            + vec_psum(lambda i: (c(i) - inner(H, x, e(i))) * (c(i) - inner(H, x, e(i))), n))
+    match n:
+        case 0:
+            u = Fn[nat, a](lambda i: scale(c(i), e(i)))
+            p = Fn[nat, real](lambda i: inner(H, x, e(i)) * inner(H, x, e(i)))
+            q = Fn[nat, real](lambda i: (c(i) - inner(H, x, e(i))) * (c(i) - inner(H, x, e(i))))
+            for i in nat:
+                ei: e(i) in iset(H) = em
+                ui: u(i) in iset(H) = hilbert_scale_in(h, ei)
+            um: all(u(i) in iset(H) for i in nat) = auto(ui)
+            vs = hilbert_vset(h)
+            u0: u(0) in iset(H) = um
+            a_: vec_psum(u, 0) == scale(0, u(0)) = L.vec_psum_def_1
+            z0: scale(0, u(0)) in iset(H) = hilbert_scale_in(h, u0)
+            d = hilbert_diff_square(h, hx, z0)
+            z1: inner(H, x, scale(0, u(0))) == inner(H, scale(0, u(0)), x) = inner_comm(h, hx, z0)
+            z2: inner(H, scale(0, u(0)), x) == 0 = inner_zero_left(h, u0, hx)
+            z3: inner(H, scale(0, u(0)), scale(0, u(0))) == 0 = inner_zero_left(h, u0, z0)
+            p0: vec_psum(p, 0) == scale(0, p(0)) = L.vec_psum_def_1
+            q0: vec_psum(q, 0) == scale(0, q(0)) = L.vec_psum_def_1
+            p1: scale(0, p(0)) == 0 * p(0) = L.real_scale_def
+            q1: scale(0, q(0)) == 0 * q(0) = L.real_scale_def
+            p2: 0 * p(0) == 0 = ring
+            q2: 0 * q(0) == 0 = ring
+            d1: inner(H, x - vec_psum(u, 0), x - vec_psum(u, 0)) == inner(H, x - scale(0, u(0)), x - scale(0, u(0))) = by(a_)
+            d2: inner(H, x - vec_psum(u, 0), x - vec_psum(u, 0)) == inner(H, x, x) = by(linarith, d1, d, z1, z2, z3)
+            return by(linarith, d2, p0, p1, p2, q0, q1, q2)
+        case Suc(k):
+            u = Fn[nat, a](lambda i: scale(c(i), e(i)))
+            p = Fn[nat, real](lambda i: inner(H, x, e(i)) * inner(H, x, e(i)))
+            q = Fn[nat, real](lambda i: (c(i) - inner(H, x, e(i))) * (c(i) - inner(H, x, e(i))))
+            for i in nat:
+                ei: e(i) in iset(H) = em
+                ui: u(i) in iset(H) = hilbert_scale_in(h, ei)
+            um: all(u(i) in iset(H) for i in nat) = auto(ui)
+            vs = hilbert_vset(h)
+            ih: inner(H, x - vec_psum(u, k), x - vec_psum(u, k)) == inner(H, x, x) - vec_psum(p, k) + vec_psum(q, k) = hilbert_ortho_identity(H, e, c, x, k)
+            a2_s: Suc(k) == k + 1 = by(arith)
+            a2_0: vec_psum(u, Suc(k)) == vec_psum(u, k) + u(k) = L.vec_psum_def_2
+            a2: vec_psum(u, k + 1) == vec_psum(u, k) + u(k) = by(a2_0, a2_s)
+            pk_s: Suc(k) == k + 1 = by(arith)
+            pk_0: vec_psum(p, Suc(k)) == vec_psum(p, k) + p(k) = L.vec_psum_def_2
+            pk: vec_psum(p, k + 1) == vec_psum(p, k) + p(k) = by(pk_0, pk_s)
+            qk_s: Suc(k) == k + 1 = by(arith)
+            qk_0: vec_psum(q, Suc(k)) == vec_psum(q, k) + q(k) = L.vec_psum_def_2
+            qk: vec_psum(q, k + 1) == vec_psum(q, k) + q(k) = by(qk_0, qk_s)
+            s: vec_psum(u, k) in iset(H) = hilbert_psum_in(h, um)
+            ek: e(k) in iset(H) = em
+            uk: u(k) in iset(H) = um
+            w: x - vec_psum(u, k) in iset(H) = hilbert_sub_in(h, hx, s)
+            sp0: x - (vec_psum(u, k) + u(k)) == x - vec_psum(u, k) - u(k) = hilbert_sub_sum(vs)
+            split: x - vec_psum(u, k + 1) == x - vec_psum(u, k) - u(k) = by(a2, sp0)
+            d = hilbert_diff_square(h, w, uk)
+            f1: inner(H, x - vec_psum(u, k), scale(c(k), e(k))) == inner(H, scale(c(k), e(k)), x - vec_psum(u, k)) = inner_comm(h, w, uk)
+            f2: inner(H, scale(c(k), e(k)), x - vec_psum(u, k)) == c(k) * inner(H, e(k), x - vec_psum(u, k)) = inner_scale_left(h, ek, w)
+            f3: inner(H, e(k), x - vec_psum(u, k)) == inner(H, e(k), x) - inner(H, e(k), vec_psum(u, k)) = inner_sub_right(h, hx, s, ek)
+            kk: k <= k = by(arith)
+            f4: inner(H, vec_psum(u, k), e(k)) == 0 = hilbert_ortho_later(h, em, orth, kk)
+            f5: inner(H, e(k), vec_psum(u, k)) == inner(H, vec_psum(u, k), e(k)) = inner_comm(h, ek, s)
+            f6: inner(H, e(k), x) == inner(H, x, e(k)) = inner_comm(h, ek, hx)
+            f7: inner(H, e(k), x - vec_psum(u, k)) == inner(H, x, e(k)) = by(linarith, f3, f4, f5, f6)
+            cross: inner(H, x - vec_psum(u, k), u(k)) == c(k) * inner(H, x, e(k)) = by(f1, f2, f7)
+            g1: inner(H, scale(c(k), e(k)), scale(c(k), e(k))) == c(k) * inner(H, e(k), scale(c(k), e(k))) = inner_scale_left(h, ek, uk)
+            g2: inner(H, e(k), scale(c(k), e(k))) == c(k) * inner(H, e(k), e(k)) = inner_scale_right(h, ek, ek)
+            g3: inner(H, e(k), e(k)) == 1 = unit
+            g4a: c(k) * inner(H, e(k), e(k)) == c(k) * 1 = by(g3)
+            g4b: c(k) * 1 == c(k) = ring
+            g4: c(k) * inner(H, e(k), e(k)) == c(k) = by(g4a, g4b)
+            square: inner(H, u(k), u(k)) == c(k) * c(k) = by(g1, g2, g4)
+            r: c(k) * c(k) - 2 * (c(k) * inner(H, x, e(k))) == q(k) - p(k) = ring
+            step: inner(H, x - vec_psum(u, k) - u(k), x - vec_psum(u, k) - u(k)) == inner(H, x - vec_psum(u, k), x - vec_psum(u, k)) - 2 * inner(H, x - vec_psum(u, k), u(k)) + inner(H, u(k), u(k)) = hilbert_diff_square(h, w, uk)
+            m: inner(H, x - vec_psum(u, k) - u(k), x - vec_psum(u, k) - u(k)) == inner(H, x, x) - vec_psum(p, k + 1) + vec_psum(q, k + 1) = by(linarith, step, ih, cross, square, r, pk, qk)
+            return by(split, m)
+
+
+@theorem(theory="hilbert_spaces")
+def hilbert_psum_nonneg(q: "nat ⇒ real", n: nat):
+    nn = given(all(0 <= q(i) for i in nat))
+    show(0 <= vec_psum(q, n))
+    match n:
+        case 0:
+            a: vec_psum(q, 0) == scale(0, q(0)) = L.vec_psum_def_1
+            b: scale(0, q(0)) == 0 * q(0) = L.real_scale_def
+            c: 0 * q(0) == 0 = ring
+            return by(linarith, a, b, c)
+        case Suc(k):
+            ih: 0 <= vec_psum(q, k) = hilbert_psum_nonneg(q, k)
+            sj: Suc(k) == k + 1 = by(arith)
+            a0: vec_psum(q, Suc(k)) == vec_psum(q, k) + q(k) = L.vec_psum_def_2
+            a2: vec_psum(q, k + 1) == vec_psum(q, k) + q(k) = by(a0, sj)
+            p: 0 <= q(k) = nn
+            return by(linarith, ih, a2, p)
+
+
+@theorem(theory="hilbert_spaces")
+def hilbert_bessel(H: "('a set, 'a ⇒ 'a ⇒ real) prod", e: "nat ⇒ 'a", x: a, n: nat):
+    """Bessel's inequality."""
+    h, em, orth, unit, hx = given(is_ispace(H), all(e(i) in iset(H) for i in nat),
+                                  all(implies(~(i == k), inner(H, e(i), e(k)) == 0) for i in nat for k in nat),
+                                  all(inner(H, e(i), e(i)) == 1 for i in nat), x in iset(H))
+    show(vec_psum(lambda i: inner(H, x, e(i)) * inner(H, x, e(i)), n) <= inner(H, x, x))
+    cf = Fn[nat, real](lambda i: inner(H, x, e(i)))
+    p = Fn[nat, real](lambda i: inner(H, x, e(i)) * inner(H, x, e(i)))
+    q = Fn[nat, real](lambda i: (cf(i) - inner(H, x, e(i))) * (cf(i) - inner(H, x, e(i))))
+    u = Fn[nat, a](lambda i: scale(cf(i), e(i)))
+    idn: inner(H, x - vec_psum(u, n), x - vec_psum(u, n)) == inner(H, x, x) - vec_psum(p, n) + vec_psum(q, n) = hilbert_ortho_identity(h, em, orth, unit, hx)
+    for i in nat:
+        ei: e(i) in iset(H) = em
+        ui: u(i) in iset(H) = hilbert_scale_in(h, ei)
+        z: q(i) == 0 = ring
+    um: all(u(i) in iset(H) for i in nat) = auto(ui)
+    qz: all(q(i) == 0 for i in nat) = auto(z)
+    sq: vec_psum(q, n) == 0 = hilbert_psum_zero(qz)
+    s: vec_psum(u, n) in iset(H) = hilbert_psum_in(h, um)
+    w: x - vec_psum(u, n) in iset(H) = hilbert_sub_in(h, hx, s)
+    pos: 0 <= inner(H, x - vec_psum(u, n), x - vec_psum(u, n)) = inner_self_nonneg(h, w)
+    return by(linarith, idn, sq, pos)
+
+
+@theorem(theory="hilbert_spaces")
+def hilbert_psum_zero(q: "nat ⇒ real", n: nat):
+    z = given(all(q(i) == 0 for i in nat))
+    show(vec_psum(q, n) == 0)
+    match n:
+        case 0:
+            a: vec_psum(q, 0) == scale(0, q(0)) = L.vec_psum_def_1
+            b: scale(0, q(0)) == 0 * q(0) = L.real_scale_def
+            c: 0 * q(0) == 0 = ring
+            return by(a, b, c)
+        case Suc(k):
+            ih: vec_psum(q, k) == 0 = hilbert_psum_zero(q, k)
+            sj: Suc(k) == k + 1 = by(arith)
+            a0: vec_psum(q, Suc(k)) == vec_psum(q, k) + q(k) = L.vec_psum_def_2
+            a2: vec_psum(q, k + 1) == vec_psum(q, k) + q(k) = by(a0, sj)
+            p: q(k) == 0 = z
+            return by(linarith, ih, a2, p)
+
+
+@theorem(theory="hilbert_spaces")
+def hilbert_best_approx(H: "('a set, 'a ⇒ 'a ⇒ real) prod", e: "nat ⇒ 'a", c: "nat ⇒ real", x: a, n: nat):
+    """Among the combinations of the first n orthonormal vectors, the one with the inner products as
+    coefficients is nearest."""
+    h, em, orth, unit, hx = given(is_ispace(H), all(e(i) in iset(H) for i in nat),
+                                  all(implies(~(i == k), inner(H, e(i), e(k)) == 0) for i in nat for k in nat),
+                                  all(inner(H, e(i), e(i)) == 1 for i in nat), x in iset(H))
+    show(inner(H, x - vec_psum(lambda i: scale(inner(H, x, e(i)), e(i)), n), x - vec_psum(lambda i: scale(inner(H, x, e(i)), e(i)), n))
+         <= inner(H, x - vec_psum(lambda i: scale(c(i), e(i)), n), x - vec_psum(lambda i: scale(c(i), e(i)), n)))
+    cf = Fn[nat, real](lambda i: inner(H, x, e(i)))
+    p = Fn[nat, real](lambda i: inner(H, x, e(i)) * inner(H, x, e(i)))
+    q = Fn[nat, real](lambda i: (cf(i) - inner(H, x, e(i))) * (cf(i) - inner(H, x, e(i))))
+    r = Fn[nat, real](lambda i: (c(i) - inner(H, x, e(i))) * (c(i) - inner(H, x, e(i))))
+    u = Fn[nat, a](lambda i: scale(cf(i), e(i)))
+    v = Fn[nat, a](lambda i: scale(c(i), e(i)))
+    a1: inner(H, x - vec_psum(u, n), x - vec_psum(u, n)) == inner(H, x, x) - vec_psum(p, n) + vec_psum(q, n) = hilbert_ortho_identity(h, em, orth, unit, hx)
+    a2: inner(H, x - vec_psum(v, n), x - vec_psum(v, n)) == inner(H, x, x) - vec_psum(p, n) + vec_psum(r, n) = hilbert_ortho_identity(h, em, orth, unit, hx)
+    for i in nat:
+        z: q(i) == 0 = ring
+        nn: 0 <= r(i) = L.real_le_square
+    qz: all(q(i) == 0 for i in nat) = auto(z)
+    rn: all(0 <= r(i) for i in nat) = auto(nn)
+    sq: vec_psum(q, n) == 0 = hilbert_psum_zero(qz)
+    sr: 0 <= vec_psum(r, n) = hilbert_psum_nonneg(rn)
+    return by(linarith, a1, a2, sq, sr)
+
+
+@theorem(theory="hilbert_spaces")
+def hilbert_expansion(H: "('a set, 'a ⇒ 'a ⇒ real) prod", e: "nat ⇒ 'a", x: a):
+    """In a Hilbert space the expansion of x along a complete orthonormal sequence converges to x."""
+    hh, em, orth, unit, tot, hx = given(is_hilbert(H), all(e(i) in iset(H) for i in nat),
+                                        all(implies(~(i == k), inner(H, e(i), e(k)) == 0) for i in nat for k in nat),
+                                        all(inner(H, e(i), e(i)) == 1 for i in nat),
+                                        all(implies(y in iset(H), implies(all(inner(H, y, e(i)) == 0 for i in nat), inner(H, y, y) == 0)) for y in ha),
+                                        x in iset(H))
+    show(nlimit(inner_nspace(H), vec_psum(lambda i: scale(inner(H, x, e(i)), e(i))), x, sequentially))
+    d = L.is_hilbert_def(hh)
+    h: is_ispace(H) = L.conjD1(d)
+    bn: is_banach(inner_nspace(H)) = L.conjD2(d)
+    V = inner_nspace(H)
+    sv: is_nspace(V) = is_nspace_inner_nspace(h)
+    ns = hilbert_nset(H)
+    cf = Fn[nat, real](lambda i: inner(H, x, e(i)))
+    p = Fn[nat, real](lambda i: inner(H, x, e(i)) * inner(H, x, e(i)))
+    u = Fn[nat, a](lambda i: scale(cf(i), e(i)))
+    S = vec_psum(u)
+    P = vec_psum(p)
+    for i in nat:
+        ei: e(i) in iset(H) = em
+        ui: u(i) in iset(H) = hilbert_scale_in(h, ei)
+        pn: 0 <= p(i) = L.real_le_square
+    um: all(u(i) in iset(H) for i in nat) = auto(ui)
+    for n in nat:
+        si: S(n) in iset(H) = hilbert_psum_in(h, um)
+        sm: S(n) in nset(V) = by(ns, si)
+        step: P(Suc(n)) == P(n) + p(n) = L.vec_psum_def_2
+        pnn: 0 <= p(n) = pn
+        up: P(n) <= P(Suc(n)) = by(linarith, step, pnn)
+        lo: 0 <= P(n) = hilbert_psum_nonneg(q=p, n=n)
+        hi: P(n) <= inner(H, x, x) = hilbert_bessel(h, em, orth, unit, hx)
+        lo2: -inner(H, x, x) <= P(n) = by(linarith, lo, hi)
+        ab: abs(P(n)) <= inner(H, x, x) = by(L.real_abs_bounds, lo2, hi)
+    sia: all(S(n) in iset(H) for n in nat) = auto(si)
+    sva: all(S(n) in nset(V) for n in nat) = auto(sm)
+    ups: all(P(n) <= P(Suc(n)) for n in nat) = auto(up)
+    bd: all(abs(P(n)) <= inner(H, x, x) for n in nat) = auto(ab)
+    for m in nat:
+        for n in nat:
+            if m <= n:
+                mle: m <= n
+                r0: P(m) <= P(n) = hilbert_mono_of_steps(ups, mle, P=P, n=n, m=m)
+            mn: implies(m <= n, P(m) <= P(n)) = auto(r0)
+    mono: all(implies(m <= n, P(m) <= P(n)) for m in nat for n in nat) = auto(mn)
+    mm: all(implies(m <= n, P(m) <= P(n)) for m in nat for n in nat) or all(implies(m <= n, P(n) <= P(m)) for m in nat for n in nat) = by(blast, mono)
+    cv: any(all(implies(0 < ep, any(all(implies(N <= n, abs(P(n) - l) < ep) for n in nat) for N in nat)) for ep in real) for l in real) = L.convergent_bounded_monotone(bd, mm)
+    l0, hl0 = choose(cv)
+    cau2: all(implies(0 < ep, any(all(all(implies(N <= i, implies(N <= j, nnorm(V, S(i) - S(j)) < ep)) for j in nat) for i in nat) for N in nat)) for ep in real) = hilbert_expansion_cauchy(h, em, orth, unit, hx, hl0)
+    cau: ncauchy(V, S) = by(L.ncauchy_def, L.conjI(sva, cau2))
+    bd2 = L.is_banach_def(bn)
+    cc: all(implies(ncauchy(V, w), any(z in nset(V) and nlimit(V, w, z, sequentially) for z in ha)) for w in hseqs) = L.conjD2(bd2)
+    got: any(z in nset(V) and nlimit(V, S, z, sequentially) for z in ha) = by(cc(S), cau)
+    l, hl = choose(got)
+    lv: l in nset(V) = L.conjD1(hl)
+    nl: nlimit(V, S, l, sequentially) = L.conjD2(hl)
+    li: l in iset(H) = by(ns, lv)
+    tl: ~(trivial_limit(sequentially)) = L.trivial_limit_sequentially
+    xl: x - l in iset(H) = hilbert_sub_in(h, hx, li)
+    for j in nat:
+        ej: e(j) in iset(H) = em
+        ejv: e(j) in nset(V) = by(ns, ej)
+        W = Fn[nat, a](lambda n: e(j))
+        ea: all(W(n) in iset(H) for n in nat) = auto(ej)
+        cl: nlimit(V, W, e(j), sequentially) = L.banach_nlimit_const(sv, ejv)
+        t1: tendsto_real(lambda n: inner(H, S(n), W(n)), inner(H, l, e(j)), sequentially) = inner_nlimit(h, sia, ea, li, ej, nl, cl)
+        for n in nat:
+            if j + 1 <= n:
+                big: j + 1 <= n
+                jl: j < n = by(arith, big)
+                co: inner(H, S(n), e(j)) == cf(j) = hilbert_ortho_coeff(h, em, orth, unit, jl)
+        ev1: all(implies(j + 1 <= n, inner(H, S(n), W(n)) == cf(j)) for n in nat) = auto(co)
+        ex: any(all(implies(N <= n, inner(H, S(n), W(n)) == cf(j)) for n in nat) for N in nat) = by(ev1, witness=j + 1)
+        ev: eventually(lambda n: inner(H, S(n), W(n)) == cf(j), sequentially) = by(L.eventually_sequentially, ex)
+        t2: tendsto_real(lambda n: inner(H, S(n), W(n)), cf(j), sequentially) = L.reallim_eventually(ev)
+        same: inner(H, l, e(j)) == cf(j) = L.reallim_unique(tl, t1, t2)
+        sr: inner(H, x - l, e(j)) == inner(H, x, e(j)) - inner(H, l, e(j)) = inner_sub_left(h, hx, li, ej)
+        oz: inner(H, x - l, e(j)) == 0 = by(linarith, sr, same)
+    oa: all(inner(H, x - l, e(j)) == 0 for j in nat) = auto(oz)
+    zz: inner(H, x - l, x - l) == 0 = by(tot, xl, oa)
+    n0: nnorm(V, x - l) == 0 = hilbert_norm_zero(h, xl, zz)
+    xv: x in nset(V) = by(ns, hx)
+    nw = L.banach_nlimit_sequentially(sv, sva, lv)
+    q: all(implies(0 < ep, any(all(implies(N <= n, nnorm(V, S(n) - l) < ep) for n in nat) for N in nat)) for ep in real) = by(nw, nl)
+    for ep in real:
+        if 0 < ep:
+            epp: 0 < ep
+            N, hN = choose(q(ep, epp))
+            for n in nat:
+                if N <= n:
+                    nn2: N <= n
+                    c1: nnorm(V, S(n) - l) < ep = by(hN(n), nn2)
+                    sn: S(n) in nset(V) = sva
+                    sm2: S(n) - l in nset(V) = L.ns_sub(sv, sn, lv)
+                    lx: l - x in nset(V) = L.ns_sub(sv, lv, xv)
+                    sum_: S(n) - x == S(n) - l + (l - x) = L.vs_regroup(hilbert_vset(h))
+                    tri: nnorm(V, S(n) - l + (l - x)) <= nnorm(V, S(n) - l) + nnorm(V, l - x) = L.ns_triangle(sv, sm2, lx)
+                    sw: nnorm(V, l - x) == nnorm(V, x - l) = L.vs_norm_swap(sv, lv, xv)
+                    eqn: nnorm(V, S(n) - l + (l - x)) == nnorm(V, S(n) - x) = by(sum_)
+                    res: nnorm(V, S(n) - x) < ep = by(linarith, c1, tri, sw, eqn, n0)
+            ex2: any(all(implies(N <= n, nnorm(V, S(n) - x) < ep) for n in nat) for N in nat) = by(res, witness=N)
+    q2: all(implies(0 < ep, any(all(implies(N <= n, nnorm(V, S(n) - x) < ep) for n in nat) for N in nat)) for ep in real) = auto(ex2)
+    nwx = L.banach_nlimit_sequentially(sv, sva, xv)
+    res_: nlimit(V, S, x, sequentially) = by(nwx, q2)
+    return auto(res_)
+
+
+@theorem(theory="hilbert_spaces")
+def hilbert_norm_zero(H: "('a set, 'a ⇒ 'a ⇒ real) prod", x: a):
+    h, hx, z = given(is_ispace(H), x in iset(H), inner(H, x, x) == 0)
+    show(nnorm(inner_nspace(H), x) == 0)
+    V = inner_nspace(H)
+    a_: nnorm(V, x) == sqrt(inner(H, x, x)) = hilbert_norm(H, x)
+    b: sqrt(inner(H, x, x)) == sqrt(0) = by(z)
+    c: sqrt(0) == 0 = L.sqrt_0
+    return by(a_, b, c)
+
+
+@theorem(theory="hilbert_spaces")
+def hilbert_mono_of_steps(P: "nat ⇒ real", n: nat, m: nat):
+    st = given(all(P(k) <= P(Suc(k)) for k in nat))
+    show(implies(m <= n, P(m) <= P(n)))
+    match n:
+        case 0:
+            if m <= 0:
+                le: m <= 0
+                e: m == 0 = by(arith, le)
+                e0: P(m) == P(0) = by(e)
+                rr: P(m) <= P(0) = by(linarith, e0)
+            return auto(rr)
+        case Suc(k):
+            if m <= k + 1:
+                le: m <= k + 1
+                a_: P(k) <= P(k + 1) = st
+                if m <= k:
+                    mk: m <= k
+                    b0: implies(m <= k, P(m) <= P(k)) = hilbert_mono_of_steps(P, k, m)
+                    b: P(m) <= P(k) = by(b0, mk)
+                    r1: P(m) <= P(k + 1) = by(linarith, a_, b)
+                    rr: P(m) <= P(k + 1) = auto(r1)
+                else:
+                    nm: ~(m <= k)
+                    e2: m == k + 1 = by(arith, nm, le)
+                    e3: P(m) == P(k + 1) = by(e2)
+                    rr: P(m) <= P(k + 1) = by(linarith, e3)
+            return auto(rr)
+
+
+@theorem(theory="hilbert_spaces")
+def hilbert_expansion_cauchy(H: "('a set, 'a ⇒ 'a ⇒ real) prod", e: "nat ⇒ 'a", x: a, l0: real):
+    """The partial sums of the expansion of x form a Cauchy sequence."""
+    h, em, orth, unit, hx, conv = given(is_ispace(H), all(e(i) in iset(H) for i in nat),
+                                        all(implies(~(i == k), inner(H, e(i), e(k)) == 0) for i in nat for k in nat),
+                                        all(inner(H, e(i), e(i)) == 1 for i in nat), x in iset(H),
+                                        all(implies(0 < ep, any(all(implies(N <= n, abs(vec_psum(lambda i: inner(H, x, e(i)) * inner(H, x, e(i)), n) - l0) < ep) for n in nat) for N in nat)) for ep in real))
+    show(all(implies(0 < ep, any(all(all(implies(N <= i, implies(N <= j, nnorm(inner_nspace(H), vec_psum(lambda k: scale(inner(H, x, e(k)), e(k)), i) - vec_psum(lambda k: scale(inner(H, x, e(k)), e(k)), j)) < ep)) for j in nat) for i in nat) for N in nat)) for ep in real))
+    V = inner_nspace(H)
+    sv: is_nspace(V) = is_nspace_inner_nspace(h)
+    ns = hilbert_nset(H)
+    cf = Fn[nat, real](lambda i: inner(H, x, e(i)))
+    p = Fn[nat, real](lambda i: inner(H, x, e(i)) * inner(H, x, e(i)))
+    u = Fn[nat, a](lambda i: scale(cf(i), e(i)))
+    S = vec_psum(u)
+    P = vec_psum(p)
+    for i in nat:
+        ei: e(i) in iset(H) = em
+        ui: u(i) in iset(H) = hilbert_scale_in(h, ei)
+    um: all(u(i) in iset(H) for i in nat) = auto(ui)
+    for n in nat:
+        si: S(n) in iset(H) = hilbert_psum_in(h, um)
+        sm: S(n) in nset(V) = by(ns, si)
+    for ep in real:
+        if 0 < ep:
+            epp: 0 < ep
+            e2: 0 < ep * ep / 8 = by(linarith, L.real_lt_mul(epp, epp))
+            N, hN = choose(conv(ep * ep / 8, e2))
+            rf: N <= N = by(arith)
+            cN: abs(P(N) - l0) < ep * ep / 8 = by(hN(N), rf)
+            for i in nat:
+                if N <= i:
+                    le: N <= i
+                    ci: abs(P(i) - l0) < ep * ep / 8 = by(hN(i), le)
+                    tail: inner(H, S(i) - S(N), S(i) - S(N)) == P(i) - P(N) = hilbert_tail_square(h, em, orth, unit, hx, le)
+                    a1: -(ep * ep / 8) < P(i) - l0 and P(i) - l0 < ep * ep / 8 = by(L.real_abs_lt, ci)
+                    a2: -(ep * ep / 8) < P(N) - l0 and P(N) - l0 < ep * ep / 8 = by(L.real_abs_lt, cN)
+                    lt: inner(H, S(i) - S(N), S(i) - S(N)) < ep * ep / 4 = by(linarith, tail, a1, a2)
+                    si2: S(i) in iset(H) = hilbert_psum_in(h, um)
+                    sN: S(N) in iset(H) = hilbert_psum_in(h, um)
+                    w: S(i) - S(N) in iset(H) = hilbert_sub_in(h, si2, sN)
+                    half: nnorm(V, S(i) - S(N)) < ep / 2 = hilbert_norm_below(h, w, epp, lt)
+            for i in nat:
+                for j in nat:
+                    if N <= i:
+                        hi: N <= i
+                        if N <= j:
+                            hj: N <= j
+                            b1: nnorm(V, S(i) - S(N)) < ep / 2 = by(half(i), hi)
+                            b2: nnorm(V, S(j) - S(N)) < ep / 2 = by(half(j), hj)
+                            si3: S(i) in nset(V) = sm
+                            sj3: S(j) in nset(V) = sm
+                            sN3: S(N) in nset(V) = sm
+                            d1: S(i) - S(N) in nset(V) = L.ns_sub(sv, si3, sN3)
+                            d2: S(N) - S(j) in nset(V) = L.ns_sub(sv, sN3, sj3)
+                            split: S(i) - S(j) == S(i) - S(N) + (S(N) - S(j)) = L.vs_regroup(hilbert_vset(h))
+                            tri: nnorm(V, S(i) - S(N) + (S(N) - S(j))) <= nnorm(V, S(i) - S(N)) + nnorm(V, S(N) - S(j)) = L.ns_triangle(sv, d1, d2)
+                            sw: nnorm(V, S(N) - S(j)) == nnorm(V, S(j) - S(N)) = L.vs_norm_swap(sv, sN3, sj3)
+                            eqn: nnorm(V, S(i) - S(j)) == nnorm(V, S(i) - S(N) + (S(N) - S(j))) = by(split)
+                            res: nnorm(V, S(i) - S(j)) < ep = by(linarith, b1, b2, tri, sw, eqn)
+            ex: any(all(all(implies(N <= i, implies(N <= j, nnorm(V, S(i) - S(j)) < ep)) for j in nat) for i in nat) for N in nat) = by(res, witness=N)
+    q: all(implies(0 < ep, any(all(all(implies(N <= i, implies(N <= j, nnorm(V, S(i) - S(j)) < ep)) for j in nat) for i in nat) for N in nat)) for ep in real) = auto(ex)
+    return auto(q)
+
+
+@theorem(theory="hilbert_spaces")
+def hilbert_norm_below(H: "('a set, 'a ⇒ 'a ⇒ real) prod", x: a, ep: real):
+    h, hx, epp, lt = given(is_ispace(H), x in iset(H), 0 < ep, inner(H, x, x) < ep * ep / 4)
+    show(nnorm(inner_nspace(H), x) < ep / 2)
+    V = inner_nspace(H)
+    sq: nnorm(V, x) * nnorm(V, x) == inner(H, x, x) = hilbert_norm_sq(h, hx)
+    f: ep / 2 * (ep / 2) == ep * ep / 4 = ring
+    l2: nnorm(V, x) * nnorm(V, x) < ep / 2 * (ep / 2) = by(linarith, sq, f, lt)
+    hp: 0 < ep / 2 = linarith(epp)
+    return hilbert_lt_root(hp, l2)
+
+
+@theorem(theory="hilbert_spaces")
+def hilbert_tail_square(H: "('a set, 'a ⇒ 'a ⇒ real) prod", e: "nat ⇒ 'a", x: a, N: nat, n: nat):
+    h, em, orth, unit, hx = given(is_ispace(H), all(e(i) in iset(H) for i in nat),
+                                      all(implies(~(i == k), inner(H, e(i), e(k)) == 0) for i in nat for k in nat),
+                                      all(inner(H, e(i), e(i)) == 1 for i in nat), x in iset(H))
+    show(implies(N <= n, inner(H, vec_psum(lambda k: scale(inner(H, x, e(k)), e(k)), n) - vec_psum(lambda k: scale(inner(H, x, e(k)), e(k)), N),
+               vec_psum(lambda k: scale(inner(H, x, e(k)), e(k)), n) - vec_psum(lambda k: scale(inner(H, x, e(k)), e(k)), N))
+         == vec_psum(lambda k: inner(H, x, e(k)) * inner(H, x, e(k)), n) - vec_psum(lambda k: inner(H, x, e(k)) * inner(H, x, e(k)), N)))
+    match n:
+        case 0:
+            if N <= 0:
+                le: N <= 0
+                cf = Fn[nat, real](lambda i: inner(H, x, e(i)))
+                p = Fn[nat, real](lambda i: inner(H, x, e(i)) * inner(H, x, e(i)))
+                u = Fn[nat, a](lambda i: scale(cf(i), e(i)))
+                S = vec_psum(u)
+                P = vec_psum(p)
+                for i in nat:
+                    ei: e(i) in iset(H) = em
+                    ui: u(i) in iset(H) = hilbert_scale_in(h, ei)
+                um: all(u(i) in iset(H) for i in nat) = auto(ui)
+                vs = hilbert_vset(h)
+                sN: S(N) in iset(H) = hilbert_psum_in(h, um)
+                n0: N == 0 = by(arith, le)
+                za: S(0) - S(N) == S(0) - S(0) = by(n0)
+                zb: S(0) - S(0) == scale(0, S(0)) = L.vs_sub_self(vs)
+                z: S(0) - S(N) == scale(0, S(0)) = by(za, zb)
+                s0: S(0) in iset(H) = hilbert_psum_in(h, um)
+                zz: scale(0, S(0)) in iset(H) = hilbert_scale_in(h, s0)
+                o: inner(H, scale(0, S(0)), scale(0, S(0))) == 0 = inner_zero_left(h, s0, zz)
+                pa: P(N) == P(0) = by(n0)
+                pe: P(0) - P(N) == 0 = by(linarith, pa)
+                l0: inner(H, S(0) - S(N), S(0) - S(N)) == 0 = by(z, o)
+                rr: inner(H, vec_psum(lambda k: scale(inner(H, x, e(k)), e(k)), 0) - vec_psum(lambda k: scale(inner(H, x, e(k)), e(k)), N), vec_psum(lambda k: scale(inner(H, x, e(k)), e(k)), 0) - vec_psum(lambda k: scale(inner(H, x, e(k)), e(k)), N)) == vec_psum(lambda k: inner(H, x, e(k)) * inner(H, x, e(k)), 0) - vec_psum(lambda k: inner(H, x, e(k)) * inner(H, x, e(k)), N) = by(linarith, l0, pe)
+            return auto(rr)
+        case Suc(k):
+            if N <= k + 1:
+                le: N <= k + 1
+                cf = Fn[nat, real](lambda i: inner(H, x, e(i)))
+                p = Fn[nat, real](lambda i: inner(H, x, e(i)) * inner(H, x, e(i)))
+                u = Fn[nat, a](lambda i: scale(cf(i), e(i)))
+                S = vec_psum(u)
+                P = vec_psum(p)
+                for i in nat:
+                    ei: e(i) in iset(H) = em
+                    ui: u(i) in iset(H) = hilbert_scale_in(h, ei)
+                um: all(u(i) in iset(H) for i in nat) = auto(ui)
+                vs = hilbert_vset(h)
+                sN: S(N) in iset(H) = hilbert_psum_in(h, um)
+                a2_s: Suc(k) == k + 1 = by(arith)
+                a2_0: S(Suc(k)) == S(k) + u(k) = L.vec_psum_def_2
+                a2: S(k + 1) == S(k) + u(k) = by(a2_0, a2_s)
+                pk_s: Suc(k) == k + 1 = by(arith)
+                pk_0: P(Suc(k)) == P(k) + p(k) = L.vec_psum_def_2
+                pk: P(k + 1) == P(k) + p(k) = by(pk_0, pk_s)
+                if N <= k:
+                    nk: N <= k
+                    ih0: implies(N <= k, inner(H, S(k) - S(N), S(k) - S(N)) == P(k) - P(N)) = hilbert_tail_square(H, e, x, N, k)
+                    ih: inner(H, S(k) - S(N), S(k) - S(N)) == P(k) - P(N) = by(ih0, nk)
+                    sk: S(k) in iset(H) = hilbert_psum_in(h, um)
+                    ek: e(k) in iset(H) = em
+                    uk: u(k) in iset(H) = um
+                    w: S(k) - S(N) in iset(H) = hilbert_sub_in(h, sk, sN)
+                    split: S(k + 1) - S(N) == S(k) - S(N) + u(k) = by(a2, L.banach_vs_add_sub_swap(vs))
+                    sq: inner(H, S(k) - S(N) + u(k), S(k) - S(N) + u(k)) == inner(H, S(k) - S(N), S(k) - S(N)) + 2 * inner(H, S(k) - S(N), u(k)) + inner(H, u(k), u(k)) = hilbert_sum_square(h, w, uk)
+                    kk: k <= k = by(arith)
+                    o1: inner(H, S(k), e(k)) == 0 = hilbert_ortho_later(h, em, orth, kk)
+                    o2: inner(H, S(N), e(k)) == 0 = hilbert_ortho_later(h, em, orth, nk)
+                    o3: inner(H, S(k) - S(N), e(k)) == inner(H, S(k), e(k)) - inner(H, S(N), e(k)) = inner_sub_left(h, sk, sN, ek)
+                    o4: inner(H, S(k) - S(N), e(k)) == 0 = by(linarith, o1, o2, o3)
+                    c1: inner(H, S(k) - S(N), u(k)) == cf(k) * inner(H, S(k) - S(N), e(k)) = inner_scale_right(h, w, ek)
+                    c2a: cf(k) * inner(H, S(k) - S(N), e(k)) == cf(k) * 0 = by(o4)
+                    c2b: cf(k) * 0 == 0 = ring
+                    c2: cf(k) * inner(H, S(k) - S(N), e(k)) == 0 = by(c2a, c2b)
+                    cross: inner(H, S(k) - S(N), u(k)) == 0 = by(c1, c2)
+                    g1: inner(H, u(k), u(k)) == cf(k) * inner(H, e(k), u(k)) = inner_scale_left(h, ek, uk)
+                    g2: inner(H, e(k), u(k)) == cf(k) * inner(H, e(k), e(k)) = inner_scale_right(h, ek, ek)
+                    g3: inner(H, e(k), e(k)) == 1 = unit
+                    g4a: cf(k) * inner(H, e(k), e(k)) == cf(k) * 1 = by(g3)
+                    g4b: cf(k) * 1 == cf(k) = ring
+                    g4: cf(k) * inner(H, e(k), e(k)) == cf(k) = by(g4a, g4b)
+                    square: inner(H, u(k), u(k)) == p(k) = by(g1, g2, g4)
+                    m: inner(H, S(k) - S(N) + u(k), S(k) - S(N) + u(k)) == P(k + 1) - P(N) = by(linarith, sq, ih, cross, square, pk)
+                    r1: inner(H, S(k + 1) - S(N), S(k + 1) - S(N)) == P(k + 1) - P(N) = by(split, m)
+                    rr: inner(H, vec_psum(lambda k: scale(inner(H, x, e(k)), e(k)), k + 1) - vec_psum(lambda k: scale(inner(H, x, e(k)), e(k)), N), vec_psum(lambda k: scale(inner(H, x, e(k)), e(k)), k + 1) - vec_psum(lambda k: scale(inner(H, x, e(k)), e(k)), N)) == vec_psum(lambda k: inner(H, x, e(k)) * inner(H, x, e(k)), k + 1) - vec_psum(lambda k: inner(H, x, e(k)) * inner(H, x, e(k)), N) = auto(r1)
+                else:
+                    nk2: ~(N <= k)
+                    eq: N == k + 1 = by(arith, nk2, le)
+                    eq2: k + 1 == N = by(arith, eq)
+                    za2: S(k + 1) - S(N) == S(N) - S(N) = by(eq2)
+                    zb2: S(N) - S(N) == scale(0, S(N)) = L.vs_sub_self(vs)
+                    z2: S(k + 1) - S(N) == scale(0, S(N)) = by(za2, zb2)
+                    zz2: scale(0, S(N)) in iset(H) = hilbert_scale_in(h, sN)
+                    o5: inner(H, scale(0, S(N)), scale(0, S(N))) == 0 = inner_zero_left(h, sN, zz2)
+                    pa2: P(k + 1) == P(N) = by(eq2)
+                    pe2: P(k + 1) - P(N) == 0 = by(linarith, pa2)
+                    l1: inner(H, S(k + 1) - S(N), S(k + 1) - S(N)) == 0 = by(z2, o5)
+                    r2: inner(H, S(k + 1) - S(N), S(k + 1) - S(N)) == P(k + 1) - P(N) = by(linarith, l1, pe2)
+                    rr: inner(H, vec_psum(lambda k: scale(inner(H, x, e(k)), e(k)), k + 1) - vec_psum(lambda k: scale(inner(H, x, e(k)), e(k)), N), vec_psum(lambda k: scale(inner(H, x, e(k)), e(k)), k + 1) - vec_psum(lambda k: scale(inner(H, x, e(k)), e(k)), N)) == vec_psum(lambda k: inner(H, x, e(k)) * inner(H, x, e(k)), k + 1) - vec_psum(lambda k: inner(H, x, e(k)) * inner(H, x, e(k)), N) = auto(r2)
+            return auto(rr)
+
+
+@theorem(theory="hilbert_spaces")
+def hilbert_parseval(H: "('a set, 'a ⇒ 'a ⇒ real) prod", e: "nat ⇒ 'a", x: a):
+    """Parseval's identity for a complete orthonormal sequence."""
+    hh, em, orth, unit, tot, hx = given(is_hilbert(H), all(e(i) in iset(H) for i in nat),
+                                        all(implies(~(i == k), inner(H, e(i), e(k)) == 0) for i in nat for k in nat),
+                                        all(inner(H, e(i), e(i)) == 1 for i in nat),
+                                        all(implies(y in iset(H), implies(all(inner(H, y, e(i)) == 0 for i in nat), inner(H, y, y) == 0)) for y in ha),
+                                        x in iset(H))
+    show(tendsto_real(lambda n: vec_psum(lambda i: inner(H, x, e(i)) * inner(H, x, e(i)), n), inner(H, x, x), sequentially))
+    d = L.is_hilbert_def(hh)
+    h: is_ispace(H) = L.conjD1(d)
+    V = inner_nspace(H)
+    cf = Fn[nat, real](lambda i: inner(H, x, e(i)))
+    p = Fn[nat, real](lambda i: inner(H, x, e(i)) * inner(H, x, e(i)))
+    u = Fn[nat, a](lambda i: scale(cf(i), e(i)))
+    S = vec_psum(u)
+    P = vec_psum(p)
+    lim: nlimit(V, S, x, sequentially) = hilbert_expansion(hh, em, orth, unit, tot, hx)
+    for i in nat:
+        ei: e(i) in iset(H) = em
+        ui: u(i) in iset(H) = hilbert_scale_in(h, ei)
+    um: all(u(i) in iset(H) for i in nat) = auto(ui)
+    for n in nat:
+        si: S(n) in iset(H) = hilbert_psum_in(h, um)
+    sia: all(S(n) in iset(H) for n in nat) = auto(si)
+    t: tendsto_real(lambda n: inner(H, x - S(n), x - S(n)), inner(H, x - x, x - x), sequentially) = hilbert_residual_limit(h, sia, hx, lim)
+    z0: x - x == scale(0, x) = L.vs_sub_self(hilbert_vset(h))
+    zx: scale(0, x) in iset(H) = hilbert_scale_in(h, hx)
+    z1: inner(H, scale(0, x), scale(0, x)) == 0 = inner_zero_left(h, hx, zx)
+    z2: inner(H, x - x, x - x) == 0 = by(z0, z1)
+    t0: tendsto_real(lambda n: inner(H, x - S(n), x - S(n)), 0, sequentially) = by(z2, t)
+    for n in nat:
+        idn: inner(H, x - S(n), x - S(n)) == inner(H, x, x) - P(n) + vec_psum(lambda i: (cf(i) - inner(H, x, e(i))) * (cf(i) - inner(H, x, e(i))), n) = hilbert_ortho_identity(h, em, orth, unit, hx)
+        q = Fn[nat, real](lambda i: (cf(i) - inner(H, x, e(i))) * (cf(i) - inner(H, x, e(i))))
+        for i in nat:
+            zq: q(i) == 0 = ring
+        qz: all(q(i) == 0 for i in nat) = auto(zq)
+        sq: vec_psum(q, n) == 0 = hilbert_psum_zero(qz)
+        eqn: P(n) == inner(H, x, x) - inner(H, x - S(n), x - S(n)) = by(linarith, idn, sq)
+    fe: Fn[nat, real](lambda n: P(n)) == Fn[nat, real](lambda n: inner(H, x, x) - inner(H, x - S(n), x - S(n))) = L.extension(eqn)
+    c: tendsto_real(lambda n: inner(H, x, x), inner(H, x, x), sequentially) = L.reallim_const
+    s: tendsto_real(lambda n: inner(H, x, x) - inner(H, x - S(n), x - S(n)), inner(H, x, x) - 0, sequentially) = L.reallim_sub(c, t0)
+    z3: inner(H, x, x) - 0 == inner(H, x, x) = ring
+    s2: tendsto_real(lambda n: P(n), inner(H, x, x), sequentially) = by(fe, z3, s)
+    return auto(s2)
+
+
+@theorem(theory="hilbert_spaces")
+def hilbert_residual_limit(H: "('a set, 'a ⇒ 'a ⇒ real) prod", f: "'t ⇒ 'a", x: a, net: "'t net"):
+    h, fm, hx, lim = given(is_ispace(H), all(f(k) in iset(H) for k in htimes), x in iset(H), nlimit(inner_nspace(H), f, x, net))
+    show(tendsto_real(lambda k: inner(H, x - f(k), x - f(k)), inner(H, x - x, x - x), net))
+    V = inner_nspace(H)
+    sv: is_nspace(V) = is_nspace_inner_nspace(h)
+    ns = hilbert_nset(H)
+    xv: x in nset(V) = by(ns, hx)
+    W = Fn["'t", a](lambda k: x)
+    wm: all(W(k) in iset(H) for k in htimes) = auto(hx)
+    wv: all(W(k) in nset(V) for k in htimes) = by(ns, wm)
+    fv: all(f(k) in nset(V) for k in htimes) = by(ns, fm)
+    cl: nlimit(V, W, x, net) = L.banach_nlimit_const(sv, xv)
+    sl: nlimit(V, lambda k: W(k) - f(k), x - x, net) = L.banach_nlimit_sub(sv, wv, fv, xv, xv, cl, lim, f=W, g=f)
+    for k in htimes:
+        fk: f(k) in iset(H) = fm
+        m: x - f(k) in iset(H) = hilbert_sub_in(h, hx, fk)
+    mm: all(x - f(k) in iset(H) for k in htimes) = auto(m)
+    xx: x - x in iset(H) = hilbert_sub_in(h, hx, hx)
+    r: tendsto_real(lambda k: inner(H, x - f(k), x - f(k)), inner(H, x - x, x - x), net) = inner_nlimit(h, mm, mm, xx, xx, sl, sl)
+    return auto(r)
+
+
+
+@theorem(theory="hilbert_spaces")
+def hilbert_sub_sum(S: Set[a], x: a, y: a, z: a):
+    """Subtracting a sum is subtracting the terms one after the other."""
+    h = given(is_vset(S))
+    show(x - (y + z) == x - y - z)
+    d = L.is_vset_def(h)
+    ax = L.conjD1(d)
+    r1 = L.conjD2(ax)
+    assoc = L.conjD1(r1)
+    r2 = L.conjD2(r1)
+    r3 = L.conjD2(r2)
+    r4 = L.conjD2(r3)
+    r5 = L.conjD2(r4)
+    r6 = L.conjD2(r5)
+    r7 = L.conjD2(r6)
+    a1: x - (y + z) == x + scale(-1, y + z) = L.vs_minus(h)
+    a2: x - y == x + scale(-1, y) = L.vs_minus(h)
+    a3: x - y - z == x - y + scale(-1, z) = L.vs_minus(h)
+    a4: scale(-1, y + z) == scale(-1, y) + scale(-1, z) = r7
+    a5: x + scale(-1, y) + scale(-1, z) == x + (scale(-1, y) + scale(-1, z)) = assoc
+    return by(a1, a2, a3, a4, a5)
+
+
 NEW = [
     ('hilbert_iter',
      {'name': 'hilbert_le_abs', 'ty': 'thm', 'vars': {'x': 'real'}, 'prop': 'x ≤ abs x ∧ -(abs x) ≤ x'}),
@@ -3143,4 +3898,40 @@ NEW = [
      {'name': 'is_hilbert_vec_ispace', 'ty': 'thm', 'vars': {'J': "'b set"}, 'prop': 'finite J ⟶ is_hilbert (vec_ispace J)'}),
     ('is_hilbert_vec_ispace',
      {'name': 'is_hilbert_subspace', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'S': "'a set"}, 'prop': 'is_ispace H ⟶ S ⊆ iset H ⟶ (∃z. z ∈ S) ⟶ (∀z. ∀w. z ∈ S ⟶ w ∈ S ⟶ z + w ∈ S) ⟶ (∀s. ∀z. z ∈ S ⟶ scale s z ∈ S) ⟶ ncomplete_in (inner_nspace H) S ⟶ is_hilbert (Pair S (inner H))'}),
+    ('is_hilbert_subspace',
+     {'name': 'hilbert_psum_in', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'u': "nat ⇒ 'a", 'n': 'nat'}, 'prop': 'is_ispace H ⟶ (∀i. u i ∈ iset H) ⟶ vec_psum u n ∈ iset H'}),
+    ('hilbert_psum_in',
+     {'name': 'inner_vec_psum', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'u': "nat ⇒ 'a", 'y': "'a", 'n': 'nat'}, 'prop': 'is_ispace H ⟶ (∀i. u i ∈ iset H) ⟶ y ∈ iset H ⟶ inner H (vec_psum u n) y = vec_psum (λi. inner H (u i) y) n'}),
+    ('inner_vec_psum',
+     {'name': 'hilbert_ortho_later', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'e': "nat ⇒ 'a", 'c': 'nat ⇒ real', 'j': 'nat', 'n': 'nat'}, 'prop': 'is_ispace H ⟶ (∀i. e i ∈ iset H) ⟶ (∀i. ∀k. ¬(i = k) ⟶ inner H (e i) (e k) = 0) ⟶ n ≤ j ⟶ inner H (vec_psum (λi. scale (c i) (e i)) n) (e j) = 0'}),
+    ('hilbert_ortho_later',
+     {'name': 'hilbert_ortho_coeff', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'e': "nat ⇒ 'a", 'c': 'nat ⇒ real', 'j': 'nat', 'n': 'nat'}, 'prop': 'is_ispace H ⟶ (∀i. e i ∈ iset H) ⟶ (∀i. ∀k. ¬(i = k) ⟶ inner H (e i) (e k) = 0) ⟶ (∀i. inner H (e i) (e i) = 1) ⟶ j < n ⟶ inner H (vec_psum (λi. scale (c i) (e i)) n) (e j) = c j'}),
+    ('hilbert_ortho_coeff',
+     {'name': 'hilbert_sub_sum', 'ty': 'thm', 'vars': {'S': "'a set", 'x': "'a", 'y': "'a", 'z': "'a"}, 'prop': 'is_vset S ⟶ x - (y + z) = x - y - z'}),
+    ('hilbert_sub_sum',
+     {'name': 'hilbert_ortho_identity', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'e': "nat ⇒ 'a", 'c': 'nat ⇒ real', 'x': "'a", 'n': 'nat'}, 'prop': 'is_ispace H ⟶ (∀i. e i ∈ iset H) ⟶ (∀i. ∀k. ¬(i = k) ⟶ inner H (e i) (e k) = 0) ⟶ (∀i. inner H (e i) (e i) = 1) ⟶ x ∈ iset H ⟶ inner H (x - vec_psum (λi. scale (c i) (e i)) n) (x - vec_psum (λi. scale (c i) (e i)) n) = inner H x x - vec_psum (λi. inner H x (e i) * inner H x (e i)) n + vec_psum (λi. (c i - inner H x (e i)) * (c i - inner H x (e i))) n'}),
+    ('hilbert_ortho_identity',
+     {'name': 'hilbert_psum_nonneg', 'ty': 'thm', 'vars': {'q': 'nat ⇒ real', 'n': 'nat'}, 'prop': '(∀i. 0 ≤ q i) ⟶ 0 ≤ vec_psum q n'}),
+    ('hilbert_psum_nonneg',
+     {'name': 'hilbert_psum_zero', 'ty': 'thm', 'vars': {'q': 'nat ⇒ real', 'n': 'nat'}, 'prop': '(∀i. q i = 0) ⟶ vec_psum q n = 0'}),
+    ('hilbert_psum_zero',
+     {'name': 'hilbert_bessel', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'e': "nat ⇒ 'a", 'x': "'a", 'n': 'nat'}, 'prop': 'is_ispace H ⟶ (∀i. e i ∈ iset H) ⟶ (∀i. ∀k. ¬(i = k) ⟶ inner H (e i) (e k) = 0) ⟶ (∀i. inner H (e i) (e i) = 1) ⟶ x ∈ iset H ⟶ vec_psum (λi. inner H x (e i) * inner H x (e i)) n ≤ inner H x x'}),
+    ('hilbert_bessel',
+     {'name': 'hilbert_best_approx', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'e': "nat ⇒ 'a", 'c': 'nat ⇒ real', 'x': "'a", 'n': 'nat'}, 'prop': 'is_ispace H ⟶ (∀i. e i ∈ iset H) ⟶ (∀i. ∀k. ¬(i = k) ⟶ inner H (e i) (e k) = 0) ⟶ (∀i. inner H (e i) (e i) = 1) ⟶ x ∈ iset H ⟶ inner H (x - vec_psum (λi. scale (inner H x (e i)) (e i)) n) (x - vec_psum (λi. scale (inner H x (e i)) (e i)) n) ≤ inner H (x - vec_psum (λi. scale (c i) (e i)) n) (x - vec_psum (λi. scale (c i) (e i)) n)'}),
+    ('hilbert_best_approx',
+     {'name': 'hilbert_tail_square', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'e': "nat ⇒ 'a", 'x': "'a", 'N': 'nat', 'n': 'nat'}, 'prop': 'is_ispace H ⟶ (∀i. e i ∈ iset H) ⟶ (∀i. ∀k. ¬(i = k) ⟶ inner H (e i) (e k) = 0) ⟶ (∀i. inner H (e i) (e i) = 1) ⟶ x ∈ iset H ⟶ N ≤ n ⟶ inner H (vec_psum (λk. scale (inner H x (e k)) (e k)) n - vec_psum (λk. scale (inner H x (e k)) (e k)) N) (vec_psum (λk. scale (inner H x (e k)) (e k)) n - vec_psum (λk. scale (inner H x (e k)) (e k)) N) = vec_psum (λk. inner H x (e k) * inner H x (e k)) n - vec_psum (λk. inner H x (e k) * inner H x (e k)) N'}),
+    ('hilbert_tail_square',
+     {'name': 'hilbert_norm_below', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'x': "'a", 'ep': 'real'}, 'prop': 'is_ispace H ⟶ x ∈ iset H ⟶ 0 < ep ⟶ inner H x x < ep * ep / 4 ⟶ nnorm (inner_nspace H) x < ep / 2'}),
+    ('hilbert_norm_below',
+     {'name': 'hilbert_expansion_cauchy', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'e': "nat ⇒ 'a", 'x': "'a", 'l0': 'real'}, 'prop': 'is_ispace H ⟶ (∀i. e i ∈ iset H) ⟶ (∀i. ∀k. ¬(i = k) ⟶ inner H (e i) (e k) = 0) ⟶ (∀i. inner H (e i) (e i) = 1) ⟶ x ∈ iset H ⟶ (∀ep. 0 < ep ⟶ (∃N. ∀n. N ≤ n ⟶ abs (vec_psum (λi. inner H x (e i) * inner H x (e i)) n - l0) < ep)) ⟶ (∀ep. 0 < ep ⟶ (∃N. ∀i. ∀j. N ≤ i ⟶ N ≤ j ⟶ nnorm (inner_nspace H) (vec_psum (λk. scale (inner H x (e k)) (e k)) i - vec_psum (λk. scale (inner H x (e k)) (e k)) j) < ep))'}),
+    ('hilbert_expansion_cauchy',
+     {'name': 'hilbert_norm_zero', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'x': "'a"}, 'prop': 'is_ispace H ⟶ x ∈ iset H ⟶ inner H x x = 0 ⟶ nnorm (inner_nspace H) x = 0'}),
+    ('hilbert_norm_zero',
+     {'name': 'hilbert_mono_of_steps', 'ty': 'thm', 'vars': {'P': 'nat ⇒ real', 'n': 'nat', 'm': 'nat'}, 'prop': '(∀k. P k ≤ P (Suc k)) ⟶ m ≤ n ⟶ P m ≤ P n'}),
+    ('hilbert_mono_of_steps',
+     {'name': 'hilbert_expansion', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'e': "nat ⇒ 'a", 'x': "'a"}, 'prop': 'is_hilbert H ⟶ (∀i. e i ∈ iset H) ⟶ (∀i. ∀k. ¬(i = k) ⟶ inner H (e i) (e k) = 0) ⟶ (∀i. inner H (e i) (e i) = 1) ⟶ (∀y. y ∈ iset H ⟶ (∀i. inner H y (e i) = 0) ⟶ inner H y y = 0) ⟶ x ∈ iset H ⟶ nlimit (inner_nspace H) (vec_psum (λi. scale (inner H x (e i)) (e i))) x sequentially'}),
+    ('hilbert_expansion',
+     {'name': 'hilbert_residual_limit', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'f': "'t ⇒ 'a", 'x': "'a", 'net': "'t net"}, 'prop': 'is_ispace H ⟶ (∀k. f k ∈ iset H) ⟶ x ∈ iset H ⟶ nlimit (inner_nspace H) f x net ⟶ tendsto_real (λk. inner H (x - f k) (x - f k)) (inner H (x - x) (x - x)) net'}),
+    ('hilbert_residual_limit',
+     {'name': 'hilbert_parseval', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'e': "nat ⇒ 'a", 'x': "'a"}, 'prop': 'is_hilbert H ⟶ (∀i. e i ∈ iset H) ⟶ (∀i. ∀k. ¬(i = k) ⟶ inner H (e i) (e k) = 0) ⟶ (∀i. inner H (e i) (e i) = 1) ⟶ (∀y. y ∈ iset H ⟶ (∀i. inner H y (e i) = 0) ⟶ inner H y y = 0) ⟶ x ∈ iset H ⟶ tendsto_real (λn. vec_psum (λi. inner H x (e i) * inner H x (e i)) n) (inner H x x) sequentially'}),
 ]
