@@ -3255,3 +3255,70 @@ def extend_meas_premeasure(E: Set[Set[a]], k: "'a set ⇒ real"):
     d: is_premeasure(E, k) == (is_semiring(E) & ((k(Set[a]()) == 0) & (all(implies(A in E, 0 <= k(A)) for A in sets) & all(implies(all(S(n) in E for n in nat), implies(all(implies((w in S(i)) & (w in S(j)), i == j) for i in nat for j in nat for w in a), implies({w for w in a if any(w in S(n) for n in nat)} in E, seq_lim(psum(lambda n: k(S(n))), k({w for w in a if any(w in S(n) for n in nat)}))))) for S in setseqs)))) = L.is_premeasure_def
     cj = L.conjI(s, L.conjI(z, L.conjI(nn, lim)))
     return by(d, cj)
+
+
+@theorem(theory='measure_extension')
+def extend_meas_fdu(E: Set[Set[a]], k: "'a set ⇒ real", F: Set[Set[a]], l: "'a set ⇒ real", R: Set[Set[a]], X: Set[a]):
+    "Two measures that agree on R agree on finite disjoint unions of sets of R."
+    h, hF, ag, fx = given(is_measure(E, k), is_measure(F, l), all(implies(A in R, (A in E) & ((A in F) & (k(A) == l(A)))) for A in sets), extend_fdu(R, X))
+    show((X in E) & ((X in F) & (k(X) == l(X))))
+    el = extend_fdu_elim(fx)
+    T, hT0 = choose(el)
+    n, hT = choose(hT0)
+    tr: all(T(i) in R for i in nat) = L.conjD1(hT)
+    dj: all(implies((w in T(i)) & (w in T(j)), i == j) for i in nat for j in nat for w in a) = L.conjD1(L.conjD2(hT))
+    tail: all(implies(n <= i, T(i) == Set[a]()) for i in nat) = L.conjD1(L.conjD2(L.conjD2(hT)))
+    cv: all((w in X) == any(w in T(i) for i in nat) for w in a) = L.conjD2(L.conjD2(L.conjD2(hT)))
+    for i in nat:
+        ti: T(i) in R = tr
+        a1 = ag(T(i))
+        b1: (T(i) in E) & ((T(i) in F) & (k(T(i)) == l(T(i)))) = by(a1, ti)
+        te: T(i) in E = L.conjD1(b1)
+        tf: T(i) in F = L.conjD1(L.conjD2(b1))
+        tk: k(T(i)) == l(T(i)) = L.conjD2(L.conjD2(b1))
+
+    def W(m: nat):
+        return {w for w in a if any((i < m) & (w in T(i)) for i in nat)}
+
+    for w in a:
+        mc: (w in W(n)) == any((i < n) & (w in T(i)) for i in nat) = L.member_collect
+        cw: (w in X) == any(w in T(i) for i in nat) = cv
+        if w in X:
+            wx: w in X
+            e1: any(w in T(i) for i in nat) = by(cw, wx)
+            i, hi = choose(e1)
+            if n <= i:
+                le: n <= i
+                t0: T(i) == Set[a]() = by(tail, le)
+                em: ~(w in Set[a]()) = L.member_empty
+                bad: False = by(auto, t0, hi, em)
+            nl: ~(n <= i) = by(auto, bad)
+            lt: i < n = linarith(nl)
+            c1 = L.conjI(lt, hi)
+            c2: any((i < n) & (w in T(i)) for i in nat) = by(c1, witness=i)
+            r1: w in W(n) = by(auto, mc, c2)
+        if w in W(n):
+            wn: w in W(n)
+            e2: any((i < n) & (w in T(i)) for i in nat) = by(mc, wn)
+            j, hj = choose(e2)
+            jw: w in T(j) = L.conjD2(hj)
+            e3: any(w in T(i) for i in nat) = by(jw, witness=j)
+            r2: w in X = by(auto, cw, e3)
+        ee: (w in W(n)) == (w in X) = auto
+    wx: W(n) == X = L.member_ext(ee)
+    me: W(n) in E = L.conjD1(L.measure_before(h, te, n=n))
+    mf: W(n) in F = L.conjD1(L.measure_before(hF, tf, n=n))
+    xe: X in E = by(wx, me)
+    xf: X in F = by(wx, mf)
+    pe = extend_meas_premeasure(h)
+    pf = extend_meas_premeasure(hF)
+    cve: all((w in X) == any(w in T(i) for i in nat) for w in a) = cv
+    ke: k(X) == psum(lambda i: k(T(i)), n) = extend_pre_finite(pe, te, dj, tail, xe, cve)
+    lf: l(X) == psum(lambda i: l(T(i)), n) = extend_pre_finite(pf, tf, dj, tail, xf, cve)
+    for i in nat:
+        if i < n:
+            il: i < n
+            q: k(T(i)) == l(T(i)) = tk
+    pc: psum(lambda i: k(T(i)), n) == psum(lambda i: l(T(i)), n) = L.psum_cong(q)
+    kl: k(X) == l(X) = linarith(ke, lf, pc)
+    return L.conjI(xe, L.conjI(xf, kl))
