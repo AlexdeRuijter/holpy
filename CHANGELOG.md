@@ -8,6 +8,17 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- **Convergence in measure and in L¹** (library, `convergence_modes`): the implications between
+  the modes of convergence with examples that the others fail, Egorov's theorem, Riesz's
+  subsequence theorem, uniqueness of limits, sums and multiples, completeness of L¹, Cauchy in
+  measure implies convergence in measure, uniform integrability with its criteria on a
+  probability space, Vitali's convergence theorem, Scheffé's lemma and density of simple
+  functions in L¹.
+- **Basic facts of topological spaces** (library, `spaces`, 113 theorems). Subspaces, closure and
+  interior, continuity (composition, products, pasting, real-valued functions), Hausdorff spaces,
+  compactness (images, products, the finite intersection property, attained bounds, Heine-Borel),
+  second countable and separable spaces, and some facts on local compactness. `spaces` now imports
+  `realanalysis`.
 - **Definitions of spaces and for measure theory** (library, nine new theories). `spaces`:
   closure, continuity, Hausdorff, compact, separable, products. `polish_spaces`: complete and
   totally bounded metric spaces, Polish spaces. `banach_spaces`, `hilbert_spaces`: complete normed
@@ -21,14 +32,15 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   with Mazur's theorem and the compactness of bounded sequences, finite-dimensional Euclidean space
   and complete subspaces as examples, and Bessel's inequality and Parseval's identity for
   orthonormal sequences.
-
 - **Banach spaces** (library, `banach_spaces`). Limits and Cauchy sequences in a normed space, the
   series test for completeness, the reals, R^J, closed subspaces and bounded continuous functions as
   Banach spaces, the operator norm and the space of bounded linear maps, continuity of linear maps,
   extension from a dense subspace and the uniform boundedness principle of Banach and Steinhaus.
-- **Extension of measures** (library, `measure_extension`, 92 theorems). Carathéodory's theorem,
+- **Extension of measures** (library, `measure_extension`, 112 theorems). Carathéodory's theorem,
   the Hahn-Kolmogorov extension of a premeasure on a semiring, uniqueness of the extension, and the
-  Lebesgue-Stieltjes measure of an increasing right continuous function.
+  Lebesgue-Stieltjes measure of an increasing right continuous function: its values on points and
+  intervals, Borel sets are measurable, every measure on the line that is finite on bounded intervals
+  arises this way, and for F x = x each set of the extension has that real measure.
 - **Product measures, Tonelli and Fubini** (library, `product_measures`). The product of two
   measures is a measure on the pairs, with the expected value on rectangles, unique on the
   generated sigma-algebra, and the same in either order. For sigma-finite measures the integral of
@@ -40,6 +52,36 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   Dominated convergence, Beppo Levi, Fatou and Markov's inequality with hypotheses that hold almost
   everywhere, series, Borel-Cantelli, absolute continuity of the integral, densities, change of
   variables under an image measure, the completion of a measure, and sigma finite measures.
+- **Proofs can be checked without holpy** (`holpy.replay`). `python -m holpy.replay export
+  ergodic.birkhoff -o birkhoff` writes a theorem, with the proof of everything it rests on, to a folder
+  that also has the checker: one Python file that imports only the standard library and shares no
+  code with holpy. `python -m holpy.replay library` checks whole theories this way. All 4,720 stored
+  proofs of the library are accepted, in 13 seconds once the files are written. CI repeats it. See
+  `docs/replay.md`.
+- **`python -m holpy.trust` says what a theorem rests on**: axioms, imports from HOL Light and Lean
+  with the state of their certificates, oracles, and anything without a proof. It replays the
+  proofs and follows the citations, also those that a macro makes when it is expanded.
+  `--forbid oracle` turns it into a check. `docs/trust.md` defines the trusted base. Of the 4,871
+  library theorems 1,152 rest on definitions and axioms alone, 3,207 also on imports and 512 on
+  an oracle.
+
+### Fixed
+
+- **The kernel could take a copied term for another one** (`holpy.kernel.term`). A term kept
+  `id(self)` as an attribute, and terms with the same one were equal. A term made by
+  `copy.deepcopy`, by `pickle` or by `Term(t)` had the attribute of its original. Once the
+  original was gone, a new term could get the same id, and with a copy of `true` that was equal to
+  `false` the kernel accepted a proof of `false`. Terms do not keep an id any more. The bundled
+  library was not affected: the separate checker of `holpy.replay` accepts all its proofs.
+- **A stored proof must prove its own statement** (`scripts/check_library.py`,
+  `holpy.server.monitor`). Both replayed a proof without comparing its result with the statement
+  it is stored under, so a valid proof of something else passed as `ok`. Now it is a `fail`. The
+  library had one such theorem, `natseg_rrec` (`iterate`): its proof was of the form with `n + 1`
+  for `n`. The statement is true and has a proof of its own now. pyproof's `recheck_theory`
+  always made this comparison.
+- **`recheck_theory` and `CompiledModule.check` refuse a proof with a hypothesis left**
+  (`holpy.pyproof`). They compared only the propositions, so a stored proof of `P ⊢ P` passed as a
+  proof of `P`.
 
 ## [0.5.0] - 2026-12-29
 

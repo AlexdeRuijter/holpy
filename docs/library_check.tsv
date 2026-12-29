@@ -1086,7 +1086,7 @@ iterate	finite_natseg	ok		finite ({m..n})	66		0.01
 iterate	natseg_combine_r	ok		m ≤ p + 1 ⟶ p ≤ n ⟶ {m..p} ∪ {p + 1..n} = {m..n}	686		0.21	
 iterate	natseg_combine_l	ok		m ≤ p ⟶ p ≤ n + 1 ⟶ {m..p - 1} ∪ {p..n} = {m..n}	874		0.21	
 iterate	natseg_lrec	ok		m ≤ n ⟶ {m..n} = insert m ({m + 1..n})	827		0.11	
-iterate	natseg_rrec	ok		m ≤ n ⟶ insert n ({m..n - 1}) = {m..n}	926		0.12	
+iterate	natseg_rrec	ok		m ≤ n ⟶ insert n ({m..n - 1}) = {m..n}	1738		0.36	
 iterate	natseg_rec	ok		m ≤ Suc n ⟶ {m..Suc n} = insert (Suc n) ({m..n})	34		0.01	
 iterate	member_natseg	ok		p ∈ {m..n} ⟷ m ≤ p ∧ p ≤ n	49		0.01	
 iterate	member_natseg_0	ok		p ∈ {0..n} ⟷ p ≤ n	149		0.03	
@@ -4597,7 +4597,7 @@ vectors	nm_intro	ok		(∀x. x ∈ S ⟶ 0 ≤ N x) ⟶ (∀x. ∀y. x ∈ S ⟶ 
 vectors	ns_intro	ok		is_vset (nset V) ⟶ is_norm (nset V) (nnorm V) ⟶ is_nspace V	12		0.00	
 vectors	rl_nset	ok		nset real_line = univ	15		0.00	
 vectors	rl_norm	ok		nnorm real_line x = abs x	17		0.00	
-vectors	is_nspace_real_line	ok		is_nspace real_line	1122		0.17	
+vectors	is_nspace_real_line	ok		is_nspace real_line	1275		0.28	
 vectors	is_definite_real_line	ok		is_definite real_line	268		0.03	
 vectors	vec_scale_at	ok		scale s x i = s * x i	10		0.00	
 vectors	vec_plus_at	ok		(x + y) i = x i + y i	7		0.00	
@@ -5074,95 +5074,115 @@ convergence_theorems	sigma_finite_measurable_union	ok		is_measure D m ⟶ sigma_
 measure_extension	extend_outer_empty	ok		is_outer_measure H u ⟶ ∅ ∈ H ∧ u ∅ = 0	18		0.03	
 measure_extension	extend_outer_nonneg	ok		is_outer_measure H u ⟶ A ∈ H ⟶ 0 ≤ u A	15		0.02	
 measure_extension	extend_outer_sub	ok		is_outer_measure H u ⟶ (∀w. w ∈ A ⟶ w ∈ B) ⟶ B ∈ H ⟶ A ∈ H ∧ u A ≤ u B	26		0.03	
-measure_extension	extend_outer_count	ok		is_outer_measure H u ⟶ (∀n. S n ∈ H) ⟶ (∀k. psum (λn. u (S n)) k ≤ b) ⟶ (∀w. w ∈ C ⟷ (∃n. w ∈ S n)) ⟶ C ∈ H ∧ u C ≤ b	169		0.09	
-measure_extension	extend_outer_two	ok		is_outer_measure H u ⟶ A ∈ H ⟶ B ∈ H ⟶ (∀w. w ∈ C ⟷ w ∈ A ∨ w ∈ B) ⟶ C ∈ H ∧ u C ≤ u A + u B	921		0.23	
+measure_extension	extend_outer_count	ok		is_outer_measure H u ⟶ (∀n. S n ∈ H) ⟶ (∀k. psum (λn. u (S n)) k ≤ b) ⟶ (∀w. w ∈ C ⟷ (∃n. w ∈ S n)) ⟶ C ∈ H ∧ u C ≤ b	169		0.08	
+measure_extension	extend_outer_two	ok		is_outer_measure H u ⟶ A ∈ H ⟶ B ∈ H ⟶ (∀w. w ∈ C ⟷ w ∈ A ∨ w ∈ B) ⟶ C ∈ H ∧ u C ≤ u A + u B	921		0.24	
 measure_extension	extend_car_member	ok		E ∈ caratheodory_sets H u ⟷ (∀A. A ∈ H ⟶ u A = u (A ∩ E) + u (diff A E))	25		0.01	
 measure_extension	extend_car_cut	ok		E ∈ caratheodory_sets H u ⟶ A ∈ H ⟶ u A = u (A ∩ E) + u (diff A E)	6		0.00	
-measure_extension	extend_car_pieces	ok		is_outer_measure H u ⟶ A ∈ H ⟶ (A ∩ E ∈ H ∧ diff A E ∈ H) ∧ u A ≤ u (A ∩ E) + u (diff A E)	345		0.11	
+measure_extension	extend_car_pieces	ok		is_outer_measure H u ⟶ A ∈ H ⟶ (A ∩ E ∈ H ∧ diff A E ∈ H) ∧ u A ≤ u (A ∩ E) + u (diff A E)	345		0.42	
 measure_extension	extend_car_intro	ok		is_outer_measure H u ⟶ (∀A. A ∈ H ⟶ u (A ∩ E) + u (diff A E) ≤ u A) ⟶ E ∈ caratheodory_sets H u	121		0.03	
-measure_extension	extend_car_compl	ok		is_outer_measure H u ⟶ E ∈ caratheodory_sets H u ⟶ (∀w. w ∈ F ⟷ ¬(w ∈ E)) ⟶ F ∈ caratheodory_sets H u	516		0.48	
+measure_extension	extend_car_compl	ok		is_outer_measure H u ⟶ E ∈ caratheodory_sets H u ⟶ (∀w. w ∈ F ⟷ ¬(w ∈ E)) ⟶ F ∈ caratheodory_sets H u	516		0.15	
 measure_extension	extend_car_union	ok		is_outer_measure H u ⟶ E ∈ caratheodory_sets H u ⟶ F ∈ caratheodory_sets H u ⟶ (∀w. w ∈ G ⟷ w ∈ E ∨ w ∈ F) ⟶ G ∈ caratheodory_sets H u	926		0.35	
 measure_extension	extend_car_univ	ok		is_outer_measure H u ⟶ univ ∈ caratheodory_sets H u	297		0.08	
 measure_extension	extend_car_empty	ok		is_outer_measure H u ⟶ ∅ ∈ caratheodory_sets H u	90		0.03	
 measure_extension	extend_car_inter	ok		is_outer_measure H u ⟶ E ∈ caratheodory_sets H u ⟶ F ∈ caratheodory_sets H u ⟶ (∀w. w ∈ G ⟷ w ∈ E ∧ w ∈ F) ⟶ G ∈ caratheodory_sets H u	439		0.21	
 measure_extension	extend_car_diff	ok		is_outer_measure H u ⟶ E ∈ caratheodory_sets H u ⟶ F ∈ caratheodory_sets H u ⟶ (∀w. w ∈ G ⟷ w ∈ E ∧ ¬(w ∈ F)) ⟶ G ∈ caratheodory_sets H u	228		0.09	
-measure_extension	extend_car_finite	ok		is_outer_measure H u ⟶ (∀k. S k ∈ caratheodory_sets H u) ⟶ (∀i. ∀j. ∀w. w ∈ S i ∧ w ∈ S j ⟶ i = j) ⟶ {w. ∃k. k < n ∧ w ∈ S k} ∈ caratheodory_sets H u ∧ (∀A. A ∈ H ⟶ u (A ∩ {w. ∃k. k < n ∧ w ∈ S k}) = psum (λk. u (A ∩ S k)) n)	1822		1.31	
+measure_extension	extend_car_finite	ok		is_outer_measure H u ⟶ (∀k. S k ∈ caratheodory_sets H u) ⟶ (∀i. ∀j. ∀w. w ∈ S i ∧ w ∈ S j ⟶ i = j) ⟶ {w. ∃k. k < n ∧ w ∈ S k} ∈ caratheodory_sets H u ∧ (∀A. A ∈ H ⟶ u (A ∩ {w. ∃k. k < n ∧ w ∈ S k}) = psum (λk. u (A ∩ S k)) n)	1822		1.26	
 measure_extension	extend_car_below	ok		is_outer_measure H u ⟶ (∀k. S k ∈ caratheodory_sets H u) ⟶ {w. ∃k. k < n ∧ w ∈ S k} ∈ caratheodory_sets H u	542		0.24	
 measure_extension	extend_car_disjoint	ok		is_outer_measure H u ⟶ (∀k. S k ∈ caratheodory_sets H u) ⟶ (∀i. ∀j. ∀w. w ∈ S i ∧ w ∈ S j ⟶ i = j) ⟶ (∀w. w ∈ C ⟷ (∃n. w ∈ S n)) ⟶ C ∈ caratheodory_sets H u	953		0.32	
-measure_extension	extend_car_countable	ok		is_outer_measure H u ⟶ (∀k. S k ∈ caratheodory_sets H u) ⟶ (∀w. w ∈ C ⟷ (∃n. w ∈ S n)) ⟶ C ∈ caratheodory_sets H u	624		0.22	
-measure_extension	extend_car_complete	ok		is_outer_measure H u ⟶ A ∈ H ⟶ u A = 0 ⟶ A ∈ caratheodory_sets H u	207		0.06	
+measure_extension	extend_car_countable	ok		is_outer_measure H u ⟶ (∀k. S k ∈ caratheodory_sets H u) ⟶ (∀w. w ∈ C ⟷ (∃n. w ∈ S n)) ⟶ C ∈ caratheodory_sets H u	624		0.23	
+measure_extension	extend_car_complete	ok		is_outer_measure H u ⟶ A ∈ H ⟶ u A = 0 ⟶ A ∈ caratheodory_sets H u	207		0.40	
 measure_extension	extend_car_sigma	ok		is_outer_measure H u ⟶ sigma_algebra (caratheodory_sets H u)	159		0.05	
-measure_extension	extend_lim_increasing	ok		(∀n. v n ≤ v (Suc n)) ⟶ (∀n. v n ≤ b) ⟶ (∀c. (∀n. v n ≤ c) ⟶ b ≤ c) ⟶ seq_lim v b	746		0.44	
-measure_extension	caratheodory_measure	ok		is_outer_measure H u ⟶ (sigma_algebra (caratheodory_sets H u) ∧ measure_on (caratheodory_sets H u) (H ∩ caratheodory_sets H u) u) ∧ (∀A. A ∈ H ∧ u A = 0 ⟶ A ∈ caratheodory_sets H u)	1171		0.56	
-measure_extension	extend_walk_step	ok		pair_fst (extend_walk (Suc n)) + pair_snd (extend_walk (Suc n)) = pair_fst (extend_walk n) + pair_snd (extend_walk n) ∧ pair_snd (extend_walk (Suc n)) = pair_snd (extend_walk n) + 1 ∨ pair_fst (extend_walk (Suc n)) + pair_snd (extend_walk (Suc n)) = pair_fst (extend_walk n) + pair_snd (extend_walk n) + 1 ∧ pair_snd (extend_walk (Suc n)) = 0	1031		0.17	
-measure_extension	extend_walk_less	ok		pair_fst (extend_walk n) + pair_snd (extend_walk n) < pair_fst (extend_walk (Suc (n + k))) + pair_snd (extend_walk (Suc (n + k))) ∨ pair_fst (extend_walk n) + pair_snd (extend_walk n) = pair_fst (extend_walk (Suc (n + k))) + pair_snd (extend_walk (Suc (n + k))) ∧ pair_snd (extend_walk n) < pair_snd (extend_walk (Suc (n + k)))	2200		0.99	
+measure_extension	extend_lim_increasing	ok		(∀n. v n ≤ v (Suc n)) ⟶ (∀n. v n ≤ b) ⟶ (∀c. (∀n. v n ≤ c) ⟶ b ≤ c) ⟶ seq_lim v b	746		0.11	
+measure_extension	caratheodory_measure	ok		is_outer_measure H u ⟶ (sigma_algebra (caratheodory_sets H u) ∧ measure_on (caratheodory_sets H u) (H ∩ caratheodory_sets H u) u) ∧ (∀A. A ∈ H ∧ u A = 0 ⟶ A ∈ caratheodory_sets H u)	1171		0.55	
+measure_extension	extend_walk_step	ok		pair_fst (extend_walk (Suc n)) + pair_snd (extend_walk (Suc n)) = pair_fst (extend_walk n) + pair_snd (extend_walk n) ∧ pair_snd (extend_walk (Suc n)) = pair_snd (extend_walk n) + 1 ∨ pair_fst (extend_walk (Suc n)) + pair_snd (extend_walk (Suc n)) = pair_fst (extend_walk n) + pair_snd (extend_walk n) + 1 ∧ pair_snd (extend_walk (Suc n)) = 0	1031		0.18	
+measure_extension	extend_walk_less	ok		pair_fst (extend_walk n) + pair_snd (extend_walk n) < pair_fst (extend_walk (Suc (n + k))) + pair_snd (extend_walk (Suc (n + k))) ∨ pair_fst (extend_walk n) + pair_snd (extend_walk n) = pair_fst (extend_walk (Suc (n + k))) + pair_snd (extend_walk (Suc (n + k))) ∧ pair_snd (extend_walk n) < pair_snd (extend_walk (Suc (n + k)))	2200		0.98	
 measure_extension	extend_walk_apart	ok		i < j ⟶ pair_fst (extend_walk i) = pair_fst (extend_walk j) ⟶ pair_snd (extend_walk i) = pair_snd (extend_walk j) ⟶ false	1171		0.23	
 measure_extension	extend_walk_inj	ok		pair_fst (extend_walk m) = pair_fst (extend_walk n) ⟶ pair_snd (extend_walk m) = pair_snd (extend_walk n) ⟶ m = n	661		0.09	
 measure_extension	extend_walk_row	ok		(∃n. pair_fst (extend_walk n) = s ∧ pair_snd (extend_walk n) = 0) ⟶ j ≤ s ⟶ (∃n. pair_fst (extend_walk n) = s - j ∧ pair_snd (extend_walk n) = j)	1854		0.39	
-measure_extension	extend_walk_start	ok		∃n. pair_fst (extend_walk n) = s ∧ pair_snd (extend_walk n) = 0	1098		0.17	
+measure_extension	extend_walk_start	ok		∃n. pair_fst (extend_walk n) = s ∧ pair_snd (extend_walk n) = 0	1098		0.16	
 measure_extension	extend_walk_surj	ok		j ≤ s ⟶ (∃n. pair_fst (extend_walk n) = s - j ∧ pair_snd (extend_walk n) = j)	8		0.00	
 measure_extension	extend_psum_point	ok		psum (λj. if j = q then c else 0) n = (if q < n then c else 0)	1496		0.21	
 measure_extension	extend_index_bound	ok		∃M. ∀k. k < n ⟶ f k < M ∧ g k < M	1187		0.16	
 measure_extension	extend_double_step	ok		(∀m. ∀n. f m = f n ∧ g m = g n ⟶ m = n) ⟶ (∀k. k < N ⟶ f k < M ∧ g k < M) ⟶ psum (λn. v (f n) (g n)) N = psum (λi. psum (λj. if ∃n. n < N ∧ f n = i ∧ g n = j then v i j else 0) M) M	2905		0.72	
 measure_extension	extend_double_le	ok		(∀i. ∀j. 0 ≤ v i j) ⟶ (∀i. ∀k. psum (λj. v i j) k ≤ r i) ⟶ (∀k. psum (λi. r i) k ≤ B) ⟶ psum (λn. v (pair_fst (extend_walk n)) (pair_snd (extend_walk n))) N ≤ B	415		0.11	
-measure_extension	extend_semi_parts	ok		is_semiring R ⟶ ∅ ∈ R ∧ (∀A. ∀B. A ∈ R ∧ B ∈ R ⟶ A ∩ B ∈ R)	32		0.03	
+measure_extension	extend_semi_parts	ok		is_semiring R ⟶ ∅ ∈ R ∧ (∀A. ∀B. A ∈ R ∧ B ∈ R ⟶ A ∩ B ∈ R)	32		0.02	
 measure_extension	extend_fdu_intro	ok		(∀i. T i ∈ R) ⟶ (∀i. ∀j. ∀w. w ∈ T i ∧ w ∈ T j ⟶ i = j) ⟶ (∀i. n ≤ i ⟶ T i = ∅) ⟶ (∀w. w ∈ A ⟷ (∃i. w ∈ T i)) ⟶ extend_fdu R A	50		0.04	
 measure_extension	extend_fdu_elim	ok		extend_fdu R A ⟶ (∃T. ∃n::nat. (∀i. T i ∈ R) ∧ (∀i. ∀j. ∀w. w ∈ T i ∧ w ∈ T j ⟶ i = j) ∧ (∀i. n ≤ i ⟶ T i = ∅) ∧ (∀w. w ∈ A ⟷ (∃i. w ∈ T i)))	5		0.01	
 measure_extension	extend_fdu_empty	ok		is_semiring R ⟶ extend_fdu R ∅	216		0.06	
-measure_extension	extend_fdu_single	ok		is_semiring R ⟶ A ∈ R ⟶ extend_fdu R A	806		0.54	
-measure_extension	extend_fdu_union	ok		extend_fdu R A ⟶ extend_fdu R B ⟶ (∀w. ¬(w ∈ A ∧ w ∈ B)) ⟶ (∀w. w ∈ C ⟷ w ∈ A ∨ w ∈ B) ⟶ extend_fdu R C	2389		1.05	
-measure_extension	extend_fdu_unionn	ok		is_semiring R ⟶ (∀k. extend_fdu R (E k)) ⟶ (∀i. ∀j. ∀w. w ∈ E i ∧ w ∈ E j ⟶ i = j) ⟶ extend_fdu R ({w. ∃k. k < n ∧ w ∈ E k})	761		0.32	
-measure_extension	extend_fdu_inter_set	ok		is_semiring R ⟶ extend_fdu R A ⟶ B ∈ R ⟶ (∀w. w ∈ C ⟷ w ∈ A ∧ w ∈ B) ⟶ extend_fdu R C	692		0.66	
-measure_extension	extend_fdu_inter	ok		is_semiring R ⟶ extend_fdu R A ⟶ extend_fdu R B ⟶ (∀w. w ∈ C ⟷ w ∈ A ∧ w ∈ B) ⟶ extend_fdu R C	690		0.35	
+measure_extension	extend_fdu_single	ok		is_semiring R ⟶ A ∈ R ⟶ extend_fdu R A	806		0.52	
+measure_extension	extend_fdu_union	ok		extend_fdu R A ⟶ extend_fdu R B ⟶ (∀w. ¬(w ∈ A ∧ w ∈ B)) ⟶ (∀w. w ∈ C ⟷ w ∈ A ∨ w ∈ B) ⟶ extend_fdu R C	2389		1.03	
+measure_extension	extend_fdu_unionn	ok		is_semiring R ⟶ (∀k. extend_fdu R (E k)) ⟶ (∀i. ∀j. ∀w. w ∈ E i ∧ w ∈ E j ⟶ i = j) ⟶ extend_fdu R ({w. ∃k. k < n ∧ w ∈ E k})	761		0.30	
+measure_extension	extend_fdu_inter_set	ok		is_semiring R ⟶ extend_fdu R A ⟶ B ∈ R ⟶ (∀w. w ∈ C ⟷ w ∈ A ∧ w ∈ B) ⟶ extend_fdu R C	692		0.65	
+measure_extension	extend_fdu_inter	ok		is_semiring R ⟶ extend_fdu R A ⟶ extend_fdu R B ⟶ (∀w. w ∈ C ⟷ w ∈ A ∧ w ∈ B) ⟶ extend_fdu R C	690		0.33	
 measure_extension	extend_fdu_diff_pair	ok		is_semiring R ⟶ A ∈ R ⟶ B ∈ R ⟶ (∀w. w ∈ C ⟷ w ∈ A ∧ ¬(w ∈ B)) ⟶ extend_fdu R C	659		0.28	
 measure_extension	extend_fdu_diff_set	ok		is_semiring R ⟶ extend_fdu R A ⟶ B ∈ R ⟶ (∀w. w ∈ C ⟷ w ∈ A ∧ ¬(w ∈ B)) ⟶ extend_fdu R C	692		0.35	
-measure_extension	extend_fdu_minus	ok		is_semiring R ⟶ extend_fdu R A ⟶ (∀k. S k ∈ R) ⟶ extend_fdu R ({w. w ∈ A ∧ ¬(∃k. k < n ∧ w ∈ S k)})	644		0.70	
+measure_extension	extend_fdu_minus	ok		is_semiring R ⟶ extend_fdu R A ⟶ (∀k. S k ∈ R) ⟶ extend_fdu R ({w. w ∈ A ∧ ¬(∃k. k < n ∧ w ∈ S k)})	644		0.69	
 measure_extension	extend_fdu_cover	ok		is_semiring R ⟶ (∀k. S k ∈ R) ⟶ extend_fdu R ({w. ∃k. k < n ∧ w ∈ S k})	1079		0.46	
 measure_extension	extend_pre_parts	ok		is_premeasure R p ⟶ is_semiring R ∧ p ∅ = 0 ∧ (∀A. A ∈ R ⟶ 0 ≤ p A)	28		0.03	
 measure_extension	extend_psum_stable	ok		(∀i. m ≤ i ⟶ v i = 0) ⟶ psum v (m + k) = psum v m	699		0.09	
 measure_extension	extend_pre_finite	ok		is_premeasure R p ⟶ (∀k. S k ∈ R) ⟶ (∀i. ∀j. ∀w. w ∈ S i ∧ w ∈ S j ⟶ i = j) ⟶ (∀i. m ≤ i ⟶ S i = ∅) ⟶ U ∈ R ⟶ (∀w. w ∈ U ⟷ (∃i. w ∈ S i)) ⟶ p U = psum (λk. p (S k)) m	536		0.16	
-measure_extension	extend_pre_sub	ok		is_premeasure R p ⟶ A ∈ R ⟶ (∀i. T i ∈ R) ⟶ (∀i. ∀j. ∀w. w ∈ T i ∧ w ∈ T j ⟶ i = j) ⟶ (∀i. n ≤ i ⟶ T i = ∅) ⟶ (∀i. ∀w. w ∈ T i ⟶ w ∈ A) ⟶ psum (λi. p (T i)) k ≤ p A	3488		1.51	
+measure_extension	extend_pre_sub	ok		is_premeasure R p ⟶ A ∈ R ⟶ (∀i. T i ∈ R) ⟶ (∀i. ∀j. ∀w. w ∈ T i ∧ w ∈ T j ⟶ i = j) ⟶ (∀i. n ≤ i ⟶ T i = ∅) ⟶ (∀i. ∀w. w ∈ T i ⟶ w ∈ A) ⟶ psum (λi. p (T i)) k ≤ p A	3488		1.53	
 measure_extension	extend_pre_mono	ok		is_premeasure R p ⟶ A ∈ R ⟶ B ∈ R ⟶ (∀w. w ∈ A ⟶ w ∈ B) ⟶ p A ≤ p B	807		0.15	
-measure_extension	extend_pre_layer	ok		is_semiring R ⟶ A ∈ R ⟶ (∀k. S k ∈ R) ⟶ (∃T. (∀i::nat. T i ∈ R) ∧ (∀i. ∀j. ∀w. w ∈ T i ∧ w ∈ T j ⟶ i = j) ∧ (∃m. ∀i. m ≤ i ⟶ T i = ∅) ∧ (∀w. (∃i. w ∈ T i) ⟷ w ∈ A ∧ w ∈ S n ∧ ¬(∃k. k < n ∧ w ∈ S k)))	449		0.35	
-measure_extension	extend_pre_subadd	ok		is_premeasure R p ⟶ A ∈ R ⟶ (∀k. S k ∈ R) ⟶ (∀w. w ∈ A ⟶ (∃n. w ∈ S n)) ⟶ (∀k. psum (λi. p (S i)) k ≤ b) ⟶ p A ≤ b	1653		1.17	
+measure_extension	extend_pre_layer	ok		is_semiring R ⟶ A ∈ R ⟶ (∀k. S k ∈ R) ⟶ (∃T. (∀i::nat. T i ∈ R) ∧ (∀i. ∀j. ∀w. w ∈ T i ∧ w ∈ T j ⟶ i = j) ∧ (∃m. ∀i. m ≤ i ⟶ T i = ∅) ∧ (∀w. (∃i. w ∈ T i) ⟷ w ∈ A ∧ w ∈ S n ∧ ¬(∃k. k < n ∧ w ∈ S k)))	449		0.37	
+measure_extension	extend_pre_subadd	ok		is_premeasure R p ⟶ A ∈ R ⟶ (∀k. S k ∈ R) ⟶ (∀w. w ∈ A ⟶ (∃n. w ∈ S n)) ⟶ (∀k. psum (λi. p (S i)) k ≤ b) ⟶ p A ≤ b	1653		0.79	
 measure_extension	extend_lim_above	ok		(∀k. v k ≤ v (Suc k)) ⟶ seq_lim v l ⟶ v n ≤ l	634		0.08	
 measure_extension	extend_cover_member	ok		cover_sum R p A s ⟷ (∃S. (∀n. S n ∈ R) ∧ (∀w. w ∈ A ⟶ (∃n. w ∈ S n)) ∧ seq_lim (psum (λn. p (S n))) s)	3		0.00	
 measure_extension	extend_outer_sets_member	ok		A ∈ outer_sets R p ⟷ (∃s. cover_sum R p A s)	25		0.01	
 measure_extension	extend_cover_bounds	ok		is_premeasure R p ⟶ cover_sum R p A s ⟶ (∃S. (∀n. S n ∈ R) ∧ (∀w. w ∈ A ⟶ (∃n. w ∈ S n)) ∧ (∀k. psum (λn. p (S n)) k ≤ s)) ∧ 0 ≤ s	216		0.07	
-measure_extension	extend_cover_le	ok		is_premeasure R p ⟶ (∀n. S n ∈ R) ⟶ (∀w. w ∈ A ⟶ (∃n. w ∈ S n)) ⟶ (∀k. psum (λn. p (S n)) k ≤ b) ⟶ A ∈ outer_sets R p ∧ outer_value R p A ≤ b	353		0.11	
+measure_extension	extend_cover_le	ok		is_premeasure R p ⟶ (∀n. S n ∈ R) ⟶ (∀w. w ∈ A ⟶ (∃n. w ∈ S n)) ⟶ (∀k. psum (λn. p (S n)) k ≤ b) ⟶ A ∈ outer_sets R p ∧ outer_value R p A ≤ b	353		0.44	
 measure_extension	extend_outer_ge	ok		A ∈ outer_sets R p ⟶ (∀s. cover_sum R p A s ⟶ c ≤ s) ⟶ c ≤ outer_value R p A	163		0.05	
 measure_extension	extend_outer_approx	ok		is_premeasure R p ⟶ A ∈ outer_sets R p ⟶ 0 < e ⟶ (∃S. (∀n. S n ∈ R) ∧ (∀w. w ∈ A ⟶ (∃n. w ∈ S n)) ∧ (∀k. psum (λn. p (S n)) k ≤ outer_value R p A + e))	278		0.12	
 measure_extension	extend_outer_countable	ok		is_premeasure R p ⟶ (∀n. S n ∈ outer_sets R p) ⟶ (∀k. psum (λn. outer_value R p (S n)) k ≤ b) ⟶ (∀w. w ∈ C ⟷ (∃n. w ∈ S n)) ⟶ C ∈ outer_sets R p ∧ outer_value R p C ≤ b	1818		0.44	
-measure_extension	is_outer_measure_outer_value	ok		is_premeasure R p ⟶ is_outer_measure (outer_sets R p) (outer_value R p)	535		0.20	
-measure_extension	extend_outer_agrees	ok		is_premeasure R p ⟶ A ∈ R ⟶ A ∈ outer_sets R p ∧ outer_value R p A = p A	1541		0.26	
+measure_extension	is_outer_measure_outer_value	ok		is_premeasure R p ⟶ is_outer_measure (outer_sets R p) (outer_value R p)	535		0.19	
+measure_extension	extend_outer_agrees	ok		is_premeasure R p ⟶ A ∈ R ⟶ A ∈ outer_sets R p ∧ outer_value R p A = p A	1541		0.28	
 measure_extension	extend_psum_cons	ok		psum (λi. if i = 0 then x else v (i - 1)) (Suc n) = x + psum v n	999		0.17	
-measure_extension	extend_pre_split	ok		is_premeasure R p ⟶ B ∈ R ⟶ C ∈ R ⟶ (∀i. T i ∈ R) ⟶ (∀i. ∀j. ∀w. w ∈ T i ∧ w ∈ T j ⟶ i = j) ⟶ (∀i. n ≤ i ⟶ T i = ∅) ⟶ (∀i. ∀w. w ∈ T i ⟶ w ∈ B ∧ ¬(w ∈ C)) ⟶ (∀w. w ∈ A ⟷ w ∈ B ∧ w ∈ C) ⟶ p A + psum (λi. p (T i)) k ≤ p B	1970		0.50	
-measure_extension	extend_outer_pieces	ok		is_semiring R ⟶ B ∈ R ⟶ A ∈ R ⟶ (∃T. (∀i::nat. T i ∈ R) ∧ (∀i. ∀j. ∀w. w ∈ T i ∧ w ∈ T j ⟶ i = j) ∧ (∃m. ∀i. m ≤ i ⟶ T i = ∅) ∧ (∀w. (∃i. w ∈ T i) ⟷ w ∈ B ∧ ¬(w ∈ A)))	257		0.55	
-measure_extension	extend_outer_cuts	ok		is_premeasure R p ⟶ A ∈ R ⟶ A ∈ caratheodory_sets (outer_sets R p) (outer_value R p)	2434		0.76	
-measure_extension	premeasure_extension	ok		is_premeasure R p ⟶ (∀A. A ∈ R ⟶ A ∈ extension_sets R p ∧ outer_value R p A = p A) ∧ is_measure (extension_sets R p) (outer_value R p) ∧ (∀A. (∀M. sigma_algebra M ∧ (∀B. B ∈ R ⟶ B ∈ M) ⟶ A ∈ M) ⟶ A ∈ caratheodory_sets (outer_sets R p) (outer_value R p))	147		0.09	
+measure_extension	extend_pre_split	ok		is_premeasure R p ⟶ B ∈ R ⟶ C ∈ R ⟶ (∀i. T i ∈ R) ⟶ (∀i. ∀j. ∀w. w ∈ T i ∧ w ∈ T j ⟶ i = j) ⟶ (∀i. n ≤ i ⟶ T i = ∅) ⟶ (∀i. ∀w. w ∈ T i ⟶ w ∈ B ∧ ¬(w ∈ C)) ⟶ (∀w. w ∈ A ⟷ w ∈ B ∧ w ∈ C) ⟶ p A + psum (λi. p (T i)) k ≤ p B	1970		0.49	
+measure_extension	extend_outer_pieces	ok		is_semiring R ⟶ B ∈ R ⟶ A ∈ R ⟶ (∃T. (∀i::nat. T i ∈ R) ∧ (∀i. ∀j. ∀w. w ∈ T i ∧ w ∈ T j ⟶ i = j) ∧ (∃m. ∀i. m ≤ i ⟶ T i = ∅) ∧ (∀w. (∃i. w ∈ T i) ⟷ w ∈ B ∧ ¬(w ∈ A)))	257		0.19	
+measure_extension	extend_outer_cuts	ok		is_premeasure R p ⟶ A ∈ R ⟶ A ∈ caratheodory_sets (outer_sets R p) (outer_value R p)	2434		1.11	
+measure_extension	premeasure_extension	ok		is_premeasure R p ⟶ (∀A. A ∈ R ⟶ A ∈ extension_sets R p ∧ outer_value R p A = p A) ∧ is_measure (extension_sets R p) (outer_value R p) ∧ (∀A. (∀M. sigma_algebra M ∧ (∀B. B ∈ R ⟶ B ∈ M) ⟶ A ∈ M) ⟶ A ∈ caratheodory_sets (outer_sets R p) (outer_value R p))	147		0.08	
 measure_extension	extend_new_exists	ok		(∃k. k < n ∧ w ∈ S k) ⟶ (∃m. w ∈ diff (S m) ({x. ∃k. k < m ∧ x ∈ S k}))	301		0.09	
-measure_extension	extend_meas_semiring	ok		is_measure E k ⟶ is_semiring E	1040		0.28	
+measure_extension	extend_meas_semiring	ok		is_measure E k ⟶ is_semiring E	1040		0.27	
 measure_extension	extend_meas_premeasure	ok		is_measure E k ⟶ is_premeasure E k	588		0.24	
-measure_extension	extend_meas_fdu	ok		is_measure E k ⟶ is_measure F l ⟶ (∀A. A ∈ R ⟶ A ∈ E ∧ A ∈ F ∧ k A = l A) ⟶ extend_fdu R X ⟶ X ∈ E ∧ X ∈ F ∧ k X = l X	776		0.73	
-measure_extension	extend_meas_agree_union	ok		is_semiring R ⟶ is_measure E k ⟶ is_measure F l ⟶ (∀A. A ∈ R ⟶ A ∈ E ∧ A ∈ F ∧ k A = l A) ⟶ (∀n. S n ∈ R) ⟶ (∀m. psum (λi. k (S i)) m ≤ b) ⟶ {w. ∃n. w ∈ S n} ∈ E ∧ {w. ∃n. w ∈ S n} ∈ F ∧ k ({w. ∃n. w ∈ S n}) = l ({w. ∃n. w ∈ S n})	1384		0.59	
-measure_extension	extend_unique_le	ok		is_premeasure R p ⟶ is_measure E k ⟶ (∀B. B ∈ R ⟶ B ∈ E ∧ k B = p B) ⟶ A ∈ E ⟶ A ∈ outer_sets R p ⟶ k A ≤ outer_value R p A	294		0.10	
-measure_extension	premeasure_extension_agree	ok		is_premeasure R p ⟶ is_measure E k ⟶ (∀B. B ∈ R ⟶ B ∈ E ∧ k B = p B) ⟶ A ∈ E ⟶ A ∈ extension_sets R p ⟶ k A = outer_value R p A	892		0.42	
-measure_extension	premeasure_extension_unique	ok		is_premeasure R p ⟶ is_measure E k ⟶ (∀B. B ∈ R ⟶ B ∈ E ∧ k B = p B) ⟶ (∃V. (∀n::nat. V n ∈ R) ∧ (∀w. ∃n. w ∈ V n)) ⟶ (∀M. sigma_algebra M ∧ (∀B. B ∈ R ⟶ B ∈ M) ⟶ A ∈ M) ⟶ (A ∈ E ⟷ A ∈ extension_sets R p) ∧ (A ∈ E ⟶ k A = outer_value R p A)	1268		0.94	
+measure_extension	extend_meas_fdu	ok		is_measure E k ⟶ is_measure F l ⟶ (∀A. A ∈ R ⟶ A ∈ E ∧ A ∈ F ∧ k A = l A) ⟶ extend_fdu R X ⟶ X ∈ E ∧ X ∈ F ∧ k X = l X	776		0.35	
+measure_extension	extend_meas_agree_union	ok		is_semiring R ⟶ is_measure E k ⟶ is_measure F l ⟶ (∀A. A ∈ R ⟶ A ∈ E ∧ A ∈ F ∧ k A = l A) ⟶ (∀n. S n ∈ R) ⟶ (∀m. psum (λi. k (S i)) m ≤ b) ⟶ {w. ∃n. w ∈ S n} ∈ E ∧ {w. ∃n. w ∈ S n} ∈ F ∧ k ({w. ∃n. w ∈ S n}) = l ({w. ∃n. w ∈ S n})	1384		0.57	
+measure_extension	extend_unique_le	ok		is_premeasure R p ⟶ is_measure E k ⟶ (∀B. B ∈ R ⟶ B ∈ E ∧ k B = p B) ⟶ A ∈ E ⟶ A ∈ outer_sets R p ⟶ k A ≤ outer_value R p A	294		0.09	
+measure_extension	premeasure_extension_agree	ok		is_premeasure R p ⟶ is_measure E k ⟶ (∀B. B ∈ R ⟶ B ∈ E ∧ k B = p B) ⟶ A ∈ E ⟶ A ∈ extension_sets R p ⟶ k A = outer_value R p A	892		0.41	
+measure_extension	premeasure_extension_unique	ok		is_premeasure R p ⟶ is_measure E k ⟶ (∀B. B ∈ R ⟶ B ∈ E ∧ k B = p B) ⟶ (∃V. (∀n::nat. V n ∈ R) ∧ (∀w. ∃n. w ∈ V n)) ⟶ (∀M. sigma_algebra M ∧ (∀B. B ∈ R ⟶ B ∈ M) ⟶ A ∈ M) ⟶ (A ∈ E ⟷ A ∈ extension_sets R p) ∧ (A ∈ E ⟶ k A = outer_value R p A)	1268		0.92	
 measure_extension	extend_half_any	ok		{t. x < t ∧ t ≤ y} ∈ half_open_sets	348		0.14	
 measure_extension	extend_half_elim	ok		A ∈ half_open_sets ⟶ (∃c. ∃d. c ≤ d ∧ A = {t. c < t ∧ t ≤ d})	56		0.03	
-measure_extension	extend_half_same	ok		a0 < b0 ⟶ c0 ≤ d0 ⟶ {t. a0 < t ∧ t ≤ b0} = {t. c0 < t ∧ t ≤ d0} ⟶ a0 = c0 ∧ b0 = d0	1157		0.28	
+measure_extension	extend_half_same	ok		a0 < b0 ⟶ c0 ≤ d0 ⟶ {t. a0 < t ∧ t ≤ b0} = {t. c0 < t ∧ t ≤ d0} ⟶ a0 = c0 ∧ b0 = d0	1157		0.27	
 measure_extension	extend_stieltjes_value	ok		x ≤ y ⟶ stieltjes_value F ({t. x < t ∧ t ≤ y}) = F y - F x	1114		0.29	
-measure_extension	extend_half_inter	ok		{t. a0 < t ∧ t ≤ b0} ∩ {t. c0 < t ∧ t ≤ d0} = {t. max a0 c0 < t ∧ t ≤ min b0 d0}	1292		0.34	
+measure_extension	extend_half_inter	ok		{t. a0 < t ∧ t ≤ b0} ∩ {t. c0 < t ∧ t ≤ d0} = {t. max a0 c0 < t ∧ t ≤ min b0 d0}	1292		0.35	
 measure_extension	extend_half_semiring	ok		is_semiring half_open_sets	3797		1.68	
-measure_extension	extend_geom	ok		psum (λi. (1 / 2) ^ (i + 1)) n = 1 - (1 / 2) ^ n	804		0.13	
-measure_extension	extend_int_sum	ok		(∀u. ∀v. u ≤ v ⟶ F u ≤ F v) ∧ x ≤ y ∧ (∀i. l i ≤ r i) ∧ (∀i. i < n ∧ l i < r i ⟶ x ≤ l i ∧ r i ≤ y) ∧ (∀i. ∀j. ∀t. i < n ∧ j < n ∧ l i < t ∧ t ≤ r i ∧ l j < t ∧ t ≤ r j ⟶ i = j) ⟶ psum (λi. F (r i) - F (l i)) n ≤ F y - F x	8014		2.14	
+measure_extension	extend_geom	ok		psum (λi. (1 / 2) ^ (i + 1)) n = 1 - (1 / 2) ^ n	804		0.12	
+measure_extension	extend_int_sum	ok		(∀u. ∀v. u ≤ v ⟶ F u ≤ F v) ∧ x ≤ y ∧ (∀i. l i ≤ r i) ∧ (∀i. i < n ∧ l i < r i ⟶ x ≤ l i ∧ r i ≤ y) ∧ (∀i. ∀j. ∀t. i < n ∧ j < n ∧ l i < t ∧ t ≤ r i ∧ l j < t ∧ t ≤ r j ⟶ i = j) ⟶ psum (λi. F (r i) - F (l i)) n ≤ F y - F x	8014		2.07	
 measure_extension	extend_psum_len	ok		(∀i. 0 ≤ v i) ⟶ psum v n ≤ psum v (n + k)	533		0.07	
-measure_extension	extend_int_cover	ok		(∀u. ∀v. u ≤ v ⟶ F u ≤ F v) ⟶ x ≤ y ⟶ (∀i. l i ≤ r i) ⟶ (∀t. x ≤ t ∧ t ≤ y ⟶ (∃i. l i < t ∧ t < r i)) ⟶ (∀n. psum (λi. F (r i) - F (l i)) n ≤ B) ⟶ F y - F x ≤ B	2807		1.52	
+measure_extension	extend_int_cover	ok		(∀u. ∀v. u ≤ v ⟶ F u ≤ F v) ⟶ x ≤ y ⟶ (∀i. l i ≤ r i) ⟶ (∀t. x ≤ t ∧ t ≤ y ⟶ (∃i. l i < t ∧ t < r i)) ⟶ (∀n. psum (λi. F (r i) - F (l i)) n ≤ B) ⟶ F y - F x ≤ B	2807		1.00	
 measure_extension	extend_stieltjes_parts	ok		stieltjes_function F ⟶ (∀u. ∀v. u ≤ v ⟶ F u ≤ F v) ∧ (∀x. ∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀y. x < y ∧ y < x + d ⟶ F y < F x + e)))	82		0.04	
-measure_extension	extend_stieltjes_subadd	ok		stieltjes_function F ⟶ x ≤ y ⟶ (∀i. l i ≤ r i) ⟶ (∀t. x < t ∧ t ≤ y ⟶ (∃i. l i < t ∧ t ≤ r i)) ⟶ (∀n. psum (λi. F (r i) - F (l i)) n ≤ B) ⟶ F y - F x ≤ B	3169		0.56	
-measure_extension	stieltjes_premeasure	ok		stieltjes_function F ⟶ is_premeasure half_open_sets (stieltjes_value F)	2235		0.75	
+measure_extension	extend_stieltjes_subadd	ok		stieltjes_function F ⟶ x ≤ y ⟶ (∀i. l i ≤ r i) ⟶ (∀t. x < t ∧ t ≤ y ⟶ (∃i. l i < t ∧ t ≤ r i)) ⟶ (∀n. psum (λi. F (r i) - F (l i)) n ≤ B) ⟶ F y - F x ≤ B	3169		0.54	
+measure_extension	stieltjes_premeasure	ok		stieltjes_function F ⟶ is_premeasure half_open_sets (stieltjes_value F)	2235		1.10	
 measure_extension	lebesgue_stieltjes_measure	ok		stieltjes_function F ⟶ is_measure (extension_sets half_open_sets (stieltjes_value F)) (outer_value half_open_sets (stieltjes_value F)) ∧ (∀x. ∀y. x ≤ y ⟶ {t. x < t ∧ t ≤ y} ∈ extension_sets half_open_sets (stieltjes_value F) ∧ outer_value half_open_sets (stieltjes_value F) ({t. x < t ∧ t ≤ y}) = F y - F x)	160		0.06	
-measure_extension	is_measure_within	ok		is_measure D m ⟶ is_measure (cut_sets D S) (measure_within m S)	886		0.28	
+measure_extension	is_measure_within	ok		is_measure D m ⟶ is_measure (cut_sets D S) (measure_within m S)	886		0.27	
+measure_extension	extend_length_function	ok		stieltjes_function (λu. u)	99		0.02	
+measure_extension	extend_half_real	ok		x ≤ y ⟶ {t. x < t ∧ t ≤ y} ∈ real_measurable_sets ∧ real_measure ({t. x < t ∧ t ≤ y}) = y - x	942		0.25	
+measure_extension	extend_hull	ok		is_premeasure R p ⟶ A ∈ extension_sets R p ⟶ (∃G. (∀M. sigma_algebra M ∧ (∀B. B ∈ R ⟶ B ∈ M) ⟶ G ∈ M) ∧ G ∈ extension_sets R p ∧ (∀w. w ∈ A ⟶ w ∈ G) ∧ outer_value R p G = outer_value R p A)	1184		1.14	
+measure_extension	extend_length_agrees	ok		B ∈ half_open_sets ⟶ B ∈ real_measurable_sets ∧ real_measure B = stieltjes_value (λu. u) B	269		0.06	
+measure_extension	lebesgue_stieltjes_length_generated	ok		(∀M. sigma_algebra M ∧ (∀B. B ∈ half_open_sets ⟶ B ∈ M) ⟶ A ∈ M) ⟶ (A ∈ real_measurable_sets ⟷ A ∈ extension_sets half_open_sets (stieltjes_value (λu. u))) ∧ (A ∈ real_measurable_sets ⟶ real_measure A = outer_value half_open_sets (stieltjes_value (λu. u)) A)	948		0.14	
+measure_extension	lebesgue_stieltjes_length	ok		A ∈ extension_sets half_open_sets (stieltjes_value (λu. u)) ⟶ A ∈ real_measurable_sets ∧ real_measure A = outer_value half_open_sets (stieltjes_value (λu. u)) A	1178		0.55	
+measure_extension	extend_point_cover	ok		x - 1 < t ∧ t ≤ x - (1 / 2) ^ n ⟶ (∃k::nat. x - (1 / 2) ^ k < t ∧ t ≤ x - (1 / 2) ^ (k + 1))	384		0.09	
+measure_extension	extend_tele	ok		psum (λk. v (k + 1) - v k) n = v n - v 0	446		0.07	
+measure_extension	extend_stieltjes_point	ok		stieltjes_function F ⟶ {x} ∈ extension_sets half_open_sets (stieltjes_value F) ∧ outer_value half_open_sets (stieltjes_value F) ({x}) = F x - sup ({v. ∃t. t < x ∧ v = F t})	5470		1.68	
+measure_extension	lebesgue_stieltjes_closed_interval	ok		stieltjes_function F ⟶ a ≤ b ⟶ {t. a ≤ t ∧ t ≤ b} ∈ extension_sets half_open_sets (stieltjes_value F) ∧ outer_value half_open_sets (stieltjes_value F) ({t. a ≤ t ∧ t ≤ b}) = F b - sup ({v. ∃t. t < a ∧ v = F t})	1277		0.35	
+measure_extension	lebesgue_stieltjes_open_interval	ok		stieltjes_function F ⟶ a < b ⟶ {t. a < t ∧ t < b} ∈ extension_sets half_open_sets (stieltjes_value F) ∧ outer_value half_open_sets (stieltjes_value F) ({t. a < t ∧ t < b}) = sup ({v. ∃t. t < b ∧ v = F t}) - F a	1753		0.57	
+measure_extension	lebesgue_stieltjes_closed_open_interval	ok		stieltjes_function F ⟶ a ≤ b ⟶ {t. a ≤ t ∧ t < b} ∈ extension_sets half_open_sets (stieltjes_value F) ∧ outer_value half_open_sets (stieltjes_value F) ({t. a ≤ t ∧ t < b}) = sup ({v. ∃t. t < b ∧ v = F t}) - sup ({v. ∃t. t < a ∧ v = F t})	1722		0.98	
+measure_extension	lebesgue_stieltjes_borel	ok		stieltjes_function F ⟶ A ∈ borel_reals ⟶ A ∈ measurable_sets (extension_sets half_open_sets (stieltjes_value F))	816		0.28	
+measure_extension	extend_point_cover_right	ok		x + (1 / 2) ^ n < t ∧ t ≤ x + 1 ⟶ (∃k::nat. x + (1 / 2) ^ (k + 1) < t ∧ t ≤ x + (1 / 2) ^ k)	224		0.07	
+measure_extension	extend_cdf_split	ok		is_measure D k ⟶ (∀a1. ∀b1. a1 ≤ b1 ⟶ {t. a1 < t ∧ t ≤ b1} ∈ D) ⟶ a ≤ b ⟶ b ≤ c ⟶ k ({t. a < t ∧ t ≤ c}) = k ({t. a < t ∧ t ≤ b}) + k ({t. b < t ∧ t ≤ c})	857		0.36	
+measure_extension	extend_cdf_increment	ok		is_measure D k ⟶ (∀a1. ∀b1. a1 ≤ b1 ⟶ {t. a1 < t ∧ t ≤ b1} ∈ D) ⟶ (∀u. F u = (if 0 ≤ u then k ({t. 0 < t ∧ t ≤ u}) else -(k ({t. u < t ∧ t ≤ 0})))) ⟶ a ≤ b ⟶ k ({t. a < t ∧ t ≤ b}) = F b - F a	950		0.19	
+measure_extension	extend_cdf_stieltjes	ok		is_measure D k ⟶ (∀a. ∀b. a ≤ b ⟶ {t. a < t ∧ t ≤ b} ∈ D) ⟶ (∀u. F u = (if 0 ≤ u then k ({t. 0 < t ∧ t ≤ u}) else -(k ({t. u < t ∧ t ≤ 0})))) ⟶ stieltjes_function F	4880		1.55	
+measure_extension	lebesgue_stieltjes_converse	ok		is_measure D k ⟶ (∀a. ∀b. a ≤ b ⟶ {t. a < t ∧ t ≤ b} ∈ D) ⟶ (∃F. stieltjes_function F ∧ (∀a. ∀b. a ≤ b ⟶ k ({t. a < t ∧ t ≤ b}) = F b - F a) ∧ (∀A. (∀M. sigma_algebra M ∧ (∀B. B ∈ half_open_sets ⟶ B ∈ M) ⟶ A ∈ M) ⟶ (A ∈ D ⟷ A ∈ extension_sets half_open_sets (stieltjes_value F)) ∧ (A ∈ D ⟶ k A = outer_value half_open_sets (stieltjes_value F) A)))	1310		0.30	
+measure_extension	extend_stieltjes_shift	ok		stieltjes_function F ⟶ (∀x. G x = F x + c) ⟶ stieltjes_function G	390		0.12	
+measure_extension	lebesgue_stieltjes_distribution	ok		is_measure D k ⟶ {w. true} ∈ D ⟶ k ({w. true}) = 1 ⟶ (∀c. {t. t ≤ c} ∈ D) ⟶ (∀c. G c = k ({t. t ≤ c})) ⟶ stieltjes_function G ∧ (∀a. ∀b. a ≤ b ⟶ k ({t. a < t ∧ t ≤ b}) = G b - G a)	1647		0.62	
 product_measures	product_joint_mono	ok		joint_event M N R ⟶ sigma_algebra L1 ⟶ (∀B. B ∈ N ⟶ B ∈ L1) ⟶ joint_event M L1 R	102		0.06	
 product_measures	product_slice_in	ok		joint_event M N R ⟶ {y. R x y} ∈ N	300		0.10	
 product_measures	product_slice_rv	ok		is_measure E k ⟶ joint_event (measurable_sets D) (measurable_sets E) R ⟶ B ∈ E ⟶ random_var (measurable_sets D) (λx. k ({y. R x y} ∩ B))	383		0.13	
@@ -5304,3 +5324,219 @@ banach_spaces	banach_third_powers	ok		0 < (1 / 3) ^ n ∧ (1 / 3) ^ (n + 1) = (1
 banach_spaces	banach_geom_steps	ok		is_nspace V ⟶ (∀m. x m ∈ nset V) ⟶ (∀m. nnorm V (x (m + 1) - x m) ≤ (1 / 3) ^ m) ⟶ nnorm V (x (n + k) - x n) ≤ 3 / 2 * ((1 / 3) ^ n - (1 / 3) ^ (n + k))	1326		0.44	
 banach_spaces	banach_le_epsilon	ok		(∀e. 0 < e ⟶ a ≤ b + e) ⟶ a ≤ b	408		0.04	
 banach_spaces	uniform_boundedness	ok		is_banach V ⟶ is_nspace W ⟶ (∀h. h ∈ F ⟶ bounded_linear V W h) ⟶ (∀x. x ∈ nset V ⟶ (∃C. ∀h. h ∈ F ⟶ nnorm W (h x) ≤ C)) ⟶ (∃M. ∀h. h ∈ F ⟶ op_norm V W h ≤ M)	3923		1.39	
+spaces	open_in_subopen	ok		open_in top s ⟷ (∀x. x ∈ s ⟶ (∃t. open_in top t ∧ x ∈ t ∧ t ⊆ s))	416		0.35	
+spaces	closed_in_subset	ok		closed_in top s ⟶ s ⊆ topspace top	8		0.00	
+spaces	closed_in_empty	ok		closed_in top ∅	87		0.02	
+spaces	closed_in_topspace	ok		closed_in top (topspace top)	78		0.02	
+spaces	closed_in_union	ok		closed_in top s ⟶ closed_in top t ⟶ closed_in top (s ∪ t)	282		0.08	
+spaces	closed_in_Inter	ok		¬(k = ∅) ⟶ (∀s. s ∈ k ⟶ closed_in top s) ⟶ closed_in top (⋂k)	682		0.30	
+spaces	closed_in_inter	ok		closed_in top s ⟶ closed_in top t ⟶ closed_in top (s ∩ t)	316		0.11	
+spaces	open_in_closed_in_eq	ok		open_in top s ⟷ s ⊆ topspace top ∧ closed_in top (diff (topspace top) s)	263		0.09	
+spaces	open_in_diff	ok		open_in top s ⟶ closed_in top t ⟶ open_in top (diff s t)	129		0.03	
+spaces	closed_in_diff	ok		closed_in top s ⟶ open_in top t ⟶ closed_in top (diff s t)	131		0.03	
+spaces	closed_in_Union	ok		finite k ⟶ (∀s. s ∈ k ⟶ closed_in top s) ⟶ closed_in top (⋃k)	410		0.33	
+spaces	istopology_subtopology	ok		istopology ({u. ∃t. open_in top t ∧ u = t ∩ s})	1043		0.50	
+spaces	open_in_subtopology	ok		open_in (subtopology top s) u ⟷ (∃t. open_in top t ∧ u = t ∩ s)	53		0.03	
+spaces	topspace_subtopology	ok		topspace (subtopology top s) = topspace top ∩ s	151		0.04	
+spaces	closed_in_subtopology	ok		closed_in (subtopology top s) u ⟷ (∃c. closed_in top c ∧ u = c ∩ s)	738		0.43	
+spaces	open_in_subtopology_inter	ok		open_in top t ⟶ open_in (subtopology top s) (t ∩ s)	24		0.01	
+spaces	subtopology_subtopology	ok		subtopology (subtopology top s) t = subtopology top (s ∩ t)	564		0.22	
+spaces	subtopology_superset	ok		topspace top ⊆ s ⟶ subtopology top s = top	308		0.10	
+spaces	subtopology_topspace	ok		subtopology top (topspace top) = top	7		0.00	
+spaces	in_closure_of	ok		x ∈ closure_of top s ⟷ x ∈ topspace top ∧ (∀t. open_in top t ⟶ x ∈ t ⟶ (∃y. y ∈ s ∧ y ∈ t))	25		0.01	
+spaces	closure_of_subset_topspace	ok		closure_of top s ⊆ topspace top	13		0.00	
+spaces	closure_of_subset	ok		s ⊆ topspace top ⟶ s ⊆ closure_of top s	43		0.01	
+spaces	closed_in_closure_of	ok		closed_in top (closure_of top s)	342		0.19	
+spaces	closure_of_minimal	ok		s ⊆ c ⟶ closed_in top c ⟶ closure_of top s ⊆ c	125		0.04	
+spaces	closure_of_mono	ok		s ⊆ t ⟶ closure_of top s ⊆ closure_of top t	87		0.02	
+spaces	closure_of_eq	ok		closure_of top s = s ⟷ closed_in top s	111		0.03	
+spaces	in_interior_of	ok		x ∈ interior_of top s ⟷ (∃t. open_in top t ∧ x ∈ t ∧ t ⊆ s)	25		0.01	
+spaces	interior_of_subset	ok		interior_of top s ⊆ s	52		0.01	
+spaces	interior_of_maximal	ok		t ⊆ s ⟶ open_in top t ⟶ t ⊆ interior_of top s	36		0.01	
+spaces	open_in_interior_of	ok		open_in top (interior_of top s)	73		0.18	
+spaces	interior_of_subset_topspace	ok		interior_of top s ⊆ topspace top	7		0.00	
+spaces	interior_of_mono	ok		s ⊆ t ⟶ interior_of top s ⊆ interior_of top t	18		0.00	
+spaces	interior_of_eq	ok		interior_of top s = s ⟷ open_in top s	106		0.03	
+spaces	istopology_prod_topology	ok		istopology ({w. ∀p. p ∈ w ⟶ (∃u. ∃v. open_in top u ∧ open_in top2 v ∧ pair_fst p ∈ u ∧ pair_snd p ∈ v ∧ (∀q. pair_fst q ∈ u ⟶ pair_snd q ∈ v ⟶ q ∈ w))})	710		1.06	
+spaces	open_in_prod_topology	ok		open_in (prod_topology top top2) w ⟷ (∀p. p ∈ w ⟶ (∃u. ∃v. open_in top u ∧ open_in top2 v ∧ pair_fst p ∈ u ∧ pair_snd p ∈ v ∧ (∀q. pair_fst q ∈ u ⟶ pair_snd q ∈ v ⟶ q ∈ w)))	53		0.09	
+spaces	open_in_prod_rectangle	ok		open_in top u ⟶ open_in top2 v ⟶ open_in (prod_topology top top2) ({p. pair_fst p ∈ u ∧ pair_snd p ∈ v})	129		0.07	
+spaces	topspace_prod_topology	ok		topspace (prod_topology top top2) = {p. pair_fst p ∈ topspace top ∧ pair_snd p ∈ topspace top2}	206		0.11	
+spaces	continuous_map_in_topspace	ok		continuous_map top top2 f ⟶ x ∈ topspace top ⟶ f x ∈ topspace top2	9		0.01	
+spaces	continuous_map_open_preimage	ok		continuous_map top top2 f ⟶ open_in top2 u ⟶ open_in top ({x. x ∈ topspace top ∧ f x ∈ u})	9		0.01	
+spaces	continuous_map_intro	ok		(∀x. x ∈ topspace top ⟶ f x ∈ topspace top2) ⟶ (∀u. open_in top2 u ⟶ open_in top ({x. x ∈ topspace top ∧ f x ∈ u})) ⟶ continuous_map top top2 f	12		0.01	
+spaces	continuous_map_pointwise	ok		continuous_map top top2 f ⟷ (∀x. x ∈ topspace top ⟶ f x ∈ topspace top2 ∧ (∀u. open_in top2 u ⟶ f x ∈ u ⟶ (∃v. open_in top v ∧ x ∈ v ∧ (∀z. z ∈ v ⟶ f z ∈ u))))	396		0.42	
+spaces	continuous_map_id	ok		continuous_map top top (λx. x)	220		0.09	
+spaces	continuous_map_const	ok		c ∈ topspace top2 ⟶ continuous_map top top2 (λx. c)	109		0.03	
+spaces	continuous_map_eq	ok		continuous_map top top2 f ⟶ (∀x. x ∈ topspace top ⟶ f x = g x) ⟶ continuous_map top top2 g	281		0.14	
+spaces	continuous_map_compose	ok		continuous_map top top2 f ⟶ continuous_map top2 top3 g ⟶ continuous_map top top3 (λx. g (f x))	520		0.31	
+spaces	continuous_map_closed_preimage	ok		continuous_map top top2 f ⟷ (∀x. x ∈ topspace top ⟶ f x ∈ topspace top2) ∧ (∀c. closed_in top2 c ⟶ closed_in top ({x. x ∈ topspace top ∧ f x ∈ c}))	878		0.79	
+spaces	continuous_map_from_subtopology	ok		continuous_map top top2 f ⟶ continuous_map (subtopology top s) top2 f	441		0.23	
+spaces	continuous_map_into_subtopology	ok		continuous_map top (subtopology top2 s) f ⟷ continuous_map top top2 f ∧ (∀x. x ∈ topspace top ⟶ f x ∈ s)	853		0.61	
+spaces	continuous_map_limit	ok		continuous_map top top2 f ⟶ limitin top g l net ⟶ limitin top2 (λx. f (g x)) (f l) net	235		0.07	
+spaces	continuous_map_fst	ok		continuous_map (prod_topology top top2) top (λp. pair_fst p)	444		0.24	
+spaces	continuous_map_snd	ok		continuous_map (prod_topology top top2) top2 (λp. pair_snd p)	475		0.43	
+spaces	continuous_map_pair	ok		continuous_map top (prod_topology top2 top3) (λx. Pair (f x) (g x)) ⟷ continuous_map top top2 f ∧ continuous_map top top3 g	1540		0.92	
+spaces	closed_in_closed_subtopology	ok		closed_in top c ⟶ closed_in (subtopology top c) d ⟶ closed_in top d	50		0.01	
+spaces	continuous_map_pasting_closed	ok		closed_in top c1 ⟶ closed_in top c2 ⟶ topspace top ⊆ c1 ∪ c2 ⟶ continuous_map (subtopology top c1) top2 f ⟶ continuous_map (subtopology top c2) top2 f ⟶ continuous_map top top2 f	515		0.25	
+spaces	continuous_map_euclideanreal	ok		continuous_map top euclideanreal f ⟷ (∀x. x ∈ topspace top ⟶ (∀e. 0 < e ⟶ (∃v. open_in top v ∧ x ∈ v ∧ (∀z. z ∈ v ⟶ abs (f z - f x) < e))))	697		0.24	
+spaces	continuous_map_real_at	ok		continuous_map top euclideanreal f ⟷ (∀x. x ∈ topspace top ⟶ real_continuous f (atpointof top x))	776		0.50	
+spaces	continuous_map_real_const	ok		continuous_map top euclideanreal (λx. c)	14		0.00	
+spaces	continuous_map_real_add	ok		continuous_map top euclideanreal f ⟶ continuous_map top euclideanreal g ⟶ continuous_map top euclideanreal (λx. f x + g x)	26		0.01	
+spaces	continuous_map_real_mul	ok		continuous_map top euclideanreal f ⟶ continuous_map top euclideanreal g ⟶ continuous_map top euclideanreal (λx. f x * g x)	26		0.01	
+spaces	continuous_map_real_max	ok		continuous_map top euclideanreal f ⟶ continuous_map top euclideanreal g ⟶ continuous_map top euclideanreal (λx. max (f x) (g x))	26		0.01	
+spaces	continuous_map_real_line	ok		continuous_map euclideanreal euclideanreal f ⟷ real_continuous_on f univ	687		0.18	
+spaces	hausdorff_space_separate	ok		hausdorff_space top ⟶ x ∈ topspace top ⟶ y ∈ topspace top ⟶ ¬(x = y) ⟶ (∃u. ∃v. open_in top u ∧ open_in top v ∧ x ∈ u ∧ y ∈ v ∧ u ∩ v = ∅)	7		0.01	
+spaces	limitin_hausdorff_unique	ok		hausdorff_space top ⟶ ¬(trivial_limit net) ⟶ limitin top f k net ⟶ limitin top f l net ⟶ k = l	238		0.08	
+spaces	hausdorff_space_mtopology	ok		hausdorff_space (mtopology m)	1167		0.52	
+spaces	hausdorff_space_subtopology	ok		hausdorff_space top ⟶ hausdorff_space (subtopology top s)	283		0.12	
+spaces	hausdorff_space_prod	ok		hausdorff_space top ⟶ hausdorff_space top2 ⟶ hausdorff_space (prod_topology top top2)	757		0.38	
+spaces	closed_in_hausdorff_singleton	ok		hausdorff_space top ⟶ x ∈ topspace top ⟶ closed_in top ({x})	414		0.15	
+spaces	closed_in_equalizer	ok		hausdorff_space top2 ⟶ continuous_map top top2 f ⟶ continuous_map top top2 g ⟶ closed_in top ({x. x ∈ topspace top ∧ f x = g x})	456		0.38	
+spaces	spaces_finite_subset_image	ok		finite V ⟶ V ⊆ image g I ⟶ (∃J. finite J ∧ J ⊆ I ∧ V ⊆ image g J)	449		0.15	
+spaces	compact_in_subset_topspace	ok		compact_in top s ⟶ s ⊆ topspace top	8		0.00	
+spaces	compact_in_subcover	ok		compact_in top s ⟶ (∀u. u ∈ U ⟶ open_in top u) ⟶ s ⊆ ⋃U ⟶ (∃V. finite V ∧ V ⊆ U ∧ s ⊆ ⋃V)	9		0.01	
+spaces	compact_in_intro	ok		s ⊆ topspace top ⟶ (∀W. (∀u. u ∈ W ⟶ open_in top u) ⟶ s ⊆ ⋃W ⟶ (∃V. finite V ∧ V ⊆ W ∧ s ⊆ ⋃V)) ⟶ compact_in top s	12		0.01	
+spaces	compact_in_indexed_cover	ok		compact_in top s ⟶ (∀i. i ∈ I ⟶ open_in top (g i)) ⟶ (∀x. x ∈ s ⟶ (∃i. i ∈ I ∧ x ∈ g i)) ⟶ (∃J. finite J ∧ J ⊆ I ∧ (∀x. x ∈ s ⟶ (∃i. i ∈ J ∧ x ∈ g i)))	354		0.11	
+spaces	compact_in_empty	ok		compact_in top ∅	41		0.01	
+spaces	compact_in_sing	ok		x ∈ topspace top ⟶ compact_in top ({x})	189		0.05	
+spaces	compact_in_union	ok		compact_in top s ⟶ compact_in top t ⟶ compact_in top (s ∪ t)	526		0.16	
+spaces	compact_in_finite	ok		finite s ⟶ s ⊆ topspace top ⟶ compact_in top s	214		0.06	
+spaces	compact_in_closed_subset	ok		compact_in top s ⟶ closed_in top c ⟶ c ⊆ s ⟶ compact_in top c	682		0.40	
+spaces	compact_in_image	ok		continuous_map top top2 f ⟶ compact_in top s ⟶ compact_in top2 (image f s)	444		0.13	
+spaces	spaces_separate_finitely	ok		finite J ⟶ x ∈ topspace top ⟶ (∀u. u ∈ J ⟶ (∃v. open_in top v ∧ x ∈ v ∧ u ∩ v = ∅)) ⟶ (∃v. open_in top v ∧ x ∈ v ∧ (∀u. u ∈ J ⟶ u ∩ v = ∅))	450		0.21	
+spaces	closed_in_compact	ok		hausdorff_space top ⟶ compact_in top k ⟶ closed_in top k	602		0.24	
+spaces	compact_in_subtopology	ok		compact_in (subtopology top t) s ⟷ compact_in top s ∧ s ⊆ t	936		0.48	
+spaces	compact_in_absolute	ok		compact_in top s ⟷ s ⊆ topspace top ∧ compact_space (subtopology top s)	232		0.08	
+spaces	compact_space_fip	ok		compact_space top ⟷ (∀U. (∀c. c ∈ U ⟶ closed_in top c) ⟶ (∀V. finite V ∧ V ⊆ U ⟶ (∃x. x ∈ topspace top ∧ (∀c. c ∈ V ⟶ x ∈ c))) ⟶ (∃x. x ∈ topspace top ∧ (∀c. c ∈ U ⟶ x ∈ c)))	1094		0.49	
+spaces	spaces_decreasing	ok		(∀k. c (k + 1) ⊆ c k) ⟶ n ≤ m ⟶ c m ⊆ c n	578		0.28	
+spaces	compact_space_nested	ok		compact_space top ⟶ (∀n. closed_in top (c n) ∧ ¬(c n = ∅) ∧ c (n + 1) ⊆ c n) ⟶ (∃x. x ∈ topspace top ∧ (∀n. x ∈ c n))	466		0.17	
+spaces	compact_in_nested	ok		hausdorff_space top ⟶ (∀n. compact_in top (c n) ∧ ¬(c n = ∅) ∧ c (n + 1) ⊆ c n) ⟶ (∃x. ∀n. x ∈ c n)	322		0.08	
+spaces	hausdorff_space_euclideanreal	ok		hausdorff_space euclideanreal	7		0.00	
+spaces	compact_in_euclideanreal_interval	ok		compact_in euclideanreal ({p. u ≤ p ∧ p ≤ v})	4200		2.16	
+spaces	spaces_finite_attains	ok		finite J ⟶ ¬(J = ∅) ⟶ (∃m. m ∈ J ∧ (∀j. j ∈ J ⟶ f j ≤ f m))	342		0.11	
+spaces	compact_in_attains_sup	ok		continuous_map top euclideanreal f ⟶ compact_in top s ⟶ ¬(s = ∅) ⟶ (∃x. x ∈ s ∧ (∀y. y ∈ s ⟶ f y ≤ f x))	754		0.24	
+spaces	compact_in_attains_inf	ok		continuous_map top euclideanreal f ⟶ compact_in top s ⟶ ¬(s = ∅) ⟶ (∃x. x ∈ s ∧ (∀y. y ∈ s ⟶ f x ≤ f y))	262		0.06	
+spaces	compact_in_euclideanreal	ok		compact_in euclideanreal s ⟷ real_compact s	730		0.14	
+spaces	spaces_tube	ok		compact_in top2 t ⟶ a9 ∈ topspace top ⟶ (∀w. w ∈ W ⟶ open_in (prod_topology top top2) w) ⟶ {p. pair_fst p = a9 ∧ pair_snd p ∈ t} ⊆ ⋃W ⟶ (∃u. open_in top u ∧ a9 ∈ u ∧ (∃V. finite V ∧ V ⊆ W ∧ {p. pair_fst p ∈ u ∧ pair_snd p ∈ t} ⊆ ⋃V))	1464		1.17	
+spaces	compact_in_prod	ok		compact_in top s ⟶ compact_in top2 t ⟶ compact_in (prod_topology top top2) ({p. pair_fst p ∈ s ∧ pair_snd p ∈ t})	1291		0.98	
+spaces	compact_space_homeomorphism	ok		compact_space top ⟶ hausdorff_space top2 ⟶ continuous_map top top2 f ⟶ (∀y. y ∈ topspace top2 ⟶ g y ∈ topspace top) ⟶ (∀x. x ∈ topspace top ⟶ g (f x) = x) ⟶ (∀y. y ∈ topspace top2 ⟶ f (g y) = y) ⟶ homeomorphic_maps top top2 f g	387		0.20	
+spaces	spaces_code_less	ok		i + j < k + l ⟶ (i + j) * (i + j) + j < (k + l) * (k + l) + l	875		0.13	
+spaces	spaces_code_inj	ok		(i + j) * (i + j) + j = (k + l) * (k + l) + l ⟶ i = k ∧ j = l	1173		0.17	
+spaces	spaces_countable_pairs	ok		countable s ⟶ countable t ⟶ countable ({p. pair_fst p ∈ s ∧ pair_snd p ∈ t})	459		0.45	
+spaces	spaces_countable_rational	ok		countable ({x. rational x})	713		0.34	
+spaces	spaces_rational_between	ok		a < b ⟶ (∃q. rational q ∧ a < q ∧ q < b)	1089		0.22	
+spaces	second_countable_imp_separable	ok		second_countable top ⟶ separable_space top	832		0.68	
+spaces	second_countable_lindelof	ok		second_countable top ⟶ (∀u. u ∈ W ⟶ open_in top u) ⟶ topspace top ⊆ ⋃W ⟶ (∃H. countable H ∧ H ⊆ W ∧ topspace top ⊆ ⋃H)	1015		0.84	
+spaces	second_countable_subtopology	ok		second_countable top ⟶ second_countable (subtopology top s)	710		0.38	
+spaces	second_countable_open_image	ok		second_countable top ⟶ continuous_map top top2 f ⟶ (∀u. open_in top u ⟶ open_in top2 (image f u)) ⟶ image f (topspace top) = topspace top2 ⟶ second_countable top2	700		0.37	
+spaces	separable_space_image	ok		separable_space top ⟶ continuous_map top top2 f ⟶ image f (topspace top) = topspace top2 ⟶ separable_space top2	548		0.42	
+spaces	separable_space_prod	ok		separable_space top ⟶ separable_space top2 ⟶ separable_space (prod_topology top top2)	787		0.40	
+spaces	second_countable_prod	ok		second_countable top ⟶ second_countable top2 ⟶ second_countable (prod_topology top top2)	913		0.84	
+spaces	second_countable_euclideanreal	ok		second_countable euclideanreal	1498		0.50	
+spaces	compact_in_closed_inter	ok		compact_in top c ⟶ closed_in top s ⟶ compact_in top (c ∩ s)	263		0.28	
+spaces	compact_imp_locally_compact_space	ok		compact_space top ⟶ locally_compact_space top	206		0.10	
+spaces	locally_compact_space_euclideanreal	ok		locally_compact_space euclideanreal	510		0.12	
+spaces	locally_compact_space_closed_subtopology	ok		locally_compact_space top ⟶ closed_in top s ⟶ locally_compact_space (subtopology top s)	520		0.21	
+convergence_modes	modes_choice_bound	ok		r 0 = N 0 + 1 ⟶ (∀n. r (Suc n) = r n + (N (Suc n) + 1)) ⟶ N k ≤ r k	429		0.06	
+convergence_modes	modes_increasing_choice	ok		(∀k. ∃N. ∀n. N ≤ n ⟶ P k n) ⟶ (∃r. ∀k. r k < r (Suc k) ∧ P k (r k))	505		0.08	
+convergence_modes	modes_level_in	ok		is_measure D m ⟶ random_var (measurable_sets D) Y ⟶ B ∈ D ⟶ (∀w. e ≤ abs (Y w) ⟶ w ∈ B) ⟶ {w. e ≤ abs (Y w)} ∈ D	77		0.02	
+convergence_modes	modes_div_lt	ok		0 < c ⟶ c * x ≤ y ⟶ y < c * e ⟶ x < e	198		0.02	
+convergence_modes	modes_l1_in_measure	ok		converges_in_l1 D m X Z ⟶ converges_in_measure D m X Z	681		0.17	
+convergence_modes	modes_au_in_measure	ok		is_measure D m ⟶ converges_almost_uniformly D m X Z ⟶ converges_in_measure D m X Z	789		0.23	
+convergence_modes	modes_nat_nonneg	ok		(0::real) ≤ of_nat n	178		0.02	
+convergence_modes	modes_half_linear	ok		(1 / 2) ^ n * (of_nat n + 1) ≤ 1	533		0.08	
+convergence_modes	modes_half_small	ok		0 < e ⟶ (∃n::nat. (1 / 2) ^ n < e)	339		0.04	
+convergence_modes	modes_half_le	ok		(1 / 2) ^ (n + j) ≤ (1 / 2) ^ n	711		0.09	
+convergence_modes	modes_geo_tail	ok		psum (λj. (1 / 2) ^ (K + j)) n = 2 * (1 / 2) ^ K - 2 * (1 / 2) ^ (K + n)	924		0.15	
+convergence_modes	modes_union_bound	ok		is_measure D m ⟶ (∀n. B n ∈ D) ⟶ (∀k. psum (λn. m (B n)) k ≤ b) ⟶ {w. ∃n. w ∈ B n} ∈ D ∧ m ({w. ∃n. w ∈ B n}) ≤ b	916		0.23	
+convergence_modes	modes_fast_union	ok		is_measure D m ⟶ (∀k. {w. (1 / 2) ^ k ≤ abs (Y k w)} ∈ D) ⟶ (∀k. m ({w. (1 / 2) ^ k ≤ abs (Y k w)}) ≤ (1 / 2) ^ k) ⟶ 0 < e ⟶ (∃A. A ∈ D ∧ m A ≤ e ∧ (∃K. ∀k. ∀w. K ≤ k ⟶ ¬(w ∈ A) ⟶ abs (Y k w) < (1 / 2) ^ k))	1142		0.25	
+convergence_modes	modes_au_of_fast	ok		is_measure D m ⟶ (∀n. random_var (measurable_sets D) (λw. X n w - Z w)) ⟶ (∀k. {w. (1 / 2) ^ k ≤ abs (X k w - Z w)} ∈ D) ⟶ (∀k. m ({w. (1 / 2) ^ k ≤ abs (X k w - Z w)}) ≤ (1 / 2) ^ k) ⟶ converges_almost_uniformly D m X Z	789		0.22	
+convergence_modes	modes_au_ae	ok		is_measure D m ⟶ converges_almost_uniformly D m X Z ⟶ almost_everywhere D m (λw. seq_lim (λn. X n w) (Z w))	843		0.69	
+convergence_modes	riesz_subsequence	ok		is_measure D m ⟶ converges_in_measure D m X Z ⟶ (∃r. (∀k. r k < r (Suc k)) ∧ converges_almost_uniformly D m (λk. X (r k)) Z ∧ almost_everywhere D m (λw. seq_lim (λk. X (r k) w) (Z w)))	955		0.28	
+convergence_modes	egorov	ok		is_measure D m ⟶ E ∈ D ⟶ (∀n. random_var (measurable_sets D) (λw. X n w - Z w)) ⟶ (∀w. ∀n. ¬(w ∈ E) ⟶ X n w = Z w) ⟶ almost_everywhere D m (λw. seq_lim (λn. X n w) (Z w)) ⟶ converges_almost_uniformly D m X Z	4473		1.78	
+convergence_modes	modes_ae_in_measure	ok		is_measure D m ⟶ E ∈ D ⟶ (∀n. random_var (measurable_sets D) (λw. X n w - Z w)) ⟶ (∀w. ∀n. ¬(w ∈ E) ⟶ X n w = Z w) ⟶ almost_everywhere D m (λw. seq_lim (λn. X n w) (Z w)) ⟶ converges_in_measure D m X Z	23		0.02	
+convergence_modes	modes_vec_psum_at	ok		vec_psum u n w = psum (λj. u j w) n	74		0.02	
+convergence_modes	modes_vec_psum_real	ok		vec_psum u n = psum u n	52		0.01	
+convergence_modes	modes_abs_psum	ok		abs (psum u n) ≤ psum (λj. abs (u j)) n	1569		0.22	
+convergence_modes	is_banach_l1_space	ok		is_measure D m ⟶ is_banach (l1_space D m)	1341		0.49	
+convergence_modes	modes_l1_ae_subsequence	ok		is_measure D m ⟶ converges_in_l1 D m X Z ⟶ (∃r. (∀k. r k < r (Suc k)) ∧ converges_almost_uniformly D m (λk. X (r k)) Z ∧ almost_everywhere D m (λw. seq_lim (λk. X (r k) w) (Z w)))	13		0.01	
+convergence_modes	modes_tail_integral	ok		has_lebesgue_integral D m (λw. abs (Y w)) r ⟶ (∃s. has_lebesgue_integral D m (λw. if c ≤ abs (Y w) then abs (Y w) else 0) s) ∧ (∃s. has_lebesgue_integral D m (λw. if abs (Y w) ≤ c then abs (Y w) else 0) s)	311		0.07	
+convergence_modes	modes_min_integral	ok		has_lebesgue_integral D m (λw. abs (Y w)) r ⟶ 0 ≤ c ⟶ (∃s. has_lebesgue_integral D m (λw. min (abs (Y w)) c) s)	888		0.10	
+convergence_modes	modes_one_tail	ok		has_lebesgue_integral D m (λw. abs (G w)) r ⟶ 0 < e ⟶ (∃c. 0 < c ∧ (∀s. has_lebesgue_integral D m (λw. if c ≤ abs (G w) then abs (G w) else 0) s ⟶ s ≤ e))	1644		0.36	
+convergence_modes	modes_one_small	ok		has_lebesgue_integral D m (λw. abs (G w)) r ⟶ 0 < e ⟶ (∃c. 0 < c ∧ (∀s. has_lebesgue_integral D m (λw. min (abs (G w)) c) s ⟶ s ≤ e))	2269		0.48	
+convergence_modes	modes_small_factor	ok		0 < e ⟶ 0 ≤ b ⟶ (∃k. 0 < k ∧ k * b ≤ e)	232		0.03	
+convergence_modes	uniformly_integrable_dominated	ok		has_lebesgue_integral D m G g ⟶ (∀i. ∃r. has_lebesgue_integral D m (X i) r) ⟶ (∀i. almost_everywhere D m (λw. abs (X i w) ≤ G w)) ⟶ uniformly_integrable D m X	2226		0.88	
+convergence_modes	uniformly_integrable_one	ok		has_lebesgue_integral D m Z z ⟶ uniformly_integrable D m (λj::'i. λw. Z w)	160		0.03	
+convergence_modes	modes_ui_parts	ok		uniformly_integrable D m X ⟶ (∀i. ∃r. has_lebesgue_integral D m (X i) r) ∧ (∃b. ∀i. ∀r. has_lebesgue_integral D m (λw. abs (X i w)) r ⟶ r ≤ b) ∧ (∀e. 0 < e ⟶ (∃c. 0 < c ∧ (∀i. ∀r. has_lebesgue_integral D m (λw. if c ≤ abs (X i w) then abs (X i w) else 0) r ⟶ r ≤ e))) ∧ (∀e. 0 < e ⟶ (∃c. 0 < c ∧ (∀i. ∀r. has_lebesgue_integral D m (λw. if abs (X i w) ≤ c then abs (X i w) else 0) r ⟶ r ≤ e)))	5		0.01	
+convergence_modes	uniformly_integrable_subfamily	ok		uniformly_integrable D m X ⟶ uniformly_integrable D m (λj. X (f j))	299		0.16	
+convergence_modes	modes_term_le_psum	ok		(∀i. 0 ≤ u i) ⟶ k < n ⟶ u k ≤ psum u n	432		0.06	
+convergence_modes	uniformly_integrable_finite	ok		is_measure D m ⟶ (∀n. ∃r. has_lebesgue_integral D m (Y n) r) ⟶ (∀i. f i < N) ⟶ uniformly_integrable D m (λi. Y (f i))	270		0.06	
+convergence_modes	modes_ui_min	ok		is_measure D m ⟶ uniformly_integrable D m X ⟶ 0 < e ⟶ (∃c. 0 < c ∧ (∀i. ∀r. has_lebesgue_integral D m (λw. min (abs (X i w)) c) r ⟶ r ≤ e))	2649		0.49	
+convergence_modes	modes_ui_of_min	ok		is_measure D m ⟶ (∀i. ∃r. has_lebesgue_integral D m (X i) r) ⟶ (∀i. ∀r. has_lebesgue_integral D m (λw. abs (X i w)) r ⟶ r ≤ b) ⟶ (∀e. 0 < e ⟶ (∃c. 0 < c ∧ (∀i. ∀r. has_lebesgue_integral D m (λw. if c ≤ abs (X i w) then abs (X i w) else 0) r ⟶ r ≤ e))) ⟶ (∀e. 0 < e ⟶ (∃c. 0 < c ∧ (∀i. ∀r. has_lebesgue_integral D m (λw. min (abs (X i w)) c) r ⟶ r ≤ e))) ⟶ uniformly_integrable D m X	836		0.27	
+convergence_modes	modes_tail_mono	ok		c ≤ d ⟶ has_lebesgue_integral D m (λw. if d ≤ abs (Y w) then abs (Y w) else 0) r ⟶ has_lebesgue_integral D m (λw. if c ≤ abs (Y w) then abs (Y w) else 0) s ⟶ r ≤ s	289		0.05	
+convergence_modes	modes_part_nonneg	ok		0 ≤ x ⟶ 0 ≤ (if P then x else 0)	108		0.01	
+convergence_modes	uniformly_integrable_add	ok		is_measure D m ⟶ uniformly_integrable D m X ⟶ uniformly_integrable D m Y ⟶ uniformly_integrable D m (λi. λw. X i w + Y i w)	17485		4.00	
+convergence_modes	uniformly_integrable_small_sets	ok		is_measure D m ⟶ uniformly_integrable D m X ⟶ 0 < e ⟶ (∃d. 0 < d ∧ (∀i. ∀A. ∀r. A ∈ D ⟶ m A ≤ d ⟶ has_lebesgue_integral D m (λw. if w ∈ A then abs (X i w) else 0) r ⟶ r ≤ e))	1121		0.28	
+convergence_modes	modes_null_bound	ok		seq_lim r 0 ⟶ (∀e. 0 < e ⟶ (∃N. ∀n. N ≤ n ⟶ r n ≤ e))	335		0.05	
+convergence_modes	modes_ui_of_null	ok		is_measure D m ⟶ (∀n. ∃s. has_lebesgue_integral D m (Y n) s) ⟶ (∀n. has_lebesgue_integral D m (λw. abs (Y n w)) (r n)) ⟶ seq_lim r 0 ⟶ uniformly_integrable D m Y	2750		0.69	
+convergence_modes	modes_lim_of_le	ok		(∀e. 0 < e ⟶ (∃N. ∀n. N ≤ n ⟶ abs (r n - 0) ≤ e)) ⟶ seq_lim r 0	336		0.05	
+convergence_modes	modes_abs_integral_nonneg	ok		has_lebesgue_integral D m (λw. abs (Y w)) r ⟶ 0 ≤ r	139		0.02	
+convergence_modes	modes_min_one	ok		has_lebesgue_integral D m (λw. abs (Y n w)) v ⟶ 0 ≤ c ⟶ (∀i. ∀s. has_lebesgue_integral D m (λw. min (abs (Y i w)) c) s ⟶ s ≤ e) ⟶ (∃s. has_lebesgue_integral D m (λw. min (abs (Y n w)) c) s ∧ s ≤ e)	39		0.02	
+convergence_modes	modes_set_integral	ok		is_measure D m ⟶ has_lebesgue_integral D m (λw. abs (X w)) v ⟶ A ∈ D ⟶ (∃s. has_lebesgue_integral D m (λw. if w ∈ A then abs (X w) else 0) s)	54		0.01	
+convergence_modes	modes_ui_null	ok		is_measure D m ⟶ uniformly_integrable D m Y ⟶ (∀e. 0 < e ⟶ (∃N. ∀n. N ≤ n ⟶ {w. e ≤ abs (Y n w)} ∈ D) ∧ seq_lim (λn. m ({w. e ≤ abs (Y n w)})) 0) ⟶ (∃r. (∀n. has_lebesgue_integral D m (λw. abs (Y n w)) (r n)) ∧ seq_lim r 0)	1847		0.48	
+convergence_modes	modes_ui_cong	ok		uniformly_integrable D m X ⟶ (∀n. ∀w. X n w = W n w) ⟶ uniformly_integrable D m W	20		0.01	
+convergence_modes	modes_ui_constant	ok		is_measure D m ⟶ (∃z. has_lebesgue_integral D m Z z) ⟶ uniformly_integrable D m (λn::nat. λw. Z w)	166		0.03	
+convergence_modes	modes_vitali_forward	ok		is_measure D m ⟶ (∃z. has_lebesgue_integral D m Z z) ⟶ converges_in_l1 D m X Z ⟶ uniformly_integrable D m X	373		0.08	
+convergence_modes	modes_seq_lim_abs	ok		seq_lim u l ⟶ seq_lim (λn. abs (u n)) (abs l)	1987		0.25	
+convergence_modes	modes_vitali_backward	ok		is_measure D m ⟶ uniformly_integrable D m X ⟶ random_var (measurable_sets D) Z ⟶ converges_in_measure D m X Z ⟶ (∃z. has_lebesgue_integral D m Z z) ∧ converges_in_l1 D m X Z	1471		0.69	
+convergence_modes	vitali_convergence	ok		is_measure D m ⟶ (∀n. ∃s. has_lebesgue_integral D m (X n) s) ⟶ random_var (measurable_sets D) Z ⟶ converges_in_measure D m X Z ⟶ (∃z. has_lebesgue_integral D m Z z) ∧ converges_in_l1 D m X Z ⟷ uniformly_integrable D m X	127		0.07	
+convergence_modes	modes_seq_lim_close	ok		seq_lim u l ⟶ (∀n. abs (v n - 0) ≤ abs (u n - l)) ⟶ seq_lim v 0	97		0.03	
+convergence_modes	l1_integrals_converge	ok		converges_in_l1 D m X Z ⟶ (∀n. has_lebesgue_integral D m (X n) (p n)) ⟶ has_lebesgue_integral D m Z z ⟶ seq_lim p z	491		0.11	
+convergence_modes	scheffe_lemma	ok		is_measure D m ⟶ (∀n. has_lebesgue_integral D m (X n) (p n)) ⟶ has_lebesgue_integral D m Z z ⟶ (∀n. ∀w. 0 ≤ X n w) ⟶ almost_everywhere D m (λw. seq_lim (λn. X n w) (Z w)) ⟶ seq_lim p z ⟶ converges_in_l1 D m X Z	8755		1.27	
+convergence_modes	vitali_convergence_ae	ok		is_measure D m ⟶ E ∈ D ⟶ (∀n. ∃s. has_lebesgue_integral D m (X n) s) ⟶ random_var (measurable_sets D) Z ⟶ (∀w. ∀n. ¬(w ∈ E) ⟶ X n w = Z w) ⟶ almost_everywhere D m (λw. seq_lim (λn. X n w) (Z w)) ⟶ (∃z. has_lebesgue_integral D m Z z) ∧ converges_in_l1 D m X Z ⟷ uniformly_integrable D m X	51		0.03	
+convergence_modes	vitali_convergence_prob	ok		prob_space M P ⟶ (∀n. ∃s. has_lebesgue_integral M P (X n) s) ⟶ random_var (measurable_sets M) Z ⟶ almost_everywhere M P (λw. seq_lim (λn. X n w) (Z w)) ⟶ (∃z. has_lebesgue_integral M P Z z) ∧ converges_in_l1 M P X Z ⟷ uniformly_integrable M P X	79		0.03	
+convergence_modes	modes_prob_const	ok		prob_space M P ⟶ 0 ≤ d ⟶ has_lebesgue_integral M P (λw. d) d	87		0.01	
+convergence_modes	modes_abs_square	ok		abs x * abs x = x * x	87		0.01	
+convergence_modes	modes_square_tail	ok		0 < c ⟶ 0 < e ⟶ c * e = k ⟶ k * (if c < abs x then abs x else 0) ≤ e * (x * x)	675		0.08	
+convergence_modes	modes_square_fin	ok		(abs b + 1) * r ≤ e * s ⟶ s ≤ b ⟶ 0 < e ⟶ r ≤ e	919		0.46	
+convergence_modes	modes_ui_prob_back	ok		prob_space M P ⟶ (∀i. ∃r. has_lebesgue_integral M P (X i) r) ⟶ (∀e. 0 < e ⟶ (∃t. ∀i. ∀r. has_lebesgue_integral M P (λw. if t < abs (X i w) then abs (X i w) else 0) r ⟶ r ≤ e)) ⟶ uniformly_integrable M P X	1837		0.37	
+convergence_modes	modes_markov_small	ok		0 < c ⟶ c * d = abs b + 1 ⟶ c * x ≤ s ⟶ s ≤ b ⟶ x ≤ d	522		0.05	
+convergence_modes	modes_ui_sets_back	ok		prob_space M P ⟶ (∀i. ∃r. has_lebesgue_integral M P (X i) r) ⟶ (∀i. ∀r. has_lebesgue_integral M P (λw. abs (X i w)) r ⟶ r ≤ b) ⟶ (∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀i. ∀A. ∀r. A ∈ M ⟶ P A ≤ d ⟶ has_lebesgue_integral M P (λw. if w ∈ A then abs (X i w) else 0) r ⟶ r ≤ e))) ⟶ uniformly_integrable M P X	524		0.20	
+convergence_modes	uniformly_integrable_prob	ok		prob_space M P ⟶ uniformly_integrable M P X ⟷ (∀i. ∃r. has_lebesgue_integral M P (X i) r) ∧ (∀e. 0 < e ⟶ (∃t. ∀i. ∀r. has_lebesgue_integral M P (λw. if t < abs (X i w) then abs (X i w) else 0) r ⟶ r ≤ e))	473		0.27	
+convergence_modes	uniformly_integrable_prob_sets	ok		prob_space M P ⟶ uniformly_integrable M P X ⟷ (∀i. ∃r. has_lebesgue_integral M P (X i) r) ∧ (∃b. ∀i. ∀r. has_lebesgue_integral M P (λw. abs (X i w)) r ⟶ r ≤ b) ∧ (∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀i. ∀A. ∀r. A ∈ M ⟶ P A ≤ d ⟶ has_lebesgue_integral M P (λw. if w ∈ A then abs (X i w) else 0) r ⟶ r ≤ e)))	173		0.25	
+convergence_modes	uniformly_integrable_l2	ok		prob_space M P ⟶ (∀i. ∃r. has_lebesgue_integral M P (X i) r) ⟶ (∀i. ∃r. has_lebesgue_integral M P (λw. X i w * X i w) r) ⟶ (∀i. ∀r. has_lebesgue_integral M P (λw. X i w * X i w) r ⟶ r ≤ b) ⟶ uniformly_integrable M P X	255		0.08	
+convergence_modes	modes_fast_step	ok		(∀k. K ≤ k ⟶ abs (u (k + 1) - u k) ≤ (1 / 2) ^ k) ⟶ abs (u (K + n) - u K) ≤ psum (λj. (1 / 2) ^ (K + j)) n	2885		0.45	
+convergence_modes	modes_fast_tail	ok		(∀k. K ≤ k ⟶ abs (u (k + 1) - u k) ≤ (1 / 2) ^ k) ⟶ (∀n. K ≤ n ⟶ abs (u n - u K) ≤ 2 * (1 / 2) ^ K)	521		0.09	
+convergence_modes	modes_one_pos	ok		(0::real) < of_nat j + 1	96		0.01	
+convergence_modes	modes_fast_limit	ok		(∀k. K0 ≤ k ⟶ abs (u (k + 1) - u k) < (1 / 2) ^ k) ⟶ (∃l. seq_lim u l)	722		0.11	
+convergence_modes	modes_limit_close	ok		seq_lim u l ⟶ (∀n. K ≤ n ⟶ abs (u n - u K) ≤ c) ⟶ abs (l - u K) ≤ c	2253		0.66	
+convergence_modes	modes_le_of_increasing	ok		(∀n. r n < r (n + 1)) ⟶ k ≤ r k	357		0.05	
+convergence_modes	modes_seq_lim_const	ok		(∀n. u n = c) ⟶ seq_lim u c	214		0.03	
+convergence_modes	modes_inter_small	ok		is_measure D m ⟶ (∀j. A j ∈ D) ⟶ (∀j. m (A j) ≤ (1 / 2) ^ j) ⟶ (∃B. B ∈ D ∧ m B = 0 ∧ (∀w. ¬(w ∈ B) ⟶ (∃j. ¬(w ∈ A j))) ∧ (∀w. ∀j. ¬(w ∈ A j) ⟶ ¬(w ∈ B)))	581		0.24	
+convergence_modes	modes_two_cover	ok		is_measure D m ⟶ random_var (measurable_sets D) Y ⟶ P ∈ D ⟶ Q ∈ D ⟶ (∀w. e ≤ abs (Y w) ⟶ w ∈ P ∨ w ∈ Q) ⟶ m P ≤ d / 2 ⟶ m Q ≤ d / 2 ⟶ {w. e ≤ abs (Y w)} ∈ D ∧ m ({w. e ≤ abs (Y w)}) ≤ d	455		0.10	
+convergence_modes	modes_cim_intro	ok		is_measure D m ⟶ (∀n. random_var (measurable_sets D) (λw. X n w - Z w)) ⟶ (∀e. 0 < e ⟶ (∀d. 0 < d ⟶ (∃N. ∀n. N ≤ n ⟶ {w. e ≤ abs (X n w - Z w)} ∈ D ∧ m ({w. e ≤ abs (X n w - Z w)}) ≤ d))) ⟶ converges_in_measure D m X Z	608		0.17	
+convergence_modes	converges_in_measure_cauchy	ok		is_measure D m ⟶ (∀n. random_var (measurable_sets D) (X n)) ⟶ (∀e. 0 < e ⟶ (∀d. 0 < d ⟶ (∃N. ∀p. ∀q. N ≤ p ⟶ N ≤ q ⟶ {w. e ≤ abs (X p w - X q w)} ∈ D ∧ m ({w. e ≤ abs (X p w - X q w)}) ≤ d))) ⟶ (∃Z. random_var (measurable_sets D) Z ∧ converges_in_measure D m X Z)	7011		2.14	
+convergence_modes	modes_seq_lim_subseq	ok		seq_lim u l ⟶ (∀n. r n < r (n + 1)) ⟶ seq_lim (λk. u (r k)) l	239		0.04	
+convergence_modes	modes_cim_subseq	ok		converges_in_measure D m X Z ⟶ (∀n. r n < r (n + 1)) ⟶ converges_in_measure D m (λk. λw. X (r k) w) Z	322		0.09	
+convergence_modes	modes_riesz_ae	ok		is_measure D m ⟶ converges_in_measure D m X Z ⟶ (∃r. (∀n. r n < r (n + 1)) ∧ almost_everywhere D m (λw. seq_lim (λk. X (r k) w) (Z w)))	261		0.06	
+convergence_modes	converges_in_measure_unique	ok		is_measure D m ⟶ converges_in_measure D m X Z ⟶ converges_in_measure D m X W ⟶ almost_everywhere D m (λw. Z w = W w)	207		0.09	
+convergence_modes	modes_half_split	ok		e ≤ t ⟶ t ≤ c * (x + y) ⟶ 0 < c ⟶ d * (2 * c) = e ⟶ d ≤ x ∨ d ≤ y	365		0.04	
+convergence_modes	modes_scale_bound	ok		abs (k * x - k * z) ≤ (abs k + 1) * (abs (x - z) + abs (x - z))	338		0.04	
+convergence_modes	modes_dom_in_measure	ok		is_measure D m ⟶ converges_in_measure D m X Z ⟶ converges_in_measure D m Y W ⟶ (∀n. random_var (measurable_sets D) (λw. U n w - V w)) ⟶ 0 < c ⟶ (∀n. ∀w. abs (U n w - V w) ≤ c * (abs (X n w - Z w) + abs (Y n w - W w))) ⟶ converges_in_measure D m U V	1636		0.42	
+convergence_modes	converges_in_measure_add	ok		is_measure D m ⟶ converges_in_measure D m X Z ⟶ converges_in_measure D m Y W ⟶ converges_in_measure D m (λn. λw. X n w + Y n w) (λw. Z w + W w)	2183		0.35	
+convergence_modes	converges_in_measure_scale	ok		is_measure D m ⟶ converges_in_measure D m X Z ⟶ converges_in_measure D m (λn. λw. k * X n w) (λw. k * Z w)	284		0.05	
+convergence_modes	converges_in_measure_abs	ok		is_measure D m ⟶ converges_in_measure D m X Z ⟶ random_var (measurable_sets D) Z ⟶ converges_in_measure D m (λn. λw. abs (X n w)) (λw. abs (Z w))	4219		0.54	
+convergence_modes	modes_two_bounds	ok		q ≤ c * (r + s) ⟶ r ≤ d ⟶ s ≤ d ⟶ 0 < c ⟶ d * (2 * c) = e ⟶ q ≤ e	351		0.04	
+convergence_modes	modes_dom_l1	ok		is_measure D m ⟶ converges_in_l1 D m X Z ⟶ converges_in_l1 D m Y W ⟶ (∀n. random_var (measurable_sets D) (λw. U n w - V w)) ⟶ 0 < c ⟶ (∀n. ∀w. abs (U n w - V w) ≤ c * (abs (X n w - Z w) + abs (Y n w - W w))) ⟶ converges_in_l1 D m U V	1890		0.82	
+convergence_modes	modes_l1_rv	ok		converges_in_l1 D m X Z ⟶ (∀n. random_var (measurable_sets D) (λw. X n w - Z w))	22		0.01	
+convergence_modes	converges_in_l1_add	ok		is_measure D m ⟶ converges_in_l1 D m X Z ⟶ converges_in_l1 D m Y W ⟶ converges_in_l1 D m (λn. λw. X n w + Y n w) (λw. Z w + W w)	2179		0.35	
+convergence_modes	converges_in_l1_scale	ok		is_measure D m ⟶ converges_in_l1 D m X Z ⟶ converges_in_l1 D m (λn. λw. k * X n w) (λw. k * Z w)	282		0.04	
+convergence_modes	converges_in_l1_abs	ok		is_measure D m ⟶ converges_in_l1 D m X Z ⟶ random_var (measurable_sets D) Z ⟶ converges_in_l1 D m (λn. λw. abs (X n w)) (λw. abs (Z w))	4217		0.55	
+convergence_modes	modes_indicator_abs	ok		0 ≤ x ⟶ y = (if P then x else 0) ⟶ abs (y - 0) = y	332		0.07	
+convergence_modes	modes_inverse_le	ok		a ≤ b ⟶ a * d = 1 ⟶ y * b = 1 ⟶ 0 < d ⟶ 0 < y ⟶ y ≤ d	402		0.04	
+convergence_modes	modes_line_interval	ok		a ≤ b ⟶ real_open_interval a b ∈ real_measurable_sets ∧ real_measure (real_open_interval a b) = b - a	332		0.05	
+convergence_modes	modes_moving_bump	ok		(∀w. seq_lim (λn. if w ∈ real_open_interval (of_nat n) (of_nat n + 1) then 1 else 0) 0) ∧ ¬(converges_in_measure real_measurable_sets real_measure (λn. λw. if w ∈ real_open_interval (of_nat n) (of_nat n + 1) then 1 else 0) (λw. 0))	1683		0.33	
+convergence_modes	modes_spike	ok		converges_in_measure real_measurable_sets real_measure (λn. λw. if w ∈ real_open_interval 0 (1 / (of_nat n + 1)) then of_nat n + 1 else 0) (λw. 0) ∧ ¬(converges_in_l1 real_measurable_sets real_measure (λn. λw. if w ∈ real_open_interval 0 (1 / (of_nat n + 1)) then of_nat n + 1 else 0) (λw. 0))	2182		1.03	
+convergence_modes	modes_simple_integral	ok		is_measure D m ⟶ simple_var D m Y s ⟶ has_lebesgue_integral D m Y s	201		0.10	
+convergence_modes	modes_simple_below	ok		expect_pos D m U p ⟶ 0 < e ⟶ (∃Y. ∃s. simple_var D m Y s ∧ (∀w. Y w ≤ U w) ∧ p - e < s)	214		0.06	
+convergence_modes	l1_simple_dense	ok		has_lebesgue_integral D m X r ⟶ 0 < e ⟶ (∃Y. ∃Z. ∃d. (∃s. simple_var D m Y s) ∧ (∃t. simple_var D m Z t) ∧ has_lebesgue_integral D m (λw. abs (X w - (Y w - Z w))) d ∧ d ≤ e)	1683		0.60	
