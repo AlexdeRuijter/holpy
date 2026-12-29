@@ -2251,3 +2251,167 @@ def extend_pre_subadd(R: Set[Set[a]], p: "'a set ⇒ real", A: Set[a], S: Fn[nat
         le: psum(lambda n: p(W(n)), N) <= b = extend_double_le(nn, row, bd, v=lambda i: lambda j: p(V(i)(j)), r=lambda i: p(S(i)), B=b, N=N)
     cl: seq_lim(lambda n: b, b) = L.seq_lim_const
     return L.seq_lim_le(lim2, cl, le)
+
+
+@theorem(theory='measure_extension')
+def extend_lim_above(v: Fn[nat, real], l: real, n: nat):
+    "The limit of an increasing sequence is above its terms."
+    inc, lim = given(all(v(k) <= v(Suc(k)) for k in nat), seq_lim(v, l))
+    show(v(n) <= l)
+    if ~(v(n) <= l):
+        no: ~(v(n) <= l)
+        pos: 0 < v(n) - l = linarith(no)
+        near: any(all(implies(N <= k, abs(v(k) - l) < v(n) - l) for k in nat) for N in nat) = L.seq_lim_near(lim, pos)
+        N, hN = choose(near)
+        mono: v(n) <= v(n + N) = L.increasing_steps(inc)
+        ge: N <= n + N = linarith
+        d: abs(v(n + N) - l) < v(n) - l = by(hN, ge)
+        bad: False = linarith(mono, d)
+    return auto
+
+
+@theorem(theory='measure_extension')
+def extend_cover_member(R: Set[Set[a]], p: "'a set ⇒ real", A: Set[a], s: real):
+    show(cover_sum(R, p, A, s) == any(all(S(n) in R for n in nat) & (all(implies(w in A, any(w in S(n) for n in nat)) for w in a) & seq_lim(psum(lambda n: p(S(n))), s)) for S in setseqs))
+    return L.cover_sum_def
+
+
+@theorem(theory='measure_extension')
+def extend_outer_sets_member(R: Set[Set[a]], p: "'a set ⇒ real", A: Set[a]):
+    show((A in outer_sets(R, p)) == any(cover_sum(R, p, A, s) for s in real))
+    d: outer_sets(R, p) == {A for A in sets if any(cover_sum(R, p, A, s) for s in real)} = L.outer_sets_def
+    m: (A in {A for A in sets if any(cover_sum(R, p, A, s) for s in real)}) == any(cover_sum(R, p, A, s) for s in real) = L.member_collect
+    return by(d, m)
+
+
+@theorem(theory='measure_extension')
+def extend_cover_bounds(R: Set[Set[a]], p: "'a set ⇒ real", A: Set[a], s: real):
+    "A cover with sum s has partial sums at most s, and s is not negative."
+    h, c = given(is_premeasure(R, p), cover_sum(R, p, A, s))
+    show(any(all(S(n) in R for n in nat) & (all(implies(w in A, any(w in S(n) for n in nat)) for w in a) & all(psum(lambda n: p(S(n)), k) <= s for k in nat)) for S in setseqs) & (0 <= s))
+    m = extend_cover_member(R=R, p=p, A=A, s=s)
+    ex: any(all(S(n) in R for n in nat) & (all(implies(w in A, any(w in S(n) for n in nat)) for w in a) & seq_lim(psum(lambda n: p(S(n))), s)) for S in setseqs) = by(m, c)
+    S, hS = choose(ex)
+    sr: all(S(n) in R for n in nat) = L.conjD1(hS)
+    cv: all(implies(w in A, any(w in S(n) for n in nat)) for w in a) = L.conjD1(L.conjD2(hS))
+    lim: seq_lim(psum(lambda n: p(S(n))), s) = L.conjD2(L.conjD2(hS))
+    pn = L.conjD2(L.conjD2(extend_pre_parts(h)))
+    for n in nat:
+        x: S(n) in R = sr
+        nn: 0 <= p(S(n)) = by(pn, x)
+        st: psum(lambda i: p(S(i)), Suc(n)) == psum(lambda i: p(S(i)), n) + p(S(n)) = L.psum_def_2
+        inc: psum(lambda i: p(S(i)), n) <= psum(lambda i: p(S(i)), Suc(n)) = linarith(nn, st)
+    for k in nat:
+        up: psum(lambda i: p(S(i)), k) <= s = extend_lim_above(inc, lim, n=k, v=psum(lambda i: p(S(i))), l=s)
+    z: psum(lambda i: p(S(i)), 0) == 0 = L.psum_def_1
+    u0 = up(0)
+    pos: 0 <= s = linarith(z, u0)
+    all3 = L.conjI(sr, L.conjI(cv, up))
+    e: any(all(S(n) in R for n in nat) & (all(implies(w in A, any(w in S(n) for n in nat)) for w in a) & all(psum(lambda n: p(S(n)), k) <= s for k in nat)) for S in setseqs) = by(all3, witness=lambda i: S(i))
+    return L.conjI(e, pos)
+
+
+@theorem(theory='measure_extension')
+def extend_cover_le(R: Set[Set[a]], p: "'a set ⇒ real", A: Set[a], S: Fn[nat, Set[a]], b: real):
+    "Sets of the semiring that cover A with partial sums at most b bound its outer value by b."
+    h, hS, cv, bd = given(is_premeasure(R, p), all(S(n) in R for n in nat), all(implies(w in A, any(w in S(n) for n in nat)) for w in a), all(psum(lambda n: p(S(n)), k) <= b for k in nat))
+    show((A in outer_sets(R, p)) & (outer_value(R, p, A) <= b))
+    pn = L.conjD2(L.conjD2(extend_pre_parts(h)))
+    for n in nat:
+        x: S(n) in R = hS
+        nn: 0 <= p(S(n)) = by(pn, x)
+        st: psum(lambda i: p(S(i)), Suc(n)) == psum(lambda i: p(S(i)), n) + p(S(n)) = L.psum_def_2
+        inc: psum(lambda i: p(S(i)), n) <= psum(lambda i: p(S(i)), Suc(n)) = linarith(nn, st)
+    lx = L.seq_lim_increasing(inc, bd)
+    s, hs = choose(lx)
+    lim2: seq_lim(psum(lambda i: p(S(i))), s) = L.conjD1(hs)
+    sb: s <= b = L.conjD2(hs)
+    both = L.conjI(hS, L.conjI(cv, lim2))
+    ex: any(all(S(n) in R for n in nat) & (all(implies(w in A, any(w in S(n) for n in nat)) for w in a) & seq_lim(psum(lambda n: p(S(n))), s)) for S in setseqs) = by(both, witness=lambda i: S(i))
+    m = extend_cover_member(R=R, p=p, A=A, s=s)
+    c: cover_sum(R, p, A, s) = by(m, ex)
+    om = extend_outer_sets_member(R=R, p=p, A=A)
+    exs: any(cover_sum(R, p, A, s) for s in real) = by(c, witness=s)
+    mem: A in outer_sets(R, p) = by(auto, om, exs)
+    for t in real:
+        mt2: (t in {t for t in real if cover_sum(R, p, A, t)}) == cover_sum(R, p, A, t) = L.member_collect
+        if t in {t for t in real if cover_sum(R, p, A, t)}:
+            x: t in {t for t in real if cover_sum(R, p, A, t)}
+            ct: cover_sum(R, p, A, t) = by(mt2, x)
+            b1 = extend_cover_bounds(h, ct)
+            nn0: 0 <= t = L.conjD2(b1)
+        lb2: implies(t in {t for t in real if cover_sum(R, p, A, t)}, 0 <= t) = auto
+    mt: (s in {t for t in real if cover_sum(R, p, A, t)}) == cover_sum(R, p, A, s) = L.member_collect
+    sin: s in {t for t in real if cover_sum(R, p, A, t)} = by(auto, mt, c)
+    bex: any(all(implies(t in {t for t in real if cover_sum(R, p, A, t)}, y <= t) for t in real) for y in real) = by(lb2, witness=0)
+    le: inf({t for t in real if cover_sum(R, p, A, t)}) <= s = L.inf_le_element(bex, sin)
+    ov: outer_value(R, p, A) == inf({t for t in real if cover_sum(R, p, A, t)}) = L.outer_value_def
+    last: outer_value(R, p, A) <= b = linarith(le, ov, sb)
+    return L.conjI(mem, last)
+
+
+@theorem(theory='measure_extension')
+def extend_outer_ge(R: Set[Set[a]], p: "'a set ⇒ real", A: Set[a], c: real):
+    "A number below every cover sum is below the outer value."
+    hA, lb = given(A in outer_sets(R, p), all(implies(cover_sum(R, p, A, s), c <= s) for s in real))
+    show(c <= outer_value(R, p, A))
+    m = extend_outer_sets_member(R=R, p=p, A=A)
+    ex: any(cover_sum(R, p, A, s) for s in real) = by(auto, m, hA)
+    s, hs = choose(ex)
+    mt: (s in {t for t in real if cover_sum(R, p, A, t)}) == cover_sum(R, p, A, s) = L.member_collect
+    sin: s in {t for t in real if cover_sum(R, p, A, t)} = by(auto, mt, hs)
+    if {t for t in real if cover_sum(R, p, A, t)} == Set[real]():
+        eq: {t for t in real if cover_sum(R, p, A, t)} == Set[real]()
+        y: s in Set[real]() = by(eq, sin)
+        no: ~(s in Set[real]()) = L.member_empty
+        bad: False = by(auto, y, no)
+    ne: ~({t for t in real if cover_sum(R, p, A, t)} == Set[real]()) = by(auto, bad)
+    for t in real:
+        m2: (t in {t for t in real if cover_sum(R, p, A, t)}) == cover_sum(R, p, A, t) = L.member_collect
+        if t in {t for t in real if cover_sum(R, p, A, t)}:
+            x: t in {t for t in real if cover_sum(R, p, A, t)}
+            ct: cover_sum(R, p, A, t) = by(m2, x)
+            v: c <= t = by(lb, ct)
+        lb2: implies(t in {t for t in real if cover_sum(R, p, A, t)}, c <= t) = auto
+    bex: any(all(implies(t in {t for t in real if cover_sum(R, p, A, t)}, y <= t) for t in real) for y in real) = by(lb2, witness=c)
+    both = L.conjI(ne, bex)
+    k = L.inf_conj(both)
+    k2 = L.conjD2(k)
+    g: c <= inf({t for t in real if cover_sum(R, p, A, t)}) = by(k2, lb2)
+    ov: outer_value(R, p, A) == inf({t for t in real if cover_sum(R, p, A, t)}) = L.outer_value_def
+    return linarith(g, ov)
+
+
+@theorem(theory='measure_extension')
+def extend_outer_approx(R: Set[Set[a]], p: "'a set ⇒ real", A: Set[a], e: real):
+    "Covers with sum close to the outer value."
+    h, hA, he = given(is_premeasure(R, p), A in outer_sets(R, p), 0 < e)
+    show(any(all(S(n) in R for n in nat) & (all(implies(w in A, any(w in S(n) for n in nat)) for w in a) & all(psum(lambda n: p(S(n)), k) <= outer_value(R, p, A) + e for k in nat)) for S in setseqs))
+    if ~any(cover_sum(R, p, A, s) & (s <= outer_value(R, p, A) + e) for s in real):
+        no: ~any(cover_sum(R, p, A, s) & (s <= outer_value(R, p, A) + e) for s in real)
+        for s in real:
+            if cover_sum(R, p, A, s):
+                cs: cover_sum(R, p, A, s)
+                if s <= outer_value(R, p, A) + e:
+                    le: s <= outer_value(R, p, A) + e
+                    w1: any(cover_sum(R, p, A, s) & (s <= outer_value(R, p, A) + e) for s in real) = by(L.conjI(cs, le), witness=s)
+                    bad: False = by(auto, w1, no)
+                nle: ~(s <= outer_value(R, p, A) + e) = by(auto, bad)
+                ge: outer_value(R, p, A) + e <= s = linarith(nle)
+            lb: implies(cover_sum(R, p, A, s), outer_value(R, p, A) + e <= s) = auto
+        low: outer_value(R, p, A) + e <= outer_value(R, p, A) = extend_outer_ge(hA, lb, c=outer_value(R, p, A) + e)
+        bad2: False = linarith(low, he)
+    ex: any(cover_sum(R, p, A, s) & (s <= outer_value(R, p, A) + e) for s in real) = by(auto, bad2)
+    s, hs = choose(ex)
+    cs: cover_sum(R, p, A, s) = L.conjD1(hs)
+    le: s <= outer_value(R, p, A) + e = L.conjD2(hs)
+    k = L.conjD1(extend_cover_bounds(h, cs))
+    S, hS = choose(k)
+    sr = L.conjD1(hS)
+    cv = L.conjD1(L.conjD2(hS))
+    up: all(psum(lambda n: p(S(n)), k) <= s for k in nat) = L.conjD2(L.conjD2(hS))
+    for k in nat:
+        u1: psum(lambda n: p(S(n)), k) <= s = up
+        u2: psum(lambda n: p(S(n)), k) <= outer_value(R, p, A) + e = linarith(u1, le)
+    all3 = L.conjI(sr, L.conjI(cv, u2))
+    return by(all3, witness=lambda i: S(i))
