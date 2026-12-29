@@ -8,6 +8,12 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- **Convergence in measure and in L¹** (library, `convergence_modes`): the implications between
+  the modes of convergence with examples that the others fail, Egorov's theorem, Riesz's
+  subsequence theorem, uniqueness of limits, sums and multiples, completeness of L¹, Cauchy in
+  measure implies convergence in measure, uniform integrability with its criteria on a
+  probability space, Vitali's convergence theorem, Scheffé's lemma and density of simple
+  functions in L¹.
 - **Definitions of spaces and for measure theory** (library, nine new theories). `spaces`:
   closure, continuity, Hausdorff, compact, separable, products. `polish_spaces`: complete and
   totally bounded metric spaces, Polish spaces. `banach_spaces`, `hilbert_spaces`: complete normed

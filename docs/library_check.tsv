@@ -5142,3 +5142,106 @@ product_measures	product_divide	ok		0 < c ⟶ c * x ≤ y ⟶ x ≤ 1 / c * y	16
 product_measures	product_level	ok		is_measure D m ⟶ is_measure E k ⟶ (∀z. 0 ≤ F z) ⟶ 0 < c ⟶ joint_event (measurable_sets D) (measurable_sets E) (λx. λy. c ≤ F (Pair x y)) ⟶ has_lebesgue_integral D m G r ⟶ almost_everywhere D m (λx. has_lebesgue_integral E k (λy. F (Pair x y)) (G x)) ⟶ {z. c ≤ F z} ∈ prod_sets D m E k	725		0.30	
 product_measures	product_tonelli_converse	ok		is_measure D m ⟶ is_measure E k ⟶ sigma_finite D ⟶ sigma_finite E ⟶ (∀z. 0 ≤ F z) ⟶ (∀c. 0 < c ⟶ joint_event (measurable_sets D) (measurable_sets E) (λx. λy. c ≤ F (Pair x y))) ⟶ has_lebesgue_integral D m G r ⟶ almost_everywhere D m (λx. has_lebesgue_integral E k (λy. F (Pair x y)) (G x)) ⟶ has_lebesgue_integral (prod_sets D m E k) (λS. prod_measure D m E k S) F r	1583		1.71	
 product_measures	product_integrable	ok		is_measure D m ⟶ is_measure E k ⟶ sigma_finite D ⟶ sigma_finite E ⟶ (∀c. joint_event (measurable_sets D) (measurable_sets E) (λx. λy. c ≤ F (Pair x y))) ⟶ (∀c. joint_event (measurable_sets D) (measurable_sets E) (λx. λy. c ≤ -(F (Pair x y)))) ⟶ has_lebesgue_integral D m G r ⟶ almost_everywhere D m (λx. has_lebesgue_integral E k (λy. abs (F (Pair x y))) (G x)) ⟶ (∃s. has_lebesgue_integral (prod_sets D m E k) (λS. prod_measure D m E k S) F s)	1305		0.27	
+convergence_modes	modes_choice_bound	ok		r 0 = N 0 + 1 ⟶ (∀n. r (Suc n) = r n + (N (Suc n) + 1)) ⟶ N k ≤ r k	429		0.06	
+convergence_modes	modes_increasing_choice	ok		(∀k. ∃N. ∀n. N ≤ n ⟶ P k n) ⟶ (∃r. ∀k. r k < r (Suc k) ∧ P k (r k))	505		0.08	
+convergence_modes	modes_level_in	ok		is_measure D m ⟶ random_var (measurable_sets D) Y ⟶ B ∈ D ⟶ (∀w. e ≤ abs (Y w) ⟶ w ∈ B) ⟶ {w. e ≤ abs (Y w)} ∈ D	77		0.02	
+convergence_modes	modes_div_lt	ok		0 < c ⟶ c * x ≤ y ⟶ y < c * e ⟶ x < e	198		0.02	
+convergence_modes	modes_l1_in_measure	ok		converges_in_l1 D m X Z ⟶ converges_in_measure D m X Z	681		0.17	
+convergence_modes	modes_au_in_measure	ok		is_measure D m ⟶ converges_almost_uniformly D m X Z ⟶ converges_in_measure D m X Z	789		0.23	
+convergence_modes	modes_nat_nonneg	ok		(0::real) ≤ of_nat n	178		0.02	
+convergence_modes	modes_half_linear	ok		(1 / 2) ^ n * (of_nat n + 1) ≤ 1	533		0.08	
+convergence_modes	modes_half_small	ok		0 < e ⟶ (∃n::nat. (1 / 2) ^ n < e)	339		0.04	
+convergence_modes	modes_half_le	ok		(1 / 2) ^ (n + j) ≤ (1 / 2) ^ n	711		0.09	
+convergence_modes	modes_geo_tail	ok		psum (λj. (1 / 2) ^ (K + j)) n = 2 * (1 / 2) ^ K - 2 * (1 / 2) ^ (K + n)	924		0.15	
+convergence_modes	modes_union_bound	ok		is_measure D m ⟶ (∀n. B n ∈ D) ⟶ (∀k. psum (λn. m (B n)) k ≤ b) ⟶ {w. ∃n. w ∈ B n} ∈ D ∧ m ({w. ∃n. w ∈ B n}) ≤ b	916		0.23	
+convergence_modes	modes_fast_union	ok		is_measure D m ⟶ (∀k. {w. (1 / 2) ^ k ≤ abs (Y k w)} ∈ D) ⟶ (∀k. m ({w. (1 / 2) ^ k ≤ abs (Y k w)}) ≤ (1 / 2) ^ k) ⟶ 0 < e ⟶ (∃A. A ∈ D ∧ m A ≤ e ∧ (∃K. ∀k. ∀w. K ≤ k ⟶ ¬(w ∈ A) ⟶ abs (Y k w) < (1 / 2) ^ k))	1142		0.25	
+convergence_modes	modes_au_of_fast	ok		is_measure D m ⟶ (∀n. random_var (measurable_sets D) (λw. X n w - Z w)) ⟶ (∀k. {w. (1 / 2) ^ k ≤ abs (X k w - Z w)} ∈ D) ⟶ (∀k. m ({w. (1 / 2) ^ k ≤ abs (X k w - Z w)}) ≤ (1 / 2) ^ k) ⟶ converges_almost_uniformly D m X Z	789		0.22	
+convergence_modes	modes_au_ae	ok		is_measure D m ⟶ converges_almost_uniformly D m X Z ⟶ almost_everywhere D m (λw. seq_lim (λn. X n w) (Z w))	843		0.69	
+convergence_modes	riesz_subsequence	ok		is_measure D m ⟶ converges_in_measure D m X Z ⟶ (∃r. (∀k. r k < r (Suc k)) ∧ converges_almost_uniformly D m (λk. X (r k)) Z ∧ almost_everywhere D m (λw. seq_lim (λk. X (r k) w) (Z w)))	955		0.28	
+convergence_modes	egorov	ok		is_measure D m ⟶ E ∈ D ⟶ (∀n. random_var (measurable_sets D) (λw. X n w - Z w)) ⟶ (∀w. ∀n. ¬(w ∈ E) ⟶ X n w = Z w) ⟶ almost_everywhere D m (λw. seq_lim (λn. X n w) (Z w)) ⟶ converges_almost_uniformly D m X Z	4473		1.78	
+convergence_modes	modes_ae_in_measure	ok		is_measure D m ⟶ E ∈ D ⟶ (∀n. random_var (measurable_sets D) (λw. X n w - Z w)) ⟶ (∀w. ∀n. ¬(w ∈ E) ⟶ X n w = Z w) ⟶ almost_everywhere D m (λw. seq_lim (λn. X n w) (Z w)) ⟶ converges_in_measure D m X Z	23		0.02	
+convergence_modes	modes_vec_psum_at	ok		vec_psum u n w = psum (λj. u j w) n	74		0.02	
+convergence_modes	modes_vec_psum_real	ok		vec_psum u n = psum u n	52		0.01	
+convergence_modes	modes_abs_psum	ok		abs (psum u n) ≤ psum (λj. abs (u j)) n	1569		0.22	
+convergence_modes	is_banach_l1_space	ok		is_measure D m ⟶ is_banach (l1_space D m)	1341		0.49	
+convergence_modes	modes_l1_ae_subsequence	ok		is_measure D m ⟶ converges_in_l1 D m X Z ⟶ (∃r. (∀k. r k < r (Suc k)) ∧ converges_almost_uniformly D m (λk. X (r k)) Z ∧ almost_everywhere D m (λw. seq_lim (λk. X (r k) w) (Z w)))	13		0.01	
+convergence_modes	modes_tail_integral	ok		has_lebesgue_integral D m (λw. abs (Y w)) r ⟶ (∃s. has_lebesgue_integral D m (λw. if c ≤ abs (Y w) then abs (Y w) else 0) s) ∧ (∃s. has_lebesgue_integral D m (λw. if abs (Y w) ≤ c then abs (Y w) else 0) s)	311		0.07	
+convergence_modes	modes_min_integral	ok		has_lebesgue_integral D m (λw. abs (Y w)) r ⟶ 0 ≤ c ⟶ (∃s. has_lebesgue_integral D m (λw. min (abs (Y w)) c) s)	888		0.10	
+convergence_modes	modes_one_tail	ok		has_lebesgue_integral D m (λw. abs (G w)) r ⟶ 0 < e ⟶ (∃c. 0 < c ∧ (∀s. has_lebesgue_integral D m (λw. if c ≤ abs (G w) then abs (G w) else 0) s ⟶ s ≤ e))	1644		0.36	
+convergence_modes	modes_one_small	ok		has_lebesgue_integral D m (λw. abs (G w)) r ⟶ 0 < e ⟶ (∃c. 0 < c ∧ (∀s. has_lebesgue_integral D m (λw. min (abs (G w)) c) s ⟶ s ≤ e))	2269		0.48	
+convergence_modes	modes_small_factor	ok		0 < e ⟶ 0 ≤ b ⟶ (∃k. 0 < k ∧ k * b ≤ e)	232		0.03	
+convergence_modes	uniformly_integrable_dominated	ok		has_lebesgue_integral D m G g ⟶ (∀i. ∃r. has_lebesgue_integral D m (X i) r) ⟶ (∀i. almost_everywhere D m (λw. abs (X i w) ≤ G w)) ⟶ uniformly_integrable D m X	2226		0.88	
+convergence_modes	uniformly_integrable_one	ok		has_lebesgue_integral D m Z z ⟶ uniformly_integrable D m (λj::'i. λw. Z w)	160		0.03	
+convergence_modes	modes_ui_parts	ok		uniformly_integrable D m X ⟶ (∀i. ∃r. has_lebesgue_integral D m (X i) r) ∧ (∃b. ∀i. ∀r. has_lebesgue_integral D m (λw. abs (X i w)) r ⟶ r ≤ b) ∧ (∀e. 0 < e ⟶ (∃c. 0 < c ∧ (∀i. ∀r. has_lebesgue_integral D m (λw. if c ≤ abs (X i w) then abs (X i w) else 0) r ⟶ r ≤ e))) ∧ (∀e. 0 < e ⟶ (∃c. 0 < c ∧ (∀i. ∀r. has_lebesgue_integral D m (λw. if abs (X i w) ≤ c then abs (X i w) else 0) r ⟶ r ≤ e)))	5		0.01	
+convergence_modes	uniformly_integrable_subfamily	ok		uniformly_integrable D m X ⟶ uniformly_integrable D m (λj. X (f j))	299		0.16	
+convergence_modes	modes_term_le_psum	ok		(∀i. 0 ≤ u i) ⟶ k < n ⟶ u k ≤ psum u n	432		0.06	
+convergence_modes	uniformly_integrable_finite	ok		is_measure D m ⟶ (∀n. ∃r. has_lebesgue_integral D m (Y n) r) ⟶ (∀i. f i < N) ⟶ uniformly_integrable D m (λi. Y (f i))	270		0.06	
+convergence_modes	modes_ui_min	ok		is_measure D m ⟶ uniformly_integrable D m X ⟶ 0 < e ⟶ (∃c. 0 < c ∧ (∀i. ∀r. has_lebesgue_integral D m (λw. min (abs (X i w)) c) r ⟶ r ≤ e))	2649		0.49	
+convergence_modes	modes_ui_of_min	ok		is_measure D m ⟶ (∀i. ∃r. has_lebesgue_integral D m (X i) r) ⟶ (∀i. ∀r. has_lebesgue_integral D m (λw. abs (X i w)) r ⟶ r ≤ b) ⟶ (∀e. 0 < e ⟶ (∃c. 0 < c ∧ (∀i. ∀r. has_lebesgue_integral D m (λw. if c ≤ abs (X i w) then abs (X i w) else 0) r ⟶ r ≤ e))) ⟶ (∀e. 0 < e ⟶ (∃c. 0 < c ∧ (∀i. ∀r. has_lebesgue_integral D m (λw. min (abs (X i w)) c) r ⟶ r ≤ e))) ⟶ uniformly_integrable D m X	836		0.27	
+convergence_modes	modes_tail_mono	ok		c ≤ d ⟶ has_lebesgue_integral D m (λw. if d ≤ abs (Y w) then abs (Y w) else 0) r ⟶ has_lebesgue_integral D m (λw. if c ≤ abs (Y w) then abs (Y w) else 0) s ⟶ r ≤ s	289		0.05	
+convergence_modes	modes_part_nonneg	ok		0 ≤ x ⟶ 0 ≤ (if P then x else 0)	108		0.01	
+convergence_modes	uniformly_integrable_add	ok		is_measure D m ⟶ uniformly_integrable D m X ⟶ uniformly_integrable D m Y ⟶ uniformly_integrable D m (λi. λw. X i w + Y i w)	17485		4.00	
+convergence_modes	uniformly_integrable_small_sets	ok		is_measure D m ⟶ uniformly_integrable D m X ⟶ 0 < e ⟶ (∃d. 0 < d ∧ (∀i. ∀A. ∀r. A ∈ D ⟶ m A ≤ d ⟶ has_lebesgue_integral D m (λw. if w ∈ A then abs (X i w) else 0) r ⟶ r ≤ e))	1121		0.28	
+convergence_modes	modes_null_bound	ok		seq_lim r 0 ⟶ (∀e. 0 < e ⟶ (∃N. ∀n. N ≤ n ⟶ r n ≤ e))	335		0.05	
+convergence_modes	modes_ui_of_null	ok		is_measure D m ⟶ (∀n. ∃s. has_lebesgue_integral D m (Y n) s) ⟶ (∀n. has_lebesgue_integral D m (λw. abs (Y n w)) (r n)) ⟶ seq_lim r 0 ⟶ uniformly_integrable D m Y	2750		0.69	
+convergence_modes	modes_lim_of_le	ok		(∀e. 0 < e ⟶ (∃N. ∀n. N ≤ n ⟶ abs (r n - 0) ≤ e)) ⟶ seq_lim r 0	336		0.05	
+convergence_modes	modes_abs_integral_nonneg	ok		has_lebesgue_integral D m (λw. abs (Y w)) r ⟶ 0 ≤ r	139		0.02	
+convergence_modes	modes_min_one	ok		has_lebesgue_integral D m (λw. abs (Y n w)) v ⟶ 0 ≤ c ⟶ (∀i. ∀s. has_lebesgue_integral D m (λw. min (abs (Y i w)) c) s ⟶ s ≤ e) ⟶ (∃s. has_lebesgue_integral D m (λw. min (abs (Y n w)) c) s ∧ s ≤ e)	39		0.02	
+convergence_modes	modes_set_integral	ok		is_measure D m ⟶ has_lebesgue_integral D m (λw. abs (X w)) v ⟶ A ∈ D ⟶ (∃s. has_lebesgue_integral D m (λw. if w ∈ A then abs (X w) else 0) s)	54		0.01	
+convergence_modes	modes_ui_null	ok		is_measure D m ⟶ uniformly_integrable D m Y ⟶ (∀e. 0 < e ⟶ (∃N. ∀n. N ≤ n ⟶ {w. e ≤ abs (Y n w)} ∈ D) ∧ seq_lim (λn. m ({w. e ≤ abs (Y n w)})) 0) ⟶ (∃r. (∀n. has_lebesgue_integral D m (λw. abs (Y n w)) (r n)) ∧ seq_lim r 0)	1847		0.48	
+convergence_modes	modes_ui_cong	ok		uniformly_integrable D m X ⟶ (∀n. ∀w. X n w = W n w) ⟶ uniformly_integrable D m W	20		0.01	
+convergence_modes	modes_ui_constant	ok		is_measure D m ⟶ (∃z. has_lebesgue_integral D m Z z) ⟶ uniformly_integrable D m (λn::nat. λw. Z w)	166		0.03	
+convergence_modes	modes_vitali_forward	ok		is_measure D m ⟶ (∃z. has_lebesgue_integral D m Z z) ⟶ converges_in_l1 D m X Z ⟶ uniformly_integrable D m X	373		0.08	
+convergence_modes	modes_seq_lim_abs	ok		seq_lim u l ⟶ seq_lim (λn. abs (u n)) (abs l)	1987		0.25	
+convergence_modes	modes_vitali_backward	ok		is_measure D m ⟶ uniformly_integrable D m X ⟶ random_var (measurable_sets D) Z ⟶ converges_in_measure D m X Z ⟶ (∃z. has_lebesgue_integral D m Z z) ∧ converges_in_l1 D m X Z	1471		0.69	
+convergence_modes	vitali_convergence	ok		is_measure D m ⟶ (∀n. ∃s. has_lebesgue_integral D m (X n) s) ⟶ random_var (measurable_sets D) Z ⟶ converges_in_measure D m X Z ⟶ (∃z. has_lebesgue_integral D m Z z) ∧ converges_in_l1 D m X Z ⟷ uniformly_integrable D m X	127		0.07	
+convergence_modes	modes_seq_lim_close	ok		seq_lim u l ⟶ (∀n. abs (v n - 0) ≤ abs (u n - l)) ⟶ seq_lim v 0	97		0.03	
+convergence_modes	l1_integrals_converge	ok		converges_in_l1 D m X Z ⟶ (∀n. has_lebesgue_integral D m (X n) (p n)) ⟶ has_lebesgue_integral D m Z z ⟶ seq_lim p z	491		0.11	
+convergence_modes	scheffe_lemma	ok		is_measure D m ⟶ (∀n. has_lebesgue_integral D m (X n) (p n)) ⟶ has_lebesgue_integral D m Z z ⟶ (∀n. ∀w. 0 ≤ X n w) ⟶ almost_everywhere D m (λw. seq_lim (λn. X n w) (Z w)) ⟶ seq_lim p z ⟶ converges_in_l1 D m X Z	8755		1.27	
+convergence_modes	vitali_convergence_ae	ok		is_measure D m ⟶ E ∈ D ⟶ (∀n. ∃s. has_lebesgue_integral D m (X n) s) ⟶ random_var (measurable_sets D) Z ⟶ (∀w. ∀n. ¬(w ∈ E) ⟶ X n w = Z w) ⟶ almost_everywhere D m (λw. seq_lim (λn. X n w) (Z w)) ⟶ (∃z. has_lebesgue_integral D m Z z) ∧ converges_in_l1 D m X Z ⟷ uniformly_integrable D m X	51		0.03	
+convergence_modes	vitali_convergence_prob	ok		prob_space M P ⟶ (∀n. ∃s. has_lebesgue_integral M P (X n) s) ⟶ random_var (measurable_sets M) Z ⟶ almost_everywhere M P (λw. seq_lim (λn. X n w) (Z w)) ⟶ (∃z. has_lebesgue_integral M P Z z) ∧ converges_in_l1 M P X Z ⟷ uniformly_integrable M P X	79		0.03	
+convergence_modes	modes_prob_const	ok		prob_space M P ⟶ 0 ≤ d ⟶ has_lebesgue_integral M P (λw. d) d	87		0.01	
+convergence_modes	modes_abs_square	ok		abs x * abs x = x * x	87		0.01	
+convergence_modes	modes_square_tail	ok		0 < c ⟶ 0 < e ⟶ c * e = k ⟶ k * (if c < abs x then abs x else 0) ≤ e * (x * x)	675		0.08	
+convergence_modes	modes_square_fin	ok		(abs b + 1) * r ≤ e * s ⟶ s ≤ b ⟶ 0 < e ⟶ r ≤ e	919		0.46	
+convergence_modes	modes_ui_prob_back	ok		prob_space M P ⟶ (∀i. ∃r. has_lebesgue_integral M P (X i) r) ⟶ (∀e. 0 < e ⟶ (∃t. ∀i. ∀r. has_lebesgue_integral M P (λw. if t < abs (X i w) then abs (X i w) else 0) r ⟶ r ≤ e)) ⟶ uniformly_integrable M P X	1837		0.37	
+convergence_modes	modes_markov_small	ok		0 < c ⟶ c * d = abs b + 1 ⟶ c * x ≤ s ⟶ s ≤ b ⟶ x ≤ d	522		0.05	
+convergence_modes	modes_ui_sets_back	ok		prob_space M P ⟶ (∀i. ∃r. has_lebesgue_integral M P (X i) r) ⟶ (∀i. ∀r. has_lebesgue_integral M P (λw. abs (X i w)) r ⟶ r ≤ b) ⟶ (∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀i. ∀A. ∀r. A ∈ M ⟶ P A ≤ d ⟶ has_lebesgue_integral M P (λw. if w ∈ A then abs (X i w) else 0) r ⟶ r ≤ e))) ⟶ uniformly_integrable M P X	524		0.20	
+convergence_modes	uniformly_integrable_prob	ok		prob_space M P ⟶ uniformly_integrable M P X ⟷ (∀i. ∃r. has_lebesgue_integral M P (X i) r) ∧ (∀e. 0 < e ⟶ (∃t. ∀i. ∀r. has_lebesgue_integral M P (λw. if t < abs (X i w) then abs (X i w) else 0) r ⟶ r ≤ e))	473		0.27	
+convergence_modes	uniformly_integrable_prob_sets	ok		prob_space M P ⟶ uniformly_integrable M P X ⟷ (∀i. ∃r. has_lebesgue_integral M P (X i) r) ∧ (∃b. ∀i. ∀r. has_lebesgue_integral M P (λw. abs (X i w)) r ⟶ r ≤ b) ∧ (∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀i. ∀A. ∀r. A ∈ M ⟶ P A ≤ d ⟶ has_lebesgue_integral M P (λw. if w ∈ A then abs (X i w) else 0) r ⟶ r ≤ e)))	173		0.25	
+convergence_modes	uniformly_integrable_l2	ok		prob_space M P ⟶ (∀i. ∃r. has_lebesgue_integral M P (X i) r) ⟶ (∀i. ∃r. has_lebesgue_integral M P (λw. X i w * X i w) r) ⟶ (∀i. ∀r. has_lebesgue_integral M P (λw. X i w * X i w) r ⟶ r ≤ b) ⟶ uniformly_integrable M P X	255		0.08	
+convergence_modes	modes_fast_step	ok		(∀k. K ≤ k ⟶ abs (u (k + 1) - u k) ≤ (1 / 2) ^ k) ⟶ abs (u (K + n) - u K) ≤ psum (λj. (1 / 2) ^ (K + j)) n	2885		0.45	
+convergence_modes	modes_fast_tail	ok		(∀k. K ≤ k ⟶ abs (u (k + 1) - u k) ≤ (1 / 2) ^ k) ⟶ (∀n. K ≤ n ⟶ abs (u n - u K) ≤ 2 * (1 / 2) ^ K)	521		0.09	
+convergence_modes	modes_one_pos	ok		(0::real) < of_nat j + 1	96		0.01	
+convergence_modes	modes_fast_limit	ok		(∀k. K0 ≤ k ⟶ abs (u (k + 1) - u k) < (1 / 2) ^ k) ⟶ (∃l. seq_lim u l)	722		0.11	
+convergence_modes	modes_limit_close	ok		seq_lim u l ⟶ (∀n. K ≤ n ⟶ abs (u n - u K) ≤ c) ⟶ abs (l - u K) ≤ c	2253		0.66	
+convergence_modes	modes_le_of_increasing	ok		(∀n. r n < r (n + 1)) ⟶ k ≤ r k	357		0.05	
+convergence_modes	modes_seq_lim_const	ok		(∀n. u n = c) ⟶ seq_lim u c	214		0.03	
+convergence_modes	modes_inter_small	ok		is_measure D m ⟶ (∀j. A j ∈ D) ⟶ (∀j. m (A j) ≤ (1 / 2) ^ j) ⟶ (∃B. B ∈ D ∧ m B = 0 ∧ (∀w. ¬(w ∈ B) ⟶ (∃j. ¬(w ∈ A j))) ∧ (∀w. ∀j. ¬(w ∈ A j) ⟶ ¬(w ∈ B)))	581		0.24	
+convergence_modes	modes_two_cover	ok		is_measure D m ⟶ random_var (measurable_sets D) Y ⟶ P ∈ D ⟶ Q ∈ D ⟶ (∀w. e ≤ abs (Y w) ⟶ w ∈ P ∨ w ∈ Q) ⟶ m P ≤ d / 2 ⟶ m Q ≤ d / 2 ⟶ {w. e ≤ abs (Y w)} ∈ D ∧ m ({w. e ≤ abs (Y w)}) ≤ d	455		0.10	
+convergence_modes	modes_cim_intro	ok		is_measure D m ⟶ (∀n. random_var (measurable_sets D) (λw. X n w - Z w)) ⟶ (∀e. 0 < e ⟶ (∀d. 0 < d ⟶ (∃N. ∀n. N ≤ n ⟶ {w. e ≤ abs (X n w - Z w)} ∈ D ∧ m ({w. e ≤ abs (X n w - Z w)}) ≤ d))) ⟶ converges_in_measure D m X Z	608		0.17	
+convergence_modes	converges_in_measure_cauchy	ok		is_measure D m ⟶ (∀n. random_var (measurable_sets D) (X n)) ⟶ (∀e. 0 < e ⟶ (∀d. 0 < d ⟶ (∃N. ∀p. ∀q. N ≤ p ⟶ N ≤ q ⟶ {w. e ≤ abs (X p w - X q w)} ∈ D ∧ m ({w. e ≤ abs (X p w - X q w)}) ≤ d))) ⟶ (∃Z. random_var (measurable_sets D) Z ∧ converges_in_measure D m X Z)	7011		2.14	
+convergence_modes	modes_seq_lim_subseq	ok		seq_lim u l ⟶ (∀n. r n < r (n + 1)) ⟶ seq_lim (λk. u (r k)) l	239		0.04	
+convergence_modes	modes_cim_subseq	ok		converges_in_measure D m X Z ⟶ (∀n. r n < r (n + 1)) ⟶ converges_in_measure D m (λk. λw. X (r k) w) Z	322		0.09	
+convergence_modes	modes_riesz_ae	ok		is_measure D m ⟶ converges_in_measure D m X Z ⟶ (∃r. (∀n. r n < r (n + 1)) ∧ almost_everywhere D m (λw. seq_lim (λk. X (r k) w) (Z w)))	261		0.06	
+convergence_modes	converges_in_measure_unique	ok		is_measure D m ⟶ converges_in_measure D m X Z ⟶ converges_in_measure D m X W ⟶ almost_everywhere D m (λw. Z w = W w)	207		0.09	
+convergence_modes	modes_half_split	ok		e ≤ t ⟶ t ≤ c * (x + y) ⟶ 0 < c ⟶ d * (2 * c) = e ⟶ d ≤ x ∨ d ≤ y	365		0.04	
+convergence_modes	modes_scale_bound	ok		abs (k * x - k * z) ≤ (abs k + 1) * (abs (x - z) + abs (x - z))	338		0.04	
+convergence_modes	modes_dom_in_measure	ok		is_measure D m ⟶ converges_in_measure D m X Z ⟶ converges_in_measure D m Y W ⟶ (∀n. random_var (measurable_sets D) (λw. U n w - V w)) ⟶ 0 < c ⟶ (∀n. ∀w. abs (U n w - V w) ≤ c * (abs (X n w - Z w) + abs (Y n w - W w))) ⟶ converges_in_measure D m U V	1636		0.42	
+convergence_modes	converges_in_measure_add	ok		is_measure D m ⟶ converges_in_measure D m X Z ⟶ converges_in_measure D m Y W ⟶ converges_in_measure D m (λn. λw. X n w + Y n w) (λw. Z w + W w)	2183		0.35	
+convergence_modes	converges_in_measure_scale	ok		is_measure D m ⟶ converges_in_measure D m X Z ⟶ converges_in_measure D m (λn. λw. k * X n w) (λw. k * Z w)	284		0.05	
+convergence_modes	converges_in_measure_abs	ok		is_measure D m ⟶ converges_in_measure D m X Z ⟶ random_var (measurable_sets D) Z ⟶ converges_in_measure D m (λn. λw. abs (X n w)) (λw. abs (Z w))	4219		0.54	
+convergence_modes	modes_two_bounds	ok		q ≤ c * (r + s) ⟶ r ≤ d ⟶ s ≤ d ⟶ 0 < c ⟶ d * (2 * c) = e ⟶ q ≤ e	351		0.04	
+convergence_modes	modes_dom_l1	ok		is_measure D m ⟶ converges_in_l1 D m X Z ⟶ converges_in_l1 D m Y W ⟶ (∀n. random_var (measurable_sets D) (λw. U n w - V w)) ⟶ 0 < c ⟶ (∀n. ∀w. abs (U n w - V w) ≤ c * (abs (X n w - Z w) + abs (Y n w - W w))) ⟶ converges_in_l1 D m U V	1890		0.82	
+convergence_modes	modes_l1_rv	ok		converges_in_l1 D m X Z ⟶ (∀n. random_var (measurable_sets D) (λw. X n w - Z w))	22		0.01	
+convergence_modes	converges_in_l1_add	ok		is_measure D m ⟶ converges_in_l1 D m X Z ⟶ converges_in_l1 D m Y W ⟶ converges_in_l1 D m (λn. λw. X n w + Y n w) (λw. Z w + W w)	2179		0.35	
+convergence_modes	converges_in_l1_scale	ok		is_measure D m ⟶ converges_in_l1 D m X Z ⟶ converges_in_l1 D m (λn. λw. k * X n w) (λw. k * Z w)	282		0.04	
+convergence_modes	converges_in_l1_abs	ok		is_measure D m ⟶ converges_in_l1 D m X Z ⟶ random_var (measurable_sets D) Z ⟶ converges_in_l1 D m (λn. λw. abs (X n w)) (λw. abs (Z w))	4217		0.55	
+convergence_modes	modes_indicator_abs	ok		0 ≤ x ⟶ y = (if P then x else 0) ⟶ abs (y - 0) = y	332		0.07	
+convergence_modes	modes_inverse_le	ok		a ≤ b ⟶ a * d = 1 ⟶ y * b = 1 ⟶ 0 < d ⟶ 0 < y ⟶ y ≤ d	402		0.04	
+convergence_modes	modes_line_interval	ok		a ≤ b ⟶ real_open_interval a b ∈ real_measurable_sets ∧ real_measure (real_open_interval a b) = b - a	332		0.05	
+convergence_modes	modes_moving_bump	ok		(∀w. seq_lim (λn. if w ∈ real_open_interval (of_nat n) (of_nat n + 1) then 1 else 0) 0) ∧ ¬(converges_in_measure real_measurable_sets real_measure (λn. λw. if w ∈ real_open_interval (of_nat n) (of_nat n + 1) then 1 else 0) (λw. 0))	1683		0.33	
+convergence_modes	modes_spike	ok		converges_in_measure real_measurable_sets real_measure (λn. λw. if w ∈ real_open_interval 0 (1 / (of_nat n + 1)) then of_nat n + 1 else 0) (λw. 0) ∧ ¬(converges_in_l1 real_measurable_sets real_measure (λn. λw. if w ∈ real_open_interval 0 (1 / (of_nat n + 1)) then of_nat n + 1 else 0) (λw. 0))	2182		1.03	
+convergence_modes	modes_simple_integral	ok		is_measure D m ⟶ simple_var D m Y s ⟶ has_lebesgue_integral D m Y s	201		0.10	
+convergence_modes	modes_simple_below	ok		expect_pos D m U p ⟶ 0 < e ⟶ (∃Y. ∃s. simple_var D m Y s ∧ (∀w. Y w ≤ U w) ∧ p - e < s)	214		0.06	
+convergence_modes	l1_simple_dense	ok		has_lebesgue_integral D m X r ⟶ 0 < e ⟶ (∃Y. ∃Z. ∃d. (∃s. simple_var D m Y s) ∧ (∃t. simple_var D m Z t) ∧ has_lebesgue_integral D m (λw. abs (X w - (Y w - Z w))) d ∧ d ≤ e)	1683		0.60	

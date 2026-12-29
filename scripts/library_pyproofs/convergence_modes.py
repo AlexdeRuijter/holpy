@@ -4,7 +4,7 @@
 from __future__ import annotations
 
 from typing import TypeVar
-from holpy.kernel.type import TVar, TFun, RealType, NatType, BoolType, TConst
+from holpy.kernel.type import TVar, TFun, RealType, NatType, TConst
 from holpy.pyproof import *
 from holpy.pyproof.library import *
 from holpy.pyproof import Domain, register_domain
@@ -1355,7 +1355,7 @@ def modes_small_factor(e: real, b: real):
 
 @theorem(theory='convergence_modes')
 def uniformly_integrable_dominated(D: Set[Set[a]], m: "'a set ⇒ real", X: "'i ⇒ 'a ⇒ real", G: Fn[a, real], g: real):
-    "A family that is dominated by one integrable function is uniformly integrable."
+    "A family that is dominated by one integrable function is uniformly integrable. Domination is not needed: on an infinite measure the indicators of [n, n+1] are uniformly integrable in this sense, though no one integrable function dominates them up to a small error."
     hg, hi, hd = given(has_lebesgue_integral(D, m, G, g), all(any(has_lebesgue_integral(D, m, X(i), r) for r in real) for i in idx),
         all(almost_everywhere(D, m, lambda w: abs(X(i, w)) <= G(w)) for i in idx))
     show(uniformly_integrable(D, m, X))
@@ -4411,6 +4411,131 @@ def modes_spike():
     nl: ~converges_in_l1(real_measurable_sets, real_measure, Fn[nat, real, real](lambda n, w: Y(n, w)), Fn[real, real](lambda w: real(0))) = auto(f3)
     return L.conjI(cim, nl)
 
+
+@theorem(theory='convergence_modes')
+def modes_simple_integral(D: Set[Set[a]], m: "'a set ⇒ real", Y: "'a ⇒ real", s: real):
+    "A simple function over sets of finite measure is integrable."
+    h, sv = given(is_measure(D, m), simple_var(D, m, Y, s))
+    show(has_lebesgue_integral(D, m, Y, s))
+    x0 = L.simple_var_def(sv)
+    n, x1 = choose(x0)
+    c, x2 = choose(x1)
+    A, x3 = choose(x2)
+    c0 = L.conjD1(x3)
+    AD = L.conjD1(L.conjD2(x3))
+    val = L.conjD1(L.conjD2(L.conjD2(x3)))
+    sq = L.conjD2(L.conjD2(L.conjD2(x3)))
+
+    def T(i: nat, w: a):
+        return c(i) if w in A(i) else 0
+
+    def q(i: nat):
+        return c(i) * m(A(i))
+
+    for i in nat:
+        ci: 0 <= c(i) = by(c0(i))
+        Ai: A(i) in D = by(AD(i))
+        ti: has_lebesgue_integral(D, m, T(i), q(i)) = L.lebesgue_integral_indicator(h, Ai, ci)
+    ts: all(has_lebesgue_integral(D, m, T(i), q(i)) for i in nat) = auto(ti)
+    big: has_lebesgue_integral(D, m, lambda w: psum(lambda i: T(i, w), n), psum(q, n)) = L.ae_psum_integral(h, ts)
+    for w in a:
+        e1: psum(lambda i: T(i, w), n) == Y(w) = by(val(w))
+    es: all(psum(lambda i: T(i, w), n) == Y(w) for w in a) = auto(e1)
+    fe: (lambda w: psum(lambda i: T(i, w), n)) == Y = L.extension(es)
+    b2: has_lebesgue_integral(D, m, Y, psum(q, n)) = by(fe, big)
+    e2: psum(q, n) == s = by(sq)
+    return by(e2, b2)
+
+
+@theorem(theory='convergence_modes')
+def modes_simple_below(D: Set[Set[a]], m: "'a set ⇒ real", U: "'a ⇒ real", p: real, e: real):
+    "A nonnegative integral is approached from below by simple functions."
+    ex, ep = given(expect_pos(D, m, U, p), 0 < e)
+    show(any(any(simple_var(D, m, Y, s) and (all(Y(w) <= U(w) for w in a) and (p - e < s)) for s in real) for Y in funs))
+    if ~any(any(simple_var(D, m, Y, s) and (all(Y(w) <= U(w) for w in a) and (p - e < s)) for s in real) for Y in funs):
+        none: ~any(any(simple_var(D, m, Y, s) and (all(Y(w) <= U(w) for w in a) and (p - e < s)) for s in real) for Y in funs)
+        for Y in funs:
+            for s in real:
+                if simple_var(D, m, Y, s) and all(Y(w) <= U(w) for w in a):
+                    hh: simple_var(D, m, Y, s) and all(Y(w) <= U(w) for w in a)
+                    if ~(s <= p - e):
+                        ns: ~(s <= p - e)
+                        gt: p - e < s = by(arith, ns)
+                        ex1: any(simple_var(D, m, Y, t) and (all(Y(w) <= U(w) for w in a) and (p - e < t)) for t in real) = by(L.conjI(L.conjD1(hh), L.conjI(L.conjD2(hh), gt)), witness=s)
+                        ex2: any(any(simple_var(D, m, Z, t) and (all(Z(w) <= U(w) for w in a) and (p - e < t)) for t in real) for Z in funs) = by(ex1, witness=Y)
+                        f: False = by(auto, ex2, none)
+                    le: s <= p - e = auto(f)
+                q: implies(simple_var(D, m, Y, s) and all(Y(w) <= U(w) for w in a), s <= p - e) = auto(le)
+        al: all(all(implies(simple_var(D, m, Y, s) and all(Y(w) <= U(w) for w in a), s <= p - e) for s in real) for Y in funs) = auto(q)
+        pl: p <= p - e = L.expect_pos_least(ex, al)
+        f2: False = by(arith, pl, ep)
+    return auto(f2)
+
+
+@theorem(theory='convergence_modes')
+def l1_simple_dense(D: Set[Set[a]], m: "'a set ⇒ real", X: "'a ⇒ real", r: real, e: real):
+    "Differences of simple functions over sets of finite measure are dense in L^1 (for the line this is part of Tao, Theorem 1.3.20)."
+    hx, ep = given(has_lebesgue_integral(D, m, X, r), 0 < e)
+    show(any(any(any(any(simple_var(D, m, Y, s) for s in real) and (any(simple_var(D, m, Z, t) for t in real) and (has_lebesgue_integral(D, m, lambda w: abs(X(w) - (Y(w) - Z(w))), d) and (d <= e))) for d in real) for Z in funs) for Y in funs))
+    h: is_measure(D, m) = L.lint_measure(hx)
+    x0 = L.lint_parts(hx)
+    U, u1 = choose(x0)
+    V, u2 = choose(u1)
+    p, u3 = choose(u2)
+    q, u4 = choose(u3)
+    nn = L.conjD1(u4)
+    t1 = L.conjD2(u4)
+    lv = L.conjD1(t1)
+    t2 = L.conjD2(t1)
+    eps = L.conjD1(t2)
+    t3 = L.conjD2(t2)
+    last = L.conjD2(t3)
+    U0 = L.conjD1(nn)
+    V0 = L.conjD2(nn)
+    lU = L.conjD1(lv)
+    lV = L.conjD2(lv)
+    eU = L.conjD1(eps)
+    eV = L.conjD2(eps)
+    iU: has_lebesgue_integral(D, m, U, p) = L.lint_pos(h, U0, lU, eU)
+    iV: has_lebesgue_integral(D, m, V, q) = L.lint_pos(h, V0, lV, eV)
+    e2: 0 < e / 2 = linarith(ep)
+    a1 = modes_simple_below(eU, e2)
+    Y, hY = choose(a1)
+    s1, hs1 = choose(hY)
+    a2 = modes_simple_below(eV, e2)
+    Z, hZ = choose(a2)
+    s2, hs2 = choose(hZ)
+    sY: simple_var(D, m, Y, s1) = L.conjD1(hs1)
+    sZ: simple_var(D, m, Z, s2) = L.conjD1(hs2)
+    yU = L.conjD1(L.conjD2(hs1))
+    zV = L.conjD1(L.conjD2(hs2))
+    g1: p - e / 2 < s1 = L.conjD2(L.conjD2(hs1))
+    g2: q - e / 2 < s2 = L.conjD2(L.conjD2(hs2))
+    iY = modes_simple_integral(h, sY)
+    iZ = modes_simple_integral(h, sZ)
+    d1 = L.lebesgue_integral_sub(iU, iY)
+    d2 = L.lebesgue_integral_sub(iV, iZ)
+    G = L.lebesgue_integral_add(d1, d2)
+    d3 = L.lebesgue_integral_sub(iY, iZ)
+    df = L.lebesgue_integral_sub(hx, d3)
+    ab = L.lebesgue_integral_abs(df)
+    d, hd = choose(ab)
+    hdi: has_lebesgue_integral(D, m, lambda w: abs(X(w) - (Y(w) - Z(w))), d) = L.conjD1(hd)
+    for w in a:
+        yu: Y(w) <= U(w) = by(yU(w))
+        zv: Z(w) <= V(w) = by(zV(w))
+        lw = last(w)
+        xv: X(w) == U(w) - V(w) = L.conjD1(lw)
+        pw: abs(X(w) - (Y(w) - Z(w))) <= (U(w) - Y(w)) + (V(w) - Z(w)) = by(arith, xv, yu, zv)
+    le: d <= (p - s1) + (q - s2) = L.lebesgue_integral_mono(hdi, G, pw)
+    fin: d <= e = linarith(le, g1, g2)
+    c1: any(simple_var(D, m, Y, s) for s in real) = by(sY, witness=s1)
+    c2: any(simple_var(D, m, Z, t) for t in real) = by(sZ, witness=s2)
+    all4: any(simple_var(D, m, Y, s) for s in real) and (any(simple_var(D, m, Z, t) for t in real) and (has_lebesgue_integral(D, m, lambda w: abs(X(w) - (Y(w) - Z(w))), d) and (d <= e))) = L.conjI(c1, L.conjI(c2, L.conjI(hdi, fin)))
+    k1: any(any(simple_var(D, m, Y, s) for s in real) and (any(simple_var(D, m, Z, t) for t in real) and (has_lebesgue_integral(D, m, lambda w: abs(X(w) - (Y(w) - Z(w))), d0) and (d0 <= e))) for d0 in real) = by(all4, witness=d)
+    k2: any(any(any(simple_var(D, m, Y, s) for s in real) and (any(simple_var(D, m, Z0, t) for t in real) and (has_lebesgue_integral(D, m, lambda w: abs(X(w) - (Y(w) - Z0(w))), d0) and (d0 <= e))) for d0 in real) for Z0 in funs) = by(k1, witness=Z)
+    return by(k2, witness=Y)
+
 NEW = [
     ('uniformly_integrable', {'name': 'modes_choice_bound', 'ty': 'thm', 'vars': {'N': 'nat ⇒ nat', 'r': 'nat ⇒ nat', 'k': 'nat'}, 'prop': 'r 0 = N 0 + 1 ⟶ (∀n. r (Suc n) = r n + (N (Suc n) + 1)) ⟶ N k ≤ r k'}),
     ('modes_choice_bound', {'name': 'modes_increasing_choice', 'ty': 'thm', 'vars': {'P': 'nat ⇒ nat ⇒ bool'}, 'prop': '(∀k. ∃N. ∀n. N ≤ n ⟶ P k n) ⟶ (∃r. ∀k. r k < r (Suc k) ∧ P k (r k))'}),
@@ -4512,4 +4637,7 @@ NEW = [
     ('modes_inverse_le', {'name': 'modes_line_interval', 'ty': 'thm', 'vars': {'a': 'real', 'b': 'real'}, 'prop': ['a ≤ b ', '⟶ real_open_interval a b ∈ real_measurable_sets ∧ ', '   real_measure (real_open_interval a b) = b - a']}),
     ('modes_line_interval', {'name': 'modes_moving_bump', 'ty': 'thm', 'vars': {}, 'prop': ['(∀w. seq_lim (λn. if w ∈ real_open_interval (of_nat n) (of_nat n + 1) then 1 else 0) ', '     0) ∧ ', '¬(converges_in_measure real_measurable_sets real_measure ', '   (λn. λw. if w ∈ real_open_interval (of_nat n) (of_nat n + 1) then 1 else 0) ', '   (λw. 0))']}),
     ('modes_moving_bump', {'name': 'modes_spike', 'ty': 'thm', 'vars': {}, 'prop': ['converges_in_measure real_measurable_sets real_measure ', '  (λn. λw. if w ∈ real_open_interval 0 (1 / (of_nat n + 1)) then of_nat n + 1 else 0) ', '  (λw. 0) ∧ ', '¬(converges_in_l1 real_measurable_sets real_measure ', '   (λn. λw. if w ∈ real_open_interval 0 (1 / (of_nat n + 1)) then of_nat n + 1 else 0) ', '   (λw. 0))']}),
+    ('modes_spike', {'name': 'modes_simple_integral', 'ty': 'thm', 'vars': {'D': "'a set set", 'm': "'a set ⇒ real", 'Y': "'a ⇒ real", 's': 'real'}, 'prop': 'is_measure D m ⟶ simple_var D m Y s ⟶ has_lebesgue_integral D m Y s'}),
+    ('modes_simple_integral', {'name': 'modes_simple_below', 'ty': 'thm', 'vars': {'D': "'a set set", 'm': "'a set ⇒ real", 'U': "'a ⇒ real", 'p': 'real', 'e': 'real'}, 'prop': ['expect_pos D m U p ', '⟶ 0 < e ⟶ (∃Y. ∃s. simple_var D m Y s ∧ (∀w. Y w ≤ U w) ∧ p - e < s)']}),
+    ('modes_simple_below', {'name': 'l1_simple_dense', 'ty': 'thm', 'vars': {'D': "'a set set", 'm': "'a set ⇒ real", 'X': "'a ⇒ real", 'r': 'real', 'e': 'real'}, 'prop': ['has_lebesgue_integral D m X r ', '⟶ 0 < e ', '   ⟶ (∃Y. ∃Z. ∃d. (∃s. simple_var D m Y s) ∧ ', '             (∃t. simple_var D m Z t) ∧ ', '             has_lebesgue_integral D m (λw. abs (X w - (Y w - Z w))) d ∧ d ≤ e)']}),
 ]
