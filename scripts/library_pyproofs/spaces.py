@@ -965,6 +965,409 @@ def topspace_prod_topology(top: "'a topology", top2: "'b topology"):
     return by(L.subset_antisym, s2, s1)
 
 
+# Continuity.
+
+@register_domain("cpoints")
+def _cpoints(_compiler, _node):
+    """``z in cpoints``: ``z`` ranges over ``'c``."""
+    return Domain(TVar("c"))
+
+
+@register_domain("csubsets")
+def _csubsets(_compiler, _node):
+    """``v in csubsets``: ``v`` ranges over the sets of elements of ``'c``."""
+    return Domain(setT(TVar("c")))
+
+
+@theorem(theory="spaces")
+def continuous_map_in_topspace(top: "'a topology", top2: "'b topology", f: "'a ⇒ 'b", x: a):
+    given(h=continuous_map(top, top2, f), hx=x in topspace(top))
+    show(f(x) in topspace(top2))
+    d = L.continuous_map_def(h)
+    return auto
+
+
+@theorem(theory="spaces")
+def continuous_map_open_preimage(top: "'a topology", top2: "'b topology", f: "'a ⇒ 'b", u: Set[b]):
+    given(h=continuous_map(top, top2, f), hu=open_in(top2, u))
+    show(open_in(top, {x for x in points if x in topspace(top) and f(x) in u}))
+    d = L.continuous_map_def(h)
+    return auto
+
+
+@theorem(theory="spaces")
+def continuous_map_intro(top: "'a topology", top2: "'b topology", f: "'a ⇒ 'b"):
+    given(h1=all(implies(x in topspace(top), f(x) in topspace(top2)) for x in points), h2=all(implies(open_in(top2, u), open_in(top, {x for x in points if x in topspace(top) and f(x) in u})) for u in bsubsets))
+    show(continuous_map(top, top2, f))
+    both: all(implies(x in topspace(top), f(x) in topspace(top2)) for x in points) and all(implies(open_in(top2, u), open_in(top, {x for x in points if x in topspace(top) and f(x) in u})) for u in bsubsets) = auto
+    return by(L.continuous_map_def, both)
+
+
+@theorem(theory="spaces")
+def continuous_map_pointwise(top: "'a topology", top2: "'b topology", f: "'a ⇒ 'b"):
+    show(continuous_map(top, top2, f) == all(implies(x in topspace(top), f(x) in topspace(top2) and all(implies(open_in(top2, u), implies(f(x) in u, any(open_in(top, v) and x in v and all(implies(z in v, f(z) in u) for z in points) for v in subsets))) for u in bsubsets)) for x in points))
+    if continuous_map(top, top2, f):
+        h: continuous_map(top, top2, f) = auto
+        for x in points:
+            if x in topspace(top):
+                fx: f(x) in topspace(top2) = L.continuous_map_in_topspace
+                for u in bsubsets:
+                    if open_in(top2, u):
+                        if f(x) in u:
+                            V = {z for z in points if z in topspace(top) and f(z) in u}
+                            o: open_in(top, V) = L.continuous_map_open_preimage
+                            m: (x in V) == (x in topspace(top) and f(x) in u) = L.member_collect
+                            xV: x in V = auto
+                            for z in points:
+                                if z in V:
+                                    mz: (z in V) == (z in topspace(top) and f(z) in u) = L.member_collect
+                                    r: f(z) in u = auto
+                            pr: open_in(top, V) and x in V and all(implies(z in V, f(z) in u) for z in points) = auto
+                            ex: any(open_in(top, v) and x in v and all(implies(z in v, f(z) in u) for z in points) for v in subsets) = by(witness=V)
+                al: f(x) in topspace(top2) and all(implies(open_in(top2, u), implies(f(x) in u, any(open_in(top, v) and x in v and all(implies(z in v, f(z) in u) for z in points) for v in subsets))) for u in bsubsets) = auto
+    if all(implies(x in topspace(top), f(x) in topspace(top2) and all(implies(open_in(top2, u), implies(f(x) in u, any(open_in(top, v) and x in v and all(implies(z in v, f(z) in u) for z in points) for v in subsets))) for u in bsubsets)) for x in points):
+        h2: all(implies(x in topspace(top), f(x) in topspace(top2) and all(implies(open_in(top2, u), implies(f(x) in u, any(open_in(top, v) and x in v and all(implies(z in v, f(z) in u) for z in points) for v in subsets))) for u in bsubsets)) for x in points) = auto
+        for x in points:
+            if x in topspace(top):
+                q: f(x) in topspace(top2) and all(implies(open_in(top2, u), implies(f(x) in u, any(open_in(top, v) and x in v and all(implies(z in v, f(z) in u) for z in points) for v in subsets))) for u in bsubsets) = h2(x)
+                r: f(x) in topspace(top2) = auto
+        for u in bsubsets:
+            if open_in(top2, u):
+                V = {x for x in points if x in topspace(top) and f(x) in u}
+                for x in points:
+                    if x in V:
+                        m: (x in V) == (x in topspace(top) and f(x) in u) = L.member_collect
+                        xt: x in topspace(top) = auto
+                        fu: f(x) in u = auto
+                        q2: f(x) in topspace(top2) and all(implies(open_in(top2, w), implies(f(x) in w, any(open_in(top, v) and x in v and all(implies(z in v, f(z) in w) for z in points) for v in subsets))) for w in bsubsets) = h2(x)
+                        al2: all(implies(open_in(top2, w), implies(f(x) in w, any(open_in(top, v) and x in v and all(implies(z in v, f(z) in w) for z in points) for v in subsets))) for w in bsubsets) = auto
+                        ex: any(open_in(top, v) and x in v and all(implies(z in v, f(z) in u) for z in points) for v in subsets) = al2(u)
+                        v, hv = choose(ex)
+                        ov: open_in(top, v) = auto
+                        xv: x in v = auto
+                        av: all(implies(z in v, f(z) in u) for z in points) = auto
+                        vs: v <= topspace(top) = L.open_in_subset
+                        for z in points:
+                            if z in v:
+                                zt: z in topspace(top) = by(L.subsetE, vs)
+                                zu: f(z) in u = av(z)
+                                mz: (z in V) == (z in topspace(top) and f(z) in u) = L.member_collect
+                                zV: z in V = auto
+                        sub: v <= V = L.subset_def
+                        pr: open_in(top, v) and x in v and v <= V = auto
+                        ex2: any(open_in(top, t) and x in t and t <= V for t in subsets) = by(witness=v)
+                al3: all(implies(x in V, any(open_in(top, t) and x in t and t <= V for t in subsets)) for x in points) = auto
+                oV: open_in(top, V) = by(L.open_in_subopen, al3)
+        in1: all(implies(x in topspace(top), f(x) in topspace(top2)) for x in points) = auto
+        r2: continuous_map(top, top2, f) = L.continuous_map_intro
+    return auto
+
+
+@theorem(theory="spaces")
+def continuous_map_id(top: "'a topology"):
+    show(continuous_map(top, top, lambda x: x))
+    g = Fn[a, a](lambda x: x)
+    for x in points:
+        if x in topspace(top):
+            m: g(x) in topspace(top) = auto
+    for u in subsets:
+        if open_in(top, u):
+            o: open_in(top, u) = auto
+            us: u <= topspace(top) = L.open_in_subset
+            V = {x for x in points if x in topspace(top) and g(x) in u}
+            for x in points:
+                m: (x in V) == (x in topspace(top) and g(x) in u) = L.member_collect
+                if x in u:
+                    xt: x in topspace(top) = by(L.subsetE, us)
+                iff: (x in V) == (x in u) = auto
+            e: V == u = L.member_ext
+            oV: open_in(top, V) = by(e, o)
+    r: continuous_map(top, top, g) = L.continuous_map_intro
+    return auto
+
+
+@theorem(theory="spaces")
+def continuous_map_const(top: "'a topology", top2: "'b topology", c: b):
+    given(h=c in topspace(top2))
+    show(continuous_map(top, top2, lambda x: c))
+    g = Fn[a, b](lambda x: c)
+    for x in points:
+        if x in topspace(top):
+            e: g(x) == c = auto
+            m: g(x) in topspace(top2) = by(e, h)
+            for u in bsubsets:
+                if open_in(top2, u):
+                    if g(x) in u:
+                        ot: open_in(top, topspace(top)) = L.open_in_topspace
+                        for z in points:
+                            if z in topspace(top):
+                                ez: g(z) == g(x) = auto
+                                q: g(z) in u = auto
+                        pr: open_in(top, topspace(top)) and x in topspace(top) and all(implies(z in topspace(top), g(z) in u) for z in points) = auto
+                        ex: any(open_in(top, v) and x in v and all(implies(z in v, g(z) in u) for z in points) for v in subsets) = by(witness=topspace(top))
+            al: g(x) in topspace(top2) and all(implies(open_in(top2, u), implies(g(x) in u, any(open_in(top, v) and x in v and all(implies(z in v, g(z) in u) for z in points) for v in subsets))) for u in bsubsets) = auto
+    al3: all(implies(x in topspace(top), g(x) in topspace(top2) and all(implies(open_in(top2, u), implies(g(x) in u, any(open_in(top, v) and x in v and all(implies(z in v, g(z) in u) for z in points) for v in subsets))) for u in bsubsets)) for x in points) = auto
+    r: continuous_map(top, top2, g) = by(L.continuous_map_pointwise, al3)
+    return auto
+
+
+@theorem(theory="spaces")
+def continuous_map_eq(top: "'a topology", top2: "'b topology", f: "'a ⇒ 'b", g: "'a ⇒ 'b"):
+    given(h=continuous_map(top, top2, f), e=all(implies(x in topspace(top), f(x) == g(x)) for x in points))
+    show(continuous_map(top, top2, g))
+    for x in points:
+        if x in topspace(top):
+            fx: f(x) in topspace(top2) = L.continuous_map_in_topspace
+            q: f(x) == g(x) = e(x)
+            m: g(x) in topspace(top2) = by(q, fx)
+    for u in bsubsets:
+        if open_in(top2, u):
+            V = {x for x in points if x in topspace(top) and f(x) in u}
+            W = {x for x in points if x in topspace(top) and g(x) in u}
+            o: open_in(top, V) = L.continuous_map_open_preimage
+            for x in points:
+                mv: (x in V) == (x in topspace(top) and f(x) in u) = L.member_collect
+                mw: (x in W) == (x in topspace(top) and g(x) in u) = L.member_collect
+                if x in topspace(top):
+                    q: f(x) == g(x) = e(x)
+                    qq: (f(x) in u) == (g(x) in u) = by(q)
+                iff: (x in W) == (x in V) = auto
+            eq: W == V = L.member_ext
+            oW: open_in(top, W) = by(eq, o)
+    return L.continuous_map_intro
+
+
+@theorem(theory="spaces")
+def continuous_map_compose(top: "'a topology", top2: "'b topology", top3: "'c topology", f: "'a ⇒ 'b", g: "'b ⇒ 'c"):
+    given(hf=continuous_map(top, top2, f), hg=continuous_map(top2, top3, g))
+    show(continuous_map(top, top3, lambda x: g(f(x))))
+    h = Fn[a, "'c"](lambda x: g(f(x)))
+    for x in points:
+        if x in topspace(top):
+            fx: f(x) in topspace(top2) = L.continuous_map_in_topspace
+            gx: g(f(x)) in topspace(top3) = L.continuous_map_in_topspace
+            e: h(x) == g(f(x)) = auto
+            m: h(x) in topspace(top3) = by(e, gx)
+    for u in csubsets:
+        if open_in(top3, u):
+            V = {y for y in bpoints if y in topspace(top2) and g(y) in u}
+            oV: open_in(top2, V) = L.continuous_map_open_preimage
+            W = {x for x in points if x in topspace(top) and f(x) in V}
+            oW: open_in(top, W) = L.continuous_map_open_preimage
+            Z = {x for x in points if x in topspace(top) and h(x) in u}
+            for x in points:
+                mz: (x in Z) == (x in topspace(top) and h(x) in u) = L.member_collect
+                mw: (x in W) == (x in topspace(top) and f(x) in V) = L.member_collect
+                mv: (f(x) in V) == (f(x) in topspace(top2) and g(f(x)) in u) = L.member_collect
+                if x in topspace(top):
+                    fx: f(x) in topspace(top2) = L.continuous_map_in_topspace
+                    e: h(x) == g(f(x)) = auto
+                    q: (h(x) in u) == (g(f(x)) in u) = by(e)
+                    p1: (f(x) in V) == (g(f(x)) in u) = auto
+                    p2: (x in Z) == (x in W) = auto
+                if ~(x in topspace(top)):
+                    n1: ~(x in Z) = auto
+                    n2: ~(x in W) = auto
+                iff: (x in Z) == (x in W) = auto
+            eq: Z == W = L.member_ext
+            oZ: open_in(top, Z) = by(eq, oW)
+    r: continuous_map(top, top3, h) = L.continuous_map_intro
+    return auto
+
+
+@theorem(theory="spaces")
+def continuous_map_closed_preimage(top: "'a topology", top2: "'b topology", f: "'a ⇒ 'b"):
+    show(continuous_map(top, top2, f) == (all(implies(x in topspace(top), f(x) in topspace(top2)) for x in points) and all(implies(closed_in(top2, c), closed_in(top, {x for x in points if x in topspace(top) and f(x) in c})) for c in bsubsets)))
+    if continuous_map(top, top2, f):
+        h: continuous_map(top, top2, f) = auto
+        for x in points:
+            if x in topspace(top):
+                fx: f(x) in topspace(top2) = L.continuous_map_in_topspace
+        for c in bsubsets:
+            if closed_in(top2, c):
+                cd: c <= topspace(top2) and open_in(top2, diff(topspace(top2), c)) = by(L.closed_in_def, auto)
+                od: open_in(top2, diff(topspace(top2), c)) = auto
+                V = {x for x in points if x in topspace(top) and f(x) in diff(topspace(top2), c)}
+                oV: open_in(top, V) = L.continuous_map_open_preimage
+                P = {x for x in points if x in topspace(top) and f(x) in c}
+                for x in points:
+                    mv: (x in V) == (x in topspace(top) and f(x) in diff(topspace(top2), c)) = L.member_collect
+                    mp: (x in P) == (x in topspace(top) and f(x) in c) = L.member_collect
+                    md: (f(x) in diff(topspace(top2), c)) == (f(x) in topspace(top2) and ~(f(x) in c)) = L.member_diff
+                    md2: (x in diff(topspace(top), P)) == (x in topspace(top) and ~(x in P)) = L.member_diff
+                    if x in topspace(top):
+                        fx: f(x) in topspace(top2) = L.continuous_map_in_topspace
+                    iff: (x in diff(topspace(top), P)) == (x in V) = auto
+                eq: diff(topspace(top), P) == V = L.member_ext
+                o: open_in(top, diff(topspace(top), P)) = by(eq, oV)
+                for x in points:
+                    if x in P:
+                        mp: (x in P) == (x in topspace(top) and f(x) in c) = L.member_collect
+                        xt: x in topspace(top) = auto
+                sub: P <= topspace(top) = L.subset_def
+                both: P <= topspace(top) and open_in(top, diff(topspace(top), P)) = auto
+                cP: closed_in(top, P) = by(L.closed_in_def, both)
+        r: all(implies(x in topspace(top), f(x) in topspace(top2)) for x in points) and all(implies(closed_in(top2, c), closed_in(top, {x for x in points if x in topspace(top) and f(x) in c})) for c in bsubsets) = auto
+    if all(implies(x in topspace(top), f(x) in topspace(top2)) for x in points) and all(implies(closed_in(top2, c), closed_in(top, {x for x in points if x in topspace(top) and f(x) in c})) for c in bsubsets):
+        m1: all(implies(x in topspace(top), f(x) in topspace(top2)) for x in points) = auto
+        m2: all(implies(closed_in(top2, c), closed_in(top, {x for x in points if x in topspace(top) and f(x) in c})) for c in bsubsets) = auto
+        for u in bsubsets:
+            if open_in(top2, u):
+                us: u <= topspace(top2) = L.open_in_subset
+                C = diff(topspace(top2), u)
+                ou: u <= topspace(top2) and closed_in(top2, C) = by(L.open_in_closed_in_eq, auto)
+                cC: closed_in(top2, C) = auto
+                P = {x for x in points if x in topspace(top) and f(x) in C}
+                cP: closed_in(top, P) = m2(C)
+                cd: P <= topspace(top) and open_in(top, diff(topspace(top), P)) = by(L.closed_in_def, cP)
+                oP: open_in(top, diff(topspace(top), P)) = auto
+                V = {x for x in points if x in topspace(top) and f(x) in u}
+                for x in points:
+                    mv: (x in V) == (x in topspace(top) and f(x) in u) = L.member_collect
+                    mp: (x in P) == (x in topspace(top) and f(x) in C) = L.member_collect
+                    md: (f(x) in C) == (f(x) in topspace(top2) and ~(f(x) in u)) = L.member_diff
+                    md2: (x in diff(topspace(top), P)) == (x in topspace(top) and ~(x in P)) = L.member_diff
+                    if x in topspace(top):
+                        fx: f(x) in topspace(top2) = m1(x)
+                    iff: (x in V) == (x in diff(topspace(top), P)) = auto
+                eq: V == diff(topspace(top), P) = L.member_ext
+                oV: open_in(top, V) = by(eq, oP)
+        r2: continuous_map(top, top2, f) = L.continuous_map_intro
+    return auto
+
+
+@theorem(theory="spaces")
+def continuous_map_from_subtopology(top: "'a topology", top2: "'b topology", f: "'a ⇒ 'b", s: Set[a]):
+    given(h=continuous_map(top, top2, f))
+    show(continuous_map(subtopology(top, s), top2, f))
+    S = subtopology(top, s)
+    ts: topspace(S) == topspace(top) & s = L.topspace_subtopology
+    for x in points:
+        if x in topspace(S):
+            mi: (x in topspace(top) & s) == (x in topspace(top) and x in s) = L.member_inter_iff
+            xS: x in topspace(S) = auto
+            x2: x in topspace(top) & s = by(ts, xS)
+            xt: x in topspace(top) = auto
+            fx: f(x) in topspace(top2) = L.continuous_map_in_topspace
+    for u in bsubsets:
+        if open_in(top2, u):
+            V = {x for x in points if x in topspace(top) and f(x) in u}
+            oV: open_in(top, V) = L.continuous_map_open_preimage
+            W = {x for x in points if x in topspace(S) and f(x) in u}
+            for x in points:
+                mw: (x in W) == (x in topspace(S) and f(x) in u) = L.member_collect
+                mv: (x in V) == (x in topspace(top) and f(x) in u) = L.member_collect
+                mi: (x in topspace(top) & s) == (x in topspace(top) and x in s) = L.member_inter_iff
+                mt: (x in topspace(S)) == (x in topspace(top) & s) = by(ts)
+                mi2: (x in V & s) == (x in V and x in s) = L.member_inter_iff
+                iff: (x in W) == (x in V & s) = auto
+            eq: W == V & s = L.member_ext
+            oW2: open_in(S, V & s) = L.open_in_subtopology_inter
+            oW: open_in(S, W) = by(eq, oW2)
+    return L.continuous_map_intro
+
+
+@theorem(theory="spaces")
+def continuous_map_into_subtopology(top: "'a topology", top2: "'b topology", f: "'a ⇒ 'b", s: Set[b]):
+    show(continuous_map(top, subtopology(top2, s), f) == (continuous_map(top, top2, f) and all(implies(x in topspace(top), f(x) in s) for x in points)))
+    S = subtopology(top2, s)
+    ts: topspace(S) == topspace(top2) & s = L.topspace_subtopology
+    if continuous_map(top, S, f):
+        h: continuous_map(top, S, f) = auto
+        for x in points:
+            if x in topspace(top):
+                fx: f(x) in topspace(S) = L.continuous_map_in_topspace
+                mt: (f(x) in topspace(S)) == (f(x) in topspace(top2) & s) = by(ts)
+                mi: (f(x) in topspace(top2) & s) == (f(x) in topspace(top2) and f(x) in s) = L.member_inter_iff
+                q1: f(x) in topspace(top2) = auto
+                q2: f(x) in s = auto
+        for x in points:
+            if x in topspace(top):
+                fx2: f(x) in topspace(S) = L.continuous_map_in_topspace
+                mt2: (f(x) in topspace(S)) == (f(x) in topspace(top2) & s) = by(ts)
+                mi2: (f(x) in topspace(top2) & s) == (f(x) in topspace(top2) and f(x) in s) = L.member_inter_iff
+                q3: f(x) in topspace(top2) = auto
+        for u in bsubsets:
+            if open_in(top2, u):
+                oS: open_in(S, u & s) = L.open_in_subtopology_inter
+                V = {x for x in points if x in topspace(top) and f(x) in u & s}
+                oV: open_in(top, V) = L.continuous_map_open_preimage
+                W = {x for x in points if x in topspace(top) and f(x) in u}
+                for x in points:
+                    mw: (x in W) == (x in topspace(top) and f(x) in u) = L.member_collect
+                    mv: (x in V) == (x in topspace(top) and f(x) in u & s) = L.member_collect
+                    mi: (f(x) in u & s) == (f(x) in u and f(x) in s) = L.member_inter_iff
+                    if x in topspace(top):
+                        fs: f(x) in s = auto
+                    iff: (x in W) == (x in V) = auto
+                eq: W == V = L.member_ext
+                oW: open_in(top, W) = by(eq, oV)
+        r1: continuous_map(top, top2, f) = L.continuous_map_intro
+        r: continuous_map(top, top2, f) and all(implies(x in topspace(top), f(x) in s) for x in points) = auto
+    if continuous_map(top, top2, f) and all(implies(x in topspace(top), f(x) in s) for x in points):
+        h2: continuous_map(top, top2, f) = auto
+        hs: all(implies(x in topspace(top), f(x) in s) for x in points) = auto
+        for x in points:
+            if x in topspace(top):
+                fx: f(x) in topspace(top2) = L.continuous_map_in_topspace
+                fs: f(x) in s = hs(x)
+                mi: (f(x) in topspace(top2) & s) == (f(x) in topspace(top2) and f(x) in s) = L.member_inter_iff
+                m2: f(x) in topspace(top2) & s = auto
+                m: f(x) in topspace(S) = by(ts, m2)
+        for u in bsubsets:
+            if open_in(S, u):
+                ex: any(open_in(top2, t) and u == t & s for t in bsubsets) = by(L.open_in_subtopology, auto)
+                t, ht = choose(ex)
+                ot: open_in(top2, t) = auto
+                ue: u == t & s = auto
+                V = {x for x in points if x in topspace(top) and f(x) in t}
+                oV: open_in(top, V) = L.continuous_map_open_preimage
+                W = {x for x in points if x in topspace(top) and f(x) in u}
+                for x in points:
+                    mw: (x in W) == (x in topspace(top) and f(x) in u) = L.member_collect
+                    mv: (x in V) == (x in topspace(top) and f(x) in t) = L.member_collect
+                    mi: (f(x) in t & s) == (f(x) in t and f(x) in s) = L.member_inter_iff
+                    mu: (f(x) in u) == (f(x) in t & s) = by(ue)
+                    if x in topspace(top):
+                        fs: f(x) in s = hs(x)
+                    iff: (x in W) == (x in V) = auto
+                eq: W == V = L.member_ext
+                oW: open_in(top, W) = by(eq, oV)
+        r3: continuous_map(top, S, f) = L.continuous_map_intro
+    return auto
+
+
+@theorem(theory="spaces")
+def continuous_map_limit(top: "'a topology", top2: "'b topology", f: "'a ⇒ 'b", g: "'c ⇒ 'a", l: a, net: "'c net"):
+    given(hf=continuous_map(top, top2, f), hg=limitin(top, g, l, net))
+    show(limitin(top2, lambda x: f(g(x)), f(l), net))
+    k = Fn["'c", b](lambda x: f(g(x)))
+    d: l in topspace(top) and all(implies(open_in(top, u) and l in u, eventually(lambda x: g(x) in u, net)) for u in subsets) = by(L.limitin_def, hg)
+    lt: l in topspace(top) = auto
+    al: all(implies(open_in(top, u) and l in u, eventually(lambda x: g(x) in u, net)) for u in subsets) = auto
+    fl: f(l) in topspace(top2) = L.continuous_map_in_topspace
+    for u in bsubsets:
+        if open_in(top2, u) and f(l) in u:
+            ou: open_in(top2, u) = auto
+            flu: f(l) in u = auto
+            V = {x for x in points if x in topspace(top) and f(x) in u}
+            oV: open_in(top, V) = L.continuous_map_open_preimage
+            ml: (l in V) == (l in topspace(top) and f(l) in u) = L.member_collect
+            lV: l in V = auto
+            pr: open_in(top, V) and l in V = auto
+            ev: eventually(lambda x: g(x) in V, net) = al(V)
+            for x in cpoints:
+                if g(x) in V:
+                    m: (g(x) in V) == (g(x) in topspace(top) and f(g(x)) in u) = L.member_collect
+                    e: k(x) == f(g(x)) = auto
+                    q: f(g(x)) in u = auto
+                    r: k(x) in u = by(e, q)
+            r2: eventually(lambda x: k(x) in u, net) = L.eventually_mono
+    both: f(l) in topspace(top2) and all(implies(open_in(top2, u) and f(l) in u, eventually(lambda x: k(x) in u, net)) for u in bsubsets) = auto
+    r3: limitin(top2, k, f(l), net) = by(L.limitin_def, both)
+    return auto
+
+
 # Statements of the theorems above (generated).
 NEW += [
     ('prod_topology', {'name': 'open_in_subopen', 'ty': 'thm', 'vars': {'top': "'a topology", 's': "'a set"}, 'prop': 'open_in top s ⟷ (∀x. x ∈ s ⟶ (∃t. open_in top t ∧ x ∈ t ∧ t ⊆ s))'}),
@@ -1004,4 +1407,16 @@ NEW += [
     ('istopology_prod_topology', {'name': 'open_in_prod_topology', 'ty': 'thm', 'vars': {'top': "'a topology", 'top2': "'b topology", 'w': "('a, 'b) prod set"}, 'prop': 'open_in (prod_topology top top2) w ⟷ (∀p. p ∈ w ⟶ (∃u. ∃v. open_in top u ∧ open_in top2 v ∧ pair_fst p ∈ u ∧ pair_snd p ∈ v ∧ (∀q. pair_fst q ∈ u ⟶ pair_snd q ∈ v ⟶ q ∈ w)))'}),
     ('open_in_prod_topology', {'name': 'open_in_prod_rectangle', 'ty': 'thm', 'vars': {'top': "'a topology", 'top2': "'b topology", 'u': "'a set", 'v': "'b set"}, 'prop': 'open_in top u ⟶ open_in top2 v ⟶ open_in (prod_topology top top2) ({p. pair_fst p ∈ u ∧ pair_snd p ∈ v})'}),
     ('open_in_prod_rectangle', {'name': 'topspace_prod_topology', 'ty': 'thm', 'vars': {'top': "'a topology", 'top2': "'b topology"}, 'prop': 'topspace (prod_topology top top2) = {p. pair_fst p ∈ topspace top ∧ pair_snd p ∈ topspace top2}'}),
+    ('topspace_prod_topology', {'name': 'continuous_map_in_topspace', 'ty': 'thm', 'vars': {'top': "'a topology", 'top2': "'b topology", 'f': "'a ⇒ 'b", 'x': "'a"}, 'prop': 'continuous_map top top2 f ⟶ x ∈ topspace top ⟶ f x ∈ topspace top2'}),
+    ('continuous_map_in_topspace', {'name': 'continuous_map_open_preimage', 'ty': 'thm', 'vars': {'top': "'a topology", 'top2': "'b topology", 'f': "'a ⇒ 'b", 'u': "'b set"}, 'prop': 'continuous_map top top2 f ⟶ open_in top2 u ⟶ open_in top ({x. x ∈ topspace top ∧ f x ∈ u})'}),
+    ('continuous_map_open_preimage', {'name': 'continuous_map_intro', 'ty': 'thm', 'vars': {'top': "'a topology", 'top2': "'b topology", 'f': "'a ⇒ 'b"}, 'prop': '(∀x. x ∈ topspace top ⟶ f x ∈ topspace top2) ⟶ (∀u. open_in top2 u ⟶ open_in top ({x. x ∈ topspace top ∧ f x ∈ u})) ⟶ continuous_map top top2 f'}),
+    ('continuous_map_intro', {'name': 'continuous_map_pointwise', 'ty': 'thm', 'vars': {'top': "'a topology", 'top2': "'b topology", 'f': "'a ⇒ 'b"}, 'prop': 'continuous_map top top2 f ⟷ (∀x. x ∈ topspace top ⟶ f x ∈ topspace top2 ∧ (∀u. open_in top2 u ⟶ f x ∈ u ⟶ (∃v. open_in top v ∧ x ∈ v ∧ (∀z. z ∈ v ⟶ f z ∈ u))))'}),
+    ('continuous_map_pointwise', {'name': 'continuous_map_id', 'ty': 'thm', 'vars': {'top': "'a topology"}, 'prop': 'continuous_map top top (λx. x)'}),
+    ('continuous_map_id', {'name': 'continuous_map_const', 'ty': 'thm', 'vars': {'top': "'a topology", 'top2': "'b topology", 'c': "'b"}, 'prop': 'c ∈ topspace top2 ⟶ continuous_map top top2 (λx. c)'}),
+    ('continuous_map_const', {'name': 'continuous_map_eq', 'ty': 'thm', 'vars': {'top': "'a topology", 'top2': "'b topology", 'f': "'a ⇒ 'b", 'g': "'a ⇒ 'b"}, 'prop': 'continuous_map top top2 f ⟶ (∀x. x ∈ topspace top ⟶ f x = g x) ⟶ continuous_map top top2 g'}),
+    ('continuous_map_eq', {'name': 'continuous_map_compose', 'ty': 'thm', 'vars': {'top': "'a topology", 'top2': "'b topology", 'top3': "'c topology", 'f': "'a ⇒ 'b", 'g': "'b ⇒ 'c"}, 'prop': 'continuous_map top top2 f ⟶ continuous_map top2 top3 g ⟶ continuous_map top top3 (λx. g (f x))'}),
+    ('continuous_map_compose', {'name': 'continuous_map_closed_preimage', 'ty': 'thm', 'vars': {'top': "'a topology", 'top2': "'b topology", 'f': "'a ⇒ 'b"}, 'prop': 'continuous_map top top2 f ⟷ (∀x. x ∈ topspace top ⟶ f x ∈ topspace top2) ∧ (∀c. closed_in top2 c ⟶ closed_in top ({x. x ∈ topspace top ∧ f x ∈ c}))'}),
+    ('continuous_map_closed_preimage', {'name': 'continuous_map_from_subtopology', 'ty': 'thm', 'vars': {'top': "'a topology", 'top2': "'b topology", 'f': "'a ⇒ 'b", 's': "'a set"}, 'prop': 'continuous_map top top2 f ⟶ continuous_map (subtopology top s) top2 f'}),
+    ('continuous_map_from_subtopology', {'name': 'continuous_map_into_subtopology', 'ty': 'thm', 'vars': {'top': "'a topology", 'top2': "'b topology", 'f': "'a ⇒ 'b", 's': "'b set"}, 'prop': 'continuous_map top (subtopology top2 s) f ⟷ continuous_map top top2 f ∧ (∀x. x ∈ topspace top ⟶ f x ∈ s)'}),
+    ('continuous_map_into_subtopology', {'name': 'continuous_map_limit', 'ty': 'thm', 'vars': {'top': "'a topology", 'top2': "'b topology", 'f': "'a ⇒ 'b", 'g': "'c ⇒ 'a", 'l': "'a", 'net': "'c net"}, 'prop': 'continuous_map top top2 f ⟶ limitin top g l net ⟶ limitin top2 (λx. f (g x)) (f l) net'}),
 ]
