@@ -9,6 +9,7 @@ for one theorem. Numbers are for the library as of 2026-12-29.
 python -m holpy.trust                                  # the bundled library, summed up per theory
 python -m holpy.trust --theorem ergodic.birkhoff       # one theorem, in full
 python -m holpy.trust logic nat --forbid oracle        # exit code 1 if a theorem rests on an oracle
+python -m holpy.trust --change nat.nat_less_eq_def_1   # what a change of this definition touches
 python -m holpy.trust mythy --path ~/my-theories --import my_macros    # your own theories
 ```
 
@@ -45,8 +46,9 @@ a set is, and `nat.division_0`, which says what `DIV` and `MOD` are.
 without a proof. `holpy/server/items.py` is trusted to accept only forms that cannot add a
 contradiction: a constant equal to a closed term made of what exists already (`def`), primitive
 recursion (`def.ind`), inductive predicates (`def.pred`), datatypes (`type.ind`), and a type in
-bijection with a non-empty set (`type.def`). This is checked by code and tests. There is no
-machine-checked proof that the accepted forms are safe.
+bijection with a non-empty set (`type.def`). This is checked by code and tests, and a second time by
+the [separate checker](replay.md#definitions), which shares no code with the loader and accepts all definitions of
+the library. There is no machine-checked proof that the accepted forms are safe.
 
 **4. Reading the statement.** The library stores statements and proofs as text. The parser and type
 inference (`holpy/syntax`) are trusted to read a statement as you do. If they read it differently,
@@ -82,6 +84,7 @@ whatever wrote the proof. They only make proofs, and the kernel checks the resul
   `recheck_theory` replay the proofs and compare each result with the stated theorem.
 - **Code in the same process.** Macros are Python and run in the process that checks. A macro can
   change the kernel's objects, by accident or on purpose. So these checks guard against wrong
-  proofs, not against hostile code. Only import macro modules that you would also run.
+  proofs, not against hostile code. Only import macro modules that you would also run. The separate
+  checker of [`holpy.replay`](replay.md) runs in a process of its own and reads only a text file.
 - **The wrong statement.** A proof says nothing about whether the statement or a definition says what
   was meant.

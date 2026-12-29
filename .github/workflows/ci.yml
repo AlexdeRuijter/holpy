@@ -118,5 +118,17 @@ jobs:
       - run: python scripts/check_library.py --jobs 2 --out library_check.tsv
       - run: python scripts/check_library.py --compare docs/library_check.tsv library_check.tsv --allow-degraded scripts/z3_brittle.txt
 
+  # Every library proof as primitive steps, checked by a program that shares no code with holpy
+  # (docs/replay.md).
+  independent-replay:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: pip install -e ".[dev]"
+      - run: python -m holpy.replay library
+
   external-checkers:
     uses: ./.github/workflows/external-checkers.yml
