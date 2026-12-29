@@ -1,0 +1,15 @@
+{
+  "about": "An invented network of three train lines. Times are in minutes and include the stop.",
+  "connections": [
+    {"from": "line 1 leaves Rotterdam", "to": "line 1 leaves The Hague", "time": 27, "trains": 1},
+    {"from": "line 1 leaves The Hague", "to": "line 1 leaves Rotterdam", "time": 28.5, "trains": 1},
+    {"from": "line 2 leaves Rotterdam", "to": "line 2 leaves Utrecht", "time": 43, "trains": 1},
+    {"from": "line 2 leaves Utrecht", "to": "line 2 leaves Rotterdam", "time": 43, "trains": 2},
+    {"from": "line 3 leaves The Hague", "to": "line 3 leaves Utrecht", "time": 42, "trains": 2},
+    {"from": "line 3 leaves Utrecht", "to": "line 3 leaves The Hague", "time": 41.5, "trains": 1},
+    {"from": "line 1 leaves The Hague", "to": "line 2 leaves Rotterdam", "time": 29, "trains": 1},
+    {"from": "line 2 leaves Rotterdam", "to": "line 3 leaves Utrecht", "time": 44, "trains": 1},
+    {"from": "line 3 leaves Utrecht", "to": "line 1 leaves The Hague", "time": 42.5, "trains": 2},
+    {"from": "line 2 leaves Utrecht", "to": "line 3 leaves The Hague", "time": 43, "trains": 2}
+  ]
+}
