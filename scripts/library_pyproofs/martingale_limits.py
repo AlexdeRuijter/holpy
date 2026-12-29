@@ -3431,3 +3431,158 @@ def mlim_reverse_uniform(M: Set[Set[a]], P: Fn[Set[a], real], G: Fn[nat, Set[Set
             B1: any(all(all(implies(N <= n, implies(n <= m, any(has_expect(M, P, lambda w: abs(X(m, w) - X(n, w)), q) and (q <= t) for q in real))) for m in nat) for n in nat) for N in nat) = by(imp2, witness=N2)
         B2: implies(0 < t, any(all(all(implies(N <= n, implies(n <= m, any(has_expect(M, P, lambda w: abs(X(m, w) - X(n, w)), q) and (q <= t) for q in real))) for m in nat) for n in nat) for N in nat)) = auto
     return L.conjI(A2, B2)
+
+
+@theorem(theory='martingale_limits')
+def mlim_tail_sigma(M: Set[Set[a]], G: Fn[nat, Set[Set[a]]]):
+    "The sets that lie in every one of a sequence of sigma-algebras form a sigma-algebra."
+    sg = given(all(sigma_algebra(G(k)) for k in nat))
+    show(sigma_algebra({A for A in msets if all(A in G(k) for k in nat)}))
+    F = {A for A in msets if all(A in G(k) for k in nat)}
+    for A in msets:
+        mF: (A in F) == all(A in G(k) for k in nat) = L.member_collect
+    for k in nat:
+        sk: sigma_algebra(G(k)) = sg
+        pk = L.sigma_algebra_def(sk)
+        uk: Set[a].univ in G(k) = L.conjD1(pk)
+    mu_: (Set[a].univ in F) == all(Set[a].univ in G(k) for k in nat) = L.member_collect
+    u: Set[a].univ in F = by(auto, mu_, uk)
+    for A in msets:
+        if A in F:
+            h: A in F
+            m2: (A in F) == all(A in G(k) for k in nat) = L.member_collect
+            al: all(A in G(k) for k in nat) = by(m2, h)
+            for k in nat:
+                s2: sigma_algebra(G(k)) = sg
+                c2: all(implies(B in G(k), diff(Set[a].univ, B) in G(k)) for B in msets) = L.conjD1(L.conjD2(L.sigma_algebra_def(s2)))
+                ak: A in G(k) = al
+                dk: diff(Set[a].univ, A) in G(k) = by(c2, ak)
+            md: (diff(Set[a].univ, A) in F) == all(diff(Set[a].univ, A) in G(k) for k in nat) = L.member_collect
+            r: diff(Set[a].univ, A) in F = by(auto, md, dk)
+        cl: implies(A in F, diff(Set[a].univ, A) in F) = auto
+    for Aq in msetseqs:
+        if all(Aq(n) in F for n in nat):
+            h2: all(Aq(n) in F for n in nat)
+            for k in nat:
+                for n in nat:
+                    f1: Aq(n) in F = h2
+                    mq: (Aq(n) in F) == all(Aq(n) in G(j) for j in nat) = L.member_collect
+                    al2: all(Aq(n) in G(j) for j in nat) = by(auto, mq, f1)
+                    ak2: Aq(n) in G(k) = al2
+                s3: sigma_algebra(G(k)) = sg
+                c3 = L.conjD2(L.conjD2(L.sigma_algebra_def(s3)))
+                un: {x for x in a if any(x in Aq(n) for n in nat)} in G(k) = by(c3, ak2)
+            mun: ({x for x in a if any(x in Aq(n) for n in nat)} in F) == all({x for x in a if any(x in Aq(n) for n in nat)} in G(k) for k in nat) = L.member_collect
+            r2: {x for x in a if any(x in Aq(n) for n in nat)} in F = by(auto, mun, un)
+        cu: implies(all(Aq(n) in F for n in nat), {x for x in a if any(x in Aq(n) for n in nat)} in F) = auto
+    return by(auto, L.sigma_algebra_def(F), u, cl, cu)
+
+
+@theorem(theory='martingale_limits')
+def mlim_expect_on(M: Set[Set[a]], P: Fn[Set[a], real], X: Fn[a, real], p: real, A: Set[a]):
+    "An integrable variable is integrable over an event."
+    hx, am = given(has_expect(M, P, X, p), A in M)
+    show(any(has_expect(M, P, lambda w: X(w) if w in A else real(0), q) for q in real))
+    hp: prob_space(M, P) = L.expect_space(hx)
+    s: sigma_algebra(M) = L.prob_space_sigma(hp)
+    rx: random_var(M, X) = L.expect_rv(hx)
+    rr: random_var(M, lambda w: X(w) if w in A else real(0)) = L.rv_restrict(s, am, rx)
+    ex: any(has_expect(M, P, lambda w: abs(X(w)), q) for q in real) = L.expect_abs(hx)
+    q, hq = choose(ex)
+    for w in a:
+        le1: X(w) <= abs(X(w)) = L.mlim_le_abs
+        le2: -X(w) <= abs(X(w)) = L.mlim_neg_le_abs
+        ap: 0 <= abs(X(w)) = L.real_abs_pos
+        if w in A:
+            inn: w in A
+            e: (X(w) if w in A else real(0)) == X(w) = L.if_P(inn)
+            a1: -abs(X(w)) <= (X(w) if w in A else real(0)) = linarith(e, le2)
+            b1: (X(w) if w in A else real(0)) <= abs(X(w)) = linarith(e, le1)
+        else:
+            nin: ~(w in A)
+            e2: (X(w) if w in A else real(0)) == 0 = L.if_not_P(nin)
+            a2: -abs(X(w)) <= (X(w) if w in A else real(0)) = linarith(e2, ap)
+            b2: (X(w) if w in A else real(0)) <= abs(X(w)) = linarith(e2, ap)
+        lo: -abs(X(w)) <= (X(w) if w in A else real(0)) = by(auto, a1, a2)
+        up: (X(w) if w in A else real(0)) <= abs(X(w)) = by(auto, b1, b2)
+    return L.expect_dominated(rr, hq, lo, up)
+
+
+@theorem(theory='martingale_limits')
+def mlim_identify(M: Set[Set[a]], P: Fn[Set[a], real], F: Set[Set[a]], G: Fn[nat, Set[Set[a]]], Z: Fn[a, real], X: Fn[nat, a, real], Y: Fn[a, real], z: real, y: real, d: Fn[nat, real]):
+    "A limit in mean of the conditional expectations is the conditional expectation given the intersection."
+    sF, am, inG, hc, hz, hy, rvY, hd, dl = given(sigma_algebra(F), all(implies(B in F, B in M) for B in msets),
+        all(all(implies(B in F, B in G(k)) for B in msets) for k in nat),
+        all(has_cond_expect(M, M, P, G(k), Z, X(k)) for k in nat),
+        has_expect(M, P, Z, z), has_expect(M, P, Y, y), random_var(F, Y),
+        all(has_expect(M, P, lambda w: abs(X(k, w) - Y(w)), d(k)) for k in nat), seq_lim(d, 0))
+    show(has_cond_expect(M, M, P, F, Z, Y))
+    hp: prob_space(M, P) = L.expect_space(hz)
+    s: sigma_algebra(M) = L.prob_space_sigma(hp)
+    iz: has_integral_on(M, M, P, Z, z) and (P(Set[a].univ) == 1) = by(auto, L.has_expect_integral_on(M, P, Z, z), hz)
+    iy: has_integral_on(M, M, P, Y, y) and (P(Set[a].univ) == 1) = by(auto, L.has_expect_integral_on(M, P, Y, y), hy)
+    puniv: P(Set[a].univ) == 1 = L.conjD2(iz)
+    for A in msets:
+        for r in real:
+            if A in F and has_lebesgue_integral(M, P, lambda w: Z(w) if w in A else real(0), r):
+                cnd: A in F and has_lebesgue_integral(M, P, lambda w: Z(w) if w in A else real(0), r)
+                aF: A in F = L.conjD1(cnd)
+                hz1: has_lebesgue_integral(M, P, lambda w: Z(w) if w in A else real(0), r) = L.conjD2(cnd)
+                aM: A in M = by(am, aF)
+                exz: any(has_expect(M, P, lambda w: Z(w) if w in A else real(0), q) for q in real) = L.mlim_expect_on(hz, aM)
+                exy: any(has_expect(M, P, lambda w: Y(w) if w in A else real(0), q) for q in real) = L.mlim_expect_on(hy, aM)
+                qz, hqz = choose(exz)
+                v, hv = choose(exy)
+                jz: has_integral_on(M, M, P, lambda w: Z(w) if w in A else real(0), qz) and (P(Set[a].univ) == 1) = by(auto, L.has_expect_integral_on(M, P, lambda w: Z(w) if w in A else real(0), qz), hqz)
+                lz: has_lebesgue_integral(M, P, lambda w: Z(w) if w in A else real(0), qz) = by(auto, L.has_integral_on_def, L.conjD1(jz))
+                same: qz == r = L.lebesgue_integral_unique(lz, hz1)
+                hr: has_expect(M, P, lambda w: Z(w) if w in A else real(0), r) = by(same, hqz)
+                for k in nat:
+                    ck: has_cond_expect(M, M, P, G(k), Z, X(k)) = hc
+                    aG: A in G(k) = by(inG, aF)
+                    cp = L.cond_expect_parts(ck)
+                    tr: all(all(implies(B in G(k), implies(has_lebesgue_integral(M, P, lambda w: Z(w) if w in B else real(0), q), has_lebesgue_integral(M, P, lambda w: X(k, w) if w in B else real(0), q))) for q in real) for B in msets) = L.conjD2(L.conjD2(L.conjD2(L.conjD2(L.conjD2(cp)))))
+                    lx: has_lebesgue_integral(M, P, lambda w: X(k, w) if w in A else real(0), r) = by(tr, aG, hz1)
+                    am2: all(implies(B in G(k), B in M) for B in msets) = L.conjD1(L.conjD2(cp))
+                    rxg: random_var(G(k), X(k)) = L.conjD1(L.conjD2(L.conjD2(L.conjD2(L.conjD2(cp)))))
+                    rx: random_var(M, X(k)) = L.mlim_rv_up_sigma(rxg, am2)
+                    rxa: random_var(M, lambda w: X(k, w) if w in A else real(0)) = L.rv_restrict(s, aM, rx)
+                    mo: measure_on(M, M, P) and (P(Set[a].univ) == 1) = by(auto, L.measure_on_prob(M, P), hp)
+                    mo1: measure_on(M, M, P) = L.conjD1(mo)
+                    io: has_integral_on(M, M, P, lambda w: X(k, w) if w in A else real(0), r) = by(auto, L.has_integral_on_def, mo1, rxa, lx)
+                    hx: has_expect(M, P, lambda w: X(k, w) if w in A else real(0), r) = by(auto, L.has_expect_integral_on(M, P, lambda w: X(k, w) if w in A else real(0), r), io, puniv)
+                    df: has_expect(M, P, lambda w: (X(k, w) if w in A else real(0)) - (Y(w) if w in A else real(0)), r - v) = L.expect_sub(hx, hv)
+                    dk: has_expect(M, P, lambda w: abs(X(k, w) - Y(w)), d(k)) = hd
+                    ng: has_expect(M, P, lambda w: -1 * abs(X(k, w) - Y(w)), -1 * d(k)) = L.expect_scale(dk)
+                    for w in a:
+                        p1: X(k, w) - Y(w) <= abs(X(k, w) - Y(w)) = L.mlim_le_abs
+                        p2: -(X(k, w) - Y(w)) <= abs(X(k, w) - Y(w)) = L.mlim_neg_le_abs
+                        ap: 0 <= abs(X(k, w) - Y(w)) = L.real_abs_pos
+                        if w in A:
+                            inn: w in A
+                            e1: (X(k, w) if w in A else real(0)) == X(k, w) = L.if_P(inn)
+                            e2: (Y(w) if w in A else real(0)) == Y(w) = L.if_P(inn)
+                            u1: (X(k, w) if w in A else real(0)) - (Y(w) if w in A else real(0)) <= abs(X(k, w) - Y(w)) = linarith(e1, e2, p1)
+                            l1: -1 * abs(X(k, w) - Y(w)) <= (X(k, w) if w in A else real(0)) - (Y(w) if w in A else real(0)) = linarith(e1, e2, p2)
+                        else:
+                            nin: ~(w in A)
+                            e3: (X(k, w) if w in A else real(0)) == 0 = L.if_not_P(nin)
+                            e4: (Y(w) if w in A else real(0)) == 0 = L.if_not_P(nin)
+                            u2: (X(k, w) if w in A else real(0)) - (Y(w) if w in A else real(0)) <= abs(X(k, w) - Y(w)) = linarith(e3, e4, ap)
+                            l2: -1 * abs(X(k, w) - Y(w)) <= (X(k, w) if w in A else real(0)) - (Y(w) if w in A else real(0)) = linarith(e3, e4, ap)
+                        up: (X(k, w) if w in A else real(0)) - (Y(w) if w in A else real(0)) <= abs(X(k, w) - Y(w)) = by(auto, u1, u2)
+                        lo: -1 * abs(X(k, w) - Y(w)) <= (X(k, w) if w in A else real(0)) - (Y(w) if w in A else real(0)) = by(auto, l1, l2)
+                    o1: r - v <= d(k) = L.expect_mono(df, dk, up)
+                    o2: -1 * d(k) <= r - v = L.expect_mono(ng, df, lo)
+                    ub: r - v <= d(k) = o1
+                    lb: v - r <= d(k) = linarith(o2)
+                cl: seq_lim(lambda k: r - v, r - v) = L.seq_lim_const
+                cm: seq_lim(lambda k: v - r, v - r) = L.seq_lim_const
+                z1: r - v <= 0 = L.seq_lim_le(cl, dl, ub)
+                z2: v - r <= 0 = L.seq_lim_le(cm, dl, lb)
+                rv_: v == r = linarith(z1, z2)
+                jy: has_integral_on(M, M, P, lambda w: Y(w) if w in A else real(0), v) and (P(Set[a].univ) == 1) = by(auto, L.has_expect_integral_on(M, P, lambda w: Y(w) if w in A else real(0), v), hv)
+                ly: has_lebesgue_integral(M, P, lambda w: Y(w) if w in A else real(0), v) = by(auto, L.has_integral_on_def, L.conjD1(jy))
+                done: has_lebesgue_integral(M, P, lambda w: Y(w) if w in A else real(0), r) = by(rv_, ly)
+            tr2: implies(A in F, implies(has_lebesgue_integral(M, P, lambda w: Z(w) if w in A else real(0), r), has_lebesgue_integral(M, P, lambda w: Y(w) if w in A else real(0), r))) = by(auto, done)
+    return L.cond_expect_intro(sF, am, L.conjD1(iz), L.conjD1(iy), rvY, tr2)
