@@ -16,6 +16,9 @@ register_domain('setseqs')(lambda _c, _e: Domain(TFun(NatType, SET)))
 register_domain('coeffs')(lambda _c, _e: Domain(TFun(NatType, RealType)))
 register_domain('funs')(lambda _c, _e: Domain(TFun(TVar('a'), RealType)))
 register_domain('processes')(lambda _c, _e: Domain(TFun(NatType, TVar('a'), RealType)))
+b = TypeVar('b')
+register_domain('tsets')(lambda _c, _e: Domain(TConst('set', TVar('b'))))
+register_domain('tsetseqs')(lambda _c, _e: Domain(TFun(NatType, TConst('set', TVar('b')))))
 
 
 @theorem(theory='convergence_theorems')
@@ -2278,6 +2281,527 @@ def lebesgue_integral_density(D: Set[Set[a]], m: "'a set ⇒ real", X: Fn[a, rea
     return by(auto, L.is_measure_def, all5)
 
 
+
+
+@theorem(theory='convergence_theorems')
+def ae_image_mem(D: Set[Set[a]], f: Fn[a, b], B: Set[b]):
+    "A set belongs to the image family exactly when its preimage belongs to the family."
+    show((B in image_sets(f, D)) == ({w for w in a if f(w) in B} in D))
+    e1: image_sets(f, D) == {C for C in tsets if {w for w in a if f(w) in C} in D} = L.image_sets_def
+    e2: (B in {C for C in tsets if {w for w in a if f(w) in C} in D}) == ({w for w in a if f(w) in B} in D) = L.member_collect
+    return by(e1, e2)
+
+
+@theorem(theory='convergence_theorems')
+def is_measure_image(D: Set[Set[a]], m: "'a set ⇒ real", f: Fn[a, b]):
+    "The image of a measure under a map is a measure."
+    h = given(is_measure(D, m))
+    show(is_measure(image_sets(f, D), image_measure(f, m)))
+
+    def P(B: Set[b]):
+        return {w for w in a if f(w) in B}
+
+    d = L.is_measure_def(h)
+    dE: Set[a]() in D = L.conjD1(d)
+    dz: m(Set[a]()) == 0 = L.conjD1(L.conjD2(d))
+    for y in b:
+        e1: (y in Set[b]()) == False = by(auto, L.member_empty)
+    for w in a:
+        p1: (w in P(Set[b]())) == (f(w) in Set[b]()) = L.member_collect
+        p2: ~(f(w) in Set[b]()) = L.member_empty
+        p3: ~(w in Set[a]()) = L.member_empty
+        p4: (w in P(Set[b]())) == (w in Set[a]()) = by(auto, p1, p2, p3)
+    pe: P(Set[b]()) == Set[a]() = L.member_ext(p4)
+    ei: Set[b]() in image_sets(f, D) = by(auto, L.ae_image_mem(D, f, Set[b]()), pe, dE)
+    im0: image_measure(f, m, Set[b]()) == m(P(Set[b]())) = L.image_measure_def
+    iz: image_measure(f, m, Set[b]()) == 0 = by(im0, pe, dz)
+    for B in tsets:
+        if B in image_sets(f, D):
+            bi: B in image_sets(f, D)
+            pb: P(B) in D = by(auto, L.ae_image_mem(D, f, B), bi)
+            n0: 0 <= m(P(B)) = L.measure_nonneg(h, pb)
+            v: image_measure(f, m, B) == m(P(B)) = L.image_measure_def
+            nn: 0 <= image_measure(f, m, B) = by(v, n0)
+        nnn: implies(B in image_sets(f, D), 0 <= image_measure(f, m, B)) = nn
+    for A in tsets:
+        for B in tsets:
+            if A in image_sets(f, D):
+                ai: A in image_sets(f, D)
+                if B in image_sets(f, D):
+                    bi: B in image_sets(f, D)
+                    pa: P(A) in D = by(auto, L.ae_image_mem(D, f, A), ai)
+                    pb: P(B) in D = by(auto, L.ae_image_mem(D, f, B), bi)
+                    pd: diff(P(A), P(B)) in D = L.measure_diff(h, pa, pb)
+                    for w in a:
+                        q1: (w in P(diff(A, B))) == (f(w) in diff(A, B)) = L.member_collect
+                        q2: (f(w) in diff(A, B)) == ((f(w) in A) & ~(f(w) in B)) = L.member_diff
+                        q3: (w in diff(P(A), P(B))) == ((w in P(A)) & ~(w in P(B))) = L.member_diff
+                        q4: (w in P(A)) == (f(w) in A) = L.member_collect
+                        q5: (w in P(B)) == (f(w) in B) = L.member_collect
+                        q6: (w in P(diff(A, B))) == (w in diff(P(A), P(B))) = by(auto, q1, q2, q3, q4, q5)
+                    q7: P(diff(A, B)) == diff(P(A), P(B)) = L.member_ext(q6)
+                    y6: diff(A, B) in image_sets(f, D) = by(auto, L.ae_image_mem(D, f, diff(A, B)), q7, pd)
+                df1: implies(B in image_sets(f, D), diff(A, B) in image_sets(f, D)) = auto
+            df2: implies(A in image_sets(f, D), implies(B in image_sets(f, D), diff(A, B) in image_sets(f, D))) = auto
+    for S in tsetseqs:
+        if all(S(n) in image_sets(f, D) for n in nat):
+            s1: all(S(n) in image_sets(f, D) for n in nat)
+            if all(implies((w in S(i)) & (w in S(j)), i == j) for i in nat for j in nat for w in b):
+                s2: all(implies((w in S(i)) & (w in S(j)), i == j) for i in nat for j in nat for w in b)
+                if any(all(psum(lambda n: image_measure(f, m, S(n)), k) <= c for k in nat) for c in real):
+                    c, hc = choose(any(all(psum(lambda n: image_measure(f, m, S(n)), k) <= c for k in nat) for c in real))
+
+                    def T(n: nat):
+                        return P(S(n))
+
+                    for n in nat:
+                        s3: S(n) in image_sets(f, D) = s1
+                        tD: T(n) in D = by(auto, L.ae_image_mem(D, f, S(n)), s3)
+                        tv: image_measure(f, m, S(n)) == m(T(n)) = L.image_measure_def
+                    for i in nat:
+                        for j in nat:
+                            for v in a:
+                                t1: (v in T(i)) == (f(v) in S(i)) = L.member_collect
+                                t2: (v in T(j)) == (f(v) in S(j)) = L.member_collect
+                                if (v in T(i)) & (v in T(j)):
+                                    c0: (v in T(i)) & (v in T(j))
+                                    q1: f(v) in S(i) = by(auto, t1, c0)
+                                    q2: f(v) in S(j) = by(auto, t2, c0)
+                                    both = L.conjI(q1, q2)
+                                    r0: i == j = by(s2, both)
+                                t4: implies((v in T(i)) & (v in T(j)), i == j) = r0
+                    for k in nat:
+                        for n in nat:
+                            cg: implies(n < k, image_measure(f, m, S(n)) == m(T(n))) = by(auto, tv)
+                        e1: psum(lambda n: image_measure(f, m, S(n)), k) == psum(lambda n: m(T(n)), k) = L.psum_cong(cg)
+                        hk: psum(lambda n: image_measure(f, m, S(n)), k) <= c = hc
+                        bk: psum(lambda n: m(T(n)), k) <= c = by(e1, hk)
+                    bd: any(all(psum(lambda n: m(T(n)), k) <= e for k in nat) for e in real) = by(bk, witness=c)
+                    U = {w for w in a if any(w in T(n) for n in nat)}
+                    V = {y for y in b if any(y in S(n) for n in nat)}
+                    ad: all(implies(all(Q(n) in D for n in nat), implies(all(implies((w in Q(i)) & (w in Q(j)), i == j) for i in nat for j in nat for w in a), implies(any(all(psum(lambda n: m(Q(n)), k) <= e for k in nat) for e in real), ({w for w in a if any(w in Q(n) for n in nat)} in D) & seq_lim(psum(lambda n: m(Q(n))), m({w for w in a if any(w in Q(n) for n in nat)}))))) for Q in setseqs) = L.conjD2(L.conjD2(L.conjD2(L.conjD2(d))))
+                    ta: all(T(n) in D for n in nat) = tD
+                    td: all(implies((w in T(i)) & (w in T(j)), i == j) for i in nat for j in nat for w in a) = t4
+                    ms: (U in D) & seq_lim(psum(lambda n: m(T(n))), m(U)) = by(auto, ad, ta, td, bd)
+                    uD: U in D = L.conjD1(ms)
+                    lim: seq_lim(psum(lambda n: m(T(n))), m(U)) = L.conjD2(ms)
+                    for w in a:
+                        r1: (w in P(V)) == (f(w) in V) = L.member_collect
+                        r2: (f(w) in V) == any(f(w) in S(n) for n in nat) = L.member_collect
+                        r3: (w in U) == any(w in T(n) for n in nat) = L.member_collect
+                        for n in nat:
+                            r4: (w in T(n)) == (f(w) in S(n)) = L.member_collect
+                        r5: any(w in T(n) for n in nat) == any(f(w) in S(n) for n in nat) = by(blast, r4)
+                        r6: (w in P(V)) == (w in U) = by(auto, r1, r2, r3, r5)
+                    pv: P(V) == U = L.member_ext(r6)
+                    vi: V in image_sets(f, D) = by(auto, L.ae_image_mem(D, f, V), pv, uD)
+                    vm0: image_measure(f, m, V) == m(P(V)) = L.image_measure_def
+                    vm: m(U) == image_measure(f, m, V) = by(vm0, pv)
+                    for k in nat:
+                        for n in nat:
+                            im: image_measure(f, m, S(n)) == m(T(n)) = L.image_measure_def
+                            im2: m(T(n)) == image_measure(f, m, S(n)) = by(im)
+                            cg2: implies(n < k, m(T(n)) == image_measure(f, m, S(n))) = by(auto, im2)
+                        e3: psum(lambda n: m(T(n)), k) == psum(lambda n: image_measure(f, m, S(n)), k) = L.psum_cong(cg2)
+                    lm: seq_lim(psum(lambda n: m(T(n))), image_measure(f, m, V)) = by(vm, lim)
+                    fl: seq_lim(psum(lambda n: image_measure(f, m, S(n))), image_measure(f, m, V)) = L.seq_lim_same(lm, e3, v=psum(lambda n: image_measure(f, m, S(n))))
+                    res: (V in image_sets(f, D)) & seq_lim(psum(lambda n: image_measure(f, m, S(n))), image_measure(f, m, V)) = L.conjI(vi, fl)
+                t5: implies(any(all(psum(lambda n: image_measure(f, m, S(n)), k) <= c for k in nat) for c in real), ({y for y in b if any(y in S(n) for n in nat)} in image_sets(f, D)) & seq_lim(psum(lambda n: image_measure(f, m, S(n))), image_measure(f, m, {y for y in b if any(y in S(n) for n in nat)}))) = auto
+            t6: implies(all(implies((w in S(i)) & (w in S(j)), i == j) for i in nat for j in nat for w in b), implies(any(all(psum(lambda n: image_measure(f, m, S(n)), k) <= c for k in nat) for c in real), ({y for y in b if any(y in S(n) for n in nat)} in image_sets(f, D)) & seq_lim(psum(lambda n: image_measure(f, m, S(n))), image_measure(f, m, {y for y in b if any(y in S(n) for n in nat)})))) = auto
+        t7: implies(all(S(n) in image_sets(f, D) for n in nat), implies(all(implies((w in S(i)) & (w in S(j)), i == j) for i in nat for j in nat for w in b), implies(any(all(psum(lambda n: image_measure(f, m, S(n)), k) <= c for k in nat) for c in real), ({y for y in b if any(y in S(n) for n in nat)} in image_sets(f, D)) & seq_lim(psum(lambda n: image_measure(f, m, S(n))), image_measure(f, m, {y for y in b if any(y in S(n) for n in nat)}))))) = auto
+    r = L.conjI(ei, L.conjI(iz, L.conjI(nnn, L.conjI(df2, t7))))
+    return by(L.is_measure_def, r)
+
+
+@theorem(theory='convergence_theorems')
+def ae_image_level(D: Set[Set[a]], f: Fn[a, b], g: Fn[b, real], c: real):
+    "A level of g has finite measure in the image exactly when the level of g after f does."
+    show(({y for y in b if c <= g(y)} in image_sets(f, D)) == ({w for w in a if c <= g(f(w))} in D))
+    A = {y for y in b if c <= g(y)}
+    for w in a:
+        q1: (w in {w for w in a if f(w) in A}) == (f(w) in A) = L.member_collect
+        q2: (f(w) in A) == (c <= g(f(w))) = L.member_collect
+        q3: (w in {w for w in a if c <= g(f(w))}) == (c <= g(f(w))) = L.member_collect
+        q4: (w in {w for w in a if f(w) in A}) == (w in {w for w in a if c <= g(f(w))}) = by(auto, q1, q2, q3)
+    e: {w for w in a if f(w) in A} == {w for w in a if c <= g(f(w))} = L.member_ext(q4)
+    i: (A in image_sets(f, D)) == ({w for w in a if f(w) in A} in D) = L.ae_image_mem
+    return by(i, e)
+
+
+@theorem(theory='convergence_theorems')
+def ae_image_stair(D: Set[Set[a]], m: "'a set ⇒ real", f: Fn[a, b], g: Fn[b, real], d: real, K: nat):
+    "A step function of g has the same integral under the image as the step function of g after f."
+    h, d0, lv = given(is_measure(D, m), 0 < d, all(implies(0 < c, {w for w in a if c <= g(f(w))} in D) for c in real))
+    show(any(has_lebesgue_integral(D, m, lambda w: psum(lambda i: d if real(Suc(i)) * d <= g(f(w)) else 0, K), t)
+             and has_lebesgue_integral(image_sets(f, D), image_measure(f, m), lambda y: psum(lambda i: d if real(Suc(i)) * d <= g(y) else 0, K), t) for t in real))
+
+    def E(i: nat):
+        return {w for w in a if real(Suc(i)) * d <= g(f(w))}
+
+    def F(i: nat):
+        return {y for y in b if real(Suc(i)) * d <= g(y)}
+
+    def p(i: nat):
+        return d * m(E(i))
+
+    hi: is_measure(image_sets(f, D), image_measure(f, m)) = L.is_measure_image(h)
+    dn: 0 <= d = linarith(d0)
+    for i in nat:
+        n0: 0 <= real(i) = linarith
+        si: real(Suc(i)) == real(i) + 1 = L.real_of_nat_Suc
+        k1: 0 < real(Suc(i)) = linarith(n0, si)
+        k2: 0 < real(Suc(i)) * d = L.real_lt_mul(k1, d0)
+        eD: E(i) in D = by(auto, lv, k2)
+        fD: F(i) in image_sets(f, D) = by(auto, L.ae_image_level(D, f, g, real(Suc(i)) * d), eD)
+        ie: has_lebesgue_integral(D, m, lambda w: d if w in E(i) else 0, p(i)) = L.lebesgue_integral_indicator(h, eD, dn)
+        v1: image_measure(f, m, F(i)) == m({w for w in a if f(w) in F(i)}) = L.image_measure_def
+        for w in a:
+            r1: (w in {w for w in a if f(w) in F(i)}) == (f(w) in F(i)) = L.member_collect
+            r2: (f(w) in F(i)) == (real(Suc(i)) * d <= g(f(w))) = L.member_collect
+            r3: (w in E(i)) == (real(Suc(i)) * d <= g(f(w))) = L.member_collect
+            r4: (w in {w for w in a if f(w) in F(i)}) == (w in E(i)) = by(auto, r1, r2, r3)
+        v2: {w for w in a if f(w) in F(i)} == E(i) = L.member_ext(r4)
+        v3: d * image_measure(f, m, F(i)) == p(i) = by(v1, v2)
+        fi0 = L.lebesgue_integral_indicator(hi, fD, dn)
+        for y in b:
+            s0: (d if y in F(i) else 0) == (d if y in F(i) else 0) = L.eq_refl
+        fi: has_lebesgue_integral(image_sets(f, D), image_measure(f, m), lambda y: d if y in F(i) else 0, p(i)) = L.lint_same(fi0, s0, v3)
+
+    def X1(i: nat, w: a):
+        return d if w in E(i) else 0
+
+    def Y1(i: nat, y: b):
+        return d if y in F(i) else 0
+
+    for i in nat:
+        x1: has_lebesgue_integral(D, m, X1(i), p(i)) = ie
+        y1: has_lebesgue_integral(image_sets(f, D), image_measure(f, m), Y1(i), p(i)) = fi
+    s1 = L.ae_psum_integral(h, x1, k=K)
+    s2 = L.ae_psum_integral(hi, y1, k=K)
+    for w in a:
+        for i in nat:
+            c1: (w in E(i)) == (real(Suc(i)) * d <= g(f(w))) = L.member_collect
+            c2: X1(i, w) == (d if real(Suc(i)) * d <= g(f(w)) else 0) = by(c1)
+            cg: implies(i < K, X1(i, w) == (d if real(Suc(i)) * d <= g(f(w)) else 0)) = by(auto, c2)
+        c3: psum(lambda i: X1(i, w), K) == psum(lambda i: d if real(Suc(i)) * d <= g(f(w)) else 0, K) = L.psum_cong(cg)
+    for y in b:
+        for i in nat:
+            c1: (y in F(i)) == (real(Suc(i)) * d <= g(y)) = L.member_collect
+            c2: Y1(i, y) == (d if real(Suc(i)) * d <= g(y) else 0) = by(c1)
+            cg: implies(i < K, Y1(i, y) == (d if real(Suc(i)) * d <= g(y) else 0)) = by(auto, c2)
+        c4: psum(lambda i: Y1(i, y), K) == psum(lambda i: d if real(Suc(i)) * d <= g(y) else 0, K) = L.psum_cong(cg)
+    ev: psum(p, K) == psum(p, K) = L.eq_refl
+    t1: has_lebesgue_integral(D, m, lambda w: psum(lambda i: d if real(Suc(i)) * d <= g(f(w)) else 0, K), psum(p, K)) = L.lint_same(s1, c3, ev)
+    t2: has_lebesgue_integral(image_sets(f, D), image_measure(f, m), lambda y: psum(lambda i: d if real(Suc(i)) * d <= g(y) else 0, K), psum(p, K)) = L.lint_same(s2, c4, ev)
+    both = L.conjI(t1, t2)
+    return by(both, witness=psum(p, K))
+
+
+@theorem(theory='convergence_theorems')
+def ae_image_le(D: Set[Set[a]], m: "'a set ⇒ real", f: Fn[a, b], g: Fn[b, real], d: real, K: nat, t: real):
+    "A step function built from g stays below g where g is nonnegative."
+    d0, pos = given(0 < d, all(0 <= g(y) for y in b))
+    show(all((psum(lambda i: d if real(Suc(i)) * d <= g(y) else 0, K) <= g(y))
+             and implies(g(y) <= real(K) * d, g(y) - d <= psum(lambda i: d if real(Suc(i)) * d <= g(y) else 0, K))
+             and (0 <= psum(lambda i: d if real(Suc(i)) * d <= g(y) else 0, K)) for y in b))
+    for y in b:
+        g0: 0 <= g(y) = pos
+        for i in nat:
+            q1: implies(real(Suc(i)) * d < g(y), real(Suc(i)) * d <= g(y)) = by(arith)
+            q2: implies(real(Suc(i)) * d <= g(y), real(Suc(i)) * d <= g(y)) = auto
+        st = L.cond_stair(g0, d0, q1, q2, N=K)
+        a0: 0 <= psum(lambda i: d if real(Suc(i)) * d <= g(y) else 0, K) = L.conjD1(st)
+        a1: psum(lambda i: d if real(Suc(i)) * d <= g(y) else 0, K) <= g(y) = L.conjD1(L.conjD2(st))
+        a2: implies(g(y) <= real(K) * d, g(y) - d <= psum(lambda i: d if real(Suc(i)) * d <= g(y) else 0, K)) = L.conjD2(L.conjD2(L.conjD2(L.conjD2(st))))
+        res: (psum(lambda i: d if real(Suc(i)) * d <= g(y) else 0, K) <= g(y)) and implies(g(y) <= real(K) * d, g(y) - d <= psum(lambda i: d if real(Suc(i)) * d <= g(y) else 0, K)) and (0 <= psum(lambda i: d if real(Suc(i)) * d <= g(y) else 0, K)) = L.conjI(a1, L.conjI(a2, a0))
+
+
+@theorem(theory='convergence_theorems')
+def ae_image_nonneg_back(D: Set[Set[a]], m: "'a set ⇒ real", f: Fn[a, b], g: Fn[b, real], r: real):
+    "A nonnegative g with g after f integrable is integrable under the image, with an integral that is no larger."
+    h, pos, hr = given(is_measure(D, m), all(0 <= g(y) for y in b),
+        has_lebesgue_integral(D, m, lambda w: g(f(w)), r))
+    show(any(has_lebesgue_integral(image_sets(f, D), image_measure(f, m), g, z) and (z <= r) for z in real))
+    hi: is_measure(image_sets(f, D), image_measure(f, m)) = L.is_measure_image(h)
+    hd = L.has_lebesgue_integral_def(hr)
+    lv0: level_sets(D, lambda w: g(f(w))) = L.conjD1(L.conjD2(hd))
+    ld: all(implies(0 < c, ({w for w in a if c <= g(f(w))} in D) & ({w for w in a if g(f(w)) <= -c} in D)) for c in real) = L.level_sets_def(lv0)
+    for c in real:
+        if 0 < c:
+            c0: 0 < c
+            l1: ({w for w in a if c <= g(f(w))} in D) & ({w for w in a if g(f(w)) <= -c} in D) = by(ld, c0)
+            l3: {w for w in a if c <= g(f(w))} in D = L.conjD1(l1)
+            eq = L.ae_image_level(D, f, g, c)
+            l4: {y for y in b if c <= g(y)} in image_sets(f, D) = by(eq, l3)
+        lv: implies(0 < c, {w for w in a if c <= g(f(w))} in D) = l3
+        lvi: implies(0 < c, {y for y in b if c <= g(y)} in image_sets(f, D)) = l4
+
+    def X(n: nat, w: a):
+        return psum(lambda i: 1 / (real(n) + 1) if real(Suc(i)) * (1 / (real(n) + 1)) <= g(f(w)) else 0, Suc(n) * Suc(n))
+
+    def Y(n: nat, y: b):
+        return psum(lambda i: 1 / (real(n) + 1) if real(Suc(i)) * (1 / (real(n) + 1)) <= g(y) else 0, Suc(n) * Suc(n))
+
+    def p(n: nat):
+        return lebesgue_integral(image_sets(f, D), image_measure(f, m), lambda y: Y(n, y))
+
+    for n in nat:
+        n0: 0 <= real(n) = linarith
+        n1: 0 < real(n) + 1 = linarith(n0)
+        o1: 0 < 1 = linarith
+        d0: 0 < 1 / (real(n) + 1) = L.real_lt_div(o1, n1)
+        ex = L.ae_image_stair(h, d0, lv, g=g, K=Suc(n) * Suc(n))
+        t, ht = choose(ex)
+        hx0: has_lebesgue_integral(D, m, lambda w: X(n, w), t) = L.conjD1(ht)
+        hy0: has_lebesgue_integral(image_sets(f, D), image_measure(f, m), lambda y: Y(n, y), t) = L.conjD2(ht)
+        pe: p(n) == t = L.lebesgue_integral_eq(hy0)
+        hx: has_lebesgue_integral(D, m, lambda w: X(n, w), p(n)) = by(pe, hx0)
+        hy: has_lebesgue_integral(image_sets(f, D), image_measure(f, m), lambda y: Y(n, y), p(n)) = by(pe, hy0)
+        bd = L.ae_image_le(d0, pos, g=g, K=Suc(n) * Suc(n))
+        for w in a:
+            bz: (Y(n, f(w)) <= g(f(w))) and implies(g(f(w)) <= real(Suc(n) * Suc(n)) * (1 / (real(n) + 1)), g(f(w)) - 1 / (real(n) + 1) <= Y(n, f(w))) and (0 <= Y(n, f(w))) = bd
+            z1: X(n, w) <= g(f(w)) = L.conjD1(bz)
+        le: p(n) <= r = L.lebesgue_integral_mono(hx, hr, z1)
+        for y in b:
+            by0: (Y(n, y) <= g(y)) and implies(g(y) <= real(Suc(n) * Suc(n)) * (1 / (real(n) + 1)), g(y) - 1 / (real(n) + 1) <= Y(n, y)) and (0 <= Y(n, y)) = bd
+            x0: 0 <= Y(n, y) = by(by0)
+        az: almost_everywhere(image_sets(f, D), image_measure(f, m), lambda y: 0 <= Y(n, y)) = L.ae_all(hi, x0, Q=lambda y: 0 <= Y(n, y))
+
+    for y in b:
+        gp: 0 <= g(y) = pos
+    rz: random_var(measurable_sets(image_sets(f, D)), g) = L.ae_levels_rv(hi, gp, lvi)
+    for y in b:
+        ar = L.real_arch_simple(x=g(y))
+        K, hK = choose(ar)
+        for n in nat:
+            if K <= n:
+                kn: K <= n
+                n0: 0 <= real(n) = linarith
+                n1: 0 < real(n) + 1 = linarith(n0)
+                nz: ~(real(n) + 1 == 0) = linarith(n1)
+                o1: 0 < 1 = linarith
+                d0: 0 < 1 / (real(n) + 1) = L.real_lt_div(o1, n1)
+                kr: real(K) <= real(n) = by(L.real_of_nat_le, kn)
+                sq: real(Suc(n) * Suc(n)) * (1 / (real(n) + 1)) == real(n) + 1 = L.cond_square_step
+                gk: g(y) <= real(Suc(n) * Suc(n)) * (1 / (real(n) + 1)) = by(arith, sq, kr, hK)
+                bd = L.ae_image_le(d0, pos, g=g, K=Suc(n) * Suc(n))
+                bw: (Y(n, y) <= g(y)) and implies(g(y) <= real(Suc(n) * Suc(n)) * (1 / (real(n) + 1)), g(y) - 1 / (real(n) + 1) <= Y(n, y)) and (0 <= Y(n, y)) = bd
+                up: Y(n, y) <= g(y) = L.conjD1(bw)
+                imp: implies(g(y) <= real(Suc(n) * Suc(n)) * (1 / (real(n) + 1)), g(y) - 1 / (real(n) + 1) <= Y(n, y)) = L.conjD1(L.conjD2(bw))
+                lo: g(y) - 1 / (real(n) + 1) <= Y(n, y) = by(auto, imp, gk)
+                pair: (g(y) - 1 / (real(n) + 1) <= Y(n, y)) & (Y(n, y) <= g(y)) = L.conjI(lo, up)
+            cl: implies(K <= n, (g(y) - 1 / (real(n) + 1) <= Y(n, y)) & (Y(n, y) <= g(y))) = pair
+        cv: seq_lim(lambda n: Y(n, y), g(y)) = L.cond_close_limit(cl)
+    lim: almost_everywhere(image_sets(f, D), image_measure(f, m), lambda y: seq_lim(lambda n: Y(n, y), g(y))) = L.ae_all(hi, cv, Q=lambda y: seq_lim(lambda n: Y(n, y), g(y)))
+    for d in real:
+        if r < d:
+            rd: r < d
+            for M in nat:
+                k0: M <= M = linarith
+                q1: p(M) <= r = le
+                q2: p(M) <= d = linarith(q1, rd)
+                ev: any((M <= n) and (p(n) <= d) for n in nat) = by(L.conjI(k0, q2), witness=M)
+        oft: implies(r < d, all(any((M <= n) and (p(n) <= d) for n in nat) for M in nat)) = ev
+    return L.fatou_limit(hi, hy, az, rz, lim, oft, X=Y, p=p, Z=g, c=r)
+
+
+@theorem(theory='convergence_theorems')
+def ae_image_nonneg(D: Set[Set[a]], m: "'a set ⇒ real", f: Fn[a, b], g: Fn[b, real], r: real):
+    "A nonnegative function that is integrable under the image has, after f, an integral that is no larger."
+    h, pos, hr = given(is_measure(D, m), all(0 <= g(y) for y in b),
+        has_lebesgue_integral(image_sets(f, D), image_measure(f, m), g, r))
+    show(any(has_lebesgue_integral(D, m, lambda w: g(f(w)), z) and (z <= r) for z in real))
+    hi: is_measure(image_sets(f, D), image_measure(f, m)) = L.is_measure_image(h)
+    hd = L.has_lebesgue_integral_def(hr)
+    lv0: level_sets(image_sets(f, D), g) = L.conjD1(L.conjD2(hd))
+    ld: all(implies(0 < c, ({y for y in b if c <= g(y)} in image_sets(f, D)) & ({y for y in b if g(y) <= -c} in image_sets(f, D))) for c in real) = L.level_sets_def(lv0)
+    for c in real:
+        if 0 < c:
+            c0: 0 < c
+            l1: ({y for y in b if c <= g(y)} in image_sets(f, D)) & ({y for y in b if g(y) <= -c} in image_sets(f, D)) = by(ld, c0)
+            l2: {y for y in b if c <= g(y)} in image_sets(f, D) = L.conjD1(l1)
+            eq = L.ae_image_level(D, f, g, c)
+            l3: {w for w in a if c <= g(f(w))} in D = by(eq, l2)
+        lv: implies(0 < c, {w for w in a if c <= g(f(w))} in D) = l3
+
+    def X(n: nat, w: a):
+        return psum(lambda i: 1 / (real(n) + 1) if real(Suc(i)) * (1 / (real(n) + 1)) <= g(f(w)) else 0, Suc(n) * Suc(n))
+
+    def Y(n: nat, y: b):
+        return psum(lambda i: 1 / (real(n) + 1) if real(Suc(i)) * (1 / (real(n) + 1)) <= g(y) else 0, Suc(n) * Suc(n))
+
+    def p(n: nat):
+        return lebesgue_integral(D, m, lambda w: X(n, w))
+
+    for n in nat:
+        n0: 0 <= real(n) = linarith
+        n1: 0 < real(n) + 1 = linarith(n0)
+        o1: 0 < 1 = linarith
+        d0: 0 < 1 / (real(n) + 1) = L.real_lt_div(o1, n1)
+        ex = L.ae_image_stair(h, d0, lv, g=g, K=Suc(n) * Suc(n))
+        t, ht = choose(ex)
+        hx0: has_lebesgue_integral(D, m, lambda w: X(n, w), t) = L.conjD1(ht)
+        hy0: has_lebesgue_integral(image_sets(f, D), image_measure(f, m), lambda y: Y(n, y), t) = L.conjD2(ht)
+        pe: p(n) == t = L.lebesgue_integral_eq(hx0)
+        hx: has_lebesgue_integral(D, m, lambda w: X(n, w), p(n)) = by(pe, hx0)
+        hy: has_lebesgue_integral(image_sets(f, D), image_measure(f, m), lambda y: Y(n, y), p(n)) = by(pe, hy0)
+        bd = L.ae_image_le(d0, pos, g=g, K=Suc(n) * Suc(n))
+        for y in b:
+            by0: (Y(n, y) <= g(y)) and implies(g(y) <= real(Suc(n) * Suc(n)) * (1 / (real(n) + 1)), g(y) - 1 / (real(n) + 1) <= Y(n, y)) and (0 <= Y(n, y)) = bd
+            z1: Y(n, y) <= g(y) = L.conjD1(by0)
+        le: p(n) <= r = L.lebesgue_integral_mono(hy, hr, z1)
+        for w in a:
+            bw: (Y(n, f(w)) <= g(f(w))) and implies(g(f(w)) <= real(Suc(n) * Suc(n)) * (1 / (real(n) + 1)), g(f(w)) - 1 / (real(n) + 1) <= Y(n, f(w))) and (0 <= Y(n, f(w))) = bd
+            x0: 0 <= X(n, w) = by(bw)
+        az: almost_everywhere(D, m, lambda w: 0 <= X(n, w)) = L.ae_all(h, x0, Q=lambda w: 0 <= X(n, w))
+
+    for w in a:
+        gp: 0 <= g(f(w)) = pos
+    rz: random_var(measurable_sets(D), lambda w: g(f(w))) = L.ae_levels_rv(h, gp, lv)
+    for w in a:
+        ar = L.real_arch_simple(x=g(f(w)))
+        K, hK = choose(ar)
+        for n in nat:
+            if K <= n:
+                kn: K <= n
+                n0: 0 <= real(n) = linarith
+                n1: 0 < real(n) + 1 = linarith(n0)
+                nz: ~(real(n) + 1 == 0) = linarith(n1)
+                o1: 0 < 1 = linarith
+                d0: 0 < 1 / (real(n) + 1) = L.real_lt_div(o1, n1)
+                kr: real(K) <= real(n) = by(L.real_of_nat_le, kn)
+                sq: real(Suc(n) * Suc(n)) * (1 / (real(n) + 1)) == real(n) + 1 = L.cond_square_step
+                gk: g(f(w)) <= real(Suc(n) * Suc(n)) * (1 / (real(n) + 1)) = by(arith, sq, kr, hK)
+                bd = L.ae_image_le(d0, pos, g=g, K=Suc(n) * Suc(n))
+                bw: (Y(n, f(w)) <= g(f(w))) and implies(g(f(w)) <= real(Suc(n) * Suc(n)) * (1 / (real(n) + 1)), g(f(w)) - 1 / (real(n) + 1) <= Y(n, f(w))) and (0 <= Y(n, f(w))) = bd
+                up: Y(n, f(w)) <= g(f(w)) = L.conjD1(bw)
+                imp: implies(g(f(w)) <= real(Suc(n) * Suc(n)) * (1 / (real(n) + 1)), g(f(w)) - 1 / (real(n) + 1) <= Y(n, f(w))) = L.conjD1(L.conjD2(bw))
+                lo: g(f(w)) - 1 / (real(n) + 1) <= Y(n, f(w)) = by(auto, imp, gk)
+                pair: (g(f(w)) - 1 / (real(n) + 1) <= X(n, w)) & (X(n, w) <= g(f(w))) = L.conjI(lo, up)
+            cl: implies(K <= n, (g(f(w)) - 1 / (real(n) + 1) <= X(n, w)) & (X(n, w) <= g(f(w)))) = pair
+        cv: seq_lim(lambda n: X(n, w), g(f(w))) = L.cond_close_limit(cl)
+    lim: almost_everywhere(D, m, lambda w: seq_lim(lambda n: X(n, w), g(f(w)))) = L.ae_all(h, cv, Q=lambda w: seq_lim(lambda n: X(n, w), g(f(w))))
+    for d in real:
+        if r < d:
+            rd: r < d
+            for M in nat:
+                k0: M <= M = linarith
+                q1: p(M) <= r = le
+                q2: p(M) <= d = linarith(q1, rd)
+                ev: any((M <= n) and (p(n) <= d) for n in nat) = by(L.conjI(k0, q2), witness=M)
+        oft: implies(r < d, all(any((M <= n) and (p(n) <= d) for n in nat) for M in nat)) = ev
+    return L.fatou_limit(h, hx, az, rz, lim, oft, X=X, p=p, Z=lambda w: g(f(w)), c=r)
+
+
+@theorem(theory='convergence_theorems')
+def ae_image_exact(D: Set[Set[a]], m: "'a set ⇒ real", f: Fn[a, b], g: Fn[b, real], r: real):
+    "For a nonnegative g the two integrals are the same."
+    h, pos = given(is_measure(D, m), all(0 <= g(y) for y in b))
+    show(has_lebesgue_integral(image_sets(f, D), image_measure(f, m), g, r) == has_lebesgue_integral(D, m, lambda w: g(f(w)), r))
+    if has_lebesgue_integral(image_sets(f, D), image_measure(f, m), g, r):
+        hr: has_lebesgue_integral(image_sets(f, D), image_measure(f, m), g, r)
+        e1 = L.ae_image_nonneg(h, pos, hr)
+        z, hz = choose(e1)
+        i1: has_lebesgue_integral(D, m, lambda w: g(f(w)), z) = L.conjD1(hz)
+        le1: z <= r = L.conjD2(hz)
+        e2 = L.ae_image_nonneg_back(h, pos, i1)
+        v, hv = choose(e2)
+        i2: has_lebesgue_integral(image_sets(f, D), image_measure(f, m), g, v) = L.conjD1(hv)
+        le2: v <= z = L.conjD2(hv)
+        u: v == r = L.lebesgue_integral_unique(i2, hr)
+        eq: r == z = linarith(le1, le2, u)
+        res: has_lebesgue_integral(D, m, lambda w: g(f(w)), r) = by(eq, i1)
+    one: implies(has_lebesgue_integral(image_sets(f, D), image_measure(f, m), g, r), has_lebesgue_integral(D, m, lambda w: g(f(w)), r)) = res
+    if has_lebesgue_integral(D, m, lambda w: g(f(w)), r):
+        hr2: has_lebesgue_integral(D, m, lambda w: g(f(w)), r)
+        e3 = L.ae_image_nonneg_back(h, pos, hr2)
+        z, hz = choose(e3)
+        i3: has_lebesgue_integral(image_sets(f, D), image_measure(f, m), g, z) = L.conjD1(hz)
+        le3: z <= r = L.conjD2(hz)
+        e4 = L.ae_image_nonneg(h, pos, i3)
+        v, hv = choose(e4)
+        i4: has_lebesgue_integral(D, m, lambda w: g(f(w)), v) = L.conjD1(hv)
+        le4: v <= z = L.conjD2(hv)
+        u2: v == r = L.lebesgue_integral_unique(i4, hr2)
+        eq2: r == z = linarith(le3, le4, u2)
+        res2: has_lebesgue_integral(image_sets(f, D), image_measure(f, m), g, r) = by(eq2, i3)
+    two: implies(has_lebesgue_integral(D, m, lambda w: g(f(w)), r), has_lebesgue_integral(image_sets(f, D), image_measure(f, m), g, r)) = res2
+    return L.iffI(one, two)
+
+
+@theorem(theory='convergence_theorems')
+def ae_parts(D: Set[Set[a]], m: "'a set ⇒ real", X: Fn[a, real], r: real):
+    "The positive and negative parts of an integrable function are integrable."
+    hr = given(has_lebesgue_integral(D, m, X, r))
+    show(any(has_lebesgue_integral(D, m, lambda w: (abs(X(w)) + X(w)) / 2, (s + r) / 2)
+             and has_lebesgue_integral(D, m, lambda w: (abs(X(w)) - X(w)) / 2, (s - r) / 2) for s in real))
+    ex = L.lebesgue_integral_abs(hr)
+    s, hs = choose(ex)
+    ha: has_lebesgue_integral(D, m, lambda w: abs(X(w)), s) = L.conjD1(hs)
+    sm = L.lebesgue_integral_add(ha, hr)
+    df = L.lebesgue_integral_sub(ha, hr)
+    sm2 = L.lebesgue_integral_scale(sm, c=1 / 2)
+    df2 = L.lebesgue_integral_scale(df, c=1 / 2)
+    for w in a:
+        q1: 1 / 2 * (abs(X(w)) + X(w)) == (abs(X(w)) + X(w)) / 2 = ring
+        q2: 1 / 2 * (abs(X(w)) - X(w)) == (abs(X(w)) - X(w)) / 2 = ring
+    v1: 1 / 2 * (s + r) == (s + r) / 2 = ring
+    v2: 1 / 2 * (s - r) == (s - r) / 2 = ring
+    p1: has_lebesgue_integral(D, m, lambda w: (abs(X(w)) + X(w)) / 2, (s + r) / 2) = L.lint_same(sm2, q1, v1)
+    p2: has_lebesgue_integral(D, m, lambda w: (abs(X(w)) - X(w)) / 2, (s - r) / 2) = L.lint_same(df2, q2, v2)
+    both = L.conjI(p1, p2)
+    return by(both, witness=s)
+
+
+@theorem(theory='convergence_theorems')
+def lebesgue_integral_image(D: Set[Set[a]], m: "'a set ⇒ real", f: Fn[a, b], g: Fn[b, real], r: real):
+    "Change of variables: g has integral r under the image measure exactly when g after f has integral r (Tao, Exercise 1.4.38)."
+    h = given(is_measure(D, m))
+    show(has_lebesgue_integral(image_sets(f, D), image_measure(f, m), g, r) == has_lebesgue_integral(D, m, lambda w: g(f(w)), r))
+
+    def P(y: b):
+        return (abs(g(y)) + g(y)) / 2
+
+    def N(y: b):
+        return (abs(g(y)) - g(y)) / 2
+
+    for y in b:
+        p0: 0 <= P(y) = by(arith)
+        n0: 0 <= N(y) = by(arith)
+        dd: P(y) - N(y) == g(y) = by(arith)
+    if has_lebesgue_integral(image_sets(f, D), image_measure(f, m), g, r):
+        hr: has_lebesgue_integral(image_sets(f, D), image_measure(f, m), g, r)
+        ex = L.ae_parts(hr)
+        s, hs = choose(ex)
+        a1: has_lebesgue_integral(image_sets(f, D), image_measure(f, m), P, (s + r) / 2) = L.conjD1(hs)
+        a2: has_lebesgue_integral(image_sets(f, D), image_measure(f, m), N, (s - r) / 2) = L.conjD2(hs)
+        e1 = L.ae_image_exact(h, p0, f=f, g=P, r=(s + r) / 2)
+        e2 = L.ae_image_exact(h, n0, f=f, g=N, r=(s - r) / 2)
+        b1: has_lebesgue_integral(D, m, lambda w: P(f(w)), (s + r) / 2) = by(e1, a1)
+        b2: has_lebesgue_integral(D, m, lambda w: N(f(w)), (s - r) / 2) = by(e2, a2)
+        su = L.lebesgue_integral_sub(b1, b2)
+        for w in a:
+            q: P(f(w)) - N(f(w)) == g(f(w)) = dd
+        v: (s + r) / 2 - (s - r) / 2 == r = ring
+        res: has_lebesgue_integral(D, m, lambda w: g(f(w)), r) = L.lint_same(su, q, v)
+    one: implies(has_lebesgue_integral(image_sets(f, D), image_measure(f, m), g, r), has_lebesgue_integral(D, m, lambda w: g(f(w)), r)) = res
+    if has_lebesgue_integral(D, m, lambda w: g(f(w)), r):
+        hr2: has_lebesgue_integral(D, m, lambda w: g(f(w)), r)
+        ex2 = L.ae_parts(hr2)
+        s, hs = choose(ex2)
+        c1: has_lebesgue_integral(D, m, lambda w: P(f(w)), (s + r) / 2) = L.conjD1(hs)
+        c2: has_lebesgue_integral(D, m, lambda w: N(f(w)), (s - r) / 2) = L.conjD2(hs)
+        e3 = L.ae_image_exact(h, p0, f=f, g=P, r=(s + r) / 2)
+        e4 = L.ae_image_exact(h, n0, f=f, g=N, r=(s - r) / 2)
+        d1: has_lebesgue_integral(image_sets(f, D), image_measure(f, m), P, (s + r) / 2) = by(e3, c1)
+        d2: has_lebesgue_integral(image_sets(f, D), image_measure(f, m), N, (s - r) / 2) = by(e4, c2)
+        su2 = L.lebesgue_integral_sub(d1, d2)
+        v2: (s + r) / 2 - (s - r) / 2 == r = ring
+        res2: has_lebesgue_integral(image_sets(f, D), image_measure(f, m), g, r) = L.lint_same(su2, dd, v2)
+    two: implies(has_lebesgue_integral(D, m, lambda w: g(f(w)), r), has_lebesgue_integral(image_sets(f, D), image_measure(f, m), g, r)) = res2
+    return L.iffI(one, two)
+
+
 # The statements of the theorems above, each stored after the one before it.
 NEW = [
     ('completion_measure',
@@ -2627,4 +3151,85 @@ NEW = [
                '⟶ (∀w. 0 ≤ X w) ',
                '   ⟶ is_measure (measurable_sets D) ',
                '        (λA. lebesgue_integral D m (λw. if w ∈ A then X w else 0))']}),
+    ('lebesgue_integral_density',
+     {'name': 'ae_image_mem',
+      'ty': 'thm',
+      'vars': {'B': "'b set", 'D': "'a set set", 'f': "'a ⇒ 'b"},
+      'prop': 'B ∈ image_sets f D ⟷ {w. f w ∈ B} ∈ D'}),
+    ('ae_image_mem',
+     {'name': 'is_measure_image',
+      'ty': 'thm',
+      'vars': {'D': "'a set set", 'f': "'a ⇒ 'b", 'm': "'a set ⇒ real"},
+      'prop': 'is_measure D m ⟶ is_measure (image_sets f D) (image_measure f m)'}),
+    ('is_measure_image',
+     {'name': 'ae_image_level',
+      'ty': 'thm',
+      'vars': {'D': "'a set set", 'c': 'real', 'f': "'a ⇒ 'b", 'g': "'b ⇒ real"},
+      'prop': '{y. c ≤ g y} ∈ image_sets f D ⟷ {w. c ≤ g (f w)} ∈ D'}),
+    ('ae_image_level',
+     {'name': 'ae_image_stair',
+      'ty': 'thm',
+      'vars': {'D': "'a set set",
+               'K': 'nat',
+               'd': 'real',
+               'f': "'a ⇒ 'b",
+               'g': "'b ⇒ real",
+               'm': "'a set ⇒ real"},
+      'prop': ['is_measure D m ',
+               '⟶ 0 < d ',
+               '   ⟶ (∀c. 0 < c ⟶ {w. c ≤ g (f w)} ∈ D) ',
+               '      ⟶ (∃t. has_lebesgue_integral D m ',
+               '              (λw. psum (λi. if of_nat (Suc i) * d ≤ g (f w) then d else 0) K) ',
+               '              t ∧ ',
+               '            has_lebesgue_integral (image_sets f D) (image_measure f m) ',
+               '              (λy. psum (λi. if of_nat (Suc i) * d ≤ g y then d else 0) K) ',
+               '              t)']}),
+    ('ae_image_stair',
+     {'name': 'ae_image_le',
+      'ty': 'thm',
+      'vars': {'K': 'nat', 'd': 'real', 'g': "'b ⇒ real"},
+      'prop': ['0 < d ',
+               '⟶ (∀y. 0 ≤ g y) ',
+               '   ⟶ (∀y. psum (λi. if of_nat (Suc i) * d ≤ g y then d else 0) K ≤ g y ∧ ',
+               '         (g y ≤ of_nat K * d ',
+               '          ⟶ g y - d ≤ psum (λi. if of_nat (Suc i) * d ≤ g y then d else 0) K) ∧ ',
+               '         0 ≤ psum (λi. if of_nat (Suc i) * d ≤ g y then d else 0) K)']}),
+    ('ae_image_le',
+     {'name': 'ae_image_nonneg_back',
+      'ty': 'thm',
+      'vars': {'D': "'a set set", 'f': "'a ⇒ 'b", 'g': "'b ⇒ real", 'm': "'a set ⇒ real", 'r': 'real'},
+      'prop': ['is_measure D m ',
+               '⟶ (∀y. 0 ≤ g y) ',
+               '   ⟶ has_lebesgue_integral D m (λw. g (f w)) r ',
+               '      ⟶ (∃z. has_lebesgue_integral (image_sets f D) (image_measure f m) g z ∧ z ≤ r)']}),
+    ('ae_image_nonneg_back',
+     {'name': 'ae_image_nonneg',
+      'ty': 'thm',
+      'vars': {'D': "'a set set", 'f': "'a ⇒ 'b", 'g': "'b ⇒ real", 'm': "'a set ⇒ real", 'r': 'real'},
+      'prop': ['is_measure D m ',
+               '⟶ (∀y. 0 ≤ g y) ',
+               '   ⟶ has_lebesgue_integral (image_sets f D) (image_measure f m) g r ',
+               '      ⟶ (∃z. has_lebesgue_integral D m (λw. g (f w)) z ∧ z ≤ r)']}),
+    ('ae_image_nonneg',
+     {'name': 'ae_image_exact',
+      'ty': 'thm',
+      'vars': {'D': "'a set set", 'f': "'a ⇒ 'b", 'g': "'b ⇒ real", 'm': "'a set ⇒ real", 'r': 'real'},
+      'prop': ['is_measure D m ',
+               '⟶ (∀y. 0 ≤ g y) ',
+               '   ⟶ has_lebesgue_integral (image_sets f D) (image_measure f m) g r ⟷ ',
+               '      has_lebesgue_integral D m (λw. g (f w)) r']}),
+    ('ae_image_exact',
+     {'name': 'ae_parts',
+      'ty': 'thm',
+      'vars': {'D': "'a set set", 'X': "'a ⇒ real", 'm': "'a set ⇒ real", 'r': 'real'},
+      'prop': ['has_lebesgue_integral D m X r ',
+               '⟶ (∃s. has_lebesgue_integral D m (λw. (abs (X w) + X w) / 2) ((s + r) / 2) ∧ ',
+               '      has_lebesgue_integral D m (λw. (abs (X w) - X w) / 2) ((s - r) / 2))']}),
+    ('ae_parts',
+     {'name': 'lebesgue_integral_image',
+      'ty': 'thm',
+      'vars': {'D': "'a set set", 'f': "'a ⇒ 'b", 'g': "'b ⇒ real", 'm': "'a set ⇒ real", 'r': 'real'},
+      'prop': ['is_measure D m ',
+               '⟶ has_lebesgue_integral (image_sets f D) (image_measure f m) g r ⟷ ',
+               '   has_lebesgue_integral D m (λw. g (f w)) r']}),
 ]
