@@ -3997,94 +3997,192 @@ def converges_in_measure_abs(D: Set[Set[a]], m: "'a set ⇒ real", X: "nat ⇒ '
     one: 0 < real(1) = linarith
     return modes_dom_in_measure(h, c1, c1, rvs, one, dom)
 
-NEW = [
-    ('uniformly_integrable', {'name': 'modes_choice_bound', 'ty': 'thm', 'vars': {'N': 'nat ⇒ nat', 'r': 'nat ⇒ nat', 'k': 'nat'}, 'prop': 'r 0 = N 0 + 1 ⟶ (∀n. r (Suc n) = r n + (N (Suc n) + 1)) ⟶ N k ≤ r k'}),
-    ('modes_choice_bound', {'name': 'modes_increasing_choice', 'ty': 'thm', 'vars': {'P': 'nat ⇒ nat ⇒ bool'}, 'prop': '(∀k. ∃N. ∀n. N ≤ n ⟶ P k n) ⟶ (∃r. ∀k. r k < r (Suc k) ∧ P k (r k))'}),
-    ('modes_increasing_choice', {'name': 'modes_level_in', 'ty': 'thm', 'vars': {'D': "'a set set", 'm': "'a set ⇒ real", 'Y': "'a ⇒ real", 'e': 'real', 'B': "'a set"}, 'prop': ['is_measure D m ', '⟶ random_var (measurable_sets D) Y ', '   ⟶ B ∈ D ⟶ (∀w. e ≤ abs (Y w) ⟶ w ∈ B) ⟶ {w. e ≤ abs (Y w)} ∈ D']}),
-    ('modes_level_in', {'name': 'modes_div_lt', 'ty': 'thm', 'vars': {'c': 'real', 'x': 'real', 'y': 'real', 'e': 'real'}, 'prop': '0 < c ⟶ c * x ≤ y ⟶ y < c * e ⟶ x < e'}),
-    ('modes_div_lt', {'name': 'modes_l1_in_measure', 'ty': 'thm', 'vars': {'D': "'a set set", 'm': "'a set ⇒ real", 'X': "nat ⇒ 'a ⇒ real", 'Z': "'a ⇒ real"}, 'prop': 'converges_in_l1 D m X Z ⟶ converges_in_measure D m X Z'}),
-    ('modes_l1_in_measure', {'name': 'modes_au_in_measure', 'ty': 'thm', 'vars': {'D': "'a set set", 'm': "'a set ⇒ real", 'X': "nat ⇒ 'a ⇒ real", 'Z': "'a ⇒ real"}, 'prop': ['is_measure D m ', '⟶ converges_almost_uniformly D m X Z ⟶ converges_in_measure D m X Z']}),
-    ('modes_au_in_measure', {'name': 'modes_nat_nonneg', 'ty': 'thm', 'vars': {'n': 'nat'}, 'prop': '(0::real) ≤ of_nat n'}),
-    ('modes_nat_nonneg', {'name': 'modes_half_linear', 'ty': 'thm', 'vars': {'n': 'nat'}, 'prop': '(1 / 2) ^ n * (of_nat n + 1) ≤ 1'}),
-    ('modes_half_linear', {'name': 'modes_half_small', 'ty': 'thm', 'vars': {'e': 'real'}, 'prop': '0 < e ⟶ (∃n::nat. (1 / 2) ^ n < e)'}),
-    ('modes_half_small', {'name': 'modes_half_le', 'ty': 'thm', 'vars': {'n': 'nat', 'j': 'nat'}, 'prop': '(1 / 2) ^ (n + j) ≤ (1 / 2) ^ n'}),
-    ('modes_half_le', {'name': 'modes_geo_tail', 'ty': 'thm', 'vars': {'K': 'nat', 'n': 'nat'}, 'prop': 'psum (λj. (1 / 2) ^ (K + j)) n = 2 * (1 / 2) ^ K - 2 * (1 / 2) ^ (K + n)'}),
-    ('modes_geo_tail', {'name': 'modes_union_bound', 'ty': 'thm', 'vars': {'D': "'a set set", 'm': "'a set ⇒ real", 'B': "nat ⇒ 'a set", 'b': 'real'}, 'prop': ['is_measure D m ', '⟶ (∀n. B n ∈ D) ', '   ⟶ (∀k. psum (λn. m (B n)) k ≤ b) ⟶ {w. ∃n. w ∈ B n} ∈ D ∧ m ({w. ∃n. w ∈ B n}) ≤ b']}),
-    ('modes_union_bound', {'name': 'modes_fast_union', 'ty': 'thm', 'vars': {'D': "'a set set", 'm': "'a set ⇒ real", 'Y': "nat ⇒ 'a ⇒ real", 'e': 'real'}, 'prop': ['is_measure D m ', '⟶ (∀k. {w. (1 / 2) ^ k ≤ abs (Y k w)} ∈ D) ', '   ⟶ (∀k. m ({w. (1 / 2) ^ k ≤ abs (Y k w)}) ≤ (1 / 2) ^ k) ', '      ⟶ 0 < e ', '         ⟶ (∃A. A ∈ D ∧ m A ≤ e ∧ (∃K. ∀k. ∀w. K ≤ k ⟶ ¬(w ∈ A) ⟶ abs (Y k w) < (1 / 2) ^ k))']}),
-    ('modes_fast_union', {'name': 'modes_au_of_fast', 'ty': 'thm', 'vars': {'D': "'a set set", 'm': "'a set ⇒ real", 'X': "nat ⇒ 'a ⇒ real", 'Z': "'a ⇒ real"}, 'prop': ['is_measure D m ', '⟶ (∀n. random_var (measurable_sets D) (λw. X n w - Z w)) ', '   ⟶ (∀k. {w. (1 / 2) ^ k ≤ abs (X k w - Z w)} ∈ D) ', '      ⟶ (∀k. m ({w. (1 / 2) ^ k ≤ abs (X k w - Z w)}) ≤ (1 / 2) ^ k) ', '         ⟶ converges_almost_uniformly D m X Z']}),
-    ('modes_au_of_fast', {'name': 'modes_au_ae', 'ty': 'thm', 'vars': {'D': "'a set set", 'm': "'a set ⇒ real", 'X': "nat ⇒ 'a ⇒ real", 'Z': "'a ⇒ real"}, 'prop': ['is_measure D m ', '⟶ converges_almost_uniformly D m X Z ', '   ⟶ almost_everywhere D m (λw. seq_lim (λn. X n w) (Z w))']}),
-    ('modes_au_ae', {'name': 'riesz_subsequence', 'ty': 'thm', 'vars': {'D': "'a set set", 'm': "'a set ⇒ real", 'X': "nat ⇒ 'a ⇒ real", 'Z': "'a ⇒ real"}, 'prop': ['is_measure D m ', '⟶ converges_in_measure D m X Z ', '   ⟶ (∃r. (∀k. r k < r (Suc k)) ∧ ', '         converges_almost_uniformly D m (λk. X (r k)) Z ∧ ', '         almost_everywhere D m (λw. seq_lim (λk. X (r k) w) (Z w)))']}),
-    ('riesz_subsequence', {'name': 'egorov', 'ty': 'thm', 'vars': {'D': "'a set set", 'm': "'a set ⇒ real", 'X': "nat ⇒ 'a ⇒ real", 'Z': "'a ⇒ real", 'E': "'a set"}, 'prop': ['is_measure D m ', '⟶ E ∈ D ', '   ⟶ (∀n. random_var (measurable_sets D) (λw. X n w - Z w)) ', '      ⟶ (∀w. ∀n. ¬(w ∈ E) ⟶ X n w = Z w) ', '         ⟶ almost_everywhere D m (λw. seq_lim (λn. X n w) (Z w)) ', '            ⟶ converges_almost_uniformly D m X Z']}),
-    ('egorov', {'name': 'modes_ae_in_measure', 'ty': 'thm', 'vars': {'D': "'a set set", 'm': "'a set ⇒ real", 'X': "nat ⇒ 'a ⇒ real", 'Z': "'a ⇒ real", 'E': "'a set"}, 'prop': ['is_measure D m ', '⟶ E ∈ D ', '   ⟶ (∀n. random_var (measurable_sets D) (λw. X n w - Z w)) ', '      ⟶ (∀w. ∀n. ¬(w ∈ E) ⟶ X n w = Z w) ', '         ⟶ almost_everywhere D m (λw. seq_lim (λn. X n w) (Z w)) ', '            ⟶ converges_in_measure D m X Z']}),
-    ('modes_ae_in_measure', {'name': 'modes_vec_psum_at', 'ty': 'thm', 'vars': {'u': "nat ⇒ 'a ⇒ real", 'n': 'nat', 'w': "'a"}, 'prop': 'vec_psum u n w = psum (λj. u j w) n'}),
-    ('modes_vec_psum_at', {'name': 'modes_vec_psum_real', 'ty': 'thm', 'vars': {'u': 'nat ⇒ real', 'n': 'nat'}, 'prop': 'vec_psum u n = psum u n'}),
-    ('modes_vec_psum_real', {'name': 'modes_abs_psum', 'ty': 'thm', 'vars': {'u': 'nat ⇒ real', 'n': 'nat'}, 'prop': 'abs (psum u n) ≤ psum (λj. abs (u j)) n'}),
-    ('modes_abs_psum', {'name': 'is_banach_l1_space', 'ty': 'thm', 'vars': {'D': "'a set set", 'm': "'a set ⇒ real"}, 'prop': 'is_measure D m ⟶ is_banach (l1_space D m)'}),
-    ('is_banach_l1_space', {'name': 'modes_l1_ae_subsequence', 'ty': 'thm', 'vars': {'D': "'a set set", 'm': "'a set ⇒ real", 'X': "nat ⇒ 'a ⇒ real", 'Z': "'a ⇒ real"}, 'prop': ['is_measure D m ', '⟶ converges_in_l1 D m X Z ', '   ⟶ (∃r. (∀k. r k < r (Suc k)) ∧ ', '         converges_almost_uniformly D m (λk. X (r k)) Z ∧ ', '         almost_everywhere D m (λw. seq_lim (λk. X (r k) w) (Z w)))']}),
-    ('modes_l1_ae_subsequence', {'name': 'modes_tail_integral', 'ty': 'thm', 'vars': {'D': "'a set set", 'm': "'a set ⇒ real", 'Y': "'a ⇒ real", 'r': 'real', 'c': 'real'}, 'prop': ['has_lebesgue_integral D m (λw. abs (Y w)) r ', '⟶ (∃s. has_lebesgue_integral D m (λw. if c ≤ abs (Y w) then abs (Y w) else 0) s) ∧ ', '   (∃s. has_lebesgue_integral D m (λw. if abs (Y w) ≤ c then abs (Y w) else 0) s)']}),
-    ('modes_tail_integral', {'name': 'modes_min_integral', 'ty': 'thm', 'vars': {'D': "'a set set", 'm': "'a set ⇒ real", 'Y': "'a ⇒ real", 'r': 'real', 'c': 'real'}, 'prop': ['has_lebesgue_integral D m (λw. abs (Y w)) r ', '⟶ 0 ≤ c ⟶ (∃s. has_lebesgue_integral D m (λw. min (abs (Y w)) c) s)']}),
-    ('modes_min_integral', {'name': 'modes_one_tail', 'ty': 'thm', 'vars': {'D': "'a set set", 'm': "'a set ⇒ real", 'G': "'a ⇒ real", 'r': 'real', 'e': 'real'}, 'prop': ['has_lebesgue_integral D m (λw. abs (G w)) r ', '⟶ 0 < e ', '   ⟶ (∃c. 0 < c ∧ ', '         (∀s. has_lebesgue_integral D m (λw. if c ≤ abs (G w) then abs (G w) else 0) s ⟶ s ≤ e))']}),
-    ('modes_one_tail', {'name': 'modes_one_small', 'ty': 'thm', 'vars': {'D': "'a set set", 'm': "'a set ⇒ real", 'G': "'a ⇒ real", 'r': 'real', 'e': 'real'}, 'prop': ['has_lebesgue_integral D m (λw. abs (G w)) r ', '⟶ 0 < e ', '   ⟶ (∃c. 0 < c ∧ (∀s. has_lebesgue_integral D m (λw. min (abs (G w)) c) s ⟶ s ≤ e))']}),
-    ('modes_one_small', {'name': 'modes_small_factor', 'ty': 'thm', 'vars': {'e': 'real', 'b': 'real'}, 'prop': '0 < e ⟶ 0 ≤ b ⟶ (∃k. 0 < k ∧ k * b ≤ e)'}),
-    ('modes_small_factor', {'name': 'uniformly_integrable_dominated', 'ty': 'thm', 'vars': {'D': "'a set set", 'm': "'a set ⇒ real", 'X': "'i ⇒ 'a ⇒ real", 'G': "'a ⇒ real", 'g': 'real'}, 'prop': ['has_lebesgue_integral D m G g ', '⟶ (∀i. ∃r. has_lebesgue_integral D m (X i) r) ', '   ⟶ (∀i. almost_everywhere D m (λw. abs (X i w) ≤ G w)) ⟶ uniformly_integrable D m X']}),
-    ('uniformly_integrable_dominated', {'name': 'uniformly_integrable_one', 'ty': 'thm', 'vars': {'D': "'a set set", 'm': "'a set ⇒ real", 'Z': "'a ⇒ real", 'z': 'real', 'i': "'i"}, 'prop': "has_lebesgue_integral D m Z z ⟶ uniformly_integrable D m (λj::'i. λw. Z w)"}),
-    ('uniformly_integrable_one', {'name': 'modes_ui_parts', 'ty': 'thm', 'vars': {'D': "'a set set", 'm': "'a set ⇒ real", 'X': "'i ⇒ 'a ⇒ real"}, 'prop': ['uniformly_integrable D m X ', '⟶ (∀i. ∃r. has_lebesgue_integral D m (X i) r) ∧ ', '   (∃b. ∀i. ∀r. has_lebesgue_integral D m (λw. abs (X i w)) r ⟶ r ≤ b) ∧ ', '   (∀e. 0 < e ', '      ⟶ (∃c. 0 < c ∧ ', '            (∀i. ∀r. has_lebesgue_integral D m (λw. if c ≤ abs (X i w) then abs (X i w) else 0) r ', '                 ⟶ r ≤ e))) ∧ ', '   (∀e. 0 < e ', '      ⟶ (∃c. 0 < c ∧ ', '            (∀i. ∀r. has_lebesgue_integral D m (λw. if abs (X i w) ≤ c then abs (X i w) else 0) r ', '                 ⟶ r ≤ e)))']}),
-    ('modes_ui_parts', {'name': 'uniformly_integrable_subfamily', 'ty': 'thm', 'vars': {'D': "'a set set", 'm': "'a set ⇒ real", 'X': "'i ⇒ 'a ⇒ real", 'f': "'j ⇒ 'i"}, 'prop': 'uniformly_integrable D m X ⟶ uniformly_integrable D m (λj. X (f j))'}),
-    ('uniformly_integrable_subfamily', {'name': 'modes_term_le_psum', 'ty': 'thm', 'vars': {'u': 'nat ⇒ real', 'k': 'nat', 'n': 'nat'}, 'prop': '(∀i. 0 ≤ u i) ⟶ k < n ⟶ u k ≤ psum u n'}),
-    ('modes_term_le_psum', {'name': 'uniformly_integrable_finite', 'ty': 'thm', 'vars': {'D': "'a set set", 'm': "'a set ⇒ real", 'Y': "nat ⇒ 'a ⇒ real", 'f': "'i ⇒ nat", 'N': 'nat'}, 'prop': ['is_measure D m ', '⟶ (∀n. ∃r. has_lebesgue_integral D m (Y n) r) ', '   ⟶ (∀i. f i < N) ⟶ uniformly_integrable D m (λi. Y (f i))']}),
-    ('uniformly_integrable_finite', {'name': 'modes_ui_min', 'ty': 'thm', 'vars': {'D': "'a set set", 'm': "'a set ⇒ real", 'X': "'i ⇒ 'a ⇒ real", 'e': 'real'}, 'prop': ['is_measure D m ', '⟶ uniformly_integrable D m X ', '   ⟶ 0 < e ', '      ⟶ (∃c. 0 < c ∧ (∀i. ∀r. has_lebesgue_integral D m (λw. min (abs (X i w)) c) r ⟶ r ≤ e))']}),
-    ('modes_ui_min', {'name': 'modes_ui_of_min', 'ty': 'thm', 'vars': {'D': "'a set set", 'm': "'a set ⇒ real", 'X': "'i ⇒ 'a ⇒ real", 'b': 'real'}, 'prop': ['is_measure D m ', '⟶ (∀i. ∃r. has_lebesgue_integral D m (X i) r) ', '   ⟶ (∀i. ∀r. has_lebesgue_integral D m (λw. abs (X i w)) r ⟶ r ≤ b) ', '      ⟶ (∀e. 0 < e ', '            ⟶ (∃c. 0 < c ∧ ', '                  (∀i. ∀r. has_lebesgue_integral D m (λw. if c ≤ abs (X i w) then abs (X i w) else 0) r ', '                       ⟶ r ≤ e))) ', '         ⟶ (∀e. 0 < e ', '               ⟶ (∃c. 0 < c ∧ (∀i. ∀r. has_lebesgue_integral D m (λw. min (abs (X i w)) c) r ⟶ r ≤ e))) ', '            ⟶ uniformly_integrable D m X']}),
-    ('modes_ui_of_min', {'name': 'modes_tail_mono', 'ty': 'thm', 'vars': {'D': "'a set set", 'm': "'a set ⇒ real", 'Y': "'a ⇒ real", 'c': 'real', 'd': 'real', 'r': 'real', 's': 'real'}, 'prop': ['c ≤ d ', '⟶ has_lebesgue_integral D m (λw. if d ≤ abs (Y w) then abs (Y w) else 0) r ', '   ⟶ has_lebesgue_integral D m (λw. if c ≤ abs (Y w) then abs (Y w) else 0) s ⟶ r ≤ s']}),
-    ('modes_tail_mono', {'name': 'modes_part_nonneg', 'ty': 'thm', 'vars': {'x': 'real', 'P': 'bool'}, 'prop': '0 ≤ x ⟶ 0 ≤ (if P then x else 0)'}),
-    ('modes_part_nonneg', {'name': 'uniformly_integrable_add', 'ty': 'thm', 'vars': {'D': "'a set set", 'm': "'a set ⇒ real", 'X': "'i ⇒ 'a ⇒ real", 'Y': "'i ⇒ 'a ⇒ real"}, 'prop': ['is_measure D m ', '⟶ uniformly_integrable D m X ', '   ⟶ uniformly_integrable D m Y ⟶ uniformly_integrable D m (λi. λw. X i w + Y i w)']}),
-    ('uniformly_integrable_add', {'name': 'uniformly_integrable_small_sets', 'ty': 'thm', 'vars': {'D': "'a set set", 'm': "'a set ⇒ real", 'X': "'i ⇒ 'a ⇒ real", 'e': 'real'}, 'prop': ['is_measure D m ', '⟶ uniformly_integrable D m X ', '   ⟶ 0 < e ', '      ⟶ (∃d. 0 < d ∧ ', '            (∀i. ∀A. ∀r. A ∈ D ', '                   ⟶ m A ≤ d ', '                      ⟶ has_lebesgue_integral D m (λw. if w ∈ A then abs (X i w) else 0) r ⟶ r ≤ e))']}),
-    ('uniformly_integrable_small_sets', {'name': 'modes_null_bound', 'ty': 'thm', 'vars': {'r': 'nat ⇒ real'}, 'prop': 'seq_lim r 0 ⟶ (∀e. 0 < e ⟶ (∃N. ∀n. N ≤ n ⟶ r n ≤ e))'}),
-    ('modes_null_bound', {'name': 'modes_ui_of_null', 'ty': 'thm', 'vars': {'D': "'a set set", 'm': "'a set ⇒ real", 'Y': "nat ⇒ 'a ⇒ real", 'r': 'nat ⇒ real'}, 'prop': ['is_measure D m ', '⟶ (∀n. ∃s. has_lebesgue_integral D m (Y n) s) ', '   ⟶ (∀n. has_lebesgue_integral D m (λw. abs (Y n w)) (r n)) ', '      ⟶ seq_lim r 0 ⟶ uniformly_integrable D m Y']}),
-    ('modes_ui_of_null', {'name': 'modes_lim_of_le', 'ty': 'thm', 'vars': {'r': 'nat ⇒ real'}, 'prop': '(∀e. 0 < e ⟶ (∃N. ∀n. N ≤ n ⟶ abs (r n - 0) ≤ e)) ⟶ seq_lim r 0'}),
-    ('modes_lim_of_le', {'name': 'modes_abs_integral_nonneg', 'ty': 'thm', 'vars': {'D': "'a set set", 'm': "'a set ⇒ real", 'Y': "'a ⇒ real", 'r': 'real'}, 'prop': 'has_lebesgue_integral D m (λw. abs (Y w)) r ⟶ 0 ≤ r'}),
-    ('modes_abs_integral_nonneg', {'name': 'modes_min_one', 'ty': 'thm', 'vars': {'D': "'a set set", 'm': "'a set ⇒ real", 'Y': "nat ⇒ 'a ⇒ real", 'n': 'nat', 'v': 'real', 'c': 'real', 'e': 'real'}, 'prop': ['has_lebesgue_integral D m (λw. abs (Y n w)) v ', '⟶ 0 ≤ c ', '   ⟶ (∀i. ∀s. has_lebesgue_integral D m (λw. min (abs (Y i w)) c) s ⟶ s ≤ e) ', '      ⟶ (∃s. has_lebesgue_integral D m (λw. min (abs (Y n w)) c) s ∧ s ≤ e)']}),
-    ('modes_min_one', {'name': 'modes_set_integral', 'ty': 'thm', 'vars': {'D': "'a set set", 'm': "'a set ⇒ real", 'X': "'a ⇒ real", 'v': 'real', 'A': "'a set"}, 'prop': ['is_measure D m ', '⟶ has_lebesgue_integral D m (λw. abs (X w)) v ', '   ⟶ A ∈ D ⟶ (∃s. has_lebesgue_integral D m (λw. if w ∈ A then abs (X w) else 0) s)']}),
-    ('modes_set_integral', {'name': 'modes_ui_null', 'ty': 'thm', 'vars': {'D': "'a set set", 'm': "'a set ⇒ real", 'Y': "nat ⇒ 'a ⇒ real"}, 'prop': ['is_measure D m ', '⟶ uniformly_integrable D m Y ', '   ⟶ (∀e. 0 < e ', '         ⟶ (∃N. ∀n. N ≤ n ⟶ {w. e ≤ abs (Y n w)} ∈ D) ∧ ', '            seq_lim (λn. m ({w. e ≤ abs (Y n w)})) 0) ', '      ⟶ (∃r. (∀n. has_lebesgue_integral D m (λw. abs (Y n w)) (r n)) ∧ seq_lim r 0)']}),
-    ('modes_ui_null', {'name': 'modes_ui_cong', 'ty': 'thm', 'vars': {'D': "'a set set", 'm': "'a set ⇒ real", 'X': "nat ⇒ 'a ⇒ real", 'W': "nat ⇒ 'a ⇒ real"}, 'prop': ['uniformly_integrable D m X ', '⟶ (∀n. ∀w. X n w = W n w) ⟶ uniformly_integrable D m W']}),
-    ('modes_ui_cong', {'name': 'modes_ui_constant', 'ty': 'thm', 'vars': {'D': "'a set set", 'm': "'a set ⇒ real", 'Z': "'a ⇒ real"}, 'prop': ['is_measure D m ', '⟶ (∃z. has_lebesgue_integral D m Z z) ', '   ⟶ uniformly_integrable D m (λn::nat. λw. Z w)']}),
-    ('modes_ui_constant', {'name': 'modes_vitali_forward', 'ty': 'thm', 'vars': {'D': "'a set set", 'm': "'a set ⇒ real", 'X': "nat ⇒ 'a ⇒ real", 'Z': "'a ⇒ real"}, 'prop': ['is_measure D m ', '⟶ (∃z. has_lebesgue_integral D m Z z) ', '   ⟶ converges_in_l1 D m X Z ⟶ uniformly_integrable D m X']}),
-    ('modes_vitali_forward', {'name': 'modes_seq_lim_abs', 'ty': 'thm', 'vars': {'u': 'nat ⇒ real', 'l': 'real'}, 'prop': 'seq_lim u l ⟶ seq_lim (λn. abs (u n)) (abs l)'}),
-    ('modes_seq_lim_abs', {'name': 'modes_vitali_backward', 'ty': 'thm', 'vars': {'D': "'a set set", 'm': "'a set ⇒ real", 'X': "nat ⇒ 'a ⇒ real", 'Z': "'a ⇒ real"}, 'prop': ['is_measure D m ', '⟶ uniformly_integrable D m X ', '   ⟶ random_var (measurable_sets D) Z ', '      ⟶ converges_in_measure D m X Z ', '         ⟶ (∃z. has_lebesgue_integral D m Z z) ∧ converges_in_l1 D m X Z']}),
-    ('modes_vitali_backward', {'name': 'vitali_convergence', 'ty': 'thm', 'vars': {'D': "'a set set", 'm': "'a set ⇒ real", 'X': "nat ⇒ 'a ⇒ real", 'Z': "'a ⇒ real"}, 'prop': ['is_measure D m ', '⟶ (∀n. ∃s. has_lebesgue_integral D m (X n) s) ', '   ⟶ random_var (measurable_sets D) Z ', '      ⟶ converges_in_measure D m X Z ', '         ⟶ (∃z. has_lebesgue_integral D m Z z) ∧ converges_in_l1 D m X Z ⟷ ', '            uniformly_integrable D m X']}),
-    ('vitali_convergence', {'name': 'modes_seq_lim_close', 'ty': 'thm', 'vars': {'u': 'nat ⇒ real', 'l': 'real', 'v': 'nat ⇒ real'}, 'prop': 'seq_lim u l ⟶ (∀n. abs (v n - 0) ≤ abs (u n - l)) ⟶ seq_lim v 0'}),
-    ('modes_seq_lim_close', {'name': 'l1_integrals_converge', 'ty': 'thm', 'vars': {'D': "'a set set", 'm': "'a set ⇒ real", 'X': "nat ⇒ 'a ⇒ real", 'Z': "'a ⇒ real", 'p': 'nat ⇒ real', 'z': 'real'}, 'prop': ['converges_in_l1 D m X Z ', '⟶ (∀n. has_lebesgue_integral D m (X n) (p n)) ', '   ⟶ has_lebesgue_integral D m Z z ⟶ seq_lim p z']}),
-    ('l1_integrals_converge', {'name': 'scheffe_lemma', 'ty': 'thm', 'vars': {'D': "'a set set", 'm': "'a set ⇒ real", 'X': "nat ⇒ 'a ⇒ real", 'Z': "'a ⇒ real", 'p': 'nat ⇒ real', 'z': 'real'}, 'prop': ['is_measure D m ', '⟶ (∀n. has_lebesgue_integral D m (X n) (p n)) ', '   ⟶ has_lebesgue_integral D m Z z ', '      ⟶ (∀n. ∀w. 0 ≤ X n w) ', '         ⟶ almost_everywhere D m (λw. seq_lim (λn. X n w) (Z w)) ', '            ⟶ seq_lim p z ⟶ converges_in_l1 D m X Z']}),
-    ('scheffe_lemma', {'name': 'vitali_convergence_ae', 'ty': 'thm', 'vars': {'D': "'a set set", 'm': "'a set ⇒ real", 'X': "nat ⇒ 'a ⇒ real", 'Z': "'a ⇒ real", 'E': "'a set"}, 'prop': ['is_measure D m ', '⟶ E ∈ D ', '   ⟶ (∀n. ∃s. has_lebesgue_integral D m (X n) s) ', '      ⟶ random_var (measurable_sets D) Z ', '         ⟶ (∀w. ∀n. ¬(w ∈ E) ⟶ X n w = Z w) ', '            ⟶ almost_everywhere D m (λw. seq_lim (λn. X n w) (Z w)) ', '               ⟶ (∃z. has_lebesgue_integral D m Z z) ∧ converges_in_l1 D m X Z ⟷ ', '                  uniformly_integrable D m X']}),
-    ('vitali_convergence_ae', {'name': 'vitali_convergence_prob', 'ty': 'thm', 'vars': {'M': "'a set set", 'P': "'a set ⇒ real", 'X': "nat ⇒ 'a ⇒ real", 'Z': "'a ⇒ real"}, 'prop': ['prob_space M P ', '⟶ (∀n. ∃s. has_lebesgue_integral M P (X n) s) ', '   ⟶ random_var (measurable_sets M) Z ', '      ⟶ almost_everywhere M P (λw. seq_lim (λn. X n w) (Z w)) ', '         ⟶ (∃z. has_lebesgue_integral M P Z z) ∧ converges_in_l1 M P X Z ⟷ ', '            uniformly_integrable M P X']}),
-    ('vitali_convergence_prob', {'name': 'modes_prob_const', 'ty': 'thm', 'vars': {'M': "'a set set", 'P': "'a set ⇒ real", 'd': 'real'}, 'prop': 'prob_space M P ⟶ 0 ≤ d ⟶ has_lebesgue_integral M P (λw. d) d'}),
-    ('modes_prob_const', {'name': 'modes_abs_square', 'ty': 'thm', 'vars': {'x': 'real'}, 'prop': 'abs x * abs x = x * x'}),
-    ('modes_abs_square', {'name': 'modes_square_tail', 'ty': 'thm', 'vars': {'x': 'real', 'c': 'real', 'e': 'real', 'k': 'real'}, 'prop': '0 < c ⟶ 0 < e ⟶ c * e = k ⟶ k * (if c < abs x then abs x else 0) ≤ e * (x * x)'}),
-    ('modes_square_tail', {'name': 'modes_square_fin', 'ty': 'thm', 'vars': {'k': 'real', 'r': 'real', 'e': 'real', 's': 'real', 'b': 'real'}, 'prop': '(abs b + 1) * r ≤ e * s ⟶ s ≤ b ⟶ 0 < e ⟶ r ≤ e'}),
-    ('modes_square_fin', {'name': 'modes_ui_prob_back', 'ty': 'thm', 'vars': {'M': "'a set set", 'P': "'a set ⇒ real", 'X': "'i ⇒ 'a ⇒ real"}, 'prop': ['prob_space M P ', '⟶ (∀i. ∃r. has_lebesgue_integral M P (X i) r) ', '   ⟶ (∀e. 0 < e ', '         ⟶ (∃t. ∀i. ∀r. has_lebesgue_integral M P (λw. if t < abs (X i w) then abs (X i w) else 0) r ', '                   ⟶ r ≤ e)) ', '      ⟶ uniformly_integrable M P X']}),
-    ('modes_ui_prob_back', {'name': 'modes_markov_small', 'ty': 'thm', 'vars': {'c': 'real', 'd': 'real', 'x': 'real', 's': 'real', 'b': 'real'}, 'prop': '0 < c ⟶ c * d = abs b + 1 ⟶ c * x ≤ s ⟶ s ≤ b ⟶ x ≤ d'}),
-    ('modes_markov_small', {'name': 'modes_ui_sets_back', 'ty': 'thm', 'vars': {'M': "'a set set", 'P': "'a set ⇒ real", 'X': "'i ⇒ 'a ⇒ real", 'b': 'real'}, 'prop': ['prob_space M P ', '⟶ (∀i. ∃r. has_lebesgue_integral M P (X i) r) ', '   ⟶ (∀i. ∀r. has_lebesgue_integral M P (λw. abs (X i w)) r ⟶ r ≤ b) ', '      ⟶ (∀e. 0 < e ', '            ⟶ (∃d. 0 < d ∧ ', '                  (∀i. ∀A. ∀r. A ∈ M ', '                         ⟶ P A ≤ d ', '                            ⟶ has_lebesgue_integral M P (λw. if w ∈ A then abs (X i w) else 0) r ⟶ r ≤ e))) ', '         ⟶ uniformly_integrable M P X']}),
-    ('modes_ui_sets_back', {'name': 'uniformly_integrable_prob', 'ty': 'thm', 'vars': {'M': "'a set set", 'P': "'a set ⇒ real", 'X': "'i ⇒ 'a ⇒ real"}, 'prop': ['prob_space M P ', '⟶ uniformly_integrable M P X ⟷ ', '   (∀i. ∃r. has_lebesgue_integral M P (X i) r) ∧ ', '   (∀e. 0 < e ', '      ⟶ (∃t. ∀i. ∀r. has_lebesgue_integral M P (λw. if t < abs (X i w) then abs (X i w) else 0) r ', '                ⟶ r ≤ e))']}),
-    ('uniformly_integrable_prob', {'name': 'uniformly_integrable_prob_sets', 'ty': 'thm', 'vars': {'M': "'a set set", 'P': "'a set ⇒ real", 'X': "'i ⇒ 'a ⇒ real"}, 'prop': ['prob_space M P ', '⟶ uniformly_integrable M P X ⟷ ', '   (∀i. ∃r. has_lebesgue_integral M P (X i) r) ∧ ', '   (∃b. ∀i. ∀r. has_lebesgue_integral M P (λw. abs (X i w)) r ⟶ r ≤ b) ∧ ', '   (∀e. 0 < e ', '      ⟶ (∃d. 0 < d ∧ ', '            (∀i. ∀A. ∀r. A ∈ M ', '                   ⟶ P A ≤ d ', '                      ⟶ has_lebesgue_integral M P (λw. if w ∈ A then abs (X i w) else 0) r ⟶ r ≤ e)))']}),
-    ('uniformly_integrable_prob_sets', {'name': 'uniformly_integrable_l2', 'ty': 'thm', 'vars': {'M': "'a set set", 'P': "'a set ⇒ real", 'X': "'i ⇒ 'a ⇒ real", 'b': 'real'}, 'prop': ['prob_space M P ', '⟶ (∀i. ∃r. has_lebesgue_integral M P (X i) r) ', '   ⟶ (∀i. ∃r. has_lebesgue_integral M P (λw. X i w * X i w) r) ', '      ⟶ (∀i. ∀r. has_lebesgue_integral M P (λw. X i w * X i w) r ⟶ r ≤ b) ', '         ⟶ uniformly_integrable M P X']}),
-    ('uniformly_integrable_l2', {'name': 'modes_fast_step', 'ty': 'thm', 'vars': {'u': 'nat ⇒ real', 'K': 'nat', 'n': 'nat'}, 'prop': ['(∀k. K ≤ k ⟶ abs (u (k + 1) - u k) ≤ (1 / 2) ^ k) ', '⟶ abs (u (K + n) - u K) ≤ psum (λj. (1 / 2) ^ (K + j)) n']}),
-    ('modes_fast_step', {'name': 'modes_fast_tail', 'ty': 'thm', 'vars': {'u': 'nat ⇒ real', 'K': 'nat'}, 'prop': ['(∀k. K ≤ k ⟶ abs (u (k + 1) - u k) ≤ (1 / 2) ^ k) ', '⟶ (∀n. K ≤ n ⟶ abs (u n - u K) ≤ 2 * (1 / 2) ^ K)']}),
-    ('modes_fast_tail', {'name': 'modes_one_pos', 'ty': 'thm', 'vars': {'j': 'nat'}, 'prop': '(0::real) < of_nat j + 1'}),
-    ('modes_one_pos', {'name': 'modes_fast_limit', 'ty': 'thm', 'vars': {'u': 'nat ⇒ real', 'K0': 'nat'}, 'prop': '(∀k. K0 ≤ k ⟶ abs (u (k + 1) - u k) < (1 / 2) ^ k) ⟶ (∃l. seq_lim u l)'}),
-    ('modes_fast_limit', {'name': 'modes_limit_close', 'ty': 'thm', 'vars': {'u': 'nat ⇒ real', 'l': 'real', 'K': 'nat', 'c': 'real'}, 'prop': 'seq_lim u l ⟶ (∀n. K ≤ n ⟶ abs (u n - u K) ≤ c) ⟶ abs (l - u K) ≤ c'}),
-    ('modes_limit_close', {'name': 'modes_le_of_increasing', 'ty': 'thm', 'vars': {'r': 'nat ⇒ nat', 'k': 'nat'}, 'prop': '(∀n. r n < r (n + 1)) ⟶ k ≤ r k'}),
-    ('modes_le_of_increasing', {'name': 'modes_seq_lim_const', 'ty': 'thm', 'vars': {'u': 'nat ⇒ real', 'c': 'real'}, 'prop': '(∀n. u n = c) ⟶ seq_lim u c'}),
-    ('modes_seq_lim_const', {'name': 'modes_inter_small', 'ty': 'thm', 'vars': {'D': "'a set set", 'm': "'a set ⇒ real", 'A': "nat ⇒ 'a set"}, 'prop': ['is_measure D m ', '⟶ (∀j. A j ∈ D) ', '   ⟶ (∀j. m (A j) ≤ (1 / 2) ^ j) ', '      ⟶ (∃B. B ∈ D ∧ ', '            m B = 0 ∧ (∀w. ¬(w ∈ B) ⟶ (∃j. ¬(w ∈ A j))) ∧ (∀w. ∀j. ¬(w ∈ A j) ⟶ ¬(w ∈ B)))']}),
-    ('modes_inter_small', {'name': 'modes_two_cover', 'ty': 'thm', 'vars': {'D': "'a set set", 'm': "'a set ⇒ real", 'Y': "'a ⇒ real", 'e': 'real', 'd': 'real', 'P': "'a set", 'Q': "'a set"}, 'prop': ['is_measure D m ', '⟶ random_var (measurable_sets D) Y ', '   ⟶ P ∈ D ', '      ⟶ Q ∈ D ', '         ⟶ (∀w. e ≤ abs (Y w) ⟶ w ∈ P ∨ w ∈ Q) ', '            ⟶ m P ≤ d / 2 ⟶ m Q ≤ d / 2 ⟶ {w. e ≤ abs (Y w)} ∈ D ∧ m ({w. e ≤ abs (Y w)}) ≤ d']}),
-    ('modes_two_cover', {'name': 'modes_cim_intro', 'ty': 'thm', 'vars': {'D': "'a set set", 'm': "'a set ⇒ real", 'X': "nat ⇒ 'a ⇒ real", 'Z': "'a ⇒ real"}, 'prop': ['is_measure D m ', '⟶ (∀n. random_var (measurable_sets D) (λw. X n w - Z w)) ', '   ⟶ (∀e. 0 < e ', '         ⟶ (∀d. 0 < d ', '               ⟶ (∃N. ∀n. N ≤ n ⟶ {w. e ≤ abs (X n w - Z w)} ∈ D ∧ m ({w. e ≤ abs (X n w - Z w)}) ≤ d))) ', '      ⟶ converges_in_measure D m X Z']}),
-    ('modes_cim_intro', {'name': 'converges_in_measure_cauchy', 'ty': 'thm', 'vars': {'D': "'a set set", 'm': "'a set ⇒ real", 'X': "nat ⇒ 'a ⇒ real"}, 'prop': ['is_measure D m ', '⟶ (∀n. random_var (measurable_sets D) (X n)) ', '   ⟶ (∀e. 0 < e ', '         ⟶ (∀d. 0 < d ', '               ⟶ (∃N. ∀p. ∀q. N ≤ p ', '                         ⟶ N ≤ q ⟶ {w. e ≤ abs (X p w - X q w)} ∈ D ∧ m ({w. e ≤ abs (X p w - X q w)}) ≤ d))) ', '      ⟶ (∃Z. random_var (measurable_sets D) Z ∧ converges_in_measure D m X Z)']}),
-    ('converges_in_measure_cauchy', {'name': 'modes_seq_lim_subseq', 'ty': 'thm', 'vars': {'u': 'nat ⇒ real', 'l': 'real', 'r': 'nat ⇒ nat'}, 'prop': 'seq_lim u l ⟶ (∀n. r n < r (n + 1)) ⟶ seq_lim (λk. u (r k)) l'}),
-    ('modes_seq_lim_subseq', {'name': 'modes_cim_subseq', 'ty': 'thm', 'vars': {'D': "'a set set", 'm': "'a set ⇒ real", 'X': "nat ⇒ 'a ⇒ real", 'Z': "'a ⇒ real", 'r': 'nat ⇒ nat'}, 'prop': ['converges_in_measure D m X Z ', '⟶ (∀n. r n < r (n + 1)) ⟶ converges_in_measure D m (λk. λw. X (r k) w) Z']}),
-    ('modes_cim_subseq', {'name': 'modes_riesz_ae', 'ty': 'thm', 'vars': {'D': "'a set set", 'm': "'a set ⇒ real", 'X': "nat ⇒ 'a ⇒ real", 'Z': "'a ⇒ real"}, 'prop': ['is_measure D m ', '⟶ converges_in_measure D m X Z ', '   ⟶ (∃r. (∀n. r n < r (n + 1)) ∧ ', '         almost_everywhere D m (λw. seq_lim (λk. X (r k) w) (Z w)))']}),
-    ('modes_riesz_ae', {'name': 'converges_in_measure_unique', 'ty': 'thm', 'vars': {'D': "'a set set", 'm': "'a set ⇒ real", 'X': "nat ⇒ 'a ⇒ real", 'Z': "'a ⇒ real", 'W': "'a ⇒ real"}, 'prop': ['is_measure D m ', '⟶ converges_in_measure D m X Z ', '   ⟶ converges_in_measure D m X W ⟶ almost_everywhere D m (λw. Z w = W w)']}),
-    ('converges_in_measure_unique', {'name': 'modes_half_split', 'ty': 'thm', 'vars': {'t': 'real', 'c': 'real', 'x': 'real', 'y': 'real', 'd': 'real', 'e': 'real'}, 'prop': 'e ≤ t ⟶ t ≤ c * (x + y) ⟶ 0 < c ⟶ d * (2 * c) = e ⟶ d ≤ x ∨ d ≤ y'}),
-    ('modes_half_split', {'name': 'modes_scale_bound', 'ty': 'thm', 'vars': {'k': 'real', 'x': 'real', 'z': 'real'}, 'prop': 'abs (k * x - k * z) ≤ (abs k + 1) * (abs (x - z) + abs (x - z))'}),
-    ('modes_scale_bound', {'name': 'modes_dom_in_measure', 'ty': 'thm', 'vars': {'D': "'a set set", 'm': "'a set ⇒ real", 'X': "nat ⇒ 'a ⇒ real", 'Z': "'a ⇒ real", 'Y': "nat ⇒ 'a ⇒ real", 'W': "'a ⇒ real", 'U': "nat ⇒ 'a ⇒ real", 'V': "'a ⇒ real", 'c': 'real'}, 'prop': ['is_measure D m ', '⟶ converges_in_measure D m X Z ', '   ⟶ converges_in_measure D m Y W ', '      ⟶ (∀n. random_var (measurable_sets D) (λw. U n w - V w)) ', '         ⟶ 0 < c ', '            ⟶ (∀n. ∀w. abs (U n w - V w) ≤ c * (abs (X n w - Z w) + abs (Y n w - W w))) ', '               ⟶ converges_in_measure D m U V']}),
-    ('modes_dom_in_measure', {'name': 'converges_in_measure_add', 'ty': 'thm', 'vars': {'D': "'a set set", 'm': "'a set ⇒ real", 'X': "nat ⇒ 'a ⇒ real", 'Z': "'a ⇒ real", 'Y': "nat ⇒ 'a ⇒ real", 'W': "'a ⇒ real"}, 'prop': ['is_measure D m ', '⟶ converges_in_measure D m X Z ', '   ⟶ converges_in_measure D m Y W ', '      ⟶ converges_in_measure D m (λn. λw. X n w + Y n w) (λw. Z w + W w)']}),
-    ('converges_in_measure_add', {'name': 'converges_in_measure_scale', 'ty': 'thm', 'vars': {'D': "'a set set", 'm': "'a set ⇒ real", 'X': "nat ⇒ 'a ⇒ real", 'Z': "'a ⇒ real", 'k': 'real'}, 'prop': ['is_measure D m ', '⟶ converges_in_measure D m X Z ', '   ⟶ converges_in_measure D m (λn. λw. k * X n w) (λw. k * Z w)']}),
-    ('converges_in_measure_scale', {'name': 'converges_in_measure_abs', 'ty': 'thm', 'vars': {'D': "'a set set", 'm': "'a set ⇒ real", 'X': "nat ⇒ 'a ⇒ real", 'Z': "'a ⇒ real"}, 'prop': ['is_measure D m ', '⟶ converges_in_measure D m X Z ', '   ⟶ random_var (measurable_sets D) Z ', '      ⟶ converges_in_measure D m (λn. λw. abs (X n w)) (λw. abs (Z w))']}),
-]
+
+@theorem(theory='convergence_modes')
+def modes_two_bounds(q: real, c: real, r: real, s: real, d: real, e: real):
+    "Two bounds of e/(2c) under a factor c give e."
+    le, b1, b2, cp, dc = given(q <= c * (r + s), r <= d, s <= d, 0 < c, d * (2 * c) == e)
+    show(q <= e)
+    m: c * (r + s) <= c * (d + d) = by(arith, b1, b2, cp)
+    return by(arith, le, m, dc)
+
+
+@theorem(theory='convergence_modes')
+def modes_dom_l1(D: Set[Set[a]], m: "'a set ⇒ real", X: "nat ⇒ 'a ⇒ real", Z: "'a ⇒ real", Y: "nat ⇒ 'a ⇒ real", W: "'a ⇒ real", U: "nat ⇒ 'a ⇒ real", V: "'a ⇒ real", c: real):
+    "Differences bounded by a multiple of two differences that tend to zero in L^1 tend to zero in L^1."
+    h, c1, c2, rd, cp, dom = given(is_measure(D, m), converges_in_l1(D, m, X, Z), converges_in_l1(D, m, Y, W),
+        all(random_var(measurable_sets(D), lambda w: U(n, w) - V(w)) for n in nat), 0 < c,
+        all(abs(U(n, w) - V(w)) <= c * (abs(X(n, w) - Z(w)) + abs(Y(n, w) - W(w))) for n in nat for w in a))
+    show(converges_in_l1(D, m, U, V))
+    d1 = L.converges_in_l1_def(c1)
+    d2 = L.converges_in_l1_def(c2)
+    r, hr = choose(L.conjD2(d1))
+    s, hs = choose(L.conjD2(d2))
+    r1 = L.conjD1(hr)
+    s1 = L.conjD1(hs)
+    for n in nat:
+        a1: has_lebesgue_integral(D, m, lambda w: abs(X(n, w) - Z(w)), r(n)) = by(r1(n))
+        a2: has_lebesgue_integral(D, m, lambda w: abs(Y(n, w) - W(w)), s(n)) = by(s1(n))
+        sm = L.lebesgue_integral_add(a1, a2)
+        big = L.lebesgue_integral_scale(sm, c=c)
+        rdn: random_var(measurable_sets(D), lambda w: U(n, w) - V(w)) = rd(n)
+        for w in a:
+            bd: abs(U(n, w) - V(w)) <= c * (abs(X(n, w) - Z(w)) + abs(Y(n, w) - W(w))) = by(dom(n, w))
+            lo: -(c * (abs(X(n, w) - Z(w)) + abs(Y(n, w) - W(w)))) <= U(n, w) - V(w) = by(arith, bd)
+            hi: U(n, w) - V(w) <= c * (abs(X(n, w) - Z(w)) + abs(Y(n, w) - W(w))) = by(arith, bd)
+        los: all(-(c * (abs(X(n, w) - Z(w)) + abs(Y(n, w) - W(w)))) <= U(n, w) - V(w) for w in a) = auto(lo)
+        his: all(U(n, w) - V(w) <= c * (abs(X(n, w) - Z(w)) + abs(Y(n, w) - W(w))) for w in a) = auto(hi)
+        iu: any(has_lebesgue_integral(D, m, lambda w: U(n, w) - V(w), t) for t in real) = L.lebesgue_integral_dominated(big, rdn, los, his)
+        t0, ht = choose(iu)
+        ab = L.lebesgue_integral_abs(ht)
+        t1, h1 = choose(ab)
+        ex: any(has_lebesgue_integral(D, m, lambda w: abs(U(n, w) - V(w)), t) for t in real) = by(L.conjD1(h1), witness=t1)
+    ius: all(any(has_lebesgue_integral(D, m, lambda w: U(n, w) - V(w), t) for t in real) for n in nat) = auto(iu)
+    exs: all(any(has_lebesgue_integral(D, m, lambda w: abs(U(n, w) - V(w)), t) for t in real) for n in nat) = auto(ex)
+    pick: any(all(has_lebesgue_integral(D, m, lambda w: abs(U(n, w) - V(w)), q(n)) for n in nat) for q in coeffs) = by(L.skolem_thm, exs)
+    q, hq = choose(pick)
+    l1 = modes_null_bound(L.conjD2(hr))
+    l2 = modes_null_bound(L.conjD2(hs))
+    for e in real:
+        if 0 < e:
+            ep: 0 < e
+            nz: ~(2 * c == 0) = by(arith, cp)
+            c2p: 0 < 2 * c = linarith(cp)
+            dp: 0 < e / (2 * c) = L.real_lt_div(c2p, ep)
+            dc: e / (2 * c) * (2 * c) == e = L.real_div_rmul(nz)
+            z1: any(all(implies(N <= n, r(n) <= e / (2 * c)) for n in nat) for N in nat) = by(l1(e / (2 * c)), dp)
+            z2: any(all(implies(N <= n, s(n) <= e / (2 * c)) for n in nat) for N in nat) = by(l2(e / (2 * c)), dp)
+            N1, k1 = choose(z1)
+            N2, k2 = choose(z2)
+            for n in nat:
+                if N1 + N2 <= n:
+                    ge: N1 + N2 <= n
+                    g1: N1 <= n = by(arith, ge)
+                    g2: N2 <= n = by(arith, ge)
+                    b1: r(n) <= e / (2 * c) = by(k1(n), g1)
+                    b2: s(n) <= e / (2 * c) = by(k2(n), g2)
+                    a1: has_lebesgue_integral(D, m, lambda w: abs(X(n, w) - Z(w)), r(n)) = by(r1(n))
+                    a2: has_lebesgue_integral(D, m, lambda w: abs(Y(n, w) - W(w)), s(n)) = by(s1(n))
+                    sm = L.lebesgue_integral_add(a1, a2)
+                    big = L.lebesgue_integral_scale(sm, c=c)
+                    qn: has_lebesgue_integral(D, m, lambda w: abs(U(n, w) - V(w)), q(n)) = by(hq(n))
+                    for w in a:
+                        bd: abs(U(n, w) - V(w)) <= c * (abs(X(n, w) - Z(w)) + abs(Y(n, w) - W(w))) = by(dom(n, w))
+                    le: q(n) <= c * (r(n) + s(n)) = L.lebesgue_integral_mono(qn, big, bd)
+                    fin: q(n) <= e = modes_two_bounds(le, b1, b2, cp, dc)
+                    nn: 0 <= q(n) = modes_abs_integral_nonneg(qn)
+                    y: abs(q(n) - 0) <= e = by(arith, fin, nn)
+                v: implies(N1 + N2 <= n, abs(q(n) - 0) <= e) = auto(y)
+            al: all(implies(N1 + N2 <= n, abs(q(n) - 0) <= e) for n in nat) = auto(v)
+            near: any(all(implies(N <= n, abs(q(n) - 0) <= e) for n in nat) for N in nat) = by(al, witness=N1 + N2)
+    nr: all(implies(0 < e, any(all(implies(N <= n, abs(q(n) - 0) <= e) for n in nat) for N in nat)) for e in real) = auto(near)
+    lim: seq_lim(q, 0) = by(modes_lim_of_le, nr)
+    ex3: any(all(has_lebesgue_integral(D, m, lambda w: abs(U(n, w) - V(w)), t(n)) for n in nat) and seq_lim(t, 0) for t in coeffs) = by(L.conjI(hq, lim), witness=q)
+    return by(L.converges_in_l1_def, L.conjI(ius, ex3))
+
+
+@theorem(theory='convergence_modes')
+def modes_l1_rv(D: Set[Set[a]], m: "'a set ⇒ real", X: "nat ⇒ 'a ⇒ real", Z: "'a ⇒ real"):
+    "The differences of a sequence that converges in L^1 are measurable."
+    hc = given(converges_in_l1(D, m, X, Z))
+    show(all(random_var(measurable_sets(D), lambda w: X(n, w) - Z(w)) for n in nat))
+    d = L.converges_in_l1_def(hc)
+    d1 = L.conjD1(d)
+    for n in nat:
+        x: any(has_lebesgue_integral(D, m, lambda w: X(n, w) - Z(w), s) for s in real) = by(d1(n))
+        s0, h0 = choose(x)
+        rv: random_var(measurable_sets(D), lambda w: X(n, w) - Z(w)) = L.random_var_measurable_sets(h0)
+    return auto(rv)
+
+
+@theorem(theory='convergence_modes')
+def converges_in_l1_add(D: Set[Set[a]], m: "'a set ⇒ real", X: "nat ⇒ 'a ⇒ real", Z: "'a ⇒ real", Y: "nat ⇒ 'a ⇒ real", W: "'a ⇒ real"):
+    "Limits in L^1 add (Tao, Exercise 1.5.4)."
+    h, c1, c2 = given(is_measure(D, m), converges_in_l1(D, m, X, Z), converges_in_l1(D, m, Y, W))
+    show(converges_in_l1(D, m, Fn[nat, a, real](lambda n, w: X(n, w) + Y(n, w)), Fn[a, real](lambda w: Z(w) + W(w))))
+    sg = L.sigma_algebra_measurable_sets(h)
+    r1 = modes_l1_rv(c1)
+    r2 = modes_l1_rv(c2)
+
+    def U(n: nat, w: a):
+        return X(n, w) + Y(n, w)
+
+    def V(w: a):
+        return Z(w) + W(w)
+
+    for n in nat:
+        a1: random_var(measurable_sets(D), lambda w: X(n, w) - Z(w)) = r1(n)
+        a2: random_var(measurable_sets(D), lambda w: Y(n, w) - W(w)) = r2(n)
+        s: random_var(measurable_sets(D), lambda w: (X(n, w) - Z(w)) + (Y(n, w) - W(w))) = L.rv_add(sg, a1, a2)
+        for w in a:
+            e: (X(n, w) - Z(w)) + (Y(n, w) - W(w)) == U(n, w) - V(w) = by(arith)
+            b: abs(U(n, w) - V(w)) <= 1 * (abs(X(n, w) - Z(w)) + abs(Y(n, w) - W(w))) = by(arith)
+        es: all((X(n, w) - Z(w)) + (Y(n, w) - W(w)) == U(n, w) - V(w) for w in a) = auto(e)
+        fe: (lambda w: (X(n, w) - Z(w)) + (Y(n, w) - W(w))) == (lambda w: U(n, w) - V(w)) = L.extension(es)
+        rv: random_var(measurable_sets(D), lambda w: U(n, w) - V(w)) = by(fe, s)
+    rvs: all(random_var(measurable_sets(D), lambda w: U(n, w) - V(w)) for n in nat) = auto(rv)
+    dom: all(abs(U(n, w) - V(w)) <= 1 * (abs(X(n, w) - Z(w)) + abs(Y(n, w) - W(w))) for n in nat for w in a) = auto(b)
+    one: 0 < real(1) = linarith
+    return modes_dom_l1(h, c1, c2, rvs, one, dom)
+
+
+@theorem(theory='convergence_modes')
+def converges_in_l1_scale(D: Set[Set[a]], m: "'a set ⇒ real", X: "nat ⇒ 'a ⇒ real", Z: "'a ⇒ real", k: real):
+    "A multiple of a limit in L^1 is the limit of the multiples (Tao, Exercise 1.5.4)."
+    h, c1 = given(is_measure(D, m), converges_in_l1(D, m, X, Z))
+    show(converges_in_l1(D, m, Fn[nat, a, real](lambda n, w: k * X(n, w)), Fn[a, real](lambda w: k * Z(w))))
+    sg = L.sigma_algebra_measurable_sets(h)
+    r1 = modes_l1_rv(c1)
+
+    def U(n: nat, w: a):
+        return k * X(n, w)
+
+    def V(w: a):
+        return k * Z(w)
+
+    kp: 0 <= abs(k) = L.real_abs_pos
+    cp: 0 < abs(k) + 1 = linarith(kp)
+    for n in nat:
+        a1: random_var(measurable_sets(D), lambda w: X(n, w) - Z(w)) = r1(n)
+        s: random_var(measurable_sets(D), lambda w: k * (X(n, w) - Z(w))) = L.rv_scale(sg, a1)
+        for w in a:
+            e: k * (X(n, w) - Z(w)) == U(n, w) - V(w) = ring
+            b: abs(U(n, w) - V(w)) <= (abs(k) + 1) * (abs(X(n, w) - Z(w)) + abs(X(n, w) - Z(w))) = modes_scale_bound(k=k, x=X(n, w), z=Z(w))
+        es: all(k * (X(n, w) - Z(w)) == U(n, w) - V(w) for w in a) = auto(e)
+        fe: (lambda w: k * (X(n, w) - Z(w))) == (lambda w: U(n, w) - V(w)) = L.extension(es)
+        rv: random_var(measurable_sets(D), lambda w: U(n, w) - V(w)) = by(fe, s)
+    rvs: all(random_var(measurable_sets(D), lambda w: U(n, w) - V(w)) for n in nat) = auto(rv)
+    dom: all(abs(U(n, w) - V(w)) <= (abs(k) + 1) * (abs(X(n, w) - Z(w)) + abs(X(n, w) - Z(w))) for n in nat for w in a) = auto(b)
+    return modes_dom_l1(h, c1, c1, rvs, cp, dom)
+
+
+@theorem(theory='convergence_modes')
+def converges_in_l1_abs(D: Set[Set[a]], m: "'a set ⇒ real", X: "nat ⇒ 'a ⇒ real", Z: "'a ⇒ real"):
+    "Absolute values of functions that converge in L^1 converge in L^1 (Tao, Exercise 1.5.4)."
+    h, c1, rz = given(is_measure(D, m), converges_in_l1(D, m, X, Z), random_var(measurable_sets(D), Z))
+    show(converges_in_l1(D, m, Fn[nat, a, real](lambda n, w: abs(X(n, w))), Fn[a, real](lambda w: abs(Z(w)))))
+    sg = L.sigma_algebra_measurable_sets(h)
+    r1 = modes_l1_rv(c1)
+
+    def U(n: nat, w: a):
+        return abs(X(n, w))
+
+    def V(w: a):
+        return abs(Z(w))
+
+    az: random_var(measurable_sets(D), lambda w: abs(Z(w))) = L.rv_abs(sg, rz)
+    for n in nat:
+        a1: random_var(measurable_sets(D), lambda w: X(n, w) - Z(w)) = r1(n)
+        s: random_var(measurable_sets(D), lambda w: (X(n, w) - Z(w)) + Z(w)) = L.rv_add(sg, a1, rz)
+        for w in a:
+            e: (X(n, w) - Z(w)) + Z(w) == X(n, w) = by(arith)
+            b: abs(U(n, w) - V(w)) <= 1 * (abs(X(n, w) - Z(w)) + abs(X(n, w) - Z(w))) = by(arith)
+        es: all((X(n, w) - Z(w)) + Z(w) == X(n, w) for w in a) = auto(e)
+        fe: (lambda w: (X(n, w) - Z(w)) + Z(w)) == X(n) = L.extension(es)
+        rx: random_var(measurable_sets(D), X(n)) = by(fe, s)
+        ax: random_var(measurable_sets(D), lambda w: abs(X(n, w))) = L.rv_abs(sg, rx)
+        rv: random_var(measurable_sets(D), lambda w: U(n, w) - V(w)) = L.rv_sub(sg, ax, az)
+    rvs: all(random_var(measurable_sets(D), lambda w: U(n, w) - V(w)) for n in nat) = auto(rv)
+    dom: all(abs(U(n, w) - V(w)) <= 1 * (abs(X(n, w) - Z(w)) + abs(X(n, w) - Z(w))) for n in nat for w in a) = auto(b)
+    one: 0 < real(1) = linarith
+    return modes_dom_l1(h, c1, c1, rvs, one, dom)
