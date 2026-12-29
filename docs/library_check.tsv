@@ -1086,7 +1086,7 @@ iterate	finite_natseg	ok		finite ({m..n})	66		0.01
 iterate	natseg_combine_r	ok		m ≤ p + 1 ⟶ p ≤ n ⟶ {m..p} ∪ {p + 1..n} = {m..n}	686		0.21	
 iterate	natseg_combine_l	ok		m ≤ p ⟶ p ≤ n + 1 ⟶ {m..p - 1} ∪ {p..n} = {m..n}	874		0.21	
 iterate	natseg_lrec	ok		m ≤ n ⟶ {m..n} = insert m ({m + 1..n})	827		0.11	
-iterate	natseg_rrec	ok		m ≤ n ⟶ insert n ({m..n - 1}) = {m..n}	926		0.12	
+iterate	natseg_rrec	ok		m ≤ n ⟶ insert n ({m..n - 1}) = {m..n}	1738		0.36	
 iterate	natseg_rec	ok		m ≤ Suc n ⟶ {m..Suc n} = insert (Suc n) ({m..n})	34		0.01	
 iterate	member_natseg	ok		p ∈ {m..n} ⟷ m ≤ p ∧ p ≤ n	49		0.01	
 iterate	member_natseg_0	ok		p ∈ {0..n} ⟷ p ≤ n	149		0.03	
@@ -4597,7 +4597,7 @@ vectors	nm_intro	ok		(∀x. x ∈ S ⟶ 0 ≤ N x) ⟶ (∀x. ∀y. x ∈ S ⟶ 
 vectors	ns_intro	ok		is_vset (nset V) ⟶ is_norm (nset V) (nnorm V) ⟶ is_nspace V	12		0.00	
 vectors	rl_nset	ok		nset real_line = univ	15		0.00	
 vectors	rl_norm	ok		nnorm real_line x = abs x	17		0.00	
-vectors	is_nspace_real_line	ok		is_nspace real_line	1122		0.17	
+vectors	is_nspace_real_line	ok		is_nspace real_line	1275		0.28	
 vectors	is_definite_real_line	ok		is_definite real_line	268		0.03	
 vectors	vec_scale_at	ok		scale s x i = s * x i	10		0.00	
 vectors	vec_plus_at	ok		(x + y) i = x i + y i	7		0.00	
