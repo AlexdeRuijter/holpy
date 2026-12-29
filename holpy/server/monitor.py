@@ -59,7 +59,10 @@ def check_proof(item, *, rewrite):
         try:
             context.set_context(None, vars=item.vars)
             state = server.parse_proof(item.proof)
-            state.check_proof(no_gaps=True)
+            th = state.check_proof(no_gaps=True)
+            if not th.can_prove(item.get_extension()[0].th):
+                raise theory.CheckProofException(
+                    "the proof proves %s, not the stated %s" % (th, item.prop))
         except Exception as e:
             return {
                 'status': 'ProofFail',

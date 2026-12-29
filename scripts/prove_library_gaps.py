@@ -853,6 +853,7 @@ PYPROOF_THEORIES = [
     "int",
     "rat",
     "sums",
+    "iterate",
     "card",
     "realset",
     "limits",
