@@ -1,0 +1,14 @@
+{"content": [
+    {"name": "subtopology", "prop": "subtopology top s = mk_topology (λu. ∃t. open_in top t ∧ u = t ∩ s)", "ty": "def", "type": "'a topology ⇒ 'a set ⇒ 'a topology"},
+    {"name": "closure_of", "prop": "closure_of top s = {x. x ∈ topspace top ∧ (∀t. open_in top t ⟶ x ∈ t ⟶ (∃y. y ∈ s ∧ y ∈ t))}", "ty": "def", "type": "'a topology ⇒ 'a set ⇒ 'a set"},
+    {"name": "interior_of", "prop": "interior_of top s = {x. ∃t. open_in top t ∧ x ∈ t ∧ t ⊆ s}", "ty": "def", "type": "'a topology ⇒ 'a set ⇒ 'a set"},
+    {"name": "continuous_map", "prop": "continuous_map top top2 f ⟷ (∀x. x ∈ topspace top ⟶ f x ∈ topspace top2) ∧ (∀u. open_in top2 u ⟶ open_in top {x. x ∈ topspace top ∧ f x ∈ u})", "ty": "def", "type": "'a topology ⇒ 'b topology ⇒ ('a ⇒ 'b) ⇒ bool"},
+    {"name": "homeomorphic_maps", "prop": "homeomorphic_maps top top2 f g ⟷ continuous_map top top2 f ∧ continuous_map top2 top g ∧ (∀x. x ∈ topspace top ⟶ g (f x) = x) ∧ (∀y. y ∈ topspace top2 ⟶ f (g y) = y)", "ty": "def", "type": "'a topology ⇒ 'b topology ⇒ ('a ⇒ 'b) ⇒ ('b ⇒ 'a) ⇒ bool"},
+    {"name": "hausdorff_space", "prop": "hausdorff_space top ⟷ (∀x. ∀y. x ∈ topspace top ⟶ y ∈ topspace top ⟶ ¬(x = y) ⟶ (∃u. ∃v. open_in top u ∧ open_in top v ∧ x ∈ u ∧ y ∈ v ∧ u ∩ v = ∅))", "ty": "def", "type": "'a topology ⇒ bool"},
+    {"name": "compact_in", "prop": "compact_in top s ⟷ s ⊆ topspace top ∧ (∀U. (∀u. u ∈ U ⟶ open_in top u) ⟶ s ⊆ ⋃U ⟶ (∃V. finite V ∧ V ⊆ U ∧ s ⊆ ⋃V))", "ty": "def", "type": "'a topology ⇒ 'a set ⇒ bool"},
+    {"name": "compact_space", "prop": "compact_space top ⟷ compact_in top (topspace top)", "ty": "def", "type": "'a topology ⇒ bool"},
+    {"name": "locally_compact_space", "prop": "locally_compact_space top ⟷ (∀x. x ∈ topspace top ⟶ (∃u. ∃k. open_in top u ∧ compact_in top k ∧ x ∈ u ∧ u ⊆ k))", "ty": "def", "type": "'a topology ⇒ bool"},
+    {"name": "separable_space", "prop": "separable_space top ⟷ (∃c. countable c ∧ c ⊆ topspace top ∧ closure_of top c = topspace top)", "ty": "def", "type": "'a topology ⇒ bool"},
+    {"name": "second_countable", "prop": "second_countable top ⟷ (∃B. countable B ∧ (∀v. v ∈ B ⟶ open_in top v) ∧ (∀u. ∀x. open_in top u ⟶ x ∈ u ⟶ (∃v. v ∈ B ∧ x ∈ v ∧ v ⊆ u)))", "ty": "def", "type": "'a topology ⇒ bool"},
+    {"name": "prod_topology", "prop": "prod_topology top top2 = mk_topology (λw. ∀p. p ∈ w ⟶ (∃u. ∃v. open_in top u ∧ open_in top2 v ∧ pair_fst p ∈ u ∧ pair_snd p ∈ v ∧ (∀q. pair_fst q ∈ u ⟶ pair_snd q ∈ v ⟶ q ∈ w)))", "ty": "def", "type": "'a topology ⇒ 'b topology ⇒ ('a, 'b) prod topology"}
+  ], "description": "Topological spaces: closure, continuity, Hausdorff, compact, separable", "imports": ["metric"], "name": "spaces"}

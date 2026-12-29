@@ -1,0 +1,9 @@
+{"content": [
+    {"name": "almost_everywhere", "prop": "almost_everywhere D m Q ⟷ (∃N. N ∈ D ∧ m N = 0 ∧ (∀w. ¬(w ∈ N) ⟶ Q w))", "ty": "def", "type": "'a set set ⇒ ('a set ⇒ real) ⇒ ('a ⇒ bool) ⇒ bool"},
+    {"name": "sigma_finite", "prop": "sigma_finite D ⟷ (∃S::nat ⇒ 'a set. (∀n. S n ∈ D) ∧ (∀w. ∃n. w ∈ S n))", "ty": "def", "type": "'a set set ⇒ bool"},
+    {"name": "complete_measure", "prop": "complete_measure D m ⟷ is_measure D m ∧ (∀A. ∀N. N ∈ D ⟶ m N = 0 ⟶ A ⊆ N ⟶ A ∈ D)", "ty": "def", "type": "'a set set ⇒ ('a set ⇒ real) ⇒ bool"},
+    {"name": "image_sets", "prop": "image_sets f D = {B. {w. f w ∈ B} ∈ D}", "ty": "def", "type": "('a ⇒ 'b) ⇒ 'a set set ⇒ 'b set set"},
+    {"name": "image_measure", "prop": "image_measure f m B = m {w. f w ∈ B}", "ty": "def", "type": "('a ⇒ 'b) ⇒ ('a set ⇒ real) ⇒ 'b set ⇒ real"},
+    {"name": "completion_sets", "prop": "completion_sets D m = {A. ∃B. ∃C. B ∈ D ∧ C ∈ D ∧ B ⊆ A ∧ A ⊆ C ∧ m (diff C B) = 0}", "ty": "def", "type": "'a set set ⇒ ('a set ⇒ real) ⇒ 'a set set"},
+    {"name": "completion_measure", "prop": "completion_measure D m A = (THE r. ∃B. ∃C. B ∈ D ∧ C ∈ D ∧ B ⊆ A ∧ A ⊆ C ∧ m (diff C B) = 0 ∧ r = m B)", "ty": "def", "type": "'a set set ⇒ ('a set ⇒ real) ⇒ 'a set ⇒ real"}
+  ], "description": "Almost everywhere, limits under the Lebesgue integral, image and completion of a measure", "imports": ["measures", "ergodic"], "name": "convergence_theorems"}

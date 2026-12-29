@@ -1,0 +1,11 @@
+{"content": [
+    {"name": "ncauchy", "prop": "ncauchy V u ⟷ (∀n. u n ∈ nset V) ∧ (∀e. 0 < e ⟶ (∃N. ∀i. ∀j. N ≤ i ⟶ N ≤ j ⟶ nnorm V (u i - u j) < e))", "ty": "def", "type": "('a set, 'a ⇒ real) prod ⇒ (nat ⇒ 'a) ⇒ bool"},
+    {"name": "is_banach", "prop": "is_banach V ⟷ is_nspace V ∧ (∀u. ncauchy V u ⟶ (∃l. l ∈ nset V ∧ nlimit V u l sequentially))", "ty": "def", "type": "('a set, 'a ⇒ real) prod ⇒ bool"},
+    {"name": "vec_psum", "rules": [
+        {"prop": "vec_psum u 0 = scale 0 (u 0)"},
+        {"prop": "vec_psum u (Suc n) = vec_psum u n + u n"}
+      ], "ty": "def.ind", "type": "(nat ⇒ 'a) ⇒ nat ⇒ 'a"},
+    {"name": "op_norm", "prop": "op_norm V W h = inf {b. 0 ≤ b ∧ (∀x. x ∈ nset V ⟶ nnorm W (h x) ≤ b * nnorm V x)}", "ty": "def", "type": "('a set, 'a ⇒ real) prod ⇒ ('b set, 'b ⇒ real) prod ⇒ ('a ⇒ 'b) ⇒ real"},
+    {"name": "op_space", "prop": "op_space V W = Pair {h. bounded_linear V W h} (op_norm V W)", "ty": "def", "type": "('a set, 'a ⇒ real) prod ⇒ ('b set, 'b ⇒ real) prod ⇒ (('a ⇒ 'b) set, ('a ⇒ 'b) ⇒ real) prod"},
+    {"name": "cont_space", "prop": "cont_space top = Pair {f. continuous_map top euclideanreal f ∧ (∃b. ∀x. x ∈ topspace top ⟶ abs (f x) ≤ b)} (λf. inf {b. 0 ≤ b ∧ (∀x. x ∈ topspace top ⟶ abs (f x) ≤ b)})", "ty": "def", "type": "'a topology ⇒ (('a ⇒ real) set, ('a ⇒ real) ⇒ real) prod"}
+  ], "description": "Complete normed spaces, bounded linear maps, continuous functions", "imports": ["polish_spaces", "vectors"], "name": "banach_spaces"}

@@ -1,0 +1,11 @@
+{"content": [
+    {"name": "iset", "prop": "iset H = pair_fst H", "ty": "def", "type": "('a set, 'a ⇒ 'a ⇒ real) prod ⇒ 'a set"},
+    {"name": "inner", "prop": "inner H = pair_snd H", "ty": "def", "type": "('a set, 'a ⇒ 'a ⇒ real) prod ⇒ 'a ⇒ 'a ⇒ real"},
+    {"name": "is_ispace", "prop": "is_ispace H ⟷ is_vset (iset H) ∧ (∀x. ∀y. x ∈ iset H ⟶ y ∈ iset H ⟶ inner H x y = inner H y x) ∧ (∀x. ∀y. ∀z. x ∈ iset H ⟶ y ∈ iset H ⟶ z ∈ iset H ⟶ inner H (x + y) z = inner H x z + inner H y z) ∧ (∀c. ∀x. ∀y. x ∈ iset H ⟶ y ∈ iset H ⟶ inner H (scale c x) y = c * inner H x y) ∧ (∀x. x ∈ iset H ⟶ 0 ≤ inner H x x)", "ty": "def", "type": "('a set, 'a ⇒ 'a ⇒ real) prod ⇒ bool"},
+    {"name": "inner_nspace", "prop": "inner_nspace H = Pair (iset H) (λx. sqrt (inner H x x))", "ty": "def", "type": "('a set, 'a ⇒ 'a ⇒ real) prod ⇒ ('a set, 'a ⇒ real) prod"},
+    {"name": "is_hilbert", "prop": "is_hilbert H ⟷ is_ispace H ∧ is_banach (inner_nspace H)", "ty": "def", "type": "('a set, 'a ⇒ 'a ⇒ real) prod ⇒ bool"},
+    {"name": "weak_limit", "prop": "weak_limit H u l net ⟷ l ∈ iset H ∧ (∀y. y ∈ iset H ⟶ tendsto_real (λt. inner H (u t) y) (inner H l y) net)", "ty": "def", "type": "('a set, 'a ⇒ 'a ⇒ real) prod ⇒ ('b ⇒ 'a) ⇒ 'a ⇒ 'b net ⇒ bool"},
+    {"name": "vec_convex", "prop": "vec_convex C ⟷ (∀x. ∀y. ∀t. x ∈ C ⟶ y ∈ C ⟶ 0 ≤ t ⟶ t ≤ 1 ⟶ scale t x + scale (1 - t) y ∈ C)", "ty": "def", "type": "'a set ⇒ bool"},
+    {"name": "nclosed", "prop": "nclosed V C ⟷ C ⊆ nset V ∧ (∀u. ∀l. (∀n. u n ∈ C) ⟶ l ∈ nset V ⟶ nlimit V u l sequentially ⟶ l ∈ C)", "ty": "def", "type": "('a set, 'a ⇒ real) prod ⇒ 'a set ⇒ bool"},
+    {"name": "vec_ispace", "prop": "vec_ispace J = Pair (vecs J) (vec_dot J)", "ty": "def", "type": "'i set ⇒ (('i ⇒ real) set, ('i ⇒ real) ⇒ ('i ⇒ real) ⇒ real) prod"}
+  ], "description": "Inner products and Hilbert spaces", "imports": ["banach_spaces"], "name": "hilbert_spaces"}

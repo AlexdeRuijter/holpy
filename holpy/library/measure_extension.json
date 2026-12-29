@@ -1,0 +1,13 @@
+{"content": [
+    {"name": "is_outer_measure", "prop": "is_outer_measure H u ⟷ (∅::'a set) ∈ H ∧ u ∅ = 0 ∧ (∀A. A ∈ H ⟶ 0 ≤ u A) ∧ (∀A. ∀B. A ⊆ B ⟶ B ∈ H ⟶ A ∈ H ∧ u A ≤ u B) ∧ (∀S::nat ⇒ 'a set. ∀b. (∀n. S n ∈ H) ⟶ (∀k. psum (λn. u (S n)) k ≤ b) ⟶ {w. ∃n. w ∈ S n} ∈ H ∧ u {w. ∃n. w ∈ S n} ≤ b)", "ty": "def", "type": "'a set set ⇒ ('a set ⇒ real) ⇒ bool"},
+    {"name": "caratheodory_sets", "prop": "caratheodory_sets H u = {E. ∀A. A ∈ H ⟶ u A = u (A ∩ E) + u (diff A E)}", "ty": "def", "type": "'a set set ⇒ ('a set ⇒ real) ⇒ 'a set set"},
+    {"name": "is_semiring", "prop": "is_semiring R ⟷ (∅::'a set) ∈ R ∧ (∀A. ∀B. A ∈ R ⟶ B ∈ R ⟶ A ∩ B ∈ R) ∧ (∀A. ∀B. A ∈ R ⟶ B ∈ R ⟶ (∃T. ∃n::nat. (∀i. T i ∈ R) ∧ (∀i. ∀j. ∀w. w ∈ T i ∧ w ∈ T j ⟶ i = j) ∧ diff A B = {w. ∃i. i < n ∧ w ∈ T i}))", "ty": "def", "type": "'a set set ⇒ bool"},
+    {"name": "is_premeasure", "prop": "is_premeasure R p ⟷ is_semiring R ∧ p ∅ = 0 ∧ (∀A. A ∈ R ⟶ 0 ≤ p A) ∧ (∀S::nat ⇒ 'a set. (∀n. S n ∈ R) ⟶ (∀i. ∀j. ∀w. w ∈ S i ∧ w ∈ S j ⟶ i = j) ⟶ {w. ∃n. w ∈ S n} ∈ R ⟶ seq_lim (psum (λn. p (S n))) (p {w. ∃n. w ∈ S n}))", "ty": "def", "type": "'a set set ⇒ ('a set ⇒ real) ⇒ bool"},
+    {"name": "cover_sum", "prop": "cover_sum R p A s ⟷ (∃S::nat ⇒ 'a set. (∀n. S n ∈ R) ∧ (∀w. w ∈ A ⟶ (∃n. w ∈ S n)) ∧ seq_lim (psum (λn. p (S n))) s)", "ty": "def", "type": "'a set set ⇒ ('a set ⇒ real) ⇒ 'a set ⇒ real ⇒ bool"},
+    {"name": "outer_sets", "prop": "outer_sets R p = {A. ∃s. cover_sum R p A s}", "ty": "def", "type": "'a set set ⇒ ('a set ⇒ real) ⇒ 'a set set"},
+    {"name": "outer_value", "prop": "outer_value R p A = inf {s. cover_sum R p A s}", "ty": "def", "type": "'a set set ⇒ ('a set ⇒ real) ⇒ 'a set ⇒ real"},
+    {"name": "extension_sets", "prop": "extension_sets R p = outer_sets R p ∩ caratheodory_sets (outer_sets R p) (outer_value R p)", "ty": "def", "type": "'a set set ⇒ ('a set ⇒ real) ⇒ 'a set set"},
+    {"name": "half_open_sets", "prop": "half_open_sets = {A. ∃a. ∃b. a ≤ b ∧ A = {x. a < x ∧ x ≤ b}}", "ty": "def", "type": "real set set"},
+    {"name": "stieltjes_value", "prop": "stieltjes_value F A = (THE r. ∃a. ∃b. a ≤ b ∧ A = {x. a < x ∧ x ≤ b} ∧ r = F b - F a)", "ty": "def", "type": "(real ⇒ real) ⇒ real set ⇒ real"},
+    {"name": "stieltjes_function", "prop": "stieltjes_function F ⟷ (∀x. ∀y. x ≤ y ⟶ F x ≤ F y) ∧ (∀x. ∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀y. x < y ⟶ y < x + d ⟶ F y < F x + e)))", "ty": "def", "type": "(real ⇒ real) ⇒ bool"}
+  ], "description": "Outer measures, the extension theorem, Lebesgue-Stieltjes measures", "imports": ["measures"], "name": "measure_extension"}

@@ -1,0 +1,4 @@
+{"content": [
+    {"name": "prod_sets", "prop": "prod_sets D m E k = {S. ∃r. has_product D m E k (λx. λy. Pair x y ∈ S) r}", "ty": "def", "type": "'a set set ⇒ ('a set ⇒ real) ⇒ 'b set set ⇒ ('b set ⇒ real) ⇒ ('a, 'b) prod set set"},
+    {"name": "prod_measure", "prop": "prod_measure D m E k S = (THE r. has_product D m E k (λx. λy. Pair x y ∈ S) r)", "ty": "def", "type": "'a set set ⇒ ('a set ⇒ real) ⇒ 'b set set ⇒ ('b set ⇒ real) ⇒ ('a, 'b) prod set ⇒ real"}
+  ], "description": "The product of two measures, Tonelli and Fubini", "imports": ["convergence_theorems"], "name": "product_measures"}
