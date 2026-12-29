@@ -5188,6 +5188,717 @@ def polish_space_seq_metric(m: Fn[nat, "'a metric"]):
         ps2: polish_space(mtopology(seq_metric(m))) = L.polish_space_mtopology(cm, sep2)
     return auto
 
+
+# The distance to a set, used for open and G-delta subsets.
+
+@theorem(theory="polish_spaces")
+def polish_nonempty_of_member(s: Set[a], x: a):
+    given(hx=x in s)
+    show(~(s == empty_set()))
+    if s == empty_set():
+        eq: s == empty_set() = auto
+        ne: ~(x in empty_set()) = L.member_empty
+        xe: x in empty_set() = by(hx, eq)
+        bad: False = by(blast, ne, xe)
+    res: ~(s == empty_set()) = auto
+
+@theorem(theory="polish_spaces")
+def polish_setdist_le(m: "'a metric", C: Set[a], x: a, c: a):
+    given(cm=C <= mspace(m), xm=x in mspace(m), cc=c in C)
+    show(inf({t for t in real if any(c in C and t == mdist(m, Pair(x, c)) for c in pts_a)}) <= mdist(m, Pair(x, c)))
+    mc: (mdist(m, Pair(x, c)) in {t for t in real if any(c in C and t == mdist(m, Pair(x, c)) for c in pts_a)}) == any(d in C and mdist(m, Pair(x, c)) == mdist(m, Pair(x, d)) for d in pts_a) = L.member_collect
+    q: c in C and mdist(m, Pair(x, c)) == mdist(m, Pair(x, c)) = by(auto, cc)
+    ex: any(d in C and mdist(m, Pair(x, c)) == mdist(m, Pair(x, d)) for d in pts_a) = by(q, witness=c)
+    mem: mdist(m, Pair(x, c)) in {t for t in real if any(c in C and t == mdist(m, Pair(x, c)) for c in pts_a)} = by(auto, mc, ex)
+    for t in real:
+        if t in {t for t in real if any(c in C and t == mdist(m, Pair(x, c)) for c in pts_a)}:
+            mt: (t in {t for t in real if any(c in C and t == mdist(m, Pair(x, c)) for c in pts_a)}) == any(d in C and t == mdist(m, Pair(x, d)) for d in pts_a) = L.member_collect
+            tin: t in {t for t in real if any(c in C and t == mdist(m, Pair(x, c)) for c in pts_a)} = auto
+            et: any(d in C and t == mdist(m, Pair(x, d)) for d in pts_a) = by(auto, mt, tin)
+            d, hd = choose(et)
+            dC: d in C = auto
+            dm: d in mspace(m) = by(L.subsetE, cm, dC)
+            nn: 0 <= mdist(m, Pair(x, d)) = L.mdist_pos_le(xm, dm)
+            res: 0 <= t = by(auto, nn, hd)
+    low: all(implies(t in {t for t in real if any(c in C and t == mdist(m, Pair(x, c)) for c in pts_a)}, 0 <= t) for t in real) = auto
+    bl: any(all(implies(t in {t for t in real if any(c in C and t == mdist(m, Pair(x, c)) for c in pts_a)}, b <= t) for t in real) for b in real) = by(low, witness=real(0))
+    res2: inf({t for t in real if any(c in C and t == mdist(m, Pair(x, c)) for c in pts_a)}) <= mdist(m, Pair(x, c)) = L.inf_le_element(bl, mem)
+
+
+@theorem(theory="polish_spaces")
+def polish_le_setdist(m: "'a metric", C: Set[a], x: a, b: real):
+    given(ne=any(c in C for c in pts_a), h=all(implies(c in C, b <= mdist(m, Pair(x, c))) for c in pts_a))
+    show(b <= inf({t for t in real if any(c in C and t == mdist(m, Pair(x, c)) for c in pts_a)}))
+    w, hw = choose(ne)
+    mc: (mdist(m, Pair(x, w)) in {t for t in real if any(c in C and t == mdist(m, Pair(x, c)) for c in pts_a)}) == any(d in C and mdist(m, Pair(x, w)) == mdist(m, Pair(x, d)) for d in pts_a) = L.member_collect
+    q: w in C and mdist(m, Pair(x, w)) == mdist(m, Pair(x, w)) = by(auto, hw)
+    ex: any(d in C and mdist(m, Pair(x, w)) == mdist(m, Pair(x, d)) for d in pts_a) = by(q, witness=w)
+    mem: mdist(m, Pair(x, w)) in {t for t in real if any(c in C and t == mdist(m, Pair(x, c)) for c in pts_a)} = by(auto, mc, ex)
+    ne2: ~({t for t in real if any(c in C and t == mdist(m, Pair(x, c)) for c in pts_a)} == empty_set()) = by(L.polish_nonempty_of_member, mem)
+    for t in real:
+        if t in {t for t in real if any(c in C and t == mdist(m, Pair(x, c)) for c in pts_a)}:
+            mt: (t in {t for t in real if any(c in C and t == mdist(m, Pair(x, c)) for c in pts_a)}) == any(d in C and t == mdist(m, Pair(x, d)) for d in pts_a) = L.member_collect
+            tin: t in {t for t in real if any(c in C and t == mdist(m, Pair(x, c)) for c in pts_a)} = auto
+            et: any(d in C and t == mdist(m, Pair(x, d)) for d in pts_a) = by(auto, mt, tin)
+            d, hd = choose(et)
+            dC: d in C = auto
+            i: implies(d in C, b <= mdist(m, Pair(x, d))) = h(d)
+            bd: b <= mdist(m, Pair(x, d)) = by(i, dC)
+            res: b <= t = by(auto, bd, hd)
+    low: all(implies(t in {t for t in real if any(c in C and t == mdist(m, Pair(x, c)) for c in pts_a)}, b <= t) for t in real) = auto
+    res2: b <= inf({t for t in real if any(c in C and t == mdist(m, Pair(x, c)) for c in pts_a)}) = L.real_le_inf(ne2, low)
+
+
+@theorem(theory="polish_spaces")
+def polish_setdist_lipschitz(m: "'a metric", C: Set[a], x: a, y: a):
+    given(cm=C <= mspace(m), ne=any(c in C for c in pts_a), xm=x in mspace(m), ym=y in mspace(m))
+    show(inf({t for t in real if any(c in C and t == mdist(m, Pair(x, c)) for c in pts_a)}) <= mdist(m, Pair(x, y)) + inf({t for t in real if any(c in C and t == mdist(m, Pair(y, c)) for c in pts_a)}))
+    for c in pts_a:
+        if c in C:
+            cc: c in C = auto
+            a1: inf({t for t in real if any(c in C and t == mdist(m, Pair(x, c)) for c in pts_a)}) <= mdist(m, Pair(x, c)) = L.polish_setdist_le(cm, xm, cc)
+            dm: c in mspace(m) = by(L.subsetE, cm, cc)
+            tr: mdist(m, Pair(x, c)) <= mdist(m, Pair(x, y)) + mdist(m, Pair(y, c)) = L.mdist_triangle(xm, ym, dm)
+            a2: inf({t for t in real if any(c in C and t == mdist(m, Pair(x, c)) for c in pts_a)}) - mdist(m, Pair(x, y)) <= mdist(m, Pair(y, c)) = linarith(a1, tr)
+    all1: all(implies(c in C, inf({t for t in real if any(c in C and t == mdist(m, Pair(x, c)) for c in pts_a)}) - mdist(m, Pair(x, y)) <= mdist(m, Pair(y, c))) for c in pts_a) = auto
+    a3: inf({t for t in real if any(c in C and t == mdist(m, Pair(x, c)) for c in pts_a)}) - mdist(m, Pair(x, y)) <= inf({t for t in real if any(c in C and t == mdist(m, Pair(y, c)) for c in pts_a)}) = L.polish_le_setdist(ne, all1)
+    res: inf({t for t in real if any(c in C and t == mdist(m, Pair(x, c)) for c in pts_a)}) <= mdist(m, Pair(x, y)) + inf({t for t in real if any(c in C and t == mdist(m, Pair(y, c)) for c in pts_a)}) = linarith(a3)
+
+
+@theorem(theory="polish_spaces")
+def polish_inv_near(x: real, e: real):
+    given(hx=0 < x, he=0 < e)
+    show(any(0 < d and all(implies(abs(y - x) < d, 0 < y and abs(1 / y - 1 / x) < e) for y in real) for d in real))
+    xx: 0 < x * x = L.real_lt_mul(hx, hx)
+    h2: 0 < x * x / 2 = linarith(xx)
+    ex: 0 < e * (x * x / 2) = L.real_lt_mul(he, h2)
+    hx2: 0 < x / 2 = linarith(hx)
+    lm: (0 < min(x / 2, e * (x * x / 2))) == (0 < x / 2 and 0 < e * (x * x / 2)) = L.real_lt_min
+    d0: 0 < min(x / 2, e * (x * x / 2)) = by(auto, lm, hx2, ex)
+    m1: min(x / 2, e * (x * x / 2)) <= x / 2 = L.polish_min_le_left
+    m2: min(x / 2, e * (x * x / 2)) <= e * (x * x / 2) = L.polish_min_le_right
+    for y in real:
+        if abs(y - x) < min(x / 2, e * (x * x / 2)):
+            hy: abs(y - x) < min(x / 2, e * (x * x / 2)) = auto
+            b1: abs(y - x) < x / 2 = linarith(hy, m1)
+            b2: abs(y - x) < e * (x * x / 2) = linarith(hy, m2)
+            xge: 0 <= x = linarith(hx)
+            bb: -(x / 2) < y - x and y - x < x / 2 = by(L.real_abs_lt, b1)
+            yl: x / 2 < y = by(linarith, bb)
+            y0: 0 < y = linarith(yl, hx)
+            yle: x / 2 <= y = linarith(yl)
+            xnz: ~(x == 0) = linarith(hx)
+            ynz: ~(y == 0) = linarith(y0)
+            px: 1 / x * x == 1 = L.real_div_rmul(xnz)
+            py: 1 / y * y == 1 = L.real_div_rmul(ynz)
+            id1: (1 / y - 1 / x) * (x * y) == x * (1 / y * y) - y * (1 / x * x) = ring
+            qa0: x * (1 / y * y) == x * 1 = by(py)
+            qa1: x * 1 == x = ring
+            qa: x * (1 / y * y) == x = by(auto, qa0, qa1)
+            qb0: y * (1 / x * x) == y * 1 = by(px)
+            qb1: y * 1 == y = ring
+            qb: y * (1 / x * x) == y = by(auto, qb0, qb1)
+            id2: (1 / y - 1 / x) * (x * y) == x - y = linarith(id1, qa, qb)
+            pos: 0 < x * y = L.real_lt_mul(hx, y0)
+            am: abs((1 / y - 1 / x) * (x * y)) == abs(1 / y - 1 / x) * abs(x * y) = L.real_abs_mul
+            pge: x * y >= 0 = linarith(pos)
+            ap: abs(x * y) == x * y = L.real_abs_pos_eq(pge)
+            ng: x - y == -(y - x) = linarith
+            an: abs(-(y - x)) == abs(y - x) = L.real_abs_neg
+            sy: abs(x - y) == abs(y - x) = by(auto, ng, an)
+            eq: abs(1 / y - 1 / x) * (x * y) == abs(y - x) = by(auto, am, ap, sy, id2)
+            sq: x * (x / 2) <= x * y = L.real_le_lmul(xge, yle)
+            sq2: x * x / 2 <= x * y = linarith(sq)
+            if e <= abs(1 / y - 1 / x):
+                big: e <= abs(1 / y - 1 / x) = auto
+                ege: 0 <= e = linarith(he)
+                qge: 0 <= x * x / 2 = linarith(h2)
+                pr: e * (x * x / 2) <= abs(1 / y - 1 / x) * (x * y) = L.real_le_mul2(ege, big, qge, sq2)
+                bad: False = linarith(pr, eq, b2)
+            small: abs(1 / y - 1 / x) < e = by(auto)
+            res: 0 < y and abs(1 / y - 1 / x) < e = L.conjI(y0, small)
+    al: all(implies(abs(y - x) < min(x / 2, e * (x * x / 2)), 0 < y and abs(1 / y - 1 / x) < e) for y in real) = auto
+    both: 0 < min(x / 2, e * (x * x / 2)) and all(implies(abs(y - x) < min(x / 2, e * (x * x / 2)), 0 < y and abs(1 / y - 1 / x) < e) for y in real) = L.conjI(d0, al)
+    return by(both, witness=min(x / 2, e * (x * x / 2)))
+
+
+# Small facts on reciprocals and absolute values.
+
+@theorem(theory="polish_spaces")
+def polish_inv_cancel(x: real):
+    given(hx=0 < x)
+    show(1 / x * x == 1)
+    nz: ~(x == 0) = linarith(hx)
+    return by(L.real_div_rmul, nz)
+
+
+@theorem(theory="polish_spaces")
+def polish_abs_swap(x: real, y: real):
+    show(abs(x - y) == abs(y - x))
+    ng: x - y == -(y - x) = linarith
+    an: abs(-(y - x)) == abs(y - x) = L.real_abs_neg
+    return by(auto, ng, an)
+
+
+@theorem(theory="polish_spaces")
+def polish_le_abs(x: real):
+    show(-abs(x) <= x and x <= abs(x))
+    bb: (abs(x) <= abs(x)) == (-abs(x) <= x and x <= abs(x)) = L.real_abs_bounds
+    r: abs(x) <= abs(x) = linarith
+    return by(auto, bb, r)
+
+
+@theorem(theory="polish_spaces")
+def polish_abs_triangle(x: real, y: real, z: real):
+    show(abs(x - z) <= abs(x - y) + abs(y - z))
+    a: -abs(x - y) <= x - y and x - y <= abs(x - y) = L.polish_le_abs
+    b: -abs(y - z) <= y - z and y - z <= abs(y - z) = L.polish_le_abs
+    a1: -abs(x - y) <= x - y = L.conjD1(a)
+    a2: x - y <= abs(x - y) = L.conjD2(a)
+    b1: -abs(y - z) <= y - z = L.conjD1(b)
+    b2: y - z <= abs(y - z) = L.conjD2(b)
+    l: -(abs(x - y) + abs(y - z)) <= x - z = linarith(a1, b1)
+    u: x - z <= abs(x - y) + abs(y - z) = linarith(a2, b2)
+    bb: (abs(x - z) <= abs(x - y) + abs(y - z)) == (-(abs(x - y) + abs(y - z)) <= x - z and x - z <= abs(x - y) + abs(y - z)) = L.real_abs_bounds
+    return by(auto, bb, l, u)
+
+
+@theorem(theory="polish_spaces")
+def polish_abs_lt_intro(x: real, y: real, p: real, q: real, d: real, c: real):
+    given(h1=x <= p + y, h2=y <= q + x, e=q == p, h3=p < d, h4=d <= c)
+    show(abs(x - y) < c)
+    lm: (abs(x - y) < c) == (-c < x - y and x - y < c) = L.real_abs_lt
+    a: -c < x - y = linarith(h2, e, h3, h4)
+    b: x - y < c = linarith(h1, h3, h4)
+    return by(auto, lm, a, b)
+
+
+@theorem(theory="polish_spaces")
+def polish_recip_bound(x: real, B: real):
+    given(hx=0 < x, hB=0 < B, h=1 / x <= B)
+    show(1 / B <= x)
+    cx: 1 / x * x == 1 = L.polish_inv_cancel(hx)
+    cB: 1 / B * B == 1 = L.polish_inv_cancel(hB)
+    nx: 0 <= x = linarith(hx)
+    m: x * (1 / x) <= x * B = L.real_le_lmul(nx, h)
+    r1: 1 <= x * B = linarith(m, cx)
+    if x < 1 / B:
+        lt: x < 1 / B = auto
+        dp: 0 < 1 / B - x = linarith(lt)
+        mp: 0 < B * (1 / B - x) = L.real_lt_mul(hB, dp)
+        ex: B * (1 / B - x) == B * (1 / B) - B * x = ring
+        m2: B * x < B * (1 / B) = linarith(mp, ex)
+        e1: B * (1 / B) == 1 / B * B = ring
+        e2: B * x == x * B = ring
+        bad: False = linarith(m2, e1, e2, cB, r1)
+    nl: ~(x < 1 / B) = auto
+    return linarith(nl)
+
+
+# Completeness of the metric on an open set.
+
+@theorem(theory="polish_spaces")
+def polish_open_complete(m: "'a metric", U: Set[a], C: Set[a], k: "'a metric"):
+    given(hm=mcomplete(m), um=U <= mspace(m), cm=C <= mspace(m), ne=any(c in C for c in pts_a), fpos=all(implies(x in U, 0 < inf({t for t in real if any(c in C and t == mdist(m, Pair(x, c)) for c in pts_a)})) for x in pts_a), ce=all((c in C) == (c in mspace(m) and ~(c in U)) for c in pts_a), ksp=mspace(k) == U, kv=all(all(mdist(k, Pair(y, z)) == (mdist(m, Pair(y, z)) + abs(1 / inf({t for t in real if any(c in C and t == mdist(m, Pair(y, c)) for c in pts_a)}) - 1 / inf({t for t in real if any(c in C and t == mdist(m, Pair(z, c)) for c in pts_a)}))) for z in pts_a) for y in pts_a))
+    show(mcomplete(k))
+    for v in pt_seqs:
+        if mcauchy(k, v):
+            cv: mcauchy(k, v) = auto
+            cp: all(v(n) in mspace(k) for n in nat) and all(implies(0 < e, any(all(implies(N <= i, implies(N <= j, mdist(k, Pair(v(i), v(j))) < e)) for i in nat for j in nat) for N in nat)) for e in real) = by(L.polish_mcauchy_parts, cv)
+            vk: all(v(n) in mspace(k) for n in nat) = L.conjD1(cp)
+            cc: all(implies(0 < e, any(all(implies(N <= i, implies(N <= j, mdist(k, Pair(v(i), v(j))) < e)) for i in nat for j in nat) for N in nat)) for e in real) = L.conjD2(cp)
+            for n in nat:
+                v1: v(n) in mspace(k) = vk(n)
+                v2: v(n) in U = by(v1, ksp)
+                v3: v(n) in mspace(m) = by(L.subsetE, um, v2)
+            vu: all(v(n) in U for n in nat) = by(auto, vk, ksp)
+            for n in nat:
+                a1: v(n) in U = vu(n)
+                a2: v(n) in mspace(m) = by(L.subsetE, um, a1)
+            vm: all(v(n) in mspace(m) for n in nat) = auto
+            # the distances of the sequence in m are smaller, so it is Cauchy there
+            for e in real:
+                if 0 < e:
+                    e0: 0 < e = auto
+                    i0: implies(0 < e, any(all(implies(N <= i, implies(N <= j, mdist(k, Pair(v(i), v(j))) < e)) for i in nat for j in nat) for N in nat)) = cc(e)
+                    exN: any(all(implies(N <= i, implies(N <= j, mdist(k, Pair(v(i), v(j))) < e)) for i in nat for j in nat) for N in nat) = by(i0, e0)
+                    N, hN = choose(exN)
+                    for i in nat:
+                        for j in nat:
+                            if N <= i and N <= j:
+                                li: N <= i = auto
+                                lj: N <= j = auto
+                                h1: implies(N <= i, implies(N <= j, mdist(k, Pair(v(i), v(j))) < e)) = hN(i, j)
+                                h2: mdist(k, Pair(v(i), v(j))) < e = by(h1, li, lj)
+                                w: mdist(k, Pair(v(i), v(j))) == (mdist(m, Pair(v(i), v(j))) + abs(1 / inf({t for t in real if any(c in C and t == mdist(m, Pair(v(i), c)) for c in pts_a)}) - 1 / inf({t for t in real if any(c in C and t == mdist(m, Pair(v(j), c)) for c in pts_a)}))) = by(kv)
+                                an: 0 <= abs(1 / inf({t for t in real if any(c in C and t == mdist(m, Pair(v(i), c)) for c in pts_a)}) - 1 / inf({t for t in real if any(c in C and t == mdist(m, Pair(v(j), c)) for c in pts_a)})) = L.real_abs_pos
+                                h3: mdist(m, Pair(v(i), v(j))) < e = linarith(h2, w, an)
+                    res: any(all(implies(N <= i, implies(N <= j, mdist(m, Pair(v(i), v(j))) < e)) for i in nat for j in nat) for N in nat) = by(auto, witness=N)
+            gc: all(implies(0 < e, any(all(implies(N <= i, implies(N <= j, mdist(m, Pair(v(i), v(j))) < e)) for i in nat for j in nat) for N in nat)) for e in real) = auto
+            gcau: mcauchy(m, v) = by(L.mcauchy_def, vm, gc)
+            cmm: all(implies(mcauchy(m, q), any(limitin(mtopology(m), q, l, sequentially) for l in pts_a)) for q in pt_seqs) = by(L.mcomplete_def, hm)
+            ia: implies(mcauchy(m, v), any(limitin(mtopology(m), v, l, sequentially) for l in pts_a)) = cmm(v)
+            lex: any(limitin(mtopology(m), v, l, sequentially) for l in pts_a) = by(ia, gcau)
+            l, hl = choose(lex)
+            lm: l in mspace(m) and all(implies(0 < e, any(all(implies(N <= n, v(n) in mspace(m) and mdist(m, Pair(v(n), l)) < e) for n in nat) for N in nat)) for e in real) = by(L.polish_limitin_seq, hl)
+            l1: l in mspace(m) = L.conjD1(lm)
+            l2: all(implies(0 < e, any(all(implies(N <= n, v(n) in mspace(m) and mdist(m, Pair(v(n), l)) < e) for n in nat) for N in nat)) for e in real) = L.conjD2(lm)
+            # the reciprocal distances stay bounded, so the limit is not in the complement
+            one: 0 < real(1) = linarith
+            j0: implies(0 < real(1), any(all(implies(N <= i, implies(N <= j, mdist(k, Pair(v(i), v(j))) < real(1))) for i in nat for j in nat) for N in nat)) = cc(real(1))
+            ex1: any(all(implies(N <= i, implies(N <= j, mdist(k, Pair(v(i), v(j))) < real(1))) for i in nat for j in nat) for N in nat) = by(j0, one)
+            N0, hN0 = choose(ex1)
+            B = 1 / inf({t for t in real if any(c in C and t == mdist(m, Pair(v(N0), c)) for c in pts_a)}) + 1
+            a0: v(N0) in U = vu(N0)
+            p0: implies(v(N0) in U, 0 < inf({t for t in real if any(c in C and t == mdist(m, Pair(v(N0), c)) for c in pts_a)})) = fpos(v(N0))
+            p1: 0 < inf({t for t in real if any(c in C and t == mdist(m, Pair(v(N0), c)) for c in pts_a)}) = by(p0, a0)
+            z1: 1 / inf({t for t in real if any(c in C and t == mdist(m, Pair(v(N0), c)) for c in pts_a)}) * inf({t for t in real if any(c in C and t == mdist(m, Pair(v(N0), c)) for c in pts_a)}) == 1 = L.polish_inv_cancel(p1)
+            ip: 0 < 1 / inf({t for t in real if any(c in C and t == mdist(m, Pair(v(N0), c)) for c in pts_a)}) = L.real_lt_div(one, p1)
+            bpos: 0 < 1 / inf({t for t in real if any(c in C and t == mdist(m, Pair(v(N0), c)) for c in pts_a)}) + 1 = linarith(ip)
+            for n in nat:
+                if N0 <= n:
+                    ln: N0 <= n = auto
+                    l0: N0 <= N0 = linarith
+                    h1: implies(N0 <= n, implies(N0 <= N0, mdist(k, Pair(v(n), v(N0))) < real(1))) = hN0(n, N0)
+                    h2: mdist(k, Pair(v(n), v(N0))) < real(1) = by(h1, ln, l0)
+                    w: mdist(k, Pair(v(n), v(N0))) == (mdist(m, Pair(v(n), v(N0))) + abs(1 / inf({t for t in real if any(c in C and t == mdist(m, Pair(v(n), c)) for c in pts_a)}) - 1 / inf({t for t in real if any(c in C and t == mdist(m, Pair(v(N0), c)) for c in pts_a)}))) = by(kv)
+                    an: v(n) in mspace(m) = vm(n)
+                    a1: v(N0) in mspace(m) = vm(N0)
+                    nn: 0 <= mdist(m, Pair(v(n), v(N0))) = L.mdist_pos_le(an, a1)
+                    la: -abs(1 / inf({t for t in real if any(c in C and t == mdist(m, Pair(v(n), c)) for c in pts_a)}) - 1 / inf({t for t in real if any(c in C and t == mdist(m, Pair(v(N0), c)) for c in pts_a)})) <= 1 / inf({t for t in real if any(c in C and t == mdist(m, Pair(v(n), c)) for c in pts_a)}) - 1 / inf({t for t in real if any(c in C and t == mdist(m, Pair(v(N0), c)) for c in pts_a)}) and 1 / inf({t for t in real if any(c in C and t == mdist(m, Pair(v(n), c)) for c in pts_a)}) - 1 / inf({t for t in real if any(c in C and t == mdist(m, Pair(v(N0), c)) for c in pts_a)}) <= abs(1 / inf({t for t in real if any(c in C and t == mdist(m, Pair(v(n), c)) for c in pts_a)}) - 1 / inf({t for t in real if any(c in C and t == mdist(m, Pair(v(N0), c)) for c in pts_a)})) = L.polish_le_abs
+                    ab: 1 / inf({t for t in real if any(c in C and t == mdist(m, Pair(v(n), c)) for c in pts_a)}) - 1 / inf({t for t in real if any(c in C and t == mdist(m, Pair(v(N0), c)) for c in pts_a)}) <= abs(1 / inf({t for t in real if any(c in C and t == mdist(m, Pair(v(n), c)) for c in pts_a)}) - 1 / inf({t for t in real if any(c in C and t == mdist(m, Pair(v(N0), c)) for c in pts_a)})) = L.conjD2(la)
+                    bd: 1 / inf({t for t in real if any(c in C and t == mdist(m, Pair(v(n), c)) for c in pts_a)}) <= 1 / inf({t for t in real if any(c in C and t == mdist(m, Pair(v(N0), c)) for c in pts_a)}) + 1 = linarith(h2, w, nn, ab)
+                    a2: v(n) in U = vu(n)
+                    q0: implies(v(n) in U, 0 < inf({t for t in real if any(c in C and t == mdist(m, Pair(v(n), c)) for c in pts_a)})) = fpos(v(n))
+                    q1: 0 < inf({t for t in real if any(c in C and t == mdist(m, Pair(v(n), c)) for c in pts_a)}) = by(q0, a2)
+                    low: 1 / (1 / inf({t for t in real if any(c in C and t == mdist(m, Pair(v(N0), c)) for c in pts_a)}) + 1) <= inf({t for t in real if any(c in C and t == mdist(m, Pair(v(n), c)) for c in pts_a)}) = L.polish_recip_bound(q1, bpos, bd)
+            lows: all(implies(N0 <= n, 1 / (1 / inf({t for t in real if any(c in C and t == mdist(m, Pair(v(N0), c)) for c in pts_a)}) + 1) <= inf({t for t in real if any(c in C and t == mdist(m, Pair(v(n), c)) for c in pts_a)})) for n in nat) = auto
+            for e in real:
+                if 0 < e:
+                    e0: 0 < e = auto
+                    j1: implies(0 < e, any(all(implies(N <= n, v(n) in mspace(m) and mdist(m, Pair(v(n), l)) < e) for n in nat) for N in nat)) = l2(e)
+                    exN: any(all(implies(N <= n, v(n) in mspace(m) and mdist(m, Pair(v(n), l)) < e) for n in nat) for N in nat) = by(j1, e0)
+                    N, hN = choose(exN)
+                    n = N + N0
+                    b1: N <= N + N0 = linarith
+                    b2: N0 <= N + N0 = linarith
+                    k1: implies(N <= N + N0, v(N + N0) in mspace(m) and mdist(m, Pair(v(N + N0), l)) < e) = hN(N + N0)
+                    k2: v(N + N0) in mspace(m) and mdist(m, Pair(v(N + N0), l)) < e = by(k1, b1)
+                    k3: mdist(m, Pair(v(N + N0), l)) < e = L.conjD2(k2)
+                    k4: v(N + N0) in mspace(m) = L.conjD1(k2)
+                    k5: implies(N0 <= N + N0, 1 / (1 / inf({t for t in real if any(c in C and t == mdist(m, Pair(v(N0), c)) for c in pts_a)}) + 1) <= inf({t for t in real if any(c in C and t == mdist(m, Pair(v(N + N0), c)) for c in pts_a)})) = lows(N + N0)
+                    k6: 1 / (1 / inf({t for t in real if any(c in C and t == mdist(m, Pair(v(N0), c)) for c in pts_a)}) + 1) <= inf({t for t in real if any(c in C and t == mdist(m, Pair(v(N + N0), c)) for c in pts_a)}) = by(k5, b2)
+                    lip: inf({t for t in real if any(c in C and t == mdist(m, Pair(v(N + N0), c)) for c in pts_a)}) <= mdist(m, Pair(v(N + N0), l)) + inf({t for t in real if any(c in C and t == mdist(m, Pair(l, c)) for c in pts_a)}) = L.polish_setdist_lipschitz(cm, ne, k4, l1)
+                    r: 1 / (1 / inf({t for t in real if any(c in C and t == mdist(m, Pair(v(N0), c)) for c in pts_a)}) + 1) <= inf({t for t in real if any(c in C and t == mdist(m, Pair(l, c)) for c in pts_a)}) + e = linarith(k6, lip, k3)
+            qs: all(implies(0 < e, 1 / (1 / inf({t for t in real if any(c in C and t == mdist(m, Pair(v(N0), c)) for c in pts_a)}) + 1) <= inf({t for t in real if any(c in C and t == mdist(m, Pair(l, c)) for c in pts_a)}) + e) for e in real) = auto
+            fl: 1 / (1 / inf({t for t in real if any(c in C and t == mdist(m, Pair(v(N0), c)) for c in pts_a)}) + 1) <= inf({t for t in real if any(c in C and t == mdist(m, Pair(l, c)) for c in pts_a)}) = L.polish_le_epsilon(qs)
+            bi: 0 < 1 / (1 / inf({t for t in real if any(c in C and t == mdist(m, Pair(v(N0), c)) for c in pts_a)}) + 1) = L.real_lt_div(one, bpos)
+            flpos: 0 < inf({t for t in real if any(c in C and t == mdist(m, Pair(l, c)) for c in pts_a)}) = linarith(fl, bi)
+            if ~(l in U):
+                nu: ~(l in U) = auto
+                cl: (l in C) == (l in mspace(m) and ~(l in U)) = ce(l)
+                lc: l in C = by(auto, cl, l1, nu)
+                z2: inf({t for t in real if any(c in C and t == mdist(m, Pair(l, c)) for c in pts_a)}) <= mdist(m, Pair(l, l)) = L.polish_setdist_le(cm, l1, lc)
+                z3: mdist(m, Pair(l, l)) == 0 = L.polish_mdist_refl(l1)
+                bad: False = linarith(z2, z3, flpos)
+            lu: l in U = auto
+            lk: l in mspace(k) = by(lu, ksp)
+            for e in real:
+                if 0 < e:
+                    e0: 0 < e = auto
+                    h2: 0 < e / 2 = linarith
+                    nx: any(0 < d and all(implies(abs(y - inf({t for t in real if any(c in C and t == mdist(m, Pair(l, c)) for c in pts_a)})) < d, 0 < y and abs(1 / y - 1 / inf({t for t in real if any(c in C and t == mdist(m, Pair(l, c)) for c in pts_a)})) < e / 2) for y in real) for d in real) = L.polish_inv_near(flpos, h2)
+                    d, hd = choose(nx)
+                    d0: 0 < d = auto
+                    dn: all(implies(abs(y - inf({t for t in real if any(c in C and t == mdist(m, Pair(l, c)) for c in pts_a)})) < d, 0 < y and abs(1 / y - 1 / inf({t for t in real if any(c in C and t == mdist(m, Pair(l, c)) for c in pts_a)})) < e / 2) for y in real) = auto
+                    mm: (0 < min(d, e / 2)) == (0 < d and 0 < e / 2) = L.real_lt_min
+                    t0: 0 < min(d, e / 2) = by(auto, mm, d0, h2)
+                    j1: implies(0 < min(d, e / 2), any(all(implies(N <= n, v(n) in mspace(m) and mdist(m, Pair(v(n), l)) < min(d, e / 2)) for n in nat) for N in nat)) = l2(min(d, e / 2))
+                    exN: any(all(implies(N <= n, v(n) in mspace(m) and mdist(m, Pair(v(n), l)) < min(d, e / 2)) for n in nat) for N in nat) = by(j1, t0)
+                    N, hN = choose(exN)
+                    for n in nat:
+                        if N <= n:
+                            ln: N <= n = auto
+                            h1: implies(N <= n, v(n) in mspace(m) and mdist(m, Pair(v(n), l)) < min(d, e / 2)) = hN(n)
+                            h3: v(n) in mspace(m) and mdist(m, Pair(v(n), l)) < min(d, e / 2) = by(h1, ln)
+                            h4: mdist(m, Pair(v(n), l)) < min(d, e / 2) = L.conjD2(h3)
+                            h5: v(n) in mspace(m) = L.conjD1(h3)
+                            m1: min(d, e / 2) <= d = L.polish_min_le_left
+                            m2: min(d, e / 2) <= e / 2 = L.polish_min_le_right
+                            l3: inf({t for t in real if any(c in C and t == mdist(m, Pair(v(n), c)) for c in pts_a)}) <= mdist(m, Pair(v(n), l)) + inf({t for t in real if any(c in C and t == mdist(m, Pair(l, c)) for c in pts_a)}) = L.polish_setdist_lipschitz(cm, ne, h5, l1)
+                            l4: inf({t for t in real if any(c in C and t == mdist(m, Pair(l, c)) for c in pts_a)}) <= mdist(m, Pair(l, v(n))) + inf({t for t in real if any(c in C and t == mdist(m, Pair(v(n), c)) for c in pts_a)}) = L.polish_setdist_lipschitz(cm, ne, l1, h5)
+                            sy: mdist(m, Pair(l, v(n))) == mdist(m, Pair(v(n), l)) = L.mdist_sym(l1, h5)
+                            ap: abs(inf({t for t in real if any(c in C and t == mdist(m, Pair(v(n), c)) for c in pts_a)}) - inf({t for t in real if any(c in C and t == mdist(m, Pair(l, c)) for c in pts_a)})) < d = by(L.polish_abs_lt_intro, l3, l4, sy, h4, m1)
+                            i2: implies(abs(inf({t for t in real if any(c in C and t == mdist(m, Pair(v(n), c)) for c in pts_a)}) - inf({t for t in real if any(c in C and t == mdist(m, Pair(l, c)) for c in pts_a)})) < d, 0 < inf({t for t in real if any(c in C and t == mdist(m, Pair(v(n), c)) for c in pts_a)}) and abs(1 / inf({t for t in real if any(c in C and t == mdist(m, Pair(v(n), c)) for c in pts_a)}) - 1 / inf({t for t in real if any(c in C and t == mdist(m, Pair(l, c)) for c in pts_a)})) < e / 2) = dn(inf({t for t in real if any(c in C and t == mdist(m, Pair(v(n), c)) for c in pts_a)}))
+                            i3: 0 < inf({t for t in real if any(c in C and t == mdist(m, Pair(v(n), c)) for c in pts_a)}) and abs(1 / inf({t for t in real if any(c in C and t == mdist(m, Pair(v(n), c)) for c in pts_a)}) - 1 / inf({t for t in real if any(c in C and t == mdist(m, Pair(l, c)) for c in pts_a)})) < e / 2 = by(i2, ap)
+                            i4: abs(1 / inf({t for t in real if any(c in C and t == mdist(m, Pair(v(n), c)) for c in pts_a)}) - 1 / inf({t for t in real if any(c in C and t == mdist(m, Pair(l, c)) for c in pts_a)})) < e / 2 = L.conjD2(i3)
+                            w: mdist(k, Pair(v(n), l)) == (mdist(m, Pair(v(n), l)) + abs(1 / inf({t for t in real if any(c in C and t == mdist(m, Pair(v(n), c)) for c in pts_a)}) - 1 / inf({t for t in real if any(c in C and t == mdist(m, Pair(l, c)) for c in pts_a)}))) = by(kv)
+                            h6: mdist(k, Pair(v(n), l)) < e = linarith(w, h4, m2, i4)
+                            vn: v(n) in mspace(k) = vk(n)
+                            h7: v(n) in mspace(k) and mdist(k, Pair(v(n), l)) < e = L.conjI(vn, h6)
+                    res: any(all(implies(N <= n, v(n) in mspace(k) and mdist(k, Pair(v(n), l)) < e) for n in nat) for N in nat) = by(auto, witness=N)
+            lim2: all(implies(0 < e, any(all(implies(N <= n, v(n) in mspace(k) and mdist(k, Pair(v(n), l)) < e) for n in nat) for N in nat)) for e in real) = auto
+            ls: limitin(mtopology(k), v, l, sequentially) == (l in mspace(k) and all(implies(0 < e, any(all(implies(N <= n, v(n) in mspace(k) and mdist(k, Pair(v(n), l)) < e) for n in nat) for N in nat)) for e in real)) = L.polish_limitin_seq
+            lim: limitin(mtopology(k), v, l, sequentially) = by(auto, ls, lk, lim2)
+            found: any(limitin(mtopology(k), v, q, sequentially) for q in pts_a) = by(lim, witness=l)
+    al: all(implies(mcauchy(k, v), any(limitin(mtopology(k), v, q, sequentially) for q in pts_a)) for v in pt_seqs) = auto
+    return by(L.mcomplete_def, al)
+
+
+@theorem(theory="polish_spaces")
+def polish_open_topology(m: "'a metric", U: Set[a], C: Set[a], k: "'a metric"):
+    given(um=U <= mspace(m), ou=open_in(mtopology(m), U), cm=C <= mspace(m), ne=any(c in C for c in pts_a), fpos=all(implies(x in U, 0 < inf({t for t in real if any(c in C and t == mdist(m, Pair(x, c)) for c in pts_a)})) for x in pts_a), ksp=mspace(k) == U, kv=all(all(mdist(k, Pair(y, z)) == (mdist(m, Pair(y, z)) + abs(1 / inf({t for t in real if any(c in C and t == mdist(m, Pair(y, c)) for c in pts_a)}) - 1 / inf({t for t in real if any(c in C and t == mdist(m, Pair(z, c)) for c in pts_a)}))) for z in pts_a) for y in pts_a))
+    show(mtopology(k) == subtopology(mtopology(m), U))
+    for W in polish_sets:
+        okW: open_in(mtopology(k), W) == (W <= mspace(k) and all(implies(y in W, any(0 < r and mball(k, Pair(y, r)) <= W for r in real)) for y in pts_a)) = L.open_in_mtopology
+        sm: mtopology(submetric(m, U)) == subtopology(mtopology(m), U) = L.mtopology_submetric
+        okS: open_in(mtopology(submetric(m, U)), W) == (W <= mspace(submetric(m, U)) and all(implies(y in W, any(0 < r and mball(submetric(m, U), Pair(y, r)) <= W for r in real)) for y in pts_a)) = L.open_in_mtopology
+        sp: mspace(submetric(m, U)) == U & mspace(m) = L.mspace_submetric
+        for y in pts_a:
+            mi: (y in U & mspace(m)) == (y in U and y in mspace(m)) = L.member_inter_iff
+            if y in U:
+                yy: y in U = auto
+                my: y in mspace(m) = by(L.subsetE, um, yy)
+            sub0: implies(y in U, y in mspace(m)) = auto
+            iff: (y in U & mspace(m)) == (y in U) = by(auto, mi, sub0)
+        same: all((y in U & mspace(m)) == (y in U) for y in pts_a) = auto
+        inter: U & mspace(m) == U = by(L.member_ext, same)
+        sp2: mspace(submetric(m, U)) == U = by(sp, inter)
+        if open_in(mtopology(k), W):
+            wk: open_in(mtopology(k), W) = auto
+            d: W <= mspace(k) and all(implies(y in W, any(0 < r and mball(k, Pair(y, r)) <= W for r in real)) for y in pts_a) = by(auto, okW, wk)
+            wsub0: W <= mspace(k) = L.conjD1(d)
+            wu: W <= U = by(wsub0, ksp)
+            wsm: W <= mspace(submetric(m, U)) = by(wu, sp2)
+            balls: all(implies(y in W, any(0 < r and mball(k, Pair(y, r)) <= W for r in real)) for y in pts_a) = L.conjD2(d)
+            for y in pts_a:
+                if y in W:
+                    yw: y in W = auto
+                    yu: y in U = by(L.subsetE, wu, yw)
+                    ym: y in mspace(m) = by(L.subsetE, um, yu)
+                    i0: implies(y in W, any(0 < r and mball(k, Pair(y, r)) <= W for r in real)) = balls(y)
+                    ex: any(0 < r and mball(k, Pair(y, r)) <= W for r in real) = by(i0, yw)
+                    r, hr = choose(ex)
+                    r0: 0 < r = auto
+                    rb: mball(k, Pair(y, r)) <= W = auto
+                    p0: implies(y in U, 0 < inf({t for t in real if any(c in C and t == mdist(m, Pair(y, c)) for c in pts_a)})) = fpos(y)
+                    fy: 0 < inf({t for t in real if any(c in C and t == mdist(m, Pair(y, c)) for c in pts_a)}) = by(p0, yu)
+                    h2: 0 < r / 2 = linarith
+                    nx: any(0 < d and all(implies(abs(t - inf({t for t in real if any(c in C and t == mdist(m, Pair(y, c)) for c in pts_a)})) < d, 0 < t and abs(1 / t - 1 / inf({t for t in real if any(c in C and t == mdist(m, Pair(y, c)) for c in pts_a)})) < r / 2) for t in real) for d in real) = L.polish_inv_near(fy, h2)
+                    dd, hd = choose(nx)
+                    d0: 0 < dd = auto
+                    dn: all(implies(abs(t - inf({t for t in real if any(c in C and t == mdist(m, Pair(y, c)) for c in pts_a)})) < dd, 0 < t and abs(1 / t - 1 / inf({t for t in real if any(c in C and t == mdist(m, Pair(y, c)) for c in pts_a)})) < r / 2) for t in real) = auto
+                    mm: (0 < min(dd, r / 2)) == (0 < dd and 0 < r / 2) = L.real_lt_min
+                    t0: 0 < min(dd, r / 2) = by(auto, mm, d0, h2)
+                    for z in pts_a:
+                        if z in mball(submetric(m, U), Pair(y, min(dd, r / 2))):
+                            zb: z in mball(submetric(m, U), Pair(y, min(dd, r / 2))) = auto
+                            ib: (z in mball(submetric(m, U), Pair(y, min(dd, r / 2)))) == (y in mspace(submetric(m, U)) and z in mspace(submetric(m, U)) and mdist(submetric(m, U), Pair(y, z)) < min(dd, r / 2)) = L.in_mball
+                            zd: y in mspace(submetric(m, U)) and z in mspace(submetric(m, U)) and mdist(submetric(m, U), Pair(y, z)) < min(dd, r / 2) = by(auto, ib, zb)
+                            z1: z in mspace(submetric(m, U)) = by(blast, zd)
+                            zu: z in U = by(z1, sp2)
+                            zm: z in mspace(m) = by(L.subsetE, um, zu)
+                            md: mdist(submetric(m, U)) == mdist(m) = L.mdist_submetric
+                            dl: mdist(submetric(m, U), Pair(y, z)) < min(dd, r / 2) = by(blast, zd)
+                            dm: mdist(m, Pair(y, z)) < min(dd, r / 2) = by(dl, md)
+                            m1: min(dd, r / 2) <= dd = L.polish_min_le_left
+                            m2: min(dd, r / 2) <= r / 2 = L.polish_min_le_right
+                            l3: inf({t for t in real if any(c in C and t == mdist(m, Pair(z, c)) for c in pts_a)}) <= mdist(m, Pair(z, y)) + inf({t for t in real if any(c in C and t == mdist(m, Pair(y, c)) for c in pts_a)}) = L.polish_setdist_lipschitz(cm, ne, zm, ym)
+                            l4: inf({t for t in real if any(c in C and t == mdist(m, Pair(y, c)) for c in pts_a)}) <= mdist(m, Pair(y, z)) + inf({t for t in real if any(c in C and t == mdist(m, Pair(z, c)) for c in pts_a)}) = L.polish_setdist_lipschitz(cm, ne, ym, zm)
+                            sy: mdist(m, Pair(z, y)) == mdist(m, Pair(y, z)) = L.mdist_sym(zm, ym)
+                            sy2: mdist(m, Pair(y, z)) == mdist(m, Pair(z, y)) = L.mdist_sym(ym, zm)
+                            dm2: mdist(m, Pair(z, y)) < min(dd, r / 2) = by(sy, dm)
+                            ap: abs(inf({t for t in real if any(c in C and t == mdist(m, Pair(z, c)) for c in pts_a)}) - inf({t for t in real if any(c in C and t == mdist(m, Pair(y, c)) for c in pts_a)})) < dd = by(L.polish_abs_lt_intro, l3, l4, sy2, dm2, m1)
+                            i2: implies(abs(inf({t for t in real if any(c in C and t == mdist(m, Pair(z, c)) for c in pts_a)}) - inf({t for t in real if any(c in C and t == mdist(m, Pair(y, c)) for c in pts_a)})) < dd, 0 < inf({t for t in real if any(c in C and t == mdist(m, Pair(z, c)) for c in pts_a)}) and abs(1 / inf({t for t in real if any(c in C and t == mdist(m, Pair(z, c)) for c in pts_a)}) - 1 / inf({t for t in real if any(c in C and t == mdist(m, Pair(y, c)) for c in pts_a)})) < r / 2) = dn(inf({t for t in real if any(c in C and t == mdist(m, Pair(z, c)) for c in pts_a)}))
+                            i3: 0 < inf({t for t in real if any(c in C and t == mdist(m, Pair(z, c)) for c in pts_a)}) and abs(1 / inf({t for t in real if any(c in C and t == mdist(m, Pair(z, c)) for c in pts_a)}) - 1 / inf({t for t in real if any(c in C and t == mdist(m, Pair(y, c)) for c in pts_a)})) < r / 2 = by(i2, ap)
+                            i4: abs(1 / inf({t for t in real if any(c in C and t == mdist(m, Pair(z, c)) for c in pts_a)}) - 1 / inf({t for t in real if any(c in C and t == mdist(m, Pair(y, c)) for c in pts_a)})) < r / 2 = L.conjD2(i3)
+                            sw: abs(1 / inf({t for t in real if any(c in C and t == mdist(m, Pair(y, c)) for c in pts_a)}) - 1 / inf({t for t in real if any(c in C and t == mdist(m, Pair(z, c)) for c in pts_a)})) == abs(1 / inf({t for t in real if any(c in C and t == mdist(m, Pair(z, c)) for c in pts_a)}) - 1 / inf({t for t in real if any(c in C and t == mdist(m, Pair(y, c)) for c in pts_a)})) = L.polish_abs_swap
+                            w: mdist(k, Pair(y, z)) == (mdist(m, Pair(y, z)) + abs(1 / inf({t for t in real if any(c in C and t == mdist(m, Pair(y, c)) for c in pts_a)}) - 1 / inf({t for t in real if any(c in C and t == mdist(m, Pair(z, c)) for c in pts_a)}))) = by(kv)
+                            dk: mdist(k, Pair(y, z)) < r = linarith(w, sw, i4, dm, m2)
+                            yk: y in mspace(k) = by(yu, ksp)
+                            zk: z in mspace(k) = by(zu, ksp)
+                            ibk: (z in mball(k, Pair(y, r))) == (y in mspace(k) and z in mspace(k) and mdist(k, Pair(y, z)) < r) = L.in_mball
+                            zbk: z in mball(k, Pair(y, r)) = by(auto, ibk, yk, zk, dk)
+                            zw: z in W = by(L.subsetE, rb, zbk)
+                    s0: all(implies(z in mball(submetric(m, U), Pair(y, min(dd, r / 2))), z in W) for z in pts_a) = auto
+                    bs: mball(submetric(m, U), Pair(y, min(dd, r / 2))) <= W = by(L.subsetI, s0)
+                    both: 0 < min(dd, r / 2) and mball(submetric(m, U), Pair(y, min(dd, r / 2))) <= W = L.conjI(t0, bs)
+                    res: any(0 < c and mball(submetric(m, U), Pair(y, c)) <= W for c in real) = by(both, witness=min(dd, r / 2))
+            bl: all(implies(y in W, any(0 < r and mball(submetric(m, U), Pair(y, r)) <= W for r in real)) for y in pts_a) = auto
+            os: open_in(mtopology(submetric(m, U)), W) = by(auto, okS, wsm, bl)
+            o1: open_in(subtopology(mtopology(m), U), W) = by(os, sm)
+        if open_in(subtopology(mtopology(m), U), W):
+            ws: open_in(subtopology(mtopology(m), U), W) = auto
+            os: open_in(mtopology(submetric(m, U)), W) = by(ws, sm)
+            d: W <= mspace(submetric(m, U)) and all(implies(y in W, any(0 < r and mball(submetric(m, U), Pair(y, r)) <= W for r in real)) for y in pts_a) = by(auto, okS, os)
+            wsub0: W <= mspace(submetric(m, U)) = L.conjD1(d)
+            wu: W <= U = by(wsub0, sp2)
+            wk: W <= mspace(k) = by(wu, ksp)
+            balls: all(implies(y in W, any(0 < r and mball(submetric(m, U), Pair(y, r)) <= W for r in real)) for y in pts_a) = L.conjD2(d)
+            for y in pts_a:
+                if y in W:
+                    yw: y in W = auto
+                    yu: y in U = by(L.subsetE, wu, yw)
+                    ym: y in mspace(m) = by(L.subsetE, um, yu)
+                    i0: implies(y in W, any(0 < r and mball(submetric(m, U), Pair(y, r)) <= W for r in real)) = balls(y)
+                    ex: any(0 < r and mball(submetric(m, U), Pair(y, r)) <= W for r in real) = by(i0, yw)
+                    r, hr = choose(ex)
+                    r0: 0 < r = auto
+                    rb: mball(submetric(m, U), Pair(y, r)) <= W = auto
+                    for z in pts_a:
+                        if z in mball(k, Pair(y, r)):
+                            zb: z in mball(k, Pair(y, r)) = auto
+                            ib: (z in mball(k, Pair(y, r))) == (y in mspace(k) and z in mspace(k) and mdist(k, Pair(y, z)) < r) = L.in_mball
+                            zd: y in mspace(k) and z in mspace(k) and mdist(k, Pair(y, z)) < r = by(auto, ib, zb)
+                            z1: z in mspace(k) = by(blast, zd)
+                            zu: z in U = by(z1, ksp)
+                            zm: z in mspace(m) = by(L.subsetE, um, zu)
+                            dk: mdist(k, Pair(y, z)) < r = by(blast, zd)
+                            w: mdist(k, Pair(y, z)) == (mdist(m, Pair(y, z)) + abs(1 / inf({t for t in real if any(c in C and t == mdist(m, Pair(y, c)) for c in pts_a)}) - 1 / inf({t for t in real if any(c in C and t == mdist(m, Pair(z, c)) for c in pts_a)}))) = by(kv)
+                            an: 0 <= abs(1 / inf({t for t in real if any(c in C and t == mdist(m, Pair(y, c)) for c in pts_a)}) - 1 / inf({t for t in real if any(c in C and t == mdist(m, Pair(z, c)) for c in pts_a)})) = L.real_abs_pos
+                            dm: mdist(m, Pair(y, z)) < r = linarith(dk, w, an)
+                            md: mdist(submetric(m, U)) == mdist(m) = L.mdist_submetric
+                            dsm: mdist(submetric(m, U), Pair(y, z)) < r = by(dm, md)
+                            ys: y in mspace(submetric(m, U)) = by(yu, sp2)
+                            zs: z in mspace(submetric(m, U)) = by(zu, sp2)
+                            ibs: (z in mball(submetric(m, U), Pair(y, r))) == (y in mspace(submetric(m, U)) and z in mspace(submetric(m, U)) and mdist(submetric(m, U), Pair(y, z)) < r) = L.in_mball
+                            zbs: z in mball(submetric(m, U), Pair(y, r)) = by(auto, ibs, ys, zs, dsm)
+                            zw: z in W = by(L.subsetE, rb, zbs)
+                    s0: all(implies(z in mball(k, Pair(y, r)), z in W) for z in pts_a) = auto
+                    bs: mball(k, Pair(y, r)) <= W = by(L.subsetI, s0)
+                    both: 0 < r and mball(k, Pair(y, r)) <= W = L.conjI(r0, bs)
+                    res: any(0 < c and mball(k, Pair(y, c)) <= W for c in real) = by(both, witness=r)
+            bl: all(implies(y in W, any(0 < r and mball(k, Pair(y, r)) <= W for r in real)) for y in pts_a) = auto
+            o2: open_in(mtopology(k), W) = by(auto, okW, wk, bl)
+        i1: implies(open_in(mtopology(k), W), open_in(subtopology(mtopology(m), U), W)) = auto
+        i2: implies(open_in(subtopology(mtopology(m), U), W), open_in(mtopology(k), W)) = auto
+        eqv: open_in(mtopology(k), W) == open_in(subtopology(mtopology(m), U), W) = by(taut, i1, i2)
+    all_eq: all(open_in(mtopology(k), W) == open_in(subtopology(mtopology(m), U), W) for W in polish_sets) = auto
+    return by(L.topology_eq, all_eq)
+
+
+# Open subsets of a complete metric space carry a complete metric.
+
+@theorem(theory="polish_spaces")
+def polish_open_complement_metric(m: "'a metric", U: Set[a], C: Set[a]):
+    given(hm=mcomplete(m), ou=open_in(mtopology(m), U), ce=all((c in C) == (c in mspace(m) and ~(c in U)) for c in pts_a), ne=any(c in C for c in pts_a))
+    show(any(mcomplete(k) and mtopology(k) == subtopology(mtopology(m), U) for k in metrics))
+    od: U <= mspace(m) and all(implies(z in U, any(0 < r and mball(m, Pair(z, r)) <= U for r in real)) for z in pts_a) = by(L.open_in_mtopology, ou)
+    um: U <= mspace(m) = L.conjD1(od)
+    od2: all(implies(z in U, any(0 < r and mball(m, Pair(z, r)) <= U for r in real)) for z in pts_a) = L.conjD2(od)
+    for c in pts_a:
+        cc: (c in C) == (c in mspace(m) and ~(c in U)) = ce(c)
+        if c in C:
+            cin: c in C = auto
+            cm0: c in mspace(m) = by(auto, cc, cin)
+    cm1: all(implies(c in C, c in mspace(m)) for c in pts_a) = auto
+    cm: C <= mspace(m) = by(L.subsetI, cm1)
+    # the distance to the complement is positive on U
+    for x in pts_a:
+        if x in U:
+            xu: x in U = auto
+            xm: x in mspace(m) = by(L.subsetE, um, xu)
+            i0: implies(x in U, any(0 < r and mball(m, Pair(x, r)) <= U for r in real)) = od2(x)
+            ex: any(0 < r and mball(m, Pair(x, r)) <= U for r in real) = by(i0, xu)
+            r, hr = choose(ex)
+            r0: 0 < r = auto
+            rb: mball(m, Pair(x, r)) <= U = auto
+            for c in pts_a:
+                if c in C:
+                    cin: c in C = auto
+                    cc: (c in C) == (c in mspace(m) and ~(c in U)) = ce(c)
+                    cp: c in mspace(m) and ~(c in U) = by(auto, cc, cin)
+                    cmm: c in mspace(m) = L.conjD1(cp)
+                    cnu: ~(c in U) = L.conjD2(cp)
+                    if mdist(m, Pair(x, c)) < r:
+                        lt: mdist(m, Pair(x, c)) < r = auto
+                        ib: (c in mball(m, Pair(x, r))) == (x in mspace(m) and c in mspace(m) and mdist(m, Pair(x, c)) < r) = L.in_mball
+                        inb: c in mball(m, Pair(x, r)) = by(auto, ib, xm, cmm, lt)
+                        cu: c in U = by(L.subsetE, rb, inb)
+                        bad: False = by(blast, cu, cnu)
+                    nl: ~(mdist(m, Pair(x, c)) < r) = auto
+                    ge: r <= mdist(m, Pair(x, c)) = linarith(nl)
+            al: all(implies(c in C, r <= mdist(m, Pair(x, c))) for c in pts_a) = auto
+            rf: r <= inf({t for t in real if any(c in C and t == mdist(m, Pair(x, c)) for c in pts_a)}) = L.polish_le_setdist(ne, al)
+            pos: 0 < inf({t for t in real if any(c in C and t == mdist(m, Pair(x, c)) for c in pts_a)}) = linarith(r0, rf)
+    fpos: all(implies(x in U, 0 < inf({t for t in real if any(c in C and t == mdist(m, Pair(x, c)) for c in pts_a)})) for x in pts_a) = auto
+    d2 = Fn["('a, 'a) prod", real](lambda q: mdist(m, Pair(pair_fst(q), pair_snd(q))) + abs(1 / inf({t for t in real if any(c in C and t == mdist(m, Pair(pair_fst(q), c)) for c in pts_a)}) - 1 / inf({t for t in real if any(c in C and t == mdist(m, Pair(pair_snd(q), c)) for c in pts_a)})))
+    for y in pts_a:
+        for z in pts_a:
+            e1: pair_fst(Pair(y, z)) == y = L.pair_fst_def_1
+            e2: pair_snd(Pair(y, z)) == z = L.pair_snd_def_1
+            val: d2(Pair(y, z)) == (mdist(m, Pair(y, z)) + abs(1 / inf({t for t in real if any(c in C and t == mdist(m, Pair(y, c)) for c in pts_a)}) - 1 / inf({t for t in real if any(c in C and t == mdist(m, Pair(z, c)) for c in pts_a)}))) = by(e1, e2)
+    vals: all(all(d2(Pair(y, z)) == (mdist(m, Pair(y, z)) + abs(1 / inf({t for t in real if any(c in C and t == mdist(m, Pair(y, c)) for c in pts_a)}) - 1 / inf({t for t in real if any(c in C and t == mdist(m, Pair(z, c)) for c in pts_a)}))) for z in pts_a) for y in pts_a) = auto
+    for y in pts_a:
+        for z in pts_a:
+            if y in U and z in U:
+                ys: y in U = auto
+                zs: z in U = auto
+                ym: y in mspace(m) = by(L.subsetE, um, ys)
+                zm: z in mspace(m) = by(L.subsetE, um, zs)
+                v: d2(Pair(y, z)) == (mdist(m, Pair(y, z)) + abs(1 / inf({t for t in real if any(c in C and t == mdist(m, Pair(y, c)) for c in pts_a)}) - 1 / inf({t for t in real if any(c in C and t == mdist(m, Pair(z, c)) for c in pts_a)}))) = by(vals)
+                v2: d2(Pair(z, y)) == (mdist(m, Pair(z, y)) + abs(1 / inf({t for t in real if any(c in C and t == mdist(m, Pair(z, c)) for c in pts_a)}) - 1 / inf({t for t in real if any(c in C and t == mdist(m, Pair(y, c)) for c in pts_a)}))) = by(vals)
+                nn: 0 <= mdist(m, Pair(y, z)) = L.mdist_pos_le(ym, zm)
+                an: 0 <= abs(1 / inf({t for t in real if any(c in C and t == mdist(m, Pair(y, c)) for c in pts_a)}) - 1 / inf({t for t in real if any(c in C and t == mdist(m, Pair(z, c)) for c in pts_a)})) = L.real_abs_pos
+                r1: 0 <= d2(Pair(y, z)) = linarith(v, nn, an)
+    p1: all(all(implies(y in U and z in U, 0 <= d2(Pair(y, z))) for z in pts_a) for y in pts_a) = auto
+    for y in pts_a:
+        for z in pts_a:
+            if y in U and z in U:
+                ys: y in U = auto
+                zs: z in U = auto
+                ym: y in mspace(m) = by(L.subsetE, um, ys)
+                zm: z in mspace(m) = by(L.subsetE, um, zs)
+                v: d2(Pair(y, z)) == (mdist(m, Pair(y, z)) + abs(1 / inf({t for t in real if any(c in C and t == mdist(m, Pair(y, c)) for c in pts_a)}) - 1 / inf({t for t in real if any(c in C and t == mdist(m, Pair(z, c)) for c in pts_a)}))) = by(vals)
+                e0: (mdist(m, Pair(y, z)) == 0) == (y == z) = L.mdist_eq_0(ym, zm)
+                nn: 0 <= mdist(m, Pair(y, z)) = L.mdist_pos_le(ym, zm)
+                an: 0 <= abs(1 / inf({t for t in real if any(c in C and t == mdist(m, Pair(y, c)) for c in pts_a)}) - 1 / inf({t for t in real if any(c in C and t == mdist(m, Pair(z, c)) for c in pts_a)})) = L.real_abs_pos
+                if d2(Pair(y, z)) == 0:
+                    z0: d2(Pair(y, z)) == 0 = auto
+                    dz: mdist(m, Pair(y, z)) == 0 = linarith(z0, v, nn, an)
+                    yz: y == z = by(auto, e0, dz)
+                if y == z:
+                    q: y == z = auto
+                    dz: mdist(m, Pair(y, z)) == 0 = by(auto, e0, q)
+                    hh: 1 / inf({t for t in real if any(c in C and t == mdist(m, Pair(y, c)) for c in pts_a)}) == 1 / inf({t for t in real if any(c in C and t == mdist(m, Pair(z, c)) for c in pts_a)}) = by(q)
+                    ha: 1 / inf({t for t in real if any(c in C and t == mdist(m, Pair(y, c)) for c in pts_a)}) - 1 / inf({t for t in real if any(c in C and t == mdist(m, Pair(z, c)) for c in pts_a)}) == 0 = linarith(hh)
+                    zz: (abs(1 / inf({t for t in real if any(c in C and t == mdist(m, Pair(y, c)) for c in pts_a)}) - 1 / inf({t for t in real if any(c in C and t == mdist(m, Pair(z, c)) for c in pts_a)})) == 0) == (1 / inf({t for t in real if any(c in C and t == mdist(m, Pair(y, c)) for c in pts_a)}) - 1 / inf({t for t in real if any(c in C and t == mdist(m, Pair(z, c)) for c in pts_a)}) == 0) = L.real_abs_zero
+                    az: abs(1 / inf({t for t in real if any(c in C and t == mdist(m, Pair(y, c)) for c in pts_a)}) - 1 / inf({t for t in real if any(c in C and t == mdist(m, Pair(z, c)) for c in pts_a)})) == 0 = by(auto, zz, ha)
+                    z1: d2(Pair(y, z)) == 0 = linarith(v, dz, az)
+                r2: (d2(Pair(y, z)) == 0) == (y == z) = auto
+    p2: all(all(implies(y in U and z in U, (d2(Pair(y, z)) == 0) == (y == z)) for z in pts_a) for y in pts_a) = auto
+    for y in pts_a:
+        for z in pts_a:
+            if y in U and z in U:
+                ys: y in U = auto
+                zs: z in U = auto
+                ym: y in mspace(m) = by(L.subsetE, um, ys)
+                zm: z in mspace(m) = by(L.subsetE, um, zs)
+                v: d2(Pair(y, z)) == (mdist(m, Pair(y, z)) + abs(1 / inf({t for t in real if any(c in C and t == mdist(m, Pair(y, c)) for c in pts_a)}) - 1 / inf({t for t in real if any(c in C and t == mdist(m, Pair(z, c)) for c in pts_a)}))) = by(vals)
+                v2: d2(Pair(z, y)) == (mdist(m, Pair(z, y)) + abs(1 / inf({t for t in real if any(c in C and t == mdist(m, Pair(z, c)) for c in pts_a)}) - 1 / inf({t for t in real if any(c in C and t == mdist(m, Pair(y, c)) for c in pts_a)}))) = by(vals)
+                sy: mdist(m, Pair(y, z)) == mdist(m, Pair(z, y)) = L.mdist_sym(ym, zm)
+                ab: abs(1 / inf({t for t in real if any(c in C and t == mdist(m, Pair(y, c)) for c in pts_a)}) - 1 / inf({t for t in real if any(c in C and t == mdist(m, Pair(z, c)) for c in pts_a)})) == abs(1 / inf({t for t in real if any(c in C and t == mdist(m, Pair(z, c)) for c in pts_a)}) - 1 / inf({t for t in real if any(c in C and t == mdist(m, Pair(y, c)) for c in pts_a)})) = L.polish_abs_swap
+                r3: d2(Pair(y, z)) == d2(Pair(z, y)) = linarith(v, v2, sy, ab)
+    p3: all(all(implies(y in U and z in U, d2(Pair(y, z)) == d2(Pair(z, y))) for z in pts_a) for y in pts_a) = auto
+    for x in pts_a:
+        for y in pts_a:
+            for z in pts_a:
+                if x in U and y in U and z in U:
+                    xs: x in U = auto
+                    ys: y in U = auto
+                    zs: z in U = auto
+                    xm: x in mspace(m) = by(L.subsetE, um, xs)
+                    ym: y in mspace(m) = by(L.subsetE, um, ys)
+                    zm: z in mspace(m) = by(L.subsetE, um, zs)
+                    tr: mdist(m, Pair(x, z)) <= mdist(m, Pair(x, y)) + mdist(m, Pair(y, z)) = L.mdist_triangle(xm, ym, zm)
+                    v1: d2(Pair(x, z)) == (mdist(m, Pair(x, z)) + abs(1 / inf({t for t in real if any(c in C and t == mdist(m, Pair(x, c)) for c in pts_a)}) - 1 / inf({t for t in real if any(c in C and t == mdist(m, Pair(z, c)) for c in pts_a)}))) = by(vals)
+                    v2: d2(Pair(x, y)) == (mdist(m, Pair(x, y)) + abs(1 / inf({t for t in real if any(c in C and t == mdist(m, Pair(x, c)) for c in pts_a)}) - 1 / inf({t for t in real if any(c in C and t == mdist(m, Pair(y, c)) for c in pts_a)}))) = by(vals)
+                    v3: d2(Pair(y, z)) == (mdist(m, Pair(y, z)) + abs(1 / inf({t for t in real if any(c in C and t == mdist(m, Pair(y, c)) for c in pts_a)}) - 1 / inf({t for t in real if any(c in C and t == mdist(m, Pair(z, c)) for c in pts_a)}))) = by(vals)
+                    at: abs(1 / inf({t for t in real if any(c in C and t == mdist(m, Pair(x, c)) for c in pts_a)}) - 1 / inf({t for t in real if any(c in C and t == mdist(m, Pair(z, c)) for c in pts_a)})) <= abs(1 / inf({t for t in real if any(c in C and t == mdist(m, Pair(x, c)) for c in pts_a)}) - 1 / inf({t for t in real if any(c in C and t == mdist(m, Pair(y, c)) for c in pts_a)})) + abs(1 / inf({t for t in real if any(c in C and t == mdist(m, Pair(y, c)) for c in pts_a)}) - 1 / inf({t for t in real if any(c in C and t == mdist(m, Pair(z, c)) for c in pts_a)})) = L.polish_abs_triangle
+                    r4: d2(Pair(x, z)) <= d2(Pair(x, y)) + d2(Pair(y, z)) = linarith(tr, at, v1, v2, v3)
+    p4: all(all(all(implies(x in U and y in U and z in U, d2(Pair(x, z)) <= d2(Pair(x, y)) + d2(Pair(y, z))) for z in pts_a) for y in pts_a) for x in pts_a) = auto
+    ms: is_metric_space(Pair(U, d2)) = by(L.is_metric_space_def_1, p1, p2, p3, p4)
+    k = mk_metric(Pair(U, d2))
+    ksp: mspace(k) == U = L.mspace_mk_metric(ms)
+    kd: mdist(k) == d2 = L.mdist_mk_metric(ms)
+    for y in pts_a:
+        for z in pts_a:
+            k1: mdist(k, Pair(y, z)) == d2(Pair(y, z)) = by(kd)
+            w1: d2(Pair(y, z)) == (mdist(m, Pair(y, z)) + abs(1 / inf({t for t in real if any(c in C and t == mdist(m, Pair(y, c)) for c in pts_a)}) - 1 / inf({t for t in real if any(c in C and t == mdist(m, Pair(z, c)) for c in pts_a)}))) = by(vals)
+            k2: mdist(k, Pair(y, z)) == (mdist(m, Pair(y, z)) + abs(1 / inf({t for t in real if any(c in C and t == mdist(m, Pair(y, c)) for c in pts_a)}) - 1 / inf({t for t in real if any(c in C and t == mdist(m, Pair(z, c)) for c in pts_a)}))) = by(k1, w1)
+    kv: all(all(mdist(k, Pair(y, z)) == (mdist(m, Pair(y, z)) + abs(1 / inf({t for t in real if any(c in C and t == mdist(m, Pair(y, c)) for c in pts_a)}) - 1 / inf({t for t in real if any(c in C and t == mdist(m, Pair(z, c)) for c in pts_a)}))) for z in pts_a) for y in pts_a) = auto
+    kc: mcomplete(k) = L.polish_open_complete(hm, um, cm, ne, fpos, ce, ksp, kv)
+    ke: mtopology(k) == subtopology(mtopology(m), U) = L.polish_open_topology(um, ou, cm, ne, fpos, ksp, kv)
+    both: mcomplete(k) and mtopology(k) == subtopology(mtopology(m), U) = L.conjI(kc, ke)
+    res: any(mcomplete(j) and mtopology(j) == subtopology(mtopology(m), U) for j in metrics) = by(both, witness=k)
+
+
+# Open subsets of a Polish space are Polish.
+
+@theorem(theory="polish_spaces")
+def polish_space_open_subset(top: "'a topology", U: Set[a]):
+    """An open subset of a Polish space is Polish in the subspace topology."""
+    given(hp=polish_space(top), ho=open_in(top, U))
+    show(polish_space(subtopology(top, U)))
+    d: separable_space(top) and completely_metrizable_space(top) = by(L.polish_space_def, hp)
+    sep: separable_space(top) = L.conjD1(d)
+    cm: completely_metrizable_space(top) = L.conjD2(d)
+    ex: any(mcomplete(k) and top == mtopology(k) for k in metrics) = by(L.completely_metrizable_space_def, cm)
+    m, hm = choose(ex)
+    mc: mcomplete(m) = auto
+    te: top == mtopology(m) = auto
+    om: open_in(mtopology(m), U) = by(ho, te)
+    od: U <= mspace(m) and all(implies(z in U, any(0 < r and mball(m, Pair(z, r)) <= U for r in real)) for z in pts_a) = by(L.open_in_mtopology, om)
+    um: U <= mspace(m) = L.conjD1(od)
+    if any(c in mspace(m) and ~(c in U) for c in pts_a):
+        ne0: any(c in mspace(m) and ~(c in U) for c in pts_a) = auto
+        C = {c for c in pts_a if c in mspace(m) and ~(c in U)}
+        for c in pts_a:
+            ce1: (c in C) == (c in mspace(m) and ~(c in U)) = L.member_collect
+        ce: all((c in C) == (c in mspace(m) and ~(c in U)) for c in pts_a) = auto
+        c0, hc0 = choose(ne0)
+        mcl: (c0 in C) == (c0 in mspace(m) and ~(c0 in U)) = L.member_collect
+        cin: c0 in C = by(auto, mcl, hc0)
+        ne: any(c in C for c in pts_a) = by(cin, witness=c0)
+        kx: any(mcomplete(k) and mtopology(k) == subtopology(mtopology(m), U) for k in metrics) = L.polish_open_complement_metric(mc, om, ce, ne)
+        k, hk = choose(kx)
+        kc: mcomplete(k) = auto
+        kt: mtopology(k) == subtopology(mtopology(m), U) = auto
+        sm: separable_space(mtopology(m)) = by(sep, te)
+        sc: second_countable(mtopology(m)) = L.polish_separable_imp_second_countable(sm)
+        sc2: second_countable(subtopology(mtopology(m), U)) = L.polish_second_countable_subtopology(sc)
+        ss: separable_space(subtopology(mtopology(m), U)) = L.polish_second_countable_imp_separable(sc2)
+        sk: separable_space(mtopology(k)) = by(ss, kt)
+        ps: polish_space(mtopology(k)) = L.polish_space_mtopology(kc, sk)
+        kt2: mtopology(k) == subtopology(top, U) = by(kt, te)
+        res: polish_space(subtopology(top, U)) = by(ps, kt2)
+    if ~any(c in mspace(m) and ~(c in U) for c in pts_a):
+        none: ~any(c in mspace(m) and ~(c in U) for c in pts_a) = auto
+        tp: topspace(mtopology(m)) == mspace(m) = L.topspace_mtopology
+        for c in pts_a:
+            if c in mspace(m):
+                cm0: c in mspace(m) = auto
+                if ~(c in U):
+                    nu: ~(c in U) = auto
+                    both0: c in mspace(m) and ~(c in U) = L.conjI(cm0, nu)
+                    w: any(c in mspace(m) and ~(c in U) for c in pts_a) = by(both0, witness=c)
+                    bad: False = by(blast, none, w)
+                cu: c in U = auto
+        mu0: all(implies(c in mspace(m), c in U) for c in pts_a) = auto
+        mu: mspace(m) <= U = by(L.subsetI, mu0)
+        ueq: U == mspace(m) = by(L.subset_antisym, um, mu)
+        W = mspace(m) - U
+        for y in pts_a:
+            df: (y in mspace(m) - U) == (y in mspace(m) and ~(y in U)) = L.member_diff
+            if y in mspace(m) - U:
+                a1: y in mspace(m) - U = auto
+                a2: y in mspace(m) and ~(y in U) = by(auto, df, a1)
+                a3: y in mspace(m) = L.conjD1(a2)
+                a4: ~(y in U) = L.conjD2(a2)
+                a5: y in U = by(L.subsetE, mu, a3)
+                bad: False = by(blast, a4, a5)
+            nw: ~(y in mspace(m) - U) = auto
+        nwa: all(~(y in mspace(m) - U) for y in pts_a) = auto
+        for y in pts_a:
+            n1: ~(y in mspace(m) - U) = nwa(y)
+            i1: implies(y in mspace(m) - U, y in mspace(m)) = by(taut, n1)
+        sub0: all(implies(y in mspace(m) - U, y in mspace(m)) for y in pts_a) = auto
+        wsub: mspace(m) - U <= mspace(m) = by(L.subsetI, sub0)
+        for y in pts_a:
+            n2: ~(y in mspace(m) - U) = nwa(y)
+            i2: implies(y in mspace(m) - U, any(0 < r and mball(m, Pair(y, r)) <= mspace(m) - U for r in real)) = by(taut, n2)
+        balls: all(implies(y in mspace(m) - U, any(0 < r and mball(m, Pair(y, r)) <= mspace(m) - U for r in real)) for y in pts_a) = auto
+        okW: open_in(mtopology(m), mspace(m) - U) == (mspace(m) - U <= mspace(m) and all(implies(y in mspace(m) - U, any(0 < r and mball(m, Pair(y, r)) <= mspace(m) - U for r in real)) for y in pts_a)) = L.open_in_mtopology
+        ow: open_in(mtopology(m), mspace(m) - U) = by(auto, okW, wsub, balls)
+        ts: topspace(top) == mspace(m) = by(tp, te)
+        ow2: open_in(top, topspace(top) - U) = by(ow, te, ts)
+        us: U <= topspace(top) = by(um, ts)
+        both: U <= topspace(top) and open_in(top, topspace(top) - U) = L.conjI(us, ow2)
+        cl: closed_in(top, U) = by(L.closed_in_def, both)
+        res2: polish_space(subtopology(top, U)) = L.polish_space_closed_subset(hp, cl)
+    either: any(c in mspace(m) and ~(c in U) for c in pts_a) or ~any(c in mspace(m) and ~(c in U) for c in pts_a) = auto
+    return by(taut, either, res, res2)
+
 NEW += [
     ('polish_rec', {'name': 'is_metric_space_submetric', 'ty': 'thm', 'vars': {'m': "'a metric", 's': "'a set"}, 'prop': 'is_metric_space (Pair (s ∩ mspace m) (mdist m))'}),
     ('is_metric_space_submetric', {'name': 'mspace_submetric', 'ty': 'thm', 'vars': {'m': "'a metric", 's': "'a set"}, 'prop': 'mspace (submetric m s) = s ∩ mspace m'}),
@@ -5297,4 +6008,19 @@ NEW += [
     ('polish_dense_sequence_separable', {'name': 'polish_separable_empty', 'ty': 'thm', 'vars': {'m': "'a metric"}, 'prop': '(∀x. ¬(x ∈ mspace m)) ⟶ separable_space (mtopology m)'}),
     ('polish_separable_empty', {'name': 'polish_seq_approx', 'ty': 'thm', 'vars': {'m': "nat ⇒ 'a metric", 'x': "nat ⇒ 'a", 'z': "nat ⇒ 'a", 'e': "nat ⇒ nat ⇒ 'a", 'u': 'nat ⇒ (nat, nat) prod', 'E': "nat ⇒ nat ⇒ nat ⇒ 'a", 'c': 'real'}, 'prop': ['(∀n. x n ∈ mspace (m n)) ', '⟶ (∀n. (∀k. e n k ∈ mspace (m n)) ∧ ', '      (∀y. y ∈ mspace (m n) ⟶ (∀r. 0 < r ⟶ (∃k. mdist (m n) (Pair y (e n k)) < r)))) ', '   ⟶ E 0 = (λk. z) ', '      ⟶ (∀N. ∀k. ∀i. E (Suc N) k i = (if i = N then e N (pair_snd (u k)) else E N (pair_fst (u k)) i)) ', '         ⟶ (∀p. p ∈ univ ⟶ (∃k. u k = p)) ', '            ⟶ 0 < c ', '               ⟶ (∀N. ∃k. (∀i. i < N ⟶ mdist (m i) (Pair (x i) (E N k i)) < c) ∧ ', '                       (∀i. N ≤ i ⟶ E N k i = z i))']}),
     ('polish_seq_approx', {'name': 'polish_space_seq_metric', 'ty': 'thm', 'vars': {'m': "nat ⇒ 'a metric"}, 'prop': ['(∀n. mcomplete (m n)) ', '⟶ (∀n. separable_space (mtopology (m n))) ', '   ⟶ polish_space (mtopology (seq_metric m))']}),
+    ('polish_space_seq_metric', {'name': 'polish_nonempty_of_member', 'ty': 'thm', 'vars': {'s': "'a set", 'x': "'a"}, 'prop': 'x ∈ s ⟶ ¬(s = ∅)'}),
+    ('polish_nonempty_of_member', {'name': 'polish_setdist_le', 'ty': 'thm', 'vars': {'m': "'a metric", 'C': "'a set", 'x': "'a", 'c': "'a"}, 'prop': ['C ⊆ mspace m ', '⟶ x ∈ mspace m ', '   ⟶ c ∈ C ⟶ inf ({t. ∃c1. c1 ∈ C ∧ t = mdist m (Pair x c1)}) ≤ mdist m (Pair x c)']}),
+    ('polish_setdist_le', {'name': 'polish_le_setdist', 'ty': 'thm', 'vars': {'m': "'a metric", 'C': "'a set", 'x': "'a", 'b': 'real'}, 'prop': ['(∃c. c ∈ C) ', '⟶ (∀c. c ∈ C ⟶ b ≤ mdist m (Pair x c)) ', '   ⟶ b ≤ inf ({t. ∃c. c ∈ C ∧ t = mdist m (Pair x c)})']}),
+    ('polish_le_setdist', {'name': 'polish_setdist_lipschitz', 'ty': 'thm', 'vars': {'m': "'a metric", 'C': "'a set", 'x': "'a", 'y': "'a"}, 'prop': ['C ⊆ mspace m ', '⟶ (∃c. c ∈ C) ', '   ⟶ x ∈ mspace m ', '      ⟶ y ∈ mspace m ', '         ⟶ inf ({t. ∃c. c ∈ C ∧ t = mdist m (Pair x c)}) ≤ ', '            mdist m (Pair x y) + inf ({t. ∃c. c ∈ C ∧ t = mdist m (Pair y c)})']}),
+    ('polish_setdist_lipschitz', {'name': 'polish_inv_near', 'ty': 'thm', 'vars': {'x': 'real', 'e': 'real'}, 'prop': ['0 < x ', '⟶ 0 < e ⟶ (∃d. 0 < d ∧ (∀y. abs (y - x) < d ⟶ 0 < y ∧ abs (1 / y - 1 / x) < e))']}),
+    ('polish_inv_near', {'name': 'polish_inv_cancel', 'ty': 'thm', 'vars': {'x': 'real'}, 'prop': '0 < x ⟶ 1 / x * x = 1'}),
+    ('polish_inv_cancel', {'name': 'polish_abs_swap', 'ty': 'thm', 'vars': {'x': 'real', 'y': 'real'}, 'prop': 'abs (x - y) = abs (y - x)'}),
+    ('polish_abs_swap', {'name': 'polish_le_abs', 'ty': 'thm', 'vars': {'x': 'real'}, 'prop': '-(abs x) ≤ x ∧ x ≤ abs x'}),
+    ('polish_le_abs', {'name': 'polish_abs_triangle', 'ty': 'thm', 'vars': {'x': 'real', 'y': 'real', 'z': 'real'}, 'prop': 'abs (x - z) ≤ abs (x - y) + abs (y - z)'}),
+    ('polish_abs_triangle', {'name': 'polish_abs_lt_intro', 'ty': 'thm', 'vars': {'x': 'real', 'y': 'real', 'p': 'real', 'q': 'real', 'd': 'real', 'c': 'real'}, 'prop': 'x ≤ p + y ⟶ y ≤ q + x ⟶ q = p ⟶ p < d ⟶ d ≤ c ⟶ abs (x - y) < c'}),
+    ('polish_abs_lt_intro', {'name': 'polish_recip_bound', 'ty': 'thm', 'vars': {'x': 'real', 'B': 'real'}, 'prop': '0 < x ⟶ 0 < B ⟶ 1 / x ≤ B ⟶ 1 / B ≤ x'}),
+    ('polish_recip_bound', {'name': 'polish_open_complete', 'ty': 'thm', 'vars': {'m': "'a metric", 'U': "'a set", 'C': "'a set", 'k': "'a metric"}, 'prop': ['mcomplete m ', '⟶ U ⊆ mspace m ', '   ⟶ C ⊆ mspace m ', '      ⟶ (∃c. c ∈ C) ', '         ⟶ (∀x. x ∈ U ⟶ 0 < inf ({t. ∃c. c ∈ C ∧ t = mdist m (Pair x c)})) ', '            ⟶ (∀c. c ∈ C ⟷ c ∈ mspace m ∧ ¬(c ∈ U)) ', '               ⟶ mspace k = U ', '                  ⟶ (∀y. ∀z. mdist k (Pair y z) = ', '                          mdist m (Pair y z) + ', '                          abs ', '                            (1 / inf ({t. ∃c. c ∈ C ∧ t = mdist m (Pair y c)}) - ', '                             1 / inf ({t. ∃c. c ∈ C ∧ t = mdist m (Pair z c)}))) ', '                     ⟶ mcomplete k']}),
+    ('polish_open_complete', {'name': 'polish_open_topology', 'ty': 'thm', 'vars': {'m': "'a metric", 'U': "'a set", 'C': "'a set", 'k': "'a metric"}, 'prop': ['U ⊆ mspace m ', '⟶ open_in (mtopology m) U ', '   ⟶ C ⊆ mspace m ', '      ⟶ (∃c. c ∈ C) ', '         ⟶ (∀x. x ∈ U ⟶ 0 < inf ({t. ∃c. c ∈ C ∧ t = mdist m (Pair x c)})) ', '            ⟶ mspace k = U ', '               ⟶ (∀y. ∀z. mdist k (Pair y z) = ', '                       mdist m (Pair y z) + ', '                       abs ', '                         (1 / inf ({t. ∃c. c ∈ C ∧ t = mdist m (Pair y c)}) - ', '                          1 / inf ({t. ∃c. c ∈ C ∧ t = mdist m (Pair z c)}))) ', '                  ⟶ mtopology k = subtopology (mtopology m) U']}),
+    ('polish_open_topology', {'name': 'polish_open_complement_metric', 'ty': 'thm', 'vars': {'m': "'a metric", 'U': "'a set", 'C': "'a set"}, 'prop': ['mcomplete m ', '⟶ open_in (mtopology m) U ', '   ⟶ (∀c. c ∈ C ⟷ c ∈ mspace m ∧ ¬(c ∈ U)) ', '      ⟶ (∃c. c ∈ C) ⟶ (∃k. mcomplete k ∧ mtopology k = subtopology (mtopology m) U)']}),
+    ('polish_open_complement_metric', {'name': 'polish_space_open_subset', 'ty': 'thm', 'vars': {'top': "'a topology", 'U': "'a set"}, 'prop': 'polish_space top ⟶ open_in top U ⟶ polish_space (subtopology top U)'}),
 ]
