@@ -889,6 +889,7 @@ PYPROOF_THEORIES = [
     "ergodic",
     "convergence_theorems",
     "convergence_modes",
+    "l2_spaces",
     "measure_extension",
     "product_measures",
 ]
