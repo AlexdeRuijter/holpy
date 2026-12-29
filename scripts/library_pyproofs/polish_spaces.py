@@ -87,6 +87,12 @@ def _prod_seqs(_compiler, _node):
     return Domain(TFun(NatType, TConst("prod", TVar("a"), TVar("b"))))
 
 
+@register_domain("seqs_of_seqs")
+def _seqs_of_seqs(_compiler, _node):
+    """``u in seqs_of_seqs``: ``u`` ranges over the sequences of sequences."""
+    return Domain(TFun(NatType, TFun(NatType, TVar("a"))))
+
+
 NEW: list = []  # filled at the end of the file
 
 
@@ -1732,6 +1738,80 @@ def mcomplete_prod_metric(m: "'a metric", k: "'b metric"):
     all1: all(implies(mcauchy(pm, u), any(limitin(mtopology(pm), u, z, sequentially) for z in prod_points)) for u in prod_seqs) = auto
     return by(L.mcomplete_def, all1)
 
+
+@theorem(theory="polish_spaces")
+def mcomplete_seq_metric(m: Fn[nat, "'a metric"]):
+    given(h=all(mcomplete(m(n)) for n in nat))
+    show(mcomplete(seq_metric(m)))
+    sm = seq_metric(m)
+    for u in seqs_of_seqs:
+        if mcauchy(sm, u):
+            hu: mcauchy(sm, u) = auto
+            cp: all(u(n) in mspace(sm) for n in nat) and all(implies(0 < e, any(all(implies(N <= i, implies(N <= j, mdist(sm, Pair(u(i), u(j))) < e)) for i in nat for j in nat) for N in nat)) for e in real) = by(L.polish_mcauchy_parts, hu)
+            um: all(u(n) in mspace(sm) for n in nat) = auto
+            cc: all(implies(0 < e, any(all(implies(N <= i, implies(N <= j, mdist(sm, Pair(u(i), u(j))) < e)) for i in nat for j in nat) for N in nat)) for e in real) = auto
+            for k in nat:
+                for n in nat:
+                    i0: u(n) in mspace(sm) = um(n)
+                    al: all(u(n)(p) in mspace(m(p)) for p in nat) = by(L.polish_in_seq_mspace, i0)
+                    c0: u(n)(k) in mspace(m(k)) = al(k)
+                ck: all(u(n)(k) in mspace(m(k)) for n in nat) = auto
+                for e in real:
+                    if 0 < e:
+                        e0: 0 < e = auto
+                        iv: 0 < 1 / (real(k) + 1) and 1 / (real(k) + 1) <= 1 = L.polish_inv_suc
+                        iv1: 0 < 1 / (real(k) + 1) = L.conjD1(iv)
+                        f0: 0 < min(e, 1 / (real(k) + 1)) = by(linarith, e0, iv1)
+                        fe: min(e, 1 / (real(k) + 1)) <= e = L.polish_min_le_left
+                        fk: min(e, 1 / (real(k) + 1)) <= 1 / (real(k) + 1) = L.polish_min_le_right
+                        w: any(all(implies(N <= i, implies(N <= j, mdist(sm, Pair(u(i), u(j))) < min(e, 1 / (real(k) + 1)))) for i in nat for j in nat) for N in nat) = cc(min(e, 1 / (real(k) + 1)))
+                        N, hN = choose(w)
+                        for i in nat:
+                            for j in nat:
+                                if N <= i:
+                                    if N <= j:
+                                        ni: N <= i = auto
+                                        nj: N <= j = auto
+                                        a1: implies(N <= i, implies(N <= j, mdist(sm, Pair(u(i), u(j))) < min(e, 1 / (real(k) + 1)))) = hN(i, j)
+                                        a2: mdist(sm, Pair(u(i), u(j))) < min(e, 1 / (real(k) + 1)) = by(a1, ni, nj)
+                                        a3: mdist(sm, Pair(u(i), u(j))) < 1 / (real(k) + 1) = by(linarith, a2, fk)
+                                        ui: u(i) in mspace(sm) = um(i)
+                                        uj: u(j) in mspace(sm) = um(j)
+                                        co: u(i)(k) in mspace(m(k)) and u(j)(k) in mspace(m(k)) and mdist(m(k), Pair(u(i)(k), u(j)(k))) <= mdist(sm, Pair(u(i), u(j))) = L.polish_seq_coord(ui, uj, a3)
+                                        c2: mdist(m(k), Pair(u(i)(k), u(j)(k))) <= mdist(sm, Pair(u(i), u(j))) = auto
+                                        c3: mdist(m(k), Pair(u(i)(k), u(j)(k))) < e = by(linarith, c2, a2, fe)
+                        z: all(implies(N <= i, implies(N <= j, mdist(m(k), Pair(u(i)(k), u(j)(k))) < e)) for i in nat for j in nat) = auto
+                        y: any(all(implies(M <= i, implies(M <= j, mdist(m(k), Pair(u(i)(k), u(j)(k))) < e)) for i in nat for j in nat) for M in nat) = by(z, witness=N)
+                yf: all(implies(0 < e, any(all(implies(M <= i, implies(M <= j, mdist(m(k), Pair(u(i)(k), u(j)(k))) < e)) for i in nat for j in nat) for M in nat)) for e in real) = auto
+                f = Fn[nat, "'a"](lambda n: u(n)(k))
+                fc: all(f(n) in mspace(m(k)) for n in nat) and all(implies(0 < e, any(all(implies(M <= i, implies(M <= j, mdist(m(k), Pair(f(i), f(j))) < e)) for i in nat for j in nat) for M in nat)) for e in real) = by(auto, ck, yf)
+                cf: mcauchy(m(k), f) = by(L.polish_mcauchy_parts, fc)
+                hk: mcomplete(m(k)) = h(k)
+                am: all(implies(mcauchy(m(k), v), any(limitin(mtopology(m(k)), v, x, sequentially) for x in pts_a)) for v in pt_seqs) = by(L.mcomplete_def, hk)
+                imp: implies(mcauchy(m(k), f), any(limitin(mtopology(m(k)), f, x, sequentially) for x in pts_a)) = am(f)
+                ex: any(limitin(mtopology(m(k)), f, x, sequentially) for x in pts_a) = by(imp, cf)
+                wx, hwx = choose(ex)
+                lim: limitin(mtopology(m(k)), lambda j: u(j)(k), Some(Pred[a](lambda x: limitin(mtopology(m(k)), lambda j: u(j)(k), x, sequentially))), sequentially) = L.someI(P=Pred[a](lambda x: limitin(mtopology(m(k)), lambda j: u(j)(k), x, sequentially)), x=wx)
+            lims: all(limitin(mtopology(m(k)), lambda j: u(j)(k), Some(Pred[a](lambda x: limitin(mtopology(m(k)), lambda j: u(j)(k), x, sequentially))), sequentially) for k in nat) = auto
+            l = Fn[nat, "'a"](lambda k: Some(Pred[a](lambda x: limitin(mtopology(m(k)), lambda j: u(j)(k), x, sequentially))))
+            for k in nat:
+                li: limitin(mtopology(m(k)), lambda j: u(j)(k), l(k), sequentially) = lims(k)
+                d: l(k) in mspace(m(k)) and all(implies(0 < e, eventually(lambda j: u(j)(k) in mspace(m(k)) and mdist(m(k), Pair(u(j)(k), l(k))) < e, sequentially)) for e in real) = by(L.limitin_metric, li)
+                lk: l(k) in mspace(m(k)) = auto
+            lall: all(l(k) in mspace(m(k)) for k in nat) = auto
+            ls: l in mspace(sm) = by(L.polish_in_seq_mspace, lall)
+            lall2: all(limitin(mtopology(m(k)), lambda j: u(j)(k), l(k), sequentially) for k in nat) = by(lims)
+            for n in nat:
+                i1: u(n) in mspace(sm) = um(n)
+                i2: implies(true, u(n) in mspace(sm)) = auto
+            evs: eventually(lambda j: u(j) in mspace(sm), sequentially) = L.always_eventually(um)
+            eq: limitin(mtopology(sm), u, l, sequentially) == (l in mspace(sm) and eventually(lambda j: u(j) in mspace(sm), sequentially) and all(limitin(mtopology(m(k)), lambda j: u(j)(k), l(k), sequentially) for k in nat)) = L.limitin_seq_metric
+            both: l in mspace(sm) and eventually(lambda j: u(j) in mspace(sm), sequentially) and all(limitin(mtopology(m(k)), lambda j: u(j)(k), l(k), sequentially) for k in nat) = auto
+            final: limitin(mtopology(sm), u, l, sequentially) = by(eq, both)
+            exl: any(limitin(mtopology(sm), u, z, sequentially) for z in seq_points) = by(final, witness=l)
+    all1: all(implies(mcauchy(sm, u), any(limitin(mtopology(sm), u, z, sequentially) for z in seq_points)) for u in seqs_of_seqs) = auto
+    return by(L.mcomplete_def, all1)
+
 NEW += [
     ('polish_rec', {'name': 'is_metric_space_submetric', 'ty': 'thm', 'vars': {'m': "'a metric", 's': "'a set"}, 'prop': 'is_metric_space (Pair (s ∩ mspace m) (mdist m))'}),
     ('is_metric_space_submetric', {'name': 'mspace_submetric', 'ty': 'thm', 'vars': {'m': "'a metric", 's': "'a set"}, 'prop': 'mspace (submetric m s) = s ∩ mspace m'}),
@@ -1785,4 +1865,5 @@ NEW += [
     ('closed_imp_mcomplete_submetric', {'name': 'mcomplete_imp_closed_in', 'ty': 'thm', 'vars': {'m': "'a metric", 's': "'a set"}, 'prop': 's ⊆ mspace m ⟶ mcomplete (submetric m s) ⟶ closed_in (mtopology m) s'}),
     ('mcomplete_imp_closed_in', {'name': 'mcomplete_submetric', 'ty': 'thm', 'vars': {'m': "'a metric", 's': "'a set"}, 'prop': ['mcomplete m ', '⟶ s ⊆ mspace m ⟶ mcomplete (submetric m s) ⟷ closed_in (mtopology m) s']}),
     ('mcomplete_submetric', {'name': 'mcomplete_prod_metric', 'ty': 'thm', 'vars': {'m': "'a metric", 'k': "'b metric"}, 'prop': 'mcomplete m ⟶ mcomplete k ⟶ mcomplete (prod_metric m k)'}),
+    ('mcomplete_prod_metric', {'name': 'mcomplete_seq_metric', 'ty': 'thm', 'vars': {'m': "nat ⇒ 'a metric"}, 'prop': '(∀n. mcomplete (m n)) ⟶ mcomplete (seq_metric m)'}),
 ]
