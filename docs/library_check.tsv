@@ -4671,3 +4671,202 @@ vectors	gradient_least_squares	ok		finite J ⟶ finite K ⟶ c0 ∈ vecs J ⟶ h
 vectors	gradient_least_squares_rn	ok		c0 ∈ vecs ({i. i < n}) ⟶ has_frechet (vec_space ({i. i < n})) real_line (λx. vec_dot ({k. k < m}) (matrix_map ({i. i < n}) ({k. k < m}) A x) (matrix_map ({i. i < n}) ({k. k < m}) A x)) (λu. 2 * vec_dot ({k. k < m}) (matrix_map ({i. i < n}) ({k. k < m}) A c0) (matrix_map ({i. i < n}) ({k. k < m}) A u)) c0 univ	12		0.01	
 vectors	gradient_along	ok		finite J ⟶ x ∈ vecs J ⟶ i ∈ J ⟶ has_gradient J f g x univ ⟶ (∀t. ∀j. path t j = (if j = i then t else x j)) ⟶ (∀j. e0 j = (if j = i then 1 else 0)) ⟶ has_real_derivative (λt. f (path t)) (g i) (atreal (x i))	1479		0.61	
 vectors	has_gradient_partial	ok		finite J ⟶ x ∈ vecs J ⟶ i ∈ J ⟶ has_gradient J f g x univ ⟶ has_real_derivative (λt. f (λj. if j = i then t else x j)) (g i) (atreal (x i))	100		0.02	
+measures	measure_empty	ok		is_measure D m ⟶ ∅ ∈ D ∧ m ∅ = 0	18		0.03	
+measures	measure_nonneg	ok		is_measure D m ⟶ A ∈ D ⟶ 0 ≤ m A	15		0.02	
+measures	measure_diff	ok		is_measure D m ⟶ A ∈ D ⟶ B ∈ D ⟶ diff A B ∈ D	19		0.03	
+measures	measure_count	ok		is_measure D m ⟶ (∀n. S n ∈ D) ⟶ (∀i. ∀j. ∀w. w ∈ S i ∧ w ∈ S j ⟶ i = j) ⟶ (∀k. psum (λn. m (S n)) k ≤ b) ⟶ {w. ∃n. w ∈ S n} ∈ D ∧ seq_lim (psum (λn. m (S n))) (m ({w. ∃n. w ∈ S n}))	40		0.04	
+measures	measure_inter	ok		is_measure D m ⟶ A ∈ D ⟶ B ∈ D ⟶ A ∩ B ∈ D	263		0.08	
+measures	measure_eq	ok		A ∈ D ⟶ (∀w. w ∈ A ⟷ w ∈ B) ⟶ B ∈ D ∧ m A = m B	22		0.01	
+measures	measure_nat_two	ok		(n = 0 ∨ n = 1) ∨ 2 ≤ n	450		0.05	
+measures	measure_seq_exists	ok		∃S. (S (0::nat) = A ∧ S 1 = B) ∧ (∀n. 2 ≤ n ⟶ S n = ∅)	605		0.08	
+measures	measure_two_seq	ok		is_measure D m ⟶ A ∈ D ⟶ B ∈ D ⟶ S 0 = A ⟶ S 1 = B ⟶ (∀n1. 2 ≤ n1 ⟶ S n1 = ∅) ⟶ (S n ∈ D ∧ 0 ≤ m (S n)) ∧ (2 ≤ n ⟶ m (S n) = 0)	131		0.04	
+measures	measure_two_seq_apart	ok		S 0 = A ⟶ S 1 = B ⟶ (∀n. 2 ≤ n ⟶ S n = ∅) ⟶ (∀w1. ¬(w1 ∈ A ∧ w1 ∈ B)) ⟶ w ∈ S i ⟶ w ∈ S j ⟶ i = j	774		0.14	
+measures	measure_two	ok		is_measure D m ⟶ A ∈ D ⟶ B ∈ D ⟶ (∀w. ¬(w ∈ A ∧ w ∈ B)) ⟶ (∀w. w ∈ C ⟷ w ∈ A ∨ w ∈ B) ⟶ C ∈ D ∧ m C = m A + m B	1082		0.30	
+measures	measure_union	ok		is_measure D m ⟶ A ∈ D ⟶ B ∈ D ⟶ (∀w. w ∈ C ⟷ w ∈ A ∨ w ∈ B) ⟶ C ∈ D ∧ m C = m A + m (diff B A)	296		0.38	
+measures	measure_mono	ok		is_measure D m ⟶ A ∈ D ⟶ B ∈ D ⟶ (∀w. w ∈ A ⟶ w ∈ B) ⟶ m A ≤ m B	203		0.05	
+measures	measure_ex_below_step	ok		(∃k. k < Suc n ∧ Q k) ⟷ (∃k. k < n ∧ Q k) ∨ Q n	773		0.12	
+measures	measure_before	ok		is_measure D m ⟶ (∀n1. S n1 ∈ D) ⟶ {w. ∃k. k < n ∧ w ∈ S k} ∈ D ∧ psum (λn1. m (diff (S n1) ({w. ∃k. k < n1 ∧ w ∈ S k}))) n = m ({w. ∃k. k < n ∧ w ∈ S k})	864		0.34	
+measures	measure_new_apart	ok		w ∈ diff (S i) ({w1. ∃k. k < i ∧ w1 ∈ S k}) ⟶ w ∈ diff (S j) ({w1. ∃k. k < j ∧ w1 ∈ S k}) ⟶ ¬(i < j)	106		0.04	
+measures	measure_bounded_union	ok		is_measure D m ⟶ (∀n. S n ∈ D) ⟶ E ∈ D ⟶ (∀n. ∀w. w ∈ S n ⟶ w ∈ E) ⟶ {w. ∃n. w ∈ S n} ∈ D	866		0.34	
+measures	measure_cut_in	ok		A ∈ cut_sets D E ⟷ A ∩ E ∈ D	33		0.00	
+measures	measure_cut_sigma	ok		is_measure D m ⟶ E ∈ D ⟶ sigma_algebra (cut_sets D E)	1206		0.77	
+measures	measure_count_in	ok		is_measure D m ⟶ (∀n. S n ∈ D) ⟶ (∀i. ∀j. ∀w. w ∈ S i ∧ w ∈ S j ⟶ i = j) ⟶ E ∈ D ⟶ (∀n. ∀w. w ∈ S n ⟶ w ∈ E) ⟶ seq_lim (psum (λn. m (S n))) (m ({w. ∃n. w ∈ S n}))	671		0.27	
+measures	measure_apart_of_empty	ok		(∀m. ∀n. ¬(m = n) ⟶ S m ∩ S n = ∅) ⟶ w ∈ S i ⟶ w ∈ S j ⟶ i = j	42		0.01	
+measures	measure_quot_form	ok		x / y = 1 / y * x	118		0.01	
+measures	measure_cut_space	ok		is_measure D m ⟶ E ∈ D ⟶ 0 < m E ⟶ prob_space (cut_sets D E) (cut_prob m E)	1434		0.44	
+measures	is_measure_prob_space	ok		prob_space M P ⟶ (is_measure M P ∧ univ ∈ M) ∧ P univ = 1	426		0.18	
+measures	prob_space_of_is_measure	ok		is_measure M P ⟶ univ ∈ M ⟶ P univ = 1 ⟶ prob_space M P	350		0.07	
+measures	lint_pos_intro	ok		(∀Z. ∀s. simple_var D m Z s ∧ (∀w. Z w ≤ X w) ⟶ s ≤ p) ⟶ (∀b. (∀Z. ∀s. simple_var D m Z s ∧ (∀w. Z w ≤ X w) ⟶ s ≤ b) ⟶ p ≤ b) ⟶ expect_pos D m X p	69		0.04	
+measures	lint_pos_exists	ok		simple_var D m Z0 s0 ⟶ (∀w. Z0 w ≤ X w) ⟶ (∀Z. ∀s. simple_var D m Z s ∧ (∀w. Z w ≤ X w) ⟶ s ≤ b) ⟶ (∃p. expect_pos D m X p ∧ p ≤ b)	200		0.09	
+measures	measure_zero_simple	ok		is_measure D m ⟶ simple_var D m (λw. 0) 0	90		0.01	
+measures	measure_pos_nonneg	ok		is_measure D m ⟶ expect_pos D m X p ⟶ (∀w. 0 ≤ X w) ⟶ 0 ≤ p	51		0.01	
+measures	measure_simple_to_cut	ok		is_measure D m ⟶ simple_var D m Z s ⟶ (∃E. E ∈ D ∧ (m E = 0 ⟶ s = 0) ∧ (0 < m E ⟶ simple_var (cut_sets D E) (cut_prob m E) Z (1 / m E * s)))	1028		0.80	
+measures	measure_cut_to_simple	ok		is_measure D m ⟶ E ∈ D ⟶ 0 < m E ⟶ simple_var (cut_sets D E) (cut_prob m E) Z t ⟶ simple_var D m (λw. if w ∈ E then Z w else 0) (m E * t)	921		0.26	
+measures	measure_simple_to_cut2	ok		is_measure D m ⟶ simple_var D m Z s ⟶ (∃E. E ∈ D ∧ (∀G. G ∈ D ⟶ (∀w. w ∈ E ⟶ w ∈ G) ⟶ (m G = 0 ⟶ s = 0) ∧ (0 < m G ⟶ simple_var (cut_sets D G) (cut_prob m G) Z (1 / m G * s))))	1061		0.41	
+measures	measure_simple_below	ok		is_measure D m ⟶ simple_var D m X s ⟶ simple_var D m Y t ⟶ (∀w. X w ≤ Y w) ⟶ s ≤ t	629		0.31	
+measures	measure_cut_lift	ok		{w. Q w} ∈ cut_sets D E ⟶ (∀w. Q w ⟶ w ∈ E) ⟶ {w. Q w} ∈ D	162		0.05	
+measures	measure_cut_rv	ok		is_measure D m ⟶ E ∈ D ⟶ (∀w. 0 ≤ X w) ⟶ (∀c. 0 < c ⟶ {w. c ≤ X w} ∈ D) ⟶ random_var (cut_sets D E) X	888		0.19	
+measures	lint_lev_diff	ok		is_measure D m ⟶ (∀w. 0 ≤ U w) ⟶ (∀w. 0 ≤ V w) ⟶ (∀c1. 0 < c1 ⟶ {w. c1 ≤ U w} ∈ D) ⟶ (∀c1. 0 < c1 ⟶ {w. c1 ≤ V w} ∈ D) ⟶ 0 < c ⟶ {w. c ≤ U w - V w} ∈ D	258		0.06	
+measures	lint_lev_add	ok		is_measure D m ⟶ (∀w. 0 ≤ U w) ⟶ (∀w. 0 ≤ V w) ⟶ (∀c1. 0 < c1 ⟶ {w. c1 ≤ U w} ∈ D) ⟶ (∀c1. 0 < c1 ⟶ {w. c1 ≤ V w} ∈ D) ⟶ 0 < c ⟶ {w. c ≤ U w + V w} ∈ D	842		0.58	
+measures	lint_pos_cut	ok		is_measure D m ⟶ E ∈ D ⟶ 0 < m E ⟶ (∀w. 0 ≤ X w) ⟶ expect_pos D m X p ⟶ (∃q. expect_pos (cut_sets D E) (cut_prob m E) X q ∧ m E * q ≤ p)	607		0.11	
+measures	lint_pos_add	ok		is_measure D m ⟶ (∀w. 0 ≤ X w) ⟶ (∀w. 0 ≤ Y w) ⟶ (∀c. 0 < c ⟶ {w. c ≤ X w} ∈ D) ⟶ (∀c. 0 < c ⟶ {w. c ≤ Y w} ∈ D) ⟶ expect_pos D m X p ⟶ expect_pos D m Y q ⟶ expect_pos D m (λw. X w + Y w) (p + q)	1048		0.27	
+measures	lint_pos_below	ok		is_measure D m ⟶ expect_pos D m Y q ⟶ (∀w. 0 ≤ X w) ⟶ (∀w. X w ≤ Y w) ⟶ (∃p. expect_pos D m X p ∧ p ≤ q)	109		0.03	
+measures	lebesgue_integral_difference	ok		is_measure D m ⟶ (∀w. 0 ≤ U w) ⟶ (∀w. 0 ≤ V w) ⟶ (∀c. 0 < c ⟶ {w. c ≤ U w} ∈ D) ⟶ (∀c. 0 < c ⟶ {w. c ≤ V w} ∈ D) ⟶ expect_pos D m U p ⟶ expect_pos D m V q ⟶ (∀w. X w = U w - V w) ⟶ has_lebesgue_integral D m X (p - q)	2640		1.00	
+measures	measure_level_parts	ok		level_sets D X ⟶ 0 < c ⟶ {w. c ≤ (if 0 ≤ X w then X w else 0)} ∈ D ∧ {w. c ≤ (if 0 ≤ X w then 0 else -(X w))} ∈ D	959		0.25	
+measures	lint_parts	ok		has_lebesgue_integral D m X r ⟶ (∃U. ∃V. ∃p. ∃q. ((∀w. 0 ≤ U w) ∧ (∀w. 0 ≤ V w)) ∧ ((∀c. 0 < c ⟶ {w. c ≤ U w} ∈ D) ∧ (∀c. 0 < c ⟶ {w. c ≤ V w} ∈ D)) ∧ (expect_pos D m U p ∧ expect_pos D m V q) ∧ r = p - q ∧ (∀w. X w = U w - V w ∧ abs (X w) = U w + V w))	691		0.28	
+measures	lint_measure	ok		has_lebesgue_integral D m X r ⟶ is_measure D m	8		0.01	
+measures	lebesgue_integral_unique	ok		has_lebesgue_integral D m X r ⟶ has_lebesgue_integral D m X s ⟶ r = s	460		0.13	
+measures	lebesgue_integral_eq	ok		has_lebesgue_integral D m X r ⟶ lebesgue_integral D m X = r	23		0.01	
+measures	lint_same	ok		has_lebesgue_integral D m X r ⟶ (∀w. X w = Y w) ⟶ r = s ⟶ has_lebesgue_integral D m Y s	14		0.00	
+measures	lint_pos	ok		is_measure D m ⟶ (∀w. 0 ≤ X w) ⟶ (∀c. 0 < c ⟶ {w. c ≤ X w} ∈ D) ⟶ expect_pos D m X p ⟶ has_lebesgue_integral D m X p	816		0.17	
+measures	lebesgue_integral_add	ok		has_lebesgue_integral D m X r ⟶ has_lebesgue_integral D m Y s ⟶ has_lebesgue_integral D m (λw. X w + Y w) (r + s)	1124		0.62	
+measures	lebesgue_integral_abs	ok		has_lebesgue_integral D m X r ⟶ (∃s. has_lebesgue_integral D m (λw. abs (X w)) s ∧ abs r ≤ s)	712		0.62	
+measures	lebesgue_integral_neg	ok		has_lebesgue_integral D m X r ⟶ has_lebesgue_integral D m (λw. -(X w)) (-r)	623		0.26	
+measures	has_expect_lebesgue	ok		has_expect M P X r ⟷ has_lebesgue_integral M P X r ∧ univ ∈ M ∧ P univ = 1	641		0.36	
+measures	lint_pos_scale	ok		expect_pos D m X p ⟶ 0 < c ⟶ expect_pos D m (λw. c * X w) (c * p)	688		0.11	
+measures	lint_lev_scale	ok		(∀k1. 0 < k1 ⟶ {w. k1 ≤ X w} ∈ D) ⟶ 0 < c ⟶ 0 < k ⟶ {w. k ≤ c * X w} ∈ D	449		0.08	
+measures	lint_scale_pos	ok		has_lebesgue_integral D m X r ⟶ 0 < c ⟶ has_lebesgue_integral D m (λw. c * X w) (c * r)	679		0.32	
+measures	lebesgue_integral_scale	ok		has_lebesgue_integral D m X r ⟶ has_lebesgue_integral D m (λw. c * X w) (c * r)	715		0.07	
+measures	measure_real_in	ok		A ∈ real_measurable_sets ⟷ real_measurable A	28		0.00	
+measures	measure_real_value	ok		real_measurable A ⟶ has_real_measure A (real_measure A)	5		0.00	
+measures	measure_real_parts	ok		(∀k. real_measurable (S k)) ⟶ (∀i. ∀j. ∀w. w ∈ S i ∧ w ∈ S j ⟶ i = j) ⟶ has_real_measure ({w. ∃k. k < n ∧ w ∈ S k}) (psum (λk. real_measure (S k)) n)	820		0.62	
+measures	measure_nested_union	ok		⋃({y. ∃n. y = T n}) = {w. ∃n. w ∈ T n}	345		0.12	
+measures	measure_nested_measure	ok		(∀n. real_measurable (T n)) ⟶ (∀n. real_measure (T n) ≤ B) ⟶ (∀n. ∀w. w ∈ T n ⟶ w ∈ T (Suc n)) ⟶ real_measurable ({w. ∃n. w ∈ T n}) ∧ seq_lim (λn. real_measure (T n)) (real_measure ({w. ∃n. w ∈ T n}))	142		0.04	
+measures	is_measure_real_measure	ok		is_measure real_measurable_sets real_measure	721		0.34	
+measures	measure_indicator_gauge	ok		real_measurable A ⟶ has_real_integral (λx. if x ∈ A then d else 0) (d * real_measure A) univ	158		0.03	
+measures	measure_simple_gauge	ok		simple_var real_measurable_sets real_measure Z s ⟶ has_real_integral Z s univ	353		0.13	
+measures	measure_gauge_layers	ok		E ∈ real_measurable_sets ⟶ 0 < real_measure E ⟶ (∀x. 0 ≤ V x) ⟶ (∀x. V x ≤ K) ⟶ (∀x. ¬(x ∈ E) ⟶ V x = 0) ⟶ (∀c. 0 < c ⟶ {w. c ≤ V w} ∈ real_measurable_sets) ⟶ expect_pos real_measurable_sets real_measure V p ⟶ 0 < e ⟶ (∃G. ∃H. ∃i. ∃j. has_real_integral G i univ ∧ has_real_integral H j univ ∧ abs (i - j) < e ∧ (∀x. x ∈ univ ⟶ G x ≤ V x ∧ V x ≤ H x) ∧ i ≤ p)	1219		0.78	
+measures	measure_gauge_bounded	ok		E ∈ real_measurable_sets ⟶ (∀x. 0 ≤ V x) ⟶ (∀x. V x ≤ K) ⟶ (∀x. ¬(x ∈ E) ⟶ V x = 0) ⟶ (∀c. 0 < c ⟶ {w. c ≤ V w} ∈ real_measurable_sets) ⟶ expect_pos real_measurable_sets real_measure V p ⟶ real_integrable_on V univ ∧ real_integral univ V ≤ p	1325		0.41	
+measures	measure_trunc_near	ok		0 ≤ u ⟶ (∃N. ∀n. N ≤ n ⟶ (if 1 / (of_nat n + 1) ≤ u then min u (of_nat n) else 0) = u)	868		0.12	
+measures	measure_trunc_step	ok		0 ≤ u ⟶ (if 1 / (of_nat n + 1) ≤ u then min u (of_nat n) else 0) ≤ (if 1 / (of_nat (Suc n) + 1) ≤ u then min u (of_nat (Suc n)) else 0) ∧ 0 ≤ (if 1 / (of_nat n + 1) ≤ u then min u (of_nat n) else 0) ∧ (if 1 / (of_nat n + 1) ≤ u then min u (of_nat n) else 0) ≤ u ∧ (if 1 / (of_nat n + 1) ≤ u then min u (of_nat n) else 0) ≤ of_nat n	1550		0.24	
+measures	measure_trunc_level	ok		(∀x. 0 ≤ U x) ⟶ (∀c1. 0 < c1 ⟶ {w. c1 ≤ U w} ∈ real_measurable_sets) ⟶ 0 < c ⟶ {w. c ≤ (if 1 / (of_nat n + 1) ≤ U w then min (U w) (of_nat n) else 0)} ∈ real_measurable_sets	753		0.44	
+measures	lint_gauge_pos	ok		(∀x. 0 ≤ U x) ⟶ (∀c. 0 < c ⟶ {w. c ≤ U w} ∈ real_measurable_sets) ⟶ expect_pos real_measurable_sets real_measure U p ⟶ has_real_integral U p univ	949		0.29	
+measures	measure_ramp_facts	ok		(0 ≤ min 1 (of_nat k * max (c - f x) 0) ∧ min 1 (of_nat k * max (c - f x) 0) ≤ 1) ∧ min 1 (of_nat k * max (c - f x) 0) ≤ min 1 (of_nat (Suc k) * max (c - f x) 0)	1374		0.55	
+measures	measure_ramp_limit	ok		seq_lim (λk. min 1 (of_nat k * max (c - f x) 0)) (if x ∈ {w. f w < c} then 1 else 0)	1663		0.29	
+measures	measure_below_measurable	ok		real_integrable_on f univ ⟶ (∀x. 0 ≤ f x) ⟶ real_measurable ({w. f w < c} ∩ real_closed_interval (-(of_nat n)) (of_nat n))	896		0.22	
+measures	measure_gauge_level	ok		has_real_integral f J univ ⟶ (∀x. 0 ≤ f x) ⟶ 0 < c ⟶ {w. c ≤ f w} ∈ real_measurable_sets	2346		0.71	
+measures	measure_gauge_lint_pos	ok		has_real_integral f J univ ⟶ (∀x. 0 ≤ f x) ⟶ expect_pos real_measurable_sets real_measure f J ∧ (∀c. 0 < c ⟶ {w. c ≤ f w} ∈ real_measurable_sets)	139		0.04	
+measures	lebesgue_gauge	ok		has_lebesgue_integral real_measurable_sets real_measure f r ⟷ absolutely_real_integrable_on f univ ∧ has_real_integral f r univ	2653		0.85	
+measures	lebesgue_integral_indicator	ok		is_measure D m ⟶ A ∈ D ⟶ 0 ≤ c ⟶ has_lebesgue_integral D m (λw. if w ∈ A then c else 0) (c * m A)	807		0.21	
+measures	measure_l1_mem	ok		X ∈ nset (l1_space D m) ⟷ (∃r. has_lebesgue_integral D m X r)	37		0.01	
+measures	measure_l1_norm	ok		has_lebesgue_integral D m (λw. abs (X w)) r ⟶ nnorm (l1_space D m) X = r	29		0.02	
+measures	lebesgue_integral_mono	ok		has_lebesgue_integral D m X r ⟶ has_lebesgue_integral D m Y s ⟶ (∀w. X w ≤ Y w) ⟶ r ≤ s	735		0.11	
+measures	is_nspace_l1_space	ok		is_measure D m ⟶ is_nspace (l1_space D m)	2440		0.44	
+measures	measure_measurable_in	ok		A ∈ measurable_sets D ⟷ (∀B. B ∈ D ⟶ A ∩ B ∈ D)	29		0.01	
+measures	measure_measurable_cut	ok		A ∈ measurable_sets D ⟷ (∀B. B ∈ D ⟶ A ∈ cut_sets D B)	127		0.04	
+measures	sigma_algebra_measurable_sets	ok		is_measure D m ⟶ sigma_algebra (measurable_sets D)	246		0.09	
+measures	measure_measurable_finite	ok		is_measure D m ⟶ A ∈ D ⟶ A ∈ measurable_sets D	44		0.01	
+measures	measure_rect_part	ok		is_measure D m ⟶ is_measure E k ⟶ A0 ∈ D ⟶ B0 ∈ E ⟶ A ∈ D ⟶ B ∈ E ⟶ has_lebesgue_integral D m (λx. if x ∈ A then k ({y. x ∈ A0 ∧ y ∈ B0} ∩ B) else 0) (k (B0 ∩ B) * m (A0 ∩ A))	893		0.27	
+measures	measure_product_rectangle	ok		is_measure D m ⟶ is_measure E k ⟶ A0 ∈ D ⟶ B0 ∈ E ⟶ has_product D m E k (λx. λy. x ∈ A0 ∧ y ∈ B0) (k B0 * m A0)	654		0.53	
+measures	measure_on_parts	ok		measure_on M D m ⟶ is_measure D m ∧ sigma_algebra M ∧ (∀A. A ∈ D ⟶ A ∈ M) ∧ (∀A. ∀B. A ∈ M ⟶ B ∈ D ⟶ A ∩ B ∈ D)	5		0.00	
+measures	measure_on_intro	ok		is_measure D m ⟶ sigma_algebra M ⟶ (∀A. A ∈ D ⟶ A ∈ M) ⟶ (∀A. ∀B. A ∈ M ⟶ B ∈ D ⟶ A ∩ B ∈ D) ⟶ measure_on M D m	24		0.02	
+measures	measure_on_measurable_sets	ok		is_measure D m ⟶ measure_on (measurable_sets D) D m	63		0.02	
+measures	measure_on_largest	ok		measure_on M D m ⟶ A ∈ M ⟶ A ∈ measurable_sets D	52		0.02	
+measures	random_var_measurable_sets	ok		has_lebesgue_integral D m X r ⟶ random_var (measurable_sets D) X	358		0.25	
+measures	has_integral_on_parts	ok		has_integral_on M D m X r ⟶ measure_on M D m ∧ random_var M X ∧ has_lebesgue_integral D m X r	5		0.00	
+measures	has_integral_on_intro	ok		measure_on M D m ⟶ random_var M X ⟶ has_lebesgue_integral D m X r ⟶ has_integral_on M D m X r	18		0.01	
+measures	has_integral_on_measurable_sets	ok		has_integral_on (measurable_sets D) D m X r ⟷ has_lebesgue_integral D m X r	110		0.04	
+measures	has_integral_on_value	ok		has_integral_on M D m X r ⟶ has_integral_on N D m X s ⟶ r = s	29		0.01	
+measures	has_integral_on_add	ok		has_integral_on M D m X r ⟶ has_integral_on M D m Y s ⟶ has_integral_on M D m (λw. X w + Y w) (r + s)	60		0.02	
+measures	has_integral_on_scale	ok		has_integral_on M D m X r ⟶ has_integral_on M D m (λw. c * X w) (c * r)	43		0.02	
+measures	has_integral_on_mono	ok		has_integral_on M D m X r ⟶ has_integral_on M D m Y s ⟶ (∀w. X w ≤ Y w) ⟶ r ≤ s	32		0.01	
+measures	measure_on_prob	ok		prob_space M P ⟷ measure_on M M P ∧ P univ = 1	155		0.06	
+measures	has_expect_integral_on	ok		has_expect M P X r ⟷ has_integral_on M M P X r ∧ P univ = 1	210		0.09	
+measures	measure_sigma_inter	ok		sigma_algebra F ⟶ A ∈ F ⟶ B ∈ F ⟶ A ∩ B ∈ F	183		0.06	
+measures	measure_sigma_diff	ok		sigma_algebra F ⟶ A ∈ F ⟶ B ∈ F ⟶ diff A B ∈ F	210		0.06	
+measures	measure_on_sub	ok		measure_on M D m ⟶ sigma_algebra F ⟶ (∀A. A ∈ F ⟶ A ∈ M) ⟶ measure_on F (F ∩ D) m	378		0.16	
+measures	measure_simple_sub	ok		simple_var E m Z s ⟶ (∀A. A ∈ E ⟶ A ∈ D) ⟶ simple_var D m Z s	132		0.09	
+measures	measure_simple_support	ok		is_measure D m ⟶ simple_var D m Z s ⟶ (∃E. E ∈ D ∧ (∀w. ¬(w ∈ E) ⟶ Z w = 0))	384		0.15	
+measures	measure_simple_restrict	ok		is_measure D m ⟶ simple_var D m Z s ⟶ G ∈ D ⟶ (∃t. simple_var D m (λw. if w ∈ G then Z w else 0) t)	621		0.20	
+measures	measure_le_all	ok		0 ≤ c ⟶ (∀d. 0 < d ⟶ x ≤ y + d * c) ⟶ x ≤ y	418		0.05	
+measures	measure_simple_le_sub	ok		is_measure D m ⟶ is_measure E m ⟶ (∀A. A ∈ E ⟶ A ∈ D) ⟶ simple_var D m Z s ⟶ (∀w. Z w ≤ U w) ⟶ (∀w. 0 ≤ U w) ⟶ (∀c. 0 < c ⟶ {w. c ≤ U w} ∈ E) ⟶ expect_pos E m U q ⟶ s ≤ q	2247		0.96	
+measures	measure_expect_pos_sub	ok		is_measure D m ⟶ is_measure E m ⟶ (∀A. A ∈ E ⟶ A ∈ D) ⟶ (∀w. 0 ≤ U w) ⟶ (∀c. 0 < c ⟶ {w. c ≤ U w} ∈ E) ⟶ expect_pos D m U p ⟷ expect_pos E m U p	475		0.14	
+measures	has_integral_on_sub	ok		measure_on M D m ⟶ sigma_algebra F ⟶ (∀A. A ∈ F ⟶ A ∈ M) ⟶ random_var F X ⟶ has_integral_on M D m X r ⟷ has_integral_on F (F ∩ D) m X r	1158		0.60	
+measures	measure_coarse_example	ok		is_measure ({A::real set. A = ∅}) (λA. 0) ∧ measurable_sets ({A::real set. A = ∅}) = univ ∧ measure_on borel_reals ({A. A = ∅}) (λA. 0)	878		0.74	
+measures	lint_nonneg_pos	ok		has_lebesgue_integral D m X r ⟶ (∀w. 0 ≤ X w) ⟶ expect_pos D m X r	546		0.11	
+measures	measure_increasing_union	ok		is_measure D m ⟶ (∀n. T n ∈ D) ⟶ (∀n. ∀w. w ∈ T n ⟶ w ∈ T (Suc n)) ⟶ (∀n. m (T n) ≤ b) ⟶ {w. ∃n. w ∈ T n} ∈ D	1678		0.48	
+measures	lebesgue_integral_monotone_pos	ok		(∀n. has_lebesgue_integral D m (X n) (p n)) ⟶ (∀n. ∀w. 0 ≤ X n w) ⟶ (∀n. ∀w. X n w ≤ X (Suc n) w) ⟶ (∀w. seq_lim (λn. X n w) (Y w)) ⟶ seq_lim p r ⟶ has_lebesgue_integral D m Y r	3348		0.77	
+measures	lebesgue_integral_monotone	ok		(∀n. has_lebesgue_integral D m (X n) (p n)) ⟶ (∀n. ∀w. X n w ≤ X (Suc n) w) ⟶ (∀w. seq_lim (λn. X n w) (Y w)) ⟶ seq_lim p r ⟶ has_lebesgue_integral D m Y r	936		0.13	
+measures	lebesgue_integral_sub	ok		has_lebesgue_integral D m X r ⟶ has_lebesgue_integral D m Y s ⟶ has_lebesgue_integral D m (λw. X w - Y w) (r - s)	107		0.02	
+measures	measure_measurable_subset	ok		A ∈ measurable_sets D ⟶ B ∈ D ⟶ (∀w. w ∈ A ⟶ w ∈ B) ⟶ A ∈ D	49		0.01	
+measures	lebesgue_integral_dominated	ok		has_lebesgue_integral D m Y q ⟶ random_var (measurable_sets D) Z ⟶ (∀w. -(Y w) ≤ Z w) ⟶ (∀w. Z w ≤ Y w) ⟶ (∃p. has_lebesgue_integral D m Z p)	1257		0.62	
+measures	lebesgue_integral_dominated_convergence	ok		(∀n. has_lebesgue_integral D m (X n) (p n)) ⟶ has_lebesgue_integral D m Y q ⟶ (∀n. ∀w. abs (X n w) ≤ Y w) ⟶ (∀w. seq_lim (λn. X n w) (Z w)) ⟶ (∃z. has_lebesgue_integral D m Z z ∧ seq_lim p z)	5467		0.98	
+measures	cond_expect_parts	ok		has_cond_expect M D m F X Y ⟶ sigma_algebra F ∧ (∀A. A ∈ F ⟶ A ∈ M) ∧ (∃r. has_integral_on M D m X r) ∧ (∃r. has_integral_on M D m Y r) ∧ random_var F Y ∧ (∀A. ∀r. A ∈ F ⟶ has_lebesgue_integral D m (λw. if w ∈ A then X w else 0) r ⟶ has_lebesgue_integral D m (λw. if w ∈ A then Y w else 0) r)	5		0.01	
+measures	cond_expect_intro	ok		sigma_algebra F ⟶ (∀A. A ∈ F ⟶ A ∈ M) ⟶ has_integral_on M D m X p ⟶ has_integral_on M D m Y q ⟶ random_var F Y ⟶ (∀A. ∀r. A ∈ F ⟶ has_lebesgue_integral D m (λw. if w ∈ A then X w else 0) r ⟶ has_lebesgue_integral D m (λw. if w ∈ A then Y w else 0) r) ⟶ has_cond_expect M D m F X Y	44		0.04	
+measures	lint_restrict	ok		has_lebesgue_integral D m X r ⟶ A ∈ measurable_sets D ⟶ (∃s. has_lebesgue_integral D m (λw. if w ∈ A then X w else 0) s)	1163		0.13	
+measures	measure_null_union	ok		is_measure D m ⟶ (∀n. S n ∈ D) ⟶ (∀n. m (S n) = 0) ⟶ (∀w. w ∈ C ⟷ (∃n. w ∈ S n)) ⟶ C ∈ D ∧ m C = 0	1041		0.35	
+measures	measure_null_or	ok		is_measure D m ⟶ sigma_algebra F ⟶ A ∈ F ⟶ A ∈ D ⟶ m A = 0 ⟶ B ∈ F ⟶ B ∈ D ⟶ m B = 0 ⟶ (∃C. C ∈ F ∧ C ∈ D ∧ m C = 0 ∧ (∀w. w ∈ A ∨ w ∈ B ⟶ w ∈ C))	406		0.11	
+measures	lint_null_support	ok		N ∈ D ⟶ m N = 0 ⟶ has_lebesgue_integral D m W r ⟶ (∀w. 0 ≤ W w) ⟶ (∀w. ¬(w ∈ N) ⟶ W w = 0) ⟶ r = 0	1913		0.68	
+measures	lint_ae_le	ok		N ∈ D ⟶ m N = 0 ⟶ has_lebesgue_integral D m X r ⟶ has_lebesgue_integral D m Y s ⟶ (∀w. ¬(w ∈ N) ⟶ X w ≤ Y w) ⟶ r ≤ s	1762		0.23	
+measures	lint_le_ae	ok		sigma_algebra F ⟶ (∀A. A ∈ F ⟶ A ∈ measurable_sets D) ⟶ random_var F U ⟶ random_var F V ⟶ has_lebesgue_integral D m U p ⟶ has_lebesgue_integral D m V q ⟶ (∀A. ∀r. ∀t. A ∈ F ⟶ has_lebesgue_integral D m (λw. if w ∈ A then U w else 0) r ⟶ has_lebesgue_integral D m (λw. if w ∈ A then V w else 0) t ⟶ r ≤ t) ⟶ (∃N. N ∈ F ∧ N ∈ D ∧ m N = 0 ∧ (∀w. ¬(w ∈ N) ⟶ U w ≤ V w))	1550		0.44	
+measures	cond_expect_integral	ok		has_cond_expect M D m F X Y ⟶ has_lebesgue_integral D m X r ⟶ has_lebesgue_integral D m Y r	200		0.05	
+measures	cond_expect_mean	ok		has_cond_expect M M P F X Y ⟶ has_expect M P X r ⟶ has_expect M P Y r	56		0.02	
+measures	cond_expect_mono	ok		has_cond_expect M D m F X Y ⟶ has_cond_expect M D m F U V ⟶ (∀w. X w ≤ U w) ⟶ (∃N. N ∈ F ∧ N ∈ D ∧ m N = 0 ∧ (∀w. ¬(w ∈ N) ⟶ Y w ≤ V w))	618		0.33	
+measures	cond_expect_unique	ok		has_cond_expect M D m F X Y ⟶ has_cond_expect M D m F X Z ⟶ (∃N. N ∈ F ∧ N ∈ D ∧ m N = 0 ∧ (∀w. ¬(w ∈ N) ⟶ Y w = Z w))	376		0.17	
+measures	cond_expect_self	ok		sigma_algebra F ⟶ (∀A. A ∈ F ⟶ A ∈ M) ⟶ has_integral_on M D m X p ⟶ random_var F X ⟶ has_cond_expect M D m F X X	22		0.02	
+measures	cond_expect_const	ok		prob_space M P ⟶ sigma_algebra F ⟶ (∀A. A ∈ F ⟶ A ∈ M) ⟶ has_cond_expect M M P F (λw. c) (λw. c)	63		0.02	
+measures	cond_expect_add	ok		has_cond_expect M D m F X Y ⟶ has_cond_expect M D m F U V ⟶ has_cond_expect M D m F (λw. X w + U w) (λw. Y w + V w)	1158		0.74	
+measures	cond_expect_scale	ok		has_cond_expect M D m F X Y ⟶ has_cond_expect M D m F (λw. c * X w) (λw. c * Y w)	505		0.22	
+measures	cond_expect_tower	ok		has_cond_expect M D m F X Y ⟶ has_cond_expect M D m G Y Z ⟶ (∀A. A ∈ G ⟶ A ∈ F) ⟶ has_cond_expect M D m G X Z	216		0.17	
+measures	cond_expect_abs	ok		has_cond_expect M D m F X Y ⟶ has_cond_expect M D m F (λw. abs (X w)) W ⟶ (∃N. N ∈ F ∧ N ∈ D ∧ m N = 0 ∧ (∀w. ¬(w ∈ N) ⟶ abs (Y w) ≤ W w))	1010		0.24	
+measures	cond_stair	ok		0 ≤ t ⟶ 0 < d ⟶ (∀i. of_nat (Suc i) * d < t ⟶ Q i) ⟶ (∀i. Q i ⟶ of_nat (Suc i) * d ≤ t) ⟶ 0 ≤ psum (λi. if Q i then d else 0) N ∧ psum (λi. if Q i then d else 0) N ≤ t ∧ psum (λi. if Q i then d else 0) N ≤ of_nat N * d ∧ (of_nat N * d < t ⟶ psum (λi. if Q i then d else 0) N = of_nat N * d) ∧ (t ≤ of_nat N * d ⟶ t - d ≤ psum (λi. if Q i then d else 0) N)	2059		0.43	
+measures	cond_close_limit	ok		(∀n. K ≤ n ⟶ t - 1 / (of_nat n + 1) ≤ s n ∧ s n ≤ t) ⟶ seq_lim s t	681		0.09	
+measures	cond_expect_same	ok		has_cond_expect M D m F X Y ⟶ (∀w. X w = U w) ⟶ (∀w. Y w = V w) ⟶ has_cond_expect M D m F U V	18		0.01	
+measures	cond_expect_pull_set	ok		has_cond_expect M D m F X Y ⟶ B ∈ F ⟶ has_cond_expect M D m F (λw. if w ∈ B then X w else 0) (λw. if w ∈ B then Y w else 0)	614		0.29	
+measures	cond_step_in	ok		T = S + d ⟶ v = u ⟶ (c + S) * u + d * v = (c + T) * u	288		0.05	
+measures	cond_step_out	ok		T = S ⟶ v = 0 ⟶ (c + S) * u + d * v = (c + T) * u	220		0.04	
+measures	cond_step_base	ok		T = 0 ⟶ c * u = (c + T) * u	206		0.03	
+measures	cond_expect_pull_sum	ok		has_cond_expect M D m F X Y ⟶ (∀i. B i ∈ F) ⟶ has_cond_expect M D m F (λw. (c + psum (λi. if w ∈ B i then d else 0) N) * X w) (λw. (c + psum (λi. if w ∈ B i then d else 0) N) * Y w)	360		0.47	
+measures	cond_rv_larger	ok		random_var F Z ⟶ (∀A. A ∈ F ⟶ A ∈ G) ⟶ random_var G Z	15		0.01	
+measures	cond_abs_bound	ok		abs z ≤ K ⟶ abs (z * x) ≤ K * abs x	261		0.03	
+measures	cond_abs_pm	ok		abs x ≤ k ⟶ -k ≤ x ∧ x ≤ k	5		0.00	
+measures	cond_abs_le	ok		-k ≤ x ⟶ x ≤ k ⟶ abs x ≤ k	199		0.02	
+measures	cond_shift	ok		c - K ≤ z ⟷ c ≤ z + K	277		0.04	
+measures	cond_square_step	ok		of_nat (Suc n * Suc n) * (1 / (of_nat n + 1)) = of_nat n + 1	536		0.08	
+measures	cond_expect_pull	ok		has_cond_expect M D m F X Y ⟶ random_var F Z ⟶ (∀w. abs (Z w) ≤ K) ⟶ has_cond_expect M D m F (λw. Z w * X w) (λw. Z w * Y w)	2845		1.31	
+measures	cond_indep_stair	ok		prob_space M P ⟶ A ∈ M ⟶ (∀i. B i ∈ M) ⟶ (∀i. P (A ∩ B i) = P A * P (B i)) ⟶ has_expect M P (λw. psum (λi. if w ∈ B i then d else 0) N) (d * psum (λi. P (B i)) N) ∧ has_expect M P (λw. if w ∈ A then psum (λi. if w ∈ B i then d else 0) N else 0) (P A * (d * psum (λi. P (B i)) N))	1306		0.25	
+measures	cond_eq_sym	ok		x = y ⟶ y = x	76		0.01	
+measures	cond_part_up	ok		0 < k ⟶ k < (if 0 ≤ x then x else 0) ⟶ k < x	105		0.36	
+measures	cond_part_up_le	ok		0 < k ⟶ k < x ⟶ k ≤ (if 0 ≤ x then x else 0)	93		0.01	
+measures	cond_part_down	ok		0 < k ⟶ k < (if 0 ≤ x then 0 else -x) ⟶ x ≤ -k	189		0.02	
+measures	cond_part_down_le	ok		0 < k ⟶ x ≤ -k ⟶ k ≤ (if 0 ≤ x then 0 else -x)	234		0.02	
+measures	cond_expect_value_of	ok		has_expect M P X p ⟶ has_lebesgue_integral M P X q ⟶ prob_space M P ⟶ univ ∈ M ∧ P univ = 1 ⟶ q = p	20		0.01	
+measures	cond_expect_indep	ok		has_expect M P X r ⟶ sigma_algebra F ⟶ (∀A. A ∈ F ⟶ A ∈ M) ⟶ (∀A. ∀c. A ∈ F ⟶ P (A ∩ {w. X w ≤ c}) = P A * P ({w. X w ≤ c})) ⟶ has_cond_expect M M P F X (λw. r)	5939		3.60	
+measures	cond_empty_in	ok		sigma_algebra M ⟶ ∅ ∈ M	106		0.03	
+measures	cond_expect_trivial	ok		has_expect M P X r ⟶ has_cond_expect M M P ({A. A = ∅ ∨ A = univ}) X (λw. r)	1137		0.74	
+measures	cond_martingale_step	ok		martingale M P F X ⟶ (∀n. has_cond_expect M M P (F n) (X (Suc n)) (X n))	253		0.17	
+measures	martingale_cond_expect	ok		martingale M P F X ⟷ filtration M F ∧ (∀n. random_var (F n) (X n)) ∧ (∀n. ∃r. has_expect M P (X n) r) ∧ (∀n. has_cond_expect M M P (F n) (X (Suc n)) (X n))	436		0.39	
+measures	cond_martingale_self	ok		martingale M P F X ⟶ has_cond_expect M M P (F k) (X k) (X k)	58		0.04	
+measures	martingale_later	ok		martingale M P F X ⟶ k ≤ n ⟶ has_cond_expect M M P (F k) (X n) (X k)	526		0.08	
+measures	martingale_of_cond_expect	ok		has_expect M P Z z ⟶ filtration M F ⟶ (∀n. has_cond_expect M M P (F n) Z (Y n)) ⟶ martingale M P F Y	582		0.29	
+measures	submartingale_cond_expect	ok		(∀n. has_cond_expect M M P (F n) (X (Suc n)) (Y n)) ⟶ submartingale M P F X ⟷ filtration M F ∧ (∀n. random_var (F n) (X n)) ∧ (∀n. ∃r. has_expect M P (X n) r) ∧ (∀n. ∃N. N ∈ F n ∧ P N = 0 ∧ (∀w. ¬(w ∈ N) ⟶ X n w ≤ Y n w))	1203		1.22	
+measures	cond_count_finite	ok		T 0 = ∅ ⟶ (∀j. T j ∪ S j = T (Suc j)) ⟶ (∀j. T j ∩ S j = ∅) ⟶ (∀j. finite (S j)) ⟶ finite (T k) ∧ of_nat (card (T k)) = psum (λn. of_nat (card (S n))) k	495		0.10	
+measures	cond_count_additive	ok		(∀n. finite (S n)) ⟶ (∀i. ∀j. ∀w. w ∈ S i ∧ w ∈ S j ⟶ i = j) ⟶ (∀k. psum (λn. of_nat (card (S n))) k ≤ b) ⟶ finite ({w. ∃n. w ∈ S n}) ∧ seq_lim (psum (λn. of_nat (card (S n)))) (of_nat (card ({w. ∃n. w ∈ S n})))	3061		1.29	
+measures	cond_none_mem	ok		A ∈ {A1. ∀w. ¬(w = 0) ⟶ w ∈ A1 ⟷ 1 ∈ A1} ⟷ (∀w. ¬(w = 0) ⟶ w ∈ A ⟷ 1 ∈ A)	15		0.00	
+measures	cond_none_univ	ok		univ ∈ {A. ∀w::nat. ¬(w = 0) ⟶ w ∈ A ⟷ 1 ∈ A}	109		0.05	
+measures	cond_none_compl	ok		A ∈ {A1. ∀w. ¬(w = 0) ⟶ w ∈ A1 ⟷ 1 ∈ A1} ⟶ diff univ A ∈ {A1. ∀w. ¬(w = 0) ⟶ w ∈ A1 ⟷ 1 ∈ A1}	291		0.11	
+measures	cond_none_union	ok		(∀n. S n ∈ {A. ∀w. ¬(w = 0) ⟶ w ∈ A ⟷ 1 ∈ A}) ⟶ {w. ∃n. w ∈ S n} ∈ {A. ∀w. ¬(w = 0) ⟶ w ∈ A ⟷ 1 ∈ A}	359		0.17	
+measures	cond_none_infinite	ok		finite E ⟶ (∀w. ¬(w = 0) ⟶ w ∈ E) ⟶ false	128		0.04	
+measures	cond_expect_none	ok		measure_on univ ({A::nat set. finite A}) (λA. of_nat (card A)) ∧ sigma_algebra ({A. ∀w::nat. ¬(w = 0) ⟶ w ∈ A ⟷ 1 ∈ A}) ∧ has_integral_on univ ({A. finite A}) (λA. of_nat (card A)) (λw::nat. if w ∈ {1} then 1 else 0) 1 ∧ ¬(∃Y. has_cond_expect univ ({A. finite A}) (λA. of_nat (card A)) ({A. ∀w::nat. ¬(w = 0) ⟶ w ∈ A ⟷ 1 ∈ A}) (λw. if w ∈ {1} then 1 else 0) Y)	3250		1.52	
+measures	cond_seq_abs	ok		seq_lim (psum (λn. abs (u (Suc n) - u n))) b ⟶ (∃l. seq_lim u l)	1299		0.32	
+measures	cond_geo	ok		0 < (1 / 2) ^ n ∧ 2 ^ n * (1 / 2) ^ n = 1 ∧ (1 / 2) ^ Suc n = (1 / 2) ^ n / 2 ∧ (1 / 2) ^ n ≤ 1 ∧ psum (λk. 2 * (1 / 2) ^ k) n = 4 - 4 * (1 / 2) ^ n	1972		0.41	
+measures	cond_geo_limit	ok		seq_lim (λn. (1 / 2) ^ n) 0	987		0.19	
+measures	cond_young	ok		0 < c ⟶ c * h = 1 ⟶ abs t ≤ c * (t * t + h * h) / 2	2064		0.41	
+measures	cond_sub_prob	ok		prob_space M P ⟶ sigma_algebra F ⟶ (∀A. A ∈ F ⟶ A ∈ M) ⟶ prob_space F P	252		0.32	
+measures	cond_sub_expect	ok		prob_space M P ⟶ sigma_algebra F ⟶ (∀A. A ∈ F ⟶ A ∈ M) ⟶ random_var F X ⟶ has_expect F P X r ⟷ has_expect M P X r	384		0.18	
+measures	cond_ae_value	ok		has_expect M P Z q ⟶ random_var M Y ⟶ {w. seq_lim (λn. U n w) (Z w)} ∈ M ⟶ {w. seq_lim (λn. U n w) (Y w)} ∈ M ⟶ P ({w. seq_lim (λn. U n w) (Z w)}) = 1 ⟶ P ({w. seq_lim (λn. U n w) (Y w)}) = 1 ⟶ has_expect M P Y q	781		0.80	
+measures	cond_expect_of_expect	ok		has_expect M P X p ⟶ has_expect M P Y q ⟶ sigma_algebra F ⟶ (∀A. A ∈ F ⟶ A ∈ M) ⟶ random_var F Y ⟶ (∀A. ∀r. A ∈ F ⟶ has_expect M P (λw. if w ∈ A then X w else 0) r ⟶ has_expect M P (λw. if w ∈ A then Y w else 0) r) ⟶ has_cond_expect M M P F X Y	274		0.28	
+measures	cond_seq_sq	ok		seq_lim u l ⟶ seq_lim (λn. (c - u n) * (c - u n)) ((c - l) * (c - l))	3539		0.91	
+measures	cond_sq_bound	ok		abs x ≤ K ⟶ abs z ≤ K ⟶ -(4 * K * K) ≤ (x - z) * (x - z) ∧ (x - z) * (x - z) ≤ 4 * K * K	1281		0.20	
+measures	cond_sq_expect	ok		prob_space M P ⟶ random_var M X ⟶ random_var M Z ⟶ (∀w. abs (X w) ≤ K) ⟶ (∀w. abs (Z w) ≤ K) ⟶ (∃s. has_expect M P (λw. (X w - Z w) * (X w - Z w)) s)	132		0.05	
+measures	cond_unit	ok		c * h = 1 ⟶ 7 * (c * h * h) / 4 = 7 * h / 4	421		0.09	
+measures	cond_l2_min	ok		prob_space M P ⟶ sigma_algebra F ⟶ (∀A. A ∈ F ⟶ A ∈ M) ⟶ random_var M X ⟶ (∀w. abs (X w) ≤ K) ⟶ (∃Y. random_var F Y ∧ (∀w. abs (Y w) ≤ K) ∧ (∃d. has_expect M P (λw. (X w - Y w) * (X w - Y w)) d ∧ (∀Z. ∀t. random_var F Z ⟶ (∀w. abs (Z w) ≤ K) ⟶ has_expect M P (λw. (X w - Z w) * (X w - Z w)) t ⟶ d ≤ t)))	10078		6.12	
+measures	cond_clip	ok		-K ≤ x ⟶ x ≤ K ⟶ (-K ≤ max (-K) (min z K) ∧ max (-K) (min z K) ≤ K) ∧ (x - max (-K) (min z K)) * (x - max (-K) (min z K)) ≤ (x - z) * (x - z)	3299		0.68	
+measures	cond_expect_bounded	ok		prob_space M P ⟶ sigma_algebra F ⟶ (∀A. A ∈ F ⟶ A ∈ M) ⟶ random_var M X ⟶ (∀w. abs (X w) ≤ K) ⟶ (∃Y. has_cond_expect M M P F X Y)	4172		2.26	
+measures	cond_event_lim	ok		sigma_algebra F ⟶ (∀n. random_var F (U n)) ⟶ random_var F Z ⟶ {w. seq_lim (λn. U n w) (Z w)} ∈ F	726		0.25	
+measures	cond_expect_nonneg_exists	ok		has_expect M P X r ⟶ (∀w. 0 ≤ X w) ⟶ sigma_algebra F ⟶ (∀A. A ∈ F ⟶ A ∈ M) ⟶ (∃Y. has_cond_expect M M P F X Y)	5117		3.00	
+measures	cond_expect_exists	ok		has_expect M P X r ⟶ sigma_algebra F ⟶ (∀A. A ∈ F ⟶ A ∈ M) ⟶ (∃Y. has_cond_expect M M P F X Y)	1062		0.31	
+measures	cond_expect_ae_change	ok		prob_space M P ⟶ has_cond_expect M M P F U V ⟶ random_var F W ⟶ N ∈ M ⟶ P N = 0 ⟶ (∀w. ¬(w ∈ N) ⟶ V w = W w) ⟶ has_cond_expect M M P F U W	994		0.50	
+measures	cond_expect_martingale_exists	ok		has_expect M P Z z ⟶ filtration M F ⟶ (∃Y. martingale M P F Y ∧ (∀n. has_cond_expect M M P (F n) Z (Y n)))	96		0.04	
+measures	doob_decomposition	ok		submartingale M P F X ⟶ (∃Mg. ∃A. martingale M P F Mg ∧ (∀n. ∀w. X n w = Mg n w + A n w) ∧ (∀w. A 0 w = 0) ∧ (∀n. random_var (F n) (A (Suc n))) ∧ (∀n. ∀w. A n w ≤ A (Suc n) w))	3298		1.34	
+measures	doob_decomposition_unique	ok		martingale M P F Mg ⟶ martingale M P F Mh ⟶ (∀n. ∀w. X n w = Mg n w + A n w) ⟶ (∀n. ∀w. X n w = Mh n w + B n w) ⟶ (∀w. A 0 w = 0) ⟶ (∀w. B 0 w = 0) ⟶ (∀n. random_var (F n) (A (Suc n))) ⟶ (∀n. random_var (F n) (B (Suc n))) ⟶ (∃N. N ∈ M ∧ P N = 0 ∧ (∀w. ¬(w ∈ N) ⟶ (∀n. A n w = B n w)))	1486		0.90	
