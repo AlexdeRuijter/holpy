@@ -6,6 +6,13 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Changed
+
+- **Real identities in library proofs are checked by the kernel** (library). 79 proofs used
+  `real_norm`, which accepts an identity after computing both sides, without a proof. They use
+  `real_ring` now, which expands to rewrites with library laws; among them is `sqrt_unique`, on
+  which the facts about `sqrt` rest. 11 proofs with fractions still use `real_norm`.
+
 ## [0.5.0] - 2026-12-29
 
 Every theorem of the library now has a proof that replays or a certified import: 4,720 are proved,
