@@ -884,6 +884,7 @@ PYPROOF_THEORIES = [
     "cramer",
     "ergodic",
     "cond_expectation",
+    "martingale_l2",
 ]
 
 
