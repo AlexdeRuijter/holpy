@@ -15,6 +15,7 @@ register_domain('sets')(lambda _c, _e: Domain(SET))
 register_domain('setseqs')(lambda _c, _e: Domain(TFun(NatType, SET)))
 register_domain('setsqs')(lambda _c, _e: Domain(TFun(NatType, TFun(NatType, SET))))
 register_domain('realsets')(lambda _c, _e: Domain(TConst('set', RealType)))
+register_domain('realsetseqs')(lambda _c, _e: Domain(TFun(NatType, TConst('set', RealType))))
 register_domain('setfams')(lambda _c, _e: Domain(TConst('set', SET)))
 
 
@@ -3797,6 +3798,240 @@ def extend_stieltjes_value(F: Fn[real, real], x: real, y: real):
         u1: implies(any(any((c <= e) & (({t for t in real if (x < t) & (t <= y)} == {t for t in real if (c < t) & (t <= e)}) & (r == F(e) - F(c))) for e in real) for c in real), r == F(y) - F(x)) = auto
     th = L.the_equality(ex, u1, P=Fn[real, bool](lambda r: any(any((c <= e) & (({t for t in real if (x < t) & (t <= y)} == {t for t in real if (c < t) & (t <= e)}) & (r == F(e) - F(c))) for e in real) for c in real)), a=F(y) - F(x))
     return by(d, th)
+
+@theorem(theory='measure_extension')
+def extend_half_inter(a0: real, b0: real, c0: real, d0: real):
+    show(({t for t in real if (a0 < t) & (t <= b0)} & {t for t in real if (c0 < t) & (t <= d0)}) == {t for t in real if (max(a0, c0) < t) & (t <= min(b0, d0))})
+    for t in real:
+        m0: (t in ({t for t in real if (a0 < t) & (t <= b0)} & {t for t in real if (c0 < t) & (t <= d0)})) == ((t in {t for t in real if (a0 < t) & (t <= b0)}) & (t in {t for t in real if (c0 < t) & (t <= d0)})) = L.member_inter_iff
+        m1: (t in {t for t in real if (a0 < t) & (t <= b0)}) == ((a0 < t) & (t <= b0)) = L.member_collect
+        m2: (t in {t for t in real if (c0 < t) & (t <= d0)}) == ((c0 < t) & (t <= d0)) = L.member_collect
+        m3: (t in {t for t in real if (max(a0, c0) < t) & (t <= min(b0, d0))}) == ((max(a0, c0) < t) & (t <= min(b0, d0))) = L.member_collect
+        if (max(a0, c0) < t) & (t <= min(b0, d0)):
+            k: (max(a0, c0) < t) & (t <= min(b0, d0))
+            u: ((a0 < t) & (t <= b0)) & ((c0 < t) & (t <= d0)) = linarith(L.conjD1(k), L.conjD2(k))
+        if ((a0 < t) & (t <= b0)) & ((c0 < t) & (t <= d0)):
+            k2: ((a0 < t) & (t <= b0)) & ((c0 < t) & (t <= d0))
+            u2: (max(a0, c0) < t) & (t <= min(b0, d0)) = linarith(L.conjD1(L.conjD1(k2)), L.conjD2(L.conjD1(k2)), L.conjD1(L.conjD2(k2)), L.conjD2(L.conjD2(k2)))
+        m4: ((max(a0, c0) < t) & (t <= min(b0, d0))) == (((a0 < t) & (t <= b0)) & ((c0 < t) & (t <= d0))) = by(auto, u, u2)
+        ee: (t in ({t for t in real if (a0 < t) & (t <= b0)} & {t for t in real if (c0 < t) & (t <= d0)})) == (t in {t for t in real if (max(a0, c0) < t) & (t <= min(b0, d0))}) = by(auto, m0, m1, m2, m3, m4)
+    return L.member_ext(ee)
+
+
+@theorem(theory='measure_extension')
+def extend_half_semiring():
+    "The half-open intervals form a semiring."
+    show(is_semiring(half_open_sets))
+    z0: real(0) <= 0 = linarith
+    for t in real:
+        m1: (t in {t for t in real if (real(0) < t) & (t <= 0)}) == ((real(0) < t) & (t <= 0)) = L.member_collect
+        em: ~(t in Set[real]()) = L.member_empty
+        if (real(0) < t) & (t <= 0):
+            k: (real(0) < t) & (t <= 0)
+            bad: False = linarith(L.conjD1(k), L.conjD2(k))
+        ee: (t in {t for t in real if (real(0) < t) & (t <= 0)}) == (t in Set[real]()) = by(auto, m1, em, bad)
+    eq: {t for t in real if (real(0) < t) & (t <= 0)} == Set[real]() = L.member_ext(ee)
+    h0 = extend_half_any(real(0), real(0))
+    e1: Set[real]() in half_open_sets = by(eq, h0)
+    for A in realsets:
+        for B in realsets:
+            if A in half_open_sets:
+                hA: A in half_open_sets
+                if B in half_open_sets:
+                    hB: B in half_open_sets
+                    x1 = extend_half_elim(hA)
+                    a0, y1 = choose(x1)
+                    b0, z1 = choose(y1)
+                    ea: A == {t for t in real if (a0 < t) & (t <= b0)} = L.conjD2(z1)
+                    x2 = extend_half_elim(hB)
+                    c0, y2 = choose(x2)
+                    d0, z2 = choose(y2)
+                    cd: c0 <= d0 = L.conjD1(z2)
+                    eb: B == {t for t in real if (c0 < t) & (t <= d0)} = L.conjD2(z2)
+                    ie = extend_half_inter(a0, b0, c0, d0)
+                    ha = extend_half_any(max(a0, c0), min(b0, d0))
+                    ii: {t for t in real if (a0 < t) & (t <= b0)} & {t for t in real if (c0 < t) & (t <= d0)} in half_open_sets = by(ie, ha)
+                    i1: A & B in half_open_sets = by(auto, ii, ea, eb)
+
+                    def T(i: nat):
+                        return {t for t in real if (a0 < t) & (t <= min(b0, c0))} if i == 0 else ({t for t in real if (max(a0, d0) < t) & (t <= b0)} if i == 1 else Set[real]())
+
+                    for i in nat:
+                        if i == 0:
+                            i0: i == 0
+                            v0: T(i) == {t for t in real if (a0 < t) & (t <= min(b0, c0))} = L.if_P1(i0)
+                        if ~(i == 0):
+                            n0: ~(i == 0)
+                            v1: T(i) == ({t for t in real if (max(a0, d0) < t) & (t <= b0)} if i == 1 else Set[real]()) = L.if_not_P1(n0)
+                            if i == 1:
+                                i1b: i == 1
+                                v2: ({t for t in real if (max(a0, d0) < t) & (t <= b0)} if i == 1 else Set[real]()) == {t for t in real if (max(a0, d0) < t) & (t <= b0)} = L.if_P1(i1b)
+                                v3: T(i) == {t for t in real if (max(a0, d0) < t) & (t <= b0)} = by(auto, v1, v2)
+                            if ~(i == 1):
+                                n1: ~(i == 1)
+                                v4: ({t for t in real if (max(a0, d0) < t) & (t <= b0)} if i == 1 else Set[real]()) == Set[real]() = L.if_not_P1(n1)
+                                v5: T(i) == Set[real]() = by(auto, v1, v4)
+                        if i == 0:
+                            i0b: i == 0
+                            e3: T(i) == {t for t in real if (a0 < t) & (t <= min(b0, c0))} = by(v0, i0b)
+                            h3 = extend_half_any(a0, min(b0, c0))
+                            u1: T(i) in half_open_sets = by(e3, h3)
+                        else:
+                            if i == 1:
+                                i1c: i == 1
+                                n0c: ~(i == 0) = linarith(i1c)
+                                e4: T(i) == {t for t in real if (max(a0, d0) < t) & (t <= b0)} = by(auto, v3, n0c, i1c)
+                                h4 = extend_half_any(max(a0, d0), b0)
+                                u2: T(i) in half_open_sets = by(e4, h4)
+                            else:
+                                n0d: ~(i == 0)
+                                n1d: ~(i == 1)
+                                e5: T(i) == Set[real]() = by(auto, v5, n0d, n1d)
+                                u3: T(i) in half_open_sets = by(e5, e1)
+                            u4: T(i) in half_open_sets = auto
+                        ti: T(i) in half_open_sets = auto
+                    for i in nat:
+                        for w in real:
+                            if w in T(i):
+                                wt: w in T(i)
+                                if i == 0:
+                                    j0: i == 0
+                                    e6: T(i) == {t for t in real if (a0 < t) & (t <= min(b0, c0))} = by(v0, j0)
+                                    q1: w in {t for t in real if (a0 < t) & (t <= min(b0, c0))} = by(e6, wt)
+                                    m6: (w in {t for t in real if (a0 < t) & (t <= min(b0, c0))}) == ((a0 < w) & (w <= min(b0, c0))) = L.member_collect
+                                    k0: (a0 < w) & (w <= min(b0, c0)) = by(auto, m6, q1)
+                                    z0b: ((i == 0) & ((a0 < w) & (w <= min(b0, c0)))) | ((i == 1) & ((max(a0, d0) < w) & (w <= b0))) = by(auto, j0, k0)
+                                else:
+                                    j0n: ~(i == 0)
+                                    if i == 1:
+                                        j1: i == 1
+                                        e7: T(i) == {t for t in real if (max(a0, d0) < t) & (t <= b0)} = by(auto, v3, j0n, j1)
+                                        q2: w in {t for t in real if (max(a0, d0) < t) & (t <= b0)} = by(e7, wt)
+                                        m7: (w in {t for t in real if (max(a0, d0) < t) & (t <= b0)}) == ((max(a0, d0) < w) & (w <= b0)) = L.member_collect
+                                        k1: (max(a0, d0) < w) & (w <= b0) = by(auto, m7, q2)
+                                        z1b: ((i == 0) & ((a0 < w) & (w <= min(b0, c0)))) | ((i == 1) & ((max(a0, d0) < w) & (w <= b0))) = by(auto, j1, k1)
+                                    else:
+                                        j1n: ~(i == 1)
+                                        e8: T(i) == Set[real]() = by(auto, v5, j0n, j1n)
+                                        q3: w in Set[real]() = by(e8, wt)
+                                        em2: ~(w in Set[real]()) = L.member_empty
+                                        bad2: False = by(auto, q3, em2)
+                                        z2b: ((i == 0) & ((a0 < w) & (w <= min(b0, c0)))) | ((i == 1) & ((max(a0, d0) < w) & (w <= b0))) = by(auto, bad2)
+                                    z3b: ((i == 0) & ((a0 < w) & (w <= min(b0, c0)))) | ((i == 1) & ((max(a0, d0) < w) & (w <= b0))) = auto
+                                z4: ((i == 0) & ((a0 < w) & (w <= min(b0, c0)))) | ((i == 1) & ((max(a0, d0) < w) & (w <= b0))) = auto
+                            wT: implies(w in T(i), ((i == 0) & ((a0 < w) & (w <= min(b0, c0)))) | ((i == 1) & ((max(a0, d0) < w) & (w <= b0)))) = auto
+                    for i in nat:
+                        for j in nat:
+                            for w in real:
+                                if (w in T(i)) & (w in T(j)):
+                                    both: (w in T(i)) & (w in T(j))
+                                    q11 = wT(i, w)
+                                    p1: ((i == 0) & ((a0 < w) & (w <= min(b0, c0)))) | ((i == 1) & ((max(a0, d0) < w) & (w <= b0))) = by(q11, L.conjD1(both))
+                                    q22 = wT(j, w)
+                                    p2: ((j == 0) & ((a0 < w) & (w <= min(b0, c0)))) | ((j == 1) & ((max(a0, d0) < w) & (w <= b0))) = by(q22, L.conjD2(both))
+                                    if (i == 0) & ((a0 < w) & (w <= min(b0, c0))):
+                                        a1: (i == 0) & ((a0 < w) & (w <= min(b0, c0)))
+                                        if (j == 0) & ((a0 < w) & (w <= min(b0, c0))):
+                                            a2: (j == 0) & ((a0 < w) & (w <= min(b0, c0)))
+                                            r3: i == j = linarith(L.conjD1(a1), L.conjD1(a2))
+                                        else:
+                                            a3: ~((j == 0) & ((a0 < w) & (w <= min(b0, c0))))
+                                            a4: (j == 1) & ((max(a0, d0) < w) & (w <= b0)) = by(auto, p2, a3)
+                                            bad3: False = linarith(L.conjD2(L.conjD2(a1)), L.conjD1(L.conjD2(a4)), cd)
+                                            r4: i == j = by(auto, bad3)
+                                        r5: i == j = auto
+                                    else:
+                                        a5: ~((i == 0) & ((a0 < w) & (w <= min(b0, c0))))
+                                        a6: (i == 1) & ((max(a0, d0) < w) & (w <= b0)) = by(auto, p1, a5)
+                                        if (j == 0) & ((a0 < w) & (w <= min(b0, c0))):
+                                            a7: (j == 0) & ((a0 < w) & (w <= min(b0, c0)))
+                                            bad4: False = linarith(L.conjD1(L.conjD2(a6)), L.conjD2(L.conjD2(a7)), cd)
+                                            r6: i == j = by(auto, bad4)
+                                        else:
+                                            a8: ~((j == 0) & ((a0 < w) & (w <= min(b0, c0))))
+                                            a9: (j == 1) & ((max(a0, d0) < w) & (w <= b0)) = by(auto, p2, a8)
+                                            r7: i == j = linarith(L.conjD1(a6), L.conjD1(a9))
+                                        r8: i == j = auto
+                                    r9: i == j = auto
+                    tin: all(T(i) in half_open_sets for i in nat) = ti
+                    dis: all(implies((w in T(i)) & (w in T(j)), i == j) for i in nat for j in nat for w in real) = r9
+                    two: nat(0) < 2 = linarith
+                    one2: nat(1) < 2 = linarith
+                    for w in real:
+                        md: (w in diff(A, B)) == ((w in A) & ~(w in B)) = L.member_diff
+                        ma0: (w in {t for t in real if (a0 < t) & (t <= b0)}) == ((a0 < w) & (w <= b0)) = L.member_collect
+                        mb0: (w in {t for t in real if (c0 < t) & (t <= d0)}) == ((c0 < w) & (w <= d0)) = L.member_collect
+                        ma: (w in A) == ((a0 < w) & (w <= b0)) = by(auto, ea, ma0)
+                        mb: (w in B) == ((c0 < w) & (w <= d0)) = by(auto, eb, mb0)
+                        mc: (w in {w for w in real if any((i < 2) & (w in T(i)) for i in nat)}) == any((i < 2) & (w in T(i)) for i in nat) = L.member_collect
+                        if w in diff(A, B):
+                            wd: w in diff(A, B)
+                            f1: (a0 < w) & (w <= b0) = by(auto, md, ma, wd)
+                            f2: ~((c0 < w) & (w <= d0)) = by(auto, md, mb, wd)
+                            if w <= c0:
+                                le: w <= c0
+                                m8: (w in {t for t in real if (a0 < t) & (t <= min(b0, c0))}) == ((a0 < w) & (w <= min(b0, c0))) = L.member_collect
+                                f3: (a0 < w) & (w <= min(b0, c0)) = linarith(L.conjD1(f1), L.conjD2(f1), le)
+                                f4: w in {t for t in real if (a0 < t) & (t <= min(b0, c0))} = by(auto, m8, f3)
+                                z00: nat(0) == 0 = auto
+                                e9: T(0) == {t for t in real if (a0 < t) & (t <= min(b0, c0))} = L.if_P1
+                                f5: w in T(0) = by(e9, f4)
+                                f6 = L.conjI(two, f5)
+                                f7: any((i < 2) & (w in T(i)) for i in nat) = by(f6, witness=0)
+                            else:
+                                nle: ~(w <= c0)
+                                m9: (w in {t for t in real if (max(a0, d0) < t) & (t <= b0)}) == ((max(a0, d0) < w) & (w <= b0)) = L.member_collect
+                                if w <= d0:
+                                    lw: w <= d0
+                                    cw: c0 < w = linarith(nle)
+                                    bad5: False = by(auto, f2, cw, lw)
+                                nd: ~(w <= d0) = by(auto, bad5)
+                                g3: (max(a0, d0) < w) & (w <= b0) = linarith(L.conjD1(f1), L.conjD2(f1), nd)
+                                g4: w in {t for t in real if (max(a0, d0) < t) & (t <= b0)} = by(auto, m9, g3)
+                                n10: ~(nat(1) == 0) = linarith
+                                g1: T(1) == ({t for t in real if (max(a0, d0) < t) & (t <= b0)} if nat(1) == 1 else Set[real]()) = L.if_not_P1(n10)
+                                g2: ({t for t in real if (max(a0, d0) < t) & (t <= b0)} if nat(1) == 1 else Set[real]()) == {t for t in real if (max(a0, d0) < t) & (t <= b0)} = L.if_P1
+                                g5: w in T(1) = by(auto, g1, g2, g4)
+                                g6 = L.conjI(one2, g5)
+                                g7: any((i < 2) & (w in T(i)) for i in nat) = by(g6, witness=1)
+                            f8: any((i < 2) & (w in T(i)) for i in nat) = auto
+                            f9: w in {w for w in real if any((i < 2) & (w in T(i)) for i in nat)} = by(auto, mc, f8)
+                        if w in {w for w in real if any((i < 2) & (w in T(i)) for i in nat)}:
+                            we: w in {w for w in real if any((i < 2) & (w in T(i)) for i in nat)}
+                            h1: any((i < 2) & (w in T(i)) for i in nat) = by(auto, mc, we)
+                            i, hi = choose(h1)
+                            q33 = wT(i, w)
+                            pp: ((i == 0) & ((a0 < w) & (w <= min(b0, c0)))) | ((i == 1) & ((max(a0, d0) < w) & (w <= b0))) = by(q33, L.conjD2(hi))
+                            if (i == 0) & ((a0 < w) & (w <= min(b0, c0))):
+                                c1: (i == 0) & ((a0 < w) & (w <= min(b0, c0)))
+                                k2: (a0 < w) & (w <= b0) = linarith(L.conjD1(L.conjD2(c1)), L.conjD2(L.conjD2(c1)))
+                                if (c0 < w) & (w <= d0):
+                                    k4: (c0 < w) & (w <= d0)
+                                    bad6: False = linarith(L.conjD1(k4), L.conjD2(L.conjD2(c1)))
+                                k3b: ~((c0 < w) & (w <= d0)) = by(auto, bad6)
+                                res1: (w in A) & ~(w in B) = by(auto, ma, mb, k2, k3b)
+                            else:
+                                c2: ~((i == 0) & ((a0 < w) & (w <= min(b0, c0))))
+                                c3: (i == 1) & ((max(a0, d0) < w) & (w <= b0)) = by(auto, pp, c2)
+                                k5: (a0 < w) & (w <= b0) = linarith(L.conjD1(L.conjD2(c3)), L.conjD2(L.conjD2(c3)))
+                                if (c0 < w) & (w <= d0):
+                                    k6: (c0 < w) & (w <= d0)
+                                    bad7: False = linarith(L.conjD2(k6), L.conjD1(L.conjD2(c3)))
+                                k7: ~((c0 < w) & (w <= d0)) = by(auto, bad7)
+                                res2: (w in A) & ~(w in B) = by(auto, ma, mb, k5, k7)
+                            res3: (w in A) & ~(w in B) = auto
+                            h2: w in diff(A, B) = by(auto, md, res3)
+                        dd: (w in diff(A, B)) == (w in {w for w in real if any((i < 2) & (w in T(i)) for i in nat)}) = auto
+                    eqd: diff(A, B) == {w for w in real if any((i < 2) & (w in T(i)) for i in nat)} = L.member_ext(dd)
+                    q0 = L.conjI(tin, L.conjI(dis, eqd))
+                    ex1: any(all(T(i) in half_open_sets for i in nat) & (all(implies((w in T(i)) & (w in T(j)), i == j) for i in nat for j in nat for w in real) & (diff(A, B) == {w for w in real if any((i < n) & (w in T(i)) for i in nat)})) for n in nat) = by(q0, witness=2)
+                    ex: any(any(all(V(i) in half_open_sets for i in nat) & (all(implies((w in V(i)) & (w in V(j)), i == j) for i in nat for j in nat for w in real) & (diff(A, B) == {w for w in real if any((i < n) & (w in V(i)) for i in nat)})) for n in nat) for V in realsetseqs) = by(ex1, witness=T)
+                    both2 = L.conjI(i1, ex)
+    s1: all(implies(A in half_open_sets, implies(B in half_open_sets, A & B in half_open_sets)) for A in realsets for B in realsets) = i1
+    s2: all(implies(A in half_open_sets, implies(B in half_open_sets, any(any(all(V(i) in half_open_sets for i in nat) & (all(implies((w in V(i)) & (w in V(j)), i == j) for i in nat for j in nat for w in real) & (diff(A, B) == {w for w in real if any((i < n) & (w in V(i)) for i in nat)})) for n in nat) for V in realsetseqs))) for A in realsets for B in realsets) = ex
+    d: is_semiring(half_open_sets) == ((Set[real]() in half_open_sets) & (all(implies(A in half_open_sets, implies(B in half_open_sets, A & B in half_open_sets)) for A in realsets for B in realsets) & all(implies(A in half_open_sets, implies(B in half_open_sets, any(any(all(V(i) in half_open_sets for i in nat) & (all(implies((w in V(i)) & (w in V(j)), i == j) for i in nat for j in nat for w in real) & (diff(A, B) == {w for w in real if any((i < n) & (w in V(i)) for i in nat)})) for n in nat) for V in realsetseqs))) for A in realsets for B in realsets))) = L.is_semiring_def
+    cj = L.conjI(e1, L.conjI(s1, s2))
+    return by(d, cj)
 
 
 # The statements of the theorems above, each stored after the one before it.
