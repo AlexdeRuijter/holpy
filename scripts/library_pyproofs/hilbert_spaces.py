@@ -1129,6 +1129,283 @@ def hilbert_proj_norm(H: "('a set, 'a ⇒ 'a ⇒ real) prod", x: a, p: a):
     return by(linarith, a1, a2)
 
 
+# --- the Riesz representation ---------------------------------------------------------------------
+
+
+@theorem(theory="hilbert_spaces")
+def hilbert_kernel_complete(H: "('a set, 'a ⇒ 'a ⇒ real) prod", f: "'a ⇒ real"):
+    """The kernel of a bounded linear functional on a Hilbert space is complete."""
+    hh, bl = given(is_hilbert(H), bounded_linear(inner_nspace(H), real_line, f))
+    show(ncomplete_in(inner_nspace(H), {x for x in ha if x in iset(H) and f(x) == 0}))
+    d = L.is_hilbert_def(hh)
+    h: is_ispace(H) = L.conjD1(d)
+    bn: is_banach(inner_nspace(H)) = L.conjD2(d)
+    V = inner_nspace(H)
+    sv: is_nspace(V) = is_nspace_inner_nspace(h)
+    ns = hilbert_nset(H)
+    C = {x for x in ha if x in iset(H) and f(x) == 0}
+    for y in ha:
+        m: (y in C) == ((y in iset(H)) and (f(y) == 0)) = L.member_collect
+        if y in C:
+            yc: y in C
+            yv: y in nset(V) = by(auto, m, yc, ns)
+    sub: all(implies(y in C, y in nset(V)) for y in ha) = auto(yv)
+    csub: C <= nset(V) = by(L.subset_def, sub)
+    for u in hseqs:
+        for l in ha:
+            if all(u(n) in C for n in nat):
+                uc: all(u(n) in C for n in nat)
+                if l in nset(V):
+                    lv: l in nset(V)
+                    if nlimit(V, u, l, sequentially):
+                        nl: nlimit(V, u, l, sequentially)
+                        for n in nat:
+                            mm: (u(n) in C) == ((u(n) in iset(H)) and (f(u(n)) == 0)) = L.member_collect
+                            both: (u(n) in iset(H)) and (f(u(n)) == 0) = by(auto, mm, uc)
+                            um: u(n) in nset(V) = by(auto, both, ns)
+                            fz: f(u(n)) == 0 = L.conjD2(both)
+                        uall: all(u(n) in nset(V) for n in nat) = auto(um)
+                        rl: is_nspace(real_line) = L.is_nspace_real_line
+                        lim: nlimit(real_line, lambda n: f(u(n)), f(l), sequentially) = L.banach_nlimit_bounded_linear(sv, rl, bl, uall, lv, nl)
+                        lim2: tendsto_real(lambda n: f(u(n)), f(l), sequentially) = by(L.nlimit_real_line, lim)
+                        for n in nat:
+                            z2: f(u(n)) == 0 = fz
+                        fe: Fn[nat, real](lambda n: f(u(n))) == Fn[nat, real](lambda n: real(0)) = L.extension(z2)
+                        lim3: tendsto_real(lambda n: real(0), f(l), sequentially) = by(fe, lim2)
+                        c0: tendsto_real(lambda n: real(0), 0, sequentially) = L.reallim_const
+                        tl: ~(trivial_limit(sequentially)) = L.trivial_limit_sequentially
+                        fl: f(l) == 0 = L.reallim_unique(tl, lim3, c0)
+                        li: l in iset(H) = by(ns, lv)
+                        mm2: (l in C) == ((l in iset(H)) and (f(l) == 0)) = L.member_collect
+                        res: l in C = by(auto, mm2, li, fl)
+    cl: all(implies(all(u(n) in C for n in nat), implies(l in nset(V), implies(nlimit(V, u, l, sequentially), l in C))) for u in hseqs for l in ha) = auto(res)
+    closed: nclosed(V, C) = by(L.nclosed_def, L.conjI(csub, cl))
+    return ncomplete_of_nclosed(bn, closed)
+
+
+@theorem(theory="hilbert_spaces")
+def hilbert_riesz(H: "('a set, 'a ⇒ 'a ⇒ real) prod", f: "'a ⇒ real"):
+    """Each bounded linear functional on a Hilbert space is the inner product with a vector."""
+    hh, bl = given(is_hilbert(H), bounded_linear(inner_nspace(H), real_line, f))
+    show(any((z in iset(H)) and (all(implies(x in iset(H), f(x) == inner(H, z, x)) for x in ha)) for z in ha))
+    d = L.is_hilbert_def(hh)
+    h: is_ispace(H) = L.conjD1(d)
+    V = inner_nspace(H)
+    sv: is_nspace(V) = is_nspace_inner_nspace(h)
+    ns = hilbert_nset(H)
+    vs: is_vset(iset(H)) = hilbert_vset(h)
+    for x in ha:
+        for y in ha:
+            if x in iset(H):
+                xi: x in iset(H)
+                if y in iset(H):
+                    yi: y in iset(H)
+                    xv: x in nset(V) = by(ns, xi)
+                    yv: y in nset(V) = by(ns, yi)
+                    fa: f(x + y) == f(x) + f(y) = L.bl_map_add(bl, xv, yv)
+    fadd: all(implies(x in iset(H), implies(y in iset(H), f(x + y) == f(x) + f(y))) for x in ha for y in ha) = auto(fa)
+    for x in ha:
+        for c0 in real:
+            if x in iset(H):
+                xi: x in iset(H)
+                xv: x in nset(V) = by(ns, xi)
+                fs: f(scale(c0, x)) == scale(c0, f(x)) = L.bl_map_scale(bl, xv)
+                sr: scale(c0, f(x)) == c0 * f(x) = L.real_scale_def
+                fs2: f(scale(c0, x)) == c0 * f(x) = by(sr, fs)
+    fsc: all(implies(x in iset(H), f(scale(c0, x)) == c0 * f(x)) for x in ha for c0 in real) = auto(fs2)
+    ne0: any(x in iset(H) for x in ha) = L.vs_nonempty(vs)
+    if all(implies(x in iset(H), f(x) == 0) for x in ha):
+        zall: all(implies(x in iset(H), f(x) == 0) for x in ha)
+        x0, hx0 = choose(ne0)
+        z0i: scale(0, x0) in iset(H) = hilbert_scale_in(h, hx0)
+        for x in ha:
+            if x in iset(H):
+                xi: x in iset(H)
+                e1: inner(H, scale(0, x0), x) == 0 = inner_zero_left(h, hx0, xi)
+                e2: f(x) == 0 = by(zall, xi)
+                e: f(x) == inner(H, scale(0, x0), x) = by(e1, e2)
+        r: all(implies(x in iset(H), f(x) == inner(H, scale(0, x0), x)) for x in ha) = auto(e)
+        res: any((z in iset(H)) and (all(implies(x in iset(H), f(x) == inner(H, z, x)) for x in ha)) for z in ha) = by(L.conjI(z0i, r), witness=scale(0, x0))
+    else:
+        nz: ~all(implies(x in iset(H), f(x) == 0) for x in ha)
+        ex: any(~implies(x in iset(H), f(x) == 0) for x in ha) = by(L.not_all, nz)
+        x1, hx1 = choose(ex)
+        x1i: x1 in iset(H) = by(blast, hx1)
+        fx1: ~(f(x1) == 0) = by(blast, hx1)
+        C = {x for x in ha if x in iset(H) and f(x) == 0}
+        for y in ha:
+            m: (y in C) == ((y in iset(H)) and (f(y) == 0)) = L.member_collect
+            if y in C:
+                yc: y in C
+                yi: y in iset(H) = by(auto, m, yc)
+        sub: all(implies(y in C, y in iset(H)) for y in ha) = auto(yi)
+        for a1 in ha:
+            for b1 in ha:
+                for s in real:
+                    ma: (a1 in C) == ((a1 in iset(H)) and (f(a1) == 0)) = L.member_collect
+                    mb: (b1 in C) == ((b1 in iset(H)) and (f(b1) == 0)) = L.member_collect
+                    if a1 in C:
+                        ac: a1 in C
+                        if b1 in C:
+                            bc: b1 in C
+                            ap: (a1 in iset(H)) and (f(a1) == 0) = by(auto, ma, ac)
+                            bp: (b1 in iset(H)) and (f(b1) == 0) = by(auto, mb, bc)
+                            ai: a1 in iset(H) = L.conjD1(ap)
+                            bi: b1 in iset(H) = L.conjD1(bp)
+                            sa: scale(s, a1) in iset(H) = hilbert_scale_in(h, ai)
+                            sb: scale(1 - s, b1) in iset(H) = hilbert_scale_in(h, bi)
+                            ci: scale(s, a1) + scale(1 - s, b1) in iset(H) = hilbert_add_in(h, sa, sb)
+                            f1: f(scale(s, a1) + scale(1 - s, b1)) == f(scale(s, a1)) + f(scale(1 - s, b1)) = by(fadd, sa, sb)
+                            f2: f(scale(s, a1)) == s * f(a1) = by(fsc, ai)
+                            f3: f(scale(1 - s, b1)) == (1 - s) * f(b1) = by(fsc, bi)
+                            f4: f(a1) == 0 = L.conjD2(ap)
+                            f5: f(b1) == 0 = L.conjD2(bp)
+                            f6: s * f(a1) == s * 0 = by(f4)
+                            f7: (1 - s) * f(b1) == (1 - s) * 0 = by(f5)
+                            z1: s * 0 == 0 = ring
+                            z2: (1 - s) * 0 == 0 = ring
+                            fz: f(scale(s, a1) + scale(1 - s, b1)) == 0 = by(linarith, f1, f2, f3, f6, f7, z1, z2)
+                            mc: (scale(s, a1) + scale(1 - s, b1) in C) == ((scale(s, a1) + scale(1 - s, b1) in iset(H)) and (f(scale(s, a1) + scale(1 - s, b1)) == 0)) = L.member_collect
+                            cc: scale(s, a1) + scale(1 - s, b1) in C = by(auto, mc, ci, fz)
+        cvx: all(implies(a1 in C, implies(b1 in C, implies(0 <= s, implies(s <= 1, scale(s, a1) + scale(1 - s, b1) in C)))) for a1 in ha for b1 in ha for s in real) = auto(cc)
+        cv: vec_convex(C) = by(L.vec_convex_def, cvx)
+        x0i: scale(0, x1) in iset(H) = hilbert_scale_in(h, x1i)
+        f0: f(scale(0, x1)) == 0 * f(x1) = by(fsc, x1i)
+        z0: 0 * f(x1) == 0 = ring
+        f00: f(scale(0, x1)) == 0 = by(f0, z0)
+        m0: (scale(0, x1) in C) == ((scale(0, x1) in iset(H)) and (f(scale(0, x1)) == 0)) = L.member_collect
+        in0: scale(0, x1) in C = by(auto, m0, x0i, f00)
+        cne: any(z in C for z in ha) = by(in0, witness=scale(0, x1))
+        comp: ncomplete_in(V, C) = hilbert_kernel_complete(hh, bl)
+        p, hp = choose(hilbert_projection(h, sub, cv, comp, cne, x1i))
+        pc: p in C = L.conjD1(hp)
+        obt: all(implies(z in C, inner(H, x1 - p, z - p) <= 0) for z in ha) = L.conjD2(L.conjD2(hp))
+        mp: (p in C) == ((p in iset(H)) and (f(p) == 0)) = L.member_collect
+        pp: (p in iset(H)) and (f(p) == 0) = by(auto, mp, pc)
+        pi: p in iset(H) = L.conjD1(pp)
+        fp: f(p) == 0 = L.conjD2(pp)
+        w = x1 - p
+        wi: x1 - p in iset(H) = hilbert_sub_in(h, x1i, pi)
+        mpi: scale(-1, p) in iset(H) = hilbert_scale_in(h, pi)
+        e0: x1 - p == x1 + scale(-1, p) = L.vs_minus(vs)
+        f1: f(x1 + scale(-1, p)) == f(x1) + f(scale(-1, p)) = by(fadd, x1i, mpi)
+        f2: f(scale(-1, p)) == -1 * f(p) = by(fsc, pi)
+        f3: f(x1 - p) == f(x1 + scale(-1, p)) = by(e0)
+        fw: f(x1 - p) == f(x1) = by(linarith, f1, f2, f3, fp)
+        fwn: ~(f(x1 - p) == 0) = by(fw, fx1)
+        for z in ha:
+            for c0 in real:
+                mz: (z in C) == ((z in iset(H)) and (f(z) == 0)) = L.member_collect
+                mw: (scale(c0, z) in C) == ((scale(c0, z) in iset(H)) and (f(scale(c0, z)) == 0)) = L.member_collect
+                if z in C:
+                    zc: z in C
+                    zp: (z in iset(H)) and (f(z) == 0) = by(auto, mz, zc)
+                    zi: z in iset(H) = L.conjD1(zp)
+                    zf: f(z) == 0 = L.conjD2(zp)
+                    ci: scale(c0, z) in iset(H) = hilbert_scale_in(h, zi)
+                    g1: f(scale(c0, z)) == c0 * f(z) = by(fsc, zi)
+                    g2: c0 * f(z) == c0 * 0 = by(zf)
+                    g3: c0 * 0 == 0 = ring
+                    gz: f(scale(c0, z)) == 0 = by(g1, g2, g3)
+                    scm: scale(c0, z) in C = by(auto, mw, ci, gz)
+        scl: all(implies(z in C, scale(c0, z) in C) for c0 in real for z in ha) = auto(scm)
+        for z in ha:
+            for z2 in ha:
+                mz: (z in C) == ((z in iset(H)) and (f(z) == 0)) = L.member_collect
+                mz2: (z2 in C) == ((z2 in iset(H)) and (f(z2) == 0)) = L.member_collect
+                ms: (z + z2 in C) == ((z + z2 in iset(H)) and (f(z + z2) == 0)) = L.member_collect
+                if z in C:
+                    zc: z in C
+                    if z2 in C:
+                        zc2: z2 in C
+                        zp: (z in iset(H)) and (f(z) == 0) = by(auto, mz, zc)
+                        zp2: (z2 in iset(H)) and (f(z2) == 0) = by(auto, mz2, zc2)
+                        zi: z in iset(H) = L.conjD1(zp)
+                        zi2: z2 in iset(H) = L.conjD1(zp2)
+                        si: z + z2 in iset(H) = hilbert_add_in(h, zi, zi2)
+                        k1: f(z + z2) == f(z) + f(z2) = by(fadd, zi, zi2)
+                        k2: f(z) == 0 = L.conjD2(zp)
+                        k3: f(z2) == 0 = L.conjD2(zp2)
+                        kz: f(z + z2) == 0 = by(linarith, k1, k2, k3)
+                        adm: z + z2 in C = by(auto, ms, si, kz)
+        addc: all(implies(z in C, implies(z2 in C, z + z2 in C)) for z in ha for z2 in ha) = auto(adm)
+        for y in ha:
+            if y in C:
+                yc: y in C
+                o: inner(H, x1 - p, y) == 0 = hilbert_proj_orthogonal(h, sub, addc, scl, x1i, pc, yc, obt)
+        orth: all(implies(y in C, inner(H, x1 - p, y) == 0) for y in ha) = auto(o)
+        ww = inner(H, x1 - p, x1 - p)
+        w0: 0 <= inner(H, x1 - p, x1 - p) = inner_self_nonneg(h, wi)
+        if inner(H, x1 - p, x1 - p) == 0:
+            wz: inner(H, x1 - p, x1 - p) == 0
+            B, hB = choose(L.bl_bound(bl))
+            B0: 0 <= B = L.conjD1(hB)
+            bb: all(implies(x in nset(V), nnorm(real_line, f(x)) <= B * nnorm(V, x)) for x in ha) = L.conjD2(hB)
+            wv: x1 - p in nset(V) = by(ns, wi)
+            b1: nnorm(real_line, f(x1 - p)) <= B * nnorm(V, x1 - p) = by(bb, wv)
+            b2: nnorm(real_line, f(x1 - p)) == abs(f(x1 - p)) = L.rl_norm
+            n1: 0 <= nnorm(V, x1 - p) = hilbert_norm_nonneg(h, wi)
+            n2: nnorm(V, x1 - p) * nnorm(V, x1 - p) == inner(H, x1 - p, x1 - p) = hilbert_norm_sq(h, wi)
+            n3: nnorm(V, x1 - p) * nnorm(V, x1 - p) == 0 = by(n2, wz)
+            n4: (nnorm(V, x1 - p) == 0) or (nnorm(V, x1 - p) == 0) = by(L.real_entire, n3)
+            n5: nnorm(V, x1 - p) == 0 = by(blast, n4)
+            b3: B * nnorm(V, x1 - p) == B * 0 = by(n5)
+            b4: B * 0 == 0 = ring
+            le: abs(f(x1 - p)) <= 0 = by(linarith, b1, b2, b3, b4)
+            pos: 0 < abs(f(x1 - p)) = L.real_abs_nz(fwn)
+            no: False = by(linarith, le, pos)
+        wwne: ~(inner(H, x1 - p, x1 - p) == 0) = L.negI(no)
+        wwp: 0 < inner(H, x1 - p, x1 - p) = linarith(w0, wwne)
+        i = real_inverse(inner(H, x1 - p, x1 - p))
+        one: i * inner(H, x1 - p, x1 - p) == 1 = L.real_mul_linv(wwne)
+        k = f(x1 - p) * i
+        zi: scale(f(x1 - p) * i, x1 - p) in iset(H) = hilbert_scale_in(h, wi)
+        for x in ha:
+            if x in iset(H):
+                xi: x in iset(H)
+                a1: scale(f(x1 - p), x) in iset(H) = hilbert_scale_in(h, xi)
+                a2: scale(f(x), x1 - p) in iset(H) = hilbert_scale_in(h, wi)
+                y = scale(f(x1 - p), x) - scale(f(x), x1 - p)
+                yi: scale(f(x1 - p), x) - scale(f(x), x1 - p) in iset(H) = hilbert_sub_in(h, a1, a2)
+                neg: scale(-1, scale(f(x), x1 - p)) in iset(H) = hilbert_scale_in(h, a2)
+                y1: scale(f(x1 - p), x) - scale(f(x), x1 - p) == scale(f(x1 - p), x) + scale(-1, scale(f(x), x1 - p)) = L.vs_minus(vs)
+                g1: f(scale(f(x1 - p), x) + scale(-1, scale(f(x), x1 - p))) == f(scale(f(x1 - p), x)) + f(scale(-1, scale(f(x), x1 - p))) = by(fadd, a1, neg)
+                g2: f(scale(-1, scale(f(x), x1 - p))) == -1 * f(scale(f(x), x1 - p)) = by(fsc, a2)
+                g3: f(scale(f(x1 - p), x)) == f(x1 - p) * f(x) = by(fsc, xi)
+                g4: f(scale(f(x), x1 - p)) == f(x) * f(x1 - p) = by(fsc, wi)
+                g5: f(scale(f(x1 - p), x) - scale(f(x), x1 - p)) == f(scale(f(x1 - p), x) + scale(-1, scale(f(x), x1 - p))) = by(y1)
+                g6: f(x) * f(x1 - p) == f(x1 - p) * f(x) = ring
+                gz: f(scale(f(x1 - p), x) - scale(f(x), x1 - p)) == 0 = by(linarith, g1, g2, g3, g4, g5, g6)
+                my: (y in C) == ((y in iset(H)) and (f(y) == 0)) = L.member_collect
+                yc: y in C = by(auto, my, yi, gz)
+                o: inner(H, x1 - p, scale(f(x1 - p), x) - scale(f(x), x1 - p)) == 0 = by(orth, yc)
+                s1: inner(H, x1 - p, scale(f(x1 - p), x) - scale(f(x), x1 - p)) == inner(H, x1 - p, scale(f(x1 - p), x)) - inner(H, x1 - p, scale(f(x), x1 - p)) = inner_sub_right(h, a1, a2, wi)
+                s2: inner(H, x1 - p, scale(f(x1 - p), x)) == f(x1 - p) * inner(H, x1 - p, x) = inner_scale_right(h, wi, xi)
+                s3: inner(H, x1 - p, scale(f(x), x1 - p)) == f(x) * inner(H, x1 - p, x1 - p) = inner_scale_right(h, wi, wi)
+                rel: f(x1 - p) * inner(H, x1 - p, x) == f(x) * inner(H, x1 - p, x1 - p) = by(linarith, o, s1, s2, s3)
+                t1: inner(H, scale(f(x1 - p) * i, x1 - p), x) == (f(x1 - p) * i) * inner(H, x1 - p, x) = inner_scale_left(h, wi, xi)
+                t2: (f(x1 - p) * i) * inner(H, x1 - p, x) == i * (f(x1 - p) * inner(H, x1 - p, x)) = ring
+                t3: i * (f(x1 - p) * inner(H, x1 - p, x)) == i * (f(x) * inner(H, x1 - p, x1 - p)) = by(rel)
+                t4: i * (f(x) * inner(H, x1 - p, x1 - p)) == f(x) * (i * inner(H, x1 - p, x1 - p)) = ring
+                t5: f(x) * (i * inner(H, x1 - p, x1 - p)) == f(x) * 1 = by(one)
+                t6: f(x) * 1 == f(x) = ring
+                e: f(x) == inner(H, scale(f(x1 - p) * i, x1 - p), x) = by(linarith, t1, t2, t3, t4, t5, t6)
+        r: all(implies(x in iset(H), f(x) == inner(H, scale(f(x1 - p) * i, x1 - p), x)) for x in ha) = auto(e)
+        res: any((z in iset(H)) and (all(implies(x in iset(H), f(x) == inner(H, z, x)) for x in ha)) for z in ha) = by(L.conjI(zi, r), witness=scale(f(x1 - p) * i, x1 - p))
+    return res
+
+
+@theorem(theory="hilbert_spaces")
+def hilbert_riesz_unique(H: "('a set, 'a ⇒ 'a ⇒ real) prod", z: a, w: a):
+    """Two vectors with the same inner products differ by a vector of norm 0."""
+    h, hz, hw, same = given(is_ispace(H), z in iset(H), w in iset(H), all(implies(x in iset(H), inner(H, z, x) == inner(H, w, x)) for x in ha))
+    show(inner(H, z - w, z - w) == 0)
+    d: z - w in iset(H) = hilbert_sub_in(h, hz, hw)
+    e1: inner(H, z - w, z - w) == inner(H, z, z - w) - inner(H, w, z - w) = inner_sub_left(h, hz, hw, d)
+    e2: inner(H, z, z - w) == inner(H, w, z - w) = by(same, d)
+    return by(linarith, e1, e2)
+
+
 NEW = [
     ('vec_ispace',
      {'name': 'hilbert_le_abs', 'ty': 'thm', 'vars': {'x': 'real'}, 'prop': 'x ≤ abs x ∧ -(abs x) ≤ x'}),
@@ -1256,4 +1533,10 @@ NEW = [
      {'name': 'hilbert_proj_scale', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'c0': 'real', 'x': "'a", 'p': "'a", 'z': "'a"}, 'prop': 'is_ispace H ⟶ x ∈ iset H ⟶ p ∈ iset H ⟶ z ∈ iset H ⟶ inner H (x - p) z = 0 ⟶ inner H (scale c0 x - scale c0 p) z = 0'}),
     ('hilbert_proj_scale',
      {'name': 'hilbert_proj_norm', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'x': "'a", 'p': "'a"}, 'prop': 'is_ispace H ⟶ x ∈ iset H ⟶ p ∈ iset H ⟶ inner H (x - p) p = 0 ⟶ nnorm (inner_nspace H) p ≤ nnorm (inner_nspace H) x'}),
+    ('hilbert_proj_norm',
+     {'name': 'hilbert_kernel_complete', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'f': "'a ⇒ real"}, 'prop': 'is_hilbert H ⟶ bounded_linear (inner_nspace H) real_line f ⟶ ncomplete_in (inner_nspace H) ({x. x ∈ iset H ∧ f x = 0})'}),
+    ('hilbert_kernel_complete',
+     {'name': 'hilbert_riesz', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'f': "'a ⇒ real"}, 'prop': 'is_hilbert H ⟶ bounded_linear (inner_nspace H) real_line f ⟶ (∃z. z ∈ iset H ∧ (∀x. x ∈ iset H ⟶ f x = inner H z x))'}),
+    ('hilbert_riesz',
+     {'name': 'hilbert_riesz_unique', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'z': "'a", 'w': "'a"}, 'prop': 'is_ispace H ⟶ z ∈ iset H ⟶ w ∈ iset H ⟶ (∀x. x ∈ iset H ⟶ inner H z x = inner H w x) ⟶ inner H (z - w) (z - w) = 0'}),
 ]
