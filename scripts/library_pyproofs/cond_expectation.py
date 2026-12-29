@@ -1130,3 +1130,315 @@ def cexp_dct(M: Set[Set[a]], P: Fn[Set[a], real], F: Set[Set[a]], Xn: Fn[nat, Fn
         fin: implies(~(w in D), seq_lim(lambda n: Yn(n, w), Y(w))) = auto
     all3: (D in F) and (P(D) == 0) and all(implies(~(w in D), seq_lim(lambda n: Yn(n, w), Y(w))) for w in a) = by(auto, dF, dz, fin)
     return by(all3, witness=D)
+
+@theorem(theory='cond_expectation')
+def cexp_mct(M: Set[Set[a]], P: Fn[Set[a], real], F: Set[Set[a]], Xn: Fn[nat, Fn[a, real]], Yn: Fn[nat, Fn[a, real]], X: Fn[a, real], Y: Fn[a, real]):
+    "Redig, Theorem 1.7 (2): conditional monotone convergence."
+    sp, hn, h, mono, lim = given(prob_space(M, P), all(has_cond_expect(M, M, P, F, lambda w: Xn(n, w), lambda w: Yn(n, w)) for n in nat),
+        has_cond_expect(M, M, P, F, X, Y),
+        all(Xn(n, w) <= Xn(Suc(n), w) for n in nat for w in a),
+        all(seq_lim(lambda n: Xn(n, w), X(w)) for w in a))
+    show(any((N in F) and (P(N) == 0) and all(implies(~(w in N), all((Yn(n, w) <= Yn(Suc(n), w)) and (Yn(n, w) <= Y(w)) for n in nat) and seq_lim(lambda n: Yn(n, w), Y(w))) for w in a) for N in sets))
+    pa = L.cexp_parts(sp, h)
+    s = L.conjD1(pa)
+    sub = L.conjD1(L.conjD2(pa))
+    p0, x0 = choose(L.conjD1(L.conjD2(L.conjD2(L.conjD2(pa)))))
+    hx: has_expect(M, P, X, p0) = L.conjD1(x0)
+    h0: has_cond_expect(M, M, P, F, lambda w: Xn(0, w), lambda w: Yn(0, w)) = hn
+    pn = L.cexp_parts(sp, h0)
+    q0, y0 = choose(L.conjD1(L.conjD2(L.conjD2(L.conjD2(pn)))))
+    hq: has_expect(M, P, lambda w: Xn(0, w), q0) = L.conjD1(y0)
+    a1, h1 = choose(L.cexp_abs_expect(hq, X=lambda w: Xn(0, w)))
+    a2, h2 = choose(L.cexp_abs_expect(hx))
+    hz: has_expect(M, P, lambda w: abs(Xn(0, w)) + abs(X(w)), a1 + a2) = L.expect_add(h1, h2)
+    for w in a:
+        for n in nat:
+            st: Xn(n, w) <= Xn(Suc(n), w) = mono
+        lw: seq_lim(lambda n: Xn(n, w), X(w)) = lim
+        for n in nat:
+            lo: Xn(0, w) <= Xn(0 + n, w) = L.cexp_inc_add(st, u=lambda n: Xn(n, w))
+            z: 0 + n == n = linarith
+            lo2: Xn(0, w) <= Xn(n, w) = by(z, lo)
+            hi: Xn(n, w) <= X(w) = L.cexp_inc_le(st, lw, u=lambda n: Xn(n, w), n=n)
+            b0: -(abs(Xn(0, w))) <= Xn(0, w) and Xn(0, w) <= abs(Xn(0, w)) = by(L.real_abs_bounds, L.real_le_refl(x=abs(Xn(0, w))))
+            bX: -(abs(X(w))) <= X(w) and X(w) <= abs(X(w)) = by(L.real_abs_bounds, L.real_le_refl(x=abs(X(w))))
+            p0_: 0 <= abs(Xn(0, w)) = L.real_abs_pos
+            pX: 0 <= abs(X(w)) = L.real_abs_pos
+            u1: -(abs(Xn(0, w)) + abs(X(w))) <= Xn(n, w) = linarith(L.conjD1(b0), lo2, pX)
+            u2: Xn(n, w) <= abs(Xn(0, w)) + abs(X(w)) = linarith(L.conjD2(bX), hi, p0_)
+            dm: abs(Xn(n, w)) <= abs(Xn(0, w)) + abs(X(w)) = by(L.real_abs_bounds, L.conjI(u1, u2))
+            xhi: Xn(n, w) <= X(w) = hi
+    for n in nat:
+        for w in a:
+            dm2: abs(Xn(n, w)) <= abs(Xn(0, w)) + abs(X(w)) = dm
+    d = L.cexp_dct(sp, hn, h, hz, dm2, lim)
+    for n in nat:
+        cn: has_cond_expect(M, M, P, F, lambda w: Xn(n, w), lambda w: Yn(n, w)) = hn
+        cs: has_cond_expect(M, M, P, F, lambda w: Xn(Suc(n), w), lambda w: Yn(Suc(n), w)) = hn
+        for w in a:
+            m: Xn(n, w) <= Xn(Suc(n), w) = mono
+            t: Xn(n, w) <= X(w) = xhi
+        r1: any((N in F) and (N in M) and (P(N) == 0) and all(implies(~(w in N), Yn(n, w) <= Yn(Suc(n), w)) for w in a) for N in sets) = L.cond_expect_mono(cn, cs, m, X=lambda w: Xn(n, w), Y=lambda w: Yn(n, w), U=lambda w: Xn(Suc(n), w), V=lambda w: Yn(Suc(n), w))
+        r2: any((N in F) and (N in M) and (P(N) == 0) and all(implies(~(w in N), Yn(n, w) <= Y(w)) for w in a) for N in sets) = L.cond_expect_mono(cn, h, t, X=lambda w: Xn(n, w), Y=lambda w: Yn(n, w))
+        N1, k1 = choose(r1)
+        N2, k2 = choose(r2)
+        g1: any((N in F) and (P(N) == 0) and all(implies(~(w in N), Yn(n, w) <= Yn(Suc(n), w)) for w in a) for N in sets) = by(L.cexp_drop(k1), witness=N1)
+        g2: any((N in F) and (P(N) == 0) and all(implies(~(w in N), Yn(n, w) <= Y(w)) for w in a) for N in sets) = by(L.cexp_drop(k2), witness=N2)
+        g12: any((N in F) and (P(N) == 0) and all(implies(~(w in N), (Yn(n, w) <= Yn(Suc(n), w)) and (Yn(n, w) <= Y(w))) for w in a) for N in sets) = L.cexp_both(sp, s, sub, g1, g2)
+    u: any((N in F) and (P(N) == 0) and all(implies(~(w in N), all((Yn(n, w) <= Yn(Suc(n), w)) and (Yn(n, w) <= Y(w)) for n in nat)) for w in a) for N in sets) = L.cexp_union(sp, s, sub, g12)
+    return L.cexp_both(sp, s, sub, u, d)
+
+@theorem(theory='cond_expectation')
+def cexp_liminf(u: "nat ⇒ real", b: real):
+    "The greatest lower bounds of the tails go up to the limit inferior, when it is finite."
+    pos, often = given(all(0 <= u(n) for n in nat), all(any((m <= n) and (u(n) <= b) for n in nat) for m in nat))
+    show(all(-1 * sup({x for x in real if any((n <= k) and (x == -1 * u(k)) for k in nat)}) <= -1 * sup({x for x in real if any((Suc(n) <= k) and (x == -1 * u(k)) for k in nat)}) for n in nat)
+        and all(0 <= -1 * sup({x for x in real if any((n <= k) and (x == -1 * u(k)) for k in nat)}) for n in nat)
+        and all(implies(n <= k, -1 * sup({x for x in real if any((n <= k) and (x == -1 * u(k)) for k in nat)}) <= u(k)) for n in nat for k in nat)
+        and seq_lim(lambda n: -1 * sup({x for x in real if any((n <= k) and (x == -1 * u(k)) for k in nat)}), lower_lim(u))
+        and (lower_lim(u) <= b))
+
+    def G(n: nat):
+        return -1 * sup({x for x in real if any((n <= k) and (x == -1 * u(k)) for k in nat)})
+
+    for k in nat:
+        p: 0 <= u(k) = pos
+        ub: -1 * u(k) <= 0 = linarith(p)
+    for n in nat:
+        sp = L.cexp_sup(ub, n=n)
+        up = L.conjD1(sp)
+        least = L.conjD2(sp)
+        for k in nat:
+            if n <= k:
+                nk: n <= k
+                t: -1 * u(k) <= sup({x for x in real if any((n <= j) and (x == -1 * u(j)) for j in nat)}) = by(up, nk)
+                g: G(n) <= u(k) = linarith(t)
+            gk: implies(n <= k, G(n) <= u(k)) = auto
+        for k in nat:
+            z: implies(n <= k, -1 * u(k) <= 0) = by(auto, ub)
+        top: sup({x for x in real if any((n <= k) and (x == -1 * u(k)) for k in nat)}) <= 0 = by(least, z)
+        nonneg: 0 <= G(n) = linarith(top)
+        sp2 = L.cexp_sup(ub, n=Suc(n))
+        up2 = L.conjD1(sp2)
+        least2 = L.conjD2(sp2)
+        for k in nat:
+            if Suc(n) <= k:
+                sk: Suc(n) <= k
+                nk2: n <= k = linarith(sk)
+                t2: -1 * u(k) <= sup({x for x in real if any((n <= j) and (x == -1 * u(j)) for j in nat)}) = by(up, nk2)
+            st: implies(Suc(n) <= k, -1 * u(k) <= sup({x for x in real if any((n <= j) and (x == -1 * u(j)) for j in nat)})) = auto
+        dec: sup({x for x in real if any((Suc(n) <= k) and (x == -1 * u(k)) for k in nat)}) <= sup({x for x in real if any((n <= k) and (x == -1 * u(k)) for k in nat)}) = by(least2, st)
+        inc: G(n) <= G(Suc(n)) = linarith(dec)
+        om: any((n <= k) and (u(k) <= b) for k in nat) = often
+        j, hj = choose(om)
+        nj: n <= j = L.conjD1(hj)
+        uj: u(j) <= b = L.conjD2(hj)
+        lj: G(n) <= u(j) = by(gk, nj)
+        gb: G(n) <= b = linarith(lj, uj)
+    li = L.seq_lim_increasing(inc, gb)
+    l, hl = choose(li)
+    lim: seq_lim(lambda n: G(n), l) = L.conjD1(hl)
+    lb: l <= b = L.conjD2(hl)
+    C = {c for c in real if any(all(implies(N <= n, c <= u(n)) for n in nat) for N in nat)}
+    for N in nat:
+        for n in nat:
+            if N <= n:
+                Nn: N <= n
+                a1: G(N) <= u(n) = by(gk, Nn)
+            imp: implies(N <= n, G(N) <= u(n)) = auto
+        ex: any(all(implies(N0 <= n, G(N) <= u(n)) for n in nat) for N0 in nat) = by(imp, witness=N)
+        mm: (G(N) in C) == any(all(implies(N0 <= n, G(N) <= u(n)) for n in nat) for N0 in nat) = L.member_collect
+        inC: G(N) in C = by(auto, mm, ex)
+    for c in real:
+        mc: (c in C) == any(all(implies(N <= n, c <= u(n)) for n in nat) for N in nat) = L.member_collect
+        if c in C:
+            hc: c in C
+            ec: any(all(implies(N <= n, c <= u(n)) for n in nat) for N in nat) = by(auto, mc, hc)
+            N, hN = choose(ec)
+            sp3 = L.cexp_sup(ub, n=N)
+            least3 = L.conjD2(sp3)
+            for k in nat:
+                if N <= k:
+                    Nk: N <= k
+                    cu: c <= u(k) = by(hN, Nk)
+                    mu: -1 * u(k) <= -1 * c = linarith(cu)
+                st3: implies(N <= k, -1 * u(k) <= -1 * c) = auto
+            d3: sup({x for x in real if any((N <= k) and (x == -1 * u(k)) for k in nat)}) <= -1 * c = by(least3, st3)
+            cG: c <= G(N) = linarith(d3)
+            le: G(N) <= l = L.cexp_inc_le(inc, lim, u=lambda n: G(n), n=N)
+            cl: c <= l = linarith(cG, le)
+        bd: implies(c in C, c <= l) = auto
+    if C == Set[real]():
+        e: C == Set[real]()
+        g0: G(0) in C = inC
+        bad: G(0) in Set[real]() = by(e, g0)
+        ff: False = by(auto, bad, L.member_empty(x=G(0)))
+    ne: ~(C == Set[real]()) = auto
+    up_: sup(C) <= l = L.real_sup_le(ne, bd)
+    c0: seq_lim(lambda n: l, l) = L.seq_lim_const
+    for N in nat:
+        iN: G(N) in C = inC
+        low: G(N) <= sup(C) = L.real_le_sup(iN, L.real_le_refl(x=G(N)), bd)
+    c1: seq_lim(lambda n: sup(C), sup(C)) = L.seq_lim_const
+    dn: l <= sup(C) = L.seq_lim_le(lim, c1, low)
+    eq: l == sup(C) = linarith(up_, dn)
+    ll: lower_lim(u) == sup({c for c in real if any(all(implies(N <= n, c <= u(n)) for n in nat) for N in nat)}) = L.lower_lim_def
+    el: lower_lim(u) == l = linarith(ll, eq)
+    le_: l == lower_lim(u) = linarith(el)
+    lim2: seq_lim(lambda n: G(n), lower_lim(u)) = L.seq_lim_value(lim, le_)
+    bnd: lower_lim(u) <= b = linarith(el, lb)
+    for n in nat:
+        x1: G(n) <= G(Suc(n)) = inc
+        x2: 0 <= G(n) = nonneg
+        for k in nat:
+            if n <= k:
+                nk9: n <= k
+                y3: G(n) <= u(k) = by(gk, nk9)
+            x3: implies(n <= k, G(n) <= u(k)) = auto
+    c12: all(G(n) <= G(Suc(n)) for n in nat) and all(0 <= G(n) for n in nat) = L.conjI(x1, x2)
+    c123: all(G(n) <= G(Suc(n)) for n in nat) and all(0 <= G(n) for n in nat) and all(implies(n <= k, G(n) <= u(k)) for n in nat for k in nat) = by(auto, c12, x3)
+    c1234: all(G(n) <= G(Suc(n)) for n in nat) and all(0 <= G(n) for n in nat) and all(implies(n <= k, G(n) <= u(k)) for n in nat for k in nat) and seq_lim(lambda n: G(n), lower_lim(u)) = by(auto, c123, lim2)
+    return by(auto, c1234, bnd)
+
+@theorem(theory='cond_expectation')
+def cexp_nat_diff(n: nat, k: nat):
+    h = given(n <= k)
+    show(any(n + d == k for d in nat))
+    e: n + (k - n) == k = linarith(h)
+    return by(e, witness=k - n)
+
+@theorem(theory='cond_expectation')
+def cexp_fatou(M: Set[Set[a]], P: Fn[Set[a], real], F: Set[Set[a]], Xn: Fn[nat, Fn[a, real]], Yn: Fn[nat, Fn[a, real]], X: Fn[a, real], Y: Fn[a, real]):
+    "Redig, Theorem 1.7 (1): conditional Fatou. The conclusion says Y is at most the limit inferior of the Yn."
+    sp, hn, h, pos, low, often = given(prob_space(M, P), all(has_cond_expect(M, M, P, F, lambda w: Xn(n, w), lambda w: Yn(n, w)) for n in nat),
+        has_cond_expect(M, M, P, F, X, Y),
+        all(0 <= Xn(n, w) for n in nat for w in a),
+        all(X(w) == lower_lim(lambda n: Xn(n, w)) for w in a),
+        all(any(all(any((m <= n) and (Xn(n, w) <= b) for n in nat) for m in nat) for b in real) for w in a))
+    show(any((N in F) and (P(N) == 0) and all(implies(~(w in N), all(implies(all(any((m <= n) and (Yn(n, w) <= b) for n in nat) for m in nat), Y(w) <= b) for b in real)) for w in a) for N in sets))
+    pa = L.cexp_parts(sp, h)
+    s = L.conjD1(pa)
+    sub = L.conjD1(L.conjD2(pa))
+    sg = L.prob_space_sigma(sp)
+    p0, x0 = choose(L.conjD1(L.conjD2(L.conjD2(L.conjD2(pa)))))
+    hx: has_expect(M, P, X, p0) = L.conjD1(x0)
+    for n in nat:
+        cn: has_cond_expect(M, M, P, F, lambda w: Xn(n, w), lambda w: Yn(n, w)) = hn
+        pn = L.cexp_parts(sp, cn)
+        q, xq = choose(L.conjD1(L.conjD2(L.conjD2(L.conjD2(pn)))))
+        hq: has_expect(M, P, lambda w: Xn(n, w), q) = L.conjD1(xq)
+        rn: random_var(M, lambda w: Xn(n, w)) = L.expect_rv(hq)
+        nrn: random_var(M, lambda w: -1 * Xn(n, w)) = L.rv_scale(sg, rn, c=-1, X=lambda w: Xn(n, w))
+        for w in a:
+            pz: 0 <= Xn(n, w) = pos
+            nub: -1 * Xn(n, w) <= 0 = linarith(pz)
+
+    def G(n: nat, w: a):
+        return -1 * sup({x for x in real if any((n <= k) and (x == -1 * Xn(k, w)) for k in nat)})
+
+    for w in a:
+        for n in nat:
+            pw: 0 <= Xn(n, w) = pos
+        ob: any(all(any((m <= n) and (Xn(n, w) <= b) for n in nat) for m in nat) for b in real) = often
+        b, hb = choose(ob)
+        k = L.cexp_liminf(pw, hb, u=lambda n: Xn(n, w))
+        r1_ = L.conjD2(k)
+        r2_ = L.conjD2(r1_)
+        r3_ = L.conjD2(r2_)
+        gi: all(G(j, w) <= G(Suc(j), w) for j in nat) = L.conjD1(k)
+        g0: all(0 <= G(j, w) for j in nat) = L.conjD1(r1_)
+        gk: all(implies(j <= i, G(j, w) <= Xn(i, w)) for j in nat for i in nat) = L.conjD1(r2_)
+        gl: seq_lim(lambda j: G(j, w), lower_lim(lambda j: Xn(j, w))) = L.conjD1(r3_)
+        xe: X(w) == lower_lim(lambda j: Xn(j, w)) = low
+        ex: lower_lim(lambda j: Xn(j, w)) == X(w) = linarith(xe)
+        gX: seq_lim(lambda j: G(j, w), X(w)) = L.seq_lim_value(gl, ex)
+        for n in nat:
+            a0_: 0 <= G(n, w) = g0
+            nn: n <= n = linarith
+            a1_: G(n, w) <= Xn(n, w) = by(gk, nn)
+            a2_: G(n, w) <= G(Suc(n), w) = gi
+            for j in nat:
+                nj: n <= n + j = linarith(L.real_pos(n=j))
+                a3_: G(n, w) <= Xn(n + j, w) = by(gk, nj)
+    for n in nat:
+        rv0: random_var(M, lambda w: sup({x for x in real if any((n <= k) and (x == -1 * Xn(k, w)) for k in nat)})) = L.cexp_sup_rv(sg, nrn, nub, n=n, X=lambda k, w: -1 * Xn(k, w), B=Fn[a, real](lambda w: real(0)))
+        rv1: random_var(M, lambda w: G(n, w)) = L.rv_scale(sg, rv0, c=-1, X=lambda w: sup({x for x in real if any((n <= k) and (x == -1 * Xn(k, w)) for k in nat)}))
+        cn2: has_cond_expect(M, M, P, F, lambda w: Xn(n, w), lambda w: Yn(n, w)) = hn
+        pn2 = L.cexp_parts(sp, cn2)
+        q2, xq2 = choose(L.conjD1(L.conjD2(L.conjD2(L.conjD2(pn2)))))
+        hq2: has_expect(M, P, lambda w: Xn(n, w), q2) = L.conjD1(xq2)
+        for w in a:
+            lo_: 0 <= G(n, w) = a0_
+            hi_: G(n, w) <= Xn(n, w) = a1_
+            xp: 0 <= Xn(n, w) = pos
+            d1: -(Xn(n, w)) <= G(n, w) = linarith(lo_, xp)
+        gex: any(has_expect(M, P, lambda w: G(n, w), v) for v in real) = L.expect_dominated(rv1, hq2, d1, hi_)
+        gv, gh = choose(gex)
+        vex: any(has_cond_expect(M, M, P, F, lambda w: G(n, w), V) for V in funs) = L.cond_expect_exists(gh, s, sub)
+    sk: any(all(has_cond_expect(M, M, P, F, lambda w: G(n, w), V(n)) for n in nat) for V in processes) = by(L.skolem_thm, vex)
+    V, hV = choose(sk)
+    for n in nat:
+        for w in a:
+            gm: G(n, w) <= G(Suc(n), w) = a2_
+    for w in a:
+        gX2: seq_lim(lambda j: G(j, w), X(w)) = gX
+    def W(n: nat, w: a):
+        return V(n, w) + 0
+
+    for n in nat:
+        cvn: has_cond_expect(M, M, P, F, lambda w: G(n, w), V(n)) = hV
+        for w in a:
+            e1: G(n, w) == G(n, w) = L.eq_refl
+            e2: V(n, w) == W(n, w) = linarith
+        hv2: has_cond_expect(M, M, P, F, lambda w: G(n, w), lambda w: W(n, w)) = L.cond_expect_same(cvn, e1, e2)
+    mct = L.cexp_mct(sp, hv2, h, gm, gX2, Xn=lambda n, w: G(n, w), Yn=lambda n, w: W(n, w))
+    for n in nat:
+        cv: has_cond_expect(M, M, P, F, lambda w: G(n, w), V(n)) = hV
+        for j in nat:
+            cy: has_cond_expect(M, M, P, F, lambda w: Xn(n + j, w), lambda w: Yn(n + j, w)) = hn
+            for w in a:
+                le9: G(n, w) <= Xn(n + j, w) = a3_
+            r9 = L.cond_expect_mono(cv, cy, le9, X=lambda w: G(n, w), Y=V(n), U=lambda w: Xn(n + j, w), V=lambda w: Yn(n + j, w))
+            N9, k9 = choose(r9)
+            f9: N9 in F = L.conjD1(k9)
+            z9: P(N9) == 0 = L.conjD1(L.conjD2(L.conjD2(k9)))
+            o9: all(implies(~(w in N9), V(n, w) <= Yn(n + j, w)) for w in a) = L.conjD2(L.conjD2(L.conjD2(k9)))
+            for w in a:
+                if ~(w in N9):
+                    off9: ~(w in N9)
+                    le8: V(n, w) <= Yn(n + j, w) = by(o9, off9)
+                    le7: W(n, w) <= Yn(n + j, w) = linarith(le8)
+                i9: implies(~(w in N9), W(n, w) <= Yn(n + j, w)) = auto
+            all9: (N9 in F) and (P(N9) == 0) and all(implies(~(w in N9), W(n, w) <= Yn(n + j, w)) for w in a) = by(auto, f9, z9, i9)
+            g9: any((N in F) and (P(N) == 0) and all(implies(~(w in N), W(n, w) <= Yn(n + j, w)) for w in a) for N in sets) = by(all9, witness=N9)
+        u9: any((N in F) and (P(N) == 0) and all(implies(~(w in N), all(W(n, w) <= Yn(n + j, w) for j in nat)) for w in a) for N in sets) = L.cexp_union(sp, s, sub, g9)
+    u10: any((N in F) and (P(N) == 0) and all(implies(~(w in N), all(all(W(n, w) <= Yn(n + j, w) for j in nat) for n in nat)) for w in a) for N in sets) = L.cexp_union(sp, s, sub, u9)
+    bth: any((N in F) and (P(N) == 0) and all(implies(~(w in N), all(all(W(n, w) <= Yn(n + j, w) for j in nat) for n in nat) and (all((W(n, w) <= W(Suc(n), w)) and (W(n, w) <= Y(w)) for n in nat) and seq_lim(lambda n: W(n, w), Y(w)))) for w in a) for N in sets) = L.cexp_both(sp, s, sub, u10, mct)
+    N, hN = choose(bth)
+    nF: N in F = L.conjD1(hN)
+    nz: P(N) == 0 = L.conjD1(L.conjD2(hN))
+    off_: all(implies(~(w in N), all(all(W(n, w) <= Yn(n + j, w) for j in nat) for n in nat) and (all((W(n, w) <= W(Suc(n), w)) and (W(n, w) <= Y(w)) for n in nat) and seq_lim(lambda n: W(n, w), Y(w)))) for w in a) = L.conjD2(L.conjD2(hN))
+    for w in a:
+        if ~(w in N):
+            on: ~(w in N)
+            h3: all(all(W(n, w) <= Yn(n + j, w) for j in nat) for n in nat) and (all((W(n, w) <= W(Suc(n), w)) and (W(n, w) <= Y(w)) for n in nat) and seq_lim(lambda n: W(n, w), Y(w))) = by(off_, on)
+            vy: all(all(W(n, w) <= Yn(n + j, w) for j in nat) for n in nat) = L.conjD1(h3)
+            vl: seq_lim(lambda n: W(n, w), Y(w)) = L.conjD2(L.conjD2(h3))
+            for b in real:
+                if all(any((m <= n) and (Yn(n, w) <= b) for n in nat) for m in nat):
+                    ob2: all(any((m <= n) and (Yn(n, w) <= b) for n in nat) for m in nat)
+                    for n in nat:
+                        om: any((n <= k) and (Yn(k, w) <= b) for k in nat) = ob2
+                        k, hk = choose(om)
+                        nk: n <= k = L.conjD1(hk)
+                        yk: Yn(k, w) <= b = L.conjD2(hk)
+                        dk, hd = choose(L.cexp_nat_diff(nk))
+                        v1: W(n, w) <= Yn(n + dk, w) = vy
+                        v2: W(n, w) <= Yn(k, w) = by(hd, v1)
+                        vb: W(n, w) <= b = linarith(v2, yk)
+                    c0: seq_lim(lambda n: b, b) = L.seq_lim_const
+                    r: Y(w) <= b = L.seq_lim_le(vl, c0, vb)
+                imp: implies(all(any((m <= n) and (Yn(n, w) <= b) for n in nat) for m in nat), Y(w) <= b) = auto
+        fin: implies(~(w in N), all(implies(all(any((m <= n) and (Yn(n, w) <= b) for n in nat) for m in nat), Y(w) <= b) for b in real)) = auto
+    all3: (N in F) and (P(N) == 0) and all(implies(~(w in N), all(implies(all(any((m <= n) and (Yn(n, w) <= b) for n in nat) for m in nat), Y(w) <= b) for b in real)) for w in a) = by(auto, nF, nz, fin)
+    return by(all3, witness=N)
