@@ -131,6 +131,8 @@ NEW = [
      {"name": "product_level", "ty": "thm", "vars": {"D": "'a set set", "m": "'a set ⇒ real", "E": "'b set set", "k": "'b set ⇒ real", "F": "('a, 'b) prod ⇒ real", "G": "'a ⇒ real", "r": "real", "c": "real"}, "prop": ["is_measure D m ", "⟶ is_measure E k ", "   ⟶ (∀z. 0 ≤ F z) ", "      ⟶ 0 < c ", "         ⟶ joint_event (measurable_sets D) (measurable_sets E) (λx. λy. c ≤ F (Pair x y)) ", "            ⟶ has_lebesgue_integral D m G r ", "               ⟶ almost_everywhere D m (λx. has_lebesgue_integral E k (λy. F (Pair x y)) (G x)) ", "                  ⟶ {z. c ≤ F z} ∈ prod_sets D m E k"]}),
     ('product_level',
      {"name": "product_tonelli_converse", "ty": "thm", "vars": {"D": "'a set set", "m": "'a set ⇒ real", "E": "'b set set", "k": "'b set ⇒ real", "F": "('a, 'b) prod ⇒ real", "G": "'a ⇒ real", "r": "real"}, "prop": ["is_measure D m ", "⟶ is_measure E k ", "   ⟶ sigma_finite D ", "      ⟶ sigma_finite E ", "         ⟶ (∀z. 0 ≤ F z) ", "            ⟶ (∀c. 0 < c ", "                  ⟶ joint_event (measurable_sets D) (measurable_sets E) (λx. λy. c ≤ F (Pair x y))) ", "               ⟶ has_lebesgue_integral D m G r ", "                  ⟶ almost_everywhere D m (λx. has_lebesgue_integral E k (λy. F (Pair x y)) (G x)) ", "                     ⟶ has_lebesgue_integral (prod_sets D m E k) (λS. prod_measure D m E k S) F r"]}),
+    ('product_tonelli_converse',
+     {"name": "product_integrable", "ty": "thm", "vars": {"D": "'a set set", "m": "'a set ⇒ real", "E": "'b set set", "k": "'b set ⇒ real", "F": "('a, 'b) prod ⇒ real", "G": "'a ⇒ real", "r": "real"}, "prop": ["is_measure D m ", "⟶ is_measure E k ", "   ⟶ sigma_finite D ", "      ⟶ sigma_finite E ", "         ⟶ (∀c. joint_event (measurable_sets D) (measurable_sets E) (λx. λy. c ≤ F (Pair x y))) ", "            ⟶ (∀c. joint_event (measurable_sets D) (measurable_sets E) ", "                    (λx. λy. c ≤ -(F (Pair x y)))) ", "               ⟶ has_lebesgue_integral D m G r ", "                  ⟶ almost_everywhere D m ", "                       (λx. has_lebesgue_integral E k (λy. abs (F (Pair x y))) (G x)) ", "                     ⟶ (∃s. has_lebesgue_integral (prod_sets D m E k) (λS. prod_measure D m E k S) F s)"]}),
 ]
 
 
@@ -3413,3 +3415,49 @@ def product_tonelli_converse(D: Set[Set[a]], m: "'a set ⇒ real", E: Set[Set[b]
     lr: l <= r = L.lebesgue_integral_ae_mono(hi, hG, g2)
     eq: l == r = linarith(rl, lr)
     return by(eq, hFl)
+
+
+@theorem(theory="product_measures")
+def product_integrable(D: Set[Set[a]], m: "'a set ⇒ real", E: Set[Set[b]], k: "'b set ⇒ real", F: "('a, 'b) prod ⇒ real", G: Fn[a, real], r: real):
+    "A measurable function whose absolute value has a finite iterated integral is integrable on the product."
+    h, g, sd, se, lp, ln, hG, hae = given(is_measure(D, m), is_measure(E, k), sigma_finite(D), sigma_finite(E),
+                                          all(joint_event(measurable_sets(D), measurable_sets(E), lambda x, y: c <= F(Pair(x, y))) for c in real),
+                                          all(joint_event(measurable_sets(D), measurable_sets(E), lambda x, y: c <= -(F(Pair(x, y)))) for c in real),
+                                          has_lebesgue_integral(D, m, G, r),
+                                          almost_everywhere(D, m, lambda x: has_lebesgue_integral(E, k, lambda y: abs(F(Pair(x, y))), G(x))))
+    show(any(has_lebesgue_integral(prod_sets(D, m, E, k), lambda S: prod_measure(D, m, E, k, S), F, s) for s in real))
+    hpm = L.is_measure_product(h, g)
+    for c in real:
+        if 0 < c:
+            c0: 0 < c
+            j1: joint_event(measurable_sets(D), measurable_sets(E), lambda x, y: c <= F(Pair(x, y))) = lp
+            j2: joint_event(measurable_sets(D), measurable_sets(E), lambda x, y: c <= -(F(Pair(x, y)))) = ln
+            jo = L.product_joint_or(j1, j2)
+            for x in a:
+                for y in b:
+                    e: ((c <= F(Pair(x, y))) or (c <= -(F(Pair(x, y))))) == (c <= abs(F(Pair(x, y)))) = arith
+                rx: Fn[b, bool](lambda y: (c <= F(Pair(x, y))) or (c <= -(F(Pair(x, y))))) == Fn[b, bool](lambda y: c <= abs(F(Pair(x, y)))) = L.extension(e)
+            rr: Fn[a, b, bool](lambda x, y: (c <= F(Pair(x, y))) or (c <= -(F(Pair(x, y))))) == Fn[a, b, bool](lambda x, y: c <= abs(F(Pair(x, y)))) = L.extension(rx)
+            ja: joint_event(measurable_sets(D), measurable_sets(E), lambda x, y: c <= abs(F(Pair(x, y)))) = by(rr, jo)
+        imp: implies(0 < c, joint_event(measurable_sets(D), measurable_sets(E), lambda x, y: c <= abs(F(Pair(x, y))))) = auto
+    for z in pairs:
+        a0: 0 <= abs(F(z)) = arith
+    hA: has_lebesgue_integral(prod_sets(D, m, E, k), lambda S: prod_measure(D, m, E, k, S), lambda z: abs(F(z)), r) = L.product_tonelli_converse(h, g, sd, se, a0, imp, hG, hae, F=Fn["('a, 'b) prod", real](lambda z: abs(F(z))), G=G, r=r)
+    for c in real:
+        for x in a:
+            for y in b:
+                m1: (Pair(x, y) in {z for z in pairs if F(z) <= c}) == (F(Pair(x, y)) <= c) = L.member_collect
+                m2: (-c <= -(F(Pair(x, y)))) == (F(Pair(x, y)) <= c) = arith
+                e: (-c <= -(F(Pair(x, y)))) == (Pair(x, y) in {z for z in pairs if F(z) <= c}) = by(m1, m2)
+            rx: Fn[b, bool](lambda y: -c <= -(F(Pair(x, y)))) == Fn[b, bool](lambda y: Pair(x, y) in {z for z in pairs if F(z) <= c}) = L.extension(e)
+        rr: Fn[a, b, bool](lambda x, y: -c <= -(F(Pair(x, y)))) == Fn[a, b, bool](lambda x, y: Pair(x, y) in {z for z in pairs if F(z) <= c}) = L.extension(rx)
+        j1: joint_event(measurable_sets(D), measurable_sets(E), lambda x, y: -c <= -(F(Pair(x, y)))) = ln
+        j: joint_event(measurable_sets(D), measurable_sets(E), lambda x, y: Pair(x, y) in {z for z in pairs if F(z) <= c}) = by(rr, j1)
+        ms: {z for z in pairs if F(z) <= c} in measurable_sets(prod_sets(D, m, E, k)) = L.product_measurable(h, g, j)
+    rv: random_var(measurable_sets(prod_sets(D, m, E, k)), F) = by(L.random_var_def, ms)
+    for z in pairs:
+        lo: -(abs(F(z))) <= F(z) = arith
+    for z in pairs:
+        up: F(z) <= abs(F(z)) = arith
+    dm = L.lebesgue_integral_dominated(hA, rv, lo, up)
+    return dm
