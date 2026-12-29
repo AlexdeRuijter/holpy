@@ -1972,6 +1972,591 @@ def uniformly_integrable_add(D: Set[Set[a]], m: "'a set ⇒ real", X: "'i ⇒ 'a
     hm: all(implies(0 < e, any((0 < c) and all(implies(has_lebesgue_integral(D, m, lambda w: min(abs(Z(i, w)), c), r), r <= e) for i in idx for r in real) for c in real)) for e in real) = auto(ex6)
     return modes_ui_of_min(h, hi, hb, ht, hm)
 
+
+@theorem(theory='convergence_modes')
+def uniformly_integrable_small_sets(D: Set[Set[a]], m: "'a set ⇒ real", X: "'i ⇒ 'a ⇒ real", e: real):
+    "On sets of small measure the integrals of a uniformly integrable family are uniformly small (Tao, Exercise 1.5.11)."
+    h, hu, ep = given(is_measure(D, m), uniformly_integrable(D, m, X), 0 < e)
+    show(any((0 < d) and all(implies(A in D, implies(m(A) <= d, implies(has_lebesgue_integral(D, m, lambda w: abs(X(i, w)) if w in A else 0, r), r <= e))) for i in idx for A in sets for r in real) for d in real))
+    p = modes_ui_parts(hu)
+    p1 = L.conjD1(p)
+    p3 = L.conjD1(L.conjD2(L.conjD2(p)))
+    e2: 0 < e / 2 = linarith(ep)
+    x3 = p3(e / 2)
+    ex3: any((0 < c) and all(implies(has_lebesgue_integral(D, m, lambda w: abs(X(i, w)) if c <= abs(X(i, w)) else 0, r), r <= e / 2) for i in idx for r in real) for c in real) = by(x3, e2)
+    c, hc = choose(ex3)
+    cp: 0 < c = L.conjD1(hc)
+    ct = L.conjD2(hc)
+    c0: 0 <= c = linarith(cp)
+    sf = modes_small_factor(e2, c0)
+    k, hk = choose(sf)
+    kp: 0 < k = L.conjD1(hk)
+    kc: k * c <= e / 2 = L.conjD2(hk)
+    for i in idx:
+        x1: any(has_lebesgue_integral(D, m, X(i), r) for r in real) = p1(i)
+        r0, h0 = choose(x1)
+        ab = L.lebesgue_integral_abs(h0)
+        s, hs = choose(ab)
+        ha: has_lebesgue_integral(D, m, lambda w: abs(X(i, w)), s) = L.conjD1(hs)
+        ti = modes_tail_integral(ha, c=c)
+        t, htt = choose(L.conjD1(ti))
+        te: t <= e / 2 = by(ct(i, t), htt)
+        for A in sets:
+            for r in real:
+                if A in D:
+                    hA: A in D
+                    if m(A) <= k:
+                        hm: m(A) <= k
+                        ind = L.lebesgue_integral_indicator(h, hA, c0)
+                        sm = L.lebesgue_integral_add(htt, ind)
+                        if has_lebesgue_integral(D, m, lambda w: abs(X(i, w)) if w in A else 0, r):
+                            hr: has_lebesgue_integral(D, m, lambda w: abs(X(i, w)) if w in A else 0, r)
+                            for w in a:
+                                z: 0 <= abs(X(i, w)) = L.real_abs_pos
+                                th = modes_part_nonneg(x=abs(X(i, w)), P=c <= abs(X(i, w)))
+                                x0: 0 <= (abs(X(i, w)) if c <= abs(X(i, w)) else 0) = by(th, z)
+                                if w in A:
+                                    wa: w in A
+                                    v: (abs(X(i, w)) if w in A else 0) == abs(X(i, w)) = L.if_P1(wa)
+                                    u: (c if w in A else 0) == c = L.if_P1(wa)
+                                    if c <= abs(X(i, w)):
+                                        big: c <= abs(X(i, w))
+                                        u2: (abs(X(i, w)) if c <= abs(X(i, w)) else 0) == abs(X(i, w)) = L.if_P1(big)
+                                        p1a: (abs(X(i, w)) if w in A else 0) <= (abs(X(i, w)) if c <= abs(X(i, w)) else 0) + (c if w in A else 0) = linarith(v, u, u2, c0)
+                                    else:
+                                        nb: ~(c <= abs(X(i, w)))
+                                        p1a: (abs(X(i, w)) if w in A else 0) <= (abs(X(i, w)) if c <= abs(X(i, w)) else 0) + (c if w in A else 0) = linarith(v, u, nb, x0)
+                                    p0: (abs(X(i, w)) if w in A else 0) <= (abs(X(i, w)) if c <= abs(X(i, w)) else 0) + (c if w in A else 0) = p1a
+                                else:
+                                    nwa: ~(w in A)
+                                    v: (abs(X(i, w)) if w in A else 0) == 0 = L.if_not_P1(nwa)
+                                    u: (c if w in A else 0) == 0 = L.if_not_P1(nwa)
+                                    p0: (abs(X(i, w)) if w in A else 0) <= (abs(X(i, w)) if c <= abs(X(i, w)) else 0) + (c if w in A else 0) = linarith(v, u, x0)
+                                pw: (abs(X(i, w)) if w in A else 0) <= (abs(X(i, w)) if c <= abs(X(i, w)) else 0) + (c if w in A else 0) = p0
+                            le: r <= t + c * m(A) = L.lebesgue_integral_mono(hr, sm, pw)
+                            mm: c * m(A) <= k * c = by(arith, hm, cp)
+                            re: r <= e = linarith(le, mm, kc, te)
+                q: implies(A in D, implies(m(A) <= k, implies(has_lebesgue_integral(D, m, lambda w: abs(X(i, w)) if w in A else 0, r), r <= e))) = auto(re)
+    al: all(implies(A in D, implies(m(A) <= k, implies(has_lebesgue_integral(D, m, lambda w: abs(X(i, w)) if w in A else 0, r), r <= e))) for i in idx for A in sets for r in real) = auto(q)
+    return by(L.conjI(kp, al), witness=k)
+
+
+@theorem(theory='convergence_modes')
+def modes_null_bound(r: "nat ⇒ real"):
+    "A null sequence is eventually below every positive number."
+    lim = given(seq_lim(r, 0))
+    show(all(implies(0 < e, any(all(implies(N <= n, r(n) <= e) for n in nat) for N in nat)) for e in real))
+    ul = L.seq_lim_def(lim)
+    for e in real:
+        if 0 < e:
+            ep: 0 < e
+            ux = ul(e)
+            near: any(all(implies(N <= n, abs(r(n) - 0) < e) for n in nat) for N in nat) = by(ux, ep)
+            N, hN = choose(near)
+            for n in nat:
+                if N <= n:
+                    ge: N <= n
+                    y: abs(r(n) - 0) < e = by(hN, ge)
+                    v: r(n) <= e = by(arith, y)
+                q: implies(N <= n, r(n) <= e) = auto(v)
+            al: all(implies(N <= n, r(n) <= e) for n in nat) = auto(q)
+            ex: any(all(implies(N <= n, r(n) <= e) for n in nat) for N in nat) = by(al, witness=N)
+    return auto(ex)
+
+
+@theorem(theory='convergence_modes')
+def modes_ui_of_null(D: Set[Set[a]], m: "'a set ⇒ real", Y: "nat ⇒ 'a ⇒ real", r: "nat ⇒ real"):
+    "A sequence whose integrals of the absolute value tend to zero is uniformly integrable."
+    h, hi, hr, lim = given(is_measure(D, m), all(any(has_lebesgue_integral(D, m, Y(n), s) for s in real) for n in nat),
+        all(has_lebesgue_integral(D, m, lambda w: abs(Y(n, w)), r(n)) for n in nat), seq_lim(r, 0))
+    show(uniformly_integrable(D, m, Y))
+
+    def V(n: nat, w: a):
+        return abs(Y(n, w))
+
+    for n in nat:
+        vn: has_lebesgue_integral(D, m, V(n), r(n)) = by(hr(n))
+        for w in a:
+            nn0: 0 <= abs(Y(n, w)) = L.real_abs_pos
+    vns: all(has_lebesgue_integral(D, m, V(n), r(n)) for n in nat) = auto(vn)
+    near: all(implies(0 < e, any(all(implies(N <= n, r(n) <= e) for n in nat) for N in nat)) for e in real) = modes_null_bound(lim)
+    for e in real:
+        if 0 < e:
+            ep: 0 < e
+            x0: any(all(implies(N <= n, r(n) <= e) for n in nat) for N in nat) = by(near(e), ep)
+            N, hN = choose(x0)
+
+            def G(w: a):
+                return psum(lambda n: abs(Y(n, w)), N)
+
+            gi0: has_lebesgue_integral(D, m, lambda w: psum(lambda n: V(n, w), N), psum(r, N)) = L.ae_psum_integral(h, vns)
+            gi: has_lebesgue_integral(D, m, G, psum(r, N)) = by(gi0)
+            ab = L.lebesgue_integral_abs(gi)
+            g, hg = choose(ab)
+            ga: has_lebesgue_integral(D, m, lambda w: abs(G(w)), g) = L.conjD1(hg)
+            t1 = modes_one_tail(ga, ep)
+            c, hc = choose(t1)
+            cp: 0 < c = L.conjD1(hc)
+            ct = L.conjD2(hc)
+            t2 = modes_one_small(ga, ep)
+            d, hd = choose(t2)
+            dp: 0 < d = L.conjD1(hd)
+            dt = L.conjD2(hd)
+            ti = modes_tail_integral(ga, c=c)
+            tg, htg = choose(L.conjD1(ti))
+            tge: tg <= e = by(ct(tg), htg)
+            d0: 0 <= d = linarith(dp)
+            mi = modes_min_integral(ga, d0)
+            sg, hsg = choose(mi)
+            sge: sg <= e = by(dt(sg), hsg)
+            for n in nat:
+                for w in a:
+                    z: 0 <= abs(Y(n, w)) = L.real_abs_pos
+                    for j in nat:
+                        zj: 0 <= abs(Y(j, w)) = L.real_abs_pos
+                    nn: all(0 <= abs(Y(j, w)) for j in nat) = auto(zj)
+                    if n < N:
+                        lt: n < N
+                        th = modes_term_le_psum(u=Fn[nat, real](lambda j: abs(Y(j, w))), k=n, n=N)
+                        u1: abs(Y(n, w)) <= psum(lambda j: abs(Y(j, w)), N) = by(th, nn, lt)
+                        u2: abs(Y(n, w)) <= abs(G(w)) = by(arith, u1)
+                    q: implies(n < N, abs(Y(n, w)) <= abs(G(w))) = auto(u2)
+                under: all(implies(n < N, abs(Y(n, w)) <= abs(G(w))) for w in a) = auto(q)
+                for s in real:
+                    if has_lebesgue_integral(D, m, lambda w: abs(Y(n, w)) if c <= abs(Y(n, w)) else 0, s):
+                        hs: has_lebesgue_integral(D, m, lambda w: abs(Y(n, w)) if c <= abs(Y(n, w)) else 0, s)
+                        if n < N:
+                            lt: n < N
+                            for w in a:
+                                le0: abs(Y(n, w)) <= abs(G(w)) = by(under(w), lt)
+                                z: 0 <= abs(Y(n, w)) = L.real_abs_pos
+                                z2: 0 <= abs(G(w)) = L.real_abs_pos
+                                if c <= abs(Y(n, w)):
+                                    big: c <= abs(Y(n, w))
+                                    big2: c <= abs(G(w)) = linarith(big, le0)
+                                    v1: (abs(Y(n, w)) if c <= abs(Y(n, w)) else 0) == abs(Y(n, w)) = L.if_P1(big)
+                                    v2: (abs(G(w)) if c <= abs(G(w)) else 0) == abs(G(w)) = L.if_P1(big2)
+                                    p0: (abs(Y(n, w)) if c <= abs(Y(n, w)) else 0) <= (abs(G(w)) if c <= abs(G(w)) else 0) = linarith(v1, v2, le0)
+                                else:
+                                    nb: ~(c <= abs(Y(n, w)))
+                                    v1: (abs(Y(n, w)) if c <= abs(Y(n, w)) else 0) == 0 = L.if_not_P1(nb)
+                                    th2 = modes_part_nonneg(x=abs(G(w)), P=c <= abs(G(w)))
+                                    y0: 0 <= (abs(G(w)) if c <= abs(G(w)) else 0) = by(th2, z2)
+                                    p0: (abs(Y(n, w)) if c <= abs(Y(n, w)) else 0) <= (abs(G(w)) if c <= abs(G(w)) else 0) = linarith(v1, y0)
+                                pw: (abs(Y(n, w)) if c <= abs(Y(n, w)) else 0) <= (abs(G(w)) if c <= abs(G(w)) else 0) = p0
+                            le: s <= tg = L.lebesgue_integral_mono(hs, htg, pw)
+                            se0: s <= e = linarith(le, tge)
+                        else:
+                            ge: ~(n < N)
+                            ge2: N <= n = by(arith, ge)
+                            re: r(n) <= e = by(hN(n), ge2)
+                            for w in a:
+                                z: 0 <= abs(Y(n, w)) = L.real_abs_pos
+                                if c <= abs(Y(n, w)):
+                                    big: c <= abs(Y(n, w))
+                                    v1: (abs(Y(n, w)) if c <= abs(Y(n, w)) else 0) == abs(Y(n, w)) = L.if_P1(big)
+                                    p1: (abs(Y(n, w)) if c <= abs(Y(n, w)) else 0) <= abs(Y(n, w)) = linarith(v1)
+                                else:
+                                    nb: ~(c <= abs(Y(n, w)))
+                                    v1: (abs(Y(n, w)) if c <= abs(Y(n, w)) else 0) == 0 = L.if_not_P1(nb)
+                                    p1: (abs(Y(n, w)) if c <= abs(Y(n, w)) else 0) <= abs(Y(n, w)) = linarith(v1, z)
+                                pw: (abs(Y(n, w)) if c <= abs(Y(n, w)) else 0) <= abs(Y(n, w)) = p1
+                            le: s <= r(n) = L.lebesgue_integral_mono(hs, hr(n), pw)
+                            se0: s <= e = linarith(le, re)
+                        se: s <= e = se0
+                    q2: implies(has_lebesgue_integral(D, m, lambda w: abs(Y(n, w)) if c <= abs(Y(n, w)) else 0, s), s <= e) = auto(se)
+                for s in real:
+                    if has_lebesgue_integral(D, m, lambda w: min(abs(Y(n, w)), d), s):
+                        hs: has_lebesgue_integral(D, m, lambda w: min(abs(Y(n, w)), d), s)
+                        if n < N:
+                            lt: n < N
+                            for w in a:
+                                le0: abs(Y(n, w)) <= abs(G(w)) = by(under(w), lt)
+                                pw: min(abs(Y(n, w)), d) <= min(abs(G(w)), d) = by(arith, le0)
+                            le: s <= sg = L.lebesgue_integral_mono(hs, hsg, pw)
+                            se0: s <= e = linarith(le, sge)
+                        else:
+                            ge: ~(n < N)
+                            ge2: N <= n = by(arith, ge)
+                            re: r(n) <= e = by(hN(n), ge2)
+                            for w in a:
+                                pw: min(abs(Y(n, w)), d) <= abs(Y(n, w)) = by(arith)
+                            le: s <= r(n) = L.lebesgue_integral_mono(hs, hr(n), pw)
+                            se0: s <= e = linarith(le, re)
+                        se: s <= e = se0
+                    q3: implies(has_lebesgue_integral(D, m, lambda w: min(abs(Y(n, w)), d), s), s <= e) = auto(se)
+            a1: all(implies(has_lebesgue_integral(D, m, lambda w: abs(Y(n, w)) if c <= abs(Y(n, w)) else 0, s), s <= e) for n in nat for s in real) = auto(q2)
+            a2: all(implies(has_lebesgue_integral(D, m, lambda w: min(abs(Y(n, w)), d), s), s <= e) for n in nat for s in real) = auto(q3)
+            e1x: any((0 < c) and all(implies(has_lebesgue_integral(D, m, lambda w: abs(Y(n, w)) if c <= abs(Y(n, w)) else 0, s), s <= e) for n in nat for s in real) for c in real) = by(L.conjI(cp, a1), witness=c)
+            e2x: any((0 < c) and all(implies(has_lebesgue_integral(D, m, lambda w: min(abs(Y(n, w)), c), s), s <= e) for n in nat for s in real) for c in real) = by(L.conjI(dp, a2), witness=d)
+    ht: all(implies(0 < e, any((0 < c) and all(implies(has_lebesgue_integral(D, m, lambda w: abs(Y(n, w)) if c <= abs(Y(n, w)) else 0, s), s <= e) for n in nat for s in real) for c in real)) for e in real) = auto(e1x)
+    hm: all(implies(0 < e, any((0 < c) and all(implies(has_lebesgue_integral(D, m, lambda w: min(abs(Y(n, w)), c), s), s <= e) for n in nat for s in real) for c in real)) for e in real) = auto(e2x)
+    one: 0 < real(1) = linarith
+    y0: any(all(implies(N <= n, r(n) <= 1) for n in nat) for N in nat) = by(near(1), one)
+    N, hN = choose(y0)
+    gi0: has_lebesgue_integral(D, m, lambda w: psum(lambda n: V(n, w), N), psum(r, N)) = L.ae_psum_integral(h, vns)
+
+    def H(w: a):
+        return psum(lambda n: abs(Y(n, w)), N)
+
+    gi: has_lebesgue_integral(D, m, H, psum(r, N)) = by(gi0)
+    for n in nat:
+        for s in real:
+            if has_lebesgue_integral(D, m, lambda w: abs(Y(n, w)), s):
+                hs: has_lebesgue_integral(D, m, lambda w: abs(Y(n, w)), s)
+                sr: s == r(n) = L.lebesgue_integral_unique(hs, hr(n))
+                if n < N:
+                    lt: n < N
+                    for w in a:
+                        for j in nat:
+                            zj: 0 <= abs(Y(j, w)) = L.real_abs_pos
+                        nn: all(0 <= abs(Y(j, w)) for j in nat) = auto(zj)
+                        th = modes_term_le_psum(u=Fn[nat, real](lambda j: abs(Y(j, w))), k=n, n=N)
+                        pw: abs(Y(n, w)) <= H(w) = by(th, nn, lt)
+                    le: s <= psum(r, N) = L.lebesgue_integral_mono(hs, gi, pw)
+                    b0: s <= max(1, psum(r, N)) = by(arith, le)
+                else:
+                    ge: ~(n < N)
+                    ge2: N <= n = by(arith, ge)
+                    re: r(n) <= 1 = by(hN(n), ge2)
+                    b0: s <= max(1, psum(r, N)) = by(arith, sr, re)
+                sb: s <= max(1, psum(r, N)) = b0
+            q4: implies(has_lebesgue_integral(D, m, lambda w: abs(Y(n, w)), s), s <= max(1, psum(r, N))) = auto(sb)
+    hb: all(implies(has_lebesgue_integral(D, m, lambda w: abs(Y(n, w)), s), s <= max(1, psum(r, N))) for n in nat for s in real) = auto(q4)
+    return modes_ui_of_min(h, hi, hb, ht, hm)
+
+
+@theorem(theory='convergence_modes')
+def modes_lim_of_le(r: "nat ⇒ real"):
+    "A limit at zero with a non-strict bound."
+    near = given(all(implies(0 < e, any(all(implies(N <= n, abs(r(n) - 0) <= e) for n in nat) for N in nat)) for e in real))
+    show(seq_lim(r, 0))
+    for e in real:
+        if 0 < e:
+            ep: 0 < e
+            e2: 0 < e / 2 = linarith(ep)
+            x0 = near(e / 2)
+            x1: any(all(implies(N <= n, abs(r(n) - 0) <= e / 2) for n in nat) for N in nat) = by(x0, e2)
+            N, hN = choose(x1)
+            for n in nat:
+                if N <= n:
+                    ge: N <= n
+                    y: abs(r(n) - 0) <= e / 2 = by(hN(n), ge)
+                    v: abs(r(n) - 0) < e = by(arith, y, ep)
+                q: implies(N <= n, abs(r(n) - 0) < e) = auto(v)
+            al: all(implies(N <= n, abs(r(n) - 0) < e) for n in nat) = auto(q)
+            ex: any(all(implies(N <= n, abs(r(n) - 0) < e) for n in nat) for N in nat) = by(al, witness=N)
+    g: all(implies(0 < e, any(all(implies(N <= n, abs(r(n) - 0) < e) for n in nat) for N in nat)) for e in real) = auto(ex)
+    return by(L.seq_lim_def, g)
+
+
+@theorem(theory='convergence_modes')
+def modes_abs_integral_nonneg(D: Set[Set[a]], m: "'a set ⇒ real", Y: "'a ⇒ real", r: real):
+    "The integral of an absolute value is not negative."
+    hr = given(has_lebesgue_integral(D, m, lambda w: abs(Y(w)), r))
+    show(0 <= r)
+    zi = L.lebesgue_integral_scale(hr, c=real(0))
+    for w in a:
+        z: 0 <= abs(Y(w)) = L.real_abs_pos
+        pw: real(0) * abs(Y(w)) <= abs(Y(w)) = by(arith, z)
+    le: real(0) * r <= r = L.lebesgue_integral_mono(zi, hr, pw)
+    return by(arith, le)
+
+
+@theorem(theory='convergence_modes')
+def modes_min_one(D: Set[Set[a]], m: "'a set ⇒ real", Y: "nat ⇒ 'a ⇒ real", n: nat, v: real, c: real, e: real):
+    "The truncated integral of one member of a family is bounded by the family bound."
+    hv, c0, ct = given(has_lebesgue_integral(D, m, lambda w: abs(Y(n, w)), v), 0 <= c,
+        all(implies(has_lebesgue_integral(D, m, lambda w: min(abs(Y(i, w)), c), s), s <= e) for i in nat for s in real))
+    show(any((has_lebesgue_integral(D, m, lambda w: min(abs(Y(n, w)), c), s) and s <= e) for s in real))
+    mi = modes_min_integral(hv, c0)
+    s, hs = choose(mi)
+    b: s <= e = by(ct(n, s), hs)
+    return by(L.conjI(hs, b), witness=s)
+
+
+@theorem(theory='convergence_modes')
+def modes_set_integral(D: Set[Set[a]], m: "'a set ⇒ real", X: "'a ⇒ real", v: real, A: Set[a]):
+    "The integral of the absolute value over a set of finite measure exists."
+    h, hv, hA = given(is_measure(D, m), has_lebesgue_integral(D, m, lambda w: abs(X(w)), v), A in D)
+    show(any(has_lebesgue_integral(D, m, lambda w: abs(X(w)) if w in A else 0, s) for s in real))
+    am: A in measurable_sets(D) = L.measure_measurable_finite(h, hA)
+    return L.lint_restrict(hv, am)
+
+
+@theorem(theory='convergence_modes')
+def modes_ui_null(D: Set[Set[a]], m: "'a set ⇒ real", Y: "nat ⇒ 'a ⇒ real"):
+    "A uniformly integrable sequence that tends to zero in measure has integrals of the absolute value tending to zero."
+    h, hu, lvl = given(is_measure(D, m), uniformly_integrable(D, m, Y),
+        all(implies(0 < e, any(all(implies(N <= n, {w for w in a if e <= abs(Y(n, w))} in D) for n in nat) for N in nat) and seq_lim(lambda n: m({w for w in a if e <= abs(Y(n, w))}), 0)) for e in real))
+    show(any(all(has_lebesgue_integral(D, m, lambda w: abs(Y(n, w)), r(n)) for n in nat) and seq_lim(r, 0) for r in coeffs))
+    p = modes_ui_parts(hu)
+    p1 = L.conjD1(p)
+    for n in nat:
+        x1: any(has_lebesgue_integral(D, m, Y(n), s) for s in real) = p1(n)
+        r0, h0 = choose(x1)
+        ab = L.lebesgue_integral_abs(h0)
+        s0, hs0 = choose(ab)
+        ha: has_lebesgue_integral(D, m, lambda w: abs(Y(n, w)), s0) = L.conjD1(hs0)
+        ex: any(has_lebesgue_integral(D, m, lambda w: abs(Y(n, w)), s) for s in real) = by(ha, witness=s0)
+    pick: any(all(has_lebesgue_integral(D, m, lambda w: abs(Y(n, w)), r(n)) for n in nat) for r in coeffs) = by(L.skolem_thm, ex)
+    r, hr = choose(pick)
+    for e in real:
+        if 0 < e:
+            ep: 0 < e
+            e2: 0 < e / 2 = linarith(ep)
+            t1 = modes_ui_min(h, hu, e2)
+            c, hcc = choose(t1)
+            cp: 0 < c = L.conjD1(hcc)
+            ct = L.conjD2(hcc)
+            t2 = uniformly_integrable_small_sets(h, hu, e2)
+            d, hd = choose(t2)
+            dp: 0 < d = L.conjD1(hd)
+            dt = L.conjD2(hd)
+            lc = lvl(c)
+            lcc: any(all(implies(N <= n, {w for w in a if c <= abs(Y(n, w))} in D) for n in nat) for N in nat) and seq_lim(lambda n: m({w for w in a if c <= abs(Y(n, w))}), 0) = by(lc, cp)
+            N1, inD = choose(L.conjD1(lcc))
+            lim0 = L.conjD2(lcc)
+            x0 = modes_null_bound(lim0)
+            x1 = x0(d)
+            x2: any(all(implies(N <= n, m({w for w in a if c <= abs(Y(n, w))}) <= d) for n in nat) for N in nat) = by(x1, dp)
+            N2, hN = choose(x2)
+            for n in nat:
+                if N1 + N2 <= n:
+                    ge: N1 + N2 <= n
+                    g1: N1 <= n = by(arith, ge)
+                    g2: N2 <= n = by(arith, ge)
+                    mle: m({w for w in a if c <= abs(Y(n, w))}) <= d = by(hN(n), g2)
+                    hA: {w for w in a if c <= abs(Y(n, w))} in D = by(inD(n), g1)
+                    mi: any((has_lebesgue_integral(D, m, lambda w: min(abs(Y(n, w)), c), s) and s <= e / 2) for s in real) = by(modes_min_one(hr(n), L.real_lt_imp_le(cp), ct))
+                    s1, hs1 = choose(mi)
+                    h1: has_lebesgue_integral(D, m, lambda w: min(abs(Y(n, w)), c), s1) = L.conjD1(hs1)
+                    b1: s1 <= e / 2 = L.conjD2(hs1)
+                    si = modes_set_integral(h, hr(n), hA)
+                    s2, h2 = choose(si)
+                    b2: s2 <= e / 2 = by(dt(n, {w for w in a if c <= abs(Y(n, w))}, s2), hA, mle, h2)
+                    sm = L.lebesgue_integral_add(h1, h2)
+                    for w in a:
+                        z: 0 <= abs(Y(n, w)) = L.real_abs_pos
+                        if c <= abs(Y(n, w)):
+                            big: c <= abs(Y(n, w))
+                            mc: (w in {w for w in a if c <= abs(Y(n, w))}) == (c <= abs(Y(n, w))) = L.member_collect
+                            wa: w in {w for w in a if c <= abs(Y(n, w))} = by(mc, big)
+                            v: (abs(Y(n, w)) if w in {w for w in a if c <= abs(Y(n, w))} else 0) == abs(Y(n, w)) = L.if_P1(wa)
+                            mn: 0 <= min(abs(Y(n, w)), c) = by(arith, z, cp)
+                            p0: abs(Y(n, w)) <= min(abs(Y(n, w)), c) + (abs(Y(n, w)) if w in {w for w in a if c <= abs(Y(n, w))} else 0) = linarith(v, mn)
+                        else:
+                            nb: ~(c <= abs(Y(n, w)))
+                            mc: (w in {w for w in a if c <= abs(Y(n, w))}) == (c <= abs(Y(n, w))) = L.member_collect
+                            nwa: ~(w in {w for w in a if c <= abs(Y(n, w))}) = by(mc, nb)
+                            v: (abs(Y(n, w)) if w in {w for w in a if c <= abs(Y(n, w))} else 0) == 0 = L.if_not_P1(nwa)
+                            le0: abs(Y(n, w)) <= c = by(arith, nb)
+                            mn: min(abs(Y(n, w)), c) == abs(Y(n, w)) = by(arith, le0)
+                            p0: abs(Y(n, w)) <= min(abs(Y(n, w)), c) + (abs(Y(n, w)) if w in {w for w in a if c <= abs(Y(n, w))} else 0) = linarith(v, mn)
+                        pw: abs(Y(n, w)) <= min(abs(Y(n, w)), c) + (abs(Y(n, w)) if w in {w for w in a if c <= abs(Y(n, w))} else 0) = p0
+                    le: r(n) <= s1 + s2 = L.lebesgue_integral_mono(hr(n), sm, pw)
+                    fin: r(n) <= e = linarith(le, b1, b2)
+                    y0: 0 <= r(n) = modes_abs_integral_nonneg(hr(n))
+                    y: abs(r(n) - 0) <= e = by(arith, fin, y0)
+                q: implies(N1 + N2 <= n, abs(r(n) - 0) <= e) = auto(y)
+            al: all(implies(N1 + N2 <= n, abs(r(n) - 0) <= e) for n in nat) = auto(q)
+            near0: any(all(implies(N <= n, abs(r(n) - 0) <= e) for n in nat) for N in nat) = by(al, witness=N1 + N2)
+    nr: all(implies(0 < e, any(all(implies(N <= n, abs(r(n) - 0) <= e) for n in nat) for N in nat)) for e in real) = auto(near0)
+    lim: seq_lim(r, 0) = by(modes_lim_of_le, nr)
+    return by(L.conjI(hr, lim), witness=r)
+
+
+@theorem(theory='convergence_modes')
+def modes_ui_cong(D: Set[Set[a]], m: "'a set ⇒ real", X: "nat ⇒ 'a ⇒ real", W: "nat ⇒ 'a ⇒ real"):
+    "Pointwise equal families are uniformly integrable together."
+    hu, eq = given(uniformly_integrable(D, m, X), all(X(n, w) == W(n, w) for n in nat for w in a))
+    show(uniformly_integrable(D, m, W))
+    for n in nat:
+        for w in a:
+            p: X(n, w) == W(n, w) = by(eq(n, w))
+        ew: all(X(n, w) == W(n, w) for w in a) = auto(p)
+        f: X(n) == W(n) = L.extension(ew)
+    g: all(X(n) == W(n) for n in nat) = auto(f)
+    q: X == W = L.extension(g)
+    return by(q, hu)
+
+
+@theorem(theory='convergence_modes')
+def modes_ui_constant(D: Set[Set[a]], m: "'a set ⇒ real", Z: "'a ⇒ real"):
+    "One integrable function repeated along the natural numbers is uniformly integrable."
+    h, hz = given(is_measure(D, m), any(has_lebesgue_integral(D, m, Z, z) for z in real))
+    show(uniformly_integrable(D, m, Fn[nat, a, real](lambda n, w: Z(w))))
+    z, hzz = choose(hz)
+    ab = L.lebesgue_integral_abs(hzz)
+    g, hg = choose(ab)
+    ha: has_lebesgue_integral(D, m, lambda w: abs(Z(w)), g) = L.conjD1(hg)
+    for w in a:
+        le: abs(Z(w)) <= abs(Z(w)) = by(arith)
+    pt: all(abs(Z(w)) <= abs(Z(w)) for w in a) = auto(le)
+    ae: almost_everywhere(D, m, lambda w: abs(Z(w)) <= abs(Z(w))) = L.ae_all(h, pt)
+    zl: has_lebesgue_integral(D, m, lambda w: Z(w), z) = by(hzz)
+    zx: any(has_lebesgue_integral(D, m, lambda w: Z(w), r) for r in real) = by(zl, witness=z)
+    for n in nat:
+        x: any(has_lebesgue_integral(D, m, lambda w: Z(w), r) for r in real) = zx
+        y: almost_everywhere(D, m, lambda w: abs(Z(w)) <= abs(Z(w))) = ae
+    xa: all(any(has_lebesgue_integral(D, m, lambda w: Z(w), r) for r in real) for n in nat) = auto(x)
+    ya: all(almost_everywhere(D, m, lambda w: abs(Z(w)) <= abs(Z(w))) for n in nat) = auto(y)
+    return uniformly_integrable_dominated(ha, xa, ya)
+
+
+@theorem(theory='convergence_modes')
+def modes_vitali_forward(D: Set[Set[a]], m: "'a set ⇒ real", X: "nat ⇒ 'a ⇒ real", Z: "'a ⇒ real"):
+    "Convergence in L^1 to an integrable function makes the sequence uniformly integrable."
+    h, hz, l1 = given(is_measure(D, m), any(has_lebesgue_integral(D, m, Z, z) for z in real), converges_in_l1(D, m, X, Z))
+    show(uniformly_integrable(D, m, X))
+    d0 = L.converges_in_l1_def(l1)
+    hi = L.conjD1(d0)
+    r, hr = choose(L.conjD2(d0))
+    r1 = L.conjD1(hr)
+    lim = L.conjD2(hr)
+
+    def Y(n: nat, w: a):
+        return X(n, w) - Z(w)
+
+    for n in nat:
+        x: any(has_lebesgue_integral(D, m, Y(n), s) for s in real) = by(hi(n))
+        y: has_lebesgue_integral(D, m, lambda w: abs(Y(n, w)), r(n)) = by(r1(n))
+    xa: all(any(has_lebesgue_integral(D, m, Y(n), s) for s in real) for n in nat) = auto(x)
+    ya: all(has_lebesgue_integral(D, m, lambda w: abs(Y(n, w)), r(n)) for n in nat) = auto(y)
+    uy = modes_ui_of_null(h, xa, ya, lim)
+    uz: uniformly_integrable(D, m, Fn[nat, a, real](lambda n, w: Z(w))) = modes_ui_constant(h, hz)
+    ua = uniformly_integrable_add(h, uy, uz, X=Fn[nat, a, real](lambda n, w: X(n, w) - Z(w)), Y=Fn[nat, a, real](lambda n, w: Z(w)))
+    for n in nat:
+        for w in a:
+            e1: (X(n, w) - Z(w)) + Z(w) == X(n, w) = by(arith)
+    eq: all((X(n, w) - Z(w)) + Z(w) == X(n, w) for n in nat for w in a) = auto(e1)
+    return modes_ui_cong(ua, eq)
+
+
+@theorem(theory='convergence_modes')
+def modes_seq_lim_abs(u: "nat ⇒ real", l: real):
+    "The absolute values of a convergent sequence converge."
+    lim = given(seq_lim(u, l))
+    show(seq_lim(lambda n: abs(u(n)), abs(l)))
+    ul = L.seq_lim_def(lim)
+    for e in real:
+        if 0 < e:
+            ep: 0 < e
+            ux = ul(e)
+            near: any(all(implies(N <= n, abs(u(n) - l) < e) for n in nat) for N in nat) = by(ux, ep)
+            N, hN = choose(near)
+            for n in nat:
+                if N <= n:
+                    ge: N <= n
+                    y: abs(u(n) - l) < e = by(hN, ge)
+                    v: abs(abs(u(n)) - abs(l)) < e = by(arith, y)
+                q: implies(N <= n, abs(abs(u(n)) - abs(l)) < e) = auto(v)
+            al: all(implies(N <= n, abs(abs(u(n)) - abs(l)) < e) for n in nat) = auto(q)
+            ex: any(all(implies(N <= n, abs(abs(u(n)) - abs(l)) < e) for n in nat) for N in nat) = by(al, witness=N)
+    g: all(implies(0 < e, any(all(implies(N <= n, abs(abs(u(n)) - abs(l)) < e) for n in nat) for N in nat)) for e in real) = auto(ex)
+    return by(L.seq_lim_def, g)
+
+
+@theorem(theory='convergence_modes')
+def modes_vitali_backward(D: Set[Set[a]], m: "'a set ⇒ real", X: "nat ⇒ 'a ⇒ real", Z: "'a ⇒ real"):
+    "A uniformly integrable sequence that converges in measure converges in L^1 to an integrable function."
+    h, hu, rz, hc = given(is_measure(D, m), uniformly_integrable(D, m, X), random_var(measurable_sets(D), Z), converges_in_measure(D, m, X, Z))
+    show(any(has_lebesgue_integral(D, m, Z, z) for z in real) and converges_in_l1(D, m, X, Z))
+    sg = L.sigma_algebra_measurable_sets(h)
+    p = modes_ui_parts(hu)
+    p1 = L.conjD1(p)
+    b, hb = choose(L.conjD1(L.conjD2(p)))
+    rs = riesz_subsequence(h, hc)
+    r, hr = choose(rs)
+    ae: almost_everywhere(D, m, lambda w: seq_lim(lambda k: X(r(k), w), Z(w))) = L.conjD2(L.conjD2(hr))
+    for k in nat:
+        x1: any(has_lebesgue_integral(D, m, X(r(k)), s) for s in real) = p1(r(k))
+        r0, h0 = choose(x1)
+        ab = L.lebesgue_integral_abs(h0)
+        s0, hs0 = choose(ab)
+        ha: has_lebesgue_integral(D, m, lambda w: abs(X(r(k), w)), s0) = L.conjD1(hs0)
+        ex: any(has_lebesgue_integral(D, m, lambda w: abs(X(r(k), w)), s) for s in real) = by(ha, witness=s0)
+    pick: any(all(has_lebesgue_integral(D, m, lambda w: abs(X(r(k), w)), q(k)) for k in nat) for q in coeffs) = by(L.skolem_thm, ex)
+    q, hq = choose(pick)
+    for k in nat:
+        for w in a:
+            z0: 0 <= abs(X(r(k), w)) = L.real_abs_pos
+        zz: all(0 <= abs(X(r(k), w)) for w in a) = auto(z0)
+        za: almost_everywhere(D, m, lambda w: 0 <= abs(X(r(k), w))) = L.ae_all(h, zz)
+    pos: all(almost_everywhere(D, m, lambda w: 0 <= abs(X(r(k), w))) for k in nat) = auto(za)
+    az: random_var(measurable_sets(D), lambda w: abs(Z(w))) = L.rv_abs(sg, rz)
+    for w in a:
+        if seq_lim(lambda k: X(r(k), w), Z(w)):
+            sl: seq_lim(lambda k: X(r(k), w), Z(w))
+            al: seq_lim(lambda k: abs(X(r(k), w)), abs(Z(w))) = modes_seq_lim_abs(sl)
+        t: implies(seq_lim(lambda k: X(r(k), w), Z(w)), seq_lim(lambda k: abs(X(r(k), w)), abs(Z(w)))) = auto(al)
+    tr: all(implies(seq_lim(lambda k: X(r(k), w), Z(w)), seq_lim(lambda k: abs(X(r(k), w)), abs(Z(w)))) for w in a) = auto(t)
+    lim: almost_everywhere(D, m, lambda w: seq_lim(lambda k: abs(X(r(k), w)), abs(Z(w)))) = L.ae_mono(ae, tr)
+    for d in real:
+        if b < d:
+            bd: b < d
+            for K in nat:
+                qa: has_lebesgue_integral(D, m, lambda w: abs(X(r(K), w)), q(K)) = by(hq(K))
+                imp: implies(has_lebesgue_integral(D, m, lambda w: abs(X(r(K), w)), q(K)), q(K) <= b) = by(hb(r(K), q(K)))
+                qb: q(K) <= b = by(imp, qa)
+                qd: q(K) <= d = linarith(qb, bd)
+                kk: K <= K = by(arith)
+                ex2: any((K <= n) and (q(n) <= d) for n in nat) = by(L.conjI(kk, qd), witness=K)
+            ak: all(any((K <= n) and (q(n) <= d) for n in nat) for K in nat) = auto(ex2)
+        oq: implies(b < d, all(any((K <= n) and (q(n) <= d) for n in nat) for K in nat)) = auto(ak)
+    often: all(implies(b < d, all(any((K <= n) and (q(n) <= d) for n in nat) for K in nat)) for d in real) = auto(oq)
+    ft = L.fatou_limit(h, hq, pos, az, lim, often)
+    z, hz = choose(ft)
+    hza: has_lebesgue_integral(D, m, lambda w: abs(Z(w)), z) = L.conjD1(hz)
+    for w in a:
+        lo: -abs(Z(w)) <= Z(w) = by(arith)
+        hi: Z(w) <= abs(Z(w)) = by(arith)
+    los: all(-abs(Z(w)) <= Z(w) for w in a) = auto(lo)
+    his: all(Z(w) <= abs(Z(w)) for w in a) = auto(hi)
+    iz: any(has_lebesgue_integral(D, m, Z, v) for v in real) = L.lebesgue_integral_dominated(hza, rz, los, his)
+    v, hv = choose(iz)
+    ng = L.lebesgue_integral_neg(hv)
+    nz: any(has_lebesgue_integral(D, m, lambda w: -(Z(w)), t) for t in real) = by(ng, witness=-v)
+    uc = modes_ui_constant(h, nz)
+    ua = uniformly_integrable_add(h, hu, uc, X=X, Y=Fn[nat, a, real](lambda n, w: -(Z(w))))
+    for n in nat:
+        for w in a:
+            e1: X(n, w) + -(Z(w)) == X(n, w) - Z(w) = by(arith)
+    eq: all(X(n, w) + -(Z(w)) == X(n, w) - Z(w) for n in nat for w in a) = auto(e1)
+    uy: uniformly_integrable(D, m, Fn[nat, a, real](lambda n, w: X(n, w) - Z(w))) = modes_ui_cong(ua, eq)
+    d0 = L.converges_in_measure_def(hc)
+    lvl = L.conjD2(d0)
+    nl = modes_ui_null(h, uy, lvl, Y=Fn[nat, a, real](lambda n, w: X(n, w) - Z(w)))
+    s, hs = choose(nl)
+    s1 = L.conjD1(hs)
+    s2 = L.conjD2(hs)
+    for n in nat:
+        x1: any(has_lebesgue_integral(D, m, X(n), t) for t in real) = p1(n)
+        t0, ht = choose(x1)
+        df = L.lebesgue_integral_sub(ht, hv)
+        dx: any(has_lebesgue_integral(D, m, lambda w: X(n, w) - Z(w), t) for t in real) = by(df, witness=t0 - v)
+    dxs: all(any(has_lebesgue_integral(D, m, lambda w: X(n, w) - Z(w), t) for t in real) for n in nat) = auto(dx)
+    ex3: any(all(has_lebesgue_integral(D, m, lambda w: abs(X(n, w) - Z(w)), t(n)) for n in nat) and seq_lim(t, 0) for t in coeffs) = by(L.conjI(s1, s2), witness=s)
+    l1: converges_in_l1(D, m, X, Z) = by(L.converges_in_l1_def, L.conjI(dxs, ex3))
+    return L.conjI(iz, l1)
+
+
+@theorem(theory='convergence_modes')
+def vitali_convergence(D: Set[Set[a]], m: "'a set ⇒ real", X: "nat ⇒ 'a ⇒ real", Z: "'a ⇒ real"):
+    "Vitali's convergence theorem (Tao, Theorem 1.5.13): for integrable X n converging to Z in measure, Z is integrable and X n tends to Z in L^1 exactly when the sequence is uniformly integrable. No finiteness of the measure is needed."
+    h, hi, rz, hc = given(is_measure(D, m), all(any(has_lebesgue_integral(D, m, X(n), s) for s in real) for n in nat),
+        random_var(measurable_sets(D), Z), converges_in_measure(D, m, X, Z))
+    show((any(has_lebesgue_integral(D, m, Z, z) for z in real) and converges_in_l1(D, m, X, Z)) == uniformly_integrable(D, m, X))
+    if any(has_lebesgue_integral(D, m, Z, z) for z in real) and converges_in_l1(D, m, X, Z):
+        hz: any(has_lebesgue_integral(D, m, Z, z) for z in real) and converges_in_l1(D, m, X, Z)
+        fw: uniformly_integrable(D, m, X) = modes_vitali_forward(h, L.conjD1(hz), L.conjD2(hz))
+    f0: implies(any(has_lebesgue_integral(D, m, Z, z) for z in real) and converges_in_l1(D, m, X, Z), uniformly_integrable(D, m, X)) = auto(fw)
+    if uniformly_integrable(D, m, X):
+        hu: uniformly_integrable(D, m, X)
+        bw: any(has_lebesgue_integral(D, m, Z, z) for z in real) and converges_in_l1(D, m, X, Z) = modes_vitali_backward(h, hu, rz, hc)
+    b0: implies(uniformly_integrable(D, m, X), any(has_lebesgue_integral(D, m, Z, z) for z in real) and converges_in_l1(D, m, X, Z)) = auto(bw)
+    return by(auto, f0, b0)
+
 NEW = [
     ('uniformly_integrable', {'name': 'modes_choice_bound', 'ty': 'thm', 'vars': {'N': 'nat ⇒ nat', 'r': 'nat ⇒ nat', 'k': 'nat'}, 'prop': 'r 0 = N 0 + 1 ⟶ (∀n. r (Suc n) = r n + (N (Suc n) + 1)) ⟶ N k ≤ r k'}),
     ('modes_choice_bound', {'name': 'modes_increasing_choice', 'ty': 'thm', 'vars': {'P': 'nat ⇒ nat ⇒ bool'}, 'prop': '(∀k. ∃N. ∀n. N ≤ n ⟶ P k n) ⟶ (∃r. ∀k. r k < r (Suc k) ∧ P k (r k))'}),
@@ -2012,4 +2597,18 @@ NEW = [
     ('modes_ui_of_min', {'name': 'modes_tail_mono', 'ty': 'thm', 'vars': {'D': "'a set set", 'm': "'a set ⇒ real", 'Y': "'a ⇒ real", 'c': 'real', 'd': 'real', 'r': 'real', 's': 'real'}, 'prop': ['c ≤ d ', '⟶ has_lebesgue_integral D m (λw. if d ≤ abs (Y w) then abs (Y w) else 0) r ', '   ⟶ has_lebesgue_integral D m (λw. if c ≤ abs (Y w) then abs (Y w) else 0) s ⟶ r ≤ s']}),
     ('modes_tail_mono', {'name': 'modes_part_nonneg', 'ty': 'thm', 'vars': {'x': 'real', 'P': 'bool'}, 'prop': '0 ≤ x ⟶ 0 ≤ (if P then x else 0)'}),
     ('modes_part_nonneg', {'name': 'uniformly_integrable_add', 'ty': 'thm', 'vars': {'D': "'a set set", 'm': "'a set ⇒ real", 'X': "'i ⇒ 'a ⇒ real", 'Y': "'i ⇒ 'a ⇒ real"}, 'prop': ['is_measure D m ', '⟶ uniformly_integrable D m X ', '   ⟶ uniformly_integrable D m Y ⟶ uniformly_integrable D m (λi. λw. X i w + Y i w)']}),
+    ('uniformly_integrable_add', {'name': 'uniformly_integrable_small_sets', 'ty': 'thm', 'vars': {'D': "'a set set", 'm': "'a set ⇒ real", 'X': "'i ⇒ 'a ⇒ real", 'e': 'real'}, 'prop': ['is_measure D m ', '⟶ uniformly_integrable D m X ', '   ⟶ 0 < e ', '      ⟶ (∃d. 0 < d ∧ ', '            (∀i. ∀A. ∀r. A ∈ D ', '                   ⟶ m A ≤ d ', '                      ⟶ has_lebesgue_integral D m (λw. if w ∈ A then abs (X i w) else 0) r ⟶ r ≤ e))']}),
+    ('uniformly_integrable_small_sets', {'name': 'modes_null_bound', 'ty': 'thm', 'vars': {'r': 'nat ⇒ real'}, 'prop': 'seq_lim r 0 ⟶ (∀e. 0 < e ⟶ (∃N. ∀n. N ≤ n ⟶ r n ≤ e))'}),
+    ('modes_null_bound', {'name': 'modes_ui_of_null', 'ty': 'thm', 'vars': {'D': "'a set set", 'm': "'a set ⇒ real", 'Y': "nat ⇒ 'a ⇒ real", 'r': 'nat ⇒ real'}, 'prop': ['is_measure D m ', '⟶ (∀n. ∃s. has_lebesgue_integral D m (Y n) s) ', '   ⟶ (∀n. has_lebesgue_integral D m (λw. abs (Y n w)) (r n)) ', '      ⟶ seq_lim r 0 ⟶ uniformly_integrable D m Y']}),
+    ('modes_ui_of_null', {'name': 'modes_lim_of_le', 'ty': 'thm', 'vars': {'r': 'nat ⇒ real'}, 'prop': '(∀e. 0 < e ⟶ (∃N. ∀n. N ≤ n ⟶ abs (r n - 0) ≤ e)) ⟶ seq_lim r 0'}),
+    ('modes_lim_of_le', {'name': 'modes_abs_integral_nonneg', 'ty': 'thm', 'vars': {'D': "'a set set", 'm': "'a set ⇒ real", 'Y': "'a ⇒ real", 'r': 'real'}, 'prop': 'has_lebesgue_integral D m (λw. abs (Y w)) r ⟶ 0 ≤ r'}),
+    ('modes_abs_integral_nonneg', {'name': 'modes_min_one', 'ty': 'thm', 'vars': {'D': "'a set set", 'm': "'a set ⇒ real", 'Y': "nat ⇒ 'a ⇒ real", 'n': 'nat', 'v': 'real', 'c': 'real', 'e': 'real'}, 'prop': ['has_lebesgue_integral D m (λw. abs (Y n w)) v ', '⟶ 0 ≤ c ', '   ⟶ (∀i. ∀s. has_lebesgue_integral D m (λw. min (abs (Y i w)) c) s ⟶ s ≤ e) ', '      ⟶ (∃s. has_lebesgue_integral D m (λw. min (abs (Y n w)) c) s ∧ s ≤ e)']}),
+    ('modes_min_one', {'name': 'modes_set_integral', 'ty': 'thm', 'vars': {'D': "'a set set", 'm': "'a set ⇒ real", 'X': "'a ⇒ real", 'v': 'real', 'A': "'a set"}, 'prop': ['is_measure D m ', '⟶ has_lebesgue_integral D m (λw. abs (X w)) v ', '   ⟶ A ∈ D ⟶ (∃s. has_lebesgue_integral D m (λw. if w ∈ A then abs (X w) else 0) s)']}),
+    ('modes_set_integral', {'name': 'modes_ui_null', 'ty': 'thm', 'vars': {'D': "'a set set", 'm': "'a set ⇒ real", 'Y': "nat ⇒ 'a ⇒ real"}, 'prop': ['is_measure D m ', '⟶ uniformly_integrable D m Y ', '   ⟶ (∀e. 0 < e ', '         ⟶ (∃N. ∀n. N ≤ n ⟶ {w. e ≤ abs (Y n w)} ∈ D) ∧ ', '            seq_lim (λn. m ({w. e ≤ abs (Y n w)})) 0) ', '      ⟶ (∃r. (∀n. has_lebesgue_integral D m (λw. abs (Y n w)) (r n)) ∧ seq_lim r 0)']}),
+    ('modes_ui_null', {'name': 'modes_ui_cong', 'ty': 'thm', 'vars': {'D': "'a set set", 'm': "'a set ⇒ real", 'X': "nat ⇒ 'a ⇒ real", 'W': "nat ⇒ 'a ⇒ real"}, 'prop': ['uniformly_integrable D m X ', '⟶ (∀n. ∀w. X n w = W n w) ⟶ uniformly_integrable D m W']}),
+    ('modes_ui_cong', {'name': 'modes_ui_constant', 'ty': 'thm', 'vars': {'D': "'a set set", 'm': "'a set ⇒ real", 'Z': "'a ⇒ real"}, 'prop': ['is_measure D m ', '⟶ (∃z. has_lebesgue_integral D m Z z) ', '   ⟶ uniformly_integrable D m (λn::nat. λw. Z w)']}),
+    ('modes_ui_constant', {'name': 'modes_vitali_forward', 'ty': 'thm', 'vars': {'D': "'a set set", 'm': "'a set ⇒ real", 'X': "nat ⇒ 'a ⇒ real", 'Z': "'a ⇒ real"}, 'prop': ['is_measure D m ', '⟶ (∃z. has_lebesgue_integral D m Z z) ', '   ⟶ converges_in_l1 D m X Z ⟶ uniformly_integrable D m X']}),
+    ('modes_vitali_forward', {'name': 'modes_seq_lim_abs', 'ty': 'thm', 'vars': {'u': 'nat ⇒ real', 'l': 'real'}, 'prop': 'seq_lim u l ⟶ seq_lim (λn. abs (u n)) (abs l)'}),
+    ('modes_seq_lim_abs', {'name': 'modes_vitali_backward', 'ty': 'thm', 'vars': {'D': "'a set set", 'm': "'a set ⇒ real", 'X': "nat ⇒ 'a ⇒ real", 'Z': "'a ⇒ real"}, 'prop': ['is_measure D m ', '⟶ uniformly_integrable D m X ', '   ⟶ random_var (measurable_sets D) Z ', '      ⟶ converges_in_measure D m X Z ', '         ⟶ (∃z. has_lebesgue_integral D m Z z) ∧ converges_in_l1 D m X Z']}),
+    ('modes_vitali_backward', {'name': 'vitali_convergence', 'ty': 'thm', 'vars': {'D': "'a set set", 'm': "'a set ⇒ real", 'X': "nat ⇒ 'a ⇒ real", 'Z': "'a ⇒ real"}, 'prop': ['is_measure D m ', '⟶ (∀n. ∃s. has_lebesgue_integral D m (X n) s) ', '   ⟶ random_var (measurable_sets D) Z ', '      ⟶ converges_in_measure D m X Z ', '         ⟶ (∃z. has_lebesgue_integral D m Z z) ∧ converges_in_l1 D m X Z ⟷ ', '            uniformly_integrable D m X']}),
 ]
