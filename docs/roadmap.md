@@ -53,9 +53,10 @@ Each item is meant to become one issue. A and B can run side by side, and so can
 
 ### A. A green check means something
 
-**A1. Require passing checks before a merge.** The rules on `main` ask for a pull request, but not for a passing check.
+**A1. Require passing checks before a merge.** The rules on `main` ask for a pull request, but not for a passing check. Decided: every
+merge waits for them.
 - *Done when* a pull request with a failing Linux, Windows, package, library or replay job cannot be merged.
-- *Cost:* a merge waits for the slowest job. The tests of the scripts take 20 to 40 minutes, so shorten or split them.
+- *Cost:* a merge waits for the slowest job, now 20 to 40 minutes. A7 and A8 shorten that.
 - *Depends on* A2 and A3. A maintainer has to change the setting.
 
 **A2. Let real lint errors fail CI.** All 1,004 findings are ignored now. 32 can be mistakes: 15 redefinitions, 14 undefined
@@ -75,6 +76,14 @@ separate checker.
 **A6. Attack the checking itself.** Until 0.5.0 a mistake in the kernel let `false` be proved (#317).
 - *Done when* CI gives the kernel and the separate checker the same wrong proof steps, made at random, and compares what they refuse; and when
   changed proofs and changed definitions are measured as changed statements are now.
+
+**A7. Run the tests of the scripts in parallel.** In the last full run on `main` they took 21 minutes, on one core. No other job took more than 6.
+- *Done when* no job takes more than about 6 minutes. This is the largest gain, so it comes before A1 if possible.
+
+**A8. Skip theories that did not change.** The result for a theory can be kept if the theory, everything it imports and the checking code are all the
+same. `holpy.trust --save` already works this way, with a hash of the three.
+- *Done when* the library jobs do this in pull requests, and every release still checks everything from the start.
+- *Gain:* of the last 40 merges into `main`, 17 left the checking code alone. The other 23 still need a full check.
 
 ### B. The rules are written down
 
@@ -183,7 +192,6 @@ a result, the other proves a small theorem.
 
 The timeline above assumes the first answer of each.
 
-1. **Is a passing check required before every merge?** Yes, and merges wait for it; or only before a release.
-2. **What does the interface promise about sessions?** Explicit sessions in the interface from the start, the inside later; or first a complete replacement of the
+1. **What does the interface promise about sessions?** Explicit sessions in the interface from the start, the inside later; or first a complete replacement of the
    global state, which is the largest job here.
-3. **Are the real numbers constructed before or after 1.0?** After; or before, with a much stronger claim and a later 1.0.
+2. **Are the real numbers constructed before or after 1.0?** After; or before, with a much stronger claim and a later 1.0.
