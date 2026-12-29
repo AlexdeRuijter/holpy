@@ -9,6 +9,7 @@ from typing import TypeVar
 from holpy.kernel.type import TVar, TFun, RealType, NatType, TConst
 from holpy.pyproof import *
 from holpy.pyproof.library import *
+from holpy.pyproof.library import real_inverse
 from holpy.pyproof import Domain, register_domain
 
 a = TypeVar('a')
@@ -1058,3 +1059,307 @@ def mlim_kronecker(x: Fn[nat, real], b: Fn[nat, real], s: real):
         all_e: implies(0 < e, any(all(implies(L1 <= n, abs(psum(x, n) / b(n) - 0) < e) for n in nat) for L1 in nat)) = auto
     d = L.seq_lim_def(lambda n: psum(x, n) / b(n), 0)
     return by(d, all_e)
+
+
+# ---------------------------------------------------------------- Section 8.1: the law of large numbers
+
+@theorem(theory='martingale_limits')
+def mlim_nat_next(n: nat):
+    show((0 < real(n) + 1) and (real(Suc(n)) + 1 == (real(n) + 1) + 1))
+    s: real(Suc(n)) == real(n) + 1 = by(arith)
+    p: 0 <= real(n) = by(arith)
+    q: 0 < real(n) + 1 = linarith(p)
+    r: real(Suc(n)) + 1 == (real(n) + 1) + 1 = linarith(s)
+    return L.conjI(q, r)
+
+
+@theorem(theory='martingale_limits')
+def mlim_inv_diff(p: real, q: real):
+    np, nq, hq = given(~(p == 0), ~(q == 0), q == p + 1)
+    show(1 / p - 1 / q == 1 / p * (1 / q))
+    a1: p * (1 / p) == 1 = by(L.real_div_lmul, np)
+    a2: q * (1 / q) == 1 = by(L.real_div_lmul, nq)
+    e1: 1 / p * (q * (1 / q)) == 1 / p * 1 == 1 / p = by(a2, ring)
+    e2: (1 / q) * (p * (1 / p)) == (1 / q) * 1 == 1 / q = by(a1, ring)
+    e3: 1 / p * (q * (1 / q)) - (1 / q) * (p * (1 / p)) == (q - p) * (1 / p * (1 / q)) = by(ring)
+    w: q - p == 1 = linarith(hq)
+    e4: (q - p) * (1 / p * (1 / q)) == 1 * (1 / p * (1 / q)) == 1 / p * (1 / q) = by(w, ring)
+    return linarith(e1, e2, e3, e4)
+
+
+@theorem(theory='martingale_limits')
+def mlim_square_step(p: real, q: real):
+    "1/q^2 <= 1/p - 1/q for q = p + 1."
+    h = given((0 < p) and (q == p + 1))
+    show(1 / q * (1 / q) <= 1 / p - 1 / q)
+    hp: 0 < p = L.conjD1(h)
+    hq: q == p + 1 = L.conjD2(h)
+    q0: 0 < q = linarith(hp, hq)
+    ip: 0 <= 1 / p = by(arith)
+    iq: 0 <= 1 / q = by(arith)
+    np: ~(p == 0) = linarith(hp)
+    nq: ~(q == 0) = linarith(q0)
+    a1: p * (1 / p) == 1 = by(L.real_div_lmul, np)
+    a2: q * (1 / q) == 1 = by(L.real_div_lmul, nq)
+    d: 1 / p - 1 / q == 1 / p * (1 / q) = L.mlim_inv_diff(np, nq, hq)
+    pr: 0 <= 1 / p * (1 / q) = L.real_le_mul(ip, iq)
+    le: 1 / q <= 1 / p = linarith(d, pr)
+    m: 1 / q * (1 / q) <= 1 / q * (1 / p) = L.real_le_lmul(iq, le)
+    c: 1 / q * (1 / p) == 1 / p * (1 / q) = by(ring)
+    return linarith(d, m, c)
+
+
+@theorem(theory='martingale_limits')
+def mlim_inverse_squares(n: nat):
+    "The partial sums of 1/(i+1)^2 stay below 2."
+    show(psum(lambda i: 1 / (real(i) + 1) * (1 / (real(i) + 1)), Suc(n)) <= 2 - 1 / (real(n) + 1))
+    match n:
+        case 0:
+            h0: nat(0) == 0 = L.eq_refl
+            z0: real(nat(0)) == 0 = L.cexp_of_nat_0(h0)
+            p1: psum(lambda i: 1 / (real(i) + 1) * (1 / (real(i) + 1)), Suc(0)) == psum(lambda i: 1 / (real(i) + 1) * (1 / (real(i) + 1)), 0) + 1 / (real(nat(0)) + 1) * (1 / (real(nat(0)) + 1)) = L.psum_def_2
+            p2: psum(lambda i: 1 / (real(i) + 1) * (1 / (real(i) + 1)), 0) == 0 = L.psum_def_1
+            v: 1 / (real(nat(0)) + 1) == 1 = by(z0, arith)
+            m: 1 / (real(nat(0)) + 1) * (1 / (real(nat(0)) + 1)) == 1 * 1 == 1 = by((v, v), ring)
+            w: 2 - 1 / (real(nat(0)) + 1) == 1 = by(v, arith)
+            r: psum(lambda i: 1 / (real(i) + 1) * (1 / (real(i) + 1)), Suc(0)) <= 2 - 1 / (real(nat(0)) + 1) = linarith(p1, p2, m, w)
+        case Suc(k):
+            ih: psum(lambda i: 1 / (real(i) + 1) * (1 / (real(i) + 1)), Suc(k)) <= 2 - 1 / (real(k) + 1) = mlim_inverse_squares(k)
+            p: psum(lambda i: 1 / (real(i) + 1) * (1 / (real(i) + 1)), Suc(Suc(k))) == psum(lambda i: 1 / (real(i) + 1) * (1 / (real(i) + 1)), Suc(k)) + 1 / (real(Suc(k)) + 1) * (1 / (real(Suc(k)) + 1)) = L.psum_def_2
+            st: 1 / (real(Suc(k)) + 1) * (1 / (real(Suc(k)) + 1)) <= 1 / (real(k) + 1) - 1 / (real(Suc(k)) + 1) = L.mlim_square_step(real(k) + 1, real(Suc(k)) + 1, L.mlim_nat_next(k))
+            r: psum(lambda i: 1 / (real(i) + 1) * (1 / (real(i) + 1)), Suc(Suc(k))) <= 2 - 1 / (real(Suc(k)) + 1) = linarith(ih, p, st)
+
+
+@theorem(theory='martingale_limits')
+def mlim_psum_const(c: real, n: nat):
+    show(psum(lambda k: c, n) == real(n) * c)
+    match n:
+        case 0:
+            p: psum(lambda k: c, 0) == 0 = L.psum_def_1
+            h0: nat(0) == 0 = L.eq_refl
+            z: real(nat(0)) == 0 = L.cexp_of_nat_0(h0)
+            q: real(nat(0)) * c == 0 * c == 0 = by(z, ring)
+            r: psum(lambda k: c, 0) == real(nat(0)) * c = linarith(p, q)
+        case Suc(j):
+            ih: psum(lambda k: c, j) == real(j) * c = mlim_psum_const(c, j)
+            p: psum(lambda k: c, Suc(j)) == psum(lambda k: c, j) + c = L.psum_def_2
+            s: real(Suc(j)) == real(j) + 1 = by(arith)
+            q: real(Suc(j)) * c == (real(j) + 1) * c == real(j) * c + c = by(s, ring)
+            r: psum(lambda k: c, Suc(j)) == real(Suc(j)) * c = linarith(ih, p, q)
+
+
+@theorem(theory='martingale_limits')
+def mlim_shift_average(u: Fn[nat, real]):
+    "If u n / (n+1) tends to zero then so does u n / n."
+    h = given(seq_lim(lambda n: u(n) / (real(n) + 1), 0))
+    show(seq_lim(lambda n: u(n) / real(n), 0))
+    for e in real:
+        if 0 < e:
+            pe: 0 < e
+            q: 0 < e / 2 = linarith(pe)
+            lim: all(any(all(implies(N <= n, abs(u(n) / (real(n) + 1) - 0) < d) for n in nat) for N in nat) for d in real if 0 < d) = by(L.seq_lim_def, h)
+            ex: any(all(implies(N <= n, abs(u(n) / (real(n) + 1) - 0) < e / 2) for n in nat) for N in nat) = by(lim, q)
+            N, hN = choose(ex)
+            for n in nat:
+                if max(N, 1) <= n:
+                    mx: max(N, 1) <= n
+                    on: N <= n = linarith(mx)
+                    o1: 1 <= n = linarith(mx)
+                    small: abs(u(n) / (real(n) + 1) - 0) < e / 2 = by(hN, on)
+                    rn: 1 <= real(n) = by(arith, o1)
+                    rp: 0 < real(n) = linarith(rn)
+                    rq: 0 < real(n) + 1 = linarith(rn)
+                    s0: abs(u(n) / (real(n) + 1)) < e / 2 = by(small, arith)
+                    d1: abs(u(n) / (real(n) + 1)) == abs(u(n)) / abs(real(n) + 1) = L.real_abs_div
+                    a1: abs(real(n) + 1) == real(n) + 1 = arith(rq)
+                    s1: abs(u(n)) / (real(n) + 1) < e / 2 = by(s0, d1, a1)
+                    s2a: (abs(u(n)) / (real(n) + 1) < e / 2) == (abs(u(n)) < e / 2 * (real(n) + 1)) = L.real_lt_ldiv_eq(rq)
+                    s2: abs(u(n)) < e / 2 * (real(n) + 1) = by(s2a, s1)
+                    m1: e / 2 * (real(n) + 1) == e / 2 * real(n) + e / 2 = by(ring)
+                    rn0: 1 <= real(n) = rn
+                    le0: 0 <= e / 2 = linarith(q)
+                    m2: e / 2 * 1 <= e / 2 * real(n) = L.real_le_lmul(le0, rn0)
+                    m3: e * real(n) == 2 * (e / 2 * real(n)) = by(ring)
+                    s3: abs(u(n)) < e * real(n) = linarith(s2, m1, m2, m3)
+                    d2: abs(u(n) / real(n)) == abs(u(n)) / abs(real(n)) = L.real_abs_div
+                    a2: abs(real(n)) == real(n) = arith(rp)
+                    s4a: (abs(u(n)) / real(n) < e) == (abs(u(n)) < e * real(n)) = L.real_lt_ldiv_eq(rp)
+                    s4: abs(u(n)) / real(n) < e = by(s4a, s3)
+                    fin: abs(u(n) / real(n) - 0) < e = by(d2, a2, s4, arith)
+                res: implies(max(N, 1) <= n, abs(u(n) / real(n) - 0) < e) = auto
+            ex2: any(all(implies(L1 <= n, abs(u(n) / real(n) - 0) < e) for n in nat) for L1 in nat) = by(res, witness=max(N, 1))
+        all_e: implies(0 < e, any(all(implies(L1 <= n, abs(u(n) / real(n) - 0) < e) for n in nat) for L1 in nat)) = auto
+    d = L.seq_lim_def(lambda n: u(n) / real(n), 0)
+    return by(d, all_e)
+
+
+@theorem(theory='martingale_limits')
+def mlim_shift_value(p: real, q: real, m: real, n: real):
+    h, pos = given(p == q - n * m, 0 < n)
+    show(p / n + m == q / n)
+    nz: ~(n == 0) = linarith(pos)
+    d: p / n * n == p = by(L.real_div_rmul, nz)
+    e: (p / n + m) * n == p / n * n + m * n = by(ring)
+    c: m * n == n * m = by(ring)
+    k: (p / n + m) * n == q = linarith(e, d, c, h)
+    iff_: (p / n + m == q / n) == ((p / n + m) * n == q) = L.real_eq_rdiv_eq(pos)
+    return by(iff_, k)
+
+
+@theorem(theory='martingale_limits')
+def mlim_average_limit(y: Fn[nat, real], mu: real):
+    "Kronecker for averages: convergence of the weighted series gives convergence of the averages."
+    s0 = given(any(seq_lim(lambda n: psum(lambda i: 1 / (real(i) + 1) * (y(i) - mu), n), s) for s in real))
+    show(seq_lim(lambda n: psum(y, n) / real(n), mu))
+    s, hs = choose(s0)
+
+    def x(k: nat):
+        return y(k) - mu
+
+    def b(k: nat):
+        return real(k) + 1
+
+    for k in nat:
+        pos: 0 < b(k) = by(arith)
+        sr: real(Suc(k)) == real(k) + 1 = by(arith)
+        mono: b(k) <= b(Suc(k)) = linarith(sr)
+    for c in real:
+        a0: any(c <= real(N) for N in nat) = by(L.real_arch_simple)
+        N, hN = choose(a0)
+        for n in nat:
+            if N <= n:
+                o: N <= n
+                m: real(N) <= real(n) = by(arith, o)
+                r: c <= b(n) = linarith(hN, m)
+            res: implies(N <= n, c <= b(n)) = auto
+        unb: any(all(implies(M <= n, c <= b(n)) for n in nat) for M in nat) = by(res, witness=N)
+    for n in nat:
+        for k in nat:
+            bk: 0 < b(k) = pos
+            nz: ~(b(k) == 0) = linarith(bk)
+            d: b(k) * (1 / b(k)) == 1 = by(L.real_div_lmul, nz)
+            e: 1 / (real(k) + 1) * (y(k) - mu) * b(k) == (b(k) * (1 / b(k))) * x(k) = by(ring)
+            f: (b(k) * (1 / b(k))) * x(k) == 1 * x(k) == x(k) = by((d, d), ring)
+            g: 1 / (real(k) + 1) * (y(k) - mu) * b(k) == x(k) = linarith(e, f)
+            iff_: (1 / (real(k) + 1) * (y(k) - mu) == x(k) / b(k)) == (1 / (real(k) + 1) * (y(k) - mu) * b(k) == x(k)) = L.real_eq_rdiv_eq(bk)
+            t0: 1 / (real(k) + 1) * (y(k) - mu) == x(k) / b(k) = by(iff_, g)
+            t: implies(k < n, 1 / (real(k) + 1) * (y(k) - mu) == x(k) / b(k)) = by(auto, t0)
+        cg: psum(lambda i: 1 / (real(i) + 1) * (y(i) - mu), n) == psum(lambda k: x(k) / b(k), n) = L.psum_cong(t)
+        back: psum(lambda i: 1 / (real(i) + 1) * (y(i) - mu), n) == psum(lambda k: x(k) / b(k), n) = cg
+    lim: seq_lim(lambda n: psum(lambda k: x(k) / b(k), n), s) = L.seq_lim_same(hs, back)
+    kr: seq_lim(lambda n: psum(x, n) / b(n), 0) = L.mlim_kronecker(pos, mono, unb, lim)
+    sh: seq_lim(lambda n: psum(x, n) / real(n), 0) = L.mlim_shift_average(kr)
+    k1: seq_lim(lambda n: mu, mu) = L.seq_lim_const
+    k2: seq_lim(lambda n: psum(x, n) / real(n) + mu, 0 + mu) = L.seq_lim_add(sh, k1)
+    for n in nat:
+        if 1 <= n:
+            o: 1 <= n
+            for k in nat:
+                xx0: x(k) == y(k) + -mu = by(ring)
+                xx: implies(k < n, x(k) == y(k) + -mu) = by(auto, xx0)
+            p0: psum(x, n) == psum(lambda k: y(k) + -mu, n) = L.psum_cong(xx)
+            p01: psum(lambda k: y(k) + -mu, n) == psum(y, n) + psum(lambda k: -mu, n) = L.psum_add
+            p2: psum(lambda k: -mu, n) == real(n) * (-mu) = L.mlim_psum_const
+            rn: 1 <= real(n) = by(arith, o)
+            nz: ~(real(n) == 0) = linarith(rn)
+            p2b: real(n) * (-mu) == -(real(n) * mu) = by(ring)
+            p3: psum(x, n) == psum(y, n) - real(n) * mu = linarith(p0, p01, p2, p2b)
+            rp: 0 < real(n) = linarith(rn)
+            p5: psum(x, n) / real(n) + mu == psum(y, n) / real(n) = L.mlim_shift_value(p3, rp)
+        e: implies(1 <= n, psum(x, n) / real(n) + mu == psum(y, n) / real(n)) = auto
+    z: 0 + mu == mu = by(ring)
+    return L.seq_lim_ofI(k2, e, z)
+
+
+@theorem(theory='martingale_limits')
+def mlim_lln_ae(M: Set[Set[a]], P: Fn[Set[a], real], Y: Fn[nat, a, real], mu: real, v: Fn[nat, real], K: real):
+    "Redig, section 8.1: the averages of independent variables with bounded variances tend to the mean almost surely."
+    x, h, hv, hk = given(indep(M, P, Y), all(has_expect(M, P, Y(i), mu) for i in nat),
+        all(has_expect(M, P, lambda w: (Y(i, w) - mu) * (Y(i, w) - mu), v(i)) for i in nat),
+        all(v(i) <= K for i in nat))
+    show(P({w for w in a if seq_lim(lambda n: psum(lambda i: Y(i, w), n) / real(n), mu)}) == 1)
+    px = L.mlim_indep_parts(x)
+    hp: prob_space(M, P) = L.conjD1(px)
+    ry: all(random_var(M, Y(i)) for i in nat) = L.conjD2(px)
+    sg = L.prob_space_sigma(hp)
+
+    def c(i: nat):
+        return 1 / (real(i) + 1)
+
+    mart: martingale(M, P, mlim_past(Y), lambda n, w: psum(lambda i: c(i) * (Y(i, w) - mu), n)) = L.mlim_walk_martingale(x, h, c=c)
+    for n in nat:
+        sq: has_expect(M, P, lambda w: psum(lambda i: c(i) * (Y(i, w) - mu), n) * psum(lambda i: c(i) * (Y(i, w) - mu), n), psum(lambda i: c(i) * c(i) * v(i), n)) = L.mlim_walk_square(x, h, hv, c=c, n=n)
+    zz: has_expect(M, P, lambda w: real(0), real(0)) = L.expect_const(hp)
+    for i in nat:
+        hvi: has_expect(M, P, lambda w: (Y(i, w) - mu) * (Y(i, w) - mu), v(i)) = hv
+        for w in a:
+            nn: real(0) <= (Y(i, w) - mu) * (Y(i, w) - mu) = by(L.real_le_square)
+        vpos: 0 <= v(i) = L.expect_mono(zz, hvi, nn)
+    l0: v(0) <= K = hk
+    p0: 0 <= v(0) = vpos
+    K0: 0 <= K = linarith(l0, p0)
+    for n in nat:
+        for i in nat:
+            vi: v(i) <= K = hk
+            cc: 0 <= c(i) * c(i) = by(L.real_le_square)
+            st: c(i) * c(i) * v(i) <= c(i) * c(i) * K = L.real_le_lmul(cc, vi)
+            cm: c(i) * c(i) * K == K * (c(i) * c(i)) = by(ring)
+            tm: c(i) * c(i) * v(i) <= K * (c(i) * c(i)) = linarith(st, cm)
+        m1: psum(lambda i: c(i) * c(i) * v(i), n) <= psum(lambda i: K * (c(i) * c(i)), n) = L.psum_mono(tm)
+        m2: psum(lambda i: K * (c(i) * c(i)), n) == K * psum(lambda i: c(i) * c(i), n) = L.psum_scale
+        inv: psum(lambda i: 1 / (real(i) + 1) * (1 / (real(i) + 1)), Suc(n)) <= 2 - 1 / (real(n) + 1) = L.mlim_inverse_squares
+        st: psum(lambda i: c(i) * c(i), Suc(n)) == psum(lambda i: c(i) * c(i), n) + c(n) * c(n) = L.psum_def_2
+        cn: 0 <= c(n) * c(n) = by(L.real_le_square)
+        inv2: psum(lambda i: c(i) * c(i), Suc(n)) <= 2 - 1 / (real(n) + 1) = by(inv)
+        ip0: 0 < 1 / (real(n) + 1) = L.small_inverse_pos
+        ip: 0 <= 1 / (real(n) + 1) = linarith(ip0)
+        two: psum(lambda i: c(i) * c(i), n) <= 2 = linarith(st, cn, inv2, ip)
+        m3: K * psum(lambda i: c(i) * c(i), n) <= K * 2 = L.real_le_lmul(K0, two)
+        bnd: psum(lambda i: c(i) * c(i) * v(i), n) <= K * 2 = linarith(m1, m2, m3)
+    cv: any(random_var(M, Z) and any(has_expect(M, P, lambda w: Z(w) * Z(w), z) for z in real)
+        and P({w for w in a if seq_lim(lambda n: psum(lambda i: c(i) * (Y(i, w) - mu), n), Z(w))}) == 1
+        and any(all(has_expect(M, P, lambda w: (Z(w) - psum(lambda i: c(i) * (Y(i, w) - mu), n)) * (Z(w) - psum(lambda i: c(i) * (Y(i, w) - mu), n)), d(n)) for n in nat) and seq_lim(d, 0) for d in mcoeffs)
+        for Z in mfuns) = L.ml2_convergence(mart, sq, bnd)
+    Z, hZ = choose(cv)
+    zrv: random_var(M, Z) = L.conjD1(hZ)
+    g1: P({w for w in a if seq_lim(lambda n: psum(lambda i: c(i) * (Y(i, w) - mu), n), Z(w))}) == 1 = L.conjD1(L.conjD2(L.conjD2(hZ)))
+    for n in nat:
+        for i in nat:
+            ri: random_var(M, Y(i)) = ry
+            kc: random_var(M, lambda w: mu) = L.rv_const(sg)
+            df: random_var(M, lambda w: Y(i, w) - mu) = L.rv_sub(sg, ri, kc)
+            sc: random_var(M, lambda w: c(i) * (Y(i, w) - mu)) = L.rv_scale(sg, df)
+            tr: implies(i < n, random_var(M, lambda w: c(i) * (Y(i, w) - mu))) = by(auto, sc)
+            tr2: implies(i < n, random_var(M, Y(i))) = by(auto, ri)
+        rx: random_var(M, lambda w: psum(lambda i: c(i) * (Y(i, w) - mu), n)) = L.mlim_rv_psum(sg, tr)
+        ry2: random_var(M, lambda w: psum(lambda i: Y(i, w), n)) = L.mlim_rv_psum(sg, tr2)
+        r1: random_var(M, lambda w: real_inverse(real(n)) * psum(lambda i: Y(i, w), n)) = L.rv_scale(sg, ry2)
+        for w in a:
+            dv: psum(lambda i: Y(i, w), n) / real(n) == psum(lambda i: Y(i, w), n) * real_inverse(real(n)) = L.real_divide_def
+            cm: real_inverse(real(n)) * psum(lambda i: Y(i, w), n) == psum(lambda i: Y(i, w), n) * real_inverse(real(n)) = by(ring)
+            eq: real_inverse(real(n)) * psum(lambda i: Y(i, w), n) == psum(lambda i: Y(i, w), n) / real(n) = by(auto, dv, cm)
+        rav: random_var(M, lambda w: psum(lambda i: Y(i, w), n) / real(n)) = L.rv_same(r1, eq)
+    kmu: random_var(M, lambda w: mu) = L.rv_const(sg)
+    gm: {w for w in a if seq_lim(lambda n: psum(lambda i: c(i) * (Y(i, w) - mu), n), Z(w))} in M = L.event_seq_lim(sg, rx, zrv)
+    am: {w for w in a if seq_lim(lambda n: psum(lambda i: Y(i, w), n) / real(n), mu)} in M = L.event_seq_lim(sg, rav, kmu)
+    for w in a:
+        m1: (w in {w for w in a if seq_lim(lambda n: psum(lambda i: c(i) * (Y(i, w) - mu), n), Z(w))}) == seq_lim(lambda n: psum(lambda i: c(i) * (Y(i, w) - mu), n), Z(w)) = L.member_collect
+        m2: (w in {w for w in a if seq_lim(lambda n: psum(lambda i: Y(i, w), n) / real(n), mu)}) == seq_lim(lambda n: psum(lambda i: Y(i, w), n) / real(n), mu) = L.member_collect
+        if w in {w for w in a if seq_lim(lambda n: psum(lambda i: c(i) * (Y(i, w) - mu), n), Z(w))}:
+            y: w in {w for w in a if seq_lim(lambda n: psum(lambda i: c(i) * (Y(i, w) - mu), n), Z(w))}
+            sl: seq_lim(lambda n: psum(lambda i: c(i) * (Y(i, w) - mu), n), Z(w)) = by(m1, y)
+            ex: any(seq_lim(lambda n: psum(lambda i: 1 / (real(i) + 1) * (Y(i, w) - mu), n), s) for s in real) = by(sl, witness=Z(w))
+            res: seq_lim(lambda n: psum(lambda i: Y(i, w), n) / real(n), mu) = L.mlim_average_limit(ex)
+            y2: w in {w for w in a if seq_lim(lambda n: psum(lambda i: Y(i, w), n) / real(n), mu)} = by(m2, res)
+        sub: implies(w in {w for w in a if seq_lim(lambda n: psum(lambda i: c(i) * (Y(i, w) - mu), n), Z(w))}, w in {w for w in a if seq_lim(lambda n: psum(lambda i: Y(i, w), n) / real(n), mu)}) = auto
+    low: P({w for w in a if seq_lim(lambda n: psum(lambda i: c(i) * (Y(i, w) - mu), n), Z(w))}) <= P({w for w in a if seq_lim(lambda n: psum(lambda i: Y(i, w), n) / real(n), mu)}) = L.prob_mono(hp, gm, am, sub)
+    d = L.prob_space_def(hp)
+    un: Set[a].univ in M = L.conjD1(L.sigma_algebra_def(sg))
+    for w in a:
+        iu: w in Set[a].univ = L.member_univ
+        sb: implies(w in {w for w in a if seq_lim(lambda n: psum(lambda i: Y(i, w), n) / real(n), mu)}, w in Set[a].univ) = by(auto, iu)
+    up: P({w for w in a if seq_lim(lambda n: psum(lambda i: Y(i, w), n) / real(n), mu)}) <= P(Set[a].univ) = L.prob_mono(hp, am, un, sb)
+    for w in a:
+        iu: w in Set[a].univ = L.member_univ
+    one: P(Set[a].univ) == 1 = L.prob_all(hp, iu)
+    return linarith(g1, low, up, one)
