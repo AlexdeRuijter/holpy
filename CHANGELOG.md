@@ -16,6 +16,30 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   completions of measures, convergence in measure and in L¹, uniform integrability.
   `measure_extension`: outer measures, the extension of a premeasure, Lebesgue-Stieltjes measures.
   `product_measures`: the product as a measure on pairs. `l2_spaces`: square integrable functions.
+- **Hilbert spaces** (library, `hilbert_spaces`): the Cauchy-Schwarz inequality, the projection
+  onto complete convex sets and closed subspaces, the Riesz representation theorem, weak limits
+  with Mazur's theorem and the compactness of bounded sequences, finite-dimensional Euclidean space
+  and complete subspaces as examples, and Bessel's inequality and Parseval's identity for
+  orthonormal sequences.
+
+- **Banach spaces** (library, `banach_spaces`). Limits and Cauchy sequences in a normed space, the
+  series test for completeness, the reals, R^J, closed subspaces and bounded continuous functions as
+  Banach spaces, the operator norm and the space of bounded linear maps, continuity of linear maps,
+  extension from a dense subspace and the uniform boundedness principle of Banach and Steinhaus.
+- **Extension of measures** (library, `measure_extension`, 92 theorems). Carathéodory's theorem,
+  the Hahn-Kolmogorov extension of a premeasure on a semiring, uniqueness of the extension, and the
+  Lebesgue-Stieltjes measure of an increasing right continuous function.
+- **Product measures, Tonelli and Fubini** (library, `product_measures`). The product of two
+  measures is a measure on the pairs, with the expected value on rectangles, unique on the
+  generated sigma-algebra, and the same in either order. For sigma-finite measures the integral of
+  a nonnegative or of an integrable function on the product is the integral of its integrals over
+  the slices (Tao, Theorems 1.7.15 and 1.7.21), in either order. Conversely, a function with
+  measurable level sets whose iterated integral of the absolute value is finite is integrable on
+  the product (Corollary 1.7.19).
+- **Limits under the integral almost everywhere** (library, `convergence_theorems`, 72 theorems).
+  Dominated convergence, Beppo Levi, Fatou and Markov's inequality with hypotheses that hold almost
+  everywhere, series, Borel-Cantelli, absolute continuity of the integral, densities, change of
+  variables under an image measure, the completion of a measure, and sigma finite measures.
 
 ## [0.5.0] - 2026-12-29
 
