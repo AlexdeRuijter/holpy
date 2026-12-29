@@ -2673,6 +2673,251 @@ def weak_compact(H: "('a set, 'a ⇒ 'a ⇒ real) prod", u: "nat ⇒ 'a", B: rea
     return by(q, witness=r)
 
 
+# --- examples -------------------------------------------------------------------------------------
+
+b = TypeVar("b")
+
+
+@theorem(theory="hilbert_spaces")
+def is_ispace_vec_ispace(J: Set[b]):
+    """For a finite index set the dot product is an inner product on the vectors over it."""
+    fin = given(finite(J))
+    show(is_ispace(vec_ispace(J)))
+    H = vec_ispace(J)
+    hs = hilbert_vec_iset(J)
+    hi = hilbert_vec_inner(J)
+    V = vec_space(J)
+    nv: is_nspace(V) = L.is_nspace_vec_space(fin)
+    vd = L.is_nspace_def(nv)
+    vs: is_vset(nset(V)) = L.conjD1(vd)
+    ns: nset(V) == vecs(J) = L.vec_space_nset
+    a: is_vset(iset(H)) = by(vs, ns, hs)
+    for x in Fn[b, real]:
+        for y in Fn[b, real]:
+            c0: vec_dot(J, x, y) == vec_dot(J, y, x) = L.vec_dot_comm
+            c: inner(H, x, y) == inner(H, y, x) = by(hi, c0)
+            comm: implies(x in iset(H), implies(y in iset(H), inner(H, x, y) == inner(H, y, x))) = by(blast, c)
+            for z in Fn[b, real]:
+                d: vec_dot(J, x + y, z) == vec_dot(J, x, z) + vec_dot(J, y, z) = L.vec_dot_add_left(fin)
+                e: inner(H, x + y, z) == inner(H, x, z) + inner(H, y, z) = by(hi, d)
+                add_: implies(x in iset(H), implies(y in iset(H), implies(z in iset(H), inner(H, x + y, z) == inner(H, x, z) + inner(H, y, z)))) = by(blast, e)
+            for k in real:
+                d2: vec_dot(J, scale(k, x), y) == k * vec_dot(J, x, y) = L.vec_dot_scale_left
+                e2: inner(H, scale(k, x), y) == k * inner(H, x, y) = by(hi, d2)
+                sc_: implies(x in iset(H), implies(y in iset(H), inner(H, scale(k, x), y) == k * inner(H, x, y))) = by(blast, e2)
+        p: 0 <= vec_dot(J, x, x) = L.vec_dot_nonneg
+        p2: 0 <= inner(H, x, x) = by(hi, p)
+        pos: implies(x in iset(H), 0 <= inner(H, x, x)) = by(blast, p2)
+    c_: all(implies(x in iset(H), implies(y in iset(H), inner(H, x, y) == inner(H, y, x))) for x in Fn[b, real] for y in Fn[b, real]) = auto(comm)
+    a_: all(implies(x in iset(H), implies(y in iset(H), implies(z in iset(H), inner(H, x + y, z) == inner(H, x, z) + inner(H, y, z)))) for x in Fn[b, real] for y in Fn[b, real] for z in Fn[b, real]) = auto(add_)
+    s_: all(implies(x in iset(H), implies(y in iset(H), inner(H, scale(k, x), y) == k * inner(H, x, y))) for k in real for x in Fn[b, real] for y in Fn[b, real]) = auto(sc_)
+    p_: all(implies(x in iset(H), 0 <= inner(H, x, x)) for x in Fn[b, real]) = auto(pos)
+    return by(L.is_ispace_def, L.conjI(a, L.conjI(c_, L.conjI(a_, L.conjI(s_, p_)))))
+
+
+@theorem(theory="hilbert_spaces")
+def hilbert_vec_iset(J: Set[b]):
+    show(iset(vec_ispace(J)) == vecs(J))
+    return by((L.vec_ispace_def, L.iset_def, L.pair_fst_def_1))
+
+
+@theorem(theory="hilbert_spaces")
+def hilbert_vec_inner(J: Set[b]):
+    show(inner(vec_ispace(J)) == vec_dot(J))
+    return by((L.vec_ispace_def, L.inner_def, L.pair_snd_def_1))
+
+
+@theorem(theory="hilbert_spaces")
+def inner_nspace_vec_ispace(J: Set[b]):
+    """The norm of the dot product is the Euclidean norm."""
+    show(inner_nspace(vec_ispace(J)) == vec_space(J))
+    hs = hilbert_vec_iset(J)
+    hi = hilbert_vec_inner(J)
+    for x in Fn[b, real]:
+        e: vec_norm(J, x) == sqrt(vec_dot(J, x, x)) = by(L.vec_norm_def)
+        f: sqrt(inner(vec_ispace(J), x, x)) == vec_norm(J, x) = by(hi, e)
+    fe: Fn[Fn[b, real], real](lambda x: sqrt(inner(vec_ispace(J), x, x))) == vec_norm(J) = L.extension(f)
+    d: inner_nspace(vec_ispace(J)) == Pair(iset(vec_ispace(J)), lambda x: sqrt(inner(vec_ispace(J), x, x))) = by(L.inner_nspace_def)
+    v: vec_space(J) == Pair(vecs(J), vec_norm(J)) = by(L.vec_space_def)
+    return by(d, v, hs, fe)
+
+
+@theorem(theory="hilbert_spaces")
+def is_banach_vec_space(J: Set[b]):
+    """Euclidean space of finite dimension is complete."""
+    fin = given(finite(J))
+    show(is_banach(vec_space(J)))
+    V = vec_space(J)
+    nv: is_nspace(V) = L.is_nspace_vec_space(fin)
+    ns: nset(V) == vecs(J) = L.vec_space_nset
+    for u in Fn[nat, Fn[b, real]]:
+        if ncauchy(V, u):
+            cau: ncauchy(V, u)
+            d = L.ncauchy_def(cau)
+            um: all(u(n) in nset(V) for n in nat) = L.conjD1(d)
+            c2: all(implies(0 < e, any(all(implies(N <= m, implies(N <= n, nnorm(V, u(m) - u(n)) < e)) for m in nat for n in nat) for N in nat)) for e in real) = L.conjD2(d)
+            for i in b:
+                if i in J:
+                    iJ: i in J
+                    w = Fn[nat, real](lambda n: u(n)(i))
+                    for n in nat:
+                        m1: w(n) in nset(real_line) = hilbert_real_line_all(w(n))
+                    ma: all(w(n) in nset(real_line) for n in nat) = auto(m1)
+                    for e in real:
+                        if 0 < e:
+                            ep: 0 < e
+                            N, hN = choose(c2(e, ep))
+                            for m in nat:
+                                for n in nat:
+                                    if N <= m:
+                                        h1: N <= m
+                                        if N <= n:
+                                            h2: N <= n
+                                            close: nnorm(V, u(m) - u(n)) < e = by(hN(m, n), h1, h2)
+                                            vn: nnorm(V, u(m) - u(n)) == vec_norm(J, u(m) - u(n)) = L.vec_space_norm
+                                            co: abs((u(m) - u(n))(i)) <= vec_norm(J, u(m) - u(n)) = L.vec_norm_coord(fin, iJ)
+                                            pt: (u(m) - u(n))(i) == u(m)(i) - u(n)(i) = by(L.fun_minus_def)
+                                            ab: abs((u(m) - u(n))(i)) == abs(u(m)(i) - u(n)(i)) = by(pt)
+                                            rn: nnorm(real_line, w(m) - w(n)) == abs(u(m)(i) - u(n)(i)) = L.rl_norm
+                                            res: nnorm(real_line, w(m) - w(n)) < e = by(linarith, close, vn, co, ab, rn)
+                            ex: any(all(all(implies(N <= m, implies(N <= n, nnorm(real_line, w(m) - w(n)) < e)) for n in nat) for m in nat) for N in nat) = by(res, witness=N)
+                    cau2: all(implies(0 < e, any(all(all(implies(N <= m, implies(N <= n, nnorm(real_line, w(m) - w(n)) < e)) for n in nat) for m in nat) for N in nat)) for e in real) = auto(ex)
+                    wc: ncauchy(real_line, w) = by(L.ncauchy_def, L.conjI(ma, cau2))
+                    lim: any(tendsto_real(w, c, sequentially) for c in real) = hilbert_real_complete(wc)
+                    lim2: any(implies(i in J, tendsto_real(lambda n: u(n)(i), c, sequentially)) and implies(~(i in J), c == 0) for c in real) = by(blast, lim, iJ)
+                else:
+                    ni: ~(i in J)
+                    z0: implies(i in J, tendsto_real(lambda n: u(n)(i), 0, sequentially)) = by(blast, ni)
+                    r0: real(0) == 0 = by(arith)
+                    z1: implies(~(i in J), real(0) == 0) = by(blast, r0)
+                    lim2: any(implies(i in J, tendsto_real(lambda n: u(n)(i), c, sequentially)) and implies(~(i in J), c == 0) for c in real) = by(L.conjI(z0, z1), witness=0)
+            ex_: all(any(implies(i in J, tendsto_real(lambda n: u(n)(i), c, sequentially)) and implies(~(i in J), c == 0) for c in real) for i in b) = auto(lim2)
+            fsk: any(all(implies(i in J, tendsto_real(lambda n: u(n)(i), l(i), sequentially)) and implies(~(i in J), l(i) == 0) for i in b) for l in Fn[b, real]) = by(L.skolem_thm, ex_)
+            l, hl = choose(fsk)
+            for i in b:
+                both: implies(i in J, tendsto_real(lambda n: u(n)(i), l(i), sequentially)) and implies(~(i in J), l(i) == 0) = hl
+                co_: implies(i in J, tendsto_real(lambda n: u(n)(i), l(i), sequentially)) = L.conjD1(both)
+                zz: implies(~(i in J), l(i) == 0) = L.conjD2(both)
+            coords: all(implies(i in J, tendsto_real(lambda n: u(n)(i), l(i), sequentially)) for i in b) = auto(co_)
+            zeros: all(implies(~(i in J), l(i) == 0) for i in b) = auto(zz)
+            lv: l in vecs(J) = by(L.vecs_mem, zeros)
+            ln: l in nset(V) = by(ns, lv)
+            nl: nlimit(V, u, l, sequentially) = by(L.nlimit_vec_space(fin), coords)
+            res: any(l in nset(V) and nlimit(V, u, l, sequentially) for l in Fn[b, real]) = by(L.conjI(ln, nl), witness=l)
+    comp: all(implies(ncauchy(V, u), any(l in nset(V) and nlimit(V, u, l, sequentially) for l in Fn[b, real])) for u in Fn[nat, Fn[b, real]]) = auto(res)
+    return by(L.is_banach_def, L.conjI(nv, comp))
+
+
+@theorem(theory="hilbert_spaces")
+def is_hilbert_vec_ispace(J: Set[b]):
+    """Euclidean space of finite dimension is a Hilbert space."""
+    fin = given(finite(J))
+    show(is_hilbert(vec_ispace(J)))
+    a: is_ispace(vec_ispace(J)) = is_ispace_vec_ispace(fin)
+    b: is_banach(vec_space(J)) = is_banach_vec_space(fin)
+    e: inner_nspace(vec_ispace(J)) == vec_space(J) = inner_nspace_vec_ispace(J)
+    c: is_banach(inner_nspace(vec_ispace(J))) = by(e, b)
+    return by(L.is_hilbert_def, L.conjI(a, c))
+
+
+@theorem(theory="hilbert_spaces")
+def is_hilbert_subspace(H: "('a set, 'a ⇒ 'a ⇒ real) prod", S: Set[a]):
+    """A complete subspace of an inner product space, with the same inner product, is a Hilbert
+    space; in a Hilbert space the closed subspaces are complete."""
+    h, sub, ne, addc, scl, comp = given(is_ispace(H), S <= iset(H), any(z in S for z in ha),
+                                        all(implies(z in S, implies(w in S, z + w in S)) for z in ha for w in ha),
+                                        all(implies(z in S, scale(s, z) in S) for s in real for z in ha),
+                                        ncomplete_in(inner_nspace(H), S))
+    show(is_hilbert(Pair(S, inner(H))))
+    K = Pair(S, inner(H))
+    ks: iset(K) == S = by((L.iset_def, L.pair_fst_def_1))
+    ki: inner(K) == inner(H) = by((L.inner_def, L.pair_snd_def_1))
+    sb: all(implies(z in S, z in iset(H)) for z in ha) = by(L.subset_def, sub)
+    vh: is_vset(iset(H)) = hilbert_vset(h)
+    vd = L.is_vset_def(vh)
+    ax = L.conjD1(vd)
+    vsS: is_vset(S) = by(L.is_vset_def, L.conjI(ax, L.conjI(ne, L.conjI(addc, scl))))
+    a: is_vset(iset(K)) = by(ks, vsS)
+    for x in ha:
+        for y in ha:
+            if x in iset(K):
+                xk: x in iset(K)
+                if y in iset(K):
+                    yk: y in iset(K)
+                    xs: x in S = by(ks, xk)
+                    ys: y in S = by(ks, yk)
+                    xi: x in iset(H) = by(sb, xs)
+                    yi: y in iset(H) = by(sb, ys)
+                    c: inner(H, x, y) == inner(H, y, x) = inner_comm(h, xi, yi)
+                    comm: inner(K, x, y) == inner(K, y, x) = by(ki, c)
+                    for z in ha:
+                        if z in iset(K):
+                            zk: z in iset(K)
+                            zs: z in S = by(ks, zk)
+                            zi: z in iset(H) = by(sb, zs)
+                            d: inner(H, x + y, z) == inner(H, x, z) + inner(H, y, z) = inner_add_left(h, xi, yi, zi)
+                            add_: inner(K, x + y, z) == inner(K, x, z) + inner(K, y, z) = by(ki, d)
+                    for k in real:
+                        d2: inner(H, scale(k, x), y) == k * inner(H, x, y) = inner_scale_left(h, xi, yi)
+                        sc_: inner(K, scale(k, x), y) == k * inner(K, x, y) = by(ki, d2)
+        if x in iset(K):
+            xk2: x in iset(K)
+            xs2: x in S = by(ks, xk2)
+            xi2: x in iset(H) = by(sb, xs2)
+            p: 0 <= inner(H, x, x) = inner_self_nonneg(h, xi2)
+            pos: 0 <= inner(K, x, x) = by(ki, p)
+    c_: all(implies(x in iset(K), implies(y in iset(K), inner(K, x, y) == inner(K, y, x))) for x in ha for y in ha) = auto(comm)
+    a_: all(implies(x in iset(K), implies(y in iset(K), implies(z in iset(K), inner(K, x + y, z) == inner(K, x, z) + inner(K, y, z)))) for x in ha for y in ha for z in ha) = auto(add_)
+    s_: all(implies(x in iset(K), implies(y in iset(K), inner(K, scale(k, x), y) == k * inner(K, x, y))) for k in real for x in ha for y in ha) = auto(sc_)
+    p_: all(implies(x in iset(K), 0 <= inner(K, x, x)) for x in ha) = auto(pos)
+    isp: is_ispace(K) = by(L.is_ispace_def, L.conjI(a, L.conjI(c_, L.conjI(a_, L.conjI(s_, p_)))))
+    V = inner_nspace(H)
+    W = inner_nspace(K)
+    sv: is_nspace(V) = is_nspace_inner_nspace(h)
+    sw: is_nspace(W) = is_nspace_inner_nspace(isp)
+    nv = hilbert_nset(H)
+    nw = hilbert_nset(K)
+    cd = L.ncomplete_in_def(comp)
+    cc: all(implies(ncauchy(V, u), implies(all(u(n) in S for n in nat), any(l in S and nlimit(V, u, l, sequentially) for l in ha))) for u in hseqs) = L.conjD2(cd)
+    for x in ha:
+        e1: nnorm(W, x) == sqrt(inner(K, x, x)) = hilbert_norm(K, x)
+        e2: nnorm(V, x) == sqrt(inner(H, x, x)) = hilbert_norm(H, x)
+        same: nnorm(W, x) == nnorm(V, x) = by(e1, e2, ki)
+    fe: nnorm(W) == nnorm(V) = L.extension(same)
+    for u in hseqs:
+        if ncauchy(W, u):
+            cau: ncauchy(W, u)
+            d3 = L.ncauchy_def(cau)
+            um: all(u(n) in nset(W) for n in nat) = L.conjD1(d3)
+            c2: all(implies(0 < e, any(all(implies(N <= m, implies(N <= n, nnorm(W, u(m) - u(n)) < e)) for m in nat for n in nat) for N in nat)) for e in real) = L.conjD2(d3)
+            for n in nat:
+                uk: u(n) in nset(W) = um
+                us: u(n) in S = by(uk, nw, ks)
+                ui: u(n) in iset(H) = by(sb, us)
+                uv: u(n) in nset(V) = by(nv, ui)
+            ua: all(u(n) in S for n in nat) = auto(us)
+            uva: all(u(n) in nset(V) for n in nat) = auto(uv)
+            c3: all(implies(0 < e, any(all(implies(N <= m, implies(N <= n, nnorm(V, u(m) - u(n)) < e)) for m in nat for n in nat) for N in nat)) for e in real) = by(fe, c2)
+            cav: ncauchy(V, u) = by(L.ncauchy_def, L.conjI(uva, c3))
+            got: any(l in S and nlimit(V, u, l, sequentially) for l in ha) = by(cc(u), cav, ua)
+            l, hl = choose(got)
+            ls: l in S = L.conjD1(hl)
+            nl: nlimit(V, u, l, sequentially) = L.conjD2(hl)
+            li: l in iset(H) = by(sb, ls)
+            lv: l in nset(V) = by(nv, li)
+            lw: l in nset(W) = by(nw, ks, ls)
+            uwa: all(u(n) in nset(W) for n in nat) = auto(uk)
+            nv_ = L.banach_nlimit_sequentially(sv, uva, lv)
+            nw_ = L.banach_nlimit_sequentially(sw, uwa, lw)
+            q: all(implies(0 < e, any(all(implies(N <= n, nnorm(V, u(n) - l) < e) for n in nat) for N in nat)) for e in real) = by(nv_, nl)
+            q2: all(implies(0 < e, any(all(implies(N <= n, nnorm(W, u(n) - l) < e) for n in nat) for N in nat)) for e in real) = by(fe, q)
+            nlw: nlimit(W, u, l, sequentially) = by(nw_, q2)
+            res: any(l in nset(W) and nlimit(W, u, l, sequentially) for l in ha) = by(L.conjI(lw, nlw), witness=l)
+    comp_: all(implies(ncauchy(W, u), any(l in nset(W) and nlimit(W, u, l, sequentially) for l in ha)) for u in hseqs) = auto(res)
+    bn: is_banach(W) = by(L.is_banach_def, L.conjI(sw, comp_))
+    return by(L.is_hilbert_def, L.conjI(isp, bn))
+
+
 NEW = [
     ('hilbert_iter',
      {'name': 'hilbert_le_abs', 'ty': 'thm', 'vars': {'x': 'real'}, 'prop': 'x ≤ abs x ∧ -(abs x) ≤ x'}),
@@ -2884,4 +3129,18 @@ NEW = [
      {'name': 'hilbert_conv_everywhere', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'v': "nat ⇒ 'a", 'B': 'real', 'y': "'a"}, 'prop': 'is_hilbert H ⟶ (∀n. v n ∈ iset H) ⟶ (∀n. nnorm (inner_nspace H) (v n) ≤ B) ⟶ (∀m. ∃c. tendsto_real (λn. inner H (v n) (v m)) c sequentially) ⟶ y ∈ iset H ⟶ (∃c. tendsto_real (λn. inner H (v n) y) c sequentially)'}),
     ('hilbert_conv_everywhere',
      {'name': 'weak_compact', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'u': "nat ⇒ 'a", 'B': 'real'}, 'prop': 'is_hilbert H ⟶ (∀n. u n ∈ iset H) ⟶ (∀n. nnorm (inner_nspace H) (u n) ≤ B) ⟶ (∃r. ∃l. (∀i. ∀j. i < j ⟶ r i < r j) ∧ weak_limit H (λn. u (r n)) l sequentially)'}),
+    ('weak_compact',
+     {'name': 'hilbert_vec_iset', 'ty': 'thm', 'vars': {'J': "'b set"}, 'prop': 'iset (vec_ispace J) = vecs J'}),
+    ('hilbert_vec_iset',
+     {'name': 'hilbert_vec_inner', 'ty': 'thm', 'vars': {'J': "'b set"}, 'prop': 'inner (vec_ispace J) = vec_dot J'}),
+    ('hilbert_vec_inner',
+     {'name': 'is_ispace_vec_ispace', 'ty': 'thm', 'vars': {'J': "'b set"}, 'prop': 'finite J ⟶ is_ispace (vec_ispace J)'}),
+    ('is_ispace_vec_ispace',
+     {'name': 'inner_nspace_vec_ispace', 'ty': 'thm', 'vars': {'J': "'b set"}, 'prop': 'inner_nspace (vec_ispace J) = vec_space J'}),
+    ('inner_nspace_vec_ispace',
+     {'name': 'is_banach_vec_space', 'ty': 'thm', 'vars': {'J': "'b set"}, 'prop': 'finite J ⟶ is_banach (vec_space J)'}),
+    ('is_banach_vec_space',
+     {'name': 'is_hilbert_vec_ispace', 'ty': 'thm', 'vars': {'J': "'b set"}, 'prop': 'finite J ⟶ is_hilbert (vec_ispace J)'}),
+    ('is_hilbert_vec_ispace',
+     {'name': 'is_hilbert_subspace', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'S': "'a set"}, 'prop': 'is_ispace H ⟶ S ⊆ iset H ⟶ (∃z. z ∈ S) ⟶ (∀z. ∀w. z ∈ S ⟶ w ∈ S ⟶ z + w ∈ S) ⟶ (∀s. ∀z. z ∈ S ⟶ scale s z ∈ S) ⟶ ncomplete_in (inner_nspace H) S ⟶ is_hilbert (Pair S (inner H))'}),
 ]
