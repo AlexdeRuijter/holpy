@@ -52,6 +52,12 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   Dominated convergence, Beppo Levi, Fatou and Markov's inequality with hypotheses that hold almost
   everywhere, series, Borel-Cantelli, absolute continuity of the integral, densities, change of
   variables under an image measure, the completion of a measure, and sigma finite measures.
+- **Proofs can be checked without holpy** (`holpy.replay`). `python -m holpy.replay export
+  ergodic.birkhoff -o birkhoff` writes a theorem, with the proof of everything it rests on, to a folder
+  that also has the checker: one Python file that imports only the standard library and shares no
+  code with holpy. `python -m holpy.replay library` checks whole theories this way. All 4,720 stored
+  proofs of the library are accepted, in 13 seconds once the files are written. CI repeats it. See
+  `docs/replay.md`.
 - **`python -m holpy.trust` says what a theorem rests on**: axioms, imports from HOL Light and Lean
   with the state of their certificates, oracles, and anything without a proof. It replays the
   proofs and follows the citations, also those that a macro makes when it is expanded.
@@ -61,6 +67,12 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Fixed
 
+- **The kernel could take a copied term for another one** (`holpy.kernel.term`). A term kept
+  `id(self)` as an attribute, and terms with the same one were equal. A term made by
+  `copy.deepcopy`, by `pickle` or by `Term(t)` had the attribute of its original. Once the
+  original was gone, a new term could get the same id, and with a copy of `true` that was equal to
+  `false` the kernel accepted a proof of `false`. Terms do not keep an id any more. The bundled
+  library was not affected: the separate checker of `holpy.replay` accepts all its proofs.
 - **A stored proof must prove its own statement** (`scripts/check_library.py`,
   `holpy.server.monitor`). Both replayed a proof without comparing its result with the statement
   it is stored under, so a valid proof of something else passed as `ok`. Now it is a `fail`. The

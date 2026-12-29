@@ -82,6 +82,7 @@ whatever wrote the proof. They only make proofs, and the kernel checks the resul
   `recheck_theory` replay the proofs and compare each result with the stated theorem.
 - **Code in the same process.** Macros are Python and run in the process that checks. A macro can
   change the kernel's objects, by accident or on purpose. So these checks guard against wrong
-  proofs, not against hostile code. Only import macro modules that you would also run.
+  proofs, not against hostile code. Only import macro modules that you would also run. The separate
+  checker of [`holpy.replay`](replay.md) runs in a process of its own and reads only a text file.
 - **The wrong statement.** A proof says nothing about whether the statement or a definition says what
   was meant.
