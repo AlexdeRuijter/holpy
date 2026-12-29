@@ -5142,3 +5142,93 @@ product_measures	product_divide	ok		0 < c ⟶ c * x ≤ y ⟶ x ≤ 1 / c * y	16
 product_measures	product_level	ok		is_measure D m ⟶ is_measure E k ⟶ (∀z. 0 ≤ F z) ⟶ 0 < c ⟶ joint_event (measurable_sets D) (measurable_sets E) (λx. λy. c ≤ F (Pair x y)) ⟶ has_lebesgue_integral D m G r ⟶ almost_everywhere D m (λx. has_lebesgue_integral E k (λy. F (Pair x y)) (G x)) ⟶ {z. c ≤ F z} ∈ prod_sets D m E k	725		0.30	
 product_measures	product_tonelli_converse	ok		is_measure D m ⟶ is_measure E k ⟶ sigma_finite D ⟶ sigma_finite E ⟶ (∀z. 0 ≤ F z) ⟶ (∀c. 0 < c ⟶ joint_event (measurable_sets D) (measurable_sets E) (λx. λy. c ≤ F (Pair x y))) ⟶ has_lebesgue_integral D m G r ⟶ almost_everywhere D m (λx. has_lebesgue_integral E k (λy. F (Pair x y)) (G x)) ⟶ has_lebesgue_integral (prod_sets D m E k) (λS. prod_measure D m E k S) F r	1583		1.71	
 product_measures	product_integrable	ok		is_measure D m ⟶ is_measure E k ⟶ sigma_finite D ⟶ sigma_finite E ⟶ (∀c. joint_event (measurable_sets D) (measurable_sets E) (λx. λy. c ≤ F (Pair x y))) ⟶ (∀c. joint_event (measurable_sets D) (measurable_sets E) (λx. λy. c ≤ -(F (Pair x y)))) ⟶ has_lebesgue_integral D m G r ⟶ almost_everywhere D m (λx. has_lebesgue_integral E k (λy. abs (F (Pair x y))) (G x)) ⟶ (∃s. has_lebesgue_integral (prod_sets D m E k) (λS. prod_measure D m E k S) F s)	1305		0.27	
+banach_spaces	banach_norm_diff	ok		is_nspace V ⟶ x ∈ nset V ⟶ y ∈ nset V ⟶ abs (nnorm V x - nnorm V y) ≤ nnorm V (x - y)	321		0.05	
+banach_spaces	banach_nlimit_squeeze	ok		is_nspace V ⟶ (∀x. f x ∈ nset V) ⟶ l ∈ nset V ⟶ (∀x. nnorm V (f x - l) ≤ g x) ⟶ tendsto_real g 0 net ⟶ nlimit V f l net	213		0.04	
+banach_spaces	banach_nlimit_norm_null	ok		nlimit V f l net ⟶ tendsto_real (λx. nnorm V (f x - l)) 0 net	5		0.00	
+banach_spaces	banach_nlimit_const	ok		is_nspace V ⟶ l ∈ nset V ⟶ nlimit V (λx. l) l net	114		0.02	
+banach_spaces	banach_nlimit_add	ok		is_nspace V ⟶ (∀x. f x ∈ nset V) ⟶ (∀x. g x ∈ nset V) ⟶ l ∈ nset V ⟶ k ∈ nset V ⟶ nlimit V f l net ⟶ nlimit V g k net ⟶ nlimit V (λx. f x + g x) (l + k) net	178		0.05	
+banach_spaces	banach_nlimit_scale	ok		is_nspace V ⟶ (∀x. f x ∈ nset V) ⟶ l ∈ nset V ⟶ nlimit V f l net ⟶ nlimit V (λx. scale c0 (f x)) (scale c0 l) net	198		0.04	
+banach_spaces	banach_vs_sub_sub	ok		is_vset S ⟶ p - q - (l - k) = p - l + (k - q)	100		0.02	
+banach_spaces	banach_nlimit_sub	ok		is_nspace V ⟶ (∀x. f x ∈ nset V) ⟶ (∀x. g x ∈ nset V) ⟶ l ∈ nset V ⟶ k ∈ nset V ⟶ nlimit V f l net ⟶ nlimit V g k net ⟶ nlimit V (λx. f x - g x) (l - k) net	240		0.06	
+banach_spaces	banach_nlimit_bounded_linear	ok		is_nspace V ⟶ is_nspace W ⟶ bounded_linear V W h ⟶ (∀x. f x ∈ nset V) ⟶ l ∈ nset V ⟶ nlimit V f l net ⟶ nlimit W (λx. h (f x)) (h l) net	232		0.06	
+banach_spaces	banach_nlimit_unique	ok		is_nspace V ⟶ ¬(trivial_limit net) ⟶ (∀x. f x ∈ nset V) ⟶ l ∈ nset V ⟶ k ∈ nset V ⟶ nlimit V f l net ⟶ nlimit V f k net ⟶ nnorm V (l - k) = 0	312		0.08	
+banach_spaces	banach_nlimit_unique_definite	ok		is_nspace V ⟶ is_definite V ⟶ ¬(trivial_limit net) ⟶ (∀x. f x ∈ nset V) ⟶ l ∈ nset V ⟶ k ∈ nset V ⟶ nlimit V f l net ⟶ nlimit V f k net ⟶ l = k	34		0.02	
+banach_spaces	banach_nlimit_norm	ok		is_nspace V ⟶ (∀x. f x ∈ nset V) ⟶ l ∈ nset V ⟶ nlimit V f l net ⟶ tendsto_real (λx. nnorm V (f x)) (nnorm V l) net	97		0.02	
+banach_spaces	banach_nlimit_sequentially	ok		is_nspace V ⟶ (∀n. u n ∈ nset V) ⟶ l ∈ nset V ⟶ nlimit V u l sequentially ⟷ (∀e. 0 < e ⟶ (∃N. ∀n. N ≤ n ⟶ nnorm V (u n - l) < e))	116		0.02	
+banach_spaces	banach_ncauchy_parts	ok		ncauchy V u ⟶ (∀n. u n ∈ nset V) ∧ (∀e. 0 < e ⟶ (∃N. ∀i. ∀j. N ≤ i ⟶ N ≤ j ⟶ nnorm V (u i - u j) < e))	5		0.01	
+banach_spaces	banach_nlimit_ncauchy	ok		is_nspace V ⟶ (∀n. u n ∈ nset V) ⟶ l ∈ nset V ⟶ nlimit V u l sequentially ⟶ ncauchy V u	596		0.33	
+banach_spaces	banach_finite_bound	ok		∃B. ∀n. n < N ⟶ f n ≤ B	530		0.10	
+banach_spaces	banach_ncauchy_bounded	ok		is_nspace V ⟶ ncauchy V u ⟶ (∃B. ∀n. nnorm V (u n) ≤ B)	585		0.13	
+banach_spaces	banach_cauchy_subsequence	ok		is_nspace V ⟶ ncauchy V u ⟶ (∀i. ∀j. i < j ⟶ r i < r j) ⟶ l ∈ nset V ⟶ nlimit V (λn. u (r n)) l sequentially ⟶ nlimit V u l sequentially	956		0.21	
+banach_spaces	banach_vec_psum_in	ok		is_nspace V ⟶ (∀i. u i ∈ nset V) ⟶ vec_psum u n ∈ nset V	59		0.02	
+banach_spaces	banach_vs_add_sub_swap	ok		is_vset S ⟶ p + q - l = p - l + q	34		0.01	
+banach_spaces	banach_psum_increment	ok		is_nspace V ⟶ (∀j. u j ∈ nset V) ⟶ nnorm V (vec_psum u (i + k) - vec_psum u i) ≤ vec_psum (λj. nnorm V (u j)) (i + k) - vec_psum (λj. nnorm V (u j)) i	750		0.16	
+banach_spaces	banach_increasing_from	ok		(∀k. u k ≤ u (Suc k)) ⟶ u 0 ≤ u n	181		0.02	
+banach_spaces	banach_abs_between	ok		l ≤ y ⟶ y ≤ B ⟶ abs y ≤ max (abs B) (abs l)	341		0.04	
+banach_spaces	banach_increasing_bounded	ok		(∀n. u n ≤ u (Suc n)) ⟶ (∀n. u n ≤ B) ⟶ (∃s. tendsto_real u s sequentially)	174		0.03	
+banach_spaces	banach_series_converges	ok		is_banach V ⟶ (∀i. u i ∈ nset V) ⟶ (∀n. vec_psum (λj. nnorm V (u j)) n ≤ B) ⟶ (∃l. l ∈ nset V ∧ nlimit V (vec_psum u) l sequentially)	2099		0.43	
+banach_spaces	banach_psum_telescope	ok		is_nspace V ⟶ (∀i. w i ∈ nset V) ⟶ v 0 = w 0 ⟶ (∀i. v (Suc i) = w (Suc i) - w i) ⟶ (∀i. v i ∈ nset V) ⟶ vec_psum v (Suc k) = w k	109		0.03	
+banach_spaces	banach_half_powers	ok		0 < (1 / 2) ^ n ∧ (1 / 2) ^ Suc n = (1 / 2) ^ n / 2	615		0.08	
+banach_spaces	banach_fast_norm_sums	ok		0 ≤ a 0 ⟶ (∀i. a (Suc i) ≤ (1 / 2) ^ i) ⟶ vec_psum a (Suc k) ≤ a 0 + 2 - 2 * (1 / 2) ^ k	549		0.10	
+banach_spaces	banach_nat_step	ok		(∀k. r k < r (Suc k)) ⟶ r i < r (i + Suc d)	707		0.31	
+banach_spaces	banach_nat_strict	ok		(∀k. r k < r (Suc k)) ⟶ (∀i. ∀j. i < j ⟶ r i < r j)	642		0.16	
+banach_spaces	banach_nat_at	ok		P 0 ⟶ (∀m. P (Suc m)) ⟶ P k	40		0.01	
+banach_spaces	banach_nat_all	ok		P 0 ⟶ (∀m. P (Suc m)) ⟶ (∀k. P k)	9		0.00	
+banach_spaces	banach_complete_of_series	ok		is_nspace V ⟶ (∀u. (∀i. u i ∈ nset V) ⟶ (∃B. ∀n. vec_psum (λj. nnorm V (u j)) n ≤ B) ⟶ (∃l. l ∈ nset V ∧ nlimit V (vec_psum u) l sequentially)) ⟶ is_banach V	2631		0.73	
+banach_spaces	banach_of_series	ok		is_nspace V ⟶ is_banach V ⟷ (∀u. (∀i. u i ∈ nset V) ⟶ (∃B. ∀n. vec_psum (λj. nnorm V (u j)) n ≤ B) ⟶ (∃l. l ∈ nset V ∧ nlimit V (vec_psum u) l sequentially))	144		0.15	
+banach_spaces	banach_mcauchy	ok		is_nspace V ⟶ is_definite V ⟶ mcauchy (nmetric V) u ⟷ ncauchy V u	55		0.02	
+banach_spaces	is_banach_mcomplete	ok		is_nspace V ⟶ is_definite V ⟶ is_banach V ⟷ mcomplete (nmetric V)	256		0.33	
+banach_spaces	banach_ntopology_laws	ok		istopology ({u. u ⊆ nset V ∧ (∀x. x ∈ u ⟶ (∃r. 0 < r ∧ (∀y. y ∈ nset V ⟶ nnorm V (y - x) < r ⟶ y ∈ u)))})	828		0.44	
+banach_spaces	open_in_ntopology	ok		open_in (ntopology V) u ⟷ u ⊆ nset V ∧ (∀x. x ∈ u ⟶ (∃r. 0 < r ∧ (∀y. y ∈ nset V ⟶ nnorm V (y - x) < r ⟶ y ∈ u)))	63		0.08	
+banach_spaces	topspace_ntopology	ok		topspace (ntopology V) = nset V	134		0.04	
+banach_spaces	ntopology_ball_open	ok		is_nspace V ⟶ x ∈ nset V ⟶ open_in (ntopology V) ({y. y ∈ nset V ∧ nnorm V (y - x) < r})	314		0.08	
+banach_spaces	limitin_ntopology	ok		is_nspace V ⟶ limitin (ntopology V) f l net ⟷ l ∈ nset V ∧ eventually (λx. f x ∈ nset V) net ∧ nlimit V f l net	545		0.22	
+banach_spaces	ntopology_mtopology	ok		is_nspace V ⟶ is_definite V ⟶ ntopology V = mtopology (nmetric V)	597		0.57	
+banach_spaces	banach_real_cauchy	ok		ncauchy real_line u ⟶ (∃l. tendsto_real u l sequentially)	193		0.06	
+banach_spaces	is_banach_real_line	ok		is_banach real_line	71		0.02	
+banach_spaces	banach_vec_limit	ok		finite J ⟶ (∀e. 0 < e ⟶ (∃N. ∀i. ∀j. N ≤ i ⟶ N ≤ j ⟶ vec_norm J (u i - u j) < e)) ⟶ (∃l. l ∈ vecs J ∧ nlimit (vec_space J) u l sequentially)	477		0.14	
+banach_spaces	is_banach_vec_space	ok		finite J ⟶ is_banach (vec_space J)	112		0.05	
+banach_spaces	is_banach_coord_space	ok		finite J ⟶ is_banach (coord_space J)	139		0.06	
+banach_spaces	banach_subspace_nspace	ok		is_nspace V ⟶ S ⊆ nset V ⟶ (∃x. x ∈ S) ⟶ (∀x. ∀y. x ∈ S ⟶ y ∈ S ⟶ x + y ∈ S) ⟶ (∀s. ∀x. x ∈ S ⟶ scale s x ∈ S) ⟶ is_nspace (Pair S (nnorm V))	94		0.04	
+banach_spaces	banach_subspace_banach	ok		is_banach V ⟶ S ⊆ nset V ⟶ (∃x. x ∈ S) ⟶ (∀x. ∀y. x ∈ S ⟶ y ∈ S ⟶ x + y ∈ S) ⟶ (∀s. ∀x. x ∈ S ⟶ scale s x ∈ S) ⟶ (∀u. ∀l. (∀n. u n ∈ S) ⟶ l ∈ nset V ⟶ nlimit V u l sequentially ⟶ l ∈ S) ⟶ is_banach (Pair S (nnorm V))	191		0.10	
+banach_spaces	banach_abs_tri	ok		abs (a0 - c0) ≤ abs (a0 - b0) + abs (b0 - c0)	320		0.04	
+banach_spaces	banach_continuous_real	ok		continuous_map top euclideanreal f ⟷ (∀x. x ∈ topspace top ⟶ (∀e. 0 < e ⟶ (∃U. open_in top U ∧ x ∈ U ∧ (∀y. y ∈ U ⟶ abs (f y - f x) < e))))	1083		0.61	
+banach_spaces	banach_nonempty	ok		x ∈ S ⟶ ¬(S = ∅)	42		0.01	
+banach_spaces	banach_cont_parts	ok		(∀f. f ∈ nset (cont_space top) ⟷ continuous_map top euclideanreal f ∧ (∃b. ∀x. x ∈ topspace top ⟶ abs (f x) ≤ b)) ∧ (∀f. nnorm (cont_space top) f = inf ({b. 0 ≤ b ∧ (∀x. x ∈ topspace top ⟶ abs (f x) ≤ b)}))	61		0.03	
+banach_spaces	banach_cont_bounds	ok		0 ≤ b ⟶ (∀x. x ∈ topspace top ⟶ abs (f x) ≤ b) ⟶ 0 ≤ nnorm (cont_space top) f ∧ nnorm (cont_space top) f ≤ b ∧ (∀x. x ∈ topspace top ⟶ abs (f x) ≤ nnorm (cont_space top) f)	99		0.06	
+banach_spaces	banach_cont_in	ok		continuous_map top euclideanreal f ⟶ (∀x. x ∈ topspace top ⟶ abs (f x) ≤ b) ⟶ f ∈ nset (cont_space top)	30		0.02	
+banach_spaces	banach_cont_mem	ok		f ∈ nset (cont_space top) ⟶ continuous_map top euclideanreal f ∧ 0 ≤ nnorm (cont_space top) f ∧ (∀x. x ∈ topspace top ⟶ abs (f x) ≤ nnorm (cont_space top) f)	126		0.05	
+banach_spaces	banach_abs_add	ok		abs (x + y) ≤ abs x + abs y	165		0.02	
+banach_spaces	banach_cont_add	ok		continuous_map top euclideanreal f ⟶ continuous_map top euclideanreal g ⟶ continuous_map top euclideanreal (f + g)	848		0.19	
+banach_spaces	banach_cont_scale	ok		continuous_map top euclideanreal f ⟶ continuous_map top euclideanreal (scale s f)	684		0.13	
+banach_spaces	banach_cont_zero	ok		(∀x. x ∈ topspace top ⟶ abs (0::real) ≤ 0) ∧ continuous_map top euclideanreal (λx. 0)	249		0.05	
+banach_spaces	is_nspace_cont_space	ok		is_nspace (cont_space top)	897		0.24	
+banach_spaces	banach_abs_sym	ok		abs (x - y) = abs (y - x)	65		0.01	
+banach_spaces	banach_cont_diff	ok		f ∈ nset (cont_space top) ⟶ g ∈ nset (cont_space top) ⟶ x ∈ topspace top ⟶ abs (f x - g x) ≤ nnorm (cont_space top) (f - g)	77		0.03	
+banach_spaces	banach_cont_complete	ok		ncauchy (cont_space top) u ⟶ (∃g. g ∈ nset (cont_space top) ∧ nlimit (cont_space top) u g sequentially)	2501		0.78	
+banach_spaces	is_banach_cont_space	ok		is_banach (cont_space top)	15		0.01	
+banach_spaces	banach_op_parts	ok		(∀h. h ∈ nset (op_space V W) ⟷ bounded_linear V W h) ∧ nnorm (op_space V W) = op_norm V W	56		0.02	
+banach_spaces	op_norm_least	ok		0 ≤ b ⟶ (∀x. x ∈ nset V ⟶ nnorm W (h x) ≤ b * nnorm V x) ⟶ op_norm V W h ≤ b	49		0.03	
+banach_spaces	op_norm_bound	ok		is_nspace V ⟶ is_nspace W ⟶ bounded_linear V W h ⟶ 0 ≤ op_norm V W h ∧ (∀x. x ∈ nset V ⟶ nnorm W (h x) ≤ op_norm V W h * nnorm V x)	335		0.15	
+banach_spaces	banach_univ_vset	ok		is_vset S ⟶ is_vset (univ::'b set)	93		0.09	
+banach_spaces	is_nspace_op_space	ok		is_nspace V ⟶ is_nspace W ⟶ is_nspace (op_space V W)	1062		0.30	
+banach_spaces	op_norm_compose	ok		is_nspace V ⟶ is_nspace W ⟶ is_nspace U ⟶ bounded_linear V W h ⟶ bounded_linear W U k ⟶ op_norm V U (λx. k (h x)) ≤ op_norm W U k * op_norm V W h	169		0.06	
+banach_spaces	banach_op_sub	ok		is_nspace V ⟶ is_nspace W ⟶ h ∈ nset (op_space V W) ⟶ g ∈ nset (op_space V W) ⟶ bounded_linear V W (h - g) ∧ (∀x. x ∈ nset V ⟶ nnorm W (h x - g x) ≤ nnorm (op_space V W) (h - g) * nnorm V x)	121		0.05	
+banach_spaces	banach_op_complete	ok		is_nspace V ⟶ is_banach W ⟶ is_definite W ⟶ ncauchy (op_space V W) u ⟶ (∃H. H ∈ nset (op_space V W) ∧ nlimit (op_space V W) u H sequentially)	2825		0.92	
+banach_spaces	is_banach_op_space	ok		is_nspace V ⟶ is_banach W ⟶ is_definite W ⟶ is_banach (op_space V W)	32		0.02	
+banach_spaces	banach_sub_zero	ok		is_nspace V ⟶ y - scale 0 x = y	26		0.01	
+banach_spaces	bounded_linear_iff_continuous	ok		is_nspace V ⟶ is_nspace W ⟶ (∀x. x ∈ nset V ⟶ h x ∈ nset W) ⟶ (∀x. ∀y. x ∈ nset V ⟶ y ∈ nset V ⟶ h (x + y) = h x + h y) ⟶ (∀c. ∀x. x ∈ nset V ⟶ h (scale c x) = scale c (h x)) ⟶ continuous_map (ntopology V) (ntopology W) h ⟷ bounded_linear V W h	2688		1.10	
+banach_spaces	banach_inv_null	ok		(∀n. 0 < 1 / (of_nat n + 1)) ∧ tendsto_real (λn. 1 / (of_nat n + 1)) 0 sequentially	286		0.04	
+banach_spaces	banach_dist_tri	ok		is_nspace V ⟶ x ∈ nset V ⟶ y ∈ nset V ⟶ z ∈ nset V ⟶ nnorm V (x - z) ≤ nnorm V (x - y) + nnorm V (y - z)	80		0.02	
+banach_spaces	bounded_linear_extension	ok		is_nspace V ⟶ is_banach W ⟶ is_definite W ⟶ D ⊆ nset V ⟶ (∃x. x ∈ D) ⟶ (∀x. ∀y. x ∈ D ⟶ y ∈ D ⟶ x + y ∈ D) ⟶ (∀s. ∀x. x ∈ D ⟶ scale s x ∈ D) ⟶ (∀x. ∀e. x ∈ nset V ⟶ 0 < e ⟶ (∃y. y ∈ D ∧ nnorm V (x - y) < e)) ⟶ bounded_linear (Pair D (nnorm V)) W h ⟶ (∃H. bounded_linear V W H ∧ (∀x. x ∈ D ⟶ H x = h x) ∧ op_norm V W H ≤ op_norm (Pair D (nnorm V)) W h)	2505		1.30	
+banach_spaces	banach_rec_upto	ok		∃f. f 0 = x0 ∧ (∀m. m < n ⟶ f (m + 1) = s m (f m))	1340		0.29	
+banach_spaces	banach_rec_agree	ok		f 0 = g 0 ⟶ (∀m. m < n ⟶ f (m + 1) = s m (f m)) ⟶ (∀m. m < p ⟶ g (m + 1) = s m (g m)) ⟶ k ≤ n ⟶ k ≤ p ⟶ f k = g k	632		0.08	
+banach_spaces	banach_recursion	ok		∃x. x 0 = x0 ∧ (∀n. x (n + 1) = s n (x n))	547		0.10	
+banach_spaces	banach_add_sub_left	ok		is_vset S ⟶ x + z - x = z	6		0.00	
+banach_spaces	banach_double	ok		is_vset S ⟶ p + q - (p + scale (-1) q) = scale 2 q	104		0.01	
+banach_spaces	banach_gliding_step	ok		is_nspace V ⟶ is_nspace W ⟶ bounded_linear V W T ⟶ x ∈ nset V ⟶ 0 < r ⟶ 0 < op_norm V W T ⟶ (∃y. y ∈ nset V ∧ nnorm V (y - x) ≤ r ∧ 2 / 3 * r * op_norm V W T ≤ nnorm W (T y))	2968		0.80	
+banach_spaces	banach_seq_in	ok		x 0 ∈ S ⟶ (∀m. x (m + 1) = s m (x m)) ⟶ (∀m. ∀y. y ∈ S ⟶ s m y ∈ S) ⟶ x n ∈ S	46		0.01	
+banach_spaces	banach_third_powers	ok		0 < (1 / 3) ^ n ∧ (1 / 3) ^ (n + 1) = (1 / 3) ^ n / 3	834		0.10	
+banach_spaces	banach_geom_steps	ok		is_nspace V ⟶ (∀m. x m ∈ nset V) ⟶ (∀m. nnorm V (x (m + 1) - x m) ≤ (1 / 3) ^ m) ⟶ nnorm V (x (n + k) - x n) ≤ 3 / 2 * ((1 / 3) ^ n - (1 / 3) ^ (n + k))	1326		0.44	
+banach_spaces	banach_le_epsilon	ok		(∀e. 0 < e ⟶ a ≤ b + e) ⟶ a ≤ b	408		0.04	
+banach_spaces	uniform_boundedness	ok		is_banach V ⟶ is_nspace W ⟶ (∀h. h ∈ F ⟶ bounded_linear V W h) ⟶ (∀x. x ∈ nset V ⟶ (∃C. ∀h. h ∈ F ⟶ nnorm W (h x) ≤ C)) ⟶ (∃M. ∀h. h ∈ F ⟶ op_norm V W h ≤ M)	3923		1.39	
