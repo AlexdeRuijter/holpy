@@ -4756,6 +4756,176 @@ def extend_stieltjes_subadd(F: Fn[real, real], l: Fn[nat, real], r: Fn[nat, real
         r1: F(y) - F(x) <= B = L.measure_le_all(two, alle)
     return by(auto, r0, r1)
 
+@theorem(theory='measure_extension')
+def stieltjes_premeasure(F: Fn[real, real]):
+    "The increase of an increasing right continuous function is a premeasure on the half-open intervals. Tao, Theorem 1.7.9."
+    h = given(stieltjes_function(F))
+    show(is_premeasure(half_open_sets, stieltjes_value(F)))
+    mono: all(implies(u <= v, F(u) <= F(v)) for u in real for v in real) = L.conjD1(extend_stieltjes_parts(h))
+    s0 = extend_half_semiring()
+    z0: real(0) <= 0 = linarith
+    for t in real:
+        m1: (t in {t for t in real if (real(0) < t) & (t <= 0)}) == ((real(0) < t) & (t <= 0)) = L.member_collect
+        em: ~(t in Set[real]()) = L.member_empty
+        if (real(0) < t) & (t <= 0):
+            k: (real(0) < t) & (t <= 0)
+            bad: False = linarith(L.conjD1(k), L.conjD2(k))
+        ee: (t in {t for t in real if (real(0) < t) & (t <= 0)}) == (t in Set[real]()) = by(auto, m1, em, bad)
+    eq: {t for t in real if (real(0) < t) & (t <= 0)} == Set[real]() = L.member_ext(ee)
+    v0: stieltjes_value(F, {t for t in real if (real(0) < t) & (t <= 0)}) == F(0) - F(0) = extend_stieltjes_value(F, z0)
+    v1: stieltjes_value(F, {t for t in real if (real(0) < t) & (t <= 0)}) == 0 = linarith(v0)
+    ez: stieltjes_value(F, Set[real]()) == 0 = by(eq, v1)
+    for A in realsets:
+        if A in half_open_sets:
+            hA: A in half_open_sets
+            x1 = extend_half_elim(hA)
+            a0, y1 = choose(x1)
+            b0, z1 = choose(y1)
+            ab: a0 <= b0 = L.conjD1(z1)
+            ea: A == {t for t in real if (a0 < t) & (t <= b0)} = L.conjD2(z1)
+            sv: stieltjes_value(F, {t for t in real if (a0 < t) & (t <= b0)}) == F(b0) - F(a0) = extend_stieltjes_value(F, ab)
+            m2 = mono(a0, b0)
+            fab: F(a0) <= F(b0) = by(m2, ab)
+            nn0: 0 <= stieltjes_value(F, {t for t in real if (a0 < t) & (t <= b0)}) = linarith(sv, fab)
+            nn: 0 <= stieltjes_value(F, A) = by(ea, nn0)
+    for S in realsetseqs:
+        if all(S(n) in half_open_sets for n in nat):
+            hS: all(S(n) in half_open_sets for n in nat)
+            if all(implies((w in S(i)) & (w in S(j)), i == j) for i in nat for j in nat for w in real):
+                dj: all(implies((w in S(i)) & (w in S(j)), i == j) for i in nat for j in nat for w in real)
+                if {w for w in real if any(w in S(n) for n in nat)} in half_open_sets:
+                    hU: {w for w in real if any(w in S(n) for n in nat)} in half_open_sets
+                    for n in nat:
+                        sn: S(n) in half_open_sets = hS
+                        q: any(any((a <= b) & (S(n) == {t for t in real if (a < t) & (t <= b)}) for b in real) for a in real) = extend_half_elim(sn)
+                    qa: all(any(any((a <= b) & (S(n) == {t for t in real if (a < t) & (t <= b)}) for b in real) for a in real) for n in nat) = q
+                    skl: any(all(any((l(n) <= b) & (S(n) == {t for t in real if (l(n) < t) & (t <= b)}) for b in real) for n in nat) for l in realseqs) = by(L.skolem_thm, qa)
+                    l, hl = choose(skl)
+                    skr: any(all((l(n) <= r(n)) & (S(n) == {t for t in real if (l(n) < t) & (t <= r(n))}) for n in nat) for r in realseqs) = by(L.skolem_thm, hl)
+                    r, hr = choose(skr)
+                    for n in nat:
+                        k0 = hr(n)
+                        lr: l(n) <= r(n) = L.conjD1(k0)
+                        es: S(n) == {t for t in real if (l(n) < t) & (t <= r(n))} = L.conjD2(k0)
+                        sv2: stieltjes_value(F, {t for t in real if (l(n) < t) & (t <= r(n))}) == F(r(n)) - F(l(n)) = extend_stieltjes_value(F, lr)
+                        ps: stieltjes_value(F, S(n)) == F(r(n)) - F(l(n)) = by(es, sv2)
+                    u1 = extend_half_elim(hU)
+                    x, y1 = choose(u1)
+                    y, z1 = choose(y1)
+                    xy: x <= y = L.conjD1(z1)
+                    eu: {w for w in real if any(w in S(n) for n in nat)} == {t for t in real if (x < t) & (t <= y)} = L.conjD2(z1)
+                    for t in real:
+                        cU: (t in {w for w in real if any(w in S(n) for n in nat)}) == any(t in S(n) for n in nat) = L.member_collect
+                        cI: (t in {t for t in real if (x < t) & (t <= y)}) == ((x < t) & (t <= y)) = L.member_collect
+                        eq1: (t in {w for w in real if any(w in S(n) for n in nat)}) == (t in {t for t in real if (x < t) & (t <= y)}) = by(auto, eu)
+                        cv0: any(t in S(n) for n in nat) == ((x < t) & (t <= y)) = by(auto, cU, cI, eq1)
+                    for n in nat:
+                        for t in real:
+                            cn: (t in {t for t in real if (l(n) < t) & (t <= r(n))}) == ((l(n) < t) & (t <= r(n))) = L.member_collect
+                            es2: S(n) == {t for t in real if (l(n) < t) & (t <= r(n))} = es
+                            mm: (t in S(n)) == ((l(n) < t) & (t <= r(n))) = by(auto, es2, cn)
+                    for i in nat:
+                        for j in nat:
+                            for t in real:
+                                if (l(i) < t) & ((t <= r(i)) & ((l(j) < t) & (t <= r(j)))):
+                                    q1: (l(i) < t) & ((t <= r(i)) & ((l(j) < t) & (t <= r(j))))
+                                    mi = mm(i, t)
+                                    mj = mm(j, t)
+                                    c1: (l(i) < t) & (t <= r(i)) = L.conjI(L.conjD1(q1), L.conjD1(L.conjD2(q1)))
+                                    c2: (l(j) < t) & (t <= r(j)) = L.conjI(L.conjD1(L.conjD2(L.conjD2(q1))), L.conjD2(L.conjD2(L.conjD2(q1))))
+                                    ti: t in S(i) = by(auto, mi, c1)
+                                    tj: t in S(j) = by(auto, mj, c2)
+                                    both = L.conjI(ti, tj)
+                                    d0 = dj(i, j, t)
+                                    ij: i == j = by(d0, both)
+                    for n in nat:
+                        if l(n) < r(n):
+                            lt: l(n) < r(n)
+                            m3 = mm(n, r(n))
+                            c3: (l(n) < r(n)) & (r(n) <= r(n)) = by(auto, lt)
+                            rin: r(n) in S(n) = by(auto, m3, c3)
+                            ex: any(r(n) in S(k) for k in nat) = by(rin, witness=n)
+                            cr = cv0(r(n))
+                            rr: (x < r(n)) & (r(n) <= y) = by(auto, cr, ex)
+                            if ~(x <= l(n)):
+                                nx: ~(x <= l(n))
+                                t1: (l(n) < min(x, r(n))) & (min(x, r(n)) <= r(n)) = linarith(nx, lt)
+                                m4 = mm(n, min(x, r(n)))
+                                tin: min(x, r(n)) in S(n) = by(auto, m4, t1)
+                                ex2: any(min(x, r(n)) in S(k) for k in nat) = by(tin, witness=n)
+                                cm = cv0(min(x, r(n)))
+                                w1: (x < min(x, r(n))) & (min(x, r(n)) <= y) = by(auto, cm, ex2)
+                                bad: False = linarith(L.conjD1(w1))
+                            xl: x <= l(n) = by(auto, bad)
+                            res: (x <= l(n)) & (r(n) <= y) = L.conjI(xl, L.conjD2(rr))
+                        cont: implies(l(n) < r(n), (x <= l(n)) & (r(n) <= y)) = auto
+                    le: all(l(n) <= r(n) for n in nat) = lr
+                    for n in nat:
+                        m5 = mono(l(n), r(n))
+                        fl: F(l(n)) <= F(r(n)) = by(m5, le)
+                        s1: psum(lambda i: stieltjes_value(F, S(i)), Suc(n)) == psum(lambda i: stieltjes_value(F, S(i)), n) + stieltjes_value(F, S(n)) = L.psum_def_2
+                        p0: stieltjes_value(F, S(n)) == F(r(n)) - F(l(n)) = ps
+                        inc: psum(lambda i: stieltjes_value(F, S(i)), n) <= psum(lambda i: stieltjes_value(F, S(i)), Suc(n)) = linarith(s1, p0, fl)
+                    for n in nat:
+                        for i in nat:
+                            if i < n:
+                                il: i < n
+                                qq: stieltjes_value(F, S(i)) == F(r(i)) - F(l(i)) = ps
+                        pc: psum(lambda i: stieltjes_value(F, S(i)), n) == psum(lambda i: F(r(i)) - F(l(i)), n) = L.psum_cong(qq)
+                        for i in nat:
+                            for j in nat:
+                                for t in real:
+                                    if (i < n) & ((j < n) & ((l(i) < t) & ((t <= r(i)) & ((l(j) < t) & (t <= r(j)))))):
+                                        q5: (i < n) & ((j < n) & ((l(i) < t) & ((t <= r(i)) & ((l(j) < t) & (t <= r(j))))))
+                                        q6 = L.conjD2(L.conjD2(q5))
+                                        d1 = ij(i, j, t)
+                                        r5: i == j = by(d1, q6)
+                        for i in nat:
+                            if (i < n) & (l(i) < r(i)):
+                                q7: (i < n) & (l(i) < r(i))
+                                d2 = cont(i)
+                                r6: (x <= l(i)) & (r(i) <= y) = by(d2, L.conjD2(q7))
+                        cj = L.conjI(mono, L.conjI(xy, L.conjI(le, L.conjI(r6, r5))))
+                        us = extend_int_sum(F, l, r, n, x, y)
+                        up1: psum(lambda i: F(r(i)) - F(l(i)), n) <= F(y) - F(x) = by(us, cj)
+                        up: psum(lambda i: stieltjes_value(F, S(i)), n) <= F(y) - F(x) = linarith(pc, up1)
+                    ups: all(psum(lambda i: stieltjes_value(F, S(i)), n) <= F(y) - F(x) for n in nat) = up
+                    incs: all(psum(lambda i: stieltjes_value(F, S(i)), n) <= psum(lambda i: stieltjes_value(F, S(i)), Suc(n)) for n in nat) = inc
+                    lim = L.seq_lim_increasing(incs, ups)
+                    s, hs = choose(lim)
+                    sl: seq_lim(psum(lambda i: stieltjes_value(F, S(i))), s) = L.conjD1(hs)
+                    sle: s <= F(y) - F(x) = L.conjD2(hs)
+                    for n in nat:
+                        for i in nat:
+                            if i < n:
+                                il2: i < n
+                                qq2: stieltjes_value(F, S(i)) == F(r(i)) - F(l(i)) = ps
+                        pc2: psum(lambda i: stieltjes_value(F, S(i)), n) == psum(lambda i: F(r(i)) - F(l(i)), n) = L.psum_cong(qq2)
+                        ab2: psum(lambda i: stieltjes_value(F, S(i)), n) <= s = extend_lim_above(psum(lambda i: stieltjes_value(F, S(i))), s, n)
+                        bds: psum(lambda i: F(r(i)) - F(l(i)), n) <= s = linarith(pc2, ab2)
+                    bdsa: all(psum(lambda i: F(r(i)) - F(l(i)), n) <= s for n in nat) = bds
+                    for t in real:
+                        if (x < t) & (t <= y):
+                            q8: (x < t) & (t <= y)
+                            cv9 = cv0(t)
+                            ex3: any(t in S(n) for n in nat) = by(auto, cv9, q8)
+                            n, hn = choose(ex3)
+                            mn = mm(n, t)
+                            c9: (l(n) < t) & (t <= r(n)) = by(auto, mn, hn)
+                            ex4: any((l(i) < t) & (t <= r(i)) for i in nat) = by(c9, witness=n)
+                        cv10: implies((x < t) & (t <= y), any((l(i) < t) & (t <= r(i)) for i in nat)) = auto
+                    cva: all(implies((x < t) & (t <= y), any((l(i) < t) & (t <= r(i)) for i in nat)) for t in real) = cv10
+                    low: F(y) - F(x) <= s = extend_stieltjes_subadd(h, xy, le, cva, bdsa)
+                    seq: s == F(y) - F(x) = linarith(low, sle)
+                    uv: stieltjes_value(F, {t for t in real if (x < t) & (t <= y)}) == F(y) - F(x) = extend_stieltjes_value(F, xy)
+                    uv2: stieltjes_value(F, {w for w in real if any(w in S(n) for n in nat)}) == F(y) - F(x) = by(eu, uv)
+                    sv9: s == stieltjes_value(F, {w for w in real if any(w in S(n) for n in nat)}) = linarith(seq, uv2)
+                    fin: seq_lim(psum(lambda i: stieltjes_value(F, S(i))), stieltjes_value(F, {w for w in real if any(w in S(n) for n in nat)})) = by(sv9, sl)
+    d: is_premeasure(half_open_sets, stieltjes_value(F)) == (is_semiring(half_open_sets) & ((stieltjes_value(F, Set[real]()) == 0) & (all(implies(A in half_open_sets, 0 <= stieltjes_value(F, A)) for A in realsets) & all(implies(all(S(n) in half_open_sets for n in nat), implies(all(implies((w in S(i)) & (w in S(j)), i == j) for i in nat for j in nat for w in real), implies({w for w in real if any(w in S(n) for n in nat)} in half_open_sets, seq_lim(psum(lambda n: stieltjes_value(F, S(n))), stieltjes_value(F, {w for w in real if any(w in S(n) for n in nat)}))))) for S in realsetseqs)))) = L.is_premeasure_def
+    nnA: all(implies(A in half_open_sets, 0 <= stieltjes_value(F, A)) for A in realsets) = nn
+    cj2 = L.conjI(s0, L.conjI(ez, L.conjI(nnA, fin)))
+    return by(d, cj2)
+
 
 # The statements of the theorems above, each stored after the one before it.
 NEW = [
