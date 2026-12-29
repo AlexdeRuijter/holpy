@@ -885,6 +885,7 @@ PYPROOF_THEORIES = [
     "ergodic",
     "cond_expectation",
     "martingale_l2",
+    "martingale_limits",
 ]
 
 
