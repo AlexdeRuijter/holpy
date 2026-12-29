@@ -51,11 +51,11 @@ Each item is meant to become one issue.
 | B. The rules are written down | How to report, contribute and cite, and how long a proof stays checkable | |
 | C. Sessions instead of global state | Two theories can be open at once without touching each other | A1 to A3 |
 | D. A stable interface | A few names that stay the same, and the `holpy` command | C |
-| E. From an answer to a checked package | The main demonstration of 1.0 | D1 for the last step |
+| E. From an answer to a checked package | The main demonstration of 1.0. One trial of the whole route comes before C3 | D1 for the final command |
 | F. The front door | README, documentation site, browser for the library, examples | D, E |
 | G. An identity of its own | An address that belongs to the project | F |
 
-**What can go on beside C:** the rest of A once A1 to A3 are done, all of B, the speed and the input of a certificate (E1 to E3), Z3 and SymPy as optional packages (D5), the browser for the library (F6), and new theorems.
+**What can go on beside C:** the rest of A once A1 to A3 are done, all of B, the speed and the input of a certificate (E1 to E3), the first trial (E5), Z3 and SymPy as optional packages (D5), the browser for the library (F6), and new theorems.
 **What waits for C:** the public interface and the command (D1, D2), extensions (D3), the one command of E4, and the README and the
 documentation site, which would otherwise show an interface that is about to change.
 
@@ -77,10 +77,11 @@ names, 3 repeated keys.
 **A4. Test macOS on a schedule.** Of the last 29 finished runs one passed; the others were cancelled, most by a newer push or for lack of machines.
 - *Done when* macOS is tested once a week and before a release, and a cancelled run is not shown as a failure of `main`.
 
-**A5. Check the library before a release.** The release workflow runs the tests and the external checkers. It does not run the library check or the
-separate checker.
-- *Done when* neither can be skipped, and the release has a report of what its theorems rest on, which anyone can make again from a clean
-  installation of that version.
+**A5. Check what is really published.** The release workflow runs the tests on an editable checkout, and only imports the built wheel and loads `real` with it. It runs
+neither the library check nor the separate checker.
+- *Done when* the library check, `holpy.trust` and `holpy.replay` run from the installed wheel, and from an installation built from the source archive, both in a clean
+  environment outside the checkout. Nothing is published if one fails, and a passed test of the checkout is not enough.
+- *Also* a report of what the theorems rest on is published with the hashes of the files that passed, and anyone can make it again from them.
 
 **A6. Attack the checking itself.** Up to 0.5.0 the kernel could take a copied term for another one, and `false` could be proved. #317 repaired
 that for 0.5.1. A green check shows that the checks passed, not that no such mistake is left.
@@ -111,7 +112,7 @@ and that the rules can still change.
 **B2. Say what stays compatible.** Somebody who publishes a paper with a holpy proof wants to check it in ten years. That is a different promise from
 one about the Python interface.
 - *Done when* there is one promise each for the Python interface, the command, theories and names of theorems, pyproof sources, and exported packages; packages
-  carry the version of their format; and CI keeps and checks an old one. A package has its checker inside and needs only Python, so that promise can be strong.
+  carry the version of their format; and CI keeps and checks an old one. A package needs only the checker, which is one file, and Python, so that promise can be strong.
 
 **B3. A guide for contributors: `CONTRIBUTING.md`.** With a short route of its own for adding a theorem, and templates for issues and pull requests.
 - *Done when* somebody can add a theorem without asking how: statement, explanation, source, proof, name, and what it rests on. 
@@ -153,7 +154,7 @@ A first count, without the tests:
 - *Done when* nothing changes for existing code, and a test opens two theories next to each other. *Depends on* C1.
 
 **C3. Move the packages, one pull request each.** From the bottom up: loading, parser and printer, logic, data and macros, server, pyproof.
-- *Done when* no code in holpy reads the shared state, except through the old names, and a test refuses new uses. *Depends on* C2.
+- *Done when* no code in holpy reads the shared state, except through the old names, and a test refuses new uses. *Depends on* C2 and E5.
 - *Watch:* pyproof has nearly half of the files that use the current theory. Also watch speed. Measure loading and checking before and after each step.
 
 **C4. Say goodbye to the old names.** They give a warning that names the replacement, for at least one release.
@@ -199,16 +200,24 @@ about an hour. That is an estimate in a straight line from 40 connections, not a
 - *Done when* 1,000 connections take a few minutes, and measurements against size are published: time to find the certificate, to make the proof and to check it in holpy
   and with the separate checker, the size of the package, and memory. *Depends on* E1.
 
-**E3. Tie the statement to the input.** The separate checker shows that the printed theorem is proved, not that it is about the file that the
-user gave. That rests on the script that writes the statement.
-- *Done when* a package contains the input and a short, separate reader that writes the statement again from it, and the checker compares the two. Somebody who receives a
-  package can also give their own input file, and a test shows that a valid package for another network is then refused.
-- *What is still trusted after that:* the checker, the reader and Python; the axioms and imports that the checker lists; that the definitions mean what their names
-  suggest; and that the mathematical problem and the input describe the real one. The package says so, as [replay.md](replay.md) does now.
+**E3. Tie the statement to the input.** The separate checker shows that the printed theorem is proved, not that it is about the network that somebody
+has in mind. That rests on the script that writes the statement. And `export` puts a copy of the checker in the folder. That is convenient for an archive of your own, but
+whoever sends a package could also have changed the checker in it.
+- *The receiver chooses what to trust.* The package is only data. The checker and the reader of the input come from a named release of holpy, not from the package. The
+  receiver gives their own input and says which axioms and imports they accept. The reader writes the statement again from that input, and the checker compares.
+- *Done when* the answer shows the exact statement and what it assumes, and tests show that two valid proofs do not count as a check of the intended result: one for a
+  different network, and one that uses an import that the receiver does not accept.
+- *What is still trusted after that:* that checker, that reader and Python; the axioms and imports that the receiver accepted; that the definitions mean what their names
+  suggest; and that the mathematical problem and the input describe the real one. The guide for receivers says so, as [replay.md](replay.md) does now.
 
 **E4. One command from an instance to a package.** `holpy.replay export` works on stored theorems, and the example of #295 does not store its proof.
-- *Done when* one command makes the folder from an instance and its certificate, and `python checker.py` checks it on a machine without holpy.
-- *Depends on* D1 and E3. The command becomes part of `holpy` (D2).
+- *Done when* one command makes the package from an instance and its certificate, and a receiver checks it as in E3 on a machine without holpy.
+- *Depends on* D1 and E3. The command becomes part of `holpy` (D2). E5 comes first, with a provisional command.
+
+**E5. Try the whole route once, before the migration to sessions.** The train network of #295, with its speed as it is and a command that may still change: from the
+network to a package, and to a newcomer who checks it with tools that they obtained separately. What goes wrong there should shape the design, not wait for it.
+- *Done when* the newcomer has checked the result for the intended network, a wrong package was refused, and what we learned is in the design of C1 and D1.
+- *Depends on* #295 and E3. C3 waits for this.
 
 ### F. The front door
 
@@ -229,9 +238,10 @@ a result, the other proves a small theorem.
 - *Done when* both succeed without help, and what they stumbled over is repaired. The tasks, the help that is allowed and what counts as success are
   written down before a round. The agents, their versions and the results are kept. A round after a repair uses new agents and new tasks. *Depends on* E4 and F2.
 
-**F5. A person checks a package.** Checking without holpy is a promise to people, so a person tries it, not only an agent. That can start with a theorem
-of the library, which `holpy.replay export` can write now, and is repeated with the package of E4 as soon as that is done.
-- *Done when* somebody outside the project has checked a package with only what is in it, can say what the answer shows and what is still trusted, and what was unclear is repaired.
+**F5. A person checks a package.** Checking without holpy is a promise to people, so a person tries it, not only an agent. The first time is E5, and it is repeated
+with the package of E4 as soon as that is done.
+- *Done when* somebody outside the project has checked a package with only the guide for receivers and the tools of a named release, can say what the answer shows and what
+  is still trusted, and what was unclear is repaired.
 
 **F6. A small browser for the library.** Static pages, made from the stored theories, that link theorems and definitions in both directions as Obsidian links notes, and have the
 plain layout and the search of the SciPy documentation.
@@ -262,6 +272,5 @@ plain layout and the search of the SciPy documentation.
 
 ## Open choices
 
-1. **When does the project get an address of its own (G1)?** At the end, as written here; or before the documentation site, so that its links do not have to change.
-2. **When does the documentation site start (F2)?** After the interface, as written here; or earlier, with the parts that do not depend on it: the library (F6), what is
-   trusted, and how to check a package.
+1. **When does the project get an address of its own (G1)?** Proposed: outside the way to 1.0, so that no release waits for it.
+2. **When does the documentation site start (F2)?** Proposed: the pages on what is trusted and on how to check a package come early, and the rest after the interface.
