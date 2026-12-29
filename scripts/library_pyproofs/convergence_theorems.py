@@ -18,6 +18,7 @@ register_domain('funs')(lambda _c, _e: Domain(TFun(TVar('a'), RealType)))
 register_domain('processes')(lambda _c, _e: Domain(TFun(NatType, TVar('a'), RealType)))
 b = TypeVar('b')
 register_domain('tsets')(lambda _c, _e: Domain(TConst('set', TVar('b'))))
+register_domain('rsets')(lambda _c, _e: Domain(TConst('set', RealType)))
 register_domain('tsetseqs')(lambda _c, _e: Domain(TFun(NatType, TConst('set', TVar('b')))))
 
 
@@ -2802,6 +2803,786 @@ def lebesgue_integral_image(D: Set[Set[a]], m: "'a set ⇒ real", f: Fn[a, b], g
     return L.iffI(one, two)
 
 
+
+
+@theorem(theory='convergence_theorems')
+def ae_completion_mem(D: Set[Set[a]], m: "'a set ⇒ real", A: Set[a]):
+    "A set is in the completion exactly when it lies between two sets of D that differ by a null set."
+    show((A in completion_sets(D, m)) == any(any((B in D) and (C in D) and (B <= A) and (A <= C) and (m(diff(C, B)) == 0) for C in sets) for B in sets))
+    e1: completion_sets(D, m) == {E for E in sets if any(any((B in D) and (C in D) and (B <= E) and (E <= C) and (m(diff(C, B)) == 0) for C in sets) for B in sets)} = L.completion_sets_def
+    e2: (A in {E for E in sets if any(any((B in D) and (C in D) and (B <= E) and (E <= C) and (m(diff(C, B)) == 0) for C in sets) for B in sets)}) == any(any((B in D) and (C in D) and (B <= A) and (A <= C) and (m(diff(C, B)) == 0) for C in sets) for B in sets) = L.member_collect
+    return by(e1, e2)
+
+
+@theorem(theory='convergence_theorems')
+def ae_completion_intro(D: Set[Set[a]], m: "'a set ⇒ real", A: Set[a], B: Set[a], C: Set[a]):
+    "Two sets of D around A that differ by a null set put A in the completion."
+    bD, cD, sb, sc, z = given(B in D, C in D, B <= A, A <= C, m(diff(C, B)) == 0)
+    show(A in completion_sets(D, m))
+    w1: any((B in D) and (C2 in D) and (B <= A) and (A <= C2) and (m(diff(C2, B)) == 0) for C2 in sets) = by(L.conjI(bD, L.conjI(cD, L.conjI(sb, L.conjI(sc, z)))), witness=C)
+    w2: any(any((B2 in D) and (C2 in D) and (B2 <= A) and (A <= C2) and (m(diff(C2, B2)) == 0) for C2 in sets) for B2 in sets) = by(w1, witness=B)
+    eq = L.ae_completion_mem(D=D, m=m, A=A)
+    return by(eq, w2)
+
+
+@theorem(theory='convergence_theorems')
+def ae_completion_same(D: Set[Set[a]], m: "'a set ⇒ real", B: Set[a], C: Set[a]):
+    "Two sets of D, one inside the other with a null difference, have the same measure."
+    h, bD, cD, sb, z = given(is_measure(D, m), B in D, C in D, B <= C, m(diff(C, B)) == 0)
+    show(m(C) == m(B))
+    s1: all(implies(w in B, w in C) for w in a) = by(L.subset_def, sb)
+    for w in a:
+        i1: implies(w in B, w in C) = by(auto, s1)
+        u: (w in C) == ((w in B) or (w in C)) = by(taut, i1)
+    t = L.measure_union(h, bD, cD, u)
+    v: m(C) == m(B) + m(diff(C, B)) = L.conjD2(t)
+    return by(arith, v, z)
+
+
+@theorem(theory='convergence_theorems')
+def ae_completion_value(D: Set[Set[a]], m: "'a set ⇒ real", A: Set[a], B: Set[a], C: Set[a]):
+    "The completion gives a set the measure of any set of D inside it that differs from an outer one by a null set."
+    h, bD, cD, sb, sc, z = given(is_measure(D, m), B in D, C in D, B <= A, A <= C, m(diff(C, B)) == 0)
+    show(completion_measure(D, m, A) == m(B))
+    bc: B <= C = L.subset_trans(sb, sc)
+    mc: m(C) == m(B) = L.ae_completion_same(h, bD, cD, bc, z)
+    for r in real:
+        if any(any((B2 in D) and (C2 in D) and (B2 <= A) and (A <= C2) and (m(diff(C2, B2)) == 0) and (r == m(B2)) for C2 in sets) for B2 in sets):
+            ex: any(any((B2 in D) and (C2 in D) and (B2 <= A) and (A <= C2) and (m(diff(C2, B2)) == 0) and (r == m(B2)) for C2 in sets) for B2 in sets)
+            B1, e1 = choose(ex)
+            C1, e2 = choose(e1)
+            bD1: B1 in D = L.conjD1(e2)
+            cD1: C1 in D = L.conjD1(L.conjD2(e2))
+            sb1: B1 <= A = L.conjD1(L.conjD2(L.conjD2(e2)))
+            sc1: A <= C1 = L.conjD1(L.conjD2(L.conjD2(L.conjD2(e2))))
+            z1: m(diff(C1, B1)) == 0 = L.conjD1(L.conjD2(L.conjD2(L.conjD2(L.conjD2(e2)))))
+            rv1: r == m(B1) = L.conjD2(L.conjD2(L.conjD2(L.conjD2(L.conjD2(e2)))))
+            b1c: B1 <= C1 = L.subset_trans(sb1, sc1)
+            mc1: m(C1) == m(B1) = L.ae_completion_same(h, bD1, cD1, b1c, z1)
+            x1: B1 <= C = L.subset_trans(sb1, sc)
+            x2: B <= C1 = L.subset_trans(sb, sc1)
+            y1: all(implies(w in B1, w in C) for w in a) = by(L.subset_def, x1)
+            y2: all(implies(w in B, w in C1) for w in a) = by(L.subset_def, x2)
+            l1: m(B1) <= m(C) = L.measure_mono(h, bD1, cD, y1)
+            l2: m(B) <= m(C1) = L.measure_mono(h, bD, cD1, y2)
+            res: r == m(B) = linarith(l1, l2, mc, mc1, rv1)
+        u: implies(any(any((B2 in D) and (C2 in D) and (B2 <= A) and (A <= C2) and (m(diff(C2, B2)) == 0) and (r == m(B2)) for C2 in sets) for B2 in sets), r == m(B)) = res
+    rf2: m(B) == m(B) = L.eq_refl
+    ev0: any((B in D) and (C2 in D) and (B <= A) and (A <= C2) and (m(diff(C2, B)) == 0) and (m(B) == m(B)) for C2 in sets) = by(L.conjI(bD, L.conjI(cD, L.conjI(sb, L.conjI(sc, L.conjI(z, rf2))))), witness=C)
+    ev: any(any((B2 in D) and (C2 in D) and (B2 <= A) and (A <= C2) and (m(diff(C2, B2)) == 0) and (m(B) == m(B2)) for C2 in sets) for B2 in sets) = by(ev0, witness=B)
+    k: The(Fn[real, bool](lambda r: any(any((B2 in D) and (C2 in D) and (B2 <= A) and (A <= C2) and (m(diff(C2, B2)) == 0) and (r == m(B2)) for C2 in sets) for B2 in sets))) == m(B) = L.the_equality(ev, u)
+    return by(L.completion_measure_def, k)
+
+
+@theorem(theory='convergence_theorems')
+def ae_completion_extends(D: Set[Set[a]], m: "'a set ⇒ real", A: Set[a]):
+    "The completion extends the measure."
+    h, aD = given(is_measure(D, m), A in D)
+    show((A in completion_sets(D, m)) and (completion_measure(D, m, A) == m(A)))
+    rf: A <= A = L.subset_refl
+    for w in a:
+        d1: (w in diff(A, A)) == ((w in A) & ~(w in A)) = L.member_diff
+        d2: ~(w in Set[a]()) = L.member_empty
+        ne: (w in diff(A, A)) == (w in Set[a]()) = by(taut, d1, d2)
+    de: diff(A, A) == Set[a]() = L.member_ext(ne)
+    z0 = L.measure_empty(h)
+    mz: m(Set[a]()) == 0 = L.conjD2(z0)
+    z: m(diff(A, A)) == 0 = by(de, mz)
+    c1 = L.ae_completion_intro(aD, aD, rf, rf, z)
+    c2: completion_measure(D, m, A) == m(A) = L.ae_completion_value(h, aD, aD, rf, rf, z)
+    return L.conjI(c1, c2)
+
+
+@theorem(theory='convergence_theorems')
+def ae_completion_parts(D: Set[Set[a]], m: "'a set ⇒ real", A: Set[a]):
+    "A set of the completion lies between two sets of D that differ by a null set and give its measure."
+    h, aM = given(is_measure(D, m), A in completion_sets(D, m))
+    show(any(any((B in D) and (C in D) and (B <= A) and (A <= C) and (m(diff(C, B)) == 0) and (completion_measure(D, m, A) == m(B)) for C in sets) for B in sets))
+    eq = L.ae_completion_mem(D=D, m=m, A=A)
+    ex: any(any((B in D) and (C in D) and (B <= A) and (A <= C) and (m(diff(C, B)) == 0) for C in sets) for B in sets) = by(eq, aM)
+    B, e1 = choose(ex)
+    C, e2 = choose(e1)
+    bD: B in D = L.conjD1(e2)
+    cD: C in D = L.conjD1(L.conjD2(e2))
+    sb: B <= A = L.conjD1(L.conjD2(L.conjD2(e2)))
+    sc: A <= C = L.conjD1(L.conjD2(L.conjD2(L.conjD2(e2))))
+    z: m(diff(C, B)) == 0 = L.conjD2(L.conjD2(L.conjD2(L.conjD2(e2))))
+    v: completion_measure(D, m, A) == m(B) = L.ae_completion_value(h, bD, cD, sb, sc, z)
+    w1: any((B in D) and (C2 in D) and (B <= A) and (A <= C2) and (m(diff(C2, B)) == 0) and (completion_measure(D, m, A) == m(B)) for C2 in sets) = by(L.conjI(bD, L.conjI(cD, L.conjI(sb, L.conjI(sc, L.conjI(z, v))))), witness=C)
+    return by(w1, witness=B)
+
+
+@theorem(theory='convergence_theorems')
+def is_measure_completion(D: Set[Set[a]], m: "'a set ⇒ real"):
+    "The completion of a measure is a measure (Tao, Lemma 1.4.29)."
+    h = given(is_measure(D, m))
+    show(is_measure(completion_sets(D, m), completion_measure(D, m)))
+    E = completion_sets(D, m)
+    k = completion_measure(D, m)
+    z0 = L.measure_empty(h)
+    eD: Set[a]() in D = L.conjD1(z0)
+    ex0 = L.ae_completion_extends(h, eD)
+    eE: Set[a]() in E = L.conjD1(ex0)
+    ez: k(Set[a]()) == m(Set[a]()) = L.conjD2(ex0)
+    mz: m(Set[a]()) == 0 = L.conjD2(z0)
+    ez0: k(Set[a]()) == 0 = by(ez, mz)
+    for A in sets:
+        if A in E:
+            aE: A in E
+            pa = L.ae_completion_parts(h, aE)
+            B, e1 = choose(pa)
+            C, e2 = choose(e1)
+            bD: B in D = L.conjD1(e2)
+            v: k(A) == m(B) = L.conjD2(L.conjD2(L.conjD2(L.conjD2(L.conjD2(e2)))))
+            n0: 0 <= m(B) = L.measure_nonneg(h, bD)
+            nn: 0 <= k(A) = by(v, n0)
+        nnn: implies(A in E, 0 <= k(A)) = nn
+    for A in sets:
+        for A2 in sets:
+            if A in E:
+                aE: A in E
+                if A2 in E:
+                    a2E: A2 in E
+                    pa = L.ae_completion_parts(h, aE)
+                    B1, e1 = choose(pa)
+                    C1, e2 = choose(e1)
+                    bD1: B1 in D = L.conjD1(e2)
+                    cD1: C1 in D = L.conjD1(L.conjD2(e2))
+                    sb1: B1 <= A = L.conjD1(L.conjD2(L.conjD2(e2)))
+                    sc1: A <= C1 = L.conjD1(L.conjD2(L.conjD2(L.conjD2(e2))))
+                    z1: m(diff(C1, B1)) == 0 = L.conjD1(L.conjD2(L.conjD2(L.conjD2(L.conjD2(e2)))))
+                    pb = L.ae_completion_parts(h, a2E)
+                    B2, f1 = choose(pb)
+                    C2, f2 = choose(f1)
+                    bD2: B2 in D = L.conjD1(f2)
+                    cD2: C2 in D = L.conjD1(L.conjD2(f2))
+                    sb2: B2 <= A2 = L.conjD1(L.conjD2(L.conjD2(f2)))
+                    sc2: A2 <= C2 = L.conjD1(L.conjD2(L.conjD2(L.conjD2(f2))))
+                    z2: m(diff(C2, B2)) == 0 = L.conjD1(L.conjD2(L.conjD2(L.conjD2(L.conjD2(f2)))))
+                    B = diff(B1, C2)
+                    C = diff(C1, B2)
+                    bD: B in D = L.measure_diff(h, bD1, cD2)
+                    cD: C in D = L.measure_diff(h, cD1, bD2)
+                    y1: all(implies(w in B1, w in A) for w in a) = by(L.subset_def, sb1)
+                    y2: all(implies(w in A, w in C1) for w in a) = by(L.subset_def, sc1)
+                    y3: all(implies(w in B2, w in A2) for w in a) = by(L.subset_def, sb2)
+                    y4: all(implies(w in A2, w in C2) for w in a) = by(L.subset_def, sc2)
+                    for w in a:
+                        p1: (w in B) == ((w in B1) & ~(w in C2)) = L.member_diff
+                        p2: (w in C) == ((w in C1) & ~(w in B2)) = L.member_diff
+                        p3: (w in diff(A, A2)) == ((w in A) & ~(w in A2)) = L.member_diff
+                        i1: implies(w in B1, w in A) = by(auto, y1)
+                        i2: implies(w in A, w in C1) = by(auto, y2)
+                        i3: implies(w in B2, w in A2) = by(auto, y3)
+                        i4: implies(w in A2, w in C2) = by(auto, y4)
+                        s1: implies(w in B, w in diff(A, A2)) = by(taut, p1, p3, i1, i4)
+                        s2: implies(w in diff(A, A2), w in C) = by(taut, p2, p3, i2, i3)
+                    sb: B <= diff(A, A2) = L.subsetI(s1)
+                    sc: diff(A, A2) <= C = L.subsetI(s2)
+                    d1D: diff(C1, B1) in D = L.measure_diff(h, cD1, bD1)
+                    d2D: diff(C2, B2) in D = L.measure_diff(h, cD2, bD2)
+                    U = diff(C1, B1) | diff(C2, B2)
+                    for w in a:
+                        uu: (w in U) == ((w in diff(C1, B1)) | (w in diff(C2, B2))) = L.member_union_iff
+                    um = L.measure_union(h, d1D, d2D, uu)
+                    uD: U in D = L.conjD1(um)
+                    uv: m(U) == m(diff(C1, B1)) + m(diff(diff(C2, B2), diff(C1, B1))) = L.conjD2(um)
+                    d3D: diff(diff(C2, B2), diff(C1, B1)) in D = L.measure_diff(h, d2D, d1D)
+                    for w in a:
+                        q0: (w in diff(diff(C2, B2), diff(C1, B1))) == ((w in diff(C2, B2)) & ~(w in diff(C1, B1))) = L.member_diff
+                        q1: implies(w in diff(diff(C2, B2), diff(C1, B1)), w in diff(C2, B2)) = by(taut, q0)
+                    le3: m(diff(diff(C2, B2), diff(C1, B1))) <= m(diff(C2, B2)) = L.measure_mono(h, d3D, d2D, q1)
+                    n3: 0 <= m(diff(diff(C2, B2), diff(C1, B1))) = L.measure_nonneg(h, d3D)
+                    um0: m(U) == 0 = linarith(uv, le3, n3, z1, z2)
+                    dD: diff(C, B) in D = L.measure_diff(h, cD, bD)
+                    for w in a:
+                        r1: (w in diff(C, B)) == ((w in C) & ~(w in B)) = L.member_diff
+                        r2: (w in C) == ((w in C1) & ~(w in B2)) = L.member_diff
+                        r3: (w in B) == ((w in B1) & ~(w in C2)) = L.member_diff
+                        r4: (w in diff(C1, B1)) == ((w in C1) & ~(w in B1)) = L.member_diff
+                        r5: (w in diff(C2, B2)) == ((w in C2) & ~(w in B2)) = L.member_diff
+                        r6: (w in U) == ((w in diff(C1, B1)) | (w in diff(C2, B2))) = L.member_union_iff
+                        r7: implies(w in diff(C, B), w in U) = by(taut, r1, r2, r3, r4, r5, r6)
+                    led: m(diff(C, B)) <= m(U) = L.measure_mono(h, dD, uD, r7)
+                    nd: 0 <= m(diff(C, B)) = L.measure_nonneg(h, dD)
+                    zz: m(diff(C, B)) == 0 = linarith(led, nd, um0)
+                    res: diff(A, A2) in E = L.ae_completion_intro(bD, cD, sb, sc, zz)
+                df1: implies(A2 in E, diff(A, A2) in E) = auto
+            df2: implies(A in E, implies(A2 in E, diff(A, A2) in E)) = auto
+    for S in setseqs:
+        if all(S(n) in E for n in nat):
+            s1: all(S(n) in E for n in nat)
+            if all(implies((w in S(i)) & (w in S(j)), i == j) for i in nat for j in nat for w in a):
+                s2: all(implies((w in S(i)) & (w in S(j)), i == j) for i in nat for j in nat for w in a)
+                if any(all(psum(lambda n: k(S(n)), t) <= c for t in nat) for c in real):
+                    c, hc = choose(any(all(psum(lambda n: k(S(n)), t) <= c for t in nat) for c in real))
+                    for n in nat:
+                        sE: S(n) in E = s1
+                        ex: any(any((B in D) and (C in D) and (B <= S(n)) and (S(n) <= C) and (m(diff(C, B)) == 0) and (k(S(n)) == m(B)) for C in sets) for B in sets) = L.ae_completion_parts(h, sE)
+                    sk: any(all(any((Bs(n) in D) and (C in D) and (Bs(n) <= S(n)) and (S(n) <= C) and (m(diff(C, Bs(n))) == 0) and (k(S(n)) == m(Bs(n))) for C in sets) for n in nat) for Bs in setseqs) = by(L.skolem_thm, ex)
+                    Bs, pb = choose(sk)
+                    for n in nat:
+                        ex2: any((Bs(n) in D) and (C in D) and (Bs(n) <= S(n)) and (S(n) <= C) and (m(diff(C, Bs(n))) == 0) and (k(S(n)) == m(Bs(n))) for C in sets) = pb
+                    sk2: any(all((Bs(n) in D) and (Cs(n) in D) and (Bs(n) <= S(n)) and (S(n) <= Cs(n)) and (m(diff(Cs(n), Bs(n))) == 0) and (k(S(n)) == m(Bs(n))) for n in nat) for Cs in setseqs) = by(L.skolem_thm, ex2)
+                    Cs, pc = choose(sk2)
+                    for n in nat:
+                        p0: (Bs(n) in D) and (Cs(n) in D) and (Bs(n) <= S(n)) and (S(n) <= Cs(n)) and (m(diff(Cs(n), Bs(n))) == 0) and (k(S(n)) == m(Bs(n))) = pc
+                        bD: Bs(n) in D = L.conjD1(p0)
+                        cD: Cs(n) in D = L.conjD1(L.conjD2(p0))
+                        sb: Bs(n) <= S(n) = L.conjD1(L.conjD2(L.conjD2(p0)))
+                        sc: S(n) <= Cs(n) = L.conjD1(L.conjD2(L.conjD2(L.conjD2(p0))))
+                        zz: m(diff(Cs(n), Bs(n))) == 0 = L.conjD1(L.conjD2(L.conjD2(L.conjD2(L.conjD2(p0)))))
+                        kv: k(S(n)) == m(Bs(n)) = L.conjD2(L.conjD2(L.conjD2(L.conjD2(L.conjD2(p0)))))
+                        z1: all(implies(w in Bs(n), w in S(n)) for w in a) = by(L.subset_def, sb)
+                        z2: all(implies(w in S(n), w in Cs(n)) for w in a) = by(L.subset_def, sc)
+                        dD: diff(Cs(n), Bs(n)) in D = L.measure_diff(h, cD, bD)
+                    for i in nat:
+                        for j in nat:
+                            for v in a:
+                                y1: implies(v in Bs(i), v in S(i)) = by(auto, z1)
+                                y2: implies(v in Bs(j), v in S(j)) = by(auto, z1)
+                                if (v in Bs(i)) & (v in Bs(j)):
+                                    c0: (v in Bs(i)) & (v in Bs(j))
+                                    q1: v in S(i) = by(auto, y1, c0)
+                                    q2: v in S(j) = by(auto, y2, c0)
+                                    both = L.conjI(q1, q2)
+                                    r0: i == j = by(s2, both)
+                                dj: implies((v in Bs(i)) & (v in Bs(j)), i == j) = r0
+                    for t in nat:
+                        for n in nat:
+                            e0: k(S(n)) == m(Bs(n)) = kv
+                            cg: implies(n < t, k(S(n)) == m(Bs(n))) = by(auto, e0)
+                        e1: psum(lambda n: k(S(n)), t) == psum(lambda n: m(Bs(n)), t) = L.psum_cong(cg)
+                        hk: psum(lambda n: k(S(n)), t) <= c = hc
+                        bk: psum(lambda n: m(Bs(n)), t) <= c = by(e1, hk)
+                    ct = L.measure_count(h, bD, dj, bk, S=Bs)
+                    UB = {w for w in a if any(w in Bs(n) for n in nat)}
+                    US = {w for w in a if any(w in S(n) for n in nat)}
+                    ubD: UB in D = L.conjD1(ct)
+                    lim: seq_lim(psum(lambda n: m(Bs(n))), m(UB)) = L.conjD2(ct)
+                    N = {w for w in a if any(w in diff(Cs(n), Bs(n)) for n in nat)}
+                    for w in a:
+                        nm: (w in N) == any(w in diff(Cs(n), Bs(n)) for n in nat) = L.member_collect
+                    nu = L.measure_null_union(h, dD, zz, nm)
+                    nD: N in D = L.conjD1(nu)
+                    nz: m(N) == 0 = L.conjD2(nu)
+                    V = UB | N
+                    for w in a:
+                        vm: (w in V) == ((w in UB) | (w in N)) = L.member_union_iff
+                    um = L.measure_union(h, ubD, nD, vm)
+                    vD: V in D = L.conjD1(um)
+                    uv: m(V) == m(UB) + m(diff(N, UB)) = L.conjD2(um)
+                    for w in a:
+                        m1: (w in UB) == any(w in Bs(n) for n in nat) = L.member_collect
+                        m2: (w in US) == any(w in S(n) for n in nat) = L.member_collect
+                        for n in nat:
+                            m3: implies(w in Bs(n), w in S(n)) = by(auto, z1)
+                        if w in UB:
+                            a0: w in UB
+                            a1: any(w in Bs(n) for n in nat) = by(auto, m1, a0)
+                            n, a2 = choose(a1)
+                            a3: w in S(n) = by(auto, m3, a2)
+                            a4: any(w in S(n) for n in nat) = by(a3, witness=n)
+                            a5: w in US = by(auto, m2, a4)
+                        l1: implies(w in UB, w in US) = a5
+                    for w in a:
+                        m2: (w in US) == any(w in S(n) for n in nat) = L.member_collect
+                        vm: (w in V) == ((w in UB) | (w in N)) = L.member_union_iff
+                        m1: (w in UB) == any(w in Bs(n) for n in nat) = L.member_collect
+                        nm: (w in N) == any(w in diff(Cs(n), Bs(n)) for n in nat) = L.member_collect
+                        for n in nat:
+                            m4: implies(w in S(n), w in Cs(n)) = by(auto, z2)
+                        if w in US:
+                            a0: w in US
+                            a1: any(w in S(n) for n in nat) = by(auto, m2, a0)
+                            n, a2 = choose(a1)
+                            a3: w in Cs(n) = by(auto, m4, a2)
+                            if w in Bs(n):
+                                b0: w in Bs(n)
+                                b1: any(w in Bs(n) for n in nat) = by(b0, witness=n)
+                                b2: w in V = by(taut, vm, m1, b1)
+                            else:
+                                b3: ~(w in Bs(n))
+                                df: (w in diff(Cs(n), Bs(n))) == ((w in Cs(n)) & ~(w in Bs(n))) = L.member_diff
+                                d1: w in diff(Cs(n), Bs(n)) = by(taut, df, a3, b3)
+                                d2: any(w in diff(Cs(n), Bs(n)) for n in nat) = by(d1, witness=n)
+                                b2: w in V = by(taut, vm, nm, d2)
+                            a6: w in V = b2
+                        l2: implies(w in US, w in V) = a6
+                    sb: UB <= US = L.subsetI(l1)
+                    sc: US <= V = L.subsetI(l2)
+                    dD2: diff(V, UB) in D = L.measure_diff(h, vD, ubD)
+                    for w in a:
+                        q0: (w in diff(V, UB)) == ((w in V) & ~(w in UB)) = L.member_diff
+                        vm: (w in V) == ((w in UB) | (w in N)) = L.member_union_iff
+                        q1: implies(w in diff(V, UB), w in N) = by(taut, q0, vm)
+                    le5: m(diff(V, UB)) <= m(N) = L.measure_mono(h, dD2, nD, q1)
+                    nn5: 0 <= m(diff(V, UB)) = L.measure_nonneg(h, dD2)
+                    z5: m(diff(V, UB)) == 0 = linarith(le5, nn5, nz)
+                    uE: US in E = L.ae_completion_intro(ubD, vD, sb, sc, z5)
+                    uk: k(US) == m(UB) = L.ae_completion_value(h, ubD, vD, sb, sc, z5)
+                    for t in nat:
+                        for n in nat:
+                            e2: m(Bs(n)) == k(S(n)) = by(kv)
+                            cg2: implies(n < t, m(Bs(n)) == k(S(n))) = by(auto, e2)
+                        e3: psum(lambda n: m(Bs(n)), t) == psum(lambda n: k(S(n)), t) = L.psum_cong(cg2)
+                    lm: seq_lim(psum(lambda n: m(Bs(n))), k(US)) = by(uk, lim)
+                    fl: seq_lim(psum(lambda n: k(S(n))), k(US)) = L.seq_lim_same(lm, e3, v=psum(lambda n: k(S(n))))
+                    res: (US in E) & seq_lim(psum(lambda n: k(S(n))), k(US)) = L.conjI(uE, fl)
+                t5: implies(any(all(psum(lambda n: k(S(n)), t) <= c for t in nat) for c in real), ({w for w in a if any(w in S(n) for n in nat)} in E) & seq_lim(psum(lambda n: k(S(n))), k({w for w in a if any(w in S(n) for n in nat)}))) = auto
+            t6: implies(all(implies((w in S(i)) & (w in S(j)), i == j) for i in nat for j in nat for w in a), implies(any(all(psum(lambda n: k(S(n)), t) <= c for t in nat) for c in real), ({w for w in a if any(w in S(n) for n in nat)} in E) & seq_lim(psum(lambda n: k(S(n))), k({w for w in a if any(w in S(n) for n in nat)})))) = auto
+        t7: implies(all(S(n) in E for n in nat), implies(all(implies((w in S(i)) & (w in S(j)), i == j) for i in nat for j in nat for w in a), implies(any(all(psum(lambda n: k(S(n)), t) <= c for t in nat) for c in real), ({w for w in a if any(w in S(n) for n in nat)} in E) & seq_lim(psum(lambda n: k(S(n))), k({w for w in a if any(w in S(n) for n in nat)}))))) = auto
+    r = L.conjI(eE, L.conjI(ez0, L.conjI(nnn, L.conjI(df2, t7))))
+    return by(L.is_measure_def, r)
+
+
+@theorem(theory='convergence_theorems')
+def complete_measure_completion(D: Set[Set[a]], m: "'a set ⇒ real"):
+    "The completion of a measure is complete."
+    h = given(is_measure(D, m))
+    show(complete_measure(completion_sets(D, m), completion_measure(D, m)))
+    E = completion_sets(D, m)
+    k = completion_measure(D, m)
+    hk: is_measure(E, k) = L.is_measure_completion(h)
+    for A in sets:
+        for N in sets:
+            if N in E:
+                nE: N in E
+                if k(N) == 0:
+                    kz: k(N) == 0
+                    if A <= N:
+                        sub: A <= N
+                        pa = L.ae_completion_parts(h, nE)
+                        B, e1 = choose(pa)
+                        C, e2 = choose(e1)
+                        bD: B in D = L.conjD1(e2)
+                        cD: C in D = L.conjD1(L.conjD2(e2))
+                        sb: B <= N = L.conjD1(L.conjD2(L.conjD2(e2)))
+                        sc: N <= C = L.conjD1(L.conjD2(L.conjD2(L.conjD2(e2))))
+                        z: m(diff(C, B)) == 0 = L.conjD1(L.conjD2(L.conjD2(L.conjD2(L.conjD2(e2)))))
+                        v: k(N) == m(B) = L.conjD2(L.conjD2(L.conjD2(L.conjD2(L.conjD2(e2)))))
+                        bz: m(B) == 0 = linarith(kz, v)
+                        bc: B <= C = L.subset_trans(sb, sc)
+                        mc: m(C) == m(B) = L.ae_completion_same(h, bD, cD, bc, z)
+                        cz: m(C) == 0 = linarith(mc, bz)
+                        ev0 = L.measure_empty(h)
+                        eD: Set[a]() in D = L.conjD1(ev0)
+                        for w in a:
+                            ne: ~(w in Set[a]()) = L.member_empty
+                            se: implies(w in Set[a](), w in A) = by(taut, ne)
+                        es: Set[a]() <= A = L.subsetI(se)
+                        ac: A <= C = L.subset_trans(sub, sc)
+                        for w in a:
+                            q0: (w in diff(C, Set[a]())) == ((w in C) & ~(w in Set[a]())) = L.member_diff
+                            q1: ~(w in Set[a]()) = L.member_empty
+                            q2: (w in diff(C, Set[a]())) == (w in C) = by(taut, q0, q1)
+                        de: diff(C, Set[a]()) == C = L.member_ext(q2)
+                        dz: m(diff(C, Set[a]())) == 0 = by(de, cz)
+                        res: A in E = L.ae_completion_intro(eD, cD, es, ac, dz)
+                    s0: implies(A <= N, A in E) = res
+                s1: implies(k(N) == 0, implies(A <= N, A in E)) = s0
+            s2: implies(N in E, implies(k(N) == 0, implies(A <= N, A in E))) = s1
+    comp: all(implies(N in E, implies(k(N) == 0, implies(A <= N, A in E))) for A in sets for N in sets) = s2
+    both = L.conjI(hk, comp)
+    return by(L.complete_measure_def, both)
+
+
+@theorem(theory='convergence_theorems')
+def ae_measure_agree(D: Set[Set[a]], m: "'a set ⇒ real", k: "'a set ⇒ real"):
+    "A function that agrees with a measure on D is a measure on D."
+    h, ag = given(is_measure(D, m), all(implies(A in D, k(A) == m(A)) for A in sets))
+    show(is_measure(D, k))
+    d = L.is_measure_def(h)
+    eD: Set[a]() in D = L.conjD1(d)
+    mz: m(Set[a]()) == 0 = L.conjD1(L.conjD2(d))
+    g0: k(Set[a]()) == m(Set[a]()) = by(ag, eD)
+    kz: k(Set[a]()) == 0 = by(g0, mz)
+    for A in sets:
+        if A in D:
+            aD: A in D
+            v: k(A) == m(A) = by(ag, aD)
+            n0: 0 <= m(A) = L.measure_nonneg(h, aD)
+            nn: 0 <= k(A) = by(v, n0)
+        nnn: implies(A in D, 0 <= k(A)) = nn
+    for A in sets:
+        for B in sets:
+            if A in D:
+                aD: A in D
+                if B in D:
+                    bD: B in D
+                    df: diff(A, B) in D = L.measure_diff(h, aD, bD)
+                df1: implies(B in D, diff(A, B) in D) = auto
+            df2: implies(A in D, implies(B in D, diff(A, B) in D)) = auto
+    for S in setseqs:
+        if all(S(n) in D for n in nat):
+            s1: all(S(n) in D for n in nat)
+            if all(implies((w in S(i)) & (w in S(j)), i == j) for i in nat for j in nat for w in a):
+                s2: all(implies((w in S(i)) & (w in S(j)), i == j) for i in nat for j in nat for w in a)
+                if any(all(psum(lambda n: k(S(n)), t) <= c for t in nat) for c in real):
+                    c, hc = choose(any(all(psum(lambda n: k(S(n)), t) <= c for t in nat) for c in real))
+                    for n in nat:
+                        sD: S(n) in D = s1
+                        e0: k(S(n)) == m(S(n)) = by(ag, sD)
+                    for t in nat:
+                        for n in nat:
+                            e1: m(S(n)) == k(S(n)) = by(e0)
+                            cg: implies(n < t, m(S(n)) == k(S(n))) = by(auto, e1)
+                        e2: psum(lambda n: m(S(n)), t) == psum(lambda n: k(S(n)), t) = L.psum_cong(cg)
+                        hk: psum(lambda n: k(S(n)), t) <= c = hc
+                        bk: psum(lambda n: m(S(n)), t) <= c = by(e2, hk)
+                    ct = L.measure_count(h, sD, s2, bk, S=S)
+                    U = {w for w in a if any(w in S(n) for n in nat)}
+                    uD: U in D = L.conjD1(ct)
+                    lim: seq_lim(psum(lambda n: m(S(n))), m(U)) = L.conjD2(ct)
+                    uv: k(U) == m(U) = by(ag, uD)
+                    lm: seq_lim(psum(lambda n: m(S(n))), k(U)) = by(uv, lim)
+                    for t in nat:
+                        e3: psum(lambda n: m(S(n)), t) == psum(lambda n: k(S(n)), t) = e2
+                    fl: seq_lim(psum(lambda n: k(S(n))), k(U)) = L.seq_lim_same(lm, e3, v=psum(lambda n: k(S(n))))
+                    res: (U in D) & seq_lim(psum(lambda n: k(S(n))), k(U)) = L.conjI(uD, fl)
+                t5: implies(any(all(psum(lambda n: k(S(n)), t) <= c for t in nat) for c in real), ({w for w in a if any(w in S(n) for n in nat)} in D) & seq_lim(psum(lambda n: k(S(n))), k({w for w in a if any(w in S(n) for n in nat)}))) = auto
+            t6: implies(all(implies((w in S(i)) & (w in S(j)), i == j) for i in nat for j in nat for w in a), implies(any(all(psum(lambda n: k(S(n)), t) <= c for t in nat) for c in real), ({w for w in a if any(w in S(n) for n in nat)} in D) & seq_lim(psum(lambda n: k(S(n))), k({w for w in a if any(w in S(n) for n in nat)})))) = auto
+        t7: implies(all(S(n) in D for n in nat), implies(all(implies((w in S(i)) & (w in S(j)), i == j) for i in nat for j in nat for w in a), implies(any(all(psum(lambda n: k(S(n)), t) <= c for t in nat) for c in real), ({w for w in a if any(w in S(n) for n in nat)} in D) & seq_lim(psum(lambda n: k(S(n))), k({w for w in a if any(w in S(n) for n in nat)}))))) = auto
+    r = L.conjI(eD, L.conjI(kz, L.conjI(nnn, L.conjI(df2, t7))))
+    return by(L.is_measure_def, r)
+
+
+@theorem(theory='convergence_theorems')
+def ae_lower_sum_agree(D: Set[Set[a]], m: "'a set ⇒ real", k: "'a set ⇒ real", U: Fn[a, real], s: real):
+    "Lower sums only look at the measure of sets of D."
+    ag = given(all(implies(A in D, k(A) == m(A)) for A in sets))
+    show(implies(lower_sum(D, m, U, s), lower_sum(D, k, U, s)))
+    if lower_sum(D, m, U, s):
+        ls: lower_sum(D, m, U, s)
+        ex: any((all(0 <= c(i) for i in nat) and all(A(i) in D for i in nat) and all(psum(lambda i: c(i) if w in A(i) else 0, n) <= U(w) for w in a) and (s == psum(lambda i: c(i) * m(A(i)), n))) for n in nat for c in coeffs for A in setseqs) = L.lower_sum_def(ls)
+        n, x1 = choose(ex)
+        c, x2 = choose(x1)
+        A, x3 = choose(x2)
+        cp: all(0 <= c(i) for i in nat) = L.conjD1(x3)
+        aD: all(A(i) in D for i in nat) = L.conjD1(L.conjD2(x3))
+        below: all(psum(lambda i: c(i) if w in A(i) else 0, n) <= U(w) for w in a) = L.conjD1(L.conjD2(L.conjD2(x3)))
+        sv: s == psum(lambda i: c(i) * m(A(i)), n) = L.conjD2(L.conjD2(L.conjD2(x3)))
+        for i in nat:
+            aDi: A(i) in D = aD
+            v: k(A(i)) == m(A(i)) = by(ag, aDi)
+            e: c(i) * m(A(i)) == c(i) * k(A(i)) = by(v)
+            cg: implies(i < n, c(i) * m(A(i)) == c(i) * k(A(i))) = by(auto, e)
+        e2: psum(lambda i: c(i) * m(A(i)), n) == psum(lambda i: c(i) * k(A(i)), n) = L.psum_cong(cg)
+        sv2: s == psum(lambda i: c(i) * k(A(i)), n) = by(sv, e2)
+        parts = L.conjI(cp, L.conjI(aD, L.conjI(below, sv2)))
+        w1: any((all(0 <= c(i) for i in nat) and all(B(i) in D for i in nat) and all(psum(lambda i: c(i) if w in B(i) else 0, n) <= U(w) for w in a) and (s == psum(lambda i: c(i) * k(B(i)), n))) for B in setseqs) = by(parts, witness=A)
+        w2: any(any((all(0 <= e(i) for i in nat) and all(B(i) in D for i in nat) and all(psum(lambda i: e(i) if w in B(i) else 0, n) <= U(w) for w in a) and (s == psum(lambda i: e(i) * k(B(i)), n))) for B in setseqs) for e in coeffs) = by(w1, witness=c)
+        w3: any(any(any((all(0 <= e(i) for i in nat) and all(B(i) in D for i in nat) and all(psum(lambda i: e(i) if w in B(i) else 0, j) <= U(w) for w in a) and (s == psum(lambda i: e(i) * k(B(i)), j))) for B in setseqs) for e in coeffs) for j in nat) = by(w2, witness=n)
+        res: lower_sum(D, k, U, s) = by(L.lower_sum_def, w3)
+
+
+@theorem(theory='convergence_theorems')
+def ae_expect_extend(D: Set[Set[a]], m: "'a set ⇒ real", E: Set[Set[a]], k: "'a set ⇒ real", U: Fn[a, real], p: real):
+    "The integral of a nonnegative function with levels in D does not change under a larger family that agrees on D."
+    h1, h2, sub, ag, pos, lv, ex = given(is_measure(D, m), is_measure(E, k), all(implies(A in D, A in E) for A in sets),
+        all(implies(A in D, k(A) == m(A)) for A in sets), all(0 <= U(w) for w in a),
+        all(implies(0 < c, {w for w in a if c <= U(w)} in D) for c in real), expect_pos(D, m, U, p))
+    show(expect_pos(E, k, U, p))
+    hk: is_measure(D, k) = L.ae_measure_agree(h1, ag)
+    for A in sets:
+        if A in D:
+            aD: A in D
+            v: k(A) == m(A) = by(ag, aD)
+            v2: m(A) == k(A) = by(v)
+        ag2: implies(A in D, m(A) == k(A)) = v2
+    for s in real:
+        if lower_sum(D, m, U, s):
+            h3: lower_sum(D, m, U, s)
+            c3: lower_sum(D, k, U, s) = L.ae_lower_sum_agree(ag, h3)
+        fw: implies(lower_sum(D, m, U, s), lower_sum(D, k, U, s)) = c3
+        if lower_sum(D, k, U, s):
+            h4: lower_sum(D, k, U, s)
+            c4: lower_sum(D, m, U, s) = L.ae_lower_sum_agree(ag2, h4)
+        bw: implies(lower_sum(D, k, U, s), lower_sum(D, m, U, s)) = c4
+        ls: lower_sum(D, m, U, s) == lower_sum(D, k, U, s) = L.iffI(fw, bw)
+    d = L.expect_pos_def(ex)
+    u1: all(implies(lower_sum(D, m, U, s), s <= p) for s in real) = L.conjD1(d)
+    u2: all(implies(all(implies(lower_sum(D, m, U, s), s <= c) for s in real), p <= c) for c in real) = L.conjD2(d)
+    for s in real:
+        v1: implies(lower_sum(D, k, U, s), s <= p) = by(auto, u1, ls)
+    for c in real:
+        if all(implies(lower_sum(D, k, U, s), s <= c) for s in real):
+            ub: all(implies(lower_sum(D, k, U, s), s <= c) for s in real)
+            for s in real:
+                v3: implies(lower_sum(D, m, U, s), s <= c) = by(auto, ub, ls)
+            v4: p <= c = by(u2, v3)
+        v5: implies(all(implies(lower_sum(D, k, U, s), s <= c) for s in real), p <= c) = v4
+    both = L.conjI(v1, v5)
+    ek: expect_pos(D, k, U, p) = by(L.expect_pos_def, both)
+    sb = L.measure_expect_pos_sub(h2, hk, sub, pos, lv, p=p)
+    return by(sb, ek)
+
+
+@theorem(theory='convergence_theorems')
+def ae_integral_extend(D: Set[Set[a]], m: "'a set ⇒ real", E: Set[Set[a]], k: "'a set ⇒ real", X: Fn[a, real], r: real):
+    "An integral stays the same under a larger family of sets with a measure that agrees on D."
+    h2, sub, ag, hx = given(is_measure(E, k), all(implies(A in D, A in E) for A in sets),
+        all(implies(A in D, k(A) == m(A)) for A in sets), has_lebesgue_integral(D, m, X, r))
+    show(has_lebesgue_integral(E, k, X, r))
+    d = L.has_lebesgue_integral_def(hx)
+    h1: is_measure(D, m) = L.conjD1(d)
+    lv: level_sets(D, X) = L.conjD1(L.conjD2(d))
+
+    def P(w: a):
+        return X(w) if 0 <= X(w) else 0
+
+    def N(w: a):
+        return 0 if 0 <= X(w) else -X(w)
+
+    ex: any(any(expect_pos(D, m, P, p) and expect_pos(D, m, N, q) and (r == p - q) for q in real) for p in real) = L.conjD2(L.conjD2(d))
+    p, x1 = choose(ex)
+    q, x2 = choose(x1)
+    ep: expect_pos(D, m, P, p) = L.conjD1(x2)
+    eq: expect_pos(D, m, N, q) = L.conjD1(L.conjD2(x2))
+    rv: r == p - q = L.conjD2(L.conjD2(x2))
+    ld: all(implies(0 < c, ({w for w in a if c <= X(w)} in D) & ({w for w in a if X(w) <= -c} in D)) for c in real) = L.level_sets_def(lv)
+    for c in real:
+        if 0 < c:
+            c0: 0 < c
+            l1: ({w for w in a if c <= X(w)} in D) & ({w for w in a if X(w) <= -c} in D) = by(ld, c0)
+            u1: {w for w in a if c <= X(w)} in D = L.conjD1(l1)
+            u2: {w for w in a if X(w) <= -c} in D = L.conjD2(l1)
+            for w in a:
+                m1: (w in {w for w in a if c <= P(w)}) == (c <= P(w)) = L.member_collect
+                m2: (w in {w for w in a if c <= X(w)}) == (c <= X(w)) = L.member_collect
+                m3: (w in {w for w in a if c <= N(w)}) == (c <= N(w)) = L.member_collect
+                m4: (w in {w for w in a if X(w) <= -c}) == (X(w) <= -c) = L.member_collect
+                if 0 <= X(w):
+                    y: 0 <= X(w)
+                    pv: P(w) == X(w) = L.if_P1(y)
+                    nv: N(w) == 0 = L.if_P1(y)
+                    a1: (c <= P(w)) == (c <= X(w)) = by(pv)
+                    n1: ~(c <= N(w)) = by(arith, nv, c0)
+                    n2: ~(X(w) <= -c) = by(arith, y, c0)
+                    a2: (c <= N(w)) == (X(w) <= -c) = by(taut, n1, n2)
+                else:
+                    y: ~(0 <= X(w))
+                    pv: P(w) == 0 = L.if_not_P1(y)
+                    nv: N(w) == -X(w) = L.if_not_P1(y)
+                    n1: ~(c <= P(w)) = by(arith, pv, c0)
+                    n2: ~(c <= X(w)) = by(arith, y, c0)
+                    a1: (c <= P(w)) == (c <= X(w)) = by(taut, n1, n2)
+                    a2: (c <= N(w)) == (X(w) <= -c) = by(arith, nv)
+                e1: (w in {w for w in a if c <= P(w)}) == (w in {w for w in a if c <= X(w)}) = by(auto, m1, m2, a1)
+                e2: (w in {w for w in a if c <= N(w)}) == (w in {w for w in a if X(w) <= -c}) = by(auto, m3, m4, a2)
+            s1: {w for w in a if c <= P(w)} == {w for w in a if c <= X(w)} = L.member_ext(e1)
+            s2: {w for w in a if c <= N(w)} == {w for w in a if X(w) <= -c} = L.member_ext(e2)
+            pD: {w for w in a if c <= P(w)} in D = by(s1, u1)
+            nD: {w for w in a if c <= N(w)} in D = by(s2, u2)
+        lP: implies(0 < c, {w for w in a if c <= P(w)} in D) = pD
+        lN: implies(0 < c, {w for w in a if c <= N(w)} in D) = nD
+    for w in a:
+        if 0 <= X(w):
+            y: 0 <= X(w)
+            pv: P(w) == X(w) = L.if_P1(y)
+            nv: N(w) == 0 = L.if_P1(y)
+            pp: 0 <= P(w) = by(arith, pv, y)
+            np: 0 <= N(w) = by(arith, nv)
+        else:
+            y: ~(0 <= X(w))
+            pv: P(w) == 0 = L.if_not_P1(y)
+            nv: N(w) == -X(w) = L.if_not_P1(y)
+            pp: 0 <= P(w) = by(arith, pv)
+            np: 0 <= N(w) = by(arith, nv, y)
+    ep2 = L.ae_expect_extend(h1, h2, sub, ag, pp, lP, ep)
+    eq2 = L.ae_expect_extend(h1, h2, sub, ag, np, lN, eq)
+    for c in real:
+        if 0 < c:
+            c0: 0 < c
+            l1: ({w for w in a if c <= X(w)} in D) & ({w for w in a if X(w) <= -c} in D) = by(ld, c0)
+            u1: {w for w in a if c <= X(w)} in D = L.conjD1(l1)
+            u2: {w for w in a if X(w) <= -c} in D = L.conjD2(l1)
+            g1: {w for w in a if c <= X(w)} in E = by(auto, sub, u1)
+            g2: {w for w in a if X(w) <= -c} in E = by(auto, sub, u2)
+            g3 = L.conjI(g1, g2)
+        lE: implies(0 < c, ({w for w in a if c <= X(w)} in E) & ({w for w in a if X(w) <= -c} in E)) = g3
+    lvE: level_sets(E, X) = by(L.level_sets_def, lE)
+    rb = L.conjI(ep2, L.conjI(eq2, rv))
+    w1: any(expect_pos(E, k, P, p) and expect_pos(E, k, N, q2) and (r == p - q2) for q2 in real) = by(rb, witness=q)
+    w2: any(any(expect_pos(E, k, P, p2) and expect_pos(E, k, N, q2) and (r == p2 - q2) for q2 in real) for p2 in real) = by(w1, witness=p)
+    both = L.conjI(h2, L.conjI(lvE, w2))
+    return by(L.has_lebesgue_integral_def, both)
+
+
+@theorem(theory='convergence_theorems')
+def ae_complete_rv(D: Set[Set[a]], m: "'a set ⇒ real", X: Fn[a, real], Z: Fn[a, real]):
+    "For a complete measure a function equal almost everywhere to a measurable one is measurable."
+    cm, rx, ae = given(complete_measure(D, m), random_var(measurable_sets(D), X), almost_everywhere(D, m, lambda w: X(w) == Z(w)))
+    show(random_var(measurable_sets(D), Z))
+    cd = L.complete_measure_def(cm)
+    h: is_measure(D, m) = L.conjD1(cd)
+    comp: all(implies(N in D, implies(m(N) == 0, implies(A <= N, A in D))) for A in sets for N in sets) = L.conjD2(cd)
+    N, p = choose(L.almost_everywhere_def(ae))
+    nD: N in D = L.conjD1(p)
+    zn: m(N) == 0 = L.conjD1(L.conjD2(p))
+    off: all(implies(~(w in N), X(w) == Z(w)) for w in a) = L.conjD2(L.conjD2(p))
+    rxd = L.random_var_def(rx)
+    for c in real:
+        lX: {w for w in a if X(w) <= c} in measurable_sets(D) = by(auto, rxd)
+        for B in sets:
+            if B in D:
+                bD: B in D
+                P = {w for w in a if X(w) <= c} & B
+                Q = {w for w in a if Z(w) <= c} & B
+                R = Q & N
+                im = L.measure_measurable_in(D=D, A={w for w in a if X(w) <= c})
+                all_cut: all(implies(E in D, {w for w in a if X(w) <= c} & E in D) for E in sets) = by(im, lX)
+                pD: P in D = by(auto, all_cut, bD)
+                dD: diff(P, N) in D = L.measure_diff(h, pD, nD)
+                for w in a:
+                    r0: (w in R) == ((w in Q) & (w in N)) = L.member_inter_iff
+                    r1: implies(w in R, w in N) = by(taut, r0)
+                rs: R <= N = L.subsetI(r1)
+                rD: R in D = by(comp, nD, zn, rs)
+                U = diff(P, N) | R
+                for w in a:
+                    uu: (w in U) == ((w in diff(P, N)) | (w in R)) = L.member_union_iff
+                um = L.measure_union(h, dD, rD, uu)
+                uD: U in D = L.conjD1(um)
+                for w in a:
+                    q0: (w in {w for w in a if Z(w) <= c} & B) == ((w in {w for w in a if Z(w) <= c}) & (w in B)) = L.member_inter_iff
+                    q1: (w in {w for w in a if Z(w) <= c}) == (Z(w) <= c) = L.member_collect
+                    q2: (w in {w for w in a if X(w) <= c} & B) == ((w in {w for w in a if X(w) <= c}) & (w in B)) = L.member_inter_iff
+                    q3: (w in {w for w in a if X(w) <= c}) == (X(w) <= c) = L.member_collect
+                    q4: (w in diff(P, N)) == ((w in P) & ~(w in N)) = L.member_diff
+                    q5: (w in R) == ((w in Q) & (w in N)) = L.member_inter_iff
+                    q6: (w in U) == ((w in diff(P, N)) | (w in R)) = L.member_union_iff
+                    if ~(w in N):
+                        o: ~(w in N)
+                        ov: X(w) == Z(w) = by(auto, off, o)
+                        q7: (X(w) <= c) == (Z(w) <= c) = by(ov)
+                        e: (w in U) == (w in Q) = by(taut, q0, q1, q2, q3, q4, q5, q6, q7, o)
+                    else:
+                        o: ~~(w in N)
+                        e: (w in U) == (w in Q) = by(taut, q4, q5, q6, o)
+                qe: U == Q = L.member_ext(e)
+                res: {w for w in a if Z(w) <= c} & B in D = by(qe, uD)
+            rr: implies(B in D, {w for w in a if Z(w) <= c} & B in D) = res
+        iz = L.measure_measurable_in(D=D, A={w for w in a if Z(w) <= c})
+        lZ: {w for w in a if Z(w) <= c} in measurable_sets(D) = by(iz, rr)
+    return by(L.random_var_def, lZ)
+
+
+@theorem(theory='convergence_theorems')
+def lebesgue_integral_ae_eq_complete(D: Set[Set[a]], m: "'a set ⇒ real", X: Fn[a, real], Z: Fn[a, real], r: real):
+    "For a complete measure a function equal almost everywhere to an integrable one has the same integral."
+    cm, hx, ae = given(complete_measure(D, m), has_lebesgue_integral(D, m, X, r), almost_everywhere(D, m, lambda w: X(w) == Z(w)))
+    show(has_lebesgue_integral(D, m, Z, r))
+    rx = L.random_var_measurable_sets(hx)
+    rz: random_var(measurable_sets(D), Z) = L.ae_complete_rv(cm, rx, ae)
+    return L.lebesgue_integral_ae_eq(hx, rz, ae)
+
+
+@theorem(theory='convergence_theorems')
+def dominated_convergence_complete(D: Set[Set[a]], m: "'a set ⇒ real", X: Fn[nat, a, real], p: Fn[nat, real], Y: Fn[a, real], q: real, Z: Fn[a, real]):
+    "Dominated convergence for a complete measure: no measurability of the limit is needed."
+    cm, hy, d, l = given(complete_measure(D, m), all(has_lebesgue_integral(D, m, X(n), p(n)) for n in nat) and has_lebesgue_integral(D, m, Y, q),
+        all(almost_everywhere(D, m, lambda w: abs(X(n, w)) <= Y(w)) for n in nat),
+        almost_everywhere(D, m, lambda w: seq_lim(lambda n: X(n, w), Z(w))))
+    show(any(has_lebesgue_integral(D, m, Z, z) and seq_lim(p, z) and any(all(has_lebesgue_integral(D, m, lambda w: abs(X(n, w) - Z(w)), g(n)) for n in nat) and seq_lim(g, 0) for g in coeffs) for z in real))
+    cd = L.complete_measure_def(cm)
+    h: is_measure(D, m) = L.conjD1(cd)
+    sg = L.sigma_algebra_measurable_sets(h)
+    hxn: all(has_lebesgue_integral(D, m, X(n), p(n)) for n in nat) = L.conjD1(hy)
+    hyy: has_lebesgue_integral(D, m, Y, q) = L.conjD2(hy)
+    N, pn = choose(L.almost_everywhere_def(l))
+    nD: N in D = L.conjD1(pn)
+    zn: m(N) == 0 = L.conjD1(L.conjD2(pn))
+    off: all(implies(~(w in N), seq_lim(lambda n: X(n, w), Z(w))) for w in a) = L.conjD2(L.conjD2(pn))
+    nM: N in measurable_sets(D) = L.measure_measurable_finite(h, nD)
+
+    def W(n: nat, w: a):
+        return 0 if w in N else X(n, w)
+
+    def V(w: a):
+        return 0 if w in N else Z(w)
+
+    for n in nat:
+        hxx: has_lebesgue_integral(D, m, X(n), p(n)) = hxn
+        rx: random_var(measurable_sets(D), X(n)) = L.random_var_measurable_sets(hxx)
+        rw: random_var(measurable_sets(D), lambda w: W(n, w)) = L.ae_cut_rv(sg, nM, rx)
+    for w in a:
+        if w in N:
+            c: w in N
+            vz: V(w) == 0 = L.if_P1(c)
+            for n in nat:
+                wz: W(n, w) == 0 = L.if_P1(c)
+                e: real(0) == W(n, w) = linarith(wz)
+            k0: seq_lim(lambda n: real(0), 0) = L.seq_lim_const
+            k1: seq_lim(lambda n: W(n, w), 0) = L.seq_lim_same(k0, e)
+            res: seq_lim(lambda n: W(n, w), V(w)) = by(vz, k1)
+        else:
+            c: ~(w in N)
+            vz: V(w) == Z(w) = L.if_not_P1(c)
+            ol: seq_lim(lambda n: X(n, w), Z(w)) = by(auto, off, c)
+            for n in nat:
+                wz: W(n, w) == X(n, w) = L.if_not_P1(c)
+                e: X(n, w) == W(n, w) = linarith(wz)
+            k1: seq_lim(lambda n: W(n, w), Z(w)) = L.seq_lim_same(ol, e)
+            res: seq_lim(lambda n: W(n, w), V(w)) = by(vz, k1)
+    rv: random_var(measurable_sets(D), V) = L.rv_limit(sg, rw, res, X=lambda n: lambda w: W(n, w), Y=V)
+    for w in a:
+        if ~(w in N):
+            c: ~(w in N)
+            vz: V(w) == Z(w) = L.if_not_P1(c)
+        e: implies(~(w in N), V(w) == Z(w)) = vz
+    ae: almost_everywhere(D, m, lambda w: V(w) == Z(w)) = L.ae_intro(nD, zn, e, Q=lambda w: V(w) == Z(w))
+    rz: random_var(measurable_sets(D), Z) = L.ae_complete_rv(cm, rv, ae, X=V)
+    return L.dominated_convergence_ae(hxn, hyy, d, l, rz)
+
+
+@theorem(theory='convergence_theorems')
+def complete_measure_real():
+    "Lebesgue measure on the line is complete."
+    show(complete_measure(real_measurable_sets, real_measure))
+    h: is_measure(real_measurable_sets, real_measure) = L.is_measure_real_measure
+    for A in rsets:
+        for N in rsets:
+            if N in real_measurable_sets:
+                nE: N in real_measurable_sets
+                if real_measure(N) == 0:
+                    kz: real_measure(N) == 0
+                    if A <= N:
+                        sub: A <= N
+                        x1: real_measurable(N) = by(auto, L.measure_real_in(A=N), nE)
+                        x2: has_real_measure(N, real_measure(N)) = L.measure_real_value(x1)
+                        x3: has_real_measure(N, 0) = by(kz, x2)
+                        ng: real_negligible(N) = by(auto, L.real_negligible_measure_0(s=N), x3)
+                        ngA: real_negligible(A) = L.real_negligible_subset(ng, sub)
+                        a1: has_real_measure(A, 0) = by(auto, L.real_negligible_measure_0(s=A), ngA)
+                        a2: real_measurable(A) = L.measured(a1)
+                        res: A in real_measurable_sets = by(auto, L.measure_real_in(A=A), a2)
+                    s0: implies(A <= N, A in real_measurable_sets) = res
+                s1: implies(real_measure(N) == 0, implies(A <= N, A in real_measurable_sets)) = s0
+            s2: implies(N in real_measurable_sets, implies(real_measure(N) == 0, implies(A <= N, A in real_measurable_sets))) = s1
+    comp: all(implies(N in real_measurable_sets, implies(real_measure(N) == 0, implies(A <= N, A in real_measurable_sets))) for A in rsets for N in rsets) = s2
+    both = L.conjI(h, comp)
+    return by(L.complete_measure_def, both)
+
+
+@theorem(theory='convergence_theorems')
+def lebesgue_integral_completion(D: Set[Set[a]], m: "'a set ⇒ real", X: Fn[a, real], r: real):
+    "An integrable function keeps its integral under the completion."
+    hx = given(has_lebesgue_integral(D, m, X, r))
+    show(has_lebesgue_integral(completion_sets(D, m), completion_measure(D, m), X, r))
+    h = L.lint_measure(hx)
+    hk: is_measure(completion_sets(D, m), completion_measure(D, m)) = L.is_measure_completion(h)
+    for A in sets:
+        if A in D:
+            aD: A in D
+            ex = L.ae_completion_extends(h, aD)
+            p1: A in completion_sets(D, m) = L.conjD1(ex)
+            p2: completion_measure(D, m, A) == m(A) = L.conjD2(ex)
+        sub: implies(A in D, A in completion_sets(D, m)) = p1
+        ag: implies(A in D, completion_measure(D, m, A) == m(A)) = p2
+    return L.ae_integral_extend(hk, sub, ag, hx)
+
+
 # The statements of the theorems above, each stored after the one before it.
 NEW = [
     ('completion_measure',
@@ -3232,4 +4013,142 @@ NEW = [
       'prop': ['is_measure D m ',
                '⟶ has_lebesgue_integral (image_sets f D) (image_measure f m) g r ⟷ ',
                '   has_lebesgue_integral D m (λw. g (f w)) r']}),
+    ('lebesgue_integral_image',
+     {'name': 'ae_completion_mem',
+      'ty': 'thm',
+      'vars': {'A': "'a set", 'D': "'a set set", 'm': "'a set ⇒ real"},
+      'prop': ['A ∈ completion_sets D m ⟷ ',
+               '(∃B. ∃C. B ∈ D ∧ C ∈ D ∧ B ⊆ A ∧ A ⊆ C ∧ m (diff C B) = 0)']}),
+    ('ae_completion_mem',
+     {'name': 'ae_completion_intro',
+      'ty': 'thm',
+      'vars': {'A': "'a set", 'B': "'a set", 'C': "'a set", 'D': "'a set set", 'm': "'a set ⇒ real"},
+      'prop': 'B ∈ D ⟶ C ∈ D ⟶ B ⊆ A ⟶ A ⊆ C ⟶ m (diff C B) = 0 ⟶ A ∈ completion_sets D m'}),
+    ('ae_completion_intro',
+     {'name': 'ae_completion_same',
+      'ty': 'thm',
+      'vars': {'B': "'a set", 'C': "'a set", 'D': "'a set set", 'm': "'a set ⇒ real"},
+      'prop': 'is_measure D m ⟶ B ∈ D ⟶ C ∈ D ⟶ B ⊆ C ⟶ m (diff C B) = 0 ⟶ m C = m B'}),
+    ('ae_completion_same',
+     {'name': 'ae_completion_value',
+      'ty': 'thm',
+      'vars': {'A': "'a set", 'B': "'a set", 'C': "'a set", 'D': "'a set set", 'm': "'a set ⇒ real"},
+      'prop': ['is_measure D m ',
+               '⟶ B ∈ D ',
+               '   ⟶ C ∈ D ⟶ B ⊆ A ⟶ A ⊆ C ⟶ m (diff C B) = 0 ⟶ completion_measure D m A = m B']}),
+    ('ae_completion_value',
+     {'name': 'ae_completion_extends',
+      'ty': 'thm',
+      'vars': {'A': "'a set", 'D': "'a set set", 'm': "'a set ⇒ real"},
+      'prop': ['is_measure D m ',
+               '⟶ A ∈ D ⟶ A ∈ completion_sets D m ∧ completion_measure D m A = m A']}),
+    ('ae_completion_extends',
+     {'name': 'ae_completion_parts',
+      'ty': 'thm',
+      'vars': {'A': "'a set", 'D': "'a set set", 'm': "'a set ⇒ real"},
+      'prop': ['is_measure D m ',
+               '⟶ A ∈ completion_sets D m ',
+               '   ⟶ (∃B. ∃C. B ∈ D ∧ ',
+               '           C ∈ D ∧ B ⊆ A ∧ A ⊆ C ∧ m (diff C B) = 0 ∧ completion_measure D m A = m '
+               'B)']}),
+    ('ae_completion_parts',
+     {'name': 'is_measure_completion',
+      'ty': 'thm',
+      'vars': {'D': "'a set set", 'm': "'a set ⇒ real"},
+      'prop': 'is_measure D m ⟶ is_measure (completion_sets D m) (completion_measure D m)'}),
+    ('is_measure_completion',
+     {'name': 'complete_measure_completion',
+      'ty': 'thm',
+      'vars': {'D': "'a set set", 'm': "'a set ⇒ real"},
+      'prop': 'is_measure D m ⟶ complete_measure (completion_sets D m) (completion_measure D m)'}),
+    ('complete_measure_completion',
+     {'name': 'ae_measure_agree',
+      'ty': 'thm',
+      'vars': {'D': "'a set set", 'k': "'a set ⇒ real", 'm': "'a set ⇒ real"},
+      'prop': 'is_measure D m ⟶ (∀A. A ∈ D ⟶ k A = m A) ⟶ is_measure D k'}),
+    ('ae_measure_agree',
+     {'name': 'ae_lower_sum_agree',
+      'ty': 'thm',
+      'vars': {'D': "'a set set",
+               'U': "'a ⇒ real",
+               'k': "'a set ⇒ real",
+               'm': "'a set ⇒ real",
+               's': 'real'},
+      'prop': '(∀A. A ∈ D ⟶ k A = m A) ⟶ lower_sum D m U s ⟶ lower_sum D k U s'}),
+    ('ae_lower_sum_agree',
+     {'name': 'ae_expect_extend',
+      'ty': 'thm',
+      'vars': {'D': "'a set set",
+               'E': "'a set set",
+               'U': "'a ⇒ real",
+               'k': "'a set ⇒ real",
+               'm': "'a set ⇒ real",
+               'p': 'real'},
+      'prop': ['is_measure D m ',
+               '⟶ is_measure E k ',
+               '   ⟶ (∀A. A ∈ D ⟶ A ∈ E) ',
+               '      ⟶ (∀A. A ∈ D ⟶ k A = m A) ',
+               '         ⟶ (∀w. 0 ≤ U w) ',
+               '            ⟶ (∀c. 0 < c ⟶ {w. c ≤ U w} ∈ D) ⟶ expect_pos D m U p ⟶ expect_pos E k U '
+               'p']}),
+    ('ae_expect_extend',
+     {'name': 'ae_integral_extend',
+      'ty': 'thm',
+      'vars': {'D': "'a set set",
+               'E': "'a set set",
+               'X': "'a ⇒ real",
+               'k': "'a set ⇒ real",
+               'm': "'a set ⇒ real",
+               'r': 'real'},
+      'prop': ['is_measure E k ',
+               '⟶ (∀A. A ∈ D ⟶ A ∈ E) ',
+               '   ⟶ (∀A. A ∈ D ⟶ k A = m A) ',
+               '      ⟶ has_lebesgue_integral D m X r ⟶ has_lebesgue_integral E k X r']}),
+    ('ae_integral_extend',
+     {'name': 'ae_complete_rv',
+      'ty': 'thm',
+      'vars': {'D': "'a set set", 'X': "'a ⇒ real", 'Z': "'a ⇒ real", 'm': "'a set ⇒ real"},
+      'prop': ['complete_measure D m ',
+               '⟶ random_var (measurable_sets D) X ',
+               '   ⟶ almost_everywhere D m (λw. X w = Z w) ⟶ random_var (measurable_sets D) Z']}),
+    ('ae_complete_rv',
+     {'name': 'lebesgue_integral_ae_eq_complete',
+      'ty': 'thm',
+      'vars': {'D': "'a set set",
+               'X': "'a ⇒ real",
+               'Z': "'a ⇒ real",
+               'm': "'a set ⇒ real",
+               'r': 'real'},
+      'prop': ['complete_measure D m ',
+               '⟶ has_lebesgue_integral D m X r ',
+               '   ⟶ almost_everywhere D m (λw. X w = Z w) ⟶ has_lebesgue_integral D m Z r']}),
+    ('lebesgue_integral_ae_eq_complete',
+     {'name': 'dominated_convergence_complete',
+      'ty': 'thm',
+      'vars': {'D': "'a set set",
+               'X': "nat ⇒ 'a ⇒ real",
+               'Y': "'a ⇒ real",
+               'Z': "'a ⇒ real",
+               'm': "'a set ⇒ real",
+               'p': 'nat ⇒ real',
+               'q': 'real'},
+      'prop': ['complete_measure D m ',
+               '⟶ (∀n. has_lebesgue_integral D m (X n) (p n)) ∧ has_lebesgue_integral D m Y q ',
+               '   ⟶ (∀n. almost_everywhere D m (λw. abs (X n w) ≤ Y w)) ',
+               '      ⟶ almost_everywhere D m (λw. seq_lim (λn. X n w) (Z w)) ',
+               '         ⟶ (∃z. has_lebesgue_integral D m Z z ∧ ',
+               '               seq_lim p z ∧ ',
+               '               (∃g. (∀n. has_lebesgue_integral D m (λw. abs (X n w - Z w)) (g n)) ∧ '
+               'seq_lim g 0))']}),
+    ('dominated_convergence_complete',
+     {'name': 'complete_measure_real',
+      'ty': 'thm',
+      'vars': {},
+      'prop': 'complete_measure real_measurable_sets real_measure'}),
+    ('complete_measure_real',
+     {'name': 'lebesgue_integral_completion',
+      'ty': 'thm',
+      'vars': {'D': "'a set set", 'X': "'a ⇒ real", 'm': "'a set ⇒ real", 'r': 'real'},
+      'prop': ['has_lebesgue_integral D m X r ',
+               '⟶ has_lebesgue_integral (completion_sets D m) (completion_measure D m) X r']}),
 ]
