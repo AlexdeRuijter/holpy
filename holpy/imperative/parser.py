@@ -150,8 +150,9 @@ def parse_com(s):
     """Parse a com string."""
     return com_parser.parse(s)
 
-def process_file(input, output):
-    """Parse and process a program file."""
+def process_file(input, output, folder=None):
+    """Parse and process a program file. The theory `output` is written to `folder`, or else to
+    the user's theories."""
     basic.load_theory('hoare')
 
     dn = os.path.dirname(os.path.realpath(__file__))
@@ -192,4 +193,4 @@ def process_file(input, output):
         else:
             raise TypeError
 
-    output.export_json()
+    output.export_json(folder)

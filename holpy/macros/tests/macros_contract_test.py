@@ -94,7 +94,6 @@ LIBRARY_ARG_THEORIES = (
     "expr",
     "real",
     "hoare",
-    "hoare_test_output",
 )
 EXPANSION_THEORIES = ("logic", "nat", "set")
 
@@ -187,6 +186,16 @@ TEST_SAMPLES: dict[str, tuple[str, dict[str, str], str]] = {
         {"x_1": "real", "x_2": "real", "x_3": "real", "x_4": "real"},
         "x_1 < 9",
     ),
+    # holpy/data/tests/real_test.py::testRealNormMacro
+    "real_norm": ("real", {"x": "real", "y": "real"}, "x + y = y + x"),
+    # The theory that holpy/imperative/tests/parser_test.py writes
+    "vcg": (
+        "hoare",
+        {},
+        "Valid (%s. true) (Cond (%s. ~(s (0::nat) = (0::nat))) (Assign 0 (%s. 0)) Skip) "
+        "(%s. s 0 = 0)",
+    ),
+    "z3": ("hoare", {"B": "nat"}, "!s. s (0::nat) = (0::nat) & s 1 = 0 --> s 1 = s 0 * B"),
     # holpy/macros/tests/transfer_test.py
     "transfer": (
         "logic",

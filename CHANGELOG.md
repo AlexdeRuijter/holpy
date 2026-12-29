@@ -6,6 +6,17 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Changed
+
+- **No library theorem rests on an oracle** (library), also not when every macro is expanded. In
+  0.5.1 it was 114. The last 29 `real_norm` steps, in 11 proofs about `sin`, `cos`, `rpow` and series,
+  are kernel steps now, and no statement changed. The theory `hoare_test_output`, which had three
+  proofs with Z3, was the output of a test and is no longer in the library; the test writes it to
+  a temporary folder. A test refuses a stored step that is evaluated on trust.
+- **`scripts/replace_z3.py --rule RULE`** replaces the steps of another oracle than `z3`, such as
+  `real_norm`.
+- **`holpy.imperative.parser.process_file` takes the folder to write to**.
+
 ## [0.5.1] - 2026-12-29
 
 This release closes a hole in the kernel, so everyone who uses 0.5.0 or an older version should
