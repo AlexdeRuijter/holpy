@@ -6,12 +6,14 @@ some choices are still open (see the end). State: the main branch on 2026-12-29,
 **The aim.** Mathematics can be developed in Python, and its proofs can be handed over as files that anyone can check
 without holpy.
 
-**Who it is for.** Both groups below. They need each other: a checked answer is only as good as the theorem behind it, and somebody
-has to formalize that theorem.
+**Who it is for.** The three groups below. They need each other: a checked answer is only as good as the theorem behind it, somebody
+has to formalize that theorem, and a proof is worth more when others can check it.
 
 1. *People who compute an answer in Python and want to prove that it is correct.* The front page speaks to them, and the first example
    is a checked answer. When time is short, this route is finished first.
 2. *People who want to prove their own theorems.* Their route is one click away: the pyproof tutorial and the library.
+3. *People who want to check a proof of somebody else.* They need only the package and Python, not holpy. Their entrance says how to check a package and what the
+   answer means.
 
 **What holpy does not promise:** to be a complete library of mathematics. The library grows where a verification or a piece of research
 needs it.
@@ -22,7 +24,8 @@ needs it.
 - an answer computed in Python can be turned into a package that is checked without holpy, and it is clear that the checked
   statement is about the input that was given;
 - the public interface and the format of stored proofs have a written promise;
-- two simple AI agents that have only the documentation can each do one task: verify a result, and prove a small theorem (F4).
+- two simple AI agents that have only the documentation can each do one task: verify a result, and prove a small theorem (F4);
+- a person outside the project has checked a package without help (F5).
 
 There is no date. 1.0 follows from these points.
 
@@ -49,10 +52,10 @@ Each item is meant to become one issue.
 | C. Sessions instead of global state | Two theories can be open at once without touching each other | A1 to A3 |
 | D. A stable interface | A few names that stay the same, and the `holpy` command | C |
 | E. From an answer to a checked package | The main demonstration of 1.0 | D1 for the last step |
-| F. The front door | README, documentation site, examples | D, E |
+| F. The front door | README, documentation site, browser for the library, examples | D, E |
 | G. An identity of its own | An address that belongs to the project | F |
 
-**What can go on beside C:** the rest of A once A1 to A3 are done, all of B, the speed and the input of a certificate (E1 to E3), Z3 and SymPy as optional packages (D5), and new theorems.
+**What can go on beside C:** the rest of A once A1 to A3 are done, all of B, the speed and the input of a certificate (E1 to E3), Z3 and SymPy as optional packages (D5), the browser for the library (F6), and new theorems.
 **What waits for C:** the public interface and the command (D1, D2), extensions (D3), the one command of E4, and the README and the
 documentation site, which would otherwise show an interface that is about to change.
 
@@ -99,6 +102,9 @@ the options of the check.
 
 ### B. The rules are written down
 
+These texts are short. They start from templates of good existing projects, with credit and within their licences, and say openly that holpy is a young project
+and that the rules can still change.
+
 **B1. A policy for mistakes in the logic: `SECURITY.md`.**
 - *Done when* it says how to report one, which versions of holpy and Python are supported, which get a fix, and when a release is withdrawn from PyPI.
 
@@ -108,8 +114,8 @@ one about the Python interface.
   carry the version of their format; and CI keeps and checks an old one. A package has its checker inside and needs only Python, so that promise can be strong.
 
 **B3. A guide for contributors: `CONTRIBUTING.md`.** With a short route of its own for adding a theorem, and templates for issues and pull requests.
-- *Done when* somebody can add a theorem without asking how: statement, explanation, source, proof, name, and what it rests on. It also says in a few lines who maintains
-  holpy, who decides, and who approves a change to the kernel.
+- *Done when* somebody can add a theorem without asking how: statement, explanation, source, proof, name, and what it rests on. 
+- *With it,* a short `GOVERNANCE.md`: who maintains holpy, who decides, who approves a change to the kernel, and that this is a first version.
 
 **B4. Make holpy citable.** `CITATION.cff` and a DOI through Zenodo.
 - *Done when* a release has a DOI and the README shows how to cite. A maintainer has to connect Zenodo.
@@ -206,13 +212,13 @@ user gave. That rests on the script that writes the statement.
 
 ### F. The front door
 
-**F1. A new README.** What it is, why use it, how to try it, for the first group, with one link to the route for the second. It says clearly
+**F1. A new README.** What it is, why use it, how to try it, for the first group, with one link each to the routes for the second and the third. It says clearly
 that holpy is not a complete library of mathematics. The trust notice stays, short and visible.
 - *Who:* the maintainer writes it, or at least part of it. Others only prepare: checked examples, current numbers and links.
 - *Done when* the first example is a checked answer. *Depends on* D1.
 
-**F2. A documentation site.** Two routes, *verify an answer* and *prove your own theorem*, with getting started, a pyproof tutorial, trust and replay, what the imports say and where they come from, and a reference made from the code.
-- *Done when* both routes can be followed from start to end with only the site. *Depends on* D1.
+**F2. A documentation site.** Three routes, *verify an answer*, *prove your own theorem* and *check a proof of somebody else*, with getting started, a pyproof tutorial, trust and replay, what the imports say and where they come from, and a reference made from the code.
+- *Done when* all three routes can be followed from start to end with only the site. *Depends on* D1.
 
 **F3. Five examples that CI runs.** The first is the train network.
 - *Done when* each starts from a question that a reader understands, and shows a right and a wrong answer. At least two check answers of a different kind, for example
@@ -222,6 +228,15 @@ that holpy is not a complete library of mathematics. The trust notice stays, sho
 a result, the other proves a small theorem.
 - *Done when* both succeed without help, and what they stumbled over is repaired. The tasks, the help that is allowed and what counts as success are
   written down before a round. The agents, their versions and the results are kept. A round after a repair uses new agents and new tasks. *Depends on* E4 and F2.
+
+**F5. A person checks a package.** Checking without holpy is a promise to people, so a person tries it, not only an agent. That can start with a theorem
+of the library, which `holpy.replay export` can write now, and is repeated with the package of E4 as soon as that is done.
+- *Done when* somebody outside the project has checked a package with only what is in it, can say what the answer shows and what is still trusted, and what was unclear is repaired.
+
+**F6. A small browser for the library.** Static pages, made from the stored theories, that link theorems and definitions in both directions as Obsidian links notes, and have the
+plain layout and the search of the SciPy documentation.
+- *Done when* each theorem has a page with its statement in mathematics and as stored, the definitions it uses, what it rests on, what uses it, and the command that exports its
+  proof. CI makes the pages, so they cannot fall behind. *Depends on* #322 for the mathematics; `holpy.trust` has the rest of the facts. Nothing in it needs the new interface.
 
 ### G. An identity of its own
 
@@ -238,9 +253,8 @@ a result, the other proves a small theorem.
   Decided for after 1.0. Fewer imports in the library is the longer goal; until then other provers have checked them.
 - **A machine-checked proof that the separate checker is right.** Its rules of logic are about 140 lines, so this is possible, but
   it is a research project of its own. [Candle](https://cakeml.org/itp22-candle.pdf) has such a proof for a prover like HOL Light.
-- **A browser for the library**, with a page for each theorem: statement, assumptions, proof. #322 and `holpy.trust` make most of the content.
-- **A trial by people outside the project**: one checks a package without installing anything, another writes an extension without a change to holpy.
-  Welcome at any time, and wanted before a paper.
+- **A general trial by people outside the project**, who verify a result, prove a theorem or write an extension. It waits until the design has settled, or
+  comes earlier when somebody offers. Only the check of a package by a person (F5) is part of 1.0.
 - **The same theorems in another prover**, to compare length and effort.
 - Editor support, commands such as `init` and `doctor`, a longer charter for governance, enhancement proposals, more repositories, a file
   with settings per project, a fixed schedule for releases, and rules on docstrings and types for all existing code. These wait until more people
@@ -248,8 +262,6 @@ a result, the other proves a small theorem.
 
 ## Open choices
 
-1. **Do people outside the project test holpy before 1.0**, besides the two agents? For example a mathematician, a programmer and somebody who only checks a package.
-2. **When does the project get an address of its own?** At the end, as written here; or early, before many links and citations point to the old one.
-3. **What comes before the interface is finished?** A documentation site with the parts that do not depend on it, and a small browser for the library; or both later, as
-   written here.
-4. **Are people who only check a result a third group**, with an entrance of their own? They need only Python and the package.
+1. **When does the project get an address of its own (G1)?** At the end, as written here; or before the documentation site, so that its links do not have to change.
+2. **When does the documentation site start (F2)?** After the interface, as written here; or earlier, with the parts that do not depend on it: the library (F6), what is
+   trusted, and how to check a package.
