@@ -6,6 +6,12 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Changed
+
+- **Real identities in library proofs are checked by the kernel** (library). 79 proofs used
+  `real_norm`, which accepts an identity after computing both sides, without a proof. They use
+  `real_ring` now, which expands to rewrites with library laws; among them is `sqrt_unique`, on
+  which the facts about `sqrt` rest. 11 proofs with fractions still use `real_norm`.
 ### Added
 
 - **Convergence in measure and in L¹** (library, `convergence_modes`): the implications between
@@ -14,6 +20,13 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   measure implies convergence in measure, uniform integrability with its criteria on a
   probability space, Vitali's convergence theorem, Scheffé's lemma and density of simple
   functions in L¹.
+- **Square integrable functions as a Hilbert space** (library, `l2_spaces`, 35 theorems). For every
+  measure the square integrable functions with the integral of the product are a Hilbert space
+  (`is_hilbert_l2_space`). A Cauchy sequence has a square integrable limit and a subsequence
+  converges to it almost everywhere (`l2_cauchy_limit`). The functions measurable for a smaller
+  sigma algebra are a complete set, the projection onto them is orthogonal (`l2_projection`), and on a
+  probability it is the conditional expectation (`l2_cond_expect`). Square summable sequences are
+  the case of the counting measure (`is_hilbert_l2_sequences`, `l2_sequences_mem`).
 - **Basic facts of topological spaces** (library, `spaces`, 113 theorems). Subspaces, closure and
   interior, continuity (composition, products, pasting, real-valued functions), Hausdorff spaces,
   compactness (images, products, the finite intersection property, attained bounds, Heine-Borel),
@@ -57,14 +70,20 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   ergodic.birkhoff -o birkhoff` writes a theorem, with the proof of everything it rests on, to a folder
   that also has the checker: one Python file that imports only the standard library and shares no
   code with holpy. `python -m holpy.replay library` checks whole theories this way. All 4,720 stored
-  proofs of the library are accepted, in 13 seconds once the files are written. CI repeats it. See
-  `docs/replay.md`.
+  proofs of the library are accepted, in 13 seconds once the files are written. CI repeats it. The
+  checker also checks the form of every definition and makes its rules itself, so that a definition
+  cannot add a contradiction, also through overloaded constants. See `docs/replay.md`.
 - **`python -m holpy.trust` says what a theorem rests on**: axioms, imports from HOL Light and Lean
   with the state of their certificates, oracles, and anything without a proof. It replays the
   proofs and follows the citations, also those that a macro makes when it is expanded.
   `--forbid oracle` turns it into a check. `docs/trust.md` defines the trusted base. Of the 4,871
   library theorems 1,152 rest on definitions and axioms alone, 3,207 also on imports and 512 on
   an oracle.
+- **`python -m holpy.trust --change THEORY.RULE` says what a change of a definition touches**: the proofs
+  to check again, the theorems that stay proved but mean something else, and the imports and axioms
+  whose meaning changes.
+- **`scripts/mutate_statements.py`** changes one thing in a pyproof statement, keeps the proof, and
+  records what notices. `docs/measurements.md` has the results, with how checking time grows.
 
 ### Fixed
 

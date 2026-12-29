@@ -8,6 +8,7 @@ another prover, the statements without a proof, and the steps that an oracle dec
     python -m holpy.trust realset measures                 # two theories
     python -m holpy.trust --theorem realset.has_sup_sup    # one theorem, in full
     python -m holpy.trust logic --forbid oracle --forbid sorry   # exit code 1 if one is found
+    python -m holpy.trust --change realset.sup_def         # what a change of this definition touches
 
 What a proof cites is read from the kernel's own report of the replay, with every macro
 expanded, so a theorem that only a tactic looked up is counted too. (The faster report of
@@ -49,14 +50,16 @@ import multiprocessing
 import os
 import sys
 from collections import Counter
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass, field, replace
 from pathlib import Path
-from typing import Iterable, Sequence
+from typing import Iterable, Mapping, Sequence
 
 import holpy
 from holpy._paths import library_dir
 from holpy.kernel import theory
 from holpy.kernel.report import ProofReport
+from holpy.kernel.term import Term
+from holpy.kernel.type import Type
 from holpy.logic import basic, context
 from holpy.server import items, server
 
@@ -82,6 +85,13 @@ class Fact:
         The theorems that the proof uses, as ``theory.name``.
     oracles : tuple of str
         The macros that the kernel evaluated without expanding them.
+    speaks_of : tuple of str
+        The constants and types in the statement and, followed at the types they have in it, in
+        the definitions behind it. An overloaded constant has the name that the theory gives it
+        at its type, such as ``nat_plus``, or ``_plus`` at a type variable; a type is written
+        ``type nat``. What the definition of a type speaks of is not included.
+    defines : tuple of str
+        For a rule of a definition, the constants and types that the definition adds.
     """
 
     theory: str
@@ -89,6 +99,8 @@ class Fact:
     kind: str
     cites: tuple[str, ...] = ()
     oracles: tuple[str, ...] = ()
+    speaks_of: tuple[str, ...] = ()
+    defines: tuple[str, ...] = ()
 
     @property
     def key(self) -> str:
@@ -98,6 +110,45 @@ class Fact:
 def _names(item: items.Item) -> list[str]:
     """The names of the theorems that an item adds."""
     return [ext.name for ext in item.get_extension() if ext.is_theorem()]
+
+
+def _speaks_of(prop: Term, used: dict[tuple[str, Type], list[tuple[str, Type]]]
+               ) -> tuple[str, ...]:
+    """The constants and types that a statement speaks of, as :attr:`Fact.speaks_of` has them.
+    ``used`` keeps, for the next call, what the definition of a constant at a type uses."""
+    names: set[str] = set()
+    types = set(items.subterm_types(prop))
+    consts = [(c.name, c.T) for c in prop.get_consts()]
+    seen = set(consts)
+    for c in consts:  # grows while we read it
+        names.add(theory.thy.get_overload_const_name(*c))
+        types.add(c[1])
+        if c not in used:
+            try:
+                found = items.defining_consts(*c)
+            except items.ItemException:  # defined at some instances of this type only
+                names.add("_" + c[0])
+                continue
+            if not found:  # it can still get a definition, in this theory or a later one
+                continue
+            used[c] = found
+        new = [d for d in used[c] if d not in seen]
+        seen.update(new)
+        consts.extend(new)
+    todo = list(types)
+    for T in todo:
+        if T.is_tconst():
+            names.add("type " + T.name)
+            todo.extend(A for A in T.args if A not in types)
+            types.update(T.args)
+    return tuple(sorted(names))
+
+
+def _defines(item: items.Item) -> tuple[str, ...]:
+    """The constants and types that a definition adds, with the same names."""
+    return tuple("type " + ext.name if ext.is_tconst() else
+                 theory.thy.get_overload_const_name(ext.name, ext.T)
+                 for ext in item.get_extension() if ext.is_tconst() or ext.is_constant())
 
 
 def _replay(item: items.Theorem) -> tuple[str, ProofReport]:
@@ -131,6 +182,7 @@ def facts_of(theory_name: str) -> list[Fact]:
     def keys(names: Iterable[str]) -> tuple[str, ...]:
         return tuple(sorted({key for name in names for key in owner[name]}))
 
+    used: dict[tuple[str, Type], list[tuple[str, Type]]] = {}
     out: list[Fact] = []
     for raw in basic.load_json_data(theory_name)["content"]:
         item = items.parse_item(raw)
@@ -140,6 +192,7 @@ def facts_of(theory_name: str) -> list[Fact]:
                 out.append(Fact(theory_name, item.name, "failed"))
             continue
         names = _names(item)
+        before = len(out)
         if item.ty == "thm.ax":
             out.append(Fact(theory_name, item.name, "axiom"))
         elif item.ty == "thm" and not item.proof:
@@ -154,6 +207,9 @@ def facts_of(theory_name: str) -> list[Fact]:
             cites = keys([item.witness]) if item.ty == "type.def" else ()
             out += [Fact(theory_name, name, kind, cites) for name in names]
         theory.thy.unchecked_extend(item.get_extension())
+        defines = _defines(item) if item.ty in DEFINITIONS else ()
+        out[before:] = [replace(f, defines=defines, speaks_of=_speaks_of(
+            theory.thy.get_theorem(f.name, svar=False).prop, used)) for f in out[before:]]
         for name in names:
             owner.setdefault(name, []).append(f"{theory_name}.{name}")
     return out
@@ -242,7 +298,7 @@ class Library:
     def load(cls, file: Path) -> Library:
         """Read a file that :meth:`save` wrote."""
         data = json.loads(file.read_text(encoding="utf-8"))
-        facts = [Fact(f["theory"], f["name"], f["kind"], tuple(f["cites"]), tuple(f["oracles"]))
+        facts = [Fact(**{k: tuple(v) if isinstance(v, list) else v for k, v in f.items()})
                  for f in data["facts"]]
         return cls({f.key: f for f in facts}, data["hashes"])
 
@@ -276,6 +332,83 @@ class Library:
             chain.append(at)
             at = parent[at]
         return chain[::-1]
+
+    def change(self, rule: str) -> Change:
+        """What a change of the definition with the rule ``rule`` touches."""
+        fact = self.facts[rule]
+        rules = {k for k, f in self.facts.items()
+                 if f.theory == fact.theory and f.kind == "definition" and f.defines == fact.defines}
+        users: dict[str, list[str]] = {}
+        for k, f in self.facts.items():
+            for cited in f.cites:
+                users.setdefault(cited, []).append(k)
+        rests = _reach(rules, users)
+        # `speaks_of` goes through the definitions of constants. Two things are left. A type means
+        # something else when its definition does. And an overloaded constant at a type variable,
+        # `_plus`, stands for every instance, `nat_plus`. (A name that only ends so gives a
+        # statement too many, never one too few.)
+        everywhere = {n for f in self.facts.values() for n in f.speaks_of if n.startswith("_")}
+        definitions = [f for f in self.facts.values() if f.kind == "definition"]
+        changed: set[str] = set(fact.defines) | {
+            n for n in everywhere if any(name.endswith(n) for name in fact.defines)}
+        while True:
+            new = {n for f in definitions if changed & set(f.speaks_of) for name in f.defines
+                   for n in ([name] if name.startswith("type ") else
+                             [e for e in everywhere if name.endswith(e)])} - changed
+            if not new:
+                break
+            changed |= new
+        proofs = {k for r in rules for k in users.get(r, ())}
+        return Change(sorted(rules), sorted(proofs), sorted(rests - rules), sorted(
+            k for k, f in self.facts.items() if k not in rules and changed & set(f.speaks_of)))
+
+
+def _reach(start: Iterable[str], graph: Mapping[str, Iterable[str]]) -> set[str]:
+    """Everything that ``graph`` leads to from ``start``."""
+    seen: set[str] = set()
+    todo = list(start)
+    while todo:
+        for k in graph.get(todo.pop(), ()):
+            if k not in seen:
+                seen.add(k)
+                todo.append(k)
+    return seen
+
+
+@dataclass(frozen=True)
+class Change:
+    """What a change of one definition touches.
+
+    A proof that cites no rule of the definition is as valid after the change as before it:
+    the kernel lets a proof use a definition only through its rules. So ``proofs`` are all that
+    can break. The other direction needs more care. A statement in ``statements`` says something
+    else after the change, also when its proof still runs.
+    """
+
+    rules: list[str]       #: the rules of the definition
+    proofs: list[str]      #: the proofs that cite one of them
+    rests: list[str]       #: the theorems that rest on the rules, through any number of proofs
+    statements: list[str]  #: the statements that speak of the constant, through any definitions
+
+
+def describe_change(lib: Library, rule: str) -> str:
+    """The account of :meth:`Library.change`, for reading."""
+    change = lib.change(rule)
+    rests = set(change.rests)
+    silent = [k for k in change.statements
+              if lib.facts[k].kind == "proved" and k not in rests]
+    taken = [k for k in change.statements if lib.facts[k].kind in ("noproof", "axiom")]
+
+    def listed(text: str, keys: list[str]) -> list[str]:
+        return [f"  {text} ({len(keys)})"] + ["    " + k for k in keys]
+
+    return "\n".join([
+        f"{', '.join(lib.facts[rule].defines)}: defined by {', '.join(change.rules)}",
+        f"  {len(change.rests)} theorems rest on this definition",
+        f"  {len(change.statements)} statements speak of it, directly or through other definitions",
+        *listed("proofs to check again, no other can break", change.proofs),
+        *listed("still proved, but the statement means something else", silent),
+        *listed("taken without a proof, and the statement means something else", taken)])
 
 
 def own_groups(fact: Fact) -> list[str]:
@@ -394,6 +527,9 @@ def main(argv: Sequence[str] | None = None) -> int:
                         help="theories to report on (default: every bundled theory)")
     parser.add_argument("--theorem", action="append", default=[], metavar="THEORY.NAME",
                         help="give the full account of this theorem (repeatable)")
+    parser.add_argument("--change", action="append", default=[], metavar="THEORY.RULE",
+                        help="say what a change of the definition with this rule touches in the "
+                             "theories (repeatable)")
     parser.add_argument("--forbid", action="append", default=[], metavar="GROUP",
                         help="exit with 1 if a reported theorem rests on this group, such as oracle, "
                              "oracle:z3, import, axiom or sorry (repeatable)")
@@ -407,8 +543,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     args = parser.parse_args(argv)
     if args.jobs < 1:
         parser.error("--jobs must be at least 1")
-    if any("." not in key for key in args.theorem):
-        parser.error("--theorem takes the theory and the name, such as logic.conj_comm")
+    if any("." not in key for key in args.theorem + args.change):
+        parser.error("--theorem and --change take the theory and the name, such as logic.conj_comm")
 
     path = [str(Path(p).expanduser().resolve()) for p in args.path]
     theories = args.theories or list(dict.fromkeys(k.split(".", 1)[0] for k in args.theorem)) \
@@ -425,11 +561,14 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     lib = Library.read(theories + [k.split(".", 1)[0] for k in args.theorem], jobs=args.jobs,
                        path=path, modules=args.modules, saved=args.save)
-    unknown = [key for key in args.theorem if key not in lib.facts]
+    unknown = [key for key in args.theorem + args.change if key not in lib.facts]
     if unknown:
         parser.error("no such theorem: " + ", ".join(unknown))
-    if args.theorem:
-        print("\n\n".join(describe(lib, key) for key in args.theorem))
+    if any(lib.facts[key].kind != "definition" for key in args.change):
+        parser.error("--change takes a rule of a definition, such as realset.sup_def")
+    if args.theorem or args.change:
+        print("\n\n".join([describe(lib, key) for key in args.theorem]
+                          + [describe_change(lib, key) for key in args.change]))
     else:
         print(summary(lib, theories))
     keys = args.theorem or [k for k, f in lib.facts.items() if f.theory in theories]
