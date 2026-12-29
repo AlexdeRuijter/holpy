@@ -3586,3 +3586,428 @@ def mlim_identify(M: Set[Set[a]], P: Fn[Set[a], real], F: Set[Set[a]], G: Fn[nat
                 done: has_lebesgue_integral(M, P, lambda w: Y(w) if w in A else real(0), r) = by(rv_, ly)
             tr2: implies(A in F, implies(has_lebesgue_integral(M, P, lambda w: Z(w) if w in A else real(0), r), has_lebesgue_integral(M, P, lambda w: Y(w) if w in A else real(0), r))) = by(auto, done)
     return L.cond_expect_intro(sF, am, L.conjD1(iz), L.conjD1(iy), rvY, tr2)
+
+
+@theorem(theory='martingale_limits')
+def mlim_between(x: real):
+    h = given(0 <= x)
+    show(-x <= x - 0)
+    return linarith(h)
+
+
+@theorem(theory='martingale_limits')
+def mlim_below(x: real):
+    h = given(0 <= x)
+    show(x - 0 <= x)
+    return linarith(h)
+
+
+@theorem(theory='martingale_limits')
+def mlim_abs_shift_lim(u: Fn[nat, real], l: real, c: real):
+    h = given(seq_lim(u, l))
+    show(seq_lim(lambda k: abs(u(k) - c), abs(l - c)))
+    ad: seq_lim(lambda k: abs(u(k) - l), 0) = L.cexp_abs_diff_lim(h)
+    for k in nat:
+        t1: abs(u(k) - c) <= abs(u(k) - l) + abs(c - l) = L.mlim_abs_triangle
+        t2: abs(l - c) <= abs(l - u(k)) + abs(c - u(k)) = L.mlim_abs_triangle
+        m1: c - l == -(l - c) = by(ring)
+        s1: abs(c - l) == abs(-(l - c)) = L.mlim_abs_same(m1)
+        s1b: abs(-(l - c)) == abs(l - c) = L.mlim_abs_minus
+        m2: l - u(k) == -(u(k) - l) = by(ring)
+        s2: abs(l - u(k)) == abs(-(u(k) - l)) = L.mlim_abs_same(m2)
+        s2b: abs(-(u(k) - l)) == abs(u(k) - l) = L.mlim_abs_minus
+        m3: c - u(k) == -(u(k) - c) = by(ring)
+        s3: abs(c - u(k)) == abs(-(u(k) - c)) = L.mlim_abs_same(m3)
+        s3b: abs(-(u(k) - c)) == abs(u(k) - c) = L.mlim_abs_minus
+        up: abs(u(k) - c) - abs(l - c) <= abs(u(k) - l) = linarith(t1, s1, s1b)
+        lo: -(abs(u(k) - l)) <= abs(u(k) - c) - abs(l - c) = linarith(t2, s2, s2b, s3, s3b)
+        bb: abs(abs(u(k) - c) - abs(l - c)) <= abs(u(k) - l) = by(L.real_abs_bounds, L.conjI(lo, up))
+    return L.cexp_squeeze(bb, ad)
+
+
+@theorem(theory='martingale_limits')
+def mlim_rv_inter(G: Fn[nat, Set[Set[a]]], Y: Fn[a, real]):
+    "A variable of every member of a sequence of families is a variable of their intersection."
+    h = given(all(random_var(G(k), Y) for k in nat))
+    show(random_var({A for A in msets if all(A in G(k) for k in nat)}, Y))
+    F = {A for A in msets if all(A in G(k) for k in nat)}
+    for d in real:
+        for k in nat:
+            r: random_var(G(k), Y) = h
+            e: {w for w in a if Y(w) <= d} in G(k) = L.rv_le(r)
+        m: ({w for w in a if Y(w) <= d} in F) == all({w for w in a if Y(w) <= d} in G(k) for k in nat) = L.member_collect
+        q: {w for w in a if Y(w) <= d} in F = by(auto, m, e)
+    return by(auto, L.random_var_def(F, Y), q)
+
+
+@theorem(theory='martingale_limits')
+def mlim_ae_of(M: Set[Set[a]], P: Fn[Set[a], real], C: Set[a], Q: Fn[a, bool]):
+    "What follows from an almost sure event holds almost surely."
+    hp, cm, one, qm, imp = given(prob_space(M, P), C in M, P(C) == 1, {w for w in a if Q(w)} in M, all(implies(w in C, Q(w)) for w in a))
+    show(P({w for w in a if Q(w)}) == 1)
+    for w in a:
+        i2: (w in {w for w in a if Q(w)}) == Q(w) = L.member_collect
+        if w in C:
+            y: w in C
+            qw: Q(w) = by(imp, y)
+        q2: implies(w in C, Q(w)) = auto
+        sb: implies(w in C, w in {w for w in a if Q(w)}) = by(auto, i2, q2)
+    le_: P(C) <= P({w for w in a if Q(w)}) = L.prob_mono(hp, cm, qm, sb)
+    up: P({w for w in a if Q(w)}) <= 1 = L.prob_le_1(hp, qm)
+    return linarith(le_, up, one)
+
+
+@theorem(theory='martingale_limits')
+def mlim_reverse_finish(M: Set[Set[a]], P: Fn[Set[a], real], G: Fn[nat, Set[Set[a]]], Z: Fn[a, real], X: Fn[nat, a, real], W: Fn[a, real], Lf: Fn[a, real], z: real):
+    "From a limit of the cut sequence to the conditional expectation given the intersection."
+    hz, sF, am, hc, hw, rvF, one, cm, hL, evi = given(has_expect(M, P, Z, z),
+        sigma_algebra({A for A in msets if all(A in G(k) for k in nat)}),
+        all(implies(B in {A for A in msets if all(A in G(k) for k in nat)}, B in M) for B in msets),
+        all(has_cond_expect(M, M, P, G(k), Z, X(k)) for k in nat),
+        has_cond_expect(M, M, P, {A for A in msets if all(A in G(k) for k in nat)}, Z, W),
+        random_var({A for A in msets if all(A in G(k) for k in nat)}, Lf),
+        P({w for w in a if any(seq_lim(lambda n: X(n, w), l) for l in real)}) == 1,
+        {w for w in a if any(seq_lim(lambda n: X(n, w), l) for l in real)} in M,
+        all(seq_lim(lambda n: X(n, w) if w in {w1 for w1 in a if any(seq_lim(lambda j: X(j, w1), l) for l in real)} else real(0), Lf(w)) for w in a),
+        all(implies(0 < t, any(all(implies(N <= n, any(has_expect(M, P, lambda w: abs(Lf(w) - (X(n, w) if w in {w1 for w1 in a if any(seq_lim(lambda j: X(j, w1), l) for l in real)} else real(0))), u) and (u <= t) for u in real)) for n in nat) for N in nat)) for t in real))
+    show((P({w for w in a if seq_lim(lambda n: X(n, w), W(w))}) == 1)
+        and any(all(has_expect(M, P, lambda w: abs(X(n, w) - W(w)), d(n)) for n in nat) and seq_lim(d, 0) for d in mcoeffs))
+    F = {A for A in msets if all(A in G(k) for k in nat)}
+    C = {w for w in a if any(seq_lim(lambda n: X(n, w), l) for l in real)}
+    hp: prob_space(M, P) = L.expect_space(hz)
+    s: sigma_algebra(M) = L.prob_space_sigma(hp)
+
+    def Xr(n: nat, w: a):
+        return X(n, w) if w in C else real(0)
+
+    for k in nat:
+        cn0: has_cond_expect(M, M, P, G(k), Z, X(k)) = hc
+        cp = L.cond_expect_parts(cn0)
+        amk: all(implies(B in G(k), B in M) for B in msets) = L.conjD1(L.conjD2(cp))
+        rkg: random_var(G(k), X(k)) = L.conjD1(L.conjD2(L.conjD2(L.conjD2(L.conjD2(cp)))))
+        rvk: random_var(M, X(k)) = L.mlim_rv_up_sigma(rkg, amk)
+        ex: has_expect(M, P, X(k), z) = L.cond_expect_mean(cn0, hz)
+    for k in nat:
+        rr: random_var(M, lambda w: Xr(k, w)) = L.rv_restrict(s, cm, rvk)
+        eqm: {w for w in a if X(k, w) == Xr(k, w)} in M = L.rv_eq_event(hp, rvk, rr)
+        for w in a:
+            if w in C:
+                inn: w in C
+                i1: Xr(k, w) == X(k, w) = L.if_P(inn)
+                es: X(k, w) == Xr(k, w) = by(i1)
+            im: implies(w in C, X(k, w) == Xr(k, w)) = auto
+        pe: P({w for w in a if X(k, w) == Xr(k, w)}) == 1 = L.mlim_ae_of(hp, cm, one, eqm, im)
+        exk: has_expect(M, P, X(k), z) = ex
+        xr: has_expect(M, P, lambda w: Xr(k, w), z) = L.expect_ae_same(exk, rr, pe)
+    rLf: random_var(M, Lf) = L.mlim_rv_up_sigma(rvF, am)
+
+    # the limit is integrable
+    t1: 0 < real(1) = linarith
+    ev1: any(all(implies(N <= n, any(has_expect(M, P, lambda w: abs(Lf(w) - Xr(n, w)), u) and (u <= real(1)) for u in real)) for n in nat) for N in nat) = by(evi, t1)
+    N0, hN0 = choose(ev1)
+    nn: N0 <= N0 = linarith
+    exu: any(has_expect(M, P, lambda w: abs(Lf(w) - Xr(N0, w)), u) and (u <= real(1)) for u in real) = by(hN0, nn)
+    u0, hu0 = choose(exu)
+    du: has_expect(M, P, lambda w: abs(Lf(w) - Xr(N0, w)), u0) = L.conjD1(hu0)
+    xr0: has_expect(M, P, lambda w: Xr(N0, w), z) = xr
+    ax: any(has_expect(M, P, lambda w: abs(Xr(N0, w)), q) for q in real) = L.expect_abs(xr0)
+    q0, hq0 = choose(ax)
+    sum0: has_expect(M, P, lambda w: abs(Lf(w) - Xr(N0, w)) + abs(Xr(N0, w)), u0 + q0) = L.expect_add(du, hq0)
+    for w in a:
+        le1: abs(Lf(w) - 0) <= abs(Lf(w) - Xr(N0, w)) + abs(0 - Xr(N0, w)) = L.mlim_abs_triangle
+        m1: Lf(w) - 0 == Lf(w) = by(ring)
+        m2: 0 - Xr(N0, w) == -Xr(N0, w) = by(ring)
+        s1: abs(Lf(w) - 0) == abs(Lf(w)) = L.mlim_abs_same(m1)
+        s2: abs(0 - Xr(N0, w)) == abs(-Xr(N0, w)) = L.mlim_abs_same(m2)
+        s3: abs(-Xr(N0, w)) == abs(Xr(N0, w)) = L.mlim_abs_minus
+        up: abs(Lf(w)) <= abs(Lf(w) - Xr(N0, w)) + abs(Xr(N0, w)) = linarith(le1, s1, s2, s3)
+        u1: Lf(w) <= abs(Lf(w)) = L.mlim_le_abs
+        u2: -Lf(w) <= abs(Lf(w)) = L.mlim_neg_le_abs
+        hi: Lf(w) <= abs(Lf(w) - Xr(N0, w)) + abs(Xr(N0, w)) = linarith(up, u1)
+        lo: -(abs(Lf(w) - Xr(N0, w)) + abs(Xr(N0, w))) <= Lf(w) = linarith(up, u2)
+    eL: any(has_expect(M, P, Lf, y) for y in real) = L.expect_dominated(rLf, sum0, lo, hi)
+    y, hy = choose(eL)
+
+    # the distance to the limit
+    for k in nat:
+        xrk: has_expect(M, P, lambda w: Xr(k, w), z) = xr
+        rrk: random_var(M, lambda w: Xr(k, w)) = rr
+        axk: any(has_expect(M, P, lambda w: abs(Xr(k, w)), q) for q in real) = L.expect_abs(xrk)
+        qk, hqk = choose(axk)
+        ayk: any(has_expect(M, P, lambda w: abs(Lf(w)), q) for q in real) = L.expect_abs(hy)
+        ql, hql = choose(ayk)
+        sm: has_expect(M, P, lambda w: abs(Xr(k, w)) + abs(Lf(w)), qk + ql) = L.expect_add(hqk, hql)
+        rd: random_var(M, lambda w: abs(Xr(k, w) - Lf(w))) = L.rv_abs(s, L.rv_sub(s, rrk, rLf))
+        for w in a:
+            tri: abs(Xr(k, w) - Lf(w)) <= abs(Xr(k, w) - 0) + abs(Lf(w) - 0) = L.mlim_abs_triangle
+            m1: Xr(k, w) - 0 == Xr(k, w) = by(ring)
+            m2: Lf(w) - 0 == Lf(w) = by(ring)
+            s1: abs(Xr(k, w) - 0) == abs(Xr(k, w)) = L.mlim_abs_same(m1)
+            s2: abs(Lf(w) - 0) == abs(Lf(w)) = L.mlim_abs_same(m2)
+            up: abs(Xr(k, w) - Lf(w)) <= abs(Xr(k, w)) + abs(Lf(w)) = linarith(tri, s1, s2)
+            pos: 0 <= abs(Xr(k, w) - Lf(w)) = L.real_abs_pos
+            lo: -(abs(Xr(k, w)) + abs(Lf(w))) <= abs(Xr(k, w) - Lf(w)) = linarith(up, pos)
+        ed: any(has_expect(M, P, lambda w: abs(Xr(k, w) - Lf(w)), q) for q in real) = L.expect_dominated(rd, sm, lo, up)
+    sk: any(all(has_expect(M, P, lambda w: abs(Xr(k, w) - Lf(w)), d(k)) for k in nat) for d in mcoeffs) = by(L.skolem_thm, ed)
+    d, hdr = choose(sk)
+    for k in nat:
+        a1: has_expect(M, P, lambda w: abs(Xr(k, w) - Lf(w)), d(k)) = hdr
+        rvk2: random_var(M, X(k)) = rvk
+        rx: random_var(M, lambda w: abs(X(k, w) - Lf(w))) = L.rv_abs(s, L.rv_sub(s, rvk2, rLf))
+        rr2: random_var(M, lambda w: abs(Xr(k, w) - Lf(w))) = L.expect_rv(a1)
+        eqm: {w for w in a if abs(Xr(k, w) - Lf(w)) == abs(X(k, w) - Lf(w))} in M = L.rv_eq_event(hp, rr2, rx)
+        for w in a:
+            if w in C:
+                inn: w in C
+                i1: Xr(k, w) == X(k, w) = L.if_P(inn)
+                es: abs(Xr(k, w) - Lf(w)) == abs(X(k, w) - Lf(w)) = by(i1)
+            im: implies(w in C, abs(Xr(k, w) - Lf(w)) == abs(X(k, w) - Lf(w))) = auto
+        pe: P({w for w in a if abs(Xr(k, w) - Lf(w)) == abs(X(k, w) - Lf(w))}) == 1 = L.mlim_ae_of(hp, cm, one, eqm, im)
+        dX: has_expect(M, P, lambda w: abs(X(k, w) - Lf(w)), d(k)) = L.expect_ae_same(a1, rx, pe)
+    for e in real:
+        if 0 < e:
+            ep: 0 < e
+            hp2: 0 < e / 2 = L.mlim_positive_half(ep)
+            ev2: any(all(implies(N <= n, any(has_expect(M, P, lambda w: abs(Lf(w) - Xr(n, w)), u) and (u <= e / 2) for u in real)) for n in nat) for N in nat) = by(evi, hp2)
+            N2, hN2 = choose(ev2)
+            for n in nat:
+                if N2 <= n:
+                    o: N2 <= n
+                    exn: any(has_expect(M, P, lambda w: abs(Lf(w) - Xr(n, w)), u) and (u <= e / 2) for u in real) = by(hN2, o)
+                    u, hu = choose(exn)
+                    b1: has_expect(M, P, lambda w: abs(Lf(w) - Xr(n, w)), u) = L.conjD1(hu)
+                    b2: u <= e / 2 = L.conjD2(hu)
+                    for w in a:
+                        m1: Lf(w) - Xr(n, w) == -(Xr(n, w) - Lf(w)) = by(ring)
+                        s1: abs(Lf(w) - Xr(n, w)) == abs(-(Xr(n, w) - Lf(w))) = L.mlim_abs_same(m1)
+                        s2: abs(-(Xr(n, w) - Lf(w))) == abs(Xr(n, w) - Lf(w)) = L.mlim_abs_minus
+                        sw: abs(Lf(w) - Xr(n, w)) == abs(Xr(n, w) - Lf(w)) = linarith(s1, s2)
+                        pos: 0 <= abs(Xr(n, w) - Lf(w)) = L.real_abs_pos
+                    uu: u == u = L.eq_refl
+                    b3: has_expect(M, P, lambda w: abs(Xr(n, w) - Lf(w)), u) = L.expect_same(b1, sw, uu)
+                    a2: has_expect(M, P, lambda w: abs(Xr(n, w) - Lf(w)), d(n)) = hdr
+                    du2: d(n) == u = L.expect_unique(a2, b3)
+                    d0: 0 <= d(n) = L.expect_nonneg(a2, pos)
+                    dz: abs(d(n) - 0) <= d(n) = by(L.real_abs_bounds, L.conjI(L.mlim_between(d0), L.mlim_below(d0)))
+                    r_: abs(d(n) - 0) < e = linarith(dz, du2, b2, ep)
+                imn: implies(N2 <= n, abs(d(n) - 0) < e) = auto
+            exN: any(all(implies(N <= n, abs(d(n) - 0) < e) for n in nat) for N in nat) = by(imn, witness=N2)
+        im_: implies(0 < e, any(all(implies(N <= n, abs(d(n) - 0) < e) for n in nat) for N in nat)) = auto
+    dl: seq_lim(d, 0) = by(im_, L.seq_lim_def(d, real(0)))
+
+    # identification
+    for k in nat:
+        for B in msets:
+            mB: (B in F) == all(B in G(j) for j in nat) = L.member_collect
+            if B in F:
+                y1: B in F
+                al: all(B in G(j) for j in nat) = by(mB, y1)
+                r1: B in G(k) = al
+            inG: implies(B in F, B in G(k)) = auto
+    cl: has_cond_expect(M, M, P, F, Z, Lf) = L.mlim_identify(sF, am, inG, hc, hz, hy, rvF, dX, dl, G=G, X=X, d=d)
+    N, hN3 = choose(L.cond_expect_unique(cl, hw))
+    nF: N in F = L.conjD1(hN3)
+    nm: N in M = L.conjD1(L.conjD2(hN3))
+    n0: P(N) == 0 = L.conjD1(L.conjD2(L.conjD2(hN3)))
+    same: all(implies(~(w in N), Lf(w) == W(w)) for w in a) = L.conjD2(L.conjD2(L.conjD2(hN3)))
+    pw = L.cond_expect_parts(hw)
+    rWF: random_var(F, W) = L.conjD1(L.conjD2(L.conjD2(L.conjD2(L.conjD2(pw)))))
+    rW: random_var(M, W) = L.mlim_rv_up_sigma(rWF, am)
+
+    C2 = {w for w in a if w in C and ~(w in N)}
+    c2m: C2 in M = L.event_and(s, L.event_member(cm), L.event_not(s, L.event_member(nm)))
+    for w in a:
+        mc2: (w in C2) == (w in C and ~(w in N)) = L.member_collect
+        sb: implies(w in C, w in C2 or w in N) = by(auto, mc2)
+    un: P(C) <= P(C2) + P(N) = L.prob_union_le(hp, c2m, nm, cm, sb)
+    up2: P(C2) <= 1 = L.prob_le_1(hp, c2m)
+    one2: P(C2) == 1 = linarith(un, up2, one, n0)
+    for k in nat:
+        rvk3: random_var(M, X(k)) = rvk
+    lm: {w for w in a if seq_lim(lambda n: X(n, w), W(w))} in M = L.event_seq_lim(s, rvk3, rW)
+    for w in a:
+        mc2: (w in C2) == (w in C and ~(w in N)) = L.member_collect
+        if w in C2:
+            y2: w in C2
+            both: w in C and ~(w in N) = by(mc2, y2)
+            inC: w in C = L.conjD1(both)
+            outN: ~(w in N) = L.conjD2(both)
+            lw: Lf(w) == W(w) = by(same, outN)
+            full: seq_lim(lambda n: Xr(n, w), Lf(w)) = hL
+            for n in nat:
+                i1: Xr(n, w) == X(n, w) = L.if_P(inC)
+            sx: seq_lim(lambda n: X(n, w), Lf(w)) = L.seq_lim_same(full, i1)
+            res: seq_lim(lambda n: X(n, w), W(w)) = by(lw, sx)
+        imq: implies(w in C2, seq_lim(lambda n: X(n, w), W(w))) = auto
+    ae: P({w for w in a if seq_lim(lambda n: X(n, w), W(w))}) == 1 = L.mlim_ae_of(hp, c2m, one2, lm, imq)
+    for k in nat:
+        d1: has_expect(M, P, lambda w: abs(X(k, w) - Lf(w)), d(k)) = dX
+        rvk4: random_var(M, X(k)) = rvk
+        rxw: random_var(M, lambda w: abs(X(k, w) - W(w))) = L.rv_abs(s, L.rv_sub(s, rvk4, rW))
+        rxl: random_var(M, lambda w: abs(X(k, w) - Lf(w))) = L.expect_rv(d1)
+        eqm: {w for w in a if abs(X(k, w) - Lf(w)) == abs(X(k, w) - W(w))} in M = L.rv_eq_event(hp, rxl, rxw)
+        for w in a:
+            mc2: (w in C2) == (w in C and ~(w in N)) = L.member_collect
+            if w in C2:
+                y2: w in C2
+                both: w in C and ~(w in N) = by(mc2, y2)
+                outN: ~(w in N) = L.conjD2(both)
+                lw: Lf(w) == W(w) = by(same, outN)
+                es: abs(X(k, w) - Lf(w)) == abs(X(k, w) - W(w)) = by(lw)
+            imq2: implies(w in C2, abs(X(k, w) - Lf(w)) == abs(X(k, w) - W(w))) = auto
+        pe: P({w for w in a if abs(X(k, w) - Lf(w)) == abs(X(k, w) - W(w))}) == 1 = L.mlim_ae_of(hp, c2m, one2, eqm, imq2)
+        fin_: has_expect(M, P, lambda w: abs(X(k, w) - W(w)), d(k)) = L.expect_ae_same(d1, rxw, pe)
+    both_: all(has_expect(M, P, lambda w: abs(X(n, w) - W(w)), d(n)) for n in nat) and seq_lim(d, 0) = by(auto, fin_, dl)
+    exd: any(all(has_expect(M, P, lambda w: abs(X(n, w) - W(w)), dd(n)) for n in nat) and seq_lim(dd, 0) for dd in mcoeffs) = by(both_, witness=d)
+    return L.conjI(ae, exd)
+
+
+@theorem(theory='martingale_limits')
+def mlim_reverse_l1(M: Set[Set[a]], P: Fn[Set[a], real], G: Fn[nat, Set[Set[a]]], Z: Fn[a, real], X: Fn[nat, a, real], W: Fn[a, real], z: real):
+    "Redig, Theorem 9.1: E(Z | G n) converges almost surely and in L^1 to the conditional expectation given the intersection."
+    hz, sg, sub, hd, hc, hw = given(has_expect(M, P, Z, z), all(sigma_algebra(G(k)) for k in nat),
+        all(all(implies(B in G(k), B in M) for B in msets) for k in nat),
+        all(all(implies(B in G(Suc(k)), B in G(k)) for B in msets) for k in nat),
+        all(has_cond_expect(M, M, P, G(k), Z, X(k)) for k in nat),
+        has_cond_expect(M, M, P, {A for A in msets if all(A in G(k) for k in nat)}, Z, W))
+    show((P({w for w in a if seq_lim(lambda n: X(n, w), W(w))}) == 1)
+        and any(all(has_expect(M, P, lambda w: abs(X(n, w) - W(w)), d(n)) for n in nat) and seq_lim(d, 0) for d in mcoeffs))
+    F = {A for A in msets if all(A in G(k) for k in nat)}
+    hp: prob_space(M, P) = L.expect_space(hz)
+    s: sigma_algebra(M) = L.prob_space_sigma(hp)
+    pw = L.cond_expect_parts(hw)
+    sF: sigma_algebra(F) = L.conjD1(pw)
+    am: all(implies(B in F, B in M) for B in msets) = L.conjD1(L.conjD2(pw))
+    for k in nat:
+        cn0: has_cond_expect(M, M, P, G(k), Z, X(k)) = hc
+        cp = L.cond_expect_parts(cn0)
+        amk: all(implies(B in G(k), B in M) for B in msets) = L.conjD1(L.conjD2(cp))
+        rkg: random_var(G(k), X(k)) = L.conjD1(L.conjD2(L.conjD2(L.conjD2(L.conjD2(cp)))))
+        rvk: random_var(M, X(k)) = L.mlim_rv_up_sigma(rkg, amk)
+        ex: has_expect(M, P, X(k), z) = L.cond_expect_mean(cn0, hz)
+    uni = L.mlim_reverse_uniform(hz, sg, sub, hd, hc, G=G, X=X)
+    ucp: all(all(implies(0 < e, implies(0 < d2, any(all(P({w for w in a if any(m <= k and k <= n and e <= abs(X(k, w) - X(m, w)) for k in nat)}) <= d2 for n in nat) for m in nat))) for d2 in real) for e in real) = L.conjD1(uni)
+    umean: all(implies(0 < t, any(all(all(implies(N <= n, implies(n <= m, any(has_expect(M, P, lambda w: abs(X(m, w) - X(n, w)), q) and (q <= t) for q in real))) for m in nat) for n in nat) for N in nat)) for t in real) = L.conjD2(uni)
+    for k in nat:
+        rvk1: random_var(M, X(k)) = rvk
+
+    C = {w for w in a if any(seq_lim(lambda n: X(n, w), l) for l in real)}
+    one: P(C) == 1 = L.mlim_ae_cauchy(hp, rvk1, ucp)
+    cm: C in M = L.event_converges(s, rvk1)
+
+    def Xr(n: nat, w: a):
+        return X(n, w) if w in C else real(0)
+
+    for k in nat:
+        rr: random_var(M, lambda w: Xr(k, w)) = L.rv_restrict(s, cm, rvk)
+    for w in a:
+        mc: (w in C) == any(seq_lim(lambda n: X(n, w), l) for l in real) = L.member_collect
+        if w in C:
+            inn: w in C
+            exl: any(seq_lim(lambda n: X(n, w), l) for l in real) = by(auto, mc, inn)
+            l0, hl0 = choose(exl)
+            for n in nat:
+                i1: Xr(n, w) == X(n, w) = L.if_P(inn)
+                ee: X(n, w) == Xr(n, w) = by(i1)
+            r1: seq_lim(lambda n: Xr(n, w), l0) = L.seq_lim_same(hl0, ee)
+            a1: any(seq_lim(lambda n: Xr(n, w), l) for l in real) = by(r1, witness=l0)
+        else:
+            nin: ~(w in C)
+            for n in nat:
+                i0: Xr(n, w) == 0 = L.if_not_P(nin)
+                ez: real(0) == Xr(n, w) = by(i0)
+            c0: seq_lim(lambda n: real(0), 0) = L.seq_lim_const
+            r2: seq_lim(lambda n: Xr(n, w), 0) = L.seq_lim_same(c0, ez)
+            a2: any(seq_lim(lambda n: Xr(n, w), l) for l in real) = by(r2, witness=real(0))
+        lx: any(seq_lim(lambda n: Xr(n, w), l) for l in real) = by(auto, a1, a2)
+    skl: any(all(seq_lim(lambda n: Xr(n, w), Lm(w)) for w in a) for Lm in mfuns) = by(L.skolem_thm, lx)
+    Lf, hLf = choose(skl)
+
+    # the limit is measurable for every member of the decreasing family
+    for N in nat:
+        sN: sigma_algebra(G(N)) = sg
+        for k in nat:
+            kk: N <= k + N = arith
+            for B in msets:
+                if B in G(k + N):
+                    y: B in G(k + N)
+                    r: B in G(N) = L.mlim_down(hd, kk, y, G=G, A=B, m=N, n=k + N)
+                dn: implies(B in G(k + N), B in G(N)) = auto
+            c2: has_cond_expect(M, M, P, G(k + N), Z, X(k + N)) = hc
+            r2: random_var(G(k + N), X(k + N)) = L.conjD1(L.conjD2(L.conjD2(L.conjD2(L.conjD2(L.cond_expect_parts(c2))))))
+            yv0: random_var(G(N), X(k + N)) = L.mlim_rv_up_sigma(r2, dn)
+            yv: random_var(G(N), lambda w: X(k + N, w)) = yv0
+        CN = {w for w in a if any(seq_lim(lambda k: X(k + N, w), l) for l in real)}
+        cNm: CN in G(N) = L.event_converges(sN, yv, X=lambda k, w: X(k + N, w))
+        for w in a:
+            m1: (w in CN) == any(seq_lim(lambda k: X(k + N, w), l) for l in real) = L.member_collect
+            mc: (w in C) == any(seq_lim(lambda n: X(n, w), l) for l in real) = L.member_collect
+            for l in real:
+                sh: seq_lim(lambda k: X(k + N, w), l) == seq_lim(lambda k: X(k, w), l) = L.mlim_seq_shift(u=lambda k: X(k, w), N0=N, l=l)
+            exq: any(seq_lim(lambda k: X(k + N, w), l) for l in real) == any(seq_lim(lambda k: X(k, w), l) for l in real) = by(sh)
+            same: (w in CN) == (w in C) = by(auto, m1, mc, exq)
+        for k in nat:
+            yr: random_var(G(N), lambda w: X(k + N, w) if w in CN else real(0)) = L.rv_restrict(sN, cNm, yv, X=lambda w: X(k + N, w))
+        for w in a:
+            for k in nat:
+                e1: (X(k + N, w) if w in CN else real(0)) == Xr(k + N, w) = by(same)
+            full: seq_lim(lambda n: Xr(n, w), Lf(w)) = hLf
+            shf: seq_lim(lambda k: Xr(k + N, w), Lf(w)) == seq_lim(lambda k: Xr(k, w), Lf(w)) = L.mlim_seq_shift(u=lambda k: Xr(k, w), N0=N, l=Lf(w))
+            tail: seq_lim(lambda k: Xr(k + N, w), Lf(w)) = by(shf, full)
+            for k in nat:
+                e2: Xr(k + N, w) == (X(k + N, w) if w in CN else real(0)) = by(e1)
+            lw: seq_lim(lambda k: X(k + N, w) if w in CN else real(0), Lf(w)) = L.seq_lim_same(tail, e2)
+        gl: random_var(G(N), Lf) = L.rv_limit(sN, yr, lw)
+    rvF: random_var(F, Lf) = L.mlim_rv_inter(sF, gl)
+
+    # the limit in mean
+    for t in real:
+        if 0 < t:
+            tp: 0 < t
+            exN: any(all(all(implies(N <= n, implies(n <= m, any(has_expect(M, P, lambda w: abs(X(m, w) - X(n, w)), q) and (q <= t) for q in real))) for m in nat) for n in nat) for N in nat) = by(umean, tp)
+            N1, hN1 = choose(exN)
+            for n in nat:
+                if N1 <= n:
+                    o: N1 <= n
+                    for k in nat:
+                        le_: n <= k + n = arith
+                        ex1: any(has_expect(M, P, lambda w: abs(X(k + n, w) - X(n, w)), q) and (q <= t) for q in real) = by(hN1, o, le_)
+                        q, hq = choose(ex1)
+                        h1: has_expect(M, P, lambda w: abs(X(k + n, w) - X(n, w)), q) = L.conjD1(hq)
+                        h2: q <= t = L.conjD2(hq)
+                        rk2: random_var(M, lambda w: Xr(k + n, w)) = rr
+                        rn2: random_var(M, lambda w: Xr(n, w)) = rr
+                        rd: random_var(M, lambda w: abs(Xr(k + n, w) - Xr(n, w))) = L.rv_abs(s, L.rv_sub(s, rk2, rn2))
+                        for w in a:
+                            if w in C:
+                                inn: w in C
+                                i1: Xr(k + n, w) == X(k + n, w) = L.if_P(inn)
+                                i2: Xr(n, w) == X(n, w) = L.if_P(inn)
+                                es: abs(X(k + n, w) - X(n, w)) == abs(Xr(k + n, w) - Xr(n, w)) = by(i1, i2)
+                            im: implies(w in C, abs(X(k + n, w) - X(n, w)) == abs(Xr(k + n, w) - Xr(n, w))) = auto
+                        eqm: {w for w in a if abs(X(k + n, w) - X(n, w)) == abs(Xr(k + n, w) - Xr(n, w))} in M = L.rv_eq_event(hp, L.expect_rv(h1), rd)
+                        pe: P({w for w in a if abs(X(k + n, w) - X(n, w)) == abs(Xr(k + n, w) - Xr(n, w))}) == 1 = L.mlim_ae_of(hp, cm, one, eqm, im)
+                        h3: has_expect(M, P, lambda w: abs(Xr(k + n, w) - Xr(n, w)), q) = L.expect_ae_same(h1, rd, pe)
+                        cj: has_expect(M, P, lambda w: abs(Xr(k + n, w) - Xr(n, w)), q) and (q <= t) = L.conjI(h3, h2)
+                        ex2: any(has_expect(M, P, lambda w: abs(Xr(k + n, w) - Xr(n, w)), y) and (y <= t) for y in real) = by(cj, witness=q)
+                    sk: any(all(has_expect(M, P, lambda w: abs(Xr(k + n, w) - Xr(n, w)), qs(k)) and (qs(k) <= t) for k in nat) for qs in mcoeffs) = by(L.skolem_thm, ex2)
+                    qs, hqs = choose(sk)
+                    for k in nat:
+                        a1: has_expect(M, P, lambda w: abs(Xr(k + n, w) - Xr(n, w)), qs(k)) and (qs(k) <= t) = hqs
+                        b1: has_expect(M, P, lambda w: abs(Xr(k + n, w) - Xr(n, w)), qs(k)) = L.conjD1(a1)
+                        b2: qs(k) <= t = L.conjD2(a1)
+                        for w in a:
+                            pos: 0 <= abs(Xr(k + n, w) - Xr(n, w)) = L.real_abs_pos
+                    for w in a:
+                        full: seq_lim(lambda j: Xr(j, w), Lf(w)) = hLf
+                        shf: seq_lim(lambda k: Xr(k + n, w), Lf(w)) == seq_lim(lambda k: Xr(k, w), Lf(w)) = L.mlim_seq_shift(u=lambda k: Xr(k, w), N0=n, l=Lf(w))
+                        tail: seq_lim(lambda k: Xr(k + n, w), Lf(w)) = by(shf, full)
+                        ab: seq_lim(lambda k: abs(Xr(k + n, w) - Xr(n, w)), abs(Lf(w) - Xr(n, w))) = L.mlim_abs_shift_lim(tail, c=Xr(n, w))
+                    fa = L.mlim_fatou(hp, b1, pos, b2, ab, b=t)
+                    fx: any(has_expect(M, P, lambda w: abs(Lf(w) - Xr(n, w)), u) and (u <= t) for u in real) = fa
+                imf: implies(N1 <= n, any(has_expect(M, P, lambda w: abs(Lf(w) - Xr(n, w)), u) and (u <= t) for u in real)) = by(auto, fx)
+            ev: any(all(implies(N <= n, any(has_expect(M, P, lambda w: abs(Lf(w) - Xr(n, w)), u) and (u <= t) for u in real)) for n in nat) for N in nat) = by(imf, witness=N1)
+        evi: implies(0 < t, any(all(implies(N <= n, any(has_expect(M, P, lambda w: abs(Lf(w) - Xr(n, w)), u) and (u <= t) for u in real)) for n in nat) for N in nat)) = by(auto, ev)
+
+    res = L.mlim_reverse_finish(hz, sF, am, hc, hw, rvF, one, cm, hLf, evi, G=G, X=X, W=W, Lf=Lf)
+    return res
