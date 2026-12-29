@@ -4244,3 +4244,785 @@ def mlim_reverse_l2(M: Set[Set[a]], P: Fn[Set[a], real], G: Fn[nat, Set[Set[a]]]
     dl: seq_lim(d, 0) = L.cexp_squeeze(dz, c2)
     both: all(has_expect(M, P, lambda w: (X(n, w) - W(w)) * (X(n, w) - W(w)), d(n)) for n in nat) and seq_lim(d, 0) = by(auto, ds, dl)
     return by(both, witness=d)
+
+
+@theorem(theory='martingale_limits')
+def mlim_cylinders_add(Y: Fn[nat, a, real], S: Set[a], n: nat, j: nat):
+    "A cylinder set of length n is one of every greater length."
+    show(implies(S in mlim_cylinders(Y, n), S in mlim_cylinders(Y, n + j)))
+    match j:
+        case 0:
+            e: n + 0 == n = arith
+            if S in mlim_cylinders(Y, n):
+                h: S in mlim_cylinders(Y, n)
+                r0: S in mlim_cylinders(Y, n + 0) = by(e, h)
+            r1: implies(S in mlim_cylinders(Y, n), S in mlim_cylinders(Y, n + 0)) = auto
+        case Suc(k):
+            ih0: implies(S in mlim_cylinders(Y, n), S in mlim_cylinders(Y, n + k)) = mlim_cylinders_add(Y, S, n, k)
+            if S in mlim_cylinders(Y, n):
+                h: S in mlim_cylinders(Y, n)
+                ih: S in mlim_cylinders(Y, n + k) = by(ih0, h)
+                st: S in mlim_cylinders(Y, Suc(n + k)) = L.mlim_cylinders_step(ih)
+                e1: Suc(n + k) == n + Suc(k) = arith
+                r: S in mlim_cylinders(Y, n + Suc(k)) = by(e1, st)
+            r2: implies(S in mlim_cylinders(Y, n), S in mlim_cylinders(Y, n + Suc(k))) = auto
+
+
+@theorem(theory='martingale_limits')
+def mlim_past_add(Y: Fn[nat, a, real], S: Set[a], n: nat, j: nat):
+    "The past only grows."
+    show(implies(S in mlim_past(Y, n), S in mlim_past(Y, n + j)))
+    match j:
+        case 0:
+            e: n + 0 == n = arith
+            if S in mlim_past(Y, n):
+                h: S in mlim_past(Y, n)
+                r0: S in mlim_past(Y, n + 0) = by(e, h)
+            r1: implies(S in mlim_past(Y, n), S in mlim_past(Y, n + 0)) = auto
+        case Suc(k):
+            ih0: implies(S in mlim_past(Y, n), S in mlim_past(Y, n + k)) = mlim_past_add(Y, S, n, k)
+            if S in mlim_past(Y, n):
+                h: S in mlim_past(Y, n)
+                ih: S in mlim_past(Y, n + k) = by(ih0, h)
+                st: S in mlim_past(Y, Suc(n + k)) = L.mlim_past_up(ih)
+                e1: Suc(n + k) == n + Suc(k) = arith
+                r: S in mlim_past(Y, n + Suc(k)) = by(e1, st)
+            r2: implies(S in mlim_past(Y, n), S in mlim_past(Y, n + Suc(k))) = auto
+
+
+@theorem(theory='martingale_limits')
+def mlim_shift_cylinder(Y: Fn[nat, a, real], S: Set[a], n: nat, m: nat):
+    "A cylinder set of the variables from time n on is a cylinder set of all variables."
+    h = given(S in mlim_cylinders(lambda i: Y(n + i), m))
+    show(S in mlim_cylinders(Y, n + m))
+    B, hB = choose(L.mlim_cylinders_member(h, Y=lambda i: Y(n + i), n=m))
+    ev: all(implies(i < m, event_of(Y(n + i), B(i))) for i in nat) = L.conjD1(hB)
+    iff_: all((w in S) == all(implies(i < m, w in B(i)) for i in nat) for w in a) = L.conjD2(hB)
+
+    def D(j: nat):
+        return {w for w in a if True} if j < n else B(j - n)
+
+    for w in a:
+        u1: (w in {w for w in a if True}) == True = L.member_collect
+        ut: w in {w for w in a if True} = by(auto, u1)
+    for j in nat:
+        if j < n + m:
+            l: j < n + m
+            if j < n:
+                o: j < n
+                v: D(j) == {w for w in a if True} = L.if_P(o)
+                z: any(all((w in {w for w in a if True}) == (Y(j, w) <= c) for w in a) for c in real) or all(w in {w for w in a if True} for w in a) = by(auto, ut)
+                e1: event_of(Y(j), {w for w in a if True}) = L.event_of_base(z)
+                r1: event_of(Y(j), D(j)) = by(v, e1)
+            else:
+                o2: ~(j < n)
+                v2: D(j) == B(j - n) = L.if_not_P(o2)
+                lt: j - n < m = arith
+                back: n + (j - n) == j = arith
+                e2: event_of(Y(n + (j - n)), B(j - n)) = by(ev, lt)
+                e3: event_of(Y(j), B(j - n)) = by(back, e2)
+                r2: event_of(Y(j), D(j)) = by(v2, e3)
+            r: event_of(Y(j), D(j)) = by(auto, r1, r2)
+        ev2: implies(j < n + m, event_of(Y(j), D(j))) = auto
+    for w in a:
+        iw: (w in S) == all(implies(i < m, w in B(i)) for i in nat) = iff_
+        utw: w in {w for w in a if True} = ut
+        if w in S:
+            y: w in S
+            al: all(implies(i < m, w in B(i)) for i in nat) = by(iw, y)
+            for j in nat:
+                if j < n + m:
+                    l2: j < n + m
+                    if j < n:
+                        o: j < n
+                        v: D(j) == {w for w in a if True} = L.if_P(o)
+                        q1: w in D(j) = by(v, utw)
+                    else:
+                        o2: ~(j < n)
+                        v2: D(j) == B(j - n) = L.if_not_P(o2)
+                        lt: j - n < m = arith
+                        z: w in B(j - n) = by(al, lt)
+                        q2: w in D(j) = by(v2, z)
+                    q: w in D(j) = by(auto, q1, q2)
+                imq: implies(j < n + m, w in D(j)) = auto
+        fw: implies(w in S, all(implies(j < n + m, w in D(j)) for j in nat)) = auto
+        if all(implies(j < n + m, w in D(j)) for j in nat):
+            al2: all(implies(j < n + m, w in D(j)) for j in nat)
+            for i in nat:
+                if i < m:
+                    o3: i < m
+                    lt3: n + i < n + m = arith
+                    d: w in D(n + i) = by(al2, lt3)
+                    no: ~(n + i < n) = arith
+                    v3: D(n + i) == B(n + i - n) = L.if_not_P(no)
+                    e4: n + i - n == i = arith
+                    v4: D(n + i) == B(i) = by(v3, e4)
+                    z3: w in B(i) = by(v4, d)
+                imi: implies(i < m, w in B(i)) = auto
+            r3: w in S = by(iw, imi)
+        bw: implies(all(implies(j < n + m, w in D(j)) for j in nat), w in S) = auto
+        both: (w in S) == all(implies(j < n + m, w in D(j)) for j in nat) = by(auto, fw, bw)
+    comp = {w for w in a if all(implies(j < n + m, w in D(j)) for j in nat)}
+    c: comp in mlim_cylinders(Y, n + m) = L.mlim_cylinder(ev2, Y=Y, A=D, n=n + m)
+    for w in a:
+        mc: (w in comp) == all(implies(j < n + m, w in D(j)) for j in nat) = L.member_collect
+        bw2: (w in S) == all(implies(j < n + m, w in D(j)) for j in nat) = both
+        eq: (w in S) == (w in comp) = by(mc, bw2)
+    se: S == comp = L.member_ext(eq)
+    return by(se, c)
+
+
+@theorem(theory='martingale_limits')
+def mlim_inter_in(F: Set[Set[a]], A: Set[a], B: Set[a]):
+    s, ha, hb = given(sigma_algebra(F), A in F, B in F)
+    show({w for w in a if w in A and w in B} in F)
+    a2: {w for w in a if w in A} in F = L.event_member(ha)
+    b2: {w for w in a if w in B} in F = L.event_member(hb)
+    return L.event_and(s, a2, b2)
+
+
+@theorem(theory='martingale_limits')
+def mlim_indep_cyl_zero(M: Set[Set[a]], P: Fn[Set[a], real], Y: Fn[nat, a, real], A: Set[a], n: nat):
+    x, ha = given(indep(M, P, Y), A in mlim_past(Y, n))
+    show(all(implies(B in mlim_cylinders(lambda i: Y(n + i), 0), P({w for w in a if w in A and w in B}) == P(A) * P(B)) for B in msets))
+    px = L.mlim_indep_parts(x)
+    hp: prob_space(M, P) = L.conjD1(px)
+    ry: all(random_var(M, Y(i)) for i in nat) = L.conjD2(px)
+    sg: sigma_algebra(M) = L.prob_space_sigma(hp)
+    am: A in M = L.mlim_past_in(sg, ry, ha)
+    for B in msets:
+        if B in mlim_cylinders(lambda i: Y(n + i), 0):
+            hb: B in mlim_cylinders(lambda i: Y(n + i), 0)
+            B0, hB0 = choose(L.mlim_cylinders_member(hb, Y=lambda i: Y(n + i), n=0))
+            iff_: all((w in B) == all(implies(i < 0, w in B0(i)) for i in nat) for w in a) = L.conjD2(hB0)
+            for w in a:
+                iw: (w in B) == all(implies(i < 0, w in B0(i)) for i in nat) = iff_
+                for i in nat:
+                    no: ~(i < 0) = arith
+                    vac: implies(i < 0, w in B0(i)) = by(auto, no)
+                all_in: w in B = by(auto, iw, vac)
+                mab: (w in {w for w in a if w in A and w in B}) == (w in A and w in B) = L.member_collect
+                eq: (w in {w for w in a if w in A and w in B}) == (w in A) = by(auto, mab, all_in)
+            same: {w for w in a if w in A and w in B} == A = L.member_ext(eq)
+            pb: P(B) == 1 = L.prob_all(hp, all_in)
+            q1: P({w for w in a if w in A and w in B}) == P(A) = by(same)
+            q2: P(A) * P(B) == P(A) * 1 == P(A) = by(pb, ring)
+            res: P({w for w in a if w in A and w in B}) == P(A) * P(B) = by(q1, q2)
+        r0: implies(B in mlim_cylinders(lambda i: Y(n + i), 0), P({w for w in a if w in A and w in B}) == P(A) * P(B)) = auto
+
+
+@theorem(theory='martingale_limits')
+def mlim_indep_cyl_step(M: Set[Set[a]], P: Fn[Set[a], real], Y: Fn[nat, a, real], A: Set[a], n: nat, k: nat):
+    x, ha, ih = given(indep(M, P, Y), A in mlim_past(Y, n), all(implies(B in mlim_cylinders(lambda i: Y(n + i), k), P({w for w in a if w in A and w in B}) == P(A) * P(B)) for B in msets))
+    show(all(implies(B in mlim_cylinders(lambda i: Y(n + i), Suc(k)), P({w for w in a if w in A and w in B}) == P(A) * P(B)) for B in msets))
+    px = L.mlim_indep_parts(x)
+    hp: prob_space(M, P) = L.conjD1(px)
+    ry: all(random_var(M, Y(i)) for i in nat) = L.conjD2(px)
+    sg: sigma_algebra(M) = L.prob_space_sigma(hp)
+    am: A in M = L.mlim_past_in(sg, ry, ha)
+    for B in msets:
+        if B in mlim_cylinders(lambda i: Y(n + i), Suc(k)):
+            hb: B in mlim_cylinders(lambda i: Y(n + i), Suc(k))
+            B1, hB1 = choose(L.mlim_cylinders_member(hb, Y=lambda i: Y(n + i), n=Suc(k)))
+            ev: all(implies(i < Suc(k), event_of(Y(n + i), B1(i))) for i in nat) = L.conjD1(hB1)
+            iff_: all((w in B) == all(implies(i < Suc(k), w in B1(i)) for i in nat) for w in a) = L.conjD2(hB1)
+            B2 = {w for w in a if all(implies(i < k, w in B1(i)) for i in nat)}
+            E = B1(k)
+            for i in nat:
+                if i < k:
+                    o: i < k
+                    os: i < Suc(k) = arith
+                    e1: event_of(Y(n + i), B1(i)) = by(ev, os)
+                imk: implies(i < k, event_of(Y(n + i), B1(i))) = auto
+            for w in a:
+                m2: (w in B2) == all(implies(i < k, w in B1(i)) for i in nat) = L.member_collect
+            b2c: B2 in mlim_cylinders(lambda i: Y(n + i), k) = L.mlim_cylinder(imk, m2, Y=lambda i: Y(n + i), A=B1, S=B2, n=k)
+            ks: k < Suc(k) = arith
+            he: event_of(Y(n + k), B1(k)) = by(ev, ks)
+            for w in a:
+                iw: (w in B) == all(implies(i < Suc(k), w in B1(i)) for i in nat) = iff_
+                m3: (w in B2) == all(implies(i < k, w in B1(i)) for i in nat) = L.member_collect
+                if w in B:
+                    y: w in B
+                    al: all(implies(i < Suc(k), w in B1(i)) for i in nat) = by(iw, y)
+                    for i in nat:
+                        if i < k:
+                            o: i < k
+                            os: i < Suc(k) = arith
+                            z: w in B1(i) = by(al, os)
+                        imz: implies(i < k, w in B1(i)) = auto
+                    a1: w in B2 = by(auto, m3, imz)
+                    a2: w in B1(k) = by(al, ks)
+                    a12: w in B2 and w in B1(k) = L.conjI(a1, a2)
+                f1: implies(w in B, w in B2 and w in B1(k)) = auto
+                if w in B2 and w in B1(k):
+                    y2: w in B2 and w in B1(k)
+                    y3: w in B2 = L.conjD1(y2)
+                    y4: w in B1(k) = L.conjD2(y2)
+                    al3: all(implies(i < k, w in B1(i)) for i in nat) = by(m3, y3)
+                    for i in nat:
+                        if i < Suc(k):
+                            l: i < Suc(k)
+                            if i < k:
+                                o: i < k
+                                z1: w in B1(i) = by(al3, o)
+                            else:
+                                o2: ~(i < k)
+                                e: i == k = linarith(l, o2)
+                                z2: w in B1(i) = by(e, y4)
+                            z: w in B1(i) = by(auto, z1, z2)
+                        imz2: implies(i < Suc(k), w in B1(i)) = auto
+                    r: w in B = by(auto, iw, imz2)
+                f2: implies(w in B2 and w in B1(k), w in B) = auto
+                split: (w in B) == (w in B2 and w in B1(k)) = by(auto, f1, f2)
+            b2y: B2 in mlim_cylinders(Y, n + k) = L.mlim_shift_cylinder(b2c)
+            b2p: B2 in mlim_past(Y, n + k) = L.mlim_past_member(b2y)
+            ap0: implies(A in mlim_past(Y, n), A in mlim_past(Y, n + k)) = L.mlim_past_add(Y=Y, S=A, n=n, j=k)
+            ap: A in mlim_past(Y, n + k) = by(ap0, ha)
+            AB = {w for w in a if w in A and w in B2}
+            sp: sigma_algebra(mlim_past(Y, n + k)) = L.mlim_past_sigma
+            abp: AB in mlim_past(Y, n + k) = L.mlim_inter_in(sp, ap, b2p)
+            i1 = L.mlim_past_indep(x, abp, he, M=M, P=P, Y=Y, n=n + k)
+            p1: P({w for w in a if w in AB and w in B1(k)}) == P(AB) * P(B1(k)) = L.conjD2(i1)
+            i2 = L.mlim_past_indep(x, b2p, he, M=M, P=P, Y=Y, n=n + k)
+            p2: P({w for w in a if w in B2 and w in B1(k)}) == P(B2) * P(B1(k)) = L.conjD2(i2)
+            p0: P({w for w in a if w in A and w in B2}) == P(A) * P(B2) = by(ih, b2c)
+            for w in a:
+                m4: (w in AB) == (w in A and w in B2) = L.member_collect
+                m5: (w in {w for w in a if w in A and w in B}) == (w in A and w in B) = L.member_collect
+                m6: (w in {w for w in a if w in AB and w in B1(k)}) == (w in AB and w in B1(k)) = L.member_collect
+                m7: (w in {w for w in a if w in B2 and w in B1(k)}) == (w in B2 and w in B1(k)) = L.member_collect
+                sw: (w in B) == (w in B2 and w in B1(k)) = split
+                s1: (w in {w for w in a if w in A and w in B}) == (w in {w for w in a if w in AB and w in B1(k)}) = by(auto, m4, m5, m6, sw)
+                s2: (w in B) == (w in {w for w in a if w in B2 and w in B1(k)}) = by(auto, m7, sw)
+            q1: {w for w in a if w in A and w in B} == {w for w in a if w in AB and w in B1(k)} = L.member_ext(s1)
+            q2: B == {w for w in a if w in B2 and w in B1(k)} = L.member_ext(s2)
+            r1: P({w for w in a if w in A and w in B}) == P(AB) * P(B1(k)) = by(q1, p1)
+            r2: P(B) == P(B2) * P(B1(k)) = by(q2, p2)
+            r3: P(AB) == P(A) * P(B2) = by(p0)
+            r4: P(A) * P(B) == P(A) * (P(B2) * P(B1(k))) = by(r2)
+            r5: P(A) * (P(B2) * P(B1(k))) == (P(A) * P(B2)) * P(B1(k)) = by(ring)
+            r6: P(AB) * P(B1(k)) == (P(A) * P(B2)) * P(B1(k)) = by(r3)
+            res: P({w for w in a if w in A and w in B}) == P(A) * P(B) = linarith(r1, r4, r5, r6)
+        r7: implies(B in mlim_cylinders(lambda i: Y(n + i), Suc(k)), P({w for w in a if w in A and w in B}) == P(A) * P(B)) = auto
+
+
+
+
+@theorem(theory='martingale_limits')
+def mlim_indep_cylinders(M: Set[Set[a]], P: Fn[Set[a], real], Y: Fn[nat, a, real], A: Set[a], n: nat, m: nat):
+    "The past at time n is independent of every cylinder set of the variables from time n on."
+    x, ha = given(indep(M, P, Y), A in mlim_past(Y, n))
+    show(all(implies(B in mlim_cylinders(lambda i: Y(n + i), m), P({w for w in a if w in A and w in B}) == P(A) * P(B)) for B in msets))
+    match m:
+        case 0:
+            r0: all(implies(B in mlim_cylinders(lambda i: Y(n + i), 0), P({w for w in a if w in A and w in B}) == P(A) * P(B)) for B in msets) = L.mlim_indep_cyl_zero(x, ha, M=M, P=P, Y=Y, A=A, n=n)
+        case Suc(k):
+            ih: all(implies(B in mlim_cylinders(lambda i: Y(n + i), k), P({w for w in a if w in A and w in B}) == P(A) * P(B)) for B in msets) = mlim_indep_cylinders(M, P, Y, A, n, k)
+            r1: all(implies(B in mlim_cylinders(lambda i: Y(n + i), Suc(k)), P({w for w in a if w in A and w in B}) == P(A) * P(B)) for B in msets) = L.mlim_indep_cyl_step(x, ha, ih, M=M, P=P, Y=Y, A=A, n=n, k=k)
+
+
+@theorem(theory='martingale_limits')
+def mlim_cylinder_union_inter(Y: Fn[nat, a, real], S: Set[a], T: Set[a]):
+    "The cylinder sets of all lengths together are closed under intersection."
+    hs, ht = given(any(S in mlim_cylinders(Y, m) for m in nat), any(T in mlim_cylinders(Y, m) for m in nat))
+    show(any({w for w in a if w in S and w in T} in mlim_cylinders(Y, m) for m in nat))
+    m1, h1 = choose(hs)
+    m2, h2 = choose(ht)
+    a1: implies(S in mlim_cylinders(Y, m1), S in mlim_cylinders(Y, m1 + m2)) = L.mlim_cylinders_add(Y=Y, S=S, n=m1, j=m2)
+    b1: S in mlim_cylinders(Y, m1 + m2) = by(a1, h1)
+    a2: implies(T in mlim_cylinders(Y, m2), T in mlim_cylinders(Y, m2 + m1)) = L.mlim_cylinders_add(Y=Y, S=T, n=m2, j=m1)
+    b2: T in mlim_cylinders(Y, m2 + m1) = by(a2, h2)
+    e: m2 + m1 == m1 + m2 = arith
+    b3: T in mlim_cylinders(Y, m1 + m2) = by(e, b2)
+    c: {w for w in a if w in S and w in T} in mlim_cylinders(Y, m1 + m2) = L.mlim_cylinders_inter(b1, b3)
+    return by(c, witness=m1 + m2)
+
+
+@theorem(theory='martingale_limits')
+def mlim_inter_comm(A: Set[a], B: Set[a]):
+    show({w for w in a if w in A and w in B} == {w for w in a if w in B and w in A})
+    for w in a:
+        m1: (w in {w for w in a if w in A and w in B}) == (w in A and w in B) = L.member_collect
+        m2: (w in {w for w in a if w in B and w in A}) == (w in B and w in A) = L.member_collect
+        e: (w in {w for w in a if w in A and w in B}) == (w in {w for w in a if w in B and w in A}) = by(auto, m1, m2)
+    return L.member_ext(e)
+
+
+@theorem(theory='martingale_limits')
+def mlim_future_in(M: Set[Set[a]], Y: Fn[nat, a, real], A: Set[a], n: nat):
+    s, ry, h = given(sigma_algebra(M), all(random_var(M, Y(i)) for i in nat), A in mlim_future(Y, n))
+    show(A in M)
+    for i in nat:
+        r: random_var(M, Y(n + i)) = ry
+    G1 = {B for B in msets if any(B in mlim_cylinders(lambda i: Y(n + i), k) for k in nat)}
+    for B in msets:
+        if B in G1:
+            hb: B in G1
+            kb: (B in G1) == any(B in mlim_cylinders(lambda i: Y(n + i), k) for k in nat) = L.member_collect
+            ex: any(B in mlim_cylinders(lambda i: Y(n + i), k) for k in nat) = by(kb, hb)
+            k, hk = choose(ex)
+            res: B in M = L.mlim_cylinder_in(s, r, hk, Y=lambda i: Y(n + i), S=B, n=k)
+        c: implies(B in G1, B in M) = auto
+    d: mlim_future(Y, n) == generated({B for B in msets if any(B in mlim_cylinders(lambda i: Y(n + i), k) for k in nat)}) = L.mlim_future_def
+    g: A in generated(G1) = by(d, h)
+    return L.generated_least(s, c, g)
+
+
+@theorem(theory='martingale_limits')
+def mlim_tail_in(M: Set[Set[a]], P: Fn[Set[a], real], Y: Fn[nat, a, real], A: Set[a]):
+    x, ht = given(indep(M, P, Y), A in mlim_tail(Y))
+    show(A in M)
+    px = L.mlim_indep_parts(x)
+    hp: prob_space(M, P) = L.conjD1(px)
+    ry: all(random_var(M, Y(i)) for i in nat) = L.conjD2(px)
+    sg: sigma_algebra(M) = L.prob_space_sigma(hp)
+    td: mlim_tail(Y) == {B for B in msets if all(B in mlim_future(Y, n) for n in nat)} = L.mlim_tail_def
+    t1: A in {B for B in msets if all(B in mlim_future(Y, n) for n in nat)} = by(td, ht)
+    tm: (A in {B for B in msets if all(B in mlim_future(Y, n) for n in nat)}) == all(A in mlim_future(Y, n) for n in nat) = L.member_collect
+    fut: all(A in mlim_future(Y, n) for n in nat) = by(tm, t1)
+    f0: A in mlim_future(Y, 0) = fut
+    return L.mlim_future_in(sg, ry, f0)
+
+
+@theorem(theory='martingale_limits')
+def mlim_zero_one(M: Set[Set[a]], P: Fn[Set[a], real], Y: Fn[nat, a, real], A: Set[a]):
+    "Redig, Theorem 8.2: Kolmogorov's zero-one law."
+    x, ht = given(indep(M, P, Y), A in mlim_tail(Y))
+    show(A in M and (P(A) == 0 or P(A) == 1))
+    px = L.mlim_indep_parts(x)
+    hp: prob_space(M, P) = L.conjD1(px)
+    ry: all(random_var(M, Y(i)) for i in nat) = L.conjD2(px)
+    sg: sigma_algebra(M) = L.prob_space_sigma(hp)
+    td: mlim_tail(Y) == {B for B in msets if all(B in mlim_future(Y, n) for n in nat)} = L.mlim_tail_def
+    t1: A in {B for B in msets if all(B in mlim_future(Y, n) for n in nat)} = by(td, ht)
+    tm: (A in {B for B in msets if all(B in mlim_future(Y, n) for n in nat)}) == all(A in mlim_future(Y, n) for n in nat) = L.member_collect
+    fut: all(A in mlim_future(Y, n) for n in nat) = by(tm, t1)
+    K = {B for B in msets if any(B in mlim_cylinders(Y, m) for m in nat)}
+    for B in msets:
+        kb: (B in K) == any(B in mlim_cylinders(Y, m) for m in nat) = L.member_collect
+
+    # K is closed under intersection and contains the whole space
+    u0: Set[a].univ in mlim_cylinders(Y, 0) = L.mlim_cylinders_univ
+    ux: any(Set[a].univ in mlim_cylinders(Y, m) for m in nat) = by(u0, witness=0)
+    ku_: (Set[a].univ in K) == any(Set[a].univ in mlim_cylinders(Y, m) for m in nat) = L.member_collect
+    g0: Set[a].univ in K = by(auto, ku_, ux)
+    for S in msets:
+        for T in msets:
+            if S in K and T in K:
+                st: S in K and T in K
+                ks_: (S in K) == any(S in mlim_cylinders(Y, m) for m in nat) = L.member_collect
+                kt_: (T in K) == any(T in mlim_cylinders(Y, m) for m in nat) = L.member_collect
+                sk1: S in K = L.conjD1(st)
+                tk1: T in K = L.conjD2(st)
+                h1: any(S in mlim_cylinders(Y, m) for m in nat) = by(ks_, sk1)
+                h2: any(T in mlim_cylinders(Y, m) for m in nat) = by(kt_, tk1)
+                r: any({w for w in a if w in S and w in T} in mlim_cylinders(Y, m) for m in nat) = L.mlim_cylinder_union_inter(h1, h2)
+                ki_: ({w for w in a if w in S and w in T} in K) == any({w for w in a if w in S and w in T} in mlim_cylinders(Y, m) for m in nat) = L.member_collect
+                r2: {w for w in a if w in S and w in T} in K = by(auto, ki_, r)
+            gi: implies(S in K and T in K, {w for w in a if w in S and w in T} in K) = auto
+
+    # A is independent of every cylinder set
+    for S in msets:
+        if S in K:
+            hs: S in K
+            ks2: (S in K) == any(S in mlim_cylinders(Y, m) for m in nat) = L.member_collect
+            ex: any(S in mlim_cylinders(Y, m) for m in nat) = by(ks2, hs)
+            m, hm = choose(ex)
+            sm: S in M = L.mlim_cylinder_in(sg, ry, hm)
+            sp_: S in mlim_past(Y, m) = L.mlim_past_member(hm)
+
+            G1 = {B for B in msets if any(B in mlim_cylinders(lambda i: Y(m + i), k) for k in nat)}
+            for B in msets:
+                g1b: (B in G1) == any(B in mlim_cylinders(lambda i: Y(m + i), k) for k in nat) = L.member_collect
+            v0: Set[a].univ in mlim_cylinders(lambda i: Y(m + i), 0) = L.mlim_cylinders_univ
+            vx: any(Set[a].univ in mlim_cylinders(lambda i: Y(m + i), k) for k in nat) = by(v0, witness=0)
+            gu_: (Set[a].univ in G1) == any(Set[a].univ in mlim_cylinders(lambda i: Y(m + i), k) for k in nat) = L.member_collect
+            h0: Set[a].univ in G1 = by(auto, gu_, vx)
+            for U in msets:
+                for V in msets:
+                    if U in G1 and V in G1:
+                        uv: U in G1 and V in G1
+                        ku1: (U in G1) == any(U in mlim_cylinders(lambda i: Y(m + i), k) for k in nat) = L.member_collect
+                        kv1: (V in G1) == any(V in mlim_cylinders(lambda i: Y(m + i), k) for k in nat) = L.member_collect
+                        ug: U in G1 = L.conjD1(uv)
+                        vg: V in G1 = L.conjD2(uv)
+                        q1: any(U in mlim_cylinders(lambda i: Y(m + i), k) for k in nat) = by(ku1, ug)
+                        q2: any(V in mlim_cylinders(lambda i: Y(m + i), k) for k in nat) = by(kv1, vg)
+                        q3: any({w for w in a if w in U and w in V} in mlim_cylinders(lambda i: Y(m + i), k) for k in nat) = L.mlim_cylinder_union_inter(q1, q2, Y=lambda i: Y(m + i), S=U, T=V)
+                        ki2: ({w for w in a if w in U and w in V} in G1) == any({w for w in a if w in U and w in V} in mlim_cylinders(lambda i: Y(m + i), k) for k in nat) = L.member_collect
+                        q4: {w for w in a if w in U and w in V} in G1 = by(auto, ki2, q3)
+                    g1i: implies(U in G1 and V in G1, {w for w in a if w in U and w in V} in G1) = auto
+            for B in msets:
+                if B in G1:
+                    hb: B in G1
+                    kb2: (B in G1) == any(B in mlim_cylinders(lambda i: Y(m + i), k) for k in nat) = L.member_collect
+                    exb: any(B in mlim_cylinders(lambda i: Y(m + i), k) for k in nat) = by(kb2, hb)
+                    k, hk = choose(exb)
+                    all_: all(implies(C in mlim_cylinders(lambda i: Y(m + i), k), P({w for w in a if w in S and w in C}) == P(S) * P(C)) for C in msets) = L.mlim_indep_cylinders(x, sp_, M=M, P=P, Y=Y, A=S, n=m, m=k)
+                    ind: P({w for w in a if w in S and w in B}) == P(S) * P(B) = by(all_, hk)
+                    hk2: B in mlim_cylinders(Y, m + k) = L.mlim_shift_cylinder(hk)
+                    bm: B in M = L.mlim_cylinder_in(sg, ry, hk2)
+                    swap: {w for w in a if w in B and w in S} == {w for w in a if w in S and w in B} = L.mlim_inter_comm
+                    pr: P(B) * P(S) == P(S) * P(B) = by(ring)
+                    sw: P({w for w in a if w in B and w in S}) == P(B) * P(S) = by(swap, ind, pr)
+                    both: B in M and P({w for w in a if w in B and w in S}) == P(B) * P(S) = L.conjI(bm, sw)
+                gk_: implies(B in G1, B in M and P({w for w in a if w in B and w in S}) == P(B) * P(S)) = auto
+            fm: A in mlim_future(Y, m) = fut
+            fd: mlim_future(Y, m) == generated({B for B in msets if any(B in mlim_cylinders(lambda i: Y(m + i), k) for k in nat)}) = L.mlim_future_def
+            ag: A in generated(G1) = by(fd, fm)
+            for C in mclasses:
+                if sigma_algebra(C) and all(implies(B in G1, B in C) for B in msets):
+                    hc: sigma_algebra(C) and all(implies(B in G1, B in C) for B in msets)
+                    r3: A in C = L.generated_least(L.conjD1(hc), L.conjD2(hc), ag)
+                gen_: implies(sigma_algebra(C), implies(all(implies(B in G1, B in C) for B in msets), A in C)) = auto
+            res = L.mlim_indep_class(hp, sm, h0, g1i, gk_, gen_, M=M, P=P, G=G1, E=S, A=A)
+            am: A in M = L.conjD1(res)
+            pe: P({w for w in a if w in A and w in S}) == P(A) * P(S) = L.conjD2(res)
+            swap2: {w for w in a if w in S and w in A} == {w for w in a if w in A and w in S} = L.mlim_inter_comm
+            pr2: P(S) * P(A) == P(A) * P(S) = by(ring)
+            sw2: P({w for w in a if w in S and w in A}) == P(S) * P(A) = by(swap2, pe, pr2)
+            both2: S in M and P({w for w in a if w in S and w in A}) == P(S) * P(A) = L.conjI(sm, sw2)
+        gkK: implies(S in K, S in M and P({w for w in a if w in S and w in A}) == P(S) * P(A)) = auto
+
+    # hence of the sigma algebra they generate, which holds A itself
+    fm0: A in mlim_future(Y, 0) = fut
+    fd0: mlim_future(Y, 0) == generated({B for B in msets if any(B in mlim_cylinders(lambda i: Y(0 + i), k) for k in nat)}) = L.mlim_future_def
+    for i in nat:
+        z: 0 + i == i = arith
+        yz: Y(0 + i) == Y(i) = by(z)
+    ye: (lambda i: Y(0 + i)) == Y = L.extension(yz)
+    ag0: A in generated(K) = by(fd0, ye, fm0)
+    am0: A in M = L.mlim_tail_in(x, ht, M=M, P=P, Y=Y, A=A)
+    for C in mclasses:
+        if sigma_algebra(C) and all(implies(B in K, B in C) for B in msets):
+            hc0: sigma_algebra(C) and all(implies(B in K, B in C) for B in msets)
+            r4: A in C = L.generated_least(L.conjD1(hc0), L.conjD2(hc0), ag0)
+        genK: implies(sigma_algebra(C), implies(all(implies(B in K, B in C) for B in msets), A in C)) = auto
+    fin = L.mlim_indep_class(hp, am0, g0, gi, gkK, genK, M=M, P=P, G=K, E=A, A=A)
+    pp: P({w for w in a if w in A and w in A}) == P(A) * P(A) = L.conjD2(fin)
+    for w in a:
+        mm_: (w in {w for w in a if w in A and w in A}) == (w in A and w in A) = L.member_collect
+        se_: (w in {w for w in a if w in A and w in A}) == (w in A) = by(auto, mm_)
+    sa: {w for w in a if w in A and w in A} == A = L.member_ext(se_)
+    sq: P(A) == P(A) * P(A) = by(sa, pp)
+    q: P(A) * (1 - P(A)) == P(A) - P(A) * P(A) = by(ring)
+    z: P(A) * (1 - P(A)) == 0 = linarith(q, sq)
+    ent: P(A) == 0 or 1 - P(A) == 0 = by(L.real_entire, z)
+    if P(A) == 0:
+        c1: P(A) == 0
+        r5: P(A) == 0 or P(A) == 1 = by(auto, c1)
+    else:
+        c2: ~(P(A) == 0)
+        o: 1 - P(A) == 0 = by(auto, ent, c2)
+        o2: P(A) == 1 = linarith(o)
+        r6: P(A) == 0 or P(A) == 1 = by(auto, o2)
+    r7: P(A) == 0 or P(A) == 1 = by(auto, r5, r6)
+    return L.conjI(am0, r7)
+
+
+@theorem(theory='martingale_limits')
+def mlim_not_near_one(x: real):
+    h = given(abs(x - 1) < real(1) / 2)
+    show(~(x == 0))
+    if x == 0:
+        z: x == 0
+        np: x - 1 <= 0 = linarith(z)
+        av: abs(x - 1) == -(x - 1) = L.mlim_abs_of_nonpos(np)
+        f: False = linarith(h, av, z)
+    return auto
+
+
+@theorem(theory='martingale_limits')
+def mlim_compl_collect(c: real, Z: Fn[a, real]):
+    show({w for w in a if ~(w in {w1 for w1 in a if Z(w1) == c})} == {w for w in a if ~(Z(w) == c)})
+    for w in a:
+        m1: (w in {w for w in a if ~(w in {w1 for w1 in a if Z(w1) == c})}) == ~(w in {w1 for w1 in a if Z(w1) == c}) = L.member_collect
+        m2: (w in {w1 for w1 in a if Z(w1) == c}) == (Z(w) == c) = L.member_collect
+        m3: (w in {w for w in a if ~(Z(w) == c)}) == ~(Z(w) == c) = L.member_collect
+        e: (w in {w for w in a if ~(w in {w1 for w1 in a if Z(w1) == c})}) == (w in {w for w in a if ~(Z(w) == c)}) = by(auto, m1, m2, m3)
+    return L.member_ext(e)
+
+
+@theorem(theory='martingale_limits')
+def mlim_null_union(M: Set[Set[a]], P: Fn[Set[a], real], B: Fn[nat, Set[a]], C: Set[a]):
+    "A countable union of null events is null."
+    hp, bm, mc, z = given(prob_space(M, P), all(B(k) in M for k in nat), all((w in C) == any(w in B(k) for k in nat) for w in a), all(P(B(k)) == 0 for k in nat))
+    show(P(C) <= 0)
+    for n in nat:
+        z0: psum(lambda i: P(B(i)), n) == 0 = L.psum_zero(z, u=lambda i: P(B(i)))
+        s0: psum(lambda i: P(B(i)), n) <= 0 = linarith(z0)
+    return L.prob_union_bound(hp, bm, mc, s0)
+
+
+@theorem(theory='martingale_limits')
+def mlim_almost_constant(M: Set[Set[a]], P: Fn[Set[a], real], Z: Fn[a, real]):
+    "A variable whose level sets all have probability 0 or 1 is almost surely constant."
+    hp, rz, zo = given(prob_space(M, P), random_var(M, Z), all(P({w for w in a if Z(w) <= c}) == 0 or P({w for w in a if Z(w) <= c}) == 1 for c in real))
+    show(any(P({w for w in a if Z(w) == c}) == 1 for c in real))
+    sg: sigma_algebra(M) = L.prob_space_sigma(hp)
+
+    def E(c: real):
+        return {w for w in a if Z(w) <= c}
+
+    for c in real:
+        em: E(c) in M = L.rv_le(rz)
+    for c in real:
+        ewm: {w for w in a if w in E(c)} in M = L.event_member(em)
+    for c in real:
+        for d in real:
+            if c <= d:
+                cd: c <= d
+                for w in a:
+                    m1: (w in E(c)) == (Z(w) <= c) = L.member_collect
+                    m2: (w in E(d)) == (Z(w) <= d) = L.member_collect
+                    if w in E(c):
+                        y: w in E(c)
+                        y1: Z(w) <= c = by(m1, y)
+                        y2: Z(w) <= d = linarith(y1, cd)
+                        y3: w in E(d) = by(m2, y2)
+                    sb: implies(w in E(c), w in E(d)) = auto
+                e1: E(c) in M = em
+                e2: E(d) in M = em
+                mono: P(E(c)) <= P(E(d)) = L.prob_mono(hp, e1, e2, sb)
+            pm: implies(c <= d, P(E(c)) <= P(E(d))) = auto
+
+    Lv = {c for c in real if P({w for w in a if Z(w) <= c}) == 1}
+    for c in real:
+        ms: (c in Lv) == (P({w for w in a if Z(w) <= c}) == 1) = L.member_collect
+
+    # some level has probability one
+    for k in nat:
+        ek: E(real(k)) in M = em
+    for k in nat:
+        for w in a:
+            kk: real(k) <= real(Suc(k)) = by(L.real_of_nat_le, linarith)
+            m1: (w in E(real(k))) == (Z(w) <= real(k)) = L.member_collect
+            m2: (w in E(real(Suc(k)))) == (Z(w) <= real(Suc(k))) = L.member_collect
+            if w in E(real(k)):
+                y: w in E(real(k))
+                y1: Z(w) <= real(k) = by(m1, y)
+                y2: Z(w) <= real(Suc(k)) = linarith(y1, kk)
+                y3: w in E(real(Suc(k))) = by(m2, y2)
+            up: implies(w in E(real(k)), w in E(real(Suc(k)))) = auto
+    for w in a:
+        mu_: (w in Set[a].univ) == True = by(auto, L.member_univ)
+        K1, hK1 = choose(L.real_arch_simple(x=Z(w)))
+        m1: (w in E(real(K1))) == (Z(w) <= real(K1)) = L.member_collect
+        in1: w in E(real(K1)) = by(m1, hK1)
+        ex1: any(w in E(real(k)) for k in nat) = by(in1, witness=K1)
+        both: (w in Set[a].univ) == any(w in E(real(k)) for k in nat) = by(auto, mu_, ex1)
+    lim1: seq_lim(lambda k: P(E(real(k))), P(Set[a].univ)) = L.prob_increasing(hp, ek, up, both, A=lambda k: E(real(k)), C=Set[a].univ)
+    for w in a:
+        iu: w in Set[a].univ = L.member_univ
+    one: P(Set[a].univ) == 1 = L.prob_all(hp, iu)
+    lim1b: seq_lim(lambda k: P(E(real(k))), 1) = by(one, lim1)
+    hf: 0 < real(1) / 2 = linarith
+    N1, near = choose(L.seq_lim_near(lim1b, hf))
+    nn: N1 <= N1 = linarith
+    nr: abs(P(E(real(N1))) - 1) < real(1) / 2 = near
+    zn: P(E(real(N1))) == 0 or P(E(real(N1))) == 1 = zo
+    nz1: ~(P(E(real(N1))) == 0) = L.mlim_not_near_one(nr)
+    p1: P(E(real(N1))) == 1 = by(auto, zn, nz1)
+    ms1: (real(N1) in Lv) == (P(E(real(N1))) == 1) = L.member_collect
+    mem1: real(N1) in Lv = by(L.member_collect, p1)
+    ne: ~(Lv == Set[real]()) = by(auto, L.member_nonempty(mem1))
+
+    # and some level does not
+    for k in nat:
+        ek2: E(-real(k)) in M = em
+        ak: {w for w in a if ~(w in E(-real(k)))} in M = L.event_not(sg, L.event_member(ek2))
+    def F(k: nat):
+        return {w for w in a if ~(w in E(-real(k)))}
+    for k in nat:
+        fk: F(k) in M = ak
+        for w in a:
+            kk: real(k) <= real(Suc(k)) = by(L.real_of_nat_le, linarith)
+            f1: (w in F(k)) == ~(w in E(-real(k))) = L.member_collect
+            f2: (w in F(Suc(k))) == ~(w in E(-real(Suc(k)))) = L.member_collect
+            e1: (w in E(-real(k))) == (Z(w) <= -real(k)) = L.member_collect
+            e2: (w in E(-real(Suc(k)))) == (Z(w) <= -real(Suc(k))) = L.member_collect
+            if w in F(k):
+                y: w in F(k)
+                y1: ~(Z(w) <= -real(k)) = by(auto, f1, e1, y)
+                y2: ~(Z(w) <= -real(Suc(k))) = linarith(y1, kk)
+                y3: w in F(Suc(k)) = by(auto, f2, e2, y2)
+            up2: implies(w in F(k), w in F(Suc(k))) = auto
+    for w in a:
+        mu_: (w in Set[a].univ) == True = by(auto, L.member_univ)
+        K2, hK2 = choose(L.real_arch_simple(x=1 - Z(w)))
+        f1: (w in F(K2)) == ~(w in E(-real(K2))) = L.member_collect
+        e1: (w in E(-real(K2))) == (Z(w) <= -real(K2)) = L.member_collect
+        gt: ~(Z(w) <= -real(K2)) = linarith(hK2)
+        in2: w in F(K2) = by(auto, f1, e1, gt)
+        ex2: any(w in F(k) for k in nat) = by(in2, witness=K2)
+        both2: (w in Set[a].univ) == any(w in F(k) for k in nat) = by(auto, mu_, ex2)
+    lim2: seq_lim(lambda k: P(F(k)), P(Set[a].univ)) = L.prob_increasing(hp, fk, up2, both2, A=F, C=Set[a].univ)
+    lim2b: seq_lim(lambda k: P(F(k)), 1) = by(one, lim2)
+    N2, near2 = choose(L.seq_lim_near(lim2b, hf))
+    nn2: N2 <= N2 = linarith
+    nr2: abs(P(F(N2)) - 1) < real(1) / 2 = near2
+    en2: E(-real(N2)) in M = em
+    cf: P(F(N2)) == 1 - P(E(-real(N2))) = L.prob_compl(hp, en2)
+    zn2: P(E(-real(N2))) == 0 or P(E(-real(N2))) == 1 = zo
+    nzf: ~(P(F(N2)) == 0) = L.mlim_not_near_one(nr2)
+    if P(E(-real(N2))) == 0:
+        z0: P(E(-real(N2))) == 0
+    else:
+        nz0: ~(P(E(-real(N2))) == 0)
+        c1_: P(E(-real(N2))) == 1 = by(auto, zn2, nz0)
+        d2: P(F(N2)) == 0 = linarith(cf, c1_)
+        fl: False = by(auto, d2, nzf)
+        z0: P(E(-real(N2))) == 0 = by(auto, fl)
+    for c in Lv:
+        ms2: (c in Lv) == (P(E(c)) == 1) = L.member_collect
+        cs: c in Lv
+        pc: P(E(c)) == 1 = by(ms2, cs)
+        if c <= -real(N2):
+            le_: c <= -real(N2)
+            mm: P(E(c)) <= P(E(-real(N2))) = by(pm, le_)
+            fl: False = linarith(mm, pc, z0)
+            lo: -real(N2) <= c = by(auto, fl)
+        else:
+            nle: ~(c <= -real(N2))
+            lo: -real(N2) <= c = linarith(nle)
+    bdd: any(all(b <= x for x in Lv) for b in real) = by(lo, witness=-real(N2))
+    inf_: (all(inf(Lv) <= x for x in Lv)) and all(implies(all(b <= x for x in Lv), b <= inf(Lv)) for b in real) = L.inf_conj(L.conjI(ne, bdd))
+    low_: all(inf(Lv) <= x for x in Lv) = L.conjD1(inf_)
+    great: all(implies(all(b <= x for x in Lv), b <= inf(Lv)) for b in real) = L.conjD2(inf_)
+    c0 = inf(Lv)
+
+    def e_(k: nat):
+        return real(1) / (real(k) + 1)
+
+    # above the infimum
+    for k in nat:
+        ep: 0 < e_(k) = L.small_inverse_pos
+        if P(E(c0 + e_(k))) != 1:
+            ne1: P(E(c0 + e_(k))) != 1
+            for x in Lv:
+                xs: x in Lv
+                ms3: (x in Lv) == (P(E(x)) == 1) = L.member_collect
+                px: P(E(x)) == 1 = by(ms3, xs)
+                if x <= c0 + e_(k):
+                    le_: x <= c0 + e_(k)
+                    mm: P(E(x)) <= P(E(c0 + e_(k))) = by(pm, le_)
+                    em2: E(c0 + e_(k)) in M = em
+                    u1: P(E(c0 + e_(k))) <= 1 = L.prob_le_1(hp, em2)
+                    eq1: P(E(c0 + e_(k))) == 1 = linarith(mm, px, u1)
+                    fl: False = by(auto, eq1, ne1)
+                    gt2: c0 + e_(k) <= x = by(auto, fl)
+                else:
+                    nle: ~(x <= c0 + e_(k))
+                    gt2: c0 + e_(k) <= x = linarith(nle)
+            gg: c0 + e_(k) <= inf(Lv) = by(great, gt2)
+            fl2: False = linarith(gg, ep)
+            up1: P(E(c0 + e_(k))) == 1 = by(auto, fl2)
+        else:
+            up1: P(E(c0 + e_(k))) == 1 = auto
+    for k in nat:
+        ek3: E(c0 + e_(k)) in M = em
+        g1: {w for w in a if ~(w in E(c0 + e_(k)))} in M = L.event_not(sg, L.event_member(ek3))
+    def H(k: nat):
+        return {w for w in a if ~(w in E(c0 + e_(k)))}
+    for k in nat:
+        hm: H(k) in M = g1
+        ek4: E(c0 + e_(k)) in M = em
+        hc: P(H(k)) == 1 - P(E(c0 + e_(k))) = L.prob_compl(hp, ek4)
+        u11: P(E(c0 + e_(k))) == 1 = up1
+        hz: P(H(k)) == 0 = linarith(hc, u11)
+    above = {w for w in a if any(w in H(k) for k in nat)}
+    for w in a:
+        ma: (w in above) == any(w in H(k) for k in nat) = L.member_collect
+    for k in nat:
+        hmm: {w for w in a if w in H(k)} in M = L.event_member(hm)
+    am_: above in M = L.event_ex(sg, hmm)
+    pa: P(above) <= 0 = L.mlim_null_union(hp, hm, ma, hz, B=H, C=above)
+
+    # below the infimum
+    for k in nat:
+        ep: 0 < e_(k) = L.small_inverse_pos
+        zl: P(E(c0 - e_(k))) == 0 or P(E(c0 - e_(k))) == 1 = zo
+        if P(E(c0 - e_(k))) == 1:
+            o1: P(E(c0 - e_(k))) == 1
+            ms4: (c0 - e_(k) in Lv) == (P(E(c0 - e_(k))) == 1) = L.member_collect
+            ins: c0 - e_(k) in Lv = by(L.member_collect, o1)
+            lw: inf(Lv) <= c0 - e_(k) = by(low_, ins)
+            fl: False = linarith(lw, ep)
+            dn: P(E(c0 - e_(k))) == 0 = by(auto, fl)
+        else:
+            no1: P(E(c0 - e_(k))) != 1
+            dn: P(E(c0 - e_(k))) == 0 = by(auto, zl, no1)
+    below = {w for w in a if any(w in E(c0 - e_(k)) for k in nat)}
+    for w in a:
+        mb: (w in below) == any(w in E(c0 - e_(k)) for k in nat) = L.member_collect
+    for k in nat:
+        bk: E(c0 - e_(k)) in M = em
+        bkm: {w for w in a if w in E(c0 - e_(k))} in M = L.event_member(bk)
+    bm_: below in M = L.event_ex(sg, bkm)
+    pb: P(below) <= 0 = L.mlim_null_union(hp, bk, mb, dn, B=lambda k: E(c0 - e_(k)), C=below)
+
+    eqm: {w for w in a if Z(w) == c0} in M = L.rv_eq_event(hp, rz, L.rv_const(sg, c=c0))
+    none = {w for w in a if ~(Z(w) == c0)}
+    nm: none in M = L.event_not(sg, eqm)
+    either = {w for w in a if w in above or w in below}
+    emm: either in M = L.event_or(sg, L.event_member(am_), L.event_member(bm_))
+    for w in a:
+        m0: (w in none) == ~(Z(w) == c0) = L.member_collect
+        m9: (w in either) == (w in above or w in below) = L.member_collect
+        ma: (w in above) == any(w in H(k) for k in nat) = L.member_collect
+        mb: (w in below) == any(w in E(c0 - e_(k)) for k in nat) = L.member_collect
+        if w in none:
+            y: w in none
+            ney: ~(Z(w) == c0) = by(m0, y)
+            if c0 < Z(w):
+                gt: c0 < Z(w)
+                dp: 0 < Z(w) - c0 = linarith(gt)
+                k, hk = choose(L.small_inverse(dp))
+                kk0: k <= k = linarith
+                sm: e_(k) < Z(w) - c0 = by(hk, kk0)
+                hh: ~(Z(w) <= c0 + e_(k)) = linarith(sm)
+                q1: (w in H(k)) == ~(w in E(c0 + e_(k))) = L.member_collect
+                q2: (w in E(c0 + e_(k))) == (Z(w) <= c0 + e_(k)) = L.member_collect
+                inh: w in H(k) = by(auto, q1, q2, hh)
+                exa: any(w in H(j) for j in nat) = by(inh, witness=k)
+                o1: w in above or w in below = by(auto, ma, exa)
+            else:
+                ng: ~(c0 < Z(w))
+                dp2: 0 < c0 - Z(w) = linarith(ng, ney)
+                k, hk = choose(L.small_inverse(dp2))
+                kk0: k <= k = linarith
+                sm2: e_(k) < c0 - Z(w) = by(hk, kk0)
+                lv: Z(w) <= c0 - e_(k) = linarith(sm2)
+                q3: (w in E(c0 - e_(k))) == (Z(w) <= c0 - e_(k)) = L.member_collect
+                ine: w in E(c0 - e_(k)) = by(q3, lv)
+                exb: any(w in E(c0 - e_(j)) for j in nat) = by(ine, witness=k)
+                o2: w in above or w in below = by(auto, mb, exb)
+            o: w in above or w in below = by(auto, o1, o2)
+            r: w in either = by(m9, o)
+        sbn: implies(w in none, w in either) = auto
+    le1: P(none) <= P(either) = L.prob_mono(hp, nm, emm, sbn)
+    for w in a:
+        m9: (w in either) == (w in above or w in below) = L.member_collect
+        sbe: implies(w in either, w in above or w in below) = by(auto, m9)
+    le2: P(either) <= P(above) + P(below) = L.prob_union_le(hp, am_, bm_, emm, sbe)
+    cq: P(none) == 1 - P({w for w in a if Z(w) == c0}) = by(auto, L.prob_compl(hp, eqm), L.mlim_compl_collect(c=c0, Z=Z))
+    up3: P({w for w in a if Z(w) == c0}) <= 1 = L.prob_le_1(hp, eqm)
+    res: P({w for w in a if Z(w) == c0}) == 1 = linarith(le1, le2, pa, pb, cq, up3)
+    return by(res, witness=c0)
+
+
+@theorem(theory='martingale_limits')
+def mlim_tail_constant(M: Set[Set[a]], P: Fn[Set[a], real], Y: Fn[nat, a, real], Z: Fn[a, real]):
+    "A variable measurable for the tail of an independent sequence is almost surely constant."
+    x, tz = given(indep(M, P, Y), random_var(mlim_tail(Y), Z))
+    show(any(P({w for w in a if Z(w) == c}) == 1 for c in real))
+    px = L.mlim_indep_parts(x)
+    hp: prob_space(M, P) = L.conjD1(px)
+    for c in real:
+        tl: {w for w in a if Z(w) <= c} in mlim_tail(Y) = L.rv_le(tz)
+        zo0: {w for w in a if Z(w) <= c} in M and (P({w for w in a if Z(w) <= c}) == 0 or P({w for w in a if Z(w) <= c}) == 1) = L.mlim_zero_one(x, tl, M=M, P=P, Y=Y, A={w for w in a if Z(w) <= c})
+        em: {w for w in a if Z(w) <= c} in M = L.conjD1(zo0)
+        zo: P({w for w in a if Z(w) <= c}) == 0 or P({w for w in a if Z(w) <= c}) == 1 = L.conjD2(zo0)
+    rz: random_var(M, Z) = by(auto, L.random_var_def(M, Z), em)
+    return L.mlim_almost_constant(hp, rz, zo)
