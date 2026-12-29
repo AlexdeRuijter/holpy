@@ -48,6 +48,7 @@ def hilbert_vset(H: "('a set, 'a ⇒ 'a ⇒ real) prod"):
 
 @theorem(theory="hilbert_spaces")
 def inner_comm(H: "('a set, 'a ⇒ 'a ⇒ real) prod", x: a, y: a):
+    """The inner product is symmetric."""
     h, hx, hy = given(is_ispace(H), x in iset(H), y in iset(H))
     show(inner(H, x, y) == inner(H, y, x))
     c = L.conjD1(L.conjD2(L.is_ispace_def(h)))
@@ -56,6 +57,7 @@ def inner_comm(H: "('a set, 'a ⇒ 'a ⇒ real) prod", x: a, y: a):
 
 @theorem(theory="hilbert_spaces")
 def inner_add_left(H: "('a set, 'a ⇒ 'a ⇒ real) prod", x: a, y: a, z: a):
+    """The inner product is additive in the first argument."""
     h, hx, hy, hz = given(is_ispace(H), x in iset(H), y in iset(H), z in iset(H))
     show(inner(H, x + y, z) == inner(H, x, z) + inner(H, y, z))
     c = L.conjD1(L.conjD2(L.conjD2(L.is_ispace_def(h))))
@@ -64,6 +66,7 @@ def inner_add_left(H: "('a set, 'a ⇒ 'a ⇒ real) prod", x: a, y: a, z: a):
 
 @theorem(theory="hilbert_spaces")
 def inner_scale_left(H: "('a set, 'a ⇒ 'a ⇒ real) prod", c0: real, x: a, y: a):
+    """A scalar comes out of the first argument of the inner product."""
     h, hx, hy = given(is_ispace(H), x in iset(H), y in iset(H))
     show(inner(H, scale(c0, x), y) == c0 * inner(H, x, y))
     c = L.conjD1(L.conjD2(L.conjD2(L.conjD2(L.is_ispace_def(h)))))
@@ -72,6 +75,7 @@ def inner_scale_left(H: "('a set, 'a ⇒ 'a ⇒ real) prod", c0: real, x: a, y: 
 
 @theorem(theory="hilbert_spaces")
 def inner_self_nonneg(H: "('a set, 'a ⇒ 'a ⇒ real) prod", x: a):
+    """The inner product of a vector with itself is nonnegative."""
     h, hx = given(is_ispace(H), x in iset(H))
     show(0 <= inner(H, x, x))
     c = L.conjD2(L.conjD2(L.conjD2(L.conjD2(L.is_ispace_def(h)))))
@@ -101,6 +105,7 @@ def hilbert_sub_in(H: "('a set, 'a ⇒ 'a ⇒ real) prod", x: a, y: a):
 
 @theorem(theory="hilbert_spaces")
 def inner_add_right(H: "('a set, 'a ⇒ 'a ⇒ real) prod", x: a, y: a, z: a):
+    """The inner product is additive in the second argument."""
     h, hx, hy, hz = given(is_ispace(H), x in iset(H), y in iset(H), z in iset(H))
     show(inner(H, z, x + y) == inner(H, z, x) + inner(H, z, y))
     s = hilbert_add_in(h, hx, hy)
@@ -113,6 +118,7 @@ def inner_add_right(H: "('a set, 'a ⇒ 'a ⇒ real) prod", x: a, y: a, z: a):
 
 @theorem(theory="hilbert_spaces")
 def inner_scale_right(H: "('a set, 'a ⇒ 'a ⇒ real) prod", c0: real, x: a, y: a):
+    """A scalar comes out of the second argument of the inner product."""
     h, hx, hy = given(is_ispace(H), x in iset(H), y in iset(H))
     show(inner(H, x, scale(c0, y)) == c0 * inner(H, x, y))
     s = hilbert_scale_in(h, hy, c0=c0)
@@ -124,6 +130,7 @@ def inner_scale_right(H: "('a set, 'a ⇒ 'a ⇒ real) prod", c0: real, x: a, y:
 
 @theorem(theory="hilbert_spaces")
 def inner_zero_left(H: "('a set, 'a ⇒ 'a ⇒ real) prod", x: a, y: a):
+    """The inner product with the zero vector vanishes."""
     h, hx, hy = given(is_ispace(H), x in iset(H), y in iset(H))
     show(inner(H, scale(0, x), y) == 0)
     e: inner(H, scale(0, x), y) == 0 * inner(H, x, y) = inner_scale_left(h, hx, hy)
@@ -133,6 +140,7 @@ def inner_zero_left(H: "('a set, 'a ⇒ 'a ⇒ real) prod", x: a, y: a):
 
 @theorem(theory="hilbert_spaces")
 def inner_sub_left(H: "('a set, 'a ⇒ 'a ⇒ real) prod", x: a, y: a, z: a):
+    """The inner product of a difference in the first argument."""
     h, hx, hy, hz = given(is_ispace(H), x in iset(H), y in iset(H), z in iset(H))
     show(inner(H, x - y, z) == inner(H, x, z) - inner(H, y, z))
     my: scale(-1, y) in iset(H) = hilbert_scale_in(h, hy)
@@ -145,6 +153,7 @@ def inner_sub_left(H: "('a set, 'a ⇒ 'a ⇒ real) prod", x: a, y: a, z: a):
 
 @theorem(theory="hilbert_spaces")
 def inner_sub_right(H: "('a set, 'a ⇒ 'a ⇒ real) prod", x: a, y: a, z: a):
+    """The inner product of a difference in the second argument."""
     h, hx, hy, hz = given(is_ispace(H), x in iset(H), y in iset(H), z in iset(H))
     show(inner(H, z, x - y) == inner(H, z, x) - inner(H, z, y))
     s = hilbert_sub_in(h, hx, hy)
@@ -157,6 +166,7 @@ def inner_sub_right(H: "('a set, 'a ⇒ 'a ⇒ real) prod", x: a, y: a, z: a):
 
 @theorem(theory="hilbert_spaces")
 def inner_square(H: "('a set, 'a ⇒ 'a ⇒ real) prod", x: a, y: a, c0: real, d0: real):
+    """The square of a linear combination of two vectors."""
     h, hx, hy = given(is_ispace(H), x in iset(H), y in iset(H))
     show(inner(H, scale(c0, x) + scale(d0, y), scale(c0, x) + scale(d0, y)) == c0 * c0 * inner(H, x, x) + 2 * c0 * d0 * inner(H, x, y) + d0 * d0 * inner(H, y, y))
     u: scale(c0, x) in iset(H) = hilbert_scale_in(h, hx)
@@ -302,6 +312,7 @@ def hilbert_norm_sq(H: "('a set, 'a ⇒ 'a ⇒ real) prod", x: a):
 
 @theorem(theory="hilbert_spaces")
 def inner_cauchy_schwarz(H: "('a set, 'a ⇒ 'a ⇒ real) prod", x: a, y: a):
+    """The Cauchy-Schwarz inequality."""
     h, hx, hy = given(is_ispace(H), x in iset(H), y in iset(H))
     show(abs(inner(H, x, y)) <= nnorm(inner_nspace(H), x) * nnorm(inner_nspace(H), y))
     cs = hilbert_cs_square(h, hx, hy)
@@ -336,6 +347,7 @@ def hilbert_abs_root(r: real, q: real):
 
 @theorem(theory="hilbert_spaces")
 def is_nspace_inner_nspace(H: "('a set, 'a ⇒ 'a ⇒ real) prod"):
+    """An inner product space is a normed space for the square root of the inner product."""
     h = given(is_ispace(H))
     show(is_nspace(inner_nspace(H)))
     vs: is_vset(iset(H)) = hilbert_vset(h)
@@ -439,6 +451,7 @@ def hilbert_norm_scale(H: "('a set, 'a ⇒ 'a ⇒ real) prod", c0: real, x: a):
 
 @theorem(theory="hilbert_spaces")
 def inner_parallelogram(H: "('a set, 'a ⇒ 'a ⇒ real) prod", x: a, y: a):
+    """The parallelogram law."""
     h, hx, hy = given(is_ispace(H), x in iset(H), y in iset(H))
     show(inner(H, x + y, x + y) + inner(H, x - y, x - y) == 2 * inner(H, x, x) + 2 * inner(H, y, y))
     e1 = hilbert_sum_square(h, hx, hy)
@@ -448,6 +461,7 @@ def inner_parallelogram(H: "('a set, 'a ⇒ 'a ⇒ real) prod", x: a, y: a):
 
 @theorem(theory="hilbert_spaces")
 def inner_polarization(H: "('a set, 'a ⇒ 'a ⇒ real) prod", x: a, y: a):
+    """Polarization: the inner product is determined by the norm."""
     h, hx, hy = given(is_ispace(H), x in iset(H), y in iset(H))
     show(4 * inner(H, x, y) == inner(H, x + y, x + y) - inner(H, x - y, x - y))
     e1 = hilbert_sum_square(h, hx, hy)
@@ -457,6 +471,7 @@ def inner_polarization(H: "('a set, 'a ⇒ 'a ⇒ real) prod", x: a, y: a):
 
 @theorem(theory="hilbert_spaces")
 def inner_pythagoras(H: "('a set, 'a ⇒ 'a ⇒ real) prod", x: a, y: a):
+    """The Pythagorean theorem."""
     h, hx, hy, o = given(is_ispace(H), x in iset(H), y in iset(H), inner(H, x, y) == 0)
     show(inner(H, x + y, x + y) == inner(H, x, x) + inner(H, y, y))
     e1 = hilbert_sum_square(h, hx, hy)
@@ -545,6 +560,7 @@ def ncomplete_of_nclosed(V: "('a set, 'a ⇒ real) prod", C: Set[a]):
 
 @theorem(theory="hilbert_spaces")
 def ncomplete_in_parts(V: "('a set, 'a ⇒ real) prod", C: Set[a], u: "nat ⇒ 'a"):
+    """A Cauchy sequence in a complete set has a limit in the set."""
     hc, hu, hin = given(ncomplete_in(V, C), ncauchy(V, u), all(u(n) in C for n in nat))
     show(any((l in C) and nlimit(V, u, l, sequentially) for l in ha))
     d = L.ncomplete_in_def(hc)
@@ -554,6 +570,7 @@ def ncomplete_in_parts(V: "('a set, 'a ⇒ real) prod", C: Set[a], u: "nat ⇒ '
 
 @theorem(theory="hilbert_spaces")
 def ncomplete_in_subset(V: "('a set, 'a ⇒ real) prod", C: Set[a], x: a):
+    """A complete set lies in the space."""
     hc, hx = given(ncomplete_in(V, C), x in C)
     show(x in nset(V))
     d = L.ncomplete_in_def(hc)
@@ -1411,6 +1428,7 @@ def hilbert_riesz_unique(H: "('a set, 'a ⇒ 'a ⇒ real) prod", z: a, w: a):
 
 @theorem(theory="hilbert_spaces")
 def weak_limit_parts(H: "('a set, 'a ⇒ 'a ⇒ real) prod", u: "'t ⇒ 'a", l: a, net: "'t net"):
+    """What a weak limit gives: the vectors and the convergence of the inner products."""
     w = given(weak_limit(H, u, l, net))
     show((l in iset(H)) and (eventually(lambda s: u(s) in iset(H), net)
          and all(implies(y in iset(H), tendsto_real(lambda s: inner(H, u(s), y), inner(H, l, y), net)) for y in ha)))
@@ -1419,6 +1437,7 @@ def weak_limit_parts(H: "('a set, 'a ⇒ 'a ⇒ real) prod", u: "'t ⇒ 'a", l: 
 
 @theorem(theory="hilbert_spaces")
 def weak_limit_intro(H: "('a set, 'a ⇒ 'a ⇒ real) prod", u: "'t ⇒ 'a", l: a, net: "'t net"):
+    """Convergence of all inner products gives a weak limit."""
     a1, a2, a3 = given(l in iset(H), all(u(s) in iset(H) for s in htimes),
                        all(implies(y in iset(H), tendsto_real(lambda s: inner(H, u(s), y), inner(H, l, y), net)) for y in ha))
     show(weak_limit(H, u, l, net))
