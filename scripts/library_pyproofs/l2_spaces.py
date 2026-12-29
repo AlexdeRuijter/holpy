@@ -449,6 +449,116 @@ def l2_cauchy_limit(D: Set[Set[a]], m: "'a set ⇒ real", X: "nat ⇒ 'a ⇒ rea
 
 
 @theorem(theory='l2_spaces')
+def l2_cauchy_integrals(D: Set[Set[a]], m: "'a set ⇒ real", u: "nat ⇒ 'a ⇒ real"):
+    "A Cauchy sequence for the L2 norm has small integrals of the squared differences."
+    h, cu = given(is_measure(D, m), ncauchy(inner_nspace(l2_space(D, m)), u))
+    show(all(u(n) in iset(l2_space(D, m)) for n in nat) and all(implies(0 < ep, any(all(implies(N <= i, implies(N <= j, any(has_lebesgue_integral(D, m, lambda w: (u(i, w) - u(j, w)) * (u(i, w) - u(j, w)), d) and d < ep for d in real))) for i in nat for j in nat) for N in nat)) for ep in real))
+    H = l2_space(D, m)
+    V = inner_nspace(H)
+    isp: is_ispace(H) = is_ispace_l2_space(h)
+    nv: nset(V) == iset(H) = L.hilbert_nset(H)
+    cd = L.ncauchy_def(cu)
+    inV: all(u(n) in nset(V) for n in nat) = L.conjD1(cd)
+    cauV = L.conjD2(cd)
+    for n in nat:
+        i0: u(n) in nset(V) = inV
+        i1: u(n) in iset(H) = by(nv, i0)
+    mem: all(u(n) in iset(l2_space(D, m)) for n in nat) = auto(i1)
+    for ep in real:
+        if 0 < ep:
+            epos: 0 < ep
+            e = min(ep, real(1))
+            e0: 0 < e = by(arith, epos)
+            e1: e <= 1 = by(arith)
+            e2: e <= ep = by(arith)
+            cx = cauV(e)
+            cy: any(all(implies(N <= i, implies(N <= j, nnorm(V, u(i) - u(j)) < e)) for i in nat for j in nat) for N in nat) = by(cx, e0)
+            N, hN = choose(cy)
+            for i in nat:
+                for j in nat:
+                    if N <= i:
+                        ni: N <= i
+                        if N <= j:
+                            nj: N <= j
+                            ui: u(i) in iset(H) = mem
+                            uj: u(j) in iset(H) = mem
+                            df: u(i) - u(j) in iset(H) = L.hilbert_sub_in(isp, ui, uj)
+                            nm: nnorm(V, u(i) - u(j)) < e = by(hN(i, j), ni, nj)
+                            nsq: nnorm(V, u(i) - u(j)) * nnorm(V, u(i) - u(j)) == inner(H, u(i) - u(j), u(i) - u(j)) = L.hilbert_norm_sq(isp, df)
+                            n0: 0 <= nnorm(V, u(i) - u(j)) = L.hilbert_norm_nonneg(isp, df)
+                            n1: nnorm(V, u(i) - u(j)) <= 1 = linarith(nm, e1)
+                            p1: nnorm(V, u(i) - u(j)) * nnorm(V, u(i) - u(j)) <= nnorm(V, u(i) - u(j)) * 1 = L.real_le_lmul(n0, n1)
+                            p2: nnorm(V, u(i) - u(j)) * 1 == nnorm(V, u(i) - u(j)) = ring
+                            lt: inner(H, u(i) - u(j), u(i) - u(j)) < ep = linarith(nsq, p1, p2, nm, e2)
+                            iv = L.conjD2(l2_diff_square(ui, uj))
+                            wit: any(has_lebesgue_integral(D, m, lambda w: (u(i, w) - u(j, w)) * (u(i, w) - u(j, w)), d) and d < ep for d in real) = by(L.conjI(iv, lt), witness=inner(H, u(i) - u(j), u(i) - u(j)))
+                    t: implies(N <= i, implies(N <= j, any(has_lebesgue_integral(D, m, lambda w: (u(i, w) - u(j, w)) * (u(i, w) - u(j, w)), d) and d < ep for d in real))) = auto(wit)
+            al: all(implies(N <= i, implies(N <= j, any(has_lebesgue_integral(D, m, lambda w: (u(i, w) - u(j, w)) * (u(i, w) - u(j, w)), d) and d < ep for d in real))) for i in nat for j in nat) = auto(t)
+            exn: any(all(implies(N <= i, implies(N <= j, any(has_lebesgue_integral(D, m, lambda w: (u(i, w) - u(j, w)) * (u(i, w) - u(j, w)), d) and d < ep for d in real))) for i in nat for j in nat) for N in nat) = by(al, witness=N)
+        c0: implies(0 < ep, any(all(implies(N <= i, implies(N <= j, any(has_lebesgue_integral(D, m, lambda w: (u(i, w) - u(j, w)) * (u(i, w) - u(j, w)), d) and d < ep for d in real))) for i in nat for j in nat) for N in nat)) = auto(exn)
+    cau: all(implies(0 < ep, any(all(implies(N <= i, implies(N <= j, any(has_lebesgue_integral(D, m, lambda w: (u(i, w) - u(j, w)) * (u(i, w) - u(j, w)), d) and d < ep for d in real))) for i in nat for j in nat) for N in nat)) for ep in real) = auto(c0)
+    return L.conjI(mem, cau)
+
+
+@theorem(theory='l2_spaces')
+def l2_nlimit_integrals(D: Set[Set[a]], m: "'a set ⇒ real", u: "nat ⇒ 'a ⇒ real", Z: Fn[a, real]):
+    "Small integrals of the squared differences give the limit for the L2 norm."
+    h, mem, zin, conv = given(is_measure(D, m), all(u(n) in iset(l2_space(D, m)) for n in nat), Z in iset(l2_space(D, m)),
+        all(implies(0 < ep, any(all(implies(N <= n, any(has_lebesgue_integral(D, m, lambda w: (u(n, w) - Z(w)) * (u(n, w) - Z(w)), d) and d <= ep for d in real)) for n in nat) for N in nat)) for ep in real))
+    show(nlimit(inner_nspace(l2_space(D, m)), u, Z, sequentially))
+    H = l2_space(D, m)
+    V = inner_nspace(H)
+    isp: is_ispace(H) = is_ispace_l2_space(h)
+    sv: is_nspace(V) = L.is_nspace_inner_nspace(isp)
+    nv: nset(V) == iset(H) = L.hilbert_nset(H)
+    for n in nat:
+        i0: u(n) in iset(H) = mem
+        i1: u(n) in nset(V) = by(nv, i0)
+    inV: all(u(n) in nset(V) for n in nat) = auto(i1)
+    zV: Z in nset(V) = by(nv, zin)
+    for e in real:
+        if 0 < e:
+            epos: 0 < e
+            h0: 0 < e / 2 = linarith(epos)
+            q0: 0 < e / 2 * (e / 2) = L.real_lt_mul(h0, h0)
+            cx = conv(e / 2 * (e / 2))
+            cy: any(all(implies(N <= n, any(has_lebesgue_integral(D, m, lambda w: (u(n, w) - Z(w)) * (u(n, w) - Z(w)), d) and d <= e / 2 * (e / 2) for d in real)) for n in nat) for N in nat) = by(cx, q0)
+            N, hN = choose(cy)
+            for n in nat:
+                if N <= n:
+                    nn: N <= n
+                    un: u(n) in iset(H) = mem
+                    df: u(n) - Z in iset(H) = L.hilbert_sub_in(isp, un, zin)
+                    ex: any(has_lebesgue_integral(D, m, lambda w: (u(n, w) - Z(w)) * (u(n, w) - Z(w)), d) and d <= e / 2 * (e / 2) for d in real) = by(hN(n), nn)
+                    d, hd = choose(ex)
+                    iv = L.conjD2(l2_diff_square(un, zin))
+                    uq: inner(H, u(n) - Z, u(n) - Z) == d = L.lebesgue_integral_unique(iv, L.conjD1(hd))
+                    dle: d <= e / 2 * (e / 2) = L.conjD2(hd)
+                    nsq: nnorm(V, u(n) - Z) * nnorm(V, u(n) - Z) == inner(H, u(n) - Z, u(n) - Z) = L.hilbert_norm_sq(isp, df)
+                    n0: 0 <= nnorm(V, u(n) - Z) = L.hilbert_norm_nonneg(isp, df)
+                    if e / 2 < nnorm(V, u(n) - Z):
+                        big: e / 2 < nnorm(V, u(n) - Z)
+                        h1: 0 <= e / 2 = linarith(h0)
+                        p1: e / 2 * (e / 2) <= e / 2 * nnorm(V, u(n) - Z) = L.real_le_lmul(h1, L.real_lt_imp_le(big))
+                        pos: 0 < nnorm(V, u(n) - Z) = linarith(big, h0)
+                        d0: 0 < nnorm(V, u(n) - Z) - e / 2 = linarith(big)
+                        d1: 0 < (nnorm(V, u(n) - Z) - e / 2) * nnorm(V, u(n) - Z) = L.real_lt_mul(d0, pos)
+                        d2: (nnorm(V, u(n) - Z) - e / 2) * nnorm(V, u(n) - Z) == nnorm(V, u(n) - Z) * nnorm(V, u(n) - Z) - e / 2 * nnorm(V, u(n) - Z) = ring
+                        p2: e / 2 * nnorm(V, u(n) - Z) < nnorm(V, u(n) - Z) * nnorm(V, u(n) - Z) = linarith(d1, d2)
+                        bot: false = linarith(p1, p2, nsq, uq, dle)
+                    nb: ~(e / 2 < nnorm(V, u(n) - Z)) = by(blast, bot)
+                    le: nnorm(V, u(n) - Z) <= e / 2 = linarith(nb)
+                    fin: nnorm(V, u(n) - Z) < e = linarith(le, h0)
+                t: implies(N <= n, nnorm(V, u(n) - Z) < e) = auto(fin)
+            al: all(implies(N <= n, nnorm(V, u(n) - Z) < e) for n in nat) = auto(t)
+            exn: any(all(implies(N <= n, nnorm(V, u(n) - Z) < e) for n in nat) for N in nat) = by(al, witness=N)
+        c0: implies(0 < e, any(all(implies(N <= n, nnorm(V, u(n) - Z) < e) for n in nat) for N in nat)) = auto(exn)
+    near: all(implies(0 < e, any(all(implies(N <= n, nnorm(V, u(n) - Z) < e) for n in nat) for N in nat)) for e in real) = auto(c0)
+    eq = L.banach_nlimit_sequentially(sv, inV, zV)
+    return by(eq, near)
+
+
+@theorem(theory='l2_spaces')
 def is_hilbert_l2_space(D: Set[Set[a]], m: "'a set ⇒ real"):
     "The square integrable functions of a measure are a Hilbert space (Riesz-Fischer)."
     h = given(is_measure(D, m))
@@ -461,93 +571,411 @@ def is_hilbert_l2_space(D: Set[Set[a]], m: "'a set ⇒ real"):
     for u in l2seqs:
         if ncauchy(V, u):
             cu: ncauchy(V, u)
-            cd = L.ncauchy_def(cu)
-            inV: all(u(n) in nset(V) for n in nat) = L.conjD1(cd)
-            cauV = L.conjD2(cd)
-            for n in nat:
-                i0: u(n) in nset(V) = inV
-                i1: u(n) in iset(H) = by(nv, i0)
-            mem: all(u(n) in iset(l2_space(D, m)) for n in nat) = auto(i1)
-            for ep in real:
-                if 0 < ep:
-                    epos: 0 < ep
-                    e = min(ep, real(1))
-                    e0: 0 < e = by(arith, epos)
-                    e1: e <= 1 = by(arith)
-                    e2: e <= ep = by(arith)
-                    cx = cauV(e)
-                    cy: any(all(implies(N <= i, implies(N <= j, nnorm(V, u(i) - u(j)) < e)) for i in nat for j in nat) for N in nat) = by(cx, e0)
-                    N, hN = choose(cy)
-                    for i in nat:
-                        for j in nat:
-                            if N <= i:
-                                ni: N <= i
-                                if N <= j:
-                                    nj: N <= j
-                                    ui: u(i) in iset(H) = mem
-                                    uj: u(j) in iset(H) = mem
-                                    df: u(i) - u(j) in iset(H) = L.hilbert_sub_in(isp, ui, uj)
-                                    nm: nnorm(V, u(i) - u(j)) < e = by(hN(i, j), ni, nj)
-                                    nsq: nnorm(V, u(i) - u(j)) * nnorm(V, u(i) - u(j)) == inner(H, u(i) - u(j), u(i) - u(j)) = L.hilbert_norm_sq(isp, df)
-                                    n0: 0 <= nnorm(V, u(i) - u(j)) = L.hilbert_norm_nonneg(isp, df)
-                                    n1: nnorm(V, u(i) - u(j)) <= 1 = linarith(nm, e1)
-                                    p1: nnorm(V, u(i) - u(j)) * nnorm(V, u(i) - u(j)) <= nnorm(V, u(i) - u(j)) * 1 = L.real_le_lmul(n0, n1)
-                                    p2: nnorm(V, u(i) - u(j)) * 1 == nnorm(V, u(i) - u(j)) = ring
-                                    lt: inner(H, u(i) - u(j), u(i) - u(j)) < ep = linarith(nsq, p1, p2, nm, e2)
-                                    iv = L.conjD2(l2_diff_square(ui, uj))
-                                    wit: any(has_lebesgue_integral(D, m, lambda w: (u(i, w) - u(j, w)) * (u(i, w) - u(j, w)), d) and d < ep for d in real) = by(L.conjI(iv, lt), witness=inner(H, u(i) - u(j), u(i) - u(j)))
-                            t: implies(N <= i, implies(N <= j, any(has_lebesgue_integral(D, m, lambda w: (u(i, w) - u(j, w)) * (u(i, w) - u(j, w)), d) and d < ep for d in real))) = auto(wit)
-                    al: all(implies(N <= i, implies(N <= j, any(has_lebesgue_integral(D, m, lambda w: (u(i, w) - u(j, w)) * (u(i, w) - u(j, w)), d) and d < ep for d in real))) for i in nat for j in nat) = auto(t)
-                    exn: any(all(implies(N <= i, implies(N <= j, any(has_lebesgue_integral(D, m, lambda w: (u(i, w) - u(j, w)) * (u(i, w) - u(j, w)), d) and d < ep for d in real))) for i in nat for j in nat) for N in nat) = by(al, witness=N)
-                c0: implies(0 < ep, any(all(implies(N <= i, implies(N <= j, any(has_lebesgue_integral(D, m, lambda w: (u(i, w) - u(j, w)) * (u(i, w) - u(j, w)), d) and d < ep for d in real))) for i in nat for j in nat) for N in nat)) = auto(exn)
-            cau: all(implies(0 < ep, any(all(implies(N <= i, implies(N <= j, any(has_lebesgue_integral(D, m, lambda w: (u(i, w) - u(j, w)) * (u(i, w) - u(j, w)), d) and d < ep for d in real))) for i in nat for j in nat) for N in nat)) for ep in real) = auto(c0)
-            lim = l2_cauchy_limit(h, mem, cau)
+            ci = l2_cauchy_integrals(h, cu)
+            mem = L.conjD1(ci)
+            lim = l2_cauchy_limit(h, mem, L.conjD2(ci))
             Z, hZ = choose(lim)
             zin: Z in iset(H) = L.conjD1(hZ)
-            conv = L.conjD1(L.conjD2(hZ))
             zV: Z in nset(V) = by(nv, zin)
-            for e in real:
-                if 0 < e:
-                    epos: 0 < e
-                    h0: 0 < e / 2 = linarith(epos)
-                    q0: 0 < e / 2 * (e / 2) = L.real_lt_mul(h0, h0)
-                    cx = conv(e / 2 * (e / 2))
-                    cy: any(all(implies(N <= n, any(has_lebesgue_integral(D, m, lambda w: (u(n, w) - Z(w)) * (u(n, w) - Z(w)), d) and d <= e / 2 * (e / 2) for d in real)) for n in nat) for N in nat) = by(cx, q0)
-                    N, hN = choose(cy)
-                    for n in nat:
-                        if N <= n:
-                            nn: N <= n
-                            un: u(n) in iset(H) = mem
-                            df: u(n) - Z in iset(H) = L.hilbert_sub_in(isp, un, zin)
-                            ex: any(has_lebesgue_integral(D, m, lambda w: (u(n, w) - Z(w)) * (u(n, w) - Z(w)), d) and d <= e / 2 * (e / 2) for d in real) = by(hN(n), nn)
-                            d, hd = choose(ex)
-                            iv = L.conjD2(l2_diff_square(un, zin))
-                            uq: inner(H, u(n) - Z, u(n) - Z) == d = L.lebesgue_integral_unique(iv, L.conjD1(hd))
-                            dle: d <= e / 2 * (e / 2) = L.conjD2(hd)
-                            nsq: nnorm(V, u(n) - Z) * nnorm(V, u(n) - Z) == inner(H, u(n) - Z, u(n) - Z) = L.hilbert_norm_sq(isp, df)
-                            n0: 0 <= nnorm(V, u(n) - Z) = L.hilbert_norm_nonneg(isp, df)
-                            if e / 2 < nnorm(V, u(n) - Z):
-                                big: e / 2 < nnorm(V, u(n) - Z)
-                                h1: 0 <= e / 2 = linarith(h0)
-                                p1: e / 2 * (e / 2) <= e / 2 * nnorm(V, u(n) - Z) = L.real_le_lmul(h1, L.real_lt_imp_le(big))
-                                pos: 0 < nnorm(V, u(n) - Z) = linarith(big, h0)
-                                d0: 0 < nnorm(V, u(n) - Z) - e / 2 = linarith(big)
-                                d1: 0 < (nnorm(V, u(n) - Z) - e / 2) * nnorm(V, u(n) - Z) = L.real_lt_mul(d0, pos)
-                                d2: (nnorm(V, u(n) - Z) - e / 2) * nnorm(V, u(n) - Z) == nnorm(V, u(n) - Z) * nnorm(V, u(n) - Z) - e / 2 * nnorm(V, u(n) - Z) = ring
-                                p2: e / 2 * nnorm(V, u(n) - Z) < nnorm(V, u(n) - Z) * nnorm(V, u(n) - Z) = linarith(d1, d2)
-                                bot: false = linarith(p1, p2, nsq, uq, dle)
-                            nb: ~(e / 2 < nnorm(V, u(n) - Z)) = by(blast, bot)
-                            le: nnorm(V, u(n) - Z) <= e / 2 = linarith(nb)
-                            fin: nnorm(V, u(n) - Z) < e = linarith(le, h0)
-                        t: implies(N <= n, nnorm(V, u(n) - Z) < e) = auto(fin)
-                    al: all(implies(N <= n, nnorm(V, u(n) - Z) < e) for n in nat) = auto(t)
-                    exn: any(all(implies(N <= n, nnorm(V, u(n) - Z) < e) for n in nat) for N in nat) = by(al, witness=N)
-                c0: implies(0 < e, any(all(implies(N <= n, nnorm(V, u(n) - Z) < e) for n in nat) for N in nat)) = auto(exn)
-            near: all(implies(0 < e, any(all(implies(N <= n, nnorm(V, u(n) - Z) < e) for n in nat) for N in nat)) for e in real) = auto(c0)
-            eq = L.banach_nlimit_sequentially(sv, inV, zV)
-            nl: nlimit(V, u, Z, sequentially) = by(eq, near)
+            nl: nlimit(V, u, Z, sequentially) = l2_nlimit_integrals(h, mem, zin, L.conjD1(L.conjD2(hZ)))
             fin2: any((l in nset(V)) and nlimit(V, u, l, sequentially) for l in l2funs) = by(L.conjI(zV, nl), witness=Z)
         imp: implies(ncauchy(V, u), any((l in nset(V)) and nlimit(V, u, l, sequentially) for l in l2funs)) = auto(fin2)
     all_: all(implies(ncauchy(V, u), any((l in nset(V)) and nlimit(V, u, l, sequentially) for l in l2funs)) for u in l2seqs) = auto(imp)
     bn: is_banach(V) = by(L.is_banach_def, L.conjI(sv, all_))
     return by(L.is_hilbert_def, L.conjI(isp, bn))
+
+
+# --- the functions of a smaller sigma algebra ------------------------------------------------------
+
+
+@theorem(theory='l2_spaces')
+def l2_le_abs(x: real):
+    show(x <= abs(x))
+    d: abs(x) == (x if 0 <= x else -x) = L.real_abs_def
+    if 0 <= x:
+        k: 0 <= x
+        i: (x if 0 <= x else -x) == x = L.if_P(k)
+        r1: x <= abs(x) = linarith(d, i)
+    else:
+        k: ~(0 <= x)
+        i: (x if 0 <= x else -x) == -x = L.if_not_P(k)
+        r2: x <= abs(x) = linarith(d, i, k)
+    return by(blast, r1, r2)
+
+
+@theorem(theory='l2_spaces')
+def l2_quotient_le(x: real, y: real):
+    hx, hp = given(0 < x, 1 <= x * y)
+    show(real(1) / x <= y)
+    l2_one: 0 < real(1) = L.real_lt_01
+    q: 0 < real(1) / x = L.real_lt_div(l2_one, hx)
+    nz: ~(x == 0) = linarith(hx)
+    e: x * (real(1) / x) == 1 = L.real_div_lmul(nz)
+    if y < real(1) / x:
+        big: y < real(1) / x
+        d0: 0 < real(1) / x - y = linarith(big)
+        d1: 0 < x * (real(1) / x - y) = L.real_lt_mul(hx, d0)
+        d2: x * (real(1) / x - y) == x * (real(1) / x) - x * y = ring
+        bot: false = linarith(d1, d2, e, hp)
+    nb: ~(y < real(1) / x) = by(blast, bot)
+    return linarith(nb)
+
+
+@theorem(theory='l2_spaces')
+def l2_rv_from_levels(F: Set[Set[a]], Z: Fn[a, real]):
+    "A function whose levels away from 0 are in a sigma algebra is measurable for it."
+    sg, lv = given(sigma_algebra(F), all(implies(0 < c, ({w for w in a if c <= Z(w)} in F) and ({w for w in a if Z(w) <= -c} in F)) for c in real))
+    show(random_var(F, Z))
+    sd = L.sigma_algebra_def(sg)
+    uin: Set[a].univ in F = L.conjD1(sd)
+    comp = L.conjD1(L.conjD2(sd))
+    uni = L.conjD2(L.conjD2(sd))
+    for c in real:
+        if c < 0:
+            neg: c < 0
+            mc: 0 < -c = linarith(neg)
+            l0: ({w for w in a if -c <= Z(w)} in F) and ({w for w in a if Z(w) <= -(-c)} in F) = by(lv, mc)
+            l1: {w for w in a if Z(w) <= -(-c)} in F = L.conjD2(l0)
+            for w in a:
+                m1: (w in {w for w in a if Z(w) <= -(-c)}) == (Z(w) <= -(-c)) = L.member_collect
+                m2: (w in {w for w in a if Z(w) <= c}) == (Z(w) <= c) = L.member_collect
+                eq: -(-c) == c = ring
+                m3: (w in {w for w in a if Z(w) <= -(-c)}) == (w in {w for w in a if Z(w) <= c}) = by(m1, m2, eq)
+            se: {w for w in a if Z(w) <= -(-c)} == {w for w in a if Z(w) <= c} = L.member_ext(m3)
+            r1: {w for w in a if Z(w) <= c} in F = by(se, l1)
+        else:
+            nn: ~(c < 0)
+            c0: 0 <= c = linarith(nn)
+
+            def S(n: nat):
+                return {w for w in a if c + real(1) / (real(n) + 1) <= Z(w)}
+
+            for n in nat:
+                np: 0 <= real(n) = L.real_pos
+                p1: 0 < real(n) + 1 = linarith(np)
+                o1: 0 < real(1) = L.real_lt_01
+                i1: 0 < real(1) / (real(n) + 1) = L.real_lt_div(o1, p1)
+                cp: 0 < c + real(1) / (real(n) + 1) = linarith(c0, i1)
+                l0: ({w for w in a if c + real(1) / (real(n) + 1) <= Z(w)} in F) and ({w for w in a if Z(w) <= -(c + real(1) / (real(n) + 1))} in F) = by(lv, cp)
+                sn: S(n) in F = L.conjD1(l0)
+            sns: all(S(n) in F for n in nat) = auto(sn)
+            un: {w for w in a if any(w in S(n) for n in nat)} in F = by(uni, sns)
+            cm: diff(Set[a].univ, {w for w in a if any(w in S(n) for n in nat)}) in F = by(comp, un)
+            for w in a:
+                m1: (w in diff(Set[a].univ, {w for w in a if any(w in S(n) for n in nat)})) == ((w in Set[a].univ) and ~(w in {w for w in a if any(w in S(n) for n in nat)})) = L.member_diff
+                m2: w in Set[a].univ = L.member_univ
+                m3: (w in {w for w in a if any(w in S(n) for n in nat)}) == any(w in S(n) for n in nat) = L.member_collect
+                m4: (w in {w for w in a if Z(w) <= c}) == (Z(w) <= c) = L.member_collect
+                for n in nat:
+                    m5: (w in S(n)) == (c + real(1) / (real(n) + 1) <= Z(w)) = L.member_collect
+                if Z(w) <= c:
+                    le: Z(w) <= c
+                    for n in nat:
+                        np: 0 <= real(n) = L.real_pos
+                        p1: 0 < real(n) + 1 = linarith(np)
+                        o1: 0 < real(1) = L.real_lt_01
+                        i1: 0 < real(1) / (real(n) + 1) = L.real_lt_div(o1, p1)
+                        no: ~(c + real(1) / (real(n) + 1) <= Z(w)) = linarith(le, i1)
+                        m6: (w in S(n)) == (c + real(1) / (real(n) + 1) <= Z(w)) = L.member_collect
+                        no2: ~(w in S(n)) = by(m6, no)
+                    nos: all(~(w in S(n)) for n in nat) = auto(no2)
+                    none: ~any(w in S(n) for n in nat) = by(blast, nos)
+                    k1: (w in diff(Set[a].univ, {w for w in a if any(w in S(n) for n in nat)})) == (w in {w for w in a if Z(w) <= c}) = by(auto, m1, m2, m3, m4, le, none)
+                else:
+                    gt: ~(Z(w) <= c)
+                    g1: 0 < Z(w) - c = linarith(gt)
+                    ar: any(real(1) / (Z(w) - c) <= real(n) for n in nat) = L.real_arch_simple
+                    n0, hn = choose(ar)
+                    np0: 0 <= real(n0) = L.real_pos
+                    p10: 0 < real(n0) + 1 = linarith(np0)
+                    big: real(1) / (Z(w) - c) <= real(n0) + 1 = linarith(hn)
+                    nz: ~(Z(w) - c == 0) = linarith(g1)
+                    q1: real(1) / (Z(w) - c) * (Z(w) - c) == 1 = L.real_div_rmul(nz)
+                    d0: 0 <= real(n0) + 1 - real(1) / (Z(w) - c) = linarith(big)
+                    gn: 0 <= Z(w) - c = linarith(g1)
+                    d1: 0 <= (real(n0) + 1 - real(1) / (Z(w) - c)) * (Z(w) - c) = L.real_le_mul(d0, gn)
+                    d2: (real(n0) + 1 - real(1) / (Z(w) - c)) * (Z(w) - c) == (real(n0) + 1) * (Z(w) - c) - real(1) / (Z(w) - c) * (Z(w) - c) = ring
+                    k3: real(1) <= (real(n0) + 1) * (Z(w) - c) = linarith(d1, d2, q1)
+                    small: real(1) / (real(n0) + 1) <= Z(w) - c = l2_quotient_le(p10, k3)
+                    le2: c + real(1) / (real(n0) + 1) <= Z(w) = linarith(small)
+                    in0: w in S(n0) = by(auto, m5, le2)
+                    some: any(w in S(n) for n in nat) = by(in0, witness=n0)
+                    k2: (w in diff(Set[a].univ, {w for w in a if any(w in S(n) for n in nat)})) == (w in {w for w in a if Z(w) <= c}) = by(auto, m1, m2, m3, m4, gt, some)
+                k: (w in diff(Set[a].univ, {w for w in a if any(w in S(n) for n in nat)})) == (w in {w for w in a if Z(w) <= c}) = by(blast, k1, k2)
+            se: diff(Set[a].univ, {w for w in a if any(w in S(n) for n in nat)}) == {w for w in a if Z(w) <= c} = L.member_ext(k)
+            r2: {w for w in a if Z(w) <= c} in F = by(se, cm)
+        r: {w for w in a if Z(w) <= c} in F = by(blast, r1, r2)
+    return by(L.random_var_def, r)
+
+
+@theorem(theory='l2_spaces')
+def l2_sub_measure(D: Set[Set[a]], m: "'a set ⇒ real", F: Set[Set[a]]):
+    "The sets of finite measure of a smaller sigma algebra are a measure, and the algebra is measurable for it."
+    h, sg, sub = given(is_measure(D, m), sigma_algebra(F), all(implies(A in F, A in measurable_sets(D)) for A in l2sets))
+    show(measure_on(F, F & D, m) and is_measure(F & D, m) and all(implies(A in F, A in measurable_sets(F & D)) for A in l2sets))
+    mm = L.measure_on_measurable_sets(h)
+    mo: measure_on(F, F & D, m) = L.measure_on_sub(mm, sg, sub)
+    g: is_measure(F & D, m) = L.conjD1(L.measure_on_parts(mo))
+    for A in l2sets:
+        if A in F:
+            aF: A in F
+            aM: A in measurable_sets(D) = by(sub, aF)
+            am: all(implies(B in D, A & B in D) for B in l2sets) = by(L.measure_measurable_in, aM)
+            for B in l2sets:
+                if B in F & D:
+                    bE: B in F & D
+                    mem: (B in F & D) == ((B in F) and (B in D)) = L.member_inter_iff
+                    bF: B in F = by(auto, mem, bE)
+                    bD: B in D = by(auto, mem, bE)
+                    iF: A & B in F = L.measure_sigma_inter(sg, aF, bF)
+                    iD: A & B in D = by(am, bD)
+                    mem2: (A & B in F & D) == ((A & B in F) and (A & B in D)) = L.member_inter_iff
+                    iE: A & B in F & D = by(auto, mem2, iF, iD)
+                c: implies(B in F & D, A & B in F & D) = auto(iE)
+            cs: all(implies(B in F & D, A & B in F & D) for B in l2sets) = auto(c)
+            res: A in measurable_sets(F & D) = by(L.measure_measurable_in, cs)
+        t: implies(A in F, A in measurable_sets(F & D)) = auto(res)
+    ts: all(implies(A in F, A in measurable_sets(F & D)) for A in l2sets) = auto(t)
+    return L.conjI(mo, L.conjI(g, ts))
+
+
+@theorem(theory='l2_spaces')
+def l2_sub_integral(D: Set[Set[a]], m: "'a set ⇒ real", F: Set[Set[a]], X: Fn[a, real], r: real):
+    "For a measurable function of the smaller algebra the two integrals agree."
+    h, sg, sub, rv = given(is_measure(D, m), sigma_algebra(F), all(implies(A in F, A in measurable_sets(D)) for A in l2sets), random_var(F, X))
+    show(has_lebesgue_integral(D, m, X, r) == has_lebesgue_integral(F & D, m, X, r))
+    mm = L.measure_on_measurable_sets(h)
+    p = l2_sub_measure(h, sg, sub)
+    mo: measure_on(F, F & D, m) = L.conjD1(p)
+    g: is_measure(F & D, m) = L.conjD1(L.conjD2(p))
+    e1: has_integral_on(measurable_sets(D), D, m, X, r) == has_integral_on(F, F & D, m, X, r) = L.has_integral_on_sub(mm, sg, sub, rv)
+    e2: has_integral_on(measurable_sets(D), D, m, X, r) == has_lebesgue_integral(D, m, X, r) = L.has_integral_on_measurable_sets
+    for A in l2sets:
+        if A in F & D:
+            y: A in F & D
+            mem: (A in F & D) == ((A in F) and (A in D)) = L.member_inter_iff
+            yD: A in D = by(auto, mem, y)
+        in1: implies(A in F & D, A in D) = auto(yD)
+        ek: m(A) == m(A) = L.eq_refl
+        ag: implies(A in F & D, m(A) == m(A)) = auto(ek)
+    ins: all(implies(A in F & D, A in D) for A in l2sets) = auto(in1)
+    ags: all(implies(A in F & D, m(A) == m(A)) for A in l2sets) = auto(ag)
+    if has_lebesgue_integral(D, m, X, r):
+        x: has_lebesgue_integral(D, m, X, r)
+        x1: has_integral_on(F, F & D, m, X, r) = by(e1, e2, x)
+        f1: has_lebesgue_integral(F & D, m, X, r) = L.conjD2(L.conjD2(L.has_integral_on_parts(x1)))
+    if has_lebesgue_integral(F & D, m, X, r):
+        y: has_lebesgue_integral(F & D, m, X, r)
+        b1: has_lebesgue_integral(D, m, X, r) = L.ae_integral_extend(h, ins, ags, y)
+    return by(blast, f1, b1)
+
+
+@theorem(theory='l2_spaces')
+def l2_sub_mem(D: Set[Set[a]], m: "'a set ⇒ real", F: Set[Set[a]], X: Fn[a, real]):
+    "A function of L2 that is measurable for the smaller algebra is in L2 of the smaller measure."
+    h, sg, sub, mem, rv = given(is_measure(D, m), sigma_algebra(F), all(implies(A in F, A in measurable_sets(D)) for A in l2sets), X in iset(l2_space(D, m)), random_var(F, X))
+    show(X in iset(l2_space(F & D, m)))
+    px: random_var(measurable_sets(D), X) and any(has_lebesgue_integral(D, m, lambda w: X(w) * X(w), r) for r in real) = by(l2_mem(D, m, X), mem)
+    p, hp = choose(L.conjD2(px))
+    rv2: random_var(F, lambda w: X(w) * X(w)) = L.rv_square(sg, rv)
+    q = l2_sub_measure(h, sg, sub)
+    fm = L.conjD2(L.conjD2(q))
+    rvE: random_var(measurable_sets(F & D), X) = L.cond_rv_larger(rv, fm)
+    e: has_lebesgue_integral(D, m, lambda w: X(w) * X(w), p) == has_lebesgue_integral(F & D, m, lambda w: X(w) * X(w), p) = l2_sub_integral(h, sg, sub, rv2)
+    hq: has_lebesgue_integral(F & D, m, lambda w: X(w) * X(w), p) = by(e, hp)
+    return l2_mem_intro(rvE, hq)
+
+
+@theorem(theory='l2_spaces')
+def l2_neg_le_abs(x: real):
+    show(-x <= abs(x))
+    d: abs(x) == (x if 0 <= x else -x) = L.real_abs_def
+    if 0 <= x:
+        k: 0 <= x
+        i: (x if 0 <= x else -x) == x = L.if_P(k)
+        r1: -x <= abs(x) = linarith(d, i, k)
+    else:
+        k: ~(0 <= x)
+        i: (x if 0 <= x else -x) == -x = L.if_not_P(k)
+        r2: -x <= abs(x) = linarith(d, i)
+    return by(blast, r1, r2)
+
+
+@theorem(theory='l2_spaces')
+def l2_sub_levels(D: Set[Set[a]], m: "'a set ⇒ real", F: Set[Set[a]], Z: Fn[a, real]):
+    "A function of L2 of the smaller measure is measurable for the smaller algebra."
+    h, sg, sub, mem = given(is_measure(D, m), sigma_algebra(F), all(implies(A in F, A in measurable_sets(D)) for A in l2sets), Z in iset(l2_space(F & D, m)))
+    show(random_var(F, Z))
+    E = F & D
+    q = l2_sub_measure(h, sg, sub)
+    g: is_measure(F & D, m) = L.conjD1(L.conjD2(q))
+    pz: random_var(measurable_sets(F & D), Z) and any(has_lebesgue_integral(F & D, m, lambda w: Z(w) * Z(w), r) for r in real) = by(l2_mem(F & D, m, Z), mem)
+    p, hp = choose(L.conjD2(pz))
+    rvZ: random_var(measurable_sets(F & D), Z) = L.conjD1(pz)
+    sgE = L.sigma_algebra_measurable_sets(g)
+    for w in a:
+        nn: 0 <= Z(w) * Z(w) = L.real_le_square
+        ab: abs(Z(w) * Z(w)) == Z(w) * Z(w) = L.real_abs_pos_eq(nn)
+        ab2: Z(w) * Z(w) == abs(Z(w) * Z(w)) = linarith(ab)
+    rf: p == p = L.eq_refl
+    ha: has_lebesgue_integral(F & D, m, lambda w: abs(Z(w) * Z(w)), p) = L.lint_same(hp, ab2, rf)
+    for c in real:
+        if 0 < c:
+            cp: 0 < c
+            cc: 0 < c * c = L.real_lt_mul(cp, cp)
+            mk = L.markov_inequality(ha, cc)
+            big: {w for w in a if c * c <= abs(Z(w) * Z(w))} in F & D = L.conjD1(mk)
+            up: {w for w in a if c <= Z(w)} in measurable_sets(F & D) = L.rv_ge(sgE, rvZ)
+            dn: {w for w in a if Z(w) <= -c} in measurable_sets(F & D) = L.rv_le(rvZ)
+            au: all(implies(B in F & D, {w for w in a if c <= Z(w)} & B in F & D) for B in l2sets) = by(L.measure_measurable_in, up)
+            ad: all(implies(B in F & D, {w for w in a if Z(w) <= -c} & B in F & D) for B in l2sets) = by(L.measure_measurable_in, dn)
+            iu: {w for w in a if c <= Z(w)} & {w for w in a if c * c <= abs(Z(w) * Z(w))} in F & D = by(au, big)
+            idn: {w for w in a if Z(w) <= -c} & {w for w in a if c * c <= abs(Z(w) * Z(w))} in F & D = by(ad, big)
+            for w in a:
+                m1: (w in {w for w in a if c <= Z(w)}) == (c <= Z(w)) = L.member_collect
+                m2: (w in {w for w in a if Z(w) <= -c}) == (Z(w) <= -c) = L.member_collect
+                m3: (w in {w for w in a if c * c <= abs(Z(w) * Z(w))}) == (c * c <= abs(Z(w) * Z(w))) = L.member_collect
+                m4: (w in {w for w in a if c <= Z(w)} & {w for w in a if c * c <= abs(Z(w) * Z(w))}) == ((w in {w for w in a if c <= Z(w)}) and (w in {w for w in a if c * c <= abs(Z(w) * Z(w))})) = L.member_inter_iff
+                m5: (w in {w for w in a if Z(w) <= -c} & {w for w in a if c * c <= abs(Z(w) * Z(w))}) == ((w in {w for w in a if Z(w) <= -c}) and (w in {w for w in a if c * c <= abs(Z(w) * Z(w))})) = L.member_inter_iff
+                lv: (c * c <= abs(Z(w) * Z(w))) == (c <= abs(Z(w))) = l2_square_level(cp, t=Z(w))
+                ad1: abs(Z(w)) == (Z(w) if 0 <= Z(w) else -Z(w)) = L.real_abs_def
+                zu: Z(w) <= abs(Z(w)) = l2_le_abs(Z(w))
+                if c <= Z(w):
+                    k: c <= Z(w)
+                    k1: c <= abs(Z(w)) = linarith(k, zu)
+                    s1: (w in {w for w in a if c <= Z(w)} & {w for w in a if c * c <= abs(Z(w) * Z(w))}) == (w in {w for w in a if c <= Z(w)}) = by(auto, m1, m3, m4, lv, k, k1)
+                else:
+                    k: ~(c <= Z(w))
+                    s2: (w in {w for w in a if c <= Z(w)} & {w for w in a if c * c <= abs(Z(w) * Z(w))}) == (w in {w for w in a if c <= Z(w)}) = by(auto, m1, m4, k)
+                su: (w in {w for w in a if c <= Z(w)} & {w for w in a if c * c <= abs(Z(w) * Z(w))}) == (w in {w for w in a if c <= Z(w)}) = by(blast, s1, s2)
+                nl: -Z(w) <= abs(Z(w)) = l2_neg_le_abs(Z(w))
+                if Z(w) <= -c:
+                    k: Z(w) <= -c
+                    k1: c <= abs(Z(w)) = linarith(k, nl)
+                    t1: (w in {w for w in a if Z(w) <= -c} & {w for w in a if c * c <= abs(Z(w) * Z(w))}) == (w in {w for w in a if Z(w) <= -c}) = by(auto, m2, m3, m5, lv, k, k1)
+                else:
+                    k: ~(Z(w) <= -c)
+                    t2: (w in {w for w in a if Z(w) <= -c} & {w for w in a if c * c <= abs(Z(w) * Z(w))}) == (w in {w for w in a if Z(w) <= -c}) = by(auto, m2, m5, k)
+                sd: (w in {w for w in a if Z(w) <= -c} & {w for w in a if c * c <= abs(Z(w) * Z(w))}) == (w in {w for w in a if Z(w) <= -c}) = by(blast, t1, t2)
+            eu: {w for w in a if c <= Z(w)} & {w for w in a if c * c <= abs(Z(w) * Z(w))} == {w for w in a if c <= Z(w)} = L.member_ext(su)
+            ed: {w for w in a if Z(w) <= -c} & {w for w in a if c * c <= abs(Z(w) * Z(w))} == {w for w in a if Z(w) <= -c} = L.member_ext(sd)
+            uE: {w for w in a if c <= Z(w)} in F & D = by(eu, iu)
+            dE: {w for w in a if Z(w) <= -c} in F & D = by(ed, idn)
+            mu: ({w for w in a if c <= Z(w)} in F & D) == (({w for w in a if c <= Z(w)} in F) and ({w for w in a if c <= Z(w)} in D)) = L.member_inter_iff
+            md: ({w for w in a if Z(w) <= -c} in F & D) == (({w for w in a if Z(w) <= -c} in F) and ({w for w in a if Z(w) <= -c} in D)) = L.member_inter_iff
+            uF: {w for w in a if c <= Z(w)} in F = by(auto, mu, uE)
+            dF: {w for w in a if Z(w) <= -c} in F = by(auto, md, dE)
+            both: ({w for w in a if c <= Z(w)} in F) and ({w for w in a if Z(w) <= -c} in F) = L.conjI(uF, dF)
+        imp: implies(0 < c, ({w for w in a if c <= Z(w)} in F) and ({w for w in a if Z(w) <= -c} in F)) = auto(both)
+    lvs: all(implies(0 < c, ({w for w in a if c <= Z(w)} in F) and ({w for w in a if Z(w) <= -c} in F)) for c in real) = auto(imp)
+    return l2_rv_from_levels(sg, lvs)
+
+
+@theorem(theory='l2_spaces')
+def l2_measurable_complete(D: Set[Set[a]], m: "'a set ⇒ real", F: Set[Set[a]]):
+    "The functions of L2 that are measurable for a smaller sigma algebra are a complete set."
+    h, sg, sub = given(is_measure(D, m), sigma_algebra(F), all(implies(A in F, A in measurable_sets(D)) for A in l2sets))
+    show(ncomplete_in(inner_nspace(l2_space(D, m)), {X for X in l2funs if (X in iset(l2_space(D, m))) and random_var(F, X)}))
+    C = {X for X in l2funs if (X in iset(l2_space(D, m))) and random_var(F, X)}
+    H = l2_space(D, m)
+    V = inner_nspace(H)
+    isp: is_ispace(H) = is_ispace_l2_space(h)
+    nv: nset(V) == iset(H) = L.hilbert_nset(H)
+    q = l2_sub_measure(h, sg, sub)
+    g: is_measure(F & D, m) = L.conjD1(L.conjD2(q))
+    fm = L.conjD2(L.conjD2(q))
+    for X in l2funs:
+        mc: (X in C) == ((X in iset(l2_space(D, m))) and random_var(F, X)) = L.member_collect
+        if X in C:
+            xc: X in C
+            xp: (X in iset(l2_space(D, m))) and random_var(F, X) = by(mc, xc)
+            xh: X in iset(H) = L.conjD1(xp)
+            xv: X in nset(V) = by(nv, xh)
+        sb: implies(X in C, X in nset(V)) = auto(xv)
+    sbs: all(implies(X in C, X in nset(V)) for X in l2funs) = auto(sb)
+    subs: C <= nset(V) = by(L.subset_def, sbs)
+    for u in l2seqs:
+        if ncauchy(V, u):
+            cu: ncauchy(V, u)
+            if all(u(n) in C for n in nat):
+                uc: all(u(n) in C for n in nat)
+                ci = l2_cauchy_integrals(h, cu)
+                mem = L.conjD1(ci)
+                cau = L.conjD2(ci)
+                for n in nat:
+                    mc: (u(n) in C) == ((u(n) in iset(l2_space(D, m))) and random_var(F, u(n))) = L.member_collect
+                    un: u(n) in C = uc
+                    up: (u(n) in iset(l2_space(D, m))) and random_var(F, u(n)) = by(mc, un)
+                    urv: random_var(F, u(n)) = L.conjD2(up)
+                    um: u(n) in iset(l2_space(D, m)) = mem
+                    ue: u(n) in iset(l2_space(F & D, m)) = l2_sub_mem(h, sg, sub, um, urv)
+                urvs: all(random_var(F, u(n)) for n in nat) = auto(urv)
+                ues: all(u(n) in iset(l2_space(F & D, m)) for n in nat) = auto(ue)
+                for ep in real:
+                    if 0 < ep:
+                        epos: 0 < ep
+                        N, hN = choose(cau(ep))
+                        for i in nat:
+                            for j in nat:
+                                if N <= i:
+                                    ni: N <= i
+                                    if N <= j:
+                                        nj: N <= j
+                                        ex: any(has_lebesgue_integral(D, m, lambda w: (u(i, w) - u(j, w)) * (u(i, w) - u(j, w)), d) and d < ep for d in real) = by(hN(i, j), ni, nj)
+                                        d, hd = choose(ex)
+                                        ri: random_var(F, u(i)) = urvs
+                                        rj: random_var(F, u(j)) = urvs
+                                        rd: random_var(F, lambda w: u(i, w) - u(j, w)) = L.rv_sub(sg, ri, rj)
+                                        rs: random_var(F, lambda w: (u(i, w) - u(j, w)) * (u(i, w) - u(j, w))) = L.rv_square(sg, rd)
+                                        e: has_lebesgue_integral(D, m, lambda w: (u(i, w) - u(j, w)) * (u(i, w) - u(j, w)), d) == has_lebesgue_integral(F & D, m, lambda w: (u(i, w) - u(j, w)) * (u(i, w) - u(j, w)), d) = l2_sub_integral(h, sg, sub, rs)
+                                        hd1 = L.conjD1(hd)
+                                        ie: has_lebesgue_integral(F & D, m, lambda w: (u(i, w) - u(j, w)) * (u(i, w) - u(j, w)), d) = by(e, hd1)
+                                        wit: any(has_lebesgue_integral(F & D, m, lambda w: (u(i, w) - u(j, w)) * (u(i, w) - u(j, w)), d) and d < ep for d in real) = by(L.conjI(ie, L.conjD2(hd)), witness=d)
+                                t: implies(N <= i, implies(N <= j, any(has_lebesgue_integral(F & D, m, lambda w: (u(i, w) - u(j, w)) * (u(i, w) - u(j, w)), d) and d < ep for d in real))) = auto(wit)
+                        al: all(implies(N <= i, implies(N <= j, any(has_lebesgue_integral(F & D, m, lambda w: (u(i, w) - u(j, w)) * (u(i, w) - u(j, w)), d) and d < ep for d in real))) for i in nat for j in nat) = auto(t)
+                        exn: any(all(implies(N <= i, implies(N <= j, any(has_lebesgue_integral(F & D, m, lambda w: (u(i, w) - u(j, w)) * (u(i, w) - u(j, w)), d) and d < ep for d in real))) for i in nat for j in nat) for N in nat) = by(al, witness=N)
+                    c0: implies(0 < ep, any(all(implies(N <= i, implies(N <= j, any(has_lebesgue_integral(F & D, m, lambda w: (u(i, w) - u(j, w)) * (u(i, w) - u(j, w)), d) and d < ep for d in real))) for i in nat for j in nat) for N in nat)) = auto(exn)
+                cauE: all(implies(0 < ep, any(all(implies(N <= i, implies(N <= j, any(has_lebesgue_integral(F & D, m, lambda w: (u(i, w) - u(j, w)) * (u(i, w) - u(j, w)), d) and d < ep for d in real))) for i in nat for j in nat) for N in nat)) for ep in real) = auto(c0)
+                lim = l2_cauchy_limit(g, ues, cauE)
+                Z, hZ = choose(lim)
+                zE: Z in iset(l2_space(F & D, m)) = L.conjD1(hZ)
+                conv = L.conjD1(L.conjD2(hZ))
+                zF: random_var(F, Z) = l2_sub_levels(h, sg, sub, zE)
+                pz: random_var(measurable_sets(F & D), Z) and any(has_lebesgue_integral(F & D, m, lambda w: Z(w) * Z(w), r) for r in real) = by(l2_mem(F & D, m, Z), zE)
+                p, hp = choose(L.conjD2(pz))
+                zs: random_var(F, lambda w: Z(w) * Z(w)) = L.rv_square(sg, zF)
+                ez: has_lebesgue_integral(D, m, lambda w: Z(w) * Z(w), p) == has_lebesgue_integral(F & D, m, lambda w: Z(w) * Z(w), p) = l2_sub_integral(h, sg, sub, zs)
+                hzD: has_lebesgue_integral(D, m, lambda w: Z(w) * Z(w), p) = by(ez, hp)
+                rvD: random_var(measurable_sets(D), Z) = L.cond_rv_larger(zF, sub)
+                zD: Z in iset(H) = l2_mem_intro(rvD, hzD)
+                for ep in real:
+                    if 0 < ep:
+                        epos: 0 < ep
+                        cx = conv(ep)
+                        cy: any(all(implies(N <= n, any(has_lebesgue_integral(F & D, m, lambda w: (u(n, w) - Z(w)) * (u(n, w) - Z(w)), d) and d <= ep for d in real)) for n in nat) for N in nat) = by(cx, epos)
+                        N, hN = choose(cy)
+                        for n in nat:
+                            if N <= n:
+                                nn: N <= n
+                                ex: any(has_lebesgue_integral(F & D, m, lambda w: (u(n, w) - Z(w)) * (u(n, w) - Z(w)), d) and d <= ep for d in real) = by(hN(n), nn)
+                                d, hd = choose(ex)
+                                rn: random_var(F, u(n)) = urvs
+                                rd: random_var(F, lambda w: u(n, w) - Z(w)) = L.rv_sub(sg, rn, zF)
+                                rs: random_var(F, lambda w: (u(n, w) - Z(w)) * (u(n, w) - Z(w))) = L.rv_square(sg, rd)
+                                e: has_lebesgue_integral(D, m, lambda w: (u(n, w) - Z(w)) * (u(n, w) - Z(w)), d) == has_lebesgue_integral(F & D, m, lambda w: (u(n, w) - Z(w)) * (u(n, w) - Z(w)), d) = l2_sub_integral(h, sg, sub, rs)
+                                hd1 = L.conjD1(hd)
+                                ie: has_lebesgue_integral(D, m, lambda w: (u(n, w) - Z(w)) * (u(n, w) - Z(w)), d) = by(e, hd1)
+                                wit: any(has_lebesgue_integral(D, m, lambda w: (u(n, w) - Z(w)) * (u(n, w) - Z(w)), d) and d <= ep for d in real) = by(L.conjI(ie, L.conjD2(hd)), witness=d)
+                            t: implies(N <= n, any(has_lebesgue_integral(D, m, lambda w: (u(n, w) - Z(w)) * (u(n, w) - Z(w)), d) and d <= ep for d in real)) = auto(wit)
+                        al: all(implies(N <= n, any(has_lebesgue_integral(D, m, lambda w: (u(n, w) - Z(w)) * (u(n, w) - Z(w)), d) and d <= ep for d in real)) for n in nat) = auto(t)
+                        exn: any(all(implies(N <= n, any(has_lebesgue_integral(D, m, lambda w: (u(n, w) - Z(w)) * (u(n, w) - Z(w)), d) and d <= ep for d in real)) for n in nat) for N in nat) = by(al, witness=N)
+                    c1: implies(0 < ep, any(all(implies(N <= n, any(has_lebesgue_integral(D, m, lambda w: (u(n, w) - Z(w)) * (u(n, w) - Z(w)), d) and d <= ep for d in real)) for n in nat) for N in nat)) = auto(exn)
+                convD: all(implies(0 < ep, any(all(implies(N <= n, any(has_lebesgue_integral(D, m, lambda w: (u(n, w) - Z(w)) * (u(n, w) - Z(w)), d) and d <= ep for d in real)) for n in nat) for N in nat)) for ep in real) = auto(c1)
+                nl: nlimit(V, u, Z, sequentially) = l2_nlimit_integrals(h, mem, zD, convD)
+                mz: (Z in C) == ((Z in iset(l2_space(D, m))) and random_var(F, Z)) = L.member_collect
+                zC: Z in C = by(mz, L.conjI(zD, zF))
+                fin: any((l in C) and nlimit(V, u, l, sequentially) for l in l2funs) = by(L.conjI(zC, nl), witness=Z)
+            t2: implies(all(u(n) in C for n in nat), any((l in C) and nlimit(V, u, l, sequentially) for l in l2funs)) = auto(fin)
+        t1: implies(ncauchy(V, u), implies(all(u(n) in C for n in nat), any((l in C) and nlimit(V, u, l, sequentially) for l in l2funs))) = auto(t2)
+    ts: all(implies(ncauchy(V, u), implies(all(u(n) in C for n in nat), any((l in C) and nlimit(V, u, l, sequentially) for l in l2funs))) for u in l2seqs) = auto(t1)
+    return by(L.ncomplete_in_def, L.conjI(subs, ts))
