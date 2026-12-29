@@ -1820,6 +1820,464 @@ def measure_continuity_decreasing(D: Set[Set[a]], m: "'a set ⇒ real", T: Fn[na
     return L.conjI(cD, fin)
 
 
+
+
+@theorem(theory='convergence_theorems')
+def ae_min_limit(t: real):
+    "Truncations of a number increase to it."
+    t0 = given(0 <= t)
+    show(seq_lim(lambda n: min(t, real(n)), t))
+    K, hK = choose(L.real_arch_simple(x=t))
+    for n in nat:
+        if K <= n:
+            g: K <= n
+            g1: real(K) <= real(n) = by(L.real_of_nat_le, g)
+            ev: min(t, real(n)) == t = by(arith, hK, g1)
+        e: implies(K <= n, min(t, real(n)) == t) = auto
+    return L.seq_lim_eventually(e)
+
+
+@theorem(theory='convergence_theorems')
+def ae_abs_integrable(D: Set[Set[a]], m: "'a set ⇒ real", X: Fn[a, real], r: real):
+    "The absolute value of an integrable function is integrable."
+    hx = given(has_lebesgue_integral(D, m, X, r))
+    show(any(has_lebesgue_integral(D, m, lambda w: abs(X(w)), s) for s in real))
+    ex = L.lebesgue_integral_abs(hx)
+    s, hs = choose(ex)
+    h1: has_lebesgue_integral(D, m, lambda w: abs(X(w)), s) = L.conjD1(hs)
+    return by(h1, witness=s)
+
+
+@theorem(theory='convergence_theorems')
+def ae_truncation(D: Set[Set[a]], m: "'a set ⇒ real", Y: Fn[a, real], s: real, e: real):
+    "A nonnegative integrable function is close in integral to a bounded truncation of it."
+    hy, pos, ep = given(has_lebesgue_integral(D, m, Y, s), all(0 <= Y(w) for w in a), 0 < e)
+    show(any(any(has_lebesgue_integral(D, m, lambda w: min(Y(w), real(n)), t) and s - t <= e for t in real) for n in nat))
+    h = L.lint_measure(hy)
+    sg = L.sigma_algebra_measurable_sets(h)
+    ry = L.random_var_measurable_sets(hy)
+
+    def X(n: nat, w: a):
+        return min(Y(w), real(n))
+
+    for n in nat:
+        rc: random_var(measurable_sets(D), lambda w: real(n)) = L.rv_const(sg)
+        rx: random_var(measurable_sets(D), lambda w: X(n, w)) = L.rv_min(sg, ry, rc)
+        n0: 0 <= real(n) = linarith
+        for w in a:
+            p: 0 <= Y(w) = pos
+            up: X(n, w) <= Y(w) = by(arith)
+            lo: -Y(w) <= X(n, w) = by(arith, p, n0)
+        ex: any(has_lebesgue_integral(D, m, lambda w: X(n, w), t) for t in real) = L.lebesgue_integral_dominated(hy, rx, lo, up)
+    sk: any(all(has_lebesgue_integral(D, m, lambda w: X(n, w), p(n)) for n in nat) for p in coeffs) = by(L.skolem_thm, ex)
+    p, hp = choose(sk)
+    for n in nat:
+        for w in a:
+            py: 0 <= Y(w) = pos
+            n0: 0 <= real(n) = linarith
+            x0: 0 <= X(n, w) = by(arith, py, n0)
+            x1: X(n, w) <= Y(w) = by(arith)
+            ab: abs(X(n, w)) <= Y(w) = by(arith, x0, x1)
+    for w in a:
+        py: 0 <= Y(w) = pos
+        lim: seq_lim(lambda n: X(n, w), Y(w)) = L.ae_min_limit(py)
+    dc = L.lebesgue_integral_dominated_convergence(hp, hy, ab, lim, X=lambda n: lambda w: X(n, w), p=p, Y=Y, Z=Y)
+    z, hz = choose(dc)
+    iz: has_lebesgue_integral(D, m, Y, z) = L.conjD1(hz)
+    pz: seq_lim(p, z) = L.conjD2(hz)
+    zs: z == s = L.lebesgue_integral_unique(iz, hy)
+    ps: seq_lim(p, s) = L.seq_lim_value(pz, zs)
+    half: 0 < e = ep
+    N, near = choose(L.seq_lim_near(ps, ep))
+    o: N <= N = linarith
+    nr: abs(p(N) - s) < e = by(near, o)
+    le: s - p(N) <= e = by(arith, nr)
+    hN: has_lebesgue_integral(D, m, lambda w: X(N, w), p(N)) = hp
+    both = L.conjI(hN, le)
+    ex1: any(has_lebesgue_integral(D, m, lambda w: min(Y(w), real(N)), t) and s - t <= e for t in real) = by(both, witness=p(N))
+    return by(ex1, witness=N)
+
+
+@theorem(theory='convergence_theorems')
+def lebesgue_integral_absolutely_continuous(D: Set[Set[a]], m: "'a set ⇒ real", X: Fn[a, real], r: real, e: real):
+    "The integral of |X| over a set of small measure is small (absolute continuity of the integral)."
+    hx, ep = given(has_lebesgue_integral(D, m, X, r), 0 < e)
+    show(any(0 < d and all(implies(A in D, implies(m(A) <= d, any(has_lebesgue_integral(D, m, lambda w: abs(X(w)) if w in A else 0, t) and t <= e for t in real))) for A in sets) for d in real))
+    h = L.lint_measure(hx)
+    ex = L.ae_abs_integrable(hx)
+    s, hs = choose(ex)
+
+    def Y(w: a):
+        return abs(X(w))
+
+    hy: has_lebesgue_integral(D, m, lambda w: Y(w), s) = hs
+    for w in a:
+        py: 0 <= Y(w) = L.real_abs_pos
+    half: 0 < e / 2 = linarith(ep)
+    tr = L.ae_truncation(hy, py, half, Y=Y)
+    N, t1 = choose(tr)
+    t, ht = choose(t1)
+    iN: has_lebesgue_integral(D, m, lambda w: min(Y(w), real(N)), t) = L.conjD1(ht)
+    le: s - t <= e / 2 = L.conjD2(ht)
+    n0: 0 <= real(N) = linarith
+    n1: 0 < real(N) + 1 = linarith(n0)
+    d0: 0 < e / 2 / (real(N) + 1) = L.real_lt_div(half, n1)
+    for A in sets:
+        if A in D:
+            aD: A in D
+            if m(A) <= e / 2 / (real(N) + 1):
+                sm: m(A) <= e / 2 / (real(N) + 1)
+                aM: A in measurable_sets(D) = L.measure_measurable_finite(h, aD)
+                exr = L.lint_restrict(hy, aM)
+                u, hu = choose(exr)
+                ind = L.lebesgue_integral_indicator(h, aD, n0)
+
+                def W(w: a):
+                    return Y(w) if w in A else 0
+
+                def Z(w: a):
+                    return real(N) if w in A else 0
+
+                diffi = L.lebesgue_integral_sub(hy, iN)
+                su = L.lebesgue_integral_add(diffi, ind)
+                for w in a:
+                    py2: 0 <= Y(w) = py
+                    mn: min(Y(w), real(N)) <= Y(w) = by(arith)
+                    if w in A:
+                        y: w in A
+                        a1: W(w) == Y(w) = L.if_P1(y)
+                        a2: Z(w) == real(N) = L.if_P1(y)
+                        cmp: W(w) <= Y(w) - min(Y(w), real(N)) + Z(w) = by(arith, a1, a2, mn)
+                    else:
+                        y: ~(w in A)
+                        a1: W(w) == 0 = L.if_not_P1(y)
+                        a2: Z(w) == 0 = L.if_not_P1(y)
+                        cmp: W(w) <= Y(w) - min(Y(w), real(N)) + Z(w) = by(arith, a1, a2, mn)
+                iw: has_lebesgue_integral(D, m, lambda w: W(w), u) = hu
+                mono: u <= s - t + real(N) * m(A) = L.lebesgue_integral_mono(iw, su, cmp)
+                mg: 0 <= m(A) = L.measure_nonneg(h, aD)
+                k1: (real(N) + 1) * m(A) <= (real(N) + 1) * (e / 2 / (real(N) + 1)) = L.real_le_lmul(L.real_lt_le(n1), sm)
+                nz: ~(real(N) + 1 == 0) = linarith(n1)
+                k2: (real(N) + 1) * (e / 2 / (real(N) + 1)) == e / 2 = L.real_div_lmul(nz)
+                k3: real(N) * m(A) <= e / 2 = by(arith, k1, k2, mg)
+                ub: u <= e = by(arith, mono, le, k3)
+                both = L.conjI(iw, ub)
+                res: any(has_lebesgue_integral(D, m, lambda w: abs(X(w)) if w in A else 0, t) and t <= e for t in real) = by(both, witness=u)
+            step: implies(m(A) <= e / 2 / (real(N) + 1), any(has_lebesgue_integral(D, m, lambda w: abs(X(w)) if w in A else 0, t) and t <= e for t in real)) = res
+        fin: implies(A in D, implies(m(A) <= e / 2 / (real(N) + 1), any(has_lebesgue_integral(D, m, lambda w: abs(X(w)) if w in A else 0, t) and t <= e for t in real))) = step
+    allA: all(implies(A in D, implies(m(A) <= e / 2 / (real(N) + 1), any(has_lebesgue_integral(D, m, lambda w: abs(X(w)) if w in A else 0, t) and t <= e for t in real))) for A in sets) = fin
+    both2 = L.conjI(d0, allA)
+    return by(both2, witness=e / 2 / (real(N) + 1))
+
+
+@theorem(theory='convergence_theorems')
+def lebesgue_integral_tail(D: Set[Set[a]], m: "'a set ⇒ real", X: Fn[a, real], r: real, e: real):
+    "Outside a suitable set of finite measure the integral of |X| is small."
+    hx, ep = given(has_lebesgue_integral(D, m, X, r), 0 < e)
+    show(any(any((E in D) and has_lebesgue_integral(D, m, lambda w: 0 if w in E else abs(X(w)), t) and t <= e for t in real) for E in sets))
+    h = L.lint_measure(hx)
+    sg = L.sigma_algebra_measurable_sets(h)
+    ex = L.ae_abs_integrable(hx)
+    s, hs = choose(ex)
+
+    def Y(w: a):
+        return abs(X(w))
+
+    hy: has_lebesgue_integral(D, m, lambda w: Y(w), s) = hs
+    for w in a:
+        py: 0 <= Y(w) = L.real_abs_pos
+    d = L.has_lebesgue_integral_def(hy)
+    lv: level_sets(D, lambda w: Y(w)) = L.conjD1(L.conjD2(d))
+    ld: all(implies(0 < c, ({w for w in a if c <= Y(w)} in D) & ({w for w in a if Y(w) <= -c} in D)) for c in real) = L.level_sets_def(lv)
+
+    def E(n: nat):
+        return {w for w in a if 1 / (real(n) + 1) <= Y(w)}
+
+    for n in nat:
+        i: 0 < 1 / (real(n) + 1) = L.small_inverse_pos
+        l1: ({w for w in a if 1 / (real(n) + 1) <= Y(w)} in D) & ({w for w in a if Y(w) <= -(1 / (real(n) + 1))} in D) = by(ld, i)
+        eD: E(n) in D = L.conjD1(l1)
+
+    def V(n: nat, w: a):
+        return Y(w) if w in E(n) else 0
+
+    ry = L.random_var_measurable_sets(hy)
+    for n in nat:
+        eM: E(n) in measurable_sets(D) = L.measure_measurable_finite(h, eD)
+        rv: random_var(measurable_sets(D), lambda w: V(n, w)) = L.rv_restrict(sg, eM, ry)
+        for w in a:
+            py2: 0 <= Y(w) = py
+            if w in E(n):
+                y: w in E(n)
+                a1: V(n, w) == Y(w) = L.if_P1(y)
+                up: V(n, w) <= Y(w) = linarith(a1)
+                lo: -Y(w) <= V(n, w) = linarith(a1, py2)
+                ab: abs(V(n, w)) <= Y(w) = by(arith, a1, py2)
+            else:
+                y: ~(w in E(n))
+                a1: V(n, w) == 0 = L.if_not_P1(y)
+                up: V(n, w) <= Y(w) = linarith(a1, py2)
+                lo: -Y(w) <= V(n, w) = linarith(a1, py2)
+                ab: abs(V(n, w)) <= Y(w) = by(arith, a1, py2)
+        iv: any(has_lebesgue_integral(D, m, lambda w: V(n, w), t) for t in real) = L.lebesgue_integral_dominated(hy, rv, lo, up)
+    sk: any(all(has_lebesgue_integral(D, m, lambda w: V(n, w), p(n)) for n in nat) for p in coeffs) = by(L.skolem_thm, iv)
+    p, hp = choose(sk)
+    for w in a:
+        py2: 0 <= Y(w) = py
+        if 0 < Y(w):
+            pos: 0 < Y(w)
+            K, hK = choose(L.small_inverse(pos))
+            for n in nat:
+                if K <= n:
+                    g: K <= n
+                    t1: 1 / (real(n) + 1) < Y(w) = by(hK, g)
+                    t2: 1 / (real(n) + 1) <= Y(w) = linarith(t1)
+                    mc: (w in E(n)) == (1 / (real(n) + 1) <= Y(w)) = L.member_collect
+                    inE: w in E(n) = by(auto, mc, t2)
+                    ev: V(n, w) == Y(w) = L.if_P1(inE)
+                ev1: implies(K <= n, V(n, w) == Y(w)) = auto
+            lim: seq_lim(lambda n: V(n, w), Y(w)) = L.seq_lim_eventually(ev1)
+        else:
+            zc: ~(0 < Y(w))
+            yz: Y(w) == 0 = linarith(zc, py2)
+            for n in nat:
+                if w in E(n):
+                    y: w in E(n)
+                    a1: V(n, w) == Y(w) = L.if_P1(y)
+                    ev: V(n, w) == Y(w) = a1
+                else:
+                    y: ~(w in E(n))
+                    a1: V(n, w) == 0 = L.if_not_P1(y)
+                    ev: V(n, w) == Y(w) = linarith(a1, yz)
+                e0: implies(nat(0) <= n, V(n, w) == Y(w)) = auto
+            lim: seq_lim(lambda n: V(n, w), Y(w)) = L.seq_lim_eventually(e0)
+    dc = L.lebesgue_integral_dominated_convergence(hp, hy, ab, lim, X=lambda n: lambda w: V(n, w), p=p, Y=Y, Z=Y)
+    z, hz = choose(dc)
+    iz: has_lebesgue_integral(D, m, Y, z) = L.conjD1(hz)
+    pz: seq_lim(p, z) = L.conjD2(hz)
+    zs: z == s = L.lebesgue_integral_unique(iz, hy)
+    ps: seq_lim(p, s) = L.seq_lim_value(pz, zs)
+    N, near = choose(L.seq_lim_near(ps, ep))
+    o: N <= N = linarith
+    nr: abs(p(N) - s) < e = by(near, o)
+    le: s - p(N) <= e = by(arith, nr)
+    hN: has_lebesgue_integral(D, m, lambda w: V(N, w), p(N)) = hp
+    di = L.lebesgue_integral_sub(hy, hN)
+    for w in a:
+        if w in E(N):
+            y: w in E(N)
+            a1: V(N, w) == Y(w) = L.if_P1(y)
+            a2: (0 if w in E(N) else abs(X(w))) == 0 = L.if_P1(y)
+            q: Y(w) - V(N, w) == (0 if w in E(N) else abs(X(w))) = linarith(a1, a2)
+        else:
+            y: ~(w in E(N))
+            a1: V(N, w) == 0 = L.if_not_P1(y)
+            a2: (0 if w in E(N) else abs(X(w))) == abs(X(w)) = L.if_not_P1(y)
+            q: Y(w) - V(N, w) == (0 if w in E(N) else abs(X(w))) = linarith(a1, a2)
+    rf: s - p(N) == s - p(N) = L.eq_refl
+    out: has_lebesgue_integral(D, m, lambda w: 0 if w in E(N) else abs(X(w)), s - p(N)) = L.lint_same(di, q, rf)
+    eN: E(N) in D = eD
+    both = L.conjI(eN, L.conjI(out, le))
+    ex1: any((E(N) in D) and has_lebesgue_integral(D, m, lambda w: 0 if w in E(N) else abs(X(w)), t) and t <= e for t in real) = by(both, witness=s - p(N))
+    return by(ex1, witness=E(N))
+
+
+@theorem(theory='convergence_theorems')
+def lebesgue_integral_density(D: Set[Set[a]], m: "'a set ⇒ real", X: Fn[a, real], r: real):
+    "A nonnegative integrable function is the density of a measure on the measurable sets."
+    hx, pos = given(has_lebesgue_integral(D, m, X, r), all(0 <= X(w) for w in a))
+    show(is_measure(measurable_sets(D), lambda A: lebesgue_integral(D, m, lambda w: X(w) if w in A else 0)))
+    h = L.lint_measure(hx)
+    sg = L.sigma_algebra_measurable_sets(h)
+    M0 = measurable_sets(D)
+
+    def nu(A: Set[a]):
+        return lebesgue_integral(D, m, lambda w: X(w) if w in A else 0)
+
+    ry = L.random_var_measurable_sets(hx)
+    for A in sets:
+        if A in M0:
+            aM: A in M0
+            exr = L.lint_restrict(hx, aM)
+            u, hu = choose(exr)
+            v0: nu(A) == u = L.lebesgue_integral_eq(hu)
+            iA: has_lebesgue_integral(D, m, lambda w: X(w) if w in A else 0, nu(A)) = by(v0, hu)
+        has: implies(A in M0, has_lebesgue_integral(D, m, lambda w: X(w) if w in A else 0, nu(A))) = iA
+    z0 = L.measure_empty(h)
+    e0: 0 <= real(0) = linarith
+    ind = L.lebesgue_integral_indicator(h, L.conjD1(z0), e0)
+    c1: Set[a]() in M0 = L.cond_empty_in(sg)
+    for w in a:
+        ne: ~(w in Set[a]()) = L.member_empty
+        za: (real(0) if w in Set[a]() else 0) == 0 = L.if_not_P1(ne)
+        zb: (X(w) if w in Set[a]() else 0) == 0 = L.if_not_P1(ne)
+        iz: (real(0) if w in Set[a]() else 0) == (X(w) if w in Set[a]() else 0) = by(za, zb)
+    mz: real(0) * m(Set[a]()) == 0 = ring
+    zi: has_lebesgue_integral(D, m, lambda w: X(w) if w in Set[a]() else 0, 0) = L.lint_same(ind, iz, mz)
+    c2: nu(Set[a]()) == 0 = L.lebesgue_integral_eq(zi)
+    for A in sets:
+        if A in M0:
+            aM: A in M0
+            iA: has_lebesgue_integral(D, m, lambda w: X(w) if w in A else 0, nu(A)) = by(has, aM)
+            for w in a:
+                p: 0 <= X(w) = pos
+                if w in A:
+                    y: w in A
+                    a1: (X(w) if w in A else 0) == X(w) = L.if_P1(y)
+                    ne: ~(w in Set[a]()) = L.member_empty
+                    zb: (X(w) if w in Set[a]() else 0) == 0 = L.if_not_P1(ne)
+                    le: (X(w) if w in Set[a]() else 0) <= (X(w) if w in A else 0) = by(arith, a1, p, zb)
+                else:
+                    y: ~(w in A)
+                    a1: (X(w) if w in A else 0) == 0 = L.if_not_P1(y)
+                    ne: ~(w in Set[a]()) = L.member_empty
+                    zb: (X(w) if w in Set[a]() else 0) == 0 = L.if_not_P1(ne)
+                    le: (X(w) if w in Set[a]() else 0) <= (X(w) if w in A else 0) = by(arith, a1, zb)
+            ge: 0 <= nu(A) = L.lebesgue_integral_mono(zi, iA, le)
+        r3: implies(A in M0, 0 <= nu(A)) = ge
+    for A in sets:
+        for B in sets:
+            if A in M0:
+                if B in M0:
+                    aM: A in M0
+                    bM: B in M0
+                    dM: diff(A, B) in M0 = L.measure_sigma_diff(sg, aM, bM)
+            r4: implies(A in M0, implies(B in M0, diff(A, B) in M0)) = auto
+    for S in setseqs:
+        if all(S(n) in M0 for n in nat):
+            sM: all(S(n) in M0 for n in nat)
+            if all(all(all(implies((w in S(i)) & (w in S(j)), i == j) for w in a) for j in nat) for i in nat):
+                dj: all(all(all(implies((w in S(i)) & (w in S(j)), i == j) for w in a) for j in nat) for i in nat)
+                if any(all(psum(lambda n: nu(S(n)), k) <= b for k in nat) for b in real):
+                    bex: any(all(psum(lambda n: nu(S(n)), k) <= b for k in nat) for b in real)
+                    b, bd = choose(bex)
+                    U = {w for w in a if any(w in S(n) for n in nat)}
+                    for n in nat:
+                        sn: S(n) in M0 = sM
+                        em: {w for w in a if w in S(n)} in M0 = L.event_member(sn)
+                    uM0: {w for w in a if any(w in S(n) for n in nat)} in M0 = L.event_ex(sg, em)
+                    uM: U in M0 = uM0
+
+                    def T(n: nat, w: a):
+                        return X(w) if w in S(n) else 0
+
+                    for n in nat:
+                        sn: S(n) in M0 = sM
+                        iT: has_lebesgue_integral(D, m, lambda w: T(n, w), nu(S(n))) = by(has, sn)
+                        for w in a:
+                            p: 0 <= X(w) = pos
+                            if w in S(n):
+                                y: w in S(n)
+                                a1: T(n, w) == X(w) = L.if_P1(y)
+                                t0: 0 <= T(n, w) = linarith(a1, p)
+                            else:
+                                y: ~(w in S(n))
+                                a1: T(n, w) == 0 = L.if_not_P1(y)
+                                t0: 0 <= T(n, w) = linarith(a1)
+                            ab: T(n, w) == abs(T(n, w)) = by(arith, t0)
+                        rq: nu(S(n)) == nu(S(n)) = L.eq_refl
+                        aT: has_lebesgue_integral(D, m, lambda w: abs(T(n, w)), nu(S(n))) = L.lint_same(iT, ab, rq)
+
+                    def q(n: nat):
+                        return nu(S(n))
+
+                    ser = L.lebesgue_integral_series(h, iT, aT, bd, X=lambda n: lambda w: T(n, w), p=q, q=q, b=b)
+                    Z, s1 = choose(ser)
+                    z, s2 = choose(s1)
+                    iZ: has_lebesgue_integral(D, m, Z, z) = L.conjD1(s2)
+                    cv: almost_everywhere(D, m, lambda w: seq_lim(lambda k: psum(lambda n: T(n, w), k), Z(w)) and any(all(psum(lambda n: abs(T(n, w)), k) <= c for k in nat) for c in real)) = L.conjD1(L.conjD2(s2))
+                    pz: seq_lim(lambda k: psum(q, k), z) = L.conjD2(L.conjD2(s2))
+
+                    def Y(w: a):
+                        return X(w) if w in U else 0
+
+                    for w in a:
+                        def Q(k: nat):
+                            return w in S(k)
+
+                        for k in nat:
+                            if Q(k):
+                                qk: w in S(k)
+                                if any((i < k) and Q(i) for i in nat):
+                                    ee: any((i < k) and Q(i) for i in nat)
+                                    i, hi = choose(ee)
+                                    il: i < k = L.conjD1(hi)
+                                    iq: w in S(i) = L.conjD2(hi)
+                                    both: (w in S(i)) & (w in S(k)) = L.conjI(iq, qk)
+                                    ik: i == k = by(dj, both)
+                                    f: False = linarith(il, ik)
+                                nop: ~any((i < k) and Q(i) for i in nat) = by(f)
+                                cnd: Q(k) and ~any((i < k) and Q(i) for i in nat) = L.conjI(qk, nop)
+                                t1: T(k, w) == X(w) = L.if_P1(qk)
+                                t2: (X(w) if Q(k) and ~any((i < k) and Q(i) for i in nat) else 0) == X(w) = L.if_P1(cnd)
+                                te: T(k, w) == (X(w) if Q(k) and ~any((i < k) and Q(i) for i in nat) else 0) = by(t1, t2)
+                            else:
+                                nq: ~(w in S(k))
+                                ncnd: ~(Q(k) and ~any((i < k) and Q(i) for i in nat)) = by(taut, nq)
+                                t1: T(k, w) == 0 = L.if_not_P1(nq)
+                                t2: (X(w) if Q(k) and ~any((i < k) and Q(i) for i in nat) else 0) == 0 = L.if_not_P1(ncnd)
+                                te: T(k, w) == (X(w) if Q(k) and ~any((i < k) and Q(i) for i in nat) else 0) = by(t1, t2)
+                        for n in nat:
+                            for k in nat:
+                                if k < n:
+                                    tek: T(k, w) == (X(w) if Q(k) and ~any((i < k) and Q(i) for i in nat) else 0) = te
+                                ti: implies(k < n, T(k, w) == (X(w) if Q(k) and ~any((i < k) and Q(i) for i in nat) else 0)) = auto
+                            pc: psum(lambda k: T(k, w), n) == psum(lambda k: X(w) if Q(k) and ~any((i < k) and Q(i) for i in nat) else 0, n) = L.psum_cong(ti)
+                            pf: psum(lambda k: X(w) if Q(k) and ~any((i < k) and Q(i) for i in nat) else 0, n) == (X(w) if any((i < n) and Q(i) for i in nat) else 0) = L.psum_first
+                            pe: psum(lambda k: T(k, w), n) == (X(w) if any((i < n) and Q(i) for i in nat) else 0) = by(pc, pf)
+                        uw: (w in U) == any(w in S(n) for n in nat) = L.member_collect
+                        if w in U:
+                            y: w in U
+                            yy: Y(w) == X(w) = L.if_P1(y)
+                            ex: any(w in S(n) for n in nat) = by(auto, uw, y)
+                            j, hj = choose(ex)
+                            for n in nat:
+                                if Suc(j) <= n:
+                                    g: Suc(j) <= n
+                                    jn: j < n = linarith(g)
+                                    jj: (j < n) and Q(j) = L.conjI(jn, hj)
+                                    ej: any((i < n) and Q(i) for i in nat) = by(jj, witness=j)
+                                    v1: (X(w) if any((i < n) and Q(i) for i in nat) else 0) == X(w) = L.if_P1(ej)
+                                    ev: psum(lambda k: T(k, w), n) == Y(w) = by(pe, v1, yy)
+                                e1: implies(Suc(j) <= n, psum(lambda k: T(k, w), n) == Y(w)) = auto
+                            lm: seq_lim(lambda n: psum(lambda k: T(k, w), n), Y(w)) = L.seq_lim_eventually(e1)
+                        else:
+                            y: ~(w in U)
+                            yy: Y(w) == 0 = L.if_not_P1(y)
+                            for n in nat:
+                                if any((i < n) and Q(i) for i in nat):
+                                    ee: any((i < n) and Q(i) for i in nat)
+                                    i, hi = choose(ee)
+                                    ex: any(w in S(n) for n in nat) = by(L.conjD2(hi), witness=i)
+                                    wu: w in U = by(auto, uw, ex)
+                                    f: False = by(taut, wu, y)
+                                ne2: ~any((i < n) and Q(i) for i in nat) = by(f)
+                                v1: (X(w) if any((i < n) and Q(i) for i in nat) else 0) == 0 = L.if_not_P1(ne2)
+                                ev: psum(lambda k: T(k, w), n) == Y(w) = by(pe, v1, yy)
+                                e0b: implies(nat(0) <= n, psum(lambda k: T(k, w), n) == Y(w)) = auto
+                            lm: seq_lim(lambda n: psum(lambda k: T(k, w), n), Y(w)) = L.seq_lim_eventually(e0b)
+                    for w in a:
+                        if seq_lim(lambda k: psum(lambda n: T(n, w), k), Z(w)) and any(all(psum(lambda n: abs(T(n, w)), k) <= c for k in nat) for c in real):
+                            hh: seq_lim(lambda k: psum(lambda n: T(n, w), k), Z(w)) and any(all(psum(lambda n: abs(T(n, w)), k) <= c for k in nat) for c in real)
+                            l1: seq_lim(lambda k: psum(lambda n: T(n, w), k), Z(w)) = L.conjD1(hh)
+                            l2: seq_lim(lambda n: psum(lambda k: T(k, w), n), Y(w)) = lm
+                            eq: Z(w) == Y(w) = L.seq_lim_unique(l1, l2)
+                        imp: implies(seq_lim(lambda k: psum(lambda n: T(n, w), k), Z(w)) and any(all(psum(lambda n: abs(T(n, w)), k) <= c for k in nat) for c in real), Z(w) == Y(w)) = eq
+                    ze: almost_everywhere(D, m, lambda w: Z(w) == Y(w)) = L.ae_mono(cv, imp, R=lambda w: Z(w) == Y(w))
+                    rY: random_var(M0, lambda w: Y(w)) = L.rv_restrict(sg, uM, ry)
+                    iY: has_lebesgue_integral(D, m, lambda w: Y(w), z) = L.lebesgue_integral_ae_eq(iZ, rY, ze)
+                    iU: has_lebesgue_integral(D, m, lambda w: Y(w), nu(U)) = by(has, uM)
+                    zu: z == nu(U) = L.lebesgue_integral_unique(iY, iU)
+                    f1: seq_lim(lambda k: psum(q, k), nu(U)) = L.seq_lim_value(pz, zu)
+                    for k in nat:
+                        ek: psum(q, k) == psum(lambda n: nu(S(n)), k) = L.eq_refl
+                    fl: seq_lim(psum(lambda n: nu(S(n))), nu(U)) = L.seq_lim_same(f1, ek, v=psum(lambda n: nu(S(n))))
+                    res: (U in M0) & seq_lim(psum(lambda n: nu(S(n))), nu(U)) = L.conjI(uM, fl)
+        r5: implies(all(S(n) in M0 for n in nat), implies(all(all(all(implies((w in S(i)) & (w in S(j)), i == j) for w in a) for j in nat) for i in nat), implies(any(all(psum(lambda n: nu(S(n)), k) <= b for k in nat) for b in real), ({w for w in a if any(w in S(n) for n in nat)} in M0) & seq_lim(psum(lambda n: nu(S(n))), nu({w for w in a if any(w in S(n) for n in nat)}))))) = auto
+    all5 = L.conjI(c1, L.conjI(c2, L.conjI(r3, L.conjI(r4, r5))))
+    return by(auto, L.is_measure_def, all5)
+
+
 # The statements of the theorems above, each stored after the one before it.
 NEW = [
     ('completion_measure',
@@ -2123,4 +2581,50 @@ NEW = [
                '⟶ (∀n. T n ∈ D) ',
                '   ⟶ (∀n. ∀w. w ∈ T (Suc n) ⟶ w ∈ T n) ',
                '      ⟶ (∀w. w ∈ C ⟷ (∀n. w ∈ T n)) ⟶ C ∈ D ∧ seq_lim (λn. m (T n)) (m C)']}),
+    ('measure_continuity_decreasing',
+     {'name': 'ae_min_limit',
+      'ty': 'thm',
+      'vars': {'t': 'real'},
+      'prop': '0 ≤ t ⟶ seq_lim (λn. min t (of_nat n)) t'}),
+    ('ae_min_limit',
+     {'name': 'ae_abs_integrable',
+      'ty': 'thm',
+      'vars': {'D': "'a set set", 'X': "'a ⇒ real", 'm': "'a set ⇒ real", 'r': 'real'},
+      'prop': ['has_lebesgue_integral D m X r ',
+               '⟶ (∃s. has_lebesgue_integral D m (λw. abs (X w)) s)']}),
+    ('ae_abs_integrable',
+     {'name': 'ae_truncation',
+      'ty': 'thm',
+      'vars': {'D': "'a set set", 'Y': "'a ⇒ real", 'e': 'real', 'm': "'a set ⇒ real", 's': 'real'},
+      'prop': ['has_lebesgue_integral D m Y s ',
+               '⟶ (∀w. 0 ≤ Y w) ',
+               '   ⟶ 0 < e ',
+               '      ⟶ (∃n. ∃t. has_lebesgue_integral D m (λw. min (Y w) (of_nat n)) t ∧ s - t ≤ e)']}),
+    ('ae_truncation',
+     {'name': 'lebesgue_integral_absolutely_continuous',
+      'ty': 'thm',
+      'vars': {'D': "'a set set", 'X': "'a ⇒ real", 'e': 'real', 'm': "'a set ⇒ real", 'r': 'real'},
+      'prop': ['has_lebesgue_integral D m X r ',
+               '⟶ 0 < e ',
+               '   ⟶ (∃d. 0 < d ∧ ',
+               '         (∀A. A ∈ D ',
+               '            ⟶ m A ≤ d ',
+               '               ⟶ (∃t. has_lebesgue_integral D m (λw. if w ∈ A then abs (X w) else 0) t '
+               '∧ t ≤ e)))']}),
+    ('lebesgue_integral_absolutely_continuous',
+     {'name': 'lebesgue_integral_tail',
+      'ty': 'thm',
+      'vars': {'D': "'a set set", 'X': "'a ⇒ real", 'e': 'real', 'm': "'a set ⇒ real", 'r': 'real'},
+      'prop': ['has_lebesgue_integral D m X r ',
+               '⟶ 0 < e ',
+               '   ⟶ (∃E. ∃t. E ∈ D ∧ has_lebesgue_integral D m (λw. if w ∈ E then 0 else abs (X w)) t '
+               '∧ t ≤ e)']}),
+    ('lebesgue_integral_tail',
+     {'name': 'lebesgue_integral_density',
+      'ty': 'thm',
+      'vars': {'D': "'a set set", 'X': "'a ⇒ real", 'm': "'a set ⇒ real", 'r': 'real'},
+      'prop': ['has_lebesgue_integral D m X r ',
+               '⟶ (∀w. 0 ≤ X w) ',
+               '   ⟶ is_measure (measurable_sets D) ',
+               '        (λA. lebesgue_integral D m (λw. if w ∈ A then X w else 0))']}),
 ]
