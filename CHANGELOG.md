@@ -6,6 +6,12 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- Theory `cond_expectation`: conditional expectation for a probability. It has taking out what is known, the
+  conditional convergence theorems, Jensen, Hölder, Minkowski, orthogonality and the conditional variance,
+  and the formula for a countable partition.
+
 ## [0.5.0] - 2026-12-29
 
 Every theorem of the library now has a proof that replays or a certified import: 4,720 are proved,
