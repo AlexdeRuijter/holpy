@@ -1,6 +1,6 @@
 {"content": [
     {"attributes": ["hint_rewrite"], "name": "cos_pi_2", "num_gaps": 0, "proof": [
-        {"args": "pi / 2 - (x + pi / 2) = -x", "id": "0", "prevs": [], "rule": "real_norm", "th": "⊢ pi / 2 - (x + pi / 2) = -x"},
+        {"args": "pi / 2 - (x + pi / 2) = -x", "id": "0", "prevs": [], "rule": "real_ring", "th": "⊢ pi / 2 - (x + pi / 2) = -x"},
         {"args": "sin_neg, sin (-x) = -(sin x)", "id": "1", "prevs": [], "rule": "rewrite_goal", "th": "⊢ sin (-x) = -(sin x)"},
         {"args": "sin (pi / 2 - (x + pi / 2)) = -(sin x)", "id": "2", "prevs": ["0", "1"], "rule": "rewrite_goal_with_prev", "th": "⊢ sin (pi / 2 - (x + pi / 2)) = -(sin x)"},
         {"args": "cos_sin, cos (x + pi / 2) = -(sin x)", "id": "3", "prevs": ["2"], "rule": "rewrite_goal_sym", "th": "⊢ cos (x + pi / 2) = -(sin x)"}
@@ -200,7 +200,7 @@
         {"args": "i, nat", "id": "1", "prevs": [], "rule": "variable", "th": "⊢ _VAR i"},
         {"args": "¬((2::nat) = 0)", "id": "2", "prevs": [], "rule": "nat_const_ineq", "th": "⊢ ¬((2::nat) = 0)"},
         {"args": "div_mult, {m: (2::nat), n: i}", "id": "3", "prevs": ["2"], "rule": "apply_theorem_for", "th": "⊢ 2 * i DIV 2 = i"},
-        {"args": "-1 ^ i * x ^ (2 * i) * real_inverse (of_nat (fact (2 * i))) = -1 ^ i * real_inverse (of_nat (fact (2 * i))) * x ^ (2 * i)", "id": "4", "prevs": [], "rule": "real_norm", "th": "⊢ -1 ^ i * x ^ (2 * i) * real_inverse (of_nat (fact (2 * i))) = -1 ^ i * real_inverse (of_nat (fact (2 * i))) * x ^ (2 * i)"},
+        {"args": "-1 ^ i * x ^ (2 * i) * real_inverse (of_nat (fact (2 * i))) = -1 ^ i * real_inverse (of_nat (fact (2 * i))) * x ^ (2 * i)", "id": "4", "prevs": [], "rule": "real_ring", "th": "⊢ -1 ^ i * x ^ (2 * i) * real_inverse (of_nat (fact (2 * i))) = -1 ^ i * real_inverse (of_nat (fact (2 * i))) * x ^ (2 * i)"},
         {"args": "real_divide_def, -1 ^ i * x ^ (2 * i) / of_nat (fact (2 * i)) = -1 ^ i / of_nat (fact (2 * i)) * x ^ (2 * i)", "id": "5", "prevs": ["4"], "rule": "rewrite_goal", "th": "⊢ -1 ^ i * x ^ (2 * i) / of_nat (fact (2 * i)) = -1 ^ i / of_nat (fact (2 * i)) * x ^ (2 * i)"},
         {"args": "-1 ^ (2 * i DIV 2) * x ^ (2 * i) / of_nat (fact (2 * i)) = -1 ^ i / of_nat (fact (2 * i)) * x ^ (2 * i)", "id": "6", "prevs": ["3", "5"], "rule": "rewrite_goal_with_prev", "th": "⊢ -1 ^ (2 * i DIV 2) * x ^ (2 * i) / of_nat (fact (2 * i)) = -1 ^ i / of_nat (fact (2 * i)) * x ^ (2 * i)"},
         {"args": "real_add_rid, -1 ^ (2 * i DIV 2) * x ^ (2 * i) / of_nat (fact (2 * i)) + 0 = -1 ^ i / of_nat (fact (2 * i)) * x ^ (2 * i)", "id": "7", "prevs": ["6"], "rule": "rewrite_goal", "th": "⊢ -1 ^ (2 * i DIV 2) * x ^ (2 * i) / of_nat (fact (2 * i)) + 0 = -1 ^ i / of_nat (fact (2 * i)) * x ^ (2 * i)"},
@@ -262,7 +262,7 @@
         {"args": "real_pow_neg, -(1::real) ^ n = 1", "id": "18", "prevs": ["17"], "rule": "rewrite_goal", "th": "even n, ¬(n = 0) ⊢ -(1::real) ^ n = 1"},
         {"args": "a, real", "id": "19", "prevs": [], "rule": "variable", "th": "⊢ _VAR (a::real)"},
         {"args": "b, real", "id": "20", "prevs": [], "rule": "variable", "th": "⊢ _VAR (b::real)"},
-        {"args": "1 * real_inverse a * b = b * real_inverse a", "id": "21", "prevs": [], "rule": "real_norm", "th": "⊢ 1 * real_inverse a * b = b * real_inverse a"},
+        {"args": "1 * real_inverse a * b = b * real_inverse a", "id": "21", "prevs": [], "rule": "real_ring", "th": "⊢ 1 * real_inverse a * b = b * real_inverse a"},
         {"args": "real_divide_def, 1 / a * b = b / a", "id": "22", "prevs": ["21"], "rule": "rewrite_goal", "th": "even n, ¬(n = 0) ⊢ 1 / a * b = b / a"},
         {"args": "", "id": "23", "prevs": ["19", "20", "22"], "rule": "intros", "th": "even n, ¬(n = 0) ⊢ ∀a. ∀b. 1 / a * b = b / a"},
         {"args": "abs ((x1::real) - y) ≤ z", "id": "24", "prevs": [], "rule": "assume", "th": "abs ((x1::real) - y) ≤ z ⊢ abs ((x1::real) - y) ≤ z"},
@@ -317,7 +317,7 @@
         {"args": "real_pow_neg, -(1::real) ^ n = -1", "id": "14", "prevs": ["13"], "rule": "rewrite_goal", "th": "odd n ⊢ -(1::real) ^ n = -1"},
         {"args": "a, real", "id": "15", "prevs": [], "rule": "variable", "th": "⊢ _VAR (a::real)"},
         {"args": "b, real", "id": "16", "prevs": [], "rule": "variable", "th": "⊢ _VAR (b::real)"},
-        {"args": "-1 * real_inverse a * b = -(b * real_inverse a)", "id": "17", "prevs": [], "rule": "real_norm", "th": "⊢ -1 * real_inverse a * b = -(b * real_inverse a)"},
+        {"args": "-1 * real_inverse a * b = -(b * real_inverse a)", "id": "17", "prevs": [], "rule": "real_ring", "th": "⊢ -1 * real_inverse a * b = -(b * real_inverse a)"},
         {"args": "real_divide_def, -1 / a * b = -(b / a)", "id": "18", "prevs": ["17"], "rule": "rewrite_goal", "th": "odd n ⊢ -1 / a * b = -(b / a)"},
         {"args": "", "id": "19", "prevs": ["15", "16", "18"], "rule": "intros", "th": "odd n ⊢ ∀a. ∀b. -1 / a * b = -(b / a)"},
         {"args": "abs ((x1::real) - y) ≤ z", "id": "20", "prevs": [], "rule": "assume", "th": "abs ((x1::real) - y) ≤ z ⊢ abs ((x1::real) - y) ≤ z"},
@@ -352,7 +352,7 @@
         {"args": "", "id": "49", "prevs": ["0", "48"], "rule": "intros", "th": "⊢ odd n ⟶ sum ({0..n}) (λi. -1 ^ i / of_nat (fact (2 * i)) * x ^ (2 * i)) ≤ cos x"}
       ], "prop": "odd n ⟶ sum ({0..n}) (λi. -1 ^ i / of_nat (fact (2 * i)) * x ^ (2 * i)) ≤ cos x", "ty": "thm", "vars": {"n": "nat", "x": "real"}},
     {"attributes": ["hint_rewrite"], "name": "sin_pi_2", "num_gaps": 0, "proof": [
-        {"args": "pi / 2 - (x + pi / 2) = -x", "id": "0", "prevs": [], "rule": "real_norm", "th": "⊢ pi / 2 - (x + pi / 2) = -x"},
+        {"args": "pi / 2 - (x + pi / 2) = -x", "id": "0", "prevs": [], "rule": "real_ring", "th": "⊢ pi / 2 - (x + pi / 2) = -x"},
         {"args": "cos_neg, cos (-x) = cos x", "id": "1", "prevs": [], "rule": "rewrite_goal", "th": "⊢ cos (-x) = cos x"},
         {"args": "cos (pi / 2 - (x + pi / 2)) = cos x", "id": "2", "prevs": ["0", "1"], "rule": "rewrite_goal_with_prev", "th": "⊢ cos (pi / 2 - (x + pi / 2)) = cos x"},
         {"args": "sin_cos, sin (x + pi / 2) = cos x", "id": "3", "prevs": ["2"], "rule": "rewrite_goal_sym", "th": "⊢ sin (x + pi / 2) = cos x"}
@@ -364,7 +364,7 @@
         {"goal_id": "1", "method_name": "rewrite_goal", "sym": "false", "theorem": "cos_neg"}
       ], "ty": "thm", "vars": {"x": "real"}},
     {"attributes": ["hint_backward"], "name": "sin_derivatives", "num_gaps": 0, "proof": [
-        {"args": "x + (of_nat n * pi + pi) / 2 = x + of_nat n * pi / 2 + pi / 2", "id": "0", "prevs": [], "rule": "real_norm", "th": "⊢ x + (of_nat n * pi + pi) / 2 = x + of_nat n * pi / 2 + pi / 2"},
+        {"args": "x + (of_nat n * pi + pi) / 2 = x + of_nat n * pi / 2 + pi / 2", "id": "0", "prevs": [], "rule": "real_ring", "th": "⊢ x + (of_nat n * pi + pi) / 2 = x + of_nat n * pi / 2 + pi / 2"},
         {"args": "sin (x + (of_nat n * pi + pi) / 2) = sin (x + of_nat n * pi / 2 + pi / 2)", "id": "1", "prevs": ["0"], "rule": "rewrite_goal_with_prev", "th": "⊢ sin (x + (of_nat n * pi + pi) / 2) = sin (x + of_nat n * pi / 2 + pi / 2)"},
         {"args": "sin_pi_2, sin (x + (of_nat n * pi + pi) / 2) = cos (x + of_nat n * pi / 2)", "id": "2", "prevs": ["1"], "rule": "rewrite_goal_sym", "th": "⊢ sin (x + (of_nat n * pi + pi) / 2) = cos (x + of_nat n * pi / 2)"},
         {"args": "real_differentiable_id, {net: atreal x}", "id": "3", "prevs": [], "rule": "apply_theorem_for", "th": "⊢ real_differentiable (λx1. x1) (atreal x)"},

@@ -214,11 +214,11 @@ class LeanTest(unittest.TestCase):
                 if item["name"] == "submartingale_convergence":
                     item["prop"] = "b = 0"
             Path(d, "probability.json").write_text(json.dumps(data), "utf-8")
-            self.assertEqual("verified", trust._certificate("probability", "submartingale_convergence", "lean")[0])
+            self.assertEqual("verified", trust.certificate_status("probability", "submartingale_convergence", "lean")[0])
             with mock.patch.dict(basic.theory_cache, clear=True), mock.patch.object(
                     basic, "user_file", lambda n, *a, f=basic.user_file:
                     str(Path(d, "probability.json")) if n == "probability" else f(n, *a)):
-                self.assertEqual("stale", trust._certificate("probability", "submartingale_convergence", "lean")[0])
+                self.assertEqual("stale", trust.certificate_status("probability", "submartingale_convergence", "lean")[0])
         basic.load_theory("probability")
 
     def test_obligations_follow_definitions(self):

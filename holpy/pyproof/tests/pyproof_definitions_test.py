@@ -60,6 +60,19 @@ class DefinitionTest(ModuleTestCase):
         # the verdict comes from the reloaded proof: no oracle, no trusted macro anywhere
         self.assertFalse(any(v.trusted for v in verdicts.values()), verdicts)
 
+    def test_recheck_rejects_a_proof_that_still_has_a_hypothesis(self) -> None:
+        path = compile_module(defs, name="pp_defs").save(self.dir.name)
+        data = json.loads(path.read_text(encoding="utf-8"))
+        # "n = 0 ⊢ n = 0" has the stated proposition, but it does not prove it
+        data["content"].append({
+            "ty": "thm", "name": "all_zero", "vars": {"n": "nat"}, "prop": "n = 0",
+            "num_gaps": 0, "steps": [],
+            "proof": [{"id": "0", "rule": "assume", "args": "n = 0", "prevs": [], "th": ""}]})
+        path.write_text(json.dumps(data), encoding="utf-8")
+        refresh_paths()
+        with self.assertRaisesRegex(PyProofError, "all_zero"):
+            recheck_theory("pp_defs")
+
     def test_saved_names_are_citable_as_L_name_after_loading(self) -> None:
         compile_module(defs, name="pp_defs").save(self.dir.name)
         refresh_paths()
@@ -234,23 +247,24 @@ class InheritedTest(unittest.TestCase):
     def test_unproved_and_oracle_backed_library_theorems_are_listed(self) -> None:
         from holpy.pyproof.inherited import inherited_of
         from holpy.pyproof.module import Verdict
-        basic.load_theory("real")
-        deps = {d.name: d for d in inherited_of({"real_le_max", "sqrt_unique", "conjI"})}
+        basic.load_theory("transcendentals")
+        deps = {d.name: d for d in inherited_of({"real_le_max", "tan_pi3", "conjI"})}
         # real_le_max is proved, from an ordered-field axiom stored without a proof
         self.assertNotIn("real_le_max", deps)
         self.assertEqual((deps["real_le_total"].status, deps["real_le_total"].via),
                          ("no proof", "real_le_max"))
         self.assertFalse(deps["real_le_total"].oracle)
         # cited directly and proved in the library with real_norm
-        self.assertEqual((deps["sqrt_unique"].status, deps["sqrt_unique"].via),
+        self.assertEqual((deps["tan_pi3"].status, deps["tan_pi3"].via),
                          ("oracle: real_norm", "direct"))
-        self.assertTrue(deps["sqrt_unique"].oracle)
+        self.assertTrue(deps["tan_pi3"].oracle)
+        self.assertNotIn("sqrt_unique", {d.name for d in inherited_of({"sqrt_unique"})})
         self.assertNotIn("conjI", deps)  # an axiom of the logic is not a gap
         v = Verdict("checked", inherited=tuple(deps.values()))
         self.assertFalse(v.trusted)
         self.assertFalse(v.self_contained)
-        self.assertIn("sqrt_unique", [d.name for d in v.inherited_oracles])
-        self.assertIn("[oracle] sqrt_unique (real): oracle: real_norm", v.describe())
+        self.assertIn("tan_pi3", [d.name for d in v.inherited_oracles])
+        self.assertIn("[oracle] tan_pi3 (transcendentals): oracle: real_norm", v.describe())
 
     def test_a_proof_from_proved_theorems_only_is_self_contained(self) -> None:
         from holpy.pyproof.inherited import inherited_of
