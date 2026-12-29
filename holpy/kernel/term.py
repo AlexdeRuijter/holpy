@@ -136,7 +136,6 @@ class Term:
     var_T: Type
     body: Term
     n: int
-    _id: int
     _hash_val: int
 
     # ty values for distinguishing between Term objects.
@@ -319,7 +318,7 @@ class Term:
         """
         assert isinstance(other, Term), "cannot compare Term with %s" % str(type(other))
 
-        if self._id == other._id:
+        if self is other:
             return True
 
         if self.ty != other.ty:
@@ -517,7 +516,8 @@ class Term:
                 except TypeMatchException:
                     raise TermException("subst: type " + str(v.T) + " cannot match " + str(inst_T))
 
-        # Cache for rec function
+        # Cache for rec function. The keys are the ids of parts of a term that is alive
+        # until the end, so no two of them are the same.
         cache = dict()
 
         # Now apply substitution recursively.
@@ -536,16 +536,16 @@ class Term:
                 return t
             elif t.is_bound():
                 return t
-            elif t._id in cache:
-                return cache[t._id]
+            elif id(t) in cache:
+                return cache[id(t)]
             elif t.is_comb():
                 fun_t = rec(t.fun)
                 arg_t = rec(t.arg)
-                if fun_t._id == t.fun._id and arg_t._id == t.arg._id:
+                if fun_t is t.fun and arg_t is t.arg:
                     res = t
                 else:
                     res = Comb(fun_t, arg_t)
-                cache[t._id] = res
+                cache[id(t)] = res
                 return res
             elif t.is_abs():
                 if t.var_name in inst.abs_name_inst:
@@ -553,11 +553,11 @@ class Term:
                 else:
                     var_name = t.var_name
                 body_t = rec(t.body)
-                if body_t._id == t.body._id and var_name == t.var_name:
+                if body_t is t.body and var_name == t.var_name:
                     res = t
                 else:
                     res = Abs(var_name, t.var_T, body_t)
-                cache[t._id] = res
+                cache[id(t)] = res
                 return res
             else:
                 raise TypeError
@@ -759,13 +759,13 @@ class Term:
             elif t.is_comb():
                 fun_t = rec(t.fun, lev)
                 arg_t = rec(t.arg, lev)
-                if fun_t._id == t.fun._id and arg_t._id == t.arg._id:
+                if fun_t is t.fun and arg_t is t.arg:
                     return t
                 else:
                     return Comb(fun_t, arg_t)
             elif t.is_abs():
                 body_t = rec(t.body, lev+1)
-                if body_t._id == t.body._id:
+                if body_t is t.body:
                     return t
                 else:
                     return Abs(t.var_name, t.var_T, body_t)
@@ -785,7 +785,7 @@ class Term:
 
         """
         is_open = t.is_open()
-        cache = dict()
+        cache = dict()  # by the ids of parts of self, which is alive until the end
         def rec(s, n):
             if s.is_svar() or s.is_var() or s.is_const():
                 return s
@@ -799,13 +799,13 @@ class Term:
                     return Bound(s.n - 1)
                 else:  # Locally bound
                     return s
-            id_s = s._id
+            id_s = id(s)
             if (id_s, n) in cache:
                 return cache[(id_s, n)]
             if s.is_comb():
                 fun_s = rec(s.fun, n)
                 arg_s = rec(s.arg, n)
-                if fun_s._id == s.fun._id and arg_s._id == s.arg._id:
+                if fun_s is s.fun and arg_s is s.arg:
                     res = s
                 else:
                     res = Comb(fun_s, arg_s)
@@ -813,7 +813,7 @@ class Term:
                 return res
             elif s.is_abs():
                 body_s = rec(s.body, n+1)
-                if body_s._id == s.body._id:
+                if body_s is s.body:
                     res = s
                 else:
                     res = Abs(s.var_name, s.var_T, body_s)
@@ -912,13 +912,13 @@ class Term:
             elif s.is_comb():
                 fun_s = rec(s.fun, n)
                 arg_s = rec(s.arg, n)
-                if fun_s._id == s.fun._id and arg_s._id == s.arg._id:
+                if fun_s is s.fun and arg_s is s.arg:
                     return s
                 else:
                     return Comb(fun_s, arg_s)
             elif s.is_abs():
                 body_s = rec(s.body, n+1)
-                if body_s._id == s.body._id:
+                if body_s is s.body:
                     return s
                 else:
                     return Abs(s.var_name, s.var_T, body_s)
@@ -1380,7 +1380,6 @@ class SVar(Term):
         self.ty = Term.SVAR
         self.name = name
         self.T = T
-        self._id = id(self)
 
 class Var(Term):
     """Variable, specified by name and type."""
@@ -1388,7 +1387,6 @@ class Var(Term):
         self.ty = Term.VAR
         self.name = name
         self.T = T
-        self._id = id(self)
 
 class Const(Term):
     """Constant, specified by name and type."""
@@ -1396,7 +1394,6 @@ class Const(Term):
         self.ty = Term.CONST
         self.name = name
         self.T = T
-        self._id = id(self)
 
 class Comb(Term):
     """Combination."""
@@ -1404,7 +1401,6 @@ class Comb(Term):
         self.ty = Term.COMB
         self.fun = fun
         self.arg = arg
-        self._id = id(self)
 
 class Abs(Term):
     """Abstraction. The input to Abs is the list x1, T1, ..., xn, Tn, body.
@@ -1422,7 +1418,6 @@ class Abs(Term):
                 self.body = args[2]
             else:
                 self.body = Abs(*args[2:])
-            self._id = id(self)
 
 class Bound(Term):
     """Bound variable, with de Bruijn index n."""
@@ -1430,7 +1425,6 @@ class Bound(Term):
         self.ty = Term.BOUND
         self.n = n
         self._size = 1
-        self._id = id(self)
 
 def get_svars(t):
     """Returns list of schematic variables in a term or a list of terms."""
