@@ -4671,6 +4671,136 @@ vectors	gradient_least_squares	ok		finite J ⟶ finite K ⟶ c0 ∈ vecs J ⟶ h
 vectors	gradient_least_squares_rn	ok		c0 ∈ vecs ({i. i < n}) ⟶ has_frechet (vec_space ({i. i < n})) real_line (λx. vec_dot ({k. k < m}) (matrix_map ({i. i < n}) ({k. k < m}) A x) (matrix_map ({i. i < n}) ({k. k < m}) A x)) (λu. 2 * vec_dot ({k. k < m}) (matrix_map ({i. i < n}) ({k. k < m}) A c0) (matrix_map ({i. i < n}) ({k. k < m}) A u)) c0 univ	12		0.01	
 vectors	gradient_along	ok		finite J ⟶ x ∈ vecs J ⟶ i ∈ J ⟶ has_gradient J f g x univ ⟶ (∀t. ∀j. path t j = (if j = i then t else x j)) ⟶ (∀j. e0 j = (if j = i then 1 else 0)) ⟶ has_real_derivative (λt. f (path t)) (g i) (atreal (x i))	1479		0.61	
 vectors	has_gradient_partial	ok		finite J ⟶ x ∈ vecs J ⟶ i ∈ J ⟶ has_gradient J f g x univ ⟶ has_real_derivative (λt. f (λj. if j = i then t else x j)) (g i) (atreal (x i))	100		0.02	
+hilbert_spaces	hilbert_le_abs	ok		x ≤ abs x ∧ -(abs x) ≤ x	35		0.01	
+hilbert_spaces	hilbert_abs_sq	ok		abs x * abs x = x * x	114		0.02	
+hilbert_spaces	hilbert_vset	ok		is_ispace H ⟶ is_vset (iset H)	8		0.01	
+hilbert_spaces	inner_comm	ok		is_ispace H ⟶ x ∈ iset H ⟶ y ∈ iset H ⟶ inner H x y = inner H y x	13		0.02	
+hilbert_spaces	inner_add_left	ok		is_ispace H ⟶ x ∈ iset H ⟶ y ∈ iset H ⟶ z ∈ iset H ⟶ inner H (x + y) z = inner H x z + inner H y z	17		0.03	
+hilbert_spaces	inner_scale_left	ok		is_ispace H ⟶ x ∈ iset H ⟶ y ∈ iset H ⟶ inner H (scale c0 x) y = c0 * inner H x y	20		0.03	
+hilbert_spaces	inner_self_nonneg	ok		is_ispace H ⟶ x ∈ iset H ⟶ 0 ≤ inner H x x	18		0.03	
+hilbert_spaces	hilbert_add_in	ok		is_ispace H ⟶ x ∈ iset H ⟶ y ∈ iset H ⟶ x + y ∈ iset H	16		0.01	
+hilbert_spaces	hilbert_scale_in	ok		is_ispace H ⟶ x ∈ iset H ⟶ scale c0 x ∈ iset H	13		0.00	
+hilbert_spaces	hilbert_sub_in	ok		is_ispace H ⟶ x ∈ iset H ⟶ y ∈ iset H ⟶ x - y ∈ iset H	16		0.00	
+hilbert_spaces	inner_add_right	ok		is_ispace H ⟶ x ∈ iset H ⟶ y ∈ iset H ⟶ z ∈ iset H ⟶ inner H z (x + y) = inner H z x + inner H z y	193		0.04	
+hilbert_spaces	inner_scale_right	ok		is_ispace H ⟶ x ∈ iset H ⟶ y ∈ iset H ⟶ inner H x (scale c0 y) = c0 * inner H x y	37		0.01	
+hilbert_spaces	inner_zero_left	ok		is_ispace H ⟶ x ∈ iset H ⟶ y ∈ iset H ⟶ inner H (scale 0 x) y = 0	15		0.01	
+hilbert_spaces	inner_sub_left	ok		is_ispace H ⟶ x ∈ iset H ⟶ y ∈ iset H ⟶ z ∈ iset H ⟶ inner H (x - y) z = inner H x z - inner H y z	186		0.04	
+hilbert_spaces	inner_sub_right	ok		is_ispace H ⟶ x ∈ iset H ⟶ y ∈ iset H ⟶ z ∈ iset H ⟶ inner H z (x - y) = inner H z x - inner H z y	287		0.05	
+hilbert_spaces	inner_square	ok		is_ispace H ⟶ x ∈ iset H ⟶ y ∈ iset H ⟶ inner H (scale c0 x + scale d0 y) (scale c0 x + scale d0 y) = c0 * c0 * inner H x x + 2 * c0 * d0 * inner H x y + d0 * d0 * inner H y y	510		0.14	
+hilbert_spaces	hilbert_quadratic	ok		(∀s. 0 ≤ p - 2 * s * q + s * s * r) ⟶ 0 ≤ r ⟶ 0 ≤ p ⟶ q * q ≤ p * r	1097		0.37	
+hilbert_spaces	hilbert_cs_square	ok		is_ispace H ⟶ x ∈ iset H ⟶ y ∈ iset H ⟶ inner H x y * inner H x y ≤ inner H x x * inner H y y	319		0.07	
+hilbert_spaces	inner_zero_norm	ok		is_ispace H ⟶ x ∈ iset H ⟶ y ∈ iset H ⟶ inner H x x = 0 ⟶ inner H x y = 0	163		0.04	
+hilbert_spaces	hilbert_nset	ok		nset (inner_nspace H) = iset H	19		0.01	
+hilbert_spaces	hilbert_nnorm	ok		nnorm (inner_nspace H) = (λx. sqrt (inner H x x))	19		0.01	
+hilbert_spaces	hilbert_norm	ok		nnorm (inner_nspace H) x = sqrt (inner H x x)	7		0.00	
+hilbert_spaces	hilbert_norm_nonneg	ok		is_ispace H ⟶ x ∈ iset H ⟶ 0 ≤ nnorm (inner_nspace H) x	20		0.01	
+hilbert_spaces	hilbert_norm_sq	ok		is_ispace H ⟶ x ∈ iset H ⟶ nnorm (inner_nspace H) x * nnorm (inner_nspace H) x = inner H x x	43		0.01	
+hilbert_spaces	hilbert_abs_root	ok		0 ≤ r ⟶ q * q ≤ r * r ⟶ abs q ≤ r	434		0.04	
+hilbert_spaces	inner_cauchy_schwarz	ok		is_ispace H ⟶ x ∈ iset H ⟶ y ∈ iset H ⟶ abs (inner H x y) ≤ nnorm (inner_nspace H) x * nnorm (inner_nspace H) y	122		0.04	
+hilbert_spaces	hilbert_norm_scale	ok		is_ispace H ⟶ x ∈ iset H ⟶ nnorm (inner_nspace H) (scale c0 x) = abs c0 * nnorm (inner_nspace H) x	426		0.12	
+hilbert_spaces	hilbert_sum_square	ok		is_ispace H ⟶ x ∈ iset H ⟶ y ∈ iset H ⟶ inner H (x + y) (x + y) = inner H x x + 2 * inner H x y + inner H y y	282		0.06	
+hilbert_spaces	hilbert_triangle	ok		is_ispace H ⟶ x ∈ iset H ⟶ y ∈ iset H ⟶ nnorm (inner_nspace H) (x + y) ≤ nnorm (inner_nspace H) x + nnorm (inner_nspace H) y	360		0.10	
+hilbert_spaces	is_nspace_inner_nspace	ok		is_ispace H ⟶ is_nspace (inner_nspace H)	60		0.02	
+hilbert_spaces	hilbert_diff_square	ok		is_ispace H ⟶ x ∈ iset H ⟶ y ∈ iset H ⟶ inner H (x - y) (x - y) = inner H x x - 2 * inner H x y + inner H y y	434		0.08	
+hilbert_spaces	inner_parallelogram	ok		is_ispace H ⟶ x ∈ iset H ⟶ y ∈ iset H ⟶ inner H (x + y) (x + y) + inner H (x - y) (x - y) = 2 * inner H x x + 2 * inner H y y	327		0.06	
+hilbert_spaces	inner_polarization	ok		is_ispace H ⟶ x ∈ iset H ⟶ y ∈ iset H ⟶ 4 * inner H x y = inner H (x + y) (x + y) - inner H (x - y) (x - y)	270		0.05	
+hilbert_spaces	inner_pythagoras	ok		is_ispace H ⟶ x ∈ iset H ⟶ y ∈ iset H ⟶ inner H x y = 0 ⟶ inner H (x + y) (x + y) = inner H x x + inner H y y	157		0.03	
+hilbert_spaces	hilbert_tendsto_of_null	ok		tendsto_real (λx. f x - l) 0 net ⟶ tendsto_real f l net	130		0.02	
+hilbert_spaces	inner_nlimit	ok		is_ispace H ⟶ (∀x. f x ∈ iset H) ⟶ (∀x. g x ∈ iset H) ⟶ l ∈ iset H ⟶ k ∈ iset H ⟶ nlimit (inner_nspace H) f l net ⟶ nlimit (inner_nspace H) g k net ⟶ tendsto_real (λx. inner H (f x) (g x)) (inner H l k) net	652		0.18	
+hilbert_spaces	ncomplete_of_nclosed	ok		is_banach V ⟶ nclosed V C ⟶ ncomplete_in V C	87		0.04	
+hilbert_spaces	ncomplete_in_parts	ok		ncomplete_in V C ⟶ ncauchy V u ⟶ (∀n. u n ∈ C) ⟶ (∃l. l ∈ C ∧ nlimit V u l sequentially)	9		0.01	
+hilbert_spaces	ncomplete_in_subset	ok		ncomplete_in V C ⟶ x ∈ C ⟶ x ∈ nset V	12		0.01	
+hilbert_spaces	hilbert_steps_small	ok		0 < e ⟶ (∃N. ∀n. N ≤ n ⟶ real_inverse (of_nat n + 1) < e)	197		0.04	
+hilbert_spaces	hilbert_step_pos	ok		0 < real_inverse (of_nat n + 1)	99		0.01	
+hilbert_spaces	hilbert_member_nonempty	ok		x ∈ S ⟶ ¬(S = ∅)	17		0.00	
+hilbert_spaces	hilbert_dist_inf	ok		is_ispace H ⟶ (∀z. z ∈ C ⟶ z ∈ iset H) ⟶ (∃z. z ∈ C) ⟶ x ∈ iset H ⟶ (∃d. 0 ≤ d ∧ (∀z. z ∈ C ⟶ d ≤ inner H (x - z) (x - z)) ∧ (∀e. 0 < e ⟶ (∃z. z ∈ C ∧ inner H (x - z) (x - z) < d + e)))	528		0.52	
+hilbert_spaces	hilbert_mid_vec	ok		is_vset S ⟶ x - (scale (1 / 2) p + scale (1 - 1 / 2) q) = scale (1 / 2) (x - p) + scale (1 / 2) (x - q)	349		0.05	
+hilbert_spaces	hilbert_diff_diff	ok		is_vset S ⟶ x - q - (x - p) = p - q	24		0.01	
+hilbert_spaces	hilbert_midpoint_gap	ok		is_ispace H ⟶ (∀z. z ∈ C ⟶ z ∈ iset H) ⟶ vec_convex C ⟶ x ∈ iset H ⟶ p ∈ C ⟶ q ∈ C ⟶ (∀z. z ∈ C ⟶ d ≤ inner H (x - z) (x - z)) ⟶ inner H (p - q) (p - q) ≤ 2 * inner H (x - p) (x - p) + 2 * inner H (x - q) (x - q) - 4 * d	1688		0.32	
+hilbert_spaces	hilbert_lt_root	ok		0 < r ⟶ q * q < r * r ⟶ q < r	100		0.01	
+hilbert_spaces	hilbert_le_eps	ok		(∀e. 0 < e ⟶ p ≤ d + e) ⟶ p ≤ d	451		0.05	
+hilbert_spaces	hilbert_nearest_exists	ok		is_ispace H ⟶ (∀z. z ∈ C ⟶ z ∈ iset H) ⟶ vec_convex C ⟶ ncomplete_in (inner_nspace H) C ⟶ (∃z. z ∈ C) ⟶ x ∈ iset H ⟶ (∃p. p ∈ C ∧ (∀z. z ∈ C ⟶ inner H (x - p) (x - p) ≤ inner H (x - z) (x - z)))	1514		0.73	
+hilbert_spaces	hilbert_nq_le	ok		k < q ⟶ 0 ≤ q - k	98		0.01	
+hilbert_spaces	hilbert_small_slope	ok		(∀s. 0 < s ⟶ s ≤ 1 ⟶ 2 * k ≤ s * q) ⟶ 0 ≤ q ⟶ k ≤ 0	568		0.08	
+hilbert_spaces	hilbert_seg_vec	ok		is_vset S ⟶ x - (scale s z + scale (1 - s) p) = scale s (x - z) + scale (1 - s) (x - p)	107		0.01	
+hilbert_spaces	hilbert_factor	ok		0 < s ⟶ 0 ≤ s * (s * q - 2 * k) ⟶ 2 * k ≤ s * q	365		0.04	
+hilbert_spaces	hilbert_nearest_ineq	ok		is_ispace H ⟶ (∀w. w ∈ C ⟶ w ∈ iset H) ⟶ vec_convex C ⟶ x ∈ iset H ⟶ p ∈ C ⟶ z ∈ C ⟶ (∀w. w ∈ C ⟶ inner H (x - p) (x - p) ≤ inner H (x - w) (x - w)) ⟶ inner H (x - p) (z - p) ≤ 0	993		0.23	
+hilbert_spaces	hilbert_sub_cancel	ok		is_vset S ⟶ x - p - (z - p) = x - z	22		0.01	
+hilbert_spaces	hilbert_ineq_nearest	ok		is_ispace H ⟶ x ∈ iset H ⟶ p ∈ iset H ⟶ z ∈ iset H ⟶ inner H (x - p) (z - p) ≤ 0 ⟶ inner H (x - p) (x - p) ≤ inner H (x - z) (x - z)	210		0.04	
+hilbert_spaces	hilbert_projection	ok		is_ispace H ⟶ (∀z. z ∈ C ⟶ z ∈ iset H) ⟶ vec_convex C ⟶ ncomplete_in (inner_nspace H) C ⟶ (∃z. z ∈ C) ⟶ x ∈ iset H ⟶ (∃p. p ∈ C ∧ (∀z. z ∈ C ⟶ nnorm (inner_nspace H) (x - p) ≤ nnorm (inner_nspace H) (x - z)) ∧ (∀z. z ∈ C ⟶ inner H (x - p) (z - p) ≤ 0))	232		0.12	
+hilbert_spaces	hilbert_neg_diff	ok		is_vset S ⟶ scale (-1) (p - q) = q - p	73		0.01	
+hilbert_spaces	hilbert_projection_unique	ok		is_ispace H ⟶ x ∈ iset H ⟶ p ∈ iset H ⟶ q ∈ iset H ⟶ inner H (x - p) (q - p) ≤ 0 ⟶ inner H (x - q) (p - q) ≤ 0 ⟶ inner H (p - q) (p - q) = 0	207		0.05	
+hilbert_spaces	hilbert_proj_orthogonal	ok		is_ispace H ⟶ (∀z. z ∈ C ⟶ z ∈ iset H) ⟶ (∀z. ∀w. z ∈ C ⟶ w ∈ C ⟶ z + w ∈ C) ⟶ (∀c0. ∀z. z ∈ C ⟶ scale c0 z ∈ C) ⟶ x ∈ iset H ⟶ p ∈ C ⟶ y ∈ C ⟶ (∀z. z ∈ C ⟶ inner H (x - p) (z - p) ≤ 0) ⟶ inner H (x - p) y = 0	215		0.05	
+hilbert_spaces	hilbert_proj_add	ok		is_ispace H ⟶ x ∈ iset H ⟶ y ∈ iset H ⟶ p ∈ iset H ⟶ q ∈ iset H ⟶ z ∈ iset H ⟶ inner H (x - p) z = 0 ⟶ inner H (y - q) z = 0 ⟶ inner H (x + y - (p + q)) z = 0	178		0.06	
+hilbert_spaces	hilbert_proj_scale	ok		is_ispace H ⟶ x ∈ iset H ⟶ p ∈ iset H ⟶ z ∈ iset H ⟶ inner H (x - p) z = 0 ⟶ inner H (scale c0 x - scale c0 p) z = 0	51		0.02	
+hilbert_spaces	hilbert_proj_norm	ok		is_ispace H ⟶ x ∈ iset H ⟶ p ∈ iset H ⟶ inner H (x - p) p = 0 ⟶ nnorm (inner_nspace H) p ≤ nnorm (inner_nspace H) x	203		0.05	
+hilbert_spaces	hilbert_kernel_complete	ok		is_hilbert H ⟶ bounded_linear (inner_nspace H) real_line f ⟶ ncomplete_in (inner_nspace H) ({x. x ∈ iset H ∧ f x = 0})	279		0.13	
+hilbert_spaces	hilbert_riesz	ok		is_hilbert H ⟶ bounded_linear (inner_nspace H) real_line f ⟶ (∃z. z ∈ iset H ∧ (∀x. x ∈ iset H ⟶ f x = inner H z x))	2515		1.23	
+hilbert_spaces	hilbert_riesz_unique	ok		is_ispace H ⟶ z ∈ iset H ⟶ w ∈ iset H ⟶ (∀x. x ∈ iset H ⟶ inner H z x = inner H w x) ⟶ inner H (z - w) (z - w) = 0	194		0.03	
+hilbert_spaces	weak_limit_parts	ok		weak_limit H u l net ⟶ l ∈ iset H ∧ eventually (λs. u s ∈ iset H) net ∧ (∀y. y ∈ iset H ⟶ tendsto_real (λs. inner H (u s) y) (inner H l y) net)	5		0.01	
+hilbert_spaces	weak_limit_intro	ok		l ∈ iset H ⟶ (∀s. u s ∈ iset H) ⟶ (∀y. y ∈ iset H ⟶ tendsto_real (λs. inner H (u s) y) (inner H l y) net) ⟶ weak_limit H u l net	35		0.02	
+hilbert_spaces	weak_limit_unique	ok		is_ispace H ⟶ ¬(trivial_limit net) ⟶ weak_limit H u l net ⟶ weak_limit H u k net ⟶ inner H (l - k) (l - k) = 0	228		0.05	
+hilbert_spaces	weak_limit_strong	ok		is_ispace H ⟶ (∀s. u s ∈ iset H) ⟶ l ∈ iset H ⟶ nlimit (inner_nspace H) u l net ⟶ weak_limit H u l net	107		0.02	
+hilbert_spaces	hilbert_sqrt_null	ok		(∀s. 0 ≤ q s) ⟶ tendsto_real (λs. q s * q s) 0 net ⟶ tendsto_real q 0 net	183		0.03	
+hilbert_spaces	weak_limit_norm_strong	ok		is_ispace H ⟶ (∀s. u s ∈ iset H) ⟶ weak_limit H u l net ⟶ tendsto_real (λs. nnorm (inner_nspace H) (u s)) (nnorm (inner_nspace H) l) net ⟶ nlimit (inner_nspace H) u l net	678		0.17	
+hilbert_spaces	hilbert_cancel_le	ok		0 ≤ c ⟶ 0 ≤ n ⟶ n * n ≤ c * n ⟶ n ≤ c	301		0.28	
+hilbert_spaces	weak_limit_norm_le	ok		is_ispace H ⟶ ¬(trivial_limit net) ⟶ weak_limit H u l net ⟶ 0 ≤ c ⟶ eventually (λs. nnorm (inner_nspace H) (u s) ≤ c) net ⟶ nnorm (inner_nspace H) l ≤ c	464		0.10	
+hilbert_spaces	weak_closed_point	ok		is_ispace H ⟶ (∀z. z ∈ C ⟶ z ∈ iset H) ⟶ vec_convex C ⟶ ncomplete_in (inner_nspace H) C ⟶ ¬(trivial_limit net) ⟶ weak_limit H u l net ⟶ eventually (λs. u s ∈ C) net ⟶ (∃p. p ∈ C ∧ inner H (l - p) (l - p) = 0)	491		0.18	
+hilbert_spaces	weak_closed	ok		is_hilbert H ⟶ vec_convex C ⟶ nclosed (inner_nspace H) C ⟶ ¬(trivial_limit net) ⟶ weak_limit H u l net ⟶ eventually (λs. u s ∈ C) net ⟶ l ∈ C	288		0.10	
+hilbert_spaces	hilbert_third_powers	ok		0 < (1 / 3) ^ k ∧ (1 / 3) ^ Suc k = (1 / 3) ^ k / 3	276		0.04	
+hilbert_spaces	hilbert_fast_dist	ok		is_nspace V ⟶ (∀n. x n ∈ nset V) ⟶ (∀n. 0 ≤ c n) ⟶ (∀n. c (n + 1) ≤ c n / 3) ⟶ (∀n. nnorm V (x (n + 1) - x n) ≤ c n) ⟶ nnorm V (x (k + m) - x k) ≤ 3 / 2 * (c k - c (k + m))	1552		0.24	
+hilbert_spaces	hilbert_signed_step	ok		is_ispace H ⟶ x ∈ iset H ⟶ v ∈ iset H ⟶ 0 ≤ c ⟶ 0 < nnorm (inner_nspace H) v ⟶ (∃y. y ∈ iset H ∧ nnorm (inner_nspace H) (y - x) ≤ c ∧ c * nnorm (inner_nspace H) v ≤ abs (inner H v y))	994		0.28	
+hilbert_spaces	hilbert_iter_in	ok		x ∈ S ⟶ (∀n. ∀y. y ∈ S ⟶ g n y ∈ S) ⟶ hilbert_iter g x k ∈ S	49		0.02	
+hilbert_spaces	hilbert_le_of_eq	ok		(∀k. c (k + 1) = c k / 3) ⟶ (∀k. c (k + 1) ≤ c k / 3)	237		0.03	
+hilbert_spaces	hilbert_abs_diff	ok		z = x - y ⟶ abs y ≤ abs x + abs z	320		0.03	
+hilbert_spaces	hilbert_uniform_bounded	ok		is_hilbert H ⟶ (∀n. u n ∈ iset H) ⟶ (∀y. y ∈ iset H ⟶ (∃B. ∀n. abs (inner H (u n) y) ≤ B)) ⟶ (∃B. ∀n. nnorm (inner_nspace H) (u n) ≤ B)	4094		1.42	
+hilbert_spaces	hilbert_real_line_all	ok		x ∈ nset real_line	10		0.00	
+hilbert_spaces	hilbert_real_complete	ok		ncauchy real_line v ⟶ (∃l. tendsto_real v l sequentially)	212		0.07	
+hilbert_spaces	weak_limit_bounded	ok		is_hilbert H ⟶ (∀n. u n ∈ iset H) ⟶ weak_limit H u l sequentially ⟶ (∃B2. ∀n. nnorm (inner_nspace H) (u n) ≤ B2)	204		0.05	
+hilbert_spaces	hilbert_bounded_subseq	ok		(∀n. abs (v n) ≤ b) ⟶ (∃s. ∃l. (∀m. ∀n. m < n ⟶ s m < s n) ∧ tendsto_real (λn. v (s n)) l sequentially)	124		0.06	
+hilbert_spaces	hilbert_strict_ge	ok		(∀i. ∀j. i < j ⟶ s i < s j) ⟶ n ≤ s n	448		0.05	
+hilbert_spaces	hilbert_nat_strict_copy	ok		(∀k. r k < r (Suc k)) ⟶ (∀i. ∀j. i < j ⟶ r i < r j)	5		0.00	
+hilbert_spaces	hilbert_strict_of_steps	ok		(∀n. r n < r (n + 1)) ⟶ (∀i. ∀j. i < j ⟶ r i < r j)	206		0.03	
+hilbert_spaces	hilbert_tower_inc	ok		(∀m. ∀n. m < n ⟶ T 0 m < T 0 n) ⟶ (∀j. ∀n. T (j + 1) n = T j (d j n)) ⟶ (∀j. ∀m. ∀n. m < n ⟶ d j m < d j n) ⟶ (∀m. ∀n. m < n ⟶ T k m < T k n)	66		0.32	
+hilbert_spaces	hilbert_tower_row	ok		(∀j. ∀t. ∃l. (∀m. ∀n. m < n ⟶ S j t m < S j t n) ∧ tendsto_real (λn. A j (t (S j t n))) l sequentially) ⟶ T 0 = S 0 (λn. n) ⟶ (∀j. ∀n. T (j + 1) n = T j (S (j + 1) (T j) n)) ⟶ (∃l. tendsto_real (λn. A k (T k n)) l sequentially)	219		0.10	
+hilbert_spaces	hilbert_tower_later	ok		(∀i. ∀m. T (i + 1) m = T i (d i m)) ⟶ (∀i. ∀a1. ∀b1. a1 < b1 ⟶ d i a1 < d i b1) ⟶ (∃w. n ≤ w ∧ T (k + j) n = T k w)	760		0.13	
+hilbert_spaces	hilbert_tower_diag	ok		(∀i. ∀m. T (i + 1) m = T i (d i m)) ⟶ (∀i. ∀a1. ∀b1. a1 < b1 ⟶ d i a1 < d i b1) ⟶ (∀n. k ≤ n ⟶ (∃w. n ≤ w ∧ T n n = T k w))	323		0.07	
+hilbert_spaces	hilbert_tower_limit	ok		tendsto_real (λn. A k (T k n)) l sequentially ⟶ (∀n. k ≤ n ⟶ (∃w. n ≤ w ∧ T n n = T k w)) ⟶ tendsto_real (λn. A k (T n n)) l sequentially	529		0.08	
+hilbert_spaces	hilbert_diagonal	ok		(∀k. ∀n. abs (A k n) ≤ M k) ⟶ (∃r. (∀i. ∀j. i < j ⟶ r i < r j) ∧ (∀k. ∃l. tendsto_real (λn. A k (r n)) l sequentially))	959		0.45	
+hilbert_spaces	hilbert_pair_bound	ok		is_ispace H ⟶ v ∈ iset H ⟶ y ∈ iset H ⟶ nnorm (inner_nspace H) v ≤ B ⟶ abs (inner H v y) ≤ B * nnorm (inner_nspace H) y	270		0.04	
+hilbert_spaces	hilbert_bound_nonneg	ok		is_ispace H ⟶ (∀n. v n ∈ iset H) ⟶ (∀n. nnorm (inner_nspace H) (v n) ≤ B) ⟶ 0 ≤ B	57		0.01	
+hilbert_spaces	hilbert_small_product	ok		is_ispace H ⟶ 0 ≤ B ⟶ 0 ≤ n ⟶ 0 < e ⟶ 0 < i ⟶ i * (B + 1) = 1 ⟶ n = m ⟶ m < e * i / 4 ⟶ B * n ≤ e / 4	1488		0.21	
+hilbert_spaces	hilbert_three	ok		abs p ≤ x ⟶ p = y - q ⟶ abs (q - c) < d ⟶ x ≤ b ⟶ abs (y - c) ≤ b + d	387		0.05	
+hilbert_spaces	hilbert_real_close	ok		0 < e ⟶ abs (x - c) ≤ e / 4 + e / 8 ⟶ abs (y - c) ≤ e / 4 + e / 8 ⟶ nnorm real_line (x - y) < e	1104		0.17	
+hilbert_spaces	hilbert_conv_closed	ok		is_hilbert H ⟶ (∀n. v n ∈ iset H) ⟶ (∀n. nnorm (inner_nspace H) (v n) ≤ B) ⟶ nclosed (inner_nspace H) ({y. y ∈ iset H ∧ (∃c. tendsto_real (λn. inner H (v n) y) c sequentially)})	1035		0.66	
+hilbert_spaces	hilbert_subspace_convex	ok		(∀z. ∀w. z ∈ S ⟶ w ∈ S ⟶ z + w ∈ S) ⟶ (∀s. ∀z. z ∈ S ⟶ scale s z ∈ S) ⟶ vec_convex S	27		0.02	
+hilbert_spaces	hilbert_conv_everywhere	ok		is_hilbert H ⟶ (∀n. v n ∈ iset H) ⟶ (∀n. nnorm (inner_nspace H) (v n) ≤ B) ⟶ (∀m. ∃c. tendsto_real (λn. inner H (v n) (v m)) c sequentially) ⟶ y ∈ iset H ⟶ (∃c. tendsto_real (λn. inner H (v n) y) c sequentially)	960		0.54	
+hilbert_spaces	weak_compact	ok		is_hilbert H ⟶ (∀n. u n ∈ iset H) ⟶ (∀n. nnorm (inner_nspace H) (u n) ≤ B) ⟶ (∃r. ∃l. (∀i. ∀j. i < j ⟶ r i < r j) ∧ weak_limit H (λn. u (r n)) l sequentially)	1059		0.64	
+hilbert_spaces	hilbert_vec_iset	ok		iset (vec_ispace J) = vecs J	19		0.01	
+hilbert_spaces	hilbert_vec_inner	ok		inner (vec_ispace J) = vec_dot J	19		0.00	
+hilbert_spaces	is_ispace_vec_ispace	ok		finite J ⟶ is_ispace (vec_ispace J)	132		0.08	
+hilbert_spaces	inner_nspace_vec_ispace	ok		inner_nspace (vec_ispace J) = vec_space J	55		0.01	
+hilbert_spaces	is_banach_vec_space	ok		finite J ⟶ is_banach (vec_space J)	506		0.19	
+hilbert_spaces	is_hilbert_vec_ispace	ok		finite J ⟶ is_hilbert (vec_ispace J)	24		0.01	
+hilbert_spaces	is_hilbert_subspace	ok		is_ispace H ⟶ S ⊆ iset H ⟶ (∃z. z ∈ S) ⟶ (∀z. ∀w. z ∈ S ⟶ w ∈ S ⟶ z + w ∈ S) ⟶ (∀s. ∀z. z ∈ S ⟶ scale s z ∈ S) ⟶ ncomplete_in (inner_nspace H) S ⟶ is_hilbert (Pair S (inner H))	429		0.28	
+hilbert_spaces	hilbert_psum_in	ok		is_ispace H ⟶ (∀i. u i ∈ iset H) ⟶ vec_psum u n ∈ iset H	32		0.01	
+hilbert_spaces	inner_vec_psum	ok		is_ispace H ⟶ (∀i. u i ∈ iset H) ⟶ y ∈ iset H ⟶ inner H (vec_psum u n) y = vec_psum (λi. inner H (u i) y) n	170		0.05	
+hilbert_spaces	hilbert_ortho_later	ok		is_ispace H ⟶ (∀i. e i ∈ iset H) ⟶ (∀i. ∀k. ¬(i = k) ⟶ inner H (e i) (e k) = 0) ⟶ n ≤ j ⟶ inner H (vec_psum (λi. scale (c i) (e i)) n) (e j) = 0	668		0.14	
+hilbert_spaces	hilbert_ortho_coeff	ok		is_ispace H ⟶ (∀i. e i ∈ iset H) ⟶ (∀i. ∀k. ¬(i = k) ⟶ inner H (e i) (e k) = 0) ⟶ (∀i. inner H (e i) (e i) = 1) ⟶ j < n ⟶ inner H (vec_psum (λi. scale (c i) (e i)) n) (e j) = c j	1085		0.22	
+hilbert_spaces	hilbert_sub_sum	ok		is_vset S ⟶ x - (y + z) = x - y - z	67		0.06	
+hilbert_spaces	hilbert_ortho_identity	ok		is_ispace H ⟶ (∀i. e i ∈ iset H) ⟶ (∀i. ∀k. ¬(i = k) ⟶ inner H (e i) (e k) = 0) ⟶ (∀i. inner H (e i) (e i) = 1) ⟶ x ∈ iset H ⟶ inner H (x - vec_psum (λi. scale (c i) (e i)) n) (x - vec_psum (λi. scale (c i) (e i)) n) = inner H x x - vec_psum (λi. inner H x (e i) * inner H x (e i)) n + vec_psum (λi. (c i - inner H x (e i)) * (c i - inner H x (e i))) n	2225		0.95	
+hilbert_spaces	hilbert_psum_nonneg	ok		(∀i. 0 ≤ q i) ⟶ 0 ≤ vec_psum q n	185		0.03	
+hilbert_spaces	hilbert_psum_zero	ok		(∀i. q i = 0) ⟶ vec_psum q n = 0	197		0.03	
+hilbert_spaces	hilbert_bessel	ok		is_ispace H ⟶ (∀i. e i ∈ iset H) ⟶ (∀i. ∀k. ¬(i = k) ⟶ inner H (e i) (e k) = 0) ⟶ (∀i. inner H (e i) (e i) = 1) ⟶ x ∈ iset H ⟶ vec_psum (λi. inner H x (e i) * inner H x (e i)) n ≤ inner H x x	343		0.08	
+hilbert_spaces	hilbert_best_approx	ok		is_ispace H ⟶ (∀i. e i ∈ iset H) ⟶ (∀i. ∀k. ¬(i = k) ⟶ inner H (e i) (e k) = 0) ⟶ (∀i. inner H (e i) (e i) = 1) ⟶ x ∈ iset H ⟶ inner H (x - vec_psum (λi. scale (inner H x (e i)) (e i)) n) (x - vec_psum (λi. scale (inner H x (e i)) (e i)) n) ≤ inner H (x - vec_psum (λi. scale (c i) (e i)) n) (x - vec_psum (λi. scale (c i) (e i)) n)	316		0.10	
+hilbert_spaces	hilbert_tail_square	ok		is_ispace H ⟶ (∀i. e i ∈ iset H) ⟶ (∀i. ∀k. ¬(i = k) ⟶ inner H (e i) (e k) = 0) ⟶ (∀i. inner H (e i) (e i) = 1) ⟶ x ∈ iset H ⟶ N ≤ n ⟶ inner H (vec_psum (λk. scale (inner H x (e k)) (e k)) n - vec_psum (λk. scale (inner H x (e k)) (e k)) N) (vec_psum (λk. scale (inner H x (e k)) (e k)) n - vec_psum (λk. scale (inner H x (e k)) (e k)) N) = vec_psum (λk. inner H x (e k) * inner H x (e k)) n - vec_psum (λk. inner H x (e k) * inner H x (e k)) N	2249		0.68	
+hilbert_spaces	hilbert_norm_below	ok		is_ispace H ⟶ x ∈ iset H ⟶ 0 < ep ⟶ inner H x x < ep * ep / 4 ⟶ nnorm (inner_nspace H) x < ep / 2	608		0.10	
+hilbert_spaces	hilbert_expansion_cauchy	ok		is_ispace H ⟶ (∀i. e i ∈ iset H) ⟶ (∀i. ∀k. ¬(i = k) ⟶ inner H (e i) (e k) = 0) ⟶ (∀i. inner H (e i) (e i) = 1) ⟶ x ∈ iset H ⟶ (∀ep. 0 < ep ⟶ (∃N. ∀n. N ≤ n ⟶ abs (vec_psum (λi. inner H x (e i) * inner H x (e i)) n - l0) < ep)) ⟶ (∀ep. 0 < ep ⟶ (∃N. ∀i. ∀j. N ≤ i ⟶ N ≤ j ⟶ nnorm (inner_nspace H) (vec_psum (λk. scale (inner H x (e k)) (e k)) i - vec_psum (λk. scale (inner H x (e k)) (e k)) j) < ep))	1365		0.72	
+hilbert_spaces	hilbert_norm_zero	ok		is_ispace H ⟶ x ∈ iset H ⟶ inner H x x = 0 ⟶ nnorm (inner_nspace H) x = 0	16		0.01	
+hilbert_spaces	hilbert_mono_of_steps	ok		(∀k. P k ≤ P (Suc k)) ⟶ m ≤ n ⟶ P m ≤ P n	612		0.08	
+hilbert_spaces	hilbert_expansion	ok		is_hilbert H ⟶ (∀i. e i ∈ iset H) ⟶ (∀i. ∀k. ¬(i = k) ⟶ inner H (e i) (e k) = 0) ⟶ (∀i. inner H (e i) (e i) = 1) ⟶ (∀y. y ∈ iset H ⟶ (∀i. inner H y (e i) = 0) ⟶ inner H y y = 0) ⟶ x ∈ iset H ⟶ nlimit (inner_nspace H) (vec_psum (λi. scale (inner H x (e i)) (e i))) x sequentially	1194		0.45	
+hilbert_spaces	hilbert_residual_limit	ok		is_ispace H ⟶ (∀k. f k ∈ iset H) ⟶ x ∈ iset H ⟶ nlimit (inner_nspace H) f x net ⟶ tendsto_real (λk. inner H (x - f k) (x - f k)) (inner H (x - x) (x - x)) net	165		0.04	
+hilbert_spaces	hilbert_parseval	ok		is_hilbert H ⟶ (∀i. e i ∈ iset H) ⟶ (∀i. ∀k. ¬(i = k) ⟶ inner H (e i) (e k) = 0) ⟶ (∀i. inner H (e i) (e i) = 1) ⟶ (∀y. y ∈ iset H ⟶ (∀i. inner H y (e i) = 0) ⟶ inner H y y = 0) ⟶ x ∈ iset H ⟶ tendsto_real (λn. vec_psum (λi. inner H x (e i) * inner H x (e i)) n) (inner H x x) sequentially	575		0.17	
 measures	measure_empty	ok		is_measure D m ⟶ ∅ ∈ D ∧ m ∅ = 0	18		0.03	
 measures	measure_nonneg	ok		is_measure D m ⟶ A ∈ D ⟶ 0 ≤ m A	15		0.02	
 measures	measure_diff	ok		is_measure D m ⟶ A ∈ D ⟶ B ∈ D ⟶ diff A B ∈ D	19		0.03	

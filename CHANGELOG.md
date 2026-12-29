@@ -16,6 +16,11 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   completions of measures, convergence in measure and in L¹, uniform integrability.
   `measure_extension`: outer measures, the extension of a premeasure, Lebesgue-Stieltjes measures.
   `product_measures`: the product as a measure on pairs. `l2_spaces`: square integrable functions.
+- **Hilbert spaces** (library, `hilbert_spaces`): the Cauchy-Schwarz inequality, the projection
+  onto complete convex sets and closed subspaces, the Riesz representation theorem, weak limits
+  with Mazur's theorem and the compactness of bounded sequences, finite-dimensional Euclidean space
+  and complete subspaces as examples, and Bessel's inequality and Parseval's identity for
+  orthonormal sequences.
 
 ## [0.5.0] - 2026-12-29
 
