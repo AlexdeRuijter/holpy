@@ -3418,3 +3418,248 @@ def extend_meas_agree_union(E: Set[Set[a]], k: "'a set ⇒ real", F: Set[Set[a]]
     kd: k({w for w in a if any(w in D(n) for n in nat)}) == l({w for w in a if any(w in D(n) for n in nat)}) = linarith(v1, v2)
     ku: k({w for w in a if any(w in S(n) for n in nat)}) == l({w for w in a if any(w in S(n) for n in nat)}) = by(un, kd)
     return L.conjI(ue, L.conjI(uf, ku))
+
+
+@theorem(theory='measure_extension')
+def extend_unique_le(R: Set[Set[a]], p: "'a set ⇒ real", E: Set[Set[a]], k: "'a set ⇒ real", A: Set[a]):
+    "A measure that agrees with a premeasure on its semiring is at most the outer value."
+    h, m, ag, hA, ho = given(is_premeasure(R, p), is_measure(E, k), all(implies(B in R, (B in E) & (k(B) == p(B))) for B in sets), A in E, A in outer_sets(R, p))
+    show(k(A) <= outer_value(R, p, A))
+    pe = extend_meas_premeasure(m)
+    for e in real:
+        if 0 < e:
+            he: 0 < e
+            ap = extend_outer_approx(h, ho, he)
+            S, hS = choose(ap)
+            sr = L.conjD1(hS)
+            cv = L.conjD1(L.conjD2(hS))
+            up: all(psum(lambda n: p(S(n)), j) <= outer_value(R, p, A) + e for j in nat) = L.conjD2(L.conjD2(hS))
+            for n in nat:
+                sn: S(n) in R = sr
+                a1 = ag(S(n))
+                b1: (S(n) in E) & (k(S(n)) == p(S(n))) = by(a1, sn)
+                se: S(n) in E = L.conjD1(b1)
+                kp: k(S(n)) == p(S(n)) = L.conjD2(b1)
+            for j in nat:
+                for i in nat:
+                    if i < j:
+                        il: i < j
+                        q: k(S(i)) == p(S(i)) = kp
+                pc: psum(lambda i: k(S(i)), j) == psum(lambda i: p(S(i)), j) = L.psum_cong(q)
+                u1: psum(lambda n: p(S(n)), j) <= outer_value(R, p, A) + e = up
+                bd: psum(lambda i: k(S(i)), j) <= outer_value(R, p, A) + e = linarith(pc, u1)
+            sa = extend_pre_subadd(pe, hA, se, cv, bd)
+            r: k(A) <= outer_value(R, p, A) + e * 1 = linarith(sa)
+        x: implies(0 < e, k(A) <= outer_value(R, p, A) + e * 1) = auto
+    c0: real(0) <= 1 = linarith
+    return L.measure_le_all(c0, x)
+
+
+@theorem(theory='measure_extension')
+def premeasure_extension_agree(R: Set[Set[a]], p: "'a set ⇒ real", E: Set[Set[a]], k: "'a set ⇒ real", A: Set[a]):
+    "A measure that agrees with a premeasure on its semiring agrees with the extension on every set both measure. No sigma-finiteness is needed. Tao, Theorem 1.7.8 and the exercise on uniqueness that follows it."
+    h, m, ag, hA, hx = given(is_premeasure(R, p), is_measure(E, k), all(implies(B in R, (B in E) & (k(B) == p(B))) for B in sets), A in E, A in extension_sets(R, p))
+    show(k(A) == outer_value(R, p, A))
+    s = L.conjD1(extend_pre_parts(h))
+    px = premeasure_extension(h)
+    mx: is_measure(extension_sets(R, p), outer_value(R, p)) = L.conjD1(L.conjD2(px))
+    q1: all(implies(B in R, (B in extension_sets(R, p)) & (outer_value(R, p, B) == p(B))) for B in sets) = L.conjD1(px)
+    ed: extension_sets(R, p) == outer_sets(R, p) & caratheodory_sets(outer_sets(R, p), outer_value(R, p)) = L.extension_sets_def
+    for B in sets:
+        if B in extension_sets(R, p):
+            hB: B in extension_sets(R, p)
+            mi: (B in outer_sets(R, p) & caratheodory_sets(outer_sets(R, p), outer_value(R, p))) == ((B in outer_sets(R, p)) & (B in caratheodory_sets(outer_sets(R, p), outer_value(R, p)))) = L.member_inter_iff
+            ho: B in outer_sets(R, p) = by(auto, hB, mi, ed)
+        out: implies(B in extension_sets(R, p), B in outer_sets(R, p)) = auto
+    for B in sets:
+        if B in R:
+            hB: B in R
+            a1 = ag(B)
+            b1: (B in E) & (k(B) == p(B)) = by(a1, hB)
+            a2 = q1(B)
+            b2: (B in extension_sets(R, p)) & (outer_value(R, p, B) == p(B)) = by(a2, hB)
+            be: B in E = L.conjD1(b1)
+            bx: B in extension_sets(R, p) = L.conjD1(b2)
+            kv: k(B) == outer_value(R, p, B) = linarith(L.conjD2(b1), L.conjD2(b2))
+            ag2 = L.conjI(be, L.conjI(bx, kv))
+    o1 = out(A)
+    hao: A in outer_sets(R, p) = by(o1, hx)
+    one: real(0) < 1 = linarith
+    ap = extend_outer_approx(h, hao, one)
+    S, hS = choose(ap)
+    sr = L.conjD1(hS)
+    cv = L.conjD1(L.conjD2(hS))
+    up: all(psum(lambda n: p(S(n)), j) <= outer_value(R, p, A) + 1 for j in nat) = L.conjD2(L.conjD2(hS))
+    for n in nat:
+        sn: S(n) in R = sr
+        a1 = ag(S(n))
+        b1: (S(n) in E) & (k(S(n)) == p(S(n))) = by(a1, sn)
+        kp: k(S(n)) == p(S(n)) = L.conjD2(b1)
+    for j in nat:
+        for i in nat:
+            if i < j:
+                il: i < j
+                q: k(S(i)) == p(S(i)) = kp
+        pc: psum(lambda i: k(S(i)), j) == psum(lambda i: p(S(i)), j) = L.psum_cong(q)
+        u1: psum(lambda n: p(S(n)), j) <= outer_value(R, p, A) + 1 = up
+        bd: psum(lambda i: k(S(i)), j) <= outer_value(R, p, A) + 1 = linarith(pc, u1)
+
+    au = extend_meas_agree_union(s, m, mx, ag2, sr, bd)
+    ue: {w for w in a if any(w in S(n) for n in nat)} in E = L.conjD1(au)
+    ux: {w for w in a if any(w in S(n) for n in nat)} in extension_sets(R, p) = L.conjD1(L.conjD2(au))
+    uv: k({w for w in a if any(w in S(n) for n in nat)}) == outer_value(R, p, {w for w in a if any(w in S(n) for n in nat)}) = L.conjD2(L.conjD2(au))
+    dE: diff({w for w in a if any(w in S(n) for n in nat)}, A) in E = L.measure_diff(m, ue, hA)
+    dx: diff({w for w in a if any(w in S(n) for n in nat)}, A) in extension_sets(R, p) = L.measure_diff(mx, ux, hx)
+    o2 = out(diff({w for w in a if any(w in S(n) for n in nat)}, A))
+    do: diff({w for w in a if any(w in S(n) for n in nat)}, A) in outer_sets(R, p) = by(o2, dx)
+    dle = extend_unique_le(h, m, ag, dE, do)
+    for w in a:
+        cS: (w in {w for w in a if any(w in S(n) for n in nat)}) == any(w in S(n) for n in nat) = L.member_collect
+        md: (w in diff({w for w in a if any(w in S(n) for n in nat)}, A)) == ((w in {w for w in a if any(w in S(n) for n in nat)}) & ~(w in A)) = L.member_diff
+        if w in A:
+            wa: w in A
+            c1 = cv(w)
+            ex: any(w in S(n) for n in nat) = by(c1, wa)
+            wu: w in {w for w in a if any(w in S(n) for n in nat)} = by(auto, cS, ex)
+        d1: ~((w in A) & (w in diff({w for w in a if any(w in S(n) for n in nat)}, A))) = by(auto, md)
+        d2: (w in {w for w in a if any(w in S(n) for n in nat)}) == ((w in A) | (w in diff({w for w in a if any(w in S(n) for n in nat)}, A))) = by(auto, md, wu)
+    ek = L.measure_two(m, hA, dE, d1, d2)
+    ev = L.measure_two(mx, hx, dx, d1, d2)
+    e1: k({w for w in a if any(w in S(n) for n in nat)}) == k(A) + k(diff({w for w in a if any(w in S(n) for n in nat)}, A)) = L.conjD2(ek)
+    e2: outer_value(R, p, {w for w in a if any(w in S(n) for n in nat)}) == outer_value(R, p, A) + outer_value(R, p, diff({w for w in a if any(w in S(n) for n in nat)}, A)) = L.conjD2(ev)
+    ale = extend_unique_le(h, m, ag, hA, hao)
+    return linarith(uv, e1, e2, dle, ale)
+
+
+@theorem(theory='measure_extension')
+def premeasure_extension_unique(R: Set[Set[a]], p: "'a set ⇒ real", E: Set[Set[a]], k: "'a set ⇒ real", A: Set[a]):
+    "If countably many sets of the semiring cover the space, a measure that agrees with the premeasure on it measures the same sets of the generated sigma algebra as the extension, with the same values. Tao, Theorem 1.7.8 and the exercise on uniqueness that follows it."
+    h, m, ag, sf, gen = given(is_premeasure(R, p), is_measure(E, k), all(implies(B in R, (B in E) & (k(B) == p(B))) for B in sets), any(all(V(n) in R for n in nat) & all(any(w in V(n) for n in nat) for w in a) for V in setseqs), all(implies(sigma_algebra(M) & all(implies(B in R, B in M) for B in sets), A in M) for M in setfams))
+    show(((A in E) == (A in extension_sets(R, p))) & implies(A in E, k(A) == outer_value(R, p, A)))
+    px = premeasure_extension(h)
+    mx: is_measure(extension_sets(R, p), outer_value(R, p)) = L.conjD1(L.conjD2(px))
+    q1: all(implies(B in R, (B in extension_sets(R, p)) & (outer_value(R, p, B) == p(B))) for B in sets) = L.conjD1(px)
+    q3: all(implies(all(implies(sigma_algebra(M) & all(implies(B in R, B in M) for B in sets), C in M) for M in setfams), C in caratheodory_sets(outer_sets(R, p), outer_value(R, p))) for C in sets) = L.conjD2(L.conjD2(px))
+    qa = q3(A)
+    car: A in caratheodory_sets(outer_sets(R, p), outer_value(R, p)) = by(qa, gen)
+    ct = caratheodory(is_outer_measure_outer_value(h))
+    mo = L.conjD2(L.conjD1(ct))
+    ed: extension_sets(R, p) == outer_sets(R, p) & caratheodory_sets(outer_sets(R, p), outer_value(R, p)) = L.extension_sets_def
+    mp = L.measure_on_parts(mo)
+    cl4 = L.conjD2(L.conjD2(L.conjD2(mp)))
+    V, hV = choose(sf)
+    vr: all(V(n) in R for n in nat) = L.conjD1(hV)
+    vc: all(any(w in V(n) for n in nat) for w in a) = L.conjD2(hV)
+    for n in nat:
+        vn: V(n) in R = vr
+        a1 = ag(V(n))
+        b1: (V(n) in E) & (k(V(n)) == p(V(n))) = by(a1, vn)
+        ve: V(n) in E = L.conjD1(b1)
+        a2 = q1(V(n))
+        b2: (V(n) in extension_sets(R, p)) & (outer_value(R, p, V(n)) == p(V(n))) = by(a2, vn)
+        vx: V(n) in extension_sets(R, p) = L.conjD1(b2)
+
+    def W(n: nat):
+        return {w for w in a if any((i < n) & (w in V(i)) for i in nat)}
+
+    for n in nat:
+        we: W(n) in E = L.conjD1(L.measure_before(m, ve, n=n))
+        wx: W(n) in extension_sets(R, p) = L.conjD1(L.measure_before(mx, vx, n=n))
+
+    def T(n: nat):
+        return A & W(n)
+
+    for n in nat:
+        for w in a:
+            mi: (w in T(n)) == ((w in A) & (w in W(n))) = L.member_inter_iff
+            mc: (w in W(n)) == any((i < n) & (w in V(i)) for i in nat) = L.member_collect
+            mi2: (w in T(Suc(n))) == ((w in A) & (w in W(Suc(n)))) = L.member_inter_iff
+            mc2: (w in W(Suc(n))) == any((i < Suc(n)) & (w in V(i)) for i in nat) = L.member_collect
+            if w in T(n):
+                tn: w in T(n)
+                ia: w in A = by(auto, mi, tn)
+                iw: w in W(n) = by(auto, mi, tn)
+                ex: any((i < n) & (w in V(i)) for i in nat) = by(mc, iw)
+                i, hi = choose(ex)
+                il: i < n = L.conjD1(hi)
+                iv: w in V(i) = L.conjD2(hi)
+                il2: i < Suc(n) = linarith(il)
+                c1 = L.conjI(il2, iv)
+                c2: any((i < Suc(n)) & (w in V(i)) for i in nat) = by(c1, witness=i)
+                iw2: w in W(Suc(n)) = by(auto, mc2, c2)
+                r: w in T(Suc(n)) = by(auto, mi2, ia, iw2)
+            up: implies(w in T(n), w in T(Suc(n))) = auto
+            sa: implies(w in T(n), w in A) = auto
+    for w in a:
+        cT: (w in {w for w in a if any(w in T(n) for n in nat)}) == any(w in T(n) for n in nat) = L.member_collect
+        if w in A:
+            wa: w in A
+            cv1 = vc(w)
+            n, hn = choose(cv1)
+            lt: n < Suc(n) = linarith
+            c3 = L.conjI(lt, hn)
+            c4: any((i < Suc(n)) & (w in V(i)) for i in nat) = by(c3, witness=n)
+            mc3: (w in W(Suc(n))) == any((i < Suc(n)) & (w in V(i)) for i in nat) = L.member_collect
+            iw3: w in W(Suc(n)) = by(auto, mc3, c4)
+            mi3: (w in T(Suc(n))) == ((w in A) & (w in W(Suc(n)))) = L.member_inter_iff
+            it: w in T(Suc(n)) = by(auto, mi3, wa, iw3)
+            f1: any(w in T(n) for n in nat) = by(it, witness=Suc(n))
+        if any(w in T(n) for n in nat):
+            ey: any(w in T(n) for n in nat)
+            n, hn = choose(ey)
+            s1 = sa(n, w)
+            f2: w in A = by(s1, hn)
+        ee: (w in {w for w in a if any(w in T(n) for n in nat)}) == (w in A) = by(auto, cT, f1, f2)
+    un: {w for w in a if any(w in T(n) for n in nat)} == A = L.member_ext(ee)
+
+    if A in E:
+        hA: A in E
+        for n in nat:
+            te: T(n) in E = L.measure_inter(m, hA, we)
+            wn: W(n) in extension_sets(R, p) = wx
+            wm: W(n) in outer_sets(R, p) & caratheodory_sets(outer_sets(R, p), outer_value(R, p)) = by(ed, wn)
+            tx0: A & W(n) in outer_sets(R, p) & caratheodory_sets(outer_sets(R, p), outer_value(R, p)) = by(cl4, car, wm)
+            tx: T(n) in extension_sets(R, p) = by(ed, tx0)
+            s2: all(implies(w in T(n), w in A) for w in a) = sa(n)
+            kt: k(T(n)) <= k(A) = L.measure_mono(m, te, hA, s2)
+            eq = premeasure_extension_agree(h, m, ag, te, tx)
+            bd: outer_value(R, p, T(n)) <= k(A) = linarith(eq, kt)
+        inc: all(all(implies(w in T(n), w in T(Suc(n))) for w in a) for n in nat) = up
+        iu = L.measure_increasing_union(mx, tx, inc, bd)
+        r1: A in extension_sets(R, p) = by(un, iu)
+    if A in extension_sets(R, p):
+        hx: A in extension_sets(R, p)
+        hao: A in outer_sets(R, p) & caratheodory_sets(outer_sets(R, p), outer_value(R, p)) = by(ed, hx)
+        for n in nat:
+            wn0: W(n) in E = we
+            cs = L.measure_cut_sigma(m, wn0)
+            for B in sets:
+                if B in R:
+                    hB: B in R
+                    a3 = ag(B)
+                    b3: (B in E) & (k(B) == p(B)) = by(a3, hB)
+                    be: B in E = L.conjD1(b3)
+                    bw: B & W(n) in E = L.measure_inter(m, be, we)
+                    ci: (B in cut_sets(E, W(n))) == (B & W(n) in E) = L.measure_cut_in
+                    bc: B in cut_sets(E, W(n)) = by(ci, bw)
+                sub: implies(B in R, B in cut_sets(E, W(n))) = auto
+            g2 = gen(cut_sets(E, W(n)))
+            both = L.conjI(cs, sub)
+            ac: A in cut_sets(E, W(n)) = by(g2, both)
+            ci2: (A in cut_sets(E, W(n))) == (A & W(n) in E) = L.measure_cut_in
+            te: T(n) in E = by(ci2, ac)
+            tx: T(n) in extension_sets(R, p) = L.measure_inter(mx, hx, wx)
+            eq = premeasure_extension_agree(h, m, ag, te, tx)
+            s3: all(implies(w in T(n), w in A) for w in a) = sa(n)
+            ot: outer_value(R, p, T(n)) <= outer_value(R, p, A) = L.measure_mono(mx, tx, hx, s3)
+            bd: k(T(n)) <= outer_value(R, p, A) = linarith(eq, ot)
+        inc: all(all(implies(w in T(n), w in T(Suc(n))) for w in a) for n in nat) = up
+        iu = L.measure_increasing_union(m, te, inc, bd)
+        r2: A in E = by(un, iu)
+    iff: (A in E) == (A in extension_sets(R, p)) = by(auto, r1, r2)
+    if A in E:
+        hA: A in E
+        hx: A in extension_sets(R, p) = by(auto, iff, hA)
+        v: k(A) == outer_value(R, p, A) = premeasure_extension_agree(h, m, ag, hA, hx)
+    val: implies(A in E, k(A) == outer_value(R, p, A)) = auto
+    return L.conjI(iff, val)
