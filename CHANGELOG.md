@@ -6,6 +6,15 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- **`python -m holpy.trust` says what a theorem rests on**: axioms, imports from HOL Light and Lean
+  with the state of their certificates, oracles, and anything without a proof. It replays the
+  proofs and follows the citations, also those that a macro makes when it is expanded.
+  `--forbid oracle` turns it into a check. `docs/trust.md` defines the trusted base. Of the 4,871
+  library theorems 1,152 rest on definitions and axioms alone, 3,207 also on imports and 512 on
+  an oracle.
+
 ### Fixed
 
 - **A stored proof must prove its own statement** (`scripts/check_library.py`,
