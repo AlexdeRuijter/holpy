@@ -19,6 +19,7 @@ register_domain('processes')(lambda _c, _e: Domain(TFun(NatType, TVar('a'), Real
 b = TypeVar('b')
 register_domain('tsets')(lambda _c, _e: Domain(TConst('set', TVar('b'))))
 register_domain('rsets')(lambda _c, _e: Domain(TConst('set', RealType)))
+register_domain('rseqs')(lambda _c, _e: Domain(TFun(NatType, TConst('set', RealType))))
 register_domain('tsetseqs')(lambda _c, _e: Domain(TFun(NatType, TConst('set', TVar('b')))))
 
 
@@ -3583,6 +3584,167 @@ def lebesgue_integral_completion(D: Set[Set[a]], m: "'a set ⇒ real", X: Fn[a, 
     return L.ae_integral_extend(hk, sub, ag, hx)
 
 
+
+
+@theorem(theory='convergence_theorems')
+def sigma_finite_real():
+    "Lebesgue measure on the line is sigma finite."
+    show(sigma_finite(real_measurable_sets))
+
+    def S(n: nat):
+        return real_closed_interval(-real(n), real(n))
+
+    for n in nat:
+        x1: real_measurable(S(n)) = L.real_measurable_real_interval1
+        sD: S(n) in real_measurable_sets = by(auto, L.measure_real_in(A=S(n)), x1)
+    for w in real:
+        ar = L.real_arch_simple(x=abs(w))
+        K, hK = choose(ar)
+        b0: -real(K) <= w and w <= real(K) = by(L.real_abs_bounds, hK)
+        inn: w in S(K) = by(auto, L.in_real_closed_interval(x=w, a=-real(K), b=real(K)), b0)
+        ex: any(w in S(n) for n in nat) = by(inn, witness=K)
+    both = L.conjI(sD, ex)
+    w1: any(all(T(n) in real_measurable_sets for n in nat) and all(any(w in T(n) for n in nat) for w in real) for T in rseqs) = by(both, witness=S)
+    return by(L.sigma_finite_def, w1)
+
+
+@theorem(theory='convergence_theorems')
+def sigma_finite_increasing(D: Set[Set[a]], m: "'a set ⇒ real"):
+    "A sigma finite measure space is an increasing union of sets of D."
+    h, sf = given(is_measure(D, m), sigma_finite(D))
+    show(any(all(S(n) in D for n in nat) and all(S(n) <= S(Suc(n)) for n in nat) and all(any(w in S(n) for n in nat) for w in a) for S in setseqs))
+    ex = L.sigma_finite_def(sf)
+    T, ht = choose(ex)
+    tD: all(T(n) in D for n in nat) = L.conjD1(ht)
+    cov: all(any(w in T(n) for n in nat) for w in a) = L.conjD2(ht)
+
+    def S(n: nat):
+        return {w for w in a if any((k < Suc(n)) & (w in T(k)) for k in nat)}
+
+    for n in nat:
+        bf = L.measure_before(h, tD, n=Suc(n), S=T)
+        sD: S(n) in D = L.conjD1(bf)
+    for n in nat:
+        for w in a:
+            c1: (w in S(n)) == any((k < Suc(n)) & (w in T(k)) for k in nat) = L.member_collect
+            c2: (w in S(Suc(n))) == any((k < Suc(Suc(n))) & (w in T(k)) for k in nat) = L.member_collect
+            c3: any((k < Suc(Suc(n))) & (w in T(k)) for k in nat) == (any((k < Suc(n)) & (w in T(k)) for k in nat) or (w in T(Suc(n)))) = L.measure_ex_below_step(Q=lambda k: w in T(k))
+            c4: implies(w in S(n), w in S(Suc(n))) = by(taut, c1, c2, c3)
+        sub: S(n) <= S(Suc(n)) = L.subsetI(c4)
+    for w in a:
+        cw: any(w in T(n) for n in nat) = cov
+        n, hn = choose(cw)
+        c1: (w in S(n)) == any((k < Suc(n)) & (w in T(k)) for k in nat) = L.member_collect
+        lt: n < Suc(n) = by(arith)
+        p = L.conjI(lt, hn)
+        e1: any((k < Suc(n)) & (w in T(k)) for k in nat) = by(p, witness=n)
+        inn: w in S(n) = by(auto, c1, e1)
+        cv: any(w in S(j) for j in nat) = by(inn, witness=n)
+    both = L.conjI(sD, L.conjI(sub, cv))
+    return by(both, witness=S)
+
+
+@theorem(theory='convergence_theorems')
+def sigma_finite_disjoint(D: Set[Set[a]], m: "'a set ⇒ real"):
+    "A sigma finite measure space is a disjoint union of sets of D."
+    h, sf = given(is_measure(D, m), sigma_finite(D))
+    show(any(all(S(n) in D for n in nat) and all(implies((w in S(i)) & (w in S(j)), i == j) for i in nat for j in nat for w in a) and all(any(w in S(n) for n in nat) for w in a) for S in setseqs))
+    ex = L.sigma_finite_def(sf)
+    T, ht = choose(ex)
+    tD: all(T(n) in D for n in nat) = L.conjD1(ht)
+    cov: all(any(w in T(n) for n in nat) for w in a) = L.conjD2(ht)
+
+    def B(n: nat):
+        return {w for w in a if any((k < n) & (w in T(k)) for k in nat)}
+
+    def S(n: nat):
+        return diff(T(n), B(n))
+
+    for n in nat:
+        bf = L.measure_before(h, tD, n=n, S=T)
+        bD: B(n) in D = L.conjD1(bf)
+        tn: T(n) in D = tD
+        sD: S(n) in D = L.measure_diff(h, tn, bD)
+    for i in nat:
+        for j in nat:
+            for v in a:
+                if (v in S(i)) & (v in S(j)):
+                    c0: (v in S(i)) & (v in S(j))
+                    x1: v in diff(T(i), {u for u in a if any((k < i) & (u in T(k)) for k in nat)}) = L.conjD1(c0)
+                    x2: v in diff(T(j), {u for u in a if any((k < j) & (u in T(k)) for k in nat)}) = L.conjD2(c0)
+                    n1: ~(i < j) = L.measure_new_apart(x1, x2, S=T)
+                    n2: ~(j < i) = L.measure_new_apart(x2, x1, S=T)
+                    r0: i == j = by(arith, n1, n2)
+                dj: implies((v in S(i)) & (v in S(j)), i == j) = r0
+    for w in a:
+        for n in nat:
+            for j in nat:
+                c1: (w in S(j)) == ((w in T(j)) & ~(w in B(j))) = L.member_diff
+    for w in a:
+        for n in nat:
+            cz: (w in B(0)) == any((k < 0) & (w in T(k)) for k in nat) = L.member_collect
+        for k in nat:
+            nk: ~(k < 0) = by(arith)
+            zk: ~((k < 0) & (w in T(k))) = by(taut, nk)
+        z0: ~any((k < 0) & (w in T(k)) for k in nat) = by(blast, zk)
+        base: (~any((k < 0) & (w in T(k)) for k in nat)) or any(w in S(j) for j in nat) = by(taut, z0)
+        for n in nat:
+            if implies(any((k < n) & (w in T(k)) for k in nat), any(w in S(j) for j in nat)):
+                ih: implies(any((k < n) & (w in T(k)) for k in nat), any(w in S(j) for j in nat))
+                if any((k < Suc(n)) & (w in T(k)) for k in nat):
+                    hyp: any((k < Suc(n)) & (w in T(k)) for k in nat)
+                    st: any((k < Suc(n)) & (w in T(k)) for k in nat) == (any((k < n) & (w in T(k)) for k in nat) or (w in T(n))) = L.measure_ex_below_step(Q=lambda k: w in T(k))
+                    if any((k < n) & (w in T(k)) for k in nat):
+                        e: any((k < n) & (w in T(k)) for k in nat)
+                        r1: any(w in S(j) for j in nat) = by(ih, e)
+                    else:
+                        e: ~any((k < n) & (w in T(k)) for k in nat)
+                        tn: w in T(n) = by(taut, st, hyp, e)
+                        cb: (w in B(n)) == any((k < n) & (w in T(k)) for k in nat) = L.member_collect
+                        nb: ~(w in B(n)) = by(taut, cb, e)
+                        sn: (w in S(n)) == ((w in T(n)) & ~(w in B(n))) = L.member_diff
+                        inn: w in S(n) = by(taut, sn, tn, nb)
+                        r1: any(w in S(j) for j in nat) = by(inn, witness=n)
+                    r2: any(w in S(j) for j in nat) = r1
+                nx: implies(any((k < Suc(n)) & (w in T(k)) for k in nat), any(w in S(j) for j in nat)) = r2
+            step: implies((~any((k < n) & (w in T(k)) for k in nat)) or any(w in S(j) for j in nat), (~any((k < Suc(n)) & (w in T(k)) for k in nat)) or any(w in S(j) for j in nat)) = by(taut, nx)
+        cw: any(w in T(n) for n in nat) = cov
+        n0, hn = choose(cw)
+        ind: (~any((k < Suc(n0)) & (w in T(k)) for k in nat)) or any(w in S(j) for j in nat) = L.nat_induct(base, step, n=Suc(n0), P=lambda n: (~any((k < n) & (w in T(k)) for k in nat)) or any(w in S(j) for j in nat))
+        lt: n0 < Suc(n0) = by(arith)
+        p = L.conjI(lt, hn)
+        e1: any((k < Suc(n0)) & (w in T(k)) for k in nat) = by(p, witness=n0)
+        cv: any(w in S(j) for j in nat) = by(taut, ind, e1)
+    both = L.conjI(sD, L.conjI(dj, cv))
+    return by(both, witness=S)
+
+
+@theorem(theory='convergence_theorems')
+def sigma_finite_measurable_union(D: Set[Set[a]], m: "'a set ⇒ real", A: Set[a]):
+    "A measurable set of a sigma finite measure space is a countable union of sets of D."
+    h, sf, aM = given(is_measure(D, m), sigma_finite(D), A in measurable_sets(D))
+    show(any(all(S(n) in D for n in nat) and all((w in A) == any(w in S(n) for n in nat) for w in a) for S in setseqs))
+    ex = L.sigma_finite_def(sf)
+    T, ht = choose(ex)
+    tD: all(T(n) in D for n in nat) = L.conjD1(ht)
+    cov: all(any(w in T(n) for n in nat) for w in a) = L.conjD2(ht)
+    am: all(implies(E in D, A & E in D) for E in sets) = by(L.measure_measurable_in(D=D, A=A), aM)
+
+    def S(n: nat):
+        return A & T(n)
+
+    for n in nat:
+        tn: T(n) in D = tD
+        sD: S(n) in D = by(auto, am, tn)
+    for w in a:
+        for n in nat:
+            c1: (w in S(n)) == ((w in A) & (w in T(n))) = L.member_inter_iff
+        cw: any(w in T(n) for n in nat) = cov
+        e: (w in A) == any(w in S(n) for n in nat) = by(blast, c1, cw)
+    both = L.conjI(sD, e)
+    return by(both, witness=S)
+
+
 # The statements of the theorems above, each stored after the one before it.
 NEW = [
     ('completion_measure',
@@ -4151,4 +4313,30 @@ NEW = [
       'vars': {'D': "'a set set", 'X': "'a ⇒ real", 'm': "'a set ⇒ real", 'r': 'real'},
       'prop': ['has_lebesgue_integral D m X r ',
                '⟶ has_lebesgue_integral (completion_sets D m) (completion_measure D m) X r']}),
+    ('lebesgue_integral_completion',
+     {'name': 'sigma_finite_real',
+      'ty': 'thm',
+      'vars': {},
+      'prop': 'sigma_finite real_measurable_sets'}),
+    ('sigma_finite_real',
+     {'name': 'sigma_finite_increasing',
+      'ty': 'thm',
+      'vars': {'D': "'a set set", 'm': "'a set ⇒ real"},
+      'prop': ['is_measure D m ',
+               '⟶ sigma_finite D ⟶ (∃S. (∀n. S n ∈ D) ∧ (∀n. S n ⊆ S (Suc n)) ∧ (∀w. ∃n. w ∈ S n))']}),
+    ('sigma_finite_increasing',
+     {'name': 'sigma_finite_disjoint',
+      'ty': 'thm',
+      'vars': {'D': "'a set set", 'm': "'a set ⇒ real"},
+      'prop': ['is_measure D m ',
+               '⟶ sigma_finite D ',
+               '   ⟶ (∃S. (∀n::nat. S n ∈ D) ∧ (∀i. ∀j. ∀w. w ∈ S i ∧ w ∈ S j ⟶ i = j) ∧ (∀w. ∃n. w ∈ '
+               'S n))']}),
+    ('sigma_finite_disjoint',
+     {'name': 'sigma_finite_measurable_union',
+      'ty': 'thm',
+      'vars': {'A': "'a set", 'D': "'a set set", 'm': "'a set ⇒ real"},
+      'prop': ['is_measure D m ',
+               '⟶ sigma_finite D ',
+               '   ⟶ A ∈ measurable_sets D ⟶ (∃S. (∀n::nat. S n ∈ D) ∧ (∀w. w ∈ A ⟷ (∃n. w ∈ S n)))']}),
 ]
