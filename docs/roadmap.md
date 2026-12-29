@@ -1,10 +1,19 @@
 # Roadmap to 1.0
 
-What holpy 1.0 should be able to show, what is there, and what is missing. This is a plan: the order can change, and
-nothing here is a promise. State: 2026-12-29, release 0.5.1 and the pull requests that were open that day.
+What holpy 1.0 should be, what is there, and what is missing. This is a draft: the direction is not decided yet, and the order can
+change. State: 2026-12-29, version 0.5.1.
 
 **The aim.** Mathematics can be developed in Python, and its proofs can be handed over as files that anyone can check
 without holpy.
+
+**1.0 is ready when**
+
+- somebody who does not know the project can judge how far to trust a result, and can try holpy in a few minutes;
+- an answer computed in Python can be turned into a package that is checked without holpy, and it is clear that the checked
+  statement is about the input that was given;
+- the public interface and the format of stored proofs have a written promise.
+
+There is no date. 1.0 follows from these points.
 
 ## What is there
 
@@ -13,58 +22,155 @@ without holpy.
 | Can a theorem be checked without holpy? | Yes. `python -m holpy.replay export` writes a folder with the proof and a checker in one Python file ([replay.md](replay.md)). CI checks the whole library this way for every pull request. |
 | Is it clear what a theorem rests on? | Yes. `python -m holpy.trust` lists axioms, imports and oracles ([trust.md](trust.md)). |
 | Can a definition add a contradiction? | The separate checker refuses the forms that can. The argument for this is on paper, not machine-checked. |
-| Does the library use steps taken on trust? | No oracle step is left with #321. 151 statements are imported from HOL Light and Lean, and 3,716 of the 4,866 theorems rest on at least one. |
+| Does the library use steps taken on trust? | No oracle step is left since #321. 151 statements are imported from HOL Light and Lean, and 3,716 of the 4,866 theorems rest on at least one. |
 | Can an answer of another program be checked? | Yes, for small instances: the train network of #295. |
 | What does a change cost? | Measured for definitions and for statements ([measurements.md](measurements.md)). |
+| Is holpy tested? | On Linux with Python 3.10 to 3.13, and on Windows. The tests on macOS rarely run: GitHub cancels most of them. |
 
-## What is missing for 1.0, in the proposed order
+## The timeline
 
-**1. Faster arithmetic.** The train network of #295 takes 13 seconds for 10 connections and 61 for 40, almost all for
-arithmetic on known numbers.
-- Evaluate each claim once. It happens five times now; once would take about 14 of the 61 seconds.
-- Then make a single evaluation cheaper: whole numbers over a common denominator, and shared parts evaluated once. At the present
-  cost, 10,000 connections would still take about an hour.
-- Goal: 1,000 connections in a few minutes, and a published curve of time against size.
+Each item is meant to become one issue. A and B can run side by side, and so can the items inside a phase unless one depends on the other.
 
-**2. From an input file to a checked statement.** The separate checker shows that a printed theorem is proved. It does not show
-that the theorem is about the file that the user gave. That now rests on the script that writes the statement.
-- The package contains the input file and a short, separate reader, which writes the statement again from the input. The checker
-  compares it with the theorem that was proved.
-- What is then left to trust is that reader, and it is small enough to read.
+| Phase | What it gives | Depends on |
+|---|---|---|
+| A. A green check means something | Nothing with a broken test or proof can be merged or published | |
+| B. The rules are written down | How to report, contribute and cite, and how long a proof stays checkable | |
+| C. From an answer to a checked package | The main demonstration of 1.0 | A |
+| D. A stable interface | A few names that stay the same, and the `holpy` command | C1 |
+| E. The front door | README, documentation site, examples | D |
+| F. An identity of its own | An address that belongs to the project | E |
 
-**3. One command from an instance to a package.** `holpy.replay export` works on stored theorems, and the example of #295 checks a
-proof that it does not store. One command should make the folder from an instance and its certificate, and `python checker.py`
-should check it on a machine without holpy. Together with 1 and 2 this is the main demonstration of 1.0.
+### A. A green check means something
 
-**4. A defined interface for extensions.** An extension is now a folder on the theory path, and its macros are Python modules that
-must be imported first. Two folders with a theory of the same name hide each other. holpy reads the imports of every theory on
-the path, so one theory that needs a newer holpy stops the rest from loading. An extension should:
-- say its name, the holpy versions it works with, its theories and its macro modules;
-- have its own name space for theories;
-- fail with a clear message if something it needs is missing, and never leave a part out silently.
+**A1. Require passing checks before a merge.** The rules on `main` ask for a pull request, but not for a passing check.
+- *Done when* a pull request with a failing Linux, Windows, package, library or replay job cannot be merged.
+- *Cost:* a merge waits for the slowest job. The tests of the scripts take 20 to 40 minutes, so shorten or split them.
+- *Depends on* A2 and A3. A maintainer has to change the setting.
 
-**5. Export of a topic.** `export` takes several theorems at once and writes what they need. For a topic it should also write
-a readable list of definitions and statements, what they rest on, the examples and how to repeat the check, and a list of all
-names in the package, so that the author sees what is made public.
+**A2. Let real lint errors fail CI.** All 1,004 findings are ignored now. 32 can be mistakes: 15 redefinitions, 14 undefined
+names, 3 repeated keys.
+- *Done when* those 32 are repaired or explained, and a new one fails the job. The other findings can be cleaned up slowly.
 
-**6. More tests of the checking itself.** One mistake in the kernel let `false` be proved until 0.5.0 (#317).
-- Give the kernel and the separate checker the same wrong proof steps, made at random, and compare what they refuse.
-- Change a proof and keep its statement; change a definition and keep statement and proof. Only changed statements are measured.
-- Run the separate checker in the release workflow too.
+**A3. Let failing tests on Windows fail CI.** The job reports success whatever the tests do. On the last run that we read, all tests passed.
+- *Done when* one failing test makes the job fail.
 
-**7. Smaller things that 1.0 needs.** `z3-solver` and `sympy` as optional extras; removal of the old path
-`holpy.logic.pyproof`; a page on what each group of imports says and where it comes from.
+**A4. Test macOS on a schedule.** Of the last 29 finished runs one passed; the others were cancelled, most by a newer push or for lack of machines.
+- *Done when* macOS is tested once a week and before a release, and a cancelled run is not shown as a failure of `main`.
 
-## After 1.0, unless decided otherwise
+**A5. Check the library before a release.** The release workflow runs the tests and the external checkers. It does not run the library check or the
+separate checker.
+- *Done when* neither can be skipped, and the release has a report of what its theorems rest on.
+
+**A6. Attack the checking itself.** Until 0.5.0 a mistake in the kernel let `false` be proved (#317).
+- *Done when* CI gives the kernel and the separate checker the same wrong proof steps, made at random, and compares what they refuse; and when
+  changed proofs and changed definitions are measured as changed statements are now.
+
+### B. The rules are written down
+
+**B1. A policy for mistakes in the logic: `SECURITY.md`.**
+- *Done when* it says how to report one, which versions get a fix, and when a release is withdrawn from PyPI.
+
+**B2. A policy for the format of proofs.** Somebody who publishes a paper with a holpy proof wants to check it in ten years.
+- *Done when* it is written which versions read which stored proofs, exported packages carry the version of their format, and CI keeps and checks an
+  old package. A package has its checker inside and needs only Python, so this can be a strong promise.
+
+**B3. A guide for contributors: `CONTRIBUTING.md`.** With a short route of its own for adding a theorem, and templates for issues and pull requests.
+- *Done when* somebody can add a theorem without asking how.
+
+**B4. Make holpy citable.** `CITATION.cff` and a DOI through Zenodo.
+- *Done when* a release has a DOI and the README shows how to cite. A maintainer has to connect Zenodo.
+
+**B5. Tidy the repository.** Working notes in `docs/`, a Chinese README that names two branches that do not exist, old branches, GitHub releases that
+are missing since 0.1.0, a description that is still that of upstream.
+- *Done when* everything in `docs/` is there for a reader, and the front page of the repository is right.
+
+### C. From an answer to a checked package
+
+**C1. Decide on sessions and design the public interface.** The current theory and the context are global variables; code outside the kernel uses the first in about 200 places. Changing that
+after 1.0 would break the interface.
+- *Goal:* a few names to load a theory, find a theorem, check it, see what it rests on and export it, each with an explicit session.
+- *Done when* the design is written and approved, before any code. The inside can go on using one global session at first, as long as the interface does not show it.
+
+**C2. Evaluate every number once.** The train network of #295 takes 13 seconds for 10 connections and 61 for 40, almost all for arithmetic on known
+numbers, and each claim is evaluated five times.
+- *Done when* it happens once. That should bring 61 seconds down to about 14.
+
+**C3. Make a single evaluation cheaper.** Whole numbers over a common denominator, and shared parts evaluated once. With C2 alone, 10,000 connections would still
+take about an hour.
+- *Done when* 1,000 connections take a few minutes, and a curve of time against size is published. *Depends on* C2.
+
+**C4. Tie the statement to the input.** The separate checker shows that the printed theorem is proved, not that it is about the file that the
+user gave. That rests on the script that writes the statement.
+- *Done when* a package contains the input and a short, separate reader that writes the statement again from it, and the checker compares the two. That reader is then
+  what is left to trust.
+
+**C5. One command from an instance to a package.** `holpy.replay export` works on stored theorems, and the example of #295 does not store its proof.
+- *Done when* one command makes the folder from an instance and its certificate, and `python checker.py` checks it on a machine without holpy.
+- *Depends on* C1 and C4. This is the first part of the public interface and of the `holpy` command.
+
+### D. A stable interface
+
+**D1. Build the public interface.** A thin layer over the present modules, with types. The old names keep working for at least one release.
+- *Done when* checking a stored theorem takes about four lines instead of the eight in the README. *Depends on* C1.
+
+**D2. The `holpy` command.** `check`, `trust`, `replay` and the command of C5 under one name. The `python -m` commands stay.
+- *Done when* they share their help, exit codes and an output for programs. *Depends on* D1.
+
+**D3. A defined interface for extensions.** Two folders with a theory of the same name hide each other, and one theory that needs something that is
+missing stops the others on the path from loading.
+- *Done when* an extension states its name, the versions of holpy it works with, its theories and its macros; has its own name space; and fails with a clear
+  message, without ever leaving a part out silently. *Depends on* C1.
+
+**D4. Export a topic.** `export` takes several theorems at once and writes what they need.
+- *Done when* it also writes a readable list of definitions and statements (#322 can make it), what they rest on, how to repeat the check, and all names in the package, so
+  that the author sees what is made public.
+
+**D5. Make Z3 and SymPy optional.**
+- *Done when* `pip install holpy` installs neither, the library and pyproof work without them, and a step that needs one says how to get it.
+
+**D6. Say what is stable.** Symbolic integration, geometry, and the verification of imperative and parallel programs are older applications.
+- *Done when* each is marked as stable or experimental, it is decided whether they stay in the package, and the old path `holpy.logic.pyproof` is gone.
+
+### E. The front door
+
+**E1. A new README.** What it is, why use it, how to try it. The trust notice stays, short and visible.
+- *Done when* the first example is a proof or a checked answer. *Depends on* D1.
+
+**E2. A documentation site.** Getting started, a pyproof tutorial, trust and replay, what the imports say and where they come from, and a reference made from the code.
+- *Done when* a newcomer proves something of their own with only the site. *Depends on* D1.
+
+**E3. Five examples that CI runs.** The first is the train network.
+- *Done when* each starts from a question that a reader understands, and shows a right and a wrong answer.
+
+**E4. Let somebody else try it.** One person takes a package, installs nothing, checks it and reports what remains assumed. Another writes an extension
+without a change to holpy.
+- *Done when* both have reported and what they stumbled over is repaired. *Depends on* C5, D3 and E2.
+
+### F. An identity of its own
+
+**F1. A home that does not depend on one account.** An organization on GitHub first; a logo and a domain once there is a site to put them on.
+- *Done when* the repository, PyPI and the links have moved. A transfer keeps issues and pull requests; leaving the fork network would lose them.
+- *Depends on* the agreement of the author of the original HolPy.
+
+## Not planned for 1.0
 
 - **Construct the real numbers.** `real` is a declared type, and its laws are imports. If the reals were built from the rationals and
   their laws proved, about 3,400 of the 4,866 theorems (70%) would rest on definitions and axioms alone, against 1,150 (24%) now.
   The other 1,465 also use imported facts of analysis, mostly about integrals and derivatives.
 - **A machine-checked proof that the separate checker is right.** Its rules of logic are about 140 lines, so this is possible, but
   it is a research project of its own. [Candle](https://cakeml.org/itp22-candle.pdf) has such a proof for a prover like HOL Light.
+- **A browser for the library**, with a page for each theorem: statement, assumptions, proof. #322 and `holpy.trust` make most of the content.
+- **The same theorems in another prover**, to compare length and effort.
+- Editor support, commands such as `init` and `doctor`, a charter for governance, enhancement proposals, more repositories. These wait until more people
+  work on holpy.
 
-## What needs other people
+## Open choices
 
-- Somebody outside the project who takes a package, installs nothing, runs the checker and reports what remains assumed.
-- Somebody who writes an extension on a subject of their own, without a change to holpy.
-- The same theorems in another prover, to compare length and effort.
+These decide the direction. The timeline above assumes the first answer of each.
+
+1. **Who is holpy for first?** People who compute in Python and want to verify an answer, or people who formalize mathematics. The second
+   would put E2 and the browser before C.
+2. **Is a passing check required before every merge?** Yes, and merges wait for it; or only before a release.
+3. **What does the interface promise about sessions?** Explicit sessions in the interface from the start, the inside later; or first a complete replacement of the
+   global state, which is the largest job here.
+4. **Are the real numbers constructed before or after 1.0?** After; or before, with a much stronger claim and a later 1.0.
