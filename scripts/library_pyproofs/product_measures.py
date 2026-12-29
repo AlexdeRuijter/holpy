@@ -125,6 +125,12 @@ NEW = [
      {"name": "product_integral_swap", "ty": "thm", "vars": {"D": "'a set set", "m": "'a set ⇒ real", "E": "'b set set", "k": "'b set ⇒ real", "F": "('a, 'b) prod ⇒ real", "r": "real"}, "prop": ["is_measure D m ", "⟶ is_measure E k ", "   ⟶ has_lebesgue_integral (prod_sets D m E k) (λS. prod_measure D m E k S) F r ", "      ⟶ has_lebesgue_integral (prod_sets E k D m) (λS. prod_measure E k D m S) ", "           (λq. F (Pair (pair_snd q) (pair_fst q))) ", "           r"]}),
     ('product_integral_swap',
      {"name": "product_fubini_swap", "ty": "thm", "vars": {"D": "'a set set", "m": "'a set ⇒ real", "E": "'b set set", "k": "'b set ⇒ real", "F": "('a, 'b) prod ⇒ real", "r": "real"}, "prop": ["is_measure D m ", "⟶ is_measure E k ", "   ⟶ sigma_finite D ", "      ⟶ sigma_finite E ", "         ⟶ has_lebesgue_integral (prod_sets D m E k) (λS. prod_measure D m E k S) F r ", "            ⟶ (∃G. ∃H. has_lebesgue_integral D m G r ∧ ", "                    has_lebesgue_integral E k H r ∧ ", "                    almost_everywhere D m (λx. has_lebesgue_integral E k (λy. F (Pair x y)) (G x)) ∧ ", "                    almost_everywhere E k (λy. has_lebesgue_integral D m (λx. F (Pair x y)) (H y)))"]}),
+    ('product_fubini_swap',
+     {"name": "product_divide", "ty": "thm", "vars": {"c": "real", "x": "real", "y": "real"}, "prop": "0 < c ⟶ c * x ≤ y ⟶ x ≤ 1 / c * y"}),
+    ('product_divide',
+     {"name": "product_level", "ty": "thm", "vars": {"D": "'a set set", "m": "'a set ⇒ real", "E": "'b set set", "k": "'b set ⇒ real", "F": "('a, 'b) prod ⇒ real", "G": "'a ⇒ real", "r": "real", "c": "real"}, "prop": ["is_measure D m ", "⟶ is_measure E k ", "   ⟶ (∀z. 0 ≤ F z) ", "      ⟶ 0 < c ", "         ⟶ joint_event (measurable_sets D) (measurable_sets E) (λx. λy. c ≤ F (Pair x y)) ", "            ⟶ has_lebesgue_integral D m G r ", "               ⟶ almost_everywhere D m (λx. has_lebesgue_integral E k (λy. F (Pair x y)) (G x)) ", "                  ⟶ {z. c ≤ F z} ∈ prod_sets D m E k"]}),
+    ('product_level',
+     {"name": "product_tonelli_converse", "ty": "thm", "vars": {"D": "'a set set", "m": "'a set ⇒ real", "E": "'b set set", "k": "'b set ⇒ real", "F": "('a, 'b) prod ⇒ real", "G": "'a ⇒ real", "r": "real"}, "prop": ["is_measure D m ", "⟶ is_measure E k ", "   ⟶ sigma_finite D ", "      ⟶ sigma_finite E ", "         ⟶ (∀z. 0 ≤ F z) ", "            ⟶ (∀c. 0 < c ", "                  ⟶ joint_event (measurable_sets D) (measurable_sets E) (λx. λy. c ≤ F (Pair x y))) ", "               ⟶ has_lebesgue_integral D m G r ", "                  ⟶ almost_everywhere D m (λx. has_lebesgue_integral E k (λy. F (Pair x y)) (G x)) ", "                     ⟶ has_lebesgue_integral (prod_sets D m E k) (λS. prod_measure D m E k S) F r"]}),
 ]
 
 
@@ -3144,3 +3150,266 @@ def product_fubini_swap(D: Set[Set[a]], m: "'a set ⇒ real", E: Set[Set[b]], k:
     all4: has_lebesgue_integral(D, m, G, r) and has_lebesgue_integral(E, k, H, r) and almost_everywhere(D, m, lambda x: has_lebesgue_integral(E, k, lambda y: F(Pair(x, y)), G(x))) and almost_everywhere(E, k, lambda y: has_lebesgue_integral(D, m, lambda x: F(Pair(x, y)), H(y))) = L.conjI(g1, L.conjI(h1, L.conjI(a1, a2)))
     w: any(has_lebesgue_integral(D, m, G, r) and has_lebesgue_integral(E, k, K, r) and almost_everywhere(D, m, lambda x: has_lebesgue_integral(E, k, lambda y: F(Pair(x, y)), G(x))) and almost_everywhere(E, k, lambda y: has_lebesgue_integral(D, m, lambda x: F(Pair(x, y)), K(y))) for K in pfunsb) = by(all4, witness=lambda y: H(y))
     return by(w, witness=lambda x: G(x))
+
+
+@theorem(theory="product_measures")
+def product_divide(c: real, x: real, y: real):
+    "Divide an inequality by a positive factor."
+    c0, le = given(0 < c, c * x <= y)
+    show(x <= 1 / c * y)
+    ne: ~(c == 0) = linarith(c0)
+    one: 1 / c * c == 1 = by(L.real_div_rmul, ne)
+    cl: 0 <= c = linarith(c0)
+    one0: 0 < real(1) = arith
+    pos: 0 < 1 / c = L.real_lt_div(one0, c0)
+    nn: 0 <= 1 / c = linarith(pos)
+    mu: 1 / c * (c * x) <= 1 / c * y = L.real_le_lmul(nn, le)
+    a1: 1 / c * (c * x) == (1 / c * c) * x = ring
+    a2: (1 / c * c) * x == 1 * x = by(one)
+    a3: 1 * x == x = L.real_mul_lid
+    e: 1 / c * (c * x) == x = by(a1, a2, a3)
+    return by(e, mu)
+
+
+@theorem(theory="product_measures")
+def product_level(D: Set[Set[a]], m: "'a set ⇒ real", E: Set[Set[b]], k: "'b set ⇒ real", F: "('a, 'b) prod ⇒ real", G: Fn[a, real], r: real, c: real):
+    "A level set of a nonnegative function with a finite iterated integral has finite product measure."
+    h, g, F0, c0, lv, hG, hae = given(is_measure(D, m), is_measure(E, k), all(0 <= F(z) for z in pairs), 0 < c,
+                                      joint_event(measurable_sets(D), measurable_sets(E), lambda x, y: c <= F(Pair(x, y))),
+                                      has_lebesgue_integral(D, m, G, r),
+                                      almost_everywhere(D, m, lambda x: has_lebesgue_integral(E, k, lambda y: F(Pair(x, y)), G(x))))
+    show({z for z in pairs if c <= F(z)} in prod_sets(D, m, E, k))
+
+    def S(u: real):
+        return {z for z in pairs if u <= F(z)}
+
+    for x in a:
+        for y in b:
+            c1: (Pair(x, y) in S(c)) == (c <= F(Pair(x, y))) = L.member_collect
+            c2: (c <= F(Pair(x, y))) == (Pair(x, y) in S(c)) = by(c1)
+        rx: Fn[b, bool](lambda y: c <= F(Pair(x, y))) == Fn[b, bool](lambda y: Pair(x, y) in S(c)) = L.extension(c2)
+    rr: Fn[a, b, bool](lambda x, y: c <= F(Pair(x, y))) == Fn[a, b, bool](lambda x, y: Pair(x, y) in S(c)) = L.extension(rx)
+    j: joint_event(measurable_sets(D), measurable_sets(E), lambda x, y: Pair(x, y) in S(c)) = by(rr, lv)
+    hc = L.lebesgue_integral_scale(hG, c=1 / c)
+    for A in psetsa:
+        for B in psetsb:
+            for s in real:
+                if A in D:
+                    aa: A in D
+                    if B in E:
+                        bb: B in E
+                        if has_lebesgue_integral(D, m, lambda x: k({y for y in b if Pair(x, y) in S(c)} & B) if x in A else 0, s):
+                            ss: has_lebesgue_integral(D, m, lambda x: k({y for y in b if Pair(x, y) in S(c)} & B) if x in A else 0, s)
+                            for x in a:
+                                if has_lebesgue_integral(E, k, lambda y: F(Pair(x, y)), G(x)):
+                                    hx: has_lebesgue_integral(E, k, lambda y: F(Pair(x, y)), G(x))
+                                    for y in b:
+                                        z0: 0 <= F(Pair(x, y)) = F0
+                                        av: abs(F(Pair(x, y))) == F(Pair(x, y)) = by(L.real_abs_pos_eq, z0)
+                                    fe: Fn[b, real](lambda y: abs(F(Pair(x, y)))) == Fn[b, real](lambda y: F(Pair(x, y))) = L.extension(av)
+                                    as2: has_lebesgue_integral(E, k, lambda y: abs(F(Pair(x, y))), G(x)) = by(fe, hx)
+                                    mk = L.markov_inequality(as2, c0, X=Fn[b, real](lambda y: F(Pair(x, y))), c=c, s=G(x))
+                                    for y in b:
+                                        z0: 0 <= F(Pair(x, y)) = F0
+                                        av: abs(F(Pair(x, y))) == F(Pair(x, y)) = by(L.real_abs_pos_eq, z0)
+                                        m9: (Pair(x, y) in S(c)) == (c <= F(Pair(x, y))) = L.member_collect
+                                        p0: (c <= abs(F(Pair(x, y)))) == (Pair(x, y) in S(c)) = by(av, m9)
+                                    pe: Pred[b](lambda y: c <= abs(F(Pair(x, y)))) == Pred[b](lambda y: Pair(x, y) in S(c)) = L.extension(p0)
+                                    seq: {y for y in b if c <= abs(F(Pair(x, y)))} == {y for y in b if Pair(x, y) in S(c)} = by(pe)
+                                    mk1: {y for y in b if c <= abs(F(Pair(x, y)))} in E = L.conjD1(mk)
+                                    mk2: c * k({y for y in b if c <= abs(F(Pair(x, y)))}) <= G(x) = L.conjD2(mk)
+                                    sl: {y for y in b if Pair(x, y) in S(c)} in E = by(seq, mk1)
+                                    le1: c * k({y for y in b if Pair(x, y) in S(c)}) <= G(x) = by(seq, mk2)
+                                    al: all(implies(H in E, {y for y in b if Pair(x, y) in S(c)} & H in E) for H in psetsb) = L.measure_measurable_in(L.product_slice_in(j, x=x))
+                                    m1: {y for y in b if Pair(x, y) in S(c)} & B in E = by(al, bb)
+                                    for y in b:
+                                        i1: (y in {y for y in b if Pair(x, y) in S(c)} & B) == ((y in {y for y in b if Pair(x, y) in S(c)}) & (y in B)) = L.member_inter_iff
+                                        i2: implies(y in {y for y in b if Pair(x, y) in S(c)} & B, y in {y for y in b if Pair(x, y) in S(c)}) = by(auto, i1)
+                                    l1: k({y for y in b if Pair(x, y) in S(c)} & B) <= k({y for y in b if Pair(x, y) in S(c)}) = L.measure_mono(g, m1, sl, i2)
+                                    n3: 0 <= k({y for y in b if Pair(x, y) in S(c)}) = L.measure_nonneg(g, sl)
+                                    l2: k({y for y in b if Pair(x, y) in S(c)}) <= 1 / c * G(x) = L.product_divide(c0, le1)
+                                    n4: 0 <= 1 / c * G(x) = linarith(n3, l2)
+                                    if x in A:
+                                        u: x in A
+                                        e1: (k({y for y in b if Pair(x, y) in S(c)} & B) if x in A else 0) == k({y for y in b if Pair(x, y) in S(c)} & B) = L.if_P1(u)
+                                        fin: (k({y for y in b if Pair(x, y) in S(c)} & B) if x in A else 0) <= 1 / c * G(x) = linarith(e1, l1, l2)
+                                    else:
+                                        u: ~(x in A)
+                                        e1: (k({y for y in b if Pair(x, y) in S(c)} & B) if x in A else 0) == 0 = L.if_not_P1(u)
+                                        fin: (k({y for y in b if Pair(x, y) in S(c)} & B) if x in A else 0) <= 1 / c * G(x) = linarith(e1, n4)
+                                imq: implies(has_lebesgue_integral(E, k, lambda y: F(Pair(x, y)), G(x)), (k({y for y in b if Pair(x, y) in S(c)} & B) if x in A else 0) <= 1 / c * G(x)) = auto
+                            aele: almost_everywhere(D, m, lambda x: (k({y for y in b if Pair(x, y) in S(c)} & B) if x in A else 0) <= 1 / c * G(x)) = L.ae_mono(hae, imq)
+                            fin2: s <= 1 / c * r = L.lebesgue_integral_ae_mono(ss, hc, aele)
+    ub: all(implies(A in D, implies(B in E, implies(has_lebesgue_integral(D, m, lambda x: k({y for y in b if Pair(x, y) in S(c)} & B) if x in A else 0, s), s <= 1 / c * r))) for A in psetsa for B in psetsb for s in real) = auto
+    pin = L.product_intro(h, g, j, ub)
+    t, ht = choose(pin)
+    hp0: has_product(D, m, E, k, lambda x, y: Pair(x, y) in S(c), t) = L.conjD1(ht)
+    ex0: any(has_product(D, m, E, k, lambda x, y: Pair(x, y) in S(c), q) for q in real) = by(hp0, witness=t)
+    res: S(c) in prod_sets(D, m, E, k) = by(L.prod_sets_in, ex0)
+    return res
+
+
+@theorem(theory="product_measures")
+def product_tonelli_converse(D: Set[Set[a]], m: "'a set ⇒ real", E: Set[Set[b]], k: "'b set ⇒ real", F: "('a, 'b) prod ⇒ real", G: Fn[a, real], r: real):
+    "Converse of Tonelli's theorem: a nonnegative function with measurable levels whose iterated integral is finite is integrable on the product (Tao, Corollary 1.7.19)."
+    h, g, sd, se, F0, lv, hG, hae = given(is_measure(D, m), is_measure(E, k), sigma_finite(D), sigma_finite(E),
+                                          all(0 <= F(z) for z in pairs),
+                                          all(implies(0 < c, joint_event(measurable_sets(D), measurable_sets(E), lambda x, y: c <= F(Pair(x, y)))) for c in real),
+                                          has_lebesgue_integral(D, m, G, r),
+                                          almost_everywhere(D, m, lambda x: has_lebesgue_integral(E, k, lambda y: F(Pair(x, y)), G(x))))
+    show(has_lebesgue_integral(prod_sets(D, m, E, k), lambda S: prod_measure(D, m, E, k, S), F, r))
+    hpm = L.is_measure_product(h, g)
+
+    def d(n: nat):
+        return power(real(1) / 2, n)
+
+    def K(n: nat):
+        return n * power(2, n)
+
+    def S(n: nat, i: nat):
+        return {z for z in pairs if real(i + 1) * power(real(1) / 2, n) <= F(z)}
+
+    def mu(n: nat, i: nat):
+        return prod_measure(D, m, E, k, {z for z in pairs if real(i + 1) * power(real(1) / 2, n) <= F(z)})
+
+    def V(n: nat, t: real):
+        return psum(lambda i: power(real(1) / 2, n) if real(i + 1) * power(real(1) / 2, n) <= t else 0, n * power(2, n))
+
+    for n in nat:
+        for i in nat:
+            dpos: 0 < d(n) = L.conjD1(L.cond_geo(n))
+            ip: 0 < real(i + 1) = arith
+            cpos: 0 < real(i + 1) * d(n) = L.real_lt_mul(ip, dpos)
+            j0: joint_event(measurable_sets(D), measurable_sets(E), lambda x, y: real(i + 1) * d(n) <= F(Pair(x, y))) = by(lv, cpos)
+            hsm: S(n, i) in prod_sets(D, m, E, k) = L.product_level(h, g, F0, cpos, j0, hG, hae, F=F, G=G, r=r, c=real(i + 1) * d(n))
+            hp: has_product(D, m, E, k, lambda x, y: Pair(x, y) in S(n, i), mu(n, i)) = L.prod_measure_has(hsm)
+            ts = L.product_tonelli_slices(h, g, sd, se, hp)
+            W, hW = choose(ts)
+            ex: any(has_lebesgue_integral(D, m, Q, mu(n, i)) and almost_everywhere(D, m, lambda x: ({y for y in b if Pair(x, y) in S(n, i)} in E) and (k({y for y in b if Pair(x, y) in S(n, i)}) == Q(x))) for Q in pfuns) = by(hW, witness=lambda x: W(x))
+            hpp: has_product(D, m, E, k, lambda x, y: Pair(x, y) in S(n, i), mu(n, i)) = hp
+    for n in nat:
+        for i in nat:
+            ex2: any(has_lebesgue_integral(D, m, Q, mu(n, i)) and almost_everywhere(D, m, lambda x: ({y for y in b if Pair(x, y) in S(n, i)} in E) and (k({y for y in b if Pair(x, y) in S(n, i)}) == Q(x))) for Q in pfuns) = ex
+        sk: any(all(has_lebesgue_integral(D, m, W(i), mu(n, i)) and almost_everywhere(D, m, lambda x: ({y for y in b if Pair(x, y) in S(n, i)} in E) and (k({y for y in b if Pair(x, y) in S(n, i)}) == W(i)(x))) for i in nat) for W in pfunseqs) = by(L.skolem_thm, ex2)
+    sk2: any(all(all(has_lebesgue_integral(D, m, W(n)(i), mu(n, i)) and almost_everywhere(D, m, lambda x: ({y for y in b if Pair(x, y) in S(n, i)} in E) and (k({y for y in b if Pair(x, y) in S(n, i)}) == W(n)(i)(x))) for i in nat) for n in nat) for W in pfunseqs2) = by(L.skolem_thm, sk)
+    GG, hG = choose(sk2)
+
+    def gs(n: nat, x: a):
+        return psum(lambda i: power(real(1) / 2, n) * GG(n)(i)(x), n * power(2, n))
+
+    def P(n: nat):
+        return psum(lambda i: power(real(1) / 2, n) * prod_measure(D, m, E, k, {z for z in pairs if real(i + 1) * power(real(1) / 2, n) <= F(z)}), n * power(2, n))
+
+    for n in nat:
+        for z in pairs:
+            z0: 0 <= F(z) = F0
+            al = L.conjD1(L.product_dyadic(z0))
+            q: (0 <= V(n, F(z))) and (V(n, F(z)) <= F(z)) and (V(n, F(z)) <= V(Suc(n), F(z))) = al
+            q0: 0 <= V(n, F(z)) = L.conjD1(q)
+            q1: V(n, F(z)) <= F(z) = L.conjD1(L.conjD2(q))
+            q2: V(n, F(z)) <= V(Suc(n), F(z)) = L.conjD2(L.conjD2(q))
+    for n in nat:
+        dpos: 0 < d(n) = L.conjD1(L.cond_geo(n))
+        d0: 0 <= d(n) = linarith(dpos)
+        for i in nat:
+            dp: 0 < d(n) = L.conjD1(L.cond_geo(n))
+            ip: 0 < real(i + 1) = arith
+            cpos: 0 < real(i + 1) * d(n) = L.real_lt_mul(ip, dp)
+            j0: joint_event(measurable_sets(D), measurable_sets(E), lambda x, y: real(i + 1) * d(n) <= F(Pair(x, y))) = by(lv, cpos)
+            sm: S(n, i) in prod_sets(D, m, E, k) = L.product_level(h, g, F0, cpos, j0, hG, hae, F=F, G=G, r=r, c=real(i + 1) * d(n))
+            for z in pairs:
+                c3: (z in S(n, i)) == (real(i + 1) * d(n) <= F(z)) = L.member_collect
+                ite: (d(n) if z in S(n, i) else 0) == (d(n) if real(i + 1) * d(n) <= F(z) else 0) = by(c3)
+            ind = L.lebesgue_integral_indicator(hpm, sm, d0)
+            fe: Fn["('a, 'b) prod", real](lambda z: d(n) if z in S(n, i) else 0) == Fn["('a, 'b) prod", real](lambda z: d(n) if real(i + 1) * d(n) <= F(z) else 0) = L.extension(ite)
+            xi: has_lebesgue_integral(prod_sets(D, m, E, k), lambda S: prod_measure(D, m, E, k, S), lambda z: d(n) if real(i + 1) * d(n) <= F(z) else 0, d(n) * mu(n, i)) = by(fe, ind)
+        xp: has_lebesgue_integral(prod_sets(D, m, E, k), lambda S: prod_measure(D, m, E, k, S), lambda z: V(n, F(z)), P(n)) = L.ae_psum_integral(hpm, xi, k=K(n))
+    def good(n: nat, i: nat, x: a):
+        return ({y for y in b if Pair(x, y) in S(n, i)} in E) and (k({y for y in b if Pair(x, y) in S(n, i)}) == GG(n)(i)(x))
+
+    for n in nat:
+        for i in nat:
+            gi: almost_everywhere(D, m, lambda x: good(n, i, x)) = L.conjD2(hG)
+        gn: almost_everywhere(D, m, lambda x: all(good(n, i, x) for i in nat)) = L.ae_countable(h, gi)
+    gall: almost_everywhere(D, m, lambda x: all(all(good(n, i, x) for i in nat) for n in nat)) = L.ae_countable(h, gn)
+    for n in nat:
+        for i in nat:
+            gh: has_lebesgue_integral(D, m, GG(n)(i), mu(n, i)) = L.conjD1(hG)
+            yi: has_lebesgue_integral(D, m, lambda x: d(n) * GG(n)(i)(x), d(n) * mu(n, i)) = L.lebesgue_integral_scale(gh, c=d(n))
+        gp: has_lebesgue_integral(D, m, lambda x: gs(n, x), P(n)) = L.ae_psum_integral(h, yi, k=K(n))
+    for x in a:
+        if all(all(good(n, i, x) for i in nat) for n in nat) and has_lebesgue_integral(E, k, lambda y: F(Pair(x, y)), G(x)):
+            qq: all(all(good(n, i, x) for i in nat) for n in nat) and has_lebesgue_integral(E, k, lambda y: F(Pair(x, y)), G(x))
+            hx = L.conjD1(qq)
+            fx: has_lebesgue_integral(E, k, lambda y: F(Pair(x, y)), G(x)) = L.conjD2(qq)
+            for n in nat:
+                dpos: 0 < d(n) = L.conjD1(L.cond_geo(n))
+                d0: 0 <= d(n) = linarith(dpos)
+                for i in nat:
+                    gd: good(n, i, x) = hx
+                    sl: {y for y in b if Pair(x, y) in S(n, i)} in E = L.conjD1(gd)
+                    kk: k({y for y in b if Pair(x, y) in S(n, i)}) == GG(n)(i)(x) = L.conjD2(gd)
+                    ind = L.lebesgue_integral_indicator(g, sl, d0)
+                    for y in b:
+                        c1: (y in {y for y in b if Pair(x, y) in S(n, i)}) == (Pair(x, y) in S(n, i)) = L.member_collect
+                        c2: (Pair(x, y) in S(n, i)) == (real(i + 1) * d(n) <= F(Pair(x, y))) = L.member_collect
+                        ite: (d(n) if y in {y for y in b if Pair(x, y) in S(n, i)} else 0) == (d(n) if real(i + 1) * d(n) <= F(Pair(x, y)) else 0) = by(c1, c2)
+                    fe: Fn[b, real](lambda y: d(n) if y in {y for y in b if Pair(x, y) in S(n, i)} else 0) == Fn[b, real](lambda y: d(n) if real(i + 1) * d(n) <= F(Pair(x, y)) else 0) = L.extension(ite)
+                    xs: has_lebesgue_integral(E, k, lambda y: d(n) if real(i + 1) * d(n) <= F(Pair(x, y)) else 0, d(n) * GG(n)(i)(x)) = by(fe, kk, ind)
+                xq: has_lebesgue_integral(E, k, lambda y: V(n, F(Pair(x, y))), gs(n, x)) = L.ae_psum_integral(g, xs, k=K(n))
+            for n in nat:
+                for y in b:
+                    py: V(n, F(Pair(x, y))) <= F(Pair(x, y)) = q1
+                xn: has_lebesgue_integral(E, k, lambda y: V(n, F(Pair(x, y))), gs(n, x)) = xq
+                bd: gs(n, x) <= G(x) = L.lebesgue_integral_mono(xn, fx, py)
+        imr: implies(all(all(good(n, i, x) for i in nat) for n in nat) and has_lebesgue_integral(E, k, lambda y: F(Pair(x, y)), G(x)), all(gs(n, x) <= G(x) for n in nat)) = auto
+    both = L.ae_and(h, gall, hae)
+    below: almost_everywhere(D, m, lambda x: all(gs(n, x) <= G(x) for n in nat)) = L.ae_mono(both, imr)
+    for n in nat:
+        for x in a:
+            im2: implies(all(gs(q, x) <= G(x) for q in nat), gs(n, x) <= G(x)) = auto
+        bn: almost_everywhere(D, m, lambda x: gs(n, x) <= G(x)) = L.ae_mono(below, im2)
+        gn2: has_lebesgue_integral(D, m, lambda x: gs(n, x), P(n)) = gp
+        le: P(n) <= r = L.lebesgue_integral_ae_mono(gn2, hG, bn)
+    for n in nat:
+        for z in pairs:
+            qz: V(n, F(z)) <= V(Suc(n), F(z)) = q2
+        x1: has_lebesgue_integral(prod_sets(D, m, E, k), lambda S: prod_measure(D, m, E, k, S), lambda z: V(n, F(z)), P(n)) = xp
+        x2: has_lebesgue_integral(prod_sets(D, m, E, k), lambda S: prod_measure(D, m, E, k, S), lambda z: V(Suc(n), F(z)), P(Suc(n))) = xp
+        inc: P(n) <= P(Suc(n)) = L.lebesgue_integral_mono(x1, x2, qz)
+    il = L.seq_lim_increasing(inc, le)
+    l, hl = choose(il)
+    Pl: seq_lim(lambda n: P(n), l) = L.conjD1(hl)
+    for z in pairs:
+        z0: 0 <= F(z) = F0
+        lm: seq_lim(lambda n: V(n, F(z)), F(z)) = L.conjD2(L.product_dyadic(z0))
+    for n in nat:
+        for z in pairs:
+            nn: 0 <= V(n, F(z)) = q0
+    for n in nat:
+        for z in pairs:
+            up: V(n, F(z)) <= V(Suc(n), F(z)) = q2
+    hFl: has_lebesgue_integral(prod_sets(D, m, E, k), lambda S: prod_measure(D, m, E, k, S), F, l) = L.lebesgue_integral_monotone_pos(xp, nn, up, lm, Pl)
+    fw = L.product_tonelli(h, g, sd, se, F0, hFl)
+    H, hH = choose(fw)
+    hi: has_lebesgue_integral(D, m, H, l) = L.conjD1(hH)
+    haH: almost_everywhere(D, m, lambda x: has_lebesgue_integral(E, k, lambda y: F(Pair(x, y)), H(x))) = L.conjD2(hH)
+    two = L.ae_and(h, hae, haH)
+    for x in a:
+        if has_lebesgue_integral(E, k, lambda y: F(Pair(x, y)), G(x)) and has_lebesgue_integral(E, k, lambda y: F(Pair(x, y)), H(x)):
+            q: has_lebesgue_integral(E, k, lambda y: F(Pair(x, y)), G(x)) and has_lebesgue_integral(E, k, lambda y: F(Pair(x, y)), H(x))
+            u: G(x) == H(x) = L.lebesgue_integral_unique(L.conjD1(q), L.conjD2(q))
+            le1: G(x) <= H(x) = linarith(u)
+        e1: implies(has_lebesgue_integral(E, k, lambda y: F(Pair(x, y)), G(x)) and has_lebesgue_integral(E, k, lambda y: F(Pair(x, y)), H(x)), G(x) <= H(x)) = auto
+    for x in a:
+        if has_lebesgue_integral(E, k, lambda y: F(Pair(x, y)), G(x)) and has_lebesgue_integral(E, k, lambda y: F(Pair(x, y)), H(x)):
+            q: has_lebesgue_integral(E, k, lambda y: F(Pair(x, y)), G(x)) and has_lebesgue_integral(E, k, lambda y: F(Pair(x, y)), H(x))
+            u: G(x) == H(x) = L.lebesgue_integral_unique(L.conjD1(q), L.conjD2(q))
+            le2: H(x) <= G(x) = linarith(u)
+        e2: implies(has_lebesgue_integral(E, k, lambda y: F(Pair(x, y)), G(x)) and has_lebesgue_integral(E, k, lambda y: F(Pair(x, y)), H(x)), H(x) <= G(x)) = auto
+    g1: almost_everywhere(D, m, lambda x: G(x) <= H(x)) = L.ae_mono(two, e1)
+    g2: almost_everywhere(D, m, lambda x: H(x) <= G(x)) = L.ae_mono(two, e2)
+    rl: r <= l = L.lebesgue_integral_ae_mono(hG, hi, g1)
+    lr: l <= r = L.lebesgue_integral_ae_mono(hi, hG, g2)
+    eq: l == r = linarith(rl, lr)
+    return by(eq, hFl)
