@@ -1591,3 +1591,229 @@ def mlim_lln_l2(M: Set[Set[a]], P: Fn[Set[a], real], Y: Fn[nat, a, real], mu: re
     lim: seq_lim(E, 0) = L.mlim_variance_limit(hk, K0, vpos, hE)
     both: all(has_expect(M, P, lambda w: (psum(lambda i: Y(i, w), n) / real(n) - mu) * (psum(lambda i: Y(i, w), n) / real(n) - mu), E(n)) for n in nat) and seq_lim(E, 0) = by(auto, r, lim)
     return by(both, witness=E)
+
+
+# ---------------------------------------------------------------- Section 9: reversed martingales
+
+@theorem(theory='martingale_limits')
+def mlim_down_by(G: Fn[nat, Set[Set[a]]], A: Set[a], m: nat, d: nat):
+    "Going down d steps in a decreasing sequence of sigma algebras."
+    hd = given(all(all(implies(B in G(Suc(k)), B in G(k)) for B in msets) for k in nat))
+    show(implies(A in G(m + d), A in G(m)))
+    match d:
+        case 0:
+            z: m + 0 == m = linarith
+            if A in G(m + 0):
+                ha: A in G(m + 0)
+                r: A in G(m) = by(ha, z)
+            r: implies(A in G(m + 0), A in G(m)) = auto
+        case Suc(j):
+            z: m + Suc(j) == Suc(m + j) = linarith
+            ih: implies(A in G(m + j), A in G(m)) = mlim_down_by(G, A, m, j)
+            if A in G(m + Suc(j)):
+                ha: A in G(m + Suc(j))
+                ha1: A in G(Suc(m + j)) = by(ha, z)
+                z2: Suc(m + j) == m + j + 1 = linarith
+                ha2: A in G(m + j + 1) = by(z2, ha1)
+                st: A in G(m + j) = by(hd, ha2)
+                r: A in G(m) = by(ih, st)
+            r: implies(A in G(m + Suc(j)), A in G(m)) = auto
+
+
+@theorem(theory='martingale_limits')
+def mlim_down(G: Fn[nat, Set[Set[a]]], A: Set[a], m: nat, n: nat):
+    "A decreasing sequence of sigma algebras."
+    hd, le, ha = given(all(all(implies(B in G(Suc(k)), B in G(k)) for B in msets) for k in nat), m <= n, A in G(n))
+    show(A in G(m))
+    z: m + (n - m) == n = linarith(le)
+    h2: A in G(m + (n - m)) = by(ha, z)
+    return L.mlim_down_by(hd, h2, G=G, A=A, m=m, d=n - m)
+
+
+@theorem(theory='martingale_limits')
+def mlim_rv_up_sigma(F: Set[Set[a]], H: Set[Set[a]], X: Fn[a, real]):
+    "A variable of a smaller sigma algebra is one of a larger."
+    rx, sub = given(random_var(F, X), all(implies(B in F, B in H) for B in msets))
+    show(random_var(H, X))
+    for c in real:
+        e: {w for w in a if X(w) <= c} in F = L.rv_le(rx)
+        r: {w for w in a if X(w) <= c} in H = by(sub, e)
+    d = L.random_var_def(H, X)
+    return by(d, r)
+
+
+@theorem(theory='martingale_limits')
+def mlim_cond_expect_expect(M: Set[Set[a]], P: Fn[Set[a], real], F: Set[Set[a]], Z: Fn[a, real], X: Fn[a, real], z: real):
+    "A conditional expectation of an integrable variable is integrable."
+    hz, c = given(has_expect(M, P, Z, z), has_cond_expect(M, M, P, F, Z, X))
+    show(has_expect(M, P, X, z))
+    return L.cond_expect_mean(c, hz)
+
+
+@theorem(theory='martingale_limits')
+def mlim_tower_down(M: Set[Set[a]], P: Fn[Set[a], real], F: Set[Set[a]], H: Set[Set[a]], Z: Fn[a, real], U: Fn[a, real], V: Fn[a, real], z: real):
+    "For H inside F the conditional expectation given H of E(Z | F) is E(Z | H)."
+    hz, cu, cv, sub = given(has_expect(M, P, Z, z), has_cond_expect(M, M, P, F, Z, U), has_cond_expect(M, M, P, H, Z, V), all(implies(B in H, B in F) for B in msets))
+    show(has_cond_expect(M, M, P, H, U, V))
+    hp: prob_space(M, P) = L.expect_space(hz)
+    cp = L.cond_expect_parts(cv)
+    s: sigma_algebra(H) = L.conjD1(cp)
+    am: all(implies(A in H, A in M) for A in msets) = L.conjD1(L.conjD2(cp))
+    rv: random_var(H, V) = L.conjD1(L.conjD2(L.conjD2(L.conjD2(L.conjD2(cp)))))
+    ue: has_expect(M, P, U, z) = L.mlim_cond_expect_expect(hz, cu)
+    ex: any(has_cond_expect(M, M, P, H, U, W) for W in mfuns) = L.cond_expect_exists(ue, s, am)
+    W, hW = choose(ex)
+    t: has_cond_expect(M, M, P, H, Z, W) = L.cond_expect_tower(cu, hW, sub)
+    N, hN = choose(L.cond_expect_unique(t, cv))
+    nH: N in H = L.conjD1(hN)
+    nM: N in M = L.conjD1(L.conjD2(hN))
+    zz: P(N) == 0 = L.conjD1(L.conjD2(L.conjD2(hN)))
+    eq: all(implies(~(w in N), W(w) == V(w)) for w in a) = L.conjD2(L.conjD2(L.conjD2(hN)))
+    return L.cond_expect_ae_change(hp, hW, rv, nM, zz, eq)
+
+
+@theorem(theory='martingale_limits')
+def mlim_max_right(m: nat, k: nat):
+    c = given(m <= k)
+    show(max(m, k) == k)
+    d: max(m, k) == (k if m <= k else m) = L.max_def
+    e: (k if m <= k else m) == k = L.if_P(c)
+    return by(d, e)
+
+
+@theorem(theory='martingale_limits')
+def mlim_max_left(k: nat, m: nat):
+    c = given(k <= m)
+    show(max(m, k) == m)
+    d: max(m, k) == (k if m <= k else m) = L.max_def
+    if m <= k:
+        h: m <= k
+        eq: k == m = linarith(c, h)
+        e: (k if m <= k else m) == k = L.if_P(h)
+        r: max(m, k) == m = by(d, e, eq)
+    else:
+        h: ~(m <= k)
+        e: (k if m <= k else m) == m = L.if_not_P(h)
+        r: max(m, k) == m = by(d, e)
+    return r
+
+
+@theorem(theory='martingale_limits')
+def mlim_index(m: nat, n: nat, j: nat):
+    "The times of a sequence run backwards from n to m."
+    mn = given(m <= n)
+    show((max(m, n - j) <= n) and (max(m, n - Suc(j)) <= max(m, n - j)))
+    a1: n - j <= n = by(arith)
+    a2: n - Suc(j) <= n - j = by(arith)
+    if m <= n - j:
+        c: m <= n - j
+        e1: max(m, n - j) == n - j = L.mlim_max_right(c)
+        r1: max(m, n - j) <= n = linarith(e1, a1)
+        if m <= n - Suc(j):
+            d: m <= n - Suc(j)
+            e2: max(m, n - Suc(j)) == n - Suc(j) = L.mlim_max_right(d)
+            q: max(m, n - Suc(j)) <= max(m, n - j) = linarith(e1, e2, a2)
+        else:
+            d: ~(m <= n - Suc(j))
+            d2: n - Suc(j) <= m = linarith(d)
+            e2: max(m, n - Suc(j)) == m = L.mlim_max_left(d2)
+            q: max(m, n - Suc(j)) <= max(m, n - j) = linarith(e1, e2, c)
+        q: max(m, n - Suc(j)) <= max(m, n - j) = auto
+        both: (max(m, n - j) <= n) and (max(m, n - Suc(j)) <= max(m, n - j)) = L.conjI(r1, q)
+    else:
+        c: ~(m <= n - j)
+        c2: n - j <= m = linarith(c)
+        e1: max(m, n - j) == m = L.mlim_max_left(c2)
+        d2: n - Suc(j) <= m = linarith(a2, c2)
+        e2: max(m, n - Suc(j)) == m = L.mlim_max_left(d2)
+        r1: max(m, n - j) <= n = linarith(e1, mn)
+        q: max(m, n - Suc(j)) <= max(m, n - j) = linarith(e1, e2)
+        both: (max(m, n - j) <= n) and (max(m, n - Suc(j)) <= max(m, n - j)) = L.conjI(r1, q)
+    return both
+
+
+@theorem(theory='martingale_limits')
+def mlim_reverse_martingale(M: Set[Set[a]], P: Fn[Set[a], real], G: Fn[nat, Set[Set[a]]], Z: Fn[a, real], X: Fn[nat, a, real], z: real, m: nat, n: nat):
+    "A reversed martingale, run backwards between two times, is a martingale."
+    hz, sm, sg, sub, hd, hc, mn = given(has_expect(M, P, Z, z), sigma_algebra(M), all(sigma_algebra(G(k)) for k in nat),
+        all(all(implies(B in G(k), B in M) for B in msets) for k in nat),
+        all(all(implies(B in G(Suc(k)), B in G(k)) for B in msets) for k in nat),
+        all(has_cond_expect(M, M, P, G(k), Z, X(k)) for k in nat), m <= n)
+    show(martingale(M, P, lambda j: G(max(m, n - j)), lambda j, w: X(max(m, n - j), w) - X(n, w)))
+    hp: prob_space(M, P) = L.expect_space(hz)
+
+    def I(j: nat):
+        return max(m, n - j)
+
+    def H(j: nat):
+        return G(I(j))
+
+    def V(j: nat, w: a):
+        return X(I(j), w) - X(n, w)
+
+    for j in nat:
+        ix: (I(j) <= n) and (I(Suc(j)) <= I(j)) = L.mlim_index(mn, m=m, n=n, j=j)
+        le1: I(j) <= n = L.conjD1(ix)
+        le2: I(Suc(j)) <= I(j) = L.conjD2(ix)
+        hs: sigma_algebra(H(j)) = sg
+        ci0: has_cond_expect(M, M, P, H(j), Z, X(I(j))) = hc
+        f2: all(implies(B in H(j), B in M) for B in msets) = L.conjD1(L.conjD2(L.cond_expect_parts(ci0)))
+        for B in msets:
+            if B in H(j):
+                y: B in H(j)
+                up: B in H(Suc(j)) = L.mlim_down(hd, le2, y, G=G, A=B, m=I(Suc(j)), n=I(j))
+            f3: implies(B in H(j), B in H(Suc(j))) = auto
+    fil: filtration(M, H) = by(auto, L.filtration_def(M, H), sm, hs, f2, f3)
+    for j in nat:
+        hs2: sigma_algebra(H(j)) = sg
+        ix: (I(j) <= n) and (I(Suc(j)) <= I(j)) = L.mlim_index(mn, m=m, n=n, j=j)
+        le1: I(j) <= n = L.conjD1(ix)
+        for B in msets:
+            if B in G(n):
+                y: B in G(n)
+                r: B in H(j) = L.mlim_down(hd, le1, y, G=G, A=B, m=I(j), n=n)
+            nsub: implies(B in G(n), B in H(j)) = auto
+        ci: has_cond_expect(M, M, P, H(j), Z, X(I(j))) = hc
+        cn: has_cond_expect(M, M, P, G(n), Z, X(n)) = hc
+        ri: random_var(H(j), X(I(j))) = L.conjD1(L.conjD2(L.conjD2(L.conjD2(L.conjD2(L.cond_expect_parts(ci))))))
+        rn0: random_var(G(n), X(n)) = L.conjD1(L.conjD2(L.conjD2(L.conjD2(L.conjD2(L.cond_expect_parts(cn))))))
+        rn1: random_var(H(j), X(n)) = L.mlim_rv_up_sigma(rn0, nsub)
+        rvv: random_var(H(j), lambda w: X(I(j), w) - X(n, w)) = L.rv_sub(hs2, ri, rn1)
+        ei: has_expect(M, P, X(I(j)), z) = L.mlim_cond_expect_expect(hz, ci)
+        en: has_expect(M, P, X(n), z) = L.mlim_cond_expect_expect(hz, cn)
+        ev: has_expect(M, P, lambda w: X(I(j), w) - X(n, w), z - z) = L.expect_sub(ei, en)
+        exv: any(has_expect(M, P, lambda w: X(I(j), w) - X(n, w), r) for r in real) = by(ev, witness=z - z)
+    for j in nat:
+        hs3: sigma_algebra(H(j)) = sg
+        ix: (I(j) <= n) and (I(Suc(j)) <= I(j)) = L.mlim_index(mn, m=m, n=n, j=j)
+        le1: I(j) <= n = L.conjD1(ix)
+        le2: I(Suc(j)) <= I(j) = L.conjD2(ix)
+        for B in msets:
+            if B in H(j):
+                y: B in H(j)
+                up: B in H(Suc(j)) = L.mlim_down(hd, le2, y, G=G, A=B, m=I(Suc(j)), n=I(j))
+            down: implies(B in H(j), B in H(Suc(j))) = auto
+        ci: has_cond_expect(M, M, P, H(j), Z, X(I(j))) = hc
+        cs: has_cond_expect(M, M, P, H(Suc(j)), Z, X(I(Suc(j)))) = hc
+        cn: has_cond_expect(M, M, P, G(n), Z, X(n)) = hc
+        hm: all(implies(B in H(j), B in M) for B in msets) = L.conjD1(L.conjD2(L.cond_expect_parts(ci)))
+        t: has_cond_expect(M, M, P, H(j), X(I(Suc(j))), X(I(j))) = L.mlim_tower_down(hz, cs, ci, down)
+        for B in msets:
+            if B in G(n):
+                y: B in G(n)
+                r: B in H(j) = L.mlim_down(hd, le1, y, G=G, A=B, m=I(j), n=n)
+            nsub: implies(B in G(n), B in H(j)) = auto
+        rn0: random_var(G(n), X(n)) = L.conjD1(L.conjD2(L.conjD2(L.conjD2(L.conjD2(L.cond_expect_parts(cn))))))
+        rn1: random_var(H(j), X(n)) = L.mlim_rv_up_sigma(rn0, nsub)
+        en: has_expect(M, P, X(n), z) = L.mlim_cond_expect_expect(hz, cn)
+        io: has_integral_on(M, M, P, X(n), z) and (P(Set[a].univ) == 1) = by(auto, L.has_expect_integral_on(M, P, X(n), z), en)
+        self_: has_cond_expect(M, M, P, H(j), X(n), X(n)) = L.cond_expect_self(hs3, hm, L.conjD1(io), rn1)
+        neg: has_cond_expect(M, M, P, H(j), lambda w: -1 * X(n, w), lambda w: -1 * X(n, w)) = L.cond_expect_scale(self_)
+        sum_: has_cond_expect(M, M, P, H(j), lambda w: X(I(Suc(j)), w) + -1 * X(n, w), lambda w: X(I(j), w) + -1 * X(n, w)) = L.cond_expect_add(t, neg)
+        for w in a:
+            e1: X(I(Suc(j)), w) + -1 * X(n, w) == X(I(Suc(j)), w) - X(n, w) = by(ring)
+            e2: X(I(j), w) + -1 * X(n, w) == X(I(j), w) - X(n, w) = by(ring)
+        ce: has_cond_expect(M, M, P, H(j), lambda w: X(I(Suc(j)), w) - X(n, w), lambda w: X(I(j), w) - X(n, w)) = L.cond_expect_same(sum_, e1, e2)
+    cond: filtration(M, H) and all(random_var(H(j), lambda w: X(I(j), w) - X(n, w)) for j in nat) and all(any(has_expect(M, P, lambda w: X(I(j), w) - X(n, w), r) for r in real) for j in nat) and all(has_cond_expect(M, M, P, H(j), lambda w: X(I(Suc(j)), w) - X(n, w), lambda w: X(I(j), w) - X(n, w)) for j in nat) = by(auto, fil, rvv, exv, ce)
+    eq = L.martingale_cond_expect(M, P, H, V)
+    return by(auto, eq, cond)
