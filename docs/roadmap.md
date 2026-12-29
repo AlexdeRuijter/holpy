@@ -61,7 +61,7 @@ names in the package, so that the author sees what is made public.
   their laws proved, about 3,400 of the 4,866 theorems (70%) would rest on definitions and axioms alone, against 1,150 (24%) now.
   The other 1,465 also use imported facts of analysis, mostly about integrals and derivatives.
 - **A machine-checked proof that the separate checker is right.** Its rules of logic are about 140 lines, so this is possible, but
-  it is a research project of its own. [Candle](https://cakeml.org/itp22-candle.pdf) did it for HOL Light.
+  it is a research project of its own. [Candle](https://cakeml.org/itp22-candle.pdf) has such a proof for a prover like HOL Light.
 
 ## What needs other people
 
