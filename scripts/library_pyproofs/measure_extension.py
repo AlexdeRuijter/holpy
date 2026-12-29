@@ -4628,6 +4628,134 @@ def extend_int_cover(F: Fn[real, real], l: Fn[nat, real], r: Fn[nat, real], x: r
         bad6: False = linarith(rz, rm)
     return by(auto, bad6)
 
+@theorem(theory='measure_extension')
+def extend_stieltjes_parts(F: Fn[real, real]):
+    h = given(stieltjes_function(F))
+    show(all(implies(u <= v, F(u) <= F(v)) for u in real for v in real) & all(implies(real(0) < e, any((real(0) < d) & all(implies((x < y) & (y < x + d), F(y) < F(x) + e) for y in real) for d in real)) for x in real for e in real))
+    d: stieltjes_function(F) == (all(implies(u <= v, F(u) <= F(v)) for u in real for v in real) & all(implies(real(0) < e, any((real(0) < d) & all(implies(x < y, implies(y < x + d, F(y) < F(x) + e)) for y in real) for d in real)) for x in real for e in real)) = L.stieltjes_function_def
+    hh: all(implies(u <= v, F(u) <= F(v)) for u in real for v in real) & all(implies(real(0) < e, any((real(0) < d) & all(implies(x < y, implies(y < x + d, F(y) < F(x) + e)) for y in real) for d in real)) for x in real for e in real) = by(d, h)
+    mono: all(implies(u <= v, F(u) <= F(v)) for u in real for v in real) = L.conjD1(hh)
+    rc = L.conjD2(hh)
+    for x in real:
+        for e in real:
+            if real(0) < e:
+                he: real(0) < e
+                r1 = rc(x, e)
+                ex: any((real(0) < d) & all(implies(x < y, implies(y < x + d, F(y) < F(x) + e)) for y in real) for d in real) = by(r1, he)
+                d0, hd = choose(ex)
+                dp: real(0) < d0 = L.conjD1(hd)
+                da: all(implies(x < y, implies(y < x + d0, F(y) < F(x) + e)) for y in real) = L.conjD2(hd)
+                for y in real:
+                    if (x < y) & (y < x + d0):
+                        q: (x < y) & (y < x + d0)
+                        k = da(y)
+                        k1: implies(y < x + d0, F(y) < F(x) + e) = by(k, L.conjD1(q))
+                        res: F(y) < F(x) + e = by(k1, L.conjD2(q))
+                    im: implies((x < y) & (y < x + d0), F(y) < F(x) + e) = auto
+                both = L.conjI(dp, im)
+                ex2: any((real(0) < d) & all(implies((x < y) & (y < x + d), F(y) < F(x) + e) for y in real) for d in real) = by(both, witness=d0)
+            ee: implies(real(0) < e, any((real(0) < d) & all(implies((x < y) & (y < x + d), F(y) < F(x) + e) for y in real) for d in real)) = auto
+    return L.conjI(mono, ee)
+
+
+@theorem(theory='measure_extension')
+def extend_stieltjes_subadd(F: Fn[real, real], l: Fn[nat, real], r: Fn[nat, real], x: real, y: real, B: real):
+    "The increase of an interval is at most the sum over countably many half-open intervals that cover it."
+    h, xy, le, cov, bd = given(stieltjes_function(F), x <= y, all(l(i) <= r(i) for i in nat), all(implies((x < t) & (t <= y), any((l(i) < t) & (t <= r(i)) for i in nat)) for t in real), all(psum(lambda i: F(r(i)) - F(l(i)), n) <= B for n in nat))
+    show(F(y) - F(x) <= B)
+    sp = extend_stieltjes_parts(h)
+    mono: all(implies(u <= v, F(u) <= F(v)) for u in real for v in real) = L.conjD1(sp)
+    rc = L.conjD2(sp)
+    b0: psum(lambda i: F(r(i)) - F(l(i)), 0) <= B = bd
+    s0: psum(lambda i: F(r(i)) - F(l(i)), 0) == 0 = L.psum_def_1
+    B0: real(0) <= B = linarith(b0, s0)
+    if ~(x < y):
+        nl: ~(x < y)
+        xe: x == y = linarith(nl, xy)
+        fe: F(x) == F(y) == F(y) = by(xe, L.eq_refl)
+        r0: F(y) - F(x) <= B = linarith(fe, B0)
+    if x < y:
+        xly: x < y
+        for e in real:
+            if real(0) < e:
+                he: real(0) < e
+                a0 = rc(x, e)
+                a1: any((real(0) < d) & all(implies((x < z) & (z < x + d), F(z) < F(x) + e) for z in real) for d in real) = by(a0, he)
+                d0, hd = choose(a1)
+                dp: real(0) < d0 = L.conjD1(hd)
+                da: all(implies((x < z) & (z < x + d0), F(z) < F(x) + e) for z in real) = L.conjD2(hd)
+                xX: x < min(x + d0 / 2, y) = linarith(dp, xly)
+                Xy: min(x + d0 / 2, y) <= y = linarith
+                Xd: min(x + d0 / 2, y) < x + d0 = linarith(dp)
+                k1 = da(min(x + d0 / 2, y))
+                c1 = L.conjI(xX, Xd)
+                fX: F(min(x + d0 / 2, y)) < F(x) + e = by(k1, c1)
+                for n in nat:
+                    hp: 0 < real(1) / 2 = linarith
+                    pp: 0 < power(real(1) / 2, n + 1) = L.real_pow_lt(hp)
+                    wp: 0 < e * power(real(1) / 2, n + 1) = L.real_lt_mul(he, pp)
+                    b1 = rc(r(n), e * power(real(1) / 2, n + 1))
+                    b2: any((real(0) < d) & all(implies((r(n) < z) & (z < r(n) + d), F(z) < F(r(n)) + e * power(real(1) / 2, n + 1)) for z in real) for d in real) = by(b1, wp)
+                    d1, he1 = choose(b2)
+                    dp1: real(0) < d1 = L.conjD1(he1)
+                    da1: all(implies((r(n) < z) & (z < r(n) + d1), F(z) < F(r(n)) + e * power(real(1) / 2, n + 1)) for z in real) = L.conjD2(he1)
+                    s1: r(n) < r(n) + d1 / 2 = linarith(dp1)
+                    s2: r(n) + d1 / 2 < r(n) + d1 = linarith(dp1)
+                    k2 = da1(r(n) + d1 / 2)
+                    c2 = L.conjI(s1, s2)
+                    s3: F(r(n) + d1 / 2) < F(r(n)) + e * power(real(1) / 2, n + 1) = by(k2, c2)
+                    c3 = L.conjI(s1, s3)
+                    ex: any((r(n) < t) & (F(t) < F(r(n)) + e * power(real(1) / 2, n + 1)) for t in real) = by(c3, witness=r(n) + d1 / 2)
+                q: all(any((r(n) < t) & (F(t) < F(r(n)) + e * power(real(1) / 2, n + 1)) for t in real) for n in nat) = ex
+                sk: any(all((r(n) < s(n)) & (F(s(n)) < F(r(n)) + e * power(real(1) / 2, n + 1)) for n in nat) for s in realseqs) = by(L.skolem_thm, q)
+                s, hs = choose(sk)
+                for n in nat:
+                    a2 = hs(n)
+                    rs: r(n) < s(n) = L.conjD1(a2)
+                    fs: F(s(n)) < F(r(n)) + e * power(real(1) / 2, n + 1) = L.conjD2(a2)
+                    ln: l(n) <= r(n) = le
+                    ls: l(n) <= s(n) = linarith(ln, rs)
+                    cmp: F(s(n)) - F(l(n)) <= (F(r(n)) - F(l(n))) + e * power(real(1) / 2, n + 1) = linarith(fs)
+                lsa: all(l(n) <= s(n) for n in nat) = ls
+                for t in real:
+                    if (min(x + d0 / 2, y) <= t) & (t <= y):
+                        q2: (min(x + d0 / 2, y) <= t) & (t <= y)
+                        xt: x < t = linarith(xX, L.conjD1(q2))
+                        c4 = L.conjI(xt, L.conjD2(q2))
+                        cv1 = cov(t)
+                        cv2: any((l(i) < t) & (t <= r(i)) for i in nat) = by(cv1, c4)
+                        i, hi = choose(cv2)
+                        a3 = hs(i)
+                        rs2: r(i) < s(i) = L.conjD1(a3)
+                        lt1: t < s(i) = linarith(L.conjD2(hi), rs2)
+                        c5 = L.conjI(L.conjD1(hi), lt1)
+                        got: any((l(i) < t) & (t < s(i)) for i in nat) = by(c5, witness=i)
+                    cvi: implies((min(x + d0 / 2, y) <= t) & (t <= y), any((l(i) < t) & (t < s(i)) for i in nat)) = auto
+                cvs: all(implies((min(x + d0 / 2, y) <= t) & (t <= y), any((l(i) < t) & (t < s(i)) for i in nat)) for t in real) = cvi
+                for m in nat:
+                    pm: psum(lambda i: F(s(i)) - F(l(i)), m) <= psum(lambda i: (F(r(i)) - F(l(i))) + e * power(real(1) / 2, i + 1), m) = L.psum_mono(cmp)
+                    pa: psum(lambda i: (F(r(i)) - F(l(i))) + e * power(real(1) / 2, i + 1), m) == psum(lambda i: F(r(i)) - F(l(i)), m) + psum(lambda i: e * power(real(1) / 2, i + 1), m) = L.psum_add
+                    pc: psum(lambda i: e * power(real(1) / 2, i + 1), m) == e * psum(lambda i: power(real(1) / 2, i + 1), m) = L.psum_scale
+                    pg = extend_geom(m)
+                    hp2: 0 < real(1) / 2 = linarith
+                    qq: 0 < power(real(1) / 2, m) = L.real_pow_lt(hp2)
+                    le1: psum(lambda i: power(real(1) / 2, i + 1), m) <= 1 = linarith(pg, qq)
+                    z0: 0 <= e = linarith(he)
+                    z1: 0 <= 1 - psum(lambda i: power(real(1) / 2, i + 1), m) = linarith(le1)
+                    z2: 0 <= e * (1 - psum(lambda i: power(real(1) / 2, i + 1), m)) = L.real_le_mul(z0, z1)
+                    z3: e * (1 - psum(lambda i: power(real(1) / 2, i + 1), m)) == e - e * psum(lambda i: power(real(1) / 2, i + 1), m) = ring
+                    bb: psum(lambda i: F(r(i)) - F(l(i)), m) <= B = bd
+                    tot: psum(lambda i: F(s(i)) - F(l(i)), m) <= B + e = linarith(pm, pa, pc, z2, z3, bb)
+                tots: all(psum(lambda i: F(s(i)) - F(l(i)), m) <= B + e for m in nat) = tot
+                Xy2: min(x + d0 / 2, y) <= y = linarith
+                big: F(y) - F(min(x + d0 / 2, y)) <= B + e = extend_int_cover(mono, Xy2, lsa, cvs, tots)
+                res: F(y) - F(x) <= B + e * 2 = linarith(big, fX)
+            al: implies(real(0) < e, F(y) - F(x) <= B + e * 2) = auto
+        alle: all(implies(real(0) < e, F(y) - F(x) <= B + e * 2) for e in real) = al
+        two: real(0) <= 2 = linarith
+        r1: F(y) - F(x) <= B = L.measure_le_all(two, alle)
+    return by(auto, r0, r1)
+
 
 # The statements of the theorems above, each stored after the one before it.
 NEW = [
