@@ -1,0 +1,3 @@
+{"content": [
+    {"name": "l2_space", "prop": "l2_space D m = Pair {X. random_var (measurable_sets D) X ∧ (∃r. has_lebesgue_integral D m (λw. X w * X w) r)} (λX. λY. lebesgue_integral D m (λw. X w * Y w))", "ty": "def", "type": "'a set set ⇒ ('a set ⇒ real) ⇒ (('a ⇒ real) set, ('a ⇒ real) ⇒ ('a ⇒ real) ⇒ real) prod"}
+  ], "description": "Square integrable functions as a Hilbert space", "imports": ["convergence_modes", "hilbert_spaces"], "name": "l2_spaces"}

@@ -8,14 +8,14 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
-- **Definitions of spaces and for measure theory** (library, eight new theories). `spaces`:
+- **Definitions of spaces and for measure theory** (library, nine new theories). `spaces`:
   closure, continuity, Hausdorff, compact, separable, products. `polish_spaces`: complete and
   totally bounded metric spaces, Polish spaces. `banach_spaces`, `hilbert_spaces`: complete normed
   spaces and inner products, where a norm may be 0 on a nonzero vector, so that L¹ is one without
   classes of functions. `convergence_theorems`, `convergence_modes`: almost everywhere, images and
   completions of measures, convergence in measure and in L¹, uniform integrability.
   `measure_extension`: outer measures, the extension of a premeasure, Lebesgue-Stieltjes measures.
-  `product_measures`: the product as a measure on pairs.
+  `product_measures`: the product as a measure on pairs. `l2_spaces`: square integrable functions.
 
 ## [0.5.0] - 2026-12-29
 

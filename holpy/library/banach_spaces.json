@@ -7,5 +7,6 @@
       ], "ty": "def.ind", "type": "(nat ⇒ 'a) ⇒ nat ⇒ 'a"},
     {"name": "op_norm", "prop": "op_norm V W h = inf {b. 0 ≤ b ∧ (∀x. x ∈ nset V ⟶ nnorm W (h x) ≤ b * nnorm V x)}", "ty": "def", "type": "('a set, 'a ⇒ real) prod ⇒ ('b set, 'b ⇒ real) prod ⇒ ('a ⇒ 'b) ⇒ real"},
     {"name": "op_space", "prop": "op_space V W = Pair {h. bounded_linear V W h} (op_norm V W)", "ty": "def", "type": "('a set, 'a ⇒ real) prod ⇒ ('b set, 'b ⇒ real) prod ⇒ (('a ⇒ 'b) set, ('a ⇒ 'b) ⇒ real) prod"},
-    {"name": "cont_space", "prop": "cont_space top = Pair {f. continuous_map top euclideanreal f ∧ (∃b. ∀x. x ∈ topspace top ⟶ abs (f x) ≤ b)} (λf. inf {b. 0 ≤ b ∧ (∀x. x ∈ topspace top ⟶ abs (f x) ≤ b)})", "ty": "def", "type": "'a topology ⇒ (('a ⇒ real) set, ('a ⇒ real) ⇒ real) prod"}
+    {"name": "cont_space", "prop": "cont_space top = Pair {f. continuous_map top euclideanreal f ∧ (∃b. ∀x. x ∈ topspace top ⟶ abs (f x) ≤ b)} (λf. inf {b. 0 ≤ b ∧ (∀x. x ∈ topspace top ⟶ abs (f x) ≤ b)})", "ty": "def", "type": "'a topology ⇒ (('a ⇒ real) set, ('a ⇒ real) ⇒ real) prod"},
+    {"name": "ntopology", "prop": "ntopology V = mk_topology (λu. u ⊆ nset V ∧ (∀x. x ∈ u ⟶ (∃r. 0 < r ∧ (∀y. y ∈ nset V ⟶ nnorm V (y - x) < r ⟶ y ∈ u))))", "ty": "def", "type": "('a set, 'a ⇒ real) prod ⇒ 'a topology"}
   ], "description": "Complete normed spaces, bounded linear maps, continuous functions", "imports": ["polish_spaces", "vectors"], "name": "banach_spaces"}
