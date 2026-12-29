@@ -2557,6 +2557,207 @@ def vitali_convergence(D: Set[Set[a]], m: "'a set ⇒ real", X: "nat ⇒ 'a ⇒ 
     b0: implies(uniformly_integrable(D, m, X), any(has_lebesgue_integral(D, m, Z, z) for z in real) and converges_in_l1(D, m, X, Z)) = auto(bw)
     return by(auto, f0, b0)
 
+
+@theorem(theory='convergence_modes')
+def modes_seq_lim_close(u: "nat ⇒ real", l: real, v: "nat ⇒ real"):
+    "A sequence that is closer to zero than a convergent one is to its limit converges to zero."
+    lim, cl = given(seq_lim(u, l), all(abs(v(n) - 0) <= abs(u(n) - l) for n in nat))
+    show(seq_lim(v, 0))
+    ul = L.seq_lim_def(lim)
+    for e in real:
+        if 0 < e:
+            ep: 0 < e
+            ux = ul(e)
+            near: any(all(implies(N <= n, abs(u(n) - l) < e) for n in nat) for N in nat) = by(ux, ep)
+            N, hN = choose(near)
+            for n in nat:
+                if N <= n:
+                    ge: N <= n
+                    y: abs(u(n) - l) < e = by(hN, ge)
+                    c1: abs(v(n) - 0) <= abs(u(n) - l) = by(cl(n))
+                    z: abs(v(n) - 0) < e = linarith(c1, y)
+                q: implies(N <= n, abs(v(n) - 0) < e) = auto(z)
+            al: all(implies(N <= n, abs(v(n) - 0) < e) for n in nat) = auto(q)
+            ex: any(all(implies(N <= n, abs(v(n) - 0) < e) for n in nat) for N in nat) = by(al, witness=N)
+    g: all(implies(0 < e, any(all(implies(N <= n, abs(v(n) - 0) < e) for n in nat) for N in nat)) for e in real) = auto(ex)
+    return by(L.seq_lim_def, g)
+
+
+@theorem(theory='convergence_modes')
+def l1_integrals_converge(D: Set[Set[a]], m: "'a set ⇒ real", X: "nat ⇒ 'a ⇒ real", Z: "'a ⇒ real", p: "nat ⇒ real", z: real):
+    "Under convergence in L^1 the integrals converge."
+    hc, hp, hz = given(converges_in_l1(D, m, X, Z), all(has_lebesgue_integral(D, m, X(n), p(n)) for n in nat), has_lebesgue_integral(D, m, Z, z))
+    show(seq_lim(p, z))
+    d0 = L.converges_in_l1_def(hc)
+    r, hr = choose(L.conjD2(d0))
+    r1 = L.conjD1(hr)
+    lim = L.conjD2(hr)
+    near = modes_null_bound(lim)
+    for e in real:
+        if 0 < e:
+            ep: 0 < e
+            e2: 0 < e / 2 = linarith(ep)
+            x0 = near(e / 2)
+            x1: any(all(implies(N <= n, r(n) <= e / 2) for n in nat) for N in nat) = by(x0, e2)
+            N, hN = choose(x1)
+            for n in nat:
+                if N <= n:
+                    ge: N <= n
+                    re: r(n) <= e / 2 = by(hN(n), ge)
+                    df = L.lebesgue_integral_sub(hp(n), hz)
+                    ab = L.lebesgue_integral_abs(df)
+                    s, hs = choose(ab)
+                    h1: has_lebesgue_integral(D, m, lambda w: abs(X(n, w) - Z(w)), s) = L.conjD1(hs)
+                    le: abs(p(n) - z) <= s = L.conjD2(hs)
+                    h2: has_lebesgue_integral(D, m, lambda w: abs(X(n, w) - Z(w)), r(n)) = by(r1(n))
+                    sr: s == r(n) = L.lebesgue_integral_unique(h1, h2)
+                    v: abs(p(n) - z) < e = by(arith, le, sr, re, ep)
+                q: implies(N <= n, abs(p(n) - z) < e) = auto(v)
+            al: all(implies(N <= n, abs(p(n) - z) < e) for n in nat) = auto(q)
+            ex: any(all(implies(N <= n, abs(p(n) - z) < e) for n in nat) for N in nat) = by(al, witness=N)
+    g: all(implies(0 < e, any(all(implies(N <= n, abs(p(n) - z) < e) for n in nat) for N in nat)) for e in real) = auto(ex)
+    return by(L.seq_lim_def, g)
+
+
+@theorem(theory='convergence_modes')
+def scheffe_lemma(D: Set[Set[a]], m: "'a set ⇒ real", X: "nat ⇒ 'a ⇒ real", Z: "'a ⇒ real", p: "nat ⇒ real", z: real):
+    "Scheffé's lemma: nonnegative functions that converge almost everywhere to an integrable function, with convergent integrals, converge in L^1."
+    h, hp, hz, pos, hae, lp = given(is_measure(D, m), all(has_lebesgue_integral(D, m, X(n), p(n)) for n in nat),
+        has_lebesgue_integral(D, m, Z, z), all(0 <= X(n, w) for n in nat for w in a),
+        almost_everywhere(D, m, lambda w: seq_lim(lambda n: X(n, w), Z(w))), seq_lim(p, z))
+    show(converges_in_l1(D, m, X, Z))
+    sg = L.sigma_algebra_measurable_sets(h)
+    rz: random_var(measurable_sets(D), Z) = L.random_var_measurable_sets(hz)
+
+    def V(n: nat, w: a):
+        return Z(w) - min(X(n, w), Z(w))
+
+    ab = L.lebesgue_integral_abs(hz)
+    g, hg = choose(ab)
+    ha: has_lebesgue_integral(D, m, lambda w: abs(Z(w)), g) = L.conjD1(hg)
+    for n in nat:
+        rx: random_var(measurable_sets(D), X(n)) = L.random_var_measurable_sets(hp(n))
+        rm: random_var(measurable_sets(D), lambda w: min(X(n, w), Z(w))) = L.rv_min(sg, rx, rz)
+        rv: random_var(measurable_sets(D), V(n)) = L.rv_sub(sg, rz, rm)
+        for w in a:
+            z0: 0 <= X(n, w) = by(pos(n, w))
+            lo: -abs(Z(w)) <= V(n, w) = by(arith, z0)
+            hi: V(n, w) <= abs(Z(w)) = by(arith, z0)
+        los: all(-abs(Z(w)) <= V(n, w) for w in a) = auto(lo)
+        his: all(V(n, w) <= abs(Z(w)) for w in a) = auto(hi)
+        iv: any(has_lebesgue_integral(D, m, V(n), t) for t in real) = L.lebesgue_integral_dominated(ha, rv, los, his)
+    pick: any(all(has_lebesgue_integral(D, m, V(n), q(n)) for n in nat) for q in coeffs) = by(L.skolem_thm, iv)
+    q, hq = choose(pick)
+    for n in nat:
+        for w in a:
+            z0: 0 <= X(n, w) = by(pos(n, w))
+            bd: abs(V(n, w)) <= abs(Z(w)) = by(arith, z0)
+        bds: all(abs(V(n, w)) <= abs(Z(w)) for w in a) = auto(bd)
+        bae: almost_everywhere(D, m, lambda w: abs(V(n, w)) <= abs(Z(w))) = L.ae_all(h, bds)
+    dom: all(almost_everywhere(D, m, lambda w: abs(V(n, w)) <= abs(Z(w))) for n in nat) = auto(bae)
+    for w in a:
+        if seq_lim(lambda n: X(n, w), Z(w)):
+            sl: seq_lim(lambda n: X(n, w), Z(w))
+            for n in nat:
+                z0: 0 <= X(n, w) = by(pos(n, w))
+                cl: abs(V(n, w) - 0) <= abs(X(n, w) - Z(w)) = by(arith)
+            cls: all(abs(V(n, w) - 0) <= abs(X(n, w) - Z(w)) for n in nat) = auto(cl)
+            vl: seq_lim(lambda n: V(n, w), real(0)) = modes_seq_lim_close(sl, cls)
+        t: implies(seq_lim(lambda n: X(n, w), Z(w)), seq_lim(lambda n: V(n, w), real(0))) = auto(vl)
+    tr: all(implies(seq_lim(lambda n: X(n, w), Z(w)), seq_lim(lambda n: V(n, w), real(0))) for w in a) = auto(t)
+    vae: almost_everywhere(D, m, lambda w: seq_lim(lambda n: V(n, w), real(0))) = L.ae_mono(hae, tr)
+    zi = L.lebesgue_integral_scale(hz, c=real(0))
+    for w in a:
+        e0: real(0) * Z(w) == real(0) = by(arith)
+    zq: real(0) * z == real(0) = by(arith)
+    zi0: has_lebesgue_integral(D, m, lambda w: real(0), real(0)) = L.lint_same(zi, e0, zq)
+    r0: random_var(measurable_sets(D), lambda w: real(0)) = L.random_var_measurable_sets(zi0)
+    dc = L.dominated_convergence_ae(hq, ha, dom, vae, r0)
+    t, ht = choose(dc)
+    it: has_lebesgue_integral(D, m, lambda w: real(0), t) = L.conjD1(ht)
+    qt: seq_lim(q, t) = L.conjD1(L.conjD2(ht))
+    t0: t == real(0) = L.lebesgue_integral_unique(it, zi0)
+    q0: seq_lim(q, real(0)) = by(t0, qt)
+    for n in nat:
+        df = L.lebesgue_integral_sub(hp(n), hz)
+        dx: any(has_lebesgue_integral(D, m, lambda w: X(n, w) - Z(w), s) for s in real) = by(df, witness=p(n) - z)
+        tw = L.lebesgue_integral_scale(hq(n), c=real(2))
+        sm = L.lebesgue_integral_add(df, tw)
+        for w in a:
+            z0: 0 <= X(n, w) = by(pos(n, w))
+            eq: (X(n, w) - Z(w)) + real(2) * V(n, w) == abs(X(n, w) - Z(w)) = by(arith)
+        ss: (p(n) - z) + real(2) * q(n) == (p(n) - z) + real(2) * q(n) = L.eq_refl
+        ai: has_lebesgue_integral(D, m, lambda w: abs(X(n, w) - Z(w)), (p(n) - z) + real(2) * q(n)) = L.lint_same(sm, eq, ss)
+    dxs: all(any(has_lebesgue_integral(D, m, lambda w: X(n, w) - Z(w), s) for s in real) for n in nat) = auto(dx)
+    ais: all(has_lebesgue_integral(D, m, lambda w: abs(X(n, w) - Z(w)), (p(n) - z) + real(2) * q(n)) for n in nat) = auto(ai)
+
+    def R(n: nat):
+        return (p(n) - z) + real(2) * q(n)
+
+    ais2: all(has_lebesgue_integral(D, m, lambda w: abs(X(n, w) - Z(w)), R(n)) for n in nat) = by(ais)
+    pl = L.seq_lim_def(lp)
+    ql = L.seq_lim_def(q0)
+    for e in real:
+        if 0 < e:
+            ep: 0 < e
+            e4: 0 < e / 4 = linarith(ep)
+            x1 = pl(e / 4)
+            y1: any(all(implies(N <= n, abs(p(n) - z) < e / 4) for n in nat) for N in nat) = by(x1, e4)
+            x2 = ql(e / 4)
+            y2: any(all(implies(N <= n, abs(q(n) - 0) < e / 4) for n in nat) for N in nat) = by(x2, e4)
+            N1, h1 = choose(y1)
+            N2, h2 = choose(y2)
+            for n in nat:
+                if N1 + N2 <= n:
+                    ge: N1 + N2 <= n
+                    g1: N1 <= n = by(arith, ge)
+                    g2: N2 <= n = by(arith, ge)
+                    a1: abs(p(n) - z) < e / 4 = by(h1, g1)
+                    a2: abs(q(n) - 0) < e / 4 = by(h2, g2)
+                    v: abs(R(n) - 0) <= e = by(arith, a1, a2)
+                u: implies(N1 + N2 <= n, abs(R(n) - 0) <= e) = auto(v)
+            al: all(implies(N1 + N2 <= n, abs(R(n) - 0) <= e) for n in nat) = auto(u)
+            ex: any(all(implies(N <= n, abs(R(n) - 0) <= e) for n in nat) for N in nat) = by(al, witness=N1 + N2)
+    nr: all(implies(0 < e, any(all(implies(N <= n, abs(R(n) - 0) <= e) for n in nat) for N in nat)) for e in real) = auto(ex)
+    rl: seq_lim(R, 0) = by(modes_lim_of_le, nr)
+    ex3: any(all(has_lebesgue_integral(D, m, lambda w: abs(X(n, w) - Z(w)), t(n)) for n in nat) and seq_lim(t, 0) for t in coeffs) = by(L.conjI(ais2, rl), witness=R)
+    return by(L.converges_in_l1_def, L.conjI(dxs, ex3))
+
+
+@theorem(theory='convergence_modes')
+def vitali_convergence_ae(D: Set[Set[a]], m: "'a set ⇒ real", X: "nat ⇒ 'a ⇒ real", Z: "'a ⇒ real", E: Set[a]):
+    "Vitali's theorem for convergence almost everywhere, when all the functions agree with the limit outside a set of finite measure (Tao, Theorem 1.5.13)."
+    h, ED, hi, rz, off, hae = given(is_measure(D, m), E in D, all(any(has_lebesgue_integral(D, m, X(n), s) for s in real) for n in nat),
+        random_var(measurable_sets(D), Z), all(implies(~(w in E), X(n, w) == Z(w)) for w in a for n in nat),
+        almost_everywhere(D, m, lambda w: seq_lim(lambda n: X(n, w), Z(w))))
+    show((any(has_lebesgue_integral(D, m, Z, z) for z in real) and converges_in_l1(D, m, X, Z)) == uniformly_integrable(D, m, X))
+    sg = L.sigma_algebra_measurable_sets(h)
+    for n in nat:
+        x1: any(has_lebesgue_integral(D, m, X(n), s) for s in real) = hi(n)
+        s0, h0 = choose(x1)
+        rx: random_var(measurable_sets(D), X(n)) = L.random_var_measurable_sets(h0)
+        rd: random_var(measurable_sets(D), lambda w: X(n, w) - Z(w)) = L.rv_sub(sg, rx, rz)
+    rvs: all(random_var(measurable_sets(D), lambda w: X(n, w) - Z(w)) for n in nat) = auto(rd)
+    cm = modes_ae_in_measure(h, ED, rvs, off, hae)
+    return vitali_convergence(h, hi, rz, cm)
+
+
+@theorem(theory='convergence_modes')
+def vitali_convergence_prob(M: Set[Set[a]], P: "'a set ⇒ real", X: "nat ⇒ 'a ⇒ real", Z: "'a ⇒ real"):
+    "Vitali's theorem on a probability space: for integrable X n converging to Z almost everywhere, Z is integrable and X n tends to Z in L^1 exactly when the sequence is uniformly integrable."
+    hp, hi, rz, hae = given(prob_space(M, P), all(any(has_lebesgue_integral(M, P, X(n), s) for s in real) for n in nat),
+        random_var(measurable_sets(M), Z), almost_everywhere(M, P, lambda w: seq_lim(lambda n: X(n, w), Z(w))))
+    show((any(has_lebesgue_integral(M, P, Z, z) for z in real) and converges_in_l1(M, P, X, Z)) == uniformly_integrable(M, P, X))
+    pm = L.is_measure_prob_space(hp)
+    ms: is_measure(M, P) = L.conjD1(L.conjD1(pm))
+    un: Set[a].univ in M = L.conjD2(L.conjD1(pm))
+    for w in a:
+        for n in nat:
+            uw: w in Set[a].univ = L.member_univ
+            o: implies(~(w in Set[a].univ), X(n, w) == Z(w)) = by(auto, uw)
+    off: all(implies(~(w in Set[a].univ), X(n, w) == Z(w)) for w in a for n in nat) = auto(o)
+    return vitali_convergence_ae(ms, un, hi, rz, off, hae)
+
 NEW = [
     ('uniformly_integrable', {'name': 'modes_choice_bound', 'ty': 'thm', 'vars': {'N': 'nat ⇒ nat', 'r': 'nat ⇒ nat', 'k': 'nat'}, 'prop': 'r 0 = N 0 + 1 ⟶ (∀n. r (Suc n) = r n + (N (Suc n) + 1)) ⟶ N k ≤ r k'}),
     ('modes_choice_bound', {'name': 'modes_increasing_choice', 'ty': 'thm', 'vars': {'P': 'nat ⇒ nat ⇒ bool'}, 'prop': '(∀k. ∃N. ∀n. N ≤ n ⟶ P k n) ⟶ (∃r. ∀k. r k < r (Suc k) ∧ P k (r k))'}),
@@ -2611,4 +2812,9 @@ NEW = [
     ('modes_vitali_forward', {'name': 'modes_seq_lim_abs', 'ty': 'thm', 'vars': {'u': 'nat ⇒ real', 'l': 'real'}, 'prop': 'seq_lim u l ⟶ seq_lim (λn. abs (u n)) (abs l)'}),
     ('modes_seq_lim_abs', {'name': 'modes_vitali_backward', 'ty': 'thm', 'vars': {'D': "'a set set", 'm': "'a set ⇒ real", 'X': "nat ⇒ 'a ⇒ real", 'Z': "'a ⇒ real"}, 'prop': ['is_measure D m ', '⟶ uniformly_integrable D m X ', '   ⟶ random_var (measurable_sets D) Z ', '      ⟶ converges_in_measure D m X Z ', '         ⟶ (∃z. has_lebesgue_integral D m Z z) ∧ converges_in_l1 D m X Z']}),
     ('modes_vitali_backward', {'name': 'vitali_convergence', 'ty': 'thm', 'vars': {'D': "'a set set", 'm': "'a set ⇒ real", 'X': "nat ⇒ 'a ⇒ real", 'Z': "'a ⇒ real"}, 'prop': ['is_measure D m ', '⟶ (∀n. ∃s. has_lebesgue_integral D m (X n) s) ', '   ⟶ random_var (measurable_sets D) Z ', '      ⟶ converges_in_measure D m X Z ', '         ⟶ (∃z. has_lebesgue_integral D m Z z) ∧ converges_in_l1 D m X Z ⟷ ', '            uniformly_integrable D m X']}),
+    ('vitali_convergence', {'name': 'modes_seq_lim_close', 'ty': 'thm', 'vars': {'u': 'nat ⇒ real', 'l': 'real', 'v': 'nat ⇒ real'}, 'prop': 'seq_lim u l ⟶ (∀n. abs (v n - 0) ≤ abs (u n - l)) ⟶ seq_lim v 0'}),
+    ('modes_seq_lim_close', {'name': 'l1_integrals_converge', 'ty': 'thm', 'vars': {'D': "'a set set", 'm': "'a set ⇒ real", 'X': "nat ⇒ 'a ⇒ real", 'Z': "'a ⇒ real", 'p': 'nat ⇒ real', 'z': 'real'}, 'prop': ['converges_in_l1 D m X Z ', '⟶ (∀n. has_lebesgue_integral D m (X n) (p n)) ', '   ⟶ has_lebesgue_integral D m Z z ⟶ seq_lim p z']}),
+    ('l1_integrals_converge', {'name': 'scheffe_lemma', 'ty': 'thm', 'vars': {'D': "'a set set", 'm': "'a set ⇒ real", 'X': "nat ⇒ 'a ⇒ real", 'Z': "'a ⇒ real", 'p': 'nat ⇒ real', 'z': 'real'}, 'prop': ['is_measure D m ', '⟶ (∀n. has_lebesgue_integral D m (X n) (p n)) ', '   ⟶ has_lebesgue_integral D m Z z ', '      ⟶ (∀n. ∀w. 0 ≤ X n w) ', '         ⟶ almost_everywhere D m (λw. seq_lim (λn. X n w) (Z w)) ', '            ⟶ seq_lim p z ⟶ converges_in_l1 D m X Z']}),
+    ('scheffe_lemma', {'name': 'vitali_convergence_ae', 'ty': 'thm', 'vars': {'D': "'a set set", 'm': "'a set ⇒ real", 'X': "nat ⇒ 'a ⇒ real", 'Z': "'a ⇒ real", 'E': "'a set"}, 'prop': ['is_measure D m ', '⟶ E ∈ D ', '   ⟶ (∀n. ∃s. has_lebesgue_integral D m (X n) s) ', '      ⟶ random_var (measurable_sets D) Z ', '         ⟶ (∀w. ∀n. ¬(w ∈ E) ⟶ X n w = Z w) ', '            ⟶ almost_everywhere D m (λw. seq_lim (λn. X n w) (Z w)) ', '               ⟶ (∃z. has_lebesgue_integral D m Z z) ∧ converges_in_l1 D m X Z ⟷ ', '                  uniformly_integrable D m X']}),
+    ('vitali_convergence_ae', {'name': 'vitali_convergence_prob', 'ty': 'thm', 'vars': {'M': "'a set set", 'P': "'a set ⇒ real", 'X': "nat ⇒ 'a ⇒ real", 'Z': "'a ⇒ real"}, 'prop': ['prob_space M P ', '⟶ (∀n. ∃s. has_lebesgue_integral M P (X n) s) ', '   ⟶ random_var (measurable_sets M) Z ', '      ⟶ almost_everywhere M P (λw. seq_lim (λn. X n w) (Z w)) ', '         ⟶ (∃z. has_lebesgue_integral M P Z z) ∧ converges_in_l1 M P X Z ⟷ ', '            uniformly_integrable M P X']}),
 ]
