@@ -720,6 +720,415 @@ def hilbert_midpoint_gap(H: "('a set, 'a ⇒ 'a ⇒ real) prod", C: Set[a], x: a
     return by(linarith, le3, ds2, cm)
 
 
+@theorem(theory="hilbert_spaces")
+def hilbert_lt_root(r: real, q: real):
+    rp, lt = given(0 < r, q * q < r * r)
+    show(q < r)
+    if r <= q:
+        le: r <= q
+        z: 0 <= r = linarith(rp)
+        m: r * r <= q * q = L.real_le_mul2(z, le, z, le)
+        no: False = by(linarith, m, lt)
+    return by(linarith, L.negI(no))
+
+
+@theorem(theory="hilbert_spaces")
+def hilbert_nearest_exists(H: "('a set, 'a ⇒ 'a ⇒ real) prod", C: Set[a], x: a):
+    h, sub, cv, hc, ne, hx = given(is_ispace(H), all(implies(z in C, z in iset(H)) for z in ha), vec_convex(C),
+                                   ncomplete_in(inner_nspace(H), C), any(z in C for z in ha), x in iset(H))
+    show(any((p in C) and (all(implies(z in C, inner(H, x - p, x - p) <= inner(H, x - z, x - z)) for z in ha)) for p in ha))
+    V = inner_nspace(H)
+    sv: is_nspace(V) = is_nspace_inner_nspace(h)
+    ns = hilbert_nset(H)
+    d, hd = choose(hilbert_dist_inf(h, sub, ne, hx))
+    d0: 0 <= d = L.conjD1(hd)
+    low: all(implies(z in C, d <= inner(H, x - z, x - z)) for z in ha) = L.conjD1(L.conjD2(hd))
+    app: all(implies(0 < e, any((z in C) and (inner(H, x - z, x - z) < d + e) for z in ha)) for e in real) = L.conjD2(L.conjD2(hd))
+    for n in nat:
+        sp: 0 < real_inverse(real(n) + 1) = hilbert_step_pos(n)
+        one: any((z in C) and (inner(H, x - z, x - z) < d + real_inverse(real(n) + 1)) for z in ha) = by(app, sp)
+    exs: all(any((z in C) and (inner(H, x - z, x - z) < d + real_inverse(real(n) + 1)) for z in ha) for n in nat) = auto(one)
+    sk: any(all((Z(n) in C) and (inner(H, x - Z(n), x - Z(n)) < d + real_inverse(real(n) + 1)) for n in nat) for Z in Fn[nat, a]) = by(L.skolem_thm, exs)
+    Z, hZ = choose(sk)
+    for n in nat:
+        zc: Z(n) in C = L.conjD1(hZ(n))
+        near: inner(H, x - Z(n), x - Z(n)) < d + real_inverse(real(n) + 1) = L.conjD2(hZ(n))
+        zi: Z(n) in iset(H) = by(sub, zc)
+        zv: Z(n) in nset(V) = by(ns, zi)
+    for e in real:
+        if 0 < e:
+            ep: 0 < e
+            ee: 0 < e * e / 4 = by(linarith, L.real_lt_mul(ep, ep))
+            N, hN = choose(hilbert_steps_small(ee))
+            for i in nat:
+                for j in nat:
+                    if N <= i:
+                        ni: N <= i
+                        if N <= j:
+                            nj: N <= j
+                            gap = hilbert_midpoint_gap(h, sub, cv, hx, zc(i), zc(j), low)
+                            a1 = near(i)
+                            a2 = near(j)
+                            s1: real_inverse(real(i) + 1) < e * e / 4 = by(hN(i), ni)
+                            s2: real_inverse(real(j) + 1) < e * e / 4 = by(hN(j), nj)
+                            small: inner(H, Z(i) - Z(j), Z(i) - Z(j)) < e * e = by(linarith, gap, a1, a2, s1, s2)
+                            dd: Z(i) - Z(j) in iset(H) = hilbert_sub_in(h, zi(i), zi(j))
+                            sq = hilbert_norm_sq(h, dd)
+                            lt: nnorm(V, Z(i) - Z(j)) * nnorm(V, Z(i) - Z(j)) < e * e = by(linarith, sq, small)
+                            res: nnorm(V, Z(i) - Z(j)) < e = hilbert_lt_root(ep, lt)
+            ex: any(all(all(implies(N <= i, implies(N <= j, nnorm(V, Z(i) - Z(j)) < e)) for j in nat) for i in nat) for N in nat) = by(res, witness=N)
+    cau2: all(implies(0 < e, any(all(all(implies(N <= i, implies(N <= j, nnorm(V, Z(i) - Z(j)) < e)) for j in nat) for i in nat) for N in nat)) for e in real) = auto(ex)
+    zall: all(Z(n) in nset(V) for n in nat) = auto(zv)
+    cau: ncauchy(V, Z) = by(L.ncauchy_def, L.conjI(zall, cau2))
+    zcall: all(Z(n) in C for n in nat) = auto(zc)
+    lim = ncomplete_in_parts(hc, cau, zcall)
+    l, hl = choose(lim)
+    lc: l in C = L.conjD1(hl)
+    nl: nlimit(V, Z, l, sequentially) = L.conjD2(hl)
+    li: l in iset(H) = by(sub, lc)
+    lv: l in nset(V) = by(ns, li)
+    xv: x in nset(V) = by(ns, hx)
+    cx: nlimit(V, lambda n: x, x, sequentially) = L.banach_nlimit_const(sv, xv)
+    xall: all(x in nset(V) for n in nat) = auto(xv)
+    zfm: all(Z(n) in nset(V) for n in nat) = auto(zv)
+    sl: nlimit(V, lambda n: x - Z(n), x - l, sequentially) = L.banach_nlimit_sub(sv, xall, zfm, xv, lv, cx, nl)
+    for n in nat:
+        dn: x - Z(n) in nset(V) = L.ns_sub(sv, xv, zv)
+    dall: all(x - Z(n) in nset(V) for n in nat) = auto(dn)
+    xl: x - l in nset(V) = L.ns_sub(sv, xv, lv)
+    tn: tendsto_real(lambda n: nnorm(V, x - Z(n)), nnorm(V, x - l), sequentially) = L.banach_nlimit_norm(sv, dall, xl, sl)
+    t2: tendsto_real(lambda n: nnorm(V, x - Z(n)) * nnorm(V, x - Z(n)), nnorm(V, x - l) * nnorm(V, x - l), sequentially) = L.reallim_mul(tn, tn)
+    xli: x - l in iset(H) = hilbert_sub_in(h, hx, li)
+    lsq = hilbert_norm_sq(h, xli)
+    for z in ha:
+        if z in C:
+            zz: z in C
+            for e in real:
+                if 0 < e:
+                    ep: 0 < e
+                    N, hN = choose(hilbert_steps_small(ep))
+                    for n in nat:
+                        if N <= n:
+                            nn: N <= n
+                            zi2: Z(n) in iset(H) = zi
+                            dd: x - Z(n) in iset(H) = hilbert_sub_in(h, hx, zi2)
+                            sq = hilbert_norm_sq(h, dd)
+                            s1: real_inverse(real(n) + 1) < e = by(hN(n), nn)
+                            a1 = near(n)
+                            bound: nnorm(V, x - Z(n)) * nnorm(V, x - Z(n)) <= d + e = by(linarith, sq, s1, a1)
+                    ex: any(all(implies(N <= n, nnorm(V, x - Z(n)) * nnorm(V, x - Z(n)) <= d + e) for n in nat) for N in nat) = by(bound, witness=N)
+                    ev: eventually(lambda n: nnorm(V, x - Z(n)) * nnorm(V, x - Z(n)) <= d + e, sequentially) = by(L.eventually_sequentially, ex)
+                    tl: ~(trivial_limit(sequentially)) = L.trivial_limit_sequentially
+                    up: nnorm(V, x - l) * nnorm(V, x - l) <= d + e = L.reallim_ubound(t2, tl, ev)
+            up_all: all(implies(0 < e, nnorm(V, x - l) * nnorm(V, x - l) <= d + e) for e in real) = auto(up)
+            top: nnorm(V, x - l) * nnorm(V, x - l) <= d = hilbert_le_eps(up_all)
+            lz2: d <= inner(H, x - z, x - z) = by(low, zz)
+            res: inner(H, x - l, x - l) <= inner(H, x - z, x - z) = by(linarith, top, lsq, lz2)
+    res_all: all(implies(z in C, inner(H, x - l, x - l) <= inner(H, x - z, x - z)) for z in ha) = auto(res)
+    return by(L.conjI(lc, res_all), witness=l)
+
+
+@theorem(theory="hilbert_spaces")
+def hilbert_le_eps(p: real, d: real):
+    h = given(all(implies(0 < e, p <= d + e) for e in real))
+    show(p <= d)
+    if d < p:
+        g: 0 < (p - d) / 2 = linarith
+        r: p <= d + (p - d) / 2 = by(h, g)
+        no: False = by(linarith, r, g)
+    return by(linarith, L.negI(no))
+
+
+@theorem(theory="hilbert_spaces")
+def hilbert_small_slope(k: real, q: real):
+    h, q0 = given(all(implies(0 < s, implies(s <= 1, 2 * k <= s * q)) for s in real), 0 <= q)
+    show(k <= 0)
+    if 0 < k:
+        kp: 0 < k
+        if q <= k:
+            qk: q <= k
+            o1: 0 < real(1) = linarith
+            o2: real(1) <= 1 = linarith
+            r: 2 * k <= 1 * q = by(h(1), o1, o2)
+            no: False = by(linarith, r, qk, kp)
+        else:
+            nq: ~(q <= k)
+            qg: k < q = linarith(nq)
+            qp: 0 < q = linarith(qg, kp)
+            qne: ~(q == 0) = linarith(qp)
+            i = real_inverse(q)
+            ip: 0 < i = L.real_lt_inv(qp)
+            one: i * q == 1 = L.real_mul_linv(qne)
+            s = k * i
+            sp: 0 < k * i = L.real_lt_mul(kp, ip)
+            gap: 0 <= i * (q - k) = L.real_le_mul(L.real_lt_imp_le(ip), hilbert_nq_le(k, q, qg))
+            f: i * (q - k) == i * q - k * i = ring
+            sle: k * i <= 1 = by(linarith, gap, f, one)
+            r: 2 * k <= k * i * q = by(h(k * i), sp, sle)
+            e1: k * i * q == k * (i * q) = ring
+            e2: k * (i * q) == k * 1 = by(one)
+            e3: k * 1 == k = ring
+            no: False = by(linarith, r, e1, e2, e3, kp)
+        no2: False = auto(no)
+    return by(linarith, L.negI(no2))
+
+
+@theorem(theory="hilbert_spaces")
+def hilbert_nq_le(k: real, q: real):
+    h = given(k < q)
+    show(0 <= q - k)
+    return linarith(h)
+
+
+@theorem(theory="hilbert_spaces")
+def hilbert_seg_vec(S: Set[a], x: a, z: a, p: a, s: real):
+    h = given(is_vset(S))
+    show(x - (scale(s, z) + scale(1 - s, p)) == scale(s, x - z) + scale(1 - s, x - p))
+    a1: scale(s, x - z) == scale(s, x) - scale(s, z) = L.vs_scale_sub(h)
+    a2: scale(1 - s, x - p) == scale(1 - s, x) - scale(1 - s, p) = L.vs_scale_sub(h)
+    a3: scale(s, x) + scale(1 - s, x) - (scale(s, z) + scale(1 - s, p)) == scale(s, x) - scale(s, z) + (scale(1 - s, x) - scale(1 - s, p)) = L.vs_sub_add4(h)
+    a4: scale(s + (1 - s), x) == scale(s, x) + scale(1 - s, x) = L.vs_scale_add_left(h)
+    one: s + (1 - s) == 1 = ring
+    a5: scale(real(1), x) == x = L.vs_one(h)
+    sum_: scale(s, x) + scale(1 - s, x) == x = by(a4, one, a5)
+    return by(a1, a2, a3, sum_)
+
+
+@theorem(theory="hilbert_spaces")
+def hilbert_nearest_ineq(H: "('a set, 'a ⇒ 'a ⇒ real) prod", C: Set[a], x: a, p: a, z: a):
+    h, sub, cv, hx, hp, hz, near = given(is_ispace(H), all(implies(w in C, w in iset(H)) for w in ha), vec_convex(C),
+                                         x in iset(H), p in C, z in C, all(implies(w in C, inner(H, x - p, x - p) <= inner(H, x - w, x - w)) for w in ha))
+    show(inner(H, x - p, z - p) <= 0)
+    vs: is_vset(iset(H)) = hilbert_vset(h)
+    pi: p in iset(H) = by(sub, hp)
+    zi: z in iset(H) = by(sub, hz)
+    ui: x - p in iset(H) = hilbert_sub_in(h, hx, pi)
+    vi: x - z in iset(H) = hilbert_sub_in(h, hx, zi)
+    conv = L.vec_convex_def(cv)
+    uu = inner(H, x - p, x - p)
+    uv = inner(H, x - p, x - z)
+    vv = inner(H, x - z, x - z)
+    q = uu - 2 * uv + vv
+    k = uu - uv
+    ds = hilbert_diff_square(h, ui, vi)
+    dv: x - z - (x - p) == p - z = hilbert_diff_diff(vs)
+    qi: x - p - (x - z) in iset(H) = hilbert_sub_in(h, ui, vi)
+    q0: 0 <= inner(H, x - p - (x - z), x - p - (x - z)) = inner_self_nonneg(h, qi)
+    q1: 0 <= q = by(linarith, q0, ds)
+    for s in real:
+        if 0 < s:
+            sp: 0 < s
+            if s <= 1:
+                s1: s <= 1
+                s0: 0 <= s = linarith(sp)
+                cc: scale(s, z) + scale(1 - s, p) in C = by(conv(z, p, s), hz, hp, s0, s1)
+                le: uu <= inner(H, x - (scale(s, z) + scale(1 - s, p)), x - (scale(s, z) + scale(1 - s, p))) = by(near, cc)
+                mv: x - (scale(s, z) + scale(1 - s, p)) == scale(s, x - z) + scale(1 - s, x - p) = hilbert_seg_vec(vs)
+                le2: uu <= inner(H, scale(s, x - z) + scale(1 - s, x - p), scale(s, x - z) + scale(1 - s, x - p)) = by(mv, le)
+                sq = inner_square(h, vi, ui, c0=s, d0=1 - s)
+                cm: inner(H, x - z, x - p) == uv = inner_comm(h, vi, ui)
+                sq2: inner(H, scale(s, x - z) + scale(1 - s, x - p), scale(s, x - z) + scale(1 - s, x - p)) == s * s * vv + 2 * s * (1 - s) * uv + (1 - s) * (1 - s) * uu = by(cm, sq)
+                f: s * s * vv + 2 * s * (1 - s) * uv + (1 - s) * (1 - s) * uu - uu == s * (s * q - 2 * k) = ring
+                pos: 0 <= s * (s * q - 2 * k) = by(linarith, le2, sq2, f)
+                fin: 2 * k <= s * q = hilbert_factor(sp, pos)
+    all_: all(implies(0 < s, implies(s <= 1, 2 * k <= s * q)) for s in real) = auto(fin)
+    k0: k <= 0 = hilbert_small_slope(all_, q1)
+    wi: z - p in iset(H) = hilbert_sub_in(h, zi, pi)
+    zp: x - p - (x - z) == z - p = hilbert_diff_diff(vs)
+    r1: inner(H, x - p, x - p - (x - z)) == uu - uv = inner_sub_right(h, ui, vi, ui)
+    r2: inner(H, x - p, z - p) == uu - uv = by(zp, r1)
+    return by(linarith, r2, k0)
+
+
+@theorem(theory="hilbert_spaces")
+def hilbert_factor(s: real, k: real, q: real):
+    sp, pos = given(0 < s, 0 <= s * (s * q - 2 * k))
+    show(2 * k <= s * q)
+    if s * q < 2 * k:
+        lt: s * q < 2 * k
+        g: 0 < 2 * k - s * q = linarith(lt)
+        m: 0 < s * (2 * k - s * q) = L.real_lt_mul(sp, g)
+        f: s * (2 * k - s * q) == -(s * (s * q - 2 * k)) = ring
+        no: False = by(linarith, m, f, pos)
+    return by(linarith, L.negI(no))
+
+
+@theorem(theory="hilbert_spaces")
+def hilbert_ineq_nearest(H: "('a set, 'a ⇒ 'a ⇒ real) prod", x: a, p: a, z: a):
+    h, hx, hp, hz, obt = given(is_ispace(H), x in iset(H), p in iset(H), z in iset(H), inner(H, x - p, z - p) <= 0)
+    show(inner(H, x - p, x - p) <= inner(H, x - z, x - z))
+    vs: is_vset(iset(H)) = hilbert_vset(h)
+    ui: x - p in iset(H) = hilbert_sub_in(h, hx, hp)
+    wi: z - p in iset(H) = hilbert_sub_in(h, hz, hp)
+    ds = hilbert_diff_square(h, ui, wi)
+    e: x - p - (z - p) == x - z = hilbert_sub_cancel(vs)
+    ds2: inner(H, x - z, x - z) == inner(H, x - p, x - p) - 2 * inner(H, x - p, z - p) + inner(H, z - p, z - p) = by(e, ds)
+    n: 0 <= inner(H, z - p, z - p) = inner_self_nonneg(h, wi)
+    return by(linarith, ds2, n, obt)
+
+
+@theorem(theory="hilbert_spaces")
+def hilbert_sub_cancel(S: Set[a], x: a, p: a, z: a):
+    h = given(is_vset(S))
+    show(x - p - (z - p) == x - z)
+    b: x - p - (z - p) == x - z + (p - p) = L.banach_vs_sub_sub(h)
+    y: p - p == scale(0, x - z) = L.vs_sub_self(h)
+    za: x - z + scale(0, x - z) == x - z = L.vs_add_zero(h)
+    return by(b, y, za)
+
+
+@theorem(theory="hilbert_spaces")
+def hilbert_projection(H: "('a set, 'a ⇒ 'a ⇒ real) prod", C: Set[a], x: a):
+    """A nonempty complete convex set has a point nearest to x, and it is characterised by the
+    obtuse angle with every point of the set."""
+    h, sub, cv, hc, ne, hx = given(is_ispace(H), all(implies(z in C, z in iset(H)) for z in ha), vec_convex(C),
+                                   ncomplete_in(inner_nspace(H), C), any(z in C for z in ha), x in iset(H))
+    show(any((p in C) and (all(implies(z in C, nnorm(inner_nspace(H), x - p) <= nnorm(inner_nspace(H), x - z)) for z in ha)
+         and all(implies(z in C, inner(H, x - p, z - p) <= 0) for z in ha)) for p in ha))
+    p, hp = choose(hilbert_nearest_exists(h, sub, cv, hc, ne, hx))
+    pc: p in C = L.conjD1(hp)
+    near: all(implies(z in C, inner(H, x - p, x - p) <= inner(H, x - z, x - z)) for z in ha) = L.conjD2(hp)
+    pi: p in iset(H) = by(sub, pc)
+    xp: x - p in iset(H) = hilbert_sub_in(h, hx, pi)
+    for z in ha:
+        if z in C:
+            zc: z in C
+            zi: z in iset(H) = by(sub, zc)
+            xz: x - z in iset(H) = hilbert_sub_in(h, hx, zi)
+            le: inner(H, x - p, x - p) <= inner(H, x - z, x - z) = by(near, zc)
+            u = nnorm(inner_nspace(H), x - p)
+            v = nnorm(inner_nspace(H), x - z)
+            su = hilbert_norm_sq(h, xp)
+            sv = hilbert_norm_sq(h, xz)
+            sq: u * u <= v * v = by(linarith, su, sv, le)
+            v0: 0 <= v = hilbert_norm_nonneg(h, xz)
+            a1: abs(u) <= v = hilbert_abs_root(v0, sq)
+            a2: u <= abs(u) = by(blast, hilbert_le_abs(u))
+            n1: u <= v = by(linarith, a1, a2)
+            n2: inner(H, x - p, z - p) <= 0 = hilbert_nearest_ineq(h, sub, cv, hx, pc, zc, near)
+    r1: all(implies(z in C, nnorm(inner_nspace(H), x - p) <= nnorm(inner_nspace(H), x - z)) for z in ha) = auto(n1)
+    r2: all(implies(z in C, inner(H, x - p, z - p) <= 0) for z in ha) = auto(n2)
+    return by(L.conjI(pc, L.conjI(r1, r2)), witness=p)
+
+
+@theorem(theory="hilbert_spaces")
+def hilbert_projection_unique(H: "('a set, 'a ⇒ 'a ⇒ real) prod", x: a, p: a, q: a):
+    """Two points with the obtuse angle condition differ by a vector of norm 0."""
+    h, hx, hp, hq, a1, a2 = given(is_ispace(H), x in iset(H), p in iset(H), q in iset(H),
+                                  inner(H, x - p, q - p) <= 0, inner(H, x - q, p - q) <= 0)
+    show(inner(H, p - q, p - q) == 0)
+    vs: is_vset(iset(H)) = hilbert_vset(h)
+    up: x - p in iset(H) = hilbert_sub_in(h, hx, hp)
+    uq: x - q in iset(H) = hilbert_sub_in(h, hx, hq)
+    pq: p - q in iset(H) = hilbert_sub_in(h, hp, hq)
+    qp: q - p in iset(H) = hilbert_sub_in(h, hq, hp)
+    d1: x - q - (x - p) == p - q = hilbert_diff_diff(vs)
+    e1: inner(H, x - q - (x - p), p - q) == inner(H, x - q, p - q) - inner(H, x - p, p - q) = inner_sub_left(h, uq, up, pq)
+    e2: inner(H, p - q, p - q) == inner(H, x - q, p - q) - inner(H, x - p, p - q) = by(d1, e1)
+    d2: scale(-1, p - q) == q - p = hilbert_neg_diff(vs)
+    e3: inner(H, x - p, scale(-1, p - q)) == -1 * inner(H, x - p, p - q) = inner_scale_right(h, up, pq)
+    e4: inner(H, x - p, q - p) == -1 * inner(H, x - p, p - q) = by(d2, e3)
+    n: 0 <= inner(H, p - q, p - q) = inner_self_nonneg(h, pq)
+    return by(linarith, e2, e4, a1, a2, n)
+
+
+@theorem(theory="hilbert_spaces")
+def hilbert_neg_diff(S: Set[a], p: a, q: a):
+    h = given(is_vset(S))
+    show(scale(-1, p - q) == q - p)
+    a1: scale(-1, p - q) == scale(-1, p) - scale(-1, q) = L.vs_scale_sub(h)
+    a2: scale(-1, p) - scale(-1, q) == scale(-1, p) + scale(-1, scale(-1, q)) = L.vs_minus(h)
+    a3: scale(-1, scale(-1, q)) == scale((-1) * (-1), q) = L.vs_scale_scale(h)
+    m: real(-1) * (-1) == 1 = ring
+    a4: scale(real(1), q) == q = L.vs_one(h)
+    a5: scale(-1, p) + q == q + scale(-1, p) = L.vs_comm(h)
+    a6: q - p == q + scale(-1, p) = L.vs_minus(h)
+    b: scale(-1, scale(-1, q)) == q = by(a3, m, a4)
+    return by(a1, a2, b, a5, a6)
+
+
+# --- projection onto a subspace -------------------------------------------------------------------
+
+
+@theorem(theory="hilbert_spaces")
+def hilbert_proj_orthogonal(H: "('a set, 'a ⇒ 'a ⇒ real) prod", C: Set[a], x: a, p: a, y: a):
+    """For a subspace the obtuse angle condition is orthogonality."""
+    h, sub, add, sc, hx, hp, hy, obt = given(is_ispace(H), all(implies(z in C, z in iset(H)) for z in ha),
+                                             all(implies(z in C, implies(w in C, z + w in C)) for z in ha for w in ha),
+                                             all(implies(z in C, scale(c0, z) in C) for c0 in real for z in ha),
+                                             x in iset(H), p in C, y in C, all(implies(z in C, inner(H, x - p, z - p) <= 0) for z in ha))
+    show(inner(H, x - p, y) == 0)
+    vs: is_vset(iset(H)) = hilbert_vset(h)
+    pi: p in iset(H) = by(sub, hp)
+    yi: y in iset(H) = by(sub, hy)
+    xp: x - p in iset(H) = hilbert_sub_in(h, hx, pi)
+    z1: p + y in C = by(add, hp, hy)
+    my: scale(-1, y) in C = by(sc, hy)
+    myi: scale(-1, y) in iset(H) = hilbert_scale_in(h, yi)
+    z2: p + scale(-1, y) in C = by(add, hp, my)
+    a1: inner(H, x - p, p + y - p) <= 0 = by(obt, z1)
+    a2: inner(H, x - p, p + scale(-1, y) - p) <= 0 = by(obt, z2)
+    c1: p + y - p == y = L.vs_cancel(vs)
+    c2: p + scale(-1, y) - p == scale(-1, y) = L.vs_cancel(vs)
+    b1: inner(H, x - p, y) <= 0 = by(c1, a1)
+    b2: inner(H, x - p, scale(-1, y)) <= 0 = by(c2, a2)
+    e: inner(H, x - p, scale(-1, y)) == -1 * inner(H, x - p, y) = inner_scale_right(h, xp, yi)
+    return by(linarith, b1, b2, e)
+
+
+@theorem(theory="hilbert_spaces")
+def hilbert_proj_add(H: "('a set, 'a ⇒ 'a ⇒ real) prod", x: a, y: a, p: a, q: a, z: a):
+    """Orthogonality to a vector z passes to sums."""
+    h, hx, hy, hp, hq, hz, a1, a2 = given(is_ispace(H), x in iset(H), y in iset(H), p in iset(H), q in iset(H), z in iset(H),
+                                          inner(H, x - p, z) == 0, inner(H, y - q, z) == 0)
+    show(inner(H, x + y - (p + q), z) == 0)
+    vs: is_vset(iset(H)) = hilbert_vset(h)
+    xp: x - p in iset(H) = hilbert_sub_in(h, hx, hp)
+    yq: y - q in iset(H) = hilbert_sub_in(h, hy, hq)
+    e: x + y - (p + q) == x - p + (y - q) = L.vs_sub_add4(vs)
+    f: inner(H, x - p + (y - q), z) == inner(H, x - p, z) + inner(H, y - q, z) = inner_add_left(h, xp, yq, hz)
+    g: inner(H, x + y - (p + q), z) == inner(H, x - p, z) + inner(H, y - q, z) = by(e, f)
+    return by(linarith, g, a1, a2)
+
+
+@theorem(theory="hilbert_spaces")
+def hilbert_proj_scale(H: "('a set, 'a ⇒ 'a ⇒ real) prod", c0: real, x: a, p: a, z: a):
+    h, hx, hp, hz, a1 = given(is_ispace(H), x in iset(H), p in iset(H), z in iset(H), inner(H, x - p, z) == 0)
+    show(inner(H, scale(c0, x) - scale(c0, p), z) == 0)
+    vs: is_vset(iset(H)) = hilbert_vset(h)
+    xp: x - p in iset(H) = hilbert_sub_in(h, hx, hp)
+    e: scale(c0, x - p) == scale(c0, x) - scale(c0, p) = L.vs_scale_sub(vs)
+    f: inner(H, scale(c0, x - p), z) == c0 * inner(H, x - p, z) = inner_scale_left(h, xp, hz)
+    g: c0 * inner(H, x - p, z) == c0 * 0 = by(a1)
+    k: c0 * 0 == 0 = ring
+    m: inner(H, scale(c0, x - p), z) == 0 = by(f, g, k)
+    return by(e, m)
+
+
+@theorem(theory="hilbert_spaces")
+def hilbert_proj_norm(H: "('a set, 'a ⇒ 'a ⇒ real) prod", x: a, p: a):
+    """The projection is no longer than the vector."""
+    h, hx, hp, o = given(is_ispace(H), x in iset(H), p in iset(H), inner(H, x - p, p) == 0)
+    show(nnorm(inner_nspace(H), p) <= nnorm(inner_nspace(H), x))
+    vs: is_vset(iset(H)) = hilbert_vset(h)
+    xp: x - p in iset(H) = hilbert_sub_in(h, hx, hp)
+    py = inner_pythagoras(h, xp, hp, o)
+    e1: x - p + p == p + (x - p) = L.vs_comm(vs)
+    e2: p + (x - p) == x = L.vs_add_sub(vs)
+    e: x - p + p == x = by(e1, e2)
+    py2: inner(H, x, x) == inner(H, x - p, x - p) + inner(H, p, p) = by(e, py)
+    n: 0 <= inner(H, x - p, x - p) = inner_self_nonneg(h, xp)
+    u = nnorm(inner_nspace(H), p)
+    v = nnorm(inner_nspace(H), x)
+    su = hilbert_norm_sq(h, hp)
+    sv = hilbert_norm_sq(h, hx)
+    sq: u * u <= v * v = by(linarith, su, sv, py2, n)
+    v0: 0 <= v = hilbert_norm_nonneg(h, hx)
+    a1: abs(u) <= v = hilbert_abs_root(v0, sq)
+    a2: u <= abs(u) = by(blast, hilbert_le_abs(u))
+    return by(linarith, a1, a2)
+
+
 NEW = [
     ('vec_ispace',
      {'name': 'hilbert_le_abs', 'ty': 'thm', 'vars': {'x': 'real'}, 'prop': 'x ≤ abs x ∧ -(abs x) ≤ x'}),
@@ -813,4 +1222,38 @@ NEW = [
      {'name': 'hilbert_diff_diff', 'ty': 'thm', 'vars': {'S': "'a set", 'x': "'a", 'p': "'a", 'q': "'a"}, 'prop': 'is_vset S ⟶ x - q - (x - p) = p - q'}),
     ('hilbert_diff_diff',
      {'name': 'hilbert_midpoint_gap', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'C': "'a set", 'x': "'a", 'p': "'a", 'q': "'a", 'd': 'real'}, 'prop': 'is_ispace H ⟶ (∀z. z ∈ C ⟶ z ∈ iset H) ⟶ vec_convex C ⟶ x ∈ iset H ⟶ p ∈ C ⟶ q ∈ C ⟶ (∀z. z ∈ C ⟶ d ≤ inner H (x - z) (x - z)) ⟶ inner H (p - q) (p - q) ≤ 2 * inner H (x - p) (x - p) + 2 * inner H (x - q) (x - q) - 4 * d'}),
+    ('hilbert_midpoint_gap',
+     {'name': 'hilbert_lt_root', 'ty': 'thm', 'vars': {'r': 'real', 'q': 'real'}, 'prop': '0 < r ⟶ q * q < r * r ⟶ q < r'}),
+    ('hilbert_lt_root',
+     {'name': 'hilbert_le_eps', 'ty': 'thm', 'vars': {'p': 'real', 'd': 'real'}, 'prop': '(∀e. 0 < e ⟶ p ≤ d + e) ⟶ p ≤ d'}),
+    ('hilbert_le_eps',
+     {'name': 'hilbert_nearest_exists', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'C': "'a set", 'x': "'a"}, 'prop': 'is_ispace H ⟶ (∀z. z ∈ C ⟶ z ∈ iset H) ⟶ vec_convex C ⟶ ncomplete_in (inner_nspace H) C ⟶ (∃z. z ∈ C) ⟶ x ∈ iset H ⟶ (∃p. p ∈ C ∧ (∀z. z ∈ C ⟶ inner H (x - p) (x - p) ≤ inner H (x - z) (x - z)))'}),
+    ('hilbert_nearest_exists',
+     {'name': 'hilbert_nq_le', 'ty': 'thm', 'vars': {'k': 'real', 'q': 'real'}, 'prop': 'k < q ⟶ 0 ≤ q - k'}),
+    ('hilbert_nq_le',
+     {'name': 'hilbert_small_slope', 'ty': 'thm', 'vars': {'k': 'real', 'q': 'real'}, 'prop': '(∀s. 0 < s ⟶ s ≤ 1 ⟶ 2 * k ≤ s * q) ⟶ 0 ≤ q ⟶ k ≤ 0'}),
+    ('hilbert_small_slope',
+     {'name': 'hilbert_seg_vec', 'ty': 'thm', 'vars': {'S': "'a set", 'x': "'a", 'z': "'a", 'p': "'a", 's': 'real'}, 'prop': 'is_vset S ⟶ x - (scale s z + scale (1 - s) p) = scale s (x - z) + scale (1 - s) (x - p)'}),
+    ('hilbert_seg_vec',
+     {'name': 'hilbert_factor', 'ty': 'thm', 'vars': {'s': 'real', 'k': 'real', 'q': 'real'}, 'prop': '0 < s ⟶ 0 ≤ s * (s * q - 2 * k) ⟶ 2 * k ≤ s * q'}),
+    ('hilbert_factor',
+     {'name': 'hilbert_nearest_ineq', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'C': "'a set", 'x': "'a", 'p': "'a", 'z': "'a"}, 'prop': 'is_ispace H ⟶ (∀w. w ∈ C ⟶ w ∈ iset H) ⟶ vec_convex C ⟶ x ∈ iset H ⟶ p ∈ C ⟶ z ∈ C ⟶ (∀w. w ∈ C ⟶ inner H (x - p) (x - p) ≤ inner H (x - w) (x - w)) ⟶ inner H (x - p) (z - p) ≤ 0'}),
+    ('hilbert_nearest_ineq',
+     {'name': 'hilbert_sub_cancel', 'ty': 'thm', 'vars': {'S': "'a set", 'x': "'a", 'p': "'a", 'z': "'a"}, 'prop': 'is_vset S ⟶ x - p - (z - p) = x - z'}),
+    ('hilbert_sub_cancel',
+     {'name': 'hilbert_ineq_nearest', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'x': "'a", 'p': "'a", 'z': "'a"}, 'prop': 'is_ispace H ⟶ x ∈ iset H ⟶ p ∈ iset H ⟶ z ∈ iset H ⟶ inner H (x - p) (z - p) ≤ 0 ⟶ inner H (x - p) (x - p) ≤ inner H (x - z) (x - z)'}),
+    ('hilbert_ineq_nearest',
+     {'name': 'hilbert_projection', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'C': "'a set", 'x': "'a"}, 'prop': 'is_ispace H ⟶ (∀z. z ∈ C ⟶ z ∈ iset H) ⟶ vec_convex C ⟶ ncomplete_in (inner_nspace H) C ⟶ (∃z. z ∈ C) ⟶ x ∈ iset H ⟶ (∃p. p ∈ C ∧ (∀z. z ∈ C ⟶ nnorm (inner_nspace H) (x - p) ≤ nnorm (inner_nspace H) (x - z)) ∧ (∀z. z ∈ C ⟶ inner H (x - p) (z - p) ≤ 0))'}),
+    ('hilbert_projection',
+     {'name': 'hilbert_neg_diff', 'ty': 'thm', 'vars': {'S': "'a set", 'p': "'a", 'q': "'a"}, 'prop': 'is_vset S ⟶ scale (-1) (p - q) = q - p'}),
+    ('hilbert_neg_diff',
+     {'name': 'hilbert_projection_unique', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'x': "'a", 'p': "'a", 'q': "'a"}, 'prop': 'is_ispace H ⟶ x ∈ iset H ⟶ p ∈ iset H ⟶ q ∈ iset H ⟶ inner H (x - p) (q - p) ≤ 0 ⟶ inner H (x - q) (p - q) ≤ 0 ⟶ inner H (p - q) (p - q) = 0'}),
+    ('hilbert_projection_unique',
+     {'name': 'hilbert_proj_orthogonal', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'C': "'a set", 'x': "'a", 'p': "'a", 'y': "'a"}, 'prop': 'is_ispace H ⟶ (∀z. z ∈ C ⟶ z ∈ iset H) ⟶ (∀z. ∀w. z ∈ C ⟶ w ∈ C ⟶ z + w ∈ C) ⟶ (∀c0. ∀z. z ∈ C ⟶ scale c0 z ∈ C) ⟶ x ∈ iset H ⟶ p ∈ C ⟶ y ∈ C ⟶ (∀z. z ∈ C ⟶ inner H (x - p) (z - p) ≤ 0) ⟶ inner H (x - p) y = 0'}),
+    ('hilbert_proj_orthogonal',
+     {'name': 'hilbert_proj_add', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'x': "'a", 'y': "'a", 'p': "'a", 'q': "'a", 'z': "'a"}, 'prop': 'is_ispace H ⟶ x ∈ iset H ⟶ y ∈ iset H ⟶ p ∈ iset H ⟶ q ∈ iset H ⟶ z ∈ iset H ⟶ inner H (x - p) z = 0 ⟶ inner H (y - q) z = 0 ⟶ inner H (x + y - (p + q)) z = 0'}),
+    ('hilbert_proj_add',
+     {'name': 'hilbert_proj_scale', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'c0': 'real', 'x': "'a", 'p': "'a", 'z': "'a"}, 'prop': 'is_ispace H ⟶ x ∈ iset H ⟶ p ∈ iset H ⟶ z ∈ iset H ⟶ inner H (x - p) z = 0 ⟶ inner H (scale c0 x - scale c0 p) z = 0'}),
+    ('hilbert_proj_scale',
+     {'name': 'hilbert_proj_norm', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'x': "'a", 'p': "'a"}, 'prop': 'is_ispace H ⟶ x ∈ iset H ⟶ p ∈ iset H ⟶ inner H (x - p) p = 0 ⟶ nnorm (inner_nspace H) p ≤ nnorm (inner_nspace H) x'}),
 ]
