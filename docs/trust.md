@@ -21,8 +21,8 @@ only the theories that changed; a change in holpy itself replays everything.
 | Rests on | Theorems |
 |---|---|
 | definitions and axioms, by kernel steps alone | 1,152 |
-| also a statement that HOL Light or Lean proves | 3,207 |
-| also a step that an oracle decided | 512 |
+| also a statement that HOL Light or Lean proves | 3,605 |
+| also a step that an oracle decided | 114 |
 | a statement without a proof, an open step or a refused proof | 0 |
 
 Each of the 4,871 theorems is counted once, in the lowest row that applies. The 151 imported
@@ -67,7 +67,7 @@ prover; the release workflow does.
 other macros are expanded and their steps checked, so a mistake in one can make a proof fail but
 cannot prove anything false. There are 11 macros of level 0: `nat_eval`, `int_eval`, `real_eval`,
 `int_const_ineq`, `real_const_eq`, `real_const_ineq`, `real_compare`, `const_inequality`, `real_norm`,
-`sympy` and `z3`. The library uses two: `real_norm` in 90 proofs, and `z3` in 3 proofs of the example
+`sympy` and `z3`. The library uses two: `real_norm` in 11 proofs, and `z3` in 3 proofs of the example
 theory `hoare_test_output`. For these you trust Python code of holpy, sympy or Z3.
 
 **7. Python and the machine.**
