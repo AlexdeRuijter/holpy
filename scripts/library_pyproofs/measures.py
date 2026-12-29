@@ -5373,3 +5373,2813 @@ NEW = [
                '      ⟶ (∀w. seq_lim (λn. X n w) (Z w)) ',
                '         ⟶ (∃z. has_lebesgue_integral D m Z z ∧ seq_lim p z)']}),
 ]
+
+# Conditional expectation and martingales.
+
+register_domain('nsets')(lambda _c, _e: Domain(TConst('set', NatType)))
+register_domain('nsetseqs')(lambda _c, _e: Domain(TFun(NatType, TConst('set', NatType))))
+register_domain('nfuns')(lambda _c, _e: Domain(TFun(NatType, RealType)))
+
+@theorem(theory='measures')
+def cond_expect_parts(M: Set[Set[a]], D: Set[Set[a]], m: "'a set ⇒ real", F: Set[Set[a]], X: Fn[a, real], Y: Fn[a, real]):
+    h = given(has_cond_expect(M, D, m, F, X, Y))
+    show(sigma_algebra(F) and all(implies(A in F, A in M) for A in sets)
+         and any(has_integral_on(M, D, m, X, r) for r in real)
+         and any(has_integral_on(M, D, m, Y, r) for r in real)
+         and random_var(F, Y)
+         and all(implies(A in F, implies(has_lebesgue_integral(D, m, lambda w: X(w) if w in A else 0, r),
+                         has_lebesgue_integral(D, m, lambda w: Y(w) if w in A else 0, r))) for A in sets for r in real))
+    return by(L.has_cond_expect_def, h)
+
+@theorem(theory='measures')
+def cond_expect_intro(M: Set[Set[a]], D: Set[Set[a]], m: "'a set ⇒ real", F: Set[Set[a]], X: Fn[a, real], Y: Fn[a, real], p: real, q: real):
+    s, sub, x, y, rv, v = given(sigma_algebra(F), all(implies(A in F, A in M) for A in sets),
+        has_integral_on(M, D, m, X, p), has_integral_on(M, D, m, Y, q), random_var(F, Y),
+        all(implies(A in F, implies(has_lebesgue_integral(D, m, lambda w: X(w) if w in A else 0, r),
+                    has_lebesgue_integral(D, m, lambda w: Y(w) if w in A else 0, r))) for A in sets for r in real))
+    show(has_cond_expect(M, D, m, F, X, Y))
+    ex: any(has_integral_on(M, D, m, X, r) for r in real) = by(x, witness=p)
+    ey: any(has_integral_on(M, D, m, Y, r) for r in real) = by(y, witness=q)
+    return by(L.has_cond_expect_def, s, sub, ex, ey, rv, v)
+
+@theorem(theory='measures')
+def lint_restrict(D: Set[Set[a]], m: "'a set ⇒ real", X: Fn[a, real], A: Set[a], r: real):
+    x, hA = given(has_lebesgue_integral(D, m, X, r), A in measurable_sets(D))
+    show(any(has_lebesgue_integral(D, m, lambda w: X(w) if w in A else 0, s) for s in real))
+    g = L.lint_measure(x)
+    sg = L.sigma_algebra_measurable_sets(g)
+    rv = L.random_var_measurable_sets(x)
+    ri = L.rv_restrict(sg, hA, rv)
+    s0, hs = choose(L.lebesgue_integral_abs(x))
+    ab = L.conjD1(hs)
+    for w in a:
+        if w in A:
+            y: w in A
+            e: (X(w) if w in A else 0) == X(w) = L.if_P1(y)
+            l: -abs(X(w)) <= (X(w) if w in A else 0) = linarith(e)
+            u: (X(w) if w in A else 0) <= abs(X(w)) = linarith(e)
+        else:
+            y: ~(w in A)
+            e: (X(w) if w in A else 0) == 0 = L.if_not_P1(y)
+            l: -abs(X(w)) <= (X(w) if w in A else 0) = linarith(e)
+            u: (X(w) if w in A else 0) <= abs(X(w)) = linarith(e)
+    return L.lebesgue_integral_dominated(ab, ri, l, u)
+
+@theorem(theory='measures')
+def measure_null_union(D: Set[Set[a]], m: "'a set ⇒ real", S: Fn[nat, Set[a]], C: Set[a]):
+    "A countable union of sets of measure zero has measure zero."
+    h, hS, z, c = given(is_measure(D, m), all(S(n) in D for n in nat), all(m(S(n)) == 0 for n in nat),
+        all((w in C) == any(w in S(n) for n in nat) for w in a))
+    show((C in D) & (m(C) == 0))
+
+    def U(n: nat):
+        return {w for w in a if any((k < n) & (w in S(k)) for k in nat)}
+
+    def T(n: nat):
+        return diff(S(n), U(n))
+
+    for n in nat:
+        bf = L.measure_before(h, hS, n=n)
+        uD: U(n) in D = L.conjD1(bf)
+        sD: S(n) in D = hS
+        tD: T(n) in D = L.measure_diff(h, sD, uD)
+        for w in a:
+            d1: (w in T(n)) == ((w in S(n)) & ~(w in U(n))) = L.member_diff
+            sub: implies(w in T(n), w in S(n)) = by(auto, d1)
+        le: m(T(n)) <= m(S(n)) = L.measure_mono(h, tD, sD, sub)
+        ge: 0 <= m(T(n)) = L.measure_nonneg(h, tD)
+        zn: m(S(n)) == 0 = z
+        t0: m(T(n)) == 0 = linarith(le, ge, zn)
+    for i in nat:
+        for j in nat:
+            for w in a:
+                if (w in T(i)) & (w in T(j)):
+                    hh: (w in T(i)) & (w in T(j))
+                    hi: w in T(i) = L.conjD1(hh)
+                    hj: w in T(j) = L.conjD2(hh)
+                    n1: ~(i < j) = L.measure_new_apart(hi, hj)
+                    n2: ~(j < i) = L.measure_new_apart(hj, hi)
+                    e: i == j = linarith(n1, n2)
+    for k in nat:
+        ps: psum(lambda n: m(T(n)), k) == 0 = L.psum_zero(t0, n=k)
+        bd: psum(lambda n: m(T(n)), k) <= 0 = linarith(ps)
+    cnt = L.measure_count(h, tD, e, bd)
+    V = {w for w in a if any(w in T(n) for n in nat)}
+    vD: V in D = L.conjD1(cnt)
+    lim: seq_lim(psum(lambda n: m(T(n))), m(V)) = L.conjD2(cnt)
+    zz: seq_lim(lambda n: real(0), 0) = L.seq_lim_const
+    for k in nat:
+        q: psum(lambda n: m(T(n)), k) == 0 = L.psum_zero(t0, n=k)
+    l0: seq_lim(lambda n: real(0), m(V)) = L.seq_lim_same(lim, q)
+    mv: m(V) == 0 = L.seq_lim_unique(l0, zz)
+    for w in a:
+        v: (w in V) == any(w in T(n) for n in nat) = L.member_collect
+        cw: (w in C) == any(w in S(n) for n in nat) = c
+        if w in V:
+            hv: w in V
+            ex: any(w in T(n) for n in nat) = by(auto, v, hv)
+            n, tn = choose(ex)
+            d1: (w in T(n)) == ((w in S(n)) & ~(w in U(n))) = L.member_diff
+            sn: w in S(n) = by(auto, d1, tn)
+            ex2: any(w in S(n) for n in nat) = by(sn, witness=n)
+            inC: w in C = by(auto, cw, ex2)
+        if w in C:
+            hc: w in C
+            ex: any(w in S(n) for n in nat) = by(auto, cw, hc)
+            n0, h0 = choose(ex)
+            fi = L.first_index(h0, Q=lambda k: w in S(k))
+            n, hn = choose(fi)
+            sn: w in S(n) = L.conjD1(hn)
+            nm: ~any((k < n) & (w in S(k)) for k in nat) = L.conjD2(hn)
+            u: (w in U(n)) == any((k < n) & (w in S(k)) for k in nat) = L.member_collect
+            nu: ~(w in U(n)) = by(auto, u, nm)
+            d1: (w in T(n)) == ((w in S(n)) & ~(w in U(n))) = L.member_diff
+            tn: w in T(n) = by(auto, d1, sn, nu)
+            ex2: any(w in T(n) for n in nat) = by(tn, witness=n)
+            inV: w in V = by(auto, v, ex2)
+        same: (w in V) == (w in C) = by(auto, inC, inV)
+    me = L.measure_eq(vD, same, m=m)
+    cD: C in D = L.conjD1(me)
+    mc: m(C) == 0 = linarith(L.conjD2(me), mv)
+    return L.conjI(cD, mc)
+
+@theorem(theory='measures')
+def measure_null_or(D: Set[Set[a]], m: "'a set ⇒ real", F: Set[Set[a]], A: Set[a], B: Set[a]):
+    "Two sets of F of measure zero lie in a third one."
+    h, s, aF, aD, az, bF, bD, bz = given(is_measure(D, m), sigma_algebra(F), A in F, A in D, m(A) == 0, B in F, B in D, m(B) == 0)
+    show(any((C in F) and (C in D) and (m(C) == 0) and all(implies((w in A) | (w in B), w in C) for w in a) for C in sets))
+    C = {w for w in a if (w in A) | (w in B)}
+    m1: {w for w in a if w in A} in F = L.event_member(aF)
+    m2: {w for w in a if w in B} in F = L.event_member(bF)
+    cF: C in F = L.event_or(s, m1, m2)
+    for w in a:
+        c: (w in C) == ((w in A) | (w in B)) = L.member_collect
+        imp: implies((w in A) | (w in B), w in C) = by(auto, c)
+    u = L.measure_union(h, aD, bD, c)
+    cD: C in D = L.conjD1(u)
+    dD: diff(B, A) in D = L.measure_diff(h, bD, aD)
+    for w in a:
+        d1: (w in diff(B, A)) == ((w in B) & ~(w in A)) = L.member_diff
+        sub: implies(w in diff(B, A), w in B) = by(auto, d1)
+    le: m(diff(B, A)) <= m(B) = L.measure_mono(h, dD, bD, sub)
+    ge: 0 <= m(diff(B, A)) = L.measure_nonneg(h, dD)
+    cz: m(C) == 0 = linarith(L.conjD2(u), le, ge, az, bz)
+    all4: (C in F) and (C in D) and (m(C) == 0) and all(implies((w in A) | (w in B), w in C) for w in a) = by(auto, cF, cD, cz, imp)
+    return by(all4, witness=C)
+
+@theorem(theory='measures')
+def lint_null_support(D: Set[Set[a]], m: "'a set ⇒ real", N: Set[a], W: Fn[a, real], r: real):
+    "A nonnegative function that vanishes outside a set of measure zero has integral zero."
+    nD, z, x, pos, off = given(N in D, m(N) == 0, has_lebesgue_integral(D, m, W, r), all(0 <= W(w) for w in a),
+        all(implies(~(w in N), W(w) == 0) for w in a))
+    show(r == 0)
+    g = L.lint_measure(x)
+    sg = L.sigma_algebra_measurable_sets(g)
+    rv = L.random_var_measurable_sets(x)
+    for B in sets:
+        if B in D:
+            bD: B in D
+            ib: N & B in D = L.measure_inter(g, nD, bD)
+        i: implies(B in D, N & B in D) = auto
+    mm: (N in measurable_sets(D)) == all(implies(B in D, N & B in D) for B in sets) = by(L.measurable_sets_def, L.member_collect)
+    nM: N in measurable_sets(D) = by(auto, mm, i)
+
+    def Z(n: nat, w: a):
+        return (W(w) if W(w) <= real(n) else real(n)) if w in N else 0
+
+    def p(n: nat):
+        return real(0)
+
+    for n in nat:
+        cn: random_var(measurable_sets(D), lambda w: real(n) if w in N else 0) = L.rv_case(sg, nM)
+        mn: random_var(measurable_sets(D), lambda w: min(W(w), (real(n) if w in N else 0))) = L.rv_min(sg, rv, cn)
+        n0: 0 <= real(n) = L.real_pos
+        for w in a:
+            l0: 0 <= W(w) = pos
+            zz: Z(n, w) == (((W(w) if W(w) <= real(n) else real(n))) if w in N else 0) = L.eq_refl
+            if w in N:
+                y: w in N
+                e1: (real(n) if w in N else 0) == real(n) = L.if_P1(y)
+                e2: Z(n, w) == (W(w) if W(w) <= real(n) else real(n)) = L.if_P1(y)
+                md: min(W(w), real(n)) == (W(w) if W(w) <= real(n) else real(n)) = L.real_min_def
+                eq: min(W(w), (real(n) if w in N else 0)) == Z(n, w) = by(e1, e2, md)
+                if W(w) <= real(n):
+                    t: W(w) <= real(n)
+                    e3: (W(w) if W(w) <= real(n) else real(n)) == W(w) = L.if_P1(t)
+                    lo: 0 <= Z(n, w) = linarith(e2, e3, l0)
+                    hiN: Z(n, w) <= real(n) = linarith(e2, e3, t)
+                    ub: Z(n, w) <= (real(n) if w in N else 0) = linarith(e1, hiN)
+                    hi: Z(n, w) <= W(w) = linarith(e2, e3)
+                else:
+                    t: ~(W(w) <= real(n))
+                    e3: (W(w) if W(w) <= real(n) else real(n)) == real(n) = L.if_not_P1(t)
+                    lo: 0 <= Z(n, w) = linarith(e2, e3, n0)
+                    hiN: Z(n, w) <= real(n) = linarith(e2, e3)
+                    ub: Z(n, w) <= (real(n) if w in N else 0) = linarith(e1, hiN)
+                    hi: Z(n, w) <= W(w) = linarith(e2, e3, t)
+            else:
+                y: ~(w in N)
+                e1: (real(n) if w in N else 0) == 0 = L.if_not_P1(y)
+                e2: Z(n, w) == 0 = L.if_not_P1(y)
+                md: min(W(w), real(0)) == (W(w) if W(w) <= 0 else 0) = L.real_min_def
+                w0: W(w) == 0 = by(off, y)
+                t: W(w) <= 0 = linarith(w0)
+                e3: (W(w) if W(w) <= 0 else 0) == W(w) = L.if_P1(t)
+                m0: min(W(w), real(0)) == 0 = linarith(md, e3, w0)
+                eq: min(W(w), (real(n) if w in N else 0)) == Z(n, w) = by(e1, m0, e2)
+                lo: 0 <= Z(n, w) = linarith(e2)
+                ub: Z(n, w) <= (real(n) if w in N else 0) = linarith(e1, e2)
+                hi: Z(n, w) <= W(w) = linarith(e2, l0)
+            av: abs(Z(n, w)) == Z(n, w) = L.real_abs_pos_eq(lo)
+            bnd: abs(Z(n, w)) <= W(w) = linarith(av, hi)
+        rz: random_var(measurable_sets(D), lambda w: Z(n, w)) = L.rv_same(mn, eq)
+        for w in a:
+            w0p: 0 <= W(w) = pos
+            a1: -W(w) <= Z(n, w) = linarith(lo(w), w0p)
+            a2: Z(n, w) <= W(w) = hi(w)
+        ex = L.lebesgue_integral_dominated(x, rz, a1, a2)
+        q, hq = choose(ex)
+        ind: has_lebesgue_integral(D, m, lambda w: real(n) if w in N else 0, real(n) * m(N)) = L.lebesgue_integral_indicator(g, nD, n0)
+        up: q <= real(n) * m(N) = L.lebesgue_integral_mono(hq, ind, ub)
+        um: real(n) * m(N) == real(n) * 0 == 0 = by(z, ring)
+        nz: has_lebesgue_integral(D, m, lambda w: Z(n, w), q) = hq
+        zp: expect_pos(D, m, lambda w: Z(n, w), q) = L.lint_nonneg_pos(hq, lo)
+        q0: 0 <= q = L.measure_pos_nonneg(g, zp, lo)
+        qz: q == 0 = linarith(up, um, q0)
+        rz2: q == p(n) = by(qz)
+        for w in a:
+            r1: Z(n, w) == Z(n, w) = L.eq_refl
+        zi: has_lebesgue_integral(D, m, lambda w: Z(n, w), p(n)) = L.lint_same(hq, r1, rz2)
+    for w in a:
+        if w in N:
+            y: w in N
+            ar: any(W(w) <= real(k) for k in nat) = L.real_arch_simple
+            K, hK = choose(ar)
+            for n in nat:
+                if K <= n:
+                    kn: K <= n
+                    nk: real(K) <= real(n) = by(L.real_of_nat_le, kn)
+                    t: W(w) <= real(n) = linarith(hK, nk)
+                    e2: Z(n, w) == (W(w) if W(w) <= real(n) else real(n)) = L.if_P1(y)
+                    e3: (W(w) if W(w) <= real(n) else real(n)) == W(w) = L.if_P1(t)
+                    ev: Z(n, w) == W(w) = by(e2, e3)
+            cv1: seq_lim(lambda n: Z(n, w), W(w)) = L.seq_lim_eventually(ev)
+        else:
+            y: ~(w in N)
+            w0: W(w) == 0 = by(off, y)
+            for n in nat:
+                if 0 <= n:
+                    e2: Z(n, w) == 0 = L.if_not_P1(y)
+                    ev: Z(n, w) == W(w) = linarith(e2, w0)
+            cv2: seq_lim(lambda n: Z(n, w), W(w)) = L.seq_lim_eventually(ev)
+        cv: seq_lim(lambda n: Z(n, w), W(w)) = by(auto, cv1, cv2)
+    dc = L.lebesgue_integral_dominated_convergence(zi, x, bnd, cv)
+    z0, hz = choose(dc)
+    w1: has_lebesgue_integral(D, m, W, z0) = L.conjD1(hz)
+    l1: seq_lim(p, z0) = L.conjD2(hz)
+    zz: seq_lim(lambda n: real(0), 0) = L.seq_lim_const
+    for n in nat:
+        same: p(n) == 0 = L.eq_refl
+    l2: seq_lim(lambda n: real(0), z0) = L.seq_lim_same(l1, same)
+    zo: z0 == 0 = L.seq_lim_unique(l2, zz)
+    un: r == z0 = L.lebesgue_integral_unique(x, w1)
+    return linarith(un, zo)
+
+@theorem(theory='measures')
+def lint_ae_le(D: Set[Set[a]], m: "'a set ⇒ real", N: Set[a], X: Fn[a, real], Y: Fn[a, real], r: real, s: real):
+    "The integral is monotone for functions ordered outside a set of measure zero."
+    nD, z, x, y, le = given(N in D, m(N) == 0, has_lebesgue_integral(D, m, X, r), has_lebesgue_integral(D, m, Y, s),
+        all(implies(~(w in N), X(w) <= Y(w)) for w in a))
+    show(r <= s)
+    g = L.lint_measure(x)
+    sg = L.sigma_algebra_measurable_sets(g)
+    d: has_lebesgue_integral(D, m, lambda w: Y(w) - X(w), s - r) = L.lebesgue_integral_sub(y, x)
+    rv = L.random_var_measurable_sets(d)
+
+    def W(w: a):
+        return 0 if 0 <= Y(w) - X(w) else -(Y(w) - X(w))
+
+    rw: random_var(measurable_sets(D), lambda w: W(w)) = L.rv_down(sg, rv)
+    t, ht = choose(L.lebesgue_integral_abs(d))
+    ab = L.conjD1(ht)
+    for w in a:
+        if 0 <= Y(w) - X(w):
+            c: 0 <= Y(w) - X(w)
+            e: W(w) == 0 = L.if_P1(c)
+            av: abs(Y(w) - X(w)) == Y(w) - X(w) = L.real_abs_pos_eq(c)
+            w0: 0 <= W(w) = linarith(e)
+            a1: -abs(Y(w) - X(w)) <= W(w) = linarith(e, av, c)
+            a2: W(w) <= abs(Y(w) - X(w)) = linarith(e, av, c)
+            a3: -W(w) <= Y(w) - X(w) = linarith(e, c)
+        else:
+            c: ~(0 <= Y(w) - X(w))
+            e: W(w) == -(Y(w) - X(w)) = L.if_not_P1(c)
+            ad: abs(Y(w) - X(w)) == (Y(w) - X(w) if 0 <= Y(w) - X(w) else -(Y(w) - X(w))) = L.real_abs_def
+            ai: (Y(w) - X(w) if 0 <= Y(w) - X(w) else -(Y(w) - X(w))) == -(Y(w) - X(w)) = L.if_not_P1(c)
+            av: abs(Y(w) - X(w)) == -(Y(w) - X(w)) = by(ad, ai)
+            w0: 0 <= W(w) = linarith(e, c)
+            a1: -abs(Y(w) - X(w)) <= W(w) = linarith(e, av, c)
+            a2: W(w) <= abs(Y(w) - X(w)) = linarith(e, av)
+            a3: -W(w) <= Y(w) - X(w) = linarith(e)
+        if ~(w in N):
+            off: ~(w in N)
+            l: X(w) <= Y(w) = by(le, off)
+            c0: 0 <= Y(w) - X(w) = linarith(l)
+            z0: W(w) == 0 = L.if_P1(c0)
+        o: implies(~(w in N), W(w) == 0) = auto
+    q, hq = choose(L.lebesgue_integral_dominated(ab, rw, a1, a2))
+    q0: q == 0 = L.lint_null_support(nD, z, hq, w0, o)
+    ng: has_lebesgue_integral(D, m, lambda w: -W(w), -q) = L.lebesgue_integral_neg(hq)
+    fin: -q <= s - r = L.lebesgue_integral_mono(ng, d, a3)
+    return linarith(fin, q0)
+
+@theorem(theory='measures')
+def lint_le_ae(D: Set[Set[a]], m: "'a set ⇒ real", F: Set[Set[a]], U: Fn[a, real], V: Fn[a, real], p: real, q: real):
+    "Variables of F ordered on the integrals over the sets of F are ordered outside a null set of F."
+    s, sub, ru, rv, u, v, le = given(sigma_algebra(F), all(implies(A in F, A in measurable_sets(D)) for A in sets),
+        random_var(F, U), random_var(F, V), has_lebesgue_integral(D, m, U, p), has_lebesgue_integral(D, m, V, q),
+        all(implies(A in F, implies(has_lebesgue_integral(D, m, lambda w: U(w) if w in A else 0, r),
+            implies(has_lebesgue_integral(D, m, lambda w: V(w) if w in A else 0, t), r <= t))) for A in sets for r in real for t in real))
+    show(any((N in F) and (N in D) and (m(N) == 0) and all(implies(~(w in N), U(w) <= V(w)) for w in a) for N in sets))
+    g = L.lint_measure(u)
+    d: has_lebesgue_integral(D, m, lambda w: U(w) - V(w), p - q) = L.lebesgue_integral_sub(u, v)
+    rd: random_var(F, lambda w: U(w) - V(w)) = L.rv_sub(s, ru, rv)
+    lv: level_sets(D, lambda w: U(w) - V(w)) = L.conjD1(L.conjD2(L.has_lebesgue_integral_def(d)))
+    lv2: all(implies(0 < c, ({w for w in a if c <= U(w) - V(w)} in D) and ({w for w in a if U(w) - V(w) <= -c} in D)) for c in real) = by(L.level_sets_def, lv)
+
+    def A(n: nat):
+        return {w for w in a if real(1) / (real(n) + 1) <= U(w) - V(w)}
+
+    for n in nat:
+        c0: 0 < real(1) / (real(n) + 1) = L.small_inverse_pos
+        aF: A(n) in F = L.rv_ge(s, rd)
+        aD: A(n) in D = L.conjD1(lv2(c0))
+        aM: A(n) in measurable_sets(D) = by(sub, aF)
+        r, hr = choose(L.lint_restrict(u, aM))
+        t, ht = choose(L.lint_restrict(v, aM))
+        rt: r <= t = by(le, aF, hr, ht)
+        df = L.lebesgue_integral_sub(hr, ht)
+        ind: has_lebesgue_integral(D, m, lambda w: (real(1) / (real(n) + 1)) if w in A(n) else 0, (real(1) / (real(n) + 1)) * m(A(n))) = L.lebesgue_integral_indicator(g, aD, L.real_lt_imp_le(c0))
+        for w in a:
+            mc: (w in A(n)) == (real(1) / (real(n) + 1) <= U(w) - V(w)) = L.member_collect
+            if w in A(n):
+                y: w in A(n)
+                e1: ((real(1) / (real(n) + 1)) if w in A(n) else 0) == real(1) / (real(n) + 1) = L.if_P1(y)
+                e2: (U(w) if w in A(n) else 0) == U(w) = L.if_P1(y)
+                e3: (V(w) if w in A(n) else 0) == V(w) = L.if_P1(y)
+                big: real(1) / (real(n) + 1) <= U(w) - V(w) = by(auto, mc, y)
+                pt: ((real(1) / (real(n) + 1)) if w in A(n) else 0) <= (U(w) if w in A(n) else 0) - (V(w) if w in A(n) else 0) = linarith(e1, e2, e3, big)
+            else:
+                y: ~(w in A(n))
+                e1: ((real(1) / (real(n) + 1)) if w in A(n) else 0) == 0 = L.if_not_P1(y)
+                e2: (U(w) if w in A(n) else 0) == 0 = L.if_not_P1(y)
+                e3: (V(w) if w in A(n) else 0) == 0 = L.if_not_P1(y)
+                pt: ((real(1) / (real(n) + 1)) if w in A(n) else 0) <= (U(w) if w in A(n) else 0) - (V(w) if w in A(n) else 0) = linarith(e1, e2, e3)
+        mo: (real(1) / (real(n) + 1)) * m(A(n)) <= r - t = L.lebesgue_integral_mono(ind, df, pt)
+        ge: 0 <= m(A(n)) = L.measure_nonneg(g, aD)
+        if 0 < m(A(n)):
+            pm: 0 < m(A(n))
+            pp: 0 < (real(1) / (real(n) + 1)) * m(A(n)) = L.real_lt_mul(c0, pm)
+            bad: False = linarith(pp, mo, rt)
+            mz: m(A(n)) == 0 = by(auto, bad)
+        else:
+            np: ~(0 < m(A(n)))
+            mz: m(A(n)) == 0 = linarith(ge, np)
+    N = {w for w in a if V(w) < U(w)}
+    nF: N in F = L.event_rv_lt(s, rv, ru)
+    for w in a:
+        nm: (w in N) == (V(w) < U(w)) = L.member_collect
+        if w in N:
+            hn: w in N
+            lt: V(w) < U(w) = by(auto, nm, hn)
+            dp: 0 < U(w) - V(w) = linarith(lt)
+            K, hK = choose(L.small_inverse(dp))
+            kk: K <= K = linarith
+            sm: real(1) / (real(K) + 1) < U(w) - V(w) = by(hK, kk)
+            mc: (w in A(K)) == (real(1) / (real(K) + 1) <= U(w) - V(w)) = L.member_collect
+            sml: real(1) / (real(K) + 1) <= U(w) - V(w) = linarith(sm)
+            inA: w in A(K) = by(auto, mc, sml)
+            ex: any(w in A(n) for n in nat) = by(inA, witness=K)
+        if any(w in A(n) for n in nat):
+            ex: any(w in A(n) for n in nat)
+            n, hn = choose(ex)
+            mc: (w in A(n)) == (real(1) / (real(n) + 1) <= U(w) - V(w)) = L.member_collect
+            big: real(1) / (real(n) + 1) <= U(w) - V(w) = by(auto, mc, hn)
+            c0: 0 < real(1) / (real(n) + 1) = L.small_inverse_pos
+            lt: V(w) < U(w) = linarith(big, c0)
+            inN: w in N = by(auto, nm, lt)
+        uni: (w in N) == any(w in A(n) for n in nat) = by(auto, ex, inN)
+        if ~(w in N):
+            no: ~(w in N)
+            nl: ~(V(w) < U(w)) = by(auto, nm, no)
+            fin: U(w) <= V(w) = linarith(nl)
+        o: implies(~(w in N), U(w) <= V(w)) = auto
+    nu = L.measure_null_union(g, aD, mz, uni, S=lambda n: A(n), C=N)
+    all4: (N in F) and (N in D) and (m(N) == 0) and all(implies(~(w in N), U(w) <= V(w)) for w in a) = by(auto, nF, nu, o)
+    return by(all4, witness=N)
+
+@theorem(theory='measures')
+def cond_expect_integral(M: Set[Set[a]], D: Set[Set[a]], m: "'a set ⇒ real", F: Set[Set[a]], X: Fn[a, real], Y: Fn[a, real], r: real):
+    "A conditional expectation has the integral of the variable."
+    h, x = given(has_cond_expect(M, D, m, F, X, Y), has_lebesgue_integral(D, m, X, r))
+    show(has_lebesgue_integral(D, m, Y, r))
+    p = L.cond_expect_parts(h)
+    s = L.conjD1(p)
+    v = L.conjD2(L.conjD2(L.conjD2(L.conjD2(L.conjD2(p)))))
+    u: Set[a].univ in F = L.conjD1(L.sigma_algebra_def(s))
+    for w in a:
+        uu: w in Set[a].univ = L.member_univ
+        e1: (X(w) if w in Set[a].univ else 0) == X(w) = L.if_P1(uu)
+        e1s: X(w) == (X(w) if w in Set[a].univ else 0) = by(e1, auto)
+        e2: (Y(w) if w in Set[a].univ else 0) == Y(w) = L.if_P1(uu)
+    rr: r == r = L.eq_refl
+    a1: has_lebesgue_integral(D, m, lambda w: X(w) if w in Set[a].univ else 0, r) = L.lint_same(x, e1s, rr)
+    a2: has_lebesgue_integral(D, m, lambda w: Y(w) if w in Set[a].univ else 0, r) = by(v, u, a1)
+    return L.lint_same(a2, e2, rr)
+
+@theorem(theory='measures')
+def cond_expect_mean(M: Set[Set[a]], P: "'a set ⇒ real", F: Set[Set[a]], X: Fn[a, real], Y: Fn[a, real], r: real):
+    "A conditional expectation has the expectation of the variable."
+    h, x = given(has_cond_expect(M, M, P, F, X, Y), has_expect(M, P, X, r))
+    show(has_expect(M, P, Y, r))
+    k: has_lebesgue_integral(M, P, X, r) & ((Set[a].univ in M) & (P(Set[a].univ) == 1)) = by(auto, L.has_expect_lebesgue(M, P, X, r), x)
+    y = L.cond_expect_integral(h, L.conjD1(k))
+    z = L.conjI(y, L.conjD2(k))
+    return by(auto, L.has_expect_lebesgue(M, P, Y, r), z)
+
+@theorem(theory='measures')
+def cond_expect_mono(M: Set[Set[a]], D: Set[Set[a]], m: "'a set ⇒ real", F: Set[Set[a]], X: Fn[a, real], Y: Fn[a, real], U: Fn[a, real], V: Fn[a, real]):
+    "Conditional expectations of ordered variables are ordered outside a set of F of measure zero."
+    h, k, le = given(has_cond_expect(M, D, m, F, X, Y), has_cond_expect(M, D, m, F, U, V), all(X(w) <= U(w) for w in a))
+    show(any((N in F) and (N in D) and (m(N) == 0) and all(implies(~(w in N), Y(w) <= V(w)) for w in a) for N in sets))
+    p = L.cond_expect_parts(h)
+    q = L.cond_expect_parts(k)
+    s = L.conjD1(p)
+    sub = L.conjD1(L.conjD2(p))
+    exX = L.conjD1(L.conjD2(L.conjD2(p)))
+    exY = L.conjD1(L.conjD2(L.conjD2(L.conjD2(p))))
+    ry = L.conjD1(L.conjD2(L.conjD2(L.conjD2(L.conjD2(p)))))
+    v1 = L.conjD2(L.conjD2(L.conjD2(L.conjD2(L.conjD2(p)))))
+    exU = L.conjD1(L.conjD2(L.conjD2(q)))
+    exV = L.conjD1(L.conjD2(L.conjD2(L.conjD2(q))))
+    rv = L.conjD1(L.conjD2(L.conjD2(L.conjD2(L.conjD2(q)))))
+    v2 = L.conjD2(L.conjD2(L.conjD2(L.conjD2(L.conjD2(q)))))
+    r1, x = choose(exX)
+    r2, y = choose(exY)
+    r3, u = choose(exU)
+    r4, v = choose(exV)
+    xp = L.has_integral_on_parts(x)
+    o = L.conjD1(xp)
+    xi = L.conjD2(L.conjD2(xp))
+    yi = L.conjD2(L.conjD2(L.has_integral_on_parts(y)))
+    ui = L.conjD2(L.conjD2(L.has_integral_on_parts(u)))
+    vi = L.conjD2(L.conjD2(L.has_integral_on_parts(v)))
+    for A in sets:
+        if A in F:
+            hA: A in F
+            am: A in M = by(sub, hA)
+            i: A in measurable_sets(D) = L.measure_on_largest(o, am)
+        sm: implies(A in F, A in measurable_sets(D)) = auto
+    for A in sets:
+        for r in real:
+            for t in real:
+                if (A in F) and has_lebesgue_integral(D, m, lambda w: Y(w) if w in A else 0, r) and has_lebesgue_integral(D, m, lambda w: V(w) if w in A else 0, t):
+                    hh: (A in F) and has_lebesgue_integral(D, m, lambda w: Y(w) if w in A else 0, r) and has_lebesgue_integral(D, m, lambda w: V(w) if w in A else 0, t)
+                    hA: A in F = L.conjD1(hh)
+                    hy: has_lebesgue_integral(D, m, lambda w: Y(w) if w in A else 0, r) = L.conjD1(L.conjD2(hh))
+                    hv: has_lebesgue_integral(D, m, lambda w: V(w) if w in A else 0, t) = L.conjD2(L.conjD2(hh))
+                    aM: A in measurable_sets(D) = by(sm, hA)
+                    s1, hs = choose(L.lint_restrict(xi, aM))
+                    s2, hs2 = choose(L.lint_restrict(ui, aM))
+                    g1: has_lebesgue_integral(D, m, lambda w: Y(w) if w in A else 0, s1) = by(v1, hA, hs)
+                    g2: has_lebesgue_integral(D, m, lambda w: V(w) if w in A else 0, s2) = by(v2, hA, hs2)
+                    e1: r == s1 = L.lebesgue_integral_unique(hy, g1)
+                    e2: t == s2 = L.lebesgue_integral_unique(hv, g2)
+                    for w in a:
+                        l: X(w) <= U(w) = le
+                        if w in A:
+                            c: w in A
+                            c1: (X(w) if w in A else 0) == X(w) = L.if_P1(c)
+                            c2: (U(w) if w in A else 0) == U(w) = L.if_P1(c)
+                            pt: (X(w) if w in A else 0) <= (U(w) if w in A else 0) = linarith(c1, c2, l)
+                        else:
+                            c: ~(w in A)
+                            c1: (X(w) if w in A else 0) == 0 = L.if_not_P1(c)
+                            c2: (U(w) if w in A else 0) == 0 = L.if_not_P1(c)
+                            pt: (X(w) if w in A else 0) <= (U(w) if w in A else 0) = linarith(c1, c2)
+                    mo: s1 <= s2 = L.lebesgue_integral_mono(hs, hs2, pt)
+                    fin: r <= t = linarith(mo, e1, e2)
+                all3: implies(A in F, implies(has_lebesgue_integral(D, m, lambda w: Y(w) if w in A else 0, r),
+                    implies(has_lebesgue_integral(D, m, lambda w: V(w) if w in A else 0, t), r <= t))) = auto
+    return L.lint_le_ae(s, sm, ry, rv, yi, vi, all3)
+
+@theorem(theory='measures')
+def cond_expect_unique(M: Set[Set[a]], D: Set[Set[a]], m: "'a set ⇒ real", F: Set[Set[a]], X: Fn[a, real], Y: Fn[a, real], Z: Fn[a, real]):
+    "Two conditional expectations are equal outside a set of F of measure zero."
+    h, k = given(has_cond_expect(M, D, m, F, X, Y), has_cond_expect(M, D, m, F, X, Z))
+    show(any((N in F) and (N in D) and (m(N) == 0) and all(implies(~(w in N), Y(w) == Z(w)) for w in a) for N in sets))
+    for w in a:
+        le: X(w) <= X(w) = L.real_le_refl
+    A, ha = choose(L.cond_expect_mono(h, k, le))
+    B, hb = choose(L.cond_expect_mono(k, h, le))
+    p = L.cond_expect_parts(h)
+    s = L.conjD1(p)
+    r1, x = choose(L.conjD1(L.conjD2(L.conjD2(p))))
+    g = L.lint_measure(L.conjD2(L.conjD2(L.has_integral_on_parts(x))))
+    aF: A in F = by(auto, ha)
+    aD: A in D = by(auto, ha)
+    az: m(A) == 0 = by(auto, ha)
+    al: all(implies(~(w in A), Y(w) <= Z(w)) for w in a) = by(auto, ha)
+    bF: B in F = by(auto, hb)
+    bD: B in D = by(auto, hb)
+    bz: m(B) == 0 = by(auto, hb)
+    bl: all(implies(~(w in B), Z(w) <= Y(w)) for w in a) = by(auto, hb)
+    C, hc = choose(L.measure_null_or(g, s, aF, aD, az, bF, bD, bz))
+    cF: C in F = by(auto, hc)
+    cD: C in D = by(auto, hc)
+    cz: m(C) == 0 = by(auto, hc)
+    cs: all(implies((w in A) | (w in B), w in C) for w in a) = by(auto, hc)
+    for w in a:
+        if ~(w in C):
+            no: ~(w in C)
+            c: implies((w in A) | (w in B), w in C) = by(auto, cs)
+            na: ~(w in A) = by(auto, c, no)
+            nb: ~(w in B) = by(auto, c, no)
+            l1: Y(w) <= Z(w) = by(al, na)
+            l2: Z(w) <= Y(w) = by(bl, nb)
+            fin: Y(w) == Z(w) = linarith(l1, l2)
+        o: implies(~(w in C), Y(w) == Z(w)) = auto
+    all4: (C in F) and (C in D) and (m(C) == 0) and all(implies(~(w in C), Y(w) == Z(w)) for w in a) = by(auto, cF, cD, cz, o)
+    return by(all4, witness=C)
+
+@theorem(theory='measures')
+def cond_expect_self(M: Set[Set[a]], D: Set[Set[a]], m: "'a set ⇒ real", F: Set[Set[a]], X: Fn[a, real], p: real):
+    "A variable of F is its own conditional expectation."
+    s, sub, x, rv = given(sigma_algebra(F), all(implies(A in F, A in M) for A in sets), has_integral_on(M, D, m, X, p), random_var(F, X))
+    show(has_cond_expect(M, D, m, F, X, X))
+    for A in sets:
+        for r in real:
+            v: implies(A in F, implies(has_lebesgue_integral(D, m, lambda w: X(w) if w in A else 0, r),
+                has_lebesgue_integral(D, m, lambda w: X(w) if w in A else 0, r))) = auto
+    return L.cond_expect_intro(s, sub, x, x, rv, v)
+
+@theorem(theory='measures')
+def cond_expect_const(M: Set[Set[a]], P: "'a set ⇒ real", F: Set[Set[a]], c: real):
+    "For a probability, a constant is its own conditional expectation."
+    h, s, sub = given(prob_space(M, P), sigma_algebra(F), all(implies(A in F, A in M) for A in sets))
+    show(has_cond_expect(M, M, P, F, lambda w: c, lambda w: c))
+    x: has_expect(M, P, lambda w: c, c) = L.expect_const(h)
+    k: has_integral_on(M, M, P, lambda w: c, c) & (P(Set[a].univ) == 1) = by(auto, L.has_expect_integral_on(M, P, lambda w: c, c), x)
+    rv: random_var(F, lambda w: c) = L.rv_const(s)
+    return L.cond_expect_self(s, sub, L.conjD1(k), rv)
+
+@theorem(theory='measures')
+def cond_expect_add(M: Set[Set[a]], D: Set[Set[a]], m: "'a set ⇒ real", F: Set[Set[a]], X: Fn[a, real], Y: Fn[a, real], U: Fn[a, real], V: Fn[a, real]):
+    "The conditional expectation of a sum is the sum."
+    h, k = given(has_cond_expect(M, D, m, F, X, Y), has_cond_expect(M, D, m, F, U, V))
+    show(has_cond_expect(M, D, m, F, lambda w: X(w) + U(w), lambda w: Y(w) + V(w)))
+    p = L.cond_expect_parts(h)
+    q = L.cond_expect_parts(k)
+    s = L.conjD1(p)
+    sub = L.conjD1(L.conjD2(p))
+    ry = L.conjD1(L.conjD2(L.conjD2(L.conjD2(L.conjD2(p)))))
+    v1 = L.conjD2(L.conjD2(L.conjD2(L.conjD2(L.conjD2(p)))))
+    rv = L.conjD1(L.conjD2(L.conjD2(L.conjD2(L.conjD2(q)))))
+    v2 = L.conjD2(L.conjD2(L.conjD2(L.conjD2(L.conjD2(q)))))
+    r1, x = choose(L.conjD1(L.conjD2(L.conjD2(p))))
+    r2, y = choose(L.conjD1(L.conjD2(L.conjD2(L.conjD2(p)))))
+    r3, u = choose(L.conjD1(L.conjD2(L.conjD2(q))))
+    r4, v = choose(L.conjD1(L.conjD2(L.conjD2(L.conjD2(q)))))
+    xs: has_integral_on(M, D, m, lambda w: X(w) + U(w), r1 + r3) = L.has_integral_on_add(x, u)
+    ys: has_integral_on(M, D, m, lambda w: Y(w) + V(w), r2 + r4) = L.has_integral_on_add(y, v)
+    rs: random_var(F, lambda w: Y(w) + V(w)) = L.rv_add(s, ry, rv)
+    xp = L.has_integral_on_parts(x)
+    o = L.conjD1(xp)
+    xi = L.conjD2(L.conjD2(xp))
+    ui = L.conjD2(L.conjD2(L.has_integral_on_parts(u)))
+    for A in sets:
+        for r in real:
+            if (A in F) and has_lebesgue_integral(D, m, lambda w: X(w) + U(w) if w in A else 0, r):
+                hh: (A in F) and has_lebesgue_integral(D, m, lambda w: X(w) + U(w) if w in A else 0, r)
+                hA: A in F = L.conjD1(hh)
+                hr: has_lebesgue_integral(D, m, lambda w: X(w) + U(w) if w in A else 0, r) = L.conjD2(hh)
+                am: A in M = by(sub, hA)
+                aM: A in measurable_sets(D) = L.measure_on_largest(o, am)
+                s1, hs = choose(L.lint_restrict(xi, aM))
+                s2, hs2 = choose(L.lint_restrict(ui, aM))
+                g1: has_lebesgue_integral(D, m, lambda w: Y(w) if w in A else 0, s1) = by(v1, hA, hs)
+                g2: has_lebesgue_integral(D, m, lambda w: V(w) if w in A else 0, s2) = by(v2, hA, hs2)
+                for w in a:
+                    if w in A:
+                        c: w in A
+                        c1: (X(w) if w in A else 0) == X(w) = L.if_P1(c)
+                        c2: (U(w) if w in A else 0) == U(w) = L.if_P1(c)
+                        c3: (X(w) + U(w) if w in A else 0) == X(w) + U(w) = L.if_P1(c)
+                        c4: (Y(w) if w in A else 0) == Y(w) = L.if_P1(c)
+                        c5: (V(w) if w in A else 0) == V(w) = L.if_P1(c)
+                        c6: (Y(w) + V(w) if w in A else 0) == Y(w) + V(w) = L.if_P1(c)
+                        e1: (X(w) if w in A else 0) + (U(w) if w in A else 0) == (X(w) + U(w) if w in A else 0) = linarith(c1, c2, c3)
+                        e2: (Y(w) if w in A else 0) + (V(w) if w in A else 0) == (Y(w) + V(w) if w in A else 0) = linarith(c4, c5, c6)
+                    else:
+                        c: ~(w in A)
+                        c1: (X(w) if w in A else 0) == 0 = L.if_not_P1(c)
+                        c2: (U(w) if w in A else 0) == 0 = L.if_not_P1(c)
+                        c3: (X(w) + U(w) if w in A else 0) == 0 = L.if_not_P1(c)
+                        c4: (Y(w) if w in A else 0) == 0 = L.if_not_P1(c)
+                        c5: (V(w) if w in A else 0) == 0 = L.if_not_P1(c)
+                        c6: (Y(w) + V(w) if w in A else 0) == 0 = L.if_not_P1(c)
+                        e1: (X(w) if w in A else 0) + (U(w) if w in A else 0) == (X(w) + U(w) if w in A else 0) = linarith(c1, c2, c3)
+                        e2: (Y(w) if w in A else 0) + (V(w) if w in A else 0) == (Y(w) + V(w) if w in A else 0) = linarith(c4, c5, c6)
+                rr: s1 + s2 == s1 + s2 = L.eq_refl
+                xa = L.lint_same(L.lebesgue_integral_add(hs, hs2), e1, rr)
+                req: s1 + s2 == r = L.lebesgue_integral_unique(xa, hr)
+                fin = L.lint_same(L.lebesgue_integral_add(g1, g2), e2, req)
+            al: implies(A in F, implies(has_lebesgue_integral(D, m, lambda w: X(w) + U(w) if w in A else 0, r),
+                has_lebesgue_integral(D, m, lambda w: Y(w) + V(w) if w in A else 0, r))) = auto
+    return L.cond_expect_intro(s, sub, xs, ys, rs, al)
+
+@theorem(theory='measures')
+def cond_expect_scale(M: Set[Set[a]], D: Set[Set[a]], m: "'a set ⇒ real", F: Set[Set[a]], X: Fn[a, real], Y: Fn[a, real], c: real):
+    "A constant factor comes out of a conditional expectation."
+    h = given(has_cond_expect(M, D, m, F, X, Y))
+    show(has_cond_expect(M, D, m, F, lambda w: c * X(w), lambda w: c * Y(w)))
+    p = L.cond_expect_parts(h)
+    s = L.conjD1(p)
+    sub = L.conjD1(L.conjD2(p))
+    ry = L.conjD1(L.conjD2(L.conjD2(L.conjD2(L.conjD2(p)))))
+    v1 = L.conjD2(L.conjD2(L.conjD2(L.conjD2(L.conjD2(p)))))
+    r1, x = choose(L.conjD1(L.conjD2(L.conjD2(p))))
+    r2, y = choose(L.conjD1(L.conjD2(L.conjD2(L.conjD2(p)))))
+    xs: has_integral_on(M, D, m, lambda w: c * X(w), c * r1) = L.has_integral_on_scale(x)
+    ys: has_integral_on(M, D, m, lambda w: c * Y(w), c * r2) = L.has_integral_on_scale(y)
+    rs: random_var(F, lambda w: c * Y(w)) = L.rv_scale(s, ry, c=c)
+    xp = L.has_integral_on_parts(x)
+    o = L.conjD1(xp)
+    xi = L.conjD2(L.conjD2(xp))
+    for A in sets:
+        for r in real:
+            if (A in F) and has_lebesgue_integral(D, m, lambda w: c * X(w) if w in A else 0, r):
+                hh: (A in F) and has_lebesgue_integral(D, m, lambda w: c * X(w) if w in A else 0, r)
+                hA: A in F = L.conjD1(hh)
+                hr: has_lebesgue_integral(D, m, lambda w: c * X(w) if w in A else 0, r) = L.conjD2(hh)
+                am: A in M = by(sub, hA)
+                aM: A in measurable_sets(D) = L.measure_on_largest(o, am)
+                s1, hs = choose(L.lint_restrict(xi, aM))
+                g1: has_lebesgue_integral(D, m, lambda w: Y(w) if w in A else 0, s1) = by(v1, hA, hs)
+                for w in a:
+                    if w in A:
+                        k: w in A
+                        c1: (X(w) if w in A else 0) == X(w) = L.if_P1(k)
+                        c2: (c * X(w) if w in A else 0) == c * X(w) = L.if_P1(k)
+                        c3: (Y(w) if w in A else 0) == Y(w) = L.if_P1(k)
+                        c4: (c * Y(w) if w in A else 0) == c * Y(w) = L.if_P1(k)
+                        e1: c * (X(w) if w in A else 0) == (c * X(w) if w in A else 0) = by(c1, c2)
+                        e2: c * (Y(w) if w in A else 0) == (c * Y(w) if w in A else 0) = by(c3, c4)
+                    else:
+                        k: ~(w in A)
+                        c1: (X(w) if w in A else 0) == 0 = L.if_not_P1(k)
+                        c2: (c * X(w) if w in A else 0) == 0 = L.if_not_P1(k)
+                        c3: (Y(w) if w in A else 0) == 0 = L.if_not_P1(k)
+                        c4: (c * Y(w) if w in A else 0) == 0 = L.if_not_P1(k)
+                        z: c * real(0) == 0 = ring
+                        e1: c * (X(w) if w in A else 0) == (c * X(w) if w in A else 0) = by(c1, c2, z)
+                        e2: c * (Y(w) if w in A else 0) == (c * Y(w) if w in A else 0) = by(c3, c4, z)
+                rr: c * s1 == c * s1 = L.eq_refl
+                xa = L.lint_same(L.lebesgue_integral_scale(hs, c=c), e1, rr)
+                req: c * s1 == r = L.lebesgue_integral_unique(xa, hr)
+                fin = L.lint_same(L.lebesgue_integral_scale(g1, c=c), e2, req)
+            al: implies(A in F, implies(has_lebesgue_integral(D, m, lambda w: c * X(w) if w in A else 0, r),
+                has_lebesgue_integral(D, m, lambda w: c * Y(w) if w in A else 0, r))) = auto
+    return L.cond_expect_intro(s, sub, xs, ys, rs, al)
+
+@theorem(theory='measures')
+def cond_expect_tower(M: Set[Set[a]], D: Set[Set[a]], m: "'a set ⇒ real", F: Set[Set[a]], G: Set[Set[a]], X: Fn[a, real], Y: Fn[a, real], Z: Fn[a, real]):
+    "Conditioning first on a finer family changes nothing."
+    h, k, gf = given(has_cond_expect(M, D, m, F, X, Y), has_cond_expect(M, D, m, G, Y, Z), all(implies(A in G, A in F) for A in sets))
+    show(has_cond_expect(M, D, m, G, X, Z))
+    p = L.cond_expect_parts(h)
+    q = L.cond_expect_parts(k)
+    s = L.conjD1(q)
+    sub = L.conjD1(L.conjD2(q))
+    rz = L.conjD1(L.conjD2(L.conjD2(L.conjD2(L.conjD2(q)))))
+    v1 = L.conjD2(L.conjD2(L.conjD2(L.conjD2(L.conjD2(p)))))
+    v2 = L.conjD2(L.conjD2(L.conjD2(L.conjD2(L.conjD2(q)))))
+    r1, x = choose(L.conjD1(L.conjD2(L.conjD2(p))))
+    r2, z = choose(L.conjD1(L.conjD2(L.conjD2(L.conjD2(q)))))
+    for A in sets:
+        for r in real:
+            if (A in G) and has_lebesgue_integral(D, m, lambda w: X(w) if w in A else 0, r):
+                hh: (A in G) and has_lebesgue_integral(D, m, lambda w: X(w) if w in A else 0, r)
+                hA: A in G = L.conjD1(hh)
+                hr: has_lebesgue_integral(D, m, lambda w: X(w) if w in A else 0, r) = L.conjD2(hh)
+                aF: A in F = by(gf, hA)
+                y1: has_lebesgue_integral(D, m, lambda w: Y(w) if w in A else 0, r) = by(v1, aF, hr)
+                fin: has_lebesgue_integral(D, m, lambda w: Z(w) if w in A else 0, r) = by(v2, hA, y1)
+            al: implies(A in G, implies(has_lebesgue_integral(D, m, lambda w: X(w) if w in A else 0, r),
+                has_lebesgue_integral(D, m, lambda w: Z(w) if w in A else 0, r))) = auto
+    return L.cond_expect_intro(s, sub, x, z, rz, al)
+
+@theorem(theory='measures')
+def cond_expect_abs(M: Set[Set[a]], D: Set[Set[a]], m: "'a set ⇒ real", F: Set[Set[a]], X: Fn[a, real], Y: Fn[a, real], W: Fn[a, real]):
+    "The absolute value of a conditional expectation is at most that of the absolute value."
+    h, k = given(has_cond_expect(M, D, m, F, X, Y), has_cond_expect(M, D, m, F, lambda w: abs(X(w)), W))
+    show(any((N in F) and (N in D) and (m(N) == 0) and all(implies(~(w in N), abs(Y(w)) <= W(w)) for w in a) for N in sets))
+    n: has_cond_expect(M, D, m, F, lambda w: -1 * X(w), lambda w: -1 * Y(w)) = L.cond_expect_scale(h, c=-1)
+    for w in a:
+        ad: abs(X(w)) == (X(w) if 0 <= X(w) else -X(w)) = L.real_abs_def
+        if 0 <= X(w):
+            c: 0 <= X(w)
+            e: (X(w) if 0 <= X(w) else -X(w)) == X(w) = L.if_P1(c)
+            l1: X(w) <= abs(X(w)) = linarith(ad, e)
+            l2: -1 * X(w) <= abs(X(w)) = linarith(ad, e, c)
+        else:
+            c: ~(0 <= X(w))
+            e: (X(w) if 0 <= X(w) else -X(w)) == -X(w) = L.if_not_P1(c)
+            l1: X(w) <= abs(X(w)) = linarith(ad, e, c)
+            l2: -1 * X(w) <= abs(X(w)) = linarith(ad, e, c)
+    A, ha = choose(L.cond_expect_mono(h, k, l1))
+    B, hb = choose(L.cond_expect_mono(n, k, l2))
+    p = L.cond_expect_parts(h)
+    s = L.conjD1(p)
+    r1, x = choose(L.conjD1(L.conjD2(L.conjD2(p))))
+    g = L.lint_measure(L.conjD2(L.conjD2(L.has_integral_on_parts(x))))
+    aF: A in F = by(auto, ha)
+    aD: A in D = by(auto, ha)
+    az: m(A) == 0 = by(auto, ha)
+    al: all(implies(~(w in A), Y(w) <= W(w)) for w in a) = by(auto, ha)
+    bF: B in F = by(auto, hb)
+    bD: B in D = by(auto, hb)
+    bz: m(B) == 0 = by(auto, hb)
+    bl: all(implies(~(w in B), -1 * Y(w) <= W(w)) for w in a) = by(auto, hb)
+    C, hc = choose(L.measure_null_or(g, s, aF, aD, az, bF, bD, bz))
+    cF: C in F = by(auto, hc)
+    cD: C in D = by(auto, hc)
+    cz: m(C) == 0 = by(auto, hc)
+    cs: all(implies((w in A) | (w in B), w in C) for w in a) = by(auto, hc)
+    for w in a:
+        if ~(w in C):
+            no: ~(w in C)
+            c: implies((w in A) | (w in B), w in C) = by(auto, cs)
+            na: ~(w in A) = by(auto, c, no)
+            nb: ~(w in B) = by(auto, c, no)
+            u1: Y(w) <= W(w) = by(al, na)
+            u2: -1 * Y(w) <= W(w) = by(bl, nb)
+            ad: abs(Y(w)) == (Y(w) if 0 <= Y(w) else -Y(w)) = L.real_abs_def
+            if 0 <= Y(w):
+                c0: 0 <= Y(w)
+                e: (Y(w) if 0 <= Y(w) else -Y(w)) == Y(w) = L.if_P1(c0)
+                fin: abs(Y(w)) <= W(w) = linarith(ad, e, u1)
+            else:
+                c0: ~(0 <= Y(w))
+                e: (Y(w) if 0 <= Y(w) else -Y(w)) == -Y(w) = L.if_not_P1(c0)
+                fin: abs(Y(w)) <= W(w) = linarith(ad, e, u2)
+        o: implies(~(w in C), abs(Y(w)) <= W(w)) = auto
+    all4: (C in F) and (C in D) and (m(C) == 0) and all(implies(~(w in C), abs(Y(w)) <= W(w)) for w in a) = by(auto, cF, cD, cz, o)
+    return by(all4, witness=C)
+
+@theorem(theory='measures')
+def cond_stair(t: real, d: real, Q: "nat ⇒ bool", N: nat):
+    "Steps of height d up to t approximate t within d."
+    t0, d0, lo, hi = given(0 <= t, 0 < d, all(implies(real(Suc(i)) * d < t, Q(i)) for i in nat),
+        all(implies(Q(i), real(Suc(i)) * d <= t) for i in nat))
+    show((0 <= psum(lambda i: d if Q(i) else 0, N)) and (psum(lambda i: d if Q(i) else 0, N) <= t)
+         and (psum(lambda i: d if Q(i) else 0, N) <= real(N) * d)
+         and implies(real(N) * d < t, psum(lambda i: d if Q(i) else 0, N) == real(N) * d)
+         and implies(t <= real(N) * d, t - d <= psum(lambda i: d if Q(i) else 0, N)))
+
+    match N:
+        case 0:
+            z0: psum(lambda i: d if Q(i) else 0, 0) == 0 = L.psum_def_1
+            za: real(nat(0)) + real(nat(0)) == real(nat(0) + nat(0)) = L.real_of_nat_add
+            zb: nat(0) + nat(0) == nat(0) = auto
+            zc: real(nat(0)) + real(nat(0)) == real(nat(0)) = by(za, zb)
+            zd: real(nat(0)) == 0 = linarith(zc)
+            n0: real(nat(0)) * d == 0 * d == 0 = by(zd, ring)
+            z1: 0 <= psum(lambda i: d if Q(i) else 0, 0) = linarith(z0)
+            z2: psum(lambda i: d if Q(i) else 0, 0) <= t = linarith(z0, t0)
+            z3: psum(lambda i: d if Q(i) else 0, 0) <= real(nat(0)) * d = linarith(z0, n0)
+            if real(nat(0)) * d < t:
+                zz: psum(lambda i: d if Q(i) else 0, 0) == real(nat(0)) * d = linarith(z0, n0)
+            z4: implies(real(nat(0)) * d < t, psum(lambda i: d if Q(i) else 0, 0) == real(nat(0)) * d) = auto
+            if t <= real(nat(0)) * d:
+                c: t <= real(nat(0)) * d
+                zz2: t - d <= psum(lambda i: d if Q(i) else 0, 0) = linarith(z0, n0, c, d0)
+            z5: implies(t <= real(nat(0)) * d, t - d <= psum(lambda i: d if Q(i) else 0, 0)) = auto
+            r: (0 <= psum(lambda i: d if Q(i) else 0, 0)) and (psum(lambda i: d if Q(i) else 0, 0) <= t) and (psum(lambda i: d if Q(i) else 0, 0) <= real(nat(0)) * d) and implies(real(nat(0)) * d < t, psum(lambda i: d if Q(i) else 0, 0) == real(nat(0)) * d) and implies(t <= real(nat(0)) * d, t - d <= psum(lambda i: d if Q(i) else 0, 0)) = by(auto, z1, z2, z3, z4, z5)
+        case Suc(n):
+            ih = cond_stair(t, d, Q, n)
+            i1: 0 <= psum(lambda i: d if Q(i) else 0, n) = by(auto, ih)
+            i2: psum(lambda i: d if Q(i) else 0, n) <= t = by(auto, ih)
+            i3: psum(lambda i: d if Q(i) else 0, n) <= real(n) * d = by(auto, ih)
+            i4: implies(real(n) * d < t, psum(lambda i: d if Q(i) else 0, n) == real(n) * d) = by(auto, ih)
+            i5: implies(t <= real(n) * d, t - d <= psum(lambda i: d if Q(i) else 0, n)) = by(auto, ih)
+            st: psum(lambda i: d if Q(i) else 0, Suc(n)) == psum(lambda i: d if Q(i) else 0, n) + (d if Q(n) else 0) = L.psum_def_2
+            sn: real(n + 1) * d == (real(n) + real(nat(1))) * d == (real(n) + 1) * d == real(n) * d + d = by(L.real_of_nat_add, L.real_one_def, ring)
+            if Q(n):
+                q: Q(n)
+                e: (d if Q(n) else 0) == d = L.if_P1(q)
+                h: real(n + 1) * d <= t = by(hi, q)
+                lt: real(n) * d < t = linarith(h, sn, d0)
+                sv: psum(lambda i: d if Q(i) else 0, n) == real(n) * d = by(i4, lt)
+                a1: 0 <= psum(lambda i: d if Q(i) else 0, Suc(n)) = linarith(st, e, i1, d0)
+                a2: psum(lambda i: d if Q(i) else 0, Suc(n)) <= t = linarith(st, e, sv, sn, h)
+                a3: psum(lambda i: d if Q(i) else 0, Suc(n)) <= real(n + 1) * d = linarith(st, e, sv, sn)
+                if real(n + 1) * d < t:
+                    a4v: psum(lambda i: d if Q(i) else 0, Suc(n)) == real(n + 1) * d = linarith(st, e, sv, sn)
+                a4: implies(real(n + 1) * d < t, psum(lambda i: d if Q(i) else 0, Suc(n)) == real(n + 1) * d) = auto
+                if t <= real(n + 1) * d:
+                    c: t <= real(n + 1) * d
+                    a5v: t - d <= psum(lambda i: d if Q(i) else 0, Suc(n)) = linarith(st, e, sv, sn, c, d0)
+                a5: implies(t <= real(n + 1) * d, t - d <= psum(lambda i: d if Q(i) else 0, Suc(n))) = auto
+            else:
+                q: ~Q(n)
+                e: (d if Q(n) else 0) == 0 = L.if_not_P1(q)
+                if real(n + 1) * d < t:
+                    c: real(n + 1) * d < t
+                    qq: Q(n) = by(lo, c)
+                    bad: False = auto
+                nl: ~(real(n + 1) * d < t) = by(auto, bad)
+                ge: t <= real(n + 1) * d = linarith(nl)
+                a1: 0 <= psum(lambda i: d if Q(i) else 0, Suc(n)) = linarith(st, e, i1)
+                a2: psum(lambda i: d if Q(i) else 0, Suc(n)) <= t = linarith(st, e, i2)
+                a3: psum(lambda i: d if Q(i) else 0, Suc(n)) <= real(n + 1) * d = linarith(st, e, i3, sn, d0)
+                a4: implies(real(n + 1) * d < t, psum(lambda i: d if Q(i) else 0, Suc(n)) == real(n + 1) * d) = by(auto, ge)
+                if real(n) * d < t:
+                    c: real(n) * d < t
+                    sv: psum(lambda i: d if Q(i) else 0, n) == real(n) * d = by(i4, c)
+                    w1: t - d <= psum(lambda i: d if Q(i) else 0, Suc(n)) = linarith(st, e, sv, sn, ge)
+                else:
+                    c: ~(real(n) * d < t)
+                    c2: t <= real(n) * d = linarith(c)
+                    sv: t - d <= psum(lambda i: d if Q(i) else 0, n) = by(i5, c2)
+                    w1: t - d <= psum(lambda i: d if Q(i) else 0, Suc(n)) = linarith(st, e, sv)
+                a5: implies(t <= real(n + 1) * d, t - d <= psum(lambda i: d if Q(i) else 0, Suc(n))) = by(auto, w1)
+            r: (0 <= psum(lambda i: d if Q(i) else 0, Suc(n))) and (psum(lambda i: d if Q(i) else 0, Suc(n)) <= t) and (psum(lambda i: d if Q(i) else 0, Suc(n)) <= real(n + 1) * d) and implies(real(n + 1) * d < t, psum(lambda i: d if Q(i) else 0, Suc(n)) == real(n + 1) * d) and implies(t <= real(n + 1) * d, t - d <= psum(lambda i: d if Q(i) else 0, Suc(n))) = by(auto, a1, a2, a3, a4, a5)
+
+@theorem(theory='measures')
+def cond_close_limit(s: "nat ⇒ real", t: real, K: nat):
+    "Within 1/(n+1) from some point on means converging."
+    h = given(all(implies(K <= n, (t - real(1) / (real(n) + 1) <= s(n)) and (s(n) <= t)) for n in nat))
+    show(seq_lim(s, t))
+    for e in real:
+        if 0 < e:
+            e0: 0 < e
+            N, hN = choose(L.small_inverse(e0))
+            for n in nat:
+                if K + N <= n:
+                    kn: K + N <= n
+                    k1: K <= n = linarith(kn)
+                    n1: N <= n = linarith(kn)
+                    b: (t - real(1) / (real(n) + 1) <= s(n)) and (s(n) <= t) = by(h, k1)
+                    sm: real(1) / (real(n) + 1) < e = by(hN, n1)
+                    b1: t - real(1) / (real(n) + 1) <= s(n) = L.conjD1(b)
+                    b2: s(n) <= t = L.conjD2(b)
+                    pos: 0 < real(1) / (real(n) + 1) = L.small_inverse_pos
+                    bb: abs(s(n) - t) <= real(1) / (real(n) + 1) = by(L.real_abs_bounds, linarith, b1, b2, pos)
+                    fin: abs(s(n) - t) < e = linarith(bb, sm)
+            ex: any(all(implies(N <= n, abs(s(n) - t) < e) for n in nat) for N in nat) = by(fin, witness=K + N)
+        o: implies(0 < e, any(all(implies(N <= n, abs(s(n) - t) < e) for n in nat) for N in nat)) = auto
+    return by(L.seq_lim_def, o)
+
+@theorem(theory='measures')
+def cond_expect_same(M: Set[Set[a]], D: Set[Set[a]], m: "'a set ⇒ real", F: Set[Set[a]], X: Fn[a, real], Y: Fn[a, real], U: Fn[a, real], V: Fn[a, real]):
+    "Conditional expectations depend only on the values of the variables."
+    h, e1, e2 = given(has_cond_expect(M, D, m, F, X, Y), all(X(w) == U(w) for w in a), all(Y(w) == V(w) for w in a))
+    show(has_cond_expect(M, D, m, F, U, V))
+    q1: X == U = L.extension(e1)
+    q2: Y == V = L.extension(e2)
+    return by(q1, q2, h)
+
+@theorem(theory='measures')
+def cond_expect_pull_set(M: Set[Set[a]], D: Set[Set[a]], m: "'a set ⇒ real", F: Set[Set[a]], X: Fn[a, real], Y: Fn[a, real], B: Set[a]):
+    "An indicator of a set of F comes out of a conditional expectation."
+    h, hB = given(has_cond_expect(M, D, m, F, X, Y), B in F)
+    show(has_cond_expect(M, D, m, F, lambda w: X(w) if w in B else 0, lambda w: Y(w) if w in B else 0))
+    p = L.cond_expect_parts(h)
+    s = L.conjD1(p)
+    sub = L.conjD1(L.conjD2(p))
+    ry = L.conjD1(L.conjD2(L.conjD2(L.conjD2(L.conjD2(p)))))
+    v1 = L.conjD2(L.conjD2(L.conjD2(L.conjD2(L.conjD2(p)))))
+    r1, x = choose(L.conjD1(L.conjD2(L.conjD2(p))))
+    r2, y = choose(L.conjD1(L.conjD2(L.conjD2(L.conjD2(p)))))
+    xp = L.has_integral_on_parts(x)
+    o = L.conjD1(xp)
+    xi = L.conjD2(L.conjD2(xp))
+    xm = L.conjD1(L.conjD2(xp))
+    yp = L.has_integral_on_parts(y)
+    yi = L.conjD2(L.conjD2(yp))
+    ym = L.conjD1(L.conjD2(yp))
+    sg = L.conjD1(L.conjD2(L.measure_on_parts(o)))
+    bM: B in M = by(sub, hB)
+    bm: B in measurable_sets(D) = L.measure_on_largest(o, bM)
+    s1, hs1 = choose(L.lint_restrict(xi, bm))
+    s2, hs2 = choose(L.lint_restrict(yi, bm))
+    xs: has_integral_on(M, D, m, lambda w: X(w) if w in B else 0, s1) = L.has_integral_on_intro(o, L.rv_restrict(sg, bM, xm), hs1)
+    ys: has_integral_on(M, D, m, lambda w: Y(w) if w in B else 0, s2) = L.has_integral_on_intro(o, L.rv_restrict(sg, bM, ym), hs2)
+    rs: random_var(F, lambda w: Y(w) if w in B else 0) = L.rv_restrict(s, hB, ry)
+    for A in sets:
+        for r in real:
+            if (A in F) and has_lebesgue_integral(D, m, lambda w: (X(w) if w in B else 0) if w in A else 0, r):
+                hh: (A in F) and has_lebesgue_integral(D, m, lambda w: (X(w) if w in B else 0) if w in A else 0, r)
+                hA: A in F = L.conjD1(hh)
+                hr: has_lebesgue_integral(D, m, lambda w: (X(w) if w in B else 0) if w in A else 0, r) = L.conjD2(hh)
+                abF: A & B in F = L.measure_sigma_inter(s, hA, hB)
+                for w in a:
+                    mi: (w in A & B) == ((w in A) and (w in B)) = L.member_inter_iff
+                    if (w in A) and (w in B):
+                        c: (w in A) and (w in B)
+                        cA: w in A = L.conjD1(c)
+                        cB: w in B = L.conjD2(c)
+                        cI: w in A & B = by(auto, mi, c)
+                        u1: (X(w) if w in B else 0) == X(w) = L.if_P1(cB)
+                        u2: ((X(w) if w in B else 0) if w in A else 0) == (X(w) if w in B else 0) = L.if_P1(cA)
+                        u3: (X(w) if w in A & B else 0) == X(w) = L.if_P1(cI)
+                        v3: (Y(w) if w in B else 0) == Y(w) = L.if_P1(cB)
+                        v4: ((Y(w) if w in B else 0) if w in A else 0) == (Y(w) if w in B else 0) = L.if_P1(cA)
+                        v5: (Y(w) if w in A & B else 0) == Y(w) = L.if_P1(cI)
+                        e1: ((X(w) if w in B else 0) if w in A else 0) == (X(w) if w in A & B else 0) = by(u1, u2, u3)
+                        e2: (Y(w) if w in A & B else 0) == ((Y(w) if w in B else 0) if w in A else 0) = by(v3, v4, v5)
+                    else:
+                        c: ~((w in A) and (w in B))
+                        cI: ~(w in A & B) = by(auto, mi, c)
+                        u3: (X(w) if w in A & B else 0) == 0 = L.if_not_P1(cI)
+                        v5: (Y(w) if w in A & B else 0) == 0 = L.if_not_P1(cI)
+                        if w in A:
+                            cA: w in A
+                            nB: ~(w in B) = by(auto, c, cA)
+                            u1: (X(w) if w in B else 0) == 0 = L.if_not_P1(nB)
+                            u2: ((X(w) if w in B else 0) if w in A else 0) == (X(w) if w in B else 0) = L.if_P1(cA)
+                            v3: (Y(w) if w in B else 0) == 0 = L.if_not_P1(nB)
+                            v4: ((Y(w) if w in B else 0) if w in A else 0) == (Y(w) if w in B else 0) = L.if_P1(cA)
+                            z1: ((X(w) if w in B else 0) if w in A else 0) == 0 = by(u1, u2)
+                            z2: ((Y(w) if w in B else 0) if w in A else 0) == 0 = by(v3, v4)
+                        else:
+                            nA: ~(w in A)
+                            z1: ((X(w) if w in B else 0) if w in A else 0) == 0 = L.if_not_P1(nA)
+                            z2: ((Y(w) if w in B else 0) if w in A else 0) == 0 = L.if_not_P1(nA)
+                        e1: ((X(w) if w in B else 0) if w in A else 0) == (X(w) if w in A & B else 0) = by(z1, u3)
+                        e2: (Y(w) if w in A & B else 0) == ((Y(w) if w in B else 0) if w in A else 0) = by(z2, v5)
+                rr: r == r = L.eq_refl
+                x1: has_lebesgue_integral(D, m, lambda w: X(w) if w in A & B else 0, r) = L.lint_same(hr, e1, rr)
+                y1: has_lebesgue_integral(D, m, lambda w: Y(w) if w in A & B else 0, r) = by(v1, abF, x1)
+                fin: has_lebesgue_integral(D, m, lambda w: (Y(w) if w in B else 0) if w in A else 0, r) = L.lint_same(y1, e2, rr)
+            al: implies(A in F, implies(has_lebesgue_integral(D, m, lambda w: (X(w) if w in B else 0) if w in A else 0, r),
+                has_lebesgue_integral(D, m, lambda w: (Y(w) if w in B else 0) if w in A else 0, r))) = auto
+    return L.cond_expect_intro(s, sub, xs, ys, rs, al)
+
+@theorem(theory='measures')
+def cond_step_in(c: real, d: real, S: real, T: real, u: real, v: real):
+    e, f = given(T == S + d, v == u)
+    show((c + S) * u + d * v == (c + T) * u)
+    x: (c + T) * u == (c + (S + d)) * u = by(auto, e)
+    y: d * v == d * u = by(auto, f)
+    z: (c + (S + d)) * u == (c + S) * u + d * u = ring
+    return linarith(x, y, z)
+
+@theorem(theory='measures')
+def cond_step_out(c: real, d: real, S: real, T: real, u: real, v: real):
+    e, f = given(T == S, v == 0)
+    show((c + S) * u + d * v == (c + T) * u)
+    x: (c + T) * u == (c + S) * u = by(auto, e)
+    y: d * v == d * 0 = by(auto, f)
+    z: d * real(0) == 0 = ring
+    return linarith(x, y, z)
+
+@theorem(theory='measures')
+def cond_step_base(c: real, T: real, u: real):
+    e = given(T == 0)
+    show(c * u == (c + T) * u)
+    x: (c + T) * u == (c + 0) * u = by(auto, e)
+    z: (c + 0) * u == c * u = ring
+    return linarith(x, z)
+
+@theorem(theory='measures')
+def cond_expect_pull_sum(M: Set[Set[a]], D: Set[Set[a]], m: "'a set ⇒ real", F: Set[Set[a]], X: Fn[a, real], Y: Fn[a, real], B: Fn[nat, Set[a]], c: real, d: real, N: nat):
+    "A constant plus steps on sets of F comes out of a conditional expectation."
+    h, hB = given(has_cond_expect(M, D, m, F, X, Y), all(B(i) in F for i in nat))
+    show(has_cond_expect(M, D, m, F, lambda w: (c + psum(lambda i: d if w in B(i) else 0, N)) * X(w),
+                         lambda w: (c + psum(lambda i: d if w in B(i) else 0, N)) * Y(w)))
+    match N:
+        case 0:
+            base: has_cond_expect(M, D, m, F, lambda w: c * X(w), lambda w: c * Y(w)) = L.cond_expect_scale(h, c=c)
+            for w in a:
+                z: psum(lambda i: d if w in B(i) else 0, 0) == 0 = L.psum_def_1
+                e1: c * X(w) == (c + psum(lambda i: d if w in B(i) else 0, 0)) * X(w) = L.cond_step_base(z)
+                e2: c * Y(w) == (c + psum(lambda i: d if w in B(i) else 0, 0)) * Y(w) = L.cond_step_base(z)
+            r: has_cond_expect(M, D, m, F, lambda w: (c + psum(lambda i: d if w in B(i) else 0, 0)) * X(w),
+                               lambda w: (c + psum(lambda i: d if w in B(i) else 0, 0)) * Y(w)) = L.cond_expect_same(base, e1, e2)
+        case Suc(n):
+            ih = cond_expect_pull_sum(M, D, m, F, X, Y, B, c, d, n)
+            bn: B(n) in F = hB
+            one: has_cond_expect(M, D, m, F, lambda w: X(w) if w in B(n) else 0, lambda w: Y(w) if w in B(n) else 0) = L.cond_expect_pull_set(h, bn)
+            two: has_cond_expect(M, D, m, F, lambda w: d * (X(w) if w in B(n) else 0), lambda w: d * (Y(w) if w in B(n) else 0)) = L.cond_expect_scale(one, c=d)
+            sum: has_cond_expect(M, D, m, F,
+                lambda w: (c + psum(lambda i: d if w in B(i) else 0, n)) * X(w) + d * (X(w) if w in B(n) else 0),
+                lambda w: (c + psum(lambda i: d if w in B(i) else 0, n)) * Y(w) + d * (Y(w) if w in B(n) else 0)) = L.cond_expect_add(ih, two)
+            for w in a:
+                st: psum(lambda i: d if w in B(i) else 0, Suc(n)) == psum(lambda i: d if w in B(i) else 0, n) + (d if w in B(n) else 0) = L.psum_def_2
+                if w in B(n):
+                    k: w in B(n)
+                    q1: (d if w in B(n) else 0) == d = L.if_P1(k)
+                    q2: (X(w) if w in B(n) else 0) == X(w) = L.if_P1(k)
+                    q3: (Y(w) if w in B(n) else 0) == Y(w) = L.if_P1(k)
+                    s2: psum(lambda i: d if w in B(i) else 0, Suc(n)) == psum(lambda i: d if w in B(i) else 0, n) + d = by(st, q1)
+                    e1: (c + psum(lambda i: d if w in B(i) else 0, n)) * X(w) + d * (X(w) if w in B(n) else 0) == (c + psum(lambda i: d if w in B(i) else 0, Suc(n))) * X(w) = L.cond_step_in(s2, q2)
+                    e2: (c + psum(lambda i: d if w in B(i) else 0, n)) * Y(w) + d * (Y(w) if w in B(n) else 0) == (c + psum(lambda i: d if w in B(i) else 0, Suc(n))) * Y(w) = L.cond_step_in(s2, q3)
+                else:
+                    k: ~(w in B(n))
+                    q1: (d if w in B(n) else 0) == 0 = L.if_not_P1(k)
+                    q2: (X(w) if w in B(n) else 0) == 0 = L.if_not_P1(k)
+                    q3: (Y(w) if w in B(n) else 0) == 0 = L.if_not_P1(k)
+                    st0: psum(lambda i: d if w in B(i) else 0, Suc(n)) == psum(lambda i: d if w in B(i) else 0, n) + 0 = by(st, q1)
+                    s2: psum(lambda i: d if w in B(i) else 0, Suc(n)) == psum(lambda i: d if w in B(i) else 0, n) = linarith(st0)
+                    e1: (c + psum(lambda i: d if w in B(i) else 0, n)) * X(w) + d * (X(w) if w in B(n) else 0) == (c + psum(lambda i: d if w in B(i) else 0, Suc(n))) * X(w) = L.cond_step_out(s2, q2)
+                    e2: (c + psum(lambda i: d if w in B(i) else 0, n)) * Y(w) + d * (Y(w) if w in B(n) else 0) == (c + psum(lambda i: d if w in B(i) else 0, Suc(n))) * Y(w) = L.cond_step_out(s2, q3)
+            r: has_cond_expect(M, D, m, F, lambda w: (c + psum(lambda i: d if w in B(i) else 0, Suc(n))) * X(w),
+                               lambda w: (c + psum(lambda i: d if w in B(i) else 0, Suc(n))) * Y(w)) = L.cond_expect_same(sum, e1, e2)
+
+@theorem(theory='measures')
+def cond_rv_larger(F: Set[Set[a]], G: Set[Set[a]], Z: Fn[a, real]):
+    "A variable of a family is one of every larger family."
+    rv, sub = given(random_var(F, Z), all(implies(A in F, A in G) for A in sets))
+    show(random_var(G, Z))
+    d: all({w for w in a if Z(w) <= c} in F for c in real) = by(L.random_var_def, rv)
+    for c in real:
+        e: {w for w in a if Z(w) <= c} in F = d
+        r: {w for w in a if Z(w) <= c} in G = by(sub, e)
+    return by(L.random_var_def, r)
+
+@theorem(theory='measures')
+def cond_abs_bound(z: real, x: real, K: real):
+    h = given(abs(z) <= K)
+    show(abs(z * x) <= K * abs(x))
+    e: abs(z * x) == abs(z) * abs(x) = L.real_abs_mul
+    g: 0 <= K - abs(z) = linarith(h)
+    k: 0 <= abs(x) = L.real_abs_pos
+    pr: 0 <= (K - abs(z)) * abs(x) = L.real_le_mul(g, k)
+    ex: (K - abs(z)) * abs(x) == K * abs(x) - abs(z) * abs(x) = ring
+    return linarith(e, pr, ex)
+
+@theorem(theory='measures')
+def cond_abs_pm(x: real, k: real):
+    h = given(abs(x) <= k)
+    show((-k <= x) and (x <= k))
+    t: (abs(x) <= k) == ((-k <= x) and (x <= k)) = L.real_abs_bounds
+    return by(auto, t, h)
+
+@theorem(theory='measures')
+def cond_abs_le(x: real, k: real):
+    h, i = given(-k <= x, x <= k)
+    show(abs(x) <= k)
+    t: (abs(x) <= k) == ((-k <= x) and (x <= k)) = L.real_abs_bounds
+    return by(auto, t, h, i)
+
+@theorem(theory='measures')
+def cond_shift(c: real, z: real, K: real):
+    show((c - K <= z) == (c <= z + K))
+    if c - K <= z:
+        h: c - K <= z
+        one: c <= z + K = linarith(h)
+    if c <= z + K:
+        h: c <= z + K
+        two: c - K <= z = linarith(h)
+    return by(auto, one, two)
+
+@theorem(theory='measures')
+def cond_square_step(n: nat):
+    show(real(Suc(n) * Suc(n)) * (real(1) / (real(n) + 1)) == real(n) + 1)
+    sm: Suc(n) == n + 1 = auto
+    rm: real(n + 1) == real(n) + real(nat(1)) == real(n) + 1 = by(L.real_of_nat_add, L.real_one_def)
+    sq: real(Suc(n) * Suc(n)) == real(n + 1) * real(n + 1) = by(sm, L.real_of_nat_mul)
+    p: 0 < real(n) + 1 = linarith(L.real_pos(n=n))
+    nz: real(n) + 1 != 0 = linarith(p)
+    one: (real(n) + 1) * (real(1) / (real(n) + 1)) == 1 = L.real_div_lmul(nz)
+    as_: (real(n) + 1) * (real(n) + 1) * (real(1) / (real(n) + 1)) == (real(n) + 1) * ((real(n) + 1) * (real(1) / (real(n) + 1))) = ring
+    cg: (real(n) + 1) * ((real(n) + 1) * (real(1) / (real(n) + 1))) == (real(n) + 1) * 1 = by(auto, one)
+    on: (real(n) + 1) * real(1) == real(n) + 1 = ring
+    c: (real(n) + 1) * (real(n) + 1) * (real(1) / (real(n) + 1)) == real(n) + 1 = linarith(as_, cg, on)
+    sq2: real(Suc(n) * Suc(n)) == (real(n) + 1) * (real(n) + 1) = by(auto, sq, rm)
+    fin: real(Suc(n) * Suc(n)) * (real(1) / (real(n) + 1)) == (real(n) + 1) * (real(n) + 1) * (real(1) / (real(n) + 1)) = by(auto, sq2)
+    return linarith(fin, c)
+
+@theorem(theory='measures')
+def cond_expect_pull(M: Set[Set[a]], D: Set[Set[a]], m: "'a set ⇒ real", F: Set[Set[a]], X: Fn[a, real], Y: Fn[a, real], Z: Fn[a, real], K: real):
+    "A bounded factor that is a variable of F comes out of a conditional expectation."
+    h, rz, bd = given(has_cond_expect(M, D, m, F, X, Y), random_var(F, Z), all(abs(Z(w)) <= K for w in a))
+    show(has_cond_expect(M, D, m, F, lambda w: Z(w) * X(w), lambda w: Z(w) * Y(w)))
+    p = L.cond_expect_parts(h)
+    s = L.conjD1(p)
+    sub = L.conjD1(L.conjD2(p))
+    ry = L.conjD1(L.conjD2(L.conjD2(L.conjD2(L.conjD2(p)))))
+    r1, x = choose(L.conjD1(L.conjD2(L.conjD2(p))))
+    r2, y = choose(L.conjD1(L.conjD2(L.conjD2(L.conjD2(p)))))
+    xp = L.has_integral_on_parts(x)
+    o = L.conjD1(xp)
+    xm = L.conjD1(L.conjD2(xp))
+    xi = L.conjD2(L.conjD2(xp))
+    yp = L.has_integral_on_parts(y)
+    ym = L.conjD1(L.conjD2(yp))
+    yi = L.conjD2(L.conjD2(yp))
+    sg = L.conjD1(L.conjD2(L.measure_on_parts(o)))
+    g = L.lint_measure(xi)
+    mg = L.sigma_algebra_measurable_sets(g)
+    for A in sets:
+        if A in M:
+            am: A in M
+            i: A in measurable_sets(D) = L.measure_on_largest(o, am)
+        mm: implies(A in M, A in measurable_sets(D)) = auto
+    for A in sets:
+        if A in F:
+            hA: A in F
+            am: A in M = by(sub, hA)
+            i: A in measurable_sets(D) = by(mm, am)
+        fm: implies(A in F, A in measurable_sets(D)) = auto
+    zM: random_var(M, Z) = L.cond_rv_larger(rz, sub)
+    zm: random_var(measurable_sets(D), Z) = L.cond_rv_larger(rz, fm)
+    xmm: random_var(measurable_sets(D), X) = L.random_var_measurable_sets(xi)
+    ymm: random_var(measurable_sets(D), Y) = L.random_var_measurable_sets(yi)
+    ax, hax = choose(L.lebesgue_integral_abs(xi))
+    ay, hay = choose(L.lebesgue_integral_abs(yi))
+    abx = L.conjD1(hax)
+    aby = L.conjD1(hay)
+    kx: has_lebesgue_integral(D, m, lambda w: K * abs(X(w)), K * ax) = L.lebesgue_integral_scale(abx, c=K)
+    ky: has_lebesgue_integral(D, m, lambda w: K * abs(Y(w)), K * ay) = L.lebesgue_integral_scale(aby, c=K)
+    for w in a:
+        zb: abs(Z(w)) <= K = bd
+        k0: 0 <= K = linarith(zb, L.real_abs_pos(x=Z(w)))
+        bx: abs(Z(w) * X(w)) <= K * abs(X(w)) = L.cond_abs_bound(zb)
+        by_: abs(Z(w) * Y(w)) <= K * abs(Y(w)) = L.cond_abs_bound(zb)
+        tx: (-(K * abs(X(w))) <= Z(w) * X(w)) and (Z(w) * X(w) <= K * abs(X(w))) = L.cond_abs_pm(bx)
+        lx: -(K * abs(X(w))) <= Z(w) * X(w) = L.conjD1(tx)
+        ux: Z(w) * X(w) <= K * abs(X(w)) = L.conjD2(tx)
+        ty: (-(K * abs(Y(w))) <= Z(w) * Y(w)) and (Z(w) * Y(w) <= K * abs(Y(w))) = L.cond_abs_pm(by_)
+        ly: -(K * abs(Y(w))) <= Z(w) * Y(w) = L.conjD1(ty)
+        uy: Z(w) * Y(w) <= K * abs(Y(w)) = L.conjD2(ty)
+    zx_m: random_var(measurable_sets(D), lambda w: Z(w) * X(w)) = L.rv_mult(mg, zm, xmm)
+    zy_m: random_var(measurable_sets(D), lambda w: Z(w) * Y(w)) = L.rv_mult(mg, zm, ymm)
+    q1, hq1 = choose(L.lebesgue_integral_dominated(kx, zx_m, lx, ux))
+    q2, hq2 = choose(L.lebesgue_integral_dominated(ky, zy_m, ly, uy))
+    xs: has_integral_on(M, D, m, lambda w: Z(w) * X(w), q1) = L.has_integral_on_intro(o, L.rv_mult(sg, zM, xm), hq1)
+    ys: has_integral_on(M, D, m, lambda w: Z(w) * Y(w), q2) = L.has_integral_on_intro(o, L.rv_mult(sg, zM, ym), hq2)
+    rs: random_var(F, lambda w: Z(w) * Y(w)) = L.rv_mult(s, rz, ry)
+
+    def d(n: nat):
+        return real(1) / (real(n) + 1)
+
+    def B(n: nat, i: nat):
+        return {w for w in a if real(Suc(i)) * d(n) <= Z(w) + K}
+
+    def W(n: nat, w: a):
+        return -K + psum(lambda i: d(n) if w in B(n, i) else 0, Suc(n) * Suc(n))
+
+    for n in nat:
+        d0: 0 < d(n) = L.small_inverse_pos
+        for i in nat:
+            gec: {w for w in a if real(Suc(i)) * d(n) - K <= Z(w)} in F = L.rv_ge(s, rz)
+            for w in a:
+                iff: (real(Suc(i)) * d(n) - K <= Z(w)) == (real(Suc(i)) * d(n) <= Z(w) + K) = L.cond_shift
+            bF: B(n, i) in F = L.event_same(gec, iff)
+        ce: has_cond_expect(M, D, m, F, lambda w: W(n, w) * X(w), lambda w: W(n, w) * Y(w)) = L.cond_expect_pull_sum(h, bF, c=-K, d=d(n), N=Suc(n) * Suc(n), B=lambda i: B(n, i))
+        nn: real(Suc(n) * Suc(n)) * d(n) == real(n) + 1 = L.cond_square_step
+        for w in a:
+            zb: abs(Z(w)) <= K = bd
+            zz: (-K <= Z(w)) and (Z(w) <= K) = L.cond_abs_pm(zb)
+            z1: -K <= Z(w) = L.conjD1(zz)
+            z2: Z(w) <= K = L.conjD2(zz)
+            t0: 0 <= Z(w) + K = linarith(z1)
+            for i in nat:
+                mc: (w in B(n, i)) == (real(Suc(i)) * d(n) <= Z(w) + K) = L.member_collect
+                if real(Suc(i)) * d(n) < Z(w) + K:
+                    lt: real(Suc(i)) * d(n) < Z(w) + K
+                    le: real(Suc(i)) * d(n) <= Z(w) + K = linarith(lt)
+                    inn: w in B(n, i) = by(auto, mc, le)
+                lo: implies(real(Suc(i)) * d(n) < Z(w) + K, w in B(n, i)) = auto
+                hi: implies(w in B(n, i), real(Suc(i)) * d(n) <= Z(w) + K) = by(auto, mc)
+            st = L.cond_stair(t0, d0, lo, hi, N=Suc(n) * Suc(n))
+            s0: 0 <= psum(lambda i: d(n) if w in B(n, i) else 0, Suc(n) * Suc(n)) = by(auto, st)
+            s1: psum(lambda i: d(n) if w in B(n, i) else 0, Suc(n) * Suc(n)) <= Z(w) + K = by(auto, st)
+            s2: implies(Z(w) + K <= real(Suc(n) * Suc(n)) * d(n), Z(w) + K - d(n) <= psum(lambda i: d(n) if w in B(n, i) else 0, Suc(n) * Suc(n))) = by(auto, st)
+            wd: W(n, w) == -K + psum(lambda i: d(n) if w in B(n, i) else 0, Suc(n) * Suc(n)) = L.eq_refl
+            w1: -K <= W(n, w) = linarith(wd, s0)
+            w2: W(n, w) <= Z(w) = linarith(wd, s1)
+            if Z(w) + K <= real(n) + 1:
+                c3: Z(w) + K <= real(n) + 1
+                c4: Z(w) + K <= real(Suc(n) * Suc(n)) * d(n) = linarith(c3, nn)
+                c5: Z(w) + K - d(n) <= psum(lambda i: d(n) if w in B(n, i) else 0, Suc(n) * Suc(n)) = by(s2, c4)
+                c6: Z(w) - d(n) <= W(n, w) = linarith(c5, wd)
+            w3: implies(Z(w) + K <= real(n) + 1, Z(w) - d(n) <= W(n, w)) = auto
+            w4: W(n, w) <= K = linarith(w2, z2)
+            aw: abs(W(n, w)) <= K = L.cond_abs_le(w1, w4)
+            wx: abs(W(n, w) * X(w)) <= K * abs(X(w)) = L.cond_abs_bound(aw)
+            wy: abs(W(n, w) * Y(w)) <= K * abs(Y(w)) = L.cond_abs_bound(aw)
+    ar: any(2 * K <= real(k) for k in nat) = L.real_arch_simple
+    N0, hN = choose(ar)
+    for w in a:
+        zb: abs(Z(w)) <= K = bd
+        zz: (-K <= Z(w)) and (Z(w) <= K) = L.cond_abs_pm(zb)
+        z2: Z(w) <= K = L.conjD2(zz)
+        for n in nat:
+            if N0 <= n:
+                kn: N0 <= n
+                nk: real(N0) <= real(n) = by(L.real_of_nat_le, kn)
+                tt: Z(w) + K <= real(n) + 1 = linarith(z2, hN, nk)
+                lo: Z(w) - d(n) <= W(n, w) = by(w3, tt)
+                hi: W(n, w) <= Z(w) = w2
+                lo2: Z(w) - real(1) / (real(n) + 1) <= W(n, w) = by(linarith, lo)
+                both: (Z(w) - real(1) / (real(n) + 1) <= W(n, w)) and (W(n, w) <= Z(w)) = by(auto, lo2, hi)
+        cw: seq_lim(lambda n: W(n, w), Z(w)) = L.cond_close_limit(both)
+        cx: seq_lim(lambda n: X(w) * W(n, w), X(w) * Z(w)) = L.seq_lim_scale(cw)
+        cy: seq_lim(lambda n: Y(w) * W(n, w), Y(w) * Z(w)) = L.seq_lim_scale(cw)
+        for n in nat:
+            ex: X(w) * W(n, w) == W(n, w) * X(w) = ring
+            ey: Y(w) * W(n, w) == W(n, w) * Y(w) = ring
+        ex2: X(w) * Z(w) == Z(w) * X(w) = ring
+        ey2: Y(w) * Z(w) == Z(w) * Y(w) = ring
+        limx: seq_lim(lambda n: W(n, w) * X(w), Z(w) * X(w)) = L.seq_lim_value(L.seq_lim_same(cx, ex), ex2)
+        limy: seq_lim(lambda n: W(n, w) * Y(w), Z(w) * Y(w)) = L.seq_lim_value(L.seq_lim_same(cy, ey), ey2)
+    for A in sets:
+        for r in real:
+            if (A in F) and has_lebesgue_integral(D, m, lambda w: Z(w) * X(w) if w in A else 0, r):
+                hh: (A in F) and has_lebesgue_integral(D, m, lambda w: Z(w) * X(w) if w in A else 0, r)
+                hA: A in F = L.conjD1(hh)
+                hr: has_lebesgue_integral(D, m, lambda w: Z(w) * X(w) if w in A else 0, r) = L.conjD2(hh)
+                aM: A in measurable_sets(D) = by(fm, hA)
+
+                def q(n: nat):
+                    return lebesgue_integral(D, m, lambda w: W(n, w) * X(w) if w in A else 0)
+
+                for n in nat:
+                    cen: has_cond_expect(M, D, m, F, lambda w: W(n, w) * X(w), lambda w: W(n, w) * Y(w)) = ce
+                    cp = L.cond_expect_parts(cen)
+                    i1, x1 = choose(L.conjD1(L.conjD2(L.conjD2(cp))))
+                    x1i = L.conjD2(L.conjD2(L.has_integral_on_parts(x1)))
+                    v = L.conjD2(L.conjD2(L.conjD2(L.conjD2(L.conjD2(cp)))))
+                    t, ht = choose(L.lint_restrict(x1i, aM))
+                    qe: q(n) == t = L.lebesgue_integral_eq(ht)
+                    hx: has_lebesgue_integral(D, m, lambda w: W(n, w) * X(w) if w in A else 0, q(n)) = by(qe, ht)
+                    hy: has_lebesgue_integral(D, m, lambda w: W(n, w) * Y(w) if w in A else 0, q(n)) = by(v, hA, hx)
+                for n in nat:
+                    for w in a:
+                        kxw: abs(W(n, w) * X(w)) <= K * abs(X(w)) = wx
+                        kyw: abs(W(n, w) * Y(w)) <= K * abs(Y(w)) = wy
+                        if w in A:
+                            c: w in A
+                            c1: (W(n, w) * X(w) if w in A else 0) == W(n, w) * X(w) = L.if_P1(c)
+                            c2: (W(n, w) * Y(w) if w in A else 0) == W(n, w) * Y(w) = L.if_P1(c)
+                            dbx: abs(W(n, w) * X(w) if w in A else 0) <= K * abs(X(w)) = by(c1, kxw)
+                            dby: abs(W(n, w) * Y(w) if w in A else 0) <= K * abs(Y(w)) = by(c2, kyw)
+                        else:
+                            c: ~(w in A)
+                            c1: (W(n, w) * X(w) if w in A else 0) == 0 = L.if_not_P1(c)
+                            c2: (W(n, w) * Y(w) if w in A else 0) == 0 = L.if_not_P1(c)
+                            px: 0 <= K * abs(X(w)) = linarith(L.real_abs_pos(x=W(n, w) * X(w)), kxw)
+                            py: 0 <= K * abs(Y(w)) = linarith(L.real_abs_pos(x=W(n, w) * Y(w)), kyw)
+                            a0: abs(real(0)) == 0 = L.real_abs_0
+                            dbx: abs(W(n, w) * X(w) if w in A else 0) <= K * abs(X(w)) = by(c1, a0, px)
+                            dby: abs(W(n, w) * Y(w) if w in A else 0) <= K * abs(Y(w)) = by(c2, a0, py)
+                for w in a:
+                    lmx: seq_lim(lambda n: W(n, w) * X(w), Z(w) * X(w)) = limx
+                    lmy: seq_lim(lambda n: W(n, w) * Y(w), Z(w) * Y(w)) = limy
+                    if w in A:
+                        c: w in A
+                        for n in nat:
+                            e1: W(n, w) * X(w) == (W(n, w) * X(w) if w in A else 0) = by(L.if_P1(c), auto)
+                            e2: W(n, w) * Y(w) == (W(n, w) * Y(w) if w in A else 0) = by(L.if_P1(c), auto)
+                        t1: Z(w) * X(w) == (Z(w) * X(w) if w in A else 0) = by(L.if_P1(c), auto)
+                        t2: Z(w) * Y(w) == (Z(w) * Y(w) if w in A else 0) = by(L.if_P1(c), auto)
+                        ax1: seq_lim(lambda n: (W(n, w) * X(w) if w in A else 0), (Z(w) * X(w) if w in A else 0)) = L.seq_lim_value(L.seq_lim_same(lmx, e1), t1)
+                        ay1: seq_lim(lambda n: (W(n, w) * Y(w) if w in A else 0), (Z(w) * Y(w) if w in A else 0)) = L.seq_lim_value(L.seq_lim_same(lmy, e2), t2)
+                    else:
+                        c: ~(w in A)
+                        for n in nat:
+                            e1: real(0) == (W(n, w) * X(w) if w in A else 0) = by(L.if_not_P1(c), auto)
+                            e2: real(0) == (W(n, w) * Y(w) if w in A else 0) = by(L.if_not_P1(c), auto)
+                        t1: real(0) == (Z(w) * X(w) if w in A else 0) = by(L.if_not_P1(c), auto)
+                        t2: real(0) == (Z(w) * Y(w) if w in A else 0) = by(L.if_not_P1(c), auto)
+                        z0: seq_lim(lambda n: real(0), 0) = L.seq_lim_const
+                        ax1: seq_lim(lambda n: (W(n, w) * X(w) if w in A else 0), (Z(w) * X(w) if w in A else 0)) = L.seq_lim_value(L.seq_lim_same(z0, e1), t1)
+                        ay1: seq_lim(lambda n: (W(n, w) * Y(w) if w in A else 0), (Z(w) * Y(w) if w in A else 0)) = L.seq_lim_value(L.seq_lim_same(z0, e2), t2)
+                dx = L.lebesgue_integral_dominated_convergence(hx, kx, dbx, ax1)
+                dy = L.lebesgue_integral_dominated_convergence(hy, ky, dby, ay1)
+                zx, hzx = choose(dx)
+                zy, hzy = choose(dy)
+                u1: r == zx = L.lebesgue_integral_unique(hr, L.conjD1(hzx))
+                u2: zy == zx = L.seq_lim_unique(L.conjD2(hzy), L.conjD2(hzx))
+                u3: zy == r = linarith(u1, u2)
+                rr: has_lebesgue_integral(D, m, lambda w: Z(w) * Y(w) if w in A else 0, zy) = L.conjD1(hzy)
+                fin: has_lebesgue_integral(D, m, lambda w: Z(w) * Y(w) if w in A else 0, r) = by(u3, rr)
+            al: implies(A in F, implies(has_lebesgue_integral(D, m, lambda w: Z(w) * X(w) if w in A else 0, r),
+                has_lebesgue_integral(D, m, lambda w: Z(w) * Y(w) if w in A else 0, r))) = auto
+    return L.cond_expect_intro(s, sub, xs, ys, rs, al)
+
+@theorem(theory='measures')
+def cond_indep_stair(M: Set[Set[a]], P: "'a set ⇒ real", A: Set[a], B: Fn[nat, Set[a]], d: real, N: nat):
+    "Steps on events independent of A: the expectation over A factors."
+    h, hA, hB, ind = given(prob_space(M, P), A in M, all(B(i) in M for i in nat), all(P(A & B(i)) == P(A) * P(B(i)) for i in nat))
+    show(has_expect(M, P, lambda w: psum(lambda i: d if w in B(i) else 0, N), d * psum(lambda i: P(B(i)), N))
+         and has_expect(M, P, lambda w: psum(lambda i: d if w in B(i) else 0, N) if w in A else 0, P(A) * (d * psum(lambda i: P(B(i)), N))))
+    sg = L.prob_space_sigma(h)
+
+    def U(i: nat, w: a):
+        return d * (real(1) if w in B(i) else 0)
+
+    def V(i: nat, w: a):
+        return d * (real(1) if w in A & B(i) else 0)
+
+    def p(i: nat):
+        return d * P(B(i))
+
+    def q(i: nat):
+        return (d * P(A)) * P(B(i))
+
+    for i in nat:
+        bi: B(i) in M = hB
+        abi: A & B(i) in M = L.measure_sigma_inter(sg, hA, bi)
+        u1: has_expect(M, P, lambda w: real(1) if w in B(i) else 0, P(B(i))) = L.expect_indicator(h, bi)
+        u2: has_expect(M, P, lambda w: U(i, w), p(i)) = L.expect_scale(u1, c=d)
+        v1: has_expect(M, P, lambda w: real(1) if w in A & B(i) else 0, P(A & B(i))) = L.expect_indicator(h, abi)
+        v2: has_expect(M, P, lambda w: V(i, w), d * P(A & B(i))) = L.expect_scale(v1, c=d)
+        pe: P(A & B(i)) == P(A) * P(B(i)) = ind
+        qe: d * P(A & B(i)) == d * (P(A) * P(B(i))) = by(auto, pe)
+        qr: d * (P(A) * P(B(i))) == (d * P(A)) * P(B(i)) = ring
+        qq: d * P(A & B(i)) == q(i) = linarith(qe, qr)
+        for w in a:
+            re: V(i, w) == V(i, w) = L.eq_refl
+        v3: has_expect(M, P, lambda w: V(i, w), q(i)) = L.expect_same(v2, re, qq)
+    su: has_expect(M, P, lambda w: psum(lambda i: U(i, w), N), psum(p, N)) = L.expect_psum(h, u2)
+    sv: has_expect(M, P, lambda w: psum(lambda i: V(i, w), N), psum(q, N)) = L.expect_psum(h, v3)
+    for w in a:
+        for i in nat:
+            if w in B(i):
+                c: w in B(i)
+                e1: (d if w in B(i) else 0) == d = L.if_P1(c)
+                e2: (real(1) if w in B(i) else 0) == 1 = L.if_P1(c)
+                e3: U(i, w) == d * 1 = by(auto, e2)
+                one: d * real(1) == d = ring
+                ue: U(i, w) == (d if w in B(i) else 0) = linarith(e1, e3, one)
+            else:
+                c: ~(w in B(i))
+                e1: (d if w in B(i) else 0) == 0 = L.if_not_P1(c)
+                e2: (real(1) if w in B(i) else 0) == 0 = L.if_not_P1(c)
+                e3: U(i, w) == d * 0 = by(auto, e2)
+                zero: d * real(0) == 0 = ring
+                ue: U(i, w) == (d if w in B(i) else 0) = linarith(e1, e3, zero)
+        for i in nat:
+            if i < N:
+                uei: U(i, w) == (d if w in B(i) else 0) = ue
+        su1: psum(lambda i: U(i, w), N) == psum(lambda i: d if w in B(i) else 0, N) = L.psum_cong(uei)
+        for i in nat:
+            mi: (w in A & B(i)) == ((w in A) and (w in B(i))) = L.member_inter_iff
+        if w in A:
+            a1: w in A
+            for i in nat:
+                if i < N:
+                    if w in B(i):
+                        c: w in B(i)
+                        cab: w in A & B(i) = by(auto, mi, a1, c)
+                        e2: (real(1) if w in A & B(i) else 0) == 1 = L.if_P1(cab)
+                        e4: (real(1) if w in B(i) else 0) == 1 = L.if_P1(c)
+                        ve: V(i, w) == U(i, w) = by(auto, e2, e4)
+                    else:
+                        c: ~(w in B(i))
+                        mii: (w in A & B(i)) == ((w in A) and (w in B(i))) = mi
+                        cab: ~(w in A & B(i)) = by(auto, mii, c)
+                        e2: (real(1) if w in A & B(i) else 0) == 0 = L.if_not_P1(cab)
+                        e4: (real(1) if w in B(i) else 0) == 0 = L.if_not_P1(c)
+                        ve: V(i, w) == U(i, w) = by(auto, e2, e4)
+            sv1: psum(lambda i: V(i, w), N) == psum(lambda i: U(i, w), N) = L.psum_cong(ve)
+            outer: (psum(lambda i: d if w in B(i) else 0, N) if w in A else 0) == psum(lambda i: d if w in B(i) else 0, N) = L.if_P1(a1)
+            fin: psum(lambda i: V(i, w), N) == (psum(lambda i: d if w in B(i) else 0, N) if w in A else 0) = linarith(sv1, su1, outer)
+        else:
+            a1: ~(w in A)
+            for i in nat:
+                mii: (w in A & B(i)) == ((w in A) and (w in B(i))) = mi
+                cab: ~(w in A & B(i)) = by(auto, mii, a1)
+                e2: (real(1) if w in A & B(i) else 0) == 0 = L.if_not_P1(cab)
+                e5: V(i, w) == d * 0 = by(auto, e2)
+                zero: d * real(0) == 0 = ring
+                vz: V(i, w) == 0 = linarith(e5, zero)
+            sv0: psum(lambda i: V(i, w), N) == 0 = L.psum_zero(vz)
+            outer: (psum(lambda i: d if w in B(i) else 0, N) if w in A else 0) == 0 = L.if_not_P1(a1)
+            fin: psum(lambda i: V(i, w), N) == (psum(lambda i: d if w in B(i) else 0, N) if w in A else 0) = linarith(sv0, outer)
+    pe: psum(p, N) == d * psum(lambda i: P(B(i)), N) = L.psum_scale
+    qe: psum(q, N) == (d * P(A)) * psum(lambda i: P(B(i)), N) = L.psum_scale
+    as_: (d * P(A)) * psum(lambda i: P(B(i)), N) == P(A) * (d * psum(lambda i: P(B(i)), N)) = ring
+    qf: psum(q, N) == P(A) * (d * psum(lambda i: P(B(i)), N)) = linarith(qe, as_)
+    one: has_expect(M, P, lambda w: psum(lambda i: d if w in B(i) else 0, N), d * psum(lambda i: P(B(i)), N)) = L.expect_same(su, su1, pe)
+    two: has_expect(M, P, lambda w: psum(lambda i: d if w in B(i) else 0, N) if w in A else 0, P(A) * (d * psum(lambda i: P(B(i)), N))) = L.expect_same(sv, fin, qf)
+    return L.conjI(one, two)
+
+@theorem(theory='measures')
+def cond_eq_sym(x: real, y: real):
+    h = given(x == y)
+    show(y == x)
+    return linarith(h)
+
+@theorem(theory='measures')
+def cond_part_up(k: real, x: real):
+    h, g = given(0 < k, k < (x if 0 <= x else 0))
+    show(k < x)
+    if 0 <= x:
+        c: 0 <= x
+        e: (x if 0 <= x else 0) == x = L.if_P1(c)
+        r: k < x = linarith(g, e)
+    else:
+        c: ~(0 <= x)
+        e: (x if 0 <= x else 0) == 0 = L.if_not_P1(c)
+        r: k < x = linarith(g, e, h)
+    return r
+
+@theorem(theory='measures')
+def cond_part_up_le(k: real, x: real):
+    h, g = given(0 < k, k < x)
+    show(k <= (x if 0 <= x else 0))
+    c: 0 <= x = linarith(h, g)
+    e: (x if 0 <= x else 0) == x = L.if_P1(c)
+    return linarith(g, e)
+
+@theorem(theory='measures')
+def cond_part_down(k: real, x: real):
+    h, g = given(0 < k, k < (0 if 0 <= x else -x))
+    show(x <= -k)
+    if 0 <= x:
+        c: 0 <= x
+        e: (0 if 0 <= x else -x) == 0 = L.if_P1(c)
+        r: x <= -k = linarith(g, e, h)
+    else:
+        c: ~(0 <= x)
+        e: (0 if 0 <= x else -x) == -x = L.if_not_P1(c)
+        r: x <= -k = linarith(g, e)
+    return r
+
+@theorem(theory='measures')
+def cond_part_down_le(k: real, x: real):
+    h, g = given(0 < k, x <= -k)
+    show(k <= (0 if 0 <= x else -x))
+    c: ~(0 <= x) = linarith(h, g)
+    e: (0 if 0 <= x else -x) == -x = L.if_not_P1(c)
+    return linarith(g, e)
+
+@theorem(theory='measures')
+def cond_expect_value_of(M: Set[Set[a]], P: "'a set ⇒ real", X: Fn[a, real], p: real, q: real):
+    "An expectation and an integral of the same variable agree."
+    x, i, h, t = given(has_expect(M, P, X, p), has_lebesgue_integral(M, P, X, q), prob_space(M, P), (Set[a].univ in M) and (P(Set[a].univ) == 1))
+    show(q == p)
+    k: has_lebesgue_integral(M, P, X, p) and ((Set[a].univ in M) and (P(Set[a].univ) == 1)) = by(auto, L.has_expect_lebesgue(M, P, X, p), x)
+    return L.lebesgue_integral_unique(i, L.conjD1(k))
+
+@theorem(theory='measures')
+def cond_expect_indep(M: Set[Set[a]], P: "'a set ⇒ real", F: Set[Set[a]], X: Fn[a, real], r: real):
+    "For a variable independent of F the constant expectation is a conditional expectation."
+    x, s, sub, ind = given(has_expect(M, P, X, r), sigma_algebra(F), all(implies(A in F, A in M) for A in sets),
+        all(implies(A in F, P(A & {w for w in a if X(w) <= c}) == P(A) * P({w for w in a if X(w) <= c})) for A in sets for c in real))
+    show(has_cond_expect(M, M, P, F, X, lambda w: r))
+    h = L.expect_space(x)
+    sg = L.prob_space_sigma(h)
+    xrv = L.expect_rv(x)
+    xi: has_integral_on(M, M, P, X, r) and (P(Set[a].univ) == 1) = by(auto, L.has_expect_integral_on(M, P, X, r), x)
+    cx: has_expect(M, P, lambda w: r, r) = L.expect_const(h)
+    ci: has_integral_on(M, M, P, lambda w: r, r) and (P(Set[a].univ) == 1) = by(auto, L.has_expect_integral_on(M, P, lambda w: r, r), cx)
+    xl: has_lebesgue_integral(M, P, X, r) and ((Set[a].univ in M) and (P(Set[a].univ) == 1)) = by(auto, L.has_expect_lebesgue(M, P, X, r), x)
+    xll = L.conjD1(xl)
+    tail = L.conjD2(xl)
+    ax, hax = choose(L.lebesgue_integral_abs(xll))
+    abl = L.conjD1(hax)
+    za: has_lebesgue_integral(M, P, lambda w: abs(X(w)), ax) and ((Set[a].univ in M) and (P(Set[a].univ) == 1)) = L.conjI(abl, tail)
+    abx: has_expect(M, P, lambda w: abs(X(w)), ax) = by(auto, L.has_expect_lebesgue(M, P, lambda w: abs(X(w)), ax), za)
+    rs: random_var(F, lambda w: r) = L.rv_const(s)
+
+    def d(n: nat):
+        return real(1) / (real(n) + 1)
+
+    def Bp(n: nat, i: nat):
+        return {w for w in a if real(Suc(i)) * d(n) < X(w)}
+
+    def Bm(n: nat, i: nat):
+        return {w for w in a if X(w) <= -(real(Suc(i)) * d(n))}
+
+    def Sp(n: nat, w: a):
+        return psum(lambda i: d(n) if w in Bp(n, i) else 0, Suc(n) * Suc(n))
+
+    def Sm(n: nat, w: a):
+        return psum(lambda i: d(n) if w in Bm(n, i) else 0, Suc(n) * Suc(n))
+
+    def S(n: nat, w: a):
+        return Sp(n, w) - Sm(n, w)
+
+    def e(n: nat):
+        return d(n) * psum(lambda i: P(Bp(n, i)), Suc(n) * Suc(n)) - d(n) * psum(lambda i: P(Bm(n, i)), Suc(n) * Suc(n))
+
+    for n in nat:
+        for i in nat:
+            bm: Bm(n, i) in M = L.rv_le(xrv)
+            bp: Bp(n, i) in M = L.rv_gt(sg, xrv)
+    for A in sets:
+        if A in F:
+            hA: A in F
+            aM: A in M = by(sub, hA)
+            for n in nat:
+                for i in nat:
+                    t = -(real(Suc(i)) * d(n))
+                    C = {w for w in a if X(w) <= t}
+                    cM: C in M = L.rv_le(xrv)
+                    im: P(A & Bm(n, i)) == P(A) * P(Bm(n, i)) = by(ind, hA)
+                    t2 = real(Suc(i)) * d(n)
+                    C2 = {w for w in a if X(w) <= t2}
+                    c2M: C2 in M = L.rv_le(xrv)
+                    ic: P(A & C2) == P(A) * P(C2) = by(ind, hA)
+                    sp: P(A) == P({w for w in a if w in A and w in C2}) + P({w for w in a if w in A and ~(w in C2)}) = L.prob_split(h, aM, c2M)
+                    for w in a:
+                        mi: (w in A & C2) == ((w in A) and (w in C2)) = L.member_inter_iff
+                        mc: (w in {w for w in a if w in A and w in C2}) == ((w in A) and (w in C2)) = L.member_collect
+                        s1: (w in {w for w in a if w in A and w in C2}) == (w in A & C2) = by(auto, mi, mc)
+                        md: (w in C2) == (X(w) <= t2) = L.member_collect
+                        mb: (w in Bp(n, i)) == (t2 < X(w)) = L.member_collect
+                        nl: (~(X(w) <= t2)) == (t2 < X(w)) = L.real_not_leq
+                        m2: (w in A & Bp(n, i)) == ((w in A) and (w in Bp(n, i))) = L.member_inter_iff
+                        mc2: (w in {w for w in a if w in A and ~(w in C2)}) == ((w in A) and ~(w in C2)) = L.member_collect
+                        s2: (w in {w for w in a if w in A and ~(w in C2)}) == (w in A & Bp(n, i)) = by(auto, mc2, m2, md, mb, nl)
+                        mn: (w in {w for w in a if ~(w in C2)}) == ~(w in C2) = L.member_collect
+                        s3: (w in {w for w in a if ~(w in C2)}) == (w in Bp(n, i)) = by(auto, mn, md, mb, nl)
+                    p1: P({w for w in a if w in A and w in C2}) == P(A & C2) = L.prob_same(s1)
+                    p2: P({w for w in a if w in A and ~(w in C2)}) == P(A & Bp(n, i)) = L.prob_same(s2)
+                    p3: P({w for w in a if ~(w in C2)}) == P(Bp(n, i)) = L.prob_same(s3)
+                    cp: P({w for w in a if ~(w in C2)}) == 1 - P(C2) = L.prob_compl(h, c2M)
+                    pc: P(Bp(n, i)) == 1 - P(C2) = linarith(p3, cp)
+                    dist: P(A) * (1 - P(C2)) == P(A) - P(A) * P(C2) = ring
+                    cg: P(A) * P(Bp(n, i)) == P(A) * (1 - P(C2)) = by(auto, pc)
+                    ip: P(A & Bp(n, i)) == P(A) * P(Bp(n, i)) = linarith(sp, p1, p2, ic, cg, dist)
+                    fa: (P(A & Bp(n, i)) == P(A) * P(Bp(n, i))) and (P(A & Bm(n, i)) == P(A) * P(Bm(n, i))) = L.conjI(ip, im)
+
+    for n in nat:
+        d0: 0 < d(n) = L.small_inverse_pos
+        nn: real(Suc(n) * Suc(n)) * d(n) == real(n) + 1 = L.cond_square_step
+        for w in a:
+            tp = X(w) if 0 <= X(w) else 0
+            tm = 0 if 0 <= X(w) else -X(w)
+            if 0 <= X(w):
+                c: 0 <= X(w)
+                ep: (X(w) if 0 <= X(w) else 0) == X(w) = L.if_P1(c)
+                em: (0 if 0 <= X(w) else -X(w)) == 0 = L.if_P1(c)
+                t0: 0 <= tp = linarith(ep, c)
+                m0: 0 <= tm = linarith(em)
+            else:
+                c: ~(0 <= X(w))
+                ep: (X(w) if 0 <= X(w) else 0) == 0 = L.if_not_P1(c)
+                em: (0 if 0 <= X(w) else -X(w)) == -X(w) = L.if_not_P1(c)
+                t0: 0 <= tp = linarith(ep)
+                m0: 0 <= tm = linarith(em, c)
+            for i in nat:
+                k0: 0 < real(Suc(i)) * d(n) = L.real_lt_mul(L.rate_index(n=i), d0)
+                mp: (w in Bp(n, i)) == (real(Suc(i)) * d(n) < X(w)) = L.member_collect
+                mm: (w in Bm(n, i)) == (X(w) <= -(real(Suc(i)) * d(n))) = L.member_collect
+                if real(Suc(i)) * d(n) < tp:
+                    g: real(Suc(i)) * d(n) < tp
+                    g2: real(Suc(i)) * d(n) < X(w) = L.cond_part_up(k0, g)
+                    inn: w in Bp(n, i) = by(auto, mp, g2)
+                lop: implies(real(Suc(i)) * d(n) < tp, w in Bp(n, i)) = auto
+                if w in Bp(n, i):
+                    g: w in Bp(n, i)
+                    g2: real(Suc(i)) * d(n) < X(w) = by(auto, mp, g)
+                    g3: real(Suc(i)) * d(n) <= tp = L.cond_part_up_le(k0, g2)
+                hip: implies(w in Bp(n, i), real(Suc(i)) * d(n) <= tp) = auto
+                if real(Suc(i)) * d(n) < tm:
+                    g: real(Suc(i)) * d(n) < tm
+                    g2: X(w) <= -(real(Suc(i)) * d(n)) = L.cond_part_down(k0, g)
+                    inn: w in Bm(n, i) = by(auto, mm, g2)
+                lom: implies(real(Suc(i)) * d(n) < tm, w in Bm(n, i)) = auto
+                if w in Bm(n, i):
+                    g: w in Bm(n, i)
+                    g2: X(w) <= -(real(Suc(i)) * d(n)) = by(auto, mm, g)
+                    g3: real(Suc(i)) * d(n) <= tm = L.cond_part_down_le(k0, g2)
+                him: implies(w in Bm(n, i), real(Suc(i)) * d(n) <= tm) = auto
+            stp = L.cond_stair(t0, d0, lop, hip, N=Suc(n) * Suc(n))
+            stm = L.cond_stair(m0, d0, lom, him, N=Suc(n) * Suc(n))
+            p0: 0 <= Sp(n, w) = by(auto, stp)
+            p1: Sp(n, w) <= tp = by(auto, stp)
+            p2: implies(tp <= real(Suc(n) * Suc(n)) * d(n), tp - d(n) <= Sp(n, w)) = by(auto, stp)
+            n0: 0 <= Sm(n, w) = by(auto, stm)
+            n1: Sm(n, w) <= tm = by(auto, stm)
+            n2: implies(tm <= real(Suc(n) * Suc(n)) * d(n), tm - d(n) <= Sm(n, w)) = by(auto, stm)
+            sd: S(n, w) == Sp(n, w) - Sm(n, w) = L.eq_refl
+            if 0 <= X(w):
+                c: 0 <= X(w)
+                ep: (X(w) if 0 <= X(w) else 0) == X(w) = L.if_P1(c)
+                em: (0 if 0 <= X(w) else -X(w)) == 0 = L.if_P1(c)
+                av: abs(X(w)) == X(w) = L.real_abs_pos_eq(c)
+                b1: -abs(X(w)) <= S(n, w) = linarith(sd, p0, n0, n1, em, av, c)
+                b2: S(n, w) <= abs(X(w)) = linarith(sd, p1, n0, ep, av)
+                if X(w) <= real(n) + 1:
+                    c2: X(w) <= real(n) + 1
+                    le: tp <= real(Suc(n) * Suc(n)) * d(n) = linarith(c2, nn, ep)
+                    lw: tp - d(n) <= Sp(n, w) = by(p2, le)
+                    u1: X(w) - d(n) <= S(n, w) = linarith(lw, ep, sd, n0, n1, em)
+                    u2: S(n, w) <= X(w) = linarith(sd, p1, n0, ep)
+                up: implies(X(w) <= real(n) + 1, (X(w) - d(n) <= S(n, w)) and (S(n, w) <= X(w))) = by(auto, u1, u2)
+                z1: implies(0 <= X(w), implies(X(w) <= real(n) + 1, (X(w) - d(n) <= S(n, w)) and (S(n, w) <= X(w)))) = by(auto, up)
+                z2: implies(~(0 <= X(w)), implies(-X(w) <= real(n) + 1, (-X(w) - d(n) <= -S(n, w)) and (-S(n, w) <= -X(w)))) = by(auto, c)
+                bb: abs(S(n, w)) <= abs(X(w)) = L.cond_abs_le(b1, b2)
+                all3: (abs(S(n, w)) <= abs(X(w))) and implies(0 <= X(w), implies(X(w) <= real(n) + 1, (X(w) - d(n) <= S(n, w)) and (S(n, w) <= X(w)))) and implies(~(0 <= X(w)), implies(-X(w) <= real(n) + 1, (-X(w) - d(n) <= -S(n, w)) and (-S(n, w) <= -X(w)))) = by(auto, bb, z1, z2)
+            else:
+                c: ~(0 <= X(w))
+                ep: (X(w) if 0 <= X(w) else 0) == 0 = L.if_not_P1(c)
+                em: (0 if 0 <= X(w) else -X(w)) == -X(w) = L.if_not_P1(c)
+                ad: abs(X(w)) == (X(w) if 0 <= X(w) else -X(w)) = L.real_abs_def
+                ai: (X(w) if 0 <= X(w) else -X(w)) == -X(w) = L.if_not_P1(c)
+                av: abs(X(w)) == -X(w) = by(ad, ai)
+                b1: -abs(X(w)) <= S(n, w) = linarith(sd, p0, n1, em, av)
+                b2: S(n, w) <= abs(X(w)) = linarith(sd, p1, p0, n0, ep, av, c)
+                if -X(w) <= real(n) + 1:
+                    c2: -X(w) <= real(n) + 1
+                    le: tm <= real(Suc(n) * Suc(n)) * d(n) = linarith(c2, nn, em)
+                    lw: tm - d(n) <= Sm(n, w) = by(n2, le)
+                    d1: -X(w) - d(n) <= -S(n, w) = linarith(lw, em, sd, p0, p1, ep)
+                    d2: -S(n, w) <= -X(w) = linarith(sd, p0, n1, em)
+                dn: implies(-X(w) <= real(n) + 1, (-X(w) - d(n) <= -S(n, w)) and (-S(n, w) <= -X(w))) = by(auto, d1, d2)
+                z1: implies(0 <= X(w), implies(X(w) <= real(n) + 1, (X(w) - d(n) <= S(n, w)) and (S(n, w) <= X(w)))) = by(auto, c)
+                z2: implies(~(0 <= X(w)), implies(-X(w) <= real(n) + 1, (-X(w) - d(n) <= -S(n, w)) and (-S(n, w) <= -X(w)))) = by(auto, dn)
+                bb: abs(S(n, w)) <= abs(X(w)) = L.cond_abs_le(b1, b2)
+                all3: (abs(S(n, w)) <= abs(X(w))) and implies(0 <= X(w), implies(X(w) <= real(n) + 1, (X(w) - d(n) <= S(n, w)) and (S(n, w) <= X(w)))) and implies(~(0 <= X(w)), implies(-X(w) <= real(n) + 1, (-X(w) - d(n) <= -S(n, w)) and (-S(n, w) <= -X(w)))) = by(auto, bb, z1, z2)
+            bnd: abs(S(n, w)) <= abs(X(w)) = by(auto, all3)
+            upw: implies(0 <= X(w), implies(X(w) <= real(n) + 1, (X(w) - d(n) <= S(n, w)) and (S(n, w) <= X(w)))) = by(auto, all3)
+            dnw: implies(~(0 <= X(w)), implies(-X(w) <= real(n) + 1, (-X(w) - d(n) <= -S(n, w)) and (-S(n, w) <= -X(w)))) = by(auto, all3)
+    for w in a:
+        ark: any(abs(X(w)) <= real(k) for k in nat) = L.real_arch_simple
+        K, hK = choose(ark)
+        if 0 <= X(w):
+            c: 0 <= X(w)
+            av: abs(X(w)) == X(w) = L.real_abs_pos_eq(c)
+            for n in nat:
+                if K <= n:
+                    kn: K <= n
+                    nk: real(K) <= real(n) = by(L.real_of_nat_le, kn)
+                    le: X(w) <= real(n) + 1 = linarith(hK, nk, av)
+                    both: (X(w) - d(n) <= S(n, w)) and (S(n, w) <= X(w)) = by(upw, c, le)
+                    both2: (X(w) - real(1) / (real(n) + 1) <= S(n, w)) and (S(n, w) <= X(w)) = by(auto, both)
+            l1: seq_lim(lambda n: S(n, w), X(w)) = L.cond_close_limit(both2)
+        else:
+            c: ~(0 <= X(w))
+            ad: abs(X(w)) == (X(w) if 0 <= X(w) else -X(w)) = L.real_abs_def
+            ai: (X(w) if 0 <= X(w) else -X(w)) == -X(w) = L.if_not_P1(c)
+            av: abs(X(w)) == -X(w) = by(ad, ai)
+            for n in nat:
+                if K <= n:
+                    kn: K <= n
+                    nk: real(K) <= real(n) = by(L.real_of_nat_le, kn)
+                    le: -X(w) <= real(n) + 1 = linarith(hK, nk, av)
+                    both: (-X(w) - d(n) <= -S(n, w)) and (-S(n, w) <= -X(w)) = by(dnw, c, le)
+                    both2: (-X(w) - real(1) / (real(n) + 1) <= -S(n, w)) and (-S(n, w) <= -X(w)) = by(auto, both)
+            l2: seq_lim(lambda n: -S(n, w), -X(w)) = L.cond_close_limit(both2)
+            l3: seq_lim(lambda n: -1 * -S(n, w), -1 * -X(w)) = L.seq_lim_scale(l2)
+            for n in nat:
+                nn1: -1 * -S(n, w) == S(n, w) = ring
+            nx: -1 * -X(w) == X(w) = ring
+            l1: seq_lim(lambda n: S(n, w), X(w)) = L.seq_lim_value(L.seq_lim_same(l3, nn1), nx)
+    for n in nat:
+        for w in a:
+            bnd2: abs(S(n, w)) <= abs(X(w)) = bnd
+    for A in sets:
+        for s0 in real:
+            if (A in F) and has_lebesgue_integral(M, P, lambda w: X(w) if w in A else 0, s0):
+                hh: (A in F) and has_lebesgue_integral(M, P, lambda w: X(w) if w in A else 0, s0)
+                hA: A in F = L.conjD1(hh)
+                hr: has_lebesgue_integral(M, P, lambda w: X(w) if w in A else 0, s0) = L.conjD2(hh)
+                aM: A in M = by(sub, hA)
+                for n in nat:
+                    for i in nat:
+                        f1: all((P(A & Bp(n, i)) == P(A) * P(Bp(n, i))) and (P(A & Bm(n, i)) == P(A) * P(Bm(n, i))) for n in nat for i in nat) = by(fa, hA)
+                        b2: (P(A & Bp(n, i)) == P(A) * P(Bp(n, i))) and (P(A & Bm(n, i)) == P(A) * P(Bm(n, i))) = f1
+                        ip: P(A & Bp(n, i)) == P(A) * P(Bp(n, i)) = L.conjD1(b2)
+                        im: P(A & Bm(n, i)) == P(A) * P(Bm(n, i)) = L.conjD2(b2)
+                    for i in nat:
+                        bpm: Bp(n, i) in M = bp
+                        bmm: Bm(n, i) in M = bm
+                    tp = L.cond_indep_stair(h, aM, bpm, ip, d=d(n), N=Suc(n) * Suc(n), B=lambda i: Bp(n, i))
+                    tm = L.cond_indep_stair(h, aM, bmm, im, d=d(n), N=Suc(n) * Suc(n), B=lambda i: Bm(n, i))
+                    es: has_expect(M, P, lambda w: S(n, w), e(n)) = L.expect_sub(L.conjD1(tp), L.conjD1(tm))
+                    ea0: has_expect(M, P, lambda w: (Sp(n, w) if w in A else 0) - (Sm(n, w) if w in A else 0),
+                        P(A) * (d(n) * psum(lambda i: P(Bp(n, i)), Suc(n) * Suc(n))) - P(A) * (d(n) * psum(lambda i: P(Bm(n, i)), Suc(n) * Suc(n)))) = L.expect_sub(L.conjD2(tp), L.conjD2(tm))
+                    for w in a:
+                        if w in A:
+                            c: w in A
+                            c1: (Sp(n, w) if w in A else 0) == Sp(n, w) = L.if_P1(c)
+                            c2: (Sm(n, w) if w in A else 0) == Sm(n, w) = L.if_P1(c)
+                            c3: (S(n, w) if w in A else 0) == S(n, w) = L.if_P1(c)
+                            sd: S(n, w) == Sp(n, w) - Sm(n, w) = L.eq_refl
+                            pw: (Sp(n, w) if w in A else 0) - (Sm(n, w) if w in A else 0) == (S(n, w) if w in A else 0) = linarith(c1, c2, c3, sd)
+                        else:
+                            c: ~(w in A)
+                            c1: (Sp(n, w) if w in A else 0) == 0 = L.if_not_P1(c)
+                            c2: (Sm(n, w) if w in A else 0) == 0 = L.if_not_P1(c)
+                            c3: (S(n, w) if w in A else 0) == 0 = L.if_not_P1(c)
+                            pw: (Sp(n, w) if w in A else 0) - (Sm(n, w) if w in A else 0) == (S(n, w) if w in A else 0) = linarith(c1, c2, c3)
+                    ev: P(A) * (d(n) * psum(lambda i: P(Bp(n, i)), Suc(n) * Suc(n))) - P(A) * (d(n) * psum(lambda i: P(Bm(n, i)), Suc(n) * Suc(n))) == P(A) * e(n) = ring
+                    ea: has_expect(M, P, lambda w: S(n, w) if w in A else 0, P(A) * e(n)) = L.expect_same(ea0, pw, ev)
+                for n in nat:
+                    for w in a:
+                        sb: abs(S(n, w)) <= abs(X(w)) = bnd2
+                        if w in A:
+                            c: w in A
+                            c3: (S(n, w) if w in A else 0) == S(n, w) = L.if_P1(c)
+                            ab: abs(S(n, w) if w in A else 0) <= abs(X(w)) = by(c3, sb)
+                        else:
+                            c: ~(w in A)
+                            c3: (S(n, w) if w in A else 0) == 0 = L.if_not_P1(c)
+                            a0: abs(real(0)) == 0 = L.real_abs_0
+                            px: 0 <= abs(X(w)) = L.real_abs_pos
+                            ab: abs(S(n, w) if w in A else 0) <= abs(X(w)) = by(c3, a0, px)
+                for w in a:
+                    lm: seq_lim(lambda n: S(n, w), X(w)) = l1
+                    if w in A:
+                        c: w in A
+                        for n in nat:
+                            q1: S(n, w) == (S(n, w) if w in A else 0) = by(L.if_P1(c), auto)
+                        q2: X(w) == (X(w) if w in A else 0) = by(L.if_P1(c), auto)
+                        al: seq_lim(lambda n: (S(n, w) if w in A else 0), (X(w) if w in A else 0)) = L.seq_lim_value(L.seq_lim_same(lm, q1), q2)
+                    else:
+                        c: ~(w in A)
+                        for n in nat:
+                            q1: real(0) == (S(n, w) if w in A else 0) = by(L.if_not_P1(c), auto)
+                        q2: real(0) == (X(w) if w in A else 0) = by(L.if_not_P1(c), auto)
+                        z0: seq_lim(lambda n: real(0), 0) = L.seq_lim_const
+                        al: seq_lim(lambda n: (S(n, w) if w in A else 0), (X(w) if w in A else 0)) = L.seq_lim_value(L.seq_lim_same(z0, q1), q2)
+                d1 = L.dominated_convergence(es, abx, bnd2, l1)
+                d2 = L.dominated_convergence(ea, abx, ab, al)
+                z1, h1 = choose(d1)
+                z2, h2 = choose(d2)
+                u1: r == z1 = L.expect_unique(x, L.conjD1(h1))
+                l4: seq_lim(e, r) = L.seq_lim_value(L.conjD2(h1), L.cond_eq_sym(u1))
+                l5: seq_lim(lambda n: P(A) * e(n), P(A) * r) = L.seq_lim_scale(l4)
+                u2: z2 == P(A) * r = L.seq_lim_unique(L.conjD2(h2), l5)
+                ind_: has_expect(M, P, lambda w: real(1) if w in A else 0, P(A)) = L.expect_indicator(h, aM)
+                sc: has_expect(M, P, lambda w: r * (real(1) if w in A else 0), r * P(A)) = L.expect_scale(ind_, c=r)
+                for w in a:
+                    if w in A:
+                        c: w in A
+                        c1: (real(1) if w in A else 0) == 1 = L.if_P1(c)
+                        c2: (r if w in A else 0) == r = L.if_P1(c)
+                        mul: r * (real(1) if w in A else 0) == r * 1 = by(auto, c1)
+                        one: r * real(1) == r = ring
+                        kk: r * (real(1) if w in A else 0) == (r if w in A else 0) = linarith(mul, one, c2)
+                    else:
+                        c: ~(w in A)
+                        c1: (real(1) if w in A else 0) == 0 = L.if_not_P1(c)
+                        c2: (r if w in A else 0) == 0 = L.if_not_P1(c)
+                        mul: r * (real(1) if w in A else 0) == r * 0 = by(auto, c1)
+                        zero: r * real(0) == 0 = ring
+                        kk: r * (real(1) if w in A else 0) == (r if w in A else 0) = linarith(mul, zero, c2)
+                cm: r * P(A) == P(A) * r = ring
+                s0e: s0 == z2 = L.cond_expect_value_of(L.conjD1(h2), hr, h, tail)
+                fe: r * P(A) == s0 = linarith(s0e, u2, cm)
+                rc: has_expect(M, P, lambda w: r if w in A else 0, s0) = L.expect_same(sc, kk, fe)
+                rcl: has_lebesgue_integral(M, P, lambda w: r if w in A else 0, s0) and ((Set[a].univ in M) and (P(Set[a].univ) == 1)) = by(auto, L.has_expect_lebesgue(M, P, lambda w: r if w in A else 0, s0), rc)
+                fin: has_lebesgue_integral(M, P, lambda w: r if w in A else 0, s0) = L.conjD1(rcl)
+            al2: implies(A in F, implies(has_lebesgue_integral(M, P, lambda w: X(w) if w in A else 0, s0),
+                has_lebesgue_integral(M, P, lambda w: r if w in A else 0, s0))) = auto
+    return L.cond_expect_intro(s, sub, L.conjD1(xi), L.conjD1(ci), rs, al2)
+
+@theorem(theory='measures')
+def cond_empty_in(M: Set[Set[a]]):
+    s = given(sigma_algebra(M))
+    show(Set[a]() in M)
+    u: Set[a].univ in M = L.conjD1(L.sigma_algebra_def(s))
+    k = L.measure_sigma_diff(s, u, u)
+    for w in a:
+        d: (w in diff(Set[a].univ, Set[a].univ)) == ((w in Set[a].univ) and ~(w in Set[a].univ)) = L.member_diff
+        ne: ~(w in Set[a]()) = L.member_empty
+        e: (w in diff(Set[a].univ, Set[a].univ)) == (w in Set[a]()) = by(auto, d, ne)
+    q: diff(Set[a].univ, Set[a].univ) == Set[a]() = L.member_ext(e)
+    return by(q, k)
+
+@theorem(theory='measures')
+def cond_expect_trivial(M: Set[Set[a]], P: "'a set ⇒ real", X: Fn[a, real], r: real):
+    "With no information the expectation is the conditional expectation."
+    x = given(has_expect(M, P, X, r))
+    show(has_cond_expect(M, M, P, {A for A in sets if A == Set[a]() or A == Set[a].univ}, X, lambda w: r))
+    F = {A for A in sets if A == Set[a]() or A == Set[a].univ}
+    h = L.expect_space(x)
+    sg = L.prob_space_sigma(h)
+    for A in sets:
+        mF: (A in F) == (A == Set[a]() or A == Set[a].univ) = L.member_collect
+    em: Set[a]() == Set[a]() = L.eq_refl
+    un: Set[a].univ == Set[a].univ = L.eq_refl
+    mE: (Set[a]() in F) == (Set[a]() == Set[a]() or Set[a]() == Set[a].univ) = L.member_collect
+    mU: (Set[a].univ in F) == (Set[a].univ == Set[a]() or Set[a].univ == Set[a].univ) = L.member_collect
+    eF: Set[a]() in F = by(auto, mE, em)
+    uF: Set[a].univ in F = by(auto, mU, un)
+    for w in a:
+        ne: ~(w in Set[a]()) = L.member_empty
+        yu: w in Set[a].univ = L.member_univ
+    for A in sets:
+        if A in F:
+            hA: A in F
+            c: A == Set[a]() or A == Set[a].univ = by(auto, mF, hA)
+            if A == Set[a]():
+                e: A == Set[a]()
+                for w in a:
+                    k1: (w in diff(Set[a].univ, A)) == ((w in Set[a].univ) and ~(w in A)) = L.member_diff
+                    n0: ~(w in Set[a]()) = L.member_empty
+                    k2: ~(w in A) = by(e, n0)
+                    u0: w in Set[a].univ = L.member_univ
+                    k3: (w in diff(Set[a].univ, A)) == (w in Set[a].univ) = by(auto, k1, k2, u0)
+                q: diff(Set[a].univ, A) == Set[a].univ = L.member_ext(k3)
+                one: diff(Set[a].univ, A) in F = by(q, uF)
+            else:
+                ne_: ~(A == Set[a]())
+                e: A == Set[a].univ = by(auto, c, ne_)
+                for w in a:
+                    k1: (w in diff(Set[a].univ, A)) == ((w in Set[a].univ) and ~(w in A)) = L.member_diff
+                    u0: w in Set[a].univ = L.member_univ
+                    k2: w in A = by(e, u0)
+                    n0: ~(w in Set[a]()) = L.member_empty
+                    k3: (w in diff(Set[a].univ, A)) == (w in Set[a]()) = by(auto, k1, k2, n0)
+                q: diff(Set[a].univ, A) == Set[a]() = L.member_ext(k3)
+                one: diff(Set[a].univ, A) in F = by(q, eF)
+        compl: implies(A in F, diff(Set[a].univ, A) in F) = auto
+    for S in setseqs:
+        if all(S(n) in F for n in nat):
+            hS: all(S(n) in F for n in nat)
+            U = {w for w in a if any(w in S(n) for n in nat)}
+            for w in a:
+                mu: (w in U) == any(w in S(n) for n in nat) = L.member_collect
+            if any(S(n) == Set[a].univ for n in nat):
+                ex: any(S(n) == Set[a].univ for n in nat)
+                k, hk = choose(ex)
+                for w in a:
+                    u0: w in Set[a].univ = L.member_univ
+                    in1: w in S(k) = by(hk, u0)
+                    ex2: any(w in S(n) for n in nat) = by(in1, witness=k)
+                    mui: (w in U) == any(w in S(n) for n in nat) = mu
+                    k3: (w in U) == (w in Set[a].univ) = by(auto, mui, ex2, u0)
+                q: U == Set[a].univ = L.member_ext(k3)
+                two: U in F = by(q, uF)
+            else:
+                no: ~any(S(n) == Set[a].univ for n in nat)
+                for n in nat:
+                    sF: S(n) in F = hS
+                    c: S(n) == Set[a]() or S(n) == Set[a].univ = by(auto, mF, sF)
+                    if S(n) == Set[a].univ:
+                        e1: S(n) == Set[a].univ
+                        ex1: any(S(n) == Set[a].univ for n in nat) = by(e1, witness=n)
+                        bad1: False = by(auto, ex1, no)
+                    nu: ~(S(n) == Set[a].univ) = by(auto, bad1)
+                    se: S(n) == Set[a]() = by(auto, c, nu)
+                for w in a:
+                    if w in U:
+                        hu: w in U
+                        ex: any(w in S(n) for n in nat) = by(auto, mu, hu)
+                        k, hk = choose(ex)
+                        sk: S(k) == Set[a]() = se
+                        in0: w in Set[a]() = by(sk, hk)
+                        n1: ~(w in Set[a]()) = L.member_empty
+                        bad: False = by(auto, in0, n1)
+                    nU: ~(w in U) = by(auto, bad)
+                    n0: ~(w in Set[a]()) = L.member_empty
+                    k3: (w in U) == (w in Set[a]()) = by(auto, nU, n0)
+                q: U == Set[a]() = L.member_ext(k3)
+                two: U in F = by(q, eF)
+        unions: implies(all(S(n) in F for n in nat), {w for w in a if any(w in S(n) for n in nat)} in F) = auto
+    sF: sigma_algebra(F) = by(L.sigma_algebra_def, uF, compl, unions)
+    for A in sets:
+        if A in F:
+            hA: A in F
+            c: A == Set[a]() or A == Set[a].univ = by(auto, mF, hA)
+            eM: Set[a]() in M = L.cond_empty_in(sg)
+            uM: Set[a].univ in M = L.conjD1(L.sigma_algebra_def(sg))
+            if A == Set[a]():
+                e: A == Set[a]()
+                aM: A in M = by(e, eM)
+            else:
+                ne_: ~(A == Set[a]())
+                e: A == Set[a].univ = by(auto, c, ne_)
+                aM: A in M = by(e, uM)
+        sub: implies(A in F, A in M) = auto
+    for A in sets:
+        for c in real:
+            if A in F:
+                hA: A in F
+                c2: A == Set[a]() or A == Set[a].univ = by(auto, mF, hA)
+                C = {w for w in a if X(w) <= c}
+                cM: C in M = L.rv_le(L.expect_rv(x))
+                if A == Set[a]():
+                    e: A == Set[a]()
+                    for w in a:
+                        k1: (w in A & C) == ((w in A) and (w in C)) = L.member_inter_iff
+                        n0: ~(w in Set[a]()) = L.member_empty
+                        k2: ~(w in A) = by(e, n0)
+                        k4: ~(w in A & C) = by(auto, k1, k2)
+                    p1: P(A & C) == 0 = L.prob_none(h, k4)
+                    p2: P(A) == 0 = L.prob_none(h, k2)
+                    z: 0 * P(C) == 0 = ring
+                    z2: P(A) * P(C) == 0 * P(C) = by(auto, p2)
+                    fin: P(A & C) == P(A) * P(C) = linarith(p1, z, z2)
+                else:
+                    ne_: ~(A == Set[a]())
+                    e: A == Set[a].univ = by(auto, c2, ne_)
+                    for w in a:
+                        k1: (w in A & C) == ((w in A) and (w in C)) = L.member_inter_iff
+                        u0: w in Set[a].univ = L.member_univ
+                        k2: w in A = by(e, u0)
+                        k4: (w in A & C) == (w in C) = by(auto, k1, k2)
+                    p1: P(A & C) == P(C) = L.prob_same(k4)
+                    p2: P(A) == 1 = L.prob_all(h, k2)
+                    z: 1 * P(C) == P(C) = ring
+                    z2: P(A) * P(C) == 1 * P(C) = by(auto, p2)
+                    fin: P(A & C) == P(A) * P(C) = linarith(p1, z, z2)
+            ind: implies(A in F, P(A & {w for w in a if X(w) <= c}) == P(A) * P({w for w in a if X(w) <= c})) = auto
+    return L.cond_expect_indep(x, sF, sub, ind)
+
+@theorem(theory='measures')
+def cond_martingale_step(M: Set[Set[a]], P: "'a set ⇒ real", F: Fn[nat, Set[Set[a]]], X: Fn[nat, a, real]):
+    "A martingale is its own conditional expectation one step later."
+    h = given(martingale(M, P, F, X))
+    show(all(has_cond_expect(M, M, P, F(n), X(Suc(n)), X(n)) for n in nat))
+    d = L.martingale_def(h)
+    fl = L.conjD1(d)
+    rv = L.conjD1(L.conjD2(d))
+    ex = L.conjD1(L.conjD2(L.conjD2(d)))
+    st = L.conjD2(L.conjD2(L.conjD2(d)))
+    for n in nat:
+        s: sigma_algebra(F(n)) = L.filtration_sigma(fl)
+        for A in sets:
+            if A in F(n):
+                hA: A in F(n)
+                am: A in M = L.filtration_sub(fl, hA)
+            sub: implies(A in F(n), A in M) = auto
+        e1: any(has_expect(M, P, X(n), r) for r in real) = ex
+        e2: any(has_expect(M, P, X(Suc(n)), r) for r in real) = ex
+        r1, x = choose(e1)
+        r2, y = choose(e2)
+        xi: has_integral_on(M, M, P, X(n), r1) and (P(Set[a].univ) == 1) = by(auto, L.has_expect_integral_on(M, P, X(n), r1), x)
+        yi: has_integral_on(M, M, P, X(Suc(n)), r2) and (P(Set[a].univ) == 1) = by(auto, L.has_expect_integral_on(M, P, X(Suc(n)), r2), y)
+        xl: has_lebesgue_integral(M, P, X(n), r1) and ((Set[a].univ in M) and (P(Set[a].univ) == 1)) = by(auto, L.has_expect_lebesgue(M, P, X(n), r1), x)
+        tail = L.conjD2(xl)
+        rn: random_var(F(n), X(n)) = rv
+        sp = L.expect_space(x)
+        for A in sets:
+            for r in real:
+                if (A in F(n)) and has_lebesgue_integral(M, P, lambda w: X(Suc(n), w) if w in A else 0, r):
+                    hh: (A in F(n)) and has_lebesgue_integral(M, P, lambda w: X(Suc(n), w) if w in A else 0, r)
+                    hA: A in F(n) = L.conjD1(hh)
+                    hr: has_lebesgue_integral(M, P, lambda w: X(Suc(n), w) if w in A else 0, r) = L.conjD2(hh)
+                    am: A in M = L.filtration_sub(fl, hA)
+                    t, ht = choose(L.expect_restrict(x, am))
+                    u: has_expect(M, P, lambda w: X(Suc(n), w) if w in A else 0, t) = by(st, hA, ht)
+                    te: r == t = L.cond_expect_value_of(u, hr, sp, tail)
+                    tl: has_lebesgue_integral(M, P, lambda w: X(n, w) if w in A else 0, t) and ((Set[a].univ in M) and (P(Set[a].univ) == 1)) = by(auto, L.has_expect_lebesgue(M, P, lambda w: X(n, w) if w in A else 0, t), ht)
+                    t1: has_lebesgue_integral(M, P, lambda w: X(n, w) if w in A else 0, t) = L.conjD1(tl)
+                    fin: has_lebesgue_integral(M, P, lambda w: X(n, w) if w in A else 0, r) = by(te, t1)
+                al: implies(A in F(n), implies(has_lebesgue_integral(M, P, lambda w: X(Suc(n), w) if w in A else 0, r),
+                    has_lebesgue_integral(M, P, lambda w: X(n, w) if w in A else 0, r))) = auto
+        r: has_cond_expect(M, M, P, F(n), X(Suc(n)), X(n)) = L.cond_expect_intro(s, sub, L.conjD1(yi), L.conjD1(xi), rn, al)
+
+@theorem(theory='measures')
+def martingale_cond_expect(M: Set[Set[a]], P: "'a set ⇒ real", F: Fn[nat, Set[Set[a]]], X: Fn[nat, a, real]):
+    "Martingales in terms of conditional expectations."
+    show(martingale(M, P, F, X) == (filtration(M, F) and all(random_var(F(n), X(n)) for n in nat)
+         and all(any(has_expect(M, P, X(n), r) for r in real) for n in nat)
+         and all(has_cond_expect(M, M, P, F(n), X(Suc(n)), X(n)) for n in nat)))
+    R = (filtration(M, F) and all(random_var(F(n), X(n)) for n in nat)
+         and all(any(has_expect(M, P, X(n), r) for r in real) for n in nat)
+         and all(has_cond_expect(M, M, P, F(n), X(Suc(n)), X(n)) for n in nat))
+    md: martingale(M, P, F, X) == (filtration(M, F) and all(random_var(F(n), X(n)) for n in nat)
+        and all(any(has_expect(M, P, X(n), r) for r in real) for n in nat)
+        and all(implies(A in F(n), implies(has_expect(M, P, lambda w: X(n, w) if w in A else 0, r),
+            has_expect(M, P, lambda w: X(Suc(n), w) if w in A else 0, r))) for n in nat for A in sets for r in real)) = L.martingale_def
+    if martingale(M, P, F, X):
+        h: martingale(M, P, F, X)
+        cs = L.cond_martingale_step(h)
+        d = L.martingale_def(h)
+        one: R = by(auto, L.conjD1(d), L.conjD1(L.conjD2(d)), L.conjD1(L.conjD2(L.conjD2(d))), cs)
+    if filtration(M, F) and all(random_var(F(n), X(n)) for n in nat) and all(any(has_expect(M, P, X(n), r) for r in real) for n in nat) and all(has_cond_expect(M, M, P, F(n), X(Suc(n)), X(n)) for n in nat):
+        y: filtration(M, F) and all(random_var(F(n), X(n)) for n in nat) and all(any(has_expect(M, P, X(n), r) for r in real) for n in nat) and all(has_cond_expect(M, M, P, F(n), X(Suc(n)), X(n)) for n in nat)
+        fl = L.conjD1(y)
+        rv = L.conjD1(L.conjD2(y))
+        ex = L.conjD1(L.conjD2(L.conjD2(y)))
+        cs = L.conjD2(L.conjD2(L.conjD2(y)))
+        for n in nat:
+            for A in sets:
+                for r in real:
+                    if (A in F(n)) and has_expect(M, P, lambda w: X(n, w) if w in A else 0, r):
+                        hh: (A in F(n)) and has_expect(M, P, lambda w: X(n, w) if w in A else 0, r)
+                        hA: A in F(n) = L.conjD1(hh)
+                        hr: has_expect(M, P, lambda w: X(n, w) if w in A else 0, r) = L.conjD2(hh)
+                        am: A in M = L.filtration_sub(fl, hA)
+                        e2: any(has_expect(M, P, X(Suc(n)), s) for s in real) = ex
+                        r2, x = choose(e2)
+                        t, ht = choose(L.expect_restrict(x, am))
+                        tl: has_lebesgue_integral(M, P, lambda w: X(Suc(n), w) if w in A else 0, t) and ((Set[a].univ in M) and (P(Set[a].univ) == 1)) = by(auto, L.has_expect_lebesgue(M, P, lambda w: X(Suc(n), w) if w in A else 0, t), ht)
+                        c: has_cond_expect(M, M, P, F(n), X(Suc(n)), X(n)) = cs
+                        cp = L.cond_expect_parts(c)
+                        v = L.conjD2(L.conjD2(L.conjD2(L.conjD2(L.conjD2(cp)))))
+                        g: has_lebesgue_integral(M, P, lambda w: X(n, w) if w in A else 0, t) = by(v, hA, L.conjD1(tl))
+                        sp = L.expect_space(x)
+                        te: t == r = L.cond_expect_value_of(hr, g, sp, L.conjD2(tl))
+                        fin: has_expect(M, P, lambda w: X(Suc(n), w) if w in A else 0, r) = by(te, ht)
+                    al: implies(A in F(n), implies(has_expect(M, P, lambda w: X(n, w) if w in A else 0, r),
+                        has_expect(M, P, lambda w: X(Suc(n), w) if w in A else 0, r))) = auto
+        two: martingale(M, P, F, X) = by(auto, md, fl, rv, ex, al)
+    return by(auto, one, two)
+
+@theorem(theory='measures')
+def cond_martingale_self(M: Set[Set[a]], P: "'a set ⇒ real", F: Fn[nat, Set[Set[a]]], X: Fn[nat, a, real], k: nat):
+    "Each value of a martingale is its own conditional expectation."
+    h = given(martingale(M, P, F, X))
+    show(has_cond_expect(M, M, P, F(k), X(k), X(k)))
+    d = L.martingale_def(h)
+    fl = L.conjD1(d)
+    rv = L.conjD1(L.conjD2(d))
+    ex = L.conjD1(L.conjD2(L.conjD2(d)))
+    s: sigma_algebra(F(k)) = L.filtration_sigma(fl)
+    for A in sets:
+        if A in F(k):
+            hA: A in F(k)
+            am: A in M = L.filtration_sub(fl, hA)
+        sub: implies(A in F(k), A in M) = auto
+    e1: any(has_expect(M, P, X(k), r) for r in real) = ex
+    r1, x = choose(e1)
+    xi: has_integral_on(M, M, P, X(k), r1) and (P(Set[a].univ) == 1) = by(auto, L.has_expect_integral_on(M, P, X(k), r1), x)
+    rk: random_var(F(k), X(k)) = rv
+    return L.cond_expect_self(s, sub, L.conjD1(xi), rk)
+
+@theorem(theory='measures')
+def martingale_later(M: Set[Set[a]], P: "'a set ⇒ real", F: Fn[nat, Set[Set[a]]], X: Fn[nat, a, real], k: nat, n: nat):
+    "A martingale is its own conditional expectation at every earlier time."
+    h, kn = given(martingale(M, P, F, X), k <= n)
+    show(has_cond_expect(M, M, P, F(k), X(n), X(k)))
+    match n:
+        case 0:
+            k0: k == 0 = linarith(kn)
+            c: has_cond_expect(M, M, P, F(k), X(k), X(k)) = L.cond_martingale_self(h)
+            r: has_cond_expect(M, M, P, F(k), X(nat(0)), X(k)) = by(k0, c)
+        case Suc(j):
+            if k <= j:
+                le: k <= j
+                ih: has_cond_expect(M, M, P, F(k), X(j), X(k)) = martingale_later(M, P, F, X, k, j)
+                cs = L.cond_martingale_step(h)
+                st: has_cond_expect(M, M, P, F(j), X(Suc(j)), X(j)) = cs
+                fl = L.conjD1(L.martingale_def(h))
+                for A in sets:
+                    if A in F(k):
+                        hA: A in F(k)
+                        fj: A in F(j) = L.filtration_later(fl, hA, le)
+                    gf: implies(A in F(k), A in F(j)) = by(auto, fj)
+                r: has_cond_expect(M, M, P, F(k), X(Suc(j)), X(k)) = L.cond_expect_tower(st, ih, gf)
+            else:
+                nle: ~(k <= j)
+                k1: k == Suc(j) = linarith(kn, nle)
+                c: has_cond_expect(M, M, P, F(k), X(k), X(k)) = L.cond_martingale_self(h)
+                r: has_cond_expect(M, M, P, F(k), X(Suc(j)), X(k)) = by(k1, c)
+
+@theorem(theory='measures')
+def martingale_of_cond_expect(M: Set[Set[a]], P: "'a set ⇒ real", F: Fn[nat, Set[Set[a]]], Z: Fn[a, real], Y: Fn[nat, a, real], z: real):
+    "The conditional expectations of an integrable variable along a filtration form a martingale."
+    x, fl, c = given(has_expect(M, P, Z, z), filtration(M, F), all(has_cond_expect(M, M, P, F(n), Z, Y(n)) for n in nat))
+    show(martingale(M, P, F, Y))
+    for n in nat:
+        cn: has_cond_expect(M, M, P, F(n), Z, Y(n)) = c
+        p = L.cond_expect_parts(cn)
+        s: sigma_algebra(F(n)) = L.conjD1(p)
+        sub: all(implies(A in F(n), A in M) for A in sets) = L.conjD1(L.conjD2(p))
+        rv: random_var(F(n), Y(n)) = L.conjD1(L.conjD2(L.conjD2(L.conjD2(L.conjD2(p)))))
+        ex: any(has_expect(M, P, Y(n), r) for r in real) = by(L.cond_expect_mean(cn, x), witness=z)
+    for n in nat:
+        cn: has_cond_expect(M, M, P, F(n), Z, Y(n)) = c
+        cs: has_cond_expect(M, M, P, F(Suc(n)), Z, Y(Suc(n))) = c
+        s: sigma_algebra(F(n)) = L.filtration_sigma(fl)
+        for A in sets:
+            if A in F(n):
+                hA: A in F(n)
+                am: A in M = L.filtration_sub(fl, hA)
+                nn: n <= Suc(n) = linarith
+                an: A in F(Suc(n)) = L.filtration_later(fl, hA, nn)
+                z2: (A in M) and (A in F(Suc(n))) = L.conjI(am, an)
+            sub: implies(A in F(n), A in M) = by(auto, z2)
+            gf: implies(A in F(n), A in F(Suc(n))) = by(auto, z2)
+        p = L.cond_expect_parts(cn)
+        q = L.cond_expect_parts(cs)
+        r1, y1 = choose(L.conjD1(L.conjD2(L.conjD2(L.conjD2(p)))))
+        r2, y2 = choose(L.conjD1(L.conjD2(L.conjD2(L.conjD2(q)))))
+        r3, zi = choose(L.conjD1(L.conjD2(L.conjD2(p))))
+        rn: random_var(F(n), Y(n)) = rv
+        v1 = L.conjD2(L.conjD2(L.conjD2(L.conjD2(L.conjD2(p)))))
+        v2 = L.conjD2(L.conjD2(L.conjD2(L.conjD2(L.conjD2(q)))))
+        o = L.conjD1(L.has_integral_on_parts(zi))
+        zl = L.conjD2(L.conjD2(L.has_integral_on_parts(zi)))
+        for A in sets:
+            for r in real:
+                if (A in F(n)) and has_lebesgue_integral(M, P, lambda w: Y(Suc(n), w) if w in A else 0, r):
+                    hh: (A in F(n)) and has_lebesgue_integral(M, P, lambda w: Y(Suc(n), w) if w in A else 0, r)
+                    hA: A in F(n) = L.conjD1(hh)
+                    hr: has_lebesgue_integral(M, P, lambda w: Y(Suc(n), w) if w in A else 0, r) = L.conjD2(hh)
+                    an: A in F(Suc(n)) = by(gf, hA)
+                    am: A in M = by(sub, hA)
+                    aM: A in measurable_sets(M) = L.measure_on_largest(o, am)
+                    t, ht = choose(L.lint_restrict(zl, aM))
+                    g: has_lebesgue_integral(M, P, lambda w: Y(Suc(n), w) if w in A else 0, t) = by(v2, an, ht)
+                    te: t == r = L.lebesgue_integral_unique(g, hr)
+                    zr: has_lebesgue_integral(M, P, lambda w: Z(w) if w in A else 0, r) = by(te, ht)
+                    fin: has_lebesgue_integral(M, P, lambda w: Y(n, w) if w in A else 0, r) = by(v1, hA, zr)
+                al: implies(A in F(n), implies(has_lebesgue_integral(M, P, lambda w: Y(Suc(n), w) if w in A else 0, r),
+                    has_lebesgue_integral(M, P, lambda w: Y(n, w) if w in A else 0, r))) = auto
+        step: has_cond_expect(M, M, P, F(n), Y(Suc(n)), Y(n)) = L.cond_expect_intro(s, sub, y2, y1, rn, al)
+    all4: filtration(M, F) and all(random_var(F(n), Y(n)) for n in nat) and all(any(has_expect(M, P, Y(n), r) for r in real) for n in nat) and all(has_cond_expect(M, M, P, F(n), Y(Suc(n)), Y(n)) for n in nat) = by(auto, fl, rv, ex, step)
+    return by(auto, L.martingale_cond_expect(M, P, F, Y), all4)
+
+@theorem(theory='measures')
+def submartingale_cond_expect(M: Set[Set[a]], P: "'a set ⇒ real", F: Fn[nat, Set[Set[a]]], X: Fn[nat, a, real], Y: Fn[nat, a, real]):
+    "Submartingales in terms of conditional expectations one step ahead."
+    c = given(all(has_cond_expect(M, M, P, F(n), X(Suc(n)), Y(n)) for n in nat))
+    show(submartingale(M, P, F, X) == (filtration(M, F) and all(random_var(F(n), X(n)) for n in nat)
+         and all(any(has_expect(M, P, X(n), r) for r in real) for n in nat)
+         and all(any((N in F(n)) and (P(N) == 0) and all(implies(~(w in N), X(n, w) <= Y(n, w)) for w in a) for N in sets) for n in nat)))
+    R = (filtration(M, F) and all(random_var(F(n), X(n)) for n in nat)
+         and all(any(has_expect(M, P, X(n), r) for r in real) for n in nat)
+         and all(any((N in F(n)) and (P(N) == 0) and all(implies(~(w in N), X(n, w) <= Y(n, w)) for w in a) for N in sets) for n in nat))
+    sd: submartingale(M, P, F, X) == (filtration(M, F) and all(random_var(F(n), X(n)) for n in nat)
+        and all(any(has_expect(M, P, X(n), r) for r in real) for n in nat)
+        and all(implies(A in F(n), implies(has_expect(M, P, lambda w: X(n, w) if w in A else 0, r),
+            implies(has_expect(M, P, lambda w: X(Suc(n), w) if w in A else 0, s), r <= s))) for n in nat for A in sets for r in real for s in real)) = L.submartingale_def
+    if submartingale(M, P, F, X):
+        h: submartingale(M, P, F, X)
+        d = L.submartingale_def(h)
+        fl = L.conjD1(d)
+        rv = L.conjD1(L.conjD2(d))
+        ex = L.conjD1(L.conjD2(L.conjD2(d)))
+        st = L.conjD2(L.conjD2(L.conjD2(d)))
+        for n in nat:
+            cn: has_cond_expect(M, M, P, F(n), X(Suc(n)), Y(n)) = c
+            p = L.cond_expect_parts(cn)
+            s: sigma_algebra(F(n)) = L.conjD1(p)
+            ry: random_var(F(n), Y(n)) = L.conjD1(L.conjD2(L.conjD2(L.conjD2(L.conjD2(p)))))
+            v = L.conjD2(L.conjD2(L.conjD2(L.conjD2(L.conjD2(p)))))
+            rn: random_var(F(n), X(n)) = rv
+            e1: any(has_expect(M, P, X(n), r) for r in real) = ex
+            r1, x = choose(e1)
+            sp = L.expect_space(x)
+            xl: has_lebesgue_integral(M, P, X(n), r1) and ((Set[a].univ in M) and (P(Set[a].univ) == 1)) = by(auto, L.has_expect_lebesgue(M, P, X(n), r1), x)
+            tail = L.conjD2(xl)
+            r2, y1 = choose(L.conjD1(L.conjD2(L.conjD2(L.conjD2(p)))))
+            yl = L.conjD2(L.conjD2(L.has_integral_on_parts(y1)))
+            r3, x2 = choose(L.conjD1(L.conjD2(L.conjD2(p))))
+            o = L.conjD1(L.has_integral_on_parts(x2))
+            x2l = L.conjD2(L.conjD2(L.has_integral_on_parts(x2)))
+            for A in sets:
+                if A in F(n):
+                    hA: A in F(n)
+                    am: A in M = L.filtration_sub(fl, hA)
+                    aM: A in measurable_sets(M) = L.measure_on_largest(o, am)
+                sm: implies(A in F(n), A in measurable_sets(M)) = auto
+            for A in sets:
+                for r in real:
+                    for t in real:
+                        if (A in F(n)) and has_lebesgue_integral(M, P, lambda w: X(n, w) if w in A else 0, r) and has_lebesgue_integral(M, P, lambda w: Y(n, w) if w in A else 0, t):
+                            hh: (A in F(n)) and has_lebesgue_integral(M, P, lambda w: X(n, w) if w in A else 0, r) and has_lebesgue_integral(M, P, lambda w: Y(n, w) if w in A else 0, t)
+                            hA: A in F(n) = L.conjD1(hh)
+                            hx: has_lebesgue_integral(M, P, lambda w: X(n, w) if w in A else 0, r) = L.conjD1(L.conjD2(hh))
+                            hy: has_lebesgue_integral(M, P, lambda w: Y(n, w) if w in A else 0, t) = L.conjD2(L.conjD2(hh))
+                            aM: A in measurable_sets(M) = by(sm, hA)
+                            u, hu = choose(L.lint_restrict(x2l, aM))
+                            g: has_lebesgue_integral(M, P, lambda w: Y(n, w) if w in A else 0, u) = by(v, hA, hu)
+                            tu: t == u = L.lebesgue_integral_unique(hy, g)
+                            xe0: has_lebesgue_integral(M, P, lambda w: X(n, w) if w in A else 0, r) and ((Set[a].univ in M) and (P(Set[a].univ) == 1)) = L.conjI(hx, tail)
+                            xe: has_expect(M, P, lambda w: X(n, w) if w in A else 0, r) = by(auto, L.has_expect_lebesgue(M, P, lambda w: X(n, w) if w in A else 0, r), xe0)
+                            ue0: has_lebesgue_integral(M, P, lambda w: X(Suc(n), w) if w in A else 0, u) and ((Set[a].univ in M) and (P(Set[a].univ) == 1)) = L.conjI(hu, tail)
+                            ue: has_expect(M, P, lambda w: X(Suc(n), w) if w in A else 0, u) = by(auto, L.has_expect_lebesgue(M, P, lambda w: X(Suc(n), w) if w in A else 0, u), ue0)
+                            ru: r <= u = by(st, hA, xe, ue)
+                            fin: r <= t = linarith(ru, tu)
+                        all3: implies(A in F(n), implies(has_lebesgue_integral(M, P, lambda w: X(n, w) if w in A else 0, r),
+                            implies(has_lebesgue_integral(M, P, lambda w: Y(n, w) if w in A else 0, t), r <= t))) = auto
+            xn: has_lebesgue_integral(M, P, X(n), r1) = L.conjD1(xl)
+            ae = L.lint_le_ae(s, sm, rn, ry, xn, yl, all3)
+            N, hN = choose(ae)
+            nF: N in F(n) = by(auto, hN)
+            nD: N in M = by(auto, hN)
+            nz: P(N) == 0 = by(auto, hN)
+            nl: all(implies(~(w in N), X(n, w) <= Y(n, w)) for w in a) = by(auto, hN)
+            all4: (N in F(n)) and (P(N) == 0) and all(implies(~(w in N), X(n, w) <= Y(n, w)) for w in a) = by(auto, nF, nz, nl)
+            nul: any((N in F(n)) and (P(N) == 0) and all(implies(~(w in N), X(n, w) <= Y(n, w)) for w in a) for N in sets) = by(all4, witness=N)
+        one: R = by(auto, fl, rv, ex, nul)
+    if filtration(M, F) and all(random_var(F(n), X(n)) for n in nat) and all(any(has_expect(M, P, X(n), r) for r in real) for n in nat) and all(any((N in F(n)) and (P(N) == 0) and all(implies(~(w in N), X(n, w) <= Y(n, w)) for w in a) for N in sets) for n in nat):
+        y: filtration(M, F) and all(random_var(F(n), X(n)) for n in nat) and all(any(has_expect(M, P, X(n), r) for r in real) for n in nat) and all(any((N in F(n)) and (P(N) == 0) and all(implies(~(w in N), X(n, w) <= Y(n, w)) for w in a) for N in sets) for n in nat)
+        fl = L.conjD1(y)
+        rv = L.conjD1(L.conjD2(y))
+        ex = L.conjD1(L.conjD2(L.conjD2(y)))
+        nl = L.conjD2(L.conjD2(L.conjD2(y)))
+        for n in nat:
+            for A in sets:
+                for r in real:
+                    for t in real:
+                        if (A in F(n)) and has_expect(M, P, lambda w: X(n, w) if w in A else 0, r) and has_expect(M, P, lambda w: X(Suc(n), w) if w in A else 0, t):
+                            hh: (A in F(n)) and has_expect(M, P, lambda w: X(n, w) if w in A else 0, r) and has_expect(M, P, lambda w: X(Suc(n), w) if w in A else 0, t)
+                            hA: A in F(n) = L.conjD1(hh)
+                            hx: has_expect(M, P, lambda w: X(n, w) if w in A else 0, r) = L.conjD1(L.conjD2(hh))
+                            hz: has_expect(M, P, lambda w: X(Suc(n), w) if w in A else 0, t) = L.conjD2(L.conjD2(hh))
+                            xl: has_lebesgue_integral(M, P, lambda w: X(n, w) if w in A else 0, r) and ((Set[a].univ in M) and (P(Set[a].univ) == 1)) = by(auto, L.has_expect_lebesgue(M, P, lambda w: X(n, w) if w in A else 0, r), hx)
+                            zl: has_lebesgue_integral(M, P, lambda w: X(Suc(n), w) if w in A else 0, t) and ((Set[a].univ in M) and (P(Set[a].univ) == 1)) = by(auto, L.has_expect_lebesgue(M, P, lambda w: X(Suc(n), w) if w in A else 0, t), hz)
+                            cn: has_cond_expect(M, M, P, F(n), X(Suc(n)), Y(n)) = c
+                            p = L.cond_expect_parts(cn)
+                            v = L.conjD2(L.conjD2(L.conjD2(L.conjD2(L.conjD2(p)))))
+                            g: has_lebesgue_integral(M, P, lambda w: Y(n, w) if w in A else 0, t) = by(v, hA, L.conjD1(zl))
+                            e1: any((N in F(n)) and (P(N) == 0) and all(implies(~(w in N), X(n, w) <= Y(n, w)) for w in a) for N in sets) = nl
+                            N, hN = choose(e1)
+                            nF: N in F(n) = by(auto, hN)
+                            nD: N in M = L.filtration_sub(fl, nF)
+                            nz: P(N) == 0 = by(auto, hN)
+                            le: all(implies(~(w in N), X(n, w) <= Y(n, w)) for w in a) = by(auto, hN)
+                            for w in a:
+                                if ~(w in N):
+                                    no: ~(w in N)
+                                    l: X(n, w) <= Y(n, w) = by(le, no)
+                                    if w in A:
+                                        k: w in A
+                                        c1: (X(n, w) if w in A else 0) == X(n, w) = L.if_P1(k)
+                                        c2: (Y(n, w) if w in A else 0) == Y(n, w) = L.if_P1(k)
+                                        pt: (X(n, w) if w in A else 0) <= (Y(n, w) if w in A else 0) = linarith(c1, c2, l)
+                                    else:
+                                        k: ~(w in A)
+                                        c1: (X(n, w) if w in A else 0) == 0 = L.if_not_P1(k)
+                                        c2: (Y(n, w) if w in A else 0) == 0 = L.if_not_P1(k)
+                                        pt: (X(n, w) if w in A else 0) <= (Y(n, w) if w in A else 0) = linarith(c1, c2)
+                                o: implies(~(w in N), (X(n, w) if w in A else 0) <= (Y(n, w) if w in A else 0)) = auto
+                            fin: r <= t = L.lint_ae_le(nD, nz, L.conjD1(xl), g, o)
+                        all3: implies(A in F(n), implies(has_expect(M, P, lambda w: X(n, w) if w in A else 0, r),
+                            implies(has_expect(M, P, lambda w: X(Suc(n), w) if w in A else 0, t), r <= t))) = auto
+        two: submartingale(M, P, F, X) = by(auto, sd, fl, rv, ex, all3)
+    return by(auto, one, two)
+
+@theorem(theory='measures')
+def cond_count_finite(S: Fn[nat, Set[nat]], T: Fn[nat, Set[nat]], k: nat):
+    z, un, dj, fin = given(T(0) == Set[nat](), all(T(j) | S(j) == T(Suc(j)) for j in nat),
+        all(T(j) & S(j) == Set[nat]() for j in nat), all(finite(S(j)) for j in nat))
+    show(finite(T(k)) and (real(card(T(k))) == psum(lambda n: real(card(S(n))), k)))
+    match k:
+        case 0:
+            fe: finite(Set[nat]()) = L.finite_empty
+            a1: finite(T(0)) = by(z, fe)
+            c0: card(Set[nat]()) == 0 = L.card_empty
+            c1: card(T(0)) == 0 = by(z, c0)
+            p0: psum(lambda n: real(card(S(n))), 0) == 0 = L.psum_def_1
+            rc: real(card(T(0))) == real(nat(0)) = by(auto, c1)
+            za: real(nat(0)) + real(nat(0)) == real(nat(0) + nat(0)) = L.real_of_nat_add
+            zb: nat(0) + nat(0) == nat(0) = auto
+            zc: real(nat(0)) + real(nat(0)) == real(nat(0)) = by(za, zb)
+            a2: real(card(T(0))) == psum(lambda n: real(card(S(n))), 0) = linarith(rc, zc, p0)
+            r: finite(T(nat(0))) and (real(card(T(nat(0)))) == psum(lambda n: real(card(S(n))), nat(0))) = L.conjI(a1, a2)
+        case Suc(j):
+            ih = cond_count_finite(S, T, j)
+            ft: finite(T(j)) = L.conjD1(ih)
+            fs: finite(S(j)) = fin
+            fu0: finite(T(j) | S(j)) = L.finite_union_imp(ft, fs)
+            u: T(j) | S(j) == T(j + 1) = un
+            d: T(j) & S(j) == Set[nat]() = dj
+            fu: finite(T(j + 1)) = by(u, fu0)
+            cu: card(T(j)) + card(S(j)) == card(T(j + 1)) = L.card_union_eq(fu, d, u)
+            ca: real(card(T(j))) + real(card(S(j))) == real(card(T(j)) + card(S(j))) = L.real_of_nat_add
+            cb: real(card(T(j)) + card(S(j))) == real(card(T(j + 1))) = by(auto, cu)
+            sj: j + 1 == Suc(j) = auto
+            ps0: psum(lambda n: real(card(S(n))), Suc(j)) == psum(lambda n: real(card(S(n))), j) + real(card(S(j))) = L.psum_def_2
+            ps: psum(lambda n: real(card(S(n))), j + 1) == psum(lambda n: real(card(S(n))), j) + real(card(S(j))) = by(sj, ps0)
+            ic: real(card(T(j))) == psum(lambda n: real(card(S(n))), j) = L.conjD2(ih)
+            a2: real(card(T(j + 1))) == psum(lambda n: real(card(S(n))), j + 1) = linarith(ca, cb, ps, ic)
+            r: finite(T(j + 1)) and (real(card(T(j + 1))) == psum(lambda n: real(card(S(n))), j + 1)) = L.conjI(fu, a2)
+
+@theorem(theory='measures')
+def cond_count_additive(S: Fn[nat, Set[nat]], b: real):
+    "Counting is countably additive."
+    hS, dj, bd = given(all(finite(S(n)) for n in nat), all(implies((w in S(i)) and (w in S(j)), i == j) for i in nat for j in nat for w in nat),
+        all(psum(lambda n: real(card(S(n))), k) <= b for k in nat))
+    show(finite({w for w in nat if any(w in S(n) for n in nat)})
+         and seq_lim(psum(lambda n: real(card(S(n)))), real(card({w for w in nat if any(w in S(n) for n in nat)}))))
+
+    def T(k: nat):
+        return {w for w in nat if any((n < k) and (w in S(n)) for n in nat)}
+
+    for k in nat:
+        for w in nat:
+            mt: (w in T(k)) == any((n < k) and (w in S(n)) for n in nat) = L.member_collect
+            mt1: (w in T(Suc(k))) == any((n < Suc(k)) and (w in S(n)) for n in nat) = L.member_collect
+            st: any((n < Suc(k)) and (w in S(n)) for n in nat) == (any((n < k) and (w in S(n)) for n in nat) or (w in S(k))) = L.measure_ex_below_step(Q=lambda n: w in S(n), n=k)
+            mu: (w in T(k) | S(k)) == ((w in T(k)) or (w in S(k))) = L.member_union_iff
+            un: (w in T(k) | S(k)) == (w in T(Suc(k))) = by(auto, mu, mt, mt1, st)
+            mi: (w in T(k) & S(k)) == ((w in T(k)) and (w in S(k))) = L.member_inter_iff
+            if (w in T(k)) and (w in S(k)):
+                both: (w in T(k)) and (w in S(k))
+                ex: any((n < k) and (w in S(n)) for n in nat) = by(auto, mt, both)
+                j, hj = choose(ex)
+                jk: j < k = L.conjD1(hj)
+                wj: w in S(j) = L.conjD2(hj)
+                wk: w in S(k) = L.conjD2(both)
+                two: (w in S(j)) and (w in S(k)) = L.conjI(wj, wk)
+                e: j == k = by(dj, two)
+                bad: False = linarith(jk, e)
+            nb: ~(w in T(k) & S(k)) = by(auto, mi, bad)
+            ne: ~(w in Set[nat]()) = L.member_empty
+            inter: (w in T(k) & S(k)) == (w in Set[nat]()) = by(auto, nb, ne)
+        uq: T(k) | S(k) == T(Suc(k)) = L.member_ext(un)
+        iq: T(k) & S(k) == Set[nat]() = L.member_ext(inter)
+    for w in nat:
+        mt0: (w in T(0)) == any((n < 0) and (w in S(n)) for n in nat) = L.member_collect
+        if any((n < 0) and (w in S(n)) for n in nat):
+            ex: any((n < 0) and (w in S(n)) for n in nat)
+            j, hj = choose(ex)
+            j0: j < 0 = L.conjD1(hj)
+            bad: False = linarith(j0)
+        ne: ~(w in Set[nat]()) = L.member_empty
+        e0: (w in T(0)) == (w in Set[nat]()) = by(auto, mt0, bad, ne)
+    t0: T(0) == Set[nat]() = L.member_ext(e0)
+    for k in nat:
+        fc = L.cond_count_finite(t0, uq, iq, hS, T=lambda n: T(n), k=k)
+        both: finite(T(k)) and (real(card(T(k))) == psum(lambda n: real(card(S(n))), k)) = fc
+        ft: finite(T(k)) = L.conjD1(both)
+        ct: real(card(T(k))) == psum(lambda n: real(card(S(n))), k) = L.conjD2(both)
+        pb: psum(lambda n: real(card(S(n))), k) <= b = bd
+        cb: real(card(T(k))) <= b = linarith(ct, pb)
+    N0, hN = choose(L.real_arch_simple(x=b))
+    for k in nat:
+        cbk: real(card(T(k))) <= b = cb
+        cn: real(card(T(k))) <= real(N0) = linarith(cbk, hN)
+        le0: card(T(k)) <= N0 = by(L.real_of_nat_le, cn)
+    least = L.first_index(le0, Q=lambda j: all(card(T(k)) <= j for k in nat), n=N0)
+    j, hj = choose(least)
+    top: all(card(T(k)) <= j for k in nat) = L.conjD1(hj)
+    low: ~any((i < j) and all(card(T(k)) <= i for k in nat) for i in nat) = L.conjD2(hj)
+    if ~any(card(T(k)) == j for k in nat):
+        none: ~any(card(T(k)) == j for k in nat)
+        if j == 0:
+            z: j == 0
+            c0: card(T(0)) <= j = top
+            c1: card(T(0)) == j = linarith(c0, z)
+            ex: any(card(T(k)) == j for k in nat) = by(c1, witness=nat(0))
+            bad: False = by(auto, ex, none)
+        else:
+            nz: ~(j == 0)
+            for k in nat:
+                le: card(T(k)) <= j = top
+                if card(T(k)) == j:
+                    e: card(T(k)) == j
+                    ex: any(card(T(k)) == j for k in nat) = by(e, witness=k)
+                    bad1: False = by(auto, ex, none)
+                ne: ~(card(T(k)) == j) = by(auto, bad1)
+                lt: card(T(k)) <= j - 1 = linarith(le, ne)
+            lj: j - 1 < j = linarith(nz)
+            w1: (j - 1 < j) and all(card(T(k)) <= j - 1 for k in nat) = L.conjI(lj, lt)
+            ex: any((i < j) and all(card(T(k)) <= i for k in nat) for i in nat) = by(w1, witness=j - 1)
+            bad: False = by(auto, ex, low)
+    att: any(card(T(k)) == j for k in nat) = by(auto, bad)
+    K, hK = choose(att)
+    for k in nat:
+        if K <= k:
+            kk: K <= k
+            for w in nat:
+                m1: (w in T(K)) == any((n < K) and (w in S(n)) for n in nat) = L.member_collect
+                m2: (w in T(k)) == any((n < k) and (w in S(n)) for n in nat) = L.member_collect
+                if w in T(K):
+                    i1: w in T(K)
+                    ex: any((n < K) and (w in S(n)) for n in nat) = by(auto, m1, i1)
+                    i, hi = choose(ex)
+                    il: i < K = L.conjD1(hi)
+                    ik: i < k = linarith(il, kk)
+                    hw: (i < k) and (w in S(i)) = L.conjI(ik, L.conjD2(hi))
+                    ex2: any((n < k) and (w in S(n)) for n in nat) = by(hw, witness=i)
+                    i2: w in T(k) = by(auto, m2, ex2)
+                inc: implies(w in T(K), w in T(k)) = auto
+            sub: subset(T(K), T(k)) = by(L.subset_def, inc)
+            fk: finite(T(k)) = ft
+            c1: card(T(K)) <= card(T(k)) = L.card_subset(sub, fk)
+            c2: card(T(k)) <= j = top
+            ce: card(T(K)) == card(T(k)) = linarith(c1, c2, hK)
+            same: T(K) == T(k) = L.card_subset_eq(fk, sub, ce)
+    U = {w for w in nat if any(w in S(n) for n in nat)}
+    for w in nat:
+        mu: (w in U) == any(w in S(n) for n in nat) = L.member_collect
+        mk: (w in T(K)) == any((n < K) and (w in S(n)) for n in nat) = L.member_collect
+        if w in U:
+            iu: w in U
+            ex: any(w in S(n) for n in nat) = by(auto, mu, iu)
+            i, hi = choose(ex)
+            big = K + Suc(i)
+            ib: i < K + Suc(i) = linarith
+            kb: K <= K + Suc(i) = linarith
+            mb: (w in T(K + Suc(i))) == any((n < K + Suc(i)) and (w in S(n)) for n in nat) = L.member_collect
+            hw: (i < K + Suc(i)) and (w in S(i)) = L.conjI(ib, hi)
+            ex2: any((n < K + Suc(i)) and (w in S(n)) for n in nat) = by(hw, witness=i)
+            inb: w in T(K + Suc(i)) = by(auto, mb, ex2)
+            sm: T(K) == T(K + Suc(i)) = by(same, kb)
+            ink: w in T(K) = by(sm, inb)
+        if w in T(K):
+            ik: w in T(K)
+            ex: any((n < K) and (w in S(n)) for n in nat) = by(auto, mk, ik)
+            i, hi = choose(ex)
+            wi: w in S(i) = L.conjD2(hi)
+            ex2: any(w in S(n) for n in nat) = by(wi, witness=i)
+            inu: w in U = by(auto, mu, ex2)
+        eq: (w in U) == (w in T(K)) = by(auto, ink, inu)
+    ue: U == T(K) = L.member_ext(eq)
+    fk: finite(T(K)) = ft
+    fu: finite(U) = by(ue, fk)
+    for k in nat:
+        if K <= k:
+            kk: K <= k
+            ct2: real(card(T(k))) == psum(lambda n: real(card(S(n))), k) = ct
+            sm: T(K) == T(k) = by(same, kk)
+            ue2: U == T(k) = by(ue, sm)
+            ev: psum(lambda n: real(card(S(n))), k) == real(card(U)) = by(ue2, ct2)
+    lim: seq_lim(psum(lambda n: real(card(S(n)))), real(card(U))) = L.seq_lim_eventually(ev)
+    return L.conjI(fu, lim)
+
+@theorem(theory='measures')
+def cond_none_mem(A: Set[nat]):
+    show((A in {A for A in nsets if all(implies(~(w == 0), (w in A) == (nat(1) in A)) for w in nat)}) == all(implies(~(w == 0), (w in A) == (nat(1) in A)) for w in nat))
+    return L.member_collect
+
+@theorem(theory='measures')
+def cond_none_univ(n: nat):
+    show(Set[nat].univ in {A for A in nsets if all(implies(~(w == 0), (w in A) == (nat(1) in A)) for w in nat)})
+    F = {A for A in nsets if all(implies(~(w == 0), (w in A) == (nat(1) in A)) for w in nat)}
+    for w in nat:
+        a: w in Set[nat].univ = L.member_univ
+        b: nat(1) in Set[nat].univ = L.member_univ
+        i: implies(~(w == 0), (w in Set[nat].univ) == (nat(1) in Set[nat].univ)) = by(auto, a, b)
+    k: (Set[nat].univ in F) == all(implies(~(w == 0), (w in Set[nat].univ) == (nat(1) in Set[nat].univ)) for w in nat) = L.member_collect
+    return by(auto, k, i)
+
+@theorem(theory='measures')
+def cond_none_compl(A: Set[nat]):
+    show(implies(A in {A for A in nsets if all(implies(~(w == 0), (w in A) == (nat(1) in A)) for w in nat)}, diff(Set[nat].univ, A) in {A for A in nsets if all(implies(~(w == 0), (w in A) == (nat(1) in A)) for w in nat)}))
+    F = {A for A in nsets if all(implies(~(w == 0), (w in A) == (nat(1) in A)) for w in nat)}
+    B = diff(Set[nat].univ, A)
+    if A in F:
+        h: A in F
+        k: (A in F) == all(implies(~(w == 0), (w in A) == (nat(1) in A)) for w in nat) = L.member_collect
+        al: all(implies(~(w == 0), (w in A) == (nat(1) in A)) for w in nat) = by(auto, k, h)
+        for w in nat:
+            d1: (w in B) == ((w in Set[nat].univ) and ~(w in A)) = L.member_diff
+            d2: (nat(1) in B) == ((nat(1) in Set[nat].univ) and ~(nat(1) in A)) = L.member_diff
+            u1: w in Set[nat].univ = L.member_univ
+            u2: nat(1) in Set[nat].univ = L.member_univ
+            if ~(w == 0):
+                nz: ~(w == 0)
+                e: (w in A) == (nat(1) in A) = by(al, nz)
+                q: (w in B) == (nat(1) in B) = by(auto, d1, d2, u1, u2, e)
+            i: implies(~(w == 0), (w in B) == (nat(1) in B)) = auto
+        k2: (B in F) == all(implies(~(w == 0), (w in B) == (nat(1) in B)) for w in nat) = L.member_collect
+        r: B in F = by(auto, k2, i)
+    return by(auto, r)
+
+@theorem(theory='measures')
+def cond_none_union(S: Fn[nat, Set[nat]]):
+    show(implies(all(S(n) in {A for A in nsets if all(implies(~(w == 0), (w in A) == (nat(1) in A)) for w in nat)} for n in nat), {w for w in nat if any(w in S(n) for n in nat)} in {A for A in nsets if all(implies(~(w == 0), (w in A) == (nat(1) in A)) for w in nat)}))
+    F = {A for A in nsets if all(implies(~(w == 0), (w in A) == (nat(1) in A)) for w in nat)}
+    U = {w for w in nat if any(w in S(n) for n in nat)}
+    if all(S(n) in F for n in nat):
+        h: all(S(n) in F for n in nat)
+        for n in nat:
+            sF: S(n) in F = h
+            k: (S(n) in F) == all(implies(~(w == 0), (w in S(n)) == (nat(1) in S(n))) for w in nat) = L.member_collect
+            al: all(implies(~(w == 0), (w in S(n)) == (nat(1) in S(n))) for w in nat) = by(auto, k, sF)
+        for w in nat:
+            mu: (w in U) == any(w in S(n) for n in nat) = L.member_collect
+            mu1: (nat(1) in U) == any(nat(1) in S(n) for n in nat) = L.member_collect
+            if ~(w == 0):
+                nz: ~(w == 0)
+                for n in nat:
+                    e: (w in S(n)) == (nat(1) in S(n)) = by(al, nz)
+                if any(w in S(n) for n in nat):
+                    ex: any(w in S(n) for n in nat)
+                    j, hj = choose(ex)
+                    ej: (w in S(j)) == (nat(1) in S(j)) = e
+                    o1: nat(1) in S(j) = by(auto, ej, hj)
+                    ex1: any(nat(1) in S(n) for n in nat) = by(o1, witness=j)
+                if any(nat(1) in S(n) for n in nat):
+                    ex2: any(nat(1) in S(n) for n in nat)
+                    i, hi = choose(ex2)
+                    ei: (w in S(i)) == (nat(1) in S(i)) = e
+                    o2: w in S(i) = by(auto, ei, hi)
+                    ex3: any(w in S(n) for n in nat) = by(o2, witness=i)
+                q: (w in U) == (nat(1) in U) = by(auto, mu, mu1, ex1, ex3)
+            i: implies(~(w == 0), (w in U) == (nat(1) in U)) = auto
+        k2: (U in F) == all(implies(~(w == 0), (w in U) == (nat(1) in U)) for w in nat) = L.member_collect
+        r: U in F = by(auto, k2, i)
+    return by(auto, r)
+
+@theorem(theory='measures')
+def cond_none_infinite(E: Set[nat]):
+    f, inc = given(finite(E), all(implies(~(w == 0), w in E) for w in nat))
+    show(False)
+    Z = insert(nat(0), Set[nat]())
+    fe: finite(Set[nat]()) = L.finite_empty
+    fz: finite(Z) = L.finite_insert(fe)
+    fu: finite(E | Z) = L.finite_union_imp(f, fz)
+    for w in nat:
+        mu: (w in E | Z) == ((w in E) or (w in Z)) = L.member_union_iff
+        mz: (w in Z) == ((w == 0) or (w in Set[nat]())) = L.member_insert
+        u: w in Set[nat].univ = L.member_univ
+        if ~(w == 0):
+            nz: ~(w == 0)
+            i: w in E = by(inc, nz)
+            a: w in E | Z = by(auto, mu, i)
+        else:
+            z: w == 0 = auto
+            iz: w in Z = by(auto, mz, z)
+            a: w in E | Z = by(auto, mu, iz)
+        eq: (w in E | Z) == (w in Set[nat].univ) = by(auto, a, u)
+    q: E | Z == Set[nat].univ = L.member_ext(eq)
+    fin: finite(Set[nat].univ) = by(q, fu)
+    inf: infinite(Set[nat].univ) = L.nat_infinite
+    nf: ~finite(Set[nat].univ) = by(L.infinite_def, inf)
+    return by(auto, fin, nf)
+
+@theorem(theory='measures')
+def cond_expect_none(c0: real):
+    "Why every set of F is tested: for counting on nat and F = {{}, {0}, the rest, everything} the indicator of 1 has no conditional expectation."
+    D = {A for A in nsets if finite(A)}
+
+    def m(A: Set[nat]):
+        return real(card(A))
+
+    F = {A for A in nsets if all(implies(~(w == 0), (w in A) == (nat(1) in A)) for w in nat)}
+    A1 = insert(nat(1), Set[nat]())
+
+    def X(w: nat):
+        return real(1) if w in A1 else 0
+
+    show(measure_on(Set[Set[nat]].univ, D, lambda A: m(A)) and sigma_algebra(F)
+         and has_integral_on(Set[Set[nat]].univ, D, lambda A: m(A), lambda w: X(w), 1)
+         and ~any(has_cond_expect(Set[Set[nat]].univ, D, lambda A: m(A), F, lambda w: X(w), Y) for Y in nfuns))
+    for A in nsets:
+        mD: (A in D) == finite(A) = L.member_collect
+        mF: (A in F) == all(implies(~(w == 0), (w in A) == (nat(1) in A)) for w in nat) = L.member_collect
+        mM: A in Set[Set[nat]].univ = L.member_univ
+    fe: finite(Set[nat]()) = L.finite_empty
+    eD: Set[nat]() in D = by(auto, mD, fe)
+    c0e: card(Set[nat]()) == 0 = L.card_empty
+    me0: m(Set[nat]()) == real(nat(0)) = by(auto, c0e)
+    za: real(nat(0)) + real(nat(0)) == real(nat(0) + nat(0)) = L.real_of_nat_add
+    zb: nat(0) + nat(0) == nat(0) = auto
+    zc: real(nat(0)) + real(nat(0)) == real(nat(0)) = by(za, zb)
+    me: m(Set[nat]()) == 0 = linarith(zc, me0)
+    for A in nsets:
+        nn: 0 <= m(A) = L.real_pos
+        pos: implies(A in D, 0 <= m(A)) = auto
+    for A in nsets:
+        for B in nsets:
+            if (A in D) and (B in D):
+                both: (A in D) and (B in D)
+                aD: A in D = L.conjD1(both)
+                fa: finite(A) = by(auto, mD, aD)
+                fd: finite(diff(A, B)) = L.finite_diff(fa)
+                r: diff(A, B) in D = by(auto, mD, fd)
+            df: implies(A in D, implies(B in D, diff(A, B) in D)) = auto
+    for S in nsetseqs:
+        if all(S(n) in D for n in nat):
+            hS: all(S(n) in D for n in nat)
+            if all(implies((w in S(i)) and (w in S(j)), i == j) for i in nat for j in nat for w in nat):
+                dj: all(implies((w in S(i)) and (w in S(j)), i == j) for i in nat for j in nat for w in nat)
+                if any(all(psum(lambda n: m(S(n)), k) <= b for k in nat) for b in real):
+                    ex: any(all(psum(lambda n: m(S(n)), k) <= b for k in nat) for b in real)
+                    b, hb = choose(ex)
+                    for n in nat:
+                        sD: S(n) in D = hS
+                        fs: finite(S(n)) = by(auto, mD, sD)
+                    for k in nat:
+                        bk: psum(lambda n: real(card(S(n))), k) <= b = hb
+                    ca = L.cond_count_additive(fs, dj, bk)
+                    uD: {w for w in nat if any(w in S(n) for n in nat)} in D = by(auto, mD, L.conjD1(ca))
+                    lim: seq_lim(psum(lambda n: m(S(n))), m({w for w in nat if any(w in S(n) for n in nat)})) = L.conjD2(ca)
+                    res: ({w for w in nat if any(w in S(n) for n in nat)} in D) and seq_lim(psum(lambda n: m(S(n))), m({w for w in nat if any(w in S(n) for n in nat)})) = L.conjI(uD, lim)
+                i2: implies(any(all(psum(lambda n: m(S(n)), k) <= b for k in nat) for b in real), ({w for w in nat if any(w in S(n) for n in nat)} in D) and seq_lim(psum(lambda n: m(S(n))), m({w for w in nat if any(w in S(n) for n in nat)}))) = auto
+            i1: implies(all(implies((w in S(i)) and (w in S(j)), i == j) for i in nat for j in nat for w in nat), implies(any(all(psum(lambda n: m(S(n)), k) <= b for k in nat) for b in real), ({w for w in nat if any(w in S(n) for n in nat)} in D) and seq_lim(psum(lambda n: m(S(n))), m({w for w in nat if any(w in S(n) for n in nat)})))) = auto
+        add: implies(all(S(n) in D for n in nat), implies(all(implies((w in S(i)) and (w in S(j)), i == j) for i in nat for j in nat for w in nat), implies(any(all(psum(lambda n: m(S(n)), k) <= b for k in nat) for b in real), ({w for w in nat if any(w in S(n) for n in nat)} in D) and seq_lim(psum(lambda n: m(S(n))), m({w for w in nat if any(w in S(n) for n in nat)}))))) = auto
+    g: is_measure(D, lambda A: m(A)) = by(L.is_measure_def, eD, me, pos, df, add)
+    uM: Set[nat].univ in Set[Set[nat]].univ = L.member_univ
+    for A in nsets:
+        co: diff(Set[nat].univ, A) in Set[Set[nat]].univ = L.member_univ
+        cm: implies(A in Set[Set[nat]].univ, diff(Set[nat].univ, A) in Set[Set[nat]].univ) = auto
+    for S in nsetseqs:
+        ui: {w for w in nat if any(w in S(n) for n in nat)} in Set[Set[nat]].univ = L.member_univ
+        um: implies(all(S(n) in Set[Set[nat]].univ for n in nat), {w for w in nat if any(w in S(n) for n in nat)} in Set[Set[nat]].univ) = auto
+    sM: sigma_algebra(Set[Set[nat]].univ) = by(L.sigma_algebra_def, uM, cm, um)
+    for A in nsets:
+        sub: implies(A in D, A in Set[Set[nat]].univ) = auto
+        for B in nsets:
+            if (A in Set[Set[nat]].univ) and (B in D):
+                both: (A in Set[Set[nat]].univ) and (B in D)
+                bD: B in D = L.conjD2(both)
+                fb: finite(B) = by(auto, mD, bD)
+                for w in nat:
+                    mi: (w in A & B) == ((w in A) and (w in B)) = L.member_inter_iff
+                    inc: implies(w in A & B, w in B) = by(auto, mi)
+                ss: subset(A & B, B) = by(L.subset_def, inc)
+                fi: finite(A & B) = L.finite_subset(fb, ss)
+                r: A & B in D = by(auto, mD, fi)
+            it: implies(A in Set[Set[nat]].univ, implies(B in D, A & B in D)) = auto
+    mo: measure_on(Set[Set[nat]].univ, D, lambda A: m(A)) = L.measure_on_intro(g, sM, sub, it)
+    for c in real:
+        ev: {w for w in nat if X(w) <= c} in Set[Set[nat]].univ = L.member_univ
+    rx: random_var(Set[Set[nat]].univ, lambda w: X(w)) = by(L.random_var_def, ev)
+    f1: finite(A1) = L.finite_insert(fe)
+    a1D: A1 in D = by(auto, mD, f1)
+    ne1: ~(nat(1) in Set[nat]()) = L.member_empty
+    ci: card(A1) == (card(Set[nat]()) if nat(1) in Set[nat]() else Suc(card(Set[nat]()))) = L.card_insert(fe)
+    ci2: (card(Set[nat]()) if nat(1) in Set[nat]() else Suc(card(Set[nat]()))) == Suc(card(Set[nat]())) = L.if_not_P1(ne1)
+    c1: card(A1) == nat(1) = by(auto, ci, ci2, c0e)
+    m1: m(A1) == real(nat(1)) = by(auto, c1)
+    one: real(nat(1)) == 1 = by(L.real_one_def, auto)
+    o01: 0 <= real(1) = linarith
+    ind: has_lebesgue_integral(D, lambda A: m(A), lambda w: real(1) if w in A1 else 0, 1 * m(A1)) = L.lebesgue_integral_indicator(g, a1D, o01)
+    v1: 1 * m(A1) == 1 = linarith(m1, one)
+    for w in nat:
+        xx: (real(1) if w in A1 else 0) == X(w) = L.eq_refl
+    xi: has_lebesgue_integral(D, lambda A: m(A), lambda w: X(w), 1) = L.lint_same(ind, xx, v1)
+    hx: has_integral_on(Set[Set[nat]].univ, D, lambda A: m(A), lambda w: X(w), 1) = L.has_integral_on_intro(mo, rx, xi)
+    uF: Set[nat].univ in F = L.cond_none_univ
+    for A in nsets:
+        if A in F:
+            hA: A in F
+            r: diff(Set[nat].univ, A) in F = L.cond_none_compl(hA)
+        cF: implies(A in F, diff(Set[nat].univ, A) in F) = auto
+    for S in nsetseqs:
+        if all(S(n) in F for n in nat):
+            hS2: all(S(n) in F for n in nat)
+            r: {w for w in nat if any(w in S(n) for n in nat)} in F = L.cond_none_union(hS2)
+        unF: implies(all(S(n) in F for n in nat), {w for w in nat if any(w in S(n) for n in nat)} in F) = auto
+    sF: sigma_algebra(F) = by(L.sigma_algebra_def, uF, cF, unF)
+    if any(has_cond_expect(Set[Set[nat]].univ, D, lambda A: m(A), F, lambda w: X(w), Y) for Y in nfuns):
+        ex: any(has_cond_expect(Set[Set[nat]].univ, D, lambda A: m(A), F, lambda w: X(w), Y) for Y in nfuns)
+        Y, hY = choose(ex)
+        p = L.cond_expect_parts(hY)
+        ry = L.conjD1(L.conjD2(L.conjD2(L.conjD2(L.conjD2(p)))))
+        v = L.conjD2(L.conjD2(L.conjD2(L.conjD2(L.conjD2(p)))))
+        ry2: all({w for w in nat if Y(w) <= c} in F for c in real) = by(L.random_var_def, ry)
+        for n in nat:
+            if ~(n == 0):
+                nz: ~(n == 0)
+                C = {w for w in nat if Y(w) <= Y(1)}
+                C2 = {w for w in nat if Y(w) <= Y(n)}
+                cf: C in F = ry2
+                cf2: C2 in F = ry2
+                mmC: (C in F) == all(implies(~(w == 0), (w in C) == (nat(1) in C)) for w in nat) = L.cond_none_mem
+                al: all(implies(~(w == 0), (w in C) == (nat(1) in C)) for w in nat) = by(auto, mmC, cf)
+                mmC2: (C2 in F) == all(implies(~(w == 0), (w in C2) == (nat(1) in C2)) for w in nat) = L.cond_none_mem
+                al2: all(implies(~(w == 0), (w in C2) == (nat(1) in C2)) for w in nat) = by(auto, mmC2, cf2)
+                e: (n in C) == (nat(1) in C) = by(al, nz)
+                e2: (n in C2) == (nat(1) in C2) = by(al2, nz)
+                k1: (nat(1) in C) == (Y(1) <= Y(1)) = L.member_collect
+                k2: (n in C) == (Y(n) <= Y(1)) = L.member_collect
+                k3: (n in C2) == (Y(n) <= Y(n)) = L.member_collect
+                k4: (nat(1) in C2) == (Y(1) <= Y(n)) = L.member_collect
+                r1: Y(1) <= Y(1) = L.real_le_refl
+                r2: Y(n) <= Y(n) = L.real_le_refl
+                l1: Y(n) <= Y(1) = by(auto, e, k1, k2, r1)
+                l2: Y(1) <= Y(n) = by(auto, e2, k3, k4, r2)
+                eq: Y(n) == Y(1) = linarith(l1, l2)
+            const: implies(~(n == 0), Y(n) == Y(1)) = auto
+        r2, y = choose(L.conjD1(L.conjD2(L.conjD2(L.conjD2(p)))))
+        yi = L.conjD2(L.conjD2(L.has_integral_on_parts(y)))
+        lv: level_sets(D, Y) = L.conjD1(L.conjD2(L.has_lebesgue_integral_def(yi)))
+        lv2: all(implies(0 < c, ({w for w in nat if c <= Y(w)} in D) and ({w for w in nat if Y(w) <= -c} in D)) for c in real) = by(L.level_sets_def, lv)
+        if 0 < Y(1):
+            pos1: 0 < Y(1)
+            l3: ({w for w in nat if Y(1) <= Y(w)} in D) and ({w for w in nat if Y(w) <= -Y(1)} in D) = by(lv2, pos1)
+            E = {w for w in nat if Y(1) <= Y(w)}
+            eD1: E in D = L.conjD1(l3)
+            fE: finite(E) = by(auto, mD, eD1)
+            for w in nat:
+                if ~(w == 0):
+                    nz: ~(w == 0)
+                    q: Y(w) == Y(1) = by(const, nz)
+                    le: Y(1) <= Y(w) = linarith(q)
+                    k: (w in E) == (Y(1) <= Y(w)) = L.member_collect
+                    inn: w in E = by(auto, k, le)
+                inc: implies(~(w == 0), w in E) = auto
+            bad: False = L.cond_none_infinite(fE, inc)
+        if Y(1) < 0:
+            neg1: Y(1) < 0
+            cpos: 0 < -Y(1) = linarith(neg1)
+            l3: ({w for w in nat if -Y(1) <= Y(w)} in D) and ({w for w in nat if Y(w) <= - -Y(1)} in D) = by(lv2, cpos)
+            E = {w for w in nat if Y(w) <= - -Y(1)}
+            eD1: E in D = L.conjD2(l3)
+            fE: finite(E) = by(auto, mD, eD1)
+            for w in nat:
+                if ~(w == 0):
+                    nz: ~(w == 0)
+                    q: Y(w) == Y(1) = by(const, nz)
+                    le: Y(w) <= - -Y(1) = linarith(q)
+                    k: (w in E) == (Y(w) <= - -Y(1)) = L.member_collect
+                    inn: w in E = by(auto, k, le)
+                inc: implies(~(w == 0), w in E) = auto
+            bad2: False = L.cond_none_infinite(fE, inc)
+        np: ~(0 < Y(1)) = by(auto, bad)
+        nn: ~(Y(1) < 0) = by(auto, bad2)
+        y0: Y(1) == 0 = linarith(np, nn)
+        Q = {w for w in nat if ~(w == 0)}
+        for w in nat:
+            qm: (w in Q) == ~(w == 0) = L.member_collect
+        q1: (nat(1) in Q) == ~(nat(1) == 0) = L.member_collect
+        n10: ~(nat(1) == 0) = linarith
+        in1: nat(1) in Q = by(auto, q1, n10)
+        for w in nat:
+            if ~(w == 0):
+                nz: ~(w == 0)
+                qm1: (w in Q) == ~(w == 0) = qm
+                inq: w in Q = by(auto, qm1, nz)
+                eqq: (w in Q) == (nat(1) in Q) = by(auto, inq, in1)
+            qa: implies(~(w == 0), (w in Q) == (nat(1) in Q)) = auto
+        mmQ: (Q in F) == all(implies(~(w == 0), (w in Q) == (nat(1) in Q)) for w in nat) = L.cond_none_mem
+        qF: Q in F = by(auto, mmQ, qa)
+        for w in nat:
+            mi1: (w in A1) == ((w == 1) or (w in Set[nat]())) = L.member_insert
+            ne0: ~(w in Set[nat]()) = L.member_empty
+            qm1: (w in Q) == ~(w == 0) = qm
+            if w in Q:
+                iq: w in Q
+                nz: ~(w == 0) = by(auto, qm1, iq)
+                q: Y(w) == Y(1) = by(const, nz)
+                e1: (X(w) if w in Q else 0) == X(w) = L.if_P1(iq)
+                xs: X(w) == (X(w) if w in Q else 0) = by(e1, auto)
+                e2: (Y(w) if w in Q else 0) == Y(w) = L.if_P1(iq)
+                yz: (Y(w) if w in Q else 0) == 0 = linarith(e2, q, y0)
+            else:
+                iq: ~(w in Q)
+                w0: w == 0 = by(auto, qm1, iq)
+                w1: ~(w == 1) = linarith(w0)
+                na: ~(w in A1) = by(auto, mi1, w1, ne0)
+                x0: X(w) == 0 = L.if_not_P1(na)
+                e1: (X(w) if w in Q else 0) == 0 = L.if_not_P1(iq)
+                xs: X(w) == (X(w) if w in Q else 0) = linarith(x0, e1)
+                yz: (Y(w) if w in Q else 0) == 0 = L.if_not_P1(iq)
+        r11: real(1) == 1 = L.eq_refl
+        xq: has_lebesgue_integral(D, lambda A: m(A), lambda w: X(w) if w in Q else 0, 1) = L.lint_same(xi, xs, r11)
+        yq: has_lebesgue_integral(D, lambda A: m(A), lambda w: Y(w) if w in Q else 0, 1) = by(v, qF, xq)
+        zz: has_lebesgue_integral(D, lambda A: m(A), lambda w: 0 * X(w), 0 * 1) = L.lebesgue_integral_scale(xi, c=0)
+        for w in nat:
+            z1: 0 * X(w) == 0 = ring
+            yzw: (Y(w) if w in Q else 0) == 0 = yz
+            z2: 0 * X(w) == (Y(w) if w in Q else 0) = linarith(z1, yzw)
+        z3: real(0) * 1 == 0 = ring
+        yq0: has_lebesgue_integral(D, lambda A: m(A), lambda w: Y(w) if w in Q else 0, 0) = L.lint_same(zz, z2, z3)
+        u: real(1) == 0 = L.lebesgue_integral_unique(yq, yq0)
+        bad3: False = linarith(u)
+    ne: ~any(has_cond_expect(Set[Set[nat]].univ, D, lambda A: m(A), F, lambda w: X(w), Y) for Y in nfuns) = by(auto, bad3)
+    return by(auto, mo, sF, hx, ne)
+
+NEW += [
+    ('lebesgue_integral_dominated_convergence', {'name': 'cond_expect_parts', 'ty': 'thm', 'vars': {'M': "'a set set", 'D': "'a set set", 'm': "'a set ⇒ real", 'F': "'a set set", 'X': "'a ⇒ real", 'Y': "'a ⇒ real"}, 'prop': 'has_cond_expect M D m F X Y ⟶ sigma_algebra F ∧ (∀A. A ∈ F ⟶ A ∈ M) ∧ (∃r. has_integral_on M D m X r) ∧ (∃r. has_integral_on M D m Y r) ∧ random_var F Y ∧ (∀A. ∀r. A ∈ F ⟶ has_lebesgue_integral D m (λw. if w ∈ A then X w else 0) r ⟶ has_lebesgue_integral D m (λw. if w ∈ A then Y w else 0) r)'}),
+    ('cond_expect_parts', {'name': 'cond_expect_intro', 'ty': 'thm', 'vars': {'F': "'a set set", 'M': "'a set set", 'D': "'a set set", 'm': "'a set ⇒ real", 'X': "'a ⇒ real", 'p': 'real', 'Y': "'a ⇒ real", 'q': 'real'}, 'prop': 'sigma_algebra F ⟶ (∀A. A ∈ F ⟶ A ∈ M) ⟶ has_integral_on M D m X p ⟶ has_integral_on M D m Y q ⟶ random_var F Y ⟶ (∀A. ∀r. A ∈ F ⟶ has_lebesgue_integral D m (λw. if w ∈ A then X w else 0) r ⟶ has_lebesgue_integral D m (λw. if w ∈ A then Y w else 0) r) ⟶ has_cond_expect M D m F X Y'}),
+    ('cond_expect_intro', {'name': 'lint_restrict', 'ty': 'thm', 'vars': {'D': "'a set set", 'm': "'a set ⇒ real", 'X': "'a ⇒ real", 'r': 'real', 'A': "'a set"}, 'prop': 'has_lebesgue_integral D m X r ⟶ A ∈ measurable_sets D ⟶ (∃s. has_lebesgue_integral D m (λw. if w ∈ A then X w else 0) s)'}),
+    ('lint_restrict', {'name': 'measure_null_union', 'ty': 'thm', 'vars': {'D': "'a set set", 'm': "'a set ⇒ real", 'S': "nat ⇒ 'a set", 'C': "'a set"}, 'prop': 'is_measure D m ⟶ (∀n. S n ∈ D) ⟶ (∀n. m (S n) = 0) ⟶ (∀w. w ∈ C ⟷ (∃n. w ∈ S n)) ⟶ C ∈ D ∧ m C = 0'}),
+    ('measure_null_union', {'name': 'measure_null_or', 'ty': 'thm', 'vars': {'D': "'a set set", 'm': "'a set ⇒ real", 'F': "'a set set", 'A': "'a set", 'B': "'a set"}, 'prop': 'is_measure D m ⟶ sigma_algebra F ⟶ A ∈ F ⟶ A ∈ D ⟶ m A = 0 ⟶ B ∈ F ⟶ B ∈ D ⟶ m B = 0 ⟶ (∃C. C ∈ F ∧ C ∈ D ∧ m C = 0 ∧ (∀w. w ∈ A ∨ w ∈ B ⟶ w ∈ C))'}),
+    ('measure_null_or', {'name': 'lint_null_support', 'ty': 'thm', 'vars': {'N': "'a set", 'D': "'a set set", 'm': "'a set ⇒ real", 'W': "'a ⇒ real", 'r': 'real'}, 'prop': 'N ∈ D ⟶ m N = 0 ⟶ has_lebesgue_integral D m W r ⟶ (∀w. 0 ≤ W w) ⟶ (∀w. ¬(w ∈ N) ⟶ W w = 0) ⟶ r = 0'}),
+    ('lint_null_support', {'name': 'lint_ae_le', 'ty': 'thm', 'vars': {'N': "'a set", 'D': "'a set set", 'm': "'a set ⇒ real", 'X': "'a ⇒ real", 'r': 'real', 'Y': "'a ⇒ real", 's': 'real'}, 'prop': 'N ∈ D ⟶ m N = 0 ⟶ has_lebesgue_integral D m X r ⟶ has_lebesgue_integral D m Y s ⟶ (∀w. ¬(w ∈ N) ⟶ X w ≤ Y w) ⟶ r ≤ s'}),
+    ('lint_ae_le', {'name': 'lint_le_ae', 'ty': 'thm', 'vars': {'F': "'a set set", 'D': "'a set set", 'U': "'a ⇒ real", 'V': "'a ⇒ real", 'm': "'a set ⇒ real", 'p': 'real', 'q': 'real'}, 'prop': 'sigma_algebra F ⟶ (∀A. A ∈ F ⟶ A ∈ measurable_sets D) ⟶ random_var F U ⟶ random_var F V ⟶ has_lebesgue_integral D m U p ⟶ has_lebesgue_integral D m V q ⟶ (∀A. ∀r. ∀t. A ∈ F ⟶ has_lebesgue_integral D m (λw. if w ∈ A then U w else 0) r ⟶ has_lebesgue_integral D m (λw. if w ∈ A then V w else 0) t ⟶ r ≤ t) ⟶ (∃N. N ∈ F ∧ N ∈ D ∧ m N = 0 ∧ (∀w. ¬(w ∈ N) ⟶ U w ≤ V w))'}),
+    ('lint_le_ae', {'name': 'cond_expect_integral', 'ty': 'thm', 'vars': {'M': "'a set set", 'D': "'a set set", 'm': "'a set ⇒ real", 'F': "'a set set", 'X': "'a ⇒ real", 'Y': "'a ⇒ real", 'r': 'real'}, 'prop': 'has_cond_expect M D m F X Y ⟶ has_lebesgue_integral D m X r ⟶ has_lebesgue_integral D m Y r'}),
+    ('cond_expect_integral', {'name': 'cond_expect_mean', 'ty': 'thm', 'vars': {'M': "'a set set", 'P': "'a set ⇒ real", 'F': "'a set set", 'X': "'a ⇒ real", 'Y': "'a ⇒ real", 'r': 'real'}, 'prop': 'has_cond_expect M M P F X Y ⟶ has_expect M P X r ⟶ has_expect M P Y r'}),
+    ('cond_expect_mean', {'name': 'cond_expect_mono', 'ty': 'thm', 'vars': {'M': "'a set set", 'D': "'a set set", 'm': "'a set ⇒ real", 'F': "'a set set", 'X': "'a ⇒ real", 'Y': "'a ⇒ real", 'U': "'a ⇒ real", 'V': "'a ⇒ real"}, 'prop': 'has_cond_expect M D m F X Y ⟶ has_cond_expect M D m F U V ⟶ (∀w. X w ≤ U w) ⟶ (∃N. N ∈ F ∧ N ∈ D ∧ m N = 0 ∧ (∀w. ¬(w ∈ N) ⟶ Y w ≤ V w))'}),
+    ('cond_expect_mono', {'name': 'cond_expect_unique', 'ty': 'thm', 'vars': {'M': "'a set set", 'D': "'a set set", 'm': "'a set ⇒ real", 'F': "'a set set", 'X': "'a ⇒ real", 'Y': "'a ⇒ real", 'Z': "'a ⇒ real"}, 'prop': 'has_cond_expect M D m F X Y ⟶ has_cond_expect M D m F X Z ⟶ (∃N. N ∈ F ∧ N ∈ D ∧ m N = 0 ∧ (∀w. ¬(w ∈ N) ⟶ Y w = Z w))'}),
+    ('cond_expect_unique', {'name': 'cond_expect_self', 'ty': 'thm', 'vars': {'F': "'a set set", 'M': "'a set set", 'D': "'a set set", 'm': "'a set ⇒ real", 'X': "'a ⇒ real", 'p': 'real'}, 'prop': 'sigma_algebra F ⟶ (∀A. A ∈ F ⟶ A ∈ M) ⟶ has_integral_on M D m X p ⟶ random_var F X ⟶ has_cond_expect M D m F X X'}),
+    ('cond_expect_self', {'name': 'cond_expect_const', 'ty': 'thm', 'vars': {'M': "'a set set", 'P': "'a set ⇒ real", 'F': "'a set set", 'c': 'real'}, 'prop': 'prob_space M P ⟶ sigma_algebra F ⟶ (∀A. A ∈ F ⟶ A ∈ M) ⟶ has_cond_expect M M P F (λw. c) (λw. c)'}),
+    ('cond_expect_const', {'name': 'cond_expect_add', 'ty': 'thm', 'vars': {'M': "'a set set", 'D': "'a set set", 'm': "'a set ⇒ real", 'F': "'a set set", 'X': "'a ⇒ real", 'Y': "'a ⇒ real", 'U': "'a ⇒ real", 'V': "'a ⇒ real"}, 'prop': 'has_cond_expect M D m F X Y ⟶ has_cond_expect M D m F U V ⟶ has_cond_expect M D m F (λw. X w + U w) (λw. Y w + V w)'}),
+    ('cond_expect_add', {'name': 'cond_expect_scale', 'ty': 'thm', 'vars': {'M': "'a set set", 'D': "'a set set", 'm': "'a set ⇒ real", 'F': "'a set set", 'X': "'a ⇒ real", 'Y': "'a ⇒ real", 'c': 'real'}, 'prop': 'has_cond_expect M D m F X Y ⟶ has_cond_expect M D m F (λw. c * X w) (λw. c * Y w)'}),
+    ('cond_expect_scale', {'name': 'cond_expect_tower', 'ty': 'thm', 'vars': {'M': "'a set set", 'D': "'a set set", 'm': "'a set ⇒ real", 'F': "'a set set", 'X': "'a ⇒ real", 'Y': "'a ⇒ real", 'G': "'a set set", 'Z': "'a ⇒ real"}, 'prop': 'has_cond_expect M D m F X Y ⟶ has_cond_expect M D m G Y Z ⟶ (∀A. A ∈ G ⟶ A ∈ F) ⟶ has_cond_expect M D m G X Z'}),
+    ('cond_expect_tower', {'name': 'cond_expect_abs', 'ty': 'thm', 'vars': {'M': "'a set set", 'D': "'a set set", 'm': "'a set ⇒ real", 'F': "'a set set", 'X': "'a ⇒ real", 'Y': "'a ⇒ real", 'W': "'a ⇒ real"}, 'prop': 'has_cond_expect M D m F X Y ⟶ has_cond_expect M D m F (λw. abs (X w)) W ⟶ (∃N. N ∈ F ∧ N ∈ D ∧ m N = 0 ∧ (∀w. ¬(w ∈ N) ⟶ abs (Y w) ≤ W w))'}),
+    ('cond_expect_abs', {'name': 'cond_stair', 'ty': 'thm', 'vars': {'t': 'real', 'd': 'real', 'Q': 'nat ⇒ bool', 'N': 'nat'}, 'prop': '0 ≤ t ⟶ 0 < d ⟶ (∀i. of_nat (Suc i) * d < t ⟶ Q i) ⟶ (∀i. Q i ⟶ of_nat (Suc i) * d ≤ t) ⟶ 0 ≤ psum (λi. if Q i then d else 0) N ∧ psum (λi. if Q i then d else 0) N ≤ t ∧ psum (λi. if Q i then d else 0) N ≤ of_nat N * d ∧ (of_nat N * d < t ⟶ psum (λi. if Q i then d else 0) N = of_nat N * d) ∧ (t ≤ of_nat N * d ⟶ t - d ≤ psum (λi. if Q i then d else 0) N)'}),
+    ('cond_stair', {'name': 'cond_close_limit', 'ty': 'thm', 'vars': {'K': 'nat', 't': 'real', 's': 'nat ⇒ real'}, 'prop': '(∀n. K ≤ n ⟶ t - 1 / (of_nat n + 1) ≤ s n ∧ s n ≤ t) ⟶ seq_lim s t'}),
+    ('cond_close_limit', {'name': 'cond_expect_same', 'ty': 'thm', 'vars': {'M': "'a set set", 'D': "'a set set", 'm': "'a set ⇒ real", 'F': "'a set set", 'X': "'a ⇒ real", 'Y': "'a ⇒ real", 'U': "'a ⇒ real", 'V': "'a ⇒ real"}, 'prop': 'has_cond_expect M D m F X Y ⟶ (∀w. X w = U w) ⟶ (∀w. Y w = V w) ⟶ has_cond_expect M D m F U V'}),
+    ('cond_expect_same', {'name': 'cond_expect_pull_set', 'ty': 'thm', 'vars': {'M': "'a set set", 'D': "'a set set", 'm': "'a set ⇒ real", 'F': "'a set set", 'X': "'a ⇒ real", 'Y': "'a ⇒ real", 'B': "'a set"}, 'prop': 'has_cond_expect M D m F X Y ⟶ B ∈ F ⟶ has_cond_expect M D m F (λw. if w ∈ B then X w else 0) (λw. if w ∈ B then Y w else 0)'}),
+    ('cond_expect_pull_set', {'name': 'cond_step_in', 'ty': 'thm', 'vars': {'T': 'real', 'S': 'real', 'd': 'real', 'v': 'real', 'u': 'real', 'c': 'real'}, 'prop': 'T = S + d ⟶ v = u ⟶ (c + S) * u + d * v = (c + T) * u'}),
+    ('cond_step_in', {'name': 'cond_step_out', 'ty': 'thm', 'vars': {'T': 'real', 'S': 'real', 'v': 'real', 'c': 'real', 'u': 'real', 'd': 'real'}, 'prop': 'T = S ⟶ v = 0 ⟶ (c + S) * u + d * v = (c + T) * u'}),
+    ('cond_step_out', {'name': 'cond_step_base', 'ty': 'thm', 'vars': {'T': 'real', 'c': 'real', 'u': 'real'}, 'prop': 'T = 0 ⟶ c * u = (c + T) * u'}),
+    ('cond_step_base', {'name': 'cond_expect_pull_sum', 'ty': 'thm', 'vars': {'M': "'a set set", 'D': "'a set set", 'm': "'a set ⇒ real", 'F': "'a set set", 'X': "'a ⇒ real", 'Y': "'a ⇒ real", 'B': "nat ⇒ 'a set", 'c': 'real', 'd': 'real', 'N': 'nat'}, 'prop': 'has_cond_expect M D m F X Y ⟶ (∀i. B i ∈ F) ⟶ has_cond_expect M D m F (λw. (c + psum (λi. if w ∈ B i then d else 0) N) * X w) (λw. (c + psum (λi. if w ∈ B i then d else 0) N) * Y w)'}),
+    ('cond_expect_pull_sum', {'name': 'cond_rv_larger', 'ty': 'thm', 'vars': {'F': "'a set set", 'Z': "'a ⇒ real", 'G': "'a set set"}, 'prop': 'random_var F Z ⟶ (∀A. A ∈ F ⟶ A ∈ G) ⟶ random_var G Z'}),
+    ('cond_rv_larger', {'name': 'cond_abs_bound', 'ty': 'thm', 'vars': {'z': 'real', 'K': 'real', 'x': 'real'}, 'prop': 'abs z ≤ K ⟶ abs (z * x) ≤ K * abs x'}),
+    ('cond_abs_bound', {'name': 'cond_abs_pm', 'ty': 'thm', 'vars': {'x': 'real', 'k': 'real'}, 'prop': 'abs x ≤ k ⟶ -k ≤ x ∧ x ≤ k'}),
+    ('cond_abs_pm', {'name': 'cond_abs_le', 'ty': 'thm', 'vars': {'k': 'real', 'x': 'real'}, 'prop': '-k ≤ x ⟶ x ≤ k ⟶ abs x ≤ k'}),
+    ('cond_abs_le', {'name': 'cond_shift', 'ty': 'thm', 'vars': {'c': 'real', 'K': 'real', 'z': 'real'}, 'prop': 'c - K ≤ z ⟷ c ≤ z + K'}),
+    ('cond_shift', {'name': 'cond_square_step', 'ty': 'thm', 'vars': {'n': 'nat'}, 'prop': 'of_nat (Suc n * Suc n) * (1 / (of_nat n + 1)) = of_nat n + 1'}),
+    ('cond_square_step', {'name': 'cond_expect_pull', 'ty': 'thm', 'vars': {'M': "'a set set", 'D': "'a set set", 'm': "'a set ⇒ real", 'F': "'a set set", 'X': "'a ⇒ real", 'Y': "'a ⇒ real", 'Z': "'a ⇒ real", 'K': 'real'}, 'prop': 'has_cond_expect M D m F X Y ⟶ random_var F Z ⟶ (∀w. abs (Z w) ≤ K) ⟶ has_cond_expect M D m F (λw. Z w * X w) (λw. Z w * Y w)'}),
+    ('cond_expect_pull', {'name': 'cond_indep_stair', 'ty': 'thm', 'vars': {'M': "'a set set", 'P': "'a set ⇒ real", 'A': "'a set", 'B': "nat ⇒ 'a set", 'd': 'real', 'N': 'nat'}, 'prop': 'prob_space M P ⟶ A ∈ M ⟶ (∀i. B i ∈ M) ⟶ (∀i. P (A ∩ B i) = P A * P (B i)) ⟶ has_expect M P (λw. psum (λi. if w ∈ B i then d else 0) N) (d * psum (λi. P (B i)) N) ∧ has_expect M P (λw. if w ∈ A then psum (λi. if w ∈ B i then d else 0) N else 0) (P A * (d * psum (λi. P (B i)) N))'}),
+    ('cond_indep_stair', {'name': 'cond_eq_sym', 'ty': 'thm', 'vars': {'x': 'real', 'y': 'real'}, 'prop': 'x = y ⟶ y = x'}),
+    ('cond_eq_sym', {'name': 'cond_part_up', 'ty': 'thm', 'vars': {'k': 'real', 'x': 'real'}, 'prop': '0 < k ⟶ k < (if 0 ≤ x then x else 0) ⟶ k < x'}),
+    ('cond_part_up', {'name': 'cond_part_up_le', 'ty': 'thm', 'vars': {'k': 'real', 'x': 'real'}, 'prop': '0 < k ⟶ k < x ⟶ k ≤ (if 0 ≤ x then x else 0)'}),
+    ('cond_part_up_le', {'name': 'cond_part_down', 'ty': 'thm', 'vars': {'k': 'real', 'x': 'real'}, 'prop': '0 < k ⟶ k < (if 0 ≤ x then 0 else -x) ⟶ x ≤ -k'}),
+    ('cond_part_down', {'name': 'cond_part_down_le', 'ty': 'thm', 'vars': {'k': 'real', 'x': 'real'}, 'prop': '0 < k ⟶ x ≤ -k ⟶ k ≤ (if 0 ≤ x then 0 else -x)'}),
+    ('cond_part_down_le', {'name': 'cond_expect_value_of', 'ty': 'thm', 'vars': {'M': "'a set set", 'P': "'a set ⇒ real", 'X': "'a ⇒ real", 'p': 'real', 'q': 'real'}, 'prop': 'has_expect M P X p ⟶ has_lebesgue_integral M P X q ⟶ prob_space M P ⟶ univ ∈ M ∧ P univ = 1 ⟶ q = p'}),
+    ('cond_expect_value_of', {'name': 'cond_expect_indep', 'ty': 'thm', 'vars': {'M': "'a set set", 'P': "'a set ⇒ real", 'X': "'a ⇒ real", 'r': 'real', 'F': "'a set set"}, 'prop': 'has_expect M P X r ⟶ sigma_algebra F ⟶ (∀A. A ∈ F ⟶ A ∈ M) ⟶ (∀A. ∀c. A ∈ F ⟶ P (A ∩ {w. X w ≤ c}) = P A * P ({w. X w ≤ c})) ⟶ has_cond_expect M M P F X (λw. r)'}),
+    ('cond_expect_indep', {'name': 'cond_empty_in', 'ty': 'thm', 'vars': {'M': "'a set set"}, 'prop': 'sigma_algebra M ⟶ ∅ ∈ M'}),
+    ('cond_empty_in', {'name': 'cond_expect_trivial', 'ty': 'thm', 'vars': {'M': "'a set set", 'P': "'a set ⇒ real", 'X': "'a ⇒ real", 'r': 'real'}, 'prop': 'has_expect M P X r ⟶ has_cond_expect M M P ({A. A = ∅ ∨ A = univ}) X (λw. r)'}),
+    ('cond_expect_trivial', {'name': 'cond_martingale_step', 'ty': 'thm', 'vars': {'M': "'a set set", 'P': "'a set ⇒ real", 'F': "nat ⇒ 'a set set", 'X': "nat ⇒ 'a ⇒ real"}, 'prop': 'martingale M P F X ⟶ (∀n. has_cond_expect M M P (F n) (X (Suc n)) (X n))'}),
+    ('cond_martingale_step', {'name': 'martingale_cond_expect', 'ty': 'thm', 'vars': {'M': "'a set set", 'P': "'a set ⇒ real", 'F': "nat ⇒ 'a set set", 'X': "nat ⇒ 'a ⇒ real"}, 'prop': 'martingale M P F X ⟷ filtration M F ∧ (∀n. random_var (F n) (X n)) ∧ (∀n. ∃r. has_expect M P (X n) r) ∧ (∀n. has_cond_expect M M P (F n) (X (Suc n)) (X n))'}),
+    ('martingale_cond_expect', {'name': 'cond_martingale_self', 'ty': 'thm', 'vars': {'M': "'a set set", 'P': "'a set ⇒ real", 'F': "nat ⇒ 'a set set", 'X': "nat ⇒ 'a ⇒ real", 'k': 'nat'}, 'prop': 'martingale M P F X ⟶ has_cond_expect M M P (F k) (X k) (X k)'}),
+    ('cond_martingale_self', {'name': 'martingale_later', 'ty': 'thm', 'vars': {'M': "'a set set", 'P': "'a set ⇒ real", 'F': "nat ⇒ 'a set set", 'X': "nat ⇒ 'a ⇒ real", 'k': 'nat', 'n': 'nat'}, 'prop': 'martingale M P F X ⟶ k ≤ n ⟶ has_cond_expect M M P (F k) (X n) (X k)'}),
+    ('martingale_later', {'name': 'martingale_of_cond_expect', 'ty': 'thm', 'vars': {'M': "'a set set", 'P': "'a set ⇒ real", 'Z': "'a ⇒ real", 'z': 'real', 'F': "nat ⇒ 'a set set", 'Y': "nat ⇒ 'a ⇒ real"}, 'prop': 'has_expect M P Z z ⟶ filtration M F ⟶ (∀n. has_cond_expect M M P (F n) Z (Y n)) ⟶ martingale M P F Y'}),
+    ('martingale_of_cond_expect', {'name': 'submartingale_cond_expect', 'ty': 'thm', 'vars': {'M': "'a set set", 'P': "'a set ⇒ real", 'F': "nat ⇒ 'a set set", 'X': "nat ⇒ 'a ⇒ real", 'Y': "nat ⇒ 'a ⇒ real"}, 'prop': '(∀n. has_cond_expect M M P (F n) (X (Suc n)) (Y n)) ⟶ submartingale M P F X ⟷ filtration M F ∧ (∀n. random_var (F n) (X n)) ∧ (∀n. ∃r. has_expect M P (X n) r) ∧ (∀n. ∃N. N ∈ F n ∧ P N = 0 ∧ (∀w. ¬(w ∈ N) ⟶ X n w ≤ Y n w))'}),
+    ('submartingale_cond_expect', {'name': 'cond_count_finite', 'ty': 'thm', 'vars': {'T': 'nat ⇒ nat set', 'S': 'nat ⇒ nat set', 'k': 'nat'}, 'prop': 'T 0 = ∅ ⟶ (∀j. T j ∪ S j = T (Suc j)) ⟶ (∀j. T j ∩ S j = ∅) ⟶ (∀j. finite (S j)) ⟶ finite (T k) ∧ of_nat (card (T k)) = psum (λn. of_nat (card (S n))) k'}),
+    ('cond_count_finite', {'name': 'cond_count_additive', 'ty': 'thm', 'vars': {'S': 'nat ⇒ nat set', 'b': 'real'}, 'prop': '(∀n. finite (S n)) ⟶ (∀i. ∀j. ∀w. w ∈ S i ∧ w ∈ S j ⟶ i = j) ⟶ (∀k. psum (λn. of_nat (card (S n))) k ≤ b) ⟶ finite ({w. ∃n. w ∈ S n}) ∧ seq_lim (psum (λn. of_nat (card (S n)))) (of_nat (card ({w. ∃n. w ∈ S n})))'}),
+    ('cond_count_additive', {'name': 'cond_none_mem', 'ty': 'thm', 'vars': {'A': 'nat set'}, 'prop': 'A ∈ {A1. ∀w. ¬(w = 0) ⟶ w ∈ A1 ⟷ 1 ∈ A1} ⟷ (∀w. ¬(w = 0) ⟶ w ∈ A ⟷ 1 ∈ A)'}),
+    ('cond_none_mem', {'name': 'cond_none_univ', 'ty': 'thm', 'vars': {}, 'prop': 'univ ∈ {A. ∀w::nat. ¬(w = 0) ⟶ w ∈ A ⟷ 1 ∈ A}'}),
+    ('cond_none_univ', {'name': 'cond_none_compl', 'ty': 'thm', 'vars': {'A': 'nat set'}, 'prop': 'A ∈ {A1. ∀w. ¬(w = 0) ⟶ w ∈ A1 ⟷ 1 ∈ A1} ⟶ diff univ A ∈ {A1. ∀w. ¬(w = 0) ⟶ w ∈ A1 ⟷ 1 ∈ A1}'}),
+    ('cond_none_compl', {'name': 'cond_none_union', 'ty': 'thm', 'vars': {'S': 'nat ⇒ nat set'}, 'prop': '(∀n. S n ∈ {A. ∀w. ¬(w = 0) ⟶ w ∈ A ⟷ 1 ∈ A}) ⟶ {w. ∃n. w ∈ S n} ∈ {A. ∀w. ¬(w = 0) ⟶ w ∈ A ⟷ 1 ∈ A}'}),
+    ('cond_none_union', {'name': 'cond_none_infinite', 'ty': 'thm', 'vars': {'E': 'nat set'}, 'prop': 'finite E ⟶ (∀w. ¬(w = 0) ⟶ w ∈ E) ⟶ false'}),
+    ('cond_none_infinite', {'name': 'cond_expect_none', 'ty': 'thm', 'vars': {}, 'prop': 'measure_on univ ({A::nat set. finite A}) (λA. of_nat (card A)) ∧ sigma_algebra ({A. ∀w::nat. ¬(w = 0) ⟶ w ∈ A ⟷ 1 ∈ A}) ∧ has_integral_on univ ({A. finite A}) (λA. of_nat (card A)) (λw::nat. if w ∈ {1} then 1 else 0) 1 ∧ ¬(∃Y. has_cond_expect univ ({A. finite A}) (λA. of_nat (card A)) ({A. ∀w::nat. ¬(w = 0) ⟶ w ∈ A ⟷ 1 ∈ A}) (λw. if w ∈ {1} then 1 else 0) Y)'}),
+]

@@ -14,6 +14,13 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   `probability`. Which sets are measurable follows from the family (`measurable_sets`), or is
   given as a σ-algebra of its own (`measure_on`, `has_integral_on`). `has_cond_expect` says that
   one function is the conditional expectation of another given a smaller σ-algebra.
+- **Conditional expectation and martingales** (library, theory `measures`, 57 theorems, all proved
+  in pyproof). A conditional expectation is unique outside a set of measure zero, linear, monotone,
+  has the tower property, lets bounded known factors out, and is the expectation itself for an
+  independent variable. `martingale` and `submartingale` of `probability` are characterised by it,
+  and the conditional expectations of an integrable variable along a filtration form a martingale.
+  An example shows that the indicator of `{1}` has no conditional expectation for counting on the
+  naturals and a family with two atoms, one of them infinite. Existence is not proved yet.
 - **Measure and integral theorems** (library, theory `measures`, 120 theorems, all proved in
   pyproof). The integral is unique, linear and monotone, agrees with `has_expect` for total mass 1
   and, on the real line, with the absolutely convergent gauge integral. Monotone and dominated
