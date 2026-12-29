@@ -5050,6 +5050,397 @@ def closed_graph(V: "('a set, 'a ⇒ real) prod", W: "('b set, 'b ⇒ real) prod
     return L.bl_intro(tm, ta, ts, K0, tb)
 
 
+@theorem(theory="banach_spaces")
+def banach_ratio_le(a: "nat ⇒ real", c: real, q: real, n: nat):
+    """Terms that shrink by a fixed factor lie below a geometric sequence."""
+    q0, h0, hs = given(0 <= q, a(0) <= c, all(a(m + 1) <= q * a(m) for m in nat))
+    show(a(n) <= c * power(q, n))
+    match n:
+        case 0:
+            p: power(q, 0) == 1 = L.real_nat_power_def_1
+            e: c * power(q, 0) == c * 1 = by(p)
+            e2: c * 1 == c = ring
+            return by(linarith, h0, e, e2)
+        case Suc(k):
+            ih: a(k) <= c * power(q, k) = banach_ratio_le(a=a, c=c, q=q, n=k)
+            st: a(k + 1) <= q * a(k) = hs
+            m: q * a(k) <= q * (c * power(q, k)) = L.real_le_lmul(q0, ih)
+            sk: k + 1 == Suc(k) = arith
+            pw: power(q, Suc(k)) == q * power(q, k) = L.real_nat_power_def_2
+            pw2: power(q, k + 1) == q * power(q, k) = by(sk, pw)
+            e3: c * power(q, k + 1) == c * (q * power(q, k)) = by(pw2)
+            e4: c * (q * power(q, k)) == q * (c * power(q, k)) = ring
+            return by(linarith, st, m, e3, e4)
+
+
+@theorem(theory="banach_spaces")
+def banach_ratio_sum(a: "nat ⇒ real", c: real, q: real, n: nat):
+    """Partial sums of terms below a geometric sequence with ratio at most 1."""
+    q1, hs = given(q <= 1, all(a(j) <= c * power(q, j) for j in nat))
+    show((1 - q) * vec_psum(a, n) <= c - c * power(q, n))
+    match n:
+        case 0:
+            e1: vec_psum(a, 0) == scale(0, a(0)) = L.vec_psum_def_1
+            e2: scale(0, a(0)) == 0 * a(0) = L.real_scale_def
+            e3: vec_psum(a, 0) == 0 * a(0) = by(e1, e2)
+            e4: (1 - q) * vec_psum(a, 0) == (1 - q) * (0 * a(0)) = by(e3)
+            e5: (1 - q) * (0 * a(0)) == 0 = ring
+            p: power(q, 0) == 1 = L.real_nat_power_def_1
+            e6: c * power(q, 0) == c * 1 = by(p)
+            e7: c * 1 == c = ring
+            return by(linarith, e4, e5, e6, e7)
+        case Suc(k):
+            ih: (1 - q) * vec_psum(a, k) <= c - c * power(q, k) = banach_ratio_sum(a=a, c=c, q=q, n=k)
+            sk: k + 1 == Suc(k) = arith
+            s1: vec_psum(a, Suc(k)) == vec_psum(a, k) + a(k) = L.vec_psum_def_2
+            st: vec_psum(a, k + 1) == vec_psum(a, k) + a(k) = by(sk, s1)
+            t: a(k) <= c * power(q, k) = hs
+            q0: 0 <= 1 - q = by(linarith, q1)
+            m: (1 - q) * a(k) <= (1 - q) * (c * power(q, k)) = L.real_le_lmul(q0, t)
+            d1: (1 - q) * vec_psum(a, k + 1) == (1 - q) * (vec_psum(a, k) + a(k)) = by(st)
+            d2: (1 - q) * (vec_psum(a, k) + a(k)) == (1 - q) * vec_psum(a, k) + (1 - q) * a(k) = ring
+            pw: power(q, Suc(k)) == q * power(q, k) = L.real_nat_power_def_2
+            pw2: power(q, k + 1) == q * power(q, k) = by(sk, pw)
+            d3: c * power(q, k + 1) == c * (q * power(q, k)) = by(pw2)
+            d4: (1 - q) * (c * power(q, k)) == c * power(q, k) - c * (q * power(q, k)) = ring
+            return by(linarith, ih, m, d1, d2, d3, d4)
+
+
+@theorem(theory="banach_spaces")
+def banach_neumann_shift(V: "('a set, 'a ⇒ real) prod", T: "'a ⇒ 'a", x: "nat ⇒ 'a", n: nat):
+    """The partial sums of the iterates of T solve their own recursion."""
+    sv, bl, xm, rec = given(is_nspace(V), bounded_linear(V, V, T), all(x(i) in nset(V) for i in nat),
+                            all(x(m + 1) == T(x(m)) for m in nat))
+    show(x(0) + T(vec_psum(x, n)) == vec_psum(x, n + 1))
+    match n:
+        case 0:
+            vv: is_vset(nset(V)) = L.ns_vset(sv)
+            x0: x(0) in nset(V) = xm
+            a1: vec_psum(x, 0) == scale(0, x(0)) = L.vec_psum_def_1
+            a2: T(scale(0, x(0))) == scale(0, T(x(0))) = L.bl_map_scale(bl, x0)
+            a3: x(0) + scale(0, T(x(0))) == x(0) = L.vs_add_zero(vv)
+            a4: x(0) + T(vec_psum(x, 0)) == x(0) = by(a1, a2, a3)
+            s1: vec_psum(x, Suc(0)) == vec_psum(x, 0) + x(0) = L.vec_psum_def_2
+            sk: 0 + 1 == Suc(0) = arith
+            a5: scale(0, x(0)) + x(0) == x(0) = L.vs_zero_add(vv)
+            a6: vec_psum(x, Suc(0)) == x(0) = by(s1, a1, a5)
+            a7: vec_psum(x, 0 + 1) == x(0) = by(sk, a6)
+            return by(a4, a7)
+        case Suc(k):
+            vv: is_vset(nset(V)) = L.ns_vset(sv)
+            ih: x(0) + T(vec_psum(x, k)) == vec_psum(x, k + 1) = banach_neumann_shift(V=V, T=T, x=x, n=k)
+            sk: k + 1 == Suc(k) = arith
+            s1: vec_psum(x, Suc(k)) == vec_psum(x, k) + x(k) = L.vec_psum_def_2
+            st: vec_psum(x, k + 1) == vec_psum(x, k) + x(k) = by(sk, s1)
+            m1: vec_psum(x, k) in nset(V) = banach_vec_psum_in(sv, xm)
+            m2: x(k) in nset(V) = xm
+            ad: T(vec_psum(x, k) + x(k)) == T(vec_psum(x, k)) + T(x(k)) = L.bl_map_add(bl, m1, m2)
+            rk: x(k + 1) == T(x(k)) = rec
+            b1: T(vec_psum(x, k + 1)) == T(vec_psum(x, k)) + x(k + 1) = by(st, ad, rk)
+            as_: x(0) + T(vec_psum(x, k)) + x(k + 1) == x(0) + (T(vec_psum(x, k)) + x(k + 1)) = L.vs_assoc(vv)
+            b2: x(0) + T(vec_psum(x, k + 1)) == x(0) + (T(vec_psum(x, k)) + x(k + 1)) = by(b1)
+            b3: x(0) + T(vec_psum(x, k + 1)) == vec_psum(x, k + 1) + x(k + 1) = by(b2, as_, ih)
+            sk2: k + 1 + 1 == Suc(k + 1) = arith
+            s2: vec_psum(x, Suc(k + 1)) == vec_psum(x, k + 1) + x(k + 1) = L.vec_psum_def_2
+            st2: vec_psum(x, k + 1 + 1) == vec_psum(x, k + 1) + x(k + 1) = by(sk2, s2)
+            return by(b3, st2)
+
+
+@theorem(theory="banach_spaces")
+def banach_neumann_solve(V: "('a set, 'a ⇒ real) prod", T: "'a ⇒ 'a", x: "nat ⇒ 'a"):
+    """The sum of the iterates of a map of norm below 1 solves l - T l = x(0)."""
+    bv, dv, bl, q1, x0, rec = given(is_banach(V), is_definite(V), bounded_linear(V, V, T), op_norm(V, V, T) < 1,
+                                    x(0) in nset(V), all(x(m + 1) == T(x(m)) for m in nat))
+    show(any(l in nset(V) and nlimit(V, vec_psum(x), l, sequentially) and l - T(l) == x(0) for l in va))
+    pv: is_nspace(V) and all(implies(ncauchy(V, w0), any(l in nset(V) and nlimit(V, w0, l, sequentially) for l in va)) for w0 in seqs) = by(L.is_banach_def, bv)
+    sv: is_nspace(V) = L.conjD1(pv)
+    vv: is_vset(nset(V)) = L.ns_vset(sv)
+    ob = op_norm_bound(sv, sv, bl)
+    q = op_norm(V, V, T)
+    q0: 0 <= op_norm(V, V, T) = L.conjD1(ob)
+    tb: all(implies(y in nset(V), nnorm(V, T(y)) <= op_norm(V, V, T) * nnorm(V, y)) for y in va) = L.conjD2(ob)
+    s = Fn[nat, Fn[a, a]](lambda m: T)
+    for m in nat:
+        for y in va:
+            if y in nset(V):
+                yv: y in nset(V)
+                ty: T(y) in nset(V) = L.bl_in(bl, yv)
+                se: s(m)(y) == T(y) = auto
+                sc: s(m)(y) in nset(V) = by(se, ty)
+    clo: all(implies(y in nset(V), s(m)(y) in nset(V)) for m in nat for y in va) = auto(sc)
+    for m in nat:
+        r1: x(m + 1) == T(x(m)) = rec
+        r2: x(m + 1) == s(m)(x(m)) = by(r1)
+    recs: all(x(m + 1) == s(m)(x(m)) for m in nat) = auto(r2)
+    for n in nat:
+        xn: x(n) in nset(V) = banach_seq_in(S=nset(V), s=s, x=x, n=n)
+    xm: all(x(n) in nset(V) for n in nat) = auto(xn)
+    for m in nat:
+        p: x(m) in nset(V) = xm
+        r1: x(m + 1) == T(x(m)) = rec
+        b1: nnorm(V, T(x(m))) <= op_norm(V, V, T) * nnorm(V, x(m)) = by(tb, p)
+        b2: nnorm(V, x(m + 1)) <= op_norm(V, V, T) * nnorm(V, x(m)) = by(r1, b1)
+    steps: all(nnorm(V, x(m + 1)) <= op_norm(V, V, T) * nnorm(V, x(m)) for m in nat) = auto(b2)
+    a0: nnorm(V, x(0)) <= nnorm(V, x(0)) = by(linarith)
+    for n in nat:
+        g: nnorm(V, x(n)) <= nnorm(V, x(0)) * power(op_norm(V, V, T), n) = banach_ratio_le(a=Fn[nat, real](lambda j: nnorm(V, x(j))), c=nnorm(V, x(0)), q=op_norm(V, V, T), n=n)
+    geo: all(nnorm(V, x(j)) <= nnorm(V, x(0)) * power(op_norm(V, V, T), j) for j in nat) = auto(g)
+    q1le: op_norm(V, V, T) <= 1 = by(linarith, q1)
+    d0: 0 < 1 - op_norm(V, V, T) = by(linarith, q1)
+    c0: 0 <= nnorm(V, x(0)) = L.ns_nonneg(sv, x0)
+    for n in nat:
+        h: (1 - op_norm(V, V, T)) * vec_psum(lambda j: nnorm(V, x(j)), n) <= nnorm(V, x(0)) - nnorm(V, x(0)) * power(op_norm(V, V, T), n) = banach_ratio_sum(a=Fn[nat, real](lambda j: nnorm(V, x(j))), c=nnorm(V, x(0)), q=op_norm(V, V, T), n=n)
+        pp: 0 <= power(op_norm(V, V, T), n) = L.real_pow_le(q0)
+        pr: 0 <= nnorm(V, x(0)) * power(op_norm(V, V, T), n) = L.real_le_mul(c0, pp)
+        cm: vec_psum(lambda j: nnorm(V, x(j)), n) * (1 - op_norm(V, V, T)) == (1 - op_norm(V, V, T)) * vec_psum(lambda j: nnorm(V, x(j)), n) = ring
+        k: vec_psum(lambda j: nnorm(V, x(j)), n) * (1 - op_norm(V, V, T)) <= nnorm(V, x(0)) = by(linarith, h, pr, cm)
+        qe: (vec_psum(lambda j: nnorm(V, x(j)), n) <= nnorm(V, x(0)) / (1 - op_norm(V, V, T))) == (vec_psum(lambda j: nnorm(V, x(j)), n) * (1 - op_norm(V, V, T)) <= nnorm(V, x(0))) = L.real_le_rdiv_eq(d0)
+        ub: vec_psum(lambda j: nnorm(V, x(j)), n) <= nnorm(V, x(0)) / (1 - op_norm(V, V, T)) = by(qe, k)
+    ubs: all(vec_psum(lambda j: nnorm(V, x(j)), n) <= nnorm(V, x(0)) / (1 - op_norm(V, V, T)) for n in nat) = auto(ub)
+    lim: any(l in nset(V) and nlimit(V, vec_psum(x), l, sequentially) for l in va) = banach_series_converges(V=V, u=x, B=nnorm(V, x(0)) / (1 - op_norm(V, V, T)))
+    l, hl = choose(lim)
+    lm: l in nset(V) = L.conjD1(hl)
+    ll: nlimit(V, vec_psum(x), l, sequentially) = L.conjD2(hl)
+    for n in nat:
+        sm1: vec_psum(x, n) in nset(V) = banach_vec_psum_in(sv, xm)
+        sm2: vec_psum(x, n + 1) in nset(V) = banach_vec_psum_in(sv, xm)
+    s0m: all(vec_psum(x, n) in nset(V) for n in nat) = auto(sm1)
+    s1m: all(vec_psum(x, n + 1) in nset(V) for n in nat) = auto(sm2)
+    n0 = banach_nlimit_sequentially(sv, s0m, lm)
+    n1 = banach_nlimit_sequentially(sv, s1m, lm)
+    tq: all(implies(0 < e, any(all(implies(N <= n, nnorm(V, vec_psum(x, n) - l) < e) for n in nat) for N in nat)) for e in real) = by(n0, ll)
+    for e in real:
+        if 0 < e:
+            ep: 0 < e
+            ex1: any(all(implies(N <= n, nnorm(V, vec_psum(x, n) - l) < e) for n in nat) for N in nat) = by(tq, ep)
+            N, hN = choose(ex1)
+            for n in nat:
+                if N <= n:
+                    le0: N <= n
+                    le1: N <= n + 1 = arith(le0)
+                    r1: nnorm(V, vec_psum(x, n + 1) - l) < e = by(hN, le1)
+            al: all(implies(N <= n, nnorm(V, vec_psum(x, n + 1) - l) < e) for n in nat) = auto(r1)
+            g: any(all(implies(M <= n, nnorm(V, vec_psum(x, n + 1) - l) < e) for n in nat) for M in nat) = by(al, witness=N)
+    tq1: all(implies(0 < e, any(all(implies(M <= n, nnorm(V, vec_psum(x, n + 1) - l) < e) for n in nat) for M in nat)) for e in real) = auto(g)
+    shifted: nlimit(V, lambda n: vec_psum(x, n + 1), l, sequentially) = by(n1, tq1)
+    tl: T(l) in nset(V) = L.bl_in(bl, lm)
+    for n in nat:
+        sm: vec_psum(x, n) in nset(V) = banach_vec_psum_in(sv, xm)
+        sn: vec_psum(x, n + 1) in nset(V) = banach_vec_psum_in(sv, xm)
+        tsm: T(vec_psum(x, n)) in nset(V) = L.bl_in(bl, sm)
+        x0n: x(0) in nset(V) = x0
+        eq: x(0) + T(vec_psum(x, n)) == vec_psum(x, n + 1) = banach_neumann_shift(V=V, T=T, x=x, n=n)
+    sms: all(vec_psum(x, n) in nset(V) for n in nat) = auto(sm)
+    sns: all(vec_psum(x, n + 1) in nset(V) for n in nat) = auto(sn)
+    tsms: all(T(vec_psum(x, n)) in nset(V) for n in nat) = auto(tsm)
+    cms: all(x(0) in nset(V) for n in nat) = auto(x0n)
+    tlim: nlimit(V, lambda n: T(vec_psum(x, n)), T(l), sequentially) = banach_nlimit_bounded_linear(sv, sv, bl, sms, lm, ll)
+    cst: nlimit(V, lambda n: x(0), x(0), sequentially) = banach_nlimit_const(V=V, l=x(0), net=sequentially)
+    sum_: nlimit(V, lambda n: x(0) + T(vec_psum(x, n)), x(0) + T(l), sequentially) = banach_nlimit_add(sv, cms, tsms, x0, tl, cst, tlim)
+    eqs: all(x(0) + T(vec_psum(x, n)) == vec_psum(x, n + 1) for n in nat) = auto(eq)
+    fe: (lambda n: x(0) + T(vec_psum(x, n))) == (lambda n: vec_psum(x, n + 1)) = L.extension(eqs)
+    sum2: nlimit(V, lambda n: vec_psum(x, n + 1), x(0) + T(l), sequentially) = by(fe, sum_)
+    nt: ~trivial_limit(sequentially) = L.trivial_limit_sequentially
+    xl: x(0) + T(l) in nset(V) = L.ns_add(sv, x0, tl)
+    same: l == x(0) + T(l) = banach_nlimit_unique_definite(sv, dv, nt, sns, lm, xl, shifted, sum2)
+    cm2: T(l) + x(0) == x(0) + T(l) = L.vs_comm(vv)
+    e1: T(l) + x(0) == l = by(cm2, same)
+    res: l - T(l) == x(0) = L.vs_sub_eq(vv, e1)
+    j: l in nset(V) and nlimit(V, vec_psum(x), l, sequentially) and l - T(l) == x(0) = L.conjI(lm, L.conjI(ll, res))
+    return by(j, witness=l)
+
+
+@theorem(theory="banach_spaces")
+def banach_one_sub_inj(V: "('a set, 'a ⇒ real) prod", T: "'a ⇒ 'a", a0: a, b0: a):
+    """x - T x determines x when T has norm below 1."""
+    sv, dv, bl, q1, am, bm, h = given(is_nspace(V), is_definite(V), bounded_linear(V, V, T), op_norm(V, V, T) < 1,
+                                      a0 in nset(V), b0 in nset(V), a0 - T(a0) == b0 - T(b0))
+    show(a0 == b0)
+    vv: is_vset(nset(V)) = L.ns_vset(sv)
+    ta: T(a0) in nset(V) = L.bl_in(bl, am)
+    tb: T(b0) in nset(V) = L.bl_in(bl, bm)
+    e1: T(a0) + (a0 - T(a0)) == a0 = L.vs_add_sub(vv)
+    e1b: T(b0) + (b0 - T(b0)) == b0 = L.vs_add_sub(vv)
+    e2: T(b0) + (a0 - T(a0)) == b0 = by(h, e1b)
+    e3: T(a0) + (a0 - T(a0)) - (T(b0) + (a0 - T(a0))) == T(a0) - T(b0) + (a0 - T(a0) - (a0 - T(a0))) = L.vs_sub_add4(vv)
+    e4: a0 - T(a0) - (a0 - T(a0)) == scale(0, a0) = L.vs_sub_self(vv)
+    e5: T(a0) - T(b0) + scale(0, a0) == T(a0) - T(b0) = L.vs_add_zero(vv)
+    l1: a0 - b0 == T(a0) + (a0 - T(a0)) - (T(b0) + (a0 - T(a0))) = by(e1, e2)
+    dd: a0 - b0 == T(a0) - T(b0) = by(l1, e3, e4, e5)
+    dm: a0 - b0 in nset(V) = L.ns_sub(sv, am, bm)
+    ls: T(a0 - b0) == T(a0) - T(b0) = L.bl_sub(sv, sv, bl, am, bm)
+    ob = op_norm_bound(sv, sv, bl)
+    tbd: all(implies(y in nset(V), nnorm(V, T(y)) <= op_norm(V, V, T) * nnorm(V, y)) for y in va) = L.conjD2(ob)
+    k1: nnorm(V, T(a0 - b0)) <= op_norm(V, V, T) * nnorm(V, a0 - b0) = by(tbd, dm)
+    k2: a0 - b0 == T(a0 - b0) = by(dd, ls)
+    k3: nnorm(V, a0 - b0) == nnorm(V, T(a0 - b0)) = by(k2)
+    n0: 0 <= nnorm(V, a0 - b0) = L.ns_nonneg(sv, dm)
+    d0: 0 < 1 - op_norm(V, V, T) = by(linarith, q1)
+    if 0 < nnorm(V, a0 - b0):
+        np: 0 < nnorm(V, a0 - b0)
+        pr: 0 < (1 - op_norm(V, V, T)) * nnorm(V, a0 - b0) = L.real_lt_mul(d0, np)
+        ex: (1 - op_norm(V, V, T)) * nnorm(V, a0 - b0) == nnorm(V, a0 - b0) - op_norm(V, V, T) * nnorm(V, a0 - b0) = ring
+        g1: nnorm(V, a0 - b0) == 0 = by(linarith, pr, ex, k1, k3)
+    if ~(0 < nnorm(V, a0 - b0)):
+        nn: ~(0 < nnorm(V, a0 - b0))
+        g2: nnorm(V, a0 - b0) == 0 = by(linarith, nn, n0)
+    z: nnorm(V, a0 - b0) == 0 = by(taut, g1, g2)
+    return L.vs_definite_eq(sv, dv, am, bm, z)
+
+
+@theorem(theory="banach_spaces")
+def neumann_series(V: "('a set, 'a ⇒ real) prod", T: "'a ⇒ 'a"):
+    """The Neumann series: if T has norm below 1 on a definite Banach space, then x - T x = y has the sum of the iterates T^n y as its solution, and the solution map is a bounded linear inverse of 1 - T with norm at most 1 / (1 - norm T)."""
+    bv, dv, bl, q1 = given(is_banach(V), is_definite(V), bounded_linear(V, V, T), op_norm(V, V, T) < 1)
+    show(any(bounded_linear(V, V, S)
+             and all(implies(y in nset(V), S(y) - T(S(y)) == y and S(y - T(y)) == y) for y in va)
+             and op_norm(V, V, S) <= 1 / (1 - op_norm(V, V, T))
+             and all(implies(x(0) in nset(V), implies(all(x(m + 1) == T(x(m)) for m in nat),
+                             nlimit(V, vec_psum(x), S(x(0)), sequentially))) for x in seqs)
+             for S in Fn[a, a]))
+    pv: is_nspace(V) and all(implies(ncauchy(V, w0), any(l in nset(V) and nlimit(V, w0, l, sequentially) for l in va)) for w0 in seqs) = by(L.is_banach_def, bv)
+    sv: is_nspace(V) = L.conjD1(pv)
+    vv: is_vset(nset(V)) = L.ns_vset(sv)
+    ob = op_norm_bound(sv, sv, bl)
+    q0: 0 <= op_norm(V, V, T) = L.conjD1(ob)
+    tbd: all(implies(y in nset(V), nnorm(V, T(y)) <= op_norm(V, V, T) * nnorm(V, y)) for y in va) = L.conjD2(ob)
+    d0: 0 < 1 - op_norm(V, V, T) = by(linarith, q1)
+    st = Fn[nat, Fn[a, a]](lambda m: T)
+    for y in va:
+        if y in nset(V):
+            ym: y in nset(V)
+            exr: any(x(0) == y and all(x(n + 1) == st(n)(x(n)) for n in nat) for x in seqs) = banach_recursion(s=st, x0=y)
+            x, hx = choose(exr)
+            x0e: x(0) == y = L.conjD1(hx)
+            rs: all(x(n + 1) == st(n)(x(n)) for n in nat) = L.conjD2(hx)
+            for m in nat:
+                r1: x(m + 1) == st(m)(x(m)) = rs
+                se: st(m)(x(m)) == T(x(m)) = auto
+                r2: x(m + 1) == T(x(m)) = by(r1, se)
+            rec: all(x(m + 1) == T(x(m)) for m in nat) = auto(r2)
+            x0m: x(0) in nset(V) = by(x0e, ym)
+            so: any(l in nset(V) and nlimit(V, vec_psum(x), l, sequentially) and l - T(l) == x(0) for l in va) = banach_neumann_solve(V=V, T=T, x=x)
+            l, hl = choose(so)
+            lm: l in nset(V) = L.conjD1(hl)
+            le: l - T(l) == x(0) = L.conjD2(L.conjD2(hl))
+            le2: l - T(l) == y = by(le, x0e)
+            j: l in nset(V) and l - T(l) == y = L.conjI(lm, le2)
+            im1: implies(y in nset(V), l in nset(V) and l - T(l) == y) = auto(j)
+            c1: any(implies(y in nset(V), z in nset(V) and z - T(z) == y) for z in va) = by(im1, witness=l)
+        if ~(y in nset(V)):
+            nn: ~(y in nset(V))
+            im2: implies(y in nset(V), y in nset(V) and y - T(y) == y) = auto(nn)
+            c2: any(implies(y in nset(V), z in nset(V) and z - T(z) == y) for z in va) = by(im2, witness=y)
+        ex1: any(implies(y in nset(V), z in nset(V) and z - T(z) == y) for z in va) = by(taut, c1, c2)
+    exa: all(any(implies(y in nset(V), z in nset(V) and z - T(z) == y) for z in va) for y in va) = auto(ex1)
+    sk: any(all(implies(y in nset(V), S(y) in nset(V) and S(y) - T(S(y)) == y) for y in va) for S in Fn[a, a]) = by(L.skolem_thm, exa)
+    S, hS = choose(sk)
+    for y in va:
+        if y in nset(V):
+            ym: y in nset(V)
+            p: S(y) in nset(V) and S(y) - T(S(y)) == y = by(hS, ym)
+            sm: S(y) in nset(V) = L.conjD1(p)
+            se: S(y) - T(S(y)) == y = L.conjD2(p)
+    Sm: all(implies(y in nset(V), S(y) in nset(V)) for y in va) = auto(sm)
+    Se: all(implies(y in nset(V), S(y) - T(S(y)) == y) for y in va) = auto(se)
+    for z in va:
+        if z in nset(V):
+            zm: z in nset(V)
+            tz: T(z) in nset(V) = L.bl_in(bl, zm)
+            w: z - T(z) in nset(V) = L.ns_sub(sv, zm, tz)
+            s1: S(z - T(z)) in nset(V) = by(Sm, w)
+            s2: S(z - T(z)) - T(S(z - T(z))) == z - T(z) = by(Se, w)
+            inv: S(z - T(z)) == z = banach_one_sub_inj(V=V, T=T, a0=S(z - T(z)), b0=z)
+    Si: all(implies(z in nset(V), S(z - T(z)) == z) for z in va) = auto(inv)
+    for y in va:
+        if y in nset(V):
+            for y2 in va:
+                if y2 in nset(V):
+                    ym: y in nset(V)
+                    zm: y2 in nset(V)
+                    a1: S(y) in nset(V) = by(Sm, ym)
+                    b1: S(y2) in nset(V) = by(Sm, zm)
+                    ab: S(y) + S(y2) in nset(V) = L.ns_add(sv, a1, b1)
+                    t1: T(S(y) + S(y2)) == T(S(y)) + T(S(y2)) = L.bl_map_add(bl, a1, b1)
+                    alg: S(y) + S(y2) - (T(S(y)) + T(S(y2))) == S(y) - T(S(y)) + (S(y2) - T(S(y2))) = L.vs_sub_add4(vv)
+                    ey: S(y) - T(S(y)) == y = by(Se, ym)
+                    ez: S(y2) - T(S(y2)) == y2 = by(Se, zm)
+                    c1: S(y) + S(y2) - T(S(y) + S(y2)) == y + y2 = by(t1, alg, ey, ez)
+                    yz: y + y2 in nset(V) = L.ns_add(sv, ym, zm)
+                    sa: S(y + y2) in nset(V) = by(Sm, yz)
+                    c2: S(y + y2) - T(S(y + y2)) == y + y2 = by(Se, yz)
+                    c3: S(y + y2) - T(S(y + y2)) == S(y) + S(y2) - T(S(y) + S(y2)) = by(c1, c2)
+                    ad: S(y + y2) == S(y) + S(y2) = banach_one_sub_inj(V=V, T=T, a0=S(y + y2), b0=S(y) + S(y2))
+            for c in real:
+                ym: y in nset(V)
+                a1: S(y) in nset(V) = by(Sm, ym)
+                ca: scale(c, S(y)) in nset(V) = L.ns_scale(sv, a1)
+                t1: T(scale(c, S(y))) == scale(c, T(S(y))) = L.bl_map_scale(bl, a1)
+                alg: scale(c, S(y) - T(S(y))) == scale(c, S(y)) - scale(c, T(S(y))) = L.vs_scale_sub(vv)
+                ey: S(y) - T(S(y)) == y = by(Se, ym)
+                al2: scale(c, S(y)) - scale(c, T(S(y))) == scale(c, y) = by(alg, ey)
+                c1: scale(c, S(y)) - T(scale(c, S(y))) == scale(c, y) = by(t1, al2)
+                cy: scale(c, y) in nset(V) = L.ns_scale(sv, ym)
+                sa: S(scale(c, y)) in nset(V) = by(Sm, cy)
+                c2: S(scale(c, y)) - T(S(scale(c, y))) == scale(c, y) = by(Se, cy)
+                c3: S(scale(c, y)) - T(S(scale(c, y))) == scale(c, S(y)) - T(scale(c, S(y))) = by(c1, c2)
+                sc: S(scale(c, y)) == scale(c, S(y)) = banach_one_sub_inj(V=V, T=T, a0=S(scale(c, y)), b0=scale(c, S(y)))
+    Sadd: all(implies(y in nset(V), implies(y2 in nset(V), S(y + y2) == S(y) + S(y2))) for y in va for y2 in va) = auto(ad)
+    Ssc: all(implies(y in nset(V), S(scale(c, y)) == scale(c, S(y))) for c in real for y in va) = auto(sc)
+    B = 1 / (1 - op_norm(V, V, T))
+    z1: real(0) < 1 = linarith
+    Bp: 0 < 1 / (1 - op_norm(V, V, T)) = L.real_lt_div(z1, d0)
+    Bpos: 0 <= 1 / (1 - op_norm(V, V, T)) = by(linarith, Bp)
+    for y in va:
+        if y in nset(V):
+            ym: y in nset(V)
+            a1: S(y) in nset(V) = by(Sm, ym)
+            tsy: T(S(y)) in nset(V) = L.bl_in(bl, a1)
+            ey: S(y) - T(S(y)) == y = by(Se, ym)
+            back: T(S(y)) + (S(y) - T(S(y))) == S(y) = L.vs_add_sub(vv)
+            sp: T(S(y)) + y == S(y) = by(back, ey)
+            tr: nnorm(V, T(S(y)) + y) <= nnorm(V, T(S(y))) + nnorm(V, y) = L.ns_triangle(sv, tsy, ym)
+            e: nnorm(V, S(y)) == nnorm(V, T(S(y)) + y) = by(sp)
+            k1: nnorm(V, T(S(y))) <= op_norm(V, V, T) * nnorm(V, S(y)) = by(tbd, a1)
+            ex: nnorm(V, S(y)) * (1 - op_norm(V, V, T)) == nnorm(V, S(y)) - op_norm(V, V, T) * nnorm(V, S(y)) = ring
+            k2: nnorm(V, S(y)) * (1 - op_norm(V, V, T)) <= nnorm(V, y) = by(linarith, ex, e, tr, k1)
+            dz: ~(1 - op_norm(V, V, T) == 0) = by(linarith, d0)
+            inv1: (1 - op_norm(V, V, T)) * (1 / (1 - op_norm(V, V, T))) == 1 = L.real_div_lmul(dz)
+            m1: 1 / (1 - op_norm(V, V, T)) * (nnorm(V, S(y)) * (1 - op_norm(V, V, T))) <= 1 / (1 - op_norm(V, V, T)) * nnorm(V, y) = L.real_le_lmul(Bpos, k2)
+            as1: 1 / (1 - op_norm(V, V, T)) * (nnorm(V, S(y)) * (1 - op_norm(V, V, T))) == nnorm(V, S(y)) * ((1 - op_norm(V, V, T)) * (1 / (1 - op_norm(V, V, T)))) = ring
+            as2: nnorm(V, S(y)) * ((1 - op_norm(V, V, T)) * (1 / (1 - op_norm(V, V, T)))) == nnorm(V, S(y)) * 1 = by(inv1)
+            as3: nnorm(V, S(y)) * 1 == nnorm(V, S(y)) = ring
+            bd: nnorm(V, S(y)) <= 1 / (1 - op_norm(V, V, T)) * nnorm(V, y) = by(linarith, m1, as1, as2, as3)
+    Sb: all(implies(y in nset(V), nnorm(V, S(y)) <= 1 / (1 - op_norm(V, V, T)) * nnorm(V, y)) for y in va) = auto(bd)
+    bS: bounded_linear(V, V, S) = L.bl_intro(Sm, Sadd, Ssc, Bpos, Sb)
+    nS: op_norm(V, V, S) <= 1 / (1 - op_norm(V, V, T)) = op_norm_least(V=V, W=V, h=S, b=1 / (1 - op_norm(V, V, T)))
+    for y in va:
+        if y in nset(V):
+            ym: y in nset(V)
+            f1: S(y) - T(S(y)) == y = by(Se, ym)
+            f2: S(y - T(y)) == y = by(Si, ym)
+            f: S(y) - T(S(y)) == y and S(y - T(y)) == y = L.conjI(f1, f2)
+    P2: all(implies(y in nset(V), S(y) - T(S(y)) == y and S(y - T(y)) == y) for y in va) = auto(f)
+    for x in seqs:
+        if x(0) in nset(V):
+            if all(x(m + 1) == T(x(m)) for m in nat):
+                x0m: x(0) in nset(V)
+                rec: all(x(m + 1) == T(x(m)) for m in nat)
+                so: any(l in nset(V) and nlimit(V, vec_psum(x), l, sequentially) and l - T(l) == x(0) for l in va) = banach_neumann_solve(V=V, T=T, x=x)
+                l, hl = choose(so)
+                lm: l in nset(V) = L.conjD1(hl)
+                ll: nlimit(V, vec_psum(x), l, sequentially) = L.conjD1(L.conjD2(hl))
+                le: l - T(l) == x(0) = L.conjD2(L.conjD2(hl))
+                sx: S(x(0)) in nset(V) = by(Sm, x0m)
+                se: S(x(0)) - T(S(x(0))) == x(0) = by(Se, x0m)
+                same0: l - T(l) == S(x(0)) - T(S(x(0))) = by(le, se)
+                same: l == S(x(0)) = banach_one_sub_inj(V=V, T=T, a0=l, b0=S(x(0)))
+                res: nlimit(V, vec_psum(x), S(x(0)), sequentially) = by(same, ll)
+    P4: all(implies(x(0) in nset(V), implies(all(x(m + 1) == T(x(m)) for m in nat), nlimit(V, vec_psum(x), S(x(0)), sequentially))) for x in seqs) = auto(res)
+    J: bounded_linear(V, V, S) and all(implies(y in nset(V), S(y) - T(S(y)) == y and S(y - T(y)) == y) for y in va) and op_norm(V, V, S) <= 1 / (1 - op_norm(V, V, T)) and all(implies(x(0) in nset(V), implies(all(x(m + 1) == T(x(m)) for m in nat), nlimit(V, vec_psum(x), S(x(0)), sequentially))) for x in seqs) = L.conjI(bS, L.conjI(P2, L.conjI(nS, P4)))
+    return by(J, witness=S)
+
+
 NEW = [
     ('ntopology', {'name': 'banach_norm_diff', 'ty': 'thm', 'vars': {'V': "('a set, 'a ⇒ real) prod", 'x': "'a", 'y': "'a"}, 'prop': ['is_nspace V ', '⟶ x ∈ nset V ⟶ y ∈ nset V ⟶ abs (nnorm V x - nnorm V y) ≤ nnorm V (x - y)']}),
     ('banach_norm_diff', {'name': 'banach_nlimit_squeeze', 'ty': 'thm', 'vars': {'V': "('a set, 'a ⇒ real) prod", 'f': "'t ⇒ 'a", 'l': "'a", 'g': "'t ⇒ real", 'net': "'t net"}, 'prop': ['is_nspace V ', '⟶ (∀x. f x ∈ nset V) ', '   ⟶ l ∈ nset V ', '      ⟶ (∀x. nnorm V (f x - l) ≤ g x) ⟶ tendsto_real g 0 net ⟶ nlimit V f l net']}),
@@ -5155,4 +5546,10 @@ NEW = [
     ('banach_sub_back', {'name': 'banach_telescope', 'ty': 'thm', 'vars': {'V': "('a set, 'a ⇒ real) prod", 'W': "('b set, 'b ⇒ real) prod", 'T': "'a ⇒ 'b", 'x': "nat ⇒ 'a", 'r': "nat ⇒ 'b", 'y': "'b", 'n': 'nat'}, 'prop': ['is_nspace V ', '⟶ is_nspace W ', '   ⟶ bounded_linear V W T ', '      ⟶ (∀i. x i ∈ nset V) ', '         ⟶ r 0 = y ⟶ (∀m. r (m + 1) = r m - T (x m)) ⟶ T (vec_psum x n) = y - r n']}),
     ('banach_telescope', {'name': 'open_mapping', 'ty': 'thm', 'vars': {'V': "('a set, 'a ⇒ real) prod", 'W': "('b set, 'b ⇒ real) prod", 'T': "'a ⇒ 'b"}, 'prop': ['is_banach V ', '⟶ is_banach W ', '   ⟶ is_definite W ', '      ⟶ bounded_linear V W T ', '         ⟶ (∀y. y ∈ nset W ⟶ (∃x. x ∈ nset V ∧ T x = y)) ', '            ⟶ (∃K. 0 ≤ K ∧ ', '                  (∀y. y ∈ nset W ⟶ (∃x. x ∈ nset V ∧ T x = y ∧ nnorm V x ≤ K * nnorm W y)))']}),
     ('open_mapping', {'name': 'closed_graph', 'ty': 'thm', 'vars': {'V': "('a set, 'a ⇒ real) prod", 'W': "('b set, 'b ⇒ real) prod", 'T': "'a ⇒ 'b"}, 'prop': ['is_banach V ', '⟶ is_banach W ', '   ⟶ is_definite V ', '      ⟶ is_definite W ', '         ⟶ (∀x. x ∈ nset V ⟶ T x ∈ nset W) ', '            ⟶ (∀x. ∀y. x ∈ nset V ⟶ y ∈ nset V ⟶ T (x + y) = T x + T y) ', '               ⟶ (∀s. ∀x. x ∈ nset V ⟶ T (scale s x) = scale s (T x)) ', '                  ⟶ (∀u. ∀x. ∀y. (∀n. u n ∈ nset V) ', '                            ⟶ x ∈ nset V ', '                               ⟶ y ∈ nset W ', '                                  ⟶ nlimit V u x sequentially ⟶ nlimit W (λn. T (u n)) y sequentially ⟶ T x = y) ', '                     ⟶ bounded_linear V W T']}),
+    ('closed_graph', {'name': 'banach_ratio_le', 'ty': 'thm', 'vars': {'a': 'nat ⇒ real', 'c': 'real', 'q': 'real', 'n': 'nat'}, 'prop': '0 ≤ q ⟶ a 0 ≤ c ⟶ (∀m. a (m + 1) ≤ q * a m) ⟶ a n ≤ c * q ^ n'}),
+    ('banach_ratio_le', {'name': 'banach_ratio_sum', 'ty': 'thm', 'vars': {'a': 'nat ⇒ real', 'c': 'real', 'q': 'real', 'n': 'nat'}, 'prop': 'q ≤ 1 ⟶ (∀j. a j ≤ c * q ^ j) ⟶ (1 - q) * vec_psum a n ≤ c - c * q ^ n'}),
+    ('banach_ratio_sum', {'name': 'banach_neumann_shift', 'ty': 'thm', 'vars': {'V': "('a set, 'a ⇒ real) prod", 'T': "'a ⇒ 'a", 'x': "nat ⇒ 'a", 'n': 'nat'}, 'prop': ['is_nspace V ', '⟶ bounded_linear V V T ', '   ⟶ (∀i. x i ∈ nset V) ', '      ⟶ (∀m. x (m + 1) = T (x m)) ⟶ x 0 + T (vec_psum x n) = vec_psum x (n + 1)']}),
+    ('banach_neumann_shift', {'name': 'banach_neumann_solve', 'ty': 'thm', 'vars': {'V': "('a set, 'a ⇒ real) prod", 'T': "'a ⇒ 'a", 'x': "nat ⇒ 'a"}, 'prop': ['is_banach V ', '⟶ is_definite V ', '   ⟶ bounded_linear V V T ', '      ⟶ op_norm V V T < 1 ', '         ⟶ x 0 ∈ nset V ', '            ⟶ (∀m. x (m + 1) = T (x m)) ', '               ⟶ (∃l. l ∈ nset V ∧ nlimit V (vec_psum x) l sequentially ∧ l - T l = x 0)']}),
+    ('banach_neumann_solve', {'name': 'banach_one_sub_inj', 'ty': 'thm', 'vars': {'V': "('a set, 'a ⇒ real) prod", 'T': "'a ⇒ 'a", 'a0': "'a", 'b0': "'a"}, 'prop': ['is_nspace V ', '⟶ is_definite V ', '   ⟶ bounded_linear V V T ', '      ⟶ op_norm V V T < 1 ⟶ a0 ∈ nset V ⟶ b0 ∈ nset V ⟶ a0 - T a0 = b0 - T b0 ⟶ a0 = b0']}),
+    ('banach_one_sub_inj', {'name': 'neumann_series', 'ty': 'thm', 'vars': {'V': "('a set, 'a ⇒ real) prod", 'T': "'a ⇒ 'a"}, 'prop': ['is_banach V ', '⟶ is_definite V ', '   ⟶ bounded_linear V V T ', '      ⟶ op_norm V V T < 1 ', '         ⟶ (∃S. bounded_linear V V S ∧ ', '               (∀y. y ∈ nset V ⟶ S y - T (S y) = y ∧ S (y - T y) = y) ∧ ', '               op_norm V V S ≤ 1 / (1 - op_norm V V T) ∧ ', '               (∀x. x 0 ∈ nset V ', '                  ⟶ (∀m. x (m + 1) = T (x m)) ⟶ nlimit V (vec_psum x) (S (x 0)) sequentially))']}),
 ]
