@@ -2001,6 +2001,309 @@ def hilbert_abs_diff(z: real, x: real, y: real):
     return by(L.real_abs_bounds, l, u)
 
 
+@theorem(theory="hilbert_spaces")
+def hilbert_real_complete(v: "nat ⇒ real"):
+    """A Cauchy sequence of reals converges."""
+    cau = given(ncauchy(real_line, v))
+    show(any(tendsto_real(v, l, sequentially) for l in real))
+    rl: is_nspace(real_line) = L.is_nspace_real_line
+    B, hB = choose(L.banach_ncauchy_bounded(rl, cau))
+    for n in nat:
+        a: nnorm(real_line, v(n)) <= B = hB(n)
+        r: nnorm(real_line, v(n)) == abs(v(n)) = L.rl_norm
+        ab: abs(v(n)) <= B = by(linarith, a, r)
+        bb: -B <= v(n) and v(n) <= B = by(L.real_abs_bounds, ab)
+        m: (v(n) in real_closed_interval(-B, B)) == (-B <= v(n) and v(n) <= B) = L.in_real_closed_interval
+        inn: v(n) in real_closed_interval(-B, B) = by(auto, m, bb)
+    comp: real_compact(real_closed_interval(-B, B)) = L.real_compact_interval
+    all_: all(v(n) in real_closed_interval(-B, B) for n in nat) = auto(inn)
+    sub = L.real_compact_subsequence(comp, all_)
+    l, hl = choose(sub)
+    ex: any((all(implies(m < n, r(m) < r(n)) for m in nat for n in nat)) and tendsto_real(lambda n: v(r(n)), l, sequentially) for r in Fn[nat, nat]) = L.conjD2(hl)
+    r, hr = choose(ex)
+    inc: all(implies(m < n, r(m) < r(n)) for m in nat for n in nat) = L.conjD1(hr)
+    lim: tendsto_real(lambda n: v(r(n)), l, sequentially) = L.conjD2(hr)
+    nl: nlimit(real_line, lambda n: v(r(n)), l, sequentially) = by(L.nlimit_real_line, lim)
+    lin: l in nset(real_line) = hilbert_real_line_all(l)
+    res: nlimit(real_line, v, l, sequentially) = L.banach_cauchy_subsequence(rl, cau, inc, lin, nl)
+    t: tendsto_real(v, l, sequentially) = by(L.nlimit_real_line, res)
+    return by(t, witness=l)
+
+
+@theorem(theory="hilbert_spaces")
+def hilbert_real_line_all(x: real):
+    show(x in nset(real_line))
+    u: x in Set[real].univ = L.member_univ
+    return by(L.rl_nset, u)
+
+
+@theorem(theory="hilbert_spaces")
+def weak_limit_bounded(H: "('a set, 'a ⇒ 'a ⇒ real) prod", u: "nat ⇒ 'a", l: a):
+    """A weakly convergent sequence is bounded."""
+    hh, um, w = given(is_hilbert(H), all(u(n) in iset(H) for n in nat), weak_limit(H, u, l, sequentially))
+    show(any(all(nnorm(inner_nspace(H), u(n)) <= B for n in nat) for B in real))
+    p = weak_limit_parts(w)
+    t: all(implies(y in iset(H), tendsto_real(lambda s: inner(H, u(s), y), inner(H, l, y), sequentially)) for y in ha) = L.conjD2(L.conjD2(p))
+    rl: is_nspace(real_line) = L.is_nspace_real_line
+    for y in ha:
+        if y in iset(H):
+            yi: y in iset(H)
+            tl: tendsto_real(lambda s: inner(H, u(s), y), inner(H, l, y), sequentially) = by(t, yi)
+            nl: nlimit(real_line, lambda s: inner(H, u(s), y), inner(H, l, y), sequentially) = by(L.nlimit_real_line, tl)
+            for n in nat:
+                m: inner(H, u(n), y) in nset(real_line) = hilbert_real_line_all(inner(H, u(n), y))
+            ma: all(inner(H, u(n), y) in nset(real_line) for n in nat) = auto(m)
+            ln: inner(H, l, y) in nset(real_line) = hilbert_real_line_all(inner(H, l, y))
+            cau: ncauchy(real_line, lambda s: inner(H, u(s), y)) = L.banach_nlimit_ncauchy(rl, ma, ln, nl)
+            bd = L.banach_ncauchy_bounded(rl, cau)
+            B, hB = choose(bd)
+            for n in nat:
+                a1: nnorm(real_line, inner(H, u(n), y)) <= B = hB(n)
+                r: nnorm(real_line, inner(H, u(n), y)) == abs(inner(H, u(n), y)) = L.rl_norm
+                ab: abs(inner(H, u(n), y)) <= B = by(linarith, a1, r)
+            aa: all(abs(inner(H, u(n), y)) <= B for n in nat) = auto(ab)
+            ex: any(all(abs(inner(H, u(n), y)) <= B2 for n in nat) for B2 in real) = by(aa, witness=B)
+    pw: all(implies(y in iset(H), any(all(abs(inner(H, u(n), y)) <= B for n in nat) for B in real)) for y in ha) = auto(ex)
+    return hilbert_uniform_bounded(hh, um, pw)
+
+
+# --- a subsequence along which countably many bounded sequences converge --------------------------
+
+
+@theorem(theory="hilbert_spaces")
+def hilbert_bounded_subseq(v: "nat ⇒ real", b: real):
+    bd = given(all(abs(v(n)) <= b for n in nat))
+    show(any(any(all(implies(m < n, s(m) < s(n)) for m in nat for n in nat) and tendsto_real(lambda n: v(s(n)), l, sequentially) for l in real) for s in Fn[nat, nat]))
+    for n in nat:
+        ab: abs(v(n)) <= b = bd
+        bb: -b <= v(n) and v(n) <= b = by(L.real_abs_bounds, ab)
+        m: (v(n) in real_closed_interval(-b, b)) == (-b <= v(n) and v(n) <= b) = L.in_real_closed_interval
+        inn: v(n) in real_closed_interval(-b, b) = by(auto, m, bb)
+    comp: real_compact(real_closed_interval(-b, b)) = L.real_compact_interval
+    all_: all(v(n) in real_closed_interval(-b, b) for n in nat) = auto(inn)
+    sub = L.real_compact_subsequence(comp, all_)
+    l, hl = choose(sub)
+    ex: any((all(implies(m < n, s(m) < s(n)) for m in nat for n in nat)) and tendsto_real(lambda n: v(s(n)), l, sequentially) for s in Fn[nat, nat]) = L.conjD2(hl)
+    s, hs = choose(ex)
+    q: any(all(implies(m < n, s(m) < s(n)) for m in nat for n in nat) and tendsto_real(lambda n: v(s(n)), l2, sequentially) for l2 in real) = by(hs, witness=l)
+    return by(q, witness=s)
+
+
+@theorem(theory="hilbert_spaces")
+def hilbert_strict_ge(s: "nat ⇒ nat", n: nat):
+    inc = given(all(implies(i < j, s(i) < s(j)) for i in nat for j in nat))
+    show(n <= s(n))
+    match n:
+        case 0:
+            return by(arith)
+        case Suc(k):
+            ih: k <= s(k) = hilbert_strict_ge(s, k)
+            lt: k < k + 1 = by(arith)
+            st: s(k) < s(k + 1) = by(inc, lt)
+            return by(arith, ih, st)
+
+
+@theorem(theory="hilbert_spaces")
+def hilbert_diagonal(A: "nat ⇒ nat ⇒ real", M: "nat ⇒ real"):
+    """Countably many bounded sequences converge along one subsequence."""
+    bd = given(all(abs(A(k, n)) <= M(k) for k in nat for n in nat))
+    show(any(all(implies(i < j, r(i) < r(j)) for i in nat for j in nat) and all(any(tendsto_real(lambda n: A(k, r(n)), l, sequentially) for l in real) for k in nat) for r in Fn[nat, nat]))
+    for k in nat:
+        for t in Fn[nat, nat]:
+            v = Fn[nat, real](lambda n: A(k, t(n)))
+            for n in nat:
+                e: v(n) == A(k, t(n)) = auto
+                b1: abs(A(k, t(n))) <= M(k) = bd
+                b2: abs(v(n)) <= M(k) = by(e, b1)
+            ba: all(abs(v(n)) <= M(k) for n in nat) = auto(b2)
+            ex: any(any(all(implies(m < n, s(m) < s(n)) for m in nat for n in nat) and tendsto_real(lambda n: v(s(n)), l, sequentially) for l in real) for s in Fn[nat, nat]) = hilbert_bounded_subseq(v, M(k), ba)
+            ex2: any(any(all(implies(m < n, s(m) < s(n)) for m in nat for n in nat) and tendsto_real(lambda n: A(k, t(s(n))), l, sequentially) for l in real) for s in Fn[nat, nat]) = by(auto, ex)
+    a1: all(any(any(all(implies(m < n, s(m) < s(n)) for m in nat for n in nat) and tendsto_real(lambda n: A(k, t(s(n))), l, sequentially) for l in real) for s in Fn[nat, nat]) for k in nat for t in Fn[nat, nat]) = auto(ex2)
+    for k in nat:
+        row: all(any(any(all(implies(m < n, s(m) < s(n)) for m in nat for n in nat) and tendsto_real(lambda n: A(k, t(s(n))), l, sequentially) for l in real) for s in Fn[nat, nat]) for t in Fn[nat, nat]) = auto(a1)
+        sk1: any(all(any(all(implies(m < n, S1(t)(m) < S1(t)(n)) for m in nat for n in nat) and tendsto_real(lambda n: A(k, t(S1(t)(n))), l, sequentially) for l in real) for t in Fn[nat, nat]) for S1 in Fn[Fn[nat, nat], Fn[nat, nat]]) = by(L.skolem_thm, row)
+    rows: all(any(all(any(all(implies(m < n, S1(t)(m) < S1(t)(n)) for m in nat for n in nat) and tendsto_real(lambda n: A(k, t(S1(t)(n))), l, sequentially) for l in real) for t in Fn[nat, nat]) for S1 in Fn[Fn[nat, nat], Fn[nat, nat]]) for k in nat) = auto(sk1)
+    sk2: any(all(all(any(all(implies(m < n, S(k, t)(m) < S(k, t)(n)) for m in nat for n in nat) and tendsto_real(lambda n: A(k, t(S(k, t)(n))), l, sequentially) for l in real) for t in Fn[nat, nat]) for k in nat) for S in Fn[nat, Fn[nat, nat], Fn[nat, nat]]) = by(L.skolem_thm, rows)
+    S, hS = choose(sk2)
+    idf = Fn[nat, nat](lambda n: n)
+    g = Fn[nat, Fn[nat, nat], nat, nat](lambda k, t, n: t(S(k + 1, t)(n)))
+    T = Fn[nat, nat, nat](lambda k: hilbert_iter(g, S(0, idf), k))
+    d = Fn[nat, nat, nat](lambda k: S(k + 1, T(k)))
+    for k in nat:
+        e1: hilbert_iter(g, S(0, idf), Suc(k)) == g(k, hilbert_iter(g, S(0, idf), k)) = L.hilbert_iter_def_2
+        sj: Suc(k) == k + 1 = by(arith)
+        e2: T(k + 1) == g(k, T(k)) = by(sj, e1)
+        for n in nat:
+            h1: T(k + 1)(n) == g(k, T(k))(n) = by(e2)
+            h2: g(k, T(k))(n) == T(k)(d(k)(n)) = auto
+            st: T(k + 1)(n) == T(k)(d(k)(n)) = by(h1, h2)
+        row = hS(k + 1, T(k))
+        l, hl = choose(row)
+        inc_d: all(implies(m < n, d(k)(m) < d(k)(n)) for m in nat for n in nat) = auto(hl)
+    sts: all(T(k + 1)(n) == T(k)(d(k)(n)) for k in nat for n in nat) = auto(st)
+    incs: all(implies(m < n, d(k)(m) < d(k)(n)) for k in nat for m in nat for n in nat) = auto(inc_d)
+    e0: hilbert_iter(g, S(0, idf), 0) == S(0, idf) = L.hilbert_iter_def_1
+    t0: T(0) == S(0, idf) = by(e0)
+    l0, hl0 = choose(hS(0, idf))
+    ic: all(implies(m < n, S(0, idf)(m) < S(0, idf)(n)) for m in nat for n in nat) = auto(hl0)
+    inc0: all(implies(m < n, T(0)(m) < T(0)(n)) for m in nat for n in nat) = by(t0, ic)
+    for k in nat:
+        incT: all(implies(m < n, T(k)(m) < T(k)(n)) for m in nat for n in nat) = hilbert_tower_inc(T, d, k, inc0, sts, incs)
+    r = Fn[nat, nat](lambda n: T(n)(n))
+    for n in nat:
+        a1: T(n + 1)(n + 1) == T(n)(d(n)(n + 1)) = sts
+        dn: all(implies(i < j, d(n)(i) < d(n)(j)) for i in nat for j in nat) = by(incs(n))
+        ge: n + 1 <= d(n)(n + 1) = hilbert_strict_ge(d(n), n + 1, dn)
+        lt: n < d(n)(n + 1) = by(arith, ge)
+        mono: T(n)(n) < T(n)(d(n)(n + 1)) = by(incT(n), lt)
+        up: r(n) < r(n + 1) = by(mono, a1)
+    ups: all(r(n) < r(n + 1) for n in nat) = auto(up)
+    incr: all(implies(i < j, r(i) < r(j)) for i in nat for j in nat) = hilbert_strict_of_steps(r, ups)
+    for k in nat:
+        has: any(tendsto_real(lambda n: A(k, T(k)(n)), l, sequentially) for l in real) = hilbert_tower_row(A, T, S, k, hS, t0, sts)
+        l, hl = choose(has)
+        later: all(implies(k <= n, any(n <= w and T(n)(n) == T(k)(w) for w in nat)) for n in nat) = hilbert_tower_diag(T, d, k, sts, incs)
+        cv: tendsto_real(lambda n: A(k, r(n)), l, sequentially) = hilbert_tower_limit(A, T, k, l, hl, later)
+        res: any(tendsto_real(lambda n: A(k, r(n)), l, sequentially) for l in real) = by(cv, witness=l)
+    lims: all(any(tendsto_real(lambda n: A(k, r(n)), l, sequentially) for l in real) for k in nat) = auto(res)
+    return by(L.conjI(incr, lims), witness=r)
+
+
+@theorem(theory="hilbert_spaces")
+def hilbert_strict_of_steps(r: "nat ⇒ nat"):
+    up = given(all(r(n) < r(n + 1) for n in nat))
+    show(all(implies(i < j, r(i) < r(j)) for i in nat for j in nat))
+    for k in nat:
+        a: r(k) < r(k + 1) = up
+        sk: k + 1 == Suc(k) = by(arith)
+        b: r(k) < r(Suc(k)) = by(sk, a)
+    all_: all(r(k) < r(Suc(k)) for k in nat) = auto(b)
+    return hilbert_nat_strict_copy(r, all_)
+
+
+@theorem(theory="hilbert_spaces")
+def hilbert_nat_strict_copy(r: "nat ⇒ nat"):
+    up = given(all(r(k) < r(Suc(k)) for k in nat))
+    show(all(implies(i < j, r(i) < r(j)) for i in nat for j in nat))
+    return L.banach_nat_strict(up)
+
+
+@theorem(theory="hilbert_spaces")
+def hilbert_tower_inc(T: "nat ⇒ nat ⇒ nat", d: "nat ⇒ nat ⇒ nat", k: nat):
+    """Along a tower of subsequences each level is increasing."""
+    inc0, st, incs = given(all(implies(m < n, T(0)(m) < T(0)(n)) for m in nat for n in nat),
+                           all(T(j + 1)(n) == T(j)(d(j)(n)) for j in nat for n in nat),
+                           all(implies(m < n, d(j)(m) < d(j)(n)) for j in nat for m in nat for n in nat))
+    show(all(implies(m < n, T(k)(m) < T(k)(n)) for m in nat for n in nat))
+    match k:
+        case 0:
+            return auto(inc0)
+        case Suc(j):
+            ih: all(implies(m < n, T(j)(m) < T(j)(n)) for m in nat for n in nat) = hilbert_tower_inc(T, d, j)
+            sj: Suc(j) == j + 1 = by(arith)
+            for m in nat:
+                for n in nat:
+                    if m < n:
+                        mn: m < n
+                        a: d(j)(m) < d(j)(n) = by(incs, mn)
+                        b: T(j)(d(j)(m)) < T(j)(d(j)(n)) = by(ih, a)
+                        e1: T(j + 1)(m) == T(j)(d(j)(m)) = st
+                        e2: T(j + 1)(n) == T(j)(d(j)(n)) = st
+                        c: T(j + 1)(m) < T(j + 1)(n) = by(b, e1, e2)
+            return auto(c)
+
+
+@theorem(theory="hilbert_spaces")
+def hilbert_tower_later(T: "nat ⇒ nat ⇒ nat", d: "nat ⇒ nat ⇒ nat", k: nat, j: nat, n: nat):
+    """A later level picks its terms further on in an earlier level."""
+    st, incs = given(all(T(i + 1)(m) == T(i)(d(i)(m)) for i in nat for m in nat),
+                     all(implies(a1 < b1, d(i)(a1) < d(i)(b1)) for i in nat for a1 in nat for b1 in nat))
+    show(any(n <= w and T(k + j)(n) == T(k)(w) for w in nat))
+    match j:
+        case 0:
+            e: k + 0 == k = by(arith)
+            a: n <= n = by(arith)
+            b: T(k + 0)(n) == T(k)(n) = by(e)
+            return by(L.conjI(a, b), witness=n)
+        case Suc(i):
+            sj: k + (i + 1) == k + i + 1 = by(arith)
+            e1: T(k + i + 1)(n) == T(k + i)(d(k + i)(n)) = st
+            dn: all(implies(a1 < b1, d(k + i)(a1) < d(k + i)(b1)) for a1 in nat for b1 in nat) = by(incs(k + i))
+            ge: n <= d(k + i)(n) = hilbert_strict_ge(d(k + i), n, dn)
+            ih: any(d(k + i)(n) <= w and T(k + i)(d(k + i)(n)) == T(k)(w) for w in nat) = hilbert_tower_later(T, d, k, i, d(k + i)(n))
+            w, hw = choose(ih)
+            a: n <= w = by(arith, ge, L.conjD1(hw))
+            e2: T(k + i)(d(k + i)(n)) == T(k)(w) = L.conjD2(hw)
+            b: T(k + (i + 1))(n) == T(k)(w) = by(sj, e1, e2)
+            return by(L.conjI(a, b), witness=w)
+
+
+@theorem(theory="hilbert_spaces")
+def hilbert_tower_diag(T: "nat ⇒ nat ⇒ nat", d: "nat ⇒ nat ⇒ nat", k: nat):
+    st, incs = given(all(T(i + 1)(m) == T(i)(d(i)(m)) for i in nat for m in nat),
+                     all(implies(a1 < b1, d(i)(a1) < d(i)(b1)) for i in nat for a1 in nat for b1 in nat))
+    show(all(implies(k <= n, any(n <= w and T(n)(n) == T(k)(w) for w in nat)) for n in nat))
+    for n in nat:
+        if k <= n:
+            kn: k <= n
+            e: k + (n - k) == n = by(arith, kn)
+            a: any(n <= w and T(k + (n - k))(n) == T(k)(w) for w in nat) = hilbert_tower_later(T, d, k, n - k, n, st, incs)
+            res: any(n <= w and T(n)(n) == T(k)(w) for w in nat) = by(e, a)
+    return auto(res)
+
+
+@theorem(theory="hilbert_spaces")
+def hilbert_tower_row(A: "nat ⇒ nat ⇒ real", T: "nat ⇒ nat ⇒ nat", S: "nat ⇒ (nat ⇒ nat) ⇒ nat ⇒ nat", k: nat):
+    hS, t0, st = given(all(any(all(implies(m < n, S(j, t)(m) < S(j, t)(n)) for m in nat for n in nat) and tendsto_real(lambda n: A(j, t(S(j, t)(n))), l, sequentially) for l in real) for j in nat for t in Fn[nat, nat]),
+                       T(0) == S(0, lambda n: n),
+                       all(T(j + 1)(n) == T(j)(S(j + 1, T(j))(n)) for j in nat for n in nat))
+    show(any(tendsto_real(lambda n: A(k, T(k)(n)), l, sequentially) for l in real))
+    match k:
+        case 0:
+            l, hl = choose(hS(0, lambda n: n))
+            lim: tendsto_real(lambda n: A(0, S(0, lambda n: n)(n)), l, sequentially) = L.conjD2(hl)
+            for n in nat:
+                e: A(0, T(0)(n)) == A(0, S(0, lambda n: n)(n)) = by(auto, t0)
+            fe: Fn[nat, real](lambda n: A(0, T(0)(n))) == Fn[nat, real](lambda n: A(0, S(0, lambda n: n)(n))) = L.extension(e)
+            c: tendsto_real(lambda n: A(0, T(0)(n)), l, sequentially) = by(fe, lim)
+            return by(c, witness=l)
+        case Suc(j):
+            sj: Suc(j) == j + 1 = by(arith)
+            l, hl = choose(hS(j + 1, T(j)))
+            lim: tendsto_real(lambda n: A(j + 1, T(j)(S(j + 1, T(j))(n))), l, sequentially) = L.conjD2(hl)
+            for n in nat:
+                q: T(j + 1)(n) == T(j)(S(j + 1, T(j))(n)) = st
+                e: A(j + 1, T(j + 1)(n)) == A(j + 1, T(j)(S(j + 1, T(j))(n))) = by(q)
+            fe: Fn[nat, real](lambda n: A(j + 1, T(j + 1)(n))) == Fn[nat, real](lambda n: A(j + 1, T(j)(S(j + 1, T(j))(n)))) = L.extension(e)
+            c: tendsto_real(lambda n: A(j + 1, T(j + 1)(n)), l, sequentially) = by(fe, lim)
+            res: any(tendsto_real(lambda n: A(j + 1, T(j + 1)(n)), l2, sequentially) for l2 in real) = by(c, witness=l)
+            return by(sj, res)
+
+
+@theorem(theory="hilbert_spaces")
+def hilbert_tower_limit(A: "nat ⇒ nat ⇒ real", T: "nat ⇒ nat ⇒ nat", k: nat, l: real):
+    lim, later = given(tendsto_real(lambda n: A(k, T(k)(n)), l, sequentially),
+                       all(implies(k <= n, any(n <= w and T(n)(n) == T(k)(w) for w in nat)) for n in nat))
+    show(tendsto_real(lambda n: A(k, T(n)(n)), l, sequentially))
+    q: all(implies(0 < e, any(all(implies(N <= n, abs(A(k, T(k)(n)) - l) < e) for n in nat) for N in nat)) for e in real) = by(L.reallim_sequentially, lim)
+    for e in real:
+        if 0 < e:
+            ep: 0 < e
+            N, hN = choose(q(e, ep))
+            for n in nat:
+                if N + k <= n:
+                    big: N + k <= n
+                    kn: k <= n = by(arith, big)
+                    w, hw = choose(later(n, kn))
+                    nw: N <= w = by(arith, big, L.conjD1(hw))
+                    a: abs(A(k, T(k)(w)) - l) < e = by(hN(w), nw)
+                    eq: T(n)(n) == T(k)(w) = L.conjD2(hw)
+                    b: abs(A(k, T(n)(n)) - l) < e = by(eq, a)
+            ex: any(all(implies(M <= n, abs(A(k, T(n)(n)) - l) < e) for n in nat) for M in nat) = by(b, witness=N + k)
+    all_: all(implies(0 < e, any(all(implies(M <= n, abs(A(k, T(n)(n)) - l) < e) for n in nat) for M in nat)) for e in real) = auto(ex)
+    return by(L.reallim_sequentially, all_)
+
+
 NEW = [
     ('hilbert_iter',
      {'name': 'hilbert_le_abs', 'ty': 'thm', 'vars': {'x': 'real'}, 'prop': 'x ≤ abs x ∧ -(abs x) ≤ x'}),
@@ -2168,4 +2471,30 @@ NEW = [
      {'name': 'hilbert_abs_diff', 'ty': 'thm', 'vars': {'z': 'real', 'x': 'real', 'y': 'real'}, 'prop': 'z = x - y ⟶ abs y ≤ abs x + abs z'}),
     ('hilbert_abs_diff',
      {'name': 'hilbert_uniform_bounded', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'u': "nat ⇒ 'a"}, 'prop': 'is_hilbert H ⟶ (∀n. u n ∈ iset H) ⟶ (∀y. y ∈ iset H ⟶ (∃B. ∀n. abs (inner H (u n) y) ≤ B)) ⟶ (∃B. ∀n. nnorm (inner_nspace H) (u n) ≤ B)'}),
+    ('hilbert_uniform_bounded',
+     {'name': 'hilbert_real_line_all', 'ty': 'thm', 'vars': {'x': 'real'}, 'prop': 'x ∈ nset real_line'}),
+    ('hilbert_real_line_all',
+     {'name': 'hilbert_real_complete', 'ty': 'thm', 'vars': {'v': 'nat ⇒ real'}, 'prop': 'ncauchy real_line v ⟶ (∃l. tendsto_real v l sequentially)'}),
+    ('hilbert_real_complete',
+     {'name': 'weak_limit_bounded', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'u': "nat ⇒ 'a", 'l': "'a"}, 'prop': 'is_hilbert H ⟶ (∀n. u n ∈ iset H) ⟶ weak_limit H u l sequentially ⟶ (∃B2. ∀n. nnorm (inner_nspace H) (u n) ≤ B2)'}),
+    ('weak_limit_bounded',
+     {'name': 'hilbert_bounded_subseq', 'ty': 'thm', 'vars': {'v': 'nat ⇒ real', 'b': 'real'}, 'prop': '(∀n. abs (v n) ≤ b) ⟶ (∃s. ∃l. (∀m. ∀n. m < n ⟶ s m < s n) ∧ tendsto_real (λn. v (s n)) l sequentially)'}),
+    ('hilbert_bounded_subseq',
+     {'name': 'hilbert_strict_ge', 'ty': 'thm', 'vars': {'s': 'nat ⇒ nat', 'n': 'nat'}, 'prop': '(∀i. ∀j. i < j ⟶ s i < s j) ⟶ n ≤ s n'}),
+    ('hilbert_strict_ge',
+     {'name': 'hilbert_nat_strict_copy', 'ty': 'thm', 'vars': {'r': 'nat ⇒ nat'}, 'prop': '(∀k. r k < r (Suc k)) ⟶ (∀i. ∀j. i < j ⟶ r i < r j)'}),
+    ('hilbert_nat_strict_copy',
+     {'name': 'hilbert_strict_of_steps', 'ty': 'thm', 'vars': {'r': 'nat ⇒ nat'}, 'prop': '(∀n. r n < r (n + 1)) ⟶ (∀i. ∀j. i < j ⟶ r i < r j)'}),
+    ('hilbert_strict_of_steps',
+     {'name': 'hilbert_tower_inc', 'ty': 'thm', 'vars': {'T': 'nat ⇒ nat ⇒ nat', 'd': 'nat ⇒ nat ⇒ nat', 'k': 'nat'}, 'prop': '(∀m. ∀n. m < n ⟶ T 0 m < T 0 n) ⟶ (∀j. ∀n. T (j + 1) n = T j (d j n)) ⟶ (∀j. ∀m. ∀n. m < n ⟶ d j m < d j n) ⟶ (∀m. ∀n. m < n ⟶ T k m < T k n)'}),
+    ('hilbert_tower_inc',
+     {'name': 'hilbert_tower_row', 'ty': 'thm', 'vars': {'A': 'nat ⇒ nat ⇒ real', 'T': 'nat ⇒ nat ⇒ nat', 'S': 'nat ⇒ (nat ⇒ nat) ⇒ nat ⇒ nat', 'k': 'nat'}, 'prop': '(∀j. ∀t. ∃l. (∀m. ∀n. m < n ⟶ S j t m < S j t n) ∧ tendsto_real (λn. A j (t (S j t n))) l sequentially) ⟶ T 0 = S 0 (λn. n) ⟶ (∀j. ∀n. T (j + 1) n = T j (S (j + 1) (T j) n)) ⟶ (∃l. tendsto_real (λn. A k (T k n)) l sequentially)'}),
+    ('hilbert_tower_row',
+     {'name': 'hilbert_tower_later', 'ty': 'thm', 'vars': {'T': 'nat ⇒ nat ⇒ nat', 'd': 'nat ⇒ nat ⇒ nat', 'k': 'nat', 'j': 'nat', 'n': 'nat'}, 'prop': '(∀i. ∀m. T (i + 1) m = T i (d i m)) ⟶ (∀i. ∀a1. ∀b1. a1 < b1 ⟶ d i a1 < d i b1) ⟶ (∃w. n ≤ w ∧ T (k + j) n = T k w)'}),
+    ('hilbert_tower_later',
+     {'name': 'hilbert_tower_diag', 'ty': 'thm', 'vars': {'T': 'nat ⇒ nat ⇒ nat', 'd': 'nat ⇒ nat ⇒ nat', 'k': 'nat'}, 'prop': '(∀i. ∀m. T (i + 1) m = T i (d i m)) ⟶ (∀i. ∀a1. ∀b1. a1 < b1 ⟶ d i a1 < d i b1) ⟶ (∀n. k ≤ n ⟶ (∃w. n ≤ w ∧ T n n = T k w))'}),
+    ('hilbert_tower_diag',
+     {'name': 'hilbert_tower_limit', 'ty': 'thm', 'vars': {'A': 'nat ⇒ nat ⇒ real', 'T': 'nat ⇒ nat ⇒ nat', 'k': 'nat', 'l': 'real'}, 'prop': 'tendsto_real (λn. A k (T k n)) l sequentially ⟶ (∀n. k ≤ n ⟶ (∃w. n ≤ w ∧ T n n = T k w)) ⟶ tendsto_real (λn. A k (T n n)) l sequentially'}),
+    ('hilbert_tower_limit',
+     {'name': 'hilbert_diagonal', 'ty': 'thm', 'vars': {'A': 'nat ⇒ nat ⇒ real', 'M': 'nat ⇒ real'}, 'prop': '(∀k. ∀n. abs (A k n) ≤ M k) ⟶ (∃r. (∀i. ∀j. i < j ⟶ r i < r j) ∧ (∀k. ∃l. tendsto_real (λn. A k (r n)) l sequentially))'}),
 ]
