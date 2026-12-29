@@ -11,22 +11,30 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - **Real identities in library proofs are checked by the kernel** (library). 79 proofs used
   `real_norm`, which accepts an identity after computing both sides, without a proof. They use
   `real_ring` now, which expands to rewrites with library laws; among them is `sqrt_unique`, on
-  which the facts about `sqrt` rest. 11 proofs with fractions still use `real_norm`.
+  which the facts about `sqrt` rest.
+- **No library theorem rests on an oracle** (library), also not when every macro is expanded. The
+  last 29 `real_norm` steps, in 11 proofs about `sin`, `cos`, `rpow` and series, are kernel steps
+  now, and no statement changed. 0.5.0 said that no library proof uses Z3, but three did, in the
+  theory `hoare_test_output`. It was the output of a test and is no longer in the library; the
+  test writes it to a temporary folder. A test refuses a stored step that is evaluated on trust.
+- **`scripts/replace_z3.py --rule RULE`** replaces the steps of another oracle than `z3`, such as
+  `real_norm`.
+- **`holpy.imperative.parser.process_file` takes the folder to write to**.
+
 ### Added
 
 - **Proofs can be checked without holpy** (`holpy.replay`). `python -m holpy.replay export
   ergodic.birkhoff -o birkhoff` writes a theorem, with the proof of everything it rests on, to a folder
   that also has the checker: one Python file that imports only the standard library and shares no
-  code with holpy. `python -m holpy.replay library` checks whole theories this way. All 4,720 stored
+  code with holpy. `python -m holpy.replay library` checks whole theories this way. All 4,715 stored
   proofs of the library are accepted, in 13 seconds once the files are written. CI repeats it. The
   checker also checks the form of every definition and makes its rules itself, so that a definition
   cannot add a contradiction, also through overloaded constants. See `docs/replay.md`.
 - **`python -m holpy.trust` says what a theorem rests on**: axioms, imports from HOL Light and Lean
   with the state of their certificates, oracles, and anything without a proof. It replays the
   proofs and follows the citations, also those that a macro makes when it is expanded.
-  `--forbid oracle` turns it into a check. `docs/trust.md` defines the trusted base. Of the 4,871
-  library theorems 1,152 rest on definitions and axioms alone, 3,207 also on imports and 512 on
-  an oracle.
+  `--forbid oracle` turns it into a check. `docs/trust.md` defines the trusted base. Of the 4,866
+  library theorems 1,150 rest on definitions and axioms alone and 3,716 also on imports.
 - **`python -m holpy.trust --change THEORY.RULE` says what a change of a definition touches**: the proofs
   to check again, the theorems that stay proved but mean something else, and the imports and axioms
   whose meaning changes.
