@@ -13,6 +13,10 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   (`upcross_held`, `upcrossings`) and the bound on their expected number (`upcross_expect`,
   `upcross_total`), the limit as an integrable random variable (`submartingale_limit`), and
   convergence of martingales and of supermartingales bounded below.
+- The theory `stopping_times`: stopping times in discrete time and the events up to a stopping
+  time, the first hitting time, the martingale transform, stopped martingales and submartingales,
+  Doob's optional sampling theorem (for a closed martingale at any finite stopping time, and at
+  bounded stopping times), its converse, and the gambler's ruin probability.
 
 ## [0.5.0] - 2026-12-29
 
