@@ -1614,3 +1614,52 @@ def limitin_euclideanreal(f: Fn[a, real], l: real, net: "'a net"):
     m2: (l in mspace(real_euclidean_metric) and all(implies(0 < e, eventually(lambda x: f(x) in mspace(real_euclidean_metric) and mdist(real_euclidean_metric, Pair(f(x), l)) < e, net)) for e in real)) == all(implies(0 < e, eventually(lambda x: abs(f(x) - l) < e, net)) for e in real) = by(blast, ev, lm)
     m3: limitin(mtopology(real_euclidean_metric), f, l, net) == all(implies(0 < e, eventually(lambda x: abs(f(x) - l) < e, net)) for e in real) = auto
     return by(t, m3)
+
+
+@theorem(theory="metric")
+def real_compact_interval(a: real, b: real):
+    show(real_compact(real_closed_interval(a, b)))
+    bd: real_bounded(real_closed_interval(a, b)) = L.real_bounded_real_closed_interval
+    iv: real_closed_interval(a, b) == {p for p in real if a <= p and p <= b} = L.real_closed_interval_def
+    for y in real:
+        if y in diff(Set[real].univ, real_closed_interval(a, b)):
+            md: y in Set[real].univ and ~(y in real_closed_interval(a, b)) = by(L.member_diff, y in diff(Set[real].univ, real_closed_interval(a, b)))
+            no: ~(y in real_closed_interval(a, b)) = L.conjD2(md)
+            mc: (y in {p for p in real if a <= p and p <= b}) == (a <= y and y <= b) = L.member_collect
+            my: (y in real_closed_interval(a, b)) == (a <= y and y <= b) = by(iv, mc)
+            out: ~(a <= y and y <= b) = by(taut, my, no)
+            if y < a:
+                p1: 0 < a - y = by(arith, y < a)
+                for z in real:
+                    if abs(z - y) < a - y:
+                        lt: z < a = by(arith, abs(z - y) < a - y)
+                        m1: (z in {p for p in real if a <= p and p <= b}) == (a <= z and z <= b) = L.member_collect
+                        k1: ~(a <= z and z <= b) = by(arith, lt)
+                        mz1: (z in real_closed_interval(a, b)) == (a <= z and z <= b) = by(iv, m1)
+                        n1: ~(z in real_closed_interval(a, b)) = by(taut, mz1, k1)
+                        u1: z in Set[real].univ = L.member_univ
+                        r1: z in diff(Set[real].univ, real_closed_interval(a, b)) = by(L.member_diff, u1, n1)
+                al1: all(implies(abs(z - y) < a - y, z in diff(Set[real].univ, real_closed_interval(a, b))) for z in real) = auto
+                cj1: 0 < a - y and all(implies(abs(z - y) < a - y, z in diff(Set[real].univ, real_closed_interval(a, b))) for z in real) = L.conjI(p1, al1)
+                w1: any(0 < e and all(implies(abs(z - y) < e, z in diff(Set[real].univ, real_closed_interval(a, b))) for z in real) for e in real) = by(witness=a - y)
+            if ~(y < a):
+                gt: b < y = by(arith, out, ~(y < a))
+                p2: 0 < y - b = by(arith, gt)
+                for z in real:
+                    if abs(z - y) < y - b:
+                        lt2: b < z = by(arith, abs(z - y) < y - b)
+                        m2: (z in {p for p in real if a <= p and p <= b}) == (a <= z and z <= b) = L.member_collect
+                        k2: ~(a <= z and z <= b) = by(arith, lt2)
+                        mz2: (z in real_closed_interval(a, b)) == (a <= z and z <= b) = by(iv, m2)
+                        n2: ~(z in real_closed_interval(a, b)) = by(taut, mz2, k2)
+                        u2: z in Set[real].univ = L.member_univ
+                        r2: z in diff(Set[real].univ, real_closed_interval(a, b)) = by(L.member_diff, u2, n2)
+                al2: all(implies(abs(z - y) < y - b, z in diff(Set[real].univ, real_closed_interval(a, b))) for z in real) = auto
+                cj2: 0 < y - b and all(implies(abs(z - y) < y - b, z in diff(Set[real].univ, real_closed_interval(a, b))) for z in real) = L.conjI(p2, al2)
+                w2: any(0 < e and all(implies(abs(z - y) < e, z in diff(Set[real].univ, real_closed_interval(a, b))) for z in real) for e in real) = by(witness=y - b)
+            res: any(0 < e and all(implies(abs(z - y) < e, z in diff(Set[real].univ, real_closed_interval(a, b))) for z in real) for e in real) = by(taut, w1, w2)
+    al: all(implies(y in diff(Set[real].univ, real_closed_interval(a, b)), any(0 < e and all(implies(abs(z - y) < e, z in diff(Set[real].univ, real_closed_interval(a, b))) for z in real) for e in real)) for y in real) = auto
+    op: real_open(diff(Set[real].univ, real_closed_interval(a, b))) = by(L.real_open_def, al)
+    cl: real_closed(real_closed_interval(a, b)) = by(L.real_closed_def, op)
+    both: real_bounded(real_closed_interval(a, b)) and real_closed(real_closed_interval(a, b)) = L.conjI(bd, cl)
+    return by(L.real_compact_def, both)

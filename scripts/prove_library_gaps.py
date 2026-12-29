@@ -845,6 +845,8 @@ def export_lines(pt: ProofTerm) -> list:
 # One name per line, so that branches adding a theory merge without conflicts.
 PYPROOF_THEORIES = [
     "logic",
+    "sat",
+    "smt",
     "nat",
     "set",
     "real",
@@ -862,6 +864,7 @@ PYPROOF_THEORIES = [
     "metric",
     "realanalysis",
     "realderivative",
+    "vectors",
     "realseries",
     "transcendentals",
     "realintegral",
@@ -876,6 +879,7 @@ PYPROOF_THEORIES = [
     "probability",
     "product_probability",
     "uniform_law",
+    "measures",
     "concentration",
     "cramer",
     "ergodic",

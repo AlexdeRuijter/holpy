@@ -9,10 +9,10 @@ remain in the git history of the repository and of upstream HolPy.
 
 ## Status and limits
 
-holpy 0.5.0 is an alpha release and its public API may change before 1.0. Not
-every bundled theorem has a proof that replays: for 0.5.0 (measured 2026-12-29), 3,802
-of 4,724 library theorems replay in the kernel, 4 check but contain `sorry`,
-918 have no stored proof at all, and none fail to replay. Some proof steps are
+holpy 0.5.0 is an alpha release and its public API may change before 1.0. For
+0.5.0 (measured 2026-12-29), 4,720 of 4,871 library theorems have a proof that replays in the
+kernel, and none contains `sorry`. The other 151 are imports: HOL Light or Lean proves them, and
+HolPy takes them without a proof of its own. Some proof steps are
 decided by trusted oracles that expand to no kernel inferences (Z3, sympy and
 numerical evaluation of real constants); see the `CHANGELOG.md` "Known issues"
 section for the list and for the remaining known failures.
@@ -183,14 +183,12 @@ a per-theorem status (`ok`, `gaps`, `fail`, or `noproof`):
 python scripts/check_library.py logic --out /tmp/logic_check.tsv
 ```
 
-Not every bundled theorem has a proof. A recorded
-run is in `docs/library_check.tsv`; the numbers measured for 0.5.0 and what is still
-unproved are in the `CHANGELOG.md` "Known issues" section. Replaying all 4,724
+A recorded run is in `docs/library_check.tsv`; the numbers for 0.5.0 are also in the
+`CHANGELOG.md` "Known issues" section. Replaying all 4,871
 theorem rows for 0.5.0 (2026-12-29, Python 3.13,
-`scripts/check_library.py --jobs 4`) gave `ok` 3,802, `gaps` 4, `noproof` 918
-and `fail` 0. `ok` means the stored proof replays in this kernel; 918 of the
-theorems have no stored proof at all and are not verified by HolPy (147 of them are
-certified imports from HOL Light or Lean).
+`scripts/check_library.py --jobs 4`) gave `ok` 4,720, `gaps` 0, `noproof` 151
+and `fail` 0. `ok` means the stored proof replays in this kernel; the 151 theorems without a
+stored proof are not verified by HolPy itself but are certified imports from HOL Light or Lean.
 
 ## Experimental
 

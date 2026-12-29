@@ -8,15 +8,19 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [0.5.0] - 2026-12-29
 
-This release gives the library a theory of probability with proofs of its own. The rules for
-expectations, monotone and dominated convergence, products of probabilities, independence,
-Fubini's theorem for bounded functions, Cramér's theorem and the ergodic theorems of Birkhoff
-and Kingman are proved in HolPy; one probability theorem still needs Lean (13 imports in 0.4.0).
-`int`, `rat`, nets, topologies and metric spaces are constructed or defined, where they were types
-and constants without a meaning. 244 theorems that had no proof in 0.4.0 now have one, no
-library proof uses Z3 any more, and 20 statements, most of them false, are corrected. Two ways to
-prove `false` with a theory file are closed. In pyproof, `by(blast)` proves first-order goals that
-needed `by(z3)`, and arithmetic works on int and rat.
+Every theorem of the library now has a proof that replays or a certified import: 4,720 are proved,
+151 are imported from HOL Light (150) and Lean (1), and no proof contains a `sorry`. In 0.4.0,
+1,000 had neither. 23 statements that were false or could not be proved are corrected.
+
+The library also has much more mathematics. Probability has proofs of its own: monotone and
+dominated convergence, products, independence, Cramér's theorem and the ergodic theorems of
+Birkhoff and Kingman. New are measures that may be infinite with the Lebesgue integral,
+conditional expectation and Doob's decomposition of a submartingale (`measures`), and normed
+spaces with the derivative in several variables (`vectors`). `int`, `rat`, nets, topologies and
+metric spaces are constructed or defined, where they were types and constants without a meaning.
+No library proof uses Z3 any more, and two ways to prove `false` with a theory file are closed.
+In pyproof, `by(blast)` proves first-order goals that needed `by(z3)`, and arithmetic works on int
+and rat.
 
 When upgrading from 0.4.0:
 
@@ -27,8 +31,10 @@ When upgrading from 0.4.0:
   `of_int` and the `real_of_int_*` theorems moved there.
 - **`topology` is a type.** `is_topology` became `istopology`, `top_total_space` became `topspace`,
   and `open_empty` and `open_union` became `open_in_empty` and `open_in_union`, without the
-  premise `is_topology S`. No other theorem was removed.
-- **20 library statements changed**, most by a new or corrected premise: 17 rules on calculus and
+  premise `is_topology S`.
+- **The theories `verit` and `integral` are gone** (see "Removed"). A theory that imports
+  `integral` imports `realintegral` instead.
+- **23 library statements are corrected**, most by a new or corrected premise: 20 on calculus and
   three on int, listed under "Fixed".
 - **`fubini` moved** to `product_probability`, and `hoeffding_series` and `azuma_series` moved to
   `concentration`.
@@ -42,6 +48,82 @@ item `type.def` and the checks above.
 
 ### Added
 
+- **Measures and the Lebesgue integral** (library, new theory `measures`). A measure
+  is the family of the sets of finite measure with a real number for each; a set of infinite
+  measure is not in the family. `has_lebesgue_integral` is the integral, with the lower sums of
+  `probability`. Which sets are measurable follows from the family (`measurable_sets`), or is
+  given as a σ-algebra of its own (`measure_on`, `has_integral_on`). `has_cond_expect` says that
+  one function is the conditional expectation of another given a smaller σ-algebra.
+- **Conditional expectation and martingales** (library, theory `measures`, 57 theorems, all proved
+  in pyproof). A conditional expectation is unique outside a set of measure zero, linear, monotone,
+  has the tower property, lets bounded known factors out, and is the expectation itself for an
+  independent variable. `martingale` and `submartingale` of `probability` are characterised by it,
+  and the conditional expectations of an integrable variable along a filtration form a martingale.
+  An example shows that the indicator of `{1}` has no conditional expectation for counting on the
+  naturals and a family with two atoms, one of them infinite.
+- **Conditional expectations exist** (library, theory `measures`, all proved in pyproof, no new
+  import). For a probability and a smaller σ-algebra every integrable variable has a conditional
+  expectation (`cond_expect_exists`), by projection in L². With it: the conditional expectations of
+  an integrable variable along a filtration form a martingale (`cond_expect_martingale_exists`),
+  and a submartingale is a martingale plus a predictable increasing process
+  (`doob_decomposition`), in one way up to a set of probability zero
+  (`doob_decomposition_unique`).
+- **Measure and integral theorems** (library, theory `measures`, 120 theorems, all proved in
+  pyproof). The integral is unique, linear and monotone, agrees with `has_expect` for total mass 1
+  and, on the real line, with the absolutely convergent gauge integral. Monotone and dominated
+  convergence hold. The integrable functions are a normed space of the theory `vectors`. With a
+  σ-algebra of your own (`has_integral_on`) the value is the same, also for a smaller σ-algebra
+  for which the function is measurable. No new import, axiom or `sorry`.
+- **Vectors and the derivative in several variables** (library, new theory `vectors`).
+  A vector is a function to the reals, with `+` and `-` taken point by point. A space is a set of
+  vectors with a norm: the real line, `R^J` for a set `J` of indices, or a space of functions. The
+  norm may be 0 for a vector that is not 0. `nlimit` is the limit along a net, `has_frechet` the
+  derivative within a set, `has_gradient` its form for real-valued functions on `R^J`.
+- **Vector calculus theorems** (library, theory `vectors`, all proved in pyproof): the spaces
+  (real line, `R^J`, functions), Cauchy-Schwarz and the norm, limits against `tendsto_real` and the
+  metric, bounded linear maps, the derivative with sum, multiple, chain rule and uniqueness, its
+  agreement with `has_real_derivative`, partial derivatives, the change to the convention that only
+  the entries in `J` count, and as worked examples the gradients of `x · x` and of least squares.
+  No new import, axiom or `sorry`.
+- **The gamma function facts are proved** (library, `realgamma`). The 15 statements that had no
+  proof have pyproof proofs from the imported limit and reflection formula: the Euler-Mascheroni
+  limit, the recurrence, values at the naturals and poles, the pole limits, the Weierstrass and
+  sine products, both Wallis products, log-convexity, the Bohr-Mollerup uniqueness theorem and
+  Euler's integral over [0, 1]. No new import and no statement changed;
+  `euler_original_real_integrable` moved after the import its proof uses.
+- **More derivative and integral facts are proved** (library, `realderivative` and `realintegral`).
+  41 statements about derivatives, differentiability and intervals, and 37 about the integral
+  that had no proof have pyproof proofs, among them measurability of bounded open and compact
+  sets, integrability on any subinterval, integrals over finite unions and continuous additive
+  functions being linear. The fourteen facts that only the old theory `integral` had (splitting
+  at a point, difference of sets, translation) are proved in `realintegral`. No statement
+  changed; a few theorems moved after the lemmas their proofs use.
+  `real_indefinite_integral_continuous`, for any integrable function, is proved from one new HOL
+  Light import, `REAL_INDEFINITE_INTEGRAL_CONTINUOUS`.
+- **Convexity, means and logarithm facts are proved** (library). All 39 statements of
+  `realseries` on convex functions that had no proof, and 49 of `transcendentals`: convexity of
+  exp, -log and real powers, AM-GM, Young and Hölder, log-convexity, the arctangent formulas
+  for pi, and the four exp and log rewrite rules the integral checker applies. All are in
+  pyproof, with no new import. `real_convex_lower_real_interval` was false as stated (for
+  `b < a` the interval is empty but the segment is not) and now takes `x` in
+  `real_closed_interval a b`. `exp_log_inv` and `exp_log_pow` are reworded without
+  `of_nat` at type `nat`, with the same meaning. Some statements moved after the lemmas their
+  proofs use.
+- **Five theorems imported from HOL Light** (library): dominated convergence and integration by
+  parts for absolutely integrable functions (`realintegral`), and that `gamma` is the limit of
+  Gauss's product, its reflection formula and Euler's original integral for it (`realgamma`).
+  They were stored without a proof.
+- **The rules of proof replay are proved** (library, `smt` and `sat`). The 153 rules that replay
+  of Z3 proofs and the SAT encoding apply had no proof or a proof with a gap. All are proved now,
+  in pyproof, without an import of their own.
+- **The rules of the integral checker are proved.** `holpy.integral` applies 68 derivative,
+  differentiability, continuity and integration rules of `realderivative`, `transcendentals` and
+  `realintegral` that were stored without a proof. All now have pyproof proofs. So do the
+  derivative and differentiability of real powers (`has_real_derivative_rpow`,
+  `has_real_derivative_rpow_right`, `real_differentiable_at_rpow`,
+  `real_differentiable_at_rpow_right`), and seven helpers are new, among them
+  `has_real_derivative_cot`, `has_real_derivative_sec` and `has_real_derivative_csc`.
+  No statement changed; four moved after the lemmas their proofs use.
 - **Nets are defined** (library, `metric`). `net`, `within`, `eventually`, `sequentially`,
   `netlimit`, `at_infinity` and `atreal` were types and constants without a meaning in HolPy.
   They are now defined as HOL Light does: a net is a family of sets closed under intersection
@@ -188,6 +270,11 @@ item `type.def` and the checks above.
   `by(z3)` could do them in one step. See `docs/z3.md`.
 - **`scripts/replace_z3.py`** replaces the `z3` steps in stored proofs by kernel steps, for the
   library or for theory files elsewhere (`--dir`).
+- **Limits, series and continuity proved** (library, `realanalysis`, `metric`). 91 statements
+  that had no proof are proved: limits of sequences and series, convergent and alternating
+  series, Cauchy products, Abel's limit theorem, continuity, uniform continuity, compactness
+  and Dini's theorem. No new import. Some statements moved later in their file, unchanged, so
+  that their proofs can cite what they need.
 
 ### Changed
 
@@ -230,6 +317,8 @@ item `type.def` and the checks above.
 
 ### Fixed
 
+- `real_continuous_on_cases` and `real_continuous_on_cases_open` were false: they asked `f`, not
+  `g`, to be continuous on the second set. They now say what HOL Light's theorems say.
 - **17 wrong rules on calculus corrected** (library: `realseries`, `transcendentals`,
   `realintegral`). None of them had a proof: 15 are false, and
   `real_integral_lmul2` and `real_integral_lmul3` cannot be proved. 11 were rules that the integral checker
@@ -320,15 +409,23 @@ item `type.def` and the checks above.
   `∃x::real. ∀n::nat. of_nat n ≤ x` was. A quotient of two number terms, as in `1 / (3 * 1)`,
   was rounded to a float. All three are translated exactly now.
 
+### Removed
+
+- **The theory `integral`** (library). It stated 135 facts about an undefined integral, almost all
+  without a proof, and only `realanalysis` imported it. `realintegral` has the same facts about
+  `has_real_integral`; six of the old ones were false for `b < a`. `indicator` moved to
+  `realintegral`. Three statements of `realanalysis` about the undefined net `at` are gone too:
+  `reallim_within_le`, `reallim_within` and `reallim_at`; use the versions with `atreal`.
+- **The theory `verit`** (library). It held 145 rules for replaying proofs of the veriT solver, 139
+  of them without a proof. The code that replays such proofs is not part of this distribution, so
+  nothing used them. Replay of Z3 proofs uses `smt`.
+
 ### Known issues
 
-- Library replay of all 4,724 theorem rows (`docs/library_check.tsv`, 2026-12-29, Python 3.13) gives
-  `ok` 3,802, `noproof` 918, `gaps` 4 and `fail` 0. The test suite passes on Python 3.10 to 3.13.
-- Of the 918 statements without a stored proof, 147 are certified imports (146 from HOL Light, one
-  from Lean) and 289 are proof reconstruction rules of `smt`, `verit` and `sat`, not theorems. Most
-  of the rest are in `integral` and in the analysis theories from `realanalysis` to `realgamma`.
-- The 4 theorems with a `sorry` are `realanalysis.reallim_within_le`, `smt.r003`, `smt.r004` and
-  `verit.verit_round_lia_gcd`.
+- Library replay of all 4,871 theorem rows (`docs/library_check.tsv`, 2026-12-29, Python 3.13) gives
+  `ok` 4,720, `noproof` 151, `gaps` 0 and `fail` 0. The test suite passes on Python 3.10 to 3.13.
+- The 151 statements without a stored proof are the certified imports: HOL Light or Lean proves them,
+  and the release workflow checks that again. `submartingale_convergence` is the one from Lean.
 - pyproof's API may still change. The trusted oracle macros, the experimental
   `holpy.integral`, and geometry issue #18 from earlier releases still apply.
 
